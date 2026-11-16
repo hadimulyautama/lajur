@@ -1,0 +1,20 @@
+{% extends 'django_runtime/base.html' %}
+{% block content %}
+<div class="page-heading"><div><span class="eyebrow">PERUSAHAAN ANDA</span><h1>Pilih perusahaan</h1><p>Setiap perusahaan mempunyai pembukuan dan hak akses sendiri.</p></div><span class="badge mint">{{ memberships|length }} ruang kerja</span></div>
+<div class="native-company-grid">
+{% for membership in memberships %}
+  <article class="panel editor native-company-card">
+    <span class="native-company-symbol" aria-hidden="true">{{ membership.company.name|slice:':1' }}</span><div><span class="eyebrow">{{ membership.role.name }}</span><h2>{{ membership.company.name }}</h2></div>
+    <p>{% if membership.selected %}Sedang dipilih dalam sesi ini.{% else %}Buka pembukuan dengan izin perusahaan ini.{% endif %}</p>
+    <form method="post" action="/companies/switch">{% csrf_token %}<input type="hidden" name="company_id" value="{{ membership.company_id }}"><button class="button primary" type="submit">Buka perusahaan</button></form>
+  </article>
+{% empty %}<section class="panel editor"><h2>Belum ada perusahaan aktif</h2><p>Anda dapat membuat ruang kerja lokal baru atau meminta pemilik memberi membership.</p></section>{% endfor %}
+</div>
+<section class="panel editor native-create-company">
+  <div><span class="eyebrow">RUANG KERJA BARU</span><h2>Tambah perusahaan</h2><p>Mulai dari bagan akun dan saldo nol. Tidak ada transaksi contoh, impor, billing, atau biaya yang dijalankan.</p></div>
+  <form method="post" action="/companies/create">{% csrf_token %}<input type="hidden" name="key" value="{{ creation_key }}">
+    <label for="company-name">Nama perusahaan</label><input id="company-name" name="name" value="{{ company_name }}" maxlength="200" required>
+    <button class="button primary" type="submit">Buat perusahaan lokal</button>
+  </form>
+</section>
+{% endblock %}
