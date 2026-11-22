@@ -37,7 +37,7 @@ def select(record,metadata):
 def fetch(destination):
  if INPUT.is_symlink() or hashlib.sha256(INPUT.read_bytes()).hexdigest()!=INPUT_SHA:raise ValueError('manifest_pin')
  obj=json.loads(INPUT.read_bytes());rows=obj['wheels']
- if obj.get('source_manifest_sha256')!='e1552615058b1e54c99c97578f3fb5ae2547914dabeb8527ced3c31568be22cf' or obj.get('platform')!='linux/amd64' or len(rows)!=14:raise ValueError('manifest_scope')
+ if obj.get('source_manifest_sha256')!='ad56d0d1c643596c9d3f17d4eed8dd994835d0665d79e12879905387e019d8a7' or obj.get('platform')!='linux/amd64' or len(rows)!=14:raise ValueError('manifest_scope')
  if destination.is_symlink() or not destination.is_dir() or any(destination.iterdir()):raise ValueError('destination_not_empty')
  total=0
  for item in rows:
