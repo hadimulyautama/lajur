@@ -28,7 +28,8 @@ def _new():
     c = connect(path)
     try:
         c.execute("INSERT INTO company VALUES(1,?,'IDR','AVERAGING',NULL,NULL,?)", ('Perusahaan Contoh',now()))
-        c.execute("INSERT INTO accounts(id,code,name,kind,system_role,created_at) VALUES('sandbox-bank','1100','Bank Contoh','asset','bank',?)", (now(),))
+        from example_data import populate
+        populate(c)
         actor = create_user(c,'demo@example.invalid','Peninjau Contoh',secrets.token_urlsafe(32),'viewer')
         token, _ = new_session(c,actor)
         c.execute("UPDATE sessions SET expires_at=4102444800")
@@ -107,6 +108,7 @@ def application(environ, start):
         banner = ('<div role="note" style="padding:1rem;background:#fff3cd;color:#332600">'
                   'DATA CONTOH — mode jelajah baca saja. Perubahan, posting dan integrasi belum aktif. '
                   'Data contoh di-reset untuk setiap halaman dan tidak disimpan.</div>')
+        raw = raw.replace(b'RUANG KERJA LOKAL', b'BETA DATA CONTOH')
         raw = raw.replace(b'<body>',b'<body>'+banner.encode(),1)
         headers = [(k,v) for k,v in headers if k.lower() not in {'content-length','content-security-policy'}]
         headers.extend([('Content-Length',str(len(raw))),('Content-Security-Policy',"default-src 'none'; style-src 'self' 'unsafe-inline'; img-src 'self'; script-src 'self'; connect-src 'self'; form-action 'none'; frame-ancestors 'none'")])

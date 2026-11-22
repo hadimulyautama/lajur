@@ -29,10 +29,18 @@ assert get('/ready')[0].startswith('200')
 directory,db,token=explore._SNAPSHOT
 assert db.stat().st_size < 5_000_000
 c=explore._readonly(db)
-try: c.execute('DELETE FROM accounts')
+try: c.execute("UPDATE accounts SET name='changed' WHERE id='bank'")
 finally: c.close()
 original=explore.connect(db)
-try: assert original.execute('SELECT count(*) FROM accounts').fetchone()[0] == 1
+try:
+    assert original.execute("SELECT name FROM accounts WHERE id='bank'").fetchone()[0] == 'Bank Contoh'
+    assert [tuple(r) for r in original.execute('SELECT side,total_minor FROM trade_documents ORDER BY side')] == [('purchase',5000000),('sale',15000000)]
+    debit,credit=original.execute('SELECT sum(debit_minor),sum(credit_minor) FROM journal_lines').fetchone()
+    assert debit == credit == 20000000
+    for path,query,expected in [('/', '', ('150.000','50.000')),('/trade','side=sale&kind=invoice',('150.000',)),('/trade','side=purchase',('50.000',)),('/documents','kind=manual',('150.000','50.000')),('/reports','',('150.000','50.000'))]:
+        status,_,page=get(path,query=query)
+        assert status.startswith('200') and all(value.encode() in page for value in expected)
+        assert b'BETA DATA CONTOH' in page and b'RUANG KERJA LOKAL' not in page
 finally: original.close()
 css=(explore.ROOT/'lajur'/'static'/'app.css').read_text()
 assert '@media(max-width:760px)' in css

@@ -2,8 +2,8 @@ FROM --platform=linux/amd64 docker.io/library/python@sha256:f06d01d4ba3f8ad5af45
 WORKDIR /build
 COPY runtime/ /build/runtime/
 COPY SOURCE-CANDIDATE.json build-allowlist.json runtime-allowlist.json inputs.json verify_context.py verify_build.py fetch_official_wheels.py requirements-linux.lock server-requirements.review.lock ./
-COPY explore.py test_explore.py start-explore.sh .dockerignore SHA256SUMS ./
-RUN echo "942742d45ba48a0402c7dd8ea948d7e2847645e68c01be013d9aebdc75902abe  SHA256SUMS" | sha256sum -c - && sha256sum -c SHA256SUMS
+COPY explore.py example_data.py test_explore.py start-explore.sh .dockerignore SHA256SUMS ./
+RUN echo "90f94366e3d27fe4e8d67eac72043e5271c52303a3da77e2f2e5f330481a004b  SHA256SUMS" | sha256sum -c - && sha256sum -c SHA256SUMS
 RUN . /etc/os-release && test "$VERSION_CODENAME" = bookworm && python3 -c 'import sys; assert sys.version_info[:2] == (3,11)'
 RUN python3 -B -c 'import verify_build; assert verify_build.verify_files()'
 RUN mkdir /build/wheelhouse && python3 -B fetch_official_wheels.py /build/wheelhouse
@@ -12,7 +12,7 @@ FROM --platform=linux/amd64 docker.io/library/python@sha256:f06d01d4ba3f8ad5af45
 WORKDIR /app
 COPY --from=dependencies /install/ /usr/local/
 COPY --from=dependencies /build/runtime/ /app/
-COPY explore.py test_explore.py /app/
+COPY explore.py example_data.py test_explore.py /app/
 RUN python3 -B test_explore.py
 COPY start-explore.sh /app/start-explore.sh
 ENV PYTHONDONTWRITEBYTECODE=1 PYTHONUNBUFFERED=1
