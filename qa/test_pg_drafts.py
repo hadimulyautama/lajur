@@ -88,7 +88,7 @@ def main():
     from django.test import Client
     from django.urls import path
     from django_runtime import views, manual_draft_views
-    import fixture_draft_views, bound_draft_store
+    import draft_views as fixture_draft_views, bound_draft_store
     from qa.install_draft_fixture import install_schema, install_marker
     from django.db import transaction
     from django_runtime.models import AuditEvent, Company, CompanyRole, Membership, User, ManualJournalDraft, HostedAdminAdmission
@@ -177,6 +177,17 @@ def main():
         cursor.execute("REVOKE ALL ON FUNCTION lajur_private.current_company(),lajur_private.current_actor() FROM PUBLIC")
         cursor.execute("GRANT USAGE ON SCHEMA lajur_identity,lajur_private TO lajur_fixture_runtime,lajur_fixture_a,lajur_fixture_b")
         cursor.execute("GRANT EXECUTE ON FUNCTION lajur_private.current_company(),lajur_private.current_actor() TO lajur_fixture_a,lajur_fixture_b")
+        # Synthetic ledger catalog for the real runtime account selector; database
+        # role supplies tenant identity, never a caller-controlled field.
+        cursor.execute("CREATE SCHEMA lajur_ledger")
+        cursor.execute("CREATE TABLE lajur_ledger.accounts (company_id uuid NOT NULL, id text NOT NULL, code text NOT NULL, name text NOT NULL, active integer NOT NULL DEFAULT 1, PRIMARY KEY(company_id,id))")
+        cursor.execute("INSERT INTO lajur_ledger.accounts(company_id,id,code,name) SELECT company_id,account_id,code,label FROM lajur_identity.fixture_account")
+        cursor.execute("ALTER TABLE lajur_ledger.accounts ENABLE ROW LEVEL SECURITY")
+        cursor.execute("ALTER TABLE lajur_ledger.accounts FORCE ROW LEVEL SECURITY")
+        cursor.execute("CREATE POLICY company_scope ON lajur_ledger.accounts FOR SELECT USING (company_id=lajur_private.current_company())")
+        cursor.execute("GRANT USAGE ON SCHEMA lajur_ledger TO lajur_fixture_a,lajur_fixture_b")
+        cursor.execute("GRANT SELECT ON lajur_ledger.accounts TO lajur_fixture_a,lajur_fixture_b")
+
         cursor.execute(Path('/app/qa/draft_tenant_rls_candidate.sql').read_text())
         cursor.execute("GRANT SELECT,INSERT ON lajur_identity.django_runtime_manualjournaldraft TO lajur_fixture_a,lajur_fixture_b")
         cursor.execute("GRANT UPDATE (date_text,description,lines,revision,updated_at,archived_at) ON lajur_identity.django_runtime_manualjournaldraft TO lajur_fixture_a,lajur_fixture_b")
@@ -275,7 +286,7 @@ def main():
             reset.execute('UPDATE lajur_identity.django_runtime_hostedadminadmission SET active=true WHERE membership_id=%s',(member_b.pk,))
     with patch.object(fixture_draft_views,'_registry',registry), patch.object(bound_draft_store,'_validate'), \
          patch.object(bound_draft_store,'server_role',side_effect=fixture_role), \
-         patch.object(manual_draft_views,'_account_options',side_effect=accounts):
+         patch.object(bound_draft_store,'_ledger_marker'):
         a=login(owner_a.email,'fixture-password-A'); assert a.get('/manual-drafts').status_code==200
         csrf=a.cookies['csrftoken'].value
         payload={'csrfmiddlewaretoken':csrf,'date':'2026-11-22','description':'Synthetic A','account_id':['acash','aexpense'],
@@ -369,7 +380,13 @@ def main():
             aconn.execute("INSERT INTO lajur_identity.django_runtime_auditevent (actor_id,company_id,action,payload,created_at) VALUES (%s,%s,%s,'{}'::jsonb,now())",(owner_a.pk,company_a.pk,'forged'))
         except psycopg.errors.InsufficientPrivilege: pass
         else: raise AssertionError('native role forged audit')
+    with psycopg.connect(host=SOCKET,port=55432,dbname=DB,user='lajur_fixture_a',autocommit=True) as acatalog:
+        assert acatalog.execute('SELECT count(*) FROM lajur_ledger.accounts WHERE company_id=%s',(company_a.pk,)).fetchone()[0]==2
+        assert acatalog.execute('SELECT count(*) FROM lajur_ledger.accounts WHERE company_id=%s',(company_b.pk,)).fetchone()[0]==0
+        assert not acatalog.execute("SELECT has_table_privilege(current_user,'lajur_ledger.accounts','INSERT,UPDATE,DELETE,TRUNCATE')").fetchone()[0]
     with psycopg.connect(host=SOCKET,port=55432,dbname=DB,user='lajur_fixture_b',autocommit=True) as bconn:
+        assert bconn.execute('SELECT count(*) FROM lajur_ledger.accounts WHERE company_id=%s',(company_b.pk,)).fetchone()[0]==2
+        assert bconn.execute('SELECT count(*) FROM lajur_ledger.accounts WHERE company_id=%s',(company_a.pk,)).fetchone()[0]==0
         assert bconn.execute('SELECT count(*) FROM lajur_identity.django_runtime_manualjournaldraft WHERE company_id=%s',(company_a.pk,)).fetchone()[0]==0
         assert bconn.execute('UPDATE lajur_identity.django_runtime_manualjournaldraft SET description=%s WHERE company_id=%s RETURNING id',('x',company_a.pk)).fetchall()==[]
     with connection.cursor() as cursor:
@@ -382,7 +399,7 @@ def main():
         try: aconn.execute('UPDATE lajur_identity.django_runtime_manualjournaldraft SET revision=revision+1 WHERE company_id=%s',(company_a.pk,))
         except psycopg.errors.InsufficientPrivilege: pass
         else: raise AssertionError('rollback allowed unaudited draft writes')
-    print('PASS: fixture migrations, marker rollback, registry, admission, RLS, draft audit and fail-closed rollback; candidate draft fence applied on synthetic identity; hosted target/roles not proved')
+    print('PASS: fixture migrations, marker rollback, registry, admission, RLS, draft audit and fail-closed rollback; runtime draft views and account selector used; fixture target marker and role connector are doubles; hosted target/roles not proved')
     connection.close()
 
 if __name__ == '__main__':
