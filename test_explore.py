@@ -1,4 +1,4 @@
-import io, re, html
+import io, re, html, json, struct
 from urllib.parse import urlsplit
 import explore
 
@@ -13,6 +13,20 @@ assert explore._SNAPSHOT is None
 status,h,body=get('/')
 assert status.startswith('200') and b'Gambaran usaha Anda' in body and b'DATA CONTOH' in body
 assert b'name="viewport"' in body
+assert b'rel="manifest" href="/static/manifest.webmanifest"' in body
+assert b'rel="apple-touch-icon" href="/static/lajur-icon-180.png"' in body
+csp = set(x.strip() for x in h['Content-Security-Policy'].split(';'))
+assert {"default-src 'none'", "manifest-src 'self'", "form-action 'none'", "frame-ancestors 'none'"} <= csp
+assert h['Cache-Control'] == 'no-store'
+status, mh, raw = get('/static/manifest.webmanifest')
+assert status.startswith('200') and mh['Content-Type'] == 'application/manifest+json'
+manifest = json.loads(raw)
+assert (manifest['name'], manifest['display'], manifest['start_url'], manifest['scope']) == ('Lajur', 'standalone', '/', '/')
+for size, path in [(180, '/static/lajur-icon-180.png')] + [(int(i['sizes'].split('x')[0]), i['src']) for i in manifest['icons']]:
+    status, ih, png = get(path)
+    assert status.startswith('200') and ih['Content-Type'] == 'image/png' and png.startswith(b'\x89PNG\r\n\x1a\n') and struct.unpack('>II', png[16:24]) == (size, size)
+assert {i['sizes'] for i in manifest['icons']} == {'192x192', '512x512'}
+assert get('/sw.js')[0].startswith('404')
 nav=re.search(rb'<nav\b.*?</nav>',body,re.S).group()
 links=[html.unescape(u.decode()) for u in re.findall(rb'href="([^"]+)"',nav)]
 assert len(links)>=30 and '/' in links and '/catalog' in links
@@ -44,5 +58,5 @@ try:
 finally: original.close()
 css=(explore.ROOT/'lajur'/'static'/'app.css').read_text()
 assert '@media(max-width:760px)' in css
-print('PASS',len(links),'sidebar URLs, original home, mobile CSS, bounded snapshot, methods and health')
+print('PASS',len(links),'sidebar URLs, original home, mobile CSS, PWA manifest/icons, bounded snapshot, methods and health')
 directory.cleanup()
