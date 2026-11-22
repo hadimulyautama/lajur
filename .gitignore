@@ -1,9 +1,0 @@
-.venv/
-.local/
-__pycache__/
-*.pyc
-*.sqlite*
-.env
-.env.*
-*.key
-*.pem
