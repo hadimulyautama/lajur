@@ -1,0 +1,39 @@
+<!doctype html>
+<html lang="id">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <meta name="color-scheme" content="light">
+  <meta name="theme-color" content="#0f4744">
+  <link rel="manifest" href="/static/manifest.webmanifest">
+  <link rel="apple-touch-icon" href="/static/lajur-icon-180.png">
+  <meta name="htmx-config" content='{"allowEval":false,"allowScriptTags":false,"includeIndicatorStyles":false,"selfRequestsOnly":true,"historyCacheSize":0}'>
+  <title>{{ title }} · Lajur</title>
+  <link rel="icon" href="/static/favicon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="/static/app.css">
+  <link rel="stylesheet" href="/static/django_runtime/native.css">
+  <script src="/static/app.js" defer></script>
+  {% block scripts %}{% endblock %}
+</head>
+<body class="native-body {% block body_class %}{% endblock %}">
+  <a class="skip" href="#main">Lewati ke konten</a>
+  <header class="native-header">
+    <a class="brand" href="{{ landing_url }}"><span class="mark">L</span> lajur<span class="brand-dot">.</span></a>
+    {% if user.is_authenticated %}
+      <nav aria-label="Akun dan perusahaan">
+        <a href="{{ landing_url }}">Ruang kerja</a>
+        <a href="/companies"{% if current_page == 'companies' %} aria-current="page"{% endif %}>Perusahaan</a>
+        {% if request.company_membership.role.base_role == 'owner' %}<a href="/company/users"{% if current_page == 'members' %} aria-current="page"{% endif %}>Anggota & peran</a>{% endif %}
+        <a href="/account/profile"{% if current_page == 'profile' %} aria-current="page"{% endif %}>Profil saya</a>
+      </nav>
+      <div class="native-identity"><span class="avatar">{{ user.name|slice:':1' }}</span><span>{{ user.name }}</span><form method="post" action="/logout">{% csrf_token %}<button class="text-button" type="submit">Keluar</button></form></div>
+    {% else %}<span class="native-local"><span class="status-dot"></span> Ruang kerja Lajur</span>{% endif %}
+  </header>
+  <main id="main" class="native-main {% block main_class %}{% endblock %}">
+    {% if error %}<div class="alert error" role="alert">{{ error }}</div>{% endif %}
+    {% if notice %}<div class="alert success" role="status">{{ notice }}</div>{% endif %}
+    {% block content %}{% endblock %}
+  </main>
+  <footer class="native-footer"><span>Lajur · Pembukuan yang dapat ditelusuri</span><span>Akses sesuai perusahaan</span></footer>
+</body>
+</html>
