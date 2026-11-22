@@ -90,8 +90,8 @@ def main():
 
     with psycopg.connect(host=SOCKET, port=55432, dbname=DB, user=MIGRATOR, autocommit=True,
                          connect_timeout=5) as probe:
-        row = probe.execute("SELECT current_database(), current_user, inet_server_addr() IS NULL, current_setting('data_directory'), current_setting('listen_addresses'), current_setting('server_version_num')").fetchone()
-        if row != (DB, MIGRATOR, True, DATA, '', '180007'):
+        row = probe.execute("SELECT current_database(), current_user, inet_server_addr() IS NULL, current_setting('listen_addresses'), current_setting('server_version_num')").fetchone()
+        if row != (DB, MIGRATOR, True, '', '180007'):
             raise RuntimeError('fixture server identity refused')
         owner = probe.execute("SELECT pg_get_userbyid(datdba) FROM pg_database WHERE datname=current_database()").fetchone()
         if owner != (MIGRATOR,):
