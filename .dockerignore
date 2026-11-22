@@ -1,0 +1,7 @@
+*
+!Dockerfile
+!fixture-hba.conf
+!test-private-tls.sh
+!tls-preflight.sh
+!SHA256SUMS
+!test_policy.py
