@@ -1,6 +1,7 @@
 """Temporary public status page; contains no accounts or transaction data."""
-from http.server import BaseHTTPRequestHandler, HTTPServer
+from datetime import datetime, timezone
 import os
+import socketserver
 import threading
 import time
 
@@ -17,37 +18,75 @@ h1{font-size:clamp(1.85rem,6vw,2.6rem);line-height:1.13;margin:14px 0}p{line-hei
 <p class="note">Login dan pencatatan jurnal belum tersedia. Tidak ada transaksi atau data perusahaan pada halaman ini.</p>
 </section></main></body></html>'''
 
-class Handler(BaseHTTPRequestHandler):
-    protocol_version = 'HTTP/1.0'
-    def log_message(self, *args): pass
-    def _send(self, head=False):
-        if self.path != '/':
-            self.send_response(404); self.send_header('Content-Length', '0'); self.end_headers(); return
-        self.send_response(200)
-        for k,v in (('Content-Type','text/html; charset=utf-8'),('Content-Length',str(len(PAGE))),
-                    ('Cache-Control','no-store'),('X-Content-Type-Options','nosniff'),
-                    ('Content-Security-Policy',"default-src 'none'; style-src 'unsafe-inline'; base-uri 'none'; frame-ancestors 'none'"),
-                    ('Referrer-Policy','no-referrer')): self.send_header(k,v)
-        self.end_headers()
-        if not head:self.wfile.write(PAGE)
-    def do_GET(self): self._send()
-    def do_HEAD(self): self._send(True)
-    def _deny(self): self.send_response(405); self.send_header('Allow','GET, HEAD'); self.send_header('Content-Length','0'); self.end_headers()
-    do_POST=do_PUT=do_PATCH=do_DELETE=do_OPTIONS=_deny
+MAX_CONNECTIONS=1000
+MAX_BYTES=2_000_000
+MAX_HEADER_BYTES=8192
 
-class Server(HTTPServer):
-    def get_request(self):
-        sock, address=super().get_request();sock.settimeout(5);return sock,address
+class Budget:
+    def __init__(self): self.connections=0;self.bytes=0;self.stopped=False
+    def accept(self):
+        if self.stopped or self.connections>=MAX_CONNECTIONS:self.stopped=True;return False
+        self.connections+=1
+        return True
+    def reserve(self, size):
+        if self.stopped or size<0 or self.bytes+size>MAX_BYTES:self.stopped=True;return False
+        self.bytes+=size
+        return True
+
+def response(status, body=b'', length=None):
+    reason={200:'OK',400:'Bad Request',404:'Not Found',405:'Method Not Allowed'}[status]
+    header=(f'HTTP/1.0 {status} {reason}\r\nContent-Length: {len(body) if length is None else length}\r\n'
+            'Content-Type: text/html; charset=utf-8\r\nCache-Control: no-store\r\n'
+            'X-Content-Type-Options: nosniff\r\nReferrer-Policy: no-referrer\r\n'
+            "Content-Security-Policy: default-src 'none'; style-src 'unsafe-inline'; base-uri 'none'; frame-ancestors 'none'\r\n"
+            'Connection: close\r\n\r\n').encode('ascii')
+    return header+body
+
+class Handler(socketserver.BaseRequestHandler):
+    def handle(self):
+        if not self.server.budget.accept():return
+        self.request.settimeout(5);data=b''
+        try:
+            while b'\r\n\r\n' not in data and len(data)<MAX_HEADER_BYTES:
+                chunk=self.request.recv(min(2048,MAX_HEADER_BYTES-len(data)))
+                if not chunk:break
+                data+=chunk
+            first=data.split(b'\r\n',1)[0].split(b' ')
+            if b'\r\n\r\n' not in data or len(first)!=3 or first[2] not in (b'HTTP/1.0',b'HTTP/1.1'):
+                out=response(400)
+            elif first[0] not in (b'GET',b'HEAD'):out=response(405)
+            elif first[1]!=b'/':out=response(404)
+            elif first[0]==b'HEAD':out=response(200,length=len(PAGE))
+            else:out=response(200,PAGE)
+            if self.server.budget.reserve(len(out)):self.request.sendall(out)
+        except (OSError,TimeoutError):pass
+
+class Server(socketserver.TCPServer):
+    allow_reuse_address=False
+    def __init__(self,address):
+        self.budget=Budget();super().__init__(address,Handler)
+
+def lifetime(expiry, now):
+    try:
+        parsed=datetime.strptime(expiry,'%Y-%m-%dT%H:%M:%SZ').replace(tzinfo=timezone.utc)
+        if parsed.strftime('%Y-%m-%dT%H:%M:%SZ') != expiry:raise ValueError
+        seconds=parsed.timestamp()-now
+        if not 0<seconds<=86400:raise ValueError
+        return min(seconds,3600)
+    except (TypeError,ValueError,OverflowError):raise ValueError('expiry unavailable') from None
 
 def main():
     value=os.environ.get('PORT','')
     if not value.isascii() or not value.isdigit() or not 1<=int(value)<=65535: raise SystemExit('PORT unavailable')
-    # Enforce a one-hour ceiling even if a client keeps a request open.
-    deadline=time.monotonic()+60*60
-    timer=threading.Timer(60*60, lambda: os._exit(0))
+    try: duration=lifetime(os.environ.get('PREVIEW_EXPIRES_UTC'),time.time())
+    except ValueError:raise SystemExit('expiry unavailable') from None
+    # Enforce the earlier of the absolute deadline or one hour, even if a
+    # client keeps a request open. No secrets or resources require cleanup.
+    deadline=time.monotonic()+duration
+    timer=threading.Timer(duration, lambda: os._exit(0))
     timer.daemon=True;timer.start()
-    with Server(('0.0.0.0',int(value)),Handler) as server:
+    with Server(('0.0.0.0',int(value))) as server:
         server.timeout=1
-        while time.monotonic()<deadline:server.handle_request()
+        while time.monotonic()<deadline and not server.budget.stopped and server.budget.connections<MAX_CONNECTIONS:server.handle_request()
 
 if __name__=='__main__':main()
