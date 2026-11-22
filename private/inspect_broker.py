@@ -15,7 +15,7 @@ _PHASE=re.compile(r'LAJUR_QA_(?:PREINSTALL|POSTINSTALL)_(?:APPROVAL|SIGNATURE|SI
 
 
 def run(values,action='dry-run'):
-    if action not in ('dry-run','first-migrate','first-seed'):raise ValueError('QA action unavailable')
+    if action not in ('dry-run','first-allocate','first-authority','first-migrate','first-seed'):raise ValueError('QA action unavailable')
     if os.geteuid()!=0 or not inspect_local_target().local_checks_passed:
         raise ValueError('QA target unavailable')
     child_env={'PATH':'/usr/local/bin:/usr/bin:/bin','HOME':'/tmp','LANG':'C.UTF-8','PYTHONDONTWRITEBYTECODE':'1',

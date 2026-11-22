@@ -7,6 +7,7 @@ import django
 import django.conf
 import install_draft_migrations as migrations
 import seed_demo_identity as seed
+import allocate_qa as allocation
 
 class Tests(unittest.TestCase):
     def setUp(self):
@@ -18,6 +19,11 @@ class Tests(unittest.TestCase):
             with self.assertRaises(ValueError):entry.main('first-migrate',self.values)
             setup.assert_not_called()
         with self.assertRaises(ValueError):entry.main('activate',self.values)
+    def test_allocate_calls_guarded_component_without_migrator_password(self):
+        with patch.object(entry.os,'geteuid',return_value=999),patch.object(entry.pwd,'getpwnam',return_value=SimpleNamespace(pw_uid=999)), \
+             patch.object(allocation,'allocate') as allocate,patch('builtins.print'):
+            entry.main('first-allocate',{})
+        allocate.assert_called_once()
     def test_migrate_uses_fixed_socket_and_verified_component(self):
         settings=SimpleNamespace(configured=False,configure=Mock())
         with patch.object(entry.os,'geteuid',return_value=999),patch.object(entry.pwd,'getpwnam',return_value=SimpleNamespace(pw_uid=999)), \

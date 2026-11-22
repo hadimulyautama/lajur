@@ -5,8 +5,18 @@ import sys
 
 
 def main(action,values):
-    if action not in ('first-migrate','first-seed') or os.geteuid()!=pwd.getpwnam('postgres').pw_uid:
+    if action not in ('first-allocate','first-authority','first-migrate','first-seed') or os.geteuid()!=pwd.getpwnam('postgres').pw_uid:
         raise ValueError('QA bootstrap unavailable')
+    if action=='first-allocate':
+        from allocate_qa import allocate
+        allocate()
+        print('QA_FIRST_ALLOCATE_PASSED')
+        return
+    if action=='first-authority':
+        from install_draft_authority import install_first
+        install_first()
+        print('QA_FIRST_AUTHORITY_PASSED')
+        return
     password=values.get('LAJUR_QA_MIGRATOR_PASSWORD')
     if type(password) is not str or len(password)<16 or any(c in password for c in '\x00\r\n'):
         raise ValueError('QA bootstrap unavailable')

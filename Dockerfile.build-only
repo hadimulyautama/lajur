@@ -5,7 +5,7 @@ COPY runtime/ /build/runtime/
 COPY SOURCE-CANDIDATE.json build-allowlist.json runtime-allowlist.json inputs.json verify_context.py verify_build.py fetch_official_wheels.py requirements-linux.lock server-requirements.review.lock start.sh ./
 COPY private/ /build/private/
 COPY db-bootstrap.sh db-build-smoke.sh db-entrypoint.sh private-SHA256SUMS ./
-RUN echo 'fbc251b72fd75c13a7993529d492550ad4eca145a0d0749df07868f9ca5f4756  private-SHA256SUMS' | sha256sum -c - && sha256sum -c private-SHA256SUMS
+RUN echo '087c904c25eaf99767a2b28e3f97849cc900b86d1f0e7dbe08599fe0c123ca5e  private-SHA256SUMS' | sha256sum -c - && sha256sum -c private-SHA256SUMS
 RUN . /etc/os-release && test "$VERSION_CODENAME" = bookworm && python3 -c 'import sys; assert sys.version_info[:2] == (3,11)'
 RUN python3 -B -c 'import verify_build; assert verify_build.verify_files()'
 RUN mkdir /build/wheelhouse && python3 -B fetch_official_wheels.py /build/wheelhouse
@@ -28,6 +28,8 @@ RUN PYTHONPATH=/app:/opt/lajur-private python3 -B -c 'import phase_evidence; ass
 RUN python3 -m pip check
 RUN PYTHONPATH=/app:/opt/lajur-private python3 -B /opt/lajur-private/test_private_preflight.py
 RUN PYTHONPATH=/app:/opt/lajur-private python3 -B /opt/lajur-private/test_inspect_broker.py
+RUN PYTHONPATH=/app:/opt/lajur-private python3 -B /opt/lajur-private/test_allocate_qa.py
+RUN PYTHONPATH=/app:/opt/lajur-private python3 -B /opt/lajur-private/test_install_draft_authority.py
 RUN PYTHONPATH=/app:/opt/lajur-private python3 -B /opt/lajur-private/test_phase_evidence.py
 RUN PYTHONPATH=/app:/opt/lajur-private python3 -B /opt/lajur-private/test_install_draft_migrations.py
 RUN PYTHONPATH=/app:/opt/lajur-private python3 -B /opt/lajur-private/test_seed_demo_identity.py

@@ -29,6 +29,11 @@ def _guard(registry):
             raise ValueError('QA seed target unavailable')
         cur.execute("SELECT count(*) FROM lajur_identity.django_migrations WHERE app='django_runtime' AND name IN ('0012_manual_journal_draft','0013_manualjournaldraft_archived_at')")
         if cur.fetchone()!=(2,):raise ValueError('QA seed migrations unavailable')
+        from install_draft_authority import _sql_files
+        import hashlib
+        bundle=hashlib.sha256(b''.join(part.encode('utf-8') for part in _sql_files())).hexdigest()
+        cur.execute('SELECT target_id::text,generation,bundle_sha256 FROM lajur_private.draft_installation WHERE singleton IS TRUE')
+        if cur.fetchall()!=[(registry.target_id,registry.generation,bundle)]:raise ValueError('QA seed authority unavailable')
         cur.execute("SELECT count(*) FROM pg_catalog.pg_trigger WHERE tgrelid=pg_catalog.to_regclass('lajur_identity.django_runtime_manualjournaldraft') AND tgname='draft_audit_atomic' AND tgenabled='O' AND NOT tgisinternal")
         if cur.fetchone()!=(1,):raise ValueError('QA seed audit unavailable')
         for item in registry.bindings:

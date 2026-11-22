@@ -21,7 +21,7 @@ SOURCE='ad56d0d1c643596c9d3f17d4eed8dd994835d0665d79e12879905387e019d8a7'
 GRAPH='42fd860d0ef6852e2d53f295c59fb455fb1e8296232bcc99e730cfeef19bb8d8'
 HEX=re.compile(r'[0-9a-f]{64}\Z')
 
-PRIVATE_FILES=('bootstrap_first.py','entrypoint.sh','inspect_broker.py','inspect_child.py',
+PRIVATE_FILES=('test_install_draft_authority.py','install_draft_authority.py','product-draft-rls.sql','product-draft-audit.sql','product-draft-fence.sql','test_allocate_restore.py','allocate_qa.py','test_allocate_pg.py','test_allocate_qa.py','bootstrap_first.py','entrypoint.sh','inspect_broker.py','inspect_child.py',
  'install_draft_migrations.py','migration-graph.json','phase_evidence.py','private_preflight.py',
  'seed_demo_identity.py','socket_target_preflight.py','test_bootstrap_first.py','test_inspect_broker.py',
  'test_install_draft_migrations.py','test_phase_evidence.py','test_private_preflight.py',

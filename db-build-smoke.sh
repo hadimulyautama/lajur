@@ -12,6 +12,7 @@ testdir=$(mktemp -d /tmp/lajur-build-smoke.XXXXXXXX)
 started=no
 cleanup() {
   rc=$?
+  if [ -f "$testdir/restore-data/postmaster.pid" ]; then gosu postgres pg_ctl -D "$testdir/restore-data" -m immediate -w stop >/dev/null 2>&1 || rc=1; fi
   if [ "$started" = yes ] || [ -f "$testdir/data/postmaster.pid" ]; then gosu postgres pg_ctl -D "$testdir/data" -m immediate -w stop >/dev/null 2>&1 || rc=1; fi
   rm -rf -- "$testdir"
   exit "$rc"
@@ -25,6 +26,7 @@ started=yes
 gosu postgres pg_isready -h "$testdir" -d postgres >/dev/null
 version=$(gosu postgres psql -h "$testdir" -d postgres -Atqc 'SHOW server_version')
 case "$version" in 18.7|18.7' '*) ;; *) exit 1;; esac
+PYTHONPATH=/app:/opt/lajur-private gosu postgres python3 -B /opt/lajur-private/test_allocate_pg.py "$testdir"
 gosu postgres pg_ctl -D "$testdir/data" -m fast -w stop >/dev/null
 started=no
 printf '%s\n' 'PostgreSQL 18.7 socket-only build smoke passed'
