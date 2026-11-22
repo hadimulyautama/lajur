@@ -17,6 +17,7 @@
 !qa/migration-graph.json
 !qa/seed_demo_identity.py
 !qa/restore_fixture.py
+!qa/test_restore_binary.py
 !qa/bound_draft_store.py
 !qa/draft_views.py
 !qa/draft_form_helpers.py

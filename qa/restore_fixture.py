@@ -1,5 +1,6 @@
 """Private build-only logical backup/restore; never accepts a target argument."""
 import os
+import re
 import subprocess
 from pathlib import Path
 import psycopg
@@ -13,16 +14,31 @@ DB='lajur_draft_fixture'
 ADMIN='lajur_fixture_admin'
 ROLES=('lajur_fixture_migrator','lajur_fixture_runtime','lajur_fixture_a','lajur_fixture_b',
        'lajur_fixture_marker_owner','lajur_draft_auditor','lajur_draft_fence_owner')
-ENV={'PATH':'/usr/local/sbin:/usr/local/bin:/usr/sbin:/usr/bin:/sbin:/bin',
+PG_BIN=Path('/usr/lib/postgresql/18/bin')
+TOOLS=frozenset({'initdb','pg_ctl','pg_dump','pg_restore'})
+ENV={'PATH':'/usr/lib/postgresql/18/bin:/usr/local/sbin:/usr/local/bin:/usr/sbin:/usr/bin:/sbin:/bin',
      'HOME':str(ROOT),'LANG':'C.UTF-8','PGCONNECT_TIMEOUT':'3'}
 
+def check_binaries():
+    for name in sorted(TOOLS):
+        path=PG_BIN/name
+        if not path.is_file() or not os.access(path,os.X_OK):raise RuntimeError('restore binary unavailable')
+        result=subprocess.run([str(path),'--version'],env=ENV,check=True,stdin=subprocess.DEVNULL,
+                              stdout=subprocess.PIPE,stderr=subprocess.DEVNULL,text=True,timeout=10)
+        if not re.search(r'\(PostgreSQL\) 18\.7(?:\s|$)',result.stdout):
+            raise RuntimeError('restore binary version unavailable')
+
+
 def command(args):
-    subprocess.run(args,env=ENV,check=True,stdin=subprocess.DEVNULL,stdout=subprocess.DEVNULL,stderr=subprocess.DEVNULL,timeout=90)
+    if not args or args[0] not in TOOLS:raise RuntimeError('restore command unavailable')
+    subprocess.run([str(PG_BIN/args[0]),*args[1:]],env=ENV,check=True,stdin=subprocess.DEVNULL,
+                   stdout=subprocess.DEVNULL,stderr=subprocess.DEVNULL,timeout=90)
 
 def run(recheck):
     if (ROOT.resolve()!=ROOT or (ROOT/'fixture-marker').read_bytes()!=b'lajur-draft-build-fixture-v1\n'
         or any(Path(p).exists() or Path(p).is_symlink() for p in (TARGET,DATA,ARCHIVE))):
         raise RuntimeError('restore fixture unavailable')
+    check_binaries()
     with psycopg.connect(host=SOURCE,port=55432,dbname=DB,user=ADMIN,autocommit=True,connect_timeout=3) as source:
         if source.execute("SELECT current_database(),inet_server_addr() IS NULL,current_setting('listen_addresses'),current_setting('data_directory'),current_setting('server_version_num')").fetchone()!=(DB,True,'',str(ROOT/'data'),'180007'):
             raise RuntimeError('restore source unavailable')

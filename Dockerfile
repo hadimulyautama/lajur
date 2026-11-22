@@ -14,7 +14,7 @@ COPY --from=python-deps /usr/local/ /usr/local/
 COPY --from=python-deps /fixture-deps/ /usr/local/
 WORKDIR /app
 COPY --from=python-deps /build/runtime/ /app/
-COPY qa/test_pg_drafts.py qa/install_draft_fixture.py qa/restore_fixture.py qa/test_install_draft_migrations.py /app/qa/
+COPY qa/test_pg_drafts.py qa/install_draft_fixture.py qa/restore_fixture.py qa/test_restore_binary.py qa/test_install_draft_migrations.py /app/qa/
 COPY qa/install_draft_migrations.py qa/migration-graph.json qa/seed_demo_identity.py /app/
 COPY qa/bound_draft_store.py qa/draft_views.py qa/draft_form_helpers.py qa/draft_catalog_guard.py qa/draft_fence.py /app/
 COPY qa/draft_tenant_rls_candidate.sql qa/0014_draft_audit_candidate.sql qa/rollback_fail_closed.sql qa/0015_draft_fence_candidate.sql /app/qa/
@@ -27,6 +27,7 @@ RUN python3 -B -c 'import sys, ssl, sqlite3, bz2, lzma, zlib, django, psycopg, P
 RUN python3 -m pip check
 RUN python3 -B -m py_compile /app/qa/test_pg_drafts.py
 RUN PYTHONPATH=/app python3 -B /app/qa/test_install_draft_migrations.py
+RUN PYTHONPATH=/app python3 -B /app/qa/test_restore_binary.py
 RUN timeout 600s /app/qa/fixture-cluster.sh && printf '%s\n' 'fixture completed' > /tmp/lajur-fixture-passed
 
 FROM --platform=linux/amd64 docker.io/library/postgres:18.7-bookworm@sha256:1cb81a9168d2cbd336f29a4a363d121929e32d5d448dd5cab596bf6253372e86 AS build-result
