@@ -1,0 +1,9 @@
+*
+!Dockerfile
+!Dockerfile.build-only
+!railway.json
+!bootstrap.sh
+!build-smoke.sh
+!entrypoint-observed.sh
+!preflight-observer.sh
+!preflight.sh
