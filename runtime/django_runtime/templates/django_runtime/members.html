@@ -1,0 +1,29 @@
+{% extends 'django_runtime/base.html' %}
+{% block scripts %}<script src="/static/django_runtime/htmx.min.js" defer></script>{% endblock %}
+{% block content %}
+<div class="page-heading"><div><span class="eyebrow">ANGGOTA & PERAN</span><h1>{{ company.name }}</h1><p>Perubahan izin berlaku pada permintaan berikutnya. Peran ini hanya berlaku untuk perusahaan terpilih.</p></div><a class="button secondary" href="/companies">Ganti perusahaan</a></div>
+<form id="member-filter" class="native-member-filter" method="get" action="/company/users">
+  <label for="member-query">Cari anggota<input id="member-query" type="search" name="q" value="{{ query }}" maxlength="200" placeholder="Nama atau email" hx-get="/company/users" hx-trigger="input changed delay:250ms, search" hx-target="#member-results" hx-swap="outerHTML" hx-include="#member-filter" hx-push-url="true" aria-controls="member-results"></label>
+  <label for="member-role-filter">Filter peran<select id="member-role-filter" name="role" hx-get="/company/users" hx-trigger="change" hx-target="#member-results" hx-swap="outerHTML" hx-include="#member-filter" hx-push-url="true"><option value="">Semua peran</option>{% for role in roles %}<option value="{{ role.id }}"{% if role.selected_filter %} selected{% endif %}>{{ role.name }}</option>{% endfor %}</select></label>
+  <label for="member-active-filter">Filter status<select id="member-active-filter" name="active" hx-get="/company/users" hx-trigger="change" hx-target="#member-results" hx-swap="outerHTML" hx-include="#member-filter" hx-push-url="true"><option value="any"{% if active_filter == 'any' %} selected{% endif %}>Semua status</option><option value="1"{% if active_filter == '1' %} selected{% endif %}>Aktif</option><option value="0"{% if active_filter == '0' %} selected{% endif %}>Nonaktif</option></select></label>
+  <button class="button secondary" type="submit">Cari</button><a href="/company/users">Reset</a>
+</form>
+{% include 'django_runtime/member_results.html' %}
+<div class="native-two-column">
+<form class="panel editor native-form" method="post" action="/company/users">{% csrf_token %}<span class="eyebrow">MEMBERSHIP</span><h2>Tambah / atur anggota lokal</h2>
+  <label for="member-email">Email<input id="member-email" name="email" type="email" value="{{ form_email }}" maxlength="254" required></label>
+  <label for="member-name">Nama (pengguna baru)<input id="member-name" name="name" value="{{ form_name }}" maxlength="200"></label>
+  <label for="member-password">Password lokal baru (pengguna baru, minimal 12 karakter)<input id="member-password" name="password" type="password" maxlength="256" autocomplete="new-password"></label>
+  <div class="form-grid"><label for="member-role">Peran perusahaan<select id="member-role" name="role" required>{% for role in roles %}<option value="{{ role.name }}"{% if role.name == form_role %} selected{% endif %}>{{ role.name }}</option>{% endfor %}</select></label><label for="member-active">Status membership<select id="member-active" name="active"><option value="1"{% if form_active != '0' %} selected{% endif %}>Aktif</option><option value="0"{% if form_active == '0' %} selected{% endif %}>Nonaktif</option></select></label></div>
+  <p>Password pengguna yang sudah ada tidak diubah. Tidak ada undangan atau email dikirim.</p><button class="button primary" type="submit">Simpan membership</button>
+</form>
+<form class="panel editor native-form" method="post" action="/company/roles">{% csrf_token %}<span class="eyebrow">AKSES PERUSAHAAN</span><h2>Peran khusus perusahaan</h2>
+  <label for="role-name">Nama peran<input id="role-name" name="name" value="{{ role_name }}" maxlength="60" required></label>
+  <label for="role-base">Peran dasar<select id="role-base" name="base_role"><option value="accountant"{% if role_base != 'viewer' %} selected{% endif %}>Akuntan</option><option value="viewer"{% if role_base == 'viewer' %} selected{% endif %}>Peninjau</option></select></label>
+  <label for="role-read">Modul baca (pisahkan koma)<input id="role-read" name="read_modules" value="{{ read_modules }}"></label>
+  <label for="role-write">Modul tulis (pisahkan koma)<input id="role-write" name="write_modules" value="{{ write_modules }}"></label>
+  <p>Modul tersedia: {{ available_modules }}. Peran sistem tidak dapat ditulis ulang.</p><button class="button primary" type="submit">Simpan peran</button>
+</form>
+</div>
+<section class="panel"><div class="panel-heading"><h2>Izin peran perusahaan</h2></div><div class="table-wrap"><table><thead><tr><th>Peran</th><th>Dasar</th><th>Modul baca</th><th>Modul tulis</th></tr></thead><tbody>{% for role in roles %}<tr><td>{{ role.name }}</td><td>{{ role.base_role }}</td><td>{{ role.permissions.read|join:', ' }}</td><td>{{ role.permissions.write|join:', ' }}</td></tr>{% endfor %}</tbody></table></div></section>
+{% endblock %}

@@ -1,0 +1,1277 @@
+{
+  "files": [
+    {
+      "path": "authority_tls_files.py",
+      "sha256": "5cb211f557b7c02e34d8ca371f2ca66f374cf9d1c677b9e2e593593901c8bb74"
+    },
+    {
+      "path": "bound_draft_store.py",
+      "sha256": "550f5243799c4a8851ae386c63094113bbbd75cdda0fb408b82396555f4a5b8c"
+    },
+    {
+      "path": "canonical_browser_boundary.py",
+      "sha256": "39af4559e9dbba52c448afc0ec06b4b115df3fc49bee817f255b87ab0fba02ee"
+    },
+    {
+      "path": "deployment_evidence.py",
+      "sha256": "8c379c6317ad65eac4fab0980bcb99e68e0545e3be1df1157c1573060b6e4a44"
+    },
+    {
+      "path": "deployment_trust_anchor.py",
+      "sha256": "9074fac01efe6f8f967be05b34575e4db421137c2f8e23141e928a8ec4fe498d"
+    },
+    {
+      "path": "django_runtime/__init__.py",
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "path": "django_runtime/api_logging.py",
+      "sha256": "75da7ba971cc714d6d6fe283c6ac971bc3d98fc5dd94681bc728554e08ee57ab"
+    },
+    {
+      "path": "django_runtime/api_models.py",
+      "sha256": "592a6cbc2afc792e7bb277c27ad159b1dca92a65caafb40215c58b29d0d7c557"
+    },
+    {
+      "path": "django_runtime/api_service.py",
+      "sha256": "0759f4f0900a333a2d16b20755f7aa9478d813a869bfde5ed6b73c10f3fc1ca7"
+    },
+    {
+      "path": "django_runtime/api_views.py",
+      "sha256": "50b5cab00d0156f3c7aab819e5ffa26b37fa83fe33d2c25a4d2b1620da775b7f"
+    },
+    {
+      "path": "django_runtime/approval_gateway.py",
+      "sha256": "dea8a1fb46ef82fe353d9c97243bdf53138a022bbac3841d6fac2f9ed7a0a29a"
+    },
+    {
+      "path": "django_runtime/apps.py",
+      "sha256": "98c8a41ceb5d3d83d525e7ecc67501bee25f505bb28cecd6979723dd99a40b6c"
+    },
+    {
+      "path": "django_runtime/asset_job_views.py",
+      "sha256": "e45f821aa5dea4690343b0740e75123134cc54a5c56110ae6a91391624a86484"
+    },
+    {
+      "path": "django_runtime/asset_jobs.py",
+      "sha256": "afde7ccc2cb22cb273a665c4c33eeb4a2bafca19999bf539d37eea14bb8eb456"
+    },
+    {
+      "path": "django_runtime/auth.py",
+      "sha256": "7fbf0f255ae867cb1249049467e2159b067eaea285dcf0302cc5e30d6bbbbce1"
+    },
+    {
+      "path": "django_runtime/bootstrap.py",
+      "sha256": "1a9762ce63cb7446ed78e5f456238fb61c64a410ea97c5df5db27e6c0bef57fc"
+    },
+    {
+      "path": "django_runtime/company_profile_models.py",
+      "sha256": "17257f5f98e3d9bedd5cca1461bd48252de1fc7f8740035a06309f85942d01d3"
+    },
+    {
+      "path": "django_runtime/company_profile_services.py",
+      "sha256": "0004decc56d01c3b875d600e4f81ceba936000923ba53ce563707f5f7b5971c8"
+    },
+    {
+      "path": "django_runtime/company_profile_views.py",
+      "sha256": "cc002612700538dc5fd2004ae967067f2d1776cadbba49892d33afacfcd002d4"
+    },
+    {
+      "path": "django_runtime/console_mapping_repository.py",
+      "sha256": "2f5ce4251ff699ce68d7f1ff492be1d8d59350d7d057eb1348c6706c7350bd7f"
+    },
+    {
+      "path": "django_runtime/dp_get_readonly_review.py",
+      "sha256": "c3f0be07881e34c0d27f8d1acb1ecae99b761f71a6988c3c2634a9649ea24a6d"
+    },
+    {
+      "path": "django_runtime/dp_provider_composition_review.py",
+      "sha256": "fc82863b22a1fbbc72be230e042fc97e69ec8dcba748ce1e53f2e6687e90d945"
+    },
+    {
+      "path": "django_runtime/dp_provider_validation_review.py",
+      "sha256": "338781585f0656f150f955c3c1d298128f8d3869fbd4b2ab302db8e697611e9a"
+    },
+    {
+      "path": "django_runtime/dp_readonly_route.py",
+      "sha256": "e5e7cf07a345e28ad12498101c76abb278c42e19233ff2380735b91c51288f41"
+    },
+    {
+      "path": "django_runtime/dp_snapshot_review.py",
+      "sha256": "0b03e243fa32bfa38b6d773e51e0d40e4ed1825d08dd3e70a3388a214a3dd38e"
+    },
+    {
+      "path": "django_runtime/durable_jobs.py",
+      "sha256": "5ac795c0abcc6ad404f456deec0167aba4572032242f7f7056592c1b65339af6"
+    },
+    {
+      "path": "django_runtime/hosted_access_candidate_nov16.py",
+      "sha256": "116cc9ba9d2bc0014f9a1aff9a8bae73ed49cf2b4735883e86a672cfb871ee3c"
+    },
+    {
+      "path": "django_runtime/hosted_console_binding_candidate_nov16.py",
+      "sha256": "b324df99ba02048f7db0c524639b0f7175ad5bd85a5c9c5422ad4e50e11003f3"
+    },
+    {
+      "path": "django_runtime/hosted_gate_candidate_nov16.py",
+      "sha256": "cf317d2346dd704d6f83e1fd0ac4dc6397d0e164aadda25264a1657bdeb1f51d"
+    },
+    {
+      "path": "django_runtime/hosted_inputs_nov16.py",
+      "sha256": "8901c64b553be7a7b32743171a4ed7a526518b53d9328804d4034703cfe4f839"
+    },
+    {
+      "path": "django_runtime/hosted_ledger_observations_nov16.py",
+      "sha256": "f2e76390dd60fca4214898fe34b8ce55e571b1e6eec83b17c1cde485b194c4e5"
+    },
+    {
+      "path": "django_runtime/hosted_pg_scope_candidate_nov16.py",
+      "sha256": "282a66ea9aa3733ae9a0365fefc8dded545f4f09802a20050f9bfcba65e1f215"
+    },
+    {
+      "path": "django_runtime/hosted_readiness_candidate_nov16.py",
+      "sha256": "e2a04c6437f3ea13f7c67622f76c25abdbe2ce324ed2a3e099f7a5411fde6f1e"
+    },
+    {
+      "path": "django_runtime/hosted_settings_candidate_nov16.py",
+      "sha256": "853b647d4fc14d35b8204d988ec916d421260a7c77725fd4b33899de4f5403bb"
+    },
+    {
+      "path": "django_runtime/hosted_volume_candidate_nov16.py",
+      "sha256": "33f274ee37565fd9e1668d46fecdea34c18c4796148326ed84a08dc2d91773ba"
+    },
+    {
+      "path": "django_runtime/hosted_volume_mount_candidate_nov16.py",
+      "sha256": "b65c20013d2dd5bcf09900c6055ca9d17f9fa37538811bf3c43e974a79c6319c"
+    },
+    {
+      "path": "django_runtime/identity_company_lock_review.py",
+      "sha256": "452312b97b38bcac56da7b91096c908a6a2a91f197e493d3a876927961a074e3"
+    },
+    {
+      "path": "django_runtime/job_models.py",
+      "sha256": "9cce5407de1a103cf4a487fbed53d356c988984c3de0343497762c3dc0401ff1"
+    },
+    {
+      "path": "django_runtime/job_views.py",
+      "sha256": "52822fe9d386487fa5091d09eb15777d80dd95a63778e8354002f583c9a1f05d"
+    },
+    {
+      "path": "django_runtime/ledger_notifications.py",
+      "sha256": "4f6c3fca4eeb99ced3d209b728fd8359d979ac09fa60683ceeb438dd985dc275"
+    },
+    {
+      "path": "django_runtime/local_jobs.py",
+      "sha256": "12f49b5ccb2554c07d0ebb1dc53a5fab159929188d2cd038893ac3d4925468ec"
+    },
+    {
+      "path": "django_runtime/local_membership_standalone.py",
+      "sha256": "9334a37dbf6438cb4d38157391993c687956fc5fe56ba102ab2d427bda6e8f56"
+    },
+    {
+      "path": "django_runtime/management/__init__.py",
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "path": "django_runtime/management/commands/__init__.py",
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "path": "django_runtime/management/commands/run_local_jobs.py",
+      "sha256": "ac1ced5a620f4c260aadcce8155b229c460e2f0081fab628fd4808b87c8d9924"
+    },
+    {
+      "path": "django_runtime/manual_draft_views.py",
+      "sha256": "8dc05e93b13c11771dbd87e8d9c836d40b137f641558cc4b8a331c8672da49ac"
+    },
+    {
+      "path": "django_runtime/manual_drafts.py",
+      "sha256": "0ed89ac885ac083da81ff0c7529c86f1d91804b2cd7a5008fbbb422de8d42f8d"
+    },
+    {
+      "path": "django_runtime/middleware.py",
+      "sha256": "4793fe51ecffc030fa2410fe1d45801c34d2bf4342a80ecc57d40e6ce4958067"
+    },
+    {
+      "path": "django_runtime/migrations/0001_initial.py",
+      "sha256": "5ba60fd4a193925d6c84f52bdf12022c29aab950b7a08c40ad1b4b299e8fdde2"
+    },
+    {
+      "path": "django_runtime/migrations/0002_membership_boundary.py",
+      "sha256": "fe1a1adf029466b2d98084e3d5dbfe417f0493b6a6f85e7dd672720d1a15cc53"
+    },
+    {
+      "path": "django_runtime/migrations/0003_user_native_user_email_ci_unique.py",
+      "sha256": "836ee710f4000265eea00bfb48f2fa580cbaab7b549457c107cd8dce05ef2ce2"
+    },
+    {
+      "path": "django_runtime/migrations/0004_audit_constraint_error.py",
+      "sha256": "77267b3205e72a796d5b0eb56331014353829a74ea06d4199135b03a251ae96d"
+    },
+    {
+      "path": "django_runtime/migrations/0005_company_storage_backend_companycreationrequest.py",
+      "sha256": "cf26e0de6a7843cbd596c3f0f150b5595f19641cb9fc79efde34209b0f450df2"
+    },
+    {
+      "path": "django_runtime/migrations/0006_company_profile.py",
+      "sha256": "ae6d2b3a437f03fc956dd2c75354cf4c54950a2689a530122ebfc092c9e3440d"
+    },
+    {
+      "path": "django_runtime/migrations/0007_durable_jobs.py",
+      "sha256": "48d3834d9c5d442684e22b4bda940718ba9ea3ddee0f124c185e71a1daef1371"
+    },
+    {
+      "path": "django_runtime/migrations/0008_scoped_api.py",
+      "sha256": "734292b62a9d7511510788d321afee1801044b0c16014705e3f6fd95c0c454d5"
+    },
+    {
+      "path": "django_runtime/migrations/0009_waiting_approval.py",
+      "sha256": "137b56958cc9b1ab1fc4b996b24ee481961acb7fb767c18e8e21c19d6c3ad736"
+    },
+    {
+      "path": "django_runtime/migrations/0010_asset_depreciation_jobs.py",
+      "sha256": "99fdf0b6504f0f9f09362ffd2fa71e240016270d688c5af6d9a773717b22e1e3"
+    },
+    {
+      "path": "django_runtime/migrations/0011_hostedadminadmission_consolecompanybinding_and_more.py",
+      "sha256": "177499dd25449fd2060d64b06f03256a54e96a097a8849b7cafd03f93ace1f5e"
+    },
+    {
+      "path": "django_runtime/migrations/0012_manual_journal_draft.py",
+      "sha256": "1945d2e240ceacfd4414931a28aa192f1b6974aa70b6e499373f411d94681821"
+    },
+    {
+      "path": "django_runtime/migrations/0013_manualjournaldraft_archived_at.py",
+      "sha256": "79ee403b27199bbc92c56720b459f2d9af17be9c68cfc080407d10e392f6c6ad"
+    },
+    {
+      "path": "django_runtime/migrations/__init__.py",
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "path": "django_runtime/models.py",
+      "sha256": "93d826f0b62fc9f8bec067e393151b7d725f862578afde10a3ecfaa8b24fe1d2"
+    },
+    {
+      "path": "django_runtime/outbox.py",
+      "sha256": "f1bea581b592dc996af58f4a9983f6c60ebf4c21f5fd9b8313751b0c9e64e9ce"
+    },
+    {
+      "path": "django_runtime/provisioning.py",
+      "sha256": "d219f77ff41897744d4e9b22a7a00bad7cfbda610e991034e773e767fb4ab3fd"
+    },
+    {
+      "path": "django_runtime/runtime_services.py",
+      "sha256": "1d71f90a26a60a2018a384f7c8a14280a9c1bca6a7f26095e52b14969a35b94b"
+    },
+    {
+      "path": "django_runtime/session_cleanup.py",
+      "sha256": "639efbe273c46f5030fcda4004636a9036c6bf8a7ab5ff3cc370bf4f436896af"
+    },
+    {
+      "path": "django_runtime/settings.py",
+      "sha256": "38f8fc1fcdc1480be984603b036ed5da4257b56775c78c7b096ea79b3c34b231"
+    },
+    {
+      "path": "django_runtime/shared_ledger_service.py",
+      "sha256": "344aa3ef4825428e8a60c7a3239c0f97cbc5aea8d4fe4d64ab4a0b24325ff5c1"
+    },
+    {
+      "path": "django_runtime/standalone_manual_bridge.py",
+      "sha256": "fce1eabaea89828b593a5dd1ba5ebb860648669c93d30517bb16614ee0011c83"
+    },
+    {
+      "path": "django_runtime/standalone_manual_fence_review.py",
+      "sha256": "47680d93ce23e07681750893d12756259ed9a91389effffc1d9827ca5e7886c6"
+    },
+    {
+      "path": "django_runtime/static/django_runtime/HTMX-LICENSE.txt",
+      "sha256": "d3d2456f76414f2456104660ebd65aff1c04cd7966b942bdabd63f3cdb316a38"
+    },
+    {
+      "path": "django_runtime/static/django_runtime/htmx.min.js",
+      "sha256": "22283ef68cb7545914f0a88a1bdedc7256a703d1d580c1d255217d0a50d31313"
+    },
+    {
+      "path": "django_runtime/static/django_runtime/native.css",
+      "sha256": "d72cdbf61632769eb18129d4210f9cee59600202f8ffc09b2a9392778897935d"
+    },
+    {
+      "path": "django_runtime/store.py",
+      "sha256": "91536689625f77fd36a9c00a4a145c2684cfd8c4493efd272c7e6bfd5ba6c37a"
+    },
+    {
+      "path": "django_runtime/templates/django_runtime/api_settings.html",
+      "sha256": "2e5c39d7f3a05e8866cb95e0f055d201110b11a31c7b3f5d2415e254cf3a0f32"
+    },
+    {
+      "path": "django_runtime/templates/django_runtime/asset_automation.html",
+      "sha256": "2f59cafe19a08bb304a680f50004377fc50ceb9ad2586864da5a3531952368de"
+    },
+    {
+      "path": "django_runtime/templates/django_runtime/base.html",
+      "sha256": "bf9a201eb065515a327ba2ed26744600b2e9668c73a09983bdbbe91fdcfbd3f1"
+    },
+    {
+      "path": "django_runtime/templates/django_runtime/companies.html",
+      "sha256": "7d0a3839b726195b5237f9f7e11a6e50d8ff608bacde3bdee5d3b4c240b53103"
+    },
+    {
+      "path": "django_runtime/templates/django_runtime/company_profile.html",
+      "sha256": "eeb8486e4ae03d6c00c074c40cf906db58198f32a17a40a4af367782980c662e"
+    },
+    {
+      "path": "django_runtime/templates/django_runtime/company_profile_history.html",
+      "sha256": "0f6de67e482a632a4b0406e678458544e4d157a0c2e1e924e4de751807838dcf"
+    },
+    {
+      "path": "django_runtime/templates/django_runtime/dp_readonly.html",
+      "sha256": "cb4c1fd9a81553de86c6b2284acfdf3c0e549133c08dea44b7d81b0a213c94b0"
+    },
+    {
+      "path": "django_runtime/templates/django_runtime/inbox.html",
+      "sha256": "630d3600b263c28418f371de83d321db3112b9f6e5a230344ed9f1c6c9e9af76"
+    },
+    {
+      "path": "django_runtime/templates/django_runtime/jobs.html",
+      "sha256": "697185c2b6b86c71c508ed5deec94c2599a0e4dee1dce65964636e2a1d4898c7"
+    },
+    {
+      "path": "django_runtime/templates/django_runtime/login.html",
+      "sha256": "aa1365055ffe35eef440a3d8343a029e73498970c74f6881fa7509a798107bbf"
+    },
+    {
+      "path": "django_runtime/templates/django_runtime/member_results.html",
+      "sha256": "f05e98d980584fca69237d2a6ab9d4a2bb65f1dd38f50a988fd409f065d97f98"
+    },
+    {
+      "path": "django_runtime/templates/django_runtime/members.html",
+      "sha256": "1eafd86e5d4c546055ea6ac2a72f2111890ab80156922f00f0940a0cf4b18ae4"
+    },
+    {
+      "path": "django_runtime/templates/django_runtime/notice.html",
+      "sha256": "c031a222eaf5b993f1a15751e6d6f549c11e14b589a667c073017f5f174a1664"
+    },
+    {
+      "path": "django_runtime/templates/django_runtime/password.html",
+      "sha256": "7b49b4cfd6b9b72eed9d042ad05530939ffcadfcdcb2f98f5dd7c24dea513e7b"
+    },
+    {
+      "path": "django_runtime/templates/django_runtime/profile.html",
+      "sha256": "92cf05ad6c4edbf114e22b90176ed5a533f0aa248a30f4e10c057d83d511bc68"
+    },
+    {
+      "path": "django_runtime/urls.py",
+      "sha256": "017baec8686ddd9f668c0dba26b04bf8bfbb66bd09eab83099c32cf883d498c9"
+    },
+    {
+      "path": "django_runtime/views.py",
+      "sha256": "dfe65b75ed8f909acdea05d8d959d17839fecdf696edd92fc546da13508df6d2"
+    },
+    {
+      "path": "django_runtime/wsgi.py",
+      "sha256": "ed129b348d168ac0c86ab272b978f6c736d8053eabbf38f0af292dc2754e4a63"
+    },
+    {
+      "path": "draft_catalog_guard.py",
+      "sha256": "522b243152782a5653db708786f5ba80242c456c7eb83442c36a168e84af8e15"
+    },
+    {
+      "path": "draft_fence.py",
+      "sha256": "19e67802eeceff25298ca21d105b9a571a3b2d5bfa7d710dbb5b967e22070e34"
+    },
+    {
+      "path": "draft_form_helpers.py",
+      "sha256": "66f7115b894d16bea944e636b11f965d7a109c4f81a5884d6af24f4a2741b5f4"
+    },
+    {
+      "path": "draft_readiness.py",
+      "sha256": "7623d013e3901357e83baba91e2595f6b3c2e10e15d1202981e31a6d90d26f7d"
+    },
+    {
+      "path": "draft_runtime.py",
+      "sha256": "cb7d6a7d639c50a0d26b009d57cc8320469d3057d72a430ff73edabf394220b8"
+    },
+    {
+      "path": "draft_urls.py",
+      "sha256": "06ded58be82fd3c706fb752a3301108dfb01d07338be32009ab018279e44fa07"
+    },
+    {
+      "path": "draft_views.py",
+      "sha256": "6e82e4bc32add6e4cb64d295f196ebf4ff5d2610303af4bd0b3a9e484e39dacd"
+    },
+    {
+      "path": "flow_endpoint_contract.py",
+      "sha256": "db4b213e87ed23c679cbcc9698192cedf9387f3651607b3171870e924acdcd86"
+    },
+    {
+      "path": "flow_permission_transport.py",
+      "sha256": "a80b1e1fa4fe9ecade989fa78087bb475287d7e7ffc5afc19f47e52261f0c6f1"
+    },
+    {
+      "path": "flow_provider_factory.py",
+      "sha256": "29a3eebe2450f277a95c61502571514a09598c0fa9604f68cba1e70fdb463318"
+    },
+    {
+      "path": "hosted_bootstrap.py",
+      "sha256": "ef162f8f1428e223ad733e527f968469c776154f66fb12b72e8feb2e9d0f7719"
+    },
+    {
+      "path": "hosted_composition.py",
+      "sha256": "0c3fd348f5c9046a0dfdcb5af1ad273ea8ff1380d02c2d24961f70247f66f618"
+    },
+    {
+      "path": "hosted_feature_guard.py",
+      "sha256": "7adb1411f36001d62e2e0eb6f3577caad1d4e3a41fccbdb9d855d91432dedc46"
+    },
+    {
+      "path": "hosted_health_boundary.py",
+      "sha256": "19044d96489a8f38c70ca72a8bdef34d7d9ca7b62e9898a667683b29a624b6f7"
+    },
+    {
+      "path": "hosted_request_binding.py",
+      "sha256": "9fd7eb8cf019dcef4c365f44195d477444f050124db7c05858be6303867590c7"
+    },
+    {
+      "path": "hosted_volume_evidence.py",
+      "sha256": "985e87b2ecaabb05aafee26a9cfddad0b8f3a9ed528ec8cef8feb41926944a1d"
+    },
+    {
+      "path": "hosted_wsgi.py",
+      "sha256": "6e91a9356fe178e8b295bcfdbdb76e39c626c2e79c98b87dac0ded1e11308888"
+    },
+    {
+      "path": "identity_target_check.py",
+      "sha256": "17ccc31d0e75766ebe4f268df38c018e3072477ed6021ee2dcb261d145cfb5d7"
+    },
+    {
+      "path": "lajur/__init__.py",
+      "sha256": "8ea6a58bbe6d7d869f248ac73ffe3abe368a1a0f3d18e27ab836f01d6efb5518"
+    },
+    {
+      "path": "lajur/accounting.py",
+      "sha256": "efb4b3760efed3da1a5876899b7da36b664345df6ce9112938fe0b917cf28271"
+    },
+    {
+      "path": "lajur/adjustment_batches.py",
+      "sha256": "148a5de70e78982f57c945f80d785fe8320d22c11ec2bee4c2ff04e5c66bffe5"
+    },
+    {
+      "path": "lajur/adjustment_batches_ui.py",
+      "sha256": "25142a22e7e8261ef8273be0541f130d579a6ef5f9a78a04213ced60bf60f850"
+    },
+    {
+      "path": "lajur/adjustment_uploads.py",
+      "sha256": "963aa2946d339756a115712821d6dd57b579a8489c1b41a86b0f6af9115fbfa8"
+    },
+    {
+      "path": "lajur/approval_inventory.py",
+      "sha256": "8198ba33a9546e38bf01ab24ff7b6fdd443b5c62c42ac560ad4954afeb86d3fe"
+    },
+    {
+      "path": "lajur/approvals.py",
+      "sha256": "c34c7a4bcca4c11807949b45e87eead0b114bd348ec8b00a9c959fd0ed710ee1"
+    },
+    {
+      "path": "lajur/approvals_ui.py",
+      "sha256": "89d33cb6af399b08248bdb48bf8dbac41a7014c0efbd03c70328c890b033e533"
+    },
+    {
+      "path": "lajur/asset_action_status.py",
+      "sha256": "eb45b4d7101a544ed9faf169b5a66ff5eae6db3ae70fbab015b0f9b27c7aeda0"
+    },
+    {
+      "path": "lajur/asset_basis_ui.py",
+      "sha256": "865c28367cdf1df10ac98cf0dcb751c0510409f4926e0b4f9a4f05f703e4b542"
+    },
+    {
+      "path": "lajur/asset_correction_history.py",
+      "sha256": "565205b1413dbd2c31d45477b6104c0ab29b010a51155aca8d87d89fb5547adc"
+    },
+    {
+      "path": "lajur/asset_corrections.py",
+      "sha256": "8c8d5abd82e86849ba13dcfce5e4255b6b26957917680e5e61e8dd28ecdf9603"
+    },
+    {
+      "path": "lajur/asset_corrections_ui.py",
+      "sha256": "eed8f81277adcfdee5371c14f189a2e8e97b10ec4135ab87af91be1f3faee69c"
+    },
+    {
+      "path": "lajur/asset_history_preflight.py",
+      "sha256": "216a9f8828f7380a82fc452b02f28326d46254df7ae7856f970db35c67694b62"
+    },
+    {
+      "path": "lajur/asset_reads.py",
+      "sha256": "5bbf05393245b78678fc8107ecbe8f30ab3f8a88399ca98935e4993f1b21e9c2"
+    },
+    {
+      "path": "lajur/asset_reads_ui.py",
+      "sha256": "e746f824019e02fb5d1b99b1e3b96fa9c4a905a3eda4f9d949420441bcf9f29c"
+    },
+    {
+      "path": "lajur/asset_scheduler.py",
+      "sha256": "4463a3ef4dcc641879fed4f0770ff610bf66abbff4f80a4fef368899c3028764"
+    },
+    {
+      "path": "lajur/attachment_intent.py",
+      "sha256": "88be57ddc6299f8ae645b438e5990b89fddd9b1935b5f295d7eb7e4b38253791"
+    },
+    {
+      "path": "lajur/attachment_pending.py",
+      "sha256": "285caf818106fb1e3ee2055c66b3f5fb3d737b91abbe858228273829f1890917"
+    },
+    {
+      "path": "lajur/attachment_pending_repository.py",
+      "sha256": "e9fad96e4c89d0783a467c273f471fbaebc2d16d351f18c7926c59737491a224"
+    },
+    {
+      "path": "lajur/authority_fence.py",
+      "sha256": "8618104a1d571ab4189801fd06e1d2940aefaf10a0702bfd5fb31d42a94c5f28"
+    },
+    {
+      "path": "lajur/bank_cash.py",
+      "sha256": "841ab7d5e7da61710c42d55e2c6a3b73ad4c379b2ff3fd7206c4e28058bafd6c"
+    },
+    {
+      "path": "lajur/bank_cash_ui.py",
+      "sha256": "e5bef3fec1582bd2a282f1732bd451bc66621d79431ca24698b1b230189a3d43"
+    },
+    {
+      "path": "lajur/banking.py",
+      "sha256": "90ecef7f36710ce6ce955120606d0837636af9b152c461f1f16c74545705acb5"
+    },
+    {
+      "path": "lajur/billing_documents.py",
+      "sha256": "f961b871835ef3f21c0b45e3a6216878a9654f0088ed103580c27921deeaa5b2"
+    },
+    {
+      "path": "lajur/billing_sandbox.py",
+      "sha256": "27a01035c4b3c9b3301685a8aa356351e1f5e7f5cf2bcc2e40391734c18c1caa"
+    },
+    {
+      "path": "lajur/billing_sandbox_ui.py",
+      "sha256": "16fa72148a7705753c142ff430650bce0d3609a9569728b88c7e489d2dc64d9a"
+    },
+    {
+      "path": "lajur/budget_history.py",
+      "sha256": "2470afbaae966c6ae5994e0a49605fe67e6ad45792f88bd4790b57219ff764ed"
+    },
+    {
+      "path": "lajur/budget_history_ui.py",
+      "sha256": "0ce7c25dce1250a6733a309d1663a6fde52c48242c05d5e1827815178ab22426"
+    },
+    {
+      "path": "lajur/budget_observation_print.py",
+      "sha256": "d4e38117b15a3b8a535e82c0d29ba8ab1987a4fd21c8ab94f0c19d0a1b8027e5"
+    },
+    {
+      "path": "lajur/budgets.py",
+      "sha256": "c77a931b9af7e7c1ffc5e51874a77022deb427c7cb971b224dda0acb02721bf3"
+    },
+    {
+      "path": "lajur/budgets_ui.py",
+      "sha256": "afc698581f8bb42138ab3fc7070cd25544b7a84068d263745722bad2104c3557"
+    },
+    {
+      "path": "lajur/business_policy.py",
+      "sha256": "060c97ca6d349f48491c2494cd4a2751fb2d872261244119d853ff763144afdf"
+    },
+    {
+      "path": "lajur/business_policy_ui.py",
+      "sha256": "99509c0ca403787180d227edc3515c67807c3ab5d151b362405fba416477bf57"
+    },
+    {
+      "path": "lajur/coa_reads.py",
+      "sha256": "2b92e23a085f567d4f19a8165b043ba65f482e2a8947885c2b75263ee3b99733"
+    },
+    {
+      "path": "lajur/combined_billing.py",
+      "sha256": "d39813efdfa9f4d8462fb1bd15cb629d7e56b01fe62f499191d85f041a0c6f49"
+    },
+    {
+      "path": "lajur/combined_billing_ui.py",
+      "sha256": "cb501c23fe7294c1e66db99366233132681a1452747658aa8eab1660b74c2c0c"
+    },
+    {
+      "path": "lajur/commerce_policy.py",
+      "sha256": "3a3c98ed152095dea3f2c3bd2d981a7f2c5bfbcbbba260c34f55ee2000d5083e"
+    },
+    {
+      "path": "lajur/commerce_policy_ui.py",
+      "sha256": "a73f63214143ef7a5a2754edf05f14a3c13d53cfa81c20ec2867fc897776300a"
+    },
+    {
+      "path": "lajur/comparative_comparison.py",
+      "sha256": "c48ebb98f63c70653183ec91a7002f18373b9a03198797c0e5e28f1059234ffd"
+    },
+    {
+      "path": "lajur/configuration.py",
+      "sha256": "a9f546c8b3feced290f5ce22ba3b03d6ada8cb1def7030a89b96d77feb2e50d1"
+    },
+    {
+      "path": "lajur/configuration_ui.py",
+      "sha256": "cb5f74bd50fa3491c88410df5c9796a7ca5d44f9d5b3b2e57c641944b3163305"
+    },
+    {
+      "path": "lajur/contact_controls.py",
+      "sha256": "a4ccc303591f75a789ac24606ea93204d8a5cc2d25187e41a609f908d181503e"
+    },
+    {
+      "path": "lajur/contact_export.py",
+      "sha256": "c6b5d91597af48ad0423f8eb70338437774b189279d6a34b44feff61d907b317"
+    },
+    {
+      "path": "lajur/contract_amendments.py",
+      "sha256": "2cc80f9dfada470b094b47347c69f3cb886a62249140db644456ff698f6a035a"
+    },
+    {
+      "path": "lajur/contract_amendments_ui.py",
+      "sha256": "1888b054c653eea290580ce1a94b319ff715bb11b672381ddcb47754988ac78c"
+    },
+    {
+      "path": "lajur/db.py",
+      "sha256": "14f60d290beefe971fdb909788e256bf55721ae7984808a206ef1981ee130ec0"
+    },
+    {
+      "path": "lajur/document_snapshots.py",
+      "sha256": "120586f21033a1418e7b9192844ba96fa86f02fd7445ccdd32d92069e0451325"
+    },
+    {
+      "path": "lajur/document_snapshots_ui.py",
+      "sha256": "006834edad6daa9d0e81de1d7b5733078db8f499ed0d7ccd16d0ec3651d8583f"
+    },
+    {
+      "path": "lajur/enhancements.py",
+      "sha256": "d5996a53da89bf13c96109b053ccc04527b9ecb00d8bdb929442e9efa3bc430b"
+    },
+    {
+      "path": "lajur/enhancements_ui.py",
+      "sha256": "cb501446120b8b84d7c713278465d3efeb3017348f405e10e97c7255263cfb9f"
+    },
+    {
+      "path": "lajur/expense_imports.py",
+      "sha256": "423cc5591f8a1e6d743bdd01113d361cbf5bc8238095422987e25a8203c21897"
+    },
+    {
+      "path": "lajur/expense_imports_ui.py",
+      "sha256": "e2eeff5a0b4c9e5090fbbbd8968222d9c08f6eaf6b65b2838111e917033d310c"
+    },
+    {
+      "path": "lajur/expense_policy.py",
+      "sha256": "e9218322220d15240003d5bcab0c828f891c3782e88398ca71a5e0e73c67f137"
+    },
+    {
+      "path": "lajur/expense_print.py",
+      "sha256": "72273cc73f35573b38dd2fa1c2f33ca9e5c1b6dcfd0160104d38890e357f5440"
+    },
+    {
+      "path": "lajur/expense_proofs.py",
+      "sha256": "655bb52b0744518bd8333c4dae78f42e374f5c56b6758295c367f4fe7e1abbb2"
+    },
+    {
+      "path": "lajur/expenses.py",
+      "sha256": "8a09320849615a8eec805d43cdcc9eceea4d961c9c3c12999f62657f2179b973"
+    },
+    {
+      "path": "lajur/expenses_ui.py",
+      "sha256": "c5ac4418d488c802103a9aa55e01ba5984ac8e97ed5c3271ed83cbf66cbfd8bd"
+    },
+    {
+      "path": "lajur/export_formats.py",
+      "sha256": "9bf1dc29257ceee75a32c769600fb1f89135467e279a13e7087237bb1b296e17"
+    },
+    {
+      "path": "lajur/financial_classification.py",
+      "sha256": "4c429d0c1a3a424c650ead4f807e5cd559c5639c384ec3a5461ae1434c63ff09"
+    },
+    {
+      "path": "lajur/fixed_assets.py",
+      "sha256": "833c1a5863553860c6e3f49bbbc0781751fbf4b816658532a9765e825065ebab"
+    },
+    {
+      "path": "lajur/goods_agreements.py",
+      "sha256": "ccd2aed5df6c63e5893c86c63ef5aca8341f70700e7c553bb96b94e8d4aa2185"
+    },
+    {
+      "path": "lajur/goods_allocation.py",
+      "sha256": "204c1f9a6a4552317fc885944d3bd76b31a616d139eb0d4259af1e3b37c11ad3"
+    },
+    {
+      "path": "lajur/goods_contracts.py",
+      "sha256": "c784065af9aef7ab8e266b2dd1fe0901b2801ff5d68193988fff4016471cf356"
+    },
+    {
+      "path": "lajur/goods_contracts_ui.py",
+      "sha256": "c762b25a8861787f62f9ec465f0cffa0c4876aec9ea118b21e21b492dc7ab2b7"
+    },
+    {
+      "path": "lajur/goods_execution.py",
+      "sha256": "a0cd06ca227bb2c2b5d2478ff2b8275327307430801e855b51fd47cc57ea1a3f"
+    },
+    {
+      "path": "lajur/goods_guards.py",
+      "sha256": "198ebfd3ace55dfdf5330410e56a1ff9749d3c3be882b15241026569e2393b35"
+    },
+    {
+      "path": "lajur/goods_invoice_policy.py",
+      "sha256": "769f041cb47adbb4d38017e301a8411e907d8a61f742efb8b1ad94d86f1540d6"
+    },
+    {
+      "path": "lajur/goods_lifecycle.py",
+      "sha256": "5c2795c9eadc661935ef2f6006e34de15484f2ae1f7030ab2c749a5da075893a"
+    },
+    {
+      "path": "lajur/goods_lifecycle_ui.py",
+      "sha256": "e53ca19cf5ca69c77b24c4a15b75b64ccd04a897d5bae65030e56c949d845d41"
+    },
+    {
+      "path": "lajur/goods_review.py",
+      "sha256": "46722ee556bd1e80f832fa409f62e36779600116edb9376dfea9b93efa3162a2"
+    },
+    {
+      "path": "lajur/goods_units.py",
+      "sha256": "696f3aadf4cdff89c8531eae753cb659816e4a49115bdce589a15c246792d5fe"
+    },
+    {
+      "path": "lajur/history.py",
+      "sha256": "eae55527f944f4512231f0c17b3b493cd5b37fe56d072cbb490a14dbee9d09bd"
+    },
+    {
+      "path": "lajur/history_ui.py",
+      "sha256": "2508dd404a69654dc18d82eb149089b064453d17c2d01de6e25debaf74ec8d5e"
+    },
+    {
+      "path": "lajur/integrations_ui.py",
+      "sha256": "c14eba81106fddf9c9b63bc27c42a4fb17c08c5ac0c700b254502c6ad0c3ad8c"
+    },
+    {
+      "path": "lajur/inventory.py",
+      "sha256": "99dcf676974da7aaf86d31240bbbff78615c8d7fd681f67d16558b0f8e37c81e"
+    },
+    {
+      "path": "lajur/inventory_corrections.py",
+      "sha256": "d31636791191461391fc4cc1ec6132e595bbbfce535d649d4b736295adbf281f"
+    },
+    {
+      "path": "lajur/inventory_corrections_ui.py",
+      "sha256": "2dd4ece8787684605ba569c440b59b97afd0c855260f958a36e6f430333e47b6"
+    },
+    {
+      "path": "lajur/inventory_metadata.py",
+      "sha256": "6263daa4b6592007d2847aded4f509a3fb53fe1aa2399d094f3caab80e4370c7"
+    },
+    {
+      "path": "lajur/inventory_metadata_ui.py",
+      "sha256": "f6141cbfd5e449f54e76dd97db1d28acd44a8b04ea4d005c5b2a697795c5b6c0"
+    },
+    {
+      "path": "lajur/layout_rendering.py",
+      "sha256": "a7acabab28eee4859e6ac09963afc31a5ae78791a4f1ed248e1e8a250c11548c"
+    },
+    {
+      "path": "lajur/layout_ui.py",
+      "sha256": "a9439d759510d1ac40c7705f2d5f68d6fd11c40ad05be3b6fa9ab2c0c5d90c1c"
+    },
+    {
+      "path": "lajur/local_files.py",
+      "sha256": "f120c5986ad31901a5c98764d714e4526ee8675235c24f36b81ab43a020d079e"
+    },
+    {
+      "path": "lajur/manual_pilot_views.py",
+      "sha256": "0df1b7c39394c858bba322926f6c0d36660639bb59f419b5c8dd38dd1b7e6e40"
+    },
+    {
+      "path": "lajur/master_workflows.py",
+      "sha256": "aaddb412f1071b07102a4c6bcdae62276c77d70e4a0b7f2f3c3ce6368e8b3a54"
+    },
+    {
+      "path": "lajur/master_workflows_ui.py",
+      "sha256": "f1084fb62798ef7529070999e1827d2d4bc977268aa5b7cc4babd25fd9ee18ce"
+    },
+    {
+      "path": "lajur/material_workflow.py",
+      "sha256": "90cf55b9dd577088b9dd0a06362c8b9bfd009919cabe54e1fa930fa8c897c284"
+    },
+    {
+      "path": "lajur/material_workflow_ui.py",
+      "sha256": "4778bc8f852f93d6d183368762e6653675b12c3f546a4dde19c7634daba39cdd"
+    },
+    {
+      "path": "lajur/migrations/020_inventory.sql",
+      "sha256": "1abf34993cc732fa658984076212f7ba4b6d419d16a0051eff58562577940938"
+    },
+    {
+      "path": "lajur/migrations/030_trade.sql",
+      "sha256": "5d594765192056193f6257f45f3ac94b6059f5e82dfeb5873cd644a24e27b3c6"
+    },
+    {
+      "path": "lajur/migrations/040_fixed_assets.sql",
+      "sha256": "2d1fee15d0fb98e84ad49161ca40ff6418a3c5a95f1f97b77f98dd550bf0b719"
+    },
+    {
+      "path": "lajur/migrations/050_bank_files.sql",
+      "sha256": "837dcada9ef248fdc8d132aa734b58d5f271c97aced25d2a0ff21cf40c698a34"
+    },
+    {
+      "path": "lajur/migrations/060_configuration.sql",
+      "sha256": "f9610ab3440e58a61507c2095295cd6af889ba3be6aeb21fcee9b738ef226891"
+    },
+    {
+      "path": "lajur/migrations/070_periods.sql",
+      "sha256": "2b71d1999e020871d6597610fae15d01819fb313fb9c6a02826de0825a824689"
+    },
+    {
+      "path": "lajur/migrations/080_enhancements.sql",
+      "sha256": "71e7eeed640af013d4b31403da611dd276e6dc327676f1d939536f60a966544a"
+    },
+    {
+      "path": "lajur/migrations/090_commerce_policy.sql",
+      "sha256": "a006455c63f18a234143d0d338827fe08fc46a4ec77663f419dc916a6ee617d6"
+    },
+    {
+      "path": "lajur/migrations/110_master_workflows.sql",
+      "sha256": "66677f6a638e408c47ea40afa47a0055d2c486c6074b82454722902c97f99c16"
+    },
+    {
+      "path": "lajur/migrations/120_company_policy.sql",
+      "sha256": "1ce0ebd9c8f8c55763150dd24e5b0a7eaab2700011768d6cedf9d4ea578d4e49"
+    },
+    {
+      "path": "lajur/migrations/130_inventory_corrections.sql",
+      "sha256": "829933dc5fc123272d223593f936943883364d15d24b5289e087c41f9b26d489"
+    },
+    {
+      "path": "lajur/migrations/140_integration_contracts.sql",
+      "sha256": "637e6aff94f8bd8f3af7280b9f644b94bb9261d2969675c91a1edb9f8fb8bbfd"
+    },
+    {
+      "path": "lajur/migrations/150_billing_sandbox.sql",
+      "sha256": "e8e7c2491c9a680ecae819303b69efa51fe224f5b7297b2914659ad31123cd48"
+    },
+    {
+      "path": "lajur/migrations/160_document_snapshots.sql",
+      "sha256": "a1155a88196c5e056e111419b5abb21e06d11e4286821057cd0ba32a789d7d61"
+    },
+    {
+      "path": "lajur/migrations/170_history_indexes.sql",
+      "sha256": "b874ada3fe01ae2b86995d423694116bb0517cdfe8b1d6074d7132224ac0ab64"
+    },
+    {
+      "path": "lajur/migrations/175_asset_corrections.sql",
+      "sha256": "1daba63bac27c204d86398df3699b83a5a0960666594537c5c2b4e9cabc2b09b"
+    },
+    {
+      "path": "lajur/migrations/180_contact_controls.sql",
+      "sha256": "711f1f001d75335b466f33b96156479b43b6765424e7373cdf1625fe5a1b27f5"
+    },
+    {
+      "path": "lajur/migrations/190_production_material_status.sql",
+      "sha256": "186b5bcc22291216a4ac78c86a023d6d7039a6dd4203d6c562ce569072697fd9"
+    },
+    {
+      "path": "lajur/migrations/200_combined_billing.sql",
+      "sha256": "ccb710d51e8981330dbd48615289124e3084b07494716c0d9bd8510968e8341b"
+    },
+    {
+      "path": "lajur/migrations/210_progress_billing.sql",
+      "sha256": "864f626e517e3836a53382a8d2aa19f955382f09892afabab0f2d4bf07c35df9"
+    },
+    {
+      "path": "lajur/migrations/220_budgets.sql",
+      "sha256": "147ab97f086a10c928b4161e54efa358f9017067ee8ad3381cec5090c2f78622"
+    },
+    {
+      "path": "lajur/migrations/230_approvals.sql",
+      "sha256": "1c4a93be7dec991c5b3bbead6f32c2863305752842edf3d66c478e3cdd509e62"
+    },
+    {
+      "path": "lajur/migrations/240_approval_review.sql",
+      "sha256": "417893a406e821624a461b9dfa454a3d29cc4fc214dd711527785296686d48fe"
+    },
+    {
+      "path": "lajur/migrations/250_production_priority.sql",
+      "sha256": "becd305284e7259685e40df7325d0f00f92bdd5887f4f8ef11953f0cea38eba5"
+    },
+    {
+      "path": "lajur/migrations/260_progress_contract_lines.sql",
+      "sha256": "accd41665ec793c60b0b71e3ec8f1b6c9faf0bbb8411214b7e8aa9b4e83534d5"
+    },
+    {
+      "path": "lajur/migrations/270_contract_amendments.sql",
+      "sha256": "cbc40bf1d776f18c04094478db249155759c35ee2a3f1031659c9aaaedbe38b0"
+    },
+    {
+      "path": "lajur/migrations/280_product_name_claims.sql",
+      "sha256": "5b797bc618865e15d65166a96262bd2cb4fa64defd6a220b1beafe283fc8c0b2"
+    },
+    {
+      "path": "lajur/migrations/290_material_workflow.sql",
+      "sha256": "e34678d5c6e8ed5ca5e72ccdd7c934a261259d58a1e0e0034c59e8b07d254966"
+    },
+    {
+      "path": "lajur/migrations/300_adjustment_metadata.sql",
+      "sha256": "6672982edf2e33eec8b521afc1c816f8187c16b0fe3e940ea80a15f5a2dacb21"
+    },
+    {
+      "path": "lajur/migrations/310_inventory_attachments.sql",
+      "sha256": "393e057a45ba402129f1a73d57bf231667f8580ea001cf21e6ea4ba73a1a30dc"
+    },
+    {
+      "path": "lajur/migrations/320_adjustment_batches.sql",
+      "sha256": "6b62071715d080f5b4cd2be7bf356015ad0885988c356d9356584382e7127ec7"
+    },
+    {
+      "path": "lajur/migrations/330_adjustment_uploads.sql",
+      "sha256": "1908b724213d824b87778164ac058dbb5979c0707ed005eac8b62243256967cb"
+    },
+    {
+      "path": "lajur/migrations/340_budget_observations.sql",
+      "sha256": "15044b39884064787bdfc1aa6b120d38d4a114ab4af2d89d236cf5d74ff289db"
+    },
+    {
+      "path": "lajur/migrations/350_stocktakes.sql",
+      "sha256": "561b61435b8c5b7b93ebfaf6dd5ead0e5dd667b6aaffc570a48c45664024f67d"
+    },
+    {
+      "path": "lajur/migrations/360_goods_contracts.sql",
+      "sha256": "a7d8e30d32f0bcbf03e208facf469ab017a1ccb6da526878810278fa68b8818d"
+    },
+    {
+      "path": "lajur/migrations/370_goods_execution.sql",
+      "sha256": "418785033b7bd1b36860ea4cda81597debe7395bc7f9dc105cddcf9d04eb7e6a"
+    },
+    {
+      "path": "lajur/migrations/375_goods_allocation_inputs.sql",
+      "sha256": "2085d384b84c24965410c7cc0dfb2486dcd0291c35507f058d909f573b61aa40"
+    },
+    {
+      "path": "lajur/migrations/380_goods_agreements.sql",
+      "sha256": "fb09f980bde11f902dbc82a48effc7c6df66a9cf8d6c74dfbb500aea59591b01"
+    },
+    {
+      "path": "lajur/migrations/390_expense_profiles.sql",
+      "sha256": "ac6ba72c1196bd6183bb33837775787c08b3eb594e6dbf284aa72b0c9a90e386"
+    },
+    {
+      "path": "lajur/migrations/400_expense_proofs.sql",
+      "sha256": "a4797534f57e69bcc41e1fc015714828618e0d1e766c8f1223a441a2d2f2f0dc"
+    },
+    {
+      "path": "lajur/migrations/410_expense_imports.sql",
+      "sha256": "9b082d9102021c8ec92a72b5bbde51437c0a9d09d8a0b6992cc9b35975dce910"
+    },
+    {
+      "path": "lajur/migrations/420_bank_cash_documents.sql",
+      "sha256": "19c40c91722cc324caec4cb52f9f8f27ef031c7d1db5ceea04bec86cc4f3a2d4"
+    },
+    {
+      "path": "lajur/migrations/430_asset_scheduler.sql",
+      "sha256": "fb1e402dde3c29eef81225a429b954898fcff11c6eb2695c73cf851ee01843eb"
+    },
+    {
+      "path": "lajur/migrations/440_reconciliation_selections.sql",
+      "sha256": "23d360a1520661c08631487bfd6e531669afe5a3d692d46c0176d1855f5afb4e"
+    },
+    {
+      "path": "lajur/migrations/450_warehouse_descriptions.sql",
+      "sha256": "e2530dc7d845b988b86e26f257fb4ab2eeef6d22385ea49d833bdb433a04ea2f"
+    },
+    {
+      "path": "lajur/operations_ui.py",
+      "sha256": "1e87859feffc2931ed298322b2fb3a78dc8c28c5cfaf12af01d8c6331b311cc6"
+    },
+    {
+      "path": "lajur/periods.py",
+      "sha256": "083470a5129a6efca43a294596f5201b3882418631fd8aa1d37991e7114964c2"
+    },
+    {
+      "path": "lajur/periods_ui.py",
+      "sha256": "c9939433604f37449ae35c84bf5d7b29b671dcfaeac8ce2861f80fd1f7eeef35"
+    },
+    {
+      "path": "lajur/product_availability.py",
+      "sha256": "2f444fd1cd11d0ecd475a8460d234c2540fb392948080c4e59c02fcaa80c0d46"
+    },
+    {
+      "path": "lajur/product_lookup.py",
+      "sha256": "b3b9c89197c4af997d0f4a0c7adbe7b47067ddaf25fde50562fabe65efbe1cd6"
+    },
+    {
+      "path": "lajur/product_policy.py",
+      "sha256": "6147bdc7a90feb7af0c228f810ce902f94f0428d8dd12f1792112c82de5b8149"
+    },
+    {
+      "path": "lajur/product_profiles.py",
+      "sha256": "b238e8f5b7df7e58ebb38cc72a71ec1a9bae78ce88fec90fa9274bbb8ae1e074"
+    },
+    {
+      "path": "lajur/product_profiles_ui.py",
+      "sha256": "c03f01701de53888e13e5c79dd8107b454b3a412946f47c706147cbf0a9285b4"
+    },
+    {
+      "path": "lajur/product_search.py",
+      "sha256": "5dbcee7edd664b47dd6829848111393518ab7e7c2142cfed66a05348308e4d98"
+    },
+    {
+      "path": "lajur/product_search_ui.py",
+      "sha256": "254ede7b431323efe4e898d5c32d7fdf94c01b99fef21c4f3d116cf6e84f7d6c"
+    },
+    {
+      "path": "lajur/production_priority.py",
+      "sha256": "d067b16f1bdebe28d68aad8ecae3d9e42d3d4dc39b285e3778f4ac69ea81f588"
+    },
+    {
+      "path": "lajur/production_priority_ui.py",
+      "sha256": "7002fee8abea17961fc484feb87f2abf2f4e7477d34d730db587ee5d7ac4d574"
+    },
+    {
+      "path": "lajur/progress_billing.py",
+      "sha256": "8c2c62cc7ea20514dab160d9899d17bb4ddbcecb53fb578f05f0ebba6d13e3b1"
+    },
+    {
+      "path": "lajur/progress_billing_ui.py",
+      "sha256": "5594f3d940534bd33f33986d532cfcdd9b091b77e9fb802f9b44b0f1399d626e"
+    },
+    {
+      "path": "lajur/progress_lines.py",
+      "sha256": "4992c1b3e309f541e7954c143def2b7b89a159a220907ce928143a54eb3020d9"
+    },
+    {
+      "path": "lajur/providers.py",
+      "sha256": "441deba140771cc068b36b699231099a0632b3bdf968a845f05fee234d8153cf"
+    },
+    {
+      "path": "lajur/providers_ui.py",
+      "sha256": "5641a0f7bbe524e409f1f7330481569f258b4b62b1e4b8ae2f092266e2e07c9f"
+    },
+    {
+      "path": "lajur/purchase_price_defaults.py",
+      "sha256": "3f0b804e753b590fc2ce6badad55afc8f3a734ae8ef3c1474bd3e67ee681cf0c"
+    },
+    {
+      "path": "lajur/reconciliation_selection.py",
+      "sha256": "9c9efe3654b9219257dee00969421b31358e45b1737b57c31c634e1bb15e3f50"
+    },
+    {
+      "path": "lajur/reconciliation_selection_ui.py",
+      "sha256": "434478ea98849e81ee2557f2151532df6eb83967856df8bd0c315c9072226bee"
+    },
+    {
+      "path": "lajur/report_catalog.py",
+      "sha256": "7cf16afb9e0471099ffb65a50ad63f3ce644afab178f2498be358cfd34a20c85"
+    },
+    {
+      "path": "lajur/reports_ui.py",
+      "sha256": "a239874722c1a79f3dab32da186dce02534d400a671ae275d748e6b5d0a104e4"
+    },
+    {
+      "path": "lajur/sale_price_defaults.py",
+      "sha256": "dae1ee228e497a5c600d698e7110bba847b94a0b0ed776cb89062407cb940724"
+    },
+    {
+      "path": "lajur/schema.sql",
+      "sha256": "d15113bc765c9e3585a8bb3d0a106c02f076fa6e54157912bac7da6eae6ca618"
+    },
+    {
+      "path": "lajur/security.py",
+      "sha256": "a2c68b4f6fe6b4c92e2d7af754b6408affd99544a4cc316d1bfdca065435e6a7"
+    },
+    {
+      "path": "lajur/shared_ledger_scoped.py",
+      "sha256": "d49f013e09edddcee8248abaea076c81f71558bb19b75b19333e7a8a252721df"
+    },
+    {
+      "path": "lajur/shared_pg_compat.py",
+      "sha256": "46b0327b8fa5a9cb9f32f0b2aa0137c4f4e5af6b5589bbcae950f198b1dbd518"
+    },
+    {
+      "path": "lajur/staging.py",
+      "sha256": "553ea88e380f3ac0a5001c352c944bd2171dfb3694cc740c9491e4c18eedc3ad"
+    },
+    {
+      "path": "lajur/standalone_bridge_context.py",
+      "sha256": "5c1888cf9380541f42aca217785fe0a07cb07bf01eabdb296cecea6c24a90245"
+    },
+    {
+      "path": "lajur/static/app.css",
+      "sha256": "f131c10345c68eeb27ed7e7a7bdfd5e481837110eae0ef80c0539153e11bd1ad"
+    },
+    {
+      "path": "lajur/static/app.js",
+      "sha256": "1920c129b8729cae635f74d243cd2fa7fd9e3157ecaed7dd2824f3d654c72003"
+    },
+    {
+      "path": "lajur/static/bank-print.css",
+      "sha256": "534c65dae5053eb3b5cff32b92a36de1017c8579230701bf4c20efade2ddd02f"
+    },
+    {
+      "path": "lajur/static/billing-print.css",
+      "sha256": "b3dc5d19277c532e09fbeceed90d0140d237be8129cce1c020c55796ae0d3a43"
+    },
+    {
+      "path": "lajur/static/coa-print.css",
+      "sha256": "24b387fe8d7b7d215688cbc3d9152527f0a0e5da6becccd1f0ab15415025d778"
+    },
+    {
+      "path": "lajur/static/expense-print.css",
+      "sha256": "da0d97cb96dd66e2d1680c05efdccddf38d1848ad256163ea620e03c4cbe1b44"
+    },
+    {
+      "path": "lajur/static/favicon.svg",
+      "sha256": "2f6cea626e1991f4c13e8102fbca4b28f8780e489507d955abc3bb87b8cd42f6"
+    },
+    {
+      "path": "lajur/static/lajur-icon-180.png",
+      "sha256": "984b541a576b413355a65a49e7ff9dc74cb1e6a252b06686049a2ad6205d59c2"
+    },
+    {
+      "path": "lajur/static/lajur-icon-192.png",
+      "sha256": "81e86f924a5b8e407a41d1c03d0bb44885c1738db575fc8f66cc02ecd9db765d"
+    },
+    {
+      "path": "lajur/static/lajur-icon-512.png",
+      "sha256": "ff933d1f71bc60c468128d88ef1d6ba86a6be79264b4b77e584a817bf94ab956"
+    },
+    {
+      "path": "lajur/static/layouts.css",
+      "sha256": "7ce55de13a7d3441dd03ac071b29af28c2f300f5dde29233222990744a2b43a4"
+    },
+    {
+      "path": "lajur/static/live-profit.js",
+      "sha256": "7d94f9051342786b3a166873bd17665fdb9399ded67fb11d88f5867d0ce295ae"
+    },
+    {
+      "path": "lajur/static/manifest.webmanifest",
+      "sha256": "da51da0b0cf8712a701f952cfd5ef36d480874827c4377dc50ab34f8a6ac5d07"
+    },
+    {
+      "path": "lajur/stocktakes.py",
+      "sha256": "860a0f4bb36d0f4e68314b953540d6e6ce8ac36df1dc8efeb4d5062acc8a5061"
+    },
+    {
+      "path": "lajur/stocktakes_ui.py",
+      "sha256": "75895360a47ca8c1a1563e63c06986cb83767328495678ad92b5ae509837b008"
+    },
+    {
+      "path": "lajur/tenancy.py",
+      "sha256": "3d8083146f243e907fdc091b91775c56b9758ffde5cff68940b2913693efe1d6"
+    },
+    {
+      "path": "lajur/trade.py",
+      "sha256": "de0de86b9a57faff8f9dbfc332a587c4d2185f12df860bfc939dc25ad152dc8d"
+    },
+    {
+      "path": "lajur/trade_navigation.py",
+      "sha256": "1ef9b38d41c80270a6eb6a469ef0df3f486c247f5b015baa9bf92c5b3103484c"
+    },
+    {
+      "path": "lajur/ui_permissions.py",
+      "sha256": "aece816bdf864113d47f6941ff3bafd98f32742a1910e8e6021398a3698d7d14"
+    },
+    {
+      "path": "lajur/views.py",
+      "sha256": "773344f28de97e2023fb4d218c9cee3a9d8165fe3e440890026de3fbcbadf843"
+    },
+    {
+      "path": "lajur/web.py",
+      "sha256": "7cd4559439ecdb786131c2d0802cf09e8d9439c00f82e0a261bfb8e3310acb58"
+    },
+    {
+      "path": "manual_pilot_bootstrap.py",
+      "sha256": "f6a448e626056a54b1813611e12d71e8752d8eb17aca11ac311f1e90861c8443"
+    },
+    {
+      "path": "manual_pilot_boundary.py",
+      "sha256": "e4d1b39466c7c13bea981d82a3fd550691141ec2ac4890b434838e831df8482f"
+    },
+    {
+      "path": "manual_pilot_health.py",
+      "sha256": "980d39212588cd9b5d842c4b5944e2f216429de9dd4ac36140eac06d08d2aa73"
+    },
+    {
+      "path": "manual_pilot_trusted_source.py",
+      "sha256": "e6a15e81a3ea7f1794dc380a6a1a42fe00e53ac31c5fad4e9c23240666ce287d"
+    },
+    {
+      "path": "manual_pilot_wsgi.py",
+      "sha256": "1c1e9450e0de73a0f3c9e6bce83286f3769d19463e89a3868aa72ce1b3b45827"
+    },
+    {
+      "path": "operator_registry.py",
+      "sha256": "97512f9675ea6749fe49bea35b7ca5fb2c1a539c2fe8ed87f654cc3ecffe2e57"
+    },
+    {
+      "path": "pilot_catalog_guard.py",
+      "sha256": "f97c5675911b2da302df7b1e2bd2a7a0516e3e64bffe251529ca3591ecd44765"
+    },
+    {
+      "path": "pilot_readiness.py",
+      "sha256": "305a3a478d24efc6c3efaeed43585d0c374a219eebb88e1ac37ed56381327977"
+    },
+    {
+      "path": "pilot_registry_installation.py",
+      "sha256": "bbed77152efb25864bf78f97303df29412f3ff39e6f9c0fd41c717aa5da1219e"
+    },
+    {
+      "path": "proxy_settings_candidate.py",
+      "sha256": "db1012b0f95752ec9a6b46b8a16ad2a57a60d4b34f6f2508fe4aa2d48568e869"
+    },
+    {
+      "path": "qa_draft_only_boundary.py",
+      "sha256": "7e9542f22e6b54a71210c8ea319874de39ede9c7f3aaf0dd976bbedba1f63c05"
+    },
+    {
+      "path": "railway_health_gate.py",
+      "sha256": "784363e77cb480804562eb7aa82355f1d2fe0276388663bceb01189568896b27"
+    },
+    {
+      "path": "railway_runtime_materializer.py",
+      "sha256": "c1cbf039966f071c04343df7b838cd8fa885934509d5fe6bd8f06e8c46ea9123"
+    },
+    {
+      "path": "release_urls.py",
+      "sha256": "23251090f927bf53c7b2c3b3c983640ee9f4b666c21e2d1acdc247bd1472af70"
+    },
+    {
+      "path": "release_wiring.py",
+      "sha256": "fe257fe6853e258e6c584df5851678fc2e6e2c8cdd27221af80ca993ac6445c3"
+    },
+    {
+      "path": "release_wsgi.py",
+      "sha256": "74506b5452484ec5b494935b1811a357c24fdde80f14b36023479e2130f899be"
+    },
+    {
+      "path": "server_role_resolver.py",
+      "sha256": "72b67ef3215b7e36fdc65d09750a9ae473cd142dd492370086f5a942d127f265"
+    },
+    {
+      "path": "server_runtime_configuration.py",
+      "sha256": "db8d086dd6afb5da1bc28bd1e2c7bd046e3bcd00d17891d258660b7af6c96fe7"
+    },
+    {
+      "path": "standalone_lock_protocol.py",
+      "sha256": "0213f26d2a4aa0648c7ac8d324e2267f934701f9d4989a556c25e538da32953e"
+    },
+    {
+      "path": "standalone_release_composition.py",
+      "sha256": "f3ce21a4bce20612d25472e107b5aae6d53dd30cf5d48a8bc8679f3fba117c93"
+    },
+    {
+      "path": "standalone_target_registry.py",
+      "sha256": "72ca1338a4d8eae130ce7a51ec6b98cfc961bc434a78f64aa401e7172ff63051"
+    },
+    {
+      "path": "storage_preflight.py",
+      "sha256": "f9745f41f086805e0f02bf5f4537880481f69bca8d13b685e724682a59d46844"
+    },
+    {
+      "path": "trusted_runtime_source.py",
+      "sha256": "96f354b30b12340b7e518e8846a24150fbbe6d9741a62c502f413aa69e2753cb"
+    },
+    {
+      "path": "verified_standalone.py",
+      "sha256": "1c73e9832b3bdf34e13b54e90af2e6bd6268ce996df099c6aacb8f467b0d4f88"
+    }
+  ],
+  "source_manifest_sha256": "ad56d0d1c643596c9d3f17d4eed8dd994835d0665d79e12879905387e019d8a7"
+}

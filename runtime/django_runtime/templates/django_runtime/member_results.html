@@ -1,0 +1,7 @@
+<section id="member-results" class="panel native-member-results" aria-live="polite" aria-label="Hasil pencarian anggota">
+  <div class="panel-heading"><h2>Anggota perusahaan</h2><span>{{ result_count }} dari {{ total_members }} anggota</span></div>
+  <div class="table-wrap"><table><thead><tr><th scope="col">Nama</th><th scope="col">Email</th><th scope="col">Peran</th><th scope="col">Status</th></tr></thead><tbody>
+  {% for membership in members %}<tr><td>{{ membership.user.name }}</td><td>{{ membership.user.email }}</td><td>{{ membership.role.name }}</td><td><span class="badge {% if membership.active %}mint{% else %}neutral{% endif %}">{% if membership.active %}Aktif{% else %}Nonaktif{% endif %}</span></td></tr>
+  {% empty %}<tr><td colspan="4" class="empty">Tidak ada anggota yang cocok di perusahaan ini.</td></tr>{% endfor %}
+  </tbody></table></div>
+</section>
