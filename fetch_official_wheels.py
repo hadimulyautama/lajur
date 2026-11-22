@@ -9,7 +9,7 @@ from pathlib import Path
 HERE=Path(__file__).resolve().parent
 ROOT=HERE.parent
 INPUT=HERE/'inputs.json'
-INPUT_SHA='d562d4c4596a629079cece8e058cfbc44a1f6fc4ee0b3d309118b79fcc5da062'
+INPUT_SHA='4375c46793a2b396566990e9bd0d8998198550fd27cfa656b1bd944f40e1e521'
 MAX_ONE=50*1024*1024
 MAX_TOTAL=200*1024*1024
 class NoRedirect(urllib.request.HTTPRedirectHandler):
