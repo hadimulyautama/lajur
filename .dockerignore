@@ -1,24 +1,4 @@
 **
-!requirements.txt
-!lajur/
-!lajur/**
-!django_runtime/
-!django_runtime/**
-!django_manage.py
-!scripts/
-!scripts/hosted_blocker_nov16.py
-**/__pycache__/
-**/*.pyc
-**/.local/
-# Defense in depth, not proof that source contains no secrets.
-**/.*
-**/*.key
-**/*.pem
-**/*.p12
-**/*.pfx
-**/*.sqlite
-**/*.sqlite3
-**/*.db
-**/*secret*
-**/*password*
-**/*credential*
+!Dockerfile
+!run_marker.sh
+!marker_schema_candidate.sql

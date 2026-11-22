@@ -1,6 +1,0 @@
-{% extends 'django_runtime/base.html' %}
-{% block content %}
-<div class="page-heading"><div><span class="eyebrow">IDENTITAS ANDA</span><h1>Profil saya</h1><p>Identitas login sama; hak akses ditetapkan terpisah pada setiap perusahaan.</p></div><a class="button secondary" href="/account/password">Ganti kata sandi</a></div>
-<div class="native-two-column"><section class="panel editor"><h2>Akun lokal</h2><dl class="native-profile-data"><dt>Nama</dt><dd>{{ user.name }}</dd><dt>Email</dt><dd>{{ user.email }}</dd><dt>Bergabung (UTC)</dt><dd>{{ user.date_joined|date:'Y-m-d H:i' }}</dd><dt>Status</dt><dd>{% if user.is_active %}Aktif{% else %}Nonaktif{% endif %}</dd></dl></section>
-<section class="panel editor"><h2>Hak akses perusahaan</h2>{% for membership in memberships %}<div class="native-profile-membership"><strong>{{ membership.company.name }}</strong><span class="badge mint">{{ membership.role.name }}</span></div>{% empty %}<p>Belum ada membership aktif.</p>{% endfor %}<a href="/companies">Buka daftar perusahaan →</a></section></div>
-{% endblock %}
