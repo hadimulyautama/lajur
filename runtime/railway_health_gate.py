@@ -1,6 +1,6 @@
 """Minimal health-host response, never a business authentication mechanism."""
 from django.http import JsonResponse
-from pilot_readiness import ready
+from draft_readiness import ready
 
 class RailwayHealthGate:
  def __init__(self,get_response):self.get_response=get_response

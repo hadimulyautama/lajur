@@ -1,6 +1,6 @@
 """Fail-closed health wrapper for the unregistered manual pilot candidate."""
 from django.http import JsonResponse
-from pilot_readiness import ready,business_ready
+from draft_readiness import ready,business_ready
 
 class ManualPilotHealth:
  def __init__(self,get_response):self.get_response=get_response

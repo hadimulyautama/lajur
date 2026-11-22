@@ -10,6 +10,7 @@ from hosted_request_binding import require_binding
 from draft_fence import acquire_draft
 from standalone_target_registry import server_role
 from verified_standalone import _validate
+from verified_standalone import _ledger_marker
 from draft_catalog_guard import check_necessary_draft_catalog
 
 
@@ -45,6 +46,7 @@ def _bound_transaction(registry, company):
     try:
         with conn.transaction():
             try:
+                _ledger_marker(conn, registry)
                 acquire_draft(conn, binding, selected.role)
                 check_necessary_draft_catalog(conn, selected.role, binding.company_id, binding.user_id)
             except ValueError:
@@ -71,6 +73,15 @@ def get_draft(registry, company, draft_id):
         if row is None:
             raise DraftUnavailable('Draft unavailable')
         return row
+
+
+def accounts(registry, company):
+    with _bound_transaction(registry, company) as (conn, _):
+        rows=conn.execute('SELECT id,code,name FROM lajur_ledger.accounts '
+                          'WHERE company_id=%s AND active=1 ORDER BY code LIMIT 501',(company,)).fetchall()
+        if len(rows)>500 or any(len(row)!=3 or any(not isinstance(v,str) or not v for v in row) for row in rows):
+            raise DraftUnavailable('Accounts unavailable')
+        return [(account,code+' — '+name) for account,code,name in rows]
 
 
 def change(registry, company, operation, *, payload=None, draft_id=None, revision=None):

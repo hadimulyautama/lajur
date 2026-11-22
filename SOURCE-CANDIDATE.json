@@ -5,6 +5,10 @@
       "sha256": "5cb211f557b7c02e34d8ca371f2ca66f374cf9d1c677b9e2e593593901c8bb74"
     },
     {
+      "path": "bound_draft_store.py",
+      "sha256": "550f5243799c4a8851ae386c63094113bbbd75cdda0fb408b82396555f4a5b8c"
+    },
+    {
       "path": "canonical_browser_boundary.py",
       "sha256": "39af4559e9dbba52c448afc0ec06b4b115df3fc49bee817f255b87ab0fba02ee"
     },
@@ -369,8 +373,32 @@
       "sha256": "ed129b348d168ac0c86ab272b978f6c736d8053eabbf38f0af292dc2754e4a63"
     },
     {
-      "path": "docs/api-v1.openapi.json",
-      "sha256": "6b99476c303868f45cecf618137cbae188d60bd676df22d7b3251dc26bd4531e"
+      "path": "draft_catalog_guard.py",
+      "sha256": "522b243152782a5653db708786f5ba80242c456c7eb83442c36a168e84af8e15"
+    },
+    {
+      "path": "draft_fence.py",
+      "sha256": "19e67802eeceff25298ca21d105b9a571a3b2d5bfa7d710dbb5b967e22070e34"
+    },
+    {
+      "path": "draft_form_helpers.py",
+      "sha256": "66f7115b894d16bea944e636b11f965d7a109c4f81a5884d6af24f4a2741b5f4"
+    },
+    {
+      "path": "draft_readiness.py",
+      "sha256": "7623d013e3901357e83baba91e2595f6b3c2e10e15d1202981e31a6d90d26f7d"
+    },
+    {
+      "path": "draft_runtime.py",
+      "sha256": "cb7d6a7d639c50a0d26b009d57cc8320469d3057d72a430ff73edabf394220b8"
+    },
+    {
+      "path": "draft_urls.py",
+      "sha256": "06ded58be82fd3c706fb752a3301108dfb01d07338be32009ab018279e44fa07"
+    },
+    {
+      "path": "draft_views.py",
+      "sha256": "6e82e4bc32add6e4cb64d295f196ebf4ff5d2610303af4bd0b3a9e484e39dacd"
     },
     {
       "path": "flow_endpoint_contract.py",
@@ -801,10 +829,6 @@
       "sha256": "a006455c63f18a234143d0d338827fe08fc46a4ec77663f419dc916a6ee617d6"
     },
     {
-      "path": "lajur/migrations/100_provider_events.sql",
-      "sha256": "164ca7081a19fdf2d1b26ed49f155542537c902c7ae17c00f8746e7b23d160be"
-    },
-    {
       "path": "lajur/migrations/110_master_workflows.sql",
       "sha256": "66677f6a638e408c47ea40afa47a0055d2c486c6074b82454722902c97f99c16"
     },
@@ -1154,7 +1178,7 @@
     },
     {
       "path": "manual_pilot_bootstrap.py",
-      "sha256": "193d9975664eea7ad77cbef0f48ef7e2a90621bc68639371330eb108dfc9f764"
+      "sha256": "f6a448e626056a54b1813611e12d71e8752d8eb17aca11ac311f1e90861c8443"
     },
     {
       "path": "manual_pilot_boundary.py",
@@ -1162,15 +1186,15 @@
     },
     {
       "path": "manual_pilot_health.py",
-      "sha256": "3d572ad9d9a37e1d1d0374f0ed2204c31bb1ebe8ef7172db578e3e7c4c974e4c"
+      "sha256": "980d39212588cd9b5d842c4b5944e2f216429de9dd4ac36140eac06d08d2aa73"
     },
     {
       "path": "manual_pilot_trusted_source.py",
-      "sha256": "fdd1a1993e4078817f9f5b9f8be50e6b1de5333e68523892bc212f6ef02d49b0"
+      "sha256": "e6a15e81a3ea7f1794dc380a6a1a42fe00e53ac31c5fad4e9c23240666ce287d"
     },
     {
       "path": "manual_pilot_wsgi.py",
-      "sha256": "5878bd2d9a4d21528292bfabc6fe3c567ea763243f3ede8920372f1a8b151522"
+      "sha256": "1c1e9450e0de73a0f3c9e6bce83286f3769d19463e89a3868aa72ce1b3b45827"
     },
     {
       "path": "operator_registry.py",
@@ -1193,8 +1217,12 @@
       "sha256": "db1012b0f95752ec9a6b46b8a16ad2a57a60d4b34f6f2508fe4aa2d48568e869"
     },
     {
+      "path": "qa_draft_only_boundary.py",
+      "sha256": "7e9542f22e6b54a71210c8ea319874de39ede9c7f3aaf0dd976bbedba1f63c05"
+    },
+    {
       "path": "railway_health_gate.py",
-      "sha256": "b4faccd4200f7c70ef1ae161e0f37aca8de3a4c61f0a36cf7a2e0feab87b19b9"
+      "sha256": "784363e77cb480804562eb7aa82355f1d2fe0276388663bceb01189568896b27"
     },
     {
       "path": "railway_runtime_materializer.py",
@@ -1245,6 +1273,6 @@
       "sha256": "1c73e9832b3bdf34e13b54e90af2e6bd6268ce996df099c6aacb8f467b0d4f88"
     }
   ],
-  "parent_sha256": "e1552615058b1e54c99c97578f3fb5ae2547914dabeb8527ced3c31568be22cf",
+  "parent_sha256": "c9518cc519a4d99ee46a0857029f13fe33ff8b4752fdfd80744885c897109d6b",
   "release": false
 }
