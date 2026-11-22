@@ -164,10 +164,11 @@ def main():
         cursor.execute(Path('/app/qa/draft_tenant_rls_candidate.sql').read_text())
         cursor.execute("GRANT SELECT,INSERT ON lajur_identity.django_runtime_manualjournaldraft TO lajur_fixture_a,lajur_fixture_b")
         cursor.execute("GRANT UPDATE (date_text,description,lines,revision,updated_at,archived_at) ON lajur_identity.django_runtime_manualjournaldraft TO lajur_fixture_a,lajur_fixture_b")
-        cursor.execute("GRANT INSERT ON lajur_identity.django_runtime_auditevent TO lajur_fixture_a,lajur_fixture_b")
-        cursor.execute("GRANT USAGE ON SEQUENCE lajur_identity.django_runtime_auditevent_id_seq TO lajur_fixture_a,lajur_fixture_b")
         cursor.execute("CREATE FUNCTION lajur_private.fixture_deny_audit() RETURNS trigger LANGUAGE plpgsql AS $$ BEGIN IF NEW.action='manual_draft.updated' AND NEW.payload->>'revision'='3' THEN RAISE EXCEPTION 'fixture audit failure' USING ERRCODE='42501'; END IF; RETURN NEW; END $$")
         cursor.execute("CREATE TRIGGER fixture_audit_failure BEFORE INSERT ON lajur_identity.django_runtime_auditevent FOR EACH ROW EXECUTE FUNCTION lajur_private.fixture_deny_audit()")
+    # Apply the candidate only to this build-owned fresh cluster as fixture admin.
+    with psycopg.connect(host=SOCKET,port=55432,dbname=DB,user='lajur_fixture_admin',autocommit=False) as installer:
+        installer.execute(Path('/app/qa/0014_draft_audit_candidate.sql').read_text())
     connection.close()
     settings.DATABASES['default']['USER'] = RUNTIME
     connections['default'].settings_dict['USER'] = RUNTIME
@@ -278,13 +279,24 @@ def main():
     with psycopg.connect(host=SOCKET,port=55432,dbname=DB,user='lajur_fixture_a',autocommit=True) as aconn:
         assert aconn.execute("SELECT NOT (has_table_privilege(current_user,'lajur_identity.django_runtime_auditevent','SELECT') OR has_table_privilege(current_user,'lajur_identity.django_runtime_auditevent','UPDATE') OR has_table_privilege(current_user,'lajur_identity.django_runtime_auditevent','DELETE') OR has_table_privilege(current_user,'lajur_identity.django_runtime_auditevent','TRUNCATE'))").fetchone()[0]
         assert aconn.execute("SELECT r.rolcanlogin AND NOT r.rolinherit AND NOT r.rolsuper AND NOT r.rolbypassrls FROM pg_catalog.pg_roles r WHERE r.rolname=current_user").fetchone()[0]
+        try:
+            aconn.execute("INSERT INTO lajur_identity.django_runtime_auditevent (actor_id,company_id,action,payload,created_at) VALUES (%s,%s,%s,'{}'::jsonb,now())",(owner_a.pk,company_a.pk,'forged'))
+        except psycopg.errors.InsufficientPrivilege: pass
+        else: raise AssertionError('native role forged audit')
     with psycopg.connect(host=SOCKET,port=55432,dbname=DB,user='lajur_fixture_b',autocommit=True) as bconn:
         assert bconn.execute('SELECT count(*) FROM lajur_identity.django_runtime_manualjournaldraft WHERE company_id=%s',(company_a.pk,)).fetchone()[0]==0
         assert bconn.execute('UPDATE lajur_identity.django_runtime_manualjournaldraft SET description=%s WHERE company_id=%s RETURNING id',('x',company_a.pk)).fetchall()==[]
     with connection.cursor() as cursor:
         cursor.execute('SELECT company_id,account_id,amount FROM fixture_ledger ORDER BY company_id,account_id')
         assert cursor.fetchall()==ledger_before
-    print('PASS: fixture RLS two DB roles and draft/audit HTTP; entitlement and authority fence are doubles')
+    # Rollback script makes subsequent draft writes fail closed without deleting audit.
+    with psycopg.connect(host=SOCKET,port=55432,dbname=DB,user='lajur_fixture_admin',autocommit=False) as installer:
+        installer.execute(Path('/app/qa/rollback_fail_closed.sql').read_text())
+    with psycopg.connect(host=SOCKET,port=55432,dbname=DB,user='lajur_fixture_a',autocommit=True) as aconn:
+        try: aconn.execute('UPDATE lajur_identity.django_runtime_manualjournaldraft SET revision=revision+1 WHERE company_id=%s',(company_a.pk,))
+        except psycopg.errors.InsufficientPrivilege: pass
+        else: raise AssertionError('rollback allowed unaudited draft writes')
+    print('PASS: fixture RLS, atomic draft audit, fail-closed rollback; entitlement and authority fence are doubles')
     connection.close()
 
 if __name__ == '__main__':

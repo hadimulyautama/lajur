@@ -15,6 +15,9 @@
 !qa/bound_draft_store.py
 !qa/fixture_draft_views.py
 !qa/draft_tenant_rls_candidate.sql
+!qa/draft_catalog_guard.py
+!qa/0014_draft_audit_candidate.sql
+!qa/rollback_fail_closed.sql
 !runtime/
 !runtime/**
 **/__pycache__

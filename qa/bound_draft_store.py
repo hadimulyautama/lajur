@@ -10,6 +10,7 @@ from hosted_request_binding import require_binding
 from standalone_lock_protocol import acquire_manual
 from standalone_target_registry import server_role
 from verified_standalone import _validate
+from draft_catalog_guard import check_necessary_draft_catalog
 
 
 class DraftUnavailable(Exception):
@@ -41,6 +42,7 @@ def _bound_transaction(registry, company):
     try:
         with conn.transaction():
             acquire_manual(conn, binding, selected.role)
+            check_necessary_draft_catalog(conn, selected.role, binding.company_id, binding.user_id)
             yield conn, binding
     finally:
         conn.close()
@@ -106,8 +108,6 @@ def change(registry, company, operation, *, payload=None, draft_id=None, revisio
                 'WHERE id=%s AND company_id=%s', (draft_id, company)).fetchone() is not None:
                 raise DraftConflict('Draft revision changed')
             raise DraftUnavailable('Draft unavailable or revision changed')
-        conn.execute('INSERT INTO lajur_identity.django_runtime_auditevent '
-            '(actor_id,company_id,action,payload,created_at) VALUES (%s,%s,%s,%s,pg_catalog.now())',
-            (binding.user_id, company, 'manual_draft.' + {'create':'created','update':'updated',
-             'archive':'archived','restore':'restored'}[operation], Jsonb({'draft_id':str(row[0]),'revision':row[1]})))
+        # The database AFTER trigger appends the event in this same transaction.
+        # No audit fields are accepted from this connection.
         return str(row[0]), row[1]

@@ -15,8 +15,8 @@ COPY --from=python-deps /fixture-deps/ /usr/local/
 WORKDIR /app
 COPY --from=python-deps /build/runtime/ /app/
 COPY qa/test_pg_drafts.py /app/qa/test_pg_drafts.py
-COPY qa/bound_draft_store.py qa/fixture_draft_views.py /app/
-COPY qa/draft_tenant_rls_candidate.sql /app/qa/draft_tenant_rls_candidate.sql
+COPY qa/bound_draft_store.py qa/fixture_draft_views.py qa/draft_catalog_guard.py /app/
+COPY qa/draft_tenant_rls_candidate.sql qa/0014_draft_audit_candidate.sql qa/rollback_fail_closed.sql /app/qa/
 COPY --chmod=0755 fixture-cluster.sh /app/qa/fixture-cluster.sh
 COPY qa-sha256.txt /app/qa-sha256.txt
 RUN sha256sum -c /app/qa-sha256.txt
