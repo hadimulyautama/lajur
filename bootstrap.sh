@@ -3,6 +3,8 @@ set -euo pipefail
 umask 077
 PATH=/usr/local/sbin:/usr/local/bin:/usr/sbin:/usr/bin:/sbin:/bin
 export PATH
+printf '%s\n' 'lajur bootstrap entered' >&2
+printf 'lajur identity uid=%s gid=%s\n' "$(id -u)" "$(id -g)" >&2
 fail() { printf '%s\n' "bootstrap refused: $1" >&2; exit 1; }
 [ "$#" -eq 0 ] || fail arguments
 [ "$(id -u)" = 0 ] || fail user
@@ -39,5 +41,18 @@ done
 if [ -e "$pgdata" ]; then
   [ -f "$pgdata/PG_VERSION" ] && [ ! -L "$pgdata/PG_VERSION" ] && [ "$(cat "$pgdata/PG_VERSION")" = 18 ] || fail incomplete_cluster
 fi
+for directory in "$root" "$root/18"; do
+  if [ -d "$directory" ] && [ ! -L "$directory" ]; then
+    printf 'lajur directory %s %s\n' "$directory" "$(stat -c 'uid=%u gid=%g mode=%a' "$directory")" >&2
+    if gosu postgres test -x "$directory"; then
+      printf 'lajur postgres traversal %s yes\n' "$directory" >&2
+    else
+      printf 'lajur postgres traversal %s no\n' "$directory" >&2
+    fi
+  else
+    printf 'lajur directory %s absent\n' "$directory" >&2
+  fi
+done
+printf '%s\n' 'lajur handing off to official entrypoint' >&2
 export PGDATA="$pgdata" POSTGRES_PASSWORD_FILE="$password"
 exec /usr/local/bin/docker-entrypoint.sh postgres -c 'listen_addresses='
