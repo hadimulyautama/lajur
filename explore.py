@@ -74,7 +74,8 @@ def application(environ, start):
         if name not in _STATIC:
             return _response(start,'404 Not Found','Tidak ditemukan.')
         data = (ROOT / 'lajur' / 'static' / name).read_bytes()
-        content_type = mimetypes.guess_type(name)[0] or 'application/octet-stream'
+        content_type = ('application/manifest+json' if name == 'manifest.webmanifest'
+                        else mimetypes.guess_type(name)[0] or 'application/octet-stream')
         start('200 OK',[('Content-Type',content_type),('Content-Length',str(len(data))),('Cache-Control','public, max-age=3600'),('X-Content-Type-Options','nosniff')])
         return [data]
     extra = []
@@ -111,6 +112,6 @@ def application(environ, start):
         raw = raw.replace(b'RUANG KERJA LOKAL', b'BETA DATA CONTOH')
         raw = raw.replace(b'<body>',b'<body>'+banner.encode(),1)
         headers = [(k,v) for k,v in headers if k.lower() not in {'content-length','content-security-policy'}]
-        headers.extend([('Content-Length',str(len(raw))),('Content-Security-Policy',"default-src 'none'; style-src 'self' 'unsafe-inline'; img-src 'self'; script-src 'self'; connect-src 'self'; form-action 'none'; frame-ancestors 'none'")])
+        headers.extend([('Content-Length',str(len(raw))),('Content-Security-Policy',"default-src 'none'; style-src 'self' 'unsafe-inline'; img-src 'self'; script-src 'self'; connect-src 'self'; manifest-src 'self'; form-action 'none'; frame-ancestors 'none'")])
     start(status,headers+extra)
     return [raw]
