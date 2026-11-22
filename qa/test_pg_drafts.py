@@ -8,6 +8,9 @@ import os
 import pwd
 import stat
 import sys
+import threading
+import time
+from concurrent.futures import ThreadPoolExecutor
 from html.parser import HTMLParser
 from pathlib import Path
 from unittest.mock import patch
@@ -86,7 +89,9 @@ def main():
     from django.urls import path
     from django_runtime import views, manual_draft_views
     import fixture_draft_views, bound_draft_store
-    from django_runtime.models import AuditEvent, Company, CompanyRole, Membership, User, ManualJournalDraft
+    from qa.install_draft_fixture import install_schema, install_marker
+    from django.db import transaction
+    from django_runtime.models import AuditEvent, Company, CompanyRole, Membership, User, ManualJournalDraft, HostedAdminAdmission
 
     with psycopg.connect(host=SOCKET, port=55432, dbname=DB, user=MIGRATOR, autocommit=True,
                          connect_timeout=5) as probe:
@@ -109,11 +114,19 @@ def main():
     with psycopg.connect(host=SOCKET,port=55432,dbname=DB,user=MIGRATOR,autocommit=True) as setup:
         setup.execute('CREATE SCHEMA lajur_identity')
         setup.execute('CREATE SCHEMA lajur_private')
-    # Explicit stages prove both migrations execute, not syncdb or SQLite.
-    for migration in ('0011_hostedadminadmission_consolecompanybinding_and_more',
-                      '0012_manual_journal_draft','0013_manualjournaldraft_archived_at'):
-        MigrationExecutor(connection).migrate([('django_runtime',migration)])
-    call_command('migrate',verbosity=0,interactive=False)
+    # Prove a failed marker installation rolls back, then prove repeat is a no-op.
+    try:
+        with transaction.atomic():
+            install_marker(connection)
+            raise RuntimeError('fixture rollback')
+    except RuntimeError as exc:
+        if str(exc)!='fixture rollback':raise
+    with connection.cursor() as cursor:
+        cursor.execute("SELECT pg_catalog.to_regclass('lajur_private.fixture_target_marker')")
+        assert cursor.fetchone()[0] is None
+    install_marker(connection);install_marker(connection)
+    # Real Django migration executor, including 0012 and 0013; repeated once.
+    install_schema(connection);install_schema(connection)
     with connection.cursor() as cursor:
         cursor.execute("SELECT count(*) FROM django_migrations WHERE app='django_runtime' AND name IN ('0012_manual_journal_draft','0013_manualjournaldraft_archived_at')")
         assert cursor.fetchone()[0] == 2
@@ -138,8 +151,10 @@ def main():
     owner_role_a=CompanyRole.objects.create(company=company_a,name='owner',base_role='owner',permissions={'write':['accounting']})
     owner_role_b=CompanyRole.objects.create(company=company_b,name='owner',base_role='owner',permissions={'write':['accounting']})
     viewer_role=CompanyRole.objects.create(company=company_a,name='viewer',base_role='viewer',permissions={'write':['accounting']})
-    Membership.objects.create(user=owner_a,company=company_a,role=owner_role_a)
-    Membership.objects.create(user=owner_b,company=company_b,role=owner_role_b)
+    member_a=Membership.objects.create(user=owner_a,company=company_a,role=owner_role_a)
+    member_b=Membership.objects.create(user=owner_b,company=company_b,role=owner_role_b)
+    HostedAdminAdmission.objects.create(membership=member_a,active=True)
+    HostedAdminAdmission.objects.create(membership=member_b,active=True)
     Membership.objects.create(user=viewer,company=company_a,role=viewer_role)
     ManualJournalDraft.objects.create(company=company_b,created_by=owner_b,description='Synthetic B')
     with connection.cursor() as cursor:
@@ -153,11 +168,12 @@ def main():
     # Fixture-only registry and scope derived solely from actual session_user.
     # These functions do not prove the real product permission/revocation fence.
     with connection.cursor() as cursor:
-        cursor.execute("CREATE TABLE lajur_private.fixture_binding (principal name PRIMARY KEY, company uuid NOT NULL, actor uuid NOT NULL)")
-        cursor.execute("INSERT INTO lajur_private.fixture_binding VALUES ('lajur_fixture_a',%s,%s),('lajur_fixture_b',%s,%s)", (company_a.pk,owner_a.pk,company_b.pk,owner_b.pk))
-        cursor.execute("REVOKE ALL ON lajur_private.fixture_binding FROM PUBLIC")
-        cursor.execute("CREATE FUNCTION lajur_private.current_company() RETURNS uuid LANGUAGE sql STABLE SECURITY DEFINER SET search_path=pg_catalog AS $$ SELECT company FROM lajur_private.fixture_binding WHERE principal=session_user $$")
-        cursor.execute("CREATE FUNCTION lajur_private.current_actor() RETURNS uuid LANGUAGE sql STABLE SECURITY DEFINER SET search_path=pg_catalog AS $$ SELECT actor FROM lajur_private.fixture_binding WHERE principal=session_user $$")
+        cursor.execute("CREATE TABLE lajur_private.principal_registry (principal name PRIMARY KEY, principal_oid oid NOT NULL UNIQUE, actor_id uuid NOT NULL, company_id uuid NOT NULL)")
+        cursor.execute("INSERT INTO lajur_private.principal_registry SELECT rolname,oid,%s,%s FROM pg_catalog.pg_roles WHERE rolname='lajur_fixture_a'",(owner_a.pk,company_a.pk))
+        cursor.execute("INSERT INTO lajur_private.principal_registry SELECT rolname,oid,%s,%s FROM pg_catalog.pg_roles WHERE rolname='lajur_fixture_b'",(owner_b.pk,company_b.pk))
+        cursor.execute("REVOKE ALL ON lajur_private.principal_registry FROM PUBLIC")
+        cursor.execute("CREATE FUNCTION lajur_private.current_company() RETURNS uuid LANGUAGE sql STABLE SECURITY DEFINER SET search_path=pg_catalog AS $$ SELECT b.company_id FROM lajur_private.principal_registry b JOIN pg_catalog.pg_roles r ON r.oid=b.principal_oid AND r.rolname=b.principal WHERE b.principal=session_user $$")
+        cursor.execute("CREATE FUNCTION lajur_private.current_actor() RETURNS uuid LANGUAGE sql STABLE SECURITY DEFINER SET search_path=pg_catalog AS $$ SELECT b.actor_id FROM lajur_private.principal_registry b JOIN pg_catalog.pg_roles r ON r.oid=b.principal_oid AND r.rolname=b.principal WHERE b.principal=session_user $$")
         cursor.execute("REVOKE ALL ON FUNCTION lajur_private.current_company(),lajur_private.current_actor() FROM PUBLIC")
         cursor.execute("GRANT USAGE ON SCHEMA lajur_identity,lajur_private TO lajur_fixture_runtime,lajur_fixture_a,lajur_fixture_b")
         cursor.execute("GRANT EXECUTE ON FUNCTION lajur_private.current_company(),lajur_private.current_actor() TO lajur_fixture_a,lajur_fixture_b")
@@ -169,6 +185,8 @@ def main():
     # Apply the candidate only to this build-owned fresh cluster as fixture admin.
     with psycopg.connect(host=SOCKET,port=55432,dbname=DB,user='lajur_fixture_admin',autocommit=False) as installer:
         installer.execute(Path('/app/qa/0014_draft_audit_candidate.sql').read_text())
+        installer.execute(Path('/app/qa/0015_draft_fence_candidate.sql').read_text())
+        installer.execute('GRANT EXECUTE ON FUNCTION lajur_identity.lock_draft_authority() TO lajur_fixture_a,lajur_fixture_b')
     connection.close()
     settings.DATABASES['default']['USER'] = RUNTIME
     connections['default'].settings_dict['USER'] = RUNTIME
@@ -180,7 +198,7 @@ def main():
         assert cursor.fetchone()[0] is False
         cursor.execute('SELECT company_id,account_id,amount FROM fixture_ledger ORDER BY company_id,account_id')
         ledger_before = cursor.fetchall()
-    # Role openers and entitlement are fixture-only; no product fence is claimed.
+    # Role openers use this private socket; entitlement reads real Django membership.
     from types import SimpleNamespace
     from hosted_request_binding import require_binding
     roles=(SimpleNamespace(actor=str(owner_a.pk),company=str(company_a.pk),role='lajur_fixture_a',secret=lambda:'fixture'),
@@ -188,12 +206,12 @@ def main():
     registry=SimpleNamespace(target=None,bindings=roles)
     def fixture_role(target,role,secret):
         return SimpleNamespace(open_connection=lambda:psycopg.connect(host=SOCKET,port=55432,dbname=DB,user=role,autocommit=True,connect_timeout=5))
-    def fixture_fence(conn,binding,role):
-        row=conn.execute('SELECT session_user,current_user,lajur_private.current_company()::text,lajur_private.current_actor()::text').fetchone()
-        assert tuple(row)==(role,role,binding.company_id,binding.user_id)
-    from django_runtime.hosted_access_candidate_nov16 import StandaloneEntitlementSnapshot
-    def entitlement(company_id,user_id):
-        return StandaloneEntitlementSnapshot(company_id=company_id,application='lajur',enabled=True,user_id=user_id)
+    from server_role_resolver import ServerRole
+    from standalone_release_composition import prepare_standalone
+    from django_runtime.runtime_services import configure
+    entries=tuple((entry.actor,entry.company,ServerRole(entry.role,fixture_role(None,entry.role,None).open_connection)) for entry in roles)
+    actual=prepare_standalone(entries=entries,storage_root=Path('/tmp/lajur-pg-fixture'),specs={})
+    configure(actual.provider,actual.ledger)
     def accounts(request):
         member=request.company_membership;require_binding(member.company_id)
         with connection.cursor() as cursor:
@@ -204,9 +222,59 @@ def main():
         token=client.cookies['csrftoken'].value
         assert client.post('/login',{'email':email,'password':password,'csrfmiddlewaretoken':token}).status_code==302
         return client
+    def wait_blocked(observer,waiting,blocker):
+        deadline=time.monotonic()+1.5
+        while time.monotonic()<deadline:
+            if observer.execute('SELECT %s=ANY(pg_catalog.pg_blocking_pids(%s))',(blocker,waiting)).fetchone()[0]:return
+            time.sleep(.02)
+        raise AssertionError('expected database lock wait not observed')
+    def race_orders(draft_id):
+        # Writer-first: mutation must not run after revocation commits.
+        with psycopg.connect(host=SOCKET,port=55432,dbname=DB,user=MIGRATOR,autocommit=False) as writer, \
+             psycopg.connect(host=SOCKET,port=55432,dbname=DB,user=MIGRATOR,autocommit=True) as observer:
+            writer.execute('UPDATE lajur_identity.django_runtime_hostedadminadmission SET active=false WHERE membership_id=%s',(member_b.pk,))
+            blocker=writer.info.backend_pid;ready=threading.Event();state={}
+            pool=ThreadPoolExecutor(max_workers=1)
+            def draft_attempt():
+                with psycopg.connect(host=SOCKET,port=55432,dbname=DB,user='lajur_fixture_b',autocommit=False) as c:
+                    state['pid']=c.info.backend_pid;ready.set()
+                    allowed=c.execute('SELECT * FROM lajur_identity.lock_draft_authority()').fetchall()
+                    if allowed:
+                        c.execute('UPDATE lajur_identity.django_runtime_manualjournaldraft SET revision=revision+1,updated_at=now() WHERE id=%s',(draft_id,))
+                    return bool(allowed)
+            future=pool.submit(draft_attempt)
+            try:
+                if not ready.wait(1):raise AssertionError('draft worker unavailable')
+                wait_blocked(observer,state['pid'],blocker)
+                writer.commit()
+                assert future.result(timeout=5) is False
+            finally:
+                writer.rollback();pool.shutdown(wait=True,cancel_futures=True)
+        with psycopg.connect(host=SOCKET,port=55432,dbname=DB,user=MIGRATOR,autocommit=True) as reset:
+            reset.execute('UPDATE lajur_identity.django_runtime_hostedadminadmission SET active=true WHERE membership_id=%s',(member_b.pk,))
+        # Draft-first: commit one mutation before the waiting revoke proceeds.
+        with psycopg.connect(host=SOCKET,port=55432,dbname=DB,user='lajur_fixture_b',autocommit=False) as draft, \
+             psycopg.connect(host=SOCKET,port=55432,dbname=DB,user=MIGRATOR,autocommit=True) as observer:
+            assert len(draft.execute('SELECT * FROM lajur_identity.lock_draft_authority()').fetchall())==1
+            assert draft.execute('UPDATE lajur_identity.django_runtime_manualjournaldraft SET revision=revision+1,updated_at=now() WHERE id=%s RETURNING revision',(draft_id,)).fetchone()==(2,)
+            blocker=draft.info.backend_pid;ready=threading.Event();state={};pool=ThreadPoolExecutor(max_workers=1)
+            def revoke():
+                with psycopg.connect(host=SOCKET,port=55432,dbname=DB,user=MIGRATOR,autocommit=False) as c:
+                    state['pid']=c.info.backend_pid;ready.set()
+                    c.execute('UPDATE lajur_identity.django_runtime_hostedadminadmission SET active=false WHERE membership_id=%s',(member_b.pk,))
+                return True
+            future=pool.submit(revoke)
+            try:
+                if not ready.wait(1):raise AssertionError('revoke worker unavailable')
+                wait_blocked(observer,state['pid'],blocker)
+                draft.commit()
+                assert future.result(timeout=5) is True
+            finally:
+                draft.rollback();pool.shutdown(wait=True,cancel_futures=True)
+        with psycopg.connect(host=SOCKET,port=55432,dbname=DB,user=MIGRATOR,autocommit=True) as reset:
+            reset.execute('UPDATE lajur_identity.django_runtime_hostedadminadmission SET active=true WHERE membership_id=%s',(member_b.pk,))
     with patch.object(fixture_draft_views,'_registry',registry), patch.object(bound_draft_store,'_validate'), \
-         patch.object(bound_draft_store,'server_role',side_effect=fixture_role), patch.object(bound_draft_store,'acquire_manual',side_effect=fixture_fence), \
-         patch('django_runtime.hosted_gate_candidate_nov16.entitlement_for_company',side_effect=entitlement), \
+         patch.object(bound_draft_store,'server_role',side_effect=fixture_role), \
          patch.object(manual_draft_views,'_account_options',side_effect=accounts):
         a=login(owner_a.email,'fixture-password-A'); assert a.get('/manual-drafts').status_code==200
         csrf=a.cookies['csrftoken'].value
@@ -236,9 +304,25 @@ def main():
                    'debit':['177000',''],'credit':['','177000'],'line_description':['','']}
         b_created=b.post('/manual-drafts',b_payload);assert b_created.status_code==302
         b_url=b_created['Location'];assert b_url!=url
+        b_id=b_url.rsplit('/',1)[1];race_orders(b_id)
+        with psycopg.connect(host=SOCKET,port=55432,dbname=DB,user='lajur_fixture_b',autocommit=True) as scoped:
+            assert scoped.execute('SELECT revision FROM lajur_identity.django_runtime_manualjournaldraft WHERE id=%s',(b_id,)).fetchone()==(2,)
+        with connection.cursor() as cursor:
+            cursor.execute("SELECT action FROM django_runtime_auditevent WHERE payload->>'draft_id'=%s ORDER BY id",(b_id,))
+            assert [row[0] for row in cursor.fetchall()]==['manual_draft.created','manual_draft.updated']
         b_list=b.get('/manual-drafts');assert b_list.status_code==200
         b_html=b_list.content.decode()
         b_detail=b.get(b_url);assert b_detail.status_code==200 and b_detail.content.decode().count('177000')>=2
+        # This mutation is allowed only to the disposable fixture migrator.
+        # The same B session must fail at the actual SQL admission fence.
+        with psycopg.connect(host=SOCKET,port=55432,dbname=DB,user=MIGRATOR,autocommit=True) as admin_seed:
+            admin_seed.execute('UPDATE lajur_identity.django_runtime_hostedadminadmission SET active=false WHERE membership_id=%s',(member_b.pk,))
+        with psycopg.connect(host=SOCKET,port=55432,dbname=DB,user='lajur_fixture_b',autocommit=True) as denied:
+            assert denied.execute('SELECT * FROM lajur_identity.lock_draft_authority()').fetchall()==[]
+        assert b.get('/manual-drafts').status_code==403
+        with psycopg.connect(host=SOCKET,port=55432,dbname=DB,user=MIGRATOR,autocommit=True) as admin_seed:
+            admin_seed.execute('UPDATE lajur_identity.django_runtime_hostedadminadmission SET active=true WHERE membership_id=%s',(member_b.pk,))
+        assert b.get('/manual-drafts').status_code==200
         a_list=a2.get('/manual-drafts');assert a_list.status_code==200
         a_html=a_list.content.decode();check_tenant_lists(a_html,b_html)
         assert a2.get(b_url).status_code==403
@@ -279,6 +363,8 @@ def main():
     with psycopg.connect(host=SOCKET,port=55432,dbname=DB,user='lajur_fixture_a',autocommit=True) as aconn:
         assert aconn.execute("SELECT NOT (has_table_privilege(current_user,'lajur_identity.django_runtime_auditevent','SELECT') OR has_table_privilege(current_user,'lajur_identity.django_runtime_auditevent','UPDATE') OR has_table_privilege(current_user,'lajur_identity.django_runtime_auditevent','DELETE') OR has_table_privilege(current_user,'lajur_identity.django_runtime_auditevent','TRUNCATE'))").fetchone()[0]
         assert aconn.execute("SELECT r.rolcanlogin AND NOT r.rolinherit AND NOT r.rolsuper AND NOT r.rolbypassrls FROM pg_catalog.pg_roles r WHERE r.rolname=current_user").fetchone()[0]
+        for table in ('django_runtime_membership','django_runtime_companyrole','django_runtime_hostedadminadmission','django_runtime_user'):
+            assert not aconn.execute('SELECT has_table_privilege(current_user,%s,%s)',('lajur_identity.'+table,'INSERT,UPDATE,DELETE,TRUNCATE')).fetchone()[0]
         try:
             aconn.execute("INSERT INTO lajur_identity.django_runtime_auditevent (actor_id,company_id,action,payload,created_at) VALUES (%s,%s,%s,'{}'::jsonb,now())",(owner_a.pk,company_a.pk,'forged'))
         except psycopg.errors.InsufficientPrivilege: pass
@@ -296,7 +382,7 @@ def main():
         try: aconn.execute('UPDATE lajur_identity.django_runtime_manualjournaldraft SET revision=revision+1 WHERE company_id=%s',(company_a.pk,))
         except psycopg.errors.InsufficientPrivilege: pass
         else: raise AssertionError('rollback allowed unaudited draft writes')
-    print('PASS: fixture RLS, atomic draft audit, fail-closed rollback; entitlement and authority fence are doubles')
+    print('PASS: fixture migrations, marker rollback, registry, admission, RLS, draft audit and fail-closed rollback; candidate draft fence applied on synthetic identity; hosted target/roles not proved')
     connection.close()
 
 if __name__ == '__main__':

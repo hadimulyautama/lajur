@@ -7,7 +7,7 @@ from contextlib import contextmanager
 from uuid import UUID, uuid4
 from psycopg.types.json import Jsonb
 from hosted_request_binding import require_binding
-from standalone_lock_protocol import acquire_manual
+from draft_fence import acquire_draft
 from standalone_target_registry import server_role
 from verified_standalone import _validate
 from draft_catalog_guard import check_necessary_draft_catalog
@@ -38,11 +38,17 @@ def _bound_transaction(registry, company):
     if len(matches) != 1:
         raise DraftUnavailable('Draft access unavailable')
     selected = matches[0]
-    conn = server_role(registry.target, selected.role, selected.secret).open_connection()
+    try:
+        conn = server_role(registry.target, selected.role, selected.secret).open_connection()
+    except ValueError:
+        raise DraftUnavailable('Draft access unavailable') from None
     try:
         with conn.transaction():
-            acquire_manual(conn, binding, selected.role)
-            check_necessary_draft_catalog(conn, selected.role, binding.company_id, binding.user_id)
+            try:
+                acquire_draft(conn, binding, selected.role)
+                check_necessary_draft_catalog(conn, selected.role, binding.company_id, binding.user_id)
+            except ValueError:
+                raise DraftUnavailable('Draft access unavailable') from None
             yield conn, binding
     finally:
         conn.close()
