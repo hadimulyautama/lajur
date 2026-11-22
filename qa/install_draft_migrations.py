@@ -11,7 +11,8 @@ from pathlib import Path
 GRAPH_SHA='42fd860d0ef6852e2d53f295c59fb455fb1e8296232bcc99e730cfeef19bb8d8'
 MIGRATOR='lajur_qa_migrator'
 DATABASE='lajur_pilot_qa'
-PGDATA='/var/lib/postgresql/lajur-pg18-qa-v3'
+SOCKET='/var/run/postgresql'
+PORT=5432
 ROOTS=(('django_runtime','0013_manualjournaldraft_archived_at'),
        ('auth','0012_alter_user_first_name_max_length'),
        ('contenttypes','0002_remove_content_type_name'),
@@ -47,14 +48,21 @@ def check_graph():
 def _target(connection,registry):
     if connection.vendor!='postgresql' or not connection.in_atomic_block:raise ValueError('QA target unavailable')
     if registry.target.database!=DATABASE:raise ValueError('QA target unavailable')
+    # The privileged bootstrap pins data_directory. This role independently
+    # checks its configured and actual libpq Unix socket and port.
+    info=getattr(getattr(connection,'connection',None),'info',None)
+    configured=getattr(connection,'settings_dict',{})
+    if (info is None or info.host!=SOCKET or info.port!=PORT or
+        configured.get('HOST')!=SOCKET or str(configured.get('PORT'))!=str(PORT)):
+        raise ValueError('QA target unavailable')
     with connection.cursor() as cur:
         cur.execute("""SELECT current_database(),session_user,current_user,inet_server_addr() IS NULL,
-          current_setting('server_version_num'),current_setting('data_directory'),current_setting('listen_addresses'),
+          current_setting('server_version_num'),current_setting('listen_addresses'),
           current_schema(),r.rolsuper,r.rolbypassrls,r.rolcreatedb,r.rolcreaterole,r.rolreplication,
           pg_catalog.pg_get_userbyid(d.datdba)
           FROM pg_catalog.pg_roles r JOIN pg_catalog.pg_database d ON d.datname=current_database()
           WHERE r.rolname=session_user""")
-        if tuple(cur.fetchone() or ())!=(DATABASE,MIGRATOR,MIGRATOR,True,'180007',PGDATA,'','lajur_identity',
+        if tuple(cur.fetchone() or ())!=(DATABASE,MIGRATOR,MIGRATOR,True,'180007','','lajur_identity',
                                            False,False,False,False,False,MIGRATOR):
             raise ValueError('QA target unavailable')
         from verified_standalone import _MARKER_SQL,_marker

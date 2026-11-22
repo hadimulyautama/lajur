@@ -12,7 +12,7 @@ import manual_pilot_trusted_source as trusted
 import pilot_registry_installation as proof
 
 REGISTRY=SimpleNamespace(target=SimpleNamespace(database='lajur_pilot_qa'),target_id='synthetic-id',generation=1)
-ROW=('lajur_pilot_qa','lajur_qa_migrator','lajur_qa_migrator',True,'180007',subject.PGDATA,'','lajur_identity',False,False,False,False,False,'lajur_qa_migrator')
+ROW=('lajur_pilot_qa','lajur_qa_migrator','lajur_qa_migrator',True,'180007','','lajur_identity',False,False,False,False,False,'lajur_qa_migrator')
 class Cursor:
     def __init__(self,row,marker):self.row,self.marker,self.calls=row,marker,[]
     def __enter__(self):return self
@@ -22,7 +22,10 @@ class Cursor:
     def fetchall(self):return self.marker
 class Connection:
     vendor='postgresql';in_atomic_block=True
-    def __init__(self,row=ROW,marker=None):self.c=Cursor(row,[('synthetic-id',1,'r',False,False,True,False,False,False,False,False,False)] if marker is None else marker)
+    def __init__(self,row=ROW,marker=None):
+        self.c=Cursor(row,[('synthetic-id',1,'r',False,False,True,False,False,False,False,False,False)] if marker is None else marker)
+        self.connection=SimpleNamespace(info=SimpleNamespace(host=subject.SOCKET,port=subject.PORT))
+        self.settings_dict={'HOST':subject.SOCKET,'PORT':str(subject.PORT)}
     def cursor(self):return self.c
 class Tests(unittest.TestCase):
     def test_pinned_graph_uses_no_connection(self):self.assertEqual(len(subject.check_graph()),28)
@@ -61,8 +64,15 @@ class Tests(unittest.TestCase):
         first.migrate.assert_not_called();self.assertEqual(state,['rollback'])
     def test_target_requires_exact_identity_and_marker(self):
         c=Connection();subject._target(c,REGISTRY);self.assertEqual(len(c.c.calls),2)
-        for row in [ROW[:1]+('wrong_role',)+ROW[2:],ROW[:3]+(False,)+ROW[4:],ROW[:5]+('/wrong',)+ROW[6:],ROW[:-1]+('other',)]:
+        self.assertNotIn('data_directory',c.c.calls[0])
+        for row in [ROW[:1]+('wrong_role',)+ROW[2:],ROW[:3]+(False,)+ROW[4:],ROW[:5]+('0.0.0.0',)+ROW[6:],ROW[:-1]+('other',)]:
             with self.assertRaises(ValueError):subject._target(Connection(row=row),REGISTRY)
+        wrong_socket=Connection();wrong_socket.connection.info.host='/unexpected'
+        with self.assertRaises(ValueError):subject._target(wrong_socket,REGISTRY)
+        wrong_port=Connection();wrong_port.connection.info.port=5433
+        with self.assertRaises(ValueError):subject._target(wrong_port,REGISTRY)
+        wrong_settings=Connection();wrong_settings.settings_dict['HOST']='/unexpected'
+        with self.assertRaises(ValueError):subject._target(wrong_settings,REGISTRY)
         with self.assertRaises(ValueError):subject._target(Connection(marker=[]),REGISTRY)
         with self.assertRaises(ValueError):subject._target(Connection(marker=[('synthetic-id',1,'r',False,False,True,True,False,False,False,False,False)]),REGISTRY)
         with self.assertRaises(ValueError):subject._target(Connection(),SimpleNamespace(target=SimpleNamespace(database='other')))

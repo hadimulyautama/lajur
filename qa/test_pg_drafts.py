@@ -143,7 +143,7 @@ def main():
         admin.execute('REVOKE ALL ON lajur_private.deployment_identity FROM PUBLIC')
         admin.execute('GRANT SELECT ON lajur_private.deployment_identity TO lajur_fixture_migrator')
     with patch.object(draft_installer,'MIGRATOR',MIGRATOR),patch.object(draft_installer,'DATABASE',DB), \
-         patch.object(draft_installer,'PGDATA',DATA),patch.object(trusted,'load_server_registry',return_value=fixture_registry), \
+         patch.object(draft_installer,'SOCKET',SOCKET),patch.object(draft_installer,'PORT',55432),patch.object(trusted,'load_server_registry',return_value=fixture_registry), \
          patch.object(trusted,'_assert_qa_registry',create=True),patch.object(proofs,'verify_recovery_proofs',return_value=True):
         draft_installer.install();draft_installer.install()
     with connection.cursor() as cursor:
