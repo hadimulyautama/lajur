@@ -18,29 +18,37 @@ root=/var/lib/postgresql
 bootstrap=$root/.lajur-bootstrap
 password=$bootstrap/password
 marker=$bootstrap/target
-pgdata=$root/18/docker
-[ "${PGDATA:-$pgdata}" = "$pgdata" ] || fail pgdata
+pgdata=$root/lajur-pg18-qa-v2
+targetmarker=$bootstrap/pgdata-target
+[ "${PGDATA:-/var/lib/postgresql/18/docker}" = /var/lib/postgresql/18/docker ] || fail pgdata
 [ -d "$root" ] && [ ! -L "$root" ] || fail volume
 awk '$5 == "/var/lib/postgresql" { found=1 } END { exit !found }' /proc/self/mountinfo || fail volume_mount
-printf 'lajur diagnostic uid=%s gid=%s\n' "$(id -u)" "$(id -g)" >&2
-for d in "$root" "$root/18" "$pgdata"; do
-  if [ -d "$d" ] && [ ! -L "$d" ]; then
-    printf 'directory %s %s\n' "$d" "$(stat -c 'uid=%u gid=%g mode=%a' "$d")" >&2
-    if entry=$(find "$d" -mindepth 1 -maxdepth 1 -print -quit 2>/dev/null); then
-      if [ -n "$entry" ]; then state=nonempty; else state=empty; fi
-    else state=unreadable; fi
-    printf 'directory %s state=%s\n' "$d" "$state" >&2
-    if gosu postgres test -x "$d"; then traverse=yes; else traverse=no; fi
-    printf 'directory %s postgres_traverse=%s\n' "$d" "$traverse" >&2
-  elif [ -L "$d" ]; then
-    printf 'directory %s state=symlink\n' "$d" >&2
-  else
-    printf 'directory %s state=absent\n' "$d" >&2
-  fi
+if [ ! -e "$bootstrap" ]; then
+  [ ! -L "$bootstrap" ] || fail volume
+  [ -z "$(find "$root" -mindepth 1 -maxdepth 1 ! -name lost+found -print -quit)" ] || fail nonempty_volume
+  mkdir -m 700 "$bootstrap" || fail create
+  printf '%s\n' 'lajur-jurnal-qa:cea611ae-b877-48fe-a67a-118ffc3844aa:postgresql-18' > "$marker"
+  ( set -C; openssl rand -base64 48 > "$password" ) || fail random
+fi
+[ -d "$bootstrap" ] && [ ! -L "$bootstrap" ] && [ "$(stat -c '%u:%a' "$bootstrap")" = 0:700 ] || fail bootstrap_directory
+for f in "$marker" "$password"; do
+  [ -f "$f" ] && [ ! -L "$f" ] && [ "$(stat -c '%u:%a' "$f")" = 0:600 ] || fail bootstrap_file
 done
-for f in "$pgdata/PG_VERSION" "$pgdata/global/pg_control" "$marker"; do
-  if [ -f "$f" ] && [ ! -L "$f" ]; then state=present; else state=absent; fi
-  case "$f" in */PG_VERSION) label=pg_version;; */pg_control) label=pg_control;; *) label=marker;; esac
-  printf 'lajur diagnostic %s=%s\n' "$label" "$state" >&2
-done
-exit 0
+[ "$(cat "$marker")" = 'lajur-jurnal-qa:cea611ae-b877-48fe-a67a-118ffc3844aa:postgresql-18' ] || fail marker
+[ -s "$password" ] || fail password
+[ ! -L "$pgdata" ] && [ ! -L "$targetmarker" ] || fail pgdata
+new_cluster=no
+if [ ! -e "$pgdata" ]; then
+  [ ! -e "$targetmarker" ] || fail marker_target
+  gosu postgres test -x "$root" || fail parent_traversal
+  install -d -o postgres -g postgres -m 700 "$pgdata" || fail pgdata_create
+  printf '%s\n' 'lajur-pg18-qa-v2' > "$targetmarker"
+  new_cluster=yes
+fi
+[ -d "$pgdata" ] && [ "$(stat -c '%u:%a' "$pgdata")" = 999:700 ] || fail pgdata_owner
+[ -f "$targetmarker" ] && [ ! -L "$targetmarker" ] && [ "$(stat -c '%u:%a' "$targetmarker")" = 0:600 ] && [ "$(cat "$targetmarker")" = lajur-pg18-qa-v2 ] || fail marker_target
+if [ "$new_cluster" = no ]; then
+  [ -f "$pgdata/PG_VERSION" ] && [ ! -L "$pgdata/PG_VERSION" ] && [ "$(cat "$pgdata/PG_VERSION")" = 18 ] || fail incomplete_cluster
+fi
+export PGDATA="$pgdata" POSTGRES_PASSWORD_FILE="$password"
+exec /usr/local/bin/docker-entrypoint.sh postgres -c 'listen_addresses='
