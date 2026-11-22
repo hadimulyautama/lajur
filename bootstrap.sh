@@ -1,7 +1,7 @@
 #!/bin/bash
 set -euo pipefail
 umask 077
-PATH=/usr/local/sbin:/usr/local/bin:/usr/sbin:/usr/bin:/sbin:/bin
+PATH=/usr/lib/postgresql/18/bin:/usr/local/sbin:/usr/local/bin:/usr/sbin:/usr/bin:/sbin:/bin
 export PATH
 fail() { printf '%s\n' "bootstrap refused: $1" >&2; exit 1; }
 [ "$#" -eq 0 ] || fail arguments
@@ -18,11 +18,29 @@ root=/var/lib/postgresql
 bootstrap=$root/.lajur-bootstrap
 password=$bootstrap/password
 marker=$bootstrap/target
-pgdata=$root/lajur-pg18-qa-v2
+pgdata=$root/lajur-pg18-qa-v3
 targetmarker=$bootstrap/pgdata-target
 [ "${PGDATA:-/var/lib/postgresql/18/docker}" = /var/lib/postgresql/18/docker ] || fail pgdata
 [ -d "$root" ] && [ ! -L "$root" ] || fail volume
 awk '$5 == "/var/lib/postgresql" { found=1 } END { exit !found }' /proc/self/mountinfo || fail volume_mount
+# All required tools must be usable before any persistent write.
+for command in gosu openssl awk stat find install; do
+  command -v "$command" >/dev/null 2>&1 || fail missing_tool
+done
+for command in initdb postgres pg_ctl psql pg_isready; do
+  binary="/usr/lib/postgresql/18/bin/$command"
+  [ -x "$binary" ] || fail missing_postgres_tool
+  version=$(gosu postgres "$binary" --version) || fail postgres_tool_unusable
+  case "$version" in *' 18.7'|*' 18.7 '*) ;; *) fail postgres_tool_version;; esac
+done
+# The failed v2 path must not contain an initialized or unexpected cluster.
+old_v2=$root/lajur-pg18-qa-v2
+[ ! -L "$old_v2" ] || fail prior_target
+if [ -e "$old_v2" ]; then
+  [ -d "$old_v2" ] || fail prior_target
+  entry=$(find "$old_v2" -mindepth 1 -maxdepth 1 -print -quit 2>/dev/null) || fail prior_target
+  [ -z "$entry" ] || fail prior_target_nonempty
+fi
 if [ ! -e "$bootstrap" ]; then
   [ ! -L "$bootstrap" ] || fail volume
   [ -z "$(find "$root" -mindepth 1 -maxdepth 1 ! -name lost+found -print -quit)" ] || fail nonempty_volume
@@ -42,11 +60,11 @@ if [ ! -e "$pgdata" ]; then
   [ ! -e "$targetmarker" ] || fail marker_target
   gosu postgres test -x "$root" || fail parent_traversal
   install -d -o postgres -g postgres -m 700 "$pgdata" || fail pgdata_create
-  printf '%s\n' 'lajur-pg18-qa-v2' > "$targetmarker"
+  printf '%s\n' 'lajur-pg18-qa-v3' > "$targetmarker"
   new_cluster=yes
 fi
 [ -d "$pgdata" ] && [ "$(stat -c '%u:%a' "$pgdata")" = 999:700 ] || fail pgdata_owner
-[ -f "$targetmarker" ] && [ ! -L "$targetmarker" ] && [ "$(stat -c '%u:%a' "$targetmarker")" = 0:600 ] && [ "$(cat "$targetmarker")" = lajur-pg18-qa-v2 ] || fail marker_target
+[ -f "$targetmarker" ] && [ ! -L "$targetmarker" ] && [ "$(stat -c '%u:%a' "$targetmarker")" = 0:600 ] && [ "$(cat "$targetmarker")" = lajur-pg18-qa-v3 ] || fail marker_target
 if [ "$new_cluster" = no ]; then
   [ -f "$pgdata/PG_VERSION" ] && [ ! -L "$pgdata/PG_VERSION" ] && [ "$(cat "$pgdata/PG_VERSION")" = 18 ] || fail incomplete_cluster
 fi
