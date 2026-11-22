@@ -4,7 +4,7 @@ from pathlib import Path
 from verify_context import checked_files
 HERE=Path(__file__).resolve().parent
 SOURCE='85787cd76cb5770db61da163e12c7f31ec8f851a66929ac42b94c0c854c489f8'
-INPUTS='d562d4c4596a629079cece8e058cfbc44a1f6fc4ee0b3d309118b79fcc5da062'
+INPUTS='4375c46793a2b396566990e9bd0d8998198550fd27cfa656b1bd944f40e1e521'
 MANIFEST='f3bd68509f22209e3aa268ab82428a95311985c92e80757a6222b04b025bc110'
 EXCLUDED={'lajur/migrations/060_configuration.sql','lajur/migrations/100_provider_events.sql','docs/api-v1.openapi.json','django_runtime/dp_get_readonly_review.py','django_runtime/dp_provider_composition_review.py','django_runtime/dp_provider_validation_review.py','django_runtime/dp_snapshot_review.py'}
 def digest(path):return hashlib.sha256(path.read_bytes()).hexdigest()

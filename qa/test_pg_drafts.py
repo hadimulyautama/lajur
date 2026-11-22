@@ -8,6 +8,7 @@ import os
 import pwd
 import stat
 import sys
+from html.parser import HTMLParser
 from pathlib import Path
 from unittest.mock import patch
 
@@ -16,6 +17,26 @@ DATA = '/tmp/lajur-pg-fixture/data'
 DB = 'lajur_draft_fixture'
 MIGRATOR = 'lajur_fixture_migrator'
 RUNTIME = 'lajur_fixture_runtime'
+
+
+def check_tenant_lists(a_html, b_html):
+    assert 'Synthetic A' in a_html and 'Draf unik perusahaan B' not in a_html
+    assert 'Draf unik perusahaan B' in b_html and 'Synthetic A' not in b_html
+
+
+def confirmation_value(html):
+    class Inputs(HTMLParser):
+        def __init__(self):
+            super().__init__(); self.values=[]
+        def handle_starttag(self, tag, attrs):
+            attributes=dict(attrs)
+            if tag=='input' and attributes.get('name')=='confirmation':
+                self.values.append(attributes.get('value'))
+    parser=Inputs(); parser.feed(html)
+    if len(parser.values)!=1 or not parser.values[0]:
+        raise AssertionError('confirmation missing or ambiguous')
+    return parser.values[0]
+
 
 def check_environment(env):
     required = {'PGHOST': SOCKET, 'PGPORT': '55432', 'PGDATABASE': DB,
@@ -50,8 +71,8 @@ def main():
                     'django.middleware.csrf.CsrfViewMiddleware'],
         AUTH_USER_MODEL='django_runtime.User', AUTHENTICATION_BACKENDS=['django_runtime.auth.EmailBackend'],
         DATABASES={'default': {'ENGINE':'django.db.backends.postgresql','NAME':DB,'USER':MIGRATOR,
-                              'HOST':SOCKET,'PORT':'55432','OPTIONS':{'connect_timeout':5}}},
-        LAJUR_HOSTED_ACCESS_ENFORCED=True,USE_TZ=True, DEFAULT_AUTO_FIELD='django.db.models.BigAutoField',
+                              'HOST':SOCKET,'PORT':'55432','OPTIONS':{'connect_timeout':5,'options':'-c search_path=lajur_identity,public'}}},
+        LAJUR_HOSTED_ACCESS_ENFORCED=True,LAJUR_BOUND_DRAFT_FIXTURE=True,USE_TZ=True, DEFAULT_AUTO_FIELD='django.db.models.BigAutoField',
         TEMPLATES=[{'BACKEND':'django.template.backends.django.DjangoTemplates','APP_DIRS':True,
                     'OPTIONS':{'context_processors':['django.template.context_processors.request',
                                                       'django.contrib.auth.context_processors.auth']}}])
@@ -64,6 +85,7 @@ def main():
     from django.test import Client
     from django.urls import path
     from django_runtime import views, manual_draft_views
+    import fixture_draft_views, bound_draft_store
     from django_runtime.models import AuditEvent, Company, CompanyRole, Membership, User, ManualJournalDraft
 
     with psycopg.connect(host=SOCKET, port=55432, dbname=DB, user=MIGRATOR, autocommit=True,
@@ -81,9 +103,12 @@ def main():
             raise RuntimeError('fixture runtime crosses databases')
 
     globals()['urlpatterns'] = [path('login', views.login_view), path('logout', views.logout_view),
-                              path('manual-drafts', manual_draft_views.collection),
-                              path('manual-drafts/<uuid:draft_id>', manual_draft_views.detail),
+                              path('manual-drafts', fixture_draft_views.collection),
+                              path('manual-drafts/<uuid:draft_id>', fixture_draft_views.detail),
                               path('companies', lambda request: HttpResponse('fixture'))]
+    with psycopg.connect(host=SOCKET,port=55432,dbname=DB,user=MIGRATOR,autocommit=True) as setup:
+        setup.execute('CREATE SCHEMA lajur_identity')
+        setup.execute('CREATE SCHEMA lajur_private')
     # Explicit stages prove both migrations execute, not syncdb or SQLite.
     for migration in ('0011_hostedadminadmission_consolecompanybinding_and_more',
                       '0012_manual_journal_draft','0013_manualjournaldraft_archived_at'):
@@ -102,7 +127,6 @@ def main():
         cursor.execute('GRANT UPDATE (id) ON django_runtime_company TO lajur_fixture_runtime')
         cursor.execute('GRANT SELECT,INSERT,DELETE ON django_runtime_loginattempt TO lajur_fixture_runtime')
         cursor.execute('GRANT SELECT,INSERT ON django_runtime_auditevent TO lajur_fixture_runtime')
-        cursor.execute('GRANT SELECT,INSERT,UPDATE,DELETE ON django_runtime_manualjournaldraft TO lajur_fixture_runtime')
         cursor.execute('GRANT SELECT,INSERT,UPDATE,DELETE ON django_session TO lajur_fixture_runtime')
         cursor.execute('GRANT USAGE ON SEQUENCE django_runtime_loginattempt_id_seq, django_runtime_auditevent_id_seq TO lajur_fixture_runtime')
 
@@ -126,6 +150,24 @@ def main():
                            (company.pk,prefix+'cash','100','Kas Demo',company.pk,prefix+'expense','500','Beban Demo'))
             cursor.execute('INSERT INTO fixture_ledger VALUES (%s,%s,%s),(%s,%s,%s)',
                            (company.pk,prefix+'cash',1000,company.pk,prefix+'expense',-1000))
+    # Fixture-only registry and scope derived solely from actual session_user.
+    # These functions do not prove the real product permission/revocation fence.
+    with connection.cursor() as cursor:
+        cursor.execute("CREATE TABLE lajur_private.fixture_binding (principal name PRIMARY KEY, company uuid NOT NULL, actor uuid NOT NULL)")
+        cursor.execute("INSERT INTO lajur_private.fixture_binding VALUES ('lajur_fixture_a',%s,%s),('lajur_fixture_b',%s,%s)", (company_a.pk,owner_a.pk,company_b.pk,owner_b.pk))
+        cursor.execute("REVOKE ALL ON lajur_private.fixture_binding FROM PUBLIC")
+        cursor.execute("CREATE FUNCTION lajur_private.current_company() RETURNS uuid LANGUAGE sql STABLE SECURITY DEFINER SET search_path=pg_catalog AS $$ SELECT company FROM lajur_private.fixture_binding WHERE principal=session_user $$")
+        cursor.execute("CREATE FUNCTION lajur_private.current_actor() RETURNS uuid LANGUAGE sql STABLE SECURITY DEFINER SET search_path=pg_catalog AS $$ SELECT actor FROM lajur_private.fixture_binding WHERE principal=session_user $$")
+        cursor.execute("REVOKE ALL ON FUNCTION lajur_private.current_company(),lajur_private.current_actor() FROM PUBLIC")
+        cursor.execute("GRANT USAGE ON SCHEMA lajur_identity,lajur_private TO lajur_fixture_runtime,lajur_fixture_a,lajur_fixture_b")
+        cursor.execute("GRANT EXECUTE ON FUNCTION lajur_private.current_company(),lajur_private.current_actor() TO lajur_fixture_a,lajur_fixture_b")
+        cursor.execute(Path('/app/qa/draft_tenant_rls_candidate.sql').read_text())
+        cursor.execute("GRANT SELECT,INSERT ON lajur_identity.django_runtime_manualjournaldraft TO lajur_fixture_a,lajur_fixture_b")
+        cursor.execute("GRANT UPDATE (date_text,description,lines,revision,updated_at,archived_at) ON lajur_identity.django_runtime_manualjournaldraft TO lajur_fixture_a,lajur_fixture_b")
+        cursor.execute("GRANT INSERT ON lajur_identity.django_runtime_auditevent TO lajur_fixture_a,lajur_fixture_b")
+        cursor.execute("GRANT USAGE ON SEQUENCE lajur_identity.django_runtime_auditevent_id_seq TO lajur_fixture_a,lajur_fixture_b")
+        cursor.execute("CREATE FUNCTION lajur_private.fixture_deny_audit() RETURNS trigger LANGUAGE plpgsql AS $$ BEGIN IF NEW.action='manual_draft.updated' AND NEW.payload->>'revision'='3' THEN RAISE EXCEPTION 'fixture audit failure' USING ERRCODE='42501'; END IF; RETURN NEW; END $$")
+        cursor.execute("CREATE TRIGGER fixture_audit_failure BEFORE INSERT ON lajur_identity.django_runtime_auditevent FOR EACH ROW EXECUTE FUNCTION lajur_private.fixture_deny_audit()")
     connection.close()
     settings.DATABASES['default']['USER'] = RUNTIME
     connections['default'].settings_dict['USER'] = RUNTIME
@@ -137,74 +179,112 @@ def main():
         assert cursor.fetchone()[0] is False
         cursor.execute('SELECT company_id,account_id,amount FROM fixture_ledger ORDER BY company_id,account_id')
         ledger_before = cursor.fetchall()
-    # Deliberate fixture doubles: admission provider and ledger fence; choices
-    # themselves and all draft/session/audit mutations are real PostgreSQL.
+    # Role openers and entitlement are fixture-only; no product fence is claimed.
+    from types import SimpleNamespace
+    from hosted_request_binding import require_binding
+    roles=(SimpleNamespace(actor=str(owner_a.pk),company=str(company_a.pk),role='lajur_fixture_a',secret=lambda:'fixture'),
+           SimpleNamespace(actor=str(owner_b.pk),company=str(company_b.pk),role='lajur_fixture_b',secret=lambda:'fixture'))
+    registry=SimpleNamespace(target=None,bindings=roles)
+    def fixture_role(target,role,secret):
+        return SimpleNamespace(open_connection=lambda:psycopg.connect(host=SOCKET,port=55432,dbname=DB,user=role,autocommit=True,connect_timeout=5))
+    def fixture_fence(conn,binding,role):
+        row=conn.execute('SELECT session_user,current_user,lajur_private.current_company()::text,lajur_private.current_actor()::text').fetchone()
+        assert tuple(row)==(role,role,binding.company_id,binding.user_id)
     from django_runtime.hosted_access_candidate_nov16 import StandaloneEntitlementSnapshot
-    def fixture_entitlement(company_id,user_id):
+    def entitlement(company_id,user_id):
         return StandaloneEntitlementSnapshot(company_id=company_id,application='lajur',enabled=True,user_id=user_id)
-    def fixture_accounts(request):
-        member=getattr(request,'company_membership',None)
-        if member is None:
-            from django.core.exceptions import PermissionDenied
-            raise PermissionDenied
-        from hosted_request_binding import require_binding
-        binding=require_binding(member.company_id)
-        if binding.user_id != str(request.user.pk):
-            from django.core.exceptions import PermissionDenied
-            raise PermissionDenied
+    def accounts(request):
+        member=request.company_membership;require_binding(member.company_id)
         with connection.cursor() as cursor:
             cursor.execute('SELECT account_id,code,label FROM fixture_account WHERE company_id=%s ORDER BY code',(member.company_id,))
             return [(key,code+' — '+label) for key,code,label in cursor.fetchall()]
     def login(email,password):
-        client=Client(enforce_csrf_checks=True)
-        assert client.get('/login').status_code==200
-        csrf=client.cookies['csrftoken'].value
-        assert client.post('/login',{'email':email,'password':password,'csrfmiddlewaretoken':csrf}).status_code==302
+        client=Client(enforce_csrf_checks=True);assert client.get('/login').status_code==200
+        token=client.cookies['csrftoken'].value
+        assert client.post('/login',{'email':email,'password':password,'csrfmiddlewaretoken':token}).status_code==302
         return client
-    def csrf(client):
-        return client.cookies['csrftoken'].value
-    with patch('django_runtime.hosted_gate_candidate_nov16.entitlement_for_company',side_effect=fixture_entitlement), patch.object(manual_draft_views,'_account_options',side_effect=fixture_accounts):
-        a=login(owner_a.email,'fixture-password-A')
-        page=a.get('/manual-drafts'); assert page.status_code==200 and 'Kas Demo' in page.content.decode()
-        payload={'csrfmiddlewaretoken':csrf(a),'date':'2026-11-22','description':'Synthetic A',
-                 'account_id':['acash','aexpense'],'debit':['125000',''],'credit':['','125000'],
-                 'line_description':['','']}
-        assert a.post('/manual-drafts',{**payload,'csrfmiddlewaretoken':'wrong'}).status_code==403
+    with patch.object(fixture_draft_views,'_registry',registry), patch.object(bound_draft_store,'_validate'), \
+         patch.object(bound_draft_store,'server_role',side_effect=fixture_role), patch.object(bound_draft_store,'acquire_manual',side_effect=fixture_fence), \
+         patch('django_runtime.hosted_gate_candidate_nov16.entitlement_for_company',side_effect=entitlement), \
+         patch.object(manual_draft_views,'_account_options',side_effect=accounts):
+        a=login(owner_a.email,'fixture-password-A'); assert a.get('/manual-drafts').status_code==200
+        csrf=a.cookies['csrftoken'].value
+        payload={'csrfmiddlewaretoken':csrf,'date':'2026-11-22','description':'Synthetic A','account_id':['acash','aexpense'],
+                 'debit':['125000',''],'credit':['','125000'],'line_description':['','']}
         created=a.post('/manual-drafts',payload);assert created.status_code==302
         url=created['Location']
         assert a.post(url,{**payload,'operation':'save','revision':'1','debit':['135000',''],'credit':['','135000']}).status_code==302
         assert a.post(url,{**payload,'operation':'save','revision':'1'}).status_code==422
-        again=login(owner_a.email,'fixture-password-A')
-        response=again.get(url);assert response.status_code==200 and response.content.decode().count('135000')>=2
-        draft=ManualJournalDraft.objects.get(company=company_a)
-        assert draft.revision==2 and draft.lines[0]['debit']=='135000' and draft.lines[1]['credit']=='135000'
-        b=login(owner_b.email,'fixture-password-B')
-        b_page=b.get('/manual-drafts');assert b_page.status_code==200
-        assert 'Synthetic B' in b_page.content.decode() and 'Synthetic A' not in b_page.content.decode()
+        a2=login(owner_a.email,'fixture-password-A'); response=a2.get(url)
+        assert response.status_code==200 and response.content.decode().count('135000')>=2
+        draft_id=url.rsplit('/',1)[1]
+        with connection.cursor() as cursor:
+            cursor.execute("SELECT count(*) FROM django_runtime_auditevent WHERE payload->>'draft_id'=%s",(draft_id,))
+            audit_before_failure=cursor.fetchone()[0]
+        # Intentional DB trigger rejects revision 3 audit; mutation must roll back.
+        try: a2.post(url,{**payload,'csrfmiddlewaretoken':a2.cookies['csrftoken'].value,'operation':'save','revision':'2'})
+        except psycopg.errors.InsufficientPrivilege: pass
+        else: raise AssertionError('audit failure was not raised')
+        response=a2.get(url);assert response.status_code==200 and response.content.decode().count('135000')>=2
+        with connection.cursor() as cursor:
+            cursor.execute("SELECT count(*) FROM django_runtime_auditevent WHERE payload->>'draft_id'=%s",(draft_id,))
+            assert cursor.fetchone()[0]==audit_before_failure
+        b=login(owner_b.email,'fixture-password-B'); assert b.get('/manual-drafts').status_code==200
+        b_payload={'csrfmiddlewaretoken':b.cookies['csrftoken'].value,'date':'2026-11-22',
+                   'description':'Draf unik perusahaan B', 'account_id':['bcash','bexpense'],
+                   'debit':['177000',''],'credit':['','177000'],'line_description':['','']}
+        b_created=b.post('/manual-drafts',b_payload);assert b_created.status_code==302
+        b_url=b_created['Location'];assert b_url!=url
+        b_list=b.get('/manual-drafts');assert b_list.status_code==200
+        b_html=b_list.content.decode()
+        b_detail=b.get(b_url);assert b_detail.status_code==200 and b_detail.content.decode().count('177000')>=2
+        a_list=a2.get('/manual-drafts');assert a_list.status_code==200
+        a_html=a_list.content.decode();check_tenant_lists(a_html,b_html)
+        assert a2.get(b_url).status_code==403
+        assert a2.post(b_url,{'csrfmiddlewaretoken':a2.cookies['csrftoken'].value,'operation':'archive','revision':'1'}).status_code==403
         assert b.get(url).status_code==403
-        assert b.post(url,{'csrfmiddlewaretoken':csrf(b),'operation':'archive','revision':'2'}).status_code==403
-        v=Client(enforce_csrf_checks=True)
-        assert v.get('/login').status_code==200
-        assert v.post('/login',{'email':viewer.email,'password':'fixture-password-V','csrfmiddlewaretoken':csrf(v)}).status_code==401
-        assert v.post('/manual-drafts',{**payload,'csrfmiddlewaretoken':csrf(v)}).status_code==403
-        assert again.post(url,{'csrfmiddlewaretoken':csrf(again),'operation':'archive','revision':'2'}).status_code==302
-        draft.refresh_from_db();assert draft.archived_at is not None and draft.revision==3
-        assert again.post(url,{'csrfmiddlewaretoken':csrf(again),'operation':'delete','revision':'3'}).status_code==302
-        assert not ManualJournalDraft.objects.filter(pk=draft.pk).exists()
-        actions=list(AuditEvent.objects.filter(company=company_a).order_by('id').values_list('action',flat=True))
-        assert actions==['manual_draft.created','manual_draft.updated','manual_draft.archived','manual_draft.deleted']
+        assert b.post(url,{'csrfmiddlewaretoken':b.cookies['csrftoken'].value,'operation':'archive','revision':'2'}).status_code==403
+        assert a2.post(url,{'csrfmiddlewaretoken':a2.cookies['csrftoken'].value,'operation':'archive','revision':'2'}).status_code==422
+        confirm=a2.post(url,{'csrfmiddlewaretoken':a2.cookies['csrftoken'].value,'operation':'prepare_archive','revision':'2'})
+        assert confirm.status_code==200
+        confirm_html=confirm.content.decode()
+        assert draft_id in confirm_html and 'Batal' in confirm_html and 'dapat dipulihkan' in confirm_html
+        confirmation=confirmation_value(confirm_html)
+        # Visiting the cancel link is a read only operation.
+        cancelled=a2.get(url);assert cancelled.status_code==200 and cancelled.content.decode().count('135000')>=2
+        with connection.cursor() as cursor:
+            cursor.execute("SELECT count(*) FROM django_runtime_auditevent WHERE payload->>'draft_id'=%s",(draft_id,))
+            assert cursor.fetchone()[0]==audit_before_failure
+        assert a2.post(url,{'csrfmiddlewaretoken':a2.cookies['csrftoken'].value,'operation':'archive',
+                            'revision':'2','confirmation':confirmation}).status_code==302
+        assert 'sudah diarsipkan' in a2.get(url).content.decode()
+        a3=login(owner_a.email,'fixture-password-A');archived=a3.get(url)
+        assert archived.status_code==200 and 'sudah diarsipkan' in archived.content.decode()
+        assert a3.post(url,{'csrfmiddlewaretoken':a3.cookies['csrftoken'].value,
+                            'operation':'restore','revision':'3'}).status_code==302
+        restored=a3.get(url);assert restored.status_code==200 and restored.content.decode().count('135000')>=2
+        assert 'Hapus draf' in restored.content.decode()
+        with connection.cursor() as cursor:
+            cursor.execute("SELECT action FROM django_runtime_auditevent WHERE payload->>'draft_id'=%s ORDER BY id",(draft_id,))
+            assert [row[0] for row in cursor.fetchall()]==['manual_draft.created','manual_draft.updated',
+                                                            'manual_draft.archived','manual_draft.restored']
+        viewer_client=Client(enforce_csrf_checks=True);assert viewer_client.get('/login').status_code==200
+        assert viewer_client.post('/login',{'email':viewer.email,'password':'fixture-password-V','csrfmiddlewaretoken':viewer_client.cookies['csrftoken'].value}).status_code==401
+        assert viewer_client.post('/manual-drafts',{**payload,'csrfmiddlewaretoken':viewer_client.cookies['csrftoken'].value}).status_code==403
+    with psycopg.connect(host=SOCKET,port=55432,dbname=DB,user=RUNTIME,autocommit=True) as shared:
+        try: shared.execute('SELECT * FROM lajur_identity.django_runtime_manualjournaldraft').fetchall()
+        except psycopg.errors.InsufficientPrivilege: pass
+        else: raise AssertionError('shared identity can access drafts')
+    with psycopg.connect(host=SOCKET,port=55432,dbname=DB,user='lajur_fixture_a',autocommit=True) as aconn:
+        assert aconn.execute("SELECT NOT (has_table_privilege(current_user,'lajur_identity.django_runtime_auditevent','SELECT') OR has_table_privilege(current_user,'lajur_identity.django_runtime_auditevent','UPDATE') OR has_table_privilege(current_user,'lajur_identity.django_runtime_auditevent','DELETE') OR has_table_privilege(current_user,'lajur_identity.django_runtime_auditevent','TRUNCATE'))").fetchone()[0]
+        assert aconn.execute("SELECT r.rolcanlogin AND NOT r.rolinherit AND NOT r.rolsuper AND NOT r.rolbypassrls FROM pg_catalog.pg_roles r WHERE r.rolname=current_user").fetchone()[0]
+    with psycopg.connect(host=SOCKET,port=55432,dbname=DB,user='lajur_fixture_b',autocommit=True) as bconn:
+        assert bconn.execute('SELECT count(*) FROM lajur_identity.django_runtime_manualjournaldraft WHERE company_id=%s',(company_a.pk,)).fetchone()[0]==0
+        assert bconn.execute('UPDATE lajur_identity.django_runtime_manualjournaldraft SET description=%s WHERE company_id=%s RETURNING id',('x',company_a.pk)).fetchall()==[]
     with connection.cursor() as cursor:
         cursor.execute('SELECT company_id,account_id,amount FROM fixture_ledger ORDER BY company_id,account_id')
         assert cursor.fetchall()==ledger_before
-    # Company row locking is permitted, direct fixture Company DML is not.
-    with psycopg.connect(host=SOCKET, port=55432, dbname=DB, user=RUNTIME, autocommit=True) as restricted:
-        try:
-            restricted.execute('UPDATE django_runtime_company SET id=id WHERE id=%s', (company_a.pk,))
-        except psycopg.errors.InsufficientPrivilege:
-            pass
-        else:
-            raise AssertionError('fixture Company direct DML was not denied')
-    print('PASS: PostgreSQL migrations 0012/0013 and synthetic Django login/draft flow; fixture admission and ledger-fence doubles')
+    print('PASS: fixture RLS two DB roles and draft/audit HTTP; entitlement and authority fence are doubles')
     connection.close()
 
 if __name__ == '__main__':

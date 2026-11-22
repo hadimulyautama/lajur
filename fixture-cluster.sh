@@ -41,15 +41,17 @@ gosu postgres pg_isready -h "$socket" -p "$port" -U lajur_fixture_admin -d postg
 gosu postgres psql -X -v ON_ERROR_STOP=1 -h "$socket" -p "$port" -U lajur_fixture_admin -d postgres <<'SQL'
 REVOKE CONNECT ON DATABASE postgres FROM PUBLIC;
 REVOKE CONNECT ON DATABASE template1 FROM PUBLIC;
-CREATE ROLE lajur_fixture_migrator LOGIN NOSUPERUSER NOCREATEDB NOCREATEROLE NOREPLICATION NOBYPASSRLS;
-CREATE ROLE lajur_fixture_runtime LOGIN NOSUPERUSER NOCREATEDB NOCREATEROLE NOREPLICATION NOBYPASSRLS;
+CREATE ROLE lajur_fixture_migrator LOGIN NOINHERIT NOSUPERUSER NOCREATEDB NOCREATEROLE NOREPLICATION NOBYPASSRLS;
+CREATE ROLE lajur_fixture_runtime LOGIN NOINHERIT NOSUPERUSER NOCREATEDB NOCREATEROLE NOREPLICATION NOBYPASSRLS;
+CREATE ROLE lajur_fixture_a LOGIN NOINHERIT NOSUPERUSER NOCREATEDB NOCREATEROLE NOREPLICATION NOBYPASSRLS;
+CREATE ROLE lajur_fixture_b LOGIN NOINHERIT NOSUPERUSER NOCREATEDB NOCREATEROLE NOREPLICATION NOBYPASSRLS;
 CREATE DATABASE lajur_draft_fixture OWNER lajur_fixture_migrator;
 REVOKE ALL ON DATABASE lajur_draft_fixture FROM PUBLIC;
-GRANT CONNECT ON DATABASE lajur_draft_fixture TO lajur_fixture_runtime;
+GRANT CONNECT ON DATABASE lajur_draft_fixture TO lajur_fixture_runtime, lajur_fixture_a, lajur_fixture_b;
 SQL
 # Fail closed if any unexpected accessible DB, TCP listener, role privilege,
 # or changed cluster data directory is observed.
-isolation=$(gosu postgres psql -X -v ON_ERROR_STOP=1 -h "$socket" -p "$port" -U lajur_fixture_admin -d postgres -Atqc "SELECT current_setting('listen_addresses') = '' AND current_setting('data_directory') = '/tmp/lajur-pg-fixture/data' AND current_setting('server_version_num')::int = 180007 AND NOT EXISTS (SELECT 1 FROM pg_database d WHERE d.datallowconn AND d.datname <> 'lajur_draft_fixture' AND (has_database_privilege('lajur_fixture_runtime',d.oid,'CONNECT') OR has_database_privilege('lajur_fixture_migrator',d.oid,'CONNECT'))) ")
+isolation=$(gosu postgres psql -X -v ON_ERROR_STOP=1 -h "$socket" -p "$port" -U lajur_fixture_admin -d postgres -Atqc "SELECT current_setting('listen_addresses') = '' AND current_setting('data_directory') = '/tmp/lajur-pg-fixture/data' AND current_setting('server_version_num')::int = 180007 AND NOT EXISTS (SELECT 1 FROM pg_database d WHERE d.datallowconn AND d.datname <> 'lajur_draft_fixture' AND (has_database_privilege('lajur_fixture_runtime',d.oid,'CONNECT') OR has_database_privilege('lajur_fixture_a',d.oid,'CONNECT') OR has_database_privilege('lajur_fixture_b',d.oid,'CONNECT') OR has_database_privilege('lajur_fixture_migrator',d.oid,'CONNECT'))) ")
 [ "$isolation" = t ] || exit 1
 env -i PATH="$PATH" HOME="$root" LANG=C.UTF-8 PYTHONPATH=/app PYTHONDONTWRITEBYTECODE=1 \
   PGHOST="$socket" PGPORT="$port" PGDATABASE=lajur_draft_fixture \

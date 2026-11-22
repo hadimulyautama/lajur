@@ -9,8 +9,12 @@
 !requirements-linux.lock
 !server-requirements.review.lock
 !fixture-cluster.sh
+!qa-sha256.txt
 !qa/
 !qa/test_pg_drafts.py
+!qa/bound_draft_store.py
+!qa/fixture_draft_views.py
+!qa/draft_tenant_rls_candidate.sql
 !runtime/
 !runtime/**
 **/__pycache__

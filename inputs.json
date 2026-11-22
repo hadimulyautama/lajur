@@ -1,6 +1,6 @@
 {
   "application_lock_sha256": "227cb98bc3d2fac88721729f2c9b4952cd495fde3ed87db2379929099e95543a",
-  "base_image": "docker.io/library/python@sha256:07d4824036af339fa1b6ef769cc99d9c10a141769538b52b3b597c84f7a7b535",
+  "base_image": "docker.io/library/python@sha256:f06d01d4ba3f8ad5af45a3ec87df19c1d317d8e8961edc0fabda61811af6f7cf",
   "fixture_review_only": true,
   "format": "lajur-linux-review-inputs-v1",
   "hosted_ready": false,
