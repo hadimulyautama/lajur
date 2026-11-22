@@ -44,6 +44,7 @@ class Tests(unittest.TestCase):
         from psycopg.pq import TransactionStatus
         import manual_pilot_trusted_source as trusted
         import pilot_registry_installation as proofs
+        import phase_evidence as phases
         import socket_target_preflight as socket_check
         import private_preflight as module
         r=registry();r.target.ca_sha256='0'*64;r.target_id='synthetic-id';r.generation=1
@@ -68,7 +69,7 @@ class Tests(unittest.TestCase):
         dns=[(None,None,None,None,('fd00::123',5432,0,0))]
         local_line='fd000000000000000000000000000123 02 40 00 00 eth0'
         with patch.object(trusted,'load_server_registry',return_value=r),patch.object(trusted,'_assert_qa_registry'), \
-             patch.object(proofs,'verify_recovery_proofs',return_value=True), \
+             patch.object(proofs,'verify_recovery_proofs',return_value=True),patch.object(phases,'verify_postinstall'), \
              patch.object(socket_check,'inspect_existing_socket',return_value=SimpleNamespace(socket_checks_passed=True,pilot_database_exists=True)), \
              patch.object(psycopg,'Connection',Connection),patch.object(module,'_tls_material'), \
              patch.object(module.socket,'getaddrinfo',return_value=dns),patch('pathlib.Path.read_text',return_value=local_line):
@@ -77,9 +78,21 @@ class Tests(unittest.TestCase):
             self.assertIn('hostssl lajur_pilot_qa lajur_tenant_a',plan.hba)
             target.unsafe=True
             with self.assertRaises(ValueError):prepare(admin,target)
+    def test_listener_postcheck_denies_without_postinstall_proof(self):
+        import manual_pilot_trusted_source as trusted
+        import pilot_registry_installation as proofs
+        import standalone_target_registry as targets
+        import phase_evidence as phases
+        r=registry()
+        with patch.object(trusted,'load_server_registry',return_value=r),patch.object(trusted,'_assert_qa_registry'), \
+             patch.object(proofs,'verify_recovery_proofs',return_value=True),patch.object(phases,'verify_postinstall',side_effect=ValueError), \
+             patch.object(targets,'server_role') as opener:
+            with self.assertRaises(ValueError):postcheck(lambda:'synthetic-only')
+            opener.assert_not_called()
     def test_postcheck_verifies_tls_and_both_bound_principals(self):
         import manual_pilot_trusted_source as trusted
         import pilot_registry_installation as proofs
+        import phase_evidence as phases
         import standalone_target_registry as targets
         import verified_standalone as verified
         import draft_catalog_guard as catalog
@@ -96,14 +109,14 @@ class Tests(unittest.TestCase):
             def close(self):self.closed=True
         connections={role:Connection(role) for role in _roles(r)}
         def opener(target,role,secret):return SimpleNamespace(open_connection=lambda:connections[role])
-        with patch.object(trusted,'load_server_registry',return_value=r),patch.object(trusted,'_assert_qa_registry'),patch.object(proofs,'verify_recovery_proofs',return_value=True),patch.object(targets,'server_role',side_effect=opener), \
+        with patch.object(trusted,'load_server_registry',return_value=r),patch.object(trusted,'_assert_qa_registry'),patch.object(proofs,'verify_recovery_proofs',return_value=True),patch.object(phases,'verify_postinstall'),patch.object(targets,'server_role',side_effect=opener), \
              patch.object(verified,'_ledger_marker') as marker,patch.object(catalog,'check_necessary_draft_catalog') as check:
             postcheck(lambda:'synthetic-only')
             self.assertEqual(marker.call_count,3);self.assertEqual(check.call_count,2)
         self.assertTrue(all(c.closed for c in connections.values()))
         connections={role:Connection(role) for role in _roles(r)}
         connections['lajur_tenant_a'].pgconn.ssl_in_use=False
-        with patch.object(trusted,'load_server_registry',return_value=r),patch.object(trusted,'_assert_qa_registry'),patch.object(proofs,'verify_recovery_proofs',return_value=True),patch.object(targets,'server_role',side_effect=opener), \
+        with patch.object(trusted,'load_server_registry',return_value=r),patch.object(trusted,'_assert_qa_registry'),patch.object(proofs,'verify_recovery_proofs',return_value=True),patch.object(phases,'verify_postinstall'),patch.object(targets,'server_role',side_effect=opener), \
              patch.object(verified,'_ledger_marker'),patch.object(catalog,'check_necessary_draft_catalog'):
             with self.assertRaises(ValueError):postcheck(lambda:'synthetic-only')
         self.assertTrue(connections['lajur_tenant_a'].closed)

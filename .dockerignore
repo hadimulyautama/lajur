@@ -28,3 +28,4 @@
 !db-entrypoint.sh
 !private-SHA256SUMS
 !private/entrypoint.sh
+!private/migration-graph.json

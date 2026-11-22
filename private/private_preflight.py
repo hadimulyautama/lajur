@@ -98,9 +98,11 @@ def prepare(admin_connection,target_connection):
     import psycopg
     from manual_pilot_trusted_source import load_server_registry,_assert_qa_registry
     from pilot_registry_installation import verify_recovery_proofs
+    from phase_evidence import verify_postinstall
     from socket_target_preflight import inspect_existing_socket
     registry=load_server_registry();_assert_qa_registry(registry)
     if verify_recovery_proofs(registry) is not True:raise ValueError('private proof unavailable')
+    verify_postinstall(registry,dict(os.environ))
     evidence=inspect_existing_socket(admin_connection)
     if not evidence.socket_checks_passed or not evidence.pilot_database_exists:raise ValueError('private target unavailable')
     from psycopg.pq import TransactionStatus
@@ -153,11 +155,13 @@ def postcheck(identity_secret):
     """Check TLS connections and exact tenant principals; no writes or retry."""
     from manual_pilot_trusted_source import load_server_registry,_assert_qa_registry
     from pilot_registry_installation import verify_recovery_proofs
+    from phase_evidence import verify_postinstall
     from standalone_target_registry import server_role
     from verified_standalone import _ledger_marker
     from draft_catalog_guard import check_necessary_draft_catalog
     registry=load_server_registry();_assert_qa_registry(registry);_roles(registry)
     if verify_recovery_proofs(registry) is not True:raise ValueError('private proof unavailable')
+    verify_postinstall(registry,dict(os.environ))
     identity=server_role(registry.target,registry.identity_role,identity_secret).open_connection()
     try:
         with identity.transaction():
