@@ -13,6 +13,7 @@ import time
 from concurrent.futures import ThreadPoolExecutor
 from html.parser import HTMLParser
 from pathlib import Path
+from types import SimpleNamespace
 from unittest.mock import patch
 
 SOCKET = '/tmp/lajur-pg-fixture/socket'
@@ -126,7 +127,25 @@ def main():
         assert cursor.fetchone()[0] is None
     install_marker(connection);install_marker(connection)
     # Real Django migration executor, including 0012 and 0013; repeated once.
-    install_schema(connection);install_schema(connection)
+    # Exact product migration component; only the signed target/recovery
+    # source is replaced with a synthetic registry in this disposable fixture.
+    import install_draft_migrations as draft_installer
+    import manual_pilot_trusted_source as trusted
+    import pilot_registry_installation as proofs
+    fixture_registry=SimpleNamespace(target=SimpleNamespace(database=DB),
+        target_id='11111111-1111-4111-8111-111111111111',generation=1)
+    with psycopg.connect(host=SOCKET,port=55432,dbname=DB,user='lajur_fixture_admin',autocommit=True) as admin:
+        admin.execute('CREATE TABLE lajur_private.deployment_identity(singleton boolean PRIMARY KEY CHECK(singleton), target_id uuid NOT NULL, generation integer NOT NULL)')
+        admin.execute("INSERT INTO lajur_private.deployment_identity VALUES(true,'11111111-1111-4111-8111-111111111111',1)")
+        admin.execute('GRANT USAGE,CREATE ON SCHEMA lajur_private TO lajur_fixture_marker_owner')
+        admin.execute('ALTER TABLE lajur_private.deployment_identity OWNER TO lajur_fixture_marker_owner')
+        admin.execute('REVOKE CREATE ON SCHEMA lajur_private FROM lajur_fixture_marker_owner')
+        admin.execute('REVOKE ALL ON lajur_private.deployment_identity FROM PUBLIC')
+        admin.execute('GRANT SELECT ON lajur_private.deployment_identity TO lajur_fixture_migrator')
+    with patch.object(draft_installer,'MIGRATOR',MIGRATOR),patch.object(draft_installer,'DATABASE',DB), \
+         patch.object(draft_installer,'PGDATA',DATA),patch.object(trusted,'load_server_registry',return_value=fixture_registry), \
+         patch.object(trusted,'_assert_qa_registry',create=True),patch.object(proofs,'verify_recovery_proofs',return_value=True):
+        draft_installer.install();draft_installer.install()
     with connection.cursor() as cursor:
         cursor.execute("SELECT count(*) FROM django_migrations WHERE app='django_runtime' AND name IN ('0012_manual_journal_draft','0013_manualjournaldraft_archived_at')")
         assert cursor.fetchone()[0] == 2
@@ -143,23 +162,14 @@ def main():
         cursor.execute('GRANT SELECT,INSERT,UPDATE,DELETE ON django_session TO lajur_fixture_runtime')
         cursor.execute('GRANT USAGE ON SEQUENCE django_runtime_loginattempt_id_seq, django_runtime_auditevent_id_seq TO lajur_fixture_runtime')
 
-    owner_a=User.objects.create_user(email='owner-a@fixture.invalid',password='fixture-password-A',name='A')
-    owner_b=User.objects.create_user(email='owner-b@fixture.invalid',password='fixture-password-B',name='B')
-    viewer=User.objects.create_user(email='viewer@fixture.invalid',password='fixture-password-V',name='Viewer')
-    company_a=Company.objects.create(name='Synthetic A',storage_key='synthetic-a')
-    company_b=Company.objects.create(name='Synthetic B',storage_key='synthetic-b')
-    owner_role_a=CompanyRole.objects.create(company=company_a,name='owner',base_role='owner',permissions={'write':['accounting']})
-    owner_role_b=CompanyRole.objects.create(company=company_b,name='owner',base_role='owner',permissions={'write':['accounting']})
-    viewer_role=CompanyRole.objects.create(company=company_a,name='viewer',base_role='viewer',permissions={'write':['accounting']})
-    member_a=Membership.objects.create(user=owner_a,company=company_a,role=owner_role_a)
-    member_b=Membership.objects.create(user=owner_b,company=company_b,role=owner_role_b)
-    HostedAdminAdmission.objects.create(membership=member_a,active=True)
-    HostedAdminAdmission.objects.create(membership=member_b,active=True)
-    Membership.objects.create(user=viewer,company=company_a,role=viewer_role)
-    ManualJournalDraft.objects.create(company=company_b,created_by=owner_b,description='Synthetic B')
+    # IDs exist only within this disposable build; real seed creates the users,
+    # companies, membership and admission after its target guards pass.
+    from uuid import UUID
+    owner_a=SimpleNamespace(pk=UUID('aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa'))
+    owner_b=SimpleNamespace(pk=UUID('bbbbbbbb-bbbb-4bbb-8bbb-bbbbbbbbbbbb'))
+    company_a=SimpleNamespace(pk=UUID('cccccccc-cccc-4ccc-8ccc-cccccccccccc'))
+    company_b=SimpleNamespace(pk=UUID('dddddddd-dddd-4ddd-8ddd-dddddddddddd'))
     with connection.cursor() as cursor:
-        cursor.execute("CREATE FUNCTION fixture_block_company_write() RETURNS trigger LANGUAGE plpgsql AS $$ BEGIN RAISE EXCEPTION 'fixture Company DML denied' USING ERRCODE='42501'; END $$")
-        cursor.execute('CREATE TRIGGER fixture_no_company_dml BEFORE INSERT OR UPDATE OR DELETE ON django_runtime_company FOR EACH STATEMENT EXECUTE FUNCTION fixture_block_company_write()')
         for company, prefix in ((company_a,'a'),(company_b,'b')):
             cursor.execute('INSERT INTO fixture_account VALUES (%s,%s,%s,%s),(%s,%s,%s,%s)',
                            (company.pk,prefix+'cash','100','Kas Demo',company.pk,prefix+'expense','500','Beban Demo'))
@@ -198,6 +208,31 @@ def main():
         installer.execute(Path('/app/qa/0014_draft_audit_candidate.sql').read_text())
         installer.execute(Path('/app/qa/0015_draft_fence_candidate.sql').read_text())
         installer.execute('GRANT EXECUTE ON FUNCTION lajur_identity.lock_draft_authority() TO lajur_fixture_a,lajur_fixture_b')
+    # Real seed logic executes twice; signed target/recovery are explicitly
+    # fixture doubles, while role, socket, marker, migrations and trigger are real.
+    import seed_demo_identity as demo_seed
+    fixture_registry.bindings=(
+        SimpleNamespace(actor=str(owner_a.pk),company=str(company_a.pk),role='lajur_fixture_a'),
+        SimpleNamespace(actor=str(owner_b.pk),company=str(company_b.pk),role='lajur_fixture_b'))
+    credentials={str(owner_a.pk):('owner-a@fixture.invalid','fixture-password-A'),
+                 str(owner_b.pk):('owner-b@fixture.invalid','fixture-password-B')}
+    with patch.object(demo_seed,'_MIGRATOR',MIGRATOR),patch.object(trusted,'load_server_registry',return_value=fixture_registry), \
+         patch.object(trusted,'_assert_qa_registry',create=True),patch.object(proofs,'verify_recovery_proofs',return_value=True):
+        demo_seed.seed_demo_identity(credentials)
+        hashes=list(User.objects.order_by('id').values_list('password',flat=True))
+        demo_seed.seed_demo_identity(credentials)
+        assert hashes==list(User.objects.order_by('id').values_list('password',flat=True))
+        assert (User.objects.count(),Company.objects.count(),Membership.objects.count(),HostedAdminAdmission.objects.count())==(2,2,2,2)
+    owner_a=User.objects.get(pk=owner_a.pk);owner_b=User.objects.get(pk=owner_b.pk)
+    company_a=Company.objects.get(pk=company_a.pk);company_b=Company.objects.get(pk=company_b.pk)
+    member_a=Membership.objects.get(company=company_a,user=owner_a)
+    member_b=Membership.objects.get(company=company_b,user=owner_b)
+    viewer=User.objects.create_user(email='viewer@fixture.invalid',password='fixture-password-V',name='Viewer')
+    viewer_role=CompanyRole.objects.create(company=company_a,name='viewer',base_role='viewer',permissions={'write':['accounting']})
+    Membership.objects.create(user=viewer,company=company_a,role=viewer_role)
+    with connection.cursor() as cursor:
+        cursor.execute("CREATE FUNCTION fixture_block_company_write() RETURNS trigger LANGUAGE plpgsql AS $$ BEGIN RAISE EXCEPTION 'fixture Company DML denied' USING ERRCODE='42501'; END $$")
+        cursor.execute('CREATE TRIGGER fixture_no_company_dml BEFORE INSERT OR UPDATE OR DELETE ON django_runtime_company FOR EACH STATEMENT EXECUTE FUNCTION fixture_block_company_write()')
     connection.close()
     settings.DATABASES['default']['USER'] = RUNTIME
     connections['default'].settings_dict['USER'] = RUNTIME
@@ -215,8 +250,9 @@ def main():
     roles=(SimpleNamespace(actor=str(owner_a.pk),company=str(company_a.pk),role='lajur_fixture_a',secret=lambda:'fixture'),
            SimpleNamespace(actor=str(owner_b.pk),company=str(company_b.pk),role='lajur_fixture_b',secret=lambda:'fixture'))
     registry=SimpleNamespace(target=None,bindings=roles)
+    fixture_target=[SOCKET,55432]
     def fixture_role(target,role,secret):
-        return SimpleNamespace(open_connection=lambda:psycopg.connect(host=SOCKET,port=55432,dbname=DB,user=role,autocommit=True,connect_timeout=5))
+        return SimpleNamespace(open_connection=lambda:psycopg.connect(host=fixture_target[0],port=fixture_target[1],dbname=DB,user=role,autocommit=True,connect_timeout=5))
     from server_role_resolver import ServerRole
     from standalone_release_composition import prepare_standalone
     from django_runtime.runtime_services import configure
@@ -392,6 +428,30 @@ def main():
     with connection.cursor() as cursor:
         cursor.execute('SELECT company_id,account_id,amount FROM fixture_ledger ORDER BY company_id,account_id')
         assert cursor.fetchall()==ledger_before
+    # Re-run real login and read both isolated drafts after logical restore into
+    # a second socket-only disposable PG cluster. Target/registry remain doubles.
+    from qa.restore_fixture import run as restore_fixture
+    def recheck_restored(socket,port):
+        connection.close()
+        fixture_target[:]=[socket,port]
+        connections['default'].settings_dict.update(HOST=socket,PORT=str(port))
+        try:
+            with patch.object(fixture_draft_views,'_registry',registry),patch.object(bound_draft_store,'_validate'), \
+                 patch.object(bound_draft_store,'server_role',side_effect=fixture_role),patch.object(bound_draft_store,'_ledger_marker'):
+                restored_a=login(owner_a.email,'fixture-password-A')
+                restored_b=login(owner_b.email,'fixture-password-B')
+                aa=restored_a.get('/manual-drafts');bb=restored_b.get('/manual-drafts')
+                assert aa.status_code==bb.status_code==200
+                check_tenant_lists(aa.content.decode(),bb.content.decode())
+                ad=restored_a.get(url);bd=restored_b.get(b_url)
+                assert ad.status_code==bd.status_code==200
+                assert ad.content.decode().count('135000')>=2 and bd.content.decode().count('177000')>=2
+                assert restored_a.get(b_url).status_code==403 and restored_b.get(url).status_code==403
+        finally:
+            connection.close()
+            fixture_target[:]=[SOCKET,55432]
+            connections['default'].settings_dict.update(HOST=SOCKET,PORT='55432')
+    restore_fixture(recheck_restored)
     # Rollback script makes subsequent draft writes fail closed without deleting audit.
     with psycopg.connect(host=SOCKET,port=55432,dbname=DB,user='lajur_fixture_admin',autocommit=False) as installer:
         installer.execute(Path('/app/qa/rollback_fail_closed.sql').read_text())

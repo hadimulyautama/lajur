@@ -12,6 +12,11 @@
 !qa-sha256.txt
 !qa/
 !qa/test_pg_drafts.py
+!qa/install_draft_migrations.py
+!qa/test_install_draft_migrations.py
+!qa/migration-graph.json
+!qa/seed_demo_identity.py
+!qa/restore_fixture.py
 !qa/bound_draft_store.py
 !qa/draft_views.py
 !qa/draft_form_helpers.py

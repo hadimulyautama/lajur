@@ -20,6 +20,9 @@ chown postgres:postgres "$root/fixture-marker"
 cleanup() {
   status=$?
   trap - EXIT HUP INT TERM
+  if [ -f "$root/restore-data/postmaster.pid" ]; then
+    gosu postgres pg_ctl -D "$root/restore-data" -m immediate -w stop >/dev/null 2>&1 || status=1
+  fi
   if [ -f "$root/data/postmaster.pid" ]; then
     gosu postgres pg_ctl -D "$root/data" -m immediate -w stop >/dev/null 2>&1 || status=1
   fi
@@ -45,6 +48,7 @@ CREATE ROLE lajur_fixture_migrator LOGIN NOINHERIT NOSUPERUSER NOCREATEDB NOCREA
 CREATE ROLE lajur_fixture_runtime LOGIN NOINHERIT NOSUPERUSER NOCREATEDB NOCREATEROLE NOREPLICATION NOBYPASSRLS;
 CREATE ROLE lajur_fixture_a LOGIN NOINHERIT NOSUPERUSER NOCREATEDB NOCREATEROLE NOREPLICATION NOBYPASSRLS;
 CREATE ROLE lajur_fixture_b LOGIN NOINHERIT NOSUPERUSER NOCREATEDB NOCREATEROLE NOREPLICATION NOBYPASSRLS;
+CREATE ROLE lajur_fixture_marker_owner NOLOGIN NOINHERIT NOSUPERUSER NOCREATEDB NOCREATEROLE NOREPLICATION NOBYPASSRLS;
 CREATE ROLE lajur_draft_auditor NOLOGIN NOINHERIT NOSUPERUSER NOCREATEDB NOCREATEROLE NOREPLICATION NOBYPASSRLS;
 CREATE ROLE lajur_draft_fence_owner NOLOGIN NOINHERIT NOSUPERUSER NOCREATEDB NOCREATEROLE NOREPLICATION NOBYPASSRLS;
 CREATE DATABASE lajur_draft_fixture OWNER lajur_fixture_migrator;
