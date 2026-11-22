@@ -245,7 +245,6 @@ def main():
         cursor.execute('SELECT company_id,account_id,amount FROM fixture_ledger ORDER BY company_id,account_id')
         ledger_before = cursor.fetchall()
     # Role openers use this private socket; entitlement reads real Django membership.
-    from types import SimpleNamespace
     from hosted_request_binding import require_binding
     roles=(SimpleNamespace(actor=str(owner_a.pk),company=str(company_a.pk),role='lajur_fixture_a',secret=lambda:'fixture'),
            SimpleNamespace(actor=str(owner_b.pk),company=str(company_b.pk),role='lajur_fixture_b',secret=lambda:'fixture'))
