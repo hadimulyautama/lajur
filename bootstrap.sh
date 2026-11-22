@@ -19,7 +19,7 @@ bootstrap=$root/.lajur-bootstrap
 password=$bootstrap/password
 marker=$bootstrap/target
 pgdata=$root/lajur-pg18-qa-v3
-targetmarker=$bootstrap/pgdata-target
+targetmarker=$bootstrap/pgdata-target-v3
 [ "${PGDATA:-/var/lib/postgresql/18/docker}" = /var/lib/postgresql/18/docker ] || fail pgdata
 [ -d "$root" ] && [ ! -L "$root" ] || fail volume
 awk '$5 == "/var/lib/postgresql" { found=1 } END { exit !found }' /proc/self/mountinfo || fail volume_mount
