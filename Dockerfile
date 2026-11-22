@@ -3,7 +3,7 @@ WORKDIR /build
 COPY runtime/ /build/runtime/
 COPY SOURCE-CANDIDATE.json build-allowlist.json runtime-allowlist.json inputs.json verify_context.py verify_build.py fetch_official_wheels.py requirements-linux.lock server-requirements.review.lock ./
 COPY explore.py example_data.py test_explore.py start-explore.sh .dockerignore SHA256SUMS ./
-RUN echo "90f94366e3d27fe4e8d67eac72043e5271c52303a3da77e2f2e5f330481a004b  SHA256SUMS" | sha256sum -c - && sha256sum -c SHA256SUMS
+RUN echo "eb98c17dd508ae5eaef410477830371e6794788ded368f765206a385e3a0297f  SHA256SUMS" | sha256sum -c - && sha256sum -c SHA256SUMS
 RUN . /etc/os-release && test "$VERSION_CODENAME" = bookworm && python3 -c 'import sys; assert sys.version_info[:2] == (3,11)'
 RUN python3 -B -c 'import verify_build; assert verify_build.verify_files()'
 RUN mkdir /build/wheelhouse && python3 -B fetch_official_wheels.py /build/wheelhouse
