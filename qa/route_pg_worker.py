@@ -6,13 +6,14 @@ from pathlib import Path
 import re
 import sys
 from unittest.mock import patch
-from contextlib import ExitStack
+from contextlib import ExitStack, closing
 from functools import wraps
 
 PHASE='worker_setup'
 ADMIN_DIAGNOSTIC='not_attempted'
 HTTP_STATUS='NONE'
 CHECKPOINT='none'
+READER_SQLSTATE=None
 
 
 def token(response):
@@ -68,6 +69,52 @@ def observe(name, function):
         CHECKPOINT=name+'_passed'
         if name == 'access' and value != (True, True):
             CHECKPOINT='access_denied'
+        return value
+    return call
+
+
+class _ObservedReaderGuardConnection:
+    # Preserve the actual connection's answers and exceptions. Never emit SQL,
+    # catalogue values, identifiers, bind parameters, or exception messages.
+    STAGES=(
+        ('pg_get_functiondef(p.oid)', 'pins'),
+        ('SELECT session_user,current_user', 'principal'),
+        ('SELECT c.relname,c.relrowsecurity', 'tables'),
+        ('SELECT c.relname,p.polcmd', 'policies'),
+        ('SELECT count(*) FROM pg_catalog.pg_class c', 'writes'),
+        ('SELECT count(*) FROM pg_catalog.pg_namespace n', 'schemas'),
+        ('has_function_privilege(current_user,p.oid', 'execute_acl'),
+    )
+
+    def __init__(self, connection):
+        self.connection=connection
+
+    def __getattr__(self, name):
+        return getattr(self.connection,name)
+
+    def execute(self, query, *args, **kwargs):
+        global CHECKPOINT, READER_SQLSTATE
+        if type(query) is str:
+            for marker, label in self.STAGES:
+                if marker in query:
+                    CHECKPOINT='reader_guard_'+label
+                    break
+        try:
+            return self.connection.execute(query,*args,**kwargs)
+        except Exception as exc:
+            state=getattr(exc,'sqlstate',None)
+            READER_SQLSTATE=state if type(state) is str and re.fullmatch(r'[0-9A-Z]{5}',state) else None
+            raise
+
+
+def observe_reader_guard(function):
+    @wraps(function)
+    def call(connection,*args,**kwargs):
+        global CHECKPOINT, READER_SQLSTATE
+        CHECKPOINT='reader_guard_entered'
+        READER_SQLSTATE=None
+        value=function(_ObservedReaderGuardConnection(connection),*args,**kwargs)
+        CHECKPOINT='reader_guard_passed'
         return value
     return call
 
@@ -142,11 +189,32 @@ def main():
         stack.enter_context(patch('standalone_target_registry.connect',side_effect=connect_loopback))
         stack.enter_context(patch.object(identity_target,'verify_identity_registry',observe('identity',identity_target.verify_identity_registry)))
         stack.enter_context(patch.object(verified_standalone,'_validate',observe('registry_validate',verified_standalone._validate)))
-        stack.enter_context(patch.object(trial_balance_reader,'_reader_guard',observe('reader_guard',trial_balance_reader._reader_guard)))
+        stack.enter_context(patch.object(trial_balance_reader,'_reader_guard',observe_reader_guard(trial_balance_reader._reader_guard)))
         stack.enter_context(patch.object(trial_balance_reader,'_trial_balance_for_verified_reader',observe('report_query',trial_balance_reader._trial_balance_for_verified_reader)))
         for name,label in (('active_membership','membership'),('draft_access','access'),('_fence','fence'),
                            ('check_necessary_draft_catalog','catalog'),('_check_account_scope','accounts')):
             stack.enter_context(patch.object(draft_store,name,observe(label,getattr(draft_store,name))))
+        # Independently check both synthetic readers before testing the HTTP
+        # route. This uses the unchanged guard (observed only for diagnostics),
+        # signed fixture bindings, and the same verified TLS connector.
+        from standalone_target_registry import server_role
+        readers=registry.reader_bindings
+        if len(readers)!=2:
+            raise ValueError('fixture reader preflight unavailable')
+        for suffix,phase in (('a','reader_preflight_a'),('b','reader_preflight_b')):
+            PHASE=phase; HTTP_STATUS='NONE'
+            role='lajur_fixture_read_'+suffix
+            company=value['company_'+suffix]
+            matches=[b for b in readers if b.role==role and b.company==company]
+            if len(matches)!=1:
+                raise ValueError('fixture reader preflight unavailable')
+            binding=matches[0]
+            with closing(server_role(registry.target,binding.role,binding.secret).open_connection()) as reader:
+                with reader.transaction():
+                    reader.execute('SET TRANSACTION READ ONLY')
+                    if reader.execute('SHOW transaction_read_only').fetchone()!=('on',):
+                        raise ValueError('fixture reader preflight unavailable')
+                    trial_balance_reader._reader_guard(reader,binding.actor,binding.company,binding.role)
         PHASE='login_a'; HTTP_STATUS='NONE'
         client=Client(enforce_csrf_checks=True,HTTP_HOST='lajur.example.test',HTTP_ORIGIN='https://lajur.example.test')
         login(client,'a@fixture.invalid')
@@ -247,6 +315,8 @@ if __name__=='__main__':
         if category not in {'AssertionError','ValueError','PermissionDenied','OperationalError','ProgrammingError','IntegrityError'}:
             category='OTHER'
         state=getattr(exc,'sqlstate',None)
+        if state is None and CHECKPOINT.startswith('reader_guard_'):
+            state=READER_SQLSTATE
         if not isinstance(state,str) or not re.fullmatch(r'[0-9A-Z]{5}',state):
             state='NONE'
         admin=ADMIN_DIAGNOSTIC if PHASE=='admin_denial' else 'not_applicable'

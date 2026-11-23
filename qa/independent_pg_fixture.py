@@ -70,6 +70,16 @@ with tempfile.TemporaryDirectory(prefix="hosted-login-fixture-") as root:
         from django.core.management import call_command
         print('STAGE django_migrations_start', flush=True)
         call_command('migrate', verbosity=0, interactive=False)
+        # Trigger functions need no direct reader EXECUTE. Strip the default
+        # PUBLIC grant on the identity migrations' known fixture functions.
+        for function in (
+            'native_audit_immutable', 'native_profile_immutable',
+            'job_guard_durablejob', 'job_guard_jobattempt',
+            'job_guard_outboxevent', 'job_guard_localinbox',
+            'native_api_grant_guard',
+        ):
+            admin.execute(sql.SQL('REVOKE EXECUTE ON FUNCTION {}() FROM PUBLIC').format(
+                sql.Identifier('lajur_identity', function)))
         from django_runtime.models import User, Company, CompanyRole, Membership, HostedAdminAdmission
         from django.db import connection, connections
         password = secrets.token_urlsafe(24)
