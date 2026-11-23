@@ -22,21 +22,6 @@ STOPSIGNAL SIGTERM
 ENTRYPOINT ["/bin/sh","/app/start.sh"]
 CMD []
 
-# Synthetic cluster only; neither this image nor fixture is a release.
-FROM --platform=linux/amd64 postgres:18.7-bookworm@sha256:1cb81a9168d2cbd336f29a4a363d121929e32d5d448dd5cab596bf6253372e86 AS fixture
-COPY --from=dependencies /usr/local/ /usr/local/
-COPY --from=dependencies /install/ /usr/local/
-COPY --from=dependencies /build/runtime/ /app/
-COPY hosted_profile/ /app/hosted_profile/
-COPY qa/hosted_login_pg.py qa/hosted-login.sha256 /app/qa/
-WORKDIR /app
-RUN echo 'e03130ff55ccbc06d72fefa6b53af1399feba57f4af814f495525118034e5503  /app/qa/hosted-login.sha256' | sha256sum -c - && sha256sum -c /app/qa/hosted-login.sha256
-RUN test -x /usr/lib/postgresql/18/bin/initdb && test -x /usr/local/bin/python3 && ! ldd /usr/local/bin/python3 | grep -q 'not found' && ! ldd /usr/lib/postgresql/18/bin/postgres | grep -q 'not found'
-RUN /usr/bin/env -i PATH=/usr/local/bin:/usr/bin:/bin HOME=/tmp PYTHONPATH=/app DJANGO_SETTINGS_MODULE=hosted_profile.settings /bin/sh -c 'if python3 -B -c "import django; django.setup()" >/dev/null 2>&1; then exit 1; fi; echo "PASS missing hosted config rejected"'
-RUN /usr/bin/timeout -k 5s 900s /usr/local/bin/gosu postgres /usr/bin/env -i PATH=/usr/lib/postgresql/18/bin:/usr/local/bin:/usr/bin:/bin HOME=/tmp PYTHONPATH=/app PYTHONDONTWRITEBYTECODE=1 /usr/local/bin/python3 -B /app/qa/hosted_login_pg.py
-USER 65532:65532
-ENTRYPOINT ["/bin/true"]
-CMD []
 # Synthetic QA only: no externally accessible PostgreSQL in final image.
 FROM --platform=linux/amd64 postgres:18.7-bookworm@sha256:1cb81a9168d2cbd336f29a4a363d121929e32d5d448dd5cab596bf6253372e86 AS independent_fixture
 COPY --from=dependencies /usr/local/ /usr/local/
@@ -46,11 +31,12 @@ COPY qa/runtime_overlay/ /app/
 COPY hosted_profile/ /app/hosted_profile/
 COPY qa/ /app/qa/
 WORKDIR /app
-RUN echo '3af8595a49aa11c6fe167bf38265c2c67bfc58e8be64f5aa121f3a331c79b707  /app/qa/independent.sha256' | sha256sum -c - && sha256sum -c /app/qa/independent.sha256
+RUN echo 'ffa6488967f6a6391f665c7ecd490e145e0f2dbe14926c4cd4f7c0e4b1bb49ea  /app/qa/independent.sha256' | sha256sum -c - && sha256sum -c /app/qa/independent.sha256
 RUN test -x /usr/lib/postgresql/18/bin/initdb && test -x /usr/local/bin/python3 && ! ldd /usr/local/bin/python3 | grep -q 'not found' && ! ldd /usr/lib/postgresql/18/bin/postgres | grep -q 'not found'
 RUN /usr/bin/timeout -k 5s 60s /usr/local/bin/gosu postgres /usr/bin/env -i PATH=/usr/local/bin:/usr/bin:/bin HOME=/tmp PYTHONPATH=/app PYTHONDONTWRITEBYTECODE=1 /usr/local/bin/python3 -B -m unittest discover -s /app/qa -p test_signed_registry.py
+RUN /usr/local/bin/python3 -B /app/qa/test_admin_denial.py && /usr/local/bin/python3 -B /app/qa/test_route_checkpoint.py
 RUN /usr/bin/timeout -k 5s 900s /usr/local/bin/gosu postgres /usr/bin/env -i PATH=/usr/lib/postgresql/18/bin:/usr/local/bin:/usr/bin:/bin HOME=/tmp PYTHONPATH=/app PYTHONDONTWRITEBYTECODE=1 /usr/local/bin/python3 -B /app/qa/run_independent_pg.py && printf fixture-passed > /tmp/fixture-passed
-FROM --platform=linux/amd64 postgres:18.7-bookworm@sha256:1cb81a9168d2cbd336f29a4a363d121929e32d5d448dd5cab596bf6253372e86
+FROM --platform=linux/amd64 docker.io/library/python@sha256:f06d01d4ba3f8ad5af45a3ec87df19c1d317d8e8961edc0fabda61811af6f7cf
 COPY --from=independent_fixture /tmp/fixture-passed /fixture-passed
 USER 65532:65532
 ENTRYPOINT ["/bin/true"]

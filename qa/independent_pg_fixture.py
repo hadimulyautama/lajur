@@ -24,15 +24,21 @@ with tempfile.TemporaryDirectory(prefix="hosted-login-fixture-") as root:
     run('openssl', 'req', '-newkey', 'rsa:2048', '-nodes', '-keyout', str(key), '-out', str(csr), '-subj', '/CN=identity.railway.internal')
     run('openssl', 'x509', '-req', '-in', str(csr), '-CA', str(ca), '-CAkey', str(cakey), '-CAcreateserial', '-out', str(cert), '-days', '1', '-extfile', str(ext))
     key.chmod(0o600)
-    run(str(BIN / 'initdb'), '-D', str(data), '--username=lajur_fixture_admin', '--auth-local=trust', '--auth-host=scram-sha-256', '--no-locale', '--encoding=UTF8')
-    (data / 'pg_hba.conf').write_text('local all all trust\nhostssl all all 127.0.0.1/32 scram-sha-256\n')
+    admin_password=secrets.token_urlsafe(32)
+    pwfile=base/'fixture-admin-init-secret'
+    pwfile.write_text(admin_password+'\n'); pwfile.chmod(0o600)
+    try:
+        run(str(BIN / 'initdb'), '-D', str(data), '--username=lajur_fixture_admin', '--pwfile='+str(pwfile), '--auth-local=scram-sha-256', '--auth-host=scram-sha-256', '--no-locale', '--encoding=UTF8')
+    finally:
+        pwfile.unlink(missing_ok=True)
+    (data / 'pg_hba.conf').write_text('local all all scram-sha-256\nhostssl all lajur_fixture_admin 127.0.0.1/32 reject\nhostssl all all 127.0.0.1/32 scram-sha-256\n')
     running = False
     try:
         run(str(BIN / 'pg_ctl'), '-D', str(data), '-w', 'start', '-o', f'-h 127.0.0.1 -k {sock} -p 55432 -c ssl=on -c ssl_cert_file={cert} -c ssl_key_file={key}')
         running = True
         print('STAGE synthetic_cluster_started', flush=True)
         import psycopg
-        admin = psycopg.connect(host=str(sock), port=55432, dbname='postgres', user='lajur_fixture_admin', autocommit=True)
+        admin = psycopg.connect(host=str(sock), port=55432, dbname='postgres', user='lajur_fixture_admin',password=admin_password,autocommit=True)
         pw_m, pw_w, pw_a, pw_b = (secrets.token_urlsafe(32) for _ in range(4))
         from psycopg import sql
         with admin.cursor() as c:
@@ -42,9 +48,13 @@ with tempfile.TemporaryDirectory(prefix="hosted-login-fixture-") as root:
             c.execute(sql.SQL('CREATE ROLE lajur_fixture_b LOGIN NOINHERIT NOBYPASSRLS PASSWORD {}').format(sql.Literal(pw_b)))
             c.execute('CREATE ROLE lajur_draft_auditor NOLOGIN NOINHERIT NOBYPASSRLS')
             c.execute('CREATE ROLE lajur_draft_fence_owner NOLOGIN NOINHERIT NOBYPASSRLS')
+            c.execute('REVOKE CONNECT ON DATABASE postgres FROM PUBLIC')
+            c.execute('REVOKE CONNECT ON DATABASE template1 FROM PUBLIC')
             c.execute('CREATE DATABASE lajur_draft_fixture OWNER lajur_fixture_migrator')
+            c.execute('REVOKE ALL ON DATABASE lajur_draft_fixture FROM PUBLIC')
+            c.execute('GRANT CONNECT ON DATABASE lajur_draft_fixture TO fixture_identity_web,lajur_fixture_a,lajur_fixture_b')
         admin.close()
-        admin = psycopg.connect(host=str(sock), port=55432, dbname='lajur_draft_fixture', user='lajur_fixture_admin', autocommit=True)
+        admin = psycopg.connect(host=str(sock), port=55432, dbname='lajur_draft_fixture', user='lajur_fixture_admin',password=admin_password,autocommit=True)
         admin.execute('CREATE SCHEMA lajur_identity AUTHORIZATION lajur_fixture_migrator')
         admin.execute('CREATE SCHEMA lajur_private AUTHORIZATION lajur_fixture_migrator')
         os.environ.update(DJANGO_SETTINGS_MODULE='hosted_profile.settings', LAJUR_HOSTED_HOST='lajur.example.test', LAJUR_HOSTED_DJANGO_SECRET=secrets.token_urlsafe(64), LAJUR_HOSTED_IDENTITY_HOST='identity.railway.internal', LAJUR_HOSTED_IDENTITY_DB='lajur_draft_fixture', LAJUR_HOSTED_IDENTITY_USER='lajur_fixture_migrator', LAJUR_HOSTED_IDENTITY_PASSWORD=pw_m, LAJUR_HOSTED_IDENTITY_CA=str(ca))
@@ -97,8 +107,9 @@ with tempfile.TemporaryDirectory(prefix="hosted-login-fixture-") as root:
         admin.execute('GRANT SELECT,INSERT ON lajur_identity.django_runtime_manualjournaldraft TO lajur_fixture_a,lajur_fixture_b')
         admin.execute('GRANT UPDATE (date_text,description,lines,revision,updated_at,archived_at) ON lajur_identity.django_runtime_manualjournaldraft TO lajur_fixture_a,lajur_fixture_b')
         print('STAGE fixture_draft_fence_installed', flush=True)
-        with psycopg.connect(host=str(sock), port=55432, dbname='lajur_draft_fixture', user='lajur_fixture_migrator', autocommit=True) as migrator:
+        with psycopg.connect(host=str(sock), port=55432, dbname='lajur_draft_fixture', user='lajur_fixture_migrator',password=pw_m,autocommit=True) as migrator:
             migrator.execute(Path('/app/qa/fixture_027_accounts.sql').read_text())
+        admin.execute('ALTER ROLE lajur_fixture_migrator NOLOGIN')
         from qa.fixture_027_accounts import populate, verify_isolation
         populate(admin, company_ids['a'], company_ids['b'])
         def actor(role, password):
@@ -123,8 +134,7 @@ with tempfile.TemporaryDirectory(prefix="hosted-login-fixture-") as root:
         print('SCOPE nonposting fixture; canonical journal table not installed', flush=True)
         from qa.independent_restore_fixture import restore
         print('STAGE second_cluster_restore_start', flush=True)
-        restore(base, sock, draft)
-        admin.close()
+        restore(base, sock, draft, admin_password, {'a':pw_a,'b':pw_b})
         connections.close_all()
         settings.DATABASES['default']['USER'] = 'fixture_identity_web'
         settings.DATABASES['default']['PASSWORD'] = pw_w
@@ -150,6 +160,11 @@ with tempfile.TemporaryDirectory(prefix="hosted-login-fixture-") as root:
         exercise('a@fixture.invalid', b'Fixture A', b'Fixture B', company_ids['a'], company_ids['b'])
         exercise('b@fixture.invalid', b'Fixture B', b'Fixture A', company_ids['b'], company_ids['a'])
         print('PASS hosted native login and company chooser, two synthetic tenants', flush=True)
+        from qa.route_pg_fixture import run as run_route_fixture
+        run_route_fixture(base, ca, actor_ids, company_ids,
+            {'a':pw_a,'b':pw_b,'login':password,'identity':pw_w,
+             'django_secret':os.environ['LAJUR_HOSTED_DJANGO_SECRET']}, admin)
+        admin.close()
         connections.close_all()
     finally:
         if running:
