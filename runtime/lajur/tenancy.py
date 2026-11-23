@@ -141,6 +141,11 @@ def initialize_registry(*args, **kwargs):
 
 
 def route_module(path: str, params: dict[str, str]) -> str:
+    if path.startswith("/product-lookup/"):
+        from .product_search import SCOPES
+
+        scope = path.rsplit("/", 1)[-1]
+        return SCOPES.get(scope, ("accounting", ""))[0]
     if path == "/inventory/plans/priority":
         return "configuration"
     if path == "/approvals/policy":

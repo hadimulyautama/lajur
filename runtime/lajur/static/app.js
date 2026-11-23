@@ -191,3 +191,116 @@ document.querySelectorAll('form:has(input[name="import_file"])').forEach((form) 
  file.addEventListener('change',()=>{if(file.files.length) text.value='';});
  text.addEventListener('input',()=>{if(text.value) file.value='';});
 });
+
+// Text lookup uses server-owned company policy. It never changes line quantities
+// or invents price/unit metadata; selection must exist in the original form.
+const productSearchStates = new WeakMap();
+const initializeProductSearch = (panel) => {
+  if (productSearchStates.has(panel)) return;
+  productSearchStates.set(panel, {page: 0, query: '', type: '', observedQuery: panel.querySelector('[data-product-query]').value, observedType: panel.querySelector('[data-search-type]').value, request: 0, controller: null});
+  panel.querySelector('[data-search-products]').disabled = false;
+  panel.querySelectorAll('[data-search-prev],[data-search-next]').forEach(button => {button.disabled = true;});
+  panel.querySelector('[data-search-results]').replaceChildren();
+  panel.querySelector('[data-search-status]').textContent = '';
+};
+const invalidateProductSearch = (panel, message = '') => {
+  initializeProductSearch(panel);
+  const state = productSearchStates.get(panel);
+  state.controller?.abort();
+  state.controller = null;
+  state.request += 1;
+  state.page = 0;
+  panel.querySelector('[data-search-results]').replaceChildren();
+  panel.querySelector('[data-search-status]').textContent = message;
+  panel.querySelectorAll('[data-search-prev],[data-search-next]').forEach(button => {button.disabled = true;});
+};
+const productLookupFailure = message => Object.assign(new Error(message), {name: 'ProductLookupError'});
+const searchTransactionProducts = async (panel, requestedPage = 1) => {
+  initializeProductSearch(panel);
+  const state = productSearchStates.get(panel);
+  const query = panel.querySelector('[data-product-query]').value;
+  const type = panel.querySelector('[data-search-type]').value;
+  state.observedQuery = query;
+  state.observedType = type;
+  const status = panel.querySelector('[data-search-status]');
+  const results = panel.querySelector('[data-search-results]');
+  if (state.query !== query || state.type !== type) requestedPage = 1;
+  invalidateProductSearch(panel);
+  if (!query.trim()) {status.textContent = 'Masukkan teks pencarian. Pilihan manual tetap tersedia.'; return;}
+  state.controller = new AbortController();
+  const request = state.request;
+  const currentRequest = () => request === state.request && query === panel.querySelector('[data-product-query]').value && type === panel.querySelector('[data-search-type]').value;
+  const url = new URL(panel.dataset.endpoint, location.origin);
+  if (url.origin !== location.origin || !/^\/product-lookup\/(sale|purchase|invoice)$/.test(url.pathname)) {
+    status.textContent = 'Cakupan pencarian tidak valid. Muat ulang form.'; return;
+  }
+  url.search = new URLSearchParams({q: query, type, page: String(requestedPage), per_page: '25', context: panel.dataset.context, settings_revision: panel.dataset.revision}).toString();
+  results.replaceChildren();
+  status.textContent = 'Mencari produk…';
+  panel.querySelectorAll('[data-search-prev],[data-search-next]').forEach(button => {button.disabled = true;});
+  try {
+    const response = await fetch(url, {credentials: 'same-origin', cache: 'no-store', signal: state.controller.signal, headers: {Accept: 'application/json'}});
+    if (!currentRequest()) return;
+    if (!response.ok) throw productLookupFailure(response.status === 403 ? 'Akses atau konteks perusahaan berubah. Muat ulang form.' : 'Pencarian ditolak. Periksa teks atau muat ulang form bila pengaturan berubah.');
+    if (response.redirected || !(response.headers.get('Content-Type') || '').startsWith('application/json')) throw productLookupFailure('Sesi atau konteks berubah. Masuk kembali atau muat ulang form.');
+    const data = await response.json();
+    if (!currentRequest()) return;
+    state.page = data.page; state.query = query; state.type = type;
+    results.replaceChildren();
+    data.items.forEach(item => {
+      const row = document.createElement('li');
+      const button = document.createElement('button');
+      button.type = 'button'; button.className = 'button secondary';
+      button.dataset.selectSearchProduct = item.id;
+      button.textContent = `${item.sku} · ${item.name} · ${item.unit}`;
+      row.append(button); results.append(row);
+    });
+    status.textContent = `Halaman ${data.page} / ${data.pages} · ${data.total} produk. Pilih hasil secara eksplisit.`;
+    panel.querySelector('[data-search-prev]').disabled = data.page <= 1;
+    panel.querySelector('[data-search-next]').disabled = data.page >= data.pages;
+  } catch (error) {
+    if (!currentRequest() || error.name === 'AbortError') return;
+    results.replaceChildren(); status.textContent = error.name === 'ProductLookupError' ? error.message : 'Pencarian gagal. Coba lagi atau gunakan pilihan manual.';
+  }
+};
+document.querySelectorAll('[data-product-text-search]').forEach(initializeProductSearch);
+const productSearchInputChanged = event => {
+  if (!event.target.matches('[data-product-query],[data-search-type]')) return;
+  const panel = event.target.closest('[data-product-text-search]');
+  if (!panel) return;
+  initializeProductSearch(panel);
+  const state = productSearchStates.get(panel);
+  const query = panel.querySelector('[data-product-query]').value;
+  const type = panel.querySelector('[data-search-type]').value;
+  if (state.observedQuery === query && state.observedType === type) return;
+  state.observedQuery = query;
+  state.observedType = type;
+  const message = query.trim() ? 'Teks atau tipe berubah. Cari kembali untuk memilih hasil.' : 'Masukkan teks pencarian. Pilihan manual tetap tersedia.';
+  invalidateProductSearch(panel, message);
+};
+document.addEventListener('input', productSearchInputChanged);
+document.addEventListener('change', productSearchInputChanged);
+document.addEventListener('click', event => {
+  if (event.target.closest('[data-add-line]')) document.querySelectorAll('[data-product-text-search]').forEach(initializeProductSearch);
+  const panel = event.target.closest('[data-product-text-search]');
+  if (!panel) return;
+  if (event.target.closest('[data-search-products]')) searchTransactionProducts(panel);
+  if (event.target.closest('[data-search-prev]')) searchTransactionProducts(panel, productSearchStates.get(panel).page - 1);
+  if (event.target.closest('[data-search-next]')) searchTransactionProducts(panel, productSearchStates.get(panel).page + 1);
+  const chosen = event.target.closest('[data-select-search-product]');
+  if (chosen) {
+    const box = panel.closest('[data-product-scan]');
+    const select = box.querySelector('select');
+    const option = [...select.options].find(item => item.value === chosen.dataset.selectSearchProduct);
+    if (!option) {panel.querySelector('[data-search-status]').textContent = 'Produk baru belum ada pada snapshot form. Muat ulang form sebelum memilihnya.'; return;}
+    select.value = option.value;
+    select.dispatchEvent(new Event('change', {bubbles: true}));
+    panel.querySelector('[data-search-status]').textContent = 'Dipilih: ' + option.textContent;
+    box.closest('.line-row')?.querySelector('[name="line_quantity"]')?.focus();
+  }
+});
+document.addEventListener('keydown', event => {
+  if (event.key === 'Enter' && event.target.matches('[data-product-query]')) {
+    event.preventDefault(); searchTransactionProducts(event.target.closest('[data-product-text-search]'));
+  }
+});

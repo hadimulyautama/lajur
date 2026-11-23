@@ -6,9 +6,9 @@ import stat
 from pathlib import Path
 
 ROOT=Path(__file__).resolve().parent
-EXPECTED_MANIFEST='7de7e758b48eb754891ca31ccd6197986453ccbcd71ac58c28745e3239a6e0aa'
-COMMIT='dd5363a0cbcdc74a1472b129d77b5bd1c5fd1a62'
-TREE='f963d99457e3163bb4740f56f41fd946262e2cd6'
+EXPECTED_MANIFEST='4ced6a8863e2c55c1555e92814af0cdaa5584b84c8f33189061938370b0919e9'
+COMMIT='e8a3bb350bdbe3267a27780d6a6d0bf8bfdd98eb'
+TREE='c04903d88221e07d3dc1ba863a800591591be118'
 
 def verify():
     p=ROOT/'source-manifest.json'

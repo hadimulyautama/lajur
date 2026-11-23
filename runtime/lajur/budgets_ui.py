@@ -1,4 +1,4 @@
-"""Budget revision editor and actual/current-commitment reports."""
+"""Budget revision editor and reports with explicit mixed commitment time basis."""
 
 from __future__ import annotations
 
@@ -13,7 +13,9 @@ from . import operations_ui as ui
 from . import views as v
 from .security import require_role
 
-WARNING = "Tambahan Lajur · anggaran bulanan per akun beban dan target pendapatan. Aktual memakai jurnal periode; komitmen adalah sisa PO jasa saat ini, sebelum pajak/ongkir, pada bulan tanggal PO. Komitmen bukan rekonstruksi histori pembatalan PO, stok, WIP atau kas. Invoice melepas kuantitas komitmen sumber; tidak dihitung dua kali."
+WARNING = "Tambahan Lajur · anggaran bulanan per akun beban dan target pendapatan. Aktual memakai jurnal periode. Komitmen periode mencakup net PO jasa bertanggal pada bulan pilihan, sebelum pajak/ongkir, dikurangi kuantitas invoice yang efektif sampai akhir bulan. Status PO/pengiriman mengikuti kondisi saat laporan dibaca. Ini bukan rekonstruksi lengkap kondisi historis, stok, WIP atau kas."
+STATUS_BASIS = "Terkini saat laporan dibaca"
+CSV_FORMAT = "lajur-budget-period-v2"
 
 
 def _editor(
@@ -155,19 +157,34 @@ def dispatch(
                 actor,
                 "budget",
                 {"period": period, "revision": revision},
-                report["lines"],
+                (
+                    {
+                        **row,
+                        "csv_format": CSV_FORMAT,
+                        "period": report["period"],
+                        "revision": report["version"]["revision"],
+                        "commitment_cutoff": report["end"],
+                        "order_status_basis": STATUS_BASIS,
+                    }
+                    for row in report["lines"]
+                ),
                 [
+                    ("csv_format", "Format"),
+                    ("period", "Periode"),
+                    ("revision", "Revisi rencana"),
+                    ("commitment_cutoff", "Batas realisasi invoice"),
+                    ("order_status_basis", "Basis status PO/pengiriman"),
                     ("code", "Kode"),
                     ("name", "Akun"),
                     ("kind", "Jenis"),
                     ("amount_minor", "Anggaran minor IDR"),
                     ("actual_minor", "Aktual minor IDR"),
-                    ("commitment_minor", "Komitmen kini minor IDR"),
+                    ("commitment_minor", "Komitmen periode minor IDR"),
                     ("remaining_minor", "Sisa minor IDR"),
                 ],
             ),
             content_type="text/csv; charset=utf-8",
-            headers=[("Content-Disposition", 'attachment; filename="anggaran-' + period + '.csv"')],
+            headers=[("Content-Disposition", 'attachment; filename="anggaran-' + period + '-v2.csv"')],
         )
     action = (
         v.link("/budgets/revise?period=" + period, "+ Rencana / revisi anggaran", "button primary")
@@ -179,6 +196,15 @@ def dispatch(
         '<form class="report-filters" method="get">'
         + ui.entry("Periode", "period", {"period": period}, type_="month")
         + '<button class="button secondary">Tampilkan periode</button></form>'
+    )
+    html += (
+        '<p class="alert info" role="note">Tanggal PO: '
+        + v.h(report["start"])
+        + " sampai "
+        + v.h(report["end"])
+        + ". Batas realisasi invoice: "
+        + v.h(report["end"])
+        + "; status PO/pengiriman saat laporan dibaca. Invoice sesudah batas ini belum mengurangi komitmen periode tersebut. Pembatalan PO/pengiriman yang diketahui kemudian dapat mengubah laporan ini. Gunakan histori tersimpan untuk kondisi yang benar-benar pernah dicatat.</p>"
     )
     html += v.link(
         "/budgets?" + urlencode({"period": period, "revision": revision or "", "format": "csv"}),
@@ -198,7 +224,7 @@ def dispatch(
             + v.h(report["version"]["mode"])
             + " · "
             + v.h(report["version"]["reason"])
-            + "</p><p>Memilih revisi lama membandingkan rencana lama dengan jurnal periode dan komitmen saat ini; bukan snapshot laporan pada saat revisi diterbitkan.</p></section>"
+            + "</p><p>Memilih revisi lama membandingkan rencana lama dengan jurnal periode dan komitmen berbatas tanggal yang sama, memakai status PO/pengiriman saat laporan dibaca; bukan snapshot laporan pada saat revisi diterbitkan.</p></section>"
         )
     else:
         html += '<div class="empty-state" role="status"><h2>Belum ada anggaran periode ini</h2><p>Tidak ada batas anggaran otomatis sampai owner menyimpan rencana. Seluruh jurnal tetap tersedia pada laporan pembukuan.</p></div>'
@@ -209,7 +235,7 @@ def dispatch(
             "Jenis",
             "Anggaran / target",
             "Aktual jurnal",
-            "Komitmen kini",
+            "Komitmen periode",
             "Aktual + komitmen",
             "Sisa / selisih target",
             "Status",

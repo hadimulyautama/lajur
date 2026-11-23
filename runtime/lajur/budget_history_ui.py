@@ -15,7 +15,7 @@ from . import views as v
 from .db import transaction
 
 ROOT = "/budgets/history"
-NOTICE = "Histori ini menyimpan kondisi yang diketahui saat transaksi berhasil dicatat. Periode pembukuan berbeda dari waktu observasi UTC. Riwayat sebelum observasi pertama tidak direkonstruksi; komitmen hanya net PO jasa akun beban, sebelum pajak/ongkir."
+NOTICE = "Histori ini menyimpan kondisi yang diketahui saat transaksi berhasil dicatat. Periode pembukuan berbeda dari waktu observasi UTC. Komitmen memakai PO dalam periode dan invoice efektif sampai akhir periode, dengan status PO/pengiriman yang diketahui saat observasi tersebut. Riwayat sebelum observasi pertama tidak direkonstruksi; komitmen hanya net PO jasa akun beban, sebelum pajak/ongkir."
 
 
 def _row(item: dict[str, Any]) -> dict[str, Any]:
@@ -73,7 +73,7 @@ def dispatch(
             "ANGGARAN / HISTORI TERSIMPAN",
             "Histori komitmen dan realisasi",
             NOTICE,
-            v.link("/budgets?" + urlencode({"period": period}), "Laporan terkini", "button secondary"),
+            v.link("/budgets?" + urlencode({"period": period}), "Laporan periode", "button secondary"),
         )
         html += history.filters(
             ROOT, params, extra=ui.entry("Periode pembukuan", "period", {"period": period}, type_="month")

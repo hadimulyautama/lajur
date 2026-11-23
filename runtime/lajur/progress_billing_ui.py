@@ -420,7 +420,10 @@ def dispatch(
                     else ("advance_id", "date", "amount", "reason")
                 )
                 operation = trade.apply_advance if action == "apply" else trade.refund_advance
-                operation(conn, actor, {field: values.get(field) for field in operation_fields}, key)
+                payload = {field: values.get(field) for field in operation_fields}
+                if action == "refund" and "bank_account_id" in values:
+                    payload["bank_account_id"] = values["bank_account_id"]
+                operation(conn, actor, payload, key)
             else:
                 raise LookupError()
             return ui.UIResult(redirect=target)
@@ -498,6 +501,14 @@ def dispatch(
             )
         if action in {"cancel", "refund"}:
             fields += ui.entry("Alasan", "reason", data)
+        if action == "refund":
+            fields += ui.choose(
+                "Rekening kas / bank",
+                "bank_account_id",
+                ui._bank_options(conn),
+                data,
+                ac.system_account(conn, "bank"),
+            )
         if action == "issue":
             rules = business_policy.settings(conn, "sale")["values"]
             fields += ui._trade_policy_inputs(conn, "sale", "invoice", data, rules, include_terms=False)

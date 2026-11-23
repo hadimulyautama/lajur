@@ -41,6 +41,8 @@ def selection(
     name: str,
     options: list[tuple[str, str]],
     selected: str = "",
+    *,
+    text_scope: str | None = None,
 ) -> str:
     from . import views as v
 
@@ -66,11 +68,39 @@ def selection(
             + v.h(title)
             + "</option>"
         )
+    search_html = ""
+    if text_scope is not None:
+        from .product_search import COLUMNS, PATTERNS, SCOPES, company_tag, settings
+
+        if text_scope not in SCOPES:
+            raise ac.ValidationError("Cakupan pencarian produk tidak tersedia.")
+        current = settings(conn)
+        values = current["values"]
+        search_html = (
+            '<div class="product-text-search" data-product-text-search data-endpoint="/product-lookup/'
+            + text_scope
+            + '" data-context="'
+            + v.h(company_tag(conn))
+            + '" data-revision="'
+            + str(current["revision"])
+            + '"><label>Cari teks produk<input type="search" data-product-query maxlength="200" autocomplete="off"></label>'
+            + '<label>Tipe hasil<select data-search-type><option value="">Semua tipe tersedia</option><option value="service">Jasa / nonstok</option><option value="stock">Stok</option><option value="bundle">Paket</option></select></label>'
+            + '<div class="form-actions"><button type="button" class="button secondary" data-search-products disabled>Cari teks</button>'
+            + '<button type="button" class="button secondary" data-search-prev disabled>Sebelumnya</button>'
+            + '<button type="button" class="button secondary" data-search-next disabled>Berikutnya</button></div>'
+            + "<small>Simple · "
+            + v.h(COLUMNS[values["column"]])
+            + " · "
+            + v.h(PATTERNS[values["pattern"]])
+            + '. Tanpa JavaScript gunakan pilihan manual di atas.</small><small role="status" aria-live="polite" data-search-status></small>'
+            + '<ul aria-label="Pilihan pencarian teks" data-search-results></ul></div>'
+        )
     return (
         html
         + '</select></label><div class="scan-control"><label>Scan Barcode/SKU'
         + '<input type="text" data-scan-code maxlength="2000" autocomplete="off"></label>'
         + '<button type="button" class="button secondary" data-find-product disabled>Temukan</button></div>'
         + '<small role="status" aria-live="polite" data-product-status></small>'
+        + search_html
         + "<small>Hanya memilih produk. Kode ambigu tidak dipilih; tanpa JavaScript gunakan pilihan manual.</small></div>"
     )

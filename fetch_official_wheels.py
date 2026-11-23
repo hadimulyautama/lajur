@@ -9,7 +9,7 @@ from pathlib import Path
 HERE=Path(__file__).resolve().parent
 ROOT=HERE.parent
 INPUT=HERE/'inputs.json'
-INPUT_SHA='b07875f115154a1eb39d1614ab5d52def8584050bc5603b3bf63599b0c161ae7'
+INPUT_SHA='9718e82b21f261596deb5fad3cd0491ef753306a969ad7d80eaea3ee7c66074a'
 MAX_ONE=50*1024*1024
 MAX_TOTAL=200*1024*1024
 class NoRedirect(urllib.request.HTTPRedirectHandler):
@@ -37,7 +37,7 @@ def select(record,metadata):
 def fetch(destination):
  if INPUT.is_symlink() or hashlib.sha256(INPUT.read_bytes()).hexdigest()!=INPUT_SHA:raise ValueError('manifest_pin')
  obj=json.loads(INPUT.read_bytes());rows=obj['wheels']
- if obj.get('source_manifest_sha256')!='7de7e758b48eb754891ca31ccd6197986453ccbcd71ac58c28745e3239a6e0aa' or obj.get('platform')!='linux/amd64' or len(rows)!=14:raise ValueError('manifest_scope')
+ if obj.get('source_manifest_sha256')!='4ced6a8863e2c55c1555e92814af0cdaa5584b84c8f33189061938370b0919e9' or obj.get('platform')!='linux/amd64' or len(rows)!=14:raise ValueError('manifest_scope')
  if destination.is_symlink() or not destination.is_dir() or any(destination.iterdir()):raise ValueError('destination_not_empty')
  total=0
  for item in rows:

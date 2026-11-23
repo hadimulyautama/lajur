@@ -152,7 +152,7 @@ def dispatch(
         "Aturan eksplisit untuk perusahaan aktif. Default lokal bukan salinan keadaan switch sumber. Perubahan berlaku pada transaksi baru; histori tidak diposting ulang.",
     )
     html += (
-        '<div class="form-actions">'
+        '<nav class="actions" aria-label="Bagian kebijakan">'
         + v.link("/configuration/policies/sale", "Penjualan", "button secondary")
         + v.link("/configuration/policies/purchase", "Pembelian", "button secondary")
         + v.link("/configuration/policies/product", "Produk · nama dan harga", "button secondary")
@@ -160,11 +160,12 @@ def dispatch(
             "/configuration/policies/inventory", "Inventori · material & penyesuaian", "button secondary"
         )
         + v.link("/configuration/notifications", "Preferensi notifikasi", "button secondary")
+        + v.link("/configuration/product-lookup", "Pencarian produk · Simple", "button secondary")
         + v.link("/configuration/account-mappings", "Pemetaan akun", "button secondary")
         + v.link("/configuration/financial-classification", "Bunga & EBITDA", "button secondary")
         + v.link("/configuration/distribution", "Konfigurasi Distribusi", "button secondary")
         + v.link("/configuration/membership", "Status pengaturan Membership", "button secondary")
-        + "</div>"
+        + "</nav>"
     )
     if error:
         html += '<div class="alert error" role="alert">' + v.h(error) + "</div>"

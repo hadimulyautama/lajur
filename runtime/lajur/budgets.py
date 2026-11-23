@@ -3,8 +3,9 @@
 Commitments are outstanding nonstock purchase-order net expense lines, attributed
 to their order month. Invoiced quantities release them (also via delivery); tax,
 shipping and inventory-asset orders are not fabricated expense commitments.
-Actuals use ledger effective dates. Commitments are a CURRENT operational view,
-not a reconstructed historical PO cancellation/reservation ledger.
+Actuals use ledger effective dates. PO and invoice dates are bounded by the
+selected period, while PO/delivery cancellation status is current at read time.
+This mixed time basis is not a reconstructed historical cancellation ledger.
 """
 
 from __future__ import annotations
@@ -276,7 +277,7 @@ def warning_notice(conn: sqlite3.Connection, document_id: str | None) -> str:
         ).fetchone()
     ):
         return ""
-    return '<p class="alert info" role="note">Peringatan anggaran saat posting: transaksi ini melampaui rencana versi saat itu. Kebijakan perusahaan mengizinkan posting dengan jejak audit. Laporan anggaran menampilkan aktual serta komitmen terkini.</p>'
+    return '<p class="alert info" role="note">Peringatan anggaran saat posting: transaksi ini melampaui rencana versi saat itu. Kebijakan perusahaan mengizinkan posting dengan jejak audit. Laporan anggaran menjelaskan batas tanggal realisasi dan basis status komitmen periode.</p>'
 
 
 def commitment_warning_notice(conn: sqlite3.Connection, trade_document_id: str) -> str:

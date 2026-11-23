@@ -434,6 +434,7 @@ def transaction_form(
                     "line_product_id",
                     options,
                     str(row.get("product_id", "")),
+                    text_scope="invoice",
                 )
                 result += input_field(
                     "Kuantitas",

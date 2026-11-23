@@ -1943,6 +1943,21 @@ def _trade_print(conn: sqlite3.Connection, doc_id: str) -> UIResult:
     return UIResult(body=html.encode(), content_type="text/html; charset=utf-8")
 
 
+def _advance_refund_route(conn: sqlite3.Connection, doc_id: str) -> str:
+    # Contract-owned DP keeps its existing contract scope/lifecycle checks.
+    for prefix, table, stages in [
+        ("/goods-contracts/", "goods_advances", "goods_stages"),
+        ("/contracts/", "progress_advances", "progress_stages"),
+    ]:
+        owner = conn.execute(
+            f"SELECT s.contract_id FROM {table} a JOIN {stages} s ON s.id=a.stage_id WHERE a.advance_id=?",  # noqa: S608 — fixed table allowlist above.
+            (doc_id,),
+        ).fetchone()
+        if owner:
+            return prefix + owner[0] + "/refund"
+    return "/trade/" + doc_id + "/refund-advance"
+
+
 def _trade_detail(conn: sqlite3.Connection, actor: sqlite3.Row, doc_id: str) -> UIResult:
     document = module("trade").get_document(conn, doc_id)
     side, kind = document["side"], document["kind"]
@@ -1995,6 +2010,7 @@ def _trade_detail(conn: sqlite3.Connection, actor: sqlite3.Row, doc_id: str) -> 
             actions += action_link("/trade/" + doc_id + "/transition", "Ubah status", actor)
         if kind == "advance" and not goods:
             actions += action_link("/trade/" + doc_id + "/apply", "Alokasikan uang muka", actor)
+            actions += action_link(_advance_refund_route(conn, doc_id), "Kembalikan uang muka", actor)
         if document.get("ledger_document_id") and not (goods and kind == "invoice"):
             actions += action_link("/trade/" + doc_id + "/reverse", "Jurnal pembalik", actor)
     if goods:
@@ -2403,6 +2419,7 @@ def _trade_form(
                 "line_product_id",
                 options(conn, "products"),
                 str(line.get("product_id", "")),
+                text_scope=side,
             )
             fields += entry(
                 "Kuantitas",
@@ -2607,6 +2624,38 @@ def _trade_form(
             "Posting pembayaran",
             error,
         )
+    if path.endswith("/refund-advance"):
+        if document["status"] != "posted":
+            raise ac.ValidationError("Pilih uang muka aktif untuk refund DP.")
+        title, submit = "Kembalikan uang muka", "Posting refund DP"
+        used = conn.execute(
+            "SELECT COALESCE(SUM(a.amount_minor),0) FROM trade_advance_applications a JOIN trade_documents d ON d.id=a.document_id WHERE a.advance_id=? AND d.status='posted'",
+            (doc_id,),
+        ).fetchone()[0]
+        current = document["total_minor"] - used - trade.advance_refunded(conn, str(doc_id))
+        fields += (
+            entry("Tanggal refund DP", "date", data, today, "date")
+            + entry(
+                "Nominal (IDR)",
+                "amount",
+                data,
+                dec(max(0, current)),
+                "number",
+                extra='min="0.01" step="0.01"',
+            )
+            + choose(
+                "Rekening kas / bank",
+                "bank_account_id",
+                _bank_options(conn),
+                data,
+                ac.system_account(conn, "bank"),
+            )
+            + entry("Alasan refund DP", "reason", data)
+            + "</div><p>Saldo DP berdasarkan status aktif: "
+            + v.h(ac.amount_display(current))
+            + ". Tanggal, alokasi, refund dan pembalik diperiksa ulang saat posting. Refund tidak mengubah invoice, pajak atau pendapatan.</p>"
+        )
+        return form(title, document["number"], csrf, path, fields, data, cancel, submit, error)
     if path == "/trade/advance" or path.endswith(("/apply", "/memo")):
         return form(
             title,
@@ -2663,6 +2712,13 @@ def _trade_form(
         title, submit = "Pengembalian dana", "Posting pengembalian"
         fields += entry("Tanggal", "date", data, today, "date") + entry(
             "Nominal (IDR)", "amount", data, dec(abs(document.get("open_minor", 0))), "number"
+        )
+        fields += choose(
+            "Rekening kas / bank",
+            "bank_account_id",
+            _bank_options(conn),
+            data,
+            ac.system_account(conn, "bank"),
         )
     elif path.endswith("/convert"):
         title, submit = "Lanjutkan " + document["number"], "Buat dokumen lanjutan"
@@ -2897,11 +2953,13 @@ def _schedule_form(
 def _bank_options(conn: sqlite3.Connection) -> list[tuple[str, str]]:
     # Metadata only: sales/purchase users may choose a settlement bank without
     # gaining permission to read balances or unrelated bank transactions.
+    controls = ac.subledger_control_accounts(conn)
     return [
         (row["id"], row["code"] + " · " + row["name"])
         for row in conn.execute(
-            "SELECT a.id,a.code,a.name FROM accounts a WHERE a.active=1 AND (a.system_role='bank' OR EXISTS(SELECT 1 FROM bank_accounts b WHERE b.account_id=a.id)) ORDER BY a.code,a.id"
+            "SELECT a.id,a.code,a.name FROM accounts a WHERE a.active=1 AND a.kind='asset' AND NOT EXISTS(SELECT 1 FROM master_extensions m WHERE m.entity_kind='accounts' AND m.entity_id=a.id AND m.active=0) AND (a.system_role='bank' OR EXISTS(SELECT 1 FROM bank_accounts b WHERE b.account_id=a.id)) ORDER BY a.code,a.id"
         )
+        if row["id"] not in controls
     ]
 
 
@@ -3889,10 +3947,20 @@ def _dispatch(
     if method == "GET" and printable_trade:
         return _trade_print(conn, printable_trade[1])
     trade_action = re.fullmatch(
-        r"/trade/([^/]+)/(payment|return|convert|transition|reverse|refund|memo|apply|edit)", path
+        r"/trade/([^/]+)/(payment|return|convert|transition|reverse|refund|refund-advance|memo|apply|edit)",
+        path,
     )
     if path in {"/trade/new", "/trade/payment", "/trade/advance"} or trade_action:
         doc_id = trade_action[1] if trade_action else None
+        if trade_action and trade_action[2] == "refund-advance":
+            source = module("trade").get_document(conn, str(doc_id))
+            if source["kind"] != "advance":
+                raise ac.ValidationError("Pilih uang muka aktif untuk refund DP.")
+            target = _advance_refund_route(conn, str(doc_id))
+            if target != path:
+                if method == "GET":
+                    return UIResult(redirect=target)
+                raise ac.ValidationError("Gunakan formulir refund DP pada kontrak sumber.")
         destination = "/trade/{id}"
         if method == "GET":
             data, result = _intent(conn, path, params, user, destination)
@@ -3943,6 +4011,11 @@ def _dispatch(
             data = {name: value for name, value in data.items() if not name.startswith("return_")}
         elif action in {"refund", "memo"}:
             data["invoice_id"] = doc_id
+        elif action == "refund-advance":
+            data = {name: values.get(name) for name in ("date", "amount", "reason")}
+            data["advance_id"] = doc_id
+            if "bank_account_id" in values:
+                data["bank_account_id"] = values["bank_account_id"]
         elif action == "apply":
             data["advance_id"] = doc_id
         elif action == "convert":
@@ -3963,6 +4036,7 @@ def _dispatch(
             "transition": "transition_document",
             "reverse": "reverse_document",
             "refund": "create_refund",
+            "refund-advance": "refund_advance",
             "advance": "create_advance",
             "memo": "create_memo",
             "apply": "apply_advance",

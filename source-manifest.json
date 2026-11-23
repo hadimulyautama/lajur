@@ -301,8 +301,8 @@
     },
     "runtime/lajur/__init__.py": {
       "mode": "100644",
-      "sha256": "96fbd545618bc70841806b623a56e1f9104c572445e7b196f6c9bf3a7e7d88b0",
-      "source_git_blob": "a3a49231d3c981cf647956b27810853971a42181"
+      "sha256": "8ea6a58bbe6d7d869f248ac73ffe3abe368a1a0f3d18e27ab836f01d6efb5518",
+      "source_git_blob": "c9b87252c6b22d0a6db41388f39834b23a3de21b"
     },
     "runtime/lajur/accounting.py": {
       "mode": "100644",
@@ -326,8 +326,8 @@
     },
     "runtime/lajur/approvals.py": {
       "mode": "100644",
-      "sha256": "41b789b2858b1987ff0c1ed264ad11659f4ec085494ad9cd25c72bd0d156bf04",
-      "source_git_blob": "54852a2b04eb22c39c185b293ebe689e4ba26641"
+      "sha256": "c34c7a4bcca4c11807949b45e87eead0b114bd348ec8b00a9c959fd0ed710ee1",
+      "source_git_blob": "47111d316dbe7c82113fc30ddb20939c1f4f90c7"
     },
     "runtime/lajur/approvals_ui.py": {
       "mode": "100644",
@@ -396,18 +396,18 @@
     },
     "runtime/lajur/budget_history_ui.py": {
       "mode": "100644",
-      "sha256": "0caac9b36f3e94773c9d5786e811bae9d6787bf86108b80eb09f51e0696958ea",
-      "source_git_blob": "118328b974c763e0ecff5cab4c03ab5a2ab727f2"
+      "sha256": "945c6e116f3f057fb8c325928e3d7057556a86c5fc3388c5fbc0333cd4914553",
+      "source_git_blob": "3bbce51c86971570ca367b2e1c99b7b37cd10955"
     },
     "runtime/lajur/budgets.py": {
       "mode": "100644",
-      "sha256": "4f0f196ed72aac6cc34b86d13f53787364e654a4752a7567a5050832e7c8388b",
-      "source_git_blob": "2345b23f7566caf4bee8d35a90a8d7fe75bfa0f3"
+      "sha256": "c77a931b9af7e7c1ffc5e51874a77022deb427c7cb971b224dda0acb02721bf3",
+      "source_git_blob": "2f15dfd42b1151d816433cddb04228ad3cae161c"
     },
     "runtime/lajur/budgets_ui.py": {
       "mode": "100644",
-      "sha256": "b424b45c23f0a112cf188a39bb8ea696f5765281fc9027ee38b2464776ae61c9",
-      "source_git_blob": "c65d142eefbd03188c40f702de2d7850045f6d25"
+      "sha256": "61602d3e405f2010bf447996f4015af463b5ec879363b6c83d9fe24172b56acb",
+      "source_git_blob": "bc1ceed6d8b185aba1eca4fb66c856e80d9a36df"
     },
     "runtime/lajur/business_policy.py": {
       "mode": "100644",
@@ -416,8 +416,8 @@
     },
     "runtime/lajur/business_policy_ui.py": {
       "mode": "100644",
-      "sha256": "b9aa4202e6c1313ab03c74b9609e22bb81855b3022141141ea06d86ea50f3851",
-      "source_git_blob": "894123268e9ea3730d65ade4ede01199af9a7866"
+      "sha256": "dd4bfa7148b14cf2e06090fd8de93997dc42b624a7f09c3ddff6581dca43345a",
+      "source_git_blob": "2d71cfe12c051cab2549d0bb3e7b983ac0d28ec5"
     },
     "runtime/lajur/coa_reads.py": {
       "mode": "100644",
@@ -566,13 +566,13 @@
     },
     "runtime/lajur/goods_contracts_ui.py": {
       "mode": "100644",
-      "sha256": "9e4b2db703352a02c58e6b9ddb5da8b0de73a34a9419ef5c163cbc1febc48993",
-      "source_git_blob": "79065c3a489e5b4df71622b851ba02720c63ed42"
+      "sha256": "3ce2e1c8c3bb453ba1286b4d36a8a7a204ee8c98595a5553c5701d61e3315f06",
+      "source_git_blob": "8a2704b13a31927da459a6ee94b07001a39c535a"
     },
     "runtime/lajur/goods_execution.py": {
       "mode": "100644",
-      "sha256": "6b1b937dd395b21069479db35fb920d7ea3852d25646453f9191045f2c33ce6a",
-      "source_git_blob": "d38ec3854bd56cbb75071312281b223bc2ae56af"
+      "sha256": "ff99a269fc51656ad0c952e2ff8d63fbe4cdb9bc1f6cc02c28be87d6f3c7e80e",
+      "source_git_blob": "e68a894658b44ae12889738e8c389b013292d747"
     },
     "runtime/lajur/goods_guards.py": {
       "mode": "100644",
@@ -911,8 +911,8 @@
     },
     "runtime/lajur/operations_ui.py": {
       "mode": "100644",
-      "sha256": "c875fb3f5916a56731439d5a88940b92142783364f7160438321cb179d09c360",
-      "source_git_blob": "a1ec0ae08940a3f832fc6a4f28cc63d9e9ac5944"
+      "sha256": "c67c557cafec117cb22631275e210ea8d2cb6660cab2b2a20bbb53341033214d",
+      "source_git_blob": "49f3838a0c4416d6a03b636b4777d029af42f67a"
     },
     "runtime/lajur/periods.py": {
       "mode": "100644",
@@ -931,8 +931,8 @@
     },
     "runtime/lajur/product_lookup.py": {
       "mode": "100644",
-      "sha256": "3badf7da9677937ecbce002bcae8b81c4810ebca4c00cf8479964795bdba5dbb",
-      "source_git_blob": "e267fc22774d9e70112d7f1877fcd36e2e0581bd"
+      "sha256": "a95c0ad25cefd7dc75faac9544b41ac6bfaeb8a10ce12e736cff7ce3fccb55c6",
+      "source_git_blob": "70bea72b08290b867a4c8d50b2d0364cf9567bc7"
     },
     "runtime/lajur/product_policy.py": {
       "mode": "100644",
@@ -948,6 +948,16 @@
       "mode": "100644",
       "sha256": "faf5bf4235eae928cd90a682d914c40f65cc42a7802bb8860b28bee7a538ddca",
       "source_git_blob": "072efaecbf96e3a26d5441db5eebdd038c911dad"
+    },
+    "runtime/lajur/product_search.py": {
+      "mode": "100644",
+      "sha256": "6caea0b40f9a1ef440faa9e666883232f54f132c6222dd59eabd26eee76961da",
+      "source_git_blob": "a45ad1b95a75f309097c38a25060835ffc6edde7"
+    },
+    "runtime/lajur/product_search_ui.py": {
+      "mode": "100644",
+      "sha256": "254ede7b431323efe4e898d5c32d7fdf94c01b99fef21c4f3d116cf6e84f7d6c",
+      "source_git_blob": "b72dfa9aba3f354da3cf0b08bcb556e921032ee4"
     },
     "runtime/lajur/production_priority.py": {
       "mode": "100644",
@@ -966,8 +976,8 @@
     },
     "runtime/lajur/progress_billing_ui.py": {
       "mode": "100644",
-      "sha256": "945bcceed9f1c1868d5b14cfcb83ca1423988336cb672442a89543661ec2b46c",
-      "source_git_blob": "81575a5055614f30576633fc74f2f153cc4c2729"
+      "sha256": "08e04bf5740f8a8c7a8b5b66fb3f95ad5f03e55c2382af7824cbaa04c2b01545",
+      "source_git_blob": "3edede6743485c18df1a610a8643363fede4d27a"
     },
     "runtime/lajur/progress_lines.py": {
       "mode": "100644",
@@ -1026,13 +1036,13 @@
     },
     "runtime/lajur/static/app.css": {
       "mode": "100644",
-      "sha256": "04a96f63488185097f8272cdf027cd2264a9f736e26c419131cc01d011ed104e",
-      "source_git_blob": "03873de01400b766bb1d7a36f57c3961f722c68c"
+      "sha256": "35e5fc275f6f67ea22c07ff6ccecf500f9bfdc64337c2d237826a7051054dea1",
+      "source_git_blob": "6e3354fa4acfdc5ed60005e2b55427dd7ed65682"
     },
     "runtime/lajur/static/app.js": {
       "mode": "100644",
-      "sha256": "bd1a588468f061ac0069fabe039be12178a69348857314acd6552be43b8f5ac0",
-      "source_git_blob": "4045fbdc0bc65f2928e07cc934b5e1a49bbcbc50"
+      "sha256": "7c42a09fdf26d2ac106079be8b91f64c8643674e769d731374f1a0d820879fd7",
+      "source_git_blob": "f2f9e30acd5878a95977be605acb43995b1f9021"
     },
     "runtime/lajur/static/bank-print.css": {
       "mode": "100644",
@@ -1081,13 +1091,13 @@
     },
     "runtime/lajur/tenancy.py": {
       "mode": "100644",
-      "sha256": "e5df1f939af9a4898706497b9621798f8df5e063d4e64aec5f75d3f364ce9f3b",
-      "source_git_blob": "1cf6104756438cf3ee0e371bc2ad2e58de5d0cce"
+      "sha256": "8fb1b29ce6f50d5dd5c26ecc3bf2e43da3131e1d2b6cd13317686f5d96a21607",
+      "source_git_blob": "f5d2da4a165e86262ea8698567ef95cfacb34476"
     },
     "runtime/lajur/trade.py": {
       "mode": "100644",
-      "sha256": "38a3f7e11cadc8983ff690455b6fef04eb0e56c8a2f6bbf96f200d0f30c7e3a7",
-      "source_git_blob": "c4933efdf478e1b05767ef76ae96ee4c02fd0b26"
+      "sha256": "9f9b4595508c652b46bf5c323d6aa733427c52b52e8718e24a21201b3b9d14b2",
+      "source_git_blob": "e21ea092934579f583fd895230a3655be8e566c3"
     },
     "runtime/lajur/ui_permissions.py": {
       "mode": "100644",
@@ -1096,18 +1106,18 @@
     },
     "runtime/lajur/views.py": {
       "mode": "100644",
-      "sha256": "2a4e59dddd69aec4c9b77b5eec71e4735b6ff44bdce2d79c2914c281d89aa82b",
-      "source_git_blob": "47b60636c8efbfd2d7154689a85be5a61c3955e0"
+      "sha256": "1394d003b77fd3aeab273cea2e3f231a5d25cdba8598187aac4d35ce117ed75c",
+      "source_git_blob": "1233fa8db4d0184af4b20058a0a1a292cc5afbb5"
     },
     "runtime/lajur/web.py": {
       "mode": "100644",
-      "sha256": "e9ff24be9776aed46f5a10df2458956f9fb55e2815eeaf5056ea4867ce146e5c",
-      "source_git_blob": "35aba7a3ec7595d34be5605ac36b026172285291"
+      "sha256": "7db3f6592373b4bf586d29e0e756c761b7e4046360544429c8082fa58da1b9f4",
+      "source_git_blob": "74fc9eeac066fb772d33f66af0d99c6de802fe03"
     }
   },
-  "format": "lajur-026-source-only-review-v1",
-  "source_commit": "dd5363a0cbcdc74a1472b129d77b5bd1c5fd1a62",
-  "source_tree": "f963d99457e3163bb4740f56f41fd946262e2cd6",
+  "format": "lajur-027-source-only-review-v1",
+  "source_commit": "e8a3bb350bdbe3267a27780d6a6d0bf8bfdd98eb",
+  "source_tree": "c04903d88221e07d3dc1ba863a800591591be118",
   "transforms": {
     "lajur/configuration.py": "blank preview sample values",
     "lajur/migrations/100_provider_events.sql": "remove three synthetic provider rows; schema variant is not validated for migration",

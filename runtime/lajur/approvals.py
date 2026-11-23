@@ -717,6 +717,7 @@ FIELD_LABELS = {
     "reason": "Alasan",
     "amount": "Nominal",
     "account_id": "Akun",
+    "bank_account_id": "Rekening kas / bank",
     "contact_id": "Kontak",
     "product_id": "Produk/jasa",
     "warehouse_id": "Gudang",
@@ -768,7 +769,7 @@ def review_snapshot(conn: sqlite3.Connection, command: dict[str, Any], boundary:
                     + str(proof["byte_length"])
                     + " byte"
                 )
-            elif bare == "account_id":
+            elif bare in {"account_id", "bank_account_id"}:
                 row = conn.execute("SELECT code,name FROM accounts WHERE id=?", (value,)).fetchone()
             elif bare == "contact_id":
                 row = conn.execute("SELECT code,name FROM contacts WHERE id=?", (value,)).fetchone()

@@ -676,6 +676,13 @@ def _form(
             fields += ui.entry("Nominal", "amount", data, type_="number")
             if action == "refund":
                 fields += ui.entry("Alasan refund", "reason", data)
+                fields += ui.choose(
+                    "Rekening kas / bank",
+                    "bank_account_id",
+                    ui._bank_options(conn),
+                    data,
+                    ac.system_account(conn, "bank"),
+                )
     result = ui.form(title, WARNING, csrf, path, fields + "</div>", data, target, submit, error)
     result.current = "Penagihan bertahap"
     return result
@@ -879,7 +886,10 @@ def dispatch(
                     else ("advance_id", "date", "amount", "reason")
                 )
                 operation = execution.apply_dp if action == "apply" else execution.refund_dp
-                operation(conn, actor, identity, {name: values.get(name) for name in fields}, key)
+                payload = {name: values.get(name) for name in fields}
+                if action == "refund" and "bank_account_id" in values:
+                    payload["bank_account_id"] = values["bank_account_id"]
+                operation(conn, actor, identity, payload, key)
             return ui.UIResult(redirect=ROOT + "/" + identity)
         except ac.ValidationError as exc:
             error = str(exc)
