@@ -4,7 +4,10 @@ import json
 import os
 import secrets
 import tempfile
+import re
+from html.parser import HTMLParser
 from pathlib import Path
+from urllib.parse import parse_qs, urlsplit
 from uuid import UUID, uuid4
 
 if os.geteuid() == 0:
@@ -51,6 +54,44 @@ def response_body(response):
         response.close()
 
 
+class RefundForm(HTMLParser):
+    def __init__(self,path):
+        super().__init__();self.path=path;self.active=False;self.forms=0;self.fields={};self.banks=set();self.in_banks=False
+
+    def handle_starttag(self,tag,attrs):
+        a=dict(attrs)
+        if tag=='form' and a.get('action')==self.path and a.get('method','').lower()=='post':
+            self.active=True;self.forms+=1
+        elif self.active and tag=='input' and a.get('name') in ('key','csrf','csrfmiddlewaretoken'):
+            name=a['name'];self.fields.setdefault(name,[]).append(a.get('value',''))
+        elif self.active and tag=='select' and a.get('name')=='bank_account_id':
+            self.in_banks=True
+        elif self.active and self.in_banks and tag=='option':
+            self.banks.add(a.get('value',''))
+
+    def handle_endtag(self,tag):
+        if tag=='select':self.in_banks=False
+        elif tag=='form':self.active=False
+
+
+def refund_form(client,path,bank):
+    first=client.get(path)
+    assert first.status_code in (302,303), 'REFUND_INITIAL_STATUS='+str(first.status_code)
+    destination=first['Location'];first.close()
+    target=urlsplit(destination);query=parse_qs(target.query,strict_parsing=True)
+    assert not target.scheme and not target.netloc and target.path==path and not target.fragment
+    assert set(query)=={'intent'} and len(query['intent'])==1
+    intent=query['intent'][0];assert re.fullmatch(r'[a-zA-Z0-9_-]{16,100}',intent)
+    page=client.get(destination)
+    assert page.status_code==200, 'REFUND_FORM_STATUS='+str(page.status_code)
+    form=RefundForm(path);form.feed(response_body(page).decode('utf-8'))
+    assert form.forms==1 and bank in form.banks
+    assert set(form.fields)=={'key','csrf','csrfmiddlewaretoken'}
+    assert all(len(values)==1 and values[0] for values in form.fields.values())
+    assert form.fields['key'][0]==intent and form.fields['csrf'][0]==form.fields['csrfmiddlewaretoken'][0]
+    return {name:values[0] for name,values in form.fields.items()}
+
+
 def main():
     with tempfile.TemporaryDirectory(prefix='lajur-027-cloud-') as tmp:
         state=Path(tmp); os.environ['LAJUR_DJANGO_STATE_DIR']=str(state)
@@ -95,8 +136,9 @@ def main():
                 trade.create_payment(db,actor,{'side':'sale','contact_id':customer,'date':'2026-10-11','allocations':[{'invoice_id':invoice,'amount':'100'}]},uid())
                 line=trade.get_document(db,invoice)['lines'][0]
                 trade.create_return(db,actor,{'invoice_id':invoice,'date':'2026-10-12','reason':'Fixture return','lines':[{'line_id':line['id'],'quantity':'1'}]},uid())
-            client=clients[0];path='/trade/'+invoice+'/refund';assert client.get(path).status_code==200
-            key=uid(); payload={'date':'2026-10-13','amount':'40','reason':'Fixture refund','bank_account_id':bank,'key':key,'csrfmiddlewaretoken':client.cookies['lajur_django_csrf'].value}
+            client=clients[0];path='/trade/'+invoice+'/refund'
+            form=refund_form(client,path,bank)
+            payload={'date':'2026-10-13','amount':'40','reason':'Fixture refund','bank_account_id':bank,**form}
             r=client.post(path,payload);assert r.status_code==303; location=r['Location']; refund=location.rsplit('/',1)[-1]
             with connect_company(str(ca.id),state) as db:
                 doc=trade.get_document(db,refund);assert doc['metadata']['bank_account']['id']==bank
