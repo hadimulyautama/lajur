@@ -1,0 +1,42 @@
+{
+  "version": 1,
+  "scope": "isolated_staff_qa_build_only",
+  "web_source_commit": "c096e8cccd2d4d8b35377fdcab84c7308251b4dc",
+  "fixture_source_commit": "2b35c8ad332514ebd96910cb4e4e2e8e8602e46e",
+  "build": {
+    "dockerfile": "Dockerfile.fixture",
+    "final_entrypoint": "/bin/true",
+    "postgres": "18.7",
+    "network": "unix_socket_only",
+    "persistent_volume": false
+  },
+  "features": {
+    "staff_login": {
+      "state": "fixture_passed_hosted_held",
+      "boundary": "signed_registry_and_target_required"
+    },
+    "journal_drafts": {
+      "state": "fixture_passed_hosted_held",
+      "boundary": "tenant_binding_fence_audit_and_admission"
+    },
+    "expense_without_attachment": {
+      "state": "held_route_not_registered",
+      "evidence": "0.18_local_and_isolated_postgres_domain_replay",
+      "boundary": "no_hosted_writer_or_production_data"
+    },
+    "journal_posting": {
+      "state": "held_route_not_registered"
+    },
+    "account_search": {
+      "state": "held_not_in_release"
+    }
+  },
+  "activation": {
+    "trust_pins_required": true,
+    "independent_platform_attestation_required": true,
+    "baseline_backup_restore_required": true,
+    "postinstall_proof_required": true,
+    "db_external_access": false,
+    "web_credentials_exclude_migrator": true
+  }
+}
