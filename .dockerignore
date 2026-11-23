@@ -1,5 +1,6 @@
 *
 !Dockerfile.independent-pg-qa
+!Dockerfile.baseline-pg-qa
 !railway.json
 !runtime/
 !runtime/**
@@ -14,6 +15,16 @@
 !hosted_profile/
 !hosted_profile/*.py
 !qa/
+!qa/baseline-combined.sha256
+!qa/baseline_envelope.py
+!qa/fixture_capture_restore.py
+!qa/fixture_pg_cli.py
+!qa/default_acl.sql
+!qa/empty_catalog.sql
+!qa/test_baseline_envelope.py
+!qa/test_fixture_capture_restore.py
+!qa/test_fixture_pg_cli.py
+!qa/run_baseline_pg_fixture.py
 !qa/runtime_overlay/
 !qa/runtime_overlay/**
 !qa/0014_draft_audit_candidate.sql
