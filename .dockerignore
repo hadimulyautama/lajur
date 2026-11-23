@@ -1,5 +1,5 @@
 *
-!Dockerfile.hosted-login-qa
+!Dockerfile.independent-pg-qa
 !railway.json
 !runtime/
 !runtime/**
@@ -14,8 +14,18 @@
 !hosted_profile/
 !hosted_profile/*.py
 !qa/
-!qa/hosted_login_pg.py
-!qa/hosted-login.sha256
+!qa/runtime_overlay/
+!qa/runtime_overlay/**
+!qa/0014_draft_audit_candidate.sql
+!qa/0015_draft_fence_candidate.sql
+!qa/draft_tenant_rls_candidate.sql
+!qa/fixture_027_accounts.py
+!qa/fixture_027_accounts.sql
+!qa/independent.sha256
+!qa/independent_pg_fixture.py
+!qa/independent_restore_fixture.py
+!qa/run_independent_pg.py
+!qa/test_signed_registry.py
 **/__pycache__
 **/*.pyc
 **/*.pyo

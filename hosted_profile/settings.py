@@ -28,7 +28,7 @@ if not re.fullmatch(r"[a-z_][a-z0-9_]{0,62}", DB_NAME) or not re.fullmatch(r"[a-
 CA = required("LAJUR_HOSTED_IDENTITY_CA")
 if not Path(CA).is_absolute() or not Path(CA).is_file():
     raise ImproperlyConfigured("Missing identity CA")
-DATABASES = {"default": {"ENGINE": "django.db.backends.postgresql", "HOST": DB_HOST, "PORT": "5432", "NAME": DB_NAME, "USER": DB_USER, "PASSWORD": required("LAJUR_HOSTED_IDENTITY_PASSWORD"), "CONN_MAX_AGE": 0, "OPTIONS": {"sslmode": "verify-full", "sslrootcert": CA, "connect_timeout": 5}}}
+DATABASES = {"default": {"ENGINE": "django.db.backends.postgresql", "HOST": DB_HOST, "PORT": "5432", "NAME": DB_NAME, "USER": DB_USER, "PASSWORD": required("LAJUR_HOSTED_IDENTITY_PASSWORD"), "CONN_MAX_AGE": 0, "OPTIONS": {"sslmode": "verify-full", "sslrootcert": CA, "connect_timeout": 5, "options": "-c search_path=lajur_identity,pg_catalog"}}}
 DEBUG = False
 ALLOWED_HOSTS = [HOST]
 ROOT_URLCONF = "hosted_profile.urls"

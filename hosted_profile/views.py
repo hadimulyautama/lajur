@@ -82,13 +82,11 @@ def switch(request):
 def landing(request):
     if not request.user.is_authenticated:
         return HttpResponseRedirect("/login")
-    import uuid
+    from django.core.exceptions import PermissionDenied
+    from .company_context import active_membership
     try:
-        company_id = uuid.UUID(request.session.get("active_company", ""))
-    except (ValueError, AttributeError):
-        return HttpResponseRedirect("/companies")
-    member = members(request.user).filter(company_id=company_id).first()
-    if not member:
+        member = active_membership(request)
+    except PermissionDenied:
         return HttpResponseRedirect("/companies")
     return page(format_html('<h1>Lajur</h1><p>Perusahaan: {}</p><p>Modul transaksi belum aktif.</p><a href="/companies">Ganti perusahaan</a>', member.company.name))
 
