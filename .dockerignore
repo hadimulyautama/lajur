@@ -31,6 +31,7 @@
 !qa/route_pg_fixture.py
 !qa/test_admin_denial.py
 !qa/test_route_checkpoint.py
+!qa/test_identity_tls_interface.py
 **/__pycache__
 **/*.pyc
 **/*.pyo

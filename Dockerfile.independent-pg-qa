@@ -31,10 +31,10 @@ COPY qa/runtime_overlay/ /app/
 COPY hosted_profile/ /app/hosted_profile/
 COPY qa/ /app/qa/
 WORKDIR /app
-RUN echo 'ffa6488967f6a6391f665c7ecd490e145e0f2dbe14926c4cd4f7c0e4b1bb49ea  /app/qa/independent.sha256' | sha256sum -c - && sha256sum -c /app/qa/independent.sha256
+RUN echo '4f650aee6261babb3023099333b0e01087a01e2e21ef503982a2945caac5c756  /app/qa/independent.sha256' | sha256sum -c - && sha256sum -c /app/qa/independent.sha256
 RUN test -x /usr/lib/postgresql/18/bin/initdb && test -x /usr/local/bin/python3 && ! ldd /usr/local/bin/python3 | grep -q 'not found' && ! ldd /usr/lib/postgresql/18/bin/postgres | grep -q 'not found'
 RUN /usr/bin/timeout -k 5s 60s /usr/local/bin/gosu postgres /usr/bin/env -i PATH=/usr/local/bin:/usr/bin:/bin HOME=/tmp PYTHONPATH=/app PYTHONDONTWRITEBYTECODE=1 /usr/local/bin/python3 -B -m unittest discover -s /app/qa -p test_signed_registry.py
-RUN /usr/local/bin/python3 -B /app/qa/test_admin_denial.py && /usr/local/bin/python3 -B /app/qa/test_route_checkpoint.py
+RUN /usr/local/bin/python3 -B /app/qa/test_admin_denial.py && /usr/local/bin/python3 -B /app/qa/test_route_checkpoint.py && /usr/local/bin/python3 -B /app/qa/test_identity_tls_interface.py
 RUN /usr/bin/timeout -k 5s 900s /usr/local/bin/gosu postgres /usr/bin/env -i PATH=/usr/lib/postgresql/18/bin:/usr/local/bin:/usr/bin:/bin HOME=/tmp PYTHONPATH=/app PYTHONDONTWRITEBYTECODE=1 /usr/local/bin/python3 -B /app/qa/run_independent_pg.py && printf fixture-passed > /tmp/fixture-passed
 FROM --platform=linux/amd64 docker.io/library/python@sha256:f06d01d4ba3f8ad5af45a3ec87df19c1d317d8e8961edc0fabda61811af6f7cf
 COPY --from=independent_fixture /tmp/fixture-passed /fixture-passed

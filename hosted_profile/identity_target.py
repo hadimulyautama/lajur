@@ -37,7 +37,7 @@ def verify_identity_registry(registry):
     if not data or len(data) > 1024 * 1024 or sha256(data).hexdigest() != target.ca_sha256:
         raise ValueError('Identity target unavailable')
     connection.ensure_connection()
-    if not connection.connection.info.ssl_in_use:
+    if getattr(getattr(connection.connection, 'pgconn', None), 'ssl_in_use', False) is not True:
         raise ValueError('Identity target unavailable')
     with connection.cursor() as cursor:
         cursor.execute('SELECT current_database(),session_user,current_user,pg_catalog.current_schemas(false), r.rolsuper,r.rolbypassrls,r.rolcreatedb,r.rolcreaterole FROM pg_catalog.pg_roles r WHERE r.rolname=current_user')
