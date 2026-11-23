@@ -1,6 +1,5 @@
 *
-!Dockerfile
-!Dockerfile.build-only
+!Dockerfile.hosted-login-qa
 !railway.json
 !runtime/
 !runtime/**
@@ -12,6 +11,11 @@
 !server-requirements.review.lock
 !hosted_wsgi.py
 !start.sh
+!hosted_profile/
+!hosted_profile/*.py
+!qa/
+!qa/hosted_login_pg.py
+!qa/hosted-login.sha256
 **/__pycache__
 **/*.pyc
 **/*.pyo
