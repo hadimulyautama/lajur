@@ -30,7 +30,7 @@ COPY --from=dependencies /build/runtime/ /app/
 COPY qa/product_refund_pg.py /app/qa/product_refund_pg.py
 COPY qa/scripts/ /app/scripts/
 WORKDIR /app
-RUN echo '92a36594aa409a5a637bb605a973fc59ae7cccfbe0cc59af43b71b0ff025b994  /app/qa/product_refund_pg.py' | sha256sum -c - && echo 'ee7cce803cb3347d170b1316a375c6920e2ef68ce555e817af286afea3f613cd  /app/scripts/postgres_runtime.py' | sha256sum -c -
+RUN echo 'd85dfa832336d1ec05cc0120482f6def030718aa908b552fa2d7d0afbec7a14a  /app/qa/product_refund_pg.py' | sha256sum -c - && echo 'ee7cce803cb3347d170b1316a375c6920e2ef68ce555e817af286afea3f613cd  /app/scripts/postgres_runtime.py' | sha256sum -c -
 RUN test -x /usr/lib/postgresql/18/bin/initdb && test -x /usr/lib/postgresql/18/bin/pg_ctl && test -x /usr/local/bin/python3 && ! ldd /usr/local/bin/python3 | grep -q 'not found' && ! ldd /usr/lib/postgresql/18/bin/postgres | grep -q 'not found'
 RUN /usr/bin/timeout -k 5s 900s /usr/local/bin/gosu postgres /usr/bin/env -i PATH=/usr/lib/postgresql/18/bin:/usr/local/bin:/usr/bin:/bin HOME=/tmp PYTHONPATH=/app PYTHONDONTWRITEBYTECODE=1 /usr/local/bin/python3 -B /app/qa/product_refund_pg.py
 USER 65532:65532

@@ -7,7 +7,7 @@ import tempfile
 import re
 from html.parser import HTMLParser
 from pathlib import Path
-from urllib.parse import parse_qs, urlsplit
+from urllib.parse import parse_qs, urlencode, urlsplit
 from uuid import UUID, uuid4
 
 if os.geteuid() == 0:
@@ -52,6 +52,29 @@ def response_body(response):
         return b''.join(response.streaming_content) if response.streaming else response.content
     finally:
         response.close()
+
+
+def post_browser_form(client,path,payload):
+    return client.post(path,urlencode(payload,doseq=True),content_type='application/x-www-form-urlencoded')
+
+
+def failure_category(response):
+    """Return only a fixed label; never print response body or request data."""
+    status=response.status_code
+    raw=response_body(response)[:65536].decode('utf-8','replace').lower()
+    if status==415 or 'gunakan form aplikasi' in raw:return 'ENCODING'
+    if 'csrf' in raw:return 'CSRF'
+    if 'saldo kredit' in raw or 'kredit belum tersedia' in raw:return 'OPEN_CREDIT'
+    if status==403:return 'ACCESS'
+    if status==422:return 'VALIDATION'
+    return 'OTHER'
+
+
+def safe_location(response):
+    target=urlsplit(response.get('Location',''))
+    if not target.scheme and not target.netloc and not target.fragment and re.fullmatch(r'/trade/[0-9a-fA-F-]{36}',target.path):
+        return 'TRADE_UUID'
+    return 'OTHER' if response.get('Location') else 'NONE'
 
 
 class RefundForm(HTMLParser):
@@ -139,12 +162,30 @@ def main():
             client=clients[0];path='/trade/'+invoice+'/refund'
             form=refund_form(client,path,bank)
             payload={'date':'2026-10-13','amount':'40','reason':'Fixture refund','bank_account_id':bank,**form}
-            r=client.post(path,payload);assert r.status_code==303; location=r['Location']; refund=location.rsplit('/',1)[-1]
+            with connect_company(str(ca.id),state) as db:
+                balance=trade.open_amount(db,invoice,'2026-10-13')
+                before=db.execute('SELECT COUNT(*) FROM journal_entries').fetchone()[0]
+            print('REFUND_CREDIT_AVAILABLE_MINOR='+str(max(0,-balance)),flush=True)
+            r=post_browser_form(client,path,payload)
+            print('REFUND_POST_STATUS='+str(r.status_code)+' LOCATION='+safe_location(r),flush=True)
+            if r.status_code!=303:
+                print('REFUND_POST_CATEGORY='+failure_category(r),flush=True)
+                raise AssertionError('REFUND_POST_EXPECTED_303')
+            location=r['Location'];r.close();refund=location.rsplit('/',1)[-1]
             with connect_company(str(ca.id),state) as db:
                 doc=trade.get_document(db,refund);assert doc['metadata']['bank_account']['id']==bank
                 count=db.execute('SELECT COUNT(*) FROM journal_entries').fetchone()[0]
-            assert client.post(path,payload)['Location']==location
-            with connect_company(str(ca.id),state) as db:assert db.execute('SELECT COUNT(*) FROM journal_entries').fetchone()[0]==count
+            print('REFUND_JOURNAL_DELTA='+str(count-before),flush=True)
+            replay=post_browser_form(client,path,payload)
+            print('REFUND_REPLAY_STATUS='+str(replay.status_code)+' LOCATION='+safe_location(replay),flush=True)
+            if replay.status_code!=303:
+                print('REFUND_REPLAY_CATEGORY='+failure_category(replay),flush=True)
+                raise AssertionError('REFUND_REPLAY_EXPECTED_303')
+            assert replay['Location']==location;replay.close()
+            with connect_company(str(ca.id),state) as db:
+                after=db.execute('SELECT COUNT(*) FROM journal_entries').fetchone()[0]
+                print('REFUND_REPLAY_JOURNAL_DELTA='+str(after-count),flush=True)
+                assert after==count
             assert clients[1].get(location).status_code in (403,404,422)
             print('PASS synthetic product lookup and refund tenant separation; PostgreSQL socket only',flush=True)
         finally:
