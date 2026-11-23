@@ -43,6 +43,14 @@ def login(client, email, password):
     assert r.status_code==302
 
 
+def response_body(response):
+    """Consume a Django response once and release any streaming resources."""
+    try:
+        return b''.join(response.streaming_content) if response.streaming else response.content
+    finally:
+        response.close()
+
+
 def main():
     with tempfile.TemporaryDirectory(prefix='lajur-027-cloud-') as tmp:
         state=Path(tmp); os.environ['LAJUR_DJANGO_STATE_DIR']=str(state)
@@ -76,7 +84,7 @@ def main():
                     contexts.append(product_search.company_tag(db))
             for i,client in enumerate(clients):
                 r=client.get('/product-lookup/sale',{'q':'SYN-SAME','context':contexts[i]});assert r.status_code==200
-                ids={x['id'] for x in json.loads(r.content)['items']};assert product_ids[i] in ids and product_ids[1-i] not in ids
+                ids={x['id'] for x in json.loads(response_body(r))['items']};assert product_ids[i] in ids and product_ids[1-i] not in ids
                 assert client.get('/product-lookup/sale',{'q':'SYN-SAME','context':contexts[1-i]}).status_code==403
             with connect_company(str(ca.id),state) as db:
                 actor=db.execute("SELECT * FROM users WHERE role='owner'").fetchone()
