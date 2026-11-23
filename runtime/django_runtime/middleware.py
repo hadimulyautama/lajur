@@ -59,7 +59,7 @@ class ResponsePolicyMiddleware:
         response["Cache-Control"] = "no-store"
         response["X-Frame-Options"] = "DENY"
         response["Content-Security-Policy"] = (
-            "default-src 'none'; manifest-src 'self'; script-src 'self'; connect-src 'self'; style-src 'self'; img-src 'self'; form-action 'self'; base-uri 'none'; frame-ancestors 'none'"
+            "default-src 'none'; script-src 'self'; connect-src 'self'; style-src 'self'; img-src 'self'; form-action 'self'; base-uri 'none'; frame-ancestors 'none'"
         )
         response["Permissions-Policy"] = "camera=(), microphone=(), geolocation=()"
         return response

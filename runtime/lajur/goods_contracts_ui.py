@@ -634,16 +634,9 @@ def _form(
     else:
         fields += ui.entry("Tanggal", "date", data, date.today().isoformat(), "date")
         if action == "receive":
-            title, submit = "Terima DP barang", "Catat penerimaan DP"
+            title, submit = "Terima DP barang", "Catat DP ke bank default"
             fields += ui.entry("Nominal DP bruto", "amount", data, type_="number")
-            fields += ui.choose(
-                "Rekening kas / bank",
-                "bank_account_id",
-                ui._bank_options(conn),
-                data,
-                ac.system_account(conn, "bank"),
-            )
-            fields += "<p>DP masuk ke rekening yang dipilih dan dicatat sebagai liabilitas; bukan pendapatan atau pengiriman.</p>"
+            fields += "<p>Akun bank default perusahaan digunakan. DP dicatat sebagai liabilitas; bukan pendapatan atau pengiriman.</p>"
         elif action in {"void", "cancel"}:
             title, submit = (
                 ("Balikkan seluruh invoice termin", "Posting pembalik termin")
@@ -683,13 +676,6 @@ def _form(
             fields += ui.entry("Nominal", "amount", data, type_="number")
             if action == "refund":
                 fields += ui.entry("Alasan refund", "reason", data)
-                fields += ui.choose(
-                    "Rekening kas / bank",
-                    "bank_account_id",
-                    ui._bank_options(conn),
-                    data,
-                    ac.system_account(conn, "bank"),
-                )
     result = ui.form(title, WARNING, csrf, path, fields + "</div>", data, target, submit, error)
     result.current = "Penagihan bertahap"
     return result
@@ -820,20 +806,6 @@ def dispatch(
     data, error, quoted = dict(values), "", None
     if method == "GET":
         data, replay = ui._intent(conn, path, params, actor, target)
-        if action == "create" and "order_id" in params:
-            order_id = str(params["order_id"])
-            prior = conn.execute(
-                "SELECT action,result_id FROM idempotency_keys WHERE key=? AND actor_id=?",
-                (params.get("intent", ""), actor["id"]),
-            ).fetchone()
-            if prior:
-                saved = conn.execute(
-                    "SELECT order_id FROM goods_contracts WHERE id=?", (prior["result_id"],)
-                ).fetchone()
-                if prior["action"] != "goods.contract" or not saved or saved["order_id"] != order_id:
-                    raise ac.ValidationError("Identitas form tidak cocok dengan order sumber.")
-            elif not model.order_eligible(conn, order_id):
-                raise ac.ValidationError("Order tidak tersedia atau tidak memenuhi syarat kontrak barang.")
         if replay:
             return replay
         if action == "issue" and item:
@@ -889,10 +861,9 @@ def dispatch(
                 payload["expected_state_hash"] = values.get("expected_state_hash", "")
                 execution.issue(conn, actor, stage["id"], payload, key)
             elif action == "receive" and stage:
-                receipt = {name: values.get(name) for name in ("date", "amount")}
-                if "bank_account_id" in values:
-                    receipt["bank_account_id"] = values["bank_account_id"]
-                execution.receive_dp(conn, actor, stage["id"], receipt, key)
+                execution.receive_dp(
+                    conn, actor, stage["id"], {name: values.get(name) for name in ("date", "amount")}, key
+                )
             elif action == "cancel" and stage:
                 execution.cancel_stage(
                     conn, actor, stage["id"], {name: values.get(name) for name in ("date", "reason")}, key
@@ -908,10 +879,7 @@ def dispatch(
                     else ("advance_id", "date", "amount", "reason")
                 )
                 operation = execution.apply_dp if action == "apply" else execution.refund_dp
-                payload = {name: values.get(name) for name in fields}
-                if action == "refund" and "bank_account_id" in values:
-                    payload["bank_account_id"] = values["bank_account_id"]
-                operation(conn, actor, identity, payload, key)
+                operation(conn, actor, identity, {name: values.get(name) for name in fields}, key)
             return ui.UIResult(redirect=ROOT + "/" + identity)
         except ac.ValidationError as exc:
             error = str(exc)

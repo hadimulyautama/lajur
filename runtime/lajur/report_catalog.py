@@ -189,9 +189,7 @@ def _descriptors() -> tuple[dict[str, Any], ...]:
 
 
 def catalog() -> list[dict[str, Any]]:
-    from hosted_feature_guard import restricted_path
-    return [{**item, "supported_filters": list(item["supported_filters"])} for item in _descriptors()
-            if not restricted_path("/catalog/" + item["id"])]
+    return [{**item, "supported_filters": list(item["supported_filters"])} for item in _descriptors()]
 
 
 def cash_tax_report(

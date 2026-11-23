@@ -37,18 +37,13 @@ def get_group(conn: sqlite3.Connection, identity: str, as_of: str | None = None)
         row["open_minor"] = max(0, row["balance_minor"])
         row["credit_minor"] = -min(0, row["balance_minor"])
         result["invoices"].append(row)
-    result["receipts"] = []
-    for raw in conn.execute(
-        "SELECT p.id,p.number,p.status,p.effective_date,p.total_minor,p.reversed_by FROM billing_group_receipts r JOIN trade_documents p ON p.id=r.payment_id WHERE r.group_id=? AND (? IS NULL OR p.effective_date<=?) ORDER BY p.effective_date,p.id",
-        (identity, as_of, as_of),
-    ):
-        receipt = dict(raw)
-        # Use the same effective-date rule as invoice balances: a later contra
-        # must not retroactively void the payment on an earlier report date.
-        if as_of and trade._in_force(conn, raw, as_of):
-            receipt["status"] = "posted"
-        receipt.pop("reversed_by")
-        result["receipts"].append(receipt)
+    result["receipts"] = [
+        dict(row)
+        for row in conn.execute(
+            "SELECT p.id,p.number,p.status,p.effective_date,p.total_minor FROM billing_group_receipts r JOIN trade_documents p ON p.id=r.payment_id WHERE r.group_id=? AND (? IS NULL OR p.effective_date<=?) ORDER BY p.effective_date,p.id",
+            (identity, as_of, as_of),
+        )
+    ]
     result["open_minor"] = sum(row["open_minor"] for row in result["invoices"])
     result["credit_minor"] = sum(row["credit_minor"] for row in result["invoices"])
     result["original_open_minor"] = sum(row["original_open_minor"] for row in result["invoices"])
@@ -181,7 +176,7 @@ def pay_group(
     conn: sqlite3.Connection, actor: sqlite3.Row, identity: str, data: dict[str, Any], key: str
 ) -> str:
     require_role(actor)
-    _fields(data, {"date", "allocations", "expected_balance_hash", "description", "bank_account_id"})
+    _fields(data, {"date", "allocations", "expected_balance_hash", "description"})
     payload = {"group_id": identity, **data}
     with transaction(conn):
         if previous := ac.replay(conn, actor, "combined.payment", key, payload):
@@ -217,7 +212,6 @@ def pay_group(
                 "date": effective,
                 "description": data.get("description") or "Pembayaran " + group["number"],
                 "allocations": allocations,
-                **({"bank_account_id": data["bank_account_id"]} if "bank_account_id" in data else {}),
             },
             child_key,
         )

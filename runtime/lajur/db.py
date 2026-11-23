@@ -92,13 +92,7 @@ def transaction(conn: sqlite3.Connection) -> Iterator[None]:
             guard_approval_commit(conn, boundary, nonposting_boundary)
             budget_history.capture(conn, observed_before)
         conn.execute("RELEASE SAVEPOINT " + savepoint if nested else "COMMIT")
-    except BaseException as error:
-        # The adapter closes a connection whose COMMIT result is unknown.
-        # Do not issue ROLLBACK on it or replace the uncertainty with a new
-        # error; only reconciliation can determine whether it committed.
-        from .shared_ledger_scoped import CommitOutcomeUnknown
-        if isinstance(error, CommitOutcomeUnknown):
-            raise
+    except BaseException:
         if nested:
             conn.execute("ROLLBACK TO SAVEPOINT " + savepoint)
             conn.execute("RELEASE SAVEPOINT " + savepoint)

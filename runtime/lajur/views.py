@@ -5,10 +5,11 @@ import sqlite3
 from datetime import date
 from html import escape
 from typing import Any
-from urllib.parse import parse_qs, urlencode, urlsplit
+from urllib.parse import urlencode
 
 from . import accounting as ac
 from . import history
+from .seed import DEMO_EMAIL, DEMO_PASSWORD
 from .ui_permissions import can_read, can_write
 
 
@@ -60,63 +61,6 @@ def table(headings: list[str], rows: list[list[str]], caption: str = "") -> str:
     )
 
 
-def sidebar_active_url(
-    conn: sqlite3.Connection, nav: list[tuple[str, str, str]], path: str, params: dict[str, Any], current: str
-) -> str | None:
-    """Resolve a single navigation target; unknown or ambiguous routes remain unmarked."""
-    targets = {url: label for url, label, _ in nav}
-    if path.startswith("/documents/") and path != "/documents/new":
-        document_id = path.split("/")[2]
-        row = conn.execute("SELECT kind FROM documents WHERE id=?", (document_id,)).fetchone()
-        kind = str(row[0]) if row else ""
-        path, params = "/documents", {**params, "kind": kind}
-    elif path == "/documents/new":
-        path, params = "/documents", {"kind": "invoice", **params}
-    elif path == "/master/new":
-        kind = params.get("kind", "")
-        path = "/" + kind if kind in {"accounts", "contacts", "products"} else path
-    if path == "/trade" or path.startswith("/trade/"):
-        by_current = {"Penjualan": "/trade?side=sale&kind=invoice", "Pembelian": "/trade?side=purchase"}
-        segments = path.strip("/").split("/")
-        if len(segments) > 1 and segments[1] == "schedules":
-            return "/trade?side=purchase"
-        if len(segments) > 1 and segments[1] not in {"new", "payment", "advance", "bulk"}:
-            # Both detail and action forms derive their side from the authorized
-            # company document, never from caller-controlled query parameters.
-            row = conn.execute("SELECT side FROM trade_documents WHERE id=?", (segments[1],)).fetchone()
-            if row is None:
-                return None
-            return {"sale": "/trade?side=sale&kind=invoice", "purchase": "/trade?side=purchase"}.get(row[0])
-        side = params.get(
-            "side", "purchase" if path in {"/trade/new", "/trade/payment", "/trade/advance"} else ""
-        )
-        if side == "sale":
-            return "/trade?side=sale&kind=invoice"
-        if side == "purchase":
-            return "/trade?side=purchase"
-        return by_current.get(current)
-    # Exact path and required query fields outrank old controller labels.
-    for url in targets:
-        parsed = urlsplit(url)
-        required = parse_qs(parsed.query)
-        if parsed.path == path and all(str(params.get(k, "")) == v[0] for k, v in required.items()):
-            return url
-    # If a top-level route exists but its discriminator does not match, do not
-    # silently choose a different filtered list.
-    if any(urlsplit(url).path == path for url in targets):
-        return None
-    # Child pages have an unambiguous nearest sidebar parent only.
-    parents = [
-        url
-        for url in targets
-        if not urlsplit(url).query and urlsplit(url).path != "/" and path.startswith(urlsplit(url).path + "/")
-    ]
-    if parents:
-        return max(parents, key=lambda url: len(urlsplit(url).path))
-    # Existing explicit controller labels may identify other child workflows.
-    return next((url for url, label in targets.items() if label == current), None)
-
-
 def layout(
     conn: sqlite3.Connection,
     title: str,
@@ -126,17 +70,13 @@ def layout(
     current: str = "",
     error: str = "",
     notice: str = "",
-    focus_error: bool = False,
-    error_id: str = "expense-form-error",
-    request_path: str = "",
-    request_params: dict[str, Any] | None = None,
 ) -> str:
     company = conn.execute("SELECT * FROM company WHERE id=1").fetchone()
     runtime_backend = "PostgreSQL" if conn.__class__.__module__ == "lajur.postgres_store" else "SQLite"
     nav = [
         ("/", "Ringkasan", "01"),
         ("/trade?side=sale&kind=invoice", "Penjualan", "02"),
-        ("/documents?kind=invoice", "Histori tagihan", "02"),
+        ("/documents?kind=invoice", "Histori tagihan jasa", "02"),
         ("/trade?side=purchase", "Pembelian", "03"),
         ("/billing-groups?side=sale", "Tagihan gabungan Lajur", "03"),
         ("/contracts", "Penagihan bertahap", "03"),
@@ -173,102 +113,17 @@ def layout(
         ("/scope", "Cakupan & tahap", "11"),
         ("/help", "Bantuan", "16"),
     ]
-    focus = f' tabindex="-1" autofocus id="{h(error_id)}"' if focus_error else ""
-    alerts = (f'<div class="alert error" role="alert"{focus}>{h(error)}</div>' if error else "") + (
+    alerts = (f'<div class="alert error" role="alert">{h(error)}</div>' if error else "") + (
         f'<div class="alert success" role="status">{h(notice)}</div>' if notice else ""
     )
     if actor:
-        active_url = (
-            sidebar_active_url(conn, nav, request_path, request_params or {}, current)
-            if request_path
-            else None
-        )
         nav = [item for item in nav if can_read(item[0])]
-        # Keep every existing destination and its permission check; grouping is
-        # presentation only. Less frequent destinations remain in Lanjutan.
-        groups = [
-            (
-                "Harian",
-                [
-                    "/",
-                    "/trade?side=sale&kind=invoice",
-                    "/trade?side=purchase",
-                    "/documents?kind=expense",
-                    "/bank",
-                ],
-            ),
-            (
-                "Dokumen & kontak",
-                [
-                    "/contacts",
-                    "/documents?kind=invoice",
-                    "/billing-groups?side=sale",
-                    "/contracts",
-                    "/commissions",
-                    "/claims",
-                ],
-            ),
-            ("Stok & aset", ["/inventory", "/products", "/variants", "/quotas", "/assets"]),
-            (
-                "Akuntansi & laporan",
-                [
-                    "/documents?kind=manual",
-                    "/reports",
-                    "/catalog",
-                    "/live-profit",
-                    "/periods",
-                    "/accounts",
-                    "/budgets",
-                    "/approvals",
-                ],
-            ),
-            ("Pengaturan", ["/settings", "/configuration", "/companies", "/company/users"]),
-        ]
-        labels = {"/": "Beranda", "/bank": "Kas & Bank"}
-        by_url = {url: (url, label, icon) for url, label, icon in nav}
-        assigned = {url for _, urls in groups for url in urls}
-        grouped = [(label, [by_url[url] for url in urls if url in by_url]) for label, urls in groups]
-        grouped.append(("Lanjutan", [item for item in nav if item[0] not in assigned]))
-
-        def nav_link(item: tuple[str, str, str]) -> str:
-            url, label, _ = item
-            active = url == active_url if request_path else current == label
-            return (
-                f'<a href="{h(url)}" {"aria-current=page" if active else ""}>{h(labels.get(url, label))}</a>'
-            )
-
-        def nav_group(label: str, items: list[tuple[str, str, str]]) -> str:
-            if not items:
-                return ""
-            links = "".join(nav_link(item) for item in items)
-            if label == "Harian":
-                return '<div class="nav-daily"><span class="nav-heading">Harian</span>' + links + "</div>"
-            active = any(item[0] == active_url if request_path else current == item[1] for item in items)
-            return (
-                '<details class="nav-group"'
-                + (" open" if active else "")
-                + "><summary>"
-                + h(label)
-                + "</summary><div>"
-                + links
-                + "</div></details>"
-            )
-
         home = "/" if can_read("/") else nav[0][0] if nav else None
         brand_content = '<span class="mark">L</span> lajur<span class="brand-dot">.</span>'
         brand = (
             '<a class="brand" href="' + h(home) + '">' + brand_content + "</a>"
             if home
             else '<div class="brand">' + brand_content + "</div>"
-        )
-        navigation = (
-            '<details class="mobile-menu" open><summary>Menu <span>'
-            + h(next((labels.get(item[0], item[1]) for item in nav if item[0] == active_url), "Navigasi"))
-            + '</span></summary><nav aria-label="Navigasi utama">'
-            + "".join(nav_group(label, items) for label, items in grouped)
-            + "</nav></details>"
-            if nav
-            else ""
         )
         sidebar = (
             '<aside class="sidebar">'
@@ -277,9 +132,12 @@ def layout(
             + h(company["name"])
             + "</strong>"
             + badge("Data sintetis", "mint")
-            + "</div>"
-            + navigation
-            + '<div class="sidebar-foot"><span class="status-dot"></span> Database perusahaan terisolasi<br><small>Lajur lokal · IDR</small></div></aside>'
+            + '</div><nav aria-label="Navigasi utama">'
+            + "".join(
+                f'<a href="{h(url)}" {"aria-current=page" if current == label else ""}><span aria-hidden="true">{index:02}</span>{h(label)}</a>'
+                for index, (url, label, _) in enumerate(nav, 1)
+            )
+            + '</nav><div class="sidebar-foot"><span class="status-dot"></span> Database perusahaan terisolasi<br><small>Lajur lokal · IDR</small></div></aside>'
         )
         header = f'<header class="topbar"><span class="crumb">Pembukuan <span>/</span> {h(title)}</span><div class="identity"><span class="avatar">{h(actor["name"][0])}</span><span>{h(actor["name"])}<small>{h(actor["role"])}</small></span><form method="post" action="/logout">{hidden(csrf)}<button class="text-button" type="submit">Keluar</button></form></div></header>'
         shell = (
@@ -296,7 +154,7 @@ def layout(
     return (
         '<!doctype html><html lang="id"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="color-scheme" content="light"><title>'
         + h(title)
-        + ' · Lajur</title><meta name="theme-color" content="#0f4744"><link rel="manifest" href="/static/manifest.webmanifest"><link rel="apple-touch-icon" href="/static/lajur-icon-180.png"><link rel="icon" href="/static/favicon.svg" type="image/svg+xml"><link rel="stylesheet" href="/static/app.css"><link rel="stylesheet" href="/static/layouts.css"><script src="/static/app.js" defer></script></head><body><a class="skip" href="#main">Lewati ke konten</a>'
+        + ' · Lajur</title><link rel="icon" href="/static/favicon.svg" type="image/svg+xml"><link rel="stylesheet" href="/static/app.css"><link rel="stylesheet" href="/static/layouts.css"><script src="/static/app.js" defer></script></head><body><a class="skip" href="#main">Lewati ke konten</a>'
         + shell
         + "</body></html>"
     )
@@ -318,7 +176,11 @@ def login(csrf: str) -> str:
             type_="password",
             extra='autocomplete="current-password" maxlength="256"',
         )
-        + '<button class="button primary wide" type="submit">Masuk ke Lajur <span>→</span></button></form></section>'
+        + '<button class="button primary wide" type="submit">Masuk ke Lajur <span>→</span></button></form><details class="demo-box"><summary>Akun demo peninjau</summary><p>Akses baca saja, tanpa hak posting atau pengaturan.</p><code>'
+        + DEMO_EMAIL
+        + "</code><br><code>"
+        + DEMO_PASSWORD
+        + '</code></details><p class="small">Akun pemilik dibuat acak saat inisialisasi. Lihat petunjuk di README lokal.</p></section>'
     )
 
 
@@ -429,25 +291,23 @@ def documents(
 ) -> str:
     params = {**(params or {}), **({"kind": kind} if kind else {})}
     page = history.page_records(conn, "documents", params)
-    names = {"invoice": "Histori tagihan", "expense": "Biaya", "manual": "Jurnal umum"}
+    names = {"invoice": "Tagihan penjualan", "expense": "Biaya", "manual": "Jurnal umum"}
     title = names.get(kind or "", "Seluruh dokumen")
     action = (
         link("/documents/new?" + urlencode({"kind": kind}), "+ Tambah " + title.lower(), "button primary")
         if kind in names and actor["role"] != "viewer" and can_write("/documents", {"kind": kind})
         else ""
     )
-    if kind == "manual" and actor["role"] != "viewer":
-        action += link("/manual-drafts", "Draf jurnal", "button secondary")
     if kind == "expense" and can_read("/expense-imports"):
         action += link("/expense-imports", "Impor sintetis", "button secondary")
     if kind == "invoice":
         action = (
             link("/trade/new?side=sale&kind=invoice", "+ Buat tagihan lengkap", "button primary")
-            if actor["role"] != "viewer" and can_write("/trade/new?side=sale&kind=invoice")
+            if actor["role"] != "viewer"
             else ""
         )
     subtitle = (
-        "Daftar ini menampilkan dokumen berjenis tagihan yang tercatat di Dokumen. Tagihan di Penjualan tampil pada daftar Penjualan tersendiri; periksa rincian pada setiap dokumen."
+        "Histori tagihan jasa/nonstok lama. Pembuatan tagihan lengkap memakai modul penjualan terpadu; pembayaran dan pembalik histori tetap tersedia."
         if kind == "invoice"
         else "Dokumen terposting dan pembalik disimpan bersama histori jurnalnya."
     )
@@ -524,8 +384,6 @@ def transaction_form(
     values: dict[str, Any] | None = None,
     *,
     actor: sqlite3.Row | None = None,
-    expense_error: bool = False,
-    manual_error: bool = False,
 ) -> str:
     data = values or {}
     today = date.today().isoformat()
@@ -536,15 +394,7 @@ def transaction_form(
         "Simpan akan memposting jurnal. Gunakan pembalik untuk mengoreksi transaksi terposting.",
     )
     encoding = ' enctype="multipart/form-data"' if kind == "expense" else ""
-    editor_class = "panel editor expense-editor" if kind == "expense" else "panel editor"
-    semantics = (
-        ' aria-label="Catat biaya" aria-describedby="expense-form-error"'
-        if kind == "expense" and expense_error
-        else ' aria-label="Buat jurnal umum" aria-describedby="manual-form-error"'
-        if kind == "manual" and manual_error
-        else ""
-    )
-    result += f'<form class="{editor_class}" method="post" action="/documents"{encoding}{semantics}>{hidden(csrf, data.get("key"))}<input type="hidden" name="kind" value="{kind}"><div class="form-grid">'
+    result += f'<form class="panel editor" method="post" action="/documents"{encoding}>{hidden(csrf, data.get("key"))}<input type="hidden" name="kind" value="{kind}"><div class="form-grid">'
     result += input_field("Tanggal transaksi", "date", data.get("date", today), "date")
     if kind == "invoice":
         result += input_field("Jatuh tempo", "due_date", data.get("due_date", today), "date")
@@ -584,7 +434,6 @@ def transaction_form(
                     "line_product_id",
                     options,
                     str(row.get("product_id", "")),
-                    text_scope="invoice",
                 )
                 result += input_field(
                     "Kuantitas",
@@ -636,12 +485,7 @@ def decimal_value(minor: int) -> str:
 
 
 def document_detail(
-    conn: sqlite3.Connection,
-    actor: sqlite3.Row,
-    csrf: str,
-    doc_id: str,
-    data: dict[str, Any] | None = None,
-    params: dict[str, str] | None = None,
+    conn: sqlite3.Connection, actor: sqlite3.Row, csrf: str, doc_id: str, data: dict[str, Any] | None = None
 ) -> str:
     data = data or {}
     doc = conn.execute(
@@ -659,21 +503,6 @@ def document_detail(
         doc["description"],
         link("/documents", "← Kembali ke dokumen", "button secondary"),
     )
-    # Resolve source from the company's actual unique ledger relationship,
-    # never from a caller-provided return URL or document ID.
-    source = conn.execute(
-        "SELECT id,number,side,kind FROM trade_documents WHERE ledger_document_id=? AND kind='invoice'",
-        (doc_id,),
-    ).fetchone()
-    if source and can_read("/trade/" + source["id"]):
-        from .trade_navigation import detail_query, list_context
-
-        context = list_context(conn, params or {}, source["side"], source["kind"], prefixed=True)
-        result += link(
-            "/trade/" + source["id"] + detail_query(context),
-            "← Kembali ke tagihan sumber",
-            "button secondary",
-        )
     if doc["kind"] == "expense":
         result += link("/documents/" + doc_id + "/print", "Cetak bukti Biaya", "button secondary")
     from .budgets import warning_notice
@@ -1197,10 +1026,6 @@ def master_form(conn: sqlite3.Connection, csrf: str, kind: str, values: dict[str
         )
     else:
         result += _product_tracking_fields(conn, data)
-        for field, label in (("sale_enabled", "Boleh dijual"), ("purchase_enabled", "Boleh dibeli")):
-            result += select(
-                label, "meta_" + field, [("1", "Ya"), ("0", "Tidak")], str(data.get("meta_" + field, "1"))
-            )
         result += input_field("Satuan", "unit", data.get("unit", "sesi"), extra='maxlength="30"')
         result += input_field(
             "Harga jual (IDR)", "price", data.get("price", "0"), "number", 'min="0" step="0.01"'
@@ -1461,7 +1286,7 @@ def settings(
                 "date",
                 required=False,
             )
-            + '</div><p class="muted">Kunci manual hanya dapat dimajukan melalui pengaturan ini. Untuk tutup tahun yang memenuhi syarat, gunakan Buka kembali tahun di Periode &amp; pembukaan; kunci sebelumnya akan dipulihkan. Pengecualian per peran belum tersedia.</p><button class="button primary" type="submit">Simpan pengaturan</button></form>'
+            + '</div><p class="muted">Tanggal kunci hanya dapat dimajukan. Pembukaan kembali dan pengecualian per peran belum tersedia.</p><button class="button primary" type="submit">Simpan pengaturan</button></form>'
         )
     else:
         result += (
@@ -1552,21 +1377,11 @@ def scope_view() -> str:
         link("/scope.csv", "Unduh matriks CSV", "button")
         + link("/help", "Panduan lokal", "button secondary"),
     )
-    overlay = matrix.get("acceptance_overlay_0_26") or {}
-    recorded_at = overlay.get("applied_at_utc") or matrix.get("generated_at_utc") or "tanggal tidak tersedia"
-    recorded_release = overlay.get("actual_release") or "versi tidak tersedia"
-    result += (
-        '<p class="alert info">Snapshot metadata cakupan: '
-        + h(recorded_at)
-        + " · rilis "
-        + h(recorded_release)
-        + ". Ini bukan status terkini otomatis; lihat bukti penerimaan terbaru secara terpisah.</p>"
-    )
     summary = [
         [h(labels.get(status, status)), h(count)] for status, count in sorted(matrix["status_counts"].items())
     ]
     result += '<section class="panel">' + table(["Status", "Halaman sumber"], summary) + "</section>"
-    result += '<section class="panel editor"><h2>Acceptance berdasarkan perilaku</h2><p>Route/menu dan suite modul yang lulus tidak otomatis menyelesaikan halaman sumber. Kriteria field/perilaku, tes, hash source yang tercatat dan sisa pekerjaan ditampilkan terpisah. Baseline yang berfungsi tetap parsial sampai acceptance tersebut ditinjau.</p><p>Data seluruhnya sintetis. Tidak ada koneksi Kledo, migrasi bisnis nyata, pengiriman email/WhatsApp, aktivasi pembayaran, atau meterai sah. Adapter offline/fake tidak dihitung sebagai integrasi live selesai.</p><p>FIFO OFF dan terkunci; Averaging lokal bukan bukti algoritme sumber identik. Tanggal konversi, pembanding dan jurnal tertua yang pernah terlihat tidak membuktikan sejarah sumber lengkap.</p></section>'
+    result += '<section class="panel editor"><h2>Acceptance berdasarkan perilaku</h2><p>Route/menu dan suite modul yang lulus tidak otomatis menyelesaikan halaman sumber. Kriteria field/perilaku, tes, hash source terkini dan sisa pekerjaan ditampilkan terpisah. Baseline yang berfungsi tetap parsial sampai acceptance tersebut ditinjau.</p><p>Data seluruhnya sintetis. Tidak ada koneksi Kledo, migrasi bisnis nyata, pengiriman email/WhatsApp, aktivasi pembayaran, atau meterai sah. Adapter offline/fake tidak dihitung sebagai integrasi live selesai.</p><p>FIFO OFF dan terkunci; Averaging lokal bukan bukti algoritme sumber identik. Tanggal konversi, pembanding dan jurnal tertua yang pernah terlihat tidak membuktikan sejarah sumber lengkap.</p></section>'
     groups: dict[str, list[Any]] = {}
     for row in matrix["rows"]:
         groups.setdefault(row["group"], []).append(row)
@@ -1581,7 +1396,7 @@ def scope_view() -> str:
                     title,
                     badge(labels.get(status, status), "mint" if status == "local_complete" else "neutral"),
                     h(leaf["implemented_behavior"])
-                    + '<p class="small">Kriteria snapshot: '
+                    + '<p class="small">Kriteria terkini: '
                     + h(leaf.get("criteria_passed", 0))
                     + "/"
                     + h(leaf.get("criteria_total", 0))

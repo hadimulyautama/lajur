@@ -204,9 +204,6 @@ def _lines(conn: sqlite3.Connection, side: str, data: dict[str, Any]) -> list[di
         if not product:
             raise ac.ValidationError("Produk tidak ditemukan.")
         configuration.assert_master_active(conn, "products", product["id"])
-        from .product_availability import require as require_product_side
-
-        require_product_side(conn, product["id"], side)
         quantity = inventory.parse_quantity(item.get("quantity"))
         price = ac.money(item.get("price"), positive=False)
         gross = _round(quantity * price, 1000)
@@ -678,14 +675,6 @@ def create_document(conn: sqlite3.Connection, actor: sqlite3.Row, data: dict[str
             "UPDATE trade_documents SET status=? WHERE id=?",
             ("posted" if kind in {"invoice", "delivery"} else "open", trade_id),
         )
-        if side == "purchase" and kind in {"invoice", "quote", "order"}:
-            from .purchase_price_defaults import apply_new_document
-
-            apply_new_document(conn, actor, trade_id)
-        if side == "sale" and kind in {"invoice", "quote", "order"}:
-            from .sale_price_defaults import apply_new_document as apply_sale_default
-
-            apply_sale_default(conn, actor, trade_id)
         if side == "purchase" and kind == "order":
             from .budgets import check_order
 
@@ -1298,7 +1287,6 @@ def create_refund(conn: sqlite3.Connection, actor: sqlite3.Row, data: dict[str, 
         description = ac.text(
             data.get("description") or f"Pengembalian dana {invoice['number']}", "Keterangan", 500
         )
-        bank = _settlement_bank(conn, data)
         ledger_id = ac.create_document(
             conn, actor, "manual", effective, description, amount, invoice["contact_id"]
         )
@@ -1317,7 +1305,7 @@ def create_refund(conn: sqlite3.Connection, actor: sqlite3.Row, data: dict[str, 
             amount,
             ledger_id,
             source_id=invoice["id"],
-            metadata={"refund": True, "bank_account_id": bank["id"], "bank_account": bank},
+            metadata={"refund": True},
         )
         sign = 1 if invoice["side"] == "sale" else -1
         journal = [
@@ -1328,7 +1316,7 @@ def create_refund(conn: sqlite3.Connection, actor: sqlite3.Row, data: dict[str, 
                 description,
             ),
             (
-                bank["id"],
+                ac.system_account(conn, "bank"),
                 amount if sign == -1 else 0,
                 amount if sign == 1 else 0,
                 description,
@@ -1463,7 +1451,7 @@ def _advance_capacity(conn: sqlite3.Connection, advance: sqlite3.Row, effective:
 
 def refund_advance(conn: sqlite3.Connection, actor: sqlite3.Row, data: dict[str, Any], key: str) -> str:
     require_role(actor)
-    if set(data) - {"advance_id", "date", "amount", "reason", "bank_account_id"}:
+    if set(data) - {"advance_id", "date", "amount", "reason"}:
         raise ac.ValidationError("Field refund DP tidak didukung.")
     with transaction(conn):
         if previous := ac.replay(conn, actor, "trade.advance_refund", key, data):
@@ -1491,7 +1479,6 @@ def refund_advance(conn: sqlite3.Connection, actor: sqlite3.Row, data: dict[str,
         ):
             raise ac.ValidationError("Refund melebihi DP belum terpakai atau mendahului histori alokasinya.")
         reason = ac.text(data.get("reason"), "Alasan refund DP", 500)
-        bank = _settlement_bank(conn, data)
         ledger = ac.create_document(conn, actor, "manual", effective, reason, amount, advance["contact_id"])
         identity = _insert(
             conn,
@@ -1508,14 +1495,14 @@ def refund_advance(conn: sqlite3.Connection, actor: sqlite3.Row, data: dict[str,
             amount,
             ledger,
             source_id=advance["id"],
-            metadata={"advance_refund": True, "bank_account_id": bank["id"], "bank_account": bank},
+            metadata={"advance_refund": True},
         )
         role = "customer_advance" if advance["side"] == "sale" else "supplier_advance"
         control = contact_controls.document_control(conn, advance["id"], role)
         sign = 1 if advance["side"] == "sale" else -1
         journal: list[tuple[str, int, int, str]] = []
         _signed(journal, control, sign * amount, reason)
-        _signed(journal, bank["id"], -sign * amount, reason)
+        _signed(journal, ac.system_account(conn, "bank"), -sign * amount, reason)
         contact_controls.save_entry(conn, identity, control, role, sign * amount, advance["id"])
         ac.post(conn, ledger, journal)
         conn.execute("INSERT INTO trade_advance_refunds VALUES(?,?,?)", (advance["id"], identity, amount))

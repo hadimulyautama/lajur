@@ -115,18 +115,6 @@ def save_comparatives(conn: sqlite3.Connection, actor: sqlite3.Row, data: dict[s
         period_end = ac.iso_date(data.get("period_end"))
         if period_end > date.today().isoformat():
             raise ac.ValidationError("Periode pembanding tidak boleh di masa depan.")
-        # The legacy table is also an imported-evidence target. Replacing its
-        # source-linked rows would orphan immutable source_mappings and erase
-        # the reconciled balance. Local revisions must not re-author that archive.
-        if conn.execute(
-            "SELECT 1 FROM historical_comparatives "
-            "WHERE period_end=? AND source_record_id IS NOT NULL LIMIT 1",
-            (period_end,),
-        ).fetchone():
-            raise ac.ValidationError(
-                "Periode ini memiliki pembanding bertaut arsip sumber; "
-                "revisi manual tidak boleh menimpa bukti impor."
-            )
         complete_value = data.get("complete", True)
         if not isinstance(complete_value, (bool, str, int)) or complete_value not in {
             True,

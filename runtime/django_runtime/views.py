@@ -3,10 +3,8 @@ from __future__ import annotations
 import hashlib
 import io
 import json
-import logging
 import os
 import secrets
-import sys
 import time
 from datetime import timedelta
 from pathlib import Path
@@ -35,6 +33,7 @@ from lajur import __version__, security
 from lajur import accounting as ac
 from lajur.db import now
 from lajur.db import transaction as ledger_transaction
+from lajur.seed import DEMO_EMAIL, DEMO_PASSWORD
 from lajur.tenancy import MODULES, required_modules
 from lajur.web import Application
 
@@ -77,7 +76,7 @@ def csrf_failure(request, reason=""):
     return _native(
         request,
         "notice",
-        {"title": "Formulir tidak bisa dikirim", "message": "Periksa perusahaan aktif, lalu buka kembali formulir dan coba lagi. Permintaan ini tidak diproses.", "landing_url": "/companies"},
+        {"title": "Form ditolak", "message": "Muat ulang halaman dan kirim kembali melalui form lokal."},
         403,
     )
 
@@ -105,18 +104,11 @@ def login_view(request):
         else:
             with transaction.atomic():
                 user = auth.authenticate(request, email=email, password=password)
-                hosted_member = None
-                if user and getattr(settings, 'LAJUR_HOSTED_ACCESS_ENFORCED', False):
-                    from .hosted_gate_candidate_nov16 import allowed_memberships
-                    allowed = allowed_memberships(user)
-                    hosted_member = allowed[0] if allowed else None
-                    if hosted_member is None:
-                        user = None
                 if user:
                     # Native login stores Django's auth hash in its native session. A concurrent
                     # password reset changes that hash and invalidates old sessions on next request.
                     auth.login(request, user)
-                    member = hosted_member if getattr(settings, 'LAJUR_HOSTED_ACCESS_ENFORCED', False) else (
+                    member = (
                         Membership.objects.filter(
                             user=user,
                             active=True,
@@ -142,6 +134,8 @@ def login_view(request):
             "title": "Masuk",
             "error": error,
             "email": request.POST.get("email", ""),
+            "demo_email": DEMO_EMAIL,
+            "demo_password": DEMO_PASSWORD,
         },
         status,
     )
@@ -163,9 +157,6 @@ def _companies_page(request, error="", key=None, name="", status=200):
         .select_related("company", "role")
         .order_by("company__name")
     )
-    if getattr(settings, 'LAJUR_HOSTED_ACCESS_ENFORCED', False):
-        from .hosted_gate_candidate_nov16 import allowed_memberships
-        members = allowed_memberships(request.user)
     for member in members:
         member.selected = str(member.company_id) == request.session.get("active_company")
     return _native(
@@ -253,9 +244,6 @@ def _authorize(member, module, write=False):
 
 def _gate(request, initial):
     def authorize_domain(ledger, method, path, params, values):
-        from hosted_feature_guard import restricted_path
-        if restricted_path(path):
-            raise security.AccessDenied("Fitur belum tersedia.")
         member = (
             Membership.objects.select_related("role", "company", "user")
             .filter(
@@ -304,8 +292,6 @@ def _gate(request, initial):
             ).fetchone()
         if own_request:
             command = json.loads(own_request[0])
-            if restricted_path(command.get("path")):
-                raise security.AccessDenied("Fitur belum tersedia.")
             original_fields = command.get("fields", {})
             original_values = {name: items[0] for name, items in original_fields.items() if items}
             original_values["_columns"] = {
@@ -496,9 +482,6 @@ def profile_view(request):
         .select_related("company", "role")
         .order_by("company__name")
     )
-    if getattr(settings, 'LAJUR_HOSTED_ACCESS_ENFORCED', False):
-        from .hosted_gate_candidate_nov16 import allowed_memberships
-        members = allowed_memberships(request.user)
     return _native(
         request, "profile", {"title": "Profil saya", "current_page": "profile", "memberships": members}
     )
@@ -538,9 +521,6 @@ def password_view(request):
 
 @require_GET
 def health_view(request):
-    if getattr(settings, 'LAJUR_HOSTED_ACCESS_ENFORCED', False):
-        from .hosted_readiness_candidate_nov16 import readiness_response
-        return readiness_response()
     identity_pg = settings.DATABASES["default"]["ENGINE"].endswith("postgresql")
     ready = True
     try:
@@ -600,10 +580,6 @@ def static_view(request, name):
         "layouts.css",
         "live-profit.js",
         "favicon.svg",
-        "manifest.webmanifest",
-        "lajur-icon-180.png",
-        "lajur-icon-192.png",
-        "lajur-icon-512.png",
         "billing-print.css",
         "expense-print.css",
         "bank-print.css",
@@ -620,10 +596,6 @@ def static_view(request, name):
         "app.js": "application/javascript",
         "live-profit.js": "application/javascript",
         "favicon.svg": "image/svg+xml",
-        "manifest.webmanifest": "application/manifest+json",
-        "lajur-icon-180.png": "image/png",
-        "lajur-icon-192.png": "image/png",
-        "lajur-icon-512.png": "image/png",
     }[name]
     return HttpResponse((Path(settings.BASE_DIR) / "lajur/static" / name).read_bytes(), content_type=mime)
 
@@ -647,173 +619,78 @@ def domain_bridge(request, path=""):
         return HttpResponseForbidden("Perusahaan ditentukan oleh sesi, bukan parameter URL.")
     if request.method == "POST" and not getattr(request, "csrf_processing_done", False):
         return HttpResponseForbidden("Permintaan belum diverifikasi native CSRF.")
-    # Narrow review-only GET route; never fall back to the write bridge.
-    if request.method == 'GET' and request.path.startswith('/contract-stages/') and request.path.endswith('/receive'):
-        from .dp_readonly_route import dp_readonly_response
-        return dp_readonly_response(request)
     token = secrets.token_urlsafe(32)
     csrf = get_token(request)
     conn = None
-    response = None
-    outcome_unknown = False
-    standalone = False
-    rejected_backend = False
-    from lajur.shared_ledger_scoped import CommitOutcomeUnknown, SharedLedgerDenied
     try:
         conn = open_ledger(member.company)
-        from lajur.shared_ledger_scoped import AuthorityFencedConnection
-        from .standalone_manual_fence_review import StandaloneManualFence
-        standalone = (type(conn) is AuthorityFencedConnection and
-                      type(getattr(conn, '_authority_fence', None)) is StandaloneManualFence)
-        if getattr(settings,'LAJUR_CANONICAL_MANUAL_PROFILE',False) and not standalone:
-            rejected_backend = True
-            raise security.AccessDenied('Akses transaksi tidak tersedia.')
-        from contextlib import ExitStack
-        with ExitStack() as bridge_stack:
-            if standalone:
-                bridge_stack.enter_context(ledger_transaction(conn))
-                from .standalone_manual_bridge import validate_locked
-                from lajur.standalone_bridge_context import server_scope
-                actor = validate_locked(conn, request, member)
-                bridge_stack.enter_context(server_scope(conn, actor, str(member.company_id), csrf))
-            else:
-                with ledger_transaction(conn):
-                    conn.execute(
-                        """INSERT INTO users(id,email,name,password_hash,role,active,created_at) VALUES(?,?,?,'django-auth-only',?,1,?)
-                        ON CONFLICT(id) DO UPDATE SET email=excluded.email,name=excluded.name,role=excluded.role,active=1""",
-                        (
-                            str(request.user.id),
-                            request.user.email,
-                            request.user.name,
-                            member.role.base_role,
-                            request.user.date_joined.isoformat(),
-                        ),
-                    )
-                    conn.execute(
-                        "INSERT INTO sessions VALUES(?,?,?,?,?)",
-                        (security.digest(token), str(request.user.id), csrf, int(time.time()) + 300, now()),
-                    )
-            env = dict(request.META)
-            env.update(
-                {
-                    "REQUEST_METHOD": request.method,
-                    "PATH_INFO": request.path,
-                    "QUERY_STRING": request.META.get("QUERY_STRING", ""),
-                    "wsgi.input": io.BytesIO(request.body),
-                    "CONTENT_LENGTH": str(len(request.body)),
-                    "HTTP_COOKIE": "" if standalone else "lajur_session=" + token,
-                    "HTTP_HOST": f"127.0.0.1:{request.get_port()}",
-                    "lajur.framework_verified": True,
-                    "lajur.authorize": _gate(request, member),
-                    "lajur.connection_factory": lambda: conn,
-                    "lajur.connection_owned": False,
-                }
+        with ledger_transaction(conn):
+            conn.execute(
+                """INSERT INTO users(id,email,name,password_hash,role,active,created_at) VALUES(?,?,?,'django-auth-only',?,1,?)
+                ON CONFLICT(id) DO UPDATE SET email=excluded.email,name=excluded.name,role=excluded.role,active=1""",
+                (
+                    str(request.user.id),
+                    request.user.email,
+                    request.user.name,
+                    member.role.base_role,
+                    request.user.date_joined.isoformat(),
+                ),
             )
-            captured: dict[str, Any] = {}
-
-            def start_response(status, headers):
-                captured["status"] = int(status.split()[0])
-                captured["headers"] = headers
-
-            application = Application(
-                Path(settings.LAJUR_STATE_DIR) / member.company.storage_key, int(request.get_port())
+            conn.execute(
+                "INSERT INTO sessions VALUES(?,?,?,?,?)",
+                (security.digest(token), str(request.user.id), csrf, int(time.time()) + 300, now()),
             )
-            from .approval_gateway import native_gateway, standalone_manual_gateway_review
-
-            # This candidate's manual-only route uses the ledger transaction fence.
-            # The gateway independently validates kind, CSRF, binding and fence;
-            # unsupported requests keep the legacy path and boundary denies them.
-            gateway = (standalone_manual_gateway_review
-                       if request.method == 'POST' and request.path == '/documents'
-                       else native_gateway)
-            with gateway(conn, member.company, application, request, _gate):
-                body = application(env, start_response)
-            if standalone and not isinstance(body, (list, tuple)):
-                raise security.AccessDenied('Akses transaksi tidak tersedia.')
-            headers = {
-                key: value
-                for key, value in captured["headers"]
-                if key.lower() not in {"set-cookie", "content-length"}
+        env = dict(request.META)
+        env.update(
+            {
+                "REQUEST_METHOD": request.method,
+                "PATH_INFO": request.path,
+                "QUERY_STRING": request.META.get("QUERY_STRING", ""),
+                "wsgi.input": io.BytesIO(request.body),
+                "CONTENT_LENGTH": str(len(request.body)),
+                "HTTP_COOKIE": "lajur_session=" + token,
+                "HTTP_HOST": f"127.0.0.1:{request.get_port()}",
+                "lajur.framework_verified": True,
+                "lajur.authorize": _gate(request, member),
+                "lajur.connection_factory": lambda: conn,
+                "lajur.connection_owned": False,
             }
-            content_type = headers.pop("Content-Type", "text/html; charset=utf-8")
-            if content_type.startswith("text/html"):
-                response = HttpResponse(
-                    b"".join(body), status=captured["status"], content_type=content_type, headers=headers
-                )
-            else:
-                response = StreamingHttpResponse(
-                    body, status=captured["status"], content_type=content_type, headers=headers
-                )
-        if standalone:
-            # A journal may have committed just as access was revoked. Recheck
-            # under a fresh lock before returning a potentially revealing result.
-            try:
-                with ledger_transaction(conn):
-                    conn._verify_binding()
-            except SharedLedgerDenied:
-                if request.method == 'POST' and response.status_code == 303:
-                    response = HttpResponse(status=409)
-                    from .session_cleanup import hide_result_after_denied_cleanup
-                    hide_result_after_denied_cleanup(response)
-                    return response
-                raise
-        return response
-    except CommitOutcomeUnknown:
-        # A generic result gives no document or amount and forbids replay; no
-        # DB cleanup may run on the connection whose COMMIT is unknown.
-        outcome_unknown = True
-        logging.getLogger('lajur').warning('ledger_commit_outcome_unknown_response')
-        response = HttpResponse(status=409)
-        from .session_cleanup import hide_result_after_denied_cleanup
-        hide_result_after_denied_cleanup(response)
+        )
+        captured: dict[str, Any] = {}
+
+        def start_response(status, headers):
+            captured["status"] = int(status.split()[0])
+            captured["headers"] = headers
+
+        application = Application(
+            Path(settings.LAJUR_STATE_DIR) / member.company.storage_key, int(request.get_port())
+        )
+        from .approval_gateway import native_gateway
+
+        with native_gateway(conn, member.company, application, request, _gate):
+            body = application(env, start_response)
+        headers = {
+            key: value
+            for key, value in captured["headers"]
+            if key.lower() not in {"set-cookie", "content-length"}
+        }
+        content_type = headers.pop("Content-Type", "text/html; charset=utf-8")
+        if content_type.startswith("text/html"):
+            response = HttpResponse(
+                b"".join(body), status=captured["status"], content_type=content_type, headers=headers
+            )
+        else:
+            response = StreamingHttpResponse(
+                body, status=captured["status"], content_type=content_type, headers=headers
+            )
         return response
     except security.AccessDenied as exc:
-        response = HttpResponseForbidden(str(exc))
-        return response
-    except SharedLedgerDenied:
-        # Narrow review-only manual fence: do not expose backend failure or
-        # convert unknown COMMIT (handled above) into a retryable denial.
-        from .standalone_manual_fence_review import StandaloneManualFence
-        if (request.method != 'POST' or request.path != '/documents'
-            or request.POST.getlist('kind') != ['manual'] or conn is None
-            or type(getattr(conn, '_authority_fence', None)) is not StandaloneManualFence):
-            raise
-        response = HttpResponseForbidden('Akses transaksi tidak tersedia.')
-        return response
+        return HttpResponseForbidden(str(exc))
     finally:
         if conn is not None:
-            primary_error = sys.exc_info()[1]
             try:
-                if rejected_backend:
-                    # No temporary ledger session was created on this path.
-                    # Never run legacy session cleanup against an unsupported backend.
-                    if conn.in_transaction:
-                        conn.rollback()
-                elif outcome_unknown or isinstance(primary_error, CommitOutcomeUnknown):
-                    # Connection outcome is unknown; do not issue another DB
-                    # command or mask it with a cleanup exception.
-                    logging.getLogger('lajur').warning('ledger_session_cleanup_deferred_commit_unknown')
-                elif standalone:
-                    # Django owns the session; no temporary ledger session exists.
-                    if conn.in_transaction:
-                        conn.rollback()
-                else:
-                    try:
-                        if conn.in_transaction:
-                            conn.rollback()
-                        from .session_cleanup import clear_ledger_session
-                        clear_ledger_session(conn, security.digest(token))
-                    except (SharedLedgerDenied, CommitOutcomeUnknown) as cleanup_error:
-                        # Preserve any primary exception; never retry uncertain
-                        # cleanup or expose a formerly authorized response.
-                        marker=('ledger_session_cleanup_commit_unknown' if isinstance(cleanup_error,CommitOutcomeUnknown)
-                                else ('ledger_session_cleanup_denied_after_response' if primary_error is None and response is not None
-                                      else 'ledger_session_cleanup_denied_during_failure'))
-                        logging.getLogger('lajur').warning(marker)
-                        if primary_error is None and response is not None:
-                            from .session_cleanup import hide_result_after_denied_cleanup
-                            hide_result_after_denied_cleanup(response)
-                        elif primary_error is None:
-                            raise
+                if conn.in_transaction:
+                    conn.rollback()
+                conn.execute("DELETE FROM sessions WHERE token_hash=?", (security.digest(token),))
             finally:
                 conn.close()

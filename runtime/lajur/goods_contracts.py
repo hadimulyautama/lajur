@@ -23,44 +23,6 @@ def _fields(data: dict[str, Any], allowed: set[str]) -> None:
             raise ac.ValidationError("Field kontrak barang harus teks; nominal boleh integer presisi.")
 
 
-def order_eligible(conn: sqlite3.Connection, identity: str) -> bool:
-    """Read-only navigation hint; create() remains the authoritative guard."""
-    try:
-        source = trade.get_document(conn, identity)
-        if (
-            source["side"] != "sale"
-            or source["kind"] != "order"
-            or source["status"] not in {"open", "accepted"}
-            or not source["lines"]
-            or source["shipping_minor"]
-            or source["withholding_minor"]
-            or sum(line["net_minor"] for line in source["lines"]) <= 0
-        ):
-            return False
-        if conn.execute("SELECT 1 FROM goods_contracts WHERE order_id=?", (identity,)).fetchone():
-            return False
-        if (
-            conn.execute(
-                "SELECT 1 FROM trade_documents WHERE source_id=? AND status NOT IN('cancelled','void','rejected')",
-                (identity,),
-            ).fetchone()
-            or conn.execute(
-                "SELECT 1 FROM trade_line_links k JOIN trade_lines a ON a.id=k.source_line_id JOIN trade_lines b ON b.id=k.target_line_id JOIN trade_documents d ON d.id=b.trade_document_id WHERE a.trade_document_id=? AND d.status NOT IN('cancelled','void','rejected')",
-                (identity,),
-            ).fetchone()
-        ):
-            return False
-        trade._contact(conn, source["contact_id"], "sale")
-        return all(
-            configuration.master_is_active(conn, "products", line["product_id"])
-            and inventory.is_stock(conn, line["product_id"])
-            and not inventory.is_bundle(conn, line["product_id"])
-            for line in source["lines"]
-        )
-    except ac.ValidationError:
-        return False
-
-
 def get(conn: sqlite3.Connection, identity: str) -> dict[str, Any]:
     row = conn.execute("SELECT * FROM goods_contracts WHERE id=?", (identity,)).fetchone()
     if not row:

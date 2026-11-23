@@ -13,7 +13,7 @@ from decimal import ROUND_HALF_UP, Decimal
 from typing import Any
 
 from . import accounting as ac
-from . import commerce_policy, configuration, enhancements, expense_policy
+from . import banking, commerce_policy, configuration, enhancements, expense_policy
 from .db import audit, now, transaction, uid
 from .security import require_role
 
@@ -97,9 +97,9 @@ def create(conn: sqlite3.Connection, actor: sqlite3.Row, data: dict[str, Any], k
         if mode == "direct":
             if "bank_account_id" in data and not data["bank_account_id"]:
                 raise ac.ValidationError("Pilih rekening untuk pembayaran langsung.")
-            from .trade import _settlement_bank
-
-            bank_id = _settlement_bank(conn, data)["id"]
+            bank_id = banking._bank(
+                conn, str(data.get("bank_account_id") or ac.system_account(conn, "bank"))
+            )["id"]
             settlement = bank_id
         else:
             settlement = enhancements._liability(conn, "deferred")

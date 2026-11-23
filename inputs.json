@@ -7,7 +7,7 @@
   "platform": "linux/amd64",
   "restore_proven": false,
   "server_lock_sha256": "0627d9aaba73b2b68a6a1ba798e1c63618d14ae9587379c6eeb4d97161d79fcc",
-  "source_manifest_sha256": "ad56d0d1c643596c9d3f17d4eed8dd994835d0665d79e12879905387e019d8a7",
+  "source_manifest_sha256": "7de7e758b48eb754891ca31ccd6197986453ccbcd71ac58c28745e3239a6e0aa",
   "wheels": [
     {
       "filename": "asgiref-3.13.0-py3-none-any.whl",

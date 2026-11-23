@@ -48,7 +48,7 @@ def _new(
     selected = _selected(conn, params)
     selected_ids = [row["id"] for row in selected]
     title = "Buat tagihan gabungan"
-    html = v.page_heading("TAMBAHAN LAJUR / KONSOLIDASI", title, WARNING)
+    html = v.page_heading("TAMBAHAN LAJUR / KONSOLIDASI", title, WARNING) + ui.notice(error)
     contacts = ui.options(conn, "contacts", "WHERE kind=?", ("customer" if side == "sale" else "vendor",))
     html += (
         '<form class="panel editor" method="get"><input type="hidden" name="intent" value="'
@@ -132,14 +132,8 @@ def _new(
         + ui.entry("Keterangan", "description", data, "Tagihan gabungan")
         + "</div>"
     )
-    html += ui.notice(
-        error, focus_error=True, focus_kind="combined", error_id="combined-form-error" if error else ""
-    )
-    semantics = ' aria-label="Konfirmasi konsolidasi" aria-describedby="combined-form-error"' if error else ""
     html += (
-        '<form class="panel editor combined-editor" method="post" action="/billing-groups/new"'
-        + semantics
-        + "><h2>3. Konfirmasi snapshot</h2><p>Konsolidasi tidak memposting jurnal baru.</p>"
+        '<form class="panel editor" method="post" action="/billing-groups/new"><h2>3. Konfirmasi snapshot</h2><p>Konsolidasi tidak memposting jurnal baru.</p>'
         + v.hidden(csrf, str(data.get("key", "")))
         + fields
         + '<div class="form-actions">'
@@ -181,13 +175,7 @@ def _detail(
         + ac.amount_display(item["open_minor"])
         + "</dd><dt>Saldo kredit invoice asal</dt><dd>"
         + ac.amount_display(item["credit_minor"])
-        + "</dd></dl><p>"
-        + v.h(
-            "Posisi per tanggal " + item["as_of"] + ". Saldo dan status pembayaran mengikuti tanggal ini."
-            if params.get("as_of")
-            else "Saldo kini mencakup seluruh dokumen yang sudah terposting. Untuk posisi per tanggal gunakan filter as-of."
-        )
-        + '</p><form method="get">'
+        + '</dd></dl><p>Saldo kini mencakup seluruh dokumen yang sudah terposting. Untuk posisi per tanggal gunakan filter as-of.</p><form method="get">'
         + ui.entry("Posisi per tanggal (opsional)", "as_of", params, type_="date", required=False)
         + '<button class="button secondary">Tampilkan posisi per tanggal</button></form></section>'
     )
@@ -208,7 +196,7 @@ def _detail(
     )
     html += ui.panel(
         "Pembayaran melalui konsolidasi",
-        ["Pembayaran", "Tanggal", "Nominal", "Status pada posisi tampilan"],
+        ["Pembayaran", "Tanggal", "Nominal", "Status"],
         [
             [
                 v.link("/trade/" + row["id"], row["number"]),
@@ -399,11 +387,6 @@ def dispatch(
                         "description": values.get("description"),
                         "allocations": allocations,
                         "expected_balance_hash": values.get("expected_balance_hash"),
-                        **(
-                            {"bank_account_id": values["bank_account_id"]}
-                            if "bank_account_id" in values
-                            else {}
-                        ),
                     },
                     str(values.get("key", "")),
                 )
@@ -428,13 +411,6 @@ def dispatch(
         fields += ui.entry("Alasan pembatalan konsolidasi", "reason", data)
     else:
         fields += ui.entry("Keterangan pembayaran", "description", data, "Pembayaran " + item["number"])
-        fields += ui.choose(
-            "Rekening kas / bank",
-            "bank_account_id",
-            ui._bank_options(conn),
-            data,
-            ac.system_account(conn, "bank"),
-        )
         fields += (
             '<input type="hidden" name="expected_balance_hash" value="'
             + v.h(values.get("expected_balance_hash", item["balance_hash"]))

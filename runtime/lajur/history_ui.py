@@ -11,7 +11,7 @@ from typing import Any
 from urllib.parse import urlencode
 
 from . import accounting as ac
-from . import business_policy, configuration, history, product_search
+from . import business_policy, configuration, history
 from . import operations_ui as ui
 from . import views as v
 from .db import now, transaction
@@ -52,7 +52,6 @@ def profit_snapshot(conn: sqlite3.Connection, params: dict[str, str]) -> dict[st
     totals = {"revenue": revenue, "expense": expense, "profit": revenue - expense}
     return {
         "company": company,
-        "context": product_search.company_tag(conn),
         "start": start,
         "end": end,
         "updated_utc": now(),
@@ -82,10 +81,8 @@ def _live(conn: sqlite3.Connection, params: dict[str, str]) -> ui.UIResult:
         + '<button class="button primary" type="submit">Terapkan periode</button></form>'
     )
     content += (
-        '<section data-live-profit data-context="'
-        + v.h(snapshot["context"])
-        + '" data-endpoint="'
-        + v.h("/live-profit/data?" + urlencode({**filters, "context": snapshot["context"]}))
+        '<section data-live-profit data-endpoint="'
+        + v.h("/live-profit/data?" + urlencode(filters))
         + '"><div class="form-actions"><button class="button secondary" type="button" data-live-refresh>Perbarui sekarang</button><button class="button secondary" type="button" data-live-pause aria-pressed="false">Jeda otomatis</button><span role="status" aria-live="polite" data-live-status>Diperbarui UTC '
         + v.h(snapshot["updated_utc"])
         + ' · otomatis setiap 30 detik</span></div><div class="metrics">'
@@ -458,14 +455,7 @@ def dispatch(
             content_type="text/csv; charset=utf-8",
             headers=[("Content-Disposition", 'attachment; filename="lajur-history-' + kind + '.csv"')],
         )
-    if path.endswith("/data"):
-        if any(key in params for key in {"company_id", "tenant_id", "database", "db_path"}):
-            raise ac.ValidationError("Perusahaan mengikuti sesi yang diotorisasi.")
-        if params.get("context") != product_search.company_tag(conn):
-            raise AccessDenied("Perusahaan aktif telah berubah. Muat ulang halaman.")
-        snapshot = profit_snapshot(conn, params)
-    else:
-        snapshot = None
+    snapshot = profit_snapshot(conn, params) if path.endswith("/data") else None
     if snapshot is not None:
         return ui.UIResult(
             body=json.dumps(snapshot, ensure_ascii=False).encode(),

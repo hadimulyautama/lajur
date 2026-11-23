@@ -18,7 +18,6 @@ from urllib.parse import urlencode
 from . import accounting as ac
 from . import history
 from . import views as v
-from .asset_action_status import depreciation_unavailable_reason
 from .db import transaction
 from .product_profiles import default_purchase_minor
 from .security import require_role
@@ -117,29 +116,8 @@ def area(label: str, name: str, data: dict[str, Any], default: str = "", require
     return f'<label>{v.h(label)}<textarea name="{v.h(name)}" rows="12" {"required" if required else ""}>{v.h(data.get(name, default))}</textarea></label>'
 
 
-def notice(
-    error: str = "", *, focus_error: bool = False, focus_kind: str = "approval", error_id: str = ""
-) -> str:
-    if not error:
-        return ""
-    focus = ""
-    classes = "alert error"
-    if focus_error:
-        if focus_kind == "payment":
-            focus = ' data-payment-error tabindex="-1" autofocus'
-        elif focus_kind == "combined":
-            focus = ' data-combined-error tabindex="-1" autofocus'
-        elif focus_kind == "stage":
-            focus = ' data-stage-error tabindex="-1" autofocus'
-        elif focus_kind == "budget":
-            focus = ' data-budget-error tabindex="-1" autofocus'
-        elif focus_kind == "trade":
-            focus = ' tabindex="-1" autofocus'
-            classes += " trade-error"
-        else:
-            focus = ' tabindex="-1" autofocus data-approval-error'
-    identity = f' id="{v.h(error_id)}"' if error_id else ""
-    return f'<div class="{classes}" role="alert"{focus}{identity}>{v.h(error)}</div>'
+def notice(error: str = "") -> str:
+    return f'<div class="alert error" role="alert">{v.h(error)}</div>' if error else ""
 
 
 def form(
@@ -153,43 +131,10 @@ def form(
     submit: str = "Simpan",
     error: str = "",
     multipart: bool = False,
-    focus_error: bool = False,
-    form_class: str = "panel editor",
 ) -> UIResult:
-    payment = focus_error and (
-        action in {"/trade/payment", "/trade/advance"} or action.endswith(("/payment", "/apply"))
-    )
-    approval = "approval-editor" in form_class.split()
-    budget = "budget-editor" in form_class.split()
-    stage = "stage-editor" in form_class.split()
-    advance_error = bool(error) and focus_error and action == "/trade/advance"
-    stage_error = bool(error) and focus_error and stage
-    kind = (
-        "approval"
-        if approval
-        else ("budget" if budget else ("stage" if stage else ("payment" if payment else "trade")))
-    )
-    html = v.page_heading("RUANG OPERASIONAL", title, subtitle) + notice(
-        error,
-        focus_error=focus_error,
-        focus_kind=kind,
-        error_id="advance-form-error" if advance_error else "stage-form-error" if stage_error else "",
-    )
+    html = v.page_heading("RUANG OPERASIONAL", title, subtitle) + notice(error)
     encoding = 'enctype="multipart/form-data"' if multipart else ""
-    editor_class = (
-        form_class
-        if approval or budget or stage or not focus_error
-        else ("panel editor payment-editor" if payment else "panel editor trade-editor")
-    )
-    semantics = (
-        ' aria-label="Uang muka" aria-describedby="advance-form-error"'
-        if advance_error
-        else ' aria-label="Rencanakan tahap" aria-describedby="stage-form-error"'
-        if stage_error
-        else ""
-    )
-    html += f'<form class="{v.h(editor_class)}" method="post" action="{v.h(action)}" {encoding}{semantics}>'
-
+    html += f'<form class="panel editor" method="post" action="{v.h(action)}" {encoding}>'
     editable = can_write(action, data)
     if not editable:
         html += '<p class="alert" role="status">Peran perusahaan Anda hanya dapat membaca formulir ini.</p><fieldset disabled>'
@@ -400,20 +345,11 @@ def _inventory_form(
             entry("Kode gudang", "code", data)
             + entry("Nama gudang", "name", data)
             + entry("Alamat (opsional)", "address", data, required=False)
-            + area("Deskripsi gudang (opsional)", "description", data, required=False).replace(
-                'rows="12"', 'rows="4" maxlength="2000"'
-            )
         )
         submit, cancel = "Simpan gudang", "/inventory"
     elif action.startswith("/warehouses/"):
         title = "Tambah rak"
-        fields += (
-            entry("Kode rak", "code", data)
-            + entry("Nama rak", "name", data)
-            + area("Keterangan (opsional)", "description", data, required=False).replace(
-                'rows="12"', 'rows="4" maxlength="2000"'
-            )
-        )
+        fields += entry("Kode rak", "code", data) + entry("Nama rak", "name", data)
         submit, cancel = "Simpan rak", action.rsplit("/", 1)[0]
     elif action == "/inventory/new":
         title = "Lacak inventori produk"
@@ -500,12 +436,6 @@ def _warehouse_detail(conn: sqlite3.Connection, actor: sqlite3.Row, warehouse_id
         warehouse["name"],
         warehouse["address"],
         v.link("/inventory", "← Inventori", "button secondary"),
-    )
-    description = module("inventory").warehouse_description(conn, warehouse_id)
-    html += (
-        '<section class="panel"><h2>Deskripsi gudang</h2><p>'
-        + v.h(description or "Belum diisi").replace("\n", "<br>")
-        + "</p></section>"
     )
     html += action_link("/warehouses/" + warehouse_id + "/edit", "Ubah gudang", actor)
     rows = conn.execute(
@@ -862,15 +792,6 @@ def _production_form(
             + entry("Kuantitas hasil", "to_quantity", data, "", "number", extra='min="0.001" step="0.001"')
             + entry("Keterangan", "description", data)
         )
-        required = module("business_policy").settings(conn, "product")["values"]["require_conversion_tag"]
-        fields += (
-            "<p>Tag konversi disimpan sebagai snapshot; perubahan nama atau arsip tag tidak mengubah histori. "
-            + ("Minimal satu tag aktif wajib dipilih." if required else "Tag bersifat opsional.")
-            + "</p>"
-        )
-        fields += _tag_fields(conn, data, data.get("tag_ids")).replace(
-            "Tag (opsional)", "Tag konversi (wajib)" if required else "Tag konversi (opsional)"
-        )
     elif path == "/inventory/plans/new":
         title, submit, cancel = "Rencana produksi baru", "Simpan rencana", "/inventory/plans"
         fields += (
@@ -927,34 +848,15 @@ def _inventory_settings_form(
 ) -> UIResult:
     fields = '<div class="form-grid">'
     if path.startswith("/warehouses/"):
-        try:
-            old, settings_version = module("inventory").warehouse_settings_snapshot(conn, record_id)
-        except ac.ValidationError:
-            raise LookupError() from None
-        defaults = {
-            **old,
-            "active": str(old["active"]),
-            "expected_settings_version": settings_version,
-            **data,
-        }
-        version = (
-            data.get("expected_settings_version", "") if error else defaults["expected_settings_version"]
-        )
-        fields += '<input type="hidden" name="expected_settings_version" value="' + v.h(version) + '">'
-        if error:
-            fields += (
-                '<p><a href="'
-                + v.h(path)
-                + '">Muat ulang pengaturan terbaru</a> sebelum mengulang simpan.</p>'
-            )
+        old = conn.execute("SELECT * FROM inventory_warehouses WHERE id=?", (record_id,)).fetchone()
+        if not old:
+            raise LookupError()
+        defaults = {**dict(old), **data}
         title, submit, cancel = "Ubah gudang", "Simpan gudang", "/warehouses/" + record_id
         fields += (
             entry("Kode gudang", "code", defaults)
             + entry("Nama gudang", "name", defaults)
             + entry("Alamat", "address", defaults, required=False)
-            + area("Deskripsi gudang (opsional)", "description", defaults, required=False).replace(
-                'rows="12"', 'rows="4" maxlength="2000"'
-            )
             + choose("Status", "active", [("1", "Aktif"), ("0", "Nonaktif")], defaults)
         )
     elif path.endswith("/units"):
@@ -979,12 +881,10 @@ def _inventory_settings_form(
             extra='min="0.000001" step="0.000001"',
         )
     else:
-        try:
-            profile, settings_version = module("inventory").stock_settings_snapshot(conn, record_id)
-        except ac.ValidationError:
-            raise LookupError() from None
+        profile = conn.execute("SELECT * FROM inventory_items WHERE product_id=?", (record_id,)).fetchone()
+        if not profile:
+            raise LookupError()
         defaults = {
-            "expected_settings_version": settings_version,
             "minimum_quantity": quantity(profile["minimum_quantity_milli"]),
             "inventory_account_id": profile["inventory_account_id"],
             "cogs_account_id": profile["cogs_account_id"],
@@ -995,17 +895,6 @@ def _inventory_settings_form(
             "Simpan pengaturan stok",
             "/inventory/" + record_id,
         )
-        # Never replace a submitted stale/missing token on error with a fresh one.
-        version = (
-            data.get("expected_settings_version", "") if error else defaults["expected_settings_version"]
-        )
-        fields += '<input type="hidden" name="expected_settings_version" value="' + v.h(version) + '">'
-        if error:
-            fields += (
-                '<p><a href="'
-                + v.h(path)
-                + '">Muat ulang pengaturan terbaru</a> sebelum mengulang simpan.</p>'
-            )
         fields += entry(
             "Stok minimum", "minimum_quantity", defaults, "0", "number", extra='min="0" step="0.001"'
         ) + mapping_fields(
@@ -1385,15 +1274,10 @@ def _asset_detail(
 ) -> UIResult:
     assets = module("fixed_assets")
     item = assets.asset_summary(conn, asset_id)
-    unavailable = depreciation_unavailable_reason(item)
     actions = ""
     if item["status"] != "disposed":
         actions = (
-            (
-                action_link("/assets/" + asset_id + "/depreciate", "Penyusutan", actor)
-                if not unavailable
-                else ""
-            )
+            action_link("/assets/" + asset_id + "/depreciate", "Penyusutan", actor)
             + action_link("/assets/" + asset_id + "/upgrade", "Upgrade", actor)
             + action_link("/assets/" + asset_id + "/dispose", "Jual / lepas", actor)
             + action_link("/assets/" + asset_id + "/correct-cost", "Koreksi biaya", actor)
@@ -1406,8 +1290,6 @@ def _asset_detail(
         "Tanggal perolehan " + item["acquisition_date"] + " · " + item["method"],
         actions,
     )
-    if unavailable:
-        html += '<p class="alert" role="note">Penyusutan manual tidak tersedia: ' + v.h(unavailable) + "</p>"
     html += (
         '<section class="metrics">'
         + "".join(
@@ -1421,20 +1303,21 @@ def _asset_detail(
         )
         + "</section>"
     )
-    from .asset_basis_ui import render as asset_basis
-
-    html += asset_basis(conn, item)
+    html += (
+        '<section class="panel editor"><dl><dt>Status</dt><dd>'
+        + v.h(item["status"])
+        + "</dd><dt>Periode penyusutan berikutnya</dt><dd>"
+        + v.h(item.get("next_month") or "Selesai / tidak berlaku")
+        + "</dd><dt>Sisa masa manfaat (bulan)</dt><dd>"
+        + v.h(item.get("remaining_months", "—"))
+        + "</dd></dl></section>"
+    )
     rows = []
     for event in assets.asset_history(conn, asset_id) if history_rows is None else history_rows:
         rows.append(
             [
                 v.h(event["effective_date"]),
-                v.link(
-                    "/assets/" + asset_id + "/corrections/" + event["id"],
-                    event["event_type"] + " · Lihat bukti",
-                )
-                if event["event_type"] in {"cost_correction", "restore_disposal"}
-                else v.h(event["event_type"]),
+                v.h(event["event_type"]),
                 v.h(event.get("period_month") or "—"),
                 ac.amount_display(event["amount_minor"]),
                 v.link("/documents/" + event["document_id"], "Jurnal →")
@@ -1517,19 +1400,6 @@ def _asset_form(
         )
     elif action.endswith("/depreciate"):
         item = module("fixed_assets").asset_summary(conn, asset_id)
-        unavailable = depreciation_unavailable_reason(item)
-        if unavailable:
-            return UIResult(
-                "Penyusutan tidak tersedia",
-                v.page_heading(
-                    "ASET / PENYUSUTAN",
-                    "Penyusutan manual tidak tersedia",
-                    unavailable,
-                    v.link("/assets/" + asset_id, "Kembali ke aset", "button secondary"),
-                ),
-                "Aset tetap",
-                status="422 Unprocessable Entity",
-            )
         title, submit, cancel = "Posting penyusutan bulanan", "Posting penyusutan", "/assets/" + asset_id
         fields += entry("Periode penyusutan", "month", data, item.get("next_month") or today[:7], "month")
     elif action.endswith("/upgrade"):
@@ -1695,29 +1565,13 @@ def _trade_page(conn: sqlite3.Connection, actor: sqlite3.Row, params: dict[str, 
         )
         + "</div>"
     )
-
-    # Keep frequent documents together; less frequent documents remain reachable
-    # in the module without adding more permanent sidebar entries.
-    def trade_tab(key: str) -> str:
-        active = key == kind
-        return (
-            f'<a href="{v.h(url("/trade", side=side, kind=key))}"'
-            + (' class="active" aria-current="page"' if active else "")
-            + f">{v.h(TRADE_KINDS[key])}</a>"
-        )
-
-    primary_kinds = ("invoice", "delivery", "order", "quote")
-    other_kinds = ("return", "payment", "advance", "memo")
     html += (
-        '<nav class="trade-document-nav" aria-label="Jenis dokumen '
-        + v.h(TRADE_SIDES[side].lower())
-        + '"><div class="tabs">'
-        + "".join(trade_tab(key) for key in primary_kinds)
-        + '</div><details class="trade-other-documents"'
-        + (" open" if kind in other_kinds else "")
-        + '><summary>Dokumen lainnya</summary><div class="tabs">'
-        + "".join(trade_tab(key) for key in other_kinds)
-        + "</div></details></nav>"
+        '<div class="tabs">'
+        + "".join(
+            v.link(url("/trade", side=side, kind=key), label, "active" if key == kind else "")
+            for key, label in TRADE_KINDS.items()
+        )
+        + "</div>"
     )
     html += (
         '<form class="report-filters" method="get" action="/trade">'
@@ -1778,13 +1632,10 @@ def _trade_page(conn: sqlite3.Connection, actor: sqlite3.Row, params: dict[str, 
     with transaction(conn):
         page = history.collect_page(module("master_workflows").iter_trade_records(conn, params), params)
     records = page.items
-    from .trade_navigation import detail_query, list_context
-
-    context_query = detail_query(list_context(conn, params, side, kind, prefixed=False))
     for item in records:
         rows.append(
             [
-                v.link("/trade/" + item["id"] + context_query, item["number"], "doc-link"),
+                v.link("/trade/" + item["id"], item["number"], "doc-link"),
                 v.h(item["effective_date"]),
                 v.h(item.get("contact_name", "")),
                 v.badge(
@@ -2024,7 +1875,7 @@ def _trade_print(conn: sqlite3.Connection, doc_id: str) -> UIResult:
     html = (
         '<!doctype html><html lang="id"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>'
         + v.h(record["number"])
-        + ' · Lajur</title><link rel="stylesheet" href="/static/app.css"></head><body class="trade-document-print"><main><p class="small">Dokumen lokal · gunakan Cmd+P atau menu cetak browser untuk mencetak / menyimpan PDF.</p>'
+        + ' · Lajur</title><link rel="stylesheet" href="/static/app.css"></head><body><main><p class="small">Dokumen lokal · gunakan Cmd+P atau menu cetak browser untuk mencetak / menyimpan PDF.</p>'
     )
     html += v.page_heading(company["name"], title, record["number"])
     if identity["notice"]:
@@ -2074,21 +1925,6 @@ def _trade_print(conn: sqlite3.Connection, doc_id: str) -> UIResult:
             for x in record["lines"]
         ],
     )
-    balance = ""
-    if record["kind"] == "invoice" and record["status"] == "posted":
-        amount = int(record["open_minor"])
-        label = (
-            "Saldo kredit berdasarkan transaksi tercatat"
-            if amount < 0
-            else "Sisa tagihan berdasarkan transaksi tercatat"
-        )
-        balance = (
-            "<dl><dt>"
-            + v.h(label)
-            + "</dt><dd><strong>"
-            + ac.amount_display(abs(amount))
-            + '</strong></dd></dl><p class="small">Saldo mencakup semua transaksi tercatat, termasuk yang bertanggal mendatang.</p>'
-        )
     html += (
         '<section class="panel editor"><dl><dt>Subtotal</dt><dd>'
         + ac.amount_display(record["subtotal_minor"])
@@ -2100,38 +1936,16 @@ def _trade_print(conn: sqlite3.Connection, doc_id: str) -> UIResult:
         + ac.amount_display(record["withholding_minor"])
         + "</dd><dt>Total</dt><dd><strong>"
         + ac.amount_display(record["total_minor"])
-        + "</strong></dd></dl>"
-        + balance
-        + '</section><p class="small">Lajur · ID dokumen '
+        + '</strong></dd></dl></section><p class="small">Lajur · ID dokumen '
         + v.h(record["id"])
         + "</p></main></body></html>"
     )
     return UIResult(body=html.encode(), content_type="text/html; charset=utf-8")
 
 
-def _advance_refund_route(conn: sqlite3.Connection, doc_id: str) -> str:
-    # Contract-owned DP keeps its existing contract scope/lifecycle checks.
-    for prefix, table, stages in [
-        ("/goods-contracts/", "goods_advances", "goods_stages"),
-        ("/contracts/", "progress_advances", "progress_stages"),
-    ]:
-        owner = conn.execute(
-            f"SELECT s.contract_id FROM {table} a JOIN {stages} s ON s.id=a.stage_id WHERE a.advance_id=?",  # noqa: S608 — fixed table allowlist above.
-            (doc_id,),
-        ).fetchone()
-        if owner:
-            return prefix + owner[0] + "/refund"
-    return "/trade/" + doc_id + "/refund-advance"
-
-
-def _trade_detail(
-    conn: sqlite3.Connection, actor: sqlite3.Row, doc_id: str, params: dict[str, str] | None = None
-) -> UIResult:
+def _trade_detail(conn: sqlite3.Connection, actor: sqlite3.Row, doc_id: str) -> UIResult:
     document = module("trade").get_document(conn, doc_id)
     side, kind = document["side"], document["kind"]
-    from .trade_navigation import detail_query, list_context, list_url
-
-    context = list_context(conn, params or {}, side, kind, prefixed=True)
     contact = conn.execute("SELECT name FROM contacts WHERE id=?", (document["contact_id"],)).fetchone()
     goods = conn.execute(
         "SELECT g.id,g.number FROM goods_contracts g WHERE g.order_id=? OR g.order_id=? OR g.id IN(SELECT s.contract_id FROM goods_stage_invoices i JOIN goods_stage_executions e ON e.id=i.execution_id JOIN goods_stages s ON s.id=e.stage_id WHERE i.invoice_id=?) OR g.id IN(SELECT s.contract_id FROM goods_advances a JOIN goods_stages s ON s.id=a.stage_id WHERE a.advance_id=?)",
@@ -2154,35 +1968,10 @@ def _trade_detail(
             caps.get(x["id"], x["quantity_milli"]) > x.get("converted_quantity_milli", 0)
             for x in document["lines"]
         )
-    actions = v.link(list_url(side, kind, context), "← Daftar dokumen", "button secondary")
-    actions += v.link("/trade/" + doc_id + "/print", "Dokumen cetak", "button secondary")
-    files = module("local_files")
-    if files.upload_unavailable(conn):
-        actions += '<p class="muted">' + files.UNAVAILABLE_NOTICE + '</p>'
-    else:
-        actions += v.link(url("/files", trade_document_id=doc_id), "Lampiran", "button secondary")
-    if kind == "payment" and (origin := (params or {}).get("origin_invoice")):
-        # Treat the query value only as a selector; construct the destination
-        # from this payment's already-scoped, recorded allocation instead.
-        source = next(
-            (x["invoice_id"] for x in document.get("allocations", []) if x["invoice_id"] == origin), None
-        )
-        if source:
-            invoice_context = list_context(conn, params or {}, side, "invoice", prefixed=True)
-            target = "/trade/" + source + detail_query(invoice_context)
-            if v.can_read(target):
-                actions += v.link(target, "← Kembali ke tagihan pembuka", "button secondary")
-    contract_form = url("/goods-contracts/new", order_id=doc_id)
-    if (
-        side == "sale"
-        and kind == "order"
-        and not goods
-        and actor["role"] != "viewer"
-        and v.can_read(contract_form)
-        and can_write(contract_form)
-        and module("goods_contracts").order_eligible(conn, doc_id)
-    ):
-        actions += action_link(contract_form, "Buat kontrak barang bertahap", actor)
+    actions = v.link(url("/trade", side=side, kind=kind), "← Daftar dokumen", "button secondary")
+    actions += v.link("/trade/" + doc_id + "/print", "Dokumen cetak", "button secondary") + v.link(
+        url("/files", trade_document_id=doc_id), "Lampiran", "button secondary"
+    )
     if document["status"] not in {"void", "cancelled", "rejected"} and goods_open:
         if kind in {"quote", "order", "delivery", "invoice"} and not (goods and kind in {"order", "invoice"}):
             actions += action_link("/trade/" + doc_id + "/edit", "Koreksi dokumen", actor)
@@ -2206,7 +1995,6 @@ def _trade_detail(
             actions += action_link("/trade/" + doc_id + "/transition", "Ubah status", actor)
         if kind == "advance" and not goods:
             actions += action_link("/trade/" + doc_id + "/apply", "Alokasikan uang muka", actor)
-            actions += action_link(_advance_refund_route(conn, doc_id), "Kembalikan uang muka", actor)
         if document.get("ledger_document_id") and not (goods and kind == "invoice"):
             actions += action_link("/trade/" + doc_id + "/reverse", "Jurnal pembalik", actor)
     if goods:
@@ -2351,36 +2139,17 @@ def _trade_detail(
     if document.get("ledger_document_id"):
         html += (
             "<dt>Jurnal</dt><dd>"
-            + v.link(
-                "/documents/" + document["ledger_document_id"] + detail_query(context), "Telusuri jurnal →"
-            )
+            + v.link("/documents/" + document["ledger_document_id"], "Telusuri jurnal →")
             + "</dd>"
         )
     html += "</dl></section>"
     related = document.get("related", [])
-    payment_ids = (
-        {
-            row["payment_id"]
-            for row in conn.execute("SELECT payment_id FROM trade_allocations WHERE invoice_id=?", (doc_id,))
-        }
-        if kind == "invoice"
-        else set()
-    )
-
-    def related_url(item: dict[str, Any]) -> str:
-        target = "/trade/" + str(item["id"])
-        if item["id"] in payment_ids and item.get("kind") == "payment":
-            candidate = url(target, origin_invoice=doc_id, **{"ctx_" + k: v for k, v in context.items()})
-            if v.can_read(candidate):
-                return candidate
-        return target
-
     html += panel(
         "Dokumen terkait",
         ["Dokumen", "Jenis", "Tanggal", "Nominal"],
         [
             [
-                v.link(related_url(x), str(x.get("number", x["id"]))),
+                v.link("/trade/" + str(x["id"]), str(x.get("number", x["id"]))),
                 v.h(x.get("kind", x.get("relation", ""))),
                 v.h(x.get("effective_date", "")),
                 ac.amount_display(int(x.get("total_minor", x.get("amount_minor", 0)))),
@@ -2538,10 +2307,7 @@ def _trade_form(
     policy = module("business_policy").settings(conn, side)
     rules = policy["values"]
     title = "Buat " + TRADE_KINDS[kind].lower() + " " + TRADE_SIDES[side].lower()
-    # Standalone payment/advance routes own their list destination. Never use
-    # a caller-provided return URL or default these forms to the invoice list.
-    cancel_kind = {"/trade/payment": "payment", "/trade/advance": "advance"}.get(path, kind)
-    cancel = "/trade/" + doc_id if doc_id else url("/trade", side=side, kind=cancel_kind)
+    cancel = "/trade/" + doc_id if doc_id else url("/trade", side=side, kind=kind)
     fields = '<div class="form-grid">'
     submit = "Simpan dokumen"
     if path == "/trade/new" or editing:
@@ -2637,7 +2403,6 @@ def _trade_form(
                 "line_product_id",
                 options(conn, "products"),
                 str(line.get("product_id", "")),
-                text_scope=side,
             )
             fields += entry(
                 "Kuantitas",
@@ -2720,7 +2485,6 @@ def _trade_form(
             cancel,
             "Simpan & lanjutkan",
             error,
-            focus_error=True,
         )
     if path == "/trade/advance":
         title, submit = "Uang muka " + TRADE_SIDES[side].lower(), "Posting uang muka"
@@ -2842,48 +2606,11 @@ def _trade_form(
             cancel,
             "Posting pembayaran",
             error,
-            focus_error=True,
         )
-    if path.endswith("/refund-advance"):
-        if document["status"] != "posted":
-            raise ac.ValidationError("Pilih uang muka aktif untuk refund DP.")
-        title, submit = "Kembalikan uang muka", "Posting refund DP"
-        used = conn.execute(
-            "SELECT COALESCE(SUM(a.amount_minor),0) FROM trade_advance_applications a JOIN trade_documents d ON d.id=a.document_id WHERE a.advance_id=? AND d.status='posted'",
-            (doc_id,),
-        ).fetchone()[0]
-        current = document["total_minor"] - used - trade.advance_refunded(conn, str(doc_id))
-        fields += (
-            entry("Tanggal refund DP", "date", data, today, "date")
-            + entry(
-                "Nominal (IDR)",
-                "amount",
-                data,
-                dec(max(0, current)),
-                "number",
-                extra='min="0.01" step="0.01"',
-            )
-            + choose(
-                "Rekening kas / bank",
-                "bank_account_id",
-                _bank_options(conn),
-                data,
-                ac.system_account(conn, "bank"),
-            )
-            + entry("Alasan refund DP", "reason", data)
-            + "</div><p>Saldo DP berdasarkan status aktif: "
-            + v.h(ac.amount_display(current))
-            + ". Tanggal, alokasi, refund dan pembalik diperiksa ulang saat posting. Refund tidak mengubah invoice, pajak atau pendapatan.</p>"
-        )
-        return form(title, document["number"], csrf, path, fields, data, cancel, submit, error)
     if path == "/trade/advance" or path.endswith(("/apply", "/memo")):
         return form(
             title,
-            (
-                "Uang muka tercatat sebagai saldo yang dapat dialokasikan ke tagihan."
-                if path == "/trade/advance"
-                else "Alokasi dan penyesuaian tetap tertaut ke dokumen sumber serta jurnalnya."
-            ),
+            "Alokasi dan penyesuaian tetap tertaut ke dokumen sumber serta jurnalnya.",
             csrf,
             path,
             fields + "</div>",
@@ -2891,7 +2618,6 @@ def _trade_form(
             cancel,
             submit,
             error,
-            focus_error=path == "/trade/advance" or path.endswith("/apply"),
         )
     if path.endswith("/return"):
         title, submit = "Retur " + document["number"], "Posting retur"
@@ -2937,13 +2663,6 @@ def _trade_form(
         title, submit = "Pengembalian dana", "Posting pengembalian"
         fields += entry("Tanggal", "date", data, today, "date") + entry(
             "Nominal (IDR)", "amount", data, dec(abs(document.get("open_minor", 0))), "number"
-        )
-        fields += choose(
-            "Rekening kas / bank",
-            "bank_account_id",
-            _bank_options(conn),
-            data,
-            ac.system_account(conn, "bank"),
         )
     elif path.endswith("/convert"):
         title, submit = "Lanjutkan " + document["number"], "Buat dokumen lanjutan"
@@ -3016,7 +2735,6 @@ def _trade_form(
             cancel,
             submit,
             error,
-            focus_error=True,
         )
         filter_form = (
             '<form class="search-bar" method="get" action="'
@@ -3179,13 +2897,11 @@ def _schedule_form(
 def _bank_options(conn: sqlite3.Connection) -> list[tuple[str, str]]:
     # Metadata only: sales/purchase users may choose a settlement bank without
     # gaining permission to read balances or unrelated bank transactions.
-    controls = ac.subledger_control_accounts(conn)
     return [
         (row["id"], row["code"] + " · " + row["name"])
         for row in conn.execute(
-            "SELECT a.id,a.code,a.name FROM accounts a WHERE a.active=1 AND a.kind='asset' AND NOT EXISTS(SELECT 1 FROM master_extensions m WHERE m.entity_kind='accounts' AND m.entity_id=a.id AND m.active=0) AND (a.system_role='bank' OR EXISTS(SELECT 1 FROM bank_accounts b WHERE b.account_id=a.id)) ORDER BY a.code,a.id"
+            "SELECT a.id,a.code,a.name FROM accounts a WHERE a.active=1 AND (a.system_role='bank' OR EXISTS(SELECT 1 FROM bank_accounts b WHERE b.account_id=a.id)) ORDER BY a.code,a.id"
         )
-        if row["id"] not in controls
     ]
 
 
@@ -3579,8 +3295,6 @@ def _bank_form(
 
 
 def _files_page(conn: sqlite3.Connection, actor: sqlite3.Row, params: dict[str, str]) -> UIResult:
-    if module("local_files").upload_unavailable(conn):
-        return UIResult("Lampiran", '<p class="muted">' + module("local_files").UNAVAILABLE_NOTICE + '</p>', "Lampiran")
     document_id = (
         params.get("inventory_operation_id")
         or params.get("document_id")
@@ -4070,18 +3784,6 @@ def _dispatch(
             return _production_form(conn, csrf, path, data)
         data = _clean(values)
         entered = dict(values)
-        if function == "convert_products":
-            data["tag_ids"] = [
-                name.removeprefix("tag_")
-                for name, value in values.items()
-                if name.startswith("tag_") and name != "tag_ids" and value
-            ]
-            data = {
-                name: value
-                for name, value in data.items()
-                if name == "tag_ids" or not name.startswith("tag_")
-            }
-            entered["tag_ids"] = data["tag_ids"]
         if production_action:
             data["plan_id"] = production_action[1]
         if function in {"create_bom", "transfer_stock_batch"}:
@@ -4187,20 +3889,10 @@ def _dispatch(
     if method == "GET" and printable_trade:
         return _trade_print(conn, printable_trade[1])
     trade_action = re.fullmatch(
-        r"/trade/([^/]+)/(payment|return|convert|transition|reverse|refund|refund-advance|memo|apply|edit)",
-        path,
+        r"/trade/([^/]+)/(payment|return|convert|transition|reverse|refund|memo|apply|edit)", path
     )
     if path in {"/trade/new", "/trade/payment", "/trade/advance"} or trade_action:
         doc_id = trade_action[1] if trade_action else None
-        if trade_action and trade_action[2] == "refund-advance":
-            source = module("trade").get_document(conn, str(doc_id))
-            if source["kind"] != "advance":
-                raise ac.ValidationError("Pilih uang muka aktif untuk refund DP.")
-            target = _advance_refund_route(conn, str(doc_id))
-            if target != path:
-                if method == "GET":
-                    return UIResult(redirect=target)
-                raise ac.ValidationError("Gunakan formulir refund DP pada kontrak sumber.")
         destination = "/trade/{id}"
         if method == "GET":
             data, result = _intent(conn, path, params, user, destination)
@@ -4251,11 +3943,6 @@ def _dispatch(
             data = {name: value for name, value in data.items() if not name.startswith("return_")}
         elif action in {"refund", "memo"}:
             data["invoice_id"] = doc_id
-        elif action == "refund-advance":
-            data = {name: values.get(name) for name in ("date", "amount", "reason")}
-            data["advance_id"] = doc_id
-            if "bank_account_id" in values:
-                data["bank_account_id"] = values["bank_account_id"]
         elif action == "apply":
             data["advance_id"] = doc_id
         elif action == "convert":
@@ -4276,7 +3963,6 @@ def _dispatch(
             "transition": "transition_document",
             "reverse": "reverse_document",
             "refund": "create_refund",
-            "refund-advance": "refund_advance",
             "advance": "create_advance",
             "memo": "create_memo",
             "apply": "apply_advance",
@@ -4298,7 +3984,7 @@ def _dispatch(
         return UIResult(redirect="/trade/" + str(result_id))
     match = re.fullmatch(r"/trade/([^/]+)", path)
     if method == "GET" and match:
-        return _trade_detail(conn, user, match[1], params)
+        return _trade_detail(conn, user, match[1])
     if path == "/bank/cash-documents" or path.startswith("/bank/cash-documents/"):
         return module("bank_cash_ui").dispatch(conn, path, params, user, csrf, method, values)
     if method == "GET" and path == "/bank":
@@ -4440,11 +4126,6 @@ def _dispatch(
     if method == "GET" and path == "/files":
         return _files_page(conn, user, params)
     if path == "/files/upload":
-        if not isinstance(conn,sqlite3.Connection):
-            from .shared_ledger_scoped import SharedLedgerConnection
-            if isinstance(conn,SharedLedgerConnection):
-                # Hold both entry and action until file/DB rollback is safe.
-                return UIResult(status='503 Service Unavailable',content='Unggah lampiran belum tersedia pada penyimpanan ini.')
         if method == "GET":
             data, result = _intent(conn, path, params, user, "/files")
             if result:
@@ -4488,14 +4169,7 @@ def _dispatch(
         )
     match = re.fullmatch(r"/files/([^/]+)/download", path)
     if method == "GET" and match:
-        root = None
-        if not isinstance(conn,sqlite3.Connection):
-            from .shared_ledger_scoped import SharedLedgerConnection,SharedLedgerDenied
-            if isinstance(conn,SharedLedgerConnection):
-                try:root=conn.attachment_root()
-                except SharedLedgerDenied:
-                    return UIResult(status='503 Service Unavailable',content='Penyimpanan lampiran belum tersedia.')
-        metadata, content = module("local_files").read_attachment(conn, user, match[1], storage_root=root)
+        metadata, content = module("local_files").read_attachment(conn, user, match[1])
         return UIResult(
             body=content,
             content_type=metadata["content_type"],
@@ -4641,25 +4315,6 @@ def _dispatch(
             ],
         )
         html += v.link(url("/files", inventory_operation_id=match[1]), "Lampiran mutasi", "button secondary")
-        if header.get("kind") == "conversion":
-            snapshot = detail.get("conversion_tags")
-            html += '<section class="panel"><h2>Tag konversi saat posting</h2>'
-            if snapshot is None:
-                html += "<p>Snapshot tag belum tersedia untuk konversi lama ini.</p>"
-            else:
-                html += (
-                    "<p>"
-                    + v.h(", ".join(tag["name"] for tag in snapshot["tags"]) or "Tidak ada tag")
-                    + "</p>"
-                )
-                html += (
-                    "<p>Revisi kebijakan produk: "
-                    + v.h(snapshot["policy_revision"])
-                    + ". Tag wajib saat posting: "
-                    + ("Ya" if snapshot["required"] else "Tidak")
-                    + ".</p>"
-                )
-            html += "</section>"
         if header.get("kind") == "adjustment":
             html += module("inventory_metadata_ui").detail(detail.get("metadata"))
             if detail.get("batch_id"):

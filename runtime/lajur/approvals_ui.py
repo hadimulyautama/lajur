@@ -2,10 +2,8 @@
 
 from __future__ import annotations
 
-import logging
 import re
 import sqlite3
-import psycopg
 from collections.abc import Iterator
 from typing import Any
 from urllib.parse import urlencode
@@ -16,24 +14,10 @@ from . import operations_ui as ui
 from . import views as v
 from .db import now, transaction
 from .security import AccessDenied, require_role
-from .approval_inventory import InventoryHeld
-from .shared_ledger_scoped import SharedLedgerDenied
-
-_DEPENDENCY_ERRORS = (InventoryHeld, SharedLedgerDenied, sqlite3.Error, psycopg.Error)
-
-def _display_dependencies(conn):
-    """An unavailable inventory never authorizes decision controls."""
-    try:
-        read_snapshot = getattr(conn, 'approval_dependency_snapshot', None)
-        return True, read_snapshot() if callable(read_snapshot) else approvals.dependencies(conn)
-    except _DEPENDENCY_ERRORS:
-        logging.getLogger('lajur').warning('approval_dependency_display_unavailable')
-        return False, None
-
 
 KINDS = {
     "expense": "Biaya langsung",
-    "invoice": "Tagihan (Dokumen)",
+    "invoice": "Tagihan jasa lama",
     "manual": "Jurnal dan posting modul",
     "payment": "Penerimaan lama",
     "reversal": "Pembalik",
@@ -251,8 +235,6 @@ def _policy_form(conn: sqlite3.Connection, csrf: str, data: dict[str, Any], erro
         "/approvals",
         "Simpan revisi kebijakan",
         error,
-        focus_error=True,
-        form_class="panel editor approval-editor",
     )
     content.content = (
         '<form method="get" class="report-filters">'
@@ -548,9 +530,6 @@ def dispatch(
     root = "/approvals/" + identity
     error = ""
     if method == "POST":
-        dependency_available, _ = _display_dependencies(conn)
-        if not dependency_available:
-            return ui.UIResult(status="503 Service Unavailable", body=b"Pemeriksaan data belum tersedia. Keputusan dan posting ditahan.", content_type="text/plain; charset=utf-8", headers=[("Cache-Control", "no-store")])
         try:
             if action == "decide":
                 approvals.decide(
@@ -570,9 +549,6 @@ def dispatch(
         except ac.ValidationError as exc:
             error = str(exc)
             item = approvals.get_request(conn, identity)
-        except _DEPENDENCY_ERRORS:
-            logging.getLogger('lajur').warning('approval_dependency_action_unavailable')
-            return ui.UIResult(status="503 Service Unavailable", body=b"Pemeriksaan data belum tersedia. Keputusan dan posting ditahan.", content_type="text/plain; charset=utf-8", headers=[("Cache-Control", "no-store")])
     elif action:
         raise LookupError()
     html = v.page_heading(
@@ -580,7 +556,7 @@ def dispatch(
         "Approval " + identity[:8],
         WARNING,
         v.link(root + "/print", "Cetak ringkasan approval", "button secondary"),
-    ) + ui.notice(error, focus_error=True)
+    ) + ui.notice(error)
     html += (
         '<section class="panel editor"><dl><dt>Status</dt><dd data-approval-status="'
         + item["status"]
@@ -635,13 +611,8 @@ def dispatch(
         else "Total debit jurnal baru"
     )
     html += '<p class="alert info" role="note">Dasar nominal keputusan: ' + v.h(basis) + ".</p>"
-    dependency_available = True
-    if item["status"] in {"pending", "approved"}:
-        dependency_available, current_dependency = _display_dependencies(conn)
-        if not dependency_available:
-            html += '<p class="alert info" role="note">Pemeriksaan data belum tersedia. Keputusan dan posting ditahan sampai dapat diperiksa.</p>'
-        elif current_dependency != item["dependency_hash"]:
-            html += '<p class="alert info" role="note">Data perusahaan berubah sejak pengajuan. Persetujuan baru dan posting akan ditolak; gunakan form sumber untuk mengajukan ulang.</p>'
+    if item["status"] in {"pending", "approved"} and approvals.dependencies(conn) != item["dependency_hash"]:
+        html += '<p class="alert info" role="note">Data perusahaan berubah sejak pengajuan. Persetujuan baru dan posting akan ditolak; gunakan form sumber untuk mengajukan ulang.</p>'
     html += ui.panel(
         "Urutan peran",
         ["Level", "Peran saat kebijakan", "Disetujui"],
@@ -667,7 +638,7 @@ def dispatch(
             for d in item["decisions"]
         ],
     )
-    if item["status"] in {"pending", "approved"} and dependency_available:
+    if item["status"] in {"pending", "approved"}:
         next_step = item["next_step"]
         decisions = []
         if who.user_id == item["requester_id"]:
@@ -681,7 +652,7 @@ def dispatch(
             decisions = [("approve", "Setujui level ini"), ("reject", "Tolak pengajuan")]
         if decisions:
             html += (
-                '<form class="panel editor approval-editor" method="post" action="'
+                '<form class="panel editor" method="post" action="'
                 + root
                 + '/decide">'
                 + v.hidden(csrf, ui.secrets.token_urlsafe(24))

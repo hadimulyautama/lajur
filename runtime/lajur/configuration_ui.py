@@ -418,8 +418,6 @@ def _config_form(
 
 
 def _settings_navigation() -> str:
-    from hosted_feature_guard import restricted_path
-
     groups = [
         (
             "Perusahaan & akses",
@@ -448,6 +446,7 @@ def _settings_navigation() -> str:
         (
             "Kontrak & simulasi",
             [
+                ("/integration-contracts", "Kontrak integrasi offline"),
                 ("/billing-sandbox", "Billing sandbox lokal"),
                 ("/providers", "Adapter provider simulasi"),
             ],
@@ -459,7 +458,7 @@ def _settings_navigation() -> str:
             "<section><h3>"
             + v.h(title)
             + "</h3><ul>"
-            + "".join("<li>" + v.link(path, label) + "</li>" for path, label in links if not restricted_path(path))
+            + "".join("<li>" + v.link(path, label) + "</li>" for path, label in links)
             + "</ul></section>"
             for title, links in groups
         )
@@ -784,15 +783,6 @@ def _master_form(
             required=False,
             extra='maxlength="2000"',
         )
-    if kind == "products":
-        for field, label in (("sale_enabled", "Boleh dijual"), ("purchase_enabled", "Boleh dibeli")):
-            result += v.select(
-                label,
-                "meta_" + field,
-                [("1", "Ya"), ("0", "Tidak")],
-                str(values.get("meta_" + field, "1" if metadata.get(field, True) else "0")),
-            )
-        result += "<p>Untuk dokumen baru. Dokumen dan jurnal lama tidak diubah; koreksi tetap memakai alur pembalik/retur.</p>"
     result += (
         '</div><div class="form-actions">'
         + v.link("/" + kind, "Batal", "button secondary")

@@ -84,13 +84,7 @@ class Application:
                 read_scope(may_read if callable(gate) else None),
             ):
                 response = self.handle(conn, environ)
-        except Exception as error:
-            from .shared_ledger_scoped import CommitOutcomeUnknown
-            if isinstance(error, CommitOutcomeUnknown):
-                # A committed transaction cannot be ruled out. Never issue the
-                # generic message claiming no transaction was saved.
-                LOG.warning('ledger_commit_outcome_unknown')
-                raise
+        except Exception:
             LOG.exception("Kesalahan aplikasi")
             response = Response(
                 "Kesalahan internal. Tidak ada transaksi parsial yang disimpan.",
@@ -109,7 +103,7 @@ class Application:
             ("X-Frame-Options", "DENY"),
             (
                 "Content-Security-Policy",
-                "default-src 'none'; manifest-src 'self'; script-src 'self'; connect-src 'self'; style-src 'self'; img-src 'self'; form-action 'self'; base-uri 'none'; frame-ancestors 'none'",
+                "default-src 'none'; script-src 'self'; connect-src 'self'; style-src 'self'; img-src 'self'; form-action 'self'; base-uri 'none'; frame-ancestors 'none'",
             ),
             ("Permissions-Policy", "camera=(), microphone=(), geolocation=()"),
         ]
@@ -148,10 +142,6 @@ class Application:
                 "app.css",
                 "app.js",
                 "favicon.svg",
-                "manifest.webmanifest",
-                "lajur-icon-180.png",
-                "lajur-icon-192.png",
-                "lajur-icon-512.png",
                 "layouts.css",
                 "live-profit.js",
                 "billing-print.css",
@@ -160,8 +150,7 @@ class Application:
                 "coa-print.css",
             }:
                 return Response("Tidak ditemukan.", "404 Not Found")
-            mime = ("application/manifest+json" if filename == "manifest.webmanifest"
-                    else mimetypes.guess_type(filename)[0] or "application/octet-stream")
+            mime = mimetypes.guess_type(filename)[0] or "application/octet-stream"
             return Response((ROOT / "lajur" / "static" / filename).read_bytes(), content_type=mime)
         cookies = SimpleCookie()
         try:
@@ -169,24 +158,14 @@ class Application:
         except CookieError:
             pass
         token = cookies["lajur_session"].value if "lajur_session" in cookies else ""
-        # Server-created context is separate from all incoming WSGI values.
-        # With no context, local and legacy session handling remains unchanged.
-        from .standalone_bridge_context import current as standalone_session
-        try:
-            trusted = standalone_session(conn)
-        except security.AccessDenied:
-            return Response("Akses perusahaan tidak tersedia.", "403 Forbidden")
-        if trusted is None:
-            current_session = security.session(conn, token)
-            user = (
-                conn.execute(
-                    "SELECT * FROM users WHERE id=? AND active=1", (current_session["user_id"],)
-                ).fetchone()
-                if current_session
-                else None
-            )
-        else:
-            current_session, user = trusted
+        current_session = security.session(conn, token)
+        user = (
+            conn.execute(
+                "SELECT * FROM users WHERE id=? AND active=1", (current_session["user_id"],)
+            ).fetchone()
+            if current_session
+            else None
+        )
         csrf = str(current_session["csrf"]) if current_session else ""
         values: dict[str, Any] = {}
         if method == "POST":
@@ -442,7 +421,6 @@ class Application:
                 operations_ui,
                 periods_ui,
                 product_profiles_ui,
-                product_search_ui,
                 progress_billing_ui,
                 providers_ui,
                 reconciliation_selection_ui,
@@ -528,7 +506,6 @@ class Application:
                 asset_reads_ui.dispatch,
                 reconciliation_selection_ui.dispatch,
                 product_profiles_ui.dispatch,
-                product_search_ui.dispatch,
                 approvals_ui.dispatch,
                 asset_corrections_ui.dispatch,
                 history_ui.dispatch,
@@ -571,14 +548,7 @@ class Application:
                         )
                     return Response(
                         views.layout(
-                            conn,
-                            operational.title,
-                            operational.content,
-                            user,
-                            csrf,
-                            operational.current,
-                            request_path=path,
-                            request_params={**params, **values},
+                            conn, operational.title, operational.content, user, csrf, operational.current
                         ),
                         operational.status,
                         operational.headers,
@@ -647,8 +617,6 @@ class Application:
                     user,
                     csrf,
                     current,
-                    request_path=path,
-                    request_params=params,
                     notice="Tersimpan. Jurnal dan histori diperbarui." if params.get("saved") == "1" else "",
                 )
             )
@@ -672,15 +640,7 @@ class Application:
             )
             if method == "POST":
                 if path == "/documents" and values.get("kind") in DOC_KINDS:
-                    content = views.transaction_form(
-                        conn,
-                        csrf,
-                        str(values["kind"]),
-                        values,
-                        actor=user,
-                        expense_error=values.get("kind") == "expense",
-                        manual_error=values.get("kind") == "manual",
-                    )
+                    content = views.transaction_form(conn, csrf, str(values["kind"]), values, actor=user)
                 elif path.startswith("/master/") and path.split("/")[-1] in MASTERS:
                     content = views.master_form(conn, csrf, path.split("/")[-1], values)
                 elif path == "/settings":
@@ -714,18 +674,7 @@ class Application:
                     ),
                 )
             return Response(
-                views.layout(
-                    conn,
-                    "Periksa form",
-                    content,
-                    user,
-                    csrf,
-                    error=error,
-                    focus_error=method == "POST" and path == "/documents" and values.get("kind") in {"expense", "manual"},
-                    error_id="manual-form-error" if values.get("kind") == "manual" else "expense-form-error",
-                    request_path=path,
-                    request_params={**params, **values},
-                ),
+                views.layout(conn, "Periksa form", content, user, csrf, error=error),
                 "422 Unprocessable Content",
             )
         except LookupError:
@@ -757,18 +706,12 @@ class Application:
             return "Ringkasan", views.dashboard(conn, user), "Ringkasan"
         if path == "/documents":
             kind = params.get("kind")
-            from .standalone_bridge_context import current as standalone_session
-            if standalone_session(conn) is not None:
-                if kind != 'manual':raise LookupError()
-                from .manual_pilot_views import listing
-                return 'Jurnal umum', listing(conn), 'Jurnal umum'
             if kind and kind not in DOC_KINDS:
                 raise LookupError()
-            current = {"invoice": "Histori tagihan", "expense": "Biaya", "manual": "Jurnal umum"}.get(
+            current = {"invoice": "Penjualan", "expense": "Biaya", "manual": "Jurnal umum"}.get(
                 kind or "", ""
             )
-            title = "Histori tagihan" if kind == "invoice" else "Dokumen"
-            return title, views.documents(conn, user, kind, params), current
+            return "Dokumen", views.documents(conn, user, kind, params), current
         if path == "/documents/new":
             security.require_role(user)
             kind = params.get("kind", "invoice")
@@ -783,11 +726,7 @@ class Application:
             doc_id = path.split("/")[2]
             if not conn.execute("SELECT 1 FROM documents WHERE id=?", (doc_id,)).fetchone():
                 raise LookupError()
-            from .standalone_bridge_context import current as standalone_session
-            if standalone_session(conn) is not None:
-                from .manual_pilot_views import detail
-                return 'Detail jurnal', detail(conn, doc_id), ''
-            return "Detail dokumen", views.document_detail(conn, user, csrf, doc_id, params=params), ""
+            return "Detail dokumen", views.document_detail(conn, user, csrf, doc_id), ""
         if path.removeprefix("/") in MASTERS:
             kind = path[1:]
             title = {"accounts": "Bagan akun", "contacts": "Kontak", "products": "Produk"}[kind]

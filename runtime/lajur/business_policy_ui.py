@@ -152,7 +152,7 @@ def dispatch(
         "Aturan eksplisit untuk perusahaan aktif. Default lokal bukan salinan keadaan switch sumber. Perubahan berlaku pada transaksi baru; histori tidak diposting ulang.",
     )
     html += (
-        '<nav class="actions" aria-label="Bagian kebijakan">'
+        '<div class="form-actions">'
         + v.link("/configuration/policies/sale", "Penjualan", "button secondary")
         + v.link("/configuration/policies/purchase", "Pembelian", "button secondary")
         + v.link("/configuration/policies/product", "Produk · nama dan harga", "button secondary")
@@ -160,12 +160,11 @@ def dispatch(
             "/configuration/policies/inventory", "Inventori · material & penyesuaian", "button secondary"
         )
         + v.link("/configuration/notifications", "Preferensi notifikasi", "button secondary")
-        + v.link("/configuration/product-lookup", "Pencarian produk · Simple", "button secondary")
         + v.link("/configuration/account-mappings", "Pemetaan akun", "button secondary")
         + v.link("/configuration/financial-classification", "Bunga & EBITDA", "button secondary")
         + v.link("/configuration/distribution", "Konfigurasi Distribusi", "button secondary")
         + v.link("/configuration/membership", "Status pengaturan Membership", "button secondary")
-        + "</nav>"
+        + "</div>"
     )
     if error:
         html += '<div class="alert error" role="alert">' + v.h(error) + "</div>"
@@ -179,7 +178,7 @@ def dispatch(
         if section == "inventory":
             html += '<section class="panel editor"><h2>Alur permintaan material</h2><p>Default draf berlaku untuk permintaan baru. Permintaan lama tetap pada statusnya. Draf tidak dapat mengeluarkan stok sebelum diajukan. Modul nonaktif menahan create/edit/submit/issue baru; histori dan pengembalian tetap tersedia. Aturan ini tidak mengubah costing, mengizinkan stok negatif atau melakukan reservasi stok.</p></section>'
         if section == "product":
-            html += '<section class="panel editor"><h2>Kontrol produk baru dan nama unik</h2><p>Pembanding lokal: Unicode NFKC, huruf tanpa membedakan kapital dan spasi berulang disatukan. Nama termasuk produk arsip; perusahaan lain tetap terpisah. Aktivasi ditolak bila data existing bertabrakan. Nama tersimpan dan snapshot invoice tidak diubah. Default lokal: Tidak. Ini bukan klaim pembanding/default sumber. Default lacak stok berlaku untuk produk baru; pelacakan stok tetap memerlukan izin menulis Inventori. Aturan harga beli di atas harga jual hanya memeriksa produk baru jika harga beli default diisi; harga sama dan nol eksplisit sah. Harga beli kosong tidak dianggap nol. Default lokal aturan ini: Tidak. Aktivasi tidak mengubah produk, jurnal atau HPP lama, dan tidak memblokir edit harga produk yang sudah ada. Pembaruan harga beli otomatis bersifat opt-in: hanya invoice pembelian baru dengan pajak eksklusif yang berhasil disimpan. Default memakai rata-rata neto setelah diskon per kuantitas produk, dibulatkan ke sen; pajak dan ongkir tidak masuk. Baris produk berulang digabung. Urutan simpan menentukan default terbaru, bukan tanggal transaksi. Invoice inklusif dilewati. Penawaran dan pesanan tidak mengubah default kecuali opsi tambahan untuk sisi beli/jual diaktifkan bersama aturan harga otomatis induknya. Pengiriman, retur dan pembalik tidak mengubah default. Histori/jurnal/HPP tidak dihitung ulang. Harga jual otomatis memiliki opt-in terpisah dengan kontrak neto eksklusif yang sama, hanya dari invoice penjualan baru. Harga jual default untuk transaksi berikutnya berubah tanpa menulis ulang invoice lama. Opsi penawaran/pesanan berlaku hanya saat dokumen baru berhasil disimpan, dengan basis neto eksklusif yang sama. Dokumen tetap nonposting; tidak membuat jurnal atau mutasi stok. Edit, pembatalan dan penutupan dokumen tidak mengembalikan harga lama. Default neto bukan harga bruto otomatis untuk formulir inklusif; tinjau basis pajaknya. Aturan tag konversi hanya berlaku pada konversi produk baru. Tag aktif dan nama saat posting disimpan immutable; histori lama tidak diisi ulang. Pembalik tetap dapat dijalankan tanpa memaksa tag baru. Aturan ini tidak berlaku untuk konversi satuan, produksi formula atau konversi dokumen penjualan/pembelian.</p></section>'
+            html += '<section class="panel editor"><h2>Kontrol produk baru dan nama unik</h2><p>Pembanding lokal: Unicode NFKC, huruf tanpa membedakan kapital dan spasi berulang disatukan. Nama termasuk produk arsip; perusahaan lain tetap terpisah. Aktivasi ditolak bila data existing bertabrakan. Nama tersimpan dan snapshot invoice tidak diubah. Default lokal: Tidak. Ini bukan klaim pembanding/default sumber. Default lacak stok berlaku untuk produk baru; pelacakan stok tetap memerlukan izin menulis Inventori. Aturan harga beli di atas harga jual hanya memeriksa produk baru jika harga beli default diisi; harga sama dan nol eksplisit sah. Harga beli kosong tidak dianggap nol. Default lokal aturan ini: Tidak. Aktivasi tidak mengubah produk, jurnal atau HPP lama, dan tidak memblokir edit harga produk yang sudah ada. Kontrol Produk lain dan auto-update harga belum diterapkan di halaman ini.</p></section>'
         values = (
             {name: policy.boolean(data.get("rule_" + name)) for name in policy.fields(section)}
             if error

@@ -5,7 +5,6 @@
 @media(max-width:1150px){.sidebar{width:210px;padding-left:13px;padding-right:13px}.app-main{margin-left:210px}.topbar{padding:0 25px}main:not(.login-main){padding-left:25px;padding-right:25px}.metrics{grid-template-columns:repeat(2,1fr)}.overview-grid{grid-template-columns:1fr}.insight{display:none}.page-heading{align-items:flex-start}h1{font-size:28px}.next-strip{flex-wrap:wrap}.report-filters{flex-wrap:wrap}.report-filters label{flex:1}.login-main{gap:45px;padding:35px}.login-story h1{font-size:45px}}
 @media(max-width:760px){.sidebar{position:static;height:auto;width:auto;padding:18px 20px}.sidebar .brand{font-size:27px}.workspace,.sidebar-foot{display:none}.sidebar nav{display:flex;flex-direction:row;overflow:auto;margin-top:18px;gap:5px;padding-bottom:5px}.sidebar nav a{padding:8px 10px;white-space:nowrap;font-size:11px}.sidebar nav a span{display:none}.sidebar nav a[aria-current=page]::after{display:none}.app-main{margin:0}.topbar{height:64px;padding:0 20px}.crumb{font-size:10px}.identity>span:not(.avatar){display:none}.identity form{margin:0}main:not(.login-main){padding:20px 18px 30px}.environment{gap:9px;align-items:flex-start;margin-bottom:26px;line-height:1.8}.environment span{font-size:9px;max-width:240px}.page-heading{flex-wrap:wrap;gap:17px;margin-bottom:23px}.page-heading p{font-size:11px}h1{font-size:26px}.metrics{gap:12px}.metric{padding:18px 15px;min-height:130px}.metric strong{font-size:22px}.metric small{font-size:8px}.panel-heading{padding:20px 18px}.panel-heading h2{font-size:16px}td,th{padding-left:16px;padding-right:16px;white-space:nowrap}.next-strip{padding:22px}.next-strip p{font-size:10px}.next-strip h2{font-size:17px}footer{margin:0 20px;flex-wrap:wrap}.editor{padding:20px}.form-grid{grid-template-columns:1fr;gap:17px}.line-editor{padding:14px}.line-row{grid-template-columns:1fr 1fr 34px;gap:10px}.line-row label:first-child{grid-column:1/-1}.line-row label{font-size:10px}.form-actions{flex-wrap:wrap}.form-actions .button{flex:1}.document-summary{display:block;padding:22px}.document-summary dl{margin-top:25px;grid-template-columns:1fr;gap:4px}.document-summary dd{margin-bottom:9px}.tabs{gap:21px}.report-filters{gap:12px}.report-filters label{min-width:130px}.report-filters .button{width:100%}.search-bar{flex-wrap:wrap}.search-bar label{min-width:180px}.login-main{grid-template-columns:1fr;padding:30px 22px;gap:35px;max-width:480px}.login-story .brand{margin-bottom:35px}.login-story h1{font-size:40px;letter-spacing:-1.8px}.login-story>p,.story-ledger,.login-story>small,.login-story>.eyebrow{display:none}.login-card{padding:28px 24px}.login-main>.alert{grid-column:1}}
 @media(prefers-reduced-motion:reduce){*{transition:none!important;scroll-behavior:auto!important}}
-.trade-editor :is(button,a,input,select,textarea):focus-visible,.trade-error:focus{outline:3px solid #175680;outline-offset:3px}
 .metric strong{overflow-wrap:anywhere;line-height:1.25}
 @media(max-width:480px){.metrics{grid-template-columns:1fr}.metric{min-height:118px}.metric strong{font-size:27px;margin:9px 0}.metric small{font-size:10px}}
 textarea{width:100%;max-width:100%;min-height:100px;resize:vertical;border:1px solid #cdd7ce;border-radius:7px;padding:12px;background:white;color:var(--text);font:13px/1.65 ui-monospace,SFMono-Regular,monospace}textarea:focus-visible{outline:3px solid #7cafef;outline-offset:3px}.document-preview,pre{white-space:pre-wrap;overflow-wrap:anywhere;background:#f7f9f5;border:1px solid var(--border);border-radius:9px;padding:22px;font:12px/1.8 ui-monospace,SFMono-Regular,monospace}.trade-line{grid-template-columns:repeat(3,minmax(0,1fr));border-bottom:1px solid var(--border);padding-bottom:20px;margin-bottom:20px}.trade-line .remove-line{width:38px;justify-self:end;grid-column:3}.login-main>section:only-child{grid-column:1/-1}.login-main>section:only-child form{display:grid;gap:16px}.form-grid>p{grid-column:1/-1}.checkbox-row{display:flex;align-items:center;gap:10px;padding:10px 0}.checkbox-row input,input[type=checkbox]{width:18px;height:18px;min-height:18px;flex:none}label:has(>input[type=checkbox]){flex-direction:row;align-items:center;gap:10px}.actions{display:flex;gap:10px;flex-wrap:wrap}.actions .button{white-space:normal}.panel .table-wrap+form{padding:20px}.panel.editor>form{display:grid;gap:15px}
@@ -35,52 +34,3 @@ input[name="adjustment_metadata"]+fieldset>fieldset label{display:flex;align-ite
 
 .expense-detail>dl,.expense-detail>p.muted{margin:18px 20px}.expense-detail>a.button{margin:6px 8px 10px 20px}.expense-detail>dl{overflow-wrap:anywhere}
 .account-history-pager{display:flex;flex-wrap:wrap;align-items:center;gap:8px;max-width:100%}
-
-.product-text-search{display:grid;gap:.5rem;min-width:0;max-width:100%;border-top:1px solid var(--border);padding-top:12px}.product-text-search ul{list-style:none;margin:0;padding:0;display:grid;gap:6px;max-height:22rem;overflow:auto}.product-text-search li,.product-text-search button{min-width:0;max-width:100%;overflow-wrap:anywhere;white-space:normal}.product-text-search li button{width:100%;text-align:left}
-
-/* Scoped layout for the read-only asset lifecycle print document. */
-.asset-lifecycle-print main { max-width: 1100px; margin: 0 auto; padding: 24px; }
-.asset-lifecycle-print table { width: 100%; table-layout: fixed; }
-.asset-lifecycle-print th, .asset-lifecycle-print td { white-space: normal; overflow-wrap: anywhere; }
-.asset-lifecycle-print .table-wrap { overflow: visible; }
-@media print {
-  @page { margin: 12mm; }
-  .asset-lifecycle-print { background: white; font-size: 10pt; }
-  .asset-lifecycle-print main { max-width: none; margin: 0; padding: 0; }
-  .asset-lifecycle-print .panel { overflow: visible; box-shadow: none; }
-  .asset-lifecycle-print thead { display: table-header-group; }
-  .asset-lifecycle-print tr { break-inside: avoid; }
-}
-/* Expense form and its validation summary need a clearly visible keyboard focus. */
-.expense-editor :is(button,a,input,select,textarea):focus-visible,.alert.error[autofocus]:focus{outline:3px solid #175680;outline-offset:3px}
-/* Pembayaran dan uang muka: fokus keyboard tetap terlihat pada form dan kesalahan. */
-.payment-editor :is(button,a,input,select,textarea):focus-visible,.alert.error[data-payment-error]:focus{outline:3px solid #175680;outline-offset:3px}
-
-
-/* Keep keyboard focus clear in the report catalogue search form. */
-.report-catalog-search :is(input,select,button,a):focus-visible{outline:3px solid #175680;outline-offset:3px}
-/* Anggaran: fokus keyboard jelas pada form dan ringkasan kesalahan. */
-.budget-editor :is(button,a,input,select,textarea):focus-visible,.alert.error[data-budget-error]:focus{outline:3px solid #175680;outline-offset:3px}
-[data-approval-error]:focus,.approval-editor :is(button,a,input,select,textarea):focus-visible { outline: 3px solid #175680; outline-offset: 3px; }
-.combined-editor :is(button,a,input,select,textarea):focus-visible,.alert.error[data-combined-error]:focus{outline:3px solid #175680;outline-offset:3px}
-.sidebar .nav-daily,.sidebar .nav-group>div{display:flex;flex-direction:column;gap:3px}
-.sidebar .nav-heading,.sidebar .nav-group>summary{display:block;color:#b3c9c3;font-size:10px;font-weight:700;letter-spacing:.05em;padding:12px 12px 5px}
-.sidebar .nav-group>summary{cursor:pointer;list-style:none;border-radius:7px}
-.sidebar .nav-group>summary::-webkit-details-marker{display:none}
-.sidebar .nav-group>summary::after{content:"+";float:right;font-size:14px;line-height:1}
-.sidebar .nav-group[open]>summary::after{content:"−"}
-.sidebar .nav-group>summary:hover{background:#274e4b}
-@media(max-width:760px){.sidebar nav{flex-direction:column;overflow:visible;margin-top:14px}.sidebar .nav-daily{display:grid;grid-template-columns:repeat(2,minmax(0,1fr))}.sidebar .nav-heading{grid-column:1/-1}.sidebar nav a{white-space:normal;min-width:0}.sidebar .nav-group>div{display:grid;grid-template-columns:repeat(2,minmax(0,1fr))}}
-.mobile-menu>summary{display:none}
-.trade-document-nav{margin-bottom:18px}.trade-document-nav .tabs{margin-bottom:0}.trade-other-documents>summary{display:inline-block;cursor:pointer;color:var(--green);padding:8px 0;font-weight:600}.trade-other-documents>summary::after{content:" +"}.trade-other-documents[open]>summary::after{content:" −"}.trade-other-documents>summary:hover{text-decoration:underline}
-@media(max-width:760px){.mobile-menu>summary{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-top:14px;padding:10px 12px;border:1px solid #73938c;border-radius:7px;color:#fff;cursor:pointer;list-style:none}.mobile-menu>summary::-webkit-details-marker{display:none}.mobile-menu>summary span{color:#c1d9cd;font-size:12px}.mobile-menu>summary::after{content:"+";font-size:18px;line-height:1}.mobile-menu[open]>summary::after{content:"−"}}
-.stage-editor :is(button,a,input,select,textarea):focus-visible,.alert.error[data-stage-error]:focus{outline:3px solid #175680;outline-offset:3px}
-
-/* Preserve complete amounts on printed trade documents. */
-@media print {
-  .trade-document-print .panel, .trade-document-print .table-wrap { overflow: visible; }
-  .trade-document-print table { table-layout: auto; width: 100%; }
-  .trade-document-print td:not(:first-child) { white-space: nowrap; overflow-wrap: normal; word-break: normal; }
-  .trade-document-print thead { display: table-header-group; }
-  .trade-document-print tr { break-inside: avoid; }
-}

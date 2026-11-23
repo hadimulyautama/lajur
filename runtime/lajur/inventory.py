@@ -6,7 +6,6 @@ The source UI indicates Averaging; equivalence with Kledo's backend is not claim
 
 from __future__ import annotations
 
-import hashlib
 import json
 import re
 import sqlite3
@@ -350,25 +349,11 @@ def _complete(
     return operation_id
 
 
-def _warehouse_description(value: Any) -> str:
-    if not isinstance(value, str):
-        raise ac.ValidationError("Deskripsi gudang harus berupa teks.")
-    return ac.text(value, "Deskripsi gudang", 2000, False)
-
-
-def warehouse_description(conn: sqlite3.Connection, warehouse_id: str) -> str:
-    row = conn.execute(
-        "SELECT description FROM inventory_warehouse_descriptions WHERE warehouse_id=?", (warehouse_id,)
-    ).fetchone()
-    return row["description"] if row else ""
-
-
 def create_warehouse(conn: sqlite3.Connection, actor: sqlite3.Row, data: dict[str, Any], key: str) -> str:
     require_role(actor)
     with transaction(conn):
         if result := ac.replay(conn, actor, "inventory.warehouse", key, data):
             return result
-        description = _warehouse_description(data.get("description", ""))
         warehouse_id = uid()
         conn.execute(
             "INSERT INTO inventory_warehouses VALUES(?,?,?,?,1,?)",
@@ -380,15 +365,7 @@ def create_warehouse(conn: sqlite3.Connection, actor: sqlite3.Row, data: dict[st
                 now(),
             ),
         )
-        conn.execute("INSERT INTO inventory_warehouse_descriptions VALUES(?,?)", (warehouse_id, description))
-        audit(
-            conn,
-            actor["id"],
-            "inventory.warehouse",
-            "warehouse",
-            warehouse_id,
-            {**data, "description": description},
-        )
+        audit(conn, actor["id"], "inventory.warehouse", "warehouse", warehouse_id, data)
         ac.remember(conn, actor, "inventory.warehouse", key, data, warehouse_id)
         return warehouse_id
 
@@ -400,10 +377,6 @@ def create_rack(conn: sqlite3.Connection, actor: sqlite3.Row, data: dict[str, An
             return result
         warehouse_id = str(data.get("warehouse_id", ""))
         _warehouse(conn, warehouse_id)
-        description = data.get("description", "")
-        if not isinstance(description, str):
-            raise ac.ValidationError("Keterangan rak harus berupa teks.")
-        description = ac.text(description, "Keterangan", 2000, False)
         rack_id = uid()
         conn.execute(
             "INSERT INTO inventory_racks VALUES(?,?,?,?,?)",
@@ -414,14 +387,6 @@ def create_rack(conn: sqlite3.Connection, actor: sqlite3.Row, data: dict[str, An
                 ac.text(data.get("name", ""), "Nama rak"),
                 now(),
             ),
-        )
-        from . import master_workflows
-
-        master_workflows._save(
-            conn,
-            actor,
-            master_workflows.get_profile(conn, "rack", rack_id),
-            {"active": True, "description": description},
         )
         audit(conn, actor["id"], "inventory.rack", "rack", rack_id, data)
         ac.remember(conn, actor, "inventory.rack", key, data, rack_id)
@@ -719,12 +684,6 @@ def operation_detail(conn: sqlite3.Connection, operation_id: str) -> dict[str, A
     from .adjustment_batches import parent
 
     result["batch_id"] = parent(conn, operation_id)
-    if row["kind"] == "conversion":
-        snapshot = conn.execute(
-            "SELECT payload_json FROM audit_events WHERE action='inventory.conversion.tags' AND entity_type='inventory_operation' AND entity_id=? ORDER BY sequence LIMIT 1",
-            (operation_id,),
-        ).fetchone()
-        result["conversion_tags"] = json.loads(snapshot["payload_json"]) if snapshot else None
     return result
 
 
@@ -846,12 +805,6 @@ def convert_products(conn: sqlite3.Connection, actor: sqlite3.Row, data: dict[st
     with transaction(conn):
         if result := ac.replay(conn, actor, "inventory.conversion", key, data):
             return result
-        from . import business_policy
-
-        policy = business_policy.settings(conn, "product")
-        tags = _tags(conn, data.get("tag_ids"))
-        if policy["values"]["require_conversion_tag"] and not tags:
-            raise ac.ValidationError("Tag wajib diisi untuk konversi produk.")
         source, target = str(data.get("from_product_id", "")), str(data.get("to_product_id", ""))
         if source == target:
             raise ac.ValidationError(
@@ -876,18 +829,6 @@ def convert_products(conn: sqlite3.Connection, actor: sqlite3.Row, data: dict[st
         for account_id, sign in [(inventory_account(conn, target), 1), (inventory_account(conn, source), -1)]:
             amounts[account_id] = amounts.get(account_id, 0) + sign * amount
         journal_id = _stock_journal(conn, actor, effective, description, amounts)
-        audit(
-            conn,
-            actor["id"],
-            "inventory.conversion.tags",
-            "inventory_operation",
-            operation_id,
-            {
-                "tags": [{"id": tag_id, "name": name} for tag_id, name in tags],
-                "policy_revision": policy["revision"],
-                "required": policy["values"]["require_conversion_tag"],
-            },
-        )
         return _complete(conn, actor, "inventory.conversion", key, data, operation_id, journal_id)
 
 
@@ -1149,36 +1090,15 @@ def execute_production_plan(
         return operation_id
 
 
-def warehouse_settings_snapshot(conn: sqlite3.Connection, warehouse_id: str) -> tuple[dict[str, Any], str]:
-    """Bind a warehouse editor to its displayed values and append-only edit history."""
-    row = conn.execute("SELECT * FROM inventory_warehouses WHERE id=?", (warehouse_id,)).fetchone()
-    if not row:
-        raise ac.ValidationError("Gudang tidak ditemukan.")
-    profile = {**dict(row), "description": warehouse_description(conn, warehouse_id)}
-    sequence = conn.execute(
-        "SELECT COALESCE(MAX(sequence),0) FROM audit_events WHERE action='inventory.warehouse_update' AND entity_type='warehouse' AND entity_id=?",
-        (warehouse_id,),
-    ).fetchone()[0]
-    payload = json.dumps([profile, sequence], sort_keys=True, separators=(",", ":"))
-    return profile, hashlib.sha256(payload.encode()).hexdigest()
-
-
-def warehouse_settings_version(conn: sqlite3.Connection, warehouse_id: str) -> str:
-    return warehouse_settings_snapshot(conn, warehouse_id)[1]
-
-
 def update_warehouse(conn: sqlite3.Connection, actor: sqlite3.Row, data: dict[str, Any], key: str) -> str:
     require_role(actor)
     with transaction(conn):
         if result := ac.replay(conn, actor, "inventory.warehouse_update", key, data):
             return result
         warehouse_id = str(data.get("warehouse_id", ""))
-        old, version = warehouse_settings_snapshot(conn, warehouse_id)
-        expected = data.get("expected_settings_version")
-        if not isinstance(expected, str) or expected != version:
-            raise ac.ValidationError(
-                "Pengaturan gudang telah berubah atau versi form tidak tersedia. Buka ulang pengaturan sebelum menyimpan."
-            )
+        old = conn.execute("SELECT * FROM inventory_warehouses WHERE id=?", (warehouse_id,)).fetchone()
+        if not old:
+            raise ac.ValidationError("Gudang tidak ditemukan.")
         raw_active = str(data.get("active", old["active"]))
         if raw_active not in {"0", "1"}:
             raise ac.ValidationError("Status aktif gudang tidak valid.")
@@ -1193,14 +1113,9 @@ def update_warehouse(conn: sqlite3.Connection, actor: sqlite3.Row, data: dict[st
         code = ac.text(data.get("code", old["code"]), "Kode gudang", 40)
         name = ac.text(data.get("name", old["name"]), "Nama gudang")
         address = ac.text(data.get("address", old["address"]), "Alamat", 500, False)
-        description = _warehouse_description(data.get("description", old["description"]))
         conn.execute(
             "UPDATE inventory_warehouses SET code=?,name=?,address=?,active=? WHERE id=?",
             (code, name, address, active, warehouse_id),
-        )
-        conn.execute(
-            "INSERT INTO inventory_warehouse_descriptions(warehouse_id,description) VALUES(?,?) ON CONFLICT(warehouse_id) DO UPDATE SET description=excluded.description",
-            (warehouse_id, description),
         )
         audit(
             conn,
@@ -1210,32 +1125,11 @@ def update_warehouse(conn: sqlite3.Connection, actor: sqlite3.Row, data: dict[st
             warehouse_id,
             {
                 "before": dict(old),
-                "after": {
-                    "code": code,
-                    "name": name,
-                    "address": address,
-                    "description": description,
-                    "active": active,
-                },
+                "after": {"code": code, "name": name, "address": address, "active": active},
             },
         )
         ac.remember(conn, actor, "inventory.warehouse_update", key, data, warehouse_id)
         return warehouse_id
-
-
-def stock_settings_snapshot(conn: sqlite3.Connection, product_id: str) -> tuple[dict[str, Any], str]:
-    """Bind the token to the exact profile displayed, not a second profile read."""
-    profile = dict(_profile(conn, product_id))
-    sequence = conn.execute(
-        "SELECT COALESCE(MAX(sequence),0) FROM audit_events WHERE action='inventory.item_update' AND entity_type='product' AND entity_id=?",
-        (product_id,),
-    ).fetchone()[0]
-    payload = json.dumps([profile, sequence], sort_keys=True, separators=(",", ":"))
-    return profile, hashlib.sha256(payload.encode()).hexdigest()
-
-
-def stock_settings_version(conn: sqlite3.Connection, product_id: str) -> str:
-    return stock_settings_snapshot(conn, product_id)[1]
 
 
 def update_stock_item(conn: sqlite3.Connection, actor: sqlite3.Row, data: dict[str, Any], key: str) -> str:
@@ -1245,11 +1139,6 @@ def update_stock_item(conn: sqlite3.Connection, actor: sqlite3.Row, data: dict[s
             return result
         product_id = str(data.get("product_id", ""))
         old = _profile(conn, product_id)
-        expected = data.get("expected_settings_version")
-        if not isinstance(expected, str) or expected != stock_settings_version(conn, product_id):
-            raise ac.ValidationError(
-                "Pengaturan stok telah berubah atau versi form tidak tersedia. Buka ulang pengaturan sebelum menyimpan."
-            )
         minimum = parse_quantity(
             data.get(
                 "minimum_quantity",

@@ -21,43 +21,12 @@ from .models import Company, CompanyRole, Membership
 
 @contextmanager
 def native_gateway(conn, company, application, request, gate_factory):
-    # Existing path retains the identity lock and behavior.
-    with _native_gateway(conn, company, application, request, gate_factory, manual_review=False):
-        yield
-
-
-@contextmanager
-def standalone_manual_gateway_review(conn, company, application, request, gate_factory):
-    """Unregistered manual-only candidate; never select from a client flag.
-
-    A reviewed server composition must choose this function.  Existing
-    routes keep native_gateway.  No provider is registered by this module.
-    """
-    from lajur.shared_ledger_scoped import AuthorityFencedConnection
-    from .standalone_manual_fence_review import StandaloneManualFence
-
-    if (type(conn) is not AuthorityFencedConnection
-        or type(conn._authority_fence) is not StandaloneManualFence
-        or request.method != 'POST' or request.path != '/documents'
-        or request.POST.getlist('kind') != ['manual']
-        or request.POST.getlist('upload_id') or request.FILES
-        or not getattr(request, 'csrf_processing_done', False)):
-        raise security.AccessDenied('Akses transaksi tidak tersedia.')
-    with _native_gateway(conn, company, application, request, gate_factory, manual_review=True):
-        yield
-
-
-@contextmanager
-def _native_gateway(conn, company, application, request, gate_factory, *, manual_review):
     # Writers acquire identity company first, then ledger company. Membership
     # administration uses the same identity lock, preventing revocation midway
     # through final approval/posting. Reads refresh but do not lock identities.
     with transaction.atomic():
-        if request.method == "POST" and not manual_review:
-            # Review-only; default held until the authority-owned function and
-            # a verified identity role are provisioned in an isolated fixture.
-            from .identity_company_lock_review import lock_company_on_identity_transaction
-            lock_company_on_identity_transaction(company, request)
+        if request.method == "POST":
+            Company.objects.select_for_update().get(pk=company.pk, active=True)
 
         def member_for(user_id):
             return (
@@ -100,9 +69,6 @@ def _native_gateway(conn, company, application, request, gate_factory, *, manual
             }
 
         def run(command, requester_id):
-            from hosted_feature_guard import restricted_path
-            if not isinstance(command, dict) or restricted_path(command.get("path")):
-                raise security.AccessDenied("Fitur belum tersedia.")
             if (
                 not isinstance(command, dict)
                 or set(command) != {"transport", "path", "params", "fields"}

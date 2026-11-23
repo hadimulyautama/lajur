@@ -400,10 +400,9 @@ def dispatch(
                     key,
                 )
             elif action == "receive" and stage:
-                receipt = {field: values.get(field) for field in ("date", "amount")}
-                if "bank_account_id" in values:
-                    receipt["bank_account_id"] = values["bank_account_id"]
-                progress_billing.receive_dp(conn, actor, stage["id"], receipt, key)
+                progress_billing.receive_dp(
+                    conn, actor, stage["id"], {field: values.get(field) for field in ("date", "amount")}, key
+                )
             elif action == "cancel" and stage:
                 progress_billing.void_stage(
                     conn, actor, stage["id"], {field: values.get(field) for field in ("date", "reason")}, key
@@ -421,10 +420,7 @@ def dispatch(
                     else ("advance_id", "date", "amount", "reason")
                 )
                 operation = trade.apply_advance if action == "apply" else trade.refund_advance
-                payload = {field: values.get(field) for field in operation_fields}
-                if action == "refund" and "bank_account_id" in values:
-                    payload["bank_account_id"] = values["bank_account_id"]
-                operation(conn, actor, payload, key)
+                operation(conn, actor, {field: values.get(field) for field in operation_fields}, key)
             else:
                 raise LookupError()
             return ui.UIResult(redirect=target)
@@ -502,14 +498,6 @@ def dispatch(
             )
         if action in {"cancel", "refund"}:
             fields += ui.entry("Alasan", "reason", data)
-        if action in {"receive", "refund"}:
-            fields += ui.choose(
-                "Rekening kas / bank",
-                "bank_account_id",
-                ui._bank_options(conn),
-                data,
-                ac.system_account(conn, "bank"),
-            )
         if action == "issue":
             rules = business_policy.settings(conn, "sale")["values"]
             fields += ui._trade_policy_inputs(conn, "sale", "invoice", data, rules, include_terms=False)
@@ -524,6 +512,4 @@ def dispatch(
         target,
         titles[str(action)],
         error,
-        focus_error=action == "stages/new",
-        form_class="panel editor stage-editor" if action == "stages/new" else "panel editor",
     )
