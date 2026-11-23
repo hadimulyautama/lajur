@@ -8,6 +8,13 @@ class CanonicalOrigin:
         self.get_response = get_response
 
     def __call__(self, request):
+        # Railway's health probe has a distinct Host header. It can only
+        # access the non-secret readiness status; business routes still
+        # require the configured application host.
+        if request.META.get("HTTP_HOST") == "healthcheck.railway.app":
+            if request.path_info == "/ready" and request.method == "GET":
+                return self.get_response(request)
+            return HttpResponseForbidden()
         if request.get_host() != settings.HOST:
             return HttpResponseForbidden()
         if request.method not in {"GET", "HEAD", "OPTIONS", "TRACE"}:

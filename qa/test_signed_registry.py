@@ -57,6 +57,34 @@ class SignedRegistryTests(unittest.TestCase):
             with self.assertRaises(ValueError):
                 load_signed_registry(**args)
 
+            # Version 1 can never acquire a reader by implication. Version 2
+            # signs each purpose explicitly and keeps secrets separate.
+            self.assertEqual(result.reader_bindings,())
+            (secrets/'ledger-1.secret').write_bytes(b'fixture-reader-only')
+            (secrets/'ledger-1.secret').chmod(0o600)
+            payload['version']=2
+            payload['bindings']=[{'actor':actor,'company':company,'role':'fixture_company_a','capability':'draft_write'},
+                                 {'actor':actor,'company':company,'role':'fixture_reader_a','capability':'report_read'}]
+            def resign():
+                document.write_bytes(json.dumps(payload,sort_keys=True,separators=(',',':')).encode())
+                subprocess.run(['/usr/bin/openssl','dgst','-sha256','-sign',str(private),'-out',str(config/'config.sig'),str(document)], **quiet)
+            resign(); v2=load_signed_registry(**args)
+            self.assertEqual((v2.bindings[0].role,v2.reader_bindings[0].role),('fixture_company_a','fixture_reader_a'))
+            self.assertEqual(v2.reader_bindings[0].secret(),'fixture-reader-only')
+            (secrets/'ledger-2.secret').write_bytes(b'fixture-reader-two')
+            (secrets/'ledger-2.secret').chmod(0o600)
+            payload['bindings'].append({'actor':actor,'company':company,'role':'fixture_reader_b','capability':'report_read'});resign()
+            with self.assertRaises(ValueError):load_signed_registry(**args)
+            payload['bindings'].pop()
+            payload['bindings'][1]['capability']='draft_write';resign()
+            with self.assertRaises(ValueError):load_signed_registry(**args)
+            payload['bindings'][1]['capability']='report_read';payload['bindings'][1]['role']='fixture_company_a';resign()
+            with self.assertRaises(ValueError):load_signed_registry(**args)
+            payload['bindings'][1]['role']='fixture_reader_a';payload['bindings'][1]['capability']='unknown';resign()
+            with self.assertRaises(ValueError):load_signed_registry(**args)
+            payload['version']=1;resign()
+            with self.assertRaises(ValueError):load_signed_registry(**args)
+
 
 if __name__ == '__main__':
     unittest.main()

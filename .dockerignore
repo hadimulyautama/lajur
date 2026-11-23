@@ -32,6 +32,16 @@
 !qa/test_admin_denial.py
 !qa/test_route_checkpoint.py
 !qa/test_identity_tls_interface.py
+!qa/test_staff_readiness.py
+!qa/test_trial_balance_core.py
+!qa/beta_db_cost_dryrun.py
+!qa/test_beta_db_cost_dryrun.py
+!qa/test_trial_balance_reader_guard.py
+!qa/fixture_report_ledger.sql
+!qa/fixture_report_seed.py
+!qa/fixture_reader_checks.py
+!qa/wsgi_fixture_client.py
+!qa/test_wsgi_fixture_client.py
 **/__pycache__
 **/*.pyc
 **/*.pyo

@@ -88,7 +88,8 @@ def landing(request):
         member = active_membership(request)
     except PermissionDenied:
         return HttpResponseRedirect("/companies")
-    return page(format_html('<h1>Lajur</h1><p>Perusahaan: {}</p><p>Modul transaksi belum aktif.</p><a href="/companies">Ganti perusahaan</a>', member.company.name))
+    from .navigation import menu
+    return page(format_html('<h1>Lajur</h1><p>Perusahaan: {}</p><p>Data contoh. Draf belum memposting jurnal.</p>{}', member.company.name, menu(member)))
 
 
 @require_POST

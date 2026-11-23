@@ -31,7 +31,7 @@ def load_signed_registry(*,config_root,secrets_root,owner_uid,service_group,conf
   _verify_signature('/usr/bin/openssl',openssl_sha256,key,config_key_sha256,raw,signature)
   o=_json(raw);_keys(o,('version','purpose','target_id','generation','host','port','database','ca_sha256','identity_role','public_host','ingress_profile','bindings','issued_at','expires_at'))
   clock=int(time.time()) if now is None else now
-  if (type(o['version']) is not int or o['version']!=1 or o['purpose']!='lajur-manual-pilot-registry'
+  if (type(o['version']) is not int or o['version'] not in (1,2) or o['purpose']!='lajur-manual-pilot-registry'
       or not _UUID(o['target_id']) or type(o['generation']) is not int or o['generation']<1
       or type(clock) is not int or type(o['issued_at']) is not int or type(o['expires_at']) is not int
       or not(o['issued_at']<=clock<o['expires_at'] and 0<o['expires_at']-o['issued_at']<=30*86400)
@@ -42,14 +42,18 @@ def load_signed_registry(*,config_root,secrets_root,owner_uid,service_group,conf
   ca_bytes=_read(config_root,'ca.pem',owner_uid,1024*1024)
   if _hash(ca_bytes)!=o['ca_sha256']:raise ValueError
   target=DedicatedTarget(o['host'],o['port'],o['database'],Path(config_root)/'ca.pem',o['ca_sha256']);_target_check(target)
-  bindings=[]
+  bindings=[];readers=[]
   for i,b in enumerate(o['bindings']):
-   _keys(b,('actor','company','role'))
+   if o['version']==1:
+    _keys(b,('actor','company','role'));capability='draft_write'
+   else:
+    _keys(b,('actor','company','role','capability'));capability=b['capability']
+    if capability not in ('draft_write','report_read'):raise ValueError
    if not _UUID(b['actor']) or not _UUID(b['company']) or type(b['role']) is not str or not _NAME.fullmatch(b['role']):raise ValueError
    name='ledger-'+str(i)+'.secret'
    _secret(secrets_root,name,owner_uid,service_group)
-   bindings.append(Binding(b['actor'],b['company'],b['role'],lambda name=name:_secret(secrets_root,name,owner_uid,service_group)))
-  result=ServerRegistry(target,o['target_id'],o['generation'],o['identity_role'],tuple(bindings),Path('/var/lib/lajur'),o['public_host'],o['expires_at'],_hash(raw))
+   (bindings if capability=='draft_write' else readers).append(Binding(b['actor'],b['company'],b['role'],lambda name=name:_secret(secrets_root,name,owner_uid,service_group)))
+  result=ServerRegistry(target,o['target_id'],o['generation'],o['identity_role'],tuple(bindings),Path('/var/lib/lajur'),o['public_host'],o['expires_at'],_hash(raw),tuple(readers))
   _validate(result);return result
  except Exception:
   raise ValueError('Standalone registry unavailable') from None

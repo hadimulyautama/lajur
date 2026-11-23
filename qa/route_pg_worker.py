@@ -41,11 +41,11 @@ def expect_status(response, expected):
         raise AssertionError('fixture response unavailable')
 
 
-def verify_admin_denied(connect, base, operational_error):
+def verify_admin_denied(connect, base, operational_error, port=55432):
     """A connection error is not proof that the admin credential was denied."""
     global ADMIN_DIAGNOSTIC
     try:
-        probe=connect(host=str(base/'socket'),port=55432,dbname='lajur_draft_fixture',
+        probe=connect(host=str(base/('socket' if port==55432 else 'restore-socket')),port=port,dbname='lajur_draft_fixture',
                       user='lajur_fixture_admin',password='intentionally-wrong-fixture-password',connect_timeout=3)
     except operational_error as exc:
         if not is_expected_password_denial(exc):
@@ -75,20 +75,27 @@ def observe(name, function):
 def main():
     global PHASE, ADMIN_DIAGNOSTIC, HTTP_STATUS
     value=json.load(sys.stdin)
+    port=value.get('port')
+    if type(port) is not int or port not in (55432,55433): raise ValueError('fixture port unavailable')
+    if (port==55433) != (value.get('reopen') is not None): raise ValueError('fixture mode unavailable')
     base=Path(value['base']).resolve(strict=True)
     if base.parent!=Path('/tmp').resolve() or not base.name.startswith('hosted-login-fixture-'):
         raise ValueError('fixture scope unavailable')
     if any(key.startswith('PG') or key in ('DATABASE_URL','LAJUR_QA_MIGRATOR') for key in os.environ):
         raise ValueError('external connection unavailable')
-    config=base/'signed-registry'/'config'; secrets=base/'signed-registry'/'secrets'
+    fixture_root=base/('signed-registry' if port==55432 else 'signed-registry-restore')
+    config=fixture_root/'config'; secrets=fixture_root/'secrets'
     public=(config/'signer.pem').read_bytes()
     import django
     PHASE='django_setup'
     django.setup()
     from django.conf import settings
     settings.DATABASES['default']['OPTIONS']['hostaddr']='127.0.0.1'
-    settings.DATABASES['default']['PORT']='55432'
-    from django.test import Client
+    settings.DATABASES['default']['PORT']=str(port)
+    if port==55433:
+        from qa.wsgi_fixture_client import Client
+    else:
+        from django.test import Client
     from operator_registry import load_signed_registry
     PHASE='signed_registry'
     registry=load_signed_registry(config_root=config,secrets_root=secrets,owner_uid=os.getuid(),service_group=os.getgid(),
@@ -105,11 +112,11 @@ def main():
         if cursor.fetchone()!=('lajur_draft_fixture','fixture_identity_web','fixture_identity_web',True,'180007'):
             raise ValueError('fixture identity unavailable')
     PHASE='admin_denial'
-    verify_admin_denied(real_connect, base, psycopg.OperationalError)
+    verify_admin_denied(real_connect, base, psycopg.OperationalError, port)
     def connect_loopback(**values):
         global CHECKPOINT
         CHECKPOINT='role_connect_entered'
-        if (values.get('host')!='identity.railway.internal' or values.get('port')!=55432
+        if (values.get('host')!='identity.railway.internal' or values.get('port')!=port
             or values.get('dbname')!='lajur_draft_fixture' or values.get('sslmode')!='verify-full'):
             raise ValueError('fixture connection unavailable')
         connection=real_connect(hostaddr='127.0.0.1',**values)
@@ -126,13 +133,17 @@ def main():
         assert response['Location']=='/companies'
     # This fixture uses a real signature and PG role/ACL/fence, but deliberately
     # substitutes release-only receipt admission and maps TLS to loopback.
-    from hosted_profile import draft_store, identity_target, registry as registry_module
+    from hosted_profile import draft_store, identity_target, trial_balance_reader, registry as registry_module
     import verified_standalone
     with ExitStack() as stack:
+        # Fixture-only substitution: never accepted by hosted release code.
+        stack.enter_context(patch('hosted_profile.report_trust_anchor.EXPECTED_FUNCTIONS',value['fixture_function_pins']))
         stack.enter_context(patch.object(registry_module,'current_registry',observe('registry',lambda: registry)))
         stack.enter_context(patch('standalone_target_registry.connect',side_effect=connect_loopback))
         stack.enter_context(patch.object(identity_target,'verify_identity_registry',observe('identity',identity_target.verify_identity_registry)))
         stack.enter_context(patch.object(verified_standalone,'_validate',observe('registry_validate',verified_standalone._validate)))
+        stack.enter_context(patch.object(trial_balance_reader,'_reader_guard',observe('reader_guard',trial_balance_reader._reader_guard)))
+        stack.enter_context(patch.object(trial_balance_reader,'_trial_balance_for_verified_reader',observe('report_query',trial_balance_reader._trial_balance_for_verified_reader)))
         for name,label in (('active_membership','membership'),('draft_access','access'),('_fence','fence'),
                            ('check_necessary_draft_catalog','catalog'),('_check_account_scope','accounts')):
             stack.enter_context(patch.object(draft_store,name,observe(label,getattr(draft_store,name))))
@@ -144,6 +155,29 @@ def main():
         expect_status(page,200)
         HTTP_STATUS='NONE'
         expect_status(client.post('/companies/switch',{'company_id':value['company_a'],'csrfmiddlewaretoken':token(page)},secure=True),302)
+        PHASE='report_a_before'; HTTP_STATUS='NONE'
+        first_report=client.get('/reports/trial?start=2026-01-01&end=2026-01-31',secure=True)
+        expect_status(first_report,200)
+        assert b'125000' in first_report.content and b'250000' not in first_report.content
+        if value.get('reopen') is not None:
+            from uuid import UUID
+            ids=value['reopen']
+            if type(ids) is not dict or set(ids)!={'draft_id','draft_b_id'} or any(str(UUID(ids[k]))!=ids[k] for k in ids):
+                raise ValueError('fixture reopen unavailable')
+            PHASE='draft_reopen_a'; HTTP_STATUS='NONE'
+            detail=client.get('/manual-drafts/'+ids['draft_id'],secure=True)
+            expect_status(detail,200);assert b'Draf lewat UI' in detail.content
+            PHASE='login_company_b'; HTTP_STATUS='NONE'
+            other=Client(enforce_csrf_checks=True,HTTP_HOST='lajur.example.test',HTTP_ORIGIN='https://lajur.example.test')
+            login(other,'b@fixture.invalid')
+            page=other.get('/companies',secure=True)
+            expect_status(other.post('/companies/switch',{'company_id':value['company_b'],'csrfmiddlewaretoken':token(page)},secure=True),302)
+            PHASE='report_b'; HTTP_STATUS='NONE'
+            other_report=other.get('/reports/trial?start=2026-01-01&end=2026-01-31',secure=True)
+            expect_status(other_report,200);assert b'250000' in other_report.content and b'125000' not in other_report.content
+            expect_status(other.get('/manual-drafts/'+ids['draft_id'],secure=True),403)
+            expect_status(other.get('/manual-drafts/'+ids['draft_b_id'],secure=True),200)
+            print(json.dumps(ids));return
         PHASE='draft_form_a'; HTTP_STATUS='NONE'
         form=client.get('/manual-drafts',secure=True)
         expect_status(form,200)
@@ -164,11 +198,31 @@ def main():
         detail=client.get(path,secure=True)
         expect_status(detail,200)
         assert b'Draf lewat UI' in detail.content
+        PHASE='report_a_after'; HTTP_STATUS='NONE'
+        second_report=client.get('/reports/trial?start=2026-01-01&end=2026-01-31',secure=True)
+        expect_status(second_report,200)
+        assert second_report.content==first_report.content
+        PHASE='reader_missing'; HTTP_STATUS='NONE'
+        from dataclasses import replace
+        without_reader=replace(registry,reader_bindings=tuple(b for b in registry.reader_bindings if b.company!=value['company_a']))
+        with patch('hosted_profile.registry.current_registry',return_value=without_reader):
+            expect_status(client.get('/reports/trial?start=2026-01-01&end=2026-01-31',secure=True),403)
         PHASE='login_company_b'; HTTP_STATUS='NONE'
         other=Client(enforce_csrf_checks=True,HTTP_HOST='lajur.example.test',HTTP_ORIGIN='https://lajur.example.test')
         login(other,'b@fixture.invalid')
         page=other.get('/companies',secure=True)
         expect_status(other.post('/companies/switch',{'company_id':value['company_b'],'csrfmiddlewaretoken':token(page)},secure=True),302)
+        PHASE='report_b'; HTTP_STATUS='NONE'
+        other_report=other.get('/reports/trial?start=2026-01-01&end=2026-01-31',secure=True)
+        expect_status(other_report,200)
+        assert b'250000' in other_report.content and b'125000' not in other_report.content
+        PHASE='viewer_denied'; HTTP_STATUS='NONE'
+        viewer=Client(enforce_csrf_checks=True,HTTP_HOST='lajur.example.test',HTTP_ORIGIN='https://lajur.example.test')
+        login(viewer,'viewer@fixture.invalid')
+        viewer_page=viewer.get('/companies',secure=True)
+        expect_status(viewer.post('/companies/switch',{'company_id':value['company_a'],'csrfmiddlewaretoken':token(viewer_page)},secure=True),302)
+        expect_status(viewer.get('/reports/trial?start=2026-01-01&end=2026-01-31',secure=True),403)
+        expect_status(viewer.get('/manual-drafts',secure=True),403)
         PHASE='draft_isolation_b'; HTTP_STATUS='NONE'
         listing=other.get('/manual-drafts',secure=True)
         expect_status(listing,200)

@@ -44,5 +44,5 @@ def verify_isolation(connection_a, connection_b, company_a, company_b):
             raise ValueError('fixture role unavailable')
         own_rows = connection.execute('SELECT id FROM ledger.accounts WHERE company_id=%s ORDER BY id', (own,)).fetchall()
         other_rows = connection.execute('SELECT id FROM ledger.accounts WHERE company_id=%s', (other,)).fetchall()
-        if {row[0] for row in own_rows} != {prefix + 'cash', prefix + 'expense'} or other_rows:
+        if {row[0] for row in own_rows} != {prefix + 'cash', prefix + 'expense', 'shared-cash', 'shared-expense'} or other_rows:
             raise AssertionError('fixture account isolation failed')

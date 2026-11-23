@@ -46,6 +46,7 @@ class ServerRegistry:
  public_host: str=field(repr=False)
  expires_at: int=field(repr=False)
  config_sha256: str=field(repr=False)
+ reader_bindings: tuple=field(default=(),repr=False)
 
 
 def _uuid(value):return type(value) is str and str(UUID(value))==value
@@ -55,18 +56,21 @@ def _validate(registry):
      or not _uuid(registry.target_id) or type(registry.generation) is not int or registry.generation<1
      or not isinstance(registry.identity_role,str) or not _NAME.fullmatch(registry.identity_role)
      or type(registry.bindings) is not tuple or not registry.bindings
+     or type(registry.reader_bindings) is not tuple
      or not isinstance(registry.storage_root,Path) or not registry.storage_root.is_absolute()
      or not isinstance(registry.public_host,str) or len(registry.public_host)>253
      or not re.fullmatch(r'[a-z0-9](?:[a-z0-9-]{0,61}[a-z0-9])?(?:\.[a-z0-9](?:[a-z0-9-]{0,61}[a-z0-9])?)+',registry.public_host)
      or registry.public_host=='healthcheck.railway.app'
      or type(registry.expires_at) is not int or registry.expires_at<=int(time.time())
      or type(registry.config_sha256) is not str or not re.fullmatch(r'[0-9a-f]{64}',registry.config_sha256)):raise ValueError
- pairs=set();roles=set()
- for b in registry.bindings:
-  if (type(b) is not Binding or not _uuid(b.actor) or not _uuid(b.company)
-      or not isinstance(b.role,str) or not _NAME.fullmatch(b.role) or not callable(b.secret)
-      or b.role==registry.identity_role or b.role in roles or (b.actor,b.company) in pairs):raise ValueError
-  pairs.add((b.actor,b.company));roles.add(b.role)
+ roles=set()
+ for group in (registry.bindings,registry.reader_bindings):
+  pairs=set()
+  for b in group:
+   if (type(b) is not Binding or not _uuid(b.actor) or not _uuid(b.company)
+       or not isinstance(b.role,str) or not _NAME.fullmatch(b.role) or not callable(b.secret)
+       or b.role==registry.identity_role or b.role in roles or (b.actor,b.company) in pairs):raise ValueError
+   pairs.add((b.actor,b.company));roles.add(b.role)
 
 def _marker(row,registry):
  expected=(registry.target_id,registry.generation,'r',False,False,True,False,False,False,False,False,False)
