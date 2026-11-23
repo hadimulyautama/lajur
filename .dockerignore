@@ -1,6 +1,7 @@
 *
 !Dockerfile
 !Dockerfile.build-only
+!Dockerfile.pg-fixture
 !railway.json
 !runtime/
 !runtime/**
@@ -12,6 +13,11 @@
 !server-requirements.review.lock
 !hosted_wsgi.py
 !start.sh
+!qa/
+!qa/product_refund_pg.py
+!qa/scripts/
+!qa/scripts/__init__.py
+!qa/scripts/postgres_runtime.py
 **/__pycache__
 **/*.pyc
 **/*.pyo
