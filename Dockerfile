@@ -8,16 +8,16 @@ RUN . /etc/os-release && test "$VERSION_CODENAME" = bookworm && python3 -c 'impo
 RUN python3 -B verify_source.py
 RUN timeout 600s /bin/sh -c 'mkdir /build/wheelhouse && python3 -B fetch_official_wheels.py /build/wheelhouse && python3 -m pip install --no-index --find-links=/build/wheelhouse --require-hashes --prefix=/install -r requirements-linux.lock -r server-requirements.review.lock'
 
-FROM --platform=linux/amd64 docker.io/library/python@sha256:f06d01d4ba3f8ad5af45a3ec87df19c1d317d8e8961edc0fabda61811af6f7cf AS closed_web
+FROM --platform=linux/amd64 docker.io/library/python@sha256:f06d01d4ba3f8ad5af45a3ec87df19c1d317d8e8961edc0fabda61811af6f7cf
 WORKDIR /app
 COPY --from=dependencies /install/ /usr/local/
 COPY --from=dependencies /build/runtime/ /app/
-COPY --from=dependencies /build/hosted_wsgi.py /build/start.sh /app/
-RUN python3 -m pip check
-RUN python3 -B -c 'import django,psycopg,PIL,gunicorn,sqlglot; import hosted_wsgi as w; s=[]; b=b"".join(w.application({"PATH_INFO":"/ready","REQUEST_METHOD":"GET"},lambda status,headers:s.append(status))); assert s==["503 Service Unavailable"] and b==b"{\"status\":\"not ready\"}"'
+COPY explore.py example_data.py test_explore.py start-explore.sh /app/
+COPY beta_static/ /app/beta_static/
+RUN echo '97c4345cc41342af493bac75ddccde4bdbd14a35d5421a2087e6adeab5a62b9e  /app/explore.py' | sha256sum -c - && echo 'fef1c512dfa31f37ec217fc86af2b2cff7e0d10e089d6b9c2bc137ccf17797c0  /app/example_data.py' | sha256sum -c - && echo 'e16063bb46bd42909a2ba4fb6a429b40bcbe6971706137a9936bef6fb27fe802  /app/test_explore.py' | sha256sum -c - && echo 'a26ee4f998b5df14695edc7fccc836a268fd119992289ed826423fe8720e1a59  /app/start-explore.sh' | sha256sum -c - && echo 'da51da0b0cf8712a701f952cfd5ef36d480874827c4377dc50ab34f8a6ac5d07  /app/beta_static/manifest.webmanifest' | sha256sum -c - && echo '984b541a576b413355a65a49e7ff9dc74cb1e6a252b06686049a2ad6205d59c2  /app/beta_static/lajur-icon-180.png' | sha256sum -c - && echo '81e86f924a5b8e407a41d1c03d0bb44885c1738db575fc8f66cc02ecd9db765d  /app/beta_static/lajur-icon-192.png' | sha256sum -c - && echo 'ff933d1f71bc60c468128d88ef1d6ba86a6be79264b4b77e584a817bf94ab956  /app/beta_static/lajur-icon-512.png' | sha256sum -c -
 ENV PYTHONDONTWRITEBYTECODE=1 PYTHONUNBUFFERED=1
 USER 65532:65532
-RUN PORT=8000 /bin/sh /app/start.sh --check-config
+RUN python3 -B test_explore.py
 STOPSIGNAL SIGTERM
-ENTRYPOINT ["/bin/sh","/app/start.sh"]
+ENTRYPOINT ["/bin/sh","/app/start-explore.sh"]
 CMD []
