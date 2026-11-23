@@ -33,5 +33,8 @@ class Tests(unittest.TestCase):
  def test_ready_calls_preflight_once(self):
   r=self.run_script(self.observer);self.assertEqual(r.returncode,0);self.assertEqual(r.stdout,'FIXTURE_PREFLIGHT\n');self.assertTrue((self.root/'ready-called').exists())
  def test_never_ready_terminates_and_holds(self):
-  self.executable('gosu','exit 1');r=self.run_script(self.observer);self.assertNotEqual(r.returncode,0);self.assertEqual(r.stdout,'QA_PREFLIGHT_OBSERVER=HOLD\n')
+  self.executable('gosu','exit 1');r=self.run_script(self.observer);self.assertNotEqual(r.returncode,0);self.assertEqual(r.stdout,'QA_PREFLIGHT_OBSERVER=HOLD\nPREFLIGHT_STAGE=SOCKET_READY\n')
+ def test_wrong_service_emits_only_scope_code(self):
+  self.env['RAILWAY_SERVICE_ID']='wrong';r=self.run_script(self.observer)
+  self.assertNotEqual(r.returncode,0);self.assertEqual(r.stdout,'QA_PREFLIGHT_OBSERVER=HOLD\nPREFLIGHT_STAGE=OBSERVER_SCOPE\n')
 if __name__=='__main__':unittest.main()

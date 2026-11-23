@@ -9,3 +9,4 @@
 !preflight.sh
 !classify-defaults.sql
 !inspect-default.sql
+!test-wrapper-build.sh

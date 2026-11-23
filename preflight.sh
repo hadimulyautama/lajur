@@ -1,7 +1,8 @@
 #!/bin/sh
 # Read-only preflight for the dedicated Lajur QA container. Never prints data.
 set -eu
-fail() { printf '%s\n' 'PREFLIGHT=HOLD'; exit 1; }
+stage=SCOPE
+fail() { printf '%s\n' 'PREFLIGHT=HOLD' "PREFLIGHT_STAGE=$stage"; exit 1; }
 trap fail HUP INT TERM
 [ "$(id -u)" = 0 ] || fail
 [ "${RAILWAY_PROJECT_ID-}" = '5518c07b-e1c9-4876-ae5c-89ac304ca476' ] || fail
@@ -9,6 +10,7 @@ trap fail HUP INT TERM
 [ "${RAILWAY_SERVICE_ID-}" = 'cea611ae-b877-48fe-a67a-118ffc3844aa' ] || fail
 [ "${RAILWAY_VOLUME_NAME-}" = 'lajur-postgres-qa-volume' ] || fail
 [ "${RAILWAY_VOLUME_MOUNT_PATH-}" = '/var/lib/postgresql' ] || fail
+stage=FILESYSTEM
 root=/var/lib/postgresql
 data=$root/lajur-pg18-qa-v3
 for p in "$root" "$root/.lajur-bootstrap" "$data" "$data/global"; do
@@ -18,16 +20,19 @@ done
 [ "$(stat -c '%u:%a' "$data/global")" = '999:700' ] || fail
 [ "$(stat -c '%u:%a' "$root/.lajur-bootstrap")" = '0:700' ] || fail
 awk '$5=="/var/lib/postgresql" {found=1} END {exit !found}' /proc/self/mountinfo || fail
+stage=MARKER
 for file in "$root/.lajur-bootstrap/target" "$root/.lajur-bootstrap/pgdata-target-v3"; do
  [ -f "$file" ] && [ ! -L "$file" ] && [ "$(stat -c '%u:%a' "$file")" = '0:600' ] || fail
 done
 printf '%s\n' 'lajur-jurnal-qa:cea611ae-b877-48fe-a67a-118ffc3844aa:postgresql-18' | cmp -s - "$root/.lajur-bootstrap/target" || fail
 printf '%s\n' 'lajur-pg18-qa-v3' | cmp -s - "$root/.lajur-bootstrap/pgdata-target-v3" || fail
+stage=PGDATA
 [ -f "$data/PG_VERSION" ] && [ ! -L "$data/PG_VERSION" ] && [ "$(stat -c '%u:%a' "$data/PG_VERSION")" = '999:600' ] || fail
 printf '18\n' | cmp -s - "$data/PG_VERSION" || fail
 [ -f "$data/global/pg_control" ] && [ ! -L "$data/global/pg_control" ] && [ "$(stat -c '%u:%a' "$data/global/pg_control")" = '999:600' ] || fail
 # Clear all PG* and secret variables; fixed Unix socket and fixed executable.
 # The SQL is explicitly READ ONLY and returns only booleans/counts.
+stage=TARGET_SQL
 result=$(env -i PATH=/usr/lib/postgresql/18/bin:/usr/bin:/bin HOME=/tmp LC_ALL=C \
   /usr/local/bin/gosu postgres /usr/lib/postgresql/18/bin/psql -X -w -h /var/run/postgresql -p 5432 -U postgres -d postgres -qAt -v ON_ERROR_STOP=1 2>/dev/null <<'SQL'
 BEGIN READ ONLY;
@@ -44,6 +49,7 @@ ROLLBACK;
 SQL
 ) || fail
 # Do not display untrusted DB output, including if an unexpected row appears.
+stage=TARGET_RESULT
 case "$result" in
   1\|[01]\|[0-9]*\|[0-9]*\|[0-9]*) ;;
   *) fail ;;
@@ -53,10 +59,14 @@ printf '%s\n' "$result" | awk -F '|' 'NF!=5 || $1!="1" || $2 !~ /^[01]$/ || $3 !
 IFS='|' read -r _ pilot other_public role_count risky <<EOF
 $result
 EOF
+stage=OTHER_DATABASE_COUNT
 [ "$other_public" = 2 ] || fail
+stage=CLASSIFY_SQL
 class=$(env -i PATH=/usr/lib/postgresql/18/bin:/usr/bin:/bin HOME=/tmp LC_ALL=C \
  /usr/local/bin/gosu postgres /usr/lib/postgresql/18/bin/psql -X -w -h /var/run/postgresql -p 5432 -U postgres -d postgres -qAt -v ON_ERROR_STOP=1 -f /usr/local/share/lajur/classify-defaults.sql 2>/dev/null) || fail
+stage=CLASSIFY_MISMATCH
 [ "$class" = 1 ] || fail
+stage=INSPECT_SQL
 for db in postgres template1; do
  counts=$(env -i PATH=/usr/lib/postgresql/18/bin:/usr/bin:/bin HOME=/tmp LC_ALL=C \
   /usr/local/bin/gosu postgres /usr/lib/postgresql/18/bin/psql -X -w -h /var/run/postgresql -p 5432 -U postgres -d "$db" -qAt -v ON_ERROR_STOP=1 -f /usr/local/share/lajur/inspect-default.sql 2>/dev/null) || fail
