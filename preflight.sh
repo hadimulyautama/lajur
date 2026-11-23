@@ -53,6 +53,18 @@ printf '%s\n' "$result" | awk -F '|' 'NF!=5 || $1!="1" || $2 !~ /^[01]$/ || $3 !
 IFS='|' read -r _ pilot other_public role_count risky <<EOF
 $result
 EOF
+[ "$other_public" = 2 ] || fail
+class=$(env -i PATH=/usr/lib/postgresql/18/bin:/usr/bin:/bin HOME=/tmp LC_ALL=C \
+ /usr/local/bin/gosu postgres /usr/lib/postgresql/18/bin/psql -X -w -h /var/run/postgresql -p 5432 -U postgres -d postgres -qAt -v ON_ERROR_STOP=1 -f /usr/local/share/lajur/classify-defaults.sql 2>/dev/null) || fail
+[ "$class" = 1 ] || fail
+for db in postgres template1; do
+ counts=$(env -i PATH=/usr/lib/postgresql/18/bin:/usr/bin:/bin HOME=/tmp LC_ALL=C \
+  /usr/local/bin/gosu postgres /usr/lib/postgresql/18/bin/psql -X -w -h /var/run/postgresql -p 5432 -U postgres -d "$db" -qAt -v ON_ERROR_STOP=1 -f /usr/local/share/lajur/inspect-default.sql 2>/dev/null) || fail
+ printf '%s\n' "$counts" | awk -F '|' 'NF!=6 {exit 1} {for(i=1;i<=6;i++)if($i !~ /^[0-9]+$/)exit 1} NR!=1 {exit 1} END {if(NR!=1)exit 1}' || fail
+ if [ "$db" = postgres ]; then counts_one=$counts; else counts_two=$counts; fi
+done
 printf '%s\n' 'LOCAL_SCOPE=MATCH' 'PG18_7_SOCKET_ONLY=MATCH'
 printf 'PILOT_DATABASE_PRESENT=%s\nOTHER_DATABASES_PUBLIC_CONNECT_COUNT=%s\nLAJUR_ROLE_COUNT=%s\nLAJUR_PRIVILEGED_ROLE_COUNT=%s\n' "$pilot" "$other_public" "$role_count" "$risky"
+printf '%s\n' 'DEFAULT_DB_METADATA_AND_ACL=MATCH' 'COUNTS_ORDER=SCHEMAS_RELATIONS_ROUTINES_TYPES_EXTENSIONS_OTHER_CLIENTS'
+printf 'DEFAULT_DB_1_COUNTS=%s\nDEFAULT_DB_2_COUNTS=%s\n' "$counts_one" "$counts_two"
 printf '%s\n' 'PLATFORM_ATTESTATION=REQUIRED' 'PREINSTALL_AUTHORIZATION=NOT_GRANTED' 'PREFLIGHT=COMPLETE'

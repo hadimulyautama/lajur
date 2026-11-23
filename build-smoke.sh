@@ -25,6 +25,16 @@ started=yes
 gosu postgres pg_isready -h "$testdir" -d postgres >/dev/null
 version=$(gosu postgres psql -h "$testdir" -d postgres -Atqc 'SHOW server_version')
 case "$version" in 18.7|18.7' '*) ;; *) exit 1;; esac
+classify() { gosu postgres psql -X -w -h "$testdir" -d postgres -qAt -v ON_ERROR_STOP=1 -f /tmp/classify-defaults.sql; }
+inspect() { gosu postgres psql -X -w -h "$testdir" -d "$1" -qAt -v ON_ERROR_STOP=1 -f /tmp/inspect-default.sql; }
+[ "$(classify)" = 1 ]
+one=$(inspect postgres); two=$(inspect template1)
+[ "$one" = '0|0|0|0|0|0' ] && [ "$two" = '0|0|0|0|0|0' ]
+gosu postgres psql -X -w -h "$testdir" -d postgres -q -v ON_ERROR_STOP=1 -c 'CREATE TABLE public.fixture_probe (x integer)' >/dev/null
+[ "$(inspect postgres)" != "$one" ] && [ "$(inspect template1)" = "$two" ]
+gosu postgres psql -X -w -h "$testdir" -d postgres -q -v ON_ERROR_STOP=1 -c 'REVOKE CONNECT ON DATABASE template1 FROM PUBLIC' >/dev/null
+[ "$(classify)" = 0 ]
+printf '%s\n' 'Default database classification fixture passed'
 gosu postgres pg_ctl -D "$testdir/data" -m fast -w stop >/dev/null
 started=no
 printf '%s\n' 'PostgreSQL 18.7 socket-only build smoke passed'

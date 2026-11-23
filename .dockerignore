@@ -7,3 +7,5 @@
 !entrypoint-observed.sh
 !preflight-observer.sh
 !preflight.sh
+!classify-defaults.sql
+!inspect-default.sql
