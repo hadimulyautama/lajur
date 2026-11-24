@@ -15,7 +15,7 @@ class TestDedicatedSmoke(unittest.TestCase):
         subprocess.run(['/bin/sh','-n',str(ROOT/'db-dedicated-smoke.sh')],check=True)
     def test_runs_each_phase_and_negative_checks(self):
         source=(ROOT/'db-dedicated-smoke.sh').read_text()
-        for text in ('worker allocate wrong','worker allocate valid','worker migrate wrong','worker migrate valid','worker authority valid','worker seed badseed','worker seed valid',"[ \"$(state)\" = '1|8' ]"):
+        for text in ('worker allocate wrong','worker allocate valid','worker provision-credentials badpassword','worker provision-credentials valid','worker check-credentials valid','worker migrate wrong','worker migrate valid','worker authority valid','worker seed badseed','worker seed valid',"[ \"$(state)\" = '1|8' ]"):
             self.assertIn(text,source)
         self.assertLess(source.index('worker allocate wrong'),source.index('worker allocate valid'))
         self.assertLess(source.index('worker seed badseed'),source.index('worker seed valid'))

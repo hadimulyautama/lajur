@@ -8,8 +8,8 @@ COPY staff_draft_start.py staff_draft_anchor.py draft_only_settings.py draft_onl
 COPY SOURCE-CANDIDATE.json build-allowlist.json runtime-allowlist.json inputs.json verify_context.py verify_build.py fetch_official_wheels.py requirements-linux.lock server-requirements.review.lock start.sh ./
 COPY private/ /build/private/
 COPY db-bootstrap.sh db-build-smoke.sh db-entrypoint.sh private-SHA256SUMS qa-context.sha256 ./
-RUN echo '24033488a8d25370f8921e04630e4601cc83784dd5074a111305260166f1e398  qa-context.sha256' | sha256sum -c - && sha256sum -c qa-context.sha256
-RUN echo '02d26b0dc13c22faa74aecc6a1a84a624467b4178c73b99e1673d10cb1e2379a  private-SHA256SUMS' | sha256sum -c - && sha256sum -c private-SHA256SUMS
+RUN echo '72d3f19fd21ff3b128b90eb00bde8234e7dfc53f8f18768580a5a6bbc517d3bc  qa-context.sha256' | sha256sum -c - && sha256sum -c qa-context.sha256
+RUN echo '5c8998cfb9cd7358f9619180f2b33098be5880d2dd0b2820adcbf28447309099  private-SHA256SUMS' | sha256sum -c - && sha256sum -c private-SHA256SUMS
 RUN sha256sum -c /build/hosted-profile.sha256
 RUN . /etc/os-release && test "$VERSION_CODENAME" = bookworm && python3 -c 'import sys; assert sys.version_info[:2] == (3,11)'
 RUN python3 -B -c 'import verify_build; assert verify_build.verify_files()'
@@ -45,6 +45,7 @@ RUN PYTHONPATH=/app:/opt/lajur-private python3 -B /opt/lajur-private/test_dedica
 RUN PYTHONPATH=/app:/opt/lajur-private python3 -B /opt/lajur-private/test_dedicated_disposable_entrypoint.py
 RUN PYTHONPATH=/app:/opt/lajur-private python3 -B /opt/lajur-private/test_dedicated_socket_startup.py
 RUN PYTHONPATH=/app:/opt/lajur-private python3 -B /opt/lajur-private/test_dedicated_role_readiness.py
+RUN PYTHONPATH=/app:/opt/lajur-private python3 -B /opt/lajur-private/test_dedicated_role_provision.py
 RUN PYTHONPATH=/app:/opt/lajur-private python3 -B /opt/lajur-private/test_private_preflight.py
 RUN PYTHONPATH=/app:/opt/lajur-private python3 -B /opt/lajur-private/test_beta_bootstrap.py
 RUN PYTHONPATH=/app:/opt/lajur-private python3 -B /opt/lajur-private/test_inspect_broker.py

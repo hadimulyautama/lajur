@@ -43,6 +43,11 @@ worker allocate wrong
 [ "$(state)" = '0|0' ]
 worker allocate valid
 [ "$(state)" = '1|8' ]
+worker provision-credentials badpassword
+unset_passwords=$(gosu postgres psql -X -w -h /var/run/postgresql -d postgres -Atqc "SELECT count(*) FROM pg_catalog.pg_authid WHERE rolname IN ('lajur_qa_migrator','lajur_identity_web','lajur_qa_actor_a','lajur_qa_actor_b') AND rolpassword IS NULL")
+[ "$unset_passwords" = '4' ]
+worker provision-credentials valid
+worker check-credentials valid
 worker migrate wrong
 [ "$(state)" = '1|8' ]
 worker migrate valid

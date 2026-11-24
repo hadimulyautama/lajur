@@ -3,7 +3,9 @@
 Never creates, deletes, imports or repairs a cluster. The root-owned public-key
 pin is baked into the image, while the non-secret signed deployment statement
 may be supplied separately. Its signer must independently verify Railway scope;
-this is not a Railway-signed attestation. No network listener is enabled.
+this is not a Railway-signed attestation. The signer asserts the image digest
+observed after deployment; the process cannot independently measure its image.
+No network listener is enabled.
 """
 import base64,hashlib,os,pwd,re,stat,subprocess,time
 from pathlib import Path
@@ -11,8 +13,8 @@ from deployment_evidence import _json,_keys,_read,_verify_signature
 
 ROOT=Path('/var/lib/postgresql')
 PGDATA=ROOT/'18/docker'
-_KEYS=('version','purpose','project','environment','service','volume_name','volume_id',
-       'mount','pgdata','system_identifier','source_sha256','issued_at','expires_at')
+_KEYS=('version','purpose','project','environment','service','deployment','volume_name','volume_id',
+       'mount','pgdata','system_identifier','source_sha256','image_sha256','issued_at','expires_at')
 _NAME=re.compile(r'[a-zA-Z0-9][a-zA-Z0-9._-]{0,127}\Z')
 _HEX=re.compile(r'[0-9a-f]{64}\Z')
 
@@ -28,13 +30,14 @@ def _decode(values,name,limit):
 def _statement(raw,values,source_sha,now):
     item=_json(raw);_keys(item,_KEYS)
     if type(item['version']) is not int or item['version']!=1 or item['purpose']!='lajur-dedicated-socket-runtime-v1':raise ValueError
-    for field in ('project','environment','service','volume_name','volume_id'):
+    for field in ('project','environment','service','deployment','volume_name','volume_id'):
         if type(item[field]) is not str or not _NAME.fullmatch(item[field]):raise ValueError
-    for key,field in (('RAILWAY_PROJECT_ID','project'),('RAILWAY_ENVIRONMENT_ID','environment'),('RAILWAY_SERVICE_ID','service'),('RAILWAY_VOLUME_NAME','volume_name')):
+    for key,field in (('RAILWAY_PROJECT_ID','project'),('RAILWAY_ENVIRONMENT_ID','environment'),('RAILWAY_SERVICE_ID','service'),('RAILWAY_DEPLOYMENT_ID','deployment'),('RAILWAY_VOLUME_NAME','volume_name')):
         if values.get(key)!=item[field]:raise ValueError
     if (item['mount']!='/var/lib/postgresql' or values.get('RAILWAY_VOLUME_MOUNT_PATH')!=item['mount']
         or item['pgdata']!='/var/lib/postgresql/18/docker' or item['source_sha256']!=source_sha
         or type(source_sha) is not str or not _HEX.fullmatch(source_sha)
+        or type(item['image_sha256']) is not str or not _HEX.fullmatch(item['image_sha256'])
         or type(item['system_identifier']) is not str or not re.fullmatch(r'[1-9][0-9]{0,19}',item['system_identifier'])):raise ValueError
     issued,expires=item['issued_at'],item['expires_at']
     if type(now) is not int or type(issued) is not int or type(expires) is not int or not issued<=now<expires or not 0<expires-issued<=30*86400:raise ValueError
@@ -58,6 +61,17 @@ def _paths(root,pgdata,postgres_uid,mountinfo):
     if (pgdata/'postmaster.pid').exists() or (pgdata/'postmaster.pid').is_symlink():raise ValueError
 
 
+def _anchor_matches(item,anchor):
+    # The root-owned anchor is placed after build by an authorized operator
+    # who independently inspected the live Railway deployment and volume.
+    # This is not a runtime measurement or a platform-signed assertion.
+    from dedicated_release_attestation import ANCHOR_KEYS
+    _keys(anchor,ANCHOR_KEYS)
+    if type(anchor['version']) is not int or anchor['version']!=1:raise ValueError
+    for field in ('project','environment','service','volume_name','volume_id','image_sha256'):
+        if anchor[field]!=item[field]:raise ValueError
+
+
 def _check(values):
     if os.geteuid()!=0:raise ValueError
     signer_pin=_read('/usr/local/share/lajur','startup-signer.sha256',0,128).decode('ascii').strip()
@@ -69,6 +83,7 @@ def _check(values):
     _verify_signature('/usr/bin/openssl',openssl_pin,public,signer_pin,raw,signature)
     source_sha=hashlib.sha256(_read('/app','SOURCE-CANDIDATE.json',0,1048576)).hexdigest()
     item=_statement(raw,values,source_sha,int(time.time()))
+    _anchor_matches(item,_json(_read('/run/lajur-release','release.json',0,8192)))
     account=pwd.getpwnam('postgres')
     _paths(ROOT,PGDATA,account.pw_uid,Path('/proc/self/mountinfo').read_text())
     environment={'PATH':'/usr/lib/postgresql/18/bin:/usr/bin:/bin','HOME':'/tmp','LANG':'C','LC_ALL':'C'}

@@ -5,12 +5,12 @@ from pathlib import Path
 _KEYS=frozenset(('RAILWAY_PROJECT_ID','RAILWAY_ENVIRONMENT_ID','RAILWAY_SERVICE_ID',
  'RAILWAY_DEPLOYMENT_ID','RAILWAY_VOLUME_NAME','LAJUR_CONFIG_JSON_B64',
  'LAJUR_CONFIG_SIGNATURE_B64','LAJUR_CONFIG_SIGNER_B64','LAJUR_DATABASE_CA_B64',
- 'LAJUR_LEDGER_0_PASSWORD','LAJUR_LEDGER_1_PASSWORD','LAJUR_QA_MIGRATOR_PASSWORD',
+ 'LAJUR_LEDGER_0_PASSWORD','LAJUR_LEDGER_1_PASSWORD','LAJUR_QA_MIGRATOR_PASSWORD','LAJUR_PILOT_IDENTITY_PASSWORD',
  'LAJUR_QA_DEMO_0_EMAIL','LAJUR_QA_DEMO_0_PASSWORD','LAJUR_QA_DEMO_1_EMAIL','LAJUR_QA_DEMO_1_PASSWORD'))
 
 
 def invoke(action,mode,values,root):
-    if action not in ('allocate','migrate','authority','seed') or mode not in ('valid','wrong','badseed'):
+    if action not in ('allocate','migrate','authority','seed','provision-credentials','check-credentials') or mode not in ('valid','wrong','badseed','badpassword'):
         raise ValueError('fixture action unavailable')
     if type(values) is not dict or set(values)!=_KEYS or any(type(v) is not str or '\x00' in v for v in values.values()):
         raise ValueError('fixture input unavailable')
@@ -34,6 +34,7 @@ def main():
     values=json.loads((root/'env.json').read_text());action,mode=sys.argv[2:]
     if mode=='wrong':values['RAILWAY_SERVICE_ID']='fixture-wrong-service'
     if mode=='badseed':values['LAJUR_QA_DEMO_1_PASSWORD']='short'
+    if mode=='badpassword':values['LAJUR_PILOT_IDENTITY_PASSWORD']='short'
     invoke(action,mode,values,root)
     print('PASS dedicated fixture '+(action if mode=='valid' else mode+' rejected'),flush=True)
 if __name__=='__main__':
