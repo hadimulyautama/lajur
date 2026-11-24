@@ -67,4 +67,17 @@ class TestAttestation(unittest.TestCase):
     def test_duplicate_keys_rejected_by_parser(self):
         with self.assertRaises(ValueError):a._json(b'{"version":1,"version":1}')
 
+    def test_anchor_directory_and_file_owner_and_write_permissions(self):
+        from deployment_evidence import _read
+        with tempfile.TemporaryDirectory(prefix='lajur-anchor-permissions-') as tmp:
+            root=Path(tmp); data=root/'public.json'; data.write_bytes(b'{}'); data.chmod(0o644)
+            self.assertEqual(_read(root,'public.json',os.getuid(),10),b'{}')
+            with self.assertRaises(ValueError):_read(root,'public.json',os.getuid()+1,10)
+            data.chmod(0o666)
+            with self.assertRaises(ValueError):_read(root,'public.json',os.getuid(),10)
+            data.chmod(0o644);root.chmod(0o777)
+            try:
+                with self.assertRaises(ValueError):_read(root,'public.json',os.getuid(),10)
+            finally:root.chmod(0o700)
+
 if __name__=='__main__':unittest.main()
