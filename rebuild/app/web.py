@@ -191,7 +191,47 @@ def companies(request: Request):
         rows = connection.execute('SELECT c.id,c.nama,m.peran FROM lajur.perusahaan c JOIN lajur.keanggotaan m ON m.perusahaan_id=c.id WHERE m.pengguna_id=%s AND m.aktif AND c.aktif ORDER BY c.nama', (session[0],)).fetchall()
     token = request.cookies.get('lajur_csrf', '')
     options = ''.join('<option value="'+escape(str(row[0]),quote=True)+'">'+escape(row[1])+' ('+escape(row[2])+')</option>' for row in rows)
-    return _page('Pilih perusahaan', '<form method="post">'+_hidden(token)+'<label>Perusahaan<select name="company">'+options+'</select></label><button>Pilih</button></form><form action="/logout" method="post">'+_hidden(token)+'<button>Keluar</button></form>')
+    if rows:
+        selection = ('<form method="post">'+_hidden(token)+
+                     '<label for="company">Perusahaan</label><select id="company" name="company" required>'+options+
+                     '</select><button class="primary" type="submit">Masuk ke perusahaan</button></form>')
+    else:
+        selection = '<p class="empty" role="status">Belum ada perusahaan yang tersedia untuk akun ini. Hubungi administrator untuk mendapatkan akses.</p>'
+    return HTMLResponse(
+        '<!doctype html><html lang="id"><head><meta charset="utf-8">'
+        '<meta name="viewport" content="width=device-width,initial-scale=1"><title>Pilih perusahaan · Lajur</title>'
+        '<style>'
+        '*{box-sizing:border-box}html{min-height:100%;background:#f4f6f2}'
+        'body{margin:0;min-height:100vh;min-height:100dvh;display:flex;flex-direction:column;color:#172b25;'
+        'font-family:Inter,-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif}'
+        '.top{width:min(1180px,100%);margin:0 auto;padding:30px 48px;display:flex;align-items:center;gap:12px}'
+        '.mark{width:35px;height:35px;border-radius:11px;background:#1d5947;display:grid;place-items:center;color:#fff;font-weight:750;font-size:18px}'
+        '.wordmark{font-size:21px;font-weight:750;letter-spacing:-.05em}'
+        'main{width:100%;margin:auto;padding:40px 20px 80px;display:flex;justify-content:center}'
+        '.card{width:min(100%,480px);background:#fff;border:1px solid #e4ebe5;border-radius:22px;'
+        'padding:40px;box-shadow:0 18px 55px rgba(24,58,46,.07)}'
+        '.eyebrow{color:#477763;font-size:12px;font-weight:750;letter-spacing:.1em;text-transform:uppercase}'
+        'h1{color:#183a2e;font-size:29px;letter-spacing:-.04em;line-height:1.2;margin:13px 0 9px}'
+        '.lead{color:#53665b;font-size:14px;line-height:1.6;margin:0 0 29px}'
+        'label{display:block;color:#2b4339;font-size:13px;font-weight:650;margin:0 0 9px}'
+        'select{display:block;width:100%;min-height:50px;border:1px solid #758b7d;border-radius:10px;'
+        'padding:0 14px;background:#fff;color:#172b25;font:inherit;font-size:16px}'
+        'button{width:100%;min-height:50px;border-radius:10px;font:inherit;font-size:15px;font-weight:700;cursor:pointer}'
+        '.primary{margin-top:23px;background:#1d5947;border:1px solid #1d5947;color:#fff}'
+        '.primary:hover{background:#174b3c}.secondary{margin-top:12px;background:#fff;border:1px solid #758b7d;color:#245a46}'
+        '.secondary:hover{background:#f2f6f3}select:focus-visible,button:focus-visible{outline:3px solid #28754e;outline-offset:2px}'
+        '.empty{color:#53665b;font-size:14px;line-height:1.6;margin:0 0 14px}'
+        '.footer{width:min(1180px,100%);margin:0 auto;padding:0 48px 26px;color:#596b60;font-size:12px}'
+        '@media(max-width:600px){.top{padding:24px 22px}main{padding:26px 20px 40px}.card{padding:30px 24px;border-radius:18px}'
+        'h1{font-size:26px}.footer{padding:0 22px 22px}}'
+        '@media(max-width:360px){.top{padding:20px 16px}main{padding:20px 14px 30px}.card{padding:26px 20px}}'
+        '</style></head><body><header class="top"><span class="mark" aria-hidden="true">L</span>'
+        '<span class="wordmark">Lajur</span></header><main><section class="card" aria-labelledby="choose-heading">'
+        '<span class="eyebrow">Ruang kerja Anda</span><h1 id="choose-heading">Pilih perusahaan</h1>'
+        '<p class="lead">Pilih perusahaan yang ingin Anda kelola.</p>'+selection+
+        '<form action="/logout" method="post">'+_hidden(token)+'<button class="secondary" type="submit">Keluar</button></form>'
+        '</section></main><footer class="footer">Lajur · Data contoh</footer></body></html>',
+        headers={'Cache-Control':'no-store','X-Content-Type-Options':'nosniff','Referrer-Policy':'same-origin'})
 
 
 @router.post('/perusahaan')
