@@ -11,6 +11,7 @@ import psycopg
 from psycopg.types.json import Jsonb
 from app.migrasi import terapkan
 from app.sandi import buat as buat_sandi
+from app.pasang_pilot import install as install_pilot
 
 BIN = Path('/usr/lib/postgresql/18/bin')
 MIGRATION = Path('/app/migrations/0001_draf.sql')
@@ -170,6 +171,19 @@ def main():
                 else: raise AssertionError('audit failure did not reject draft')
                 assert one.execute('SELECT keterangan,revisi FROM lajur.draf WHERE id=%s', (first,)).fetchone() == ('A baru',2)
             print('PASS PostgreSQL tenant drafts, stale revision, audit rollback and viewer denial', flush=True)
+            # The actual installer operates in another new database, not an
+            # alternate mock schema, and is always inside this disposable cluster.
+            with psycopg.connect(host=str(sock), port=5432, user='postgres', dbname='postgres', autocommit=True) as admin:
+                admin.execute('CREATE DATABASE lajur_beta_pilot')
+            pilot_config = dict(host=str(sock), port=5432, dbname='lajur_beta_pilot')
+            synthetic_passwords = ['fixture-password-'+str(n)+'-only' for n in range(5)]
+            with psycopg.connect(**pilot_config, user='postgres') as admin:
+                install_pilot(admin, synthetic_passwords, source, next_source, local_socket=True)
+            with psycopg.connect(**pilot_config, user='postgres', autocommit=True) as admin:
+                assert admin.execute('SELECT count(*) FROM lajur.perusahaan').fetchone() == (2,)
+                assert admin.execute('SELECT count(*) FROM lajur.pengguna').fetchone() == (2,)
+                assert admin.execute('SELECT to_regclass(\'lajur.jurnal\') IS NULL').fetchone() == (True,)
+            print('PASS synthetic pilot installer, migration, least-privilege roles and accounts', flush=True)
             with psycopg.connect(**config, user='postgres', autocommit=True) as admin:
                 admin.execute('SET ROLE lajur_owner')
                 admin.execute('DROP TRIGGER uji_audit_gagal ON lajur.audit_draf')

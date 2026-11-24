@@ -2,8 +2,8 @@
 
 Kandidat proses web adalah `rebuild/Dockerfile`; `rebuild/Dockerfile.installer`
 adalah proses administratif terpisah. Jangan jalankan installer: entrypoint
-sengaja berhenti sampai identitas layanan, deployment, volume dan koneksi ke
-cluster yang sama dapat dibuktikan secara independen. TLS PostgreSQL privat
+memeriksa identitas layanan, mount dan koneksi socket secara fail-closed.
+UUID volume perlu dibaca terpisah melalui Railway sebelum eksekusi. TLS PostgreSQL privat
 belum disiapkan pada service Beta yang saat ini socket-only. Jangan mengganti
 service Beta atau menganggap tes fixture sebagai bukti pemasangan nyata.
 

@@ -34,8 +34,8 @@ def inputs(env):
     return config, values
 
 
-def install(connection, passwords, first, second):
-    if not connection.pgconn.ssl_in_use:
+def install(connection, passwords, first, second, *, local_socket=False):
+    if not local_socket and not connection.pgconn.ssl_in_use:
         raise ValueError('TLS belum siap.')
     if len(passwords) != 5 or len(set(passwords)) != 5:
         raise ValueError('Rahasia pilot belum lengkap.')
@@ -55,11 +55,18 @@ def install(connection, passwords, first, second):
         """, (list(ROLES),)).fetchone()
         if occupied != (False, False, False, False, False, False):
             raise ValueError('Target pilot tidak kosong.')
+        # Only this administrative transaction suppresses SQL statement
+        # logging so that password verifiers cannot appear in server logs.
+        # Settings automatically revert on commit or rollback; errors are
+        # surfaced to the operator through a fixed, nonsecret message.
+        connection.execute("SET LOCAL log_statement = 'none'")
+        connection.execute("SET LOCAL log_min_error_statement = 'fatal'")
         connection.execute('REVOKE ALL ON DATABASE lajur_beta_pilot FROM PUBLIC')
         connection.execute('REVOKE CREATE ON SCHEMA public FROM PUBLIC')
         connection.execute('CREATE ROLE lajur_pilot_owner NOLOGIN NOSUPERUSER NOCREATEDB NOCREATEROLE NOREPLICATION NOBYPASSRLS')
         for role, password in zip(ROLES[1:], passwords[:3], strict=True):
-            connection.execute(sql.SQL('CREATE ROLE {} LOGIN NOINHERIT NOSUPERUSER NOCREATEDB NOCREATEROLE NOREPLICATION NOBYPASSRLS PASSWORD {}').format(sql.Identifier(role), sql.Literal(password)))
+            verifier = connection.pgconn.encrypt_password(password.encode(), role.encode(), b'scram-sha-256').decode('ascii')
+            connection.execute(sql.SQL('CREATE ROLE {} LOGIN NOINHERIT NOSUPERUSER NOCREATEDB NOCREATEROLE NOREPLICATION NOBYPASSRLS PASSWORD {}').format(sql.Identifier(role), sql.Literal(verifier)))
         connection.execute('GRANT CONNECT ON DATABASE lajur_beta_pilot TO lajur_pilot_identity,lajur_pilot_a,lajur_pilot_b')
         connection.execute('GRANT CREATE ON DATABASE lajur_beta_pilot TO lajur_pilot_owner')
         connection.execute('SET LOCAL ROLE lajur_pilot_owner')
@@ -82,22 +89,67 @@ def install(connection, passwords, first, second):
         connection.execute('INSERT INTO lajur.rekening(perusahaan_id,kode,nama) VALUES (%s,%s,%s),(%s,%s,%s),(%s,%s,%s),(%s,%s,%s)', (ca,'100','Kas',ca,'500','Beban',cb,'100','Kas',cb,'500','Beban'))
 
 
+PROJECT = '5518c07b-e1c9-4876-ae5c-89ac304ca476'
+ENVIRONMENT = 'd88245f4-e0cc-4040-83ea-4ea6406ff50b'
+SERVICE = '83038144-9a2f-47f7-9644-7346cea62ea6'
+MOUNT = '/var/lib/postgresql'
+PGDATA = '/var/lib/postgresql/18/docker'
+SOCKET = '/var/run/postgresql'
+
+
+def socket_inputs(env):
+    """Check deployment scope; volume UUID still requires Railway readback."""
+    required = {'RAILWAY_PROJECT_ID': PROJECT, 'RAILWAY_ENVIRONMENT_ID': ENVIRONMENT,
+                'RAILWAY_SERVICE_ID': SERVICE, 'RAILWAY_VOLUME_MOUNT_PATH': MOUNT,
+                'RAILWAY_VOLUME_NAME': 'lajur-postgres-beta-volume',
+                'LAJUR_PILOT_ACTION': 'install-synthetic'}
+    if any(env.get(key) != value for key, value in required.items()):
+        raise ValueError('Scope Railway pilot tidak sesuai.')
+    if not env.get('RAILWAY_DEPLOYMENT_ID'):
+        raise ValueError('Deployment pilot tidak tersedia.')
+    names = ('LAJUR_PILOT_IDENTITY_PASSWORD', 'LAJUR_PILOT_A_ROLE_PASSWORD',
+             'LAJUR_PILOT_B_ROLE_PASSWORD', 'LAJUR_PILOT_A_LOGIN_PASSWORD',
+             'LAJUR_PILOT_B_LOGIN_PASSWORD')
+    values = [env.get(name, '') for name in names]
+    if any(not 16 <= len(value) <= 256 or any(c in value for c in '\x00\r\n') for value in values) or len(set(values)) != 5:
+        raise ValueError('Rahasia pilot belum lengkap.')
+    return values
+
+
+def verify_socket(connection, expected_database):
+    """All scope checks occur on the same administrative socket connection."""
+    row = connection.execute("""SELECT current_database(),session_user,
+        current_setting('server_version_num'),current_setting('data_directory'),
+        current_setting('listen_addresses'),inet_server_addr() IS NULL,
+        r.rolsuper FROM pg_catalog.pg_roles r WHERE r.rolname=session_user""").fetchone()
+    if row != (expected_database, 'postgres', '180007', PGDATA, '', True, True):
+        raise ValueError('Socket atau cluster pilot tidak sesuai.')
+
+
 def main():
-    # There is not yet an independently verified binding from the Railway
-    # deployment and volume to this connection. Caller-provided environment
-    # values cannot establish that binding, so the executable stays closed.
-    raise SystemExit('Pemasangan ditahan: identitas target belum diverifikasi.')
-
-
-def _unavailable_until_target_binding_exists():
-    config, passwords = inputs(dict(os.environ))
+    passwords = socket_inputs(dict(os.environ))
     path = Path('/app/migrations')
-    with psycopg.connect(host=config.host, dbname=config.nama, user=config.pengguna,
-                         password=config.sandi, sslmode='verify-full', sslrootcert=config.ca,
-                         connect_timeout=3) as connection:
-        install(connection, passwords, (path/'0001_draf.sql').read_bytes(), (path/'0002_sesi_rekening.sql').read_bytes())
+    # The coordinator must read back the target service and volume UUID before
+    # this action. Railway exposes mount path/name, not volume UUID, to a pod.
+    with psycopg.connect(host=SOCKET, port=5432, dbname='postgres', user='postgres', autocommit=True) as admin:
+        verify_socket(admin, 'postgres')
+        got = admin.execute('SELECT pg_catalog.pg_try_advisory_lock(%s)', (714602983769,)).fetchone()
+        if got != (True,): raise ValueError('Pemasangan sedang berjalan.')
+        databases = admin.execute('SELECT datname FROM pg_catalog.pg_database ORDER BY datname').fetchall()
+        allowed = {('postgres',), ('template0',), ('template1',), (PILOT_DATABASE,)}
+        if not set(databases).issubset(allowed): raise ValueError('Cluster pilot tidak kosong.')
+        if admin.execute('SELECT count(*) FROM pg_catalog.pg_roles WHERE rolname=ANY(%s)', (list(ROLES),)).fetchone() != (0,):
+            raise ValueError('Role pilot sudah ada.')
+        if (PILOT_DATABASE,) not in databases:
+            admin.execute('CREATE DATABASE lajur_beta_pilot')
+        with psycopg.connect(host=SOCKET, port=5432, dbname=PILOT_DATABASE, user='postgres') as target:
+            verify_socket(target, PILOT_DATABASE)
+            install(target, passwords, (path/'0001_draf.sql').read_bytes(), (path/'0002_sesi_rekening.sql').read_bytes(), local_socket=True)
     print('Pilot sintetis terpasang.', flush=True)
 
 
 if __name__ == '__main__':
-    main()
+    try:
+        main()
+    except Exception:
+        raise SystemExit('Pemasangan pilot ditahan; periksa target dan konfigurasi.') from None

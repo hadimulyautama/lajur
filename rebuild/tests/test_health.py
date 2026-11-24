@@ -30,9 +30,10 @@ class HealthTest(unittest.TestCase):
 
     def test_tls_is_required_for_database_health(self):
         values = dict(LAJUR_DB_HOST='contoh.railway.internal', LAJUR_DB_NAME='lajur_demo',
-                      LAJUR_DB_USER='lajur_web', LAJUR_DB_PASSWORD='synthetic', LAJUR_DB_CA='/tmp/ca.pem')
+                      LAJUR_DB_USER='lajur_web', LAJUR_DB_PASSWORD='synthetic', LAJUR_DB_CA='/tmp/ca.pem',
+                      LAJUR_PUBLIC_HOST='contoh.up.railway.app', LAJUR_CSRF_SECRET='x'*32)
         conn = SimpleNamespace(pgconn=SimpleNamespace(ssl_in_use=True))
-        conn.execute = lambda _: SimpleNamespace(fetchone=lambda: (1,))
+        conn.execute = lambda _: SimpleNamespace(fetchone=lambda: (True, True, True, True, True, 'lajur_demo', 'lajur_web'))
         class Resource:
             def __enter__(self): return conn
             def __exit__(self, *args): return None

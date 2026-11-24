@@ -31,11 +31,23 @@ def index():
 @app.get('/health')
 def health():
     try:
+        from .web import _settings
+        _settings()
         config = database(dict(os.environ))
         with psycopg.connect(host=config.host, dbname=config.nama, user=config.pengguna,
                              password=config.sandi, sslmode='verify-full', sslrootcert=config.ca,
                              connect_timeout=3) as connection:
-            if not connection.pgconn.ssl_in_use or connection.execute('SELECT 1').fetchone() != (1,):
+            if not connection.pgconn.ssl_in_use:
+                raise ValueError
+            check = connection.execute("""SELECT
+                to_regclass('lajur.sesi') IS NOT NULL,
+                to_regclass('lajur.pengguna') IS NOT NULL,
+                to_regclass('lajur.prinsipal') IS NOT NULL,
+                to_regclass('lajur.draf') IS NOT NULL,
+                EXISTS (SELECT 1 FROM pg_catalog.pg_roles WHERE rolname=current_user
+                        AND NOT rolsuper AND NOT rolbypassrls AND NOT rolcreaterole AND NOT rolcreatedb),
+                current_database(),current_user""").fetchone()
+            if check != (True, True, True, True, True, config.nama, config.pengguna):
                 raise ValueError
     except Exception:
         return PlainTextResponse('Belum siap', status_code=503, headers={'Cache-Control': 'no-store'})
