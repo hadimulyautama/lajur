@@ -45,7 +45,8 @@ ke image stock PostgreSQL 18.7 dan start command socket-only sebelumnya.
 Keduanya mempertahankan volume dan data; tidak melakukan reset atau DROP.
 
 Build QA dirancang menjalankan launcher asli pada PostgreSQL sementara di
-mount tmpfs, termasuk bootstrap socket-only, TLS, dan penolakan koneksi. Hasil
-harus dibaca dari build yang sama; fixture belum dijalankan. Ini tidak membuktikan
+direktori build yang disposable, termasuk bootstrap socket-only, TLS, dan penolakan
+koneksi. Pemeriksaan mount diinjeksi khusus fixture dan tidak membuktikan volume.
+Hasil harus dibaca dari build yang sama. Ini tidak membuktikan
 ingress Railway atau kesiapan produksi.
 Posting, jurnal kanonis, laporan staf dan kesetaraan UI 0.27 belum terbukti.

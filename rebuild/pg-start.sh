@@ -1,7 +1,7 @@
 #!/bin/sh
 # Dedicated Lajur Beta database. Never initializes or replaces the volume.
 set -eu
-PATH=/usr/local/bin:/usr/bin:/bin
+PATH=/usr/lib/postgresql/18/bin:/usr/local/bin:/usr/bin:/bin
 export PATH PGDATA=/var/lib/postgresql/18/docker
 fail() { echo 'Lajur database startup held' >&2; exit 1; }
 [ "${RAILWAY_PROJECT_ID:-}" = 5518c07b-e1c9-4876-ae5c-89ac304ca476 ] || fail

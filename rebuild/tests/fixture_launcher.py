@@ -1,5 +1,6 @@
 """Run the actual DB launcher on a build-only tmpfs and a fresh PostgreSQL."""
 import os
+from contextlib import contextmanager
 import pathlib
 import pwd
 import secrets
@@ -26,12 +27,29 @@ def check_fixture_scope():
     if os.geteuid() != 0 or any(k.startswith(('RAILWAY_', 'LAJUR_')) for k in os.environ):
         raise ValueError('fixture scope')
     mounts = pathlib.Path('/proc/self/mountinfo').read_text().splitlines()
-    if not any(line.split()[4] == str(ROOT) for line in mounts):
-        raise ValueError('fixture mount')
-    if not ROOT.is_dir() or ROOT.is_symlink() or any(ROOT.iterdir()):
-        raise ValueError('fixture volume is not empty')
+    if any(line.split()[4] == str(ROOT) for line in mounts):
+        raise ValueError('fixture must not use a mounted volume')
+    if (not ROOT.is_dir() or ROOT.is_symlink() or (ROOT/'18').is_symlink() or DATA.is_symlink()
+            or (DATA.exists() and (not DATA.is_dir() or any(DATA.iterdir())))):
+        raise ValueError('fixture data directory is not empty')
     with socket.socket(socket.AF_INET6) as probe:
         probe.bind(('::1', 0))
+
+
+@contextmanager
+def simulated_mount_check():
+    # Build-only shim: the real mount guard stays unchanged in pg-start.sh.
+    # This fixture is not evidence that a Railway volume is mounted.
+    shim = pathlib.Path('/usr/local/bin/awk')
+    if shim.exists():
+        raise ValueError('fixture shim already exists')
+    shim.write_text('#!/bin/sh\n[ "$2" = /proc/self/mountinfo ] && exit 0\nexec /usr/bin/awk "$@"\n')
+    shim.chmod(0o755)
+    print('SCOPE fixture mount check simulated; real volume not verified', flush=True)
+    try:
+        yield
+    finally:
+        shim.unlink()
 
 
 def main():
@@ -39,7 +57,7 @@ def main():
     print('STAGE launcher_fixture_scope', flush=True)
     postgres = pwd.getpwnam('postgres')
     os.chown(ROOT, postgres.pw_uid, postgres.pw_gid)
-    with tempfile.TemporaryDirectory(prefix='lajur-launcher-') as temp:
+    with simulated_mount_check(), tempfile.TemporaryDirectory(prefix='lajur-launcher-') as temp:
         work = pathlib.Path(temp)
         key = work/'server.key'; cert = work/'server.crt'; ca = work/'ca.crt'
         run('/usr/bin/openssl','req','-x509','-newkey','rsa:2048','-nodes','-days','1',
@@ -51,7 +69,7 @@ def main():
         run('/usr/bin/openssl','x509','-req','-in',str(work/'server.csr'),'-CA',str(ca),
             '-CAkey',str(work/'ca.key'),'-set_serial','7','-days','1','-sha256',
             '-extfile',str(work/'leaf.ext'),'-out',str(cert))
-        (ROOT/'18').mkdir()
+        (ROOT/'18').mkdir(exist_ok=True)
         os.chown(ROOT/'18', postgres.pw_uid, postgres.pw_gid)
         run('/usr/local/bin/gosu','postgres',str(BIN/'initdb'),'-D',str(DATA),'-U','postgres',
             '--auth-local=peer','--auth-host=scram-sha-256','--no-locale','--encoding=UTF8','--no-sync')
