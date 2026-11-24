@@ -85,7 +85,19 @@ jobs:
           export CHROME_BIN="$(command -v google-chrome)"
           test -x "$CHROME_BIN"
           "$RUNNER_TEMP/lajur-ci/bin/python" -B -m unittest discover -s rebuild/tests -p 'test_produk*.py'
-          sh rebuild/tests/produk_restore.sh
+          sh rebuild/tests/katalog_restore.sh produk
+      - name: Verify PPN history, concurrency, browser and restore on PostgreSQL 18.7
+        env:
+          PG_CONTAINER: ${{ job.services.postgres.id }}
+          LAJUR_CI_FIXTURE: synthetic-only
+          LAJUR_CI_PG_PASSWORD: ci-only-${{ github.run_id }}-${{ github.run_attempt }}
+          LAJUR_CI_CA: ${{ runner.temp }}/lajur-ci-ca.pem
+          PYTHONPATH: rebuild
+        run: |
+          export CHROME_BIN="$(command -v google-chrome)"
+          test -x "$CHROME_BIN"
+          "$RUNNER_TEMP/lajur-ci/bin/python" -B -m unittest discover -s rebuild/tests -p 'test_pajak*.py'
+          sh rebuild/tests/katalog_restore.sh pajak
       - name: Verify pinned PostgreSQL launcher using disposable bind mount
         run: |
           mkdir -m 700 "$RUNNER_TEMP/lajur-pg-volume"
