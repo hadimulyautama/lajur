@@ -52,6 +52,10 @@
 
 # Disposable draft source; no runtime data or credentials.
 !Dockerfile.disposable-staff-review
+!Dockerfile.staff-release-review
+!staff_release_pins.py
+!test_staff_release_pins.py
+!staff-release.sha256
 !staff_disposable_start.py
 !staff_disposable_anchor.py
 !disposable_settings.py

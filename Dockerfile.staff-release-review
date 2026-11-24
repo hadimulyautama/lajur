@@ -1,0 +1,33 @@
+# Disposable draft candidate; no backup proof bypass in persistent startup.
+FROM --platform=linux/amd64 docker.io/library/python@sha256:f06d01d4ba3f8ad5af45a3ec87df19c1d317d8e8961edc0fabda61811af6f7cf AS dependencies
+WORKDIR /build
+COPY runtime/ /build/runtime/
+COPY hosted_profile/ /build/hosted_profile/
+COPY staff_disposable_start.py staff_disposable_anchor.py disposable_settings.py staff_disposable_test.py staff_release_pins.py test_staff_release_pins.py /build/
+COPY Dockerfile.staff-release-review staff-release.sha256 /build/
+COPY staff_draft_start.py staff_draft_anchor.py draft_only_settings.py draft_only_urls.py hosted-profile.sha256 staff_runtime_test.py /build/
+COPY SOURCE-CANDIDATE.json build-allowlist.json inputs.json verify_context.py verify_build.py fetch_official_wheels.py requirements-linux.lock server-requirements.review.lock /build/
+RUN echo '2dc89b4e73b3475a3b71fb84d1ecb9c916b7e4ccac98e1e2385d7e27e151ea05  /build/SOURCE-CANDIDATE.json' | sha256sum -c - && echo 'e79ad114ad0b83b84641b5f2327b38c2894a2d2eaa4bd6142ddafa4147d6d50c  /build/build-allowlist.json' | sha256sum -c - && echo 'b7b540cee11426199acf18141784cb97d22af092c93f48eaddf809d180100c45  /build/inputs.json' | sha256sum -c - && echo '9b6611846f0c982d7e6ff59ba5fdaf7c7b8abcdf6955b7a5eb508e23afbda6c3  /build/verify_context.py' | sha256sum -c - && echo '740be32b4260a3097253fcbc0f136a08fbe5c09809aa60337d3add8c059960af  /build/verify_build.py' | sha256sum -c - && echo '0118b0b43f6f681e5bfaea1868945e5ad3451f589be9f555cac79f7218bc53f5  /build/fetch_official_wheels.py' | sha256sum -c - && echo '227cb98bc3d2fac88721729f2c9b4952cd495fde3ed87db2379929099e95543a  /build/requirements-linux.lock' | sha256sum -c - && echo '0627d9aaba73b2b68a6a1ba798e1c63618d14ae9587379c6eeb4d97161d79fcc  /build/server-requirements.review.lock' | sha256sum -c - && echo 'bde8bfdbc05be10990c3b27fb8ca6809e8ad95d21a6302f60d3736b147ab2e25  /build/hosted-profile.sha256' | sha256sum -c - && echo '6dcaeb7bc4b5409a2df90874cd4577fe03c951c6cb28cac3c7710109f57fc9d4  /build/staff_runtime_test.py' | sha256sum -c -
+RUN sha256sum -c hosted-profile.sha256 && python3 -B -c 'import verify_build; assert verify_build.verify_files()'
+RUN echo '9489e10e4b8463925ce3b46c56ed82274e8a896cf756f838426fb82d7b66338b  /build/staff-release.sha256' | sha256sum -c - && sha256sum -c /build/staff-release.sha256
+RUN . /etc/os-release && test "$VERSION_CODENAME" = bookworm && python3 -c 'import sys; assert sys.version_info[:2] == (3,11)'
+RUN timeout 600s /bin/sh -c 'mkdir /build/wheelhouse && python3 -B fetch_official_wheels.py /build/wheelhouse && python3 -m pip install --no-index --find-links=/build/wheelhouse --require-hashes --prefix=/install -r requirements-linux.lock -r server-requirements.review.lock'
+ENV PYTHONPATH=/install/lib/python3.11/site-packages:/build/runtime:/build PYTHONDONTWRITEBYTECODE=1
+RUN python3 -B /build/staff_runtime_test.py && python3 -B /build/staff_disposable_test.py && python3 -B /build/test_staff_release_pins.py
+# Public only: independently verified target IDs and key/CA fingerprints.
+ARG LAJUR_PUBLIC_RELEASE_B64
+RUN python3 -B /build/staff_release_pins.py
+
+FROM --platform=linux/amd64 docker.io/library/python@sha256:f06d01d4ba3f8ad5af45a3ec87df19c1d317d8e8961edc0fabda61811af6f7cf
+WORKDIR /app
+COPY --from=dependencies /install/ /usr/local/
+COPY --from=dependencies /build/runtime/ /app/
+COPY --from=dependencies /build/hosted_profile/ /app/hosted_profile/
+COPY --from=dependencies /build/staff_draft_start.py /build/staff_draft_anchor.py /build/draft_only_settings.py /build/draft_only_urls.py /build/staff_disposable_start.py /build/staff_disposable_anchor.py /build/disposable_settings.py /app/
+ENV PYTHONDONTWRITEBYTECODE=1 PYTHONUNBUFFERED=1
+RUN python3 -m pip check && test ! -e /app/private && test ! -e /app/fixture_http_worker.py
+USER 65532:65532
+RUN /usr/bin/env -i PATH=/usr/local/bin:/usr/bin:/bin PORT=8000 PYTHONPATH=/app /bin/sh -c 'if python3 -B /app/staff_disposable_start.py >/dev/null 2>&1; then exit 1; fi'
+STOPSIGNAL SIGTERM
+ENTRYPOINT ["python3","-B","/app/staff_disposable_start.py"]
+CMD []
