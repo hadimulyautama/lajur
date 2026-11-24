@@ -119,25 +119,8 @@ def deliver(company: Company, job: DurableJob, *, now: Any = None) -> dict[str, 
             "external_sent": False,
         }
     elif item.transport == "offline_integration":
-        from lajur.integrations import offline_transport
-
-        response = offline_transport(item.payload, company_id=str(company.pk))
-        response = safe_payload(response)
-        if response.get("external_sent") is not False or response.get("mode") != "offline":
-            return {"status": "failed", "reason": "unsafe_transport_result", "permanent": True}
-        if response.get("status") != "simulated":
-            return {
-                "status": "failed",
-                "reason": str(response.get("detailcode", "transport_rejected"))[:100],
-                "permanent": not response.get("retryable", False),
-                "external_sent": False,
-            }
-        result = {
-            "status": "simulated",
-            "reason": "offline_transport",
-            "external_sent": False,
-            "detailcode": response.get("detailcode", "simulated"),
-        }
+        # No external or simulated delivery is claimed by this package.
+        return {"status": "failed", "reason": "integration_unavailable", "permanent": False, "external_sent": False}
     else:
         return {"status": "failed", "reason": "unsupported_transport", "permanent": True}
     item.delivered_at, item.delivery_result = now, result

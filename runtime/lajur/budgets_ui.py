@@ -84,6 +84,8 @@ def _editor(
         "/budgets?" + urlencode({"period": period}),
         "Simpan revisi anggaran",
         error,
+        focus_error=True,
+        form_class="panel editor budget-editor",
     )
 
 

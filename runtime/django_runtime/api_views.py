@@ -63,6 +63,9 @@ def _json(request):
             object_pairs_hook=unique_pairs,
             parse_constant=lambda value: (_ for _ in ()).throw(ValueError("constant")),
         )
+        # JSON escapes can decode to lone surrogates, while numeric exponents
+        # can overflow despite parse_constant. Reject both before any ledger work.
+        json.dumps(data, ensure_ascii=False, allow_nan=False).encode("utf-8")
     except (UnicodeError, ValueError, RecursionError):
         raise service.ApiError("JSON tidak valid atau mengandung kunci duplikat.") from None
     if not isinstance(data, dict):

@@ -204,6 +204,9 @@ def _lines(conn: sqlite3.Connection, side: str, data: dict[str, Any]) -> list[di
         if not product:
             raise ac.ValidationError("Produk tidak ditemukan.")
         configuration.assert_master_active(conn, "products", product["id"])
+        from .product_availability import require as require_product_side
+
+        require_product_side(conn, product["id"], side)
         quantity = inventory.parse_quantity(item.get("quantity"))
         price = ac.money(item.get("price"), positive=False)
         gross = _round(quantity * price, 1000)
@@ -675,6 +678,14 @@ def create_document(conn: sqlite3.Connection, actor: sqlite3.Row, data: dict[str
             "UPDATE trade_documents SET status=? WHERE id=?",
             ("posted" if kind in {"invoice", "delivery"} else "open", trade_id),
         )
+        if side == "purchase" and kind in {"invoice", "quote", "order"}:
+            from .purchase_price_defaults import apply_new_document
+
+            apply_new_document(conn, actor, trade_id)
+        if side == "sale" and kind in {"invoice", "quote", "order"}:
+            from .sale_price_defaults import apply_new_document as apply_sale_default
+
+            apply_sale_default(conn, actor, trade_id)
         if side == "purchase" and kind == "order":
             from .budgets import check_order
 

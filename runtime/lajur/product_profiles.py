@@ -32,6 +32,8 @@ META = {
     "minimum_stock",
     "barcode",
     "purchase_price_minor",
+    "sale_enabled",
+    "purchase_enabled",
 }
 COLUMNS = [
     (x, x)
@@ -81,9 +83,11 @@ def create_metadata(conn: sqlite3.Connection, data: dict[str, Any]) -> dict[str,
             supplied = json.loads(supplied)
         except json.JSONDecodeError:
             raise ac.ValidationError("Metadata harus JSON objek.") from None
-    allowed = {"category", "description", "barcode"}
+    allowed = {"category", "description", "barcode", "sale_enabled", "purchase_enabled"}
     if not isinstance(supplied, dict) or set(supplied) - allowed:
-        raise ac.ValidationError("Profil produk baru hanya menerima kategori, deskripsi dan barcode.")
+        raise ac.ValidationError(
+            "Profil produk baru hanya menerima kategori, deskripsi, barcode dan pilihan jual/beli."
+        )
     raw = dict(supplied)
     for field in allowed:
         key = "meta_" + field
@@ -91,7 +95,11 @@ def create_metadata(conn: sqlite3.Connection, data: dict[str, Any]) -> dict[str,
             if field in raw and raw[field] != data[key]:
                 raise ac.ValidationError("Profil produk memuat dua nilai berbeda untuk " + field + ".")
             raw[field] = data[key]
-    if any(not isinstance(value, str) for value in raw.values()):
+    if any(
+        not isinstance(value, str)
+        for key, value in raw.items()
+        if key not in {"sale_enabled", "purchase_enabled"}
+    ):
         raise ac.ValidationError("Kategori, deskripsi dan barcode harus berupa teks.")
     metadata = {key: value for key, value in _validate_metadata(conn, "products", raw).items() if value != ""}
     price = purchase_price(data.get("purchase_price"))
@@ -117,6 +125,11 @@ def safe_metadata(raw: Any) -> dict[str, Any]:
     if not isinstance(data, dict):
         raise ac.ValidationError("Metadata produk harus objek.")
     selected = {name: value for name, value in data.items() if name in META}
+    from .product_availability import flag
+
+    for name in ("sale_enabled", "purchase_enabled"):
+        if name in selected:
+            selected[name] = flag(selected[name])
     if default_purchase_minor(selected) is None:
         selected.pop("purchase_price_minor", None)
     return selected

@@ -19,7 +19,6 @@ from urllib.parse import parse_qs
 from . import accounting as ac
 from . import security, views
 from .db import DEFAULT_DB, ROOT, audit, connect, initialize, now, transaction, uid
-from .seed import seed
 from .web import Application, Response, redirect
 
 REGISTRY_SCHEMA = """
@@ -136,8 +135,122 @@ class Registry:
             )
 
 
-def initialize_registry(*args, **kwargs):
-    raise RuntimeError("Local registry bootstrap is unavailable in hosted builds")
+def initialize_registry(
+    directory: Path = DEFAULT_DB.parent, *, bootstrap: Path | None = DEFAULT_DB
+) -> Registry:
+    directory.mkdir(mode=0o700, parents=True, exist_ok=True)
+    registry = Registry(directory)
+    with closing(registry.connection()) as central:
+        central.executescript(REGISTRY_SCHEMA)
+        central.execute("PRAGMA journal_mode=WAL")
+        if central.execute("SELECT 1 FROM companies LIMIT 1").fetchone():
+            return registry
+        if bootstrap is None:
+            bootstrap = directory / "lajur.sqlite3"
+        initialize(bootstrap)
+        with closing(connect(bootstrap)) as ledger:
+            if not ledger.execute("SELECT 1 FROM company").fetchone():
+                raise RuntimeError("Local demo bootstrap is unavailable in this candidate")
+            identities = ledger.execute("SELECT * FROM users").fetchall()
+            first_id, second_id = uid(), uid()
+            second_path = directory / "companies" / second_id / "ledger.sqlite3"
+            second_path.parent.mkdir(mode=0o700, parents=True)
+            # A deliberate adversarial fixture: identical IDs, business codes and names in two DBs.
+            with closing(connect(second_path)) as second:
+                ledger.backup(second)
+                second.execute("UPDATE company SET name='Studio Contoh Timur' WHERE id=1")
+                owner = second.execute("SELECT * FROM users WHERE role='owner' LIMIT 1").fetchone()
+                ac.create_manual(
+                    second,
+                    owner,
+                    {
+                        "date": "2026-10-15",
+                        "description": "Modal pembeda perusahaan kedua sintetis",
+                        "lines": [
+                            {"account_id": ac.system_account(second, "bank"), "debit": "777", "credit": "0"},
+                            {
+                                "account_id": ac.system_account(second, "capital"),
+                                "debit": "0",
+                                "credit": "777",
+                            },
+                        ],
+                    },
+                    uid(),
+                )
+            with transaction(central):
+                for person in identities:
+                    central.execute(
+                        "INSERT INTO users VALUES(?,?,?,?,?,?)",
+                        (
+                            person["id"],
+                            person["email"],
+                            person["name"],
+                            person["password_hash"],
+                            person["active"],
+                            person["created_at"],
+                        ),
+                    )
+                for company_id, name, path in [
+                    (first_id, "Studio Contoh Nusantara", bootstrap),
+                    (second_id, "Studio Contoh Timur", second_path),
+                ]:
+                    relative = str(path.resolve().relative_to(directory.resolve()))
+                    central.execute(
+                        "INSERT INTO companies VALUES(?,?,?,1,?)", (company_id, name, relative, now())
+                    )
+                    for role in ["owner", "accountant", "viewer"]:
+                        permissions = {"read": ["*"], "write": ["*"] if role != "viewer" else []}
+                        central.execute(
+                            "INSERT INTO company_roles VALUES(?,?,?,?)",
+                            (company_id, role, role, json.dumps(permissions)),
+                        )
+                    for person in identities:
+                        # The same identity is deliberately a viewer in company B.
+                        role = person["role"] if company_id == first_id else "viewer"
+                        central.execute(
+                            "INSERT INTO memberships VALUES(?,?,?,1,?)",
+                            (person["id"], company_id, role, now()),
+                        )
+                    with closing(connect(path)) as company_db:
+                        company_db.execute(
+                            "CREATE TABLE IF NOT EXISTS tenant_metadata(key TEXT PRIMARY KEY,value TEXT NOT NULL)"
+                        )
+                        company_db.execute(
+                            "INSERT INTO tenant_metadata VALUES('company_id',?)", (company_id,)
+                        )
+                        company_db.execute("UPDATE users SET password_hash='central-auth-only'")
+                second_owner_id = uid()
+                second_password = secrets.token_urlsafe(24)
+                central.execute(
+                    "INSERT INTO users VALUES(?,?,?,?,1,?)",
+                    (
+                        second_owner_id,
+                        "pemilik-timur@demo.local",
+                        "Pemilik Timur",
+                        security.password_hash(second_password),
+                        now(),
+                    ),
+                )
+                central.execute(
+                    "INSERT INTO memberships VALUES(?,?,'owner',1,?)", (second_owner_id, second_id, now())
+                )
+                owner_file = directory / "initial-owner-timur.txt"
+                with owner_file.open("x") as handle:
+                    handle.write(
+                        "Akun lokal sintetis perusahaan Timur\nEmail: pemilik-timur@demo.local\nKata sandi: "
+                        + second_password
+                        + "\n"
+                    )
+                owner_file.chmod(0o600)
+                audit(
+                    central,
+                    None,
+                    "registry.initialized.synthetic",
+                    "registry",
+                    "local",
+                    {"companies": 2, "real_data": False},
+                )
+    return registry
 
 
 def route_module(path: str, params: dict[str, str]) -> str:
@@ -386,7 +499,7 @@ class TenantApplication:
             ("X-Frame-Options", "DENY"),
             (
                 "Content-Security-Policy",
-                "default-src 'none'; script-src 'self'; style-src 'self'; img-src 'self'; form-action 'self'; base-uri 'none'; frame-ancestors 'none'",
+                "default-src 'none'; script-src 'self'; connect-src 'self'; style-src 'self'; img-src 'self'; form-action 'self'; base-uri 'none'; frame-ancestors 'none'",
             ),
         ]
         start_response(result.status, headers + result.headers)
@@ -416,11 +529,12 @@ class TenantApplication:
             )
         if path.startswith("/static/") and method == "GET":
             name = path.removeprefix("/static/")
-            if name not in {"app.css", "app.js", "favicon.svg", "bank-print.css"}:
+            if name not in {"app.css", "app.js", "favicon.svg", "bank-print.css", "live-profit.js"}:
                 return Response("Tidak ditemukan.", "404 Not Found")
             mime = {
                 "app.css": "text/css",
                 "app.js": "application/javascript",
+                "live-profit.js": "application/javascript",
                 "favicon.svg": "image/svg+xml",
                 "bank-print.css": "text/css",
             }[name]

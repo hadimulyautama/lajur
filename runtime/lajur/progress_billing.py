@@ -347,7 +347,7 @@ def receive_dp(
     conn: sqlite3.Connection, actor: sqlite3.Row, identity: str, data: dict[str, Any], key: str
 ) -> str:
     require_role(actor)
-    _fields(data, {"date", "amount"})
+    _fields(data, {"date", "amount", "bank_account_id"})
     payload = {"stage_id": identity, **data}
     with transaction(conn):
         if previous := ac.replay(conn, actor, "progress.receive", key, payload):
@@ -369,6 +369,7 @@ def receive_dp(
                 "date": effective,
                 "amount": _decimal(amount),
                 "description": contract["number"] + " · " + stage["description"],
+                **({"bank_account_id": data["bank_account_id"]} if "bank_account_id" in data else {}),
             },
             _key(identity, key),
         )

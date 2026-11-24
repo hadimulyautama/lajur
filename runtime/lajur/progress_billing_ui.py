@@ -400,9 +400,10 @@ def dispatch(
                     key,
                 )
             elif action == "receive" and stage:
-                progress_billing.receive_dp(
-                    conn, actor, stage["id"], {field: values.get(field) for field in ("date", "amount")}, key
-                )
+                receipt = {field: values.get(field) for field in ("date", "amount")}
+                if "bank_account_id" in values:
+                    receipt["bank_account_id"] = values["bank_account_id"]
+                progress_billing.receive_dp(conn, actor, stage["id"], receipt, key)
             elif action == "cancel" and stage:
                 progress_billing.void_stage(
                     conn, actor, stage["id"], {field: values.get(field) for field in ("date", "reason")}, key
@@ -501,7 +502,7 @@ def dispatch(
             )
         if action in {"cancel", "refund"}:
             fields += ui.entry("Alasan", "reason", data)
-        if action == "refund":
+        if action in {"receive", "refund"}:
             fields += ui.choose(
                 "Rekening kas / bank",
                 "bank_account_id",
@@ -523,4 +524,6 @@ def dispatch(
         target,
         titles[str(action)],
         error,
+        focus_error=action == "stages/new",
+        form_class="panel editor stage-editor" if action == "stages/new" else "panel editor",
     )

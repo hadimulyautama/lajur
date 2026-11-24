@@ -1,5 +1,7 @@
 from __future__ import annotations
 
+import csv
+import io
 import re
 import secrets
 import sqlite3
@@ -8,7 +10,7 @@ from typing import Any
 from urllib.parse import urlencode
 
 from . import accounting as ac
-from . import periods
+from . import comparative_comparison, export_formats, periods
 from . import views as v
 from .configuration_ui import UIResult, textarea
 from .security import AccessDenied, require_role
@@ -63,6 +65,8 @@ def _form(
     user: sqlite3.Row,
     csrf: str,
     values: dict[str, Any],
+    *,
+    form_error: bool = False,
 ) -> str:
     titles = {
         "/periods/opening": "Saldo pembukaan & konversi",
@@ -75,7 +79,12 @@ def _form(
         titles[path],
         "Operasi ini hanya berlaku pada perusahaan aktif; histori dan audit tetap dipertahankan.",
     )
-    result += f'<form class="panel editor" method="post" action="{path}">{v.hidden(csrf, _intent(path, params, values))}<div class="form-grid">'
+    described = ' aria-describedby="period-form-error"' if form_error else ""
+    result += (
+        f'<form class="panel editor" aria-label="{v.h(titles[path])}"{described} method="post" action="{path}">'
+        + v.hidden(csrf, _intent(path, params, values))
+        + '<div class="form-grid">'
+    )
     if path == "/periods/opening":
         result += (
             v.input_field("Saldo per tanggal", "date", values.get("date", "2022-06-30"), "date")
@@ -112,7 +121,7 @@ def _form(
                 values.get("description", "Pembanding sintetis"),
                 extra='maxlength="500"',
             )
-            + '</div><div class="alert info">Tidak membuat jurnal dan tidak mengubah neraca operasional. Setiap perubahan menjadi snapshot baru; versi sebelumnya tetap ada.</div>'
+            + '</div><div class="alert info">Tidak membuat jurnal dan tidak mengubah neraca operasional. Setiap perubahan menjadi snapshot baru; versi sebelumnya tetap ada. Periode dengan pembanding bertaut arsip sumber tidak dapat ditimpa melalui revisi manual.</div>'
         )
         result += _line_editor(conn, _lines(values), historical=True)
     elif path == "/periods/close":
@@ -274,6 +283,22 @@ def _overview(conn: sqlite3.Connection, user: sqlite3.Row, params: dict[str, str
             + " · versi "
             + v.h(snapshot["revision"])
             + "</h2></div>"
+            + '<div class="editor"><p>'
+            + v.h("Lengkap dan seimbang" if snapshot["complete"] else "Parsial: kelengkapan belum terbukti")
+            + " · Non-posting. Tidak mengubah ledger.</p><p>"
+            + v.h(snapshot["description"])
+            + "</p><p>Kode dan nama akun adalah metadata saat ini; ID akun dan saldo berasal dari revisi tersimpan.</p>"
+            + v.link(
+                "/periods?" + urlencode({"snapshot": snapshot["id"], "export": "csv"}),
+                "Unduh CSV revisi ini",
+                "button secondary",
+            )
+            + v.link(
+                "/periods?" + urlencode({"snapshot": snapshot["id"], "compare": "previous"}),
+                "Bandingkan dengan versi sebelumnya",
+                "button secondary",
+            )
+            + "</div>"
             + v.table(
                 ["Kode", "Akun", "Debit", "Kredit"],
                 [
@@ -289,6 +314,67 @@ def _overview(conn: sqlite3.Connection, user: sqlite3.Row, params: dict[str, str
             + "</section>"
         )
     return result
+
+
+def _comparative_csv(conn: sqlite3.Connection, snapshot_id: str) -> UIResult:
+    snapshot = conn.execute("SELECT * FROM period_comparative_sets WHERE id=?", (snapshot_id,)).fetchone()
+    if not snapshot:
+        raise ac.ValidationError("Snapshot tidak tersedia pada perusahaan ini.")
+    lines = conn.execute(
+        "SELECT l.*,a.code,a.name FROM period_comparative_lines l "
+        "JOIN accounts a ON a.id=l.account_id WHERE snapshot_id=? ORDER BY a.code,a.id",
+        (snapshot_id,),
+    ).fetchall()
+    output = io.StringIO(newline="")
+    writer = csv.writer(output)
+    writer.writerow(
+        [
+            "snapshot_id",
+            "period_end",
+            "revision",
+            "completeness",
+            "posting",
+            "created_at_utc",
+            "created_by_id",
+            "description",
+            "account_id",
+            "current_account_code",
+            "current_account_name",
+            "debit_idr",
+            "credit_idr",
+        ]
+    )
+
+    def cell(value: Any) -> str:
+        raw = str(value)
+        return "'" + raw if raw.lstrip().startswith(("=", "+", "-", "@")) else raw
+
+    for line in lines:
+        writer.writerow(
+            [
+                cell(value)
+                for value in [
+                    snapshot["id"],
+                    snapshot["period_end"],
+                    snapshot["revision"],
+                    "complete_balanced" if snapshot["complete"] else "partial_unverified",
+                    "false",
+                    snapshot["created_at"],
+                    snapshot["actor_id"],
+                    snapshot["description"],
+                    line["account_id"],
+                    line["code"],
+                    line["name"],
+                    export_formats.exact_decimal(line["debit_minor"], 100),
+                    export_formats.exact_decimal(line["credit_minor"], 100),
+                ]
+            ]
+        )
+    return UIResult(
+        body=output.getvalue().encode("utf-8-sig"),
+        content_type="text/csv; charset=utf-8",
+        headers=[("Content-Disposition", 'attachment; filename="lajur-comparative-snapshot.csv"')],
+    )
 
 
 def dispatch(
@@ -310,6 +396,13 @@ def dispatch(
     result = UIResult(title="Periode akuntansi", current="Bagan akun")
     try:
         if path == "/periods" and method == "GET":
+            if not v.can_read("/periods"):
+                raise AccessDenied("Tidak memiliki izin membaca periode.")
+            if params.get("compare") == "previous":
+                result.content = comparative_comparison.render(conn, params.get("snapshot", ""))
+                return result
+            if params.get("export") == "csv":
+                return _comparative_csv(conn, params.get("snapshot", ""))
             result.content = _overview(conn, user, params)
             return result
         require_role(user, "admin")
@@ -352,11 +445,16 @@ def dispatch(
         )
         try:
             content = (
-                _form(conn, path, params, user, csrf, values)
+                _form(conn, path, params, user, csrf, values, form_error=True)
                 if path != "/periods"
                 else _overview(conn, user, {})
             )
         except (ac.ValidationError, KeyError, ValueError):
             content = v.page_heading("VALIDASI", "Periksa pilihan periode", message)
-        result.content = '<div class="alert error" role="alert">' + v.h(message) + "</div>" + content
+        result.content = (
+            '<div class="alert error" role="alert" id="period-form-error" tabindex="-1" autofocus>'
+            + v.h(message)
+            + "</div>"
+            + content
+        )
         return result

@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import json
 import re
 import sqlite3
 from datetime import date
@@ -9,7 +10,7 @@ from typing import Any
 from urllib.parse import urlencode
 
 from . import accounting as ac
-from . import budget_history, budgets, business_policy, history
+from . import budget_history, budget_observation_print, budgets, business_policy, history
 from . import operations_ui as ui
 from . import views as v
 from .db import transaction
@@ -109,6 +110,64 @@ def dispatch(
     item = budget_history.get(conn, match[1])
     snapshot = item["snapshot"]
     report = snapshot["report"]
+    if params.get("format") == "print":
+        return ui.UIResult(
+            body=budget_observation_print.render(item, NOTICE), content_type="text/html; charset=utf-8"
+        )
+    if params.get("format") == "commitments.csv":
+        accounts = {line["id"]: line for line in report["lines"]}
+        records = (
+            {
+                **line,
+                "format": "lajur-budget-commitments-v1",
+                "observation_id": item["id"],
+                "period": item["period"],
+                "sequence": item["sequence"],
+                "recorded_at": item["recorded_at"],
+                "budget_revision": report["version"]["revision"],
+                "snapshot_sha256": item["snapshot_sha256"],
+                "account_code": accounts[line["account_id"]]["code"],
+                "account_name": accounts[line["account_id"]]["name"],
+                "invoice_ids_json": json.dumps(line["invoice_ids"], ensure_ascii=False),
+            }
+            for line in snapshot["commitments"]
+        )
+        return ui.UIResult(
+            stream=history.csv_stream(
+                conn,
+                actor,
+                "budget_observation_commitments",
+                {"id": item["id"]},
+                records,
+                [
+                    ("format", "Format"),
+                    ("observation_id", "ID observasi"),
+                    ("period", "Periode buku"),
+                    ("sequence", "Urutan observasi"),
+                    ("recorded_at", "Diketahui saat UTC"),
+                    ("budget_revision", "Revisi rencana"),
+                    ("snapshot_sha256", "SHA256 snapshot"),
+                    ("order_id", "ID PO"),
+                    ("number", "Nomor PO snapshot"),
+                    ("description", "Keterangan PO snapshot"),
+                    ("date", "Tanggal PO"),
+                    ("status", "Status PO snapshot"),
+                    ("line_id", "ID baris PO"),
+                    ("product_id", "ID produk"),
+                    ("account_id", "ID akun"),
+                    ("account_code", "Kode akun snapshot"),
+                    ("account_name", "Nama akun snapshot"),
+                    ("quantity_milli", "Qty dasar miliunit"),
+                    ("consumed_quantity_milli", "Qty direalisasi miliunit"),
+                    ("remaining_quantity_milli", "Qty sisa miliunit"),
+                    ("net_minor", "Net dasar minor IDR"),
+                    ("remaining_minor", "Sisa net minor IDR"),
+                    ("invoice_ids_json", "ID invoice realisasi JSON"),
+                ],
+            ),
+            content_type="text/csv; charset=utf-8",
+            headers=[("Content-Disposition", 'attachment; filename="snapshot-komitmen-anggaran-v1.csv"')],
+        )
     if params.get("format") == "csv":
         return ui.UIResult(
             stream=history.csv_stream(
@@ -149,7 +208,9 @@ def dispatch(
         + v.h(item["snapshot_sha256"])
         + "</p></section>"
     )
+    html += v.link(path + "?format=print", "Cetak snapshot anggaran", "button secondary")
     html += v.link(path + "?format=csv", "Ekspor semua akun snapshot CSV", "button secondary")
+    html += v.link(path + "?format=commitments.csv", "Ekspor rincian komitmen PO CSV", "button secondary")
     html += ui.panel(
         "Akun saat observasi",
         ["Kode / nama snapshot", "Rencana", "Aktual", "Komitmen", "Sisa"],

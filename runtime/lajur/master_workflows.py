@@ -407,7 +407,10 @@ def update_rack(conn: sqlite3.Connection, actor: sqlite3.Row, data: dict[str, An
         return str(old["id"])
 
 
-def iter_trade_records(conn: sqlite3.Connection, params: dict[str, str]) -> Iterator[dict[str, Any]]:
+def validate_trade_filters(
+    conn: sqlite3.Connection, params: dict[str, str]
+) -> tuple[dict[str, str], dict[str, int], str]:
+    """Validate list controls using bounded lookups, without scanning documents."""
     if any(key in params for key in {"company_id", "tenant_id", "database", "db_path"}):
         raise ac.ValidationError("Perusahaan ditentukan oleh sesi aktif.")
     side, kind = params.get("side", "purchase"), params.get("kind", "invoice")
@@ -456,6 +459,12 @@ def iter_trade_records(conn: sqlite3.Connection, params: dict[str, str]) -> Iter
     if kind != "invoice" and any(params.get(key) for key in ["paid_status", "paid_start", "paid_end"]):
         raise ac.ValidationError("Filter pelunasan/tanggal pembayaran diterapkan pada tagihan saja.")
     query = ac.text(params.get("q", ""), "Pencarian", 300, False).casefold()
+    return dates, limits, query
+
+
+def iter_trade_records(conn: sqlite3.Connection, params: dict[str, str]) -> Iterator[dict[str, Any]]:
+    dates, limits, query = validate_trade_filters(conn, params)
+    side, kind = params.get("side", "purchase"), params.get("kind", "invoice")
     clauses, values = ["d.side=?", "d.kind=?"], [side, kind]
     for field, operator, key in [
         ("effective_date", ">=", "start"),

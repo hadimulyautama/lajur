@@ -78,7 +78,7 @@ def receive_dp(
     conn: sqlite3.Connection, actor: sqlite3.Row, stage_id: str, data: dict[str, Any], key: str
 ) -> str:
     require_role(actor)
-    model._fields(data, {"date", "amount"})
+    model._fields(data, {"date", "amount", "bank_account_id"})
     payload = {"stage_id": stage_id, **data}
     with transaction(conn):
         if old := ac.replay(conn, actor, "goods.receive_dp", key, payload):
@@ -109,6 +109,7 @@ def receive_dp(
                 "date": effective,
                 "amount": _decimal(amount),
                 "description": contract["number"] + " · " + stage["description"],
+                **({"bank_account_id": data["bank_account_id"]} if "bank_account_id" in data else {}),
             },
             _key(stage_id, key, "receive"),
         )

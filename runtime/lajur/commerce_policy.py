@@ -17,8 +17,8 @@ from decimal import ROUND_HALF_UP, Decimal
 from typing import Any
 
 from . import accounting as ac
-from . import banking, inventory
 from . import configuration as cfg
+from . import inventory
 from .db import audit, now, transaction, uid
 from .security import require_role
 
@@ -453,8 +453,9 @@ def _settle(
         available = state["outstanding_minor"] * (1 if direction == "pay" else -1)
         if amount > available:
             raise ac.ValidationError("Nominal melebihi komisi terutang/lebih bayar yang tersedia.")
-        bank = str(data.get("bank_account_id") or ac.system_account(conn, "bank"))
-        banking._bank(conn, bank)
+        from .trade import _settlement_bank
+
+        bank = _settlement_bank(conn, data)["id"]
         if bank == state["liability_account_id"]:
             raise ac.ValidationError("Akun bank tidak dapat sama dengan utang komisi.")
         description = ac.text(

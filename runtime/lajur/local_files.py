@@ -17,6 +17,7 @@ from .db import audit, now, transaction, uid
 from .security import AccessDenied, require_role
 
 MAX_BYTES = 10 * 1024 * 1024
+UNAVAILABLE_NOTICE = "Unggah lampiran belum tersedia untuk uji internal."
 MIMES = {
     ".pdf": "application/pdf",
     ".txt": "text/plain; charset=utf-8",
@@ -28,12 +29,20 @@ MIMES = {
 }
 
 
+def upload_unavailable(conn: object) -> bool:
+    """Mirror the shared-ledger upload hold; leave local SQLite unchanged."""
+    if isinstance(conn, sqlite3.Connection):
+        return False
+    from .shared_ledger_scoped import SharedLedgerConnection
+    return isinstance(conn, SharedLedgerConnection)
+
+
 def _actor(actor: sqlite3.Row | None) -> None:
     if actor is None or not actor["active"] or actor["role"] not in {"owner", "accountant", "viewer"}:
         raise AccessDenied("Silakan masuk untuk mengakses lampiran perusahaan ini.")
 
 
-def _root(conn: sqlite3.Connection, storage_root: Path | str | None) -> Path:
+def _root(conn: sqlite3.Connection, storage_root: Path | str | None, *, existing: bool = False) -> Path:
     if storage_root is None:
         database = next((row[2] for row in conn.execute("PRAGMA database_list") if row[1] == "main"), "")
         if not database:
@@ -43,8 +52,14 @@ def _root(conn: sqlite3.Connection, storage_root: Path | str | None) -> Path:
         path = Path(storage_root)
     if path.is_symlink():
         raise ac.ValidationError("Root penyimpanan tidak boleh berupa symlink.")
-    path.mkdir(mode=0o700, parents=True, exist_ok=True)
-    path.chmod(0o700)
+    if existing:
+        # Explicit server-provided roots must already be provisioned; reading
+        # an attachment must never create or chmod a mount.
+        if not path.is_dir():
+            raise ac.ValidationError("Root penyimpanan belum tersedia.")
+    else:
+        path.mkdir(mode=0o700, parents=True, exist_ok=True)
+        path.chmod(0o700)
     return path.resolve()
 
 
@@ -121,13 +136,16 @@ def _validate_content(filename: str, content: bytes) -> str:
     return MIMES[suffix]
 
 
-def _blob_path(root: Path, digest: str) -> Path:
+def _blob_path(root: Path, digest: str, *, create: bool = True) -> Path:
     if not re.fullmatch(r"[a-f0-9]{64}", digest):
         raise ac.ValidationError("Hash arsip tidak valid.")
     directory = root / digest[:2]
     if directory.is_symlink():
         raise ac.ValidationError("Direktori arsip tidak boleh berupa symlink.")
-    directory.mkdir(mode=0o700, exist_ok=True)
+    if create:
+        directory.mkdir(mode=0o700, exist_ok=True)
+    elif not directory.is_dir():
+        raise ac.ValidationError("Direktori arsip tidak tersedia.")
     path = directory / digest
     if path.is_symlink() or path.parent.resolve() != directory or root not in path.resolve().parents:
         raise ac.ValidationError("Path arsip tidak valid.")
@@ -305,11 +323,11 @@ def read_attachment(
     ).fetchone()
     if not item:
         raise ac.ValidationError("Lampiran tidak ditemukan pada perusahaan ini.")
-    root = _root(conn, storage_root)
+    root = _root(conn, storage_root, existing=storage_root is not None)
     expected = f"{item['content_sha256'][:2]}/{item['content_sha256']}"
     if item["archive_path"] != expected:
         raise ac.ValidationError("Metadata path arsip tidak valid.")
-    blob = _blob_path(root, item["content_sha256"])
+    blob = _blob_path(root, item["content_sha256"], create=False)
     if not blob.is_file():
         raise ac.ValidationError("Berkas arsip tidak tersedia.")
     content = _read_blob(blob)

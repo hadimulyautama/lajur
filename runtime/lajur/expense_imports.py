@@ -44,6 +44,15 @@ HEADERS = (
 LINE_FIELDS = {"line_source_id", "account_code", "line_description", "amount", "tax_code"}
 
 
+def _unique_metadata(pairs: list[tuple[str, Any]]) -> dict[str, Any]:
+    result: dict[str, Any] = {}
+    for key, value in pairs:
+        if key in result:
+            raise ValueError("Duplicate custom field key")
+        result[key] = value
+    return result
+
+
 def _identity(value: Any, label: str) -> str:
     result = str(value or "")
     if not re.fullmatch(r"[A-Za-z0-9][A-Za-z0-9._:/-]{0,99}", result):
@@ -202,9 +211,14 @@ def _payload(conn: sqlite3.Connection, group: dict[str, Any]) -> dict[str, Any]:
         raise ac.ValidationError("Tag impor maksimal 50 kode unik.")
     data["tag_ids"] = [_record(conn, "tag", code) for code in tags]
     try:
-        custom = json.loads(header["custom_fields_json"] or "{}")
-    except (ValueError, RecursionError):
-        raise ac.ValidationError("custom_fields_json harus objek JSON.") from None
+        custom = json.loads(header["custom_fields_json"] or "{}", object_pairs_hook=_unique_metadata)
+        # Metadata is evidence too: reject non-finite numbers and escaped lone
+        # surrogates before preview or posting can stringify a different value.
+        json.dumps(custom, ensure_ascii=False, allow_nan=False).encode("utf-8")
+    except (ValueError, RecursionError, UnicodeError):
+        raise ac.ValidationError(
+            "custom_fields_json harus JSON valid dengan key unik dan teks UTF-8."
+        ) from None
     if not isinstance(custom, dict) or len(custom) > 50:
         raise ac.ValidationError("Custom field impor harus objek maksimal 50 field.")
     data["custom_fields"] = {_record(conn, "custom_field", code): value for code, value in custom.items()}

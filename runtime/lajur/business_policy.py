@@ -55,6 +55,27 @@ SALE_FIELDS = {
     "require_tax": ("Input pajak wajib diisi", False, "validation"),
 }
 PRODUCT_FIELDS = {
+    "update_sale_quote_order": (
+        "Sertakan penawaran/pesanan dalam pembaruan harga jual otomatis",
+        False,
+        "default",
+    ),
+    "update_purchase_quote_order": (
+        "Sertakan penawaran/pesanan dalam pembaruan harga beli otomatis",
+        False,
+        "default",
+    ),
+    "require_conversion_tag": ("Tag wajib untuk konversi produk baru", False, "validation"),
+    "update_sale_default": (
+        "Perbarui harga jual default dari invoice penjualan baru (neto, pajak eksklusif)",
+        False,
+        "default",
+    ),
+    "update_purchase_default": (
+        "Perbarui harga beli default dari invoice pembelian baru (neto, pajak eksklusif)",
+        False,
+        "default",
+    ),
     "unique_name": ("Nama produk unik", False, "validation"),
     "default_track_stock": ("Lacak stok secara default untuk produk baru", False, "default"),
     "reject_new_buy_above_sale": (
@@ -428,12 +449,13 @@ def guard_legacy_invoice(conn: sqlite3.Connection, contact_id: str = "") -> None
     )
     if (
         settings(conn, "sale")["revision"]
+        or settings(conn, "product")["values"]["update_sale_default"]
         or custom
         and custom[0]
         and custom[0] != ac.system_account(conn, "receivable")
     ):
         raise ac.ValidationError(
-            "Kebijakan penjualan perusahaan sudah dikonfigurasi. Buat transaksi melalui Dokumen penjualan /trade/new?side=sale&kind=invoice agar pajak/default/validasi diterapkan lengkap; jalur tagihan jasa lama hanya untuk histori."
+            "Kebijakan penjualan perusahaan sudah dikonfigurasi. Buat transaksi melalui Penjualan agar pajak, pengaturan awal, dan validasi diterapkan lengkap; jalur Histori tagihan hanya untuk histori."
         )
 
 

@@ -131,13 +131,15 @@ def detail(
             else "Belum diisi",
         ],
         ["Akun pendapatan ID", v.h(row["revenue_account_id"])],
+        ["Boleh dijual", "Ya" if row["metadata"].get("sale_enabled", True) else "Tidak"],
+        ["Boleh dibeli", "Ya" if row["metadata"].get("purchase_enabled", True) else "Tidak"],
         ["Revisi master", str(row["master_revision"])],
         ["Dibuat UTC", v.h(row["created_utc"])],
     ]
     fields += [
         [v.h(name), v.h(json.dumps(value, ensure_ascii=False) if isinstance(value, (list, dict)) else value)]
         for name, value in row["metadata"].items()
-        if name != "purchase_price_minor"
+        if name not in {"purchase_price_minor", "sale_enabled", "purchase_enabled"}
     ]
     body += (
         '<section class="panel"><h2>Profil saat ini</h2>'
