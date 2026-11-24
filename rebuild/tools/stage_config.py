@@ -55,7 +55,7 @@ def validate_status(status,host):
 
 
 def generate_tls(host, run=subprocess.run):
-    if not re.fullmatch(r'[a-z0-9](?:[a-z0-9-]{0,61}[a-z0-9])?\\.railway\\.internal',host):
+    if not re.fullmatch(r'[a-z0-9](?:[a-z0-9-]{0,61}[a-z0-9])?\.railway\.internal',host):
         raise ValueError('Hostname privat tidak sesuai')
     def call(args, data=None):
         result=run(args,input=data,stdout=subprocess.PIPE,stderr=subprocess.DEVNULL,check=False,timeout=25)
@@ -69,10 +69,10 @@ def generate_tls(host, run=subprocess.run):
 
 
 def create_patch(host,cert,key,tester_a,tester_b):
-    if not re.fullmatch(r'[a-z0-9](?:[a-z0-9-]{0,61}[a-z0-9])?\\.railway\\.internal',host):
+    if not re.fullmatch(r'[a-z0-9](?:[a-z0-9-]{0,61}[a-z0-9])?\.railway\.internal',host):
         raise ValueError('Hostname privat tidak sesuai')
     for value in (tester_a,tester_b):
-        if not isinstance(value,str) or not 16<=len(value)<=256 or any(c in value for c in '\\x00\\r\\n'):
+        if not isinstance(value,str) or not 16<=len(value)<=256 or any(c in value for c in '\x00\r\n'):
             raise ValueError('Kata sandi penguji tidak sesuai')
     if tester_a==tester_b: raise ValueError('Kata sandi penguji harus berbeda')
     if 'PRIVATE KEY' not in key or 'BEGIN CERTIFICATE' not in cert:
