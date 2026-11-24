@@ -26,6 +26,7 @@ from stage_config import (PROJECT,ENVIRONMENT,DB,WEB,DOMAIN,VOLUME,PG_DEPLOYMENT
 PRIVATE_HOST='lajur-postgres-beta.railway.internal'
 REPO='hadimulyautama/lajur'
 BRANCH='rebuild/jurnal-inti'
+CURRENT_PHASE='SETUP'
 
 
 def derive(master,label):
@@ -128,7 +129,7 @@ class RailwayMCP:
                 if 'error' in response: raise ValueError('Pembacaan Railway gagal')
                 return response.get('result',{})
         finally: selector.close()
-        raise ValueError('Pembacaan Railway terhenti')
+        raise TimeoutError('Pembacaan Railway terhenti') if time.monotonic()>=deadline else ValueError('Pembacaan Railway terhenti')
     def call(self,names,args):
         name=next((name for name in names if name in self.names),None)
         if name is None: raise ValueError('Pembacaan Railway tidak tersedia')
@@ -167,17 +168,54 @@ def read_private_host(run=subprocess.run):
     return host
 
 
+class SafeFailure(ValueError):
+    def __init__(self,stage,category):
+        self.stage=stage
+        self.category=category
+        super().__init__('Pemeriksaan ditahan')
+
+
+def phase_call(stage,operation):
+    try: return operation()
+    except SafeFailure: raise
+    except (subprocess.TimeoutExpired,TimeoutError):
+        raise SafeFailure(stage,'TIMEOUT') from None
+    except Exception:
+        raise SafeFailure(stage,'REJECTED') from None
+
+
+def validate_inputs(master,tester_a,tester_b):
+    if not isinstance(master,str) or len(master)<24:
+        raise SafeFailure('INPUT','KEY_INVALID')
+    for value in (tester_a,tester_b):
+        if not isinstance(value,str) or not 16<=len(value)<=256 or any(c in value for c in '\x00\r\n'):
+            raise SafeFailure('INPUT','TESTER_INVALID')
+    if tester_a==tester_b or tester_a==master or tester_b==master:
+        raise SafeFailure('INPUT','DUPLICATE')
+
+
+def run_preflight(client,*,run=subprocess.run):
+    # This path has no credentials, staging command, receipt or deploy.
+    host=phase_call('PREFLIGHT_HOST',lambda: read_private_host(run=run))
+    phase_call('PREFLIGHT_STATUS',lambda: read_scope(client,host))
+    phase_call('PREFLIGHT_TLS',lambda: generate_tls(host,run=run))
+    return True
+
+
 def stage_database(status,commit,host,master,tester_a,tester_b,*,run=subprocess.run):
-    validate_status(status,host)
-    key,cert=generate_tls(host,run=run)
-    patch=build_db_patch(commit,host,cert,key,master,tester_a,tester_b)
+    # Validation must finish before TLS generation or any staging command.
+    validate_inputs(master,tester_a,tester_b)
+    phase_call('STATUS_RECHECK',lambda: validate_status(status,host))
+    key,cert=phase_call('TLS',lambda: generate_tls(host,run=run))
+    patch=phase_call('INPUT',lambda: build_db_patch(commit,host,cert,key,master,tester_a,tester_b))
     cmd=['railway','environment','edit','--project',PROJECT,'--environment',ENVIRONMENT,'--stage','--json']
-    result=run(cmd,input=json.dumps(patch).encode(),stdout=subprocess.PIPE,stderr=subprocess.PIPE,
-               check=False,timeout=60)
-    if result.returncode: raise ValueError('Staging ditolak')
-    response=json.loads(result.stdout)
-    if response.get('staged') is not True or response.get('committed') is not False or response.get('environmentId')!=ENVIRONMENT or response.get('environmentName')!='accounting':
-        raise ValueError('Receipt Railway tidak sesuai')
+    result=phase_call('CLI_STAGE',lambda: run(cmd,input=json.dumps(patch).encode(),stdout=subprocess.PIPE,stderr=subprocess.PIPE,check=False,timeout=60))
+    if result.returncode: raise SafeFailure('CLI_STAGE','REJECTED')
+    def verify_reply():
+        response=json.loads(result.stdout)
+        if response.get('staged') is not True or response.get('committed') is not False or response.get('environmentId')!=ENVIRONMENT or response.get('environmentName')!='accounting':
+            raise ValueError('Receipt tidak sesuai')
+    phase_call('RECEIPT',verify_reply)
     return cert
 
 
@@ -204,11 +242,20 @@ def prompt_credentials():
 
 
 def main():
+    global CURRENT_PHASE
     parser=argparse.ArgumentParser(description='Siapkan patch database Lajur; tidak menerapkan deployment.')
-    parser.add_argument('--commit',required=True,help='SHA kandidat yang telah direview')
-    parser.add_argument('--receipt-fd',type=int,required=True,help='FD penyimpanan receipt publik yang sah')
+    parser.add_argument('--preflight',action='store_true',help='Hanya pemeriksaan baca-saja dan TLS sintetis')
+    parser.add_argument('--commit',help='SHA kandidat yang telah direview')
+    parser.add_argument('--receipt-fd',type=int,help='FD penyimpanan receipt publik yang sah')
     args=parser.parse_args()
-    if not re.fullmatch(r'[0-9a-f]{40}',args.commit): raise ValueError('Commit tidak sesuai')
+    if args.preflight:
+        client=phase_call('PREFLIGHT_CONNECTION',RailwayMCP)
+        try:
+            run_preflight(client)
+            print('PREFLIGHT=PASS')
+        finally: client.close()
+        return
+    if args.commit is None or args.receipt_fd is None or not re.fullmatch(r'[0-9a-f]{40}',args.commit): raise ValueError('Commit tidak sesuai')
     os.fstat(args.receipt_fd)
     if fcntl.fcntl(args.receipt_fd,fcntl.F_GETFL) & os.O_ACCMODE == os.O_RDONLY:
         raise ValueError('FD receipt tidak dapat ditulis')
@@ -221,12 +268,15 @@ def main():
             raise ValueError('Checkout bukan commit yang direview')
         host=read_private_host()
         status=read_scope(client,host)
+        CURRENT_PHASE='PROMPT'
         master,first,second=prompt_credentials()
         # Refresh hostname, target and pending-work immediately after prompts.
-        if read_private_host()!=host: raise ValueError('Hostname berubah')
-        status=read_scope(client,host)
+        validate_inputs(master,first,second)
+        if phase_call('HOST_RECHECK',read_private_host)!=host: raise SafeFailure('HOST_RECHECK','REJECTED')
+        status=phase_call('STATUS_RECHECK',lambda: read_scope(client,host))
         cert=stage_database(status,args.commit,host,master,first,second)
-        staged=client.call(('get-staged-changes','get_staged_changes'),{'projectId':PROJECT,'environmentId':ENVIRONMENT})
+        CURRENT_PHASE='READBACK'
+        staged=phase_call('READBACK',lambda: client.call(('get-staged-changes','get_staged_changes'),{'projectId':PROJECT,'environmentId':ENVIRONMENT}))
         resources=staged.get('resources')
         if staged.get('environment',{}).get('id')!=ENVIRONMENT or not staged.get('staged') or not isinstance(resources,list) or len(resources)!=1 or resources[0].get('id')!=DB or resources[0].get('action')!='update' or staged.get('sharedVariables')!=[] or staged.get('destructive') is not False:
             raise ValueError('Patch Railway perlu diperiksa')
@@ -247,7 +297,7 @@ def main():
         seen_vars={change['path'][len(prefix):].split('.')[1] for change in changes
                    if change['path'][len(prefix):].startswith('variables.')}
         if seen_vars!=allowed_vars: raise ValueError('Variabel patch tidak lengkap')
-        detail=client.call(('get-service-config','get_service_config'),{'projectId':PROJECT,'environmentId':ENVIRONMENT,'serviceId':DB})
+        detail=phase_call('READBACK',lambda: client.call(('get-service-config','get_service_config'),{'projectId':PROJECT,'environmentId':ENVIRONMENT,'serviceId':DB}))
         staged_cfg=(detail.get('staged') or {}).get('config') or {}
         source=staged_cfg.get('source') or {}
         build=staged_cfg.get('build') or {}
@@ -255,15 +305,23 @@ def main():
         if source.get('repo')!=REPO or source.get('branch')!=BRANCH or source.get('commitSha')!=args.commit or source.get('image') is not None or build.get('dockerfilePath')!='rebuild/Dockerfile.pg-runtime' or build.get('builder')!='DOCKERFILE' or staged_cfg.get('configFile')!='rebuild/railway-pg.json' or deploy.get('startCommand')!='/usr/local/bin/lajur-pg-start':
             raise ValueError('Source database belum cocok')
         patch_id=staged['staged']['patchId']
-        receipt=signed_receipt(master,args.commit,host,cert,patch_id)
-        with os.fdopen(os.dup(args.receipt_fd),'w',encoding='utf-8') as handle:
-            json.dump(receipt,handle,separators=(',',':'))
+        CURRENT_PHASE='RECEIPT'
+        receipt=phase_call('RECEIPT',lambda: signed_receipt(master,args.commit,host,cert,patch_id))
+        def write_receipt():
+            with os.fdopen(os.dup(args.receipt_fd),'w',encoding='utf-8') as handle:
+                json.dump(receipt,handle,separators=(',',':'))
+        phase_call('RECEIPT',write_receipt)
         print('Patch database disiapkan untuk review; belum diterapkan.')
     finally: client.close()
 
 
 if __name__=='__main__':
     try: main()
+    except SafeFailure as failure:
+        print('DIAG_STAGE='+failure.stage+' CATEGORY='+failure.category,file=sys.stderr)
+        print('Periksa patch tertunda sebelum tindakan berikutnya. Deployment belum diterapkan.',file=sys.stderr)
+        raise SystemExit(1) from None
     except Exception:
-        print('Persiapan ditahan; periksa apakah ada patch tertunda. Tidak ada deployment yang diterapkan.',file=sys.stderr)
+        print('DIAG_STAGE='+CURRENT_PHASE+' CATEGORY=REJECTED',file=sys.stderr)
+        print('Periksa patch tertunda sebelum tindakan berikutnya. Deployment belum diterapkan.',file=sys.stderr)
         raise SystemExit(1) from None
