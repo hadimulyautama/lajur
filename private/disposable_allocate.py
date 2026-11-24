@@ -27,15 +27,23 @@ def _check_install_approval(receipt):
         raise ValueError('disposable allocation unavailable')
 
 
-def allocate(receipt):
+def allocate(receipt,context=None):
     """Allocate only after exact target binding; receipt is not a runtime pin."""
     from manual_pilot_trusted_source import load_server_registry, _assert_qa_registry
-    _check_install_approval(receipt)
+    if context is None:_check_install_approval(receipt)
+    else:
+        from dedicated_install_context import DedicatedContext
+        if type(context) is not DedicatedContext:raise ValueError('dedicated allocation unavailable')
+        context.recheck(receipt)
     # This entrypoint must run inside the DB container as its postgres user.
     if os.geteuid()!=pwd.getpwnam('postgres').pw_uid:
         raise ValueError('disposable allocation unavailable')
-    registry=load_server_registry()
-    _assert_qa_registry(registry)
+    if context is None:
+        registry=load_server_registry()
+        _assert_qa_registry(registry)
+    else:
+        registry=context.registry
+        context.roles_for(registry)
     with psycopg.connect(host=disposable_target.SOCKET,port=5432,dbname='postgres',user='postgres',autocommit=True,connect_timeout=3) as admin:
         if not admin.autocommit or admin.info.host!=disposable_target.SOCKET or admin.info.port!=5432:
             raise ValueError('disposable allocation unavailable')
@@ -45,14 +53,18 @@ def allocate(receipt):
         try:
             with admin.transaction():
                 admin.execute('SET TRANSACTION READ ONLY')
-                observed=disposable_binding.verify_on_same_session(admin,receipt)
-                if not observed.metadata_matches or not observed.cluster_matches:
-                    raise ValueError('disposable allocation unavailable')
-            _check_install_approval(receipt)
+                if context is None:
+                    observed=disposable_binding.verify_on_same_session(admin,receipt)
+                    if not observed.metadata_matches or not observed.cluster_matches:
+                        raise ValueError('disposable allocation unavailable')
+                else:context.check_session(admin,receipt,empty=True)
+            if context is None:_check_install_approval(receipt)
+            else:context.recheck(receipt)
             # The allocator rechecks database/role collisions and CONNECT ACLs
             # immediately before its first DDL while retaining the session lock.
             def open_target():
                 return psycopg.connect(host=disposable_target.SOCKET,port=5432,dbname=allocate_qa.DATABASE,user='postgres',autocommit=True,connect_timeout=3)
-            allocate_qa._allocate_verified(registry,admin,open_target)
+            if context is None:allocate_qa._allocate_verified(registry,admin,open_target)
+            else:allocate_qa._allocate_verified(registry,admin,open_target,context)
         finally:
             admin.execute('SELECT pg_catalog.pg_advisory_unlock(%s)',(allocate_qa.LOCK_ID,))

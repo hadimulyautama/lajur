@@ -8,7 +8,7 @@ import os
 from pathlib import Path
 import psycopg
 from psycopg import sql
-from allocate_qa import (_roles,_specs,_role_state,_external_connect_denied,
+from allocate_qa import (_roles,_resolve_roles,_specs,_role_state,_external_connect_denied,
                          _verify_initialized,SOCKET,DATABASE,MIGRATOR,LOCK_ID)
 
 FILES={'product-draft-rls.sql':'c71158d94f4c11c07c071d667db31919d46873ff2b9e9a96a8b972f560d90a4f',
@@ -43,8 +43,8 @@ def _identity_guards(conn):
     conn.execute('CREATE TRIGGER auth_audit_guard BEFORE INSERT ON lajur_identity.django_runtime_auditevent FOR EACH ROW EXECUTE FUNCTION lajur_identity.auth_audit_guard()')
 
 
-def _install_once(conn,registry,sources,bundle):
-    identity,actor_a,actor_b=_roles(registry)
+def _install_once(conn,registry,sources,bundle,context=None):
+    identity,actor_a,actor_b=_resolve_roles(registry,context)
     if conn.execute("SELECT pg_catalog.to_regnamespace('ledger') IS NOT NULL OR pg_catalog.to_regnamespace('lajur_ledger') IS NOT NULL").fetchone()!=(False,):
         raise ValueError('QA ledger scope unavailable')
     if conn.execute("SELECT count(*) FROM lajur_identity.django_migrations WHERE app='django_runtime' AND name IN ('0012_manual_journal_draft','0013_manualjournaldraft_archived_at')").fetchone()!=(2,):
@@ -99,7 +99,7 @@ def _install_once(conn,registry,sources,bundle):
     conn.execute('INSERT INTO lajur_private.draft_installation VALUES(true,%s,%s,%s)',(registry.target_id,registry.generation,bundle))
 
 
-def _verify(conn,registry,bundle):
+def _verify(conn,registry,bundle,context=None):
     rows=conn.execute('SELECT target_id::text,generation,bundle_sha256 FROM lajur_private.draft_installation WHERE singleton IS TRUE').fetchall()
     if rows!=[(registry.target_id,registry.generation,bundle)]:raise ValueError('QA authority marker unavailable')
     from draft_catalog_guard import _expr
@@ -130,9 +130,9 @@ def _verify(conn,registry,bundle):
         raise ValueError('QA account scope function unavailable')
     account_policy=conn.execute("""SELECT polcmd,polpermissive,pg_catalog.pg_get_expr(polqual,polrelid),polwithcheck IS NULL,
       polroles=ARRAY[(SELECT oid FROM pg_catalog.pg_roles WHERE rolname=%s),(SELECT oid FROM pg_catalog.pg_roles WHERE rolname=%s)]::oid[]
-      FROM pg_catalog.pg_policy WHERE polrelid='ledger.accounts'::pg_catalog.regclass""",tuple(_roles(registry)[1:])).fetchall()
+      FROM pg_catalog.pg_policy WHERE polrelid='ledger.accounts'::pg_catalog.regclass""",tuple(_resolve_roles(registry,context)[1:])).fetchall()
     if len(account_policy)!=1 or (account_policy[0][0],account_policy[0][1],_expr(account_policy[0][2]),account_policy[0][3],account_policy[0][4])!=('r',True,'company_id=ledger.current_company',True,True):raise ValueError('QA accounts unavailable')
-    for role in _roles(registry)[1:]:
+    for role in _resolve_roles(registry,context)[1:]:
         extra=conn.execute("""SELECT pg_catalog.has_function_privilege(%s,'ledger.current_company()','EXECUTE'),
           EXISTS(SELECT 1 FROM pg_catalog.pg_attribute a WHERE a.attrelid='ledger.accounts'::pg_catalog.regclass
             AND a.attnum>0 AND NOT a.attisdropped AND
@@ -162,7 +162,7 @@ def _verify(conn,registry,bundle):
        WHERE tgrelid='lajur_identity.django_runtime_manualjournaldraft'::pg_catalog.regclass
        AND tgname IN ('draft_audit_atomic','draft_authority_enforced') AND NOT tgisinternal ORDER BY tgname""").fetchall()
     if triggers!=[('draft_audit_atomic','O'),('draft_authority_enforced','O')]:raise ValueError('QA draft trigger unavailable')
-    identity=_roles(registry)[0]
+    identity=_resolve_roles(registry,context)[0]
     access=conn.execute("""SELECT pg_catalog.has_table_privilege(%s,'lajur_identity.django_runtime_manualjournaldraft','SELECT,INSERT,UPDATE,DELETE,TRUNCATE'),
       pg_catalog.has_table_privilege(%s,'ledger.accounts','SELECT,INSERT,UPDATE,DELETE,TRUNCATE'),
       pg_catalog.has_table_privilege(%s,'lajur_identity.django_runtime_company','INSERT,UPDATE,DELETE,TRUNCATE'),
@@ -187,14 +187,14 @@ def _verify(conn,registry,bundle):
         row=conn.execute("""SELECT t.tgenabled,p.proname FROM pg_catalog.pg_trigger t JOIN pg_catalog.pg_proc p ON p.oid=t.tgfoid
           WHERE t.tgrelid=pg_catalog.to_regclass(%s) AND t.tgname='draft_authority_writer_lock' AND NOT t.tgisinternal""",('lajur_identity.'+table,)).fetchall()
         if row!=[('O','lock_authority_writer')]:raise ValueError('QA authority lock unavailable')
-    for role in _roles(registry)[1:]:
+    for role in _resolve_roles(registry,context)[1:]:
         for col in ('company_id','created_by_id','id'):
             if conn.execute("SELECT pg_catalog.has_column_privilege(%s,'lajur_identity.django_runtime_manualjournaldraft',%s,'UPDATE')",(role,col)).fetchone()!=(False,):raise ValueError('QA draft identity ACL unavailable')
 
 
 
-def _install_verified(registry,admin,open_target,sources):
-    specs=_specs(registry);bundle=hashlib.sha256(b''.join(x.encode('utf-8') for x in sources)).hexdigest()
+def _install_verified(registry,admin,open_target,sources,context=None):
+    specs=_specs(registry,context);bundle=hashlib.sha256(b''.join(x.encode('utf-8') for x in sources)).hexdigest()
     if not admin.autocommit or admin.info.host!=SOCKET or admin.info.port!=5432 or admin.execute('SELECT pg_catalog.pg_try_advisory_lock(%s)',(LOCK_ID,)).fetchone()!=(True,):raise ValueError('QA authority unavailable')
     try:
         if not _role_state(admin,registry,specs):raise ValueError('QA roles unavailable')
@@ -203,10 +203,10 @@ def _install_verified(registry,admin,open_target,sources):
             if (conn.info.host!=SOCKET or conn.info.port!=5432 or conn.execute("SELECT current_database(),session_user,current_user,inet_server_addr() IS NULL,current_setting('listen_addresses'),current_setting('server_version_num')").fetchone()!=(DATABASE,'postgres','postgres',True,'','180007')):
                 raise ValueError('QA target unavailable')
             with conn.transaction():
-                _verify_initialized(conn,registry)
+                _verify_initialized(conn,registry,context)
                 exists=conn.execute("SELECT pg_catalog.to_regclass('lajur_private.draft_installation') IS NOT NULL").fetchone()==(True,)
-                if not exists:_install_once(conn,registry,sources,bundle)
-                _verify(conn,registry,bundle)
+                if not exists:_install_once(conn,registry,sources,bundle,context)
+                _verify(conn,registry,bundle,context)
     finally:admin.execute('SELECT pg_catalog.pg_advisory_unlock(%s)',(LOCK_ID,))
 
 

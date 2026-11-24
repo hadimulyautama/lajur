@@ -21,10 +21,14 @@ def _postgres_user():
     if os.geteuid()!=pwd.getpwnam('postgres').pw_uid:raise ValueError('disposable installer unavailable')
 
 
-def _admin_scope(admin,registry,receipt):
+def _admin_scope(admin,registry,receipt,context=None):
     from psycopg.pq import TransactionStatus
-    doc=disposable_binding._check_receipt(receipt,int(time.time()))
-    disposable_target._validate_environment(os.environ)
+    if context is None:
+        doc=disposable_binding._check_receipt(receipt,int(time.time()))
+        disposable_target._validate_environment(os.environ)
+    else:
+        target=context.check_session(admin,receipt,empty=False)
+        doc={'system_identifier':target.system_identifier}
     if (not isinstance(admin,psycopg.Connection) or admin.info.host!=disposable_target.SOCKET or
         admin.info.port!=5432 or admin.info.transaction_status!=TransactionStatus.INTRANS):raise ValueError('disposable installer unavailable')
     row=admin.execute('''SELECT current_database(),session_user,current_user,inet_server_addr() IS NULL,
@@ -37,7 +41,7 @@ def _admin_scope(admin,registry,receipt):
     expected_marker='lajur-qa-db-v1:'+registry.target_id+':'+str(registry.generation)
     if tuple(row or ())!=('postgres','postgres','postgres',True,'180007','',str(disposable_target.PGDATA),doc['system_identifier'],0,allocation.MIGRATOR,expected_marker):
         raise ValueError('disposable installer unavailable')
-    specs=allocation._specs(registry)
+    specs=allocation._specs(registry) if context is None else allocation._specs(registry,context)
     if not allocation._role_state(admin,registry,specs):raise ValueError('disposable installer unavailable')
     if admin.execute("SELECT count(*) FROM pg_catalog.pg_roles WHERE rolname LIKE 'lajur\\_%' ESCAPE '\\'").fetchone()!=(len(specs),):
         raise ValueError('disposable installer unavailable')
@@ -60,10 +64,16 @@ def _open_target():
 
 
 @contextmanager
-def _guarded(receipt):
+def _guarded(receipt,context=None):
     from manual_pilot_trusted_source import load_server_registry,_assert_qa_registry
-    disposable_allocate._check_install_approval(receipt);_postgres_user()
-    registry=load_server_registry();_assert_qa_registry(registry)
+    _postgres_user()
+    if context is None:
+        disposable_allocate._check_install_approval(receipt)
+        registry=load_server_registry();_assert_qa_registry(registry)
+    else:
+        from dedicated_install_context import DedicatedContext
+        if type(context) is not DedicatedContext:raise ValueError('dedicated installer unavailable')
+        context.recheck(receipt);registry=context.registry;context.roles_for(registry)
     if registry.target.database!=allocation.DATABASE:raise ValueError('disposable installer unavailable')
     with psycopg.connect(host=disposable_target.SOCKET,port=5432,dbname='postgres',user='postgres',autocommit=True,connect_timeout=3) as admin:
         if not admin.autocommit or admin.info.host!=disposable_target.SOCKET or admin.info.port!=5432:raise ValueError('disposable installer unavailable')
@@ -71,18 +81,21 @@ def _guarded(receipt):
         try:
             with admin.transaction():
                 admin.execute('SET TRANSACTION READ ONLY')
-                doc=_admin_scope(admin,registry,receipt)
+                doc=_admin_scope(admin,registry,receipt) if context is None else _admin_scope(admin,registry,receipt,context)
             with closing(_open_target()) as db:
                 if db.info.host!=disposable_target.SOCKET or db.info.port!=5432:raise ValueError('disposable installer unavailable')
                 with db.transaction():
                     db.execute('SET TRANSACTION READ ONLY')
                     row=db.execute("SELECT current_database(),session_user,current_user,inet_server_addr() IS NULL,current_setting('server_version_num'),current_setting('listen_addresses'),current_setting('data_directory'),(SELECT system_identifier::text FROM pg_catalog.pg_control_system())").fetchone()
                     if tuple(row or ())!=(allocation.DATABASE,'postgres','postgres',True,'180007','',str(disposable_target.PGDATA),doc['system_identifier']):raise ValueError('disposable installer unavailable')
-                    allocation._verify_initialized(db,registry)
+                    if context is None:allocation._verify_initialized(db,registry)
+                    else:allocation._verify_initialized(db,registry,context)
             # Receipt expiry is rechecked immediately before the phase. The
             # DB work runs while this same admin session owns the advisory lock.
-            disposable_allocate._check_install_approval(receipt)
-            disposable_binding._check_receipt(receipt,int(time.time()))
+            if context is None:
+                disposable_allocate._check_install_approval(receipt)
+                disposable_binding._check_receipt(receipt,int(time.time()))
+            else:context.recheck(receipt)
             yield registry,admin
         finally:admin.execute('SELECT pg_catalog.pg_advisory_unlock(%s)',(allocation.LOCK_ID,))
 
@@ -98,14 +111,18 @@ def _setup_django(password):
     import django;django.setup()
 
 
-def run(action,receipt,values):
+def run(action,receipt,values,context=None):
     if action=='allocate':
-        disposable_allocate.allocate(receipt);return
+        if context is None:disposable_allocate.allocate(receipt)
+        else:disposable_allocate.allocate(receipt,context)
+        return
     if action not in ('migrate','authority','seed'):raise ValueError('disposable installer unavailable')
-    with _guarded(receipt) as (registry,admin):
+    guard=_guarded(receipt) if context is None else _guarded(receipt,context)
+    with guard as (registry,admin):
         if action=='authority':
             import install_draft_authority as authority
-            authority._install_verified(registry,admin,_open_target,authority._sql_files())
+            if context is None:authority._install_verified(registry,admin,_open_target,authority._sql_files())
+            else:authority._install_verified(registry,admin,_open_target,authority._sql_files(),context)
             return
         _setup_django(values.get('LAJUR_QA_MIGRATOR_PASSWORD'))
         if action=='migrate':

@@ -15,8 +15,14 @@ FENCE_OWNER='lajur_draft_fence_owner'
 LOCK_ID=72340172838076672
 
 
-def _specs(registry):
-    identities=_roles(registry)
+def _resolve_roles(registry,context=None):
+    if context is None:return _roles(registry)
+    from dedicated_install_context import roles
+    return roles(registry,context)
+
+
+def _specs(registry,context=None):
+    identities=_resolve_roles(registry,context)
     names=(MIGRATOR,*identities,MARKER_OWNER,BINDING_OWNER,AUDITOR,FENCE_OWNER)
     if len(set(names))!=len(names) or any(not x.startswith('lajur_') or x.startswith('pg_') for x in names):
         raise ValueError('QA role scope unavailable')
@@ -58,9 +64,9 @@ def _empty_target(conn):
     return row==(0,) and objects==(0,) and functions==(0,)
 
 
-def _initialize(conn,registry,specs):
+def _initialize(conn,registry,specs,context=None):
     if not _empty_target(conn):raise ValueError('QA database not empty')
-    identity,actor_a,actor_b=_roles(registry)
+    identity,actor_a,actor_b=_resolve_roles(registry,context)
     with conn.transaction():
         conn.execute(sql.SQL('CREATE SCHEMA lajur_identity AUTHORIZATION {}').format(sql.Identifier(MIGRATOR)))
         conn.execute('CREATE SCHEMA lajur_private AUTHORIZATION postgres')
@@ -91,10 +97,10 @@ def _initialize(conn,registry,specs):
         conn.execute(sql.SQL('REVOKE CREATE ON SCHEMA lajur_private FROM {}').format(sql.Identifier(BINDING_OWNER)))
 
 
-def _verify_initialized(conn,registry):
+def _verify_initialized(conn,registry,context=None):
     # Exact marker, principal OIDs and immutable definer ownership are required
     # before an existing database can ever be treated as this installation.
-    roles=_roles(registry)
+    roles=_resolve_roles(registry,context)
     marker=conn.execute("""SELECT m.target_id::text,m.generation,r.rolname,r.rolcanlogin,r.rolsuper,r.rolbypassrls,
       c.relrowsecurity,EXISTS(SELECT 1 FROM pg_catalog.aclexplode(coalesce(c.relacl,pg_catalog.acldefault('r',c.relowner))) x WHERE x.grantee=0)
       FROM lajur_private.deployment_identity m JOIN pg_catalog.pg_class c ON c.oid='lajur_private.deployment_identity'::pg_catalog.regclass
@@ -156,8 +162,8 @@ def _external_connect_denied(admin,specs,*,roles_exist):
         if extra!=(0,):raise ValueError('QA other database access unavailable')
 
 
-def _allocate_verified(registry,admin,open_target):
-    specs=_specs(registry)
+def _allocate_verified(registry,admin,open_target,context=None):
+    specs=_specs(registry,context)
     if not admin.autocommit:raise ValueError('QA admin transaction unavailable')
     if admin.execute('SELECT pg_catalog.pg_try_advisory_lock(%s)',(LOCK_ID,)).fetchone()!=(True,):raise ValueError('QA allocation busy')
     try:
@@ -179,8 +185,8 @@ def _allocate_verified(registry,admin,open_target):
                 target.execute("SELECT current_database(),session_user,current_user,inet_server_addr() IS NULL,current_setting('listen_addresses'),current_setting('server_version_num'),current_setting('data_directory')").fetchone()!=(DATABASE,'postgres','postgres',True,'','180007',str(PGDATA))):
                 raise ValueError('QA database unavailable')
             exists=target.execute("SELECT pg_catalog.to_regclass('lajur_private.deployment_identity') IS NOT NULL").fetchone()==(True,)
-            if not exists:_initialize(target,registry,specs)
-            _verify_initialized(target,registry)
+            if not exists:_initialize(target,registry,specs,context)
+            _verify_initialized(target,registry,context)
         if row[1] is None:
             admin.execute(sql.SQL('COMMENT ON DATABASE {} IS {}').format(sql.Identifier(DATABASE),sql.Literal(expected)))
         admin.execute(sql.SQL('REVOKE ALL ON DATABASE {} FROM PUBLIC').format(sql.Identifier(DATABASE)))

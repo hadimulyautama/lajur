@@ -6,17 +6,17 @@ The existing installer and all its original default-deny gates remain intact.
 """
 import os
 import sys
-import dedicated_release_attestation as attestation
+import dedicated_install_context
 
 
 def run(action, values):
     if action not in ('allocate','migrate','authority','seed') or type(values) is not dict:
         raise ValueError('dedicated installer unavailable')
-    target=attestation.load(values)
-    # Do not assign or replace any installer globals, roles, functions or pins.
-    # Its additional target, role, cluster and marker guards must all pass.
     import disposable_installer
-    disposable_installer.run(action,target.receipt,values)
+    # Context is verified and passed explicitly; no installer globals, roles,
+    # functions or pins are replaced. Each action reopens the signed inputs.
+    with dedicated_install_context.open_context(values) as context:
+        disposable_installer.run(action,context.target.receipt,values,context)
 
 
 def main():
