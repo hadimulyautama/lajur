@@ -93,6 +93,7 @@ def http_staff_flow(admin, actor_a, company_a, company_b):
         stale=multi.post('/draf',data={'description':'Stale','debit_account':'100','credit_account':'500','amount':'125000','company':str(company_a),'csrf':multi_csrf},headers={'Origin':origin},follow_redirects=False)
         assert stale.status_code==409
         assert admin.execute("SELECT count(*) FROM lajur.draf WHERE keterangan='Stale'").fetchone()==(0,)
+        assert multi.post('/logout',data={'csrf':multi_csrf},headers={'Origin':origin},follow_redirects=False).status_code==303
         admin.execute("DELETE FROM lajur.prinsipal WHERE role_name='lajur_ci_a_b'")
         admin.execute('DELETE FROM lajur.keanggotaan WHERE pengguna_id=%s AND perusahaan_id=%s',(actor_a,company_b))
         client=TestClient(app,base_url=origin)
