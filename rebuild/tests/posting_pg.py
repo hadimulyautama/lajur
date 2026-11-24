@@ -88,8 +88,26 @@ def http_staff_flow(admin, actor_a, company_a, company_b):
         assert multi.post('/perusahaan',data={'company':str(company_a),'csrf':multi_csrf},headers={'Origin':origin},follow_redirects=False).status_code==303
         page=multi.get('/draf')
         assert page.status_code==200 and 'Contoh A' in page.text and 'Ganti perusahaan' in page.text
+        old_account_form=multi.get('/akun/100/ubah')
+        assert old_account_form.status_code==200 and 'name="company"' in old_account_form.text and str(company_a) in old_account_form.text
+        before=admin.execute("SELECT perusahaan_id,nama FROM lajur.rekening WHERE perusahaan_id IN (%s,%s) AND kode='100' ORDER BY perusahaan_id",(company_a,company_b)).fetchall()
+        assert len(before)==2
         assert multi.post('/perusahaan',data={'company':str(company_b),'csrf':multi_csrf},headers={'Origin':origin},follow_redirects=False).status_code==303
         assert 'Contoh B' in multi.get('/draf').text
+        stale_company=str(company_a)
+        stale_account={'kode':'STALE','nama':'Stale','kategori':'aset','normal':'debit','induk':'','company':stale_company,'csrf':multi_csrf}
+        stale_edit={'nama':'Stale edit','kategori':'aset','normal':'debit','induk':'','aktif':'1','company':stale_company,'csrf':multi_csrf}
+        assert multi.post('/akun/awal',data={'company':stale_company,'csrf':multi_csrf},headers={'Origin':origin},follow_redirects=False).status_code==409
+        assert multi.post('/akun/baru',data=stale_account,headers={'Origin':origin},follow_redirects=False).status_code==409
+        assert multi.post('/akun/100/ubah',data=stale_edit,headers={'Origin':origin},follow_redirects=False).status_code==409
+        stale_post={'revision':'1','posting_date':'2026-11-24','request_key':str(uuid4()),'company':stale_company,'csrf':multi_csrf}
+        assert multi.post('/draf/'+str(uuid4())+'/posting',data=stale_post,headers={'Origin':origin},follow_redirects=False).status_code==409
+        assert admin.execute("SELECT perusahaan_id,nama FROM lajur.rekening WHERE perusahaan_id IN (%s,%s) AND kode='100' ORDER BY perusahaan_id",(company_a,company_b)).fetchall()==before
+        assert admin.execute("SELECT count(*) FROM lajur.rekening WHERE kode='STALE'").fetchone()==(0,)
+        fresh_edit=dict(stale_edit,company=str(company_b),nama='Kas B Diubah')
+        assert multi.post('/akun/100/ubah',data=fresh_edit,headers={'Origin':origin},follow_redirects=False).status_code==303
+        assert admin.execute("SELECT nama FROM lajur.rekening WHERE perusahaan_id=%s AND kode='100'",(company_b,)).fetchone()==('Kas B Diubah',)
+        assert admin.execute("SELECT nama FROM lajur.rekening WHERE perusahaan_id=%s AND kode='100'",(company_a,)).fetchone()==('Kas A',)
         stale=multi.post('/draf',data={'description':'Stale','debit_account':'100','credit_account':'500','amount':'125000','company':str(company_a),'csrf':multi_csrf},headers={'Origin':origin},follow_redirects=False)
         assert stale.status_code==409
         assert admin.execute("SELECT count(*) FROM lajur.draf WHERE keterangan='Stale'").fetchone()==(0,)
@@ -101,9 +119,9 @@ def http_staff_flow(admin, actor_a, company_a, company_b):
         csrf=sign_in(client,'a@fixture.invalid',company_a)
         assert client.get('/akun').status_code == 200
         assert client.get('/akun/baru').status_code == 200
-        result=client.post('/akun/baru', data={'kode':'A910','nama':'Kas Web','kategori':'aset','normal':'debit','induk':'','csrf':csrf},headers={'Origin':origin},follow_redirects=False)
+        result=client.post('/akun/baru', data={'kode':'A910','nama':'Kas Web','kategori':'aset','normal':'debit','induk':'','company':str(company_a),'csrf':csrf},headers={'Origin':origin},follow_redirects=False)
         assert result.status_code == 303
-        result=client.post('/akun/A910/ubah',data={'nama':'Kas Web Diubah','kategori':'aset','normal':'debit','induk':'','aktif':'1','csrf':csrf},headers={'Origin':origin},follow_redirects=False)
+        result=client.post('/akun/A910/ubah',data={'nama':'Kas Web Diubah','kategori':'aset','normal':'debit','induk':'','aktif':'1','company':str(company_a),'csrf':csrf},headers={'Origin':origin},follow_redirects=False)
         assert result.status_code == 303 and 'Kas Web Diubah' in client.get('/akun').text
         response=client.post('/draf',data={'description':'Draf web A','debit_account':'100',
                                            'credit_account':'500','amount':'125000','company':str(company_a),'csrf':csrf},
@@ -114,7 +132,7 @@ def http_staff_flow(admin, actor_a, company_a, company_b):
         assert detail.status_code == 200 and 'Draf web A' in detail.text
         match=re.search(r'name="request_key" value="([0-9a-f-]+)"',detail.text)
         assert match is not None
-        payload={'revision':'1','posting_date':'2026-11-24','request_key':match.group(1),'csrf':csrf}
+        payload={'revision':'1','posting_date':'2026-11-24','request_key':match.group(1),'company':str(company_a),'csrf':csrf}
         posted=client.post(draft_url+'/posting',data=payload,headers={'Origin':origin},follow_redirects=False)
         assert posted.status_code == 303
         journal_url=posted.headers['location']
@@ -130,7 +148,7 @@ def http_staff_flow(admin, actor_a, company_a, company_b):
         assert 'Kas Web Diubah' not in other.get('/akun').text
         assert all(name in other.get('/akun').text for name in ('Kas Kecil','Bank'))
         assert other.get(journal_url).status_code == 404
-        other_payload=dict(payload, csrf=other_csrf)
+        other_payload=dict(payload, csrf=other_csrf, company=str(company_b))
         assert other.post(draft_url+'/posting',data=other_payload,headers={'Origin':origin}).status_code == 409
         viewer=TestClient(app,base_url=origin)
         assert viewer.get('/login').status_code==200
@@ -209,7 +227,7 @@ def main():
         admin.execute('GRANT SELECT ON lajur.pengguna,lajur.perusahaan,lajur.keanggotaan,lajur.prinsipal TO lajur_ci_identity')
         admin.execute('GRANT SELECT,INSERT,UPDATE,DELETE ON lajur.sesi,lajur.percobaan_login TO lajur_ci_identity')
         admin.execute('GRANT EXECUTE ON FUNCTION lajur.konteks() TO lajur_ci_a,lajur_ci_b,lajur_ci_a_b,lajur_ci_viewer')
-        admin.execute('GRANT EXECUTE ON FUNCTION lajur.buat_rekening(text,text,text,text,text), lajur.ubah_rekening(text,text,text,text,text,boolean), lajur.siapkan_akun_awal() TO lajur_ci_a,lajur_ci_b,lajur_ci_viewer')
+        admin.execute('GRANT EXECUTE ON FUNCTION lajur.buat_rekening(text,text,text,text,text), lajur.ubah_rekening(text,text,text,text,text,boolean), lajur.siapkan_akun_awal() TO lajur_ci_a,lajur_ci_b,lajur_ci_a_b,lajur_ci_viewer')
         admin.execute('GRANT EXECUTE ON FUNCTION lajur.posting_draf(uuid,integer,date,uuid) TO lajur_ci_a,lajur_ci_b,lajur_ci_viewer')
         admin.execute('GRANT SELECT ON lajur.draf,lajur.rekening,lajur.jurnal,lajur.baris_jurnal TO lajur_ci_a,lajur_ci_b,lajur_ci_a_b,lajur_ci_viewer')
         admin.execute('GRANT INSERT ON lajur.draf TO lajur_ci_a,lajur_ci_b')
@@ -286,6 +304,7 @@ def main():
         admin.execute('DROP TRIGGER fixture_audit_fail ON lajur.audit_posting')
         admin.execute('DROP FUNCTION lajur.fixture_audit_fail()')
         admin.execute('RESET ROLE')
+        admin.execute("INSERT INTO lajur.rekening(perusahaan_id,kode,nama,kategori,saldo_normal) VALUES (%s,'100','Kas B','aset','debit')",(company_b,))
         http_staff_flow(admin, actor_a, company_a, company_b)
     print('PASS scoped posting, balanced ledger, replay, isolation and audit rollback', flush=True)
     print('PASS staff HTTP login, draft, posting, replay and tenant isolation over PostgreSQL TLS', flush=True)
