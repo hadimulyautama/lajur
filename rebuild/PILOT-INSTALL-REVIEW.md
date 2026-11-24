@@ -44,7 +44,8 @@ Rollback web ke deployment read-only terakhir yang diverifikasi; rollback DB
 ke image stock PostgreSQL 18.7 dan start command socket-only sebelumnya.
 Keduanya mempertahankan volume dan data; tidak melakukan reset atau DROP.
 
-Build QA menjalankan unit/syntax, installer pada PostgreSQL sintetis serta
-HBA runtime/TLS dengan alamat loopback fixture. Ini belum membuktikan siklus
-penuh launcher dan belum membuktikan ingress Railway atau kesiapan produksi.
+Build QA dirancang menjalankan launcher asli pada PostgreSQL sementara di
+mount tmpfs, termasuk bootstrap socket-only, TLS, dan penolakan koneksi. Hasil
+harus dibaca dari build yang sama; fixture belum dijalankan. Ini tidak membuktikan
+ingress Railway atau kesiapan produksi.
 Posting, jurnal kanonis, laporan staf dan kesetaraan UI 0.27 belum terbukti.

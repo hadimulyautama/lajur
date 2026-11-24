@@ -14,10 +14,13 @@ COPY --from=tests /usr/local/ /usr/local/
 COPY rebuild/app/ /app/app/
 COPY rebuild/migrations/ /app/migrations/
 COPY rebuild/tests/fixture_pg.py /app/fixture_pg.py
+COPY rebuild/tests/fixture_launcher.py /app/fixture_launcher.py
 COPY rebuild/pg-start.sh /app/pg-start.sh
 RUN /usr/bin/timeout -k 5s 180s /usr/local/bin/gosu postgres /usr/bin/env -i PATH=/usr/lib/postgresql/18/bin:/usr/local/bin:/usr/bin:/bin HOME=/tmp LANG=C PYTHONPATH=/app PYTHONDONTWRITEBYTECODE=1 /usr/local/bin/python -B /app/fixture_pg.py && printf 'postgres-qa-passed' > /tmp/postgres-passed
+RUN --mount=type=tmpfs,target=/var/lib/postgresql /usr/bin/timeout -k 5s 180s /usr/bin/env -i PATH=/usr/local/bin:/usr/bin:/bin HOME=/tmp LANG=C PYTHONDONTWRITEBYTECODE=1 /usr/local/bin/python -B /app/fixture_launcher.py && printf 'launcher-qa-passed' > /tmp/launcher-passed
 FROM --platform=linux/amd64 docker.io/library/python@sha256:f06d01d4ba3f8ad5af45a3ec87df19c1d317d8e8961edc0fabda61811af6f7cf
 COPY --from=tests /tmp/passed /fixture-passed
 COPY --from=postgres_qa /tmp/postgres-passed /postgres-passed
+COPY --from=postgres_qa /tmp/launcher-passed /launcher-passed
 USER 65532:65532
 ENTRYPOINT ["/bin/true"]
