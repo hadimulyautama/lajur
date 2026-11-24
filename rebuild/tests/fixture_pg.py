@@ -209,8 +209,8 @@ def main():
             http_smoke(root,ca,cb)
             # Reuse the runtime HBA exactly except fixture-only loopback family.
             script = Path('/app/pg-start.sh').read_text()
-            hba = script.split("<<'HBA'\\n", 1)[1].split('\\nHBA\\n', 1)[0]
-            (root/'hba').write_text(hba.replace('::/0', '127.0.0.1/32')+'\\n')
+            hba = script.split("<<'HBA'\n", 1)[1].split('\nHBA\n', 1)[0]
+            (root/'hba').write_text(hba.replace('::/0', '127.0.0.1/32')+'\n')
             with psycopg.connect(**pilot_config, user='postgres', autocommit=True) as admin:
                 assert admin.execute('SELECT pg_catalog.pg_reload_conf()').fetchone() == (True,)
             # A new client forces pg_hba.conf reload and uses the actual
