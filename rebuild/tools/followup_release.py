@@ -67,7 +67,9 @@ def preflight(client,master,receipt,run=subprocess.run):
     if source.get('repo')!=r.REPO or source.get('branch')!='railway/lajur-027-readonly-beta' or source.get('commitSha')!=OLD_SHA: raise ValueError('web source')
     domains=(cfg.get('networking') or {}).get('serviceDomains') or {}
     if set(domains)!={r.DOMAIN}: raise ValueError('web domain')
-    return gate.web_patch(master,receipt,status,db,logs,RESTART)
+    patch=gate.web_patch(master,receipt,status,db,logs,RESTART)
+    patch['services'][r.WEB]['configFile']='/railway.json'
+    return patch
 
 def stage(client,patch,run=subprocess.run):
     if set(patch.get('services',{}))!={r.WEB}: raise ValueError('scope')
@@ -84,16 +86,20 @@ def stage(client,patch,run=subprocess.run):
     if item.get('id')!=r.WEB or item.get('kind')!='service' or item.get('action')!='update': raise ValueError('resource')
     allowed={'LAJUR_PUBLIC_HOST','LAJUR_DB_HOST','LAJUR_DB_NAME','LAJUR_DB_USER','LAJUR_DB_SERVICE_ID','LAJUR_POSTING_ENABLED','LAJUR_DB_CA_PEM','LAJUR_CSRF_SECRET','LAJUR_DB_PASSWORD','LAJUR_ROLE_PASSWORDS_JSON'}
     found=set()
+    sealed={'LAJUR_CSRF_SECRET','LAJUR_DB_PASSWORD','LAJUR_ROLE_PASSWORDS_JSON'}
+    expected={(name,'encryptedValue') for name in allowed}|{(name,'isSealed') for name in sealed}
     for change in item.get('changes',[]):
         path=change.get('path','')
         if not path.startswith(prefix) or change.get('destructive') is True: raise ValueError('field')
         rest=path[len(prefix):]
         if rest.startswith('variables.'):
-            name=rest[len('variables.'):]
-            if name not in allowed or name in found or change.get('type') not in ('added','updated'): raise ValueError('variable')
-            found.add(name)
+            parts=rest.split('.')
+            if len(parts)!=3 or change.get('type') not in ('added','updated'): raise ValueError('variable')
+            field=(parts[1],parts[2])
+            if field not in expected or field in found: raise ValueError('variable')
+            found.add(field)
         elif not (rest=='configFile' or rest.startswith('source.') or rest.startswith('build.') or rest in ('deploy.startCommand','deploy.healthcheckPath')): raise ValueError('field')
-    if found!=allowed: raise ValueError('variables')
+    if found!=expected: raise ValueError('variables')
     detail=client.call(('get-service-config','get_service_config'),dict(args,serviceId=r.WEB))
     staged=(detail.get('staged') or {}).get('config') or {}; source=staged.get('source') or {}
     if source.get('repo')!=r.REPO or source.get('branch')!=r.BRANCH or source.get('commitSha')!=gate.WEB_SHA or source.get('image') is not None or (staged.get('build') or {}).get('dockerfilePath')!='rebuild/Dockerfile' or (staged.get('deploy') or {}).get('healthcheckPath')!='/health': raise ValueError('web source readback')
