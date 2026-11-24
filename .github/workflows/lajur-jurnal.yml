@@ -32,6 +32,7 @@ jobs:
           python3 -B rebuild/tests/test_diagnostic.py
           python3 -B rebuild/tests/test_config_selection.py
           python3 -B rebuild/tests/test_web_release_gate.py
+          python3 -B rebuild/tests/test_followup_release.py
       - name: Enable synthetic TLS on disposable PostgreSQL
         env:
           PG_CONTAINER: ${{ job.services.postgres.id }}
