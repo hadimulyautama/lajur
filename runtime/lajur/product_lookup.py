@@ -46,7 +46,12 @@ def selection(
 ) -> str:
     from . import views as v
 
-    available = codes(conn, {identity for identity, _ in options})
+    allowed_ids = {identity for identity, _ in options}
+    if text_scope in {"sale", "purchase", "invoice"}:
+        from .product_availability import permitted
+
+        allowed_ids &= permitted(conn, "sale" if text_scope == "invoice" else text_scope)
+    available = codes(conn, allowed_ids)
     html = (
         '<div class="product-lookup" data-product-scan><label>'
         + v.h(label)

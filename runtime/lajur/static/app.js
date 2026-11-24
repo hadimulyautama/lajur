@@ -1,5 +1,36 @@
 "use strict";
 
+// Remove only htmx's own history snapshot from a previous session. The native
+// htmx config also disables creating new snapshots; no business data is copied.
+try { sessionStorage.removeItem('htmx-history-cache'); } catch (_) { /* Storage can be unavailable. */ }
+
+// Keep navigation available without JavaScript; on small screens collapse it
+// initially while leaving its native summary keyboard-operable.
+document.querySelectorAll('.mobile-menu').forEach((menu) => {
+  const narrow = window.matchMedia('(max-width: 760px)');
+  const update = () => {
+    // Never hide a keyboard user's current focus during a viewport resize.
+    menu.open = !narrow.matches || menu.contains(document.activeElement);
+  };
+  update();
+  narrow.addEventListener('change', update);
+});
+
+// A cash form contains unsaved input until it is posted. Warn before leaving,
+// including a company switch; the browser supplies its standard confirmation.
+document.querySelectorAll('form[method="post"][action="/bank/cash-documents/new"]').forEach((form) => {
+  let dirty = Boolean(document.querySelector('.alert.error'));
+  const markDirty = () => { dirty = true; };
+  form.addEventListener('input', markDirty);
+  form.addEventListener('change', markDirty);
+  form.addEventListener('submit', () => { dirty = false; });
+  window.addEventListener('beforeunload', (event) => {
+    if (!dirty) return;
+    event.preventDefault();
+    event.returnValue = '';
+  });
+});
+
 // Explicit user action only. Failure selects the ID for manual copy; it never
 // invokes a hidden clipboard fallback or executes user-provided markup.
 document.querySelectorAll('[data-account-id-copy]').forEach((panel) => {

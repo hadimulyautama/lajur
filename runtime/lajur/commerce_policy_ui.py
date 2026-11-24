@@ -10,9 +10,9 @@ from datetime import date
 from typing import Any
 
 from . import accounting as ac
-from . import banking
 from . import commerce_policy as cp
 from . import configuration as cfg
+from . import operations_ui as operations
 from . import views as v
 from .configuration_ui import UIResult
 from .security import AccessDenied, require_role
@@ -117,7 +117,7 @@ def _commission_detail(
         result += v.select(
             "Akun kas/bank",
             "bank_account_id",
-            [(x["id"], x["code"] + " · " + x["name"]) for x in banking.accounts(conn)],
+            operations._bank_options(conn),
             values.get("bank_account_id", ac.system_account(conn, "bank")),
         )
         result += v.input_field(

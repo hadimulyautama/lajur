@@ -157,12 +157,73 @@ def detail(
     path = "/assets/" + identity
     result.content += _history_pager(path, params, page)
     result.content += v.link(
+        path + "/print?" + urlencode(params), "Cetak seluruh riwayat aset", "button secondary"
+    )
+    result.content += v.link(
         path + "/history/export.csv?" + urlencode(params),
         "Ekspor seluruh peristiwa tersimpan",
         "button secondary",
     )
     result.content += '<p class="muted">CSV berisi seluruh baris event dan koreksi tersimpan pada field yang ditentukan, bukan raw snapshot/audit, jadwal masa depan atau bukti histori sumber lengkap.</p>'
     return result
+
+
+def lifecycle_print(conn: sqlite3.Connection, identity: str, params: dict[str, str]) -> ui.UIResult:
+    """Printable current values plus every stored event; no financial writes."""
+    base = {key: value for key, value in params.items() if key not in {"history_page", "history_per_page"}}
+    reads.query(conn, base)
+    reads.pagination(params, events=True)
+    with reads.read_snapshot(conn):
+        item = fixed_assets.asset_summary(conn, identity)
+        events = list(reads.events(conn, identity))
+    body = (
+        '<!doctype html><html lang="id"><head><meta charset="utf-8">'
+        '<meta name="viewport" content="width=device-width,initial-scale=1">'
+        "<title>Riwayat aset · " + v.h(item["name"]) + " · Lajur</title>"
+        '<link rel="stylesheet" href="/static/app.css">'
+        '</head><body class="asset-lifecycle-print"><main>'
+        '<p class="small">Dokumen lokal · gunakan Cmd+P atau menu cetak browser untuk mencetak / menyimpan PDF.</p>'
+    )
+    body += v.page_heading("ASET / CETAK RIWAYAT", item["name"], "ID aset " + identity)
+    body += "<p>Nilai dan status adalah keadaan saat ini, bukan rekonstruksi saldo pada tanggal historis. Peristiwa di bawah adalah seluruh catatan tersimpan, bukan jadwal masa depan atau bukti kesetaraan histori sumber.</p>"
+    body += '<section class="panel editor"><dl>'
+    for label, value in (
+        ("Tanggal perolehan asli", item["acquisition_date"]),
+        ("Metode", fixed_assets.METHODS[item["method"]]),
+        ("Status kini", item["status"]),
+        ("Biaya kini", ac.amount_display(item["cost_minor"])),
+        ("Akumulasi kini", ac.amount_display(item["accumulated_minor"])),
+        ("Nilai buku kini", ac.amount_display(item["book_value_minor"])),
+        ("Nilai residu", ac.amount_display(item["residual_minor"])),
+    ):
+        body += "<dt>" + v.h(label) + "</dt><dd>" + v.h(value) + "</dd>"
+    body += "</dl></section>"
+    rows = []
+    for event in events:
+        document_id = event.get("document_id")
+        reference = "Jurnal tercatat" if document_id else "Tanpa referensi jurnal"
+        if document_id and v.can_read("/documents/" + document_id):
+            reference = str(event.get("document_number") or document_id)
+        rows.append(
+            [
+                v.h(event["effective_date"]),
+                v.h(event["event_type"]),
+                v.h(event.get("period_month") or "—"),
+                ac.amount_display(event["amount_minor"]),
+                v.h(reference),
+                v.h(
+                    event.get("description")
+                    or ("Rincian historis belum tersedia" if not event.get("detail_available", 1) else "")
+                ),
+            ]
+        )
+    body += ui.panel(
+        "Seluruh peristiwa tersimpan · " + str(len(events)),
+        ["Tanggal", "Peristiwa", "Periode", "Nominal", "Jurnal", "Keterangan"],
+        rows,
+    )
+    body += "</main></body></html>"
+    return ui.UIResult(body=body.encode("utf-8"), content_type="text/html; charset=utf-8")
 
 
 def dispatch(
@@ -174,8 +235,13 @@ def dispatch(
     method: str,
     values: dict[str, Any],
 ) -> ui.UIResult | None:
-    match = re.fullmatch(r"/assets/([^/]+)(/history/export\.csv)?", path)
-    if path not in {"/assets", "/assets/export.csv"} and (not match or match[1] in {"new", "automation"}):
+    correction = re.fullmatch(r"/assets/([^/]+)/corrections/([^/]+)", path)
+    match = re.fullmatch(r"/assets/([^/]+)(/history/export\.csv|/print)?", path)
+    if (
+        not correction
+        and path not in {"/assets", "/assets/export.csv"}
+        and (not match or match[1] in {"new", "automation"})
+    ):
         return None
     if (
         not actor
@@ -191,6 +257,12 @@ def dispatch(
             headers=[("Allow", "GET")],
         )
     try:
+        if correction:
+            if params:
+                raise ac.ValidationError("Parameter bukti koreksi tidak didukung.")
+            from .asset_correction_history import detail as correction_detail
+
+            return correction_detail(conn, correction[1], correction[2])
         if path == "/assets/export.csv":
             return ui.UIResult(
                 stream=history.csv_stream(
@@ -199,6 +271,8 @@ def dispatch(
                 content_type="text/csv; charset=utf-8",
                 headers=[("Content-Disposition", 'attachment; filename="lajur-aset.csv"')],
             )
+        if match and match[2] == "/print":
+            return lifecycle_print(conn, match[1], params)
         if match and match[2]:
             base = {
                 key: value for key, value in params.items() if key not in {"history_page", "history_per_page"}

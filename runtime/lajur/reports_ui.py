@@ -263,7 +263,7 @@ def _catalog_page(params: dict[str, str]) -> UIResult:
         + "</section>"
     )
     html += (
-        '<form class="panel editor" method="get" action="/catalog"><div class="form-grid">'
+        '<form class="panel editor report-catalog-search" method="get" action="/catalog"><div class="form-grid">'
         + v.input_field("Cari nama laporan atau batas", "q", params.get("q", ""), required=False)
         + _select("Status", "status", list(STATES.items()), state)
         + _select(

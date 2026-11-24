@@ -7,19 +7,14 @@ from datetime import date
 from typing import Any
 
 from . import accounting as ac
-from . import configuration, expenses
+from . import configuration, expenses, local_files
 from . import views as v
 
 
 def editor(conn: sqlite3.Connection, data: dict[str, Any], actor: sqlite3.Row | None = None) -> str:
-    from .operations_ui import _configuration_inputs
+    from .operations_ui import _bank_options, _configuration_inputs
 
-    banks = [
-        (x["id"], x["code"] + " · " + x["name"])
-        for x in conn.execute(
-            "SELECT a.* FROM accounts a WHERE a.active=1 AND a.kind='asset' AND (a.system_role='bank' OR EXISTS(SELECT 1 FROM bank_accounts b WHERE b.account_id=a.id)) ORDER BY a.code"
-        )
-    ]
+    banks = _bank_options(conn)
     taxes = configuration.list_records(conn, "tax")
     purchases = [(x["id"], x["name"]) for x in taxes if x["attributes"]["scope"] in {"both", "purchase"}]
     withholding = [(x["id"], x["name"]) for x in taxes if x["attributes"]["scope"] == "withholding"]
@@ -135,7 +130,9 @@ def editor(conn: sqlite3.Connection, data: dict[str, Any], actor: sqlite3.Row | 
             selected = tag["id"] in data.get("tag_ids", []) or data.get("tag_" + tag["id"])
             result += f'<label><input type="checkbox" name="tag_{v.h(tag["id"])}" value="1" {"checked" if selected else ""}>{v.h(tag["name"])}</label>'
         result += "</fieldset>"
-    if v.can_write("/files/upload"):
+    if local_files.upload_unavailable(conn):
+        result += '<p class="muted">' + local_files.UNAVAILABLE_NOTICE + ' Biaya tetap dapat disimpan tanpa lampiran.</p>'
+    elif v.can_write("/files/upload"):
         result += '<fieldset><legend>Bukti biaya (opsional)</legend><label>PDF pasif, TXT/CSV, PNG/JPEG/WebP; maksimal10MiB<input type="file" name="proof" accept=".pdf,.txt,.csv,.png,.jpg,.jpeg,.webp"></label><p class="muted">Bukti ditampung privat sebelum review; kaitan ke biaya disimpan atomik saat posting. Batal tidak membuat jurnal.</p>'
         if data.get("upload_id") and actor is not None:
             from .adjustment_uploads import owned
@@ -236,7 +233,10 @@ def detail(conn: sqlite3.Connection, document: str) -> str:
             ["Custom field saat posting", "Nilai"],
             [[v.h(names.get(key, key)), v.h(value)] for key, value in snapshot["custom_fields"].items()],
         )
-    result += v.link("/files?document_id=" + document, "Lampiran dokumen", "button secondary")
+    if local_files.upload_unavailable(conn):
+        result += '<p class="muted">' + local_files.UNAVAILABLE_NOTICE + '</p>'
+    else:
+        result += v.link("/files?document_id=" + document, "Lampiran dokumen", "button secondary")
     from .expense_proofs import proofs
 
     evidence = proofs(conn, document)

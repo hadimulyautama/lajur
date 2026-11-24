@@ -79,12 +79,16 @@ def record_cash(conn: sqlite3.Connection, actor: sqlite3.Row, data: dict[str, An
         direction = data.get("direction")
         if direction not in {"receive", "spend", "transfer"}:
             raise ac.ValidationError("Arah transaksi bank tidak valid.")
-        bank = _bank(conn, str(data.get("account_id", "")))
+        from .trade import _settlement_bank
+
+        bank = _settlement_bank(conn, {"bank_account_id": data.get("account_id", "")})
+        counter_id = str(data.get("counter_account_id", ""))
         counter = (
-            _bank(conn, str(data.get("counter_account_id", "")))
+            _settlement_bank(conn, {"bank_account_id": counter_id})
             if direction == "transfer"
-            else ac.account(conn, str(data.get("counter_account_id", "")))
+            else dict(ac.account(conn, counter_id))
         )
+        configuration.assert_master_active(conn, "accounts", counter_id)
         if bank["id"] == counter["id"]:
             raise ac.ValidationError("Akun asal dan lawan harus berbeda.")
         if counter["id"] in ac.subledger_control_accounts(conn):
@@ -153,7 +157,6 @@ def _insert_statement(
     conn: sqlite3.Connection, actor: sqlite3.Row, account_id: str, item: dict[str, Any]
 ) -> str:
     effective, amount = ac.iso_date(item.get("date")), _signed(item.get("amount"))
-    ac.assert_open(conn, effective)
     reference = ac.text(item.get("reference", ""), "Referensi", 500)
     source_id = ac.text(item.get("source_id") or uid(), "ID statement", 100)
     previous = conn.execute(
@@ -168,6 +171,8 @@ def _insert_statement(
         ):
             raise ac.ValidationError("ID statement telah dipakai dengan isi berbeda.")
         return str(previous["id"])
+    # Exact source replay is read-only; only new statement rows require an open period.
+    ac.assert_open(conn, effective)
     statement_id = uid()
     conn.execute(
         "INSERT INTO bank_statement_lines VALUES(?,?,?,?,?,NULL)",
@@ -219,7 +224,10 @@ def import_statement_csv(conn: sqlite3.Connection, actor: sqlite3.Row, data: dic
         items = list(reader)
     except csv.Error:
         raise ac.ValidationError("CSV statement tidak valid.") from None
-    if not 1 <= len(items) <= 1000 or any(None in row or not row.get("source_id") for row in items):
+    if not 1 <= len(items) <= 1000 or any(
+        None in row or any(value is None for value in row.values()) or not row.get("source_id")
+        for row in items
+    ):
         raise ac.ValidationError("CSV memerlukan 1–1000 baris dengan ID sumber unik dan kolom lengkap.")
     if len({ac.text(row["source_id"], "ID statement", 100) for row in items}) != len(items):
         raise ac.ValidationError("ID sumber CSV tidak boleh berulang.")

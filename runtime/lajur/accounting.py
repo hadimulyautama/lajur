@@ -225,6 +225,9 @@ def create_invoice(conn: sqlite3.Connection, actor: sqlite3.Row, data: dict[str,
             if not product:
                 raise ValidationError("Pilih produk jasa/nonstok yang tersedia.")
             configuration.assert_master_active(conn, "products", product["id"])
+            from .product_availability import require as require_product_side
+
+            require_product_side(conn, product["id"], "sale")
             if inventory.is_stock(conn, product["id"]) or (
                 hasattr(inventory, "is_bundle") and inventory.is_bundle(conn, product["id"])
             ):
@@ -334,6 +337,10 @@ def subledger_control_accounts(conn: sqlite3.Connection) -> set[str]:
 def create_manual(conn: sqlite3.Connection, actor: sqlite3.Row, data: dict[str, Any], key: str) -> str:
     require_role(actor)
     with transaction(conn):
+        # Only the isolated standalone adapter exposes this property. Legacy
+        # and SQLite connections retain their existing domain implementation.
+        if getattr(conn, "uses_standalone_manual_writer", False) is True:
+            return conn.post_manual_standalone(actor, data, key)
         if result := replay(conn, actor, "manual", key, data):
             return result
         raw_lines = data.get("lines", [])

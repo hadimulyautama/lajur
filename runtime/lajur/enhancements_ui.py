@@ -315,7 +315,7 @@ def _claim_action_form(
         fields += ui.choose(
             "Rekening bank",
             "bank_account_id",
-            [(x["id"], x["code"] + " · " + x["name"]) for x in domain.banking.accounts(conn)],
+            ui._bank_options(conn),
             data,
             ac.system_account(conn, "bank"),
         ) + ui.entry(

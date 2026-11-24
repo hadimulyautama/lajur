@@ -124,6 +124,9 @@ def matches(name: str, code: str, query: str, values: dict[str, str]) -> bool:
 def _records(
     conn: sqlite3.Connection, scope: str, query: str, kind: str, values: dict[str, str]
 ) -> Iterator[dict[str, str]]:
+    from .product_availability import permitted
+
+    allowed = permitted(conn, "sale" if scope == "invoice" else scope)
     # Fixed SQL; query text is never SQL or LIKE syntax. Projection has no money,
     # metadata, stock quantity/value, account or contact fields.
     for row in conn.execute("""SELECT p.id,p.sku,p.name,p.unit,
@@ -131,6 +134,8 @@ def _records(
       WHEN EXISTS(SELECT 1 FROM inventory_bundle_versions b WHERE b.product_id=p.id) THEN 'bundle' ELSE 'service' END product_type
       FROM products p LEFT JOIN master_extensions e ON e.entity_kind='products' AND e.entity_id=p.id
       WHERE COALESCE(e.active,1)=1 ORDER BY p.sku,p.id"""):
+        if row["id"] not in allowed:
+            continue
         if scope == "invoice" and row["product_type"] != "service" or kind and row["product_type"] != kind:
             continue
         if matches(row["name"], row["sku"], query, values):

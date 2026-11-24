@@ -1,8 +1,10 @@
 from django.urls import path, re_path
 
-from . import api_views, asset_job_views, company_profile_views, job_views, views
+from . import api_views, asset_job_views, company_profile_views, job_views, views, manual_draft_views
 
 urlpatterns = [
+    path("manual-drafts", manual_draft_views.collection),
+    path("manual-drafts/<uuid:draft_id>", manual_draft_views.detail),
     path("login", views.login_view),
     path("logout", views.logout_view),
     path("companies", views.companies_view),

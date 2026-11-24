@@ -53,20 +53,40 @@ def _control(
     )
 
 
+def _unique_object(pairs: list[tuple[str, Any]]) -> dict[str, Any]:
+    result: dict[str, Any] = {}
+    for key, value in pairs:
+        if key in result:
+            raise ValueError("Duplicate JSON object key")
+        result[key] = value
+    return result
+
+
+def _reject_constant(value: str) -> Any:
+    raise ValueError("Non-finite JSON number")
+
+
 def _parse(data: dict[str, Any]) -> dict[str, Any]:
     content = str(data.get("content", ""))
-    if not content or len(content.encode()) > MAX_BYTES:
+    try:
+        size = len(content.encode("utf-8"))
+    except UnicodeError:
+        raise ac.ValidationError("Fixture harus teks UTF-8 valid.") from None
+    if not content or size > MAX_BYTES:
         raise ac.ValidationError("Fixture wajib diisi, maksimal 1 MiB.")
     format_ = data.get("format", "json")
     if format_ == "json":
         try:
-            fixture = json.loads(content)
-        except (ValueError, TypeError, RecursionError):
+            fixture = json.loads(content, object_pairs_hook=_unique_object, parse_constant=_reject_constant)
+            # Reject escaped lone surrogates and numeric overflow too, including
+            # optional metadata, before canonical hashing or any staging writes.
+            json.dumps(fixture, ensure_ascii=False, allow_nan=False).encode("utf-8")
+        except (ValueError, TypeError, RecursionError, UnicodeError):
             raise ac.ValidationError("JSON fixture tidak valid.") from None
         if not isinstance(fixture, dict):
             raise ac.ValidationError("Root fixture harus object JSON.")
     elif format_ == "csv":
-        reader = csv.DictReader(io.StringIO(content))
+        reader = csv.DictReader(io.StringIO(content, newline=""), strict=True)
         fields = ["source_id", "date", "description", "account_code", "debit", "credit"]
         try:
             fieldnames = reader.fieldnames
@@ -402,9 +422,53 @@ def import_batch(conn: sqlite3.Connection, actor: sqlite3.Row, data: dict[str, A
                         {"batch_id": batch_id, "source_record_id": row["id"], "source_id": row["source_id"]},
                     )
                 posted = conn.execute(
-                    "SELECT a.code,l.debit_minor,l.credit_minor,e.effective_date FROM journal_lines l JOIN journal_entries e ON e.id=l.entry_id JOIN accounts a ON a.id=l.account_id WHERE e.document_id=? AND e.state='posted'",
+                    "SELECT a.code,l.account_id,l.debit_minor,l.credit_minor,l.description,e.description AS entry_description,e.effective_date FROM journal_lines l JOIN journal_entries e ON e.id=l.entry_id JOIN accounts a ON a.id=l.account_id WHERE e.document_id=? AND e.state='posted'",
                     (document_id,),
                 ).fetchall()
+                document = conn.execute(
+                    "SELECT effective_date,description,total_minor FROM documents WHERE id=?",
+                    (document_id,),
+                ).fetchone()
+                _control(
+                    conn,
+                    batch_id,
+                    record["date"],
+                    "journal:" + record["source_id"],
+                    {
+                        "effective_date": record["date"],
+                        "description": record["description"],
+                        "total_minor": sum(line[1] for line in lines),
+                        "lines": sorted(
+                            [
+                                [
+                                    account_id,
+                                    debit,
+                                    credit,
+                                    description,
+                                    record["date"],
+                                    record["description"],
+                                ]
+                                for account_id, debit, credit, description in lines
+                            ]
+                        ),
+                    },
+                    {
+                        **dict(document),
+                        "lines": sorted(
+                            [
+                                [
+                                    line["account_id"],
+                                    line["debit_minor"],
+                                    line["credit_minor"],
+                                    line["description"],
+                                    line["effective_date"],
+                                    line["entry_description"],
+                                ]
+                                for line in posted
+                            ]
+                        ),
+                    },
+                )
                 for line in posted:
                     actual_period = line["effective_date"][:7]
                     actual[actual_period]["debit_minor"] += line["debit_minor"]

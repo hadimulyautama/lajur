@@ -1,1 +1,1 @@
-{"$schema":"https://railway.com/railway.schema.json","build":{"builder":"DOCKERFILE","dockerfilePath":"Dockerfile.baseline-pg-qa"},"deploy":{"numReplicas":1,"restartPolicyType":"NEVER"}}
+{"$schema":"https://railway.com/railway.schema.json","build":{"builder":"DOCKERFILE","dockerfilePath":"Dockerfile.beta-draft-qa"},"deploy":{"numReplicas":1,"restartPolicyType":"NEVER"}}

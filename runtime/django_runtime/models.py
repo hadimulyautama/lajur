@@ -106,6 +106,19 @@ class AuditEvent(models.Model):
     created_at = models.DateTimeField(default=timezone.now)
 
 
+class ManualJournalDraft(models.Model):
+    """Nonposting work in progress, never a ledger document or journal."""
+    id = models.UUIDField(primary_key=True, default=uuid.uuid4, editable=False)
+    company = models.ForeignKey(Company, on_delete=models.PROTECT)
+    created_by = models.ForeignKey(User, on_delete=models.PROTECT)
+    date_text = models.CharField(max_length=10, blank=True, default='')
+    description = models.CharField(max_length=500, blank=True, default='')
+    lines = models.JSONField(default=list)
+    revision = models.PositiveIntegerField(default=1)
+    updated_at = models.DateTimeField(default=timezone.now)
+    archived_at = models.DateTimeField(null=True, blank=True)
+
+
 class LoginAttempt(models.Model):
     identity_hash = models.CharField(max_length=64, db_index=True)
     attempted_at = models.DateTimeField(default=timezone.now)
@@ -129,6 +142,31 @@ class CompanyCreationRequest(models.Model):
         constraints = [
             models.UniqueConstraint(fields=["actor", "key"], name="native_company_creation_actor_key")
         ]
+
+
+class ConsoleCompanyBinding(models.Model):
+    company = models.OneToOneField(Company, on_delete=models.PROTECT)
+    console_id = models.PositiveIntegerField(unique=True)
+    active = models.BooleanField(default=False)
+
+    class Meta:
+        constraints = [models.CheckConstraint(condition=models.Q(console_id__gte=1, console_id__lte=2147483647), name='console_company_id_range')]
+
+
+class ConsoleUserBinding(models.Model):
+    user = models.OneToOneField(User, on_delete=models.PROTECT)
+    console_id = models.PositiveIntegerField(unique=True)
+    active = models.BooleanField(default=False)
+
+    class Meta:
+        constraints = [models.CheckConstraint(condition=models.Q(console_id__gte=1, console_id__lte=2147483647), name='console_user_id_range')]
+
+
+class HostedAdminAdmission(models.Model):
+    # Admission is explicit and local to one membership; it is not an Owner role
+    # or a replacement for the fresh authoritative Console product grant.
+    membership = models.OneToOneField(Membership, on_delete=models.PROTECT)
+    active = models.BooleanField(default=False)
 
 
 # Register app models maintained in bounded domain modules.

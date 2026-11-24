@@ -14,9 +14,13 @@ def draft_ready():
         from .identity_target import verify_identity_registry
         from standalone_target_registry import server_role
         registry=current_registry()
-        # Bound the amount of work done by one probe. An unsupported registry
-        # remains unready instead of silently omitting company bindings.
-        if not 1 <= len(registry.bindings) <= 8 or len(registry.reader_bindings) > 8:
+        # This draft-only candidate accepts exactly the v1 registry class.
+        # A v2 reader binding is never silently treated as draft-only.
+        from verified_standalone import ServerRegistry, _validate
+        if type(registry) is not ServerRegistry:
+            return False
+        _validate(registry)
+        if not 1 <= len(registry.bindings) <= 8:
             return False
         verify_identity_registry(registry)
         for binding in registry.bindings:
@@ -27,20 +31,6 @@ def draft_ready():
                     draft_store._check_account_scope(connection,binding.company)
             finally:
                 connection.close()
-        if registry.reader_bindings:
-            from .trial_balance_reader import _reader_guard
-            for binding in registry.reader_bindings:
-                connection=server_role(registry.target,binding.role,binding.secret).open_connection()
-                try:
-                    with connection.transaction():
-                        connection.execute('SET TRANSACTION READ ONLY')
-                        _reader_guard(connection,binding.actor,binding.company,binding.role)
-                        rows=connection.execute('SELECT actor_id,company_id,ledger_role,backend_pid,allowed FROM lajur_identity.lock_draft_authority()').fetchall()
-                        if (len(rows)!=1 or tuple(map(str,rows[0][:3]))!=(binding.actor,binding.company,binding.role)
-                            or rows[0][3]!=connection.info.backend_pid or rows[0][4] is not True):
-                            return False
-                finally:
-                    connection.close()
         return True
     except Exception:
         return False

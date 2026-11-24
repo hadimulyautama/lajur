@@ -738,6 +738,8 @@ def _validate_metadata(conn: sqlite3.Connection, kind: str, value: Any) -> dict[
             "barcode",
             "purchase_price",
             "purchase_price_minor",
+            "sale_enabled",
+            "purchase_enabled",
         }
         if kind == "products"
         else {"description"}
@@ -746,7 +748,11 @@ def _validate_metadata(conn: sqlite3.Connection, kind: str, value: Any) -> dict[
         raise ac.ValidationError("Metadata berisi field yang tidak didukung.")
     result: dict[str, Any] = {}
     for key, item in value.items():
-        if key in {"credit_limit", "purchase_price"}:
+        if key in {"sale_enabled", "purchase_enabled"}:
+            from .product_availability import flag
+
+            result[key] = flag(item)
+        elif key in {"credit_limit", "purchase_price"}:
             result[key + "_minor"] = ac.money(item, positive=False)
         elif key in {"credit_limit_minor", "purchase_price_minor"}:
             result[key] = _integer(item, key, 0, ac.MAX_MINOR)
@@ -1152,27 +1158,27 @@ def _template_context(conn: sqlite3.Connection, document_id: str | None = None) 
 
     company = current_company(conn)
     result = {
-        'company_name': company["name"],
-        'contact_name': '',
-        'document_number': '',
-        'document_date': '',
-        'due_date': '',
-        'total': '',
-        'description': '',
-        'reference': '',
-        'items': '',
-        'paid': '',
-        'remaining': '',
-        'document_title': '',
-        'currency': '',
-        'document_status': '',
-        'subtotal': '',
-        'tax': '',
-        'shipping': '',
-        'withholding': '',
-        'discount': '',
-        'identity_status': '',
-        'identity_notice': '',
+        "company_name": company["name"],
+        "contact_name": "Pelanggan Contoh",
+        "document_number": "CONTOH-00001",
+        "document_date": date.today().isoformat(),
+        "due_date": date.today().isoformat(),
+        "total": "Rp100.000",
+        "description": "Pratinjau sintetis, bukan pengiriman.",
+        "reference": "CONTOH",
+        "items": "1 × Jasa Contoh = Rp100.000",
+        "paid": "Rp0",
+        "remaining": "Rp100.000",
+        "document_title": "Dokumen Contoh",
+        "currency": "IDR",
+        "document_status": "Contoh sintetis",
+        "subtotal": "Rp100.000",
+        "tax": "Rp0",
+        "shipping": "Rp0",
+        "withholding": "Rp0",
+        "discount": "Rp0",
+        "identity_status": "example",
+        "identity_notice": "",
     }
     if not document_id:
         return result

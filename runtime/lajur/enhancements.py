@@ -9,7 +9,7 @@ from datetime import date
 from typing import Any
 
 from . import accounting as ac
-from . import banking, configuration, inventory
+from . import configuration, inventory
 from .db import audit, now, transaction, uid
 from .security import AccessDenied, require_role
 
@@ -600,7 +600,9 @@ def pay_claim(conn: sqlite3.Connection, actor: sqlite3.Row, data: dict[str, Any]
         amount = ac.money(data.get("amount"))
         if amount > claim["open_minor"]:
             raise ac.ValidationError("Pembayaran melebihi sisa klaim/biaya.")
-        bank = banking._bank(conn, str(data.get("bank_account_id") or ac.system_account(conn, "bank")))
+        from .trade import _settlement_bank
+
+        bank = _settlement_bank(conn, data)
         description = "Pembayaran " + claim["number"]
         document = ac.create_document(
             conn, actor, "manual", effective, description, amount, claim["contact_id"]
