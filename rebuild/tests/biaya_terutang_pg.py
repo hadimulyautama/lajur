@@ -416,7 +416,11 @@ def browser_checks():
             with browser.new_context(viewport=viewport, service_workers='block') as ctx:
                 page = ctx.new_page()
                 enter_browser(page, who)
-                page.locator('a:visible[href="/biaya-terutang"]').first.press('Enter')
+                page.get_by_role('navigation', name='Navigasi utama').get_by_role('link', name='Biaya', exact=True).press('Enter')
+                page.get_by_role('link', name='Tambah biaya', exact=True).press('Enter')
+                page.get_by_role('link', name='Bayar sekarang', exact=True).wait_for()
+                page.locator('select[name=sumber]:visible:enabled').wait_for()
+                in_view(page)
                 link = page.locator('a:visible[href="/biaya-terutang/baru"]').first
                 link.wait_for()
                 in_view(page)
@@ -486,7 +490,8 @@ def run():
         a,b = login('a'),login('b')
         with patch.dict(os.environ, {FLAG:'0'}):
             expect(a.get(ROOT),404)
-            assert 'href="/biaya-terutang"' not in a.get('/draf').text
+            assert 'href="/biaya/baru"' in a.get('/biaya').text
+            assert 'Bayar nanti</a>' not in a.get('/biaya/baru').text
         golden = write_golden(admin, a, b, ca, cb, actor)
         manual_control_post(a, ca)
         with limited('a') as read:

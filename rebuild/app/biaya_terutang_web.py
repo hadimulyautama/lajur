@@ -6,7 +6,7 @@ import psycopg
 from fastapi import APIRouter, Depends, HTTPException, Request
 from fastapi.responses import RedirectResponse
 
-from . import biaya_terutang as utang, web
+from . import biaya_terutang as utang, biaya_nav, web
 from .produk_web import field, navigate, select, table, text
 
 BASE = '/biaya-terutang'
@@ -123,10 +123,10 @@ def wrap(content):
 
 
 def fixed(back=False):
-    return STYLES + (wrap(f'<div class="actions"><a href="{BASE}">Kembali ke daftar biaya</a></div>') if back else '')
+    return STYLES + (wrap(f'<div class="actions"><a href="{biaya_nav.HOME}">Kembali ke Biaya</a></div>') if back else '')
 
 
-def listing(rows, q, page):
+def listing(rows, q, page, path=BASE):
     entries = []
     for row in (rows or [])[:utang.PAGE_SIZE]:
         entries.append(f'<tr><td><a href="{BASE}/{text(row["id"])}">{text(row["keterangan"])}</a></td>'
@@ -136,7 +136,7 @@ def listing(rows, q, page):
     if rows == []:
         entries.append(empty_row(7, 'Tidak ada dokumen yang cocok.' if q or page > 1 else 'Belum ada biaya terutang.'))
     return wrap('<section class="panel">' + table('Daftar biaya terutang', LIST_HEADERS, ''.join(entries))
-                + navigate(BASE, page, bool(rows and len(rows) > utang.PAGE_SIZE), {'q': q}) + '</section>')
+                + navigate(path, page, bool(rows and len(rows) > utang.PAGE_SIZE), {'q': q}) + '</section>')
 
 
 def check_page(page):
@@ -146,22 +146,27 @@ def check_page(page):
 
 @router.get(BASE)
 def daftar(request: Request, q: str = '', page: int = 1):
-    session = web._session(request)
+    return _daftar(request, q, page, path=BASE, session=web._session(request))
+
+
+def _daftar(request, q, page, *, path, session):
     check_page(page)
     if len(q) > 100 or '\x00' in q:
         raise HTTPException(422, 'Kata pencarian terlalu panjang.')
-    controls = (f'<div class="actions"><a class="action" href="{BASE}/baru">Tambah biaya terutang</a>'
+    controls = ('<p class="subtitle">Catat biaya yang dibayar sekarang atau nanti. '
+                'Pembayaran yang sudah diposting terlihat di Kas &amp; Bank.</p>'
+                f'<div class="actions"><a class="action" href="{biaya_nav.NEW}">Tambah biaya</a>'
                 f'<a href="{BASE}/laporan">Laporan utang pemasok</a></div>'
-                f'<section class="panel"><form method="get" action="{BASE}">'
+                f'<section class="panel"><form method="get" action="{path}">'
                 + field('q', 'Cari pemasok atau keterangan', {'q': q}, 'type="search" maxlength="100"')
                 + '<button>Cari biaya</button></form></section>')
 
     def load():
         with web._principal(session, read_snapshot=True) as conn:
             rows = utang.daftar(conn, q, page)
-        return listing(rows, q, page)
+        return listing(rows, q, page, path)
 
-    return web._stream_page('Biaya Terutang', session, request, load, listing(None, q, page),
+    return web._stream_page('Biaya', session, request, load, listing(None, q, page, path),
                             fixed=fixed() + wrap(controls))
 
 
@@ -226,7 +231,9 @@ def editor_page(request, ident, *, new, q):
                       choices, new=new)
 
     shell = editor(session, csrf, ident, key, 0, values, new=new)
-    return web._stream_page('Draf biaya terutang', session, request, load, shell, fixed=fixed(True) + wrap(search))
+    heading = biaya_nav.choice('nanti', True) if new else fixed(True)
+    return web._stream_page('Tambah biaya' if new else 'Draf biaya terutang', session, request,
+                            load, shell, fixed=(fixed() + heading if new else heading) + wrap(search))
 
 
 @router.get(BASE + '/baru')
@@ -429,7 +436,8 @@ def submit(action, request, ident, data):
                                                                       revision=revision, choices=choices) + '</section>')
         alert = f'<p class="alert" role="alert" tabindex="-1" autofocus>{text(message)}</p>'
         link = '' if action == 'baru' else f'<p><a href="{BASE}/{ident}">Lihat status dokumen terbaru</a></p>'
-        response = web._page('Periksa biaya terutang', fixed(True) + wrap(alert + link) + content, session)
+        navigation = fixed() + biaya_nav.choice('nanti', True) if action == 'baru' else fixed(True)
+        response = web._page('Periksa biaya terutang', navigation + wrap(alert + link) + content, session)
         response.status_code = status
         return response
     return RedirectResponse(f'{BASE}/{ident}', status_code=303)
