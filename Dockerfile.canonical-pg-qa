@@ -17,7 +17,7 @@ COPY hosted_profile/ /app/hosted_profile/
 COPY qa/ /app/qa/
 WORKDIR /app
 RUN echo 'e0cba43b363833f6d1895041cd89ca0154109a6b2a6e5f7ba1aa16f1359f689d  /app/qa/independent.sha256' | sha256sum -c - && sha256sum -c /app/qa/independent.sha256
-RUN echo 'cff2d508866d7923a41a8881fa61bd4fe5ffbff7381b043ca0fd9d963d423f31  /app/qa/canonical.sha256' | sha256sum -c - && sha256sum -c /app/qa/canonical.sha256
+RUN echo '0c6e89dbc817e5db4c826de91955b14bb58cccf9f8aa97d5dd4cb2f3a52bb90f  /app/qa/canonical.sha256' | sha256sum -c - && sha256sum -c /app/qa/canonical.sha256
 RUN /usr/bin/timeout -k 5s 120s /usr/local/bin/gosu postgres /usr/bin/env -i PATH=/usr/lib/postgresql/18/bin:/usr/local/bin:/usr/bin:/bin HOME=/tmp PYTHONPATH=/app PYTHONDONTWRITEBYTECODE=1 /usr/local/bin/python3 -B /app/qa/test_canonical_schema_compatibility.py
 RUN /usr/bin/timeout -k 5s 120s /usr/local/bin/gosu postgres /usr/bin/env -i PATH=/usr/lib/postgresql/18/bin:/usr/local/bin:/usr/bin:/bin HOME=/tmp PYTHONPATH=/app PYTHONDONTWRITEBYTECODE=1 /usr/local/bin/python3 -B /app/qa/test_canonical_report_lineage.py
 RUN /usr/local/bin/python3 -B /app/qa/test_reader_policy_ddl.py && /usr/local/bin/python3 -B /app/qa/test_report_session_binding.py

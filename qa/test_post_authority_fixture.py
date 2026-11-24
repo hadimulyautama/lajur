@@ -1,14 +1,47 @@
 """Static checks; PostgreSQL behavior is tested by the separate build."""
 import ast
+from contextlib import redirect_stdout
+import io
 from pathlib import Path
 import unittest
+from unittest.mock import patch
 from uuid import uuid4
-from canonical_post_authority_fixture import _binding_matches
+from canonical_post_authority_fixture import _binding_matches, _diagnostic_status, _diagnose_authority
 
 ROOT = Path(__file__).resolve().parent
 
 
 class AuthorityFixtureContract(unittest.TestCase):
+    def test_diagnostics_output_fixed_markers_and_rollback(self):
+        instances = []
+        class Connection:
+            def __init__(self): self.rolled_back = False; instances.append(self)
+            def __enter__(self): return self
+            def __exit__(self, *args): return False
+            def execute(self, *args): return self
+            def fetchall(self): return [(1,)]
+            def rollback(self): self.rolled_back = True
+        actor, company = uuid4(), uuid4()
+        output = io.StringIO()
+        with patch('canonical_post_authority_fixture.psycopg.connect', side_effect=lambda **kwargs: Connection()), redirect_stdout(output):
+            _diagnose_authority({'host':'synthetic-private'}, 'fixture_post_a', actor, company)
+        self.assertEqual(len(instances), 7)
+        self.assertTrue(all(conn.rolled_back for conn in instances))
+        self.assertEqual(len(output.getvalue().splitlines()), 7)
+        self.assertNotIn(str(actor), output.getvalue())
+        self.assertNotIn(str(company), output.getvalue())
+        self.assertNotIn('synthetic-private', output.getvalue())
+
+    def test_diagnostics_do_not_expose_exception_text(self):
+        class Error(Exception):
+            sqlstate = '42501'
+        class BadError(Exception):
+            sqlstate = 'secret values'
+        self.assertEqual(_diagnostic_status(rows=[(1,)]), 'ok')
+        self.assertEqual(_diagnostic_status(rows=[]), 'missing')
+        self.assertEqual(_diagnostic_status(error=Error('private details')), 'sqlstate_42501')
+        self.assertEqual(_diagnostic_status(error=BadError('private details')), 'error')
+
     def test_uuid_representation_and_bound_identity(self):
         actor, company, other = uuid4(), uuid4(), uuid4()
         row = (actor, company, 'fixture_post_a', 123, True)
@@ -43,6 +76,9 @@ class AuthorityFixtureContract(unittest.TestCase):
         self.assertNotIn('GRANT UPDATE ON ledger', source)
         self.assertIn('fixture_post_viewer', source)
         self.assertIn('has_table_privilege', source)
+        self.assertIn("pg_catalog.to_regclass('ledger.journal_entries')::oid", source)
+        self.assertIn("has_table_privilege(current_user,%s::oid", source)
+        self.assertNotIn("has_table_privilege(current_user,'ledger.journal_entries'", source)
 
 
 if __name__ == '__main__':
