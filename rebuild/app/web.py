@@ -55,19 +55,36 @@ def _login_csrf(request, value):
     if not valid: raise HTTPException(403, 'Permintaan tidak sah.')
 
 
-def _page(title, content):
+def _page(title, content, session):
+    with db.identitas() as connection:
+        active = connection.execute("SELECT c.nama FROM lajur.perusahaan c JOIN lajur.keanggotaan m ON m.perusahaan_id=c.id JOIN lajur.prinsipal p ON (p.pengguna_id,p.perusahaan_id)=(m.pengguna_id,m.perusahaan_id) WHERE m.pengguna_id=%s AND c.id=%s AND m.aktif AND c.aktif AND m.peran='admin'", (session[0],session[1])).fetchone()
+        eligible = connection.execute("SELECT count(*) FROM lajur.keanggotaan m JOIN lajur.perusahaan c ON c.id=m.perusahaan_id JOIN lajur.prinsipal p ON (p.pengguna_id,p.perusahaan_id)=(m.pengguna_id,m.perusahaan_id) WHERE m.pengguna_id=%s AND m.aktif AND c.aktif AND m.peran='admin'", (session[0],)).fetchone()
+    if active is None: raise HTTPException(403, 'Perusahaan tidak tersedia.')
+    company_name = escape(active[0])
+    switch = '<a href="/perusahaan">Ganti perusahaan</a>' if eligible and eligible[0] > 1 else ''
     return HTMLResponse('<!doctype html><html lang="id"><head><meta charset="utf-8">'
         '<meta name="viewport" content="width=device-width,initial-scale=1"><title>'+escape(title)+'</title>'
         '<style>body{font:16px system-ui;margin:0;color:#183029}nav,main{padding:1rem;max-width:60rem;margin:auto}'
         'label,input,select,button{display:block;margin:.5rem 0}input,select,button{font:inherit;padding:.5rem;max-width:100%}'
         'nav a{margin-right:1rem}small{color:#4b5e57}</style></head><body>'
-        '<nav><strong>Lajur</strong> <a href="/perusahaan">Perusahaan</a><a href="/draf">Draf jurnal</a>'
+        '<nav><strong>Lajur</strong> <span>Perusahaan: '+company_name+'</span> '+switch+'<a href="/draf">Draf jurnal</a>'
         '<a href="/akun">Daftar Akun</a>' + '<small>Data contoh · '+('Jurnal tersedia; modul lain belum aktif' if _posting_enabled() else 'Posting dan modul lain belum aktif')+'</small></nav><main><h1>'+escape(title)+'</h1>'+content+'</main></body></html>',
         headers={'Cache-Control':'no-store','X-Content-Type-Options':'nosniff','Referrer-Policy':'same-origin'})
 
 
 def _hidden(value):
     return '<input type="hidden" name="csrf" value="'+escape(value,quote=True)+'">'
+
+
+def _company_hidden(session):
+    return '<input type="hidden" name="company" value="'+escape(str(session[1]),quote=True)+'">'
+
+
+def _check_company(session, company):
+    if session[1] is None:
+        raise HTTPException(403, 'Pilih perusahaan terlebih dahulu.')
+    if company != session[1]:
+        raise HTTPException(409, 'Perusahaan telah berubah. Buka kembali halaman untuk melanjutkan.')
 
 
 def _session(request):
@@ -161,6 +178,7 @@ def login(request: Request, email: str = Form(...), password: str = Form(...), c
     normalized = email.strip().lower()
     if len(normalized) > 254: raise HTTPException(401, 'Email atau kata sandi tidak cocok.')
     accepted = False
+    selected_company = None
     with db.identitas() as connection:
         connection.execute('SELECT pg_catalog.pg_advisory_xact_lock(%s)', (714602983773,))
         connection.execute("DELETE FROM lajur.percobaan_login WHERE sejak < now() - interval '15 minutes'")
@@ -173,11 +191,13 @@ def login(request: Request, email: str = Form(...), password: str = Form(...), c
             accepted = sandi.cocok(password, row[1] if row else _DUMMY) and row is not None and attempts <= 5
             if accepted:
                 token, csrf_token = secrets.token_urlsafe(32), secrets.token_urlsafe(32)
-                connection.execute('INSERT INTO lajur.sesi(id_hash,pengguna_id,csrf_hash,berakhir_pada) VALUES (%s,%s,%s,%s)',
-                                   (_hash(token),row[0],_hash(csrf_token),datetime.now(timezone.utc)+timedelta(hours=8)))
+                eligible = connection.execute("SELECT c.id FROM lajur.perusahaan c JOIN lajur.keanggotaan m ON m.perusahaan_id=c.id JOIN lajur.prinsipal p ON (p.pengguna_id,p.perusahaan_id)=(m.pengguna_id,m.perusahaan_id) WHERE m.pengguna_id=%s AND m.aktif AND c.aktif AND m.peran='admin' ORDER BY c.id LIMIT 2", (row[0],)).fetchall()
+                selected_company = eligible[0][0] if len(eligible) == 1 else None
+                connection.execute('INSERT INTO lajur.sesi(id_hash,pengguna_id,perusahaan_id,csrf_hash,berakhir_pada) VALUES (%s,%s,%s,%s,%s)',
+                                   (_hash(token),row[0],selected_company,_hash(csrf_token),datetime.now(timezone.utc)+timedelta(hours=8)))
                 connection.execute('DELETE FROM lajur.percobaan_login WHERE email_hash=%s', (email_hash,))
     if not accepted: raise HTTPException(401, 'Email atau kata sandi tidak cocok.')
-    response = RedirectResponse('/perusahaan', status_code=303)
+    response = RedirectResponse('/draf' if selected_company is not None else '/perusahaan', status_code=303)
     response.set_cookie('lajur_session',token,secure=True,httponly=True,samesite='strict',max_age=28800)
     response.set_cookie('lajur_csrf',csrf_token,secure=True,httponly=True,samesite='strict',max_age=28800)
     response.delete_cookie('lajur_login_csrf',secure=True,httponly=True,samesite='strict')
@@ -188,10 +208,50 @@ def login(request: Request, email: str = Form(...), password: str = Form(...), c
 def companies(request: Request):
     session = _session(request)
     with db.identitas() as connection:
-        rows = connection.execute('SELECT c.id,c.nama,m.peran FROM lajur.perusahaan c JOIN lajur.keanggotaan m ON m.perusahaan_id=c.id WHERE m.pengguna_id=%s AND m.aktif AND c.aktif ORDER BY c.nama', (session[0],)).fetchall()
+        rows = connection.execute("SELECT c.id,c.nama,m.peran FROM lajur.perusahaan c JOIN lajur.keanggotaan m ON m.perusahaan_id=c.id JOIN lajur.prinsipal p ON (p.pengguna_id,p.perusahaan_id)=(m.pengguna_id,m.perusahaan_id) WHERE m.pengguna_id=%s AND m.aktif AND c.aktif AND m.peran='admin' ORDER BY c.nama", (session[0],)).fetchall()
     token = request.cookies.get('lajur_csrf', '')
     options = ''.join('<option value="'+escape(str(row[0]),quote=True)+'">'+escape(row[1])+' ('+escape(row[2])+')</option>' for row in rows)
-    return _page('Pilih perusahaan', '<form method="post">'+_hidden(token)+'<label>Perusahaan<select name="company">'+options+'</select></label><button>Pilih</button></form><form action="/logout" method="post">'+_hidden(token)+'<button>Keluar</button></form>')
+    if rows:
+        selection = ('<form method="post">'+_hidden(token)+
+                     '<label for="company">Perusahaan</label><select id="company" name="company" required>'+options+
+                     '</select><button class="primary" type="submit">Masuk ke perusahaan</button></form>')
+    else:
+        selection = '<p class="empty" role="status">Belum ada perusahaan yang tersedia untuk akun ini. Hubungi administrator untuk mendapatkan akses.</p>'
+    return HTMLResponse(
+        '<!doctype html><html lang="id"><head><meta charset="utf-8">'
+        '<meta name="viewport" content="width=device-width,initial-scale=1"><title>Pilih perusahaan · Lajur</title>'
+        '<style>'
+        '*{box-sizing:border-box}html{min-height:100%;background:#f4f6f2}'
+        'body{margin:0;min-height:100vh;min-height:100dvh;display:flex;flex-direction:column;color:#172b25;'
+        'font-family:Inter,-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif}'
+        '.top{width:min(1180px,100%);margin:0 auto;padding:30px 48px;display:flex;align-items:center;gap:12px}'
+        '.mark{width:35px;height:35px;border-radius:11px;background:#1d5947;display:grid;place-items:center;color:#fff;font-weight:750;font-size:18px}'
+        '.wordmark{font-size:21px;font-weight:750;letter-spacing:-.05em}'
+        'main{width:100%;margin:auto;padding:40px 20px 80px;display:flex;justify-content:center}'
+        '.card{width:min(100%,480px);background:#fff;border:1px solid #e4ebe5;border-radius:22px;'
+        'padding:40px;box-shadow:0 18px 55px rgba(24,58,46,.07)}'
+        '.eyebrow{color:#477763;font-size:12px;font-weight:750;letter-spacing:.1em;text-transform:uppercase}'
+        'h1{color:#183a2e;font-size:29px;letter-spacing:-.04em;line-height:1.2;margin:13px 0 9px}'
+        '.lead{color:#53665b;font-size:14px;line-height:1.6;margin:0 0 29px}'
+        'label{display:block;color:#2b4339;font-size:13px;font-weight:650;margin:0 0 9px}'
+        'select{display:block;width:100%;min-height:50px;border:1px solid #758b7d;border-radius:10px;'
+        'padding:0 14px;background:#fff;color:#172b25;font:inherit;font-size:16px}'
+        'button{width:100%;min-height:50px;border-radius:10px;font:inherit;font-size:15px;font-weight:700;cursor:pointer}'
+        '.primary{margin-top:23px;background:#1d5947;border:1px solid #1d5947;color:#fff}'
+        '.primary:hover{background:#174b3c}.secondary{margin-top:12px;background:#fff;border:1px solid #758b7d;color:#245a46}'
+        '.secondary:hover{background:#f2f6f3}select:focus-visible,button:focus-visible{outline:3px solid #28754e;outline-offset:2px}'
+        '.empty{color:#53665b;font-size:14px;line-height:1.6;margin:0 0 14px}'
+        '.footer{width:min(1180px,100%);margin:0 auto;padding:0 48px 26px;color:#596b60;font-size:12px}'
+        '@media(max-width:600px){.top{padding:24px 22px}main{padding:26px 20px 40px}.card{padding:30px 24px;border-radius:18px}'
+        'h1{font-size:26px}.footer{padding:0 22px 22px}}'
+        '@media(max-width:360px){.top{padding:20px 16px}main{padding:20px 14px 30px}.card{padding:26px 20px}}'
+        '</style></head><body><header class="top"><span class="mark" aria-hidden="true">L</span>'
+        '<span class="wordmark">Lajur</span></header><main><section class="card" aria-labelledby="choose-heading">'
+        '<span class="eyebrow">Ruang kerja Anda</span><h1 id="choose-heading">Pilih perusahaan</h1>'
+        '<p class="lead">Pilih perusahaan yang ingin Anda kelola.</p>'+selection+
+        '<form action="/logout" method="post">'+_hidden(token)+'<button class="secondary" type="submit">Keluar</button></form>'
+        '</section></main><footer class="footer">Lajur · Data contoh</footer></body></html>',
+        headers={'Cache-Control':'no-store','X-Content-Type-Options':'nosniff','Referrer-Policy':'same-origin'})
 
 
 @router.post('/perusahaan')
@@ -199,7 +259,7 @@ def select_company(request: Request, company: UUID = Form(...), csrf: str = Form
     session = _session(request); _csrf(request, session, csrf)
     token = request.cookies['lajur_session']
     with db.identitas() as connection:
-        row = connection.execute('UPDATE lajur.sesi SET perusahaan_id=%s WHERE id_hash=%s AND EXISTS (SELECT 1 FROM lajur.keanggotaan m JOIN lajur.perusahaan c ON c.id=m.perusahaan_id WHERE m.pengguna_id=%s AND m.perusahaan_id=%s AND m.aktif AND c.aktif) RETURNING id_hash', (company,_hash(token),session[0],company)).fetchone()
+        row = connection.execute('UPDATE lajur.sesi SET perusahaan_id=%s WHERE id_hash=%s AND EXISTS (SELECT 1 FROM lajur.keanggotaan m JOIN lajur.perusahaan c ON c.id=m.perusahaan_id WHERE m.pengguna_id=%s AND m.perusahaan_id=%s AND m.aktif AND c.aktif AND m.peran=\'admin\' AND EXISTS (SELECT 1 FROM lajur.prinsipal p WHERE p.pengguna_id=m.pengguna_id AND p.perusahaan_id=m.perusahaan_id)) RETURNING id_hash', (company,_hash(token),session[0],company)).fetchone()
         if row is None: raise HTTPException(403, 'Perusahaan tidak tersedia.')
     return RedirectResponse('/draf',status_code=303)
 
@@ -223,13 +283,14 @@ def drafts(request: Request):
     options = ''.join('<option value="'+escape(code,quote=True)+'">'+escape(code+' — '+name)+'</option>' for code,name in accounts)
     listing = ''.join('<li><a href="/draf/'+str(row[0])+'">'+escape(row[1] or 'Tanpa keterangan')+'</a> (revisi '+str(row[2])+')</li>' for row in rows)
     token = request.cookies.get('lajur_csrf','')
-    form = '<form method="post">'+_hidden(token)+'<label>Keterangan<input name="description" maxlength="500" required></label><label>Akun debit<select name="debit_account">'+options+'</select></label><label>Akun kredit<select name="credit_account">'+options+'</select></label><label>Jumlah<input name="amount" inputmode="decimal" required></label><button>Simpan draf</button></form>'
-    return _page('Draf jurnal', '<p>Draf belum diposting dan tidak mengubah saldo.</p><ul>'+listing+'</ul>'+form)
+    form = '<form method="post">'+_hidden(token)+'<input type="hidden" name="company" value="'+escape(str(session[1]),quote=True)+'"><label>Keterangan<input name="description" maxlength="500" required></label><label>Akun debit<select name="debit_account">'+options+'</select></label><label>Akun kredit<select name="credit_account">'+options+'</select></label><label>Jumlah<input name="amount" inputmode="decimal" required></label><button>Simpan draf</button></form>'
+    return _page('Draf jurnal', '<p>Draf belum diposting dan tidak mengubah saldo.</p><ul>'+listing+'</ul>'+form, session)
 
 
 @router.post('/draf')
-def create_draft(request: Request, description: str = Form(...), debit_account: str = Form(...), credit_account: str = Form(...), amount: str = Form(...), csrf: str = Form(...)):
+def create_draft(request: Request, description: str = Form(...), debit_account: str = Form(...), credit_account: str = Form(...), amount: str = Form(...), company: UUID = Form(...), csrf: str = Form(...)):
     session = _session(request); _csrf(request, session, csrf)
+    _check_company(session, company)
     try:
         if not description.strip() or len(description)>500: raise JurnalTidakValid('Keterangan tidak valid.')
         lines = validasi_baris([{'akun':debit_account,'debit':amount,'kredit':'0'},{'akun':credit_account,'debit':'0','kredit':amount}])
@@ -264,22 +325,23 @@ def draft_detail(request: Request, draft_id: UUID):
     elif _posting_enabled():
         token = request.cookies.get('lajur_csrf','')
         action = ('<p>Belum diposting. Pastikan tanggal dan nilai sudah benar.</p>'
-                  '<form method="post" action="/draf/'+str(draft_id)+'/posting">'+_hidden(token)+
+                  '<form method="post" action="/draf/'+str(draft_id)+'/posting">'+_hidden(token)+_company_hidden(session)+
                   '<input type="hidden" name="revision" value="'+str(row[2])+'">'
                   '<input type="hidden" name="request_key" value="'+str(uuid4())+'">'
                   '<label>Tanggal jurnal<input type="date" name="posting_date" required></label>'
                   '<button>Posting jurnal</button></form>')
     else:
         action = '<p>Belum diposting. Posting belum tersedia.</p>'
-    return _page('Draf jurnal', '<p>'+escape(row[0])+'</p><ul>'+lines+'</ul><p>Revisi '+str(row[2])+'</p>'+action+'<p><a href="/draf">Kembali</a></p>')
+    return _page('Draf jurnal', '<p>'+escape(row[0])+'</p><ul>'+lines+'</ul><p>Revisi '+str(row[2])+'</p>'+action+'<p><a href="/draf">Kembali</a></p>', session)
 
 
 @router.post('/draf/{draft_id}/posting')
 def post_draft(request: Request, draft_id: UUID, revision: int = Form(...),
-               posting_date: date = Form(...), request_key: UUID = Form(...), csrf: str = Form(...)):
+               posting_date: date = Form(...), request_key: UUID = Form(...), company: UUID = Form(...), csrf: str = Form(...)):
     if not _posting_enabled(): raise HTTPException(404, 'Tidak tersedia.')
     session = _session(request)
     _csrf(request, session, csrf)
+    _check_company(session, company)
     if revision < 1: raise HTTPException(422, 'Revisi tidak valid.')
     try:
         with _principal(session) as connection:
@@ -300,7 +362,7 @@ def journal_detail(request: Request, journal_id: UUID):
         lines = connection.execute('SELECT akun,debit,kredit FROM lajur.baris_jurnal WHERE jurnal_id=%s ORDER BY urutan', (journal_id,)).fetchall() if row else []
     if row is None: raise HTTPException(404, 'Jurnal tidak tersedia.')
     result = ''.join('<li>'+escape(account)+': debit '+str(debit)+' sen, kredit '+str(credit)+' sen</li>' for account,debit,credit in lines)
-    return _page('Jurnal terposting', '<p>'+escape(str(row[0]))+' · '+escape(row[1])+'</p><ul>'+result+'</ul><p><a href="/buku-besar">Lihat buku besar</a></p>')
+    return _page('Jurnal terposting', '<p>'+escape(str(row[0]))+' · '+escape(row[1])+'</p><ul>'+result+'</ul><p><a href="/buku-besar">Lihat buku besar</a></p>', session)
 
 
 @router.get('/buku-besar', response_class=HTMLResponse)
@@ -310,19 +372,19 @@ def ledger(request: Request):
     with _principal(session) as connection:
         rows = connection.execute('SELECT akun,sum(debit),sum(kredit) FROM lajur.baris_jurnal GROUP BY akun ORDER BY akun').fetchall()
     result = ''.join('<li>'+escape(account)+': debit '+str(debit)+' sen, kredit '+str(credit)+' sen</li>' for account,debit,credit in rows)
-    return _page('Buku besar', '<p>Seluruh jurnal terposting.</p><ul>'+result+'</ul>')
+    return _page('Buku besar', '<p>Seluruh jurnal terposting.</p><ul>'+result+'</ul>', session)
 
 
 _KATEGORI = ('aset', 'liabilitas', 'ekuitas', 'pendapatan', 'beban')
 
 
-def _akun_form(token, accounts, item=None):
+def _akun_form(token, accounts, company, item=None):
     old = item or ('', '', 'aset', 'debit', None, True)
     def options(values, selected):
         return ''.join('<option value="'+escape(str(v),quote=True)+'"'+(' selected' if v == selected else '')+'>'+escape(str(label))+'</option>' for v,label in values)
     parents = [('', 'Tanpa akun induk')] + [(r[0], r[0]+' — '+r[1]) for r in accounts if r[0] != old[0]]
     code = '<input name="kode" value="'+escape(old[0],quote=True)+'" required>' if item is None else '<p>Kode: '+escape(old[0])+'</p>'
-    return ('<form method="post">'+_hidden(token)+'<label>Kode'+code+'</label>'
+    return ('<form method="post">'+_hidden(token)+_company_hidden((None,company))+'<label>Kode'+code+'</label>'
         '<label>Nama<input name="nama" value="'+escape(old[1],quote=True)+'" required></label>'
         '<label>Kategori<select name="kategori">'+options([(x,x.title()) for x in _KATEGORI],old[2])+'</select></label>'
         '<label>Saldo normal<select name="normal">'+options([('debit','Debit'),('kredit','Kredit')],old[3])+'</select></label>'
@@ -338,17 +400,18 @@ def daftar_akun(request: Request):
     with _principal(session) as connection:
         rows = connection.execute('SELECT kode,nama,kategori,saldo_normal,induk_kode,aktif FROM lajur.rekening ORDER BY kode LIMIT 500').fetchall()
     token = request.cookies.get('lajur_csrf', '')
-    awal = ('<form method="post" action="/akun/awal">'+_hidden(token)+'<button>Gunakan daftar akun awal</button></form>') if not rows else ''
+    awal = ('<form method="post" action="/akun/awal">'+_hidden(token)+_company_hidden(session)+'<button>Gunakan daftar akun awal</button></form>') if not rows else ''
     entries = ''.join('<li>'+escape(r[0])+' — '+escape(r[1])+' · '+escape(r[2])+
         (' · subakun dari '+escape(r[4]) if r[4] else '')+(' · nonaktif' if not r[5] else '')+
         ' <a href="/akun/'+escape(r[0],quote=True)+'/ubah">Ubah</a></li>' for r in rows)
-    return _page('Daftar Akun', awal+'<p><a href="/akun/baru">Tambah Akun</a></p><ul>'+entries+'</ul>')
+    return _page('Daftar Akun', awal+'<p><a href="/akun/baru">Tambah Akun</a></p><ul>'+entries+'</ul>', session)
 
 
 @router.post('/akun/awal')
-def akun_awal(request: Request, csrf: str = Form(...)):
+def akun_awal(request: Request, company: UUID = Form(...), csrf: str = Form(...)):
     if not _posting_enabled(): raise HTTPException(404)
     session = _session(request); _csrf(request, session, csrf)
+    _check_company(session, company)
     try:
         with _principal(session) as connection:
             connection.execute('SELECT lajur.siapkan_akun_awal()')
@@ -363,14 +426,15 @@ def akun_baru_form(request: Request):
     session = _session(request)
     with _principal(session) as connection:
         rows = connection.execute('SELECT kode,nama FROM lajur.rekening WHERE aktif ORDER BY kode LIMIT 500').fetchall()
-    return _page('Tambah Akun', _akun_form(request.cookies.get('lajur_csrf',''), rows))
+    return _page('Tambah Akun', _akun_form(request.cookies.get('lajur_csrf',''), rows, session[1]), session)
 
 
 @router.post('/akun/baru')
 def akun_baru(request: Request, kode: str = Form(...), nama: str = Form(...),
-              kategori: str = Form(...), normal: str = Form(...), induk: str = Form(''), csrf: str = Form(...)):
+              kategori: str = Form(...), normal: str = Form(...), induk: str = Form(''), company: UUID = Form(...), csrf: str = Form(...)):
     if not _posting_enabled(): raise HTTPException(404)
     session = _session(request); _csrf(request, session, csrf)
+    _check_company(session, company)
     try:
         with _principal(session) as connection:
             connection.execute('SELECT lajur.buat_rekening(%s,%s,%s,%s,%s)', (kode,nama,kategori,normal,induk or None))
@@ -387,14 +451,15 @@ def akun_ubah_form(request: Request, kode: str):
         item = connection.execute('SELECT kode,nama,kategori,saldo_normal,induk_kode,aktif FROM lajur.rekening WHERE kode=%s', (kode,)).fetchone()
         rows = connection.execute('SELECT kode,nama FROM lajur.rekening WHERE aktif ORDER BY kode LIMIT 500').fetchall()
     if item is None: raise HTTPException(404)
-    return _page('Ubah Akun', _akun_form(request.cookies.get('lajur_csrf',''), rows, item))
+    return _page('Ubah Akun', _akun_form(request.cookies.get('lajur_csrf',''), rows, session[1], item), session)
 
 
 @router.post('/akun/{kode}/ubah')
 def akun_ubah(request: Request, kode: str, nama: str = Form(...), kategori: str = Form(...),
-              normal: str = Form(...), induk: str = Form(''), aktif: str = Form(...), csrf: str = Form(...)):
+              normal: str = Form(...), induk: str = Form(''), aktif: str = Form(...), company: UUID = Form(...), csrf: str = Form(...)):
     if not _posting_enabled(): raise HTTPException(404)
     session = _session(request); _csrf(request, session, csrf)
+    _check_company(session, company)
     if aktif not in ('0','1'): raise HTTPException(422)
     try:
         with _principal(session) as connection:

@@ -99,18 +99,18 @@ with patch.dict(os.environ,settings,clear=False), patch.object(db.psycopg,'conne
     csrf=sign_in(client,'admin-a@contoh.invalid',passwords[3],company_a)
     account=client.get('/akun')
     assert account.status_code==200 and all(name in account.text for name in ('Kas Kecil','Bank'))
-    result=client.post('/akun/baru',data={'kode':'A990','nama':'Kas Cabang Contoh','kategori':'aset','normal':'debit','induk':'1100','csrf':csrf},headers={'Origin':origin},follow_redirects=False)
+    result=client.post('/akun/baru',data={'kode':'A990','nama':'Kas Cabang Contoh','kategori':'aset','normal':'debit','induk':'1100','company':str(company_a),'csrf':csrf},headers={'Origin':origin},follow_redirects=False)
     assert result.status_code==303
-    result=client.post('/akun/A990/ubah',data={'nama':'Kas Cabang Diubah','kategori':'aset','normal':'debit','induk':'1100','aktif':'1','csrf':csrf},headers={'Origin':origin},follow_redirects=False)
+    result=client.post('/akun/A990/ubah',data={'nama':'Kas Cabang Diubah','kategori':'aset','normal':'debit','induk':'1100','aktif':'1','company':str(company_a),'csrf':csrf},headers={'Origin':origin},follow_redirects=False)
     assert result.status_code==303
-    result=client.post('/draf',data={'description':'Draf Contoh','debit_account':'1110','credit_account':'5200','amount':'125000','csrf':csrf},headers={'Origin':origin},follow_redirects=False)
+    result=client.post('/draf',data={'description':'Draf Contoh','debit_account':'1110','credit_account':'5200','amount':'125000','company':str(company_a),'csrf':csrf},headers={'Origin':origin},follow_redirects=False)
     assert result.status_code==303
     draft=result.headers['location']
     detail=client.get(draft)
     assert 'Draf Contoh' in detail.text
     key=re.search(r'name="request_key" value="([0-9a-f-]+)"',detail.text)
     assert key
-    payload={'revision':'1','posting_date':'2026-11-24','request_key':key.group(1),'csrf':csrf}
+    payload={'revision':'1','posting_date':'2026-11-24','request_key':key.group(1),'company':str(company_a),'csrf':csrf}
     posted=client.post(draft+'/posting',data=payload,headers={'Origin':origin},follow_redirects=False)
     assert posted.status_code==303
     assert client.post(draft+'/posting',data=payload,headers={'Origin':origin},follow_redirects=False).headers['location']==posted.headers['location']
