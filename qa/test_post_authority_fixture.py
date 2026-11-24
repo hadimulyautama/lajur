@@ -2,11 +2,26 @@
 import ast
 from pathlib import Path
 import unittest
+from uuid import uuid4
+from canonical_post_authority_fixture import _binding_matches
 
 ROOT = Path(__file__).resolve().parent
 
 
 class AuthorityFixtureContract(unittest.TestCase):
+    def test_uuid_representation_and_bound_identity(self):
+        actor, company, other = uuid4(), uuid4(), uuid4()
+        row = (actor, company, 'fixture_post_a', 123, True)
+        self.assertTrue(_binding_matches(row, actor, str(company), 'fixture_post_a', 123))
+        self.assertTrue(_binding_matches(row, str(actor), company, 'fixture_post_a', 123))
+        self.assertFalse(_binding_matches(row, other, company, 'fixture_post_a', 123))
+        self.assertFalse(_binding_matches(row, actor, other, 'fixture_post_a', 123))
+        self.assertFalse(_binding_matches(row, actor, company, 'fixture_post_b', 123))
+        self.assertFalse(_binding_matches(row, actor, company, 'fixture_post_a', 124))
+        self.assertFalse(_binding_matches((actor, company, 'fixture_post_a', 123, 1), actor, company, 'fixture_post_a', 123))
+        self.assertFalse(_binding_matches((actor, str(company), 'fixture_post_a', 123, True), actor, company, 'fixture_post_a', 123))
+        self.assertFalse(_binding_matches(row, actor, 'invalid', 'fixture_post_a', 123))
+
     def test_writer_hold_is_retained(self):
         source = (ROOT / 'post_writer_held.sql').read_text()
         self.assertIn("RAISE EXCEPTION 'manual writer awaiting authority and ACL acceptance'", source)
