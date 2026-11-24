@@ -19,6 +19,7 @@ ROOT = Path(__file__).resolve().parents[1] / 'migrations'
 sys.path.insert(0, str(ROOT.parent))
 from app.migrasi import terapkan, terapkan_jurnal
 from app.sandi import buat as buat_sandi
+from app.konfigurasi import database
 
 
 def denied(connection, query, args=()):
@@ -97,7 +98,28 @@ def http_staff_flow(company_a, company_b):
             assert client.get('/buku-besar').status_code == 404
 
 
+def check_existing_database_scope():
+    base = dict(LAJUR_DB_HOST='fixture.railway.internal', LAJUR_DB_NAME='postgres',
+                LAJUR_DB_USER='lajur_ci_identity', LAJUR_DB_PASSWORD='fixture-only',
+                LAJUR_DB_CA='/tmp/fixture-ca',
+                RAILWAY_PROJECT_ID='5518c07b-e1c9-4876-ae5c-89ac304ca476',
+                RAILWAY_ENVIRONMENT_ID='d88245f4-e0cc-4040-83ea-4ea6406ff50b',
+                LAJUR_DB_SERVICE_ID='83038144-9a2f-47f7-9644-7346cea62ea6')
+    assert database(base).nama == 'postgres'
+    for field in ('RAILWAY_PROJECT_ID','RAILWAY_ENVIRONMENT_ID','LAJUR_DB_SERVICE_ID'):
+        bad = dict(base); bad[field] = 'wrong'
+        try: database(bad)
+        except ValueError: pass
+        else: raise AssertionError('wrong dedicated database scope accepted')
+    bad = dict(base, LAJUR_DB_USER='postgres')
+    try: database(bad)
+    except ValueError: pass
+    else: raise AssertionError('superuser name accepted')
+    print('PASS existing dedicated database configuration scope', flush=True)
+
+
 def main():
+    check_existing_database_scope()
     for change in ({'host':'wrong.railway.internal'}, {'sslmode':'disable'}):
         config = dict(CONFIG); config.update(change)
         try:
