@@ -71,7 +71,7 @@ def read_form(form):
     values.update(tipe=list(dict.fromkeys(form.getlist('tipe'))), grup=str(form.get('grup','')),
                   status=str(form.get('status','aktif')))
     detail = {key:str(form.get(key,'')) for key,_,_,_ in TUNGGAL}
-    for key in ('akun_utang','akun_piutang','pajak'):
+    for key in ('akun_utang','akun_piutang','pajak','foto'):
         detail[key] = str(form.get(key,''))
     for group,_,fields in BERULANG:
         lists = [form.getlist(group+'_'+key) for key,_,_,_ in fields]
@@ -83,6 +83,7 @@ def read_form(form):
 
 
 def validate_detail(values):
+    photo_pixels(values['detail']['foto'])
     from datetime import date, time
     from decimal import Decimal
     detail = values['detail']
@@ -121,3 +122,39 @@ def validate_detail(values):
                     value=row[key]
                     if value and (not re.fullmatch(r'-?[0-9]{1,3}(?:\.[0-9]+)?',value) or abs(Decimal(value))>limit):
                         raise IsianTidakValid(f'Periksa {key} alamat pengiriman.')
+
+
+PHOTO_SIDE = 96
+
+
+def photo_pixels(encoded):
+    import base64
+    import binascii
+    if not encoded:
+        return b''
+    if len(encoded)!=PHOTO_SIDE*PHOTO_SIDE*4:
+        raise IsianTidakValid('Format foto kontak tidak valid.')
+    try:
+        decoded=base64.b64decode(encoded,validate=True)
+        if len(decoded)!=PHOTO_SIDE*PHOTO_SIDE*3:
+            raise IsianTidakValid('Format foto kontak tidak valid.')
+        return decoded
+    except (ValueError,binascii.Error):
+        raise IsianTidakValid('Format foto kontak tidak valid.') from None
+
+
+def photo_url(encoded):
+    """Encode a fixed RGB thumbnail. Source files and their metadata are never stored."""
+    import base64
+    import struct
+    import zlib
+    pixels=photo_pixels(encoded)
+    if not pixels:
+        return ''
+    def chunk(kind, data):
+        return struct.pack('!I',len(data))+kind+data+struct.pack('!I',zlib.crc32(kind+data))
+    stride=PHOTO_SIDE*3
+    scans=b''.join(b'\x00'+pixels[i:i+stride] for i in range(0,len(pixels),stride))
+    png=(b'\x89PNG\r\n\x1a\n'+chunk(b'IHDR',struct.pack('!2I5B',PHOTO_SIDE,PHOTO_SIDE,8,2,0,0,0))
+         +chunk(b'IDAT',zlib.compress(scans))+chunk(b'IEND',b''))
+    return 'data:image/png;base64,'+base64.b64encode(png).decode('ascii')

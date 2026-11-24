@@ -5,7 +5,7 @@ from uuid import UUID, uuid4
 
 import psycopg
 from psycopg.types.json import Jsonb
-from fastapi import APIRouter, Depends, HTTPException, Request
+from fastapi import APIRouter, Depends, Form, HTTPException, Request
 from fastapi.responses import RedirectResponse
 
 from . import kontak as k, web
@@ -49,7 +49,7 @@ def listing(q, tipe, status, page, rows=None):
             if n>=1 and (n<page or len(rows)>50):
                 href = urlencode(dict(q=q,tipe=tipe,status=status,page=n))
                 nav += f'<a href="/kontak?{escape(href)}">{label}</a> '
-    return ('<p><a class="action" href="/kontak/baru">Tambah kontak</a></p><section class="panel">'
+    return ('<p><a class="action" href="/kontak/baru">Tambah kontak</a> · <a href="/kontak/grup">Kelola grup</a></p><section class="panel">'
             + filters+'<div class="table-wrap"><table><caption>Daftar kontak</caption><thead><tr>'
             + ''.join(f'<th scope="col">{col}</th>' for col in HEADERS)
             + '</tr></thead><tbody>'+body+'</tbody></table></div>'+nav+'</section>')
@@ -111,15 +111,55 @@ document.addEventListener('click',function(e){
 </script>"""
 
 
+def photo(encoded):
+    try:
+        url=k.photo_url(encoded)
+    except k.IsianTidakValid:
+        url=encoded=''
+    preview=('<img width="96" height="96" alt="Foto kontak" src="'+url+'">' if url else '')
+    return ('<fieldset class="wide" data-photo><legend>Foto kontak</legend>'+preview
+            +'<label>Pilih foto (JPG atau PNG)<input type="file" accept="image/png,image/jpeg" data-file></label>'
+            +'<input type="hidden" name="foto" value="'+escape(encoded)+'">'
+            +'<button type="button" data-clear>Hapus foto</button><span role="status"></span></fieldset>')
+
+
+PHOTO_JS = """<script>
+document.querySelectorAll('form [data-photo]').forEach(box=>{
+  const file=box.querySelector('[data-file]'), field=box.querySelector('[name=foto]'), note=box.querySelector('[role=status]');
+  let pending=0;
+  file.onchange=async()=>{
+    const item=file.files[0]; if(!item)return;
+    const ticket=++pending; file.setCustomValidity('Tunggu foto selesai diproses.');
+    try{
+      if(item.size>5*1024*1024||!['image/png','image/jpeg'].includes(item.type))throw Error();
+      const bmp=await createImageBitmap(item);
+      if(ticket!==pending){bmp.close();return}
+      const c=document.createElement('canvas'); c.width=c.height=96;
+      const ctx=c.getContext('2d'); ctx.fillStyle='white';ctx.fillRect(0,0,96,96);
+      const scale=96/Math.max(bmp.width,bmp.height), w=bmp.width*scale, h=bmp.height*scale;
+      ctx.drawImage(bmp,(96-w)/2,(96-h)/2,w,h);bmp.close();
+      const rgba=ctx.getImageData(0,0,96,96).data, rgb=new Uint8Array(96*96*3);
+      for(let i=0,j=0;i<rgba.length;i+=4){rgb[j++]=rgba[i];rgb[j++]=rgba[i+1];rgb[j++]=rgba[i+2]}
+      field.value=btoa(String.fromCharCode(...rgb));file.setCustomValidity('');
+      let img=box.querySelector('img'); if(!img){img=document.createElement('img');img.alt='Foto kontak';img.width=img.height=96;box.prepend(img)}
+      img.src=c.toDataURL('image/png'); note.textContent='Foto siap disimpan.';
+    }catch(e){if(ticket===pending){file.setCustomValidity('Gunakan foto JPG atau PNG hingga 5 MB.');file.reportValidity()}}
+  };
+  box.querySelector('[data-clear]').onclick=()=>{++pending;field.value='';file.value='';file.setCustomValidity('');
+    box.querySelector('img')?.remove();note.textContent='Foto akan dihapus saat kontak disimpan.'};
+});
+</script>"""
+
+
 def form(session,csrf,ident,revision,values,*,accounts=(),groups=(),loading=False,error=''):
     detail=values.get('detail',{})
     checkbox=''.join('<label><input type="checkbox" name="tipe" value="'+key+'"'
                      +(' checked' if key in values.get('tipe',[]) else '')+'> '+label+'</label>' for key,label in k.TIPE.items())
     group=field('grup','Grup kontak','text',100,values.get('grup',''),'list="grup-kontak"')
-    group+='<datalist id="grup-kontak">'+''.join('<option value="'+escape(name)+'"></option>' for name, in groups)+'</datalist>'
+    group+=('<datalist>' if loading else '<datalist id="grup-kontak">')+''.join('<option value="'+escape(name)+'"></option>' for name, in groups)+'</datalist>'
     basic=(''.join(field(key,label,{'email':'email','telepon':'tel'}.get(key,'text'),limit,
                          values.get(key,''),'required' if key=='nama' else '') for key,label,limit in k.BIDANG if key!='alamat')
-           + group+fields(k.PROFIL,detail))
+           + group+fields(k.PROFIL,detail)+photo(detail.get('foto','')))
     mapping=''
     for key,label,kind in (('akun_utang','Akun utang','liabilitas'),('akun_piutang','Akun piutang','aset')):
         items=[('','Belum ditetapkan')]+[(code,code+' · '+name) for code,name,cat in accounts if cat==kind]
@@ -141,7 +181,7 @@ def form(session,csrf,ident,revision,values,*,accounts=(),groups=(),loading=Fals
             +section('Identitas pajak dan legalitas',fields(k.PAJAK,detail))+section('Jam operasional',fields(k.JAM,detail))
             +''.join(repeat(group,title,spec,detail.get(group,[])) for group,title,spec in k.BERULANG)
             +section('Pemetaan akun',mapping)+section('Informasi tambahan',fields(k.LAIN,detail))
-            +'<button>Simpan kontak</button></fieldset></form>'+('' if loading else REPEAT_JS))
+            +'<button>Simpan kontak</button></fieldset></form>'+('' if loading else REPEAT_JS+PHOTO_JS))
 
 
 def choices(conn):
@@ -158,6 +198,60 @@ def baru(request: Request):
         with web._principal(session,read_snapshot=True) as conn: accounts,groups=choices(conn)
         return form(session,csrf,ident,0,{},accounts=accounts,groups=groups)
     return web._stream_page('Tambah kontak',session,request,load,form(session,csrf,ident,0,{},loading=True))
+
+
+def group_form(session,csrf,ident,old='',initial='',count=None):
+    hidden=web._hidden(csrf)+web._company_hidden(session)+f'<input type="hidden" name="lama" value="{escape(old)}">'
+    action='/kontak/grup/'+str(ident)
+    output=(f'<form method="post" action="{action}">'+hidden
+            +field('nama','Nama grup','text',100,initial,'required')
+            +'<button name="aksi" value="'+('ubah' if old else 'tambah')+'">'+('Ubah nama' if old else 'Tambah grup')+'</button></form>')
+    if count==0:
+        output+=(f'<details><summary>Hapus grup kosong</summary><form method="post" action="{action}">'+hidden
+                 +'<p>Grup ini akan dihapus.</p><button name="aksi" value="hapus">Konfirmasi hapus grup</button></form></details>')
+    return output
+
+
+@router.get('/kontak/grup')
+def daftar_grup(request: Request):
+    session=_session(request)
+    csrf=request.cookies.get('lajur_csrf','')
+    new=group_form(session,csrf,uuid4())
+    def layout(body):
+        return ('<p><a href="/kontak">Kembali ke kontak</a></p><section class="panel"><h2>Tambah grup</h2>'+new
+                +'</section><section class="panel"><div class="table-wrap"><table><thead><tr>'
+                +'<th>Grup</th><th>Jumlah kontak</th><th>Kelola</th></tr></thead><tbody>'+body+'</tbody></table></div></section>')
+    def load():
+        with web._principal(session,read_snapshot=True) as conn:
+            rows=conn.execute("""SELECT g.id,g.nama,count(c.id) FROM lajur.grup_kontak g LEFT JOIN lajur.kontak c
+                ON (g.perusahaan_id,g.id)=(c.perusahaan_id,c.grup_id) GROUP BY g.id,g.perusahaan_id,g.nama ORDER BY lower(g.nama)""").fetchall()
+        return layout(''.join(f'<tr><td>{escape(name)}</td><td>{count}</td><td><details><summary>Kelola {escape(name)}</summary>'
+                              +group_form(session,csrf,ident,name,name,count)+'</details></td></tr>' for ident,name,count in rows)
+                      or '<tr><td colspan="3">Belum ada grup.</td></tr>')
+    return web._stream_page('Grup kontak',session,request,load,layout(''))
+
+
+@router.post('/kontak/grup/{ident}')
+def simpan_grup(request: Request,ident: UUID,company: UUID=Form(...),csrf: str=Form(...),
+                aksi: str=Form(...),nama: str=Form(''),lama: str=Form('')):
+    session=_session(request)
+    web._csrf(request,session,csrf)
+    web._check_company(session,company)
+    try:
+        with web._principal(session) as conn:
+            if aksi not in ('tambah','ubah','hapus') or (aksi!='hapus' and
+                    (not nama.strip() or len(nama)>100 or any(ord(c)<32 for c in nama))):
+                raise k.IsianTidakValid('Masukkan nama grup yang valid.')
+            conn.execute('SELECT lajur.kelola_grup_kontak(%s,%s,%s,%s)',(ident,aksi,lama,nama))
+    except psycopg.errors.NoDataFound:
+        raise HTTPException(404,'Grup tidak tersedia.') from None
+    except (k.IsianTidakValid,psycopg.errors.UniqueViolation,psycopg.errors.ForeignKeyViolation,psycopg.errors.TooManyRows):
+        body=('<p role="alert">Periksa nama terbaru dan keunikannya. Hanya grup tanpa anggota yang dapat dihapus.</p>'
+              +group_form(session,csrf,ident,lama,nama)+'<p><a href="/kontak/grup">Kembali ke grup</a></p>')
+        response=web._page('Periksa grup',body,session)
+        response.status_code=409
+        return response
+    return RedirectResponse('/kontak/grup',status_code=303)
 
 
 @router.get('/kontak/{ident}')
@@ -220,4 +314,3 @@ def simpan(request: Request, ident: UUID, data=Depends(posted_form)):
         response.status_code=status
         return response
     return RedirectResponse(f'/kontak/{ident}',status_code=303)
-

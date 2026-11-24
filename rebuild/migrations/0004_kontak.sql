@@ -9,7 +9,7 @@ ALTER TABLE lajur.grup_kontak ENABLE ROW LEVEL SECURITY;
 ALTER TABLE lajur.grup_kontak FORCE ROW LEVEL SECURITY;
 CREATE POLICY grup_scope ON lajur.grup_kontak USING
     (perusahaan_id=(SELECT perusahaan_id FROM lajur.konteks()))
-    WITH CHECK ((dibuat_oleh,perusahaan_id) IN (SELECT * FROM lajur.konteks()));
+    WITH CHECK (perusahaan_id=(SELECT perusahaan_id FROM lajur.konteks()));
 CREATE TABLE lajur.kontak (
     perusahaan_id uuid NOT NULL REFERENCES lajur.perusahaan(id),
     id uuid NOT NULL,
@@ -103,3 +103,49 @@ GRANT EXECUTE ON FUNCTION lajur.simpan_kontak(uuid,integer,text[],text,text,text
 GRANT SELECT ON lajur.kontak,lajur.grup_kontak TO lajur_pilot_a,lajur_pilot_b;
 CREATE UNIQUE INDEX nomor_kontak ON lajur.kontak(perusahaan_id,lower(detail->>'nomor'))
     WHERE coalesce(detail->>'nomor','')<>'';
+
+CREATE TABLE lajur.audit_grup_kontak (
+    perusahaan_id uuid NOT NULL, grup_id uuid NOT NULL, pengguna_id uuid NOT NULL,
+    waktu timestamptz NOT NULL DEFAULT clock_timestamp(), tindakan text NOT NULL,
+    nama_lama text, nama_baru text
+);
+ALTER TABLE lajur.audit_grup_kontak ENABLE ROW LEVEL SECURITY;
+ALTER TABLE lajur.audit_grup_kontak FORCE ROW LEVEL SECURITY;
+CREATE POLICY catat_grup ON lajur.audit_grup_kontak FOR INSERT WITH CHECK
+    ((pengguna_id,perusahaan_id) IN (SELECT * FROM lajur.konteks()));
+CREATE FUNCTION lajur.catat_grup_kontak() RETURNS trigger LANGUAGE plpgsql
+    SECURITY DEFINER SET search_path=pg_catalog AS $$
+BEGIN
+    INSERT INTO lajur.audit_grup_kontak(perusahaan_id,grup_id,pengguna_id,tindakan,nama_lama,nama_baru)
+    SELECT perusahaan_id,coalesce(NEW.id,OLD.id),pengguna_id,TG_OP,OLD.nama,NEW.nama FROM lajur.konteks();
+    RETURN NULL;
+END $$;
+REVOKE ALL ON FUNCTION lajur.catat_grup_kontak() FROM PUBLIC;
+CREATE TRIGGER audit_grup AFTER INSERT OR UPDATE OR DELETE ON lajur.grup_kontak
+    FOR EACH ROW EXECUTE FUNCTION lajur.catat_grup_kontak();
+
+CREATE FUNCTION lajur.kelola_grup_kontak(p_id uuid,p_aksi text,p_lama text,p_baru text)
+RETURNS void LANGUAGE plpgsql SECURITY DEFINER SET search_path=pg_catalog AS $$
+DECLARE actor uuid; tenant uuid; nama_sekarang text;
+BEGIN
+    PERFORM pg_advisory_xact_lock_shared(714602983771::bigint);
+    SELECT pengguna_id,perusahaan_id INTO STRICT actor,tenant FROM lajur.konteks();
+    IF p_aksi='tambah' THEN
+        INSERT INTO lajur.grup_kontak(perusahaan_id,id,nama,dibuat_oleh) VALUES(tenant,p_id,btrim(p_baru),actor)
+            ON CONFLICT(perusahaan_id,id) DO NOTHING;
+        IF FOUND THEN RETURN; END IF;
+    END IF;
+    SELECT nama INTO STRICT nama_sekarang FROM lajur.grup_kontak WHERE perusahaan_id=tenant AND id=p_id FOR UPDATE;
+    IF p_aksi IN ('tambah','ubah') AND nama_sekarang=btrim(p_baru) THEN RETURN; END IF;
+    IF nama_sekarang IS DISTINCT FROM p_lama THEN
+        RAISE EXCEPTION USING ERRCODE='P0003', MESSAGE='Grup telah berubah';
+    END IF;
+    IF p_aksi='ubah' THEN
+        UPDATE lajur.grup_kontak SET nama=btrim(p_baru) WHERE perusahaan_id=tenant AND id=p_id;
+    ELSIF p_aksi='hapus' THEN
+        DELETE FROM lajur.grup_kontak WHERE perusahaan_id=tenant AND id=p_id;
+    ELSE RAISE EXCEPTION USING ERRCODE='22023', MESSAGE='Aksi grup tidak valid';
+    END IF;
+END $$;
+REVOKE ALL ON FUNCTION lajur.kelola_grup_kontak(uuid,text,text,text) FROM PUBLIC;
+GRANT EXECUTE ON FUNCTION lajur.kelola_grup_kontak(uuid,text,text,text) TO lajur_pilot_a,lajur_pilot_b;

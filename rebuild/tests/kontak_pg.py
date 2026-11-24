@@ -2,8 +2,7 @@
 import json
 import os
 import re
-import sys
-from pathlib import Path
+from base64 import b64decode, b64encode
 from urllib.parse import urlsplit
 from unittest.mock import patch
 from uuid import UUID, uuid4
@@ -11,7 +10,7 @@ from uuid import UUID, uuid4
 import psycopg
 from fastapi.testclient import TestClient
 from playwright.sync_api import sync_playwright
-from app import db
+from app import db, kontak
 from app.main import app
 
 if os.environ.get('GITHUB_ACTIONS')!='true' or os.environ.get('LAJUR_CI_FIXTURE')!='synthetic-only':
@@ -68,7 +67,12 @@ def browser_checks(selected):
             page=context.new_page()
             page.goto(origin+'/kontak/baru')
             page.locator('input[name=nama]:visible').fill('Contoh layar '+str(width))
-            page.get_by_label('Pelanggan',exact=True).check()
+            page.get_by_role('checkbox',name='Pelanggan',exact=True).check()
+            sample=kontak.photo_url(b64encode(bytes([30,60,90])*96*96).decode()).split(',',1)[1]
+            page.locator('input[type=file]:visible').set_input_files(
+                {'name':'synthetic.png','mimeType':'image/png','buffer':b64decode(sample)})
+            page.get_by_text('Foto siap disimpan.',exact=True).wait_for()
+
             section=page.locator('details:visible').filter(has=page.locator('summary',has_text='Rekening bank'))
             section.locator('summary').press('Enter')
             section.get_by_role('button',name='Tambah rekening bank').press('Enter')
@@ -80,6 +84,7 @@ def browser_checks(selected):
             page.get_by_role('button',name='Simpan kontak').press('Enter')
             page.get_by_role('heading',name='Detail kontak').wait_for()
             assert page.locator('input[name=nama]:visible').input_value()=='Contoh layar '+str(width)
+            assert page.get_by_role('img',name='Foto kontak').get_attribute('src').startswith('data:image/png;base64,')
             page.get_by_role('link',name='Kembali ke kontak').click()
             page.get_by_role('link',name='Contoh layar '+str(width)).wait_for()
             assert page.evaluate('document.documentElement.scrollWidth <= innerWidth')
@@ -142,6 +147,16 @@ def main():
         admin.execute('GRANT UPDATE ON lajur.kontak TO lajur_pilot_a')
         try: assert a.get('/health').status_code==503
         finally: admin.execute('REVOKE UPDATE ON lajur.kontak FROM lajur_pilot_a')
+        grup_id=admin.execute("SELECT id FROM lajur.grup_kontak WHERE perusahaan_id=%s AND nama='Mitra uji'",(ca,)).fetchone()[0]
+        grup_url='/kontak/grup/'+str(grup_id)
+        gp=dict(company=ca,csrf=a.cookies['lajur_csrf'],lama='Mitra uji',nama='Mitra aktif',aksi='ubah')
+        assert post(a,grup_url,gp).status_code==303
+        assert 'Mitra aktif' in a.get(url).text and 'Mitra aktif' not in b.get('/kontak/grup').text
+        assert post(a,grup_url,dict(gp,lama='Mitra aktif',aksi='hapus')).status_code==409
+        empty='/kontak/grup/'+str(uuid4())
+        assert post(a,empty,dict(gp,lama='',nama='Grup kosong',aksi='tambah')).status_code==303
+        assert post(a,empty,dict(gp,lama='Grup kosong',aksi='hapus')).status_code==303
+        assert post(b,grup_url,dict(gp,company=cb,csrf=b.cookies['lajur_csrf'])).status_code==404
         browser_checks(a)
         assert ledger_snapshot(admin)==before
         print('PASS contact profiles, audit, replay, stale edit/company, viewer, isolation, mapping, archive, no ledger entries')
