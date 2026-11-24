@@ -2,18 +2,23 @@
 import os
 from pathlib import Path
 from uuid import uuid4
+import json
+import re
 import sys
+from unittest.mock import patch
 
 import psycopg
 from psycopg.types.json import Jsonb
 
 if os.environ.get('GITHUB_ACTIONS') != 'true' or os.environ.get('LAJUR_CI_FIXTURE') != 'synthetic-only':
     raise SystemExit('CI fixture only')
-CONFIG = dict(host='127.0.0.1', port=5432, dbname='postgres',
-              user='postgres', password=os.environ.get('LAJUR_CI_PG_PASSWORD', ''), connect_timeout=3)
+CONFIG = dict(host='fixture.railway.internal', hostaddr='127.0.0.1', port=5432, dbname='lajur_ci',
+              user='postgres', password=os.environ.get('LAJUR_CI_PG_PASSWORD', ''), connect_timeout=3,
+              sslmode='verify-full', sslrootcert=os.environ.get('LAJUR_CI_CA', ''))
 ROOT = Path(__file__).resolve().parents[1] / 'migrations'
 sys.path.insert(0, str(ROOT.parent))
 from app.migrasi import terapkan, terapkan_jurnal
+from app.sandi import buat as buat_sandi
 
 
 def denied(connection, query, args=()):
@@ -24,15 +29,90 @@ def denied(connection, query, args=()):
     raise AssertionError('operation unexpectedly permitted')
 
 
+
+def http_staff_flow(company_a, company_b):
+    """In-process HTTP; connection to PostgreSQL is real TLS verify-full."""
+    from fastapi.testclient import TestClient
+    from app.main import app
+    from app import db
+    host = 'lajur-ci.up.railway.app'
+    origin = 'https://'+host
+    settings = dict(LAJUR_PUBLIC_HOST=host, LAJUR_CSRF_SECRET='ci-csrf-'+('x'*40),
+                    LAJUR_DB_HOST='fixture.railway.internal', LAJUR_DB_NAME='lajur_ci',
+                    LAJUR_DB_USER='lajur_ci_identity', LAJUR_DB_PASSWORD='ci-only-not-a-secret',
+                    LAJUR_DB_CA=os.environ['LAJUR_CI_CA'], LAJUR_POSTING_ENABLED='1',
+                    LAJUR_ROLE_PASSWORDS_JSON=json.dumps({'lajur_ci_a':'ci-only-not-a-secret',
+                                                           'lajur_ci_b':'ci-only-not-a-secret'}))
+    real_connect = psycopg.connect
+    def connect_fixture(**kwargs):
+        kwargs['hostaddr'] = '127.0.0.1'
+        return real_connect(**kwargs)
+    def sign_in(client, email, company):
+        assert client.get('/login').status_code == 200
+        token = client.cookies.get('lajur_login_csrf')
+        response = client.post('/login', data={'email':email,'password':'ci-user-password-only','csrf':token},
+                               headers={'Origin':origin},follow_redirects=False)
+        assert response.status_code == 303
+        csrf = client.cookies.get('lajur_csrf')
+        response = client.post('/perusahaan',data={'company':str(company),'csrf':csrf},
+                               headers={'Origin':origin},follow_redirects=False)
+        assert response.status_code == 303
+        return csrf
+    with patch.dict(os.environ,settings,clear=False), patch.object(db.psycopg,'connect',side_effect=connect_fixture):
+        client=TestClient(app,base_url=origin)
+        assert client.get('/health').status_code == 200
+        csrf=sign_in(client,'a@fixture.invalid',company_a)
+        response=client.post('/draf',data={'description':'Draf web A','debit_account':'100',
+                                           'credit_account':'500','amount':'125000','csrf':csrf},
+                             headers={'Origin':origin},follow_redirects=False)
+        assert response.status_code == 303
+        draft_url=response.headers['location']
+        detail=client.get(draft_url)
+        assert detail.status_code == 200 and 'Draf web A' in detail.text
+        match=re.search(r'name="request_key" value="([0-9a-f-]+)"',detail.text)
+        assert match is not None
+        payload={'revision':'1','posting_date':'2026-11-24','request_key':match.group(1),'csrf':csrf}
+        posted=client.post(draft_url+'/posting',data=payload,headers={'Origin':origin},follow_redirects=False)
+        assert posted.status_code == 303
+        journal_url=posted.headers['location']
+        assert client.get(journal_url).status_code == 200
+        replay=client.post(draft_url+'/posting',data=payload,headers={'Origin':origin},follow_redirects=False)
+        assert replay.status_code == 303 and replay.headers['location'] == journal_url
+        assert client.get('/buku-besar').status_code == 200
+        assert client.post('/logout',data={'csrf':csrf},headers={'Origin':origin},follow_redirects=False).status_code == 303
+        again=TestClient(app,base_url=origin);sign_in(again,'a@fixture.invalid',company_a)
+        assert again.get(journal_url).status_code == 200
+        assert 'Sudah diposting' in again.get(draft_url).text
+        other=TestClient(app,base_url=origin);other_csrf=sign_in(other,'b@fixture.invalid',company_b)
+        assert other.get(journal_url).status_code == 404
+        other_payload=dict(payload, csrf=other_csrf)
+        assert other.post(draft_url+'/posting',data=other_payload,headers={'Origin':origin}).status_code == 409
+        viewer=TestClient(app,base_url=origin);viewer_csrf=sign_in(viewer,'v@fixture.invalid',company_a)
+        assert viewer.get('/draf').status_code == 403
+        viewer_payload=dict(payload, csrf=viewer_csrf)
+        assert viewer.post(draft_url+'/posting',data=viewer_payload,headers={'Origin':origin}).status_code == 403
+        assert again.post(draft_url+'/posting',data=dict(payload,csrf='bad'),headers={'Origin':origin}).status_code == 403
+        with patch.dict(os.environ,{'LAJUR_POSTING_ENABLED':'0'}):
+            assert client.post(draft_url+'/posting').status_code == 404
+            assert client.get('/buku-besar').status_code == 404
+
+
 def main():
+    for change in ({'host':'wrong.railway.internal'}, {'sslmode':'disable'}):
+        config = dict(CONFIG); config.update(change)
+        try:
+            with psycopg.connect(**config): pass
+        except psycopg.OperationalError: pass
+        else: raise AssertionError('fixture accepted insecure database connection')
     with psycopg.connect(**CONFIG, autocommit=True) as admin:
+        assert admin.pgconn.ssl_in_use
         identity = admin.execute("SELECT current_database(), current_user, current_setting('server_version_num')").fetchone()
-        if identity != ('postgres', 'postgres', '180007'):
+        if identity != ('lajur_ci', 'postgres', '180007'):
             raise ValueError('fixture target mismatch')
-        for role in ('lajur_ci_owner','lajur_ci_a','lajur_ci_b','lajur_ci_viewer'):
+        for role in ('lajur_ci_owner','lajur_ci_a','lajur_ci_b','lajur_ci_viewer','lajur_ci_identity'):
             attrs = 'NOLOGIN' if role.endswith('owner') else "LOGIN PASSWORD 'ci-only-not-a-secret'"
             admin.execute('CREATE ROLE '+role+' '+attrs+' NOINHERIT NOSUPERUSER NOCREATEDB NOCREATEROLE NOREPLICATION NOBYPASSRLS')
-        admin.execute('GRANT CREATE ON DATABASE postgres TO lajur_ci_owner')
+        admin.execute('GRANT CREATE ON DATABASE lajur_ci TO lajur_ci_owner')
         admin.execute('SET ROLE lajur_ci_owner')
         first, second, third = [(ROOT/name).read_bytes() for name in ('0001_draf.sql','0002_sesi_rekening.sql','0003_jurnal.sql')]
         assert terapkan(admin, first, second) is True
@@ -45,13 +125,16 @@ def main():
         company_a, company_b, actor_a, actor_b, viewer = [uuid4() for _ in range(5)]
         admin.execute('INSERT INTO lajur.perusahaan(id,nama) VALUES (%s,%s),(%s,%s)',
                       (company_a,'Contoh A',company_b,'Contoh B'))
+        app_hash = buat_sandi('ci-user-password-only')
         admin.execute('INSERT INTO lajur.pengguna(id,email,sandi_hash) VALUES (%s,%s,%s),(%s,%s,%s),(%s,%s,%s)',
-                      (actor_a,'a@fixture.invalid','fixture',actor_b,'b@fixture.invalid','fixture',viewer,'v@fixture.invalid','fixture'))
+                      (actor_a,'a@fixture.invalid',app_hash,actor_b,'b@fixture.invalid',app_hash,viewer,'v@fixture.invalid',app_hash))
         admin.execute('INSERT INTO lajur.keanggotaan VALUES (%s,%s,%s,true),(%s,%s,%s,true),(%s,%s,%s,true)',
                       (actor_a,company_a,'admin',actor_b,company_b,'admin',viewer,company_a,'viewer'))
         for name, actor, company in (('lajur_ci_a',actor_a,company_a),('lajur_ci_b',actor_b,company_b),('lajur_ci_viewer',viewer,company_a)):
             admin.execute('INSERT INTO lajur.prinsipal SELECT rolname,oid,%s,%s FROM pg_catalog.pg_roles WHERE rolname=%s', (actor,company,name))
-        admin.execute('GRANT USAGE ON SCHEMA lajur TO lajur_ci_a,lajur_ci_b,lajur_ci_viewer')
+        admin.execute('GRANT USAGE ON SCHEMA lajur TO lajur_ci_a,lajur_ci_b,lajur_ci_viewer,lajur_ci_identity')
+        admin.execute('GRANT SELECT ON lajur.pengguna,lajur.perusahaan,lajur.keanggotaan,lajur.prinsipal TO lajur_ci_identity')
+        admin.execute('GRANT SELECT,INSERT,UPDATE,DELETE ON lajur.sesi,lajur.percobaan_login TO lajur_ci_identity')
         admin.execute('GRANT EXECUTE ON FUNCTION lajur.konteks() TO lajur_ci_a,lajur_ci_b,lajur_ci_viewer')
         admin.execute('GRANT EXECUTE ON FUNCTION lajur.posting_draf(uuid,integer,date,uuid) TO lajur_ci_a,lajur_ci_b,lajur_ci_viewer')
         admin.execute('GRANT SELECT ON lajur.draf,lajur.rekening,lajur.jurnal,lajur.baris_jurnal TO lajur_ci_a,lajur_ci_b,lajur_ci_viewer')
@@ -112,7 +195,13 @@ def main():
             denied(a,'SELECT lajur.posting_draf(%s,%s,%s,%s)',(rollback_draft,1,'2026-11-24',uuid4()))
             assert a.execute('SELECT count(*) FROM lajur.jurnal WHERE draf_id=%s',(rollback_draft,)).fetchone() == (0,)
             assert admin.execute('SELECT count(*) FROM lajur.audit_posting').fetchone() == (1,)
+        admin.execute('SET ROLE lajur_ci_owner')
+        admin.execute('DROP TRIGGER fixture_audit_fail ON lajur.audit_posting')
+        admin.execute('DROP FUNCTION lajur.fixture_audit_fail()')
+        admin.execute('RESET ROLE')
+        http_staff_flow(company_a, company_b)
     print('PASS scoped posting, balanced ledger, replay, isolation and audit rollback', flush=True)
+    print('PASS staff HTTP login, draft, posting, replay and tenant isolation over PostgreSQL TLS', flush=True)
 
 
 if __name__ == '__main__':

@@ -14,19 +14,34 @@ jobs:
         env:
           POSTGRES_USER: postgres
           POSTGRES_PASSWORD: ci-only-${{ github.run_id }}-${{ github.run_attempt }}
-          POSTGRES_DB: postgres
-        ports: ['5432:5432']
+          POSTGRES_DB: lajur_ci
+        ports: ['127.0.0.1:5432:5432']
         options: >-
-          --health-cmd "pg_isready -U postgres -d postgres"
+          --health-cmd "pg_isready -U postgres -d lajur_ci"
           --health-interval 5s --health-timeout 5s --health-retries 12
     steps:
       - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
       - name: Install pinned database driver
         run: |
           python3 -m venv "$RUNNER_TEMP/lajur-ci"
-          "$RUNNER_TEMP/lajur-ci/bin/pip" install 'psycopg[binary]==3.3.6'
+          "$RUNNER_TEMP/lajur-ci/bin/pip" install -r rebuild/requirements.txt httpx==0.28.1
+      - name: Enable synthetic TLS on disposable PostgreSQL
+        env:
+          PG_CONTAINER: ${{ job.services.postgres.id }}
+        run: |
+          docker exec --user postgres "$PG_CONTAINER" sh -ec '
+            umask 077
+            mkdir /tmp/lajur-ci-tls
+            openssl req -x509 -newkey rsa:2048 -nodes -days 1 -subj "/CN=fixture.railway.internal" -addext "basicConstraints=critical,CA:TRUE" -addext "extendedKeyUsage=serverAuth" -addext "subjectAltName=DNS:fixture.railway.internal" -keyout /tmp/lajur-ci-tls/server.key -out /tmp/lajur-ci-tls/server.crt >/dev/null 2>&1
+            printf "\nssl=on\nssl_cert_file=/tmp/lajur-ci-tls/server.crt\nssl_key_file=/tmp/lajur-ci-tls/server.key\n" >> "$PGDATA/postgresql.conf"
+            printf "local all all trust\nhostssl all all 0.0.0.0/0 scram-sha-256\nhostnossl all all 0.0.0.0/0 reject\nhost all all ::/0 reject\n" > "$PGDATA/pg_hba.conf"
+            pg_ctl -D "$PGDATA" reload >/dev/null
+          '
+          docker cp "$PG_CONTAINER:/tmp/lajur-ci-tls/server.crt" "$RUNNER_TEMP/lajur-ci-ca.pem"
+          sleep 2
       - name: Verify journal posting on synthetic PostgreSQL
         env:
           LAJUR_CI_FIXTURE: synthetic-only
           LAJUR_CI_PG_PASSWORD: ci-only-${{ github.run_id }}-${{ github.run_attempt }}
+          LAJUR_CI_CA: ${{ runner.temp }}/lajur-ci-ca.pem
         run: '"$RUNNER_TEMP/lajur-ci/bin/python" -B rebuild/tests/posting_pg.py'

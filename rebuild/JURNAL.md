@@ -1,16 +1,16 @@
-# Jurnal Lajur — kandidat untuk CI
+# Lajur — kandidat jurnal untuk ditinjau
 
-Migrasi `0003_jurnal.sql` menambah periode, jurnal, baris buku besar dan
-audit. Posting menerima draf dan revisi, tanggal, serta kunci permintaan;
-aktor dan perusahaan berasal dari principal PostgreSQL, bukan formulir.
-Database memeriksa akun aktif, periode, keseimbangan dan idempotensi dalam
-satu transaksi. Role web tidak diberi DML langsung atas buku atau audit.
+Satu aplikasi memakai sesi pengguna, pemilihan perusahaan, draf dan jurnal.
+Posting, rincian jurnal dan buku besar dinonaktifkan secara default;
+`LAJUR_POSTING_ENABLED=1` hanya boleh diberikan setelah migrasi, role dan
+readiness diperiksa. Role web tidak mendapat DML langsung pada buku/audit.
 
-`terapkan_jurnal` memeriksa checksum dua migrasi sebelumnya dan menjalankan
-migrasi jurnal secara transaksional. Pengujian di GitHub Actions memakai
-PostgreSQL sekali pakai dengan data sintetis; tidak menyentuh Railway atau
-Kledo. CI mesti lulus sebelum menggabungkan perubahan.
+Migrasi `0003_jurnal.sql` memeriksa perusahaan, akun aktif, periode,
+keseimbangan dan idempotensi dalam satu transaksi. `terapkan_jurnal`
+memverifikasi checksum migrasi sebelumnya. GitHub Actions menguji PostgreSQL
+18.7 dan HTTP secara sintetis; fixture database sekali pakai tidak menyentuh
+Railway, data perusahaan, atau Kledo.
 
-Ini belum membuka endpoint posting, belum menghubungkan data Kledo, dan belum
-membuktikan cutover atau migrasi historis. UI dan integrasi laporan menyusul
-setelah otoritas penyimpanan dan hasil CI diperiksa.
+Belum ada migrasi histori Kledo atau bukti cutover. CI bukan pemeriksaan
+browser atau ingress Railway. Jangan memasang sebelum review, provisioning
+role terbatas, konfigurasi TLS dan tes pada service accounting tersedia.
