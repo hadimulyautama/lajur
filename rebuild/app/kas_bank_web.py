@@ -5,7 +5,7 @@ from uuid import UUID, uuid4
 from fastapi import APIRouter, Form, HTTPException, Request
 from fastapi.responses import RedirectResponse
 
-from . import kas_bank, web
+from . import biaya_nav, biaya_terutang, kas_bank, web
 from .jurnal import JurnalTidakValid
 
 router = APIRouter()
@@ -41,7 +41,6 @@ def _ringkasan(saldo=None, mutasi=None):
         ) or _kosong(5, 'Belum ada mutasi yang diposting.')
     return ('<p class="subtitle">Saldo buku mengikuti susunan kelompok akun 1100 saat ini. '
             'Mutasi berasal dari jurnal yang sudah diposting.</p>'
-            '<p><a class="action" href="/kas-bank/biaya">Catat biaya tunai</a></p>'
             + _tabel('Saldo kas dan bank', ('Kode', 'Rekening', 'Saldo buku'), balances)
             + _tabel('100 mutasi terakhir', ('Tanggal', 'Jurnal', 'Kode akun', 'Masuk', 'Keluar'), movements))
 
@@ -77,7 +76,7 @@ def _form(session, csrf, key, pilihan=None, values=None, error=''):
         note += '<p>Siapkan akun beban dan subakun aktif kelompok Kas dan Bank di <a href="/akun">Daftar Akun</a>.</p>'
     return ('<section class="panel"><p>Pilih rekening yang membayar dan akun beban. '
             'Saldo berubah setelah draf diperiksa dan diposting.</p>' + note
-            + '<form method="post" action="/kas-bank/biaya">' + web._hidden(csrf) + web._company_hidden(session)
+            + '<form method="post" action="/biaya/baru">' + web._hidden(csrf) + web._company_hidden(session)
             + f'<input type="hidden" name="key" value="{key}"><div class="form-grid">'
             + akun('sumber', 'Dibayar dari', 'aset') + akun('beban', 'Akun beban', 'beban')
             + '<label>Jumlah (Rp)<input name="jumlah" inputmode="decimal" required value="'
@@ -87,6 +86,19 @@ def _form(session, csrf, key, pilihan=None, values=None, error=''):
             + f'<p><button{disabled}>Simpan draf biaya</button></p></form></section>')
 
 
+@router.get(biaya_nav.HOME)
+def biaya_home(request: Request, q: str = '', page: int = 1):
+    session = _session(request)
+    if biaya_terutang.enabled():
+        from .biaya_terutang_web import _daftar
+        return _daftar(request, q, page, path=biaya_nav.HOME, session=session)
+    return web._page('Biaya', '<p class="subtitle">Catat pengeluaran perusahaan.</p>'
+                     f'<p><a class="action" href="{biaya_nav.NEW}">Tambah biaya</a></p>'
+                     '<p>Untuk melihat saldo dan mutasi rekening, buka <a href="/kas-bank">Kas &amp; Bank</a>.</p>',
+                     session)
+
+
+@router.get(biaya_nav.NEW)
 @router.get('/kas-bank/biaya')
 def biaya_form(request: Request):
     session = _session(request)
@@ -95,9 +107,11 @@ def biaya_form(request: Request):
         with web._principal(session) as connection:
             pilihan = connection.execute(kas_bank.PILIHAN).fetchall()
         return _form(session, csrf, key, pilihan)
-    return web._stream_page('Catat biaya tunai', session, request, load, _form(session, csrf, key))
+    return web._stream_page('Tambah biaya', session, request, load, _form(session, csrf, key),
+                            fixed=biaya_nav.choice('sekarang', biaya_terutang.enabled()))
 
 
+@router.post(biaya_nav.NEW)
 @router.post('/kas-bank/biaya')
 def biaya_simpan(request: Request, company: UUID = Form(...), csrf: str = Form(...),
                  key: UUID = Form(...), sumber: str = Form(...), beban: str = Form(...),
@@ -112,7 +126,8 @@ def biaya_simpan(request: Request, company: UUID = Form(...), csrf: str = Form(.
         with web._principal(session) as connection:
             pilihan = connection.execute(kas_bank.PILIHAN).fetchall()
         values = dict(sumber=sumber, beban=beban, jumlah=jumlah, keterangan=keterangan)
-        response = web._page('Catat biaya tunai', _form(session, csrf, key, pilihan, values, str(exc)), session)
+        response = web._page('Tambah biaya', biaya_nav.choice('sekarang', biaya_terutang.enabled())
+                             + _form(session, csrf, key, pilihan, values, str(exc)), session)
         response.status_code = 422
         return response
     return RedirectResponse(f'/draf/{ident}', status_code=303)

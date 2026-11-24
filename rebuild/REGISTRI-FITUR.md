@@ -47,6 +47,12 @@ Rujukan untuk memeriksa klasifikasi dan dasar hukum setiap versi. UU HPP memuat 
 
 Untuk metode DPP nilai lain dan besaran tertentu, periksa naskah PMK 11/2025 beserta perubahannya. JDIH mencatat PMK 53/2025 mengubah PMK 11/2025 dan kemudian diubah oleh PMK 1/2026 pada 22 Januari 2026. Pemeriksa perlu mencocokkan pasal dan tanggal kejadian sebelum memakai rujukan pada suatu transaksi. [PMK 11/2025](https://jdih.kemenkeu.go.id/dok/pmk-11-tahun-2025) · [Naskah PMK 53/2025](https://jdih.kemenkeu.go.id/dok/pmk-53-tahun-2025/files) · [Riwayat PMK 1/2026](https://jdih.kemenkeu.go.id/dok/pmk-1-tahun-2026)
 
+### Menu Biaya dan Kas & Bank
+
+Alur yang diamati di akun Kledo dan dikonfirmasi panduan resmi: satu menu Biaya membuka pencatatan pembayaran langsung maupun bayar nanti. Daftar Kledo punya status pembayaran; rekening di Kas & Bank menampilkan saldo dan mutasi dari transaksi yang sudah dicatat. [Pencatatan biaya](https://kledo.com/cara-posting-biaya-expense/) · [Transaksi rekening](https://kledo.com/cara-melihat-transaksi-akun-kas-bank/).
+
+Kandidat Lajur: menu Biaya → Tambah biaya → Bayar sekarang atau Bayar nanti. Tautan pilihan tidak menyimpan apa pun; kedua formulir, hak akses, draf, dan posting menggunakan mekanisme yang sudah ada. Kas & Bank tidak lagi menjadi pintu masuk biaya dan tetap menunjukkan saldo buku dan mutasi dengan tautan jurnal. Daftar pada Biaya masih menampilkan dokumen biaya terutang saja; biaya tunai yang diposting masih berupa jurnal. Satu daftar semua biaya memerlukan identitas dokumen biaya tunai yang eksplisit, bukan mengenali tipe dari awalan keterangan. Rekonsiliasi bank belum termasuk.
+
 ### Biaya Terutang dan laporan pemasok
 
 Admin menyimpan satu biaya pemasok dengan tanggal transaksi, jatuh tempo, keterangan, akun beban dan jumlah rupiah. Draf dapat dibuka kembali dan disunting. Memposting draf mengakui beban dan utang. Setiap pembayaran terpisah mendebit akun utang dokumen asal dan mengkredit rekening Kas, Kas Kecil, atau Bank yang dipilih. Detail memperlihatkan sisa dan tautan jurnal untuk setiap peristiwa. Pembayaran pertama mengunci pilihan koreksi penuh pada rilis ini.
