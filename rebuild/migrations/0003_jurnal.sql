@@ -71,10 +71,10 @@ CREATE POLICY audit_scope ON lajur.audit_posting USING
     WITH CHECK (perusahaan_id=(SELECT perusahaan_id FROM lajur.konteks()));
 
 CREATE FUNCTION lajur.larang_ubah_buku() RETURNS trigger
-LANGUAGE plpgsql SET search_path=pg_catalog AS $
+LANGUAGE plpgsql SET search_path=pg_catalog AS $$
 BEGIN
     RAISE EXCEPTION 'Jurnal dan audit tidak dapat diubah';
-END $;
+END $$;
 REVOKE ALL ON FUNCTION lajur.larang_ubah_buku() FROM PUBLIC;
 CREATE TRIGGER larang_ubah BEFORE UPDATE OR DELETE ON lajur.jurnal
     FOR EACH ROW EXECUTE FUNCTION lajur.larang_ubah_buku();

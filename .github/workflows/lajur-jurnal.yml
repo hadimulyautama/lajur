@@ -1,8 +1,5 @@
 name: Jurnal Lajur
 on:
-  push:
-    branches: [rebuild/jurnal-inti]
-    paths: ['rebuild/**', '.github/workflows/lajur-jurnal.yml']
   pull_request:
     paths: ['rebuild/**', '.github/workflows/lajur-jurnal.yml']
 permissions:
