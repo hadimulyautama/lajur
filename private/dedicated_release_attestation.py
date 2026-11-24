@@ -16,7 +16,7 @@ HEX = re.compile(r'[0-9a-f]{64}\Z')
 ID = re.compile(r'[a-zA-Z0-9][a-zA-Z0-9._-]{0,127}\Z')
 HOST = re.compile(r'[a-z0-9](?:[a-z0-9-]{0,61}[a-z0-9])?\.railway\.internal\Z')
 ANCHOR_KEYS = ('version','project','environment','service','volume_name','volume_id',
-               'image_sha256','target_host','ca_sha256','signer_sha256','openssl_sha256')
+               'image_sha256','target_host','ca_sha256','signer_sha256','config_key_sha256','openssl_sha256')
 RECEIPT_KEYS = ('version','purpose','project','environment','service','deployment',
                 'volume_name','volume_id','mount','image_sha256','public_domains',
                 'tcp_proxies','system_identifier','issued_at','expires_at')
@@ -32,6 +32,8 @@ class VerifiedTarget:
     image_sha256: str
     host: str
     ca_sha256: str
+    config_key_sha256: str
+    openssl_sha256: str
     system_identifier: str
     expires_at: int
     receipt: bytes
@@ -46,7 +48,7 @@ def _validate(anchor, receipt, environment, now):
     for field in ('project','environment','service','volume_name','volume_id'):
         if type(anchor[field]) is not str or not ID.fullmatch(anchor[field]) or receipt[field] != anchor[field]:
             raise ValueError('target attestation unavailable')
-    for field in ('image_sha256','ca_sha256','signer_sha256','openssl_sha256'):
+    for field in ('image_sha256','ca_sha256','signer_sha256','config_key_sha256','openssl_sha256'):
         if type(anchor[field]) is not str or not HEX.fullmatch(anchor[field]):
             raise ValueError('target attestation unavailable')
     if receipt['image_sha256'] != anchor['image_sha256'] or type(anchor['target_host']) is not str or not HOST.fullmatch(anchor['target_host']):
@@ -87,7 +89,8 @@ def load(environment, *, now=None):
         _validate(anchor,receipt,environment,int(time.time()) if now is None else now)
         return VerifiedTarget(anchor['project'],anchor['environment'],anchor['service'],receipt['deployment'],
                               anchor['volume_name'],anchor['volume_id'],anchor['image_sha256'],
-                              anchor['target_host'],anchor['ca_sha256'],receipt['system_identifier'],receipt['expires_at'],raw)
+                              anchor['target_host'],anchor['ca_sha256'],anchor['config_key_sha256'],anchor['openssl_sha256'],
+                              receipt['system_identifier'],receipt['expires_at'],raw)
     except Exception:
         raise ValueError('target attestation unavailable') from None
 
