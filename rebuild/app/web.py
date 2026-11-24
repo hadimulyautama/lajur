@@ -93,12 +93,12 @@ def _page(title, content, session):
         headers={'Cache-Control':'no-store','X-Content-Type-Options':'nosniff','Referrer-Policy':'same-origin'})
 
 
-def _stream_page(title, session, request, loader):
+def _stream_page(title, session, request, loader, scaffold=''):
     marker = 'LAJUR_PRIVATE_STREAM_CONTENT_7fb92'
     page = _page(title, marker, session)
     prefix, suffix = page.body.decode('utf-8').split(marker, 1)
     def generate():
-        yield prefix + '<div id="loading-state" class="panel state" role="status">Memuat data… <button disabled>Memuat</button></div>'
+        yield prefix + '<div id="loading-state" class="panel state" role="status">Memuat data…</div><div id="page-scaffold">'+scaffold+'</div>'
         try:
             if _session(request)[:2] != session[:2]: raise ValueError('company changed')
             content = loader()
@@ -106,8 +106,9 @@ def _stream_page(title, session, request, loader):
                 pass
             if _session(request)[:2] != session[:2]: raise ValueError('company changed')
         except Exception:
-            content = '<section class="panel state"><p>Data belum dapat ditampilkan. Periksa perusahaan dan coba lagi.</p><a href="'+escape(request.url.path,quote=True)+'">Coba lagi</a></section>'
-        yield '<style>#loading-state{display:none}</style>'+content+suffix
+            yield '<style>#loading-state{display:none}</style><section class="panel state" role="alert"><p>Data belum dapat ditampilkan. Periksa perusahaan dan coba lagi.</p><a href="'+escape(request.url.path,quote=True)+'">Coba lagi</a></section>'+suffix
+            return
+        yield '<style>#loading-state,#page-scaffold{display:none}</style>'+content+suffix
     return StreamingResponse(generate(), media_type='text/html; charset=utf-8',
         headers={'Cache-Control':'no-store','X-Content-Type-Options':'nosniff','Referrer-Policy':'same-origin','X-Accel-Buffering':'no'})
 
@@ -323,7 +324,7 @@ def drafts(request: Request):
             rows = connection.execute('SELECT id,keterangan,revisi FROM lajur.draf WHERE diarsipkan_pada IS NULL ORDER BY diperbarui_pada DESC LIMIT 100').fetchall()
         options = ''.join('<option value="'+escape(code,quote=True)+'">'+escape(code+' — '+name)+'</option>' for code,name in accounts)
         listing = ''.join('<tr><td><a href="/draf/'+str(row[0])+'">'+escape(row[1] or 'Tanpa keterangan')+'</a></td><td>'+str(row[2])+'</td><td>Belum diposting</td></tr>' for row in rows)
-        listing = '<div class="table-wrap"><table><thead><tr><th>Keterangan</th><th>Revisi</th><th>Status</th></tr></thead><tbody>'+listing+'</tbody></table></div>' if rows else '<p class="empty">Belum ada draf jurnal.</p>'
+        listing = '<div class="table-wrap"><table><thead><tr><th>Keterangan</th><th>Revisi</th><th>Status</th></tr></thead><tbody>'+(listing if rows else '<tr><td colspan="3" class="empty">Belum ada draf jurnal.</td></tr>')+'</tbody></table></div>'
         token = request.cookies.get('lajur_csrf','')
         disabled = ' disabled' if len(accounts) < 2 else ''
         note = '<p class="empty">Tambahkan sedikitnya dua akun aktif untuk membuat draf.</p>' if disabled else ''
@@ -334,7 +335,16 @@ def drafts(request: Request):
                 '<div class="wide"><label for="amount">Jumlah</label><input id="amount" name="amount" inputmode="decimal" required'+disabled+'></div>'
                 '</div><p><button'+disabled+'>Simpan draf</button></p></form>')
         return '<p class="subtitle">Draf belum diposting dan tidak mengubah saldo.</p><section class="panel"><h2>Draf terbaru</h2>'+listing+'</section><section class="panel"><h2>Buat draf jurnal</h2>'+note+form+'</section>'
-    return _stream_page('Draf Jurnal', session, request, load)
+    scaffold = ('<p class="subtitle">Draf belum diposting dan tidak mengubah saldo.</p>'
+                '<section class="panel"><h2>Draf terbaru</h2><div class="table-wrap"><table><thead><tr>'
+                '<th>Keterangan</th><th>Revisi</th><th>Status</th></tr></thead><tbody></tbody></table></div></section>'
+                '<section class="panel"><h2>Buat draf jurnal</h2><div class="form-grid">'
+                '<div class="wide"><label for="loading-desc">Keterangan</label><input id="loading-desc" disabled></div>'
+                '<div><label for="loading-debit">Akun debit</label><select id="loading-debit" disabled></select></div>'
+                '<div><label for="loading-credit">Akun kredit</label><select id="loading-credit" disabled></select></div>'
+                '<div class="wide"><label for="loading-amount">Jumlah</label><input id="loading-amount" disabled></div>'
+                '</div><p><button disabled>Simpan draf</button></p></section>')
+    return _stream_page('Draf Jurnal', session, request, load, scaffold)
 
 @router.post('/draf')
 def create_draft(request: Request, description: str = Form(...), debit_account: str = Form(...), credit_account: str = Form(...), amount: str = Form(...), company: UUID = Form(...), csrf: str = Form(...)):
@@ -422,9 +432,12 @@ def ledger(request: Request):
         with _principal(session) as connection:
             rows = connection.execute('SELECT akun,sum(debit),sum(kredit) FROM lajur.baris_jurnal GROUP BY akun ORDER BY akun').fetchall()
         listing = ''.join('<tr><td>'+escape(account)+'</td><td>'+str(debit)+'</td><td>'+str(credit)+'</td></tr>' for account,debit,credit in rows)
-        table = '<div class="table-wrap"><table><thead><tr><th>Akun</th><th>Debit (sen)</th><th>Kredit (sen)</th></tr></thead><tbody>'+listing+'</tbody></table></div>' if rows else '<p class="empty">Belum ada jurnal yang diposting.</p>'
+        table = '<div class="table-wrap"><table><thead><tr><th>Akun</th><th>Debit (sen)</th><th>Kredit (sen)</th></tr></thead><tbody>'+(listing if rows else '<tr><td colspan="3" class="empty">Belum ada jurnal yang diposting.</td></tr>')+'</tbody></table></div>'
         return '<p class="subtitle">Ringkasan dari jurnal yang sudah diposting.</p><section class="panel"><h2>Saldo per akun</h2>'+table+'</section>'
-    return _stream_page('Buku Besar', session, request, load)
+    scaffold = ('<p class="subtitle">Ringkasan dari jurnal yang sudah diposting.</p><section class="panel">'
+                '<h2>Saldo per akun</h2><div class="table-wrap"><table><thead><tr><th>Akun</th>'
+                '<th>Debit (sen)</th><th>Kredit (sen)</th></tr></thead><tbody></tbody></table></div></section>')
+    return _stream_page('Buku Besar', session, request, load, scaffold)
 
 _KATEGORI = ('aset', 'liabilitas', 'ekuitas', 'pendapatan', 'beban')
 
@@ -454,9 +467,13 @@ def daftar_akun(request: Request):
         token = request.cookies.get('lajur_csrf', '')
         awal = ('<form method="post" action="/akun/awal">'+_hidden(token)+_company_hidden(session)+'<button>Gunakan daftar akun awal</button></form>') if not rows else ''
         entries = ''.join('<tr><td>'+escape(r[0])+'</td><td>'+escape(r[1])+(' <span class="muted">· subakun '+escape(r[4])+'</span>' if r[4] else '')+'</td><td>'+escape(r[2])+'</td><td>'+('Aktif' if r[5] else 'Nonaktif')+'</td><td><a href="/akun/'+escape(r[0],quote=True)+'/ubah">Ubah</a></td></tr>' for r in rows)
-        table = '<div class="table-wrap"><table><thead><tr><th>Kode</th><th>Nama akun</th><th>Kategori</th><th>Status</th><th>Aksi</th></tr></thead><tbody>'+entries+'</tbody></table></div>' if rows else '<p class="empty">Belum ada akun. Gunakan daftar awal atau tambah akun.</p>'
+        table = '<div class="table-wrap"><table><thead><tr><th>Kode</th><th>Nama akun</th><th>Kategori</th><th>Status</th><th>Aksi</th></tr></thead><tbody>'+(entries if rows else '<tr><td colspan="5" class="empty">Belum ada akun. Gunakan daftar awal atau tambah akun.</td></tr>')+'</tbody></table></div>'
         return '<p class="subtitle">Kelola akun dan subakun perusahaan.</p><p><a class="action" href="/akun/baru">Tambah akun</a></p><section class="panel"><h2>Daftar akun</h2>'+table+awal+'</section>'
-    return _stream_page('Daftar Akun', session, request, load)
+    scaffold = ('<p class="subtitle">Kelola akun dan subakun perusahaan.</p><p><button disabled>Tambah akun</button></p>'
+                '<section class="panel"><h2>Daftar akun</h2><div class="table-wrap"><table><thead><tr>'
+                '<th>Kode</th><th>Nama akun</th><th>Kategori</th><th>Status</th><th>Aksi</th>'
+                '</tr></thead><tbody></tbody></table></div><p><button disabled>Gunakan daftar akun awal</button></p></section>')
+    return _stream_page('Daftar Akun', session, request, load, scaffold)
 
 @router.post('/akun/awal')
 def akun_awal(request: Request, company: UUID = Form(...), csrf: str = Form(...)):
