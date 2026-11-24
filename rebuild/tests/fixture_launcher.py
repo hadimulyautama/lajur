@@ -73,7 +73,7 @@ def main():
                                 'A_LOGIN_PASSWORD','B_LOGIN_PASSWORD'), passwords, strict=True):
             values['LAJUR_PILOT_'+name] = value
         diag = tempfile.TemporaryFile(mode='w+')
-        proc = subprocess.Popen(['/bin/sh', SCRIPT], env=values, stdout=subprocess.DEVNULL,
+        proc = subprocess.Popen(['/bin/sh', SCRIPT], env=values, stdout=diag,
                                 stderr=diag, start_new_session=True)
         try:
             print('STAGE launcher_fixture_started', flush=True)
@@ -86,6 +86,8 @@ def main():
                     diag.seek(0)
                     for line in diag:
                         line = line.strip()
+                        if ('FATAL:' in line or 'Error:' in line or 'Permission denied' in line or 'not found' in line):
+                            print('FIXTURE_POSTGRES_ERROR='+line[-220:], flush=True)
                         if line in {'STAGE scope_ready','STAGE tls_verified','STAGE socket_ready','STAGE installation_complete','Lajur database startup held','Pemasangan pilot ditahan; periksa target dan konfigurasi.'}:
                             print(line, flush=True)
                     raise RuntimeError('launcher exited')
