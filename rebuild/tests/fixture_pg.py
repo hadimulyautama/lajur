@@ -37,6 +37,10 @@ def main():
             with psycopg.connect(host=str(sock), port=5432, user='postgres', dbname='postgres', autocommit=True) as admin:
                 row = admin.execute("SELECT current_database(),session_user,inet_server_addr() IS NULL,current_setting('listen_addresses'),current_setting('server_version_num')").fetchone()
                 if row != ('postgres', 'postgres', True, '', '180007'):
+                    checks = admin.execute("SELECT current_database()='postgres',session_user='postgres',inet_server_addr() IS NULL,current_setting('listen_addresses')='',current_setting('server_version_num')='180007'").fetchone()
+                    if type(checks) is tuple and len(checks) == 5 and all(type(value) is bool for value in checks):
+                        for name, value in zip(('database','user','socket','listen','version'),checks,strict=True):
+                            print('FIXTURE_SCOPE '+name+'='+('ok' if value else 'mismatch'),flush=True)
                     raise ValueError('fixture target unavailable')
                 print('STAGE fixture_target_verified', flush=True)
                 admin.execute('CREATE ROLE lajur_owner NOLOGIN NOSUPERUSER NOCREATEDB NOCREATEROLE NOREPLICATION NOBYPASSRLS')
