@@ -47,3 +47,10 @@
 
 !Dockerfile.staff-pilot-review
 !staff_runtime_test.py
+
+# Disposable draft source; no runtime data or credentials.
+!Dockerfile.disposable-staff-review
+!staff_disposable_start.py
+!staff_disposable_anchor.py
+!disposable_settings.py
+!staff_disposable_test.py

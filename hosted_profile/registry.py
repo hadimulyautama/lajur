@@ -6,6 +6,10 @@ _registry = None
 
 
 def current_registry():
+    from django.conf import settings
+    if getattr(settings,'LAJUR_DISPOSABLE_PROFILE',False) is True:
+        from .disposable_registry import current_registry as disposable_registry
+        return disposable_registry()
     global _registry
     with _lock:
         try:

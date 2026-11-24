@@ -3,11 +3,12 @@ FROM --platform=linux/amd64 docker.io/library/python@sha256:f06d01d4ba3f8ad5af45
 WORKDIR /build
 COPY runtime/ /build/runtime/
 COPY hosted_profile/ /build/hosted_profile/
+COPY staff_disposable_start.py staff_disposable_anchor.py disposable_settings.py staff_disposable_test.py /build/
 COPY staff_draft_start.py staff_draft_anchor.py draft_only_settings.py draft_only_urls.py hosted-profile.sha256 /build/
 COPY SOURCE-CANDIDATE.json build-allowlist.json runtime-allowlist.json inputs.json verify_context.py verify_build.py fetch_official_wheels.py requirements-linux.lock server-requirements.review.lock start.sh ./
 COPY private/ /build/private/
 COPY db-bootstrap.sh db-build-smoke.sh db-entrypoint.sh private-SHA256SUMS qa-context.sha256 ./
-RUN echo '8a16ed0bfc3d953aa0364fc4d64c1a1c7570188ed7af73d49ef1c1d46425c9e9  qa-context.sha256' | sha256sum -c - && sha256sum -c qa-context.sha256
+RUN echo 'ef88512a924fd6604b002fbfe773d53250fe847df10650f6c44f4a53b769062c  qa-context.sha256' | sha256sum -c - && sha256sum -c qa-context.sha256
 RUN echo 'ba1d4fe734818906f4d9dd80503dc585caed89b28fb84157cf2125512670681a  private-SHA256SUMS' | sha256sum -c - && sha256sum -c private-SHA256SUMS
 RUN sha256sum -c /build/hosted-profile.sha256
 RUN . /etc/os-release && test "$VERSION_CODENAME" = bookworm && python3 -c 'import sys; assert sys.version_info[:2] == (3,11)'
