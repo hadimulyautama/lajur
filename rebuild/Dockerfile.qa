@@ -7,7 +7,14 @@ COPY rebuild/app/ /app/app/
 COPY rebuild/start.py /app/start.py
 COPY rebuild/tests/ /app/tests/
 RUN python -B -m unittest discover -s /app/tests -v && printf 'lajur-rebuild-qa-passed' > /tmp/passed
+FROM --platform=linux/amd64 postgres:18.7-bookworm@sha256:1cb81a9168d2cbd336f29a4a363d121929e32d5d448dd5cab596bf6253372e86 AS postgres_qa
+COPY --from=tests /usr/local/ /usr/local/
+COPY rebuild/app/ /app/app/
+COPY rebuild/migrations/ /app/migrations/
+COPY rebuild/tests/fixture_pg.py /app/fixture_pg.py
+RUN /usr/bin/timeout -k 5s 180s /usr/local/bin/gosu postgres /usr/bin/env -i PATH=/usr/lib/postgresql/18/bin:/usr/local/bin:/usr/bin:/bin HOME=/tmp LANG=C PYTHONPATH=/app PYTHONDONTWRITEBYTECODE=1 /usr/local/bin/python -B /app/fixture_pg.py && printf 'postgres-qa-passed' > /tmp/postgres-passed
 FROM --platform=linux/amd64 docker.io/library/python@sha256:f06d01d4ba3f8ad5af45a3ec87df19c1d317d8e8961edc0fabda61811af6f7cf
 COPY --from=tests /tmp/passed /fixture-passed
+COPY --from=postgres_qa /tmp/postgres-passed /postgres-passed
 USER 65532:65532
 ENTRYPOINT ["/bin/true"]
