@@ -37,4 +37,8 @@ def main():
     account=pwd.getpwnam('postgres');os.chown(root/'env.json',account.pw_uid,account.pw_gid)
 if __name__=='__main__':
     try:main()
-    except Exception:raise SystemExit('synthetic dedicated preparation unavailable') from None
+    except Exception as error:
+        category=type(error).__name__
+        if category not in ('ValueError','AssertionError','OSError','CalledProcessError','ModuleNotFoundError','ImportError'):category='OTHER'
+        print('DEDICATED_PREPARE_FAILURE category='+category,file=sys.stderr)
+        raise SystemExit('synthetic dedicated preparation unavailable') from None

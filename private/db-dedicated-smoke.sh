@@ -43,7 +43,7 @@ chown postgres:postgres "$root/server.key" "$root/server.crt" "$root/ca.crt" "$r
 chmod 600 "$root/server.key"
 /usr/local/bin/lajur-tls-preflight fixture-beta.railway.internal "$root/server.crt" "$root/server.key" "$root/ca.crt"
 PYTHONPATH=/app:/opt/lajur-private /usr/local/bin/python3 -B /opt/lajur-private/fixture_tls_materializer.py "$root"
-/usr/local/bin/python3 -B /opt/lajur-private/fixture_dedicated_prepare.py "$root" "$system"
+PYTHONPATH=/app:/opt/lajur-private /usr/local/bin/python3 -B /opt/lajur-private/fixture_dedicated_prepare.py "$root" "$system"
 worker() {
   gosu postgres /usr/bin/env -i PATH=/usr/lib/postgresql/18/bin:/usr/local/bin:/usr/bin:/bin HOME="$root" LANG=C.UTF-8 PYTHONPATH=/app:/opt/lajur-private PYTHONDONTWRITEBYTECODE=1 /usr/local/bin/python3 -B /opt/lajur-private/fixture_dedicated_worker.py "$root" "$1" "$2"
 }
