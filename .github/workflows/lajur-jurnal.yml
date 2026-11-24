@@ -45,3 +45,19 @@ jobs:
           LAJUR_CI_PG_PASSWORD: ci-only-${{ github.run_id }}-${{ github.run_attempt }}
           LAJUR_CI_CA: ${{ runner.temp }}/lajur-ci-ca.pem
         run: '"$RUNNER_TEMP/lajur-ci/bin/python" -B rebuild/tests/posting_pg.py'
+
+      - name: Verify installer on disposable existing database
+        env:
+          LAJUR_CI_FIXTURE: synthetic-only
+          LAJUR_CI_PG_PASSWORD: ci-only-${{ github.run_id }}-${{ github.run_attempt }}
+          LAJUR_CI_CA: ${{ runner.temp }}/lajur-ci-ca.pem
+          PYTHONPATH: rebuild
+        run: '"$RUNNER_TEMP/lajur-ci/bin/python" -B rebuild/tests/installer_pg.py'
+      - name: Verify pinned PostgreSQL launcher using disposable bind mount
+        run: |
+          mkdir -m 700 "$RUNNER_TEMP/lajur-pg-volume"
+          docker build --platform linux/amd64 -f rebuild/Dockerfile.pg-runtime -t lajur-pg-launcher-test .
+          id=$(docker create --entrypoint /bin/sh --mount "type=bind,src=$RUNNER_TEMP/lajur-pg-volume,dst=/var/lib/postgresql" lajur-pg-launcher-test -ec 'exec /usr/bin/env -i PATH=/usr/local/bin:/usr/bin:/bin HOME=/tmp LANG=C PYTHONPATH=/app PYTHONDONTWRITEBYTECODE=1 /usr/local/bin/python -B /app/fixture_launcher.py')
+          trap 'docker rm -f "$id" >/dev/null 2>&1 || true' EXIT
+          docker cp rebuild/tests/fixture_launcher.py "$id:/app/fixture_launcher.py"
+          docker start -a "$id"
