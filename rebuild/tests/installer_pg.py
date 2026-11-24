@@ -103,7 +103,7 @@ with patch.dict(os.environ,settings,clear=False), patch.object(db.psycopg,'conne
     assert result.status_code==303
     result=client.post('/akun/A990/ubah',data={'nama':'Kas Cabang Diubah','kategori':'aset','normal':'debit','induk':'1100','aktif':'1','csrf':csrf},headers={'Origin':origin},follow_redirects=False)
     assert result.status_code==303
-    result=client.post('/draf',data={'description':'Draf Contoh','debit_account':'1110','credit_account':'5200','amount':'125000','csrf':csrf},headers={'Origin':origin},follow_redirects=False)
+    result=client.post('/draf',data={'description':'Draf Contoh','debit_account':'1110','credit_account':'5200','amount':'125000','company':str(company_a),'csrf':csrf},headers={'Origin':origin},follow_redirects=False)
     assert result.status_code==303
     draft=result.headers['location']
     detail=client.get(draft)

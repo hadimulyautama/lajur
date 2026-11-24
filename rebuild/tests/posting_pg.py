@@ -31,7 +31,7 @@ def denied(connection, query, args=()):
 
 
 
-def http_staff_flow(company_a, company_b):
+def http_staff_flow(admin, actor_a, company_a, company_b):
     """In-process HTTP; connection to PostgreSQL is real TLS verify-full."""
     from fastapi.testclient import TestClient
     from app.main import app
@@ -43,7 +43,8 @@ def http_staff_flow(company_a, company_b):
                     LAJUR_DB_USER='lajur_ci_identity', LAJUR_DB_PASSWORD='ci-only-not-a-secret',
                     LAJUR_DB_CA=os.environ['LAJUR_CI_CA'], LAJUR_POSTING_ENABLED='1',
                     LAJUR_ROLE_PASSWORDS_JSON=json.dumps({'lajur_ci_a':'ci-only-not-a-secret',
-                                                           'lajur_ci_b':'ci-only-not-a-secret'}))
+                                                           'lajur_ci_b':'ci-only-not-a-secret',
+                                                           'lajur_ci_a_b':'ci-only-not-a-secret'}))
     real_connect = psycopg.connect
     def connect_fixture(**kwargs):
         kwargs['hostaddr'] = '127.0.0.1'
@@ -60,6 +61,40 @@ def http_staff_flow(company_a, company_b):
         assert response.status_code == 303
         return csrf
     with patch.dict(os.environ,settings,clear=False), patch.object(db.psycopg,'connect',side_effect=connect_fixture):
+        def raw_login():
+            c=TestClient(app,base_url=origin)
+            assert c.get('/login').status_code == 200
+            t=c.cookies.get('lajur_login_csrf')
+            response=c.post('/login',data={'email':'a@fixture.invalid','password':'ci-user-password-only','csrf':t},headers={'Origin':origin},follow_redirects=False)
+            assert response.status_code == 303
+            return c,response.headers['location']
+        # One identity: zero, one, and two eligible companies. Viewer does not expand access.
+        admin.execute('UPDATE lajur.keanggotaan SET aktif=false WHERE pengguna_id=%s AND perusahaan_id=%s',(actor_a,company_a))
+        zero,location=raw_login()
+        assert location=='/perusahaan' and 'Belum ada perusahaan' in zero.get(location).text
+        admin.execute('UPDATE lajur.keanggotaan SET aktif=true WHERE pengguna_id=%s AND perusahaan_id=%s',(actor_a,company_a))
+        one,location=raw_login()
+        assert location=='/draf' and 'Contoh A' in one.get(location).text and 'Ganti perusahaan' not in one.get(location).text
+        admin.execute("INSERT INTO lajur.keanggotaan VALUES (%s,%s,'viewer',true)",(actor_a,company_b))
+        limited,location=raw_login()
+        assert location=='/draf' and 'Ganti perusahaan' not in limited.get(location).text
+        admin.execute("UPDATE lajur.keanggotaan SET peran='admin' WHERE pengguna_id=%s AND perusahaan_id=%s",(actor_a,company_b))
+        admin.execute("INSERT INTO lajur.prinsipal SELECT rolname,oid,%s,%s FROM pg_catalog.pg_roles WHERE rolname='lajur_ci_a_b'",(actor_a,company_b))
+        multi,location=raw_login()
+        chooser=multi.get(location)
+        assert location=='/perusahaan' and 'Contoh A' in chooser.text and 'Contoh B' in chooser.text
+        assert '/akun' not in chooser.text and '/draf' not in chooser.text
+        multi_csrf=multi.cookies.get('lajur_csrf')
+        assert multi.post('/perusahaan',data={'company':str(company_a),'csrf':multi_csrf},headers={'Origin':origin},follow_redirects=False).status_code==303
+        page=multi.get('/draf')
+        assert page.status_code==200 and 'Contoh A' in page.text and 'Ganti perusahaan' in page.text
+        assert multi.post('/perusahaan',data={'company':str(company_b),'csrf':multi_csrf},headers={'Origin':origin},follow_redirects=False).status_code==303
+        assert 'Contoh B' in multi.get('/draf').text
+        stale=multi.post('/draf',data={'description':'Stale','debit_account':'100','credit_account':'500','amount':'125000','company':str(company_a),'csrf':multi_csrf},headers={'Origin':origin},follow_redirects=False)
+        assert stale.status_code==409
+        assert admin.execute("SELECT count(*) FROM lajur.draf WHERE keterangan='Stale'").fetchone()==(0,)
+        admin.execute("DELETE FROM lajur.prinsipal WHERE role_name='lajur_ci_a_b'")
+        admin.execute('DELETE FROM lajur.keanggotaan WHERE pengguna_id=%s AND perusahaan_id=%s',(actor_a,company_b))
         client=TestClient(app,base_url=origin)
         assert client.get('/health').status_code == 200
         csrf=sign_in(client,'a@fixture.invalid',company_a)
@@ -70,7 +105,7 @@ def http_staff_flow(company_a, company_b):
         result=client.post('/akun/A910/ubah',data={'nama':'Kas Web Diubah','kategori':'aset','normal':'debit','induk':'','aktif':'1','csrf':csrf},headers={'Origin':origin},follow_redirects=False)
         assert result.status_code == 303 and 'Kas Web Diubah' in client.get('/akun').text
         response=client.post('/draf',data={'description':'Draf web A','debit_account':'100',
-                                           'credit_account':'500','amount':'125000','csrf':csrf},
+                                           'credit_account':'500','amount':'125000','company':str(company_a),'csrf':csrf},
                              headers={'Origin':origin},follow_redirects=False)
         assert response.status_code == 303
         draft_url=response.headers['location']
@@ -96,7 +131,12 @@ def http_staff_flow(company_a, company_b):
         assert other.get(journal_url).status_code == 404
         other_payload=dict(payload, csrf=other_csrf)
         assert other.post(draft_url+'/posting',data=other_payload,headers={'Origin':origin}).status_code == 409
-        viewer=TestClient(app,base_url=origin);viewer_csrf=sign_in(viewer,'v@fixture.invalid',company_a)
+        viewer=TestClient(app,base_url=origin)
+        assert viewer.get('/login').status_code==200
+        viewer_login=viewer.post('/login',data={'email':'v@fixture.invalid','password':'ci-user-password-only','csrf':viewer.cookies.get('lajur_login_csrf')},headers={'Origin':origin},follow_redirects=False)
+        assert viewer_login.status_code==303 and viewer_login.headers['location']=='/perusahaan'
+        viewer_csrf=viewer.cookies.get('lajur_csrf')
+        assert viewer.post('/perusahaan',data={'company':str(company_a),'csrf':viewer_csrf},headers={'Origin':origin},follow_redirects=False).status_code==403
         assert viewer.get('/akun').status_code == 403
         assert viewer.get('/draf').status_code == 403
         viewer_payload=dict(payload, csrf=viewer_csrf)
@@ -141,7 +181,7 @@ def main():
         identity = admin.execute("SELECT current_database(), current_user, current_setting('server_version_num')").fetchone()
         if identity != ('lajur_ci', 'postgres', '180007'):
             raise ValueError('fixture target mismatch')
-        for role in ('lajur_ci_owner','lajur_ci_a','lajur_ci_b','lajur_ci_viewer','lajur_ci_identity'):
+        for role in ('lajur_ci_owner','lajur_ci_a','lajur_ci_b','lajur_ci_a_b','lajur_ci_viewer','lajur_ci_identity'):
             attrs = 'NOLOGIN' if role.endswith('owner') else "LOGIN PASSWORD 'ci-only-not-a-secret'"
             admin.execute('CREATE ROLE '+role+' '+attrs+' NOINHERIT NOSUPERUSER NOCREATEDB NOCREATEROLE NOREPLICATION NOBYPASSRLS')
         admin.execute('GRANT CREATE ON DATABASE lajur_ci TO lajur_ci_owner')
@@ -164,13 +204,13 @@ def main():
                       (actor_a,company_a,'admin',actor_b,company_b,'admin',viewer,company_a,'viewer'))
         for name, actor, company in (('lajur_ci_a',actor_a,company_a),('lajur_ci_b',actor_b,company_b),('lajur_ci_viewer',viewer,company_a)):
             admin.execute('INSERT INTO lajur.prinsipal SELECT rolname,oid,%s,%s FROM pg_catalog.pg_roles WHERE rolname=%s', (actor,company,name))
-        admin.execute('GRANT USAGE ON SCHEMA lajur TO lajur_ci_a,lajur_ci_b,lajur_ci_viewer,lajur_ci_identity')
+        admin.execute('GRANT USAGE ON SCHEMA lajur TO lajur_ci_a,lajur_ci_b,lajur_ci_a_b,lajur_ci_viewer,lajur_ci_identity')
         admin.execute('GRANT SELECT ON lajur.pengguna,lajur.perusahaan,lajur.keanggotaan,lajur.prinsipal TO lajur_ci_identity')
         admin.execute('GRANT SELECT,INSERT,UPDATE,DELETE ON lajur.sesi,lajur.percobaan_login TO lajur_ci_identity')
-        admin.execute('GRANT EXECUTE ON FUNCTION lajur.konteks() TO lajur_ci_a,lajur_ci_b,lajur_ci_viewer')
+        admin.execute('GRANT EXECUTE ON FUNCTION lajur.konteks() TO lajur_ci_a,lajur_ci_b,lajur_ci_a_b,lajur_ci_viewer')
         admin.execute('GRANT EXECUTE ON FUNCTION lajur.buat_rekening(text,text,text,text,text), lajur.ubah_rekening(text,text,text,text,text,boolean), lajur.siapkan_akun_awal() TO lajur_ci_a,lajur_ci_b,lajur_ci_viewer')
         admin.execute('GRANT EXECUTE ON FUNCTION lajur.posting_draf(uuid,integer,date,uuid) TO lajur_ci_a,lajur_ci_b,lajur_ci_viewer')
-        admin.execute('GRANT SELECT ON lajur.draf,lajur.rekening,lajur.jurnal,lajur.baris_jurnal TO lajur_ci_a,lajur_ci_b,lajur_ci_viewer')
+        admin.execute('GRANT SELECT ON lajur.draf,lajur.rekening,lajur.jurnal,lajur.baris_jurnal TO lajur_ci_a,lajur_ci_b,lajur_ci_a_b,lajur_ci_viewer')
         admin.execute('GRANT INSERT ON lajur.draf TO lajur_ci_a,lajur_ci_b')
         admin.execute('GRANT UPDATE(keterangan,baris,diarsipkan_pada) ON lajur.draf TO lajur_ci_a,lajur_ci_b')
         admin.execute('RESET ROLE')
@@ -245,7 +285,7 @@ def main():
         admin.execute('DROP TRIGGER fixture_audit_fail ON lajur.audit_posting')
         admin.execute('DROP FUNCTION lajur.fixture_audit_fail()')
         admin.execute('RESET ROLE')
-        http_staff_flow(company_a, company_b)
+        http_staff_flow(admin, actor_a, company_a, company_b)
     print('PASS scoped posting, balanced ledger, replay, isolation and audit rollback', flush=True)
     print('PASS staff HTTP login, draft, posting, replay and tenant isolation over PostgreSQL TLS', flush=True)
 
