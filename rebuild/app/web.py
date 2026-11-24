@@ -9,7 +9,7 @@ from html import escape
 from uuid import UUID, uuid4
 
 from fastapi import APIRouter, Form, HTTPException, Request
-from fastapi.responses import HTMLResponse, RedirectResponse
+from fastapi.responses import HTMLResponse, RedirectResponse, StreamingResponse
 import psycopg
 from psycopg.types.json import Jsonb
 from . import db, sandi
@@ -61,15 +61,56 @@ def _page(title, content, session):
         eligible = connection.execute("SELECT count(*) FROM lajur.keanggotaan m JOIN lajur.perusahaan c ON c.id=m.perusahaan_id JOIN lajur.prinsipal p ON (p.pengguna_id,p.perusahaan_id)=(m.pengguna_id,m.perusahaan_id) WHERE m.pengguna_id=%s AND m.aktif AND c.aktif AND m.peran='admin'", (session[0],)).fetchone()
     if active is None: raise HTTPException(403, 'Perusahaan tidak tersedia.')
     company_name = escape(active[0])
-    switch = '<a href="/perusahaan">Ganti perusahaan</a>' if eligible and eligible[0] > 1 else ''
+    switch = '<a class="switch" href="/perusahaan">Ganti perusahaan</a>' if eligible and eligible[0] > 1 else ''
+    ledger_nav = '<a href="/akun">Daftar Akun</a><a href="/buku-besar">Buku Besar</a>' if _posting_enabled() else '<span class="unavailable">Daftar Akun · belum aktif</span><span class="unavailable">Buku Besar · belum aktif</span>'
     return HTMLResponse('<!doctype html><html lang="id"><head><meta charset="utf-8">'
-        '<meta name="viewport" content="width=device-width,initial-scale=1"><title>'+escape(title)+'</title>'
-        '<style>body{font:16px system-ui;margin:0;color:#183029}nav,main{padding:1rem;max-width:60rem;margin:auto}'
-        'label,input,select,button{display:block;margin:.5rem 0}input,select,button{font:inherit;padding:.5rem;max-width:100%}'
-        'nav a{margin-right:1rem}small{color:#4b5e57}</style></head><body>'
-        '<nav><strong>Lajur</strong> <span>Perusahaan: '+company_name+'</span> '+switch+'<a href="/draf">Draf jurnal</a>'
-        '<a href="/akun">Daftar Akun</a>' + '<small>Data contoh · '+('Jurnal tersedia; modul lain belum aktif' if _posting_enabled() else 'Posting dan modul lain belum aktif')+'</small></nav><main><h1>'+escape(title)+'</h1>'+content+'</main></body></html>',
+        '<meta name="viewport" content="width=device-width,initial-scale=1"><title>'+escape(title)+' · Lajur</title>'
+        '<style>'
+        '*{box-sizing:border-box}body{margin:0;color:#1b3027;background:#f5f7f4;font:15px/1.55 Inter,-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif}'
+        '.app{min-height:100vh;display:grid;grid-template-columns:240px minmax(0,1fr)}'
+        'nav{background:#173c30;color:#fff;padding:28px 18px;display:flex;flex-direction:column;gap:8px}'
+        '.brand{font-size:22px;font-weight:750;letter-spacing:-.04em;padding:0 12px 24px}'
+        '.nav-title{font-size:11px;text-transform:uppercase;letter-spacing:.12em;color:#b8d1c3;margin:16px 12px 4px}'
+        'nav a,nav .unavailable{display:block;border-radius:9px;padding:10px 12px;color:#ecf5ee;text-decoration:none}'
+        'nav a:hover,nav a:focus-visible{background:#285746}.unavailable{opacity:.75;font-size:13px}'
+        '.workspace{min-width:0}.topbar{background:#fff;border-bottom:1px solid #e0e9e1;padding:19px 36px;display:flex;align-items:center;gap:14px;flex-wrap:wrap}'
+        '.company{font-weight:700;color:#213d31}.switch{font-size:13px;color:#245b44;text-decoration:underline}'
+        '.badge{margin-left:auto;border-radius:999px;padding:4px 10px;background:#edf5ed;color:#315e43;font-size:12px;font-weight:650}'
+        'main{max-width:1180px;margin:0 auto;padding:38px 36px 70px}h1{margin:0 0 7px;font-size:30px;letter-spacing:-.04em;line-height:1.2;color:#183a2e}'
+        '.subtitle{color:#566c5e;margin:0 0 25px}.panel{background:#fff;border:1px solid #e0e9e1;border-radius:16px;padding:24px;margin:0 0 20px}'
+        'h2{font-size:17px;color:#213d31;margin:0 0 16px}.table-wrap{overflow-x:auto}table{border-collapse:collapse;width:100%;text-align:left}'
+        'th,td{padding:12px;border-bottom:1px solid #e7eee8;vertical-align:top}th{font-size:12px;color:#50665a;font-weight:700}'
+        'td a,main a{color:#245f47}main a.action{color:#fff}label{display:block;margin:14px 0 6px;color:#30483b;font-weight:650;font-size:13px}'
+        'input:not([type=hidden]),select{display:block;width:100%;min-height:46px;border:1px solid #758b7d;border-radius:9px;padding:9px 12px;background:#fff;color:#172b25;font:inherit}'
+        'button,.action{display:inline-block;min-height:44px;padding:10px 16px;border:0;border-radius:9px;background:#1d5947;color:#fff;font:inherit;font-weight:700;text-decoration:none;cursor:pointer}'
+        'button:disabled{opacity:.55;cursor:not-allowed}input:focus-visible,select:focus-visible,button:focus-visible,a:focus-visible{outline:3px solid #28754e;outline-offset:3px}'
+        '.muted,.empty{color:#53665b}.state{padding:22px 0}.form-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:0 18px}.wide{grid-column:1/-1}'
+        '@media(max-width:760px){.app{display:block}nav{padding:18px 18px 12px;display:flex;flex-direction:row;align-items:center;flex-wrap:wrap;gap:4px}.brand{padding:0 10px 0 0}.nav-title{display:none}nav a,nav .unavailable{padding:8px;font-size:13px}'
+        '.topbar{padding:15px 20px}.badge{margin-left:0}main{padding:28px 18px 50px}.panel{padding:19px}.form-grid{display:block}h1{font-size:26px}}'
+        '</style></head><body><div class="app"><nav aria-label="Navigasi utama"><div class="brand">Lajur</div><span class="nav-title">Pembukuan</span>'
+        '<a href="/draf">Draf Jurnal</a>'+ledger_nav+'</nav><div class="workspace"><header class="topbar"><span class="company">'+company_name+'</span>'+switch+
+        '<span class="badge">Data contoh</span></header><main><h1>'+escape(title)+'</h1>'+content+'</main></div></div></body></html>',
         headers={'Cache-Control':'no-store','X-Content-Type-Options':'nosniff','Referrer-Policy':'same-origin'})
+
+
+def _stream_page(title, session, request, loader, scaffold=''):
+    marker = 'LAJUR_PRIVATE_STREAM_CONTENT_7fb92'
+    page = _page(title, marker, session)
+    prefix, suffix = page.body.decode('utf-8').split(marker, 1)
+    def generate():
+        yield prefix + '<div id="loading-state" class="panel state" role="status">Memuat data…</div><div id="page-scaffold">'+scaffold+'</div>'
+        try:
+            if _session(request)[:2] != session[:2]: raise ValueError('company changed')
+            content = loader()
+            with _principal(session):
+                pass
+            if _session(request)[:2] != session[:2]: raise ValueError('company changed')
+        except Exception:
+            yield '<style>#loading-state{display:none}</style><section class="panel state" role="alert"><p>Data belum dapat ditampilkan. Periksa perusahaan dan coba lagi.</p><a href="'+escape(request.url.path,quote=True)+'">Coba lagi</a></section>'+suffix
+            return
+        yield '<style>#loading-state,#page-scaffold{display:none}</style>'+content+suffix
+    return StreamingResponse(generate(), media_type='text/html; charset=utf-8',
+        headers={'Cache-Control':'no-store','X-Content-Type-Options':'nosniff','Referrer-Policy':'same-origin','X-Accel-Buffering':'no'})
 
 
 def _hidden(value):
@@ -277,15 +318,33 @@ def logout(request: Request, csrf: str = Form(...)):
 @router.get('/draf', response_class=HTMLResponse)
 def drafts(request: Request):
     session = _session(request)
-    with _principal(session) as connection:
-        accounts = connection.execute('SELECT kode,nama FROM lajur.rekening WHERE aktif ORDER BY kode LIMIT 200').fetchall()
-        rows = connection.execute('SELECT id,keterangan,revisi FROM lajur.draf WHERE diarsipkan_pada IS NULL ORDER BY diperbarui_pada DESC LIMIT 100').fetchall()
-    options = ''.join('<option value="'+escape(code,quote=True)+'">'+escape(code+' — '+name)+'</option>' for code,name in accounts)
-    listing = ''.join('<li><a href="/draf/'+str(row[0])+'">'+escape(row[1] or 'Tanpa keterangan')+'</a> (revisi '+str(row[2])+')</li>' for row in rows)
-    token = request.cookies.get('lajur_csrf','')
-    form = '<form method="post">'+_hidden(token)+'<input type="hidden" name="company" value="'+escape(str(session[1]),quote=True)+'"><label>Keterangan<input name="description" maxlength="500" required></label><label>Akun debit<select name="debit_account">'+options+'</select></label><label>Akun kredit<select name="credit_account">'+options+'</select></label><label>Jumlah<input name="amount" inputmode="decimal" required></label><button>Simpan draf</button></form>'
-    return _page('Draf jurnal', '<p>Draf belum diposting dan tidak mengubah saldo.</p><ul>'+listing+'</ul>'+form, session)
-
+    def load():
+        with _principal(session) as connection:
+            accounts = connection.execute('SELECT kode,nama FROM lajur.rekening WHERE aktif ORDER BY kode LIMIT 200').fetchall()
+            rows = connection.execute('SELECT id,keterangan,revisi FROM lajur.draf WHERE diarsipkan_pada IS NULL ORDER BY diperbarui_pada DESC LIMIT 100').fetchall()
+        options = ''.join('<option value="'+escape(code,quote=True)+'">'+escape(code+' — '+name)+'</option>' for code,name in accounts)
+        listing = ''.join('<tr><td><a href="/draf/'+str(row[0])+'">'+escape(row[1] or 'Tanpa keterangan')+'</a></td><td>'+str(row[2])+'</td><td>Belum diposting</td></tr>' for row in rows)
+        listing = '<div class="table-wrap"><table><thead><tr><th>Keterangan</th><th>Revisi</th><th>Status</th></tr></thead><tbody>'+(listing if rows else '<tr><td colspan="3" class="empty">Belum ada draf jurnal.</td></tr>')+'</tbody></table></div>'
+        token = request.cookies.get('lajur_csrf','')
+        disabled = ' disabled' if len(accounts) < 2 else ''
+        note = '<p class="empty">Tambahkan sedikitnya dua akun aktif untuk membuat draf.</p>' if disabled else ''
+        form = ('<form method="post">'+_hidden(token)+_company_hidden(session)+'<div class="form-grid">'
+                '<div class="wide"><label for="desc">Keterangan</label><input id="desc" name="description" maxlength="500" required'+disabled+'></div>'
+                '<div><label for="debit">Akun debit</label><select id="debit" name="debit_account"'+disabled+'>'+options+'</select></div>'
+                '<div><label for="credit">Akun kredit</label><select id="credit" name="credit_account"'+disabled+'>'+options+'</select></div>'
+                '<div class="wide"><label for="amount">Jumlah</label><input id="amount" name="amount" inputmode="decimal" required'+disabled+'></div>'
+                '</div><p><button'+disabled+'>Simpan draf</button></p></form>')
+        return '<p class="subtitle">Draf belum diposting dan tidak mengubah saldo.</p><section class="panel"><h2>Draf terbaru</h2>'+listing+'</section><section class="panel"><h2>Buat draf jurnal</h2>'+note+form+'</section>'
+    scaffold = ('<p class="subtitle">Draf belum diposting dan tidak mengubah saldo.</p>'
+                '<section class="panel"><h2>Draf terbaru</h2><div class="table-wrap"><table><thead><tr>'
+                '<th>Keterangan</th><th>Revisi</th><th>Status</th></tr></thead><tbody></tbody></table></div></section>'
+                '<section class="panel"><h2>Buat draf jurnal</h2><div class="form-grid">'
+                '<div class="wide"><label for="loading-desc">Keterangan</label><input id="loading-desc" disabled></div>'
+                '<div><label for="loading-debit">Akun debit</label><select id="loading-debit" disabled></select></div>'
+                '<div><label for="loading-credit">Akun kredit</label><select id="loading-credit" disabled></select></div>'
+                '<div class="wide"><label for="loading-amount">Jumlah</label><input id="loading-amount" disabled></div>'
+                '</div><p><button disabled>Simpan draf</button></p></section>')
+    return _stream_page('Draf Jurnal', session, request, load, scaffold)
 
 @router.post('/draf')
 def create_draft(request: Request, description: str = Form(...), debit_account: str = Form(...), credit_account: str = Form(...), amount: str = Form(...), company: UUID = Form(...), csrf: str = Form(...)):
@@ -369,11 +428,16 @@ def journal_detail(request: Request, journal_id: UUID):
 def ledger(request: Request):
     if not _posting_enabled(): raise HTTPException(404, 'Tidak tersedia.')
     session = _session(request)
-    with _principal(session) as connection:
-        rows = connection.execute('SELECT akun,sum(debit),sum(kredit) FROM lajur.baris_jurnal GROUP BY akun ORDER BY akun').fetchall()
-    result = ''.join('<li>'+escape(account)+': debit '+str(debit)+' sen, kredit '+str(credit)+' sen</li>' for account,debit,credit in rows)
-    return _page('Buku besar', '<p>Seluruh jurnal terposting.</p><ul>'+result+'</ul>', session)
-
+    def load():
+        with _principal(session) as connection:
+            rows = connection.execute('SELECT akun,sum(debit),sum(kredit) FROM lajur.baris_jurnal GROUP BY akun ORDER BY akun').fetchall()
+        listing = ''.join('<tr><td>'+escape(account)+'</td><td>'+str(debit)+'</td><td>'+str(credit)+'</td></tr>' for account,debit,credit in rows)
+        table = '<div class="table-wrap"><table><thead><tr><th>Akun</th><th>Debit (sen)</th><th>Kredit (sen)</th></tr></thead><tbody>'+(listing if rows else '<tr><td colspan="3" class="empty">Belum ada jurnal yang diposting.</td></tr>')+'</tbody></table></div>'
+        return '<p class="subtitle">Ringkasan dari jurnal yang sudah diposting.</p><section class="panel"><h2>Saldo per akun</h2>'+table+'</section>'
+    scaffold = ('<p class="subtitle">Ringkasan dari jurnal yang sudah diposting.</p><section class="panel">'
+                '<h2>Saldo per akun</h2><div class="table-wrap"><table><thead><tr><th>Akun</th>'
+                '<th>Debit (sen)</th><th>Kredit (sen)</th></tr></thead><tbody></tbody></table></div></section>')
+    return _stream_page('Buku Besar', session, request, load, scaffold)
 
 _KATEGORI = ('aset', 'liabilitas', 'ekuitas', 'pendapatan', 'beban')
 
@@ -397,15 +461,19 @@ def _akun_form(token, accounts, company, item=None):
 def daftar_akun(request: Request):
     if not _posting_enabled(): raise HTTPException(404)
     session = _session(request)
-    with _principal(session) as connection:
-        rows = connection.execute('SELECT kode,nama,kategori,saldo_normal,induk_kode,aktif FROM lajur.rekening ORDER BY kode LIMIT 500').fetchall()
-    token = request.cookies.get('lajur_csrf', '')
-    awal = ('<form method="post" action="/akun/awal">'+_hidden(token)+_company_hidden(session)+'<button>Gunakan daftar akun awal</button></form>') if not rows else ''
-    entries = ''.join('<li>'+escape(r[0])+' — '+escape(r[1])+' · '+escape(r[2])+
-        (' · subakun dari '+escape(r[4]) if r[4] else '')+(' · nonaktif' if not r[5] else '')+
-        ' <a href="/akun/'+escape(r[0],quote=True)+'/ubah">Ubah</a></li>' for r in rows)
-    return _page('Daftar Akun', awal+'<p><a href="/akun/baru">Tambah Akun</a></p><ul>'+entries+'</ul>', session)
-
+    def load():
+        with _principal(session) as connection:
+            rows = connection.execute('SELECT kode,nama,kategori,saldo_normal,induk_kode,aktif FROM lajur.rekening ORDER BY kode LIMIT 500').fetchall()
+        token = request.cookies.get('lajur_csrf', '')
+        awal = ('<form method="post" action="/akun/awal">'+_hidden(token)+_company_hidden(session)+'<button>Gunakan daftar akun awal</button></form>') if not rows else ''
+        entries = ''.join('<tr><td>'+escape(r[0])+'</td><td>'+escape(r[1])+(' <span class="muted">· subakun '+escape(r[4])+'</span>' if r[4] else '')+'</td><td>'+escape(r[2])+'</td><td>'+('Aktif' if r[5] else 'Nonaktif')+'</td><td><a href="/akun/'+escape(r[0],quote=True)+'/ubah">Ubah</a></td></tr>' for r in rows)
+        table = '<div class="table-wrap"><table><thead><tr><th>Kode</th><th>Nama akun</th><th>Kategori</th><th>Status</th><th>Aksi</th></tr></thead><tbody>'+(entries if rows else '<tr><td colspan="5" class="empty">Belum ada akun. Gunakan daftar awal atau tambah akun.</td></tr>')+'</tbody></table></div>'
+        return '<p class="subtitle">Kelola akun dan subakun perusahaan.</p><p><a class="action" href="/akun/baru">Tambah akun</a></p><section class="panel"><h2>Daftar akun</h2>'+table+awal+'</section>'
+    scaffold = ('<p class="subtitle">Kelola akun dan subakun perusahaan.</p><p><button disabled>Tambah akun</button></p>'
+                '<section class="panel"><h2>Daftar akun</h2><div class="table-wrap"><table><thead><tr>'
+                '<th>Kode</th><th>Nama akun</th><th>Kategori</th><th>Status</th><th>Aksi</th>'
+                '</tr></thead><tbody></tbody></table></div><p><button disabled>Gunakan daftar akun awal</button></p></section>')
+    return _stream_page('Daftar Akun', session, request, load, scaffold)
 
 @router.post('/akun/awal')
 def akun_awal(request: Request, company: UUID = Form(...), csrf: str = Form(...)):
