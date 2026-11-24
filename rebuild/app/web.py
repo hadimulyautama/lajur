@@ -64,6 +64,8 @@ def _page(title, content, session):
     switch = '<a class="switch" href="/perusahaan">Ganti perusahaan</a>' if eligible and eligible[0] > 1 else ''
     from .kontak import enabled as kontak_enabled
     contact_nav = '<a href="/kontak">Kontak</a>' if kontak_enabled() else ''
+    from .produk import enabled as produk_enabled
+    product_nav = '<a href="/produk">Produk dan Satuan</a>' if produk_enabled() else ''
     ledger_nav = '<a href="/akun">Daftar Akun</a><a href="/buku-besar">Buku Besar</a><a href="/kas-bank">Kas &amp; Bank</a>' if _posting_enabled() else '<span class="unavailable">Daftar Akun · belum aktif</span><span class="unavailable">Buku Besar · belum aktif</span>'
     return HTMLResponse('<!doctype html><html lang="id"><head><meta charset="utf-8">'
         '<meta name="viewport" content="width=device-width,initial-scale=1"><title>'+escape(title)+' · Lajur</title>'
@@ -90,17 +92,19 @@ def _page(title, content, session):
         '@media(max-width:760px){.app{display:block}nav{padding:18px 18px 12px;display:flex;flex-direction:row;align-items:center;flex-wrap:wrap;gap:4px}.brand{padding:0 10px 0 0}.nav-title{display:none}nav a,nav .unavailable{padding:8px;font-size:13px}'
         '.topbar{padding:15px 20px}.badge{margin-left:0}main{padding:28px 18px 50px}.panel{padding:19px}.form-grid{display:block}h1{font-size:26px}}'
         '</style></head><body><div class="app"><nav aria-label="Navigasi utama"><div class="brand">Lajur</div><span class="nav-title">Pembukuan</span>'
-        '<a href="/draf">Draf Jurnal</a>'+ledger_nav+contact_nav+'</nav><div class="workspace"><header class="topbar"><span class="company">'+company_name+'</span>'+switch+
+        '<a href="/draf">Draf Jurnal</a>'+ledger_nav+contact_nav+product_nav+'</nav><div class="workspace"><header class="topbar"><span class="company">'+company_name+'</span>'+switch+
         '<span class="badge">Data contoh</span></header><main><h1>'+escape(title)+'</h1>'+content+'</main></div></div></body></html>',
         headers={'Cache-Control':'no-store','X-Content-Type-Options':'nosniff','Referrer-Policy':'same-origin'})
 
 
-def _stream_page(title, session, request, loader, scaffold=''):
+def _stream_page(title, session, request, loader, scaffold='', *, fixed=''):
     marker = 'LAJUR_PRIVATE_STREAM_CONTENT_7fb92'
     page = _page(title, marker, session)
     prefix, suffix = page.body.decode('utf-8').split(marker, 1)
+    query = getattr(request.url, 'query', '')
+    retry_path = request.url.path + ('?' + query if query else '')
     def generate():
-        yield prefix + '<div id="loading-state" class="panel state" role="status">Memuat data…</div><div id="page-scaffold">'+scaffold+'</div>'
+        yield prefix + fixed + '<div id="loading-state" class="panel state" role="status">Memuat data…</div><div id="page-scaffold">'+scaffold+'</div>'
         try:
             if _session(request)[:2] != session[:2]: raise ValueError('company changed')
             content = loader()
@@ -108,7 +112,7 @@ def _stream_page(title, session, request, loader, scaffold=''):
                 pass
             if _session(request)[:2] != session[:2]: raise ValueError('company changed')
         except Exception:
-            yield '<style>#loading-state{display:none}</style><section class="panel state" role="alert"><p>Data belum dapat ditampilkan. Periksa perusahaan dan coba lagi.</p><a href="'+escape(request.url.path,quote=True)+'">Coba lagi</a></section>'+suffix
+            yield '<style>#loading-state{display:none}</style><section class="panel state" role="alert"><p>Data belum dapat ditampilkan. Periksa perusahaan dan coba lagi.</p><a href="'+escape(retry_path,quote=True)+'">Coba lagi</a></section>'+suffix
             return
         yield '<style>#loading-state,#page-scaffold{display:none}</style>'+content+suffix
     return StreamingResponse(generate(), media_type='text/html; charset=utf-8',

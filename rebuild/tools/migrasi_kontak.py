@@ -15,12 +15,10 @@ MOUNT = '/var/lib/postgresql'
 CORE = ('0001_draf','0002_sesi_rekening','0003_jurnal')
 
 
-def migration():
+def core_guard():
     sources=ROOT/'migrations'
     rows=','.join("('%s','%s')"%(name,hashlib.sha256((sources/(name+'.sql')).read_bytes()).hexdigest())
                   for name in CORE)
-    source=(sources/'0004_kontak.sql').read_bytes()
-    digest=hashlib.sha256(source).hexdigest()
     return f"""\\set ON_ERROR_STOP on
 BEGIN;
 SET LOCAL lock_timeout='5s';
@@ -42,7 +40,14 @@ BEGIN
     THEN RAISE EXCEPTION 'Target atau migrasi inti tidak sesuai'; END IF;
 END $check$;
 SET LOCAL ROLE lajur_pilot_owner;
-CREATE TABLE IF NOT EXISTS lajur.migrasi_modul (versi text PRIMARY KEY, sha256 text NOT NULL);
+"""
+
+
+def migration():
+    sources=ROOT/'migrations'
+    source=(sources/'0004_kontak.sql').read_bytes()
+    digest=hashlib.sha256(source).hexdigest()
+    return core_guard()+f"""CREATE TABLE IF NOT EXISTS lajur.migrasi_modul (versi text PRIMARY KEY, sha256 text NOT NULL);
 SELECT NOT EXISTS(SELECT FROM lajur.migrasi_modul WHERE versi='0004_kontak') AS apply_kontak \\gset
 \\if :apply_kontak
 {source.decode()}
@@ -66,13 +71,13 @@ COMMIT;
 """
 
 
-def main():
+def main(render=migration):
     parser=argparse.ArgumentParser(description=__doc__)
     group=parser.add_mutually_exclusive_group(required=True)
     group.add_argument('--sql',action='store_true',help='Render only, suitable for inspection or CI')
     group.add_argument('--apply',type=UUID,metavar='ACTIVE_DB_DEPLOYMENT_UUID')
     args=parser.parse_args()
-    sql=migration()
+    sql=render()
     if args.sql:
         print(sql,end='')
         return

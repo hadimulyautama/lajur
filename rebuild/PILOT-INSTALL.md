@@ -61,3 +61,35 @@ Dari checkout bersih SHA fitur Kontak, jalankan `python3 -B rebuild/tools/migras
 2. Dari checkout tersebut, jalankan `python3 -B rebuild/tools/migrasi_kontak.py --apply "$ACTIVE_DB_DEPLOYMENT_UUID"` dengan CLI Railway terautentikasi dan akses SSH ke service database. Perintah mengunci project/accounting/service, memeriksa deployment, volume dan mount di dalam container, lalu menjalankan SQL melalui socket sebagai postgres. Satu transaksi memeriksa versi 18.7, direktori dan checksum inti, beralih ke pemilik skema, memasang tabel, kebijakan RLS, indeks dan fungsi khusus kontak/grup, lalu memeriksa hak. Pengulangan dengan checksum sama memverifikasi pemasangan. Kegagalan sebelum commit membatalkan transaksi. Image, jaringan, password dan proses database tidak perlu diganti.
 3. Pada service web Lajur yang sama, pasang SHA fitur dengan `LAJUR_KONTAK_ENABLED=1`. Health memeriksa grant dan RLS sebelum menerima traffic. Buka /kontak sebagai Admin A, simpan kontak contoh, buka dari sesi baru, pastikan Admin B tidak melihatnya. Arsipkan lalu aktifkan ulang dan cocokkan jumlah jurnal.
 4. Rollback aplikasi ke `7bc45cf51d57333a66f74f4103c2a6b19a989e86` di URL yang sama. Tabel tambahan dan kontak yang sudah disimpan tetap ada; versi web lama dan verifier database lama tetap mengenali instalasi inti. Untuk pemulihan data, restore backup ke target terisolasi dan periksa sebelum mengambil keputusan memulihkan volume aktif. Uji CI memulihkan arsip kustom sebelum dan sesudah migrasi ke basis sementara dalam klaster CI yang sama agar OID role tetap cocok.
+
+### Rilis Produk dan Satuan pada Beta accounting
+
+Kontak sudah terpasang pada Beta, dengan web `84a82e8dd6ce8e411273a856c93f443787600812`. Untuk rilis berikut, jalankan hanya migrasi tambahan `0005_produk` dan deploy web pada service yang sama. Pemilik rilis adalah Jimmy. `LAJUR_PRODUK_ENABLED` aktif hanya untuk nilai `1`; nilai bawaan mematikan rute dan menu Produk.
+
+1. **Cocokkan source dan target.** Pakai checkout bersih pada SHA PR Produk/Satuan yang lulus CI. Dari Railway, cocokkan project `5518c07b-e1c9-4876-ae5c-89ac304ca476`, environment accounting `d88245f4-e0cc-4040-83ea-4ea6406ff50b`, service database `83038144-9a2f-47f7-9644-7346cea62ea6` dan UUID volume `47a0f73c-dd74-48fa-ad5c-c04c4a37b5a3` pada `/var/lib/postgresql`. Ambil UUID deployment database aktif sebagai `ACTIVE_DB_DEPLOYMENT_UUID`. Pastikan ada backup privat pramigrasi yang dapat dipulihkan, catat identitas dan waktunya, dan pisahkan perubahan tertunda lain.
+2. **Tinjau dan terapkan SQL.** Tinjau hasil perintah pertama. Perintah kedua memerlukan Railway CLI terautentikasi dengan akses SSH yang sah. Jalankan dari root checkout.
+
+   ```sh
+   python3 -B rebuild/tools/migrasi_produk.py --sql
+   python3 -B rebuild/tools/migrasi_produk.py --apply "${ACTIVE_DB_DEPLOYMENT_UUID:?Isi dengan UUID deployment DB aktif yang sudah diverifikasi}"
+   ```
+
+   Runner memeriksa kembali identitas deployment, nama dan mount volume, lalu memakai socket PostgreSQL. Satu transaksi memeriksa versi 18.7, PGDATA, tiga checksum inti dan checksum Kontak. Migrasi memakai kunci transaksi, memasang tabel, indeks, fungsi serta kebijakan akses dan mencatat checksum `0005_produk` di `lajur.migrasi_modul`. Jika terputus atau waktu tunggu lock habis, periksa hasilnya dan ulangi perintah yang sama pada deployment serta SHA yang sama. Checksum berbeda atau target tak cocok menghentikan rilis. Memperbarui image DB atau menjalankan ulang installer awal tidak diperlukan.
+3. **Aktifkan web.** Pilih service `lajur-beta` (`f5691230-a590-4b31-aa3a-374a4d10633c`) di accounting. Terapkan SHA PR tersebut bersama `LAJUR_PRODUK_ENABLED=1`; pertahankan konfigurasi TLS, role, Kontak dan fitur jurnal. `railway.json` memilih `rebuild/Dockerfile` dan `/health`. Ketika flag aktif, health memeriksa tabel, RLS dan hak pembaca/penulis modul. Hentikan cutover bila health gagal.
+4. **Terima pada URL Beta yang sama.** Masuk sebagai Admin A menggunakan data contoh. Buka `/produk` dari ponsel dan desktop, buat barang dengan satuan dasar kg dan kemasan 25 kg untuk SKU itu, lalu buka kembali dari sesi baru. Uji jasa, harga kosong dan nol, arsip/aktifkan, serta penolakan kg ke liter. Beralih ke B, pastikan produk A tidak terlihat dan form lama A ditolak. Periksa jumlah jurnal dan nilai buku sebelum/sesudah. Data yang diuji hanya master dan audit.
+5. **Rollback aplikasi.** Matikan flag Produk atau kembalikan web ke SHA Kontak di atas dan periksa `/health`, `/kontak` dan alur jurnal. Biarkan tabel 0005 serta katalog yang sudah tersimpan di volume. Pemulihan snapshot pramigrasi akan menghilangkan perubahan sesudah titik backup, termasuk transaksi lain. Gunakan target terisolasi untuk memeriksa backup terlebih dahulu.
+
+Gerbang recovery pada workflow `Jurnal Lajur` menjalankan `rebuild/tests/produk_restore.sh` setelah migrasi Kontak di PostgreSQL 18.7 sementara. Skrip memakai `pg_dump -Fc` dan `pg_restore --exit-on-error --single-transaction`. Arsip sebelum migrasi harus memulihkan Kontak dan jurnal tanpa tabel Produk. Arsip sesudah migrasi harus memulihkan produk, satuan, konversi, audit, isolasi A/B serta angka jurnal yang sama. Skrip memulihkan salinan ke database lain dalam klaster fixture yang sama agar ikatan `lajur.prinsipal.role_oid` tetap valid. Pemulihan pada klaster lain juga memerlukan verifikasi identitas role sebelum dipakai aplikasi.
+
+**Cakupan akses untuk review AppSec dan SRE**
+
+| Kondisi | GET daftar, detail atau form Produk/Satuan | POST simpan, arsip/aktifkan, tambah satuan |
+|---|---|---|
+| Flag mati | Menu tersembunyi, rute mengembalikan 404 | Form tertutup (404) |
+| Flag aktif, sesi Admin dan keanggotaan perusahaan aktif | Daftar dan detail terbatas pada perusahaan aktif | Perlu origin, CSRF dan perusahaan form yang sesuai. Fungsi PostgreSQL mengikat pengguna/perusahaan dan mencatat audit. |
+| Viewer, keanggotaan dicabut, atau perusahaan belum dipilih | Akses ditolak (403) sebelum data ditampilkan | Ditolak sebelum mutasi |
+| Tanpa sesi, sesi kedaluwarsa atau pengguna nonaktif | Wajib login lagi (401) | Form dengan format valid memerlukan login (401) |
+| Form dari A setelah berpindah ke B | Kunjungan baru memakai scope B | Ditolak sebagai konflik perusahaan (409). Tidak ada perubahan di A maupun B. |
+| Role `lajur_pilot_identity` saja | Hanya memeriksa metadata untuk health dan identitas sesi | Tidak mendapat SELECT tabel katalog atau EXECUTE fungsi mutasi |
+
+Halaman mengambil paling banyak 50 entri per halaman dan 200 saran per daftar satuan/akun. Kode valid di luar daftar saran tetap dapat diketik. Server menerima POST URL-encoded hingga 64 KiB, maksimal 96 field dan 20 rasio per SKU. Rasio memakai bilangan desimal positif hingga enam angka di belakang koma; harga hingga dua. Aplikasi tetap memakai FastAPI/Uvicorn, Psycopg dan PostgreSQL 18.7 dengan TLS privat. Dengan flag mati, health tetap memakai pemeriksaan inti dan modul lain yang aktif. Dengan flag aktif tetapi 0005 atau hak modul belum siap, `/health` wajib 503. Setelah instalasi terverifikasi, harapkan HTTP 200 dan buktikan baca/tulis lewat sesi Admin terpisah dari pemeriksaan health.
