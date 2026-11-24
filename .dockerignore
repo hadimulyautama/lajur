@@ -60,3 +60,5 @@
 !Dockerfile.combined-fixture-review
 
 !Dockerfile.disposable-db-review
+
+!Dockerfile.dedicated-socket-review

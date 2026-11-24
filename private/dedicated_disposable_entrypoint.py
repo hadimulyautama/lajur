@@ -10,13 +10,17 @@ import dedicated_install_context
 
 
 def run(action, values):
-    if action not in ('allocate','migrate','authority','seed') or type(values) is not dict:
+    if action not in ('allocate','migrate','authority','seed','check-credentials') or type(values) is not dict:
         raise ValueError('dedicated installer unavailable')
     import disposable_installer
     # Context is verified and passed explicitly; no installer globals, roles,
     # functions or pins are replaced. Each action reopens the signed inputs.
     with dedicated_install_context.open_context(values) as context:
-        disposable_installer.run(action,context.target.receipt,values,context)
+        if action=='check-credentials':
+            from dedicated_role_readiness import check
+            with disposable_installer._guarded(context.target.receipt,context) as (registry,admin):
+                check(admin,registry,context)
+        else:disposable_installer.run(action,context.target.receipt,values,context)
 
 
 def main():
