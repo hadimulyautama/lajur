@@ -47,4 +47,12 @@ class TestDedicatedSmoke(unittest.TestCase):
         self.assertNotIn('private.pem',source)
         for name in ('release.json','receipt.json','receipt.sig','signer.pem'):
             self.assertIn(name,source)
+    def test_tls_fixture_is_loopback_and_requires_verified_server(self):
+        shell=(ROOT/'db-dedicated-smoke.sh').read_text()
+        tls=(ROOT/'fixture_dedicated_tls.py').read_text()
+        self.assertIn('listen_addresses=::1',shell)
+        self.assertIn('hostnossl all all ::1/128 reject',shell)
+        self.assertIn('fixture_dedicated_tls.py',shell)
+        for requirement in ("sslmode='verify-full'","wrong.railway.internal","wrong.crt","sslmode']='disable'",'lajur_qa_migrator'):
+            self.assertIn(requirement,tls)
 if __name__=='__main__':unittest.main()

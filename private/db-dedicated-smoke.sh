@@ -32,6 +32,15 @@ started=yes
 gosu postgres pg_isready -h /var/run/postgresql -d postgres >/dev/null
 gosu postgres psql -X -w -h /var/run/postgresql -d postgres -v ON_ERROR_STOP=1 -q -c 'REVOKE CONNECT ON DATABASE postgres FROM PUBLIC' -c 'REVOKE CONNECT ON DATABASE template1 FROM PUBLIC'
 system=$(gosu postgres psql -X -w -h /var/run/postgresql -d postgres -Atqc 'SELECT system_identifier::text FROM pg_catalog.pg_control_system()')
+# Throwaway fixture certificates stay in the disposable build step.
+openssl req -x509 -newkey rsa:2048 -nodes -days 2 -subj '/CN=Fixture CA' -addext 'basicConstraints=critical,CA:TRUE' -keyout "$root/ca.key" -out "$root/ca.crt" >/dev/null 2>&1
+openssl req -x509 -newkey rsa:2048 -nodes -days 2 -subj '/CN=Wrong Fixture CA' -addext 'basicConstraints=critical,CA:TRUE' -keyout "$root/wrong.key" -out "$root/wrong.crt" >/dev/null 2>&1
+openssl req -newkey rsa:2048 -nodes -subj '/CN=Fixture Server' -keyout "$root/server.key" -out "$root/server.csr" >/dev/null 2>&1
+printf '%s\n' 'basicConstraints=critical,CA:FALSE' 'extendedKeyUsage=serverAuth' 'subjectAltName=DNS:fixture-beta.railway.internal' > "$root/leaf.ext"
+openssl x509 -req -in "$root/server.csr" -CA "$root/ca.crt" -CAkey "$root/ca.key" -set_serial 7 -days 2 -sha256 -extfile "$root/leaf.ext" -out "$root/server.crt" >/dev/null 2>&1
+chown postgres:postgres "$root/server.key" "$root/server.crt" "$root/ca.crt" "$root/wrong.crt"
+chmod 600 "$root/server.key"
+/usr/local/bin/lajur-tls-preflight fixture-beta.railway.internal "$root/server.crt" "$root/server.key" "$root/ca.crt"
 /usr/local/bin/python3 -B /opt/lajur-private/fixture_dedicated_prepare.py "$root" "$system"
 worker() {
   gosu postgres /usr/bin/env -i PATH=/usr/lib/postgresql/18/bin:/usr/local/bin:/usr/bin:/bin HOME="$root" LANG=C.UTF-8 PYTHONPATH=/app:/opt/lajur-private PYTHONDONTWRITEBYTECODE=1 /usr/local/bin/python3 -B /opt/lajur-private/fixture_dedicated_worker.py "$root" "$1" "$2"
@@ -63,3 +72,22 @@ worker seed valid
 journal_absent=$(gosu postgres psql -X -w -h /var/run/postgresql -d lajur_pilot_qa -Atqc "SELECT to_regclass('ledger.journal_entries') IS NULL")
 [ "$journal_absent" = 't' ]
 printf '%s\n' 'PASS signed dedicated installer phases, idempotence, wrong target and preserved failed state'
+# Only this throwaway cluster switches to loopback TLS. Live services are not
+# contacted, and the final QA image contains neither certificates nor data.
+gosu postgres pg_ctl -D /var/lib/postgresql/18/docker -m fast -w stop >/dev/null
+started=no
+cat > "$root/fixture-hba.conf" <<'HBA'
+local all postgres peer
+local all all reject
+hostnossl all all ::1/128 reject
+hostssl lajur_pilot_qa lajur_identity_web ::1/128 scram-sha-256
+hostssl lajur_pilot_qa lajur_qa_actor_a ::1/128 scram-sha-256
+hostssl lajur_pilot_qa lajur_qa_actor_b ::1/128 scram-sha-256
+host all all ::1/128 reject
+host all all 127.0.0.1/32 reject
+HBA
+chown postgres:postgres "$root/fixture-hba.conf"
+chmod 600 "$root/fixture-hba.conf"
+gosu postgres pg_ctl -D /var/lib/postgresql/18/docker -l "$root/postgres.log" -o "-c listen_addresses=::1 -c port=55443 -c unix_socket_directories=/var/run/postgresql -c ssl=on -c ssl_min_protocol_version=TLSv1.2 -c ssl_cert_file=$root/server.crt -c ssl_key_file=$root/server.key -c hba_file=$root/fixture-hba.conf" -w start >/dev/null
+started=yes
+gosu postgres /usr/bin/env -i PATH=/usr/lib/postgresql/18/bin:/usr/local/bin:/usr/bin:/bin HOME="$root" LANG=C.UTF-8 PYTHONPATH=/app:/opt/lajur-private PYTHONDONTWRITEBYTECODE=1 /usr/local/bin/python3 -B /opt/lajur-private/fixture_dedicated_tls.py "$root"

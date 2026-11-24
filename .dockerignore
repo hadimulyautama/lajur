@@ -62,3 +62,5 @@
 !Dockerfile.disposable-db-review
 
 !Dockerfile.dedicated-socket-review
+
+!Dockerfile.dedicated-private-review

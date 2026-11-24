@@ -94,6 +94,7 @@ def _check(values):
                           stdin=subprocess.DEVNULL,stdout=subprocess.PIPE,stderr=subprocess.DEVNULL,env=environment,check=True,timeout=10)
     matches=re.findall(rb'^Database system identifier:\s*([0-9]+)\s*$',result.stdout,re.MULTILINE)
     if len(matches)!=1 or matches[0].decode('ascii')!=item['system_identifier']:raise ValueError
+    return item
 
 
 def main():

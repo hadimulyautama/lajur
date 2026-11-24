@@ -16,7 +16,8 @@ def main():
     root=Path(sys.argv[1]).resolve(strict=True);system=sys.argv[2]
     if root.parent!=Path('/tmp') or not re.fullmatch(r'lajur-dedicated-smoke\.[A-Za-z0-9]+',root.name) or not re.fullmatch(r'[1-9][0-9]{0,19}',system):raise ValueError
     directory=Path('/run/lajur-release');directory.mkdir(mode=0o755)
-    ca=b'synthetic fixture CA; never used for TLS connection'
+    ca=(root/'ca.crt').read_bytes()
+    if not ca.startswith(b'-----BEGIN CERTIFICATE-----') or len(ca)>16384:raise ValueError
     now=int(time.time());bindings=[dict(actor=str(uuid4()),company=str(uuid4()),role='lajur_qa_actor_'+suffix) for suffix in ('a','b')]
     payload=dict(version=1,purpose='lajur-manual-pilot-registry',target_id=str(uuid4()),generation=1,host='fixture-beta.railway.internal',port=5432,database='lajur_pilot_qa',ca_sha256=hashlib.sha256(ca).hexdigest(),identity_role='lajur_identity_web',public_host='lajur.example.test',ingress_profile='canonical-browser-v1',bindings=bindings,issued_at=now-1,expires_at=now+600)
     raw=json.dumps(payload,sort_keys=True,separators=(',',':')).encode();signed=sign(raw)
