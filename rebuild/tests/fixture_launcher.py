@@ -72,8 +72,9 @@ def main():
         for name, value in zip(('IDENTITY_PASSWORD','A_ROLE_PASSWORD','B_ROLE_PASSWORD',
                                 'A_LOGIN_PASSWORD','B_LOGIN_PASSWORD'), passwords, strict=True):
             values['LAJUR_PILOT_'+name] = value
+        diag = tempfile.TemporaryFile(mode='w+')
         proc = subprocess.Popen(['/bin/sh', SCRIPT], env=values, stdout=subprocess.DEVNULL,
-                                stderr=subprocess.DEVNULL, start_new_session=True)
+                                stderr=diag, start_new_session=True)
         try:
             print('STAGE launcher_fixture_started', flush=True)
             base = dict(host='fixture-beta.railway.internal', hostaddr='::1', port=5432,
@@ -82,6 +83,11 @@ def main():
             connected = False
             for _ in range(100):
                 if proc.poll() is not None:
+                    diag.seek(0)
+                    for line in diag:
+                        line = line.strip()
+                        if line in {'STAGE scope_ready','STAGE tls_verified','STAGE socket_ready','STAGE installation_complete','Lajur database startup held','Pemasangan pilot ditahan; periksa target dan konfigurasi.'}:
+                            print(line, flush=True)
                     raise RuntimeError('launcher exited')
                 try:
                     with psycopg.connect(**base) as connection:

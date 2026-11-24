@@ -13,6 +13,7 @@ fail() { echo 'Lajur database startup held' >&2; exit 1; }
 awk '$5 == "/var/lib/postgresql" {found=1} END {exit !found}' /proc/self/mountinfo || fail
 [ ! -L /var/lib/postgresql ] && [ ! -L /var/lib/postgresql/18 ] && [ ! -L "$PGDATA" ] || fail
 [ ! -L "$PGDATA/PG_VERSION" ] && [ -s "$PGDATA/PG_VERSION" ] && [ "$(cat "$PGDATA/PG_VERSION")" = 18 ] || fail
+echo 'STAGE scope_ready' >&2
 mode=${LAJUR_PG_MODE:-socket}
 action=${LAJUR_PILOT_ACTION:-}
 case "$mode" in socket|private-tls) ;; *) fail ;; esac
@@ -41,6 +42,7 @@ hostssl postgres lajur_pilot_a ::/0 scram-sha-256
 hostssl postgres lajur_pilot_b ::/0 scram-sha-256
 host all all ::/0 reject
 HBA
+    echo 'STAGE tls_verified' >&2
     chown -R postgres:postgres "$tlsdir"
     chmod 700 "$tlsdir"
     chmod 600 "$tlsdir/server.key"
@@ -59,11 +61,13 @@ if [ "$action" = install-synthetic ]; then
         sleep 1
     done
     if [ "$ready" -ne 1 ]; then kill -TERM "$child" 2>/dev/null || :; wait "$child" 2>/dev/null || :; fail; fi
+    echo 'STAGE socket_ready' >&2
     if ! gosu postgres /usr/bin/env PYTHONPATH=/app /usr/local/bin/python -B -m app.pasang_pilot; then
         kill -TERM "$child" 2>/dev/null || :
         wait "$child" 2>/dev/null || :
         fail
     fi
+    echo 'STAGE installation_complete' >&2
     kill -TERM "$child" 2>/dev/null || fail
     wait "$child" || fail
     trap - TERM INT
