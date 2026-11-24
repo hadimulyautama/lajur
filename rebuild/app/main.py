@@ -3,6 +3,8 @@ import os
 import psycopg
 from fastapi import FastAPI
 from fastapi.responses import PlainTextResponse, RedirectResponse
+from . import kontak
+from .kontak_web import router as kontak_router
 from .konfigurasi import database
 from .web import router
 from .kas_bank_web import router as kas_bank_router
@@ -10,6 +12,7 @@ from .kas_bank_web import router as kas_bank_router
 app = FastAPI(docs_url=None, redoc_url=None, openapi_url=None)
 app.include_router(router)
 app.include_router(kas_bank_router)
+app.include_router(kontak_router)
 
 
 @app.middleware('http')
@@ -43,6 +46,8 @@ def health():
         with psycopg.connect(host=config.host, dbname=config.nama, user=config.pengguna,
                              password=config.sandi, sslmode='verify-full', sslrootcert=config.ca,
                              connect_timeout=3) as connection:
+            if kontak.enabled() and not kontak.ready(connection):
+                raise ValueError('Migrasi kontak belum siap.')
             if not connection.pgconn.ssl_in_use:
                 raise ValueError
             check = connection.execute("""SELECT

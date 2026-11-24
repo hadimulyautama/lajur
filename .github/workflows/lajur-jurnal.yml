@@ -61,6 +61,18 @@ jobs:
           LAJUR_CI_CA: ${{ runner.temp }}/lajur-ci-ca.pem
           PYTHONPATH: rebuild
         run: '"$RUNNER_TEMP/lajur-ci/bin/python" -B rebuild/tests/installer_pg.py'
+      - name: Verify contact migration, browser and recovery on PostgreSQL 18.7
+        env:
+          PG_CONTAINER: ${{ job.services.postgres.id }}
+          LAJUR_CI_FIXTURE: synthetic-only
+          LAJUR_CI_PG_PASSWORD: ci-only-${{ github.run_id }}-${{ github.run_attempt }}
+          LAJUR_CI_CA: ${{ runner.temp }}/lajur-ci-ca.pem
+          PYTHONPATH: rebuild
+        run: |
+          "$RUNNER_TEMP/lajur-ci/bin/pip" install playwright==1.56.0
+          export CHROME_BIN="$(command -v google-chrome)"
+          test -x "$CHROME_BIN"
+          sh rebuild/tests/kontak_restore.sh
       - name: Verify pinned PostgreSQL launcher using disposable bind mount
         run: |
           mkdir -m 700 "$RUNNER_TEMP/lajur-pg-volume"
