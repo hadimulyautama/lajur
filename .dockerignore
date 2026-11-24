@@ -25,6 +25,7 @@
 !private/*.py
 !private/tls-preflight.sh
 !private/dedicated-entry.sh
+!private/db-dedicated-smoke.sh
 !db-bootstrap.sh
 !db-build-smoke.sh
 !db-entrypoint.sh
