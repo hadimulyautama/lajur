@@ -29,7 +29,7 @@ def main():
         root = Path(temp); data = root/'data'; sock = root/'socket'; sock.mkdir(mode=0o700)
         started = False
         try:
-            command(str(BIN/'initdb'), '-D', str(data), '-U', 'postgres', '-A', 'trust', '--no-sync')
+            command(str(BIN/'initdb'), '-D', str(data), '-U', 'postgres', '-A', 'trust', '--no-locale', '--encoding=UTF8', '--no-sync')
             command(str(BIN/'pg_ctl'), '-D', str(data), '-l', str(root/'pg.log'), '-w', 'start',
                     '-o', '-c listen_addresses= -c unix_socket_directories='+str(sock))
             started = True
@@ -42,6 +42,8 @@ def main():
                         for name, value in zip(('database','user','socket','listen','version'),checks,strict=True):
                             print('FIXTURE_SCOPE '+name+'='+('ok' if value else 'mismatch'),flush=True)
                     raise ValueError('fixture target unavailable')
+                if admin.execute("SELECT current_setting('server_encoding')").fetchone() != ('UTF8',):
+                    raise ValueError('fixture encoding unavailable')
                 print('STAGE fixture_target_verified', flush=True)
                 admin.execute('CREATE ROLE lajur_owner NOLOGIN NOSUPERUSER NOCREATEDB NOCREATEROLE NOREPLICATION NOBYPASSRLS')
                 for role in ('lajur_a', 'lajur_b', 'lajur_viewer'):
@@ -121,7 +123,7 @@ if __name__ == '__main__':
             kind = 'OTHER'
         print('FIXTURE_FAILURE category='+kind, flush=True)
         known = {'fixture scope unavailable', 'fixture version unavailable', 'fixture target unavailable',
-                 'Keadaan migrasi tidak dikenal.', 'Versi migrasi tidak sesuai.'}
+                 'fixture encoding unavailable', 'Keadaan migrasi tidak dikenal.', 'Versi migrasi tidak sesuai.'}
         if str(error) in known:
             print('FIXTURE_FAILURE reason='+str(error), flush=True)
         raise SystemExit('synthetic fixture failed') from None
