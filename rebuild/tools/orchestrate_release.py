@@ -266,6 +266,9 @@ def main():
         clean=subprocess.run(['git','-C',root,'diff','--quiet','HEAD','--','rebuild'],stdout=subprocess.DEVNULL,stderr=subprocess.DEVNULL,check=False,timeout=10)
         if revision.returncode or clean.returncode or revision.stdout.decode('ascii','strict').strip()!=args.commit:
             raise ValueError('Checkout bukan commit yang direview')
+        reachable=subprocess.run(['git','-C',root,'merge-base','--is-ancestor','HEAD','refs/remotes/origin/rebuild/jurnal-inti'],stdout=subprocess.DEVNULL,stderr=subprocess.DEVNULL,check=False,timeout=10)
+        if reachable.returncode:
+            raise ValueError('Commit belum terjangkau dari branch sumber')
         host=read_private_host()
         status=read_scope(client,host)
         CURRENT_PHASE='PROMPT'

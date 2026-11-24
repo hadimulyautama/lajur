@@ -67,6 +67,19 @@ class DiagnosticTests(unittest.TestCase):
             self.assertEqual((caught.exception.stage,caught.exception.category),('INPUT',category))
             self.assertEqual(runner.calls,[])
 
+    def test_unreachable_release_commit_stops_before_secret_prompt(self):
+        client=types.SimpleNamespace(close=lambda:None)
+        def git(args,**kwargs):
+            if 'rev-parse' in args: return types.SimpleNamespace(returncode=0,stdout=('a'*40+'\n').encode())
+            if 'merge-base' in args: return types.SimpleNamespace(returncode=1,stdout=b'')
+            return types.SimpleNamespace(returncode=0,stdout=b'')
+        with patch('sys.argv',['orchestrate_release.py','--commit','a'*40,'--receipt-fd','3']), \
+             patch.object(m.os,'fstat'), patch.object(m.fcntl,'fcntl',return_value=os.O_WRONLY), \
+             patch.object(m,'RailwayMCP',return_value=client), patch.object(m.subprocess,'run',side_effect=git), \
+             patch.object(m,'prompt_credentials') as prompt:
+            with self.assertRaises(ValueError): m.main()
+            prompt.assert_not_called()
+
     def test_safe_error_categories(self):
         for injected,stage,category in [('tls','TLS','REJECTED'),('timeout','CLI_STAGE','TIMEOUT'),
                                         ('reject','CLI_STAGE','REJECTED'),('receipt','RECEIPT','REJECTED')]:
