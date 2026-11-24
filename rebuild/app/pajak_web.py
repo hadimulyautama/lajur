@@ -1,0 +1,363 @@
+"""Katalog PPN bertanggal. Penulisan hanya lewat principal perusahaan aktif."""
+from urllib.parse import parse_qsl
+from uuid import UUID, uuid4
+
+import psycopg
+from fastapi import APIRouter, Depends, HTTPException, Request
+from fastapi.responses import RedirectResponse
+from starlette.datastructures import FormData
+
+from . import pajak, web
+from .produk_web import field, navigate, select, table, text
+
+
+def require_enabled():
+    if not pajak.enabled():
+        raise HTTPException(404, 'Tidak tersedia.')
+
+
+router = APIRouter(dependencies=[Depends(require_enabled)])
+PAGE_SIZE = 40
+STATUS = (('aktif', 'Aktif'), ('arsip', 'Diarsipkan'), ('semua', 'Semua status'))
+FIELDS = pajak.KOLOM
+STYLES = """<style>
+.ppn{min-width:0}.ppn .action-row{display:flex;align-items:center;flex-wrap:wrap;gap:16px;margin:16px 0}
+.ppn fieldset{border:0;margin:0;padding:0;min-width:0}.ppn legend{font-size:17px;font-weight:700;color:#213d31;padding:0}
+.ppn input:not([type=hidden]),.ppn select{font-size:16px;max-width:100%}
+.ppn .hint,.ppn small{color:#435c4f}.ppn small{display:block}.ppn .hint{font-size:14px;margin:4px 0 12px}
+.ppn .alert{border-left:4px solid #995500;background:#fff5e9;padding:12px 16px;color:#583914}
+.ppn .subtle{background:#edf3ee;color:#24513e}.ppn .badge-status{background:#edf4ef;color:#264c38;padding:3px 8px;border-radius:6px;white-space:nowrap}
+.ppn .table-wrap{max-width:100%}.ppn caption{text-align:left;font-size:17px;font-weight:700;color:#213d31;padding:0 0 12px}
+.ppn .table-wrap:focus-visible,.ppn summary:focus-visible{outline:3px solid #28754e;outline-offset:2px}
+.ppn summary{cursor:pointer;min-height:44px;padding:10px 0;color:#245b44}
+.ppn .wrap{overflow-wrap:anywhere}.ppn details p{margin:6px 0}.ppn .row-details{min-width:12rem}
+.ppn .confirm{display:flex;align-items:flex-start;gap:10px;min-height:44px;margin:12px 0}
+.ppn .confirm input[type=checkbox]{flex:none;width:20px;height:20px;min-height:20px;margin:1px 0;accent-color:#20583f}
+.ppn .page-link{padding:10px 0;margin-right:14px}.ppn .back{display:inline-flex;padding:8px 0}
+@media(max-width:600px){.ppn .action-row{align-items:stretch}.ppn form .action-row button{width:100%}}
+</style>"""
+
+
+def session_for(request):
+    require_enabled()
+    return web._session(request)
+
+
+async def browser_form(request: Request):
+    if request.headers.get('content-type', '').split(';', 1)[0].strip().lower() != 'application/x-www-form-urlencoded':
+        raise HTTPException(415, 'Format formulir tidak didukung.')
+    body = bytearray()
+    async for chunk in request.stream():
+        if len(body) + len(chunk) > 16384:
+            raise HTTPException(413, 'Formulir terlalu besar.')
+        body.extend(chunk)
+    try:
+        pairs = parse_qsl(body.decode('ascii'), keep_blank_values=True, strict_parsing=True,
+                          errors='strict', max_num_fields=18)
+    except (ValueError, UnicodeError):
+        raise HTTPException(422, 'Formulir tidak valid.') from None
+    allowed = {'csrf', 'company', 'revisi'}
+    if request.url.path.endswith('/status'):
+        allowed.add('aktif')
+    else:
+        allowed.update((*FIELDS, 'versi_id', 'gantikan_terbuka'))
+    names = [name for name, value in pairs]
+    if len(set(names)) != len(names) or set(names) - allowed:
+        raise HTTPException(422, 'Kolom formulir tidak valid.')
+    return FormData(pairs)
+
+
+def authorize(request, data):
+    session = session_for(request)
+    token = data.get('csrf', '')
+    if not token.isascii():
+        raise HTTPException(403, 'Permintaan tidak sah.')
+    web._csrf(request, session, token)
+    try:
+        company = UUID(data.get('company', ''))
+    except ValueError:
+        raise HTTPException(422, 'Identitas perusahaan tidak valid.') from None
+    web._check_company(session, company)
+    return session
+
+
+def revision_from(data):
+    raw = data.get('revisi', '')
+    if not raw.isascii() or not raw.isdecimal() or len(raw) > 10 or int(raw) >= 2147483647:
+        raise HTTPException(422, 'Revisi aturan tidak valid.')
+    return int(raw)
+
+
+def filters(q, arah, status):
+    return (STYLES + '<div class="ppn"><div class="action-row"><a class="action" href="/pajak/baru">Tambah aturan PPN</a></div>'
+            '<p class="hint">Katalog ini menyimpan aturan per perusahaan. Perhitungan PPN pada transaksi belum tersedia.</p>'
+            '<section class="panel"><form method="get" action="/pajak"><div class="form-grid">'
+            + field('q', 'Cari kode atau nama aturan', {'q': q}, 'type="search" maxlength="100"')
+            + select('arah', 'Arah transaksi', [('', 'Semua arah'), *pajak.ARAH.items()], arah)
+            + select('status', 'Status katalog', STATUS, status)
+            + '</div><div class="action-row"><button type="submit">Terapkan filter</button></div></form></section></div>')
+
+
+def listing(q, arah, status, page, records=None):
+    rows = []
+    for ident, kode, nama, direction, active, mulai, treatment, method in (records or [])[:PAGE_SIZE]:
+        applicability = '<small>Belum dapat diterapkan</small>' if method in ('khusus', 'belum_ditetapkan') else ''
+        rows.append(f'<tr><td class="wrap"><a href="/pajak/{ident}">{text(nama)}</a><small>{text(kode)}</small></td>'
+                    f'<td>{text(pajak.ARAH[direction])}</td><td>{text(pajak.PERLAKUAN[treatment])}'
+                    f'<small>Mulai {text(mulai)}</small>{applicability}</td><td>'
+                    + ('Aktif' if active else 'Diarsipkan') + '</td></tr>')
+    if records == []:
+        msg = ('Belum ada aturan PPN aktif.' if not q and not arah and status == 'aktif' and page == 1
+               else 'Tidak ada aturan yang cocok dengan filter.')
+        rows.append(f'<tr><td class="empty" colspan="4">{msg}</td></tr>')
+    return ('<div class="ppn"><section class="panel">'
+            + table('Daftar aturan PPN', ('Aturan / kode', 'Arah', 'Versi terbaru', 'Status katalog'), ''.join(rows))
+            + navigate('/pajak', page, bool(records and len(records) > PAGE_SIZE), dict(q=q, arah=arah, status=status))
+            + '</section></div>')
+
+
+@router.get('/pajak')
+def daftar(request: Request, q: str = '', arah: str = '', status: str = 'aktif', page: int = 1):
+    session = session_for(request)
+    if len(q) > 100 or arah not in ('', *pajak.ARAH) or status not in dict(STATUS) or not 1 <= page <= 100000:
+        raise HTTPException(422, 'Filter katalog tidak valid.')
+
+    def load():
+        with web._principal(session, read_snapshot=True) as conn:
+            records = conn.execute("""SELECT p.id,p.kode,p.nama,p.arah,p.aktif,v.mulai,v.perlakuan,v.metode
+                FROM lajur.pajak p JOIN LATERAL (
+                    SELECT mulai,perlakuan,metode FROM lajur.versi_pajak v
+                    WHERE (v.perusahaan_id,v.pajak_id)=(p.perusahaan_id,p.id) ORDER BY mulai DESC LIMIT 1
+                ) v ON true
+                WHERE (%s='semua' OR p.aktif=%s) AND (%s='' OR p.arah=%s)
+                  AND (strpos(lower(p.kode),lower(%s))>0 OR strpos(lower(p.nama),lower(%s))>0)
+                ORDER BY lower(p.nama),p.id LIMIT %s OFFSET %s""",
+                (status, status == 'aktif', arah, arah, q, q, PAGE_SIZE + 1, (page - 1) * PAGE_SIZE)).fetchall()
+        return listing(q, arah, status, page, records)
+
+    return web._stream_page('Katalog PPN', session, request, load, listing(q, arah, status, page),
+                            fixed=filters(q, arah, status))
+
+
+def account_choices(conn, direction=''):
+    categories = {'jual': 'liabilitas', 'beli': 'aset'}
+    rows = []
+    for side, category in categories.items():
+        if direction and side != direction:
+            continue
+        choices = conn.execute("""SELECT r.kode,r.nama FROM lajur.rekening r
+            WHERE r.aktif AND r.kategori=%s AND NOT EXISTS (
+                SELECT FROM lajur.rekening c WHERE c.perusahaan_id=r.perusahaan_id
+                AND c.induk_kode=r.kode AND c.aktif)
+            ORDER BY r.kode LIMIT 40""", (category,)).fetchall()
+        rows.extend((code, name, category) for code, name in choices)
+    return rows
+
+
+def version_editor(session, csrf, ident, version_id, revision, values, *, accounts=(),
+                   open_start=None, loading=False, error=''):
+    new = revision == 0
+    list_id = 'akun-pajak-memuat' if loading else 'akun-pajak'
+    disabled = ' disabled' if loading else ''
+    if new:
+        identity = (field('kode', 'Kode aturan', values, 'maxlength="40" required')
+                    + field('nama', 'Nama aturan', values, 'maxlength="100" required')
+                    + select('arah', 'Arah transaksi', [('', 'Pilih arah'), *pajak.ARAH.items()],
+                             values.get('arah', ''), 'required'))
+    else:
+        identity = ''.join(f'<input type="hidden" name="{key}" value="{text(values.get(key))}">'
+                           for key in ('kode', 'nama', 'arah'))
+    date_fields = (field('mulai', 'Berlaku mulai', values, 'type="date" required')
+                   + field('sampai', 'Berlaku sampai (opsional, termasuk tanggal ini)', values, 'type="date"'))
+    treatment = select('perlakuan', 'Perlakuan PPN', [('', 'Pilih perlakuan'), *pajak.PERLAKUAN.items()],
+                       values.get('perlakuan', ''), 'required')
+    method = select('metode', 'Metode DPP', [('', 'Pilih metode'), *pajak.METODE.items()],
+                    values.get('metode', ''), 'required')
+    account_list = '<datalist id="' + list_id + '">' + ''.join(
+        f'<option value="{text(code)}">{text(name)} · {text(category)}</option>' for code, name, category in accounts
+    ) + '</datalist>'
+    replacement = ''
+    if open_start or values.get('gantikan_terbuka'):
+        previous = ' yang berlaku sejak ' + text(open_start) if open_start else ' sebelumnya'
+        replacement = ('<label class="confirm"><input type="checkbox" name="gantikan_terbuka" value="1"'
+                       + (' checked' if values.get('gantikan_terbuka') else '') + '>'
+                       + 'Gantikan versi terbuka' + previous + '. Masa berlakunya berakhir sehari sebelum tanggal mulai baru.</label>'
+                         '<p class="hint">Gunakan tanggal mulai yang akan datang untuk penggantian ini.</p>')
+    return ('<div class="ppn">' + (f'<p class="alert" role="alert" tabindex="-1" autofocus>{text(error)}</p>' if error else '')
+            + f'<form method="post" action="/pajak/{ident}/versi">' + web._hidden(csrf) + web._company_hidden(session)
+            + f'<input type="hidden" name="versi_id" value="{version_id}"><input type="hidden" name="revisi" value="{revision}">'
+            + '<p class="hint">Versi ini tersimpan sebagai referensi. Transaksi belum menghitung PPN dari katalog ini.</p>'
+            + '<section class="panel"><fieldset' + disabled + '><legend>' + ('Identitas dan masa berlaku' if new else 'Tambah versi')
+            + '</legend><div class="form-grid">' + identity + date_fields + '</div>' + replacement + '</fieldset></section>'
+            + '<section class="panel"><fieldset' + disabled + '><legend>Perlakuan dan dasar pengenaan pajak</legend>'
+            + '<div class="form-grid">' + treatment
+            + field('tarif', 'Tarif nominal (%)', values, 'inputmode="decimal" maxlength="12"') + method + '</div>'
+            + '<p class="hint">Tarif nol ditulis 0. Kosongkan tarif untuk fasilitas, bukan objek, atau perlakuan yang belum ditetapkan.</p>'
+            + '<div class="form-grid">' + field('pembilang', 'Pembilang faktor DPP', values, 'inputmode="numeric" maxlength="10"')
+            + field('penyebut', 'Penyebut faktor DPP', values, 'inputmode="numeric" maxlength="10"') + '</div>'
+            + '<p class="hint">Untuk DPP umum, isi 1 dan 1. Untuk nilai lain, masukkan rasio persis dari rujukan. '
+              'Untuk metode lainnya, kosongkan keduanya.</p></fieldset></section>'
+            + '<section class="panel"><fieldset' + disabled + '><legend>Akun dan rujukan</legend><div class="form-grid">'
+            + field('akun', 'Kode akun PPN (opsional)', values, f'list="{list_id}" maxlength="40" autocomplete="off"') + account_list
+            + field('pasal', 'Pasal atau bagian aturan', values, 'maxlength="240"')
+            + field('referensi', 'Tautan dokumen JDIH Kementerian Keuangan', values, 'type="url" maxlength="512"') + '</div>'
+              '<p class="hint">Gunakan akun liabilitas untuk penjualan atau aset untuk pembelian. Cantumkan sumber resmi '
+              'dan pasalnya untuk perlakuan yang sudah ditetapkan.</p></fieldset></section>'
+              '<div class="action-row"><button type="submit"' + disabled + '>Simpan versi</button>'
+              '<a href="/pajak">Kembali ke katalog</a></div></form></div>')
+
+
+@router.get('/pajak/baru')
+def baru(request: Request):
+    session = session_for(request)
+    csrf = request.cookies.get('lajur_csrf', '')
+    ident, version_id = uuid4(), uuid4()
+    args = session, csrf, ident, version_id, 0, {}
+
+    def load():
+        with web._principal(session, read_snapshot=True) as conn:
+            accounts = account_choices(conn)
+        return version_editor(*args, accounts=accounts)
+
+    return web._stream_page('Tambah aturan PPN', session, request, load, version_editor(*args, loading=True), fixed=STYLES)
+
+
+def history(session, csrf, ident, revision, values, active, page, rows=None):
+    entries = []
+    for mulai, sampai, end, treatment, rate, method, num, den, account, source, article in (rows or [])[:PAGE_SIZE]:
+        dates = f'{text(mulai)}<small>' + (f's.d. {text(end)}' if end else 'Tanpa tanggal akhir') + '</small>'
+        if end and sampai is None:
+            dates += '<small>Berakhir sebelum versi berikutnya</small>'
+        dpp = text(pajak.METODE[method])
+        if num is not None and den is not None:
+            dpp += f' · {text(num)}/{text(den)}'
+        elif method in ('khusus', 'belum_ditetapkan'):
+            dpp += '<small>Belum dapat diterapkan</small>'
+        nominal = '—' if rate is None else text(format(rate.normalize(), 'f').replace('.', ',')) + '%'
+        source_line = ('<p>Sumber<br><span class="wrap">' + text(source) + '</span></p><p>Bagian<br>' + text(article) + '</p>'
+                       if source else '<p>Rujukan belum ditetapkan.</p>')
+        entries.append(f'<tr><td>{dates}</td><td>{text(pajak.PERLAKUAN[treatment])}</td><td>{nominal}</td>'
+                       f'<td>{dpp}</td><td><details class="row-details"><summary>Akun dan rujukan</summary>'
+                       f'<p>Akun PPN<br>{text(account) if account else "Belum dipetakan"}</p>{source_line}</details></td></tr>')
+    if rows == []:
+        entries.append('<tr><td colspan="5" class="empty">Tidak ada versi pada halaman ini.</td></tr>')
+    identity = ('<p class="wrap"><strong>' + text(values.get('nama')) + '</strong> · ' + text(values.get('kode'))
+                + ' · ' + text(pajak.ARAH.get(values.get('arah'), '')) + '</p>') if values else ''
+    status = ('Aktif' if active else 'Diarsipkan') if rows is not None else 'Memuat status'
+    status_form = (f'<form method="post" action="/pajak/{ident}/status">' + web._hidden(csrf) + web._company_hidden(session)
+                   + f'<input type="hidden" name="revisi" value="{revision}"><input type="hidden" name="aktif" value="{int(not active)}">'
+                   + '<button class="subtle" type="submit"' + (' disabled' if rows is None else '') + '>'
+                   + ('Arsipkan aturan' if active else 'Aktifkan kembali') + '</button></form>')
+    return ('<div class="ppn"><section class="panel">' + identity + '<div class="action-row"><span class="badge-status">'
+            + 'Status katalog · ' + status + '</span>' + status_form + '</div>'
+            + table('Riwayat versi PPN', ('Masa berlaku', 'Perlakuan', 'Tarif nominal', 'Metode / faktor DPP', 'Rincian'),
+                    ''.join(entries))
+            + navigate(f'/pajak/{ident}', page, bool(rows and len(rows) > PAGE_SIZE), {})
+            + '</section></div>')
+
+
+@router.get('/pajak/{ident}')
+def detail(request: Request, ident: UUID, page: int = 1):
+    session = session_for(request)
+    if not 1 <= page <= 100000:
+        raise HTTPException(422, 'Halaman tidak valid.')
+    csrf = request.cookies.get('lajur_csrf', '')
+    version_id = uuid4()
+    fixed = STYLES + '<p><a href="/pajak">Kembali ke katalog PPN</a></p>'
+
+    def load():
+        with web._principal(session, read_snapshot=True) as conn:
+            rule = conn.execute('SELECT kode,nama,arah,aktif,revisi FROM lajur.pajak WHERE id=%s', (ident,)).fetchone()
+            if not rule:
+                return '<section class="panel"><p>Aturan tidak tersedia di perusahaan ini.</p></section>'
+            code, name, direction, active, revision = rule
+            values = dict(kode=code, nama=name, arah=direction)
+            rows = conn.execute("""SELECT mulai,sampai,COALESCE(sampai,lead(mulai) OVER (
+                    PARTITION BY perusahaan_id,pajak_id ORDER BY mulai) - 1),perlakuan,tarif,
+                    metode,pembilang,penyebut,akun,referensi,pasal
+                FROM lajur.versi_pajak WHERE pajak_id=%s ORDER BY mulai DESC LIMIT %s OFFSET %s""",
+                (ident, PAGE_SIZE + 1, (page - 1) * PAGE_SIZE)).fetchall()
+            content = history(session, csrf, ident, revision, values, active, page, rows)
+            if active:
+                content += version_editor(session, csrf, ident, version_id, revision, values,
+                                          accounts=account_choices(conn, direction),
+                                          open_start=latest_open_start(conn, ident))
+        return content
+
+    shell = (history(session, csrf, ident, 1, {}, True, page)
+             + version_editor(session, csrf, ident, version_id, 1, {}, loading=True))
+    return web._stream_page('Detail aturan PPN', session, request, load, shell, fixed=fixed)
+
+
+def latest_open_start(conn, ident):
+    row = conn.execute('''SELECT mulai,sampai FROM lajur.versi_pajak WHERE pajak_id=%s
+                          ORDER BY mulai DESC LIMIT 1''', (ident,)).fetchone()
+    return row[0] if row and row[1] is None else None
+
+
+def retained_form(session, data, ident, version_id, revision, values, message, status):
+    with web._principal(session, read_snapshot=True) as conn:
+        open_start = latest_open_start(conn, ident) if revision else None
+        accounts = account_choices(conn, values.get('arah'))
+    body = STYLES + version_editor(session, data['csrf'], ident, version_id, revision, values,
+                                  error=message, open_start=open_start, accounts=accounts)
+    if revision:
+        body += f'<p><a href="/pajak/{ident}">Lihat detail terbaru</a></p>'
+    response = web._page('Periksa versi PPN', body, session)
+    response.status_code = status
+    return response
+
+
+@router.post('/pajak/{ident}/versi')
+def tambah_versi(request: Request, ident: UUID, data=Depends(browser_form)):
+    session = authorize(request, data)
+    revision = revision_from(data)
+    try:
+        version_id = UUID(data.get('versi_id', ''))
+    except ValueError:
+        raise HTTPException(422, 'Identitas versi tidak valid.') from None
+    values = {key: data.get(key, '') for key in FIELDS}
+    values['gantikan_terbuka'] = data.get('gantikan_terbuka') == '1'
+    try:
+        params = pajak.parameters(pajak.form_values(data))
+        with web._principal(session) as conn:
+            conn.execute('SELECT lajur.tambah_versi_pajak(' + ','.join(['%s'] * 17) + ')',
+                         (ident, revision, *params[:3], version_id, *params[3:]))
+    except pajak.IsianTidakValid as exc:
+        return retained_form(session, data, ident, version_id, revision, values, str(exc), 422)
+    except psycopg.errors.NoDataFound:
+        raise HTTPException(404, 'Aturan tidak tersedia.') from None
+    except psycopg.errors.InsufficientPrivilege:
+        raise HTTPException(403, 'Akses ditolak.') from None
+    except (psycopg.errors.TooManyRows, psycopg.errors.UniqueViolation, psycopg.errors.ExclusionViolation):
+        return retained_form(session, data, ident, version_id, revision, values,
+                             'Kode, tanggal berlaku, atau revisi bertentangan dengan versi tersimpan. Periksa riwayat aturan.', 409)
+    except (psycopg.errors.InvalidParameterValue, psycopg.errors.CheckViolation, psycopg.errors.ForeignKeyViolation):
+        return retained_form(session, data, ident, version_id, revision, values,
+                             'Periksa masa berlaku, penggantian versi terbuka, rujukan, dan akun sesuai arah transaksi.', 422)
+    return RedirectResponse(f'/pajak/{ident}', status_code=303)
+
+
+@router.post('/pajak/{ident}/status')
+def ubah_status(request: Request, ident: UUID, data=Depends(browser_form)):
+    session = authorize(request, data)
+    revision = revision_from(data)
+    if revision < 1 or data.get('aktif') not in ('0', '1'):
+        raise HTTPException(422, 'Status aturan tidak valid.')
+    try:
+        with web._principal(session) as conn:
+            conn.execute('SELECT lajur.status_pajak(%s,%s,%s)', (ident, revision, data['aktif'] == '1'))
+    except psycopg.errors.NoDataFound:
+        raise HTTPException(404, 'Aturan tidak tersedia.') from None
+    except (psycopg.errors.InvalidParameterValue, psycopg.errors.TooManyRows) as exc:
+        if isinstance(exc, psycopg.errors.TooManyRows):
+            status, message = 409, 'Aturan sudah berubah. Periksa status versi terbaru.'
+        else:
+            status, message = 422, 'Status belum dapat diubah. Periksa apakah akun PPN masih aktif dan sesuai arah transaksi.'
+        response = web._page('Periksa status aturan', STYLES + '<div class="ppn"><p class="alert" role="alert">'
+                             + message + f'</p><a href="/pajak/{ident}">Kembali ke detail aturan</a></div>', session)
+        response.status_code = status
+        return response
+    except psycopg.errors.InsufficientPrivilege:
+        raise HTTPException(403, 'Akses ditolak.') from None
+    return RedirectResponse(f'/pajak/{ident}', status_code=303)

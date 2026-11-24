@@ -79,7 +79,7 @@ Kontak sudah terpasang pada Beta, dengan web `84a82e8dd6ce8e411273a856c93f443787
 4. **Terima pada URL Beta yang sama.** Masuk sebagai Admin A menggunakan data contoh. Buka `/produk` dari ponsel dan desktop, buat barang dengan satuan dasar kg dan kemasan 25 kg untuk SKU itu, lalu buka kembali dari sesi baru. Uji jasa, harga kosong dan nol, arsip/aktifkan, serta penolakan kg ke liter. Beralih ke B, pastikan produk A tidak terlihat dan form lama A ditolak. Periksa jumlah jurnal dan nilai buku sebelum/sesudah. Data yang diuji hanya master dan audit.
 5. **Rollback aplikasi.** Matikan flag Produk atau kembalikan web ke SHA Kontak di atas dan periksa `/health`, `/kontak` dan alur jurnal. Biarkan tabel 0005 serta katalog yang sudah tersimpan di volume. Pemulihan snapshot pramigrasi akan menghilangkan perubahan sesudah titik backup, termasuk transaksi lain. Gunakan target terisolasi untuk memeriksa backup terlebih dahulu.
 
-Gerbang recovery pada workflow `Jurnal Lajur` menjalankan `rebuild/tests/produk_restore.sh` setelah migrasi Kontak di PostgreSQL 18.7 sementara. Skrip memakai `pg_dump -Fc` dan `pg_restore --exit-on-error --single-transaction`. Arsip sebelum migrasi harus memulihkan Kontak dan jurnal tanpa tabel Produk. Arsip sesudah migrasi harus memulihkan produk, satuan, konversi, audit, isolasi A/B serta angka jurnal yang sama. Skrip memulihkan salinan ke database lain dalam klaster fixture yang sama agar ikatan `lajur.prinsipal.role_oid` tetap valid. Pemulihan pada klaster lain juga memerlukan verifikasi identitas role sebelum dipakai aplikasi.
+Gerbang recovery pada workflow `Jurnal Lajur` menjalankan `sh rebuild/tests/katalog_restore.sh produk` setelah migrasi Kontak di PostgreSQL 18.7 sementara. Skrip memakai `pg_dump -Fc` dan `pg_restore --exit-on-error --single-transaction`. Arsip sebelum migrasi harus memulihkan Kontak dan jurnal tanpa tabel Produk. Arsip sesudah migrasi harus memulihkan produk, satuan, konversi, audit, isolasi A/B serta angka jurnal yang sama. Skrip memulihkan salinan ke database lain dalam klaster fixture yang sama agar ikatan `lajur.prinsipal.role_oid` tetap valid. Pemulihan pada klaster lain juga memerlukan verifikasi identitas role sebelum dipakai aplikasi.
 
 **Cakupan akses untuk review AppSec dan SRE**
 
@@ -93,3 +93,30 @@ Gerbang recovery pada workflow `Jurnal Lajur` menjalankan `rebuild/tests/produk_
 | Role `lajur_pilot_identity` saja | Hanya memeriksa metadata untuk health dan identitas sesi | Tidak mendapat SELECT tabel katalog atau EXECUTE fungsi mutasi |
 
 Halaman mengambil paling banyak 50 entri per halaman dan 200 saran per daftar satuan/akun. Kode valid di luar daftar saran tetap dapat diketik. Server menerima POST URL-encoded hingga 64 KiB, maksimal 96 field dan 20 rasio per SKU. Rasio memakai bilangan desimal positif hingga enam angka di belakang koma; harga hingga dua. Aplikasi tetap memakai FastAPI/Uvicorn, Psycopg dan PostgreSQL 18.7 dengan TLS privat. Dengan flag mati, health tetap memakai pemeriksaan inti dan modul lain yang aktif. Dengan flag aktif tetapi 0005 atau hak modul belum siap, `/health` wajib 503. Setelah instalasi terverifikasi, harapkan HTTP 200 dan buktikan baca/tulis lewat sesi Admin terpisah dari pemeriksaan health.
+
+### Rilis katalog PPN 0006
+
+Rilis pendahulunya adalah web Produk/Satuan `189d18300a65d0819d3f0b6dc32349117c3b2bc1`, deployment `d7bbe052-b78a-4d9f-b8b4-47e769bcc69a`. Migrasi 0005, health Beta dan pengalihan `/produk` ke login sudah terverifikasi. Flag `LAJUR_PAJAK_ENABLED` membuka katalog hanya untuk nilai `1`. Migrasi 0006 dan aktivasi web menjadi dua langkah terpisah milik Jimmy.
+
+1. Dari checkout bersih SHA PR yang lulus, periksa hasil gerbang PostgreSQL 18.7 untuk migrasi awal, pengulangan, penolakan target salah, penulisan serentak dan pemulihan sebelum/sesudah. Untuk melihat perintah yang akan dijalankan, gunakan `python3 -B rebuild/tools/migrasi_pajak.py --sql`.
+2. Cocokkan ulang project, environment `accounting`, service PostgreSQL dan UUID volume di bagian Produk/Satuan di atas. Catat UUID deployment database aktif. Pastikan tersedia backup privat pramigrasi dengan titik pemulihan dan prosedur yang telah diverifikasi. Hentikan jika target atau backup belum cocok. Pasang modul secara transaksional lewat socket pada deployment tersebut dari checkout yang sama.
+
+   ```sh
+   python3 -B rebuild/tools/migrasi_pajak.py --apply "${ACTIVE_DB_DEPLOYMENT_UUID:?Isi UUID deployment database aktif yang sudah diverifikasi}"
+   ```
+
+3. Setelah commit, skrip menulis `LAJUR_MIGRATION_0006_PAJAK_OK`. Cocokkan baris `0006_pajak` di `lajur.migrasi_modul` dengan SHA-256 `rebuild/migrations/0006_pajak.sql`. Pengulangan pada SHA yang sama harus memeriksa postkondisi dan mempertahankan isi katalog. Jika koneksi putus setelah commit, baca marker dan verifikasi ulang sebelum menerapkan web. Hentikan jika checksum, batas peran, atau health tidak sesuai.
+4. Pada web `lajur-beta` yang sama, pilih SHA PR yang lulus dan set `LAJUR_PAJAK_ENABLED=1`. Pertahankan flag sebelumnya dan konfigurasi PostgreSQL privat. Periksa `/health`. Uji `/pajak` lewat desktop/ponsel dengan Admin dan data contoh. Simpan dan buka versi di A, uji penolakan tanggal bentrok, pindah ke B, dan pastikan data A terisolasi dan kiriman form lama ditolak. Periksa audit sesuai pelaku dan pastikan jurnal, stok dan dokumen transaksi tidak berubah. Health hijau sendiri belum membuktikan alur ini.
+5. Jika smoke gagal, matikan flag atau kembalikan web ke `189d18300a65d0819d3f0b6dc32349117c3b2bc1` pada URL yang sama. Periksa `/health`, Produk, Kontak dan jurnal. Biarkan tabel serta audit 0006 di tempatnya. Jika diperlukan pemulihan data, periksa backup terlebih dahulu pada target terisolasi. Penggantian volume dari backup juga akan menghilangkan penulisan modul lain setelah titik pemulihan dan membutuhkan keputusan terpisah.
+
+Gerbang pemulihan menggunakan `sh rebuild/tests/katalog_restore.sh pajak` setelah tahap `produk` di CI. Tolok ukurnya adalah arsip kustom sebelum/sesudah yang benar-benar dipulihkan, kecocokan katalog berversi dan audit, isolasi dua role sesudah restore, serta catatan buku/Kontak/Produk yang tetap utuh. Database pemulihan CI berada di klaster sintetis yang sama agar pengikatan role berdasarkan OID tetap sah. Prosedur lintas klaster perlu memverifikasi ulang pengikatan tersebut.
+
+**Kontrak HTTP dan hak basis data 0006**
+
+| Rute | Syarat dan dampak |
+|---|---|
+| `GET /pajak`, `/pajak/baru`, `/pajak/{id}` | Flag aktif, sesi sah dan keanggotaan Admin aktif. Kerangka tampil sebelum pencarian data. Daftar dan riwayat menampilkan sampai 40 baris per halaman. Akun yang disarankan dibatasi 40 per arah. Buka halaman dan coba lagi hanya membaca. |
+| `POST /pajak/{id}/versi` | Origin, CSRF, perusahaan form dan revisi harus cocok. Fungsi khusus role perusahaan menambahkan satu versi dan satu audit secara atomik. Konfirmasi eksplisit dan tanggal mendatang menurut `Asia/Jakarta` diperlukan untuk mengganti versi terdahulu yang masih terbuka. |
+| `POST /pajak/{id}/status` | Pengamanan sama. Arsip atau aktivasi kembali mengubah status induk. Riwayat versi tetap utuh. |
+
+Kedua POST menerima `application/x-www-form-urlencoded` hingga 16 KiB dan 18 field unik. Role sesi hanya memeriksa metadata untuk health. Role perusahaan hanya dapat membaca katalog dalam cakupannya dan menjalankan fungsi penulis khusus. Versi ini memakai stack FastAPI, Psycopg dan PostgreSQL 18.7 yang telah dipakai Produk. GiST memakai dukungan tipe rentang bawaan PostgreSQL. Tidak diperlukan ekstensi baru atau sambungan ke layanan pajak.

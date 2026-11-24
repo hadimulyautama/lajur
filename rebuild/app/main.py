@@ -3,7 +3,8 @@ import os
 import psycopg
 from fastapi import FastAPI
 from fastapi.responses import PlainTextResponse, RedirectResponse
-from . import kontak, produk
+from . import kontak, pajak, produk
+from .pajak_web import router as pajak_router
 from .kontak_web import router as kontak_router
 from .produk_web import router as produk_router
 from .konfigurasi import database
@@ -15,6 +16,7 @@ app.include_router(router)
 app.include_router(kas_bank_router)
 app.include_router(kontak_router)
 app.include_router(produk_router)
+app.include_router(pajak_router)
 
 
 @app.middleware('http')
@@ -48,6 +50,8 @@ def health():
         with psycopg.connect(host=config.host, dbname=config.nama, user=config.pengguna,
                              password=config.sandi, sslmode='verify-full', sslrootcert=config.ca,
                              connect_timeout=3) as connection:
+            if pajak.enabled() and not pajak.ready(connection):
+                raise ValueError('Migrasi katalog PPN belum siap.')
             if produk.enabled() and not produk.ready(connection):
                 raise ValueError('Migrasi produk belum siap.')
             if kontak.enabled() and not kontak.ready(connection):
