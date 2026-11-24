@@ -1,1 +1,1 @@
-{"$schema":"https://railway.com/railway.schema.json","build":{"builder":"DOCKERFILE","dockerfilePath":"Dockerfile.combined-fixture-review"},"deploy":{"numReplicas":1,"restartPolicyType":"NEVER"}}
+{"$schema":"https://railway.com/railway.schema.json","build":{"builder":"DOCKERFILE","dockerfilePath":"rebuild/Dockerfile.qa"},"deploy":{"numReplicas":1,"restartPolicyType":"NEVER"}}

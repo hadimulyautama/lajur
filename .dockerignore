@@ -62,5 +62,14 @@
 !staff_disposable_test.py
 
 !Dockerfile.combined-fixture-review
+!rebuild/
+!rebuild/**
+rebuild/**/__pycache__/
+rebuild/**/*.py[cod]
+rebuild/.env*
+rebuild/**/*.pem
+rebuild/**/*.key
+rebuild/**/*.db
+rebuild/**/*.sqlite*
 
 !Dockerfile.disposable-db-review
