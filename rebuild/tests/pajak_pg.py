@@ -255,7 +255,7 @@ def company_switch(admin, actor_a, actor_b, ca, cb, rule, model):
         expect(submit(client, path + '/versi', dict(model, csrf=csrf, versi_id=str(uuid4()))), 409)
         expect(submit(client, path + '/status', dict(csrf=csrf, company=str(ca), revisi='1', aktif='0')), 409)
         assert fingerprint(admin, ('pajak', 'versi_pajak', 'audit_pajak')) == before
-        assert model['nama'] not in expect(client.get('/pajak'), 200).text
+        assert f'href="{path}"' not in expect(client.get('/pajak'), 200).text
         expect(submit(client, '/logout', {'csrf': csrf}), 303)
     finally:
         with admin.transaction():
@@ -306,7 +306,7 @@ def run():
                              (rule,)).fetchall() == [(1,actor_a)]
         assert model['nama'] in expect(login('a').get(path), 200).text
         assert model['nama'] not in b.get(path).text
-        assert model['nama'] not in b.get('/pajak').text
+        assert f'href="{path}"' not in expect(b.get('/pajak'), 200).text
         other_model = form(b.cookies['lajur_csrf'], cb, arah='beli', akun='1291',
                            nama='Contoh pajak B', mulai='2018-01-01', sampai='')
         foreign_account = form(b.cookies['lajur_csrf'], cb, akun='2292')
@@ -339,8 +339,14 @@ def run():
             data = dict(csrf=model['csrf'], company=str(ca), revisi=revision, aktif=active)
             expect(submit(a, path + '/status', data), 303)
             if active == '0':
-                assert model['nama'] not in expect(a.get('/pajak'), 200).text
-                assert model['nama'] in expect(a.get('/pajak?status=arsip'), 200).text
+                active_list = expect(a.get('/pajak'), 200).text
+                archived_list = expect(a.get('/pajak?status=arsip'), 200).text
+                # Other synthetic rules deliberately share this display name.
+                assert model['nama'] in active_list and f'href="{path}"' not in active_list
+                assert f'href="{path}"' in archived_list
+            else:
+                assert f'href="{path}"' in expect(a.get('/pajak'), 200).text
+                assert f'href="{path}"' not in expect(a.get('/pajak?status=arsip'), 200).text
         assert admin.execute('SELECT revisi,pengguna_id FROM lajur.audit_pajak WHERE pajak_id=%s ORDER BY revisi',
                              (rule,)).fetchall() == [(n,actor_a) for n in range(1,6)]
 
