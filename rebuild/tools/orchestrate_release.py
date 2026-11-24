@@ -201,7 +201,8 @@ def main():
         master=getpass.getpass('Kunci dari penyimpan rahasia: ')
         first=getpass.getpass('Kata sandi penguji A: ')
         second=getpass.getpass('Kata sandi penguji B: ')
-        # Refresh target and pending-work immediately after the prompts.
+        # Refresh hostname, target and pending-work immediately after prompts.
+        if read_private_host()!=host: raise ValueError('Hostname berubah')
         status=read_scope(client,host)
         cert=stage_database(status,args.commit,host,master,first,second)
         staged=client.call(('get-staged-changes','get_staged_changes'),{'projectId':PROJECT,'environmentId':ENVIRONMENT})
@@ -222,6 +223,9 @@ def main():
             return suffix=='configFile' or suffix.startswith('source.') or suffix.startswith('build.') or suffix=='deploy.startCommand'
         if any(change.get('destructive') or not approved_path(change.get('path')) for change in changes):
             raise ValueError('Patch Railway berisi perubahan lain')
+        seen_vars={change['path'][len(prefix):].split('.')[1] for change in changes
+                   if change['path'][len(prefix):].startswith('variables.')}
+        if seen_vars!=allowed_vars: raise ValueError('Variabel patch tidak lengkap')
         detail=client.call(('get-service-config','get_service_config'),{'projectId':PROJECT,'environmentId':ENVIRONMENT,'serviceId':DB})
         staged_cfg=(detail.get('staged') or {}).get('config') or {}
         source=staged_cfg.get('source') or {}

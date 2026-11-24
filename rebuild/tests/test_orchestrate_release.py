@@ -76,6 +76,18 @@ class OrchestrationTests(unittest.TestCase):
         self.assertTrue(service['variables']['LAJUR_PILOT_A_LOGIN_PASSWORD']['isSealed'])
         self.assertNotIn('volumes',patch)
 
+    def test_wrong_environment_receipt_fails(self):
+        scope=m.read_scope(Client(),m.PRIVATE_HOST)
+        fake=Runner()
+        def wrong(args,**kwargs):
+            result=fake(args,**kwargs)
+            if args[:3]==['railway','environment','edit']:
+                result.stdout=json.dumps({'staged':True,'committed':False,
+                    'environmentId':'other','environmentName':'accounting'}).encode()
+            return result
+        with self.assertRaises(ValueError):
+            m.stage_database(scope,COMMIT,m.PRIVATE_HOST,MASTER,'a'*24,'b'*24,run=wrong)
+
     def test_receipt_is_bound_and_web_patch_separate(self):
         receipt=m.signed_receipt(MASTER,COMMIT,m.PRIVATE_HOST,CERT,'patch-example')
         web=m.build_web_patch(MASTER,receipt)
