@@ -1,0 +1,83 @@
+"""Read-only verification of a previously installed synthetic Lajur pilot.
+
+This checks the existing cluster over the local administrative socket. It never
+creates roles, schemas, credentials, or data and does not validate Railway's
+volume UUID; the operator must verify that UUID before a deployment.
+"""
+import hashlib
+import os
+from pathlib import Path
+import psycopg
+
+from .pasang_pilot import verify_socket, PROJECT, ENVIRONMENT, SERVICE, MOUNT, SOCKET
+
+ROLES=('lajur_pilot_owner','lajur_pilot_identity','lajur_pilot_a','lajur_pilot_b')
+
+
+def verify(connection, sources):
+    if len(sources)!=3 or any(not isinstance(x,bytes) or not x for x in sources):
+        raise ValueError('Migrasi tidak tersedia.')
+    verify_socket(connection,'postgres')
+    expected=[(name,hashlib.sha256(data).hexdigest()) for name,data in zip(
+        ('0001_draf','0002_sesi_rekening','0003_jurnal'),sources,strict=True)]
+    if connection.execute('SELECT versi,sha256 FROM lajur.migrasi ORDER BY versi').fetchall()!=expected:
+        raise ValueError('Migrasi tidak sesuai.')
+    roles=connection.execute("""SELECT rolname,rolcanlogin,rolsuper,rolcreatedb,rolcreaterole,rolbypassrls,rolinherit
+        FROM pg_catalog.pg_roles WHERE rolname=ANY(%s) ORDER BY rolname""",(list(ROLES),)).fetchall()
+    expected_roles=[('lajur_pilot_a',True,False,False,False,False,False),
+                    ('lajur_pilot_b',True,False,False,False,False,False),
+                    ('lajur_pilot_identity',True,False,False,False,False,False),
+                    ('lajur_pilot_owner',False,False,False,False,False,False,True)]
+    if roles!=expected_roles: raise ValueError('Role tidak sesuai.')
+    if connection.execute("""SELECT count(*) FROM pg_catalog.pg_auth_members m
+        JOIN pg_catalog.pg_roles r ON r.oid=m.member WHERE r.rolname=ANY(%s)""",(list(ROLES),)).fetchone()!=(0,):
+        raise ValueError('Keanggotaan role tidak sesuai.')
+    if connection.execute("""SELECT n.nspowner=r.oid
+        FROM pg_catalog.pg_namespace n JOIN pg_catalog.pg_roles r ON r.rolname='lajur_pilot_owner'
+        WHERE n.nspname='lajur'""").fetchone()!=(True,):
+        raise ValueError('Pemilik skema tidak sesuai.')
+    if connection.execute("""SELECT count(*)=2,count(DISTINCT p.perusahaan_id)=2,
+        bool_and(r.oid=p.role_oid AND m.aktif AND m.peran='admin' AND u.aktif AND c.aktif)
+        FROM lajur.prinsipal p
+        JOIN pg_catalog.pg_roles r ON r.rolname=p.role_name
+        JOIN lajur.keanggotaan m ON (m.pengguna_id,m.perusahaan_id)=(p.pengguna_id,p.perusahaan_id)
+        JOIN lajur.pengguna u ON u.id=m.pengguna_id JOIN lajur.perusahaan c ON c.id=m.perusahaan_id
+        WHERE p.role_name IN ('lajur_pilot_a','lajur_pilot_b')""").fetchone()!=(True,True,True):
+        raise ValueError('Principal tidak sesuai.')
+    check=connection.execute("""SELECT count(*)=2,COALESCE(bool_and(
+        has_function_privilege(r.oid,'lajur.posting_draf(uuid,integer,date,uuid)','EXECUTE')
+        AND has_function_privilege(r.oid,'lajur.buat_rekening(text,text,text,text,text)','EXECUTE')
+        AND has_function_privilege(r.oid,'lajur.ubah_rekening(text,text,text,text,text,boolean)','EXECUTE')
+        AND has_function_privilege(r.oid,'lajur.siapkan_akun_awal()','EXECUTE')
+        AND has_table_privilege(r.oid,'lajur.jurnal','SELECT')
+        AND NOT has_table_privilege(r.oid,'lajur.jurnal','INSERT,UPDATE,DELETE,TRUNCATE')
+        AND NOT has_table_privilege(r.oid,'lajur.baris_jurnal','INSERT,UPDATE,DELETE,TRUNCATE')
+        AND NOT has_table_privilege(r.oid,'lajur.rekening','INSERT,UPDATE,DELETE,TRUNCATE')
+        AND NOT has_table_privilege(r.oid,'lajur.audit_rekening','SELECT,INSERT,UPDATE,DELETE')
+        AND NOT has_schema_privilege(r.oid,'lajur','CREATE')),false)
+        FROM pg_catalog.pg_roles r WHERE r.rolname IN ('lajur_pilot_a','lajur_pilot_b')""").fetchone()
+    if check!=(True,True): raise ValueError('Hak role tidak sesuai.')
+    if connection.execute("""SELECT count(*)=4,COALESCE(bool_and(c.relrowsecurity AND c.relforcerowsecurity),false)
+        FROM pg_catalog.pg_class c JOIN pg_catalog.pg_namespace n ON n.oid=c.relnamespace
+        WHERE n.nspname='lajur' AND c.relname IN ('draf','rekening','jurnal','baris_jurnal')""").fetchone()!=(True,True):
+        raise ValueError('Pemisahan perusahaan tidak sesuai.')
+    return True
+
+
+def main():
+    required={'RAILWAY_PROJECT_ID':PROJECT,'RAILWAY_ENVIRONMENT_ID':ENVIRONMENT,
+              'RAILWAY_SERVICE_ID':SERVICE,'RAILWAY_VOLUME_MOUNT_PATH':MOUNT,
+              'RAILWAY_VOLUME_NAME':'lajur-postgres-beta-volume','LAJUR_PILOT_ACTION':'verify-existing'}
+    if any(os.environ.get(k)!=v for k,v in required.items()) or not os.environ.get('RAILWAY_DEPLOYMENT_ID'):
+        raise ValueError('Scope Railway tidak sesuai.')
+    sources=[(Path('/app/migrations')/name).read_bytes() for name in ('0001_draf.sql','0002_sesi_rekening.sql','0003_jurnal.sql')]
+    with psycopg.connect(host=SOCKET,port=5432,dbname='postgres',user='postgres') as connection:
+        with connection.transaction():
+            connection.execute('SET TRANSACTION READ ONLY')
+            verify(connection,sources)
+    print('STAGE existing_installation_verified',flush=True)
+
+
+if __name__=='__main__':
+    try: main()
+    except Exception: raise SystemExit('Pemeriksaan pilot ditahan; periksa target dan konfigurasi.') from None

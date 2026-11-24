@@ -29,6 +29,28 @@ with psycopg.connect(**base,autocommit=True) as admin:
     admin.execute('SET ROLE lajur_pilot_owner')
     assert terapkan_jurnal(admin,first,second,third) is False
     admin.execute('RESET ROLE')
+    # The catalog verifier is run on real PostgreSQL; only its local socket
+    # check is substituted here because this fixture connects over TLS.
+    from app import verify_pilot
+    with patch.object(verify_pilot,'verify_socket',return_value=None):
+        with admin.transaction():
+            admin.execute('SET TRANSACTION READ ONLY')
+            assert verify_pilot.verify(admin,(first,second,third))
+        try:
+            with admin.transaction():
+                admin.execute('SET TRANSACTION READ ONLY')
+                verify_pilot.verify(admin,(first,second,third+b'--changed'))
+        except ValueError: pass
+        else: raise AssertionError('incorrect migration accepted')
+        admin.execute('GRANT UPDATE ON lajur.rekening TO lajur_pilot_a')
+        try:
+            with admin.transaction():
+                admin.execute('SET TRANSACTION READ ONLY')
+                verify_pilot.verify(admin,(first,second,third))
+        except ValueError: pass
+        else: raise AssertionError('excess account grant accepted')
+        finally:
+            admin.execute('REVOKE UPDATE ON lajur.rekening FROM lajur_pilot_a')
     try: pasang_pilot.install(admin,passwords,first,second,third)
     except ValueError: pass
     else: raise AssertionError('occupied target accepted')

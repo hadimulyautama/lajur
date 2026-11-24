@@ -8,8 +8,10 @@ import socket
 import subprocess
 import tempfile
 import time
+from uuid import uuid4
 
 import psycopg
+from psycopg.types.json import Jsonb
 
 ROOT = pathlib.Path('/var/lib/postgresql')
 DATA = ROOT / '18' / 'docker'
@@ -112,11 +114,39 @@ def main():
                 assert connection.execute('SELECT count(*) FROM lajur.rekening').fetchone() == (0,)
             for changed in ({'host':'wrong.railway.internal'}, {'sslmode':'disable'},
                             {'sslrootcert':str(cert)}, {'user':'postgres'}):
-                values = dict(base); values.update(changed)
+                changed_config = dict(base); changed_config.update(changed)
                 try:
-                    with psycopg.connect(**values): pass
+                    with psycopg.connect(**changed_config): pass
                 except psycopg.OperationalError: pass
                 else: raise AssertionError('negative connection accepted')
+            draft=uuid4()
+            with psycopg.connect(**base) as connection:
+                connection.execute('INSERT INTO lajur.draf(id,perusahaan_id,dibuat_oleh,keterangan,baris) VALUES (%s,%s,%s,%s,%s)',
+                                   (draft,company_a,actor_a,'Draf contoh bertahan',Jsonb([])))
+            proc.send_signal(signal.SIGTERM)
+            proc.wait(timeout=15)
+            values['LAJUR_PILOT_ACTION']='verify-existing'
+            for name in ('IDENTITY_PASSWORD','A_ROLE_PASSWORD','B_ROLE_PASSWORD','A_LOGIN_PASSWORD','B_LOGIN_PASSWORD'):
+                values.pop('LAJUR_PILOT_'+name,None)
+            proc=subprocess.Popen(['/bin/sh',SCRIPT],env=values,stdout=diag,stderr=diag,start_new_session=True)
+            ready_again=False
+            for _ in range(100):
+                if proc.poll() is not None:
+                    diag.seek(0)
+                    for line in diag:
+                        line=line.strip()
+                        if line.startswith('STAGE ') or 'held' in line or 'ditahan' in line or 'FATAL:' in line:
+                            print(line[-220:],flush=True)
+                    raise RuntimeError('restart verification failed')
+                try:
+                    with psycopg.connect(**base) as connection:
+                        assert connection.execute('SELECT keterangan FROM lajur.draf WHERE id=%s',(draft,)).fetchone()==('Draf contoh bertahan',)
+                    ready_again=True
+                    break
+                except psycopg.OperationalError:
+                    time.sleep(0.5)
+            if not ready_again: raise RuntimeError('restart not ready')
+            print('PASS same-volume restart verified existing installation and retained draft',flush=True)
             print('PASS actual launcher, socket installer, private TLS and tenant role guards', flush=True)
         finally:
             if proc.poll() is None:

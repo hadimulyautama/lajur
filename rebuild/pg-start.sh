@@ -17,7 +17,7 @@ echo 'STAGE scope_ready' >&2
 mode=${LAJUR_PG_MODE:-socket}
 action=${LAJUR_PILOT_ACTION:-}
 case "$mode" in socket|private-tls) ;; *) fail ;; esac
-case "$action" in ''|install-synthetic) ;; *) fail ;; esac
+case "$action" in ''|install-synthetic|verify-existing) ;; *) fail ;; esac
 if [ "$mode" = private-tls ]; then
     domain=${RAILWAY_PRIVATE_DOMAIN:-}
     case "$domain" in ''|*[!a-z0-9.-]*|.*|*..*) fail ;; *.railway.internal) ;; *) fail ;; esac
@@ -48,7 +48,7 @@ HBA
     chmod 600 "$tlsdir/server.key"
 fi
 unset LAJUR_PG_CERT_PEM LAJUR_PG_KEY_PEM LAJUR_PG_CA_PEM
-if [ "$action" = install-synthetic ]; then
+if [ "$action" = install-synthetic ] || [ "$action" = verify-existing ]; then
     /usr/local/bin/docker-entrypoint.sh postgres -c listen_addresses= -c unix_socket_permissions=0770 &
     child=$!
     trap 'kill -TERM "$child" 2>/dev/null || :; wait "$child" 2>/dev/null || :; exit 143' TERM INT
@@ -62,7 +62,12 @@ if [ "$action" = install-synthetic ]; then
     done
     if [ "$ready" -ne 1 ]; then kill -TERM "$child" 2>/dev/null || :; wait "$child" 2>/dev/null || :; fail; fi
     echo 'STAGE socket_ready' >&2
-    if ! gosu postgres /usr/bin/env PYTHONPATH=/app /usr/local/bin/python -B -m app.pasang_pilot; then
+    if [ "$action" = install-synthetic ]; then
+        module=app.pasang_pilot
+    else
+        module=app.verify_pilot
+    fi
+    if ! gosu postgres /usr/bin/env PYTHONPATH=/app /usr/local/bin/python -B -m "$module"; then
         kill -TERM "$child" 2>/dev/null || :
         wait "$child" 2>/dev/null || :
         fail
