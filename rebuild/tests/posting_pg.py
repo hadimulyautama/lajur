@@ -63,6 +63,12 @@ def http_staff_flow(company_a, company_b):
         client=TestClient(app,base_url=origin)
         assert client.get('/health').status_code == 200
         csrf=sign_in(client,'a@fixture.invalid',company_a)
+        assert client.get('/akun').status_code == 200
+        assert client.get('/akun/baru').status_code == 200
+        result=client.post('/akun/baru', data={'kode':'A910','nama':'Kas Web','kategori':'aset','normal':'debit','induk':'','csrf':csrf},headers={'Origin':origin},follow_redirects=False)
+        assert result.status_code == 303
+        result=client.post('/akun/A910/ubah',data={'nama':'Kas Web Diubah','kategori':'aset','normal':'debit','induk':'','aktif':'1','csrf':csrf},headers={'Origin':origin},follow_redirects=False)
+        assert result.status_code == 303 and 'Kas Web Diubah' in client.get('/akun').text
         response=client.post('/draf',data={'description':'Draf web A','debit_account':'100',
                                            'credit_account':'500','amount':'125000','csrf':csrf},
                              headers={'Origin':origin},follow_redirects=False)
@@ -85,10 +91,13 @@ def http_staff_flow(company_a, company_b):
         assert again.get(journal_url).status_code == 200
         assert 'Sudah diposting' in again.get(draft_url).text
         other=TestClient(app,base_url=origin);other_csrf=sign_in(other,'b@fixture.invalid',company_b)
+        assert 'Kas Web Diubah' not in other.get('/akun').text
+        assert all(name in other.get('/akun').text for name in ('Kas Kecil','Bank'))
         assert other.get(journal_url).status_code == 404
         other_payload=dict(payload, csrf=other_csrf)
         assert other.post(draft_url+'/posting',data=other_payload,headers={'Origin':origin}).status_code == 409
         viewer=TestClient(app,base_url=origin);viewer_csrf=sign_in(viewer,'v@fixture.invalid',company_a)
+        assert viewer.get('/akun').status_code == 403
         assert viewer.get('/draf').status_code == 403
         viewer_payload=dict(payload, csrf=viewer_csrf)
         assert viewer.post(draft_url+'/posting',data=viewer_payload,headers={'Origin':origin}).status_code == 403
@@ -96,6 +105,7 @@ def http_staff_flow(company_a, company_b):
         with patch.dict(os.environ,{'LAJUR_POSTING_ENABLED':'0'}):
             assert client.post(draft_url+'/posting').status_code == 404
             assert client.get('/buku-besar').status_code == 404
+            assert client.get('/akun').status_code == 404
 
 
 def check_existing_database_scope():
@@ -158,13 +168,14 @@ def main():
         admin.execute('GRANT SELECT ON lajur.pengguna,lajur.perusahaan,lajur.keanggotaan,lajur.prinsipal TO lajur_ci_identity')
         admin.execute('GRANT SELECT,INSERT,UPDATE,DELETE ON lajur.sesi,lajur.percobaan_login TO lajur_ci_identity')
         admin.execute('GRANT EXECUTE ON FUNCTION lajur.konteks() TO lajur_ci_a,lajur_ci_b,lajur_ci_viewer')
+        admin.execute('GRANT EXECUTE ON FUNCTION lajur.buat_rekening(text,text,text,text,text), lajur.ubah_rekening(text,text,text,text,text,boolean), lajur.siapkan_akun_awal() TO lajur_ci_a,lajur_ci_b,lajur_ci_viewer')
         admin.execute('GRANT EXECUTE ON FUNCTION lajur.posting_draf(uuid,integer,date,uuid) TO lajur_ci_a,lajur_ci_b,lajur_ci_viewer')
         admin.execute('GRANT SELECT ON lajur.draf,lajur.rekening,lajur.jurnal,lajur.baris_jurnal TO lajur_ci_a,lajur_ci_b,lajur_ci_viewer')
         admin.execute('GRANT INSERT ON lajur.draf TO lajur_ci_a,lajur_ci_b')
         admin.execute('GRANT UPDATE(keterangan,baris,diarsipkan_pada) ON lajur.draf TO lajur_ci_a,lajur_ci_b')
         admin.execute('RESET ROLE')
-        admin.execute('INSERT INTO lajur.rekening(perusahaan_id,kode,nama) VALUES (%s,%s,%s),(%s,%s,%s),(%s,%s,%s),(%s,%s,%s)',
-                      (company_a,'100','Kas A',company_a,'500','Beban A',company_b,'100','Kas B',company_b,'500','Beban B'))
+        admin.execute('INSERT INTO lajur.rekening(perusahaan_id,kode,nama,kategori,saldo_normal) VALUES (%s,%s,%s,%s,%s),(%s,%s,%s,%s,%s)',
+                      (company_a,'100','Kas A','aset','debit',company_a,'500','Beban A','beban','debit'))
         admin.execute('INSERT INTO lajur.periode(id,perusahaan_id,awal,akhir) VALUES (%s,%s,%s,%s),(%s,%s,%s,%s)',
                       (uuid4(),company_a,'2026-01-01','2026-12-31',uuid4(),company_b,'2026-01-01','2026-12-31'))
         print('STAGE fixture_accounts_ready', flush=True)
@@ -173,6 +184,19 @@ def main():
         othercreds = dict(CONFIG, user='lajur_ci_b', password='ci-only-not-a-secret')
         viewercreds = dict(CONFIG, user='lajur_ci_viewer', password='ci-only-not-a-secret')
         with psycopg.connect(**creds, autocommit=True) as a, psycopg.connect(**othercreds, autocommit=True) as b, psycopg.connect(**viewercreds, autocommit=True) as v:
+            assert b.execute('SELECT lajur.siapkan_akun_awal()').fetchone() == (25,)
+            assert b.execute("SELECT kode,nama FROM lajur.rekening WHERE kode IN ('1110','1120','1130') ORDER BY kode").fetchall() == [('1110','Kas'),('1120','Kas Kecil'),('1130','Bank')]
+            denied(b, 'SELECT lajur.siapkan_akun_awal()')
+            a.execute("SELECT lajur.buat_rekening('A900','Kas Induk','aset','debit',NULL)")
+            a.execute("SELECT lajur.buat_rekening('A901','Kas Anak','aset','debit','A900')")
+            a.execute("SELECT lajur.ubah_rekening('A901','Kas Anak Diubah','aset','debit','A900',true)")
+            assert a.execute("SELECT nama FROM lajur.rekening WHERE kode='A901'").fetchone() == ('Kas Anak Diubah',)
+            assert b.execute("SELECT kode FROM lajur.rekening WHERE kode='A901'").fetchall() == []
+            denied(b, "SELECT lajur.ubah_rekening('A901','Tidak sah','aset','debit',NULL,true)")
+            denied(v, "SELECT lajur.buat_rekening('V1','Tidak sah','aset','debit',NULL)")
+            denied(a, "SELECT lajur.ubah_rekening('A900','Kas','aset','debit','A901',true)")
+            denied(a, "INSERT INTO lajur.rekening(perusahaan_id,kode,nama,kategori,saldo_normal) VALUES (%s,'X','X','aset','debit')", (company_a,))
+            print('PASS tenant account defaults, edit, hierarchy and access controls', flush=True)
             draft, key = uuid4(), uuid4()
             lines = [{'akun':'100','debit':12500000,'kredit':0},
                      {'akun':'500','debit':0,'kredit':12500000}]

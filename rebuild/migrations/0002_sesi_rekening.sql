@@ -16,8 +16,13 @@ CREATE TABLE lajur.rekening (
     perusahaan_id uuid NOT NULL REFERENCES lajur.perusahaan(id),
     kode text NOT NULL,
     nama text NOT NULL,
+    kategori text NOT NULL CHECK (kategori IN ('aset','liabilitas','ekuitas','pendapatan','beban')),
+    saldo_normal text NOT NULL CHECK (saldo_normal IN ('debit','kredit')),
+    induk_kode text,
     aktif boolean NOT NULL DEFAULT true,
-    PRIMARY KEY (perusahaan_id,kode)
+    PRIMARY KEY (perusahaan_id,kode),
+    FOREIGN KEY (perusahaan_id,induk_kode) REFERENCES lajur.rekening(perusahaan_id,kode),
+    CHECK (induk_kode IS DISTINCT FROM kode)
 );
 ALTER TABLE lajur.rekening ENABLE ROW LEVEL SECURITY;
 ALTER TABLE lajur.rekening FORCE ROW LEVEL SECURITY;

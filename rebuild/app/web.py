@@ -62,7 +62,7 @@ def _page(title, content):
         'label,input,select,button{display:block;margin:.5rem 0}input,select,button{font:inherit;padding:.5rem;max-width:100%}'
         'nav a{margin-right:1rem}small{color:#4b5e57}</style></head><body>'
         '<nav><strong>Lajur</strong> <a href="/perusahaan">Perusahaan</a><a href="/draf">Draf jurnal</a>'
-        '<small>Data contoh · '+('Jurnal tersedia; modul lain belum aktif' if _posting_enabled() else 'Posting dan modul lain belum aktif')+'</small></nav><main><h1>'+escape(title)+'</h1>'+content+'</main></body></html>',
+        '<a href="/akun">Daftar Akun</a>' + '<small>Data contoh · '+('Jurnal tersedia; modul lain belum aktif' if _posting_enabled() else 'Posting dan modul lain belum aktif')+'</small></nav><main><h1>'+escape(title)+'</h1>'+content+'</main></body></html>',
         headers={'Cache-Control':'no-store','X-Content-Type-Options':'nosniff','Referrer-Policy':'same-origin'})
 
 
@@ -266,3 +266,94 @@ def ledger(request: Request):
         rows = connection.execute('SELECT akun,sum(debit),sum(kredit) FROM lajur.baris_jurnal GROUP BY akun ORDER BY akun').fetchall()
     result = ''.join('<li>'+escape(account)+': debit '+str(debit)+' sen, kredit '+str(credit)+' sen</li>' for account,debit,credit in rows)
     return _page('Buku besar', '<p>Seluruh jurnal terposting.</p><ul>'+result+'</ul>')
+
+
+_KATEGORI = ('aset', 'liabilitas', 'ekuitas', 'pendapatan', 'beban')
+
+
+def _akun_form(token, accounts, item=None):
+    old = item or ('', '', 'aset', 'debit', None, True)
+    def options(values, selected):
+        return ''.join('<option value="'+escape(str(v),quote=True)+'"'+(' selected' if v == selected else '')+'>'+escape(str(label))+'</option>' for v,label in values)
+    parents = [('', 'Tanpa akun induk')] + [(r[0], r[0]+' — '+r[1]) for r in accounts if r[0] != old[0]]
+    code = '<input name="kode" value="'+escape(old[0],quote=True)+'" required>' if item is None else '<p>Kode: '+escape(old[0])+'</p>'
+    return ('<form method="post">'+_hidden(token)+'<label>Kode'+code+'</label>'
+        '<label>Nama<input name="nama" value="'+escape(old[1],quote=True)+'" required></label>'
+        '<label>Kategori<select name="kategori">'+options([(x,x.title()) for x in _KATEGORI],old[2])+'</select></label>'
+        '<label>Saldo normal<select name="normal">'+options([('debit','Debit'),('kredit','Kredit')],old[3])+'</select></label>'
+        '<label>Sub akun dari<select name="induk">'+options(parents,old[4] or '')+'</select></label>'
+        + ('<label>Status<select name="aktif">'+options([('1','Aktif'),('0','Nonaktif')], '1' if old[5] else '0')+'</select></label>' if item else '')
+        + '<button>Simpan</button><a href="/akun">Batal</a></form>')
+
+
+@router.get('/akun', response_class=HTMLResponse)
+def daftar_akun(request: Request):
+    if not _posting_enabled(): raise HTTPException(404)
+    session = _session(request)
+    with _principal(session) as connection:
+        rows = connection.execute('SELECT kode,nama,kategori,saldo_normal,induk_kode,aktif FROM lajur.rekening ORDER BY kode LIMIT 500').fetchall()
+    token = request.cookies.get('lajur_csrf', '')
+    awal = ('<form method="post" action="/akun/awal">'+_hidden(token)+'<button>Gunakan daftar akun awal</button></form>') if not rows else ''
+    entries = ''.join('<li>'+escape(r[0])+' — '+escape(r[1])+' · '+escape(r[2])+
+        (' · subakun dari '+escape(r[4]) if r[4] else '')+(' · nonaktif' if not r[5] else '')+
+        ' <a href="/akun/'+escape(r[0],quote=True)+'/ubah">Ubah</a></li>' for r in rows)
+    return _page('Daftar Akun', awal+'<p><a href="/akun/baru">Tambah Akun</a></p><ul>'+entries+'</ul>')
+
+
+@router.post('/akun/awal')
+def akun_awal(request: Request, csrf: str = Form(...)):
+    if not _posting_enabled(): raise HTTPException(404)
+    session = _session(request); _csrf(request, session, csrf)
+    try:
+        with _principal(session) as connection:
+            connection.execute('SELECT lajur.siapkan_akun_awal()')
+    except psycopg.Error:
+        raise HTTPException(409, 'Daftar akun awal tidak dapat dibuat.')
+    return RedirectResponse('/akun', status_code=303)
+
+
+@router.get('/akun/baru', response_class=HTMLResponse)
+def akun_baru_form(request: Request):
+    if not _posting_enabled(): raise HTTPException(404)
+    session = _session(request)
+    with _principal(session) as connection:
+        rows = connection.execute('SELECT kode,nama FROM lajur.rekening WHERE aktif ORDER BY kode LIMIT 500').fetchall()
+    return _page('Tambah Akun', _akun_form(request.cookies.get('lajur_csrf',''), rows))
+
+
+@router.post('/akun/baru')
+def akun_baru(request: Request, kode: str = Form(...), nama: str = Form(...),
+              kategori: str = Form(...), normal: str = Form(...), induk: str = Form(''), csrf: str = Form(...)):
+    if not _posting_enabled(): raise HTTPException(404)
+    session = _session(request); _csrf(request, session, csrf)
+    try:
+        with _principal(session) as connection:
+            connection.execute('SELECT lajur.buat_rekening(%s,%s,%s,%s,%s)', (kode,nama,kategori,normal,induk or None))
+    except psycopg.Error:
+        raise HTTPException(409, 'Akun tidak dapat disimpan. Periksa kode, kategori dan akun induk.')
+    return RedirectResponse('/akun', status_code=303)
+
+
+@router.get('/akun/{kode}/ubah', response_class=HTMLResponse)
+def akun_ubah_form(request: Request, kode: str):
+    if not _posting_enabled(): raise HTTPException(404)
+    session = _session(request)
+    with _principal(session) as connection:
+        item = connection.execute('SELECT kode,nama,kategori,saldo_normal,induk_kode,aktif FROM lajur.rekening WHERE kode=%s', (kode,)).fetchone()
+        rows = connection.execute('SELECT kode,nama FROM lajur.rekening WHERE aktif ORDER BY kode LIMIT 500').fetchall()
+    if item is None: raise HTTPException(404)
+    return _page('Ubah Akun', _akun_form(request.cookies.get('lajur_csrf',''), rows, item))
+
+
+@router.post('/akun/{kode}/ubah')
+def akun_ubah(request: Request, kode: str, nama: str = Form(...), kategori: str = Form(...),
+              normal: str = Form(...), induk: str = Form(''), aktif: str = Form(...), csrf: str = Form(...)):
+    if not _posting_enabled(): raise HTTPException(404)
+    session = _session(request); _csrf(request, session, csrf)
+    if aktif not in ('0','1'): raise HTTPException(422)
+    try:
+        with _principal(session) as connection:
+            connection.execute('SELECT lajur.ubah_rekening(%s,%s,%s,%s,%s,%s)', (kode,nama,kategori,normal,induk or None,aktif == '1'))
+    except psycopg.Error:
+        raise HTTPException(409, 'Perubahan tidak dapat disimpan. Periksa kategori dan akun induk.')
+    return RedirectResponse('/akun', status_code=303)
