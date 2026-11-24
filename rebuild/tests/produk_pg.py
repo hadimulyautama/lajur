@@ -38,9 +38,12 @@ def browser_checks():
                 page.locator('a[href="/produk"]:visible').first.press('Enter')
                 page.wait_for_url(origin + '/produk')
                 page.locator('a[href="/produk/baru"]:visible').first.press('Enter')
-                page.locator('#loading-state').wait_for(state='hidden')
-                form = page.locator('form[method=post]:visible').filter(has=page.locator('input[name=sku]'))
-                form.locator('[name=sku]').fill('BROWSER-' + str(width))
+                page.wait_for_url(origin + '/produk/baru',wait_until='load')
+                sku = page.locator('input[name=sku]:enabled:visible')
+                assert page.locator('[role=alert]:visible').count()==0, 'editor data failed to load'
+                sku.wait_for()
+                form = page.locator('form[method=post]').filter(has=sku)
+                sku.fill('BROWSER-' + str(width))
                 form.locator('[name=nama]').fill('Jasa sintetis ' + str(width))
                 form.locator('select[name=jenis]').select_option('jasa')
                 form.locator('[name=kategori]').fill('Jasa contoh')
@@ -56,6 +59,7 @@ def browser_checks():
                 with page.expect_response(lambda r: r.request.method=='POST' and '/produk/' in r.url) as saving:
                     form.get_by_role('button',name='Simpan produk',exact=True).press('Enter')
                 assert saving.value.status == 303
+                page.wait_for_url(origin + saving.value.header_value('location'),wait_until='load')
                 page.locator('input[name=sku]:visible:enabled').wait_for()
                 assert page.locator('input[name=nama]:visible:enabled').input_value() == 'Jasa sintetis ' + str(width)
                 page.goto(origin + '/produk')
