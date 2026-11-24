@@ -58,7 +58,7 @@ def build_db_patch(commit,host,certificate,key,master,tester_a,tester_b):
        'LAJUR_PILOT_B_LOGIN_PASSWORD':sealed(tester_b)}
     return {'services':{DB:{
        'source':{'repo':REPO,'branch':BRANCH,'commitSha':commit},
-       'configFile':'rebuild/railway-pg.json',
+       'configFile':'/rebuild/railway-pg.json',
        'build':{'builder':'DOCKERFILE','dockerfilePath':'rebuild/Dockerfile.pg-runtime'},
        'deploy':{'startCommand':'/usr/local/bin/lajur-pg-start'},
        'variables':v}}}
@@ -323,7 +323,7 @@ def main():
         source=staged_cfg.get('source') or {}
         build=staged_cfg.get('build') or {}
         deploy=staged_cfg.get('deploy') or {}
-        if source.get('repo')!=REPO or source.get('branch')!=BRANCH or source.get('commitSha')!=args.commit or source.get('image') is not None or build.get('dockerfilePath')!='rebuild/Dockerfile.pg-runtime' or build.get('builder')!='DOCKERFILE' or staged_cfg.get('configFile')!='rebuild/railway-pg.json' or deploy.get('startCommand')!='/usr/local/bin/lajur-pg-start':
+        if source.get('repo')!=REPO or source.get('branch')!=BRANCH or source.get('commitSha')!=args.commit or source.get('image') is not None or build.get('dockerfilePath')!='rebuild/Dockerfile.pg-runtime' or build.get('builder')!='DOCKERFILE' or staged_cfg.get('configFile')!='/rebuild/railway-pg.json' or deploy.get('startCommand')!='/usr/local/bin/lajur-pg-start':
             raise ValueError('Source database belum cocok')
         patch_id=staged['staged']['patchId']
         CURRENT_PHASE='RECEIPT'

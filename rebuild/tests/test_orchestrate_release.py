@@ -73,7 +73,7 @@ class OrchestrationTests(unittest.TestCase):
         self.assertEqual(set(patch['services']),{m.DB})
         service=patch['services'][m.DB]
         self.assertEqual(service['source']['commitSha'],COMMIT)
-        self.assertEqual(service['configFile'],'rebuild/railway-pg.json')
+        self.assertEqual(service['configFile'],'/rebuild/railway-pg.json')
         self.assertTrue(service['variables']['LAJUR_PG_KEY_PEM']['isSealed'])
         self.assertTrue(service['variables']['LAJUR_PILOT_A_LOGIN_PASSWORD']['isSealed'])
         self.assertNotIn('volumes',patch)
