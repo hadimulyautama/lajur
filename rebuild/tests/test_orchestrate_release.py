@@ -6,6 +6,8 @@ from pathlib import Path
 import sys
 import time
 import types
+import warnings
+from unittest.mock import patch
 import unittest
 
 tools=Path(__file__).resolve().parents[1]/'tools'
@@ -75,6 +77,25 @@ class OrchestrationTests(unittest.TestCase):
         self.assertTrue(service['variables']['LAJUR_PG_KEY_PEM']['isSealed'])
         self.assertTrue(service['variables']['LAJUR_PILOT_A_LOGIN_PASSWORD']['isSealed'])
         self.assertNotIn('volumes',patch)
+
+    def test_credentials_require_controlling_tty(self):
+        with patch.object(m.os,'open',side_effect=OSError('no tty')), patch.object(m.getpass,'getpass') as ask:
+            with self.assertRaises(ValueError): m.prompt_credentials()
+            ask.assert_not_called()
+        with patch.object(m.os,'open',return_value=123), patch.object(m.os,'isatty',return_value=False), patch.object(m.os,'close'), patch.object(m.getpass,'getpass') as ask:
+            with self.assertRaises(ValueError): m.prompt_credentials()
+            ask.assert_not_called()
+
+    def test_getpass_fallback_is_error_before_input(self):
+        def fallback(*args,**kwargs):
+            warnings.warn('fallback unavailable',m.getpass.GetPassWarning)
+            raise AssertionError('fallback continued')
+        with patch.object(m.os,'open',return_value=123), patch.object(m.os,'isatty',return_value=True), patch.object(m.os,'close'), patch.object(m.getpass,'getpass',side_effect=fallback):
+            with self.assertRaises(ValueError): m.prompt_credentials()
+
+    def test_hidden_prompts_return_only_to_caller(self):
+        with patch.object(m.os,'open',return_value=123), patch.object(m.os,'isatty',return_value=True), patch.object(m.os,'close'), patch.object(m.getpass,'getpass',side_effect=['m'*30,'a'*24,'b'*24]):
+            self.assertEqual(m.prompt_credentials(),('m'*30,'a'*24,'b'*24))
 
     def test_wrong_environment_receipt_fails(self):
         scope=m.read_scope(Client(),m.PRIVATE_HOST)

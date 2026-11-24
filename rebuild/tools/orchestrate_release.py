@@ -18,6 +18,7 @@ import selectors
 import subprocess
 import sys
 import time
+import warnings
 
 from stage_config import (PROJECT,ENVIRONMENT,DB,WEB,DOMAIN,VOLUME,PG_DEPLOYMENT,
                           WEB_DEPLOYMENT,generate_tls,validate_status)
@@ -180,6 +181,28 @@ def stage_database(status,commit,host,master,tester_a,tester_b,*,run=subprocess.
     return cert
 
 
+
+def prompt_credentials():
+    # getpass can otherwise fall back to echoed stdin in unattended sessions.
+    try:
+        tty=os.open('/dev/tty',os.O_RDWR | getattr(os,'O_NOCTTY',0))
+    except OSError:
+        raise ValueError('Terminal terlindung tidak tersedia') from None
+    try:
+        if not os.isatty(tty): raise ValueError('Terminal terlindung tidak tersedia')
+    finally:
+        os.close(tty)
+    with warnings.catch_warnings():
+        warnings.simplefilter('error',getpass.GetPassWarning)
+        try:
+            master=getpass.getpass('Kunci dari penyimpan rahasia: ')
+            first=getpass.getpass('Kata sandi penguji A: ')
+            second=getpass.getpass('Kata sandi penguji B: ')
+        except (getpass.GetPassWarning,EOFError,OSError):
+            raise ValueError('Input tersembunyi tidak tersedia') from None
+    return master,first,second
+
+
 def main():
     parser=argparse.ArgumentParser(description='Siapkan patch database Lajur; tidak menerapkan deployment.')
     parser.add_argument('--commit',required=True,help='SHA kandidat yang telah direview')
@@ -198,9 +221,7 @@ def main():
             raise ValueError('Checkout bukan commit yang direview')
         host=read_private_host()
         status=read_scope(client,host)
-        master=getpass.getpass('Kunci dari penyimpan rahasia: ')
-        first=getpass.getpass('Kata sandi penguji A: ')
-        second=getpass.getpass('Kata sandi penguji B: ')
+        master,first,second=prompt_credentials()
         # Refresh hostname, target and pending-work immediately after prompts.
         if read_private_host()!=host: raise ValueError('Hostname berubah')
         status=read_scope(client,host)

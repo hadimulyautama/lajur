@@ -37,3 +37,18 @@ Orkestrator hanya men-stage service PostgreSQL: source exact, Dockerfile, start 
 Setelah staging, orkestrator membaca ulang perubahan dan menolak resource atau path yang tidak diizinkan. Railway CLI tidak memiliki compare-and-swap pada patch: pembacaan ulang dan review resmi sebelum penerapan tetap wajib, dan error setelah staging dapat meninggalkan patch tertunda. Tidak ada program ini yang menerima deployment. Jika source image tidak berpindah dengan benar, staged diff lain muncul, atau format Railway berbeda, hentikan dan jangan terapkan.
 
 Tahap sesudah database berhasil: terapkan perubahan action verify-existing dan hapus lima rahasia bootstrap pada service database; verifikasi restart yang sukses pada volume sama. Baru setelah itu gunakan receipt yang terverifikasi dan kunci operator untuk menyusun patch web melalui `build_web_patch`; helper tersebut hanya menyusun patch dan tidak men-stage atau men-deploy. Untuk rilis perlu pemeriksaan HTTPS, login, akun, draf, posting dan buku besar di URL Beta yang sama.
+
+## Satu kali penyiapan patch database oleh operator
+
+Gunakan checkout bersih yang sudah berada pada SHA PR yang ditinjau dan Railway CLI yang sudah terautentikasi; tidak perlu login ulang. Nilai SHA di bawah harus diganti dengan SHA exact yang telah ditinjau. Receipt berisi sertifikat publik dan MAC, bukan kata sandi atau kunci privat. Simpan di lokasi sementara di luar repository:
+
+```sh
+test "$(git rev-parse HEAD)" = "<SHA_YANG_DITINJAU>" || exit 1
+umask 077
+receipt_path="$(mktemp "${TMPDIR:-/tmp}/lajur-public-receipt.XXXXXXXX")" || exit 1
+python3 -B rebuild/tools/orchestrate_release.py --commit "<SHA_YANG_DITINJAU>" --receipt-fd 3 3>"$receipt_path"
+```
+
+Orkestrator membaca status Railway aktual, membuka terminal pengendali dan meminta kunci operator serta dua kata sandi penguji tanpa echo. Tanpa terminal pengendali atau jika getpass meminta fallback ke input yang mungkin terlihat, proses berhenti tanpa staging. Kunci operator harus disimpan di penyimpan rahasia sah sebelum pelaksanaan; jangan simpan di receipt atau chat. Orkestrator men-stage patch database saja, tidak menerima atau menerapkan deployment. Error setelah permintaan staging dapat meninggalkan patch; periksa pending work sebelum mencoba lagi.
+
+Sesudah staging, bandingkan patch exact yang ditampilkan Railway: hanya service PostgreSQL existing, source dan commit yang ditinjau, Dockerfile dan start command database, serta nama variabel yang diharapkan; tidak ada perubahan volume, domain atau web. Setelah penerapan database berhasil, periksa instalasi dan koneksi lalu stage action verify-existing dan penghapusan lima password bootstrap, restart dan verifikasi database. Baru setelah itu siapkan patch web dengan `build_web_patch` dan receipt yang MAC-nya valid. Helper web hanya membentuk patch; staging dan smoke HTTPS/HP/desktop masih langkah terpisah.
