@@ -5,6 +5,8 @@
 !django_runtime/
 !django_runtime/**
 !django_manage.py
+!rebuild/
+!rebuild/**
 !scripts/
 !scripts/hosted_blocker_nov16.py
 **/__pycache__/

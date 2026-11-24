@@ -1,0 +1,67 @@
+name: Jurnal Lajur
+on:
+  pull_request:
+    paths: ['rebuild/**', '.github/workflows/lajur-jurnal.yml']
+permissions:
+  contents: read
+jobs:
+  journal:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    services:
+      postgres:
+        image: postgres:18.7-bookworm@sha256:1cb81a9168d2cbd336f29a4a363d121929e32d5d448dd5cab596bf6253372e86
+        env:
+          POSTGRES_USER: postgres
+          POSTGRES_PASSWORD: ci-only-${{ github.run_id }}-${{ github.run_attempt }}
+          POSTGRES_DB: lajur_ci
+        ports: ['127.0.0.1:5432:5432']
+        options: >-
+          --health-cmd "pg_isready -U postgres -d lajur_ci"
+          --health-interval 5s --health-timeout 5s --health-retries 12
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+      - name: Install pinned database driver
+        run: |
+          python3 -m venv "$RUNNER_TEMP/lajur-ci"
+          "$RUNNER_TEMP/lajur-ci/bin/pip" install -r rebuild/requirements.txt httpx==0.28.1
+      - name: Test sealed staging utility without Railway access
+        run: |
+          python3 -B rebuild/tests/test_stage_config.py
+          python3 -B rebuild/tests/test_orchestrate_release.py
+      - name: Enable synthetic TLS on disposable PostgreSQL
+        env:
+          PG_CONTAINER: ${{ job.services.postgres.id }}
+        run: |
+          docker exec --user postgres "$PG_CONTAINER" sh -ec '
+            umask 077
+            mkdir /tmp/lajur-ci-tls
+            openssl req -x509 -newkey rsa:2048 -nodes -days 1 -subj "/CN=fixture.railway.internal" -addext "basicConstraints=critical,CA:TRUE" -addext "extendedKeyUsage=serverAuth" -addext "subjectAltName=DNS:fixture.railway.internal" -keyout /tmp/lajur-ci-tls/server.key -out /tmp/lajur-ci-tls/server.crt >/dev/null 2>&1
+            printf "\nssl=on\nssl_cert_file=\047/tmp/lajur-ci-tls/server.crt\047\nssl_key_file=\047/tmp/lajur-ci-tls/server.key\047\n" >> "$PGDATA/postgresql.conf"
+            printf "local all all trust\nhostssl all all 0.0.0.0/0 scram-sha-256\nhostnossl all all 0.0.0.0/0 reject\nhost all all ::/0 reject\n" > "$PGDATA/pg_hba.conf"
+            pg_ctl -D "$PGDATA" reload >/dev/null
+          '
+          docker cp "$PG_CONTAINER:/tmp/lajur-ci-tls/server.crt" "$RUNNER_TEMP/lajur-ci-ca.pem"
+          sleep 2
+      - name: Verify journal posting on synthetic PostgreSQL
+        env:
+          LAJUR_CI_FIXTURE: synthetic-only
+          LAJUR_CI_PG_PASSWORD: ci-only-${{ github.run_id }}-${{ github.run_attempt }}
+          LAJUR_CI_CA: ${{ runner.temp }}/lajur-ci-ca.pem
+        run: '"$RUNNER_TEMP/lajur-ci/bin/python" -B rebuild/tests/posting_pg.py'
+
+      - name: Verify installer on disposable existing database
+        env:
+          LAJUR_CI_FIXTURE: synthetic-only
+          LAJUR_CI_PG_PASSWORD: ci-only-${{ github.run_id }}-${{ github.run_attempt }}
+          LAJUR_CI_CA: ${{ runner.temp }}/lajur-ci-ca.pem
+          PYTHONPATH: rebuild
+        run: '"$RUNNER_TEMP/lajur-ci/bin/python" -B rebuild/tests/installer_pg.py'
+      - name: Verify pinned PostgreSQL launcher using disposable bind mount
+        run: |
+          mkdir -m 700 "$RUNNER_TEMP/lajur-pg-volume"
+          docker build --platform linux/amd64 -f rebuild/Dockerfile.pg-runtime -t lajur-pg-launcher-test .
+          id=$(docker create --entrypoint /bin/sh --mount "type=bind,src=$RUNNER_TEMP/lajur-pg-volume,dst=/var/lib/postgresql" lajur-pg-launcher-test -ec 'exec /usr/bin/env -i PATH=/usr/local/bin:/usr/bin:/bin HOME=/tmp LANG=C PYTHONPATH=/app PYTHONDONTWRITEBYTECODE=1 /usr/local/bin/python -B /app/fixture_launcher.py')
+          trap 'docker rm -f "$id" >/dev/null 2>&1 || true' EXIT
+          docker cp rebuild/tests/fixture_launcher.py "$id:/app/fixture_launcher.py"
+          docker start -a "$id"
