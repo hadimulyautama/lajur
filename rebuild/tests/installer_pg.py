@@ -122,5 +122,8 @@ with patch.dict(os.environ,settings,clear=False), patch.object(db.psycopg,'conne
     other=TestClient(app,base_url=origin)
     sign_in(other,'admin-b@contoh.invalid',passwords[4],company_b)
     assert other.get(draft).status_code==404 and 'Kas Cabang Diubah' not in other.get('/akun').text
+    from kas_bank_pg import exercise
+    with psycopg.connect(**base,autocommit=True) as admin:
+        exercise(again, other, again.cookies.get('lajur_csrf'), company_a, company_b, origin, admin)
 print('PASS installer-backed HTTP login, account, draft reopen and tenant isolation',flush=True)
 print('PASS dedicated existing-db installer, migration repeat, scoped roles and synthetic accounts',flush=True)

@@ -5,9 +5,11 @@ from fastapi import FastAPI
 from fastapi.responses import PlainTextResponse, RedirectResponse
 from .konfigurasi import database
 from .web import router
+from .kas_bank_web import router as kas_bank_router
 
 app = FastAPI(docs_url=None, redoc_url=None, openapi_url=None)
 app.include_router(router)
+app.include_router(kas_bank_router)
 
 
 @app.middleware('http')
@@ -15,7 +17,7 @@ async def host_guard(request, call_next):
     # Railway health probes may use an infrastructure Host; no business route
     # receives that exception.
     if (os.environ.get('LAJUR_POSTING_ENABLED', '') != '1' and
-        (request.url.path == '/akun' or request.url.path.startswith('/akun/') or request.url.path == '/buku-besar' or request.url.path.startswith('/jurnal/')
+        (request.url.path == '/akun' or request.url.path.startswith('/akun/') or request.url.path == '/buku-besar' or request.url.path == '/kas-bank' or request.url.path.startswith('/kas-bank/') or request.url.path.startswith('/jurnal/')
          or (request.url.path.startswith('/draf/') and request.url.path.endswith('/posting')))):
         return PlainTextResponse('Tidak tersedia', status_code=404)
     if request.url.path != '/health':

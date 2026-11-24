@@ -31,6 +31,8 @@ jobs:
           python3 -B rebuild/tests/test_orchestrate_release.py
       - name: Verify streamed workspace shell
         run: '"$RUNNER_TEMP/lajur-ci/bin/python" -B rebuild/tests/test_shell_stream.py'
+      - name: Verify cash view and release flag
+        run: '"$RUNNER_TEMP/lajur-ci/bin/python" -B rebuild/tests/test_kas_bank.py'
       - name: Enable synthetic TLS on disposable PostgreSQL
         env:
           PG_CONTAINER: ${{ job.services.postgres.id }}
