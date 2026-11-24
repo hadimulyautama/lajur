@@ -70,11 +70,9 @@ def run(base, ca, actor_ids, company_ids, passwords, admin, *, port=55432, reope
     function_rows=admin.execute("""SELECT n.nspname,p.proname,pg_catalog.pg_get_functiondef(p.oid),r.rolname,p.prosecdef
         FROM pg_catalog.pg_proc p JOIN pg_catalog.pg_namespace n ON n.oid=p.pronamespace
         JOIN pg_catalog.pg_roles r ON r.oid=p.proowner WHERE p.pronargs=0 AND
-        ((n.nspname='ledger' AND p.proname='current_company') OR
-         (n.nspname='lajur_private' AND p.proname IN ('current_actor','current_company')) OR
+        ((n.nspname='lajur_private' AND p.proname IN ('current_actor','current_company')) OR
          (n.nspname='lajur_identity' AND p.proname='lock_draft_authority'))""").fetchall()
-    expected_owners={'ledger.current_company':('lajur_fixture_migrator',False),
-        'lajur_private.current_actor':('lajur_report_resolver',True),
+    expected_owners={'lajur_private.current_actor':('lajur_report_resolver',True),
         'lajur_private.current_company':('lajur_report_resolver',True),
         'lajur_identity.lock_draft_authority':('lajur_draft_fence_owner',True)}
     fixture_pins={}

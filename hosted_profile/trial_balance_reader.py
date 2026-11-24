@@ -11,14 +11,14 @@ from .company_context import active_membership, draft_access
 from .trial_balance_core import _trial_balance_for_verified_reader
 
 _TABLES=('accounts','journal_entries','journal_lines')
-_ALLOWED_FUNCTIONS={('ledger','current_company',0),('lajur_private','current_actor',0),('lajur_private','current_company',0),('lajur_identity','lock_draft_authority',0)}
+_ALLOWED_FUNCTIONS={('lajur_private','current_actor',0),('lajur_private','current_company',0),('lajur_identity','lock_draft_authority',0)}
 
 
 def _verify_function_definitions(connection):
     """Deny until release-owned pins bind exact bodies and safe owners."""
     from .report_trust_anchor import EXPECTED_FUNCTIONS
     expected=EXPECTED_FUNCTIONS
-    required={'ledger.current_company','lajur_private.current_actor','lajur_private.current_company','lajur_identity.lock_draft_authority'}
+    required={'lajur_private.current_actor','lajur_private.current_company','lajur_identity.lock_draft_authority'}
     if type(expected) is not dict or set(expected)!=required:
         raise ValueError('report function pins unavailable')
     for value in expected.values():
@@ -33,8 +33,7 @@ def _verify_function_definitions(connection):
        EXISTS(SELECT 1 FROM pg_catalog.pg_auth_members m WHERE m.member=r.oid OR m.roleid=r.oid)
        FROM pg_catalog.pg_proc p JOIN pg_catalog.pg_namespace n ON n.oid=p.pronamespace
        JOIN pg_catalog.pg_roles r ON r.oid=p.proowner WHERE p.pronargs=0 AND
-       ((n.nspname='ledger' AND p.proname='current_company') OR
-        (n.nspname='lajur_private' AND p.proname IN ('current_actor','current_company')) OR
+       ((n.nspname='lajur_private' AND p.proname IN ('current_actor','current_company')) OR
         (n.nspname='lajur_identity' AND p.proname='lock_draft_authority'))""").fetchall()
     if len(rows)!=len(required):raise ValueError('report function pins unavailable')
     seen=set()
@@ -56,10 +55,9 @@ def _reader_guard(connection, actor, company, role):
         r.rolcreatedb,r.rolcreaterole,r.rolreplication,
         EXISTS(SELECT 1 FROM pg_catalog.pg_auth_members m WHERE m.member=r.oid),
         pg_catalog.has_database_privilege(current_user,current_database(),'CREATE'),
-        lajur_private.current_actor()::text,lajur_private.current_company()::text,
-        ledger.current_company()::text
+        lajur_private.current_actor()::text,lajur_private.current_company()::text
         FROM pg_catalog.pg_roles r WHERE r.rolname=current_user""").fetchone()
-    if tuple(row or ()) != (role,role,True,False,False,False,False,False,False,False,actor,company,company):
+    if tuple(row or ()) != (role,role,True,False,False,False,False,False,False,False,actor,company):
         raise ValueError('report reader unavailable')
     rows=connection.execute("""SELECT c.relname,c.relrowsecurity,c.relforcerowsecurity,
         pg_catalog.pg_has_role(current_user,c.relowner,'MEMBER'),
@@ -83,7 +81,7 @@ def _reader_guard(connection, actor, company, role):
         raise ValueError('report reader unavailable')
     for _,cmd,permissive,expr,exact in policies:
         normalized=''.join(c for c in (expr or '').lower() if not c.isspace() and c not in '()')
-        if cmd not in ('r','*') or permissive is not True or exact is not True or normalized not in {'company_id=ledger.current_company','company_id=selectledger.current_companyascurrent_company'}:
+        if cmd!='r' or permissive is not True or exact is not True or normalized not in {'company_id=lajur_private.current_company','company_id=selectlajur_private.current_companyascurrent_company'}:
             raise ValueError('report reader unavailable')
     writes=connection.execute("""SELECT count(*) FROM pg_catalog.pg_class c JOIN pg_catalog.pg_namespace n ON n.oid=c.relnamespace
        WHERE n.nspname='ledger' AND ((c.relkind IN ('r','p','v','m','f') AND

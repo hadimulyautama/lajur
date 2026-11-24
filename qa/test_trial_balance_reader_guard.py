@@ -17,10 +17,10 @@ class Fake:
     def execute(self,*args):return Cursor(next(self.rows))
 
 def valid():
-    identity=('reader','reader',True,False,False,False,False,False,False,False,'actor','company','company')
+    identity=('reader','reader',True,False,False,False,False,False,False,False,'actor','company')
     tables=[(name,True,True,False,True,False,False) for name in TABLES]
-    policies=[(name,'r',True,'(company_id = ledger.current_company())',True) for name in TABLES]
-    functions=[('ledger','current_company',0),('lajur_private','current_company',0),('lajur_private','current_actor',0),('lajur_identity','lock_draft_authority',0)]
+    policies=[(name,'r',True,'(company_id = lajur_private.current_company())',True) for name in TABLES]
+    functions=[('lajur_private','current_company',0),('lajur_private','current_actor',0),('lajur_identity','lock_draft_authority',0)]
     return [identity,tables,policies,(0,),(0,),functions]
 
 class GuardTests(unittest.TestCase):
@@ -31,7 +31,7 @@ class GuardTests(unittest.TestCase):
         with self.assertRaises(ValueError): verify_real(Fake([]))
     def test_function_pin_checks_body_and_nonlogin_owner(self):
         import hashlib
-        names=[('ledger','current_company'),('lajur_private','current_actor'),('lajur_private','current_company'),('lajur_identity','lock_draft_authority')]
+        names=[('lajur_private','current_actor'),('lajur_private','current_company'),('lajur_identity','lock_draft_authority')]
         definition='synthetic definition'
         digest=hashlib.sha256(definition.encode()).hexdigest()
         pins={schema+'.'+name:{'sha256':digest,'owner':'fixture_owner','security_definer':True} for schema,name in names}
@@ -62,6 +62,14 @@ class GuardTests(unittest.TestCase):
         with self.assertRaises(ValueError):_reader_guard(Fake(rows),'actor','company','reader')
         rows=valid();rows[3]=(1,)
         with self.assertRaises(ValueError):_reader_guard(Fake(rows),'actor','company','reader')
+    def test_canonical_pid_binder_policy_is_not_a_reader_policy(self):
+        rows=valid()
+        rows[2][0]=(rows[2][0][0],'r',True,'company_id=ledger.current_company()',True)
+        with self.assertRaises(ValueError):_reader_guard(Fake(rows),'actor','company','reader')
+        rows=valid()
+        rows[2][0]=(rows[2][0][0],'*',True,'company_id=lajur_private.current_company()',True)
+        with self.assertRaises(ValueError):_reader_guard(Fake(rows),'actor','company','reader')
+
     def test_denies_missing_policy_public_and_executable_writer(self):
         rows=valid();rows[2]=rows[2][:-1]
         with self.assertRaises(ValueError):_reader_guard(Fake(rows),'actor','company','reader')
