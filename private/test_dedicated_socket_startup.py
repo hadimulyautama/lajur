@@ -32,11 +32,11 @@ class Tests(unittest.TestCase):
             changed=dict(anchor);changed[key]='wrong'
             with self.subTest(key=key),self.assertRaises(ValueError):start._anchor_matches(self.item,changed)
     def test_unverified_start_never_executes_postgres(self):
-        with patch.object(start,'_check',side_effect=ValueError),patch.object(start.os,'execve') as execute:
+        with patch('dedicated_public_hold.await_public',side_effect=lambda values,**kwargs:values),patch('dedicated_anchor_materializer.materialize'),patch.object(start,'_check',side_effect=ValueError),patch.object(start.os,'execve') as execute:
             with self.assertRaises(SystemExit):start.main()
             execute.assert_not_called()
     def test_verified_start_uses_socket_only_and_drops_inherited_env(self):
-        with patch.object(start,'_check'),patch.object(start.os,'execve') as execute,patch.dict(start.os.environ,{'POSTGRES_PASSWORD':'synthetic-secret'}):
+        with patch('dedicated_public_hold.await_public',side_effect=lambda values,**kwargs:values),patch('dedicated_anchor_materializer.materialize'),patch.object(start,'_check'),patch.object(start.os,'execve') as execute,patch.dict(start.os.environ,{'POSTGRES_PASSWORD':'synthetic-secret'}):
             start.main()
             path,args,env=execute.call_args.args
             self.assertEqual(path,'/usr/local/bin/gosu')

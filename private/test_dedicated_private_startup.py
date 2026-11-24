@@ -26,11 +26,11 @@ class Tests(unittest.TestCase):
         self.assertIn('host all all ::/0 reject',text)
         self.assertNotIn('hostssl lajur_pilot_qa lajur_qa_migrator ',text)
     def test_failed_preflight_never_starts_listener(self):
-        with patch.object(p,'_check',side_effect=ValueError),patch.object(p.os,'execve') as execute,patch.object(p,'_write_hba') as write:
+        with patch('dedicated_public_hold.await_public',side_effect=lambda values,**kwargs:values),patch('dedicated_anchor_materializer.materialize'),patch.object(p,'_check',side_effect=ValueError),patch.object(p.os,'execve') as execute,patch.object(p,'_write_hba') as write:
             with self.assertRaises(SystemExit):p.main()
             execute.assert_not_called();write.assert_not_called()
     def test_private_bind_is_exact_and_no_secret_env_is_inherited(self):
-        with patch.object(p,'_check',return_value=(self.plan,'fd00::123')),patch.object(p,'_write_hba',return_value='/run/lajur-private/hba-fixture'),patch.object(p.os,'execve') as execute,patch.dict(p.os.environ,{'LAJUR_SECRET':'fixture-secret'}):
+        with patch('dedicated_public_hold.await_public',side_effect=lambda values,**kwargs:values),patch('dedicated_anchor_materializer.materialize'),patch.object(p,'_check',return_value=(self.plan,'fd00::123')),patch.object(p,'_write_hba',return_value='/run/lajur-private/hba-fixture'),patch.object(p.os,'execve') as execute,patch.dict(p.os.environ,{'LAJUR_SECRET':'fixture-secret'}):
             p.main();path,args,env=execute.call_args.args
             self.assertEqual(path,'/usr/local/bin/gosu')
             self.assertIn('listen_addresses=fd00::123',args)

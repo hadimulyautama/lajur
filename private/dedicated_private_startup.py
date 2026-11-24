@@ -102,7 +102,9 @@ def _write_hba(content):
 
 def main():
     try:
-        plan,address=_check(dict(os.environ))
+        from dedicated_anchor_materializer import materialize
+        from dedicated_public_hold import await_public
+        values=await_public(dict(os.environ),private=True);materialize(values);plan,address=_check(values)
         hba=_write_hba(_hba(plan['roles']))
     except Exception:raise SystemExit('dedicated private startup unavailable') from None
     env={'PATH':'/usr/lib/postgresql/18/bin:/usr/bin:/bin','HOME':'/tmp','LANG':'C','LC_ALL':'C'}

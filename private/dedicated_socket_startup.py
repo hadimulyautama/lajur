@@ -98,7 +98,10 @@ def _check(values):
 
 
 def main():
-    try:_check(dict(os.environ))
+    try:
+        from dedicated_anchor_materializer import materialize
+        from dedicated_public_hold import await_public
+        values=await_public(dict(os.environ));materialize(values);_check(values)
     except Exception:raise SystemExit('dedicated socket startup unavailable') from None
     # PostgreSQL gets only an inert, fixed environment. It starts as postgres;
     # no inherited POSTGRES_ or PG* values can trigger initdb/config changes.

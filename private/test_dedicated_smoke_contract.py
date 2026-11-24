@@ -45,8 +45,8 @@ class TestDedicatedSmoke(unittest.TestCase):
     def test_prepare_writes_no_private_key_to_anchor(self):
         source=(ROOT/'fixture_dedicated_prepare.py').read_text()
         self.assertNotIn('private.pem',source)
-        for name in ('release.json','receipt.json','receipt.sig','signer.pem'):
-            self.assertIn(name,source)
+        self.assertIn('materialize(env)',source)
+        self.assertIn('LAJUR_RELEASE_ANCHOR_SIGNATURE_B64',source)
     def test_tls_fixture_is_loopback_and_requires_verified_server(self):
         shell=(ROOT/'db-dedicated-smoke.sh').read_text()
         tls=(ROOT/'fixture_dedicated_tls.py').read_text()

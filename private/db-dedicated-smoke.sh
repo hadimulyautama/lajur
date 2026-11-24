@@ -6,6 +6,7 @@ export PATH=/usr/lib/postgresql/18/bin:/usr/local/bin:/usr/bin:/bin
 [ "$(id -u)" = 0 ]
 [ ! -e /var/lib/postgresql/18/docker ]
 [ ! -e /run/lajur-release ]
+[ ! -e /usr/local/share/lajur ]
 [ ! -e /var/run/postgresql/.s.PGSQL.5432 ]
 case "$(gosu postgres postgres --version)" in *' 18.7'|*' 18.7 '*) ;; *) exit 1;; esac
 root=$(mktemp -d /tmp/lajur-dedicated-smoke.XXXXXXXX)
@@ -19,7 +20,7 @@ cleanup() {
     gosu postgres pg_ctl -D /var/lib/postgresql/18/docker -m immediate -w stop >/dev/null 2>&1 || rc=1
   fi
   if [ "$created" = yes ]; then rm -rf -- /var/lib/postgresql/18/docker; fi
-  rm -rf -- /run/lajur-release "$root"
+  rm -rf -- /run/lajur-release /usr/local/share/lajur "$root"
   exit "$rc"
 }
 trap cleanup EXIT
