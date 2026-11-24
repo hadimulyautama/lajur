@@ -8,8 +8,8 @@ COPY staff_draft_start.py staff_draft_anchor.py draft_only_settings.py draft_onl
 COPY SOURCE-CANDIDATE.json build-allowlist.json runtime-allowlist.json inputs.json verify_context.py verify_build.py fetch_official_wheels.py requirements-linux.lock server-requirements.review.lock start.sh ./
 COPY private/ /build/private/
 COPY db-bootstrap.sh db-build-smoke.sh db-entrypoint.sh private-SHA256SUMS qa-context.sha256 ./
-RUN echo 'f5b61981f6c1f27e61a5a4366d797afe0974c35a50725c4db606702f891847ca  qa-context.sha256' | sha256sum -c - && sha256sum -c qa-context.sha256
-RUN echo '0bae93c7f2cd21097a043074321b0bbb5d068d9429388b1fd758b3ef5e2e66f0  private-SHA256SUMS' | sha256sum -c - && sha256sum -c private-SHA256SUMS
+RUN echo '31467ef0db25a2e7d75d4393e43401a76a9672cd25340955068dbc2af947c53e  qa-context.sha256' | sha256sum -c - && sha256sum -c qa-context.sha256
+RUN echo '4ce48c2cac2c7f79dd820786e40a604e7a21718b4a7c97ac09efba96361a9bdc  private-SHA256SUMS' | sha256sum -c - && sha256sum -c private-SHA256SUMS
 RUN sha256sum -c /build/hosted-profile.sha256
 RUN . /etc/os-release && test "$VERSION_CODENAME" = bookworm && python3 -c 'import sys; assert sys.version_info[:2] == (3,11)'
 RUN python3 -B -c 'import verify_build; assert verify_build.verify_files()'

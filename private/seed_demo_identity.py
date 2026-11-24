@@ -99,8 +99,8 @@ def _seed_verified(registry,credentials):
             if (company.name,company.storage_key,company.storage_backend,company.active)!=(label,'qa-demo-'+b.company,'postgresql',True):
                 raise ValueError('QA seed existing company mismatch')
             role,created=CompanyRole.objects.get_or_create(company=company,name='Owner Demo',defaults={
-                'base_role':'owner','permissions':{'write':['accounting']}})
-            if role.base_role!='owner' or role.permissions!={'write':['accounting']}:raise ValueError('QA seed role mismatch')
+                'base_role':'owner','permissions':{'read':['accounting'],'write':['accounting']}})
+            if role.base_role!='owner' or role.permissions!={'read':['accounting'],'write':['accounting']}:raise ValueError('QA seed role mismatch')
             member,created=Membership.objects.get_or_create(company=company,user=user,defaults={'role':role,'active':True})
             if member.role_id!=role.id or member.active is not True:raise ValueError('QA seed membership mismatch')
             admission,created=HostedAdminAdmission.objects.get_or_create(membership=member,defaults={'active':True})

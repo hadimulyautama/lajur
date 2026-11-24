@@ -44,6 +44,18 @@ class Tests(unittest.TestCase):
             with self.assertRaises(ValueError):seed.seed_demo_identity(broken)
             self.assertEqual(User.objects.count(),2)
 
+    def test_seeded_admin_can_edit_and_viewer_cannot(self):
+        from hosted_profile.company_context import draft_access
+        with patch.object(seed,'_guard'):
+            seed._seed_verified(registry,credentials)
+        for member in Membership.objects.select_related('role').all():
+            self.assertEqual(draft_access(member),(True,True))
+        company=Company.objects.order_by('id').first()
+        viewer=User.objects.create_user(email='viewer@fixture.invalid',password='synthetic-viewer-password',name='Viewer')
+        role=CompanyRole.objects.create(company=company,name='Viewer Fixture',base_role='viewer',permissions={'read':['accounting']})
+        member=Membership.objects.create(company=company,user=viewer,role=role,active=True)
+        self.assertEqual(draft_access(member),(True,False))
+
     def test_refuses_missing_target_proof(self):
         with patch.object(trusted,'load_server_registry',return_value=registry),patch.object(trusted,'_assert_qa_registry'),patch.object(installation,'verify_recovery_proofs',return_value=True),patch.object(phases,'verify_postinstall'):
             with self.assertRaises(ValueError):seed.seed_demo_identity(credentials)
