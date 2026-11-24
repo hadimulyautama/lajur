@@ -71,6 +71,7 @@ def company_switch(admin, ca, cb, path, model):
     with admin.transaction():
         admin.execute("INSERT INTO lajur.keanggotaan VALUES (%s,%s,'admin',true)", (actors[0],cb))
         admin.execute("UPDATE lajur.prinsipal SET pengguna_id=%s WHERE role_name='lajur_pilot_b'",(actors[0],))
+    staff = None
     try:
         staff = login('a')
         csrf = staff.cookies['lajur_csrf']
@@ -84,6 +85,8 @@ def company_switch(admin, ca, cb, path, model):
         assert admin.execute("SELECT count(*) FROM lajur.produk WHERE nama='Tab lama'").fetchone()==(0,)
         assert admin.execute("SELECT count(*) FROM lajur.satuan WHERE kode='tab-lama'").fetchone()==(0,)
     finally:
+        if staff is not None:
+            expect(submit(staff,'/logout',{'csrf':staff.cookies['lajur_csrf']}),303)
         with admin.transaction():
             admin.execute("UPDATE lajur.prinsipal SET pengguna_id=%s WHERE role_name='lajur_pilot_b'",(actors[1],))
             admin.execute('DELETE FROM lajur.keanggotaan WHERE pengguna_id=%s AND perusahaan_id=%s',(actors[0],cb))
