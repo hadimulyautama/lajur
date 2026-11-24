@@ -1,0 +1,90 @@
+# Review-only synthetic installer-engine test; not a full signed bootstrap or release.
+FROM --platform=linux/amd64 docker.io/library/python@sha256:f06d01d4ba3f8ad5af45a3ec87df19c1d317d8e8961edc0fabda61811af6f7cf AS dependencies
+WORKDIR /build
+COPY runtime/ /build/runtime/
+COPY hosted_profile/ /build/hosted_profile/
+COPY staff_disposable_start.py staff_disposable_anchor.py disposable_settings.py staff_disposable_test.py /build/
+COPY staff_draft_start.py staff_draft_anchor.py draft_only_settings.py draft_only_urls.py hosted-profile.sha256 /build/
+COPY SOURCE-CANDIDATE.json build-allowlist.json runtime-allowlist.json inputs.json verify_context.py verify_build.py fetch_official_wheels.py requirements-linux.lock server-requirements.review.lock start.sh ./
+COPY private/ /build/private/
+COPY db-bootstrap.sh db-build-smoke.sh db-entrypoint.sh private-SHA256SUMS qa-context.sha256 ./
+RUN echo 'f5b61981f6c1f27e61a5a4366d797afe0974c35a50725c4db606702f891847ca  qa-context.sha256' | sha256sum -c - && sha256sum -c qa-context.sha256
+RUN echo '0bae93c7f2cd21097a043074321b0bbb5d068d9429388b1fd758b3ef5e2e66f0  private-SHA256SUMS' | sha256sum -c - && sha256sum -c private-SHA256SUMS
+RUN sha256sum -c /build/hosted-profile.sha256
+RUN . /etc/os-release && test "$VERSION_CODENAME" = bookworm && python3 -c 'import sys; assert sys.version_info[:2] == (3,11)'
+RUN python3 -B -c 'import verify_build; assert verify_build.verify_files()'
+RUN mkdir /build/wheelhouse && python3 -B fetch_official_wheels.py /build/wheelhouse
+RUN python3 -m pip install --no-index --find-links=/build/wheelhouse --require-hashes --prefix=/install -r requirements-linux.lock -r server-requirements.review.lock
+
+FROM --platform=linux/amd64 docker.io/library/postgres:18.7-bookworm@sha256:1cb81a9168d2cbd336f29a4a363d121929e32d5d448dd5cab596bf6253372e86 AS db_candidate
+COPY --from=dependencies /usr/local/ /usr/local/
+COPY --from=dependencies /install/ /usr/local/
+COPY --from=dependencies /build/runtime/ /app/
+COPY --from=dependencies /build/hosted_profile/ /app/hosted_profile/
+COPY --from=dependencies /build/staff_draft_start.py /build/staff_draft_anchor.py /build/draft_only_settings.py /build/draft_only_urls.py /app/
+COPY --from=dependencies /build/staff_disposable_start.py /build/staff_disposable_anchor.py /build/disposable_settings.py /app/
+COPY --from=dependencies /build/SOURCE-CANDIDATE.json /build/runtime-allowlist.json /build/start.sh /app/
+COPY --from=dependencies /build/private/ /opt/lajur-private/
+COPY --from=dependencies --chmod=0755 /build/private/tls-preflight.sh /usr/local/bin/lajur-tls-preflight
+COPY --from=dependencies --chmod=0755 /build/db-bootstrap.sh /usr/local/bin/lajur-socket-bootstrap
+COPY --from=dependencies --chmod=0755 /build/db-entrypoint.sh /usr/local/bin/lajur-db-entry
+COPY --from=dependencies --chmod=0755 /build/db-build-smoke.sh /opt/lajur-private/db-build-smoke.sh
+COPY --from=dependencies /build/private-SHA256SUMS /opt/lajur-private/private-SHA256SUMS
+WORKDIR /app
+RUN cmp /opt/lajur-private/entrypoint.sh /usr/local/bin/lajur-db-entry
+RUN PYTHONPATH=/app:/opt/lajur-private python3 -B -c 'import phase_evidence; assert len(phase_evidence._runtime_manifest())==64'
+RUN python3 -m pip check
+RUN PYTHONPATH=/app:/opt/lajur-private python3 -B /opt/lajur-private/test_hosted_draft_contract.py
+RUN PYTHONPATH=/app:/opt/lajur-private python3 -B /opt/lajur-private/test_disposable_target.py
+RUN PYTHONPATH=/app:/opt/lajur-private python3 -B /opt/lajur-private/test_disposable_binding.py
+RUN PYTHONPATH=/app:/opt/lajur-private python3 -B /opt/lajur-private/test_disposable_allocate.py
+RUN PYTHONPATH=/app:/opt/lajur-private python3 -B /opt/lajur-private/test_private_preflight.py
+RUN PYTHONPATH=/app:/opt/lajur-private python3 -B /opt/lajur-private/test_beta_bootstrap.py
+RUN PYTHONPATH=/app:/opt/lajur-private python3 -B /opt/lajur-private/test_inspect_broker.py
+RUN PYTHONPATH=/app:/opt/lajur-private python3 -B /opt/lajur-private/test_allocate_qa.py
+RUN PYTHONPATH=/app:/opt/lajur-private python3 -B /opt/lajur-private/test_install_draft_authority.py
+RUN PYTHONPATH=/app:/opt/lajur-private python3 -B /opt/lajur-private/test_phase_evidence.py
+RUN PYTHONPATH=/app:/opt/lajur-private python3 -B /opt/lajur-private/test_install_draft_migrations.py
+RUN PYTHONPATH=/app:/opt/lajur-private python3 -B /opt/lajur-private/test_seed_demo_identity.py
+RUN PYTHONPATH=/app:/opt/lajur-private python3 -B /opt/lajur-private/test_bootstrap_first.py
+RUN timeout 300s /opt/lajur-private/db-build-smoke.sh
+RUN printf fixture-passed > /tmp/lajur-fixture-passed
+FROM --platform=linux/amd64 docker.io/library/python@sha256:f06d01d4ba3f8ad5af45a3ec87df19c1d317d8e8961edc0fabda61811af6f7cf AS fixture_complete
+COPY --from=db_candidate /tmp/lajur-fixture-passed /fixture-passed
+USER 65532:65532
+ENTRYPOINT ["/bin/true"]
+CMD []
+
+# Disposable draft candidate; no backup proof bypass in persistent startup.
+FROM --platform=linux/amd64 docker.io/library/python@sha256:f06d01d4ba3f8ad5af45a3ec87df19c1d317d8e8961edc0fabda61811af6f7cf AS staff_dependencies
+WORKDIR /build
+COPY runtime/ /build/runtime/
+COPY hosted_profile/ /build/hosted_profile/
+COPY staff_disposable_start.py staff_disposable_anchor.py disposable_settings.py staff_disposable_test.py /build/
+COPY staff_draft_start.py staff_draft_anchor.py draft_only_settings.py draft_only_urls.py hosted-profile.sha256 staff_runtime_test.py /build/
+COPY SOURCE-CANDIDATE.json build-allowlist.json inputs.json verify_context.py verify_build.py fetch_official_wheels.py requirements-linux.lock server-requirements.review.lock /build/
+RUN echo '2dc89b4e73b3475a3b71fb84d1ecb9c916b7e4ccac98e1e2385d7e27e151ea05  /build/SOURCE-CANDIDATE.json' | sha256sum -c - && echo 'e79ad114ad0b83b84641b5f2327b38c2894a2d2eaa4bd6142ddafa4147d6d50c  /build/build-allowlist.json' | sha256sum -c - && echo 'b7b540cee11426199acf18141784cb97d22af092c93f48eaddf809d180100c45  /build/inputs.json' | sha256sum -c - && echo '9b6611846f0c982d7e6ff59ba5fdaf7c7b8abcdf6955b7a5eb508e23afbda6c3  /build/verify_context.py' | sha256sum -c - && echo '740be32b4260a3097253fcbc0f136a08fbe5c09809aa60337d3add8c059960af  /build/verify_build.py' | sha256sum -c - && echo '0118b0b43f6f681e5bfaea1868945e5ad3451f589be9f555cac79f7218bc53f5  /build/fetch_official_wheels.py' | sha256sum -c - && echo '227cb98bc3d2fac88721729f2c9b4952cd495fde3ed87db2379929099e95543a  /build/requirements-linux.lock' | sha256sum -c - && echo '0627d9aaba73b2b68a6a1ba798e1c63618d14ae9587379c6eeb4d97161d79fcc  /build/server-requirements.review.lock' | sha256sum -c - && echo 'bde8bfdbc05be10990c3b27fb8ca6809e8ad95d21a6302f60d3736b147ab2e25  /build/hosted-profile.sha256' | sha256sum -c - && echo '6dcaeb7bc4b5409a2df90874cd4577fe03c951c6cb28cac3c7710109f57fc9d4  /build/staff_runtime_test.py' | sha256sum -c -
+RUN sha256sum -c hosted-profile.sha256 && python3 -B -c 'import verify_build; assert verify_build.verify_files()'
+RUN . /etc/os-release && test "$VERSION_CODENAME" = bookworm && python3 -c 'import sys; assert sys.version_info[:2] == (3,11)'
+RUN timeout 600s /bin/sh -c 'mkdir /build/wheelhouse && python3 -B fetch_official_wheels.py /build/wheelhouse && python3 -m pip install --no-index --find-links=/build/wheelhouse --require-hashes --prefix=/install -r requirements-linux.lock -r server-requirements.review.lock'
+ENV PYTHONPATH=/install/lib/python3.11/site-packages:/build/runtime:/build PYTHONDONTWRITEBYTECODE=1
+RUN python3 -B /build/staff_runtime_test.py && python3 -B /build/staff_disposable_test.py
+
+FROM --platform=linux/amd64 docker.io/library/python@sha256:f06d01d4ba3f8ad5af45a3ec87df19c1d317d8e8961edc0fabda61811af6f7cf AS staff_complete
+WORKDIR /app
+COPY --from=staff_dependencies /install/ /usr/local/
+COPY --from=staff_dependencies /build/runtime/ /app/
+COPY --from=staff_dependencies /build/hosted_profile/ /app/hosted_profile/
+COPY --from=staff_dependencies /build/staff_draft_start.py /build/staff_draft_anchor.py /build/draft_only_settings.py /build/draft_only_urls.py /build/staff_disposable_start.py /build/staff_disposable_anchor.py /build/disposable_settings.py /app/
+ENV PYTHONDONTWRITEBYTECODE=1 PYTHONUNBUFFERED=1
+RUN python3 -m pip check && test ! -e /app/private && test ! -e /app/fixture_http_worker.py
+USER 65532:65532
+RUN /usr/bin/env -i PATH=/usr/local/bin:/usr/bin:/bin PORT=8000 PYTHONPATH=/app /bin/sh -c 'if python3 -B /app/staff_disposable_start.py >/dev/null 2>&1; then exit 1; fi'
+STOPSIGNAL SIGTERM
+ENTRYPOINT ["python3","-B","/app/staff_disposable_start.py"]
+CMD []
+
+RUN printf staff-build-passed > /tmp/staff-build-passed
+
+FROM fixture_complete AS combined_complete
+COPY --from=staff_complete /tmp/staff-build-passed /staff-build-passed

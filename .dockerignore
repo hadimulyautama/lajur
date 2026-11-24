@@ -54,3 +54,5 @@
 !staff_disposable_anchor.py
 !disposable_settings.py
 !staff_disposable_test.py
+
+!Dockerfile.combined-fixture-review

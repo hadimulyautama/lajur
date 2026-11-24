@@ -79,6 +79,23 @@ class Tests(unittest.TestCase):
             code="import disposable_settings as s; d=s.DATABASES['default']; assert s.LAJUR_DISPOSABLE_PROFILE is True and s.ROOT_URLCONF=='draft_only_urls' and d['ENGINE']=='django.db.backends.postgresql' and d['OPTIONS']['sslmode']=='verify-full' and s.SESSION_COOKIE_SECURE and s.CSRF_COOKIE_SECURE"
             result=subprocess.run([sys.executable,'-B','-c',code],env=env,stdout=subprocess.PIPE,stderr=subprocess.PIPE,timeout=20)
             self.assertEqual(result.returncode,0)
+    def test_preflight_secret_copy_is_removed_before_exec(self):
+        import pilot_registry_installation as installation
+        from railway_runtime_materializer import PrivateInputs
+        import staff_disposable_start
+        root=Path(tempfile.mkdtemp(prefix='lajur-runtime-',dir='/tmp'))
+        state=PrivateInputs(root)
+        for directory in (state.config,state.secrets,state.approval):directory.mkdir(mode=0o700)
+        (state.secrets/'fixture').write_text('synthetic-only')
+        with patch.object(installation,'_STATE',state):
+            staff_disposable_start._release_preflight_inputs()
+            self.assertIsNone(installation._STATE);self.assertFalse(root.exists())
+    def test_preflight_secret_cleanup_failure_holds_startup(self):
+        import pilot_registry_installation as installation
+        import staff_disposable_start
+        with tempfile.TemporaryDirectory(prefix='lajur-runtime-',dir='/tmp') as directory:
+            state=SimpleNamespace(root=Path(directory),cleanup=lambda:None)
+            with patch.object(installation,'_STATE',state),self.assertRaises(ValueError):staff_disposable_start._release_preflight_inputs()
     def test_unconfigured_entrypoint_exits_before_serving(self):
         root=Path(__file__).resolve().parent
         env={'PATH':'/usr/local/bin:/usr/bin:/bin','PORT':'8000','PYTHONPATH':os.pathsep.join((str(root/'runtime'),str(root),'/install/lib/python3.11/site-packages'))}

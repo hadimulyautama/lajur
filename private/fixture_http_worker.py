@@ -83,11 +83,13 @@ def main():
         if b'Draf UI sintetis' not in detail.content:raise ValueError('fixture reopen unavailable')
         other=client();select(other,login(other,'owner-b@fixture.invalid','fixture-password-B'),COMPANIES[1]);status(other.get(path,secure=True),403,'tenant denial')
         viewer=client();select(viewer,login(viewer,'viewer@fixture.invalid','fixture-password-V'),COMPANIES[0]);status(viewer.get('/manual-drafts',secure=True),403,'viewer denial')
+    from fixture_gunicorn_smoke import run as gunicorn_smoke
+    gunicorn_smoke(root,raw,signed,ca_bytes,passwords,COMPANIES)
     print('PASS synthetic v1 HTTP login, csrf, draft save/reopen, tenant and viewer denial',flush=True)
 if __name__=='__main__':
     try:main()
     except Exception as exc:
         message=str(exc)
-        if re.fullmatch(r'fixture (?:login form|login|company list|company select|draft form|csrf denial|draft save|draft reopen|tenant denial|viewer denial) status [1-5][0-9]{2}',message):
+        if re.fullmatch(r'fixture (?:login form|login|company list|company select|draft form|csrf denial|draft save|draft reopen|tenant denial|viewer denial) status [1-5][0-9]{2}|fixture gunicorn (?:startup|readiness|login form|login|companies|switch|draft form|save|draft|reopen|tenant) unavailable',message):
             print('HTTP_FAILURE '+message,file=sys.stderr)
         raise SystemExit('fixture HTTP unavailable') from None

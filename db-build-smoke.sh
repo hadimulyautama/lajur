@@ -59,8 +59,8 @@ chmod 600 "$testdir/data/pg_hba.conf"
 gosu postgres pg_ctl -D "$testdir/data" -o "-c listen_addresses=127.0.0.1 -c unix_socket_directories=$testdir -c ssl=on -c ssl_cert_file=$testdir/server.crt -c ssl_key_file=$testdir/server.key" -w start >/dev/null
 started=yes
 gosu nobody /usr/bin/env -i PATH=/usr/local/bin:/usr/bin:/bin HOME="$httpdir" LANG=C.UTF-8 PYTHONPATH=/app:/opt/lajur-private PYTHONDONTWRITEBYTECODE=1 /usr/local/bin/python3 -B /opt/lajur-private/fixture_http_worker.py "$httpdir" < "$httpdir/fixture.json"
-result=$(gosu postgres psql -h "$testdir" -d lajur_pilot_qa -Atqc "SELECT (SELECT count(*) FROM lajur_identity.django_runtime_manualjournaldraft WHERE description='Draf UI sintetis'),(SELECT count(*) FROM lajur_identity.django_runtime_auditevent a JOIN lajur_identity.django_runtime_manualjournaldraft d ON a.payload->>'draft_id'=d.id::text WHERE d.description='Draf UI sintetis' AND a.action='manual_draft.created'),to_regclass('ledger.journal_entries') IS NULL")
-[ "$result" = '1|1|t' ]
+result=$(gosu postgres psql -h "$testdir" -d lajur_pilot_qa -Atqc "SELECT (SELECT count(*) FROM lajur_identity.django_runtime_manualjournaldraft WHERE description IN ('Draf UI sintetis','Draf Gunicorn sintetis')),(SELECT count(*) FROM lajur_identity.django_runtime_auditevent a JOIN lajur_identity.django_runtime_manualjournaldraft d ON a.payload->>'draft_id'=d.id::text WHERE d.description IN ('Draf UI sintetis','Draf Gunicorn sintetis') AND a.action='manual_draft.created'),to_regclass('ledger.journal_entries') IS NULL")
+[ "$result" = '2|2|t' ]
 printf '%s\n' 'PASS synthetic HTTP draft audit and no canonical posting'
 gosu postgres pg_ctl -D "$testdir/data" -m fast -w stop >/dev/null
 started=no

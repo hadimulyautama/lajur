@@ -3,6 +3,18 @@ import os,re,shutil
 from uuid import UUID
 
 
+def _release_preflight_inputs():
+    # Gunicorn is started with exec, which skips Python atexit callbacks. Drop
+    # the preflight copy of secret material; the new process rematerializes it.
+    import pilot_registry_installation as installation
+    state=installation._STATE
+    if state is None:raise ValueError('disposable startup unavailable')
+    root=state.root
+    state.cleanup()
+    if root.exists() or root.is_symlink():raise ValueError('disposable startup unavailable')
+    installation._STATE=None
+
+
 def preflight():
     import staff_disposable_anchor as anchor
     from deployment_trust_anchor import CONFIG_KEY_SHA256,OPENSSL_SHA256
@@ -22,6 +34,7 @@ def preflight():
         if registry.target_id!=anchor.TARGET_ID or registry.public_host!=settings.HOST or registry.target.ca_sha256!=anchor.CA_SHA256:
             raise ValueError
         if len(registry.bindings)!=2 or len({b.company for b in registry.bindings})!=2 or not draft_ready():raise ValueError
+        _release_preflight_inputs()
         return root
     except BaseException:
         os.environ.pop('LAJUR_HOSTED_IDENTITY_CA',None)
