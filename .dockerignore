@@ -44,3 +44,6 @@
 **/__pycache__/
 **/*.pyc
 **/*.pyo
+
+!Dockerfile.staff-pilot-review
+!staff_runtime_test.py
