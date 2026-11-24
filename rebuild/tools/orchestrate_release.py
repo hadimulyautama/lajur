@@ -20,6 +20,7 @@ import sys
 import time
 import warnings
 
+import stage_config as _stage_config
 from stage_config import (PROJECT,ENVIRONMENT,DB,WEB,DOMAIN,VOLUME,PG_DEPLOYMENT,
                           WEB_DEPLOYMENT,generate_tls,validate_status)
 
@@ -241,11 +242,35 @@ def prompt_credentials():
     return master,first,second
 
 
+
+def verify_checkout(root,helper_commit,source_commit,*,run=subprocess.run):
+    if not re.fullmatch(r'[0-9a-f]{40}',helper_commit or '') or not re.fullmatch(r'[0-9a-f]{40}',source_commit or ''):
+        raise ValueError('Commit tidak sesuai')
+    root=str(Path(root).resolve())
+    def git(*args):
+        result=run(['git','-C',root,*args],stdout=subprocess.PIPE,stderr=subprocess.DEVNULL,check=False,timeout=10)
+        if result.returncode: raise ValueError('Checkout atau referensi tidak sesuai')
+        return result.stdout
+    if git('rev-parse','--verify','HEAD').decode('ascii','strict').strip()!=source_commit:
+        raise ValueError('Checkout source tidak sesuai')
+    git('diff','--quiet','HEAD','--','rebuild')
+    git('merge-base','--is-ancestor',source_commit,'refs/remotes/origin/rebuild/jurnal-inti')
+    git('merge-base','--is-ancestor',helper_commit,'refs/remotes/origin/support/lajur-readonly-diagnostic')
+    for actual,repo_path in ((Path(__file__).resolve(),'rebuild/tools/orchestrate_release.py'),
+                             (Path(_stage_config.__file__).resolve(),'rebuild/tools/stage_config.py')):
+        expected=git('show',helper_commit+':'+repo_path)
+        if len(expected)>1_000_000 or not hmac.compare_digest(actual.read_bytes(),expected):
+            raise ValueError('Helper tidak sesuai dengan commit')
+    return True
+
+
 def main():
     global CURRENT_PHASE
     parser=argparse.ArgumentParser(description='Siapkan patch database Lajur; tidak menerapkan deployment.')
     parser.add_argument('--preflight',action='store_true',help='Hanya pemeriksaan baca-saja dan TLS sintetis')
-    parser.add_argument('--commit',help='SHA kandidat yang telah direview')
+    parser.add_argument('--commit',help='SHA source database yang telah direview')
+    parser.add_argument('--helper-commit',help='SHA helper diagnostik yang telah direview')
+    parser.add_argument('--checkout',default='.',help='Checkout source database yang sudah ada')
     parser.add_argument('--receipt-fd',type=int,help='FD penyimpanan receipt publik yang sah')
     args=parser.parse_args()
     if args.preflight:
@@ -255,20 +280,13 @@ def main():
             print('PREFLIGHT=PASS')
         finally: client.close()
         return
-    if args.commit is None or args.receipt_fd is None or not re.fullmatch(r'[0-9a-f]{40}',args.commit): raise ValueError('Commit tidak sesuai')
+    if args.commit is None or args.helper_commit is None or args.receipt_fd is None: raise ValueError('Commit tidak sesuai')
     os.fstat(args.receipt_fd)
     if fcntl.fcntl(args.receipt_fd,fcntl.F_GETFL) & os.O_ACCMODE == os.O_RDONLY:
         raise ValueError('FD receipt tidak dapat ditulis')
     client=RailwayMCP()
     try:
-        root=str(Path(__file__).resolve().parents[2])
-        revision=subprocess.run(['git','-C',root,'rev-parse','--verify','HEAD'],stdout=subprocess.PIPE,stderr=subprocess.DEVNULL,check=False,timeout=10)
-        clean=subprocess.run(['git','-C',root,'diff','--quiet','HEAD','--','rebuild'],stdout=subprocess.DEVNULL,stderr=subprocess.DEVNULL,check=False,timeout=10)
-        if revision.returncode or clean.returncode or revision.stdout.decode('ascii','strict').strip()!=args.commit:
-            raise ValueError('Checkout bukan commit yang direview')
-        reachable=subprocess.run(['git','-C',root,'merge-base','--is-ancestor','HEAD','refs/remotes/origin/rebuild/jurnal-inti'],stdout=subprocess.DEVNULL,stderr=subprocess.DEVNULL,check=False,timeout=10)
-        if reachable.returncode:
-            raise ValueError('Commit belum terjangkau dari branch sumber')
+        verify_checkout(args.checkout,args.helper_commit,args.commit)
         host=read_private_host()
         status=read_scope(client,host)
         CURRENT_PHASE='PROMPT'

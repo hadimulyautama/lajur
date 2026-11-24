@@ -60,3 +60,23 @@ Dari checkout commit diagnostik yang telah diverifikasi, jalankan `python3 -B re
 Pada tahap pemasangan, kegagalan mengeluarkan kode tetap `DIAG_STAGE` dan `CATEGORY` tanpa nilai, panjang input, payload atau stderr Railway. Kategori input membedakan KEY_INVALID, TESTER_INVALID dan DUPLICATE; tahap lain membedakan HOST_RECHECK, STATUS_RECHECK, TLS, CLI_STAGE, READBACK dan RECEIPT; timeout ditandai TIMEOUT. Respons CLI yang timeout dapat saja sudah menciptakan patch, sehingga wajib memeriksa pending work sebelum tindakan apa pun.
 
 Pemeriksaan ini tidak membuktikan pemasangan, kesiapan database live atau HTTPS. Preflight tidak membuat receipt. Source deployment/database yang sedang dipin tetap tidak diubah sampai langkah berikut diperiksa dan disetujui secara resmi.
+
+## Identitas helper dan source dipisahkan
+
+Source database tetap commit `9887c3f5d34557765192982db7c800fccc259bdd` pada `refs/remotes/origin/rebuild/jurnal-inti`. Helper diagnostik adalah SHA exact yang direview di `refs/remotes/origin/support/lajur-readonly-diagnostic`. SHA helper dan source berbeda; jangan menggunakan SHA helper sebagai source deployment.
+
+Dari checkout lama yang bersih dan masih pada source 9887, operator dapat mengekstrak hanya kedua berkas helper ke direktori sementara. Ganti `<SHA_HELPER_YANG_DITINJAU>` dengan SHA exact yang diserahkan pada review; tidak perlu checkout ulang atau mengubah source database:
+
+```sh
+git fetch origin refs/heads/rebuild/jurnal-inti:refs/remotes/origin/rebuild/jurnal-inti refs/heads/support/lajur-readonly-diagnostic:refs/remotes/origin/support/lajur-readonly-diagnostic &&
+test "$(git rev-parse HEAD)" = 9887c3f5d34557765192982db7c800fccc259bdd &&
+umask 077 &&
+helper_dir="$(mktemp -d "${TMPDIR:-/tmp}/lajur-helper.XXXXXXXX")" &&
+git show <SHA_HELPER_YANG_DITINJAU>:rebuild/tools/orchestrate_release.py > "$helper_dir/orchestrate_release.py" &&
+git show <SHA_HELPER_YANG_DITINJAU>:rebuild/tools/stage_config.py > "$helper_dir/stage_config.py" &&
+receipt_path="$(mktemp "${TMPDIR:-/tmp}/lajur-public-receipt.XXXXXXXX")" &&
+printf 'Receipt publik: %s\\n' "$receipt_path" &&
+python3 -B "$helper_dir/orchestrate_release.py" --checkout "$PWD" --helper-commit <SHA_HELPER_YANG_DITINJAU> --commit 9887c3f5d34557765192982db7c800fccc259bdd --receipt-fd 3 3>"$receipt_path"
+```
+
+Receipt dibuat di luar repository dengan izin pemilik saja dan tidak berisi password atau kunci privat. Simpan untuk tahap berikut. Program memeriksa isi kedua berkas helper terhadap objek Git pada SHA helper dan memastikan masing-masing SHA terjangkau dari ref yang benar. Eksekusi staging memerlukan jalur persetujuan platform yang sesuai; perintah tidak menerima atau menerapkan deployment. Jangan jalankan perintah staging sampai review selesai.
