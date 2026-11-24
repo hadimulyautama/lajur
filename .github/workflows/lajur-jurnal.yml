@@ -1,0 +1,35 @@
+name: Jurnal Lajur
+on:
+  push:
+    branches: [rebuild/jurnal-inti]
+    paths: ['rebuild/**', '.github/workflows/lajur-jurnal.yml']
+  pull_request:
+    paths: ['rebuild/**', '.github/workflows/lajur-jurnal.yml']
+permissions:
+  contents: read
+jobs:
+  journal:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    services:
+      postgres:
+        image: postgres:18.7-bookworm@sha256:1cb81a9168d2cbd336f29a4a363d121929e32d5d448dd5cab596bf6253372e86
+        env:
+          POSTGRES_USER: postgres
+          POSTGRES_PASSWORD: ci-only-${{ github.run_id }}-${{ github.run_attempt }}
+          POSTGRES_DB: postgres
+        ports: ['5432:5432']
+        options: >-
+          --health-cmd "pg_isready -U postgres -d postgres"
+          --health-interval 5s --health-timeout 5s --health-retries 12
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+      - name: Install pinned database driver
+        run: |
+          python3 -m venv "$RUNNER_TEMP/lajur-ci"
+          "$RUNNER_TEMP/lajur-ci/bin/pip" install 'psycopg[binary]==3.3.6'
+      - name: Verify journal posting on synthetic PostgreSQL
+        env:
+          LAJUR_CI_FIXTURE: synthetic-only
+          LAJUR_CI_PG_PASSWORD: ci-only-${{ github.run_id }}-${{ github.run_attempt }}
+        run: '"$RUNNER_TEMP/lajur-ci/bin/python" -B rebuild/tests/posting_pg.py'
