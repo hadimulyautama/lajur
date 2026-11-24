@@ -48,7 +48,7 @@ def install(connection, passwords, first, second, third, *, local_socket=False):
         occupied = connection.execute("""SELECT
           EXISTS (SELECT 1 FROM pg_catalog.pg_namespace WHERE nspname='lajur'),
           EXISTS (SELECT 1 FROM pg_catalog.pg_roles WHERE rolname=ANY(%s)),
-          EXISTS (SELECT 1 FROM pg_catalog.pg_namespace n WHERE n.nspname NOT IN ('public','information_schema') AND n.nspname NOT LIKE 'pg\_%' ESCAPE '\\'),
+          EXISTS (SELECT 1 FROM pg_catalog.pg_namespace n WHERE n.nspname NOT IN ('public','information_schema') AND left(n.nspname,3) <> 'pg_'),
           EXISTS (SELECT 1 FROM pg_catalog.pg_class c JOIN pg_catalog.pg_namespace n ON n.oid=c.relnamespace
                   WHERE n.nspname='public' AND c.relkind IN ('r','p','v','m','S','f')),
           EXISTS (SELECT 1 FROM pg_catalog.pg_proc p JOIN pg_catalog.pg_namespace n ON n.oid=p.pronamespace WHERE n.nspname='public'),
