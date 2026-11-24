@@ -24,11 +24,16 @@ def verify(connection, sources):
         raise ValueError('Migrasi tidak sesuai.')
     roles=connection.execute("""SELECT rolname,rolcanlogin,rolsuper,rolcreatedb,rolcreaterole,rolbypassrls,rolinherit
         FROM pg_catalog.pg_roles WHERE rolname=ANY(%s) ORDER BY rolname""",(list(ROLES),)).fetchall()
-    expected_roles=[('lajur_pilot_a',True,False,False,False,False,False),
-                    ('lajur_pilot_b',True,False,False,False,False,False),
-                    ('lajur_pilot_identity',True,False,False,False,False,False),
-                    ('lajur_pilot_owner',False,False,False,False,False,False,True)]
-    if roles!=expected_roles: raise ValueError('Role tidak sesuai.')
+    by_name={row[0]:row[1:] for row in roles}
+    if set(by_name)!=set(ROLES): raise ValueError('Role tidak sesuai.')
+    for name,attrs in by_name.items():
+        login,superuser,createdb,createrole,bypass,inherit=attrs
+        if superuser or createdb or createrole or bypass:
+            raise ValueError('Role tidak sesuai.')
+        if name=='lajur_pilot_owner':
+            if login: raise ValueError('Role tidak sesuai.')
+        elif not login or inherit:
+            raise ValueError('Role tidak sesuai.')
     if connection.execute("""SELECT count(*) FROM pg_catalog.pg_auth_members m
         JOIN pg_catalog.pg_roles r ON r.oid=m.member WHERE r.rolname=ANY(%s)""",(list(ROLES),)).fetchone()!=(0,):
         raise ValueError('Keanggotaan role tidak sesuai.')
