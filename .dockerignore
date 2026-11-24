@@ -64,3 +64,5 @@
 !Dockerfile.dedicated-socket-review
 
 !Dockerfile.dedicated-private-review
+
+!private/dedicated-tls-entry.sh

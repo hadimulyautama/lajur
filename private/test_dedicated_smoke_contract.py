@@ -55,4 +55,10 @@ class TestDedicatedSmoke(unittest.TestCase):
         self.assertIn('fixture_dedicated_tls.py',shell)
         for requirement in ("sslmode='verify-full'","wrong.railway.internal","wrong.crt","sslmode']='disable'",'lajur_qa_migrator'):
             self.assertIn(requirement,tls)
+    def test_tls_material_fixture_checks_existing_partial_and_symlink(self):
+        shell=(ROOT/'db-dedicated-smoke.sh').read_text()
+        fixture=(ROOT/'fixture_tls_materializer.py').read_text()
+        self.assertIn('fixture_tls_materializer.py',shell)
+        for condition in ('fixture invalid TLS accepted','fixture overwrote existing TLS','fixture symlink accepted','fixture partial target accepted'):
+            self.assertIn(condition,fixture)
 if __name__=='__main__':unittest.main()
