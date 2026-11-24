@@ -26,7 +26,9 @@ jobs:
           python3 -m venv "$RUNNER_TEMP/lajur-ci"
           "$RUNNER_TEMP/lajur-ci/bin/pip" install -r rebuild/requirements.txt httpx==0.28.1
       - name: Test sealed staging utility without Railway access
-        run: python3 -B rebuild/tests/test_stage_config.py
+        run: |
+          python3 -B rebuild/tests/test_stage_config.py
+          python3 -B rebuild/tests/test_orchestrate_release.py
       - name: Enable synthetic TLS on disposable PostgreSQL
         env:
           PG_CONTAINER: ${{ job.services.postgres.id }}
