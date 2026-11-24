@@ -120,3 +120,21 @@ Gerbang pemulihan menggunakan `sh rebuild/tests/katalog_restore.sh pajak` setela
 | `POST /pajak/{id}/status` | Pengamanan sama. Arsip atau aktivasi kembali mengubah status induk. Riwayat versi tetap utuh. |
 
 Kedua POST menerima `application/x-www-form-urlencoded` hingga 16 KiB dan 18 field unik. Role sesi hanya memeriksa metadata untuk health. Role perusahaan hanya dapat membaca katalog dalam cakupannya dan menjalankan fungsi penulis khusus. Versi ini memakai stack FastAPI, Psycopg dan PostgreSQL 18.7 yang telah dipakai Produk. GiST memakai dukungan tipe rentang bawaan PostgreSQL. Tidak diperlukan ekstensi baru atau sambungan ke layanan pajak.
+
+### Rilis Biaya Terutang 0007
+
+Dasar rilis adalah katalog PPN `6d1dacb5497f01db857cd91a79250c90c984ce81`, deployment web `1a548328-0968-4cfb-bf4b-f873ab116dfe`. Jimmy memasang perubahan pada layanan Lajur yang sama di `accounting` setelah CI commit rilis lulus.
+
+1. Cocokkan project, environment, layanan database, deployment database aktif, volume dan versi PostgreSQL 18.7 dengan inventaris pada awal runbook. Periksa backup yang dapat dipulihkan. Gunakan checksum migrasi dari checkout commit yang akan dipasang. Migrasi 0001–0006 harus sudah cocok.
+2. Biarkan flag fitur mati. Periksa SQL dan jalankan operator lewat jalur database yang sama dengan migrasi Kontak/Produk/PPN.
+
+   ```sh
+   python3 -B rebuild/tools/migrasi_biaya_terutang.py --sql
+   python3 -B rebuild/tools/migrasi_biaya_terutang.py --apply "${ACTIVE_DB_DEPLOYMENT_UUID:?Isi UUID deployment database aktif yang sudah diverifikasi}"
+   ```
+
+3. Periksa marker dan checksum `0007_biaya_terutang` sesudah commit. Pemasangan ulang pada SHA yang sama memeriksa struktur dan hak. Pemasangan sendiri harus menghasilkan nol dokumen dan nol jurnal. Pisahkan kegagalan migrasi dari kegagalan sesi web.
+4. Pasang SHA web yang lulus pada `lajur-beta` dengan `LAJUR_BIAYA_TERUTANG_ENABLED=1`. Pertahankan pengaturan TLS, Kontak, dan posting yang sudah dipakai. Periksa `/health` dan rute sesi. Pada dua perusahaan contoh uji simpan, posting, pembayaran sebagian dan lunas, riwayat per tanggal, serta isolasi. Buka tautan jurnal di setiap dokumen. Uji koreksi dengan dokumen contoh lain yang belum dibayar.
+5. Jika pemeriksaan gagal, matikan flag Biaya Terutang atau kembalikan web ke SHA PPN di atas. Dokumen, audit dan jurnal yang sudah commit tetap tersimpan; mengganti versi web tidak membalik transaksi. Dapatkan status permintaan asli sebelum mengulang posting atau pembayaran. Pemulihan data membutuhkan backup dan rekonsiliasi tersendiri.
+
+CI menjalankan `sh rebuild/tests/katalog_restore.sh biaya_terutang` dalam urutan migrasi yang sama. CI memulihkan arsip sebelum dan sesudah pengujian ke dua database terpisah di klaster sekali pakai yang sama, membandingkan baris lama serta dokumen, jurnal dan audit yang baru, kemudian membaca laporan historis melalui peran perusahaan pada hasil restore. Dalam pemulihan lintas klaster, ikatan OID peran dan identitas perusahaan tetap perlu dibuktikan.
