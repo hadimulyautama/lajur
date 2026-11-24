@@ -133,7 +133,7 @@ Dasar rilis adalah katalog PPN `6d1dacb5497f01db857cd91a79250c90c984ce81`, deplo
    python3 -B rebuild/tools/migrasi_biaya_terutang.py --apply "${ACTIVE_DB_DEPLOYMENT_UUID:?Isi UUID deployment database aktif yang sudah diverifikasi}"
    ```
 
-3. Periksa marker dan checksum `0007_biaya_terutang` sesudah commit. Pemasangan ulang pada SHA yang sama memeriksa struktur dan hak. Pemasangan sendiri harus menghasilkan nol dokumen dan nol jurnal. Pisahkan kegagalan migrasi dari kegagalan sesi web.
+3. Cocokkan marker `LAJUR_MIGRATION_0007_BIAYA_TERUTANG_OK` sesudah commit dan checksum berkas SQL dengan baris `0007_biaya_terutang` di `lajur.migrasi_modul`. Pemasangan ulang pada SHA yang sama memeriksa struktur dan hak. Pemasangan sendiri harus menghasilkan nol dokumen dan nol jurnal.
 4. Pasang SHA web yang lulus pada `lajur-beta` dengan `LAJUR_BIAYA_TERUTANG_ENABLED=1`. Pertahankan pengaturan TLS, Kontak, dan posting yang sudah dipakai. Periksa `/health` dan rute sesi. Pada dua perusahaan contoh uji simpan, posting, pembayaran sebagian dan lunas, riwayat per tanggal, serta isolasi. Buka tautan jurnal di setiap dokumen. Uji koreksi dengan dokumen contoh lain yang belum dibayar.
 5. Jika pemeriksaan gagal, matikan flag Biaya Terutang atau kembalikan web ke SHA PPN di atas. Dokumen, audit dan jurnal yang sudah commit tetap tersimpan; mengganti versi web tidak membalik transaksi. Dapatkan status permintaan asli sebelum mengulang posting atau pembayaran. Pemulihan data membutuhkan backup dan rekonsiliasi tersendiri.
 

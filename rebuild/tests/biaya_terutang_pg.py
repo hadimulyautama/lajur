@@ -200,6 +200,18 @@ def write_golden(admin, a, b, tenant, other, actor):
     journal = journal_for(admin, post['request_key'])
     check_entry(admin, journal, tenant, actor, '2026-01-10', '5600', '2100', 125000000)
     assert admin.execute('SELECT jurnal_id FROM lajur.biaya_terutang WHERE id=%s', (doc,)).fetchone() == (journal,)
+    # A supplier can be archived or remapped after recognition. Exercise settlement of
+    # its old document through the restricted company role, then roll the entire case back.
+    snapshot = counts(admin, JOURNALS + MODULE)
+    with admin.transaction(force_rollback=True):
+        changed = admin.execute(
+            """UPDATE lajur.kontak SET aktif=false,detail=detail || '{"akun_utang":"2291"}'::jsonb
+               WHERE perusahaan_id=%s AND id=%s AND aktif""", (tenant, form['pemasok_id']))
+        assert changed.rowcount == 1
+        admin.execute('SET LOCAL SESSION AUTHORIZATION lajur_pilot_a')
+        archived_payment = admin.execute(PAY, (doc, uuid4(), date(2026,1,20), '1110', 100)).fetchone()[0]
+        assert sorted(amounts(admin, archived_payment)) == sorted([('2100', 100, 0), ('1110', 0, 100)])
+    assert counts(admin, JOURNALS + MODULE) == snapshot
     first = payment(common, '2026-01-20', 450000)
     for invalid in (dict(akun_kas='1200'), dict(jumlah='0'), dict(tanggal='2026-01-09')):
         expect(submit(a, url + '/bayar', dict(first, **invalid)), 422)

@@ -5,6 +5,7 @@ from unittest import IsolatedAsyncioTestCase
 from unittest.mock import Mock, patch
 from uuid import UUID
 
+import psycopg
 from fastapi import HTTPException
 from starlette.requests import Request
 
@@ -100,7 +101,10 @@ class BiayaTerutangStream(IsolatedAsyncioTestCase):
             self.assertIn('pembayaran tercatat', loaded)
 
     async def test_report_preserves_cutoff_buckets_and_control_difference(self):
-        report = {'dokumen': [], 'pemasok': [], 'umur': {'jatuh_hari_ini': 80000000}, 'total_sisa': 80000000,
+        document = dict(id=self.ident, keterangan='Perawatan Januari', nama_pemasok='Pemasok Contoh',
+                        tanggal=date(2026,1,10), jatuh_tempo=date(2026,1,31), jumlah=125000000,
+                        dibayar=45000000, sisa=80000000, kategori='jatuh_hari_ini')
+        report = {'dokumen': [document], 'pemasok': [], 'umur': {'jatuh_hari_ini': 80000000}, 'total_sisa': 80000000,
                   'kontrol': [dict(akun_utang='2100', nama='Utang', buku_besar=87500000,
                                    pembantu=80000000, selisih=7500000)]}
         with patch.object(utang, 'laporan', return_value=report) as read:
@@ -111,7 +115,8 @@ class BiayaTerutangStream(IsolatedAsyncioTestCase):
             self.assertTrue(Markup(first).find('input', name='per', value='2026-01-31'))
             loaded = await anext(response.body_iterator)
             self.assertEqual(read.call_args.args[1], date(2026,1,31))
-            for value in ('Jatuh tempo hari ini', 'Rp875.000,00', 'Rp800.000,00', 'Rp75.000,00'):
+            self.assertIn(f'href="{ui.BASE}/{self.ident}">Perawatan Januari</a>', loaded)
+            for value in ('Pemasok Contoh', 'Jatuh tempo hari ini', 'Rp875.000,00', 'Rp800.000,00', 'Rp75.000,00'):
                 self.assertIn(value, loaded)
 
     async def test_form_rejects_oversized_duplicate_and_extra_before_writer(self):
@@ -134,6 +139,20 @@ class BiayaTerutangStream(IsolatedAsyncioTestCase):
         self.assertTrue(markup.find('option', value='tidak-valid', selected=None))
         for name in ('keterangan', 'jumlah', 'tanggal', 'request_key'):
             self.assertTrue(markup.find('input', name=name, value=form[name]))
+
+    def test_conflicting_payment_retains_original_retry_key_and_inputs(self):
+        form = {'csrf': 'synthetic', 'company': str(self.session[1]), 'request_key': str(UUID(int=16)),
+                'tanggal': '2026-01-20', 'jumlah': '900000', 'akun_kas': '1110'}
+        with patch.object(web, '_csrf'), patch.object(utang, 'pilihan', return_value=self.choices), \
+                patch.object(utang, 'bayar', side_effect=psycopg.errors.TooManyRows()):
+            response = ui.bayar(self.request('/' + str(self.ident) + '/bayar'), self.ident, form)
+        self.assertEqual(response.status_code, 409)
+        rendered = Markup(response.body)
+        self.assertTrue(rendered.find('p', role='alert'))
+        for name in ('tanggal', 'jumlah', 'request_key'):
+            self.assertTrue(rendered.find('input', name=name, value=form[name]))
+        self.assertTrue(rendered.find('option', value='1110', selected=None))
+        self.assertTrue(rendered.find('a', href=ui.BASE + '/' + str(self.ident)))
 
     def test_stale_company_and_invalid_csrf_stop_every_action(self):
         for action, extra in [('baru', {}), ('ubah', {'revisi': '1'}), ('posting', {'revisi': '1'}), ('bayar', {}), ('koreksi', {})]:
