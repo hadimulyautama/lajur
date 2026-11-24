@@ -1,0 +1,118 @@
+"""Ruang kerja kas dan bank; posting tetap melalui detail draf jurnal."""
+from html import escape
+from uuid import UUID, uuid4
+
+from fastapi import APIRouter, Form, HTTPException, Request
+from fastapi.responses import RedirectResponse
+
+from . import kas_bank, web
+from .jurnal import JurnalTidakValid
+
+router = APIRouter()
+
+
+def _session(request):
+    if not web._posting_enabled():
+        raise HTTPException(404, 'Tidak tersedia.')
+    return web._session(request)
+
+
+def _tabel(judul, kolom, body):
+    headers = ''.join('<th scope="col">' + nama + '</th>' for nama in kolom)
+    return (f'<section class="panel"><h2>{judul}</h2><div class="table-wrap"><table>'
+            f'<thead><tr>{headers}</tr></thead><tbody>{body}</tbody></table></div></section>')
+
+
+def _kosong(n, teks):
+    return f'<tr><td class="empty" colspan="{n}">{teks}</td></tr>'
+
+
+def _ringkasan(saldo=None, mutasi=None):
+    balances = movements = ''
+    if saldo is not None:
+        balances = ''.join(
+            f'<tr><td>{escape(kode)}</td><td>{escape(nama)}{"" if aktif else " (nonaktif)"}</td>'
+            f'<td>{kas_bank.rupiah(nilai)}</td></tr>' for kode, nama, aktif, nilai in saldo
+        ) or _kosong(3, 'Belum ada rekening pada kelompok Kas dan Bank (1100).')
+        movements = ''.join(
+            f'<tr><td>{tanggal:%d/%m/%Y}</td><td><a href="/jurnal/{ident}">{escape(teks)}</a></td>'
+            f'<td>{escape(kode)}</td><td>{kas_bank.rupiah(debit)}</td><td>{kas_bank.rupiah(kredit)}</td></tr>'
+            for ident, tanggal, teks, kode, debit, kredit in mutasi
+        ) or _kosong(5, 'Belum ada mutasi yang diposting.')
+    return ('<p class="subtitle">Saldo buku mengikuti susunan kelompok akun 1100 saat ini. '
+            'Mutasi berasal dari jurnal yang sudah diposting.</p>'
+            '<p><a class="action" href="/kas-bank/biaya">Catat biaya tunai</a></p>'
+            + _tabel('Saldo kas dan bank', ('Kode', 'Rekening', 'Saldo buku'), balances)
+            + _tabel('100 mutasi terakhir', ('Tanggal', 'Jurnal', 'Kode akun', 'Masuk', 'Keluar'), movements))
+
+
+@router.get('/kas-bank')
+def kas_bank_page(request: Request):
+    session = _session(request)
+
+    def load():
+        with web._principal(session, read_snapshot=True) as connection:
+            saldo = connection.execute(kas_bank.SALDO).fetchall()
+            mutasi = connection.execute(kas_bank.MUTASI).fetchall()
+        return _ringkasan(saldo, mutasi)
+
+    return web._stream_page('Kas & Bank', session, request, load, _ringkasan())
+
+
+def _form(session, csrf, key, pilihan=None, values=None, error=''):
+    values = values or {}
+    loading = ' disabled' if pilihan is None else ''
+    def akun(field, label, kategori):
+        rows = [(k, n) for k, n, c in (pilihan or ()) if c == kategori]
+        options = ['<option value="">Pilih akun</option>']
+        for kode, nama in rows:
+            selected = ' selected' if values.get(field) == kode else ''
+            options.append(f'<option value="{escape(kode, quote=True)}"{selected}>{escape(kode)} — {escape(nama)}</option>')
+        return (f'<label>{label}<select name="{field}" required' + ('' if rows else ' disabled')
+                + '>' + ''.join(options) + '</select></label>')
+    siap = pilihan is not None and {c for _, _, c in pilihan} == {'aset', 'beban'}
+    disabled = '' if siap else ' disabled'
+    note = '<p role="alert">' + escape(error) + '</p>' if error else ''
+    if pilihan is not None and not siap:
+        note += '<p>Siapkan akun beban dan subakun aktif kelompok Kas dan Bank di <a href="/akun">Daftar Akun</a>.</p>'
+    return ('<section class="panel"><p>Pilih rekening yang membayar dan akun beban. '
+            'Saldo berubah setelah draf diperiksa dan diposting.</p>' + note
+            + '<form method="post" action="/kas-bank/biaya">' + web._hidden(csrf) + web._company_hidden(session)
+            + f'<input type="hidden" name="key" value="{key}"><div class="form-grid">'
+            + akun('sumber', 'Dibayar dari', 'aset') + akun('beban', 'Akun beban', 'beban')
+            + '<label>Jumlah (Rp)<input name="jumlah" inputmode="decimal" required value="'
+            + escape(values.get('jumlah', ''), quote=True) + '"' + loading + '></label>'
+            + '<label>Keterangan<input name="keterangan" maxlength="480" required value="'
+            + escape(values.get('keterangan', ''), quote=True) + '"' + loading + '></label></div>'
+            + f'<p><button{disabled}>Simpan draf biaya</button></p></form></section>')
+
+
+@router.get('/kas-bank/biaya')
+def biaya_form(request: Request):
+    session = _session(request)
+    key, csrf = uuid4(), request.cookies.get('lajur_csrf', '')
+    def load():
+        with web._principal(session) as connection:
+            pilihan = connection.execute(kas_bank.PILIHAN).fetchall()
+        return _form(session, csrf, key, pilihan)
+    return web._stream_page('Catat biaya tunai', session, request, load, _form(session, csrf, key))
+
+
+@router.post('/kas-bank/biaya')
+def biaya_simpan(request: Request, company: UUID = Form(...), csrf: str = Form(...),
+                 key: UUID = Form(...), sumber: str = Form(...), beban: str = Form(...),
+                 jumlah: str = Form(...), keterangan: str = Form(...)):
+    session = _session(request)
+    web._csrf(request, session, csrf)
+    web._check_company(session, company)
+    try:
+        with web._principal(session) as connection:
+            ident = kas_bank.simpan_draf(connection, session, key, sumber, beban, jumlah, keterangan)
+    except JurnalTidakValid as exc:
+        with web._principal(session) as connection:
+            pilihan = connection.execute(kas_bank.PILIHAN).fetchall()
+        values = dict(sumber=sumber, beban=beban, jumlah=jumlah, keterangan=keterangan)
+        response = web._page('Catat biaya tunai', _form(session, csrf, key, pilihan, values, str(exc)), session)
+        response.status_code = 422
+        return response
+    return RedirectResponse(f'/draf/{ident}', status_code=303)

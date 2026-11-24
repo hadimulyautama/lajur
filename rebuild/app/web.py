@@ -62,7 +62,7 @@ def _page(title, content, session):
     if active is None: raise HTTPException(403, 'Perusahaan tidak tersedia.')
     company_name = escape(active[0])
     switch = '<a class="switch" href="/perusahaan">Ganti perusahaan</a>' if eligible and eligible[0] > 1 else ''
-    ledger_nav = '<a href="/akun">Daftar Akun</a><a href="/buku-besar">Buku Besar</a>' if _posting_enabled() else '<span class="unavailable">Daftar Akun · belum aktif</span><span class="unavailable">Buku Besar · belum aktif</span>'
+    ledger_nav = '<a href="/akun">Daftar Akun</a><a href="/buku-besar">Buku Besar</a><a href="/kas-bank">Kas &amp; Bank</a>' if _posting_enabled() else '<span class="unavailable">Daftar Akun · belum aktif</span><span class="unavailable">Buku Besar · belum aktif</span>'
     return HTMLResponse('<!doctype html><html lang="id"><head><meta charset="utf-8">'
         '<meta name="viewport" content="width=device-width,initial-scale=1"><title>'+escape(title)+' · Lajur</title>'
         '<style>'
@@ -144,7 +144,7 @@ def _csrf(request, session, value):
         raise HTTPException(403, 'Permintaan tidak sah.')
 
 
-def _principal(session):
+def _principal(session, *, read_snapshot=False):
     actor, company, _ = session
     if company is None: raise HTTPException(403, 'Pilih perusahaan terlebih dahulu.')
     with db.identitas() as connection:
@@ -152,6 +152,8 @@ def _principal(session):
     if row is None: raise HTTPException(403, 'Akses draf tidak tersedia.')
     connection = db.perusahaan(row[0])
     try:
+        if read_snapshot:
+            connection.execute('SET TRANSACTION ISOLATION LEVEL REPEATABLE READ, READ ONLY')
         bound = connection.execute('SELECT pengguna_id,perusahaan_id FROM lajur.konteks()').fetchone()
         if bound != (actor, company): raise HTTPException(403, 'Akses draf tidak tersedia.')
         return connection
@@ -321,9 +323,15 @@ def drafts(request: Request):
     def load():
         with _principal(session) as connection:
             accounts = connection.execute('SELECT kode,nama FROM lajur.rekening WHERE aktif ORDER BY kode LIMIT 200').fetchall()
-            rows = connection.execute('SELECT id,keterangan,revisi FROM lajur.draf WHERE diarsipkan_pada IS NULL ORDER BY diperbarui_pada DESC LIMIT 100').fetchall()
+            if _posting_enabled():
+                rows = connection.execute('''SELECT d.id,d.keterangan,d.revisi,j.id IS NOT NULL
+                    FROM lajur.draf d LEFT JOIN lajur.jurnal j
+                    ON (j.perusahaan_id,j.draf_id)=(d.perusahaan_id,d.id)
+                    WHERE d.diarsipkan_pada IS NULL ORDER BY d.diperbarui_pada DESC LIMIT 100''').fetchall()
+            else:
+                rows = connection.execute('SELECT id,keterangan,revisi,false FROM lajur.draf WHERE diarsipkan_pada IS NULL ORDER BY diperbarui_pada DESC LIMIT 100').fetchall()
         options = ''.join('<option value="'+escape(code,quote=True)+'">'+escape(code+' — '+name)+'</option>' for code,name in accounts)
-        listing = ''.join('<tr><td><a href="/draf/'+str(row[0])+'">'+escape(row[1] or 'Tanpa keterangan')+'</a></td><td>'+str(row[2])+'</td><td>Belum diposting</td></tr>' for row in rows)
+        listing = ''.join('<tr><td><a href="/draf/'+str(row[0])+'">'+escape(row[1] or 'Tanpa keterangan')+'</a></td><td>'+str(row[2])+'</td><td>'+('Sudah diposting' if row[3] else 'Belum diposting')+'</td></tr>' for row in rows)
         listing = '<div class="table-wrap"><table><thead><tr><th>Keterangan</th><th>Revisi</th><th>Status</th></tr></thead><tbody>'+(listing if rows else '<tr><td colspan="3" class="empty">Belum ada draf jurnal.</td></tr>')+'</tbody></table></div>'
         token = request.cookies.get('lajur_csrf','')
         disabled = ' disabled' if len(accounts) < 2 else ''
