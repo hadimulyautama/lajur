@@ -7,6 +7,7 @@ import json
 from pathlib import Path
 import types
 import time
+import subprocess
 import unittest
 
 path=Path(__file__).resolve().parents[1]/'tools'/'stage_config.py'
@@ -69,6 +70,18 @@ class StageTests(unittest.TestCase):
             with self.assertRaises(ValueError):
                 module.stage(x,'fixture.railway.internal','a'*24,'b'*24,run=fake)
             self.assertEqual(fake.calls,[])
+
+    def test_real_generated_certificate_matches_key_and_hostname(self):
+        key,cert=module.generate_tls('fixture.railway.internal')
+        check=subprocess.run(['/usr/bin/openssl','x509','-noout','-checkhost','fixture.railway.internal'],
+                             input=cert.encode(),stdout=subprocess.PIPE,stderr=subprocess.PIPE,check=False)
+        self.assertEqual(check.returncode,0)
+        self.assertIn(b'does match',check.stdout)
+        pubkey=subprocess.run(['/usr/bin/openssl','pkey','-pubout'],input=key.encode(),
+                              stdout=subprocess.PIPE,stderr=subprocess.PIPE,check=True).stdout
+        certkey=subprocess.run(['/usr/bin/openssl','x509','-pubkey','-noout'],input=cert.encode(),
+                               stdout=subprocess.PIPE,stderr=subprocess.PIPE,check=True).stdout
+        self.assertEqual(pubkey,certkey)
 
     def test_bad_values_fail(self):
         with self.assertRaises(ValueError): module.generate_tls('public.example.com',run=Fake())
