@@ -207,6 +207,34 @@ def main():
             started=True
             print('STAGE fixture_tls_http_start', flush=True)
             http_smoke(root,ca,cb)
+            # Reuse the runtime HBA exactly except fixture-only loopback family.
+            script = Path('/app/pg-start.sh').read_text()
+            hba = script.split("<<'HBA'\\n", 1)[1].split('\\nHBA\\n', 1)[0]
+            (root/'hba').write_text(hba.replace('::/0', '127.0.0.1/32')+'\\n')
+            with psycopg.connect(**pilot_config, user='postgres', autocommit=True) as admin:
+                assert admin.execute('SELECT pg_catalog.pg_reload_conf()').fetchone() == (True,)
+            # A new client forces pg_hba.conf reload and uses the actual
+            # installer-created roles, passwords and database.
+            remote = dict(host='fixture-beta.railway.internal', hostaddr='127.0.0.1', port=55432,
+                          dbname='lajur_beta_pilot', sslmode='verify-full', sslrootcert=str(root/'ca.crt'))
+            with psycopg.connect(**remote, user='lajur_pilot_a', password=synthetic_passwords[1]) as first:
+                assert first.pgconn.ssl_in_use
+                actor, company = first.execute('SELECT pengguna_id,perusahaan_id FROM lajur.konteks()').fetchone()
+                assert first.execute('SELECT count(*) FROM lajur.rekening').fetchone() == (2,)
+                draft_id = uuid4()
+                first.execute('INSERT INTO lajur.draf(id,perusahaan_id,dibuat_oleh,keterangan,baris) VALUES (%s,%s,%s,%s,%s)',
+                              (draft_id,company,actor,'Draf pilot sintetis',Jsonb([])))
+            with psycopg.connect(**remote, user='lajur_pilot_b', password=synthetic_passwords[2]) as second:
+                assert second.execute('SELECT count(*) FROM lajur.draf WHERE id=%s', (draft_id,)).fetchone() == (0,)
+                assert second.execute('SELECT count(*) FROM lajur.rekening').fetchone() == (2,)
+            for changed in ({'host':'wrong.railway.internal'}, {'sslmode':'disable'},
+                            {'sslrootcert':str(root/'server.crt')}, {'user':'postgres'}):
+                negative = dict(remote, user='lajur_pilot_a', password=synthetic_passwords[1]); negative.update(changed)
+                try:
+                    with psycopg.connect(**negative, connect_timeout=3): pass
+                except psycopg.OperationalError: pass
+                else: raise AssertionError('fixture TLS or admin rejection unavailable')
+            print('PASS installed pilot roles with runtime HBA, verified TLS and negative connections', flush=True)
         finally:
             if started or (data/'postmaster.pid').exists():
                 command(str(BIN/'pg_ctl'), '-D', str(data), '-m', 'immediate', '-w', 'stop')
