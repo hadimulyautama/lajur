@@ -56,3 +56,5 @@
 !staff_disposable_test.py
 
 !Dockerfile.combined-fixture-review
+
+!Dockerfile.disposable-db-review

@@ -8,8 +8,8 @@ COPY staff_draft_start.py staff_draft_anchor.py draft_only_settings.py draft_onl
 COPY SOURCE-CANDIDATE.json build-allowlist.json runtime-allowlist.json inputs.json verify_context.py verify_build.py fetch_official_wheels.py requirements-linux.lock server-requirements.review.lock start.sh ./
 COPY private/ /build/private/
 COPY db-bootstrap.sh db-build-smoke.sh db-entrypoint.sh private-SHA256SUMS qa-context.sha256 ./
-RUN echo '31467ef0db25a2e7d75d4393e43401a76a9672cd25340955068dbc2af947c53e  qa-context.sha256' | sha256sum -c - && sha256sum -c qa-context.sha256
-RUN echo '4ce48c2cac2c7f79dd820786e40a604e7a21718b4a7c97ac09efba96361a9bdc  private-SHA256SUMS' | sha256sum -c - && sha256sum -c private-SHA256SUMS
+RUN echo '72ba200f792ba1f2d58eec3b3a4190de495048a347c8afc600bc6efaf5fc6ba4  qa-context.sha256' | sha256sum -c - && sha256sum -c qa-context.sha256
+RUN echo '83359b20c7eff4c1b015838de6176210018252f97445ae6ba5fce0a5f131d07e  private-SHA256SUMS' | sha256sum -c - && sha256sum -c private-SHA256SUMS
 RUN sha256sum -c /build/hosted-profile.sha256
 RUN . /etc/os-release && test "$VERSION_CODENAME" = bookworm && python3 -c 'import sys; assert sys.version_info[:2] == (3,11)'
 RUN python3 -B -c 'import verify_build; assert verify_build.verify_files()'
@@ -38,6 +38,7 @@ RUN PYTHONPATH=/app:/opt/lajur-private python3 -B /opt/lajur-private/test_hosted
 RUN PYTHONPATH=/app:/opt/lajur-private python3 -B /opt/lajur-private/test_disposable_target.py
 RUN PYTHONPATH=/app:/opt/lajur-private python3 -B /opt/lajur-private/test_disposable_binding.py
 RUN PYTHONPATH=/app:/opt/lajur-private python3 -B /opt/lajur-private/test_disposable_allocate.py
+RUN PYTHONPATH=/app:/opt/lajur-private python3 -B /opt/lajur-private/test_disposable_installer.py
 RUN PYTHONPATH=/app:/opt/lajur-private python3 -B /opt/lajur-private/test_private_preflight.py
 RUN PYTHONPATH=/app:/opt/lajur-private python3 -B /opt/lajur-private/test_beta_bootstrap.py
 RUN PYTHONPATH=/app:/opt/lajur-private python3 -B /opt/lajur-private/test_inspect_broker.py

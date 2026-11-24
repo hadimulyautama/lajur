@@ -44,4 +44,23 @@ def run(admin,root,old_registry):
         if admin.execute("SELECT count(*) FROM pg_catalog.pg_database WHERE datname='lajur_pilot_qa'").fetchone()!=(0,):raise AssertionError('fixture rejection allocated database')
         installer.allocate(receipt)
     print('PASS signed synthetic disposable allocator entrypoint and wrong-receipt denial',flush=True)
+    # Subsequent phases run in distinct processes, as they do in the DB
+    # container. They reuse the same signed synthetic registry and target.
+    phase_input=json.dumps({'root':str(root),'receipt':base64.b64encode(receipt).decode()},separators=(',',':')).encode()
+    child_env={'PATH':'/usr/lib/postgresql/18/bin:/usr/local/bin:/usr/bin:/bin','HOME':str(root),'LANG':'C.UTF-8','PYTHONPATH':'/app:/opt/lajur-private','PYTHONDONTWRITEBYTECODE':'1'}
+    for action,mode in (('migrate','wrong'),('migrate','valid'),('migrate','valid'),('authority','valid'),('authority','valid'),('seed','valid'),('seed','valid')):
+        process=subprocess.run([sys.executable,'-B','/opt/lajur-private/fixture_disposable_phase.py',action,mode],input=phase_input,capture_output=True,timeout=75,env=child_env)
+        if process.returncode:
+            print('FIXTURE_PHASE_FAILURE phase='+action+' status=failed',flush=True)
+            import re
+            for line in process.stderr.decode('ascii',errors='replace').splitlines():
+                if re.fullmatch(r'FIXTURE_PHASE_FAILURE category=(?:ValueError|AssertionError|OperationalError|ProgrammingError|IntegrityError|RuntimeError|OTHER) sqlstate=(?:[0-9A-Z]{5}|NONE)',line):print(line,flush=True)
+            raise RuntimeError('synthetic installer phase unavailable')
+        output=process.stdout.decode('ascii').strip()
+        expected='PASS synthetic phase wrong target rejected' if mode=='wrong' else 'PASS synthetic installer '+action
+        if output!=expected:raise ValueError('fixture phase result unavailable')
+        print(output,flush=True)
+        if mode=='wrong':
+            if admin.execute("SELECT count(*) FROM pg_catalog.pg_database WHERE datname='lajur_pilot_qa'").fetchone()!=(1,):raise AssertionError('fixture denial removed database')
+            if admin.execute("SELECT count(*) FROM pg_catalog.pg_roles WHERE rolname LIKE 'lajur\\_%' ESCAPE '\\'").fetchone()!=(8,):raise AssertionError('fixture denial removed roles')
     return registry

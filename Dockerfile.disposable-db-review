@@ -1,0 +1,72 @@
+# Review-only synthetic installer-engine test; not a full signed bootstrap or release.
+FROM --platform=linux/amd64 docker.io/library/python@sha256:f06d01d4ba3f8ad5af45a3ec87df19c1d317d8e8961edc0fabda61811af6f7cf AS dependencies
+WORKDIR /build
+COPY runtime/ /build/runtime/
+COPY hosted_profile/ /build/hosted_profile/
+COPY staff_disposable_start.py staff_disposable_anchor.py disposable_settings.py staff_disposable_test.py /build/
+COPY staff_draft_start.py staff_draft_anchor.py draft_only_settings.py draft_only_urls.py hosted-profile.sha256 /build/
+COPY SOURCE-CANDIDATE.json build-allowlist.json runtime-allowlist.json inputs.json verify_context.py verify_build.py fetch_official_wheels.py requirements-linux.lock server-requirements.review.lock start.sh ./
+COPY private/ /build/private/
+COPY db-bootstrap.sh db-build-smoke.sh db-entrypoint.sh private-SHA256SUMS qa-context.sha256 ./
+RUN echo '72ba200f792ba1f2d58eec3b3a4190de495048a347c8afc600bc6efaf5fc6ba4  qa-context.sha256' | sha256sum -c - && sha256sum -c qa-context.sha256
+RUN echo '83359b20c7eff4c1b015838de6176210018252f97445ae6ba5fce0a5f131d07e  private-SHA256SUMS' | sha256sum -c - && sha256sum -c private-SHA256SUMS
+RUN sha256sum -c /build/hosted-profile.sha256
+RUN . /etc/os-release && test "$VERSION_CODENAME" = bookworm && python3 -c 'import sys; assert sys.version_info[:2] == (3,11)'
+RUN python3 -B -c 'import verify_build; assert verify_build.verify_files()'
+RUN mkdir /build/wheelhouse && python3 -B fetch_official_wheels.py /build/wheelhouse
+RUN python3 -m pip install --no-index --find-links=/build/wheelhouse --require-hashes --prefix=/install -r requirements-linux.lock -r server-requirements.review.lock
+
+FROM --platform=linux/amd64 docker.io/library/postgres:18.7-bookworm@sha256:1cb81a9168d2cbd336f29a4a363d121929e32d5d448dd5cab596bf6253372e86 AS db_candidate
+COPY --from=dependencies /usr/local/ /usr/local/
+COPY --from=dependencies /install/ /usr/local/
+COPY --from=dependencies /build/runtime/ /app/
+COPY --from=dependencies /build/hosted_profile/ /app/hosted_profile/
+COPY --from=dependencies /build/staff_draft_start.py /build/staff_draft_anchor.py /build/draft_only_settings.py /build/draft_only_urls.py /app/
+COPY --from=dependencies /build/staff_disposable_start.py /build/staff_disposable_anchor.py /build/disposable_settings.py /app/
+COPY --from=dependencies /build/SOURCE-CANDIDATE.json /build/runtime-allowlist.json /build/start.sh /app/
+COPY --from=dependencies /build/private/ /opt/lajur-private/
+COPY --from=dependencies --chmod=0755 /build/private/tls-preflight.sh /usr/local/bin/lajur-tls-preflight
+COPY --from=dependencies --chmod=0755 /build/db-bootstrap.sh /usr/local/bin/lajur-socket-bootstrap
+COPY --from=dependencies --chmod=0755 /build/db-entrypoint.sh /usr/local/bin/lajur-db-entry
+COPY --from=dependencies --chmod=0755 /build/db-build-smoke.sh /opt/lajur-private/db-build-smoke.sh
+COPY --from=dependencies /build/private-SHA256SUMS /opt/lajur-private/private-SHA256SUMS
+WORKDIR /app
+RUN cmp /opt/lajur-private/entrypoint.sh /usr/local/bin/lajur-db-entry
+RUN PYTHONPATH=/app:/opt/lajur-private python3 -B -c 'import phase_evidence; assert len(phase_evidence._runtime_manifest())==64'
+RUN python3 -m pip check
+RUN PYTHONPATH=/app:/opt/lajur-private python3 -B /opt/lajur-private/test_hosted_draft_contract.py
+RUN PYTHONPATH=/app:/opt/lajur-private python3 -B /opt/lajur-private/test_disposable_target.py
+RUN PYTHONPATH=/app:/opt/lajur-private python3 -B /opt/lajur-private/test_disposable_binding.py
+RUN PYTHONPATH=/app:/opt/lajur-private python3 -B /opt/lajur-private/test_disposable_allocate.py
+RUN PYTHONPATH=/app:/opt/lajur-private python3 -B /opt/lajur-private/test_disposable_installer.py
+RUN PYTHONPATH=/app:/opt/lajur-private python3 -B /opt/lajur-private/test_private_preflight.py
+RUN PYTHONPATH=/app:/opt/lajur-private python3 -B /opt/lajur-private/test_beta_bootstrap.py
+RUN PYTHONPATH=/app:/opt/lajur-private python3 -B /opt/lajur-private/test_inspect_broker.py
+RUN PYTHONPATH=/app:/opt/lajur-private python3 -B /opt/lajur-private/test_allocate_qa.py
+RUN PYTHONPATH=/app:/opt/lajur-private python3 -B /opt/lajur-private/test_install_draft_authority.py
+RUN PYTHONPATH=/app:/opt/lajur-private python3 -B /opt/lajur-private/test_phase_evidence.py
+RUN PYTHONPATH=/app:/opt/lajur-private python3 -B /opt/lajur-private/test_install_draft_migrations.py
+RUN PYTHONPATH=/app:/opt/lajur-private python3 -B /opt/lajur-private/test_seed_demo_identity.py
+RUN PYTHONPATH=/app:/opt/lajur-private python3 -B /opt/lajur-private/test_bootstrap_first.py
+RUN timeout 300s /opt/lajur-private/db-build-smoke.sh
+RUN printf fixture-passed > /tmp/lajur-fixture-passed
+
+FROM --platform=linux/amd64 docker.io/library/postgres:18.7-bookworm@sha256:1cb81a9168d2cbd336f29a4a363d121929e32d5d448dd5cab596bf6253372e86 AS disposable_db_runtime
+COPY --from=db_candidate /tmp/lajur-fixture-passed /fixture-build-passed
+COPY --from=dependencies /usr/local/ /usr/local/
+COPY --from=dependencies /install/ /usr/local/
+COPY --from=dependencies /build/runtime/ /app/
+COPY --from=dependencies /build/hosted_profile/ /app/hosted_profile/
+COPY --from=dependencies /build/staff_draft_start.py /build/staff_draft_anchor.py /build/draft_only_settings.py /build/draft_only_urls.py /app/
+COPY --from=dependencies /build/staff_disposable_start.py /build/staff_disposable_anchor.py /build/disposable_settings.py /app/
+COPY --from=dependencies /build/SOURCE-CANDIDATE.json /build/runtime-allowlist.json /build/start.sh /app/
+COPY --from=dependencies /build/private/ /opt/lajur-private/
+COPY --from=dependencies --chmod=0755 /build/private/tls-preflight.sh /usr/local/bin/lajur-tls-preflight
+COPY --from=dependencies --chmod=0755 /build/db-bootstrap.sh /usr/local/bin/lajur-socket-bootstrap
+COPY --from=dependencies --chmod=0755 /build/db-entrypoint.sh /usr/local/bin/lajur-db-entry
+COPY --from=dependencies --chmod=0755 /build/db-build-smoke.sh /opt/lajur-private/db-build-smoke.sh
+COPY --from=dependencies /build/private-SHA256SUMS /opt/lajur-private/private-SHA256SUMS
+WORKDIR /app
+RUN python3 -m pip check
+ENTRYPOINT ["/usr/local/bin/lajur-db-entry"]
+CMD []
