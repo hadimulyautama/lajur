@@ -2,10 +2,30 @@
 import os
 import psycopg
 from fastapi import FastAPI
-from fastapi.responses import PlainTextResponse
+from fastapi.responses import PlainTextResponse, RedirectResponse
 from .konfigurasi import database
+from .web import router
 
 app = FastAPI(docs_url=None, redoc_url=None, openapi_url=None)
+app.include_router(router)
+
+
+@app.middleware('http')
+async def host_guard(request, call_next):
+    # Railway health probes may use an infrastructure Host; no business route
+    # receives that exception.
+    if request.url.path != '/health':
+        from .web import _settings
+        try: host, _ = _settings()
+        except Exception: return PlainTextResponse('Belum siap', status_code=503)
+        if request.headers.get('host') != host:
+            return PlainTextResponse('Tidak tersedia', status_code=400)
+    return await call_next(request)
+
+
+@app.get('/')
+def index():
+    return RedirectResponse('/login', status_code=303)
 
 
 @app.get('/health')

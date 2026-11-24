@@ -14,8 +14,19 @@ class HealthTest(unittest.TestCase):
         self.assertEqual(response.text, 'Belum siap')
 
     def test_no_posting_route_is_exposed(self):
-        response = TestClient(app).post('/jurnal')
+        with patch.dict(os.environ, {'LAJUR_PUBLIC_HOST':'contoh.up.railway.app','LAJUR_CSRF_SECRET':'x'*32}, clear=True):
+            response = TestClient(app, base_url='https://contoh.up.railway.app').post('/jurnal')
         self.assertEqual(response.status_code, 404)
+
+    def test_login_cookie_secure_and_cross_origin_denied(self):
+        with patch.dict(os.environ, {'LAJUR_PUBLIC_HOST':'contoh.up.railway.app','LAJUR_CSRF_SECRET':'x'*32}, clear=True):
+            client = TestClient(app, base_url='https://contoh.up.railway.app')
+            page = client.get('/login')
+            self.assertEqual(page.status_code, 200)
+            self.assertIn('Secure', page.headers['set-cookie'])
+            token = client.cookies.get('lajur_login_csrf')
+            response = client.post('/login', headers={'Origin':'https://evil.example'}, data={'email':'demo@example.invalid','password':'not-a-real-password','csrf':token})
+            self.assertEqual(response.status_code, 403)
 
     def test_tls_is_required_for_database_health(self):
         values = dict(LAJUR_DB_HOST='contoh.railway.internal', LAJUR_DB_NAME='lajur_demo',

@@ -6,7 +6,7 @@ connection. This helper is not an installer or a target-identity verifier.
 import hashlib
 
 
-def terapkan(connection, source: bytes) -> bool:
+def terapkan(connection, source: bytes, berikut: bytes | None = None) -> bool:
     if type(source) is not bytes or not source:
         raise ValueError('Migrasi tidak tersedia.')
     digest = hashlib.sha256(source).hexdigest()
@@ -17,10 +17,23 @@ def terapkan(connection, source: bytes) -> bool:
             connection.execute(source.decode('utf-8'))
             connection.execute('CREATE TABLE lajur.migrasi (versi text PRIMARY KEY, sha256 text NOT NULL)')
             connection.execute('INSERT INTO lajur.migrasi VALUES (%s,%s)', ('0001_draf', digest))
-            return True
-        if exists != (True,) or connection.execute("SELECT pg_catalog.to_regclass('lajur.migrasi') IS NOT NULL").fetchone() != (True,):
+            changed = True
+        else:
+            changed = False
+        if exists not in ((True,), (False,)) or connection.execute("SELECT pg_catalog.to_regclass('lajur.migrasi') IS NOT NULL").fetchone() != (True,):
             raise ValueError('Keadaan migrasi tidak dikenal.')
-        rows = connection.execute('SELECT versi,sha256 FROM lajur.migrasi').fetchall()
-        if rows != [('0001_draf', digest)]:
+        rows = connection.execute('SELECT versi,sha256 FROM lajur.migrasi ORDER BY versi').fetchall()
+        if not rows or rows[0] != ('0001_draf', digest) or len(rows) > 2:
             raise ValueError('Versi migrasi tidak sesuai.')
-        return False
+        if berikut is None:
+            if len(rows) != 1: raise ValueError('Versi migrasi tidak sesuai.')
+            return changed
+        if type(berikut) is not bytes or not berikut: raise ValueError('Migrasi tidak tersedia.')
+        next_digest = hashlib.sha256(berikut).hexdigest()
+        if len(rows) == 2:
+            if rows[1] != ('0002_sesi_rekening', next_digest): raise ValueError('Versi migrasi tidak sesuai.')
+        else:
+            connection.execute(berikut.decode('utf-8'))
+            connection.execute('INSERT INTO lajur.migrasi VALUES (%s,%s)', ('0002_sesi_rekening', next_digest))
+            changed = True
+        return changed
