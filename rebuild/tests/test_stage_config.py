@@ -30,7 +30,7 @@ class Fake:
         self.calls.append((args,kwargs))
         if 'genpkey' in args: out=b'-----BEGIN PRIVATE KEY----- fixture'
         elif 'req' in args: out=b'-----BEGIN CERTIFICATE----- fixture'
-        elif 'railway' in args: out=b'{"staged":true,"committed":false}'
+        elif 'railway' in args: out=json.dumps({'staged':True,'committed':False,'environmentId':module.ENVIRONMENT,'environmentName':'accounting'}).encode()
         else: raise AssertionError('Unexpected command')
         return types.SimpleNamespace(returncode=0,stdout=out)
 
@@ -83,13 +83,29 @@ class StageTests(unittest.TestCase):
                                stdout=subprocess.PIPE,stderr=subprocess.PIPE,check=True).stdout
         self.assertEqual(pubkey,certkey)
 
+    def test_wrong_environment_receipt_is_rejected(self):
+        fake=Fake()
+        def wrong(args,**kwargs):
+            result=fake(args,**kwargs)
+            if 'railway' in args:
+                result.stdout=json.dumps({'staged':True,'committed':False,'environmentId':'other','environmentName':'accounting'}).encode()
+            return result
+        with self.assertRaises(RuntimeError):
+            module.stage(status(),'fixture.railway.internal','a'*24,'b'*24,run=wrong)
+
+    def test_combined_cli_cannot_stage_before_sequencing_ready(self):
+        from unittest.mock import patch
+        with patch('sys.argv',['stage_config.py','--status-fd','0','--testers-fd','0',
+                               '--private-host','fixture.railway.internal']):
+            with self.assertRaises(RuntimeError): module.main()
+
     def test_bad_values_fail(self):
         with self.assertRaises(ValueError): module.generate_tls('public.example.com',run=Fake())
         with self.assertRaises(ValueError): module.create_patch('fixture.railway.internal','CERTIFICATE','PRIVATE KEY','a'*24,'a'*24)
         fake=Fake()
         def failing(args,**kwargs):
             result=fake(args,**kwargs)
-            if 'railway' in args: result.stdout=b'{"staged":false,"committed":true}'
+            if 'railway' in args: result.stdout=json.dumps({'staged':False,'committed':True,'environmentId':module.ENVIRONMENT,'environmentName':'accounting'}).encode()
             return result
         with self.assertRaises(RuntimeError):
             module.stage(status(),'fixture.railway.internal','a'*24,'b'*24,run=failing)

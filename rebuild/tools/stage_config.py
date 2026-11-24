@@ -117,7 +117,8 @@ def stage(status,host,tester_a,tester_b,*,run=subprocess.run):
         raise RuntimeError('Railway tidak menerima perubahan tersegel')
     try: response=json.loads(result.stdout)
     except (ValueError,UnicodeError): raise RuntimeError('Respons Railway tidak dapat diverifikasi') from None
-    if response.get('staged') is not True or response.get('committed') is True:
+    if (response.get('staged') is not True or response.get('committed') is True
+        or response.get('environmentId') != ENVIRONMENT or response.get('environmentName') != 'accounting'):
         raise RuntimeError('Status staging Railway tidak dapat diverifikasi')
     return True
 
@@ -135,11 +136,9 @@ def main():
     parser.add_argument('--testers-fd',type=int,required=True,help='FD JSON berisi a dan b dari penyimpan rahasia')
     parser.add_argument('--private-host',required=True)
     args=parser.parse_args()
-    status=read_fd(args.status_fd)
-    testers=read_fd(args.testers_fd)
-    if not isinstance(testers,dict) or set(testers)!={'a','b'}: raise ValueError('Input penguji tidak sesuai')
-    if stage(status,args.private_host,testers['a'],testers['b']):
-        print('Variabel disiapkan untuk review; belum diterapkan.')
+    # Do not stage the old combined DB+web variable patch: applying it would
+    # redeploy the old web before database readiness is proven.
+    raise RuntimeError('Orkestrasi bertahap belum siap.')
 
 
 if __name__=='__main__':
