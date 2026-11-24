@@ -33,7 +33,7 @@ jobs:
             umask 077
             mkdir /tmp/lajur-ci-tls
             openssl req -x509 -newkey rsa:2048 -nodes -days 1 -subj "/CN=fixture.railway.internal" -addext "basicConstraints=critical,CA:TRUE" -addext "extendedKeyUsage=serverAuth" -addext "subjectAltName=DNS:fixture.railway.internal" -keyout /tmp/lajur-ci-tls/server.key -out /tmp/lajur-ci-tls/server.crt >/dev/null 2>&1
-            printf "\nssl=on\nssl_cert_file=/tmp/lajur-ci-tls/server.crt\nssl_key_file=/tmp/lajur-ci-tls/server.key\n" >> "$PGDATA/postgresql.conf"
+            printf "\nssl=on\nssl_cert_file=\047/tmp/lajur-ci-tls/server.crt\047\nssl_key_file=\047/tmp/lajur-ci-tls/server.key\047\n" >> "$PGDATA/postgresql.conf"
             printf "local all all trust\nhostssl all all 0.0.0.0/0 scram-sha-256\nhostnossl all all 0.0.0.0/0 reject\nhost all all ::/0 reject\n" > "$PGDATA/pg_hba.conf"
             pg_ctl -D "$PGDATA" reload >/dev/null
           '
