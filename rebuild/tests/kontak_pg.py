@@ -94,11 +94,12 @@ def browser_checks():
             page.locator('button[type=submit]').press('Enter')
             page.wait_for_url(origin+'/draf')
             page.get_by_role('link',name='Kontak',exact=True).click()
+            page.locator('#loading-state').wait_for(state='hidden')
             page.get_by_role('link',name='Tambah kontak').click()
-            page.locator('input[name=nama]:visible').fill('Contoh layar '+str(width))
+            page.locator('input[name=nama]:enabled:visible').fill('Contoh layar '+str(width))
             page.get_by_role('checkbox',name='Pelanggan',exact=True).check()
             sample=kontak.photo_url(b64encode(bytes([30,60,90])*96*96).decode()).split(',',1)[1]
-            page.locator('input[type=file]:visible').set_input_files(
+            page.locator('input[type=file]:enabled:visible').set_input_files(
                 {'name':'synthetic.png','mimeType':'image/png','buffer':b64decode(sample)})
             page.get_by_text('Foto siap disimpan.',exact=True).wait_for()
 
@@ -114,7 +115,7 @@ def browser_checks():
                 page.get_by_role('button',name='Simpan kontak').press('Enter')
             assert submission.value.status==303, ('contact submission',submission.value.status,page.locator('[role=alert]:visible').all_text_contents())
             page.get_by_role('heading',name='Detail kontak').wait_for()
-            assert page.locator('input[name=nama]:visible').input_value()=='Contoh layar '+str(width)
+            assert page.locator('input[name=nama]:enabled:visible').input_value()=='Contoh layar '+str(width)
             assert page.get_by_role('img',name='Foto kontak').get_attribute('src').startswith('data:image/png;base64,')
             page.get_by_role('link',name='Kembali ke kontak').click()
             page.get_by_role('link',name='Contoh layar '+str(width)).wait_for()

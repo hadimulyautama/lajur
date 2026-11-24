@@ -34,13 +34,18 @@ def validate(values):
 def ready(connection):
     # Check via catalog only. Identity never reads contact data.
     rows = connection.execute("""SELECT
-        (SELECT count(*)=2 AND bool_and(relrowsecurity AND relforcerowsecurity)
-         FROM pg_catalog.pg_class WHERE oid IN (to_regclass('lajur.kontak'),to_regclass('lajur.audit_kontak'))),
+        (SELECT count(*)=4 AND bool_and(relrowsecurity AND relforcerowsecurity)
+         FROM pg_catalog.pg_class WHERE oid IN (to_regclass('lajur.kontak'),to_regclass('lajur.audit_kontak'),to_regclass('lajur.grup_kontak'),to_regclass('lajur.audit_grup_kontak'))),
         count(*)=2 AND bool_and(has_function_privilege(oid,%s,'EXECUTE')
+            AND has_function_privilege(oid,'lajur.kelola_grup_kontak(uuid,text,text,text)','EXECUTE')
+            AND has_table_privilege(oid,'lajur.grup_kontak','SELECT')
+            AND NOT has_table_privilege(oid,'lajur.grup_kontak','INSERT,UPDATE,DELETE,TRUNCATE')
+            AND NOT has_table_privilege(oid,'lajur.audit_grup_kontak','SELECT,INSERT,UPDATE,DELETE,TRUNCATE')
             AND has_table_privilege(oid,'lajur.kontak','SELECT')
             AND NOT has_table_privilege(oid,'lajur.kontak','INSERT,UPDATE,DELETE,TRUNCATE')
             AND NOT has_table_privilege(oid,'lajur.audit_kontak','SELECT,INSERT,UPDATE,DELETE,TRUNCATE')),
         NOT has_table_privilege(current_user,'lajur.kontak','SELECT,INSERT,UPDATE,DELETE,TRUNCATE')
+            AND NOT has_function_privilege(current_user,'lajur.kelola_grup_kontak(uuid,text,text,text)','EXECUTE')
             AND NOT has_function_privilege(current_user,%s,'EXECUTE')
         FROM pg_catalog.pg_roles WHERE rolname IN ('lajur_pilot_a','lajur_pilot_b')""", (FUNGSI,FUNGSI)).fetchone()
     return rows == (True, True, True)

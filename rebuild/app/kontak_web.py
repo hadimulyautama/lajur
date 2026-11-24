@@ -31,6 +31,27 @@ def options(items, selected):
                    + f'>{escape(label)}</option>' for key,label in items)
 
 
+FILTER = """ WHERE (%s='semua' OR c.aktif=%s) AND (%s='' OR %s=ANY(c.tipe))
+              AND strpos(lower(concat_ws(' ',c.nama,c.organisasi,c.detail->>'nomor',g.nama)),lower(%s))>0"""
+
+
+def filter_params(q,tipe,status):
+    if len(q)>160 or tipe not in ('',*k.TIPE) or status not in ('aktif','arsip','semua'):
+        raise HTTPException(422,'Filter kontak tidak valid.')
+    return (status,status=='aktif',tipe,tipe,q)
+
+
+def column_controls():
+    checks=''.join(f'<label><input type="checkbox" data-col="{index}" checked> {label}</label>'
+                   for index,label in enumerate(HEADERS[1:],2))
+    return ('<details class="columns"><summary>Kolom daftar</summary>'+checks+'</details>'
+            """<script>document.currentScript.previousElementSibling.addEventListener('change',e=>{
+                const el=e.target;if(!el.matches('[data-col]'))return;
+                const rows=el.closest('section').querySelector('table').rows,index=Number(el.dataset.col);
+                for(const row of rows){if(row.cells[index])row.cells[index].hidden=!el.checked}
+            });</script>""")
+
+
 def listing(session,csrf,q, tipe, status, page, rows=None):
     filters = ('<form method="get" action="/kontak"><div class="form-grid">'
                f'<label>Cari nama, nomor, organisasi atau grup<input name="q" maxlength="160" value="{escape(q)}"></label>'
@@ -57,10 +78,11 @@ def listing(session,csrf,q, tipe, status, page, rows=None):
           +'<label>Tindakan<select name="aksi"><option value="grup">Tetapkan grup</option><option value="arsip">Arsipkan</option>'
           +'<option value="aktif">Aktifkan kembali</option></select></label>'
           +'<label>Nama grup (untuk tindakan grup)<input name="grup" maxlength="100"></label><button>Terapkan pada pilihan</button></form></details>')
-    if rows is None: bulk=''
-    return ('<style>td input[type=checkbox]{width:20px;min-height:24px} @media print{nav,.topbar,form,main>p,main button,main details,th:first-child,td:first-child,#page-scaffold,#loading-state{display:none!important}'
-            '.app{display:block}main,.panel{padding:0;border:0}.table-wrap{overflow:visible}}</style><p><a class="action" href="/kontak/baru">Tambah kontak</a> · <a href="/kontak/grup">Kelola grup</a> · <a href="/kontak/impor">Impor CSV</a> · <a href="/kontak/ekspor">Ekspor CSV</a> · <button type="button" onclick="print()">Cetak daftar</button></p><section class="panel">'
-            + filters+bulk+'<div class="table-wrap"><table><caption>Daftar kontak</caption><thead><tr><th scope="col">Pilih</th>'
+    if rows is None: bulk=bulk.replace('id="bulk-kontak"','').replace('<button>','<button disabled>')
+    export_url='/kontak/ekspor?'+escape(urlencode(dict(q=q,tipe=tipe,status=status)))
+    return ('<style>.columns input[type=checkbox],td input[type=checkbox]{display:inline;width:20px;min-height:24px} @media print{nav,.topbar,form,main>p,main button,main details,th:first-child,td:first-child,#page-scaffold,#loading-state{display:none!important}'
+            '.app{display:block}main,.panel{padding:0;border:0}.table-wrap{overflow:visible}}</style><p><a class="action" href="/kontak/baru">Tambah kontak</a> · <a href="/kontak/grup">Kelola grup</a> · <a href="/kontak/impor">Impor CSV</a> · <a href="'+export_url+'">Ekspor hasil filter</a> · <button type="button" onclick="print()">Cetak halaman ini</button></p><section class="panel">'
+            + filters+bulk+column_controls()+'<div class="table-wrap"><table><caption>Daftar kontak</caption><thead><tr><th scope="col">Pilih</th>'
             + ''.join(f'<th scope="col">{col}</th>' for col in HEADERS)
             + '</tr></thead><tbody>'+body+'</tbody></table></div>'+nav+'</section>')
 
@@ -68,16 +90,15 @@ def listing(session,csrf,q, tipe, status, page, rows=None):
 @router.get('/kontak')
 def daftar(request: Request, q: str='', tipe: str='', status: str='aktif', page: int=1):
     session = _session(request)
-    if len(q)>160 or tipe not in ('',*k.TIPE) or status not in ('aktif','arsip','semua') or not 1<=page<=100000:
+    params=filter_params(q,tipe,status)
+    if not 1<=page<=100000:
         raise HTTPException(422,'Filter kontak tidak valid.')
     def load():
         with web._principal(session,read_snapshot=True) as conn:
             rows = conn.execute("""SELECT c.id,c.revisi,c.tipe,c.nama,c.organisasi,coalesce(g.nama,''),c.email,c.telepon,c.aktif
                 FROM lajur.kontak c LEFT JOIN lajur.grup_kontak g ON (g.perusahaan_id,g.id)=(c.perusahaan_id,c.grup_id)
-                WHERE (%s='semua' OR c.aktif=%s) AND (%s='' OR %s=ANY(c.tipe))
-                AND strpos(lower(concat_ws(' ',c.nama,c.organisasi,c.detail->>'nomor',g.nama)),lower(%s))>0
-                ORDER BY lower(c.nama),c.id LIMIT 51 OFFSET %s""",
-                (status,status=='aktif',tipe,tipe,q,(page-1)*50)).fetchall()
+                """+FILTER+' ORDER BY lower(c.nama),c.id LIMIT 51 OFFSET %s',
+                (*params,(page-1)*50)).fetchall()
         return listing(session,request.cookies.get('lajur_csrf',''),q,tipe,status,page,rows)
     return web._stream_page('Kontak',session,request,load,listing(session,request.cookies.get('lajur_csrf',''),q,tipe,status,page))
 
@@ -282,12 +303,13 @@ def csv_response(text,name):
 
 
 @router.get('/kontak/ekspor')
-def ekspor(request: Request):
+def ekspor(request: Request,q: str='',tipe: str='',status: str='semua'):
     session=_session(request)
+    params=filter_params(q,tipe,status)
     with web._principal(session,read_snapshot=True) as conn:
         # Stream from a server cursor and avoid fetching photos in bulk.
         with conn.cursor(name='kontak_ekspor') as cur:
-            cur.execute(SELECT.replace('c.detail,', "c.detail-'foto',")+' ORDER BY lower(c.nama),c.id LIMIT 5001')
+            cur.execute(SELECT.replace('c.detail,', "c.detail-'foto',")+FILTER+' ORDER BY lower(c.nama),c.id LIMIT 5001',params)
             try: output=kontak_csv.export_data(values_from_row(row) for row in cur)
             except k.IsianTidakValid as exc: raise HTTPException(422,str(exc)) from None
     return csv_response(output,'kontak-lajur.csv')

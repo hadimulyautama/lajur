@@ -72,6 +72,7 @@ jobs:
           "$RUNNER_TEMP/lajur-ci/bin/pip" install playwright==1.56.0
           export CHROME_BIN="$(command -v google-chrome)"
           test -x "$CHROME_BIN"
+          "$RUNNER_TEMP/lajur-ci/bin/python" -B rebuild/tests/test_kontak.py
           sh rebuild/tests/kontak_restore.sh
       - name: Verify pinned PostgreSQL launcher using disposable bind mount
         run: |
