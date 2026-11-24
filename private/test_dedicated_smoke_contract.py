@@ -3,6 +3,9 @@ import ast
 from pathlib import Path
 import subprocess
 import unittest
+from types import SimpleNamespace
+from unittest.mock import patch
+import fixture_dedicated_worker as worker
 ROOT=Path(__file__).resolve().parent
 class TestDedicatedSmoke(unittest.TestCase):
     def test_shell_uses_exact_disposable_cluster_and_no_tcp(self):
@@ -18,9 +21,27 @@ class TestDedicatedSmoke(unittest.TestCase):
         self.assertLess(source.index('worker seed badseed'),source.index('worker seed valid'))
     def test_worker_calls_real_entrypoint_without_test_patching(self):
         code=ast.parse((ROOT/'fixture_dedicated_worker.py').read_text())
-        calls=[node for node in ast.walk(code) if isinstance(node,ast.Call) and isinstance(node.func,ast.Attribute) and isinstance(node.func.value,ast.Name) and node.func.value.id=='dedicated_disposable_entrypoint' and node.func.attr=='run']
+        calls=[node for node in ast.walk(code) if isinstance(node,ast.Call) and isinstance(node.func,ast.Attribute) and isinstance(node.func.value,ast.Name) and node.func.value.id=='subprocess' and node.func.attr=='run']
         self.assertEqual(len(calls),1)
+        self.assertEqual(ast.literal_eval(calls[0].args[0].elts[0]),'/usr/local/bin/lajur-dedicated-disposable')
         self.assertNotIn('unittest.mock',(ROOT/'fixture_dedicated_worker.py').read_text())
+    def test_entrypoint_results_are_checked_without_printing_inputs(self):
+        values={key:'synthetic-value' for key in worker._KEYS}
+        success=SimpleNamespace(returncode=0,stdout=b'DEDICATED_DISPOSABLE_PHASE_PASSED\n',stderr=b'')
+        denied=SimpleNamespace(returncode=1,stdout=b'',stderr=b'dedicated installer unavailable\n')
+        with patch.object(worker.subprocess,'run',return_value=success) as run:
+            worker.invoke('allocate','valid',values,'/tmp')
+            self.assertEqual(run.call_args.args[0],['/usr/local/bin/lajur-dedicated-disposable','allocate'])
+            self.assertEqual(run.call_args.kwargs['env']['LAJUR_LEDGER_0_PASSWORD'],'synthetic-value')
+        with patch.object(worker.subprocess,'run',return_value=denied):
+            worker.invoke('allocate','wrong',values,'/tmp')
+            with self.assertRaises(RuntimeError):worker.invoke('allocate','valid',values,'/tmp')
+        with patch.object(worker.subprocess,'run',return_value=success):
+            with self.assertRaises(AssertionError):worker.invoke('allocate','wrong',values,'/tmp')
+        leaked=SimpleNamespace(returncode=1,stdout=b'',stderr=b'synthetic-secret')
+        with patch.object(worker.subprocess,'run',return_value=leaked):
+            with self.assertRaises(AssertionError) as result:worker.invoke('allocate','wrong',values,'/tmp')
+            self.assertNotIn('synthetic-secret',str(result.exception))
     def test_prepare_writes_no_private_key_to_anchor(self):
         source=(ROOT/'fixture_dedicated_prepare.py').read_text()
         self.assertNotIn('private.pem',source)
