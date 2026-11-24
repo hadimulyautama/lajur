@@ -105,7 +105,52 @@ def _principal(session):
 @router.get('/login', response_class=HTMLResponse)
 def login_form():
     token = _login_token()
-    response = _page('Masuk', '<form method="post">'+_hidden(token)+'<label>Email<input name="email" type="email" required></label><label>Kata sandi<input name="password" type="password" required></label><button>Masuk</button></form>')
+    response = HTMLResponse(
+        '<!doctype html><html lang="id"><head><meta charset="utf-8">'
+        '<meta name="viewport" content="width=device-width,initial-scale=1">'
+        '<title>Masuk · Lajur</title>'
+        '<style>'
+        '*{box-sizing:border-box}html{min-height:100%;background:#f4f6f2}'
+        'body{margin:0;min-height:100vh;min-height:100dvh;color:#172b25;'
+        'font-family:Inter,-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;'
+        'display:flex;flex-direction:column}'
+        '.top{width:min(1180px,100%);margin:0 auto;padding:30px 48px;display:flex;align-items:center;gap:12px}'
+        '.mark{width:35px;height:35px;border-radius:11px;background:#1d5947;display:grid;place-items:center;color:#fff;font-weight:750;font-size:18px}'
+        '.wordmark{font-size:21px;font-weight:750;letter-spacing:-.05em}.tag{margin-left:auto;color:#62756d;font-size:13px;font-weight:550}'
+        '.layout{width:min(1084px,100%);margin:auto;display:grid;grid-template-columns:1fr 440px;gap:84px;align-items:center;padding:46px 48px 80px}'
+        '.intro{max-width:465px}.eyebrow{font-size:12px;letter-spacing:.13em;text-transform:uppercase;color:#477763;font-weight:750}'
+        '.intro h2{font-size:clamp(38px,4.3vw,58px);line-height:1.08;letter-spacing:-.055em;margin:21px 0;color:#183a2e;font-weight:700}'
+        '.intro p{color:#63776d;font-size:16px;line-height:1.7;max-width:370px;margin:0}'
+        '.card{background:#fff;border:1px solid #e4ebe5;border-radius:22px;padding:40px;box-shadow:0 18px 55px rgba(24,58,46,.07)}'
+        '.card h1{margin:0 0 9px;color:#183a2e;font-size:29px;letter-spacing:-.04em;line-height:1.2}'
+        '.card .lead{margin:0 0 30px;color:#718078;font-size:14px;line-height:1.6}'
+        'label{display:block;font-size:13px;font-weight:650;color:#2b4339;margin:0 0 9px}'
+        'input:not([type=hidden]){display:block;width:100%;height:50px;border:1px solid #d9e1db;border-radius:10px;'
+        'padding:0 14px;background:#fff;color:#172b25;font:inherit;font-size:16px;transition:border-color .15s,box-shadow .15s}'
+        'input::placeholder{color:#9baaa1} .field{margin-bottom:21px}'
+        'input:focus-visible,button:focus-visible{outline:3px solid #83b89b;outline-offset:2px}'
+        'input:focus{border-color:#438264}button{width:100%;min-height:50px;border:0;border-radius:10px;'
+        'background:#1d5947;color:white;font:inherit;font-size:15px;font-weight:700;cursor:pointer;margin-top:5px}'
+        'button:hover{background:#174b3c}.note{margin:24px 0 0;color:#6d7d74;font-size:12px;line-height:1.6;text-align:center}'
+        '.footer{width:min(1180px,100%);margin:0 auto;padding:0 48px 26px;color:#86948b;font-size:12px}'
+        '@media(max-width:760px){.top{padding:24px 22px}.tag{font-size:12px}.layout{display:block;padding:28px 20px 40px;max-width:510px}'
+        '.intro{margin:0 2px 28px}.intro h2{font-size:36px;margin:13px 0 11px}.intro p{font-size:14px;line-height:1.6}'
+        '.card{padding:30px 24px;border-radius:18px}.card h1{font-size:26px}.footer{padding:0 22px 22px}}'
+        '@media(max-width:360px){.top{padding:20px 16px}.layout{padding:20px 14px 30px}.card{padding:26px 20px}.tag{font-size:11px}}'
+        '</style></head><body>'
+        '<header class="top"><span class="mark" aria-hidden="true">L</span><span class="wordmark">Lajur</span>'
+        '<span class="tag">Ruang kerja akuntansi</span></header>'
+        '<main class="layout"><section class="intro" aria-label="Tentang Lajur">'
+        '<span class="eyebrow">Selamat datang di Lajur</span><h2>Keuangan lebih tertata, langkah lebih tenang.</h2>'
+        '<p>Kelola pencatatan dan pantau aktivitas keuangan perusahaan dalam satu ruang kerja.</p></section>'
+        '<section class="card" aria-labelledby="login-heading"><h1 id="login-heading">Masuk</h1>'
+        '<p class="lead">Masukkan email dan kata sandi akun Anda.</p><form method="post">'+_hidden(token)+
+        '<div class="field"><label for="email">Email</label><input id="email" name="email" type="email" autocomplete="username" required></div>'
+        '<div class="field"><label for="password">Kata sandi</label><input id="password" name="password" type="password" autocomplete="current-password" required></div>'
+        '<button type="submit">Masuk ke Lajur</button></form>'
+        '<p class="note">Gunakan akun yang telah diberikan kepada Anda.</p></section></main>'
+        '<footer class="footer">Lajur · Data contoh</footer></body></html>',
+        headers={'Cache-Control':'no-store','X-Content-Type-Options':'nosniff','Referrer-Policy':'same-origin'})
     response.set_cookie('lajur_login_csrf', token, secure=True, httponly=True, samesite='strict', max_age=600)
     return response
 
