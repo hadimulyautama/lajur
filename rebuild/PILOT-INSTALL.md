@@ -13,3 +13,11 @@ Pemulihan konfigurasi: kembalikan source web Beta sebelumnya (088b0d346d8c2dfdd5
 CI menguji install, penghentian dan mulai ulang verify-existing pada volume sintetis yang sama, serta membuktikan draf tetap ada. Ini bukan bukti pemulihan backup atau deployment Railway.
 
 Railway mendukung sealed variables melalui menu Variables > tiga titik > Seal. Connector set_variables yang tersedia hanya menyetel nilai; tidak menyediakan operasi Seal. Jangan menganggap nilai sudah tersegel. CA, kunci server dan pasangan rahasia harus dipasok melalui jalur operator yang sah; jangan menempelkan nilai ke log, repository atau chat. Referensi antarservice dan nilai tersimpan-tersegel harus diuji pada scope tersebut sebelum cutover.
+
+## Persiapan nilai tersegel (belum digunakan)
+
+`rebuild/tools/stage_config.py` membentuk satu patch variabel untuk dua service yang dipin. Nilai kunci, kata sandi dan CSRF dikirim melalui stdin CLI dengan `isSealed: true`; sertifikat dan host privat diperiksa. Tidak ada nilai yang ditulis ke repository atau stdout. Kata sandi dua penguji harus berasal dari penyimpan rahasia yang sah melalui file descriptor, bukan argumen, log atau chat.
+
+Utilitas menuntut status Railway yang segar dari orchestrator tepercaya melalui file descriptor, termasuk nama domain privat yang sudah dibaca dari platform, deployment dan volume exact, dan tidak ada staged/pending work. get-status biasa belum memasok privateDomain atau observedAt; orchestrator harus melengkapinya dari sumber Railway yang berwenang. Tidak boleh mengarang nilai ini. CLI tidak menyediakan compare-and-swap pada patch; periksa ulang seluruh staged changes sesudah utilitas jalan sebelum menerapkan. Utilitas hanya men-stage variabel, bukan source image, migrasi, atau deployment; source dan healthcheck harus masuk patch yang sama melalui jalur resmi setelah review.
+
+Setelah instalasi pertama dan verifikasi layanan, siapkan perubahan kedua yang mengganti LAJUR_PILOT_ACTION menjadi verify-existing dan menghapus lima variabel LAJUR_PILOT_*PASSWORD dari service database, dengan tetap menyimpan referensi runtime web yang diperlukan. Uji restart dengan konfigurasi baru sebelum menyerahkan pilot. Nilai sealed tidak bisa dibaca kembali, sehingga akses tester harus disiapkan di penyimpan rahasia sebelum staging; jangan tampilkan di chat.
