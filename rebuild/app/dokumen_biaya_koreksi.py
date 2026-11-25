@@ -54,7 +54,10 @@ def info(conn,ident):
         cash=partial.execute(conn,"SELECT urutan,penerima_id,nama_penerima,akun_lawan,jumlah FROM lajur.item_dokumen_biaya WHERE dokumen_id=%s AND mode_bayar='langsung' ORDER BY urutan",(ident,)).fetchall()
         result['item_kas']={number:dict(penerima=person,nama=name,rekening=account,bruto=amount) for number,person,name,account,amount in cash}
     result['jumlah_item']=partial.execute(conn,'SELECT count(*) FROM lajur.item_dokumen_biaya WHERE dokumen_id=%s',(ident,)).fetchone()[0] if result['item_kas'] or result['item_bayar'] else 0
-    if not result['jurnal']:reason='Dokumen belum diposting.'
+    from . import dokumen_biaya_hapus_gate as removal
+    result['dihapus']=removal.receipt(conn,ident)
+    if result['dihapus']:reason='Biaya sudah dihapus.'
+    elif not result['jurnal']:reason='Dokumen belum diposting.'
     elif result['pengganti']:reason='Versi ini sudah diganti. Buka versi terbaru untuk melanjutkan.'
     elif not result['ada_item'] or (not result['ada_terutang'] and not result['semua_langsung']):reason='Ubah belum mendukung biaya yang seluruhnya dibayar langsung.'
     elif not result['semua_terutang'] and not result['campuran_siap']:reason='Ubah belum mendukung biaya tunai atau campuran.'

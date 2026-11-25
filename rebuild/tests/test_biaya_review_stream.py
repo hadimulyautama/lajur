@@ -28,6 +28,7 @@ class ReviewStreamTests(unittest.IsolatedAsyncioTestCase):
              patch.object(web,'_page',return_value=HTMLResponse('<main>LAJUR_PRIVATE_STREAM_CONTENT_7fb92</main>')), \
              patch.object(web,'_session',return_value=active), \
              patch.object(web,'_principal',return_value=nullcontext()), \
+             patch.object(screen.removal,'receipt',return_value=None), \
              patch.object(screen,'_draft',return_value=('B-001',date(2026,5,1),'R',[],1,None)) as read, \
              patch.object(screen.dokumen_biaya_preview,'hitung',side_effect=DokumenTidakValid('Item 1: akun tidak aktif')):
             response=screen.posting_confirm(request,'test')

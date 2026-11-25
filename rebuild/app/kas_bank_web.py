@@ -53,7 +53,12 @@ def kas_bank_page(request: Request):
     def load():
         with web._principal(session, read_snapshot=True) as connection:
             saldo = connection.execute(kas_bank.SALDO).fetchall()
-            mutasi = connection.execute(kas_bank.MUTASI).fetchall()
+            from . import dokumen_biaya_hapus_gate as removal
+            query=kas_bank.MUTASI
+            if removal.installed(connection):
+                if not removal.ready(connection):raise RuntimeError('Metadata Hapus biaya tidak lengkap.')
+                query=query.replace('ORDER BY j.tanggal','WHERE NOT EXISTS(SELECT FROM lajur.jurnal_biaya_dihapus h WHERE (h.perusahaan_id,h.jurnal_id)=(j.perusahaan_id,j.id)) ORDER BY j.tanggal')
+            mutasi = connection.execute(query).fetchall()
         return _ringkasan(saldo, mutasi)
 
     return web._stream_page('Kas & Bank', session, request, load, _ringkasan())

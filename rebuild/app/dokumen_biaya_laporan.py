@@ -1,6 +1,7 @@
 """Saldo per item dan rekonsiliasi jurnal milik dokumen Biaya multibaris."""
 from . import dokumen_biaya_parsial_gate as partial
 from . import koreksi_item_gate, dokumen_biaya_koreksi_gate as document_corrections
+from . import dokumen_biaya_hapus_gate as removal
 
 # Static SQL variants only, not supplied by the request.
 REVERSAL_EVENTS = """
@@ -82,12 +83,14 @@ def pengakuan(conn, tanggal, page=1):
     documents = document_corrections.installed(conn)
     with conn.cursor() as cursor:
         anchored=partial.installed(conn)
+        removed=removal.installed(conn)
+        if removed and not removal.ready(conn):raise RuntimeError('Metadata Hapus biaya tidak lengkap.')
         items = cursor.execute(partial.read_sql(conn,POSISI.format(reversal=REVERSAL_EVENTS if corrections else '',
             document_number='coalesce(sumber_akar.nomor,d.nomor)' if documents else 'd.nomor',
-            document_joins=DOCUMENT_JOINS if documents else '',document_filter=DOCUMENT_FILTER if documents else '',
+            document_joins=DOCUMENT_JOINS if documents else '',document_filter=(DOCUMENT_FILTER if documents else '')+(REMOVAL_FILTER if removed else ''),
             anchor_doc='i.jangkar_dokumen_id' if anchored else 'i.dokumen_id',anchor_no='i.jangkar_urutan' if anchored else 'i.urutan')),
                                (tanggal,101,(page-1)*100)).fetchall()
-        control = cursor.execute(partial.read_sql(conn,REKONSILIASI.format(reversal=REVERSAL_CONTROL if corrections else '',document_reversal=DOCUMENT_REVERSAL if documents else '')),
+        control = cursor.execute(partial.read_sql(conn,REKONSILIASI.format(reversal=REVERSAL_CONTROL if corrections else '',document_reversal=(DOCUMENT_REVERSAL if documents else '')+(REMOVAL_CONTROL if removed else ''))),
                                  (tanggal,)).fetchall()
     return items, control
 
@@ -106,4 +109,17 @@ DOCUMENT_REVERSAL = """
     JOIN lajur.jurnal j ON (j.perusahaan_id,j.id)=(k.perusahaan_id,k.jurnal_pembalik)
     WHERE i.mode_bayar='terutang' AND j.tanggal<=(SELECT t FROM cutoff)
     GROUP BY k.perusahaan_id,k.jurnal_pembalik,i.akun_lawan
+"""
+
+REMOVAL_FILTER=""" AND NOT EXISTS(SELECT FROM lajur.penghapusan_biaya hapus
+ WHERE (hapus.perusahaan_id,hapus.akar_id)=(d.perusahaan_id,coalesce(versi.akar_id,d.id)) AND hapus.tanggal<=(SELECT t FROM cutoff)) """
+REMOVAL_CONTROL="""
+ UNION ALL
+ SELECT c.perusahaan_id,c.jurnal_id,b.akun,sum(b.kredit-b.debit)
+ FROM lajur.jurnal_penghapusan_biaya c JOIN lajur.penghapusan_biaya e ON (e.perusahaan_id,e.id)=(c.perusahaan_id,c.penghapusan_id)
+ JOIN lajur.baris_jurnal b ON (b.perusahaan_id,b.jurnal_id)=(c.perusahaan_id,c.jurnal_id)
+ JOIN (SELECT DISTINCT i.perusahaan_id,m.akar_id,i.akun_lawan FROM lajur.item_dokumen_biaya i
+  JOIN lajur.jangkar_item_biaya m ON (m.perusahaan_id,m.dokumen_id,m.urutan)=(i.perusahaan_id,i.dokumen_id,i.urutan)
+  WHERE i.mode_bayar='terutang') ap ON (ap.perusahaan_id,ap.akar_id,ap.akun_lawan)=(e.perusahaan_id,e.akar_id,b.akun)
+ WHERE c.tanggal<=(SELECT t FROM cutoff) GROUP BY c.perusahaan_id,c.jurnal_id,b.akun
 """

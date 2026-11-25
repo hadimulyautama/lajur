@@ -17,6 +17,7 @@ from . import biaya_terutang, dokumen_biaya_laporan, dokumen_biaya_preview, kas_
 from .dokumen_biaya import DokumenTidakValid
 from .dokumen_biaya_form import FORM_BEHAVIOR, MAX_BODY, ROW_ACTION, baca_form, form_workspace, susun_item, pembayaran_ui, susun_pembayaran
 from . import dokumen_biaya_duplikat as duplikat
+from . import dokumen_biaya_hapus_gate as removal
 from . import dokumen_biaya_koreksi as koreksi_dokumen, dokumen_biaya_koreksi_gate as koreksi_dokumen_gate
 from .dokumen_biaya_langsung import simpan_dan_posting
 from .jurnal import JurnalTidakValid, nilai_minor
@@ -41,7 +42,7 @@ def daftar_dokumen(request, session, q='', page=1):
     fixed = (f'<p class="subtitle">Biaya langsung dan terutang dalam satu dokumen.</p>'
              f'<p><a class="action" href="{URL}/baru">Tambah biaya</a> · '
              f'<a href="{URL}/laporan">Saldo utang per item</a> · '
-             '<a href="/biaya-terutang">Biaya format sebelumnya</a></p>'
+             '<a href="/biaya-terutang">Biaya format sebelumnya</a> · <a href="/biaya/riwayat-dihapus">Riwayat dihapus</a></p>'
              '<form method="get" action="/biaya"><label>Cari nomor atau referensi'
              f'<input type="search" name="q" maxlength="100" value="{escape(q,quote=True)}"></label>'
              '<button>Cari</button></form>')
@@ -60,8 +61,17 @@ def daftar_dokumen(request, session, q='', page=1):
     def load():
         from .produk_web import navigate
         with web._principal(session,read_snapshot=True) as conn:
+            notice=''
+            try:deleted_id=UUID(request.query_params.get('dihapus',''))
+            except (ValueError,AttributeError):deleted_id=None
+            if deleted_id and removal.installed(conn):
+                if not removal.ready(conn):raise RuntimeError('Metadata Hapus biaya tidak lengkap.')
+                if conn.execute('SELECT 1 FROM lajur.penghapusan_biaya WHERE id=%s AND pengguna_id=%s',(deleted_id,session[0])).fetchone():
+                    notice='<p role="status">Biaya berhasil dihapus.</p>'
             if koreksi_dokumen_gate.installed(conn):
-                rows=partial.execute(conn,koreksi_dokumen.LIST_CURRENT,(q,q,q,(page-1)*100)).fetchall()
+                query=koreksi_dokumen.LIST_CURRENT.replace('WHERE NOT EXISTS(SELECT FROM lajur.koreksi_dokumen_biaya nxt',
+                    'WHERE true '+removal.active_filter(conn)+' AND NOT EXISTS(SELECT FROM lajur.koreksi_dokumen_biaya nxt')
+                rows=partial.execute(conn,query,(q,q,q,(page-1)*100)).fetchall()
             else:
                 rows = partial.execute(conn,"""WITH daftar AS (
                 SELECT d.perusahaan_id,d.id,d.nomor,d.tanggal,d.referensi,jsonb_array_length(d.item) AS n
@@ -75,7 +85,7 @@ def daftar_dokumen(request, session, q='', page=1):
                 p.jurnal_id IS NOT NULL FROM daftar d LEFT JOIN lajur.posting_dokumen_biaya p
                     ON (p.perusahaan_id,p.id)=(d.perusahaan_id,d.id)
                 ORDER BY d.tanggal DESC,d.id""",(q,q,(page-1)*100)).fetchall()
-        return table(rows)+navigate('/biaya',page,len(rows)>100,{'q':q})
+        return notice+table(rows)+navigate('/biaya',page,len(rows)>100,{'q':q})
     return web._stream_page('Biaya',session,request,load,table(),fixed=fixed)
 
 
@@ -226,9 +236,12 @@ def buka(request: Request, ident: UUID, baru: str = ''):
             elif row[5] is not None:
                 return _posted(row, ident, _detail_items(conn,ident), _riwayat_bayar(conn,ident),**_version_data(conn,ident))
             else:
+                receipt=removal.receipt(conn,ident)
+                if receipt:return '<section class="panel">'+_removed_markup(ident,receipt)+'<a href="/biaya">Kembali ke Biaya</a></section>'
                 values, revision = dict(nomor=row[0], tanggal=row[1].isoformat(), referensi=row[2], items=row[3]), row[4]
             choices = _choices(conn, values, '')
-        return _ui(request, session, ident, revision, key, values, choices)
+            delete_link=('<p><a href="'+URL+'/'+str(ident)+'/hapus">Hapus</a></p>' if row and removal.enabled() and removal.ready(conn) else '')
+        return _ui(request, session, ident, revision, key, values, choices)+delete_link
 
     default_markup = _ui(request, session, ident, 0, key, defaults)
     return web._stream_page('Biaya multibaris', session, request, load, default_markup)
@@ -343,6 +356,13 @@ def _ubah(request, ident, values, context):
     preview = ''
     source_notice = ''
     with web._principal(session,read_snapshot=True) as conn:
+        removed=removal.receipt(conn,ident)
+        if removed:
+            _fresh_payment_context(request,session)
+            response=web._page('Biaya sudah dihapus','<section class="panel">'+_removed_markup(ident,removed)+'</section>',session)
+            response.status_code=409
+            response.headers['X-Lajur-Recovery']='document'
+            return response
         choices = _choices(conn,values,q)
         if source:
             source_notice = _copy_notice(conn,source,_draft(conn,source))
@@ -369,16 +389,20 @@ def _ubah(request, ident, values, context):
 async def preview_unsaved(request: Request, ident: UUID):
     values, context = await _body(request)
     from starlette.concurrency import run_in_threadpool
-    return await run_in_threadpool(_preview_unsaved,request,values,context)
+    return await run_in_threadpool(_preview_unsaved,request,values,context,ident)
 
 
-def _preview_unsaved(request,values,context):
+def _preview_unsaved(request,values,context,ident=None):
     session, revision, key, company = _identity(request,context)
     if context.get('aksi')!='periksa':
         raise HTTPException(422,'Pratinjau hanya menerima periksa isian.')
     state, message, html, status = 'valid','', '',200
     try:
         with web._principal(session,read_snapshot=True) as conn:
+            if ident is not None and removal.receipt(conn,ident):
+                _fresh_payment_context(request,session)
+                return JSONResponse(dict(company=str(company),state='blocked',message='Biaya sudah dihapus.',href=URL+'/'+str(ident)),status_code=409,
+                    headers={'Cache-Control':'no-store','X-Lajur-Recovery':'document'})
             result, labels = dokumen_biaya_preview.hitung(conn,values)
             html = dokumen_biaya_preview.inline(result,labels)
     except DokumenTidakValid as exc:
@@ -440,13 +464,25 @@ def _version_data(conn,ident):
     return dict(version=meta,versions=koreksi_dokumen.history(conn,meta['akar']) if meta else ())
 
 
+REMOVAL_STYLES='<style>.hapus-audit{min-width:0;overflow-wrap:anywhere}.hapus-audit h2,.hapus-audit p,.hapus-audit li{overflow-wrap:anywhere}</style>'
+
+
+def _removed_markup(ident,receipt):
+    from .tampilan_tanggal import waktu_tampil
+    return REMOVAL_STYLES+'<div class="hapus-audit"><p role="status"><strong>Biaya sudah dihapus.</strong> Tidak menjadi biaya atau utang aktif.</p><p>'+escape(waktu_tampil(receipt[1]))+'</p><p>Catatan: '+escape(receipt[2] or '—')+'</p><p><a href="'+URL+'/'+str(ident)+'/hapus/riwayat">Lihat riwayat penghapusan</a></p></div>'
+
+
 def _version_markup(meta,versions):
     if not meta:return ''
     html='<section class="panel"><h2>Versi '+str(meta['versi'])+'</h2>'
-    if meta['pengganti']:
+    if meta.get('dihapus'):
+        html+=_removed_markup(meta['id'],meta['dihapus'])
+    elif meta['pengganti']:
         html+='<p role="status">Versi ini sudah diganti dan tidak lagi menjadi utang aktif.</p><a class="action" href="'+URL+'/'+str(meta['terbaru'])+'">Buka versi terbaru</a>'
     elif koreksi_dokumen_gate.enabled():
         html+=('<a class="action" href="'+URL+'/'+str(meta['id'])+'/ubah">Ubah biaya</a>' if meta['boleh_ubah'] else '<p>'+escape(meta['alasan_blokir'])+'</p>')
+    if not meta.get('dihapus') and not meta['pengganti'] and removal.enabled():
+        html+='<p><a href="'+URL+'/'+str(meta['id'])+'/hapus">Hapus</a></p>'
     if versions:
         html+='<h3>Riwayat versi</h3><p><a href="'+URL+'/'+str(meta['akar'])+'">Buka versi 1</a></p><ol>'
         for version,source,target,reverse,day,reason,when,actor,physical,journal in versions:
@@ -456,10 +492,11 @@ def _version_markup(meta,versions):
 
 
 def _posted(row, ident, items, history, *, version=None, versions=()):
-    superseded=bool(version and version['pengganti'])
+    deleted=bool(version and version.get('dihapus'))
+    superseded=deleted or bool(version and version['pengganti'])
     entries = []
     for no,nama,uraian,akun,dasar,ppn,jumlah,mode,sisa,*snapshot in items:
-        status = 'Nilai historis · versi sudah diganti' if superseded else ('Dibayar langsung' if mode=='langsung' else ('Lunas' if sisa==0 else ('Dibayar sebagian' if sisa<jumlah else 'Belum dibayar'))+f' · Sisa {kas_bank.rupiah(sisa)}')
+        status = 'Nilai historis · biaya dihapus' if deleted else 'Nilai historis · versi sudah diganti' if superseded else ('Dibayar langsung' if mode=='langsung' else ('Lunas' if sisa==0 else ('Dibayar sebagian' if sisa<jumlah else 'Belum dibayar'))+f' · Sisa {kas_bank.rupiah(sisa)}')
         action = (f' · <a href="{URL}/{ident}/item/{no}/bayar">Catat pembayaran item {no}</a>'
                   if mode=='terutang' and sisa>0 and not superseded else '')
         expense, tags, tax = snapshot if snapshot else ('—', [], None)
@@ -498,7 +535,7 @@ def _posted(row, ident, items, history, *, version=None, versions=()):
     total = sum(item[6] for item in items)
     remaining = sum(item[8] for item in items if item[7]=='terutang')
     return (dokumen_biaya_preview.STYLES+_version_markup(version,versions)+duplikat.actions(ident,historical=superseded)+f'<section class="panel expense-review"><h2>{escape(version["nomor_akar"] if version else row[0])}</h2><p>Sudah diposting untuk {tanggal_tampil(row[1])}.</p>'
-            f'<p>Referensi: {escape(row[2] or "—")}</p><p><strong>Total {kas_bank.rupiah(total)}</strong>'+(' · Nilai historis; utang aktif ada pada versi terbaru.' if superseded else f' · Sisa utang tercatat {kas_bank.rupiah(remaining)}')+'</p>'
+            f'<p>Referensi: {escape(row[2] or "—")}</p><p><strong>Total {kas_bank.rupiah(total)}</strong>'+(' · Nilai historis; biaya sudah dihapus.' if deleted else ' · Nilai historis; utang aktif ada pada versi terbaru.' if superseded else f' · Sisa utang tercatat {kas_bank.rupiah(remaining)}')+'</p>'
             '<p class="muted">Sisa mencakup seluruh pembayaran dan pembalik yang tercatat, termasuk yang bertanggal kemudian. Gunakan laporan untuk saldo pada tanggal tertentu.</p>'
             f'<p><a href="/jurnal/{row[5]}">Lihat jurnal</a> · '
             f'<a href="{URL}/laporan">Saldo utang per penerima</a></p>'
@@ -517,6 +554,8 @@ def posting_confirm(request: Request, ident: UUID):
                 return '<p role="alert">Draf tidak tersedia pada perusahaan ini.</p>'
             if row[5] is not None:
                 return _posted(row,ident,_detail_items(conn,ident),_riwayat_bayar(conn,ident),**_version_data(conn,ident))
+            if removal.receipt(conn,ident):
+                return '<section class="panel"><h2>Biaya sudah dihapus</h2><a href="/biaya">Kembali ke Biaya</a></section>'
             values = dict(nomor=row[0],tanggal=row[1].isoformat(),referensi=row[2],items=row[3])
             try:
                 result, labels = dokumen_biaya_preview.hitung(conn,values)
@@ -595,12 +634,12 @@ def _pay_form(request,session,ident,ordinal,key,values=None,error=''):
     values = values or {}
     with web._principal(session,read_snapshot=True) as conn:
         meta=koreksi_dokumen.info(conn,ident)
-        superseded=bool(meta and meta['pengganti'])
+        superseded=bool(meta and (meta['pengganti'] or meta.get('dihapus')))
         item = None if superseded else next((x for x in _detail_items(conn,ident) if x[0]==ordinal and x[7]=='terutang'),None)
         accounts = [] if superseded else [(code,name) for code,name,kind in conn.execute(kas_bank.PILIHAN).fetchall() if kind=='aset']
     _fresh_payment_context(request,session)
     if superseded:
-        return web._page('Versi sudah diganti',_version_markup(meta,()),session)
+        return web._page('Biaya sudah dihapus' if meta.get('dihapus') else 'Versi sudah diganti',_version_markup(meta,()),session)
     if item is None:
         raise HTTPException(404,'Item terutang tidak tersedia.')
     context=_payment_context_markup(meta,ordinal)
@@ -682,7 +721,7 @@ def _koreksi_screen(request,session,ident,payment,key,values=None,error=''):
     values=values or {}
     with web._principal(session,read_snapshot=True) as conn:
         meta=koreksi_dokumen.info(conn,ident)
-        superseded=bool(meta and meta['pengganti'])
+        superseded=bool(meta and (meta['pengganti'] or meta.get('dihapus')))
         if superseded:row=None
         elif partial.installed(conn):
             row=partial.execute(conn,'''SELECT i.urutan,p.tanggal,p.akun_kas,p.jumlah,i.nama_penerima,k.jurnal_id
@@ -699,7 +738,7 @@ def _koreksi_screen(request,session,ident,payment,key,values=None,error=''):
            WHERE (p.dokumen_id,p.jurnal_id)=(%s,%s)''',(ident,payment)).fetchone()
     _fresh_payment_context(request,session)
     if superseded:
-        return web._page('Versi sudah diganti',_version_markup(meta,()),session)
+        return web._page('Biaya sudah dihapus' if meta.get('dihapus') else 'Versi sudah diganti',_version_markup(meta,()),session)
     if not row:
         raise HTTPException(404,'Pembayaran tidak tersedia.')
     no,day,bank,amount,payee,reversal=row

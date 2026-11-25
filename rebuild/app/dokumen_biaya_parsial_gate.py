@@ -26,7 +26,9 @@ def ready(conn):
  AND (SELECT count(*)=12 AND bool_and(has_table_privilege(r.oid,t.oid,'SELECT')=(r.rolname<>'lajur_pilot_identity')
   AND NOT has_table_privilege(r.oid,t.oid,'INSERT,UPDATE,DELETE,TRUNCATE,REFERENCES,TRIGGER,MAINTAIN')
   AND NOT has_any_column_privilege(r.oid,t.oid,'INSERT,UPDATE,REFERENCES,SELECT WITH GRANT OPTION')) FROM roles r CROSS JOIN (SELECT * FROM tabs UNION ALL SELECT * FROM views) t)
- AND (SELECT count(*)=8 AND bool_and(proowner='lajur_pilot_owner'::regrole AND proconfig=ARRAY['search_path=pg_catalog']) FROM priv)
+ AND (SELECT count(*)=8 AND bool_and(proowner='lajur_pilot_owner'::regrole AND proconfig=CASE
+  WHEN proname='kunci_akar_biaya' AND to_regclass('lajur.penghapusan_biaya') IS NOT NULL
+  THEN ARRAY['search_path=pg_catalog','lajur.hapus_reader_required=1'] ELSE ARRAY['search_path=pg_catalog'] END) FROM priv)
  AND NOT EXISTS(SELECT FROM priv p CROSS JOIN LATERAL aclexplode(coalesce(p.proacl,acldefault('f',p.proowner))) a WHERE a.grantee<>p.proowner)
  AND (SELECT count(*)=1 AND bool_and(proowner='lajur_pilot_owner'::regrole AND prosecdef AND proconfig=ARRAY['search_path=pg_catalog']) FROM guard)
  AND (SELECT count(*)=3 AND bool_and(has_function_privilege(r.oid,g.oid,'EXECUTE')=(r.rolname<>'lajur_pilot_identity') AND NOT has_function_privilege(r.oid,g.oid,'EXECUTE WITH GRANT OPTION')) FROM roles r CROSS JOIN guard g)
