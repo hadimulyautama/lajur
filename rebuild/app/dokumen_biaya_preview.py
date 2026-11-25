@@ -119,7 +119,11 @@ STYLES = """<style>
 
 def inline(preview, labels):
     recovered = sum(x.ppn for x in preview.items if x.snapshot_ppn and x.snapshot_ppn.dapat_dikreditkan)
-    cards = ''.join(f'<div><dt>{name}</dt><dd>{rupiah(value)}</dd></div>' for name,value in (
+    cards = ''.join('<div'+(' class="biaya-total"' if name=='Total biaya' else '')+f'><dt>{name}</dt><dd>{rupiah(value)}</dd></div>' for name,value in (
         ('Total biaya',preview.total),('Dibayar sekarang',preview.dibayar),('Utang baru',preview.terutang),
         ('PPN Masukan',recovered),('PPN menjadi biaya',sum(x.ppn for x in preview.items)-recovered)))
     return '<dl class="biaya-inline-totals">'+cards+'</dl><details><summary>Rincian item dan jurnal</summary>'+ringkasan(preview,labels)+'</details>'
+
+
+def inline_scaffold():
+    return '<dl class="biaya-inline-totals">'+''.join('<div'+(' class="biaya-total"' if name=='Total biaya' else '')+f'><dt>{name}</dt><dd>—</dd></div>' for name in ('Total biaya','Dibayar sekarang','Utang baru','PPN Masukan','PPN menjadi biaya'))+'</dl>'

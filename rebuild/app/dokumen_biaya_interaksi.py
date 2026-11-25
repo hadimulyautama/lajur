@@ -6,7 +6,7 @@ FORM_BEHAVIOR = r'''<style>
 .biaya-editor .biaya-summary{position:sticky;top:20px;min-width:0}
 .biaya-editor .biaya-summary dl{margin:16px 0}.biaya-summary dl>div{display:flex;justify-content:space-between;gap:12px;margin:12px 0;flex-wrap:wrap}
 .biaya-summary .biaya-inline-totals dd{margin:0;font-weight:750;white-space:nowrap;font-variant-numeric:tabular-nums}
-.biaya-summary .biaya-total{font-size:23px;border-bottom:1px solid #d5e1d8;padding-bottom:16px}
+.biaya-summary .biaya-total dt{font-size:13px}.biaya-summary .biaya-total dd{font-size:clamp(17px,1.5vw,23px)}.biaya-summary .biaya-total{border-bottom:1px solid #d5e1d8;padding-bottom:16px}
 .biaya-summary button[data-save-direct]{width:100%;margin-top:14px;min-height:46px}
 .biaya-summary .secondary{background:transparent;color:#22513e;border:1px solid #a4bcaf;width:100%;margin:10px 0;min-height:44px}
 .biaya-summary .cancel{display:block;text-align:center;padding:12px}.biaya-editor .biaya-default{padding:16px;border-radius:10px;background:#edf4ef}
@@ -28,7 +28,7 @@ FORM_BEHAVIOR = r'''<style>
   const body=()=>{const data=new URLSearchParams(new FormData(form));data.set('aksi','periksa');return data.toString();};
   const write=()=>{context.value=JSON.stringify(ui);};
   const retry=form.querySelector('[data-preview-retry]');
-  const mark=message=>{retry.hidden=true;summary.replaceChildren();status.textContent=message;save.disabled=true;validBody=null;};
+  const mark=message=>{retry.hidden=true;summary.replaceChildren(form.querySelector('[data-preview-placeholder]').content.cloneNode(true));status.textContent=message;save.disabled=true;validBody=null;};
   const invalidate=()=>{seq++;clearTimeout(timer);controller?.abort();mark('Ringkasan sedang dihitung…');timer=setTimeout(preview,300);};
   const control=(row,name)=>row.querySelector('[name$="['+name+']"]');
   rows.forEach((row,i)=>{
