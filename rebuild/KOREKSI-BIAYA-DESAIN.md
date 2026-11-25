@@ -1,4 +1,4 @@
-> Status lokal terbaru: aplikasi0015 `da4efac0ae74edb4710787992cbf5419558e8dae`, worktree `lajur-riwayat-biaya`. Seluruh-item-terutang tanpa pembayaran0014 dan campuran tanpa pembayaran AP0015 sudah diimplementasikan; QA0015 selesai:10 kelompok terarah PASS dan laporan mandiri tersedia. Tidak tersedia di Beta. Dukungan pembayaran sebagian0016 masih kontrak desain, belum dipasang atau dinyatakan lulus. Bukti exact dan gerbang rilis: CI-TERTUNDA.md.
+> Status terminal lokal: aplikasi4ee3862510d99b57270be7f4540279ab86ccb3c0. QA independen17kelompok CF2 dan5kelompok baca-saja4ee lulus; P2 konteks form pembayaran ditutup. Input/SQL/mutator/otorisasi identik pada patch4ee, dengan verifikasi source mandiri. Belum rilisBeta/CIpenuh. Edit sumber seluruhnya lunas tetap diblok; parsial→Lunas dan pembalik didukung dalam cakupan diuji. Bukti, cleanup dan gerbang publikasi: CI-TERTUNDA.md. Bagian historis mempertahankan kontrak per tahap.
 
 # Kontrak koreksi Biaya terposting
 
@@ -150,4 +150,18 @@ Pembaca0016 menggunakan view owner non-BYPASS dengan FORCE RLS base, explicit te
 
 Semua daftar/detail/eligibility/form bayar/pembalik/histori/posisi dan kontrol memakai reader sadar-anchor. Signed payment events diakumulasikan sekali per anchor lalu digabung ke leaf, tidak ke setiap versi. Histori menampilkan requested-version dari ctx; pembayaran tidak diklaim terjadi pada versi pengganti. Missing mapping atau ctx menolak, tidak menghilangkan baris lewat inner join diam-diam. Rollback14/15 sesudah anchor0016 tidak aman: penghentian tulis tetap memerlukan reader 0016.
 
-Gerbang pembuktian berikut: contoh per-item di atas; legacy dan V2 replay; missing-map/ctx; duplicate allocation; kasus future/reversal/same-day dan pembayaran mundur; dua arah race edit/pay/reverse serta compound request-lock; old reader/raw permission dan old POST; tenant/role/period; restore mapping+ctx+view+ACL. Belum satu pun hasil0015 disebut sebagai kelulusan0016.
+Gerbang pembuktian berikut: contoh per-item di atas; legacy dan V2 replay; missing-map/ctx; duplicate allocation; kasus future/reversal/hari yang sama dan pembayaran mundur; dua arah race edit/pay/reverse serta compound request-lock; old reader/raw permission dan old POST; tenant/role/period; restore mapping+ctx+view+ACL. Belum satu pun hasil0015 disebut sebagai kelulusan0016.
+
+
+## Implementasi0016 lokal setelah kontrak
+
+Arah desain di atas kini memiliki source SQL/wrapper, gate, reader, UI dan tes pada cf2c373; bukan lagi desain saja untuk partial. Satu penulis root, review mandiri akuntansi/DB/BE/arsitektur/FE/UX/AppSec/SRE; reviewer tidak diklaim mengeksekusi tes pemilik. Pembentukan anchor/ctx dan pre-request guard termasuk pintu jurnal kanonis diuji terarah. SQL juga menyamakan batas jumlah item asal dengan UI pada dokumen berhistory. Completededitreceipt memeriksa completeness tanpa repair. QA browser belum selesai pada checkpoint ini.
+
+Scope lunas tetap tegas: sumber yang seluruh utangnya sudah lunas tidak menerima Ubah pada irisan ini. Sumber parsial boleh dikoreksi hingga tepat floor pembayaran dan menjadi Lunas; pembalik dari leaf dapat membuka kembali utang. Tidak menghapus atau memindahkan pembayaran/jurnal. Tahapan/data nyata/hosted tidak disentuh.
+
+
+## Penutupan QA0016 dan patch konteks4ee
+
+Kontrak parsial diimplementasikan padaCF2 dan diuji mandiri17kelompok HP/desktop; bukan lagi rancangan saja. P2 yang ditemukan UI bukan angka ledger: layar bayar belum memperlihatkan nomor/versi/item. Patch4ee menambahkan markup escaped dan aria dari metadata berizin yang sudah tersedia, tanpa input/query/SQL baru. QA5kelompok baca-saja, FE/AppSec source dan UIpixel menutupnya; tidak ada posting ulang. Seluruh budget unik tetap2Edit/1Pay10/1Reverse30. Ledger dan pembayaran asal immutable, sisa131→121→151, floor40 setelah reversal. Detail metode bukti dan attemptharness/transport dipertahankan di laporan QA serta CI-TERTUNDA.md.
+
+Lunas tetap batas produk tersendiri. Rollback sesudah16 wajib reader16-aware; flagoff menghentikan Ubah sambil tetap membaca. Tidak merilis, memigrasi data hosted atau melewati gerbang CI dari hasil lokal ini. Arahanpush/deploy baru ditangani melalui pemeriksaan gerbang, bukan dianggap fullCI telah diotorisasi.
