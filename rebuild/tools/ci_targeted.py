@@ -1,0 +1,69 @@
+"""Bounded unit checks selected by changed Lajur paths. Never starts integration/full CI."""
+from fnmatch import fnmatch
+from pathlib import Path
+import argparse
+import ast
+import json
+import os
+import re
+import subprocess
+import sys
+
+RULES=(
+    (('rebuild/app/faktur_jasa*.py','rebuild/tests/*faktur*.py','rebuild/migrations/*faktur*.sql'),('test_faktur_preview.py',)),
+    (('rebuild/app/dokumen_biaya*.py','rebuild/tests/*dokumen_biaya*.py','rebuild/tests/biaya_review_pg.py'),('test_dokumen_biaya*.py','test_biaya_review_stream.py')),
+    (('rebuild/app/pemulihan_web.py','rebuild/app/web.py','rebuild/app/main.py','rebuild/tests/*pemulihan*.py'),('test_pemulihan.py','test_shell_stream.py','test_kas_bank.py')),
+    (('rebuild/app/biaya_terutang*.py','rebuild/tests/test_biaya_terutang*.py'),('test_biaya_terutang*.py',)),
+    (('rebuild/app/kontak*.py','rebuild/tests/test_kontak*.py'),('test_kontak*.py',)),
+    (('rebuild/app/produk*.py','rebuild/tests/test_produk*.py'),('test_produk*.py',)),
+    (('rebuild/app/pajak*.py','rebuild/tests/test_pajak*.py'),('test_pajak*.py',)),
+    (('rebuild/app/kas_bank.py','rebuild/app/biaya_nav.py'),('test_kas_bank.py',)),
+    (('rebuild/tools/stage_config.py','rebuild/tools/orchestrate_release.py','rebuild/start.py','rebuild/pg-start.sh','rebuild/Dockerfile*','railway*.json','rebuild/railway*.json'),('test_stage_config.py','test_orchestrate_release.py')),
+)
+
+
+def plan(paths,root):
+    paths=sorted(set(paths));patterns={'test_ci_targeted.py'}
+    for globs,tests in RULES:
+        if any(fnmatch(path,pattern) for path in paths for pattern in globs):patterns.update(tests)
+    tests=set()
+    for pattern in patterns:
+        tests.update(p.relative_to(root).as_posix() for p in (root/'rebuild/tests').glob(pattern) if '_pg' not in p.stem)
+    tests.update(p for p in paths if p.startswith('rebuild/tests/test_') and p.endswith('.py') and '_pg' not in Path(p).stem and (root/p).is_file())
+    # This note cannot authorize or start a full run. A manual user command is still required.
+    integration_risk=any(p.startswith(('rebuild/app/','rebuild/migrations/','rebuild/tools/','.github/workflows/'))
+                         or any(fnmatch(p,g) for g in ('rebuild/start.py','rebuild/pg-start.sh','rebuild/Dockerfile*','railway*.json','rebuild/railway*.json','rebuild/requirements.txt'))
+                         or (p.startswith('rebuild/tests/') and (not Path(p).name.startswith('test_') or '_pg' in Path(p).stem)) for p in paths)
+    syntax=[p for p in paths if p.startswith('rebuild/') and p.endswith('.py') and (root/p).is_file()]
+    return dict(paths=paths,syntax=syntax,tests=sorted(tests),full_ci='NOT RUN',integration_review_needed=integration_risk,
+                excluded=['PostgreSQL','Chromium','migration/restore','full suite'])
+
+
+def main():
+    parser=argparse.ArgumentParser();parser.add_argument('--base',required=True);parser.add_argument('--head',required=True);args=parser.parse_args()
+    if not all(re.fullmatch('[0-9a-f]{40}',x) for x in (args.base,args.head)):raise SystemExit('Exact base/head SHA40 required')
+    root=Path(__file__).resolve().parents[2]
+    actual=subprocess.check_output(['git','rev-parse','HEAD'],cwd=root,text=True).strip()
+    if actual!=args.head:raise SystemExit('Checkout must match the exact pull-request head SHA')
+    paths=subprocess.check_output(['git','diff','--name-only','-z',args.base,args.head],cwd=root).decode().split('\0')
+    result=plan([p for p in paths if p],root)
+    print(json.dumps(result,indent=2),flush=True)
+    for name in result['syntax']:
+        path=(root/name).resolve()
+        if not path.is_relative_to(root/'rebuild'):raise SystemExit('Changed Python source must stay inside rebuild')
+        ast.parse(path.read_text(),filename=name)
+    summary=os.environ.get('GITHUB_STEP_SUMMARY')
+    if summary:
+        with open(summary,'a') as out:
+            out.write('## Targeted units only\nFull CI **NOT RUN**. PostgreSQL, Chromium, migration and restore are excluded.\n')
+            out.write('Syntax-only files:\n'+''.join('- `'+p+'`\n' for p in result['syntax']))
+            out.write('Selected unit files:\n'+''.join('- `'+p+'`\n' for p in result['tests']))
+            if result['integration_review_needed']:out.write('\nIntegration/release coverage remains pending; this result is not a full-suite pass.\n')
+    for name in result['tests']:
+        path=(root/name).resolve()
+        if not path.is_relative_to(root/'rebuild/tests') or path.name.startswith('test_') is False or '_pg' in path.stem:
+            raise SystemExit('Only bounded unit-test entry points are allowed')
+        subprocess.run([sys.executable,'-B',str(path)],cwd=root,check=True)
+
+
+if __name__=='__main__':main()

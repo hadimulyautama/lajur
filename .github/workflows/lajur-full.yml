@@ -1,11 +1,38 @@
-name: Jurnal Lajur
+name: Jurnal Lajur — penuh manual
 on:
-  pull_request:
-    paths: ['rebuild/**', '.github/workflows/lajur-jurnal.yml']
+  workflow_dispatch:
+    inputs:
+      expected_sha:
+        description: 'SHA40 commit yang diperintahkan Pak Wahid untuk run ini'
+        required: true
+        type: string
+      authorization:
+        description: 'Rujukan perintah pengguna untuk run ini; bukan izin otomatis'
+        required: true
+        type: string
 permissions:
   contents: read
 jobs:
-  journal:
+  verify:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 2
+    steps:
+      - name: Validate explicit target before allocating integration services
+        env:
+          EXPECTED_SHA: ${{ inputs.expected_sha }}
+          AUTHORIZATION: ${{ inputs.authorization }}
+        run: |
+          python3 - <<'PYCODE'
+          import os,re
+          sha=os.environ['EXPECTED_SHA'];reason=os.environ['AUTHORIZATION']
+          assert re.fullmatch('[0-9a-f]{40}',sha), 'Expected exact lowercase SHA40'
+          assert sha==os.environ['GITHUB_SHA'], 'Select the application branch whose head matches expected_sha'
+          assert reason.strip() and len(reason)<=300 and not any(ord(c)<32 for c in reason), 'Record the user command for this run'
+          with open(os.environ['GITHUB_STEP_SUMMARY'],'a') as out:
+              out.write('Manual full suite requested for `'+sha+'`.\nAuthorization reference: '+reason+'\n')
+          PYCODE
+  full:
+    needs: verify
     runs-on: ubuntu-24.04
     timeout-minutes: 10
     services:
@@ -21,10 +48,19 @@ jobs:
           --health-interval 5s --health-timeout 5s --health-retries 12
     steps:
       - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          ref: ${{ inputs.expected_sha }}
+          persist-credentials: false
+      - name: Verify checked-out target
+        env:
+          EXPECTED_SHA: ${{ inputs.expected_sha }}
+        run: |
+          test "$(git rev-parse HEAD)" = "$EXPECTED_SHA"
+          printf 'Tested source SHA: %s\n' "$EXPECTED_SHA" >> "$GITHUB_STEP_SUMMARY"
       - name: Install pinned database driver
         run: |
           python3 -m venv "$RUNNER_TEMP/lajur-ci"
-          "$RUNNER_TEMP/lajur-ci/bin/pip" install -r rebuild/requirements.txt httpx==0.28.1
+          "$RUNNER_TEMP/lajur-ci/bin/pip" install -r rebuild/requirements.txt httpx==0.28.1 PyYAML==6.0.3
       - name: Test sealed staging utility without Railway access
         run: |
           python3 -B rebuild/tests/test_stage_config.py
@@ -34,6 +70,7 @@ jobs:
           "$RUNNER_TEMP/lajur-ci/bin/python" -B rebuild/tests/test_shell_stream.py
           "$RUNNER_TEMP/lajur-ci/bin/python" -B rebuild/tests/test_pemulihan.py
           "$RUNNER_TEMP/lajur-ci/bin/python" -B rebuild/tests/test_faktur_preview.py
+          "$RUNNER_TEMP/lajur-ci/bin/python" -B rebuild/tests/test_ci_targeted.py
       - name: Verify cash view and release flag
         run: '"$RUNNER_TEMP/lajur-ci/bin/python" -B rebuild/tests/test_kas_bank.py'
       - name: Verify multi-item expense form and accounting preview
@@ -171,3 +208,19 @@ jobs:
           trap 'docker rm -f "$id" >/dev/null 2>&1 || true' EXIT
           docker cp rebuild/tests/fixture_launcher.py "$id:/app/fixture_launcher.py"
           docker start -a "$id"
+  journal:
+    name: journal
+    if: always()
+    needs: [verify, full]
+    runs-on: ubuntu-24.04
+    timeout-minutes: 2
+    steps:
+      - name: Require the complete suite to succeed
+        env:
+          RESULTS: ${{ toJSON(needs) }}
+        run: |
+          python3 - <<'PYCODE'
+          import json,os
+          results=json.loads(os.environ['RESULTS'])
+          assert set(results)=={'verify','full'} and all(v['result']=='success' for v in results.values()), 'Full suite did not succeed; release remains blocked'
+          PYCODE

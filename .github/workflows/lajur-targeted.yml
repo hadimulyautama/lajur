@@ -1,0 +1,38 @@
+name: Lajur — tes terarah
+on:
+  pull_request:
+    types: [opened, synchronize, reopened]
+    paths:
+      - 'rebuild/app/**'
+      - 'rebuild/tests/**'
+      - 'rebuild/tools/**'
+      - 'rebuild/start.py'
+      - 'rebuild/pg-start.sh'
+      - 'rebuild/migrations/**'
+      - 'rebuild/requirements.txt'
+      - 'rebuild/Dockerfile*'
+      - 'railway*.json'
+      - 'rebuild/railway*.json'
+      - '.github/workflows/lajur-*.yml'
+permissions:
+  contents: read
+jobs:
+  targeted-units:
+    name: targeted-units (bukan CI penuh)
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          ref: ${{ github.event.pull_request.head.sha }}
+          fetch-depth: 0
+          persist-credentials: false
+      - name: Install pinned unit-test tools
+        run: |
+          python3 -m venv "$RUNNER_TEMP/lajur-targeted"
+          "$RUNNER_TEMP/lajur-targeted/bin/pip" install -r rebuild/requirements.txt httpx==0.28.1 PyYAML==6.0.3
+      - name: Run only units selected from changed paths
+        env:
+          BASE_SHA: ${{ github.event.pull_request.base.sha }}
+          HEAD_SHA: ${{ github.event.pull_request.head.sha }}
+        run: '"$RUNNER_TEMP/lajur-targeted/bin/python" -B rebuild/tools/ci_targeted.py --base "$BASE_SHA" --head "$HEAD_SHA"'

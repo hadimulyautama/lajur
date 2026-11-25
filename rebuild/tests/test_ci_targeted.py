@@ -1,0 +1,89 @@
+"""CI policy: preserve the full suite, never auto-run it or disguise targeted units as full."""
+from pathlib import Path
+from tempfile import TemporaryDirectory
+import importlib.util
+import unittest
+import yaml
+
+ROOT=Path(__file__).resolve().parents[2]
+spec=importlib.util.spec_from_file_location('ci_targeted',ROOT/'rebuild/tools/ci_targeted.py')
+policy=importlib.util.module_from_spec(spec);spec.loader.exec_module(policy)
+
+
+def workflow(name):
+    return yaml.load((ROOT/'.github/workflows'/name).read_text(),Loader=yaml.BaseLoader)
+
+
+class CIPolicy(unittest.TestCase):
+    def test_full_suite_has_only_manual_trigger_and_exact_target(self):
+        full=workflow('lajur-full.yml')
+        self.assertEqual(set(full['on']),{'workflow_dispatch'})
+        self.assertEqual(full['permissions'],{'contents':'read'})
+        self.assertEqual(set(full['on']['workflow_dispatch']['inputs']),{'expected_sha','authorization'})
+        self.assertEqual(full['jobs']['full']['needs'],'verify')
+        self.assertNotIn('services',full['jobs']['verify'])
+        self.assertIn("sha==os.environ['GITHUB_SHA']",full['jobs']['verify']['steps'][0]['run'])
+        checkout=full['jobs']['full']['steps'][0]
+        self.assertEqual(checkout['with']['ref'],'${{ inputs.expected_sha }}')
+        gate=full['jobs']['journal']
+        self.assertEqual(gate['if'],'always()')
+        self.assertEqual(set(gate['needs']),{'verify','full'})
+        self.assertIn("v['result']=='success'",gate['steps'][0]['run'])
+        self.assertFalse((ROOT/'.github/workflows/lajur-jurnal.yml').exists())
+
+    def test_targeted_workflow_has_no_services_browser_or_full_fallback(self):
+        target=workflow('lajur-targeted.yml')
+        self.assertEqual(set(target['on']),{'pull_request'})
+        self.assertNotIn('journal',target['jobs'])
+        self.assertEqual(target['permissions'],{'contents':'read'})
+        text=(ROOT/'.github/workflows/lajur-targeted.yml').read_text()
+        self.assertNotIn('services:',text)
+        self.assertNotIn('workflow_dispatch',text)
+        self.assertNotIn('playwright',text)
+        self.assertNotIn('faktur_preview_pg.py',text)
+
+    def test_invoice_paths_select_amount_units_not_postgres_harness(self):
+        selected=policy.plan(['rebuild/app/faktur_jasa_preview.py','rebuild/tests/faktur_preview_pg.py'],ROOT)
+        self.assertIn('rebuild/tests/test_faktur_preview.py',selected['tests'])
+        self.assertTrue(all('_pg' not in p for p in selected['tests']))
+        self.assertEqual(selected['full_ci'],'NOT RUN')
+        self.assertTrue(selected['integration_review_needed'])
+
+    def test_sql_only_change_requires_manual_coverage_without_running_it(self):
+        selected=policy.plan(['rebuild/migrations/0099_future.sql'],ROOT)
+        self.assertEqual(selected['tests'],['rebuild/tests/test_ci_targeted.py'])
+        self.assertTrue(selected['integration_review_needed'])
+        self.assertEqual(selected['excluded'],['PostgreSQL','Chromium','migration/restore','full suite'])
+
+    def test_startup_config_and_migrator_paths_are_visible_risks(self):
+        target=workflow('lajur-targeted.yml')['on']['pull_request']['paths']
+        paths=['rebuild/start.py','rebuild/pg-start.sh','rebuild/Dockerfile.pg-runtime',
+               'rebuild/tools/migrasi_faktur_jasa.py','rebuild/tools/stage_config.py','railway.json','railway-pg.json','rebuild/railway-pg.json','rebuild/tests/fixture_launcher.py']
+        from fnmatch import fnmatch
+        for path in paths:
+            with self.subTest(path=path):
+                self.assertTrue(any(fnmatch(path,g) for g in target))
+                selected=policy.plan([path],ROOT)
+                self.assertTrue(selected['integration_review_needed'])
+                self.assertEqual(selected['full_ci'],'NOT RUN')
+        self.assertIn('rebuild/tests/test_stage_config.py',policy.plan(['rebuild/tools/stage_config.py'],ROOT)['tests'])
+
+    def test_unknown_python_model_gets_syntax_check_without_execution(self):
+        with TemporaryDirectory() as temp:
+            root=Path(temp);app=root/'rebuild/app';app.mkdir(parents=True)
+            (app/'future_model.py').write_text('raise AssertionError("must not execute")')
+            selected=policy.plan(['rebuild/app/future_model.py'],root)
+            self.assertEqual(selected['syntax'],['rebuild/app/future_model.py'])
+            self.assertEqual(selected['tests'],[])
+            self.assertTrue(selected['integration_review_needed'])
+
+    def test_new_unit_file_is_selected_without_a_global_suite_fallback(self):
+        with TemporaryDirectory() as temp:
+            root=Path(temp);tests=root/'rebuild/tests';tests.mkdir(parents=True)
+            (tests/'test_new_feature.py').write_text('')
+            (tests/'test_new_feature_pg.py').write_text('')
+            selected=policy.plan(['rebuild/tests/test_new_feature.py','rebuild/tests/test_new_feature_pg.py'],root)
+            self.assertEqual(selected['tests'],['rebuild/tests/test_new_feature.py'])
+
+
+if __name__=='__main__':unittest.main()
