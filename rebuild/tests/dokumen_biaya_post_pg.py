@@ -204,3 +204,37 @@ with settings(), real(**base,autocommit=True) as admin, limited('a') as a, limit
         report=expect(smoke.get('/biaya/dokumen/laporan?sampai=2026-06-24'),200)
         assert 'Rp81.000,00' in report.text and 'Rp111.000,00' in report.text
         print('PASS feature-enabled startup, health, protected routes, expense list and published-style report')
+
+        from playwright.sync_api import sync_playwright
+        from kontak_pg import host, loopback_web
+        with loopback_web() as (port,pin), sync_playwright() as pw:
+            browser=pw.chromium.launch(executable_path=os.environ['CHROME_BIN'],args=[
+                '--no-sandbox','--no-proxy-server',f'--host-resolver-rules=MAP {host} 127.0.0.1:{port}, MAP * ~NOTFOUND',
+                '--ignore-certificate-errors-spki-list='+pin])
+            for width,height in ((390,844),(1366,900)):
+                with browser.new_context(viewport={'width':width,'height':height},service_workers='block') as ctx:
+                    page=ctx.new_page()
+                    page.goto(origin+'/login')
+                    page.get_by_label('Email',exact=True).fill('admin-a@contoh.invalid')
+                    page.get_by_label('Kata sandi',exact=True).fill('synthetic-only-login-a-444')
+                    page.locator('button[type=submit]').press('Enter')
+                    page.wait_for_url(origin+'/draf')
+                    page.get_by_role('link',name='Biaya',exact=True).press('Enter')
+                    page.get_by_role('link',name='Tambah biaya',exact=True).press('Enter')
+                    amount=page.locator('input[name="item[1][jumlah]"]:visible:enabled')
+                    amount.fill('100000')
+                    page.locator('select[name="item[1][penerima]"]:visible:enabled').select_option(str(FIRST))
+                    page.locator('select[name="item[1][akun_kas]"]:visible:enabled').select_option('1110')
+                    page.get_by_role('button',name='Salin pilihan item 1').press('Enter')
+                    next_amount=page.locator('input[name="item[2][jumlah]"]:visible:enabled')
+                    assert next_amount.input_value()==''
+                    next_amount.fill('75000')
+                    page.locator('select[name="item[2][penerima]"]:visible:enabled').select_option(str(SECOND))
+                    page.locator('select[name="item[2][akun_kas]"]:visible:enabled').select_option('1130')
+                    page.get_by_role('button',name='Simpan draf',exact=True).press('Enter')
+                    page.get_by_role('link',name='Periksa dan posting draf tersimpan').wait_for()
+                    assert page.locator('input[name="item[1][jumlah]"]:visible:enabled').input_value()=='100000'
+                    assert page.locator('select[name="item[2][akun_kas]"]:visible:enabled').input_value()=='1130'
+                    assert page.evaluate('document.documentElement.scrollWidth<=innerWidth')
+            browser.close()
+        print('PASS Chromium 390/1366 keyboard, copy without amount, different contacts/banks, save and reopen')
