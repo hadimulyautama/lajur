@@ -1,8 +1,8 @@
-> Status terbaru: prototipe lokal0014/API/UI tersedia pada worktree `lajur-koreksi-biaya`; bukan kandidat Duplikat e462 dan belum Beta. Bukti pemilik terarah dan batas cakupan tercatat di CI-TERTUNDA.md. Browser independen/CI penuh/hosted belum selesai. Bagian desain di bawah menjadi kontrak, bukan klaim fitur telah rilis.
+> Status lokal terbaru: aplikasi0015 `da4efac0ae74edb4710787992cbf5419558e8dae`, worktree `lajur-riwayat-biaya`. Seluruh-item-terutang tanpa pembayaran0014 dan campuran tanpa pembayaran AP0015 sudah diimplementasikan; QA0015 selesai:10 kelompok terarah PASS dan laporan mandiri tersedia. Tidak tersedia di Beta. Dukungan pembayaran sebagian0016 masih kontrak desain, belum dipasang atau dinyatakan lulus. Bukti exact dan gerbang rilis: CI-TERTUNDA.md.
 
-# Desain Ubah Biaya terposting — belum diimplementasikan
+# Kontrak koreksi Biaya terposting
 
-Baseline implementasi: kandidat Simpan Biaya `f1a9d1d`; kandidat Detail/Duplikat `ff62ea5`. Dokumen ini keputusan desain untuk irisan berikutnya, bukan klaim fitur tersedia, migrasi terpasang, atau izin deploy. Peta fitur tetap `REGISTRI-FITUR.md`.
+Bagian tahap pertama menjelaskan batas0014 ketika dibangun, bukan larangan atas perluasan0015 di bagian akhir. Peta kanonis tetap REGISTRI-FITUR.md. Kandidat sebelumnya dipertahankan, tidak dipush atau dideploy.
 
 ## Perilaku operator dan batas pertama
 
@@ -122,3 +122,32 @@ Partial ditahan sampai irisan berikut membuktikan seluruh kontrak:
 - Detail, histori bayar, layar pembalik, posisi AP, rekonsiliasi dan flag-off reader harus memahami anchor. Signed events diakumulasikan sekali per anchor sebelum join leaf, bukan ke seluruh mapping historis. Restore wajib mencakup mapping/receipt/history/replay/tenant/race. Reader sebelum migrasi anchor tidak aman setelah partial pertama.
 
 Keputusan ini membatasi irisan agar tidak membuka partial dengan saldo pembayaran yang tampak kembali nol. Tidak ada data Kledo atau produksi yang dipakai.
+
+
+## Penutup desain 0016 setelah review arsitektur dan PostgreSQL
+
+Ini kontrak implementasi berikutnya; tidak memasang migrasi, membuka Ubah untuk dokumen berbayar, atau membuktikan runtime0016. Peninjau terpisah `audit_architecture` dan `audit_database_isolasi` membaca kontrak dan source aktual. Tidak mengubah checksum0014/0015.
+
+### Lifecycle dan urutan kunci transaksi
+
+Pilihan akhir desain adalah wrapper **kedua** pintu publik `simpan_draf_dokumen_biaya` dan `posting_multibaris_biaya`, dengan signature dan semantik receipt lama. Private base hasil rename tidak mempunyai EXEC untuk PUBLIC, staff atau identity. Wrapper melakukan otorisasi dan request-lock, kemudian ROOT finansial dan own-document sebelum private base. Direct orchestrator aktual sudah mengambil kedua request hash Simpan/Post lebih dahulu, sehingga tidak membutuhkan perubahan urutan UI atau simpan tambahan. Ubah0016 memakai private base setelah ROOT dan seluruh set hash dokumen/anchor/target terkunci terurut; UUID target harus dibuat sebelum set tersebut dihitung.
+
+Review independen menemukan contoh siklus yang harus ditolak, bukan sekadar dianggap aman karena ROOT sama: T1 Save(kS) memegang ROOT+Doc; T2 Post(kP) memegang requestP lalu menunggu ROOT; T1 Post(kP) menunggu requestP. Guard yang baru diperiksa sesudah request-lock terlambat. Karena itu **sebelum menunggu request key**, bila backend sendiri telah memegang namespace ROOT atau dokumen, semua request hash yang diperlukan harus sudah dimiliki dengan granted ExclusiveLock. Jika belum, operasi baru menolak22023. Pemeriksaan hanya melihat PID sendiri, namespace, resource dan mode tepat pada `pg_locks`; shared lock tidak cukup. Guard ini berlaku pada Save/Post/Edit/Pay/Reverse, bukan hanya direct helper. Compound sah harus prelock semua request key sebelum ROOT. Jangan menjanjikan komposisi lintas root/bulk arbitrer.
+
+Guard ROOT tambahan menolak ROOT baru bila document-lock sudah dipegang sebelum ROOT tersebut. Urutan keseluruhan tetap authority → semua request key → ROOT → seluruh hash document/anchor/target terurut dan dedup → revalidasi READ COMMITTED. Completed receipt identik boleh kembali sesudah autentikasi dan normalisasi/pencocokan actor+payload, sebelum validasi leaf/katalog/periode atau guard operasi baru. Replay tidak memperbaiki metadata yang hilang.
+
+Ordinary posting baru menerbitkan SELF mapping atomik bersama posting. Replay posting hanya memvalidasi mapping yang sudah ada. Draf belum posted tidak diwajibkan memiliki mapping. Posting melalui koreksi membuat pewarisan eksplisitnya sendiri, bukan memanggil wrapper target yang akan memperoleh ROOT lain. Semua pintu publik lama harus tetap menghasilkan invariant lengkap atau menolak atomik.
+
+### Mapping, receipt dan pembaca
+
+Backfill baseline memakai SELF per physical item; jangan infer urutan versi lama. Mapping immutable memuat tenant, root, physical doc/item dan anchor doc/item, dengan FK komposit dan anchor unik per physical version. Item yang pernah dibayar—termasuk sudah dibalik atau bertanggal kemudian—mewarisi anchor serta mempertahankan posisi, mode, penerima dan akun AP posted. Item tanpa sejarah pembayaran dan AP baru memakai SELF baru, agar perubahan penerima/AP tidak dibayar melalui snapshot lama.
+
+Receipt konteks dibackfill untuk **setiap** PMT dan REV lama, bukan fallback ketika ctx kosong. Discriminator bayar/balik, actor, request key, requested-version/item, anchor, root, payment/journal dan payload harus tepat satu-ke-satu dengan source lama yang immutable. Normalisasi API lama dipertahankan. Deferred INSERT constraint memeriksa kesesuaian row↔ctx tanpa mengambil lock baru saat commit. Ia tidak menuntut requested leaf masih current saat commit, karena bayar lalu koreksi dalam satu transaksi dapat sah. Backfill global diverifikasi operator migrasi terotorisasi di bawah kunci authority eksklusif, bukan owner FORCE RLS yang dapat melihat nol baris tanpa principal.
+
+Floor nilai baru per anchor adalah maksimum kumulatif signed events sepanjang seluruh tanggal, setelah event satu hari digabung, termasuk tanggal kemudian. Pembayaran baru mengecek timeline calon serta batas tanggal terhadap reversal terakhir existing. Contoh A111k/B111k dibayar30kA: A20k ditolak meski total cukup; A50k menyisakan20kA dan111kB. Bayar100k→balik100k kemudian→bayar20k tetap memiliki peak100k, sehingga usulan80k ditolak. Dokumen seluruhnya lunas boleh tetap diblok pada irisan awal; UI harus menyatakan cakupannya.
+
+Pembaca0016 menggunakan view owner non-BYPASS dengan FORCE RLS base, explicit tenant predicate `konteks()`, `security_barrier=true`, SELECT saja bagi staff, tanpa security_invoker. Table dan seluruh column SELECT item/payment base dicabut dari A/B/PUBLIC; tidak ada jalur inherited role. Gate lama mensyaratkan base SELECT sehingga health503; raw query lama gagal42501. Ini **bukan** jaminan semua endpoint lama503 atau tidak menulis: writer SECURITY DEFINER masih dapat menerima old POST dan wajib menjaga invariant. Marker schema tidak boleh fallback15 bila pemasangan0016 parsial.
+
+Semua daftar/detail/eligibility/form bayar/pembalik/histori/posisi dan kontrol memakai reader sadar-anchor. Signed payment events diakumulasikan sekali per anchor lalu digabung ke leaf, tidak ke setiap versi. Histori menampilkan requested-version dari ctx; pembayaran tidak diklaim terjadi pada versi pengganti. Missing mapping atau ctx menolak, tidak menghilangkan baris lewat inner join diam-diam. Rollback14/15 sesudah anchor0016 tidak aman: penghentian tulis tetap memerlukan reader 0016.
+
+Gerbang pembuktian berikut: contoh per-item di atas; legacy dan V2 replay; missing-map/ctx; duplicate allocation; kasus future/reversal/same-day dan pembayaran mundur; dua arah race edit/pay/reverse serta compound request-lock; old reader/raw permission dan old POST; tenant/role/period; restore mapping+ctx+view+ACL. Belum satu pun hasil0015 disebut sebagai kelulusan0016.

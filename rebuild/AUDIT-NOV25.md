@@ -98,7 +98,7 @@ Satu pemilik implementasi: root. Roster ini memakai kembali identitas yang sudah
 | QA independen | audit_qa_ui: actual browser/PG Duplikat, source archive/385 blob, hash40 tabel+sequence; final e462 10 kelompok terarah. Tidak melakukan deploy. |
 | AppSec | audit_appsec: probe/source whitelist/context/HTML, response guard dan no-financial-fetch; PASS terlingkup. |
 | SRE | audit_sre: desain lab backup/restore Ubah dan rollback lineage; tidak menjalankan infra/deploy. |
-| Scrum | scrum_audit: checklist penerimaan, source reuse dan pembedaan desain/runtime; status reviewed. |
+| Scrum | scrum_audit: checklist penerimaan, penggunaan ulang bukti source dan pembedaan desain/runtime; status reviewed. |
 
 Simpan Biaya f1 beku, Duplikat e462 lulus terarah dengan batas no-JS/BFcache/hosted/fullCI tercatat. Ubah posted belum tersedia pada kandidat ini. GitHub/CI/layanan Beta tidak dipublikasikan ulang; rilis tetap menunggu gerbang yang tercatat di CI-TERTUNDA.md.
 
@@ -141,19 +141,24 @@ Satu penulis: root, worktree `lajur-riwayat-biaya`. Baseline4df/feeff serta Simp
 
 | Peran | Penugasan aktual fase ini |
 |---|---|
-| UI visual audit_visual_ux | c360:9 screenshot diperiksa sendiri, PASS terbatas;0015 pixel menunggu QA. |
+| UI visual audit_visual_ux | c360:9 screenshot;0015:9 screenshot390/1366 diperiksa sendiri, PASS visual terlingkup, bukan ledger. |
 | UX audit_ux | c360 source closure;0015 label kas sebelumJS dan petunjuk batasan ditutup pada readback, bukan runtime. |
 | Frontend audit_frontend | c360 source PASS;0015 hidden fields/sharedJS/default behavior/wrapping source closure. |
 | Backend audit_backend |0015 SQL PASS source; dua celah previewD/K dan allAP-bankcash ditemukan lalu closure diperiksa. |
-| Arsitektur audit_architecture | Desain mixed-first dan0016 anchor/ctx/bootstrap ordinary posting, bukan klaim partial tersedia. |
+| Arsitektur audit_architecture | Desain mixed-first selesai;0016 anchor/ctx/uniform Save+Post ROOT wrappers dan guardrequest-before-wait direview, bukan implementasi partial. |
 | Technology stack audit_stack | Tidak ditugaskan ulang; stack/dependensi tidak berubah. |
 | Akuntansi audit_jurnal_hpp | Oracle kas/AP/PPN dan floor per item independen; source/log pemilik dinilai, tidak menjalankan PG. |
 | Finance/HPP audit_finance_hpp | Tidak ditugaskan ulang; stok/HPP ditunda. |
 | Pajak audit_pajak | Review sebelumnya tetap; deltaPPN0015 diperiksa akuntansi/BE, reviewer pajak belum ditugaskan ulang. |
 | PostgreSQL audit_database_isolasi | Source0015+renderer/gate dan desain penutup0016, tidak memakai PG. |
-| QA audit_qa_ui | c360 exact399blob/10kelompok PASS, PGFREE;0015 browser menunggu freeze baru. Bukan deployer. |
+| QA audit_qa_ui | c360 exact399 blob/10 kelompok PASS;0015 exact da4/407 blob/10 kelompok PASS (7baca+3 finansial/pembaca), tepat2 Simpan native dan PGFREE. Bukan deployer. |
 | AppSec audit_appsec | Source/pureprobe0015 PASS terlingkup; bukan bukti runtime baru. |
 | SRE audit_sre | Hash arsip/SQL/log0015 dan batas restore/rollback direview, bukan eksekutor infra. |
-| Scrum scrum_audit | Checkpoint sebelumnya terpelihara; penutupan fase ini belum direview. |
+| Scrum scrum_audit | Selesai: checkpoint terminal0015, laporan QA, source-reuse dan batas gerbang direview baca-saja; status laporan final diselaraskan. |
 
-Full CI/push/deploy tetap tidak dilakukan. Review setiap peran terpisah; laporan source, pemilik tes, QA browser dan piksel tidak digabung seolah satu eksekusi.
+CI penuh/push/deploy tetap tidak dilakukan. Review setiap peran terpisah; laporan source, pemilik tes, QA browser dan piksel tidak digabung seolah satu eksekusi.
+
+
+### Checkpoint terminal0015 dan keputusan0016
+
+Root satu pemilik kode, kandidat da4 tetap frozen; perubahan setelahnya hanya dokumentasi. QA dan UIvisual memberikan hasilnya sendiri sebelum verdict pemilik:0015 PASS terarah untuk mixed tanpa histori pembayaran AP, bukan hosted/fullCI. Arsitektur serta DBA secara terpisah menemukan risiko request-lock sesudah ROOT/DOC pada compound manual; kontrak 0016 kini menolak keybaru sebelum menunggu. DirectSave existing sudah prelock kedua key. Persetujuan arah desain bukan PASS implementasi partial. Scrum final selesai meninjau catatan dan laporan kanonis; stack, finance/HPP, dan pajak tidak disebut aktif pada delta ini. Bukti/SHA/gerbang terperinci di CI-TERTUNDA.md; tidak ada push/deploy atau pengulangan pertanyaan workflow.
