@@ -172,3 +172,10 @@ CheckpointUbah3d47: QA mandiri menuntaskan4kelompok baca+8extension dan dua nati
 
 
 Penutupan lokal Ubah: aplikasi4df3165,18 kelompok QA terarah PASS dengan dua koreksi native390/1366, dan penutupan UI visual P2/P3 selesai. Alur teruji: Biaya → detail biaya seluruhnya terutang tanpa riwayat pembayaran → Ubah → isi alasan/perbaiki item → Simpan perubahan; kembali ke nomor logis yang sama dengan versi berikutnya. Print serta Ubah dokumen tunai/campuran/berbayar tetap gap terpisah. Belum tersedia di Beta; CI penuh, wiring0014 portable dan gerbang rilis masih tertunda. Sumber peta kanonis tidak berubah dan tidak ada pemetaan ulang Kledo.
+
+
+### Sambungan riwayat dan prototipe campuran0015
+
+Sambungan Duplikat c36019f ditutup pada fixture:10 kelompok QA390/1366 dan own-pixel UI PASS. Posted memakai nomor akar/versi dokumen; draf memakai revisi tersimpan; pilihan versi historis tidak dialihkan ke leaf. Tidak ada write sebelum Simpan. Sourceupdate bersamaan/hosted tetap belum diuji pada fase ini.
+
+Prototipe0015 berikut hanya memperluas Ubah campuran yang belum pernah memiliki pembayaran AP: penerima/rekening/bruto kas asal tetap, item asal dipertahankan, AP baru dapat ditambah. Biaya, utang dan Dibayar langsung(bruto) dibedakan; label server benar sebelum JS. Tes pemilik SQL/HTTP/regresi/restore lulus terarah, QA browser exact masih ditunggu. Partial/lunas/pernah dibalik tetap tidak ditawarkan Ubah; Duplikat tetap transaksi baru, bukan pemindahan pembayaran. Belum tersedia di Beta; tidak ada CI penuh/push/deploy.

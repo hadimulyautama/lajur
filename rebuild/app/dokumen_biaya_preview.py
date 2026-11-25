@@ -108,7 +108,7 @@ STYLES = """<style>
 .review-totals>div{padding:14px;background:#edf4ef;border-radius:10px}.review-totals dt{color:#496052;font-size:13px}
 .review-totals dd{font-size:20px;font-weight:750;margin:4px 0;overflow-wrap:anywhere}
 .review-items{list-style:none;padding:0}.review-item{border:1px solid #d5e1d8;border-radius:12px;padding:16px;margin:14px 0}
-.review-item h3{font-size:16px;margin:0}.review-item p{overflow-wrap:anywhere}.review-item dl{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+.review-item h3{font-size:16px;margin:0;overflow-wrap:anywhere;word-break:normal}.review-item p{overflow-wrap:anywhere}.review-item dl{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
 .review-item dt{font-size:12px;color:#52665a}.review-item dd{margin:2px 0;font-weight:650;overflow-wrap:anywhere}
 .expense-review summary{cursor:pointer;padding:12px 0;font-weight:700}.expense-review caption{text-align:left;padding:12px;font-weight:700}
 .expense-review td{font-variant-numeric:tabular-nums;white-space:nowrap}

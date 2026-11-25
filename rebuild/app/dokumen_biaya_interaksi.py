@@ -40,9 +40,9 @@ FORM_BEHAVIOR = r'''<style>
    const show=()=>{
     const cash=mode.value==='langsung',tax=control(row,'mode_pajak').value!=='tanpa_pajak';
     mode.closest('.biaya-field').hidden=form.dataset.payableOnly==='1'||!meta.custom;
-    row.querySelector('[data-item-payment-note]').textContent=(meta.custom?'Khusus item ini: ':'Mengikuti dokumen: ')+(cash?'Bayar sekarang':'Bayar Nanti');
+    row.querySelector('[data-item-payment-note]').textContent=form.dataset.fixedPayments==='1'?(cash?'Dibayar langsung · pembayaran asal tetap':'Terutang · pembayaran dicatat terpisah'):(meta.custom?'Khusus item ini: ':'Mengikuti dokumen: ')+(cash?'Bayar sekarang':'Bayar Nanti');
     [['akun_kas',cash],['jatuh_tempo',!cash],['versi_pajak',tax],['kredit_ppn',tax]].forEach(([name,relevant])=>{
-     const field=control(row,name);(field.closest('.biaya-field')||field.closest('label')).hidden=!relevant&&!field.value;
+     const field=control(row,name);(field.closest('.biaya-field')||field.closest('label')).hidden=(name==='akun_kas'&&form.dataset.fixedPayments==='1')||(!relevant&&!field.value);
     });
    };
    const switchMode=value=>{

@@ -5,6 +5,7 @@ import re
 from urllib.parse import parse_qsl
 
 from .dokumen_biaya import DokumenTidakValid, FIELDS, MAX_ITEM, OPTIONAL_FIELDS
+from .kas_bank import rupiah
 
 MAX_BODY = 128 * 1024
 ROW_FIELD = re.compile(r'item\[([1-9][0-9]{0,2})\]\[([a-z_]{1,20})\]')
@@ -130,7 +131,7 @@ def _select(name, label, value, options, *, scope='form'):
         f'>{_text(title)}</option>' for key, title in options) + '</select></div>')
 
 
-def rincian_item(index, row, pilihan, *, count, focus, scope='form', payable_only=False):
+def rincian_item(index, row, pilihan, *, count, focus, scope='form', payable_only=False, cash_lock=None, retained_count=0):
     def input_(field, label, settings=''):
         return _input(f'item[{index}][{field}]', label, row.get(field, ''), settings)
 
@@ -139,22 +140,27 @@ def rincian_item(index, row, pilihan, *, count, focus, scope='form', payable_onl
 
     tags = ', '.join(row.get('tag', ()))
     keypad = ('<div class="biaya-item-actions">'
-              + (f'<button type="submit" name="aksi" value="salin:{index}" formnovalidate>Salin pilihan item {index}</button>' if count < MAX_ITEM else '')
-              + (f'<button type="submit" name="aksi" value="hapus:{index}" formnovalidate>Hapus item {index}</button>' if count > 1 else '')
+              + (f'<button type="submit" name="aksi" value="salin:{index}" formnovalidate>Salin pilihan item {index}</button>' if count < MAX_ITEM and index>retained_count else '')
+              + (f'<button type="submit" name="aksi" value="hapus:{index}" formnovalidate>Hapus item {index}</button>' if count > 1 and index>retained_count else '')
               + '</div>')
+    if cash_lock:
+        recipient=('<div class="biaya-fixed-field"><strong>Penerima item (tetap)</strong><p>'+_text(cash_lock['nama'])+'</p>'
+            +'<input type="hidden" name="item['+str(index)+'][penerima]" value="'+_text(cash_lock['penerima'])+'"></div>')
+    else:recipient=select_('penerima', 'Penerima item', [('', 'Pilih penerima'), *pilihan.get('penerima', [])])
     active = ' autofocus' if focus == index else ''
     return (f'<fieldset class="biaya-item"><legend>Item biaya {index}</legend><div class="form-grid">'
-            + select_('penerima', 'Penerima item', [('', 'Pilih penerima'), *pilihan.get('penerima', [])])
+            + recipient
             + input_('uraian', 'Uraian', ' maxlength="420" required' + active)
             + select_('akun_beban', 'Akun beban', [('', 'Pilih akun beban'), *pilihan.get('akun_beban', [])])
             + input_('jumlah', 'Jumlah (Rp)', ' inputmode="decimal" maxlength="16" required')
-            + ('<span hidden><input type="checkbox" data-item-custom></span><p class="muted" data-item-payment-note>Terutang</p>'
-               + '<div class="biaya-field" hidden><input type="hidden" name="item['+str(index)+'][mode_bayar]" value="terutang"></div>'
-               + '<div class="biaya-field" hidden><input type="hidden" name="item['+str(index)+'][akun_kas]" value=""></div>'
+            + ('<span hidden><input type="checkbox" data-item-custom></span><p class="muted" data-item-payment-note>'+('Dibayar langsung · pembayaran asal tetap' if cash_lock else 'Terutang · pembayaran dicatat terpisah')+'</p>'
+               + '<div class="biaya-field" hidden><input type="hidden" name="item['+str(index)+'][mode_bayar]" value="'+('langsung' if cash_lock else 'terutang')+'"></div>'
+               + '<div class="biaya-field" hidden><input type="hidden" name="item['+str(index)+'][akun_kas]" value="'+_text(cash_lock['rekening'] if cash_lock else '')+'"></div>'
+               + ('<p class="biaya-fixed-field">Rekening tetap: '+_text(cash_lock['rekening'])+'<br>Jumlah dan pajak dapat disesuaikan selama total pembayaran asal tetap <span class="biaya-fixed-amount">'+rupiah(cash_lock['bruto'])+'</span>.</p>' if cash_lock else '')
                if payable_only else '<label class="biaya-js-only" hidden><input type="checkbox" data-item-custom>Atur pembayaran khusus item ini</label><p class="muted biaya-js-only" data-item-payment-note hidden></p>'
                + select_('mode_bayar', 'Cara bayar item', [('langsung', 'Bayar sekarang'), ('terutang', 'Bayar nanti')])
                + select_('akun_kas', 'Rekening pembayaran item', [('', 'Pilih rekening'), *pilihan.get('akun_kas', [])]))
-            + input_('jatuh_tempo', 'Jatuh tempo (bayar nanti)', ' type="date"')
+            + ('<div class="biaya-field" hidden><input type="hidden" name="item['+str(index)+'][jatuh_tempo]" value=""></div>' if cash_lock else input_('jatuh_tempo', 'Jatuh tempo (bayar nanti)', ' type="date"'))
             + _input(f'item[{index}][tag]', 'Tag item (pisahkan dengan koma)', tags, ' maxlength="350"')
             + select_('mode_pajak', 'Pajak item', [('tanpa_pajak', 'Tanpa pajak'), ('termasuk', 'Harga termasuk pajak'),
                                                     ('belum_termasuk', 'Harga belum termasuk pajak')])
@@ -164,7 +170,7 @@ def rincian_item(index, row, pilihan, *, count, focus, scope='form', payable_onl
             + '</div>' + keypad + '</fieldset>')
 
 
-def form_workspace(values, pilihan, *, focus=None, scope='form', locked=False, identity_extra='', payable_only=False):
+def form_workspace(values, pilihan, *, focus=None, scope='form', locked=False, identity_extra='', payable_only=False, cash_locks=None, retained_count=0):
     """Markup yang dapat dirender ulang server tanpa menghilangkan nilai pengguna."""
     rows = values.get('items') or [{}]
     add = '<button type="submit" name="aksi" value="tambah" formnovalidate>Tambah item</button>' if len(rows) < MAX_ITEM else ''
@@ -175,7 +181,8 @@ def form_workspace(values, pilihan, *, focus=None, scope='form', locked=False, i
                + _input('tanggal', 'Tanggal transaksi', values.get('tanggal', ''), ' type="date" required'))
             + _input('referensi', 'Referensi', values.get('referensi', ''), ' maxlength="160"')
             + '</div>'+identity_extra+'</section><section class="panel" aria-label="Rincian item biaya">'
-            + ''.join(rincian_item(i, row, pilihan, count=len(rows), focus=focus, scope=scope, payable_only=payable_only) for i, row in enumerate(rows, 1))
+            + ('<p>Item asal tetap dipertahankan. Tambah item hanya untuk biaya terutang baru.</p>' if retained_count else '')
+            + ''.join(rincian_item(i, row, pilihan, count=len(rows), focus=focus, scope=scope, payable_only=payable_only, cash_lock=(cash_locks or {}).get(i), retained_count=retained_count) for i, row in enumerate(rows, 1))
             + add + '<p>Salin pilihan menyalin penerima, rekening, akun, tag dan pajak, tanpa menyalin nominal atau uraian.</p>'
             + '</section>')
 

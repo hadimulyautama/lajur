@@ -45,7 +45,7 @@ def checks():
         fields={key:value(key) for key in ('csrf','company','request_key','revisi','salinan_dari')}
         fields.update(nomor='',tanggal=hari_ini().isoformat(),referensi='BUKTI-BARU-DUPLIKAT',q='QA',aksi='cari')
         for i,row in enumerate(stored[3],1):
-            fresh=dict(row,akun_kas='',jatuh_tempo=(hari_ini()+timedelta(days=7)).isoformat())
+            fresh=dict(row,akun_kas='1110' if row['mode_bayar']=='langsung' else '',jatuh_tempo=(hari_ini()+timedelta(days=7)).isoformat() if row['mode_bayar']=='terutang' else '')
             fields.update({f'item[{i}][{key}]':','.join(v) if key=='tag' else v for key,v in fresh.items()})
         for action in ('cari','tambah','periksa'):
             response=submit(client,target,dict(fields,aksi=action))

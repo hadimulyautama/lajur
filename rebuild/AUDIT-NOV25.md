@@ -133,3 +133,27 @@ Checkpoint kandidatUbah3d47: architecture `audit_architecture`, pajak `audit_paj
 ### Penutupan checkpoint Ubah
 
 Aplikasi4df3165 tetap lokal, belum rilis. QA melaporkan18 kelompok PASS dan mengembalikan PGFREE; UI visual memeriksa sendiri screenshot final serta menutup kedua temuan presentasi. Akuntansi/pajak menyediakan oracle dan review source; pemilik mengeksekusi tes numerik, race dan restore yang dibedakan dari QA. Pemilik menambah3 kelompok regresi Simpan Biaya langsung sesudah QA selesai, seluruhnya fixture baru. Detail, batas dan gerbang terbuka ada pada bagian terminal CI-TERTUNDA.md. Stack dan finance/HPP tetap tidak ditugaskan ulang; root satu pemilik kode. Scrum memeriksa checkpoint3d47 dan ketepatan batas bukti sebelumnya, bukan mengklaim menjalankan QA final. Tidak ada CI penuh, push, deploy atau perubahan data hosted.
+
+
+## Penugasan aktual sambungan riwayat dan0015
+
+Satu penulis: root, worktree `lajur-riwayat-biaya`. Baseline4df/feeff serta Simpan/Duplikat sebelumnya tetap utuh.
+
+| Peran | Penugasan aktual fase ini |
+|---|---|
+| UI visual audit_visual_ux | c360:9 screenshot diperiksa sendiri, PASS terbatas;0015 pixel menunggu QA. |
+| UX audit_ux | c360 source closure;0015 label kas sebelumJS dan petunjuk batasan ditutup pada readback, bukan runtime. |
+| Frontend audit_frontend | c360 source PASS;0015 hidden fields/sharedJS/default behavior/wrapping source closure. |
+| Backend audit_backend |0015 SQL PASS source; dua celah previewD/K dan allAP-bankcash ditemukan lalu closure diperiksa. |
+| Arsitektur audit_architecture | Desain mixed-first dan0016 anchor/ctx/bootstrap ordinary posting, bukan klaim partial tersedia. |
+| Technology stack audit_stack | Tidak ditugaskan ulang; stack/dependensi tidak berubah. |
+| Akuntansi audit_jurnal_hpp | Oracle kas/AP/PPN dan floor per item independen; source/log pemilik dinilai, tidak menjalankan PG. |
+| Finance/HPP audit_finance_hpp | Tidak ditugaskan ulang; stok/HPP ditunda. |
+| Pajak audit_pajak | Review sebelumnya tetap; deltaPPN0015 diperiksa akuntansi/BE, reviewer pajak belum ditugaskan ulang. |
+| PostgreSQL audit_database_isolasi | Source0015+renderer/gate dan desain penutup0016, tidak memakai PG. |
+| QA audit_qa_ui | c360 exact399blob/10kelompok PASS, PGFREE;0015 browser menunggu freeze baru. Bukan deployer. |
+| AppSec audit_appsec | Source/pureprobe0015 PASS terlingkup; bukan bukti runtime baru. |
+| SRE audit_sre | Hash arsip/SQL/log0015 dan batas restore/rollback direview, bukan eksekutor infra. |
+| Scrum scrum_audit | Checkpoint sebelumnya terpelihara; penutupan fase ini belum direview. |
+
+Full CI/push/deploy tetap tidak dilakukan. Review setiap peran terpisah; laporan source, pemilik tes, QA browser dan piksel tidak digabung seolah satu eksekusi.

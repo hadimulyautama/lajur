@@ -1,5 +1,5 @@
 """Read models for immutable expense versions; no feature flag may hide committed events."""
-from . import dokumen_biaya_koreksi_gate as gate
+from . import dokumen_biaya_koreksi_gate as gate, dokumen_biaya_campuran_gate as mixed
 
 
 def info(conn,ident):
@@ -16,7 +16,8 @@ def info(conn,ident):
         NOT EXISTS(SELECT FROM lajur.baris_jurnal b LEFT JOIN lajur.rekening r
             ON (r.perusahaan_id,r.kode)=(b.perusahaan_id,b.akun)
             WHERE (b.perusahaan_id,b.jurnal_id)=(d.perusahaan_id,p.jurnal_id) AND (r.kode IS NULL OR NOT r.aktif
-                OR EXISTS(SELECT FROM lajur.rekening child WHERE (child.perusahaan_id,child.induk_kode)=(r.perusahaan_id,r.kode) AND child.aktif)))
+                OR EXISTS(SELECT FROM lajur.rekening child WHERE (child.perusahaan_id,child.induk_kode)=(r.perusahaan_id,r.kode) AND child.aktif))),
+        EXISTS(SELECT FROM lajur.item_dokumen_biaya x WHERE (x.perusahaan_id,x.dokumen_id)=(d.perusahaan_id,d.id) AND x.mode_bayar='terutang')
       FROM lajur.draf_dokumen_biaya d LEFT JOIN lajur.posting_dokumen_biaya p ON (p.perusahaan_id,p.id)=(d.perusahaan_id,d.id)
       LEFT JOIN lajur.koreksi_dokumen_biaya prev ON (prev.perusahaan_id,prev.pengganti_id)=(d.perusahaan_id,d.id)
       LEFT JOIN lajur.koreksi_dokumen_biaya next ON (next.perusahaan_id,next.asal_id)=(d.perusahaan_id,d.id)
@@ -24,11 +25,18 @@ def info(conn,ident):
       WHERE d.id=%s""",(ident,)).fetchone()
     if row is None:return None
     keys=('id','nomor_fisik','tanggal','revisi','jurnal','akar','nomor_akar','versi','pengganti','terbaru',
-          'riwayat_pembayaran','ada_item','semua_terutang','periode_terbuka','akun_asal_siap')
+          'riwayat_pembayaran','ada_item','semua_terutang','periode_terbuka','akun_asal_siap','ada_terutang')
     result=dict(zip(keys,row,strict=True))
+    result['campuran_siap']=mixed.installed(conn)
+    result['item_kas']={}
+    if result['campuran_siap'] and not result['semua_terutang']:
+        cash=conn.execute("SELECT urutan,penerima_id,nama_penerima,akun_lawan,jumlah FROM lajur.item_dokumen_biaya WHERE dokumen_id=%s AND mode_bayar='langsung' ORDER BY urutan",(ident,)).fetchall()
+        result['item_kas']={number:dict(penerima=person,nama=name,rekening=account,bruto=amount) for number,person,name,account,amount in cash}
+    result['jumlah_item']=conn.execute('SELECT count(*) FROM lajur.item_dokumen_biaya WHERE dokumen_id=%s',(ident,)).fetchone()[0] if result['item_kas'] else 0
     if not result['jurnal']:reason='Dokumen belum diposting.'
     elif result['pengganti']:reason='Versi ini sudah diganti. Buka versi terbaru untuk melanjutkan.'
-    elif not result['ada_item'] or not result['semua_terutang']:reason='Ubah belum mendukung biaya tunai atau campuran.'
+    elif not result['ada_item'] or not result['ada_terutang']:reason='Ubah belum mendukung biaya yang seluruhnya dibayar langsung.'
+    elif not result['semua_terutang'] and not result['campuran_siap']:reason='Ubah belum mendukung biaya tunai atau campuran.'
     elif result['riwayat_pembayaran']:reason='Ada riwayat pembayaran. Ubah belum mendukung pembayaran sebagian, lunas, atau pembayaran yang pernah dibalik.'
     elif not result['periode_terbuka']:reason='Periode tanggal asal tidak terbuka. Tanggal tidak dapat dipindahkan melalui Ubah ini.'
     elif not result['akun_asal_siap']:reason='Akun jurnal asal tidak lagi aktif atau dapat diposting. Koreksi belum dapat dilakukan.'
