@@ -116,6 +116,8 @@ def _hidden(key, value):
 
 def _ui(request, session, ident, revision, key, values, choices=None, *, focus=None, error='', q='', preview='', payment_ui=None):
     enabled = choices is not None
+    preview, detail_marker, detail_content = preview.partition('<details>')
+    preview_details = detail_marker + detail_content
     payment_ui = payment_ui or pembayaran_ui(None, values.get('items') or [{}])
     alert = f'<p role="alert" tabindex="-1" autofocus>{escape(error)}</p>' if error else ''
     return ('<style>.biaya-editor fieldset{min-width:0}.biaya-editor .biaya-form-fields{border:0;padding:0;margin:0}'
@@ -147,6 +149,7 @@ def _ui(request, session, ident, revision, key, values, choices=None, *, focus=N
               '<button type="submit" name="aksi" value="simpan_langsung" data-save-direct>Simpan Biaya</button>'
               '<button type="submit" class="secondary" name="aksi" value="simpan" formnovalidate>Simpan draf</button>'
               '<a class="cancel" href="/biaya">Batal</a>'
+              '<div data-inline-details>' + preview_details + '</div>'
               '<p class="muted">Simpan Biaya mencatat beban, rekening dan utang. Tidak memindahkan uang di bank.</p>'
               '</aside></div></fieldset></form>'
             + (f'<p><a href="{URL}/{ident}/posting">Periksa dan posting draf tersimpan</a></p>' if enabled and revision else '') + FORM_BEHAVIOR)

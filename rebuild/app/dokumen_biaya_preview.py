@@ -77,7 +77,7 @@ def ringkasan(preview, labels, *, saved=False):
     cards = ''.join(f'<div><dt>{title}</dt><dd>{rupiah(value)}</dd></div>' for title,value in (
         ('Total bruto',preview.total),('Dibayar langsung',preview.dibayar),('Utang baru',preview.terutang),
         ('PPN seluruh item',sum(item.ppn for item in preview.items))))
-    state = 'Versi draf tersimpan' if saved else 'Perkiraan saat Periksa isian terakhir · belum disimpan'
+    state = 'Versi draf tersimpan' if saved else 'Perkiraan biaya · belum disimpan'
     marker = '' if saved else ' data-review-unsaved'
     return (STYLES+'<section class="panel expense-review"'+marker+' aria-labelledby="review-heading">'
         f'<h2 id="review-heading">Ringkasan dampak Biaya</h2><p>{state}</p>'

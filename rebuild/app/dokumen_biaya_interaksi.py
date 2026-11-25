@@ -27,8 +27,8 @@ FORM_BEHAVIOR = r'''<style>
   let seq=0,timer=null,controller=null,submitting=false,validBody=null,observedBody=null;
   const body=()=>{const data=new URLSearchParams(new FormData(form));data.set('aksi','periksa');data.delete('ui_pembayaran');data.delete('q');return data.toString();};
   const write=()=>{context.value=JSON.stringify(ui);};
-  const retry=form.querySelector('[data-preview-retry]');
-  const mark=message=>{retry.hidden=true;summary.replaceChildren(form.querySelector('[data-preview-placeholder]').content.cloneNode(true));status.textContent=message;save.disabled=true;validBody=null;};
+  const retry=form.querySelector('[data-preview-retry]'),details=form.querySelector('[data-inline-details]');
+  const mark=message=>{retry.hidden=true;details.replaceChildren();summary.replaceChildren(form.querySelector('[data-preview-placeholder]').content.cloneNode(true));status.textContent=message;save.disabled=true;validBody=null;};
   const invalidate=(force=false)=>{
    const current=body();if(!force&&current===observedBody)return;observedBody=current;
    seq++;clearTimeout(timer);controller?.abort();mark('Ringkasan sedang dihitung…');timer=setTimeout(preview,300);
@@ -77,7 +77,9 @@ FORM_BEHAVIOR = r'''<style>
     if(own!==seq||!form.isConnected||submitting||body()!==sent)return;
     if(data.company!==company){mark('Perusahaan tidak sesuai. Buka kembali Biaya sebelum melanjutkan.');return;}
     if(response.ok&&data.state==='valid'){
-     summary.innerHTML=data.html;status.textContent='Ringkasan sesuai isian saat ini.';validBody=sent;save.disabled=false;
+     summary.innerHTML=data.html;details.replaceChildren();
+     const breakdown=summary.querySelector(':scope > details');if(breakdown)details.append(breakdown);
+     status.textContent='Ringkasan sesuai isian saat ini.';validBody=sent;save.disabled=false;
     }else{mark(data.message||'Periksa isian. Ringkasan belum tersedia.');}
    }catch(error){if(error.name==='AbortError'||own!==seq||submitting)return;mark('Ringkasan belum dapat dimuat. Coba hitung lagi.');retry.hidden=false;}
   }
