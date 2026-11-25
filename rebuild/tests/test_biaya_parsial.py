@@ -1,8 +1,11 @@
 """UI boundaries complement the independent PostgreSQL payment-history oracle."""
 from datetime import date
+from pathlib import Path
+import sys
 from types import SimpleNamespace
 from uuid import uuid4
 import unittest
+sys.path.insert(0,str(Path(__file__).resolve().parents[1]))
 from app.dokumen_biaya import DokumenTidakValid
 from app.dokumen_biaya_koreksi_web import _locked,_cash_preview
 from app.dokumen_biaya_form import form_workspace

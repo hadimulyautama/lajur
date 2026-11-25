@@ -393,3 +393,14 @@ Rancangan yang dapat ditinjau: pertahankan job regresi0013; tambahkan job upgrad
 Manifest CI wajib memverifikasi ID service, image digest, port loopback, run/attempt dan SHA checkout; tolak host bind dan verifikasi anonymous volume milik service bila ada. Jangan menyamarkan runner sebagai adapter lokal15438/15439, memakai pointer `/private/tmp` Mac, mengimpor modul tes yang menulis saat impor, atau menjalankan renderer `--apply` ke Railway. Restore membandingkan `last_value` dan `is_called`; old-app memerlukan checkout SHA lama tersendiri. Source guard, compatibility, replay, race, rollback, browser dan restore tetap bagian gerbang. Full CI tetap hanya atas perintah khusus pengguna untuk run exact SHA.
 
 Review terminal dokumentasi oleh `scrum_checkpoint`: empat diff dokumen dan dua laporan QA dibaca sendiri; klaim17CF2/5baca-saja4ee, reuse source, batas hosted/full CI, cleanup dan arsip final yang belum direstore konsisten. Review ini tidak menjalankan tes atau mengubah remote.
+
+
+### Publikasi kandidat dan koreksi entrypoint unit
+
+Push atomik pertama berhasil: cabang dependensi `fitur/riwayat-biaya-lanjutan-nov25` exact `5367e693aaabc5a8b0e9399a5e1a1fba38806c6f`, kandidat parsial `fitur/koreksi-biaya-parsial-nov25` exact `42323821f9620086349c125daf7edfa06091d183`. Kedua ref diverifikasi lewat remote; worktree bersih setelah commit checkpoint. PR draf bertumpuk [#19](https://github.com/hadimulyautama/lajur/pull/19) dibuka tanpa mengubah main atau PR18.
+
+Run terarah otomatis [45628814653](https://github.com/hadimulyautama/lajur/actions/runs/45628814653) pada4232382 terminal FAILURE: unit parsial gagal sebelum assertion dengan `ModuleNotFoundError: app`. Runner memanggil script langsung dan tidak menyediakan PYTHONPATH; dua unit sebelumnya lulus. Ini bukan kegagalan posting dan bukan CI penuh. Tidak melakukan rerun head merah yang sama.
+
+Perbaikan terbatas pada bootstrap impor `test_biaya_parsial.py` dan `test_biaya_campuran.py`: resolve direktori rebuild lalu tambahkan ke sys.path sebelum impor app, mengikuti unit existing. Tidak mengubah assertion, runner/workflow, aplikasi, SQL atau data. Masing-masing4tes lulus dari repo dan dari `/private/tmp` dengan PYTHONPATH dihapus; hasil remote head baru harus dibaca setelah push. Bukti QA aplikasi4ee tetap digunakan sesuai kesamaan source, bukan dianggap menjalankan ulang keuangan.
+
+Readback Railway sesudah push pertama tetap deployment `4e09f6a6-bec1-4b4d-b134-7d461f8c563b`, SUCCESS, source `fix/tabel-utang-hp-nov25`/`e2c476f499faad14c9c1a9d052df324d869cd703`. Belum ada deploy kandidat, migrasi hosted atau uji setelah login. Full CI dan persiapan portable0014–0016 masih tertunda; targeted hijau sekalipun tidak menghapus gerbang itu.
