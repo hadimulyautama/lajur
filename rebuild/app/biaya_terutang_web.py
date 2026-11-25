@@ -40,6 +40,8 @@ STYLES = """<style>
 .ap .alert{border-left:4px solid #995500;background:#fff5e9;color:#583914;padding:12px 16px}
 .ap .hint,.ap small{color:#435c4f}.ap dt,.ap small{font-size:13px}
 .ap .facts{display:grid;grid-template-columns:repeat(auto-fit,minmax(140px,1fr));gap:14px;margin:0}
+.ap .ap-overview .facts{grid-template-columns:repeat(auto-fit,minmax(min(100%,240px),1fr))}
+.ap .ap-overview dd{white-space:nowrap;overflow-wrap:normal;font-variant-numeric:tabular-nums}
 .ap dd{margin:3px 0 0;font-weight:650;overflow-wrap:anywhere}.ap fieldset{border:0;margin:0;padding:0;min-width:0}
 .ap input:not([type=hidden]),.ap select{font-size:16px}.ap .panel{overflow-wrap:anywhere}
 .ap details>summary{cursor:pointer;font-weight:700;color:#25573f;padding:12px 0}
@@ -339,7 +341,7 @@ def report_content(result, value, page):
     def section(label, cols, rows, message, variant=''):
         return (f'<section class="panel {variant}">' + table(label, cols, rows or (empty_row(len(cols), message)
                                                                        if result is not None else '')) + '</section>')
-    overview = '<section class="panel">' + facts([('Tanggal laporan', value), ('Total utang pemasok', cash(data.get('total_sisa')))]) + '</section>'
+    overview = '<section class="panel ap-overview">' + facts([('Tanggal laporan', value), ('Total utang pemasok', cash(data.get('total_sisa')))]) + '</section>'
     return wrap(overview + section('Umur utang', ('Kelompok jatuh tempo', 'Sisa utang'), ages, 'Belum ada saldo.', 'ap-summary')
                 + section('Saldo per pemasok', ('Pemasok', 'Sisa utang'), suppliers, 'Tidak ada saldo pemasok.', 'ap-summary')
                 + section('Saldo per dokumen', ('Dokumen', 'Pemasok', 'Tanggal biaya', 'Jatuh tempo', 'Nilai', 'Dibayar', 'Sisa utang', 'Umur utang'),
