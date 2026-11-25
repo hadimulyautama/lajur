@@ -10,7 +10,7 @@ from urllib.parse import urlencode
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 from app.dokumen_biaya import DokumenTidakValid, PPNPembelian, ReferensiBiaya, pratinjau
 
-from app.dokumen_biaya_form import baca_form, form_workspace
+from app.dokumen_biaya_form import baca_form, form_workspace, susun_item
 
 ANGKUT, MAKAN, SUPPLIER, PAJAK = (UUID(int=x) for x in range(1, 5))
 
@@ -114,6 +114,29 @@ class DokumenBiayaTests(unittest.TestCase):
         self.assertIn('value="1130" selected', markup)
         self.assertIn('shift malam, makan', markup)
 
+
+    def test_reorder_draft_inputs_never_duplicate_money(self):
+        first = item(tag=['truk'])
+        second = item(MAKAN, akun_kas='1130')
+        source = dokumen(first, second)
+        changed, focus = susun_item(source, 'salin:1')
+        self.assertEqual(focus, 2)
+        self.assertEqual(changed['items'][2], second)
+        self.assertEqual(changed['items'][1]['penerima'], first['penerima'])
+        self.assertNotIn('jumlah', changed['items'][1])
+        self.assertNotIn('uraian', changed['items'][1])
+        self.assertEqual(len(source['items']), 2)
+        self.assertIn('autofocus', form_workspace(changed, {}, focus=focus))
+        removed, focus = susun_item(changed, 'hapus:2')
+        self.assertEqual(removed, source)
+        self.assertEqual(focus, 2)
+        added, focus = susun_item(removed, 'tambah')
+        self.assertEqual((added['items'][-1], focus), ({}, 3))
+        with self.assertRaises(DokumenTidakValid):
+            susun_item(dokumen(first), 'hapus:1')
+        with self.assertRaises(DokumenTidakValid):
+            susun_item(dokumen(*([first] * 40)), 'tambah')
+
     def test_form_decoder_keeps_rows_separate_and_rejects_duplicates(self):
         pairs = [('nomor','X1'), ('tanggal','2026-01-15'), ('referensi','R'),
                  ('csrf','X'),('company','C'),('request_key','K'),('revisi','0')]
@@ -125,6 +148,9 @@ class DokumenBiayaTests(unittest.TestCase):
         decoded, context = baca_form(raw)
         self.assertEqual(decoded['items'], rows)
         self.assertEqual(context['company'], 'C')
+        self.assertEqual(baca_form(raw + b'&aksi=salin%3A2')[1]['aksi'], 'salin:2')
+        with self.assertRaisesRegex(DokumenTidakValid, 'Tindakan'):
+            baca_form(raw + b'&aksi=posting')
         with self.assertRaisesRegex(DokumenTidakValid, 'dua kali'):
             baca_form(raw + b'&nomor=Y')
         with self.assertRaisesRegex(DokumenTidakValid, 'urutan'):
