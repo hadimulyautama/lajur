@@ -33,6 +33,8 @@ jobs:
         run: '"$RUNNER_TEMP/lajur-ci/bin/python" -B rebuild/tests/test_shell_stream.py'
       - name: Verify cash view and release flag
         run: '"$RUNNER_TEMP/lajur-ci/bin/python" -B rebuild/tests/test_kas_bank.py'
+      - name: Verify multi-item expense form and accounting preview
+        run: '"$RUNNER_TEMP/lajur-ci/bin/python" -B rebuild/tests/test_dokumen_biaya.py'
       - name: Enable synthetic TLS on disposable PostgreSQL
         env:
           PG_CONTAINER: ${{ job.services.postgres.id }}
@@ -110,6 +112,34 @@ jobs:
           test -x "$CHROME_BIN"
           "$RUNNER_TEMP/lajur-ci/bin/python" -B -m unittest discover -s rebuild/tests -p 'test_biaya_terutang*.py'
           sh rebuild/tests/katalog_restore.sh biaya_terutang
+      - name: Verify multi-item expense drafts on disposable PostgreSQL
+        env:
+          PG_CONTAINER: ${{ job.services.postgres.id }}
+          LAJUR_CI_FIXTURE: synthetic-only
+          LAJUR_CI_PG_PASSWORD: ci-only-${{ github.run_id }}-${{ github.run_attempt }}
+          LAJUR_CI_CA: ${{ runner.temp }}/lajur-ci-ca.pem
+          PYTHONPATH: rebuild
+        run: |
+          test "$GITHUB_ACTIONS" = true && test "$LAJUR_CI_FIXTURE" = synthetic-only
+          python3 -B rebuild/tools/migrasi_dokumen_biaya.py --sql > "$RUNNER_TEMP/expense.sql"
+          for pass in 1 2; do
+            docker exec -i --user postgres "$PG_CONTAINER" psql -X -qAtw -v ON_ERROR_STOP=1 -U postgres -h /var/run/postgresql -d postgres < "$RUNNER_TEMP/expense.sql"
+          done
+          "$RUNNER_TEMP/lajur-ci/bin/python" -B rebuild/tests/dokumen_biaya_pg.py
+          export CHROME_BIN="$(command -v google-chrome)"
+          test -x "$CHROME_BIN"
+          "$RUNNER_TEMP/lajur-ci/bin/python" -B rebuild/tests/dokumen_biaya_post_pg.py
+          db() { docker exec -i --user postgres "$PG_CONTAINER" "$@"; }
+          db pg_dump -w -U postgres -Fc -d postgres > "$RUNNER_TEMP/expense-fixture.dump"
+          db createdb -U postgres -T template0 expense_fixture_restore
+          db pg_restore -w -U postgres --exit-on-error --single-transaction -d expense_fixture_restore < "$RUNNER_TEMP/expense-fixture.dump"
+          snap="SELECT count(*),md5(coalesce(string_agg(row_to_json(x)::text,'|' ORDER BY row_to_json(x)::text),'')) FROM"
+          for table in draf_dokumen_biaya posting_dokumen_biaya item_dokumen_biaya pembayaran_item_biaya jurnal baris_jurnal; do
+            left=$(printf '%s lajur.%s x;\n' "$snap" "$table" | db psql -X -qAtw -v ON_ERROR_STOP=1 -U postgres -d postgres)
+            right=$(printf '%s lajur.%s x;\n' "$snap" "$table" | db psql -X -qAtw -v ON_ERROR_STOP=1 -U postgres -d expense_fixture_restore)
+            test "$left" = "$right"
+          done
+          echo 'PASS restored expense documents, payments and canonical journals match'
       - name: Verify pinned PostgreSQL launcher using disposable bind mount
         run: |
           mkdir -m 700 "$RUNNER_TEMP/lajur-pg-volume"

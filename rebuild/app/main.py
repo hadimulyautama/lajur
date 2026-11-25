@@ -3,7 +3,7 @@ import os
 import psycopg
 from fastapi import FastAPI
 from fastapi.responses import PlainTextResponse, RedirectResponse
-from . import biaya_terutang, kontak, pajak, produk
+from . import biaya_terutang, dokumen_biaya_gate, kontak, pajak, produk
 from .biaya_terutang_web import router as biaya_terutang_router
 from .pajak_web import router as pajak_router
 from .kontak_web import router as kontak_router
@@ -19,6 +19,9 @@ app.include_router(kontak_router)
 app.include_router(produk_router)
 app.include_router(pajak_router)
 app.include_router(biaya_terutang_router)
+if dokumen_biaya_gate.enabled():
+    from .dokumen_biaya_draf_web import router as dokumen_router
+    app.include_router(dokumen_router)
 
 
 @app.middleware('http')
@@ -52,6 +55,9 @@ def health():
         with psycopg.connect(host=config.host, dbname=config.nama, user=config.pengguna,
                              password=config.sandi, sslmode='verify-full', sslrootcert=config.ca,
                              connect_timeout=3) as connection:
+            if dokumen_biaya_gate.configured() and (
+                    not dokumen_biaya_gate.enabled() or not dokumen_biaya_gate.ready(connection)):
+                raise ValueError('Modul dokumen Biaya belum siap.')
             if os.environ.get('LAJUR_BIAYA_TERUTANG_ENABLED') == '1':
                 if not biaya_terutang.enabled() or not biaya_terutang.ready(connection):
                     raise ValueError('Modul Biaya Terutang belum siap.')
