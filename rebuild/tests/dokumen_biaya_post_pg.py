@@ -178,3 +178,29 @@ with settings(), real(**base,autocommit=True) as admin, limited('a') as a, limit
     rejected(post,a,stale,uuid4(),allowed=('22023',))
     assert taxes()==before_change and ledger_snapshot(admin)==ledger_before_stale
     print('PASS synthetic purchase VAT inclusive/exclusive, explicit expense/input posting, immutable tax version and stale-version rejection')
+
+    # New process config should mount the feature only when all flags are present.
+    from importlib import reload
+    from unittest.mock import patch
+    import os
+    import app.main as main_module
+    from fastapi.testclient import TestClient
+    from kontak_pg import origin
+    with patch.dict(os.environ,{'LAJUR_DOKUMEN_BIAYA_ENABLED':'1'}):
+        new_app=reload(main_module).app
+        smoke=TestClient(new_app,base_url=origin)
+        expect(smoke.get('/health'),200)
+        expect(smoke.get('/login'),200)
+        expect(smoke.get('/biaya/dokumen/baru',follow_redirects=False),401)
+        # Migrate session through a fresh login; no credentials from hosted Beta.
+        expect(smoke.get('/login'),200)
+        signed=submit(smoke,'/login',{'email':'admin-a@contoh.invalid','password':'synthetic-only-login-a-444',
+              'csrf':smoke.cookies['lajur_login_csrf']})
+        expect(signed,303)
+        menu=expect(smoke.get('/biaya'),200)
+        assert '/biaya/dokumen/baru' in menu.text and 'Saldo utang per item' in menu.text
+        expect(smoke.get('/biaya/baru',follow_redirects=False),303)
+        assert 'PPN' in expect(smoke.get(f'/biaya/dokumen/{taxable}'),200).text
+        report=expect(smoke.get('/biaya/dokumen/laporan?sampai=2026-06-24'),200)
+        assert 'Rp81.000,00' in report.text and 'Rp111.000,00' in report.text
+        print('PASS feature-enabled startup, health, protected routes, expense list and published-style report')

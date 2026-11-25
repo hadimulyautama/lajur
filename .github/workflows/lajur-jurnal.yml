@@ -121,11 +121,10 @@ jobs:
           PYTHONPATH: rebuild
         run: |
           test "$GITHUB_ACTIONS" = true && test "$LAJUR_CI_FIXTURE" = synthetic-only
-          {
-            printf '%s\n' 'BEGIN;' 'SET LOCAL ROLE lajur_pilot_owner;' 'SET LOCAL search_path=pg_catalog;'
-            cat rebuild/migrations/0008_draf_dokumen_biaya.sql rebuild/migrations/0009_posting_dokumen_biaya.sql rebuild/migrations/0010_pelunasan_item_biaya.sql
-            printf '%s\n' 'COMMIT;'
-          } | docker exec -i --user postgres "$PG_CONTAINER" psql -X -qAtw -v ON_ERROR_STOP=1 -U postgres -h /var/run/postgresql -d postgres
+          python3 -B rebuild/tools/migrasi_dokumen_biaya.py --sql > "$RUNNER_TEMP/expense.sql"
+          for pass in 1 2; do
+            docker exec -i --user postgres "$PG_CONTAINER" psql -X -qAtw -v ON_ERROR_STOP=1 -U postgres -h /var/run/postgresql -d postgres < "$RUNNER_TEMP/expense.sql"
+          done
           "$RUNNER_TEMP/lajur-ci/bin/python" -B rebuild/tests/dokumen_biaya_pg.py
           "$RUNNER_TEMP/lajur-ci/bin/python" -B rebuild/tests/dokumen_biaya_post_pg.py
       - name: Verify pinned PostgreSQL launcher using disposable bind mount

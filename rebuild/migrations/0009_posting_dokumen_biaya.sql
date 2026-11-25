@@ -204,7 +204,7 @@ BEGIN
         UNION ALL
         SELECT i.akun_pajak AS akun,i.ppn AS nilai FROM item_buku i WHERE i.akun_pajak IS NOT NULL AND i.ppn>0
     ), gabung AS (
-        SELECT p.akun, sum(p.nilai) AS debit, 0::numeric AS kredit FROM posisi_debit p GROUP BY p.akun
+        SELECT debit_item.akun, sum(debit_item.nilai) AS debit, 0::numeric AS kredit FROM posisi_debit debit_item GROUP BY debit_item.akun
         UNION ALL
         SELECT i.akun_lawan AS akun, 0::numeric AS debit, sum(i.jumlah) AS kredit FROM item_buku i GROUP BY i.akun_lawan
     )

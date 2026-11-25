@@ -25,6 +25,50 @@ def _ref(request):
     return session
 
 
+
+def daftar_dokumen(request, session, q='', page=1):
+    if not 1<=page<=100000 or len(q)>100 or '\x00' in q:
+        raise HTTPException(422,'Pencarian atau halaman biaya tidak valid.')
+    columns = ('Nomor','Tanggal','Referensi','Item','Total diposting','Status')
+    headers = ''.join(f'<th scope="col">{v}</th>' for v in columns)
+    fixed = (f'<p class="subtitle">Biaya langsung dan terutang dalam satu dokumen.</p>'
+             f'<p><a class="action" href="{URL}/baru">Tambah biaya</a> · '
+             f'<a href="{URL}/laporan">Saldo utang per item</a> · '
+             '<a href="/biaya-terutang">Biaya terutang lama</a></p>'
+             '<form method="get" action="/biaya"><label>Cari nomor atau referensi'
+             f'<input type="search" name="q" maxlength="100" value="{escape(q,quote=True)}"></label>'
+             '<button>Cari</button></form>')
+    def table(rows=None):
+        body = ''
+        for ident,number,day,ref,count,total,is_posted in (rows or [])[:100]:
+            values = (day.isoformat(),ref,count,kas_bank.rupiah(total) if is_posted else '—',
+                      'Diposting' if is_posted else 'Draf')
+            body += (f'<tr><td><a href="{URL}/{ident}">{escape(number)}</a></td>'
+                     + ''.join(f'<td>{escape(str(v))}</td>' for v in values) + '</tr>')
+        if rows==[]:
+            note = 'Tidak ada hasil yang cocok.' if q or page>1 else 'Belum ada dokumen biaya.'
+            body = f'<tr><td colspan="6">{note}</td></tr>'
+        return (f'<section class="panel"><div class="table-wrap" tabindex="0" aria-label="Dokumen biaya">'
+                f'<table><thead><tr>{headers}</tr></thead><tbody>{body}</tbody></table></div></section>')
+    def load():
+        from .produk_web import navigate
+        with web._principal(session,read_snapshot=True) as conn:
+            rows = conn.execute("""WITH daftar AS (
+                SELECT d.perusahaan_id,d.id,d.nomor,d.tanggal,d.referensi,jsonb_array_length(d.item) AS n
+                FROM lajur.draf_dokumen_biaya d WHERE strpos(lower(d.nomor),lower(%s))>0
+                     OR strpos(lower(d.referensi),lower(%s))>0
+                ORDER BY d.tanggal DESC,d.id LIMIT 101 OFFSET %s
+            )
+            SELECT d.id,d.nomor,d.tanggal,d.referensi,d.n,
+                coalesce((SELECT sum(i.jumlah) FROM lajur.item_dokumen_biaya i
+                    WHERE (i.perusahaan_id,i.dokumen_id)=(d.perusahaan_id,d.id)),0),
+                p.jurnal_id IS NOT NULL FROM daftar d LEFT JOIN lajur.posting_dokumen_biaya p
+                    ON (p.perusahaan_id,p.id)=(d.perusahaan_id,d.id)
+                ORDER BY d.tanggal DESC,d.id""",(q,q,(page-1)*100)).fetchall()
+        return table(rows)+navigate('/biaya',page,len(rows)>100,{'q':q})
+    return web._stream_page('Biaya',session,request,load,table(),fixed=fixed)
+
+
 def _draft(conn, ident):
     return conn.execute('''SELECT d.nomor,d.tanggal,d.referensi,d.item,d.revisi,p.jurnal_id
                            FROM lajur.draf_dokumen_biaya d LEFT JOIN lajur.posting_dokumen_biaya p

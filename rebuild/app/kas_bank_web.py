@@ -5,7 +5,7 @@ from uuid import UUID, uuid4
 from fastapi import APIRouter, Form, HTTPException, Request
 from fastapi.responses import RedirectResponse
 
-from . import biaya_nav, biaya_terutang, kas_bank, web
+from . import biaya_nav, biaya_terutang, dokumen_biaya_gate, kas_bank, web
 from .jurnal import JurnalTidakValid
 
 router = APIRouter()
@@ -89,6 +89,9 @@ def _form(session, csrf, key, pilihan=None, values=None, error=''):
 @router.get(biaya_nav.HOME)
 def biaya_home(request: Request, q: str = '', page: int = 1):
     session = _session(request)
+    if dokumen_biaya_gate.enabled():
+        from .dokumen_biaya_draf_web import daftar_dokumen
+        return daftar_dokumen(request,session,q,page)
     if biaya_terutang.enabled():
         from .biaya_terutang_web import _daftar
         return _daftar(request, q, page, path=biaya_nav.HOME, session=session)
@@ -102,6 +105,8 @@ def biaya_home(request: Request, q: str = '', page: int = 1):
 @router.get('/kas-bank/biaya')
 def biaya_form(request: Request):
     session = _session(request)
+    if request.url.path == biaya_nav.NEW and dokumen_biaya_gate.enabled():
+        return RedirectResponse('/biaya/dokumen/baru',status_code=303)
     key, csrf = uuid4(), request.cookies.get('lajur_csrf', '')
     def load():
         with web._principal(session) as connection:
