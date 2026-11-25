@@ -1,4 +1,5 @@
 """Formulir biaya multibaris: perubahan hanya tersimpan melalui aksi Simpan draf."""
+import json
 from html import escape
 import re
 from urllib.parse import parse_qsl
@@ -10,7 +11,7 @@ ROW_FIELD = re.compile(r'item\[([1-9][0-9]{0,2})\]\[([a-z_]{1,20})\]')
 DOC_FIELDS = {'nomor', 'tanggal', 'referensi'}
 CONTEXT_FIELDS = {'csrf', 'company', 'request_key', 'revisi'}
 ROW_ACTION = re.compile(r'(salin|hapus):([1-9][0-9]?)')
-COPY_FIELDS = {'penerima', 'akun_beban', 'akun_kas', 'mode_bayar', 'mode_pajak', 'versi_pajak', 'kredit_ppn', 'tag'}
+COPY_FIELDS = {'penerima', 'akun_beban', 'akun_kas', 'mode_bayar', 'jatuh_tempo', 'mode_pajak', 'versi_pajak', 'kredit_ppn', 'tag'}
 
 
 def baca_form(body: bytes):
@@ -18,7 +19,7 @@ def baca_form(body: bytes):
         raise DokumenTidakValid('Formulir biaya terlalu besar.')
     try:
         pairs = parse_qsl(body.decode('ascii'), keep_blank_values=True, strict_parsing=True,
-                          errors='strict', max_num_fields=MAX_ITEM * len(FIELDS | OPTIONAL_FIELDS) + 9)
+                          errors='strict', max_num_fields=MAX_ITEM * len(FIELDS | OPTIONAL_FIELDS) + 10)
     except (ValueError, UnicodeError):
         raise DokumenTidakValid('Format formulir biaya tidak valid.') from None
     if len({key for key, _ in pairs}) != len(pairs):
@@ -27,7 +28,7 @@ def baca_form(body: bytes):
     for key, value in pairs:
         if key in DOC_FIELDS:
             values[key] = value
-        elif key in CONTEXT_FIELDS or key in ('aksi', 'q'):
+        elif key in CONTEXT_FIELDS or key in ('aksi', 'q', 'ui_pembayaran'):
             context[key] = value
         else:
             matched = ROW_FIELD.fullmatch(key)
@@ -41,7 +42,7 @@ def baca_form(body: bytes):
     values['items'] = [dict(rows[i], tag=[tag.strip() for tag in rows[i]['tag'].split(',') if tag.strip()])
                        for i in sorted(rows)]
     action = context.get('aksi', '')
-    if action not in ('', 'tambah', 'periksa', 'simpan', 'cari') and not ROW_ACTION.fullmatch(action):
+    if action not in ('', 'tambah', 'periksa', 'simpan', 'simpan_langsung', 'cari') and not ROW_ACTION.fullmatch(action):
         raise DokumenTidakValid('Tindakan formulir biaya tidak valid.')
     return values, context
 
@@ -68,6 +69,44 @@ def susun_item(values, action):
     if 'tag' in copied:
         copied['tag'] = list(copied['tag'])
     return dict(values, items=[*rows[:i+1], copied, *rows[i+1:]]), i + 2
+
+
+def pembayaran_ui(raw, rows):
+    """Untrusted UI hints never change the canonical financial item fields."""
+    default = all(row.get('mode_bayar') == 'terutang' for row in rows)
+    fallback = {'later': default, 'rows': [dict(custom=row.get('mode_bayar', 'langsung') != ('terutang' if default else 'langsung'),
+                    cash=row.get('akun_kas', ''), due=row.get('jatuh_tempo', '')) for row in rows]}
+    try:
+        if not isinstance(raw, str) or len(raw) > 12000:
+            return fallback
+        data = json.loads(raw)
+        if set(data) != {'later', 'rows'} or type(data['later']) is not bool or len(data['rows']) != len(rows):
+            return fallback
+        for meta in data['rows']:
+            if set(meta) != {'custom', 'cash', 'due'} or type(meta['custom']) is not bool:
+                return fallback
+            if any(not isinstance(meta[k], str) or len(meta[k]) > 64 or any(ord(c) < 32 for c in meta[k]) for k in ('cash', 'due')):
+                return fallback
+        for row, meta in zip(rows,data['rows'],strict=True):
+            if row.get('mode_bayar','langsung') != ('terutang' if data['later'] else 'langsung'):
+                meta['custom'] = True
+        return data
+    except (ValueError, TypeError, KeyError):
+        return fallback
+
+
+def susun_pembayaran(ui, action, old_rows):
+    rows = [dict(row) for row in ui['rows']]
+    matched = ROW_ACTION.fullmatch(action)
+    if action == 'tambah':
+        rows.append(dict(custom=False, cash='', due=''))
+    elif matched:
+        i = int(matched[2]) - 1
+        if matched[1] == 'hapus':
+            rows.pop(i)
+        else:
+            rows.insert(i + 1, dict(rows[i]))
+    return dict(ui, rows=rows)
 
 
 def _text(value):
@@ -108,6 +147,7 @@ def rincian_item(index, row, pilihan, *, count, focus, scope='form'):
             + input_('uraian', 'Uraian', ' maxlength="420" required' + active)
             + select_('akun_beban', 'Akun beban', [('', 'Pilih akun beban'), *pilihan.get('akun_beban', [])])
             + input_('jumlah', 'Jumlah (Rp)', ' inputmode="decimal" maxlength="16" required')
+            + '<label class="biaya-js-only" hidden><input type="checkbox" data-item-custom>Atur pembayaran khusus item ini</label>'
             + select_('mode_bayar', 'Cara bayar item', [('langsung', 'Bayar sekarang'), ('terutang', 'Bayar nanti')])
             + select_('akun_kas', 'Rekening pembayaran item', [('', 'Pilih rekening'), *pilihan.get('akun_kas', [])])
             + input_('jatuh_tempo', 'Jatuh tempo (bayar nanti)', ' type="date"')
@@ -134,27 +174,4 @@ def form_workspace(values, pilihan, *, focus=None, scope='form'):
             + '</section>')
 
 
-FORM_BEHAVIOR = """<style>.biaya-editor [hidden]{display:none!important}.biaya-editor .form-grid>*{min-width:0}</style><script>
-(()=>{
-  const preview=document.querySelector('[data-review-unsaved]');
-  if(preview){
-    const stale=()=>{preview.innerHTML='<h2 id="review-heading">Ringkasan perlu dihitung ulang</h2><p>Isian telah berubah. Klik Periksa isian untuk menghitung kembali. Belum ada perubahan yang disimpan.</p>';};
-    document.querySelectorAll('.biaya-editor').forEach(form=>{form.addEventListener('input',stale);form.addEventListener('change',stale);});
-  }
-  document.querySelectorAll('.biaya-editor .biaya-item').forEach(row=>{
-    const control=name=>row.querySelector('[name$="['+name+']"]');
-    const show=(name,relevant)=>{
-      const input=control(name);if(!input)return;
-      const field=input.closest('.biaya-field')||input.closest('label');
-      field.hidden=!relevant&&!input.value;
-    };
-    const update=()=>{
-      const cash=control('mode_bayar').value==='langsung';
-      const tax=control('mode_pajak').value!=='tanpa_pajak';
-      show('akun_kas',cash);show('jatuh_tempo',!cash);
-      show('versi_pajak',tax);show('kredit_ppn',tax);
-    };
-    row.addEventListener('change',update);update();
-  });
-})();
-</script>"""
+from .dokumen_biaya_interaksi import FORM_BEHAVIOR

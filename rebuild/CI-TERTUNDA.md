@@ -59,3 +59,12 @@ Sebelum memperbarui status: catat SHA remote/lokal, run ID, cakupan aktual, bukt
 Review lokal selesai: 7 unit kebijakan dan 9 probe guard/agregat lulus; 15 langkah, urutan, service dan pin suite lama terpelihara. SRE/AppSec/QA menyetujui source terbaru setelah cakupan startup, Dockerfile, konfigurasi Railway, migrator, launcher dan restore diperbaiki. Python yang belum mempunyai kelompok unit hanya diperiksa sintaksnya, tanpa import/eksekusi, serta tetap ditandai memerlukan review integrasi.
 
 Workflow lama telah nonaktif. Publikasi file manual ke `main` belum terlaksana pada checkpoint ini: auto-review meminta izin spesifik penulisan ke branch default. File tidak ditemukan di `main` pada readback sesudah penolakan. Tidak ada full run baru, push pemicu full, required-check change atau deploy yang dilakukan. Status remote/app dan riwayat merah di atas tidak berubah oleh kelulusan tes kebijakan ini.
+
+
+## Kandidat terpisah Simpan Biaya langsung
+
+Baseline lokal dibekukan pada `186460b6` (aplikasi R4 tetap identik `a808f90`, konfigurasi CI lokal saja). PR #18 remote tetap `048662ee`; tidak ada push, full CI atau deploy. Irisan berikutnya memakai cabang lokal `fitur/simpan-biaya-langsung-nov25`; tidak mengubah cabang kandidat R4.
+
+Preflight pemilik sebelum commit fitur: 19 unit Biaya terarah PASS (13 domain/form, 2 review stream, 4 state/otorisasi baru). PostgreSQL 18.7 sintetis PASS: campuran bruto Rp422.000 = kas Rp222.000 + utang Rp200.000; debit beban Rp411.000 + PPN Masukan Rp11.000; empat baris GL eksak, replay satu jurnal, payload/key conflict dan tenant B; pratinjau/tambah tidak menulis. Posting gagal setelah save membatalkan draf baru, nomor, audit dan perubahan revisi draf existing. `aksi=simpan` lama tetap draf saja; forged company/CSRF tidak menulis. Bukti `evidence/direct-save-targeted-pg.log` di root fixture lokal.
+
+Review backend dan frontend independen menyatakan blocker source tertutup; QA browser independen masih menunggu SHA kandidat. Full CI dan hosted setelah login **BELUM DIUJI** pada irisan ini. Workflow manual lokal hanya ditambah entry tes fitur; tidak dipublikasikan/dispatch. Tidak ada perubahan skema atau data hosted. Rilis masih **TAHAN**.

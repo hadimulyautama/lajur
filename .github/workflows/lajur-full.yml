@@ -77,6 +77,7 @@ jobs:
         run: |
           "$RUNNER_TEMP/lajur-ci/bin/python" -B rebuild/tests/test_dokumen_biaya.py
           "$RUNNER_TEMP/lajur-ci/bin/python" -B rebuild/tests/test_biaya_review_stream.py
+          "$RUNNER_TEMP/lajur-ci/bin/python" -B rebuild/tests/test_biaya_langsung.py
       - name: Enable synthetic TLS on disposable PostgreSQL
         env:
           PG_CONTAINER: ${{ job.services.postgres.id }}
@@ -188,6 +189,7 @@ jobs:
           done
           "$RUNNER_TEMP/lajur-ci/bin/python" -B rebuild/tests/ppn_faktur_jasa_pg.py
           "$RUNNER_TEMP/lajur-ci/bin/python" -B rebuild/tests/biaya_review_pg.py
+          "$RUNNER_TEMP/lajur-ci/bin/python" -B rebuild/tests/biaya_langsung_pg.py
           "$RUNNER_TEMP/lajur-ci/bin/python" -B rebuild/tests/pemulihan_pg.py
           "$RUNNER_TEMP/lajur-ci/bin/python" -B rebuild/tests/faktur_preview_pg.py
           db pg_dump -w -U postgres -Fc -d postgres > "$RUNNER_TEMP/expense-fixture.dump"

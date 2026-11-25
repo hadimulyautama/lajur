@@ -1,4 +1,5 @@
 """Alur Biaya multibaris: draf, peninjauan, posting dan pembayaran eksplisit."""
+import json
 from datetime import date
 from html import escape
 from uuid import UUID, uuid4
@@ -7,11 +8,12 @@ from urllib.parse import parse_qsl
 import psycopg
 from psycopg.types.json import Jsonb
 from fastapi import APIRouter, HTTPException, Request
-from fastapi.responses import RedirectResponse
+from fastapi.responses import RedirectResponse, JSONResponse
 
 from . import biaya_terutang, dokumen_biaya_laporan, dokumen_biaya_preview, kas_bank, koreksi_item_gate, web
 from .dokumen_biaya import DokumenTidakValid
-from .dokumen_biaya_form import FORM_BEHAVIOR, MAX_BODY, ROW_ACTION, baca_form, form_workspace, susun_item
+from .dokumen_biaya_form import FORM_BEHAVIOR, MAX_BODY, ROW_ACTION, baca_form, form_workspace, susun_item, pembayaran_ui, susun_pembayaran
+from .dokumen_biaya_langsung import simpan_dan_posting
 from .jurnal import JurnalTidakValid, nilai_minor
 
 router = APIRouter()
@@ -34,7 +36,7 @@ def daftar_dokumen(request, session, q='', page=1):
     fixed = (f'<p class="subtitle">Biaya langsung dan terutang dalam satu dokumen.</p>'
              f'<p><a class="action" href="{URL}/baru">Tambah biaya</a> · '
              f'<a href="{URL}/laporan">Saldo utang per item</a> · '
-             '<a href="/biaya-terutang">Biaya terutang lama</a></p>'
+             '<a href="/biaya-terutang">Biaya format sebelumnya</a></p>'
              '<form method="get" action="/biaya"><label>Cari nomor atau referensi'
              f'<input type="search" name="q" maxlength="100" value="{escape(q,quote=True)}"></label>'
              '<button>Cari</button></form>')
@@ -112,25 +114,41 @@ def _hidden(key, value):
     return f'<input type="hidden" name="{key}" value="{escape(str(value), quote=True)}">'
 
 
-def _ui(request, session, ident, revision, key, values, choices=None, *, focus=None, error='', q='', preview=''):
+def _ui(request, session, ident, revision, key, values, choices=None, *, focus=None, error='', q='', preview='', payment_ui=None):
     enabled = choices is not None
-    contact_search = (
-        '<label>Cari penerima<input name="q" type="search" maxlength="100" value="' + escape(q, quote=True)
-        + '"></label><button type="submit" name="aksi" value="cari" formnovalidate>Cari penerima</button>')
+    payment_ui = payment_ui or pembayaran_ui(None, values.get('items') or [{}])
     alert = f'<p role="alert" tabindex="-1" autofocus>{escape(error)}</p>' if error else ''
-    return ('<style>.biaya-editor fieldset{min-width:0}.biaya-editor .biaya-form-fields{border:0;padding:0;margin:0}.biaya-editor .biaya-item{border:1px solid #ccdcd3;'
-            'border-radius:12px;margin:10px 0;padding:10px 14px 14px}.biaya-item-actions{display:flex;gap:8px;flex-wrap:wrap}'
-            '.biaya-item-actions button{background:#eef5ef;color:#22513e}.biaya-editor legend{font-weight:700}</style>'
+    return ('<style>.biaya-editor fieldset{min-width:0}.biaya-editor .biaya-form-fields{border:0;padding:0;margin:0}'
+            '.biaya-editor .biaya-item{border:1px solid #ccdcd3;border-radius:12px;margin:10px 0;padding:10px 14px 14px}'
+            '.biaya-item-actions{display:flex;gap:8px;flex-wrap:wrap}.biaya-item-actions button{background:#eef5ef;color:#22513e}'
+            '.biaya-editor legend{font-weight:700}</style>'
             '<p><a href="/biaya">Kembali ke Biaya</a></p>'
-            '<p class="subtitle">Draf belum memengaruhi jurnal, saldo rekening, atau utang.</p>' + alert + preview
+            '<p class="subtitle">Isi biaya, periksa ringkasannya, lalu simpan sekali untuk mencatat pembukuan.</p>' + alert
             + f'<form class="biaya-editor" method="post" action="{URL}/{ident}">'
             + web._hidden(request.cookies.get('lajur_csrf','')) + web._company_hidden(session)
             + _hidden('request_key',key) + _hidden('revisi',revision)
+            + _hidden('ui_pembayaran',json.dumps(payment_ui,ensure_ascii=True,separators=(',',':')))
             + ('<fieldset class="biaya-form-fields">' if enabled else '<fieldset class="biaya-form-fields" disabled>')
-            + '<div class="panel"><button type="submit" name="aksi" value="periksa">Periksa isian</button>'
-            + contact_search + '</div>' + form_workspace(values, choices or {}, focus=focus, scope='loaded' if enabled else 'shell')
-             + '<button type="submit" name="aksi" value="simpan" formnovalidate>Simpan draf</button> · <a href="/biaya">Batal</a></fieldset></form>'
-            + (f'<p><a href="{URL}/{ident}/posting">Periksa dan posting draf tersimpan</a><br>Peninjauan memakai versi tersimpan. Simpan dahulu bila isian telah diubah.</p>' if enabled and revision else '') + FORM_BEHAVIOR)
+            + '<button type="submit" name="aksi" value="periksa" hidden formnovalidate tabindex="-1">Periksa isian</button>'
+            + '<div class="biaya-layout"><div><div class="biaya-default biaya-js-only" hidden>'
+              '<label><input type="checkbox" role="switch" data-bayar-nanti>Bayar Nanti</label>'
+              '<p>Berlaku untuk item yang mengikuti dokumen. Atur pengecualian pada item bila pembayarannya berbeda.</p></div>'
+            + form_workspace(values, choices or {}, focus=focus, scope='loaded' if enabled else 'shell')
+            + '<details class="panel biaya-contact-search"><summary>Cari penerima lain</summary>'
+              '<label>Cari penerima<input name="q" type="search" maxlength="100" value="' + escape(q,quote=True)
+            + '"></label><button type="submit" name="aksi" value="cari" formnovalidate>Cari penerima</button></details></div>'
+            + '<aside class="panel biaya-summary" aria-label="Ringkasan sebelum simpan"><h2>Ringkasan biaya</h2>'
+              '<p data-preview-status role="status" aria-live="polite">Lengkapi item untuk melihat dampaknya.</p>'
+              '<div data-inline-preview>' + preview + '</div>'
+              '<button type="button" class="secondary biaya-js-only" data-preview-retry hidden>Hitung lagi</button>'
+              '<noscript><p>Pilih Periksa isian untuk menghitung ringkasan sebelum simpan.</p>'
+              '<button type="submit" name="aksi" value="periksa" formnovalidate>Periksa isian</button></noscript>'
+              '<button type="submit" name="aksi" value="simpan_langsung" data-save-direct>Simpan Biaya</button>'
+              '<button type="submit" class="secondary" name="aksi" value="simpan" formnovalidate>Simpan draf</button>'
+              '<a class="cancel" href="/biaya">Batal</a>'
+              '<p class="muted">Simpan Biaya mencatat beban, rekening dan utang. Tidak memindahkan uang di bank.</p>'
+              '</aside></div></fieldset></form>'
+            + (f'<p><a href="{URL}/{ident}/posting">Periksa dan posting draf tersimpan</a></p>' if enabled and revision else '') + FORM_BEHAVIOR)
 
 
 @router.get(URL + '/baru')
@@ -223,7 +241,7 @@ async def ubah(request: Request, ident: UUID):
     return await run_in_threadpool(_ubah, request, ident, values, context)
 
 
-def _ubah(request, ident, values, context):
+def _identity(request, context):
     session = _ref(request)
     try:
         revision = context['revisi']
@@ -238,14 +256,32 @@ def _ubah(request, ident, values, context):
         raise HTTPException(403, 'Permintaan tidak sah.')
     web._csrf(request, session, csrf)
     web._check_company(session, company)
+    return session, revision, key, company
+
+
+def _ubah(request, ident, values, context):
+    session, revision, key, company = _identity(request, context)
     q = context.get('q','').strip()
     if len(q)>100 or any(ord(char)<32 or 127<=ord(char)<=159 for char in q):
         raise HTTPException(422,'Pencarian penerima tidak valid.')
     action = context.get('aksi','')
     focus, note, status = None, '', 200
-    if action=='simpan':
+    payment_ui = pembayaran_ui(context.get('ui_pembayaran'),values['items'])
+    if action=='simpan_langsung':
         try:
-            # Explicit save only; the DB routine validates shape, scope and replay. No posting method exists here.
+            day = date.fromisoformat(values['tanggal'])
+            with web._principal(session) as conn:
+                simpan_dan_posting(conn,company,ident,revision,key,values,day)
+            return RedirectResponse(f'{URL}/{ident}',status_code=303)
+        except (ValueError, psycopg.errors.InvalidTextRepresentation, psycopg.errors.InvalidParameterValue,
+                psycopg.errors.InvalidDatetimeFormat, psycopg.errors.DatetimeFieldOverflow, psycopg.errors.CheckViolation):
+            note,status = 'Biaya belum disimpan. Periksa tanggal, penerima, akun, nominal, pajak dan jatuh tempo. Isian tetap tersedia.',422
+        except (psycopg.errors.UniqueViolation, psycopg.errors.TooManyRows, psycopg.errors.RaiseException,
+                psycopg.errors.DeadlockDetected, psycopg.errors.SerializationFailure, psycopg.errors.LockNotAvailable):
+            note,status = 'Biaya belum disimpan: nomor, revisi, periode atau kunci permintaan tidak sesuai. Tidak ada perubahan sebagian. Isian tetap tersedia.',409
+    elif action=='simpan':
+        try:
+            # Explicit save only; the DB routine validates shape, scope and replay. This legacy action remains draft-only.
             day = date.fromisoformat(values['tanggal'])
             with web._principal(session) as conn:
                 conn.execute("""SELECT lajur.simpan_draf_dokumen_biaya(%s,%s,%s,%s,%s,%s,%s)""",
@@ -257,7 +293,11 @@ def _ubah(request, ident, values, context):
             note,status = 'Nomor sudah dipakai atau draf sudah berubah. Tidak ada data yang ditimpa.',409
     elif action=='tambah' or ROW_ACTION.fullmatch(action):
         try:
+            old_rows = values['items']
             values, focus = susun_item(values, action)
+            payment_ui = susun_pembayaran(payment_ui,action,old_rows)
+            if action=='tambah':
+                values['items'][-1]['mode_bayar'] = 'terutang' if payment_ui['later'] else 'langsung'
         except DokumenTidakValid as exc:
             note, status = str(exc),422
     elif action in ('', 'periksa'):
@@ -268,15 +308,43 @@ def _ubah(request, ident, values, context):
         if action == 'periksa':
             try:
                 result, labels = dokumen_biaya_preview.hitung(conn, values)
-                preview = dokumen_biaya_preview.ringkasan(result, labels)
+                preview = dokumen_biaya_preview.inline(result, labels)
                 note = 'Perhitungan selesai. Isian belum disimpan dan belum diposting.'
             except (ValueError, DokumenTidakValid) as exc:
                 note, status = 'Pratinjau belum tersedia. ' + str(exc), 422
     response = web._page('Biaya multibaris',_ui(request,session,ident,revision,key,values,choices,
-                                                     focus=focus,error=note,q=q,preview=preview),session)
+                                                     focus=focus,error=note,q=q,preview=preview,payment_ui=payment_ui),session)
     response.status_code = status
     return response
 
+
+
+@router.post(URL + '/{ident}/pratinjau')
+async def preview_unsaved(request: Request, ident: UUID):
+    values, context = await _body(request)
+    from starlette.concurrency import run_in_threadpool
+    return await run_in_threadpool(_preview_unsaved,request,values,context)
+
+
+def _preview_unsaved(request,values,context):
+    session, revision, key, company = _identity(request,context)
+    if context.get('aksi')!='periksa':
+        raise HTTPException(422,'Pratinjau hanya menerima periksa isian.')
+    state, message, html, status = 'valid','', '',200
+    try:
+        with web._principal(session,read_snapshot=True) as conn:
+            result, labels = dokumen_biaya_preview.hitung(conn,values)
+            html = dokumen_biaya_preview.inline(result,labels)
+    except (ValueError,DokumenTidakValid):
+        state,message,status = 'invalid','Lengkapi tanggal, penerima, akun, nominal, pembayaran dan pajak setiap item.',422
+    with web._principal(session):
+        pass
+    current = _ref(request)
+    if current[:2] != session[:2]:
+        raise HTTPException(409,'Perusahaan telah berubah. Buka kembali Biaya.')
+    web._check_company(current,company)
+    return JSONResponse(dict(company=str(company),state=state,message=message,html=html),status_code=status,
+                        headers={'Cache-Control':'no-store'})
 
 
 def _detail_items(conn, ident):

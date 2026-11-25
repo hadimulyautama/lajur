@@ -115,3 +115,11 @@ STYLES = """<style>
 @media(max-width:900px){.review-totals{grid-template-columns:repeat(2,minmax(0,1fr))}}
 @media(max-width:480px){.review-item dl{grid-template-columns:1fr}.review-totals dd{font-size:17px}}
 </style>"""
+
+
+def inline(preview, labels):
+    recovered = sum(x.ppn for x in preview.items if x.snapshot_ppn and x.snapshot_ppn.dapat_dikreditkan)
+    cards = ''.join(f'<div><dt>{name}</dt><dd>{rupiah(value)}</dd></div>' for name,value in (
+        ('Total biaya',preview.total),('Dibayar sekarang',preview.dibayar),('Utang baru',preview.terutang),
+        ('PPN Masukan',recovered),('PPN menjadi biaya',sum(x.ppn for x in preview.items)-recovered)))
+    return '<dl class="biaya-inline-totals">'+cards+'</dl><details><summary>Rincian item dan jurnal</summary>'+ringkasan(preview,labels)+'</details>'
