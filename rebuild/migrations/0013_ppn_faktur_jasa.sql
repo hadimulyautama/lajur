@@ -80,7 +80,7 @@ BEGIN
       RAISE EXCEPTION USING ERRCODE='22023',MESSAGE='Rincian jasa tidak valid';
    END IF;
    IF (SELECT count(*) FROM jsonb_object_keys(item_line))<>
-          4+CASE WHEN item_line?'mode_ppn' THEN 1 ELSE 0 END+CASE WHEN item_line?'versi_ppn' THEN 1 ELSE 0 END
+          (4 + (CASE WHEN item_line ? 'mode_ppn' THEN 1 ELSE 0 END) + (CASE WHEN item_line ? 'versi_ppn' THEN 1 ELSE 0 END))
      OR coalesce(item_line->>'mode_ppn','tanpa') NOT IN ('tanpa','termasuk','belum_termasuk')
      OR (coalesce(item_line->>'mode_ppn','tanpa')='tanpa')<>(coalesce(item_line->>'versi_ppn','')='')
      OR NOT item_line ?& ARRAY['produk','rev','qty','harga']
