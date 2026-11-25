@@ -50,7 +50,7 @@ def _text(value):
     return escape(str(value), quote=True)
 
 
-def ringkasan(preview, labels, *, saved=False, correction=False):
+def ringkasan(preview, labels, *, saved=False, correction=False, immediate_correction=False):
     def label(value):
         return _text(labels.get(str(value),value))
     rows = []
@@ -79,6 +79,7 @@ def ringkasan(preview, labels, *, saved=False, correction=False):
         ('PPN seluruh item',sum(item.ppn for item in preview.items))))
     state = 'Usulan pengganti · belum disimpan' if correction else 'Versi draf tersimpan' if saved else 'Perkiraan biaya · belum disimpan'
     posting_note=('Koreksi membalik jurnal asal dan mencatat pengganti. Pembayaran tetap pada item asal; utang bruto di bawah belum dikurangi pembayaran tercatat. Lihat perbandingan sisa utang sebelum Simpan. ' if correction else 'Memposting mencatat beban, saldo buku rekening, dan utang di atas. Tidak memindahkan uang di bank. ')
+    if immediate_correction:posting_note='Koreksi mengganti catatan biaya dan saldo buku rekening pada tanggal asal. Tidak menjalankan pembayaran atau transfer bank. '
     marker = '' if saved else ' data-review-unsaved'
     return (STYLES+'<section class="panel expense-review"'+marker+' aria-labelledby="review-heading">'
         f'<h2 id="review-heading">Ringkasan dampak Biaya</h2><p>{state}</p>'

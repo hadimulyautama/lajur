@@ -1,6 +1,6 @@
 """Read models for immutable expense versions; no feature flag may hide committed events."""
 from . import dokumen_biaya_parsial_gate as partial
-from . import dokumen_biaya_koreksi_gate as gate, dokumen_biaya_campuran_gate as mixed
+from . import dokumen_biaya_koreksi_gate as gate, dokumen_biaya_campuran_gate as mixed, dokumen_biaya_langsung_gate as direct
 
 
 def info(conn,ident):
@@ -30,6 +30,16 @@ def info(conn,ident):
     result=dict(zip(keys,row,strict=True))
     result['campuran_siap']=mixed.installed(conn)
     result['parsial_siap']=partial.installed(conn)
+    result['langsung_siap']=direct.installed(conn)
+    result['semua_langsung']=False
+    if result['langsung_siap']:
+        result['semua_langsung']=partial.execute(conn,"""SELECT EXISTS(SELECT FROM lajur.item_dokumen_biaya WHERE dokumen_id=%s)
+          AND NOT EXISTS(SELECT FROM lajur.jangkar_item_biaya m JOIN lajur.item_dokumen_biaya i
+            ON (i.perusahaan_id,i.dokumen_id,i.urutan)=(m.perusahaan_id,m.dokumen_id,m.urutan)
+            WHERE m.akar_id=%s AND i.mode_bayar<>'langsung')
+          AND NOT EXISTS(SELECT FROM lajur.jangkar_item_biaya m JOIN lajur.pembayaran_item_biaya x
+            ON (x.perusahaan_id,x.dokumen_id,x.urutan)=(m.perusahaan_id,m.jangkar_dokumen_id,m.jangkar_urutan)
+            WHERE m.akar_id=%s)""",(ident,result['akar'],result['akar'])).fetchone()==(True,)
     result['item_bayar']={}
     result['sisa_terutang']=None
     if result['parsial_siap'] and result['jurnal']:
@@ -40,16 +50,16 @@ def info(conn,ident):
         result['riwayat_pembayaran']=bool(result['item_bayar'])
         result['sisa_terutang']=sum(gross-paid for no,person,name,account,gross,floor,paid,ever,mode in anchors if mode=='terutang')
     result['item_kas']={}
-    if result['campuran_siap'] and not result['semua_terutang']:
+    if result['campuran_siap'] and not result['semua_terutang'] and not result['semua_langsung']:
         cash=partial.execute(conn,"SELECT urutan,penerima_id,nama_penerima,akun_lawan,jumlah FROM lajur.item_dokumen_biaya WHERE dokumen_id=%s AND mode_bayar='langsung' ORDER BY urutan",(ident,)).fetchall()
         result['item_kas']={number:dict(penerima=person,nama=name,rekening=account,bruto=amount) for number,person,name,account,amount in cash}
     result['jumlah_item']=partial.execute(conn,'SELECT count(*) FROM lajur.item_dokumen_biaya WHERE dokumen_id=%s',(ident,)).fetchone()[0] if result['item_kas'] or result['item_bayar'] else 0
     if not result['jurnal']:reason='Dokumen belum diposting.'
     elif result['pengganti']:reason='Versi ini sudah diganti. Buka versi terbaru untuk melanjutkan.'
-    elif not result['ada_item'] or not result['ada_terutang']:reason='Ubah belum mendukung biaya yang seluruhnya dibayar langsung.'
+    elif not result['ada_item'] or (not result['ada_terutang'] and not result['semua_langsung']):reason='Ubah belum mendukung biaya yang seluruhnya dibayar langsung.'
     elif not result['semua_terutang'] and not result['campuran_siap']:reason='Ubah belum mendukung biaya tunai atau campuran.'
     elif result['riwayat_pembayaran'] and not result['parsial_siap']:reason='Ada riwayat pembayaran. Ubah belum mendukung pembayaran sebagian, lunas, atau pembayaran yang pernah dibalik.'
-    elif result['parsial_siap'] and result['sisa_terutang']==0:reason='Ubah dokumen yang seluruh utangnya lunas belum didukung. Koreksi pembayaran tersedia melalui versi terbaru.'
+    elif result['parsial_siap'] and result['ada_terutang'] and result['sisa_terutang']==0:reason='Ubah dokumen yang seluruh utangnya lunas belum didukung. Koreksi pembayaran tersedia melalui versi terbaru.'
     elif not result['periode_terbuka']:reason='Periode tanggal asal tidak terbuka. Tanggal tidak dapat dipindahkan melalui Ubah ini.'
     elif not result['akun_asal_siap']:reason='Akun jurnal asal tidak lagi aktif atau dapat diposting. Koreksi belum dapat dilakukan.'
     else:reason=''
