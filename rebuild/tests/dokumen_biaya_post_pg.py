@@ -1,12 +1,15 @@
 """Satu jurnal dan rincian per penerima. Fixture CI sintetis, tidak ada deploy."""
 from concurrent.futures import ThreadPoolExecutor
-from datetime import date
-from uuid import uuid4
+from datetime import date, timedelta
+from uuid import UUID, uuid4
 
 import psycopg
 from psycopg.types.json import Jsonb
 
 from app.dokumen_biaya_laporan import pengakuan
+from app.dokumen_biaya_draf_web import router as expense_test_router
+from app.main import app
+from test_pajak_stream import Markup
 from biaya_terutang_pg import fid, limited, settings
 from kontak_pg import base, ledger_snapshot, login, real
 from produk_pg import expect, submit
@@ -41,6 +44,7 @@ def racing_post(doc, key):
         except psycopg.errors.TooManyRows:
             return None
 
+app.include_router(expense_test_router)
 with settings(), real(**base,autocommit=True) as admin, limited('a') as a, limited('b') as b:
     assert admin.execute("SELECT current_database(),current_setting('server_version_num')").fetchone()==('postgres','180007')
     client=login('a')
@@ -90,7 +94,16 @@ with settings(), real(**base,autocommit=True) as admin, limited('a') as a, limit
     rejected(pay,a,doc,1,uuid4())  # Cash item is not payable.
     rejected(pay,a,doc,3,uuid4(),3000000,date(2026,6,10),allowed=('22023',))
     assert ledger_snapshot(admin)==no_payment
-    paid=pay(a,doc,3,key)
+    url=f'/biaya/dokumen/{doc}/item/3/bayar'
+    form=expect(client.get(url),200)
+    assert 'Tidak memindahkan uang' in form.text
+    token,=Markup(form.text).find('input',name='request_key',type='hidden')
+    key=UUID(token['value'])
+    ca=a.execute('SELECT perusahaan_id FROM lajur.konteks()').fetchone()[0]
+    recorded=expect(submit(client,url,dict(csrf=client.cookies['lajur_csrf'],company=str(ca),
+          request_key=str(key),tanggal='2026-06-24',rekening='1110',jumlah='30000')),303)
+    assert recorded.headers['location']==f'/biaya/dokumen/{doc}'
+    paid=a.execute('SELECT jurnal_id FROM lajur.pembayaran_item_biaya WHERE permintaan_id=%s',(key,)).fetchone()[0]
     assert pay(a,doc,3,key)==paid
     rejected(pay,a,doc,4,key)
     rejected(pay,a,doc,3,uuid4(),8200000)
@@ -133,3 +146,35 @@ with settings(), real(**base,autocommit=True) as admin, limited('a') as a, limit
     assert sum(x is not None for x in results)==1, results
     assert ledger_snapshot(admin)==[x+y for x,y in zip(before_invalid,(1,1,2,1),strict=True)]
     print('PASS one canonical journal, two distinct creditors, per-account reconciliation, date and tenant isolation, guarded replay and atomic reject')
+
+    cat, version, successor = uuid4(),uuid4(),uuid4()
+    tax_sql = """SELECT lajur.tambah_versi_pajak(
+        %s,%s,'SYN-BIAYA','Uji PPN biaya','beli',%s,%s,NULL,
+        'terutang',%s,'umum',1,1,'1291','https://jdih.kemenkeu.go.id/dok/uu-7-tahun-2021',
+        'Referensi konfigurasi sintetis',%s)"""
+    a.execute(tax_sql,(cat,0,version,date(2026,6,1),11,False))
+    taxable=uuid4()
+    vat_rows=[item(FIRST, jumlah='100000', mode_pajak='belum_termasuk', versi_pajak=str(version),
+                   kredit_ppn='masukan'),
+              item(fid('pelanggan-a'), akun_kas='1130', jumlah='111000', mode_pajak='termasuk',
+                   versi_pajak=str(version), kredit_ppn='beban')]
+    assert save(a,taxable,uuid4(),vat_rows)==1
+    tax_journal=post(a,taxable,uuid4())
+    assert a.execute('SELECT akun,debit,kredit FROM lajur.baris_jurnal WHERE jurnal_id=%s ORDER BY urutan',
+        (tax_journal,)).fetchall()==[
+        ('1291',1100000,0),('5600',21100000,0),('1110',0,11100000),('1130',0,11100000)]
+    def taxes():
+        return a.execute(
+            """SELECT dasar,ppn,jumlah,akun_pajak,data_pajak->>'id_versi',data_pajak->>'pencatatan'
+               FROM lajur.item_dokumen_biaya WHERE dokumen_id=%s ORDER BY urutan""",(taxable,)).fetchall()
+    assert taxes()==[(10000000,1100000,11100000,'1291',str(version),'masukan'),
+                     (10000000,1100000,11100000,None,str(version),'beban')]
+    before_change=taxes()
+    starts_after_real_today=date.today()+timedelta(days=30)
+    a.execute(tax_sql,(cat,1,successor,starts_after_real_today,10,True))
+    stale=uuid4()
+    assert save(a,stale,uuid4(),vat_rows,day=starts_after_real_today)==1
+    ledger_before_stale=ledger_snapshot(admin)
+    rejected(post,a,stale,uuid4(),allowed=('22023',))
+    assert taxes()==before_change and ledger_snapshot(admin)==ledger_before_stale
+    print('PASS synthetic purchase VAT inclusive/exclusive, explicit expense/input posting, immutable tax version and stale-version rejection')

@@ -13,6 +13,7 @@ MAX_ITEM = 40
 HEADER = {'nomor', 'tanggal', 'referensi', 'items'}
 FIELDS = {'penerima', 'uraian', 'akun_beban', 'mode_bayar', 'akun_kas',
           'jatuh_tempo', 'jumlah', 'tag', 'mode_pajak', 'versi_pajak'}
+OPTIONAL_FIELDS = {'kredit_ppn'}
 
 
 class DokumenTidakValid(ValueError):
@@ -127,7 +128,7 @@ def _nominal(raw):
 
 
 def _item(raw, tanggal, ref):
-    if not isinstance(raw, dict) or set(raw) != FIELDS:
+    if not isinstance(raw, dict) or not FIELDS <= set(raw) <= FIELDS | OPTIONAL_FIELDS:
         raise DokumenTidakValid('Kolom item tidak lengkap atau tidak dikenali.')
     penerima = _uuid(raw['penerima'], 'Penerima')
     if penerima not in ref.penerima:
@@ -155,7 +156,7 @@ def _item(raw, tanggal, ref):
     ppn = None
     versi = None
     if mode == 'tanpa_pajak':
-        if raw['versi_pajak'] != '':
+        if raw['versi_pajak'] != '' or raw.get('kredit_ppn','')!='':
             raise DokumenTidakValid('Kosongkan versi pajak pada baris tanpa pajak.')
     elif mode in ('termasuk', 'belum_termasuk'):
         versi = _uuid(raw['versi_pajak'], 'Versi pajak')
@@ -164,6 +165,9 @@ def _item(raw, tanggal, ref):
                 or not 0 <= ppn.rasio <= 1
                 or (ppn.dapat_dikreditkan and ppn.akun_masukan not in ref.akun_pajak)):
             raise DokumenTidakValid('Pilih versi PPN pembelian yang efektif dan siap digunakan.')
+        expected = 'masukan' if ppn.dapat_dikreditkan else 'beban'
+        if 'kredit_ppn' in raw and raw['kredit_ppn'] != expected:
+            raise DokumenTidakValid('Pencatatan PPN belum tersedia untuk perlakuan yang dipilih.')
         rasio = ppn.rasio if mode == 'belum_termasuk' else ppn.rasio / (1 + ppn.rasio)
         count = _bulat_positif(input_nilai * rasio)
     else:

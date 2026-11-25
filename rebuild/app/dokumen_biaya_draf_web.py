@@ -12,6 +12,7 @@ from fastapi.responses import RedirectResponse
 from . import biaya_terutang, dokumen_biaya_laporan, kas_bank, web
 from .dokumen_biaya import DokumenTidakValid
 from .dokumen_biaya_form import MAX_BODY, ROW_ACTION, baca_form, form_workspace, susun_item
+from .jurnal import JurnalTidakValid, nilai_minor
 
 router = APIRouter()
 URL = '/biaya/dokumen'
@@ -50,7 +51,7 @@ def _choices(conn, values, q):
         FROM lajur.pajak p JOIN lajur.versi_pajak v
           ON (p.perusahaan_id,p.id)=(v.perusahaan_id,v.pajak_id)
         WHERE p.arah='beli' AND p.aktif AND v.perlakuan IN ('terutang','nol')
-              AND v.metode IN ('umum','nilai_lain')
+              AND v.metode='umum'
         ORDER BY p.kode,v.mulai DESC,v.id LIMIT 80
     """).fetchall()
     return {'penerima': contacts, 'akun_beban': [(code,name) for code,name,kind in accounts if kind=='beban'],
@@ -140,7 +141,7 @@ def buka(request: Request, ident: UUID, baru: str = ''):
             if row is None:
                 values, revision = defaults, 0
             elif row[5] is not None:
-                return _posted(row)
+                return _posted(row, ident, _detail_items(conn,ident))
             else:
                 values, revision = dict(nomor=row[0], tanggal=row[1].isoformat(), referensi=row[2], items=row[3]), row[4]
             choices = _choices(conn, values, '')
@@ -220,10 +221,27 @@ def _ubah(request, ident, values, context):
 
 
 
-def _posted(row):
+def _detail_items(conn, ident):
+    return conn.execute('''SELECT i.urutan,i.nama_penerima,i.uraian,i.akun_lawan,
+        i.dasar,i.ppn,i.jumlah,i.mode_bayar,
+        i.jumlah-coalesce((SELECT sum(p.jumlah) FROM lajur.pembayaran_item_biaya p
+            WHERE (p.perusahaan_id,p.dokumen_id,p.urutan)=(i.perusahaan_id,i.dokumen_id,i.urutan)),0)
+        FROM lajur.item_dokumen_biaya i WHERE i.dokumen_id=%s ORDER BY i.urutan''',(ident,)).fetchall()
+
+
+def _posted(row, ident, items):
+    entries = []
+    for no,nama,uraian,akun,dasar,ppn,jumlah,mode,sisa in items:
+        nilai = f'{kas_bank.rupiah(jumlah)} (PPN {kas_bank.rupiah(ppn)})'
+        status = 'Dibayar langsung' if mode=='langsung' else f'Sisa {kas_bank.rupiah(sisa)}'
+        action = (f' · <a href="{URL}/{ident}/item/{no}/bayar">Catat pembayaran item {no}</a>'
+                  if mode=='terutang' and sisa>0 else '')
+        entries.append(f'<li><strong>Item {no} · {escape(nama)}</strong><br>'
+                       f'{escape(uraian)} · {escape(akun)} · {nilai}<br>{status}{action}</li>')
     return (f'<section class="panel"><h2>{escape(row[0])}</h2><p>Sudah diposting untuk {row[1].isoformat()}.</p>'
             f'<p><a href="/jurnal/{row[5]}">Lihat jurnal</a> · '
-            f'<a href="{URL}/laporan">Saldo utang per penerima</a></p></section>')
+            f'<a href="{URL}/laporan">Saldo utang per penerima</a></p>'
+            '<ol class="biaya-posted-items">'+''.join(entries)+'</ol></section>')
 
 
 @router.get(URL + '/{ident}/posting')
@@ -234,15 +252,13 @@ def posting_confirm(request: Request, ident: UUID):
         if not row:
             raise HTTPException(404,'Draf tidak tersedia.')
         if row[5] is not None:
-            return web._page('Biaya sudah diposting',_posted(row),session)
+            return web._page('Biaya sudah diposting',_posted(row,ident,_detail_items(conn,ident)),session)
         values = dict(nomor=row[0],tanggal=row[1].isoformat(),referensi=row[2],items=row[3])
         choices = _choices(conn,values,'')
-    if any(r.get('mode_pajak')!='tanpa_pajak' for r in values['items']):
-        return web._page('Periksa draf tersimpan',
-                         f'<p role="alert">Posting item berpajak belum tersedia.</p><a href="{URL}/{ident}">Kembali ke draf</a>',
-                         session)
     body = (f'<p>Dokumen {escape(row[0])} · {row[1].isoformat()}. Hanya versi tersimpan yang diposting.</p>'
             f'<p><a href="{URL}/{ident}">Kembali untuk mengubah draf</a></p>'
+            + '<p>Untuk item berpajak, cocokkan referensi dan perlakuan PPN dengan dokumen pendukung. '
+            'Lajur tidak menetapkan hak pengkreditan.</p>'
             + '<fieldset disabled>' + form_workspace(values,choices) + '</fieldset>'
             + f'<form method="post" action="{URL}/{ident}/posting">'
             + web._hidden(request.cookies.get('lajur_csrf','')) + web._company_hidden(session)
@@ -292,4 +308,85 @@ def _posting(request, ident, csrf, company, revision, key):
             f'<p><a href="{URL}/{ident}">Buka draf tersimpan</a></p>',session)
         page.status_code = 409
         return page
+    return RedirectResponse(f'{URL}/{ident}',status_code=303)
+
+
+
+def _pay_form(request,session,ident,ordinal,key,values=None,error=''):
+    values = values or {}
+    with web._principal(session,read_snapshot=True) as conn:
+        item = next((x for x in _detail_items(conn,ident) if x[0]==ordinal and x[7]=='terutang'),None)
+        if item is None:
+            raise HTTPException(404,'Item terutang tidak tersedia.')
+        accounts = [(code,name) for code,name,kind in conn.execute(kas_bank.PILIHAN).fetchall() if kind=='aset']
+    history = f'<a href="{URL}/{ident}">Kembali ke dokumen</a>'
+    if item[8]<=0:
+        return web._page('Item sudah lunas',history,session)
+    def txt(value):
+        return escape(str(value), quote=True)
+    options = ''.join(f'<option value="{txt(code)}"'+(' selected' if values.get('rekening')==code else '')
+                      +f'>{txt(code)} · {txt(name)}</option>' for code,name in accounts)
+    current_day = values.get('tanggal',biaya_terutang.hari_ini().isoformat())
+    error_html = f'<p role="alert" autofocus tabindex="-1">{txt(error)}</p>' if error else ''
+    body = (f'<p>{history}</p><p>{txt(item[1])} · {txt(item[2])} · Sisa tercatat {kas_bank.rupiah(item[8])}</p>'
+            '<p>Hanya mencatat pembayaran yang sudah dilakukan. Tidak memindahkan uang.</p>'
+            + error_html + f'<form method="post" action="{URL}/{ident}/item/{ordinal}/bayar">'
+            + web._hidden(request.cookies.get('lajur_csrf','')) + web._company_hidden(session) + _hidden('request_key',key)
+            + f'<label>Tanggal pembayaran<input name="tanggal" type="date" required value="{txt(current_day)}"></label>'
+            + '<label>Dibayar dari<select name="rekening" required><option value="">Pilih rekening</option>'
+            + options + '</select></label><label>Jumlah pembayaran (Rp)'
+            + f'<input name="jumlah" inputmode="decimal" maxlength="16" value="{txt(values.get("jumlah",""))}" required></label>'
+            + '<button type="submit">Catat pembayaran</button></form>')
+    return web._page('Catat pembayaran item',body,session)
+
+
+@router.get(URL+'/{ident}/item/{ordinal}/bayar')
+def bayar_form(request: Request, ident: UUID, ordinal: int):
+    session = _ref(request)
+    if not 1<=ordinal<=40:
+        raise HTTPException(404,'Item terutang tidak tersedia.')
+    return _pay_form(request,session,ident,ordinal,uuid4())
+
+
+@router.post(URL+'/{ident}/item/{ordinal}/bayar')
+async def bayar_submit(request: Request, ident: UUID, ordinal: int):
+    if not 1<=ordinal<=40:
+        raise HTTPException(404,'Item terutang tidak tersedia.')
+    if request.headers.get('content-type','').partition(';')[0].lower().strip()!='application/x-www-form-urlencoded':
+        raise HTTPException(415,'Format formulir tidak didukung.')
+    body = bytearray()
+    async for chunk in request.stream():
+        if len(body)+len(chunk)>4096:
+            raise HTTPException(413,'Permintaan terlalu besar.')
+        body.extend(chunk)
+    try:
+        pairs = parse_qsl(body.decode('ascii'),strict_parsing=True,keep_blank_values=True,max_num_fields=6,errors='strict')
+        data = dict(pairs)
+        if len(pairs)!=6 or set(data)!={'csrf','company','request_key','tanggal','rekening','jumlah'}:
+            raise ValueError
+        key, company = UUID(data['request_key']), UUID(data['company'])
+    except (ValueError,UnicodeError):
+        raise HTTPException(422,'Identitas pembayaran tidak valid.') from None
+    from starlette.concurrency import run_in_threadpool
+    return await run_in_threadpool(_pay,request,ident,ordinal,key,company,data)
+
+
+def _pay(request,ident,ordinal,key,company,data):
+    session = _ref(request)
+    if not data['csrf'].isascii():
+        raise HTTPException(403,'Permintaan tidak sah.')
+    web._csrf(request,session,data['csrf'])
+    web._check_company(session,company)
+    try:
+        day = date.fromisoformat(data['tanggal'])
+        value = nilai_minor(data['jumlah'])
+        with web._principal(session) as conn:
+            conn.execute('SELECT lajur.bayar_item_biaya(%s,%s::smallint,%s,%s,%s,%s)',
+                         (ident,ordinal,key,day,data['rekening'],value)).fetchone()
+    except (ValueError,JurnalTidakValid,psycopg.errors.InvalidParameterValue,psycopg.errors.InvalidTextRepresentation,
+            psycopg.errors.RaiseException,psycopg.errors.TooManyRows):
+        response = _pay_form(request,session,ident,ordinal,key,data,
+                             'Pembayaran tidak dicatat. Periksa rekening, jumlah, periode, dan sisa item.')
+        response.status_code = 422
+        return response
     return RedirectResponse(f'{URL}/{ident}',status_code=303)

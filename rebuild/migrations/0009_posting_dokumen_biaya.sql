@@ -14,6 +14,10 @@ CREATE TABLE lajur.item_dokumen_biaya (
     jumlah bigint NOT NULL CHECK(jumlah BETWEEN 1 AND 100000000000000),
     mode_bayar text NOT NULL CHECK(mode_bayar IN ('langsung','terutang')),
     jatuh_tempo date, tag jsonb NOT NULL,
+    dasar bigint NOT NULL CHECK(dasar>0), ppn bigint NOT NULL CHECK(ppn>=0),
+    data_pajak jsonb, akun_pajak text,
+    CHECK(dasar+ppn=jumlah), CHECK(ppn=0 OR data_pajak IS NOT NULL),
+    FOREIGN KEY(perusahaan_id,akun_pajak) REFERENCES lajur.rekening(perusahaan_id,kode),
     PRIMARY KEY(perusahaan_id,dokumen_id,urutan),
     FOREIGN KEY(perusahaan_id,dokumen_id) REFERENCES lajur.posting_dokumen_biaya(perusahaan_id,id),
     FOREIGN KEY(perusahaan_id,penerima_id) REFERENCES lajur.kontak(perusahaan_id,id),
@@ -69,6 +73,9 @@ DECLARE aktor uuid; tenant uuid; jurnal uuid; draf_buku uuid:=gen_random_uuid();
         penerima lajur.kontak%ROWTYPE; item jsonb; item_nomor smallint:=0;
         akun_beban text; akun_lawan text; mode_bayar text; uraian text; tanggal_tempo date;
         jumlah bigint; total numeric:=0; daftar_item jsonb:='[]'; baris_buku jsonb;
+        masuk bigint; dasar_item bigint; ppn_item bigint; mode_ppn text; kredit_ppn text;
+        pajak_master uuid; pajak_akhir date; versi lajur.versi_pajak%ROWTYPE;
+        pajak_data jsonb; pajak_akun text;
 BEGIN
     SELECT k.pengguna_id,k.perusahaan_id INTO STRICT aktor,tenant
     FROM lajur.kunci_biaya_terutang(p_id,p_kunci) k;
@@ -94,17 +101,62 @@ BEGIN
     FOR item IN SELECT value FROM jsonb_array_elements(d.item) WITH ORDINALITY j(value,n) ORDER BY j.n
     LOOP
         item_nomor:=item_nomor+1;
-        IF item->>'mode_pajak' IS DISTINCT FROM 'tanpa_pajak' OR item->>'versi_pajak' IS DISTINCT FROM '' THEN
-           RAISE EXCEPTION USING ERRCODE='22023',MESSAGE='Posting pajak item belum didukung';
-        END IF;
         IF coalesce(item->>'jumlah','') !~ '^[0-9]{1,13}([.][0-9]{1,2})?$'
            OR coalesce(item->>'penerima','')=''
            OR char_length(btrim(coalesce(item->>'uraian',''))) NOT BETWEEN 1 AND 420
            THEN RAISE EXCEPTION USING ERRCODE='22023',MESSAGE='Penerima, uraian, atau nominal item tidak valid';
         END IF;
-        jumlah:=((item->>'jumlah')::numeric*100)::bigint;
+        masuk:=((item->>'jumlah')::numeric*100)::bigint;
+        dasar_item:=masuk; ppn_item:=0; pajak_data:=NULL; pajak_akun:=NULL;
+        mode_ppn:=item->>'mode_pajak'; kredit_ppn:=coalesce(item->>'kredit_ppn','');
+        IF mode_ppn='tanpa_pajak' THEN
+           IF item->>'versi_pajak' IS DISTINCT FROM '' OR kredit_ppn<>'' THEN
+               RAISE EXCEPTION USING ERRCODE='22023',MESSAGE='Kosongkan pengaturan PPN untuk item tanpa pajak';
+           END IF;
+        ELSIF mode_ppn IN ('termasuk','belum_termasuk') THEN
+           IF kredit_ppn NOT IN ('beban','masukan') OR d.referensi='' THEN
+              RAISE EXCEPTION USING ERRCODE='22023',MESSAGE='Isi referensi bukti dan perlakuan PPN item';
+           END IF;
+           BEGIN
+              SELECT v.pajak_id INTO STRICT pajak_master FROM lajur.versi_pajak v
+                WHERE v.perusahaan_id=tenant AND v.id=(item->>'versi_pajak')::uuid;
+           EXCEPTION WHEN no_data_found OR too_many_rows OR invalid_text_representation THEN
+              RAISE EXCEPTION USING ERRCODE='22023',MESSAGE='Versi PPN pembelian tidak tersedia atau ambigu';
+           END;
+           -- Penerbitan/pengarsipan menggunakan baris master yang sama; baca ulang setelah kunci.
+           PERFORM 1 FROM lajur.pajak m
+             WHERE (m.perusahaan_id,m.id)=(tenant,pajak_master) AND m.aktif AND m.arah='beli' FOR SHARE;
+           IF NOT FOUND THEN RAISE EXCEPTION USING ERRCODE='22023',MESSAGE='Katalog PPN pembelian tidak aktif'; END IF;
+           SELECT v.* INTO versi FROM lajur.versi_pajak v
+             WHERE (v.perusahaan_id,v.pajak_id,v.id)=(tenant,pajak_master,(item->>'versi_pajak')::uuid);
+           SELECT coalesce(versi.sampai,min(next_v.mulai)-1) INTO pajak_akhir FROM lajur.versi_pajak next_v
+             WHERE (next_v.perusahaan_id,next_v.pajak_id)=(tenant,pajak_master) AND next_v.mulai>versi.mulai;
+           IF versi.perlakuan NOT IN ('terutang','nol') OR versi.metode<>'umum'
+              OR versi.tarif IS NULL OR d.tanggal<versi.mulai
+              OR (pajak_akhir IS NOT NULL AND d.tanggal>pajak_akhir) THEN
+              RAISE EXCEPTION USING ERRCODE='22023',MESSAGE='Versi PPN umum tidak efektif atau tidak didukung pada tanggal ini';
+           END IF;
+           IF mode_ppn='termasuk' THEN
+              ppn_item:=round(masuk::numeric*versi.tarif/(100+versi.tarif));
+              dasar_item:=masuk-ppn_item;
+           ELSE
+              ppn_item:=round(masuk::numeric*versi.tarif/100);
+           END IF;
+           IF kredit_ppn='masukan' THEN
+              IF NOT lajur.akun_pajak_sesuai(tenant,'beli',versi.akun) THEN
+                 RAISE EXCEPTION USING ERRCODE='22023',MESSAGE='Akun PPN Masukan tidak tersedia';
+              END IF;
+              pajak_akun:=versi.akun;
+           END IF;
+           pajak_data:=jsonb_build_object('id_versi',versi.id,'mulai',versi.mulai,'sampai',pajak_akhir,
+              'tarif',versi.tarif,'metode',versi.metode,'perlakuan',versi.perlakuan,'dasar_hukum',versi.referensi,
+              'pasal',versi.pasal,'referensi_bukti',d.referensi,'mode',mode_ppn,'pencatatan',kredit_ppn);
+        ELSE
+           RAISE EXCEPTION USING ERRCODE='22023',MESSAGE='Pilih perlakuan PPN item';
+        END IF;
+        jumlah:=dasar_item+ppn_item;
         total:=total+jumlah;
-        IF jumlah<1 OR total>100000000000000 THEN
+        IF dasar_item<1 OR jumlah<1 OR total>100000000000000 THEN
            RAISE EXCEPTION USING ERRCODE='22023',MESSAGE='Nominal item atau jumlah dokumen tidak valid';
         END IF;
         SELECT * INTO penerima FROM lajur.kontak c
@@ -139,13 +191,20 @@ BEGIN
         daftar_item:=daftar_item || jsonb_build_array(jsonb_build_object(
            'urutan',item_nomor,'penerima_id',penerima.id,'nama_penerima',penerima.nama,'uraian',uraian,
            'akun_beban',akun_beban,'akun_lawan',akun_lawan,'jumlah',jumlah,
-           'mode_bayar',mode_bayar,'jatuh_tempo',tanggal_tempo,'tag',item->'tag'));
+           'mode_bayar',mode_bayar,'jatuh_tempo',tanggal_tempo,'tag',item->'tag',
+           'dasar',dasar_item,'ppn',ppn_item,'data_pajak',pajak_data,'akun_pajak',pajak_akun));
     END LOOP;
 
     WITH item_buku AS (
-        SELECT * FROM jsonb_to_recordset(daftar_item) AS t(akun_beban text,akun_lawan text,jumlah bigint)
+        SELECT * FROM jsonb_to_recordset(daftar_item) AS t(akun_beban text,akun_lawan text,jumlah bigint,
+            dasar bigint,ppn bigint,akun_pajak text)
+    ), posisi_debit AS (
+        SELECT i.akun_beban AS akun, CASE WHEN i.akun_pajak IS NULL THEN i.jumlah ELSE i.dasar END AS nilai
+        FROM item_buku i
+        UNION ALL
+        SELECT i.akun_pajak AS akun,i.ppn AS nilai FROM item_buku i WHERE i.akun_pajak IS NOT NULL AND i.ppn>0
     ), gabung AS (
-        SELECT i.akun_beban AS akun, sum(i.jumlah) AS debit, 0::numeric AS kredit FROM item_buku i GROUP BY i.akun_beban
+        SELECT p.akun, sum(p.nilai) AS debit, 0::numeric AS kredit FROM posisi_debit p GROUP BY p.akun
         UNION ALL
         SELECT i.akun_lawan AS akun, 0::numeric AS debit, sum(i.jumlah) AS kredit FROM item_buku i GROUP BY i.akun_lawan
     )
@@ -157,11 +216,13 @@ BEGIN
     INSERT INTO lajur.posting_dokumen_biaya(perusahaan_id,id,jurnal_id,pengguna_id,permintaan_id,revisi)
     VALUES(tenant,p_id,jurnal,aktor,p_kunci,p_revisi);
     INSERT INTO lajur.item_dokumen_biaya(perusahaan_id,dokumen_id,urutan,penerima_id,nama_penerima,uraian,
-        akun_beban,akun_lawan,jumlah,mode_bayar,jatuh_tempo,tag)
+        akun_beban,akun_lawan,jumlah,mode_bayar,jatuh_tempo,tag,dasar,ppn,data_pajak,akun_pajak)
     SELECT tenant,p_id,i.urutan,i.penerima_id,i.nama_penerima,i.uraian,
-        i.akun_beban,i.akun_lawan,i.jumlah,i.mode_bayar,i.jatuh_tempo,i.tag
+        i.akun_beban,i.akun_lawan,i.jumlah,i.mode_bayar,i.jatuh_tempo,i.tag,
+        i.dasar,i.ppn,i.data_pajak,i.akun_pajak
     FROM jsonb_to_recordset(daftar_item) AS i(urutan smallint,penerima_id uuid,nama_penerima text,uraian text,
-        akun_beban text,akun_lawan text,jumlah bigint,mode_bayar text,jatuh_tempo date,tag jsonb);
+        akun_beban text,akun_lawan text,jumlah bigint,mode_bayar text,jatuh_tempo date,tag jsonb,
+        dasar bigint,ppn bigint,data_pajak jsonb,akun_pajak text);
     RETURN jurnal;
 END $$;
 

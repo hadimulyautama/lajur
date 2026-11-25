@@ -80,7 +80,8 @@ BEGIN
         IF jsonb_typeof(baris) IS DISTINCT FROM 'object' THEN
             RAISE EXCEPTION USING ERRCODE='22023',MESSAGE='Format item biaya tidak valid';
         END IF;
-        IF (SELECT count(*) FROM jsonb_object_keys(baris))<>10 OR NOT baris ?& ARRAY[
+        IF (SELECT count(*) FROM jsonb_object_keys(baris))<>(10+CASE WHEN baris?'kredit_ppn' THEN 1 ELSE 0 END)
+           OR NOT baris ?& ARRAY[
             'penerima','uraian','akun_beban','mode_bayar','akun_kas','jatuh_tempo','jumlah','tag','mode_pajak','versi_pajak']
            OR EXISTS (SELECT FROM jsonb_each(baris) e WHERE e.key<>'tag'
                       AND (jsonb_typeof(e.value)<>'string' OR char_length(e.value#>>'{}')>420 OR (e.value#>>'{}')~'[[:cntrl:]]'))

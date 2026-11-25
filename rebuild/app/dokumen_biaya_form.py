@@ -3,14 +3,14 @@ from html import escape
 import re
 from urllib.parse import parse_qsl
 
-from .dokumen_biaya import DokumenTidakValid, FIELDS, MAX_ITEM
+from .dokumen_biaya import DokumenTidakValid, FIELDS, MAX_ITEM, OPTIONAL_FIELDS
 
 MAX_BODY = 128 * 1024
 ROW_FIELD = re.compile(r'item\[([1-9][0-9]{0,2})\]\[([a-z_]{1,20})\]')
 DOC_FIELDS = {'nomor', 'tanggal', 'referensi'}
 CONTEXT_FIELDS = {'csrf', 'company', 'request_key', 'revisi'}
 ROW_ACTION = re.compile(r'(salin|hapus):([1-9][0-9]?)')
-COPY_FIELDS = {'penerima', 'akun_beban', 'akun_kas', 'mode_bayar', 'mode_pajak', 'versi_pajak', 'tag'}
+COPY_FIELDS = {'penerima', 'akun_beban', 'akun_kas', 'mode_bayar', 'mode_pajak', 'versi_pajak', 'kredit_ppn', 'tag'}
 
 
 def baca_form(body: bytes):
@@ -18,7 +18,7 @@ def baca_form(body: bytes):
         raise DokumenTidakValid('Formulir biaya terlalu besar.')
     try:
         pairs = parse_qsl(body.decode('ascii'), keep_blank_values=True, strict_parsing=True,
-                          errors='strict', max_num_fields=MAX_ITEM * len(FIELDS) + 9)
+                          errors='strict', max_num_fields=MAX_ITEM * len(FIELDS | OPTIONAL_FIELDS) + 9)
     except (ValueError, UnicodeError):
         raise DokumenTidakValid('Format formulir biaya tidak valid.') from None
     if len({key for key, _ in pairs}) != len(pairs):
@@ -31,12 +31,12 @@ def baca_form(body: bytes):
             context[key] = value
         else:
             matched = ROW_FIELD.fullmatch(key)
-            if matched is None or matched[2] not in FIELDS or int(matched[1]) > MAX_ITEM:
+            if matched is None or matched[2] not in FIELDS | OPTIONAL_FIELDS or int(matched[1]) > MAX_ITEM:
                 raise DokumenTidakValid('Kolom item biaya tidak valid.')
             rows.setdefault(int(matched[1]), {})[matched[2]] = value
     if set(values) != DOC_FIELDS or not CONTEXT_FIELDS <= set(context) or not rows:
         raise DokumenTidakValid('Kelengkapan dokumen dan identitas formulir perlu diperiksa.')
-    if sorted(rows) != list(range(1, len(rows) + 1)) or any(set(row) != FIELDS for row in rows.values()):
+    if sorted(rows) != list(range(1, len(rows) + 1)) or any(not FIELDS <= set(row) for row in rows.values()):
         raise DokumenTidakValid('Isi semua kolom item dan periksa urutan baris.')
     values['items'] = [dict(rows[i], tag=[tag.strip() for tag in rows[i]['tag'].split(',') if tag.strip()])
                        for i in sorted(rows)]
@@ -110,6 +110,8 @@ def rincian_item(index, row, pilihan, *, count, focus):
             + select_('mode_pajak', 'Pajak item', [('tanpa_pajak', 'Tanpa pajak'), ('termasuk', 'Harga termasuk pajak'),
                                                     ('belum_termasuk', 'Harga belum termasuk pajak')])
             + select_('versi_pajak', 'Versi pajak pembelian', [('', 'Pilih bila memakai pajak'), *pilihan.get('pajak', [])])
+            + select_('kredit_ppn', 'Pencatatan PPN item', [('', 'Pilih bila memakai pajak'),
+                    ('beban','Bagian dari biaya'),('masukan','Catat sebagai PPN Masukan')])
             + '</div>' + keypad + '</fieldset>')
 
 
