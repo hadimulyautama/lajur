@@ -21,10 +21,10 @@ with settings(),patch.dict(os.environ,{'LAJUR_DOKUMEN_BIAYA_ENABLED':'1','LAJUR_
         response=client.get('/biaya',headers={'Accept':accept})
         assert response.status_code==401 and kind in response.headers['content-type']
         assert response.headers['cache-control']=='no-store'
-    for content in ('email=a&password=x&csrf=x'+'x'*17000,'email=a&%65mail=b&password=x&csrf=x'):
+    for content,status in (('email=a&password=x&csrf=x'+'x'*17000,413),('email=a&%65mail=b&password=x&csrf=x',422)):
         response=client.post('/login',content=content,headers={'Content-Type':'application/x-www-form-urlencoded','Accept':'text/html'})
-        assert response.status_code in (413,422)
-        assert 'Masuk' in response.text or 'Buka daftar' in response.text
+        assert response.status_code==status
+        assert 'href="/login"' in response.text and 'role="alert"' in response.text
     assert ledger_snapshot(admin)==before
 
     # Failed attempts must commit even when the response is 401; a throttled email never hashes again.
