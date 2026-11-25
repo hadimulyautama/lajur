@@ -1,5 +1,7 @@
 """Browser workflow for non-stock sales invoices and receipts."""
 from datetime import date
+from fractions import Fraction
+from decimal import Decimal
 from html import escape
 import os
 import re
@@ -18,7 +20,7 @@ from .produk_web import navigate
 
 URL='/penjualan'
 router=APIRouter()
-ROW_KEY=re.compile(r'item\[([1-9][0-9]?)\]\[(jasa|qty|harga)\]')
+ROW_KEY=re.compile(r'item\[([1-9][0-9]?)\]\[(jasa|qty|harga|mode_ppn|versi_ppn)\]')
 CONF={'csrf','company','key','rev','aksi'}
 
 
@@ -39,6 +41,26 @@ def ready(conn):
         to_regprocedure('lajur.terima_faktur_jasa(uuid,uuid,date,text,bigint)') IS NOT NULL
     """).fetchone()
     return receipt==(True,True,True,True,True)
+
+
+def ppn_configured():
+    return os.environ.get('LAJUR_PPN_FAKTUR_JASA_ENABLED')=='1'
+
+
+def ppn_enabled():
+    return ppn_configured() and enabled() and os.environ.get('LAJUR_PAJAK_ENABLED')=='1'
+
+
+def ppn_ready(conn):
+    return conn.execute("""
+       WITH f AS (SELECT p.oid,p.proowner,p.prosecdef,p.proconfig FROM pg_catalog.pg_proc p
+           WHERE p.oid=to_regprocedure('lajur.hitung_ppn_faktur_jasa(uuid,date,numeric,text,text)'))
+       SELECT count(*)=1 AND bool_and(NOT f.prosecdef AND f.proowner='lajur_pilot_owner'::regrole
+             AND f.proconfig=ARRAY['search_path=pg_catalog'] AND NOT EXISTS(
+               SELECT FROM pg_catalog.pg_roles r
+               WHERE r.rolname IN ('lajur_pilot_a','lajur_pilot_b','lajur_pilot_identity')
+               AND has_function_privilege(r.oid,f.oid,'EXECUTE'))) FROM f
+    """).fetchone()==(True,)
 
 
 def session(request):
@@ -93,26 +115,37 @@ def choices(conn,values,q=''):
        WHERE p.jenis='jasa' AND ((p.aktif AND p.dijual AND (strpos(lower(p.nama),lower(%s))>0 OR strpos(lower(p.sku),lower(%s))>0))
             OR p.id=ANY(%s::uuid[]))
        ORDER BY (p.id=ANY(%s::uuid[])) DESC,lower(p.nama),p.id LIMIT 80""",(q,q,ids,ids)).fetchall()
-    return customers,services
+    versions=[]
+    if ppn_enabled():
+        selected=uuids(x.get('versi_ppn','') for x in values.get('items',()))
+        versions=conn.execute("""SELECT v.id::text,p.kode||' · '||p.nama||' · mulai '||v.mulai::text
+        FROM lajur.pajak p JOIN lajur.versi_pajak v ON (p.perusahaan_id,p.id)=(v.perusahaan_id,v.pajak_id)
+        WHERE p.aktif AND p.arah='jual' AND v.perlakuan IN ('terutang','nol') AND v.metode IN ('umum','nilai_lain')
+        ORDER BY (v.id=ANY(%s::uuid[])) DESC,p.kode,v.mulai DESC LIMIT 100""",(selected,)).fetchall()
+    return customers,services,versions
 
 
-def _item_markup(i,row,services,count):
+def _item_markup(i,row,services,count,versions):
     return ('<fieldset class="invoice-item"><legend>Jasa '+str(i)+'</legend><div class="form-grid">'
             + selection(f'item[{i}][jasa]','Produk jasa',services,
                         row.get('produk','')+'|'+row.get('rev','') if row.get('produk') else '')
             + input_(f'item[{i}][qty]','Jumlah jasa',row.get('qty',''),'text',' inputmode="decimal" maxlength="14"')
             + input_(f'item[{i}][harga]','Harga per satuan (Rp)',row.get('harga',''),'text',' inputmode="decimal" maxlength="16"')
+            + (selection(f'item[{i}][mode_ppn]','Cara harga PPN',[('tanpa','Tanpa PPN'),('termasuk','Harga termasuk PPN'),
+                         ('belum_termasuk','Harga belum termasuk PPN')],row.get('mode_ppn','tanpa'))
+               + selection(f'item[{i}][versi_ppn]','Versi PPN Jual',versions,row.get('versi_ppn','')) if ppn_enabled() else '')
             + '</div>'+(f'<button name="aksi" value="hapus:{i}" formnovalidate>Hapus jasa {i}</button>'
                          if count>1 else '')+'</fieldset>')
 
 
 def editor(request,active,ident,revision,key,values,known=None,error='',q=''):
-    customers,services=known or ([],[])
+    customers,services,versions=known or ([],[],[])
     rows=values.get('items') or [{}]
     disabled='' if known is not None else ' disabled'
     alert=f'<p role="alert">{txt(error)}</p>' if error else ''
     return (f'<p><a href="{URL}">Kembali ke Penjualan</a></p>'
-            '<p>Hanya untuk jasa yang sudah diberikan, tanpa pajak dan tanpa perubahan stok.</p>'+alert
+            '<p>Hanya untuk jasa yang sudah diberikan. Tidak ada perubahan stok.</p>'+alert
+            + ('<p>Untuk item berpajak, pilih versi PPN Jual yang efektif pada tanggal transaksi.</p>' if ppn_enabled() else '')
             +'<style>.invoice-item{min-width:0;border:1px solid #bfcec2;border-radius:12px;margin:16px 0;padding:12px}.invoice-item legend{font-weight:700}</style>'
             +f'<form method="post" action="{URL}/{ident}">'+headers(request,active,revision,key)
             +f'<fieldset{disabled} style="min-width:0"><legend>Rincian faktur</legend><div class="panel">'
@@ -123,7 +156,7 @@ def editor(request,active,ident,revision,key,values,known=None,error='',q=''):
             +input_('tanggal','Tanggal transaksi',values.get('tanggal',''),'date')
             +input_('jatuh_tempo','Jatuh tempo',values.get('jatuh_tempo',''),'date')
             +input_('ref','Referensi',values.get('ref',''),'text',' maxlength="160"')+'</div>'
-            +''.join(_item_markup(i,v,services,len(rows)) for i,v in enumerate(rows,1))
+            +''.join(_item_markup(i,v,services,len(rows),versions) for i,v in enumerate(rows,1))
             +('<p><button name="aksi" value="tambah" formnovalidate>Tambah jasa</button></p>' if len(rows)<40 else '')
             +'<p><button name="aksi" value="simpan">Simpan draf</button></p></fieldset></form>'
             +(f'<p><a href="{URL}/{ident}/posting">Periksa dan posting draf tersimpan</a></p>' if known and revision else ''))
@@ -213,7 +246,12 @@ def piutang(request: Request, sampai: str='', page: int=1):
 def posted_html(conn,request,active,row,key,values=None,problem=''):
     values=values or {}
     ident,no,cid,name,day,due,ref,draft,items,revision,journal,total,balance=row
-    details=''.join(f'<li>{txt(x["nama"])} · {txt(x["qty"])} {txt(x["satuan"])} · {kas_bank.rupiah(x["nilai"])}</li>' for x in items)
+    details=''.join(f'<li>{txt(x["nama"])} · {txt(x["qty"])} {txt(x["satuan"])} · {kas_bank.rupiah(x["nilai"])}'
+                    + (f' (sebelum PPN {kas_bank.rupiah(x["neto"])}, PPN {kas_bank.rupiah(x["ppn"])})' if x.get('data_ppn') else '')
+                    +'</li>' for x in items)
+    tax_total=sum(x.get('ppn',0) for x in items)
+    tax_panel=(f'<p>Sebelum PPN {kas_bank.rupiah(total-tax_total)} · PPN {kas_bank.rupiah(tax_total)}</p>'
+               if any(x.get('data_ppn') for x in items) else '')
     payments=conn.execute('SELECT jurnal_id,tanggal,jumlah FROM lajur.terima_faktur_jasa WHERE faktur_id=%s ORDER BY tanggal DESC,jurnal_id LIMIT 100',(ident,)).fetchall()
     history=''.join(f'<li>{d.isoformat()} · {kas_bank.rupiah(v)} · <a href="/jurnal/{j}">Jurnal penerimaan</a></li>' for j,d,v in payments)
     accounts=[(code,title) for code,title,kind in conn.execute(kas_bank.PILIHAN).fetchall() if kind=='aset']
@@ -226,7 +264,7 @@ def posted_html(conn,request,active,row,key,values=None,problem=''):
           +'<button>Catat penerimaan</button></form></section>') if balance>0 else ''
     return (f'<p><a href="{URL}">Kembali ke Penjualan</a></p><section class="panel"><h2>{txt(no)}</h2>'
             f'<p>{txt(name)} · {day.isoformat()} · Jatuh tempo {due.isoformat()}</p>'
-            f'<p>Total {kas_bank.rupiah(total)} · <strong>Sisa {kas_bank.rupiah(balance)}</strong></p>'
+            f'<p>Total {kas_bank.rupiah(total)} · <strong>Sisa {kas_bank.rupiah(balance)}</strong></p>'+tax_panel+
             f'<p><a href="/jurnal/{journal}">Lihat jurnal faktur</a></p><ul>{details}</ul></section>'+form+
             '<section class="panel"><h2>Riwayat penerimaan</h2>'+('<ul>'+history+'</ul>' if history else '<p>Belum ada penerimaan.</p>')+'</section>')
 
@@ -253,6 +291,42 @@ def detail(request: Request, ident: UUID, baru: str=''):
     return web._stream_page('Faktur Jasa',active,request,load,scaffold)
 
 
+def estimate(conn, saved, when):
+    """Read-only estimate from the same dated catalogue; SQL posting revalidates under locks."""
+    ids=[UUID(i['versi_ppn']) for i in saved if i.get('mode_ppn','tanpa')!='tanpa']
+    records = conn.execute("""
+      SELECT v.id::text,v.tarif,v.pembilang,v.penyebut
+      FROM lajur.versi_pajak v JOIN lajur.pajak p ON (p.perusahaan_id,p.id)=(v.perusahaan_id,v.pajak_id)
+      WHERE v.id=ANY(%s::uuid[]) AND p.aktif AND p.arah='jual'
+        AND v.perlakuan IN ('terutang','nol') AND v.metode IN ('umum','nilai_lain')
+        AND v.mulai<=%s AND (v.sampai IS NULL OR v.sampai>=%s)
+        AND (v.sampai IS NOT NULL OR NOT EXISTS(SELECT FROM lajur.versi_pajak av
+            WHERE (av.perusahaan_id,av.pajak_id)=(v.perusahaan_id,v.pajak_id) AND av.mulai>v.mulai AND av.mulai<=%s))
+        AND (v.tarif=0 OR EXISTS(SELECT FROM lajur.rekening r
+            WHERE (r.perusahaan_id,r.kode)=(v.perusahaan_id,v.akun) AND r.aktif AND r.kategori='liabilitas'
+              AND NOT EXISTS(SELECT FROM lajur.rekening ch WHERE
+                  (ch.perusahaan_id,ch.induk_kode)=(r.perusahaan_id,r.kode) AND ch.aktif)))
+    """,(ids,when,when,when)).fetchall() if ids else []
+    rates={i:Fraction(rate)*numerator/(100*denominator) for i,rate,numerator,denominator in records}
+    if len(rates)!=len(records) or any(i.get('versi_ppn') not in rates for i in saved if i.get('mode_ppn','tanpa')!='tanpa'):
+        raise ValueError
+    def rounded(v):
+        return int(v+Fraction(1,2))
+    base=tax=0
+    for item in saved:
+        amount=rounded(Fraction(Decimal(item['qty']))*Fraction(Decimal(item['harga']))*100)
+        mode=item.get('mode_ppn','tanpa')
+        ratio=rates.get(item.get('versi_ppn'),Fraction(0))
+        if not 0<=ratio<=1:
+            raise ValueError
+        charge=rounded(amount*ratio/(1+ratio)) if mode=='termasuk' else rounded(amount*ratio)
+        base+=amount-charge if mode=='termasuk' else amount
+        tax+=charge
+    if not 0<base+tax<=100000000000000:
+        raise ValueError
+    return base,tax
+
+
 @router.get(URL+'/{ident}/posting')
 def confirm(request: Request, ident: UUID):
     active=session(request)
@@ -261,12 +335,27 @@ def confirm(request: Request, ident: UUID):
         if not row or row[10]:
             raise HTTPException(404,'Draf faktur tidak tersedia.')
         values=saved_values(row)
-        _,services=choices(conn,values)
+        _,services,versions=choices(conn,values)
+        try:
+            totals=estimate(conn,values['items'],row[4]) if ppn_enabled() else None
+        except ValueError:
+            totals=False
     row_labels=dict(services)
+    tax_labels=dict(versions)
+    if any(x.get('mode_ppn','tanpa')!='tanpa' for x in values['items']) and not ppn_enabled():
+        return web._page('Posting PPN dijeda',f'<p>Tidak ada jurnal baru.</p><a href="{URL}/{ident}">Kembali ke draf</a>',active)
     review=''.join(f'<li>{txt(row_labels.get(x["produk"]+"|"+x["rev"],"Jasa perlu diperiksa"))}: '
-                   f'{txt(x["qty"])} × Rp{txt(x["harga"])}</li>' for x in values['items'])
+                   f'{txt(x["qty"])} × Rp{txt(x["harga"])}'
+                   + (f' · {txt(x["mode_ppn"].replace("_"," "))} PPN · {txt(tax_labels.get(x.get("versi_ppn"),"Versi perlu diperiksa"))}'
+                      if x.get('mode_ppn','tanpa')!='tanpa' else '')+'</li>' for x in values['items'])
+    if totals is False:
+        return web._page('Periksa pengaturan PPN',
+            f'<p role="alert">Periksa nominal, versi PPN yang efektif, dan akun PPN Keluaran.</p><a href="{URL}/{ident}">Kembali ke draf</a>',
+            active)
+    quote=(f'<p>Sebelum PPN {kas_bank.rupiah(totals[0])} · PPN {kas_bank.rupiah(totals[1])} · '
+           f'<strong>Total {kas_bank.rupiah(sum(totals))}</strong></p>') if totals else ''
     body=(f'<p><a href="{URL}/{ident}">Kembali ke draf</a></p><h2>{txt(row[1])} · {txt(row[3])}</h2>'
-          f'<p>Tanggal {row[4].isoformat()} · Jatuh tempo {row[5].isoformat()}</p><ul>{review}</ul>'
+          f'<p>Tanggal {row[4].isoformat()} · Jatuh tempo {row[5].isoformat()}</p><ul>{review}</ul>'+quote+
           '<p>Simpan perubahan draf terlebih dahulu. Posting membuat satu jurnal piutang dan pendapatan.</p>'
           f'<form method="post" action="{URL}/{ident}/posting">'+headers(request,active,row[9],uuid4())
           +hidden('aksi','posting')+'<button>Posting faktur jasa</button></form>')
@@ -282,7 +371,7 @@ async def data(request):
             raise HTTPException(413,'Formulir terlalu besar.')
         raw.extend(chunk)
     try:
-        pairs=parse_qsl(raw.decode('ascii'),keep_blank_values=True,strict_parsing=True,errors='strict',max_num_fields=130)
+        pairs=parse_qsl(raw.decode('ascii'),keep_blank_values=True,strict_parsing=True,errors='strict',max_num_fields=210)
         form=dict(pairs)
         if len(form)!=len(pairs) or not CONF<=set(form):
             raise ValueError
@@ -319,13 +408,16 @@ def parse_editor(form):
         if not match or not 1<=int(match[1])<=40:
             raise ValueError
         rows.setdefault(int(match[1]),{})[match[2]]=value
-    if sorted(rows)!=list(range(1,len(rows)+1)) or not rows or any(set(x)!={'jasa','qty','harga'} for x in rows.values()):
+    if sorted(rows)!=list(range(1,len(rows)+1)) or not rows or any(not {'jasa','qty','harga'}<=set(x)<={'jasa','qty','harga','mode_ppn','versi_ppn'} for x in rows.values()):
         raise ValueError
     items=[]
     for i in sorted(rows):
         row=rows[i]
         pid,_,rev=row['jasa'].partition('|')
-        items.append(dict(produk=pid,rev=rev,qty=row['qty'],harga=row['harga']))
+        values=dict(produk=pid,rev=rev,qty=row['qty'],harga=row['harga'])
+        if 'mode_ppn' in row or 'versi_ppn' in row:
+            values.update(mode_ppn=row.get('mode_ppn','tanpa'),versi_ppn=row.get('versi_ppn',''))
+        items.append(values)
     return dict({k:form[k] for k in ('pelanggan','tanggal','jatuh_tempo','ref')},items=items)
 
 
@@ -351,6 +443,11 @@ def _write(request,ident,form):
             day,due=date.fromisoformat(values['tanggal']),date.fromisoformat(values['jatuh_tempo'])
             customer=UUID(values['pelanggan'])
             with web._principal(active) as conn:
+                if not ppn_enabled():
+                    stored=conn.execute(faktur_jasa.DETAIL,(ident,)).fetchone() if rev else None
+                    if any(x.get('mode_ppn','tanpa')!='tanpa' or x.get('versi_ppn')
+                           for x in values['items']+ (stored[7] if stored else [])):
+                        raise HTTPException(409,'Penulisan draf berpajak sedang dijeda.')
                 conn.execute('SELECT lajur.simpan_faktur_jasa(%s,%s,%s,%s,%s,%s,%s,%s)',
                     (ident,rev,key,customer,day,due,values['ref'],Jsonb(values['items']))).fetchone()
             return RedirectResponse(f'{URL}/{ident}',status_code=303)
@@ -398,6 +495,10 @@ def _commit(request,ident,task,form):
             query='SELECT lajur.terima_faktur_jasa(%s,%s,%s,%s,%s)'
             args=(ident,key,day,form['rekening'],nilai_minor(form['jumlah']))
         with web._principal(active) as conn:
+            if task=='posting' and not ppn_enabled():
+                stored=conn.execute(faktur_jasa.DETAIL,(ident,)).fetchone()
+                if stored and any(x.get('mode_ppn','tanpa')!='tanpa' for x in stored[7]):
+                    raise HTTPException(409,'Posting draf berpajak sedang dijeda.')
             conn.execute(query,args).fetchone()
     except (ValueError,errors.InvalidParameterValue,errors.RaiseException,errors.TooManyRows,errors.UniqueViolation):
         problem='Periksa revisi, versi jasa, periode, rekening, atau sisa piutang.'

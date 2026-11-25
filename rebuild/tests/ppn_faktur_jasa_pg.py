@@ -78,3 +78,80 @@ with settings(),real(**base,autocommit=True) as admin,limited('a') as a,limited(
     assert a.execute(DETAIL,(doc,)).fetchone()[8][0]==snapshot
     assert not a.execute("SELECT has_function_privilege(current_user,'lajur.hitung_ppn_faktur_jasa(uuid,date,numeric,text,text)','EXECUTE')").fetchone()[0]
     print('PASS purchase-independent sales tax, gross/net, exact configured factor, replay, frozen snapshot, gross receivable and stale-configuration denial')
+
+    from importlib import reload
+    from unittest.mock import patch
+    from fastapi.testclient import TestClient
+    from playwright.sync_api import sync_playwright
+    from produk_pg import submit,expect
+    from test_pajak_stream import Markup
+    from urllib.parse import urlsplit
+    import app.main as main_module
+    import kontak_pg
+    import os
+
+    with patch.dict(os.environ,{'LAJUR_FAKTUR_JASA_ENABLED':'1','LAJUR_PPN_FAKTUR_JASA_ENABLED':'1',
+            'LAJUR_DOKUMEN_BIAYA_ENABLED':'1','LAJUR_KOREKSI_ITEM_ENABLED':'1'}):
+        app=reload(main_module).app
+        http=TestClient(app,base_url=kontak_pg.origin)
+        expect(http.get('/health'),200)
+        expect(http.get('/penjualan'),401)
+        expect(http.get('/login'),200)
+        expect(submit(http,'/login',dict(email='admin-a@contoh.invalid',password='synthetic-only-login-a-444',
+                                      csrf=http.cookies['lajur_login_csrf'])),303)
+        visible=expect(http.get(f'/penjualan/{doc}'),200).text
+        assert 'PPN Rp110.000,00' in visible and 'Sisa Rp710.000,00' in visible
+        new=expect(http.get('/penjualan/baru',follow_redirects=False),303).headers['location']
+        path=urlsplit(new).path
+        source=expect(http.get(new),200).text.split('#loading-state,#page-scaffold{display:none}',1)[1]
+        def ctx(html):
+            result={}
+            for k in ('csrf','company','rev','key'):
+                item,=Markup(html).find('input',name=k,type='hidden')
+                result[k]=item['value']
+            return result
+        payload=dict(ctx(source),pelanggan=str(CUSTOMER),tanggal=DATE.isoformat(),jatuh_tempo=DUE.isoformat(),
+            ref='PPN HTTP',q='',aksi='simpan',**{'item[1][jasa]':f'{service}|{rev}','item[1][qty]':'1','item[1][harga]':'1110000',
+            'item[1][mode_ppn]':'termasuk','item[1][versi_ppn]':str(VERSION)})
+        expect(submit(http,path,payload),303)
+        quote=expect(http.get(path+'/posting'),200).text
+        assert 'Total Rp1.110.000,00' in quote and 'PPN Rp110.000,00' in quote
+        with patch.dict(os.environ,{'LAJUR_PPN_FAKTUR_JASA_ENABLED':'0'}):
+            assert 'PPN Rp110.000,00' in expect(http.get(f'/penjualan/{doc}'),200).text
+            expect(submit(http,path+'/posting',dict(ctx(quote),aksi='posting')),409)
+            assert 'Posting PPN dijeda' in expect(http.get(path+'/posting'),200).text
+        expect(submit(http,path+'/posting',dict(ctx(quote),aksi='posting')),303)
+        assert 'PPN Rp110.000,00' in expect(http.get(path),200).text
+
+        before_browser=ledger_snapshot(admin)
+        with patch.object(kontak_pg,'app',app),kontak_pg.loopback_web() as (port,pin),sync_playwright() as pw:
+            browser=pw.chromium.launch(executable_path=os.environ['CHROME_BIN'],args=[
+                '--no-sandbox','--no-proxy-server',f'--host-resolver-rules=MAP {kontak_pg.host} 127.0.0.1:{port}, MAP * ~NOTFOUND',
+                '--ignore-certificate-errors-spki-list='+pin])
+            for width,height in ((390,844),(1366,900)):
+                with browser.new_context(viewport={'width':width,'height':height},service_workers='block') as context:
+                    page=context.new_page()
+                    page.goto(kontak_pg.origin+'/login')
+                    page.get_by_label('Email',exact=True).fill('admin-a@contoh.invalid')
+                    page.get_by_label('Kata sandi',exact=True).fill('synthetic-only-login-a-444')
+                    page.locator('button[type=submit]').press('Enter')
+                    page.wait_for_url(kontak_pg.origin+'/draf')
+                    page.get_by_role('link',name='Penjualan',exact=True).press('Enter')
+                    page.get_by_role('link',name='Tambah faktur jasa',exact=True).press('Enter')
+                    page.locator('select[name=pelanggan]:visible:enabled').select_option(str(CUSTOMER))
+                    page.locator('input[name=tanggal]:visible:enabled').fill(DATE.isoformat())
+                    page.locator('input[name=jatuh_tempo]:visible:enabled').fill(DUE.isoformat())
+                    page.locator('select[name="item[1][jasa]"]:visible:enabled').select_option(f'{service}|{rev}')
+                    page.locator('input[name="item[1][qty]"]:visible:enabled').fill('1')
+                    page.locator('input[name="item[1][harga]"]:visible:enabled').fill('1000000')
+                    page.locator('select[name="item[1][mode_ppn]"]:visible:enabled').select_option('belum_termasuk')
+                    page.locator('select[name="item[1][versi_ppn]"]:visible:enabled').select_option(str(VERSION))
+                    page.get_by_role('button',name='Simpan draf',exact=True).press('Enter')
+                    page.get_by_role('link',name='Periksa dan posting draf tersimpan').press('Enter')
+                    page.get_by_text('Total Rp1.110.000,00',exact=True).wait_for()
+                    assert page.evaluate('document.documentElement.scrollWidth<=innerWidth')
+                    page.get_by_role('link',name='Kembali ke draf').press('Enter')
+                    assert page.locator('select[name="item[1][versi_ppn]"]:visible:enabled').input_value()==str(VERSION)
+            browser.close()
+        assert ledger_snapshot(admin)==before_browser
+        print('PASS PPN preview and posting HTTP, unchanged readback when paused, Chromium 390/1366 and no posting when leaving preview')

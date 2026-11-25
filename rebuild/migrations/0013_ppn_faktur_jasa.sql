@@ -30,21 +30,21 @@ BEGIN
        OR (v.tarif>0 AND NOT lajur.akun_pajak_sesuai(t,'jual',v.akun)) THEN
        RAISE EXCEPTION USING ERRCODE='22023',MESSAGE='Versi PPN tidak efektif, belum didukung, atau akun belum siap';
     END IF;
-    numerator:=v.tarif*v.pembilang;
-    denominator:=100::numeric*v.penyebut;
+    numerator:=v.tarif*v.pembilang*1000000;
+    denominator:=100000000::numeric*v.penyebut;
     IF numerator>denominator THEN
        RAISE EXCEPTION USING ERRCODE='22023',MESSAGE='Rasio efektif PPN di luar cakupan Beta';
     END IF;
     IF mode='termasuk' THEN
-        pajak:=round(input_minor*numerator/(denominator+numerator));
+        pajak:=div(2*input_minor*numerator+(denominator+numerator),2*(denominator+numerator));
         neto:=input_minor-pajak;
     ELSE
         neto:=input_minor;
-        pajak:=round(input_minor*numerator/denominator);
+        pajak:=div(2*input_minor*numerator+denominator,2*denominator);
     END IF;
     akun:=CASE WHEN pajak>0 THEN v.akun ELSE NULL END;
     snapshot:=jsonb_build_object('versi_id',v.id,'pajak_id',catalog,'mulai',v.mulai,'sampai',akhir,
-        'acuan',v.referensi,'pasal',v.pasal,'nominal',v.tarif,'metode',v.metode,'perlakuan',v.perlakuan,
+        'acuan',v.referensi,'pasal',v.pasal,'nominal',v.tarif,'metode',v.metode,'perlakuan',v.perlakuan,'akun_katalog',v.akun,
         'pembilang',v.pembilang,'penyebut',v.penyebut,'mode_harga',mode,'pembulatan','half_up_minor_per_item',
         'dpp_minor_pembilang',neto*v.pembilang,'dpp_minor_penyebut',v.penyebut);
     RETURN NEXT;
