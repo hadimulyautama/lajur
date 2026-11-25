@@ -24,12 +24,15 @@ FORM_BEHAVIOR = r'''<style>
   const context=form.elements.namedItem('ui_pembayaran');let ui=JSON.parse(context.value);
   const later=form.querySelector('[data-bayar-nanti]'),rows=[...form.querySelectorAll('.biaya-item')];
   form.querySelectorAll('.biaya-js-only:not([data-preview-retry])').forEach(e=>e.hidden=false);later.checked=ui.later;
-  let seq=0,timer=null,controller=null,submitting=false,validBody=null;
-  const body=()=>{const data=new URLSearchParams(new FormData(form));data.set('aksi','periksa');return data.toString();};
+  let seq=0,timer=null,controller=null,submitting=false,validBody=null,observedBody=null;
+  const body=()=>{const data=new URLSearchParams(new FormData(form));data.set('aksi','periksa');data.delete('ui_pembayaran');data.delete('q');return data.toString();};
   const write=()=>{context.value=JSON.stringify(ui);};
   const retry=form.querySelector('[data-preview-retry]');
   const mark=message=>{retry.hidden=true;summary.replaceChildren(form.querySelector('[data-preview-placeholder]').content.cloneNode(true));status.textContent=message;save.disabled=true;validBody=null;};
-  const invalidate=()=>{seq++;clearTimeout(timer);controller?.abort();mark('Ringkasan sedang dihitung…');timer=setTimeout(preview,300);};
+  const invalidate=(force=false)=>{
+   const current=body();if(!force&&current===observedBody)return;observedBody=current;
+   seq++;clearTimeout(timer);controller?.abort();mark('Ringkasan sedang dihitung…');timer=setTimeout(preview,300);
+  };
   const control=(row,name)=>row.querySelector('[name$="['+name+']"]');
   rows.forEach((row,i)=>{
    const meta=ui.rows[i],custom=row.querySelector('[data-item-custom]');custom.checked=meta.custom;
@@ -78,7 +81,7 @@ FORM_BEHAVIOR = r'''<style>
     }else{mark(data.message||'Periksa isian. Ringkasan belum tersedia.');}
    }catch(error){if(error.name==='AbortError'||own!==seq||submitting)return;mark('Ringkasan belum dapat dimuat. Coba hitung lagi.');retry.hidden=false;}
   }
-  form.addEventListener('input',invalidate);form.addEventListener('change',invalidate);
+  form.addEventListener('input',()=>invalidate());form.addEventListener('change',()=>invalidate());
   form.querySelector('[data-preview-retry]').addEventListener('click',()=>{seq++;mark('Ringkasan sedang dihitung…');preview();});
   form.addEventListener('keydown',event=>{
    if(event.key!=='Enter'||event.isComposing||event.target.tagName!=='INPUT'||event.target.type==='checkbox')return;
@@ -94,8 +97,8 @@ FORM_BEHAVIOR = r'''<style>
    event.submitter?.setAttribute('aria-disabled','true');
   });
   window.addEventListener('pagehide',()=>{seq++;clearTimeout(timer);controller?.abort();});
-  window.addEventListener('pageshow',event=>{if(event.persisted){submitting=false;form.querySelectorAll('[aria-disabled]').forEach(e=>e.removeAttribute('aria-disabled'));invalidate();}});
-  invalidate();
+  window.addEventListener('pageshow',event=>{if(event.persisted){submitting=false;form.querySelectorAll('[aria-disabled]').forEach(e=>e.removeAttribute('aria-disabled'));invalidate(true);}});
+  invalidate(true);
  });
 })();
 </script>'''
