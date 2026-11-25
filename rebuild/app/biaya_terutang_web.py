@@ -23,6 +23,17 @@ STYLES = """<style>
 .ap{min-width:0}.ap .actions{display:flex;align-items:center;flex-wrap:wrap;gap:16px;margin:12px 0 20px}
 .ap .actions a:not(.action){display:inline-flex;align-items:center;min-height:44px}
 .ap .table-wrap{max-width:100%}.ap .table-wrap:focus-visible{outline:3px solid #28754e;outline-offset:2px}
+.ap table{overflow-wrap:normal;word-break:normal}
+.ap .ap-documents table{min-width:968px}
+.ap .ap-documents th{white-space:nowrap}
+.ap .ap-documents :is(th,td):first-child{min-width:180px;max-width:360px}
+.ap .ap-documents :is(th,td):nth-child(2){min-width:140px;max-width:280px}
+.ap .ap-documents td:nth-child(-n+2){overflow-wrap:anywhere}
+.ap .ap-documents :is(th,td):nth-child(3),.ap .ap-documents :is(th,td):nth-child(4){min-width:112px;white-space:nowrap}
+.ap .ap-documents .amount{min-width:140px}
+.ap .ap-documents :is(th,td):last-child{min-width:144px;white-space:nowrap}
+.ap .ap-documents td[colspan]{max-width:none;white-space:normal}
+.ap .ap-summary td:first-child{min-width:144px;overflow-wrap:anywhere}
 .ap caption{text-align:left;font-size:17px;font-weight:700;color:#213d31;padding-bottom:12px}
 .ap .amount{text-align:right;white-space:nowrap;font-variant-numeric:tabular-nums}
 .ap .status{display:inline-block;border-radius:6px;padding:3px 8px;background:#e9f1ed;color:#284b3a}
@@ -135,7 +146,7 @@ def listing(rows, q, page, path=BASE):
                        + f'<td><span class="status">{text(utang.STATUS[row["status"]])}</span></td></tr>')
     if rows == []:
         entries.append(empty_row(7, 'Tidak ada dokumen yang cocok.' if q or page > 1 else 'Belum ada biaya terutang.'))
-    return wrap('<section class="panel">' + table('Daftar biaya terutang', LIST_HEADERS, ''.join(entries))
+    return wrap('<section class="panel ap-documents">' + table('Daftar biaya terutang', LIST_HEADERS, ''.join(entries))
                 + navigate(path, page, bool(rows and len(rows) > utang.PAGE_SIZE), {'q': q}) + '</section>')
 
 
@@ -325,14 +336,14 @@ def report_content(result, value, page):
                        + money_cell(r['pembantu']) + money_cell(r['selisih']) + '</tr>' for r in data.get('kontrol', ()))
     ages = ''.join(f'<tr><td>{text(label)}</td>{money_cell(data["umur"].get(group, 0))}</tr>'
                    for group, label in utang.AGE_LABELS.items()) if result is not None else ''
-    def section(label, cols, rows, message):
-        return ('<section class="panel">' + table(label, cols, rows or (empty_row(len(cols), message)
+    def section(label, cols, rows, message, variant=''):
+        return (f'<section class="panel {variant}">' + table(label, cols, rows or (empty_row(len(cols), message)
                                                                        if result is not None else '')) + '</section>')
     overview = '<section class="panel">' + facts([('Tanggal laporan', value), ('Total utang pemasok', cash(data.get('total_sisa')))]) + '</section>'
-    return wrap(overview + section('Umur utang', ('Kelompok jatuh tempo', 'Sisa utang'), ages, 'Belum ada saldo.')
-                + section('Saldo per pemasok', ('Pemasok', 'Sisa utang'), suppliers, 'Tidak ada saldo pemasok.')
+    return wrap(overview + section('Umur utang', ('Kelompok jatuh tempo', 'Sisa utang'), ages, 'Belum ada saldo.', 'ap-summary')
+                + section('Saldo per pemasok', ('Pemasok', 'Sisa utang'), suppliers, 'Tidak ada saldo pemasok.', 'ap-summary')
                 + section('Saldo per dokumen', ('Dokumen', 'Pemasok', 'Tanggal biaya', 'Jatuh tempo', 'Nilai', 'Dibayar', 'Sisa utang', 'Umur utang'),
-                          docs, 'Tidak ada dokumen bersaldo pada halaman ini.')
+                          docs, 'Tidak ada dokumen bersaldo pada halaman ini.', 'ap-documents')
                 + navigate(BASE + '/laporan', page, len(docrows) > utang.PAGE_SIZE, {'per': value})
                 + section('Rekonsiliasi akun utang', ('Akun kontrol', 'Buku besar', 'Buku pembantu', 'Selisih'),
                           controls, 'Belum ada akun kontrol.')
