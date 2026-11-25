@@ -214,3 +214,12 @@ Pemulihan QA0016: dua gangguan transport ditangani pada environment yang sama, t
 Tujuh belas kelompokCF2 tidak dijalankan ulang pada4ee. Source financial identik terverifikasi dan5kelompok4ee nolPOSTbisnis. Data/bukti/container15439 dipertahankan; tidakreset/drop/truncate/stop. Hanyaproses app/harness/browser/caffeinateowned dihentikan. Root melepas marker sesudahPGFREE dan membuatbackup read-only final. Tidak ada produksi atau Kledo yang disentuh.
 
 Arahanpush/deploy terbaru diterima; root menggunakan skillRailway dan source resmi untuk memeriksa gerbang. Readback tetap live e2c476f/deploy4e09 tanpa stagedchanges, workflowlama disabled dan PR18head048 draft. Targetedworkflowunit tidak dijadikan bukti full; tidak menjalankanCIpenuh atau mengubahrequiredchecks. Statuspublikasi nyata harus mengikuti readback sesudahaksi.
+
+
+## Checkpoint rilis nyata81d9637
+
+Root tetap satu pemilik deploy. Pak Wahid secara eksplisit memberi pengecualian syarat full CI hanya untuk rilis ini berdasarkan QA independen/targeted yang sudah lulus, dengan backup/migrasi/verifikasi tetap wajib. Tidak menjalankan full CI, memasang workflow main atau mengubah required checks.
+
+SRE `audit_sre` selesai membaca receipt backup aktual, restore internal, freeze akhir, marker migrasi14–16, verifikasi baca-saja dan unfreeze. Reviewer membedakan pemulihan schema13/same-cluster dari post16/cross-cluster dan menegaskan recovery reader81/Ubah0. Runtime final root: deployment c63d6e34 SUCCESS, SHA81/fingerprint source dan Ubah1 cocok, tidak ada staged changes. QA `audit_qa_ui` selesai smoke publik mandiri CUA Chrome390/1366: login/label/keyboard, pemulihan Biaya/Penjualan dan tiga GET cookie-free lulus, tanpa kredensial atau POST. Laporan independent-public-smoke.md/.json diterima dan dibaca root; viewport pulih dan tab uji ditutup. QA lokal finansial tidak diulang. Scrum `scrum_checkpoint` selesai meninjau konsistensi empat diff dokumen; tidak menjalankan runtime. Peran lain tidak disebut aktif pada delta deploy ini.
+
+Rincian penolakan ekspor dump dan alternatif internal, perbaikan oracle ACL/HTTP, seluruh bukti aktual serta batas hosted/CI ada di penutupan CI-TERTUNDA.md. Tidak ada perubahan pada produksi, Kledo, layanan lain, cabang PR18 atau fixture QA15437–15439.

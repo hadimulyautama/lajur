@@ -2,7 +2,7 @@
 
 Kebijakan Pak Wahid, 25 November 2026: suite penuh hanya dijalankan atas perintah eksplisit untuk run tersebut. Tes terarah tetap boleh berjalan. Hasil tes terarah tidak boleh disebut sebagai kelulusan suite penuh. Jika bukti penuh menjadi gerbang rilis, rilis menunggu; implementasi lokal dapat diteruskan. Catatan ini hanya untuk repo `hadimulyautama/lajur`.
 
-Status terminal lokal: aplikasi `4ee3862510d99b57270be7f4540279ab86ccb3c0`; QA independen **17 kelompok pada CF2 +5 kelompok baca-saja pada4ee** lulus dengan penggunaan ulang ledger yang diverifikasi. Tidak menyebutnya CI penuh atau rilis. Bagian historis di bawah mempertahankan status ketika dicatat; matriks terminal dan pemeriksaan gerbang terbaru ada pada bagian akhir.
+Status rilis terbaru: aplikasi `81d9637b4d0d256660f9643056b1f190340dfa79` sudah live di Beta accounting, deployment `c63d6e34-0f72-4488-8c30-dfdb3133d605` SUCCESS, migrasi0016 dan Ubah aktif. Pak Wahid memberi pengecualian syarat CI penuh hanya untuk rilis ini, berdasarkan QA independen dan tes terarah. CI penuh tetap BELUM DIJALANKAN; utang cakupan portable0014–0016 tetap terbuka. Bagian historis mempertahankan status saat dicatat; penutupan rilis ada di akhir.
 
 ## Kandidat dan gerbang saat ini
 
@@ -404,3 +404,33 @@ Run terarah otomatis [45628814653](https://github.com/hadimulyautama/lajur/actio
 Perbaikan terbatas pada bootstrap impor `test_biaya_parsial.py` dan `test_biaya_campuran.py`: resolve direktori rebuild lalu tambahkan ke sys.path sebelum impor app, mengikuti unit existing. Tidak mengubah assertion, runner/workflow, aplikasi, SQL atau data. Masing-masing4tes lulus dari repo dan dari `/private/tmp` dengan PYTHONPATH dihapus; hasil remote head baru harus dibaca setelah push. Bukti QA aplikasi4ee tetap digunakan sesuai kesamaan source, bukan dianggap menjalankan ulang keuangan.
 
 Readback Railway sesudah push pertama tetap deployment `4e09f6a6-bec1-4b4d-b134-7d461f8c563b`, SUCCESS, source `fix/tabel-utang-hp-nov25`/`e2c476f499faad14c9c1a9d052df324d869cd703`. Belum ada deploy kandidat, migrasi hosted atau uji setelah login. Full CI dan persiapan portable0014–0016 masih tertunda; targeted hijau sekalipun tidak menghapus gerbang itu.
+
+
+## Rilis Beta81d9637 — pengecualian CI khusus dan verifikasi aktual
+
+Pak Wahid memilih secara eksplisit: “Deploy berdasarkan QA dan tes terarah yang sudah lulus, tanpa CI penuh; ubah syarat rilis ini saja. Backup, migrasi dan verifikasi Beta tetap wajib.” Ini menutup gerbang rilis khusus PR19, bukan kelulusan full CI, izin run penuh baru, perubahan main, atau penghapusan utang pengujian. Workflow lama tetap disabled; pemasangan manual main tidak dicoba ulang. PR18 tetap utuh.
+
+| Bukti | Hasil dan batas |
+|---|---|
+| Source | Beta dipin ke81d9637, aplikasi sama dengan4ee yang ditutup QA; perubahan berikutnya hanya dokumentasi. |
+| Target | Project5518c07b…, environment accounting/d88245f4…, webf5691230…, DB83038144…, volume47a0f73c…; tidak ada layanan duplikat atau layanan lain disentuh. |
+| Tes |43unit terpilih lokal PASS; targeted GitHub45629326219 exact81d SUCCESS. QA17CF2+5baca-saja4ee tetap bukti terpisah, bukan diulang/disebut full CI. |
+| Backup aktual |581.684byte, SHA256 `ba098b7e103735ca71c33bf1638de4273b5e4531792859db0085574dad9ac14d`, disimpan mode600 dalam folder700 di volume Beta; tidak diekspor. |
+| Pemulihan backup |Restore schema0013 ke DB terisolasi dalam klaster yang sama:42tabel termasuk roleOID,3sequence last_value/is_called, definisi/owner/RLS/trigger/policy dan ACL semantik schema/tabel/kolom/fungsi cocok. DB restore dicabut akses PUBLIC dan dikarantina ALLOW_CONNECTIONS=false. Ini bukan restore pasca0016, lintas klaster, atau seluruh ACL klaster. |
+| Jeda tulis |Default transaksi DB sementara read-only, seluruh koneksi aplikasi lama didrain dan koneksi baru identity/A/B diperiksa. Sumber pada freeze akhir cocok dengan backup yang sudah terverifikasi. Pengaturan semula kosong dipulihkan lewat RESET; status UNFROZEN. |
+| Reader dahulu |Deployment e5fa7625… SUCCESS, SHA81, Ubah0. Health/login HTTPS200 pada schema0013 sebelum migrasi; kompatibilitas awal aktual terbukti, bukan diwarisi dari fixture0015. |
+| Migrasi |0014→0015→0016 masing-masing sekali COMMITTED, marker dan checksum renderer disimpan. Wrapper terikat project/env/service/deploymentDB9562ed18…/volume/mount; PGOPTIONS read-write diberikan eksplisit di dalam env-i operator, sedangkan sumber aplikasi tetap dibekukan. |
+| Pemeriksaan0016 |Baca-saja sebelum unfreeze:41tabel lama selain migrasi_modul dan3sequence persis tetap, seluruh checksum cocok, jurnal seimbang, jumlah backfill lengkap. Kedua role lolos gate/konteks, kontrol AP nol pada25Nov dan31Des, view perusahaan lain0. Tidak memposting transaksi hosted. |
+| Aktivasi akhir |Deployment `c63d6e34-0f72-4488-8c30-dfdb3133d605` SUCCESS pada25Nov2026 pukul21:37WIB. Runtime SSH terbatas memastikan SHA81, deployment tersebut, Ubah1 dan fingerprint reader `31eb0ff0…186f9e3` cocok source QA. Tidak ada staged changes tersisa. |
+| HTTPS publik |Health/login200; akun, buku besar, Biaya, Kas & Bank, penjualan dan laporan dokumen Biaya menolak signed-out dengan401/halaman masuk generik/no-store. Tidak memakai kredensial staf. |
+
+Receipt privat nondata berada di `/private/tmp/lajur-release-81d9637`: backup-restore-receipt.json, final-frozen-backup-check.json, migration-receipts.json, post16-verification.json, final-unfreeze.json, web-runtime-verification.json, https-signedout-final.json. Arsip dump tetap internal pada service DB. SRE membaca receipt sendiri dan membedakan bukti pemilik dari eksekusi reviewer. QA publik browser dilaporkan mandiri terpisah.
+
+Riwayat kendala tetap dicatat. Rencana awal ekspor dump ke stdout/base64/lokal ditolak review otomatis karena risiko data finansial privat; proses tidak berjalan dan tindakan tidak diulang. Alternatif backup/restore internal tidak mengirim dump ke chat/lokal. Folder backup semula memerlukan pembuatan oleh root; percobaan itu berhenti sebelum perubahan DB. Query drain awal memiliki literal persen yang salah untuk parameter psycopg; finally memulihkan DB dan metadata mengonfirmasinya. Comparator restore awal menganggap NULL ACL kosong; diagnosis baca-saja menunjukkan tabel/sequence/definisi cocok, hanya grant owner eksplisit versus default. Normalisasi acldefault mempertahankan seluruh hak owner/PUBLIC/grant-option serta schema/kolom, direview SRE, lalu lulus. Saat jeda dibuka untuk diagnosis, freeze akhir membuktikan sumber masih sama dengan backup sebelum cutover.
+
+Probe HTTPS pertama keliru mengharapkan303, lalu memakai path daftar yang tidak ada (`/biaya/dokumen`, `/faktur-jasa`). Kontrak source401 dan rute nyata `/biaya`/`/penjualan` digunakan pada pemeriksaan final; tidak ada aplikasi yang diubah untuk memenuhi oracle keliru. Tidak mengulang transaksi, migrasi, backup atau restore yang sudah tercatat berhasil.
+
+**Batas rilis:** posting/edit/pembayaran setelah login pada Beta BELUM DIUJI; kredensial tidak ditebak atau diminta di chat. Uji tulis browser dan angka tetap fixture sintetis yang source-nya cocok. Edit sumber seluruhnya lunas dan Print tetap gap. Recovery setelah0016 wajib reader81/Ubah0 atau perbaikan maju; jangan memilih rollback e2/4e09 atau reader≤15 hanya karena Railway menawarkannya. Full CI portable0014–0016 dan default-main manual tetap pekerjaan tertunda; pengecualian ini tidak berlaku otomatis untuk rilis berikutnya.
+
+
+Penutupan QA publik mandiri: `audit_qa_ui` membaca laporan sendiri pada `/private/tmp/lajur-release-81d9637/independent-public-smoke.md` dan .json. CUA Chrome resmi390×844/1366×900 dipakai: label/form login terlihat, Tab Email→Kata sandi→Masuk lulus; Biaya dan Penjualan signed-out menampilkan pemulihan generik dan Enter pada Masuk kembali menuju login. Tiga GET cookie-free independen/login200,/biaya401,/penjualan401 no-store. Tidak mengetik kredensial, menekan Masuk, POST atau mengakses Kledo; viewport dikembalikan, tab uji ditutup. Screenshot diamati di output CUA, bukan file lokal. Ini bukan login/posting hosted atau audit aksesibilitas penuh. Root membaca laporan kanonis sebelum menyimpulkan. Scrum `scrum_checkpoint` selesai review empat diff dokumen; tidak menemukan overclaim material dan tidak mengklaim pemeriksaan runtime sendiri.

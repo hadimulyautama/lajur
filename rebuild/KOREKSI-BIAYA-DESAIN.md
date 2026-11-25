@@ -1,4 +1,4 @@
-> Status terminal lokal: aplikasi4ee3862510d99b57270be7f4540279ab86ccb3c0. QA independen17kelompok CF2 dan5kelompok baca-saja4ee lulus; P2 konteks form pembayaran ditutup. Input/SQL/mutator/otorisasi identik pada patch4ee, dengan verifikasi source mandiri. Belum rilisBeta/CIpenuh. Edit sumber seluruhnya lunas tetap diblok; parsial→Lunas dan pembalik didukung dalam cakupan diuji. Bukti, cleanup dan gerbang publikasi: CI-TERTUNDA.md. Bagian historis mempertahankan kontrak per tahap.
+> Status rilis: Beta accounting live81d9637/deploymentc63d6e34 SUCCESS, migrasi0016 dan Ubah1. Kontrak parsial diuji pada fixture/QA independen; pemeriksaan hosted pascamigrasi hanya baca-saja dan publik. Posting setelah login belum diuji. CI penuh tidak dijalankan berdasarkan pengecualian user khusus rilis ini; debt tetap dicatat di CI-TERTUNDA.md. Edit sumber seluruhnya lunas tetap diblok.
 
 # Kontrak koreksi Biaya terposting
 
@@ -165,3 +165,8 @@ Scope lunas tetap tegas: sumber yang seluruh utangnya sudah lunas tidak menerima
 Kontrak parsial diimplementasikan padaCF2 dan diuji mandiri17kelompok HP/desktop; bukan lagi rancangan saja. P2 yang ditemukan UI bukan angka ledger: layar bayar belum memperlihatkan nomor/versi/item. Patch4ee menambahkan markup escaped dan aria dari metadata berizin yang sudah tersedia, tanpa input/query/SQL baru. QA5kelompok baca-saja, FE/AppSec source dan UIpixel menutupnya; tidak ada posting ulang. Seluruh budget unik tetap2Edit/1Pay10/1Reverse30. Ledger dan pembayaran asal immutable, sisa131→121→151, floor40 setelah reversal. Detail metode bukti dan attemptharness/transport dipertahankan di laporan QA serta CI-TERTUNDA.md.
 
 Lunas tetap batas produk tersendiri. Rollback sesudah16 wajib reader16-aware; flagoff menghentikan Ubah sambil tetap membaca. Tidak merilis, memigrasi data hosted atau melewati gerbang CI dari hasil lokal ini. Arahanpush/deploy baru ditangani melalui pemeriksaan gerbang, bukan dianggap fullCI telah diotorisasi.
+
+
+## Rollout aktual
+
+Reader81/Ubah0 terlebih dahulu terbukti sehat pada schema13. Backup internal yang benar-benar dipulihkan kemudian dicocokkan lagi dengan sumber yang dibekukan, migrasi14–16 sekali/atomik per tahap, lalu hash41tabel lama/3sequence, gate/konteks/AP/isolasi diverifikasi tanpa transaksi bisnis baru. Konfigurasi jeda dikembalikan persis semula dan Ubah1 diaktifkan melalui deployment c63d6e34 SUCCESS. Jurnal dan pembayaran asal tidak ditimpa. Setelah16, rollback readerlama tidak aman; gunakan reader81/Ubah0 atau perbaikan maju. Bukti backup adalah pra14 dalam klaster yang sama, bukan klaim restore pasca16/lintas klaster.

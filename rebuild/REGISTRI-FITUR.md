@@ -1,6 +1,6 @@
 # Registri alur akuntansi Lajur
 
-Status terbaru25November: Beta terakhir diverifikasi e2c476f/PR17. Kandidat lokal4ee3862 menutup koreksi pembayaran sebagian serta konteks form bayar:17kelompok QA CF2+5kelompok baca-saja4ee lulus, bukti ledger digunakan ulang dengan verifikasi source. Belum rilis Beta/CIpenuh. Edit sumber seluruhnya lunas dan Print tetap gap. Bagian historis mempertahankan batas versi; penutupan dan gerbang publikasi terbaru ada di CI-TERTUNDA.md.
+Status terbaru25November: Beta accounting sudah live aplikasi81d9637/deploymentc63d6e34, migrasi0016, Ubah aktif. Simpan Biaya langsung, Bayar Nanti per item, Duplikat dan koreksi unpaid/campuran/parsial tersedia pada kandidat yang dirilis; bukti tulis menggunakan fixture sintetis, bukan klaim transaksi hosted setelah login. QA independen dan targeted lulus; CI penuh tidak dijalankan atas pengecualian khusus rilis ini. Edit sumber seluruhnya lunas dan Print tetap gap. Peta Kledo kanonis di bawah tetap dipakai.
 
 Audit antarmuka Kledo 24 November 2026, terhadap menu sesi yang telah masuk. Pembanding audit awal Beta 25 November 2026 adalah `b1205769202f4e2da935e35d8b6e53717704cb82`, deployment `f25be95f-0fcf-46ed-ab90-fb2db980f13d` (PR #14, migrasi 0013). Acuan program lama adalah `51357a35`. Registri ini berisi nama fitur, rute generik dan perilaku yang perlu dibuktikan dengan data contoh. Tidak ada isi transaksi atau identitas kontak. Diperbarui pada baris yang sama ketika bukti bertambah.
 
@@ -196,3 +196,10 @@ Baseline peta Kledo tetap kanonis. Gap spesifik Riwayat→Ubah kini dilanjutkan 
 Aplikasi4ee3862510d99b57270be7f4540279ab86ccb3c0: Riwayat→detail→Ubah menerima sumber sebagian dibayar, satuSave; A20<paid30 ditolak tanpa mengubahB, A50/B111 menyisakan131. Dua versi koreksi asli, pembayaran10 dan pembalik original30 diuji melalui browser; sisa131→121→151 dan kontrol0, pembayaran/jurnal asal tetap. Duplikat tidak mewarisi nomor/pembayaran/jurnal. P2 konteks form bayar/pembalik ditutup: nomor logis, versi dan item terbaca di390/1366. Batal/isi tanpaSubmit tidak menulis. Laporan17kelompokCF2 dan addendum5baca-saja4ee terpisah, dengan reuse source yang diverifikasi; lihat matriks CI-TERTUNDA.md. Ini menutup gap lokal, bukan klaim tersedia diBeta atau seluruhparity Kledo.
 
 Edit dokumen yang sudah seluruhnya lunas dan Print belum tersedia; parsial yang sah dapat mencapai Lunas, pembalik dapat membukanya kembali. Peta kanonis tidak digandakan dan fieldmigrasi/provenance yang belum terverifikasi tetap seperti batas sebelumnya. Tidak ada Kledo write, migrasi histori nyata atau cutover. Arahan push/deploy terbaru mengikuti gerbangCI yang tetap berlaku; statusremote dirujuk ke checkpoint, bukan dianggap sukses otomatis.
+
+
+### Rilis nyata81d9637
+
+Beta accounting kini menjalankan source yang sama dengan QA penutupan: Tambah Biaya→Simpan Biaya sekali, opsi Bayar Nanti dan fleksibilitas item; daftar/detail→Duplikat tanpa simpan otomatis; detail→Ubah untuk cakupan unpaid/campuran/parsial yang didukung. Pembayaran tetap pada item sumber, jurnal lama utuh, nomor logis/versi dan konteks bayar terlihat. Dokumen sumber seluruhnya lunas tetap diblok eksplisit; partial yang sah dapat mencapai Lunas. Tidak menambah langkah wajib atau membuat peta Kledo baru.
+
+Deployment c63d6e34 SUCCESS/SHA81, migrasi0016 dan flag Ubah1 diverifikasi. Backup dan pemulihan internal schema13, hash sumber, jurnal, AP dan isolasi lulus sebelum dibuka kembali. Hosted publik/login/proteksi signed-out diperiksa; transaksi hosted setelah login BELUM DIUJI. User memberi pengecualian CI penuh untuk rilis ini saja. Rincian bukti dan utang pengujian ada di CI-TERTUNDA.md; hasil fixture tidak diganti label menjadi hosted/full CI.
