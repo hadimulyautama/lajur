@@ -173,3 +173,34 @@ Tepat dua koreksi native melalui UI pada sumber contoh baru:390→versi2 `d5c3f1
 UIvisual memeriksa sendiri pixel normal/same-total/blocked/error/konflik/detail390/1366; tidak menjalankan browser/PG. P2terkonfirmasi: Salin/Hapus memakai warna utama. P3: auditwaktuISO bermikrodetik sulit dibaca. Penutupan berikut hanya CSSsekunder pada `_ui` dan format `<time>`WIB pada `_version_markup`, mempertahankan timestamp asli dalam datetimeatribut. AST membuktikan hanya dua fungsi presentasi berubah; financialwriter/schema/JS/form/route/reader identik3d47. Tidak perlu mengulang posting untuk penutupan visual ini; finalread-onlyQA/pixel masih ditunggu.
 
 Setelah giliran financialQA selesai/PGFREE, pemilik memperbaiki klasifikasi fixture dan menyiapkan1dokumenAPbaru dengan pembayaran3k yang dibalik, seluruhnya sintetis, untuk menutup celah screenshot ever-reversedALLAP. Setup ini fase terpisah sesudah dua koreksiUI, bukan efek preview. Tidak mengubah pembayaran dokumen lama. FinalQA hanya membaca source baru itu; tidak ada nativeSave tambahan yang diizinkan untuk penutupan visual.
+
+
+## Terminal kandidat Ubah — aplikasi4df3165, belum rilis
+
+Kandidat aplikasi adalah `4df3165e318dfbb80286ccb1ca4d173426fd2a74`, cabang `fitur/koreksi-biaya-belum-dibayar-nov25`. Commit setelahnya hanya boleh memperbarui catatan checkpoint ini. Simpan Biaya `f1a9d1d` dan Duplikat pada checkpoint `1d4181f` tetap tersimpan terpisah; tidak ada push, deploy, full CI, atau percobaan ulang penulisan workflow ke main.
+
+**Verdict pemilik setelah laporan mandiri:** implementasi lokal lulus tes terarah dalam irisan seluruh item terutang tanpa riwayat pembayaran. Ini belum merupakan rilis Beta atau kesetaraan seluruh kasus Ubah Kledo.
+
+| Alur / halaman | Dibanding rencana irisan | Hasil dan lingkungan | Bukti utama |
+|---|---|---|---|
+| Daftar → detail → Ubah | Sesuai; nomor logis tetap, versi fisik tercatat | PASS fixture,390/1366,3d47 | QA normal entry dan dua koreksi native |
+| Satu Simpan perubahan | Sesuai; tanpa draf/halaman tinjau wajib | PASS;222k→131k→132k, dua GL per koreksi dan empat reservasi | QA financial receipts; source dan pembayaran asli tetap |
+| Perbandingan sebelum simpan | Sesuai; nominal, akun dan penerima, termasuk total yang sama | PASS baca-saja,390/1366 | QA normal/same-total dan pemeriksaan piksel ahli UI |
+| Batal, Add/Search/Back, konflik versi | Sesuai; tidak ada simpan implisit, input tetap saat konflik | PASS; actual preview409 dan AJAX409 pada tab lama | QA snapshot bisnis, kontrol nonaktif, tautan versi terbaru |
+| Nomor/tanggal, alasan dan hak | Sesuai; tanggal asal terkunci, alasan wajib, CSRF/tenant | PASS fixture; error spesifik dan input dipertahankan | QA extension dan tes HTTP pemilik |
+| Riwayat dan waktu audit | Sesuai; lineage/jurnal dapat dibuka, timestamp asli dipertahankan | PASS4df; waktu WIB terbaca pada HP/desktop | QA atribut time dan piksel ahli UI |
+| Pembayaran pernah dibalik, seluruhnya terutang | Sengaja ditolak pada irisan ini | PASS penolakan khusus pada fixture ALL-AP baru,390 | QA final; dibedakan dari label mixed yang ambigu pada fase awal |
+| Tunai/campuran/sebagian/lunas | Belum didukung untuk Ubah; ditahan dengan alasan | PASS penolakan dalam fixture; bukan klaim edit status tersebut tersedia | QA blocked GET, SQL guard dan oracle akuntansi |
+| PPN, perubahan akun/penerima, tambah item | Sesuai kontrak pengganti; GL asal dibalik persis | PASS tes pemilik; oracle independen akuntansi/pajak | Log edges; bukan eksekusi PPN ulang oleh QA |
+| Laporan dan pemulihan | Sesuai batas tes yang dicatat | PASS fixture; kontrol AP/GL0, restore sesudah event masih satu klaster | QA reader; log restore pemilik dan review SRE dengan batas sequence/ACL |
+| Beta setelah login, full CI dan rilis | Belum diperiksa/dilaksanakan | BELUM DIUJI / TAHAN | Tidak disamakan dengan fixture lokal |
+
+QA independen melaporkan **18 kelompok PASS**:15 pada3d47 dan3 penutupan baca-saja4df. Setiap ekspor exact commit diverifikasi398blob. Sumber keuangan, skema, parser/form, JavaScript, route utama, domain dan reader sama; dua fungsi presentasi yang berubah diperiksa ulang. Ahli UI visual membuka lima screenshot final sendiri dan menutup P2 warna tombol serta P3 keterbacaan waktu audit. Tidak ada blocker tersisa dari cakupan temuan visual/QA tersebut.
+
+Laporan kanonis milik QA: `/private/tmp/lajur-koreksi-independent-qa-xbsvgc0e/independent-koreksi-final-report.md` dan `.json`. Metadata alias root/leaf, receipt, sumber ekspor, hasil dan path screenshot ada di manifest tersebut. Reviewer UI tidak diklaim menguji ledger; QA tidak diklaim menjalankan ulang oracle PPN/race/restore milik pemilik.
+
+Sesudah QA mengembalikan giliran PGFREE, pemilik menjalankan satu regresi caller tambahan pada aplikasi4df/SQL0014: `biaya_langsung_pg.py`, **3 kelompok PASS**. Simpan campuran bruto422k/kas222k/AP200k, GL eksak, preview read-only, replay/conflict/tenant, rollback posting serta legacy Simpan draf dan CSRF/company lulus. Seluruh dokumen yang ditulis adalah fixture baru. Bukti `biaya_langsung_pg-targeted.log` pada lab15438; ini terpisah dari18kelompok QA dan bukan koreksi Ubah atau hosted.
+
+**Gerbang yang masih terbuka:** urutan rilis kandidat sebelumnya; izin spesifik pemasangan workflow manual ke main yang sudah ditanyakan; wiring fixture/apply/test/restore0014 yang portable ke workflow manual; CI penuh exact bila diperintahkan pengguna dan diwajibkan gerbang; backup/restore hosted serta verifikasi SHA/deployment/HTTPS/alur contoh setelah rilis resmi. Tidak ada gerbang yang dilewati. Workflow lama yang tidak memasang0014 tidak dapat dijadikan bukti full coverage Ubah.
+
+Batas penting tetap berlaku: sequence dibandingkan nama/last_value, bukan is_called; grant restore yang diuji adalah scope0014, bukan seluruh ACL klaster; restore sesudah0014 baru satu klaster lab, belum lintas klaster/hosted. Setelah event pertama, rollback aplikasi lama yang tidak mengenali lineage tidak aman. Gunakan penghentian tulis dengan reader sadar-lineage atau perbaikan maju.

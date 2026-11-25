@@ -109,7 +109,7 @@ Pemilik implementasi tetap root; lab15438 dimiliki root untuk preflight, lalu QA
 
 | Peran | Identitas / status aktual fase ini |
 |---|---|
-| UI visual | audit_visual_ux — ownpixel normal/same-total390/1366 terbaca; P2tombolitem menungguCSSfix, blocked masih ditunggu. |
+| UI visual | audit_visual_ux — selesai: piksel normal/konflik/final390/1366; P2 tombol dan P3 waktu audit ditutup pada4df. |
 | UX alur | audit_ux — source selesai; konflik409 dan error generik ditemukan lalu closure diperiksa sendiri, runtime belum. |
 | Frontend | audit_frontend — source selesai; shell lengkap+IDberbeda dan disabled-init ditemukan lalu closure diperiksa sendiri. |
 | Backend | audit_backend — source0014/kontrak selesai, blocker lama closed; bukan eksekutor QA. |
@@ -119,7 +119,7 @@ Pemilik implementasi tetap root; lab15438 dimiliki root untuk preflight, lalu QA
 | Finance/HPP | audit_finance_hpp — tidak ditugaskan ulang; stok/HPP tetap ditunda. |
 | Pajak | audit_pajak — review source3d47 dan oracle/log pemilik selesai; tidak menjalankan runtime. |
 | PostgreSQL | audit_database_isolasi — source finalhelper/renderer/readers selesai; meminta runtime/restore, root membuktikan terpisah. |
-| QA independen | audit_qa_ui — aktif eksklusif15438 pada arsip3d47;4 kelompok baca browser390/1366 PASS; nativeSave belum selesai pada checkpoint ini. |
+| QA independen | audit_qa_ui — selesai:18 kelompok terarah pada3d47/4df, dua nativeSave dan final baca-saja; laporan mandiri kanonis tersedia, PGFREE. |
 | AppSec | audit_appsec — source selesai; DBsinkron eventloop dan previewcontext diperbaiki, closure diperiksa sendiri. |
 | SRE | audit_sre — source/arsip/log3d47 selesai direview; batas sequence/ACL/samecluster diperjelas, bukan eksekutor restore/deploy. |
 | Scrum | scrum_audit — checkpoint3d47 source/bukti/klaim direview; drift status dokumen ditutup, finalQA masih ditunggu. |
@@ -128,3 +128,8 @@ Bukan perpindahan instance/panel chat lama. Tidak ada klaim QA=developer/deploye
 
 
 Checkpoint kandidatUbah3d47: architecture `audit_architecture`, pajak `audit_pajak`, dan SRE `audit_sre` telah menyelesaikan review source/bukti aktual, tidak menjalankan PG/browser/CI. QA `audit_qa_ui` aktif pada giliran eksklusif15438; UIvisual `audit_visual_ux` menunggu screenshot untuk verdictpiksel. UX/FE/BE/DB/AppSec selesai terlingkupsource; akuntansi menyediakan oracle independen yang cocok dengan tes pemilik. Stack dan finance/HPP tidak ditugaskan ulang. Scrum checkpoint final menunggu bukti QA. Tidak ada perpindahan instance lama atau deploy.
+
+
+### Penutupan checkpoint Ubah
+
+Aplikasi4df3165 tetap lokal, belum rilis. QA melaporkan18 kelompok PASS dan mengembalikan PGFREE; UI visual memeriksa sendiri screenshot final serta menutup kedua temuan presentasi. Akuntansi/pajak menyediakan oracle dan review source; pemilik mengeksekusi tes numerik, race dan restore yang dibedakan dari QA. Pemilik menambah3 kelompok regresi Simpan Biaya langsung sesudah QA selesai, seluruhnya fixture baru. Detail, batas dan gerbang terbuka ada pada bagian terminal CI-TERTUNDA.md. Stack dan finance/HPP tetap tidak ditugaskan ulang; root satu pemilik kode. Scrum memeriksa checkpoint3d47 dan ketepatan batas bukti sebelumnya, bukan mengklaim menjalankan QA final. Tidak ada CI penuh, push, deploy atau perubahan data hosted.

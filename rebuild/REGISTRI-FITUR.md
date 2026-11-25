@@ -169,3 +169,6 @@ Status **prototipe lokal, belum tersedia di Beta**. SQL/API/reader/PPN/race/rest
 
 
 CheckpointUbah3d47: QA mandiri menuntaskan4kelompok baca+8extension dan dua nativeSave390/1366 (131k→132k), replay/konflik/tablama/immutableGL+payment/lineage/rekonsiliasi PASS terlingkupfixture. P2hierarki tombol dan P3formatwaktu audit ditutup melalui patch presentasi saja; finalpemeriksaanread-only masih ditunggu. Cakupan hosted/fullCI tetap belum; Ubah cash/mixed/partial/lunas tetap tidak didukung. Detail bukti dan batas fixture reversed ada diCI-TERTUNDA.md.
+
+
+Penutupan lokal Ubah: aplikasi4df3165,18 kelompok QA terarah PASS dengan dua koreksi native390/1366, dan penutupan UI visual P2/P3 selesai. Alur teruji: Biaya → detail biaya seluruhnya terutang tanpa riwayat pembayaran → Ubah → isi alasan/perbaiki item → Simpan perubahan; kembali ke nomor logis yang sama dengan versi berikutnya. Print serta Ubah dokumen tunai/campuran/berbayar tetap gap terpisah. Belum tersedia di Beta; CI penuh, wiring0014 portable dan gerbang rilis masih tertunda. Sumber peta kanonis tidak berubah dan tidak ada pemetaan ulang Kledo.
