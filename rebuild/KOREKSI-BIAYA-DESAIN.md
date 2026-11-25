@@ -1,4 +1,4 @@
-> Status rilis: Beta accounting live81d9637/deploymentc63d6e34 SUCCESS, migrasi0016 dan Ubah1. Kontrak parsial diuji pada fixture/QA independen; pemeriksaan hosted pascamigrasi hanya baca-saja dan publik. Posting setelah login belum diuji. CI penuh tidak dijalankan berdasarkan pengecualian user khusus rilis ini; debt tetap dicatat di CI-TERTUNDA.md. Edit sumber seluruhnya lunas tetap diblok.
+> Status rilis: Beta accounting livee08664e/deploymentf87a9290 SUCCESS, schema0018, Ubah1/Hapus1. Ubah sumber sejak awal seluruhnya langsung dan Hapus dokumen multibaris draf/unpaid/partial/paid tersedia; source/jurnal/pembayaran asal tetap immutable. Kontrak dibuktikan fixture/QA independen; hosted pascamigrasi hanya metadata/baca-saja/publik, bukan transaksi setelah login. CI penuh NOTRUN; utang cakupan dan batas tetap di CI-TERTUNDA.md. Ubah sumber utang yang kemudian seluruhnya lunas tetap diblok. Sejak18COMMITTED recovery wajib reader18/e086/Hapus0 atau fix-forward, bukan≤17.
 
 # Kontrak koreksi Biaya terposting
 
