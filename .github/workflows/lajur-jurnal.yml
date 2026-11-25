@@ -140,6 +140,11 @@ jobs:
             db psql -X -qAtw -v ON_ERROR_STOP=1 -U postgres -d postgres < "$RUNNER_TEMP/service-sales.sql"
           done
           "$RUNNER_TEMP/lajur-ci/bin/python" -B rebuild/tests/faktur_jasa_pg.py
+          python3 -B rebuild/tools/migrasi_ppn_faktur_jasa.py --sql > "$RUNNER_TEMP/service-sales-tax.sql"
+          for pass in 1 2; do
+            db psql -X -qAtw -v ON_ERROR_STOP=1 -U postgres -d postgres < "$RUNNER_TEMP/service-sales-tax.sql"
+          done
+          "$RUNNER_TEMP/lajur-ci/bin/python" -B rebuild/tests/ppn_faktur_jasa_pg.py
           db pg_dump -w -U postgres -Fc -d postgres > "$RUNNER_TEMP/expense-fixture.dump"
           db createdb -U postgres -T template0 expense_fixture_restore
           db pg_restore -w -U postgres --exit-on-error --single-transaction -d expense_fixture_restore < "$RUNNER_TEMP/expense-fixture.dump"
