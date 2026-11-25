@@ -98,3 +98,79 @@ with settings(),real(**base,autocommit=True) as admin,limited('a') as a,limited(
     assert sum(1 for x in hits if x is not None)==1
     assert laporan(a,PAID)[0][0][9]==10000000
     print('PASS jasa without inventory, one sale and one receipt, as-of Rp600.000, aging, GL reconciliation, tenant scope, freeze and racing payments')
+
+    from importlib import reload
+    from unittest.mock import patch
+    from fastapi.testclient import TestClient
+    from playwright.sync_api import sync_playwright
+    import os
+    import app.main as main_module
+    import kontak_pg
+    from test_pajak_stream import Markup
+    from urllib.parse import urlsplit
+
+    with patch.dict(os.environ,{'LAJUR_FAKTUR_JASA_ENABLED':'1','LAJUR_DOKUMEN_BIAYA_ENABLED':'1',
+                                'LAJUR_KOREKSI_ITEM_ENABLED':'1'}):
+        prod_app=reload(main_module).app
+        http=TestClient(prod_app,base_url=kontak_pg.origin)
+        expect(http.get('/health'),200)
+        expect(http.get('/penjualan'),401)
+        expect(http.get('/login'),200)
+        expect(submit(http,'/login',dict(email='admin-a@contoh.invalid',password='synthetic-only-login-a-444',
+                                      csrf=http.cookies['lajur_login_csrf'])),303)
+        assert 'Tambah faktur jasa' in expect(http.get('/penjualan'),200).text
+        assert 'Rp100.000,00' in expect(http.get('/penjualan/piutang?sampai=2026-06-04'),200).text
+        new=expect(http.get('/penjualan/baru',follow_redirects=False),303).headers['location']
+        path=urlsplit(new).path
+        def context(markup):
+            values={}
+            for name in ('csrf','company','rev','key'):
+                result,=Markup(markup).find('input',name=name,type='hidden')
+                values[name]=result['value']
+            return values
+        form=expect(http.get(new),200).text.split('#loading-state,#page-scaffold{display:none}',1)[1]
+        data=dict(context(form),pelanggan=str(CUSTOMER),tanggal=START.isoformat(),jatuh_tempo=DUE.isoformat(),ref='Draf HTTP',
+                  q='',aksi='simpan',**{'item[1][jasa]':str(SERVICE)+'|2','item[1][qty]':'2','item[1][harga]':'500000'})
+        http_before=ledger_snapshot(admin)
+        expect(submit(http,path,data),303)
+        assert ledger_snapshot(admin)==http_before
+        confirm=expect(http.get(path+'/posting'),200)
+        expect(submit(http,path+'/posting',dict(context(confirm.text),aksi='posting')),303)
+        posted=expect(http.get(path),200).text
+        pay=dict(context(posted),aksi='terima',tanggal=PAID.isoformat(),rekening='1130',jumlah='1250000')
+        rejected=expect(submit(http,path+'/terima',pay),409)
+        assert 'value="1250000"' in rejected.text
+        pay['jumlah']='400000'
+        expect(submit(http,path+'/terima',pay),303)
+        assert 'Rp600.000,00' in expect(http.get(path),200).text
+
+        before_browser=ledger_snapshot(admin)
+        with patch.object(kontak_pg,'app',prod_app),kontak_pg.loopback_web() as (port,pin),sync_playwright() as pw:
+            browser=pw.chromium.launch(executable_path=os.environ['CHROME_BIN'],args=[
+                '--no-sandbox','--no-proxy-server',f'--host-resolver-rules=MAP {kontak_pg.host} 127.0.0.1:{port}, MAP * ~NOTFOUND',
+                '--ignore-certificate-errors-spki-list='+pin])
+            for width,height in ((390,844),(1366,900)):
+                with browser.new_context(viewport={'width':width,'height':height},service_workers='block') as ctx:
+                    page=ctx.new_page()
+                    page.goto(kontak_pg.origin+'/login')
+                    page.get_by_label('Email',exact=True).fill('admin-a@contoh.invalid')
+                    page.get_by_label('Kata sandi',exact=True).fill('synthetic-only-login-a-444')
+                    page.locator('button[type=submit]').press('Enter')
+                    page.wait_for_url(kontak_pg.origin+'/draf')
+                    page.get_by_role('link',name='Penjualan',exact=True).press('Enter')
+                    page.get_by_role('link',name='Tambah faktur jasa',exact=True).press('Enter')
+                    page.locator('select[name=pelanggan]:visible:enabled').select_option(str(CUSTOMER))
+                    def fill(index,qty,amount):
+                        page.locator(f'select[name="item[{index}][jasa]"]:visible:enabled').select_option(str(SERVICE)+'|2')
+                        page.locator(f'input[name="item[{index}][qty]"]:visible:enabled').fill(qty)
+                        page.locator(f'input[name="item[{index}][harga]"]:visible:enabled').fill(amount)
+                    fill(1,'2','500000')
+                    page.get_by_role('button',name='Tambah jasa',exact=True).press('Enter')
+                    fill(2,'1','500000')
+                    page.get_by_role('button',name='Simpan draf',exact=True).press('Enter')
+                    page.get_by_role('link',name='Periksa dan posting draf tersimpan').wait_for()
+                    assert page.locator('input[name="item[2][qty]"]:visible:enabled').input_value()=='1'
+                    assert page.evaluate('document.documentElement.scrollWidth<=innerWidth')
+            browser.close()
+        assert ledger_snapshot(admin)==before_browser
+        print('PASS real app health, HTTP draft/confirm/receive/aging and keyboard Chromium 390/1366')
