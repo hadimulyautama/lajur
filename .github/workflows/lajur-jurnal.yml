@@ -135,11 +135,16 @@ jobs:
             db psql -X -qAtw -v ON_ERROR_STOP=1 -U postgres -h /var/run/postgresql -d postgres < "$RUNNER_TEMP/expense-reversal.sql"
           done
           "$RUNNER_TEMP/lajur-ci/bin/python" -B rebuild/tests/koreksi_item_pg.py
+          python3 -B rebuild/tools/migrasi_faktur_jasa.py --sql > "$RUNNER_TEMP/service-sales.sql"
+          for pass in 1 2; do
+            db psql -X -qAtw -v ON_ERROR_STOP=1 -U postgres -d postgres < "$RUNNER_TEMP/service-sales.sql"
+          done
+          "$RUNNER_TEMP/lajur-ci/bin/python" -B rebuild/tests/faktur_jasa_pg.py
           db pg_dump -w -U postgres -Fc -d postgres > "$RUNNER_TEMP/expense-fixture.dump"
           db createdb -U postgres -T template0 expense_fixture_restore
           db pg_restore -w -U postgres --exit-on-error --single-transaction -d expense_fixture_restore < "$RUNNER_TEMP/expense-fixture.dump"
           snap="SELECT count(*),md5(coalesce(string_agg(row_to_json(x)::text,'|' ORDER BY row_to_json(x)::text),'')) FROM"
-          for table in draf_dokumen_biaya posting_dokumen_biaya item_dokumen_biaya pembayaran_item_biaya koreksi_pembayaran_item jurnal baris_jurnal; do
+          for table in draf_dokumen_biaya posting_dokumen_biaya item_dokumen_biaya pembayaran_item_biaya koreksi_pembayaran_item faktur_jasa terima_faktur_jasa jurnal baris_jurnal; do
             left=$(printf '%s lajur.%s x;\n' "$snap" "$table" | db psql -X -qAtw -v ON_ERROR_STOP=1 -U postgres -d postgres)
             right=$(printf '%s lajur.%s x;\n' "$snap" "$table" | db psql -X -qAtw -v ON_ERROR_STOP=1 -U postgres -d expense_fixture_restore)
             test "$left" = "$right"
