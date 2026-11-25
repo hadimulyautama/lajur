@@ -2,6 +2,9 @@
 import os
 import psycopg
 from fastapi import FastAPI
+from fastapi.exceptions import RequestValidationError
+from starlette.exceptions import HTTPException as StarletteHTTPException
+from . import pemulihan_web
 from fastapi.responses import PlainTextResponse, RedirectResponse
 from . import biaya_terutang, dokumen_biaya_gate, faktur_jasa_web, kontak, koreksi_item_gate, pajak, produk
 from .biaya_terutang_web import router as biaya_terutang_router
@@ -13,6 +16,8 @@ from .web import router
 from .kas_bank_web import router as kas_bank_router
 
 app = FastAPI(docs_url=None, redoc_url=None, openapi_url=None)
+app.add_exception_handler(StarletteHTTPException, pemulihan_web.http_error)
+app.add_exception_handler(RequestValidationError, pemulihan_web.validation_error)
 app.include_router(router)
 app.include_router(kas_bank_router)
 app.include_router(kontak_router)
