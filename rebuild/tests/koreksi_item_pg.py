@@ -105,3 +105,29 @@ with settings(),patch.dict(os.environ,{'LAJUR_DOKUMEN_BIAYA_ENABLED':'1','LAJUR_
     assert pengakuan(a,DAY)[1]==[('2100',19200000,19200000,0)]
     assert a.execute("SELECT has_table_privilege(current_user,'lajur.koreksi_pembayaran_item','INSERT,UPDATE,DELETE')").fetchone()==(False,)
     print('PASS explicit reversal, original preserved, one journal, cutoff, company/CSRF, disabled writes, replacement, concurrent replay')
+
+    from playwright.sync_api import sync_playwright
+    import kontak_pg
+    before_browser=ledger_snapshot(admin)
+    with patch.object(kontak_pg,'app',app),kontak_pg.loopback_web() as (port,pin),sync_playwright() as pw:
+        browser=pw.chromium.launch(executable_path=os.environ['CHROME_BIN'],args=[
+            '--no-sandbox','--no-proxy-server',f'--host-resolver-rules=MAP {kontak_pg.host} 127.0.0.1:{port}, MAP * ~NOTFOUND',
+            '--ignore-certificate-errors-spki-list='+pin])
+        for width,height in ((390,844),(1366,900)):
+            with browser.new_context(viewport={'width':width,'height':height},service_workers='block') as ctx:
+                page=ctx.new_page()
+                page.goto(origin+'/login')
+                page.get_by_label('Email',exact=True).fill('admin-a@contoh.invalid')
+                page.get_by_label('Kata sandi',exact=True).fill('synthetic-only-login-a-444')
+                page.locator('button[type=submit]').press('Enter')
+                page.wait_for_url(origin+'/draf')
+                page.goto(origin+f'/biaya/dokumen/{doc}')
+                page.get_by_role('link',name='Koreksi pembayaran item 3',exact=True).press('Enter')
+                page.get_by_label('Alasan koreksi',exact=True).fill('Uji pembatalan tanpa menulis')
+                assert page.get_by_role('button',name='Posting jurnal balik').is_visible()
+                assert page.evaluate('document.documentElement.scrollWidth<=innerWidth')
+                page.get_by_role('link',name='Kembali ke dokumen').press('Enter')
+                page.get_by_text('Riwayat pembayaran',exact=True).wait_for()
+        browser.close()
+    assert ledger_snapshot(admin)==before_browser
+    print('PASS Chromium 390/1366 keyboard correction and cancel without an implicit transaction')
