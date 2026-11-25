@@ -106,7 +106,7 @@ def scaffold():
 
 
 STYLES = """<style>
-.expense-review{min-width:0}.review-totals{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px;margin:18px 0}
+.expense-review{min-width:0}.expense-review h2{overflow-wrap:anywhere}.review-totals{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px;margin:18px 0}
 .review-totals>div{padding:14px;background:#edf4ef;border-radius:10px}.review-totals dt{color:#496052;font-size:13px}
 .review-totals dd{font-size:20px;font-weight:750;margin:4px 0;overflow-wrap:anywhere}
 .review-items{list-style:none;padding:0}.review-item{border:1px solid #d5e1d8;border-radius:12px;padding:16px;margin:14px 0}
