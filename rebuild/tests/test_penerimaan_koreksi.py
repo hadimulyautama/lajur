@@ -1,7 +1,10 @@
 """Review token and receipt impact invariants without a database."""
 import unittest
+import sys
+from pathlib import Path
 from unittest.mock import patch
 from uuid import uuid4
+sys.path.insert(0,str(Path(__file__).resolve().parents[1]))
 from app import penerimaan_koreksi_web as ui
 
 
