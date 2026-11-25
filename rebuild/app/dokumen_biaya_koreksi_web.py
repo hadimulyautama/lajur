@@ -1,4 +1,5 @@
 """One atomic expense correction; paid item anchors and original ledger versions stay immutable."""
+from .tampilan_tanggal import tanggal_tampil
 from . import dokumen_biaya_parsial_gate as partial
 from html import escape
 import json
@@ -149,7 +150,7 @@ def _blocked(meta):
 def _ui(request,session,ident,key,revision,values,choices=None,*,meta=None,reason='',error='',q='',focus=None,comparison='',blocked=False):
     active=choices is not None and not blocked
     number=meta['nomor_akar'] if meta else values.get('nomor','—');version=meta['versi'] if meta else '—'
-    day=meta['tanggal'].isoformat() if meta else values.get('tanggal','—')
+    day=tanggal_tampil(meta['tanggal']) if meta else tanggal_tampil(values.get('tanggal','—'))
     notice=('Perubahan dicatat pada tanggal biaya asal, '+escape(day)+'. Laporan sejak tanggal tersebut akan memakai nilai yang diperbaiki. Catatan dan jurnal asal tetap tersimpan.' if meta else 'Menyiapkan identitas, item dan perbandingan versi terbaru. Belum ada perubahan pada pembukuan.')
     reason_input='<label>Alasan perubahan (wajib)<input name="alasan" minlength="6" maxlength="240" required value="'+escape(reason,quote=True)+'"></label>'
     immediate=bool(meta and meta.get('semua_langsung'))

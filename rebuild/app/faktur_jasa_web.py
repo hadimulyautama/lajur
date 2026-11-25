@@ -1,4 +1,5 @@
 """Browser workflow for non-stock sales invoices and receipts."""
+from .tampilan_tanggal import tanggal_tampil
 from datetime import date
 from html import escape
 import os
@@ -117,7 +118,7 @@ def choices(conn,values,q=''):
     versions=[]
     if ppn_enabled():
         selected=uuids(x.get('versi_ppn','') for x in values.get('items',()))
-        versions=conn.execute("""SELECT v.id::text,p.kode||' · '||p.nama||' · mulai '||v.mulai::text
+        versions=conn.execute("""SELECT v.id::text,p.kode||' · '||p.nama||' · mulai '||to_char(v.mulai,'DD-MM-YYYY')
         FROM lajur.pajak p JOIN lajur.versi_pajak v ON (p.perusahaan_id,p.id)=(v.perusahaan_id,v.pajak_id)
         WHERE p.aktif AND p.arah='jual' AND v.perlakuan IN ('terutang','nol') AND v.metode IN ('umum','nilai_lain')
         ORDER BY (v.id=ANY(%s::uuid[])) DESC,p.kode,v.mulai DESC LIMIT 100""",(selected,)).fetchall()
@@ -174,7 +175,7 @@ def list_html(rows=None):
     columns=('Nomor','Pelanggan','Tanggal','Jatuh tempo','Status','Total')
     entries=''
     for ident,no,name,day,due,posted,total in (rows or [])[:100]:
-        values=(name,day.isoformat(),due.isoformat(),'Diposting' if posted else 'Draf',
+        values=(name,tanggal_tampil(day),tanggal_tampil(due),'Diposting' if posted else 'Draf',
                 kas_bank.rupiah(total) if posted else '—')
         entries+=f'<tr><td><a href="{URL}/{ident}">{txt(no)}</a></td>'+''.join(f'<td>{txt(x)}</td>' for x in values)+'</tr>'
     if rows==[]:
@@ -221,7 +222,7 @@ def piutang(request: Request, sampai: str='', page: int=1):
     def table(rows=None):
         body=''
         for ident,no,_,name,_,due,_,total,paid,balance,age in (rows or [])[:100]:
-            values=(name,due.isoformat(),kas_bank.rupiah(total),kas_bank.rupiah(paid),kas_bank.rupiah(balance),max(0,age))
+            values=(name,tanggal_tampil(due),kas_bank.rupiah(total),kas_bank.rupiah(paid),kas_bank.rupiah(balance),max(0,age))
             body+=f'<tr><td><a href="{URL}/{ident}">{txt(no)}</a></td>'+''.join(f'<td>{txt(v)}</td>' for v in values)+'</tr>'
         if rows==[]:
             body='<tr><td colspan="7">Tidak ada piutang terbuka pada tanggal ini.</td></tr>'
@@ -252,7 +253,7 @@ def posted_html(conn,request,active,row,key,values=None,problem=''):
     tax_panel=(f'<p>Sebelum PPN {kas_bank.rupiah(total-tax_total)} · PPN {kas_bank.rupiah(tax_total)}</p>'
                if any(x.get('data_ppn') for x in items) else '')
     payments=conn.execute('SELECT jurnal_id,tanggal,jumlah FROM lajur.terima_faktur_jasa WHERE faktur_id=%s ORDER BY tanggal DESC,jurnal_id LIMIT 100',(ident,)).fetchall()
-    history=''.join(f'<li>{d.isoformat()} · {kas_bank.rupiah(v)} · <a href="/jurnal/{j}">Jurnal penerimaan</a></li>' for j,d,v in payments)
+    history=''.join(f'<li>{tanggal_tampil(d)} · {kas_bank.rupiah(v)} · <a href="/jurnal/{j}">Jurnal penerimaan</a></li>' for j,d,v in payments)
     accounts=[(code,title) for code,title,kind in conn.execute(kas_bank.PILIHAN).fetchall() if kind=='aset']
     form=(f'<section class="panel"><h2>Catat penerimaan</h2><p>Hanya untuk uang yang sudah diterima.</p>'
           +(f'<p role="alert">{txt(problem)}</p>' if problem else '')+
@@ -262,7 +263,7 @@ def posted_html(conn,request,active,row,key,values=None,problem=''):
           +input_('jumlah','Jumlah diterima (Rp)',values.get('jumlah',''),'text',' inputmode="decimal"')
           +'<button>Catat penerimaan</button></form></section>') if balance>0 else ''
     return (f'<p><a href="{URL}">Kembali ke Penjualan</a></p><section class="panel"><h2>{txt(no)}</h2>'
-            f'<p>{txt(name)} · {day.isoformat()} · Jatuh tempo {due.isoformat()}</p>'
+            f'<p>{txt(name)} · {tanggal_tampil(day)} · Jatuh tempo {tanggal_tampil(due)}</p>'
             f'<p>Total {kas_bank.rupiah(total)} · <strong>Sisa {kas_bank.rupiah(balance)}</strong></p>'+tax_panel+
             f'<p><a href="/jurnal/{journal}">Lihat jurnal faktur</a></p><ul>{details}</ul></section>'+form+
             '<section class="panel"><h2>Riwayat penerimaan</h2>'+('<ul>'+history+'</ul>' if history else '<p>Belum ada penerimaan.</p>')+'</section>')
@@ -325,7 +326,7 @@ def confirm(request: Request, ident: UUID):
     quote=(f'<p>Sebelum PPN {kas_bank.rupiah(totals[0])} · PPN {kas_bank.rupiah(totals[1])} · '
            f'<strong>Total {kas_bank.rupiah(sum(totals))}</strong></p>') if totals else ''
     body=(f'<p><a href="{URL}/{ident}">Kembali ke draf</a></p><h2>{txt(row[1])} · {txt(row[3])}</h2>'
-          f'<p>Tanggal {row[4].isoformat()} · Jatuh tempo {row[5].isoformat()}</p><ul>{review}</ul>'+quote+
+          f'<p>Tanggal {tanggal_tampil(row[4])} · Jatuh tempo {tanggal_tampil(row[5])}</p><ul>{review}</ul>'+quote+
           '<p>Simpan perubahan draf terlebih dahulu. Posting membuat satu jurnal piutang, pendapatan, dan PPN jika ada. Jasa, akun dan periode diperiksa kembali saat posting.</p>'
           f'<form method="post" action="{URL}/{ident}/posting">'+headers(request,active,row[9],uuid4())
           +hidden('aksi','posting')+'<button>Posting faktur jasa</button></form>')

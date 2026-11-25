@@ -1,4 +1,5 @@
 """Draf, pengakuan beban, pelunasan dan laporan utang per perusahaan aktif."""
+from .tampilan_tanggal import tanggal_tampil
 from urllib.parse import parse_qsl
 from uuid import UUID, uuid4
 
@@ -143,8 +144,8 @@ def listing(rows, q, page, path=BASE):
     entries = []
     for row in (rows or [])[:utang.PAGE_SIZE]:
         entries.append(f'<tr><td><a href="{BASE}/{text(row["id"])}">{text(row["keterangan"])}</a></td>'
-                       f'<td>{text(row["nama_pemasok"])}</td><td>{text(row["tanggal"])}</td>'
-                       f'<td>{text(row["jatuh_tempo"])}</td>' + money_cell(row['jumlah']) + money_cell(row['sisa'])
+                       f'<td>{text(row["nama_pemasok"])}</td><td>{text(tanggal_tampil(row["tanggal"]))}</td>'
+                       f'<td>{text(tanggal_tampil(row["jatuh_tempo"]))}</td>' + money_cell(row['jumlah']) + money_cell(row['sisa'])
                        + f'<td><span class="status">{text(utang.STATUS[row["status"]])}</span></td></tr>')
     if rows == []:
         entries.append(empty_row(7, 'Tidak ada dokumen yang cocok.' if q or page > 1 else 'Belum ada biaya terutang.'))
@@ -288,17 +289,17 @@ def detail_content(session, csrf, ident, record=None, choices=None):
     name = text(row.get('keterangan'))
     status = utang.STATUS[row['status']] if record else 'Memuat status'
     sections = [f'<section class="panel"><h2>{name or "Rincian biaya"}</h2><p class="status">{text(status)}</p>']
-    sections.append(facts([('Pemasok', row.get('nama_pemasok')), ('Tanggal biaya', row.get('tanggal')),
-                           ('Jatuh tempo', row.get('jatuh_tempo')), ('Akun beban', row.get('akun_beban')),
+    sections.append(facts([('Pemasok', row.get('nama_pemasok')), ('Tanggal biaya', tanggal_tampil(row.get('tanggal'))),
+                           ('Jatuh tempo', tanggal_tampil(row.get('jatuh_tempo'))), ('Akun beban', row.get('akun_beban')),
                            ('Akun utang', row.get('akun_utang')), ('Nilai biaya', cash(row.get('jumlah'))),
                            ('Dibayar', cash(row.get('dibayar'))), ('Sisa utang', cash(row.get('sisa')))]))
     if row.get('jurnal_id'):
         sections.append(f'<p><a href="/jurnal/{text(row["jurnal_id"])}">Lihat jurnal biaya</a></p>')
     if row.get('jurnal_balik_id'):
         sections.append(f'<p><a href="/jurnal/{text(row["jurnal_balik_id"])}">Lihat jurnal pembalikan</a>'
-                        f' · {text(row["tanggal_balik"])} · {text(row["alasan_balik"])}</p>')
+                        f' · {text(tanggal_tampil(row["tanggal_balik"]))} · {text(row["alasan_balik"])}</p>')
     sections.append('</section>')
-    history = ''.join(f'<tr><td>{text(p["tanggal"])}</td><td>{text(p["akun_kas"])}</td>' + money_cell(p['jumlah'])
+    history = ''.join(f'<tr><td>{text(tanggal_tampil(p["tanggal"]))}</td><td>{text(p["akun_kas"])}</td>' + money_cell(p['jumlah'])
                       + f'<td><a href="/jurnal/{text(p["jurnal_id"])}">Lihat jurnal pembayaran</a></td></tr>'
                       for p in row.get('pembayaran', ()))
     if record and not history:
@@ -329,7 +330,7 @@ def report_content(result, value, page):
     docrows = data.get('dokumen', ())
     docs = ''.join(f'<tr><td><a href="{BASE}/{text(d["id"])}">{text(d["keterangan"])}</a></td>'
                    f'<td>{text(d["nama_pemasok"])}</td>'
-                   f'<td>{text(d["tanggal"])}</td><td>{text(d["jatuh_tempo"])}</td>' + money_cell(d['jumlah'])
+                   f'<td>{text(tanggal_tampil(d["tanggal"]))}</td><td>{text(tanggal_tampil(d["jatuh_tempo"]))}</td>' + money_cell(d['jumlah'])
                    + money_cell(d['dibayar']) + money_cell(d['sisa'])
                    + f'<td>{text(utang.AGE_LABELS[d["kategori"]])}</td></tr>' for d in docrows[:utang.PAGE_SIZE])
     suppliers = ''.join('<tr><td>' + text(r['nama_pemasok']) + '</td>' + money_cell(r['sisa']) + '</tr>'
@@ -341,7 +342,7 @@ def report_content(result, value, page):
     def section(label, cols, rows, message, variant=''):
         return (f'<section class="panel {variant}">' + table(label, cols, rows or (empty_row(len(cols), message)
                                                                        if result is not None else '')) + '</section>')
-    overview = '<section class="panel ap-overview">' + facts([('Tanggal laporan', value), ('Total utang pemasok', cash(data.get('total_sisa')))]) + '</section>'
+    overview = '<section class="panel ap-overview">' + facts([('Tanggal laporan', tanggal_tampil(value)), ('Total utang pemasok', cash(data.get('total_sisa')))]) + '</section>'
     return wrap(overview + section('Umur utang', ('Kelompok jatuh tempo', 'Sisa utang'), ages, 'Belum ada saldo.', 'ap-summary')
                 + section('Saldo per pemasok', ('Pemasok', 'Sisa utang'), suppliers, 'Tidak ada saldo pemasok.', 'ap-summary')
                 + section('Saldo per dokumen', ('Dokumen', 'Pemasok', 'Tanggal biaya', 'Jatuh tempo', 'Nilai', 'Dibayar', 'Sisa utang', 'Umur utang'),

@@ -129,7 +129,7 @@ class PajakStream(unittest.IsolatedAsyncioTestCase):
         chunk = await anext(response.body_iterator)
         element, = Markup(chunk).find('input', type='checkbox', name='gantikan_terbuka', value='1')
         self.assertNotIn('checked', element)
-        self.assertIn(str(begin), chunk)
+        self.assertIn('01-01-2027', chunk)
         self.assertIn('sehari sebelum', chunk)
         self.assertIn('Tanpa tanggal akhir', chunk)
         self.assertIn('Belum ditetapkan', chunk)

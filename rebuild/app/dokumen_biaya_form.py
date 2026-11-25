@@ -1,4 +1,5 @@
 """Formulir biaya multibaris: hanya aksi simpan eksplisit yang mengubah data."""
+from .tampilan_tanggal import tanggal_tampil
 import json
 from html import escape
 import re
@@ -181,7 +182,7 @@ def form_workspace(values, pilihan, *, focus=None, scope='form', locked=False, i
     add = '<button type="submit" name="aksi" value="tambah" formnovalidate>Tambah item</button>' if len(rows) < MAX_ITEM else ''
     return ('<section class="panel"><h2>Identitas biaya</h2><div class="form-grid">'
             + ('<div><strong>Nomor biaya</strong><p>'+_text(values.get('nomor',''))+'</p><input type="hidden" name="nomor" value="'+_text(values.get('nomor',''))+'"></div>'
-               + '<div><strong>Tanggal asal (tetap)</strong><p>'+_text(values.get('tanggal',''))+'</p><input type="hidden" name="tanggal" value="'+_text(values.get('tanggal',''))+'"></div>'
+               + '<div><strong>Tanggal asal (tetap)</strong><p>'+_text(tanggal_tampil(values.get('tanggal','')))+'</p><input type="hidden" name="tanggal" value="'+_text(values.get('tanggal',''))+'"></div>'
                if locked else _input('nomor', 'Nomor biaya', values.get('nomor', ''), ' maxlength="64" placeholder="Otomatis jika dikosongkan"')
                + _input('tanggal', 'Tanggal transaksi', values.get('tanggal', ''), ' type="date" required'))
             + _input('referensi', 'Referensi', values.get('referensi', ''), ' maxlength="160"')

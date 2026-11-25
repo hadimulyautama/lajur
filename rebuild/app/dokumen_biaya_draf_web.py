@@ -1,4 +1,5 @@
 """Alur Biaya multibaris: draf, peninjauan, posting dan pembayaran eksplisit."""
+from .tampilan_tanggal import tanggal_tampil
 import json
 from datetime import date
 from zoneinfo import ZoneInfo
@@ -47,7 +48,7 @@ def daftar_dokumen(request, session, q='', page=1):
     def table(rows=None):
         body = ''
         for ident,number,day,ref,count,total,is_posted in (rows or [])[:100]:
-            values = (day.isoformat(),ref,count,kas_bank.rupiah(total) if is_posted else '—',
+            values = (tanggal_tampil(day),ref,count,kas_bank.rupiah(total) if is_posted else '—',
                       'Diposting' if is_posted else 'Draf')
             body += (f'<tr><td><a href="{URL}/{ident}">{escape(number)}</a></td>'
                      + ''.join(f'<td>{escape(str(v))}</td>' for v in values) + '</tr>')
@@ -106,7 +107,7 @@ def _choices(conn, values, q):
         except (ValueError, AttributeError, TypeError):
             pass
     tax = conn.execute("""
-        SELECT v.id::text,p.kode||' · '||p.nama||' · '||v.mulai::text
+        SELECT v.id::text,p.kode||' · '||p.nama||' · '||to_char(v.mulai,'DD-MM-YYYY')
         FROM lajur.pajak p JOIN lajur.versi_pajak v
           ON (p.perusahaan_id,p.id)=(v.perusahaan_id,v.pajak_id)
         WHERE p.arah='beli' AND p.aktif AND v.perlakuan IN ('terutang','nol')
@@ -191,7 +192,7 @@ def laporan(request: Request, sampai: str = '', page: int = 1):
         if rows == []:
             body = '<tr><td colspan="8">Tidak ada utang sampai tanggal ini.</td></tr>'
         for row in rows or ():
-            cells = (row[1],row[3],row[4],row[5],row[6],kas_bank.rupiah(row[7]),kas_bank.rupiah(row[9]),kas_bank.rupiah(row[10]))
+            cells = (row[1],row[3],row[4],tanggal_tampil(row[5]),row[6],kas_bank.rupiah(row[7]),kas_bank.rupiah(row[9]),kas_bank.rupiah(row[10]))
             body += '<tr>' + ''.join(f'<td>{escape(str(x))}</td>' for x in cells) + '</tr>'
         return (f'<section class="panel"><div class="table-wrap" tabindex="0" aria-label="Rincian pengakuan utang">'
                 f'<table><thead><tr>{headers}</tr></thead><tbody>{body}</tbody></table></div></section>')
@@ -449,7 +450,7 @@ def _version_markup(meta,versions):
     if versions:
         html+='<h3>Riwayat versi</h3><p><a href="'+URL+'/'+str(meta['akar'])+'">Buka versi 1</a></p><ol>'
         for version,source,target,reverse,day,reason,when,actor,physical,journal in versions:
-            html+='<li><a href="'+URL+'/'+str(target)+'">Versi '+str(version)+'</a> · '+escape(reason)+'<br>Dicatat '+'<time datetime="'+escape(when.isoformat(),quote=True)+'">'+when.astimezone(ZoneInfo('Asia/Jakarta')).strftime('%d-%m-%Y %H:%M')+' WIB</time> · tanggal pembukuan '+day.isoformat()+'<br><a href="/jurnal/'+str(reverse)+'">Jurnal pembalik</a> · <a href="/jurnal/'+str(journal)+'">Jurnal pengganti</a></li>'
+            html+='<li><a href="'+URL+'/'+str(target)+'">Versi '+str(version)+'</a> · '+escape(reason)+'<br>Dicatat '+'<time datetime="'+escape(when.isoformat(),quote=True)+'">'+when.astimezone(ZoneInfo('Asia/Jakarta')).strftime('%d-%m-%Y %H:%M')+' WIB</time> · tanggal pembukuan '+tanggal_tampil(day)+'<br><a href="/jurnal/'+str(reverse)+'">Jurnal pembalik</a> · <a href="/jurnal/'+str(journal)+'">Jurnal pengganti</a></li>'
         html+='</ol><details><summary>Identitas pencatatan</summary><p>Nomor fisik versi ini: '+escape(meta['nomor_fisik'])+'</p></details>'
     return html+'</section>'
 
@@ -467,7 +468,7 @@ def _posted(row, ident, items, history, *, version=None, versions=()):
             treatment = 'PPN Masukan' if tax.get('pencatatan') == 'masukan' else 'PPN menjadi biaya'
             tax_info = ('<details><summary>Dasar PPN · '+escape(treatment)+'</summary>'
                         '<dl><div><dt>Tarif tersimpan</dt><dd>'+escape(str(tax.get('tarif','—')))+'%</dd></div>'
-                        '<div><dt>Versi berlaku mulai</dt><dd>'+escape(str(tax.get('mulai','—')))+'</dd></div>'
+                        '<div><dt>Versi berlaku mulai</dt><dd>'+escape(tanggal_tampil(tax.get('mulai','—')))+'</dd></div>'
                         '<div><dt>Metode</dt><dd>'+escape(str(tax.get('metode','—')))+'</dd></div>'
                         '<div><dt>Rujukan</dt><dd>'+escape(str(tax.get('dasar_hukum','—')))+'</dd></div>'
                         '<div><dt>Referensi bukti</dt><dd>'+escape(str(tax.get('referensi_bukti','—')))+'</dd></div></dl></details>')
@@ -483,20 +484,20 @@ def _posted(row, ident, items, history, *, version=None, versions=()):
     for payment,no,day,account,amount,reverse,rev_day,reason,*intent in history[:100]:
         operation = ''
         if reverse:
-            operation = f' · <a href="/jurnal/{reverse}">Dibalik {rev_day.isoformat()}</a>: {escape(reason)}'
+            operation = f' · <a href="/jurnal/{reverse}">Dibalik {tanggal_tampil(rev_day)}</a>: {escape(reason)}'
         elif koreksi_item_gate.enabled() and not superseded:
             operation = f' · <a href="{URL}/{ident}/pembayaran/{payment}/koreksi">Koreksi pembayaran item {no}</a>'
         if intent:
             operation+=' · <a href="'+URL+'/'+str(intent[0])+'">Versi saat pembayaran dicatat</a>'
             if len(intent)>1 and intent[1]:operation+=' · <a href="'+URL+'/'+str(intent[1])+'">Versi saat pembalik dicatat</a>'
-        payments.append(f'<li>Item {no} · {day.isoformat()} · {escape(account)} · {kas_bank.rupiah(amount)} · '
+        payments.append(f'<li>Item {no} · {tanggal_tampil(day)} · {escape(account)} · {kas_bank.rupiah(amount)} · '
                         f'<a href="/jurnal/{payment}">Jurnal pembayaran</a>{operation}</li>')
     timeline = ('<section class="panel"><h2>Riwayat pembayaran</h2><ul>'+''.join(payments)+'</ul>'
                 + ('<p>Menampilkan 100 pembayaran terakhir. Ringkasan saldo mencakup seluruh riwayat.</p>'
                    if len(history)>100 else '') + '</section>') if payments else ''
     total = sum(item[6] for item in items)
     remaining = sum(item[8] for item in items if item[7]=='terutang')
-    return (dokumen_biaya_preview.STYLES+_version_markup(version,versions)+duplikat.actions(ident,historical=superseded)+f'<section class="panel expense-review"><h2>{escape(version["nomor_akar"] if version else row[0])}</h2><p>Sudah diposting untuk {row[1].isoformat()}.</p>'
+    return (dokumen_biaya_preview.STYLES+_version_markup(version,versions)+duplikat.actions(ident,historical=superseded)+f'<section class="panel expense-review"><h2>{escape(version["nomor_akar"] if version else row[0])}</h2><p>Sudah diposting untuk {tanggal_tampil(row[1])}.</p>'
             f'<p>Referensi: {escape(row[2] or "—")}</p><p><strong>Total {kas_bank.rupiah(total)}</strong>'+(' · Nilai historis; utang aktif ada pada versi terbaru.' if superseded else f' · Sisa utang tercatat {kas_bank.rupiah(remaining)}')+'</p>'
             '<p class="muted">Sisa mencakup seluruh pembayaran dan pembalik yang tercatat, termasuk yang bertanggal kemudian. Gunakan laporan untuk saldo pada tanggal tertentu.</p>'
             f'<p><a href="/jurnal/{row[5]}">Lihat jurnal</a> · '
@@ -710,7 +711,7 @@ def _koreksi_screen(request,session,ident,payment,key,values=None,error=''):
         return escape(str(x),quote=True)
     notice=f'<p role="alert" tabindex="-1" autofocus>{txt(error)}</p>' if error else ''
     chosen=values.get('tanggal',max(day,biaya_terutang.hari_ini()).isoformat())
-    body=(back+f'<p>Item {no} · {txt(payee)} · {kas_bank.rupiah(amount)} dari {txt(bank)} pada {day.isoformat()}.</p>'
+    body=(back+f'<p>Item {no} · {txt(payee)} · {kas_bank.rupiah(amount)} dari {txt(bank)} pada {tanggal_tampil(day)}.</p>'
          f'<p><a href="/jurnal/{payment}">Lihat jurnal pembayaran asli</a></p>'
          '<p>Koreksi membuat jurnal balik dan membuka kembali utang item ini pada tanggal yang dipilih. '
          'Catatan awal tetap ada. Ini tidak mengembalikan dana di bank.</p>'

@@ -436,6 +436,10 @@ Probe HTTPS pertama keliru mengharapkan303, lalu memakai path daftar yang tidak 
 Penutupan QA publik mandiri: `audit_qa_ui` membaca laporan sendiri pada `/private/tmp/lajur-release-81d9637/independent-public-smoke.md` dan .json. CUA Chrome resmi390×844/1366×900 dipakai: label/form login terlihat, Tab Email→Kata sandi→Masuk lulus; Biaya dan Penjualan signed-out menampilkan pemulihan generik dan Enter pada Masuk kembali menuju login. Tiga GET cookie-free independen/login200,/biaya401,/penjualan401 no-store. Tidak mengetik kredensial, menekan Masuk, POST atau mengakses Kledo; viewport dikembalikan, tab uji ditutup. Screenshot diamati di output CUA, bukan file lokal. Ini bukan login/posting hosted atau audit aksesibilitas penuh. Root membaca laporan kanonis sebelum menyimpulkan. Scrum `scrum_checkpoint` selesai review empat diff dokumen; tidak menemukan overclaim material dan tidak mengklaim pemeriksaan runtime sendiri.
 
 
+## Tanggal tampilan DD-MM-YYYY — lokal
+
+Teks tanggal daftar/detail/riwayat/pratinjau di Biaya, Kas & Bank, Jurnal, Pajak dan Faktur memakai DD-MM-YYYY. Nilai input tanggal, URL, parser, snapshot JSON dan CSV tetap ISO. Review source frontend PASS; native datepicker tetap mengikuti browser/OS. Total100 unit terpilih PASS (4 tanggal,44 Biaya,13 dokumen,11 Faktur preview,17 Pajak,6 KasBank,5 shell), bukan suite penuh. Belum diuji browser pada SHA perubahan tanggal atau di Beta. Hapus belum diimplementasikan. Tidak push/deploy atau CI penuh.
+
 ## Kandidat0017 Ubah seluruh-item Bayar Langsung — lokal, belum rilis
 
 Arahan user membedakan sumber sejak awal bayar langsung dari utang yang kemudian lunas. Worktree/cabang terpisah `lajur-koreksi-biaya-langsung`/`fitur/koreksi-biaya-langsung-nov25`, baseline b0cbe7e (aplikasi Beta81). Migrasi0017 menambah capability/private guard dan cabang writer;0014–0016 tidak berubah. Klasifikasi memakai seluruh histori root dan tidak ada PAY, bukan sisa AP0. Pengganti1–40item tetaplangsung; nominal/akun/penerima/rekening/pajak/tag/tambah/hapus/susunan boleh diperbaiki. Mixed/partial tetap memakai guard kas dan anchor lama; AP yang kemudian lunas tetap diblok oleh Ubah.

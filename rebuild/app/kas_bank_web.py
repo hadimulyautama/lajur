@@ -1,4 +1,5 @@
 """Ruang kerja kas dan bank; posting tetap melalui detail draf jurnal."""
+from .tampilan_tanggal import tanggal_tampil
 from html import escape
 from uuid import UUID, uuid4
 
@@ -35,7 +36,7 @@ def _ringkasan(saldo=None, mutasi=None):
             f'<td>{kas_bank.rupiah(nilai)}</td></tr>' for kode, nama, aktif, nilai in saldo
         ) or _kosong(3, 'Belum ada rekening pada kelompok Kas dan Bank (1100).')
         movements = ''.join(
-            f'<tr><td>{tanggal:%d/%m/%Y}</td><td><a href="/jurnal/{ident}">{escape(teks)}</a></td>'
+            f'<tr><td>{tanggal_tampil(tanggal)}</td><td><a href="/jurnal/{ident}">{escape(teks)}</a></td>'
             f'<td>{escape(kode)}</td><td>{kas_bank.rupiah(debit)}</td><td>{kas_bank.rupiah(kredit)}</td></tr>'
             for ident, tanggal, teks, kode, debit, kredit in mutasi
         ) or _kosong(5, 'Belum ada mutasi yang diposting.')

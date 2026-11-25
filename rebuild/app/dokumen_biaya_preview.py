@@ -1,4 +1,5 @@
 """Read-only, tenant-scoped expense review; posting revalidates inside PostgreSQL."""
+from .tampilan_tanggal import tanggal_tampil
 from fractions import Fraction
 from html import escape
 from uuid import UUID
@@ -40,7 +41,7 @@ def hitung(conn, values):
     )
     labels = {str(ident): name for ident,name,_,_ in contacts}
     labels.update({code: code+' · '+name for code,name,_,_,_ in accounts})
-    labels.update({str(ident): code+' · '+name+' · '+start.isoformat()
+    labels.update({str(ident): code+' · '+name+' · '+tanggal_tampil(start)
                    for ident,code,name,start,_,_,_ in taxes})
     raw = dict(values, nomor=values.get('nomor') or 'Otomatis saat simpan')
     return pratinjau(raw, ref), labels
@@ -61,7 +62,7 @@ def ringkasan(preview, labels, *, saved=False, correction=False, immediate_corre
             input_tax += item.ppn
         expense = item.nilai_sebelum_pajak if recovered else item.total
         payment = (('Rekening kas pengganti: ' if correction else 'Dibayar langsung dari ') if item.mode_bayar=='langsung' else ('Akun utang: ' if correction else 'Utang baru pada '))+label(item.akun_lawan)
-        due = f' · Jatuh tempo {item.jatuh_tempo.isoformat()}' if item.jatuh_tempo else ''
+        due = f' · Jatuh tempo {tanggal_tampil(item.jatuh_tempo)}' if item.jatuh_tempo else ''
         tax = ('Tanpa PPN' if item.snapshot_ppn is None else
                label(item.versi_pajak)+' · '+('PPN Masukan' if recovered else 'PPN menjadi biaya'))
         rows.append(f'<li class="review-item"><h3>Item {number} · {label(item.penerima)}</h3>'
@@ -85,7 +86,7 @@ def ringkasan(preview, labels, *, saved=False, correction=False, immediate_corre
         f'<h2 id="review-heading">Ringkasan dampak Biaya</h2><p>{state}</p>'
         f'<dl class="review-totals">{cards}</dl>'
         f'<p>PPN Masukan {rupiah(input_tax)} · PPN menjadi biaya {rupiah(sum(x.ppn for x in preview.items)-input_tax)}</p>'
-        f'<p>Nomor {_text(preview.nomor)} · {preview.tanggal.isoformat()}<br>Referensi: {_text(preview.referensi or "—")}</p>'
+        f'<p>Nomor {_text(preview.nomor)} · {tanggal_tampil(preview.tanggal)}<br>Referensi: {_text(preview.referensi or "—")}</p>'
         +'<p>'+posting_note+'Hak pengkreditan PPN tetap perlu diperiksa terhadap bukti.</p>'
         +'<ol class="review-items">'+''.join(rows)+'</ol>'
         '<details><summary>Rencana jurnal · debit dan kredit seimbang</summary>'
