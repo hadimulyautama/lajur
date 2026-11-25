@@ -33,6 +33,8 @@ jobs:
         run: '"$RUNNER_TEMP/lajur-ci/bin/python" -B rebuild/tests/test_shell_stream.py'
       - name: Verify cash view and release flag
         run: '"$RUNNER_TEMP/lajur-ci/bin/python" -B rebuild/tests/test_kas_bank.py'
+      - name: Verify multi-item expense form and accounting preview
+        run: '"$RUNNER_TEMP/lajur-ci/bin/python" -B rebuild/tests/test_dokumen_biaya.py'
       - name: Enable synthetic TLS on disposable PostgreSQL
         env:
           PG_CONTAINER: ${{ job.services.postgres.id }}
