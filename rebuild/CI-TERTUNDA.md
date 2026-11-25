@@ -8,13 +8,13 @@ Kebijakan Pak Wahid, 25 November 2026: suite penuh hanya dijalankan atas perinta
 |---|---|
 | Beta live | `e2c476f499faad14c9c1a9d052df324d869cd703`, PR #17, deployment `4e09f6a6-bec1-4b4d-b134-7d461f8c563b` SUCCESS |
 | CI penuh terakhir yang lulus untuk Beta | [45545745258](https://github.com/hadimulyautama/lajur/actions/runs/45545745258), exact `e2c476f` |
-| Kandidat aktif | [PR #18](https://github.com/hadimulyautama/lajur/pull/18), validasi nilai/neto tiap item Faktur Jasa |
+| Kandidat rilis beku | [PR #18](https://github.com/hadimulyautama/lajur/pull/18), validasi nilai/neto tiap item Faktur Jasa |
 | Head PR remote terakhir diperiksa | `048662ee7687a17962f2df8e27f0a01e0a92cf05` |
 | Kandidat lokal setelah koreksi tes | `a808f902b0a0004d0924564d8b40cc97865af51a`; belum dipush saat kebijakan CI dihentikan |
 | Aplikasi R4 yang diuji QA | `806354db1df930467dc81ae177fc595fe60f2642`; file aplikasi identik pada `048662e` dan `a808f90` |
 | Status rilis R4 | **TAHAN**. Belum ada kelulusan CI penuh untuk kandidat final; belum dideploy |
 | Pemicu lama | `Jurnal Lajur`, ID `428957709`, terverifikasi **disabled_manually** sesudah izin spesifik pengguna. Histori tidak dihapus; tidak ada run yang dibatalkan |
-| Workflow baru | Sedang disiapkan/direview lokal; jangan menganggap sudah tersedia di GitHub sebelum readback default branch dan metadata |
+| Workflow baru | Source pemisahan sudah direview lokal; belum dipublikasikan. Jangan menganggap tersedia di GitHub sebelum readback default branch dan metadata |
 
 ## Run penuh yang belum lulus
 
@@ -68,3 +68,35 @@ Baseline lokal dibekukan pada `186460b6` (aplikasi R4 tetap identik `a808f90`, k
 Preflight pemilik sebelum commit fitur: 19 unit Biaya terarah PASS (13 domain/form, 2 review stream, 4 state/otorisasi baru). PostgreSQL 18.7 sintetis PASS: campuran bruto Rp422.000 = kas Rp222.000 + utang Rp200.000; debit beban Rp411.000 + PPN Masukan Rp11.000; empat baris GL eksak, replay satu jurnal, payload/key conflict dan tenant B; pratinjau/tambah tidak menulis. Posting gagal setelah save membatalkan draf baru, nomor, audit dan perubahan revisi draf existing. `aksi=simpan` lama tetap draf saja; forged company/CSRF tidak menulis. Bukti `evidence/direct-save-targeted-pg.log` di root fixture lokal.
 
 Review backend dan frontend independen menyatakan blocker source tertutup; QA browser independen masih menunggu SHA kandidat. Full CI dan hosted setelah login **BELUM DIUJI** pada irisan ini. Workflow manual lokal hanya ditambah entry tes fitur; tidak dipublikasikan/dispatch. Tidak ada perubahan skema atau data hosted. Rilis masih **TAHAN**.
+
+
+### Pembekuan dan review kandidat Biaya
+
+Kandidat browser: `855b7b0d1354d5d2977d61ae551e3f0ff1ca27b5`, arsip QA 381 blob. Patch source `1c4a7bc42b1fb745893db51415c274e710479d5d` hanya menangani `RecursionError` metadata UI, satu probe murni dan docstring; JS/HTML/writer tidak berubah. Lima unit baru lulus; total unit Biaya terarah20, ditambah7 unit kebijakan CI yang lulus. Ini bukan CI penuh.
+
+Readback GitHub pada checkpoint ini: PR #18 tetap draft, head `048662ee7687a17962f2df8e27f0a01e0a92cf05`; workflow428957709 tetap `disabled_manually`. Tidak ada push atau dispatch dari pekerjaan ini. Pada tahap awal contoh tag melebihi 40 karakter; HTTP422 membuktikan penyebab input fixture, lalu fixture diperbaiki tanpa melemahkan validator. Ini checkpoint historis; hasil terminal tercatat di bawah. Jangan mengubah status rilis dari TAHAN.
+
+
+## Checkpoint terminal Simpan Biaya — lokal, belum rilis
+
+Aplikasi final: `19d4e9c2c1be1c2f9f4ec91cc6e7ae60c6b93cbc` pada cabang `fitur/simpan-biaya-langsung-nov25`. Commit berikutnya hanya menambahkan tes penolakan dan dokumentasi; identitas aplikasi tetap SHA tersebut. Tidak ada migrasi atau perubahan writer PostgreSQL. R4 tetap dibekukan pada cabang sebelumnya dan PR #18 belum dipush ulang.
+
+| Pemeriksaan terarah | Hasil / versi / batas |
+|---|---|
+| Unit Biaya | 20 PASS terarah: domain/form 13, review-stream 2, direct-state/otorisasi 5. Terpisah dari 7 unit kebijakan CI. |
+| Komposisi atomik pemilik | PASS: bruto Rp422.000, kas Rp222.000, utang Rp200.000; GL eksak, pratinjau/tambah tanpa tulis, replay, konflik payload/dokumen, isolasi, rollback draf/nomor/audit/revisi. `evidence/direct-save-targeted-pg.log`. |
+| QA campuran via Biaya→Tambah→Simpan | PASS pada 390 `855b7b0`: satu native303, tiga item/dua rekening, lima baris GL eksak; replay/perubahan payload dan concurrent retry; AP nol sebelum 12 Juli lalu Rp200.000 sejak pengakuan, bukan sejak jatuh tempo. |
+| Bug klik pertama | Reproduksi nyata 855 pada 390/1366: blur menghitung ulang isian identik dan menelan klik pertama tanpa menulis. Diperbaiki `a7ddd7c`: snapshot kanonis mengabaikan hint UI/pencarian dan tidak invalidasi ulang saat blur. |
+| QA penutupan bug + draf existing | PASS `a7ddd7c`, empat kelompok 390/1366: klik koordinat pertama HP dan Enter desktop menghasilkan satu POST303, UUID tetap, revisi 1→2 dan satu GL; replay/rollback, legacy draf tanpa GL, nested JSON 2.401 karakter tidak 500, CSRF/company/signed-out/tenant, respons usang, network/non-JSON retry dan Batal/riwayat tanpa tulis. |
+| QA final tampilan/preview | PASS dua kelompok `19d4e9c`, 390/1366: total422k, urutan Simpan/Draf/Batal sebelum rincian, blur/pencarian tidak hitung ulang, tanpa overflow; 40 tabel bisnis non-auth dan sequence tetap selama pemeriksaan baca-saja. 381 blob tiap arsip dan executable writer antarversi diverifikasi. |
+| Klik ganda | Kandidat final: dua klik fisik→satu request tertahan di browser, nol mencapai server. Server concurrent retry terpisah pada 855 menjaga hash/jurnal. Ini tidak diklaim sebagai double-click finansial hosted. |
+| Periode/master berubah — tambahan pemilik | PASS aplikasi19: preview valid→periode tertutup 409, akun kas diarsip 422, master pajak diarsip 422. Sembilan hash tabel draf/nomor/audit/jurnal tetap, kunci dan revisi formulir asal tetap; retensi semua field pada ketiga penolakan ini tidak diassert ulang satu per satu. Setelah satu posting berhasil, arsip akun+pajak lalu replay 303 tidak menambah jurnal. Status fixture dikembalikan dalam finally. `evidence/direct-save-rejection-pg.log`; QA tidak mengeksekusi tambahan ini sendiri. |
+| Review independen | Backend, frontend, architecture, akuntansi, AppSec, UI visual dan UX PASS dalam lingkup source/bukti masing-masing. UI/UX memakai screenshot QA; tidak diklaim mengoperasikan browser fitur ini sendiri. Rincian opsional masih panjang, polesan nonblock berikutnya. |
+| Belum diverifikasi | CI penuh final, GitHub targeted untuk kandidat yang belum dipush, transaksi hosted setelah login, posting/double-click hosted. Tidak ada deploy. |
+
+Bukti QA kanonis: `evidence/direct-save-qa/independent-direct-save-final-report.md` dan `.json` pada root fixture lokal. Matriks ini memakai ulang bukti tepat sesuai perubahan source; bukan menyebut seluruh kasus dijalankan ulang pada SHA terakhir.
+
+Status rilis: **TAHAN**. Full suite tidak dipicu tanpa perintah run yang eksplisit; penulisan workflow manual ke `main` masih menunggu izin spesifik pada pertanyaan yang sudah diajukan. Auto-review sebelumnya menolak penulisan default branch karena izin saat itu hanya mencakup penonaktifan workflow lama; tidak ada penulisan ulang ke target tersebut. Gerbang R4/konfigurasi belum diselesaikan dan tidak dilewati. Beta tetap `e2c476f`.
+
+
+Penutupan reviewer: QA membaca source+log penolakan pemilik dan mengonfirmasi status/digest/finally, tanpa mengklaim menjalankannya sendiri. Reviewer akuntansi menutup gap draf lama, cutoff AP, periode/master berubah serta replay; tidak ada blocker akuntansi tersisa pada irisan ini. Putusan tersebut tidak mencakup koreksi dokumen posted, full CI atau hosted.
