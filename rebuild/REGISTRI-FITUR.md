@@ -106,6 +106,17 @@ PR #15 `aa5811c7` telah tayang pada deployment `c747701f` setelah QA independen 
 Irisan berikutnya adalah pemulihan login/sesi dan navigasi, diuji terpisah: halaman browser tetap mempertahankan status penolakan, API tetap JSON menurut Accept, login diparse sesudah batas actual16KiB, percobaan yang sudah dibatasi tidak mengulang PBKDF, menu aktif dan petunjuk gulir, serta konfirmasi Keluar nonmutating sebelum POST ber-CSRF. Lihat PEMULIHAN-SESI.md untuk kontrak. PR #16 `76c9963d` telah tayang pada deployment `7abd59c0` dengan CI exact `45542274909` SUCCESS. QA 14/14 dan UX mandiri pada aplikasi identik `622e3a10`; follow-up exact membuktikan hanya tes berubah dan dua parser-case lulus. HTTPS publik HTML/JSON serta kesehatan kedua layanan lulus; hosted setelah login belum diuji.
 
 
-### Kandidat keterbacaan tabel utang HP
+### Keterbacaan tabel utang HP
 
 Audit UX menemukan kolom Dokumen/Pemasok/Tanggal pada daftar Biaya terutang lama hampir satu huruf per baris di 390px. Kandidat berikut memakai varian tabel lokal untuk daftar dan saldo per dokumen: minimum lebar kolom, tanggal/nominal/status atau kategori utuh, serta pembungkusan nama panjang di dalam sel. Gulir tetap di pembungkus yang dapat difokuskan; laporan dua kolom tidak dipaksa selebar tabel rincian dan tetap dapat bergulir lokal pada nominal ekstrem. Kartu total laporan ditumpuk di HP agar nominal tidak pecah di tengah digit. Tidak mengubah data, query, filter, writer atau helper tabel modul lain. QA dan CI exact tetap wajib sebelum rilis.
+
+
+Rilis tabel HP: PR #17 `e2c476f4`, CI exact `45545745258` SUCCESS, deployment `4e09f6a6` SUCCESS. QA delapan alur baca dan empat pemeriksaan overview; UX mandiri 390/1366 mencapai kolom kanan lalu membuka dokumen sama. Seluruh fase baca mempertahankan hash bisnis. HTTPS publik dan kedua layanan sehat; setelah login hosted belum diuji.
+
+### Validasi pratinjau Faktur Jasa per item
+
+Irisan berikut menutup gap angka pada konfirmasi posting: tiap item harus menghasilkan minimal satu sen setelah pembulatan, termasuk neto setelah PPN, tanpa hanya mengandalkan total faktur. Setengah sen dibulatkan menjadi satu sen per item; dua item setengah sen menghasilkan dua sen. Draf belum lengkap tetap boleh disimpan. Faktur tanpa pajak tetap dihitung ketika PPN dijeda; faktur berpajak tetap ditahan, bukan diubah menjadi tanpa PPN. Resolver katalog tanggal dan perhitungan dipisah dari renderer; writer, schema dan snapshot tidak diubah. QA browser dan CI exact tetap menjadi gerbang rilis.
+
+### Gap alur Biaya yang diprioritaskan
+
+Peta Kledo yang sudah ada tetap acuan kanonis, bukan diganti peta kedua. Verifikasi resmi yang spesifik mengonfirmasi [Tambah Biaya → isi → Simpan](https://kledo.com/detail-faq/cara-menginput-biaya-operasional/) dan [daftar → detail → Ubah → Simpan](https://kledo.com/cara-mengubah-biaya-expense/). Lajur masih mewajibkan simpan draf → periksa → posting; ini gap alur, bukan pengecualian yang diminta. Prioritas sesudah kandidat faktur aktif adalah Simpan Biaya langsung atomik dengan ringkasan inline; Simpan draf hanya pilihan sekunder. Edit/koreksi posted merupakan irisan berikutnya dan belum tersedia. Tambahan yang diminta tetap penerima, rekening pembayaran, tag dan pajak per item. Kasus belum dibayar/sebagian/lunas harus diuji terpisah, dan yang belum aman didukung harus disebut eksplisit; jurnal asal serta pembayaran lama tidak ditimpa.

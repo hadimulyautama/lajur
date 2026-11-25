@@ -71,3 +71,9 @@ R1 kehilangan pilihan draf/ringkasan/detailâ†’R2 pemulihan sesi/login/navigasiâ†
 ## Rilis R2 terverifikasi
 
 PR #16, SHA `76c9963dac356ae88ec402296d6b3806f615317c`, CI [45542274909](https://github.com/hadimulyautama/lajur/actions/runs/45542274909) SUCCESS, deployment `7abd59c0-08f5-4cf9-bf75-3133afba0780` SUCCESS. Dua layanan sehat dan tanpa pending work. Config efektif tetap 0,5 CPU/500 MB/restart maksimum 2; database tetap deployment `9562ed18-dbf2-4394-a843-b308bc244286`. HTTPS health teks ok 200, login 200, Biaya/Penjualan/Keluar signed-out HTML 401 dengan pemulihan; Biaya JSON 401 tetap. Hosted setelah login BELUM DIUJI. Bukti lokal: evidence/hosted-release-76c9963.json.
+
+## Rilis tabel HP dan antrean berikutnya
+
+PR #17 `e2c476f4`, [CI45545745258](https://github.com/hadimulyautama/lajur/actions/runs/45545745258) SUCCESS, deployment `4e09f6a6-bec1-4b4d-b134-7d461f8c563b` SUCCESS. QA delapan alur baca pada aplikasi awal dan empat overview pada e2c476; 370 blob dan helper terkait diverifikasi. UX mandiri pada e2c476 beserta follow-up ujung kanan stabil PASS 390/1366. Tanggal/nominal/status utuh, total besar tidak pecah, halaman tidak overflow. Ringkasan normal muat HP; nominal ekstrem boleh memakai gulir lokal dengan petunjuk. Hash bisnis fase baca identik; seed sintetis terpisah, tanpa ulang transaksi akibat kegagalan harness. Bukti: evidence/tables-qa dan evidence/ux-r3.
+
+Validasi per item Faktur Jasa sedang diperbaiki sebagai irisan yang sudah dimulai. Arahan berikutnya mendahulukan Simpan Biaya langsung dan koreksi riwayat sebelum tinjauan penerimaan pelanggan/persediaan. Baseline fungsi/alur/data tetap REGISTRI-FITUR.md; perbaikan kecil yang telah lulus tidak menunggu pemetaan ulang.
