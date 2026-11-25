@@ -119,7 +119,7 @@ Pemilik implementasi tetap root; lab15438 dimiliki root untuk preflight, lalu QA
 | Finance/HPP | audit_finance_hpp — tidak ditugaskan ulang; stok/HPP tetap ditunda. |
 | Pajak | audit_pajak — review source3d47 dan oracle/log pemilik selesai; tidak menjalankan runtime. |
 | PostgreSQL | audit_database_isolasi — source finalhelper/renderer/readers selesai; meminta runtime/restore, root membuktikan terpisah. |
-| QA independen | audit_qa_ui — selesai:18 kelompok terarah pada3d47/4df, dua nativeSave dan final baca-saja; laporan mandiri kanonis tersedia, PGFREE. |
+| QA independen | audit_qa_ui — selesai:18 kelompok terarah pada3d47/4df, dua Simpan native dan final baca-saja; laporan mandiri kanonis tersedia, PGFREE. |
 | AppSec | audit_appsec — source selesai; DBsinkron eventloop dan previewcontext diperbaiki, closure diperiksa sendiri. |
 | SRE | audit_sre — source/arsip/log3d47 selesai direview; batas sequence/ACL/samecluster diperjelas, bukan eksekutor restore/deploy. |
 | Scrum | scrum_audit — checkpoint3d47 source/bukti/klaim direview; drift status dokumen ditutup, finalQA masih ditunggu. |
@@ -162,3 +162,64 @@ CI penuh/push/deploy tetap tidak dilakukan. Review setiap peran terpisah; lapora
 ### Checkpoint terminal0015 dan keputusan0016
 
 Root satu pemilik kode, kandidat da4 tetap frozen; perubahan setelahnya hanya dokumentasi. QA dan UIvisual memberikan hasilnya sendiri sebelum verdict pemilik:0015 PASS terarah untuk mixed tanpa histori pembayaran AP, bukan hosted/fullCI. Arsitektur serta DBA secara terpisah menemukan risiko request-lock sesudah ROOT/DOC pada compound manual; kontrak 0016 kini menolak keybaru sebelum menunggu. DirectSave existing sudah prelock kedua key. Persetujuan arah desain bukan PASS implementasi partial. Scrum final selesai meninjau catatan dan laporan kanonis; stack, finance/HPP, dan pajak tidak disebut aktif pada delta ini. Bukti/SHA/gerbang terperinci di CI-TERTUNDA.md; tidak ada push/deploy atau pengulangan pertanyaan workflow.
+
+
+## Roster aktual0016 pada freeze cf2c373
+
+Root tetap satu pemilik implementasi. Kandidat421 blob terisolasi dari5367e69/da4; SQL14/15 dan cabang sebelumnya tetap utuh. Ini penugasan ulang identitas yang ada, bukan pemindahan panel/instance chat lama.
+
+| Peran | Identitas / status aktual |
+|---|---|
+| UI visual | audit_visual_ux — tiga screenshot390 diperiksa sendiri (normal loading/A20/validA50), PASS visual terbatas; desktop/long/hasilSimpan menunggu. Hasil0015 terpisah. |
+| UX alur | audit_ux — selesai source: dua kata bruto/sisa ditutup pada readback; belum browser0016. |
+| Frontend | audit_frontend — selesai source: fixedfields/defaults/scaffold/state/label, tanpa blocker; fokus/keyboard/runtime menungguQA. |
+| Backend | audit_backend — selesai source; P1 view/keycollision serta P2unknownUUID/canonical late-key ditutup pada readback. |
+| Architecture | audit_architecture — selesai source; P2 countitem UI/SQL disamakan dan completedreceipt no-repair diperiksa. |
+| Technology stack | audit_stack — tidak ditugaskan ulang; stack/dependensi tidak berubah. |
+| Akuntansi | audit_jurnal_hpp — selesai oracle/source/log pemilik; PPN dan tanggal tambahan ditutup, tidak menjalankan PG. |
+| Finance/HPP | audit_finance_hpp — tidak ditugaskan ulang, persediaan/HPP ditunda. |
+| Pajak | audit_pajak — belum ditugaskan ulang pada delta16; oracle PPN diperiksa akuntansi dan writer existing dipertahankan. |
+| PostgreSQL | audit_database_isolasi — selesai source FK/RLS/ACL/backfill/guard; metadata closure ditutup, bukan eksekutor tes. |
+| QA independen | audit_qa_ui — aktif pada exact cf2 dan PG15439 eksklusif, budget duaSave/satuPay/satuReverse pada sumber baru. Bukan pengembang/deployer. |
+| AppSec | audit_appsec — selesai source/pureprobes; race sesi form bayar/pembalik ditutup lewat readback+log owner, bukan ownruntime. |
+| SRE | audit_sre — selesai review hash/backup/restore/rollback batas lokal; wajib reader16 setelah16, bukan eksekutor infra. |
+| Scrum | scrum_audit — preliminary checkpointcf2 selesai; meminta catatan sleep/offline/normalisasi harness yang kini ditambahkan. Review terminal menunggu laporan QA mandiri. |
+
+Preflight root terarah lulus; QA browser belum dinyatakan selesai. Tidak ada CI penuh/push/deploy/ulangizinmain. Hosted setelahlogin belum diuji. Bukti source, pemilik, QA dan piksel tetap dipisahkan.
+
+
+Pemulihan QA0016: dua gangguan transport ditangani pada environment yang sama, tanpa reset atau ulang transaksi. Proses baca awal sudah berhenti, rekonsiliasi44bisnis+last_value terhadap baseline PASS, dan sourcecf2 tetap. Duplikat390/nativeA20 negatif dilanjutkan; tahap finansial belum diluncurkan pada checkpoint terakhir. UI memberi verdict sendiri hanya atas gambar yang dibuka. Rincian dan batas ada di bagian pemulihan CI-TERTUNDA.md, bukan kelulusan QA final.
+
+
+## Penutupan aktual0016 — aplikasi4ee, QA dan cleanup selesai
+
+| Peran | Hasil aktual penutupan |
+|---|---|
+| Pemilik implementasi |root: sourceCF2, patchpresentasi4ee, checkpoint dan backupfinal; satu penulis aplikasi. |
+| UI visual audit_visual_ux |14PNG CF2 ditinjau sendiri, P2 konteks ditemukan;6PNG4ee dibuka sendiri dan P2 ditutup. Tidak mengklaim ledger dari gambar. |
+| UX audit_ux |Dua gap bruto/sisa source ditutup; bukti walkthrough browser berasal dari QA. Tidak mengklaim ownbrowser0016. |
+| Frontend audit_frontend |Source partial selesai; delta4ee header/wrap/ID/aria/defaults PASSsource, tanpa PG. |
+| Backend audit_backend |Source closure validasi/replay/unknownUUID/canonicalguard selesai; runtime adalah bukti root/QA. |
+| Architecture audit_architecture |Source countitem/paidanchor/lockprotocol selesai; diminta analisis wiringCI portable, baca-saja, belum klaim implementasinya. |
+| Technology stack audit_stack |Tidak ditugaskan ulang pada delta16/4ee. |
+| Akuntansi audit_jurnal_hpp |Oracle/source/log root termasukPPN/backdate ditutup; tidak menjalankan PG sendiri. |
+| Finance/HPP audit_finance_hpp |Tidak ditugaskan ulang, stok/HPP tetap ditunda. |
+| Pajak audit_pajak |Tidak ditugaskan ulang pada delta16; oracle PPN akuntansi dibedakan dari review pajak baru. |
+| PostgreSQL audit_database_isolasi |Review FK/RLS/backfill/ACL/deferred/gate source selesai; bukan eksekutor tes. |
+| QA independen audit_qa_ui |17kelompok fungsi CF2+5baca-saja4ee PASS,421blob diverifikasi masing-masing; PGFREE, prosesowned dibersihkan. Bukan developer/deployer. |
+| AppSec audit_appsec |Source closure freshsession serta patch4ee escaping/noadditionalquery PASS; tidak mengklaim runtime sendiri. |
+| SRE audit_sre |Backup/cleanup/rollback proof direview; arsipfinaldaea belumrestore, proofrestore sebelumnyaf7d dibedakan. Menilai gerbangpush/deploy terbaru secara baca-saja. |
+| Scrum | `scrum_checkpoint` selesai membaca empat diff dokumentasi dan dua laporan QA kanonis secara mandiri; tidak menemukan blocker material. `scrum_audit` tetap catatan preliminary historis, bukan pelaksana review final baru. |
+
+Tujuh belas kelompokCF2 tidak dijalankan ulang pada4ee. Source financial identik terverifikasi dan5kelompok4ee nolPOSTbisnis. Data/bukti/container15439 dipertahankan; tidakreset/drop/truncate/stop. Hanyaproses app/harness/browser/caffeinateowned dihentikan. Root melepas marker sesudahPGFREE dan membuatbackup read-only final. Tidak ada produksi atau Kledo yang disentuh.
+
+Arahanpush/deploy terbaru diterima; root menggunakan skillRailway dan source resmi untuk memeriksa gerbang. Readback tetap live e2c476f/deploy4e09 tanpa stagedchanges, workflowlama disabled dan PR18head048 draft. Targetedworkflowunit tidak dijadikan bukti full; tidak menjalankanCIpenuh atau mengubahrequiredchecks. Statuspublikasi nyata harus mengikuti readback sesudahaksi.
+
+
+## Checkpoint rilis nyata81d9637
+
+Root tetap satu pemilik deploy. Pak Wahid secara eksplisit memberi pengecualian syarat full CI hanya untuk rilis ini berdasarkan QA independen/targeted yang sudah lulus, dengan backup/migrasi/verifikasi tetap wajib. Tidak menjalankan full CI, memasang workflow main atau mengubah required checks.
+
+SRE `audit_sre` selesai membaca receipt backup aktual, restore internal, freeze akhir, marker migrasi14–16, verifikasi baca-saja dan unfreeze. Reviewer membedakan pemulihan schema13/same-cluster dari post16/cross-cluster dan menegaskan recovery reader81/Ubah0. Runtime final root: deployment c63d6e34 SUCCESS, SHA81/fingerprint source dan Ubah1 cocok, tidak ada staged changes. QA `audit_qa_ui` selesai smoke publik mandiri CUA Chrome390/1366: login/label/keyboard, pemulihan Biaya/Penjualan dan tiga GET cookie-free lulus, tanpa kredensial atau POST. Laporan independent-public-smoke.md/.json diterima dan dibaca root; viewport pulih dan tab uji ditutup. QA lokal finansial tidak diulang. Scrum `scrum_checkpoint` selesai meninjau konsistensi empat diff dokumen; tidak menjalankan runtime. Peran lain tidak disebut aktif pada delta deploy ini.
+
+Rincian penolakan ekspor dump dan alternatif internal, perbaikan oracle ACL/HTTP, seluruh bukti aktual serta batas hosted/CI ada di penutupan CI-TERTUNDA.md. Tidak ada perubahan pada produksi, Kledo, layanan lain, cabang PR18 atau fixture QA15437–15439.

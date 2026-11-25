@@ -2,6 +2,8 @@
 
 Kebijakan Pak Wahid, 25 November 2026: suite penuh hanya dijalankan atas perintah eksplisit untuk run tersebut. Tes terarah tetap boleh berjalan. Hasil tes terarah tidak boleh disebut sebagai kelulusan suite penuh. Jika bukti penuh menjadi gerbang rilis, rilis menunggu; implementasi lokal dapat diteruskan. Catatan ini hanya untuk repo `hadimulyautama/lajur`.
 
+Status rilis terbaru: aplikasi `81d9637b4d0d256660f9643056b1f190340dfa79` sudah live di Beta accounting, deployment `c63d6e34-0f72-4488-8c30-dfdb3133d605` SUCCESS, migrasi0016 dan Ubah aktif. Pak Wahid memberi pengecualian syarat CI penuh hanya untuk rilis ini, berdasarkan QA independen dan tes terarah. CI penuh tetap BELUM DIJALANKAN; utang cakupan portable0014–0016 tetap terbuka. Bagian historis mempertahankan status saat dicatat; penutupan rilis ada di akhir.
+
 ## Kandidat dan gerbang saat ini
 
 | Hal | Status terverifikasi |
@@ -143,7 +145,7 @@ Lab PG18.7 tmpfs terpisah localhost15438, container648efbb…, hasil backup/rest
 | PPN dan rincian | PASS oracle reviewer: Dexpense211k+Dinput11k/KAP222k →141k/2.2k/143.2k (termasuk itemtambahan) →143.2k/0/143.2k. Snapshot lama dibalik persis; pajak diarsip menggagalkan koreksi baru atomik, completedreplay tetap sama. Pergantian penerima, beban5698 danAP2198 dengan total50k cocok subledger+GL. |
 | Kondisi berubah/race | PASS periode/akun asal ditutup sesudah view tanpa business mutation; nilai fixture dipulihkan. Samekeyconcurrent satu hasil, parentkey vs canonicalposting satu pemenang tanpa deadlock, koreksi vs pembayaran satu pemenang tanpa pemindahan pembayaran. |
 | Caller posting kanonis | PASS jurnalumum/replay/tenant, FakturJasaPPN1110k=neto1000k+PPN110k, penerimaan400k/replay, AR710k dan kontrol0. Regresi terarah, bukan seluruh Faktur. |
-| Pemulihan | PASS dump sesudah0014 ke DB kosong `koreksi_restore_check` di container lab yang sama: seluruh tabel/sequences/rolebindings/grants/lineage/reservasi, report, replay, oldsource paymentdeny dantenant identik; sumberlab tidak berubah. Restore lintas cluster sebelum0014 juga telah dibuktikan dengan OIDrebind lab saja. |
+| Pemulihan | PASS dump sesudah0014 ke DB kosong `koreksi_restore_check` di container lab yang sama: seluruh tabel/sequences/binding role/grants/lineage/reservasi, report, replay, oldsource paymentdeny dantenant identik; sumberlab tidak berubah. Restore lintas cluster sebelum0014 juga telah dibuktikan dengan OIDrebind lab saja. |
 | Unit komponen | 26 PASS terarah (Duplikat/domain/form/direct/reviewstream); tidak menggantikan integrasi0014. |
 | Belum diuji | Browser QA independen final390/1366, CI penuh final, GitHub targeted kandidat belum dipush, hosted setelahlogin/posting, backup/deploy/rollback hosted. Rilis tetap TAHAN. |
 
@@ -156,7 +158,7 @@ Full suite tetap hanya atas perintah pengguna untuk run tersebut. Workflow manua
 
 Kandidat aplikasi/tes lokal `3d47d06406bf8336f84d7ad38ba8a07b4c553f26`, worktree bersih pada handoff QA. QA `audit_qa_ui` mendapat giliran eksklusif lab15438; root berhenti memakai PG. Satu sumber baru allAP222k disiapkan untuk paling banyak dua koreksi UI eksplisit pada sumber lalu leaf, terpisah dari seluruh kasus baca. Fixture lunas dibuat dan dibayar hanya pada dokumen sintetis baru milik setup QA; tidak mengubah pembayaran dokumen lama. Kesalahan launcher penambahan fixture (PYTHONPATH duplikat) berhenti sebelum akses PG, kemudian diperbaiki dan sukses; bukan kegagalan aplikasi.
 
-SRE memeriksa sendiri hash dump354.233byte (sebelum0014) dan395.629byte (sesudah), hashSQL14626396…, serta kedua marker apply. Batas restore diperjelas:44tabel+binding role dibandingkan via data hash; sequence yang dibandingkan hanya **nama/last_value**, belum `is_called`; gate memverifikasi grant0014, bukan seluruh ACL klaster. Restore sesudah event terbukti ke DB kosong dalam klaster15438 yang sama; belum lintas klaster sesudah0014/hosted. `source unchanged` pada tes restore merujuk ke postgres lab15438; fixture15437 tidak diubah berdasarkan setup/manifest terpisah.
+SRE memeriksa sendiri hash dump354.233 byte (sebelum0014) dan395.629 byte (sesudah), hashSQL14626396…, serta kedua marker apply. Batas restore diperjelas:44 tabel+binding role dibandingkan via data hash; sequence yang dibandingkan hanya **nama/last_value**, belum `is_called`; gate memverifikasi grant0014, bukan seluruh ACL klaster. Restore sesudah event terbukti ke DB kosong dalam klaster15438 yang sama; belum lintas klaster sesudah0014/hosted. `source unchanged` pada tes restore merujuk ke postgres lab15438; fixture15437 tidak diubah berdasarkan setup/manifest terpisah.
 
 Arsitektur, pajak dan SRE menyelesaikan review mandiri source/bukti3d47 dalam cakupan masing-masing. Pajak tidak menjalankan tes sendiri; perubahan referensi/batas tanggal efektif/setengah sen khususUbah belum diassert terarah. UIvisual menunggu screenshot aktual, bukan sourcePASS visual. QA browser belum dinyatakan lulus. Offline JavaScript syntax PASS pada source3d47; 26 unit komponen PASS sebelum freeze. Tidak ada tambahan CI penuh/push/deploy.
 
@@ -166,13 +168,13 @@ Kendala integrasi CI0014 yang belum diselesaikan: workflow manual lokal masih be
 
 ### Hasil mandiri QA aplikasi3d47 dan penutupan visual
 
-QA independen menyelesaikan4kelompok baca normal390/1366 dan8kelompok extension (shell/ID, blockedGET, nativeerrors, CSRF/access/tenant/recovery) tanpa perubahan bisnis; fixture berlabel ever-reversed saat itu ternyata mixed dengan pembayaran dibalik. Bukti tersebut menguji alasan mixed, bukan khusus seluruhnyaAP-reversed; kesalahan klasifikasi setup pemilik dipisahkan dari bug aplikasi.
+QA independen menyelesaikan4 kelompok baca normal390/1366 dan8 kelompok extension (shell/ID, blockedGET, nativeerrors, CSRF/access/tenant/recovery) tanpa perubahan bisnis; fixture berlabel ever-reversed saat itu ternyata mixed dengan pembayaran dibalik. Bukti tersebut menguji alasan mixed, bukan khusus seluruhnyaAP-reversed; kesalahan klasifikasi setup pemilik dipisahkan dari bug aplikasi.
 
 Tepat dua koreksi native melalui UI pada sumber contoh baru:390→versi2 `d5c3f1ad-405b-4bf0-be4f-591eca051814`131k,1366→versi3 `2c43b023-b9b7-4adb-843b-bb0db8e4ac10`132k. Per event:2GL pembalik/pengganti,1physicaldoc,1lineage+4 reservasi,auditsequence+2. Sumber asli dan tabel pembayaran tetap. Replay303/conflict409 tidak menulis; tab lama actualpreview409+latestlink dan AJAX409preserved/disabled/notinitialized PASS. Nomor logis/currentleaf/history dan cutoffAP132k/GLkontrol0 PASS. Artefak financial-results.json di `/private/tmp/lajur-koreksi-independent-qa-xbsvgc0e/3d47d06406bf-lhak_r3x`; kelompok baca dc5iejky danrel3l6z7 pada root yang sama. QA menulis laporan terminalnya sendiri.
 
 UIvisual memeriksa sendiri pixel normal/same-total/blocked/error/konflik/detail390/1366; tidak menjalankan browser/PG. P2terkonfirmasi: Salin/Hapus memakai warna utama. P3: auditwaktuISO bermikrodetik sulit dibaca. Penutupan berikut hanya CSSsekunder pada `_ui` dan format `<time>`WIB pada `_version_markup`, mempertahankan timestamp asli dalam datetimeatribut. AST membuktikan hanya dua fungsi presentasi berubah; financialwriter/schema/JS/form/route/reader identik3d47. Tidak perlu mengulang posting untuk penutupan visual ini; finalread-onlyQA/pixel masih ditunggu.
 
-Setelah giliran financialQA selesai/PGFREE, pemilik memperbaiki klasifikasi fixture dan menyiapkan1dokumenAPbaru dengan pembayaran3k yang dibalik, seluruhnya sintetis, untuk menutup celah screenshot ever-reversedALLAP. Setup ini fase terpisah sesudah dua koreksiUI, bukan efek preview. Tidak mengubah pembayaran dokumen lama. FinalQA hanya membaca source baru itu; tidak ada nativeSave tambahan yang diizinkan untuk penutupan visual.
+Setelah giliran financialQA selesai/PGFREE, pemilik memperbaiki klasifikasi fixture dan menyiapkan1dokumenAPbaru dengan pembayaran3k yang dibalik, seluruhnya sintetis, untuk menutup celah screenshot ever-reversedALLAP. Setup ini fase terpisah sesudah dua koreksiUI, bukan efek preview. Tidak mengubah pembayaran dokumen lama. FinalQA hanya membaca source baru itu; tidak ada Simpan native tambahan yang diizinkan untuk penutupan visual.
 
 
 ## Terminal kandidat Ubah — aplikasi4df3165, belum rilis
@@ -195,7 +197,7 @@ Kandidat aplikasi adalah `4df3165e318dfbb80286ccb1ca4d173426fd2a74`, cabang `fit
 | Laporan dan pemulihan | Sesuai batas tes yang dicatat | PASS fixture; kontrol AP/GL0, restore sesudah event masih satu klaster | QA reader; log restore pemilik dan review SRE dengan batas sequence/ACL |
 | Beta setelah login, full CI dan rilis | Belum diperiksa/dilaksanakan | BELUM DIUJI / TAHAN | Tidak disamakan dengan fixture lokal |
 
-QA independen melaporkan **18 kelompok PASS**:15 pada3d47 dan3 penutupan baca-saja4df. Setiap ekspor exact commit diverifikasi398blob. Sumber keuangan, skema, parser/form, JavaScript, route utama, domain dan reader sama; dua fungsi presentasi yang berubah diperiksa ulang. Ahli UI visual membuka lima screenshot final sendiri dan menutup P2 warna tombol serta P3 keterbacaan waktu audit. Tidak ada blocker tersisa dari cakupan temuan visual/QA tersebut.
+QA independen melaporkan **18 kelompok PASS**:15 pada3d47 dan3 penutupan baca-saja4df. Setiap ekspor exact commit diverifikasi398 blob. Sumber keuangan, skema, parser/form, JavaScript, route utama, domain dan reader sama; dua fungsi presentasi yang berubah diperiksa ulang. Ahli UI visual membuka lima screenshot final sendiri dan menutup P2 warna tombol serta P3 keterbacaan waktu audit. Tidak ada blocker tersisa dari cakupan temuan visual/QA tersebut.
 
 Laporan kanonis milik QA: `/private/tmp/lajur-koreksi-independent-qa-xbsvgc0e/independent-koreksi-final-report.md` dan `.json`. Metadata alias root/leaf, receipt, sumber ekspor, hasil dan path screenshot ada di manifest tersebut. Reviewer UI tidak diklaim menguji ledger; QA tidak diklaim menjalankan ulang oracle PPN/race/restore milik pemilik.
 
@@ -219,7 +221,7 @@ Urutan aman berikut disepakati review akuntansi, arsitektur dan DBA: mixed tanpa
 
 ### Terminal sambungan Duplikat c36019f — lokal, belum rilis
 
-QA independen melaporkan10 kelompok baca-saja PASS pada390/1366, exact `c36019f205e8297309fccf455ffab4350a81a89c`,399 blob. Riwayatv2 tetap sumber yang disalin, currentv3 dan revisi draf dibedakan, identitas/raw amount/reset baru tetap, Cari/Tambah/Salin/Hapus/Periksa/422 dan Batal/Back mempertahankan konteks serta isian. Hash42tabel bisnis dan sequence last_value tetap; tidak ada Simpan/posting/pembayaran/setup oleh QA. Laporan kanonis `/private/tmp/lajur-riwayat-independent-qa-0bva5wt1/independent-riwayat-duplikat-final-report.md` dan `.json`. Bukti18 kelompok4df direferensikan terpisah, tidak dihitung sebagai run baru.
+QA independen melaporkan10 kelompok baca-saja PASS pada390/1366, exact `c36019f205e8297309fccf455ffab4350a81a89c`,399 blob. Riwayatv2 tetap sumber yang disalin, currentv3 dan revisi draf dibedakan, identitas/raw amount/reset baru tetap, Cari/Tambah/Salin/Hapus/Periksa/422 dan Batal/Back mempertahankan konteks serta isian. Hash42 tabel bisnis dan sequence last_value tetap; tidak ada Simpan/posting/pembayaran/setup oleh QA. Laporan kanonis `/private/tmp/lajur-riwayat-independent-qa-0bva5wt1/independent-riwayat-duplikat-final-report.md` dan `.json`. Bukti18 kelompok4df direferensikan terpisah, tidak dihitung sebagai run baru.
 
 Ahli UI visual membuka9 screenshot sendiri dan menyatakan PASS terlingkup, tanpa overlap/angka terpotong pada kasus yang dilihat. Isi disclosure identitas fisik tertutup bukan bukti piksel; integritas ID mengikuti QA/source. Revisi sumber bersamaan, probe Save tertahan yang opsional, CI penuh dan hosted tetap di luar fase ini. Tidak ada push/deploy atau pengulangan izin workflow.
 
@@ -235,12 +237,12 @@ Source/target wajib mempunyai item AP; seluruh riwayat pembayaran AP tetap menol
 | SQL0015 |7 kelompok PASS: cash111/AP111→cash111/AP20+10; exact reversal, source immutable, replay/tenant/control; perubahan seluruh dimensi cash/posisi/tambahcash/AP→cash/hapusasal/noAP ditolak atomik; gabungan dua rekening sama tidak menutupi perubahan per item; PPN Masukan→beban tetapgross111/AP50; debit/kredit akun bank sama diagregasi tepat; allAP-bankPPN preview selarasSQL; A111/B111 paid30A→A20 tetap ditolak juga setelah pembalik; koreksi kedua dan race bayar–edit satu pemenang. `campuran_koreksi_pg-targeted.log`. |
 | HTTP normal |3 kelompok PASS: Simpan langsung→daftar/detail→Ubah campuran, kontrol kas terkunci/perbandingan biaya–AP–pembayaran bruto, error dan retensi, Tambah AP tidak mengubah mode kas; satuSave303/replay/detail/root/flagoff; helper hilang terdeteksi health503 lalu dipulihkan health200, bisnis tetap. `campuran_entry_pg-targeted.log`. |
 | Regresi irisan lama | AllAP Ubah3 kelompok, Duplikat HTTP2 kelompok, Simpan langsung3 kelompok PASS pada0015. Masing-masing log `koreksi_entry_pg-targeted.log`, `riwayat_duplikat_pg-targeted.log`, `biaya_langsung_pg-targeted.log`. Test Duplikat mengisi rekening baru sesuai mode setelah reset, tidak menganggap seluruh sumber AP. |
-| Restore |PASS ke DB kosong `campuran_restore_check` dalam klaster yang sama:44tabel, role binding, sequence nama/last_value, gate grant14/15, replay14+mixed15, old-source payment denial, isolasi/APcontrol dan sumber lab15438 tetap. `campuran_restore_pg-targeted.log`, `0015-restore-summary.json`. Percobaan pertama berhenti di CREATE DB lama karena literal nama test salah, tanpa membuat DB/data; log awal dipertahankan dan target diperbaiki. |
-| Rollback reader | Source aplikasi4df asli dijalankan terhadap schema15 dengan flag Ubah mati: health200, detail campuran/lineage dan AP/GLcontrol0, Ubah404, data bisnis tetap. `campuran-old4df-reader-targeted.log`. Ini bukan bukti reader sebelum0014 aman dan tidak berlaku otomatis bagi anchor0016. |
+| Restore |PASS ke DB kosong `campuran_restore_check` dalam klaster yang sama:44 tabel, role binding, sequence nama/last_value, gate grant14/15, replay14+mixed15, old-source payment denial, isolasi/APcontrol dan sumber lab15438 tetap. `campuran_restore_pg-targeted.log`, `0015-restore-summary.json`. Percobaan pertama berhenti di CREATE DB lama karena literal nama test salah, tanpa membuat DB/data; log awal dipertahankan dan target diperbaiki. |
+| Rollback reader | Source aplikasi4df asli dijalankan terhadap schema 15 dengan flag Ubah mati: health200, detail campuran/lineage dan AP/GLcontrol0, Ubah404, data bisnis tetap. `campuran-old4df-reader-targeted.log`. Ini bukan bukti reader sebelum0014 aman dan tidak berlaku otomatis bagi anchor0016. |
 | Review mandiri |BE/DB/akuntansi/AppSec source tidak menemukan blocker tersisa; UX/FE menemukan label sebelumJS, petunjuk terlambat dan wrapping lalu menutup perbaikan pada source. SRE memverifikasi hash backup/SQL/log dengan batas di bawah; mereka tidak diklaim mengeksekusi tes pemilik. |
 | Belum diuji |CI penuh, fixture portable14/15 di workflow, hosted setelah login, backup/restore/deploy hosted. QA browser exact da4 sudah selesai pada penutupan di bawah. Rilis TAHAN. |
 
-Bukti private berada pada base yang ditunjuk `/private/tmp/lajur-koreksi-0014-current.json`. Backup sebelum15 hash `d6c1212c…`403.276byte; sesudah15 `7745afee…`419.990byte. SRE memeriksa kecocokan. Batas tetap: sequence `is_called` dan seluruh ACL klaster belum dibandingkan; restore setelah15 belum lintas klaster/hosted. App4df adalah minimum pembaca lineage yang diuji dengan Ubah dimatikan; reader pre0014 tetap tidak aman.
+Bukti private berada pada base yang ditunjuk `/private/tmp/lajur-koreksi-0014-current.json`. Backup sebelum15 hash `d6c1212c…`403.276 byte; sesudah15 `7745afee…`419.990 byte. SRE memeriksa kecocokan. Batas tetap: sequence `is_called` dan seluruh ACL klaster belum dibandingkan; restore setelah15 belum lintas klaster/hosted. App4df adalah minimum pembaca lineage yang diuji dengan Ubah dimatikan; reader pre0014 tetap tidak aman.
 
 QA campuran disiapkan dengan sumber biasa yang belum dikoreksi dan satu sumber tambahan bernama160/kode rekening40 karakter; hanya sumber biasa boleh menerima dua koreksi UI eksplisit. Setup ini terpisah dari fase baca. Kas tetap111k, AP rencana30k lalu31k; nama/kode panjang hanya baca. Tidak mengubah pembayaran lama. Partial0016 masih desain: pemetaan anchor, ctx/replay, wrapper ordinary posting, permission/view fail-closed untuk pembaca lama, dan seluruh jalur bayar/pembalik/laporan harus selesai sebelum kemampuan partial disebut tersedia. Contoh A20<paid30 tetap ditolak sekarang.
 
@@ -273,3 +275,162 @@ Arah0016 sudah direview arsitektur danDB secara mandiri: anchor immutable dan ct
 
 
 Penutupan pemeriksaan catatan: `scrum_audit` membaca sendiri laporan QA kanonis, source-reuse, dirty empat dokumen, roster dan gerbang; PASS terlingkup setelah status laporan yang tadinya pending diperbarui. `audit_sre` membaca log runtime old4df terhadap0015 dan menutup celah rollback reader lokal: health200, detail/lineage, kontrolAP0, Ubah404 dan data tetap dengan flag mati. Ini bukan rollback Railway, readerpre14 atau jaminan bagi0016. Pemeriksaan akhir lokal hanya diff/checksum/dokumentasi; tidak mengulang transaksi atau CI.
+
+
+## Kandidat0016 parsial — aplikasi cf2c373, menunggu QA browser
+
+Exact kandidat `cf2c3736f86acd578b59f7abeb6f0f02d1adbb75`, cabang `fitur/koreksi-biaya-parsial-nov25`,421 blob, baseline `5367e69`/aplikasi da4. Commit lokal dibekukan; perubahan catatan setelahnya tidak mengubah aplikasi. Tidak ada push, deploy, CI penuh, pemasangan workflow atau percobaan ulang izin main. Target yang diverifikasi hanya lokal. Beta terakhir diketahui tetap e2c476f; status GitHub/hosted tidak diperiksa ulang pada fase ini.
+
+Cakupan lokal baru: Ubah dokumen yang sebagian utangnya telah dibayar, termasuk campuran. Pembayaran asli dan jurnalnya tetap pada item asal. Mapping immutable mewariskan anchor hanya untuk item yang pernah dibayar; konteks setiap PMT/REV mencatat versi yang diminta. Item berhistory mempertahankan posisi/penerima/akun AP, bruto minimum memakai peak pembayaran neto harian sepanjang seluruh histori, termasuk tanggal kemudian. Item asal dipertahankan dan AP baru ditambah di akhir. Pembalik GL asli, pengganti, mapping, lineage dan reservasi atomik. Koreksi sumber yang seluruh utangnya sudah lunas masih diblok; koreksi parsial yang tepat mencapai pembayaran dapat menghasilkan status Lunas. Pembalik pembayaran pada leaf dapat membuka kembali utang.
+
+Nominal UI memisahkan utang bruto, pembayaran tercatat dan sisa; rincian menyebut Utang bruto pengganti. Penerima berbayar tetap dan floor per item tampak sebelum Simpan, termasuk tanpaJS. NativeSave dan preview sama-sama menolak A20 terhadap paid30 secara spesifik. Histori memiliki tautan versi saat pembayaran/pembalik dicatat. Sesi/principal form bayar dan pembalik diperiksa ulang setelah snapshot ditutup. Flag Ubah mati tetap memakai reader anchor.
+
+### Bukti pemilik terarah, bukan CI penuh atau eksekusi QA
+
+| Pemeriksaan | Hasil/batas |
+|---|---|
+| Unit komponen |34 PASS: domain, Duplikat, direct-state, cash-lock, paid-lock/floor. Tidak menjalankan seluruh unit repo. |
+| SQL parsial |7 kelompok PASS pada SQL16 final: A111/B111 paid30A→A20 ditolak tanpa hash bisnis berubah; hanyaA50/hapusB juga ditolak. A50/B111 menghasilkan pengganti161/AP131 dengan P asli tetap; pay10→AP121, balik30→AP151 dan peak40 menolakA35. Future100/reversal/net20 menolak80, hari yang sama net0 lalu20 mengizinkan80; draft-key collision, late request-lock, seluruhnya lunas block/reverse, tenant/SELECT tabel dasar dan edit–pay race satu pemenang. `parsial_koreksi_pg-targeted.log`. |
+| Entry HTTP biasa |3 kelompok PASS: Simpan langsung→bayar30→daftar/detail→Ubah; preview/nativeA20 422 spesifik dengan input tetap/B tetap/nol mutasi; A50 Save303/replay; leaf pay10/reverseoriginal30, audit links dan reader dengan flag mati; unknownGET/POST404, tidak500. `parsial_entry_pg-targeted.log`. |
+| PPN/tanggal/rollback/hak |4 kelompok PASS: A50 termasukPPN11% net45.045,05+tax4.954,95+B111 →GL161/AP131; A20 exclgross22,2 ditolak; calon50 day15 ditolak/day25 diterima peak 100/net 70; kegagalan reservasi akhir membatalkan mapping/GL/nomor/audit; kedua GET bayar/pembalik menolak user yang dicabut setelah snapshot, aktif dipulihkan finally. `parsial_edges_pg-targeted.log`. |
+| Guard dan drift |3 kelompok PASS: grantprivateEXEC/disabledeferredtrigger membuat gatefalse dan rerunmigrasi menolak sebelumCOMMIT; mapping/ctx hilang menolak reader/writer tanpa SELFrepair; writer sintetis yang sengaja tidak menulisctx ditolak deferred saatcommit. Probe dipulihkan dan seluruh hash bisnis sama. `parsial_guard_pg-targeted.log`. |
+| Campuran parsial |1 kelompok PASS: kaspengakuan111 tetap, paid30 pada APitem2 tetap, pengganti272/AP161/sisa131; preview/control0 dan perubahan kas/di bawahfloor/hapusitem ditolak atomik. `parsial_mixed_pg-targeted.log`. |
+| Transisi lunas |1 kelompok PASS: sumber111 paid30 dikoreksi30 → Lunas/AP0 pada anchor lama; tidak dapat dibayar ekstra/diedit sebagaiseluruhnya lunas. Pembalik pembayaran asli membuka AP30 dan kemampuan Ubah parsial kembali. `parsial_lunas_pg-targeted.log`. |
+| Caller jurnal lintasmodul |Tes kanonis existing dijalankan ulang pada0016: jurnal umum/replay, FakturJasaPPN/post/replay/penerimaanparsial/AR710k/tenantcontrol PASS. Nama/output tes menyebut0014 karena testlama tidak diubah. `koreksi_posting_regression_pg-targeted.log`. |
+| Pembaca/caller lama |Aplikasi4df asli pada0016: health503/SELECT tabel dasar42501, tetapi POST lama Simpan native+Pay tetap menghasilkan SELFmap/ctx lengkap. Ini bukan penghentian seluruh tulis. `parsial_old_app_pg-targeted.log`. |
+| Sebelum migrasi |Kode baru pada schema 15/15438: health/list/mixed detail/Ubah/control PASS, fase baca bisnis tetap. Login menulis auth seperti biasa. Tidak ada0016/financialwrite pada15438. `parsial_compat15_pg-targeted.log` berada pada base lab15. |
+| Restore |PASS ke DBkosong `parsial_restore_check` dalam klaster15439 yang sama:46 tabel/map/ctx, binding role, sequence nama/last_value, views/gates/ACL lingkup16, replaykoreksi+legacy/V2 PMT/REV, tenant, oldsourcepaydenial/control0; source tetap. `parsial_restore_pg-targeted.log` dan `0016-restore-summary.json`. |
+
+Base bukti privat ditunjuk `/private/tmp/lajur-parsial-0016-current.json`: `/var/folders/yv/1y5h47g17jgcwg2zngqbwrg80000gn/T/lajur-parsial-0016-juuqkxbx`. Target hanya container `ee5dfc56…`, PG18.7 pinnedimage, tmpfs512m tanpa mount sumber, loopback15439, label sintetis. Salinan fixture15 dari15438 dipulihkan dengan roleOID rebound dan perbandingan data yang dinormalisasi, lalu TLS. Source15438/15437 tidak dimigrasi. Checksum14 `14626396…` dan15 `83e39e9c…` tetap; SQL16 `627f9d3f1f08b1166cc142de689b832a63acbe4fd757208585af0bff475791c8`. Apply16 dua kali lulus idempotent; operator/data/metadata postcondition sebelumCOMMIT, tanpa memakai helper Railway --apply.
+
+Dua kegagalan harness disimpan, bukan disembunyikan sebagai bug aplikasi: (1) nested savepoint menangkap error di dalam konteks sehingga release savepoint menemui transaksi gagal; (2) pemulihan ctx korupsi sebagai operator tanpa principal ditolak deferredguard. Log awal dipertahankan; harness diperbaiki. Prototype15439 dipulihkan dari backup15 sebelum run final; belum ada giliran QA atau data nyata yang dibuang. Seluruh log final di tabel di atas berasal dari schema 16 final. Commit terakhir sesudah tes hanya memperbaiki docstring modul; tidak mengubah executable behavior.
+
+Backup sebelum16 `4a282f87…`423.821 byte dan sesudah16 `f7d3bbf8…`484.370 byte, mode600. SRE membaca hash/source/log dan menyatakan cocok. Batas restore: `is_called`, seluruh ACL klaster, restore lintas klaster sesudah16 dan hosted belum dibuktikan. Sesudah16, rollback14/15 tidak aman: wajib reader16-aware dengan tulis Ubah dimatikan atau fix-forward. Health503 pada pembaca lama tidak berarti semua POST lama berhenti; invariant wrapper/deferred tetap wajib.
+
+### QA browser dan rilis masih tertunda saat freeze
+
+QA `audit_qa_ui` menerima exact cf2/421 blob dan giliran eksklusif15439; root berhenti SQL/apply/reset. Sumber baru disiapkan sekali oleh root sebelum giliran: primary A111/B111 paid30A; seluruhnya lunas10 dan long160/bank40 mixed-paid hanya baca. Budget QA dua Simpan native (A50/B111 pada390, nominal sama/uraian berubah pada1366), kemudian satu pay10 dan satu reverseoriginal30 pada leaf. Owner setup dipisahkan dari pembacaan QA; tidak ada reseed atau perubahan pembayaran lama. Hasil QA belum dianggap lulus sampai laporannya sendiri tersedia. UIvisual menunggu screenshot, Scrum terminal menunggu laporan.
+
+**CI tertunda exact cf2:** belum full; wiring portable migrasi/apply/fixture/test/restore14–16 keworkflow belum selesai. Workflow manual lokal belum dipasang di main; izin spesifik yang sudah ditanyakan tetap pending, tanpa pengulangan. Run penuh tetap hanya atas perintah Pak Wahid untuk run itu. Hasil fullBeta0013 dan kegagalan048662e/45550165090 bukan kelulusancf2. Hosted setelahlogin, backup/migrasi/deploy/resmokeSHA/HTTPS belum dilakukan. Rilis tetap TAHAN; tidak ada gerbang yang dilewati.
+
+
+### Pemulihan QA0016 setelah komputer tidur
+
+Kandidat tetap exact `cf2c3736f86acd578b59f7abeb6f0f02d1adbb75`,421 blob; hanya empat dokumen checkpoint berubah. Ekspor QA privat berada di `/private/tmp/lajur-parsial0016-independent-qa-zch5eeoz/source`. Run awal `runtime-aeerdyqy` meluluskan satu kelompok baca390 (normal entry, floor422, previewA50, Add/Search/Cancel/Back, CSRF403/perusahaan409), lalu navigasi Duplikat gagal dengan `net::ERR_NETWORK_IO_SUSPENDED`. Screenshot kegagalan menyebut komputer tidur. Ini kegagalan transport, bukan verdict bug aplikasi. Proses/session12293 diperiksa setelah tersambung: sudah tidak aktif. Tidak ada koreksi sah, pembayaran atau pembalik dari tahap itu.
+
+Resume tidak mereset atau melakukan seed ulang. Attempt pertama berhenti sebelum browser pada perbedaan representasi tuple PostgreSQL dengan list JSON; kedua sisi dinormalisasi untuk perbandingan yang sama, tanpa mengurangi cakupan44tabel bisnis dan seluruh sequence last_value. Rekonsiliasi strict kemudian PASS: hash bisnis dan sequence sama dengan baseline sebelum tidur; primary belum dikoreksi. Run lanjutan `runtime-1psvdgzg` melewati kelompok390 yang sudah lulus; Duplikat parsial390 dan native tanpaJS A20→422/floor30/input+B tetap dilaporkan PASS. Kelompok390 yang bertumpang tindih tidak akan dihitung dua kali pada laporan terminal.
+
+Gangguan transport kedua terjadi saat operasi baca status/file. Root reattach exact environment berhasil dan Dockerinspect baca-saja memverifikasi target `ee5dfc56…` masih running, pinnedimagePG18.7, label sintetis, loopback15439, tmpfs512m tanpa mounts. Tidak ada SQL/reset/perubahan container dari root sejak penyerahan QA. Tahap finansial QA masih ditahan sampai proses/receipt dan snapshot terkonfirmasi; anggaran asli tidak bertambah. Script finansial hanya dipersiapkan, belum diluncurkan menurut checkpoint QA saat catatan ini ditulis.
+
+UIvisual telah membuka sendiri tiga PNG390: normal entry (masih loading), penolakanA20 dan previewvalidA50. PASS visual terbatas untuk label floor/pembayaran, input tetap dan pemisahan bruto222→161/pembayaran30/sisa192→131; belum verdict desktop/long/hasilSimpan. Scrum membaca checkpoint awal dan menemukan hanya drift catatan pemulihan yang kini ditambahkan; laporan QA mandiri final dan review terminal masih menunggu.
+
+Pembersihan akhir akan menghentikan hanya proses app/harness/browser milik QA yang teridentifikasi, memastikan transaksi selesai lalu mengembalikan PGFREE. Marker eksklusif baru dilepas setelah konfirmasi. Data/jurnal/fixture, container tmpfs dan bukti tidak di-DROP/TRUNCATE/reset/stop, agar dapat direview. Tidak ada CI penuh, workflow, push/deploy atau data produksi dari pemulihan ini.
+
+
+## Terminal0016 — aplikasi4ee, QA selesai, gerbang publikasi diperiksa
+
+Aplikasi final `4ee3862510d99b57270be7f4540279ab86ccb3c0`, parent finansial `cf2c3736f86acd578b59f7abeb6f0f02d1adbb75`,421 blob masing-masing. Branch `fitur/koreksi-biaya-parsial-nov25`, satu pemilik implementasi root. Tidak ada perubahan runtime setelah4ee; commit checkpoint berikutnya hanya dokumentasi. SQL14/15 tetap dan SQL16 masih `627f9d3f1f08b1166cc142de689b832a63acbe4fd757208585af0bff475791c8`.
+
+**Verdict pemilik sesudah laporan mandiri:** koreksi biaya parsial lulus cakupan lokal yang tertulis; P2 konteks pembayaran ditutup pada4ee. Edit sumber yang seluruh utangnya sudah lunas tetap belum didukung. Ini belum tersedia di Beta dan belum mempunyai kelulusan CI penuh.
+
+| Alur/halaman | Sesuai rencana? | Hasil, versi dan perangkat | Bukti/reproduksi aman |
+|---|---|---|---|
+| Riwayat → detail → Ubah, A111/B111 paid30A | Sesuai; satu halaman, satu Simpan | PASS QA CF2,390/1366 | Normal menu, nomor akar, tanggal asal, penerima tetap, minimum bruto30, preview A50:bruto161/paid30/sisa131. |
+| A20, dengan B111 tetap | Harus ditolak per item, bukan ditutupi B | PASS preview422 dan native tanpaJS422,390/1366 | Pesan Item1/minimum30, input tetap,44hash bisnis dan last_value tetap. Tidak ada pemindahan alokasi/jurnal koreksi. |
+| Duplikat biaya parsial | Transaksi baru tanpa simpan implisit | PASS baca-saja CF2,390/1366 | UUID/key baru, revisi0, nomor/ref/due kosong, harga raw111/111; tidak mewarisi pembayaran/jurnal/sisa. Tidak disimpan. |
+| Teks panjang, keyboard, state | Sesuai dalam kasus yang diuji | PASS baca-saja CF2,390/1366 | Penerima160/bank40 sebelum/sesudahJS, rincian via Enter/Tab, ID unik dan tidak ada overflow. |
+| Dua koreksi sah | Sesuai; sumber/P/B tetap | PASS native303:390 v2 A50/B111;1366 v3 nominal sama/uraian berubah | AkarBY-2026-105, fisik baru110/111, dua pasang pembalik+pengganti; setiap event empat reservasi. Bruto161,paid30,sisa131. |
+| Retry dan tab lama | Tepat sekali dan konflik jelas | PASS CF2,390/1366 | Replay303 tanpa row baru; key sama/payloadbeda409; tab lama preview/AJAX409, input tetap dan Save nonaktif/tautan terbaru. |
+| Pembayaran10 pada leaf | Tetap pada anchor asal | PASS browser CF2 | Satu PMT10, rawdoc tetap primary/item1, ctx requestedleafv3; AP121, floor40. Tidak mengubah P30 asal. |
+| Pembalik ORIGINAL30 | Membalik akun/nilai asal, tanpa mengubah P | PASS browser CF2 +closure baca-saja | Dua baris GL tepat sebagai multiset: D kas30/K AP30; actor/date/key/ctx tepat, seluruh row lama tetap; AP151/floor40. Tidak mengulang pembalik yang sudahCOMMITTED. |
+| Laporan dan audit | Sesuai cutoff dan lineage | PASS CF2; flagoff390/1366 |12Juli AP131,13Juli121,14Juli151; kontrol0. Tautan versi saat P/K dicatat benar; reader tetap ketika Ubah404 karena flag mati. A35 ditolak floor40. |
+| Lunas sebagai sumber Edit | Belum didukung, ditahan eksplisit | PASS penolakan CF2,390 | Alasan jelas; tidak ada formaktif atau Save. Bukan klaim fitur Ubah lunas tersedia. Transisi sah parsial→Lunas dan pembalik membuka kembali dibuktikan owner terpisah. |
+| Isolasi/CSRF/perusahaan | Sesuai kasus negatif | PASS CF2,CSRF403/company409; roleB denied | RoleB Ubah hanya scaffold kosong disabled/pesan generik tanpa nilai A. Pada4ee, Pay/Reverse A memberi404 tanpa konteks privat. |
+| Konteks form bayar/pembalik | P2 CF2 diperbaiki | PASS5 kelompok baca-saja4ee,390/1366 | Header BiayaBY-2026-105/Versi3/Item1, sisa40, bank1110/jumlah10000 diisi laluKembali tanpaSubmit; reverseNEW10 diisi laluKembali. ID/aria/keyboard tepat. Halaman sudahdibalik/lunas memakai konteksnya sendiri tanpa form. |
+| UI visual | Penilaian sendiri, terpisah dari ledger | PASS terlingkup; P2 ditutup | Reviewer membuka14PNG CF2 (termasuk temuanP2), lalu6PNG4ee untuk closure. Tidak mengklaim klik/posting dari gambar. |
+| Beta, CI penuh dan deploy | Belum diuji/dilakukan untuk kandidat | BELUM DIUJI /TAHAN | Hasil fixture/targeted tidak diganti label sebagai hosted atau fullCI. |
+
+### Bukti independen dan penggunaan ulang
+
+QA `audit_qa_ui` melaporkan17 kelompok unik CF2:12baca-saja dan5finansial/pembaca. Budget unik tepat2Edit+1Pay10+1Reverse30, seluruh receipt disimpan sebelum assertion lanjutan. Laporan kanonis: `/private/tmp/lajur-parsial0016-independent-qa-zch5eeoz/independent-parsial-final-report.md` dan `.json`. Folder finansial `runtime-lby578a2`, closure `runtime-9u7mpzp2`.
+
+P2 form pembayaran ditemukan sendiri oleh UI: nomor biaya/versi/item belum terlihat. Patch4ee menambah helper markup escaped dan dua renderer+aria saja. QA mengekspor421blob4ee sendiri, memeriksa420file lainnya identik byte; setelah menghapus hanya tambahan markup/aria, AST seluruh modul juga identik CF2. Query, input, action, otorisasi, CSRF, JS, SQL dan mutator tidak berubah. Karena itu ledger CF2 dipakai ulang secara terbatas, **tidak diposting ulang pada4ee**.
+
+QA addendum4ee:5kelompok baca-saja PASS, nol POST bisnis (POST hanya login).44tabel bisnis dari46base dan seluruh last_value sama sebelum/sesudah serta sama finalCF2. Laporan kanonis terpisah `/private/tmp/lajur-parsial0016-independent-qa-zch5eeoz/presentation-4ee3862510d9/independent-parsial-presentation-report.md` dan `.json`; manifest `presentation-source-reuse.json`, runtime `runtime-ogqvand6`. Laporan/receipt/attempt CF2 tetap dipertahankan. FE dan AppSec mereview source patch sendiri; UIvisual membuka enam screenshot baru dan menutup P2.
+
+### Attempt gagal dan batas yang tetap terbuka
+
+Seluruh attempt dipertahankan. Sleep/network suspended dan tuple/list normalisasi dijelaskan pada catatan pemulihan. Attempt desktop setelahCari pernah tertahan loading15detik; tidak ada perubahan app saat probe bersih kemudian PASS. Rootcause attempt tersebut belum ditetapkan dan trace request-level lengkapnya tidak tersimpan; jangan menyebut penyebab pasti atau menghapusnya dari riwayat.
+
+Dua assertion harness berikutnya diperbaiki agar sesuai kontrak yang ada: GET lunas memang tidak merender form/Save, dan roleB masih boleh melihat scaffold generik disabled tanpa data privat. DOM serta hash aktual dipakai untuk denial, bukan asumsi source. Setelah pembalik30 sudah303/COMMITTED, harness salah mengharuskan urutan ordinal GL sama seperti pembayaran. Closure memeriksa **multiset dua baris akun/debit/kredit persis**, actor/date/key/ctx dan row lama; tidak mengulang posting atau hanya membandingkan total.
+
+Bukti owner34unit, SQL/HTTP/PPN/race/rollback/restore di bagian preflight tetap terpisah dari eksekusi QA17+5. Sequence hanya last_value, bukan is_called; audit aksesibilitas penuh, beban data besar, restore lintas klaster dan hosted belum dibuktikan. Sumber yang sudah seluruhnya lunas, Print dan persediaan/HPP tetap gap tersendiri.
+
+### Pembersihan dan cadangan final
+
+QA mengembalikan PGFREE15439 pada kedua fase. Semua PID harness/caffeinate yang tercatat sudah hilang, browser/Playwright/server loopback ditutup, klien lain kosong; bukti ada pada dua `cleanup-status.json`. Pencegah idle hanya sementara, tanpa pengaturan OS permanen. Root memeriksa bukti PGFREE lalu melepas marker `QA-EXCLUSIVE`, merekam `qa-release-final.json`. Tidak ada DROP/TRUNCATE/reset/stop container. Fixture/jurnal dan arsip sengaja dipertahankan untuk review, bukan disebut semua resource sudah dihapus.
+
+SetelahPGFREE, root membuat backup read-only dari target15439 yang kembali diperiksa ID/image/port/label/tmpfs/nootherclients. Arsip `after-qa-0016-cf2-4ee.dump`,495.779byte,mode600,SHA256 `daea636673ef8c016f415f31c141986e985c7d991501dae67385ba2b748cdd3c`; daftar/data arsip terbaca serta memuat leaf e91049ab… dan pembalik7c94253e…. Summary `after-qa-0016-backup-summary.json` berada di base lab16. **Arsip final ini belum direstore**; pembuktian restore fungsional tetap arsip sebelumnya f7d3bbf8…, tidak diwariskan sebagai hasil baru. SRE memeriksa hash/format/filecleanup sendiri, bukan menjalankan PG/Docker ulang. Tidak ada operasi15438/15437/hosted dari backup akhir.
+
+### Arahan publikasi terbaru dan readback gerbang
+
+Pak Wahid kemudian memberi instruksi langsung: push dan deploy jika selesai. Ini mengizinkan publikasi kandidat yang siap; aturan CI penuh per-run tetap berlaku dan tidak dianggap otomatis dicabut. Root membaca ulang sumber resmi sebelum mutation:
+
+- GitHub private `hadimulyautama/lajur`, defaultmain `eb1f446b5c3e448acd6f360a2774b1bcd944be49`. Metadata branch menunjukkan protected=false/enforcementoff. Endpoint proteksi/rulesets mengembalikan403 karena fitur paket, bukan alasan mengubah visibilitas atau melewati kebijakan.
+- Hanya workflow428957709 `Jurnal Lajur` terdaftar, state `disabled_manually`. PR18 masih draft head048662ee, basis/live e2c476f; riwayat CI merah belum menjadi hasil lulus.
+- Source kandidat memiliki `lajur-full.yml` dengan **workflow_dispatch saja** dan `lajur-targeted.yml` dengan **pull_request saja**, unit terpilih saja. Push isolatedbranch tidak menjalankanfull; tidak memakai skipCI. Pemisahan ini belum terpasang sebagai workflowmanual di defaultmain.
+- Railway readback hanya service existing lajur-beta di accounting: branchfix/tabel-utang-hp-nov25, commite2c476f, deployment4e09f6a6…SUCCESS, tanpa stagedchanges. Tidak ada konfigurasi/deploy yang diubah pada pemeriksaan.
+
+Source uji terarah lolos dan izinpush terbaru diterima; publikasi dilakukan hanya pada cabang kandidat setelah checkpoint direview. **Deploy tetap menunggu gerbang relevan**, termasuk urutan kandidat sebelumnya/CI exact yang belum lulus, wiring portable14–16, backup+migrasi resmi hosted dan reader16-aware rollout. Tidak ada perintah run penuh baru, pemasangan ulang workflowmain, perubahan requiredcheck atau bypass CI merah. Status push/CI/deploy aktual berikutnya harus ditambahkan berdasarkan readback, bukan diasumsikan dari instruksi pengguna.
+
+
+### Persiapan gerbang portable — keputusan review arsitektur/SRE
+
+Review baca-saja `audit_architecture` dan `audit_sre` pada source `4ee38625` selesai. Workflow manual existing masih berakhir pada schema0013; belum mencakup upgrade0014–0016. Menjalankan workflow itu sekarang tidak membuktikan cakupan penuh kandidat terbaru. Belum ada implementasi atau run portable baru.
+
+Rancangan yang dapat ditinjau: pertahankan job regresi0013; tambahkan job upgrade mandiri dengan service PostgreSQL18.7 dan seed minimal. Job baru menjalankan core0001–0003, renderer `--sql`0004–0013, lalu apply dua kali dan oracle sesuai tahap0014→0015→0016, serta restore ke database kosong dalam cluster yang sama. Gate akhir harus menunggu kedua job, tanpa melemahkan assertion lama. Seed mencakup pembayaran legacy aktif dan sudah dibalik agar backfill tidak hanya diuji pada tabel kosong.
+
+Manifest CI wajib memverifikasi ID service, image digest, port loopback, run/attempt dan SHA checkout; tolak host bind dan verifikasi anonymous volume milik service bila ada. Jangan menyamarkan runner sebagai adapter lokal15438/15439, memakai pointer `/private/tmp` Mac, mengimpor modul tes yang menulis saat impor, atau menjalankan renderer `--apply` ke Railway. Restore membandingkan `last_value` dan `is_called`; old-app memerlukan checkout SHA lama tersendiri. Source guard, compatibility, replay, race, rollback, browser dan restore tetap bagian gerbang. Full CI tetap hanya atas perintah khusus pengguna untuk run exact SHA.
+
+Review terminal dokumentasi oleh `scrum_checkpoint`: empat diff dokumen dan dua laporan QA dibaca sendiri; klaim17CF2/5baca-saja4ee, reuse source, batas hosted/full CI, cleanup dan arsip final yang belum direstore konsisten. Review ini tidak menjalankan tes atau mengubah remote.
+
+
+### Publikasi kandidat dan koreksi entrypoint unit
+
+Push atomik pertama berhasil: cabang dependensi `fitur/riwayat-biaya-lanjutan-nov25` exact `5367e693aaabc5a8b0e9399a5e1a1fba38806c6f`, kandidat parsial `fitur/koreksi-biaya-parsial-nov25` exact `42323821f9620086349c125daf7edfa06091d183`. Kedua ref diverifikasi lewat remote; worktree bersih setelah commit checkpoint. PR draf bertumpuk [#19](https://github.com/hadimulyautama/lajur/pull/19) dibuka tanpa mengubah main atau PR18.
+
+Run terarah otomatis [45628814653](https://github.com/hadimulyautama/lajur/actions/runs/45628814653) pada4232382 terminal FAILURE: unit parsial gagal sebelum assertion dengan `ModuleNotFoundError: app`. Runner memanggil script langsung dan tidak menyediakan PYTHONPATH; dua unit sebelumnya lulus. Ini bukan kegagalan posting dan bukan CI penuh. Tidak melakukan rerun head merah yang sama.
+
+Perbaikan terbatas pada bootstrap impor `test_biaya_parsial.py` dan `test_biaya_campuran.py`: resolve direktori rebuild lalu tambahkan ke sys.path sebelum impor app, mengikuti unit existing. Tidak mengubah assertion, runner/workflow, aplikasi, SQL atau data. Masing-masing4tes lulus dari repo dan dari `/private/tmp` dengan PYTHONPATH dihapus; hasil remote head baru harus dibaca setelah push. Bukti QA aplikasi4ee tetap digunakan sesuai kesamaan source, bukan dianggap menjalankan ulang keuangan.
+
+Readback Railway sesudah push pertama tetap deployment `4e09f6a6-bec1-4b4d-b134-7d461f8c563b`, SUCCESS, source `fix/tabel-utang-hp-nov25`/`e2c476f499faad14c9c1a9d052df324d869cd703`. Belum ada deploy kandidat, migrasi hosted atau uji setelah login. Full CI dan persiapan portable0014–0016 masih tertunda; targeted hijau sekalipun tidak menghapus gerbang itu.
+
+
+## Rilis Beta81d9637 — pengecualian CI khusus dan verifikasi aktual
+
+Pak Wahid memilih secara eksplisit: “Deploy berdasarkan QA dan tes terarah yang sudah lulus, tanpa CI penuh; ubah syarat rilis ini saja. Backup, migrasi dan verifikasi Beta tetap wajib.” Ini menutup gerbang rilis khusus PR19, bukan kelulusan full CI, izin run penuh baru, perubahan main, atau penghapusan utang pengujian. Workflow lama tetap disabled; pemasangan manual main tidak dicoba ulang. PR18 tetap utuh.
+
+| Bukti | Hasil dan batas |
+|---|---|
+| Source | Beta dipin ke81d9637, aplikasi sama dengan4ee yang ditutup QA; perubahan berikutnya hanya dokumentasi. |
+| Target | Project5518c07b…, environment accounting/d88245f4…, webf5691230…, DB83038144…, volume47a0f73c…; tidak ada layanan duplikat atau layanan lain disentuh. |
+| Tes |43unit terpilih lokal PASS; targeted GitHub45629326219 exact81d SUCCESS. QA17CF2+5baca-saja4ee tetap bukti terpisah, bukan diulang/disebut full CI. |
+| Backup aktual |581.684byte, SHA256 `ba098b7e103735ca71c33bf1638de4273b5e4531792859db0085574dad9ac14d`, disimpan mode600 dalam folder700 di volume Beta; tidak diekspor. |
+| Pemulihan backup |Restore schema0013 ke DB terisolasi dalam klaster yang sama:42tabel termasuk roleOID,3sequence last_value/is_called, definisi/owner/RLS/trigger/policy dan ACL semantik schema/tabel/kolom/fungsi cocok. DB restore dicabut akses PUBLIC dan dikarantina ALLOW_CONNECTIONS=false. Ini bukan restore pasca0016, lintas klaster, atau seluruh ACL klaster. |
+| Jeda tulis |Default transaksi DB sementara read-only, seluruh koneksi aplikasi lama didrain dan koneksi baru identity/A/B diperiksa. Sumber pada freeze akhir cocok dengan backup yang sudah terverifikasi. Pengaturan semula kosong dipulihkan lewat RESET; status UNFROZEN. |
+| Reader dahulu |Deployment e5fa7625… SUCCESS, SHA81, Ubah0. Health/login HTTPS200 pada schema0013 sebelum migrasi; kompatibilitas awal aktual terbukti, bukan diwarisi dari fixture0015. |
+| Migrasi |0014→0015→0016 masing-masing sekali COMMITTED, marker dan checksum renderer disimpan. Wrapper terikat project/env/service/deploymentDB9562ed18…/volume/mount; PGOPTIONS read-write diberikan eksplisit di dalam env-i operator, sedangkan sumber aplikasi tetap dibekukan. |
+| Pemeriksaan0016 |Baca-saja sebelum unfreeze:41tabel lama selain migrasi_modul dan3sequence persis tetap, seluruh checksum cocok, jurnal seimbang, jumlah backfill lengkap. Kedua role lolos gate/konteks, kontrol AP nol pada25Nov dan31Des, view perusahaan lain0. Tidak memposting transaksi hosted. |
+| Aktivasi akhir |Deployment `c63d6e34-0f72-4488-8c30-dfdb3133d605` SUCCESS pada25Nov2026 pukul21:37WIB. Runtime SSH terbatas memastikan SHA81, deployment tersebut, Ubah1 dan fingerprint reader `31eb0ff0…186f9e3` cocok source QA. Tidak ada staged changes tersisa. |
+| HTTPS publik |Health/login200; akun, buku besar, Biaya, Kas & Bank, penjualan dan laporan dokumen Biaya menolak signed-out dengan401/halaman masuk generik/no-store. Tidak memakai kredensial staf. |
+
+Receipt privat nondata berada di `/private/tmp/lajur-release-81d9637`: backup-restore-receipt.json, final-frozen-backup-check.json, migration-receipts.json, post16-verification.json, final-unfreeze.json, web-runtime-verification.json, https-signedout-final.json. Arsip dump tetap internal pada service DB. SRE membaca receipt sendiri dan membedakan bukti pemilik dari eksekusi reviewer. QA publik browser dilaporkan mandiri terpisah.
+
+Riwayat kendala tetap dicatat. Rencana awal ekspor dump ke stdout/base64/lokal ditolak review otomatis karena risiko data finansial privat; proses tidak berjalan dan tindakan tidak diulang. Alternatif backup/restore internal tidak mengirim dump ke chat/lokal. Folder backup semula memerlukan pembuatan oleh root; percobaan itu berhenti sebelum perubahan DB. Query drain awal memiliki literal persen yang salah untuk parameter psycopg; finally memulihkan DB dan metadata mengonfirmasinya. Comparator restore awal menganggap NULL ACL kosong; diagnosis baca-saja menunjukkan tabel/sequence/definisi cocok, hanya grant owner eksplisit versus default. Normalisasi acldefault mempertahankan seluruh hak owner/PUBLIC/grant-option serta schema/kolom, direview SRE, lalu lulus. Saat jeda dibuka untuk diagnosis, freeze akhir membuktikan sumber masih sama dengan backup sebelum cutover.
+
+Probe HTTPS pertama keliru mengharapkan303, lalu memakai path daftar yang tidak ada (`/biaya/dokumen`, `/faktur-jasa`). Kontrak source401 dan rute nyata `/biaya`/`/penjualan` digunakan pada pemeriksaan final; tidak ada aplikasi yang diubah untuk memenuhi oracle keliru. Tidak mengulang transaksi, migrasi, backup atau restore yang sudah tercatat berhasil.
+
+**Batas rilis:** posting/edit/pembayaran setelah login pada Beta BELUM DIUJI; kredensial tidak ditebak atau diminta di chat. Uji tulis browser dan angka tetap fixture sintetis yang source-nya cocok. Edit sumber seluruhnya lunas dan Print tetap gap. Recovery setelah0016 wajib reader81/Ubah0 atau perbaikan maju; jangan memilih rollback e2/4e09 atau reader≤15 hanya karena Railway menawarkannya. Full CI portable0014–0016 dan default-main manual tetap pekerjaan tertunda; pengecualian ini tidak berlaku otomatis untuk rilis berikutnya.
+
+
+Penutupan QA publik mandiri: `audit_qa_ui` membaca laporan sendiri pada `/private/tmp/lajur-release-81d9637/independent-public-smoke.md` dan .json. CUA Chrome resmi390×844/1366×900 dipakai: label/form login terlihat, Tab Email→Kata sandi→Masuk lulus; Biaya dan Penjualan signed-out menampilkan pemulihan generik dan Enter pada Masuk kembali menuju login. Tiga GET cookie-free independen/login200,/biaya401,/penjualan401 no-store. Tidak mengetik kredensial, menekan Masuk, POST atau mengakses Kledo; viewport dikembalikan, tab uji ditutup. Screenshot diamati di output CUA, bukan file lokal. Ini bukan login/posting hosted atau audit aksesibilitas penuh. Root membaca laporan kanonis sebelum menyimpulkan. Scrum `scrum_checkpoint` selesai review empat diff dokumen; tidak menemukan overclaim material dan tidak mengklaim pemeriksaan runtime sendiri.

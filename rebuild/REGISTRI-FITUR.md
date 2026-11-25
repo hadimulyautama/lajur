@@ -1,6 +1,6 @@
 # Registri alur akuntansi Lajur
 
-Status terbaru25November: Beta terakhir diverifikasi `e2c476f`/PR17, bukan kandidat lokal sesudahnya. Sambungan Simpan Biaya langsung–riwayat–Duplikat–Ubah unpaid/mixed selesai tes terarah pada aplikasi `da4efac`; belum push/deploy/fullCI. Ubah berbayar/partial/lunas tetap gap. Bagian historis di bawah mempertahankan batas versi ketika dicatat; penutupan terbaru ada pada bagian akhir dan CI-TERTUNDA.md.
+Status terbaru25November: Beta accounting sudah live aplikasi81d9637/deploymentc63d6e34, migrasi0016, Ubah aktif. Simpan Biaya langsung, Bayar Nanti per item, Duplikat dan koreksi unpaid/campuran/parsial tersedia pada kandidat yang dirilis; bukti tulis menggunakan fixture sintetis, bukan klaim transaksi hosted setelah login. QA independen dan targeted lulus; CI penuh tidak dijalankan atas pengecualian khusus rilis ini. Edit sumber seluruhnya lunas dan Print tetap gap. Peta Kledo kanonis di bawah tetap dipakai.
 
 Audit antarmuka Kledo 24 November 2026, terhadap menu sesi yang telah masuk. Pembanding audit awal Beta 25 November 2026 adalah `b1205769202f4e2da935e35d8b6e53717704cb82`, deployment `f25be95f-0fcf-46ed-ab90-fb2db980f13d` (PR #14, migrasi 0013). Acuan program lama adalah `51357a35`. Registri ini berisi nama fitur, rute generik dan perilaku yang perlu dibuktikan dengan data contoh. Tidak ada isi transaksi atau identitas kontak. Diperbarui pada baris yang sama ketika bukti bertambah.
 
@@ -167,10 +167,10 @@ Bukti QA kanonis: `evidence/duplicate-qa/independent-duplicate-final-report.md` 
 
 Peta kanonis di dokumen ini tetap dipakai; tidak ada peta Kledo kedua. Implementasi lokal0014 menutup sebagian gap Ubah dari riwayat: detail→Ubah→Simpan perubahan sekali, alasan, nomor logis/versi, tanggal asal tetap, before/after nominal+akun+utangpenerima, original GL immutable/reversal/replacement atomik. Hanya seluruh item terutang tanpa riwayat pembayaran; cash/mixed/sebagian/lunas/pernahdibalik belum didukung dan diblok eksplisit. Tanggal asal harus masih dalam periode terbuka; cutoff sejak tanggal tersebut berubah mengikuti koreksi. Detail lama tetap terbaca, pembayaran melalui versi terbaru, reader mengenali lineage meski flag tulis mati.
 
-Status **prototipe lokal, belum tersedia di Beta**. SQL/API/reader/PPN/race/restore telah lulus tes pemilik terarah; review source independen BE/DB/FE/UX/AppSec menutup temuan masing-masing. Browser QA independen aktif pada arsip3d47;4 kelompok baca390/1366 sudah PASS, nativeSave/final masih berlangsung dan belum dianggap lulus keseluruhan. `CI-TERTUNDA.md` memisahkan bukti prototipe yang source-nya identik dari final, dan seluruh gerbang yang masih tertahan. Tidak ada migrasi histori, Kledo write, push atau deploy. Print dan dukungan Ubah dokumen berbayar tetap gap terpisah.
+Status **prototipe lokal, belum tersedia di Beta**. SQL/API/reader/PPN/race/restore telah lulus tes pemilik terarah; review source independen BE/DB/FE/UX/AppSec menutup temuan masing-masing. Browser QA independen aktif pada arsip3d47;4 kelompok baca390/1366 sudah PASS, Simpan native/final masih berlangsung dan belum dianggap lulus keseluruhan. `CI-TERTUNDA.md` memisahkan bukti prototipe yang source-nya identik dari final, dan seluruh gerbang yang masih tertahan. Tidak ada migrasi histori, Kledo write, push atau deploy. Print dan dukungan Ubah dokumen berbayar tetap gap terpisah.
 
 
-CheckpointUbah3d47: QA mandiri menuntaskan4kelompok baca+8extension dan dua nativeSave390/1366 (131k→132k), replay/konflik/tablama/immutableGL+payment/lineage/rekonsiliasi PASS terlingkupfixture. P2hierarki tombol dan P3formatwaktu audit ditutup melalui patch presentasi saja; finalpemeriksaanread-only masih ditunggu. Cakupan hosted/fullCI tetap belum; Ubah cash/mixed/partial/lunas tetap tidak didukung. Detail bukti dan batas fixture reversed ada diCI-TERTUNDA.md.
+CheckpointUbah3d47: QA mandiri menuntaskan4 kelompok baca+8extension dan dua Simpan native390/1366 (131k→132k), replay/konflik/tablama/immutableGL+payment/lineage/rekonsiliasi PASS terlingkupfixture. P2hierarki tombol dan P3formatwaktu audit ditutup melalui patch presentasi saja; finalpemeriksaanread-only masih ditunggu. Cakupan hosted/fullCI tetap belum; Ubah cash/mixed/partial/lunas tetap tidak didukung. Detail bukti dan batas fixture reversed ada diCI-TERTUNDA.md.
 
 
 Penutupan lokal Ubah: aplikasi4df3165,18 kelompok QA terarah PASS dengan dua koreksi native390/1366, dan penutupan UI visual P2/P3 selesai. Alur teruji: Biaya → detail biaya seluruhnya terutang tanpa riwayat pembayaran → Ubah → isi alasan/perbaiki item → Simpan perubahan; kembali ke nomor logis yang sama dengan versi berikutnya. Print serta Ubah dokumen tunai/campuran/berbayar tetap gap terpisah. Belum tersedia di Beta; CI penuh, wiring0014 portable dan gerbang rilis masih tertunda. Sumber peta kanonis tidak berubah dan tidak ada pemetaan ulang Kledo.
@@ -184,3 +184,22 @@ Prototipe0015 berikut hanya memperluas Ubah campuran yang belum pernah memiliki 
 
 
 Penutupan 0015 exact `da4efac0ae74edb4710787992cbf5419558e8dae`: matriks dan bukti normal entry terdapat di CI-TERTUNDA.md. Uji mencoba Biaya → detail campuran tanpa riwayat pembayaran AP → Ubah → sesuaikan AP/tambah item AP/alasan → Simpan perubahan sekali. Item kas asal dipertahankan; upaya menurunkan bruto kas ke110k dari111k diblok sebelum simpan. Jurnal asal tetap, versi baru dan pembalik berjejak, repeat/retry tidak menambah posting. Ini hanya fixture, belum cara mencoba di Beta. Gap Print dan Ubah pembayaran sebagian/lunas tetap terbuka; source desain 0016 tidak dianggap fitur tersedia. Tidak ada pemetaan Kledo kedua, write Kledo, migrasi data nyata atau cutover.
+
+
+### Kandidat parsial0016 — QA belum selesai
+
+Baseline peta Kledo tetap kanonis. Gap spesifik Riwayat→Ubah kini dilanjutkan pada cf2c373 untuk dokumen sebagian dibayar, termasuk campuran: satuSave, pembayaran pada item asal, bruto/floor/pembayaran/sisa terbaca sebelum simpan dan auditversi terhubung. A20<paid30 ditolak tanpa mengubah B; A50/B111 menyisakan131. Preflight pemilik mencakup PPN, tanggal, rollback, replay, isolasi, kas campuran, caller dan restore. Hasil per alur/SHA/lingkungan ada di CI-TERTUNDA.md; QA390/1366 sedang menguji source exact, bukan diklaim lulus dari log pemilik. Sumber yang sudah seluruhnya lunas tetap tidak ditawarkan Ubah; koreksi sah dari parsial hingga Lunas serta pembalik yang membuka kembali telah diuji lokal. Tidak ada data Kledo atau cutover.
+
+
+### Penutupan koreksi parsial — fungsi lokal lulus, rilis tertahan
+
+Aplikasi4ee3862510d99b57270be7f4540279ab86ccb3c0: Riwayat→detail→Ubah menerima sumber sebagian dibayar, satuSave; A20<paid30 ditolak tanpa mengubahB, A50/B111 menyisakan131. Dua versi koreksi asli, pembayaran10 dan pembalik original30 diuji melalui browser; sisa131→121→151 dan kontrol0, pembayaran/jurnal asal tetap. Duplikat tidak mewarisi nomor/pembayaran/jurnal. P2 konteks form bayar/pembalik ditutup: nomor logis, versi dan item terbaca di390/1366. Batal/isi tanpaSubmit tidak menulis. Laporan17kelompokCF2 dan addendum5baca-saja4ee terpisah, dengan reuse source yang diverifikasi; lihat matriks CI-TERTUNDA.md. Ini menutup gap lokal, bukan klaim tersedia diBeta atau seluruhparity Kledo.
+
+Edit dokumen yang sudah seluruhnya lunas dan Print belum tersedia; parsial yang sah dapat mencapai Lunas, pembalik dapat membukanya kembali. Peta kanonis tidak digandakan dan fieldmigrasi/provenance yang belum terverifikasi tetap seperti batas sebelumnya. Tidak ada Kledo write, migrasi histori nyata atau cutover. Arahan push/deploy terbaru mengikuti gerbangCI yang tetap berlaku; statusremote dirujuk ke checkpoint, bukan dianggap sukses otomatis.
+
+
+### Rilis nyata81d9637
+
+Beta accounting kini menjalankan source yang sama dengan QA penutupan: Tambah Biaya→Simpan Biaya sekali, opsi Bayar Nanti dan fleksibilitas item; daftar/detail→Duplikat tanpa simpan otomatis; detail→Ubah untuk cakupan unpaid/campuran/parsial yang didukung. Pembayaran tetap pada item sumber, jurnal lama utuh, nomor logis/versi dan konteks bayar terlihat. Dokumen sumber seluruhnya lunas tetap diblok eksplisit; partial yang sah dapat mencapai Lunas. Tidak menambah langkah wajib atau membuat peta Kledo baru.
+
+Deployment c63d6e34 SUCCESS/SHA81, migrasi0016 dan flag Ubah1 diverifikasi. Backup dan pemulihan internal schema13, hash sumber, jurnal, AP dan isolasi lulus sebelum dibuka kembali. Hosted publik/login/proteksi signed-out diperiksa; transaksi hosted setelah login BELUM DIUJI. User memberi pengecualian CI penuh untuk rilis ini saja. Rincian bukti dan utang pengujian ada di CI-TERTUNDA.md; hasil fixture tidak diganti label menjadi hosted/full CI.

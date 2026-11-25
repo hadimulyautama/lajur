@@ -2,6 +2,7 @@
 import json
 from datetime import date
 from zoneinfo import ZoneInfo
+from . import dokumen_biaya_parsial_gate as partial
 from html import escape
 from uuid import UUID, uuid4
 from urllib.parse import parse_qsl
@@ -59,9 +60,9 @@ def daftar_dokumen(request, session, q='', page=1):
         from .produk_web import navigate
         with web._principal(session,read_snapshot=True) as conn:
             if koreksi_dokumen_gate.installed(conn):
-                rows=conn.execute(koreksi_dokumen.LIST_CURRENT,(q,q,q,(page-1)*100)).fetchall()
+                rows=partial.execute(conn,koreksi_dokumen.LIST_CURRENT,(q,q,q,(page-1)*100)).fetchall()
             else:
-                rows = conn.execute("""WITH daftar AS (
+                rows = partial.execute(conn,"""WITH daftar AS (
                 SELECT d.perusahaan_id,d.id,d.nomor,d.tanggal,d.referensi,jsonb_array_length(d.item) AS n
                 FROM lajur.draf_dokumen_biaya d WHERE strpos(lower(d.nomor),lower(%s))>0
                      OR strpos(lower(d.referensi),lower(%s))>0
@@ -394,11 +395,15 @@ def _preview_unsaved(request,values,context):
 
 
 def _detail_items(conn, ident):
+    if partial.installed(conn):
+        return partial.execute(conn,"""SELECT i.urutan,i.nama_penerima,i.uraian,i.akun_lawan,
+            i.dasar,i.ppn,i.jumlah,i.mode_bayar,i.jumlah-i.dibayar,i.akun_beban,i.tag,i.data_pajak
+            FROM lajur.item_dokumen_biaya i WHERE i.dokumen_id=%s ORDER BY i.urutan""",(ident,)).fetchall()
     no_reversal = ''
     if koreksi_item_gate.installed(conn):
         no_reversal = ''' AND NOT EXISTS (SELECT FROM lajur.koreksi_pembayaran_item k
                             WHERE (k.perusahaan_id,k.pembayaran_id)=(p.perusahaan_id,p.jurnal_id))'''
-    return conn.execute('''SELECT i.urutan,i.nama_penerima,i.uraian,i.akun_lawan,
+    return partial.execute(conn,'''SELECT i.urutan,i.nama_penerima,i.uraian,i.akun_lawan,
         i.dasar,i.ppn,i.jumlah,i.mode_bayar,
         i.jumlah-coalesce((SELECT sum(p.jumlah) FROM lajur.pembayaran_item_biaya p
             WHERE (p.perusahaan_id,p.dokumen_id,p.urutan)=(i.perusahaan_id,i.dokumen_id,i.urutan)'''
@@ -408,6 +413,14 @@ def _detail_items(conn, ident):
 
 
 def _riwayat_bayar(conn, ident):
+    if partial.installed(conn):
+        return partial.execute(conn,"""SELECT p.jurnal_id,i.urutan,p.tanggal,p.akun_kas,p.jumlah,
+            k.jurnal_id,k.tanggal,k.alasan,p.diminta_dokumen_id,c.dokumen_id
+            FROM lajur.item_dokumen_biaya i JOIN lajur.pembayaran_item_biaya p
+              ON (p.perusahaan_id,p.dokumen_id,p.urutan)=(i.perusahaan_id,i.jangkar_dokumen_id,i.jangkar_urutan)
+            LEFT JOIN lajur.koreksi_pembayaran_item k ON (k.perusahaan_id,k.pembayaran_id)=(p.perusahaan_id,p.jurnal_id)
+            LEFT JOIN lajur.konteks_pembayaran_biaya c ON (c.perusahaan_id,c.jurnal_id)=(k.perusahaan_id,k.jurnal_id)
+            WHERE i.dokumen_id=%s ORDER BY p.tanggal DESC,p.jurnal_id LIMIT 101""",(ident,)).fetchall()
     if koreksi_item_gate.installed(conn):
         sql = '''SELECT p.jurnal_id,p.urutan,p.tanggal,p.akun_kas,p.jumlah,
                         k.jurnal_id,k.tanggal,k.alasan
@@ -445,7 +458,7 @@ def _posted(row, ident, items, history, *, version=None, versions=()):
     superseded=bool(version and version['pengganti'])
     entries = []
     for no,nama,uraian,akun,dasar,ppn,jumlah,mode,sisa,*snapshot in items:
-        status = 'Nilai historis · versi sudah diganti' if superseded else ('Dibayar langsung' if mode=='langsung' else f'Sisa {kas_bank.rupiah(sisa)}')
+        status = 'Nilai historis · versi sudah diganti' if superseded else ('Dibayar langsung' if mode=='langsung' else ('Lunas' if sisa==0 else ('Dibayar sebagian' if sisa<jumlah else 'Belum dibayar'))+f' · Sisa {kas_bank.rupiah(sisa)}')
         action = (f' · <a href="{URL}/{ident}/item/{no}/bayar">Catat pembayaran item {no}</a>'
                   if mode=='terutang' and sisa>0 and not superseded else '')
         expense, tags, tax = snapshot if snapshot else ('—', [], None)
@@ -467,12 +480,15 @@ def _posted(row, ident, items, history, *, version=None, versions=()):
                        f'<div><dt>Tag</dt><dd>{escape(", ".join(tags) or "—")}</dd></div></dl>'
                        f'<p>{status}{action}</p>'+tax_info+'</li>')
     payments = []
-    for payment,no,day,account,amount,reverse,rev_day,reason in history[:100]:
+    for payment,no,day,account,amount,reverse,rev_day,reason,*intent in history[:100]:
         operation = ''
         if reverse:
             operation = f' · <a href="/jurnal/{reverse}">Dibalik {rev_day.isoformat()}</a>: {escape(reason)}'
-        elif koreksi_item_gate.enabled():
+        elif koreksi_item_gate.enabled() and not superseded:
             operation = f' · <a href="{URL}/{ident}/pembayaran/{payment}/koreksi">Koreksi pembayaran item {no}</a>'
+        if intent:
+            operation+=' · <a href="'+URL+'/'+str(intent[0])+'">Versi saat pembayaran dicatat</a>'
+            if len(intent)>1 and intent[1]:operation+=' · <a href="'+URL+'/'+str(intent[1])+'">Versi saat pembalik dicatat</a>'
         payments.append(f'<li>Item {no} · {day.isoformat()} · {escape(account)} · {kas_bank.rupiah(amount)} · '
                         f'<a href="/jurnal/{payment}">Jurnal pembayaran</a>{operation}</li>')
     timeline = ('<section class="panel"><h2>Riwayat pembayaran</h2><ul>'+''.join(payments)+'</ul>'
@@ -560,28 +576,45 @@ def _posting(request, ident, csrf, company, revision, key):
 
 
 
+def _payment_context_markup(meta,ordinal):
+    """Display the authorized document context without introducing form inputs or queries."""
+    label=(f"Biaya {meta['nomor_akar']} · Versi {meta['versi']} · Item {ordinal}" if meta else f"Item {ordinal}")
+    return '<p id="expense-payment-context" data-expense-payment-context style="overflow-wrap:anywhere"><strong>'+escape(label)+'</strong></p>'
+
+
+def _fresh_payment_context(request,session):
+    with web._principal(session):
+        pass
+    current=_ref(request)
+    if current[:2]!=session[:2]:
+        raise HTTPException(409,'Akses atau perusahaan berubah. Buka kembali Biaya.')
+
+
 def _pay_form(request,session,ident,ordinal,key,values=None,error=''):
     values = values or {}
     with web._principal(session,read_snapshot=True) as conn:
         meta=koreksi_dokumen.info(conn,ident)
-        if meta and meta['pengganti']:
-            return web._page('Versi sudah diganti',_version_markup(meta,()),session)
-        item = next((x for x in _detail_items(conn,ident) if x[0]==ordinal and x[7]=='terutang'),None)
-        if item is None:
-            raise HTTPException(404,'Item terutang tidak tersedia.')
-        accounts = [(code,name) for code,name,kind in conn.execute(kas_bank.PILIHAN).fetchall() if kind=='aset']
+        superseded=bool(meta and meta['pengganti'])
+        item = None if superseded else next((x for x in _detail_items(conn,ident) if x[0]==ordinal and x[7]=='terutang'),None)
+        accounts = [] if superseded else [(code,name) for code,name,kind in conn.execute(kas_bank.PILIHAN).fetchall() if kind=='aset']
+    _fresh_payment_context(request,session)
+    if superseded:
+        return web._page('Versi sudah diganti',_version_markup(meta,()),session)
+    if item is None:
+        raise HTTPException(404,'Item terutang tidak tersedia.')
+    context=_payment_context_markup(meta,ordinal)
     history = f'<a href="{URL}/{ident}">Kembali ke dokumen</a>'
     if item[8]<=0:
-        return web._page('Item sudah lunas',history,session)
+        return web._page('Item sudah lunas',context+history,session)
     def txt(value):
         return escape(str(value), quote=True)
     options = ''.join(f'<option value="{txt(code)}"'+(' selected' if values.get('rekening')==code else '')
                       +f'>{txt(code)} · {txt(name)}</option>' for code,name in accounts)
     current_day = values.get('tanggal',biaya_terutang.hari_ini().isoformat())
     error_html = f'<p role="alert" autofocus tabindex="-1">{txt(error)}</p>' if error else ''
-    body = (f'<p>{history}</p><p>{txt(item[1])} · {txt(item[2])} · Sisa tercatat {kas_bank.rupiah(item[8])}</p>'
+    body = (context+f'<p>{history}</p><p>{txt(item[1])} · {txt(item[2])} · Sisa tercatat {kas_bank.rupiah(item[8])}</p>'
             '<p>Hanya mencatat pembayaran yang sudah dilakukan. Tidak memindahkan uang.</p>'
-            + error_html + f'<form method="post" action="{URL}/{ident}/item/{ordinal}/bayar">'
+            + error_html + f'<form method="post" aria-describedby="expense-payment-context" action="{URL}/{ident}/item/{ordinal}/bayar">'
             + web._hidden(request.cookies.get('lajur_csrf','')) + web._company_hidden(session) + _hidden('request_key',key)
             + f'<label>Tanggal pembayaran<input name="tanggal" type="date" required value="{txt(current_day)}"></label>'
             + '<label for="expense-pay-account">Dibayar dari</label><select id="expense-pay-account" name="rekening" required><option value="">Pilih rekening</option>'
@@ -647,16 +680,29 @@ def _pay(request,ident,ordinal,key,company,data):
 def _koreksi_screen(request,session,ident,payment,key,values=None,error=''):
     values=values or {}
     with web._principal(session,read_snapshot=True) as conn:
-        row=conn.execute('''SELECT p.urutan,p.tanggal,p.akun_kas,p.jumlah,i.nama_penerima,k.jurnal_id
+        meta=koreksi_dokumen.info(conn,ident)
+        superseded=bool(meta and meta['pengganti'])
+        if superseded:row=None
+        elif partial.installed(conn):
+            row=partial.execute(conn,'''SELECT i.urutan,p.tanggal,p.akun_kas,p.jumlah,i.nama_penerima,k.jurnal_id
+             FROM lajur.item_dokumen_biaya i JOIN lajur.pembayaran_item_biaya p
+              ON (p.perusahaan_id,p.dokumen_id,p.urutan)=(i.perusahaan_id,i.jangkar_dokumen_id,i.jangkar_urutan)
+             LEFT JOIN lajur.koreksi_pembayaran_item k ON (k.perusahaan_id,k.pembayaran_id)=(p.perusahaan_id,p.jurnal_id)
+             WHERE (i.dokumen_id,p.jurnal_id)=(%s,%s)''',(ident,payment)).fetchone()
+        else:
+            row=partial.execute(conn,'''SELECT p.urutan,p.tanggal,p.akun_kas,p.jumlah,i.nama_penerima,k.jurnal_id
            FROM lajur.pembayaran_item_biaya p JOIN lajur.item_dokumen_biaya i
              ON (i.perusahaan_id,i.dokumen_id,i.urutan)=(p.perusahaan_id,p.dokumen_id,p.urutan)
            LEFT JOIN lajur.koreksi_pembayaran_item k
              ON (k.perusahaan_id,k.pembayaran_id)=(p.perusahaan_id,p.jurnal_id)
            WHERE (p.dokumen_id,p.jurnal_id)=(%s,%s)''',(ident,payment)).fetchone()
+    _fresh_payment_context(request,session)
+    if superseded:
+        return web._page('Versi sudah diganti',_version_markup(meta,()),session)
     if not row:
         raise HTTPException(404,'Pembayaran tidak tersedia.')
     no,day,bank,amount,payee,reversal=row
-    back=f'<p><a href="{URL}/{ident}">Kembali ke dokumen</a></p>'
+    back=_payment_context_markup(meta,no)+f'<p><a href="{URL}/{ident}">Kembali ke dokumen</a></p>'
     if reversal:
         return web._page('Pembayaran sudah dibalik',
                          back+f'<p><a href="/jurnal/{reversal}">Lihat jurnal balik</a></p>',session)
@@ -668,7 +714,7 @@ def _koreksi_screen(request,session,ident,payment,key,values=None,error=''):
          f'<p><a href="/jurnal/{payment}">Lihat jurnal pembayaran asli</a></p>'
          '<p>Koreksi membuat jurnal balik dan membuka kembali utang item ini pada tanggal yang dipilih. '
          'Catatan awal tetap ada. Ini tidak mengembalikan dana di bank.</p>'
-         +notice+f'<form method="post" action="{URL}/{ident}/pembayaran/{payment}/koreksi">'
+         +notice+f'<form method="post" aria-describedby="expense-payment-context" action="{URL}/{ident}/pembayaran/{payment}/koreksi">'
          +web._hidden(request.cookies.get('lajur_csrf',''))+web._company_hidden(session)+_hidden('request_key',key)
          +f'<label>Tanggal koreksi<input type="date" name="tanggal" required min="{day.isoformat()}" value="{txt(chosen)}"></label>'
          +f'<label>Alasan koreksi<input name="alasan" maxlength="420" required value="{txt(values.get("alasan",""))}"></label>'

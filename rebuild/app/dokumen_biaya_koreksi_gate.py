@@ -1,6 +1,6 @@
 """Write switch only. Installed correction history is always honored by readers."""
 import os
-from . import dokumen_biaya_campuran_gate as mixed
+from . import dokumen_biaya_campuran_gate as mixed, dokumen_biaya_parsial_gate as partial
 
 TABLES=('lajur.koreksi_dokumen_biaya','lajur.reservasi_koreksi_dokumen_biaya')
 WRITER='lajur.ubah_dokumen_biaya(uuid,integer,uuid,text,jsonb,text)'
@@ -41,4 +41,4 @@ def ready(conn):
           JOIN pg_trigger t ON (t.tgrelid,t.tgname)=(x.tab,x.name)
           WHERE t.tgfoid=to_regprocedure('lajur.jaga_reservasi_koreksi_dokumen_biaya()') AND t.tgtype=7 AND t.tgenabled IN ('A','O'))
     """,(list(TABLES),WRITER)).fetchone()
-    return row==(True,) and (not mixed.installed(conn) or mixed.ready(conn))
+    return row==(True,) and (not mixed.installed(conn) or mixed.ready(conn)) and (not partial.installed(conn) or partial.ready(conn))
