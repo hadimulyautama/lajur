@@ -97,18 +97,18 @@ def laporan(request: Request, sampai: str = '', page: int = 1):
         raise HTTPException(422,'Tanggal laporan tidak valid.') from None
     if not 1<=page<=100000:
         raise HTTPException(422,'Halaman laporan tidak valid.')
-    columns = ('Penerima','Nomor','Item','Jatuh tempo','Akun utang','Nilai pengakuan')
+    columns = ('Penerima','Nomor','Item','Jatuh tempo','Akun utang','Nilai awal','Dibayar','Sisa')
     headers = ''.join(f'<th scope="col">{label}</th>' for label in columns)
     fixed = ('<p><a href="/biaya">Kembali ke Biaya</a></p>'
-             '<p>Pengakuan utang dokumen multibaris. Belum mencakup pembayaran atau dokumen lama.</p>'
+             '<p>Saldo utang dokumen multibaris pada tanggal yang dipilih. Belum mencakup dokumen biaya lama.</p>'
              f'<form method="get" action="{URL}/laporan"><label>Sampai tanggal'
              f'<input type="date" name="sampai" value="{day.isoformat()}"></label><button>Tampilkan</button></form>')
     def section(rows=None):
         body = ''
         if rows == []:
-            body = '<tr><td colspan="6">Tidak ada pengakuan utang sampai tanggal ini.</td></tr>'
+            body = '<tr><td colspan="8">Tidak ada utang sampai tanggal ini.</td></tr>'
         for row in rows or ():
-            cells = (row[1],row[3],row[4],row[5],row[6],kas_bank.rupiah(row[7]))
+            cells = (row[1],row[3],row[4],row[5],row[6],kas_bank.rupiah(row[7]),kas_bank.rupiah(row[9]),kas_bank.rupiah(row[10]))
             body += '<tr>' + ''.join(f'<td>{escape(str(x))}</td>' for x in cells) + '</tr>'
         return (f'<section class="panel"><div class="table-wrap" tabindex="0" aria-label="Rincian pengakuan utang">'
                 f'<table><thead><tr>{headers}</tr></thead><tbody>{body}</tbody></table></div></section>')
@@ -123,7 +123,7 @@ def laporan(request: Request, sampai: str = '', page: int = 1):
             navigation += f' <a href="{URL}/laporan?sampai={day.isoformat()}&amp;page={page+1}">Berikutnya</a>'
         return section(rows[:100]) + navigation + ('<section class="panel"><h2>Cocokkan dengan jurnal dokumen</h2>'
                                 f'<ul>{compare}</ul></section>' if compare else '')
-    return web._stream_page('Pengakuan utang Biaya',session,request,load,section(),fixed=fixed)
+    return web._stream_page('Saldo utang Biaya',session,request,load,section(),fixed=fixed)
 
 
 @router.get(URL + '/{ident}')
@@ -223,7 +223,7 @@ def _ubah(request, ident, values, context):
 def _posted(row):
     return (f'<section class="panel"><h2>{escape(row[0])}</h2><p>Sudah diposting untuk {row[1].isoformat()}.</p>'
             f'<p><a href="/jurnal/{row[5]}">Lihat jurnal</a> · '
-            f'<a href="{URL}/laporan">Pengakuan utang per penerima</a></p></section>')
+            f'<a href="{URL}/laporan">Saldo utang per penerima</a></p></section>')
 
 
 @router.get(URL + '/{ident}/posting')

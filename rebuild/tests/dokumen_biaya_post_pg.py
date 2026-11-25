@@ -79,6 +79,33 @@ with settings(), real(**base,autocommit=True) as admin, limited('a') as a, limit
         with limited(role) as conn:
             assert conn.execute("""SELECT has_table_privilege(current_user,
                 'lajur.item_dokumen_biaya','INSERT,UPDATE,DELETE')""").fetchone()==(False,)
+
+    def pay(conn, document, ordinal, key, amount=3000000, day=date(2026, 6, 24), account='1110'):
+        return conn.execute('SELECT lajur.bayar_item_biaya(%s,%s::smallint,%s,%s,%s,%s)',
+                            (document,ordinal,key,day,account,amount)).fetchone()[0]
+
+    no_payment=ledger_snapshot(admin)
+    key=uuid4()
+    rejected(pay,b,doc,3,uuid4())
+    rejected(pay,a,doc,1,uuid4())  # Cash item is not payable.
+    rejected(pay,a,doc,3,uuid4(),3000000,date(2026,6,10),allowed=('22023',))
+    assert ledger_snapshot(admin)==no_payment
+    paid=pay(a,doc,3,key)
+    assert pay(a,doc,3,key)==paid
+    rejected(pay,a,doc,4,key)
+    rejected(pay,a,doc,3,uuid4(),8200000)
+    assert ledger_snapshot(admin)==[x+y for x,y in zip(no_payment,(1,1,2,1),strict=True)]
+    assert a.execute('SELECT akun,debit,kredit FROM lajur.baris_jurnal WHERE jurnal_id=%s ORDER BY urutan',(paid,)).fetchall()==[
+        ('2100',3000000,0),('1110',0,3000000)]
+    dated, comparison=pengakuan(a,date(2026,6,23))
+    assert [x[10] for x in dated]==[11100000,11100000]
+    assert comparison==[('2100',22200000,22200000,0)]
+    current, comparison=pengakuan(a,date(2026,6,24))
+    assert [(x[0],x[9],x[10]) for x in current]==[(FIRST,3000000,8100000),(SECOND,0,11100000)]
+    assert comparison==[('2100',19200000,19200000,0)]
+    assert pengakuan(b,date(2026,6,24))==([],[])
+    assert not a.execute("SELECT has_table_privilege(current_user,'lajur.pembayaran_item_biaya','INSERT,UPDATE,DELETE')").fetchone()[0]
+    print('PASS payment applied to one item, historical balances, separate second payee and net ledger reconciliation')
     before_invalid=ledger_snapshot(admin)
     tax_doc=uuid4()
     save(a,tax_doc,uuid4(),[item(FIRST,mode_pajak='termasuk',versi_pajak=str(uuid4()))])
