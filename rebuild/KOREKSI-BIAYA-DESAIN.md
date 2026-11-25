@@ -101,3 +101,24 @@ Ini kontrak urutan, bukan catatan deploy telah dilakukan. Gerbang kandidat sebel
 5. Bila perlu menghentikan fitur setelah event pertama: matikan tulis sambil mempertahankan reader sadar-lineage atau perbaiki maju. Jangan rollback aplikasi ke e462/f1 atau menghapus schema/history. Riwayat pembayaran dan jurnal sumber tetap immutable.
 
 Tidak ada satu langkah hosted di atas yang dieksekusi dari pengembangan prototipe ini.
+
+
+## Keputusan perluasan sesudah4df: campuran dahulu, partial terpisah
+
+Reviewer mandiri: akuntansi `audit_jurnal_hpp`, arsitektur `audit_architecture`, PostgreSQL `audit_database_isolasi`. Mereka membaca baselinefeeff, tidak mengubah kode/PG atau mengklaim runtime.
+
+Irisan0015 yang dipilih: biaya campuran yang memiliki setidaknya satu item AP, tanpa riwayat pembayaran AP apa pun. Source dan target tetap mempunyai item AP. Setiap item kas lama tetap pada posisi yang sama dengan penerima, mode, rekening dan **bruto posted** yang sama. Tidak menambah item kas atau mengubah AP menjadi kas. Nilai akun beban/PPN boleh dikoreksi bila valid dan kas bersih nol; pembalik tetap GL asal persis, pengganti divalidasi ulang. Kontrol wajib dilakukan terhadap item hasil posting dan GL kas, bukan sekadar jumlah input. Alur unpaid seluruhnya AP tetap didukung. Checksum0014 tidak diubah; perluasan harus migrasi baru. Ini keputusan desain, belum klaim0015 lulus.
+
+Partial ditahan sampai irisan berikut membuktikan seluruh kontrak:
+
+- Pembayaran asli tetap menunjuk dokumen/item asal; mapping immutable hanya memproyeksikan ke versi aktif. Tidak UPDATE/copy/memindahkan payment row.
+- Jangan infer mapping rantai0014 dari urutan:0014 membolehkan penghapusan, perubahan susunan dan penerima. Awal cutover memakai self-anchor physical item; pewarisan hanya eksplisit mulai migrasi anchor. Item yang belum pernah dibayar boleh reanchor baru agar akun/penerima baru tidak dibayar melalui akun lama; item berhistory mempertahankan mode/penerima/AP/posisi.
+- Semua pintu SQL edit, bayar dan pembalik ikut urutan lock: authority → seluruh request hash terurut → root finansial → set dokumen/anchor terurut → baca ulang current leaf/mapping/history pada READ COMMITTED. Jangan menambah root lock setelah helper lama telah memegang document lock.
+- Receipt konteks baru menyimpan requested leaf/ordinal, origin anchor, aktor, payload dan jurnal. Completed replay baru maupun legacy diperiksa sebelum guard stale. Writer lama tidak boleh sekadar dipanggil dengan alias anchor karena kontrak replay/superseded berbeda.
+- Batas bruto dihitung per anchor sebagai maksimum pembayaran kumulatif neto sepanjang tanggal event, setelah pembayaran dan pembalik pada hari yang sama dikelompokkan. Termasuk transaksi bertanggal kemudian. A111k/B111k dibayar30k khususA lalu A20k harus ditolak meski total131k; bayar100→balik100→bayar20 juga tidak boleh diturunkan ke80 karena peak historis100.
+- Pembayaran baru bertanggal mundur juga memerlukan pemeriksaan histori calon atau pembatasan tanggal aman. Current net saja tidak cukup. Lunas masih boleh diblok pada tahap awal.
+- Lifecycle anchor mencakup ordinary posting/direct Simpan dan correction posting; blind self-anchor trigger dapat bertabrakan dengan inherited mapping. Missing mapping tidak boleh diam-diam fallback self.
+- Backfill di role owner FORCE RLS/session_user postgres dapat membaca nol baris; verifikasi kelengkapan per tenant melalui fase privileged yang benar-benar dibatasi. Jangan melonggarkan RLS/grant.
+- Detail, histori bayar, layar pembalik, posisi AP, rekonsiliasi dan flag-off reader harus memahami anchor. Signed events diakumulasikan sekali per anchor sebelum join leaf, bukan ke seluruh mapping historis. Restore wajib mencakup mapping/receipt/history/replay/tenant/race. Reader sebelum migrasi anchor tidak aman setelah partial pertama.
+
+Keputusan ini membatasi irisan agar tidak membuka partial dengan saldo pembayaran yang tampak kembali nol. Tidak ada data Kledo atau produksi yang dipakai.

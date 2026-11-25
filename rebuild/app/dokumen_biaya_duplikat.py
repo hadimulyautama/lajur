@@ -22,19 +22,29 @@ def sumber_id(raw):
         return None
 
 
-def actions(ident=None, *, draft=False):
+def actions(ident=None, *, draft=False, historical=False):
     clone = (f'<a class="biaya-outline" href="/biaya/dokumen/{ident}/duplikat">'
-             + ('Duplikat versi tersimpan' if draft else 'Duplikat biaya') + '</a>') if ident else ''
+             + ('Duplikat versi tersimpan' if draft else 'Duplikat versi ini' if historical else 'Duplikat biaya') + '</a>') if ident else ''
     help_ = '<p class="muted">Duplikat menyalin versi tersimpan; perubahan layar yang belum disimpan tidak ikut disalin.</p>' if ident and draft else ''
+    if ident and not draft:
+        help_='<p class="muted">Duplikat membuka formulir biaya baru; tidak mengubah transaksi ini.</p>'
     return STYLES+'<div class="biaya-doc-actions"><a href="/biaya">Kembali ke Biaya</a>'+clone+'</div>'+help_
 
 
-def notice(row=None, ident=None):
+def notice(row=None, ident=None, *, meta=None):
     if row is None:
         source = '<p>Sumber salinan tidak tersedia di perusahaan aktif. Periksa kembali isian biaya baru ini.</p>'
     else:
-        source = (f'<p>Rujukan sumber saat ini: <a href="/biaya/dokumen/{ident}">{escape(row[0])}</a>'
-                  f' · {row[1].isoformat()} · versi sumber {row[4]}.</p>')
+        posted=row[5] is not None
+        number=meta['nomor_akar'] if meta and posted else row[0]
+        state=('versi dokumen '+str(meta['versi']) if meta and posted else 'dokumen terposting' if posted
+               else 'draf · revisi tersimpan '+str(row[4]))
+        source=(f'<p>Rujukan sumber saat ini: <a href="/biaya/dokumen/{ident}">{escape(number)}</a>'
+                f' · {row[1].isoformat()} · {state}.</p>')
+        if meta and posted and meta['pengganti']:
+            source+='<p>Versi sumber sudah diganti; salinan tetap memakai versi ini. <a href="/biaya/dokumen/'+str(meta['terbaru'])+'">Buka versi terbaru</a>.</p>'
+        if meta and posted and meta['nomor_fisik']!=number:
+            source+='<details><summary>Identitas fisik sumber</summary><p>'+escape(meta['nomor_fisik'])+'</p></details>'
     return (STYLES+'<section class="biaya-copy-notice" aria-label="Formulir salinan biaya">'
             '<h2>Salinan biaya · belum disimpan</h2>'+source+
             '<p>Isian awal memakai tanggal hari ini; nomor baru otomatis bila dikosongkan. Pilih rekening atau jatuh tempo serta isi referensi bukti '

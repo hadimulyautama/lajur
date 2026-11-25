@@ -23,6 +23,28 @@ def row():
 
 
 class CopyTests(unittest.IsolatedAsyncioTestCase):
+    def setUp(self):
+        self.metadata=patch.object(screen.koreksi_dokumen,'info',return_value=None).start()
+        self.addCleanup(patch.stopall)
+
+    async def test_posted_logical_identity_is_not_the_draft_revision(self):
+        original=row();physical=('BY-FISIK',*original[1:4],1,original[5])
+        source,latest=uuid4(),uuid4()
+        meta=dict(nomor_akar='BY-AKAR',nomor_fisik='BY-FISIK',versi=3,pengganti=latest,terbaru=latest)
+        html=clone.notice(physical,source,meta=meta)
+        self.assertIn('BY-AKAR</a>',html);self.assertIn('versi dokumen 3',html)
+        self.assertNotIn('versi sumber 1',html);self.assertIn('Identitas fisik sumber',html)
+        self.assertIn('salinan tetap memakai versi ini',html)
+        self.assertIn('/'+str(latest)+'">Buka versi terbaru',html)
+        self.assertIn('Duplikat versi ini',clone.actions(source,historical=True))
+        self.assertNotIn('Ubah',clone.actions(source,historical=True))
+
+    async def test_draft_revision_label_and_current_copy_metadata_are_explicit(self):
+        original=row();draft=(*original[:5],None)
+        self.assertIn('draf · revisi tersimpan 8',clone.notice(draft,uuid4()))
+        self.assertNotIn('versi dokumen',clone.notice(draft,uuid4()))
+        self.assertIn('dokumen terposting',clone.notice(original,uuid4()))
+
     async def test_copy_uses_raw_price_and_settings_but_no_billing_payment_identity(self):
         source=row();source[3][0].update(jurnal_id='never',pembayaran_id='never',sisa='1')
         actual=clone.salin_isian(source,date(2026,11,25))

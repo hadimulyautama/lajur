@@ -232,6 +232,10 @@ def buka(request: Request, ident: UUID, baru: str = ''):
     return web._stream_page('Biaya multibaris', session, request, load, default_markup)
 
 
+def _copy_notice(conn,ident,row):
+    return duplikat.notice(row,ident,meta=koreksi_dokumen.info(conn,ident) if row and row[5] is not None else None)
+
+
 @router.get(URL + '/{ident}/duplikat')
 def duplikat_form(request: Request, ident: UUID):
     session = _ref(request)
@@ -244,7 +248,8 @@ def duplikat_form(request: Request, ident: UUID):
                 return '<section class="panel" role="alert"><p>Dokumen sumber tidak tersedia di perusahaan aktif.</p><a href="/biaya">Kembali ke Biaya</a></section>'
             values = duplikat.salin_isian(row,biaya_terutang.hari_ini())
             choices = _choices(conn,values,'')
-        return _ui(request,session,target,0,key,values,choices,source=ident,source_notice=duplikat.notice(row,ident))
+            source_notice=_copy_notice(conn,ident,row)
+        return _ui(request,session,target,0,key,values,choices,source=ident,source_notice=source_notice)
     return web._stream_page('Duplikat Biaya',session,request,load,
         _ui(request,session,target,0,key,defaults))
 
@@ -338,7 +343,7 @@ def _ubah(request, ident, values, context):
     with web._principal(session,read_snapshot=True) as conn:
         choices = _choices(conn,values,q)
         if source:
-            source_notice = duplikat.notice(_draft(conn,source),source)
+            source_notice = _copy_notice(conn,source,_draft(conn,source))
         if action == 'periksa':
             try:
                 result, labels = dokumen_biaya_preview.hitung(conn, values)
@@ -475,7 +480,7 @@ def _posted(row, ident, items, history, *, version=None, versions=()):
                    if len(history)>100 else '') + '</section>') if payments else ''
     total = sum(item[6] for item in items)
     remaining = sum(item[8] for item in items if item[7]=='terutang')
-    return (dokumen_biaya_preview.STYLES+_version_markup(version,versions)+duplikat.actions(ident)+f'<section class="panel expense-review"><h2>{escape(version["nomor_akar"] if version else row[0])}</h2><p>Sudah diposting untuk {row[1].isoformat()}.</p>'
+    return (dokumen_biaya_preview.STYLES+_version_markup(version,versions)+duplikat.actions(ident,historical=superseded)+f'<section class="panel expense-review"><h2>{escape(version["nomor_akar"] if version else row[0])}</h2><p>Sudah diposting untuk {row[1].isoformat()}.</p>'
             f'<p>Referensi: {escape(row[2] or "—")}</p><p><strong>Total {kas_bank.rupiah(total)}</strong>'+(' · Nilai historis; utang aktif ada pada versi terbaru.' if superseded else f' · Sisa utang tercatat {kas_bank.rupiah(remaining)}')+'</p>'
             '<p class="muted">Sisa mencakup seluruh pembayaran dan pembalik yang tercatat, termasuk yang bertanggal kemudian. Gunakan laporan untuk saldo pada tanggal tertentu.</p>'
             f'<p><a href="/jurnal/{row[5]}">Lihat jurnal</a> · '
