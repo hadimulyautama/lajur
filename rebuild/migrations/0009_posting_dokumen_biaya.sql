@@ -145,9 +145,9 @@ BEGIN
     WITH item_buku AS (
         SELECT * FROM jsonb_to_recordset(daftar_item) AS t(akun_beban text,akun_lawan text,jumlah bigint)
     ), gabung AS (
-        SELECT akun_beban AS akun, sum(jumlah) AS debit, 0::numeric AS kredit FROM item_buku GROUP BY akun_beban
+        SELECT i.akun_beban AS akun, sum(i.jumlah) AS debit, 0::numeric AS kredit FROM item_buku i GROUP BY i.akun_beban
         UNION ALL
-        SELECT akun_lawan AS akun, 0::numeric AS debit, sum(jumlah) AS kredit FROM item_buku GROUP BY akun_lawan
+        SELECT i.akun_lawan AS akun, 0::numeric AS debit, sum(i.jumlah) AS kredit FROM item_buku i GROUP BY i.akun_lawan
     )
     SELECT jsonb_agg(jsonb_build_object('akun',x.akun,'debit',x.debit,'kredit',x.kredit)
                      ORDER BY (x.debit=0),x.akun) INTO baris_buku FROM gabung x;
