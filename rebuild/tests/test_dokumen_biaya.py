@@ -99,7 +99,6 @@ class DokumenBiayaTests(unittest.TestCase):
             dokumen(item(UUID(int=99))),
             dokumen(item(akun_kas='9900')),
             dokumen(item(pembilang='1')),
-            dokumen(item(tag=['UJI', 'uji'])),
             dokumen(item(mode_pajak='tanpa_pajak', versi_pajak=str(PAJAK))),
             dokumen(item(mode_pajak='termasuk', versi_pajak=str(UUID(int=99)))),
             dokumen(item(mode_pajak='termasuk', versi_pajak=str(PAJAK)), tanggal='2026-02-01'),
@@ -117,6 +116,29 @@ class DokumenBiayaTests(unittest.TestCase):
         self.assertEqual((result.total, result.items[0].ppn), (6, 1))
         with self.assertRaisesRegex(DokumenTidakValid, 'batas nilai'):
             pratinjau(dokumen(item(jumlah='1000000000000'), item(jumlah='1')), sumber())
+
+    def test_same_tax_version_can_be_input_tax_or_expense_on_different_items(self):
+        first = item(mode_pajak='belum_termasuk', versi_pajak=str(PAJAK), kredit_ppn='masukan')
+        second = item(SUPPLIER, mode_bayar='terutang', akun_kas='', jatuh_tempo='2026-01-21',
+                      mode_pajak='termasuk', jumlah='111000', versi_pajak=str(PAJAK), kredit_ppn='beban')
+        result = pratinjau(dokumen(first, second), sumber())
+        self.assertEqual((result.total, result.dibayar, result.terutang), (22200000,11100000,11100000))
+        self.assertEqual(journal(result), [('1140',1100000,0),('5600',21100000,0),
+                                          ('1110',0,11100000),('2110',0,11100000)])
+
+    def test_taxed_review_requires_proof_and_positive_net_like_posting(self):
+        taxed = item(mode_pajak='belum_termasuk', versi_pajak=str(PAJAK), kredit_ppn='masukan')
+        with self.assertRaisesRegex(DokumenTidakValid, 'referensi bukti'):
+            pratinjau(dokumen(taxed, referensi=''), sumber())
+        ref = sumber()
+        ref = ReferensiBiaya(ref.penerima, ref.akun_beban, ref.akun_kas, ref.akun_utang, ref.akun_pajak,
+            {PAJAK: PPNPembelian(date(2026,1,1),None,Fraction(1),'1140',True)})
+        with self.assertRaisesRegex(DokumenTidakValid, 'minimal satu sen'):
+            pratinjau(dokumen(item(mode_pajak='termasuk',jumlah='0.01',versi_pajak=str(PAJAK))),ref)
+
+    def test_existing_duplicate_tags_remain_readable_like_the_canonical_writer(self):
+        result = pratinjau(dokumen(item(tag=['A','a'])), sumber())
+        self.assertEqual(result.items[0].tag, ('A','a'))
 
     def test_browser_fields_keep_per_item_values_and_escape(self):
         rows = [item(uraian='Angkut <contoh>'), item(MAKAN, akun_kas='1130', tag=['shift malam', 'makan'])]
