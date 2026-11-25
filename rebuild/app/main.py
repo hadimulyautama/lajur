@@ -57,6 +57,8 @@ def health():
         with psycopg.connect(host=config.host, dbname=config.nama, user=config.pengguna,
                              password=config.sandi, sslmode='verify-full', sslrootcert=config.ca,
                              connect_timeout=3) as connection:
+            if faktur_jasa_web.ppn_configured() and (not faktur_jasa_web.ppn_enabled() or not faktur_jasa_web.ppn_ready(connection)):
+                raise ValueError('PPN Faktur Jasa belum siap.')
             if faktur_jasa_web.configured() and (not faktur_jasa_web.enabled() or not faktur_jasa_web.ready(connection)):
                 raise ValueError('Faktur Jasa belum siap.')
             if koreksi_item_gate.enabled() and (not dokumen_biaya_gate.enabled() or not koreksi_item_gate.ready(connection)):
