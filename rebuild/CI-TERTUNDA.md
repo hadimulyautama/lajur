@@ -100,3 +100,8 @@ Status rilis: **TAHAN**. Full suite tidak dipicu tanpa perintah run yang eksplis
 
 
 Penutupan reviewer: QA membaca source+log penolakan pemilik dan mengonfirmasi status/digest/finally, tanpa mengklaim menjalankannya sendiri. Reviewer akuntansi menutup gap draf lama, cutoff AP, periode/master berubah serta replay; tidak ada blocker akuntansi tersisa pada irisan ini. Putusan tersebut tidak mencakup koreksi dokumen posted, full CI atau hosted.
+
+
+## Antrean lokal Detail → Duplikat
+
+Cabang `fitur/duplikat-biaya-nov25` dibuat dari `f1a9d1d`, tanpa mengubah pointer kandidat Simpan Biaya. Tidak ada push, full CI, akses tulis main atau deploy. Uji pemilik terarah:6 unit baru+13 domain/form+5 direct-state PASS dan preflight PostgreSQL GET/pratinjau/Tambah tanpa tulis bisnis (`evidence/duplicate-targeted-pg.log`). QA browser untuk Duplikat masih menunggu commit kandidat. Definisi workflow manual lokal hanya ditambah tes baru; tidak dijalankan. Gerbang dan status rilis tetap TAHAN.

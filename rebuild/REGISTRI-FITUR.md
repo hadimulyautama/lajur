@@ -139,3 +139,14 @@ Pemetaan data berikut memperjelas komponen pada baris Biaya yang sama, bukan ran
 | Riwayat transaksi/pembayaran dan jurnal | UUID dokumen→item→pembayaran/jurnal, jejak audit append-only | Relasi target tersedia; ID/relasi sumber belum dianggap tersedia hanya karena tombolnya terlihat. Edit posted memerlukan pembalik/pengganti, bukan overwrite. |
 
 Skema rebuild belum menyimpan provenance `(perusahaan, sumber, perusahaan_sumber, jenis_entitas, id_eksternal)` untuk impor. Kunci request runtime dan nomor dokumen bukan penggantinya. Pemetaan eksternal, versi sumber, hash/batch serta rekonsiliasi cutoff tetap gerbang sebelum migrasi histori; belum ada impor, ekspor massal, atau cutover.
+
+
+### Detail → Duplikat — kandidat lokal terpisah
+
+Baseline beku Simpan Biaya `f1a9d1d655c46b85c84c872b6dbfd98bf24e9dfa`; cabang berikutnya `fitur/duplikat-biaya-nov25`. Detail posted memuat aksi **Duplikat biaya**, sedangkan draf memuat **Duplikat versi tersimpan** di luar formulir. Aksi GET membuka input baru dengan UUID/kunci baru, revisi nol dan nomor kosong. Nilai item berasal dari JSON input asli, bukan bruto hasil PPN atau sisa pembayaran. Mode bayar dan pilihan PPN hanya usulan yang divalidasi ulang; tanggal awal hari ini WIB, referensi bukti/rekening/jatuh tempo kosong. Membuka, mengatur isian, pratinjau, Batal dan kembali tidak menulis data bisnis.
+
+Banner memperlihatkan rujukan sumber saat ini serta status belum disimpan. Perubahan pada sumber tidak menyinkronkan isian salinan. Rujukan ini hanya konteks UI selama formulir; tidak ada klaim lineage permanen setelah simpan. Nomor, jurnal, pembayaran dan status sumber tidak ikut. Simpan eksplisit menggunakan writer baru yang sama seperti kandidat Simpan Biaya, bukan mengubah sumber.
+
+Preflight pemilik: 6 unit Duplikat,13 domain/form dan5 direct-state PASS; PostgreSQL sintetis memverifikasi detail→Duplikat, identitas baru, nominal mentah, reset field, pratinjau Rp422.000 dan Tambah tanpa mengubah sembilan hash tabel bisnis. Bukti `evidence/duplicate-targeted-pg.log`. Review backend dan frontend source sesuai setelah guard principal/sesi saat render dan label revisi sumber diperjelas. QA browser independen berikutnya; belum tersedia di Beta, belum push/deploy/full CI.
+
+**Ubah posted masih desain, bukan fitur tersedia.** Keputusan akuntansi tahap awal: hanya seluruh item terutang, tanpa riwayat alokasi pembayaran termasuk pembayaran yang telah dibalik. Tunai/campuran/sebagian/lunas diblok. Perubahan harus memakai pembalik GL asli dan pengganti atomik, alasan, lineage, periode sah dan laporan cutoff. Oracle A111k/B111k dengan bayar30k padaA lalu usulan A20k/B111k wajib ditolak per item; jumlah gabungan tidak dapat menutupi kurang bayarA. Detail teknis nomor/tanggal dan migrasi belum diimplementasikan.

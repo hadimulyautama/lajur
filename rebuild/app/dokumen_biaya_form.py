@@ -19,7 +19,7 @@ def baca_form(body: bytes):
         raise DokumenTidakValid('Formulir biaya terlalu besar.')
     try:
         pairs = parse_qsl(body.decode('ascii'), keep_blank_values=True, strict_parsing=True,
-                          errors='strict', max_num_fields=MAX_ITEM * len(FIELDS | OPTIONAL_FIELDS) + 10)
+                          errors='strict', max_num_fields=MAX_ITEM * len(FIELDS | OPTIONAL_FIELDS) + 11)
     except (ValueError, UnicodeError):
         raise DokumenTidakValid('Format formulir biaya tidak valid.') from None
     if len({key for key, _ in pairs}) != len(pairs):
@@ -28,7 +28,7 @@ def baca_form(body: bytes):
     for key, value in pairs:
         if key in DOC_FIELDS:
             values[key] = value
-        elif key in CONTEXT_FIELDS or key in ('aksi', 'q', 'ui_pembayaran'):
+        elif key in CONTEXT_FIELDS or key in ('aksi', 'q', 'ui_pembayaran', 'salinan_dari'):
             context[key] = value
         else:
             matched = ROW_FIELD.fullmatch(key)

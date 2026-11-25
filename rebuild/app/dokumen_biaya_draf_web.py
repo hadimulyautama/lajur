@@ -13,6 +13,7 @@ from fastapi.responses import RedirectResponse, JSONResponse
 from . import biaya_terutang, dokumen_biaya_laporan, dokumen_biaya_preview, kas_bank, koreksi_item_gate, web
 from .dokumen_biaya import DokumenTidakValid
 from .dokumen_biaya_form import FORM_BEHAVIOR, MAX_BODY, ROW_ACTION, baca_form, form_workspace, susun_item, pembayaran_ui, susun_pembayaran
+from . import dokumen_biaya_duplikat as duplikat
 from .dokumen_biaya_langsung import simpan_dan_posting
 from .jurnal import JurnalTidakValid, nilai_minor
 
@@ -114,7 +115,7 @@ def _hidden(key, value):
     return f'<input type="hidden" name="{key}" value="{escape(str(value), quote=True)}">'
 
 
-def _ui(request, session, ident, revision, key, values, choices=None, *, focus=None, error='', q='', preview='', payment_ui=None):
+def _ui(request, session, ident, revision, key, values, choices=None, *, focus=None, error='', q='', preview='', payment_ui=None, source=None, source_notice=''):
     enabled = choices is not None
     preview, detail_marker, detail_content = preview.partition('<details>')
     preview_details = detail_marker + detail_content
@@ -124,11 +125,13 @@ def _ui(request, session, ident, revision, key, values, choices=None, *, focus=N
             '.biaya-editor .biaya-item{border:1px solid #ccdcd3;border-radius:12px;margin:10px 0;padding:10px 14px 14px}'
             '.biaya-item-actions{display:flex;gap:8px;flex-wrap:wrap}.biaya-item-actions button{background:#eef5ef;color:#22513e}'
             '.biaya-editor legend{font-weight:700}</style>'
-            '<p><a href="/biaya">Kembali ke Biaya</a></p>'
-            '<p class="subtitle">Isi biaya, periksa ringkasannya, lalu simpan sekali untuk mencatat pembukuan.</p>' + alert
+            + duplikat.actions(ident if enabled and revision else None,draft=True)
+            + source_notice
+            + '<p class="subtitle">Isi biaya, periksa ringkasannya, lalu simpan sekali untuk mencatat pembukuan.</p>' + alert
             + f'<form class="biaya-editor" method="post" action="{URL}/{ident}">'
             + web._hidden(request.cookies.get('lajur_csrf','')) + web._company_hidden(session)
             + _hidden('request_key',key) + _hidden('revisi',revision)
+            + (_hidden('salinan_dari',source) if source else '')
             + _hidden('ui_pembayaran',json.dumps(payment_ui,ensure_ascii=True,separators=(',',':')))
             + ('<fieldset class="biaya-form-fields">' if enabled else '<fieldset class="biaya-form-fields" disabled>')
             + '<button type="submit" name="aksi" value="periksa" hidden formnovalidate tabindex="-1">Periksa isian</button>'
@@ -223,6 +226,23 @@ def buka(request: Request, ident: UUID, baru: str = ''):
     return web._stream_page('Biaya multibaris', session, request, load, default_markup)
 
 
+@router.get(URL + '/{ident}/duplikat')
+def duplikat_form(request: Request, ident: UUID):
+    session = _ref(request)
+    target, key = uuid4(), uuid4()
+    defaults = dict(nomor='',tanggal=biaya_terutang.hari_ini().isoformat(),referensi='',items=[{}])
+    def load():
+        with web._principal(session,read_snapshot=True) as conn:
+            row = _draft(conn,ident)
+            if row is None:
+                return '<section class="panel" role="alert"><p>Dokumen sumber tidak tersedia di perusahaan aktif.</p><a href="/biaya">Kembali ke Biaya</a></section>'
+            values = duplikat.salin_isian(row,biaya_terutang.hari_ini())
+            choices = _choices(conn,values,'')
+        return _ui(request,session,target,0,key,values,choices,source=ident,source_notice=duplikat.notice(row,ident))
+    return web._stream_page('Duplikat Biaya',session,request,load,
+        _ui(request,session,target,0,key,defaults))
+
+
 async def _body(request):
     if request.headers.get('content-type','').partition(';')[0].lower().strip()!='application/x-www-form-urlencoded':
         raise HTTPException(415, 'Format formulir tidak didukung.')
@@ -271,6 +291,7 @@ def _ubah(request, ident, values, context):
     action = context.get('aksi','')
     focus, note, status = None, '', 200
     payment_ui = pembayaran_ui(context.get('ui_pembayaran'),values['items'])
+    source = duplikat.sumber_id(context.get('salinan_dari'))
     if action=='simpan_langsung':
         try:
             day = date.fromisoformat(values['tanggal'])
@@ -307,8 +328,11 @@ def _ubah(request, ident, values, context):
     elif action in ('', 'periksa'):
         note = 'Periksa semua item sebelum menyimpan. Belum ada perubahan pada pembukuan.'
     preview = ''
+    source_notice = ''
     with web._principal(session,read_snapshot=True) as conn:
         choices = _choices(conn,values,q)
+        if source:
+            source_notice = duplikat.notice(_draft(conn,source),source)
         if action == 'periksa':
             try:
                 result, labels = dokumen_biaya_preview.hitung(conn, values)
@@ -316,8 +340,13 @@ def _ubah(request, ident, values, context):
                 note = 'Perhitungan selesai. Isian belum disimpan dan belum diposting.'
             except (ValueError, DokumenTidakValid) as exc:
                 note, status = 'Pratinjau belum tersedia. ' + str(exc), 422
+    if source:
+        with web._principal(session):
+            pass
+        if _ref(request)[:2] != session[:2]:
+            raise HTTPException(409,'Perusahaan telah berubah. Buka kembali Biaya.')
     response = web._page('Biaya multibaris',_ui(request,session,ident,revision,key,values,choices,
-                                                     focus=focus,error=note,q=q,preview=preview,payment_ui=payment_ui),session)
+                                                     focus=focus,error=note,q=q,preview=preview,payment_ui=payment_ui,source=source,source_notice=source_notice),session)
     response.status_code = status
     return response
 
@@ -419,7 +448,7 @@ def _posted(row, ident, items, history):
                    if len(history)>100 else '') + '</section>') if payments else ''
     total = sum(item[6] for item in items)
     remaining = sum(item[8] for item in items if item[7]=='terutang')
-    return (dokumen_biaya_preview.STYLES+f'<p><a href="/biaya">Kembali ke Biaya</a></p><section class="panel expense-review"><h2>{escape(row[0])}</h2><p>Sudah diposting untuk {row[1].isoformat()}.</p>'
+    return (dokumen_biaya_preview.STYLES+duplikat.actions(ident)+f'<section class="panel expense-review"><h2>{escape(row[0])}</h2><p>Sudah diposting untuk {row[1].isoformat()}.</p>'
             f'<p>Referensi: {escape(row[2] or "—")}</p><p><strong>Total {kas_bank.rupiah(total)}</strong> · Sisa utang tercatat {kas_bank.rupiah(remaining)}</p>'
             '<p class="muted">Sisa mencakup seluruh pembayaran dan pembalik yang tercatat, termasuk yang bertanggal kemudian. Gunakan laporan untuk saldo pada tanggal tertentu.</p>'
             f'<p><a href="/jurnal/{row[5]}">Lihat jurnal</a> · '

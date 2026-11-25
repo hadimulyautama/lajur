@@ -11,7 +11,7 @@ import sys
 
 RULES=(
     (('rebuild/app/faktur_jasa*.py','rebuild/tests/*faktur*.py','rebuild/migrations/*faktur*.sql'),('test_faktur_preview.py',)),
-    (('rebuild/app/dokumen_biaya*.py','rebuild/tests/*dokumen_biaya*.py','rebuild/tests/biaya_review_pg.py'),('test_dokumen_biaya*.py','test_biaya_review_stream.py','test_biaya_langsung.py')),
+    (('rebuild/app/dokumen_biaya*.py','rebuild/tests/*dokumen_biaya*.py','rebuild/tests/biaya_review_pg.py'),('test_dokumen_biaya*.py','test_biaya_review_stream.py','test_biaya_langsung.py','test_biaya_duplikat.py')),
     (('rebuild/app/pemulihan_web.py','rebuild/app/web.py','rebuild/app/main.py','rebuild/tests/*pemulihan*.py'),('test_pemulihan.py','test_shell_stream.py','test_kas_bank.py')),
     (('rebuild/app/biaya_terutang*.py','rebuild/tests/test_biaya_terutang*.py'),('test_biaya_terutang*.py',)),
     (('rebuild/app/kontak*.py','rebuild/tests/test_kontak*.py'),('test_kontak*.py',)),
