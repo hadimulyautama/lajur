@@ -75,7 +75,8 @@ with settings(),patch.dict(os.environ,{'LAJUR_DOKUMEN_BIAYA_ENABLED':'1','LAJUR_
                 page.get_by_label('Kata sandi',exact=True).fill('synthetic-only-login-a-444')
                 page.get_by_role('button',name='Masuk ke Lajur',exact=True).press('Enter')
                 page.wait_for_url(kontak_pg.origin+'/draf')
-                page.get_by_role('link',name='Biaya',exact=True).press('Enter')
+                with page.expect_navigation(wait_until='load'):
+                    page.get_by_role('link',name='Biaya',exact=True).press('Enter')
                 page.locator('#loading-state').wait_for(state='hidden')
                 assert page.locator('nav a[aria-current="page"]').count()==1
                 assert page.locator('nav a[aria-current="page"]').inner_text()=='Biaya'
