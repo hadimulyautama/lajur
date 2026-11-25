@@ -96,10 +96,12 @@ def _comparison(conn,ident,result,labels,*,check_cash=False,immediate=False):
     if has_history:
         measures.extend([('Pembayaran tercatat',paid_before,paid_before),('Sisa utang',old_ap-paid_before,result.terutang-paid_before)])
     if any(x[7]=='langsung' for x in items):measures.append(('Dibayar langsung (bruto)',sum(x[6] for x in items if x[7]=='langsung'),result.dibayar))
-    cards=''
+    cards='';details=''
     for label,before,after in measures:
         delta=after-before
-        cards+='<div class="edit-measure"><h3>'+label+'</h3><dl><div><dt>Sebelum</dt><dd>'+kas_bank.rupiah(before)+'</dd></div><div><dt>Sesudah</dt><dd>'+kas_bank.rupiah(after)+'</dd></div><div><dt>Selisih</dt><dd>'+('+' if delta>0 else '')+kas_bank.rupiah(delta)+'</dd></div></dl></div>'
+        card='<div class="edit-measure"><h3>'+label+'</h3><dl><div><dt>Sebelum</dt><dd>'+kas_bank.rupiah(before)+'</dd></div><div><dt>Sesudah</dt><dd>'+kas_bank.rupiah(after)+'</dd></div><div><dt>Selisih</dt><dd>'+('+' if delta>0 else '')+kas_bank.rupiah(delta)+'</dd></div></dl></div>'
+        if label in ('Nilai sebelum PPN','PPN Masukan','Beban di jurnal'):details+=card
+        else:cards+=card
     old_gl=conn.execute('''SELECT b.akun,sum(b.debit),sum(b.kredit) FROM lajur.posting_dokumen_biaya p
         JOIN lajur.baris_jurnal b ON (b.perusahaan_id,b.jurnal_id)=(p.perusahaan_id,p.jurnal_id)
         WHERE p.id=%s GROUP BY b.akun''',(ident,)).fetchall()
@@ -116,7 +118,7 @@ def _comparison(conn,ident,result,labels,*,check_cash=False,immediate=False):
     for code in sorted(before_gl.keys()|after_gl.keys()):
         before,after=before_gl.get(code,(0,0)),after_gl.get(code,(0,0))
         if before==after:continue
-        movements+='<li><strong>'+escape(labels.get(code,code))+'</strong><br>Asal: D '+kas_bank.rupiah(before[0])+' / K '+kas_bank.rupiah(before[1])+'<br>Pengganti: D '+kas_bank.rupiah(after[0])+' / K '+kas_bank.rupiah(after[1])+'</li>'
+        movements+='<li><strong class="account-change-label">'+escape(labels.get(code,code))+'</strong>Asal: D '+kas_bank.rupiah(before[0])+' / K '+kas_bank.rupiah(before[1])+'<br>Pengganti: D '+kas_bank.rupiah(after[0])+' / K '+kas_bank.rupiah(after[1])+'</li>'
     old_people=partial.execute(conn,'''SELECT penerima_id,nama_penerima,akun_lawan,sum(jumlah) FROM lajur.item_dokumen_biaya
         WHERE dokumen_id=%s AND mode_bayar=%s GROUP BY penerima_id,nama_penerima,akun_lawan''',(ident,'langsung' if immediate else 'terutang')).fetchall()
     before_people={(str(pid),account):(name,total) for pid,name,account,total in old_people}
@@ -140,7 +142,7 @@ def _comparison(conn,ident,result,labels,*,check_cash=False,immediate=False):
             banks+='<div class="edit-measure"><h4>'+escape(labels.get(code,code))+'</h4><dl><div><dt>Debit asal</dt><dd>'+kas_bank.rupiah(before[0])+'</dd></div><div><dt>Kredit asal</dt><dd>'+kas_bank.rupiah(before[1])+'</dd></div><div><dt>Debit pengganti</dt><dd>'+kas_bank.rupiah(after[0])+'</dd></div><div><dt>Kredit pengganti</dt><dd>'+kas_bank.rupiah(after[1])+'</dd></div><div><dt>Perubahan saldo buku</dt><dd>'+('+' if delta>0 else '')+kas_bank.rupiah(delta)+'</dd></div></dl></div>'
         changes='<section aria-label="Dampak saldo kas dan bank"><h3>Dampak kas dan bank</h3>'+banks+'</section>'+changes
     changes+='<p>Tinjau juga uraian, pajak, tag dan jatuh tempo setiap item pada isian.</p>'
-    return '<div class="edit-comparison">'+cards+'</div><p>Jumlah item: '+str(len(items))+' → '+str(len(result.items))+'</p>'+changes+'<details><summary>Rincian pengganti dan jurnal</summary>'+preview.ringkasan(result,labels,correction=True,immediate_correction=immediate)+'</details>'
+    return '<style>.account-change-label{display:block;min-inline-size:0;max-inline-size:100%;white-space:normal;overflow-wrap:anywhere}</style><div class="edit-comparison">'+cards+'</div><details><summary>Rincian perhitungan</summary>'+details+'</details><p>Jumlah item: '+str(len(items))+' → '+str(len(result.items))+'</p>'+changes+'<details><summary>Rincian pengganti dan jurnal</summary>'+preview.ringkasan(result,labels,correction=True,immediate_correction=immediate)+'</details>'
 
 
 def _blocked(meta):

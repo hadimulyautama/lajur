@@ -142,7 +142,7 @@ def rincian_item(index, row, pilihan, *, count, focus, scope='form', payable_onl
     tags = ', '.join(row.get('tag', ()))
     keypad = ('<div class="biaya-item-actions">'
               + (f'<button type="submit" name="aksi" value="salin:{index}" formnovalidate>Salin pilihan item {index}</button>' if count < MAX_ITEM and index>retained_count else '')
-              + (f'<button type="submit" name="aksi" value="hapus:{index}" formnovalidate>Hapus item {index}</button>' if count > 1 and index>retained_count else '')
+              + (f'<button class="biaya-item-delete" style="color:#9b2929;background:#fff3f1;border:1px solid #be6660" type="submit" name="aksi" value="hapus:{index}" formnovalidate>Hapus item {index}</button>' if count > 1 and index>retained_count else '')
               + '</div>')
     fixed_recipient=cash_lock or paid_lock
     if fixed_recipient:
