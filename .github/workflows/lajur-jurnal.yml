@@ -30,7 +30,9 @@ jobs:
           python3 -B rebuild/tests/test_stage_config.py
           python3 -B rebuild/tests/test_orchestrate_release.py
       - name: Verify streamed workspace shell
-        run: '"$RUNNER_TEMP/lajur-ci/bin/python" -B rebuild/tests/test_shell_stream.py'
+        run: |
+          "$RUNNER_TEMP/lajur-ci/bin/python" -B rebuild/tests/test_shell_stream.py
+          "$RUNNER_TEMP/lajur-ci/bin/python" -B rebuild/tests/test_pemulihan.py
       - name: Verify cash view and release flag
         run: '"$RUNNER_TEMP/lajur-ci/bin/python" -B rebuild/tests/test_kas_bank.py'
       - name: Verify multi-item expense form and accounting preview
@@ -148,6 +150,7 @@ jobs:
           done
           "$RUNNER_TEMP/lajur-ci/bin/python" -B rebuild/tests/ppn_faktur_jasa_pg.py
           "$RUNNER_TEMP/lajur-ci/bin/python" -B rebuild/tests/biaya_review_pg.py
+          "$RUNNER_TEMP/lajur-ci/bin/python" -B rebuild/tests/pemulihan_pg.py
           db pg_dump -w -U postgres -Fc -d postgres > "$RUNNER_TEMP/expense-fixture.dump"
           db createdb -U postgres -T template0 expense_fixture_restore
           db pg_restore -w -U postgres --exit-on-error --single-transaction -d expense_fixture_restore < "$RUNNER_TEMP/expense-fixture.dump"

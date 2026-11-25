@@ -16,6 +16,32 @@ from . import db, sandi
 from .jurnal import JurnalTidakValid, validasi_baris
 
 router = APIRouter()
+TABLE_SCRIPT = """<script>(()=>{
+  const update=()=>document.querySelectorAll('.table-wrap').forEach(wrap=>{
+    if(!wrap.hasAttribute('tabindex'))wrap.setAttribute('tabindex','0');
+    if(!wrap.hasAttribute('role'))wrap.setAttribute('role','region');
+    if(!wrap.hasAttribute('aria-label'))wrap.setAttribute('aria-label',wrap.querySelector('caption')?.textContent||'Tabel data');
+    let note=wrap.previousElementSibling;
+    if(!note?.classList.contains('table-hint')){
+      note=document.createElement('p');note.className='table-hint';note.textContent='Geser tabel ke samping untuk melihat seluruh kolom. Fokuskan tabel untuk menggulir dengan keyboard.';wrap.before(note);
+    }
+    note.hidden=wrap.scrollWidth<=wrap.clientWidth;
+  });
+  update();let pending=false;
+  addEventListener('resize',()=>{if(!pending){pending=true;requestAnimationFrame(()=>{pending=false;update();});}});
+  document.addEventListener('toggle',update,true);
+})();</script>"""
+
+NAVIGATION_SCRIPT = """<script>(()=>{
+  let path=location.pathname;
+  if(path.startsWith('/biaya-terutang')||path==='/kas-bank/biaya')path='/biaya';
+  if(path.startsWith('/jurnal/'))path='/buku-besar';
+  const links=[...document.querySelectorAll('nav a[href]')];
+  const active=links.filter(a=>path===a.getAttribute('href')||path.startsWith(a.getAttribute('href')+'/'))
+    .sort((a,b)=>b.getAttribute('href').length-a.getAttribute('href').length)[0];
+  if(active)active.setAttribute('aria-current','page');
+})();</script>"""
+
 _DUMMY = 'pbkdf2_sha256$310000$00000000000000000000000000000000$0000000000000000000000000000000000000000000000000000000000000000'
 
 
@@ -81,8 +107,8 @@ def _page(title, content, session):
         '.brand{font-size:22px;font-weight:750;letter-spacing:-.04em;padding:0 12px 24px}'
         '.nav-title{font-size:11px;text-transform:uppercase;letter-spacing:.12em;color:#b8d1c3;margin:16px 12px 4px}'
         'nav a,nav .unavailable{display:block;border-radius:9px;padding:10px 12px;color:#ecf5ee;text-decoration:none}'
-        'nav a:hover,nav a:focus-visible{background:#285746}.unavailable{opacity:.75;font-size:13px}'
-        '.workspace{min-width:0}.topbar{background:#fff;border-bottom:1px solid #e0e9e1;padding:19px 36px;display:flex;align-items:center;gap:14px;flex-wrap:wrap}'
+        'nav a:hover,nav a:focus-visible,nav a[aria-current=page]{background:#285746}nav a[aria-current=page]{box-shadow:inset 3px 0 #b8d9c5;font-weight:750}.unavailable{opacity:.75;font-size:13px}'
+        '.table-hint{font-size:13px;color:#526457;margin:8px 0}.table-hint[hidden]{display:none}.workspace{min-width:0}.topbar{background:#fff;border-bottom:1px solid #e0e9e1;padding:19px 36px;display:flex;align-items:center;gap:14px;flex-wrap:wrap}'
         '.company{font-weight:700;color:#213d31}.switch{font-size:13px;color:#245b44;text-decoration:underline}'
         '.badge{margin-left:auto;border-radius:999px;padding:4px 10px;background:#edf5ed;color:#315e43;font-size:12px;font-weight:650}'
         'main{max-width:1180px;margin:0 auto;padding:38px 36px 70px}h1{margin:0 0 7px;font-size:30px;letter-spacing:-.04em;line-height:1.2;color:#183a2e}'
@@ -97,8 +123,8 @@ def _page(title, content, session):
         '@media(max-width:760px){.app{display:block}nav{padding:18px 18px 12px;display:flex;flex-direction:row;align-items:center;flex-wrap:wrap;gap:4px}.brand{padding:0 10px 0 0}.nav-title{display:none}nav a,nav .unavailable{padding:8px;font-size:13px}'
         '.topbar{padding:15px 20px}.badge{margin-left:0}main{padding:28px 18px 50px}.panel{padding:19px}.form-grid{display:block}h1{font-size:26px}}'
         '</style></head><body><div class="app"><nav aria-label="Navigasi utama"><div class="brand">Lajur</div><span class="nav-title">Pembukuan</span>'
-        '<a href="/draf">Draf Jurnal</a>'+sales_nav+expense_nav+ledger_nav+contact_nav+product_nav+tax_nav+'</nav><div class="workspace"><header class="topbar"><span class="company">'+company_name+'</span>'+switch+
-        '<span class="badge">Data contoh</span></header><main><h1>'+escape(title)+'</h1>'+content+'</main></div></div></body></html>',
+        '<a href="/draf">Draf Jurnal</a>'+sales_nav+expense_nav+ledger_nav+contact_nav+product_nav+tax_nav+'</nav>'+NAVIGATION_SCRIPT+'<div class="workspace"><header class="topbar"><span class="company">'+company_name+'</span>'+switch+
+        '<a href="/keluar">Keluar</a><span class="badge">Data contoh</span></header><main><h1>'+escape(title)+'</h1>'+content+'</main></div></div>'+TABLE_SCRIPT+'</body></html>',
         headers={'Cache-Control':'no-store','X-Content-Type-Options':'nosniff','Referrer-Policy':'same-origin'})
 
 
@@ -175,6 +201,10 @@ def _principal(session, *, read_snapshot=False):
 
 @router.get('/login', response_class=HTMLResponse)
 def login_form():
+    return _login_page()
+
+
+def _login_page(error='', *, email='', status=200):
     token = _login_token()
     response = HTMLResponse(
         '<!doctype html><html lang="id"><head><meta charset="utf-8">'
@@ -215,19 +245,42 @@ def login_form():
         '<span class="eyebrow">Selamat datang di Lajur</span><h2>Keuangan lebih tertata, langkah lebih tenang.</h2>'
         '<p>Kelola pencatatan dan pantau aktivitas keuangan perusahaan dalam satu ruang kerja.</p></section>'
         '<section class="card" aria-labelledby="login-heading"><h1 id="login-heading">Masuk</h1>'
-        '<p class="lead">Masukkan email dan kata sandi akun Anda.</p><form method="post">'+_hidden(token)+
-        '<div class="field"><label for="email">Email</label><input id="email" name="email" type="email" autocomplete="username" required></div>'
+        '<p class="lead">Masukkan email dan kata sandi akun Anda.</p>'
+        + (f'<p role="alert" tabindex="-1" autofocus style="color:#7b351b">{escape(error)}</p>' if error else '')
+        + '<form method="post" action="/login">'+_hidden(token)+
+        f'<div class="field"><label for="email">Email</label><input id="email" name="email" type="email" autocomplete="username" maxlength="254" value="{escape(email,quote=True)}" required></div>'
         '<div class="field"><label for="password">Kata sandi</label><input id="password" name="password" type="password" autocomplete="current-password" required></div>'
         '<button type="submit">Masuk ke Lajur</button></form>'
         '<p class="note">Gunakan akun yang telah diberikan kepada Anda.</p></section></main>'
         '<footer class="footer">Lajur · Data contoh</footer></body></html>',
-        headers={'Cache-Control':'no-store','X-Content-Type-Options':'nosniff','Referrer-Policy':'same-origin'})
+        status_code=status, headers={'Cache-Control':'no-store','X-Content-Type-Options':'nosniff','Referrer-Policy':'same-origin'})
     response.set_cookie('lajur_login_csrf', token, secure=True, httponly=True, samesite='strict', max_age=600)
     return response
 
 
 @router.post('/login')
-def login(request: Request, email: str = Form(...), password: str = Form(...), csrf: str = Form(...)):
+async def login_submit(request: Request):
+    # Bound actual bytes before URL decoding or password verification, including chunked requests.
+    from urllib.parse import parse_qsl
+    from starlette.concurrency import run_in_threadpool
+    if request.headers.get('content-type','').partition(';')[0].strip().lower()!='application/x-www-form-urlencoded':
+        raise HTTPException(415,'Format formulir tidak didukung.')
+    body=bytearray()
+    async for chunk in request.stream():
+        if len(body)+len(chunk)>16384:
+            raise HTTPException(413,'Formulir terlalu besar.')
+        body.extend(chunk)
+    try:
+        pairs=parse_qsl(body.decode('ascii'),keep_blank_values=True,strict_parsing=True,errors='strict',max_num_fields=3)
+        data=dict(pairs)
+        if len(pairs)!=3 or set(data)!={'email','password','csrf'} or any(not value or '\x00' in value for value in data.values()):
+            raise ValueError
+    except (ValueError,UnicodeError):
+        raise HTTPException(422,'Formulir masuk tidak valid.') from None
+    return await run_in_threadpool(login,request,data['email'],data['password'],data['csrf'])
+
+
+def login(request: Request, email: str, password: str, csrf: str):
     _login_csrf(request, csrf)
     normalized = email.strip().lower()
     if len(normalized) > 254: raise HTTPException(401, 'Email atau kata sandi tidak cocok.')
@@ -242,7 +295,7 @@ def login(request: Request, email: str = Form(...), password: str = Form(...), c
         if existing is not None or count < 10000:
             attempts = connection.execute('INSERT INTO lajur.percobaan_login(email_hash,jumlah,sejak) VALUES (%s,1,now()) ON CONFLICT(email_hash) DO UPDATE SET jumlah=lajur.percobaan_login.jumlah+1 RETURNING jumlah', (email_hash,)).fetchone()[0]
             row = connection.execute('SELECT id,sandi_hash FROM lajur.pengguna WHERE lower(email)=lower(%s) AND aktif', (normalized,)).fetchone()
-            accepted = sandi.cocok(password, row[1] if row else _DUMMY) and row is not None and attempts <= 5
+            accepted = attempts <= 5 and sandi.cocok(password, row[1] if row else _DUMMY) and row is not None
             if accepted:
                 token, csrf_token = secrets.token_urlsafe(32), secrets.token_urlsafe(32)
                 eligible = connection.execute("SELECT c.id FROM lajur.perusahaan c JOIN lajur.keanggotaan m ON m.perusahaan_id=c.id JOIN lajur.prinsipal p ON (p.pengguna_id,p.perusahaan_id)=(m.pengguna_id,m.perusahaan_id) WHERE m.pengguna_id=%s AND m.aktif AND c.aktif AND m.peran='admin' ORDER BY c.id LIMIT 2", (row[0],)).fetchall()
@@ -250,7 +303,11 @@ def login(request: Request, email: str = Form(...), password: str = Form(...), c
                 connection.execute('INSERT INTO lajur.sesi(id_hash,pengguna_id,perusahaan_id,csrf_hash,berakhir_pada) VALUES (%s,%s,%s,%s,%s)',
                                    (_hash(token),row[0],selected_company,_hash(csrf_token),datetime.now(timezone.utc)+timedelta(hours=8)))
                 connection.execute('DELETE FROM lajur.percobaan_login WHERE email_hash=%s', (email_hash,))
-    if not accepted: raise HTTPException(401, 'Email atau kata sandi tidak cocok.')
+    if not accepted:
+        from .pemulihan_web import wants_html
+        if wants_html(request):
+            return _login_page('Email atau kata sandi tidak cocok. Periksa isian dan coba lagi.', email=normalized, status=401)
+        raise HTTPException(401, 'Email atau kata sandi tidak cocok.')
     response = RedirectResponse('/draf' if selected_company is not None else '/perusahaan', status_code=303)
     response.set_cookie('lajur_session',token,secure=True,httponly=True,samesite='strict',max_age=28800)
     response.set_cookie('lajur_csrf',csrf_token,secure=True,httponly=True,samesite='strict',max_age=28800)
@@ -316,6 +373,16 @@ def select_company(request: Request, company: UUID = Form(...), csrf: str = Form
         row = connection.execute('UPDATE lajur.sesi SET perusahaan_id=%s WHERE id_hash=%s AND EXISTS (SELECT 1 FROM lajur.keanggotaan m JOIN lajur.perusahaan c ON c.id=m.perusahaan_id WHERE m.pengguna_id=%s AND m.perusahaan_id=%s AND m.aktif AND c.aktif AND m.peran=\'admin\' AND EXISTS (SELECT 1 FROM lajur.prinsipal p WHERE p.pengguna_id=m.pengguna_id AND p.perusahaan_id=m.perusahaan_id)) RETURNING id_hash', (company,_hash(token),session[0],company)).fetchone()
         if row is None: raise HTTPException(403, 'Perusahaan tidak tersedia.')
     return RedirectResponse('/draf',status_code=303)
+
+
+@router.get('/keluar', response_class=HTMLResponse)
+def logout_confirm(request: Request):
+    session = _session(request)
+    back = '/draf' if session[1] is not None else '/perusahaan'
+    from .pemulihan_web import page
+    actions=('<form action="/logout" method="post">'+_hidden(request.cookies.get('lajur_csrf',''))
+             +f'<button type="submit">Keluar</button></form><a href="{back}">Tetap di Lajur</a>')
+    return page('Keluar dari Lajur?','Sesi ini akan berakhir. Perubahan yang belum disimpan tidak ikut tersimpan.',actions)
 
 
 @router.post('/logout')
