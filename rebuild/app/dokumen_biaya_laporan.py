@@ -1,4 +1,5 @@
 """Saldo per item dan rekonsiliasi jurnal milik dokumen Biaya multibaris."""
+from . import dokumen_biaya_parsial_gate as partial
 from . import koreksi_item_gate, dokumen_biaya_koreksi_gate as document_corrections
 
 # Static SQL variants only, not supplied by the request.
@@ -39,7 +40,7 @@ POSISI = """
     JOIN lajur.draf_dokumen_biaya d ON (d.perusahaan_id,d.id)=(p.perusahaan_id,p.id)
     JOIN lajur.jurnal j ON (j.perusahaan_id,j.id)=(p.perusahaan_id,p.jurnal_id)
     {document_joins}
-    LEFT JOIN lunas l ON (l.perusahaan_id,l.dokumen_id,l.urutan)=(i.perusahaan_id,i.dokumen_id,i.urutan)
+    LEFT JOIN lunas l ON (l.perusahaan_id,l.dokumen_id,l.urutan)=(i.perusahaan_id,{anchor_doc},{anchor_no})
     WHERE i.mode_bayar='terutang' AND j.tanggal<=(SELECT t FROM cutoff)
       {document_filter}
     ORDER BY i.jatuh_tempo,i.penerima_id,d.id,i.urutan LIMIT %s OFFSET %s
@@ -80,11 +81,13 @@ def pengakuan(conn, tanggal, page=1):
     corrections = koreksi_item_gate.installed(conn)
     documents = document_corrections.installed(conn)
     with conn.cursor() as cursor:
-        items = cursor.execute(POSISI.format(reversal=REVERSAL_EVENTS if corrections else '',
+        anchored=partial.installed(conn)
+        items = cursor.execute(partial.read_sql(conn,POSISI.format(reversal=REVERSAL_EVENTS if corrections else '',
             document_number='coalesce(sumber_akar.nomor,d.nomor)' if documents else 'd.nomor',
-            document_joins=DOCUMENT_JOINS if documents else '',document_filter=DOCUMENT_FILTER if documents else ''),
+            document_joins=DOCUMENT_JOINS if documents else '',document_filter=DOCUMENT_FILTER if documents else '',
+            anchor_doc='i.jangkar_dokumen_id' if anchored else 'i.dokumen_id',anchor_no='i.jangkar_urutan' if anchored else 'i.urutan')),
                                (tanggal,101,(page-1)*100)).fetchall()
-        control = cursor.execute(REKONSILIASI.format(reversal=REVERSAL_CONTROL if corrections else '',document_reversal=DOCUMENT_REVERSAL if documents else ''),
+        control = cursor.execute(partial.read_sql(conn,REKONSILIASI.format(reversal=REVERSAL_CONTROL if corrections else '',document_reversal=DOCUMENT_REVERSAL if documents else '')),
                                  (tanggal,)).fetchall()
     return items, control
 

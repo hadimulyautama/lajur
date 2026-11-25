@@ -50,7 +50,7 @@ def _text(value):
     return escape(str(value), quote=True)
 
 
-def ringkasan(preview, labels, *, saved=False):
+def ringkasan(preview, labels, *, saved=False, correction=False):
     def label(value):
         return _text(labels.get(str(value),value))
     rows = []
@@ -60,7 +60,7 @@ def ringkasan(preview, labels, *, saved=False):
         if recovered:
             input_tax += item.ppn
         expense = item.nilai_sebelum_pajak if recovered else item.total
-        payment = ('Dibayar langsung dari ' if item.mode_bayar=='langsung' else 'Utang baru pada ')+label(item.akun_lawan)
+        payment = (('Rekening kas pengganti: ' if correction else 'Dibayar langsung dari ') if item.mode_bayar=='langsung' else ('Akun utang: ' if correction else 'Utang baru pada '))+label(item.akun_lawan)
         due = f' · Jatuh tempo {item.jatuh_tempo.isoformat()}' if item.jatuh_tempo else ''
         tax = ('Tanpa PPN' if item.snapshot_ppn is None else
                label(item.versi_pajak)+' · '+('PPN Masukan' if recovered else 'PPN menjadi biaya'))
@@ -75,18 +75,18 @@ def ringkasan(preview, labels, *, saved=False):
     journal = ''.join(f'<tr><th scope="row">{label(row.akun)}</th><td>{rupiah(row.debit)}</td>'
                       f'<td>{rupiah(row.kredit)}</td></tr>' for row in preview.jurnal)
     cards = ''.join(f'<div><dt>{title}</dt><dd>{rupiah(value)}</dd></div>' for title,value in (
-        ('Total bruto',preview.total),('Dibayar langsung',preview.dibayar),('Utang baru',preview.terutang),
+        ('Total bruto',preview.total),('Kas pada jurnal pengganti' if correction else 'Dibayar langsung',preview.dibayar),('Utang bruto pengganti' if correction else 'Utang baru',preview.terutang),
         ('PPN seluruh item',sum(item.ppn for item in preview.items))))
-    state = 'Versi draf tersimpan' if saved else 'Perkiraan biaya · belum disimpan'
+    state = 'Usulan pengganti · belum disimpan' if correction else 'Versi draf tersimpan' if saved else 'Perkiraan biaya · belum disimpan'
+    posting_note=('Koreksi membalik jurnal asal dan mencatat pengganti. Pembayaran tetap pada item asal; utang bruto di bawah belum dikurangi pembayaran tercatat. Lihat perbandingan sisa utang sebelum Simpan. ' if correction else 'Memposting mencatat beban, saldo buku rekening, dan utang di atas. Tidak memindahkan uang di bank. ')
     marker = '' if saved else ' data-review-unsaved'
     return (STYLES+'<section class="panel expense-review"'+marker+' aria-labelledby="review-heading">'
         f'<h2 id="review-heading">Ringkasan dampak Biaya</h2><p>{state}</p>'
         f'<dl class="review-totals">{cards}</dl>'
         f'<p>PPN Masukan {rupiah(input_tax)} · PPN menjadi biaya {rupiah(sum(x.ppn for x in preview.items)-input_tax)}</p>'
         f'<p>Nomor {_text(preview.nomor)} · {preview.tanggal.isoformat()}<br>Referensi: {_text(preview.referensi or "—")}</p>'
-        '<p>Memposting mencatat beban, saldo buku rekening, dan utang di atas. Tidak memindahkan uang di bank. '
-        'Hak pengkreditan PPN tetap perlu diperiksa terhadap bukti.</p>'
-        '<ol class="review-items">'+''.join(rows)+'</ol>'
+        +'<p>'+posting_note+'Hak pengkreditan PPN tetap perlu diperiksa terhadap bukti.</p>'
+        +'<ol class="review-items">'+''.join(rows)+'</ol>'
         '<details><summary>Rencana jurnal · debit dan kredit seimbang</summary>'
         '<div class="table-wrap" tabindex="0" role="region" aria-label="Rencana jurnal Biaya">'
         '<table><caption>Rencana jurnal dalam rupiah</caption><thead><tr><th scope="col">Akun</th>'

@@ -1,5 +1,6 @@
 """Feature gate for a complete, tenant-isolated multi-item document schema."""
 import os
+from . import dokumen_biaya_parsial_gate as partial
 
 TABLES = ('nomor_dokumen_biaya','draf_dokumen_biaya','audit_draf_dokumen_biaya',
           'posting_dokumen_biaya','item_dokumen_biaya','pembayaran_item_biaya')
@@ -18,6 +19,8 @@ def enabled():
 
 
 def ready(conn):
+    anchored=partial.installed(conn)
+    readable=tuple(x for x in READABLE if not anchored or x not in ('item_dokumen_biaya','pembayaran_item_biaya'))
     row = conn.execute("""
       WITH tabel AS (
         SELECT oid,relname,relowner,relrowsecurity,relforcerowsecurity FROM pg_class
@@ -46,5 +49,5 @@ def ready(conn):
                    OR has_table_privilege(r.oid,t.oid,'INSERT,UPDATE,DELETE,TRUNCATE,REFERENCES,TRIGGER,MAINTAIN')
                    OR has_any_column_privilege(r.oid,t.oid,'INSERT,UPDATE,REFERENCES,SELECT WITH GRANT OPTION')))
              FROM roles r)
-    """, (['lajur.'+x for x in TABLES],['lajur.'+x for x in WRITERS],list(READABLE))).fetchone()
-    return row == (True,True,True)
+    """, (['lajur.'+x for x in TABLES],['lajur.'+x for x in WRITERS],list(readable))).fetchone()
+    return row == (True,True,True) and (not anchored or partial.ready(conn))

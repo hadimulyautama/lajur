@@ -1,4 +1,5 @@
-"""One explicit, atomic edit of an unpaid expense; immutable ledger versions."""
+"""One atomic expense correction; paid item anchors and original ledger versions stay immutable."""
+from . import dokumen_biaya_parsial_gate as partial
 from html import escape
 import json
 from collections import defaultdict
@@ -45,8 +46,9 @@ def _locked(values,meta,revision):
     if values['nomor']!=meta['nomor_akar'] or values['tanggal']!=meta['tanggal'].isoformat() or revision!=meta['revisi']:
         raise DokumenTidakValid('Identitas atau versi biaya berubah. Buka kembali versi terbaru; isian tidak ditimpa.')
     cash=meta.get('item_kas',{})
-    if cash and len(values['items'])<meta['jumlah_item']:
-        raise DokumenTidakValid('Item asal biaya campuran dipertahankan. Tambahkan item terutang baru di akhir.')
+    paid=meta.get('item_bayar',{})
+    if (cash or paid) and len(values['items'])<meta['jumlah_item']:
+        raise DokumenTidakValid('Item asal dengan pembayaran dipertahankan. Tambahkan item terutang baru di akhir.')
     for no,row in enumerate(values['items'],1):
         fixed=cash.get(no)
         if fixed:
@@ -54,9 +56,17 @@ def _locked(values,meta,revision):
                 raise DokumenTidakValid(f'Item {no}: penerima, rekening dan cara bayar kas harus tetap.')
         elif row.get('mode_bayar')!='terutang' or row.get('akun_kas')!='':
             raise DokumenTidakValid(f'Item {no}: item terutang tetap terutang; item kas baru belum didukung.')
+        paid_fixed=paid.get(no)
+        if paid_fixed and UUID(row.get('penerima',''))!=paid_fixed['penerima']:
+            raise DokumenTidakValid(f'Item {no}: penerima yang pernah dibayar harus tetap.')
 
 
 def _cash_preview(result,meta):
+    for no,fixed in meta.get('item_bayar',{}).items():
+        if no>len(result.items) or result.items[no-1].total<fixed['minimum']:
+            raise DokumenTidakValid(f"Item {no}: bruto tidak boleh kurang dari {kas_bank.rupiah(fixed['minimum'])}, puncak pembayaran historis item ini. Pembayaran tidak dipindahkan ke item lain.")
+        if result.items[no-1].akun_lawan!=fixed['rekening']:
+            raise DokumenTidakValid(f"Item {no}: akun utang pembayaran asal harus tetap. Periksa pemetaan penerima.")
     for no,fixed in meta.get('item_kas',{}).items():
         if no>len(result.items) or result.items[no-1].total!=fixed['bruto']:
             raise DokumenTidakValid(f"Item {no}: bruto kas harus tetap {kas_bank.rupiah(fixed['bruto'])}. Periksa jumlah dan pajak.")
@@ -73,7 +83,12 @@ def _comparison(conn,ident,result,labels,*,check_cash=False):
               ('PPN seluruh item',old_tax,new_tax),('PPN Masukan',old_input,new_input),
               ('Beban di jurnal',old_total-old_input,result.total-new_input)]
     if any(x[7]=='langsung' for x in items):measures.append(('Total biaya',old_total,result.total))
-    measures.append(('Total utang',sum(x[6] for x in items if x[7]=='terutang'),result.terutang))
+    paid_before=sum(x[6]-x[8] for x in items if x[7]=='terutang')
+    has_history=partial.installed(conn) and partial.execute(conn,'SELECT EXISTS(SELECT FROM lajur.item_dokumen_biaya WHERE dokumen_id=%s AND pernah_dibayar)',(ident,)).fetchone()[0]
+    old_ap=sum(x[6] for x in items if x[7]=='terutang')
+    measures.append(('Utang bruto' if has_history else 'Total utang',old_ap,result.terutang))
+    if has_history:
+        measures.extend([('Pembayaran tercatat',paid_before,paid_before),('Sisa utang',old_ap-paid_before,result.terutang-paid_before)])
     if any(x[7]=='langsung' for x in items):measures.append(('Dibayar langsung (bruto)',sum(x[6] for x in items if x[7]=='langsung'),result.dibayar))
     cards=''
     for label,before,after in measures:
@@ -96,7 +111,7 @@ def _comparison(conn,ident,result,labels,*,check_cash=False):
         before,after=before_gl.get(code,(0,0)),after_gl.get(code,(0,0))
         if before==after:continue
         movements+='<li><strong>'+escape(labels.get(code,code))+'</strong><br>Asal: D '+kas_bank.rupiah(before[0])+' / K '+kas_bank.rupiah(before[1])+'<br>Pengganti: D '+kas_bank.rupiah(after[0])+' / K '+kas_bank.rupiah(after[1])+'</li>'
-    old_people=conn.execute('''SELECT penerima_id,nama_penerima,akun_lawan,sum(jumlah) FROM lajur.item_dokumen_biaya
+    old_people=partial.execute(conn,'''SELECT penerima_id,nama_penerima,akun_lawan,sum(jumlah) FROM lajur.item_dokumen_biaya
         WHERE dokumen_id=%s AND mode_bayar='terutang' GROUP BY penerima_id,nama_penerima,akun_lawan''',(ident,)).fetchall()
     before_people={(str(pid),account):(name,total) for pid,name,account,total in old_people}
     after_people=defaultdict(int)
@@ -108,9 +123,9 @@ def _comparison(conn,ident,result,labels,*,check_cash=False):
         if before==after:continue
         people+='<li>'+escape(name)+' · '+escape(account)+'<br>'+kas_bank.rupiah(before)+' → '+kas_bank.rupiah(after)+'</li>'
     changes=('<h3>Perubahan akun</h3><ul>'+movements+'</ul>' if movements else '<p>Nominal per akun tetap sama.</p>')
-    changes+=('<h3>Utang per penerima</h3><ul>'+people+'</ul>' if people else '<p>Total utang per penerima tetap sama.</p>')
+    changes+=('<h3>Utang bruto per penerima</h3><ul>'+people+'</ul>' if people else '<p>Total utang per penerima tetap sama.</p>')
     changes+='<p>Tinjau juga uraian, pajak, tag dan jatuh tempo setiap item pada isian.</p>'
-    return '<div class="edit-comparison">'+cards+'</div><p>Jumlah item: '+str(len(items))+' → '+str(len(result.items))+'</p>'+changes+'<details><summary>Rincian pengganti dan jurnal</summary>'+preview.ringkasan(result,labels)+'</details>'
+    return '<div class="edit-comparison">'+cards+'</div><p>Jumlah item: '+str(len(items))+' → '+str(len(result.items))+'</p>'+changes+'<details><summary>Rincian pengganti dan jurnal</summary>'+preview.ringkasan(result,labels,correction=True)+'</details>'
 
 
 def _blocked(meta):
@@ -124,8 +139,10 @@ def _ui(request,session,ident,key,revision,values,choices=None,*,meta=None,reaso
     notice=('Perubahan dicatat pada tanggal biaya asal, '+escape(day)+'. Laporan sejak tanggal tersebut akan memakai nilai yang diperbaiki. Catatan dan jurnal asal tetap tersimpan.' if meta else 'Menyiapkan identitas, item dan perbandingan versi terbaru. Belum ada perubahan pada pembukuan.')
     reason_input='<label>Alasan perubahan (wajib)<input name="alasan" minlength="6" maxlength="240" required value="'+escape(reason,quote=True)+'"></label>'
     cash=meta.get('item_kas',{}) if meta else {}
-    retained=meta['jumlah_item'] if cash else 0
+    paid=meta.get('item_bayar',{}) if meta else {}
+    retained=meta['jumlah_item'] if cash or paid else 0
     payment_note=('Menyiapkan dampak kas dan utang dari versi asal. Belum ada perubahan pembukuan.' if meta is None else 'Item kas asal dipertahankan bruto, penerima dan rekeningnya. Item asal tidak dihapus; item terutang baru dapat ditambahkan di akhir. Koreksi ini tidak mencatat pembayaran baru.' if cash else 'Semua item tetap terutang. Pembayaran dicatat terpisah dari versi terbaru. Tidak memindahkan uang.')
+    if paid:payment_note+=' Pembayaran yang sudah ada tetap pada item asal. Bruto minimum tiap item mengikuti puncak historis; rincian pembayaran dapat dibuka dari detail.'
     summary,marker,detail=comparison.partition('<details>')
     return ('<div class="biaya-editor-region"><style>.biaya-editor fieldset{min-width:0}.biaya-form-fields{border:0;margin:0;padding:0}.biaya-item{border:1px solid #ccdcd3;border-radius:12px;margin:10px 0;padding:14px}.biaya-item legend{font-weight:700}.biaya-editor .biaya-fixed-field{overflow-wrap:anywhere;word-break:normal}.biaya-editor .biaya-fixed-amount{white-space:nowrap}.biaya-item-actions{display:flex;gap:8px;flex-wrap:wrap}.biaya-editor .biaya-item-actions button{background:#eef5ef;color:#22513e}.edit-measure{border-bottom:1px solid #d5e1d8;padding:6px 0}.edit-measure h3{font-size:14px}.edit-measure dl{margin:8px 0!important}.edit-measure dd{margin:0;white-space:nowrap;font-weight:700;font-variant-numeric:tabular-nums}.edit-notice{border-left:4px solid #527860;padding:14px 18px;background:#edf4ef;border-radius:8px}</style>'
         +'<h2>'+escape(number or 'Biaya')+' · Versi '+str(version)+'</h2><p class="edit-notice">'+notice+'</p>'
@@ -140,7 +157,7 @@ def _ui(request,session,ident,key,revision,values,choices=None,*,meta=None,reaso
         +'<input type="checkbox" data-bayar-nanti checked disabled hidden>'
         +'<button type="submit" name="aksi" value="periksa" hidden formnovalidate tabindex="-1">Periksa isian</button>'
         +'<div class="biaya-layout"><div>'
-        +form_workspace(values,choices or {},focus=focus,scope='ubah' if choices is not None else 'ubah-shell',locked=True,identity_extra=reason_input,payable_only=True,cash_locks=cash,retained_count=retained)
+        +form_workspace(values,choices or {},focus=focus,scope='ubah' if choices is not None else 'ubah-shell',locked=True,identity_extra=reason_input,payable_only=True,cash_locks=cash,paid_locks=paid,retained_count=retained)
         +'<details class="panel biaya-contact-search"><summary>Cari penerima lain</summary><label>Cari penerima<input name="q" type="search" maxlength="100" value="'+escape(q,quote=True)+'"></label><button name="aksi" value="cari" formnovalidate>Cari penerima</button></details></div>'
         +'<aside class="panel biaya-summary" aria-label="Perbandingan sebelum simpan"><h2>Sebelum dan sesudah</h2><p data-preview-status role="status" aria-live="polite">Lengkapi isian untuk melihat perbandingan.</p><template data-preview-placeholder><p>Perbandingan menunggu isian yang sah.</p></template><div data-inline-preview>'+summary+'</div>'
         +'<button type="button" class="secondary biaya-js-only" data-preview-retry hidden>Hitung lagi</button><noscript><button name="aksi" value="periksa" formnovalidate>Periksa isian</button></noscript>'
@@ -213,6 +230,9 @@ def _submit(request,ident,values,context):
             reason=_reason(reason)
             with web._principal(session) as conn:
                 meta,_=_source(conn,ident);_locked(values,meta,revision)
+                completed=conn.execute('SELECT 1 FROM lajur.koreksi_dokumen_biaya WHERE permintaan_id=%s',(key,)).fetchone()
+                if not completed and meta.get('item_bayar'):
+                    computed,_=preview.hitung(conn,values);_cash_preview(computed,meta)
                 receipt=conn.execute('SELECT lajur.ubah_dokumen_biaya(%s,%s,%s,%s,%s,%s)',(ident,revision,key,values['referensi'],Jsonb(values['items']),reason)).fetchone()[0]
             return RedirectResponse(URL+'/'+receipt['pengganti'],status_code=303)
     except DokumenTidakValid as exc:
@@ -226,8 +246,8 @@ def _submit(request,ident,values,context):
         if action=='tambah' or ROW_ACTION.fullmatch(action):
             try:
                 matched=ROW_ACTION.fullmatch(action)
-                if meta.get('item_kas') and matched and int(matched[2])<=meta['jumlah_item']:
-                    raise DokumenTidakValid('Item asal biaya campuran dipertahankan. Gunakan Tambah item untuk item terutang baru.')
+                if (meta.get('item_kas') or meta.get('item_bayar')) and matched and int(matched[2])<=meta['jumlah_item']:
+                    raise DokumenTidakValid('Item asal dengan pembayaran dipertahankan. Gunakan Tambah item untuk item terutang baru.')
                 values,focus=susun_item(values,action)
                 if action=='tambah':values['items'][-1].update(mode_bayar='terutang',akun_kas='')
             except DokumenTidakValid as exc:note,status=str(exc),422
