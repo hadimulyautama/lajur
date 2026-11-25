@@ -3,7 +3,7 @@ import os
 import psycopg
 from fastapi import FastAPI
 from fastapi.responses import PlainTextResponse, RedirectResponse
-from . import biaya_terutang, dokumen_biaya_gate, kontak, koreksi_item_gate, pajak, produk
+from . import biaya_terutang, dokumen_biaya_gate, faktur_jasa_web, kontak, koreksi_item_gate, pajak, produk
 from .biaya_terutang_web import router as biaya_terutang_router
 from .pajak_web import router as pajak_router
 from .kontak_web import router as kontak_router
@@ -22,6 +22,8 @@ app.include_router(biaya_terutang_router)
 if dokumen_biaya_gate.enabled():
     from .dokumen_biaya_draf_web import router as dokumen_router
     app.include_router(dokumen_router)
+if faktur_jasa_web.enabled():
+    app.include_router(faktur_jasa_web.router)
 
 
 @app.middleware('http')
@@ -55,6 +57,8 @@ def health():
         with psycopg.connect(host=config.host, dbname=config.nama, user=config.pengguna,
                              password=config.sandi, sslmode='verify-full', sslrootcert=config.ca,
                              connect_timeout=3) as connection:
+            if faktur_jasa_web.configured() and (not faktur_jasa_web.enabled() or not faktur_jasa_web.ready(connection)):
+                raise ValueError('Faktur Jasa belum siap.')
             if koreksi_item_gate.enabled() and (not dokumen_biaya_gate.enabled() or not koreksi_item_gate.ready(connection)):
                 raise ValueError('Koreksi pembayaran item belum siap.')
             if dokumen_biaya_gate.configured() and (

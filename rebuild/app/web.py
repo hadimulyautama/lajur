@@ -68,7 +68,9 @@ def _page(title, content, session):
     product_nav = '<a href="/produk">Produk dan Satuan</a>' if produk_enabled() else ''
     from .pajak import enabled as pajak_enabled
     tax_nav = '<a href="/pajak">Katalog PPN</a>' if pajak_enabled() else ''
+    from . import faktur_jasa_web
     expense_nav = '<a href="/biaya">Biaya</a>' if _posting_enabled() else ''
+    sales_nav = '<a href="/penjualan">Penjualan</a>' if faktur_jasa_web.enabled() else ''
     ledger_nav = '<a href="/akun">Daftar Akun</a><a href="/buku-besar">Buku Besar</a><a href="/kas-bank">Kas &amp; Bank</a>' if _posting_enabled() else '<span class="unavailable">Daftar Akun · belum aktif</span><span class="unavailable">Buku Besar · belum aktif</span>'
     return HTMLResponse('<!doctype html><html lang="id"><head><meta charset="utf-8">'
         '<meta name="viewport" content="width=device-width,initial-scale=1"><title>'+escape(title)+' · Lajur</title>'
@@ -95,7 +97,7 @@ def _page(title, content, session):
         '@media(max-width:760px){.app{display:block}nav{padding:18px 18px 12px;display:flex;flex-direction:row;align-items:center;flex-wrap:wrap;gap:4px}.brand{padding:0 10px 0 0}.nav-title{display:none}nav a,nav .unavailable{padding:8px;font-size:13px}'
         '.topbar{padding:15px 20px}.badge{margin-left:0}main{padding:28px 18px 50px}.panel{padding:19px}.form-grid{display:block}h1{font-size:26px}}'
         '</style></head><body><div class="app"><nav aria-label="Navigasi utama"><div class="brand">Lajur</div><span class="nav-title">Pembukuan</span>'
-        '<a href="/draf">Draf Jurnal</a>'+expense_nav+ledger_nav+contact_nav+product_nav+tax_nav+'</nav><div class="workspace"><header class="topbar"><span class="company">'+company_name+'</span>'+switch+
+        '<a href="/draf">Draf Jurnal</a>'+sales_nav+expense_nav+ledger_nav+contact_nav+product_nav+tax_nav+'</nav><div class="workspace"><header class="topbar"><span class="company">'+company_name+'</span>'+switch+
         '<span class="badge">Data contoh</span></header><main><h1>'+escape(title)+'</h1>'+content+'</main></div></div></body></html>',
         headers={'Cache-Control':'no-store','X-Content-Type-Options':'nosniff','Referrer-Policy':'same-origin'})
 
