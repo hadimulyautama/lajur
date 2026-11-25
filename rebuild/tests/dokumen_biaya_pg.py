@@ -108,3 +108,15 @@ with settings(), real(**base, autocommit=True) as admin:
     assert anonymous.get(url).status_code==401
     assert ledger_snapshot(admin)==baseline
     print('PASS authenticated draft editor, add retains fields with no write, explicit save and browser reopen')
+
+    # Exercise only fixture-mounted HTTP posting of the saved document.
+    confirm=client.get(url+'/posting')
+    assert confirm.status_code==200 and 'Posting draf Biaya' in confirm.text
+    payload={name:hidden(confirm.text,name) for name in ('csrf','company','request_key','revisi')}
+    posted=client.post(url+'/posting',data=payload,headers={'Origin':origin},follow_redirects=False)
+    assert (posted.status_code,posted.headers.get('location'))==(303,url),posted.text
+    receipt=client.get(url)
+    assert receipt.status_code==200 and 'Sudah diposting' in receipt.text and 'Lihat jurnal' in receipt.text
+    assert client.get(URL+'/laporan?sampai=2026-01-16').status_code==200
+    assert ledger_snapshot(admin)==[x+y for x,y in zip(baseline,(1,1,3,1),strict=True)]
+    print('PASS explicit HTTP confirmation, saved-version posting and uneditable receipt')

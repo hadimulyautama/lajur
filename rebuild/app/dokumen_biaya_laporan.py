@@ -8,7 +8,7 @@ POSISI = """
     JOIN lajur.draf_dokumen_biaya d ON (d.perusahaan_id,d.id)=(p.perusahaan_id,p.id)
     JOIN lajur.jurnal j ON (j.perusahaan_id,j.id)=(p.perusahaan_id,p.jurnal_id)
     WHERE i.mode_bayar='terutang' AND j.tanggal<=%s
-    ORDER BY i.jatuh_tempo,i.penerima_id,d.id,i.urutan
+    ORDER BY i.jatuh_tempo,i.penerima_id,d.id,i.urutan LIMIT %s OFFSET %s
 """
 REKONSILIASI = """
     WITH scope AS (
@@ -30,9 +30,11 @@ REKONSILIASI = """
 """
 
 
-def pengakuan(conn, tanggal):
+def pengakuan(conn, tanggal, page=1):
     """Call with a read snapshot. Compare only journals owned by this module."""
+    if type(page) is not int or not 1 <= page <= 100000:
+        raise ValueError('Halaman laporan tidak valid.')
     with conn.cursor() as cursor:
-        items = cursor.execute(POSISI,(tanggal,)).fetchall()
+        items = cursor.execute(POSISI,(tanggal,101,(page-1)*100)).fetchall()
         control = cursor.execute(REKONSILIASI,(tanggal,)).fetchall()
     return items, control

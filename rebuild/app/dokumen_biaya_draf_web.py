@@ -2,13 +2,14 @@
 from datetime import date
 from html import escape
 from uuid import UUID, uuid4
+from urllib.parse import parse_qsl
 
 import psycopg
 from psycopg.types.json import Jsonb
 from fastapi import APIRouter, HTTPException, Request
 from fastapi.responses import RedirectResponse
 
-from . import biaya_terutang, kas_bank, web
+from . import biaya_terutang, dokumen_biaya_laporan, kas_bank, web
 from .dokumen_biaya import DokumenTidakValid
 from .dokumen_biaya_form import MAX_BODY, ROW_ACTION, baca_form, form_workspace, susun_item
 
@@ -24,8 +25,10 @@ def _ref(request):
 
 
 def _draft(conn, ident):
-    return conn.execute("""SELECT nomor,tanggal,referensi,item,revisi
-                           FROM lajur.draf_dokumen_biaya WHERE id=%s""", (ident,)).fetchone()
+    return conn.execute('''SELECT d.nomor,d.tanggal,d.referensi,d.item,d.revisi,p.jurnal_id
+                           FROM lajur.draf_dokumen_biaya d LEFT JOIN lajur.posting_dokumen_biaya p
+                           ON (p.perusahaan_id,p.id)=(d.perusahaan_id,d.id)
+                           WHERE d.id=%s''', (ident,)).fetchone()
 
 
 def _choices(conn, values, q):
@@ -75,13 +78,52 @@ def _ui(request, session, ident, revision, key, values, choices=None, *, focus=N
             + ('<fieldset>' if enabled else '<fieldset disabled>')
             + '<div class="panel"><button type="submit" name="aksi" value="periksa">Periksa isian</button>'
             + contact_search + '</div>' + form_workspace(values, choices or {}, focus=focus)
-            + '<button type="submit" name="aksi" value="simpan">Simpan draf</button></fieldset></form>')
+             + '<button type="submit" name="aksi" value="simpan" formnovalidate>Simpan draf</button></fieldset></form>'
+            + (f'<p><a href="{URL}/{ident}/posting">Periksa dan posting draf tersimpan</a></p>' if enabled and revision else ''))
 
 
 @router.get(URL + '/baru')
 def baru(request: Request):
     _ref(request)
     return RedirectResponse(f'{URL}/{uuid4()}?baru=1', status_code=303)
+
+
+@router.get(URL + '/laporan')
+def laporan(request: Request, sampai: str = '', page: int = 1):
+    session = _ref(request)
+    try:
+        day = date.fromisoformat(sampai) if sampai else biaya_terutang.hari_ini()
+    except ValueError:
+        raise HTTPException(422,'Tanggal laporan tidak valid.') from None
+    if not 1<=page<=100000:
+        raise HTTPException(422,'Halaman laporan tidak valid.')
+    columns = ('Penerima','Nomor','Item','Jatuh tempo','Akun utang','Nilai pengakuan')
+    headers = ''.join(f'<th scope="col">{label}</th>' for label in columns)
+    fixed = ('<p><a href="/biaya">Kembali ke Biaya</a></p>'
+             '<p>Pengakuan utang dokumen multibaris. Belum mencakup pembayaran atau dokumen lama.</p>'
+             f'<form method="get" action="{URL}/laporan"><label>Sampai tanggal'
+             f'<input type="date" name="sampai" value="{day.isoformat()}"></label><button>Tampilkan</button></form>')
+    def section(rows=None):
+        body = ''
+        if rows == []:
+            body = '<tr><td colspan="6">Tidak ada pengakuan utang sampai tanggal ini.</td></tr>'
+        for row in rows or ():
+            cells = (row[1],row[3],row[4],row[5],row[6],kas_bank.rupiah(row[7]))
+            body += '<tr>' + ''.join(f'<td>{escape(str(x))}</td>' for x in cells) + '</tr>'
+        return (f'<section class="panel"><div class="table-wrap" tabindex="0" aria-label="Rincian pengakuan utang">'
+                f'<table><thead><tr>{headers}</tr></thead><tbody>{body}</tbody></table></div></section>')
+    def load():
+        with web._principal(session,read_snapshot=True) as conn:
+            rows, control = dokumen_biaya_laporan.pengakuan(conn,day,page)
+        compare = ''.join(f'<li>Akun {escape(kode)}: rincian {kas_bank.rupiah(rincian)}, '
+                           f'jurnal {kas_bank.rupiah(buku)}, selisih {kas_bank.rupiah(selisih)}</li>'
+                           for kode,rincian,buku,selisih in control)
+        navigation = (f'<a href="{URL}/laporan?sampai={day.isoformat()}&amp;page={page-1}">Sebelumnya</a>' if page>1 else '')
+        if len(rows)>100 and page<100000:
+            navigation += f' <a href="{URL}/laporan?sampai={day.isoformat()}&amp;page={page+1}">Berikutnya</a>'
+        return section(rows[:100]) + navigation + ('<section class="panel"><h2>Cocokkan dengan jurnal dokumen</h2>'
+                                f'<ul>{compare}</ul></section>' if compare else '')
+    return web._stream_page('Pengakuan utang Biaya',session,request,load,section(),fixed=fixed)
 
 
 @router.get(URL + '/{ident}')
@@ -97,6 +139,8 @@ def buka(request: Request, ident: UUID, baru: str = ''):
                 return '<p role="alert">Draf tidak tersedia di perusahaan aktif.</p>'
             if row is None:
                 values, revision = defaults, 0
+            elif row[5] is not None:
+                return _posted(row)
             else:
                 values, revision = dict(nomor=row[0], tanggal=row[1].isoformat(), referensi=row[2], items=row[3]), row[4]
             choices = _choices(conn, values, '')
@@ -173,3 +217,79 @@ def _ubah(request, ident, values, context):
                                                      focus=focus,error=note,q=q),session)
     response.status_code = status
     return response
+
+
+
+def _posted(row):
+    return (f'<section class="panel"><h2>{escape(row[0])}</h2><p>Sudah diposting untuk {row[1].isoformat()}.</p>'
+            f'<p><a href="/jurnal/{row[5]}">Lihat jurnal</a> · '
+            f'<a href="{URL}/laporan">Pengakuan utang per penerima</a></p></section>')
+
+
+@router.get(URL + '/{ident}/posting')
+def posting_confirm(request: Request, ident: UUID):
+    session = _ref(request)
+    with web._principal(session,read_snapshot=True) as conn:
+        row = _draft(conn,ident)
+        if not row:
+            raise HTTPException(404,'Draf tidak tersedia.')
+        if row[5] is not None:
+            return web._page('Biaya sudah diposting',_posted(row),session)
+        values = dict(nomor=row[0],tanggal=row[1].isoformat(),referensi=row[2],items=row[3])
+        choices = _choices(conn,values,'')
+    if any(r.get('mode_pajak')!='tanpa_pajak' for r in values['items']):
+        return web._page('Periksa draf tersimpan',
+                         f'<p role="alert">Posting item berpajak belum tersedia.</p><a href="{URL}/{ident}">Kembali ke draf</a>',
+                         session)
+    body = (f'<p>Dokumen {escape(row[0])} · {row[1].isoformat()}. Hanya versi tersimpan yang diposting.</p>'
+            f'<p><a href="{URL}/{ident}">Kembali untuk mengubah draf</a></p>'
+            + '<fieldset disabled>' + form_workspace(values,choices) + '</fieldset>'
+            + f'<form method="post" action="{URL}/{ident}/posting">'
+            + web._hidden(request.cookies.get('lajur_csrf','')) + web._company_hidden(session)
+            + _hidden('request_key',uuid4()) + _hidden('revisi',row[4])
+            + '<button type="submit">Posting draf Biaya</button></form>')
+    return web._page('Periksa draf tersimpan',body,session)
+
+
+@router.post(URL + '/{ident}/posting')
+async def posting_submit(request: Request, ident: UUID):
+    if request.headers.get('content-type','').partition(';')[0].lower().strip()!='application/x-www-form-urlencoded':
+        raise HTTPException(415,'Format formulir tidak didukung.')
+    body = bytearray()
+    async for chunk in request.stream():
+        if len(body)+len(chunk)>4096:
+            raise HTTPException(413,'Permintaan terlalu besar.')
+        body.extend(chunk)
+    try:
+        pairs = parse_qsl(body.decode('ascii'),strict_parsing=True,max_num_fields=4,errors='strict')
+        data = dict(pairs)
+        if len(pairs)!=4 or set(data)!={'csrf','company','request_key','revisi'}:
+            raise ValueError
+        if not data['revisi'].isascii() or not data['revisi'].isdecimal() or len(data['revisi'])>10:
+            raise ValueError
+        revision, key, company = int(data['revisi']), UUID(data['request_key']), UUID(data['company'])
+        if not 1<=revision<=2147483647:
+            raise ValueError
+    except (ValueError,UnicodeError):
+        raise HTTPException(422,'Identitas posting tidak valid.') from None
+    from starlette.concurrency import run_in_threadpool
+    return await run_in_threadpool(_posting, request, ident, data['csrf'], company, revision, key)
+
+
+def _posting(request, ident, csrf, company, revision, key):
+    session = _ref(request)
+    if not csrf.isascii():
+        raise HTTPException(403, 'Permintaan tidak sah.')
+    web._csrf(request,session,csrf)
+    web._check_company(session,company)
+    try:
+        with web._principal(session) as conn:
+            conn.execute('SELECT lajur.posting_multibaris_biaya(%s,%s,%s)',(ident,revision,key)).fetchone()
+    except (psycopg.errors.InvalidParameterValue,psycopg.errors.InvalidDatetimeFormat,
+            psycopg.errors.DatetimeFieldOverflow,psycopg.errors.RaiseException,psycopg.errors.TooManyRows):
+        page = web._page('Posting belum dilakukan',
+            f'<p role="alert">Periksa revisi, kelengkapan item, akun, pajak dan periode jurnal.</p>'
+            f'<p><a href="{URL}/{ident}">Buka draf tersimpan</a></p>',session)
+        page.status_code = 409
+        return page
+    return RedirectResponse(f'{URL}/{ident}',status_code=303)
