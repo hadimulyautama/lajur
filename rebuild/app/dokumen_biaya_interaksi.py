@@ -18,13 +18,13 @@ FORM_BEHAVIOR = r'''<style>
 @media(max-width:480px){.biaya-summary .biaya-total{font-size:21px}.biaya-editor .biaya-item{padding:12px 10px}}
 </style><script>
 (()=>{
- document.querySelectorAll('.biaya-editor').forEach(form=>{
+ function init(form){
   if(form.closest('#page-scaffold')||form.dataset.ready)return;form.dataset.ready='1';
   const summary=form.querySelector('[data-inline-preview]'),status=form.querySelector('[data-preview-status]'),save=form.querySelector('[data-save-direct]');
   const context=form.elements.namedItem('ui_pembayaran');let ui=JSON.parse(context.value);
   const later=form.querySelector('[data-bayar-nanti]'),rows=[...form.querySelectorAll('.biaya-item')];
   form.querySelectorAll('.biaya-js-only:not([data-preview-retry])').forEach(e=>e.hidden=false);later.checked=ui.later;
-  let seq=0,timer=null,controller=null,submitting=false,validBody=null,observedBody=null;
+  let seq=0,timer=null,controller=null,submitting=false,validBody=null,observedBody=null,actionSeq=0,actionController=null,pendingButtons=null;
   const body=()=>{const data=new URLSearchParams(new FormData(form));data.set('aksi','periksa');data.delete('ui_pembayaran');data.delete('q');return data.toString();};
   const write=()=>{context.value=JSON.stringify(ui);};
   const retry=form.querySelector('[data-preview-retry]'),details=form.querySelector('[data-inline-details]');
@@ -65,6 +65,7 @@ FORM_BEHAVIOR = r'''<style>
   later.addEventListener('change',()=>{ui.later=later.checked;rows.forEach((row,i)=>{if(!ui.rows[i].custom)row._switchPayment(ui.later?'terutang':'langsung');});write();});
   const company=form.elements.namedItem('company').value;
   async function preview(){
+   if(!form.isConnected||submitting)return;
    clearTimeout(timer);controller?.abort();const own=++seq,sent=body();controller=new AbortController();
    try{
     const response=await fetch(form.action+'/pratinjau',{method:'POST',credentials:'same-origin',redirect:'error',headers:{'Content-Type':'application/x-www-form-urlencoded','Accept':'application/json'},body:sent,signal:controller.signal});
@@ -91,16 +92,65 @@ FORM_BEHAVIOR = r'''<style>
    if(event.target.name==='q')form.requestSubmit(form.querySelector('button[value="cari"]'));
    else if(!save.disabled)form.requestSubmit(save);
   });
+  const readonlyAction=value=>['cari','tambah','periksa'].includes(value)||/^(salin|hapus):[1-9][0-9]?$/.test(value);
+  async function refreshEditor(action){
+   const fullBody=()=>new URLSearchParams(new FormData(form)).toString();
+   const sent=fullBody(),post=new URLSearchParams(sent);post.set('aksi',action);
+   const source=form.elements.namedItem('salinan_dari').value,region=form.closest('.biaya-editor-region'),actionStatus=region.querySelector('[data-form-action-status]');
+   const searchOpen=!!form.querySelector('.biaya-contact-search[open]');
+   submitting=true;seq++;clearTimeout(timer);controller?.abort();
+   const own=++actionSeq;actionController?.abort();actionController=new AbortController();
+   const buttons=[...form.querySelectorAll('button')].map(button=>[button,button.disabled]);pendingButtons=buttons;
+   buttons.forEach(([button])=>button.disabled=true);region.setAttribute('aria-busy','true');
+   actionStatus.hidden=false;actionStatus.textContent='Memperbarui formulir…';let replaced=false,recovery=false;
+   try{
+    const response=await fetch(form.action,{method:'POST',credentials:'same-origin',redirect:'error',headers:{'Content-Type':'application/x-www-form-urlencoded','Accept':'text/html'},body:post.toString(),signal:actionController.signal});
+    if(own!==actionSeq||!form.isConnected)return;
+    if([401,403,409].includes(response.status)){
+     recovery=true;actionStatus.hidden=true;mark(response.status===401?'Sesi berakhir. Masuk kembali sebelum melanjutkan.':'Akses atau perusahaan telah berubah. Buka kembali Biaya.');
+     const link=document.createElement('a');link.href=response.status===401?'/login':'/biaya';link.textContent=response.status===401?'Masuk kembali':'Buka kembali Biaya';summary.append(link);return;
+    }
+    if(![200,422].includes(response.status)||new URL(response.url).href!==form.action||!response.headers.get('content-type')?.includes('text/html'))throw new Error('invalid-response');
+    const html=await response.text();
+    if(own!==actionSeq||!form.isConnected)return;
+    if(fullBody()!==sent){actionStatus.textContent='Isian berubah saat formulir dimuat. Perubahan Anda dipertahankan; ulangi aksi bila perlu.';return;}
+    const parsed=new DOMParser().parseFromString(html,'text/html'),editors=parsed.querySelectorAll('form.biaya-editor');
+    if(editors.length!==1)throw new Error('invalid-editor');
+    const next=editors[0],surface=next.closest('.biaya-editor-region');
+    if(!surface||new URL(next.getAttribute('action'),location.href).href!==form.action||
+       next.elements.namedItem('company')?.value!==company||next.elements.namedItem('salinan_dari')?.value!==source||
+       next.elements.namedItem('request_key')?.value!==form.elements.namedItem('request_key').value||
+       next.elements.namedItem('revisi')?.value!==form.elements.namedItem('revisi').value)throw new Error('invalid-context');
+    // Only trusted initializer code already loaded on this page runs. Parsed scripts remain inert and are removed.
+    surface.querySelectorAll('script').forEach(script=>script.remove());
+    if(searchOpen)next.querySelector('.biaya-contact-search').open=true;
+    form._biayaDispose();region.replaceWith(surface);replaced=true;init(next);
+    const focus=surface.querySelector('[autofocus]')||(action==='cari'?next.querySelector('[name="q"]'):null);
+    focus?.focus();
+   }catch(error){
+    if(error.name!=='AbortError'&&own===actionSeq&&form.isConnected)actionStatus.textContent='Formulir belum dapat diperbarui. Isian Anda tetap tersedia; coba aksi lagi.';
+   }finally{
+    if(!replaced&&form.isConnected&&own===actionSeq){
+     submitting=false;region.removeAttribute('aria-busy');buttons.forEach(([button,disabled])=>button.disabled=disabled);pendingButtons=null;
+     if(!recovery)invalidate(true);else save.disabled=true;
+    }
+   }
+  }
   form.addEventListener('submit',event=>{
    if(submitting){event.preventDefault();return;}
+   if(form.elements.namedItem('salinan_dari')&&readonlyAction(event.submitter?.value)){event.preventDefault();refreshEditor(event.submitter.value);return;}
    if(event.submitter?.value==='simpan_langsung'&&validBody!==body()){event.preventDefault();invalidate();return;}
    submitting=true;seq++;clearTimeout(timer);controller?.abort();
    // Keep submitter enabled and named until native form entry-list construction.
    event.submitter?.setAttribute('aria-disabled','true');
   });
-  window.addEventListener('pagehide',()=>{seq++;clearTimeout(timer);controller?.abort();});
-  window.addEventListener('pageshow',event=>{if(event.persisted){submitting=false;form.querySelectorAll('[aria-disabled]').forEach(e=>e.removeAttribute('aria-disabled'));invalidate(true);}});
+  const leave=()=>{seq++;actionSeq++;clearTimeout(timer);controller?.abort();actionController?.abort();};
+  const restore=event=>{if(event.persisted&&form.isConnected){submitting=false;pendingButtons?.forEach(([button,disabled])=>button.disabled=disabled);pendingButtons=null;form.closest('.biaya-editor-region').removeAttribute('aria-busy');form.closest('.biaya-editor-region').querySelector('[data-form-action-status]').hidden=true;form.querySelectorAll('[aria-disabled]').forEach(e=>e.removeAttribute('aria-disabled'));invalidate(true);}};
+  form.closest('.biaya-editor-region').addEventListener('click',event=>{const link=event.target.closest('a[href]');if(link&&!event.ctrlKey&&!event.metaKey&&!event.shiftKey&&event.button===0&&link.target!=='_blank')leave();});
+  window.addEventListener('pagehide',leave);window.addEventListener('pageshow',restore);
+  form._biayaDispose=()=>{leave();window.removeEventListener('pagehide',leave);window.removeEventListener('pageshow',restore);};
   invalidate(true);
- });
+ }
+ document.querySelectorAll('.biaya-editor').forEach(init);
 })();
 </script>'''

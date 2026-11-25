@@ -121,12 +121,13 @@ def _ui(request, session, ident, revision, key, values, choices=None, *, focus=N
     preview_details = detail_marker + detail_content
     payment_ui = payment_ui or pembayaran_ui(None, values.get('items') or [{}])
     alert = f'<p role="alert" tabindex="-1" autofocus>{escape(error)}</p>' if error else ''
-    return ('<style>.biaya-editor fieldset{min-width:0}.biaya-editor .biaya-form-fields{border:0;padding:0;margin:0}'
+    return ('<div class="biaya-editor-region"><style>.biaya-editor fieldset{min-width:0}.biaya-editor .biaya-form-fields{border:0;padding:0;margin:0}'
             '.biaya-editor .biaya-item{border:1px solid #ccdcd3;border-radius:12px;margin:10px 0;padding:10px 14px 14px}'
             '.biaya-item-actions{display:flex;gap:8px;flex-wrap:wrap}.biaya-item-actions button{background:#eef5ef;color:#22513e}'
             '.biaya-editor legend{font-weight:700}</style>'
             + duplikat.actions(ident if enabled and revision else None,draft=True)
             + source_notice
+            + '<p data-form-action-status role="status" aria-live="polite" hidden></p>'
             + '<p class="subtitle">Isi biaya, periksa ringkasannya, lalu simpan sekali untuk mencatat pembukuan.</p>' + alert
             + f'<form class="biaya-editor" method="post" action="{URL}/{ident}">'
             + web._hidden(request.cookies.get('lajur_csrf','')) + web._company_hidden(session)
@@ -155,7 +156,7 @@ def _ui(request, session, ident, revision, key, values, choices=None, *, focus=N
               '<div data-inline-details>' + preview_details + '</div>'
               '<p class="muted">Simpan Biaya mencatat beban, rekening dan utang. Tidak memindahkan uang di bank.</p>'
               '</aside></div></fieldset></form>'
-            + (f'<p><a href="{URL}/{ident}/posting">Periksa dan posting draf tersimpan</a></p>' if enabled and revision else '') + FORM_BEHAVIOR)
+            + (f'<p><a href="{URL}/{ident}/posting">Periksa dan posting draf tersimpan</a></p>' if enabled and revision else '') + FORM_BEHAVIOR+'</div>')
 
 
 @router.get(URL + '/baru')
