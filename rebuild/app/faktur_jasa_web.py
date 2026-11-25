@@ -253,7 +253,7 @@ def posted_html(conn,request,active,row,key,values=None,problem=''):
     tax_panel=(f'<p>Sebelum PPN {kas_bank.rupiah(total-tax_total)} · PPN {kas_bank.rupiah(tax_total)}</p>'
                if any(x.get('data_ppn') for x in items) else '')
     from .penerimaan_koreksi_web import history as receipt_history
-    history=receipt_history(conn,ident)
+    history=receipt_history(conn,ident,request.query_params.get('penerimaan_dikoreksi',''))
     if history is None:
         payments=conn.execute('SELECT jurnal_id,tanggal,jumlah FROM lajur.terima_faktur_jasa WHERE faktur_id=%s ORDER BY tanggal DESC,jurnal_id LIMIT 100',(ident,)).fetchall()
         history='<ul>'+''.join(f'<li>{tanggal_tampil(d)} · {kas_bank.rupiah(v)} · <a href="/jurnal/{j}">Jurnal penerimaan</a></li>' for j,d,v in payments)+'</ul>' if payments else '<p>Belum ada penerimaan.</p>'

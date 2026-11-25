@@ -80,7 +80,7 @@ def editor(request,active,invoice,receipt,key,data,values=None,error='',review=F
     return (STYLE+'<section class="panel receipt-editor"><p><a href="'+cancel+'">Kembali ke faktur</a></p><h2>Koreksi penerimaan</h2><p>'+base.txt(row[1])+' · '+base.txt(row[3])+'</p>'
       +'<p>Total faktur '+kas_bank.rupiah(s['total'])+' · Tanggal penerimaan <strong>'+tanggal_tampil(s['tanggal'])+'</strong></p><p>Tanggal tetap mengikuti penerimaan asal. Koreksi memerlukan periode tanggal tersebut terbuka.</p>'
       +('<p role="alert" tabindex="-1" autofocus>'+base.txt(error)+'</p>' if error else '')
-      +'<form id="receipt-correction" method="post" action="'+path(invoice,receipt)+'">'+base.headers(request,active,row[9],key)
+      +'<form id="receipt-correction" data-review-retry="'+('1' if error else '0')+'" method="post" action="'+path(invoice,receipt)+'">'+base.headers(request,active,row[9],key)
       +base.hidden('fingerprint',data['fp'])+base.hidden('tinjauan',token)
       +'<div class="form-grid">'+base.selection('rekening','Rekening penerimaan',data['accounts'],values.get('rekening',''))
       +base.input_('jumlah','Jumlah diterima (Rp)',values.get('jumlah',''),'text',' inputmode="decimal" required maxlength="16"')+'</div>'
@@ -90,7 +90,7 @@ def editor(request,active,invoice,receipt,key,data,values=None,error='',review=F
       +'<button id="receipt-check" class="secondary" name="aksi" value="periksa">Periksa dampak</button><a href="'+cancel+'">Batal</a></div></form></section>'+SCRIPT)
 
 
-SCRIPT='''<script>(()=>{const f=document.querySelector('#receipt-correction');if(!f)return;const save=f.querySelector('#receipt-save'),area=f.querySelector('#receipt-impact'),token=f.elements.tinjauan;let seq=0,ctl,timer,submitting=false;document.querySelector('#receipt-check').hidden=true;function disable(){save.disabled=true;token.value='';}async function preview(){if(submitting)return;const n=++seq;ctl?.abort();ctl=new AbortController();disable();area.textContent='Memeriksa dampak…';try{const body=new URLSearchParams(new FormData(f));body.set('aksi','periksa');const r=await fetch(f.action+'/pratinjau',{method:'POST',body,signal:ctl.signal,credentials:'same-origin',headers:{'Accept':'application/json'}});if(n!==seq)return;const d=await r.json();if(n!==seq)return;if(typeof d.html!=='string'||typeof d.tinjauan!=='string'){disable();area.textContent='Akses atau layanan berubah. Buka kembali faktur, atau masuk lagi bila sesi berakhir.';document.querySelector('#receipt-check').hidden=false;return;}area.innerHTML=d.html;token.value=d.tinjauan||'';save.disabled=!r.ok||!token.value;}catch(e){if(e.name==='AbortError')return;if(n===seq){disable();area.textContent='Dampak belum dapat diperiksa. Coba lagi dengan mengubah isian atau muat ulang.';document.querySelector('#receipt-check').hidden=false;}}}for(const name of ['rekening','jumlah','catatan'])f.elements[name].addEventListener('input',()=>{if(submitting)return;++seq;ctl?.abort();disable();clearTimeout(timer);area.textContent='Menunggu isian selesai…';timer=setTimeout(preview,300);});f.addEventListener('submit',e=>{if(submitting){e.preventDefault();return;}if(e.submitter?.value==='simpan'&&!token.value){e.preventDefault();return;}submitting=true;f.setAttribute('aria-busy','true');save.setAttribute('aria-disabled','true');if(e.submitter?.value==='simpan')save.textContent='Menyimpan…';clearTimeout(timer);++seq;ctl?.abort();});window.addEventListener('pageshow',e=>{if(e.persisted){submitting=false;f.removeAttribute('aria-busy');save.removeAttribute('aria-disabled');save.textContent='Simpan koreksi';preview();}});window.addEventListener('pagehide',()=>{++seq;ctl?.abort();clearTimeout(timer);disable();});})();</script>'''
+SCRIPT='''<script>(()=>{const f=document.querySelector('#receipt-correction');if(!f)return;const save=f.querySelector('#receipt-save'),area=f.querySelector('#receipt-impact'),token=f.elements.tinjauan;let seq=0,ctl,timer,submitting=false;document.querySelector('#receipt-check').hidden=f.dataset.reviewRetry!=='1';function disable(){save.disabled=true;token.value='';}async function preview(){if(submitting)return;const n=++seq;ctl?.abort();ctl=new AbortController();disable();area.textContent='Memeriksa dampak…';try{const body=new URLSearchParams(new FormData(f));body.set('aksi','periksa');const r=await fetch(f.action+'/pratinjau',{method:'POST',body,signal:ctl.signal,credentials:'same-origin',headers:{'Accept':'application/json'}});if(n!==seq)return;const d=await r.json();if(n!==seq)return;if(typeof d.html!=='string'||typeof d.tinjauan!=='string'){disable();area.textContent='Akses atau layanan berubah. Buka kembali faktur, atau masuk lagi bila sesi berakhir.';document.querySelector('#receipt-check').hidden=false;return;}area.innerHTML=d.html;token.value=d.tinjauan||'';save.disabled=!r.ok||!token.value;}catch(e){if(e.name==='AbortError')return;if(n===seq){disable();area.textContent='Dampak belum dapat diperiksa. Coba lagi dengan mengubah isian atau muat ulang.';document.querySelector('#receipt-check').hidden=false;}}}for(const name of ['rekening','jumlah','catatan'])f.elements[name].addEventListener('input',()=>{if(submitting)return;++seq;ctl?.abort();disable();clearTimeout(timer);area.textContent='Menunggu isian selesai…';timer=setTimeout(preview,300);});f.addEventListener('submit',e=>{if(submitting){e.preventDefault();return;}if(e.submitter?.value==='simpan'&&!token.value){e.preventDefault();return;}submitting=true;f.setAttribute('aria-busy','true');save.setAttribute('aria-disabled','true');if(e.submitter?.value==='simpan')save.textContent='Menyimpan…';clearTimeout(timer);++seq;ctl?.abort();});window.addEventListener('pageshow',e=>{if(e.persisted){submitting=false;f.removeAttribute('aria-busy');save.removeAttribute('aria-disabled');save.textContent='Simpan koreksi';preview();}});window.addEventListener('pagehide',()=>{++seq;ctl?.abort();clearTimeout(timer);disable();});})();</script>'''
 
 
 @router.get('/penjualan/{invoice}/penerimaan/{receipt}/koreksi')
@@ -100,7 +100,7 @@ def detail(request:Request,invoice:UUID,receipt:UUID):
     def load():
         try:
             with web._principal(active,read_snapshot=True) as conn:data=plan(conn,invoice,receipt)
-        except psycopg.errors.TooManyRows:return '<p role="alert">Penerimaan tidak tersedia atau sudah dikoreksi. Buka versi terbaru dari riwayat faktur.</p>'
+        except psycopg.errors.TooManyRows:return '<p role="alert">Penerimaan tidak tersedia atau sudah dikoreksi. Buka versi terbaru dari riwayat faktur.</p><a href="/penjualan/'+str(invoice)+'#riwayat-penerimaan">Kembali ke riwayat penerimaan</a>'
         fresh(request,active)
         return editor(request,active,invoice,receipt,key,data)
     return web._stream_page('Koreksi penerimaan',active,request,load,
@@ -134,8 +134,8 @@ def process(request,invoice,receipt,form,json_only):
             fresh(request,active)
             with web._principal(active) as conn:
                 if not gate.ready(conn):raise HTTPException(503,'Koreksi penerimaan belum siap.')
-                conn.execute('SELECT lajur.koreksi_penerimaan_jasa(%s,%s,%s,%s,%s,%s,%s)',(invoice,receipt,key,form['fingerprint'],bank,amount,note)).fetchone()
-            return RedirectResponse(f'/penjualan/{invoice}#riwayat-penerimaan',status_code=303)
+                replacement=conn.execute('SELECT lajur.koreksi_penerimaan_jasa(%s,%s,%s,%s,%s,%s,%s)',(invoice,receipt,key,form['fingerprint'],bank,amount,note)).fetchone()[0]
+            return RedirectResponse(f'/penjualan/{invoice}?penerimaan_dikoreksi={replacement}#riwayat-penerimaan',status_code=303)
         with web._principal(active,read_snapshot=True) as conn:data=plan(conn,invoice,receipt)
         if data['fp']!=form['fingerprint']:raise ValueError('Penerimaan faktur berubah. Muat ulang dan tinjau dampak terbaru.')
         shown=impact(data,bank,amount);token=signature(active,invoice,receipt,key,data['fp'],bank,amount,note)
@@ -157,22 +157,28 @@ def process(request,invoice,receipt,form,json_only):
     response=web._page('Koreksi belum disimpan',markup,active);response.status_code=status;return response
 
 
-def history(conn,invoice):
+def history(conn,invoice,corrected=''):
     """Current receipts plus linked, read-only correction evidence, even with writes off."""
     if not gate.installed(conn):return None
     if not gate.ready(conn):raise RuntimeError('Metadata koreksi penerimaan tidak lengkap.')
-    rows=conn.execute("""SELECT r.jurnal_id,r.tanggal,r.jumlah,r.akun_kas,a.nama,k.versi
+    notice=''
+    try:target=UUID(corrected)
+    except (ValueError,TypeError,AttributeError):target=None
+    if target and conn.execute('SELECT 1 FROM lajur.koreksi_penerimaan_jasa WHERE faktur_id=%s AND pengganti_id=%s',(invoice,target)).fetchone():
+        notice='<p role="status">Koreksi penerimaan berhasil disimpan.</p>'
+    rows=conn.execute("""SELECT r.jurnal_id,r.tanggal,r.jumlah,r.akun_kas,a.nama,k.versi,j.diposting_pada
       FROM lajur.terima_faktur_jasa r JOIN lajur.rekening a ON(a.perusahaan_id,a.kode)=(r.perusahaan_id,r.akun_kas)
+      JOIN lajur.jurnal j ON(j.perusahaan_id,j.id)=(r.perusahaan_id,r.jurnal_id)
       LEFT JOIN lajur.koreksi_penerimaan_jasa k ON(k.perusahaan_id,k.pengganti_id)=(r.perusahaan_id,r.jurnal_id)
       WHERE r.faktur_id=%s AND NOT EXISTS(SELECT FROM lajur.koreksi_penerimaan_jasa x WHERE(x.perusahaan_id,x.asal_id)=(r.perusahaan_id,r.jurnal_id))
       ORDER BY r.tanggal DESC,r.jurnal_id LIMIT 101""",(invoice,)).fetchall()
     current=''.join('<li>'+tanggal_tampil(day)+' · <strong>'+kas_bank.rupiah(amount)+'</strong> · '+base.txt(code+' · '+name)
-      +(' · Versi '+str(version) if version else '')+'<br><a href="/jurnal/'+str(j)+'">Jurnal penerimaan</a>'
-      +(' · <a href="'+path(invoice,j)+'">Koreksi</a>' if gate.enabled() else '')+'</li>' for j,day,amount,code,name,version in rows[:100])
+      +(' · Versi '+str(version) if version else '')+'<br><small>Dicatat '+base.txt(waktu_tampil(when))+'</small><br><a href="/jurnal/'+str(j)+'">Jurnal penerimaan</a>'
+      +(' · <a href="'+path(invoice,j)+'">Koreksi</a>' if gate.enabled() else '')+'</li>' for j,day,amount,code,name,version,when in rows[:100])
     edits=conn.execute("""SELECT asal_id,pembalik_id,pengganti_id,versi,waktu,payload->>'catatan' FROM lajur.koreksi_penerimaan_jasa
       WHERE faktur_id=%s ORDER BY waktu DESC,id LIMIT 101""",(invoice,)).fetchall()
     audit=''.join('<li>Versi '+str(version)+' · Dicatat '+base.txt(waktu_tampil(when))+' · '+base.txt(note or 'Tanpa catatan')
       +' · <a href="/jurnal/'+str(old)+'">Penerimaan asal</a> · <a href="/jurnal/'+str(rev)+'">Pembalik</a> · <a href="/jurnal/'+str(new)+'">Pengganti</a></li>' for old,rev,new,version,when,note in edits[:100])
-    return (STYLE+'<div class="receipt-history">'+('<ul>'+current+'</ul>' if current else '<p>Belum ada penerimaan.</p>')
+    return (STYLE+'<div class="receipt-history">'+notice+('<ul>'+current+'</ul>' if current else '<p>Belum ada penerimaan.</p>')
       +('<p>Menampilkan 100 penerimaan terbaru. Saldo mencakup seluruh penerimaan.</p>' if len(rows)>100 else '')
       +('<details><summary>Jejak koreksi penerimaan</summary><ul>'+audit+'</ul>'+('<p>100 koreksi terbaru.</p>' if len(edits)>100 else '')+'</details>' if edits else '')+'</div>')

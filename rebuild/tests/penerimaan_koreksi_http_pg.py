@@ -41,13 +41,14 @@ def run():
         review=expect(submit(c,path,form),200).text;assert 'Dampak koreksi' in review and 'Rp600.000,00' in review
         assert counts(admin)==before
         expect(c.get('/penjualan/'+str(doc)+'#riwayat-penerimaan'),200);assert counts(admin)==before
-        bad=dict(form,aksi='simpan',tinjauan='é');expect(submit(c,path,bad),422);assert counts(admin)==before
+        bad=dict(form,aksi='simpan',tinjauan='é');rejected=expect(submit(c,path,bad),422);assert 'data-review-retry="1"' in rejected.text;assert counts(admin)==before
         bad=dict(form,aksi='simpan',tinjauan=preview['tinjauan'],jumlah='200000');expect(submit(c,path,bad),422);assert counts(admin)==before
         for values,status in [(dict(form,csrf='invalid'),403),(dict(form,company=str(uuid4())),409)]:
             expect(submit(c,path+'/pratinjau',values),status);assert counts(admin)==before
         # Only the explicitly reviewed values may post; exact retry returns303.
         saving=dict(form,aksi='simpan',tinjauan=preview['tinjauan'])
-        expect(submit(c,path,saving),303);after=counts(admin);expect(submit(c,path,saving),303);assert counts(admin)==after
+        saved=expect(submit(c,path,saving),303);assert 'Koreksi penerimaan berhasil disimpan.' in expect(c.get(saved.headers['location']),200).text
+        after=counts(admin);expect(submit(c,path,saving),303);assert counts(admin)==after
         assert balance(a,doc)==60000000 and [lines(a,x) for x in(j,pa,pb)]==original
         html=expect(c.get('/penjualan/'+str(doc)),200).text
         assert 'Sisa Rp600.000,00' in html and 'Jejak koreksi penerimaan' in html and path+'"' not in html
