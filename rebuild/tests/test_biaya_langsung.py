@@ -29,6 +29,7 @@ class DirectTests(unittest.TestCase):
         self.assertNotIn('ui_pembayaran',values)
         self.assertEqual(context['aksi'],'simpan_langsung')
         self.assertEqual(pembayaran_ui('[]',rows),ui)
+        self.assertEqual(pembayaran_ui('['*1200+'0'+']'*1200,rows),ui)
         self.assertEqual(pembayaran_ui(json.dumps({'later':True,'rows':[]}),rows),ui)
 
     def test_remove_copy_add_keep_metadata_bound_to_the_right_item(self):

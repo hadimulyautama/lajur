@@ -4,6 +4,7 @@ from psycopg.types.json import Jsonb
 
 
 def simpan_dan_posting(conn, company, ident, revision, key, values, day):
+    """Caller owns a non-autocommit transaction spanning BOTH writers and rollback."""
     save_key = uuid5(key, 'lajur/biaya/simpan')
     post_key = uuid5(key, 'lajur/biaya/posting')
     # Same authority -> request -> document ordering as both canonical writers.

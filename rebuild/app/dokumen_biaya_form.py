@@ -1,4 +1,4 @@
-"""Formulir biaya multibaris: perubahan hanya tersimpan melalui aksi Simpan draf."""
+"""Formulir biaya multibaris: hanya aksi simpan eksplisit yang mengubah data."""
 import json
 from html import escape
 import re
@@ -91,7 +91,7 @@ def pembayaran_ui(raw, rows):
             if row.get('mode_bayar','langsung') != ('terutang' if data['later'] else 'langsung'):
                 meta['custom'] = True
         return data
-    except (ValueError, TypeError, KeyError):
+    except (ValueError, TypeError, KeyError, RecursionError):
         return fallback
 
 
