@@ -1,0 +1,108 @@
+"""Satu jurnal dan rincian per penerima. Fixture CI sintetis, tidak ada deploy."""
+from concurrent.futures import ThreadPoolExecutor
+from datetime import date
+from uuid import uuid4
+
+import psycopg
+from psycopg.types.json import Jsonb
+
+from app.dokumen_biaya_laporan import pengakuan
+from biaya_terutang_pg import fid, limited, settings
+from kontak_pg import base, ledger_snapshot, login, real
+from produk_pg import expect, submit
+from test_dokumen_biaya import item
+
+DATE = date(2026, 6, 11)
+FIRST = fid('pemasok-a')
+SECOND = fid('pemasok-multibaris-a')
+
+def save(c, ident, key, rows, day=DATE):
+    return c.execute("SELECT lajur.simpan_draf_dokumen_biaya(%s,0,%s,'',%s,'Posting contoh',%s)",
+                     (ident,key,day,Jsonb(rows))).fetchone()[0]
+
+def post(c, ident, key, revision=1):
+    return c.execute('SELECT lajur.posting_multibaris_biaya(%s,%s,%s)',(ident,revision,key)).fetchone()[0]
+
+def rejected(operation, *args, allowed=('P0003',)):
+    try:
+        operation(*args)
+    except psycopg.Error as exc:
+        assert exc.sqlstate in allowed, (exc.sqlstate,str(exc))
+    else:
+        raise AssertionError('Operasi harus ditolak')
+
+def payable(payee, due, tag, money='111000'):
+    return item(payee, akun_kas='', mode_bayar='terutang', jatuh_tempo=due, jumlah=money, tag=[tag])
+
+def racing_post(doc, key):
+    with limited('a') as conn:
+        try:
+            return post(conn,doc,key)
+        except psycopg.errors.TooManyRows:
+            return None
+
+with settings(), real(**base,autocommit=True) as admin, limited('a') as a, limited('b') as b:
+    assert admin.execute("SELECT current_database(),current_setting('server_version_num')").fetchone()==('postgres','180007')
+    client=login('a')
+    company=a.execute('SELECT perusahaan_id FROM lajur.konteks()').fetchone()[0]
+    expect(submit(client,'/kontak/'+str(SECOND),dict(csrf=client.cookies['lajur_csrf'],
+        company=str(company),tipe='pemasok',nama='QA Pemasok Kedua',revisi='0')),303)
+
+    before=ledger_snapshot(admin)
+    doc, save_key, post_key=uuid4(),uuid4(),uuid4()
+    rows=[item(FIRST, jumlah='100000', akun_kas='1110'),
+          item(fid('pelanggan-a'), akun_kas='1130', jumlah='75000'),
+          payable(FIRST,'2026-06-20','perkakas'),payable(SECOND,'2026-06-29','perawatan')]
+    assert save(a,doc,save_key,rows)==1
+    assert ledger_snapshot(admin)==before
+    assert pengakuan(a,DATE)==([],[])
+    rejected(post,b,doc,uuid4())
+    rejected(post,a,doc,save_key)
+    rejected(post,a,doc,uuid4(),2)
+    journal=post(a,doc,post_key)
+    assert post(a,doc,post_key)==journal
+    rejected(post,a,doc,uuid4())
+    assert ledger_snapshot(admin)==[x+y for x,y in zip(before,(1,1,4,1),strict=True)]
+    assert a.execute('SELECT akun,debit,kredit FROM lajur.baris_jurnal WHERE jurnal_id=%s ORDER BY urutan',(journal,)).fetchall()==[
+        ('5600',39700000,0),('1110',0,10000000),('1130',0,7500000),('2100',0,22200000)]
+    assert pengakuan(a,date(2026,6,10))==([],[])
+    assert pengakuan(b,DATE)==([],[])
+    line_rows, control=pengakuan(a,DATE)
+    assert [(r[0],r[4],r[5].isoformat(),r[7]) for r in line_rows]==[
+        (FIRST,3,'2026-06-20',11100000), (SECOND,4,'2026-06-29',11100000)]
+    assert control==[('2100',22200000,22200000,0)]
+    assert a.execute('SELECT tag FROM lajur.item_dokumen_biaya WHERE dokumen_id=%s AND mode_bayar=%s ORDER BY urutan',
+                     (doc,'terutang')).fetchall()==[(['perkakas'],),(['perawatan'],)]
+    rejected(lambda: a.execute("""SELECT lajur.simpan_draf_dokumen_biaya(%s,1,%s,'',%s,'Edit setelah posting',%s)""",
+                               (doc,uuid4(),DATE,Jsonb(rows))).fetchone())
+    for role in ('a','b'):
+        with limited(role) as conn:
+            assert conn.execute("""SELECT has_table_privilege(current_user,
+                'lajur.item_dokumen_biaya','INSERT,UPDATE,DELETE')""").fetchone()==(False,)
+    before_invalid=ledger_snapshot(admin)
+    tax_doc=uuid4()
+    save(a,tax_doc,uuid4(),[item(FIRST,mode_pajak='termasuk',versi_pajak=str(uuid4()))])
+    rejected(post,a,tax_doc,uuid4(),allowed=('22023',))
+    assert ledger_snapshot(admin)==before_invalid
+    invalid=uuid4()
+    save(a,invalid,uuid4(),[item(FIRST,akun_kas='2100')])
+    rejected(post,a,invalid,uuid4(),allowed=('22023',))
+    assert ledger_snapshot(admin)==before_invalid
+
+    closed=uuid4()
+    save(a,closed,uuid4(),[item(FIRST)])
+    period=admin.execute('UPDATE lajur.periode SET terbuka=false WHERE perusahaan_id=%s '
+                         'AND %s BETWEEN awal AND akhir AND terbuka RETURNING id',(company,DATE)).fetchone()[0]
+    try:
+        rejected(post,a,closed,uuid4(),allowed=('P0001',))
+        assert ledger_snapshot(admin)==before_invalid
+    finally:
+        admin.execute('UPDATE lajur.periode SET terbuka=true WHERE id=%s',(period,))
+
+    race=uuid4()
+    save(a,race,uuid4(),[item(FIRST)])
+    with ThreadPoolExecutor(max_workers=2) as pool:
+        results=list(pool.map(lambda k:racing_post(race,k),(uuid4(),uuid4())))
+    assert sum(x is not None for x in results)==1, results
+    assert ledger_snapshot(admin)==[x+y for x,y in zip(before_invalid,(1,1,2,1),strict=True)]
+    print('PASS one canonical journal, two distinct creditors, per-account reconciliation, date and tenant isolation, guarded replay and atomic reject')
