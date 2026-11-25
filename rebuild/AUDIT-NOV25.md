@@ -1,0 +1,73 @@
+# Audit independen Lajur — 25 November 2026
+
+Pemilik implementasi: root; subagen menilai dan menguji secara independen. Audit membandingkan kebutuhan pengganti Kledo tanpa POS dengan runtime Beta `b1205769202f4e2da935e35d8b6e53717704cb82`, PR10–14, migrasi 0013. Stack yang benar-benar dijalankan image `rebuild/Dockerfile` adalah FastAPI/Uvicorn dan PostgreSQL 18.7; konteks Django/Gunicorn lama tidak dipakai sebagai bukti runtime.
+
+PASS hanya berlaku pada lingkup yang tertulis. Bukti fixture adalah salinan frozen exact SHA dengan PostgreSQL 18.7 sintetis TLS, Chromium 1366/390 dan data contoh. Itu tidak membuktikan transaksi hosted setelah login. Hosted hanya diperiksa pada HTTPS publik dan proteksi tanpa sesi; tidak tersedia sesi staf sah untuk audit setelah login. Tidak ada data Kledo, data nyata, produksi atau layanan lain yang diubah.
+
+## Penugasan nyata
+
+| Peran terpisah | Identitas penugasan | Hasil/status |
+|---|---|---|
+| UI visual | audit_visual_ux | Audit baseline dan screenshot R1/R2 selesai; rancangan tabel R3 selesai |
+| UX alur/interaksi | audit_ux | Audit baseline dan walkthrough mandiri R2 selesai; kriteria R3 selesai |
+| Frontend | audit_frontend | Review rendering/state/aksesibilitas R1/R2 selesai; diagnosis R3 selesai |
+| Backend | audit_backend | Audit validasi/transaksi/kontrak baseline selesai |
+| Architecture engineer | audit_architecture | Audit struktur dan batas runtime selesai |
+| Technology stack | audit_stack | Audit stack/build/dependensi selesai |
+| Akuntansi | audit_jurnal_hpp | Oracle jurnal, cutoff dan rekonsiliasi selesai; nama historis tugas tidak menggabungkan peran HPP |
+| Finance/HPP | audit_finance_hpp | Review dependensi persediaan dan HPP selesai; implementasi ditunda |
+| Pajak | audit_pajak | Review snapshot, dasar dan PPN selesai |
+| PostgreSQL/migrasi/pemulihan | audit_database_isolasi | Audit isolasi, migrasi dan pemulihan selesai |
+| QA independen | audit_qa_ui | Baseline, restore 42 tabel, R1 dan R2 selesai; bukan pelaksana deploy |
+| AppSec defensif | audit_appsec | Isolasi dan review adversarial pemulihan selesai |
+| SRE | audit_sre | Review batas rilis dan rollback R1/R2 selesai |
+| Scrum/koordinasi | scrum_audit | Audit checkpoint dan pembagian kerja selesai |
+
+Identitas tersebut adalah penugasan di kelanjutan ini, bukan klaim instance/panel chat lama dipindahkan. Peran yang selesai tidak disebut aktif. Satu pemilik tetap mengedit aplikasi dan menjalankan rilis; QA tidak mengambil peran pengembang/deployer.
+
+## Matriks hasil awal dan tindak lanjut
+
+| Modul/halaman | Dibanding rencana | Hasil dan versi/lingkungan | Bukti/reproduksi aman |
+|---|---|---|---|
+| Login, pilih/ganti perusahaan | Sesuai alur inti | PASS baseline fixture 1366/390 | Login sintetis, pilih A/B, kirim form tab A setelah berpindah B→409; hash bisnis tetap |
+| Sidebar dan penanda aktif | Belum sesuai baseline | FAIL UI baseline; perbaikan R2 diuji | Menu aktif sebelumnya tidak ditandai; R2 tampil sebelum loader 2 detik, sekitar 0,33/0,35 detik |
+| Login salah/sesi kedaluwarsa | Belum sesuai baseline | Pemulihan R2 PASS fixture | Salah→email tetap/sandi kosong/CSRF baru→login benar; POST setelah sesi kedaluwarsa tidak retry, tidak echo payload, tidak mutasi |
+| Keluar/Batal | Sesuai aturan tanpa simpan pada R2 | PASS fixture 1366/390 | GET konfirmasi dan Batal tidak mengubah sesi/bisnis; tanpa perusahaan kembali pemilih; POST sah hanya menghapus sesi sendiri |
+| Daftar akun, buku besar, Kas & Bank | Cakupan inti ada; rekonsiliasi bank belum tersedia | PASS navigasi baseline fixture; jurnal/cutoff diuji PG | Buka lewat sidebar, ikuti jurnal; draf tidak masuk saldo. Ini bukan persetujuan seluruh fitur Kledo |
+| Menu Biaya vs Kas & Bank PR10 | Sesuai pemisahan alur | PASS baseline navigasi fixture | Biaya menjadi pintu transaksi, Kas & Bank untuk saldo buku/mutasi; rute lama tetap dapat dibuka |
+| Biaya multibaris PR11 | Sesuai transaksi inti | PASS baseline fixture 1366/390 | Nomor/tanggal/ref; beberapa penerima/akun/rekening/tag/PPN; campuran tunai dan terutang; cocokkan jurnal |
+| Buka/simpan ulang draf dengan akun diarsipkan | Tidak sesuai baseline | FAIL baseline; R1 PASS fixture | Akun 5999/5998 hilang dari pilihan lalu tersimpan kosong; R1 mempertahankan pilihan dan menolak posting master tak sah |
+| Tinjau/konfirmasi Biaya | Tidak sesuai baseline | FAIL UX baseline; R1 PASS fixture | Dulu 11 field disabled/item tanpa ringkasan; R1 ringkasan gross/PPN/beban/kas/utang dan rencana jurnal, tidak menulis |
+| Detail Biaya | Tidak sesuai baseline | FAIL kelengkapan baseline; R1 PASS fixture | Ref/tag/beban/snapshot kini tampil, judul sesuai; rekening lawan sudah ada sebelumnya, bukan temuan hilang |
+| Pelunasan/pembalik per item PR12 | Sesuai alur inti | PASS baseline fixture 1366/390 | Pembayaran parsial→pembalik bertaut→saldo pulih; jurnal asal dan audit tetap; refresh/replay tidak menggandakan |
+| Biaya terutang lama — daftar/detail | Fungsi tersedia; tampilan HP tidak layak | PASS navigasi; FAIL keterbacaan 390 | Buka Biaya→Biaya terutang lama: Dokumen/Pemasok/Tanggal hampir satu huruf/baris; ditangani R3 terpisah |
+| Biaya terutang — laporan sampai tanggal | Sesuai skenario fixture | PASS PG/browser terbatas baseline | Pengakuan, pembayaran dan pembalik sesuai cutoff; kontrol GL lama tidak sama dengan rekonsiliasi gabungan semua modul |
+| Faktur Jasa/Piutang PR13 | Sesuai transaksi inti | PASS baseline fixture 1366/390 | Faktur Rp 1.000.000, penerimaan Rp 400.000, sisa Rp 600.000; buka daftar/detail/laporan lewat UI |
+| PPN Jual Faktur Jasa PR14 | Sesuai skenario snapshot | PASS baseline fixture 1366/390 | Bruto Rp 1.110.000, penerimaan Rp 400.000, sisa Rp 710.000; snapshot tetap setelah perubahan katalog |
+| Pratinjau Faktur Jasa item nol | Tidak konsisten dengan writer | FAIL review source; belum diperbaiki | Estimator dapat menerima satu item nol di antara item positif, writer menolak; perlu samakan validasi pada konfirmasi posting; draf belum lengkap tetap boleh disimpan |
+| Referensi/pajak/detail penerimaan Faktur Jasa | Belum sesuai kelengkapan UI | FAIL kelengkapan; belum diperbaiki | Data sumber/snapshot ada namun detail operator belum menyajikan semuanya; bukan hilangnya data ledger |
+| Kontak/Produk/Satuan/Katalog PPN | Halaman dan fungsi dasar tersedia | PASS navigasi baseline; CI PG/browser/restore lulus | Daftar/detail melalui sidebar; CRUD/isolasi/konversi/snapshot diuji harness modul, bukan klaim semua tab Kledo setara |
+| Kerangka sebelum data, kosong/gagal | Sesuai pada jalur yang dibuktikan | PASS tes stream dan kasus QA terlingkup | Form/tabel/filter tampak sebelum query, stale company ditolak; jangan menganggap seluruh halaman sudah memiliki semua state |
+| Batal/pindah/refresh | Sesuai aturan utama | PASS fixture pada alur yang diuji | Hash bisnis tetap ketika Batal/pindah; refresh transaksi sukses mengembalikan hasil yang sama, bukan jurnal baru |
+| Isolasi perusahaan/hak | Sesuai skenario fixture | PASS source/PG/browser terbatas | Role B tidak membaca faktur A; forged/stale company ditolak. Tidak menambah hak Viewer/Accountant/SuperAdmin |
+| Restore/migrasi/replay | Sesuai fixture; hosted recovery belum dibuktikan | PASS restore 42 tabel+sequence/audit/counter | Bandingkan hash sebelum/sesudah; laporan/replay dan tenant denial dijalankan pada hasil restore dalam cluster sintetis yang sama |
+| HTTPS publik Beta | Sesuai pemeriksaan publik | PASS health/login 200 dan protected 401 | GET tanpa sesi; identifikasi SHA lewat deployment Railway, tidak menyimpulkan posting PPN hosted |
+| Alur hosted setelah login | Belum dapat dinilai | BELUM DIUJI | Tidak ada sesi staf sah yang tersedia; jangan mengganti bukti hosted dengan fixture |
+| Persediaan per gudang/HPP/penjualan barang | Belum tersedia | BELUM TERSEDIA, bukan bug rilis | Menunggu fondasi nilai/kuantitas/satuan, penerimaan/pengeluaran/retur, oracle HPP; jasa barang pelanggan bukan stok milik perusahaan |
+| Koreksi sumber faktur/penerimaan, GL kontrol gabungan, rekonsiliasi bank, tutup buku/laporan formal | Belum lengkap/tersedia | BELUM TERSEDIA terpisah dari FAIL | Tetap di registri dependensi; tidak mengklaim sudah menggantikan seluruh Kledo |
+
+## Bukti yang dapat diperiksa
+
+- Baseline exact: b1205769202f4e2da935e35d8b6e53717704cb82, deployment `f25be95f`; 362 blob source. Hasil lokal: evidence/qa/results.json, evidence/qa/recovery-results.json.
+- R1: aa5811c7c442638d9d2d869989f14c6d891f7bf2, PR15, CI 45537545632 SUCCESS, deployment `c747701f` SUCCESS. QA lima kelompok kasus pada 390/1366; evidence/candidate-qa/aa5811c7c442-pi1rd1kg/results.json.
+- R2 aplikasi:622e3a102077a66e720eda516ae16526f6403c68; QA 14/14, 369 blob, 16 screenshot; evidence/recovery-qa/622e3a102077-3zy8l5q6/results.json. Walkthrough UX mandiri: evidence/ux-r2/622e3a102077-fbu4bt0c/results.json.
+- R2 koreksi tes exact:76c9963dac356ae88ec402296d6b3806f615317c. Aplikasi identik dengan 622; hanya assertion tes diperketat. QA memverifikasi 369 blob dan menjalankan dua kasus parser tanpa panggilan DB/auth; evidence/recovery-qa/76c9963dac35-targeted-eq7xwi5r/results.json. Jangan melabeli 14 kasus sebagai dieksekusi ulang pada 76c9963.
+- Root bukti lokal: /private/tmp/lajur-audit-b120576-uyzgdcto. Bukti lokal bukan arsip permanen hosted. CI menyediakan eksekusi yang dapat ditautkan; tidak ada rahasia atau screenshot data nyata dalam repo.
+
+## Urutan perbaikan
+
+R1 kehilangan pilihan draf/ringkasan/detail→R2 pemulihan sesi/login/navigasi→R3 keterbacaan tabel HP→validasi dan kelengkapan Faktur Jasa→state/kerangka dan status pelunasan yang tersisa→laporan/koreksi dan fondasi persediaan/HPP menurut dependensi ledger. Lock login global, timeout/pooling dan observabilitas tetap temuan reliabilitas; tidak diselesaikan dengan mengganti stack tanpa bukti.
+
+## Rilis R2 terverifikasi
+
+PR #16, SHA `76c9963dac356ae88ec402296d6b3806f615317c`, CI [45542274909](https://github.com/hadimulyautama/lajur/actions/runs/45542274909) SUCCESS, deployment `7abd59c0-08f5-4cf9-bf75-3133afba0780` SUCCESS. Dua layanan sehat dan tanpa pending work. Config efektif tetap 0,5 CPU/500 MB/restart maksimum 2; database tetap deployment `9562ed18-dbf2-4394-a843-b308bc244286`. HTTPS health teks ok 200, login 200, Biaya/Penjualan/Keluar signed-out HTML 401 dengan pemulihan; Biaya JSON 401 tetap. Hosted setelah login BELUM DIUJI. Bukti lokal: evidence/hosted-release-76c9963.json.
