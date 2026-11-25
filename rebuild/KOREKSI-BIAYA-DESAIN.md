@@ -1,4 +1,4 @@
-> Status rilis: Beta accounting live81d9637/deploymentc63d6e34 SUCCESS, migrasi0016 dan Ubah1. Kontrak parsial diuji pada fixture/QA independen; pemeriksaan hosted pascamigrasi hanya baca-saja dan publik. Posting setelah login belum diuji. CI penuh tidak dijalankan berdasarkan pengecualian user khusus rilis ini; debt tetap dicatat di CI-TERTUNDA.md. Edit sumber seluruhnya lunas tetap diblok.
+> Status rilis: Beta accounting livee08664e/deploymentf87a9290 SUCCESS, schema0018, Ubah1/Hapus1. Ubah sumber sejak awal seluruhnya langsung dan Hapus dokumen multibaris draf/unpaid/partial/paid tersedia; source/jurnal/pembayaran asal tetap immutable. Kontrak dibuktikan fixture/QA independen; hosted pascamigrasi hanya metadata/baca-saja/publik, bukan transaksi setelah login. CI penuh NOTRUN; utang cakupan dan batas tetap di CI-TERTUNDA.md. Ubah sumber utang yang kemudian seluruhnya lunas tetap diblok. Sejak18COMMITTED recovery wajib reader18/e086/Hapus0 atau fix-forward, bukan≤17.
 
 # Kontrak koreksi Biaya terposting
 
@@ -170,3 +170,10 @@ Lunas tetap batas produk tersendiri. Rollback sesudah16 wajib reader16-aware; fl
 ## Rollout aktual
 
 Reader81/Ubah0 terlebih dahulu terbukti sehat pada schema13. Backup internal yang benar-benar dipulihkan kemudian dicocokkan lagi dengan sumber yang dibekukan, migrasi14–16 sekali/atomik per tahap, lalu hash41tabel lama/3sequence, gate/konteks/AP/isolasi diverifikasi tanpa transaksi bisnis baru. Konfigurasi jeda dikembalikan persis semula dan Ubah1 diaktifkan melalui deployment c63d6e34 SUCCESS. Jurnal dan pembayaran asal tidak ditimpa. Setelah16, rollback readerlama tidak aman; gunakan reader81/Ubah0 atau perbaikan maju. Bukti backup adalah pra14 dalam klaster yang sama, bukan klaim restore pasca16/lintas klaster.
+
+
+## Kontrak0017 allcash lokal
+
+Sumber sejak awal seluruhnya bayar langsung, seluruh rootitemlangsung dan tanpa PAY jangkar; target tetaplangsung,1–40item. Bebaskan nominal/penerima/bank/beban/PPN/tag dan susunan dalam cabang ini saja. Tanggal/nomor/root tetap, alasan wajib untuk Ubah; exactreverse+replacement/4requestkeys/ROOT-DOC/replay/receipt/SELFanchor memakai protokol16. Capability17 diperlukan sebelum UI menawarkan; mixed/AP-lunas tidak dilonggarkan. Ringkasan memperlihatkan D/K asal dan pengganti serta perubahan saldo buku D−K per rekening, juga penerima/rekening; rekening PPN sama dengan kas tidak boleh membuat delta memakai bruto semata. Ini koreksi pembukuan tanpa transfer bank. Source serta oracle independen dan preflight lokal ada di CI-TERTUNDA.md, QA browser belum selesai dan belum rilis.
+
+Hapus kini permintaan user terpisah: plainHapus/konfirmasi sekali, transaksi keluar dari daftar aktif dan saldo laporan, catatan opsional. Ruang unpaid/partial/paid dan histori REV harus tercakup, bukan meminta pengguna membalik manual. Kontrak mirror leaf+setiapPMT+setiapREV pada tanggal masing-masing, tanpa mengubah source/pembayaran, dijaga atomik, rootlock dan fingerprint inventori. Rencana semua childrequestkeys dihitung sebelum ROOT; sesudah ROOT inventori/leaf diperiksa ulang dan konflik ditolak sebelum tulis. Semua periode event terbuka dan akun GL asli sah. Belum implementasi atau hasil uji.

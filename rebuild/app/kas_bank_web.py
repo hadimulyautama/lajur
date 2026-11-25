@@ -1,4 +1,5 @@
 """Ruang kerja kas dan bank; posting tetap melalui detail draf jurnal."""
+from .tampilan_tanggal import tanggal_tampil
 from html import escape
 from uuid import UUID, uuid4
 
@@ -35,7 +36,7 @@ def _ringkasan(saldo=None, mutasi=None):
             f'<td>{kas_bank.rupiah(nilai)}</td></tr>' for kode, nama, aktif, nilai in saldo
         ) or _kosong(3, 'Belum ada rekening pada kelompok Kas dan Bank (1100).')
         movements = ''.join(
-            f'<tr><td>{tanggal:%d/%m/%Y}</td><td><a href="/jurnal/{ident}">{escape(teks)}</a></td>'
+            f'<tr><td>{tanggal_tampil(tanggal)}</td><td><a href="/jurnal/{ident}">{escape(teks)}</a></td>'
             f'<td>{escape(kode)}</td><td>{kas_bank.rupiah(debit)}</td><td>{kas_bank.rupiah(kredit)}</td></tr>'
             for ident, tanggal, teks, kode, debit, kredit in mutasi
         ) or _kosong(5, 'Belum ada mutasi yang diposting.')
@@ -52,7 +53,12 @@ def kas_bank_page(request: Request):
     def load():
         with web._principal(session, read_snapshot=True) as connection:
             saldo = connection.execute(kas_bank.SALDO).fetchall()
-            mutasi = connection.execute(kas_bank.MUTASI).fetchall()
+            from . import dokumen_biaya_hapus_gate as removal
+            query=kas_bank.MUTASI
+            if removal.installed(connection):
+                if not removal.ready(connection):raise RuntimeError('Metadata Hapus biaya tidak lengkap.')
+                query=query.replace('ORDER BY j.tanggal','WHERE NOT EXISTS(SELECT FROM lajur.jurnal_biaya_dihapus h WHERE (h.perusahaan_id,h.jurnal_id)=(j.perusahaan_id,j.id)) ORDER BY j.tanggal')
+            mutasi = connection.execute(query).fetchall()
         return _ringkasan(saldo, mutasi)
 
     return web._stream_page('Kas & Bank', session, request, load, _ringkasan())

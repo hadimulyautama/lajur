@@ -1,4 +1,5 @@
 """A duplicate is an unsaved input template; it is never a ledger/payment copy."""
+from .tampilan_tanggal import tanggal_tampil
 from copy import deepcopy
 from html import escape
 from uuid import UUID
@@ -40,7 +41,7 @@ def notice(row=None, ident=None, *, meta=None):
         state=('versi dokumen '+str(meta['versi']) if meta and posted else 'dokumen terposting' if posted
                else 'draf · revisi tersimpan '+str(row[4]))
         source=(f'<p>Rujukan sumber saat ini: <a href="/biaya/dokumen/{ident}">{escape(number)}</a>'
-                f' · {row[1].isoformat()} · {state}.</p>')
+                f' · {tanggal_tampil(row[1])} · {state}.</p>')
         if meta and posted and meta['pengganti']:
             source+='<p>Versi sumber sudah diganti; salinan tetap memakai versi ini. <a href="/biaya/dokumen/'+str(meta['terbaru'])+'">Buka versi terbaru</a>.</p>'
         if meta and posted and meta['nomor_fisik']!=number:

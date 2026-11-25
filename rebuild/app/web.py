@@ -1,4 +1,5 @@
 """Pilot staff login and nonposting drafts, backed only by PostgreSQL."""
+from .tampilan_tanggal import tanggal_tampil
 from datetime import date, datetime, timedelta, timezone
 import hashlib
 import hmac
@@ -507,7 +508,7 @@ def journal_detail(request: Request, journal_id: UUID):
         lines = connection.execute('SELECT akun,debit,kredit FROM lajur.baris_jurnal WHERE jurnal_id=%s ORDER BY urutan', (journal_id,)).fetchall() if row else []
     if row is None: raise HTTPException(404, 'Jurnal tidak tersedia.')
     result = ''.join('<li>'+escape(account)+': debit '+str(debit)+' sen, kredit '+str(credit)+' sen</li>' for account,debit,credit in lines)
-    return _page('Jurnal terposting', '<p>'+escape(str(row[0]))+' · '+escape(row[1])+'</p><ul>'+result+'</ul><p><a href="/buku-besar">Lihat buku besar</a></p>', session)
+    return _page('Jurnal terposting', '<style>.journal-description{min-inline-size:0;max-inline-size:100%;white-space:normal;overflow-wrap:anywhere}</style><p class="journal-description">'+escape(tanggal_tampil(row[0]))+' · '+escape(row[1])+'</p><ul>'+result+'</ul><p><a href="/buku-besar">Lihat buku besar</a></p>', session)
 
 
 @router.get('/buku-besar', response_class=HTMLResponse)

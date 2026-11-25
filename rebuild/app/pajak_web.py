@@ -1,4 +1,5 @@
 """Katalog PPN bertanggal. Penulisan hanya lewat principal perusahaan aktif."""
+from .tampilan_tanggal import tanggal_tampil
 from urllib.parse import parse_qsl
 from uuid import UUID, uuid4
 
@@ -104,7 +105,7 @@ def listing(q, arah, status, page, records=None):
         applicability = '<small>Belum dapat diterapkan</small>' if method in ('khusus', 'belum_ditetapkan') else ''
         rows.append(f'<tr><td class="wrap"><a href="/pajak/{ident}">{text(nama)}</a><small>{text(kode)}</small></td>'
                     f'<td>{text(pajak.ARAH[direction])}</td><td>{text(pajak.PERLAKUAN[treatment])}'
-                    f'<small>Mulai {text(mulai)}</small>{applicability}</td><td>'
+                    f'<small>Mulai {text(tanggal_tampil(mulai))}</small>{applicability}</td><td>'
                     + ('Aktif' if active else 'Diarsipkan') + '</td></tr>')
     if records == []:
         msg = ('Belum ada aturan PPN aktif.' if not q and not arah and status == 'aktif' and page == 1
@@ -178,7 +179,7 @@ def version_editor(session, csrf, ident, version_id, revision, values, *, accoun
     ) + '</datalist>'
     replacement = ''
     if open_start or values.get('gantikan_terbuka'):
-        previous = ' yang berlaku sejak ' + text(open_start) if open_start else ' sebelumnya'
+        previous = ' yang berlaku sejak ' + text(tanggal_tampil(open_start)) if open_start else ' sebelumnya'
         replacement = ('<label class="confirm"><input type="checkbox" name="gantikan_terbuka" value="1"'
                        + (' checked' if values.get('gantikan_terbuka') else '') + '>'
                        + 'Gantikan versi terbuka' + previous + '. Masa berlakunya berakhir sehari sebelum tanggal mulai baru.</label>'
@@ -225,7 +226,7 @@ def baru(request: Request):
 def history(session, csrf, ident, revision, values, active, page, rows=None):
     entries = []
     for mulai, sampai, end, treatment, rate, method, num, den, account, source, article in (rows or [])[:PAGE_SIZE]:
-        dates = f'{text(mulai)}<small>' + (f's.d. {text(end)}' if end else 'Tanpa tanggal akhir') + '</small>'
+        dates = f'{text(tanggal_tampil(mulai))}<small>' + (f's.d. {text(tanggal_tampil(end))}' if end else 'Tanpa tanggal akhir') + '</small>'
         if end and sampai is None:
             dates += '<small>Berakhir sebelum versi berikutnya</small>'
         dpp = text(pajak.METODE[method])

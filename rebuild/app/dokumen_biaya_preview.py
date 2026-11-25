@@ -1,4 +1,5 @@
 """Read-only, tenant-scoped expense review; posting revalidates inside PostgreSQL."""
+from .tampilan_tanggal import tanggal_tampil
 from fractions import Fraction
 from html import escape
 from uuid import UUID
@@ -40,7 +41,7 @@ def hitung(conn, values):
     )
     labels = {str(ident): name for ident,name,_,_ in contacts}
     labels.update({code: code+' · '+name for code,name,_,_,_ in accounts})
-    labels.update({str(ident): code+' · '+name+' · '+start.isoformat()
+    labels.update({str(ident): code+' · '+name+' · '+tanggal_tampil(start)
                    for ident,code,name,start,_,_,_ in taxes})
     raw = dict(values, nomor=values.get('nomor') or 'Otomatis saat simpan')
     return pratinjau(raw, ref), labels
@@ -50,7 +51,7 @@ def _text(value):
     return escape(str(value), quote=True)
 
 
-def ringkasan(preview, labels, *, saved=False, correction=False):
+def ringkasan(preview, labels, *, saved=False, correction=False, immediate_correction=False):
     def label(value):
         return _text(labels.get(str(value),value))
     rows = []
@@ -61,7 +62,7 @@ def ringkasan(preview, labels, *, saved=False, correction=False):
             input_tax += item.ppn
         expense = item.nilai_sebelum_pajak if recovered else item.total
         payment = (('Rekening kas pengganti: ' if correction else 'Dibayar langsung dari ') if item.mode_bayar=='langsung' else ('Akun utang: ' if correction else 'Utang baru pada '))+label(item.akun_lawan)
-        due = f' · Jatuh tempo {item.jatuh_tempo.isoformat()}' if item.jatuh_tempo else ''
+        due = f' · Jatuh tempo {tanggal_tampil(item.jatuh_tempo)}' if item.jatuh_tempo else ''
         tax = ('Tanpa PPN' if item.snapshot_ppn is None else
                label(item.versi_pajak)+' · '+('PPN Masukan' if recovered else 'PPN menjadi biaya'))
         rows.append(f'<li class="review-item"><h3>Item {number} · {label(item.penerima)}</h3>'
@@ -79,12 +80,13 @@ def ringkasan(preview, labels, *, saved=False, correction=False):
         ('PPN seluruh item',sum(item.ppn for item in preview.items))))
     state = 'Usulan pengganti · belum disimpan' if correction else 'Versi draf tersimpan' if saved else 'Perkiraan biaya · belum disimpan'
     posting_note=('Koreksi membalik jurnal asal dan mencatat pengganti. Pembayaran tetap pada item asal; utang bruto di bawah belum dikurangi pembayaran tercatat. Lihat perbandingan sisa utang sebelum Simpan. ' if correction else 'Memposting mencatat beban, saldo buku rekening, dan utang di atas. Tidak memindahkan uang di bank. ')
+    if immediate_correction:posting_note='Koreksi mengganti catatan biaya dan saldo buku rekening pada tanggal asal. Tidak menjalankan pembayaran atau transfer bank. '
     marker = '' if saved else ' data-review-unsaved'
     return (STYLES+'<section class="panel expense-review"'+marker+' aria-labelledby="review-heading">'
         f'<h2 id="review-heading">Ringkasan dampak Biaya</h2><p>{state}</p>'
         f'<dl class="review-totals">{cards}</dl>'
         f'<p>PPN Masukan {rupiah(input_tax)} · PPN menjadi biaya {rupiah(sum(x.ppn for x in preview.items)-input_tax)}</p>'
-        f'<p>Nomor {_text(preview.nomor)} · {preview.tanggal.isoformat()}<br>Referensi: {_text(preview.referensi or "—")}</p>'
+        f'<p>Nomor {_text(preview.nomor)} · {tanggal_tampil(preview.tanggal)}<br>Referensi: {_text(preview.referensi or "—")}</p>'
         +'<p>'+posting_note+'Hak pengkreditan PPN tetap perlu diperiksa terhadap bukti.</p>'
         +'<ol class="review-items">'+''.join(rows)+'</ol>'
         '<details><summary>Rencana jurnal · debit dan kredit seimbang</summary>'
@@ -104,7 +106,7 @@ def scaffold():
 
 
 STYLES = """<style>
-.expense-review{min-width:0}.review-totals{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px;margin:18px 0}
+.expense-review{min-width:0}.expense-review h2{overflow-wrap:anywhere}.review-totals{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px;margin:18px 0}
 .review-totals>div{padding:14px;background:#edf4ef;border-radius:10px}.review-totals dt{color:#496052;font-size:13px}
 .review-totals dd{font-size:20px;font-weight:750;margin:4px 0;overflow-wrap:anywhere}
 .review-items{list-style:none;padding:0}.review-item{border:1px solid #d5e1d8;border-radius:12px;padding:16px;margin:14px 0}

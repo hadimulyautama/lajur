@@ -101,6 +101,7 @@ class CopyTests(unittest.IsolatedAsyncioTestCase):
         values=clone.salin_isian(row(),date(2026,11,25))
         context=dict(aksi='cari',salinan_dari=str(source))
         with patch.object(screen,'_identity',return_value=(active,0,uuid4(),active[1])), \
+             patch.object(screen.removal,'receipt',return_value=None), \
              patch.object(web,'_principal',side_effect=[nullcontext('snapshot'),HTTPException(403,'revoked')]), \
              patch.object(screen,'_choices',return_value={}),patch.object(screen,'_draft',return_value=row()), \
              patch.object(web,'_page') as page:
@@ -113,6 +114,7 @@ class CopyTests(unittest.IsolatedAsyncioTestCase):
         values=clone.salin_isian(row(),date(2026,11,25))
         context=dict(aksi='cari',salinan_dari=str(uuid4()))
         with patch.object(screen,'_identity',return_value=(active,0,uuid4(),active[1])), \
+             patch.object(screen.removal,'receipt',return_value=None), \
              patch.object(web,'_principal',side_effect=lambda *a,**kw:nullcontext('snapshot')), \
              patch.object(screen,'_choices',return_value={}),patch.object(screen,'_draft',return_value=row()), \
              patch.object(screen,'_ref',return_value=(active[0],uuid4(),'csrf')),patch.object(web,'_page') as page:
