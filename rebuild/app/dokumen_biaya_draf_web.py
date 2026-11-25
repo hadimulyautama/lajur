@@ -1,4 +1,4 @@
-"""Editor draf untuk pengujian. Router ini belum dipasang di aplikasi Beta."""
+"""Alur Biaya multibaris: draf, peninjauan, posting dan pembayaran eksplisit."""
 from datetime import date
 from html import escape
 from uuid import UUID, uuid4
@@ -9,9 +9,9 @@ from psycopg.types.json import Jsonb
 from fastapi import APIRouter, HTTPException, Request
 from fastapi.responses import RedirectResponse
 
-from . import biaya_terutang, dokumen_biaya_laporan, kas_bank, koreksi_item_gate, web
+from . import biaya_terutang, dokumen_biaya_laporan, dokumen_biaya_preview, kas_bank, koreksi_item_gate, web
 from .dokumen_biaya import DokumenTidakValid
-from .dokumen_biaya_form import MAX_BODY, ROW_ACTION, baca_form, form_workspace, susun_item
+from .dokumen_biaya_form import FORM_BEHAVIOR, MAX_BODY, ROW_ACTION, baca_form, form_workspace, susun_item
 from .jurnal import JurnalTidakValid, nilai_minor
 
 router = APIRouter()
@@ -90,14 +90,20 @@ def _choices(conn, values, q):
         ORDER BY (id=ANY(%s::uuid[])) DESC, lower(nama),id LIMIT 80
     """, (q, selected, selected)).fetchall()
     accounts = conn.execute(kas_bank.PILIHAN).fetchall()
+    selected_taxes = []
+    for item in values.get('items') or ():
+        try:
+            selected_taxes.append(UUID(item.get('versi_pajak', '')))
+        except (ValueError, AttributeError, TypeError):
+            pass
     tax = conn.execute("""
         SELECT v.id::text,p.kode||' · '||p.nama||' · '||v.mulai::text
         FROM lajur.pajak p JOIN lajur.versi_pajak v
           ON (p.perusahaan_id,p.id)=(v.perusahaan_id,v.pajak_id)
         WHERE p.arah='beli' AND p.aktif AND v.perlakuan IN ('terutang','nol')
               AND v.metode='umum'
-        ORDER BY p.kode,v.mulai DESC,v.id LIMIT 80
-    """).fetchall()
+        ORDER BY (v.id=ANY(%s::uuid[])) DESC,p.kode,v.mulai DESC,v.id LIMIT 80
+    """, (selected_taxes,)).fetchall()
     return {'penerima': contacts, 'akun_beban': [(code,name) for code,name,kind in accounts if kind=='beban'],
             'akun_kas': [(code,name) for code,name,kind in accounts if kind=='aset'], 'pajak': tax}
 
@@ -106,25 +112,25 @@ def _hidden(key, value):
     return f'<input type="hidden" name="{key}" value="{escape(str(value), quote=True)}">'
 
 
-def _ui(request, session, ident, revision, key, values, choices=None, *, focus=None, error='', q=''):
+def _ui(request, session, ident, revision, key, values, choices=None, *, focus=None, error='', q='', preview=''):
     enabled = choices is not None
     contact_search = (
         '<label>Cari penerima<input name="q" type="search" maxlength="100" value="' + escape(q, quote=True)
         + '"></label><button type="submit" name="aksi" value="cari" formnovalidate>Cari penerima</button>')
     alert = f'<p role="alert" tabindex="-1" autofocus>{escape(error)}</p>' if error else ''
-    return ('<style>.biaya-editor fieldset{min-width:0}.biaya-editor .biaya-item{border:1px solid #ccdcd3;'
+    return ('<style>.biaya-editor fieldset{min-width:0}.biaya-editor .biaya-form-fields{border:0;padding:0;margin:0}.biaya-editor .biaya-item{border:1px solid #ccdcd3;'
             'border-radius:12px;margin:10px 0;padding:10px 14px 14px}.biaya-item-actions{display:flex;gap:8px;flex-wrap:wrap}'
             '.biaya-item-actions button{background:#eef5ef;color:#22513e}.biaya-editor legend{font-weight:700}</style>'
             '<p><a href="/biaya">Kembali ke Biaya</a></p>'
-            '<p class="subtitle">Draf belum memengaruhi jurnal, saldo rekening, atau utang.</p>' + alert
+            '<p class="subtitle">Draf belum memengaruhi jurnal, saldo rekening, atau utang.</p>' + alert + preview
             + f'<form class="biaya-editor" method="post" action="{URL}/{ident}">'
             + web._hidden(request.cookies.get('lajur_csrf','')) + web._company_hidden(session)
             + _hidden('request_key',key) + _hidden('revisi',revision)
-            + ('<fieldset>' if enabled else '<fieldset disabled>')
+            + ('<fieldset class="biaya-form-fields">' if enabled else '<fieldset class="biaya-form-fields" disabled>')
             + '<div class="panel"><button type="submit" name="aksi" value="periksa">Periksa isian</button>'
-            + contact_search + '</div>' + form_workspace(values, choices or {}, focus=focus)
-             + '<button type="submit" name="aksi" value="simpan" formnovalidate>Simpan draf</button></fieldset></form>'
-            + (f'<p><a href="{URL}/{ident}/posting">Periksa dan posting draf tersimpan</a></p>' if enabled and revision else ''))
+            + contact_search + '</div>' + form_workspace(values, choices or {}, focus=focus, scope='loaded' if enabled else 'shell')
+             + '<button type="submit" name="aksi" value="simpan" formnovalidate>Simpan draf</button> · <a href="/biaya">Batal</a></fieldset></form>'
+            + (f'<p><a href="{URL}/{ident}/posting">Periksa dan posting draf tersimpan</a><br>Peninjauan memakai versi tersimpan. Simpan dahulu bila isian telah diubah.</p>' if enabled and revision else '') + FORM_BEHAVIOR)
 
 
 @router.get(URL + '/baru')
@@ -192,7 +198,7 @@ def buka(request: Request, ident: UUID, baru: str = ''):
         return _ui(request, session, ident, revision, key, values, choices)
 
     default_markup = _ui(request, session, ident, 0, key, defaults)
-    return web._stream_page('Tambah biaya multibaris', session, request, load, default_markup)
+    return web._stream_page('Biaya multibaris', session, request, load, default_markup)
 
 
 async def _body(request):
@@ -256,10 +262,18 @@ def _ubah(request, ident, values, context):
             note, status = str(exc),422
     elif action in ('', 'periksa'):
         note = 'Periksa semua item sebelum menyimpan. Belum ada perubahan pada pembukuan.'
+    preview = ''
     with web._principal(session,read_snapshot=True) as conn:
         choices = _choices(conn,values,q)
-    response = web._page('Tambah biaya multibaris',_ui(request,session,ident,revision,key,values,choices,
-                                                     focus=focus,error=note,q=q),session)
+        if action == 'periksa':
+            try:
+                result, labels = dokumen_biaya_preview.hitung(conn, values)
+                preview = dokumen_biaya_preview.ringkasan(result, labels)
+                note = 'Perhitungan selesai. Isian belum disimpan dan belum diposting.'
+            except (ValueError, DokumenTidakValid) as exc:
+                note, status = 'Pratinjau belum tersedia. ' + str(exc), 422
+    response = web._page('Biaya multibaris',_ui(request,session,ident,revision,key,values,choices,
+                                                     focus=focus,error=note,q=q,preview=preview),session)
     response.status_code = status
     return response
 
@@ -275,6 +289,7 @@ def _detail_items(conn, ident):
         i.jumlah-coalesce((SELECT sum(p.jumlah) FROM lajur.pembayaran_item_biaya p
             WHERE (p.perusahaan_id,p.dokumen_id,p.urutan)=(i.perusahaan_id,i.dokumen_id,i.urutan)'''
             +no_reversal+'''),0)
+        ,i.akun_beban,i.tag,i.data_pajak
         FROM lajur.item_dokumen_biaya i WHERE i.dokumen_id=%s ORDER BY i.urutan''',(ident,)).fetchall()
 
 
@@ -294,13 +309,28 @@ def _riwayat_bayar(conn, ident):
 
 def _posted(row, ident, items, history):
     entries = []
-    for no,nama,uraian,akun,dasar,ppn,jumlah,mode,sisa in items:
-        nilai = f'{kas_bank.rupiah(jumlah)} (PPN {kas_bank.rupiah(ppn)})'
+    for no,nama,uraian,akun,dasar,ppn,jumlah,mode,sisa,*snapshot in items:
         status = 'Dibayar langsung' if mode=='langsung' else f'Sisa {kas_bank.rupiah(sisa)}'
         action = (f' · <a href="{URL}/{ident}/item/{no}/bayar">Catat pembayaran item {no}</a>'
                   if mode=='terutang' and sisa>0 else '')
-        entries.append(f'<li><strong>Item {no} · {escape(nama)}</strong><br>'
-                       f'{escape(uraian)} · {escape(akun)} · {nilai}<br>{status}{action}</li>')
+        expense, tags, tax = snapshot if snapshot else ('—', [], None)
+        tax_info = '<p>Tanpa PPN</p>'
+        if tax:
+            treatment = 'PPN Masukan' if tax.get('pencatatan') == 'masukan' else 'PPN menjadi biaya'
+            tax_info = ('<details><summary>Dasar PPN · '+escape(treatment)+'</summary>'
+                        '<dl><div><dt>Tarif tersimpan</dt><dd>'+escape(str(tax.get('tarif','—')))+'%</dd></div>'
+                        '<div><dt>Versi berlaku mulai</dt><dd>'+escape(str(tax.get('mulai','—')))+'</dd></div>'
+                        '<div><dt>Metode</dt><dd>'+escape(str(tax.get('metode','—')))+'</dd></div>'
+                        '<div><dt>Rujukan</dt><dd>'+escape(str(tax.get('dasar_hukum','—')))+'</dd></div>'
+                        '<div><dt>Referensi bukti</dt><dd>'+escape(str(tax.get('referensi_bukti','—')))+'</dd></div></dl></details>')
+        entries.append(f'<li class="review-item"><h3>Item {no} · {escape(nama)}</h3>'
+                       f'<p>{escape(uraian)}</p><dl><div><dt>Akun beban</dt><dd>{escape(expense)}</dd></div>'
+                       f'<div><dt>{"Rekening pembayaran" if mode=="langsung" else "Akun utang"}</dt><dd>{escape(akun)}</dd></div>'
+                       f'<div><dt>Nilai sebelum PPN</dt><dd>{kas_bank.rupiah(dasar)}</dd></div>'
+                       f'<div><dt>PPN</dt><dd>{kas_bank.rupiah(ppn)}</dd></div>'
+                       f'<div><dt>Total item</dt><dd>{kas_bank.rupiah(jumlah)}</dd></div>'
+                       f'<div><dt>Tag</dt><dd>{escape(", ".join(tags) or "—")}</dd></div></dl>'
+                       f'<p>{status}{action}</p>'+tax_info+'</li>')
     payments = []
     for payment,no,day,account,amount,reverse,rev_day,reason in history[:100]:
         operation = ''
@@ -313,33 +343,41 @@ def _posted(row, ident, items, history):
     timeline = ('<section class="panel"><h2>Riwayat pembayaran</h2><ul>'+''.join(payments)+'</ul>'
                 + ('<p>Menampilkan 100 pembayaran terakhir. Ringkasan saldo mencakup seluruh riwayat.</p>'
                    if len(history)>100 else '') + '</section>') if payments else ''
-    return (f'<section class="panel"><h2>{escape(row[0])}</h2><p>Sudah diposting untuk {row[1].isoformat()}.</p>'
+    total = sum(item[6] for item in items)
+    remaining = sum(item[8] for item in items if item[7]=='terutang')
+    return (dokumen_biaya_preview.STYLES+f'<p><a href="/biaya">Kembali ke Biaya</a></p><section class="panel expense-review"><h2>{escape(row[0])}</h2><p>Sudah diposting untuk {row[1].isoformat()}.</p>'
+            f'<p>Referensi: {escape(row[2] or "—")}</p><p><strong>Total {kas_bank.rupiah(total)}</strong> · Sisa utang tercatat {kas_bank.rupiah(remaining)}</p>'
+            '<p class="muted">Sisa mencakup seluruh pembayaran dan pembalik yang tercatat, termasuk yang bertanggal kemudian. Gunakan laporan untuk saldo pada tanggal tertentu.</p>'
             f'<p><a href="/jurnal/{row[5]}">Lihat jurnal</a> · '
             f'<a href="{URL}/laporan">Saldo utang per penerima</a></p>'
-            '<ol class="biaya-posted-items">'+''.join(entries)+'</ol></section>'+timeline)
+            '<ol class="biaya-posted-items review-items">'+''.join(entries)+'</ol></section>'+timeline)
 
 
 @router.get(URL + '/{ident}/posting')
 def posting_confirm(request: Request, ident: UUID):
     session = _ref(request)
-    with web._principal(session,read_snapshot=True) as conn:
-        row = _draft(conn,ident)
-        if not row:
-            raise HTTPException(404,'Draf tidak tersedia.')
-        if row[5] is not None:
-            return web._page('Biaya sudah diposting',_posted(row,ident,_detail_items(conn,ident),_riwayat_bayar(conn,ident)),session)
-        values = dict(nomor=row[0],tanggal=row[1].isoformat(),referensi=row[2],items=row[3])
-        choices = _choices(conn,values,'')
-    body = (f'<p>Dokumen {escape(row[0])} · {row[1].isoformat()}. Hanya versi tersimpan yang diposting.</p>'
-            f'<p><a href="{URL}/{ident}">Kembali untuk mengubah draf</a></p>'
-            + '<p>Untuk item berpajak, cocokkan referensi dan perlakuan PPN dengan dokumen pendukung. '
-            'Lajur tidak menetapkan hak pengkreditan.</p>'
-            + '<fieldset disabled>' + form_workspace(values,choices) + '</fieldset>'
-            + f'<form method="post" action="{URL}/{ident}/posting">'
-            + web._hidden(request.cookies.get('lajur_csrf','')) + web._company_hidden(session)
-            + _hidden('request_key',uuid4()) + _hidden('revisi',row[4])
-            + '<button type="submit">Posting draf Biaya</button></form>')
-    return web._page('Periksa draf tersimpan',body,session)
+    back = f'<p><a href="{URL}/{ident}">Kembali untuk mengubah draf</a> · <a href="/biaya">Batal</a></p>'
+    key = uuid4()
+    def load():
+        with web._principal(session,read_snapshot=True) as conn:
+            row = _draft(conn,ident)
+            if not row:
+                return '<p role="alert">Draf tidak tersedia pada perusahaan ini.</p>'
+            if row[5] is not None:
+                return _posted(row,ident,_detail_items(conn,ident),_riwayat_bayar(conn,ident))
+            values = dict(nomor=row[0],tanggal=row[1].isoformat(),referensi=row[2],items=row[3])
+            try:
+                result, labels = dokumen_biaya_preview.hitung(conn,values)
+            except (ValueError,DokumenTidakValid) as exc:
+                return '<section class="panel"><h2>Posting belum tersedia</h2><p role="alert">'+escape(str(exc))+'</p><p>Perbaiki dan simpan draf sebelum meninjau kembali.</p></section>'
+        return (f'<p>Hanya versi tersimpan revisi {row[4]} yang diposting. Akun, pajak dan periode diperiksa kembali saat posting.</p>'
+                + dokumen_biaya_preview.ringkasan(result,labels,saved=True)
+                + f'<form method="post" action="{URL}/{ident}/posting">'
+                + web._hidden(request.cookies.get('lajur_csrf','')) + web._company_hidden(session)
+                + _hidden('request_key',key) + _hidden('revisi',row[4])
+                + '<button type="submit">Posting draf Biaya</button></form>')
+    return web._stream_page('Periksa draf tersimpan',session,request,load,
+                            dokumen_biaya_preview.scaffold(),fixed=back)
 
 
 @router.post(URL + '/{ident}/posting')
@@ -408,8 +446,8 @@ def _pay_form(request,session,ident,ordinal,key,values=None,error=''):
             + error_html + f'<form method="post" action="{URL}/{ident}/item/{ordinal}/bayar">'
             + web._hidden(request.cookies.get('lajur_csrf','')) + web._company_hidden(session) + _hidden('request_key',key)
             + f'<label>Tanggal pembayaran<input name="tanggal" type="date" required value="{txt(current_day)}"></label>'
-            + '<label>Dibayar dari<select name="rekening" required><option value="">Pilih rekening</option>'
-            + options + '</select></label><label>Jumlah pembayaran (Rp)'
+            + '<label for="expense-pay-account">Dibayar dari</label><select id="expense-pay-account" name="rekening" required><option value="">Pilih rekening</option>'
+            + options + '</select><label>Jumlah pembayaran (Rp)'
             + f'<input name="jumlah" inputmode="decimal" maxlength="16" value="{txt(values.get("jumlah",""))}" required></label>'
             + '<button type="submit">Catat pembayaran</button></form>')
     return web._page('Catat pembayaran item',body,session)

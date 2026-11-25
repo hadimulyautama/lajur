@@ -1,6 +1,6 @@
 """Model murni untuk pratinjau biaya multibaris. Tidak menyimpan atau memposting."""
 from collections import defaultdict
-from dataclasses import dataclass
+from dataclasses import dataclass, replace
 from datetime import date
 from fractions import Fraction
 import re
@@ -105,8 +105,6 @@ def _tags(values):
     if not isinstance(values, list) or len(values) > 8:
         raise DokumenTidakValid('Pilih paling banyak 8 tag per item.')
     labels = tuple(_teks(x, 'Tag', 40) for x in values)
-    if len({x.casefold() for x in labels}) != len(labels):
-        raise DokumenTidakValid('Jangan ulangi tag dalam satu item.')
     return labels
 
 
@@ -161,6 +159,10 @@ def _item(raw, tanggal, ref):
     elif mode in ('termasuk', 'belum_termasuk'):
         versi = _uuid(raw['versi_pajak'], 'Versi pajak')
         ppn = ref.pajak.get(versi)
+        if ppn is not None and 'kredit_ppn' in raw:
+            if raw['kredit_ppn'] not in ('masukan', 'beban'):
+                raise DokumenTidakValid('Pilih PPN Masukan atau bagian dari biaya.')
+            ppn = replace(ppn, dapat_dikreditkan=raw['kredit_ppn'] == 'masukan')
         if (ppn is None or tanggal < ppn.mulai or (ppn.sampai and tanggal > ppn.sampai)
                 or not 0 <= ppn.rasio <= 1
                 or (ppn.dapat_dikreditkan and ppn.akun_masukan not in ref.akun_pajak)):
@@ -173,6 +175,8 @@ def _item(raw, tanggal, ref):
     else:
         raise DokumenTidakValid('Pilih tanpa pajak, termasuk, atau belum termasuk pajak.')
     netto = input_nilai - count if mode == 'termasuk' else input_nilai
+    if netto < 1 or netto + count < 1:
+        raise DokumenTidakValid('Nilai sebelum PPN harus minimal satu sen rupiah.')
     return ItemBiaya(penerima, _teks(raw['uraian'], 'Uraian', 420), beban, lawan, bayar, jatuh,
                      _tags(raw['tag']), mode, versi, netto, count, netto + count, ppn)
 
@@ -186,6 +190,8 @@ def pratinjau(raw, referensi):
     values = raw['items']
     if not isinstance(values, list) or not 1 <= len(values) <= MAX_ITEM:
         raise DokumenTidakValid(f'Isi 1–{MAX_ITEM} item biaya.')
+    if any(row.get('mode_pajak', 'tanpa_pajak') != 'tanpa_pajak' for row in values if isinstance(row, dict)) and not acuan:
+        raise DokumenTidakValid('Isi referensi bukti untuk item berpajak.')
     items = []
     debit, kredit = defaultdict(int), defaultdict(int)
     for index, data in enumerate(values, 1):

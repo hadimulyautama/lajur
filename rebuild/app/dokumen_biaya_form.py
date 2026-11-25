@@ -1,4 +1,4 @@
-"""Kontrak formulir dokumen biaya. Belum dirutekan ke runtime Beta."""
+"""Formulir biaya multibaris: perubahan hanya tersimpan melalui aksi Simpan draf."""
 from html import escape
 import re
 from urllib.parse import parse_qsl
@@ -79,18 +79,23 @@ def _input(name, label, value, settings=''):
             f'value="{_text(value)}"{settings}></label>')
 
 
-def _select(name, label, value, options):
-    return (f'<label>{label}<select name="{_text(name)}">' + ''.join(
+def _select(name, label, value, options, *, scope='form'):
+    options = list(options)
+    if value and str(value) not in {str(key) for key, _ in options}:
+        options.append((value, str(value) + ' · pilihan tersimpan, perlu diperiksa'))
+    ident = 'biaya-' + scope + '-' + re.sub(r'[^a-zA-Z0-9_-]', '-', name)
+    return (f'<div class="biaya-field"><label for="{_text(ident)}">{label}</label>'
+            f'<select id="{_text(ident)}" name="{_text(name)}">' + ''.join(
         f'<option value="{_text(key)}"' + (' selected' if str(key) == str(value) else '') +
-        f'>{_text(title)}</option>' for key, title in options) + '</select></label>')
+        f'>{_text(title)}</option>' for key, title in options) + '</select></div>')
 
 
-def rincian_item(index, row, pilihan, *, count, focus):
+def rincian_item(index, row, pilihan, *, count, focus, scope='form'):
     def input_(field, label, settings=''):
         return _input(f'item[{index}][{field}]', label, row.get(field, ''), settings)
 
     def select_(field, label, options):
-        return _select(f'item[{index}][{field}]', label, row.get(field, ''), options)
+        return _select(f'item[{index}][{field}]', label, row.get(field, ''), options, scope=scope)
 
     tags = ', '.join(row.get('tag', ()))
     keypad = ('<div class="biaya-item-actions">'
@@ -115,7 +120,7 @@ def rincian_item(index, row, pilihan, *, count, focus):
             + '</div>' + keypad + '</fieldset>')
 
 
-def form_workspace(values, pilihan, *, focus=None):
+def form_workspace(values, pilihan, *, focus=None, scope='form'):
     """Markup yang dapat dirender ulang server tanpa menghilangkan nilai pengguna."""
     rows = values.get('items') or [{}]
     add = '<button type="submit" name="aksi" value="tambah" formnovalidate>Tambah item</button>' if len(rows) < MAX_ITEM else ''
@@ -124,6 +129,32 @@ def form_workspace(values, pilihan, *, focus=None):
             + _input('tanggal', 'Tanggal transaksi', values.get('tanggal', ''), ' type="date" required')
             + _input('referensi', 'Referensi', values.get('referensi', ''), ' maxlength="160"')
             + '</div></section><section class="panel" aria-label="Rincian item biaya">'
-            + ''.join(rincian_item(i, row, pilihan, count=len(rows), focus=focus) for i, row in enumerate(rows, 1))
+            + ''.join(rincian_item(i, row, pilihan, count=len(rows), focus=focus, scope=scope) for i, row in enumerate(rows, 1))
             + add + '<p>Salin pilihan menyalin penerima, rekening, akun, tag dan pajak, tanpa menyalin nominal atau uraian.</p>'
             + '</section>')
+
+
+FORM_BEHAVIOR = """<style>.biaya-editor [hidden]{display:none!important}.biaya-editor .form-grid>*{min-width:0}</style><script>
+(()=>{
+  const preview=document.querySelector('[data-review-unsaved]');
+  if(preview){
+    const stale=()=>{preview.innerHTML='<h2 id="review-heading">Ringkasan perlu dihitung ulang</h2><p>Isian telah berubah. Klik Periksa isian untuk menghitung kembali. Belum ada perubahan yang disimpan.</p>';};
+    document.querySelectorAll('.biaya-editor').forEach(form=>{form.addEventListener('input',stale);form.addEventListener('change',stale);});
+  }
+  document.querySelectorAll('.biaya-editor .biaya-item').forEach(row=>{
+    const control=name=>row.querySelector('[name$="['+name+']"]');
+    const show=(name,relevant)=>{
+      const input=control(name);if(!input)return;
+      const field=input.closest('.biaya-field')||input.closest('label');
+      field.hidden=!relevant&&!input.value;
+    };
+    const update=()=>{
+      const cash=control('mode_bayar').value==='langsung';
+      const tax=control('mode_pajak').value!=='tanpa_pajak';
+      show('akun_kas',cash);show('jatuh_tempo',!cash);
+      show('versi_pajak',tax);show('kredit_ppn',tax);
+    };
+    row.addEventListener('change',update);update();
+  });
+})();
+</script>"""
