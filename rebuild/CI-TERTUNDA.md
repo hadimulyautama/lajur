@@ -1,5 +1,13 @@
 # CI penuh tertunda — Lajur
 
+## Kandidat koreksi penerimaan Faktur Jasa — schema0019 (belum push/deploy)
+
+Baseline aplikasi Beta e08664e/schema0018; cabang lokal fitur/koreksi-penerimaan-jasa-nov25 dari4d948d9 (dua commit dokumen sesudah e086, byte aplikasi sama). Satu pemilik implementasi. Reviewer akuntansi/backend/UX terpisah menetapkan oracle serta tanggal asal; DBA, AppSec, UI dan frontend mereview source. QA browser independen sedang menyiapkan harness, belum PASS.
+
+Lab baru sintetis localhost15444 PostgreSQL18.7, CID339181cff961f7b28011601d6cce045cdaad6b0be54c0763fa1f21367fb949ed, tmpfs/localhost-only/no bind mount. Sumber dump sintetis18 SHA f332b12a9a27e63319145533496fe9dcf21e5a83e505bdb178de2b6ca4df0cd7; bukan data Beta. Receipt `/private/tmp/lajur-penerimaan-0019-xv0hksfp/owner-oracle.json`, `owner-http.json`, `owner-guards.json` PASS: rekening A400rb berpindah sisa500rb; A300rb sisa600rb; PPN bruto1,11juta sisa610/710rb dengan jurnal pendapatan/PPN tetap; cutoff/GL, retry serentak, competing receipt, stale invoice set, isolasiB, viewer, request collision, close period, injected failure akhir atomik. HTTP entry login→detail→Riwayat→Koreksi, preview/Batal0write, noJS, token rusak422, CSRF403, perusahaan409, Save303/retry0GL, stale409/inputtetap PASS. Ini tes pemilik, bukan QA independen atau hosted. Kegagalan harness awal dicatat pada log: ekspektasi audit_draf seharusnya+2, field pajak `tarif`; assertion dibetulkan dan fixture gagal tetap dipertahankan.
+
+Belum: QA browser390/1366 independen, fresh-apply/idempotensi final/data lama tetap, restore19, targeted exact GitHub, backup/restore Beta18, drain/deploy/migrasi/aktivasi/HTTPS. CI penuh NOTRUN; tidak ada perintah eksplisit untuk run ini dan pengecualianPR19 tidak diwarisi. Portable fullCI0014–0019 tetap tertunda. Aplikasi live tetap e08664e/f87a9290/schema0018; hosted setelah login untuk koreksi penerimaan BELUM DIUJI. Jangan menganggap kandidat sudah tayang.
+
 ## Rilis PR20 — e08664e tayang, schema0018
 
 Perintah terbaru Pak Wahid adalah push dan deploy. Aplikasi `e08664e583b37a1ebe21c8cd812ec27a590ea462` sudah dipush pada PR20 dan deployment akhir `f87a9290-898f-47e8-ab0f-a2e9d06c74e4` berstatus SUCCESS. Runtime Hapus1/Ubah1/Doc1 dan fingerprint45filePython `cde1e46593feea6739d8953cfcae3e0671d80794f7e62a4fbbdbad7bd128e287` sama dengan source kandidat. Ini rilis melalui gerbang relevan yang benar-benar lulus di bawah, bukan klaim CI penuh atau penerapan otomatis pengecualian PR19. CI penuh tetap NOT RUN; main/workflow lama tidak diubah atau dijalankan ulang.

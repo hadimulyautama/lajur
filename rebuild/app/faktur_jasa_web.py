@@ -252,8 +252,11 @@ def posted_html(conn,request,active,row,key,values=None,problem=''):
     tax_total=sum(x.get('ppn',0) for x in items)
     tax_panel=(f'<p>Sebelum PPN {kas_bank.rupiah(total-tax_total)} · PPN {kas_bank.rupiah(tax_total)}</p>'
                if any(x.get('data_ppn') for x in items) else '')
-    payments=conn.execute('SELECT jurnal_id,tanggal,jumlah FROM lajur.terima_faktur_jasa WHERE faktur_id=%s ORDER BY tanggal DESC,jurnal_id LIMIT 100',(ident,)).fetchall()
-    history=''.join(f'<li>{tanggal_tampil(d)} · {kas_bank.rupiah(v)} · <a href="/jurnal/{j}">Jurnal penerimaan</a></li>' for j,d,v in payments)
+    from .penerimaan_koreksi_web import history as receipt_history
+    history=receipt_history(conn,ident)
+    if history is None:
+        payments=conn.execute('SELECT jurnal_id,tanggal,jumlah FROM lajur.terima_faktur_jasa WHERE faktur_id=%s ORDER BY tanggal DESC,jurnal_id LIMIT 100',(ident,)).fetchall()
+        history='<ul>'+''.join(f'<li>{tanggal_tampil(d)} · {kas_bank.rupiah(v)} · <a href="/jurnal/{j}">Jurnal penerimaan</a></li>' for j,d,v in payments)+'</ul>' if payments else '<p>Belum ada penerimaan.</p>'
     accounts=[(code,title) for code,title,kind in conn.execute(kas_bank.PILIHAN).fetchall() if kind=='aset']
     form=(f'<section class="panel"><h2>Catat penerimaan</h2><p>Hanya untuk uang yang sudah diterima.</p>'
           +(f'<p role="alert">{txt(problem)}</p>' if problem else '')+
@@ -266,7 +269,7 @@ def posted_html(conn,request,active,row,key,values=None,problem=''):
             f'<p>{txt(name)} · {tanggal_tampil(day)} · Jatuh tempo {tanggal_tampil(due)}</p>'
             f'<p>Total {kas_bank.rupiah(total)} · <strong>Sisa {kas_bank.rupiah(balance)}</strong></p>'+tax_panel+
             f'<p><a href="/jurnal/{journal}">Lihat jurnal faktur</a></p><ul>{details}</ul></section>'+form+
-            '<section class="panel"><h2>Riwayat penerimaan</h2>'+('<ul>'+history+'</ul>' if history else '<p>Belum ada penerimaan.</p>')+'</section>')
+            '<section class="panel" id="riwayat-penerimaan"><h2>Riwayat penerimaan</h2>'+history+'</section>')
 
 
 @router.get(URL+'/{ident}')
@@ -276,7 +279,7 @@ def detail(request: Request, ident: UUID, baru: str=''):
     base=draft_default()
     def load():
         with web._principal(active,read_snapshot=True) as conn:
-            record=conn.execute(faktur_jasa.DETAIL,(ident,)).fetchone()
+            record=faktur_jasa.execute(conn,faktur_jasa.DETAIL,(ident,)).fetchone()
             if not record and baru!='1':
                 return '<p role="alert">Faktur tidak tersedia pada perusahaan ini.</p>'
             if record and record[10]:
@@ -296,7 +299,7 @@ def detail(request: Request, ident: UUID, baru: str=''):
 def confirm(request: Request, ident: UUID):
     active=session(request)
     with web._principal(active,read_snapshot=True) as conn:
-        row=conn.execute(faktur_jasa.DETAIL,(ident,)).fetchone()
+        row=faktur_jasa.execute(conn,faktur_jasa.DETAIL,(ident,)).fetchone()
         if not row or row[10]:
             raise HTTPException(404,'Draf faktur tidak tersedia.')
         values=saved_values(row)
@@ -415,7 +418,7 @@ def _write(request,ident,form):
             customer=UUID(values['pelanggan'])
             with web._principal(active) as conn:
                 if not ppn_enabled():
-                    stored=conn.execute(faktur_jasa.DETAIL,(ident,)).fetchone() if rev else None
+                    stored=faktur_jasa.execute(conn,faktur_jasa.DETAIL,(ident,)).fetchone() if rev else None
                     if any(x.get('mode_ppn','tanpa')!='tanpa' or x.get('versi_ppn')
                            for x in values['items']+ (stored[7] if stored else [])):
                         raise HTTPException(409,'Penulisan draf berpajak sedang dijeda.')
@@ -467,7 +470,7 @@ def _commit(request,ident,task,form):
             args=(ident,key,day,form['rekening'],nilai_minor(form['jumlah']))
         with web._principal(active) as conn:
             if task=='posting' and not ppn_enabled():
-                stored=conn.execute(faktur_jasa.DETAIL,(ident,)).fetchone()
+                stored=faktur_jasa.execute(conn,faktur_jasa.DETAIL,(ident,)).fetchone()
                 if stored and any(x.get('mode_ppn','tanpa')!='tanpa' for x in stored[7]):
                     raise HTTPException(409,'Posting draf berpajak sedang dijeda.')
             conn.execute(query,args).fetchone()
@@ -476,7 +479,7 @@ def _commit(request,ident,task,form):
         error=f'<p role="alert">{problem}</p><a href="{URL}/{ident}">Buka kembali faktur</a>'
         if task=='terima':
             with web._principal(active,read_snapshot=True) as conn:
-                current=conn.execute(faktur_jasa.DETAIL,(ident,)).fetchone()
+                current=faktur_jasa.execute(conn,faktur_jasa.DETAIL,(ident,)).fetchone()
                 if current and current[10] and current[12]>0:
                     error=posted_html(conn,request,active,current,key,form,problem)
         page=web._page('Transaksi belum dicatat',error,active)

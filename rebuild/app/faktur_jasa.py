@@ -1,5 +1,6 @@
 """Faktur jasa dan piutang historis. Writer menghitung ulang dari katalog tenant di PostgreSQL."""
 from datetime import date
+from . import penerimaan_koreksi_gate
 
 CTE = """
 WITH batas AS (SELECT %s::date AS t),
@@ -45,15 +46,20 @@ DETAIL = """
 """
 
 
+def execute(conn,sql,params):
+    """All balances use signed receipt events, independently of the write switch."""
+    return conn.execute(sql.replace('lajur.terima_faktur_jasa',penerimaan_koreksi_gate.events(conn)),params)
+
+
 def laporan(conn, sampai, page=1):
     if type(sampai) is not date or type(page) is not int or not 1<=page<=100000:
         raise ValueError('Tanggal atau halaman piutang tidak valid.')
-    docs = conn.execute(CTE + """
+    docs = execute(conn,CTE + """
       SELECT id,nomor,pelanggan_id,nama_pelanggan,tanggal,jatuh_tempo,akun_piutang,
              total,diterima,saldo,umur FROM posisi WHERE saldo>0
       ORDER BY jatuh_tempo,nomor,id LIMIT 101 OFFSET %s
     """, (sampai,(page-1)*100)).fetchall()
-    aging = conn.execute(CTE + """
+    aging = execute(conn,CTE + """
       SELECT coalesce(sum(saldo) FILTER (WHERE umur<=0),0),
              coalesce(sum(saldo) FILTER (WHERE umur BETWEEN 1 AND 30),0),
              coalesce(sum(saldo) FILTER (WHERE umur BETWEEN 31 AND 60),0),
@@ -61,5 +67,5 @@ def laporan(conn, sampai, page=1):
              coalesce(sum(saldo) FILTER (WHERE umur>90),0)
       FROM posisi WHERE saldo>0
     """,(sampai,)).fetchone()
-    checks = conn.execute(SALES_GL,(sampai,)).fetchall()
+    checks = execute(conn,SALES_GL,(sampai,)).fetchall()
     return docs,aging,checks
