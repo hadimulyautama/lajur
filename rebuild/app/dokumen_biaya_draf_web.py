@@ -576,6 +576,12 @@ def _posting(request, ident, csrf, company, revision, key):
 
 
 
+def _payment_context_markup(meta,ordinal):
+    """Display the authorized document context without introducing form inputs or queries."""
+    label=(f"Biaya {meta['nomor_akar']} · Versi {meta['versi']} · Item {ordinal}" if meta else f"Item {ordinal}")
+    return '<p id="expense-payment-context" data-expense-payment-context style="overflow-wrap:anywhere"><strong>'+escape(label)+'</strong></p>'
+
+
 def _fresh_payment_context(request,session):
     with web._principal(session):
         pass
@@ -596,18 +602,19 @@ def _pay_form(request,session,ident,ordinal,key,values=None,error=''):
         return web._page('Versi sudah diganti',_version_markup(meta,()),session)
     if item is None:
         raise HTTPException(404,'Item terutang tidak tersedia.')
+    context=_payment_context_markup(meta,ordinal)
     history = f'<a href="{URL}/{ident}">Kembali ke dokumen</a>'
     if item[8]<=0:
-        return web._page('Item sudah lunas',history,session)
+        return web._page('Item sudah lunas',context+history,session)
     def txt(value):
         return escape(str(value), quote=True)
     options = ''.join(f'<option value="{txt(code)}"'+(' selected' if values.get('rekening')==code else '')
                       +f'>{txt(code)} · {txt(name)}</option>' for code,name in accounts)
     current_day = values.get('tanggal',biaya_terutang.hari_ini().isoformat())
     error_html = f'<p role="alert" autofocus tabindex="-1">{txt(error)}</p>' if error else ''
-    body = (f'<p>{history}</p><p>{txt(item[1])} · {txt(item[2])} · Sisa tercatat {kas_bank.rupiah(item[8])}</p>'
+    body = (context+f'<p>{history}</p><p>{txt(item[1])} · {txt(item[2])} · Sisa tercatat {kas_bank.rupiah(item[8])}</p>'
             '<p>Hanya mencatat pembayaran yang sudah dilakukan. Tidak memindahkan uang.</p>'
-            + error_html + f'<form method="post" action="{URL}/{ident}/item/{ordinal}/bayar">'
+            + error_html + f'<form method="post" aria-describedby="expense-payment-context" action="{URL}/{ident}/item/{ordinal}/bayar">'
             + web._hidden(request.cookies.get('lajur_csrf','')) + web._company_hidden(session) + _hidden('request_key',key)
             + f'<label>Tanggal pembayaran<input name="tanggal" type="date" required value="{txt(current_day)}"></label>'
             + '<label for="expense-pay-account">Dibayar dari</label><select id="expense-pay-account" name="rekening" required><option value="">Pilih rekening</option>'
@@ -695,7 +702,7 @@ def _koreksi_screen(request,session,ident,payment,key,values=None,error=''):
     if not row:
         raise HTTPException(404,'Pembayaran tidak tersedia.')
     no,day,bank,amount,payee,reversal=row
-    back=f'<p><a href="{URL}/{ident}">Kembali ke dokumen</a></p>'
+    back=_payment_context_markup(meta,no)+f'<p><a href="{URL}/{ident}">Kembali ke dokumen</a></p>'
     if reversal:
         return web._page('Pembayaran sudah dibalik',
                          back+f'<p><a href="/jurnal/{reversal}">Lihat jurnal balik</a></p>',session)
@@ -707,7 +714,7 @@ def _koreksi_screen(request,session,ident,payment,key,values=None,error=''):
          f'<p><a href="/jurnal/{payment}">Lihat jurnal pembayaran asli</a></p>'
          '<p>Koreksi membuat jurnal balik dan membuka kembali utang item ini pada tanggal yang dipilih. '
          'Catatan awal tetap ada. Ini tidak mengembalikan dana di bank.</p>'
-         +notice+f'<form method="post" action="{URL}/{ident}/pembayaran/{payment}/koreksi">'
+         +notice+f'<form method="post" aria-describedby="expense-payment-context" action="{URL}/{ident}/pembayaran/{payment}/koreksi">'
          +web._hidden(request.cookies.get('lajur_csrf',''))+web._company_hidden(session)+_hidden('request_key',key)
          +f'<label>Tanggal koreksi<input type="date" name="tanggal" required min="{day.isoformat()}" value="{txt(chosen)}"></label>'
          +f'<label>Alasan koreksi<input name="alasan" maxlength="420" required value="{txt(values.get("alasan",""))}"></label>'
