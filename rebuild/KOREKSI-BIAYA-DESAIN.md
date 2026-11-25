@@ -1,3 +1,5 @@
+> Status terbaru: prototipe lokal0014/API/UI tersedia pada worktree `lajur-koreksi-biaya`; bukan kandidat Duplikat e462 dan belum Beta. Bukti pemilik terarah dan batas cakupan tercatat di CI-TERTUNDA.md. Browser independen/CI penuh/hosted belum selesai. Bagian desain di bawah menjadi kontrak, bukan klaim fitur telah rilis.
+
 # Desain Ubah Biaya terposting — belum diimplementasikan
 
 Baseline implementasi: kandidat Simpan Biaya `f1a9d1d`; kandidat Detail/Duplikat `ff62ea5`. Dokumen ini keputusan desain untuk irisan berikutnya, bukan klaim fitur tersedia, migrasi terpasang, atau izin deploy. Peta fitur tetap `REGISTRI-FITUR.md`.

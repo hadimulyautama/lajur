@@ -101,3 +101,27 @@ Satu pemilik implementasi: root. Roster ini memakai kembali identitas yang sudah
 | Scrum | scrum_audit: checklist penerimaan, source reuse dan pembedaan desain/runtime; status reviewed. |
 
 Simpan Biaya f1 beku, Duplikat e462 lulus terarah dengan batas no-JS/BFcache/hosted/fullCI tercatat. Ubah posted belum tersedia pada kandidat ini. GitHub/CI/layanan Beta tidak dipublikasikan ulang; rilis tetap menunggu gerbang yang tercatat di CI-TERTUNDA.md.
+
+
+## Penugasan aktual prototipe Ubah
+
+Pemilik implementasi tetap root; lab15438 dimiliki root untuk preflight, lalu QA mendapat giliran eksklusif pada SHA beku. Kandidat Simpan/Duplikat tidak ditimpa.
+
+| Peran | Identitas / status aktual fase ini |
+|---|---|
+| UI visual | audit_visual_ux — desain hierarki selesai; menunggu screenshot390/1366 aktual. |
+| UX alur | audit_ux — source selesai; konflik409 dan error generik ditemukan lalu closure diperiksa sendiri, runtime belum. |
+| Frontend | audit_frontend — source selesai; shell lengkap+IDberbeda dan disabled-init ditemukan lalu closure diperiksa sendiri. |
+| Backend | audit_backend — source0014/kontrak selesai, blocker lama closed; bukan eksekutor QA. |
+| Architecture | audit_architecture — desain nomor/tanggal/lineage selesai sebelumnya; belum review integrasi baru. |
+| Stack | audit_stack — menunggu/tidak ditugaskan ulang, stack/dependensi tidak berubah. |
+| Akuntansi | audit_jurnal_hpp — oracle dan source selesai; meminta PPN/akun/penerima/tambahitem; bukti root terarah tersedia, bukan tes reviewer. |
+| Finance/HPP | audit_finance_hpp — tidak ditugaskan ulang; stok/HPP tetap ditunda. |
+| Pajak | audit_pajak — desain snapshot/replacement sebelumnya; runtime reviewer belum. |
+| PostgreSQL | audit_database_isolasi — source finalhelper/renderer/readers selesai; meminta runtime/restore, root membuktikan terpisah. |
+| QA independen | audit_qa_ui — casepack siap, menunggu SHA/fixture dan penyerahan lab; belum menguji browser Ubah. |
+| AppSec | audit_appsec — source selesai; DBsinkron eventloop dan previewcontext diperbaiki, closure diperiksa sendiri. |
+| SRE | audit_sre — desain backup/restore/rollback sebelumnya; root melaksanakan lab-only, bukan deploy. |
+| Scrum | scrum_audit — hasil fase sebelumnya terpelihara; checkpoint baru belum direview. |
+
+Bukan perpindahan instance/panel chat lama. Tidak ada klaim QA=developer/deployer. Rilis HOLD; tidak ada fullCI/push/deploy atau akses ulang main.

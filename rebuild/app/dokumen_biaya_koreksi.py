@@ -1,0 +1,59 @@
+"""Read models for immutable expense versions; no feature flag may hide committed events."""
+from . import dokumen_biaya_koreksi_gate as gate
+
+
+def info(conn,ident):
+    if not gate.installed(conn):return None
+    row=conn.execute("""SELECT d.id,d.nomor,d.tanggal,d.revisi,p.jurnal_id,
+        coalesce(prev.akar_id,d.id),akar.nomor,coalesce(prev.versi,1),next.pengganti_id,
+        coalesce((SELECT k.pengganti_id FROM lajur.koreksi_dokumen_biaya k
+            WHERE (k.perusahaan_id,k.akar_id)=(d.perusahaan_id,coalesce(prev.akar_id,d.id))
+            ORDER BY k.versi DESC LIMIT 1),d.id),
+        EXISTS(SELECT FROM lajur.pembayaran_item_biaya x WHERE (x.perusahaan_id,x.dokumen_id)=(d.perusahaan_id,d.id)),
+        EXISTS(SELECT FROM lajur.item_dokumen_biaya x WHERE (x.perusahaan_id,x.dokumen_id)=(d.perusahaan_id,d.id)),
+        NOT EXISTS(SELECT FROM lajur.item_dokumen_biaya x WHERE (x.perusahaan_id,x.dokumen_id)=(d.perusahaan_id,d.id) AND x.mode_bayar<>'terutang'),
+        lajur.periode_dokumen_biaya_terbuka(d.id),
+        NOT EXISTS(SELECT FROM lajur.baris_jurnal b LEFT JOIN lajur.rekening r
+            ON (r.perusahaan_id,r.kode)=(b.perusahaan_id,b.akun)
+            WHERE (b.perusahaan_id,b.jurnal_id)=(d.perusahaan_id,p.jurnal_id) AND (r.kode IS NULL OR NOT r.aktif
+                OR EXISTS(SELECT FROM lajur.rekening child WHERE (child.perusahaan_id,child.induk_kode)=(r.perusahaan_id,r.kode) AND child.aktif)))
+      FROM lajur.draf_dokumen_biaya d LEFT JOIN lajur.posting_dokumen_biaya p ON (p.perusahaan_id,p.id)=(d.perusahaan_id,d.id)
+      LEFT JOIN lajur.koreksi_dokumen_biaya prev ON (prev.perusahaan_id,prev.pengganti_id)=(d.perusahaan_id,d.id)
+      LEFT JOIN lajur.koreksi_dokumen_biaya next ON (next.perusahaan_id,next.asal_id)=(d.perusahaan_id,d.id)
+      JOIN lajur.draf_dokumen_biaya akar ON (akar.perusahaan_id,akar.id)=(d.perusahaan_id,coalesce(prev.akar_id,d.id))
+      WHERE d.id=%s""",(ident,)).fetchone()
+    if row is None:return None
+    keys=('id','nomor_fisik','tanggal','revisi','jurnal','akar','nomor_akar','versi','pengganti','terbaru',
+          'riwayat_pembayaran','ada_item','semua_terutang','periode_terbuka','akun_asal_siap')
+    result=dict(zip(keys,row,strict=True))
+    if not result['jurnal']:reason='Dokumen belum diposting.'
+    elif result['pengganti']:reason='Versi ini sudah diganti. Buka versi terbaru untuk melanjutkan.'
+    elif not result['ada_item'] or not result['semua_terutang']:reason='Ubah belum mendukung biaya tunai atau campuran.'
+    elif result['riwayat_pembayaran']:reason='Ada riwayat pembayaran. Ubah belum mendukung pembayaran sebagian, lunas, atau pembayaran yang pernah dibalik.'
+    elif not result['periode_terbuka']:reason='Periode tanggal asal tidak terbuka. Tanggal tidak dapat dipindahkan melalui Ubah ini.'
+    elif not result['akun_asal_siap']:reason='Akun jurnal asal tidak lagi aktif atau dapat diposting. Koreksi belum dapat dilakukan.'
+    else:reason=''
+    return dict(result,alasan_blokir=reason,boleh_ubah=not reason)
+
+
+def history(conn,root):
+    return conn.execute("""SELECT k.versi,k.asal_id,k.pengganti_id,k.jurnal_pembalik,k.tanggal,k.alasan,k.waktu,k.pengguna_id,
+        d.nomor,p.jurnal_id FROM lajur.koreksi_dokumen_biaya k
+        JOIN lajur.draf_dokumen_biaya d ON (d.perusahaan_id,d.id)=(k.perusahaan_id,k.pengganti_id)
+        JOIN lajur.posting_dokumen_biaya p ON (p.perusahaan_id,p.id)=(k.perusahaan_id,k.pengganti_id)
+        WHERE k.akar_id=%s ORDER BY k.versi DESC LIMIT 100""",(root,)).fetchall()
+
+
+LIST_CURRENT="""WITH daftar AS (
+    SELECT d.perusahaan_id,d.id,akar.nomor AS nomor,d.tanggal,d.referensi,jsonb_array_length(d.item) AS n,
+           coalesce(prev.versi,1) AS versi
+    FROM lajur.draf_dokumen_biaya d
+    LEFT JOIN lajur.koreksi_dokumen_biaya prev ON (prev.perusahaan_id,prev.pengganti_id)=(d.perusahaan_id,d.id)
+    JOIN lajur.draf_dokumen_biaya akar ON (akar.perusahaan_id,akar.id)=(d.perusahaan_id,coalesce(prev.akar_id,d.id))
+    WHERE NOT EXISTS(SELECT FROM lajur.koreksi_dokumen_biaya nxt WHERE (nxt.perusahaan_id,nxt.asal_id)=(d.perusahaan_id,d.id))
+      AND (strpos(lower(akar.nomor),lower(%s))>0 OR strpos(lower(d.nomor),lower(%s))>0 OR strpos(lower(d.referensi),lower(%s))>0)
+    ORDER BY d.tanggal DESC,d.id LIMIT 101 OFFSET %s
+) SELECT d.id,d.nomor||CASE WHEN d.versi>1 THEN ' · versi '||d.versi::text ELSE '' END,d.tanggal,d.referensi,d.n,
+    coalesce((SELECT sum(i.jumlah) FROM lajur.item_dokumen_biaya i WHERE (i.perusahaan_id,i.dokumen_id)=(d.perusahaan_id,d.id)),0),
+    p.jurnal_id IS NOT NULL FROM daftar d LEFT JOIN lajur.posting_dokumen_biaya p ON (p.perusahaan_id,p.id)=(d.perusahaan_id,d.id)
+    ORDER BY d.tanggal DESC,d.id"""

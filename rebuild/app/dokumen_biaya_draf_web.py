@@ -14,6 +14,7 @@ from . import biaya_terutang, dokumen_biaya_laporan, dokumen_biaya_preview, kas_
 from .dokumen_biaya import DokumenTidakValid
 from .dokumen_biaya_form import FORM_BEHAVIOR, MAX_BODY, ROW_ACTION, baca_form, form_workspace, susun_item, pembayaran_ui, susun_pembayaran
 from . import dokumen_biaya_duplikat as duplikat
+from . import dokumen_biaya_koreksi as koreksi_dokumen, dokumen_biaya_koreksi_gate as koreksi_dokumen_gate
 from .dokumen_biaya_langsung import simpan_dan_posting
 from .jurnal import JurnalTidakValid, nilai_minor
 
@@ -56,7 +57,10 @@ def daftar_dokumen(request, session, q='', page=1):
     def load():
         from .produk_web import navigate
         with web._principal(session,read_snapshot=True) as conn:
-            rows = conn.execute("""WITH daftar AS (
+            if koreksi_dokumen_gate.installed(conn):
+                rows=conn.execute(koreksi_dokumen.LIST_CURRENT,(q,q,q,(page-1)*100)).fetchall()
+            else:
+                rows = conn.execute("""WITH daftar AS (
                 SELECT d.perusahaan_id,d.id,d.nomor,d.tanggal,d.referensi,jsonb_array_length(d.item) AS n
                 FROM lajur.draf_dokumen_biaya d WHERE strpos(lower(d.nomor),lower(%s))>0
                      OR strpos(lower(d.referensi),lower(%s))>0
@@ -129,7 +133,7 @@ def _ui(request, session, ident, revision, key, values, choices=None, *, focus=N
             + source_notice
             + '<p data-form-action-status role="status" aria-live="polite" hidden></p>'
             + '<p class="subtitle">Isi biaya, periksa ringkasannya, lalu simpan sekali untuk mencatat pembukuan.</p>' + alert
-            + f'<form class="biaya-editor" method="post" action="{URL}/{ident}">'
+            + f'<form class="biaya-editor"'+(' data-inline-actions="1"' if source else '')+f' method="post" action="{URL}/{ident}">'
             + web._hidden(request.cookies.get('lajur_csrf','')) + web._company_hidden(session)
             + _hidden('request_key',key) + _hidden('revisi',revision)
             + (_hidden('salinan_dari',source) if source else '')
@@ -217,7 +221,7 @@ def buka(request: Request, ident: UUID, baru: str = ''):
             if row is None:
                 values, revision = defaults, 0
             elif row[5] is not None:
-                return _posted(row, ident, _detail_items(conn,ident), _riwayat_bayar(conn,ident))
+                return _posted(row, ident, _detail_items(conn,ident), _riwayat_bayar(conn,ident),**_version_data(conn,ident))
             else:
                 values, revision = dict(nomor=row[0], tanggal=row[1].isoformat(), referensi=row[2], items=row[3]), row[4]
             choices = _choices(conn, values, '')
@@ -244,7 +248,7 @@ def duplikat_form(request: Request, ident: UUID):
         _ui(request,session,target,0,key,defaults))
 
 
-async def _body(request):
+async def _body(request, *, koreksi=False):
     if request.headers.get('content-type','').partition(';')[0].lower().strip()!='application/x-www-form-urlencoded':
         raise HTTPException(415, 'Format formulir tidak didukung.')
     body = bytearray()
@@ -253,7 +257,7 @@ async def _body(request):
             raise HTTPException(413, 'Formulir biaya terlalu besar.')
         body.extend(chunk)
     try:
-        return baca_form(bytes(body))
+        return baca_form(bytes(body),koreksi=koreksi)
     except DokumenTidakValid as exc:
         raise HTTPException(422, str(exc)) from None
 
@@ -266,11 +270,11 @@ async def ubah(request: Request, ident: UUID):
     return await run_in_threadpool(_ubah, request, ident, values, context)
 
 
-def _identity(request, context):
+def _identity(request, context, *, max_revision=2147483646):
     session = _ref(request)
     try:
         revision = context['revisi']
-        if not revision.isascii() or not revision.isdecimal() or len(revision)>10 or int(revision)>2147483646:
+        if not revision.isascii() or not revision.isdecimal() or len(revision)>10 or int(revision)>max_revision:
             raise ValueError
         revision = int(revision)
         key, company = UUID(context['request_key']), UUID(context['company'])
@@ -411,12 +415,33 @@ def _riwayat_bayar(conn, ident):
     return conn.execute(sql,(ident,)).fetchall()
 
 
-def _posted(row, ident, items, history):
+def _version_data(conn,ident):
+    meta=koreksi_dokumen.info(conn,ident)
+    return dict(version=meta,versions=koreksi_dokumen.history(conn,meta['akar']) if meta else ())
+
+
+def _version_markup(meta,versions):
+    if not meta:return ''
+    html='<section class="panel"><h2>Versi '+str(meta['versi'])+'</h2>'
+    if meta['pengganti']:
+        html+='<p role="status">Versi ini sudah diganti dan tidak lagi menjadi utang aktif.</p><a class="action" href="'+URL+'/'+str(meta['terbaru'])+'">Buka versi terbaru</a>'
+    elif koreksi_dokumen_gate.enabled():
+        html+=('<a class="action" href="'+URL+'/'+str(meta['id'])+'/ubah">Ubah biaya</a>' if meta['boleh_ubah'] else '<p>'+escape(meta['alasan_blokir'])+'</p>')
+    if versions:
+        html+='<h3>Riwayat versi</h3><p><a href="'+URL+'/'+str(meta['akar'])+'">Buka versi 1</a></p><ol>'
+        for version,source,target,reverse,day,reason,when,actor,physical,journal in versions:
+            html+='<li><a href="'+URL+'/'+str(target)+'">Versi '+str(version)+'</a> · '+escape(reason)+'<br>Dicatat '+escape(when.isoformat())+' · tanggal pembukuan '+day.isoformat()+'<br><a href="/jurnal/'+str(reverse)+'">Jurnal pembalik</a> · <a href="/jurnal/'+str(journal)+'">Jurnal pengganti</a></li>'
+        html+='</ol><details><summary>Identitas pencatatan</summary><p>Nomor fisik versi ini: '+escape(meta['nomor_fisik'])+'</p></details>'
+    return html+'</section>'
+
+
+def _posted(row, ident, items, history, *, version=None, versions=()):
+    superseded=bool(version and version['pengganti'])
     entries = []
     for no,nama,uraian,akun,dasar,ppn,jumlah,mode,sisa,*snapshot in items:
-        status = 'Dibayar langsung' if mode=='langsung' else f'Sisa {kas_bank.rupiah(sisa)}'
+        status = 'Nilai historis · versi sudah diganti' if superseded else ('Dibayar langsung' if mode=='langsung' else f'Sisa {kas_bank.rupiah(sisa)}')
         action = (f' · <a href="{URL}/{ident}/item/{no}/bayar">Catat pembayaran item {no}</a>'
-                  if mode=='terutang' and sisa>0 else '')
+                  if mode=='terutang' and sisa>0 and not superseded else '')
         expense, tags, tax = snapshot if snapshot else ('—', [], None)
         tax_info = '<p>Tanpa PPN</p>'
         if tax:
@@ -449,8 +474,8 @@ def _posted(row, ident, items, history):
                    if len(history)>100 else '') + '</section>') if payments else ''
     total = sum(item[6] for item in items)
     remaining = sum(item[8] for item in items if item[7]=='terutang')
-    return (dokumen_biaya_preview.STYLES+duplikat.actions(ident)+f'<section class="panel expense-review"><h2>{escape(row[0])}</h2><p>Sudah diposting untuk {row[1].isoformat()}.</p>'
-            f'<p>Referensi: {escape(row[2] or "—")}</p><p><strong>Total {kas_bank.rupiah(total)}</strong> · Sisa utang tercatat {kas_bank.rupiah(remaining)}</p>'
+    return (dokumen_biaya_preview.STYLES+_version_markup(version,versions)+duplikat.actions(ident)+f'<section class="panel expense-review"><h2>{escape(version["nomor_akar"] if version else row[0])}</h2><p>Sudah diposting untuk {row[1].isoformat()}.</p>'
+            f'<p>Referensi: {escape(row[2] or "—")}</p><p><strong>Total {kas_bank.rupiah(total)}</strong>'+(' · Nilai historis; utang aktif ada pada versi terbaru.' if superseded else f' · Sisa utang tercatat {kas_bank.rupiah(remaining)}')+'</p>'
             '<p class="muted">Sisa mencakup seluruh pembayaran dan pembalik yang tercatat, termasuk yang bertanggal kemudian. Gunakan laporan untuk saldo pada tanggal tertentu.</p>'
             f'<p><a href="/jurnal/{row[5]}">Lihat jurnal</a> · '
             f'<a href="{URL}/laporan">Saldo utang per penerima</a></p>'
@@ -468,7 +493,7 @@ def posting_confirm(request: Request, ident: UUID):
             if not row:
                 return '<p role="alert">Draf tidak tersedia pada perusahaan ini.</p>'
             if row[5] is not None:
-                return _posted(row,ident,_detail_items(conn,ident),_riwayat_bayar(conn,ident))
+                return _posted(row,ident,_detail_items(conn,ident),_riwayat_bayar(conn,ident),**_version_data(conn,ident))
             values = dict(nomor=row[0],tanggal=row[1].isoformat(),referensi=row[2],items=row[3])
             try:
                 result, labels = dokumen_biaya_preview.hitung(conn,values)
@@ -532,6 +557,9 @@ def _posting(request, ident, csrf, company, revision, key):
 def _pay_form(request,session,ident,ordinal,key,values=None,error=''):
     values = values or {}
     with web._principal(session,read_snapshot=True) as conn:
+        meta=koreksi_dokumen.info(conn,ident)
+        if meta and meta['pengganti']:
+            return web._page('Versi sudah diganti',_version_markup(meta,()),session)
         item = next((x for x in _detail_items(conn,ident) if x[0]==ordinal and x[7]=='terutang'),None)
         if item is None:
             raise HTTPException(404,'Item terutang tidak tersedia.')

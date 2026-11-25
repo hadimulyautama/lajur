@@ -1,5 +1,5 @@
 """Saldo per item dan rekonsiliasi jurnal milik dokumen Biaya multibaris."""
-from . import koreksi_item_gate
+from . import koreksi_item_gate, dokumen_biaya_koreksi_gate as document_corrections
 
 # Static SQL variants only, not supplied by the request.
 REVERSAL_EVENTS = """
@@ -31,15 +31,17 @@ POSISI = """
         FROM events x WHERE x.tanggal <= (SELECT t FROM cutoff)
         GROUP BY x.perusahaan_id,x.dokumen_id,x.urutan
     )
-    SELECT i.penerima_id,i.nama_penerima,d.id AS dokumen_id,d.nomor,i.urutan,i.jatuh_tempo,
+    SELECT i.penerima_id,i.nama_penerima,d.id AS dokumen_id,{document_number},i.urutan,i.jatuh_tempo,
            i.akun_lawan AS akun_utang,i.jumlah,p.jurnal_id,coalesce(l.dibayar,0) AS dibayar,
            i.jumlah-coalesce(l.dibayar,0) AS sisa
     FROM lajur.item_dokumen_biaya i
     JOIN lajur.posting_dokumen_biaya p ON (p.perusahaan_id,p.id)=(i.perusahaan_id,i.dokumen_id)
     JOIN lajur.draf_dokumen_biaya d ON (d.perusahaan_id,d.id)=(p.perusahaan_id,p.id)
     JOIN lajur.jurnal j ON (j.perusahaan_id,j.id)=(p.perusahaan_id,p.jurnal_id)
+    {document_joins}
     LEFT JOIN lunas l ON (l.perusahaan_id,l.dokumen_id,l.urutan)=(i.perusahaan_id,i.dokumen_id,i.urutan)
     WHERE i.mode_bayar='terutang' AND j.tanggal<=(SELECT t FROM cutoff)
+      {document_filter}
     ORDER BY i.jatuh_tempo,i.penerima_id,d.id,i.urutan LIMIT %s OFFSET %s
 """
 REKONSILIASI = """
@@ -59,6 +61,7 @@ REKONSILIASI = """
         JOIN lajur.jurnal j ON (j.perusahaan_id,j.id)=(x.perusahaan_id,x.jurnal_id)
         WHERE j.tanggal<=(SELECT t FROM cutoff)
         {reversal}
+        {document_reversal}
     ), per_jurnal AS (
         SELECT s.akun,s.rincian,coalesce(sum(b.kredit-b.debit),0) AS buku
         FROM scope s LEFT JOIN lajur.baris_jurnal b
@@ -75,9 +78,29 @@ def pengakuan(conn, tanggal, page=1):
     if type(page) is not int or not 1 <= page <= 100000:
         raise ValueError('Halaman laporan tidak valid.')
     corrections = koreksi_item_gate.installed(conn)
+    documents = document_corrections.installed(conn)
     with conn.cursor() as cursor:
-        items = cursor.execute(POSISI.format(reversal=REVERSAL_EVENTS if corrections else ''),
+        items = cursor.execute(POSISI.format(reversal=REVERSAL_EVENTS if corrections else '',
+            document_number='coalesce(sumber_akar.nomor,d.nomor)' if documents else 'd.nomor',
+            document_joins=DOCUMENT_JOINS if documents else '',document_filter=DOCUMENT_FILTER if documents else ''),
                                (tanggal,101,(page-1)*100)).fetchall()
-        control = cursor.execute(REKONSILIASI.format(reversal=REVERSAL_CONTROL if corrections else ''),
+        control = cursor.execute(REKONSILIASI.format(reversal=REVERSAL_CONTROL if corrections else '',document_reversal=DOCUMENT_REVERSAL if documents else ''),
                                  (tanggal,)).fetchall()
     return items, control
+
+
+DOCUMENT_JOINS = """
+    LEFT JOIN lajur.koreksi_dokumen_biaya versi ON (versi.perusahaan_id,versi.pengganti_id)=(d.perusahaan_id,d.id)
+    LEFT JOIN lajur.draf_dokumen_biaya sumber_akar ON (sumber_akar.perusahaan_id,sumber_akar.id)=(d.perusahaan_id,versi.akar_id)
+"""
+DOCUMENT_FILTER = """AND NOT EXISTS(SELECT FROM lajur.koreksi_dokumen_biaya diganti
+    WHERE (diganti.perusahaan_id,diganti.asal_id)=(i.perusahaan_id,i.dokumen_id) AND diganti.tanggal<=(SELECT t FROM cutoff))"""
+DOCUMENT_REVERSAL = """
+    UNION ALL
+    SELECT k.perusahaan_id,k.jurnal_pembalik,i.akun_lawan,-sum(i.jumlah)
+    FROM lajur.koreksi_dokumen_biaya k JOIN lajur.item_dokumen_biaya i
+      ON (i.perusahaan_id,i.dokumen_id)=(k.perusahaan_id,k.asal_id)
+    JOIN lajur.jurnal j ON (j.perusahaan_id,j.id)=(k.perusahaan_id,k.jurnal_pembalik)
+    WHERE i.mode_bayar='terutang' AND j.tanggal<=(SELECT t FROM cutoff)
+    GROUP BY k.perusahaan_id,k.jurnal_pembalik,i.akun_lawan
+"""

@@ -19,7 +19,7 @@ FORM_BEHAVIOR = r'''<style>
 </style><script>
 (()=>{
  function init(form){
-  if(form.closest('#page-scaffold')||form.dataset.ready)return;form.dataset.ready='1';
+  if(form.closest('#page-scaffold')||form.querySelector(':scope > fieldset[disabled]')||form.dataset.ready)return;form.dataset.ready='1';
   const summary=form.querySelector('[data-inline-preview]'),status=form.querySelector('[data-preview-status]'),save=form.querySelector('[data-save-direct]');
   const context=form.elements.namedItem('ui_pembayaran');let ui=JSON.parse(context.value);
   const later=form.querySelector('[data-bayar-nanti]'),rows=[...form.querySelectorAll('.biaya-item')];
@@ -39,7 +39,7 @@ FORM_BEHAVIOR = r'''<style>
    const mode=control(row,'mode_bayar');
    const show=()=>{
     const cash=mode.value==='langsung',tax=control(row,'mode_pajak').value!=='tanpa_pajak';
-    mode.closest('.biaya-field').hidden=!meta.custom;
+    mode.closest('.biaya-field').hidden=form.dataset.payableOnly==='1'||!meta.custom;
     row.querySelector('[data-item-payment-note]').textContent=(meta.custom?'Khusus item ini: ':'Mengikuti dokumen: ')+(cash?'Bayar sekarang':'Bayar Nanti');
     [['akun_kas',cash],['jatuh_tempo',!cash],['versi_pajak',tax],['kredit_ppn',tax]].forEach(([name,relevant])=>{
      const field=control(row,name);(field.closest('.biaya-field')||field.closest('label')).hidden=!relevant&&!field.value;
@@ -70,6 +70,12 @@ FORM_BEHAVIOR = r'''<style>
    try{
     const response=await fetch(form.action+'/pratinjau',{method:'POST',credentials:'same-origin',redirect:'error',headers:{'Content-Type':'application/x-www-form-urlencoded','Accept':'application/json'},body:sent,signal:controller.signal});
     if(own!==seq||!form.isConnected||submitting||body()!==sent)return;
+    if(response.status===409&&response.headers.get('X-Lajur-Recovery')==='document'){
+     const data=await response.json();if(own!==seq||!form.isConnected||submitting||body()!==sent)return;
+     if(data.company!==company||data.state!=='blocked')throw new Error('invalid-recovery');
+     const destination=new URL(data.href,location.href);if(destination.origin!==location.origin||!/^\/biaya\/dokumen\/[0-9a-f-]{36}$/.test(destination.pathname)||destination.search||destination.hash)throw new Error('invalid-destination');
+     mark(data.message);const link=document.createElement('a');link.href=destination.href;link.textContent='Buka detail versi terbaru';summary.append(link);return;
+    }
     if([401,403,409].includes(response.status)){
      mark(response.status===401?'Sesi berakhir. Masuk kembali sebelum melanjutkan.':'Akses atau perusahaan telah berubah. Buka kembali Biaya sebelum melanjutkan.');
      const link=document.createElement('a');link.href=response.status===401?'/login':'/biaya';link.textContent=response.status===401?'Masuk kembali':'Buka kembali Biaya';summary.append(link);return;
@@ -80,7 +86,7 @@ FORM_BEHAVIOR = r'''<style>
     if(response.ok&&data.state==='valid'){
      summary.innerHTML=data.html;details.replaceChildren();
      const breakdown=summary.querySelector(':scope > details');if(breakdown)details.append(breakdown);
-     status.textContent='Ringkasan sesuai isian saat ini.';validBody=sent;save.disabled=false;
+     status.textContent=data.message||'Ringkasan sesuai isian saat ini.';validBody=sent;save.disabled=data.can_save===false;
     }else{mark(data.message||'Periksa isian. Ringkasan belum tersedia.');}
    }catch(error){if(error.name==='AbortError'||own!==seq||submitting)return;mark('Ringkasan belum dapat dimuat. Coba hitung lagi.');retry.hidden=false;}
   }
@@ -96,7 +102,7 @@ FORM_BEHAVIOR = r'''<style>
   async function refreshEditor(action){
    const fullBody=()=>new URLSearchParams(new FormData(form)).toString();
    const sent=fullBody(),post=new URLSearchParams(sent);post.set('aksi',action);
-   const source=form.elements.namedItem('salinan_dari').value,region=form.closest('.biaya-editor-region'),actionStatus=region.querySelector('[data-form-action-status]');
+   const source=(form.elements.namedItem('salinan_dari')?.value||''),region=form.closest('.biaya-editor-region'),actionStatus=region.querySelector('[data-form-action-status]');
    const searchOpen=!!form.querySelector('.biaya-contact-search[open]');
    submitting=true;seq++;clearTimeout(timer);controller?.abort();
    const own=++actionSeq;actionController?.abort();actionController=new AbortController();
@@ -106,11 +112,12 @@ FORM_BEHAVIOR = r'''<style>
    try{
     const response=await fetch(form.action,{method:'POST',credentials:'same-origin',redirect:'error',headers:{'Content-Type':'application/x-www-form-urlencoded','Accept':'text/html'},body:post.toString(),signal:actionController.signal});
     if(own!==actionSeq||!form.isConnected)return;
-    if([401,403,409].includes(response.status)){
+    const documentRecovery=response.status===409&&response.headers.get('X-Lajur-Recovery')==='document';
+    if([401,403,409].includes(response.status)&&!documentRecovery){
      recovery=true;actionStatus.hidden=true;mark(response.status===401?'Sesi berakhir. Masuk kembali sebelum melanjutkan.':'Akses atau perusahaan telah berubah. Buka kembali Biaya.');
      const link=document.createElement('a');link.href=response.status===401?'/login':'/biaya';link.textContent=response.status===401?'Masuk kembali':'Buka kembali Biaya';summary.append(link);return;
     }
-    if(![200,422].includes(response.status)||new URL(response.url).href!==form.action||!response.headers.get('content-type')?.includes('text/html'))throw new Error('invalid-response');
+    if((![200,422].includes(response.status)&&!documentRecovery)||new URL(response.url).href!==form.action||!response.headers.get('content-type')?.includes('text/html'))throw new Error('invalid-response');
     const html=await response.text();
     if(own!==actionSeq||!form.isConnected)return;
     if(fullBody()!==sent){actionStatus.textContent='Isian berubah saat formulir dimuat. Perubahan Anda dipertahankan; ulangi aksi bila perlu.';return;}
@@ -118,7 +125,7 @@ FORM_BEHAVIOR = r'''<style>
     if(editors.length!==1)throw new Error('invalid-editor');
     const next=editors[0],surface=next.closest('.biaya-editor-region');
     if(!surface||new URL(next.getAttribute('action'),location.href).href!==form.action||
-       next.elements.namedItem('company')?.value!==company||next.elements.namedItem('salinan_dari')?.value!==source||
+       next.elements.namedItem('company')?.value!==company||(next.elements.namedItem('salinan_dari')?.value||'')!==source||
        next.elements.namedItem('request_key')?.value!==form.elements.namedItem('request_key').value||
        next.elements.namedItem('revisi')?.value!==form.elements.namedItem('revisi').value)throw new Error('invalid-context');
     // Only trusted initializer code already loaded on this page runs. Parsed scripts remain inert and are removed.
@@ -138,8 +145,8 @@ FORM_BEHAVIOR = r'''<style>
   }
   form.addEventListener('submit',event=>{
    if(submitting){event.preventDefault();return;}
-   if(form.elements.namedItem('salinan_dari')&&readonlyAction(event.submitter?.value)){event.preventDefault();refreshEditor(event.submitter.value);return;}
-   if(event.submitter?.value==='simpan_langsung'&&validBody!==body()){event.preventDefault();invalidate();return;}
+   if(form.dataset.inlineActions==='1'&&readonlyAction(event.submitter?.value)){event.preventDefault();refreshEditor(event.submitter.value);return;}
+   if(event.submitter===save&&validBody!==body()){event.preventDefault();invalidate();return;}
    submitting=true;seq++;clearTimeout(timer);controller?.abort();
    // Keep submitter enabled and named until native form entry-list construction.
    event.submitter?.setAttribute('aria-disabled','true');

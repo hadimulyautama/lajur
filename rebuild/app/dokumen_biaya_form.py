@@ -14,12 +14,12 @@ ROW_ACTION = re.compile(r'(salin|hapus):([1-9][0-9]?)')
 COPY_FIELDS = {'penerima', 'akun_beban', 'akun_kas', 'mode_bayar', 'jatuh_tempo', 'mode_pajak', 'versi_pajak', 'kredit_ppn', 'tag'}
 
 
-def baca_form(body: bytes):
+def baca_form(body: bytes, *, koreksi=False):
     if not isinstance(body, bytes) or len(body) > MAX_BODY:
         raise DokumenTidakValid('Formulir biaya terlalu besar.')
     try:
         pairs = parse_qsl(body.decode('ascii'), keep_blank_values=True, strict_parsing=True,
-                          errors='strict', max_num_fields=MAX_ITEM * len(FIELDS | OPTIONAL_FIELDS) + 11)
+                          errors='strict', max_num_fields=MAX_ITEM * len(FIELDS | OPTIONAL_FIELDS) + (12 if koreksi else 11))
     except (ValueError, UnicodeError):
         raise DokumenTidakValid('Format formulir biaya tidak valid.') from None
     if len({key for key, _ in pairs}) != len(pairs):
@@ -28,7 +28,7 @@ def baca_form(body: bytes):
     for key, value in pairs:
         if key in DOC_FIELDS:
             values[key] = value
-        elif key in CONTEXT_FIELDS or key in ('aksi', 'q', 'ui_pembayaran', 'salinan_dari'):
+        elif key in CONTEXT_FIELDS or key in ('aksi', 'q', 'ui_pembayaran', 'salinan_dari') or (koreksi and key=='alasan'):
             context[key] = value
         else:
             matched = ROW_FIELD.fullmatch(key)
@@ -42,7 +42,8 @@ def baca_form(body: bytes):
     values['items'] = [dict(rows[i], tag=[tag.strip() for tag in rows[i]['tag'].split(',') if tag.strip()])
                        for i in sorted(rows)]
     action = context.get('aksi', '')
-    if action not in ('', 'tambah', 'periksa', 'simpan', 'simpan_langsung', 'cari') and not ROW_ACTION.fullmatch(action):
+    allowed = ('', 'tambah', 'periksa', 'cari', 'simpan_koreksi') if koreksi else ('', 'tambah', 'periksa', 'simpan', 'simpan_langsung', 'cari')
+    if action not in allowed and not ROW_ACTION.fullmatch(action):
         raise DokumenTidakValid('Tindakan formulir biaya tidak valid.')
     return values, context
 
@@ -129,7 +130,7 @@ def _select(name, label, value, options, *, scope='form'):
         f'>{_text(title)}</option>' for key, title in options) + '</select></div>')
 
 
-def rincian_item(index, row, pilihan, *, count, focus, scope='form'):
+def rincian_item(index, row, pilihan, *, count, focus, scope='form', payable_only=False):
     def input_(field, label, settings=''):
         return _input(f'item[{index}][{field}]', label, row.get(field, ''), settings)
 
@@ -147,9 +148,12 @@ def rincian_item(index, row, pilihan, *, count, focus, scope='form'):
             + input_('uraian', 'Uraian', ' maxlength="420" required' + active)
             + select_('akun_beban', 'Akun beban', [('', 'Pilih akun beban'), *pilihan.get('akun_beban', [])])
             + input_('jumlah', 'Jumlah (Rp)', ' inputmode="decimal" maxlength="16" required')
-            + '<label class="biaya-js-only" hidden><input type="checkbox" data-item-custom>Atur pembayaran khusus item ini</label><p class="muted biaya-js-only" data-item-payment-note hidden></p>'
-            + select_('mode_bayar', 'Cara bayar item', [('langsung', 'Bayar sekarang'), ('terutang', 'Bayar nanti')])
-            + select_('akun_kas', 'Rekening pembayaran item', [('', 'Pilih rekening'), *pilihan.get('akun_kas', [])])
+            + ('<span hidden><input type="checkbox" data-item-custom></span><p class="muted" data-item-payment-note>Terutang</p>'
+               + '<div class="biaya-field" hidden><input type="hidden" name="item['+str(index)+'][mode_bayar]" value="terutang"></div>'
+               + '<div class="biaya-field" hidden><input type="hidden" name="item['+str(index)+'][akun_kas]" value=""></div>'
+               if payable_only else '<label class="biaya-js-only" hidden><input type="checkbox" data-item-custom>Atur pembayaran khusus item ini</label><p class="muted biaya-js-only" data-item-payment-note hidden></p>'
+               + select_('mode_bayar', 'Cara bayar item', [('langsung', 'Bayar sekarang'), ('terutang', 'Bayar nanti')])
+               + select_('akun_kas', 'Rekening pembayaran item', [('', 'Pilih rekening'), *pilihan.get('akun_kas', [])]))
             + input_('jatuh_tempo', 'Jatuh tempo (bayar nanti)', ' type="date"')
             + _input(f'item[{index}][tag]', 'Tag item (pisahkan dengan koma)', tags, ' maxlength="350"')
             + select_('mode_pajak', 'Pajak item', [('tanpa_pajak', 'Tanpa pajak'), ('termasuk', 'Harga termasuk pajak'),
@@ -160,16 +164,18 @@ def rincian_item(index, row, pilihan, *, count, focus, scope='form'):
             + '</div>' + keypad + '</fieldset>')
 
 
-def form_workspace(values, pilihan, *, focus=None, scope='form'):
+def form_workspace(values, pilihan, *, focus=None, scope='form', locked=False, identity_extra='', payable_only=False):
     """Markup yang dapat dirender ulang server tanpa menghilangkan nilai pengguna."""
     rows = values.get('items') or [{}]
     add = '<button type="submit" name="aksi" value="tambah" formnovalidate>Tambah item</button>' if len(rows) < MAX_ITEM else ''
     return ('<section class="panel"><h2>Identitas biaya</h2><div class="form-grid">'
-            + _input('nomor', 'Nomor biaya', values.get('nomor', ''), ' maxlength="64" placeholder="Otomatis jika dikosongkan"')
-            + _input('tanggal', 'Tanggal transaksi', values.get('tanggal', ''), ' type="date" required')
+            + ('<div><strong>Nomor biaya</strong><p>'+_text(values.get('nomor',''))+'</p><input type="hidden" name="nomor" value="'+_text(values.get('nomor',''))+'"></div>'
+               + '<div><strong>Tanggal asal (tetap)</strong><p>'+_text(values.get('tanggal',''))+'</p><input type="hidden" name="tanggal" value="'+_text(values.get('tanggal',''))+'"></div>'
+               if locked else _input('nomor', 'Nomor biaya', values.get('nomor', ''), ' maxlength="64" placeholder="Otomatis jika dikosongkan"')
+               + _input('tanggal', 'Tanggal transaksi', values.get('tanggal', ''), ' type="date" required'))
             + _input('referensi', 'Referensi', values.get('referensi', ''), ' maxlength="160"')
-            + '</div></section><section class="panel" aria-label="Rincian item biaya">'
-            + ''.join(rincian_item(i, row, pilihan, count=len(rows), focus=focus, scope=scope) for i, row in enumerate(rows, 1))
+            + '</div>'+identity_extra+'</section><section class="panel" aria-label="Rincian item biaya">'
+            + ''.join(rincian_item(i, row, pilihan, count=len(rows), focus=focus, scope=scope, payable_only=payable_only) for i, row in enumerate(rows, 1))
             + add + '<p>Salin pilihan menyalin penerima, rekening, akun, tag dan pajak, tanpa menyalin nominal atau uraian.</p>'
             + '</section>')
 

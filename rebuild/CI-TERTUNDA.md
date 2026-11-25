@@ -123,3 +123,30 @@ Aplikasi `e4627a6763e1dbd45f941c63d36ebafea33f0d1e`, baseline Simpan Biaya `f1a9
 | Rilis | TAHAN. Tidak push/deploy/full CI. GitHub readback: PR18 draft head048662ee; hanya workflow428957709 terdaftar, disabled_manually; run terakhir45550165090 tetap failure, tidak ada run baru. Tidak ada write ulang main atau pertanyaan izin ulang. |
 
 Bukti akhir: `/private/tmp/lajur-audit-b120576-uyzgdcto/evidence/duplicate-qa/independent-duplicate-final-report.md` dan `.json`. Full CI, posting hosted setelah login dan gerbang rilis tetap tertunda. Seluruh data tulis fase ini hanya sintetis dan jelas dipisahkan dari fase baca. Ubah partial/lunas tidak dinyatakan aman atau tersedia.
+
+
+## Ubah biaya — prototipe lokal, gerbang rilis tetap TAHAN
+
+Worktree `lajur-koreksi-biaya`, cabang `fitur/koreksi-biaya-belum-dibayar-nov25`, baseline `1d4181fd` (aplikasi Duplikat e462). Kandidat Simpan Biaya `f1a9d1d` dan Duplikat tetap dibekukan pada worktree/cabang masing-masing. Tidak ada push, full CI, perubahan ulang workflow main atau deploy.
+
+Implementasi0014: hanya seluruh item terutang tanpa **riwayat pembayaran apa pun**, termasuk yang dibalik. Nomor logis tetap, pengganti fisik bernomor baru, sumber immutable, pembalik baris GL asli persis dan pengganti atomik, alasan serta lineage/reservasi empat kunci. Tanggal tetap tanggal asal dalam periode terbuka; laporan sejak tanggal asal memakai nilai terkoreksi, sedangkan waktu audit tetap terpisah. Cash/mixed/partial/lunas/ever-reversed ditahan eksplisit. Flag tulis mati tetap membaca lineage dan laporan terkoreksi. Setelah event pertama, rollback ke web lama yang tidak mengenal lineage tidak aman: hentikan tulis dengan reader yang memahami lineage atau fix forward. Tidak menghapus schema/histori.
+
+### Bukti terarah pemilik — bukan CI penuh atau hosted
+
+Lab PG18.7 tmpfs terpisah localhost15438, container648efbb…, hasil backup/restore dari fixture sintetis15437. Sumber15437 tidak dimigrasikan atau diubah. Role OID hanya diikat ulang di lab. SQL final14626396… diterapkan dua kali idempotent melalui socket container, bukan Railway/`--apply`. Helper periode scoped own-company mengembalikan boolean/NULL; staff tetap tidak dapat SELECT periode umum.
+
+| Cakupan | Hasil aktual |
+|---|---|
+| Inti SQL prototipe | 7 kelompok PASS: exact reversal, original immutable, replay, reservasi4kunci, konflik reciprocal, second edit, A111k/B111k paid30kA→A20k ditolak, reversed/cash ditolak, rollback setelah reverse/lineage, RC/RR dan concurrent edit. Tiga body writer diverifikasi byte-identical antara prototipe e79 dan final146; bukti dipakai ulang, tidak diklaim dijalankan ulang pada UI final. |
+| HTTP aplikasi | PASS daftar→detail→Ubah, preview read-only, reason/lockeddate/CSRF/company, satuSave303+replay, nomor logis/versi/history, stale source payment blocked, flagofflist/health. Belum browser independen pada checkpoint ini. |
+| Reader | PASS chain222k→131k→132k: sebelum tanggal asal0, sejak tanggal asal132k; sumber superseded tidak dihitung dua kali, GL kontrolselisih0, flagoff sama, tenantB terisolasi, helper own/foreign/missing dan privilegeperiode. |
+| PPN dan rincian | PASS oracle reviewer: Dexpense211k+Dinput11k/KAP222k →141k/2.2k/143.2k (termasuk itemtambahan) →143.2k/0/143.2k. Snapshot lama dibalik persis; pajak diarsip menggagalkan koreksi baru atomik, completedreplay tetap sama. Pergantian penerima, beban5698 danAP2198 dengan total50k cocok subledger+GL. |
+| Kondisi berubah/race | PASS periode/akun asal ditutup sesudah view tanpa business mutation; nilai fixture dipulihkan. Samekeyconcurrent satu hasil, parentkey vs canonicalposting satu pemenang tanpa deadlock, koreksi vs pembayaran satu pemenang tanpa pemindahan pembayaran. |
+| Caller posting kanonis | PASS jurnalumum/replay/tenant, FakturJasaPPN1110k=neto1000k+PPN110k, penerimaan400k/replay, AR710k dan kontrol0. Regresi terarah, bukan seluruh Faktur. |
+| Pemulihan | PASS dump sesudah0014 ke DB kosong `koreksi_restore_check` di container lab yang sama: seluruh tabel/sequences/rolebindings/grants/lineage/reservasi, report, replay, oldsource paymentdeny dantenant identik; sumberlab tidak berubah. Restore lintas cluster sebelum0014 juga telah dibuktikan dengan OIDrebind lab saja. |
+| Unit komponen | 26 PASS terarah (Duplikat/domain/form/direct/reviewstream); tidak menggantikan integrasi0014. |
+| Belum diuji | Browser QA independen final390/1366, CI penuh final, GitHub targeted kandidat belum dipush, hosted setelahlogin/posting, backup/deploy/rollback hosted. Rilis tetap TAHAN. |
+
+Bukti lokal private: path base pada `/private/tmp/lajur-koreksi-0014-current.json`; log `core-targeted-pg.log` (prototipe), `prototype-core-body-reuse.json`, `koreksi_entry_pg-targeted.log`, `koreksi_readers_pg-targeted.log`, `koreksi_edges_pg-targeted.log`, `koreksi_posting_regression_pg-targeted.log`, `koreksi_restore_pg-targeted.log`, `restore-summary.json` dan manifest. Backup sintetis mode600. Tidak mempublikasikan kredensial.
+
+Full suite tetap hanya atas perintah pengguna untuk run tersebut. Workflow manual ke main belum ditulis karena auto-review sebelumnya menolak cakupan izin default-branch; pertanyaan izin yang sudah ada tidak diulang. Tidak ada usaha mengakali proteksi, required checks atau kegagalan lama45550165090. Beta terakhir terverifikasi tetap e2c476f.

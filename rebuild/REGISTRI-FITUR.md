@@ -159,3 +159,10 @@ Aplikasi Duplikat final `e4627a6763e1dbd45f941c63d36ebafea33f0d1e`; checkpoint d
 Batas terbuka: tanpa JavaScript, Back setelah POST tetap dapat memunculkan konfirmasi resubmit/ERR_CACHE_MISS. Form biasa di luar salinan masih mempertahankan perilaku native sebelumnya. BFCache asli tidak teramati; cabang pemulihannya diuji melalui simulasi. Banner HP panjang dan label UUID pada pilihan pajak legacy merupakan polesan lanjutan, bukan klaim sudah setara seluruh field Kledo.
 
 Bukti QA kanonis: `evidence/duplicate-qa/independent-duplicate-final-report.md` dan `.json` pada `/private/tmp/lajur-audit-b120576-uyzgdcto`. Bukti ledger clone berasal dari `ff62ea5`; bukti respons/Back/native-submit yang ditahan di browser berasal dari `e4627a6`, dengan kesetaraan writer/parser/JSON diverifikasi. Bukan bukti transaksi hosted. Detail desain Ubah tersedia terpisah di `KOREKSI-BIAYA-DESAIN.md`; kode Ubah posted belum tersedia pada kandidat Duplikat ini.
+
+
+### Prototipe Ubah pada cabang terpisah — belum Beta
+
+Peta kanonis di dokumen ini tetap dipakai; tidak ada peta Kledo kedua. Implementasi lokal0014 menutup sebagian gap Ubah dari riwayat: detail→Ubah→Simpan perubahan sekali, alasan, nomor logis/versi, tanggal asal tetap, before/after nominal+akun+utangpenerima, original GL immutable/reversal/replacement atomik. Hanya seluruh item terutang tanpa riwayat pembayaran; cash/mixed/sebagian/lunas/pernahdibalik belum didukung dan diblok eksplisit. Tanggal asal harus masih dalam periode terbuka; cutoff sejak tanggal tersebut berubah mengikuti koreksi. Detail lama tetap terbaca, pembayaran melalui versi terbaru, reader mengenali lineage meski flag tulis mati.
+
+Status **prototipe lokal, belum tersedia di Beta**. SQL/API/reader/PPN/race/restore telah lulus tes pemilik terarah; review source independen BE/DB/FE/UX/AppSec menutup temuan masing-masing. Browser QA final sedang disiapkan, bukan dianggap lulus. `CI-TERTUNDA.md` memisahkan bukti prototipe yang source-nya identik dari final, dan seluruh gerbang yang masih tertahan. Tidak ada migrasi histori, Kledo write, push atau deploy. Print dan dukungan Ubah dokumen berbayar tetap gap terpisah.
