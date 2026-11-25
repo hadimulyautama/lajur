@@ -77,3 +77,27 @@ PR #16, SHA `76c9963dac356ae88ec402296d6b3806f615317c`, CI [45542274909](https:/
 PR #17 `e2c476f4`, [CI45545745258](https://github.com/hadimulyautama/lajur/actions/runs/45545745258) SUCCESS, deployment `4e09f6a6-bec1-4b4d-b134-7d461f8c563b` SUCCESS. QA delapan alur baca pada aplikasi awal dan empat overview pada e2c476; 370 blob dan helper terkait diverifikasi. UX mandiri pada e2c476 beserta follow-up ujung kanan stabil PASS 390/1366. Tanggal/nominal/status utuh, total besar tidak pecah, halaman tidak overflow. Ringkasan normal muat HP; nominal ekstrem boleh memakai gulir lokal dengan petunjuk. Hash bisnis fase baca identik; seed sintetis terpisah, tanpa ulang transaksi akibat kegagalan harness. Bukti: evidence/tables-qa dan evidence/ux-r3.
 
 Validasi per item Faktur Jasa sedang diperbaiki sebagai irisan yang sudah dimulai. Arahan berikutnya mendahulukan Simpan Biaya langsung dan koreksi riwayat sebelum tinjauan penerimaan pelanggan/persediaan. Baseline fungsi/alur/data tetap REGISTRI-FITUR.md; perbaikan kecil yang telah lulus tidak menunggu pemetaan ulang.
+
+
+## Penugasan aktual Detail/Duplikat dan desain Ubah
+
+Satu pemilik implementasi: root. Roster ini memakai kembali identitas yang sudah ditugaskan; bukan pemindahan instance/panel chat lama.
+
+| Peran | Identitas dan hasil aktual |
+|---|---|
+| UI visual | audit_visual_ux: screenshot posted/draf/copy 390/1366 dan Back, PASS terbatas; banner panjang/UUID pajak legacy dicatat. |
+| UX alur | audit_ux: review source dan bukti operator QA, PASS JavaScript normal; tidak mengklaim menjalankan browser Duplikat sendiri. |
+| Frontend | audit_frontend: source Duplikat dan initializer AJAX, termasuk penutupan lifecycle/status Back. |
+| Backend | audit_backend: GET read-only, identitas baru, source context, replay dan auth fresh; source PASS. |
+| Arsitektur | audit_architecture: keputusan desain nomor logis/versi fisik dan tanggal asal terkunci; bukan kode Ubah. |
+| Technology stack | audit_stack: tidak ditugaskan ulang pada irisan ini; tidak ada perubahan stack/dependensi runtime. |
+| Akuntansi | audit_jurnal_hpp: oracle salinan input/gross dan strictunpaid Ubah; scope akuntansi saja. |
+| Finance/HPP | audit_finance_hpp: tidak ditugaskan ulang; stok/HPP tetap ditunda. |
+| Pajak | audit_pajak: copied raw PPN setting sebagai usulan/revalidasi, pembalik snapshot vs replacement; source/desain, bukan tarif HMU. |
+| PostgreSQL/migrasi/pemulihan | audit_database_isolasi: desain lineage/reservasi request, RC guard, payment race dan restore; belum SQL/runtime Ubah. |
+| QA independen | audit_qa_ui: actual browser/PG Duplikat, source archive/385 blob, hash40 tabel+sequence; final e462 10 kelompok terarah. Tidak melakukan deploy. |
+| AppSec | audit_appsec: probe/source whitelist/context/HTML, response guard dan no-financial-fetch; PASS terlingkup. |
+| SRE | audit_sre: desain lab backup/restore Ubah dan rollback lineage; tidak menjalankan infra/deploy. |
+| Scrum | scrum_audit: checklist penerimaan, source reuse dan pembedaan desain/runtime; status reviewed. |
+
+Simpan Biaya f1 beku, Duplikat e462 lulus terarah dengan batas no-JS/BFcache/hosted/fullCI tercatat. Ubah posted belum tersedia pada kandidat ini. GitHub/CI/layanan Beta tidak dipublikasikan ulang; rilis tetap menunggu gerbang yang tercatat di CI-TERTUNDA.md.

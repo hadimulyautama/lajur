@@ -105,3 +105,21 @@ Penutupan reviewer: QA membaca source+log penolakan pemilik dan mengonfirmasi st
 ## Antrean lokal Detail → Duplikat
 
 Cabang `fitur/duplikat-biaya-nov25` dibuat dari `f1a9d1d`, tanpa mengubah pointer kandidat Simpan Biaya. Tidak ada push, full CI, akses tulis main atau deploy. Uji pemilik terarah:6 unit baru+13 domain/form+5 direct-state PASS dan preflight PostgreSQL GET/pratinjau/Tambah tanpa tulis bisnis (`evidence/duplicate-targeted-pg.log`). QA browser untuk Duplikat masih menunggu commit kandidat. Definisi workflow manual lokal hanya ditambah tes baru; tidak dijalankan. Gerbang dan status rilis tetap TAHAN.
+
+
+## Checkpoint terminal Detail → Duplikat
+
+Aplikasi `e4627a6763e1dbd45f941c63d36ebafea33f0d1e`, baseline Simpan Biaya `f1a9d1d` tetap beku. `0efe16f` hanya menambah desain Ubah, tanpa mengubah aplikasi/migrasi. Worktree Ubah terpisah `/Users/wahidnurhani/Documents/Codex/2026-11-25/task/lajur-koreksi-biaya` dibuat dari checkpoint itu; bukan perubahan pada kandidat Simpan/Duplikat.
+
+| Bukti | Status dan batas |
+|---|---|
+| Unit/pemilik | 6 Duplikat +13 domain/form +5 direct-state PASS; 7 unit kebijakan CI PASS terpisah. Preflight PostgreSQL GET/preview/Tambah tanpa menulis sembilan tabel bisnis PASS (`evidence/duplicate-targeted-pg.log`). |
+| Core Duplikat ff62 | QA posted/draf/parsial/lunas 390/1366 PASS; nominal penuh, identitas/request/revisi baru, reset instruksi dan no-payment-carry;40 tabel bisnis dan semua sequence tetap pada fase baca.385 blob source diverifikasi. |
+| Save clone dan setup lunas | Satu clone baru `8223cd21-00e1-46e8-9bef-3f537988f598`, satu native303, GL422k eksak empat baris; source dan pembayaran lama tetap. Assertion awal harness lupa mengizinkan audit_draf/sequence+1 canonical; hasil direkonsiliasi baca-saja, tanpa repost. Satu pembayaran AP200k pada clone itu saja menjadi setup sumber lunas; bukan efek membuka Duplikat. |
+| Bug navigasi baseline dan ff62 | Chrome nyata CariPOST→BatalGET→Back memunculkan ERR_CACHE_MISS. Data tetap, tetapi pemulihan tampilan gagal. GETBack PASS tidak dianggap menutup bug ini. |
+| Closure e462 |10 kelompok QA terarah390/1366 PASS: allowlist AJAX tanpa navigasi, target/key/source/revisi stabil, fokus, fullFormData stale guard, auth/HTML/network recovery, pending Back status/tombol pulih, Batal→Back tanpa error. Native Save/Draft tetap documentPOST dengan submitter/context benar; request ditahan di browser, server0, tidak ada transaksi tambahan. |
+| Batas Back | Tanpa JS masih error nativePOST; ordinarynoncopy native tidak diubah. BackGET dapat reset isian awal. BFCache actualfalse, persistedbranch simulasi PASS; jangan menyebutnya bukti BFCache asli. |
+| Review independen | Backend, frontend, AppSec dan pajak source PASS; UI visual serta UX memeriksa sendiri source/screenshot/bukti QA sesuai lingkupnya. Scrum memeriksa status/claims. Semua bukan pengujian hosted. |
+| Rilis | TAHAN. Tidak push/deploy/full CI. GitHub readback: PR18 draft head048662ee; hanya workflow428957709 terdaftar, disabled_manually; run terakhir45550165090 tetap failure, tidak ada run baru. Tidak ada write ulang main atau pertanyaan izin ulang. |
+
+Bukti akhir: `/private/tmp/lajur-audit-b120576-uyzgdcto/evidence/duplicate-qa/independent-duplicate-final-report.md` dan `.json`. Full CI, posting hosted setelah login dan gerbang rilis tetap tertunda. Seluruh data tulis fase ini hanya sintetis dan jelas dipisahkan dari fase baca. Ubah partial/lunas tidak dinyatakan aman atau tersedia.

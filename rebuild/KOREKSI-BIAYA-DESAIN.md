@@ -77,3 +77,12 @@ Belum ada SQL 0014, perubahan query laporan, route Ubah posted, atau uji runtime
 
 
 Peninjau independen: akuntansi (`audit_jurnal_hpp`), arsitektur (`audit_architecture`), PostgreSQL/migrasi/pemulihan (`audit_database_isolasi`) dan pajak (`audit_pajak`). Mereka menilai desain/source existing, bukan SQL baru atau hasil runtime Ubah. QA Duplikat berjalan terpisah. Belum ada klaim Ubah partial/lunas aman atau tersedia.
+
+
+## Kontrak lab SRE sebelum SQL
+
+Gunakan backup privat pg_dump18.7 fixture sintetis port15437, catat ID container/image/dumpSHA/ukuran serta migrasi0001–0013. Restore ke lab lokal kosong terpisah port15438 dengan label sintetis, image sama dan tmpfs sendiri, tanpa mount data sumber. Role/grant/RLS/TLS diverifikasi; `prinsipal.role_oid` harus direbind berdasarkan nama serta aktor/perusahaan yang tervalidasi bila restore lintas klaster. Catat OID yang memang berubah, jangan mengklaim hash raw OID sama.
+
+Migrasi hanya melalui renderer `--sql` dan psql socket pada ID lab yang dicocokkan. **Jangan memakai --apply** di lab: helper existing memanggil SSH Railway. SQL guard database/datadir/version bukan pembeda tunggal lab/Beta; container ID/label/port/image wajib diperiksa wrapper. Tidak ada sourcefixture/layanan Beta dimigrasi dari pengujian ini.
+
+Sesudah koreksi pertama, rollback aplikasi lama yang tidak memahami lineage dilarang. Flag off menghentikan tulis sambil tetap membaca koreksi; recovery melalui build yang memahami lineage atau fix-forward. Restore hasil harus mencocokkan data/receipt/nomor/audit/jurnal serta tenant isolation. Rencana ini sudah direview SRE, belum merupakan bukti migrasi/restore berjalan.
