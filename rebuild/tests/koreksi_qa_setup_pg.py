@@ -20,7 +20,7 @@ with settings(),real(**base,autocommit=True) as admin,limited('a') as a:
         items=web._detail_items(a,ident)
         kinds={x[7] for x in items};owed=sum(x[6] for x in items if x[7]=='terutang');remaining=sum(x[8] for x in items if x[7]=='terutang')
         kind='stale' if meta['pengganti'] else ('mixed' if len(kinds)>1 else 'cash' if kinds=={'langsung'} else 'paid' if remaining==0 and owed else 'partial')
-        if a.execute('SELECT 1 FROM lajur.pembayaran_item_biaya p JOIN lajur.koreksi_pembayaran_item k ON (k.perusahaan_id,k.pembayaran_id)=(p.perusahaan_id,p.jurnal_id) WHERE p.dokumen_id=%s LIMIT 1',(ident,)).fetchone():kind='ever-reversed'
+        if kinds=={'terutang'} and a.execute('SELECT 1 FROM lajur.pembayaran_item_biaya p JOIN lajur.koreksi_pembayaran_item k ON (k.perusahaan_id,k.pembayaran_id)=(p.perusahaan_id,p.jurnal_id) WHERE p.dokumen_id=%s LIMIT 1',(ident,)).fetchone():kind='ever-reversed'
         fixtures['blocked'].setdefault(kind,dict(meta))
     paid=uuid4()
     paid_revision=a.execute("SELECT lajur.simpan_draf_dokumen_biaya(%s,0,%s,'',%s,'QA-PAID-EDIT-BLOCKED',%s)",(paid,uuid4(),DAY,Jsonb([ap(10000)]))).fetchone()[0]

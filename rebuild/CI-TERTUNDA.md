@@ -150,3 +150,26 @@ Lab PG18.7 tmpfs terpisah localhost15438, container648efbb…, hasil backup/rest
 Bukti lokal private: path base pada `/private/tmp/lajur-koreksi-0014-current.json`; log `core-targeted-pg.log` (prototipe), `prototype-core-body-reuse.json`, `koreksi_entry_pg-targeted.log`, `koreksi_readers_pg-targeted.log`, `koreksi_edges_pg-targeted.log`, `koreksi_posting_regression_pg-targeted.log`, `koreksi_restore_pg-targeted.log`, `restore-summary.json` dan manifest. Backup sintetis mode600. Tidak mempublikasikan kredensial.
 
 Full suite tetap hanya atas perintah pengguna untuk run tersebut. Workflow manual ke main belum ditulis karena auto-review sebelumnya menolak cakupan izin default-branch; pertanyaan izin yang sudah ada tidak diulang. Tidak ada usaha mengakali proteksi, required checks atau kegagalan lama45550165090. Beta terakhir terverifikasi tetap e2c476f.
+
+
+### Pembekuan Ubah dan penajaman batas bukti
+
+Kandidat aplikasi/tes lokal `3d47d06406bf8336f84d7ad38ba8a07b4c553f26`, worktree bersih pada handoff QA. QA `audit_qa_ui` mendapat giliran eksklusif lab15438; root berhenti memakai PG. Satu sumber baru allAP222k disiapkan untuk paling banyak dua koreksi UI eksplisit pada sumber lalu leaf, terpisah dari seluruh kasus baca. Fixture lunas dibuat dan dibayar hanya pada dokumen sintetis baru milik setup QA; tidak mengubah pembayaran dokumen lama. Kesalahan launcher penambahan fixture (PYTHONPATH duplikat) berhenti sebelum akses PG, kemudian diperbaiki dan sukses; bukan kegagalan aplikasi.
+
+SRE memeriksa sendiri hash dump354.233byte (sebelum0014) dan395.629byte (sesudah), hashSQL14626396…, serta kedua marker apply. Batas restore diperjelas:44tabel+binding role dibandingkan via data hash; sequence yang dibandingkan hanya **nama/last_value**, belum `is_called`; gate memverifikasi grant0014, bukan seluruh ACL klaster. Restore sesudah event terbukti ke DB kosong dalam klaster15438 yang sama; belum lintas klaster sesudah0014/hosted. `source unchanged` pada tes restore merujuk ke postgres lab15438; fixture15437 tidak diubah berdasarkan setup/manifest terpisah.
+
+Arsitektur, pajak dan SRE menyelesaikan review mandiri source/bukti3d47 dalam cakupan masing-masing. Pajak tidak menjalankan tes sendiri; perubahan referensi/batas tanggal efektif/setengah sen khususUbah belum diassert terarah. UIvisual menunggu screenshot aktual, bukan sourcePASS visual. QA browser belum dinyatakan lulus. Offline JavaScript syntax PASS pada source3d47; 26 unit komponen PASS sebelum freeze. Tidak ada tambahan CI penuh/push/deploy.
+
+
+Kendala integrasi CI0014 yang belum diselesaikan: workflow manual lokal masih berakhir pada tes modul sebelum0014; belum mempunyai langkah apply/test0014 dan restore portable untuk migrasi ini. Harness restore prototipe sengaja dibatasi pada ID container lab, bukan untuk dipanggil di runner umum. Jadi full manual yang lama, walaupun kelak hijau, tidak dengan sendirinya mencakup Ubah0014. Wiring dan review fixture portable0014 harus disiapkan sebelum suatu run full diminta untuk gerbang Ubah; tidak ada run yang dipicu dari checkpoint ini. Ini terpisah dari izin penulisan workflow manual ke main yang masih pending.
+
+
+### Hasil mandiri QA aplikasi3d47 dan penutupan visual
+
+QA independen menyelesaikan4kelompok baca normal390/1366 dan8kelompok extension (shell/ID, blockedGET, nativeerrors, CSRF/access/tenant/recovery) tanpa perubahan bisnis; fixture berlabel ever-reversed saat itu ternyata mixed dengan pembayaran dibalik. Bukti tersebut menguji alasan mixed, bukan khusus seluruhnyaAP-reversed; kesalahan klasifikasi setup pemilik dipisahkan dari bug aplikasi.
+
+Tepat dua koreksi native melalui UI pada sumber contoh baru:390→versi2 `d5c3f1ad-405b-4bf0-be4f-591eca051814`131k,1366→versi3 `2c43b023-b9b7-4adb-843b-bb0db8e4ac10`132k. Per event:2GL pembalik/pengganti,1physicaldoc,1lineage+4reservasi,auditsequence+2. Sumber asli dan tabel pembayaran tetap. Replay303/conflict409 tidak menulis; tab lama actualpreview409+latestlink dan AJAX409preserved/disabled/notinitialized PASS. Nomor logis/currentleaf/history dan cutoffAP132k/GLkontrol0 PASS. Artefak financial-results.json di `/private/tmp/lajur-koreksi-independent-qa-xbsvgc0e/3d47d06406bf-lhak_r3x`; kelompok baca dc5iejky danrel3l6z7 pada root yang sama. QA menulis laporan terminalnya sendiri.
+
+UIvisual memeriksa sendiri pixel normal/same-total/blocked/error/konflik/detail390/1366; tidak menjalankan browser/PG. P2terkonfirmasi: Salin/Hapus memakai warna utama. P3: auditwaktuISO bermikrodetik sulit dibaca. Penutupan berikut hanya CSSsekunder pada `_ui` dan format `<time>`WIB pada `_version_markup`, mempertahankan timestamp asli dalam datetimeatribut. AST membuktikan hanya dua fungsi presentasi berubah; financialwriter/schema/JS/form/route/reader identik3d47. Tidak perlu mengulang posting untuk penutupan visual ini; finalread-onlyQA/pixel masih ditunggu.
+
+Setelah giliran financialQA selesai/PGFREE, pemilik memperbaiki klasifikasi fixture dan menyiapkan1dokumenAPbaru dengan pembayaran3k yang dibalik, seluruhnya sintetis, untuk menutup celah screenshot ever-reversedALLAP. Setup ini fase terpisah sesudah dua koreksiUI, bukan efek preview. Tidak mengubah pembayaran dokumen lama. FinalQA hanya membaca source baru itu; tidak ada nativeSave tambahan yang diizinkan untuk penutupan visual.

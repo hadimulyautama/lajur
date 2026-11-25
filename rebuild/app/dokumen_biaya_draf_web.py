@@ -1,6 +1,7 @@
 """Alur Biaya multibaris: draf, peninjauan, posting dan pembayaran eksplisit."""
 import json
 from datetime import date
+from zoneinfo import ZoneInfo
 from html import escape
 from uuid import UUID, uuid4
 from urllib.parse import parse_qsl
@@ -430,7 +431,7 @@ def _version_markup(meta,versions):
     if versions:
         html+='<h3>Riwayat versi</h3><p><a href="'+URL+'/'+str(meta['akar'])+'">Buka versi 1</a></p><ol>'
         for version,source,target,reverse,day,reason,when,actor,physical,journal in versions:
-            html+='<li><a href="'+URL+'/'+str(target)+'">Versi '+str(version)+'</a> · '+escape(reason)+'<br>Dicatat '+escape(when.isoformat())+' · tanggal pembukuan '+day.isoformat()+'<br><a href="/jurnal/'+str(reverse)+'">Jurnal pembalik</a> · <a href="/jurnal/'+str(journal)+'">Jurnal pengganti</a></li>'
+            html+='<li><a href="'+URL+'/'+str(target)+'">Versi '+str(version)+'</a> · '+escape(reason)+'<br>Dicatat '+'<time datetime="'+escape(when.isoformat(),quote=True)+'">'+when.astimezone(ZoneInfo('Asia/Jakarta')).strftime('%d-%m-%Y %H:%M')+' WIB</time> · tanggal pembukuan '+day.isoformat()+'<br><a href="/jurnal/'+str(reverse)+'">Jurnal pembalik</a> · <a href="/jurnal/'+str(journal)+'">Jurnal pengganti</a></li>'
         html+='</ol><details><summary>Identitas pencatatan</summary><p>Nomor fisik versi ini: '+escape(meta['nomor_fisik'])+'</p></details>'
     return html+'</section>'
 

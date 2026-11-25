@@ -75,10 +75,10 @@ Pembalik mengembalikan akun, dasar, PPN dan bruto jurnal asli persis. Pengganti 
 | Cutoff, laporan AP vs GL, isolasi perusahaan | Posisi item dan kontrol GL sama; tidak ada source/lineage lintas tenant. |
 | Backup/restore dan rollback aplikasi | Data/rantai/nomor/audit/jurnal sama setelah restore; rollback web tetap memahami lineage. Flag berhenti menulis tidak boleh menonaktifkan pembacaan koreksi. |
 
-Belum ada SQL 0014, perubahan query laporan, route Ubah posted, atau uji runtime kontrak ini. Review desain DBA dan pajak telah memberi kontrak di atas. Sebelum implementasi: tetapkan algoritme derivasi key dan normalisasi payload, serta definisi query lineage/rantai; sebelum rilis: migrasi+restore, QA independen dan gerbang exact yang berlaku. CI penuh hanya atas perintah Pak Wahid untuk run itu; tidak dipicu oleh dokumen desain ini.
+Status saat desain awal: SQL0014, reader, route dan runtime belum ada. Kontrak ini kini diimplementasikan dalam prototipe lokal3d47; hash/key/payload/lineage serta tes pemilik terarah tercatat di CI-TERTUNDA.md. QA independen aktif, gerbang rilis/hosted belum selesai. CI penuh tetap hanya atas perintah Pak Wahid untuk run itu, bukan dipicu dokumen desain ini.
 
 
-Peninjau independen: akuntansi (`audit_jurnal_hpp`), arsitektur (`audit_architecture`), PostgreSQL/migrasi/pemulihan (`audit_database_isolasi`) dan pajak (`audit_pajak`). Mereka menilai desain/source existing, bukan SQL baru atau hasil runtime Ubah. QA Duplikat berjalan terpisah. Belum ada klaim Ubah partial/lunas aman atau tersedia.
+Peninjau independen: akuntansi (`audit_jurnal_hpp`), arsitektur (`audit_architecture`), PostgreSQL/migrasi/pemulihan (`audit_database_isolasi`) dan pajak (`audit_pajak`). Pada tahap awal mereka menilai desain/source existing. Review sourceSQL0014 aktual serta bukti pemilik kemudian dicatat di CI-TERTUNDA.md; reviewer tidak diklaim mengeksekusi runtime sendiri. QA Duplikat tetap bukti terpisah. Ubah partial/lunas belum didukung.
 
 
 ## Kontrak lab SRE sebelum SQL
@@ -88,3 +88,16 @@ Gunakan backup privat pg_dump18.7 fixture sintetis port15437, catat ID container
 Migrasi hanya melalui renderer `--sql` dan psql socket pada ID lab yang dicocokkan. **Jangan memakai --apply** di lab: helper existing memanggil SSH Railway. SQL guard database/datadir/version bukan pembeda tunggal lab/Beta; container ID/label/port/image wajib diperiksa wrapper. Tidak ada sourcefixture/layanan Beta dimigrasi dari pengujian ini.
 
 Sesudah koreksi pertama, rollback aplikasi lama yang tidak memahami lineage dilarang. Flag off menghentikan tulis sambil tetap membaca koreksi; recovery melalui build yang memahami lineage atau fix-forward. Restore hasil harus mencocokkan data/receipt/nomor/audit/jurnal serta tenant isolation. Rencana ini sudah direview SRE, belum merupakan bukti migrasi/restore berjalan.
+
+
+## Urutan rilis0014 yang masih tertahan
+
+Ini kontrak urutan, bukan catatan deploy telah dilakukan. Gerbang kandidat sebelumnya serta tes/rilis exact tetap berlaku; CI penuh hanya bila pengguna memerintahkan run tersebut.
+
+1. Backup dan identitas target Beta khusus harus terverifikasi; tidak memakai dump lab sebagai backup hosted. Cadangan/restore hosted0014 belum dilakukan.
+2. Seluruh web yang melayani transaksi harus memakai reader yang memahami lineage, dengan flag penulisan Ubah tetap mati. Kode baru dapat membaca baseline sebelum0014; flag mati bukan alasan menggunakan reader lama setelah ada event.
+3. Terapkan migrasi0014 melalui jalur resmi setelah gerbang lulus. Selain tabel/reader, migrasi ini mengganti writer pembayaran dan jurnal kanonis; uji caller dan replay exact termasuk gerbang.
+4. Verifikasi checksum, readiness, HTTPS, SHA aplikasi/deployment dan reader sebelum mengaktifkan Ubah. Baru aktifkan flag tulis untuk irisan unpaid-only yang telah diuji; fixture lokal tidak menggantikan verifikasi hosted.
+5. Bila perlu menghentikan fitur setelah event pertama: matikan tulis sambil mempertahankan reader sadar-lineage atau perbaiki maju. Jangan rollback aplikasi ke e462/f1 atau menghapus schema/history. Riwayat pembayaran dan jurnal sumber tetap immutable.
+
+Tidak ada satu langkah hosted di atas yang dieksekusi dari pengembangan prototipe ini.
