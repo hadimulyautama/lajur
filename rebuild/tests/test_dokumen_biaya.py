@@ -71,6 +71,23 @@ class DokumenBiayaTests(unittest.TestCase):
         self.assertEqual(preview.items[1].penerima, SUPPLIER)
         self.assertEqual(preview.items[1].jatuh_tempo, date(2026, 1, 21))
 
+
+    def test_dua_penerima_berbeda_pada_akun_utang_sama_tetap_terpisah(self):
+        supplier2 = UUID(int=5)
+        ref = sumber(recoverable=False)
+        ref = ReferensiBiaya(dict(ref.penerima) | {supplier2: '2110'}, ref.akun_beban,
+                             ref.akun_kas, ref.akun_utang, ref.akun_pajak, ref.pajak)
+        def payable(who, due, tag):
+            return item(who, mode_bayar='terutang', akun_kas='', jatuh_tempo=due,
+                        mode_pajak='belum_termasuk', versi_pajak=str(PAJAK), tag=[tag])
+        result = pratinjau(dokumen(
+            item(), item(MAKAN, akun_kas='1130', jumlah='75000'),
+            payable(SUPPLIER,'2026-01-22','satu'), payable(supplier2,'2026-01-26','dua')),ref)
+        self.assertEqual((result.total,result.dibayar,result.terutang),(39700000,17500000,22200000))
+        self.assertIn(('2110',0,22200000),journal(result))
+        self.assertEqual([(x.penerima,x.total,x.tag) for x in result.items[2:]],
+                         [(SUPPLIER,11100000,('satu',)),(supplier2,11100000,('dua',))])
+
     def test_pengelompokan_jurnal_tidak_menyatukan_identitas_item(self):
         result = pratinjau(dokumen(item(), item(MAKAN, tag=['shift malam'])), sumber())
         self.assertEqual(len(result.items), 2)

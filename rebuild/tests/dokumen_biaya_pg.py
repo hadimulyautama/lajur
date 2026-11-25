@@ -61,3 +61,50 @@ with real(**base, autocommit=True) as admin, limited('a') as a, limited('b') as 
     assert ledger_snapshot(admin)==baseline
     assert admin.execute('SELECT count(*) FROM lajur.audit_draf_dokumen_biaya WHERE id=%s',(doc,)).fetchone()==(2,)
     print('PASS multi-item draft create, recall, edit, replay, concurrent numbering, tenant scope, immutable audit and unchanged ledger')
+
+# Mount the editor only in this disposable test process. The Beta app never
+# includes this router at this stage.
+from fastapi.testclient import TestClient
+from app.dokumen_biaya_draf_web import router, URL
+from app.main import app
+from biaya_terutang_pg import settings
+from kontak_pg import login, origin
+from test_pajak_stream import Markup
+
+def hidden(raw, name):
+    fields = Markup(raw).find('input', name=name, type='hidden')
+    assert len(fields)==1, name
+    return fields[0]['value']
+
+def editor_submit(client, url, row_values, html, action):
+    data={name:hidden(html,name) for name in ('csrf','company','request_key','revisi')}
+    data.update(nomor='',tanggal='2026-01-16',referensi='Browser fixture',aksi=action,q='')
+    for index,row in enumerate(row_values,1):
+        for k,v in row.items():
+            data[f'item[{index}][{k}]']=', '.join(v) if k=='tag' else v
+    return client.post(url,data=data,headers={'Origin':origin},follow_redirects=False)
+
+app.include_router(router)
+with settings(), real(**base, autocommit=True) as admin:
+    baseline=ledger_snapshot(admin)
+    before=admin.execute('SELECT count(*) FROM lajur.draf_dokumen_biaya').fetchone()[0]
+    client=login('a')
+    response=client.get(URL+'/baru',follow_redirects=False)
+    assert response.status_code==303
+    url=response.headers['location'].split('?',1)[0]
+    page=client.get(response.headers['location'])
+    assert page.status_code==200 and 'Simpan draf' in page.text
+    # Once streaming ends, the scaffold nodes are still present but hidden.
+    loaded=page.text[page.text.index('#loading-state,#page-scaffold{display:none}'):]
+    plus=editor_submit(client,url,[rows[0]],loaded,'tambah')
+    assert plus.status_code==200 and 'Item biaya 2' in plus.text and 'autofocus' in plus.text
+    assert admin.execute('SELECT count(*) FROM lajur.draf_dokumen_biaya').fetchone()[0]==before
+    saved=editor_submit(client,url,rows,plus.text,'simpan')
+    assert (saved.status_code,saved.headers.get('location'))==(303,url), saved.text
+    reopened=client.get(url)
+    assert reopened.status_code==200 and 'value="BY-2026-4"' in reopened.text
+    assert 'value="1130" selected' in reopened.text and 'value="makan"' in reopened.text
+    anonymous=TestClient(app,base_url=origin)
+    assert anonymous.get(url).status_code==401
+    assert ledger_snapshot(admin)==baseline
+    print('PASS authenticated draft editor, add retains fields with no write, explicit save and browser reopen')

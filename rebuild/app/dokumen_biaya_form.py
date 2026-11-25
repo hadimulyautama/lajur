@@ -18,7 +18,7 @@ def baca_form(body: bytes):
         raise DokumenTidakValid('Formulir biaya terlalu besar.')
     try:
         pairs = parse_qsl(body.decode('ascii'), keep_blank_values=True, strict_parsing=True,
-                          errors='strict', max_num_fields=MAX_ITEM * len(FIELDS) + 8)
+                          errors='strict', max_num_fields=MAX_ITEM * len(FIELDS) + 9)
     except (ValueError, UnicodeError):
         raise DokumenTidakValid('Format formulir biaya tidak valid.') from None
     if len({key for key, _ in pairs}) != len(pairs):
@@ -27,7 +27,7 @@ def baca_form(body: bytes):
     for key, value in pairs:
         if key in DOC_FIELDS:
             values[key] = value
-        elif key in CONTEXT_FIELDS or key == 'aksi':
+        elif key in CONTEXT_FIELDS or key in ('aksi', 'q'):
             context[key] = value
         else:
             matched = ROW_FIELD.fullmatch(key)
@@ -41,7 +41,7 @@ def baca_form(body: bytes):
     values['items'] = [dict(rows[i], tag=[tag.strip() for tag in rows[i]['tag'].split(',') if tag.strip()])
                        for i in sorted(rows)]
     action = context.get('aksi', '')
-    if action not in ('', 'tambah', 'pratinjau', 'simpan') and not ROW_ACTION.fullmatch(action):
+    if action not in ('', 'tambah', 'periksa', 'simpan', 'cari') and not ROW_ACTION.fullmatch(action):
         raise DokumenTidakValid('Tindakan formulir biaya tidak valid.')
     return values, context
 
@@ -118,7 +118,7 @@ def form_workspace(values, pilihan, *, focus=None):
     rows = values.get('items') or [{}]
     add = '<button type="submit" name="aksi" value="tambah" formnovalidate>Tambah item</button>' if len(rows) < MAX_ITEM else ''
     return ('<section class="panel"><h2>Identitas biaya</h2><div class="form-grid">'
-            + _input('nomor', 'Nomor biaya', values.get('nomor', ''), ' maxlength="64" required')
+            + _input('nomor', 'Nomor biaya', values.get('nomor', ''), ' maxlength="64" placeholder="Otomatis jika dikosongkan"')
             + _input('tanggal', 'Tanggal transaksi', values.get('tanggal', ''), ' type="date" required')
             + _input('referensi', 'Referensi', values.get('referensi', ''), ' maxlength="160"')
             + '</div></section><section class="panel" aria-label="Rincian item biaya">'
