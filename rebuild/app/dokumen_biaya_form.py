@@ -147,7 +147,7 @@ def rincian_item(index, row, pilihan, *, count, focus, scope='form'):
             + input_('uraian', 'Uraian', ' maxlength="420" required' + active)
             + select_('akun_beban', 'Akun beban', [('', 'Pilih akun beban'), *pilihan.get('akun_beban', [])])
             + input_('jumlah', 'Jumlah (Rp)', ' inputmode="decimal" maxlength="16" required')
-            + '<label class="biaya-js-only" hidden><input type="checkbox" data-item-custom>Atur pembayaran khusus item ini</label>'
+            + '<label class="biaya-js-only" hidden><input type="checkbox" data-item-custom>Atur pembayaran khusus item ini</label><p class="muted biaya-js-only" data-item-payment-note hidden></p>'
             + select_('mode_bayar', 'Cara bayar item', [('langsung', 'Bayar sekarang'), ('terutang', 'Bayar nanti')])
             + select_('akun_kas', 'Rekening pembayaran item', [('', 'Pilih rekening'), *pilihan.get('akun_kas', [])])
             + input_('jatuh_tempo', 'Jatuh tempo (bayar nanti)', ' type="date"')

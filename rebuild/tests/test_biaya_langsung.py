@@ -11,6 +11,7 @@ from urllib.parse import urlencode
 from fastapi import HTTPException
 sys.path.insert(0,str(Path(__file__).resolve().parents[1]))
 from app import dokumen_biaya_draf_web as screen, web
+from app.dokumen_biaya import DokumenTidakValid
 from app.dokumen_biaya_form import baca_form,pembayaran_ui,susun_item,susun_pembayaran
 from test_dokumen_biaya import item
 
@@ -52,6 +53,18 @@ class DirectTests(unittest.TestCase):
             with self.assertRaises(HTTPException) as error:
                 screen._preview_unsaved(SimpleNamespace(),{},dict(aksi='periksa'))
             self.assertEqual(error.exception.status_code,403)
+
+    def test_preview_gives_actionable_item_error_without_rendering_untrusted_html(self):
+        session=(uuid4(),uuid4(),'csrf')
+        with patch.object(screen,'_identity',return_value=(session,0,uuid4(),session[1])), \
+             patch.object(web,'_principal',side_effect=lambda *a,**kw:nullcontext('snapshot')), \
+             patch.object(screen,'_ref',return_value=session), \
+             patch.object(screen.dokumen_biaya_preview,'hitung',side_effect=DokumenTidakValid('Item 2: pilih rekening pembayaran.')):
+            result=screen._preview_unsaved(SimpleNamespace(),{},dict(aksi='periksa'))
+            data=json.loads(result.body)
+            self.assertEqual(result.status_code,422)
+            self.assertEqual(data['message'],'Item 2: pilih rekening pembayaran.')
+            self.assertEqual(data['html'],'')
 
     def test_preview_company_change_discards_computed_html(self):
         session=(uuid4(),uuid4(),'csrf')

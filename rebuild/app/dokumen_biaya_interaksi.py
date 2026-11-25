@@ -23,11 +23,12 @@ FORM_BEHAVIOR = r'''<style>
   const summary=form.querySelector('[data-inline-preview]'),status=form.querySelector('[data-preview-status]'),save=form.querySelector('[data-save-direct]');
   const context=form.elements.namedItem('ui_pembayaran');let ui=JSON.parse(context.value);
   const later=form.querySelector('[data-bayar-nanti]'),rows=[...form.querySelectorAll('.biaya-item')];
-  form.querySelectorAll('.biaya-js-only').forEach(e=>e.hidden=false);later.checked=ui.later;
+  form.querySelectorAll('.biaya-js-only:not([data-preview-retry])').forEach(e=>e.hidden=false);later.checked=ui.later;
   let seq=0,timer=null,controller=null,submitting=false,validBody=null;
   const body=()=>{const data=new URLSearchParams(new FormData(form));data.set('aksi','periksa');return data.toString();};
   const write=()=>{context.value=JSON.stringify(ui);};
-  const mark=message=>{summary.replaceChildren();status.textContent=message;save.disabled=true;validBody=null;};
+  const retry=form.querySelector('[data-preview-retry]');
+  const mark=message=>{retry.hidden=true;summary.replaceChildren();status.textContent=message;save.disabled=true;validBody=null;};
   const invalidate=()=>{seq++;clearTimeout(timer);controller?.abort();mark('Ringkasan sedang dihitung…');timer=setTimeout(preview,300);};
   const control=(row,name)=>row.querySelector('[name$="['+name+']"]');
   rows.forEach((row,i)=>{
@@ -36,6 +37,7 @@ FORM_BEHAVIOR = r'''<style>
    const show=()=>{
     const cash=mode.value==='langsung',tax=control(row,'mode_pajak').value!=='tanpa_pajak';
     mode.closest('.biaya-field').hidden=!meta.custom;
+    row.querySelector('[data-item-payment-note]').textContent=(meta.custom?'Khusus item ini: ':'Mengikuti dokumen: ')+(cash?'Bayar sekarang':'Bayar Nanti');
     [['akun_kas',cash],['jatuh_tempo',!cash],['versi_pajak',tax],['kredit_ppn',tax]].forEach(([name,relevant])=>{
      const field=control(row,name);(field.closest('.biaya-field')||field.closest('label')).hidden=!relevant&&!field.value;
     });
@@ -74,7 +76,7 @@ FORM_BEHAVIOR = r'''<style>
     if(response.ok&&data.state==='valid'){
      summary.innerHTML=data.html;status.textContent='Ringkasan sesuai isian saat ini.';validBody=sent;save.disabled=false;
     }else{mark(data.message||'Periksa isian. Ringkasan belum tersedia.');}
-   }catch(error){if(error.name==='AbortError'||own!==seq||submitting)return;mark('Ringkasan belum dapat dimuat. Coba hitung lagi.');}
+   }catch(error){if(error.name==='AbortError'||own!==seq||submitting)return;mark('Ringkasan belum dapat dimuat. Coba hitung lagi.');retry.hidden=false;}
   }
   form.addEventListener('input',invalidate);form.addEventListener('change',invalidate);
   form.querySelector('[data-preview-retry]').addEventListener('click',()=>{seq++;mark('Ringkasan sedang dihitung…');preview();});

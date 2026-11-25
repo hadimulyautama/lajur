@@ -335,8 +335,10 @@ def _preview_unsaved(request,values,context):
         with web._principal(session,read_snapshot=True) as conn:
             result, labels = dokumen_biaya_preview.hitung(conn,values)
             html = dokumen_biaya_preview.inline(result,labels)
-    except (ValueError,DokumenTidakValid):
-        state,message,status = 'invalid','Lengkapi tanggal, penerima, akun, nominal, pembayaran dan pajak setiap item.',422
+    except DokumenTidakValid as exc:
+        state,message,status = 'invalid',str(exc),422
+    except ValueError:
+        state,message,status = 'invalid','Periksa format tanggal dan pilihan penerima/pajak setiap item.',422
     with web._principal(session):
         pass
     current = _ref(request)
