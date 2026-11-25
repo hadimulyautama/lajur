@@ -1,11 +1,34 @@
 """Saldo per item dan rekonsiliasi jurnal milik dokumen Biaya multibaris."""
+from . import koreksi_item_gate
+
+# Static SQL variants only, not supplied by the request.
+REVERSAL_EVENTS = """
+    UNION ALL
+    SELECT x.perusahaan_id,x.dokumen_id,x.urutan,-x.jumlah AS jumlah,j.tanggal
+    FROM lajur.koreksi_pembayaran_item k
+    JOIN lajur.pembayaran_item_biaya x ON (x.perusahaan_id,x.jurnal_id)=(k.perusahaan_id,k.pembayaran_id)
+    JOIN lajur.jurnal j ON (j.perusahaan_id,j.id)=(k.perusahaan_id,k.jurnal_id)
+"""
+REVERSAL_CONTROL = """
+    UNION ALL
+    SELECT x.perusahaan_id,k.jurnal_id,i.akun_lawan,x.jumlah
+    FROM lajur.koreksi_pembayaran_item k
+    JOIN lajur.pembayaran_item_biaya x ON (x.perusahaan_id,x.jurnal_id)=(k.perusahaan_id,k.pembayaran_id)
+    JOIN lajur.item_dokumen_biaya i
+      ON (i.perusahaan_id,i.dokumen_id,i.urutan)=(x.perusahaan_id,x.dokumen_id,x.urutan)
+    JOIN lajur.jurnal j ON (j.perusahaan_id,j.id)=(k.perusahaan_id,k.jurnal_id)
+    WHERE j.tanggal<=(SELECT t FROM cutoff)
+"""
 
 POSISI = """
-    WITH cutoff AS (SELECT %s::date AS t), lunas AS (
+    WITH cutoff AS (SELECT %s::date AS t), events AS (
+        SELECT x.perusahaan_id,x.dokumen_id,x.urutan,x.jumlah,k.tanggal
+        FROM lajur.pembayaran_item_biaya x JOIN lajur.jurnal k
+          ON (k.perusahaan_id,k.id)=(x.perusahaan_id,x.jurnal_id)
+        {reversal}
+    ), lunas AS (
         SELECT x.perusahaan_id,x.dokumen_id,x.urutan,sum(x.jumlah) AS dibayar
-        FROM lajur.pembayaran_item_biaya x
-        JOIN lajur.jurnal k ON (k.perusahaan_id,k.id)=(x.perusahaan_id,x.jurnal_id)
-        WHERE k.tanggal <= (SELECT t FROM cutoff)
+        FROM events x WHERE x.tanggal <= (SELECT t FROM cutoff)
         GROUP BY x.perusahaan_id,x.dokumen_id,x.urutan
     )
     SELECT i.penerima_id,i.nama_penerima,d.id AS dokumen_id,d.nomor,i.urutan,i.jatuh_tempo,
@@ -35,6 +58,7 @@ REKONSILIASI = """
           ON (i.perusahaan_id,i.dokumen_id,i.urutan)=(x.perusahaan_id,x.dokumen_id,x.urutan)
         JOIN lajur.jurnal j ON (j.perusahaan_id,j.id)=(x.perusahaan_id,x.jurnal_id)
         WHERE j.tanggal<=(SELECT t FROM cutoff)
+        {reversal}
     ), per_jurnal AS (
         SELECT s.akun,s.rincian,coalesce(sum(b.kredit-b.debit),0) AS buku
         FROM scope s LEFT JOIN lajur.baris_jurnal b
@@ -50,7 +74,10 @@ def pengakuan(conn, tanggal, page=1):
     """Call with a read snapshot. Compare only journals owned by this module."""
     if type(page) is not int or not 1 <= page <= 100000:
         raise ValueError('Halaman laporan tidak valid.')
+    corrections = koreksi_item_gate.installed(conn)
     with conn.cursor() as cursor:
-        items = cursor.execute(POSISI,(tanggal,101,(page-1)*100)).fetchall()
-        control = cursor.execute(REKONSILIASI,(tanggal,)).fetchall()
+        items = cursor.execute(POSISI.format(reversal=REVERSAL_EVENTS if corrections else ''),
+                               (tanggal,101,(page-1)*100)).fetchall()
+        control = cursor.execute(REKONSILIASI.format(reversal=REVERSAL_CONTROL if corrections else ''),
+                                 (tanggal,)).fetchall()
     return items, control

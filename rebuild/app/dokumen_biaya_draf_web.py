@@ -9,7 +9,7 @@ from psycopg.types.json import Jsonb
 from fastapi import APIRouter, HTTPException, Request
 from fastapi.responses import RedirectResponse
 
-from . import biaya_terutang, dokumen_biaya_laporan, kas_bank, web
+from . import biaya_terutang, dokumen_biaya_laporan, kas_bank, koreksi_item_gate, web
 from .dokumen_biaya import DokumenTidakValid
 from .dokumen_biaya_form import MAX_BODY, ROW_ACTION, baca_form, form_workspace, susun_item
 from .jurnal import JurnalTidakValid, nilai_minor
@@ -185,7 +185,7 @@ def buka(request: Request, ident: UUID, baru: str = ''):
             if row is None:
                 values, revision = defaults, 0
             elif row[5] is not None:
-                return _posted(row, ident, _detail_items(conn,ident))
+                return _posted(row, ident, _detail_items(conn,ident), _riwayat_bayar(conn,ident))
             else:
                 values, revision = dict(nomor=row[0], tanggal=row[1].isoformat(), referensi=row[2], items=row[3]), row[4]
             choices = _choices(conn, values, '')
@@ -266,14 +266,33 @@ def _ubah(request, ident, values, context):
 
 
 def _detail_items(conn, ident):
+    no_reversal = ''
+    if koreksi_item_gate.installed(conn):
+        no_reversal = ''' AND NOT EXISTS (SELECT FROM lajur.koreksi_pembayaran_item k
+                            WHERE (k.perusahaan_id,k.pembayaran_id)=(p.perusahaan_id,p.jurnal_id))'''
     return conn.execute('''SELECT i.urutan,i.nama_penerima,i.uraian,i.akun_lawan,
         i.dasar,i.ppn,i.jumlah,i.mode_bayar,
         i.jumlah-coalesce((SELECT sum(p.jumlah) FROM lajur.pembayaran_item_biaya p
-            WHERE (p.perusahaan_id,p.dokumen_id,p.urutan)=(i.perusahaan_id,i.dokumen_id,i.urutan)),0)
+            WHERE (p.perusahaan_id,p.dokumen_id,p.urutan)=(i.perusahaan_id,i.dokumen_id,i.urutan)'''
+            +no_reversal+'''),0)
         FROM lajur.item_dokumen_biaya i WHERE i.dokumen_id=%s ORDER BY i.urutan''',(ident,)).fetchall()
 
 
-def _posted(row, ident, items):
+def _riwayat_bayar(conn, ident):
+    if koreksi_item_gate.installed(conn):
+        sql = '''SELECT p.jurnal_id,p.urutan,p.tanggal,p.akun_kas,p.jumlah,
+                        k.jurnal_id,k.tanggal,k.alasan
+                 FROM lajur.pembayaran_item_biaya p LEFT JOIN lajur.koreksi_pembayaran_item k
+                   ON (k.perusahaan_id,k.pembayaran_id)=(p.perusahaan_id,p.jurnal_id)
+                 WHERE p.dokumen_id=%s ORDER BY p.tanggal DESC,p.jurnal_id LIMIT 101'''
+    else:
+        sql = '''SELECT p.jurnal_id,p.urutan,p.tanggal,p.akun_kas,p.jumlah,NULL,NULL,NULL
+                 FROM lajur.pembayaran_item_biaya p WHERE p.dokumen_id=%s
+                 ORDER BY p.tanggal DESC,p.jurnal_id LIMIT 101'''
+    return conn.execute(sql,(ident,)).fetchall()
+
+
+def _posted(row, ident, items, history):
     entries = []
     for no,nama,uraian,akun,dasar,ppn,jumlah,mode,sisa in items:
         nilai = f'{kas_bank.rupiah(jumlah)} (PPN {kas_bank.rupiah(ppn)})'
@@ -282,10 +301,22 @@ def _posted(row, ident, items):
                   if mode=='terutang' and sisa>0 else '')
         entries.append(f'<li><strong>Item {no} · {escape(nama)}</strong><br>'
                        f'{escape(uraian)} · {escape(akun)} · {nilai}<br>{status}{action}</li>')
+    payments = []
+    for payment,no,day,account,amount,reverse,rev_day,reason in history[:100]:
+        operation = ''
+        if reverse:
+            operation = f' · <a href="/jurnal/{reverse}">Dibalik {rev_day.isoformat()}</a>: {escape(reason)}'
+        elif koreksi_item_gate.enabled():
+            operation = f' · <a href="{URL}/{ident}/pembayaran/{payment}/koreksi">Koreksi pembayaran item {no}</a>'
+        payments.append(f'<li>Item {no} · {day.isoformat()} · {escape(account)} · {kas_bank.rupiah(amount)} · '
+                        f'<a href="/jurnal/{payment}">Jurnal pembayaran</a>{operation}</li>')
+    timeline = ('<section class="panel"><h2>Riwayat pembayaran</h2><ul>'+''.join(payments)+'</ul>'
+                + ('<p>Menampilkan 100 pembayaran terakhir. Ringkasan saldo mencakup seluruh riwayat.</p>'
+                   if len(history)>100 else '') + '</section>') if payments else ''
     return (f'<section class="panel"><h2>{escape(row[0])}</h2><p>Sudah diposting untuk {row[1].isoformat()}.</p>'
             f'<p><a href="/jurnal/{row[5]}">Lihat jurnal</a> · '
             f'<a href="{URL}/laporan">Saldo utang per penerima</a></p>'
-            '<ol class="biaya-posted-items">'+''.join(entries)+'</ol></section>')
+            '<ol class="biaya-posted-items">'+''.join(entries)+'</ol></section>'+timeline)
 
 
 @router.get(URL + '/{ident}/posting')
@@ -296,7 +327,7 @@ def posting_confirm(request: Request, ident: UUID):
         if not row:
             raise HTTPException(404,'Draf tidak tersedia.')
         if row[5] is not None:
-            return web._page('Biaya sudah diposting',_posted(row,ident,_detail_items(conn,ident)),session)
+            return web._page('Biaya sudah diposting',_posted(row,ident,_detail_items(conn,ident),_riwayat_bayar(conn,ident)),session)
         values = dict(nomor=row[0],tanggal=row[1].isoformat(),referensi=row[2],items=row[3])
         choices = _choices(conn,values,'')
     body = (f'<p>Dokumen {escape(row[0])} · {row[1].isoformat()}. Hanya versi tersimpan yang diposting.</p>'
@@ -432,5 +463,93 @@ def _pay(request,ident,ordinal,key,company,data):
         response = _pay_form(request,session,ident,ordinal,key,data,
                              'Pembayaran tidak dicatat. Periksa rekening, jumlah, periode, dan sisa item.')
         response.status_code = 422
+        return response
+    return RedirectResponse(f'{URL}/{ident}',status_code=303)
+
+
+
+def _koreksi_screen(request,session,ident,payment,key,values=None,error=''):
+    values=values or {}
+    with web._principal(session,read_snapshot=True) as conn:
+        row=conn.execute('''SELECT p.urutan,p.tanggal,p.akun_kas,p.jumlah,i.nama_penerima,k.jurnal_id
+           FROM lajur.pembayaran_item_biaya p JOIN lajur.item_dokumen_biaya i
+             ON (i.perusahaan_id,i.dokumen_id,i.urutan)=(p.perusahaan_id,p.dokumen_id,p.urutan)
+           LEFT JOIN lajur.koreksi_pembayaran_item k
+             ON (k.perusahaan_id,k.pembayaran_id)=(p.perusahaan_id,p.jurnal_id)
+           WHERE (p.dokumen_id,p.jurnal_id)=(%s,%s)''',(ident,payment)).fetchone()
+    if not row:
+        raise HTTPException(404,'Pembayaran tidak tersedia.')
+    no,day,bank,amount,payee,reversal=row
+    back=f'<p><a href="{URL}/{ident}">Kembali ke dokumen</a></p>'
+    if reversal:
+        return web._page('Pembayaran sudah dibalik',
+                         back+f'<p><a href="/jurnal/{reversal}">Lihat jurnal balik</a></p>',session)
+    def txt(x):
+        return escape(str(x),quote=True)
+    notice=f'<p role="alert" tabindex="-1" autofocus>{txt(error)}</p>' if error else ''
+    chosen=values.get('tanggal',max(day,biaya_terutang.hari_ini()).isoformat())
+    body=(back+f'<p>Item {no} · {txt(payee)} · {kas_bank.rupiah(amount)} dari {txt(bank)} pada {day.isoformat()}.</p>'
+         f'<p><a href="/jurnal/{payment}">Lihat jurnal pembayaran asli</a></p>'
+         '<p>Koreksi membuat jurnal balik dan membuka kembali utang item ini pada tanggal yang dipilih. '
+         'Catatan awal tetap ada. Ini tidak mengembalikan dana di bank.</p>'
+         +notice+f'<form method="post" action="{URL}/{ident}/pembayaran/{payment}/koreksi">'
+         +web._hidden(request.cookies.get('lajur_csrf',''))+web._company_hidden(session)+_hidden('request_key',key)
+         +f'<label>Tanggal koreksi<input type="date" name="tanggal" required min="{day.isoformat()}" value="{txt(chosen)}"></label>'
+         +f'<label>Alasan koreksi<input name="alasan" maxlength="420" required value="{txt(values.get("alasan",""))}"></label>'
+         +'<button type="submit">Posting jurnal balik</button></form>')
+    return web._page('Koreksi pembayaran item',body,session)
+
+
+def _koreksi_session(request):
+    if not koreksi_item_gate.enabled():
+        raise HTTPException(404,'Tidak tersedia.')
+    return _ref(request)
+
+
+@router.get(URL+'/{ident}/pembayaran/{payment}/koreksi')
+def koreksi_form(request: Request, ident: UUID, payment: UUID):
+    return _koreksi_screen(request,_koreksi_session(request),ident,payment,uuid4())
+
+
+@router.post(URL+'/{ident}/pembayaran/{payment}/koreksi')
+async def koreksi_submit(request: Request, ident: UUID, payment: UUID):
+    if not koreksi_item_gate.enabled():
+        raise HTTPException(404,'Tidak tersedia.')
+    if request.headers.get('content-type','').partition(';')[0].lower().strip()!='application/x-www-form-urlencoded':
+        raise HTTPException(415,'Format formulir tidak didukung.')
+    body=bytearray()
+    async for chunk in request.stream():
+        if len(body)+len(chunk)>4096:
+            raise HTTPException(413,'Permintaan terlalu besar.')
+        body.extend(chunk)
+    try:
+        pairs=parse_qsl(body.decode('ascii'),strict_parsing=True,keep_blank_values=True,max_num_fields=5,errors='strict')
+        data=dict(pairs)
+        if len(pairs)!=5 or set(data)!={'csrf','company','request_key','tanggal','alasan'}:
+            raise ValueError
+        key,company=UUID(data['request_key']),UUID(data['company'])
+    except (ValueError,UnicodeError):
+        raise HTTPException(422,'Formulir koreksi tidak valid.') from None
+    from starlette.concurrency import run_in_threadpool
+    return await run_in_threadpool(_save_koreksi,request,ident,payment,key,company,data)
+
+
+def _save_koreksi(request,ident,payment,key,company,data):
+    session=_koreksi_session(request)
+    if not data['csrf'].isascii():
+        raise HTTPException(403,'Permintaan tidak sah.')
+    web._csrf(request,session,data['csrf'])
+    web._check_company(session,company)
+    try:
+        day=date.fromisoformat(data['tanggal'])
+        if '\x00' in data['alasan'] or len(data['alasan'])>420:
+            raise ValueError
+        with web._principal(session) as conn:
+            conn.execute('SELECT lajur.balik_pembayaran_item_biaya(%s,%s,%s,%s,%s)',
+                         (ident,payment,key,day,data['alasan'])).fetchone()
+    except (ValueError,psycopg.errors.InvalidParameterValue,psycopg.errors.RaiseException,psycopg.errors.TooManyRows):
+        response=_koreksi_screen(request,session,ident,payment,key,data,
+           'Koreksi tidak dicatat. Periksa tanggal, periode, status pembayaran dan akun asal.')
+        response.status_code=409
         return response
     return RedirectResponse(f'{URL}/{ident}',status_code=303)
