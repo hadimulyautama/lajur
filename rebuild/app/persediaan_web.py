@@ -50,7 +50,7 @@ def session_for(request):
 
 def header(tab,owner=None):
     tabs=''.join('<a href="/persediaan/'+slug+'"'+(' aria-current="page"' if slug==tab else '')+'>'+label+'</a>'
-                 for slug,label in (('gudang','Gudang'),('barang','Barang Persediaan'),('saldo-awal','Saldo Awal'),('kartu-stok','Kartu Stok')))
+                 for slug,label in (('gudang','Gudang'),('barang','Barang Persediaan'),('saldo-awal','Saldo Awal'),('transfer','Transfer Gudang'),('kartu-stok','Kartu Stok')))
     owner_text=text(owner) if owner else 'sesuai perusahaan aktif yang tercantum di atas'
     return (STYLES+'<div class="inventory"><p class="owner">Pemilik persediaan: <strong>'+owner_text+'</strong></p>'
             '<div class="inventory-tabs" role="navigation" aria-label="Bagian persediaan">'+tabs+'</div>'

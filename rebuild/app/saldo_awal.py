@@ -184,19 +184,26 @@ def reconciliation(conn,cutoff):
 
 def card(conn,cutoff,warehouse=None,product=None,page=1):
     # The caller holds one read-only RR snapshot for rows, balances and controls.
+    physical=conn.execute("SELECT to_regclass('lajur.transfer_stok') IS NOT NULL").fetchone()==(True,)
+    order="tanggal,kelas_urutan,CASE WHEN kelas_urutan=0 THEN urutan_efektif::bigint ELSE ordinal_fisik END" if physical else 'tanggal,urutan_efektif'
+    listing="tanggal DESC,kelas_urutan DESC,CASE WHEN kelas_urutan=0 THEN urutan_efektif::bigint ELSE ordinal_fisik END DESC,produk_id,gudang_id" if physical else 'tanggal DESC,nomor DESC,urutan_efektif DESC,produk_id'
+    link="CASE WHEN kelas_urutan=1 THEN akar_id ELSE dokumen_id END" if physical else 'dokumen_id'
     summary=conn.execute('''SELECT e.gudang_id,g.kode,g.nama,e.produk_id,p.sku,p.nama,p.dasar,sum(e.perubahan_jumlah),sum(e.perubahan_nilai)
       FROM lajur.peristiwa_stok e JOIN lajur.gudang g ON(g.perusahaan_id,g.id)=(e.perusahaan_id,e.gudang_id)
       JOIN lajur.produk p ON(p.perusahaan_id,p.id)=(e.perusahaan_id,e.produk_id)
       WHERE e.tanggal<=%s AND(%s::uuid IS NULL OR e.gudang_id=%s) AND(%s::uuid IS NULL OR e.produk_id=%s)
       GROUP BY e.gudang_id,g.kode,g.nama,e.produk_id,p.sku,p.nama,p.dasar ORDER BY lower(g.nama),lower(p.nama),e.gudang_id,e.produk_id
       LIMIT 201''',(cutoff,warehouse,warehouse,product,product)).fetchall()
-    events=conn.execute('''WITH e AS(SELECT *,sum(perubahan_jumlah) OVER(PARTITION BY gudang_id,produk_id ORDER BY tanggal,urutan_efektif ROWS UNBOUNDED PRECEDING) saldo_jumlah,
-      sum(perubahan_nilai) OVER(PARTITION BY gudang_id,produk_id ORDER BY tanggal,urutan_efektif ROWS UNBOUNDED PRECEDING) saldo_nilai
+    events=conn.execute(f'''WITH e AS(SELECT *,sum(perubahan_jumlah) OVER(PARTITION BY gudang_id,produk_id ORDER BY {order} ROWS UNBOUNDED PRECEDING) saldo_jumlah,
+      sum(perubahan_nilai) OVER(PARTITION BY gudang_id,produk_id ORDER BY {order} ROWS UNBOUNDED PRECEDING) saldo_nilai
       FROM lajur.peristiwa_stok WHERE tanggal<=%s AND(%s::uuid IS NULL OR gudang_id=%s) AND(%s::uuid IS NULL OR produk_id=%s))
-      SELECT tanggal,nomor,versi,jenis,dokumen_id,jurnal_id,perubahan_jumlah,perubahan_nilai,saldo_jumlah,saldo_nilai,snapshot,gudang_snapshot
-      FROM e ORDER BY tanggal DESC,nomor DESC,urutan_efektif DESC,produk_id LIMIT 51 OFFSET %s''',
+      SELECT tanggal,nomor,versi,jenis,{link},jurnal_id,perubahan_jumlah,perubahan_nilai,saldo_jumlah,saldo_nilai,snapshot,gudang_snapshot
+      FROM e ORDER BY {listing} LIMIT 51 OFFSET %s''',
       (cutoff,warehouse,warehouse,product,product,(page-1)*50)).fetchall()
-    mismatch=conn.execute('''WITH s AS(SELECT jurnal_id,akun_persediaan akun,sum(perubahan_nilai) nilai FROM lajur.peristiwa_stok WHERE tanggal<=%s GROUP BY jurnal_id,akun_persediaan),
+    mismatch=conn.execute('''WITH s AS(SELECT jurnal_id,akun_persediaan akun,sum(perubahan_nilai) nilai FROM lajur.peristiwa_stok WHERE tanggal<=%s AND jenis IN('awal','balik','ganti') GROUP BY jurnal_id,akun_persediaan),
       g AS(SELECT b.jurnal_id,b.akun,sum(b.debit::numeric-b.kredit::numeric) nilai FROM lajur.baris_jurnal b GROUP BY b.jurnal_id,b.akun)
       SELECT count(*) FROM s LEFT JOIN g ON(g.jurnal_id,g.akun)=(s.jurnal_id,s.akun) WHERE s.nilai IS DISTINCT FROM g.nilai''',(cutoff,)).fetchone()[0]
+    if physical:
+        from .transfer import integrity
+        mismatch+=integrity(conn,cutoff)
     return summary,events,reconciliation(conn,cutoff),mismatch
