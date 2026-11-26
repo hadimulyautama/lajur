@@ -145,6 +145,9 @@ STYLE='''<style>.invoice-correction{min-width:0}.invoice-correction h2,.invoice-
 
 from .faktur_koreksi_client import SCRIPT
 
+# Grid items must shrink before long catalogue captions can wrap on narrow screens.
+STYLE+='<style>.invoice-correction{overflow-wrap:anywhere}.invoice-layout>div,.invoice-layout>aside{min-width:0}.invoice-review{min-width:0;overflow-wrap:anywhere}.invoice-correction input,.invoice-correction select{min-width:0}</style>'
+
 
 def unavailable(ident,message):
     return '<p role="alert">'+base.txt(message)+'</p><a href="/penjualan/'+str(ident)+'">Kembali ke faktur dan versi terbaru</a>'
