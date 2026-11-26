@@ -9,7 +9,7 @@ import psycopg
 from fastapi import APIRouter,HTTPException,Request
 from fastapi.responses import JSONResponse,RedirectResponse
 from starlette.concurrency import run_in_threadpool
-from . import faktur_jasa,kas_bank,web,penerimaan_koreksi_gate as gate,faktur_jasa_web as base
+from . import faktur_jasa,faktur_koreksi,kas_bank,web,penerimaan_koreksi_gate as gate,faktur_jasa_web as base
 from .jurnal import nilai_minor
 from .tampilan_tanggal import tanggal_tampil,waktu_tampil
 
@@ -31,6 +31,7 @@ def plan(conn,invoice,receipt):
     snap,fp=conn.execute("""SELECT s,encode(sha256(convert_to(s::text,'UTF8')),'hex')
       FROM(SELECT lajur.snapshot_koreksi_penerimaan(%s,%s) s) q""",(invoice,receipt)).fetchone()
     row=faktur_jasa.execute(conn,faktur_jasa.DETAIL,(invoice,)).fetchone()
+    if row:row=(row[0],faktur_koreksi.label(conn,row),*row[2:])
     paid=sum(x['jumlah'] for x in snap['peristiwa'])
     accounts=[(code,name) for code,name,kind in conn.execute(kas_bank.PILIHAN).fetchall()
               if kind=='aset' and code!=snap['piutang']]

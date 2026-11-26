@@ -1,5 +1,5 @@
 """Browser workflow for non-stock sales invoices and receipts."""
-from .tampilan_tanggal import tanggal_tampil
+from .tampilan_tanggal import tanggal_tampil,waktu_tampil
 from datetime import date
 from html import escape
 import os
@@ -13,7 +13,7 @@ from starlette.concurrency import run_in_threadpool
 from psycopg import errors
 from psycopg.types.json import Jsonb
 
-from . import biaya_terutang, faktur_jasa, faktur_jasa_duplikat as copy_invoice, kas_bank, web
+from . import biaya_terutang, faktur_jasa, faktur_koreksi, faktur_koreksi_gate, faktur_jasa_duplikat as copy_invoice, kas_bank, web
 from .jurnal import nilai_minor
 from .faktur_jasa_preview import estimate, PratinjauFakturTidakValid
 from .produk_web import navigate
@@ -206,8 +206,9 @@ def daftar(request: Request, q: str='', page: int=1):
            +input_('q','Cari nomor atau pelanggan',q,'search',' maxlength="100"')+'<button>Cari</button></form>')
     def load():
         with web._principal(active,read_snapshot=True) as conn:
+            relation=faktur_koreksi_gate.relation(conn)
             rows=conn.execute("""SELECT f.id,f.nomor,coalesce(f.nama_pelanggan,c.nama),f.tanggal,f.jatuh_tempo,
-                f.jurnal_id IS NOT NULL,f.total FROM lajur.faktur_jasa f JOIN lajur.kontak c
+                f.jurnal_id IS NOT NULL,f.total FROM """+relation+""" f JOIN lajur.kontak c
                 ON (c.perusahaan_id,c.id)=(f.perusahaan_id,f.pelanggan_id)
                 WHERE strpos(lower(f.nomor),lower(%s))>0 OR strpos(lower(coalesce(f.nama_pelanggan,c.nama)),lower(%s))>0
                 ORDER BY f.tanggal DESC,f.id LIMIT 101 OFFSET %s""",(q,q,(page-1)*100)).fetchall()
@@ -232,7 +233,8 @@ def duplicate(request: Request, ident: UUID):
                 return f'<p role="alert">Faktur sumber tidak tersedia di perusahaan aktif.</p><a href="{URL}">Kembali ke Penjualan</a>'
             values=copy_invoice.values(source,biaya_terutang.hari_ini())
             options=choices(conn,values)
-        return editor(request,active,target,0,key,values,options,source=ident,source_number=source[1])
+            source_number=faktur_koreksi.label(conn,source)
+        return editor(request,active,target,0,key,values,options,source=ident,source_number=source_number)
     return web._stream_page('Duplikat Faktur Jasa',active,request,load,
         editor(request,active,target,0,key,draft_default(),source=ident))
 
@@ -274,6 +276,9 @@ def piutang(request: Request, sampai: str='', page: int=1):
 def posted_html(conn,request,active,row,key,values=None,problem=''):
     values=values or {}
     ident,no,cid,name,day,due,ref,draft,items,revision,journal,total,balance=row
+    meta=faktur_koreksi.info(conn,ident)
+    if meta:no=meta['number']
+    historical=bool(meta and meta['successor'])
     details=''.join(f'<li>{txt(x["nama"])} · {txt(x["qty"])} {txt(x["satuan"])} · {kas_bank.rupiah(x["nilai"])}'
                     + (f' (sebelum PPN {kas_bank.rupiah(x["neto"])}, PPN {kas_bank.rupiah(x["ppn"])})' if x.get('data_ppn') else '')
                     +'</li>' for x in items)
@@ -292,12 +297,29 @@ def posted_html(conn,request,active,row,key,values=None,problem=''):
           +input_('tanggal','Tanggal penerimaan',values.get('tanggal',biaya_terutang.hari_ini().isoformat()),'date')
           +selection('rekening','Rekening penerimaan',accounts,values.get('rekening',''))
           +input_('jumlah','Jumlah diterima (Rp)',values.get('jumlah',''),'text',' inputmode="decimal"')
-          +'<button>Catat penerimaan</button></form></section>') if balance>0 else ''
+          +'<button>Catat penerimaan</button></form></section>') if balance>0 and not historical else ''
     state='Lunas' if balance==0 else 'Belum dibayar' if balance==total else 'Dibayar sebagian'
+    if historical:state='Versi historis · tidak aktif'
+    version_panel=''
+    if meta:
+        trail=faktur_koreksi.history(conn,meta['root'])
+        version_panel='<p>Versi '+str(meta['version'])+'</p>'
+        if historical:
+            version_panel+='<p role="status">Versi ini sudah dikoreksi. Saldo aktif ada pada <a href="/penjualan/'+str(meta['latest'])+'">versi terbaru</a>. Rincian dan jurnal di bawah adalah bukti versi ini.</p>'
+        corrected=request.query_params.get('faktur_dikoreksi','')
+        if any(str(x[0])==corrected and x[1]==ident for x in trail):version_panel+='<p role="status">Koreksi faktur disimpan.</p>'
+        if trail:
+            version_panel+='<details class="invoice-summary"><summary>Riwayat perubahan faktur</summary><ul>'+''.join(
+              '<li>Versi '+str(v)+' · '+waktu_tampil(when)+' · '+txt(note or 'Tanpa catatan')
+              +' · <a href="/penjualan/'+str(old)+'">Faktur sebelumnya</a> · <a href="/penjualan/'+str(new)+'">Faktur pengganti</a>'
+              +' · <a href="/jurnal/'+str(oj)+'">Jurnal asal</a> · <a href="/jurnal/'+str(reverse)+'">Pembalik</a> · <a href="/jurnal/'+str(nj)+'">Jurnal pengganti</a>'
+              +'<details><summary>Identitas fisik versi</summary><p>'+txt(ono)+' → '+txt(nno)+'</p></details></li>'
+              for old,new,reverse,v,when,note,oj,nj,ono,nno in trail[:100])+'</ul></details>'
+    actions=copy_invoice.actions(ident,correction=bool(meta and not meta['reason']),reason=meta['reason'] if meta else '')
     return (f'<p><a href="{URL}">Kembali ke Penjualan</a></p><section class="panel invoice-summary"><h2>{txt(no)}</h2>'
-            f'<p><strong>{state}</strong></p>'+copy_invoice.actions(ident)+
+            f'<p><strong>{state}</strong></p>'+version_panel+actions+
             f'<p>{txt(name)} · {tanggal_tampil(day)} · Jatuh tempo {tanggal_tampil(due)}</p>'
-            f'<p>Total {kas_bank.rupiah(total)} · <strong>Sisa {kas_bank.rupiah(balance)}</strong></p>'+tax_panel+
+            f'<p>Total versi {kas_bank.rupiah(total)}'+(' · <strong>Sisa '+kas_bank.rupiah(balance)+'</strong>' if not historical else '')+'</p>'+tax_panel+
             f'<p><a href="/jurnal/{journal}">Lihat jurnal faktur</a></p><ul>{details}</ul></section>'+form+
             '<section class="panel" id="riwayat-penerimaan"><h2>Riwayat penerimaan</h2>'+history+'</section>')
 
@@ -366,7 +388,7 @@ def confirm(request: Request, ident: UUID):
     return web._page('Periksa faktur tersimpan',body,active)
 
 
-async def data(request):
+async def data(request,*,max_fields=211):
     if request.headers.get('content-type','').partition(';')[0].strip().lower()!='application/x-www-form-urlencoded':
         raise HTTPException(415,'Format formulir tidak didukung.')
     raw=bytearray()
@@ -375,7 +397,7 @@ async def data(request):
             raise HTTPException(413,'Formulir terlalu besar.')
         raw.extend(chunk)
     try:
-        pairs=parse_qsl(raw.decode('ascii'),keep_blank_values=True,strict_parsing=True,errors='strict',max_num_fields=211)
+        pairs=parse_qsl(raw.decode('ascii'),keep_blank_values=True,strict_parsing=True,errors='strict',max_num_fields=max_fields)
         form=dict(pairs)
         if len(form)!=len(pairs) or not CONF<=set(form):
             raise ValueError
@@ -444,7 +466,7 @@ def _write(request,ident,form):
         with web._principal(active,read_snapshot=True) as conn:
             row=faktur_jasa.execute(conn,faktur_jasa.DETAIL,(source,)).fetchone()
             if row is None:raise HTTPException(404,'Faktur sumber tidak tersedia di perusahaan aktif.')
-            source_number=row[1]
+            source_number=faktur_koreksi.label(conn,row)
     try:
         values=parse_editor(form)
     except ValueError:
@@ -490,10 +512,19 @@ def _write(request,ident,form):
     return page
 
 
-@router.post(URL+'/{ident}/{task}')
 async def commit(request: Request, ident: UUID, task: str):
     form=await data(request)
     return await run_in_threadpool(_commit,request,ident,task,form)
+
+
+@router.post(URL+'/{ident}/posting')
+async def post_stored(request: Request, ident: UUID):
+    return await commit(request,ident,'posting')
+
+
+@router.post(URL+'/{ident}/terima')
+async def receive_stored(request: Request, ident: UUID):
+    return await commit(request,ident,'terima')
 
 
 def _commit(request,ident,task,form):

@@ -72,6 +72,7 @@ class CopyContract(unittest.TestCase):
         with patch.object(ui,'_auth',return_value=(active,0,uuid4())), \
              patch.object(ui.web,'_principal',side_effect=lambda *a,**k:nullcontext(conn)), \
              patch.object(ui.faktur_jasa,'execute',return_value=Mock(fetchone=lambda:row)), \
+             patch.object(ui.faktur_koreksi.gate,'installed',return_value=False), \
              patch.object(ui,'choices',return_value=([],[],[])),patch.object(ui,'ppn_enabled',return_value=False), \
              patch.object(ui.web,'_company_hidden',return_value=''), \
              patch.object(ui.web,'_page',side_effect=lambda title,body,active:HTMLResponse(body)):
