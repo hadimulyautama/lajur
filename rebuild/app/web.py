@@ -93,6 +93,8 @@ def _page(title, content, session):
     contact_nav = '<a href="/kontak">Kontak</a>' if kontak_enabled() else ''
     from .produk import enabled as produk_enabled
     product_nav = '<a href="/produk">Produk dan Satuan</a>' if produk_enabled() else ''
+    from .persediaan_gate import enabled as persediaan_enabled
+    inventory_nav = '<a href="/persediaan">Persediaan</a>' if persediaan_enabled() else ''
     from .pajak import enabled as pajak_enabled
     tax_nav = '<a href="/pajak">Katalog PPN</a>' if pajak_enabled() else ''
     from . import faktur_jasa_web
@@ -124,7 +126,7 @@ def _page(title, content, session):
         '@media(max-width:760px){.app{display:block}nav{padding:18px 18px 12px;display:flex;flex-direction:row;align-items:center;flex-wrap:wrap;gap:4px}.brand{padding:0 10px 0 0}.nav-title{display:none}nav a,nav .unavailable{padding:8px;font-size:13px}'
         '.topbar{padding:15px 20px}.badge{margin-left:0}main{padding:28px 18px 50px}.panel{padding:19px}.form-grid{display:block}h1{font-size:26px}}'
         '</style></head><body><div class="app"><nav aria-label="Navigasi utama"><div class="brand">Lajur</div><span class="nav-title">Pembukuan</span>'
-        '<a href="/draf">Draf Jurnal</a>'+sales_nav+expense_nav+ledger_nav+contact_nav+product_nav+tax_nav+'</nav>'+NAVIGATION_SCRIPT+'<div class="workspace"><header class="topbar"><span class="company">'+company_name+'</span>'+switch+
+        '<a href="/draf">Draf Jurnal</a>'+sales_nav+expense_nav+ledger_nav+contact_nav+product_nav+inventory_nav+tax_nav+'</nav>'+NAVIGATION_SCRIPT+'<div class="workspace"><header class="topbar"><span class="company">'+company_name+'</span>'+switch+
         '<a href="/keluar">Keluar</a><span class="badge">Data contoh</span></header><main><h1>'+escape(title)+'</h1>'+content+'</main></div></div>'+TABLE_SCRIPT+'</body></html>',
         headers={'Cache-Control':'no-store','X-Content-Type-Options':'nosniff','Referrer-Policy':'same-origin'})
 
