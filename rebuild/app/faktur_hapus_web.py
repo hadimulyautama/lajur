@@ -137,6 +137,8 @@ def process(request,ident,form):
             if not gate.ready(conn):raise HTTPException(503,'Hapus faktur belum siap.')
             result=conn.execute('SELECT lajur.hapus_faktur_jasa(%s,%s,%s,%s)',(ident,key,form['fingerprint'],form['catatan'])).fetchone()[0]
         return RedirectResponse('/penjualan?faktur_dihapus='+str(result),status_code=303)
+    except psycopg.errors.NoDataFound:
+        raise HTTPException(403,'Hak akses berubah. Faktur tidak dihapus; buka kembali perusahaan yang berwenang.') from None
     except(psycopg.errors.InvalidParameterValue,psycopg.errors.CheckViolation):
         status,message=422,'Faktur belum dihapus. Periksa catatan maksimal 240 karakter tanpa karakter kontrol.'
     except(psycopg.errors.TooManyRows,psycopg.errors.UniqueViolation,psycopg.errors.RaiseException,psycopg.errors.DeadlockDetected,psycopg.errors.SerializationFailure,psycopg.errors.LockNotAvailable):

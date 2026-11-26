@@ -8,6 +8,7 @@ from uuid import uuid4
 from unittest.mock import Mock,patch
 import sys,unittest
 sys.path.insert(0,str(Path(__file__).resolve().parents[1]))
+import psycopg
 from fastapi import FastAPI,HTTPException
 from fastapi.testclient import TestClient
 from fastapi.responses import JSONResponse
@@ -40,6 +41,17 @@ class DeleteContract(unittest.TestCase):
         with patch.object(remove.base,'_auth',return_value=(active,1,key)),patch.object(remove.gate,'enabled',return_value=True),patch.object(remove,'signature',return_value='c'*64),patch.object(remove.web,'_principal',return_value=nullcontext(conn)):
             with self.assertRaises(HTTPException) as error:remove.process(SimpleNamespace(),ident,fields)
         self.assertEqual(error.exception.status_code,409);conn.execute.assert_not_called()
+
+    def test_context_revoked_between_access_check_and_writer_is_403_without_retry_or_detail_leak(self):
+        active=(uuid4(),uuid4(),b'session');ident,key=uuid4(),uuid4();conn=Mock()
+        fields=dict(csrf='x',company=str(active[1]),key=str(key),rev='1',aksi='hapus',fingerprint='a'*64,tinjauan='b'*64,catatan='Catatan operator')
+        conn.execute.side_effect=psycopg.errors.NoDataFound('Synthetic revoked context')
+        with patch.object(remove.base,'_auth',return_value=(active,1,key)),patch.object(remove.gate,'enabled',return_value=True), \
+             patch.object(remove.gate,'ready',return_value=True),patch.object(remove,'signature',return_value='b'*64), \
+             patch.object(remove,'fresh'),patch.object(remove.web,'_principal',return_value=nullcontext(conn)),patch.object(remove,'plan') as recovery:
+            with self.assertRaises(HTTPException) as error:remove.process(SimpleNamespace(),ident,fields)
+        self.assertEqual(error.exception.status_code,403);self.assertIn('Hak akses berubah',error.exception.detail)
+        self.assertEqual(conn.execute.call_count,1);recovery.assert_not_called()
 
     def test_blocked_confirmation_has_reason_and_retained_escaped_note_without_delete_form(self):
         ident=uuid4();row=(ident,'FJ-SYN',uuid4(),'Pelanggan',date(2026,7,1),date(2026,7,31),'',[],[],1,uuid4(),111000000,111000000)
