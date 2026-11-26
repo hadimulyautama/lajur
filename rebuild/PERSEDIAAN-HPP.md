@@ -81,8 +81,13 @@ CI penuh hanya atas perintah eksplisit untuk run itu. Gunakan tes sintetis terar
 | UX alur |ux_inventory — selesai tugas operator/form/state/keyboard |
 | UI visual |ui_inventory — penugasan spec visual, belum klaim piksel/runtime |
 | QA independen |qa_inventory_plan — selesai matriks P0/P1, seluruh runtime belum diuji |
-| Frontend/backend reviewer |belum ditugaskan pada source0020 yang memang belum ada |
-| Technology stack/pajak/AppSec/SRE |belum ditugaskan ulang pada irisan stok; tidak mengklaim aktif |
-| Koordinasi/implementasi |root — pemilik tunggal, tidak ada subagenScrum baru yang diklaim aktif |
+| Frontend developer |belum ditugaskan; menunggu kontrak domain dan spec UI |
+| Backend developer/reviewer |belum ditugaskan pada source0020 yang memang belum ada; root tetap pemilik implementasi |
+| Technology stack |belum ditugaskan ulang; tidak ada perubahan stack/dependensi |
+| Pajak |belum ditugaskan ulang; saldo awal v1 tidak menghitung PPN |
+| AppSec defensif |belum ditugaskan; menunggu source untuk review izin dan input |
+| SRE |belum ditugaskan pada stok; gerbang rilis0020 belum dijalankan |
+| Scrum/koordinasi |belum ada subagenScrum terpisah; root menjalankan koordinasi |
+| Pemilik implementasi/rilis |root — satu pemilik integrasi, tanpa writer yang saling menimpa |
 
 Peran terpisah tersebut merupakan penugasan baru yang benar-benar berjalan; bukan perpindahan instance/panel lama. Berikutnya implementasi setelah Mac yang sama kembali dapat diakses, kemudian review source dan QA runtime independen. Tidak ada layanan/stockcode/migrasi0020 yang sudah diterapkan dari dokumen ini.
