@@ -4,7 +4,7 @@ import psycopg
 from fastapi import FastAPI
 from fastapi.exceptions import RequestValidationError
 from starlette.exceptions import HTTPException as StarletteHTTPException
-from . import persediaan_gate, faktur_hapus_gate,faktur_koreksi_gate,penerimaan_koreksi_gate, pemulihan_web, dokumen_biaya_koreksi_gate, dokumen_biaya_hapus_gate
+from . import saldo_awal_gate, persediaan_gate, faktur_hapus_gate,faktur_koreksi_gate,penerimaan_koreksi_gate, pemulihan_web, dokumen_biaya_koreksi_gate, dokumen_biaya_hapus_gate
 from fastapi.responses import PlainTextResponse, RedirectResponse
 from . import biaya_terutang, dokumen_biaya_gate, faktur_jasa_web, kontak, koreksi_item_gate, pajak, produk
 from .biaya_terutang_web import router as biaya_terutang_router
@@ -24,6 +24,8 @@ app.include_router(kontak_router)
 app.include_router(produk_router)
 from .persediaan_web import router as persediaan_router
 app.include_router(persediaan_router)
+from .saldo_awal_web import router as saldo_awal_router
+app.include_router(saldo_awal_router)
 app.include_router(pajak_router)
 app.include_router(biaya_terutang_router)
 if dokumen_biaya_gate.enabled():
@@ -103,6 +105,8 @@ def health():
                     raise ValueError('Modul Biaya Terutang belum siap.')
             if pajak.enabled() and not pajak.ready(connection):
                 raise ValueError('Migrasi katalog PPN belum siap.')
+            if (saldo_awal_gate.configured() or saldo_awal_gate.installed(connection)) and not saldo_awal_gate.ready(connection):
+                raise ValueError('Reader saldo awal/kartu stok belum siap.')
             if (persediaan_gate.configured() or persediaan_gate.installed(connection)) and (
                     not persediaan_gate.ready(connection) or (persediaan_gate.configured() and not persediaan_gate.enabled())):
                 raise ValueError('Gudang dan profil persediaan belum siap.')

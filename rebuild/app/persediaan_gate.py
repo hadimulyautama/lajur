@@ -38,7 +38,7 @@ def ready(conn):
  AND NOT EXISTS(SELECT FROM tabs t CROSS JOIN LATERAL aclexplode(coalesce(t.relacl,acldefault('r',t.relowner)))a WHERE a.grantee<>t.relowner
  AND(a.grantee NOT IN('lajur_pilot_a'::regrole,'lajur_pilot_b'::regrole) OR a.privilege_type<>'SELECT' OR a.is_grantable))
  AND(SELECT count(*)=3 AND bool_and(proowner='lajur_pilot_owner'::regrole AND prosecdef=definer
- AND proconfig=ARRAY['search_path=pg_catalog'] AND md5(prosrc)=hash) FROM funcs)
+ AND proconfig=CASE WHEN proname='jaga_jenis_persediaan' AND to_regprocedure('lajur.jaga_pemetaan_stok()') IS NOT NULL THEN ARRAY['search_path=pg_catalog','lajur.saldo_awal_reader_required=1'] ELSE ARRAY['search_path=pg_catalog'] END AND md5(prosrc)=hash) FROM funcs)
  AND(SELECT count(*)=9 AND bool_and(has_function_privilege(r.oid,f.oid,'EXECUTE')=(f.definer AND r.rolname<>'lajur_pilot_identity')
  AND NOT has_function_privilege(r.oid,f.oid,'EXECUTE WITH GRANT OPTION')) FROM roles r CROSS JOIN funcs f)
  AND NOT EXISTS(SELECT FROM funcs f CROSS JOIN LATERAL aclexplode(coalesce(f.proacl,acldefault('f',f.proowner)))a WHERE a.grantee<>f.proowner
@@ -67,7 +67,8 @@ def ready(conn):
  AND ARRAY(SELECT a.attname::text FROM unnest(c.conkey) WITH ORDINALITY k(num,pos) JOIN pg_attribute a ON a.attrelid=c.conrelid AND a.attnum=k.num ORDER BY k.pos)=e.cols)
  AND(SELECT count(*)=2 FROM pg_trigger t WHERE t.tgrelid IN(to_regclass('lajur.audit_gudang'),to_regclass('lajur.audit_profil_persediaan')) AND NOT t.tgisinternal
  AND t.tgname='audit_tetap' AND t.tgtype=58 AND t.tgenabled IN('O','A') AND t.tgfoid=to_regprocedure('lajur.larang_ubah_buku()'))
- AND(SELECT count(*)=2 FROM pg_trigger t WHERE t.tgrelid IN(SELECT oid FROM tabs) AND NOT t.tgisinternal)
+ AND(SELECT count(*)=CASE WHEN to_regprocedure('lajur.jaga_pemetaan_stok()') IS NULL THEN 2 ELSE 3 END FROM pg_trigger t WHERE t.tgrelid IN(SELECT oid FROM tabs) AND NOT t.tgisinternal)
+ AND(to_regprocedure('lajur.jaga_pemetaan_stok()') IS NULL OR EXISTS(SELECT FROM pg_trigger t WHERE t.tgrelid=to_regclass('lajur.profil_persediaan') AND t.tgname='pemetaan_stok_tetap' AND NOT t.tgisinternal AND t.tgtype=19 AND t.tgenabled IN('O','A') AND t.tgfoid=to_regprocedure('lajur.jaga_pemetaan_stok()') AND t.tgattr::text='4 5'))
  AND(SELECT count(*)=1 FROM pg_trigger t WHERE t.tgrelid=to_regclass('lajur.produk') AND t.tgname='jenis_persediaan_tetap' AND NOT t.tgisinternal
  AND t.tgtype=19 AND t.tgenabled IN('O','A') AND t.tgfoid=to_regprocedure('lajur.jaga_jenis_persediaan()')
  AND t.tgattr::text=(SELECT attnum::text FROM pg_attribute WHERE attrelid=t.tgrelid AND attname='jenis'))

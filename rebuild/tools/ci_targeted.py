@@ -10,6 +10,7 @@ import subprocess
 import sys
 
 RULES=(
+    (('rebuild/app/saldo_awal*.py','rebuild/migrations/*saldo_awal*.sql','rebuild/tools/migrasi_saldo_awal.py','rebuild/tests/test_saldo_awal.py'),('test_saldo_awal.py','test_persediaan.py','test_produk*.py')),
     (('rebuild/app/persediaan*.py','rebuild/migrations/*persediaan.sql','rebuild/tools/migrasi_gudang_profil.py','rebuild/tests/test_persediaan.py'),('test_persediaan.py','test_produk*.py')),
     (('rebuild/app/faktur_jasa*.py','rebuild/app/faktur_koreksi*.py','rebuild/app/faktur_hapus*.py','rebuild/tests/*faktur*.py','rebuild/migrations/*faktur*.sql'),('test_faktur_preview.py','test_faktur_duplikat.py','test_faktur_koreksi.py','test_faktur_hapus.py')),
     (('rebuild/app/dokumen_biaya*.py','rebuild/tests/*dokumen_biaya*.py','rebuild/tests/biaya_review_pg.py'),('test_dokumen_biaya*.py','test_biaya_review_stream.py','test_biaya_langsung.py','test_biaya_duplikat.py')),

@@ -50,11 +50,11 @@ def session_for(request):
 
 def header(tab,owner=None):
     tabs=''.join('<a href="/persediaan/'+slug+'"'+(' aria-current="page"' if slug==tab else '')+'>'+label+'</a>'
-                 for slug,label in (('gudang','Gudang'),('barang','Barang Persediaan')))
+                 for slug,label in (('gudang','Gudang'),('barang','Barang Persediaan'),('saldo-awal','Saldo Awal'),('kartu-stok','Kartu Stok')))
     owner_text=text(owner) if owner else 'sesuai perusahaan aktif yang tercantum di atas'
     return (STYLES+'<div class="inventory"><p class="owner">Pemilik persediaan: <strong>'+owner_text+'</strong></p>'
             '<div class="inventory-tabs" role="navigation" aria-label="Bagian persediaan">'+tabs+'</div>'
-            '<p class="notice">Tahap ini menyiapkan gudang dan barang milik perusahaan. Saldo stok dan nilai persediaan belum diaktifkan.</p></div>')
+            '<p class="notice">Persediaan hanya untuk barang milik perusahaan aktif. Lokasi fisik tidak menentukan kepemilikan; barang pelanggan jasa giling tidak termasuk.</p></div>')
 
 
 def badge(active):return '<span class="flag'+('' if active else ' archived')+'">'+('Aktif' if active else 'Diarsipkan')+'</span>'
@@ -146,11 +146,12 @@ def editor(tab,session,csrf,ident,revision,values,goods=(),accounts=(),*,loading
             if not goods and not loading:fields+='<p>Belum ada barang aktif yang dapat dipilih. Tambahkan barang melalui Produk dan Satuan, atau ubah pencarian.</p>'
         for key,label,category in (('akun_persediaan','Akun persediaan (aset)','aset'),('akun_hpp','Akun HPP (beban)','beban')):
             listid=key+'-'+suffix
-            fields+='<div>'+field(key,label,values,'maxlength="40" required list="'+listid+'"')
+            fields+='<div>'+field(key,label,values,'maxlength="40" required list="'+listid+'"'+(' readonly' if values.get('mapping_locked') else ''))
             fields+=datalist(listid,[(code,name+(' · Diarsipkan' if not active else '')) for code,name,kind,active in accounts if kind==category or code==values.get(key)])
             selected=next((name+(' · Diarsipkan' if not active else '') for code,name,_,active in accounts if code==values.get(key)),None)
             fields+='<p class="note" data-account-name="'+key+'">'+('Terakhir dimuat: '+text(values[key])+' · '+text(selected)+'. Nama kode baru perlu diperiksa.' if selected else 'Pilih kode akun; nama akan ditampilkan jika tersedia.')+'</p>'
             fields+='</div>'
+        if values.get('mapping_locked'):fields+='<p class="notice">'+domain.MAPPING_MESSAGE+'. Status profil tetap dapat diubah. Isian yang gagal belum disimpan; buka versi terbaru untuk melihat pemetaan tersimpan.</p>'
         fields+=status
         help_text='Hanya barang milik perusahaan. Barang pelanggan untuk jasa giling tidak termasuk. Menyimpan profil belum menambah stok atau saldo persediaan.'
     error_html=('<div class="error" role="alert" tabindex="-1" id="inventory-error">'+text(error)+'</div>'
@@ -190,6 +191,7 @@ def stored(conn,tab,ident):
         if not row:return None
         values=dict(zip(('sku_display','akun_persediaan','akun_hpp','aktif','nama','dasar','produk_aktif','mapping_valid'),row[1:],strict=True))
         values['produk_id']=str(ident)
+        values['mapping_locked']=domain.profile_has_history(conn,ident)
     values['aktif']='1' if values['aktif'] else '0'
     return row[0],values
 
@@ -257,8 +259,10 @@ def save(tab,request,data,ident=None):
         error='Data sudah diubah. Isian Anda belum disimpan. Bandingkan dengan versi terbaru sebelum menyimpan.';status=409
     except psycopg.errors.UniqueViolation:
         error='Kode gudang sudah digunakan dalam perusahaan ini. Pilih kode lain.';status=409
-    except (psycopg.errors.CheckViolation,psycopg.errors.InvalidParameterValue,psycopg.errors.ForeignKeyViolation):
-        error=('Periksa kode, nama dan lokasi fisik gudang.' if tab=='gudang' else 'Pilih Barang aktif dan akun aset/debit serta HPP beban/debit yang aktif, dapat diposting, dan milik perusahaan ini.')
+    except (psycopg.errors.CheckViolation,psycopg.errors.InvalidParameterValue,psycopg.errors.ForeignKeyViolation) as exc:
+        if exc.diag.message_primary==domain.MAPPING_MESSAGE:
+            error=domain.MAPPING_MESSAGE+'. Isian belum disimpan. Buka versi terbaru.';status=409
+        else:error=('Periksa kode, nama dan lokasi fisik gudang.' if tab=='gudang' else 'Pilih Barang aktif dan akun aset/debit serta HPP beban/debit yang aktif, dapat diposting, dan milik perusahaan ini.')
     except (psycopg.errors.ActiveSqlTransaction,psycopg.errors.ReadOnlySqlTransaction):
         error='Penyimpanan sementara belum tersedia. Isian tetap di bawah; periksa detail, lalu buka kembali formulir setelah pemeliharaan selesai.'
         status=503;uncertain=True
@@ -274,7 +278,7 @@ def save(tab,request,data,ident=None):
                 # Product descriptors are display-only; submitted values/revision stay intact.
                 current=stored(conn,tab,ident) if ident and revision else None
                 if current and tab=='barang':
-                    values.update({k:current[1][k] for k in ('sku_display','nama','dasar','produk_aktif','mapping_valid')})
+                    values.update({k:current[1][k] for k in ('sku_display','nama','dasar','produk_aktif','mapping_valid','mapping_locked')})
         except (psycopg.OperationalError,psycopg.InterfaceError):
             pass
         body=header(tab)+editor(tab,session,values['csrf'],ident,revision,values,goods,accounts,error=error,uncertain=uncertain)

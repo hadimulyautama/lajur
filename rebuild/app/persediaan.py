@@ -5,6 +5,7 @@ from .produk import KODE_AKUN
 
 WAREHOUSE_FIELDS=('kode','nama','lokasi_fisik','catatan','aktif')
 PROFILE_FIELDS=('produk_id','akun_persediaan','akun_hpp','aktif')
+MAPPING_MESSAGE='Akun persediaan dan HPP terkunci karena barang sudah memiliki histori stok'
 TYPE_MESSAGE='Barang ini sudah memiliki profil persediaan. Jenisnya harus tetap Barang.'
 
 
@@ -54,6 +55,11 @@ def profile_exists(conn,ident):
     if conn.execute("SELECT to_regclass('lajur.profil_persediaan') IS NOT NULL").fetchone()!=(True,):
         return False
     return conn.execute('SELECT EXISTS(SELECT FROM lajur.profil_persediaan WHERE produk_id=%s)',(ident,)).fetchone()==(True,)
+
+
+def profile_has_history(conn,ident):
+    if conn.execute("SELECT to_regclass('lajur.akar_saldo_awal_stok') IS NOT NULL").fetchone()!=(True,):return False
+    return conn.execute('SELECT EXISTS(SELECT FROM lajur.akar_saldo_awal_stok WHERE produk_id=%s)',(ident,)).fetchone()==(True,)
 
 
 # Exact selected codes are included even after archival; suggestions never silently

@@ -81,7 +81,7 @@ class StreamingContract(unittest.IsolatedAsyncioTestCase):
                 response=ui.form_page(tab,req,new=True)
                 first=await anext(response.body_iterator)
                 self.assertFalse(calls);self.assertIn('<fieldset disabled',first)
-                self.assertIn('Batal',first);self.assertIn('Saldo stok dan nilai persediaan belum diaktifkan',first)
+                self.assertIn('Batal',first);self.assertIn('Persediaan hanya untuk barang milik perusahaan aktif',first)
                 second=await anext(response.body_iterator)
                 self.assertIn('Simpan',second)
                 self.assertNotIn('Data belum dapat ditampilkan',second)

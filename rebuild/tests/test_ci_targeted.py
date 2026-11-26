@@ -49,6 +49,13 @@ class CIPolicy(unittest.TestCase):
         self.assertEqual(selected['full_ci'],'NOT RUN')
         self.assertTrue(selected['integration_review_needed'])
 
+    def test_stock_sql_selects_bounded_units_without_integration_fallback(self):
+        selected=policy.plan(['rebuild/migrations/0023_saldo_awal_stok.sql'],ROOT)
+        self.assertIn('rebuild/tests/test_saldo_awal.py',selected['tests'])
+        self.assertIn('rebuild/tests/test_persediaan.py',selected['tests'])
+        self.assertTrue(all('_pg' not in name for name in selected['tests']))
+        self.assertEqual(selected['full_ci'],'NOT RUN')
+
     def test_sql_only_change_requires_manual_coverage_without_running_it(self):
         selected=policy.plan(['rebuild/migrations/0099_future.sql'],ROOT)
         self.assertEqual(selected['tests'],['rebuild/tests/test_ci_targeted.py'])
