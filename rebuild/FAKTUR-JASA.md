@@ -1,18 +1,26 @@
 # Faktur Jasa dan Piutang
 
-Faktur Jasa dan PPN Jual sudah tayang sejak PR13–14 untuk jasa nonstok yang telah diberikan, dalam rupiah. Barang, persediaan, pengakuan HPP, pelaporan pajak, koreksi faktur/retur, uang muka, proforma, termin, dan penggabungan dokumen tidak termasuk. Tidak memindahkan dana di bank. Jangan memakai data pembukuan sungguhan.
+Faktur Jasa dan PPN Jual sudah tayang sejak PR13–14 untuk jasa nonstok yang telah diberikan, dalam rupiah. Barang, persediaan, pengakuan HPP, pelaporan pajak, retur, uang muka, proforma, termin, dan penggabungan dokumen tidak termasuk. Tidak memindahkan dana di bank. Jangan memakai data pembukuan sungguhan.
 
 - Faktur memakai nomor terpisah dan unik per perusahaan, tanggal, jatuh tempo dan referensi, pelanggan aktif, serta satu atau lebih jasa aktif yang dijual.
 - Simpan draf tanpa dampak ke saldo. Posting mengunci snapshot SKU, satuan, akun, harga dan nama saat dipakai. Jika versi jasa berubah sebelum posting, tinjau ulang draf. Jasa tidak menulis stok atau HPP.
 - Posting satu jurnal: debit Piutang Usaha, kredit pendapatan. Terima pembayaran dengan jurnal terpisah: debit rekening kas/bank, kredit akun piutang asal. Jumlah penerimaan tidak boleh melebihi sisa. Tanggal, akun, hak perusahaan, periode dan kunci idempotensi diperiksa di server.
 - Uji dua jam jasa contoh × Rp500.000. Sebelum penerimaan piutang Rp1.000.000, setelah Rp400.000 masuk saldo Rp600.000; umur piutang dihitung dari jatuh tempo. Rekonsiliasi mengenali jurnal yang bersumber dari modul ini saja.
-- Koreksi satu penerimaan sudah tayangPR21 dan Duplikat faktur PR22. Berikutnya Koreksi/Hapus faktur; persediaan/HPP ditunda sampai gap aksi faktur prioritas ditangani. DP dan termin terpisah dari ringkasan tagihan serta Faktur Pajak gabungan.
+- Koreksi satu penerimaan sudah tayangPR21 dan Duplikat faktur PR22. Koreksi faktur tanpa penerimaan tayangPR23/schema0020. Berikutnya Hapus faktur serta perluasan koreksi berpenerimaan; persediaan/HPP ditunda sampai gap aksi faktur prioritas ditangani. DP dan termin terpisah dari ringkasan tagihan serta Faktur Pajak gabungan.
+
+## Koreksi faktur terbit tanpa penerimaan (live PR23, schema0020)
+
+Penjualan → nomor faktur → **Koreksi faktur** membuka satu formulir dengan pelanggan, jasa/jumlah/harga, PPN, referensi dan jatuh tempo. Setelah diubah, dampak sebelum/sesudah terlihat inline; **Simpan koreksi** sekali. Tanggal transaksi tetap tanggal asal dalam periode terbuka, jatuh tempo DD-MM-YYYY. Batal tidak menyimpan. TanpaJavaScript, Periksa dampak tetap pada formulir yang sama.
+
+Jurnal/faktur asal tetap utuh. Pembalik eksak dan pengganti tertaut dibukukan atomik, nomor logis tetap, daftar/piutang menampilkan satu versi aktif; audit menghubungkan semua versi. Perubahan master diperiksa ulang sebelum posting. Sumber sebagian/lunas/pernah menerima tetap diblok dengan alasan dan tautan ke riwayat; koreksi satu penerimaan adalah aksi berbeda. Hapus faktur dan perubahan tanggal belum tersedia.
+
+Rilis `7639d73`, deployment `a4c9ced1-f028-434b-ace8-195d31498a89` SUCCESS. QA independen390/1366,49unit lokal, targeted45774379339, fresh/restore sintetis dan backup/restore/migrasi Beta lulus. Browser hosted detail→Koreksi→Batal baca-saja PASS; businessPOST hosted/fullCI belum diuji. Recovery sesudah20 hanyareader20/flag0 atau fix-forward; jangan kembali ke reader≤19. Bukti dan batas rinci CI-TERTUNDA.md; kontrak KOREKSI-FAKTUR-JASA.md. RilisPR22/21 di bawah merupakan riwayat; aturan recovery terbaru ini mengalahkan rollbackreader19 pada catatan lama.
 
 ## Duplikat Faktur Jasa (live PR22)
 
 Penjualan → nomor faktur → **Duplikat faktur** membuka formulir baru berisi pelanggan dan isian jasa/harga/jumlah/instruksi PPN. Pada draf tersimpan, nama aksi **Duplikat versi tersimpan** memperjelas bahwa perubahan yang belum disimpan tidak ikut. Tanggal/jatuh tempo memakai hari ini WIB, referensi kosong. UUID/kunci baru, revisi0; nomor baru hanya diambil saat Simpan draf. Pembayaran, saldo, jurnal dan snapshot final sumber tidak disalin. Batal kembali ke detail tanpa write. Sumber tetap utuh. Master dan pajak tetap divalidasi ulang oleh writer normal ketika transaksi baru disimpan/diposting.
 
-Detail menunjukkan Belum dibayar/Dibayar sebagian/Lunas, Duplikat dan tautan Riwayat penerimaan dekat nomor. **Koreksi penerimaan** mengubah satu pembayaran; **Koreksi faktur** dan **Hapus faktur** belum tersedia dan tidak ditampilkan sebagai aksi aktif palsu. Bila belum ada penerimaan atau koreksi dijeda, alasannya tertulis. Saat PPN dijeda, instruksi pajak dipertahankan dan Simpan ditahan; perubahan flag sesudah form dibuka merender409 dengan isian tetap.
+Detail menunjukkan Belum dibayar/Dibayar sebagian/Lunas, Duplikat dan tautan Riwayat penerimaan dekat nomor. **Koreksi penerimaan** mengubah satu pembayaran; **Koreksi faktur** tersedia untuk versi terbit terkini tanpa rawpenerimaan pada rantai, periode asal terbuka. **Hapus faktur** belum tersedia dan tidak ditampilkan sebagai aksi aktif palsu. Bila belum ada penerimaan atau koreksi dijeda, alasannya tertulis. Saat PPN dijeda, instruksi pajak dipertahankan dan Simpan ditahan; perubahan flag sesudah form dibuka merender409 dengan isian tetap.
 
 Rilis `1d739040eb8b7f0a8890bb8fa7295d55a9ea9f1f`, deployment`aeca61e5-d488-49fc-8e02-3af327ccfb3e` SUCCESS, schema0019 tetap. QA independen390/1366 dan guard sintetis PASS, targeted45758466929 SUCCESS, runtimeSHA/hash dan HTTPS cocok. Browser hosted sesudahlogin membuktikan detail→Duplikat→form belum disimpan→Batal, hanyaGET. Simpan/posting hosted, posting salinan sintetis baru dan sumberdraf/lunas/periode terkunci secara terpisah dalam browser belum diuji. Inputtanggalnative masih mengikuti locale. CI penuh NOTRUN; bukti rinci CI-TERTUNDA.md. Tidak ada migrasi atau backupDB baru pada irisan form/render ini; rollback aplikasi tetapreader19/c89.
 

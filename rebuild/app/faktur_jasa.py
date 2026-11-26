@@ -1,6 +1,6 @@
 """Faktur jasa dan piutang historis. Writer menghitung ulang dari katalog tenant di PostgreSQL."""
 from datetime import date
-from . import penerimaan_koreksi_gate
+from . import penerimaan_koreksi_gate, faktur_koreksi_gate
 
 CTE = """
 WITH batas AS (SELECT %s::date AS t),
@@ -45,9 +45,27 @@ DETAIL = """
   WHERE f.id=%s
 """
 
+# Controls enumerate every original, mirror and successor on its own AR account.
+SALES_GL20="""WITH batas AS(SELECT %s::date AS t),events AS(
+ SELECT e.perusahaan_id,e.jurnal_id,e.akun_piutang AS akun,e.nilai FROM lajur.peristiwa_faktur_jasa e
+ WHERE e.tanggal<=(SELECT t FROM batas)
+ UNION ALL
+ SELECT r.perusahaan_id,r.jurnal_id,f.akun_piutang,-r.jumlah FROM lajur.peristiwa_penerimaan_jasa r
+ JOIN lajur.faktur_jasa f ON(f.perusahaan_id,f.id)=(r.perusahaan_id,r.faktur_id)
+ WHERE r.tanggal<=(SELECT t FROM batas)
+),ledger AS(
+ SELECT e.perusahaan_id,e.jurnal_id,e.akun,e.nilai,coalesce(sum(b.debit-b.kredit),0) AS buku
+ FROM events e LEFT JOIN lajur.baris_jurnal b ON(b.perusahaan_id,b.jurnal_id,b.akun)=(e.perusahaan_id,e.jurnal_id,e.akun)
+ GROUP BY e.perusahaan_id,e.jurnal_id,e.akun,e.nilai
+) SELECT akun,sum(nilai),sum(buku),sum(buku)-sum(nilai) FROM ledger GROUP BY akun ORDER BY akun"""
+
 
 def execute(conn,sql,params):
     """All balances use signed receipt events, independently of the write switch."""
+    relation=faktur_koreksi_gate.relation(conn)
+    if relation!='lajur.faktur_jasa':
+        if sql==SALES_GL:sql=SALES_GL20
+        elif sql.startswith(CTE):sql=sql.replace('FROM lajur.faktur_jasa f JOIN lajur.jurnal','FROM '+relation+' f JOIN lajur.jurnal',1)
     return conn.execute(sql.replace('lajur.terima_faktur_jasa',penerimaan_koreksi_gate.events(conn)),params)
 
 

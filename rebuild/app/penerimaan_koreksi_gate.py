@@ -16,7 +16,7 @@ def installed(conn):
 
 
 def ready(conn):
-    return conn.execute("""WITH roles AS (SELECT oid,rolname FROM pg_roles WHERE rolname IN ('lajur_pilot_a','lajur_pilot_b','lajur_pilot_identity')),
+    receipt=conn.execute("""WITH roles AS (SELECT oid,rolname FROM pg_roles WHERE rolname IN ('lajur_pilot_a','lajur_pilot_b','lajur_pilot_identity')),
  tabs AS (SELECT * FROM pg_class WHERE oid IN(to_regclass('lajur.koreksi_penerimaan_jasa'),to_regclass('lajur.reservasi_koreksi_penerimaan'))),
  vw AS (SELECT * FROM pg_class WHERE oid=to_regclass('lajur.peristiwa_penerimaan_jasa')),
  priv AS (SELECT * FROM pg_proc WHERE oid IN(to_regprocedure('lajur.kunci_anak_koreksi_penerimaan(uuid,text)'),to_regprocedure('lajur.cek_kunci_koreksi_penerimaan(uuid,uuid[])'),to_regprocedure('lajur.jaga_koreksi_penerimaan()'))),
@@ -30,7 +30,9 @@ def ready(conn):
   WHERE a.grantee<>t.relowner AND(a.grantee NOT IN('lajur_pilot_a'::regrole,'lajur_pilot_b'::regrole) OR a.privilege_type<>'SELECT' OR a.is_grantable))
  AND (SELECT count(*)=3 AND bool_and(proowner='lajur_pilot_owner'::regrole AND NOT prosecdef AND proconfig=ARRAY['search_path=pg_catalog']) FROM priv)
  AND NOT EXISTS(SELECT FROM priv p CROSS JOIN LATERAL aclexplode(coalesce(p.proacl,acldefault('f',p.proowner))) a WHERE a.grantee<>p.proowner)
- AND (SELECT count(*)=3 AND bool_and(proowner='lajur_pilot_owner'::regrole AND prosecdef AND proconfig=ARRAY['search_path=pg_catalog']) FROM pub)
+ AND (SELECT count(*)=3 AND bool_and(proowner='lajur_pilot_owner'::regrole AND prosecdef AND proconfig=
+  CASE WHEN proname='terima_faktur_jasa' AND to_regclass('lajur.koreksi_faktur_jasa') IS NOT NULL
+  THEN ARRAY['search_path=pg_catalog','lajur.faktur_reader_required=1'] ELSE ARRAY['search_path=pg_catalog'] END) FROM pub)
  AND (SELECT count(*)=9 AND bool_and(has_function_privilege(r.oid,p.oid,'EXECUTE')=(r.rolname<>'lajur_pilot_identity') AND NOT has_function_privilege(r.oid,p.oid,'EXECUTE WITH GRANT OPTION')) FROM roles r CROSS JOIN pub p)
  AND NOT EXISTS(SELECT FROM pub p CROSS JOIN LATERAL aclexplode(coalesce(p.proacl,acldefault('f',p.proowner))) a
   WHERE a.grantee<>p.proowner AND(a.grantee NOT IN('lajur_pilot_a'::regrole,'lajur_pilot_b'::regrole) OR a.privilege_type<>'EXECUTE' OR a.is_grantable))
@@ -41,6 +43,9 @@ def ready(conn):
  AND (SELECT strpos(prosrc,'lajur.peristiwa_penerimaan_jasa')>0 FROM pg_proc WHERE oid=to_regprocedure('lajur.terima_faktur_jasa(uuid,uuid,date,text,bigint)'))
  AND (SELECT proconfig=ARRAY['search_path=pg_catalog','lajur.penerimaan_reader_required=1'] FROM pg_proc WHERE oid=to_regprocedure('lajur.kunci_biaya_terutang(uuid,uuid)'))
  """).fetchone()==(True,)
+    if not receipt:return False
+    from . import faktur_koreksi_gate
+    return not faktur_koreksi_gate.installed(conn) or faktur_koreksi_gate.ready(conn)
 
 
 def events(conn):

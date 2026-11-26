@@ -4,7 +4,7 @@ import psycopg
 from fastapi import FastAPI
 from fastapi.exceptions import RequestValidationError
 from starlette.exceptions import HTTPException as StarletteHTTPException
-from . import penerimaan_koreksi_gate, pemulihan_web, dokumen_biaya_koreksi_gate, dokumen_biaya_hapus_gate
+from . import faktur_koreksi_gate,penerimaan_koreksi_gate, pemulihan_web, dokumen_biaya_koreksi_gate, dokumen_biaya_hapus_gate
 from fastapi.responses import PlainTextResponse, RedirectResponse
 from . import biaya_terutang, dokumen_biaya_gate, faktur_jasa_web, kontak, koreksi_item_gate, pajak, produk
 from .biaya_terutang_web import router as biaya_terutang_router
@@ -35,6 +35,8 @@ if faktur_jasa_web.enabled():
     app.include_router(faktur_jasa_web.router)
     from .penerimaan_koreksi_web import router as penerimaan_koreksi_router
     app.include_router(penerimaan_koreksi_router)
+    from .faktur_koreksi_web import router as faktur_koreksi_router
+    app.include_router(faktur_koreksi_router)
 
 
 @app.middleware('http')
@@ -68,6 +70,9 @@ def health():
         with psycopg.connect(host=config.host, dbname=config.nama, user=config.pengguna,
                              password=config.sandi, sslmode='verify-full', sslrootcert=config.ca,
                              connect_timeout=3) as connection:
+            if (faktur_koreksi_gate.enabled() or faktur_koreksi_gate.installed(connection)) and (
+                    not faktur_jasa_web.enabled() or not faktur_koreksi_gate.ready(connection)):
+                raise ValueError('Koreksi faktur belum siap.')
             if (penerimaan_koreksi_gate.enabled() or penerimaan_koreksi_gate.installed(connection)) and (
                     not faktur_jasa_web.enabled() or not penerimaan_koreksi_gate.ready(connection)):
                 raise ValueError('Koreksi penerimaan belum siap.')
