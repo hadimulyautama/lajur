@@ -5,6 +5,7 @@ html.nav-modal-open{overscroll-behavior:none}
 .sidebar .brand{flex:none;font-size:22px;font-weight:750;letter-spacing:-.04em;padding:0 12px 20px}
 #main-navigation{display:flex;flex-direction:column;gap:8px;min-height:0;overflow-y:auto;overscroll-behavior-y:contain;padding:6px;scrollbar-gutter:stable}
 .sidebar #main-navigation{flex:1}
+#main-navigation>*{flex:none}
 #main-navigation .nav-title{font-size:11px;text-transform:uppercase;letter-spacing:.12em;color:#b8d1c3;margin:8px 12px 4px}
 #main-navigation a,#main-navigation .unavailable{display:flex;align-items:center;min-height:44px;border-radius:9px;padding:10px 12px;color:#ecf5ee;text-decoration:none;overflow-wrap:anywhere}
 #main-navigation a:hover,#main-navigation a:focus-visible,#main-navigation a[aria-current=page]{background:#285746}
@@ -32,7 +33,8 @@ html.nav-modal-open{overscroll-behavior:none}
  .nav-enhanced .topbar{position:sticky;top:0;z-index:20}
  .topbar .company{min-width:0;overflow-wrap:anywhere}
  .skip-link{left:12px}
- #main-content{scroll-margin-top:100vh;scroll-margin-top:100dvh}
+ #main-content{scroll-margin-top:12px}
+ .nav-enhanced #main-content{scroll-margin-top:100vh;scroll-margin-top:100dvh}
 }
 '''
 
@@ -52,7 +54,7 @@ NAVIGATION_SCRIPT=r'''<script>(()=>{
  if(!aside||!dialog||!drawer||!button||!closeButton||typeof dialog.showModal!=='function')return;
  const mobile=matchMedia('(max-width:760px)');
  let locked=null,backdropDown=false,enhancementDisabled=false;
- const bodyProperties=['position','top','left','right','width','overflow','padding-right'];
+ const bodyProperties=['position','top','left','right','width'];
  const focus=element=>{if(element?.isConnected)element.focus({preventScroll:true});};
  function reveal(element){
   if(!element)return;
@@ -61,15 +63,18 @@ NAVIGATION_SCRIPT=r'''<script>(()=>{
   else if(item.bottom>box.bottom-6)nav.scrollTop+=item.bottom-box.bottom+6;
  }
  function lock(){
-  const body=document.body,x=scrollX,y=scrollY,width=document.documentElement.clientWidth;
-  locked={x,y,properties:bodyProperties.map(name=>[name,body.style.getPropertyValue(name),body.style.getPropertyPriority(name)])};
-  body.style.position='fixed';body.style.top=-y+'px';body.style.left=-x+'px';body.style.right='auto';
-  body.style.width=width+'px';document.documentElement.classList.add('nav-modal-open');
+  const body=document.body,x=scrollX,y=scrollY,box=body.getBoundingClientRect(),style=getComputedStyle(body);
+  locked={x,y,hadStyle:body.hasAttribute('style'),properties:bodyProperties.map(name=>[name,body.style.getPropertyValue(name),body.style.getPropertyPriority(name)])};
+  // Keep the actual visual box, including an existing relative offset/margin.
+  body.style.position='fixed';body.style.top=(box.top-(parseFloat(style.marginTop)||0))+'px';
+  body.style.left=(box.left-(parseFloat(style.marginLeft)||0))+'px';body.style.right='auto';
+  body.style.width=box.width+'px';document.documentElement.classList.add('nav-modal-open');
  }
  function finish(returnFocus){
   const previous=locked;locked=null;backdropDown=false;document.documentElement.classList.remove('nav-modal-open');button.setAttribute('aria-expanded','false');
   if(previous){
    for(const[name,value,priority]of previous.properties){if(value)document.body.style.setProperty(name,value,priority);else document.body.style.removeProperty(name);}
+   if(!previous.hadStyle&&!document.body.style.length)document.body.removeAttribute('style');
    scrollTo(previous.x,previous.y);
   }
   if(returnFocus&&mobile.matches)focus(button);
@@ -87,23 +92,26 @@ NAVIGATION_SCRIPT=r'''<script>(()=>{
    const destination=active||links[0]||closeButton;focus(destination);reveal(destination);
   }catch(error){
    enhancementDisabled=true;close(false);aside.append(nav);document.documentElement.classList.remove('nav-enhanced');button.hidden=true;
+   const destination=active||links[0];if(destination)destination.focus();
   }
  }
  function sync(){
   if(enhancementDisabled){close(false);if(nav.parentElement!==aside)aside.append(nav);return;}
-  const hadFocus=nav.contains(document.activeElement)||dialog.contains(document.activeElement);
+  const hadFocus=nav.contains(document.activeElement)||dialog.contains(document.activeElement)||document.activeElement===button;
   const wasOpen=dialog.open||!!locked;
   if(mobile.matches){
    if(nav.parentElement!==drawer)drawer.append(nav);
    if(hadFocus&&!dialog.open)focus(button);
   }else{
+   const moving=nav.parentElement!==aside;
+   if(!moving&&!wasOpen)return;
    close(false);
-   if(nav.parentElement!==aside)aside.append(nav);
+   if(moving)aside.append(nav);
    if(hadFocus||wasOpen){focus(active||links[0]);reveal(active||links[0]);}
    else reveal(active);
   }
  }
- button.hidden=false;document.documentElement.classList.add('nav-enhanced');sync();
+ button.hidden=false;document.documentElement.classList.add('nav-enhanced');sync();if(!mobile.matches)reveal(active);
  button.addEventListener('click',open);closeButton.addEventListener('click',()=>close());
  dialog.addEventListener('cancel',event=>{event.preventDefault();close();});
  dialog.addEventListener('close',()=>{if(!dialog.open&&locked)finish(true);});
