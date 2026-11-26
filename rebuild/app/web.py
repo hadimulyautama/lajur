@@ -1,5 +1,6 @@
 """Pilot staff login and nonposting drafts, backed only by PostgreSQL."""
 from .tampilan_tanggal import tanggal_tampil
+from .sidebar import NAVIGATION_SCRIPT, SIDEBAR_STYLE
 from datetime import date, datetime, timedelta, timezone
 import hashlib
 import hmac
@@ -31,16 +32,6 @@ TABLE_SCRIPT = """<script>(()=>{
   update();let pending=false;
   addEventListener('resize',()=>{if(!pending){pending=true;requestAnimationFrame(()=>{pending=false;update();});}});
   document.addEventListener('toggle',update,true);
-})();</script>"""
-
-NAVIGATION_SCRIPT = """<script>(()=>{
-  let path=location.pathname;
-  if(path.startsWith('/biaya-terutang')||path==='/kas-bank/biaya')path='/biaya';
-  if(path.startsWith('/jurnal/'))path='/buku-besar';
-  const links=[...document.querySelectorAll('nav a[href]')];
-  const active=links.filter(a=>path===a.getAttribute('href')||path.startsWith(a.getAttribute('href')+'/'))
-    .sort((a,b)=>b.getAttribute('href').length-a.getAttribute('href').length)[0];
-  if(active)active.setAttribute('aria-current','page');
 })();</script>"""
 
 _DUMMY = 'pbkdf2_sha256$310000$00000000000000000000000000000000$0000000000000000000000000000000000000000000000000000000000000000'
@@ -106,11 +97,7 @@ def _page(title, content, session):
         '<style>'
         '*{box-sizing:border-box}body{margin:0;color:#1b3027;background:#f5f7f4;font:15px/1.55 Inter,-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif}'
         '.app{min-height:100vh;display:grid;grid-template-columns:240px minmax(0,1fr)}'
-        'nav{background:#173c30;color:#fff;padding:28px 18px;display:flex;flex-direction:column;gap:8px}'
-        '.brand{font-size:22px;font-weight:750;letter-spacing:-.04em;padding:0 12px 24px}'
-        '.nav-title{font-size:11px;text-transform:uppercase;letter-spacing:.12em;color:#b8d1c3;margin:16px 12px 4px}'
-        'nav a,nav .unavailable{display:block;border-radius:9px;padding:10px 12px;color:#ecf5ee;text-decoration:none}'
-        'nav a:hover,nav a:focus-visible,nav a[aria-current=page]{background:#285746}nav a[aria-current=page]{box-shadow:inset 3px 0 #b8d9c5;font-weight:750}.unavailable{opacity:.75;font-size:13px}'
+        '.unavailable{opacity:.75;font-size:13px}'
         '.table-hint{font-size:13px;color:#526457;margin:8px 0}.table-hint[hidden]{display:none}.workspace{min-width:0}.topbar{background:#fff;border-bottom:1px solid #e0e9e1;padding:19px 36px;display:flex;align-items:center;gap:14px;flex-wrap:wrap}'
         '.company{font-weight:700;color:#213d31}.switch{font-size:13px;color:#245b44;text-decoration:underline}'
         '.badge{margin-left:auto;border-radius:999px;padding:4px 10px;background:#edf5ed;color:#315e43;font-size:12px;font-weight:650}'
@@ -123,11 +110,11 @@ def _page(title, content, session):
         'button,.action{display:inline-block;min-height:44px;padding:10px 16px;border:0;border-radius:9px;background:#1d5947;color:#fff;font:inherit;font-weight:700;text-decoration:none;cursor:pointer}'
         'button:disabled{opacity:.55;cursor:not-allowed}input:focus-visible,select:focus-visible,button:focus-visible,a:focus-visible{outline:3px solid #28754e;outline-offset:3px}'
         '.muted,.empty{color:#53665b}.state{padding:22px 0}.form-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:0 18px}.wide{grid-column:1/-1}'
-        '@media(max-width:760px){.app{display:block}nav{padding:18px 18px 12px;display:flex;flex-direction:row;align-items:center;flex-wrap:wrap;gap:4px}.brand{padding:0 10px 0 0}.nav-title{display:none}nav a,nav .unavailable{padding:8px;font-size:13px}'
+        '@media(max-width:760px){.app{display:block}'
         '.topbar{padding:15px 20px}.badge{margin-left:0}main{padding:28px 18px 50px}.panel{padding:19px}.form-grid{display:block}h1{font-size:26px}}'
-        '</style></head><body><div class="app"><nav aria-label="Navigasi utama"><div class="brand">Lajur</div><span class="nav-title">Pembukuan</span>'
-        '<a href="/draf">Draf Jurnal</a>'+sales_nav+expense_nav+ledger_nav+contact_nav+product_nav+inventory_nav+tax_nav+'</nav>'+NAVIGATION_SCRIPT+'<div class="workspace"><header class="topbar"><span class="company">'+company_name+'</span>'+switch+
-        '<a href="/keluar">Keluar</a><span class="badge">Data contoh</span></header><main><h1>'+escape(title)+'</h1>'+content+'</main></div></div>'+TABLE_SCRIPT+'</body></html>',
+        +SIDEBAR_STYLE+'</style></head><body><a class="skip-link" href="#main-content">Lewati menu, ke halaman</a><div class="app"><aside class="sidebar" id="sidebar-host"><div class="brand">Lajur</div><nav id="main-navigation" aria-label="Navigasi utama"><span class="nav-title">Pembukuan</span>'
+        '<a href="/draf">Draf Jurnal</a>'+sales_nav+expense_nav+ledger_nav+contact_nav+product_nav+inventory_nav+tax_nav+'</nav></aside><dialog class="navigation-dialog" id="navigation-dialog" aria-modal="true" aria-labelledby="navigation-title"><header class="drawer-header"><h2 id="navigation-title">Menu Lajur</h2><button type="button" id="menu-close">Tutup menu</button></header><div class="drawer-navigation" id="drawer-navigation"></div></dialog><div class="workspace"><header class="topbar"><button type="button" class="menu-toggle" id="menu-toggle" aria-haspopup="dialog" aria-controls="navigation-dialog" aria-expanded="false" hidden><span aria-hidden="true">☰</span>Menu</button><span class="company">'+company_name+'</span>'+switch+
+        '<a href="/keluar">Keluar</a><span class="badge">Data contoh</span></header>'+NAVIGATION_SCRIPT+'<main id="main-content" tabindex="-1"><h1>'+escape(title)+'</h1>'+content+'</main></div></div>'+TABLE_SCRIPT+'</body></html>',
         headers={'Cache-Control':'no-store','X-Content-Type-Options':'nosniff','Referrer-Policy':'same-origin'})
 
 
