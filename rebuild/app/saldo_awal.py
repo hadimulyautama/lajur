@@ -22,7 +22,7 @@ def today():return datetime.now(ZoneInfo('Asia/Jakarta')).date()
 def text_number(value):
     if value is None:return '—'
     raw=format(Decimal(str(value)),'f')
-    return raw.rstrip('0').rstrip('.') if '.' in raw else raw
+    return (raw.rstrip('0').rstrip('.') if '.' in raw else raw).replace('.',',')
 
 
 def money(value):

@@ -7,7 +7,15 @@ SCRIPT=r'''<script>(()=>{
  const defaults=JSON.parse(form.querySelector('[data-choices]')?.textContent||'{}');
  const node=(tag,text,attrs={})=>{const e=document.createElement(tag);if(text!==undefined)e.textContent=text;for(const[k,v]of Object.entries(attrs))e.setAttribute(k,v);return e;};
  const failure=(data,fallback)=>typeof data.error==='string'?data.error:typeof data.detail==='string'?data.detail:fallback;
+ const quantity=n=>String(n).replace('.',',');
  const money=n=>{let v=BigInt(String(n)),negative=v<0n;if(negative)v=-v;const whole=(v/100n).toString().replace(/\B(?=(\d{3})+(?!\d))/g,'.'),cent=(v%100n).toString().padStart(2,'0');return(negative?'−':'')+'Rp '+whole+(cent==='00'?'':','+cent);};
+ if(form.dataset.uncertain==='1'){
+  form.addEventListener('submit',event=>{
+   if(event.submitter?.dataset.retry===undefined){event.preventDefault();return;}
+   event.submitter.disabled=true;event.submitter.textContent='Memeriksa dan menyimpan isian yang sama…';
+  });
+  return;
+ }
  function invalidate(message='Lengkapi baris untuk menghitung dampak.'){
   ++sequence;controller?.abort();form.elements.namedItem('fingerprint').value='';save.disabled=true;
   impact.replaceChildren(node('p',message));
@@ -58,7 +66,8 @@ SCRIPT=r'''<script>(()=>{
   if(data.before){impact.append(node('p','Nilai sumber '+money(data.before.total)+' → pengganti '+money(snap.total)+'. Perubahan nilai '+money(BigInt(snap.total)-BigInt(data.before.total))+'. Jurnal sumber dibalik otomatis, lalu pengganti dicatat pada tanggal asal.'));}
   if(data.before?.equity)impact.append(node('p','Akun ekuitas sumber: '+data.before.equity.kode+' · '+data.before.equity.nama+' → pengganti: '+snap.ekuitas.kode+' · '+snap.ekuitas.nama));
   if(!data.before)impact.append(node('p','Menambah persediaan dan satu jurnal baru; tidak mengambil alih saldo GL atau impor lama.'));
-  for(const i of snap.item){const old=data.before?.items.find(x=>x.produk===i.produk);impact.append(node('p',i.sku+' · '+i.nama+': '+(old?old.jumlah_dasar+' → ':'')+i.jumlah_dasar+' '+i.dasar+'; nilai '+(old?money(old.nilai)+' → ':'')+money(i.nilai)));}
+  for(const i of snap.item){const old=data.before?.items.find(x=>x.produk===i.produk);impact.append(node('p',i.sku+' · '+i.nama+': '+(old?quantity(old.jumlah_dasar)+' → ':'')+quantity(i.jumlah_dasar)+' '+i.dasar+'; nilai '+(old?money(old.nilai)+' → ':'')+money(i.nilai)));}
+  impact.append(node('p','Total debit: '+money(snap.total),{class:'impact-total'}),node('p','Total kredit: '+money(snap.total),{class:'impact-total'}),node('p','Akun ekuitas: '+snap.ekuitas.kode+' · '+snap.ekuitas.nama));
   const table=node('table'),caption=node('caption',data.before?'Jurnal pengganti':'Jurnal saldo awal'),head=node('thead'),tr=node('tr');
   for(const label of ['Akun','Debit','Kredit'])tr.append(node('th',label,{scope:'col'}));head.append(tr);table.append(caption,head);
   const body=node('tbody');for(const line of data.lines){const r=node('tr');r.append(node('td',line.code+' · '+line.name),node('td',line.debit==='0'?'—':money(line.debit)),node('td',line.credit==='0'?'—':money(line.credit)));body.append(r);}table.append(body);

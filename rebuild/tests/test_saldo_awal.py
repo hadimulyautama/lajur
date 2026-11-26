@@ -1,5 +1,6 @@
 """Bounded opening contracts: exact inputs, authority and uncertain save recovery."""
 from contextlib import nullcontext
+from html.parser import HTMLParser
 from datetime import date
 from decimal import Decimal
 from pathlib import Path
@@ -63,7 +64,13 @@ class ExactInput(unittest.TestCase):
         self.assertEqual(domain.money(-500000),'−Rp 5.000')
         self.assertEqual(domain.money(10**25+1),'Rp 100.000.000.000.000.000.000.000,01')
         self.assertEqual(domain.text_number(Decimal('1E+2')),'100')
-        self.assertEqual(domain.text_number(Decimal('0.000001000')),'0.000001')
+        self.assertEqual(domain.text_number(Decimal('0.000001000')),'0,000001')
+
+    def test_quantity_display_uses_comma_without_changing_canonical_input(self):
+        self.assertEqual(domain.text_number('53.125'),'53,125')
+        self.assertEqual(domain.text_number('-0.000001'),'-0,000001')
+        self.assertEqual(domain.quantity('53,125'),'53.125')
+        self.assertEqual(domain.amount('53,12'),5312)
 
     def test_form_rejects_authority_duplicates_unknown_fields_and_unbalanced_columns(self):
         for extra in ([('company',str(C))],[('csrf','csrf')],[('akun_persediaan','9999')],[('nilai','1')]):
@@ -99,6 +106,24 @@ class AuthorityAndRecovery(unittest.TestCase):
             for raw in (str(K),str(P),'501250','2,005','a'*64):self.assertIn(raw,body)
             self.assertIn('data-uncertain="1"',body);self.assertIn('data-save disabled',body)
             self.assertIn('/status/'+str(K),body);self.assertEqual(response.headers['cache-control'],'no-store')
+
+    def test_uncertain_native_replay_has_only_original_successful_fields(self):
+        class SuccessfulInputs(HTMLParser):
+            def __init__(self):super().__init__();self.disabled=[];self.items=[]
+            def handle_starttag(self,tag,attrs):
+                attrs=dict(attrs)
+                if tag=='fieldset':self.disabled.append('disabled' in attrs)
+                if tag=='input' and attrs.get('name') and not any(self.disabled) and 'disabled' not in attrs:
+                    self.items.append((attrs['name'],attrs.get('value','')))
+            def handle_endtag(self,tag):
+                if tag=='fieldset':self.disabled.pop()
+        v=values();v['items'].append(dict(produk=str(D),satuan='pcs',jumlah='0,000001',nilai='0,01'))
+        with patch.object(ui.gate,'writable',return_value=True):body=ui.editor(D,v,uncertain=True,error='Hasil belum pasti.')
+        parser=SuccessfulInputs();parser.feed(body)
+        replay=domain.form_values(FormData(parser.items))
+        self.assertEqual(replay,v)
+        self.assertIn('data-retry>Coba simpan isian yang sama',body)
+        self.assertIn('data-uncertain="1"',body)
 
     def test_known_validation_failure_clears_stale_impact_and_keeps_other_input(self):
         with patch.object(ui,'session_for',return_value=SESSION),patch.object(web,'_csrf'),patch.object(ui.gate,'writable',return_value=True),patch.object(ui,'available',return_value=True),patch.object(web,'_principal',return_value=nullcontext(object())),patch.object(domain,'store',side_effect=domain.IsianTidakValid('Master berubah. Hitung lagi.')),patch.object(ui,'options_for',return_value={}),patch.object(web,'_page',return_value=HTMLResponse('placeholder')):
