@@ -110,7 +110,8 @@ NAVIGATION_SCRIPT=r'''<script>(()=>{
    if(!moving&&!wasOpen)return;
    close(false);
    if(moving)aside.append(nav);
-   if(hadFocus||wasOpen){focus(active||links[0]);reveal(active||links[0]);}
+   // WebKit must resolve the reparented navigation layout before it can focus.
+   if(hadFocus||wasOpen){reveal(active||links[0]);focus(active||links[0]);}
    else reveal(active);
   }
  }
