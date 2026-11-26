@@ -134,7 +134,8 @@ def editor(ident,values,options=None,original=None,*,loading=False,error='',snap
         +'<script type="application/json" data-choices>'+json_data({k:v.get('items',[]) for k,v in options.items()})+'</script>'
         +'<fieldset'+(' disabled' if loading else '')+'><h2>Informasi pembukaan</h2><div class="form-grid">'+controls+'</div><h2>Barang</h2>'
         '<div data-items>'+parts+'</div>'+template+'<section class="impact" data-impact aria-live="polite">'+impact(snap,original)+'</section>'
-        '<div class="actions"><button type="submit" name="aksi" value="hitung" data-preview>Hitung dampak</button>'
+        '<noscript><p>Pilih barang lalu tekan Hitung dampak untuk memuat satuan yang sesuai. Lengkapi satuan dan isian, hitung kembali, lalu Simpan. Langkah ini hanya membaca; belum membukukan.</p></noscript>'
+        '<div class="actions"><button type="submit" name="aksi" value="hitung" data-preview formnovalidate>Hitung dampak</button>'
         '<button type="submit" data-save'+('' if enabled else ' disabled')+'>'+('Simpan koreksi' if frozen else 'Simpan saldo awal')+'</button>'
         '<a href="'+text(BASE+'/'+str(values['asal']) if frozen else BASE)+'">Batal</a></div></fieldset></form>'+SCRIPT+'</section></div>')
     if uncertain:
@@ -291,6 +292,7 @@ def save(request:Request,ident:UUID,data=Depends(browser_form)):
         code,error,uncertain=503,str(exc.detail),True
     except (domain.IsianTidakValid,psycopg.Error) as exc:
         code,error,unused=problem(exc);uncertain=code==503
+    if error and not uncertain:values['fingerprint']=''
     if active and not uncertain:
         try:
             with web._principal(active,read_snapshot=True) as conn:

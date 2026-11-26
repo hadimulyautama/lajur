@@ -100,11 +100,28 @@ class AuthorityAndRecovery(unittest.TestCase):
             self.assertIn('data-uncertain="1"',body);self.assertIn('data-save disabled',body)
             self.assertIn('/status/'+str(K),body);self.assertEqual(response.headers['cache-control'],'no-store')
 
+    def test_known_validation_failure_clears_stale_impact_and_keeps_other_input(self):
+        with patch.object(ui,'session_for',return_value=SESSION),patch.object(web,'_csrf'),patch.object(ui.gate,'writable',return_value=True),patch.object(ui,'available',return_value=True),patch.object(web,'_principal',return_value=nullcontext(object())),patch.object(domain,'store',side_effect=domain.IsianTidakValid('Master berubah. Hitung lagi.')),patch.object(ui,'options_for',return_value={}),patch.object(web,'_page',return_value=HTMLResponse('placeholder')):
+            # Exercise editor through response_page without replacing its body.
+            with patch.object(ui,'response_page',side_effect=lambda title,body,active,status_code:HTMLResponse(body,status_code=status_code)):
+                response=ui.save(SimpleNamespace(),D,data())
+        body=response.body.decode();self.assertEqual(response.status_code,422)
+        self.assertIn('name="fingerprint" value=""',body);self.assertIn('data-save disabled',body)
+        self.assertIn('501250',body);self.assertIn(str(K),body)
+
     def test_repeated_submit_keeps_same_document_request_and_input(self):
         with patch.object(ui,'session_for',return_value=SESSION),patch.object(web,'_csrf'),patch.object(ui.gate,'writable',return_value=True),patch.object(ui,'available',return_value=True),patch.object(web,'_principal',return_value=nullcontext(object())),patch.object(domain,'store',return_value=D) as store:
             for _ in range(2):self.assertEqual(ui.save(SimpleNamespace(),D,data()).status_code,303)
         self.assertEqual(store.call_count,2)
         for call in store.call_args_list:self.assertEqual(call.args[1:],(D,domain.form_values(data())))
+
+    def test_readonly_calculation_can_load_units_without_browser_validation_blocking(self):
+        v=values();v['items'][0]['satuan']='';v['fingerprint']=''
+        options={'barang':{'items':[dict(value=str(P),label='P · Barang QA · kg',units=[dict(code='kg',label='kg')])]}}
+        with patch.object(ui.gate,'writable',return_value=True):body=ui.editor(D,v,options,error='Barang 1: Pilih satuan input.')
+        self.assertIn('data-preview formnovalidate',body)
+        self.assertIn('value="kg"',body);self.assertIn('2,005',body);self.assertIn('501250',body)
+        self.assertIn('data-save disabled',body)
 
     def test_invalid_source_cannot_inject_cancel_link_attributes(self):
         v=values();v['asal']='" onmouseover="alert(7)" data-x="'
