@@ -174,11 +174,13 @@ def history(conn,invoice,corrected=''):
       ORDER BY r.tanggal DESC,r.jurnal_id LIMIT 101""",(invoice,)).fetchall()
     current=''.join('<li>'+tanggal_tampil(day)+' · <strong>'+kas_bank.rupiah(amount)+'</strong> · '+base.txt(code+' · '+name)
       +(' · Versi '+str(version) if version else '')+'<br><small>Dicatat '+base.txt(waktu_tampil(when))+'</small><br><a href="/jurnal/'+str(j)+'">Jurnal penerimaan</a>'
-      +(' · <a href="'+path(invoice,j)+'">Koreksi</a>' if gate.enabled() else '')+'</li>' for j,day,amount,code,name,version,when in rows[:100])
+      +(' · <a href="'+path(invoice,j)+'">Koreksi penerimaan</a>' if gate.enabled() else '')+'</li>' for j,day,amount,code,name,version,when in rows[:100])
     edits=conn.execute("""SELECT asal_id,pembalik_id,pengganti_id,versi,waktu,payload->>'catatan' FROM lajur.koreksi_penerimaan_jasa
       WHERE faktur_id=%s ORDER BY waktu DESC,id LIMIT 101""",(invoice,)).fetchall()
     audit=''.join('<li>Versi '+str(version)+' · Dicatat '+base.txt(waktu_tampil(when))+' · '+base.txt(note or 'Tanpa catatan')
       +' · <a href="/jurnal/'+str(old)+'">Penerimaan asal</a> · <a href="/jurnal/'+str(rev)+'">Pembalik</a> · <a href="/jurnal/'+str(new)+'">Pengganti</a></li>' for old,rev,new,version,when,note in edits[:100])
-    return (STYLE+'<div class="receipt-history">'+notice+('<ul>'+current+'</ul>' if current else '<p>Belum ada penerimaan.</p>')
+    return (STYLE+'<div class="receipt-history">'+notice+('<ul>'+current+'</ul>' if current else
+      '<p>Belum ada penerimaan. Koreksi penerimaan tersedia setelah pembayaran dicatat; tindakan ini mengubah pembayaran, bukan rincian faktur.</p>')
+      +('<p>Koreksi penerimaan sedang dijeda. Riwayat dan saldo tetap dapat dibaca.</p>' if rows and not gate.enabled() else '')
       +('<p>Menampilkan 100 penerimaan terbaru. Saldo mencakup seluruh penerimaan.</p>' if len(rows)>100 else '')
       +('<details><summary>Jejak koreksi penerimaan</summary><ul>'+audit+'</ul>'+('<p>100 koreksi terbaru.</p>' if len(edits)>100 else '')+'</details>' if edits else '')+'</div>')
