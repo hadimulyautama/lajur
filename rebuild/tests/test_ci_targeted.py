@@ -56,6 +56,13 @@ class CIPolicy(unittest.TestCase):
         self.assertTrue(all('_pg' not in name for name in selected['tests']))
         self.assertEqual(selected['full_ci'],'NOT RUN')
 
+    def test_sidebar_change_selects_bounded_rendering_checks(self):
+        selected=policy.plan(['rebuild/app/sidebar.py'],ROOT)
+        self.assertIn('rebuild/tests/test_sidebar.py',selected['tests'])
+        self.assertIn('rebuild/tests/test_shell_stream.py',selected['tests'])
+        self.assertTrue(all('_pg' not in p for p in selected['tests']))
+        self.assertEqual(selected['full_ci'],'NOT RUN')
+
     def test_sql_only_change_requires_manual_coverage_without_running_it(self):
         selected=policy.plan(['rebuild/migrations/0099_future.sql'],ROOT)
         self.assertEqual(selected['tests'],['rebuild/tests/test_ci_targeted.py'])
