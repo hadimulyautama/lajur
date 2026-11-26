@@ -1,0 +1,134 @@
+# Fondasi persediaan per gudang dan HPP
+
+Status 26 November 2026: **irisan A sudah diuji dan tayang melalui PR25**. Dokumen kanonis diambil dari commit `3beece24e4bfc869821d79aca181bb20627d47ee`, lalu direkonsiliasi dengan aplikasi Beta `6acb4ab2808fddf095c482f55e6ea7a55bf95d71`, schema0021. Baseline lokal `fb84c12a9a70a532e98a3cb2ad1f06e040b568fc`; cabang `fitur/gudang-profil-persediaan-nov26`, worktree `lajur-gudang-profil-persediaan`. Worktree lama tidak diubah.
+
+Checkpoint rilis: aplikasi`6dcc4c539eb9737e7294593482fb6e90b49de48a`, deployment`6d15bb8c-b3ca-4704-b1fc-178fb655acac` SUCCESS, schema0022/19modul, flagpersediaan1.41unitlokal/targeted45795631832 serta QAindependenDB/restore/browser390/1366 lulus dengan bukti reuse perSHA di CI-TERTUNDA.md. Hosted hanya GETdaftar/formsiap/Batal,4tabelbaru0; belum Save/edit/arsip. Backup/pemulihan internal dan migrasi sekali lulus, mode tulis pulih. CI penuh NOTRUN. Seluruh peran yang benar-benar ditugaskan pada tabelA di bawah sudah selesai pada lingkupnya, root satu penulis/deployer. Blueprint pembukaan/valuasi di bagian historis tetap belum diimplementasikan.
+
+## Irisan A yang sudah tersedia
+
+Hanya master **Gudang** dan **profil Barang Persediaan milik perusahaan** dengan revisi/audit dan isolasi. Migrasi baru0022, bukan0020 yang sudah dipakai Faktur Jasa. Tidak membuat saldo awal, kuantitas, nilai, peristiwa stok, transfer, valuasi atau jurnal. Simpan master belum menambah stok; UI menyebut “Saldo stok dan nilai persediaan belum diaktifkan”, bukan saldo nol. Profil tidak dibuat otomatis dari katalog atau `akun_beli`.
+
+Pemilik barang adalah perusahaan berwenang dari sesi. Lokasi fisik berupa nama pabrik/alamat yang terpisah, tidak mengubah pemilik dan tidak menggabungkan perusahaan di lokasi sama. Profil tetap membatasi Barang→Jasa walaupun diarsipkan. Metode biaya/pool dan pengakuan belum diputuskan; oracle sintetis di bawah adalah rancangan tahap berikut, bukan penetapan kebijakan.
+
+### Review nyata irisan A
+
+| Peran | Identitas | Hasil/status |
+|---|---|---|
+| UI visual | ui_inventory_foundation | rancangan dan review screenshotfinal390/1366 selesai |
+| UX alur | ux_inventory_foundation | rancangan dan review screenshotfinal390/1366 selesai |
+| Architecture engineer | architecture_shared_reversal | kontrak master-only diterima |
+| Akuntansi | accounting_correction20_resume | kontrak diterima, oracle pengakuan independen |
+| Finance/HPP | finance_hpp_inventory_next | kontrak diterima, formula biaya belum ditetapkan |
+| PostgreSQL | database_inventory_next | kontrak dan QA PostgreSQL/restore/15tamper5race selesai; bukti reuse6dcc disegel |
+| Frontend developer | frontend_inventory22 | review/mock selesai; UUID, input koneksi gagal dan audit diperbaiki; QA final terpisah |
+| Backend developer | backend_inventory22 | source diterima; QA final terpisah lulus |
+| AppSec defensif | appsec_inventory22 | source/tes murni diterima; QA final terpisah lulus |
+| QA browser | qa_browser_inventory22 | uji native Chrome390/1366/fault/guard selesai; penutupanUI6dcc baca-saja |
+| SRE/keandalan rilis | sre_inventory22 | source/operator/rollback direview; rilis aktual dilakukan root setelah gerbang lulus |
+| Technology stack/pajak | belum ditugaskan irisan A | tidak ada perubahan stack/perhitungan PPN |
+| Koordinasi/implementasi/rilis | root | aktif; tidak ada penulis aplikasi paralel |
+
+Identitas lama di bagian historis bawah bukan instance yang dipindahkan atau klaim aktif.
+
+### Matriks dependensi berikutnya (belum diimplementasikan)
+
+| Kasus | Kontrol yang harus dibuktikan sebelum dibuka |
+|---|---|
+| Gudang A1→A2 dalam perusahaan A | pemilik sama; total kuantitas/nilai tetap; tidak membuat pendapatan/HPP; reklasifikasi aset hanya jika mapping berbeda |
+| Kirim Desember, terima Januari antar gudang | barang dalam perjalanan tetap milik A; tidak hilang atau dihitung ganda |
+| A dan B memakai lokasi fisik sama | gudang/profil/buku terpisah; tidak ada akses atau saldo bersama |
+| Penitipan/barang pelanggan jasa giling | lokasi tidak membuktikan kepemilikan; tidak otomatis stok perusahaan |
+| Penjualan antar perusahaan A→B | dokumen dan buku sah masing-masing; tidak satu jurnal lintas perusahaan; harga jual bukan otomatis HPP penjual |
+| Kirim Desember, faktur Januari; kendali berpindah Desember | stok/HPP dan pendapatan periode Desember tepat sekali; penagihan Januari tidak mengulang pengakuan |
+| Kendali baru berpindah Januari | Desember tetap persediaan/dalam perjalanan; Januari pengakuan sekali |
+| Penyerahan sebagian lintas tahun | hanya bagian yang kendalinya berpindah diakui; sisanya dan tagihan tidak menggandakan HPP |
+
+Tanggal faktur atau pengiriman saja tidak menetapkan perpindahan kendali. Hak tagih, akun belum ditagih/aset kontrak, dan bukti kendali perlu kontrak domain berikutnya. Rata-rata bergerak per gudang di dokumen historis merupakan usulan, bukan keputusan final. Barang sejenis/penggunaan sama memerlukan formula konsisten; lokasi berbeda saja bukan alasan formula berbeda. Sumber review: [IAS2 resmi](https://www.ifrs.org/issued-standards/list-of-standards/ias-2-inventories/), [IAS2 paragraf25–27](https://standards.xrb.govt.nz/standards-navigator/nz-ias-2/), [IFRS15 resmi](https://www.ifrs.org/issued-standards/list-of-standards/ifrs-15-revenue-from-contracts-with-customers/), [IFRS15 paragraf38 dan105–108](https://standards.xrb.govt.nz/standards-navigator/nz-ifrs-15/).
+
+Sumber kanonis tetap `REGISTRI-FITUR.md` dan referensinya. Rancangan awal di worktree lama `lajur-stok-hpp-nov25/rebuild/PERSEDIAAN-HPP.md` dibaca dan tidak diubah; baseline0013 serta klausul CI lamanya tidak berlaku untuk kandidat ini. Tidak membuat peta Kledo kedua. Registri hanya membuktikan menu gudang/inventori dan bagian yang tercatat, bukan verifikasi seluruh field atau metode biaya backend Kledo.
+
+## Rancangan tahap berikutnya (historis; di luar irisan A)
+
+Gudang → profil persediaan barang milik perusahaan → saldo awal kuantitas/nilai → koreksi aman → kartu stok dan rekonsiliasi buku besar. Satu pemilik implementasi/rilis: root. Ahli UI/UX memimpin rancangan antarmuka; frontend/backend dan QA mendapat tugas terpisah ketika kontrak/source tersedia.
+
+Pengeluaran, retur, transfer, pembelian dan penjualan barang menjadi dependensi berikutnya. Jangan menampilkan aksinya sebagai tersedia sebelum diimplementasikan dan diuji. Fondasi ini belum disebut HPP penjualan operasional. Barang pelanggan untuk jasa giling tetap di sistem produksi dan bukan persediaan perusahaan, sekalipun menempati gudang fisik sama.
+
+## Keputusan domain yang dikunci
+
+- Tambah profil persediaan terpisah untuk `akun_persediaan` dan `akun_hpp`. `produk.akun_beli` saat ini memang dibatasi kategori beban; jangan mengubah maknanya menjadi aset. Aset persediaan bersaldo debit, HPP kategori beban/debit; akun aktif, leaf, milik perusahaan dan dipilih eksplisit.
+- Aktivasi profil stok adalah klasifikasi barang milik perusahaan; tidak otomatis mengikutsertakan seluruh katalog Barang. Jasa tidak dapat diaktifkan sebagai persediaan. Tidak perlu checkbox kepemilikan setiap transaksi.
+- Produk berprofil/bersejarah stok tidak boleh berubah Barang→Jasa. Satuan dasar yang sudah tetap dipertahankan. SKU/nama/rasio master dapat berubah untuk transaksi baru, tetapi histori memakai snapshot asli.
+- Satu akar pembukaan per perusahaan–produk–gudang. Request berbeda tidak boleh menambahkan pembukaan kedua. Penambahan barang sesudahnya memerlukan jenis penerimaan tersendiri.
+- V1 menerima kuantitas dan nilai positif. Nilai stok nol memerlukan jalur kuantitas tanpa jurnal; sampai ada jalur itu, tampilkan belum didukung dan tolak sebelum posting. Kosong berbeda dari nol.
+- Nilai awal adalah **nilai persediaan total**, bukan harga beli master dan bukan harga per unit yang dibulatkan. Posting Dr aset persediaan/Cr akun ekuitas pembukaan yang dipilih, sekali dan atomik bersama stok/audit. Tidak mencatat kas, utang, piutang, PPN atau HPP.
+- Saldo awal menambah GL baru. Bila GL sudah memuat saldo pembukaan manual, pembukaan stok tidak otomatis menautkan atau menggantikannya. Rekonsiliasi harus memperlihatkan selisih; fixture memakai akun kontrol tanpa saldo manual kecuali kasus selisih yang disengaja. Impor/penautan saldo existing belum termasuk.
+- Pemetaan aset/HPP dikunci setelah ada histori, termasuk setelah pembatalan, sampai reklasifikasi eksplisit tersedia. Histori tidak dipindahkan saat mapping berubah.
+- Koreksi typo v1 hanya selama sumber masih kejadian terakhir pada seluruh pasangan yang terpengaruh, termasuk urutan pada tanggal sama. **Tanggal asal terkunci**, wajib satu periode asal terbuka: ini keputusan akuntansi v1, bukan alternatif tanggal koreksi baru dari draft DBA. Pembalik penuh dan pengganti tertaut commit atomik; jurnal/peristiwa asal tetap utuh.
+- Batal berarti meninggalkan form tanpa write. Pembatalan saldo awal posted adalah kontrak lain; jangan menampilkan Hapus/void sebelum jalur tersebut matang. Pembatalan tidak boleh menjadi pintu pembukaan akar kedua. Pemulihan akar yang sudah dibatalkan harus dirancang eksplisit bila aksi itu kelak dibuka.
+- Replay request sukses memeriksa aktor/payload dan mengembalikan receipt lama, termasuk setelah koreksi berikutnya atau periode ditutup. Hak perusahaan/peran tetap diperiksa; request baru pada periode tutup ditolak.
+
+## Kuantitas dan kontrak biaya
+
+Kuantitas dasar presisi enam desimal. Pakai numeric tanpa typmod dengan validasi skala/batas sebelum penyimpanan; numeric(p,6) sendiri dapat membulatkan sebelum CHECK. Simpan jumlah input, satuan input, kedua angka rasio asal dan kuantitas dasar eksak. Buktikan konversi lewat perkalian/integer berskala; jangan mengandalkan hasil pembagian yang dibulatkan.
+
+Dua karung25kg ditambah0,125kg adalah50,125kg. Rasio3kemasan=1kg menerima3kemasan tetapi menolak1atau2kemasan bila dasar kg enam desimal tidak dapat mewakili hasil tepat. Jangan menyimpan0,333333 sebagai1/3. Produk berdasar kemasan merupakan alternatif representasi yang harus dipilih secara eksplisit.
+
+Arah kontrak HPP berikutnya: rata-rata bergerak per produk–gudang, menggunakan total nilai×kuantitas keluar/kuantitas saldo tanpa membulatkan rata-rata per unit terlebih dahulu. Pengeluaran terakhir mengambil seluruh sisa nilai. Retur memakai biaya sumber dan alokasi kumulatif; bukan harga master/rata-rata terkini. Ini rancangan sintetis, belum keputusan kebijakan data nyata atau klaim kesetaraan metode Kledo.
+
+Oracle independen finance/HPP:
+
+| Kejadian | Hasil |
+|---|---|
+| A awal50,125kg/Rp501.250 + masuk9,875kg/Rp118.500 |60kg/Rp619.750 |
+| A keluar7kg, pembulatan HALF_UP ke sen |HPP Rp72.304,17; sisa53kg/Rp547.445,83 |
+| A keluar seluruh sisa53kg |HPP Rp547.445,83; kuantitas dan nilai nol |
+| B SKU sama10kg/Rp120.000 |Tetap terpisah dan tidak berubah |
+| Gabungan A+B sebelum/sesudah keluar7kg |Rp739.750 / Rp667.445,83 |
+| Retur sumber3unit/Rp1, masing-masing1unit |Rp0,33; Rp0,34; Rp0,33 |
+| Retur sumber3unit/Rp0,01 |Rp0; Rp0,01; Rp0; tidak memaksakan jurnal nol |
+
+Oracle akuntansi pembukaan:10kg/Rp111.000 → koreksi12kg/Rp132.000. Neto aset Dr132rb dan ekuitas Cr132rb, dengan sumber111rb, pembalik111rb, pengganti132rb tersimpan. Cutoff sebelum tanggal asal tetap nol; cutoff tanggal asal setelah koreksi132rb. Waktu audit menunjukkan waktu koreksi sebenarnya. Semua ini **angka pembanding, belum hasil runtime0020**.
+
+## Batas implementasi dan pengendalian
+
+Modul kecil `persediaan_web.py` untuk form/rute/otorisasi, `persediaan.py` untuk parsing/pratinjau/pembaca, `persediaan_gate.py` untuk kapabilitas/ACL/RLS, SQL baru untuk otoritas posting. Jangan mengimpor mesin SQLite legacy `lajur/inventory.py` yang memakai presisi tiga desimal; hanya pakai kontraknya sebagai referensi.
+
+DDL minimum yang masih perlu dibuat: gudang dengan revisi/audit; profil stok; header dan item/peristiwa pembukaan immutable; lineage koreksi; reservasi request. FK komposit perusahaan dan FORCE RLS. Identitas produk UUID, bukan SKU. Snapshot actor, produk/revisi, gudang, SKU/nama/jenis/satuan/rasio/akun/nilai/urutan efektif/jurnal/sumber. Cache bila dipakai bukan sumber sejarah.
+
+Urutan lock: shared authority → semua REQUEST terurut → DOC terurut → advisory produk yang sama dengan writer0005 → mapping/row produk → pasangan stok terurut → GL. Jangan membuat siklus master/profil/stock. Semua childkey posting harus diketahui dan dikunci sebelum DOC. Reservasi stok memperluas guard global19 tanpa melemahkan reservasi16/18/19. Writer memerlukan READ COMMITTED baru; replay lengkap diperiksa sebelum guard reservasi serta setelah menunggu.
+
+Kartu stok memakai peristiwa bertanggal dan urutan efektif deterministik. Tolak backdate sebelum peristiwa berikutnya dan koreksi yang mengubah valuasi kejadian bergantung sampai mesin valuasi ulang tersedia. Kuantitas/nilai tidak diambil dari master atau saldo current untuk laporan cutoff.
+
+Ada dua kontrol yang berbeda: peristiwa stok↔jurnal miliknya, lalu seluruh nilai stok per akun snapshot↔**semua** GL akun persediaan sampai cutoff. Jurnal umum/manual juga dihitung pada kontrol kedua; misalnya tambahan Dr Persediaan Rp5.000 harus terlihat sebagai selisih Rp5.000, bukan otomatis menambah stok. Buku Besar existing tanpa filter tanggal tidak menggantikan pembaca cutoff ini.
+
+## UX dan gerbang QA
+
+Satu halaman saldo awal, satu Simpan, dampak inline sebelum klik. Header gudang/tanggal DD-MM-YYYY/referensi/akun lawan pembukaan; baris barang/jumlah/satuan/nilai total. Tampilkan setara kuantitas dasar dan kode+nama akun debit/kredit. Rata-rata per unit hanya informasi. Input awal kosong, jangan mengambil harga beli master diam-diam. Tanggal UI tidak ambigu, nilai tanggal mesin ISO.
+
+Kerangka/tab/filter/header tabel/form/kontrol sesuai izin muncul sebelum query berat. Respons usang perusahaan/filter diabaikan; Batal/pindah tidak menyimpan. Bedakan kosong, tak cocok filter, belum termuat dan gagal. Error mempertahankan input; retry tidak meminta transaksi baru ketika hasil pertama belum pasti. HP390/desktop1366 dan keyboard harus dibuktikan melalui login/menu/form biasa.
+
+QA independen belum mengeksekusi0020. Gerbang minimum: opening/koreksi dari UI dengan POST+receipt+angka stok/GL, rollback akhir, klik ganda/same-key dan same-pair concurrency, tenant/peran/cabuthak/tablama, periode/overlap/downstream, konversi tak representabel, master/mapping race, snapshot tetap, seluruh GL/cutoff/manualdifference, fresh19→20 dua kali/checksum salah/namespace, restore schema+data+ACL/RLS/sequence dan regresi reader19. Bukti harus membedakan exactSHA/lingkungan/viewport/hasil masing-masing; loader tersembunyi saja bukan bukti siap.
+
+CI penuh hanya atas perintah eksplisit untuk run itu. Gunakan tes sintetis terarah dan targeted checks sesuai risiko; jangan memakai skipCI, bypass checks, atau meminjam kelulusan21 sebagai kelulusan stok. Rilis kelak hanya ke satu Beta accounting existing setelah QA/gerbang relevan/backup dan verifikasi, tanpa data nyata, Kledo, Postgres-NPz3 atau layanan lain.
+
+## Penugasan historis fase rancangan3bee (bukan roster aktif)
+
+| Peran | Identitas/status |
+|---|---|
+| Akuntansi |accounting_inventory — selesai source dan oracle, tanpa runtime |
+| Finance/HPP |finance_hpp_inventory — selesai source dan hitung Fraction independen |
+| PostgreSQL |database_inventory — selesai kontrak schema/lock/presisi/restore |
+| Architecture engineer |architecture_inventory — selesai batas modul/integrasi/rekonsiliasi |
+| UX alur |ux_inventory — selesai tugas operator/form/state/keyboard |
+| UI visual |ui_inventory — task sudah ditugaskan tetapi pending_init saat Mac offline; belum berjalan/selesai, belum ada penilaian piksel/runtime |
+| QA independen |qa_inventory_plan — selesai matriks P0/P1, seluruh runtime belum diuji |
+| Frontend developer |belum ditugaskan; menunggu kontrak domain dan spec UI |
+| Backend developer/reviewer |belum ditugaskan pada source0020 yang memang belum ada; root tetap pemilik implementasi |
+| Technology stack |belum ditugaskan ulang; tidak ada perubahan stack/dependensi |
+| Pajak |belum ditugaskan ulang; saldo awal v1 tidak menghitung PPN |
+| AppSec defensif |belum ditugaskan; menunggu source untuk review izin dan input |
+| SRE |belum ditugaskan pada stok; gerbang rilis0020 belum dijalankan |
+| Scrum/koordinasi |belum ada subagenScrum terpisah; root menjalankan koordinasi |
+| Pemilik implementasi/rilis |root — satu pemilik integrasi, tanpa writer yang saling menimpa |
+
+Peran terpisah tersebut merupakan penugasan baru yang benar-benar berjalan; bukan perpindahan instance/panel lama. Berikutnya implementasi setelah Mac yang sama kembali dapat diakses, kemudian review source dan QA runtime independen. Tidak ada layanan/stockcode/migrasi0020 yang sudah diterapkan dari dokumen ini.

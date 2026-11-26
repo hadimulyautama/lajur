@@ -10,7 +10,7 @@ from fastapi.responses import RedirectResponse
 from psycopg.types.json import Jsonb
 from starlette.datastructures import FormData
 
-from . import produk, web
+from . import produk, web, persediaan
 
 router = APIRouter()
 STATUS = (('aktif', 'Aktif'), ('arsip', 'Diarsipkan'), ('semua', 'Semua status'))
@@ -216,12 +216,12 @@ RATIO_SCRIPT = """<script>
 </script>"""
 
 
-def editor(session,csrf,ident,revision,values,units=(),accounts=(),*,loading=False,error=''):
+def editor(session,csrf,ident,revision,values,units=(),accounts=(),*,loading=False,error='',inventory_locked=False):
     suffix = 'shell' if loading else 'form'
     unit_list = 'produk-units-'+suffix
     basic = (field('nama','Nama produk',values,'maxlength="160" required')
              +field('sku','SKU',values,'maxlength="60" required')
-             +select('jenis','Jenis produk',produk.JENIS.items(),values.get('jenis','barang'))
+             +('<div><label>Jenis produk<input value="Barang" readonly></label><input type="hidden" name="jenis" value="barang"><p class="note">'+persediaan.TYPE_MESSAGE+'</p></div>' if inventory_locked else select('jenis','Jenis produk',produk.JENIS.items(),values.get('jenis','barang')))
              +field('kategori','Kategori',values,'maxlength="100" required')
              +field('deskripsi','Deskripsi (opsional)',values,'maxlength="1000"')
              +field('dasar','Satuan dasar',values,'list="'+unit_list+'" maxlength="24" required'
@@ -369,7 +369,8 @@ def detail(request: Request, ident: UUID):
                 return '<section class="panel"><p>Produk tidak tersedia di perusahaan ini.</p><a href="/produk">Daftar produk</a></section>'
             revision,values = stored
             units,accounts = choices(conn)
-        return editor(session,csrf,ident,revision,values,units,accounts)
+            inventory_locked=persediaan.profile_exists(conn,ident)
+        return editor(session,csrf,ident,revision,values,units,accounts,inventory_locked=inventory_locked)
     return web._stream_page('Detail produk',session,request,load,editor(session,csrf,ident,1,{},loading=True))
 
 
@@ -412,12 +413,14 @@ def simpan(request: Request, ident: UUID, data=Depends(browser_form)):
     except psycopg.errors.UniqueViolation:
         error='SKU sudah digunakan oleh produk lain dalam perusahaan ini.'
         status=409
-    except (psycopg.errors.CheckViolation,psycopg.errors.InvalidParameterValue,psycopg.errors.ForeignKeyViolation):
-        error='Periksa satuan dasar, kelompok dan perbandingan konversi, serta pemetaan akun aktif yang dapat diposting.'
+    except (psycopg.errors.CheckViolation,psycopg.errors.InvalidParameterValue,psycopg.errors.ForeignKeyViolation) as exc:
+        error=(persediaan.TYPE_MESSAGE if exc.diag.message_primary==persediaan.TYPE_MESSAGE else
+               'Periksa satuan dasar, kelompok dan perbandingan konversi, serta pemetaan akun aktif yang dapat diposting.')
     if error:
         with web._principal(session,read_snapshot=True) as conn:
             units,accounts=choices(conn)
-        body=editor(session,data.get('csrf',''),ident,revision,values,units,accounts,error=error)
+            inventory_locked=persediaan.profile_exists(conn,ident)
+        body=editor(session,data.get('csrf',''),ident,revision,values,units,accounts,error=error,inventory_locked=inventory_locked)
         response=web._page('Periksa produk',body,session)
         response.status_code=status
         return response
