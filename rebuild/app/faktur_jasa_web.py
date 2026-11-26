@@ -13,7 +13,7 @@ from starlette.concurrency import run_in_threadpool
 from psycopg import errors
 from psycopg.types.json import Jsonb
 
-from . import biaya_terutang, faktur_jasa, faktur_koreksi, faktur_koreksi_gate, faktur_jasa_duplikat as copy_invoice, kas_bank, web
+from . import faktur_hapus, faktur_hapus_gate, biaya_terutang, faktur_jasa, faktur_koreksi, faktur_koreksi_gate, faktur_jasa_duplikat as copy_invoice, kas_bank, web
 from .jurnal import nilai_minor
 from .faktur_jasa_preview import estimate, PratinjauFakturTidakValid
 from .produk_web import navigate
@@ -202,7 +202,7 @@ def daftar(request: Request, q: str='', page: int=1):
     if len(q)>100 or '\x00' in q or not 1<=page<=100000:
         raise HTTPException(422,'Pencarian atau halaman tidak valid.')
     fixed=(f'<p><a class="action" href="{URL}/baru">Tambah faktur jasa</a> · '
-           f'<a href="{URL}/piutang">Umur piutang</a></p><form method="get" action="{URL}">'
+           f'<a href="{URL}/piutang">Umur piutang</a> · <a href="{URL}/riwayat-dihapus">Riwayat faktur dihapus</a></p><form method="get" action="{URL}">'
            +input_('q','Cari nomor atau pelanggan',q,'search',' maxlength="100"')+'<button>Cari</button></form>')
     def load():
         with web._principal(active,read_snapshot=True) as conn:
@@ -212,7 +212,14 @@ def daftar(request: Request, q: str='', page: int=1):
                 ON (c.perusahaan_id,c.id)=(f.perusahaan_id,f.pelanggan_id)
                 WHERE strpos(lower(f.nomor),lower(%s))>0 OR strpos(lower(coalesce(f.nama_pelanggan,c.nama)),lower(%s))>0
                 ORDER BY f.tanggal DESC,f.id LIMIT 101 OFFSET %s""",(q,q,(page-1)*100)).fetchall()
-        return list_html(rows)+navigate(URL,page,len(rows)>100,{'q':q})
+            removed_notice=''
+            try:event=UUID(request.query_params.get('faktur_dihapus',''))
+            except ValueError:event=None
+            if event and faktur_hapus_gate.installed(conn):
+                rec=conn.execute("""SELECT h.asal_id,r.nomor FROM lajur.penghapusan_faktur_jasa h JOIN lajur.faktur_jasa r
+                  ON(r.perusahaan_id,r.id)=(h.perusahaan_id,h.akar_id) WHERE h.id=%s""",(event,)).fetchone()
+                if rec:removed_notice='<section class="panel" role="status"><strong>'+txt(rec[1])+' dihapus.</strong> <a href="/penjualan/'+str(rec[0])+'/hapus/riwayat">Lihat riwayat penghapusan</a></section>'
+        return removed_notice+list_html(rows)+navigate(URL,page,len(rows)>100,{'q':q})
     return web._stream_page('Penjualan jasa',active,request,load,list_html(),fixed=fixed)
 
 
@@ -229,7 +236,7 @@ def duplicate(request: Request, ident: UUID):
     def load():
         with web._principal(active,read_snapshot=True) as conn:
             source=faktur_jasa.execute(conn,faktur_jasa.DETAIL,(ident,)).fetchone()
-            if source is None:
+            if source is None or faktur_hapus.receipt(conn,ident):
                 return f'<p role="alert">Faktur sumber tidak tersedia di perusahaan aktif.</p><a href="{URL}">Kembali ke Penjualan</a>'
             values=copy_invoice.values(source,biaya_terutang.hari_ini())
             options=choices(conn,values)
@@ -278,6 +285,7 @@ def posted_html(conn,request,active,row,key,values=None,problem=''):
     ident,no,cid,name,day,due,ref,draft,items,revision,journal,total,balance=row
     meta=faktur_koreksi.info(conn,ident)
     if meta:no=meta['number']
+    removed=meta.get('removed') if meta else None
     historical=bool(meta and meta['successor'])
     details=''.join(f'<li>{txt(x["nama"])} · {txt(x["qty"])} {txt(x["satuan"])} · {kas_bank.rupiah(x["nilai"])}'
                     + (f' (sebelum PPN {kas_bank.rupiah(x["neto"])}, PPN {kas_bank.rupiah(x["ppn"])})' if x.get('data_ppn') else '')
@@ -297,14 +305,15 @@ def posted_html(conn,request,active,row,key,values=None,problem=''):
           +input_('tanggal','Tanggal penerimaan',values.get('tanggal',biaya_terutang.hari_ini().isoformat()),'date')
           +selection('rekening','Rekening penerimaan',accounts,values.get('rekening',''))
           +input_('jumlah','Jumlah diterima (Rp)',values.get('jumlah',''),'text',' inputmode="decimal"')
-          +'<button>Catat penerimaan</button></form></section>') if balance>0 and not historical else ''
+          +'<button>Catat penerimaan</button></form></section>') if balance>0 and not historical and not removed else ''
     state='Lunas' if balance==0 else 'Belum dibayar' if balance==total else 'Dibayar sebagian'
     if historical:state='Versi historis · tidak aktif'
+    if removed:state='Dihapus'
     version_panel=''
     if meta:
         trail=faktur_koreksi.history(conn,meta['root'])
         version_panel='<p>Versi '+str(meta['version'])+'</p>'
-        if historical:
+        if historical and not removed:
             version_panel+='<p role="status">Versi ini sudah dikoreksi. Saldo aktif ada pada <a href="/penjualan/'+str(meta['latest'])+'">versi terbaru</a>. Rincian dan jurnal di bawah adalah bukti versi ini.</p>'
         corrected=request.query_params.get('faktur_dikoreksi','')
         if any(str(x[0])==corrected and x[1]==ident for x in trail):version_panel+='<p role="status">Koreksi faktur disimpan.</p>'
@@ -315,13 +324,23 @@ def posted_html(conn,request,active,row,key,values=None,problem=''):
               +' · <a href="/jurnal/'+str(oj)+'">Jurnal asal</a> · <a href="/jurnal/'+str(reverse)+'">Pembalik</a> · <a href="/jurnal/'+str(nj)+'">Jurnal pengganti</a>'
               +'<details><summary>Identitas fisik versi</summary><p>'+txt(ono)+' → '+txt(nno)+'</p></details></li>'
               for old,new,reverse,v,when,note,oj,nj,ono,nno in trail[:100])+'</ul></details>'
-    actions=copy_invoice.actions(ident,correction=bool(meta and not meta['reason']),reason=meta['reason'] if meta else '')
+    removal=False;removal_reason='Hapus faktur belum tersedia.'
+    if removed:
+        from .faktur_hapus_web import removed_markup,STYLE as REMOVE_STYLE
+        actions=REMOVE_STYLE+removed_markup(ident,removed)
+    else:
+        if faktur_hapus_gate.installed(conn):
+            if faktur_hapus_gate.enabled():
+                from .faktur_hapus_web import plan
+                removal_plan=plan(conn,ident);removal_reason=removal_plan['reason'];removal=not removal_reason
+            else:removal_reason='Hapus faktur sedang dijeda.'
+        actions=copy_invoice.actions(ident,correction=bool(meta and not meta['reason']),reason=meta['reason'] if meta else '',removal=removal,removal_reason=removal_reason)
     return (f'<p><a href="{URL}">Kembali ke Penjualan</a></p><section class="panel invoice-summary"><h2>{txt(no)}</h2>'
             f'<p><strong>{state}</strong></p>'+version_panel+actions+
             f'<p>{txt(name)} · {tanggal_tampil(day)} · Jatuh tempo {tanggal_tampil(due)}</p>'
-            f'<p>Total versi {kas_bank.rupiah(total)}'+(' · <strong>Sisa '+kas_bank.rupiah(balance)+'</strong>' if not historical else '')+'</p>'+tax_panel+
+            f'<p>Total versi {kas_bank.rupiah(total)}'+(' · <strong>Sisa '+kas_bank.rupiah(balance)+'</strong>' if not historical and not removed else '')+'</p>'+tax_panel+
             f'<p><a href="/jurnal/{journal}">Lihat jurnal faktur</a></p><ul>{details}</ul></section>'+form+
-            '<section class="panel" id="riwayat-penerimaan"><h2>Riwayat penerimaan</h2>'+history+'</section>')
+            ('<section class="panel" id="riwayat-penerimaan"><h2>Riwayat penerimaan</h2>'+history+'</section>' if not removed else ''))
 
 
 @router.get(URL+'/{ident}')
@@ -465,7 +484,7 @@ def _write(request,ident,form):
             raise HTTPException(422,'Sumber salinan tidak valid.') from None
         with web._principal(active,read_snapshot=True) as conn:
             row=faktur_jasa.execute(conn,faktur_jasa.DETAIL,(source,)).fetchone()
-            if row is None:raise HTTPException(404,'Faktur sumber tidak tersedia di perusahaan aktif.')
+            if row is None or faktur_hapus.receipt(conn,source):raise HTTPException(404,'Faktur sumber tidak tersedia di perusahaan aktif.')
             source_number=faktur_koreksi.label(conn,row)
     try:
         values=parse_editor(form)
