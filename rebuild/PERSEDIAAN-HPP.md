@@ -1,8 +1,10 @@
 # Fondasi persediaan per gudang dan HPP
 
-Status 26 November 2026: **irisan A dalam implementasi; belum diuji atau dirilis**. Dokumen kanonis diambil dari commit `3beece24e4bfc869821d79aca181bb20627d47ee`, lalu direkonsiliasi dengan aplikasi Beta `6acb4ab2808fddf095c482f55e6ea7a55bf95d71`, schema0021. Baseline lokal `fb84c12a9a70a532e98a3cb2ad1f06e040b568fc`; cabang `fitur/gudang-profil-persediaan-nov26`, worktree `lajur-gudang-profil-persediaan`. Worktree lama tidak diubah.
+Status 26 November 2026: **irisan A sudah diuji dan tayang melalui PR25**. Dokumen kanonis diambil dari commit `3beece24e4bfc869821d79aca181bb20627d47ee`, lalu direkonsiliasi dengan aplikasi Beta `6acb4ab2808fddf095c482f55e6ea7a55bf95d71`, schema0021. Baseline lokal `fb84c12a9a70a532e98a3cb2ad1f06e040b568fc`; cabang `fitur/gudang-profil-persediaan-nov26`, worktree `lajur-gudang-profil-persediaan`. Worktree lama tidak diubah.
 
-## Irisan A yang sedang dikerjakan
+Checkpoint rilis: aplikasi`6dcc4c539eb9737e7294593482fb6e90b49de48a`, deployment`6d15bb8c-b3ca-4704-b1fc-178fb655acac` SUCCESS, schema0022/19modul, flagpersediaan1.41unitlokal/targeted45795631832 serta QAindependenDB/restore/browser390/1366 lulus dengan bukti reuse perSHA di CI-TERTUNDA.md. Hosted hanya GETdaftar/formsiap/Batal,4tabelbaru0; belum Save/edit/arsip. Backup/pemulihan internal dan migrasi sekali lulus, mode tulis pulih. CI penuh NOTRUN. Seluruh peran yang benar-benar ditugaskan pada tabelA di bawah sudah selesai pada lingkupnya, root satu penulis/deployer. Blueprint pembukaan/valuasi di bagian historis tetap belum diimplementasikan.
+
+## Irisan A yang sudah tersedia
 
 Hanya master **Gudang** dan **profil Barang Persediaan milik perusahaan** dengan revisi/audit dan isolasi. Migrasi baru0022, bukan0020 yang sudah dipakai Faktur Jasa. Tidak membuat saldo awal, kuantitas, nilai, peristiwa stok, transfer, valuasi atau jurnal. Simpan master belum menambah stok; UI menyebut “Saldo stok dan nilai persediaan belum diaktifkan”, bukan saldo nol. Profil tidak dibuat otomatis dari katalog atau `akun_beli`.
 
@@ -12,17 +14,17 @@ Pemilik barang adalah perusahaan berwenang dari sesi. Lokasi fisik berupa nama p
 
 | Peran | Identitas | Hasil/status |
 |---|---|---|
-| UI visual | ui_inventory_foundation | rancangan selesai, runtime belum diuji |
-| UX alur | ux_inventory_foundation | rancangan selesai, runtime belum diuji |
+| UI visual | ui_inventory_foundation | rancangan dan review screenshotfinal390/1366 selesai |
+| UX alur | ux_inventory_foundation | rancangan dan review screenshotfinal390/1366 selesai |
 | Architecture engineer | architecture_shared_reversal | kontrak master-only diterima |
 | Akuntansi | accounting_correction20_resume | kontrak diterima, oracle pengakuan independen |
 | Finance/HPP | finance_hpp_inventory_next | kontrak diterima, formula biaya belum ditetapkan |
-| PostgreSQL | database_inventory_next | kontrak bersyarat diterima; persiapan QA sintetis independen |
-| Frontend developer | frontend_inventory22 | review/mock selesai; UUID, input koneksi gagal dan audit diperbaiki |
-| Backend developer | backend_inventory22 | source diterima bersyarat QA exact |
-| AppSec defensif | appsec_inventory22 | source/tes murni diterima bersyarat QA exact |
-| QA browser | qa_browser_inventory22 | uji native Chrome390/1366 berjalan pada fixture sintetis tersendiri |
-| SRE/keandalan rilis | sre_inventory22 | source/operator/rollback direview; gerbang rilis menunggu bukti final |
+| PostgreSQL | database_inventory_next | kontrak dan QA PostgreSQL/restore/15tamper5race selesai; bukti reuse6dcc disegel |
+| Frontend developer | frontend_inventory22 | review/mock selesai; UUID, input koneksi gagal dan audit diperbaiki; QA final terpisah |
+| Backend developer | backend_inventory22 | source diterima; QA final terpisah lulus |
+| AppSec defensif | appsec_inventory22 | source/tes murni diterima; QA final terpisah lulus |
+| QA browser | qa_browser_inventory22 | uji native Chrome390/1366/fault/guard selesai; penutupanUI6dcc baca-saja |
+| SRE/keandalan rilis | sre_inventory22 | source/operator/rollback direview; rilis aktual dilakukan root setelah gerbang lulus |
 | Technology stack/pajak | belum ditugaskan irisan A | tidak ada perubahan stack/perhitungan PPN |
 | Koordinasi/implementasi/rilis | root | aktif; tidak ada penulis aplikasi paralel |
 
