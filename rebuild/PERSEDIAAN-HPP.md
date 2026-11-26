@@ -1,5 +1,50 @@
 # Fondasi persediaan per gudang dan HPP
 
+
+## Irisan C dalam persiapan — Transfer Seluruh Saldo
+
+Checkpoint 27 November 2026 WIB, setelah sidebar PR27 terverifikasi live: aplikasi `6603ea3`, dokumentasi `731bb57`, schema0023. Cabang terpisah `fitur/transfer-gudang-nov27`; **belum ada implementasi, migrasi0024, uji runtime, push atau deploy transfer**. Ini penyempurnaan kontrak kanonis yang sama, bukan peta Kledo baru. Status rilis irisanB di bawah tetap berlaku.
+
+Review independen yang benar-benar selesai: `accounting_stock_opening23` menerima kontrak full-carry v1; `finance_hpp_transfer24` menerima full-carry dan representasi saldo agregat bersyarat; `postgres_transfer24` menerima desain secara bersyarat kontrol/lock/reader berikut. Root tetap satu penulis aplikasi/pelaksana rilis. UI/UX, frontend/backend, AppSec, QA browser/PG dan SRE untuk **source transfer** belum ditugaskan/diuji; penerimaan sidebar tidak dipindahkan menjadi penerimaan transfer.
+
+### Cakupan dan angka
+
+- Satu dokumen memindahkan **seluruh kuantitas dasar dan seluruh nilai tercatat satu produk** dari gudang asal ke gudang tujuan berbeda dalam satu perusahaan. Tujuan boleh kosong, tanpa openingroot, atau sudah bersaldo. Barang pelanggan jasa giling dan perpindahan antar badan hukum tidak masuk.
+- Server memperoleh Q/V dari ledger yang dikunci, bukan nilai kiriman formulir. Tidak menghitung V/Q, mengambil harga master, mengalokasikan biaya parsial atau memilih FIFO/rata-rata. Q/V sumber menjadi tepat0/0; tujuan bertambah Q/V. Total kuantitas per produk/satuan dasar dan nilai perusahaan per akun aset tetap.
+- Akun aset mengikuti profil perusahaan–produk yang sama, sehingga tidak ada jurnal GL nol/palsu, pendapatan, HPP atau kas. Perbedaan akun, ongkos angkut, susut, kerusakan dan pengakuan lain berada di luar irisan ini.
+- Q memakai numeric tanpa typmod, finite, positif dan skala≤6; V numeric finite positif dengan skala0 dalam sen. Batas input opening1e9/1e14sen tidak menjadi batas saldo agregat transfer. Snapshot/transport memakai string desimal, bukan JS Number; formatting existing dapat dipakai ulang. Sumber kosong, negatif atau Q=0/V≠0 ditolak tanpa perbaikan otomatis.
+- Label Transit hanya gudang milik perusahaan biasa. Asal→Transit lalu Transit→tujuan adalah dua transfer eksplisit. Jika Transit menggabungkan kiriman produk sama, irisan ini memindahkan seluruh agregat; belum ada pengiriman/penerimaan terpisah atau alokasi satu kiriman.
+
+### Cutoff, histori dan koreksi
+
+- Tanggal berada dalam tepat satu periode terbuka; tidak mendahului event terakhir **kedua pasangan** produk–gudang. Pada tanggal sama, gunakan urutan fisik deterministik. Jangan memakai saldo hari ini untuk menyisipkan transfer sebelum histori berikutnya.
+- Pratinjau menampilkan Q/V dan saldo kedua gudang sebelum/sesudah. Perubahan saldo, histori, master, periode atau akun sejak pratinjau menolak Save sebagai usang; jangan diam-diam memindahkan saldo yang berbeda.
+- Setelah ada physical history pada pasangan, initial opening maupun koreksi opening yang mengenainya ditahan, termasuk tujuan tanpa root dan setelah neto menjadi nol. Jangan menganggap versi opening sebagai ordinal global, membuat opening fiktif, atau membuka ulang dependensi karena gerakan berikut sudah dibalik.
+- Pembatalan salah catat, bila dibuka: inverse eksak kedua kaki, tertaut sumber, tanggal efektif asal tetap dan periode asal terbuka; waktu audit aktual. Harus menjadi event terakhir pada seluruh pasangan dan belum dibatalkan/downstream. Data sumber tetap. Ini berbeda dari pemindahan fisik kembali pada tanggal baru; UI dan uji harus membedakannya. Jangan tampilkan aksi sebelum implementasi dan uji siap.
+- Teks lokasi/nama gudang boleh dikoreksi tanpa mengubah ID, stok atau jurnal. Snapshot transfer menjelaskan teks saat pencatatan, bukan bukti posisi fisik as-of tanggal backdate.
+
+### Model, reuse dan gerbang teknis
+
+- Rancangan minimal: header transfer immutable satu produk; dua kaki −Q/−V dan +Q/+V diturunkan dari header yang sama melalui view sehingga tidak bisa tersimpan separuh. Simpan identitas, aktor, request/payload, fingerprint, snapshot gudang/produk/akun dan ordinal fisik.
+- Tambah urutan kelas opening/physical dan ordinal fisik numerik per perusahaan, dialokasikan **sesudah seluruh pair lock**. Pertahankan kolom view lama saat menambah kolom baru. Saldo berjalan dan daftar kartu memakai urutan yang konsisten; opening berada sebelum physical pada tanggal sama hanya karena barrier histori di atas dipaksakan pula saat race.
+- Urutan lock mengikuti authority shared → REQUEST terurut → DOC sendiri → advisory master aktual terurut/row master → pair aktual terurut → validasi saldo/fingerprint → counter/header. Jangan mengambil ROOT opening setelah pair lock. Fresh READ COMMITTED/larangan preheld lock mengikuti writer23. Replay membaca receipt sebelum validasi master/periode terbaru tetapi tetap memeriksa aktor/payload/izin; checker namespace transfer masuk guard lintas modul dua arah.
+- FORCE RLS, FK komposit perusahaan, owner tanpa login/BYPASSRLS, DML langsung dicabut, definer search_path=pg_catalog, bukti immutable/deferred dan snapshot mengikuti inti existing. Tidak menyalin aturan domain Biaya/Faktur. Untuk peristiwa yang benar-benar mengubah GL kelak, gunakan inti posting/pembalik; transfer akun sama ini tidak membuat jurnal sebagai formalitas.
+- Kontrol opening↔jurnal tetap ketat. Hanya jenis transfer tervalidasi berpasangan boleh tanpa journal_id; buktikan pasangan neto0 per dokumen–produk–akun. Seluruh stok↔seluruh GL/cutoff tetap menghitung selisih manual, bukan menghilangkannya. View/control23 yang hanya mengenal opening tidak cukup hanya ditambah UNION atau filter semua NULL.
+- **Reader24 wajib sebelum migrasi24.** Gate23 mematok view/fungsi/metadata sehingga reader6603 akan gagal sesudah perubahan meskipun flag transfer mati. Reader baru harus menerima dua manifest **eksak**23/24; deploy flag0, drain reader23, backup/restore terverifikasi, migrasi24, baru aktivasi. Sesudah24, rollback memakai reader24/flag0 atau fix-forward, bukan6603/restore lama di atas aktivitas baru. Jangan mengendurkan hash menjadi cek keberadaan objek.
+
+### Oracle dan gerbang penerimaan yang belum dijalankan
+
+| Kasus sintetis | Hasil yang harus dibuktikan |
+|---|---|
+| Asal50,125kg/Rp501.250,01; tujuan9,875kg/Rp118.499,99 |Sesudah transfer: asal0/0, tujuan60kg/Rp619.750; total/GL tetap dan jurnal baru0. Cutoff26Nov sebelum transfer27Nov tetap keadaan lama. |
+| Asal3pcs/Rp0,01; tujuan kosong |Nilai Rp0,01 ikut seluruhnya; jangan membulatkan biaya/unit menjadi nol. |
+| A dan B masing-masing1e9unit/1e14sen |A→B menghasilkan2e9unit/2e14sen di B; seluruh B→C tetap bisa dipindahkan dan B tepat0/0. |
+| Selisih GL−stok manual +Rp5.000 |Tetap +Rp5.000 sesudah transfer; tidak dibagi ke gudang/dihapus. |
+| Perusahaan B berlabel lokasi/kode akun sama:7,000001kg/Rp84.000,03 |Tetap identik, tanpa mutasi lintas perusahaan. |
+| Salah catat dibatalkan pada periode asal terbuka tanpa downstream |Inverse mengembalikan asal/tujuan eksak pada cutoff asal; jurnal0, sumber/audit tetap; bukan transfer fisik balik. |
+
+QA independen harus mencakup dua transfer berebut sumber, A↔B bersamaan, opening/koreksi/master vs transfer, same-day A→B→C, backdate/stale, retry/altered-payload/collision manual–Biaya–Faktur–opening, rollback fase akhir, tamper/RLS/role/tenant, Batal/tidak ada implicit Save, HP/desktop dan pembaca flag0. Fresh23→24, checksum/manifest, penolakan reader23, restore data/ACL/RLS/constraint/sekuens/laporan kedua perusahaan harus dibuktikan. Tidak ada CI penuh tanpa perintah khusus; tidak ada transaksi Beta nyata atau pengulangan hosted Save/Hapus yang ditolak.
+
 Status 27 November 2026 WIB: **irisan A (PR25) dan B (PR26) sudah tayang**. Aplikasi `f0e8b46603b79b838a77022d5aca41baaead625d`, deployment `112fd9e3-dc5d-49b6-9196-659c2ab9a61d` SUCCESS, schema 0023 / 20 modul, flag Saldo Awal 1.59 unit / targeted45849644422,48 kasus QA PostgreSQL / restore, browser sintetis390/1366 dan reviewUI/UX lulus; backup22 internal/migrasi23/runtime/26 pemeriksaan HTTPS terverifikasi. Hosted setelah login / Simpan23 belumdiuji (browserresmi Transportclosed); CI penuh NOT RUN. Bukti dan batas lengkap di CI-TERTUNDA.md. Root satu penulis/deployer; tidak mengubah worktree lama.
 
 Dokumen kanonis berasal dari `3beece24e4bfc869821d79aca181bb20627d47ee`; rekonsiliasi awal terhadap schema0021 dan rilis master0022 adalah histori, bukan peta baru. Master sendiri tetapnol jurnal; saldoawal padaB adalah peristiwa akuntansi terpisah. Blueprint valuasi/transfer/pengiriman/HPP di bawah tetap rancangan, bukan fitur23.
