@@ -18,13 +18,29 @@ STYLES='''<style>
 .inventory .form-panel{max-width:760px}.inventory .form-grid{grid-template-columns:repeat(2,minmax(0,1fr))}
 .inventory .form-grid>*{min-width:0}.inventory input,.inventory select{font-size:16px}
 .inventory .clip,.inventory td,.inventory .owner{overflow-wrap:anywhere}.inventory small{display:block;color:#526457}
-.inventory .flag{display:inline-block;border-radius:6px;padding:3px 8px;background:#e4efe6;color:#264b34}
+.inventory .flag{display:inline-block;white-space:nowrap;border-radius:6px;padding:3px 8px;background:#e4efe6;color:#264b34}
 .inventory .archived{background:#f0eeeb;color:#574c40}.inventory .warning{background:#fff0d9;color:#62400d}
 .inventory .error{padding:16px;border-left:4px solid #a32e23;background:#fff0ed;color:#792317}
 .inventory .actions a:focus-visible,.inventory-tabs a:focus-visible,.inventory td a:focus-visible,.inventory .error:focus-visible{outline:3px solid #28754e;outline-offset:3px}
+.inventory .master-list table{min-width:560px}.inventory .master-list th:first-child{min-width:180px}.inventory .master-list th:nth-child(2){min-width:230px}.inventory .master-list th:last-child{min-width:110px}
 .inventory caption{text-align:left;font-weight:750;font-size:17px;padding-bottom:12px}.inventory details summary{cursor:pointer;min-height:44px;padding:10px 0}
 @media(max-width:580px){.inventory .form-grid{grid-template-columns:minmax(0,1fr)}.inventory .form-panel{padding:18px}.inventory .actions button{width:100%}}
 </style>'''
+
+
+ACCOUNT_SCRIPT="""<script>(()=>{
+ const form=document.currentScript.previousElementSibling;
+ for(const key of ['akun_persediaan','akun_hpp']){
+  const input=form.elements.namedItem(key),note=form.querySelector('[data-account-name="'+key+'"]');
+  if(!input||!note)continue;
+  const update=()=>{
+   const code=input.value.trim(),list=document.getElementById(input.getAttribute('list'));
+   const match=list&&[...list.options].find(option=>option.value===code);
+   note.textContent=match?code+' · '+match.label:code?'Nama untuk kode '+code+' belum dimuat. Periksa Daftar Akun.':'Pilih kode akun; nama akan ditampilkan jika tersedia.';
+  };
+  input.addEventListener('input',update);update();
+ }
+})();</script>"""
 
 
 def session_for(request):
@@ -71,7 +87,7 @@ def listing(tab,q,status,page,records=None):
              'Belum ada barang persediaan. Pilih barang milik perusahaan dari Produk dan Satuan.')
         rows=f'<tr><td colspan="3">{msg}</td></tr>'
     columns=('Gudang / kode','Lokasi fisik','Status') if tab=='gudang' else ('Barang / SKU / satuan dasar','Pemetaan akun','Status profil')
-    return '<div class="inventory"><section class="panel">'+table('Daftar '+('gudang' if tab=='gudang' else 'barang persediaan'),columns,rows)+navigate('/persediaan/'+tab,page,bool(records and len(records)>PAGE_SIZE),dict(q=q,status=status))+'</section></div>'
+    return '<div class="inventory"><section class="panel master-list">'+table('Daftar '+('gudang' if tab=='gudang' else 'barang persediaan'),columns,rows)+navigate('/persediaan/'+tab,page,bool(records and len(records)>PAGE_SIZE),dict(q=q,status=status))+'</section></div>'
 
 
 @router.get('/persediaan')
@@ -133,7 +149,7 @@ def editor(tab,session,csrf,ident,revision,values,goods=(),accounts=(),*,loading
             fields+='<div>'+field(key,label,values,'maxlength="40" required list="'+listid+'"')
             fields+=datalist(listid,[(code,name+(' · Diarsipkan' if not active else '')) for code,name,kind,active in accounts if kind==category or code==values.get(key)])
             selected=next((name+(' · Diarsipkan' if not active else '') for code,name,_,active in accounts if code==values.get(key)),None)
-            if selected:fields+='<p class="note">'+text(values[key])+' · '+text(selected)+'</p>'
+            fields+='<p class="note" data-account-name="'+key+'">'+('Terakhir dimuat: '+text(values[key])+' · '+text(selected)+'. Nama kode baru perlu diperiksa.' if selected else 'Pilih kode akun; nama akan ditampilkan jika tersedia.')+'</p>'
             fields+='</div>'
         fields+=status
         help_text='Hanya barang milik perusahaan. Barang pelanggan untuk jasa giling tidak termasuk. Menyimpan profil belum menambah stok atau saldo persediaan.'
@@ -160,7 +176,7 @@ def editor(tab,session,csrf,ident,revision,values,goods=(),accounts=(),*,loading
         +('' if is_warehouse else '<p><a href="/produk" target="_blank" rel="noopener">Cari SKU atau kelola barang di Produk dan Satuan (tab baru)</a></p><p class="note">Saran akun menampilkan sebagian kode. Kode akun sah di luar saran tetap dapat diketik; cari kode melalui Daftar Akun.</p><p><a href="/akun" target="_blank" rel="noopener">Cari kode akun (tab baru)</a></p>')
         +'<form method="post" action="'+url+'">'+web._hidden(csrf)+web._company_hidden(session)
         +f'<input type="hidden" name="revisi" value="{revision}"><fieldset'+(' disabled' if loading else '')+' style="border:0;padding:0;min-width:0"><div class="form-grid">'+fields+'</div>'
-        +'</fieldset><div class="actions"><button'+(' disabled' if loading or uncertain else '')+'>'+('Simpan gudang' if is_warehouse else 'Simpan profil')+'</button><a href="/persediaan/'+tab+'">Batal</a></div></form>'+audit_html+'</section></div>')
+        +'</fieldset><div class="actions"><button'+(' disabled' if loading or uncertain else '')+'>'+('Simpan gudang' if is_warehouse else 'Simpan profil')+'</button><a href="/persediaan/'+tab+'">Batal</a></div></form>'+('' if is_warehouse else ACCOUNT_SCRIPT)+audit_html+'</section></div>')
 
 
 def stored(conn,tab,ident):
