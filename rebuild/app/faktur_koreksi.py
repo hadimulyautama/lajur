@@ -1,5 +1,5 @@
 """Read-only invoice lineage metadata; transaction evidence stays in PostgreSQL."""
-from . import faktur_koreksi_gate as gate
+from . import faktur_koreksi_gate as gate, faktur_hapus
 
 
 def info(conn,ident):
@@ -15,8 +15,10 @@ def info(conn,ident):
       WHERE f.id=%s""",(ident,)).fetchone()
     if not row:return None
     root,version,number,successor,latest,paid=row
+    removed=faktur_hapus.receipt(conn,ident)
     reason=''
-    if successor:reason='Versi ini sudah dikoreksi. Buka versi terbaru untuk melanjutkan.'
+    if removed:reason='Faktur sudah dihapus. Buka riwayat penghapusan untuk melihat buktinya.'
+    elif successor:reason='Versi ini sudah dikoreksi. Buka versi terbaru untuk melanjutkan.'
     elif paid:reason='Koreksi faktur dengan riwayat penerimaan belum didukung. Koreksi rekening atau nominal pembayaran melalui Riwayat penerimaan.'
     elif not gate.enabled():reason='Koreksi faktur sedang dijeda.'
     else:
@@ -25,7 +27,7 @@ def info(conn,ident):
         elif conn.execute("""SELECT EXISTS(SELECT FROM lajur.baris_jurnal b JOIN lajur.rekening r ON(r.perusahaan_id,r.kode)=(b.perusahaan_id,b.akun)
            WHERE b.jurnal_id=%s AND(NOT r.aktif OR EXISTS(SELECT FROM lajur.rekening c WHERE(c.perusahaan_id,c.induk_kode)=(r.perusahaan_id,r.kode) AND c.aktif)))""",
            (snap['faktur']['jurnal_id'],)).fetchone()[0]:reason='Akun jurnal asal tidak dapat diposting. Periksa master akun sebelum melakukan koreksi.'
-    return dict(root=root,version=version,number=number,successor=successor,latest=latest,reason=reason,paid=paid)
+    return dict(root=root,version=version,number=number,successor=successor,latest=latest,reason=reason,paid=paid,removed=removed)
 
 
 def history(conn,root):

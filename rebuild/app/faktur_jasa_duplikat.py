@@ -11,16 +11,15 @@ def values(row,today):
                 items=[{k:deepcopy(v) for k,v in item.items() if k in FIELDS} for item in row[7]])
 
 
-def actions(ident,*,draft=False,correction=False,reason='',historical=False):
+def actions(ident,*,draft=False,correction=False,reason='',historical=False,removal=False,removal_reason=''):
     label='Duplikat versi tersimpan' if draft else 'Duplikat faktur'
     return (STYLE+'<div class="invoice-actions" role="group" aria-label="Aksi faktur">'
             +(f'<a class="invoice-primary" href="/penjualan/{ident}/koreksi">Koreksi faktur</a>' if correction else '')
             +f'<a class="invoice-outline" href="/penjualan/{ident}/duplikat">{label}</a>'
+            +(f'<a class="invoice-danger" href="/penjualan/{ident}/hapus">Hapus</a>' if removal else '')
             +(f'<a href="/penjualan/{ident}#riwayat-penerimaan">Riwayat penerimaan</a>' if not draft else '')+'</div>'
-            +('<p class="muted">Duplikat memakai versi tersimpan; perubahan yang belum disimpan tidak ikut disalin.</p>' if draft else
-              '<p class="muted">'+escape(reason)+' Hapus faktur belum tersedia. Koreksi penerimaan dilakukan pada pembayaran terkait di riwayat.</p>' if reason else
-              '<p class="muted">Hapus faktur belum tersedia. Koreksi penerimaan dilakukan pada pembayaran terkait di riwayat.</p>' if correction else
-              '<p class="muted">Koreksi faktur dan Hapus faktur belum tersedia. Koreksi penerimaan dilakukan pada pembayaran terkait di riwayat.</p>'))
+            +('<p class="muted">Duplikat memakai versi tersimpan; perubahan yang belum disimpan tidak ikut disalin. Hapus draf belum didukung.</p>' if draft else
+              '<p class="muted">'+escape(reason)+' '+escape(removal_reason)+' Koreksi penerimaan dilakukan pada pembayaran terkait di riwayat.</p>'))
 
 
 def notice(source,number=''):
@@ -36,6 +35,7 @@ STYLE='''<style>
 .invoice-actions{display:flex;align-items:center;flex-wrap:wrap;gap:12px;margin:16px 0}
 .invoice-actions a,.invoice-cancel{display:inline-flex;align-items:center;min-height:44px}
 .invoice-actions .invoice-outline{border:1px solid #a4bcaf;border-radius:9px;padding:9px 14px;text-decoration:none;font-weight:650}
+.invoice-actions .invoice-danger{color:#8d2424;border:1px solid #ba8989;border-radius:9px;padding:9px 14px;text-decoration:none;font-weight:650}
 .invoice-actions .invoice-primary{background:#244f37;color:#fff;border-radius:9px;padding:9px 14px;text-decoration:none;font-weight:650}
 .invoice-copy-notice{background:#edf4ef;border:1px solid #d5e1d8;border-radius:12px;padding:18px 22px;margin:16px 0;overflow-wrap:anywhere}
 .invoice-copy-notice h2{font-size:18px;margin:0 0 8px}.invoice-copy-notice p{margin:8px 0}
