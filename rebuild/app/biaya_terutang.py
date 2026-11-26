@@ -301,7 +301,7 @@ def ready(conn):
             SELECT oid,prosecdef,proowner,proconfig FROM pg_catalog.pg_proc
             WHERE oid IN (SELECT to_regprocedure(n) FROM unnest(%s::text[]) n)
         ), internals AS (
-            SELECT oid,proowner,proconfig FROM pg_catalog.pg_proc
+            SELECT oid,proname,proowner,proconfig FROM pg_catalog.pg_proc
             WHERE oid IN (SELECT to_regprocedure(n) FROM unnest(%s::text[]) n)
         ), roles AS (
             SELECT * FROM pg_catalog.pg_roles
@@ -314,7 +314,10 @@ def ready(conn):
                (SELECT count(*)=4 AND bool_and(prosecdef AND proowner='lajur_pilot_owner'::regrole
                        AND proconfig IS NOT DISTINCT FROM ARRAY['search_path=pg_catalog']::text[]) FROM writers)
                 AND (SELECT count(*)=4 AND bool_and(proowner='lajur_pilot_owner'::regrole
-                     AND proconfig IS NOT DISTINCT FROM ARRAY['search_path=pg_catalog']::text[]) FROM internals),
+                     AND proconfig IS NOT DISTINCT FROM CASE WHEN proname='kunci_biaya_terutang'
+                       AND to_regclass('lajur.koreksi_penerimaan_jasa') IS NOT NULL
+                       THEN ARRAY['search_path=pg_catalog','lajur.penerimaan_reader_required=1']::text[]
+                       ELSE ARRAY['search_path=pg_catalog']::text[] END) FROM internals),
                (SELECT current_user='lajur_pilot_identity' AND session_user=current_user AND count(*)=3
                 AND bool_and(rolcanlogin AND NOT rolsuper AND NOT rolbypassrls AND NOT rolcreatedb
                 AND NOT rolcreaterole AND NOT rolreplication AND NOT rolinherit
