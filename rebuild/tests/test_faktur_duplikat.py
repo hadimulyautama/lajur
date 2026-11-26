@@ -1,9 +1,10 @@
 """Copy accounting input only; preserve tax instructions even while writes pause."""
 from datetime import date
+from contextlib import nullcontext
 from html.parser import HTMLParser
 from pathlib import Path
 from types import SimpleNamespace
-from unittest.mock import patch
+from unittest.mock import Mock, patch
 from uuid import uuid4
 import sys
 import unittest
@@ -58,6 +59,32 @@ class CopyContract(unittest.TestCase):
             html=ui.editor(SimpleNamespace(cookies={}),('actor',uuid4(),'csrf'),uuid4(),0,uuid4(),values,([],[],[]),source=row[0])
         self.assertIn('value="simpan">',html)
         self.assertNotIn('value="simpan" disabled',html)
+
+    def test_tax_pause_after_loading_retains_copy_inputs_without_write(self):
+        row=self.source();values=copy_invoice.values(row,date(2026,11,26));item=values['items'][0]
+        form=dict(csrf='synthetic',company=str(uuid4()),key=str(uuid4()),rev='0',aksi='simpan',q='',
+                  pelanggan=values['pelanggan'],tanggal=values['tanggal'],jatuh_tempo=values['jatuh_tempo'],
+                  ref='Referensi baru',salinan_dari=str(row[0]))
+        form.update({'item[1][jasa]':item['produk']+'|1','item[1][qty]':'3','item[1][harga]':'123456',
+                     'item[1][mode_ppn]':item['mode_ppn'],'item[1][versi_ppn]':item['versi_ppn']})
+        conn=Mock();request=SimpleNamespace(cookies={});active=('actor',uuid4(),'csrf')
+        from fastapi.responses import HTMLResponse
+        with patch.object(ui,'_auth',return_value=(active,0,uuid4())), \
+             patch.object(ui.web,'_principal',side_effect=lambda *a,**k:nullcontext(conn)), \
+             patch.object(ui.faktur_jasa,'execute',return_value=Mock(fetchone=lambda:row)), \
+             patch.object(ui,'choices',return_value=([],[],[])),patch.object(ui,'ppn_enabled',return_value=False), \
+             patch.object(ui.web,'_company_hidden',return_value=''), \
+             patch.object(ui.web,'_page',side_effect=lambda title,body,active:HTMLResponse(body)):
+            response=ui._write(request,uuid4(),form)
+        self.assertEqual(response.status_code,409)
+        html=response.body.decode();fields=Inputs(html).fields
+        self.assertEqual(fields['item[1][harga]'],'123456')
+        self.assertEqual(fields['item[1][qty]'],'3')
+        self.assertEqual(fields['item[1][versi_ppn]'],item['versi_ppn'])
+        self.assertEqual(fields['salinan_dari'],str(row[0]))
+        self.assertIn('Referensi baru',html)
+        self.assertIn('Isian dan pengaturan PPN Anda tetap ada',html)
+        conn.execute.assert_not_called()
 
 
 if __name__=='__main__':unittest.main()

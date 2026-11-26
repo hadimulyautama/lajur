@@ -24,6 +24,10 @@ ROW_KEY=re.compile(r'item\[([1-9][0-9]?)\]\[(jasa|qty|harga|mode_ppn|versi_ppn)\
 CONF={'csrf','company','key','rev','aksi'}
 
 
+class PPNFakturDijeda(Exception):
+    """Retain the editor when tax writes pause after the form was loaded."""
+
+
 def configured():
     return os.environ.get('LAJUR_FAKTUR_JASA_ENABLED')=='1'
 
@@ -459,10 +463,12 @@ def _write(request,ident,form):
                     stored=faktur_jasa.execute(conn,faktur_jasa.DETAIL,(ident,)).fetchone() if rev else None
                     if any(x.get('mode_ppn','tanpa')!='tanpa' or x.get('versi_ppn')
                            for x in values['items']+ (stored[7] if stored else [])):
-                        raise HTTPException(409,'Penulisan draf berpajak sedang dijeda.')
+                        raise PPNFakturDijeda
                 conn.execute('SELECT lajur.simpan_faktur_jasa(%s,%s,%s,%s,%s,%s,%s,%s)',
                     (ident,rev,key,customer,day,due,values['ref'],Jsonb(values['items']))).fetchone()
             return RedirectResponse(f'{URL}/{ident}',status_code=303)
+        except PPNFakturDijeda:
+            status,error=409,'Penulisan draf berpajak sedang dijeda. Isian dan pengaturan PPN Anda tetap ada.'
         except (ValueError,errors.InvalidTextRepresentation,errors.InvalidParameterValue,errors.CheckViolation):
             status,error=422,'Periksa pelanggan, tanggal, dan jasa aktif. Isian Anda tetap ada.'
         except (errors.UniqueViolation,errors.TooManyRows):
