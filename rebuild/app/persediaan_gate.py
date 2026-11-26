@@ -13,7 +13,13 @@ def configured():
 
 
 def installed(conn):
-    return conn.execute("SELECT to_regclass('lajur.profil_persediaan') IS NOT NULL OR to_regclass('lajur.gudang') IS NOT NULL").fetchone()==(True,)
+    return conn.execute("""SELECT to_regclass('lajur.profil_persediaan') IS NOT NULL OR to_regclass('lajur.gudang') IS NOT NULL
+      OR to_regclass('lajur.audit_gudang') IS NOT NULL OR to_regclass('lajur.audit_profil_persediaan') IS NOT NULL
+      OR to_regprocedure('lajur.simpan_gudang(uuid,integer,text,text,text,text,boolean)') IS NOT NULL
+      OR to_regprocedure('lajur.simpan_profil_persediaan(uuid,integer,text,text,boolean)') IS NOT NULL
+      OR to_regprocedure('lajur.jaga_jenis_persediaan()') IS NOT NULL
+      OR EXISTS(SELECT FROM pg_trigger WHERE tgrelid=to_regclass('lajur.produk') AND tgname='jenis_persediaan_tetap' AND NOT tgisinternal)
+      OR EXISTS(SELECT FROM lajur.migrasi_modul WHERE versi='0022_gudang_profil_persediaan')""").fetchone()==(True,)
 
 
 def ready(conn):

@@ -52,6 +52,15 @@ class MasterContract(unittest.TestCase):
         self.assertIn('/persediaan/barang/'+str(P),body)
         self.assertEqual(response.headers['cache-control'],'no-store')
 
+    def test_read_only_maintenance_keeps_input_without_retry(self):
+        for error in (psycopg.errors.ActiveSqlTransaction,psycopg.errors.ReadOnlySqlTransaction):
+            with patch.object(ui,'session_for',return_value=SESSION),patch.object(web,'_csrf'),patch.object(web,'_principal',side_effect=error('maintenance')) as principal,patch.object(web,'_page',side_effect=psycopg.OperationalError('offline')):
+                response=ui.save('barang',SimpleNamespace(),data())
+            self.assertEqual(response.status_code,503)
+            self.assertEqual(principal.call_count,1)
+            self.assertIn(f'value="{P}" selected',response.body.decode())
+            self.assertIn('<button disabled>Simpan profil',response.body.decode())
+
     def test_archive_and_audit_render_human_values_without_internal_snapshot(self):
         from datetime import datetime,timezone
         body=ui.editor('gudang',SESSION,'csrf',P,2,dict(kode='G1',nama='<script>bad()</script>',lokasi_fisik='Pabrik',catatan='',aktif='0'),audit=[(2,datetime(2026,11,26,tzinfo=timezone.utc),dict(perusahaan_id=str(C),kode='G1',nama='<script>bad()</script>',lokasi_fisik='Pabrik',catatan='',aktif=False))])

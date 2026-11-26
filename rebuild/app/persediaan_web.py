@@ -241,6 +241,9 @@ def save(tab,request,data,ident=None):
         error='Kode gudang sudah digunakan dalam perusahaan ini. Pilih kode lain.';status=409
     except (psycopg.errors.CheckViolation,psycopg.errors.InvalidParameterValue,psycopg.errors.ForeignKeyViolation):
         error=('Periksa kode, nama dan lokasi fisik gudang.' if tab=='gudang' else 'Pilih Barang aktif dan akun aset/debit serta HPP beban/debit yang aktif, dapat diposting, dan milik perusahaan ini.')
+    except (psycopg.errors.ActiveSqlTransaction,psycopg.errors.ReadOnlySqlTransaction):
+        error='Penyimpanan sementara belum tersedia. Isian tetap di bawah; periksa detail, lalu buka kembali formulir setelah pemeliharaan selesai.'
+        status=503;uncertain=True
     except (psycopg.OperationalError,psycopg.InterfaceError):
         error='Hasil penyimpanan belum dapat dipastikan karena koneksi terputus. Isian tetap di bawah. Periksa detail atau daftar terlebih dahulu; jangan membuat data baru untuk mencoba lagi.'
         status=503;uncertain=True
@@ -260,7 +263,8 @@ def save(tab,request,data,ident=None):
         if uncertain:
             check_id=ident if tab=='gudang' else values['produk_id']
             body+='<div class="inventory"><a href="/persediaan/'+tab+'/'+text(check_id)+'">Periksa hasil pada detail</a></div>'
-        if status==409 and ident:body+='<div class="inventory"><a href="/persediaan/'+tab+'/'+str(ident)+'" target="_blank" rel="noopener">Bandingkan dengan versi terbaru (tab baru)</a></div>'
+        compare_id=ident or (values.get('produk_id') if tab=='barang' else None)
+        if status==409 and compare_id:body+='<div class="inventory"><a href="/persediaan/'+tab+'/'+text(compare_id)+'" target="_blank" rel="noopener">Bandingkan dengan versi terbaru (tab baru)</a></div>'
         try: response=web._page('Periksa persediaan',body,session)
         except (psycopg.OperationalError,psycopg.InterfaceError):
             # Submitted input only, no server records or fabricated company name.
