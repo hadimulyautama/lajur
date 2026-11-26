@@ -9,8 +9,9 @@ from .tampilan_tanggal import waktu_tampil
 
 router=APIRouter()
 STYLES='''<style>
-.inventory{min-width:0}.inventory .actions,.inventory-tabs{display:flex;gap:12px;align-items:center;flex-wrap:wrap;margin:16px 0}
-.inventory-tabs a,.inventory .actions a,.inventory td a{display:inline-flex;align-items:center;min-height:44px;padding:8px 4px}
+.inventory{min-width:0}.inventory a{display:inline-flex;align-items:center;min-height:44px;min-width:44px}.inventory .actions,.inventory-tabs{display:flex;gap:12px;align-items:center;flex-wrap:wrap;margin:16px 0}
+.inventory-tabs a,.inventory .actions a,.inventory td a{display:inline-flex;align-items:center;min-height:44px;min-width:44px;padding:8px 8px}
+.inventory .actions a.action{padding:10px 16px}.inventory .audit-date{white-space:nowrap}
 .inventory-tabs a{padding:10px 16px;border:1px solid #b2c6b8;border-radius:9px;background:#fff;text-decoration:none}
 .inventory-tabs a[aria-current=page]{background:#e3efe6;border-color:#367552;color:#173e2c;font-weight:750}
 .inventory .note{color:#455d50;font-size:14px}.inventory .notice{padding:14px 18px;border-left:4px solid #64826e;background:#edf3ee;margin:16px 0}
@@ -145,7 +146,8 @@ def editor(tab,session,csrf,ident,revision,values,goods=(),accounts=(),*,loading
         for rev,at,snap in audit:
             summary='<dl>'+''.join('<dt>'+label+'</dt><dd>'+text(snap.get(key,''))+'</dd>' for key,label in labels)
             summary+='<dt>Status</dt><dd>'+('Aktif' if snap.get('aktif') else 'Diarsipkan')+'</dd></dl>'
-            rows+='<tr><td>'+str(rev)+'</td><td>'+text(waktu_tampil(at))+'</td><td>'+summary+'</td></tr>'
+            date_label,_,clock_label=waktu_tampil(at).partition(' ')
+            rows+='<tr><td>'+str(rev)+'</td><td><span class="audit-date">'+text(date_label)+'</span><small>'+text(clock_label)+'</small></td><td>'+summary+'</td></tr>'
         audit_html='<details><summary>Riwayat perubahan konfigurasi</summary>'+table('Riwayat konfigurasi',('Revisi','Waktu','Nilai tersimpan'),rows)+'</details>'
     if values.get('mapping_valid') is False:error_html+='<p class="notice">Pemetaan akun perlu diperiksa sebelum transaksi persediaan dapat diaktifkan.</p>'
     picker=''

@@ -18,9 +18,12 @@ Pemilik barang adalah perusahaan berwenang dari sesi. Lokasi fisik berupa nama p
 | Akuntansi | accounting_correction20_resume | kontrak diterima, oracle pengakuan independen |
 | Finance/HPP | finance_hpp_inventory_next | kontrak diterima, formula biaya belum ditetapkan |
 | PostgreSQL | database_inventory_next | kontrak bersyarat diterima; persiapan QA sintetis independen |
-| Frontend/backend/AppSec | belum ditugaskan pada source0022 | menunggu kandidat; root satu penulis aplikasi |
-| QA browser | belum ditugaskan irisan A | kelulusan21 tidak dipakai sebagai bukti22 |
-| Technology stack/pajak/SRE | belum ditugaskan irisan A | tidak ada perubahan stack/perhitungan PPN |
+| Frontend developer | frontend_inventory22 | review/mock selesai; UUID, input koneksi gagal dan audit diperbaiki |
+| Backend developer | backend_inventory22 | source diterima bersyarat QA exact |
+| AppSec defensif | appsec_inventory22 | source/tes murni diterima bersyarat QA exact |
+| QA browser | qa_browser_inventory22 | uji native Chrome390/1366 berjalan pada fixture sintetis tersendiri |
+| SRE/keandalan rilis | sre_inventory22 | source/operator/rollback direview; gerbang rilis menunggu bukti final |
+| Technology stack/pajak | belum ditugaskan irisan A | tidak ada perubahan stack/perhitungan PPN |
 | Koordinasi/implementasi/rilis | root | aktif; tidak ada penulis aplikasi paralel |
 
 Identitas lama di bagian historis bawah bukan instance yang dipindahkan atau klaim aktif.
