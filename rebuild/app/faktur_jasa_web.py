@@ -13,7 +13,7 @@ from starlette.concurrency import run_in_threadpool
 from psycopg import errors
 from psycopg.types.json import Jsonb
 
-from . import biaya_terutang, faktur_jasa, kas_bank, web
+from . import biaya_terutang, faktur_jasa, faktur_jasa_duplikat as copy_invoice, kas_bank, web
 from .jurnal import nilai_minor
 from .faktur_jasa_preview import estimate, PratinjauFakturTidakValid
 from .produk_web import navigate
@@ -133,21 +133,28 @@ def _item_markup(i,row,services,count,versions):
             + input_(f'item[{i}][harga]','Harga per satuan (Rp)',row.get('harga',''),'text',' inputmode="decimal" maxlength="16"')
             + (selection(f'item[{i}][mode_ppn]','Cara harga PPN',[('tanpa','Tanpa PPN'),('termasuk','Harga termasuk PPN'),
                          ('belum_termasuk','Harga belum termasuk PPN')],row.get('mode_ppn','tanpa'))
-               + selection(f'item[{i}][versi_ppn]','Versi PPN Jual',versions,row.get('versi_ppn','')) if ppn_enabled() else '')
+               + selection(f'item[{i}][versi_ppn]','Versi PPN Jual',versions,row.get('versi_ppn','')) if ppn_enabled() else
+               ('<p>PPN Jual sedang dijeda. Pengaturan pajak item ini tetap dipertahankan; simpan menunggu PPN aktif.</p>'
+                +hidden(f'item[{i}][mode_ppn]',row.get('mode_ppn','tanpa'))
+                +hidden(f'item[{i}][versi_ppn]',row.get('versi_ppn',''))
+                if row.get('mode_ppn','tanpa')!='tanpa' or row.get('versi_ppn') else ''))
             + '</div>'+(f'<button name="aksi" value="hapus:{i}" formnovalidate>Hapus jasa {i}</button>'
                          if count>1 else '')+'</fieldset>')
 
 
-def editor(request,active,ident,revision,key,values,known=None,error='',q=''):
+def editor(request,active,ident,revision,key,values,known=None,error='',q='',*,source=None,source_number=''):
     customers,services,versions=known or ([],[],[])
     rows=values.get('items') or [{}]
     disabled='' if known is not None else ' disabled'
     alert=f'<p role="alert">{txt(error)}</p>' if error else ''
+    tax_paused=not ppn_enabled() and any(x.get('mode_ppn','tanpa')!='tanpa' or x.get('versi_ppn') for x in rows)
     return (f'<p><a href="{URL}">Kembali ke Penjualan</a></p>'
-            '<p>Hanya untuk jasa yang sudah diberikan. Tidak ada perubahan stok.</p>'+alert
+            +(copy_invoice.notice(source,source_number) if source else copy_invoice.actions(ident,draft=True) if revision else '')
+            +'<p>Hanya untuk jasa yang sudah diberikan. Tidak ada perubahan stok.</p>'+alert
             + ('<p>Untuk item berpajak, pilih versi PPN Jual yang efektif pada tanggal transaksi.</p>' if ppn_enabled() else '')
             +'<style>.invoice-item{min-width:0;border:1px solid #bfcec2;border-radius:12px;margin:16px 0;padding:12px}.invoice-item legend{font-weight:700}</style>'
             +f'<form method="post" action="{URL}/{ident}">'+headers(request,active,revision,key)
+            +(hidden('salinan_dari',source) if source else '')
             +f'<fieldset{disabled} style="min-width:0"><legend>Rincian faktur</legend><div class="panel">'
             +'<button name="aksi" value="lihat" formnovalidate>Periksa isian</button>'
             +input_('q','Cari pelanggan atau jasa',q,'search',' maxlength="100"')
@@ -158,7 +165,8 @@ def editor(request,active,ident,revision,key,values,known=None,error='',q=''):
             +input_('ref','Referensi',values.get('ref',''),'text',' maxlength="160"')+'</div>'
             +''.join(_item_markup(i,v,services,len(rows),versions) for i,v in enumerate(rows,1))
             +('<p><button name="aksi" value="tambah" formnovalidate>Tambah jasa</button></p>' if len(rows)<40 else '')
-            +'<p><button name="aksi" value="simpan">Simpan draf</button></p></fieldset></form>'
+            +'<p><button name="aksi" value="simpan"'+(' disabled' if tax_paused else '')+'>Simpan draf</button></p></fieldset></form>'
+            +(f'<p><a class="invoice-cancel" href="{URL}/{source}">Batal</a></p>' if source else '')
             +(f'<p><a href="{URL}/{ident}/posting">Periksa dan posting draf tersimpan</a></p>' if known and revision else ''))
 
 
@@ -207,6 +215,22 @@ def daftar(request: Request, q: str='', page: int=1):
 def baru(request: Request):
     session(request)
     return RedirectResponse(f'{URL}/{uuid4()}?baru=1',status_code=303)
+
+
+@router.get(URL+'/{ident}/duplikat')
+def duplicate(request: Request, ident: UUID):
+    active=session(request)
+    target,key=uuid4(),uuid4()
+    def load():
+        with web._principal(active,read_snapshot=True) as conn:
+            source=faktur_jasa.execute(conn,faktur_jasa.DETAIL,(ident,)).fetchone()
+            if source is None:
+                return f'<p role="alert">Faktur sumber tidak tersedia di perusahaan aktif.</p><a href="{URL}">Kembali ke Penjualan</a>'
+            values=copy_invoice.values(source,biaya_terutang.hari_ini())
+            options=choices(conn,values)
+        return editor(request,active,target,0,key,values,options,source=ident,source_number=source[1])
+    return web._stream_page('Duplikat Faktur Jasa',active,request,load,
+        editor(request,active,target,0,key,draft_default(),source=ident))
 
 
 @router.get(URL+'/piutang')
@@ -265,7 +289,9 @@ def posted_html(conn,request,active,row,key,values=None,problem=''):
           +selection('rekening','Rekening penerimaan',accounts,values.get('rekening',''))
           +input_('jumlah','Jumlah diterima (Rp)',values.get('jumlah',''),'text',' inputmode="decimal"')
           +'<button>Catat penerimaan</button></form></section>') if balance>0 else ''
-    return (f'<p><a href="{URL}">Kembali ke Penjualan</a></p><section class="panel"><h2>{txt(no)}</h2>'
+    state='Lunas' if balance==0 else 'Belum dibayar' if balance==total else 'Dibayar sebagian'
+    return (f'<p><a href="{URL}">Kembali ke Penjualan</a></p><section class="panel invoice-summary"><h2>{txt(no)}</h2>'
+            f'<p><strong>{state}</strong></p>'+copy_invoice.actions(ident)+
             f'<p>{txt(name)} · {tanggal_tampil(day)} · Jatuh tempo {tanggal_tampil(due)}</p>'
             f'<p>Total {kas_bank.rupiah(total)} · <strong>Sisa {kas_bank.rupiah(balance)}</strong></p>'+tax_panel+
             f'<p><a href="/jurnal/{journal}">Lihat jurnal faktur</a></p><ul>{details}</ul></section>'+form+
@@ -345,7 +371,7 @@ async def data(request):
             raise HTTPException(413,'Formulir terlalu besar.')
         raw.extend(chunk)
     try:
-        pairs=parse_qsl(raw.decode('ascii'),keep_blank_values=True,strict_parsing=True,errors='strict',max_num_fields=210)
+        pairs=parse_qsl(raw.decode('ascii'),keep_blank_values=True,strict_parsing=True,errors='strict',max_num_fields=211)
         form=dict(pairs)
         if len(form)!=len(pairs) or not CONF<=set(form):
             raise ValueError
@@ -376,7 +402,7 @@ def parse_editor(form):
         raise ValueError
     rows={}
     for name,value in form.items():
-        if name in doc or name in CONF:
+        if name in doc or name in CONF or name=='salinan_dari':
             continue
         match=ROW_KEY.fullmatch(name)
         if not match or not 1<=int(match[1])<=40:
@@ -403,6 +429,18 @@ async def write(request: Request, ident: UUID):
 
 def _write(request,ident,form):
     active,rev,key=_auth(request,form)
+    source=None
+    source_number=''
+    if 'salinan_dari' in form:
+        try:
+            source=UUID(form['salinan_dari'])
+            if rev or source==ident:raise ValueError
+        except (ValueError,AttributeError):
+            raise HTTPException(422,'Sumber salinan tidak valid.') from None
+        with web._principal(active,read_snapshot=True) as conn:
+            row=faktur_jasa.execute(conn,faktur_jasa.DETAIL,(source,)).fetchone()
+            if row is None:raise HTTPException(404,'Faktur sumber tidak tersedia di perusahaan aktif.')
+            source_number=row[1]
     try:
         values=parse_editor(form)
     except ValueError:
@@ -440,7 +478,8 @@ def _write(request,ident,form):
         raise HTTPException(422,'Tindakan faktur tidak valid.')
     with web._principal(active,read_snapshot=True) as conn:
         options=choices(conn,values,q)
-    page=web._page('Faktur Jasa',editor(request,active,ident,rev,key,values,options,error,q),active)
+    page=web._page('Duplikat Faktur Jasa' if source else 'Faktur Jasa',
+                   editor(request,active,ident,rev,key,values,options,error,q,source=source,source_number=source_number),active)
     page.status_code=status
     return page
 

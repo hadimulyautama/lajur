@@ -25,6 +25,25 @@ Audit antarmuka Kledo 24 November 2026, terhadap menu sesi yang telah masuk. Pem
 | 6 | Laporan formal, bantuan operasional, integrasi | `#/reports` memperlihatkan tautan pada daftar di bawah. Menu Distribusi, Membership, Marketplace; tautan keluar Payroll dan CRM; FAQ. POS di luar paket yang diminta. | Akun/jurnal/draf/buku besar live. Rekonsiliasi neraca saldo → neraca, L/R, arus kas, perubahan modal; uji tanggal, pajak, drill-down, cetak dan cakupan peran. Inventaris integrasi sebagai keputusan cakupan, bukan izin mengaktifkan pihak ketiga. |
 | 7 | Migrasi pembukaan dan histori Kledo → data yang telah direkonsiliasi | Kebutuhan migrasi. Tidak membuka isi data, mengekspor, atau menguji impor pada akun. | Prototipe lokal pembaca referensi; lama: history, synthetic_opening_overlap. Gunakan contoh: COA → kontak/produk → saldo awal → piutang/utang per dokumen, pelunasan dan umur → stok per gudang, qty dan biaya → aset per unit, perolehan serta akumulasi. Cocokkan ke saldo kontrol, bedakan histori vs saldo pembukaan, ulang batch bebas duplikasi. |
 
+### Aksi Faktur Jasa dan penerimaan — audit terarah 26 November
+
+Baseline tetap registri ini, bukan peta kedua. Pemeriksaan browser resmi baca-saja Beta `c89b069` membuktikan daftar → nomor faktur → detail: tidak ada aksi faktur, dan pada contoh yang belum memiliki penerimaan muncul “Belum ada penerimaan”. Readback runtime membuktikan flag koreksi penerimaan1, SHA/hash cocok serta health200. Ini gap fungsi faktur, bukan kegagalan aktivasi koreksi receipt.
+
+Pada sesi Kledo existing, daftar Tagihan memperlihatkan filter Belum Dibayar/Dibayar Sebagian/Lunas/Tak Tertagih. Satu detail berstatus lunas yang terkait pengiriman memperlihatkan Print, Bagikan, Kirim Tagihan serta tautan penerimaan; Ubah/Hapus/Duplikat tidak terlihat untuk sesi/status tersebut. Hak/status lain dan efek aksi **belum diverifikasi**. Tidak melakukan penyimpanan, penghapusan, ekspor atau pengumpulan isi transaksi. Jangan menyimpulkan aksi universal dari satu sesi. Kebutuhan tiga aksi faktur berasal dari permintaan eksplisit pengguna dan tetap harus dipenuhi sesuai semantiknya.
+
+| Halaman/status | Bukti aktual Beta c89/schema19 | Kandidat irisan Duplikat | Gap berikutnya |
+|---|---|---|---|
+| Daftar Penjualan | Nomor membuka detail; status Draf/Diposting | Tetap | Filter/status pembayaran terperinci |
+| Detail draf | Form sunting versi tersimpan; tanpa Hapus/Duplikat | Duplikat versi tersimpan → formulir baru | Hapus draf dengan audit |
+| Detail terbit tanpa penerimaan | Tidak ada aksi faktur; form Catat penerimaan | Duplikat faktur, ringkasan Belum dibayar, tautan riwayat; alasan koreksi receipt belum ada | Koreksi dan Hapus faktur |
+| Detail sebagian/lunas | Source receipt19 mendukung saldo efektif dan koreksi penerimaan aktif | Duplikat tanpa menyalin pembayaran; status eksplisit | Koreksi/Hapus faktur dengan guard alokasi dan jurnal |
+| Riwayat penerimaan aktif | Koreksi per receipt ketika flag1 | Label eksplisit Koreksi penerimaan | Peringatan periode sebelum mengisi |
+| Penerimaan dikoreksi | Leaf aktif dapat dikoreksi; sumber/jejak tertaut | Perilaku domain tetap | Hapus/duplikat receipt belum ditetapkan; jangan meniru aksi faktur |
+| Periode terkunci | Posting perubahan ditolak domain; pembacaan tetap | Boleh buka salinan sebagai transaksi baru bertanggal hari ini, master/pajak divalidasi ulang | Koreksi/Hapus faktur harus menolak atomik seluruh tanggal terdampak |
+| Izin/perusahaan | Admin perusahaan aktif; perusahaan lain tidak terlihat | Sumber salinan dibaca melalui principal/RLS yang sama | Peran tambahan belum aktif |
+
+Duplikat belum boleh disebut live sebelum rilis diverifikasi. Kontrak: GET, cari, tambah/hapus baris dan Batal tidak membuat dokumen/jurnal/pembayaran atau mengambil nomor. Salin hanya pelanggan dan input jasa/jumlah/harga/instruksi PPN; tanggal/jatuh tempo hari ini WIB, referensi kosong, UUID/kunci baru/revisi0. Simpan eksplisit memakai writer normal; snapshot PPN final, nomor, status, penerimaan dan jurnal lama tidak diwariskan. Bila PPN dijeda, instruksi pajak tetap tersimpan dalam form dan Simpan dinonaktifkan, bukan diubah menjadi tanpa PPN. Koreksi faktur, Hapus faktur dan Koreksi penerimaan adalah tiga objek/alur berbeda; jangan tampilkan aksi aktif palsu.
+
 ### Kontrak rilis Produk dan Satuan
 
 - Satuan dasar dan identitas produk memberi acuan tetap bagi dokumen berikutnya. Konversi harus dalam dimensi yang sama. Contoh sintetis untuk satu SKU beras dengan dasar kg dan satu karung berisi 25 kg: dua karung ditambah 0,125 kg menghasilkan 50,125 kg. SKU kedua dapat memakai ukuran karung berbeda. Konversi kg ke liter harus ditolak.
