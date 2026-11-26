@@ -10,6 +10,11 @@ from .produk_web import text,select
 def json_data(value):return json.dumps(value,ensure_ascii=False,separators=(',',':')).replace('<','\\u003c').replace('>','\\u003e').replace('&','\\u0026')
 
 
+def cancel_control(url,*,uncertain=False,deleting=False):
+    if uncertain:return '<span data-engine-submitted-status role="status">Penyimpanan sudah dikirim. Periksa hasilnya.</span>'
+    return '<a data-stock-cancel href="'+text(url)+'"'+(' data-cancel-delete' if deleting else '')+'>Batal</a><noscript><p>Setelah menekan Simpan, meninggalkan halaman tidak membatalkan penyimpanan. Periksa riwayat sebelum mencoba lagi.</p></noscript>'
+
+
 def checked_json(request,active,result,status_code=200):
     # A lookup may finish after another tab switches company or revokes access.
     # Recheck before publishing data, including errors that carry a document link.

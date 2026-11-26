@@ -9,7 +9,7 @@ from . import saldo_awal as domain,saldo_awal_gate as gate,persediaan_gate,web
 from .produk_web import browser_form,text,field,select,table,navigate
 from .persediaan_web import header
 from .saldo_awal_client import SCRIPT
-from .persediaan_forms import json_data,checked_json,picker,response_page
+from .persediaan_forms import json_data,checked_json,picker,response_page,cancel_control
 from .tampilan_tanggal import tanggal_tampil,waktu_tampil
 
 router=APIRouter();BASE='/persediaan/saldo-awal'
@@ -115,7 +115,7 @@ def editor(ident,values,options=None,original=None,*,loading=False,error='',snap
         '<noscript><style>.stock-form [data-add],.stock-form [data-remove]{display:none}</style><p>Pilih barang lalu tekan Hitung dampak untuk memuat satuan yang sesuai. Lengkapi satuan dan isian, hitung kembali, lalu Simpan. Langkah ini hanya membaca; belum membukukan.</p></noscript>'
         '<div class="actions"><button type="submit" class="secondary" name="aksi" value="hitung" data-preview formnovalidate>Hitung dampak</button>'
         '<button type="submit" data-save'+('' if enabled else ' disabled')+'>'+('Simpan koreksi' if frozen else 'Simpan saldo awal')+'</button>'
-        '<a href="'+text(BASE+'/'+str(values['asal']) if frozen else BASE)+'">Batal</a></div></fieldset>'+recovery+'</form>'+SCRIPT+'</section></div>')
+        +cancel_control(BASE+'/'+str(values['asal']) if frozen else BASE,uncertain=uncertain)+'</div></fieldset>'+recovery+'</form>'+SCRIPT+'</section></div>')
     return body
 
 

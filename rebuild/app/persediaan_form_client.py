@@ -9,12 +9,16 @@ CORE=r'''const form=document.currentScript.previousElementSibling;
  const money=n=>{let v=BigInt(String(n)),negative=v<0n;if(negative)v=-v;const whole=(v/100n).toString().replace(/\B(?=(\d{3})+(?!\d))/g,'.'),cent=(v%100n).toString().padStart(2,'0');return(negative?'−':'')+'Rp '+whole+(cent==='00'?'':','+cent);};
  function initializeStockForm(options){
   if(!impact||!save)return;
+  function submittedStatus(message){
+   for(const link of form.querySelectorAll('[data-stock-cancel]'))link.replaceWith(node('span',message,{'data-engine-submitted-status':'1',role:'status'}));
+   for(const status of form.querySelectorAll('[data-engine-submitted-status]'))status.textContent=message;
+  }
   if(form.dataset.uncertain==='1'){
    let submitting=false;
    form.addEventListener('submit',event=>{
     if(submitting||event.submitter?.dataset.retry===undefined){event.preventDefault();return;}
-    submitting=true;event.submitter.disabled=true;event.submitter.textContent='Memeriksa dan menyimpan isian yang sama…';
-   });addEventListener('pageshow',event=>{if(event.persisted){submitting=false;const retry=form.querySelector('[data-retry]');if(retry){retry.disabled=false;retry.textContent='Coba simpan isian yang sama';}}});return {uncertain:true};
+    submittedStatus('Penyimpanan sedang diproses…');submitting=true;event.submitter.disabled=true;event.submitter.textContent='Memeriksa dan menyimpan isian yang sama…';
+   });addEventListener('pageshow',event=>{if(event.persisted){submittedStatus('Penyimpanan sudah dikirim. Periksa hasilnya.');submitting=false;const retry=form.querySelector('[data-retry]');if(retry){retry.disabled=false;retry.textContent='Coba simpan isian yang sama';}}});return {uncertain:true};
   }
   let sequence=0,controller,timer,submitting=false,submittedEntries;
   function invalidate(message=options.message){
@@ -76,11 +80,12 @@ CORE=r'''const form=document.currentScript.previousElementSibling;
    if(submitting){event.preventDefault();return;}
    if(form.dataset.uncertain==='1'){
     if(event.submitter?.dataset.retry===undefined){event.preventDefault();return;}
-    submitting=true;event.submitter.disabled=true;event.submitter.textContent='Memeriksa dan menyimpan isian yang sama…';return;
+    submittedStatus('Penyimpanan sedang diproses…');submitting=true;event.submitter.disabled=true;event.submitter.textContent='Memeriksa dan menyimpan isian yang sama…';return;
    }
    if(event.submitter?.dataset.preview!==undefined){event.preventDefault();preview();return;}
    if(!form.elements.namedItem('fingerprint').value){event.preventDefault();preview();return;}
    submittedEntries=[...new FormData(form)].map(([k,v])=>[k,String(v)]);
+   submittedStatus('Penyimpanan sedang diproses…');
    // Freeze visible values and submit the exact captured successful controls.
    // Disabling a field without this transport would remove it from native POST.
    const transport=node('div',undefined,{'data-engine-transport':'1'});
@@ -91,6 +96,7 @@ CORE=r'''const form=document.currentScript.previousElementSibling;
   });
   addEventListener('pageshow',event=>{
    if(!event.persisted||!submittedEntries)return;
+   submittedStatus('Penyimpanan sudah dikirim. Periksa hasilnya.');
    submitting=false;clearTimeout(timer);controller?.abort();++sequence;
    let recovery=form.querySelector('[data-engine-recovery]');
    if(!recovery){

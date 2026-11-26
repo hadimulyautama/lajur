@@ -6,7 +6,7 @@ from fastapi.responses import RedirectResponse
 from . import transfer as domain,transfer_gate as gate,saldo_awal_gate,persediaan_gate,web
 from .produk_web import browser_form,text,field,table,navigate
 from .persediaan_web import header
-from .persediaan_forms import STYLES,json_data,picker,checked_json,response_page
+from .persediaan_forms import STYLES,json_data,picker,checked_json,response_page,cancel_control
 from .transfer_client import SCRIPT
 from .tampilan_tanggal import tanggal_tampil,waktu_tampil
 router=APIRouter();BASE='/persediaan/transfer'
@@ -69,7 +69,7 @@ def editor(ident,values,options=None,original=None,*,loading=False,error='',snap
       +('' if gate.writable() else '<p class="notice">Penyimpanan transfer sedang dijeda. Riwayat dan Kartu Stok tetap tersedia.</p>')
       +'<form method="post" action="'+BASE+'/'+str(ident)+'" data-loading="'+('1' if loading else '0')+'" data-uncertain="'+('1' if uncertain else '0')+'" data-deleting="'+('1' if deleting else '0')+'" data-writable="'+('1' if gate.writable() else '0')+'">'+ids
       +'<script type="application/json" data-choices>'+json_data(choices)+'</script><fieldset'+(' disabled' if loading or uncertain else '')+'>'+fields+'<section class="impact" data-impact aria-live="polite">'+impact(snap,deleting)+'</section>'
-      '<noscript><p>Hitung dampak sebelum Simpan; langkah ini hanya membaca data. Tidak wajib menyimpan draf.</p></noscript><div class="actions"><button type="submit" class="secondary" name="aksi" value="hitung" data-preview formnovalidate>Hitung dampak</button><button type="submit" data-save'+('' if enabled else ' disabled')+'>'+('Hapus transfer' if deleting else 'Simpan transfer')+'</button><a href="'+text(cancel)+'"'+(' data-cancel-delete' if deleting else '')+'>Batal</a></div></fieldset>'+recovery+'</form>'+SCRIPT+'</div>')
+      '<noscript><p>Hitung dampak sebelum Simpan; langkah ini hanya membaca data. Tidak wajib menyimpan draf.</p></noscript><div class="actions"><button type="submit" class="secondary" name="aksi" value="hitung" data-preview formnovalidate>Hitung dampak</button><button type="submit" data-save'+('' if enabled else ' disabled')+'>'+('Hapus transfer' if deleting else 'Simpan transfer')+'</button>'+cancel_control(cancel,uncertain=uncertain,deleting=deleting)+'</div></fieldset>'+recovery+'</form>'+SCRIPT+'</div>')
 
 
 def problem(exc):

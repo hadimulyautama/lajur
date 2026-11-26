@@ -71,6 +71,17 @@ class FormRecovery(unittest.TestCase):
             self.assertEqual(Counter(tree.fields),Counter(domain.FIELDS))
             self.assertNotIn('name="jumlah"',body);self.assertNotIn('name="nilai"',body)
             self.assertIn('Coba simpan isian yang sama',body)
+            self.assertNotIn('data-stock-cancel',body.split('<script>(()=>{')[0]);self.assertIn('Penyimpanan sudah dikirim. Periksa hasilnya.',body)
+
+    def test_opening_uncertain_also_removes_cancel_but_keeps_status_and_retry(self):
+        from app import saldo_awal_web as opening
+        v=values();v.update(gudang=str(uuid4()),ekuitas='3000',items=[dict(produk=str(uuid4()),satuan='kg',jumlah='1',nilai='1')])
+        with patch.object(opening.gate,'writable',return_value=True):
+            normal=opening.editor(uuid4(),v);uncertain=opening.editor(uuid4(),v,uncertain=True)
+        self.assertIn('data-stock-cancel',normal.split('<script>(()=>{')[0])
+        self.assertNotIn('data-stock-cancel',uncertain.split('<script>(()=>{')[0])
+        self.assertIn('Penyimpanan sudah dikirim. Periksa hasilnya.',uncertain)
+        self.assertIn('Periksa hasil penyimpanan',uncertain);self.assertIn('data-retry',uncertain)
 
     def test_reference_and_recovery_links_escape_untrusted_input(self):
         v=values();v['asal']='x" onclick="bad()';v['referensi']='"><script>bad()</script>';v['permintaan']='x" onclick="bad()'
