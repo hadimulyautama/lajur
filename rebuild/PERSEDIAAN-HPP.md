@@ -79,7 +79,7 @@ CI penuh hanya atas perintah eksplisit untuk run itu. Gunakan tes sintetis terar
 | PostgreSQL |database_inventory — selesai kontrak schema/lock/presisi/restore |
 | Architecture engineer |architecture_inventory — selesai batas modul/integrasi/rekonsiliasi |
 | UX alur |ux_inventory — selesai tugas operator/form/state/keyboard |
-| UI visual |ui_inventory — penugasan spec visual, belum klaim piksel/runtime |
+| UI visual |ui_inventory — task sudah ditugaskan tetapi pending_init saat Mac offline; belum berjalan/selesai, belum ada penilaian piksel/runtime |
 | QA independen |qa_inventory_plan — selesai matriks P0/P1, seluruh runtime belum diuji |
 | Frontend developer |belum ditugaskan; menunggu kontrak domain dan spec UI |
 | Backend developer/reviewer |belum ditugaskan pada source0020 yang memang belum ada; root tetap pemilik implementasi |
