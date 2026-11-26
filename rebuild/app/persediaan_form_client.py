@@ -81,6 +81,12 @@ CORE=r'''const form=document.currentScript.previousElementSibling;
    if(event.submitter?.dataset.preview!==undefined){event.preventDefault();preview();return;}
    if(!form.elements.namedItem('fingerprint').value){event.preventDefault();preview();return;}
    submittedEntries=[...new FormData(form)].map(([k,v])=>[k,String(v)]);
+   // Freeze visible values and submit the exact captured successful controls.
+   // Disabling a field without this transport would remove it from native POST.
+   const transport=node('div',undefined,{'data-engine-transport':'1'});
+   for(const field of form.querySelectorAll('input,select,textarea,button'))field.disabled=true;
+   for(const[name,value]of submittedEntries)transport.append(node('input',undefined,{type:'hidden',name,value}));
+   form.append(transport);
    submitting=true;clearTimeout(timer);controller?.abort();++sequence;save.disabled=true;save.textContent='Menyimpan…';
   });
   addEventListener('pageshow',event=>{
