@@ -53,7 +53,9 @@ NAVIGATION_SCRIPT=r'''<script>(()=>{
   closeButton=document.getElementById('menu-close');
  if(!aside||!dialog||!drawer||!button||!closeButton||typeof dialog.showModal!=='function')return;
  const mobile=matchMedia('(max-width:760px)');
- let locked=null,backdropDown=false,enhancementDisabled=false;
+ let locked=null,backdropDown=false,enhancementDisabled=false,navigationHadFocus=false;
+ // A breakpoint can hide the focused sidebar before resize/change is delivered.
+ document.addEventListener('focusin',event=>{navigationHadFocus=nav.contains(event.target)||dialog.contains(event.target)||event.target===button;});
  const bodyProperties=['position','top','left','right','width'];
  const focus=element=>{if(element?.isConnected)element.focus({preventScroll:true});};
  function reveal(element){
@@ -97,7 +99,8 @@ NAVIGATION_SCRIPT=r'''<script>(()=>{
  }
  function sync(){
   if(enhancementDisabled){close(false);if(nav.parentElement!==aside)aside.append(nav);return;}
-  const hadFocus=nav.contains(document.activeElement)||dialog.contains(document.activeElement)||document.activeElement===button;
+  const hadFocus=nav.contains(document.activeElement)||dialog.contains(document.activeElement)||document.activeElement===button
+   ||(document.activeElement===document.body&&navigationHadFocus);
   const wasOpen=dialog.open||!!locked;
   if(mobile.matches){
    if(nav.parentElement!==drawer)drawer.append(nav);

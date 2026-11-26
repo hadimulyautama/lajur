@@ -31,7 +31,7 @@ TABLE_SCRIPT = """<script>(()=>{
   });
   update();let pending=false;
   addEventListener('resize',()=>{if(!pending){pending=true;requestAnimationFrame(()=>{pending=false;update();});}});
-  document.addEventListener('toggle',update,true);
+  document.addEventListener('toggle',event=>{if(event.target.tagName==='DETAILS')update();},true);
 })();</script>"""
 
 _DUMMY = 'pbkdf2_sha256$310000$00000000000000000000000000000000$0000000000000000000000000000000000000000000000000000000000000000'
