@@ -223,3 +223,28 @@ Root tetap satu pemilik deploy. Pak Wahid secara eksplisit memberi pengecualian 
 SRE `audit_sre` selesai membaca receipt backup aktual, restore internal, freeze akhir, marker migrasi14–16, verifikasi baca-saja dan unfreeze. Reviewer membedakan pemulihan schema13/same-cluster dari post16/cross-cluster dan menegaskan recovery reader81/Ubah0. Runtime final root: deployment c63d6e34 SUCCESS, SHA81/fingerprint source dan Ubah1 cocok, tidak ada staged changes. QA `audit_qa_ui` selesai smoke publik mandiri CUA Chrome390/1366: login/label/keyboard, pemulihan Biaya/Penjualan dan tiga GET cookie-free lulus, tanpa kredensial atau POST. Laporan independent-public-smoke.md/.json diterima dan dibaca root; viewport pulih dan tab uji ditutup. QA lokal finansial tidak diulang. Scrum `scrum_checkpoint` selesai meninjau konsistensi empat diff dokumen; tidak menjalankan runtime. Peran lain tidak disebut aktif pada delta deploy ini.
 
 Rincian penolakan ekspor dump dan alternatif internal, perbaikan oracle ACL/HTTP, seluruh bukti aktual serta batas hosted/CI ada di penutupan CI-TERTUNDA.md. Tidak ada perubahan pada produksi, Kledo, layanan lain, cabang PR18 atau fixture QA15437–15439.
+
+
+## Checkpoint rilis21 — 26 November 2026
+
+PR21 live c89b069/schema0019/deployment57e2e03d SUCCESS. Peta tetap REGISTRI-FITUR.md, bukan audit Kledo kedua. Dua transaksi native d026 membuktikan koreksi A pada faktur1juta/A400rb/B100rb: rekening saja sisa500rb; A300rb sisa600rb. C89 adalah penutupan satu aturanCSS dengan retest baca-saja; tidak mengklaim dua Save dijalankan ulang. Matriks bukti lengkap dan sumber di CI-TERTUNDA.md; hosted setelahlogin BELUMDIUJI.
+
+| Peran terpisah | Penugasan nyata fase persiapan21 | Status/cakupan |
+|---|---|---|
+| UI visual | audit_ui_direct | Selesai: melihat sendiri screenshot390/1366; layout/ringkasan/riwayat. Native date P2 dan duplikasi judul P3 tercatat. |
+| UX alur | audit_ux_receipts | Selesai source/kontrak; recoveryretry/tautan/sukses/waktu diperbaiki dan closure source. |
+| Frontend | audit_frontend_cash | Selesai source: stale/BFcache/envelopeJSON/busy dan jamWIB; tidak mengklaim mengeksekusi browser. |
+| Backend | audit_backend_receipts | Selesai kontrak/baseline: signed events semua reader/writer, requestlocks sebelumDOC, retry dan lineage; runtime bukan uji reviewer ini. |
+| Architecture engineer | audit_architecture (penugasan historis) | Tidak ditugaskan ulang pada21; batas modular19 ditinjau backend/DBA, tidak mengklaim review arsitektur baru. |
+| Technology stack | audit_stack (penugasan historis) | Tidak ditugaskan ulang; stack/dependensi runtime tidak diubah. |
+| Akuntansi | audit_accounting_receipts | Selesai oracle independen: tanggal asal, A/B, cutoff, GL, pendapatan/PPN tetap. |
+| Finance/HPP | audit_finance_hpp (historis) | Tidak ditugaskan ulang pada21; akan ditugaskan untuk irisan persediaan. |
+| Pajak | audit_pajak (historis) | Tidak ditugaskan ulang pada21; aturan pajak tidak berubah, oracle snapshot diuji sintetis terpisah. |
+| PostgreSQL/migrasi/pemulihan | audit_database_hapus | Selesai source19/gate/renderer/ACL/RLS; belum klaim eksekusiDB reviewer ini. |
+| QA browser independen | audit_qa_direct | Selesai native390/1366 +closureCSSc89 dan PGFREE15445; bukan pelaksana deploy. |
+| QA PostgreSQL/restore independen | audit_qa_receipt_pg | Selesai fresh15446/restore15447,50tabel, ACL/RLS/sequence/cutoff/replay. |
+| AppSec defensif | audit_appsec_hapus | Selesai source; dua temuan tokenunicode/freshcontext ditutup. |
+| SRE | audit_sre_hapus | Selesai source operator+CI status; quarantinefinally/exactHEAD guard ditutup, bukan pelaksana rilis. |
+| Scrum/koordinasi | root | Pemilik implementasi/rilis tunggal; tidak ada subagenScrum terpisah yang diklaim aktif pada21. |
+
+Nama tersebut adalah penugasan yang benar-benar menghasilkan review pada persiapan, bukan klaim instance lama dipindahkan atau masih aktif setelah reconnect. Eksekusi hostedbackup/migrasi/deploy/verifikasi dilakukan root. Roster baru persediaan akan menyebut hanya agent yang benar-benar diluncurkan.
