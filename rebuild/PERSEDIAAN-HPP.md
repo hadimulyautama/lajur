@@ -1,11 +1,27 @@
 # Fondasi persediaan per gudang dan HPP
 
 
-## Irisan C dalam persiapan — Transfer Seluruh Saldo
+## Irisan C — Transfer Seluruh Saldo (implementasi0024)
 
-Checkpoint 27 November 2026 WIB, setelah sidebar PR27 terverifikasi live: aplikasi `6603ea3`, dokumentasi `731bb57`, schema0023. Cabang terpisah `fitur/transfer-gudang-nov27`; **belum ada implementasi, migrasi0024, uji runtime, push atau deploy transfer**. Ini penyempurnaan kontrak kanonis yang sama, bukan peta Kledo baru. Status rilis irisanB di bawah tetap berlaku.
+Rilis PR28,27 November2026: aplikasi `21889f0fa96af088632b3266cae8e6527891ec79`, deployment `762e7841-f259-47b8-8416-a31cc3b17de1` SUCCESS, schema0024/21modul. Transfer seluruh saldo satu barang, detail/Hapus salah catat dan Kartu Stok aktif; sidebar PR27 tetap.71unit/[targeted45897735681](https://github.com/hadimulyautama/lajur/actions/runs/45897735681), QA independen62baris perSHA/PGcore+8grup/restore, cadangan/migrasi/runtime/31HTTPS lulus. Hosted setelah login/tulis belum diuji: browser resmi meminta login kembali. CI penuh NOT RUN. Rincian versi, bukti dan batas ada di CI-TERTUNDA.md; ini bukan peta Kledo kedua.
 
-Review independen yang benar-benar selesai: `accounting_stock_opening23` menerima kontrak full-carry v1; `finance_hpp_transfer24` menerima full-carry dan representasi saldo agregat bersyarat; `postgres_transfer24` menerima desain secara bersyarat kontrol/lock/reader berikut. Root tetap satu penulis aplikasi/pelaksana rilis. UI/UX, frontend/backend, AppSec, QA browser/PG dan SRE untuk **source transfer** belum ditugaskan/diuji; penerimaan sidebar tidak dipindahkan menjadi penerimaan transfer.
+| Peran terpisah | Penugasan dan hasil nyata |
+|---|---|
+| UI visual |ui_transfer24_runtime — selesai review gambar desktopeb22/HP218, ACCEPT terlingkup; bukan runner |
+| UX alur |ux_transfer24_runtime — selesai alur/artefak, menemukan P2 Batal pending dan menerima closure native218 |
+| Frontend |frontend_transfer24_cancel — SOURCE ACCEPT delta218; frontend_sidebar27 sebelumnya mereview shared controller eb22 |
+| Backend |backend_transfer24 — SOURCE ACCEPT eb22; domain/SQL/gate tidak berubah pada218 |
+| Architecture |architecture_transfer24 — SOURCE ACCEPT batas modul/reuse/dualreader eb22 |
+| Technology stack |technology_stack_transfer24 — SOURCE ACCEPT FastAPI/Uvicorn/psycopg existing, tanpa ganti stack; kapasitas besar belum diukur |
+| Akuntansi |accounting_stock_opening23 — selesai oracle/reviewQA; SQLROlabroot dibedakan dari receiptQA |
+| Finance/HPP |finance_hpp_transfer24 — selesai kontrak full-carry/agregat; tidak memilih metode biaya parsial |
+| PostgreSQL/migrasi |postgres_transfer24 — review SQL/gate/lock; runtime/fresh/restore oleh QA terpisah |
+| Pajak |tidak ditugaskan ulang; irisan ini tidak menghitung PPN atau membuat jurnal |
+| AppSec |appsec_transfer24 — SOURCE ACCEPT eb22; batas izin/escaping/transport dipertahankan pada deltaUI |
+| QA independen |qa_browser_stock23 — matriks/browser/final acceptance; qa_pg_transfer24 — PG8grup/race/restore; bukan pengembang/deployer |
+| SRE |sre_transfer24_resume — draf/runbook dan pin, tidak mengoperasikan deployment |
+| Scrum/koordinasi |root — koordinasi; tidak mengklaim subagen Scrum tersendiri |
+| Pemilik implementasi/rilis |root — satu writer/integrator/operator; tidak memindahkan instance atau panel lama |
 
 ### Cakupan dan angka
 
@@ -32,7 +48,7 @@ Review independen yang benar-benar selesai: `accounting_stock_opening23` menerim
 - Kontrol opening↔jurnal tetap ketat. Hanya jenis transfer tervalidasi berpasangan boleh tanpa journal_id; buktikan pasangan neto0 per dokumen–produk–akun. Seluruh stok↔seluruh GL/cutoff tetap menghitung selisih manual, bukan menghilangkannya. View/control23 yang hanya mengenal opening tidak cukup hanya ditambah UNION atau filter semua NULL.
 - **Reader24 wajib sebelum migrasi24.** Gate23 mematok view/fungsi/metadata sehingga reader6603 akan gagal sesudah perubahan meskipun flag transfer mati. Reader baru harus menerima dua manifest **eksak**23/24; deploy flag0, drain reader23, backup/restore terverifikasi, migrasi24, baru aktivasi. Sesudah24, rollback memakai reader24/flag0 atau fix-forward, bukan6603/restore lama di atas aktivitas baru. Jangan mengendurkan hash menjadi cek keberadaan objek.
 
-### Oracle dan gerbang penerimaan yang belum dijalankan
+### Oracle kontrak dan cakupan penerimaan0024
 
 | Kasus sintetis | Hasil yang harus dibuktikan |
 |---|---|
@@ -45,9 +61,9 @@ Review independen yang benar-benar selesai: `accounting_stock_opening23` menerim
 
 QA independen harus mencakup dua transfer berebut sumber, A↔B bersamaan, opening/koreksi/master vs transfer, same-day A→B→C, backdate/stale, retry/altered-payload/collision manual–Biaya–Faktur–opening, rollback fase akhir, tamper/RLS/role/tenant, Batal/tidak ada implicit Save, HP/desktop dan pembaca flag0. Fresh23→24, checksum/manifest, penolakan reader23, restore data/ACL/RLS/constraint/sekuens/laporan kedua perusahaan harus dibuktikan. Tidak ada CI penuh tanpa perintah khusus; tidak ada transaksi Beta nyata atau pengulangan hosted Save/Hapus yang ditolak.
 
-Status 27 November 2026 WIB: **irisan A (PR25) dan B (PR26) sudah tayang**. Aplikasi `f0e8b46603b79b838a77022d5aca41baaead625d`, deployment `112fd9e3-dc5d-49b6-9196-659c2ab9a61d` SUCCESS, schema 0023 / 20 modul, flag Saldo Awal 1.59 unit / targeted45849644422,48 kasus QA PostgreSQL / restore, browser sintetis390/1366 dan reviewUI/UX lulus; backup22 internal/migrasi23/runtime/26 pemeriksaan HTTPS terverifikasi. Hosted setelah login / Simpan23 belumdiuji (browserresmi Transportclosed); CI penuh NOT RUN. Bukti dan batas lengkap di CI-TERTUNDA.md. Root satu penulis/deployer; tidak mengubah worktree lama.
+Riwayat PR26 sebelum rilis C: **irisan A (PR25) dan B (PR26) sudah tayang**. Aplikasi `f0e8b46603b79b838a77022d5aca41baaead625d`, deployment `112fd9e3-dc5d-49b6-9196-659c2ab9a61d` SUCCESS, schema 0023 / 20 modul, flag Saldo Awal 1.59 unit / targeted45849644422,48 kasus QA PostgreSQL / restore, browser sintetis390/1366 dan reviewUI/UX lulus; backup22 internal/migrasi23/runtime/26 pemeriksaan HTTPS terverifikasi. Hosted setelah login / Simpan23 belumdiuji (browserresmi Transportclosed); CI penuh NOT RUN. Bukti dan batas lengkap di CI-TERTUNDA.md. Root satu penulis/deployer; tidak mengubah worktree lama.
 
-Dokumen kanonis berasal dari `3beece24e4bfc869821d79aca181bb20627d47ee`; rekonsiliasi awal terhadap schema0021 dan rilis master0022 adalah histori, bukan peta baru. Master sendiri tetapnol jurnal; saldoawal padaB adalah peristiwa akuntansi terpisah. Blueprint valuasi/transfer/pengiriman/HPP di bawah tetap rancangan, bukan fitur23.
+Dokumen kanonis berasal dari `3beece24e4bfc869821d79aca181bb20627d47ee`; rekonsiliasi awal terhadap schema0021 dan rilis master0022 adalah histori, bukan peta baru. Master sendiri tetapnol jurnal; saldoawal padaB adalah peristiwa akuntansi terpisah. Blueprint valuasi/transfer parsial/pengiriman/HPP di bawah tetap rancangan; full-carry0024 tersedia pada irisan C.
 
 ## Irisan B — Saldo Awal dan Kartu Stok (implementasi0023)
 
