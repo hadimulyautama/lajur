@@ -9,23 +9,11 @@ from . import saldo_awal as domain,saldo_awal_gate as gate,persediaan_gate,web
 from .produk_web import browser_form,text,field,select,table,navigate
 from .persediaan_web import header
 from .saldo_awal_client import SCRIPT
+from .persediaan_forms import json_data,checked_json,picker,response_page,cancel_control
 from .tampilan_tanggal import tanggal_tampil,waktu_tampil
 
 router=APIRouter();BASE='/persediaan/saldo-awal'
-STYLES='''<style>
-.stock-form{min-width:0}.stock-form fieldset{border:0;padding:0;margin:0;min-width:0}.stock-form .item{border:1px solid #c1d2c5;border-radius:12px;padding:18px;margin:18px 0;background:#fbfdfb}
-.stock-form .item legend{font-weight:750;color:#254b36;padding:0 8px}.stock-form .item-grid{display:grid;grid-template-columns:minmax(240px,2fr) repeat(2,minmax(130px,1fr));gap:12px;min-width:0}
-.stock-form button.secondary{background:#edf3ee;color:#23503d;border:1px solid #8fa99a}.stock-form .item-grid>*{min-width:0}.stock-form .picker{min-width:0}.stock-form .picker-search{display:flex;gap:8px;align-items:end;flex-wrap:wrap}.stock-form .picker-search label{flex:1;min-width:140px}
-.stock-form .picker small,.stock-form .note{overflow-wrap:anywhere}.stock-form .pick-pages{display:flex;gap:12px;align-items:center;flex-wrap:wrap;margin:8px 0}.stock-form .pick-pages button{background:#edf3ee;color:#23503d}
-.stock-form .impact{border:1px solid #9ab6a1;background:#f2f8f2;border-radius:12px;padding:20px;margin:22px 0}.stock-form .impact p{overflow-wrap:anywhere}.stock-form .impact caption{text-align:left;font-weight:700}
-.stock-form .impact td:not(:first-child){text-align:right;white-space:nowrap;font-variant-numeric:tabular-nums}.stock-form .impact table{min-width:440px}
-.stock-report table{min-width:680px}.stock-report .money,.stock-report .date{white-space:nowrap;font-variant-numeric:tabular-nums}.stock-report .flag{white-space:nowrap}
-.stock-report .stock-events{min-width:0}.stock-report .stock-events table{min-width:1000px}.stock-report .stock-events th:nth-child(2),.stock-report .stock-events td:nth-child(2){min-width:250px}.stock-report .stock-events td:nth-child(n+3){white-space:nowrap;min-width:120px}.stock-form .impact .impact-total{font-weight:750;overflow-wrap:anywhere}.stock-report td{overflow-wrap:normal}.stock-report td:first-child{min-width:190px}.stock-report caption{text-align:left;font-weight:750;padding-bottom:10px}
-.stock-report .summary{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px}.stock-report .summary>*{min-width:0;overflow-wrap:anywhere}.stock-report .diff{font-weight:750;color:#7c3419}
-.stock-form .error{background:#fff0ed;color:#792317;padding:16px;border-left:4px solid #a32e23}.stock-form .error:focus-visible{outline:3px solid #28754e;outline-offset:2px}
-@media(max-width:760px){.stock-form .item-grid{grid-template-columns:minmax(0,1fr)}.stock-report .summary{grid-template-columns:minmax(0,1fr)}}
-@media(max-width:580px){.stock-form .item{padding:14px}.stock-form .impact{padding:14px}.stock-form .actions button{width:100%}}
-</style>'''
+from .persediaan_forms import STYLES
 
 
 def session_for(request):
@@ -47,33 +35,10 @@ def authorize(request,values):
     return active
 
 
-def json_data(value):return json.dumps(value,ensure_ascii=False,separators=(',',':')).replace('<','\\u003c').replace('>','\\u003e').replace('&','\\u0026')
 
 
-def checked_json(request,active,result,status_code=200):
-    # A lookup may finish after another tab switches company or revokes access.
-    # Recheck before publishing data, including errors that carry a document link.
-    if active:
-        try:
-            if web._session(request)[:2]!=active[:2]:raise HTTPException(409,'Perusahaan telah berubah. Buka kembali halaman untuk melanjutkan.')
-            with web._principal(active,read_snapshot=True):pass
-            if web._session(request)[:2]!=active[:2]:raise HTTPException(409,'Perusahaan telah berubah. Buka kembali halaman untuk melanjutkan.')
-        except psycopg.Error:
-            return JSONResponse(dict(error='Akses belum dapat diperiksa. Isian tetap; buka kembali halaman sebelum melanjutkan.'),status_code=503,headers={'Cache-Control':'no-store'})
-    return JSONResponse(result,status_code=status_code,headers={'Cache-Control':'no-store'})
 
 
-def picker(name,label,kind,data,value='',*,loading=False):
-    items=data.get('items',[]);codes={i['value'] for i in items}
-    if value and value not in codes:items=[dict(value=value,label='Pilihan sebelumnya dipertahankan (nama belum dapat dimuat)'),*items]
-    opts=[('','Pilih '+label.lower()),*((i['value'],i['label']) for i in items)]
-    return ('<div class="picker" data-picker data-kind="'+kind+'">'+select(name,label,opts,value,'required')
-        +'<small class="note" data-picked-note>Pilih data yang sesuai.</small><details><summary>Cari '+label.lower()+'</summary>'
-        '<div class="picker-search"><label>Cari nama atau kode<input type="search" data-query maxlength="160" autocomplete="off"></label>'
-        '<button type="button" data-search>Cari</button></div><div class="pick-pages"><button type="button" data-previous disabled>Sebelumnya</button>'
-        '<button type="button" data-next'+('' if data.get('more') else ' disabled')+'>Berikutnya</button></div>'
-        '<small role="status" data-pick-state>Pencarian tidak mengubah isian lain.</small>'
-        '<noscript><p>Pencarian langsung memerlukan JavaScript. Pilihan yang sudah dimuat tetap dapat dipakai; Batal tidak menyimpan.</p></noscript></details></div>')
 
 
 def item_row(row,index,goods,original=None):
@@ -150,7 +115,7 @@ def editor(ident,values,options=None,original=None,*,loading=False,error='',snap
         '<noscript><style>.stock-form [data-add],.stock-form [data-remove]{display:none}</style><p>Pilih barang lalu tekan Hitung dampak untuk memuat satuan yang sesuai. Lengkapi satuan dan isian, hitung kembali, lalu Simpan. Langkah ini hanya membaca; belum membukukan.</p></noscript>'
         '<div class="actions"><button type="submit" class="secondary" name="aksi" value="hitung" data-preview formnovalidate>Hitung dampak</button>'
         '<button type="submit" data-save'+('' if enabled else ' disabled')+'>'+('Simpan koreksi' if frozen else 'Simpan saldo awal')+'</button>'
-        '<a href="'+text(BASE+'/'+str(values['asal']) if frozen else BASE)+'">Batal</a></div></fieldset>'+recovery+'</form>'+SCRIPT+'</section></div>')
+        +cancel_control(BASE+'/'+str(values['asal']) if frozen else BASE,uncertain=uncertain)+'</div></fieldset>'+recovery+'</form>'+SCRIPT+'</section></div>')
     return body
 
 
@@ -270,14 +235,6 @@ def preview(request:Request,ident:UUID,data=Depends(browser_form)):
     return checked_json(request,active,result)
 
 
-def response_page(title,body,active,status_code=200):
-    try:
-        if not active:raise psycopg.OperationalError('identity unavailable')
-        response=web._page(title,body,active)
-    except (psycopg.OperationalError,psycopg.InterfaceError):
-        response=HTMLResponse('<!doctype html><html lang="id"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>'+text(title)+' · Lajur</title></head><body><main><h1>'+text(title)+'</h1>'+body+'</main></body></html>')
-    response.status_code=status_code;response.headers['Cache-Control']='no-store';response.headers['X-Content-Type-Options']='nosniff';response.headers['Referrer-Policy']='same-origin'
-    return response
 
 
 @router.post(BASE+'/{ident}')
@@ -300,9 +257,11 @@ def save(request:Request,ident:UUID,data=Depends(browser_form)):
         else:raise domain.IsianTidakValid('Aksi tidak valid.')
     except HTTPException as exc:
         if exc.status_code!=503:raise
-        code,error,uncertain=503,str(exc.detail),True
+        code,error,uncertain=503,str(exc.detail),values['aksi']=='simpan'
     except (domain.IsianTidakValid,psycopg.Error) as exc:
-        code,error,unused=problem(exc);uncertain=code==503
+        code,error,unused=problem(exc);uncertain=code==503 and values['aksi']=='simpan'
+    if error and code==503 and values['aksi']=='hitung':
+        error='Dampak belum dapat dihitung. Isian tetap; gunakan Hitung dampak lagi. Tidak ada perubahan disimpan.'
     if error and not uncertain:values['fingerprint']=''
     if active and not uncertain:
         try:
@@ -377,12 +336,13 @@ def card(request:Request,gudang:str='',barang:str='',tanggal:str='',page:int=1,q
         body=filter_form(choices)+'<div class="inventory stock-report"><section class="panel"><h2>Saldo sampai <span class="date">'+display_date+'</span></h2><p>Kuantitas dipisahkan per barang dan satuan dasar. Arsip master tetap termasuk dalam sejarah.</p>'+table('Saldo per gudang dan barang',('Gudang kini','Barang kini','Jumlah dasar','Nilai'),balance)
         if len(summary)>200:body+='<p>Menampilkan 200 pasangan pertama. Persempit filter untuk rincian lainnya; kontrol akun tetap mencakup seluruh perusahaan.</p>'
         rows=''
-        labels=dict(awal='Saldo awal',balik='Pembalik koreksi',ganti='Pengganti saldo awal')
+        labels=dict(awal='Saldo awal',balik='Pembalik koreksi',ganti='Pengganti saldo awal',transfer_keluar='Transfer keluar',transfer_masuk='Transfer masuk',transfer_balik_keluar='Penghapusan transfer · keluar',transfer_balik_masuk='Penghapusan transfer · masuk')
         for d,n,v,kind,doc,j,q,amount,bq,bv,s,g in events[:50]:
-            rows+='<tr><td><a href="'+BASE+'/'+str(doc)+'">'+text(n)+' · v'+str(v)+'</a><small class="date">'+tanggal_tampil(d)+'</small><small>'+labels[kind]+'</small></td><td>'+text(s['sku'])+' · '+text(s['nama'])+'<small>'+text(g['kode'])+' · '+text(g['nama'])+'</small></td><td>'+text(domain.text_number(q))+' '+text(s['dasar'])+'</td><td class="money">'+domain.money(amount)+'</td><td>'+text(domain.text_number(bq))+' '+text(s['dasar'])+'</td><td class="money">'+domain.money(bv)+'</td></tr>'
+            event_base='/persediaan/transfer' if kind.startswith('transfer_') else BASE
+            rows+='<tr><td><a href="'+event_base+'/'+str(doc)+'">'+text(n)+' · v'+str(v)+'</a><small class="date">'+tanggal_tampil(d)+'</small><small>'+labels[kind]+'</small></td><td>'+text(s['sku'])+' · '+text(s['nama'])+'<small>'+text(g['kode'])+' · '+text(g['nama'])+'</small></td><td>'+text(domain.text_number(q))+' '+text(s['dasar'])+'</td><td class="money">'+domain.money(amount)+'</td><td>'+text(domain.text_number(bq))+' '+text(s['dasar'])+'</td><td class="money">'+domain.money(bv)+'</td></tr>'
         if not rows:rows='<tr><td colspan="6">Belum ada peristiwa sampai cutoff ini.</td></tr>'
         body+='<div class="stock-events">'+table('Peristiwa sampai '+display_date,('Tanggal / dokumen','Barang / gudang saat dicatat','Perubahan jumlah','Perubahan nilai','Saldo jumlah','Saldo nilai'),rows)+'</div>'+navigate('/persediaan/kartu-stok',page,len(events)>50,dict(gudang=gudang,barang=barang,tanggal=display_date,qg=qg,qb=qb))
-        body+='<p>Kontrol peristiwa ↔ jurnal: '+('sesuai' if mismatch==0 else str(mismatch)+' perbedaan perlu diperiksa')+'.</p></section><section class="panel"><h2>Rekonsiliasi akun: seluruh gudang dan barang perusahaan</h2><p>Cutoff '+display_date+'. Filter gudang/barang di atas tidak mempersempit kontrol ini. GL belum berdimensi gudang; jurnal manual tidak dibagi otomatis.</p>'
+        body+='<p>Kontrol opening ↔ jurnal dan pasangan transfer: '+('sesuai' if mismatch==0 else str(mismatch)+' perbedaan perlu diperiksa')+'.</p></section><section class="panel"><h2>Rekonsiliasi akun: seluruh gudang dan barang perusahaan</h2><p>Cutoff '+display_date+'. Filter gudang/barang di atas tidak mempersempit kontrol ini. GL belum berdimensi gudang; jurnal manual tidak dibagi otomatis.</p>'
         recon=''.join('<tr><td>'+text(c)+' · '+text(n)+'</td><td class="money">'+domain.money(s)+'</td><td class="money">'+domain.money(g)+'</td><td class="money'+(' diff' if d else '')+'">'+domain.money(d)+(' · Perlu diperiksa' if d else ' · Sesuai')+'</td></tr>' for c,n,s,g,d in controls)
         if not recon:recon='<tr><td colspan="4">Belum ada akun persediaan pada profil atau histori.</td></tr>'
         return body+table('Nilai stok dan seluruh GL sampai '+display_date,('Akun','Nilai stok','Saldo GL','GL − stok'),recon)+'</section></div>'
