@@ -1,5 +1,18 @@
 # CI penuh tertunda — Lajur
 
+## Kandidat pembayaran Tagihan Pembelian — schema0027, belum tayang
+
+Cabang `fitur/pembayaran-pembelian-nov29`, baseline `e65e58b485a8ecaecb802394f22f8e8da3247932`; Beta masih aplikasi `fb4335b`/schema0026. **116 unit terarah dalam12 berkas PASS** pada source kandidat lokal (termasuk37 unit Pembelian); **CI penuh NOT RUN**. Belum push/deploy kandidat27.
+
+Cakupan: Catat pembayaran parsial/lunas untuk satu tagihan dan satu rekening kas/bank, satu Simpan dengan dampak sisa/rekening inline. Hapus satu pembayaran salah catat membalik jurnal pada tanggal pembayaran asal, periode asal wajib terbuka; audit/jurnal asal dan pembayaran lain tetap. Ini pencatatan pembayaran yang sudah dilakukan, bukan transfer uang bank aktual. Tidak ada stok/HPP/PPN baru, overpay, uang muka, FX, alokasi beberapa tagihan atau Ubah receipt.
+
+Review source akuntansi/PostgreSQL/backend/frontend/arsitektur selesai terlingkup; closure AppSec terakhir dan QA runtime masih ditunggu. Temuan source yang ditutup: scalar-subquery aktor, snapshot histori kuadratik diganti count+digest, SSR perusahaan usang/akses gagal, pemulihan503 sebelum writer, CSS stock-form, tagihan historis dan riwayat50 receipt dengan seluruh pembalik lintas halaman. Pembacaan AP/detail/daftar tetap signed saat flag tulis mati; seluruh saldo dihitung sebelum pagination, selisih GL manual tetap.
+
+Pra-uji SQL/installer rollback-only independen di PostgreSQL18.7 lulus; SQL7532e091, katalog e562bb36, renderer d7fd0488. Baseline70tabel/3sequence/data/ACL pulih persis. Ini **belum** kelulusan transaksi, race, restore final atau browser27. Kandidat menambah satu tabel menjadi71, modul24, sequence tetap3. Installer fresh26/repeat27 strict; reader27 wajib mendahului migrasi.
+
+Gerbang tertunda: freeze exact kandidat, QA PostgreSQL create/cancel/replay/cutoff/peran/tenant/race/negativeproof/restore, QA browser desktop/800/390/noJS/retry/Batal dan review visual/UX; targeted GitHub exact; officialreader27/payment0, drain26, cadangan/pemulihan26, migrasi27, kontrol lama, aktivasi dan verifikasi SHA/HTTPS. Recovery minimum reader27/payment0 atau fix-forward; jangan reader26/restore26 menimpa aktivitas27.
+
+
 ## Rilis PR30 — Pembelian Barang, schema0026
 
 29 November 2026 WIB: [PR30](https://github.com/hadimulyautama/lajur/pull/30) **terverifikasi aktif** di Beta accounting existing. Aplikasi `fb4335b3b205af0ae435c7fb956e4160fe890e5f` (kode identik c5bc721), Railway `64e08132-19cb-4db6-8bb4-97d77263b37f` SUCCESS. [Tes terarah 46256805142](https://github.com/hadimulyautama/lajur/actions/runs/46256805142) pada exact SHA tersebut SUCCESS; 145 unit lokal, QA PostgreSQL/restore/browser/UI/UX independen selesai. **CI penuh NOT RUN**, sesuai instruksi. Tidak ada perubahan workflow/main, skip CI atau pelangkahan cek wajib. Ringkasan terikat SHA dan receipt rilis di `bukti-pembelian26.json`; bukti penuh lokal dipertahankan.

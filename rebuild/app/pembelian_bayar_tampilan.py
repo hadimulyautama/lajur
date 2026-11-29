@@ -1,0 +1,33 @@
+"""Payment presentation shared by routers; no dependency on either router."""
+from . import pembelian_bayar as domain,pembelian_barang as purchase,pembelian_bayar_gate as gate
+from .produk_web import text
+from .tampilan_tanggal import tanggal_tampil,waktu_tampil
+PURCHASE_BASE="/pembelian/tagihan"
+PAYMENT_BASE="/pembelian/pembayaran"
+STYLE='<style>.payment-summary{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px;margin:16px 0}.payment-summary p{margin:0;padding:14px;border:1px solid #b4ccbb;border-radius:10px;min-width:0;overflow-wrap:anywhere}.payment-summary strong{display:block;font-size:1.25rem;font-variant-numeric:tabular-nums;white-space:nowrap}.payment-summary .remaining{background:#eef6ef;border-color:#2e633c}.payment-card{padding:16px;border:1px solid #cad7ce;border-radius:10px;margin:12px 0;overflow-wrap:anywhere}.payment-card .amount{font-weight:700;white-space:nowrap;font-variant-numeric:tabular-nums}.payment-fields{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px}.payment-fields>*{min-width:0;overflow-wrap:anywhere}@media(max-width:1050px){.payment-summary,.payment-fields{grid-template-columns:minmax(0,1fr)}}</style>'
+
+def summary_html(invoice,state):
+    status='Dikoreksi' if invoice['pengganti'] else 'Dihapus' if invoice['pembalik'] else domain.status(state['paid'],invoice['total'])
+    cards=''.join('<p'+(' class="remaining"' if label=='Sisa utang' else '')+'>'+label+'<strong>'+purchase.money(value)+'</strong></p>' for label,value in [('Nilai tagihan',invoice['total']),('Dibayar',state['paid']),('Sisa utang',state['remaining'])])
+    # Historical invoice totals are never presented as a current payable.
+    if invoice['pengganti'] or invoice['pembalik']:return '<p>Status dokumen: '+status+' · nilai versi ini merupakan histori; utangnya telah dibalik.</p>'
+    return '<p>Status pembayaran: <strong>'+status+'</strong> · seluruh pembayaran tercatat.</p><div class="payment-summary">'+cards+'</div>'
+
+def section(conn,invoice,page=1):
+    st=domain.state(conn,invoice,page=page);out=STYLE+summary_html(invoice,st)
+    if not st['installed']:return out+'<p>Pembayaran pembelian sedang disiapkan.</p>'
+    if not invoice['pembalik'] and not invoice['pengganti'] and st['remaining']>0:
+        out+=('<p><a class="action" href="'+PURCHASE_BASE+'/'+str(invoice['id'])+'/bayar">Catat pembayaran</a></p>' if gate.writable() else '<p>Pencatatan pembayaran sedang dijeda.</p>')
+    out+='<h2 id="riwayat-pembayaran">Riwayat pembayaran</h2>'
+    if not st['history']:return out+('<p>Halaman riwayat ini kosong. <a href="'+PURCHASE_BASE+'/'+str(invoice['id'])+'">Buka halaman awal</a></p>' if st['has_history'] else '<p>Belum ada pembayaran untuk versi tagihan ini.</p>')
+    reversals={r[1]:r for r in st['history'] if r[2]=='balik'}
+    for rid,source,kind,when,amount,cash,name,journal,ref,created in st['history']:
+        if kind!='bayar':continue
+        rev=reversals.get(rid)
+        out+='<article class="payment-card"><p><strong>'+tanggal_tampil(when)+'</strong> · '+('Dihapus' if rev else 'Tercatat')+'</p><p>'+text(cash)+' · '+text(name)+'</p><p class="amount">'+purchase.money(amount)+'</p><p>'+text(ref or 'Tanpa referensi')+'</p><p><a href="/jurnal/'+str(journal)+'">Jurnal pembayaran</a></p>'
+        if rev:out+='<p>Pembalik '+tanggal_tampil(rev[3])+' · <a href="/jurnal/'+str(rev[7])+'">Buka jurnal pembalik</a></p>'
+        elif gate.writable():out+='<p><a href="'+PAYMENT_BASE+'/'+str(rid)+'/hapus">Hapus pembayaran</a></p>'
+        out+='<p>Dicatat '+waktu_tampil(created)+'.</p></article>'
+    if st['page']>1:out+='<p><a href="'+PURCHASE_BASE+'/'+str(invoice['id'])+'?bayar_page='+str(st['page']-1)+'#riwayat-pembayaran">Pembayaran sebelumnya</a></p>'
+    if st['more']:out+='<p><a href="'+PURCHASE_BASE+'/'+str(invoice['id'])+'?bayar_page='+str(st['page']+1)+'#riwayat-pembayaran">Pembayaran berikutnya</a></p>'
+    return out+'<p>Ubah pembayaran belum tersedia. Salah catat dapat dihapus per pembayaran jika periode asal terbuka, lalu dicatat ulang. Tagihan yang memiliki riwayat pembayaran belum dapat diubah/dihapus pada tahap ini; alokasi tidak dipindahkan.</p>'

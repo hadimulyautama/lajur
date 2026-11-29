@@ -1,5 +1,18 @@
 # Fondasi persediaan per gudang dan HPP
 
+## Irisan F — Pembayaran Tagihan Pembelian (kandidat0027)
+
+Belum tayang; baseline source e65e58b/schema0026. Root tetap satu penulis/pelaksana rilis. Satu pembayaran parsial/lunas terikat pada versi tagihan aktif, akun utang snapshot, satu rekening kas/bank aktif eksplisit dan tanggal pembayaran DD-MM-YYYY; Dr utang/Cr kas-bank melalui `posting_draf`. Nominal positif maksimal sisa SELURUH pembayaran tercatat. Periode pembayaran terbuka; periode invoice boleh tertutup. Tidak mensyaratkan stok latest atau master barang/gudang/pemasok masih aktif, tidak mengubah stok, nilai, HPP atau ordinal fisik.
+
+Hapus pembayaran adalah pembetulan salah catat, bukan uang kembali pada tanggal baru: mirror melalui `balik_jurnal_berjejak` pada tanggal receipt asal/periode asal terbuka; sumber dan waktu audit tetap. Boleh Hapus A meski B lebih baru; B tidak dialihkan. Ubah receipt belum dibuka. Untuk batas27, Ubah/Hapus tagihan ditahan setelah mempunyai RIWAYAT pembayaran, termasuk yang sudah dibalik; ini batas implementasi awal, bukan hukum akuntansi universal. Alasan tampil dekat aksi, tidak reanchor otomatis.
+
+Reuse request/fresh-RC dan DOC7146072 bersama invoice menjamin serialisasi dengan koreksi/Hapus tagihan; tiap request bayar/Hapus langsung menjadi request jurnal agar nonce global existing tetap melihatnya. FORCE RLS/FK tenant/immutable/deferred proof memeriksa aktor/payload/snapshot/tanggal/rekening/nilai dan jurnal eksak. Snapshot menyimpan count+digest histori; tampilan50 receipt beserta seluruh pembalik terkait, saldo agregat tetap seluruh histori.
+
+Oracle independen: tagihan65rb → bayarA20rb/sisa45rb → B15rb/sisa30rb → HapusA/sisa50rb dan BankA pulih → bayarC50rb/Lunas → HapusB/sisa15rb. Stok/nilai65rb tetap. Seluruh GL AP dibandingkan buku pembantu per cutoff sebelum paging; label status aktual di daftar/detail, riwayat receipt terpisah dari koreksi tagihan. Pause menahan penulisan tetapi pembacaan dan known-receipt lookup tetap benar.
+
+116unit lokal/12berkas dan pra-ujiSQL+installer rollback-only lulus; runtime PG/race/restore/browser/visual/UX dan gerbang rilis belum selesai. Rincian di CI-TERTUNDA.md/bukti-pembayaran27.json. CI penuh tidak dijalankan. Belum ada transaksi Beta untuk fitur27.
+
+
 ## Irisan E — Pembelian Barang diterima dan ditagih bersama (implementasi0026)
 
 Checkpoint 29 November 2026 WIB: **PR30 tayang dan terverifikasi**, aplikasi `fb4335b3b205af0ae435c7fb956e4160fe890e5f`, Railway `64e08132-19cb-4db6-8bb4-97d77263b37f` SUCCESS, schema0026/23modul/70tabel/3sequence. Kode identik c5bc721; hash76berkas49f9f753, SQL9514af35/catalog7777354c. 145unit lokal dan targeted exact46256805142 SUCCESS; PostgreSQL/migrasi/konkurensi/restore/24probe negatif dan browser/UI/UX independen lulus dengan batas di CI-TERTUNDA.md dan bukti-pembelian26.json. Backup/pemulihan internal, migrasi, kontrol lama, unfreeze, aktivasi dan 42GET HTTPS lulus. CI penuh NOT RUN; tindak lanjut hosted Chrome desktop telah membuktikan siklus QA65rb→Ubah63rb→Duplikat/Batal→Hapus, saldo stok/GL/AP kembali nol dan audit tetap; hosted Chrome390×844 GET-only juga lulus; HP fisik/Safari/peran lain belum diuji. Root satu penulis/pelaksana rilis, QA terpisah.
