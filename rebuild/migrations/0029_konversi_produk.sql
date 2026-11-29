@@ -247,10 +247,26 @@ BEGIN
 END $$;
 
 CREATE FUNCTION lajur.jaga_dokumen_biaya29() RETURNS trigger LANGUAGE plpgsql SET search_path=pg_catalog AS $$
-DECLARE d lajur.dokumen_biaya_stok%ROWTYPE;plan jsonb;actual jsonb;saved jsonb;day date;parent uuid;leg text;
+DECLARE d lajur.dokumen_biaya_stok%ROWTYPE;plan jsonb;actual jsonb;saved jsonb;day date;parent uuid;leg text;row_expected jsonb;match_count integer;
 BEGIN
  IF TG_TABLE_NAME='dokumen_biaya_stok' THEN SELECT * INTO STRICT d FROM lajur.dokumen_biaya_stok WHERE(perusahaan_id,id)=(NEW.perusahaan_id,NEW.id);
  ELSE SELECT * INTO STRICT d FROM lajur.dokumen_biaya_stok WHERE(perusahaan_id,id)=(NEW.perusahaan_id,NEW.dokumen_id);END IF;
+ -- The immutable header's mandatory full proof closes the entire actual set.
+ -- A child inserted afterwards must match one expected row exactly; its immediate
+ -- PK then prevents adding a second copy. This also closes empty/old plans and
+ -- selective SET CONSTRAINTS timing, without trusting a session/GUC proof cache.
+ IF TG_TABLE_NAME='sumber_biaya_stok' THEN
+ SELECT count(*),min(value::text)::jsonb INTO match_count,row_expected FROM jsonb_array_elements(d.rencana->'sumber') WHERE value->>'id'=NEW.id::text;
+ actual:=jsonb_build_object('id',NEW.id,'gudang',NEW.gudang_id,'produk',NEW.produk_id,'jumlah',trim_scale(NEW.jumlah)::text,'nilai',NEW.nilai,
+ 'hari_asal',NEW.hari_asal,'urutan_asal',NEW.urutan_asal,'asal_id',NEW.asal_id);
+ IF match_count<>1 OR actual IS DISTINCT FROM row_expected THEN RAISE EXCEPTION USING ERRCODE='23514',MESSAGE='Baris sumber biaya tidak sama dengan rencana immutable dokumen';END IF;
+ RETURN NULL;
+ ELSIF TG_TABLE_NAME='alokasi_biaya_stok' THEN
+ SELECT count(*),min(value::text)::jsonb INTO match_count,row_expected FROM jsonb_array_elements(d.rencana->'alokasi') WHERE value->>'sumber'=NEW.sumber_id::text;
+ actual:=jsonb_build_object('sumber',NEW.sumber_id,'jumlah',trim_scale(NEW.jumlah)::text,'nilai',NEW.nilai);
+ IF match_count<>1 OR actual IS DISTINCT FROM row_expected THEN RAISE EXCEPTION USING ERRCODE='23514',MESSAGE='Baris alokasi biaya tidak sama dengan rencana immutable dokumen';END IF;
+ RETURN NULL;
+ END IF;
  IF d.modul='peralihan' THEN
  SELECT tanggal,NULL::uuid,'masuk' INTO STRICT day,parent,leg FROM lajur.kebijakan_biaya_stok WHERE(perusahaan_id,id)=(d.perusahaan_id,d.dokumen_id);
  ELSIF d.modul='awal' THEN

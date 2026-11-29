@@ -43,7 +43,7 @@ def row_cost(row,n,accounts):
     return '<fieldset class="item" data-row><legend>Biaya aktual '+str(n)+'</legend><div class="cost-grid">'+picker('biaya_akun','Akun biaya produksi','akun',accounts,row.get('akun',''))+field('biaya_nilai','Biaya produksi aktual total (Rp)',dict(biaya_nilai=row.get('nilai','')),'inputmode="decimal" maxlength="18" required')+'</div><p class="note">Akun dikreditkan saat konversi. Realisasi biaya dicatat terpisah melalui Biaya; tidak membuat kas atau utang otomatis.</p><button type="button" class="secondary" data-remove>Hapus baris biaya</button></fieldset>'
 
 
-def impact(s=None,*,policy=False):
+def impact(s=None,*,policy=False,posted=False):
     if not s:return '<h2>'+('Dampak aktivasi' if policy else 'Dampak konversi')+'</h2><p>Lengkapi isian untuk menghitung dampak sebelum Simpan.</p>'
     if policy:
         rows=''.join('<tr><td>'+text(r['akun'])+' · '+text(r.get('nama',''))+'</td><td>'+domain.money(r['stok'])+'</td><td>'+domain.money(r['gl'])+'</td><td>'+domain.money(r['selisih'])+'</td></tr>' for r in s.get('kontrol',[]))
@@ -58,7 +58,7 @@ def impact(s=None,*,policy=False):
     o=s['hasil'];body+='<h3>Hasil utama</h3><p>'+text(o['sku'])+' · '+text(o['nama'])+': '+text(domain.text_number(o['jumlah_dasar']))+' '+text(o['dasar'])+' · '+domain.money(o['nilai'])+'</p><p>Saldo akhir barang hasil: '+text(domain.text_number(o['saldo']['jumlah']))+' → '+text(domain.text_number(o['sesudah_jumlah']))+' '+text(o['dasar'])+'; nilai '+domain.money(o['saldo']['nilai'])+' → '+domain.money(o['sesudah_nilai'])+'. Sudah termasuk bahan dengan SKU yang sama.</p>'
     body+=''.join('<p>Biaya produksi aktual '+text(c['akun'])+' · '+text(c['nama'])+': '+domain.money(c['nilai'])+'</p>' for c in s['biaya'])
     journal=''.join('<tr><td>'+text(j['akun'])+' · '+text(j['nama'])+'</td><td>'+domain.money(j['debit'])+'</td><td>'+domain.money(j['kredit'])+'</td></tr>' for j in s.get('jurnal',[]))
-    return body+(table('Jurnal yang akan dicatat',('Akun','Debit','Kredit'),journal) if journal else '<p>Tidak ada jurnal buatan bernilai nol; nilai bersih antar akun adalah nol.</p>')+'<p>Bahan bruto dipakai sebelum hasil ditambahkan. Produksi berjenjang tidak berjalan otomatis.</p>'
+    return body+(table('Jurnal tercatat' if posted else 'Jurnal yang akan dicatat',('Akun','Debit','Kredit'),journal) if journal else '<p>Tidak ada jurnal buatan bernilai nol; nilai bersih antar akun adalah nol.</p>')+'<p>Bahan bruto dipakai sebelum hasil ditambahkan. Produksi berjenjang tidak berjalan otomatis.</p>'
 
 
 def recovery(values,*,policy=False):
@@ -115,7 +115,7 @@ def settings_editor(ident,values,*,loading=False,error='',snap=None,current=None
 
 def detail(row):
     s=row['snapshot'];journal=row.get('jurnal')
-    return '<div class="inventory conversion"><section class="panel"><h2>'+text(row['nomor'])+'</h2><dl><dt>Tanggal</dt><dd>'+text(tanggal_tampil(row['tanggal']))+'</dd><dt>Formula</dt><dd>'+text(s['formula']['sku'])+' · '+text(s['formula']['nama'])+' · versi '+text(s['formula']['revisi'])+'</dd><dt>Gudang</dt><dd>'+text(s['gudang']['kode'])+' · '+text(s['gudang']['nama'])+'</dd><dt>Referensi</dt><dd>'+text(row['referensi'] or '—')+'</dd></dl>'+impact(s)+('<p><a href="/jurnal/'+str(journal)+'">Buka jurnal</a></p>' if journal else '<p>Tidak ada jurnal karena nilai bersih antar akun nol.</p>')+'<p><a href="/persediaan/kartu-stok">Buka Kartu Stok</a></p><p>Dicatat '+text(waktu_tampil(row['waktu']))+'. Sumber biaya dan versi formula dipertahankan. Ubah/Hapus konversi belum tersedia pada tahap ini.</p></section></div>'
+    return '<div class="inventory conversion"><section class="panel"><h2>'+text(row['nomor'])+'</h2><dl><dt>Tanggal</dt><dd>'+text(tanggal_tampil(row['tanggal']))+'</dd><dt>Formula</dt><dd>'+text(s['formula']['sku'])+' · '+text(s['formula']['nama'])+' · versi '+text(s['formula']['revisi'])+'</dd><dt>Gudang</dt><dd>'+text(s['gudang']['kode'])+' · '+text(s['gudang']['nama'])+'</dd><dt>Referensi</dt><dd>'+text(row['referensi'] or '—')+'</dd></dl>'+impact(s,posted=True)+('<p><a href="/jurnal/'+str(journal)+'">Buka jurnal</a></p>' if journal else '<p>Tidak ada jurnal karena nilai bersih antar akun nol.</p>')+'<p><a href="/persediaan/kartu-stok">Buka Kartu Stok</a></p><p>Dicatat '+text(waktu_tampil(row['waktu']))+'. Sumber biaya dan versi formula dipertahankan. Ubah/Hapus konversi belum tersedia pada tahap ini.</p></section></div>'
 
 
 def blocked_submission(values,options,recipe,error):
