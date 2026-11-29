@@ -48,7 +48,7 @@ CORE=r'''const form=document.currentScript.previousElementSibling;
     const data=await response.json();if(current!==ticket)return;if(!response.ok)throw new Error(failure(data,'Pilihan belum dapat dimuat.'));
     const old=select.value,previous=cache.get(old);for(const item of data.items)cache.set(item.value,item);
     const items=[...data.items];if(old&&!items.some(x=>x.value===old)&&previous)items.unshift(previous);
-    select.replaceChildren(new Option('Pilih '+(picker.dataset.kind==='barang'?'barang':picker.dataset.kind==='gudang'?'gudang':'akun'),''),...items.map(x=>new Option(x.label,x.value,false,x.value===old)));
+    select.replaceChildren(new Option('Pilih '+(picker.dataset.kind==='barang'?'barang':picker.dataset.kind==='gudang'?'gudang':picker.dataset.kind==='pemasok'?'pemasok':'akun'),''),...items.map(x=>new Option(x.label,x.value,false,x.value===old)));
     select.value=old;describe(picker,cache.get(old));
     picker.querySelector('[data-previous]').disabled=page<=1;picker.querySelector('[data-next]').disabled=!data.more;
     state.textContent=data.items.length?'Pilihan dimuat. Pilihan sebelumnya dan isian formulir tetap.':'Tidak ada pilihan yang cocok. Ubah pencarian atau periksa master.';

@@ -30,6 +30,8 @@ from .transfer_web import router as transfer_router
 app.include_router(transfer_router)
 from .transfer_koreksi_web import router as transfer_koreksi_router
 app.include_router(transfer_koreksi_router)
+from .pembelian_web import router as pembelian_router
+app.include_router(pembelian_router)
 app.include_router(pajak_router)
 app.include_router(biaya_terutang_router)
 if dokumen_biaya_gate.enabled():
@@ -109,6 +111,9 @@ def health():
                     raise ValueError('Modul Biaya Terutang belum siap.')
             if pajak.enabled() and not pajak.ready(connection):
                 raise ValueError('Migrasi katalog PPN belum siap.')
+            from . import pembelian_gate
+            if (pembelian_gate.configured() or pembelian_gate.installed(connection)) and not pembelian_gate.ready(connection):
+                raise ValueError('Reader pembelian barang belum siap.')
             if (transfer_gate.configured() or transfer_gate.installed(connection)) and not transfer_gate.ready(connection):
                 raise ValueError('Reader transfer gudang belum siap.')
             if (saldo_awal_gate.configured() or saldo_awal_gate.installed(connection)) and not saldo_awal_gate.ready(connection):

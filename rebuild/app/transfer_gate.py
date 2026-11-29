@@ -22,6 +22,8 @@ def installed(conn):
 
 
 def ready(conn):
+    from . import pembelian_gate
+    if pembelian_gate.installed(conn):return pembelian_gate.ready(conn)
     return conn.execute("""WITH rels AS(SELECT c.* FROM pg_class c JOIN pg_namespace n ON n.oid=c.relnamespace
  WHERE n.nspname='lajur' AND c.relname IN('nomor_transfer_stok','transfer_stok','peristiwa_stok','koreksi_transfer_stok')),
  funcs AS(SELECT p.* FROM pg_proc p JOIN pg_namespace n ON n.oid=p.pronamespace WHERE n.nspname='lajur'

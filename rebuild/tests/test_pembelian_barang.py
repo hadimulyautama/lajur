@@ -56,6 +56,26 @@ class InputContract(unittest.TestCase):
         for row in parsed['items']:row['nilai']='1000000000000'
         with self.assertRaises(domain.IsianTidakValid):domain.parameters(parsed)
 
+    def test_correction_and_delete_are_separate_allowlisted_protocols(self):
+        v=values();corr={k:v.get(k,'') for k in domain.CORRECTION_FIELDS};corr['sumber']=str(uuid4())
+        rows=[(k,v[k]) for k in domain.ITEM_FIELDS]
+        parsed=domain.correction_form_values(FormData([*corr.items(),*rows]))
+        self.assertEqual(str(domain.correction_parameters(parsed)[0]),corr['sumber'])
+        for field in ('gudang','pemasok','tanggal','akun_utang','nomor_faktur','ppn'):
+            with self.subTest(field=field),self.assertRaises(domain.IsianTidakValid):domain.correction_form_values(FormData([*corr.items(),*rows,(field,'forged')]))
+        self.assertNotIn('items',domain.deletion_form_values(FormData(corr)))
+        with self.assertRaises(domain.IsianTidakValid):domain.deletion_form_values(FormData([*corr.items(),*rows]))
+        with self.assertRaises(domain.IsianTidakValid):self.parse(asal=str(uuid4()))
+
+    def test_missing_fingerprint_never_reaches_posting_adapters(self):
+        class Never:
+            def execute(self,*args):raise AssertionError('Invalid request must not query database')
+        v=self.parse();v['fingerprint']=''
+        with self.assertRaises(domain.IsianTidakValid):domain.store(Never(),uuid4(),v)
+        cv=dict(csrf='x',company=str(uuid4()),permintaan=str(uuid4()),sumber=str(uuid4()),referensi='',fingerprint='')
+        for fn in (domain.store_correction,domain.store_deletion):
+            with self.subTest(function=fn.__name__),self.assertRaises(domain.IsianTidakValid):fn(Never(),uuid4(),cv)
+
     def test_bad_identity_dates_quantity_or_zero_value_rejected(self):
         for field,value in [('pemasok','bad'),('gudang','bad'),('tanggal','2026-11-29'),('nomor_faktur',''),('akun_utang',''),('jumlah','0.0000001'),('nilai','0')]:
             with self.subTest(field=field),self.assertRaises(domain.IsianTidakValid):domain.parameters(self.parse(**{field:value}))

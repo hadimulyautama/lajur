@@ -12,6 +12,7 @@ def baca_form(data,header,item_fields,max_items,error,*,preserve_raw=()):
     action=data.getlist('aksi')
     if len(action)>1 or any(not isinstance(v,str) for v in action):raise error('Aksi tidak valid.')
     values['aksi']=action[0] if action else 'simpan'
+    if not item_fields:return values
     columns=[data.getlist(k) for k in item_fields]
     if len({len(col) for col in columns})!=1 or not 1<=len(columns[0])<=max_items or any(not isinstance(v,str) for col in columns for v in col):
         raise error(f'Isi satu sampai {max_items} baris barang lengkap.')

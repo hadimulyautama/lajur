@@ -22,6 +22,8 @@ def installed(conn):
 
 
 def ready(conn):
+    from . import pembelian_gate
+    if pembelian_gate.installed(conn):return pembelian_gate.ready(conn)
     return conn.execute("""WITH roles AS(SELECT * FROM pg_roles WHERE rolname IN('lajur_pilot_a','lajur_pilot_b','lajur_pilot_identity')),
  tabs AS(SELECT * FROM pg_class WHERE oid IN(to_regclass('lajur.gudang'),to_regclass('lajur.profil_persediaan'),to_regclass('lajur.audit_gudang'),to_regclass('lajur.audit_profil_persediaan'))),
  expected(sig,hash,definer) AS(VALUES ('lajur.simpan_gudang(uuid,integer,text,text,text,text,boolean)','a1409448b4835ae92f5e8ddc101c63d3',true),('lajur.simpan_profil_persediaan(uuid,integer,text,text,boolean)','70b76c84ee15fe4a776dbc1a4a5a38ee',true),('lajur.jaga_jenis_persediaan()','ea07621ca59a27e5b49c5962b0c8212b',false)),

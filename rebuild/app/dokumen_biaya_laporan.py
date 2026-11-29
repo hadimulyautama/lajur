@@ -75,6 +75,22 @@ REKONSILIASI = """
 """
 
 
+def posisi_sql(conn,*,paginated=True):
+    """Trusted unpaginated source adapter; corrections/removal/anchors share one resolver."""
+    corrections=koreksi_item_gate.installed(conn);documents=document_corrections.installed(conn)
+    anchored=partial.installed(conn);removed=removal.installed(conn)
+    if removed and not removal.ready(conn):raise RuntimeError('Metadata Hapus biaya tidak lengkap.')
+    sql=partial.read_sql(conn,POSISI.format(reversal=REVERSAL_EVENTS if corrections else '',
+        document_number='coalesce(sumber_akar.nomor,d.nomor)' if documents else 'd.nomor',
+        document_joins=DOCUMENT_JOINS if documents else '',document_filter=(DOCUMENT_FILTER if documents else '')+(REMOVAL_FILTER if removed else ''),
+        anchor_doc='i.jangkar_dokumen_id' if anchored else 'i.dokumen_id',anchor_no='i.jangkar_urutan' if anchored else 'i.urutan'))
+    suffix='ORDER BY i.jatuh_tempo,i.penerima_id,d.id,i.urutan LIMIT %s OFFSET %s'
+    if not paginated:
+        if sql.count(suffix)!=1:raise RuntimeError('Adapter utang Biaya perlu ditinjau.')
+        sql=sql.replace(suffix,'')
+    return sql
+
+
 def pengakuan(conn, tanggal, page=1):
     """Call with a read snapshot. Compare only journals owned by this module."""
     if type(page) is not int or not 1 <= page <= 100000:
@@ -85,11 +101,7 @@ def pengakuan(conn, tanggal, page=1):
         anchored=partial.installed(conn)
         removed=removal.installed(conn)
         if removed and not removal.ready(conn):raise RuntimeError('Metadata Hapus biaya tidak lengkap.')
-        items = cursor.execute(partial.read_sql(conn,POSISI.format(reversal=REVERSAL_EVENTS if corrections else '',
-            document_number='coalesce(sumber_akar.nomor,d.nomor)' if documents else 'd.nomor',
-            document_joins=DOCUMENT_JOINS if documents else '',document_filter=(DOCUMENT_FILTER if documents else '')+(REMOVAL_FILTER if removed else ''),
-            anchor_doc='i.jangkar_dokumen_id' if anchored else 'i.dokumen_id',anchor_no='i.jangkar_urutan' if anchored else 'i.urutan')),
-                               (tanggal,101,(page-1)*100)).fetchall()
+        items = cursor.execute(posisi_sql(conn), (tanggal,101,(page-1)*100)).fetchall()
         control = cursor.execute(partial.read_sql(conn,REKONSILIASI.format(reversal=REVERSAL_CONTROL if corrections else '',document_reversal=(DOCUMENT_REVERSAL if documents else '')+(REMOVAL_CONTROL if removed else ''))),
                                  (tanggal,)).fetchall()
     return items, control

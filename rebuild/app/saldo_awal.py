@@ -179,6 +179,9 @@ def card(conn,cutoff,warehouse=None,product=None,page=1):
     order="tanggal,kelas_urutan,CASE WHEN kelas_urutan=0 THEN urutan_efektif::bigint ELSE ordinal_fisik END" if physical else 'tanggal,urutan_efektif'
     listing="tanggal DESC,kelas_urutan DESC,CASE WHEN kelas_urutan=0 THEN urutan_efektif::bigint ELSE ordinal_fisik END DESC,produk_id,gudang_id" if physical else 'tanggal DESC,nomor DESC,urutan_efektif DESC,produk_id'
     link="CASE WHEN kelas_urutan=1 THEN akar_id ELSE dokumen_id END" if physical else 'dokumen_id'
+    from . import pembelian_gate
+    purchases=pembelian_gate.installed(conn)
+    if purchases:link="CASE WHEN modul_fisik='pembelian' THEN dokumen_id WHEN kelas_urutan=1 THEN akar_id ELSE dokumen_id END"
     summary=conn.execute('''SELECT e.gudang_id,g.kode,g.nama,e.produk_id,p.sku,p.nama,p.dasar,sum(e.perubahan_jumlah),sum(e.perubahan_nilai)
       FROM lajur.peristiwa_stok e JOIN lajur.gudang g ON(g.perusahaan_id,g.id)=(e.perusahaan_id,e.gudang_id)
       JOIN lajur.produk p ON(p.perusahaan_id,p.id)=(e.perusahaan_id,e.produk_id)
@@ -194,6 +197,10 @@ def card(conn,cutoff,warehouse=None,product=None,page=1):
     mismatch=conn.execute('''WITH s AS(SELECT jurnal_id,akun_persediaan akun,sum(perubahan_nilai) nilai FROM lajur.peristiwa_stok WHERE tanggal<=%s AND jenis IN('awal','balik','ganti') GROUP BY jurnal_id,akun_persediaan),
       g AS(SELECT b.jurnal_id,b.akun,sum(b.debit::numeric-b.kredit::numeric) nilai FROM lajur.baris_jurnal b GROUP BY b.jurnal_id,b.akun)
       SELECT count(*) FROM s LEFT JOIN g ON(g.jurnal_id,g.akun)=(s.jurnal_id,s.akun) WHERE s.nilai IS DISTINCT FROM g.nilai''',(cutoff,)).fetchone()[0]
+    if purchases:
+        mismatch+=conn.execute('''WITH s AS(SELECT jurnal_id,akun_persediaan akun,sum(perubahan_nilai)nilai FROM lajur.peristiwa_stok WHERE tanggal<=%s AND modul_fisik='pembelian' GROUP BY jurnal_id,akun_persediaan),
+          g AS(SELECT jurnal_id,akun,sum(debit::numeric-kredit::numeric)nilai FROM lajur.baris_jurnal GROUP BY jurnal_id,akun)
+          SELECT count(*) FROM s LEFT JOIN g USING(jurnal_id,akun) WHERE s.nilai IS DISTINCT FROM g.nilai''',(cutoff,)).fetchone()[0]
     if physical:
         from .transfer import integrity
         mismatch+=integrity(conn,cutoff)
