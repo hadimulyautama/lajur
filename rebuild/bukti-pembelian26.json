@@ -1,5 +1,5 @@
 {
-  "status": "READY_LOCAL_QA_NOT_PUSHED_NOT_DEPLOYED",
+  "status": "RELEASED_BETA_VERIFIED",
   "tested_application_commit": "c5bc721407de4aa68939b9b8bf1a5a4276889e75",
   "app_python_files": 76,
   "app_python_sha256": "49f9f753d3c1b1d4a4ea1211dfc95ecdd933ad2c8f67ee277b1120b746e972cc",
@@ -71,10 +71,40 @@
     "coordination_implementation_deploy_owner": "root"
   },
   "release": {
-    "status": "PENDING_OFFICIAL_GATES",
+    "status": "SUCCESS_VERIFIED",
     "baseline_live": "4ad66aaf62c0c2ab08ebbfa5d04d8eed809fb301",
     "schema_before": "0025",
     "schema_after": "0026",
-    "rollback_floor": "reader26 Purchase0 or fix-forward; no reader25/restore25 over newactivity"
+    "rollback_floor": "reader26 Purchase0 or fix-forward; no reader25/restore25 over newactivity",
+    "application_commit": "fb4335b3b205af0ae435c7fb956e4160fe890e5f",
+    "PR": 30,
+    "targeted_run": 46256805142,
+    "targeted_result": "SUCCESS",
+    "reader_flag0_deployment": "2dd13ca3-fc41-474e-ad68-364b64fc37d1",
+    "active_deployment": "64e08132-19cb-4db6-8bb4-97d77263b37f",
+    "schema": "0026",
+    "modules": 23,
+    "tables": 70,
+    "sequences": 3,
+    "backup_sha256": "dcbf606aedb7baf0e8a558e85940fdc9e81e85d7c71546193706465b1297b9e5",
+    "backup_restore": "PASS_INTERNAL_QUARANTINED",
+    "old_rows_sequences_ACL_AR_GL_AP_stock_cutoffs": "UNCHANGED",
+    "database_default_overrides": [],
+    "purchase_flag": "1",
+    "old_flags_unchanged": 17,
+    "HTTPS_routes": 42,
+    "HTTPS": "PASS",
+    "staged_changes": null,
+    "hosted_after_login": "NOT TESTED: official browser session reached Silakan masuk; no credential entry or business POST",
+    "documentation_commit": "subsequent docs-only commit; Railway remains pinned to application_commit",
+    "receipt_hashes": {
+      "web-runtime-final.json": "b4be0e076d8e9aac327ce53abc84e9f352dea4476a29dcc39331ff4d903a5255",
+      "https-signedout-final.json": "3ab7096fa63314c7a42824d49fd66ff794b01d6aacd441135bace5a407af6b07",
+      "final26-metadata.json": "9483846c2a5cd7fe957796fc6de38a8bc57efe42931c320bcc1485e54f0e2eae",
+      "migration-sequence-state.json": "a6a6b5a4ea2e644def4db1c95b9c72d0c56968784204c4cde4d6ba1bb70f68d8",
+      "backup25-restore-verified.json": "34a77d61c06ddfffdc4d83b04ce82ae9b95ced9574d9af99024661dc5f782bfd",
+      "post26-verification.json": "7dc35e3d3b892ecb615d1d2f579c19a54786c4bd618b7c51a6d11fdf3ffbef6d",
+      "0026-receipt.json": "171c6c388c076d41f584cf17cf37e3aa1ee0164de531b4a055a039046cb93531"
+    }
   }
 }
