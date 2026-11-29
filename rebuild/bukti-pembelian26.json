@@ -51,7 +51,7 @@
       "SSR headerorder may differ; parsed payload/itemorder/key/FP/rawinvoice preserved",
       "Known-receipt retry uses handled503 precondition, not actual packetloss",
       "Two observed identityTLS ConnectionTimeout/500 failures retained; later unchanged-timeout probe and guards pass, cause unproven",
-      "No authenticated hosted financial POST"
+      "Fixture-only scope; separately executed hosted Beta evidence is in hosted_QA"
     ]
   },
   "reviews": {
@@ -95,7 +95,7 @@
     "HTTPS_routes": 42,
     "HTTPS": "PASS",
     "staged_changes": null,
-    "hosted_after_login": "NOT TESTED: official browser session reached Silakan masuk; no credential entry or business POST",
+    "hosted_after_login": "PASS_SCOPED: Chrome desktop synthetic purchase lifecycle plus390x844 GET-only UI/report QA; physical mobile/Safari/other roles not tested",
     "documentation_commit": "subsequent docs-only commit; Railway remains pinned to application_commit",
     "receipt_hashes": {
       "web-runtime-final.json": "b4be0e076d8e9aac327ce53abc84e9f352dea4476a29dcc39331ff4d903a5255",
@@ -106,5 +106,144 @@
       "post26-verification.json": "7dc35e3d3b892ecb615d1d2f579c19a54786c4bd618b7c51a6d11fdf3ffbef6d",
       "0026-receipt.json": "171c6c388c076d41f584cf17cf37e3aa1ee0164de531b4a055a039046cb93531"
     }
+  },
+  "hosted_QA": {
+    "status": "PASS_SCOPED_HOSTED_PURCHASE_LIFECYCLE",
+    "date_local": "2026-11-29 Asia/Jakarta",
+    "environment": "Railway accounting Beta",
+    "application": "fb4335b3b205af0ae435c7fb956e4160fe890e5f",
+    "deployment": "64e08132-19cb-4db6-8bb4-97d77263b37f",
+    "tenant": "Perusahaan Contoh A / Data contoh",
+    "operator": "/root/qa_hosted_pr30_resume",
+    "initial_operator": "/root/qa_browser_stock23",
+    "browser": "Official CUA / Chrome desktop",
+    "source_document": "67503ba7-db64-4541-8242-af8ff50f8271",
+    "replacement_document": "86d6e6bc-77bc-3e57-4fb4-ef4e54a8551c",
+    "correction_reversal": "279004ff-2b01-3a2e-ed84-efb6d8438603",
+    "deletion_reversal": "a9580b0e-9fb8-49eb-8e36-1ad6a6e6ef51",
+    "number": "PB-2026-1",
+    "vendor_invoice": "QA-PR30-20261129-01",
+    "cases": [
+      {
+        "case": "resume_readback",
+        "result": "PASS",
+        "detail": "Existing v1 read after reconnect; initial Save not repeated"
+      },
+      {
+        "case": "stock_AP_before_correction",
+        "result": "PASS",
+        "detail": "A2kg/Rp20000 B3kg/Rp45000; GL1300/stock and GL2100/AP65000; differences0"
+      },
+      {
+        "case": "correction",
+        "result": "PASS",
+        "detail": "Inline65000->63000/-2000 then v2 A1.5kg/Rp18000, B unchanged"
+      },
+      {
+        "case": "correction_journals_audit",
+        "result": "PASS",
+        "detail": "Reversal65000 Cr1300/Dr2100; replacement63000 Dr1300/Cr2100; original/reversal/replacement linked"
+      },
+      {
+        "case": "stock_AP_after_correction",
+        "result": "PASS",
+        "detail": "A1.5kg18000 B3kg45000; GL/stock/AP63000; differences0"
+      },
+      {
+        "case": "duplicate_cancel",
+        "result": "PASS_SCOPED_UI",
+        "detail": "New form copies allowed items/header; dates/vendor number empty. Batal returns list with only v1/v2; no new document observed"
+      },
+      {
+        "case": "delete_QA_replacement",
+        "result": "PASS",
+        "detail": "Only v2 QA: Dihapus, inverse63000 Cr1300/Dr2100; audit reason labels QA closure"
+      },
+      {
+        "case": "final_balances_history",
+        "result": "PASS",
+        "detail": "BothSKUs0kg/Rp0; stock/GL1300 and AP/subledger/GL2100=0, difference0; eight stock movement rows retained; source journal reread unchanged65000"
+      },
+      {
+        "case": "cleanup",
+        "result": "PASS",
+        "detail": "Only own new tab643112736 closed; old tab unchanged. Two labelled QA product masters/profiles retained"
+      }
+    ],
+    "observations": [
+      "Changing Hapus reason invalidates preview. Initial click while disabled produced no observed navigation/posting; Hitung again and one enabled click completed. Network logs not inspected; do not claim exact POST count.",
+      "Screenshots of v2 and Dihapus observed in official CUA image tool output; no persisted screenshot artifact path."
+    ],
+    "limits": [
+      "Hosted run Chrome desktop only; hosted mobile and other roles not tested.",
+      "No direct SQL/DB write, no real transactions or other documents, no Kledo/Flow, no CI/deploy/code change.",
+      "Save65k belongs to previous confirmed checkpoint; this continuation did not repeat it."
+    ]
+  },
+  "hosted_mobile_QA": {
+    "status": "PASS_SCOPED_VIEWPORT_READONLY",
+    "date_local": "2026-11-29 Asia/Jakarta",
+    "application": "fb4335b3b205af0ae435c7fb956e4160fe890e5f",
+    "deployment": "64e08132-19cb-4db6-8bb4-97d77263b37f",
+    "operator": "/root/qa_hosted_pr30_resume",
+    "browser": "Official CUA Chrome",
+    "viewport": [
+      390,
+      844
+    ],
+    "tenant": "Perusahaan Contoh A / Data contoh",
+    "document": "86d6e6bc-77bc-3e57-4fb4-ef4e54a8551c",
+    "cases": [
+      {
+        "case": "menu_open_close_escape",
+        "result": "PASS",
+        "detail": "Focus returns to menu-toggle"
+      },
+      {
+        "case": "scroll_position",
+        "result": "PASS",
+        "detail": "Native screenshot-based click at scrollY1298; bodyTop-1298 while open, restored Y1298 after close"
+      },
+      {
+        "case": "menu_navigation",
+        "result": "PASS",
+        "detail": "Pembelian destination navigates and closes menu"
+      },
+      {
+        "case": "list_detail_audit",
+        "result": "PASS",
+        "detail": "v1 Dikoreksi/v2 Dihapus; history readable"
+      },
+      {
+        "case": "wide_table_keyboard",
+        "result": "PASS",
+        "detail": "Body/document390; table720/container314; ArrowRight0->80->406max; Rp18000/Rp45000 intact"
+      },
+      {
+        "case": "duplicate_cancel",
+        "result": "PASS_SCOPED_UI",
+        "detail": "GET copy with date/vendorNo empty; all inputs inside390px; Batal, no submit"
+      },
+      {
+        "case": "AP",
+        "result": "PASS",
+        "detail": "Total/GL/subledger0, difference0"
+      },
+      {
+        "case": "stock",
+        "result": "PASS",
+        "detail": "A/B0kg/Rp0; GL1300=0, difference0"
+      }
+    ],
+    "observations": [
+      "locator.click auto-scrolled Y844->459 before opening. Native visible-button control proved Y1298 preserved; do not classify harness scroll as application failure."
+    ],
+    "cleanup": "PASS: viewport reset; own new tab643112740 closed; older tabs untouched",
+    "screenshots": "Official CUA image tool output, no persisted artifact path",
+    "limits": [
+      "Viewport emulation only, not physical mobile or Safari",
+      "GET-only, no repeated financial transactions, DB writes, CI, deploy or permission changes",
+      "Other hosted roles not tested"
+    ]
   }
 }
