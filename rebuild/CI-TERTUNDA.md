@@ -1,17 +1,22 @@
 # CI penuh tertunda — Lajur
 
-## Kandidat pembayaran Tagihan Pembelian — schema0027, belum tayang
+## Kandidat pembayaran Tagihan Pembelian — schema0027, QA lokal lulus, belum tayang
 
-Cabang `fitur/pembayaran-pembelian-nov29`, baseline `e65e58b485a8ecaecb802394f22f8e8da3247932`; Beta masih aplikasi `fb4335b`/schema0026. **116 unit terarah dalam12 berkas PASS** pada source kandidat lokal (termasuk37 unit Pembelian); **CI penuh NOT RUN**. Belum push/deploy kandidat27.
+Kode teruji `aff96e66e8f885c22b46c77ba265a660a3aafcf2`,80berkas/hash05cf9fe3. Cabang `fitur/pembayaran-pembelian-nov29`, baselinee65e58b; Beta masihfb4335b/schema26. **116 unit terarah/12berkas PASS**, QA PostgreSQL/browser dan review independen lulus terlingkup. **CI penuh NOT RUN**. Push, targeted GitHub exact dan gerbang resmi rilis masih tertunda pada checkpoint ini. Bukti terikat SHA di bukti-pembayaran27.json.
 
-Cakupan: Catat pembayaran parsial/lunas untuk satu tagihan dan satu rekening kas/bank, satu Simpan dengan dampak sisa/rekening inline. Hapus satu pembayaran salah catat membalik jurnal pada tanggal pembayaran asal, periode asal wajib terbuka; audit/jurnal asal dan pembayaran lain tetap. Ini pencatatan pembayaran yang sudah dilakukan, bukan transfer uang bank aktual. Tidak ada stok/HPP/PPN baru, overpay, uang muka, FX, alokasi beberapa tagihan atau Ubah receipt.
+Cakupan: Catat pembayaran parsial/lunas satu tagihan/satu rekening, satu Simpan dengan dampak inline; Hapus satu receipt salah catat membalik tanggal/jurnal asal, audit dan pembayaran lain tetap. Stock/HPP/ordinal fisik tidak berubah. Ubah receipt belum tersedia; invoice dengan RIWAYAT pembayaran (termasuk yang sudah dibalik) belum dapat diubah/dihapus; tidak memindahkan alokasi.
 
-Review source akuntansi/PostgreSQL/backend/frontend/arsitektur selesai terlingkup; closure AppSec terakhir dan QA runtime masih ditunggu. Temuan source yang ditutup: scalar-subquery aktor, snapshot histori kuadratik diganti count+digest, SSR perusahaan usang/akses gagal, pemulihan503 sebelum writer, CSS stock-form, tagihan historis dan riwayat50 receipt dengan seluruh pembalik lintas halaman. Pembacaan AP/detail/daftar tetap signed saat flag tulis mati; seluruh saldo dihitung sebelum pagination, selisih GL manual tetap.
+| Bukti independen | Hasil dan batas |
+|---|---|
+| PostgreSQL |77 catatan kasus, bukan77suite; fresh/repeat/4guard metadata, core65→20A→15B→HapusA→50C→HapusB sisa15, payment setelah transfer/arsip dan periode invoice tertutup, nonce2arah/freshRC/ACL/tenant.105invoice,60pelunasan/45open dan105receipt history50/50/5; saldo seluruhhistori sebelum paging. Jurnalmanual selisih−100sen tetap terlihat. |
+| Integritas/race |Enam owner-fault menolak amount/payload/snapshot/timestamp/jurnal berimbang salah rekening/cancel-source, seluruhbusinessrollback; gapidentityteknis dicatat tanpa reset. Tujuh race dengan Lock+pg_blocking_pids teramati, tidak sekadar startbersamaan; replay satu receipt, stale/raceinvoice/cancel/periode aman. |
+| Restore |71tabel/3sequence/data/metadata/ACL/RLS/actual-rolebinding identik;12laporan cutoff dan5knownreplay0write. Dump1154595byte SHA5cfb4bbf2fe9d863fe522ca26c21f0f8c0698b1ff81cc764c297aac0f64bc672. TenantCONNECT tetap ditolak; laporan/replay memakai SET SESSION AUTHORIZATION pada satu koneksi admin fixture terverifikasi. Restore dikarantina; sumber15477 quiescent/read-only/no-writer. |
+| Browser |42catatan kasus,7receipt bisnis COMMITTED: coreinvoice1+3bayar+2balik=6, invoicebesar1; paymentbesar0. Lima jurnal pembayaran/pembalik tepat arah/nominal, corestock65rb dan AP15rb. Chromium1366/800/390, noJS200→503→200, inputerror/stale/CSRF/company/actorstatus, known appretry3030write, Batal/back; angka Rp999.999.999.999,99 dan namabankpanjang terbaca. UI/UX FINAL ACCEPT terlingkup; lab15478 quaran/client/runner/Chrome0. |
+| Closure/batas |Raw alert-locator/hiddenScaffold/page1/SQLSTATE/fontcapture red tetap disimpan; tail menutup assertions sesuai DOM/live-region/guardcontract tanpa ulang financial.390h1clipped ditutup scroll0/DOM1judul1form/scaffoldhidden. BFCache/doubleclick komponen, retry receiptknown memakai preconditionfixture+CSRFrenewed, bukan packetloss nyata. FixtureChrome/SPKIloopback, bukan Beta/HP fisik/Safari/allroles/fullWCAG. |
+| Source/reuse |Accounting/PostgreSQL/backend/frontend/architecture/AppSec ACCEPT; UIvisual/UX membaca gambar sendiri. Sharedposting/pembalik/request/controller/responsecontext dipakai ulang; renderer terpisah dan history bounded. P3 spacing/copy diterima nonblocking; tidak mengubah source beku demi kosmetik. |
+| Rilis tertunda |Targeted GitHub exact; officialreader27/payment0+drain26, backup26+restoreinternal, migrasi27/control70oldrows+ACL+3sequence+9cutoff tetap dan1newtableempty, ownedunfreeze, officialaktivasi1,80hash/19flag/46HTTPS. Operator11file DRAFT direviewroot; belum ada SSHDB/staging/deploy. Recoveryfloorreader27/payment0 atau fix-forward. |
 
-Pra-uji SQL/installer rollback-only independen di PostgreSQL18.7 lulus; SQL7532e091, katalog e562bb36, renderer d7fd0488. Baseline70tabel/3sequence/data/ACL pulih persis. Ini **belum** kelulusan transaksi, race, restore final atau browser27. Kandidat menambah satu tabel menjadi71, modul24, sequence tetap3. Installer fresh26/repeat27 strict; reader27 wajib mendahului migrasi.
-
-Gerbang tertunda: freeze exact kandidat, QA PostgreSQL create/cancel/replay/cutoff/peran/tenant/race/negativeproof/restore, QA browser desktop/800/390/noJS/retry/Batal dan review visual/UX; targeted GitHub exact; officialreader27/payment0, drain26, cadangan/pemulihan26, migrasi27, kontrol lama, aktivasi dan verifikasi SHA/HTTPS. Recovery minimum reader27/payment0 atau fix-forward; jangan reader26/restore26 menimpa aktivitas27.
-
+Batas produk: tanpa overpay/uangmuka/multiinvoice/FX/Ubah receipt/PPNbaru/HPPbaru/integrasi. Tidak ada transaksi Beta, produksi lain atau Kledo diubah oleh QA fixture.
 
 ## Rilis PR30 — Pembelian Barang, schema0026
 

@@ -1,7 +1,7 @@
 {
-  "status": "LOCAL_UNIT_AND_PREFLIGHT_PASS_RUNTIME_PENDING",
+  "status": "READY_QA_PENDING_PUSH_AND_OFFICIAL_RELEASE",
   "baseline": "e65e58b485a8ecaecb802394f22f8e8da3247932",
-  "application_commit": null,
+  "application_commit": "aff96e66e8f885c22b46c77ba265a660a3aafcf2",
   "app_files": 80,
   "app_sha256": "05cf9fe3f979a37566684674f271b9f592f882532d5470578146dfa3e55156c5",
   "app_manifest": {
@@ -96,13 +96,223 @@
   },
   "full_ci": "NOT RUN",
   "preflight": "PASS_ROLLBACK_ONLY",
-  "runtime_pg": "PENDING",
-  "browser": "PENDING",
-  "release": "NOT PUSHED/NOT DEPLOYED",
+  "runtime_pg": "PASS",
+  "browser": "PASS_SCOPED",
+  "release": "NOT YET PUSHED/DEPLOYED",
   "limits": [
     "One invoice/account per receipt",
     "No overpay/advance/FX/receipt edit or newVAT/HPP",
     "Invoice correction/deletion blocked after any payment history",
     "Cancel mirrors original date; not a refund"
-  ]
+  ],
+  "tested_code_commit": "aff96e66e8f885c22b46c77ba265a660a3aafcf2",
+  "source_reviews": "ACCEPT_SCOPED",
+  "PG_QA": {
+    "status": "PASS_TARGETED_POSTGRES27_AND_RESTORE",
+    "phase_case_record_counts": {
+      "qa27-installer.json": 6,
+      "qa27-core.json": 24,
+      "qa27-edges.json": 16,
+      "qa27-pagination.json": 3,
+      "qa27-negatives.json": 20,
+      "qa27-races.json": 8,
+      "qa27-restore.json": 0
+    },
+    "actual_overlapping_races": 7,
+    "deferred_owner_faults": 6,
+    "restore": {
+      "tables": 71,
+      "sequences": 3,
+      "dump_sha256": "5cfb4bbf2fe9d863fe522ca26c21f0f8c0698b1ff81cc764c297aac0f64bc672",
+      "dump_bytes": 1154595,
+      "cutoff_reports": 12,
+      "known_replays": 5,
+      "quarantined": true,
+      "role_query_method": "SET SESSION AUTHORIZATION on one verified TLS administrative fixture connection; tenant CONNECT denied throughout"
+    },
+    "core_oracle": "65000-20000-15000+20000-50000+15000=15000 remainder",
+    "mass_invoices": 105,
+    "mass_full_payments": 60,
+    "history_receipts": 105,
+    "old_metadata_changes_only": [
+      "('function', '_snapshot_balik_pembelian26(p_id uuid, p_asal uuid, p_ref text, p_sebelum bigint)')"
+    ],
+    "old_ACL_preserved": true,
+    "technical_sequence_gaps_preserved": {
+      "qa27-negatives.json/amount": {
+        "audit_draf_id_seq": [
+          [
+            796,
+            true
+          ],
+          [
+            797,
+            true
+          ]
+        ]
+      },
+      "qa27-negatives.json/payload": {
+        "audit_draf_id_seq": [
+          [
+            797,
+            true
+          ],
+          [
+            798,
+            true
+          ]
+        ]
+      },
+      "qa27-negatives.json/snapshot": {
+        "audit_draf_id_seq": [
+          [
+            798,
+            true
+          ],
+          [
+            799,
+            true
+          ]
+        ]
+      },
+      "qa27-negatives.json/timestamp": {
+        "audit_draf_id_seq": [
+          [
+            799,
+            true
+          ],
+          [
+            800,
+            true
+          ]
+        ]
+      },
+      "qa27-negatives.json/balanced_wrong_cash": {
+        "audit_draf_id_seq": [
+          [
+            800,
+            true
+          ],
+          [
+            801,
+            true
+          ]
+        ]
+      },
+      "qa27-negatives.json/cancel_source": {
+        "audit_draf_id_seq": [
+          [
+            803,
+            true
+          ],
+          [
+            804,
+            true
+          ]
+        ]
+      }
+    },
+    "observations": [
+      "AP page1 lookup harness failed; continued only unfinished reading across pages, no financial replay. Raw observation retained.",
+      "Preheld DOC rejected22023 from existing guard; harness initially expected25001. Source guard inspected and observed rejection recorded without repeat.",
+      "Restore tenant network login correctly deniedCONNECT. No dump/restore repeated; remaining role ACL/RLS queries/replays ran via SET SESSION AUTHORIZATION on one administrative TLS fixture connection, restore database quarantined throughout those queries.",
+      "Setup Docker cp could not target tmpfs. Certificates streamed to same fresh container after absence verified; no reset or old-lab mutation."
+    ],
+    "limits": [
+      "Targeted PostgreSQL/public-writer QA only; not full CI, browser QA, hostedBeta or deployment.",
+      "Restore role queries are not direct network logins of tenant roles; deniedCONNECT was preserved.",
+      "Original synthetic25 dataset was cloned from existing fixture artifact; registry26/27 applied fresh in this lab. No real data/production archives."
+    ],
+    "lease": "RETURNED_TO_ROOT_READ_ONLY_NO_WRITER",
+    "receipt_sha256": "b45b984daef92c95fe2f1314083a5e4d8bfdad9eafe098394550d14fcf39d09c",
+    "local_path": "/private/tmp/lajur-purchase27-qa-pg-dqx6rkqe/postQA27-envelope.json"
+  },
+  "browser_QA": {
+    "status": "PASS_SCOPED_BROWSER_QA27_WITH_HARNESS_LIMITS",
+    "case_count": 42,
+    "receipt_count": 7,
+    "core_final": {
+      "invoice": "100e1bc6-6a71-41f2-ab1a-63f0970804bc",
+      "paid_minor": 5000000,
+      "remaining_minor": 1500000,
+      "stockA_quantity": "2",
+      "stockA_value": 2000000,
+      "stockB_quantity": "3",
+      "stockB_value": 4500000,
+      "payment_events": 5
+    },
+    "large_fixture": {
+      "invoice": "4c2dc5d8-4107-426a-8249-e5c91a5b3116",
+      "total_minor": 99999999999999,
+      "product": "6a260a82-01ae-5729-87a9-0bcf6d15f33c",
+      "cash": "1109",
+      "payment_POST": 0,
+      "core_remaining": 1500000,
+      "scope": "separate QA fixture invoice retained; not Beta"
+    },
+    "limitations": [
+      "Fixture synthetic only; no hostedBeta/Kledo/realdata/fullCI/GitHub/deploy",
+      "Chromium nativeHTTPS/SPKI pin with loopback-only fixture; not physicalphone or Safari/WebKit",
+      "BFCache simulated persisted event; doubleclick native component prevented network, not doublePOST",
+      "Known-receipt native retry uses forced knownNone/store503 precondition on confirmed A20; sameactor CSRF renewed; not truepacketloss",
+      "No large payment Saved; separate largeinvoice retained with oneSKU; bank1109 newfixturemaster; core65/15 case separate",
+      "No role-fullmatrix or fullWCAG audit; actorBstatus absence and csrf/company guards scoped"
+    ],
+    "cleanup": {
+      "status": "PASS_QUARANTINED",
+      "port": 15478,
+      "cid": "dfc8bb4ba9818dce59cb09a7cedc00f94f663907a56c26f6ddfe9cd8060ec1fe",
+      "allow_connections": false,
+      "identity_A_B_CONNECT": [
+        false,
+        false,
+        false
+      ],
+      "other_clients": 0,
+      "ownedChrome": 0,
+      "ownedRunners": 0,
+      "container_and_data_retained": true,
+      "old_labs_untouched": true
+    },
+    "all_five_payment_journals_exact_oracle": "PASS",
+    "matrix_sha256": "0ea4bade755eda2b26cb9020d3a05ac6ab89ca143e0d9ce40921304f71c55d83",
+    "local_path": "/private/tmp/lajur-purchase27-qa-browser-k6n3ii6z/qa-browser27-final/matrix.json"
+  },
+  "reviews": {
+    "accounting": "accounting_purchase_payment27 ACCEPT",
+    "PostgreSQL": "postgres_purchase_payment27 ACCEPT",
+    "backend": "backend_purchase27 ACCEPT",
+    "frontend": "frontend_purchase27 ACCEPT",
+    "architecture": "architecture_purchase27 ACCEPT",
+    "AppSec": "appsec_purchase27 ACCEPT",
+    "visual": "ui_purchase_payment27 FINAL ACCEPT1366/800/390",
+    "UX": "ux_purchase_payment27 FINAL ACCEPT scoped",
+    "QA_PG": "qa_pg_purchase27 PASS",
+    "QA_browser": "qa_hosted_pr30_resume PASS",
+    "SRE": "sre_purchase_payment27 DRAFT operator prepared; root11file review PASS",
+    "owner": "root: coordination, sole implementation and deployment"
+  },
+  "P3_nonblocking": [
+    "Spacing/banner order and Catat-pembayaran intro on Hapus",
+    "Combined technical validation copy; no source change after freeze for cosmetics"
+  ],
+  "release_plan": {
+    "before": {
+      "schema": "0026",
+      "tables": 70,
+      "modules": 23,
+      "sequences": 3
+    },
+    "after": {
+      "schema": "0027",
+      "tables": 71,
+      "modules": 24,
+      "sequences": 3
+    },
+    "recovery": "reader27/payment0 or fix-forward; no reader26/restore26 over newactivity",
+    "operator": "/private/tmp/lajur-release-payment27",
+    "remote_targeted": "PENDING",
+    "full_ci": "NOT RUN",
+    "hosted_QA": "PENDING after verified release and official session availability"
+  }
 }

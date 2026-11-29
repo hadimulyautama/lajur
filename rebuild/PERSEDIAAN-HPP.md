@@ -10,7 +10,7 @@ Reuse request/fresh-RC dan DOC7146072 bersama invoice menjamin serialisasi denga
 
 Oracle independen: tagihan65rb → bayarA20rb/sisa45rb → B15rb/sisa30rb → HapusA/sisa50rb dan BankA pulih → bayarC50rb/Lunas → HapusB/sisa15rb. Stok/nilai65rb tetap. Seluruh GL AP dibandingkan buku pembantu per cutoff sebelum paging; label status aktual di daftar/detail, riwayat receipt terpisah dari koreksi tagihan. Pause menahan penulisan tetapi pembacaan dan known-receipt lookup tetap benar.
 
-116unit lokal/12berkas dan pra-ujiSQL+installer rollback-only lulus; runtime PG/race/restore/browser/visual/UX dan gerbang rilis belum selesai. Rincian di CI-TERTUNDA.md/bukti-pembayaran27.json. CI penuh tidak dijalankan. Belum ada transaksi Beta untuk fitur27.
+Kode aff96e6:116unit lokal/12berkas,77catatan PG/7overlap/6fault/restore71tabel3sequence/12laporan5replay,42catatan browser1366/800/390/noJS dan UI/UX independen lulus terlingkup. Semua source-review ACCEPT; push/targetedexact dan gerbang resmi rilis masih tertunda. Rincian di CI-TERTUNDA.md/bukti-pembayaran27.json. CI penuh tidak dijalankan. Belum ada transaksi Beta untuk fitur27.
 
 
 ## Irisan E — Pembelian Barang diterima dan ditagih bersama (implementasi0026)
