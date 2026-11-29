@@ -97,6 +97,22 @@ class ProposalChecks(unittest.TestCase):
         self.assertIn('catatan belum disimpan',html);self.assertIn('17,25',html);self.assertIn('99,01',html)
         self.assertNotIn('data-save',html);self.assertNotIn('<form',html)
 
+    def test_uncertain_status_and_exact_retry_precede_locked_form(self):
+        v=seed();v.update(label_produk='SKU contoh',label_gudang='Gudang contoh')
+        html=view.editor(uuid4(),v,uncertain=True,error='Hasil belum pasti')
+        self.assertLess(html.index('class="recovery-summary"'),html.index('<fieldset disabled>'))
+        from html.parser import HTMLParser
+        class Buttons(HTMLParser):
+            def __init__(self):super().__init__();self.retries=0
+            def handle_starttag(self,tag,attrs):
+                if tag=='button' and 'data-retry' in dict(attrs):self.retries+=1
+        parsed=Buttons();parsed.feed(html)
+        self.assertEqual(parsed.retries,1)
+        self.assertNotIn('Ganti formula — mulai formulir baru',html)
+        policy=dict(csrf='x',company='y',permintaan='z',fingerprint='x',metode='fifo',tanggal='30-11-2026')
+        html=view.settings_editor(uuid4(),policy,uncertain=True)
+        self.assertLess(html.index('class="recovery-summary"'),html.index('<fieldset disabled>'))
+
     def test_self_gross_and_final_balance_are_distinct(self):
         b=dict(sku='QA-BERAS',nama='Beras',jumlah_dasar='0.25',dasar='kg',nilai=2500,
                saldo=dict(jumlah='10',nilai='100000'),sesudah_jumlah='9.75',sesudah_nilai='97500',sumber=[])
