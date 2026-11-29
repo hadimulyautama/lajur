@@ -83,7 +83,7 @@ def table(caption, headers, rows):
             + '</tr></thead><tbody>'+rows+'</tbody></table></div>')
 
 
-async def browser_form(request: Request):
+async def _browser_form(request: Request, max_fields):
     # The native forms post URL-encoded text; bound bytes before parsing, including chunked bodies.
     if request.headers.get('content-type','').split(';',1)[0].strip().lower() != 'application/x-www-form-urlencoded':
         raise HTTPException(415, 'Format formulir tidak didukung.')
@@ -93,10 +93,14 @@ async def browser_form(request: Request):
             raise HTTPException(413, 'Formulir terlalu besar.')
         body.extend(chunk)
     try:
-        pairs = parse_qsl(body.decode('ascii'), keep_blank_values=True, errors='strict', max_num_fields=96)
+        pairs = parse_qsl(body.decode('ascii'), keep_blank_values=True, errors='strict', max_num_fields=max_fields)
     except (ValueError, UnicodeError):
         raise HTTPException(422, 'Formulir tidak valid.') from None
     return FormData(pairs)
+
+
+async def browser_form(request: Request):
+    return await _browser_form(request,96)
 
 
 def authorize_form(request, data):
@@ -119,6 +123,11 @@ def navigate(path,page,more,query):
     return '<div class="actions">'+''.join(links)+'</div>' if links else ''
 
 
+def manufaktur_available():
+    from . import manufaktur_gate
+    return manufaktur_gate.configured()
+
+
 def product_filters(q, jenis, status):
     filters = ('<form method="get" action="/produk"><div class="form-grid">'
                +field('q','Cari nama atau SKU',{'q':q},'type="search" maxlength="160"')
@@ -126,7 +135,7 @@ def product_filters(q, jenis, status):
                +select('status','Status',STATUS,status)
                +'</div><p><button>Terapkan filter</button></p></form>')
     return (STYLES+'<div class="catalog"><div class="actions"><a class="action" href="/produk/baru">Tambah produk</a>'
-            '<a href="/produk/satuan">Kelola satuan</a></div><section class="panel">'+filters+'</section></div>')
+            '<a href="/produk/satuan">Kelola satuan</a>'+('<a href="/manufaktur">Produk manufaktur</a>' if manufaktur_available() else '')+'</div><section class="panel">'+filters+'</section></div>')
 
 
 def listing(q,jenis,status,page,records=None):
@@ -204,11 +213,11 @@ RATIO_SCRIPT = """<script>
   area.addEventListener('click',event=>{
     if(event.target===add && !add.disabled){
       template.before(template.content.cloneNode(true));
-      template.previousElementSibling.querySelector('input').focus();update();
+      template.previousElementSibling.querySelector('input').focus();update();form.dispatchEvent(new CustomEvent('lajur:product-units-changed'));
     }else if(event.target.matches('[data-remove]')){
       const fieldset=event.target.closest('.ratio');
       const target=fieldset.nextElementSibling?.querySelector('input') || add;
-      fieldset.remove();update();target.focus();
+      fieldset.remove();update();target.focus();form.dispatchEvent(new CustomEvent('lajur:product-units-changed'));
     }
   });
   update();
@@ -216,18 +225,19 @@ RATIO_SCRIPT = """<script>
 </script>"""
 
 
-def editor(session,csrf,ident,revision,values,units=(),accounts=(),*,loading=False,error='',inventory_locked=False):
+def editor(session,csrf,ident,revision,values,units=(),accounts=(),*,loading=False,error='',inventory_locked=False,extra_content='',action_path=None,submit_label='Simpan produk',manufacturing=False):
+    action = action_path or ('/produk/'+str(ident))
     suffix = 'shell' if loading else 'form'
     unit_list = 'produk-units-'+suffix
     basic = (field('nama','Nama produk',values,'maxlength="160" required')
              +field('sku','SKU',values,'maxlength="60" required')
-             +('<div><label>Jenis produk<input value="Barang" readonly></label><input type="hidden" name="jenis" value="barang"><p class="note">'+persediaan.TYPE_MESSAGE+'</p></div>' if inventory_locked else select('jenis','Jenis produk',produk.JENIS.items(),values.get('jenis','barang')))
+             +('<div><label>Jenis produk<input value="Barang" readonly></label><input type="hidden" name="jenis" value="barang"><p class="note">'+('Produk manufaktur tetap berjenis Barang.' if manufacturing else persediaan.TYPE_MESSAGE)+'</p></div>' if inventory_locked or manufacturing else select('jenis','Jenis produk',produk.JENIS.items(),values.get('jenis','barang')))
              +field('kategori','Kategori',values,'maxlength="100" required')
              +field('deskripsi','Deskripsi (opsional)',values,'maxlength="1000"')
              +field('dasar','Satuan dasar',values,'list="'+unit_list+'" maxlength="24" required'
                     +(' readonly' if revision else '')))
     active = values.get('aktif','1')
-    basic += f'<input type="hidden" name="aktif" value="{text(active)}">'
+    basic += (select('aktif','Status produk',[('1','Aktif'),('0','Diarsipkan')],active) if manufacturing else f'<input type="hidden" name="aktif" value="{text(active)}">')
     sides = ''
     for flag, label, price, account, kind in (
             ('dijual','Dijual','jual','akun_jual','pendapatan'),('dibeli','Dibeli','beli','akun_beli','beban')):
@@ -247,7 +257,7 @@ def editor(session,csrf,ident,revision,values,units=(),accounts=(),*,loading=Fal
                   + '<template>'+conversion_row({},unit_list,1)+'</template>'
                   '<p><button class="secondary" type="button" data-add>Tambah baris konversi</button></p></section>')
     status_form = ''
-    if revision:
+    if revision and not manufacturing:
         archive = active == '1'
         status_form = (f'<section class="panel"><h2>Status produk</h2><p>{"Aktif" if archive else "Diarsipkan"}</p>'
                        f'<form method="post" action="/produk/{ident}/status">'+web._hidden(csrf)+web._company_hidden(session)
@@ -255,14 +265,14 @@ def editor(session,csrf,ident,revision,values,units=(),accounts=(),*,loading=Fal
                        +'<button class="secondary" type="submit"'+(' disabled' if loading else '')+'>'
                        +('Arsipkan produk' if archive else 'Aktifkan kembali')+'</button></form></section>')
     return (STYLES+'<div class="catalog"><p><a href="/produk">Kembali ke produk</a></p>'+error_html
-            +f'<form class="forms" method="post" action="/produk/{ident}">'+web._hidden(csrf)+web._company_hidden(session)
+            +f'<form class="forms" method="post" action="{text(action)}">'+web._hidden(csrf)+web._company_hidden(session)
             +f'<input type="hidden" name="revisi" value="{revision}"><fieldset class="fields"'
             +(' disabled' if loading else '')+'><legend class="sr">Rincian produk</legend>'
             +'<section class="panel"><h2>Identitas produk</h2><div class="form-grid">'+basic+'</div>'
             +datalist(unit_list,((c,n+' · '+produk.DIMENSI[d]) for c,n,d in units))+'</section>'
             +conversion+'<section class="panel"><h2>Penjualan dan pembelian</h2><p class="note">Kosongkan harga jika belum ditetapkan. '
-            'Isi 0 untuk harga acuan nol. Harga beli adalah harga acuan pembelian.</p><div class="form-grid">'+sides+'</div></section>'
-            +'<div class="actions"><button type="submit">Simpan produk</button><a href="/produk">Batal</a></div></fieldset></form>'
+            'Isi 0 untuk harga acuan nol. Harga beli adalah harga acuan pembelian.'+(' Produk internal boleh tidak dijual maupun dibeli.' if manufacturing else '')+'</p><div class="form-grid">'+sides+'</div></section>'
+            +extra_content+'<div class="actions"><button type="submit">'+text(submit_label)+'</button><a href="'+('/manufaktur' if manufacturing else '/produk')+'">Batal</a></div></fieldset></form>'
             +('' if loading else RATIO_SCRIPT)+status_form+'</div>')
 
 
@@ -367,6 +377,8 @@ def detail(request: Request, ident: UUID):
             stored = stored_product(conn,ident)
             if stored is None:
                 return '<section class="panel"><p>Produk tidak tersedia di perusahaan ini.</p><a href="/produk">Daftar produk</a></section>'
+            if manufaktur_available() and conn.execute("SELECT to_regclass('lajur.produk_manufaktur') IS NOT NULL").fetchone()==(True,) and conn.execute('SELECT EXISTS(SELECT FROM lajur.produk_manufaktur WHERE produk_id=%s)',(ident,)).fetchone()==(True,):
+                return '<section class="panel"><p>Produk ini mempunyai formula manufaktur.</p><a class="action" href="/manufaktur/'+str(ident)+'">Buka produk manufaktur</a></section>'
             revision,values = stored
             units,accounts = choices(conn)
             inventory_locked=persediaan.profile_exists(conn,ident)

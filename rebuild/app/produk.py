@@ -64,7 +64,7 @@ def form_values(data):
     return values
 
 
-def parameters(values):
+def parameters(values, *, manufacturing=False):
     for key, label, limit in (('sku', 'SKU', 60), ('nama', 'nama produk', 160),
                               ('kategori', 'kategori', 100), ('deskripsi', 'deskripsi', 1000)):
         value = values[key]
@@ -78,7 +78,7 @@ def parameters(values):
         raise IsianTidakValid('Pilih satuan dasar.')
     if not all(type(values[key]) is bool for key in ('dijual', 'dibeli')):
         raise IsianTidakValid('Pilihan jual atau beli tidak valid.')
-    if not (values['dijual'] or values['dibeli']):
+    if not (values['dijual'] or values['dibeli']) and not (manufacturing and values['jenis']=='barang'):
         raise IsianTidakValid('Pilih dijual, dibeli, atau keduanya.')
 
     prices = []
