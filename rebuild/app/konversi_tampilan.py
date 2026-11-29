@@ -11,7 +11,7 @@ from .tampilan_tanggal import tanggal_tampil,waktu_tampil
 BASE=domain.BASE
 STYLE=INVENTORY_STYLES+STYLES+'''<style>
 .conversion .form-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px}.conversion .form-grid>*{min-width:0}.conversion .formula-summary{padding:16px;border:1px solid #bfd1c4;border-radius:12px;background:#f5faf6;overflow-wrap:anywhere}.conversion .formula-summary p{margin:8px 0}.conversion .formula-summary a{display:inline-flex;min-height:44px;align-items:center}.conversion .limits{max-width:78ch}.conversion .cost-grid{display:grid;grid-template-columns:minmax(240px,2fr) minmax(130px,1fr);gap:12px}.conversion .cost-grid>*{min-width:0}.conversion .cost-suggestion{border-left:3px solid #9eb7a6;padding:0 16px}.conversion .impact h3{font-size:1rem;margin:20px 0 6px}.conversion .impact details{margin:8px 0}.conversion .recovery-summary{overflow-wrap:anywhere}.conversion .actions{display:flex;flex-wrap:wrap;gap:12px;align-items:center}.conversion .actions a{display:inline-flex;min-height:44px;align-items:center}.conversion dt{font-weight:700}.conversion dd{margin:4px 0 16px;overflow-wrap:anywhere}.conversion .policy-choice{max-width:40rem}
-@media(max-width:760px){.conversion .form-grid,.conversion .cost-grid{grid-template-columns:minmax(0,1fr)}}
+@media(max-width:1050px){.conversion .form-grid,.conversion .cost-grid,.conversion .item-grid{grid-template-columns:minmax(0,1fr)}}
 </style>'''
 LIMITS='Konversi standar: beberapa bahan menjadi satu hasil utama dalam satu gudang. Formula bertingkat tidak diproduksi otomatis; seluruh bahan harus tersedia sebelum hasil ditambahkan. Hasil samping, proses bertahap/WIP, barang pelanggan, PadiFlow dan HPP penjualan belum termasuk.'
 POLICY_LIMITS='Metode dipilih satu kali untuk perusahaan, dengan perhitungan biaya per barang–gudang. Tidak ada pilihan otomatis. Penggabungan biaya seluruh gudang dan perubahan metode setelah aktivasi belum tersedia.'
@@ -81,13 +81,15 @@ def chooser(company,options=None,*,loading=False,error='',q='',page=1):
     return STYLE+'<div class="inventory conversion stock-form"><section class="panel">'+alert(error)+'<p class="limits">'+LIMITS+'</p>'+filters+'<form method="get" action="'+BASE+'/baru">'+hidden(dict(company=str(company)),('company',))+'<fieldset'+(' disabled' if loading else '')+'>'+select('produk','Produk manufaktur',[('','Pilih formula aktif'),*((r['value'],r['label']) for r in options.get('items',[]))],'','required')+'<p><button>Gunakan formula</button></p></fieldset></form>'+paging+'<p>Memuat formula tidak mengubah stok atau membuat draf. Setelah memilih, periksa jumlah aktual dan simpan sekali.</p><p><a href="/manufaktur">Kelola produk dan formula</a></p></section></div>'
 
 
-def editor(ident,values,options=None,recipe=None,*,loading=False,error='',snap=None,writable=True,uncertain=False):
+def editor(ident,values,options=None,recipe=None,*,loading=False,error='',snap=None,writable=True,uncertain=False,preserve_inputs=False):
     options=options or {};goods=options.get('barang',{});accounts=options.get('akun',{});recipe=recipe or {};values=dict(values)
     fs=recipe.get('snapshot',{});main=fs.get('produk',{});out=fs.get('hasil_utama',{})
     blocked=recipe.get('blocked',False)
     values['label_produk']=(' · '.join(str(main.get(k,'')) for k in ('sku','nama'))).strip(' ·') or values.get('label_produk','')
     values['label_gudang']=next((r['label'] for r in options.get('gudang',{}).get('items',[]) if r['value']==values.get('gudang')),values.get('label_gudang',''))
     summary='<div class="formula-summary"><h2>'+text(main.get('sku','Produk manufaktur'))+' · '+text(main.get('nama',''))+'</h2><p>Formula versi '+text(values.get('revisi_formula',''))+' · acuan hasil '+text(out.get('jumlah',''))+' '+text(out.get('satuan',''))+'</p><a href="'+BASE+'/baru">Ganti formula — mulai formulir baru</a></div>'
+    if recipe.get('metode'):summary=summary.replace('</div>','<p>Metode biaya aktif: '+text(method_label(recipe['metode']))+' · per barang–gudang. <a href="'+domain.SETTINGS+'">Lihat pengaturan</a></p></div>')
+    if blocked and preserve_inputs:return blocked_submission(values,options,recipe,error)
     if blocked:return STYLE+'<div class="inventory conversion"><section class="panel">'+summary+'<p role="alert" class="error">'+text(recipe['reason'])+'</p><p>Konversi tidak dapat disimpan dan tidak ada stok/jurnal berubah.</p><a href="'+BASE+'">Kembali ke konversi</a></section></div>'
     units=next((r.get('units',[]) for r in options.get('formula',{}).get('items',[]) if r['value']==values.get('produk')),[])
     # Main output units supplied by formula lookup; preserve current on failed response.
@@ -114,3 +116,11 @@ def settings_editor(ident,values,*,loading=False,error='',snap=None,current=None
 def detail(row):
     s=row['snapshot'];journal=row.get('jurnal')
     return '<div class="inventory conversion"><section class="panel"><h2>'+text(row['nomor'])+'</h2><dl><dt>Tanggal</dt><dd>'+text(tanggal_tampil(row['tanggal']))+'</dd><dt>Formula</dt><dd>'+text(s['formula']['sku'])+' · '+text(s['formula']['nama'])+' · versi '+text(s['formula']['revisi'])+'</dd><dt>Gudang</dt><dd>'+text(s['gudang']['kode'])+' · '+text(s['gudang']['nama'])+'</dd><dt>Referensi</dt><dd>'+text(row['referensi'] or '—')+'</dd></dl>'+impact(s)+('<p><a href="/jurnal/'+str(journal)+'">Buka jurnal</a></p>' if journal else '<p>Tidak ada jurnal karena nilai bersih antar akun nol.</p>')+'<p><a href="/persediaan/kartu-stok">Buka Kartu Stok</a></p><p>Dicatat '+text(waktu_tampil(row['waktu']))+'. Sumber biaya dan versi formula dipertahankan. Ubah/Hapus konversi belum tersedia pada tahap ini.</p></section></div>'
+
+
+def blocked_submission(values,options,recipe,error):
+    """A failed stale form remains copyable, with no posting action for an unsupported recipe."""
+    labels={x['value']:x['label'] for x in options.get('barang',{}).get('items',[])}
+    materials=''.join('<tr><td>'+text(labels.get(x['produk'],x['produk']))+'</td><td>'+text(x['jumlah'])+'</td><td>'+text(x['satuan'])+'</td></tr>' for x in values.get('bahan',[]))
+    costs=''.join('<tr><td>'+text(x['akun'])+'</td><td>'+text(x['nilai'])+'</td></tr>' for x in values.get('biaya',[]))
+    return STYLE+'<div class="inventory conversion stock-form"><section class="panel">'+alert(error)+'<h2>Isian belum tersimpan tetap tersedia</h2><p role="alert">'+text(recipe['reason'])+'</p><p>Formula berubah setelah formulir dibuka. Isian di bawah dipertahankan untuk dibaca atau disalin; tidak ada perubahan stok atau jurnal.</p><dl><dt>Produk / gudang</dt><dd>'+text(values.get('label_produk') or values.get('produk',''))+' · '+text(values.get('label_gudang') or values.get('gudang',''))+'</dd><dt>Tanggal</dt><dd>'+text(values.get('tanggal',''))+'</dd><dt>Referensi</dt><dd>'+text(values.get('referensi','') or '—')+'</dd><dt>Hasil aktual</dt><dd>'+text(values.get('jumlah_hasil',''))+' '+text(values.get('satuan_hasil',''))+'</dd></dl>'+table('Bahan aktual yang belum tersimpan',('Barang','Jumlah','Satuan'),materials)+table('Biaya aktual yang belum tersimpan',('Akun','Nilai total (Rp)'),costs)+'<div class="actions"><a href="'+BASE+'/baru?produk='+text(values.get('produk',''))+'">Periksa formula terbaru — mulai formulir baru</a><a href="'+BASE+'">Kembali ke konversi</a></div></section></div>'

@@ -1,5 +1,13 @@
 # CI penuh tertunda — Lajur
 
+## Kandidat29 — Konversi Produk STANDARD, belum tayang
+
+SQL `36c67d75565538ca6a14f867442f4dd736344ec3a530c535be3cbfd4dad89b22`, katalog independen tiga peran `68740cc72c426e20875ed9c4fe5783699d8134e0baf403a1be2978311ab5a153`. **Full CI NOT RUN; tidak ada izin per-run baru.** Kandidat lokal terisolasi dari rilis32; belum push/deploy. Aplikasi menambah pilihan FIFO/rata-rata per produk–gudang dan satu hasil konversi; policy pengguna tidak dipilih otomatis. Seluruh maintenance sumber biaya tetap wajib ketika fitur konversi dijeda.
+
+Bukti bertahap tidak dicampur: unit terarah awal159/17berkas lulus; adaptor final19 dan oracle11 lulus, exact seluruh kandidat masih akan diulang setelah seal. RawDDL/ROLLBACK pada clone terpisah73→81tabel/3sequence lulus tanpa perubahan data lama. Runtime c56/945: aktivasi/cutover, pembelian, FIFO/Average dan32cek unik lulus; dua konversi pertama memakai sumber sebelum perbaikan rasio/precision, sedangkan batch unik memakai945. Final36 hanya menambah pesan stok kurang/kontrol sumber dan label transfer aktif yang benar; verifikasi exact dan replay bukti lama sedang berjalan, bukan klaim seluruh QA final lulus. Kegagalan42702 preview jurnal berhenti sebelum konversi tersimpan, sudah ditutup melalui alias grouped.kode/v. Temuan source-proof header/policy, batas pool agregat, rasio aktual, precision JSON, label transfer, stale unsupported form dan grid800 telah ditutup; penerimaan runtime/final tetap terpisah.
+
+Tertunda: installer lengkap dua pass, regresi koreksi/Hapus/pembayaran dan fault, overlap nyata, restore, browser1366/800/390, operator metadata/backup yang diuji fixture, push+CI terarah exact dan rilis resmi. Utang full CI lama di bawah tetap utuh, termasukPR18; targeted tidak menghapusnya. Tidak ada POST konversi Beta atau perubahan transaksi staf.
+
 ## Rilis PR32 — Master Manufaktur Standar, schema0028
 
 [PR32](https://github.com/hadimulyautama/lajur/pull/32) aktif pada aplikasi `df8a68aba5eff07cd0fd40355000042fbf1fb761`, Railway `226ac8eb-4dd3-4159-987b-6eddce7851b1` SUCCESS. Schema0028/25modul/73tabel/3sequence,84berkas aplikasi/hash098b693b. **CI penuh NOT RUN**; tidak ada izin per-run baru dan workflow penuh428957709 tetap disabled_manually pada readback sebelum push. [Tes terarah exact46290429839](https://github.com/hadimulyautama/lajur/actions/runs/46290429839) SUCCESS: **89unit dalam14berkas**, diambil dari log run. Penjumlahan98/99 yang sempat dilaporkan di chat telah dikoreksi; jumlah awal88 dan final89, bukan kegagalan uji yang disembunyikan.

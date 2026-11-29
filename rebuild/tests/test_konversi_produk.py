@@ -91,6 +91,12 @@ class ProposalChecks(unittest.TestCase):
         v['label_gudang']='<script>bad</script>'
         self.assertNotIn('<script>bad</script>',view.editor(uuid4(),v,uncertain=True))
 
+    def test_stale_formula_block_keeps_unsaved_actual_values(self):
+        v=seed();v['referensi']='catatan belum disimpan';v['bahan'][0]['jumlah']='17,25';v['biaya']=[dict(akun='6101',nilai='99,01')]
+        html=view.editor(uuid4(),v,recipe=dict(blocked=True,reason='Hasil samping belum didukung'),error='Formula berubah',preserve_inputs=True)
+        self.assertIn('catatan belum disimpan',html);self.assertIn('17,25',html);self.assertIn('99,01',html)
+        self.assertNotIn('data-save',html);self.assertNotIn('<form',html)
+
     def test_self_gross_and_final_balance_are_distinct(self):
         b=dict(sku='QA-BERAS',nama='Beras',jumlah_dasar='0.25',dasar='kg',nilai=2500,
                saldo=dict(jumlah='10',nilai='100000'),sesudah_jumlah='9.75',sesudah_nilai='97500',sumber=[])

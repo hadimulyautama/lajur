@@ -456,6 +456,12 @@ BEGIN
  qty:=(meta->>'jumlah_dasar')::numeric;IF qty>1000000000 THEN RAISE EXCEPTION USING ERRCODE='22023',MESSAGE='Total bahan per barang melebihi batas';END IF;
  bs:=lajur._saldo_transfer25(t,p_gudang,(meta->>'produk')::uuid,p_id,p_before);
  IF(bs->>'terakhir')::date>p_hari THEN RAISE EXCEPTION USING ERRCODE='22023',MESSAGE='Ada aktivitas stok lebih baru; periksa tanggal konversi';END IF;
+ IF(bs->>'jumlah')::numeric<qty THEN
+ RAISE EXCEPTION USING ERRCODE='22023',MESSAGE=format('Stok %s · %s di gudang %s tidak cukup: bahan bruto %s %s, saldo %s %s. Hasil konversi belum menambah bahan.',meta->>'sku',meta->>'nama',g.kode,replace(trim_scale(qty)::text,'.',','),meta->>'dasar',replace(bs->>'jumlah','.',','),meta->>'dasar');END IF;
+ IF((bs->>'jumlah')::numeric,(bs->>'nilai')::numeric) IS DISTINCT FROM(
+ (SELECT coalesce(sum((value->>'jumlah')::numeric),0) FROM jsonb_array_elements(state) WHERE(value->>'gudang',value->>'produk')=(p_gudang::text,meta->>'produk')),
+ (SELECT coalesce(sum((value->>'nilai')::numeric),0) FROM jsonb_array_elements(state) WHERE(value->>'gudang',value->>'produk')=(p_gudang::text,meta->>'produk'))) THEN
+ RAISE EXCEPTION USING ERRCODE='23514',MESSAGE='Dasar biaya tidak cocok dengan ledger stok; periksa rekonsiliasi sebelum konversi';END IF;
  used:=lajur._pakai_biaya29(state,p_gudang,(meta->>'produk')::uuid,qty,k.metode);state:=used->'sisa';v:=(used->>'nilai')::numeric;total:=total+v;
  bahan:=bahan||jsonb_build_array(meta||jsonb_build_object('nilai',v,'saldo',bs,'sesudah_jumlah',trim_scale((bs->>'jumlah')::numeric-qty)::text,'sesudah_nilai',((bs->>'nilai')::numeric-v)::text,'sumber',used->'alokasi'));
  END LOOP;
@@ -632,6 +638,15 @@ DO $bridge$ DECLARE src text;decl text;BEGIN
  EXECUTE replace(decl,$anchor$ IF EXISTS(SELECT FROM lajur.transfer_stok$anchor$,$replacement$ IF EXISTS(SELECT FROM lajur.konversi_produk WHERE perusahaan_id=p_tenant AND permintaan_id=ANY(p_keys))
  OR EXISTS(SELECT FROM lajur.kebijakan_biaya_stok WHERE perusahaan_id=p_tenant AND permintaan_id=ANY(p_keys))
  OR EXISTS(SELECT FROM lajur.transfer_stok$replacement$);
+END $bridge$;
+
+DO $bridge$ DECLARE src text;decl text;BEGIN
+ SELECT prosrc,pg_get_functiondef(oid) INTO STRICT src,decl FROM pg_proc WHERE oid=to_regprocedure('lajur._snapshot_transfer25(uuid,uuid,uuid,uuid,uuid,date,text,text,numeric,uuid,bigint,boolean)');
+ IF(length(src)-length(replace(src,$anchor$CASE WHEN p_asal IS NULL THEN 'PROPORSI_SALDO_HALF_UP_SEN_1' ELSE 'INVERSE_NILAI_ASLI' END$anchor$,'')))/length($anchor$CASE WHEN p_asal IS NULL THEN 'PROPORSI_SALDO_HALF_UP_SEN_1' ELSE 'INVERSE_NILAI_ASLI' END$anchor$)<>1 THEN RAISE EXCEPTION 'Bridge29 allocation-label anchor changed';END IF;
+ EXECUTE replace(decl,$anchor$CASE WHEN p_asal IS NULL THEN 'PROPORSI_SALDO_HALF_UP_SEN_1' ELSE 'INVERSE_NILAI_ASLI' END$anchor$,$replacement$CASE WHEN p_asal IS NOT NULL THEN 'INVERSE_NILAI_ASLI'
+ WHEN EXISTS(SELECT FROM lajur.kebijakan_biaya_stok k WHERE k.perusahaan_id=t AND(p_sebelum IS NULL OR p_sebelum>(k.snapshot->>'ordinal_fisik')::bigint)) THEN
+ (SELECT CASE WHEN k.metode='FIFO' THEN 'FIFO_SUMBER_ASAL_REMAINING_HALF_UP_SEN_1' ELSE 'AVERAGE_GUDANG_REMAINING_HALF_UP_SEN_1' END FROM lajur.kebijakan_biaya_stok k WHERE k.perusahaan_id=t)
+ ELSE 'PROPORSI_SALDO_HALF_UP_SEN_1' END$replacement$);
 END $bridge$;
 
 -- Only public API wrappers are callable. Helpers and direct DML remain closed.

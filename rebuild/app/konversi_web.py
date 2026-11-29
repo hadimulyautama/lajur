@@ -114,9 +114,10 @@ def new(request:Request,produk:str='',company:str='',q:str='',page:int=1):
     def load():
         with web._principal(active,read_snapshot=True) as conn:
             if not available(conn):return waiting()
-            if not current_policy(conn):return '<section class="panel"><h2>Pilih metode biaya terlebih dahulu</h2><p>'+view.POLICY_LIMITS+'</p><a href="'+SETTINGS+'">Buka Pengaturan Metode Biaya</a></section>'
+            policy=current_policy(conn)
+            if not policy:return '<section class="panel"><h2>Pilih metode biaya terlebih dahulu</h2><p>'+view.POLICY_LIMITS+'</p><a href="'+SETTINGS+'">Buka Pengaturan Metode Biaya</a></section>'
             if not product_id:return view.chooser(active[1],domain.choices(conn,'formula',q,page),q=q,page=page)
-            recipe=domain.formula(conn,product_id);values.update(recipe['values']);opts=domain.options(conn,values)
+            recipe=domain.formula(conn,product_id);recipe['metode']=policy['metode'];values.update(recipe['values']);opts=domain.options(conn,values)
             # Output units are resolved from current product, not invented ratios.
             selected=domain.manufaktur.goods(conn,selected=[product_id])['items']
             recipe['output_units']=next((r['units'] for r in selected if r['value']==str(product_id)),[])
@@ -179,9 +180,12 @@ def save(request:Request,ident:UUID,data=Depends(browser_form)):
         try:
             with web._principal(active,read_snapshot=True) as conn:
                 opts=domain.options(conn,values)
-                if values['produk']:recipe=domain.formula(conn,domain.stock.uuid(values['produk'],'produk manufaktur'))
+                if values['produk']:
+                    recipe=domain.formula(conn,domain.stock.uuid(values['produk'],'produk manufaktur'))
+                    policy=current_policy(conn)
+                    if policy:recipe['metode']=policy['metode']
         except (domain.Invalid,psycopg.Error):pass
-    body=view.header()+view.editor(ident,values,opts,recipe,error=error,snap=snapshot,writable=gate.writable(),uncertain=uncertain)
+    body=view.header()+view.editor(ident,values,opts,recipe,error=error,snap=snapshot,writable=gate.writable(),uncertain=uncertain,preserve_inputs=bool(error))
     return response_page('Periksa Konversi' if error else 'Konversi Produk',body,active,code if error else 200,request=request)
 
 
