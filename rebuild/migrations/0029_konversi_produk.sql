@@ -644,8 +644,8 @@ DO $bridge$ DECLARE src text;decl text;BEGIN
  SELECT prosrc,pg_get_functiondef(oid) INTO STRICT src,decl FROM pg_proc WHERE oid=to_regprocedure('lajur._snapshot_transfer25(uuid,uuid,uuid,uuid,uuid,date,text,text,numeric,uuid,bigint,boolean)');
  IF(length(src)-length(replace(src,$anchor$CASE WHEN p_asal IS NULL THEN 'PROPORSI_SALDO_HALF_UP_SEN_1' ELSE 'INVERSE_NILAI_ASLI' END$anchor$,'')))/length($anchor$CASE WHEN p_asal IS NULL THEN 'PROPORSI_SALDO_HALF_UP_SEN_1' ELSE 'INVERSE_NILAI_ASLI' END$anchor$)<>1 THEN RAISE EXCEPTION 'Bridge29 allocation-label anchor changed';END IF;
  EXECUTE replace(decl,$anchor$CASE WHEN p_asal IS NULL THEN 'PROPORSI_SALDO_HALF_UP_SEN_1' ELSE 'INVERSE_NILAI_ASLI' END$anchor$,$replacement$CASE WHEN p_asal IS NOT NULL THEN 'INVERSE_NILAI_ASLI'
- WHEN EXISTS(SELECT FROM lajur.kebijakan_biaya_stok k WHERE k.perusahaan_id=t AND(p_sebelum IS NULL OR p_sebelum>(k.snapshot->>'ordinal_fisik')::bigint)) THEN
- (SELECT CASE WHEN k.metode='FIFO' THEN 'FIFO_SUMBER_ASAL_REMAINING_HALF_UP_SEN_1' ELSE 'AVERAGE_GUDANG_REMAINING_HALF_UP_SEN_1' END FROM lajur.kebijakan_biaya_stok k WHERE k.perusahaan_id=t)
+ WHEN EXISTS(SELECT FROM lajur.kebijakan_biaya_stok policy_cost29 WHERE policy_cost29.perusahaan_id=t AND(p_sebelum IS NULL OR p_sebelum>(policy_cost29.snapshot->>'ordinal_fisik')::bigint)) THEN
+ (SELECT CASE WHEN policy_cost29.metode='FIFO' THEN 'FIFO_SUMBER_ASAL_REMAINING_HALF_UP_SEN_1' ELSE 'AVERAGE_GUDANG_REMAINING_HALF_UP_SEN_1' END FROM lajur.kebijakan_biaya_stok policy_cost29 WHERE policy_cost29.perusahaan_id=t)
  ELSE 'PROPORSI_SALDO_HALF_UP_SEN_1' END$replacement$);
 END $bridge$;
 
