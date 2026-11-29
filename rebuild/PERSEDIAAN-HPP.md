@@ -1,5 +1,19 @@
 # Fondasi persediaan per gudang dan HPP
 
+## Irisan D dalam implementasi — Transfer Sebagian dan Koreksi Atomik0025
+
+Checkpoint29November2026, baseline dokumentasi2bc5876/aplikasi21889f0/schema0024 yang tetap live. Worktree/cabang terpisah `lajur-transfer-sebagian-nov29`/`fitur/transfer-sebagian-nov29`. Kontrak sudah ditinjau akuntansi accounting_inventory, finance_hpp_transfer24, PostgreSQL postgres_transfer24, UI ui_transfer24_runtime dan UX ux_transfer24_runtime; **belum ada QA runtime25, push atau deploy25**. Root satu writer. Peta Kledo REGISTRI-FITUR.md tetap baseline; bukan pemetaan ulang atau klaim metode internal Kledo.
+
+- Satu barang/satuan dasar, satu perusahaan. Default Seluruh saldo tetap; Sebagian menerima0<q≤Q tepatmaksimal6desimal. Nilai hanya dihitung server dari saldo terkunci. Tidak ada input harga atau nilai, multiSKU, HPP penjualan maupun integrasi.
+- Kebijakan alokasi transfer adalah proporsi **pool sumber saat ini**, HALF_UP ke sen: gunakan divmod(V×q_mikro,Q_mikro), tambah1bila2×remainder≥Q_mikro; q=Q membawa seluruh V terakhir. Bukan alokasi kumulatif terhadap opening dan bukan keputusan formula HPP penjualan/FIFO. Urutan transfer dapat membagi sisa sen secara berbeda.
+- Q≥0,V≥0 dan Q=0⇒V=0; Q>0/V0 dan perpindahan0sen sah. Opening23 tetap membutuhkan nilai positif. Transfer berikut dari pool0nilai serta inverse0nilai harus tetap operabel. Contoh3unit/1sen→q1+1+1 bernilai0,1,0;10unit/10001sen→q3+3+4 bernilai3000,3000,4001.50,125kg/50125001sen→7kg bernilai7000000sen, sisa43,125kg/43125001sen. Total perusahaan/akun/GL tetap.
+- Inverse selalu memakai q/m ASLI, bukan rata-rata pool tujuan. Transfer fisik balik dari pool bercampur dapat bernilai berbeda dari pembatalan. Guard latest kedua pasangan tetap; pembatalan downstream tidak membuka cascadingundo.
+- Koreksi satu Simpan: pulihkan leaf secara virtual, hitung pengganti dari pool pulih, lalu inverse+pengganti+audit commit atomik. Gudang/produk/akun/tanggal asal tetap; mode/jumlah/ref boleh berubah hanya leaf/latest dan periode asal terbuka. Dua edit dan Hapus harus membalik leaf, bukan root lagi; versi lama tidak diaktifkan kembali.
+- Satu tabel audit immutable menghubungkan sumber→inverse→pengganti, mainrequest/aktor/proposal. Public Koreksi terpisah dari asal/Hapus24. Private core/lock digunakan bersama; jangan memanggil dua publicwriter yang melanggar freshguard. Untuk proof25, saldo memakai prefix opening+physicalordinal sebelum header, sehingga inverse/pengganti dalam satu transaksi tidak saling melihat masa depan. Counter terakhir; seluruh nonce parent/anak dicadangkan sebelum DOC.
+- Histori24/migration24 tidak diubah. Payload/snapshot tanpa marker tetap shape24; early/second replay sebelum pool/periode terkini. Reader25 menerima manifest24/25 eksak; deployTransfer0/drainreader24→backup/restore24→migration25→verifikasi→aktivasi. Floor sesudah25 reader25/flag0 atau fix-forward.
+- UI satu halaman: saldo asal, mode/jumlah dasar, nilai berpindah, sisa dan tujuan sebelum–sesudah, total perusahaan sebelum satu Simpan. Rp0 tampil netral. Invalid/stale mempertahankan input, mengosongkanFP dan menonaktifkan Save; noJS/uncertain/retry/BFCache reusecontroller21889. ModeSeluruh dengan jumlahterisi ditolak, bukan diabaikan; q=Q dari Sebagian diterima dan dijelaskan sebagai seluruhsaldo.
+
+
 
 ## Irisan C — Transfer Seluruh Saldo (implementasi0024)
 

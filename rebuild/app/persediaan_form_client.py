@@ -23,6 +23,7 @@ CORE=r'''const form=document.currentScript.previousElementSibling;
   let sequence=0,controller,timer,submitting=false,submittedEntries;
   function invalidate(message=options.message){
    ++sequence;controller?.abort();form.elements.namedItem('fingerprint').value='';save.disabled=true;
+   options.onInvalidate?.(message);
    impact.replaceChildren(node('p',message));
   }
  function describe(picker,data){

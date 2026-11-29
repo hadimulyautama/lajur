@@ -28,6 +28,8 @@ from .saldo_awal_web import router as saldo_awal_router
 app.include_router(saldo_awal_router)
 from .transfer_web import router as transfer_router
 app.include_router(transfer_router)
+from .transfer_koreksi_web import router as transfer_koreksi_router
+app.include_router(transfer_koreksi_router)
 app.include_router(pajak_router)
 app.include_router(biaya_terutang_router)
 if dokumen_biaya_gate.enabled():
