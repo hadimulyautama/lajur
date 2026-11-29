@@ -1,0 +1,80 @@
+{
+  "status": "READY_LOCAL_QA_NOT_PUSHED_NOT_DEPLOYED",
+  "tested_application_commit": "c5bc721407de4aa68939b9b8bf1a5a4276889e75",
+  "app_python_files": 76,
+  "app_python_sha256": "49f9f753d3c1b1d4a4ea1211dfc95ecdd933ad2c8f67ee277b1120b746e972cc",
+  "SQL_SHA256": "9514af351354e8976effd9a8e2acc8960605ed81f4f8c07a62b6fd39f7bd6ed9",
+  "catalog": "7777354c1402806fb0bea0ae0c57dd7f1db4d9234e51062aa8ecc815aa9726e1",
+  "unit_tests": 145,
+  "unit_files": 18,
+  "full_ci": "NOT RUN",
+  "PG": {
+    "original_cases": "103 receipt and9actual overlaps; exact source equivalence to canonical SQL/view proven",
+    "canonical_fresh_repeat_rollback": true,
+    "restore_tables": 70,
+    "restore_sequences": 3,
+    "restore_reports": 12,
+    "restore_replays": 4,
+    "negative_groups": 8,
+    "negative_probes": 24,
+    "all_negative_statuses": {
+      "negative26-direct-ACL": "PASS",
+      "negative26-catalog-role-failclosed": "PASS",
+      "negative26-balanced-wrong-account": "PASS",
+      "negative26-balanced-wrong-value": "PASS",
+      "negative26-header-payload": "PASS",
+      "negative26-item-snapshot": "PASS",
+      "negative26-correction-audit-payload": "PASS",
+      "negative26-correction-audit-missing": "PASS"
+    },
+    "audit_identity_deltas": {
+      "audit_draf_id_seq": {
+        "before": [
+          520,
+          true
+        ],
+        "after": [
+          528,
+          true
+        ]
+      }
+    },
+    "receipt_sha256": "2e42a67affd5f11181713b13845795495f834fbe2ee74b92f506ebf9ebbfd334"
+  },
+  "browser": {
+    "matrix_sha256": "3803b429d9c5787b42e03786348106b1586097967b1ea62fd0f8a8f4f24c9540",
+    "local_path": "/private/tmp/lajur-pembelian26-qa-browser-7mq8ay3e/qa-browser26-final/matrix.json",
+    "scope": "Independent synthetic ordinary browser flows; details and raw failures retained in matrix",
+    "limitations": [
+      "WebKit ASGI bridge masks TLS/authredirect/stream timing; not physicalSafari",
+      "BFCache component only",
+      "SSR headerorder may differ; parsed payload/itemorder/key/FP/rawinvoice preserved",
+      "Known-receipt retry uses handled503 precondition, not actual packetloss",
+      "Two observed identityTLS ConnectionTimeout/500 failures retained; later unchanged-timeout probe and guards pass, cause unproven",
+      "No authenticated hosted financial POST"
+    ]
+  },
+  "reviews": {
+    "accounting": "accounting_transfer25",
+    "finance": "finance_hpp_transfer24",
+    "tax": "pajak_pembelian26",
+    "architecture": "architecture_stock23",
+    "backend": "backend_transfer24",
+    "frontend": "frontend_pembelian26",
+    "UI": "ui_visual_transfer25",
+    "UX": "ux_transfer25",
+    "AppSec": "appsec_transfer24",
+    "PG": "postgres_transfer24",
+    "QA_PG_restore": "qa_pg_transfer25",
+    "QA_browser": "qa_browser_stock23",
+    "SRE": "sre_transfer25",
+    "coordination_implementation_deploy_owner": "root"
+  },
+  "release": {
+    "status": "PENDING_OFFICIAL_GATES",
+    "baseline_live": "4ad66aaf62c0c2ab08ebbfa5d04d8eed809fb301",
+    "schema_before": "0025",
+    "schema_after": "0026",
+    "rollback_floor": "reader26 Purchase0 or fix-forward; no reader25/restore25 over newactivity"
+  }
+}

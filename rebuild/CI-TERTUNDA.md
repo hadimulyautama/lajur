@@ -1,5 +1,22 @@
 # CI penuh tertunda — Lajur
 
+## Kandidat Pembelian Barang — schema0026 (belum tayang)
+
+Kode teruji `c5bc721407de4aa68939b9b8bf1a5a4276889e75`; cabang `fitur/pembelian-barang-nov29`, baseline rilis29.145tes unit terarah/18berkas lulus. **CI penuh NOT RUN** sesuai perintah; tidak mengubah workflow/main, menggunakan skipCI atau melewati cek wajib. Push, pemeriksaan terarah GitHub exact head dan rilis resmi masih tertunda pada checkpoint ini. Ringkasan bukti terikat SHA di `bukti-pembelian26.json`; matriks penuh lokal dipertahankan untuk review.
+
+| Bukti | Hasil dan batas |
+|---|---|
+| Pembelian/akuntansi | Barang diterima sekaligus ditagih, satu pemasok/gudang, semua Bayar Nanti, tanpa PPN. Simpan atomik Dr Persediaan/Cr Utang; nilai total neto baris, qty dasar enam desimal eksak. Ubah seluruh sumber melalui inverse/pengganti, perubahan SKU, Hapus latest berjejak, Duplikat GET dan Batal tanpa tulis. APgabungan sebelum pagination; seluruh GL akun kontrol tetap dibandingkan. |
+| PostgreSQL independen | Fresh/repeat/rollback dan guard registry/footprint lulus.103receipt dan9overlap nyata dari SQLawal diwarisi hanya setelah seluruh fungsi identik dan view EXCEPT ALL0selisih terbukti; canonicalgolden baru juga lulus. Cutoff, saldo, namespace/nonce, periode/role/company/stale serta transfer0GL lulus. |
+| Restore/negative | CanonicalSQL9514af35/catalog7777354c dipulihkan ke freshDB:70tabel/3sequence/metadata/ACL/RLS/bindingOID cocok, tiga peran ready,12laporan dan4replay tanpa tulis.8kelompok/24probe negatif lulus termasuk jurnal berimbang tetapi salah akun/nilai, payload/item/audit. Identityteknis520→528 akibat fault dicatat, tidak di-reset; seluruh data bisnis/counter tetap. Canonical dan forensik15474 dikarantina. |
+| Browser/UI/UX | Chromium1366/800/390, WebKitbridge dan noJS terarah;20item (Save93kontrol/Hitung94),6desimal/sen, Simpan/Ubah/Hapus/Duplikat/Batal, stale/CSRF/company/paused, kerangka/error, Tab/Enter, lookup dan tabel lebar. UI/UX independen menerima versi perbaikan. Retry receiptknown mengembalikan hasil sama tanpa tulisan baru; Hapus c5 langsung ke asal berstatus Dihapus dan inverseGL/AP/stok cocok. |
+| Temuan ditutup | P1restore: bareliteral view menambah alias saat dump/reparse; typedalias eksplisit menstabilkan deparse dan pin exact, bukan menerima dua hash. P2detailHP uang terpecah diperbaiki dengan tabel geser/nowrap. P2Hapuslanding ke catatan teknis diperbaiki ke sumber Dihapus. Readonly503 tidak lagi menyatakan Simpan belum pasti. |
+| Batas uji | WebKitbridge menutupi TLS/auth303/streamtiming, bukan Safari fisik; BFCache komponen. SSRheaderorder dapat berubah tetapi nilai pernama/itemorder/request/FP/rawnomor utuh; CSRF diperbarui sah untuk sameactor pada retry knownreceipt. Handled503fixture bukan packetloss asli. Dua ConnectionTimeout/HTTP500 identityTLS awal disimpan; probe dan guard berikut lulus tanpa ubah timeout, sebab belum pasti. Tidak ada transaksi Beta nyata atau hosted financialPOST. |
+| Gerbang rilis | Menunggu push/targeted GitHub exact, officialreader26/Purchase0+drain reader25, backup25+restore internal, migrasi26, kontrol lama/ACL/sequence utuh, unfreeze, officialaktivasi1, SHA/runtime/HTTPS. Sebelum semua bukti ini teramati jangan menyebut tayang. Sesudah26 recovery minimum reader26/Purchase0 atau fix-forward. |
+
+Batas produk: belum PPN, pembayaran pembelian, penerimaan/tagihan terpisah, PO/retur/ongkir/diskon header/FX, HPP penjualan atau integrasi. Nomor vendor/tanggal/akun utang/pemasok/gudang tetap pada Ubah awal; alasan pembatasan tampil. Tidak ada cutover atau impor histori.
+
+
 ## Rilis PR29 — Transfer Sebagian dan Koreksi Atomik, schema0025
 
 29 November2026 WIB: aplikasi `4ad66aaf62c0c2ab08ebbfa5d04d8eed809fb301` pada [PR29](https://github.com/hadimulyautama/lajur/pull/29) **terverifikasi aktif** di satu Beta accounting existing. Railway `90825f6a-75bc-479d-b228-21491b1b9e58` SUCCESS, schema0025/22modul/66tabel/3sequence, Transfer1 dan16flag lama tetap1. Hash70berkas aplikasi `15b11389997638d1cffde42e11f2ed319c880cd74dac9ff282a1f92903e6cc0d` cocok runtime; health200/32GET HTTPS signed-out lulus dan staged kosong. Source tetap dipin SHA aplikasi tersebut, bukan mengikuti commit catatan sesudahnya.
