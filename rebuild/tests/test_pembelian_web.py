@@ -42,6 +42,15 @@ class Outcome(unittest.TestCase):
                 r=ui.save(SimpleNamespace(),mode,uuid4(),data_for(mode,'simpan'))
             self.assertEqual(r.code,503);self.assertIn('data-uncertain="0"',r.body);self.assertIn('Tidak ada perubahan disimpan.',r.body)
 
+    def test_delete_returns_original_document_status_instead_of_internal_inverse(self):
+        from contextlib import nullcontext
+        data=data_for('hapus','simpan');source=data['sumber'];inverse=uuid4()
+        with patch.object(ui,'authorize',return_value=(uuid4(),uuid4(),'session')),patch.object(ui.gate,'writable',return_value=True),patch.object(ui.web,'_principal',return_value=nullcontext(object())),patch.object(ui,'available',return_value=True),patch.object(domain,'store_deletion',return_value=inverse):
+            response=ui.save(SimpleNamespace(),'hapus',uuid4(),data)
+        self.assertEqual(response.status_code,303)
+        self.assertEqual(response.headers['location'],ui.BASE+'/'+source)
+        self.assertNotIn(str(inverse),response.headers['location'])
+
     def test_module_specific_document_links(self):
         ident=uuid4();self.assertEqual(utang_pemasok.source_url('biaya',ident),'/biaya/dokumen/'+str(ident));self.assertEqual(utang_pemasok.source_url('pembelian',ident),ui.BASE+'/'+str(ident))
         with self.assertRaises(KeyError):utang_pemasok.source_url('https://outside.invalid',ident)

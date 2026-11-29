@@ -12,7 +12,7 @@ from .persediaan_web import STYLES as INVENTORY_STYLES
 from .pembelian_client import SCRIPT
 from .tampilan_tanggal import tanggal_tampil,waktu_tampil
 router=APIRouter();BASE='/pembelian/tagihan'
-STYLE=INVENTORY_STYLES+STYLES+'<style>.purchase-fields{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px}.purchase-fields>*{min-width:0;overflow-wrap:anywhere}.purchase-actions{display:flex;gap:12px;flex-wrap:wrap;align-items:center;margin:16px 0}.purchase-actions a{min-height:44px;display:inline-flex;align-items:center}.purchase-summary{padding:16px;border:1px solid #b4ccbb;border-radius:10px;overflow-wrap:anywhere}.purchase-detail dl{display:grid;grid-template-columns:minmax(120px,1fr) minmax(0,3fr);gap:8px 16px}.purchase-detail dd{margin:0;overflow-wrap:anywhere}.purchase-detail dt{font-weight:650}.purchase-report table{min-width:720px}@media(max-width:1050px){.stock-form .item-grid{grid-template-columns:minmax(0,1fr)}}@media(max-width:760px){.purchase-fields{grid-template-columns:minmax(0,1fr)}.purchase-detail dl{grid-template-columns:minmax(0,1fr);gap:4px}.purchase-detail dd{margin-bottom:12px}}</style>'
+STYLE=INVENTORY_STYLES+STYLES+'<style>.purchase-fields{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px}.purchase-fields>*{min-width:0;overflow-wrap:anywhere}.purchase-actions{display:flex;gap:12px;flex-wrap:wrap;align-items:center;margin:16px 0}.purchase-actions a{min-height:44px;display:inline-flex;align-items:center}.purchase-summary{padding:16px;border:1px solid #b4ccbb;border-radius:10px;overflow-wrap:anywhere}.purchase-detail dl{display:grid;grid-template-columns:minmax(120px,1fr) minmax(0,3fr);gap:8px 16px}.purchase-detail dd{margin:0;overflow-wrap:anywhere}.purchase-detail dt{font-weight:650}.purchase-report table{min-width:720px}.purchase-detail table{min-width:720px}.purchase-detail table td:last-child{white-space:nowrap;font-variant-numeric:tabular-nums}.purchase-detail table td:nth-child(2){white-space:nowrap}@media(max-width:1050px){.stock-form .item-grid{grid-template-columns:minmax(0,1fr)}}@media(max-width:760px){.purchase-fields{grid-template-columns:minmax(0,1fr)}.purchase-detail dl{grid-template-columns:minmax(0,1fr);gap:4px}.purchase-detail dd{margin-bottom:12px}}</style>'
 NOTICE='Untuk tagihan tanpa PPN. Tagihan ber-PPN belum didukung pada tahap ini.'
 LIMITS='Tahap ini untuk barang milik perusahaan yang diterima dan ditagih bersamaan, seluruhnya Bayar Nanti. Pembayaran, penerimaan/tagihan terpisah, ongkir, diskon header, valuta asing dan retur belum tersedia.'
 
@@ -200,7 +200,7 @@ def status(request:Request,key:UUID):
     def load():
         with web._principal(active,read_snapshot=True) as conn:
             if not available(conn):return waiting()
-            row=conn.execute('''SELECT id FROM lajur.pembelian_barang_stok WHERE permintaan_id=%s AND pengguna_id=%s
+            row=conn.execute('''SELECT CASE WHEN jenis='balik' THEN asal_id ELSE id END FROM lajur.pembelian_barang_stok WHERE permintaan_id=%s AND pengguna_id=%s
               UNION ALL SELECT pengganti_id FROM lajur.koreksi_pembelian_barang_stok WHERE permintaan_id=%s AND pengguna_id=%s''',(key,active[0],key,active[0])).fetchone()
         return '<section class="panel">'+('<p>Permintaan sudah tersimpan. Jangan membuat transaksi baru.</p><a href="'+BASE+'/'+str(row[0])+'">Buka hasil</a>' if row else '<p>Belum ditemukan hasil. Pertahankan isian, identitas dan request yang sama sebelum mencoba lagi.</p>')+'</section>'
     return web._stream_page('Status penyimpanan pembelian',active,request,load,fixed=header())
@@ -253,7 +253,7 @@ def save(request:Request,mode:str,ident:UUID,data=Depends(browser_form)):
             with web._principal(active) as conn:
                 if not available(conn):raise HTTPException(503,'Pembelian belum siap.')
                 attempted=True;saved={'baru':domain.store,'ubah':domain.store_correction,'hapus':domain.store_deletion}[mode](conn,ident,values)
-            return RedirectResponse(BASE+'/'+str(saved),status_code=303)
+            return RedirectResponse(BASE+'/'+(values['sumber'] if mode=='hapus' else str(saved)),status_code=303)
         else:raise domain.IsianTidakValid('Tindakan tidak valid.')
     except HTTPException as exc:
         if exc.status_code!=503:raise

@@ -119,7 +119,7 @@ CREATE OR REPLACE VIEW lajur.peristiwa_stok WITH(security_barrier=true) AS
  FROM lajur.saldo_awal_stok h JOIN lajur.item_saldo_awal_stok i ON(i.perusahaan_id,i.dokumen_id)=(h.perusahaan_id,h.id)
  WHERE h.perusahaan_id=(SELECT perusahaan_id FROM lajur.konteks())
  UNION ALL
- SELECT h.perusahaan_id,s.gudang_id,i.produk_id,h.tanggal,h.versi*2-2,h.id,h.akar_id,h.pembalik_id,h.nomor,h.versi,'balik',
+ SELECT h.perusahaan_id,s.gudang_id,i.produk_id,h.tanggal,h.versi*2-2,h.id,h.akar_id,h.pembalik_id,h.nomor,h.versi,'balik'::text AS jenis,
   -i.jumlah_dasar,-i.nilai::numeric,i.akun_persediaan,i.snapshot,s.snapshot->'gudang',h.waktu,0::smallint,0::bigint
  FROM lajur.saldo_awal_stok h JOIN lajur.saldo_awal_stok s ON(s.perusahaan_id,s.id)=(h.perusahaan_id,h.asal_id)
  JOIN lajur.item_saldo_awal_stok i ON(i.perusahaan_id,i.dokumen_id)=(s.perusahaan_id,s.id)
