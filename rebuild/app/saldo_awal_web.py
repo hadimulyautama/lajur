@@ -41,7 +41,7 @@ def authorize(request,values):
 
 
 
-def item_row(row,index,goods,original=None):
+def item_row(row,index,goods,original=None,*,value_label='Nilai persediaan total (Rp)'):
     product=row.get('produk','');meta=next((i for i in goods.get('items',[]) if i['value']==product),None)
     if original:
         product_field=('<input type="hidden" name="produk" value="'+text(product)+'"><p><strong>'+text(original['sku'])+' · '+text(original['nama'])+'</strong>'
@@ -54,7 +54,7 @@ def item_row(row,index,goods,original=None):
         unit_field=select('satuan','Satuan input',[('','Pilih satuan'),*((u['code'],u['label']) for u in units)],row.get('satuan',''),'required')
     return ('<fieldset class="item" data-row><legend>Barang '+str(index)+'</legend><div class="item-grid">'+product_field+'<div>'+unit_field
         +field('jumlah','Jumlah',row,'inputmode="decimal" maxlength="18" required')+'</div>'
-        +field('nilai','Nilai persediaan total (Rp)',row,'inputmode="decimal" maxlength="17" required')+'</div>'
+        +field('nilai',value_label,row,'inputmode="decimal" maxlength="17" required')+'</div>'
         +('<p class="note">Sumber: '+text(domain.text_number(original['jumlah_dasar']))+' '+text(original['dasar'])+' / '+domain.money(original['nilai'])+'. Rasio snapshot tetap.</p>' if original else '<p class="note">Jumlah maksimal enam desimal; nilai total dua desimal. Tanpa pemisah ribuan, tanpa mengambil harga katalog.</p>')
         +('' if original else '<button type="button" class="secondary" data-remove>Hapus item</button>')+'</fieldset>')
 
@@ -336,13 +336,13 @@ def card(request:Request,gudang:str='',barang:str='',tanggal:str='',page:int=1,q
         body=filter_form(choices)+'<div class="inventory stock-report"><section class="panel"><h2>Saldo sampai <span class="date">'+display_date+'</span></h2><p>Kuantitas dipisahkan per barang dan satuan dasar. Arsip master tetap termasuk dalam sejarah.</p>'+table('Saldo per gudang dan barang',('Gudang kini','Barang kini','Jumlah dasar','Nilai'),balance)
         if len(summary)>200:body+='<p>Menampilkan 200 pasangan pertama. Persempit filter untuk rincian lainnya; kontrol akun tetap mencakup seluruh perusahaan.</p>'
         rows=''
-        labels=dict(awal='Saldo awal',balik='Pembalik koreksi',ganti='Pengganti saldo awal',transfer_keluar='Transfer keluar',transfer_masuk='Transfer masuk',transfer_balik_keluar='Penghapusan transfer · keluar',transfer_balik_masuk='Penghapusan transfer · masuk')
+        labels=dict(pembelian_masuk='Penerimaan pembelian',pembelian_balik='Pembalik pembelian',awal='Saldo awal',balik='Pembalik koreksi',ganti='Pengganti saldo awal',transfer_keluar='Transfer keluar',transfer_masuk='Transfer masuk',transfer_balik_keluar='Penghapusan transfer · keluar',transfer_balik_masuk='Penghapusan transfer · masuk')
         for d,n,v,kind,doc,j,q,amount,bq,bv,s,g in events[:50]:
-            event_base='/persediaan/transfer' if kind.startswith('transfer_') else BASE
+            event_base='/pembelian/tagihan' if kind.startswith('pembelian_') else '/persediaan/transfer' if kind.startswith('transfer_') else BASE
             rows+='<tr><td><a href="'+event_base+'/'+str(doc)+'">'+text(n)+' · v'+str(v)+'</a><small class="date">'+tanggal_tampil(d)+'</small><small>'+labels[kind]+'</small></td><td>'+text(s['sku'])+' · '+text(s['nama'])+'<small>'+text(g['kode'])+' · '+text(g['nama'])+'</small></td><td>'+text(domain.text_number(q))+' '+text(s['dasar'])+'</td><td class="money">'+domain.money(amount)+'</td><td>'+text(domain.text_number(bq))+' '+text(s['dasar'])+'</td><td class="money">'+domain.money(bv)+'</td></tr>'
         if not rows:rows='<tr><td colspan="6">Belum ada peristiwa sampai cutoff ini.</td></tr>'
         body+='<div class="stock-events">'+table('Peristiwa sampai '+display_date,('Tanggal / dokumen','Barang / gudang saat dicatat','Perubahan jumlah','Perubahan nilai','Saldo jumlah','Saldo nilai'),rows)+'</div>'+navigate('/persediaan/kartu-stok',page,len(events)>50,dict(gudang=gudang,barang=barang,tanggal=display_date,qg=qg,qb=qb))
-        body+='<p>Kontrol opening ↔ jurnal dan pasangan transfer: '+('sesuai' if mismatch==0 else str(mismatch)+' perbedaan perlu diperiksa')+'.</p></section><section class="panel"><h2>Rekonsiliasi akun: seluruh gudang dan barang perusahaan</h2><p>Cutoff '+display_date+'. Filter gudang/barang di atas tidak mempersempit kontrol ini. GL belum berdimensi gudang; jurnal manual tidak dibagi otomatis.</p>'
+        body+='<p>Kontrol saldo awal/pembelian ↔ jurnal dan pasangan transfer: '+('sesuai' if mismatch==0 else str(mismatch)+' perbedaan perlu diperiksa')+'.</p></section><section class="panel"><h2>Rekonsiliasi akun: seluruh gudang dan barang perusahaan</h2><p>Cutoff '+display_date+'. Filter gudang/barang di atas tidak mempersempit kontrol ini. GL belum berdimensi gudang; jurnal manual tidak dibagi otomatis.</p>'
         recon=''.join('<tr><td>'+text(c)+' · '+text(n)+'</td><td class="money">'+domain.money(s)+'</td><td class="money">'+domain.money(g)+'</td><td class="money'+(' diff' if d else '')+'">'+domain.money(d)+(' · Perlu diperiksa' if d else ' · Sesuai')+'</td></tr>' for c,n,s,g,d in controls)
         if not recon:recon='<tr><td colspan="4">Belum ada akun persediaan pada profil atau histori.</td></tr>'
         return body+table('Nilai stok dan seluruh GL sampai '+display_date,('Akun','Nilai stok','Saldo GL','GL − stok'),recon)+'</section></div>'

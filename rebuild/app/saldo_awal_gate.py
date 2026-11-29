@@ -28,6 +28,8 @@ def installed(conn):
 
 
 def ready(conn):
+    from . import pembelian_gate
+    if pembelian_gate.installed(conn):return pembelian_gate.ready(conn)
     return conn.execute("""WITH roles AS(SELECT * FROM pg_roles WHERE rolname IN('lajur_pilot_a','lajur_pilot_b','lajur_pilot_identity')),
  tabs AS(SELECT * FROM pg_class WHERE oid IN(to_regclass('lajur.akar_saldo_awal_stok'),to_regclass('lajur.item_saldo_awal_stok'),to_regclass('lajur.nomor_saldo_awal_stok'),to_regclass('lajur.reservasi_saldo_awal_stok'),to_regclass('lajur.saldo_awal_stok'))),
  rels AS(SELECT * FROM pg_class WHERE oid IN(to_regclass('lajur.akar_saldo_awal_stok'),to_regclass('lajur.item_saldo_awal_stok'),to_regclass('lajur.nomor_saldo_awal_stok'),to_regclass('lajur.reservasi_saldo_awal_stok'),to_regclass('lajur.saldo_awal_stok'),to_regclass('lajur.peristiwa_stok'))),

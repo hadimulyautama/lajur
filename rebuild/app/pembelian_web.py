@@ -1,0 +1,320 @@
+"""Received-and-invoiced purchases through the same authenticated staff entry points."""
+from uuid import UUID,uuid4
+from decimal import Decimal
+import psycopg
+from fastapi import APIRouter,Request,Depends,HTTPException
+from fastapi.responses import RedirectResponse
+from . import pembelian_barang as domain,pembelian_gate as gate,persediaan_gate,web,utang_pemasok
+from .produk_web import browser_form,text,field,table,navigate
+from .persediaan_forms import STYLES,picker,json_data,checked_json,response_page,cancel_control
+from .saldo_awal_web import item_row
+from .persediaan_web import STYLES as INVENTORY_STYLES
+from .pembelian_client import SCRIPT
+from .tampilan_tanggal import tanggal_tampil,waktu_tampil
+router=APIRouter();BASE='/pembelian/tagihan'
+STYLE=INVENTORY_STYLES+STYLES+'<style>.purchase-fields{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px}.purchase-fields>*{min-width:0;overflow-wrap:anywhere}.purchase-actions{display:flex;gap:12px;flex-wrap:wrap;align-items:center;margin:16px 0}.purchase-actions a{min-height:44px;display:inline-flex;align-items:center}.purchase-summary{padding:16px;border:1px solid #b4ccbb;border-radius:10px;overflow-wrap:anywhere}.purchase-detail dl{display:grid;grid-template-columns:minmax(120px,1fr) minmax(0,3fr);gap:8px 16px}.purchase-detail dd{margin:0;overflow-wrap:anywhere}.purchase-detail dt{font-weight:650}.purchase-report table{min-width:720px}.purchase-detail table{min-width:720px}.purchase-detail table td:last-child{white-space:nowrap;font-variant-numeric:tabular-nums}.purchase-detail table td:nth-child(2){white-space:nowrap}@media(max-width:1050px){.stock-form .item-grid{grid-template-columns:minmax(0,1fr)}}@media(max-width:760px){.purchase-fields{grid-template-columns:minmax(0,1fr)}.purchase-detail dl{grid-template-columns:minmax(0,1fr);gap:4px}.purchase-detail dd{margin-bottom:12px}}</style>'
+NOTICE='Untuk tagihan tanpa PPN. Tagihan ber-PPN belum didukung pada tahap ini.'
+LIMITS='Tahap ini untuk barang milik perusahaan yang diterima dan ditagih bersamaan, seluruhnya Bayar Nanti. Pembayaran, penerimaan/tagihan terpisah, ongkir, diskon header, valuta asing dan retur belum tersedia.'
+
+
+def header(tab='tagihan'):
+    links=''.join('<a href="'+url+'"'+(' aria-current="page"' if key==tab else '')+'>'+label+'</a>' for key,url,label in [('tagihan',BASE,'Tagihan Pembelian'),('utang','/pembelian/utang','Utang Pemasok'),('stok','/persediaan/kartu-stok','Kartu Stok')])
+    return STYLE+'<div class="inventory"><nav class="inventory-tabs" aria-label="Bagian pembelian">'+links+'</nav></div>'
+
+
+def session_for(request):
+    if not persediaan_gate.enabled():raise HTTPException(404,'Tidak tersedia.')
+    return web._session(request)
+
+
+def available(conn):
+    present=gate.installed(conn)
+    if present and not gate.ready(conn):raise HTTPException(503,'Data pembelian belum siap. Tidak ada perubahan disimpan.')
+    return present
+
+
+def waiting():return '<section class="panel"><p>Pembelian Barang sedang disiapkan. Persediaan dan riwayat sebelumnya tetap tersedia.</p></section>'
+
+
+def authorize(request,values):
+    active=session_for(request);web._csrf(request,active,values['csrf'])
+    try:company=UUID(values['company'])
+    except ValueError:raise HTTPException(422,'Identitas perusahaan tidak valid.') from None
+    web._check_company(active,company);return active
+
+
+def problem(exc):
+    if isinstance(exc,domain.IsianTidakValid):return 422,str(exc)
+    if isinstance(exc,psycopg.errors.NoDataFound):return 404,'Data tidak tersedia di perusahaan ini atau hak telah berubah.'
+    if isinstance(exc,(psycopg.errors.InvalidParameterValue,psycopg.errors.TooManyRows)):
+        return (409 if isinstance(exc,psycopg.errors.TooManyRows) else 422),exc.diag.message_primary or 'Periksa isian pembelian.'
+    if isinstance(exc,psycopg.errors.UniqueViolation):return 409,'Identitas atau faktur pemasok sudah digunakan. Periksa riwayat.'
+    if isinstance(exc,(psycopg.errors.CheckViolation,psycopg.errors.ForeignKeyViolation,psycopg.errors.InvalidTextRepresentation,psycopg.errors.NumericValueOutOfRange)):
+        return 422,'Periksa barang, satuan, jumlah, nilai dan histori. Tidak ada perubahan disimpan.'
+    return 503,'Hasil penyimpanan belum dapat dipastikan. Isian tetap; periksa hasil sebelum mencoba lagi.'
+
+
+def impact(snap=None,mode='baru'):
+    if not snap:return '<p>Lengkapi informasi dan item untuk menghitung dampak sebelum Simpan.</p>'
+    correcting=mode=='ubah';deleting=mode=='hapus';s=snap['pengganti'] if correcting else snap
+    body='<h2>'+('Dampak koreksi' if correcting else 'Dampak penghapusan' if deleting else 'Dampak pembelian')+'</h2>'
+    if correcting:body+='<p class="impact-total">Utang sumber '+domain.money(snap['inverse']['total'])+' → pengganti '+domain.money(s['total'])+'. Selisih '+domain.money(s['total']-snap['inverse']['total'])+'.</p>'
+    else:body+='<p class="impact-total">'+('Mengurangi' if deleting else 'Menambah')+' persediaan dan utang sebesar '+domain.money(s['total'])+'. Kas/bank tidak berubah.</p>'
+    old=snap['inverse']['item'] if correcting else []
+    for i in s['item']:
+        before=next((x['saldo'] for x in old if x['produk']==i['produk']),i['saldo'])
+        body+='<p>'+text(i['sku'])+' · '+text(i['nama'])+': '+text(domain.text_number(before['jumlah']))+' → '+text(domain.text_number(i['sesudah_jumlah']))+' '+text(i['dasar'])+'; nilai '+domain.money(before['nilai'])+' → '+domain.money(i['sesudah_nilai'])+'</p>'
+    for i in old:
+        if not any(x['produk']==i['produk'] for x in s['item']):body+='<p>'+text(i['sku'])+' · '+text(i['nama'])+' (dihapus dari pengganti): '+text(domain.text_number(i['saldo']['jumlah']))+' → '+text(domain.text_number(i['sesudah_jumlah']))+' '+text(i['dasar'])+'; nilai '+domain.money(i['saldo']['nilai'])+' → '+domain.money(i['sesudah_nilai'])+'</p>'
+    body+='<p>Akun utang: '+text(s['akun_utang']['kode'])+' · '+text(s['akun_utang']['nama'])+'. Tanpa PPN; tidak mencatat HPP atau pendapatan.</p>'
+    if correcting or deleting:body+='<p>Jurnal asal tetap tercatat. Pembalik'+(' dan pengganti dicatat bersama' if correcting else ' dicatat')+' pada tanggal asal.</p>'
+    return body
+
+
+def source_summary(row):
+    if not row:return '<p>Informasi sumber belum dimuat; identitas permintaan dan isian tetap.</p>'
+    s=row['snapshot'];pairs=[('Dokumen',row['nomor']+' · versi '+str(row['versi'])),('Pemasok',s['pemasok']['nama']),('Gudang',s['gudang']['kode']+' · '+s['gudang']['nama']),('Tanggal transaksi',tanggal_tampil(row['tanggal'])),('Tanggal faktur pemasok',tanggal_tampil(row['tanggal_faktur'])),('Jatuh tempo',tanggal_tampil(row['jatuh_tempo']) if row['jatuh_tempo'] else 'Belum ditentukan'),('Nomor faktur pemasok',row['nomor_faktur']),('Akun utang',s['akun_utang']['kode']+' · '+s['akun_utang']['nama']),('Nilai tagihan',domain.money(row['total']))]
+    return '<div class="purchase-summary purchase-detail"><dl>'+''.join('<dt>'+text(k)+'</dt><dd>'+text(v)+'</dd>' for k,v in pairs)+'</dl></div>'
+
+
+def editor(ident,values,options=None,original=None,*,mode='baru',loading=False,error='',snap=None,uncertain=False):
+    options=options or {};goods=options.get('barang',{});fixed=mode in ('ubah','hapus');deleting=mode=='hapus'
+    keys=('csrf','company','permintaan','sumber','fingerprint') if fixed else ('csrf','company','permintaan','asal','fingerprint')
+    ids=''.join('<input type="hidden" name="'+k+'" value="'+text(values.get(k,''))+'">' for k in keys)
+    if fixed:
+        controls=source_summary(original)
+        if not deleting:controls+='<p>Gudang, pemasok, nomor faktur, akun utang, tanggal transaksi/faktur dan jatuh tempo tetap pada tahap ini. Untuk salah identitas, Hapus lalu catat pengganti bila histori memungkinkan.</p>'
+    else:
+        controls='<div class="purchase-fields">'+picker('pemasok','Pemasok','pemasok',options.get('pemasok',{}),values.get('pemasok',''))+picker('gudang','Gudang penerima','gudang',options.get('gudang',{}),values.get('gudang',''))
+        controls+=field('tanggal','Tanggal barang diterima / transaksi (DD-MM-YYYY)',values,'maxlength="10" inputmode="numeric" placeholder="DD-MM-YYYY" required')
+        controls+=field('tanggal_faktur','Tanggal faktur pemasok (DD-MM-YYYY)',values,'maxlength="10" inputmode="numeric" placeholder="DD-MM-YYYY" required')
+        controls+=field('nomor_faktur','Nomor faktur pemasok',values,'maxlength="120" required autocomplete="off"')+field('jatuh_tempo','Jatuh tempo (opsional, DD-MM-YYYY)',values,'maxlength="10" inputmode="numeric" placeholder="DD-MM-YYYY"')
+        controls+=picker('akun_utang','Akun utang pemasok','utang',options.get('utang',{}),values.get('akun_utang',''))+'</div><p>Kosongkan jatuh tempo jika belum diketahui. Nomor pemasok aktif diperiksa tanpa membedakan huruf besar/kecil; teks aslinya tetap disimpan.</p>'
+    controls+=field('referensi','Catatan penghapusan (opsional)' if deleting else 'Referensi (opsional)',values,'maxlength="240"')
+    rows=values.get('items') or [dict(produk='',satuan='',jumlah='',nilai='')]
+    itemlabel='Nilai neto total baris (Rp)'
+    parts='' if deleting else '<h2>Barang diterima</h2><p>Masukkan nilai TOTAL tagihan per baris setelah diskon dagang yang sudah diketahui. Jangan gunakan harga katalog atau tagihan ber-PPN pada tahap ini.</p><div data-items>'+''.join(item_row(row,n+1,goods,value_label=itemlabel) for n,row in enumerate(rows))+'</div><template data-item-template>'+item_row(dict(produk='',satuan='',jumlah='',nilai=''),1,goods,value_label=itemlabel)+'</template><button type="button" class="secondary" data-add>Tambah item</button>'
+    alert='<div role="alert" class="error" tabindex="-1" id="purchase-error">'+text(error)+'</div><script>document.getElementById("purchase-error").focus()</script>' if error else ''
+    paused='' if gate.writable() else '<p class="notice">Penyimpanan pembelian sedang dijeda; riwayat tetap tersedia.</p>'
+    recovery=''
+    if uncertain:
+        names=('referensi',) if fixed else ('gudang','pemasok','tanggal','tanggal_faktur','jatuh_tempo','nomor_faktur','akun_utang','referensi')
+        saved=[(k,values.get(k,'')) for k in names]
+        if not deleting:saved.extend((k,row.get(k,'')) for row in rows for k in domain.ITEM_FIELDS)
+        recovery=''.join('<input type="hidden" name="'+k+'" value="'+text(v)+'">' for k,v in saved)
+        recovery+='<p role="status">Isian dikunci. Periksa hasil sebelum mencoba menyimpan lagi; request yang sama tidak mencatat ganda.</p><div class="actions"><a href="'+BASE+'/status/'+text(values['permintaan'])+'" target="_blank" rel="noopener">Periksa hasil (tab baru)</a><button type="submit" data-retry>Coba simpan isian yang sama</button></div>'
+    enabled=gate.writable() and bool(values.get('fingerprint')) and not(loading or uncertain)
+    cancel=BASE+'/'+str(values['sumber']) if fixed else BASE
+    action=BASE+'/simpan/'+mode+'/'+str(ident)
+    return (STYLE+'<div class="inventory stock-form"><section class="panel">'+alert+'<p class="notice">'+NOTICE+'</p><p>'+LIMITS+'</p>'+paused
+        +'<form method="post" action="'+action+'" data-mode="'+mode+'" data-loading="'+('1' if loading else '0')+'" data-uncertain="'+('1' if uncertain else '0')+'" data-writable="'+('1' if gate.writable() else '0')+'">'+ids
+        +'<script type="application/json" data-choices>'+json_data({k:v.get('items',[]) for k,v in options.items()})+'</script><fieldset'+(' disabled' if loading or uncertain else '')+'><h2>'+('Hapus pembelian' if deleting else 'Informasi pembelian')+'</h2><p><strong>Pembayaran: Bayar Nanti</strong> · Rekening pembayaran dipilih ketika alur pembayaran tersedia.</p>'+controls+parts
+        +'<section class="impact" data-impact aria-live="polite">'+impact(snap,mode)+'</section><noscript><p>Hitung dampak hanya membaca data; Simpan akan membukukan. Pencarian dan penambahan baris memerlukan JavaScript.</p></noscript><div class="actions"><button type="submit" class="secondary" name="aksi" value="hitung" data-preview formnovalidate>Hitung dampak</button><button type="submit" data-save'+('' if enabled else ' disabled')+'>'+('Hapus pembelian' if deleting else 'Simpan koreksi' if fixed else 'Simpan Pembelian')+'</button>'+cancel_control(cancel,uncertain=uncertain,deleting=deleting)+'</div></fieldset>'+recovery+'</form>'+SCRIPT+'</section></div>')
+
+
+def parse(mode,data):
+    funcs={'baru':domain.form_values,'ubah':domain.correction_form_values,'hapus':domain.deletion_form_values}
+    if mode not in funcs:raise HTTPException(404,'Tindakan tidak tersedia.')
+    return funcs[mode](data)
+
+
+def preview_data(conn,ident,values,mode):
+    fn={'baru':domain.preview,'ubah':domain.preview_correction,'hapus':domain.preview_deletion}[mode]
+    with conn.transaction():snap,fp=fn(conn,ident,values)
+    return dict(snapshot=snap,fingerprint=fp,before=mode!='baru')
+
+
+@router.get('/pembelian')
+def home(request:Request):
+    session_for(request);return RedirectResponse(BASE,status_code=303)
+
+
+@router.get(BASE)
+def listing(request:Request,page:int=1):
+    active=session_for(request)
+    if not 1<=page<=100000:raise HTTPException(422,'Halaman tidak valid.')
+    scaffold='<div class="inventory purchase-report"><section class="panel">'+table('Tagihan Pembelian',('Dokumen / tanggal','Pemasok / faktur','Gudang','Nilai / status'),'')+'</section></div>'
+    fixed=header()+'<div class="inventory purchase-actions"><a class="action" href="'+BASE+'/baru">Tambah Pembelian</a></div>'
+    def load():
+        with web._principal(active,read_snapshot=True) as conn:
+            if not available(conn):return waiting()
+            records=conn.execute('''SELECT h.id,h.nomor,h.versi,h.tanggal,h.nomor_faktur,h.snapshot->'pemasok'->>'nama',h.snapshot->'gudang'->>'nama',h.total,
+              CASE WHEN EXISTS(SELECT FROM lajur.koreksi_pembelian_barang_stok k WHERE(k.perusahaan_id,k.asal_id)=(h.perusahaan_id,h.id)) THEN 'Dikoreksi'
+              WHEN EXISTS(SELECT FROM lajur.pembelian_barang_stok z WHERE(z.perusahaan_id,z.asal_id)=(h.perusahaan_id,h.id)) THEN 'Dihapus' ELSE 'Belum dibayar' END
+              FROM lajur.pembelian_barang_stok h WHERE h.jenis='masuk' ORDER BY h.tanggal DESC,h.ordinal DESC LIMIT 51 OFFSET %s''',((page-1)*50,)).fetchall()
+        rows=''.join('<tr><td><a href="'+BASE+'/'+str(i)+'">'+text(n)+' · v'+str(v)+'</a><small>'+tanggal_tampil(d)+'</small></td><td>'+text(supplier)+'<small>'+text(vendor)+'</small></td><td>'+text(wh)+'</td><td>'+domain.money(total)+'<small>'+status+'</small></td></tr>' for i,n,v,d,vendor,supplier,wh,total,status in records[:50])
+        if not rows:rows='<tr><td colspan="4">Belum ada pembelian. Siapkan pemasok, gudang dan Barang Persediaan, lalu Tambah Pembelian.</td></tr>'
+        return '<div class="inventory purchase-report"><section class="panel"><p>'+NOTICE+'</p>'+table('Tagihan Pembelian',('Dokumen / tanggal','Pemasok / faktur','Gudang','Nilai / status'),rows)+navigate(BASE,page,len(records)>50,{})+'</section></div>'
+    return web._stream_page('Tagihan Pembelian',active,request,load,scaffold,fixed=fixed)
+
+
+@router.get(BASE+'/pilihan')
+def choices(request:Request,jenis:str,company:UUID,q:str='',selected:str='',page:int=1):
+    active=session_for(request);web._check_company(active,company)
+    try:
+        if jenis not in ('gudang','barang','pemasok','utang'):raise domain.IsianTidakValid('Jenis pilihan tidak tersedia.')
+        exact=domain.stock.uuid(selected,'pilihan') if selected and jenis!='utang' else selected or None
+        if exact and jenis=='barang':exact=[exact]
+        with web._principal(active,read_snapshot=True) as conn:
+            if not available(conn):raise HTTPException(503,'Pilihan belum siap.')
+            result=domain.choices(conn,jenis,q,exact,page)
+    except (domain.IsianTidakValid,psycopg.Error) as exc:
+        code,error=problem(exc);return checked_json(request,active,dict(error=error),code)
+    return checked_json(request,active,result)
+
+
+def form_page(request,source_id=None,mode='baru',duplicate=False):
+    active=session_for(request);ident=uuid4();key=uuid4()
+    values=dict(csrf=request.cookies.get('lajur_csrf',''),company=str(active[1]),permintaan=str(key),fingerprint='',referensi='')
+    if mode=='baru':values.update(asal='',gudang='',pemasok='',tanggal=tanggal_tampil(domain.today()),tanggal_faktur='',jatuh_tempo='',nomor_faktur='',akun_utang='',items=[dict(produk='',satuan='',jumlah='',nilai='')])
+    else:values['sumber']=str(source_id)
+    def load():
+        with web._principal(active,read_snapshot=True) as conn:
+            if not available(conn):return waiting()
+            original=domain.source(conn,source_id) if source_id else None
+            if source_id and not original:raise HTTPException(404,'Pembelian tidak tersedia.')
+            if original and original['jenis']!='masuk':raise HTTPException(409,'Buka dokumen pembelian asal; catatan pembalik tidak dapat disalin/dikoreksi.')
+            current=domain.values_from(original,key,active[1],values['csrf'],correction=mode=='ubah',duplicate=duplicate) if original and mode!='hapus' else dict(values)
+            opts=domain.options(conn,current) if mode!='hapus' else {}
+            snap=None;error=''
+            if mode=='hapus':
+                try:result=preview_data(conn,ident,current,mode);snap=result['snapshot'];current['fingerprint']=result['fingerprint']
+                except (domain.IsianTidakValid,psycopg.Error) as exc:_,error=problem(exc)
+            elif mode=='ubah':
+                # Guard eligibility separately from no-change validation; both are reads.
+                try:
+                    with conn.transaction():domain.preview_deletion(conn,uuid4(),dict(sumber=str(source_id),referensi=''))
+                except (domain.IsianTidakValid,psycopg.Error) as exc:_,error=problem(exc)
+            return editor(ident,current,opts,original,mode=mode,snap=snap,error=error)
+    title='Hapus pembelian' if mode=='hapus' else 'Ubah pembelian' if mode=='ubah' else 'Duplikat pembelian' if duplicate else 'Tambah Pembelian'
+    return web._stream_page(title,active,request,load,editor(ident,values,mode=mode,loading=True),fixed=header())
+
+
+@router.get(BASE+'/baru')
+def new(request:Request):return form_page(request)
+
+
+@router.get(BASE+'/status/{key}')
+def status(request:Request,key:UUID):
+    active=session_for(request)
+    def load():
+        with web._principal(active,read_snapshot=True) as conn:
+            if not available(conn):return waiting()
+            row=conn.execute('''SELECT CASE WHEN jenis='balik' THEN asal_id ELSE id END FROM lajur.pembelian_barang_stok WHERE permintaan_id=%s AND pengguna_id=%s
+              UNION ALL SELECT pengganti_id FROM lajur.koreksi_pembelian_barang_stok WHERE permintaan_id=%s AND pengguna_id=%s''',(key,active[0],key,active[0])).fetchone()
+        return '<section class="panel">'+('<p>Permintaan sudah tersimpan. Jangan membuat transaksi baru.</p><a href="'+BASE+'/'+str(row[0])+'">Buka hasil</a>' if row else '<p>Belum ditemukan hasil. Pertahankan isian, identitas dan request yang sama sebelum mencoba lagi.</p>')+'</section>'
+    return web._stream_page('Status penyimpanan pembelian',active,request,load,fixed=header())
+
+
+@router.get(BASE+'/{source_id}/duplikat')
+def duplicate(request:Request,source_id:UUID):return form_page(request,source_id,duplicate=True)
+
+
+@router.get(BASE+'/{source_id}/ubah')
+def edit(request:Request,source_id:UUID):return form_page(request,source_id,mode='ubah')
+
+
+@router.get(BASE+'/{source_id}/hapus')
+def remove(request:Request,source_id:UUID):return form_page(request,source_id,mode='hapus')
+
+
+@router.post(BASE+'/simpan/{mode}/{ident}/pratinjau')
+def preview(request:Request,mode:str,ident:UUID,data=Depends(browser_form)):
+    active=None
+    try:
+        values=parse(mode,data);active=authorize(request,values)
+        with web._principal(active,read_snapshot=True) as conn:
+            if not available(conn):raise HTTPException(503,'Dampak pembelian belum siap.')
+            try:result=preview_data(conn,ident,values,mode)
+            except (domain.IsianTidakValid,psycopg.Error) as exc:
+                code,message=problem(exc)
+                if code==503:message='Dampak belum dapat dimuat. Isian tetap; gunakan Hitung dampak untuk mencoba lagi.'
+                return checked_json(request,active,dict(error=message),code)
+    except (domain.IsianTidakValid,psycopg.Error) as exc:
+        code,message=problem(exc)
+        if code==503:message='Dampak belum dapat dihitung. Isian tetap; gunakan Hitung dampak lagi. Tidak ada perubahan disimpan.'
+        return checked_json(request,active,dict(error=message),code)
+    return checked_json(request,active,result)
+
+
+@router.post(BASE+'/simpan/{mode}/{ident}')
+def save(request:Request,mode:str,ident:UUID,data=Depends(browser_form)):
+    try:values=parse(mode,data)
+    except domain.IsianTidakValid as exc:raise HTTPException(422,str(exc)) from None
+    active=None;error='';code=422;uncertain=False;snap=None;original=None;opts={};attempted=False
+    try:
+        active=authorize(request,values)
+        if values['aksi']=='hitung':
+            with web._principal(active,read_snapshot=True) as conn:
+                if not available(conn):raise HTTPException(503,'Dampak belum siap.')
+                result=preview_data(conn,ident,values,mode);snap=result['snapshot'];values['fingerprint']=result['fingerprint']
+        elif values['aksi']=='simpan':
+            if not gate.writable():raise HTTPException(503,'Penyimpanan pembelian sedang dijeda. Tidak ada perubahan disimpan.')
+            with web._principal(active) as conn:
+                if not available(conn):raise HTTPException(503,'Pembelian belum siap.')
+                attempted=True;saved={'baru':domain.store,'ubah':domain.store_correction,'hapus':domain.store_deletion}[mode](conn,ident,values)
+            return RedirectResponse(BASE+'/'+(values['sumber'] if mode=='hapus' else str(saved)),status_code=303)
+        else:raise domain.IsianTidakValid('Tindakan tidak valid.')
+    except HTTPException as exc:
+        if exc.status_code!=503:raise
+        code,error=503,str(exc.detail);uncertain=attempted
+    except (domain.IsianTidakValid,psycopg.Error) as exc:
+        code,error=problem(exc);uncertain=code==503 and attempted
+    if error and code==503 and values['aksi']=='hitung':error='Dampak belum dapat dihitung. Isian tetap; gunakan Hitung dampak lagi. Tidak ada perubahan disimpan.'
+    if error and not uncertain:values['fingerprint']=''
+    if active and not uncertain:
+        try:
+            with web._principal(active,read_snapshot=True) as conn:
+                if mode!='baru':original=domain.source(conn,UUID(values['sumber']))
+                if mode!='hapus':opts=domain.options(conn,values)
+        except (psycopg.Error,ValueError):pass
+    return response_page('Periksa pembelian' if error else 'Pembelian',header()+editor(ident,values,opts,original,mode=mode,error=error,snap=snap,uncertain=uncertain),active,code if error else 200)
+
+
+@router.get(BASE+'/{ident}')
+def detail(request:Request,ident:UUID):
+    active=session_for(request)
+    def load():
+        with web._principal(active,read_snapshot=True) as conn:
+            if not available(conn):return waiting()
+            row=domain.source(conn,ident)
+            if not row:raise HTTPException(404,'Pembelian tidak tersedia.')
+            s=row['snapshot'];reason='';actions='';links=''
+            if row['jenis']=='balik':
+                return '<section class="panel"><p>Catatan pembalik '+text(row['nomor'])+'. Jurnal dan sumber tetap tersedia.</p><a href="'+BASE+'/'+str(row['asal'])+'">Buka pembelian asal</a><p><a href="/jurnal/'+str(row['jurnal'])+'">Jurnal pembalik</a></p></section>'
+            actions='<a href="'+BASE+'/'+str(ident)+'/duplikat">Duplikat</a>'
+            if row['pengganti']:reason='Versi ini telah dikoreksi.';links+='<p><a href="'+BASE+'/'+str(row['pengganti'])+'">Buka pengganti</a></p>'
+            elif row['pembalik']:reason='Pembelian ini sudah dihapus; riwayat tetap tercatat.'
+            elif not gate.writable():reason='Ubah dan Hapus sedang dijeda.'
+            else:
+                try:
+                    with conn.transaction():domain.preview_deletion(conn,uuid4(),dict(sumber=str(ident),referensi=''))
+                except (domain.IsianTidakValid,psycopg.Error) as exc:_,reason=problem(exc)
+                if not reason:actions+='<a href="'+BASE+'/'+str(ident)+'/ubah">Ubah</a><a href="'+BASE+'/'+str(ident)+'/hapus">Hapus</a>'
+            lineage=conn.execute('''SELECT asal_id,pembalik_id,pengganti_id,waktu FROM lajur.koreksi_pembelian_barang_stok WHERE %s IN(asal_id,pengganti_id) ORDER BY waktu,id''',(ident,)).fetchall()
+        rows=''.join('<tr><td>'+text(i['sku'])+' · '+text(i['nama'])+'</td><td>'+text(domain.text_number(i['jumlah']))+' '+text(i['satuan'])+'<small>'+text(domain.text_number(i['jumlah_dasar']))+' '+text(i['dasar'])+'</small></td><td>'+text(i['akun_persediaan'])+' · '+text(i['nama_aset'])+'</td><td>'+domain.money(i['nilai'])+'</td></tr>' for i in s['item'])
+        history=''.join('<p>'+waktu_tampil(at)+' · <a href="'+BASE+'/'+str(old)+'">Sumber</a> → <a href="'+BASE+'/'+str(inv)+'">Pembalik</a> → <a href="'+BASE+'/'+str(rep)+'">Pengganti</a></p>' for old,inv,rep,at in lineage)
+        return '<div class="inventory purchase-detail"><section class="panel"><h2>'+text(row['nomor'])+' · versi '+str(row['versi'])+'</h2><nav class="purchase-actions" aria-label="Tindakan pembelian">'+actions+'</nav>'+('<p class="notice">'+text(reason)+'</p>' if reason else '')+links+source_summary(row)+'<p>Status: '+('Dikoreksi · nilai versi ini merupakan histori; utangnya telah dibalik.' if row['pengganti'] else 'Dihapus · nilai versi ini merupakan histori; utangnya telah dibalik.' if row['pembalik'] else 'Belum dibayar.')+'</p><p>Pembayaran: Bayar Nanti. Pembayaran Pembelian Barang belum tersedia pada tahap ini. '+NOTICE+'</p><p>Referensi: '+text(row['referensi'] or '—')+'</p>'+table('Barang saat dicatat',('Barang','Jumlah input / dasar','Akun persediaan','Nilai neto total'),rows)+'<p><a href="/jurnal/'+str(row['jurnal'])+'">Buka jurnal</a></p><h2>Riwayat</h2>'+history+('<p><a href="'+BASE+'/'+str(row['pembalik'])+'">Buka pembalik</a></p>' if row['pembalik'] else '')+'<p>Dicatat '+waktu_tampil(row['waktu'])+'. Identitas dan nilai saat pencatatan dipertahankan.</p></section></div>'
+    return web._stream_page('Detail pembelian',active,request,load,'<section class="panel"><h2>Informasi pembelian</h2><p>Menyiapkan dokumen, tindakan dan riwayat…</p></section>',fixed=header())
+
+
+@router.get('/pembelian/utang')
+def payable(request:Request,tanggal:str='',page:int=1):
+    active=session_for(request)
+    try:cutoff=domain.stock.day(tanggal) if tanggal else domain.today()
+    except domain.IsianTidakValid as exc:raise HTTPException(422,str(exc)) from None
+    if not 1<=page<=100000:raise HTTPException(422,'Halaman tidak valid.')
+    def filters():return '<section class="panel"><form method="get" action="/pembelian/utang">'+field('tanggal','Sampai tanggal (DD-MM-YYYY)',dict(tanggal=tanggal_tampil(cutoff)),'maxlength="10" required')+'<p><button>Tampilkan</button></p></form></section>'
+    def load():
+        with web._principal(active,read_snapshot=True) as conn:
+            if not available(conn):return waiting()
+            result=utang_pemasok.report(conn,cutoff,page)
+        rows=''
+        for module,i,item,supplier,name,d,due,n,amount,paid,balance,account in result['rows'][:50]:
+            label='Pembelian Barang' if module=='pembelian' else 'Biaya multibaris' if module=='biaya' else 'Biaya terutang lama'
+            rows+='<tr><td><a href="'+utang_pemasok.source_url(module,i)+'">'+text(n)+(' · item '+str(item) if item else '')+'</a><small>'+label+' · '+tanggal_tampil(d)+'</small></td><td>'+text(name)+'</td><td>'+(tanggal_tampil(due) if due else 'Belum ditentukan')+'</td><td>'+domain.money(balance)+'<small>'+text(account)+'</small></td></tr>'
+        if not rows:rows='<tr><td colspan="4">Tidak ada utang terbuka sampai tanggal ini.</td></tr>'
+        controls=''.join('<tr><td>'+text(code)+' · '+text(name)+'</td><td>'+domain.money(gl)+'</td><td>'+domain.money(sub)+'</td><td>'+domain.money(diff)+(' · Perlu diperiksa' if diff else ' · Sesuai')+'</td></tr>' for code,name,gl,sub,diff in result['control'])
+        suppliers=''.join('<tr><td>'+text(name)+'</td><td>'+domain.money(balance)+'</td></tr>' for _,name,balance in result['suppliers'])
+        return '<div class="inventory purchase-report"><section class="panel"><h2>Utang sampai '+tanggal_tampil(cutoff)+'</h2><p>Total seluruh sumber: '+domain.money(result['total'])+'; lewat jatuh tempo '+domain.money(result['overdue'])+'; jatuh tempo belum ditentukan '+domain.money(result['undetermined'])+'.</p><p>Mencakup Biaya lama, Biaya multibaris dan Pembelian Barang. Total dihitung dari seluruh dokumen sebelum pembagian halaman.</p>'+table('Utang terbuka',('Dokumen','Pemasok','Jatuh tempo','Sisa / akun'),rows)+navigate('/pembelian/utang',page,len(result['rows'])>50,dict(tanggal=tanggal_tampil(cutoff)))+table('Saldo per pemasok',('Pemasok','Sisa'),suppliers)+table('Kontrol akun seluruh perusahaan',('Akun','GL','Pembantu','GL − pembantu'),controls)+'<p>Kontrol mencakup seluruh GL pada akun utang yang dikenal. Jurnal manual dan perbedaan tetap ditampilkan, tidak disesuaikan otomatis. Pembayaran Pembelian Barang belum didukung.</p></section></div>'
+    return web._stream_page('Utang Pemasok',active,request,load,'<section class="panel">'+table('Utang terbuka',('Dokumen','Pemasok','Jatuh tempo','Sisa / akun'),'')+'</section>',fixed=header('utang')+filters())

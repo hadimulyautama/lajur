@@ -10,6 +10,7 @@ import subprocess
 import sys
 
 RULES=(
+    (('rebuild/app/pembelian*.py','rebuild/app/utang_pemasok.py','rebuild/app/isian_persediaan.py','rebuild/migrations/*pembelian*.sql','rebuild/tools/migrasi_pembelian*.py','rebuild/tests/test_pembelian*.py'),('test_pembelian*.py','test_saldo_awal.py','test_transfer.py','test_shell_stream.py')),
     (('rebuild/app/transfer*.py','rebuild/app/persediaan_form*.py','rebuild/migrations/*transfer*.sql','rebuild/tools/migrasi_transfer*.py','rebuild/tests/test_transfer.py'),('test_transfer.py','test_saldo_awal.py','test_shell_stream.py')),
     (('rebuild/app/sidebar.py','rebuild/app/web.py','rebuild/tests/test_sidebar.py'),('test_sidebar.py','test_shell_stream.py')),
     (('rebuild/app/saldo_awal*.py','rebuild/migrations/*saldo_awal*.sql','rebuild/tools/migrasi_saldo_awal.py','rebuild/tests/test_saldo_awal.py'),('test_saldo_awal.py','test_persediaan.py','test_produk*.py')),

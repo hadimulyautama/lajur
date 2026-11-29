@@ -54,7 +54,7 @@ def header(tab,owner=None):
     owner_text=text(owner) if owner else 'sesuai perusahaan aktif yang tercantum di atas'
     return (STYLES+'<div class="inventory"><p class="owner">Pemilik persediaan: <strong>'+owner_text+'</strong></p>'
             '<div class="inventory-tabs" role="navigation" aria-label="Bagian persediaan">'+tabs+'</div>'
-            '<p class="notice">Persediaan hanya untuk barang milik perusahaan aktif. Lokasi fisik tidak menentukan kepemilikan; barang pelanggan jasa giling tidak termasuk.</p></div>')
+            '<p><a href="/pembelian/tagihan/baru">Catat pembelian barang</a></p><p class="notice">Persediaan hanya untuk barang milik perusahaan aktif. Lokasi fisik tidak menentukan kepemilikan; barang pelanggan jasa giling tidak termasuk.</p></div>')
 
 
 def badge(active):return '<span class="flag'+('' if active else ' archived')+'">'+('Aktif' if active else 'Diarsipkan')+'</span>'

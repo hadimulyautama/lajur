@@ -342,8 +342,11 @@ def report_content(result, value, page):
     def section(label, cols, rows, message, variant=''):
         return (f'<section class="panel {variant}">' + table(label, cols, rows or (empty_row(len(cols), message)
                                                                        if result is not None else '')) + '</section>')
-    overview = '<section class="panel ap-overview">' + facts([('Tanggal laporan', tanggal_tampil(value)), ('Total utang pemasok', cash(data.get('total_sisa')))]) + '</section>'
-    return wrap(overview + section('Umur utang', ('Kelompok jatuh tempo', 'Sisa utang'), ages, 'Belum ada saldo.', 'ap-summary')
+    overview = '<section class="panel ap-overview">' + facts([('Tanggal laporan', tanggal_tampil(value)), ('Utang Biaya terutang lama saja', cash(data.get('total_sisa')))]) + '</section>'
+    from .persediaan_gate import enabled as inventory_enabled
+    scope='<p class="hint">Laporan ini hanya mencakup Biaya terutang lama, belum termasuk Biaya multibaris dan Pembelian Barang.</p>'
+    if inventory_enabled():scope+='<p><a href="/pembelian/utang">Buka Utang Pemasok gabungan seluruh sumber</a></p>'
+    return wrap(scope+overview + section('Umur utang', ('Kelompok jatuh tempo', 'Sisa utang'), ages, 'Belum ada saldo.', 'ap-summary')
                 + section('Saldo per pemasok', ('Pemasok', 'Sisa utang'), suppliers, 'Tidak ada saldo pemasok.', 'ap-summary')
                 + section('Saldo per dokumen', ('Dokumen', 'Pemasok', 'Tanggal biaya', 'Jatuh tempo', 'Nilai', 'Dibayar', 'Sisa utang', 'Umur utang'),
                           docs, 'Tidak ada dokumen bersaldo pada halaman ini.', 'ap-documents')
@@ -372,7 +375,7 @@ def laporan(request: Request, per: str | None = None, page: int = 1):
             result = utang.laporan(conn, day, page)
         return report_content(result, value, page)
 
-    return web._stream_page('Laporan utang pemasok', session, request, load, report_content(None, value, page),
+    return web._stream_page('Utang Biaya terutang lama', session, request, load, report_content(None, value, page),
                             fixed=fixed(True) + wrap(filters))
 
 

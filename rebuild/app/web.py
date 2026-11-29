@@ -85,7 +85,7 @@ def _page(title, content, session):
     from .produk import enabled as produk_enabled
     product_nav = '<a href="/produk">Produk dan Satuan</a>' if produk_enabled() else ''
     from .persediaan_gate import enabled as persediaan_enabled
-    inventory_nav = '<a href="/persediaan">Persediaan</a>' if persediaan_enabled() else ''
+    inventory_nav = '<a href="/pembelian">Pembelian</a><a href="/persediaan">Persediaan</a>' if persediaan_enabled() else ''
     from .pajak import enabled as pajak_enabled
     tax_nav = '<a href="/pajak">Katalog PPN</a>' if pajak_enabled() else ''
     from . import faktur_jasa_web

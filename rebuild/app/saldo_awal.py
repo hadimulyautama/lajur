@@ -62,22 +62,8 @@ def uuid(value,label):
 
 
 def form_values(data):
-    if set(data)-set((*FIELDS,*OPTIONAL,*ITEM_FIELDS)):
-        raise IsianTidakValid('Isian formulir tidak dikenali.')
-    values={}
-    for name in FIELDS:
-        items=data.getlist(name)
-        if len(items)!=1 or not isinstance(items[0],str):
-            raise IsianTidakValid('Isian formulir tidak lengkap atau berulang.')
-        values[name]=items[0].strip()
-    action=data.getlist('aksi')
-    if len(action)>1 or any(not isinstance(v,str) for v in action):raise IsianTidakValid('Aksi tidak valid.')
-    values['aksi']=action[0] if action else 'simpan'
-    columns=[data.getlist(k) for k in ITEM_FIELDS]
-    if len({len(col) for col in columns})!=1 or not 1<=len(columns[0])<=MAX_ITEMS or any(not isinstance(v,str) for col in columns for v in col):
-        raise IsianTidakValid('Isi satu sampai 20 baris barang lengkap.')
-    values['items']=[dict(zip(ITEM_FIELDS,(v.strip() for v in row),strict=True)) for row in zip(*columns)]
-    return values
+    from .isian_persediaan import baca_form
+    return baca_form(data,FIELDS,ITEM_FIELDS,MAX_ITEMS,IsianTidakValid)
 
 
 def parameters(values):
@@ -85,8 +71,13 @@ def parameters(values):
     when=day(values['tanggal']);equity=values['ekuitas'];ref=values['referensi']
     if not persediaan.KODE_AKUN.fullmatch(equity):raise IsianTidakValid('Pilih kode akun ekuitas pembukaan.')
     if len(ref)>240 or any(ord(c)<32 or ord(c)==127 for c in ref):raise IsianTidakValid('Referensi maksimal 240 karakter tanpa karakter kontrol.')
+    return original,warehouse,when,equity,ref,item_parameters(values['items'])
+
+
+def item_parameters(rows):
+    """Shared bounded inventory input values, without opening or purchase posting."""
     items=[];seen=set();total=0
-    for index,row in enumerate(values['items'],1):
+    for index,row in enumerate(rows,1):
         try:
             product=uuid(row['produk'],'barang');unit=row['satuan']
             if not re.fullmatch(r'[a-z0-9][a-z0-9_-]{0,23}',unit):raise IsianTidakValid('Pilih satuan input.')
@@ -95,7 +86,7 @@ def parameters(values):
             items.append(dict(produk=str(product),satuan=unit,jumlah=q,nilai=value))
         except IsianTidakValid as exc:raise IsianTidakValid(f'Barang {index}: {exc}') from None
     if total>MAX_MINOR:raise IsianTidakValid('Total dokumen melebihi batas jurnal Rp1.000.000.000.000,00.')
-    return original,warehouse,when,equity,ref,items
+    return items
 
 
 def source(conn,ident):
@@ -188,6 +179,9 @@ def card(conn,cutoff,warehouse=None,product=None,page=1):
     order="tanggal,kelas_urutan,CASE WHEN kelas_urutan=0 THEN urutan_efektif::bigint ELSE ordinal_fisik END" if physical else 'tanggal,urutan_efektif'
     listing="tanggal DESC,kelas_urutan DESC,CASE WHEN kelas_urutan=0 THEN urutan_efektif::bigint ELSE ordinal_fisik END DESC,produk_id,gudang_id" if physical else 'tanggal DESC,nomor DESC,urutan_efektif DESC,produk_id'
     link="CASE WHEN kelas_urutan=1 THEN akar_id ELSE dokumen_id END" if physical else 'dokumen_id'
+    from . import pembelian_gate
+    purchases=pembelian_gate.installed(conn)
+    if purchases:link="CASE WHEN modul_fisik='pembelian' THEN dokumen_id WHEN kelas_urutan=1 THEN akar_id ELSE dokumen_id END"
     summary=conn.execute('''SELECT e.gudang_id,g.kode,g.nama,e.produk_id,p.sku,p.nama,p.dasar,sum(e.perubahan_jumlah),sum(e.perubahan_nilai)
       FROM lajur.peristiwa_stok e JOIN lajur.gudang g ON(g.perusahaan_id,g.id)=(e.perusahaan_id,e.gudang_id)
       JOIN lajur.produk p ON(p.perusahaan_id,p.id)=(e.perusahaan_id,e.produk_id)
@@ -203,6 +197,10 @@ def card(conn,cutoff,warehouse=None,product=None,page=1):
     mismatch=conn.execute('''WITH s AS(SELECT jurnal_id,akun_persediaan akun,sum(perubahan_nilai) nilai FROM lajur.peristiwa_stok WHERE tanggal<=%s AND jenis IN('awal','balik','ganti') GROUP BY jurnal_id,akun_persediaan),
       g AS(SELECT b.jurnal_id,b.akun,sum(b.debit::numeric-b.kredit::numeric) nilai FROM lajur.baris_jurnal b GROUP BY b.jurnal_id,b.akun)
       SELECT count(*) FROM s LEFT JOIN g ON(g.jurnal_id,g.akun)=(s.jurnal_id,s.akun) WHERE s.nilai IS DISTINCT FROM g.nilai''',(cutoff,)).fetchone()[0]
+    if purchases:
+        mismatch+=conn.execute('''WITH s AS(SELECT jurnal_id,akun_persediaan akun,sum(perubahan_nilai)nilai FROM lajur.peristiwa_stok WHERE tanggal<=%s AND modul_fisik='pembelian' GROUP BY jurnal_id,akun_persediaan),
+          g AS(SELECT jurnal_id,akun,sum(debit::numeric-kredit::numeric)nilai FROM lajur.baris_jurnal GROUP BY jurnal_id,akun)
+          SELECT count(*) FROM s LEFT JOIN g USING(jurnal_id,akun) WHERE s.nilai IS DISTINCT FROM g.nilai''',(cutoff,)).fetchone()[0]
     if physical:
         from .transfer import integrity
         mismatch+=integrity(conn,cutoff)
