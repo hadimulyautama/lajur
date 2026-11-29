@@ -43,7 +43,8 @@ def json_data(value):
 
 
 STYLES = '''<style>
-.mfg28{min-width:0}.mfg28 .panel{margin-bottom:20px}.mfg28 h2{margin-bottom:8px}
+.mfg28{min-width:0}.mfg28 .panel{margin-bottom:20px}
+.mfg28 .actions{display:flex;align-items:center;flex-wrap:wrap;gap:12px;margin:18px 0}.mfg28 .actions a{display:inline-flex;align-items:center;min-height:44px;padding:8px 0}.mfg28 h2{margin-bottom:8px}
 .mfg28 p{overflow-wrap:anywhere}.mfg28 .mfg-intro{padding:16px 18px;border-left:4px solid #557f65;background:#edf4ee;margin:0 0 20px}
 .mfg28 .mfg-section-head{display:flex;align-items:start;justify-content:space-between;gap:12px;flex-wrap:wrap;margin-bottom:10px}
 .mfg28 .mfg-section-head>div{min-width:0;flex:1}.mfg28 .mfg-section-head p{margin:0;color:#50665a;font-size:14px}
@@ -337,6 +338,17 @@ SCRIPT = r'''<script>(()=>{
 def script():
     """Append after the complete base editor. No mandatory preview request."""
     return SCRIPT
+
+
+
+def submitted_summary(values):
+    """Readable identity for an uncertain POST; never query or imply a new write."""
+    counts=' · '.join(str(len(values.get(key,[])))+' '+label for key,label in (('bahan','bahan'),('samping','hasil samping'),('biaya','biaya rencana')))
+    return ('<section class="panel mfg-plan"><h2>Isian yang sudah dikirim</h2><dl>'
+        '<dt>Nama produk</dt><dd>'+text(values.get('nama',''))+'</dd>'
+        '<dt>SKU</dt><dd>'+text(values.get('sku',''))+'</dd>'
+        '<dt>Acuan hasil utama</dt><dd>'+text(values.get('formula_jumlah',''))+' '+text(values.get('formula_satuan',''))+'</dd>'
+        '<dt>Isi formula</dt><dd>'+text(counts)+'</dd></dl><p>Isian percobaan ulang tetap sama. Periksa hasil untuk memastikan versi yang tersimpan.</p></section>')
 
 
 def uncertain_form(action, entries, request_key, *, summary_html=''):

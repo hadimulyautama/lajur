@@ -45,4 +45,15 @@ class ManufacturingWebTests(unittest.IsolatedAsyncioTestCase):
         self.assertIn(data['permintaan'],result.body.decode())
 
 
+    async def test_known_replay_while_paused_opens_its_receipt(self):
+        active=(uuid4(),uuid4(),'hash');ident=uuid4();data=fixture(revisi='0')
+        class Known:
+            def execute(self,sql,params=()):return self
+            def fetchone(self):return (active[0],)
+        with patch.object(page.catalog,'authorize_form',return_value=active),patch.object(web,'_principal',return_value=nullcontext(Known())),patch.object(page.gate,'installed',return_value=True),patch.object(page.gate,'ready',return_value=True),patch.object(page.gate,'enabled',return_value=False):
+            response=page.save(SimpleNamespace(),ident,data)
+        self.assertEqual(response.status_code,303)
+        self.assertEqual(response.headers['location'],'/manufaktur/hasil/'+data['permintaan'])
+
+
 if __name__=='__main__':unittest.main()

@@ -72,7 +72,10 @@ class ManufacturingTests(unittest.TestCase):
         html=view.recipe_fields(values,[dict(value=str(uuid4()),label='<evil>',base='kg',units=[])],ident=str(uuid4()))
         self.assertNotIn('<script>alert(1)',html);self.assertIn('&lt;/script&gt;',html);self.assertNotIn('<evil>',html)
         self.assertIn('Belum ada hasil samping',html);self.assertIn('Ditentukan saat konversi aktual',html)
-        retry=view.uncertain_form('/manufaktur/x',[('nama','<evil>')],str(uuid4()))
+        summary=view.submitted_summary(values)
+        self.assertIn('Isian yang sudah dikirim',summary);self.assertIn('&lt;unsafe&gt;',summary)
+        self.assertNotIn('<unsafe>',summary);self.assertIn(values['sku'],summary)
+        retry=view.uncertain_form('/manufaktur/x',[('nama','<evil>')],str(uuid4()),summary_html=summary)
         self.assertNotIn('<evil>',retry);self.assertIn('type="hidden" name="nama"',retry)
 
 

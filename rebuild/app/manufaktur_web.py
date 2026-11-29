@@ -170,7 +170,7 @@ def save(request:Request,ident:UUID,data=Depends(browser_form)):
         error='Periksa Barang, satuan, akun biaya dan status aktif komponennya. Produk biasa yang sudah ada tidak diubah menjadi manufaktur.'
     except (psycopg.OperationalError,psycopg.InterfaceError):
         if sent:
-            body=view.uncertain_form('/manufaktur/'+str(ident),data.multi_items(),str(key))
+            body=view.uncertain_form('/manufaktur/'+str(ident),data.multi_items(),str(key),summary_html=view.submitted_summary(values))
             return response_page('Periksa hasil penyimpanan',body,active,503,request=request)
         error='Koneksi belum tersedia. Isian tetap; coba kembali.';status=503
     if error:
@@ -179,4 +179,4 @@ def save(request:Request,ident:UUID,data=Depends(browser_form)):
         except (psycopg.OperationalError,psycopg.InterfaceError):
             body=editor(None,active,data.get('csrf',''),ident,rev,values,error=error)
         return response_page('Periksa produk manufaktur',body,active,status,request=request)
-    return RedirectResponse('/manufaktur/'+str(ident),status_code=303)
+    return RedirectResponse('/manufaktur/'+str(ident) if gate.enabled() else '/manufaktur/hasil/'+str(key),status_code=303)
