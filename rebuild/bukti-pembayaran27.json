@@ -1,0 +1,564 @@
+{
+  "status": "PASS_RELEASE_VERIFIED_WITH_SCOPED_HOSTED_QA",
+  "baseline": "e65e58b485a8ecaecb802394f22f8e8da3247932",
+  "application_commit": "14fb6c6012109af688e5524b497d8d30a209cb86",
+  "app_files": 80,
+  "app_sha256": "05cf9fe3f979a37566684674f271b9f592f882532d5470578146dfa3e55156c5",
+  "app_manifest": {
+    "__init__.py": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "biaya_nav.py": "1e61c88d190ea0ff9cf3cc9d20512a25fd988272ea160470af807e3892823e1a",
+    "biaya_terutang.py": "d98a5ef277063967208b095b0b39ea6b93b511428d78daf95f13f069c47bc630",
+    "biaya_terutang_web.py": "4272ef7ac05c2731fe92c1c3a4292eddfad98b1e47d2ae6ef85d7783173f52f7",
+    "db.py": "952df040912c57b3c3c91a5be2f8c110f488e8343058596175902b5352fae76a",
+    "dokumen_biaya.py": "7f04339b9b75eb3b2206ac2e6a7b8d3c41fe8dcf0dea133cdb7b1ddc87b6c78b",
+    "dokumen_biaya_campuran_gate.py": "eaf990d6778eeceb816eedb4d4f8f638ac815a41f0a90183f254576ad1e52a33",
+    "dokumen_biaya_draf_web.py": "11a27c123f4054c3df1511a3975141b8f31b6461b497cb7ba5325c3ecad10917",
+    "dokumen_biaya_duplikat.py": "72603fd8155d90b686c6eeda756821eabae63c48db175a56ec0baf79abaca800",
+    "dokumen_biaya_form.py": "046d76a51c62eba98e707488049780215d5de8ebece77f4b76de35a4e26c1545",
+    "dokumen_biaya_gate.py": "7187dc520fadc8bc164000bb35695f6e3cec108dcbf75f90395ae3b08a6eaddc",
+    "dokumen_biaya_hapus_gate.py": "dc71b0eccf79cde5581c2bee5a996b6d5b3dad89b3218646044093b0ec041386",
+    "dokumen_biaya_hapus_web.py": "b55b2ccf0d8dc5ce022f33c058bd151a6882e73fd15de558e558d3e7126d8edb",
+    "dokumen_biaya_interaksi.py": "b23eec37a71e2d012977e268ba5c5da2b24e513a8b290c1f95ba013cdb408356",
+    "dokumen_biaya_koreksi.py": "5681b3168d7b79fd1843ca46c79e18bac1ca8b4ad39b0187f25bd2b11f2f14a5",
+    "dokumen_biaya_koreksi_gate.py": "c41211ff553b24aee528c3fa19a5675a10a18575c237810dc4f3c231699c9057",
+    "dokumen_biaya_koreksi_web.py": "2a474ba96a34b528f0a66bf3a6aa9445130728ad3115814f174b55ab9e5c1ff5",
+    "dokumen_biaya_langsung.py": "04aef93a8152740ad33abdebf45df4cdef6da8059ef27e94f0d4d004f5205042",
+    "dokumen_biaya_langsung_gate.py": "7a691b3018d101e5e20de75b9909caa5ebc75920233cbe6af1ef5ccb52895f5c",
+    "dokumen_biaya_laporan.py": "e414be4e45169818f2befac59605466b62117a5de7c84a46093707528de9cee5",
+    "dokumen_biaya_parsial_gate.py": "de9ef2bb325fd6063963e91ce7d01255d53b935208ba189ee622d6a5099c1370",
+    "dokumen_biaya_preview.py": "752641191b390c04a284910a71e9b466f48417f9ce0837d36c9c1d43dd5e2772",
+    "faktur_hapus.py": "ac6de81a65ec8861a2aada6208455f6825868dc6969f39187215e044144d5006",
+    "faktur_hapus_gate.py": "c5a52dc5e5833e9b28a1458e9abe4923d017ab05067ab921ce923d39990895cf",
+    "faktur_hapus_web.py": "36685469e09f4ef466e114b4a2bb8ae585a19d933983bc3c27b140be1a261520",
+    "faktur_jasa.py": "c2ccb71318a373bc52ec884560d7635a51ffef1b0719dcf432443f4109320856",
+    "faktur_jasa_duplikat.py": "60a11b05d573bad1bc36f9b2dcb9185fd5b5d3f369cff175fe195c41330b47d9",
+    "faktur_jasa_preview.py": "85ce9e579263b093c9fa8c3c22c3a0b47a76ece4f16d9052d8c7c60c5fa9fcd1",
+    "faktur_jasa_web.py": "4ce3578422164fa3694fa348379ea4c536c46a64bddff236544f0bda768cb2d9",
+    "faktur_koreksi.py": "a310aaab8930f6ed499855707126f5b2dc6b1cfa3f888dcf9faa6d3115adbe65",
+    "faktur_koreksi_client.py": "30401b823f93fab905a390a075c9abf00669027b75dbbb1a79c8fa857795abcf",
+    "faktur_koreksi_gate.py": "6dcb0030a7c627d8ae5e23b1b3d2965bb376261740a8a194f0e609e90cd5ff0b",
+    "faktur_koreksi_web.py": "2fce405ac287e8cf2be5a8b334b32b3a7400afec31d405fcaf8ec87e8d036c22",
+    "isian_persediaan.py": "c6a8454e8cb1b73de53e556fa82e5915c418cfd52e2054f1211e2dfd0ac61d8e",
+    "jurnal.py": "dbc5b6ac4d1dbdf4d1192cd126ab4fcd90db7b568e62a5e46e100a7c5b0a9fda",
+    "kas_bank.py": "bbb3cd743825f7b51748e435e45742f43b2739b70b56cfcab9bd6365e2445a47",
+    "kas_bank_web.py": "87d93e5a72006b6aeacb039a2a06d35e178a47bcfa4d2373ecef68f3c3e42713",
+    "konfigurasi.py": "67101487cc54b624164f7804c12b0aeda25b860f72e29deb1f5f31ce4bb02d27",
+    "kontak.py": "962ebbc5a82f241c10ddad3d82da9c9ddad7aedefab7b1223c2fbcf33da0bc5c",
+    "kontak_csv.py": "a5db8f7ff471526f96e2ae2b832345fc852723e117d0dd787547db62287a46ef",
+    "kontak_web.py": "f53b7171d932f01fb1cc73b9ae1eed858a7e0472ec2b73e8249e1e56a001a392",
+    "koreksi_item_gate.py": "5f6007d7547c1abddd548d49492812d29740d3e99c4865f55a77b75e8fee49fd",
+    "main.py": "55b83bc350d55eef6ba0271fa69b951a8f63a748ba2d6712021c0f39d2838564",
+    "migrasi.py": "01bcf66b7e9403590b4901552e7fc039d745b9504baaf1b2fb4ddebaca06bd5d",
+    "pajak.py": "7e478a6020fade0c017feafd51fa25a68165aff62e444a6efbab6a67f12d9cf4",
+    "pajak_web.py": "2b926adbbe756bcf1ebbe923a16df821d2a09cc0824ae71ed108ad5f7bcef059",
+    "pasang_pilot.py": "2867b249eb553b674cdcd435c40c1c5f698e54097fbc911db1d287112f7a9c15",
+    "pembelian_barang.py": "63e6d1fd9913506d47edc04b542f604dbefdff9205e577730742b6b1af6b75ff",
+    "pembelian_bayar.py": "889d703b1cd2a391db3547e7023e513567200cebe9c71f6f87241b196ed95c16",
+    "pembelian_bayar_gate.py": "93a66feb3bd1e0e080525e8779b306dd2c641c47b5632c0ad74b6535de28028c",
+    "pembelian_bayar_tampilan.py": "42be44ba3d0832741aeca3c28d138255faffe1f40df6db1217248164a7a1d4ed",
+    "pembelian_bayar_web.py": "28d89692502908c5b1602c50b91b92e53ec6dda061d2a288855a822af8169762",
+    "pembelian_client.py": "4a98a4b298cddb236f4fbef563199d2095bf8f4ae7be93e7bf2bfbc47720b615",
+    "pembelian_gate.py": "83d6e8663fbf8ec258d2d79cbc40c4cdaf17d79e8a8cfd5570ff4246e1f860e0",
+    "pembelian_web.py": "4b2243a916a5febe790dd43cbd331a5f582b39ff0374d86d84bd7beaf4b6d682",
+    "pemulihan_web.py": "08d8ce3a505ee2b0fb6e3d24995e71d48010249d1c5a08d13b0ea7e89ec32fc8",
+    "penerimaan_koreksi_gate.py": "7e9bbd07d823c0f038dc6df262f034affed44c13d71a6e8b01693a009c732f01",
+    "penerimaan_koreksi_web.py": "a2c0a12dbaac9f4a2a861ae850b570da154b2d26ac2310a8e0f7cd2999ae0250",
+    "persediaan.py": "238845e56d941d11907112afa3b84ed6b8102159e80dd3a30cc1c45eedb7063c",
+    "persediaan_form_client.py": "a7a2d6fc8a2f937ce2d0a97fcfbeacce3783964a5c8a72df2836530cd55a5a16",
+    "persediaan_forms.py": "9e713905790263cc53cdce3426e08fcd1e60b952f048cc0f31466721f07e4c46",
+    "persediaan_gate.py": "e70cc28f0ff2439810101ddc083e3d138f1e15a5f1d7e4cbcabd6ccb753ef9aa",
+    "persediaan_web.py": "f1ae03f38fafa581d51e5f31200c857d39a2cda5c1c1f5bf6e5d6721d35ec0c9",
+    "produk.py": "107dac861198c60e30d1cd7d790baae86f9eb145afcd7f912fc5d2acacf1d8b5",
+    "produk_web.py": "8e60e30cadd52df6ad53de2bf6acacd640b7713b70e92cb45ed7acbe5b15b053",
+    "saldo_awal.py": "cf57ffb2c3e650090532b9c9024553581cb4ea0bf28267610db4f5836b94006c",
+    "saldo_awal_client.py": "09658018ad5fe6069c88a5e9eb5c5b0f706f26b9ea32c9fb2d08342e6a1b34d5",
+    "saldo_awal_gate.py": "115e0ace91fd88b45f479f13b1409dc69f6dab5fd11aaf4301fb0c92fc2a0b74",
+    "saldo_awal_web.py": "df60f2ad765991a314e48214f1d4cf69fba9304fc511d98e53c13ad244098fcc",
+    "sandi.py": "f0cae125e7cc0af4872a579f55be913818e8247d2aae079cdadf9f9fe7cd1b64",
+    "sidebar.py": "b46d49bfc0baffd10ca3f2738aba3664c0be4a35fea80fde3b4e3878ee0f6be0",
+    "tampilan_tanggal.py": "33f28b9248807e5a5044cc1d5f0f7e2533dac3a8227a9536e403c46561f4c5ff",
+    "transfer.py": "7e2a7f2387b988e5dfd1bcf1bb327796a0cf026e9eb1140787a1677f495863c8",
+    "transfer_client.py": "639dfd54fe2fb83bb49973deed123c00696d03a577dd3f6cec1c1f7ae72b130f",
+    "transfer_gate.py": "87c225d0390804ee2844cdab7b16d92a508e1118395910fede6aee8c7346c487",
+    "transfer_koreksi_web.py": "c12e0897ce86735d2a204351575c4c59eb536ee4ef8318341efa2fa9152ea0a5",
+    "transfer_web.py": "bdf0270367be301789bf75f16c639510ecce276ee7e053fd8772be4dfb9c12b1",
+    "utang_pemasok.py": "93581542c5d49822a43e1d2a5df369867fc9c0bb1f759b8f59cf45d14801edd9",
+    "verify_pilot.py": "0a9af28f20593c309465953bbd8ecc8ed85ee74669e4f7bf9f6958e9f87c5633",
+    "web.py": "d3a7ad5ae094899f04bea019415b8ab9378aa65bda5c707f0ad1f2cf529893ed"
+  },
+  "SQL_SHA256": "7532e091a8d9d538182e9a7dec02134aa461b39b62885a465d10bc8403cc2988",
+  "catalog": "e562bb36d08fc53561b9a386b96b184f3292d28edb23641621976b8f2d17eede",
+  "renderer_sha256": "d7fd0488b33d7ca3b818279cc5b3b45e47b7e0e3015933622371f86f09c1e56d",
+  "targeted_local": {
+    "methods": 116,
+    "files": 12,
+    "log": "/private/tmp/lajur-payment27-targeted-final1.log"
+  },
+  "full_ci": "NOT RUN",
+  "preflight": "PASS_ROLLBACK_ONLY",
+  "runtime_pg": "PASS",
+  "browser": "PASS_SCOPED",
+  "release": "LIVE_BETA_ACCOUNTING",
+  "limits": [
+    "One invoice/account per receipt",
+    "No overpay/advance/FX/receipt edit or newVAT/HPP",
+    "Invoice correction/deletion blocked after any payment history",
+    "Cancel mirrors original date; not a refund"
+  ],
+  "tested_code_commit": "aff96e66e8f885c22b46c77ba265a660a3aafcf2",
+  "source_reviews": "ACCEPT_SCOPED",
+  "PG_QA": {
+    "status": "PASS_TARGETED_POSTGRES27_AND_RESTORE",
+    "phase_case_record_counts": {
+      "qa27-installer.json": 6,
+      "qa27-core.json": 24,
+      "qa27-edges.json": 16,
+      "qa27-pagination.json": 3,
+      "qa27-negatives.json": 20,
+      "qa27-races.json": 8,
+      "qa27-restore.json": 0
+    },
+    "actual_overlapping_races": 7,
+    "deferred_owner_faults": 6,
+    "restore": {
+      "tables": 71,
+      "sequences": 3,
+      "dump_sha256": "5cfb4bbf2fe9d863fe522ca26c21f0f8c0698b1ff81cc764c297aac0f64bc672",
+      "dump_bytes": 1154595,
+      "cutoff_reports": 12,
+      "known_replays": 5,
+      "quarantined": true,
+      "role_query_method": "SET SESSION AUTHORIZATION on one verified TLS administrative fixture connection; tenant CONNECT denied throughout"
+    },
+    "core_oracle": "65000-20000-15000+20000-50000+15000=15000 remainder",
+    "mass_invoices": 105,
+    "mass_full_payments": 60,
+    "history_receipts": 105,
+    "old_metadata_changes_only": [
+      "('function', '_snapshot_balik_pembelian26(p_id uuid, p_asal uuid, p_ref text, p_sebelum bigint)')"
+    ],
+    "old_ACL_preserved": true,
+    "technical_sequence_gaps_preserved": {
+      "qa27-negatives.json/amount": {
+        "audit_draf_id_seq": [
+          [
+            796,
+            true
+          ],
+          [
+            797,
+            true
+          ]
+        ]
+      },
+      "qa27-negatives.json/payload": {
+        "audit_draf_id_seq": [
+          [
+            797,
+            true
+          ],
+          [
+            798,
+            true
+          ]
+        ]
+      },
+      "qa27-negatives.json/snapshot": {
+        "audit_draf_id_seq": [
+          [
+            798,
+            true
+          ],
+          [
+            799,
+            true
+          ]
+        ]
+      },
+      "qa27-negatives.json/timestamp": {
+        "audit_draf_id_seq": [
+          [
+            799,
+            true
+          ],
+          [
+            800,
+            true
+          ]
+        ]
+      },
+      "qa27-negatives.json/balanced_wrong_cash": {
+        "audit_draf_id_seq": [
+          [
+            800,
+            true
+          ],
+          [
+            801,
+            true
+          ]
+        ]
+      },
+      "qa27-negatives.json/cancel_source": {
+        "audit_draf_id_seq": [
+          [
+            803,
+            true
+          ],
+          [
+            804,
+            true
+          ]
+        ]
+      }
+    },
+    "observations": [
+      "AP page1 lookup harness failed; continued only unfinished reading across pages, no financial replay. Raw observation retained.",
+      "Preheld DOC rejected22023 from existing guard; harness initially expected25001. Source guard inspected and observed rejection recorded without repeat.",
+      "Restore tenant network login correctly deniedCONNECT. No dump/restore repeated; remaining role ACL/RLS queries/replays ran via SET SESSION AUTHORIZATION on one administrative TLS fixture connection, restore database quarantined throughout those queries.",
+      "Setup Docker cp could not target tmpfs. Certificates streamed to same fresh container after absence verified; no reset or old-lab mutation."
+    ],
+    "limits": [
+      "Targeted PostgreSQL/public-writer QA only; not full CI, browser QA, hostedBeta or deployment.",
+      "Restore role queries are not direct network logins of tenant roles; deniedCONNECT was preserved.",
+      "Original synthetic25 dataset was cloned from existing fixture artifact; registry26/27 applied fresh in this lab. No real data/production archives."
+    ],
+    "lease": "RETURNED_TO_ROOT_READ_ONLY_NO_WRITER",
+    "receipt_sha256": "b45b984daef92c95fe2f1314083a5e4d8bfdad9eafe098394550d14fcf39d09c",
+    "local_path": "/private/tmp/lajur-purchase27-qa-pg-dqx6rkqe/postQA27-envelope.json"
+  },
+  "browser_QA": {
+    "status": "PASS_SCOPED_BROWSER_QA27_WITH_HARNESS_LIMITS",
+    "case_count": 42,
+    "receipt_count": 7,
+    "core_final": {
+      "invoice": "100e1bc6-6a71-41f2-ab1a-63f0970804bc",
+      "paid_minor": 5000000,
+      "remaining_minor": 1500000,
+      "stockA_quantity": "2",
+      "stockA_value": 2000000,
+      "stockB_quantity": "3",
+      "stockB_value": 4500000,
+      "payment_events": 5
+    },
+    "large_fixture": {
+      "invoice": "4c2dc5d8-4107-426a-8249-e5c91a5b3116",
+      "total_minor": 99999999999999,
+      "product": "6a260a82-01ae-5729-87a9-0bcf6d15f33c",
+      "cash": "1109",
+      "payment_POST": 0,
+      "core_remaining": 1500000,
+      "scope": "separate QA fixture invoice retained; not Beta"
+    },
+    "limitations": [
+      "Fixture synthetic only; no hostedBeta/Kledo/realdata/fullCI/GitHub/deploy",
+      "Chromium nativeHTTPS/SPKI pin with loopback-only fixture; not physicalphone or Safari/WebKit",
+      "BFCache simulated persisted event; doubleclick native component prevented network, not doublePOST",
+      "Known-receipt native retry uses forced knownNone/store503 precondition on confirmed A20; sameactor CSRF renewed; not truepacketloss",
+      "No large payment Saved; separate largeinvoice retained with oneSKU; bank1109 newfixturemaster; core65/15 case separate",
+      "No role-fullmatrix or fullWCAG audit; actorBstatus absence and csrf/company guards scoped"
+    ],
+    "cleanup": {
+      "status": "PASS_QUARANTINED",
+      "port": 15478,
+      "cid": "dfc8bb4ba9818dce59cb09a7cedc00f94f663907a56c26f6ddfe9cd8060ec1fe",
+      "allow_connections": false,
+      "identity_A_B_CONNECT": [
+        false,
+        false,
+        false
+      ],
+      "other_clients": 0,
+      "ownedChrome": 0,
+      "ownedRunners": 0,
+      "container_and_data_retained": true,
+      "old_labs_untouched": true
+    },
+    "all_five_payment_journals_exact_oracle": "PASS",
+    "matrix_sha256": "0ea4bade755eda2b26cb9020d3a05ac6ab89ca143e0d9ce40921304f71c55d83",
+    "local_path": "/private/tmp/lajur-purchase27-qa-browser-k6n3ii6z/qa-browser27-final/matrix.json"
+  },
+  "reviews": {
+    "accounting": "accounting_purchase_payment27 ACCEPT",
+    "PostgreSQL": "postgres_purchase_payment27 ACCEPT",
+    "backend": "backend_purchase27 ACCEPT",
+    "frontend": "frontend_purchase27 ACCEPT",
+    "architecture": "architecture_purchase27 ACCEPT",
+    "AppSec": "appsec_purchase27 ACCEPT",
+    "visual": "ui_purchase_payment27 FINAL ACCEPT1366/800/390",
+    "UX": "ux_purchase_payment27 FINAL ACCEPT scoped",
+    "QA_PG": "qa_pg_purchase27 PASS",
+    "QA_browser": "qa_hosted_pr30_resume PASS",
+    "SRE": "sre_purchase_payment27 ACCEPT scoped release receipts/source seals; terminal platform readback by root",
+    "owner": "root: coordination, sole implementation and deployment"
+  },
+  "P3_nonblocking": [
+    "Spacing/banner order and Catat-pembayaran intro on Hapus",
+    "Combined technical validation copy; no source change after freeze for cosmetics"
+  ],
+  "release_plan": {
+    "before": {
+      "schema": "0026",
+      "tables": 70,
+      "modules": 23,
+      "sequences": 3
+    },
+    "after": {
+      "schema": "0027",
+      "tables": 71,
+      "modules": 24,
+      "sequences": 3
+    },
+    "recovery": "reader27/payment0 or fix-forward; no reader26/restore26 over newactivity",
+    "operator": "/private/tmp/lajur-release-payment27",
+    "remote_targeted": "SUCCESS46278636133",
+    "full_ci": "NOT RUN",
+    "hosted_QA": "PASS_SCOPED_HOSTED_UI_QA27"
+  },
+  "release_verified": {
+    "status": "PASS_RELEASE_VERIFIED",
+    "application_commit": "14fb6c6012109af688e5524b497d8d30a209cb86",
+    "deployment": "e82815c0-c423-45ec-ace2-917a6e3d78df",
+    "schema": "0027",
+    "targeted_run": "46278636133",
+    "targeted_status": "SUCCESS",
+    "full_ci": "NOT RUN",
+    "stage_reader_patch": "64f557b3-3687-4a0e-a565-da733346af0a",
+    "stage_activation_patch": "29598736-8c83-4e21-a4dc-b9308f79d860",
+    "official_both_committed": true,
+    "staged_remaining": null,
+    "reader_old_removed": true,
+    "backup": {
+      "status": "PASS",
+      "label": "pre26-frozen",
+      "sha256": "ff651a2673b364757f0a90dc0b69faa410d6e9c370b3c9bdf0b310e52ca82bfd",
+      "bytes": 1479035,
+      "tables": 70,
+      "sequences": 3,
+      "restore_database": "lajur_restore_payment27",
+      "scope": "same-cluster isolated restore; all table hashes including role OIDs, sequence last_value/is_called, functions/triggers/policies/RLS/owners/ACL identical; restore DB quarantined; source unchanged; dump remains internal"
+    },
+    "migration_sequence": {
+      "status": "VERIFIED_SCHEMA27",
+      "completed": [
+        "freeze",
+        "backup",
+        "before",
+        "migrate",
+        "after"
+      ],
+      "cleanup": "UNFROZEN",
+      "phase": "after"
+    },
+    "db_meta": {
+      "marker": "7532e091a8d9d538182e9a7dec02134aa461b39b62885a465d10bc8403cc2988",
+      "tables": 71,
+      "modules": 24,
+      "sequences": 3,
+      "db_settings": [],
+      "restore_quarantined": true,
+      "status": "PASS"
+    },
+    "runtime": {
+      "status": "PASS",
+      "scope": {
+        "RAILWAY_PROJECT_ID": "5518c07b-e1c9-4876-ae5c-89ac304ca476",
+        "RAILWAY_ENVIRONMENT_ID": "d88245f4-e0cc-4040-83ea-4ea6406ff50b",
+        "RAILWAY_SERVICE_ID": "f5691230-a590-4b31-aa3a-374a4d10633c",
+        "RAILWAY_DEPLOYMENT_ID": "e82815c0-c423-45ec-ace2-917a6e3d78df",
+        "RAILWAY_GIT_COMMIT_SHA": "14fb6c6012109af688e5524b497d8d30a209cb86",
+        "LAJUR_PERSEDIAAN_ENABLED": "1",
+        "LAJUR_SALDO_AWAL_ENABLED": "1",
+        "LAJUR_TRANSFER_STOK_ENABLED": "1",
+        "LAJUR_PEMBELIAN_BARANG_ENABLED": "1",
+        "LAJUR_PEMBAYARAN_PEMBELIAN_ENABLED": "1",
+        "LAJUR_HAPUS_FAKTUR_ENABLED": "1",
+        "LAJUR_KOREKSI_FAKTUR_ENABLED": "1",
+        "LAJUR_KOREKSI_PENERIMAAN_ENABLED": "1",
+        "LAJUR_HAPUS_BIAYA_ENABLED": "1",
+        "LAJUR_DOKUMEN_BIAYA_ENABLED": "1",
+        "LAJUR_FAKTUR_JASA_ENABLED": "1",
+        "LAJUR_PPN_FAKTUR_JASA_ENABLED": "1",
+        "LAJUR_PAJAK_ENABLED": "1",
+        "LAJUR_POSTING_ENABLED": "1",
+        "LAJUR_KONTAK_ENABLED": "1",
+        "LAJUR_PRODUK_ENABLED": "1",
+        "LAJUR_KOREKSI_DOKUMEN_ENABLED": "1",
+        "LAJUR_KOREKSI_ITEM_ENABLED": "1",
+        "LAJUR_BIAYA_TERUTANG_ENABLED": "1"
+      },
+      "reader_sha256": "05cf9fe3f979a37566684674f271b9f592f882532d5470578146dfa3e55156c5",
+      "python_files": 80,
+      "health": 200,
+      "commit": "14fb6c6012109af688e5524b497d8d30a209cb86",
+      "payment": "1",
+      "deployment": "e82815c0-c423-45ec-ace2-917a6e3d78df"
+    },
+    "https_count": 46,
+    "hosted_QA": {
+      "status": "PASS_SCOPED_HOSTED_UI_QA27",
+      "receipt_sha256": "a320905d757c4022153e11cb8b30246c803b8a8dee8155ceef0e8eaa7e9d25bf",
+      "case_count": 14,
+      "final_state": {
+        "invoice": "active QA65, paid0, remaining65, Belum dibayar",
+        "payment": "Dihapus, original and reversal retained",
+        "stock": "A2kg/Rp65000; B0",
+        "cash_net": "baseline0 restored",
+        "other_documents": "not changed"
+      },
+      "limitations": [
+        "Desktop Chrome plus390x844 viewport emulation, not physical phone or Safari/all roles",
+        "Official screenshots emitted as tool images; no screenshot filesystem path captured",
+        "Network POST count and DB row counts not inspected; results based on ordinary app UI and journals",
+        "No backend SQL/HTTP bypass, credentials read, realdata change, Kledo operation, fullCI, push or deploy",
+        "QA30 and previously denied documents not modified; only reused synthetic masters",
+        "Invoice65 deliberately retained because historyguard; this is not stock/AP cleanup to zero"
+      ]
+    },
+    "receipt_sha256": {
+      "initial-inspect.json": "d8b0446279c10a818eb71dcb8f7189221a9782a266944f38fde75ed21d70c6da",
+      "release-gates.json": "f1daafbd1af513968185ce58c5437aaef3604fe439638416c1db040143d60995",
+      "reader27-platform-drained.json": "59e7c6db1cd6f8d8621c142e39be23bd7f7458745aa3fae8b0659ff735c6a365",
+      "db-platform-pre27.json": "28598562a9084f2e4170a5234fb59e2e6382c0a3aa72f604207f2792d184359b",
+      "web-runtime-pre27.json": "64f5fc56783ce367c07744ece9bd3421d11dd913f987e13063ffc1b483504603",
+      "backup26-restore-verified.json": "1396c1388aa702e20d1e414fe9a73bce438fb831d53bc2ec6b8e1d7d092b5278",
+      "frozen-source-check.json": "acb6323d9bd9f5ca7696c382d5bedbce9d18189c20118475dbca568d9c09c481",
+      "0027-receipt.json": "c6f28b8ff74b28b11427799dab7f7d95a37554a2e72296c776ef89f941e88a93",
+      "post27-verification.json": "98fa0e2c4d2c083e30f2d91abeda25ee833ef2c7df14d7bf7ee4cc6ad0d7a61d",
+      "migration-sequence-state.json": "e15733a2f8e3b7f10a856d42fa2fb436190108d7235735802e95d19434430a89",
+      "web-runtime-final.json": "3ede28a95acf3d91b36b824bb69a3d1ad764775226187c51ce07fe971547519a",
+      "https-signedout-final.json": "98988889bd432058a0ffb201da8ffbe9c15637ba518763f8aebfa3c0dc7aa6f7",
+      "final-db-meta.json": "e3d0f6cee04c43562fbfb82635e4f3da530916cbd9ee2e60ee79acf46ccad24e"
+    }
+  },
+  "hosted_QA": {
+    "status": "PASS_SCOPED_HOSTED_UI_QA27",
+    "owner": "/root/qa_hosted_pr30_resume",
+    "environment": "Lajur Beta accounting, Perusahaan Contoh A, Data contoh",
+    "version_binding": {
+      "application_commit": "14fb6c6012109af688e5524b497d8d30a209cb86",
+      "deployment": "e82815c0-c423-45ec-ace2-917a6e3d78df",
+      "schema": "0027",
+      "source": "root verified runtime before QA; browser independently verified company and actual flow"
+    },
+    "entry_point": "Official CUA Chrome existing authenticated session, separate temporary QA tab643112759",
+    "invoice": {
+      "number": "PB-2026-2",
+      "id": "9b148881-9bb8-4b96-8ad2-6f69f316198f",
+      "vendor_reference": "QA-PR31-20261129-PAY-01",
+      "amount_minor": 6500000,
+      "item": "QA-PR30-A, 2kg, total Rp65000",
+      "reused_master_only": true,
+      "retained": true,
+      "reason_retained": "Any payment history blocks invoice Ubah/Hapus; no attempt to delete invoice"
+    },
+    "payment": {
+      "id": "0e5f9312-ecb7-458c-aacf-ac72c11bb7c2",
+      "amount_minor": 2000000,
+      "cash_account": "1110",
+      "journal": "Dr2100 2000000sen / Cr1110 2000000sen",
+      "final_status": "Dihapus"
+    },
+    "reversal": {
+      "id": "f7c682f6-5ca2-46cb-9fd2-c457e42b98f5",
+      "journal": "Dr1110 2000000sen / Cr2100 2000000sen",
+      "reason": "QA PR31: hapus hanya pembayaran uji Rp20000; invoice tetap"
+    },
+    "cases": [
+      {
+        "case": "authenticated company Data contoh",
+        "status": "PASS"
+      },
+      {
+        "case": "new invoice65 preview stock0->2kg andAP+65; one Save click leads new invoice",
+        "status": "PASS"
+      },
+      {
+        "case": "payment20 preview65->45 then Batal",
+        "status": "PASS",
+        "evidence": "detail still paid0/remaining65/Belum ada pembayaran"
+      },
+      {
+        "case": "partial20 Save actual",
+        "status": "PASS",
+        "evidence": "paid20/remaining45/Dibayar sebagian; one history receipt observed"
+      },
+      {
+        "case": "payment journal",
+        "status": "PASS",
+        "evidence": "Dr2100/Cr1110 each2000000sen"
+      },
+      {
+        "case": "AP after partial",
+        "status": "PASS",
+        "evidence": "total45/GL45/pembantu45/difference0"
+      },
+      {
+        "case": "stock after partial",
+        "status": "PASS",
+        "evidence": "A2kg65/B0, inventoryGL65/difference0"
+      },
+      {
+        "case": "delete only newly created payment after impact45->65",
+        "status": "PASS",
+        "evidence": "same invoice paid0/remaining65; history receipt Dihapus and journal links retained"
+      },
+      {
+        "case": "reversal journal",
+        "status": "PASS",
+        "evidence": "Dr1110/Cr2100 each2000000sen"
+      },
+      {
+        "case": "cash net baseline restored",
+        "status": "PASS",
+        "evidence": "1110 debit=credit20000000sen before; debit=credit22000000sen after; net0 unchanged"
+      },
+      {
+        "case": "390x844 detail/history/summary readable",
+        "status": "PASS",
+        "evidence": "body390; summary and history312 client/scroll width, no card overflow"
+      },
+      {
+        "case": "390 payment1 preview only then Batal",
+        "status": "PASS",
+        "evidence": "impact65->64999; body390/impact312 width=scroll; no Save clicked"
+      },
+      {
+        "case": "final AP and stock",
+        "status": "PASS",
+        "evidence": "AP65/GL65/pembantu65 diff0; A2kg65/B0, stockGL65 diff0"
+      },
+      {
+        "case": "invoice history guard",
+        "status": "PASS",
+        "evidence": "Ubah/Hapus invoice absent with explicit reason; no attempt made"
+      }
+    ],
+    "links": {
+      "invoice": "https://lajur-beta-lajur-pg187-build-qa.up.railway.app/pembelian/tagihan/9b148881-9bb8-4b96-8ad2-6f69f316198f",
+      "payment_journal": "https://lajur-beta-lajur-pg187-build-qa.up.railway.app/jurnal/0e5f9312-ecb7-458c-aacf-ac72c11bb7c2",
+      "reversal_journal": "https://lajur-beta-lajur-pg187-build-qa.up.railway.app/jurnal/f7c682f6-5ca2-46cb-9fd2-c457e42b98f5"
+    },
+    "final_state": {
+      "invoice": "active QA65, paid0, remaining65, Belum dibayar",
+      "payment": "Dihapus, original and reversal retained",
+      "stock": "A2kg/Rp65000; B0",
+      "cash_net": "baseline0 restored",
+      "other_documents": "not changed"
+    },
+    "cleanup": {
+      "temporary_tab643112759": "closed",
+      "viewport": "reset",
+      "user_tabs": "untouched"
+    },
+    "limitations": [
+      "Desktop Chrome plus390x844 viewport emulation, not physical phone or Safari/all roles",
+      "Official screenshots emitted as tool images; no screenshot filesystem path captured",
+      "Network POST count and DB row counts not inspected; results based on ordinary app UI and journals",
+      "No backend SQL/HTTP bypass, credentials read, realdata change, Kledo operation, fullCI, push or deploy",
+      "QA30 and previously denied documents not modified; only reused synthetic masters",
+      "Invoice65 deliberately retained because historyguard; this is not stock/AP cleanup to zero"
+    ],
+    "receipt_sha256": "a320905d757c4022153e11cb8b30246c803b8a8dee8155ceef0e8eaa7e9d25bf"
+  }
+}

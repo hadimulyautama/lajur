@@ -5,8 +5,8 @@ from migrasi_saldo_awal import _check
 VERSION='0026_pembelian_barang'
 
 
-def constants():
-    tree=ast.parse((ROOT/'app/pembelian_gate.py').read_text())
+def constants(name='pembelian_gate.py'):
+    tree=ast.parse((ROOT/'app'/name).read_text())
     return {n.targets[0].id:ast.literal_eval(n.value) for n in tree.body if isinstance(n,ast.Assign) and isinstance(n.targets[0],ast.Name) and n.targets[0].id in ('FOOTPRINT','CATALOG','EXPECTED','ROLES')}
 
 

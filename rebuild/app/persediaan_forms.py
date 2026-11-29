@@ -15,14 +15,18 @@ def cancel_control(url,*,uncertain=False,deleting=False):
     return '<a data-stock-cancel href="'+text(url)+'"'+(' data-cancel-delete' if deleting else '')+'>Batal</a><noscript><p>Setelah menekan Simpan, meninggalkan halaman tidak membatalkan penyimpanan. Periksa riwayat sebelum mencoba lagi.</p></noscript>'
 
 
+def check_response_context(request,active):
+    if active:
+        if web._session(request)[:2]!=active[:2]:raise HTTPException(409,'Perusahaan telah berubah. Buka kembali halaman untuk melanjutkan.')
+        with web._principal(active,read_snapshot=True):pass
+        if web._session(request)[:2]!=active[:2]:raise HTTPException(409,'Perusahaan telah berubah. Buka kembali halaman untuk melanjutkan.')
+
 def checked_json(request,active,result,status_code=200):
     # A lookup may finish after another tab switches company or revokes access.
     # Recheck before publishing data, including errors that carry a document link.
     if active:
         try:
-            if web._session(request)[:2]!=active[:2]:raise HTTPException(409,'Perusahaan telah berubah. Buka kembali halaman untuk melanjutkan.')
-            with web._principal(active,read_snapshot=True):pass
-            if web._session(request)[:2]!=active[:2]:raise HTTPException(409,'Perusahaan telah berubah. Buka kembali halaman untuk melanjutkan.')
+            check_response_context(request,active)
         except psycopg.Error:
             return JSONResponse(dict(error='Akses belum dapat diperiksa. Isian tetap; buka kembali halaman sebelum melanjutkan.'),status_code=503,headers={'Cache-Control':'no-store'})
     return JSONResponse(result,status_code=status_code,headers={'Cache-Control':'no-store'})
@@ -41,11 +45,21 @@ def picker(name,label,kind,data,value='',*,loading=False):
         '<noscript><p>Pencarian langsung memerlukan JavaScript. Pilihan yang sudah dimuat tetap dapat dipakai; Batal tidak menyimpan.</p></noscript></details></div>')
 
 
-def response_page(title,body,active,status_code=200):
+def access_unavailable():
+    return HTMLResponse('<!doctype html><html lang="id"><meta name="viewport" content="width=device-width,initial-scale=1"><main><h1>Akses belum dapat diperiksa</h1><p>Buka kembali halaman sebelum melanjutkan. Periksa riwayat sebelum mencoba menyimpan lagi.</p></main></html>',status_code=503,headers={'Cache-Control':'no-store','X-Content-Type-Options':'nosniff'})
+
+
+def response_page(title,body,active,status_code=200,*,request=None):
+    if request is not None:
+        try:check_response_context(request,active)
+        except psycopg.Error:
+            return access_unavailable()
+
     try:
         if not active:raise psycopg.OperationalError('identity unavailable')
         response=web._page(title,body,active)
     except (psycopg.OperationalError,psycopg.InterfaceError):
+        if request is not None:return access_unavailable()
         response=HTMLResponse('<!doctype html><html lang="id"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>'+text(title)+' · Lajur</title></head><body><main><h1>'+text(title)+'</h1>'+body+'</main></body></html>')
     response.status_code=status_code;response.headers['Cache-Control']='no-store';response.headers['X-Content-Type-Options']='nosniff';response.headers['Referrer-Policy']='same-origin'
     return response

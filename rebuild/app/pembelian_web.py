@@ -14,7 +14,7 @@ from .tampilan_tanggal import tanggal_tampil,waktu_tampil
 router=APIRouter();BASE='/pembelian/tagihan'
 STYLE=INVENTORY_STYLES+STYLES+'<style>.purchase-fields{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px}.purchase-fields>*{min-width:0;overflow-wrap:anywhere}.purchase-actions{display:flex;gap:12px;flex-wrap:wrap;align-items:center;margin:16px 0}.purchase-actions a{min-height:44px;display:inline-flex;align-items:center}.purchase-summary{padding:16px;border:1px solid #b4ccbb;border-radius:10px;overflow-wrap:anywhere}.purchase-detail dl{display:grid;grid-template-columns:minmax(120px,1fr) minmax(0,3fr);gap:8px 16px}.purchase-detail dd{margin:0;overflow-wrap:anywhere}.purchase-detail dt{font-weight:650}.purchase-report table{min-width:720px}.purchase-detail table{min-width:720px}.purchase-detail table td:last-child{white-space:nowrap;font-variant-numeric:tabular-nums}.purchase-detail table td:nth-child(2){white-space:nowrap}@media(max-width:1050px){.stock-form .item-grid{grid-template-columns:minmax(0,1fr)}}@media(max-width:760px){.purchase-fields{grid-template-columns:minmax(0,1fr)}.purchase-detail dl{grid-template-columns:minmax(0,1fr);gap:4px}.purchase-detail dd{margin-bottom:12px}}</style>'
 NOTICE='Untuk tagihan tanpa PPN. Tagihan ber-PPN belum didukung pada tahap ini.'
-LIMITS='Tahap ini untuk barang milik perusahaan yang diterima dan ditagih bersamaan, seluruhnya Bayar Nanti. Pembayaran, penerimaan/tagihan terpisah, ongkir, diskon header, valuta asing dan retur belum tersedia.'
+LIMITS='Tahap ini untuk barang milik perusahaan yang diterima dan ditagih bersamaan, seluruhnya Bayar Nanti. Pembayaran dicatat dari detail setelah alurnya aktif. Penerimaan/tagihan terpisah, ongkir, diskon header, valuta asing dan retur belum tersedia.'
 
 
 def header(tab='tagihan'):
@@ -108,7 +108,7 @@ def editor(ident,values,options=None,original=None,*,mode='baru',loading=False,e
     action=BASE+'/simpan/'+mode+'/'+str(ident)
     return (STYLE+'<div class="inventory stock-form"><section class="panel">'+alert+'<p class="notice">'+NOTICE+'</p><p>'+LIMITS+'</p>'+paused
         +'<form method="post" action="'+action+'" data-mode="'+mode+'" data-loading="'+('1' if loading else '0')+'" data-uncertain="'+('1' if uncertain else '0')+'" data-writable="'+('1' if gate.writable() else '0')+'">'+ids
-        +'<script type="application/json" data-choices>'+json_data({k:v.get('items',[]) for k,v in options.items()})+'</script><fieldset'+(' disabled' if loading or uncertain else '')+'><h2>'+('Hapus pembelian' if deleting else 'Informasi pembelian')+'</h2><p><strong>Pembayaran: Bayar Nanti</strong> · Rekening pembayaran dipilih ketika alur pembayaran tersedia.</p>'+controls+parts
+        +'<script type="application/json" data-choices>'+json_data({k:v.get('items',[]) for k,v in options.items()})+'</script><fieldset'+(' disabled' if loading or uncertain else '')+'><h2>'+('Hapus pembelian' if deleting else 'Informasi pembelian')+'</h2><p><strong>Pembayaran: Bayar Nanti</strong> · Rekening dipilih pada Catat pembayaran dari detail tagihan.</p>'+controls+parts
         +'<section class="impact" data-impact aria-live="polite">'+impact(snap,mode)+'</section><noscript><p>Hitung dampak hanya membaca data; Simpan akan membukukan. Pencarian dan penambahan baris memerlukan JavaScript.</p></noscript><div class="actions"><button type="submit" class="secondary" name="aksi" value="hitung" data-preview formnovalidate>Hitung dampak</button><button type="submit" data-save'+('' if enabled else ' disabled')+'>'+('Hapus pembelian' if deleting else 'Simpan koreksi' if fixed else 'Simpan Pembelian')+'</button>'+cancel_control(cancel,uncertain=uncertain,deleting=deleting)+'</div></fieldset>'+recovery+'</form>'+SCRIPT+'</section></div>')
 
 
@@ -131,6 +131,7 @@ def home(request:Request):
 
 @router.get(BASE)
 def listing(request:Request,page:int=1):
+    from . import pembelian_bayar as payments,pembelian_bayar_gate as payment_gate
     active=session_for(request)
     if not 1<=page<=100000:raise HTTPException(422,'Halaman tidak valid.')
     scaffold='<div class="inventory purchase-report"><section class="panel">'+table('Tagihan Pembelian',('Dokumen / tanggal','Pemasok / faktur','Gudang','Nilai / status'),'')+'</section></div>'
@@ -138,11 +139,14 @@ def listing(request:Request,page:int=1):
     def load():
         with web._principal(active,read_snapshot=True) as conn:
             if not available(conn):return waiting()
-            records=conn.execute('''SELECT h.id,h.nomor,h.versi,h.tanggal,h.nomor_faktur,h.snapshot->'pemasok'->>'nama',h.snapshot->'gudang'->>'nama',h.total,
-              CASE WHEN EXISTS(SELECT FROM lajur.koreksi_pembelian_barang_stok k WHERE(k.perusahaan_id,k.asal_id)=(h.perusahaan_id,h.id)) THEN 'Dikoreksi'
-              WHEN EXISTS(SELECT FROM lajur.pembelian_barang_stok z WHERE(z.perusahaan_id,z.asal_id)=(h.perusahaan_id,h.id)) THEN 'Dihapus' ELSE 'Belum dibayar' END
-              FROM lajur.pembelian_barang_stok h WHERE h.jenis='masuk' ORDER BY h.tanggal DESC,h.ordinal DESC LIMIT 51 OFFSET %s''',((page-1)*50,)).fetchall()
-        rows=''.join('<tr><td><a href="'+BASE+'/'+str(i)+'">'+text(n)+' · v'+str(v)+'</a><small>'+tanggal_tampil(d)+'</small></td><td>'+text(supplier)+'<small>'+text(vendor)+'</small></td><td>'+text(wh)+'</td><td>'+domain.money(total)+'<small>'+status+'</small></td></tr>' for i,n,v,d,vendor,supplier,wh,total,status in records[:50])
+            paid=payments.PAID_SQL if payment_gate.installed(conn) else '0::numeric'
+            records=conn.execute("""SELECT h.id,h.nomor,h.versi,h.tanggal,h.nomor_faktur,h.snapshot->'pemasok'->>'nama',h.snapshot->'gudang'->>'nama',h.total,
+             CASE WHEN EXISTS(SELECT FROM lajur.koreksi_pembelian_barang_stok k WHERE(k.perusahaan_id,k.asal_id)=(h.perusahaan_id,h.id)) THEN 'Dikoreksi'
+             WHEN EXISTS(SELECT FROM lajur.pembelian_barang_stok z WHERE(z.perusahaan_id,z.asal_id)=(h.perusahaan_id,h.id)) THEN 'Dihapus'
+             WHEN pay.paid=h.total THEN 'Lunas' WHEN pay.paid>0 THEN 'Dibayar sebagian' ELSE 'Belum dibayar' END,pay.paid
+             FROM lajur.pembelian_barang_stok h CROSS JOIN LATERAL(SELECT """+paid+""" AS paid)pay WHERE h.jenis='masuk'
+             ORDER BY h.tanggal DESC,h.ordinal DESC LIMIT 51 OFFSET %s""",((page-1)*50,)).fetchall()
+        rows=''.join('<tr><td><a href="'+BASE+'/'+str(i)+'">'+text(n)+' · v'+str(v)+'</a><small>'+tanggal_tampil(d)+'</small></td><td>'+text(supplier)+'<small>'+text(vendor)+'</small></td><td>'+text(wh)+'</td><td>'+domain.money(total)+'<small>'+status+'</small>'+('<small>Sisa '+domain.money(total-paid)+'</small>' if status not in ('Dikoreksi','Dihapus') else '')+'</td></tr>' for i,n,v,d,vendor,supplier,wh,total,status,paid in records[:50])
         if not rows:rows='<tr><td colspan="4">Belum ada pembelian. Siapkan pemasok, gudang dan Barang Persediaan, lalu Tambah Pembelian.</td></tr>'
         return '<div class="inventory purchase-report"><section class="panel"><p>'+NOTICE+'</p>'+table('Tagihan Pembelian',('Dokumen / tanggal','Pemasok / faktur','Gudang','Nilai / status'),rows)+navigate(BASE,page,len(records)>50,{})+'</section></div>'
     return web._stream_page('Tagihan Pembelian',active,request,load,scaffold,fixed=fixed)
@@ -272,7 +276,8 @@ def save(request:Request,mode:str,ident:UUID,data=Depends(browser_form)):
 
 
 @router.get(BASE+'/{ident}')
-def detail(request:Request,ident:UUID):
+def detail(request:Request,ident:UUID,bayar_page:int=1):
+    if not 1<=bayar_page<=100000:raise HTTPException(422,'Halaman pembayaran tidak valid.')
     active=session_for(request)
     def load():
         with web._principal(active,read_snapshot=True) as conn:
@@ -291,10 +296,12 @@ def detail(request:Request,ident:UUID):
                     with conn.transaction():domain.preview_deletion(conn,uuid4(),dict(sumber=str(ident),referensi=''))
                 except (domain.IsianTidakValid,psycopg.Error) as exc:_,reason=problem(exc)
                 if not reason:actions+='<a href="'+BASE+'/'+str(ident)+'/ubah">Ubah</a><a href="'+BASE+'/'+str(ident)+'/hapus">Hapus</a>'
+            from .pembelian_bayar_tampilan import section as payment_section
+            payment_html=payment_section(conn,row,page=bayar_page)
             lineage=conn.execute('''SELECT asal_id,pembalik_id,pengganti_id,waktu FROM lajur.koreksi_pembelian_barang_stok WHERE %s IN(asal_id,pengganti_id) ORDER BY waktu,id''',(ident,)).fetchall()
         rows=''.join('<tr><td>'+text(i['sku'])+' · '+text(i['nama'])+'</td><td>'+text(domain.text_number(i['jumlah']))+' '+text(i['satuan'])+'<small>'+text(domain.text_number(i['jumlah_dasar']))+' '+text(i['dasar'])+'</small></td><td>'+text(i['akun_persediaan'])+' · '+text(i['nama_aset'])+'</td><td>'+domain.money(i['nilai'])+'</td></tr>' for i in s['item'])
         history=''.join('<p>'+waktu_tampil(at)+' · <a href="'+BASE+'/'+str(old)+'">Sumber</a> → <a href="'+BASE+'/'+str(inv)+'">Pembalik</a> → <a href="'+BASE+'/'+str(rep)+'">Pengganti</a></p>' for old,inv,rep,at in lineage)
-        return '<div class="inventory purchase-detail"><section class="panel"><h2>'+text(row['nomor'])+' · versi '+str(row['versi'])+'</h2><nav class="purchase-actions" aria-label="Tindakan pembelian">'+actions+'</nav>'+('<p class="notice">'+text(reason)+'</p>' if reason else '')+links+source_summary(row)+'<p>Status: '+('Dikoreksi · nilai versi ini merupakan histori; utangnya telah dibalik.' if row['pengganti'] else 'Dihapus · nilai versi ini merupakan histori; utangnya telah dibalik.' if row['pembalik'] else 'Belum dibayar.')+'</p><p>Pembayaran: Bayar Nanti. Pembayaran Pembelian Barang belum tersedia pada tahap ini. '+NOTICE+'</p><p>Referensi: '+text(row['referensi'] or '—')+'</p>'+table('Barang saat dicatat',('Barang','Jumlah input / dasar','Akun persediaan','Nilai neto total'),rows)+'<p><a href="/jurnal/'+str(row['jurnal'])+'">Buka jurnal</a></p><h2>Riwayat</h2>'+history+('<p><a href="'+BASE+'/'+str(row['pembalik'])+'">Buka pembalik</a></p>' if row['pembalik'] else '')+'<p>Dicatat '+waktu_tampil(row['waktu'])+'. Identitas dan nilai saat pencatatan dipertahankan.</p></section></div>'
+        return '<div class="inventory purchase-detail"><section class="panel"><h2>'+text(row['nomor'])+' · versi '+str(row['versi'])+'</h2><nav class="purchase-actions" aria-label="Tindakan pembelian">'+actions+'</nav>'+('<p class="notice">'+text(reason)+'</p>' if reason else '')+links+payment_html+source_summary(row)+'<p>'+NOTICE+'</p><p>Referensi: '+text(row['referensi'] or '—')+'</p>'+table('Barang saat dicatat',('Barang','Jumlah input / dasar','Akun persediaan','Nilai neto total'),rows)+'<p><a href="/jurnal/'+str(row['jurnal'])+'">Buka jurnal</a></p><h2>Riwayat</h2>'+history+('<p><a href="'+BASE+'/'+str(row['pembalik'])+'">Buka pembalik</a></p>' if row['pembalik'] else '')+'<p>Dicatat '+waktu_tampil(row['waktu'])+'. Identitas dan nilai saat pencatatan dipertahankan.</p></section></div>'
     return web._stream_page('Detail pembelian',active,request,load,'<section class="panel"><h2>Informasi pembelian</h2><p>Menyiapkan dokumen, tindakan dan riwayat…</p></section>',fixed=header())
 
 
@@ -316,5 +323,5 @@ def payable(request:Request,tanggal:str='',page:int=1):
         if not rows:rows='<tr><td colspan="4">Tidak ada utang terbuka sampai tanggal ini.</td></tr>'
         controls=''.join('<tr><td>'+text(code)+' · '+text(name)+'</td><td>'+domain.money(gl)+'</td><td>'+domain.money(sub)+'</td><td>'+domain.money(diff)+(' · Perlu diperiksa' if diff else ' · Sesuai')+'</td></tr>' for code,name,gl,sub,diff in result['control'])
         suppliers=''.join('<tr><td>'+text(name)+'</td><td>'+domain.money(balance)+'</td></tr>' for _,name,balance in result['suppliers'])
-        return '<div class="inventory purchase-report"><section class="panel"><h2>Utang sampai '+tanggal_tampil(cutoff)+'</h2><p>Total seluruh sumber: '+domain.money(result['total'])+'; lewat jatuh tempo '+domain.money(result['overdue'])+'; jatuh tempo belum ditentukan '+domain.money(result['undetermined'])+'.</p><p>Mencakup Biaya lama, Biaya multibaris dan Pembelian Barang. Total dihitung dari seluruh dokumen sebelum pembagian halaman.</p>'+table('Utang terbuka',('Dokumen','Pemasok','Jatuh tempo','Sisa / akun'),rows)+navigate('/pembelian/utang',page,len(result['rows'])>50,dict(tanggal=tanggal_tampil(cutoff)))+table('Saldo per pemasok',('Pemasok','Sisa'),suppliers)+table('Kontrol akun seluruh perusahaan',('Akun','GL','Pembantu','GL − pembantu'),controls)+'<p>Kontrol mencakup seluruh GL pada akun utang yang dikenal. Jurnal manual dan perbedaan tetap ditampilkan, tidak disesuaikan otomatis. Pembayaran Pembelian Barang belum didukung.</p></section></div>'
+        return '<div class="inventory purchase-report"><section class="panel"><h2>Utang sampai '+tanggal_tampil(cutoff)+'</h2><p>Total seluruh sumber: '+domain.money(result['total'])+'; lewat jatuh tempo '+domain.money(result['overdue'])+'; jatuh tempo belum ditentukan '+domain.money(result['undetermined'])+'.</p><p>Mencakup Biaya lama, Biaya multibaris dan Pembelian Barang. Total dihitung dari seluruh dokumen sebelum pembagian halaman.</p>'+table('Utang terbuka',('Dokumen','Pemasok','Jatuh tempo','Sisa / akun'),rows)+navigate('/pembelian/utang',page,len(result['rows'])>50,dict(tanggal=tanggal_tampil(cutoff)))+table('Saldo per pemasok',('Pemasok','Sisa'),suppliers)+table('Kontrol akun seluruh perusahaan',('Akun','GL','Pembantu','GL − pembantu'),controls)+'<p>Kontrol mencakup seluruh GL pada akun utang yang dikenal. Jurnal manual dan perbedaan tetap ditampilkan, tidak disesuaikan otomatis. Pembayaran sebagian/lunas dicatat dari detail tagihan ketika alurnya aktif; pembelian belum mendukung uang muka atau kelebihan bayar.</p></section></div>'
     return web._stream_page('Utang Pemasok',active,request,load,'<section class="panel">'+table('Utang terbuka',('Dokumen','Pemasok','Jatuh tempo','Sisa / akun'),'')+'</section>',fixed=header('utang')+filters())
