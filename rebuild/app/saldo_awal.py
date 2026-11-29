@@ -176,8 +176,8 @@ def reconciliation(conn,cutoff):
 def card(conn,cutoff,warehouse=None,product=None,page=1):
     # The caller holds one read-only RR snapshot for rows, balances and controls.
     physical=conn.execute("SELECT to_regclass('lajur.transfer_stok') IS NOT NULL").fetchone()==(True,)
-    order="tanggal,kelas_urutan,CASE WHEN kelas_urutan=0 THEN urutan_efektif::bigint ELSE ordinal_fisik END" if physical else 'tanggal,urutan_efektif'
-    listing="tanggal DESC,kelas_urutan DESC,CASE WHEN kelas_urutan=0 THEN urutan_efektif::bigint ELSE ordinal_fisik END DESC,produk_id,gudang_id" if physical else 'tanggal DESC,nomor DESC,urutan_efektif DESC,produk_id'
+    order="tanggal,kelas_urutan,CASE WHEN kelas_urutan=0 THEN urutan_efektif::bigint ELSE ordinal_fisik END,urutan_efektif" if physical else 'tanggal,urutan_efektif'
+    listing="tanggal DESC,kelas_urutan DESC,CASE WHEN kelas_urutan=0 THEN urutan_efektif::bigint ELSE ordinal_fisik END DESC,urutan_efektif DESC,produk_id,gudang_id" if physical else 'tanggal DESC,nomor DESC,urutan_efektif DESC,produk_id'
     link="CASE WHEN kelas_urutan=1 THEN akar_id ELSE dokumen_id END" if physical else 'dokumen_id'
     from . import pembelian_gate
     purchases=pembelian_gate.installed(conn)
@@ -201,6 +201,14 @@ def card(conn,cutoff,warehouse=None,product=None,page=1):
         mismatch+=conn.execute('''WITH s AS(SELECT jurnal_id,akun_persediaan akun,sum(perubahan_nilai)nilai FROM lajur.peristiwa_stok WHERE tanggal<=%s AND modul_fisik='pembelian' GROUP BY jurnal_id,akun_persediaan),
           g AS(SELECT jurnal_id,akun,sum(debit::numeric-kredit::numeric)nilai FROM lajur.baris_jurnal GROUP BY jurnal_id,akun)
           SELECT count(*) FROM s LEFT JOIN g USING(jurnal_id,akun) WHERE s.nilai IS DISTINCT FROM g.nilai''',(cutoff,)).fetchone()[0]
+    from . import konversi_gate
+    if konversi_gate.installed(conn):
+        mismatch+=conn.execute("""WITH expected AS(
+          SELECT h.id journal,i.akun_persediaan akun,sum(i.nilai::numeric*CASE WHEN i.jenis='bahan' THEN -1 ELSE 1 END)v
+          FROM lajur.konversi_produk h JOIN lajur.item_konversi_produk i ON(i.perusahaan_id,i.dokumen_id)=(h.perusahaan_id,h.id)
+          WHERE h.tanggal<=%s GROUP BY h.id,i.akun_persediaan),gl AS(
+          SELECT jurnal_id journal,akun,sum(debit::numeric-kredit::numeric)v FROM lajur.baris_jurnal GROUP BY jurnal_id,akun)
+          SELECT count(*) FROM expected LEFT JOIN gl USING(journal,akun) WHERE expected.v<>coalesce(gl.v,0)""",(cutoff,)).fetchone()[0]
     if physical:
         from .transfer import integrity
         mismatch+=integrity(conn,cutoff)

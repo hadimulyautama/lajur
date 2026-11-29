@@ -1,0 +1,261 @@
+"""STANDARD conversion routes. Include this router BEFORE manufaktur_web.router."""
+from uuid import UUID,uuid4
+import psycopg
+from fastapi import APIRouter,Depends,HTTPException,Request
+from fastapi.responses import RedirectResponse
+from . import konversi_produk as domain,konversi_tampilan as view,konversi_gate as gate,persediaan_gate,web
+from .produk_web import _browser_form,text,table,navigate
+from .persediaan_forms import checked_json,response_page
+from .tampilan_tanggal import tanggal_tampil
+router=APIRouter();BASE=domain.BASE;SETTINGS=domain.SETTINGS
+
+
+async def browser_form(request:Request):return await _browser_form(request,192)
+
+
+def session_for(request):
+    if not persediaan_gate.enabled():raise HTTPException(404,'Tidak tersedia.')
+    return web._session(request)
+
+
+def authorize(request,values):
+    active=session_for(request);web._csrf(request,active,values['csrf'])
+    try:company=UUID(values['company'])
+    except (ValueError,TypeError):raise HTTPException(422,'Identitas perusahaan tidak valid.') from None
+    web._check_company(active,company);return active
+
+
+def available(conn):
+    present=gate.installed(conn)
+    if present and not gate.ready(conn):raise HTTPException(503,'Data konversi belum siap. Tidak ada perubahan disimpan.')
+    return present
+
+
+def waiting():return '<section class="panel"><p>Konversi Produk sedang disiapkan. Produk manufaktur dan riwayat stok tetap tersedia.</p></section>'
+
+
+def problem(exc):
+    if isinstance(exc,domain.Invalid):return 422,str(exc)
+    if isinstance(exc,psycopg.errors.NoDataFound):return 404,'Data tidak tersedia di perusahaan ini atau hak telah berubah.'
+    if isinstance(exc,psycopg.errors.InvalidParameterValue):return 422,exc.diag.message_primary or 'Periksa isian konversi.'
+    if isinstance(exc,psycopg.errors.TooManyRows):return 409,exc.diag.message_primary or 'Formula, saldo, metode biaya atau periode berubah. Periksa dampak terbaru.'
+    if isinstance(exc,psycopg.errors.UniqueViolation):return 409,'Identitas permintaan sudah digunakan. Periksa hasil di riwayat.'
+    if isinstance(exc,(psycopg.errors.CheckViolation,psycopg.errors.ForeignKeyViolation,psycopg.errors.InvalidTextRepresentation,psycopg.errors.NumericValueOutOfRange)):
+        return 422,'Periksa saldo, Barang Persediaan, satuan, akun, formula dan periode. Tidak ada perubahan disimpan.'
+    if isinstance(exc,(psycopg.errors.ActiveSqlTransaction,psycopg.errors.ReadOnlySqlTransaction)):
+        return 503,'Penyimpanan sedang dijeda untuk pemeliharaan. Isian tetap.'
+    return 503,'Hasil penyimpanan belum dapat dipastikan. Isian tetap; periksa hasil sebelum mencoba lagi.'
+
+
+def initial(active,request):
+    return dict(csrf=request.cookies.get('lajur_csrf',''),company=str(active[1]),permintaan=str(uuid4()),fingerprint='',
+        gudang='',tanggal=tanggal_tampil(domain.today()),produk='',revisi_formula='',jumlah_hasil='',satuan_hasil='',referensi='',bahan=[],biaya=[])
+
+
+def current_policy(conn):
+    row=conn.execute('SELECT metode,tanggal FROM lajur.kebijakan_biaya_stok').fetchone()
+    return dict(zip(('metode','tanggal'),row,strict=True)) if row else None
+
+
+@router.get(BASE)
+def listing(request:Request,page:int=1):
+    active=session_for(request)
+    if not 1<=page<=100000:raise HTTPException(422,'Halaman tidak valid.')
+    scaffold='<div class="inventory stock-report"><section class="panel">'+table('Riwayat Konversi Produk',('Nomor / tanggal','Hasil utama / formula','Gudang / metode','Nilai hasil'),'')+'</section></div>'
+    fixed=view.header()+'<div class="inventory conversion"><div class="actions"><a class="action" href="'+BASE+'/baru">Tambah Konversi</a><a href="'+SETTINGS+'">Pengaturan Metode Biaya</a></div><p class="limits">'+view.LIMITS+'</p></div>'
+    def load():
+        with web._principal(active,read_snapshot=True) as conn:
+            if not available(conn):return waiting()
+            rows=conn.execute("""SELECT id,nomor,tanggal,snapshot FROM lajur.konversi_produk
+                ORDER BY tanggal DESC,waktu DESC,id LIMIT 51 OFFSET %s""",((page-1)*50,)).fetchall()
+            policy=current_policy(conn)
+        records=''.join('<tr><td><a href="'+BASE+'/'+str(i)+'">'+text(n)+'</a><small>'+text(tanggal_tampil(d))+'</small></td><td>'+text(s['formula']['sku'])+' · '+text(s['formula']['nama'])+'<small>Formula v'+text(s['formula']['revisi'])+'</small></td><td>'+text(s['gudang']['kode'])+' · '+text(s['gudang']['nama'])+'<small>'+text(s['metode'])+'</small></td><td>'+domain.money(s['total_hasil'])+'</td></tr>' for i,n,d,s in rows[:50])
+        if not records:records='<tr><td colspan="4">Belum ada konversi. Pilih metode biaya dan formula tanpa hasil samping untuk memulai.</td></tr>'
+        notice='' if policy else '<p class="notice">Metode biaya belum dipilih. <a href="'+SETTINGS+'">Periksa dan aktifkan di Pengaturan Metode Biaya</a> sebelum mencatat konversi.</p>'
+        return '<div class="inventory stock-report"><section class="panel">'+notice+table('Riwayat Konversi Produk',('Nomor / tanggal','Hasil utama / formula','Gudang / metode','Nilai hasil'),records)+navigate(BASE,page,len(rows)>50,{})+'</section></div>'
+    return web._stream_page('Konversi Produk',active,request,load,scaffold,fixed=fixed)
+
+
+@router.get(BASE+'/pilihan')
+def choices(request:Request,company:UUID,jenis:str,q:str='',page:int=1,selected:str=''):
+    active=session_for(request);web._check_company(active,company)
+    try:
+        with web._principal(active,read_snapshot=True) as conn:
+            if not available(conn):raise HTTPException(503,'Pilihan konversi belum siap.')
+            result=domain.choices(conn,jenis,q,page,selected)
+    except (domain.Invalid,psycopg.Error) as exc:
+        code,error=problem(exc);return checked_json(request,active,dict(error=error),code)
+    return checked_json(request,active,result)
+
+
+@router.get(BASE+'/formula/{ident}')
+def formula(request:Request,ident:UUID,company:UUID):
+    active=session_for(request);web._check_company(active,company)
+    try:
+        with web._principal(active,read_snapshot=True) as conn:
+            if not available(conn):raise HTTPException(503,'Formula belum siap.')
+            result=domain.formula(conn,ident)
+    except (domain.Invalid,psycopg.Error) as exc:
+        code,error=problem(exc);return checked_json(request,active,dict(error=error),code)
+    return checked_json(request,active,result)
+
+
+@router.get(BASE+'/baru')
+def new(request:Request,produk:str='',company:str='',q:str='',page:int=1):
+    active=session_for(request)
+    if company:
+        try:web._check_company(active,UUID(company))
+        except ValueError:raise HTTPException(422,'Perusahaan tidak valid.') from None
+    if len(q)>160 or not 1<=page<=100000:raise HTTPException(422,'Pencarian formula tidak valid.')
+    ident=uuid4();values=initial(active,request)
+    try:product_id=domain.stock.uuid(produk,'produk manufaktur') if produk else None
+    except domain.Invalid as exc:raise HTTPException(422,str(exc)) from None
+    if product_id:values['produk']=str(product_id)
+    def load():
+        with web._principal(active,read_snapshot=True) as conn:
+            if not available(conn):return waiting()
+            if not current_policy(conn):return '<section class="panel"><h2>Pilih metode biaya terlebih dahulu</h2><p>'+view.POLICY_LIMITS+'</p><a href="'+SETTINGS+'">Buka Pengaturan Metode Biaya</a></section>'
+            if not product_id:return view.chooser(active[1],domain.choices(conn,'formula',q,page),q=q,page=page)
+            recipe=domain.formula(conn,product_id);values.update(recipe['values']);opts=domain.options(conn,values)
+            # Output units are resolved from current product, not invented ratios.
+            selected=domain.manufaktur.goods(conn,selected=[product_id])['items']
+            recipe['output_units']=next((r['units'] for r in selected if r['value']==str(product_id)),[])
+            return view.editor(ident,values,opts,recipe,writable=gate.writable())
+    scaffold=view.editor(ident,values,loading=True) if product_id else view.chooser(active[1],loading=True)
+    return web._stream_page('Tambah Konversi Produk',active,request,load,scaffold,fixed=view.header())
+
+
+@router.get(BASE+'/status/{key}')
+def status(request:Request,key:UUID):
+    active=session_for(request)
+    with web._principal(active,read_snapshot=True) as conn:
+        if not available(conn):raise HTTPException(503,'Hasil belum dapat diperiksa.')
+        row=domain.receipt(conn,key,active[0])
+    body='<section class="panel">'+('<h2>Konversi tersimpan</h2><p>Jangan membuat transaksi baru untuk permintaan ini.</p><a href="'+BASE+'/'+str(row[0])+'">Buka hasil</a>' if row else '<h2>Hasil belum tercatat</h2><p>Belum ditemukan hasil untuk permintaan ini. Ini belum membuktikan proses yang sedang berjalan gagal. Kembali ke formulir terkunci untuk mencoba isian yang sama.</p>')+'</section>'
+    return response_page('Hasil penyimpanan konversi',view.header()+body,active,request=request)
+
+
+@router.post(BASE+'/simpan/{ident}/pratinjau')
+def preview(request:Request,ident:UUID,data=Depends(browser_form)):
+    try:values=domain.form_values(data)
+    except domain.Invalid as exc:raise HTTPException(422,str(exc)) from None
+    active=authorize(request,values)
+    try:
+        with web._principal(active,read_snapshot=True) as conn:
+            if not available(conn):raise HTTPException(503,'Dampak belum siap.')
+            with conn.transaction():snapshot,fp=domain.preview(conn,ident,values)
+        return checked_json(request,active,dict(snapshot=snapshot,fingerprint=fp))
+    except (domain.Invalid,psycopg.Error) as exc:
+        code,error=problem(exc);return checked_json(request,active,dict(error=error),code)
+
+
+@router.post(BASE+'/simpan/{ident}')
+def save(request:Request,ident:UUID,data=Depends(browser_form)):
+    try:values=domain.form_values(data)
+    except domain.Invalid as exc:raise HTTPException(422,str(exc)) from None
+    active=authorize(request,values);code=422;error='';uncertain=False;snapshot=None;attempted=False;recipe=None;opts={}
+    try:
+        if values['aksi']=='hitung':
+            with web._principal(active,read_snapshot=True) as conn:
+                if not available(conn):raise HTTPException(503,'Dampak belum siap.')
+                with conn.transaction():snapshot,fp=domain.preview(conn,ident,values)
+                values['fingerprint']=fp
+        elif values['aksi']=='simpan':
+            with web._principal(active) as conn:
+                if not available(conn):raise HTTPException(503,'Konversi belum siap.')
+                known=domain.receipt(conn,domain.stock.uuid(values['permintaan'],'identitas permintaan'),active[0])
+                if not known and not gate.writable():raise HTTPException(503,'Penyimpanan konversi sedang dijeda. Tidak ada perubahan disimpan.')
+                attempted=True;saved=domain.store(conn,ident,values)
+            return RedirectResponse(BASE+'/'+str(saved),status_code=303)
+        else:raise domain.Invalid('Tindakan tidak valid.')
+    except HTTPException as exc:
+        if exc.status_code!=503:raise
+        code,error=503,str(exc.detail);uncertain=attempted
+    except (domain.Invalid,psycopg.Error) as exc:
+        code,error=problem(exc);uncertain=code==503 and attempted and not isinstance(exc,(psycopg.errors.ActiveSqlTransaction,psycopg.errors.ReadOnlySqlTransaction))
+    if error and values['aksi']=='hitung' and code==503:error='Dampak belum dapat dihitung. Isian tetap; gunakan Hitung dampak lagi. Tidak ada perubahan disimpan.'
+    if error and not uncertain:values['fingerprint']=''
+    if not uncertain:
+        try:
+            with web._principal(active,read_snapshot=True) as conn:
+                opts=domain.options(conn,values)
+                if values['produk']:recipe=domain.formula(conn,domain.stock.uuid(values['produk'],'produk manufaktur'))
+        except (domain.Invalid,psycopg.Error):pass
+    body=view.header()+view.editor(ident,values,opts,recipe,error=error,snap=snapshot,writable=gate.writable(),uncertain=uncertain)
+    return response_page('Periksa Konversi' if error else 'Konversi Produk',body,active,code if error else 200,request=request)
+
+
+@router.get(SETTINGS)
+def settings(request:Request):
+    active=session_for(request);ident=uuid4();values=dict(csrf=request.cookies.get('lajur_csrf',''),company=str(active[1]),permintaan=str(uuid4()),fingerprint='',metode='',tanggal=tanggal_tampil(domain.today()))
+    def load():
+        with web._principal(active,read_snapshot=True) as conn:
+            if not available(conn):return waiting()
+            return view.settings_editor(ident,values,current=current_policy(conn),writable=gate.writable())
+    return web._stream_page('Pengaturan Metode Biaya',active,request,load,view.settings_editor(ident,values,loading=True),fixed=view.header('pengaturan'))
+
+
+@router.get(SETTINGS+'/status/{key}')
+def settings_status(request:Request,key:UUID):
+    active=session_for(request)
+    with web._principal(active,read_snapshot=True) as conn:
+        if not available(conn):raise HTTPException(503,'Hasil belum dapat diperiksa.')
+        row=conn.execute('SELECT metode,tanggal FROM lajur.kebijakan_biaya_stok WHERE permintaan_id=%s AND pengguna_id=%s',(key,active[0])).fetchone()
+    body='<section class="panel">'+('<h2>Metode biaya telah diaktifkan</h2><p>'+text(row[0])+' · '+text(tanggal_tampil(row[1]))+'. Tidak ada perubahan jumlah/nilai stok atau jurnal.</p><a href="'+SETTINGS+'">Buka pengaturan</a>' if row else '<h2>Hasil belum tercatat</h2><p>Belum ditemukan hasil untuk permintaan ini. Pertahankan isian dan identitas yang sama sebelum mencoba lagi.</p>')+'</section>'
+    return response_page('Hasil aktivasi metode biaya',view.header('pengaturan')+body,active,request=request)
+
+
+@router.post(SETTINGS+'/simpan/{ident}/pratinjau')
+def settings_preview(request:Request,ident:UUID,data=Depends(browser_form)):
+    try:values=domain.settings_values(data)
+    except domain.Invalid as exc:raise HTTPException(422,str(exc)) from None
+    active=authorize(request,values)
+    try:
+        with web._principal(active,read_snapshot=True) as conn:
+            if not available(conn):raise HTTPException(503,'Dampak aktivasi belum siap.')
+            with conn.transaction():snapshot,fp=domain.preview_settings(conn,ident,values)
+        return checked_json(request,active,dict(snapshot=snapshot,fingerprint=fp))
+    except (domain.Invalid,psycopg.Error) as exc:
+        code,error=problem(exc);return checked_json(request,active,dict(error=error),code)
+
+
+@router.post(SETTINGS+'/simpan/{ident}')
+def settings_save(request:Request,ident:UUID,data=Depends(browser_form)):
+    try:values=domain.settings_values(data)
+    except domain.Invalid as exc:raise HTTPException(422,str(exc)) from None
+    active=authorize(request,values);error='';code=422;uncertain=False;snapshot=None;attempted=False
+    try:
+        if values['aksi']=='hitung':
+            with web._principal(active,read_snapshot=True) as conn:
+                if not available(conn):raise HTTPException(503,'Dampak aktivasi belum siap.')
+                with conn.transaction():snapshot,fp=domain.preview_settings(conn,ident,values)
+                values['fingerprint']=fp
+        elif values['aksi']=='simpan':
+            with web._principal(active) as conn:
+                if not available(conn):raise HTTPException(503,'Pengaturan biaya belum siap.')
+                key=domain.stock.uuid(values['permintaan'],'identitas permintaan')
+                known=conn.execute('SELECT 1 FROM lajur.kebijakan_biaya_stok WHERE permintaan_id=%s AND pengguna_id=%s',(key,active[0])).fetchone()
+                if not known and not gate.writable():raise HTTPException(503,'Aktivasi metode biaya sedang dijeda. Tidak ada perubahan disimpan.')
+                attempted=True;domain.store_settings(conn,ident,values)
+            return RedirectResponse(SETTINGS,status_code=303)
+        else:raise domain.Invalid('Tindakan tidak valid.')
+    except HTTPException as exc:
+        if exc.status_code!=503:raise
+        code,error=503,str(exc.detail);uncertain=attempted
+    except (domain.Invalid,psycopg.Error) as exc:
+        code,error=problem(exc);uncertain=code==503 and attempted and not isinstance(exc,(psycopg.errors.ActiveSqlTransaction,psycopg.errors.ReadOnlySqlTransaction))
+    if error and values['aksi']=='hitung' and code==503:error='Dampak aktivasi belum dapat dihitung. Tidak ada perubahan disimpan; isian tetap.'
+    if error and not uncertain:values['fingerprint']=''
+    return response_page('Periksa metode biaya' if error else 'Pengaturan Metode Biaya',view.header('pengaturan')+view.settings_editor(ident,values,error=error,snap=snapshot,writable=gate.writable(),uncertain=uncertain),active,code if error else 200,request=request)
+
+
+@router.get(BASE+'/{ident}')
+def detail(request:Request,ident:UUID):
+    active=session_for(request)
+    def load():
+        with web._principal(active,read_snapshot=True) as conn:
+            if not available(conn):return waiting()
+            row=domain.source(conn,ident)
+        if not row:raise HTTPException(404,'Konversi tidak tersedia di perusahaan ini.')
+        return view.detail(row)
+    return web._stream_page('Detail Konversi Produk',active,request,load,'<section class="panel"><h2>Konversi Produk</h2><p>Memuat bahan, hasil, sumber biaya dan jurnal…</p></section>',fixed=view.header())
