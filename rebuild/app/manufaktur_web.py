@@ -1,0 +1,182 @@
+"""Standalone manufacturing masters: one explicit save; no inventory event."""
+from uuid import UUID,uuid4
+import psycopg
+from fastapi import APIRouter,Depends,HTTPException,Request
+from fastapi.responses import RedirectResponse
+from psycopg.types.json import Jsonb
+from . import manufaktur as domain,manufaktur_gate as gate,manufaktur_tampilan as view,produk_web as catalog,web
+from .persediaan_forms import response_page,checked_json
+from .tampilan_tanggal import waktu_tampil
+from .kas_bank import rupiah
+
+router=APIRouter()
+text=catalog.text
+
+
+def session_for(request,*,receipt=False):
+    if not receipt and not gate.enabled():raise HTTPException(404,'Tidak tersedia.')
+    return catalog.session_for(request)
+
+
+async def browser_form(request:Request):return await catalog._browser_form(request,256)
+
+
+def selected(values):
+    ids=[]
+    for row in values.get('bahan',[])+values.get('samping',[]):
+        try:ids.append(UUID(row['produk']))
+        except (ValueError,TypeError):pass
+    return ids
+
+
+def editor(conn,active,csrf,ident,rev,values,*,loading=False,error=''):
+    units,accounts=catalog.choices(conn) if conn else ((),())
+    goods=domain.goods(conn,selected=selected(values))['items'] if conn else []
+    costs=domain.accounts(conn,selected=[r['akun'] for r in values.get('biaya',[])])['items'] if conn else []
+    extra=view.recipe_fields(values,goods,[(r['value'],r['label'].split(' · ',1)[-1]) for r in costs],ident=str(ident),loading=loading)
+    return catalog.editor(active,csrf,ident,rev,values,units,accounts,loading=loading,error=error,extra_content=extra,
+        action_path='/manufaktur/'+str(ident),submit_label='Simpan produk manufaktur',manufacturing=True)+(view.script() if not loading else '')
+
+
+def listing(q,status,page,records=None):
+    rows=''
+    for ident,sku,name,active,revision,quantity,unit in (records or [])[:40]:
+        rows+='<tr><td><a href="/manufaktur/'+str(ident)+'">'+text(name)+'</a><small>'+text(sku)+'</small></td><td>'+text(quantity)+' '+text(unit)+'</td><td>Versi '+str(revision)+'</td><td>'+('Aktif' if active else 'Diarsipkan')+'</td></tr>'
+    if records==[]:rows='<tr><td colspan="4">Belum ada produk manufaktur yang cocok. Tambahkan produk beserta formulanya.</td></tr>'
+    return catalog.STYLES+'<div class="catalog"><section class="panel">'+catalog.table('Produk manufaktur',('Produk / SKU','Acuan hasil utama','Formula','Status'),rows)+catalog.navigate('/manufaktur',page,bool(records and len(records)>40),dict(q=q,status=status))+'</section></div>'
+
+
+@router.get('/manufaktur')
+def index(request:Request,q:str='',status:str='aktif',page:int=1):
+    active=session_for(request)
+    if len(q)>160 or status not in dict(catalog.STATUS) or not 1<=page<=100000:raise HTTPException(422,'Filter manufaktur tidak valid.')
+    fixed=('<div class="catalog"><div class="actions"><a class="action" href="/manufaktur/baru">Tambah produk manufaktur</a><a href="/produk">Semua produk</a></div>'
+        '<p>Manufaktur standar berdiri sendiri. Master menyimpan bahan, hasil dan biaya rencana; belum menjalankan konversi stok.</p>'
+        '<section class="panel"><form method="get" action="/manufaktur"><div class="form-grid">'+catalog.field('q','Cari nama atau SKU',dict(q=q),'maxlength="160" type="search"')
+        +catalog.select('status','Status',catalog.STATUS,status)+'</div><p><button>Terapkan filter</button></p></form></section></div>')
+    def load():
+        with web._principal(active,read_snapshot=True) as conn:
+            rows=conn.execute("""SELECT p.id,p.sku,p.nama,p.aktif,m.revisi,m.snapshot->'hasil_utama'->>'jumlah',m.snapshot->'hasil_utama'->>'satuan'
+                FROM lajur.produk_manufaktur m JOIN lajur.produk p ON(p.perusahaan_id,p.id)=(m.perusahaan_id,m.produk_id)
+                WHERE(%s='semua' OR p.aktif=%s) AND(strpos(lower(p.nama),lower(%s))>0 OR strpos(lower(p.sku),lower(%s))>0)
+                ORDER BY lower(p.nama),p.id LIMIT 41 OFFSET %s""",(status,status=='aktif',q,q,(page-1)*40)).fetchall()
+        return listing(q,status,page,rows)
+    return web._stream_page('Manufaktur',active,request,load,listing(q,status,page),fixed=fixed)
+
+
+@router.get('/manufaktur/baru')
+def new(request:Request):
+    active=session_for(request);ident=uuid4();key=uuid4();csrf=request.cookies.get('lajur_csrf','')
+    values=dict(jenis='barang',aktif='1',dijual=True,dibeli=False,permintaan=str(key),revisi_formula='0')
+    def load():
+        with web._principal(active,read_snapshot=True) as conn:return editor(conn,active,csrf,ident,0,values)
+    return web._stream_page('Tambah produk manufaktur',active,request,load,editor(None,active,csrf,ident,0,values,loading=True))
+
+
+@router.get('/manufaktur/pilihan')
+def lookup(request:Request,company:UUID,jenis:str,q:str='',page:int=1,selected:str=''):
+    active=session_for(request);web._check_company(active,company)
+    if jenis not in ('barang','akun') or len(q)>160 or not 1<=page<=100000 or len(selected)>40:raise HTTPException(422,'Pencarian tidak valid.')
+    if jenis=='barang' and selected:
+        try:UUID(selected)
+        except ValueError:raise HTTPException(422,'Pilihan barang tidak valid.') from None
+    with web._principal(active,read_snapshot=True) as conn:
+        result=(domain.goods if jenis=='barang' else domain.accounts)(conn,q,page,[selected] if selected else [])
+    return checked_json(request,active,dict(result,company=str(company),jenis=jenis))
+
+
+@router.get('/manufaktur/hasil/{key}')
+def receipt(request:Request,key:UUID):
+    active=session_for(request,receipt=True)
+    with web._principal(active,read_snapshot=True) as conn:
+        if not gate.installed(conn):raise HTTPException(404,'Hasil belum tersedia.')
+        row=conn.execute('SELECT produk_id,revisi,waktu FROM lajur.audit_produk_manufaktur WHERE permintaan_id=%s AND pengguna_id=%s',(key,active[0])).fetchone()
+    if row:
+        ident,revision,at=row
+        body='<section class="panel"><h2>Penyimpanan berhasil</h2><p>Formula versi '+str(revision)+' tersimpan pada '+text(waktu_tampil(at))+'. Tidak ada perubahan stok atau jurnal.</p><a href="/manufaktur/'+str(ident)+'/versi/'+str(revision)+'">Lihat versi yang tersimpan</a></section>'
+    else:body='<section class="panel"><h2>Hasil belum tercatat</h2><p>Belum ditemukan hasil untuk permintaan ini. Ini belum membuktikan permintaan yang sedang berjalan gagal. Kembali ke formulir terkunci dan coba isian yang sama.</p></section>'
+    return response_page('Hasil penyimpanan manufaktur',body,active,request=request)
+
+
+def history(conn,ident):
+    records=conn.execute('SELECT revisi,waktu FROM lajur.audit_produk_manufaktur WHERE produk_id=%s ORDER BY revisi DESC LIMIT 40',(ident,)).fetchall()
+    return '<section class="panel"><h2>Riwayat formula</h2><p>Versi terdahulu tetap tercatat. Produk komponen yang berformula ditautkan ke versinya saat disimpan.</p><ul>'+''.join('<li><a href="/manufaktur/'+str(ident)+'/versi/'+str(rev)+'">Versi '+str(rev)+'</a> · '+text(waktu_tampil(at))+'</li>' for rev,at in records)+'</ul></section>'
+
+
+@router.get('/manufaktur/{ident}')
+def detail(request:Request,ident:UUID):
+    active=session_for(request);csrf=request.cookies.get('lajur_csrf','');shell_values=dict(permintaan=str(uuid4()),revisi_formula='0')
+    def load():
+        with web._principal(active,read_snapshot=True) as conn:
+            row=conn.execute('SELECT m.revisi,h.payload FROM lajur.produk_manufaktur m JOIN lajur.audit_produk_manufaktur h ON(h.perusahaan_id,h.produk_id,h.revisi)=(m.perusahaan_id,m.produk_id,m.revisi) WHERE m.produk_id=%s',(ident,)).fetchone()
+            stored=catalog.stored_product(conn,ident)
+            if not row or not stored:return '<section class="panel"><p>Produk manufaktur tidak tersedia di perusahaan ini.</p><a href="/manufaktur">Daftar manufaktur</a></section>'
+            rev,values=stored;values.update(domain.formula_values(row[1]),permintaan=str(uuid4()),revisi_formula=str(row[0]))
+            return editor(conn,active,csrf,ident,rev,values)+history(conn,ident)
+    return web._stream_page('Detail produk manufaktur',active,request,load,editor(None,active,csrf,ident,1,shell_values,loading=True))
+
+
+@router.get('/manufaktur/{ident}/versi/{version}')
+def version(request:Request,ident:UUID,version:int):
+    active=session_for(request)
+    if not 1<=version<2147483647:raise HTTPException(422,'Versi tidak valid.')
+    def load():
+        with web._principal(active,read_snapshot=True) as conn:
+            row=conn.execute('SELECT snapshot,waktu FROM lajur.audit_produk_manufaktur WHERE produk_id=%s AND revisi=%s',(ident,version)).fetchone()
+        if not row:return '<section class="panel"><p>Versi tidak tersedia di perusahaan ini.</p></section>'
+        snap,at=row
+        def material(rec):
+            label=text(rec['sku'])+' · '+text(rec['nama'])
+            if rec['versi_formula']:
+                label='<a href="/manufaktur/'+text(rec['produk'])+'/versi/'+str(rec['versi_formula'])+'">'+label+' · Formula versi '+str(rec['versi_formula'])+'</a>'
+            return '<tr><td>'+label+'</td><td>'+('Belum ditetapkan' if rec['jumlah'] is None else text(rec['jumlah']))+'</td><td>'+text(rec['satuan'])+'</td></tr>'
+        body='<section class="panel"><h2>'+text(snap['produk']['nama'])+' · Formula versi '+str(version)+'</h2><p>'+text(snap['produk']['sku'])+' · '+text(waktu_tampil(at))+'</p><p>Acuan hasil utama: '+text(snap['hasil_utama']['jumlah'])+' '+text(snap['hasil_utama']['satuan'])+'</p><p>Snapshot historis; tautan formula berulang dapat dibuka, tanpa produksi otomatis.</p></section>'
+        body+='<section class="panel">'+catalog.table('Bahan / komponen',('Barang','Jumlah','Satuan'),''.join(material(r) for r in snap['bahan']))+'</section>'
+        body+='<section class="panel">'+catalog.table('Hasil samping',('Barang','Jumlah rencana','Satuan'),''.join(material(r) for r in snap['hasil_samping']) or '<tr><td colspan="3">Tidak ada hasil samping.</td></tr>')+'</section>'
+        body+='<section class="panel"><h2>Biaya produksi rencana</h2>'+''.join('<p>'+text(r['akun'])+' · '+text(r['nama'])+': '+text(rupiah(r['nilai']))+'</p>' for r in snap['biaya'])+'<p>Total biaya produksi rencana: '+text(rupiah(snap['total_biaya_produksi']))+'</p><p>Biaya bahan / HPP belum dihitung; master tidak mengubah persediaan atau jurnal.</p><p>'+text(snap['catatan'])+'</p></section>'
+        return catalog.STYLES+'<div class="catalog"><p><a href="/manufaktur/'+str(ident)+'">Detail dan ubah produk</a> · <a href="/manufaktur">Daftar manufaktur</a></p>'+body+'</div>'
+    return web._stream_page('Versi formula manufaktur',active,request,load,'<section class="panel"><h2>Formula tersimpan</h2><p>Memuat bahan, hasil dan biaya rencana…</p></section>')
+
+
+@router.post('/manufaktur/{ident}')
+def save(request:Request,ident:UUID,data=Depends(browser_form)):
+    active=catalog.authorize_form(request,data)
+    try:
+        values=domain.form_values(data);rev=domain.revision(domain.single(data,'revisi'))
+    except domain.Invalid as exc:
+        raise HTTPException(422,str(exc)) from None
+    error='';status=422;sent=False
+    try:
+        key,formula_rev,product,formula=domain.parameters(values)
+        if rev==0 and values['aktif']!='1':raise domain.Invalid('Produk baru harus aktif. Arsipkan dari detail setelah tersimpan.')
+        with web._principal(active) as conn:
+            if not gate.installed(conn) or not gate.ready(conn):raise HTTPException(503,'Manufaktur belum siap menerima penyimpanan.')
+            known=conn.execute('SELECT pengguna_id FROM lajur.audit_produk_manufaktur WHERE permintaan_id=%s',(key,)).fetchone()
+            if not known and not gate.enabled():raise HTTPException(503,'Penyimpanan manufaktur sedang dijeda. Isian tetap; coba kembali nanti.')
+            sent=True
+            conn.execute('SELECT lajur.simpan_produk_manufaktur(%s,%s,%s,%s,%s,%s)',(ident,key,rev,formula_rev,Jsonb(product),Jsonb(formula))).fetchone()
+    except domain.Invalid as exc:
+        error=str(exc)
+    except HTTPException as exc:
+        if exc.status_code!=503:raise
+        error=str(exc.detail);status=503
+    except (psycopg.errors.ActiveSqlTransaction,psycopg.errors.ReadOnlySqlTransaction):
+        error='Penyimpanan sedang dijeda untuk pemeliharaan. Tidak ada master baru yang tersimpan; isian Anda tetap.';status=503
+    except psycopg.errors.TooManyRows:
+        error='Produk, formula, atau identitas permintaan sudah berubah. Isian Anda tetap; periksa versi terbaru di tab lain sebelum melanjutkan.';status=409
+    except psycopg.errors.UniqueViolation:
+        error='SKU sudah digunakan. Isian Anda tetap; gunakan SKU lain.';status=409
+    except (psycopg.errors.CheckViolation,psycopg.errors.InvalidParameterValue,psycopg.errors.InvalidTextRepresentation,psycopg.errors.ForeignKeyViolation,psycopg.errors.NoDataFound):
+        error='Periksa Barang, satuan, akun biaya dan status aktif komponennya. Produk biasa yang sudah ada tidak diubah menjadi manufaktur.'
+    except (psycopg.OperationalError,psycopg.InterfaceError):
+        if sent:
+            body=view.uncertain_form('/manufaktur/'+str(ident),data.multi_items(),str(key),summary_html=view.submitted_summary(values))
+            return response_page('Periksa hasil penyimpanan',body,active,503,request=request)
+        error='Koneksi belum tersedia. Isian tetap; coba kembali.';status=503
+    if error:
+        try:
+            with web._principal(active,read_snapshot=True) as conn:body=editor(conn,active,data.get('csrf',''),ident,rev,values,error=error)
+        except (psycopg.OperationalError,psycopg.InterfaceError):
+            body=editor(None,active,data.get('csrf',''),ident,rev,values,error=error)
+        return response_page('Periksa produk manufaktur',body,active,status,request=request)
+    return RedirectResponse('/manufaktur/'+str(ident) if gate.enabled() else '/manufaktur/hasil/'+str(key),status_code=303)

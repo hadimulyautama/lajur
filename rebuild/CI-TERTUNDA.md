@@ -1,5 +1,25 @@
 # CI penuh tertunda — Lajur
 
+## Rilis PR32 — Master Manufaktur Standar, schema0028
+
+[PR32](https://github.com/hadimulyautama/lajur/pull/32) aktif pada aplikasi `df8a68aba5eff07cd0fd40355000042fbf1fb761`, Railway `226ac8eb-4dd3-4159-987b-6eddce7851b1` SUCCESS. Schema0028/25modul/73tabel/3sequence,84berkas aplikasi/hash098b693b. **CI penuh NOT RUN**; tidak ada izin per-run baru dan workflow penuh428957709 tetap disabled_manually pada readback sebelum push. [Tes terarah exact46290429839](https://github.com/hadimulyautama/lajur/actions/runs/46290429839) SUCCESS: **89unit dalam14berkas**, diambil dari log run. Penjumlahan98/99 yang sempat dilaporkan di chat telah dikoreksi; jumlah awal88 dan final89, bukan kegagalan uji yang disembunyikan.
+
+Cakupan rilis hanya SKU+formula manufaktur standar, versi, self/nested/circular, hasil samping/biaya rencana, Ubah dan Arsip/aktifkan. Belum Konversi Produk/stok/HPP aktual/FIFO/Average aktif/integrasi PadiFlow. Master tidak memposting. PadiFlow tidak menjadi dependensi.
+
+| Bukti | Hasil dan batas |
+|---|---|
+| PostgreSQL independen |128pemeriksaan:47core,58edge/proof/hak,8overlap nyata,9installerfresh,6restore. Seluruh produk/rasio/audit lama tetap;68tabel lain tidak berubah. Self/circular,nested/kemasan,0vsNULL,stale/replay,role/tenant/authority,latefault rollback dan perhitunganminor tervalidasi. |
+| Pemulihan fixture |73tabel/3sequence/data/metadata/ACL/RLS,12laporan cutoff dan3replay cocok. Dumpfb98ea34b4436f370ab1aee7168e1f114fcdd15a5eb690371acbcc34328b1b12; restore/freshDB dikarantina. SQL/domain/gate/installer97 identik dengan df8; tidak mengulang transaksi demi SHA baru. |
+| Browser fixture |40kelompok terlingkup;4produk/9versi,3bug yang ditemukan tertutup (auditRLS proof,flag0redirect404,contextuncertain). Raw harness fail disimpan;7recovery cases direkonstruksi jelas dari exit0/receipt setelah loggerstate tertimpa, tanpa ulangPOST. Klik ganda nyata satu versi; BFCache hanya komponen; readonly/prewrite/uncertain fault scopes eksplisit. Hanya4tabelmaster/audit berubah; seluruh tabel nonsesi lain+3sequence tetap. Lab15480 dihentikan, dump/bukti dipertahankan. |
+| UI/UX dan review |UI melihat normal1366/390 dan recovery1366df8, UX membaca case/DOM/gambar; FINAL ACCEPT terlingkup. Backend/PostgreSQL/akuntansi/AppSec serta frontend review sumber diterima sesuai binding di PERSEDIAAN-HPP.md. |
+| Rilis aktual |Reader28/flag0ac7 SUCCESS, reader27REMOVED. Backup27internal1543047B/bc0d5e4d… dan restore71/3 PASS.0028 COMMITTED sekali. Operator awal melewatkan pg_constraint tipe t untuk triggerProduk; owned-unfreeze segera, noactivation. Koreksi exact2constraint/type/deferred direview SRE dan recheck seluruh71rows/ACL/3sequence/gates/GLAPARstock9cutoff PASS dalam freeze baru; tidak mengulangDDL. Kegagalan persiapan direktori terjadi sebelum koneksiDB dan readback override[]/nofolder/receipt membuktikan aman; attempt/loglama tetap. Finalowned-unfreezePASS. |
+| Runtime/HTTPS |Final226ac8eb SUCCESS,84hash/20flag/health200,52GETHTTPS tanpa cookie PASS, oldreader0REMOVED, stagednull. Backup tetapinternal/restorequarantine; minimumrollback reader28/Manufaktur0 ataufixforward. |
+| Hosted resmi |11kasusUI pada ContohA/Data contoh: NEWownQA-MFG32-HOSTED createv1→notev2→Arsipv3,3hasil UI diketahui tanpa Save retry; Batal390/notev2tetap, menuEscape/fokus/navclose/bodywidth390. Tabditutup/viewportreset. Screenshottoolimages tanpa lokalpath. Tidak mengklaimHTTP303/POSTcount atau pengukuran GL/stok hosted; fixture bukanBeta. |
+
+P3 nonblocking: formpanjang/anchor, pesanangkaumum/fokusfield, tautanversireceipt ketika seluruh fiturflag0. HPfisik/Safari/VoiceOver/semuaperan danliteralnoscript pada preferensiJS browser penuh belum terbukti. Utang **full CI PR32/exactdf8** dan utang lama termasukPR18 tetap tertunda; kelulusan terarah tidak menghapusnya. Bukti ringkas terikat di bukti-manufaktur28.json, kontrak dan roster di PERSEDIAAN-HPP.md. Tidak memasang ulang workflow/main, mengubah requiredchecks, atau menjalankan suite penuh.
+
+Cara mencoba: segarkan Beta → Manufaktur → Tambah produk manufaktur → isi SKU dan formula → Simpan produk manufaktur. Buka dari daftar untuk mengubah atau memilih status Arsip/aktif; versi lama tersedia. Simpan master tidak menjalankan produksi.
+
 ## Rilis PR31 — Pembayaran Tagihan Pembelian, schema0027
 
 29 November 2026 WIB: [PR31](https://github.com/hadimulyautama/lajur/pull/31) terverifikasi aktif di Beta accounting existing. Aplikasi `14fb6c6012109af688e5524b497d8d30a209cb86`, kode identik `aff96e66e8f885c22b46c77ba265a660a3aafcf2`,80berkas/hash05cf9fe3. Railway `e82815c0-c423-45ec-ace2-917a6e3d78df` SUCCESS; schema0027/24modul/71tabel/3sequence. **116 unit terarah/12berkas PASS**, QA PostgreSQL/browser dan review independen lulus terlingkup; [tes terarah exact46278636133](https://github.com/hadimulyautama/lajur/actions/runs/46278636133) SUCCESS. **CI penuh NOT RUN**. Tidak ada perubahan workflow/main atau pelangkahan cek wajib. Bukti terikat SHA di bukti-pembayaran27.json. QA hosted melalui browser resmi Data contoh lulus terlingkup, terpisah dari fixture.
