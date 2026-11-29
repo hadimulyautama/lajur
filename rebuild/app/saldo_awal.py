@@ -62,22 +62,8 @@ def uuid(value,label):
 
 
 def form_values(data):
-    if set(data)-set((*FIELDS,*OPTIONAL,*ITEM_FIELDS)):
-        raise IsianTidakValid('Isian formulir tidak dikenali.')
-    values={}
-    for name in FIELDS:
-        items=data.getlist(name)
-        if len(items)!=1 or not isinstance(items[0],str):
-            raise IsianTidakValid('Isian formulir tidak lengkap atau berulang.')
-        values[name]=items[0].strip()
-    action=data.getlist('aksi')
-    if len(action)>1 or any(not isinstance(v,str) for v in action):raise IsianTidakValid('Aksi tidak valid.')
-    values['aksi']=action[0] if action else 'simpan'
-    columns=[data.getlist(k) for k in ITEM_FIELDS]
-    if len({len(col) for col in columns})!=1 or not 1<=len(columns[0])<=MAX_ITEMS or any(not isinstance(v,str) for col in columns for v in col):
-        raise IsianTidakValid('Isi satu sampai 20 baris barang lengkap.')
-    values['items']=[dict(zip(ITEM_FIELDS,(v.strip() for v in row),strict=True)) for row in zip(*columns)]
-    return values
+    from .isian_persediaan import baca_form
+    return baca_form(data,FIELDS,ITEM_FIELDS,MAX_ITEMS,IsianTidakValid)
 
 
 def parameters(values):
@@ -85,8 +71,13 @@ def parameters(values):
     when=day(values['tanggal']);equity=values['ekuitas'];ref=values['referensi']
     if not persediaan.KODE_AKUN.fullmatch(equity):raise IsianTidakValid('Pilih kode akun ekuitas pembukaan.')
     if len(ref)>240 or any(ord(c)<32 or ord(c)==127 for c in ref):raise IsianTidakValid('Referensi maksimal 240 karakter tanpa karakter kontrol.')
+    return original,warehouse,when,equity,ref,item_parameters(values['items'])
+
+
+def item_parameters(rows):
+    """Shared bounded inventory input values, without opening or purchase posting."""
     items=[];seen=set();total=0
-    for index,row in enumerate(values['items'],1):
+    for index,row in enumerate(rows,1):
         try:
             product=uuid(row['produk'],'barang');unit=row['satuan']
             if not re.fullmatch(r'[a-z0-9][a-z0-9_-]{0,23}',unit):raise IsianTidakValid('Pilih satuan input.')
@@ -95,7 +86,7 @@ def parameters(values):
             items.append(dict(produk=str(product),satuan=unit,jumlah=q,nilai=value))
         except IsianTidakValid as exc:raise IsianTidakValid(f'Barang {index}: {exc}') from None
     if total>MAX_MINOR:raise IsianTidakValid('Total dokumen melebihi batas jurnal Rp1.000.000.000.000,00.')
-    return original,warehouse,when,equity,ref,items
+    return items
 
 
 def source(conn,ident):
