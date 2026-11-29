@@ -1,5 +1,19 @@
 # Fondasi persediaan per gudang dan HPP
 
+## Irisan D — Transfer Sebagian dan Koreksi Atomik0025 (live PR29)
+
+Rilis29 November2026 WIB: aplikasi `4ad66aaf62c0c2ab08ebbfa5d04d8eed809fb301`, PR29, deployment `90825f6a-75bc-479d-b228-21491b1b9e58` SUCCESS, schema0025/22modul. Root satu penulis/pelaksana rilis pada worktree/cabang terpisah `lajur-transfer-sebagian-nov29`/`fitur/transfer-sebagian-nov29`, baseline2bc5876/21889f0/schema24; worktree pengguna/lama tidak ditimpa. Kontrak awal accounting_inventory/finance_hpp_transfer24/postgres_transfer24/UI/UX lama dipakai ulang. Review25 aktual: accounting_transfer25 (sumber+oracle), postgres_transfer24 (SQL/installer dan penutupanP1), appsec_transfer24 (HTTP/domain), frontend_transfer24_cancel (sumber), qa_pg_transfer25 (11kelompok/7migrasi/restore), qa_browser_stock23 (80baris browser/engine), ui_visual_transfer25 dan ux_transfer25 (artefak390/1366), sre_transfer25 (operator dan bukti fase migrasi). QA tidak deploy; root juga mengoordinasikan rilis. Technology stack/pajak tidak ditugaskan ulang karena tidak berubah; bukan klaim instance lama pindah. Seluruh gate relevan lulus, push dan deploy25 selesai; CI penuh NOT RUN. Hosted setelah login belum diuji: CUA Transport closed. Peta Kledo REGISTRI-FITUR.md tetap kanonis; ini bukan klaim metode internal Kledo.
+
+- Satu barang/satuan dasar, satu perusahaan. Default Seluruh saldo tetap; Sebagian menerima0<q≤Q tepatmaksimal6desimal. Nilai hanya dihitung server dari saldo terkunci. Tidak ada input harga atau nilai, multiSKU, HPP penjualan maupun integrasi.
+- Kebijakan alokasi transfer adalah proporsi **pool sumber saat ini**, HALF_UP ke sen: gunakan divmod(V×q_mikro,Q_mikro), tambah1bila2×remainder≥Q_mikro; q=Q membawa seluruh V terakhir. Bukan alokasi kumulatif terhadap opening dan bukan keputusan formula HPP penjualan/FIFO. Urutan transfer dapat membagi sisa sen secara berbeda.
+- Q≥0,V≥0 dan Q=0⇒V=0; Q>0/V0 dan perpindahan0sen sah. Opening23 tetap membutuhkan nilai positif. Transfer berikut dari pool0nilai serta inverse0nilai harus tetap operabel. Contoh3unit/1sen→q1+1+1 bernilai0,1,0;10unit/10001sen→q3+3+4 bernilai3000,3000,4001.50,125kg/50125001sen→7kg bernilai7000000sen, sisa43,125kg/43125001sen. Total perusahaan/akun/GL tetap.
+- Inverse selalu memakai q/m ASLI, bukan rata-rata pool tujuan. Transfer fisik balik dari pool bercampur dapat bernilai berbeda dari pembatalan. Guard latest kedua pasangan tetap; pembatalan downstream tidak membuka cascadingundo.
+- Koreksi satu Simpan: pulihkan leaf secara virtual, hitung pengganti dari pool pulih, lalu inverse+pengganti+audit commit atomik. Gudang/produk/akun/tanggal asal tetap; mode/jumlah/ref boleh berubah hanya leaf/latest dan periode asal terbuka. Dua edit dan Hapus harus membalik leaf, bukan root lagi; versi lama tidak diaktifkan kembali.
+- Satu tabel audit immutable menghubungkan sumber→inverse→pengganti, mainrequest/aktor/proposal. Public Koreksi terpisah dari asal/Hapus24. Private core/lock digunakan bersama; jangan memanggil dua publicwriter yang melanggar freshguard. Untuk proof25, saldo memakai prefix opening+physicalordinal sebelum header, sehingga inverse/pengganti dalam satu transaksi tidak saling melihat masa depan. Counter terakhir; seluruh nonce parent/anak dicadangkan sebelum DOC.
+- Histori24/migration24 tidak diubah. Payload/snapshot tanpa marker tetap shape24; early/second replay sebelum pool/periode terkini. Reader25 menerima manifest24/25 eksak; deployTransfer0/drainreader24→backup/restore24→migration25→verifikasi→aktivasi. Floor sesudah25 reader25/flag0 atau fix-forward.
+- UI satu halaman: saldo asal, mode/jumlah dasar, nilai berpindah, sisa dan tujuan sebelum–sesudah, total perusahaan sebelum satu Simpan. Rp0 tampil netral. Invalid/stale mempertahankan input, mengosongkanFP dan menonaktifkan Save; noJS/uncertain/retry/BFCache reusecontroller21889. ModeSeluruh dengan jumlahterisi ditolak, bukan diabaikan; q=Q dari Sebagian diterima dan dijelaskan sebagai seluruhsaldo.
+
+
 
 ## Irisan C — Transfer Seluruh Saldo (implementasi0024)
 
@@ -63,7 +77,7 @@ QA independen harus mencakup dua transfer berebut sumber, A↔B bersamaan, openi
 
 Riwayat PR26 sebelum rilis C: **irisan A (PR25) dan B (PR26) sudah tayang**. Aplikasi `f0e8b46603b79b838a77022d5aca41baaead625d`, deployment `112fd9e3-dc5d-49b6-9196-659c2ab9a61d` SUCCESS, schema 0023 / 20 modul, flag Saldo Awal 1.59 unit / targeted45849644422,48 kasus QA PostgreSQL / restore, browser sintetis390/1366 dan reviewUI/UX lulus; backup22 internal/migrasi23/runtime/26 pemeriksaan HTTPS terverifikasi. Hosted setelah login / Simpan23 belumdiuji (browserresmi Transportclosed); CI penuh NOT RUN. Bukti dan batas lengkap di CI-TERTUNDA.md. Root satu penulis/deployer; tidak mengubah worktree lama.
 
-Dokumen kanonis berasal dari `3beece24e4bfc869821d79aca181bb20627d47ee`; rekonsiliasi awal terhadap schema0021 dan rilis master0022 adalah histori, bukan peta baru. Master sendiri tetapnol jurnal; saldoawal padaB adalah peristiwa akuntansi terpisah. Blueprint valuasi/transfer parsial/pengiriman/HPP di bawah tetap rancangan; full-carry0024 tersedia pada irisan C.
+Dokumen kanonis berasal dari `3beece24e4bfc869821d79aca181bb20627d47ee`; rekonsiliasi awal terhadap schema0021 dan rilis master0022 adalah histori, bukan peta baru. Master sendiri tetapnol jurnal; saldoawal padaB adalah peristiwa akuntansi terpisah. Blueprint pengiriman/HPP di bawah tetap rancangan; transfer seluruh saldo0024 ada pada irisan C dan transfer sebagian/current-pool0025 pada irisan D.
 
 ## Irisan B — Saldo Awal dan Kartu Stok (implementasi0023)
 

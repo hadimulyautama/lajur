@@ -1,7 +1,7 @@
 """Additional transfer metadata. Existing inventory/ledger gates remain mandatory."""
 import os
 from . import saldo_awal_gate,persediaan_gate
-VERSION='0024_transfer_stok'
+VERSION='0025_transfer_sebagian'
 
 
 def configured():return os.environ.get('LAJUR_TRANSFER_STOK_ENABLED')=='1'
@@ -23,9 +23,9 @@ def installed(conn):
 
 def ready(conn):
     return conn.execute("""WITH rels AS(SELECT c.* FROM pg_class c JOIN pg_namespace n ON n.oid=c.relnamespace
- WHERE n.nspname='lajur' AND c.relname IN('nomor_transfer_stok','transfer_stok','peristiwa_stok')),
+ WHERE n.nspname='lajur' AND c.relname IN('nomor_transfer_stok','transfer_stok','peristiwa_stok','koreksi_transfer_stok')),
  funcs AS(SELECT p.* FROM pg_proc p JOIN pg_namespace n ON n.oid=p.pronamespace WHERE n.nspname='lajur'
- AND p.proname IN('cek_kunci_transfer','saldo_pasangan_transfer','snapshot_transfer','simpan_transfer','jaga_transfer_stok')),
+ AND p.proname IN('_catat_transfer25','_ids_koreksi_transfer25','_kunci_data_transfer25','_kunci_request_transfer25','_payload_koreksi_transfer25','_payload_transfer25','_saldo_transfer25','_simpan_transfer25','_snapshot_koreksi_transfer25','_snapshot_transfer25','_validasi_jumlah_transfer25','cek_kunci_transfer','jaga_koreksi_transfer','jaga_transfer_stok','saldo_pasangan_transfer','simpan_koreksi_transfer','simpan_transfer','simpan_transfer_sebagian','snapshot_koreksi_transfer','snapshot_transfer','snapshot_transfer_sebagian')),
  fks AS(SELECT c.* FROM pg_constraint c WHERE c.conrelid IN(SELECT oid FROM rels) AND c.contype='f'),
  metadata AS(SELECT jsonb_build_object(
  'relations',(SELECT jsonb_agg(jsonb_build_object('name',r.relname,'kind',r.relkind,'owner',pg_get_userbyid(r.relowner),
@@ -50,5 +50,9 @@ def ready(conn):
   'owner',pg_get_userbyid(p.proowner),'language',(SELECT lanname FROM pg_language WHERE oid=p.prolang),'definer',p.prosecdef,'volatility',p.provolatile,'strict',p.proisstrict,'parallel',p.proparallel,'leakproof',p.proleakproof,'returns_set',p.proretset,
   'config',p.proconfig,'body',md5(p.prosrc),'acl',(SELECT jsonb_agg(jsonb_build_array(CASE WHEN a.grantee=0 THEN 'PUBLIC' ELSE pg_get_userbyid(a.grantee) END,a.privilege_type,a.is_grantable) ORDER BY CASE WHEN a.grantee=0 THEN 'PUBLIC' ELSE pg_get_userbyid(a.grantee) END,a.privilege_type)
    FROM aclexplode(coalesce(p.proacl,acldefault('f',p.proowner)))a)) ORDER BY p.proname,oidvectortypes(p.proargtypes)) FROM funcs p)) AS body)
-SELECT encode(sha256(convert_to(body::text,'UTF8')),'hex')='618632e2b292f9e90f2d1ca00e2a793ddf88cda69a91222a38bc43229362d83d' FROM metadata
+SELECT encode(sha256(convert_to(body::text,'UTF8')),'hex')=CASE WHEN (SELECT to_regclass('lajur.koreksi_transfer_stok') IS NOT NULL OR EXISTS(SELECT FROM pg_proc p JOIN pg_namespace n ON n.oid=p.pronamespace WHERE n.nspname='lajur' AND p.proname IN('_catat_transfer25','_ids_koreksi_transfer25','_kunci_data_transfer25','_kunci_request_transfer25','_payload_koreksi_transfer25','_payload_transfer25','_saldo_transfer25','_simpan_transfer25','_snapshot_koreksi_transfer25','_snapshot_transfer25','_validasi_jumlah_transfer25','jaga_koreksi_transfer','simpan_koreksi_transfer','simpan_transfer_sebagian','snapshot_koreksi_transfer','snapshot_transfer_sebagian'))) THEN 'd2bd497c44396507f70279bcae841872304e0e9d59fc26dfbefffdb88dc55e1c' ELSE '618632e2b292f9e90f2d1ca00e2a793ddf88cda69a91222a38bc43229362d83d' END FROM metadata
 """).fetchone()==(True,)
+
+
+def partial_installed(conn):
+    return conn.execute("""SELECT to_regclass('lajur.koreksi_transfer_stok') IS NOT NULL OR EXISTS(SELECT FROM pg_proc p JOIN pg_namespace n ON n.oid=p.pronamespace WHERE n.nspname='lajur' AND p.proname IN('_catat_transfer25','_ids_koreksi_transfer25','_kunci_data_transfer25','_kunci_request_transfer25','_payload_koreksi_transfer25','_payload_transfer25','_saldo_transfer25','_simpan_transfer25','_snapshot_koreksi_transfer25','_snapshot_transfer25','_validasi_jumlah_transfer25','jaga_koreksi_transfer','simpan_koreksi_transfer','simpan_transfer_sebagian','snapshot_koreksi_transfer','snapshot_transfer_sebagian'))""").fetchone()==(True,)

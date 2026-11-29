@@ -119,4 +119,77 @@ class ReadOnlyFailureRecovery(unittest.TestCase):
                 self.assertIn('Tidak ada perubahan disimpan.',body)
 
 
+class PartialBoundary(unittest.TestCase):
+    def modern(self,**changes):
+        v=values();v.update(mode='sebagian',jumlah='1,000001');v.update(changes);return v
+
+    def test_precision_and_large_quantity_remain_exact(self):
+        from decimal import Decimal,localcontext
+        with localcontext() as c:
+            c.prec=3
+            for raw,expected in [('1,000001','1.000001'),('2000000000.000001','2000000000.000001'),('0001.000000','1.000000')]:
+                parsed=domain.form_values(FormData(self.modern(jumlah=raw)))
+                self.assertEqual(domain.request_quantity(parsed),('sebagian',Decimal(expected)))
+
+    def test_ambiguous_nonpositive_or_overprecision_input_is_rejected(self):
+        for raw in ('','0','0.000000','-1','+1','1e2','NaN','Infinity','1.0000001','1.','1,234.5','1 000','١','1'*61):
+            with self.subTest(raw=raw),self.assertRaises(domain.IsianTidakValid):domain.request_quantity(self.modern(jumlah=raw))
+        with self.assertRaises(domain.IsianTidakValid):domain.request_quantity(self.modern(mode='other'))
+        with self.assertRaises(domain.IsianTidakValid):domain.request_quantity(self.modern(mode='seluruh',jumlah='1'))
+        self.assertEqual(domain.request_quantity(self.modern(mode='seluruh',jumlah='')),('seluruh',None))
+
+    def test_modern_wire_requires_both_mode_and_quantity_and_denies_value(self):
+        v=self.modern();self.assertEqual(domain.form_values(FormData(v))['kontrak'],25)
+        for key in ('mode','jumlah'):
+            bad=dict(v);del bad[key]
+            with self.subTest(missing=key),self.assertRaises(domain.IsianTidakValid):domain.form_values(FormData(bad))
+        for key in ('nilai','jumlah_dasar','kontrak','akun_persediaan'):
+            with self.subTest(forged=key),self.assertRaises(domain.IsianTidakValid):domain.form_values(FormData(dict(v,**{key:'25'})))
+        with self.assertRaises(domain.IsianTidakValid):domain.form_values(FormData(self.modern(asal=str(uuid4()))))
+
+    def test_correction_protocol_does_not_accept_legacy_or_fixed_object_fields(self):
+        v={k:self.modern().get(k,'') for k in domain.CORRECTION_FIELDS};v['sumber']=str(uuid4())
+        self.assertEqual(domain.correction_form_values(FormData(v))['kontrak'],25)
+        for field in ('asal','gudang_asal','gudang_tujuan','produk','tanggal','nilai'):
+            with self.subTest(field=field),self.assertRaises(domain.IsianTidakValid):domain.correction_form_values(FormData(dict(v,**{field:'forged'})))
+        for field in domain.CORRECTION_FIELDS:
+            with self.subTest(duplicate=field),self.assertRaises(domain.IsianTidakValid):domain.correction_form_values(FormData([*v.items(),(field,v[field])]))
+
+    def test_adapter_preserves_legacy_and_separates_modern_public_functions(self):
+        from unittest.mock import Mock
+        c=Mock();c.execute.return_value.fetchone.return_value=(uuid4(),)
+        with patch.object(domain.gate,'partial_installed',return_value=True):
+            domain.store(c,uuid4(),values());sql,params=c.execute.call_args.args
+            self.assertIn('lajur.simpan_transfer(',sql);self.assertEqual(len(params),9)
+            domain.store(c,uuid4(),dict(self.modern(),kontrak=25));sql,params=c.execute.call_args.args
+            self.assertIn('lajur.simpan_transfer_sebagian(',sql);self.assertEqual(len(params),10)
+            cv=dict(csrf='x',company=str(uuid4()),permintaan=str(uuid4()),sumber=str(uuid4()),mode='sebagian',jumlah='1',referensi='',fingerprint='a'*64,kontrak=25)
+            domain.store_correction(c,uuid4(),cv);sql,params=c.execute.call_args.args
+            self.assertIn('lajur.simpan_koreksi_transfer(',sql);self.assertEqual(len(params),7)
+            self.assertEqual(str(params[1]),cv['sumber'])
+
+    def test_uncertain_modern_and_correction_preserve_exact_wire_once(self):
+        for correction in (False,True):
+            v=dict(self.modern(jumlah='1,000001'),kontrak=25)
+            if correction:
+                v={k:v.get(k,'') for k in domain.CORRECTION_FIELDS};v.update(sumber=str(uuid4()),kontrak=25)
+            with patch.object(ui.gate,'writable',return_value=True):body=ui.editor(uuid4(),v,uncertain=True,correction=correction)
+            tree=EnabledControls();tree.feed(body)
+            self.assertEqual(Counter(tree.fields),Counter(domain.CORRECTION_FIELDS if correction else domain.PARTIAL_FIELDS))
+            self.assertIn('name="jumlah" value="1,000001"',body)
+            self.assertNotIn('data-stock-cancel',body.split('<script>(()=>{')[0])
+
+    def test_invalid_whole_input_is_retained_and_no_javascript_path_is_available(self):
+        with patch.object(ui.gate,'writable',return_value=True):body=ui.editor(uuid4(),dict(self.modern(mode='seluruh',jumlah='7'),kontrak=25))
+        self.assertIn('name="jumlah" value="7"',body);self.assertIn('Untuk Seluruh saldo, kosongkan jumlah.',body)
+        self.assertIn('Simpan transfer',body);self.assertNotIn('name="nilai"',body)
+
+    def test_lineage_labels_do_not_confuse_correction_with_deletion(self):
+        from datetime import datetime,timezone
+        link=dict(asal=uuid4(),pengganti=uuid4(),waktu=datetime(2026,11,29,tzinfo=timezone.utc))
+        result=ui.lineage(dict(incoming=link,outgoing=link,inverse=None))
+        self.assertIn('Pengganti dari transfer',result);self.assertIn('Dikoreksi menjadi transfer',result)
+        self.assertNotIn('Dihapus',result)
+
+
 if __name__=='__main__':unittest.main()

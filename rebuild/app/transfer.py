@@ -1,18 +1,21 @@
-"""Whole-balance physical transfers. Q/V are never accepted from a form."""
+"""Physical transfer adapters. Server owns valuation; legacy24 wire shapes remain valid."""
 import re
+from decimal import Decimal
 from uuid import UUID
-from . import saldo_awal as opening
+from . import saldo_awal as opening,transfer_gate as gate
 money=opening.money
 text_number=opening.text_number
 today=opening.today
 IsianTidakValid=opening.IsianTidakValid
 FIELDS=('csrf','company','permintaan','asal','gudang_asal','gudang_tujuan','produk','tanggal','referensi','fingerprint')
+PARTIAL_FIELDS=(*FIELDS,'mode','jumlah')
+CORRECTION_FIELDS=('csrf','company','permintaan','sumber','mode','jumlah','referensi','fingerprint')
 
 
-def form_values(data):
-    if set(data)-set((*FIELDS,'aksi')):raise IsianTidakValid('Isian formulir tidak dikenali. Jumlah dan nilai dihitung server.')
+def _form(data,fields):
+    if set(data)-set((*fields,'aksi')):raise IsianTidakValid('Isian formulir tidak dikenali. Nilai persediaan dihitung server.')
     values={}
-    for name in FIELDS:
+    for name in fields:
         parts=data.getlist(name)
         if len(parts)!=1 or not isinstance(parts[0],str):raise IsianTidakValid('Isian formulir tidak lengkap atau berulang.')
         values[name]=parts[0].strip()
@@ -22,6 +25,35 @@ def form_values(data):
     return values
 
 
+def form_values(data):
+    modern='mode' in data or 'jumlah' in data
+    result=_form(data,PARTIAL_FIELDS if modern else FIELDS);result['kontrak']=25 if modern else 24
+    if modern and result['asal']:raise IsianTidakValid('Hapus memakai jumlah dan nilai asli, bukan isian Sebagian.')
+    return result
+
+
+def correction_form_values(data):
+    values=_form(data,CORRECTION_FIELDS);values['kontrak']=25;return values
+
+
+def reference(value):
+    if len(value)>240 or any(ord(c)<32 or ord(c)==127 for c in value):raise IsianTidakValid('Referensi maksimal 240 karakter tanpa karakter kontrol.')
+    return value
+
+
+def request_quantity(values):
+    mode=values.get('mode','seluruh');raw=values.get('jumlah','')
+    if mode=='seluruh':
+        if raw:raise IsianTidakValid('Kosongkan jumlah untuk Seluruh saldo atau pilih Sebagian.')
+        return mode,None
+    if mode!='sebagian':raise IsianTidakValid('Pilih Seluruh saldo atau Sebagian.')
+    if len(raw)>60 or not re.fullmatch(r'[0-9]+(?:[.,][0-9]{1,6})?',raw):
+        raise IsianTidakValid('Jumlah harus positif, tanpa pemisah ribuan dan maksimal enam desimal.')
+    amount=Decimal(raw.replace(',','.'))
+    if amount<=0:raise IsianTidakValid('Jumlah harus lebih dari nol.')
+    return mode,amount
+
+
 def parameters(values):
     original=opening.uuid(values['asal'],'sumber transfer') if values['asal'] else None
     source=opening.uuid(values['gudang_asal'],'gudang asal');target=opening.uuid(values['gudang_tujuan'],'gudang tujuan')
@@ -29,22 +61,45 @@ def parameters(values):
     if source==target:raise IsianTidakValid('Gudang tujuan harus berbeda dari gudang asal.')
     try:when=opening.day(values['tanggal'])
     except IsianTidakValid:raise IsianTidakValid('Gunakan tanggal transfer yang valid dalam format DD-MM-YYYY.') from None
-    ref=values['referensi']
-    if len(ref)>240 or any(ord(c)<32 or ord(c)==127 for c in ref):raise IsianTidakValid('Referensi maksimal 240 karakter tanpa karakter kontrol.')
-    return original,source,target,product,when,ref
+    return original,source,target,product,when,reference(values['referensi'])
+
+
+def _require_partial(conn):
+    if not gate.partial_installed(conn):raise IsianTidakValid('Transfer sebagian dan koreksi sedang disiapkan. Buka kembali halaman setelah tersedia.')
 
 
 def preview(conn,ident,values):
-    args=(ident,*parameters(values))
-    return conn.execute("SELECT s,encode(sha256(convert_to(s::text,'UTF8')),'hex') FROM(SELECT lajur.snapshot_transfer(%s,%s,%s,%s,%s,%s,%s)s)x",args).fetchone()
+    original,source,target,product,when,ref=parameters(values)
+    if values.get('kontrak',24)==25:
+        mode,qty=request_quantity(values);_require_partial(conn)
+        if original:raise IsianTidakValid('Hapus tidak menerima jumlah pengganti.')
+        return conn.execute("SELECT s,encode(sha256(convert_to(s::text,'UTF8')),'hex') FROM(SELECT lajur.snapshot_transfer_sebagian(%s,%s,%s,%s,%s,%s,%s,%s)s)x",(ident,source,target,product,when,ref,mode,qty)).fetchone()
+    return conn.execute("SELECT s,encode(sha256(convert_to(s::text,'UTF8')),'hex') FROM(SELECT lajur.snapshot_transfer(%s,%s,%s,%s,%s,%s,%s)s)x",(ident,original,source,target,product,when,ref)).fetchone()
+
+
+def _request(values):
+    key=opening.uuid(values['permintaan'],'identitas permintaan')
+    if not re.fullmatch('[0-9a-f]{64}',values['fingerprint']):raise IsianTidakValid('Periksa dampak terbaru sebelum menyimpan.')
+    return key
 
 
 def store(conn,ident,values):
-    key=opening.uuid(values['permintaan'],'identitas permintaan')
-    if not re.fullmatch('[0-9a-f]{64}',values['fingerprint']):raise IsianTidakValid('Periksa dampak terbaru sebelum menyimpan.')
-    original,source,target,product,when,ref=parameters(values)
-    return conn.execute('SELECT lajur.simpan_transfer(%s,%s,%s,%s,%s,%s,%s,%s,%s)',
-      (ident,original,key,values['fingerprint'],source,target,product,when,ref)).fetchone()[0]
+    key=_request(values);original,source,target,product,when,ref=parameters(values)
+    if values.get('kontrak',24)==25:
+        mode,qty=request_quantity(values);_require_partial(conn)
+        if original:raise IsianTidakValid('Koreksi dan Hapus memakai tindakan tersendiri.')
+        return conn.execute('SELECT lajur.simpan_transfer_sebagian(%s,%s,%s,%s,%s,%s,%s,%s,%s,%s)',(ident,key,values['fingerprint'],source,target,product,when,ref,mode,qty)).fetchone()[0]
+    return conn.execute('SELECT lajur.simpan_transfer(%s,%s,%s,%s,%s,%s,%s,%s,%s)',(ident,original,key,values['fingerprint'],source,target,product,when,ref)).fetchone()[0]
+
+
+def preview_correction(conn,ident,values):
+    source=opening.uuid(values['sumber'],'sumber koreksi');mode,qty=request_quantity(values);ref=reference(values['referensi']);_require_partial(conn)
+    return conn.execute("SELECT s,encode(sha256(convert_to(s::text,'UTF8')),'hex') FROM(SELECT lajur.snapshot_koreksi_transfer(%s,%s,%s,%s,%s)s)x",(ident,source,mode,qty,ref)).fetchone()
+
+
+def store_correction(conn,ident,values):
+    key=_request(values);source=opening.uuid(values['sumber'],'sumber koreksi');mode,qty=request_quantity(values);ref=reference(values['referensi']);_require_partial(conn)
+    return conn.execute('SELECT lajur.simpan_koreksi_transfer(%s,%s,%s,%s,%s,%s,%s)',(ident,source,key,values['fingerprint'],mode,qty,ref)).fetchone()[0]
 
 
 def source(conn,ident):
@@ -56,9 +111,32 @@ def source(conn,ident):
       'jumlah','nilai','akun','permintaan','pengguna','payload','snapshot','waktu','pembatalan'),row,strict=True)) if row else None
 
 
+def correction_links(conn,ident):
+    links=dict(incoming=None,outgoing=None,inverse=None)
+    if not gate.partial_installed(conn):return links
+    rows=conn.execute('SELECT id,asal_id,pembalik_id,pengganti_id,waktu,snapshot FROM lajur.koreksi_transfer_stok WHERE %s IN(asal_id,pembalik_id,pengganti_id)',(ident,)).fetchall()
+    for row in rows:
+        record=dict(zip(('id','asal','pembalik','pengganti','waktu','snapshot'),row,strict=True))
+        for key,index in (('incoming',3),('outgoing',1),('inverse',2)):
+            if row[index]==ident:links[key]=record
+    return links
+
+
+def request_result(conn,key,actor):
+    row=conn.execute('SELECT coalesce(asal_id,id) FROM lajur.transfer_stok WHERE permintaan_id=%s AND pengguna_id=%s',(key,actor)).fetchone()
+    if not row and gate.partial_installed(conn):row=conn.execute('SELECT pengganti_id FROM lajur.koreksi_transfer_stok WHERE permintaan_id=%s AND pengguna_id=%s',(key,actor)).fetchone()
+    return row[0] if row else None
+
+
 def source_values(row,key,company,csrf):
     return dict(csrf=csrf,company=str(company),permintaan=str(key),asal=str(row['id']),gudang_asal=str(row['gudang_asal']),
-      gudang_tujuan=str(row['gudang_tujuan']),produk=str(row['produk']),tanggal=row['tanggal'].strftime('%d-%m-%Y'),referensi='',fingerprint='')
+      gudang_tujuan=str(row['gudang_tujuan']),produk=str(row['produk']),tanggal=row['tanggal'].strftime('%d-%m-%Y'),referensi='',fingerprint='',kontrak=24)
+
+
+def correction_values(row,key,company,csrf):
+    snap=row['snapshot'];mode=snap.get('mode','seluruh')
+    return dict(csrf=csrf,company=str(company),permintaan=str(key),sumber=str(row['id']),mode=mode,
+      jumlah=snap.get('jumlah_diminta') or '',referensi=row['referensi'],fingerprint='',kontrak=25)
 
 
 def options(conn,values):
@@ -70,9 +148,7 @@ def options(conn,values):
       barang=opening.choices(conn,'barang',selected=[selected('produk')] if selected('produk') else []))
 
 
-
 def integrity(conn,cutoff):
-    # No NULL-journal shortcut: only these proven physical pairs are exempt from GL.
     return conn.execute("""WITH pairs AS(SELECT dokumen_id,produk_id,akun_persediaan,count(*) n,count(DISTINCT gudang_id) warehouses,
       sum(perubahan_jumlah) q,sum(perubahan_nilai) v,min(perubahan_jumlah) minq,max(perubahan_jumlah) maxq,
       min(perubahan_nilai) minv,max(perubahan_nilai) maxv,bool_and(jurnal_id IS NULL) nojournal
