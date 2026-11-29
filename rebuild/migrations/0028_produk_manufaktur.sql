@@ -27,6 +27,11 @@ CREATE TRIGGER master_tetap BEFORE DELETE OR TRUNCATE ON lajur.produk_manufaktur
  FOR EACH STATEMENT EXECUTE FUNCTION lajur.larang_ubah_buku();
 REVOKE ALL ON lajur.produk_manufaktur,lajur.audit_produk_manufaktur FROM PUBLIC;
 
+-- FORCE RLS also applies inside the owner-definer proof. Only that non-login
+-- owner may read its bound actor/company's old product audit; tenant ACLs stay closed.
+CREATE POLICY baca_bukti_manufaktur28 ON lajur.audit_produk FOR SELECT TO lajur_pilot_owner
+ USING((pengguna_id,perusahaan_id) IN(SELECT * FROM lajur.konteks()));
+
 -- Internal-only manufacturing goods need not pretend to be bought or sold.
 -- The deferred product proof below requires their manufacturing master at COMMIT.
 DO $internal$
