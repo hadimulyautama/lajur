@@ -1,0 +1,73 @@
+{
+  "status": "ACTIVE_VERIFIED",
+  "application_commit": "df8a68aba5eff07cd0fd40355000042fbf1fb761",
+  "PR": 32,
+  "deployment": "226ac8eb-4dd3-4159-987b-6eddce7851b1",
+  "reader0_deployment": "ac7e6494-8ccc-4ad2-97a5-be4dbb97c158",
+  "schema": "0028",
+  "modules": 25,
+  "tables": 73,
+  "sequences": 3,
+  "app_files": 84,
+  "app_sha256": "098b693b0d075014b39bcf806ef1f7f1b245aedbf33990faa3534e48931797c5",
+  "migration_sha256": "d0a480e95c81e7d1ee626c985dcfdff5f231b4f0344ff891b0e105a9ae978b29",
+  "catalogue": "c10cb82616d334a62174a33bb7e9cb88cd01c1e184e421afb0d3384121785eeb",
+  "manufacturing_flag": "1",
+  "old_flags_preserved": 19,
+  "targeted": {
+    "run": 46290429839,
+    "status": "SUCCESS",
+    "tests": 89,
+    "files": 14
+  },
+  "full_ci": "NOT RUN",
+  "QA": {
+    "PG_checks": 128,
+    "browser_groups": 40,
+    "hosted_UI_cases": 11
+  },
+  "backup": {
+    "bytes": 1543047,
+    "sha256": "bc0d5e4d7b8381be94a19e964cfcf81c0f0ca0029604f90ebcf33cb79dcd8ab2",
+    "restore": "PASS; backup/restore remained internal on existing Beta DB volume"
+  },
+  "migration": {
+    "status": "COMMITTED_ONCE",
+    "original_after": "STOPPED overly-narrow constraint-trigger metadata allowlist; ownunfreezePASS",
+    "recheck": "PASS exactconstraintset/type/deferred undernewownedfreeze; all71rows/3seq/ACL/roles/GLAPARstock9cutoffs unchanged",
+    "recheck_cleanup": "UNFROZEN",
+    "DDL_retried": false,
+    "old_attempts_preserved": true
+  },
+  "runtime": "PASS exactSHA84files20flags/health200",
+  "HTTPS": {
+    "status": "PASS",
+    "routes": 52,
+    "no_cookie": true
+  },
+  "platform": {
+    "status": "SUCCESS",
+    "issues": 0,
+    "pending": null,
+    "old_reader0": "REMOVED"
+  },
+  "hosted_master": {
+    "status": "PASS_SCOPED_UI_ONLY",
+    "SKU": "QA-MFG32-HOSTED",
+    "id": "8add4f05-76e8-4723-ab32-bdabfc2fe547",
+    "final": "Diarsipkan versi3",
+    "writes": "3 visible outcomes; no retries",
+    "GL_stock_hosted": "NOT independently measured",
+    "receipt_sha256": "3dd636eda015cefeb3b7f8e0b6d674ebca5aac3965fc216dc13d39a91de9ccce",
+    "user_tabs_untouched": true
+  },
+  "limitations": [
+    "Master/formula only; conversion/actual stock/COGS/cost policies/PadiFlow NOT IMPLEMENTED",
+    "BFCache component simulation, not realcache replay",
+    "No physical HP/Safari/allroles",
+    "Full JS preference/noscript presentation not verified",
+    "Receipt versionlink gated while flag0; numericfield focus/sectionanchors P3"
+  ],
+  "rollback": "reader28/Manufaktur0 orfixforward; neverrestore27overnewactivity",
+  "provenance": "Rootrelease-final + independentPG/browser/officialCUA receipts; source/readback and UI proofs separate"
+}

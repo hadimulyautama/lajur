@@ -1,5 +1,77 @@
 # Fondasi persediaan per gudang dan HPP
 
+## Irisan G — Master Manufaktur Standar (PR32/schema0028)
+
+**Aktif dan terverifikasi:** aplikasi `df8a68aba5eff07cd0fd40355000042fbf1fb761`, Railway `226ac8eb-4dd3-4159-987b-6eddce7851b1` SUCCESS,84berkas aplikasi/hash `098b693b0d075014b39bcf806ef1f7f1b245aedbf33990faa3534e48931797c5`, flag Manufaktur1 dan19flag lama tetap1. Schema0028/25modul/73tabel/3sequence. Ini master standar yang berdiri sendiri; belum menjalankan Konversi Produk, konsumsi stok, output produksi, HPP aktual atau integrasi PadiFlow.
+
+Urutan yang dikoreksi mengikuti permintaan pengguna: **Produk Manufaktur/formula → Konversi Produk STANDARD beserta prasyarat biaya → pengeluaran/HPP/penjualan barang**. Parser penjualan lokal `fffde83` dan prototipe biaya/batch `5b40e8f` tetap disimpan, bukan fitur live. SQL0028 prototipe tersebut tidak boleh diterapkan: nomor0028 sudah dipakai master manufaktur ini. PadiFlow tidak boleh menahan alur manufaktur standar.
+
+### Kontrak master yang sudah tersedia
+
+- Satu katalog Produk/Satuan, bukan SKU duplikat. Tambah produk manufaktur menyimpan SKU dan formula dalam satu transaksi serta satu Simpan; tanpa draf atau tinjau wajib. Produk biasa yang sudah ada belum diadopsi menjadi manufaktur, sesuai batas yang disebut dokumentasi Kledo; uji tulis Kledo tidak dilakukan.
+- Jenis tetap Barang, termasuk setelah arsip. Produk internal boleh tidak dijual maupun dibeli. Master tidak memerlukan saldo, gudang, periode, jurnal atau profil persediaan agar dapat disimpan; profil serta akun persediaan baru wajib ketika konversi aktual dibuka.
+- Acuan hasil utama harus positif. Tiap bahan dan hasil mempunyai SKU/satuan sendiri; maksimal20baris per bagian, kuantitas tepat enam desimal. Bahan0 sah. Hasil samping kosong berarti belum ditetapkan, berbeda dari0 eksplisit. Produk, merek, bahan, kemasan dan hasil samping semuanya data pengguna; tidak ada tahap gabah/PK/beras yang ditanam dalam kode.
+- Formula berjenjang, self-SKU dan circular sah. Snapshot hanya satu tingkat dan menautkan versi formula komponen saat disimpan; tidak mengekspansi atau memproduksi anak otomatis. Gabah→PK→Premium→kemasan hanyalah contoh pengguna. Historis membaca snapshot immutable, bukan katalog terbaru.
+- Akun dan nilai biaya produksi adalah **rencana untuk acuan formula**, terpisah dari harga acuan jual/beli. Belum menghitung biaya bahan atau HPP; tidak membuat kas, utang atau jurnal. Akun biaya tetap harus beban/debit/leaf yang sah, termasuk saat master diarsipkan.
+- Ubah menghasilkan revisi Produk dan versi Formula baru; Arsip/aktifkan melalui status dan satu Simpan. Audit lama tetap. Batal/GET tidak menyimpan. Request mengikat aktor, perusahaan, revisi dan seluruh payload; known replay mengembalikan bukti tanpa menulis ulang.
+- Kerangka form/daftar langsung tampil sebelum lookup. Lookup barang/satuan diambil batch, respons perusahaan diperiksa ulang dan respons usang diabaikan. Hasil belum pasti mengunci payload serta menampilkan Nama/SKU/acuan/counts; retry tetap request yang sama. Saat flag0, bukti receipt tetap tersedia tetapi halaman/tautan versi normal masih digate.
+
+Reuse: validator katalog, satuan/rasio, editor produk, CSRF/authority, stream shell, konteks respons dan public writer Produk dipakai kembali. Modul manufaktur menambah formula/version/proof. Tidak memanggil inti posting karena master bukan peristiwa pembukuan. Dua tabel baru FORCE RLS, audit immutable, DML langsung dicabut. Policy SELECT audit Produk lama hanya bagi owner nonlogin dalam aktor/perusahaan `konteks()`; tenant dan identity tetap tidak diberi SELECT.
+
+### Matriks penerimaan dan batas bukti
+
+| Alur | Fixture independen | Beta online resmi |
+|---|---|---|
+| Tambah SKU+formula satu Simpan |PASS atomik, late rollback, internal,self,nested,circular,kemasan/hasil samping/biaya|PASS satu master QA baru, internal dan self0,25kg untuk hasil1kg|
+| Ubah/Arsip/aktifkan/versi |PASS snapshot,stale,archive/reactivate,child-version tetap|PASS notev2 dan Arsipv3 pada master QA sendiri; tidak mengklaim aktifkan ulang hosted|
+| Batal dan pemulihan |PASS invalidinput tetap,readonly503,uncertain/status/retry,klik ganda satu versi|PASS Batal note390, tidak mengubah notev2; error/retry hosted belum diuji|
+| Isolasi/hak/replay/konkurensi |PASS128cekPG termasuk8overlap nyata dan58edge/proof;40kelompokbrowser terlingkup|Admin ContohA/Data contoh saja; tenantB/peran lain hosted belum diuji|
+| Nol stok/jurnal |PASS hash tabel finansial/stok/periode/counter; hanya master/audit yang berubah|Tidak diukur melalui DB/jaringan hosted setelah entry; jangan samakan bukti fixture dengan Beta|
+| Desktop/ponsel |Chromium1366/390; UI/UX melihat gambar sendiri|PASS desktop dan viewport390, menu/Escape/fokus/navclose/bodywidth; bukan HP fisik/Safari|
+| Pemulihan/migrasi |Fresh/repeat/ghost/tamper dan restore73tabel/3sequence PASS|Backup27/restoreinternal71tabel/3sequence PASS;0028 sekali; kontrol71data lama/ACL/3sequence/GL/AP/AR/stok9cutoff tetap|
+
+89unit/14berkas dari log [targeted exact46290429839](https://github.com/hadimulyautama/lajur/actions/runs/46290429839) SUCCESS. CI penuh **NOT RUN**. Browser40 adalah kelompok kasus terlingkup, bukan40suite; raw harness gagal dan tujuh kasus recovery yang direkonstruksi dari exit0/receipt dijelaskan dalam bukti. BFCache berupa simulasi komponen; packetloss nyata, literal noscript pada preferensi browser penuh, HP fisik/Safari/seluruh peran belum diverifikasi.
+
+QA hosted resmi11kasus: SKU `QA-MFG32-HOSTED`, ID `8add4f05-76e8-4723-ab32-bdabfc2fe547`, createv1→ubah notev2→Arsipv3, tiga hasil UI diketahui tanpa Save retry. Master akhir Diarsipkan; tab QA ditutup dan viewport dikembalikan. Tidak menyentuh master/dokumen lain, Kledo atau Flow. Tidak mengklaim jumlah POST/status303 atau saldoGL dari CUA.
+
+### Penugasan aktual
+
+| Peran | Identitas dan bukti |
+|---|---|
+| UI visual |ui_purchase_payment27 — gambar normal1366/390 serta recovery1366final; ACCEPTterlingkup|
+| UX alur |ux_purchase_payment27 — case/DOM/gambar dan closure recovery; FINAL ACCEPTterlingkup|
+| Frontend developer |frontend_manufaktur28 — proposal privat yang diintegrasikan root, review basis/satuan; bukan QA|
+| Backend developer |backend_sales28 — SOURCE ACCEPT dan delta final df8; bukan pelaksana browser|
+| Akuntansi |accounting_sales28 — SOURCE ACCEPT master0posting, rencana bukanHPP|
+| PostgreSQL reviewer |postgres_purchase_payment27 — SQL/policy owner dan manifest; SOURCE ACCEPT|
+| QA PostgreSQL/restore |qa_pg_purchase27 —128pemeriksaan; tidak deploy|
+| QA browser/hosted |qa_hosted_pr30_resume —40kelompokfixture+11kasusUIBeta; tidak deploy|
+| AppSec |appsec_manufaktur28 — SOURCE ACCEPT97; delta respons df8 dibaca backend/root tanpa mengubah kontrak keamanan|
+| SRE |sre_purchase_payment27 — draftoperator/review/closure; allowlist constrainttrigger dikoreksi setelah diagnosis, operasi tetap root|
+| Finance/HPP dan arsitektur |finance_hpp_sales28/architecture_cost_basis28 — kontrak dan review irisan Konversi berikut; tidak memilih kebijakan tenant|
+| Koordinasi dan implementasi/rilis |root — satu integrator/penulis/pelaksana deploy|
+| Technology stack/pajak |Tidak ditugaskan ulang pada irisan master; stack dan perhitungan pajak tidak berubah|
+
+### Rilis dan pemulihan
+
+Reader28/flag0 `ac7e6494-8ccc-4ad2-97a5-be4dbb97c158` dipasang melalui patch resmi; reader27 berhenti. Backup27 internal1543047byte SHA`bc0d5e4d7b8381be94a19e964cfcf81c0f0ca0029604f90ebcf33cb79dcd8ab2` dan restore terisolasi lulus.0028 committed sekali. Pemeriksa metadata awal berhenti karena tidak memasukkan entri `pg_constraint` bertipe `t` milik constraint trigger Produk; database segera unfrozen, fitur tetap0. Diagnosis Beta dan fixture membuktikan CHECK+constrainttrigger memang tepat; digest27/28 cocok. Pemeriksa dikoreksi secara terbatas dan direview SRE, lalu seluruh cek dijalankan di bawah freeze baru milik operasi tanpa mengulang migrasi. Persiapan direktori verifikasi sempat gagal sebelum koneksi DB; readback membuktikan override[]/receipt tidak ada sebelum direktori0700 disiapkan. Seluruh percobaan lama dipertahankan. Recheck seluruh data/ACL/peran/sequence/laporan lulus dan owned-unfreeze selesai.
+
+Aktivasi resmi flag1 menghasilkan deployment final226ac8eb SUCCESS, runtime84hash/20flag/health200 dan52GETHTTPS tanpa cookie PASS; tidak ada patch tertunda. Backup/dump tetap internal, restore dikarantina. Recovery minimum reader28/Manufaktur0 atau fix-forward; jangan memulihkan backup27 di atas aktivitas baru. Flag0 menutup halaman manufaktur, bukan hanya tombol tulis. P3 nonblocking: form panjang/anchor, fokus angka yang salah, tautan versi dari receipt saat flag0.
+
+### Konversi STANDARD berikutnya — belum diimplementasikan
+
+Kerjakan sebagai satu irisan operasional bersama prasyarat biayanya, bukan rilis pengaturan saja lagi. Pilihan FIFO/Average dan cakupan valuasi berasal dari Pengaturan pengguna, berversi dan terikat pada preview/posting; tidak menjadikan current-pool transfer25 sebagai default HPP. FIFO memerlukan layer/basis awal biaya yang direkonsiliasi. Jangan mengarang lot lama dari Q/V atau transfer gabungan; satu sumber per gudang belum berarti satu sumber per perusahaan. Partial allocation juga memerlukan aturan sen/residu yang eksplisit.
+
+Input/output wajib profil serta akun persediaan sah. Snapshot formula menjadi isian awal; kuantitas dan biaya aktual dikonfirmasi operator. Baca kebutuhan bruto dari stok sebelum membuat output; self/circular tidak boleh memakai hasil operasi itu sendiri untuk menutup kekurangan input. Nilai hasil utama/samping dialokasikan eksplisit; kosong bukan0. Konservasi nilai universal, neraca massa tidak universal: meter kayu+liter cat→unit meja sah. Bahan pelanggan jasa giling tetap bukan aset perusahaan.
+
+Baseline resmi Kledo mencatat kredit biaya produksi saat konversi lalu realisasi melalui Menu Biaya pada akun yang sama; tidak membuat kas/utang atau Biaya otomatis. Nilai rencana master tidak diasumsikan aktual. Reuse inti posting/pembalik dan ordinal fisik/audit; pembelian/transfer/koreksinya harus menjaga kesesuaian sumber biaya. [Alur konversi](https://kledo.com/detail-faq/bagaimana-cara-melakukan-konversi-produk/) dan [realisasi biaya produksi](https://kledo.com/detail-faq/mengapa-harus-merealisasikan-biaya-produksi-secara-manual-padahal-sudah-terinput-saat-konversi-produk/).
+
+### Referensi PadiFlow — terpisah dari rilis standar
+
+Pemeriksaan baca-saja sumber rilis29Nov: repo penggilingan-beras, deployment859d5ec8-7813-487e-b402-37ee27b3961b, SHA`7a9c935a4a2357d1cce3af764fd807bfeb9bd4e2`. Checkout produksinya tidak diubah. Pada SHA itu mesin harga/HPP aktif sudah dihapus; catatan costing1Sept bersifat historis. Komposisi FIFO silo adalah jejak operasional, bukan bukti FIFO finansial. Hasil berupa entri individual yang dijumlahkan. Premium lama boleh masuk proses baru; hasil dari proses sama yang masih berjalan tidak boleh kembali menjadi input. Owner pabrik/pelanggan dipisah; neraca memakai seluruh aktual bahan+hasil termasuk hasil samping, bukan menutup susut negatif menjadi0. ProsesTerpadu adalah proyeksi mutable, bukan kejadian jurnal immutable.
+
+Varian PadiFlow kelak memakai identitas kejadian+versi/fingerprint, masukan/tambahan/sisa, hasil aktual, kepemilikan dan sumber biaya finansial Lajur; jangan posting baru setiap proyeksi berubah. Tidak ada integrasi yang diaktifkan. [transfer](https://github.com/hadimulyautama/penggilingan-beras/blob/7a9c935a4a2357d1cce3af764fd807bfeb9bd4e2/app/services/transfer.py), [hasilSUM](https://github.com/hadimulyautama/penggilingan-beras/blob/7a9c935a4a2357d1cce3af764fd807bfeb9bd4e2/app/services/stok.py), [penyosohan](https://github.com/hadimulyautama/penggilingan-beras/blob/7a9c935a4a2357d1cce3af764fd807bfeb9bd4e2/app/penggilingan/gudang2/polishing.py), [jasa](https://github.com/hadimulyautama/penggilingan-beras/blob/7a9c935a4a2357d1cce3af764fd807bfeb9bd4e2/app/services/jasa.py), [proyeksi](https://github.com/hadimulyautama/penggilingan-beras/blob/7a9c935a4a2357d1cce3af764fd807bfeb9bd4e2/app/services/proses_bersama.py).
+
 ## Irisan F — Pembayaran Tagihan Pembelian (rilis PR31/schema0027)
 
 Terverifikasi tayang29Nov2026WIB: aplikasi14fb6c6, Railwaye82815c0 SUCCESS, schema0027/24modul/71tabel/3sequence. Baseline source e65e58b/schema0026. Root tetap satu penulis/pelaksana rilis. Satu pembayaran parsial/lunas terikat pada versi tagihan aktif, akun utang snapshot, satu rekening kas/bank aktif eksplisit dan tanggal pembayaran DD-MM-YYYY; Dr utang/Cr kas-bank melalui `posting_draf`. Nominal positif maksimal sisa SELURUH pembayaran tercatat. Periode pembayaran terbuka; periode invoice boleh tertutup. Tidak mensyaratkan stok latest atau master barang/gudang/pemasok masih aktif, tidak mengubah stok, nilai, HPP atau ordinal fisik.
