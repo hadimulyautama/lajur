@@ -1,0 +1,96 @@
+{
+  "release": 37,
+  "status": "READY_QA_PUSHED_STAGED_NOT_DEPLOYED",
+  "candidate_application": "b91370d372fd20c046140cde44d7a483960e74db",
+  "baseline_application": "f01e9ff11c23e15d31d4cd2aa33c338248dc542d",
+  "app_files": 99,
+  "app_source_sha256": "95155aba58d4a72fa6c1b5b0782964061c119257e3eb86076d7053ecedb75b77",
+  "schema": "0031_faktur_barang unchanged",
+  "scope": "Optional temporary profit scenarios on standard Konversi: expected revenue/grossprofit/margin/selectedsellingcontribution/estimatedbreakeven; baseunits, minorinteger arithmetic, roundonceperoutput. No stock/journal/scenariopersistence. Full validquote required.",
+  "financial_boundary": "Separate sibling after financialFORM+SCRIPT; namelessscenarioinputs; no newendpoints/SQL/valuation/writer/auth/flags; financialSave staysvalid withunknownscenario; noautomaticPadiFlow/lotselection",
+  "validation": {
+    "targeted_local": "167/13 PASS exactb913",
+    "targeted_remote": {
+      "run": 46392913321,
+      "head": "b91370d372fd20c046140cde44d7a483960e74db",
+      "status": "SUCCESS",
+      "tests": 167,
+      "files": 13,
+      "attempt": 1
+    },
+    "full_CI": "NOT RUN; legacydisabled/manualonlyfull",
+    "independent_browser": "28ordinarycore+2ordinarytransport+1controlledcomponent; Node19oraclesSEPARATE",
+    "finance": "13independentDecimalvsJSoracles on de256, CALCULATOR literalbyteidenticalb913",
+    "UI_UX": "ActualChromium1366/390valid/selling/loss/stale andcomponentrecovery ACCEPTscoped",
+    "AppSec_SRE": "Source/operatorexactb913ACCEPT; no schema migration/newbackup/freeze required",
+    "pure_simulator": "Twoindependentwhole84table/3sequence/metadataACLpairs EXACTEQUAL;0network/submit/FormDataFPsavechanges",
+    "ordinary_save": "ONEactualnativeKonversiPOST303/noRetry/B0 withunknownSim; RAW37kg/Rp491k,MAIN4kg/Rp45k,SIDE1kg/Rp10k; cost5kg/Rp55k; Dr1400/Cr1300Rp10k,oneaudit; companyBunchanged; cutoffGL-stock0",
+    "recovery": "ActualDOMCONTROL: native submit prevented atdocument, syntheticpersistedpageshow, Backfocusenabledretry,0request/POST; NOTliteralBFCache"
+  },
+  "preserved_failures": [
+    "A183visiblelabelpointedhiddenstreamscaffold; fixeduniqueDOMprefixb913 andactualregressionPASS",
+    "OriginalheldSaveharnessdeadlockbeforeforward; canceledownedworker; independentdoc/keyabsent+84/3unchanged; onlythenonefreshordinaryPOST",
+    "PGpre-Saveno-sequence-changeoracle corrected for exactonelegitimateaudit_drafsequence916→917 fromsharedposting; no repeatedSave",
+    "Componenthelperinitialcost55staleafterFIFOconsumption; nextvalidquote75 reviewed; readonlycomponentonly resumed"
+  ],
+  "performance": {
+    "scope": "Same pureclientactions,6samples,2outputs4kg+1kg,Chrome158.0.8127.88,1366/390nativePGfixture",
+    "input_to_metrics_DOM_ms": {
+      "min": 0.1,
+      "max": 0.9,
+      "median": 0.25
+    },
+    "network_delta": 0,
+    "limits": "DOMmutationnotpaint,notRailway/p95/SLO;aria-live300msseparate; no100k/1mloadtestnewcalculatorhasnoSQL"
+  },
+  "fixture": "SourcearchivefreshrestorePASS84/3/28metadataACL/RLS/currentroles;2explicitprincipalOIDmaps; owned15492hostarchivedandSTOPPED_VERIFIED; finalarchiveNOTactualrestored",
+  "limitations": [
+    "Fullvalidquoteonly; partialcostknown/allocationinvalid simulation unavailable",
+    "Scenario temporary inpage, no savedscenarios",
+    "Physicalphone/Safari/WebKit/VoiceOver/literalBFCache/hostedbusinessPOST NOTRUN",
+    "Physicalbatchselection andPadiFlowintegration NOTAVAILABLE"
+  ],
+  "P3": [
+    "Add peroutputrevenuecaption",
+    "Thousandsseparatorforextremepercentages"
+  ],
+  "rollback": "Previousapplicationf01 on schema31, preserve23flags/businessdata; no reader30/restore30",
+  "approval": {
+    "patch": "06f0e01c-e339-4769-af2f-b83d010c43da",
+    "scope": "OnlyBetawebsourcebranch+commit",
+    "state": "Oneofficialcardrequestactive; notappliedyet"
+  },
+  "certificates": {
+    "browser": {
+      "name": "QA-SIM37-BROWSER-FUNCTIONAL-CERTIFICATE.json",
+      "sha256": "5b3753b41c4a56127e34bbafb1bc5ffbefd0fddca837b7cb951031d7798113c9"
+    },
+    "browser_addendum": {
+      "name": "QA-SIM37-BROWSER-CLOSURE-ADDENDUM.json",
+      "sha256": "3f4a50ad0b9487e7839e7a0698fbd932842e866ac048b660128823c48d40f85a"
+    },
+    "PG": {
+      "name": "QA-SIM37-INDEPENDENT-PG-CERTIFICATE.json",
+      "sha256": "790c19a9448626097dedd0ce951d480003e8d82e8ab5954e5661e41d8110c4b3"
+    },
+    "PG_closure": {
+      "name": "QA-SIM37-FINAL-CLOSURE.json",
+      "sha256": "213198808d72b99c5645485308301f5c5d3db71744bf2719cddd1fe4d680b6dc"
+    }
+  },
+  "PR": 37,
+  "approval_recovery": {
+    "state": "ORIGINAL_CARD_PUBLISHED_RECEIPT_UNCONFIRMED",
+    "original_exec_cell": "g63:478 LOST whenexec runtime replaced; do notrewait/reissue blindly",
+    "requestId": "manager:2591335c7158429aa672c0787687072f:13",
+    "card_notification": "messaging-elicitation-notice-23a8c4359e266fa37977e7b168d0841849360bcfc6db9b3866e049edc1dac73f:sent",
+    "last_readback": "Patch06f0e01c STAGED2sourcefields; web42705f01SUCCESS,DB9562unchanged; no deployment yet",
+    "verified_utc": "2026-11-30T10:47:52.543742+00:00",
+    "rule": "Neverrepeataccept oruseanotherapplypath whileoriginalcardstatusunknown; readactualplatform/originalresult first"
+  },
+  "current_live": {
+    "application": "f01e9ff11c23e15d31d4cd2aa33c338248dc542d",
+    "deployment": "42705fd1-7767-473e-b274-26867defe65a",
+    "DB": "9562ed18-dbf2-4394-a843-b308bc244286"
+  }
+}
