@@ -84,6 +84,8 @@ def _page(title, content, session):
     contact_nav = '<a href="/kontak">Kontak</a>' if kontak_enabled() else ''
     from .produk import enabled as produk_enabled
     product_nav = '<a href="/produk">Produk dan Satuan</a>' if produk_enabled() else ''
+    from . import manufaktur_gate
+    if manufaktur_gate.enabled(): product_nav += '<a href="/manufaktur">Manufaktur</a><a href="/manufaktur/konversi">Konversi Produk</a>'
     from .persediaan_gate import enabled as persediaan_enabled
     inventory_nav = '<a href="/pembelian">Pembelian</a><a href="/persediaan">Persediaan</a>' if persediaan_enabled() else ''
     from .pajak import enabled as pajak_enabled

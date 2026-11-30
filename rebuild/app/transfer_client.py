@@ -17,6 +17,7 @@ SCRIPT=script(r'''
    const label=deleting?'Dikembalikan sesuai transfer asal: ':r.mode==='sebagian'?(/^0(?:\.0+)?$/.test(String(r.sesudah_asal_jumlah))?'Dipindahkan · Seluruh saldo (sesuai jumlah yang diisi): ':'Dipindahkan · Sebagian: '):'Dipindahkan · Seluruh saldo: ';
    impact.append(node('p',label+q(r.jumlah)+' '+u+' / '+money(r.nilai),{class:'impact-total'}));
   }
+  const rule={'FIFO_SUMBER_ASAL_REMAINING_HALF_UP_SEN_1':'FIFO · sumber finansial asal','AVERAGE_GUDANG_REMAINING_HALF_UP_SEN_1':'Rata-rata bergerak · barang–gudang','PROPORSI_SALDO_HALF_UP_SEN_1':'Proporsi saldo gudang','INVERSE_NILAI_ASLI':'Nilai dan alokasi asli yang dibalik'}[r.aturan_alokasi]||'Sesuai dokumen asal';impact.append(node('p','Dasar biaya: '+rule+'.'));
   if(BigInt(String(r.nilai))===0n)impact.append(node('p','Nilai tercatat yang ikut Rp0; jumlah tetap berpindah.'));
   const grid=node('div',undefined,{class:'transfer-balances'}),before=correcting?[s.inverse.saldo_asal,s.inverse.saldo_tujuan]:[r.saldo_asal,r.saldo_tujuan];
   for(const[index,label,g,aq,av]of [[0,'Asal',r.gudang_asal,r.sesudah_asal_jumlah,r.sesudah_asal_nilai],[1,'Tujuan',r.gudang_tujuan,r.sesudah_tujuan_jumlah,r.sesudah_tujuan_nilai]]){

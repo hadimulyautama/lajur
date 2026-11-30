@@ -10,6 +10,8 @@ import subprocess
 import sys
 
 RULES=(
+    (('rebuild/app/konversi*.py','rebuild/migrations/*konversi*.sql','rebuild/tools/migrasi_konversi*.py','rebuild/tests/test_konversi*.py','rebuild/tests/cost_oracle29.py'),('test_konversi*.py','test_dasar_biaya.py','test_manufaktur*.py','test_pembelian*.py','test_saldo_awal.py','test_transfer.py','test_shell_stream.py')),
+    (('rebuild/app/manufaktur*.py','rebuild/migrations/*manufaktur*.sql','rebuild/tools/migrasi_produk_manufaktur.py','rebuild/tests/test_manufaktur*.py'),('test_manufaktur*.py','test_produk*.py','test_persediaan.py','test_shell_stream.py')),
     (('rebuild/app/pembelian*.py','rebuild/app/utang_pemasok.py','rebuild/app/isian_persediaan.py','rebuild/migrations/*pembelian*.sql','rebuild/tools/migrasi_pembelian*.py','rebuild/tests/test_pembelian*.py'),('test_pembelian*.py','test_saldo_awal.py','test_transfer.py','test_shell_stream.py')),
     (('rebuild/app/transfer*.py','rebuild/app/persediaan_form*.py','rebuild/migrations/*transfer*.sql','rebuild/tools/migrasi_transfer*.py','rebuild/tests/test_transfer.py'),('test_transfer.py','test_saldo_awal.py','test_shell_stream.py')),
     (('rebuild/app/sidebar.py','rebuild/app/web.py','rebuild/tests/test_sidebar.py'),('test_sidebar.py','test_shell_stream.py')),

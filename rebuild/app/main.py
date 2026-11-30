@@ -11,6 +11,8 @@ from .biaya_terutang_web import router as biaya_terutang_router
 from .pajak_web import router as pajak_router
 from .kontak_web import router as kontak_router
 from .produk_web import router as produk_router
+from .manufaktur_web import router as manufaktur_router
+from . import manufaktur_gate
 from .konfigurasi import database
 from .web import router
 from .kas_bank_web import router as kas_bank_router
@@ -22,6 +24,9 @@ app.include_router(router)
 app.include_router(kas_bank_router)
 app.include_router(kontak_router)
 app.include_router(produk_router)
+from .konversi_web import router as konversi_router
+app.include_router(konversi_router)
+app.include_router(manufaktur_router)
 from .persediaan_web import router as persediaan_router
 app.include_router(persediaan_router)
 from .saldo_awal_web import router as saldo_awal_router
@@ -125,6 +130,11 @@ def health():
             if (persediaan_gate.configured() or persediaan_gate.installed(connection)) and (
                     not persediaan_gate.ready(connection) or (persediaan_gate.configured() and not persediaan_gate.enabled())):
                 raise ValueError('Gudang dan profil persediaan belum siap.')
+            from . import konversi_gate
+            if (konversi_gate.configured() or konversi_gate.installed(connection)) and not konversi_gate.ready(connection):
+                raise ValueError('Konversi Produk belum siap.')
+            if (manufaktur_gate.configured() or manufaktur_gate.installed(connection)) and not manufaktur_gate.ready(connection):
+                raise ValueError('Master manufaktur belum siap.')
             if produk.enabled() and not produk.ready(connection):
                 raise ValueError('Migrasi produk belum siap.')
             if kontak.enabled() and not kontak.ready(connection):
