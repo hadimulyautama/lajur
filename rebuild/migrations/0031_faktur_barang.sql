@@ -197,8 +197,8 @@ DO $bridge$ DECLARE src text;decl text;anchor text;replacement text;BEGIN
  replacement:=$r$ ELSIF p_mod='penjualan' THEN
  SELECT tanggal INTO STRICT d FROM lajur.faktur_barang_stok WHERE(perusahaan_id,id)=(p_t,p_doc);
  IF p_leg IS DISTINCT FROM 'masuk' THEN RAISE EXCEPTION USING ERRCODE='23514',MESSAGE='Leg penjualan belum didukung';END IF;
- SELECT jsonb_agg(jsonb_build_object('aksi','pakai','gudang',h.gudang_id,'produk',i.produk_id,'jumlah',i.jumlah_dasar::text) ORDER BY i.urutan) INTO moves
- FROM lajur.faktur_barang_stok h JOIN lajur.item_faktur_barang_stok i ON(i.perusahaan_id,i.dokumen_id)=(h.perusahaan_id,h.id) WHERE(h.perusahaan_id,h.id)=(p_t,p_doc);
+ SELECT jsonb_agg(jsonb_build_object('aksi','pakai','gudang',sale_header.gudang_id,'produk',i.produk_id,'jumlah',i.jumlah_dasar::text) ORDER BY i.urutan) INTO moves
+ FROM lajur.faktur_barang_stok sale_header JOIN lajur.item_faktur_barang_stok i ON(i.perusahaan_id,i.dokumen_id)=(sale_header.perusahaan_id,sale_header.id) WHERE(sale_header.perusahaan_id,sale_header.id)=(p_t,p_doc);
 $r$||anchor;
  IF(length(src)-length(replace(src,anchor,'')))/length(anchor)<>1 THEN RAISE EXCEPTION 'Bridge31 generation anchor changed';END IF;EXECUTE replace(decl,anchor,replacement);
  SELECT prosrc,pg_get_functiondef(oid) INTO STRICT src,decl FROM pg_proc WHERE oid=to_regprocedure('lajur.jaga_dokumen_biaya29()');
