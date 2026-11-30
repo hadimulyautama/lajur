@@ -98,6 +98,12 @@ class SampingChecks(unittest.TestCase):
     def test_allocation_text_is_escaped(self):
         v=values();v['dasar_alokasi']='<img onerror=alert(1)>'
         html=view.editor(uuid4(),v);self.assertNotIn('<img onerror=',html);self.assertIn('&lt;img',html)
+    def test_blocked_stale_form_retains_side_rows_basis_and_version(self):
+        v=values();v['samping'][0].update(jumlah='1,234567',nilai='15000,01');v['dasar_alokasi']='Dasar <QA>'
+        html=view.editor(uuid4(),v,recipe=dict(blocked=True,reason='Dijeda',version=2),preserve_inputs=True,error='Periksa lagi')
+        for value in ('1,234567','15000,01','Dasar &lt;QA&gt;','versi 1; formula saat ini: versi 2','Hasil samping aktual yang belum tersimpan'):self.assertIn(value,html)
+        self.assertNotIn('<form ',html);self.assertNotIn('data-save',html)
+
     def test_partial_ssr_never_claims_posted_or_main_cost(self):
         s=dict(partial=True,total_hasil=6000000,total_bahan=5500000,total_biaya=500000,metode='FIFO',gudang=dict(kode='QA',nama='Gudang'),bahan=[],biaya=[],allocation_error='Isi alokasi')
         html=view.impact(s);self.assertIn('Alokasi hasil belum lengkap',html);self.assertNotIn('Jurnal tercatat',html);self.assertNotIn('Hasil utama</h3>',html)
