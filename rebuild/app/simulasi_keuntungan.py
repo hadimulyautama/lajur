@@ -41,11 +41,12 @@ const method=m=>({FIFO:'FIFO',AVERAGE:'Rata-rata bergerak'}[m]||m);
 function invalidate(){quote=null;outputs=[];rows.replaceChildren();metrics.replaceChildren();status.textContent='Lengkapi dampak konversi untuk menyiapkan simulasi. Angka sebelumnya belum berlaku.';live.textContent='';clearTimeout(announceTimer);}
 function metric(label,value){const attrs=/^Perkiraan (pendapatan|laba|rugi)|^Margin kotor/.test(label)?{class:'profit-primary'}:{};metrics.append(node('dt',label,attrs),node('dd',value,attrs));}
 function update(){
+ extra.disabled=!include.checked;if(!include.checked){extra.setAttribute('aria-invalid','false');panel.querySelector('[data-profit-selling-note]').textContent='Biaya jual hanya untuk skenario; tidak dibukukan sebagai biaya. Kontribusi bukan laba bersih.';}
  if(!quote)return;
  const entries=[...rows.querySelectorAll('[data-profit-price]')];
  const result=calculate({total:quote.total_hasil,outputs,prices:entries.map(e=>e.value),sellingEnabled:include.checked,selling:extra.value});
  entries.forEach((input,i)=>{
-  prices.set(outputs[i].key,input.value);const line=result.lines[i],bad=input.value.trim()!==''&&line.price===null;
+  const line=result.lines[i];if(line.qty!==0n)prices.set(outputs[i].key,input.value);const bad=line.qty!==0n&&input.value.trim()!==''&&line.price===null;
   input.setAttribute('aria-invalid',String(bad));input.closest('[data-profit-row]').querySelector('[data-profit-revenue]').textContent=bad?'Harga tidak sah — gunakan angka tanpa pemisah ribuan, maksimal 2 desimal.':line.qty===0n?'Tidak dihasilkan':line.revenue===null?'Harga belum ditetapkan':money(line.revenue);
  });
  extra.disabled=!include.checked;const badExtra=include.checked&&extra.value.trim()!==''&&result.extra===null;extra.setAttribute('aria-invalid',String(badExtra));panel.querySelector('[data-profit-selling-note]').textContent=badExtra?'Biaya jual tidak sah — gunakan angka tanpa pemisah ribuan, maksimal 2 desimal.':include.checked&&result.extra===null?'Biaya jual belum ditetapkan. Kontribusi dan impas belum lengkap.':'Biaya jual hanya untuk skenario; tidak dibukukan sebagai biaya. Kontribusi bukan laba bersih.';
@@ -62,7 +63,7 @@ function accept(data){
  quote=s;const source=[s.hasil,...(s.hasil_samping||[])];
  outputs=source.map(o=>({key:JSON.stringify([financial.elements.namedItem('company').value,o.produk,o.dasar]),quantity:o.jumlah_dasar,unit:o.dasar,sku:o.sku,name:o.nama}));
  rows.replaceChildren();outputs.forEach((o,i)=>{
-  const id='profit-price-'+i,input=node('input',undefined,{id,type:'text',inputmode:'decimal',maxlength:'21','data-profit-price':'','aria-describedby':id+'-note'});input.value=prices.get(o.key)||'';if(decimal(o.quantity,6)===0n){input.disabled=true;input.setAttribute('aria-describedby',id+'-note');}
+  const id='profit-price-'+i,input=node('input',undefined,{id,type:'text',inputmode:'decimal',maxlength:'21','data-profit-price':'','aria-describedby':id+'-note'});input.value=prices.get(o.key)||'';if(decimal(o.quantity,6)===0n){input.value='';input.disabled=true;input.setAttribute('aria-describedby',id+'-note');}
   const card=node('div',undefined,{'data-profit-row':'',class:'profit-output'});
   card.append(node('h3',(i?'Hasil samping':'Hasil utama')+' · '+o.sku+' · '+o.name),node('p',String(o.quantity).replace('.',',')+' '+o.unit+' · satuan dasar persediaan'),node('label','Perkiraan harga jual (Rp per '+o.unit+')',{for:id}),input,node('p',decimal(o.quantity,6)===0n?'Harga tidak diperlukan karena hasil tidak dihasilkan.':'Tanpa pemisah ribuan; koma atau titik untuk desimal.',{id:id+'-note',class:'note'}),node('p','',{'data-profit-revenue':'',class:'profit-revenue'}));rows.append(card);
  });
@@ -76,7 +77,7 @@ addEventListener('pageshow',event=>{if(event.persisted)invalidate();});
 panel.addEventListener('input',update);
 panel.addEventListener('keydown',event=>{if(event.key==='Enter'&&event.target.matches('input')){event.preventDefault();update();}});
 panel.querySelector('[data-profit-reset]').addEventListener('click',()=>{prices.clear();for(const input of rows.querySelectorAll('input'))input.value='';include.checked=false;extra.value='';update();});
-panel.querySelector('[data-profit-back]').addEventListener('click',()=>{const save=financial.querySelector('[data-save]');(save&&!save.disabled?save:financial.querySelector('[data-preview]'))?.focus();});
+panel.querySelector('[data-profit-back]').addEventListener('click',()=>{const target=['[data-retry]','[data-save]','[data-preview]'].map(s=>financial.querySelector(s)).find(e=>e&&!e.disabled);if(target){target.focus();return;}const note=financial.querySelector('[data-engine-submitted-status]');if(note){note.setAttribute('tabindex','-1');note.focus();}});
 const open=financial.querySelector('[data-open-simulation]');if(open){open.hidden=false;open.addEventListener('click',()=>{panel.open=true;panel.querySelector('summary').focus();panel.scrollIntoView({block:'nearest'});});}
 const initial=JSON.parse(panel.querySelector('[data-profit-initial]').textContent);if(initial.snapshot)accept(initial);else invalidate();
 '''
