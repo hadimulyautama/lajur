@@ -1,6 +1,6 @@
 # Audit performa per modul — Lajur
 
-Checkpoint 30 November 2026 WIB. Dokumen ini mengukur implementasi yang tersedia; peta fitur Kledo tetap memakai [REGISTRI-FITUR.md](REGISTRI-FITUR.md).
+Checkpoint 1 Desember 2026 WIB, melanjutkan audit 30 November. Dokumen ini mengukur implementasi yang tersedia; peta fitur Kledo tetap memakai [REGISTRI-FITUR.md](REGISTRI-FITUR.md).
 
 Baseline aktif: rilis #37, SHA runtime `b191de5b436834ac927c5704a94a7f04a39f6001`, PostgreSQL 18.7, schema 0031. Seluruh 99 berkas aplikasi identik dengan kandidat yang disetujui, `b91370d`. Selisih pin konfigurasi dan SHA runtime dicatat pada [bukti rilis](bukti-simulasi-keuntungan.json); penyebabnya belum diketahui. Branch sumber aplikasi dibekukan dan dokumentasi dipisah. Audit ini belum memasang indeks, pool, cache atau read model pada Beta.
 
@@ -10,7 +10,7 @@ Gunakan status **tayang**, **tidak perlu perubahan pada lingkup yang dibuktikan*
 
 | Modul atau alur | Entry dan perilaku yang ditemukan | Status bukti aktual | Langkah berikutnya |
 |---|---|---|---|
-| Buku Besar |`GET /buku-besar`, `web.py:505–517`; agregasi seluruh baris jurnal yang terlihat oleh RLS perusahaan. | Kandidat/lab, belum tayang. Installer32/browser/restore/kompensasi privat lulus. SQL dan browser dengan anggaran DB selaras selesai; data bisnis pascauji tetap sama. | Uji runtime operatorV3 untuk direktori root-owned, final targeted exact dan gerbang rilis. Delapan koneksi, tail dan laporan formal tetap terbuka. |
+| Buku Besar |`GET /buku-besar`, `web.py:505–517`; agregasi seluruh baris jurnal yang terlihat oleh RLS perusahaan. | Kandidat/lab, belum tayang. Installer32/browser/restore/kompensasi privat serta operatorV3 lengkap lulus. SQL dan browser dengan anggaran DB selaras selesai; data bisnis pascauji tetap sama. | Final targeted exact dan gerbang rilis, cadangan sumber Beta aktual/migrasi32/verifikasi. Delapan koneksi, tail dan laporan formal tetap terbuka. |
 | Saldo akun |Ringkasan Buku Besar dan `/kas-bank`; `/akun` menampilkan katalog akun. | Kontrak source direview akuntansi dan arsitektur independen; runtime/skala belum diukur. Perkiraan statis8 koneksi/13 SELECT belum menjadi hasil runtime. | Oracle pohon1100/leaf kosong/nonaktif, snapshot saldo+100 mutasi, lalu SQL/API/UI pada histori terkait/tidak terkait. |
 | Neraca saldo |Rute laporan formal tidak ditemukan dalam 99 berkas aplikasi yang ditinjau. | Tertahan karena belum ada entry laporan formal untuk diukur; bukan kegagalan latensi. | Cocokkan cakupan registri; ringkasan debit/kredit Buku Besar tidak disebut laporan neraca saldo formal. |
 | Neraca |Rute laporan formal tidak ditemukan pada sumber yang ditinjau. | Belum tersedia/terverifikasi; belum ada kelulusan performa. | Tetapkan kontrak melalui peta existing dan jurnal kanonis ketika implementasi tersedia. |
@@ -265,6 +265,26 @@ Sebanyak272 hasil DOM berurutan tepat terhadap oracle. TraceASGI lengkap296reque
 
 Pemeriksaan independen pascauji `a78da631f660cc0a647468a16afa9200f991670b57e39e1b02dcc2f82922021c` membuktikan82 tabel bisnis, metadata/ACL/3sequence/role serta hasil ledger aktual sama sebelum/sesudah pada kedua arm. Seluruh328 sesi lama per arm tetap; masing-masing4sesi baru cocok dengan empatlogin303, aktor/perusahaan dan expiry8jam. `percobaan_login` tetap0. Detail sesi privat tidak dipublikasikan. Statistik global/planner tetap sama. Sampel resource hanya observasi, bukan truepeak; RSS proses dapat menghitung sharedpages berulang.
 
-### Gerbang operator yang masih terbuka
+### Operator V3: QA selesai, eksekusi Beta belum dilakukan
 
-Read-only filesystem Beta menemukan mount volume uid0/mode0755; postgres999 tidak dapat membuat direktori langsung di parent. OperatorV2 yang lulus lab tidak dapat dipakai apa adanya. Bundle produksinya diblokir, belum dijalankan. RevisiV3 hanya membuat direktori privat baru melalui preparer root, lalu drop ke postgres; tidak mengubah izin parent/PGDATA atau mengadopsi namespace asing/parsial. Core75d8a4bc/preparer1851e5e4/mainc7ab sudah direview sumber; **runtimeV3 belum diuji**. Fixture lama dan buktiV2 dipertahankan. Uji penuh source31→32 sekali, backup/restore, penolakan filesystem dan rescue pada fixture sintetis baru menjadi gerbang berikutnya. Belum ada push kandidat, DDL atau backup baru di Beta. CI penuhNOTRUN.
+Read-only filesystem Beta menemukan mount volume uid0/mode0755; postgres999 tidak dapat membuat direktori langsung di parent. OperatorV2 yang lulus lab tidak dapat dipakai apa adanya. Bundle produksinya tetap diblokir dan tidak dijalankan. V3 hanya membuat direktori privat baru melalui preparer root, lalu drop ke postgres; izin parent/PGDATA dan namespace asing/parsial tidak diubah.
+
+Sesudah kelima database lab native diarsipkan, native dan operatorV2 dihentikan bersih; volume/TLS/bukti dipertahankan. Arsip baru belum direstore ulang. Sertifikat arsip/penghentian `a77a26516f4ae2f25c6a72bc7896daf03d134cb35d165b5e04624c1c13b8bf52` membedakan karantina logis pada salinan native (ALLOW_CONNECTIONS memangtrue sejak awal) dari lima salinan operatorV2 yang tetapfalse dan tidak dibuka.
+
+Satu fixture baru memakai image cached PG18.7 amd64 pada ARM, Python3.11.2, CPU0,5/RAM499.998.720byte/swap0, tanpa network/port. Guard sebelum initdb mengukur MemAvailableVM1,221→1,202GB, swapin/out dan OOMdelta0 selama5detik, disk27,645GB bebas. SwapVM hampir penuh tetap dicatat; anggaran ini merupakan kondisi tes fungsional, bukan kesetaraan arsitektur/Python/swap atau SLO Beta. Canonical sumber31 dipulihkan sekali; dua roleOID principal disesuaikan secara eksplisit hanya pada bootstrap sintetis.
+
+Core75d8a4bc/preparer1851e5e4/mainc7ab dan transport tersegel yang tidak diubah lulus:
+
+| Lingkup | Hasil nyata |
+|---|---|
+| Sembilan kasus filesystem | Direktori feature yang sudah ada, symlink, owner/scope asing, persiapan parsial, marker aktif/legacy dan marker hardlink ditolak sebelum penulisan. Objek sintetis diketahui disimpan melalui rename; tidak menghapus atau mengadopsi objek asing. |
+| Bootstrap root→gosu→main | **Sekali**, sumber31→32; backup dan restore aktual, marker32/indexready, cleanupUNFROZEN. Semua83 tabel lain,3sequence,28marker lama,ACL dan locale tujuh field tetap; hanya marker32 dan lima metadata indeks bertambah. |
+| Backup | Dump2.463.616byte, SHA `e24f32e4f607d7f077188c686ff1b6f855c0a8205ec0ebeaf195128a73d999b4`; restore dalam cluster yang sama benar-benar diperiksa dan akhirnya ALLOW_CONNECTIONS=false. Bukan PITR atau pemulihan volume hilang. |
+| Rescue dan lease | Rescue asli sesudah sukses tidak menulis. Setelah lease baru dibuat dan keeper ditutup, rescue lama menolak owner asing tanpa melepas freeze; owner yang benar berhasil cleanup. Source32/84tabel/3sequence/metadataACL tetap. |
+| Pemeriksaan akhir | Tiga actualLOGIN TLS/gate31 siap; clients0/prepared0, defaultread-onlyoff, GLOBALowner tidak ada, OOM milik fixture0. Rootvolume0:0:755 danPGDATA999:0:700 tetap;18dir0:0:755 diperiksa sebelum/sesudah fase, bukan setelah setiap kasus negatif. |
+
+Sertifikat independen `2c01b94fb409acc25ecd28def2ae227e1160c367c41790efeb488873a8e2cfef` memuat seluruh segel dan receipt. Kegagalan instrumen dipertahankan: asumsi gid999 pada harness berhenti sebelum kasus; extension hanya memakai tuple aktual tanpa chownPGDATA. Sesudah main keluar0, label hasil backup pada host tidak cocok dengan kontrakPASS_INTERNAL_BACKUP_RESTORE; status direkonsiliasi lewat readback `730e5b91`, **tanpa mengulang bootstrap, migrasi, dump atau restore**. Old fault suiteV2 tetap pada hash/cakupannya sendiri, bukan diklaim diulangV3; reuse SHARED valid kosong hanya direview sumber.
+
+Sumber V3 yang diuji disimpan identik di `tools/maintenance/` dan SRE menerima gerbang fungsi secara terlingkup setelah memverifikasi seluruh receipt/segel. Ketiga container audit berhenti bersih; source32, backup, salinan restore, volume/TLS/kode dan bukti tetap disimpan. CleanupV3 `04ccbc211e5834e5c3db534026e600b709ec3a0bc89de246ebe849a68b876b9e`, ExitCode0/OOMfalse; tidak ada forcekill, prune atau reset.
+
+Konfigurasi operasi lab tidak dipakai pada Beta. Tahap rilis wajib membekukan SHA final, tes terarah exact, memeriksa target/namespace aktual dan persetujuan platform, lalu memakai nonce/segel produksi baru untuk cadangan sumber31 aktual→restore→32→unfreeze→verifikasi. Error pascaCOMMIT atau SSH ambigu harus direadback, bukan diretry. Belum ada push kandidat, DDL atau backup baru di Beta. CI penuhNOTRUN. Delapan koneksi per GET dan tail tetap menjadi irisan audit selanjutnya; modul lain tetap pada status matriks di atas.

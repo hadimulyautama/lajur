@@ -1,6 +1,6 @@
 {
-  "status": "RESOURCE_ALIGNED_SQL_BROWSER_AND_POSTBUSINESS_ACCEPT_V3_RUNTIME_AND_RELEASE_PENDING",
-  "updated_utc": "2026-11-30T18:19:08.820536+00:00",
+  "status": "LOCAL_QA_RESOURCE_ALIGNED_AND_V3_ACCEPT_FINAL_EXACT_TARGETED_AND_BETA_RELEASE_PENDING",
+  "updated_utc": "2026-11-30T18:46:00.315916+00:00",
   "source_commit": "b191de5b436834ac927c5704a94a7f04a39f6001",
   "app99digest": "95155aba58d4a72fa6c1b5b0782964061c119257e3eb86076d7053ecedb75b77",
   "schema_at_benchmark": 31,
@@ -737,7 +737,11 @@
     "all_HTTP_servers_closed": true,
     "worker_PIDs_absent": true,
     "no_Chrome_or_worker_descendants_after": true,
-    "PG_not_stopped_reset_or_removed": true
+    "PG_not_stopped_reset_or_removed": true,
+    "current_status": "All three owned audit containers cleanSTOPPED; namedvolumes/sourceDBs/backups/TLS/receipts retained. No forcekill/prune/reset.",
+    "native_archive_stop_certificate_sha256": "a77a26516f4ae2f25c6a72bc7896daf03d134cb35d165b5e04624c1c13b8bf52",
+    "V3_cleanup_sha256": "04ccbc211e5834e5c3db534026e600b709ec3a0bc89de246ebe849a68b876b9e",
+    "new_native_archives_restore": "NOT_RUN; prior restore proofs retained. Native restore copy logicalquarantine/datallowconntrue retained; oldV2five copies false untouched."
   },
   "limitations": [
     "Historical benchmark closure: NoBeta/hosted/production/Kledo/Flowactions",
@@ -766,7 +770,7 @@
     "pushed_or_deployed": false
   },
   "full_CI": "NOT RUN",
-  "decision": "Index-only benefit demonstrated with unchanged canonical results, but tails and eight fresh connections remain open. Release pending V3 operational runtime, exact final targeted checks and official platform gates. No fullCI or Beta mutation.",
+  "decision": "Index-only benefit and unchanged canonical outputs established; V3 operator QA/SRE accepted. Final exact targeted and official Beta release gates pending. Eight fresh connections, tails and module audit remain open; no 200ms or fullCI claim.",
   "receipts": [
     {
       "file": "QA-LEDGER-INDEPENDENT-PG-BENCHMARK-CERTIFICATE.json",
@@ -1227,63 +1231,6 @@
     "real_business_rows_read_for_observation": false
   },
   "representativeness": "Native2CPU/1GiB/aarch64 differs from observedBetaCPU_LIMIT0.5/MEMORY_LIMIT_GB0.49999872/x86_64. Not a hardwarematchedBetaSLO. Resourcealignedfixturephase planned; no cloudresources altered.",
-  "operator_pending": {
-    "status": "V3_SOURCE_REVIEW_ACCEPT_ONLY_RUNTIME_NOT_RUN",
-    "certificate_sha256": "db7f52a997cfbcf0c2aeb57af5a98685c6be7a47238ea78d612f279a26ffa7a4",
-    "core_sha256": "58fd4010cfc8b549b4fd55315d7c8068a543d8238f33474fb0329c77f4e27cdc",
-    "main_sha256": "c7ab24b8754f1abc36f37ba1061b2a7f63f94ee8b1027ea6c1ed72920241e614",
-    "config_sha256": "b756ce99862740445b2591327fe487784ca1f60af9268e7ddc83c0ec9728501d",
-    "sql_sha256": "db400d1d1e95ea9b8aea7882db108cf3ed57f60fb4245f3481df97a77adf24ce",
-    "success_attempts": 1,
-    "backup_restore": "PASS same-cluster synthetic",
-    "backup_bytes": 2463616,
-    "backup_sha256": "781ae4fb8cbd3f810dd9ea7708ac6f1ea120147b443fa328944449bc2dc4c579",
-    "source83_other_tables_and3seq_retained": true,
-    "old28_markers_retained": true,
-    "marker_after": 29,
-    "metadata_added": 5,
-    "ACL_full7locale_unchanged": true,
-    "rescue": "OWN_FREEZE_ALREADY_RELEASED_NO_MUTATION",
-    "V1_runtime_groups": [
-      "F01",
-      "F02",
-      "F02b",
-      "F04",
-      "F10"
-    ],
-    "V1_qualified": "F03 baselineconfounded",
-    "V1_blocked": "F05 did not reachdumpinjection; rawfailure retained",
-    "V2_runtime_groups": [
-      "F03 three locale negatives+versionlessmock",
-      "F05",
-      "F06",
-      "F07",
-      "F08",
-      "F09",
-      "exactmain",
-      "independentpostproof",
-      "standalonerescue"
-    ],
-    "inheritance": "V1 unchangedfunction source+SREdelta review only; not exactV2 runtime retest of oldgroups",
-    "limitations": [
-      "Target ENV simulated on network-none localfixture; notactualRailwayidentityproof",
-      "amd64emulatedonARM/Python3.11.2 versusBeta3.11.17; functionalnotperf/SLO",
-      "Versionless branch mocked only; actualen_USfull7restore verified",
-      "Same-cluster restore only; notPITR/offsite/lostvolume recovery",
-      "Cooperative deadline+cleanup, nothardOS/powerloss durability; parentdirsnotfullyfsynced",
-      "DRAFT labelnotexecutionguard; officialinvocation gatesrequired",
-      "PostCOMMIT orSSHambiguity requiresreadbackwithoutretry",
-      "No actualBeta32DDL/backup/rollout; resourcealignednativecomparison+exacttargetedCI stillpending"
-    ],
-    "V2_status": "LOCAL_QA_ACCEPT_BUT_ACTUAL_BETA_PARENT_FS_BLOCKS_EXECUTION",
-    "V3": {
-      "core_sha256": "75d8a4bc47d0f323dd7a73e07618231b322f422e6a90900c1a892a2fdf848fd1",
-      "preparer_sha256": "1851e5e4f88e4a71a6e34682d186bc39346d40f8f6cb8cfb38ca5da3b96aeff6",
-      "main_sha256": "c7ab24b8754f1abc36f37ba1061b2a7f63f94ee8b1027ea6c1ed72920241e614",
-      "runtime_tested": false,
-      "actual_Beta_FS": "root-owned volume0755; postgres999 cannot write parent. Only new private dirs prepared by root; parent and PGDATA unchanged."
-    }
-  },
   "resource_aligned": {
     "tested_source": "b83d9f3525ebf1f36a4d8888c8a0fb259f09c821",
     "app99digest": "95155aba58d4a72fa6c1b5b0782964061c119257e3eb86076d7053ecedb75b77",
@@ -1785,5 +1732,141 @@
       "RSS sums may doublecount shared memory; sampled resources not true peak or per-tail cause.",
       "No new writer or autovacuum cost benchmark at this budget; original writer evidence remains separately scoped."
     ]
+  },
+  "operator_history_V2": {
+    "status": "HISTORICAL_V2_LOCAL_QA_ACCEPT_BETA_EXECUTION_BLOCKED_BY_PARENT_FS",
+    "certificate_sha256": "db7f52a997cfbcf0c2aeb57af5a98685c6be7a47238ea78d612f279a26ffa7a4",
+    "core_sha256": "58fd4010cfc8b549b4fd55315d7c8068a543d8238f33474fb0329c77f4e27cdc",
+    "main_sha256": "c7ab24b8754f1abc36f37ba1061b2a7f63f94ee8b1027ea6c1ed72920241e614",
+    "config_sha256": "b756ce99862740445b2591327fe487784ca1f60af9268e7ddc83c0ec9728501d",
+    "sql_sha256": "db400d1d1e95ea9b8aea7882db108cf3ed57f60fb4245f3481df97a77adf24ce",
+    "success_attempts": 1,
+    "backup_restore": "PASS same-cluster synthetic",
+    "backup_bytes": 2463616,
+    "backup_sha256": "781ae4fb8cbd3f810dd9ea7708ac6f1ea120147b443fa328944449bc2dc4c579",
+    "source83_other_tables_and3seq_retained": true,
+    "old28_markers_retained": true,
+    "marker_after": 29,
+    "metadata_added": 5,
+    "ACL_full7locale_unchanged": true,
+    "rescue": "OWN_FREEZE_ALREADY_RELEASED_NO_MUTATION",
+    "V1_runtime_groups": [
+      "F01",
+      "F02",
+      "F02b",
+      "F04",
+      "F10"
+    ],
+    "V1_qualified": "F03 baselineconfounded",
+    "V1_blocked": "F05 did not reachdumpinjection; rawfailure retained",
+    "V2_runtime_groups": [
+      "F03 three locale negatives+versionlessmock",
+      "F05",
+      "F06",
+      "F07",
+      "F08",
+      "F09",
+      "exactmain",
+      "independentpostproof",
+      "standalonerescue"
+    ],
+    "inheritance": "V1 unchangedfunction source+SREdelta review only; not exactV2 runtime retest of oldgroups",
+    "limitations": [
+      "Target ENV simulated on network-none localfixture; notactualRailwayidentityproof",
+      "amd64emulatedonARM/Python3.11.2 versusBeta3.11.17; functionalnotperf/SLO",
+      "Versionless branch mocked only; actualen_USfull7restore verified",
+      "Same-cluster restore only; notPITR/offsite/lostvolume recovery",
+      "Cooperative deadline+cleanup, nothardOS/powerloss durability; parentdirsnotfullyfsynced",
+      "DRAFT labelnotexecutionguard; officialinvocation gatesrequired",
+      "PostCOMMIT orSSHambiguity requiresreadbackwithoutretry"
+    ],
+    "V2_status": "LOCAL_QA_ACCEPT_BUT_ACTUAL_BETA_PARENT_FS_BLOCKS_EXECUTION",
+    "history_scope": "V2 checkpoint only; current V3 functional proof is in operator_pending."
+  },
+  "operator_pending": {
+    "status": "V3_FUNCTIONAL_QA_AND_SRE_SCOPED_ACCEPT_BETA_EXECUTION_PENDING",
+    "certificate_sha256": "2c01b94fb409acc25ecd28def2ae227e1160c367c41790efeb488873a8e2cfef",
+    "source_pins": {
+      "operator_core.py": "75d8a4bc47d0f323dd7a73e07618231b322f422e6a90900c1a892a2fdf848fd1",
+      "maintenance_main.py": "c7ab24b8754f1abc36f37ba1061b2a7f63f94ee8b1027ea6c1ed72920241e614",
+      "migration0032.sql": "db400d1d1e95ea9b8aea7882db108cf3ed57f60fb4245f3481df97a77adf24ce",
+      "prepare_directories.py": "1851e5e4f88e4a71a6e34682d186bc39346d40f8f6cb8cfb38ca5da3b96aeff6",
+      "config.json": "4e329f7ff08e5448a5f3bc6de2f05d092696e20a60f22c561918f760f7799d0e",
+      "bootstrap_remote.py": "494d365a2005d95cec004b8d8bbd87a43fd0c1089a96a95cdf4257bfd8b39a8a",
+      "postdrop_remote.py": "250ef1e2d1297019f2fd8a534ef9260ef0ca49c210b974a882584b26cc1f4a26",
+      "rescue_remote.py": "54805dd4848b56ce13f35cf4910faa8d155570c2ed6112aef7d3f2d472b4f84a"
+    },
+    "source_files_in_repo": "operator_core.py/preparer/main byte-identical to tested V3; no lab config or nonce copied",
+    "FS_actual_cases": 9,
+    "bootstrap_actual_executions": 1,
+    "positive_replay_count": 0,
+    "P01_reconciliation_sha256": "730e5b91419f909c169408098e71f103b52526a0c0a7cd60817713c70a27a367",
+    "result": {
+      "status": "PASS",
+      "backup": "PASS_INTERNAL_BACKUP_RESTORE",
+      "migration": "PASS_SCHEMA32",
+      "cleanup": "UNFROZEN"
+    },
+    "backup": {
+      "bytes": 2463616,
+      "sha256": "e24f32e4f607d7f077188c686ff1b6f855c0a8205ec0ebeaf195128a73d999b4",
+      "actual_same_cluster_restore": true,
+      "restored_DB_allow_connections": false,
+      "scope": "Synthetic local; not PITR or lost-volume recovery"
+    },
+    "old83tables_3seq_ACL_full7locale_unchanged": true,
+    "old28markers_retained_plus32": true,
+    "metadata_added": 5,
+    "R01_L01": {
+      "receipt_sha256": "0ec67145cc3550ba5c3b144e047708859a56c0c48c16300471c6a164996ef0e7",
+      "standalone_rescue": "OWN_FREEZE_ALREADY_RELEASED_NO_MUTATION",
+      "fresh_lease_keeper_closed_stale_rescue_did_not_release": true,
+      "correct_owner_unfreeze": true,
+      "source32_full84_3_metadataACL_unchanged": true
+    },
+    "actual_LOGIN_TLS3_gate31_ready": true,
+    "final_clients_prepared": 0,
+    "final_readonly_override": [],
+    "final_GLOBAL_owner_present": false,
+    "owned_OOM_events": 0,
+    "qualifications": [
+      "Cached PG18.7 amd64 under ARM emulation/Python3.11.2 versus observed Beta3.11.17; functional, not performance parity.",
+      "500MB/no-swap container budget explicitly a test condition; not Beta swap match.",
+      "Actual pre-init VM swap almost full (free4096B), but5s swapin/out0 and OOMdelta0; lifetime VM OOM8 is historical, owned events remain0.",
+      "Original QA guard assumed gid999; actual PGDATA999:0:700 preserved. Original N0 failure retained, cases executed once using narrow instrument refinement.",
+      "Main exited0 with contract PASS_INTERNAL_BACKUP_RESTORE; host-only expected-label error retained and reconciled read-only. No bootstrap, migration, backup or restore replay.",
+      "Internal restore is actual same-cluster quarantined copy, not PITR/cloud/lost-volume/disaster-recovery guarantee.",
+      "Old V2 fault coverage remains at its own hashes; not claimed rerun as V3.",
+      "Existing-valid-empty SHARED reuse is source-reviewed only; no extra runtime case.",
+      "Cooperative90s deadline plus step limits is not hard OS/powerloss guarantee or fully-fsynced-parent durability claim.",
+      "Production rollout and actual Beta new private directory preparation remain pending; no permission changes to parent volume or PGDATA authorized by test certificate."
+    ],
+    "production_gates": [
+      "Freeze finalSHA and exact selected tests local/remote; fullCI NOTRUN",
+      "Fresh Beta target, namespace, capacity and official staged deploy approval",
+      "Fresh production config/nonce/transport tied to actual7ENV, never lab nonce",
+      "Runtime exact SHA required, no source-pin exception inherited from37",
+      "Actual source31 backup/restore and migration32/postproof/unfreeze still pending"
+    ],
+    "fixture_permissions": {
+      "volume": [
+        0,
+        0,
+        "0755"
+      ],
+      "PGDATA": [
+        999,
+        0,
+        "0700"
+      ],
+      "directory18": [
+        0,
+        0,
+        "0755"
+      ],
+      "PGDATA_volume_asserted_each_FS_case": true,
+      "directory18_asserted_whole_phase_not_each_case": true,
+      "no_parent_or_PGDATA_chown_to_satisfy_harness": true
+    }
   }
 }
