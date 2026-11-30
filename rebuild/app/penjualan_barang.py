@@ -1,11 +1,14 @@
-"""Pure goods-invoice input contract. No valuation policy, SQL writer or live route."""
+"""Goods invoice input/adapter. PostgreSQL owns posting, stock and source cost."""
 from fractions import Fraction
+from psycopg.types.json import Jsonb
 import re
 from . import saldo_awal as stock,persediaan
 from .isian_persediaan import baca_form
 
 IsianTidakValid=stock.IsianTidakValid
-MAX_ITEMS=20
+MAX_ITEMS=20  # Generic pure parser retained; first posting contract is one SKU.
+POSTED_MAX_ITEMS=1
+BASE='/penjualan/barang'
 MAX_MINOR=stock.MAX_MINOR
 FIELDS=('csrf','company','permintaan','gudang','pelanggan','tanggal','jatuh_tempo','akun_piutang','referensi','fingerprint')
 ITEM_FIELDS=('produk','satuan','jumlah','harga','pendapatan')
@@ -78,3 +81,36 @@ def parameters(values):
     # conversion and account classification belong to the future locked snapshot.
     return dict(gudang=warehouse,pelanggan=customer,tanggal=day,jatuh_tempo=due,
                 akun_piutang=account,referensi=reference,item=items,total=total)
+
+
+def posted_parameters(values):
+    """First release is one SKU and explicit due date; no hidden aging default."""
+    result=parameters(values)
+    if len(result['item'])!=POSTED_MAX_ITEMS:
+        raise IsianTidakValid('Faktur Barang tahap ini memuat tepat satu barang dari satu gudang.')
+    if result['jatuh_tempo'] is None:
+        raise IsianTidakValid('Isi jatuh tempo agar piutang masuk daftar umur piutang.')
+    return result
+
+
+def _snapshot_args(ident,values):
+    p=posted_parameters(values)
+    # Send only sale inputs. SQL independently recomputes line value and HPP.
+    items=[{k:row[k] for k in ITEM_FIELDS} for row in p['item']]
+    return (ident,p['gudang'],p['pelanggan'],p['tanggal'],p['jatuh_tempo'],
+            p['akun_piutang'],p['referensi'],Jsonb(items))
+
+
+def preview(conn,ident,values):
+    return conn.execute("""WITH x AS(SELECT lajur.snapshot_faktur_barang31(%s,%s,%s,%s,%s,%s,%s,%s) s)
+        SELECT s,encode(sha256(convert_to(s::text,'UTF8')),'hex') FROM x""",
+        _snapshot_args(ident,values)).fetchone()
+
+
+def store(conn,ident,values):
+    args=_snapshot_args(ident,values)
+    key=stock.uuid(values['permintaan'],'identitas permintaan');fp=values['fingerprint']
+    if not re.fullmatch(r'[0-9a-f]{64}',fp):
+        raise IsianTidakValid('Hitung dampak terbaru sebelum menyimpan faktur barang.')
+    return conn.execute('SELECT lajur.simpan_faktur_barang31(%s,%s,%s,%s,%s,%s,%s,%s,%s,%s)',
+        (ident,key,fp,*args[1:])).fetchone()[0]

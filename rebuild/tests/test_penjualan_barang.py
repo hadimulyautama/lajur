@@ -73,4 +73,55 @@ class InputContract(unittest.TestCase):
         with self.assertRaises(domain.IsianTidakValid):domain.form_values(FormData([*head,*rows]))
 
 
+class PostedContract(unittest.TestCase):
+    def parsed(self,**changes):
+        values=entry();values.update(changes)
+        return domain.form_values(FormData(values))
+
+    def test_explicit_due_is_required_only_by_posting_contract_without_silent_default(self):
+        values=self.parsed(jatuh_tempo='')
+        self.assertIsNone(domain.parameters(values)['jatuh_tempo'])
+        with self.assertRaisesRegex(domain.IsianTidakValid,'jatuh tempo'):
+            domain.posted_parameters(values)
+        self.assertEqual(values['jatuh_tempo'],'')
+
+    def test_generic_parser_does_not_enable_multiple_stock_posting_rows(self):
+        values=entry();second=dict(values,produk=str(uuid4()))
+        parsed=domain.form_values(FormData([*values.items(),*((k,second[k]) for k in domain.ITEM_FIELDS)]))
+        self.assertEqual(len(domain.parameters(parsed)['item']),2)
+        with self.assertRaisesRegex(domain.IsianTidakValid,'tepat satu'):
+            domain.posted_parameters(parsed)
+
+    def test_preview_sends_sale_inputs_without_trusting_client_value_or_hpp(self):
+        from unittest.mock import MagicMock
+        conn=MagicMock();ident=uuid4();values=self.parsed(jumlah='5',harga='20000')
+        conn.execute.return_value.fetchone.return_value=({'total':10000000},'a'*64)
+        self.assertEqual(domain.preview(conn,ident,values),({'total':10000000},'a'*64))
+        sql,args=conn.execute.call_args.args
+        self.assertIn('snapshot_faktur_barang31',sql);self.assertEqual(args[0],ident)
+        row=args[-1].obj[0]
+        self.assertEqual(set(row),set(domain.ITEM_FIELDS))
+        self.assertEqual((row['jumlah'],row['harga']),('5','20000'))
+        self.assertNotIn('nilai',row);self.assertNotIn('hpp',row)
+
+    def test_store_preserves_request_and_fingerprint_for_exactly_once_server_contract(self):
+        from unittest.mock import MagicMock
+        from uuid import UUID
+        conn=MagicMock();ident=uuid4();values=self.parsed(fingerprint='b'*64)
+        conn.execute.return_value.fetchone.return_value=(ident,)
+        self.assertEqual(domain.store(conn,ident,values),ident)
+        sql,args=conn.execute.call_args.args
+        self.assertIn('simpan_faktur_barang31',sql)
+        self.assertEqual(args[:3],(ident,UUID(values['permintaan']),'b'*64))
+        self.assertEqual(len(args),10)
+
+    def test_invalid_or_missing_fingerprint_never_calls_writer(self):
+        from unittest.mock import MagicMock
+        for fp in ('','C'*64,'c'*63):
+            with self.subTest(fp=fp):
+                conn=MagicMock()
+                with self.assertRaises(domain.IsianTidakValid):domain.store(conn,uuid4(),self.parsed(fingerprint=fp))
+                conn.execute.assert_not_called()
+
+
 if __name__=='__main__':unittest.main()
