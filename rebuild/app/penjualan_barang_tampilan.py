@@ -1,0 +1,61 @@
+"""Escaped goods invoice HTML; no client valuation or posting rules."""
+from . import penjualan_barang as domain
+from .produk_web import text,field,select,table
+from .persediaan_forms import STYLES,picker,json_data,cancel_control
+from .persediaan_web import STYLES as INVENTORY_STYLES
+from .penjualan_barang_client import SCRIPT
+from .tampilan_tanggal import tanggal_tampil,waktu_tampil
+BASE=domain.BASE
+STYLE=INVENTORY_STYLES+STYLES+'''<style>
+.goods-sale .sale-fields{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px}.goods-sale .sale-fields>*{min-width:0}.goods-sale .actions{display:flex;gap:12px;align-items:center;flex-wrap:wrap}.goods-sale .actions a{display:inline-flex;align-items:center;min-height:44px}.goods-sale .impact{background:#f5f7f8;border-color:#bec9cf}.goods-sale .impact[data-state=ready]{background:#f2f8f2;border-color:#9ab6a1}.goods-sale .impact[data-state=error]{background:#fff0ed;border-color:#a32e23;color:#792317}.goods-sale dl{display:grid;grid-template-columns:minmax(120px,1fr) minmax(0,3fr);gap:8px 16px}.goods-sale dt{font-weight:700}.goods-sale dd{margin:0;overflow-wrap:anywhere}.goods-sale .money{white-space:nowrap;font-variant-numeric:tabular-nums}.goods-sale summary{min-height:44px;align-content:center;cursor:pointer}.goods-sale .impact td:nth-child(n+2){white-space:nowrap;overflow-wrap:normal}.goods-sale .limits{max-width:78ch}@media(max-width:760px){.goods-sale .sale-fields,.goods-sale dl{grid-template-columns:minmax(0,1fr)}.goods-sale dd{margin-bottom:12px}}
+</style>'''
+LIMITS='Satu barang dari satu gudang, Bayar Nanti tanpa PPN. Barang diserahkan, kendali berpindah, hak tagih tanpa syarat timbul, dan faktur terbit pada tanggal yang sama.'
+
+
+def header(tab='barang'):
+    links=[('jasa','/penjualan','Faktur Jasa'),('barang',BASE,'Faktur Barang'),('piutang','/penjualan/piutang','Umur Piutang'),('stok','/persediaan/kartu-stok','Kartu Stok')]
+    return STYLE+'<div class="inventory"><nav class="inventory-tabs" aria-label="Bagian penjualan">'+''.join('<a href="'+u+'"'+(' aria-current="page"' if k==tab else '')+'>'+label+'</a>' for k,u,label in links)+'</nav></div>'
+
+
+def method(value):return {'FIFO':'FIFO','AVERAGE':'Rata-rata bergerak'}.get(value,value or 'Belum dipilih')
+
+
+def impact(s=None,*,posted=False):
+    if not s:return '<h2>Dampak penjualan</h2><p>Lengkapi informasi dan barang untuk melihat stok, piutang dan HPP sebelum Simpan.</p>'
+    i=s['item'][0]
+    body='<h2>'+('Dampak tercatat' if posted else 'Dampak penjualan')+'</h2><p class="impact-total">Piutang bertambah '+domain.money(s['total'])+'. HPP '+domain.money(s['total_hpp'])+'. Kas/bank tidak berubah.</p>'
+    body+='<p>'+text(i['sku'])+' · '+text(i['nama'])+': '+text(domain.text_number(i['jumlah']))+' '+text(i['satuan'])+' × harga Rp'+text(domain.text_number(i['harga']))+' per satuan = '+domain.money(i['nilai'])+'.</p>'
+    body+='<p>Stok '+text(s['gudang']['kode'])+': '+text(domain.text_number(i['saldo']['jumlah']))+' → '+text(domain.text_number(i['sesudah_jumlah']))+' '+text(i['dasar'])+'. Nilai stok '+domain.money(i['saldo']['nilai'])+' → '+domain.money(i['sesudah_nilai'])+'.</p>'
+    body+='<p>Metode biaya: '+text(method(s['metode']))+'. Akun piutang '+text(s['akun_piutang'])+' · '+text(s['nama_piutang'])+'.</p><details><summary>Dasar HPP dari stok yang dipakai</summary>'
+    body+=''.join('<p>'+text(c['label'])+': '+text(domain.text_number(c['jumlah']))+' '+text(i['dasar'])+' · '+domain.money(c['nilai'])+'</p>' for c in i.get('sumber',[]))+'</details>'
+    rows=''.join('<tr><td>'+text(j['akun'])+' · '+text(j['nama'])+'</td><td>'+domain.money(j['debit'])+'</td><td>'+domain.money(j['kredit'])+'</td></tr>' for j in s['jurnal'])
+    return body+table('Jurnal tercatat' if posted else 'Jurnal yang akan dicatat',('Akun','Debit','Kredit'),rows)
+
+
+def editor(ident,values,options=None,*,loading=False,error='',snap=None,writable=False,uncertain=False,policy=None):
+    options=options or {};row=(values.get('items') or [{}])[0];goods=options.get('barang',{})
+    chosen=next((i for i in goods.get('items',[]) if i['value']==row.get('produk')),None)
+    units=[(u['code'],u['label']) for u in (chosen or {}).get('units',[])]
+    if row.get('satuan') and not any(k==row['satuan'] for k,_ in units):units.append((row['satuan'],row['satuan']+' · pilihan sebelumnya'))
+    hidden=lambda names:''.join('<input type="hidden" name="'+n+'" value="'+text(values.get(n,''))+'">' for n in names)
+    controls='<div class="sale-fields">'+picker('pelanggan','Pelanggan','pelanggan',options.get('pelanggan',{}),values.get('pelanggan',''))+picker('gudang','Gudang asal','gudang',options.get('gudang',{}),values.get('gudang',''))
+    controls+=field('tanggal','Tanggal penyerahan dan faktur (DD-MM-YYYY)',values,'required maxlength="10" placeholder="DD-MM-YYYY" inputmode="numeric"')+field('jatuh_tempo','Jatuh tempo (DD-MM-YYYY)',values,'required maxlength="10" placeholder="DD-MM-YYYY" inputmode="numeric"')
+    controls+=picker('akun_piutang','Akun piutang pelanggan','piutang',options.get('piutang',{}),values.get('akun_piutang',''))+field('referensi','Referensi (opsional)',values,'maxlength="240"')+'</div>'
+    item='<fieldset class="item" data-row><legend>Barang dijual</legend><div class="sale-fields">'+picker('produk','Barang','barang',goods,row.get('produk',''))+select('satuan','Satuan jual',[('','Pilih satuan'),*units],row.get('satuan',''),'required')+field('jumlah','Jumlah dijual',row,'required inputmode="decimal" maxlength="18"')+field('harga','Harga jual per satuan (Rp)',row,'required inputmode="decimal" maxlength="16"')+picker('pendapatan','Akun pendapatan barang','pendapatan',options.get('pendapatan',{}),row.get('pendapatan',''))+'</div><p class="note">Jumlah maksimal enam desimal; harga dua desimal tanpa pemisah ribuan. HPP dihitung dari stok gudang ini, bukan harga jual.</p></fieldset>'
+    alert='<div class="error" role="alert" tabindex="-1" id="sale-error">'+text(error)+'</div><script>document.getElementById("sale-error").focus()</script>' if error else ''
+    recovery=''
+    if uncertain:
+        names=('gudang','pelanggan','tanggal','jatuh_tempo','akun_piutang','referensi')
+        recovery=hidden(names)+''.join('<input type="hidden" name="'+k+'" value="'+text(row.get(k,''))+'">' for k in domain.ITEM_FIELDS)
+        recovery+='<p role="status">Isian dikunci karena hasil penyimpanan belum pasti. Periksa hasil sebelum mencoba isian yang sama.</p><div class="actions"><a href="'+BASE+'/status/'+text(values['permintaan'])+'" target="_blank" rel="noopener">Periksa hasil (tab baru)</a><button type="submit" data-retry>Coba simpan isian yang sama</button></div>'
+    paused='' if writable or loading else '<p class="notice">Penyimpanan Faktur Barang sedang dijeda. Riwayat tetap dapat dibaca.</p>'
+    policyline='<p>Metode biaya: <strong>'+text(method((policy or {}).get('metode')))+'</strong>. <a href="/manufaktur/konversi/pengaturan">Pengaturan Metode Biaya</a></p>'
+    form='<form method="post" action="'+BASE+'/simpan/'+str(ident)+'" data-loading="'+('1' if loading else '0')+'" data-uncertain="'+('1' if uncertain else '0')+'" data-writable="'+('1' if writable else '0')+'">'+hidden(('csrf','company','permintaan','fingerprint'))+'<script type="application/json" data-choices>'+json_data({k:v.get('items',[]) for k,v in options.items()})+'</script><fieldset'+(' disabled' if loading or uncertain else '')+'><h2>Informasi penjualan</h2><p><strong>Bayar Nanti · Tanpa PPN</strong></p><p class="limits">'+LIMITS+'</p>'+policyline+controls+item+'<section class="impact" data-impact data-state="'+('ready' if snap else 'pending')+'" aria-live="polite">'+impact(snap)+'</section><div class="actions"><button type="submit" name="aksi" value="hitung" class="secondary" data-preview formnovalidate>Hitung dampak</button><button type="submit" data-save'+('' if writable and values.get('fingerprint') and not loading and not uncertain else ' disabled')+'>Simpan Faktur Barang</button>'+cancel_control(BASE,uncertain=uncertain)+'</div><noscript><p>Hitung dampak hanya membaca. Simpan membukukan stok, piutang, pendapatan dan HPP bersama. Pencarian pilihan memerlukan JavaScript.</p></noscript></fieldset>'+recovery+'</form>'+SCRIPT
+    return '<div class="inventory stock-form goods-sale"><section class="panel">'+alert+paused+form+'</section></div>'
+
+
+def detail(row):
+    s=row['snapshot'];pairs=[('Pelanggan',s['pelanggan']['nama']),('Tanggal penyerahan / faktur',tanggal_tampil(row['tanggal'])),('Jatuh tempo',tanggal_tampil(row['jatuh_tempo'])),('Gudang',s['gudang']['kode']+' · '+s['gudang']['nama']),('Status','Belum dibayar'),('Sisa piutang',domain.money(row['total'])),('Referensi',row['referensi'] or '—')]
+    from urllib.parse import urlencode
+    card='/persediaan/kartu-stok?'+urlencode(dict(gudang=str(row['gudang']),barang=s['item'][0]['produk']))
+    return '<div class="inventory goods-sale stock-form"><section class="panel"><h2>'+text(row['nomor'])+'</h2><dl>'+''.join('<dt>'+text(k)+'</dt><dd>'+text(v)+'</dd>' for k,v in pairs)+'</dl><section class="impact" data-state="ready">'+impact(s,posted=True)+'</section><div class="actions"><a href="/jurnal/'+str(row['jurnal'])+'">Buka jurnal</a><a href="'+text(card)+'">Kartu Stok barang ini</a><a href="/penjualan/piutang">Umur Piutang</a></div><p>Dicatat '+text(waktu_tampil(row['waktu']))+'. Penerimaan pembayaran, Koreksi, Hapus, Duplikat dan retur Faktur Barang belum tersedia pada tahap ini.</p></section></div>'

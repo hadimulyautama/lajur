@@ -1,0 +1,23 @@
+"""Server-derived goods invoice impact, on the shared form engine."""
+from .persediaan_form_client import script
+SCRIPT=script(r'''
+ function render(data){
+  const s=data.snapshot,i=s.item[0];impact.dataset.state='ready';
+  impact.replaceChildren(node('h2','Dampak penjualan'),node('p','Piutang bertambah '+money(s.total)+'. HPP '+money(s.total_hpp)+'. Kas/bank tidak berubah.',{class:'impact-total'}));
+  impact.append(node('p',i.sku+' · '+i.nama+': '+quantity(i.jumlah)+' '+i.satuan+' × '+quantity(i.harga)+' Rupiah per satuan = '+money(i.nilai)+'.'));
+  impact.append(node('p','Stok '+s.gudang.kode+': '+quantity(i.saldo.jumlah)+' → '+quantity(i.sesudah_jumlah)+' '+i.dasar+'. Nilai stok '+money(i.saldo.nilai)+' → '+money(i.sesudah_nilai)+'.'));
+  impact.append(node('p','Metode biaya: '+(s.metode==='FIFO'?'FIFO':'Rata-rata bergerak')+'. Akun piutang '+s.akun_piutang+' · '+s.nama_piutang+'.'));
+  const details=node('details'),summary=node('summary','Dasar HPP dari stok yang dipakai');details.append(summary);
+  for(const c of i.sumber||[])details.append(node('p',c.label+': '+quantity(c.jumlah)+' '+i.dasar+' · '+money(c.nilai)));
+  impact.append(details);
+  const wrap=node('div',undefined,{class:'table-wrap',tabindex:'0'}),table=node('table'),caption=node('caption','Jurnal yang akan dicatat'),head=node('thead'),hr=node('tr');
+  for(const label of ['Akun','Debit','Kredit'])hr.append(node('th',label,{scope:'col'}));head.append(hr);const body=node('tbody');
+  for(const j of s.jurnal){const r=node('tr');r.append(node('td',j.akun+' · '+j.nama),node('td',money(j.debit)),node('td',money(j.kredit)));body.append(r);}
+  table.append(caption,head,body);wrap.append(table);impact.append(wrap);
+ }
+ initializeStockForm({lookupURL:'/penjualan/barang/pilihan',statusURL:key=>'/penjualan/barang/status/'+encodeURIComponent(key),message:'Lengkapi informasi dan barang untuk melihat stok, piutang dan HPP sebelum Simpan.',render,
+  isReady:()=>['gudang','pelanggan','tanggal','jatuh_tempo','akun_piutang','produk','satuan','jumlah','harga','pendapatan'].every(n=>form.elements.namedItem(n)?.value.trim()),
+  onInvalidate:()=>{impact.dataset.state='pending';},onFailure:()=>{impact.dataset.state='error';},
+  onPick:(picker,data)=>{if(picker.dataset.kind!=='barang')return;const unit=form.elements.namedItem('satuan');unit.replaceChildren(new Option('Pilih satuan',''),...(data?.units||[]).map(u=>new Option(u.label,u.code,false,u.code===data.base)));}
+ });
+''')

@@ -201,7 +201,7 @@ def daftar(request: Request, q: str='', page: int=1):
     active=session(request)
     if len(q)>100 or '\x00' in q or not 1<=page<=100000:
         raise HTTPException(422,'Pencarian atau halaman tidak valid.')
-    fixed=(f'<p><a class="action" href="{URL}/baru">Tambah faktur jasa</a> · '
+    fixed=(f'<p><a href="/penjualan/barang">Faktur Barang</a> · <a class="action" href="{URL}/baru">Tambah faktur jasa</a> · '
            f'<a href="{URL}/piutang">Umur piutang</a> · <a href="{URL}/riwayat-dihapus">Riwayat faktur dihapus</a></p><form method="get" action="{URL}">'
            +input_('q','Cari nomor atau pelanggan',q,'search',' maxlength="100"')+'<button>Cari</button></form>')
     def load():
@@ -258,23 +258,29 @@ def piutang(request: Request, sampai: str='', page: int=1):
     columns=('Faktur','Pelanggan','Jatuh tempo','Awal','Diterima','Sisa','Umur (hari)')
     def table(rows=None):
         body=''
-        for ident,no,_,name,_,due,_,total,paid,balance,age in (rows or [])[:100]:
+        for record in (rows or [])[:100]:
+            kind,*record=record if len(record)==12 else ('jasa',*record)
+            ident,no,_,name,_,due,_,total,paid,balance,age=record
             values=(name,tanggal_tampil(due),kas_bank.rupiah(total),kas_bank.rupiah(paid),kas_bank.rupiah(balance),max(0,age))
-            body+=f'<tr><td><a href="{URL}/{ident}">{txt(no)}</a></td>'+''.join(f'<td>{txt(v)}</td>' for v in values)+'</tr>'
+            target='/penjualan/barang' if kind=='barang' else URL
+            body+=f'<tr><td><a href="{target}/{ident}">{txt(no)}</a></td>'+''.join(f'<td>{txt(v)}</td>' for v in values)+'</tr>'
         if rows==[]:
             body='<tr><td colspan="7">Tidak ada piutang terbuka pada tanggal ini.</td></tr>'
         return ('<section class="panel"><div class="table-wrap" tabindex="0"><table><thead><tr>'
                 +''.join(f'<th scope="col">{name}</th>' for name in columns)+f'</tr></thead><tbody>{body}</tbody></table></div></section>')
     def load():
+        from . import penjualan_barang_gate,penjualan_barang_read
         with web._principal(active,read_snapshot=True) as conn:
-            rows,aging,checks=faktur_jasa.laporan(conn,day,page)
+            combined=penjualan_barang_gate.installed(conn)
+            if combined and not penjualan_barang_gate.ready(conn):raise HTTPException(503,'Reader piutang barang belum siap.')
+            rows,aging,checks=(penjualan_barang_read.laporan if combined else faktur_jasa.laporan)(conn,day,page)
         labels=('Belum lewat jatuh tempo','1–30','31–60','61–90','Lebih dari 90')
         b=''.join(f'<li>{label}: {kas_bank.rupiah(x)}</li>' for label,x in zip(labels,aging,strict=True))
         c=''.join(f'<li>{txt(code)} · rincian {kas_bank.rupiah(sub)} · jurnal {kas_bank.rupiah(gl)} · selisih {kas_bank.rupiah(delta)}</li>'
                   for code,sub,gl,delta in checks)
         return ('<section class="panel"><h2>Ringkasan umur piutang</h2><ul>'+b+'</ul></section>'+table(rows)+
              navigate(URL+'/piutang',page,len(rows)>100,{'sampai':day.isoformat()})+
-             '<section class="panel"><h2>Rekonsiliasi terhadap jurnal Faktur Jasa</h2><ul>'+c+'</ul></section>')
+             '<section class="panel"><h2>'+('Seluruh GL pada akun piutang yang pernah dipakai faktur jasa/barang' if combined else 'Rekonsiliasi terhadap jurnal Faktur Jasa')+'</h2><ul>'+c+'</ul></section>')
     controls=(f'<a href="{URL}">Kembali ke Penjualan</a><form method="get" action="{URL}/piutang">'
               +input_('sampai','Sampai tanggal',day.isoformat(),'date')+'<button>Terapkan</button></form>')
     return web._stream_page('Umur Piutang Pelanggan',active,request,load,table(),fixed=controls)
