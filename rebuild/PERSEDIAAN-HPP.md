@@ -436,3 +436,75 @@ Backup schema30 internal99c870…/restorequarantinePASS; migrasi31sekaliCOMMITTE
 Hosted authenticated list/form/scaffold PASS, **posting hosted belum diuji** karena metodeContohA belumdipilih dan barangeligible kosong; tidak menyetel kebijakan atau memakai data nyata. Fitur pembayaran/Koreksi/Hapus/Duplikat/retur fakturbarang dan tanggal kirim/faktur terpisah belum didukung. HPfisik/Safari/VoiceOver/skala besar belum diuji; P3unitratio/copy/recoveryformat dicatat. Matriks13kasus beserta batas tiapkasus: [bukti-penjualan31.json](bukti-penjualan31.json).
 
 Profiling berikutnya tetap terpisah: Konversi34 pin cd67/schema30 pada PGnative; pisahkan historiSKU lain/terlibat,FIFO/AVERAGE,partial/full, antre koneksi/otorisasi/nestedSQL/render. Ukuran lama emulasi bukan bukti penyebab atau hasil Railway. Tidak ada indeks/perubahanwriter dalam rilis ini.
+
+## K. Batch/lot, usul produksi PadiFlow dan simulasi — kontrak berikutnya
+
+30 November 2026. **Kebutuhan pengguna dan hasil review baca-saja; belum diimplementasikan atau diuji sebagai integrasi.** Manufaktur standar Lajur tetap mandiri. Irisan aplikasi yang sedang ditangani adalah performa pratinjau Konversi; bagian ini tidak mengaktifkan integrasi atau mengubah metode biaya.
+
+### Permintaan pengguna dan batas yang telah dijelaskan
+
+- Formula fleksibel berjenjang dan circular, termasuk produk jadi yang dipakai kembali sebagai bahan. Tidak ada batas jenjang tetap dalam struktur formula; setiap Konversi sekarang tetap satu tahap, tidak memproduksi seluruh komponen secara rekursif. Bahan bruto harus sudah tersedia sebelum hasil tahap itu dibuat.
+- Bahan Konversi kelak dipilih dari satu atau beberapa batch/lot, dengan asal pembelian atau produksi, jumlah tersedia, kuantitas yang dipakai dan dasar biayanya. **Pilihan lot fisik manual belum tersedia**; Lajur sekarang memakai alokasi sumber finansial FIFO/AVERAGE menurut kebijakan perusahaan.
+- Setelah produksi PadiFlow selesai dan jumlah terkonfirmasi, bahan dan seluruh hasil otomatis masuk ke verifikasi Lajur tanpa pengetikan ulang. Harga berasal dari Lajur; dasar nilai hasil samping ditetapkan saat verifikasi untuk menghitung nilai hasil utama/HPP.
+- Tambahkan simulasi keuntungan pada verifikasi tersebut. Mesin simulasi dapat dipakai ulang pada pratinjau Konversi standar tanpa menunggu PadiFlow. Simulasi tidak mengubah stok/jurnal dan bukan persetujuan pembukuan.
+
+### Sumber PadiFlow yang benar-benar dipelajari
+
+Repo `hadimulyautama/penggilingan-beras`, source live `027a027f07a601c01ab7731d31bbbda00412c373`, deployment `c596c9a4-ea63-4cdc-9d62-a6b09b289e6e` SUCCESS diperiksa melalui metadata Railway baca-saja. Kode ditinjau dari Git object commit itu. Checkout produksi mempunyai banyak pekerjaan pengguna yang belum tersimpan dalam commit; tidak diubah dan tidak dianggap sebagai versi live. Manifest website 13 November juga tidak dipakai sebagai status aplikasi sekarang.
+
+Pengguna mengizinkan membaca riwayat proses. Pemeriksaan browser resmi mencakup pengeringan, penggilingan dan penyosohan, tab bahan/hasil, pemilik, tambahan/sisa silo serta catatan asal pengemasan otomatis. Hanya tab kajian sendiri yang dibuat dan ditutup; tidak ada Simpan, konfirmasi, koreksi, Hapus, cetak atau ekspor. Nama, identitas transaksi, bobot dan data operasional nyata tidak disalin ke dokumen ini. Harga item yang belum dikonfirmasi tetap **unknown**, tidak dianggap nol.
+
+Review arsitektur independen `architecture_padiflow_contract` dan finance/HPP `finance_hpp_penjualan31` selesai; hasil ini bukan QA integrasi. Temuan spesifik source live:
+
+| Area | Batas kontrak sekarang dan kebutuhan berikutnya |
+|---|---|
+| Selesai pengeringan | Penutupan/pendinginan tidak menetapkan bobot kering aktual. `drying.py:1060–1143` dan `bobot_pengeringan.py:29–98` memisahkan penyelesaian dari timbang aktual terkonfirmasi. Estimasi tidak boleh dibukukan sebagai kuantitas final. |
+| Konsumsi penggilingan | Gunakan `MillingProcessSource.berat_terpakai_kg`, dengan sisa/tambahan dan sumber yang sah. Jumlah awal silo bukan otomatis seluruh bahan yang terpakai. Satu lot dapat mencampur beberapa batch pembelian; pembagian konsumsi antar batch tidak ditebak. |
+| Hasil final | `finish_milling` terpisah dari verifikasi output dan finalisasi bobot; hasil selesai masih dapat dikoreksi. Penyosohan mempunyai konfirmasi akhir sesudah sisa diketahui dan hasil tercatat. Snapshot/revisi final harus eksplisit. |
+| Kepemilikan | `jasa.pemilik_hasil` mempertahankan bekatul proses jasa sebagai milik pelanggan sampai perpindahan eksplisit. Pemilik proses saja tidak cukup untuk semua output; jangan mengkapitalisasi barang pelanggan. |
+| API bersama | `GET /internal/produksi/proses` adalah proyeksi mutable, bukan outbox kejadian berversi. Penutupan mengganti hasil tetapi dapat mempertahankan bahan awal; verifikasi output dapat memperbarui canonical tanpa memperbarui proyeksi. Ada batas100/urutan waktu mulai, tanpa cursor perubahan, dan kuantitas float. API saat ini belum cukup sebagai pemicu posting finansial. |
+| Harga/HPP | Source menghapus penetapan harga samping dan HPP/simulasi dari Produksi sejak28September. Model/kolom harga legacy untuk histori tidak menjadi harga terkini yang dipelihara. Lajur mengelola verifikasi biaya yang baru. |
+| Beberapa hasil/pengemasan | Output meliputi beberapa grade beras serta hasil samping/rework/susut. Catatan pengemasan turunan harus ditautkan agar hasil proses dan barang yang dikemas tidak menambah stok dua kali. |
+
+### Kontrak integrasi minimum, belum aktif
+
+`PadiFlow final terkonfirmasi → kejadian immutable berversi → inbox Lajur menunggu penilaian → verifikasi biaya/nilai → posting atomik dan receipt`.
+
+Kejadian perlu identitas produsen/perusahaan/proses/revisi, waktu efektif, konsumsi aktual per sumber/lot dan satuan, kepastian ukur, semua output dan pemiliknya, lokasi, referensi asal serta tautan koreksi. Pengaitan produsen ke perusahaan harus sah; company_id payload tidak menjadi otoritas. Kuantitas dikirim sebagai desimal eksak, bukan float untuk dasar biaya. Evaluasi reuse mesin peristiwa existing; jangan menyebut sudah ada outbox produksi final.
+
+Kiriman ulang memakai kunci tetap dan fingerprint payload, mengembalikan receipt yang sama tanpa stok/jurnal ganda. Revisi asal membatalkan persetujuan yang masih menunggu; transaksi yang sudah posted memakai koreksi berjejak dengan penjaga periode/hilir, tidak overwrite atau membatalkan transaksi hilir otomatis. Tidak ada panggilan API internal menggunakan rahasia atau akses baru dalam studi ini.
+
+Saat harga belum lengkap, rancangan memerlukan kuantitas operasional berstatus **menunggu penilaian** dan reservasi bahan agar tidak dikonsumsi dua kali. Mesin buku existing masih mengikat kuantitas/nilai/jurnal secara atomik. Jangan membuat posting biaya0 untuk harga unknown. Bila kuantitas buku harus langsung bergerak sebelum penilaian, kontrak persediaan belum bernilai/WIP dan penyelesaiannya perlu diputuskan tersendiri.
+
+Lot fisik, biaya batch teridentifikasi dan nilai buku persediaan adalah tiga konsep terpisah. Pemilihan lot tidak diam-diam mengganti kebijakan FIFO/AVERAGE yang telah aktif. Biaya spesifik batch untuk nilai buku memerlukan kontrak kebijakan dan dasar identifikasi yang sah; tidak dipilih per transaksi melalui override. Stok peralihan tidak diberi riwayat lot/pembelian rekaan. Transfer menjaga identitas lot dan jejak nilainya; rework mengonsumsi lot lama sebelum menghasilkan lot baru.
+
+### Oracle simulasi independen, seluruh angka fiktif
+
+Pisahkan **V**, nilai yang dialokasikan ke persediaan hasil samping, dari **harga jual estimasi**. Total biaya T adalah biaya bahan terpakai dan biaya produksi aktual yang diterima. Nilai persediaan utama = T−V; nilai persediaan samping = V. Perkiraan laba kotor seluruh proses = seluruh perkiraan pendapatan−T.
+
+| Komponen contoh | Nilai |
+|---|---:|
+| T | Rp1.000.000 |
+| Beras100kg × Rp12.000/kg | Rp1.200.000 |
+| Hasil samping20kg × Rp5.000/kg | Rp100.000 |
+| Perkiraan pendapatan seluruh hasil | Rp1.300.000 |
+| Perkiraan laba kotor proses | Rp300.000; margin23,0769% |
+| Biaya jual opsional | Rp40.000 |
+| Kontribusi setelah biaya jual yang dipilih | Rp260.000; bukan laba bersih |
+
+Dengan V80rb, biaya persediaan utama920rb atau9.200/kg. Margin utama280rb dan samping20rb tetap menghasilkan total300rb. Mengubah V menjadi100rb mengubah pembagian biaya/margin per hasil, tetapi tidak mengubah total300rb. Jangan menjumlahkan margin utama dengan pendapatan samping tanpa mengurangi biaya V.
+
+Harga impas beras seluruh proses = `(T + biaya jual terpilih − perkiraan pendapatan samping) / jumlah beras`: contoh9.000/kg sebelum biaya jual atau9.400/kg sesudah40rb. Harga impas ini berbeda makna dari biaya persediaan utama perkg.
+
+Harga unknown pada hasil berkuantitas positif membuat total laba/margin belum siap; tampilkan subtotal yang diketahui. Nol eksplisit sah dan dibedakan dari unknown. T unknown menahan perhitungan; kerugian tetap ditampilkan. Jumlah beras0 tidak dibagi; V<0 atauV>T menahan kesiapan alokasi/posting. Gunakan kuantitas enam desimal/rasio eksak, uang minor dan pembulatan sekali per nilai keluaran, bukan membulatkan biaya perkg lebih dahulu. Beberapa grade beras dapat menghasilkan simulasi laba total, tetapi biaya/margin pergrade menunggu dasar pembagian residual utama yang direview; grade lain tidak otomatis dilabel hasil samping. Perubahan snapshot/revisi produksi membatalkan kutipan lama.
+
+### Backlog performa Faktur Barang — sumbu terpisah
+
+Catat biaya COMMIT (termasuk pemeriksaan deferred), durasi menahan transaksi/lock, waktu menunggu lock dengan overlap nyata, serta skala/kontensi nomor faktur per perusahaan/tahun. Uji bersama dimensi histori SKU, tetapi jangan menyamakan penghematan query pratinjau dengan waktu Simpan atau skalabilitas penomoran. Tidak ada pengukuran writer atau perubahan lock/nomor pada irisan pratinjau ini.
+## L. Rilis36 — satu evaluasi pratinjau Konversi
+
+Aktif `f01e9ff`/Railway `42705fd1-7767-473e-b274-26867defe65a`, schema0031 tetap. Query pratinjau lengkap memakai MATERIALIZED agar snapshot dan fingerprint berbagi satu evaluasi baca-saja. Writer tetap mengambil snapshot baru di bawah lock; kutipan pratinjau tidak menjadi otoritas posting. Partial, valuasi, periode, hak dan isolasi tidak berubah.
+
+Targeted149 dan QA independen lulus terlingkup. Baseline native schema31 memisahkan histori tidak terkait/terlibat, SQL, koneksi, HTTP, DOM serta debounce. Eksperimen SQL39–43% tidak diubah menjadi klaim HTTP dua kali; matched HTTP n7/path menunjukkan penghematan median berpasangan sekitar14ms FIFO/9ms rata-rata. Lihat bukti-performa-konversi31.json untuk versi, sertifikat, hasil tulis sintetis, resource cleanup dan batas yang belum diukur. Tidak ada transaksi Beta nyata atau migrasi pada irisan ini. CI penuh tidak dijalankan.
+
+Berikutnya: simulator opsional pada Konversi standar, mengikuti oracle bagianK; setelah itu fondasi lot/inbox PadiFlow menurut dependensi. Kontrol simulasi harus terpisah dari form/transport keuangan: mengetik/Enter/reset simulasi tidak mengirim posting, menghapus fingerprint atau menonaktifkan Simpan Konversi yang sah. Snapshot keuangan berubah membatalkan simulasi lama; harga terikat SKU+satuan, bukan nomor baris. Harga jual estimasi berbeda dari alokasi biaya samping. T biaya buku terverifikasi berbeda dari skenario harga belum dikonfirmasi; skenario tidak mengaktifkan Simpan keuangan.

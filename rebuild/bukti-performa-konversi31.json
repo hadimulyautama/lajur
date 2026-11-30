@@ -1,0 +1,79 @@
+{
+  "release": 36,
+  "status": "LIVE_VERIFIED_SCOPED",
+  "application_commit": "f01e9ff11c23e15d31d4cd2aa33c338248dc542d",
+  "baseline_application": "26a928e77d75d9d864b0613dfe9eed293e7e33e3",
+  "date": "2026-11-30",
+  "deployment": "42705fd1-7767-473e-b274-26867defe65a",
+  "schema": "0031_faktur_barang unchanged",
+  "app_files": 98,
+  "app_source_sha256": "790317a0cf39c8b1cbbfa62764a60d06b016f3df7719e43e06bfd26629b90c46",
+  "delta": "Full Konversi preview: evaluate readonly snapshot once through AS MATERIALIZED; JSON/fingerprint same. Partial/writer/locks/valuation/auth untouched.",
+  "checks": {
+    "local_targeted": "149 tests/12files PASS exactf01",
+    "remote_targeted": {
+      "run": 46377138412,
+      "status": "SUCCESS",
+      "head": "f01e9ff11c23e15d31d4cd2aa33c338248dc542d",
+      "attempt": 1
+    },
+    "full_CI": "NOT RUN; no new per-run authorization; disabled_manually legacyworkflow428957709",
+    "independent_source": "AppSec and SRE ACCEPT exactf01 scoped",
+    "PG_adapter": "21cases PASS actualcandidate; readonly business invariants84tables/3sequences/ACL",
+    "browser_AB": "28paired comparisons JSON/fingerprint identical;64readonlyHTTP inclwarmups",
+    "browser_entry": "15groups; TWO authorized conversions only in isolatedsyntheticcandidateclone; stale409 then fresh303/replay withoutduplication; NOT readonly study",
+    "poststate": "FIFO55k/AVERAGE65k consumed5kg; main4kg45k/55k and side1kg10k; net journalDr1400/Cr1300 Rp10k because main/inputshare1300; stock/cost/GL/cutoff consistent; old26reader compatible",
+    "release": "Official approved2fieldsourcepatch only;42705SUCCESS,oldafcREMOVED,DB9562unchanged;23flags unchanged; stagednull",
+    "HTTPS": "65TLSverified cookie-free GET PASS;health/login200,protected401/no-store; no hostedbusinessPOST"
+  },
+  "performance": {
+    "fixture": "PostgreSQL18.7 nativeARM64; synthetic schema31/currentroleRLS; twoaxes unrelatedSKU/involvedSKU histories; maximumN32; NOT100k/1m/production",
+    "baseline_query_experiment": "AtN32 fullquery median SQL reductions38.6–43.2%; snapshotcalls2→1/state4→2;sharedhitsabout12%less; JSON/fingerprintidentical; partialactualdirectunchanged",
+    "actual_candidate_paired_HTTP": {
+      "samples": "7paired perpath;AB/BA LIGHTmatched; descriptive tails only",
+      "FIFO_full": {
+        "p50_ms_old": 230.232,
+        "p50_ms_new": 210.107,
+        "paired_median_saving_ms": 13.651
+      },
+      "AVERAGE_full": {
+        "p50_ms_old": 230.131,
+        "p50_ms_new": 225.689,
+        "paired_median_saving_ms": 8.512
+      },
+      "negative_controls": "Partial jitter mixed; no claim of partialoptimization"
+    },
+    "not_measured": [
+      "Railwayauthenticatedlatency",
+      "largevolume100k/1m",
+      "peakRSS/CPU/IOrate",
+      "COMMIT/hold/waitlock/yearnumbercontention"
+    ],
+    "limits": "SQLtiming is not HTTP/DOM; not2xHTTP or RailwaySLO claim"
+  },
+  "rollback": "Previousapp26 on schema31; retain23flags and allbusinessdata; do not restore30 or use reader30",
+  "resource_cleanup": "Owned browserworkers closed;3nativeDBs archived, metadata/data same beforeafterdump; owned15490containerSTOPPED_VERIFIED. Newarchives not actualrestored; officialinitial31restorepassed; app-onlyno migration/newbackupgate.",
+  "hosted_limits": [
+    "No authenticatedconversion/businessSave repeated for thisbackend-onlyslice",
+    "Physicalphone/Safari/WebKit/VoiceOver notrun"
+  ],
+  "future_features": "Batch/lotselection, PadiFlowintegration and profit simulation are reviewedrequirements NOT implemented in release36",
+  "certificates": {
+    "baseline_query": {
+      "name": "PROFILE31-BASELINE-AND-QUERY-EXPERIMENT.json",
+      "sha256": "4f6e0e028897f487f14d82e35bf98e8f7952f2372af898922c6bbbbcc92b0751"
+    },
+    "PG": {
+      "name": "QA-F01-INDEPENDENT-PG-CERTIFICATE.json",
+      "sha256": "ac30e5becd374710700e961db2a32ad80d4c276438bef079751f916ca50c7427"
+    },
+    "PG_cleanup": {
+      "name": "QA-F01-FINAL-CLOSURE.json",
+      "sha256": "25c80971aed26d74b0abe0f7118b46312b88240107dfb9bfc1f8f7ab0c082e42"
+    },
+    "browser": {
+      "name": "QA-F01-INDEPENDENT-BROWSER-CERTIFICATE.json",
+      "sha256": "c8ff54573b2905a5a42c011f6978a4be327b6aba344abf59e28fe047d9f8d2c3"
+    }
+  }
+}

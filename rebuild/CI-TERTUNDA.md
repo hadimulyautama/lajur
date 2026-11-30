@@ -1,5 +1,20 @@
 # CI penuh tertunda — Lajur
 
+## Rilis PR36 — performa pratinjau Konversi, tanpa migrasi
+
+30 November 2026: [PR36](https://github.com/hadimulyautama/lajur/pull/36) aktif pada aplikasi `f01e9ff11c23e15d31d4cd2aa33c338248dc542d`, Railway `42705fd1-7767-473e-b274-26867defe65a` SUCCESS. Schema0031 tetap; 98berkas/hash `790317a0…b90c46`, 23flag sama. Commit dokumentasi berikutnya terpisah dari SHA aplikasi Railway.
+
+| Cakupan | Hasil dan batas bukti |
+|---|---|
+| Targeted exact | 149tes/12berkas lokal PASS; [run46377138412](https://github.com/hadimulyautama/lajur/actions/runs/46377138412) SUCCESS exactf01, attempt1. Tidak rerun. |
+| CI penuh | **NOT RUN**. Workflow penuh428957709 disabled_manually; tanpa izin per-run baru. Utang PR18 dan seluruh cakupan penuh rilis lain tetap tertunda. |
+| PG dan browser independen | 21kasus adapter; 28pasang A/B JSON/fingerprint identik; 15kelompok entry. Dua konversi native pada fixture terisolasi membuktikan stale409→fresh303/retry tanpa ganda, stok/biaya/jurnal dan reader26 cocok. Ini dibedakan dari pengukuran baca-saja. |
+| Performa | PostgreSQL18.7 ARM64 sintetis, role/RLS schema31; histori SKU lain vs SKU terlibat sampai N32. Snapshot2→1, median query sekitar39–43% lebih singkat, buffer sekitar12% lebih sedikit. HTTP matched n7/path: penghematan median berpasangan FIFO13,651ms dan Average8,512ms; kontrol partial berfluktuasi. Bukan dua kali lebih cepat end-to-end, bukan ukuran Railway atau volume100rb/1juta. |
+| Rilis | Kartu resmi source2field disetujui/committed; reader baru SUCCESS dan lama REMOVED, DB tetap. Runtime98hash/23flag/health200 dan 65GET HTTPS lulus; stagednull. Tidak ada migrasi, freeze, perubahan resource/variabel atau hosted businessPOST. Rollback app26 di atas schema31. |
+| Pemulihan/batas | Initial official31 restore telah lulus; arsip tiga DB fixture baru dibuat dan resource sendiri dihentikan, arsip baru belum diuji restore. Tidak ada migrasi baru yang memerlukan restore gate. Hosted setelah-login, HP fisik/Safari/VoiceOver, skala besar dan writer COMMIT/lock belum diukur pada irisan ini. |
+
+Bukti: [bukti-performa-konversi31.json](bukti-performa-konversi31.json). Batch/lot manual, integrasi PadiFlow dan simulasi keuntungan belum termasuk rilis ini; kontraknya tercatat di PERSEDIAAN-HPP bagianK. Tidak ada perubahan alur atau konten publik Website HMU.
+
 ## Rilis PR35 — Faktur Penjualan Barang kredit + HPP, schema0031
 
 30 November2026 WIB: [PR35](https://github.com/hadimulyautama/lajur/pull/35) aktif pada aplikasi `26a928e77d75d9d864b0613dfe9eed293e7e33e3`, Railway `afc42f11-3a81-4be2-a152-9db292578e48` SUCCESS. Schema0031/28modul/84tabel/3sequence,98berkas/hash`ab84909e…`,23flagaktif. Commit dokumentasi sesudahnya terpisah dari SHA aplikasi yang dipin Railway.
