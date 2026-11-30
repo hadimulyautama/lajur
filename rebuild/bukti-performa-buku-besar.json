@@ -1,0 +1,1249 @@
+{
+  "status": "LOCAL_OFFICIAL32_QA_ACCEPT_BETA_BACKUP_OPERATOR_AND_RELEASE_GATES_PENDING",
+  "updated_utc": "2026-11-30T16:06:41.133269+00:00",
+  "source_commit": "b191de5b436834ac927c5704a94a7f04a39f6001",
+  "app99digest": "95155aba58d4a72fa6c1b5b0782964061c119257e3eb86076d7053ecedb75b77",
+  "schema_at_benchmark": 31,
+  "entry": "GET /buku-besar",
+  "semantics": "LifetimegrossDrCrperaccount/sen, notformaldatedledger/netbalance",
+  "environment": {
+    "PG_version_num": 180007,
+    "architecture": "nativeaarch64",
+    "image_digest": "a86f3436d25922261becd750696f3d8212ee14164b87793f408c85011cad3b5a",
+    "CPU": 2,
+    "RAM_bytes": 1073741824,
+    "TLS": "verify-full",
+    "role_RLS": "actualdirectLOGINroles,noSETROLE/weakening",
+    "localonly": true
+  },
+  "factory": {
+    "source_dump": "archive37e57873c453c1fb49f342ab8c1510366e0ba0ffd01001182d742fccb25e2bc73e",
+    "actual_freshrestore": true,
+    "baseline_rows": 1847,
+    "baseline_journals": 843,
+    "baseline_rowtenants": 9,
+    "growth_tenants": 2,
+    "growth_ratio": "90/10",
+    "growth_new_lines": 1000000,
+    "growth_new_documents": 20000,
+    "lines_per_doc": 50,
+    "writer": "PermittedtenantINSERTdraft+publicposting_draf; constraints/audit/FORCERLS enabled",
+    "public_seed_repeated": false,
+    "final_perDB_actual_lines": 1002901,
+    "final_perDB_actual_journals": 20866,
+    "new_targeted_safety_docs_perDB": 23,
+    "new_targeted_safety_lines_perDB": 1054,
+    "No1mTransactionsClaim": true
+  },
+  "SQL_scales": {
+    "100000": {
+      "lajur_pilot_a": {
+        "n": 100,
+        "p50_ms": 13.604792,
+        "p95_ms": 31.233916,
+        "p99_ms": 58.437042,
+        "min_ms": 12.13675,
+        "max_ms": 106.915042,
+        "quantile_method": "nearest rank; sample estimates not populationSLO"
+      },
+      "lajur_pilot_b": {
+        "n": 100,
+        "p50_ms": 6.085167,
+        "p95_ms": 7.421709,
+        "p99_ms": 9.898667,
+        "min_ms": 4.923666,
+        "max_ms": 10.652208,
+        "quantile_method": "nearest rank; sample estimates not populationSLO"
+      }
+    },
+    "1000000": {
+      "lajur_pilot_a": {
+        "n": 100,
+        "p50_ms": 126.504167,
+        "p95_ms": 139.18875,
+        "p99_ms": 142.358333,
+        "min_ms": 122.263667,
+        "max_ms": 146.205792,
+        "quantile_method": "nearest rank; sample estimates not populationSLO"
+      },
+      "lajur_pilot_b": {
+        "n": 100,
+        "p50_ms": 48.7755,
+        "p95_ms": 51.517583,
+        "p99_ms": 56.504208,
+        "min_ms": 46.13275,
+        "max_ms": 131.763666,
+        "quantile_method": "nearest rank; sample estimates not populationSLO"
+      }
+    }
+  },
+  "index_SQL": {
+    "statistics_guard": {
+      "source_stats_sha256": "c2485ad7c10e1f05ba6ec252a96304d35a45d78185745fd8131248154c6ae485",
+      "extra_ANALYZE": false,
+      "complete_stats_before_after_index_equal_to_baseline": true
+    },
+    "build_ms": 1394.854334,
+    "index_bytes": 67887104,
+    "build_WAL_bytes": 61587968,
+    "roles": {
+      "lajur_pilot_a": {
+        "matched_n100": {
+          "postgres": {
+            "n": 100,
+            "p50_ms": 131.288958,
+            "p95_ms": 148.606667,
+            "p99_ms": 171.898917,
+            "min_ms": 124.752917,
+            "max_ms": 299.115333,
+            "quantile_method": "nearest rank; sample estimates not populationSLO"
+          },
+          "lajur_ledger_index_matched_stats": {
+            "n": 100,
+            "p50_ms": 91.205584,
+            "p95_ms": 114.288708,
+            "p99_ms": 131.589,
+            "min_ms": 85.228,
+            "max_ms": 162.359625,
+            "quantile_method": "nearest rank; sample estimates not populationSLO"
+          }
+        },
+        "p50_reduction_percent": 30.530651328651725,
+        "ordered_allaccount_FP": "32ba017267926ffe608ecafb562ca36260faeff47e2a0fb856ca33fdc5595971"
+      },
+      "lajur_pilot_b": {
+        "matched_n100": {
+          "postgres": {
+            "n": 100,
+            "p50_ms": 47.612875,
+            "p95_ms": 57.415125,
+            "p99_ms": 64.345208,
+            "min_ms": 44.859667,
+            "max_ms": 71.457334,
+            "quantile_method": "nearest rank; sample estimates not populationSLO"
+          },
+          "lajur_ledger_index_matched_stats": {
+            "n": 100,
+            "p50_ms": 10.934709,
+            "p95_ms": 13.137667,
+            "p99_ms": 19.780958,
+            "min_ms": 9.794,
+            "max_ms": 27.85675,
+            "quantile_method": "nearest rank; sample estimates not populationSLO"
+          }
+        },
+        "p50_reduction_percent": 77.03413414963916,
+        "ordered_allaccount_FP": "aa7a6d875d1eb62a4ff49aa30f7b317f95c55a4623be8fa4ff3368d34f510b43"
+      }
+    },
+    "metadata_delta": {
+      "changed": [],
+      "removed": [],
+      "added": [
+        [
+          "column",
+          "qa_ledger_tenant_account_cover.akun"
+        ],
+        [
+          "column",
+          "qa_ledger_tenant_account_cover.debit"
+        ],
+        [
+          "column",
+          "qa_ledger_tenant_account_cover.kredit"
+        ],
+        [
+          "column",
+          "qa_ledger_tenant_account_cover.perusahaan_id"
+        ],
+        [
+          "index",
+          "qa_ledger_tenant_account_cover"
+        ]
+      ],
+      "ACL_unchanged": true,
+      "all84tables3seq_exactdataunchanged": true
+    },
+    "initial_ANALYZE_comparison": "PRELIMINARY_CONFOUNDED_retained4c6_notcausal",
+    "redundant_bound_UUID_variant": "PARITYPASS_BUT_REJECTED_heavyindexedp50regressed43%;notappchange"
+  },
+  "writer": {
+    "postgres": {
+      "natural_public_tx_commit": {
+        "n": 20,
+        "p50_ms": 11.141666,
+        "p95_ms": 27.234125,
+        "p99_ms": 65.68925,
+        "min_ms": 9.942125,
+        "max_ms": 65.68925,
+        "quantile_method": "nearest rank; sample estimates not populationSLO"
+      },
+      "WAL_sum_bytes": 1322128,
+      "p99_limit": "n20=max/coarse, not operatorSLO;50linecontractdensejournal",
+      "clusterWAL_caveat": "ClusterLSN includes possible backgroundwork, observed serializedownwriter only"
+    },
+    "lajur_ledger_index_matched_stats": {
+      "natural_public_tx_commit": {
+        "n": 20,
+        "p50_ms": 11.868,
+        "p95_ms": 25.476333,
+        "p99_ms": 32.978208,
+        "min_ms": 9.5035,
+        "max_ms": 32.978208,
+        "quantile_method": "nearest rank; sample estimates not populationSLO"
+      },
+      "WAL_sum_bytes": 1532136,
+      "p99_limit": "n20=max/coarse, not operatorSLO;50linecontractdensejournal",
+      "clusterWAL_caveat": "ClusterLSN includes possible backgroundwork, observed serializedownwriter only"
+    }
+  },
+  "public_safety": {
+    "actualoverlap_sameop": true,
+    "writer2_actual_advisory_wait_verified": true,
+    "reader_during_uncommitted_writes": "oldwholecommittedaggregate,noquarterjournal",
+    "sameop_one_journal_one_audit": true,
+    "controlled_transaction_fullwrite_rollback": true,
+    "closedperiod_replay_existingID_vs_newpostreject": true,
+    "period_fixture_control_restored": true,
+    "netzero_activity_inactive_contraaccount_visible": true,
+    "empty_account_without_lines_not_shown": true,
+    "foreign_tenant_api_rejected": true,
+    "all_new_journals_balanced": true,
+    "ordered_allaccount_output_equal_baseline_index": true,
+    "existing_rows_full_stream_retention": true,
+    "full_metadataACL_equal_prewrite": true,
+    "seqs": {
+      "audit_draf": [
+        20917,
+        20942
+      ],
+      "audit_rekening": [
+        287,
+        293
+      ],
+      "tax": [
+        40,
+        40
+      ],
+      "expected_audit_identity_gaps": 2
+    },
+    "changed_business_tables": {
+      "rekening": 4,
+      "audit_rekening": 6,
+      "draf": 23,
+      "audit_draf": 23,
+      "jurnal": 23,
+      "baris_jurnal": 1054,
+      "audit_posting": 23
+    },
+    "authsession_deltas_separate": true
+  },
+  "visibility_autovacuum": {
+    "index_heapfetch_A": [
+      107400,
+      108352
+    ],
+    "index_heapfetch_B": [
+      12071,
+      12173
+    ],
+    "catalog_visible_pages": 10027,
+    "catalog_relpages": 11387,
+    "physical_heap_pages_after": 11399,
+    "autovacuum_count_control": [
+      5,
+      5
+    ],
+    "autovacuum_count_index": [
+      0,
+      0
+    ],
+    "newlyobserved_autovacuum": false,
+    "manualVACUUM": false,
+    "newclone_pgstat_nlive_counter_not_population": true,
+    "production_autovacuum_cost": "NOT_MEASURED"
+  },
+  "browser_method": {
+    "measured_requests": 240,
+    "warmup_requests": 16,
+    "per_arm_per_cell_n": 30,
+    "paired_n_per_cell": 30,
+    "sequence": "15ABBA/BAABblocks percell,15pairscontrolfirst+15pairsindexfirst; alternatingstartingarm acrosscells",
+    "foreground": "bring_to_front outsideclicktimer, visibilityState visible everymeasuredsample",
+    "one_request_inflight": {
+      "nonoverlap_ASGI_intervals": true,
+      "requests": 256,
+      "scope": "All256measured+warmup requests; loginoutsideinterval separate"
+    },
+    "source": "samefrozenapp/oldSQL; DB/hostconfig fixedperworkerprocess, noapp/query variant",
+    "auth": "FreshnormalLogin/context perDB/cell outsideinterval, no storage_state/cookiecopy",
+    "percentile": "nearest rank, n30p99=max observed; no populationtail/SLO claim",
+    "DOM": "scaffold/data readiness and layoutvisibility, NOT actualpaint",
+    "cache": "SharedPGcontainer, statsidentical and two warmups/arm, alternatingcacheinteractions; nocoldcache eviction",
+    "detailed": "No detailed wrappers inmatched run; historicalattribution separate"
+  },
+  "browser_results": [
+    {
+      "role": "lajur_pilot_a",
+      "width": 1366,
+      "sequence": "ABBA",
+      "n_per_arm": 30,
+      "control": {
+        "click_to_scaffold_ms": {
+          "n": 30,
+          "p50": 95.7001953125,
+          "p95": 161.400146484375,
+          "p99": 243.5,
+          "min": 67.699951171875,
+          "max": 243.5
+        },
+        "click_to_data_ms": {
+          "n": 30,
+          "p50": 381.699951171875,
+          "p95": 533.800048828125,
+          "p99": 574.800048828125,
+          "min": 357.900146484375,
+          "max": 574.800048828125
+        },
+        "request_to_response_end_ms": {
+          "n": 30,
+          "p50": 364.7999999523163,
+          "p95": 512.2999999523163,
+          "p99": 553.5,
+          "min": 334.0,
+          "max": 553.5
+        },
+        "native_document_duration_ms": {
+          "n": 30,
+          "p50": 383.7999999523163,
+          "p95": 536.3999999761581,
+          "p99": 577.5,
+          "min": 360.39999997615814,
+          "max": 577.5
+        }
+      },
+      "index": {
+        "click_to_scaffold_ms": {
+          "n": 30,
+          "p50": 99.60009765625,
+          "p95": 136.60009765625,
+          "p99": 161.099853515625,
+          "min": 61.800048828125,
+          "max": 161.099853515625
+        },
+        "click_to_data_ms": {
+          "n": 30,
+          "p50": 366.2998046875,
+          "p95": 516.599853515625,
+          "p99": 544.300048828125,
+          "min": 323.599853515625,
+          "max": 544.300048828125
+        },
+        "request_to_response_end_ms": {
+          "n": 30,
+          "p50": 351.2000000476837,
+          "p95": 501.2999999523163,
+          "p99": 519.7999999523163,
+          "min": 314.3000000715256,
+          "max": 519.7999999523163
+        },
+        "native_document_duration_ms": {
+          "n": 30,
+          "p50": 368.7999999523163,
+          "p95": 519.3999999761581,
+          "p99": 547.5,
+          "min": 325.89999997615814,
+          "max": 547.5
+        }
+      },
+      "paired_delta_B_minus_A": {
+        "click_to_data_ms": {
+          "n": 30,
+          "p50": -11.999755859375,
+          "p95": 40.199951171875,
+          "p99": 49.0,
+          "min": -58.400146484375,
+          "max": 49.0
+        },
+        "request_to_response_end_ms": {
+          "n": 30,
+          "p50": -15.799999833106995,
+          "p95": 42.300000071525574,
+          "p99": 61.39999997615814,
+          "min": -52.50000011920929,
+          "max": 61.39999997615814
+        },
+        "native_document_duration_ms": {
+          "n": 30,
+          "p50": -12.0,
+          "p95": 39.99999988079071,
+          "p99": 49.09999990463257,
+          "min": -58.700000047683716,
+          "max": 49.09999990463257
+        }
+      },
+      "paired_relative_percent_medians": {
+        "click_to_data_ms": -2.671353091153113,
+        "request_to_response_end_ms": -4.494062436215774,
+        "native_document_duration_ms": -2.628122732614754
+      },
+      "scaffold_DOM_visible_observed": 60,
+      "all_samples": 60
+    },
+    {
+      "role": "lajur_pilot_a",
+      "width": 390,
+      "sequence": "BAAB",
+      "n_per_arm": 30,
+      "control": {
+        "click_to_scaffold_ms": {
+          "n": 30,
+          "p50": 99.300048828125,
+          "p95": 132.099853515625,
+          "p99": 154.5,
+          "min": 78.5,
+          "max": 154.5
+        },
+        "click_to_data_ms": {
+          "n": 30,
+          "p50": 397.699951171875,
+          "p95": 566.5,
+          "p99": 580.30029296875,
+          "min": 360.500244140625,
+          "max": 580.30029296875
+        },
+        "request_to_response_end_ms": {
+          "n": 30,
+          "p50": 372.60000002384186,
+          "p95": 528.1000000238419,
+          "p99": 558.1000000238419,
+          "min": 329.6999999284744,
+          "max": 558.1000000238419
+        },
+        "native_document_duration_ms": {
+          "n": 30,
+          "p50": 399.8000000715256,
+          "p95": 568.8999999761581,
+          "p99": 582.5,
+          "min": 362.7999999523163,
+          "max": 582.5
+        }
+      },
+      "index": {
+        "click_to_scaffold_ms": {
+          "n": 30,
+          "p50": 101.500244140625,
+          "p95": 148.099853515625,
+          "p99": 152.300048828125,
+          "min": 76.60009765625,
+          "max": 152.300048828125
+        },
+        "click_to_data_ms": {
+          "n": 30,
+          "p50": 376.300048828125,
+          "p95": 553.699951171875,
+          "p99": 559.19970703125,
+          "min": 326.5,
+          "max": 559.19970703125
+        },
+        "request_to_response_end_ms": {
+          "n": 30,
+          "p50": 348.7000000476837,
+          "p95": 530.1000000238419,
+          "p99": 535.3000000715256,
+          "min": 300.7999999523163,
+          "max": 535.3000000715256
+        },
+        "native_document_duration_ms": {
+          "n": 30,
+          "p50": 378.39999997615814,
+          "p95": 555.6000000238419,
+          "p99": 561.2999999523163,
+          "min": 328.5,
+          "max": 561.2999999523163
+        }
+      },
+      "paired_delta_B_minus_A": {
+        "click_to_data_ms": {
+          "n": 30,
+          "p50": -19.89990234375,
+          "p95": 146.500244140625,
+          "p99": 146.89990234375,
+          "min": -153.200439453125,
+          "max": 146.89990234375
+        },
+        "request_to_response_end_ms": {
+          "n": 30,
+          "p50": -25.200000047683716,
+          "p95": 147.30000007152557,
+          "p99": 163.20000004768372,
+          "min": -162.10000002384186,
+          "max": 163.20000004768372
+        },
+        "native_document_duration_ms": {
+          "n": 30,
+          "p50": -19.90000009536743,
+          "p95": 146.20000004768372,
+          "p99": 146.70000004768372,
+          "min": -153.39999997615814,
+          "max": 146.70000004768372
+        }
+      },
+      "paired_relative_percent_medians": {
+        "click_to_data_ms": -4.943193432924675,
+        "request_to_response_end_ms": -6.40753061397259,
+        "native_document_duration_ms": -4.964260331932849
+      },
+      "scaffold_DOM_visible_observed": 60,
+      "all_samples": 60
+    },
+    {
+      "role": "lajur_pilot_b",
+      "width": 1366,
+      "sequence": "ABBA",
+      "n_per_arm": 30,
+      "control": {
+        "click_to_scaffold_ms": {
+          "n": 30,
+          "p50": 91.300048828125,
+          "p95": 131.199951171875,
+          "p99": 132.099853515625,
+          "min": 67.30029296875,
+          "max": 132.099853515625
+        },
+        "click_to_data_ms": {
+          "n": 30,
+          "p50": 316.800048828125,
+          "p95": 459.400146484375,
+          "p99": 464.10009765625,
+          "min": 271.7001953125,
+          "max": 464.10009765625
+        },
+        "request_to_response_end_ms": {
+          "n": 30,
+          "p50": 298.89999997615814,
+          "p95": 447.60000002384186,
+          "p99": 450.2999999523163,
+          "min": 261.59999990463257,
+          "max": 450.2999999523163
+        },
+        "native_document_duration_ms": {
+          "n": 30,
+          "p50": 318.90000009536743,
+          "p95": 461.7999999523163,
+          "p99": 466.6999999284744,
+          "min": 274.09999990463257,
+          "max": 466.6999999284744
+        }
+      },
+      "index": {
+        "click_to_scaffold_ms": {
+          "n": 30,
+          "p50": 89.89990234375,
+          "p95": 293.800048828125,
+          "p99": 309.999755859375,
+          "min": 64,
+          "max": 309.999755859375
+        },
+        "click_to_data_ms": {
+          "n": 30,
+          "p50": 252.89990234375,
+          "p95": 472.89990234375,
+          "p99": 476,
+          "min": 212.300048828125,
+          "max": 476
+        },
+        "request_to_response_end_ms": {
+          "n": 30,
+          "p50": 236.40000009536743,
+          "p95": 414.39999997615814,
+          "p99": 433.10000002384186,
+          "min": 200.70000004768372,
+          "max": 433.10000002384186
+        },
+        "native_document_duration_ms": {
+          "n": 30,
+          "p50": 255.5,
+          "p95": 476,
+          "p99": 478.60000002384186,
+          "min": 216.10000002384186,
+          "max": 478.60000002384186
+        }
+      },
+      "paired_delta_B_minus_A": {
+        "click_to_data_ms": {
+          "n": 30,
+          "p50": -69.10009765625,
+          "p95": 16.599853515625,
+          "p99": 18.5,
+          "min": -156.2998046875,
+          "max": 18.5
+        },
+        "request_to_response_end_ms": {
+          "n": 30,
+          "p50": -73.0,
+          "p95": -14.5,
+          "p99": 1.1999999284744263,
+          "min": -185.10000002384186,
+          "max": 1.1999999284744263
+        },
+        "native_document_duration_ms": {
+          "n": 30,
+          "p50": -68.69999992847443,
+          "p95": 16.800000071525574,
+          "p99": 19.100000023841858,
+          "min": -156.70000004768372,
+          "max": 19.100000023841858
+        }
+      },
+      "paired_relative_percent_medians": {
+        "click_to_data_ms": -21.685799153801476,
+        "request_to_response_end_ms": -23.692212292781356,
+        "native_document_duration_ms": -21.460856603076323
+      },
+      "scaffold_DOM_visible_observed": 60,
+      "all_samples": 60
+    },
+    {
+      "role": "lajur_pilot_b",
+      "width": 390,
+      "sequence": "BAAB",
+      "n_per_arm": 30,
+      "control": {
+        "click_to_scaffold_ms": {
+          "n": 30,
+          "p50": 108.099853515625,
+          "p95": 142.199951171875,
+          "p99": 165.0,
+          "min": 78.5,
+          "max": 165.0
+        },
+        "click_to_data_ms": {
+          "n": 30,
+          "p50": 341.900146484375,
+          "p95": 469.900146484375,
+          "p99": 571.89990234375,
+          "min": 297.199951171875,
+          "max": 571.89990234375
+        },
+        "request_to_response_end_ms": {
+          "n": 30,
+          "p50": 305.0,
+          "p95": 440.5,
+          "p99": 536.2000000476837,
+          "min": 272.5,
+          "max": 536.2000000476837
+        },
+        "native_document_duration_ms": {
+          "n": 30,
+          "p50": 343.8000000715256,
+          "p95": 472.2999999523163,
+          "p99": 574.5,
+          "min": 298.89999997615814,
+          "max": 574.5
+        }
+      },
+      "index": {
+        "click_to_scaffold_ms": {
+          "n": 30,
+          "p50": 101.5,
+          "p95": 133.099853515625,
+          "p99": 139.60009765625,
+          "min": 79.2001953125,
+          "max": 139.60009765625
+        },
+        "click_to_data_ms": {
+          "n": 30,
+          "p50": 260.69970703125,
+          "p95": 311.800048828125,
+          "p99": 333.400146484375,
+          "min": 222.300048828125,
+          "max": 333.400146484375
+        },
+        "request_to_response_end_ms": {
+          "n": 30,
+          "p50": 232.20000004768372,
+          "p95": 293.5,
+          "p99": 307.60000002384186,
+          "min": 201.0,
+          "max": 307.60000002384186
+        },
+        "native_document_duration_ms": {
+          "n": 30,
+          "p50": 262.7000000476837,
+          "p95": 313.89999997615814,
+          "p99": 338.10000002384186,
+          "min": 224.5,
+          "max": 338.10000002384186
+        }
+      },
+      "paired_delta_B_minus_A": {
+        "click_to_data_ms": {
+          "n": 30,
+          "p50": -76.2998046875,
+          "p95": -33.800048828125,
+          "p99": -8.5,
+          "min": -302.0,
+          "max": -8.5
+        },
+        "request_to_response_end_ms": {
+          "n": 30,
+          "p50": -70.40000009536743,
+          "p95": -35.299999952316284,
+          "p99": 6.5000001192092896,
+          "min": -279.8000000715256,
+          "max": 6.5000001192092896
+        },
+        "native_document_duration_ms": {
+          "n": 30,
+          "p50": -76.10000002384186,
+          "p95": -33.699999928474426,
+          "p99": -5.700000047683716,
+          "min": -302.89999997615814,
+          "max": -5.700000047683716
+        }
+      },
+      "paired_relative_percent_medians": {
+        "click_to_data_ms": -21.270511739674884,
+        "request_to_response_end_ms": -23.356611884180346,
+        "native_document_duration_ms": -21.184743735226753
+      },
+      "scaffold_DOM_visible_observed": 60,
+      "all_samples": 60
+    }
+  ],
+  "browser_network": {
+    "recorded_events": 272,
+    "actual_business_POSTs": 0,
+    "denied_requests": 0,
+    "raw_initial_business_counter_not_used_as_proof": true
+  },
+  "browser_limits": [
+    "DOM account order NOT_RETAINED: nativeassert checked exactaccount/value map, notorderedlist; sourceORDERBYunchanged andPGorderedSQLproof independent",
+    "No formaldatecutoff/ledgerdetail UI tested; route is lifetimegrosssen",
+    "No realdata/Beta/Kledo/CI/push/deploy",
+    "Sharedcompanyswitch unsupported byexistingprincipal, no rights broadened",
+    "Allpositivepairedregressions/tails retained, no rerun toselectbettertimings"
+  ],
+  "resource": {
+    "samples": 15,
+    "sampled_own_RSS_sum_MiB_max": 1082.8125,
+    "sampled_PG_Docker_MiB_max": 341.0,
+    "scope": "Before/after and every5blockboundaries betweenrequests; ownRSSdoublecounts sharedpages, NOTuniqueRAM. CPUpsrecentaverages/Dockerpausedwindows areNOT perrequestpeak. ContinuousCPU/RAMtruepeakNOTMEASURED"
+  },
+  "cleanup": {
+    "browser_closed": true,
+    "all_worker_exit0": true,
+    "all_HTTP_servers_closed": true,
+    "worker_PIDs_absent": true,
+    "no_Chrome_or_worker_descendants_after": true,
+    "PG_not_stopped_reset_or_removed": true
+  },
+  "limitations": [
+    "Historical benchmark closure: NoBeta/hosted/production/Kledo/Flowactions",
+    "Historical benchmark closure: Noappsourceedit/newframework/worker/pool",
+    "Historical benchmark closure: FullCI NOTRUN",
+    "Historical benchmark closure: 3m/severalmillion DEFERRED_BY_ROOT_RESOURCE_RELEVANCE_REVIEW",
+    "Historical benchmark closure: TruecoldOScache NOTMEASURED_noglobalflush",
+    "Historical benchmark closure: 1mrows not1minvoices/transactions; dense50linefixture notoperatorSLO",
+    "Historical benchmark closure: n20writep99=maxcoarse; firstcoldishpairsretained",
+    "Historical benchmark closure: CPUcgroupbatchincludeshelpers/background;memory.peakUNAVAILABLE",
+    "Historical benchmark closure: Noauthrevocation/switchlifecycleclaim fromthisindexaudit",
+    "Historical benchmark closure: Linkedmodulereversal/correction/cutoffformalreport NOTRUN; genericnetzerojournalnotlinkedreversal",
+    "Historical benchmark closure: IndexDDLrollback/REINDEX/officialinstaller32freshrepeatlocktimeoutlatefailcollisionrestore tests PENDING_ROOT_PIN_FREEZE",
+    "Historical benchmark closure: Newpostwriterdatasetnotclaimedall84unchanged; existingrowsretainedplusknownnewrows/auth",
+    "Historical benchmark closure: Currentrawlabindexunregisteredversion31; noofficialmigration32render/apply yet"
+  ],
+  "candidate": {
+    "code_commit": "6630e61d8217e5004595566d4534df01a8bff632",
+    "app_changed": false,
+    "payload_sha256": "5ac80c472aa45c2f45f82c892e464bf174401a1893efac629216f56a030be9da",
+    "renderer_sha256": "5e0b5b737ce359acfe9447ec9915603480d0c1e2ef66154921ed81f0fa0ac306",
+    "rendered_sql_sha256": "db400d1d1e95ea9b8aea7882db108cf3ed57f60fb4245f3481df97a77adf24ce",
+    "offline_guards": "5 PASS",
+    "official_fixture_migration": "ACCEPT_SCOPED_CERT836ac5ed; notreleaseapproval",
+    "Beta_SQL_applied": false,
+    "pushed_or_deployed": false
+  },
+  "full_CI": "NOT RUN",
+  "decision": "Index-only candidate to managed-migration QA; modest/noisy heavy-tenant UI gain, sparse-tenant median gain, writer/WAL/storage costs explicit; operational200msSLO notclaimed.",
+  "receipts": [
+    {
+      "file": "QA-LEDGER-INDEPENDENT-PG-BENCHMARK-CERTIFICATE.json",
+      "sha256": "d40cb18db81480f681affd1c8b322fe750f9e3ce00887ccc1ec9f8440f9b6b00"
+    },
+    {
+      "file": "MEASURE-100000.json",
+      "sha256": "740ac532ec67231a319d9a3decf3e4d447cdb7e4f85ddde1745a9f9ca05661a2"
+    },
+    {
+      "file": "MEASURE-1000000.json",
+      "sha256": "c3e9d1d1fb857f473edbe1e7a68d3d9112d84d665f3d3c5fc4f0fbe564f99175"
+    },
+    {
+      "file": "INDEX-MATCHED-STATS-EXPERIMENT.json",
+      "sha256": "21bef0d59d749bb02ec014794226f439b0276eb670a6285c5b9570f0767a8017"
+    },
+    {
+      "file": "REDUNDANT-FILTER-EXPERIMENT.json",
+      "sha256": "208b2e1bf080185b5db1cd4839278cd9241db87186c5f11c051adeeec5a846f3"
+    },
+    {
+      "file": "INDEX-WRITE-COST-SAFETY.json",
+      "sha256": "3fb77f021b880891ed2f89dce59da8c8b6727004f90f16eaebdadb507aded3f4"
+    },
+    {
+      "file": "INDEX-POSTWRITE-READ-CLOSURE.json",
+      "sha256": "2bd73559da6e0469095ee299385711eec57d27fae6e419908be12416bf97249f"
+    },
+    {
+      "file": "INDEX-WRITE-EXISTING-DATA-RETENTION.json",
+      "sha256": "0584285a044dd52a2c2d3959ea6eacf10801f725de42f88ca7c88b24d3c65aa7"
+    },
+    {
+      "file": "READONLY-BASE-PIN32.json",
+      "sha256": "1843b0cb2dbde5dbbb1fe4a881671c8e5b5f8fe65d4c7b95a9abd48d60c6da8c"
+    },
+    {
+      "file": "INDEX-MATCHED-BROWSER-CLOSED.json",
+      "sha256": "dd654f90a8df9c8df7aa6ce769569e49102bfe69b53cc7123eca7ebb4509e259"
+    },
+    {
+      "file": "MATCHED-CLOSURE-NETWORK-ADDENDUM.json",
+      "sha256": "591660fa0d9baaa45ef891ec84bad4f8c760cce6ea824174e4c5f66718ab28e4"
+    },
+    {
+      "file": "QA-OFFICIAL32-INDEPENDENT-INSTALLER-CERTIFICATE.json",
+      "sha256": "836ac5ed0aac7994d774d379405dfac5dc5c701d995c755247670696a9bb9fd7"
+    },
+    {
+      "file": "OFFICIAL32-FORWARD-QA.json",
+      "sha256": "ed586d97f95bb6d06c1cf658a2cd967d2fffbc7b02c873c0ce3e74d1c3bc180e"
+    },
+    {
+      "file": "OFFICIAL32-SYNTHETIC-RESTORE-QA.json",
+      "sha256": "b3557b98b639980694c1500b78b8aa0e207a5801537016edf05bf553c1e68524"
+    },
+    {
+      "file": "PRIVATE-COMP33-QA.json",
+      "sha256": "af6153f9485c8a7907bf6f664fae495f8c42d9e9e6c18cd1f0776d3e05633852"
+    },
+    {
+      "file": "OFFICIAL32-BROWSER-SMOKE-CLOSED.json",
+      "sha256": "fc47d8a9f258f1ca0a9c7a4b89ad423bec0ce60bcdfab4630f0f21d16ef80cd6"
+    }
+  ],
+  "official32_fixture_QA": {
+    "status": "ACCEPT_SCOPED_OFFICIAL32_INSTALLER_FORWARD_RECOVERY_AND_PRIVATE_LAB_COMPENSATION_NOT_RELEASE_APPROVAL",
+    "candidate_commit": "6630e61d8217e5004595566d4534df01a8bff632",
+    "source_payload_SHA": "5ac80c472aa45c2f45f82c892e464bf174401a1893efac629216f56a030be9da",
+    "renderer_SHA": "5e0b5b737ce359acfe9447ec9915603480d0c1e2ef66154921ed81f0fa0ac306",
+    "official_full_SQL_SHA": "db400d1d1e95ea9b8aea7882db108cf3ed57f60fb4245f3481df97a77adf24ce",
+    "official_full_SQL_bytes": 42505,
+    "app99digest_unchanged_b191": "95155aba58d4a72fa6c1b5b0782964061c119257e3eb86076d7053ecedb75b77",
+    "BASE_PIN": "0fe37d6d51fc333a25c49cecd8627052c722fb50b5f8d43f05820e45cd7da60f",
+    "official32_cases": {
+      "positive_rollback_preflight": {
+        "status": "PASS_FULL_FLOW_ROLLBACK_ONLY_ACTUAL5S30S_UNIX_SETTINGS",
+        "SQL_SHA": "4fea8fc3fefdeb2de4133479747aa37a4d6b7905808a5dcd864cdc862489043f",
+        "exact_source": false,
+        "elapsed_ms": 1521.353084,
+        "host_PID": 9394
+      },
+      "occupied_table": {
+        "status": "PASS_EXPECTED_REJECT_AUTOMATIC_TRANSACTION_ROLLBACK",
+        "SQL_SHA": "e0efe86fc0cb2bb6b19a6247faac22cba2f766caa749b2a7634facdeb67c1db9",
+        "exact_source": false,
+        "elapsed_ms": 202.386375,
+        "host_PID": 9431
+      },
+      "owned_correct_index_no_marker": {
+        "status": "PASS_EXPECTED_REJECT_AUTOMATIC_TRANSACTION_ROLLBACK",
+        "SQL_SHA": "d9d0e50e20c4ebeb3fc1e608f5de8b498203ffedbf49354e67bcee2884f831d4",
+        "exact_source": false,
+        "elapsed_ms": 1100.416709,
+        "host_PID": 9439
+      },
+      "wrong_core_checksum": {
+        "status": "PASS_EXPECTED_REJECT_AUTOMATIC_TRANSACTION_ROLLBACK",
+        "SQL_SHA": "681fd8805fa8e7a94a293baff215509d9e50cb9d352dadee14a777b9543ec037",
+        "exact_source": false,
+        "elapsed_ms": 134.914292,
+        "host_PID": 9451
+      },
+      "wrong_prereq_checksum": {
+        "status": "PASS_EXPECTED_REJECT_AUTOMATIC_TRANSACTION_ROLLBACK",
+        "SQL_SHA": "fe440051dcf8a6fc90abd6edef2dc1711caa42541d742c9fae9eada0a9dca7fa",
+        "exact_source": false,
+        "elapsed_ms": 125.944292,
+        "host_PID": 9459
+      },
+      "preexisting_bad32_marker": {
+        "status": "PASS_EXPECTED_REJECT_AUTOMATIC_TRANSACTION_ROLLBACK",
+        "SQL_SHA": "9fb52fa30e5757f79994e874a7f7ab484014617d02e76cf794490d77c025a7e3",
+        "exact_source": false,
+        "elapsed_ms": 176.407792,
+        "host_PID": 9468
+      },
+      "wrong_target_database": {
+        "status": "PASS_EXPECTED_REJECT_AUTOMATIC_TRANSACTION_ROLLBACK",
+        "SQL_SHA": "a8fb35d6b6378217a88904493937533d1b09cd1e1f5f09437359e86b4241c3b5",
+        "exact_source": false,
+        "elapsed_ms": 142.710625,
+        "host_PID": 9476
+      },
+      "actual_DDL_locktimeout5s": {
+        "status": "PASS_EXPECTED_REJECT_AUTOMATIC_TRANSACTION_ROLLBACK",
+        "SQL_SHA": "a8fb35d6b6378217a88904493937533d1b09cd1e1f5f09437359e86b4241c3b5",
+        "exact_source": false,
+        "elapsed_ms": 5197.278459,
+        "host_PID": 9486
+      },
+      "actual_afterCREATE_beforemarker_failure": {
+        "status": "PASS_EXPECTED_REJECT_AUTOMATIC_TRANSACTION_ROLLBACK",
+        "SQL_SHA": "93c0242675fec69360886ff33da07dba9fb96143becd25c9c4bc243bc44fa63b",
+        "exact_source": false,
+        "elapsed_ms": 1399.1975,
+        "host_PID": 9518
+      },
+      "FRESH_EXACT_COMMIT": {
+        "status": "PASS_EXACT_UNMODIFIED_FRESH_COMMITTED",
+        "SQL_SHA": "db400d1d1e95ea9b8aea7882db108cf3ed57f60fb4245f3481df97a77adf24ce",
+        "exact_source": true,
+        "elapsed_ms": 1414.272375,
+        "host_PID": 9570
+      },
+      "REPEAT_EXACT_COMMIT": {
+        "status": "PASS_EXACT_REPEAT_FULL84_3_DATA_METADATAACL_INDEXPHYSICAL_UNCHANGED",
+        "SQL_SHA": "db400d1d1e95ea9b8aea7882db108cf3ed57f60fb4245f3481df97a77adf24ce",
+        "exact_source": true,
+        "elapsed_ms": 239.699708,
+        "host_PID": 9581
+      },
+      "repeat_missingindex": {
+        "status": "PASS_EXPECTED_REJECT_AUTOMATIC_TRANSACTION_ROLLBACK",
+        "SQL_SHA": "5ccbcd053a343ed0cc004beb9dc137c4416b737125392002d2857d9224aaabb4",
+        "exact_source": false,
+        "elapsed_ms": 224.089166,
+        "host_PID": 9591
+      },
+      "repeat_wrongindex": {
+        "status": "PASS_EXPECTED_REJECT_AUTOMATIC_TRANSACTION_ROLLBACK",
+        "SQL_SHA": "9bf6b2cdb55b3ea03f91068b4c00414d66edcc6aa9c0f669ef8ffea8598a888c",
+        "exact_source": false,
+        "elapsed_ms": 718.93475,
+        "host_PID": 9599
+      },
+      "repeat_wrong_marker_hash": {
+        "status": "PASS_EXPECTED_REJECT_AUTOMATIC_TRANSACTION_ROLLBACK",
+        "SQL_SHA": "10aa8d1bd7256909bf38dcff3b43a9b253ee1f1000d6223425d753a0897271d0",
+        "exact_source": false,
+        "elapsed_ms": 247.647,
+        "host_PID": 9627
+      }
+    },
+    "negative_test_method": "Only ownfixture transactionalprep + finalCOMMIT\u2192ROLLBACK; allsourceguards preserved. Existinghistory mutations solelyuncommittednegativefixtures automaticallyrolledback; no committedhistorycleanup.",
+    "forward_invariants": {
+      "fresh_and_repeat_exact_unmodified_db400": true,
+      "original28modulemarkers_retained_plus32only": true,
+      "official32_modules": 29,
+      "all_original84_business_data3seq_retained": true,
+      "metadata_added_only": "officialindex + its4columns",
+      "full_ACL_roles_RLS_functions_unchanged": true,
+      "oldreader31actualroles_ready_digest": "cc0e7125a25bfaa0a748b5977e75f942e4289cdc44c6defa7081608e23358c2e",
+      "orderedtuple_oracles_equal_bothroles": true,
+      "repeat_full84_3_data_metadataACL_physicalindex_unchanged": true,
+      "actual_DDL_timeout": 5197.278459,
+      "source_lock_timeout": "5s",
+      "source_statement_timeout": "30s",
+      "reader31_during_blockedDDL": true,
+      "actual_latefailure_after_validCREATE_beforemarker_rollback": true
+    },
+    "actual_backup_restore": {
+      "dump": {
+        "path": "official32-postgres.dump",
+        "sha256": "89b4ca6581d650f5b18787d98cbbed32a4e3f5f8f50af0b512161bdf64f896c4",
+        "bytes": 14968381,
+        "elapsed_ms": 2197.88275
+      },
+      "empty_owned_database": "lajur_ledger32_restore",
+      "actual_restore": true,
+      "restore_elapsed_ms": 5251.033583,
+      "full84_3_registry29_index_metadataACL_RLS_and_orderedtuplematch": true,
+      "principal_OID_normalizations": 0,
+      "scope": "SameclusterfreshemptyDB/globalroleOIDactualidentical; notcrossclusterdisasterSLO",
+      "after_private33_still_fullsnapshot_preserved": true
+    },
+    "Browser32_external": {
+      "owner": "qa_browser_konversi29",
+      "receipt": "OFFICIAL32-BROWSER-SMOKE-CLOSED.json",
+      "sha256": "fc47d8a9f258f1ca0a9c7a4b89ad423bec0ce60bcdfab4630f0f21d16ef80cd6",
+      "scope": "4ordinaryledgerGET200 across2roles\u00d71366/390;orderedDOMexactA104/B103;health200;NETZEROinactivevisible/EMPTYabsent;JS0/scaffold/bodyfit",
+      "actual_ASGI_requests": 17,
+      "actual_businessPOST": 0,
+      "authPOST_separate": 4,
+      "in_memory_fence_log": "NOT_PERSISTED",
+      "denied_count": "NOT_CLAIMED",
+      "no_rerun_for_evidence_gap": true
+    },
+    "postBrowser32_invariant": {
+      "all_old84_business_data_metadataACL3seq_same": true,
+      "legitimate_auth_changed_tables": [
+        "sesi"
+      ]
+    },
+    "private_QA33": {
+      "rootreview_SQL_SHA": "e400dd00f06ab416737c6db0004fa2c9f01b46d38bce83f3bbb87d04aa6746f2",
+      "private_marker": "0033_qa_kompensasi_indeks_buku_besar",
+      "private_payload_SHA": "c15d053c32cfb5d189f68ff8d64bfddb7518d38a09d88d298aa21684b632ea30",
+      "afterBrowserCLOSED_only": true,
+      "atomic_failure_afterDROP_beforemarker_restores32": true,
+      "commit_DROP_exactindex_and_APPEND33_atomically": true,
+      "DROP_semantics": "DefaultRESTRICT,noCASCADE;keywordRESTRICTnotspelled",
+      "never_DELETE_UPDATE_committed32_history": true,
+      "original29hashes_including32_preserved": true,
+      "post_private_registry_modules": 30,
+      "data83other_tables3seqACLunchanged": true,
+      "metadata_removed_only": "officialindex+its4columns",
+      "old31gates_SQLfigures_unchanged": true,
+      "old32_exact_installer_rejects_newerhistory": true,
+      "no_successful32_reapplication_after33": true,
+      "restored32copy_preserved": true,
+      "not_repo_migration_not_published_not_Beta": true
+    },
+    "limitations": [
+      "NoRailwayCLI--apply/realBeta/hosteddata/production/Kledo/Flowactions",
+      "Noappsourcechange/push/deploy/fullCI",
+      "Unit5guards are rootexternal notPGQArerun",
+      "NoREINDEXcommand orformalreportrebuildclaim;pg_restore recreatedindex fromsyntheticbackup",
+      "No productionSLO fromfixturetimings",
+      "NoHTMLDOMorderclaim forpriorABBAmaponly;new32smokeorderedDOMproofseparate",
+      "Negativehistorychecksumwrites were uncommittedrollbackfixtures,notcommittedcleanup",
+      "Ownedlab intentionallyactivepostQA33 forrootcoordinatedgenericbackuphelpertests; noreset/drop/cleanupforeign resources"
+    ],
+    "pending": null,
+    "release_authorized_by_this_certificate": false
+  },
+  "Beta_observation_readonly": {
+    "deployment": "652d5200-6a6e-42a9-8f63-a442e99ad610 #37 SUCCESS; no staged work",
+    "schema": "0031/84tables/3seq/28modules",
+    "database_bytes": 15177407,
+    "ledger_heap_bytes": 8192,
+    "ledger_reltuples": -1.0,
+    "reltuples_negative_means": "UNKNOWN_NOTzero",
+    "filesystem": {
+      "free_bytes": 4517150720,
+      "total_bytes": 4838498304
+    },
+    "operator_dir_or_restore_db_exists": false,
+    "db_readonly_override_count": 0,
+    "capabilities": {
+      "python": "3.11.17",
+      "psycopg": "3.3.6",
+      "architecture": "x86_64",
+      "pg_dump": "pg_dump (PostgreSQL) 18.7 (Debian 18.7-1.pgdg12+5)",
+      "pg_restore": "pg_restore (PostgreSQL) 18.7 (Debian 18.7-1.pgdg12+5)"
+    },
+    "catalog": {
+      "scope": "READ_ONLY_CATALOG_AND_WHITELIST_GUC",
+      "ledger_base_digest": "0fe37d6d51fc333a25c49cecd8627052c722fb50b5f8d43f05820e45cd7da60f",
+      "reader31_ready_as_operator": true,
+      "settings": [
+        [
+          "autovacuum",
+          "on",
+          null,
+          "default"
+        ],
+        [
+          "autovacuum_analyze_scale_factor",
+          "0.1",
+          null,
+          "default"
+        ],
+        [
+          "autovacuum_vacuum_scale_factor",
+          "0.2",
+          null,
+          "default"
+        ],
+        [
+          "jit",
+          "on",
+          null,
+          "default"
+        ],
+        [
+          "lock_timeout",
+          "0",
+          "ms",
+          "default"
+        ],
+        [
+          "maintenance_work_mem",
+          "65536",
+          "kB",
+          "default"
+        ],
+        [
+          "max_connections",
+          "100",
+          null,
+          "configuration file"
+        ],
+        [
+          "max_parallel_workers_per_gather",
+          "2",
+          null,
+          "default"
+        ],
+        [
+          "max_worker_processes",
+          "8",
+          null,
+          "default"
+        ],
+        [
+          "shared_buffers",
+          "16384",
+          "8kB",
+          "configuration file"
+        ],
+        [
+          "statement_timeout",
+          "0",
+          "ms",
+          "default"
+        ],
+        [
+          "track_io_timing",
+          "off",
+          null,
+          "default"
+        ],
+        [
+          "work_mem",
+          "4096",
+          "kB",
+          "default"
+        ]
+      ],
+      "operator_connection_readonly": true,
+      "role_setting_overrides_whitelist": [],
+      "db_role_overrides_whitelist": []
+    },
+    "provider_metrics": {
+      "window_hours": 1,
+      "sample_rate_seconds": 60,
+      "DB": [
+        {
+          "measurement": "CPU_USAGE",
+          "current": 0.0014431,
+          "average": 0.0019907658469945355,
+          "min": 0,
+          "max": 0.006616166666666667,
+          "sampleCount": 61
+        },
+        {
+          "measurement": "CPU_LIMIT",
+          "current": 0.5,
+          "average": 0.4918032786885246,
+          "min": 0,
+          "max": 0.5,
+          "sampleCount": 61
+        },
+        {
+          "measurement": "MEMORY_USAGE_GB",
+          "current": 0.239276032,
+          "average": 0.23604579881967208,
+          "min": 0,
+          "max": 0.241917952,
+          "sampleCount": 61
+        },
+        {
+          "measurement": "MEMORY_LIMIT_GB",
+          "current": 0.49999872,
+          "average": 0.49180201967213155,
+          "min": 0,
+          "max": 0.49999872,
+          "sampleCount": 61
+        },
+        {
+          "measurement": "DISK_USAGE_GB",
+          "current": 0.4562944,
+          "average": 0.44877776996721297,
+          "min": 0,
+          "max": 0.4562944,
+          "sampleCount": 61
+        }
+      ],
+      "web": [
+        {
+          "measurement": "CPU_USAGE",
+          "current": 0.0015302833333333333,
+          "average": 0.0020785008196721306,
+          "min": 0,
+          "max": 0.00326075,
+          "sampleCount": 61
+        },
+        {
+          "measurement": "CPU_LIMIT",
+          "current": 0.5,
+          "average": 0.4918032786885246,
+          "min": 0,
+          "max": 0.5,
+          "sampleCount": 61
+        },
+        {
+          "measurement": "MEMORY_USAGE_GB",
+          "current": 0.069603328,
+          "average": 0.06846228983606553,
+          "min": 0,
+          "max": 0.069603328,
+          "sampleCount": 61
+        },
+        {
+          "measurement": "MEMORY_LIMIT_GB",
+          "current": 0.49999872,
+          "average": 0.49180201967213155,
+          "min": 0,
+          "max": 0.49999872,
+          "sampleCount": 61
+        }
+      ],
+      "attribution": "Existing service telemetry, not measuredrequestload or continuouspeak; originalmeasurementunits retained; noCPUpercentageclaim"
+    },
+    "filtered_route_telemetry": {
+      "path": "/buku-besar",
+      "method": "GET",
+      "status": 200,
+      "hours": 1,
+      "matching_buckets": 0,
+      "samples": [],
+      "interpretation": "No matching latency samples; not evidence of fast/slow route or no traffic elsewhere"
+    },
+    "backup_provider_API": "INVALID_ARGUMENT database tools notenabled, no feature/plan/access changes",
+    "DDL_or_business_mutation": false,
+    "real_business_rows_read_for_observation": false
+  },
+  "representativeness": "Native2CPU/1GiB/aarch64 differs from observedBetaCPU_LIMIT0.5/MEMORY_LIMIT_GB0.49999872/x86_64. Not a hardwarematchedBetaSLO. Resourcealignedfixturephase planned; no cloudresources altered.",
+  "operator_pending": {
+    "core_prepared_sha256": "ab8ccb279c04c5fd2af00f5b3a5d014b20d5e500bc511aa5615b30bf4128f17e",
+    "status": "SOURCE_REVIEW_ACCEPT_SCOPED_FAULT_QA_IN_PROGRESS_NOT_BETA",
+    "new_cloud_service_or_budget": false,
+    "core_sha256": "112dd4d317e78d80e325f83d9eebfca106d6cd5209ee4d155614832f047100ca",
+    "main_sha256": "c7ab24b8754f1abc36f37ba1061b2a7f63f94ee8b1027ea6c1ed72920241e614",
+    "config_sha256": "dd46f593db6f5d84e8b76ec485b1ea4c224ef831aa05165c2c8e5344e1151c2d",
+    "fixture_preparation_certificate": "bc61cfad6d18677556be73257ec9fb6e401f270e8033d50b34d810c3074fecc5",
+    "fixture_role_oid_rebindings": 2,
+    "limitations": [
+      "Same-cluster internal backup, not PITR/lost-volume recovery",
+      "Post-COMMIT verification failure requires readback, not replay",
+      "No operator or index32 executed on Beta",
+      "Emulated x86 fixture functional-only, not latency proof",
+      "DRAFT is not an execution guard; official invocation gates still required",
+      "Cooperative cleanup only; not hardOS/powerloss recovery; parentdirectory durability incomplete"
+    ],
+    "transport_review": "SOURCE_ACCEPT_SCOPED_ONLY; no execution/Beta"
+  }
+}
