@@ -106,7 +106,7 @@ def source_values(row,request_key,company,csrf):
                     nilai=format(Decimal(i['nilai'])/100,'f').replace('.',',')) for i in snap['item']])
 
 
-def choices(conn,kind,q='',selected=None,page=1,*,include_archived=False):
+def choices(conn,kind,q='',selected=None,page=1,*,include_archived=False,for_sale=False):
     if kind not in ('gudang','barang','ekuitas') or len(q)>160 or not 1<=page<=100000:raise IsianTidakValid('Pencarian tidak valid.')
     offset=(page-1)*40
     if kind=='gudang':
@@ -125,9 +125,9 @@ def choices(conn,kind,q='',selected=None,page=1,*,include_archived=False):
         base='''SELECT p.id,p.sku,p.nama,p.dasar,p.aktif,s.aktif,s.akun_persediaan,a.nama FROM lajur.produk p
           JOIN lajur.profil_persediaan s ON(s.perusahaan_id,s.produk_id)=(p.perusahaan_id,p.id)
           JOIN lajur.rekening a ON(a.perusahaan_id,a.kode)=(s.perusahaan_id,s.akun_persediaan)'''
-        rows=conn.execute(base+''' WHERE (%s OR(p.aktif AND s.aktif)) AND p.jenis='barang'
+        rows=conn.execute(base+''' WHERE (%s OR(p.aktif AND s.aktif)) AND p.jenis='barang' AND(NOT %s OR p.dijual)
           AND(strpos(lower(p.sku),lower(%s))>0 OR strpos(lower(p.nama),lower(%s))>0)
-          ORDER BY lower(p.nama),p.id LIMIT 41 OFFSET %s''',(include_archived,q,q,offset)).fetchall()
+          ORDER BY lower(p.nama),p.id LIMIT 41 OFFSET %s''',(include_archived,for_sale,q,q,offset)).fetchall()
         selected_ids=list(selected) if isinstance(selected,(list,tuple)) else [selected] if selected else []
         exact=conn.execute(base+' WHERE p.id=ANY(%s::uuid[])',(selected_ids,)).fetchall() if selected_ids else []
         units={}
@@ -209,6 +209,12 @@ def card(conn,cutoff,warehouse=None,product=None,page=1):
           WHERE h.tanggal<=%s GROUP BY h.id,i.akun_persediaan),gl AS(
           SELECT jurnal_id journal,akun,sum(debit::numeric-kredit::numeric)v FROM lajur.baris_jurnal GROUP BY jurnal_id,akun)
           SELECT count(*) FROM expected LEFT JOIN gl USING(journal,akun) WHERE expected.v<>coalesce(gl.v,0)""",(cutoff,)).fetchone()[0]
+    from . import penjualan_barang_gate
+    if penjualan_barang_gate.installed(conn):
+        mismatch+=conn.execute('''WITH expected AS(SELECT h.jurnal_id,i.akun_persediaan akun,-sum(i.hpp::numeric)v
+          FROM lajur.faktur_barang_stok h JOIN lajur.item_faktur_barang_stok i ON(i.perusahaan_id,i.dokumen_id)=(h.perusahaan_id,h.id)
+          WHERE h.tanggal<=%s GROUP BY h.jurnal_id,i.akun_persediaan),gl AS(SELECT jurnal_id,akun,sum(debit::numeric-kredit::numeric)v FROM lajur.baris_jurnal GROUP BY jurnal_id,akun)
+          SELECT count(*) FROM expected LEFT JOIN gl USING(jurnal_id,akun) WHERE expected.v<>coalesce(gl.v,0)''',(cutoff,)).fetchone()[0]
     if physical:
         from .transfer import integrity
         mismatch+=integrity(conn,cutoff)

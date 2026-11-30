@@ -84,8 +84,8 @@ class SampingChecks(unittest.TestCase):
         with patch.object(konversi_web.gate,'writable',return_value=True),patch.object(konversi_samping_gate,'configured',return_value=False):
             self.assertFalse(konversi_web.form_writable(values()));self.assertTrue(konversi_web.form_writable(seed()))
     def test_enabled_flag_without_migration_fails_ready(self):
-        from app import konversi_gate,konversi_samping_gate
-        with patch.object(konversi_samping_gate,'configured',return_value=True),patch.object(konversi_samping_gate,'installed',return_value=False):
+        from app import konversi_gate,konversi_samping_gate,penjualan_barang_gate
+        with patch.object(penjualan_barang_gate,'installed',return_value=False),patch.object(penjualan_barang_gate,'configured',return_value=False),patch.object(konversi_samping_gate,'configured',return_value=True),patch.object(konversi_samping_gate,'installed',return_value=False):
             self.assertFalse(konversi_gate.ready(None))
 
     def test_recovery_single_scalars_and_exact_side_order(self):

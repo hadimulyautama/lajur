@@ -41,6 +41,8 @@ from .pembelian_bayar_web import router as pembelian_bayar_router
 app.include_router(pembelian_bayar_router)
 app.include_router(pajak_router)
 app.include_router(biaya_terutang_router)
+from .penjualan_barang_web import router as penjualan_barang_router
+app.include_router(penjualan_barang_router)
 if dokumen_biaya_gate.enabled():
     from .dokumen_biaya_draf_web import router as dokumen_router
     app.include_router(dokumen_router)
@@ -130,6 +132,9 @@ def health():
             if (persediaan_gate.configured() or persediaan_gate.installed(connection)) and (
                     not persediaan_gate.ready(connection) or (persediaan_gate.configured() and not persediaan_gate.enabled())):
                 raise ValueError('Gudang dan profil persediaan belum siap.')
+            from . import penjualan_barang_gate
+            if (penjualan_barang_gate.configured() or penjualan_barang_gate.installed(connection)) and not penjualan_barang_gate.ready(connection):
+                raise ValueError('Faktur Barang belum siap.')
             from . import konversi_gate
             if (konversi_gate.configured() or konversi_gate.installed(connection)) and not konversi_gate.ready(connection):
                 raise ValueError('Konversi Produk belum siap.')
