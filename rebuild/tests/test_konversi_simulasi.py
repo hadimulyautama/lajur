@@ -81,6 +81,18 @@ class ProfitChecks(unittest.TestCase):
     def test_both_client_scripts_parse(self):
         for source in ('(()=>{'+sim.CALCULATOR+sim.CLIENT+'})();',view.SCRIPT[8:-9]):
             subprocess.run(['node','--check'],input=source,text=True,check=True,capture_output=True)
+    def test_scaffold_and_ready_panel_have_distinct_dom_ids(self):
+        class Labels(HTMLParser):
+            def __init__(self):super().__init__();self.ids=[];self.labels=[];self.descriptions=[]
+            def handle_starttag(self,tag,attrs):
+                a=dict(attrs)
+                if 'id' in a:self.ids.append(a['id'])
+                if tag=='label' and 'for' in a:self.labels.append(a['for'])
+                if 'aria-describedby' in a:self.descriptions.extend(a['aria-describedby'].split())
+        p=Labels();p.feed(sim.panel()+sim.panel())
+        self.assertEqual(len(p.ids),len(set(p.ids)))
+        self.assertTrue(all(p.ids.count(x)==1 for x in p.labels+p.descriptions))
+        self.assertIn("panel.id+'-price-'",sim.CLIENT)
     def test_seed_escapes_untrusted_product_text(self):
         html=sim.panel({'hasil':{'nama':'</script><img src=x onerror=alert(1)>'}},'a'*64)
         self.assertNotIn('</script><img',html)
