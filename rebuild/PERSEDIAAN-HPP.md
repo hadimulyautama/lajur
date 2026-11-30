@@ -509,10 +509,24 @@ Targeted149 dan QA independen lulus terlingkup. Baseline native schema31 memisah
 
 Berikutnya: simulator opsional pada Konversi standar, mengikuti oracle bagianK; setelah itu fondasi lot/inbox PadiFlow menurut dependensi. Kontrol simulasi harus terpisah dari form/transport keuangan: mengetik/Enter/reset simulasi tidak mengirim posting, menghapus fingerprint atau menonaktifkan Simpan Konversi yang sah. Snapshot keuangan berubah membatalkan simulasi lama; harga terikat SKU+satuan, bukan nomor baris. Harga jual estimasi berbeda dari alokasi biaya samping. T biaya buku terverifikasi berbeda dari skenario harga belum dikonfirmasi; skenario tidak mengaktifkan Simpan keuangan.
 
-## M. Kandidat37 — Simulasi keuntungan Konversi, belum tayang
+## M. Rilis37 — Simulasi keuntungan Konversi aktif
 
-`b91370d`/PR37 sudah lulus167targeted dan QA independen; satu Konversi sintetis terposting303 dan direkonsiliasi. Kartu resmi source2field patch06f0e01c menunggu receipt, Beta masihf01. Tidak ada migrasi/SQL/writer/flag baru; rollback f01/schema31. Bukti rinci dan batas pada bukti-simulasi-keuntungan.json.
+Runtime aktual `b191de5`, deployment `652d5200-6a6e-42a9-8f63-a442e99ad610`, SUCCESS. Kode approved b913 dan actual b191 identik pada 99 berkas/hash95155; hanya empat dokumen yang berbeda. Pin konfigurasi b913 berbeda dari SHA runtime, dengan penyebab belum diketahui. Assertion exact b913 gagal dan dipertahankan. SRE menerima isi aplikasi/runtime secara terlingkup. Dokumentasi sesudah deploy berada di branch terpisah dan branch aplikasi dibekukan.
 
-Panel opsional memakai T dari fullquote valid, jumlah dan harga per satuan dasar, pendapatan semua hasil dikurangi T. Alokasi V bukan harga jual. Biaya jual pilihan menghasilkan kontribusi, bukan laba bersih; impas perkiraan dibulatkan dan diberi penjelasan ketika negatif. Harga kosong/0/rugi, pembulatan uang dan stalequote dibedakan. Form/transport dan fingerprint keuangan terisolasi; skenario hanya hidup dalam halaman dan tidak menambah langkah wajib.
+Schema0031, writer, SQL dan 23 flag tetap. Health200, 65 HTTPS dan hash kode runtime lulus. Rollback deployment42705/appf01 tersedia, tidak dieksekusi. Bukti dan batas lengkap ada di `bukti-simulasi-keuntungan.json`.
 
-Batas pertama: partialTknown dengan alokasi belum sah belum mempunyai DTO output lengkap untuk simulasi, sehingga panel menunggu fullquote. Skenario belum disimpan, pilihan lot fisik/manual belum ada, dan PadiFlow belum diintegrasikan. Riwayat PadiFlow yang diizinkan sudah dikaji baca-saja pada bagianK; harga belum dikonfirmasi tidak menjadi biaya0. LiteralBFCache/Safari/hostedPOST belum diuji; recoveryCOMPONENT berlabel sintetis. P3 nonblocking: caption pendapatan per hasil dan pemisah ribuan pada margin ekstrem.
+Panel opsional menggunakan biaya T dari pratinjau lengkap yang valid, jumlah/harga per satuan dasar, serta pendapatan seluruh hasil dikurangi T. Alokasi V terpisah dari harga jual. Biaya jual pilihan menghasilkan kontribusi, bukan laba bersih. Harga impas adalah perkiraan yang dibulatkan; nilai negatif diberi penjelasan. Harga kosong, nol, rugi dan pratinjau usang dibedakan.
+
+FormData, transport dan fingerprint keuangan tetap terisolasi. Skenario hanya hidup dalam halaman dan tidak menambah langkah wajib. Satu Konversi sintetis dengan harga simulasi belum diisi berhasil disimpan303 dan direkonsiliasi; business POST hosted tidak dijalankan.
+
+Cara mencoba: segarkan Beta → Manufaktur → Konversi Produk → Tambah/pilih formula → isi jumlah aktual/gudang dan Hitung dampak → buka **Simulasi keuntungan (opsional)**. Masukkan perkiraan harga jual per satuan dasar tiap hasil. Biaya proses dibaca dari pratinjau. Panel tidak mengganti alokasi biaya samping dan tidak membuat jurnal pendapatan.
+
+Contoh fiktif, bukan tarif atau kebijakan perusahaan: hasil utama 600 kg × Rp15.000/kg, biaya proses penuh Rp8.600.000, tanpa biaya jual tambahan/pajak. Pendapatan samping dihitung dari jumlah aktual × harga jual skenario, terpisah dari V.
+
+| Pendapatan samping skenario | Laba kotor proses | Margin | Perkiraan impas utama per kg |
+|---|---:|---:|---:|
+| Rp250.000 | Rp650.000 | 7,03% | Rp13.916,67 |
+| Rp0 eksplisit | Rp400.000 | 4,44% | Rp14.333,33 |
+| Harga kosong pada hasil berjumlah positif | Belum diketahui | Belum diketahui | Belum diketahui |
+
+Batas pertama: biaya diketahui tetapi alokasi belum sah belum menyediakan DTO hasil lengkap untuk simulator; panel menunggu full quote. Skenario belum disimpan, pemilihan lot fisik/manual belum tersedia, dan PadiFlow belum diintegrasikan. Riwayat PadiFlow yang diizinkan telah dipelajari baca-saja pada bagianK; harga belum dikonfirmasi tidak dijadikan biaya nol. BFCache asli/Safari/HP fisik/hosted POST belum diuji; recovery COMPONENT berlabel sintetis. P3 nonblocking: caption pendapatan per hasil dan pemisah ribuan pada margin ekstrem.
