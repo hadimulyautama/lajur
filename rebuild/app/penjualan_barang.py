@@ -170,3 +170,15 @@ def options(conn,values):
         barang=choices(conn,'barang',selected=[product] if product else []),
         piutang=choices(conn,'piutang',selected=values.get('akun_piutang') or None),
         pendapatan=choices(conn,'pendapatan',selected=item.get('pendapatan') or None))
+
+
+# Financial source documents, not a promise of physical batch tracing.
+SOURCE_ROUTES={'peralihan':'/manufaktur/konversi/pengaturan','awal':'/persediaan/saldo-awal','pembelian':'/pembelian/tagihan','transfer':'/persediaan/transfer','konversi':'/manufaktur/konversi'}
+
+
+def source_url(source):
+    origin=source.get('asal',{});module=origin.get('modul');base=SOURCE_ROUTES.get(module)
+    if not base:return None
+    if module=='peralihan':return base
+    try:return base+'/'+str(stock.uuid(origin.get('dokumen_asal'),'sumber biaya'))
+    except IsianTidakValid:return None

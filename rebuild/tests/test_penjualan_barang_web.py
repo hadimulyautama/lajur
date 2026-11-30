@@ -82,6 +82,12 @@ class Flow(unittest.TestCase):
         parser=Controls();parser.feed(html)
         self.assertEqual(set(parser.names),set(domain.FIELDS)|set(domain.ITEM_FIELDS));self.assertEqual(len(parser.names),len(set(parser.names)))
         form=html.split('</form>')[0];self.assertNotIn('>Batal</a>',form)
+        self.assertLess(form.index('data-recovery-summary'),form.index('<fieldset disabled'))
+
+    def test_source_links_are_module_typed_and_never_arbitrary_urls(self):
+        ident=str(uuid4())
+        self.assertEqual(domain.source_url({'asal':{'modul':'konversi','dokumen_asal':ident}}),'/manufaktur/konversi/'+ident)
+        for origin in ({'modul':'javascript:','dokumen_asal':ident},{'modul':'konversi','dokumen_asal':'../../outside'}):self.assertIsNone(domain.source_url({'asal':origin}))
 
     def test_static_routes_before_uuid_and_script_immediately_follows_form(self):
         paths=[r.path for r in ui.router.routes]

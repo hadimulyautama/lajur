@@ -109,7 +109,7 @@ CORE=r'''const form=document.currentScript.previousElementSibling;
     recovery.append(node('p','Formulir ini pernah dikirim. Periksa hasil atau coba simpan isian yang sama; isian dikunci agar tidak tercatat ganda.',{role:'status'}));
     const key=submittedEntries.find(([name])=>name==='permintaan')?.[1];
     if(key&&options.statusURL)recovery.append(node('a','Periksa hasil (tab baru)',{href:options.statusURL(key),target:'_blank',rel:'noopener'}));
-    recovery.append(node('button','Coba simpan isian yang sama',{type:'submit','data-retry':'1'}));form.append(recovery);
+    recovery.append(node('button','Coba simpan isian yang sama',{type:'submit','data-retry':'1'}));if(options.recoveryAtTop)form.prepend(recovery);else form.append(recovery);
    }
    const retry=recovery.querySelector('[data-retry]');retry.disabled=false;retry.textContent='Coba simpan isian yang sama';
   });
