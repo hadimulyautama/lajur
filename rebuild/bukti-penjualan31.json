@@ -1,0 +1,284 @@
+{
+  "release": {
+    "date": "2026-11-30",
+    "PR": 35,
+    "PR_url": "https://github.com/hadimulyautama/lajur/pull/35",
+    "application_commit": "26a928e77d75d9d864b0613dfe9eed293e7e33e3",
+    "deployment": "afc42f11-3a81-4be2-a152-9db292578e48",
+    "environment": "existing Railway accounting Beta",
+    "schema": "0031_faktur_barang",
+    "status": "SUCCESS_ACTIVE_VERIFIED",
+    "url": "https://lajur-beta-lajur-pg187-build-qa.up.railway.app"
+  },
+  "scope": {
+    "supported": [
+      "One inventory SKU and warehouse per invoice",
+      "Credit/Bayar Nanti without VAT; explicit due date",
+      "Delivery/control/unconditional receivable/invoice same date in accepted fixture contract",
+      "Explicit company FIFO or moving average; source warehouse allocation",
+      "One Save; canonical combined AR/revenue and HPP/inventory journal; stock/cost/audit atomic",
+      "Typed goods/Jasa AR projection and per-account full GL reconciliation"
+    ],
+    "not_supported": [
+      "Goods invoice receipt/payment",
+      "Goods invoice correction/delete/duplicate/return",
+      "Separate shipment/invoice dates",
+      "VAT/discount/freight/multicurrency/multiSKU",
+      "PadiFlow integration or physical batch tracing"
+    ]
+  },
+  "reuse": {
+    "cost": "Existing schema29 source allocation and schema30 state; no new allocator",
+    "posting": "Existing canonical posting_draf transaction/journal engine; module maps AR/revenue/HPP/inventory",
+    "specific": "Posted goods header/item, stock-out and deferred full proof, combined receivables and status routes"
+  },
+  "source": {
+    "python_files": 98,
+    "reader_sha256": "ab84909ecd9fa98f84325df6eaa3ed25f64bf68dc5fb0598149c63f3403563ac",
+    "SQL31_sha256": "ea565b209c12e652eb56c111bd6dd596c24d10acc1d26580d71f2ef1e01fdb08",
+    "catalogue_sha256": "cc0e7125a25bfaa0a748b5977e75f942e4289cdc44c6defa7081608e23358c2e"
+  },
+  "CI": {
+    "local_targeted": "235 tests / 24 files PASS exact26",
+    "remote_targeted": {
+      "id": 46356065025,
+      "workflow_id": 430403605,
+      "head_sha": "26a928e77d75d9d864b0613dfe9eed293e7e33e3",
+      "event": "pull_request",
+      "run_attempt": 1,
+      "status": "completed",
+      "conclusion": "success",
+      "html_url": "https://github.com/hadimulyautama/lajur/actions/runs/46356065025",
+      "all_head_runs": "only targeted; full NOT RUN",
+      "full_workflow428957709": "disabled_manually"
+    },
+    "full": "NOT RUN; workflow428957709 remains disabled_manually; historical full debt retained"
+  },
+  "QA": {
+    "PG_core": "119 scoped checks; official installer9groups; AR11assertions/23operations; browser populated restore8groups",
+    "browser": "21 business groups nativef4 + 3 final26 client closure + 11 actual fullworker26 readonly groups; not a claim all financial sales rerun26",
+    "f4_failure": "Original overall FAIL retained: RadioNodeList from visible/hidden name=satuan. Final26 visible-select binding closes actual503 recovery with0JSerrors",
+    "certificates": {
+      "independent_pg": {
+        "path": "/private/tmp/lajur-penjualan31-qa-pg-ktcx9nzr/QA31-INDEPENDENT-CERTIFICATE.json",
+        "sha256": "41154ae56b9b813e4734ed5010a6e1d3b20a7fb7afb7223babefc76793c25d5c"
+      },
+      "independent_browser": {
+        "path": "/private/tmp/lajur-sales31-browser-77brj5x5/QA31-BROWSER-FUNCTIONAL-CERTIFICATE.json",
+        "sha256": "f74ee5bfe261b5de4580abbaa966fcad4718393d673b9d12e76148e35957f7f7"
+      },
+      "final_browser_restore": {
+        "path": "/private/tmp/lajur-penjualan31-qa-pg-ktcx9nzr/restore-browser-final31.json",
+        "sha256": "7929cc3d465446a8e6bdcf7f71fc2e75c2dbfc8af505956824f52a26fdd43bff"
+      }
+    },
+    "matrix13": [
+      {
+        "case": "S01",
+        "status": "PASS terlingkup",
+        "evidence_scope": "Seed public PostgreSQL FIFO/AVERAGE dan dua konversi; rasio alternatif lewat master publik pada browserA. Tidak seluruh seed diulang lewat browser."
+      },
+      {
+        "case": "S02",
+        "status": "PASS terlingkup",
+        "evidence_scope": "Native Chromium1366/390, UI800 dan kerangka sebelum data, dampak AR/HPP; HP fisik/Safari/VoiceOver belum diuji."
+      },
+      {
+        "case": "S03",
+        "status": "PASS",
+        "evidence_scope": "Batal/navigasi fixture tanpa posting; editor readonly26 juga Batal tanpa tulis."
+      },
+      {
+        "case": "S04",
+        "status": "PASS",
+        "evidence_scope": "Native finansial f4 yang SQL/routes identik26: FIFO55rb/AVERAGE65rb, AR100rb, G2 tetap; delta26 menutup client tanpa mengulang penjualan."
+      },
+      {
+        "case": "S05",
+        "status": "PASS terlingkup",
+        "evidence_scope": "Replay/globalnonce/rights/periode di PG; actual503 commitB lalu retry dikenal dan doubleclick26 satu303/tanpa posting tambahan."
+      },
+      {
+        "case": "S06",
+        "status": "PASS",
+        "evidence_scope": "Stok kurang/fingerprint/master/metode/saldo berubah dan biaya bukan dari browser; rollback tidak menyisakan bisnis."
+      },
+      {
+        "case": "S07",
+        "status": "PASS terlingkup",
+        "evidence_scope": "26 race checks dengan20 overlap aktual: penjualan/transfer/pembelian/periode/hak, hasil serial sah; bukan load test skala besar."
+      },
+      {
+        "case": "S08",
+        "status": "PASS terlingkup",
+        "evidence_scope": "Tenant/RLS/ACL/role/period/date/nonce PG; actual26 CSRF403/company409/body409/isolation/paused503/read-only503."
+      },
+      {
+        "case": "S09",
+        "status": "PASS terlingkup",
+        "evidence_scope": "Rekonsiliasi GL/AR/AP/stok sembilan cutoff; followup gabungan Jasa+Barang lima cutoff dan manual AR perakun meski netoperusahaan0."
+      },
+      {
+        "case": "S10",
+        "status": "PASS terlingkup",
+        "evidence_scope": "Tujuh fault probe termasuk setelah jurnal/item/deferred cost: rollback bisnis terbukti; sequence teknis nontransaksional dapat maju dan tidak diklaim identik."
+      },
+      {
+        "case": "S11",
+        "status": "PASS terlingkup",
+        "evidence_scope": "Pengosongan dan mikro3→2→1→0, HPP0/1/0sen pada kedua metode; harga setengahsen dan batas gabungan diuji di PG, bukan hosted."
+      },
+      {
+        "case": "S12",
+        "status": "PASS",
+        "evidence_scope": "Official installer+restore6; final populated browser restore independen8,84tabel/3seq/ACL/RLS/cutoff identik; operator before/after final26+10inputnegative."
+      },
+      {
+        "case": "S13",
+        "status": "PASS terlingkup",
+        "evidence_scope": "Daftar/detail/jurnal/piutang/KartuStok/source links, stale response/loading/failure/malicious unit fixtures; hosted hanya list/newGET."
+      }
+    ],
+    "canonical_map": "REGISTRI-FITUR.md; existing external CHECKLIST-PENJUALAN-BARANG-HPP.md13cases referenced, not remapped"
+  },
+  "release_checks": {
+    "backup": {
+      "status": "PASS",
+      "label": "pre30-frozen",
+      "sha256": "99c8705042b92d3e0ef6dbbae4fe7ac9e9062565e248f7a54ff80cca950aeb2c",
+      "bytes": 1888048,
+      "tables": 81,
+      "sequences": 3,
+      "restore_database": "lajur_restore_penjualan31",
+      "scope": "same-cluster isolated restore; all table hashes including role OIDs, sequence last_value/is_called, functions/triggers/policies/RLS/owners/ACL identical; restore DB quarantined; source unchanged; dump remains internal"
+    },
+    "migration": {
+      "state": "COMMITTED",
+      "version": "0031_faktur_barang",
+      "application_commit": "26a928e77d75d9d864b0613dfe9eed293e7e33e3",
+      "payload_sha256": "ea565b209c12e652eb56c111bd6dd596c24d10acc1d26580d71f2ef1e01fdb08",
+      "rendered_sha256": "b6ecefa5e9840b7118314fa38eac032e3f0a59ed4beb71ca4c6e6c99bfe1d7f9"
+    },
+    "verification": {
+      "status": "PASS",
+      "phase": "after",
+      "old_tables": 81,
+      "old_rows_unchanged": true,
+      "old_sequences_unchanged": true,
+      "old_ACL_unchanged": true,
+      "legacy_metadata_exact_fixture_delta": true,
+      "AR_GL_AP_stock_nine_cutoffs_unchanged": true,
+      "only_three_empty_tables_added": true,
+      "business_posting_hosted": false
+    },
+    "final_database": {
+      "latest": "0031_faktur_barang",
+      "tables": 84,
+      "modules": 28,
+      "database": "postgres",
+      "operator": "postgres",
+      "sequences": 3,
+      "server_version": "180007",
+      "catalogue_ready": true,
+      "migration_sha256": "ea565b209c12e652eb56c111bd6dd596c24d10acc1d26580d71f2ef1e01fdb08",
+      "unbalanced_journals": 0,
+      "database_default_overrides": [],
+      "status": "PASS",
+      "application_commit": "26a928e77d75d9d864b0613dfe9eed293e7e33e3",
+      "catalogue_expected": "cc0e7125a25bfaa0a748b5977e75f942e4289cdc44c6defa7081608e23358c2e",
+      "scope": "Read-only final metadata and balance check after activation; explicit READ ONLY transaction is not an outstanding database freeze; no financial posting"
+    },
+    "HTTPS": {
+      "routes": 65,
+      "status": "PASS",
+      "TLS": true,
+      "cookie_free": true
+    },
+    "platform": "afcSUCCESS exact26/1running/0crashed; old363/e1cdREMOVED; DB956 unchanged; pending/staged empty",
+    "operator_program_sha256": "44e07599b4571c4bc076be9f34f7228e20b945e7c6e01df2e1d5ce2911a4b920",
+    "orchestrator_sha256": "16736bf6b624dd54a8d869547baba7f4335f6e5617b34b52255ce8066347362d",
+    "manifest_sha256": "3ca78fbc51700f8bc653a56501134d526c60be4b840016c601c79871d261e49c",
+    "unfreeze": "UNFROZEN; original DB override[] restored",
+    "rollback": "Reader31 with sales flag0 or fix-forward; no reader30 or overwrite from schema30 backup over new activity"
+  },
+  "hosted_browser": {
+    "status": "PASS_READ_ONLY",
+    "application_commit": "26a928e77d75d9d864b0613dfe9eed293e7e33e3",
+    "deployment": "afc42f11-3a81-4be2-a152-9db292578e48",
+    "surface": "Official CUA Chrome4 existing authenticated Perusahaan Contoh A / Data contoh",
+    "paths": [
+      "/penjualan/barang",
+      "/penjualan/barang/baru"
+    ],
+    "observed": [
+      "Empty invoice list and Add Goods Invoice visible",
+      "GET form disabled scaffold precedes ready controls",
+      "Warehouse/customer/accounts available",
+      "Cost method BELUM DIPILIH; eligible goods choices empty"
+    ],
+    "business_POST": "NOT TESTED",
+    "mutations": "No entry, method selection, Save or company/account switch",
+    "preserved": "Existing unsaved manufacturing tab untouched; only owned GET inspection tab closed",
+    "limits": [
+      "No hosted sale/journal/stock change verified",
+      "Setup requires explicit company cost policy and eligible stock goods; no policy guessed"
+    ]
+  },
+  "performance": {
+    "fixture": "12 warm readonly quotes: Chrome responseEnd p50=1890.94ms,p95=1970.2033ms,p99=1981.86946ms; PGamd64 emulation onarm64, not Railway/native/SLO",
+    "UI": "Natural GET scaffold approx325–329ms; formready1823–1890ms, not click-to-paint",
+    "next": "Profile conversion34 pin cd67/schema30 native PG independently: unrelated/involved SKU history, FIFO/AVERAGE, partial/full, connection/auth/nestedSQL/render attribution; no writer change or index without evidence"
+  },
+  "limitations": [
+    "Hosted business posting NOT TESTED; no real transactions used",
+    "P3 explicit unit ratio near quantity, verbose mobile intro, recovery price formatting remain",
+    "Physical phone, Safari/WebKit, VoiceOver, representative p95 at large scale not verified"
+  ],
+  "resource_cleanup": {
+    "PG15486": "STOPPED_VERIFIED receipt retained",
+    "browser15487": "STOPPED_VERIFIED only own container, dumpdd47 preserved",
+    "operator26": {
+      "status": "STOPPED_VERIFIED",
+      "cid": "1ff0690e191ee80cbff39c366ec735d32939fcf7c598640b57c09a320cf74154",
+      "owned_task": "penjualan31-operator-fixture-final26",
+      "network": "none",
+      "ports": [],
+      "archives": [
+        {
+          "name": "final-synthetic31.dump",
+          "bytes": 1409090,
+          "sha256": "6fa258c4e5f04e365452baf883b67e6f81656a4b59a2bca12457ac9a21fab8b3"
+        },
+        {
+          "name": "internal-receipts31.tar.gz",
+          "bytes": 730678,
+          "sha256": "5a974669b11736bc9e17ffd656d9b9aaa66836c25877eb109baee9b2eff39213"
+        }
+      ],
+      "time_utc": "2026-11-30T06:20:37.165774+00:00",
+      "scope": "Only owned isolated fixture stopped; no remove/drop; other labs and Railway untouched"
+    },
+    "other_labs": "Inherited15479 untouched"
+  },
+  "evidence_manifest": {
+    "source-seal.json": "678c41d8d6335faf5aecaecc8f3e7fe0b5252d0102a35ce70a4c3c33069d366b",
+    "release-gates.json": "308b2e9d50eedceae56ab6624067ecef6c7d347c1a6bee0f47281491c45c7fd2",
+    "release-evidence.json": "9266d8272014cf834f0861bc82c2f8582e12c03635c01bd230436066f7716dae",
+    "targeted-local.json": "d39e2f5fbe2506300ff2d577e7df730b7a4702d2c9f915243de446a41a4cc08a",
+    "targeted-remote.json": "532289a3d491f6972b1c6992b7180ab2f76ec685829a5ae700774d3f7a5bb005",
+    "fixture-verifier31.json": "395d12e2eb4c5771f8488728c9a65d2e0fad4984c0c90699ee03492ea5d7bc88",
+    "run_migration_sequence.py": "16736bf6b624dd54a8d869547baba7f4335f6e5617b34b52255ce8066347362d",
+    "verify_db_program.py": "390acafe6367df4316a36e713ca4af16780cc49bfb09351c821f4daa94afeb6a",
+    "expected-metadata31.json": "b0a8755b4788cc1d42c3165d2414a1a045a14b9d1152417f874824c72ce79914",
+    "migration-sequence-state.json": "fa0e48ccab36c3c77c5a872b86d40bbfcafda5d53a5d21e55ceb7441f25d5e71",
+    "backup30-restore-verified.json": "d7369e4734aa9def5e77d2132d600ef647a8e48866c9ce800bae1c7c2b7d6019",
+    "0031-receipt.json": "17868d7efa35a5f2c27566d69c1d54ed6c76f1cffa5bcfe8eb7c64d7887bf846",
+    "post31-verification.json": "2cc4ff2087c37aa540d447d87246eb2d1f7f18739808465be2671705e19e6b96",
+    "unfreeze31.json": "10065c102b56e9149bd9be4bb1f96850d229b77cedae068acbb0dce30a70b2c3",
+    "web-runtime-final.json": "3a6e64c107944a14b9cbdf5859df6316b447ddc611eca3983967d828fb41bf34",
+    "final-schema31-readonly.json": "39b9c785ec67c80a787600089d43b437bcc421a4ec0db473b58fe357f21e9456",
+    "https-signedout-final.json": "a345136d9e5dfe0da20571a696b8e2f0eb7f24f599adfbf337109865afd866b2",
+    "final-platform31.json": "acedab9d5e78c3c2db73f84efddf4385a0498d91de5c47e14d698d362e5833a7",
+    "hosted-browser31-readonly.json": "7ba97c662d9666f1831431ed3a7cc0795596deee6cb65c81c5386afaeead90a4"
+  }
+}

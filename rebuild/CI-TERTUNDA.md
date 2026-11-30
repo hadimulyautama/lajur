@@ -1,5 +1,20 @@
 # CI penuh tertunda — Lajur
 
+## Rilis PR35 — Faktur Penjualan Barang kredit + HPP, schema0031
+
+30 November2026 WIB: [PR35](https://github.com/hadimulyautama/lajur/pull/35) aktif pada aplikasi `26a928e77d75d9d864b0613dfe9eed293e7e33e3`, Railway `afc42f11-3a81-4be2-a152-9db292578e48` SUCCESS. Schema0031/28modul/84tabel/3sequence,98berkas/hash`ab84909e…`,23flagaktif. Commit dokumentasi sesudahnya terpisah dari SHA aplikasi yang dipin Railway.
+
+| Cakupan | Hasil dan batas bukti |
+|---|---|
+| Targeted exact aplikasi |235tes/24berkas lokal PASS; otomatis PR run[46356065025](https://github.com/hadimulyautama/lajur/actions/runs/46356065025) SUCCESS exact26, attempt1. Tidak rerun. |
+| CI penuh |**NOT RUN**. Workflow428957709 tetap disabled_manually. Seluruh-suite memerlukan perintah eksplisit perrun; utang PR18 dan cakupan penuh lain di bawah tetap tertunda. |
+| QA independen |PG119checks/installer9/restore/followup AR, browser21bisnisf4+3delta26+11readonly26, akuntansi/finance/UI/UX/backend/frontend/arsitektur/AppSec/SRE diterima terlingkup. Tidak mengubah FAILf4 menjadi PASS: bug RadioNodeList ditutup dengan bukti26. |
+| Rilis |Reader31flag0, oldreaderREMOVED; backup schema30 internal1888048B/hash99c870… dan restorequarantinePASS.0031COMMITTEDsekali;81data lama/3seq/ACL/metadata exact/9cutoffsesuai. UNFROZEN/override[]. Aktivasi1resmi,98hash/23flag/health200 dan65HTTPSPASS; pending/stagedkosong. |
+| Hosted |Authenticated list/newGET dan scaffold→ready PASS. PerusahaanContohA metode belum dipilih/barang eligible kosong; tidak memilih policy atau Simpan. **Hosted posting belum diuji**, bukan kelulusan fixture yang disamakan dengan Beta. |
+| Pemulihan |Finalpopulated browser dumpdd47 direstore independen8kelompok; labPG15486/browser15487/rootoperator26 diarsipkan dan dihentikan hanya miliknya. Minimumrollback reader31/flagpenjualan0 atau fixforward, bukan reader30/restore30 di atas aktivitas baru. |
+
+Batas: satuSKU/gudang, BayarNanti/tanpaPPN, penyerahan/kendali/hak tagih/faktur pada tanggal sama. Penerimaan, Koreksi/Hapus/Duplikat/retur fakturbarang, tanggal kirim/faktur terpisah, PadiFlow belum termasuk. HPPFIFO55rb/AVERAGE65rb pada oracle5kg100rb; gudanglain tetap. Matriks13kasus dan provenance lengkap di [bukti-penjualan31.json](bukti-penjualan31.json). P95preview fixture emulasi bukan Railway/native; profiling terpisah belum dilakukan. HPfisik/Safari/VoiceOver/skala besar belum diverifikasi.
+
 ## Rilis PR34 — Konversi Produk dengan hasil samping, schema0030
 
 30 November2026 WIB: [PR34](https://github.com/hadimulyautama/lajur/pull/34) aktif pada aplikasi `cd67f90714e3de797133b02a9f4f3126bf7441c2`, Railway `e1cd0a9f-f210-4b68-853d-3bd5152606f6` SUCCESS. Schema0030/27modul/81tabel/3sequence;92berkas/hash`4c60432d33b6cf9292ec4f758b7a438f97a8a04ba25e0a60564c7a08bfa4efc5`,22flagaktif. SQL`d4af212b038bcd945fb0d585c8bf6b6e6631ecd88be0b24670df3cf66dd24751`, renderer`4556e181511bc67de3e8e3b5bf33843d3802860391102007de260c7dfbf7953a`, katalog`783232d37f8c621d1bc3c3c3ce71ce0bd1c40ecda76723fa6ab99b73cdb24c2a`.
