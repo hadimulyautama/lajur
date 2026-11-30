@@ -1,6 +1,6 @@
 {
-  "status": "LOCAL_OFFICIAL32_QA_ACCEPT_BETA_BACKUP_OPERATOR_AND_RELEASE_GATES_PENDING",
-  "updated_utc": "2026-11-30T16:06:41.133269+00:00",
+  "status": "LOCAL_QA_RESOURCE_ALIGNED_AND_V3_ACCEPT_FINAL_EXACT_TARGETED_AND_BETA_RELEASE_PENDING",
+  "updated_utc": "2026-11-30T18:46:00.315916+00:00",
   "source_commit": "b191de5b436834ac927c5704a94a7f04a39f6001",
   "app99digest": "95155aba58d4a72fa6c1b5b0782964061c119257e3eb86076d7053ecedb75b77",
   "schema_at_benchmark": 31,
@@ -737,7 +737,11 @@
     "all_HTTP_servers_closed": true,
     "worker_PIDs_absent": true,
     "no_Chrome_or_worker_descendants_after": true,
-    "PG_not_stopped_reset_or_removed": true
+    "PG_not_stopped_reset_or_removed": true,
+    "current_status": "All three owned audit containers cleanSTOPPED; namedvolumes/sourceDBs/backups/TLS/receipts retained. No forcekill/prune/reset.",
+    "native_archive_stop_certificate_sha256": "a77a26516f4ae2f25c6a72bc7896daf03d134cb35d165b5e04624c1c13b8bf52",
+    "V3_cleanup_sha256": "04ccbc211e5834e5c3db534026e600b709ec3a0bc89de246ebe849a68b876b9e",
+    "new_native_archives_restore": "NOT_RUN; prior restore proofs retained. Native restore copy logicalquarantine/datallowconntrue retained; oldV2five copies false untouched."
   },
   "limitations": [
     "Historical benchmark closure: NoBeta/hosted/production/Kledo/Flowactions",
@@ -766,7 +770,7 @@
     "pushed_or_deployed": false
   },
   "full_CI": "NOT RUN",
-  "decision": "Index-only candidate to managed-migration QA; modest/noisy heavy-tenant UI gain, sparse-tenant median gain, writer/WAL/storage costs explicit; operational200msSLO notclaimed.",
+  "decision": "Index-only benefit and unchanged canonical outputs established; V3 operator QA/SRE accepted. Final exact targeted and official Beta release gates pending. Eight fresh connections, tails and module audit remain open; no 200ms or fullCI claim.",
   "receipts": [
     {
       "file": "QA-LEDGER-INDEPENDENT-PG-BENCHMARK-CERTIFICATE.json",
@@ -942,7 +946,7 @@
         "host_PID": 9627
       }
     },
-    "negative_test_method": "Only ownfixture transactionalprep + finalCOMMIT\u2192ROLLBACK; allsourceguards preserved. Existinghistory mutations solelyuncommittednegativefixtures automaticallyrolledback; no committedhistorycleanup.",
+    "negative_test_method": "Only ownfixture transactionalprep + finalCOMMIT→ROLLBACK; allsourceguards preserved. Existinghistory mutations solelyuncommittednegativefixtures automaticallyrolledback; no committedhistorycleanup.",
     "forward_invariants": {
       "fresh_and_repeat_exact_unmodified_db400": true,
       "original28modulemarkers_retained_plus32only": true,
@@ -978,7 +982,7 @@
       "owner": "qa_browser_konversi29",
       "receipt": "OFFICIAL32-BROWSER-SMOKE-CLOSED.json",
       "sha256": "fc47d8a9f258f1ca0a9c7a4b89ad423bec0ce60bcdfab4630f0f21d16ef80cd6",
-      "scope": "4ordinaryledgerGET200 across2roles\u00d71366/390;orderedDOMexactA104/B103;health200;NETZEROinactivevisible/EMPTYabsent;JS0/scaffold/bodyfit",
+      "scope": "4ordinaryledgerGET200 across2roles×1366/390;orderedDOMexactA104/B103;health200;NETZEROinactivevisible/EMPTYabsent;JS0/scaffold/bodyfit",
       "actual_ASGI_requests": 17,
       "actual_businessPOST": 0,
       "authPOST_separate": 4,
@@ -1227,23 +1231,642 @@
     "real_business_rows_read_for_observation": false
   },
   "representativeness": "Native2CPU/1GiB/aarch64 differs from observedBetaCPU_LIMIT0.5/MEMORY_LIMIT_GB0.49999872/x86_64. Not a hardwarematchedBetaSLO. Resourcealignedfixturephase planned; no cloudresources altered.",
-  "operator_pending": {
-    "core_prepared_sha256": "ab8ccb279c04c5fd2af00f5b3a5d014b20d5e500bc511aa5615b30bf4128f17e",
-    "status": "SOURCE_REVIEW_ACCEPT_SCOPED_FAULT_QA_IN_PROGRESS_NOT_BETA",
-    "new_cloud_service_or_budget": false,
-    "core_sha256": "112dd4d317e78d80e325f83d9eebfca106d6cd5209ee4d155614832f047100ca",
-    "main_sha256": "c7ab24b8754f1abc36f37ba1061b2a7f63f94ee8b1027ea6c1ed72920241e614",
-    "config_sha256": "dd46f593db6f5d84e8b76ec485b1ea4c224ef831aa05165c2c8e5344e1151c2d",
-    "fixture_preparation_certificate": "bc61cfad6d18677556be73257ec9fb6e401f270e8033d50b34d810c3074fecc5",
-    "fixture_role_oid_rebindings": 2,
-    "limitations": [
-      "Same-cluster internal backup, not PITR/lost-volume recovery",
-      "Post-COMMIT verification failure requires readback, not replay",
-      "No operator or index32 executed on Beta",
-      "Emulated x86 fixture functional-only, not latency proof",
-      "DRAFT is not an execution guard; official invocation gates still required",
-      "Cooperative cleanup only; not hardOS/powerloss recovery; parentdirectory durability incomplete"
+  "resource_aligned": {
+    "tested_source": "b83d9f3525ebf1f36a4d8888c8a0fb259f09c821",
+    "app99digest": "95155aba58d4a72fa6c1b5b0782964061c119257e3eb86076d7053ecedb75b77",
+    "dataset": {
+      "ledger_rows": 1002901,
+      "journals": 20866,
+      "tenant_A_rows": 901022,
+      "tenant_B_rows": 100170
+    },
+    "effective_DB": {
+      "CPU": 0.5,
+      "memory_bytes": 499998720,
+      "swap_bytes": 0,
+      "architecture": "native ARM",
+      "web_Chrome": "Mac uncapped; not Railway or fullstack alignment"
+    },
+    "SQL": {
+      "n_per_arm_role": 100,
+      "warmup_per_arm_role": 10,
+      "units": "milliseconds",
+      "A": {
+        "control": [
+          460.955375,
+          2071.724709,
+          4320.600208
+        ],
+        "index": [
+          211.940666,
+          1260.024042,
+          2064.924708
+        ]
+      },
+      "B": {
+        "control": [
+          128.119708,
+          214.51425,
+          400.275833
+        ],
+        "index": [
+          14.602791,
+          65.422916,
+          75.634917
+        ]
+      },
+      "quantiles": [
+        "p50",
+        "p95",
+        "p99"
+      ],
+      "receipt_sha256": "f29429a964336d9029be8112aae83bf903d8be76f983859e36c66a5a86ce9b4e",
+      "controlled_shadow": "Created once from same synthetic source with matching full84/3, pg_stats and planner fields. Old comparison HOLD before samples; no ANALYZE or catalog edits. Private QA33 history retained; raw index not official migration adoption."
+    },
+    "browser_protocol": {
+      "warmups_per_arm_per_cell": 4,
+      "measured_per_arm_per_cell": 30,
+      "total_measured": 240,
+      "total_warmup": 32,
+      "paired_controlfirst": 15,
+      "paired_indexfirst": 15,
+      "quantiles": "Nearest-rank p99=max atn30, notpopulationSLO"
+    },
+    "browser_results": [
+      {
+        "role": "lajur_pilot_a",
+        "width": 1366,
+        "n_per_arm": 30,
+        "source_start_pattern": "ABBA",
+        "DOM": {
+          "A": {
+            "n": 30,
+            "p50": 852.60009765625,
+            "p95": 1934.900146484375,
+            "p99": 2748.7998046875,
+            "min": 674.099853515625,
+            "max": 2748.7998046875
+          },
+          "B": {
+            "n": 30,
+            "p50": 725.60009765625,
+            "p95": 1080.30029296875,
+            "p99": 1121.300048828125,
+            "min": 554.300048828125,
+            "max": 1121.300048828125
+          }
+        },
+        "HTTP": {
+          "A": {
+            "n": 30,
+            "p50": 836.1999999284744,
+            "p95": 1904.6000000238419,
+            "p99": 2731.0,
+            "min": 663.8000000715256,
+            "max": 2731.0
+          },
+          "B": {
+            "n": 30,
+            "p50": 701.1000000238419,
+            "p95": 1049.8999999761581,
+            "p99": 1099.3999999761581,
+            "min": 538.1000000238419,
+            "max": 1099.3999999761581
+          }
+        },
+        "scaffold_DOM": {
+          "A": {
+            "n": 30,
+            "p50": 95.599853515625,
+            "p95": 166.7001953125,
+            "p99": 188.10009765625,
+            "min": 62.89990234375,
+            "max": 188.10009765625
+          },
+          "B": {
+            "n": 30,
+            "p50": 101.400146484375,
+            "p95": 189.999755859375,
+            "p99": 210.099853515625,
+            "min": 62.39990234375,
+            "max": 210.099853515625
+          }
+        },
+        "paired_absolute_B_minus_A_ms": {
+          "click_to_data_ms": {
+            "n": 30,
+            "p50": -185.899658203125,
+            "p95": 342.0,
+            "p99": 350.60009765625,
+            "min": -1930.60009765625,
+            "max": 350.60009765625
+          },
+          "request_to_response_end_ms": {
+            "n": 30,
+            "p50": -186.39999997615814,
+            "p95": 338.5,
+            "p99": 350.7000000476837,
+            "min": -1933.8000000715256,
+            "max": 350.7000000476837
+          },
+          "native_document_duration_ms": {
+            "n": 30,
+            "p50": -187.39999997615814,
+            "p95": 344.10000014305115,
+            "p99": 350.90000009536743,
+            "min": -1933.0,
+            "max": 350.90000009536743
+          }
+        },
+        "median_pair_relative_B_minus_A_percent": {
+          "click_to_data_ms": -20.98231397351282,
+          "request_to_response_end_ms": -21.705641264022397,
+          "native_document_duration_ms": -20.940567662904918
+        },
+        "ratio_of_arm_medians_B_minus_A_percent": {
+          "click_to_data_ms": -14.895611711647216,
+          "request_to_response_end_ms": -16.156421898611406
+        },
+        "all_samples_retained": true,
+        "ordered_DOM_exact": true
+      },
+      {
+        "role": "lajur_pilot_a",
+        "width": 390,
+        "n_per_arm": 30,
+        "source_start_pattern": "BAAB",
+        "DOM": {
+          "A": {
+            "n": 30,
+            "p50": 721.300048828125,
+            "p95": 1239.0,
+            "p99": 2033.000244140625,
+            "min": 659,
+            "max": 2033.000244140625
+          },
+          "B": {
+            "n": 30,
+            "p50": 621.60009765625,
+            "p95": 973.300048828125,
+            "p99": 1158.000244140625,
+            "min": 503.69970703125,
+            "max": 1158.000244140625
+          }
+        },
+        "HTTP": {
+          "A": {
+            "n": 30,
+            "p50": 701.0999999046326,
+            "p95": 1193.9000000953674,
+            "p99": 1986.1000000238419,
+            "min": 641.7000000476837,
+            "max": 1986.1000000238419
+          },
+          "B": {
+            "n": 30,
+            "p50": 590.7000000476837,
+            "p95": 941.2000000476837,
+            "p99": 1130.2999999523163,
+            "min": 489.10000002384186,
+            "max": 1130.2999999523163
+          }
+        },
+        "scaffold_DOM": {
+          "A": {
+            "n": 30,
+            "p50": 87.60009765625,
+            "p95": 188.5,
+            "p99": 519.400146484375,
+            "min": 71,
+            "max": 519.400146484375
+          },
+          "B": {
+            "n": 30,
+            "p50": 95.699951171875,
+            "p95": 194.2998046875,
+            "p99": 286.7001953125,
+            "min": 74.0,
+            "max": 286.7001953125
+          }
+        },
+        "paired_absolute_B_minus_A_ms": {
+          "click_to_data_ms": {
+            "n": 30,
+            "p50": -122.500244140625,
+            "p95": 215.30029296875,
+            "p99": 252.0,
+            "min": -1381.30029296875,
+            "max": 252.0
+          },
+          "request_to_response_end_ms": {
+            "n": 30,
+            "p50": -133.10000002384186,
+            "p95": 203.89999997615814,
+            "p99": 243.30000007152557,
+            "min": -1353.1000000238419,
+            "max": 243.30000007152557
+          },
+          "native_document_duration_ms": {
+            "n": 30,
+            "p50": -122.0,
+            "p95": 214.39999997615814,
+            "p99": 251.89999985694885,
+            "min": -1375.8999998569489,
+            "max": 251.89999985694885
+          }
+        },
+        "median_pair_relative_B_minus_A_percent": {
+          "click_to_data_ms": -17.2438774316903,
+          "request_to_response_end_ms": -18.50736758117774,
+          "native_document_duration_ms": -17.222726715751865
+        },
+        "ratio_of_arm_medians_B_minus_A_percent": {
+          "click_to_data_ms": -13.82225764906776,
+          "request_to_response_end_ms": -15.746683764365432
+        },
+        "all_samples_retained": true,
+        "ordered_DOM_exact": true
+      },
+      {
+        "role": "lajur_pilot_b",
+        "width": 1366,
+        "n_per_arm": 30,
+        "source_start_pattern": "BAAB",
+        "DOM": {
+          "A": {
+            "n": 30,
+            "p50": 553.699951171875,
+            "p95": 827.900146484375,
+            "p99": 1386.800048828125,
+            "min": 476.5,
+            "max": 1386.800048828125
+          },
+          "B": {
+            "n": 30,
+            "p50": 348.800048828125,
+            "p95": 449.89990234375,
+            "p99": 468.099853515625,
+            "min": 304.800048828125,
+            "max": 468.099853515625
+          }
+        },
+        "HTTP": {
+          "A": {
+            "n": 30,
+            "p50": 538.8000000715256,
+            "p95": 808.7000000476837,
+            "p99": 1375.0,
+            "min": 465.89999997615814,
+            "max": 1375.0
+          },
+          "B": {
+            "n": 30,
+            "p50": 331.60000002384186,
+            "p95": 430.39999997615814,
+            "p99": 452.0,
+            "min": 288.5,
+            "max": 452.0
+          }
+        },
+        "scaffold_DOM": {
+          "A": {
+            "n": 30,
+            "p50": 86.800048828125,
+            "p95": 132.899658203125,
+            "p99": 153.10009765625,
+            "min": 65.10009765625,
+            "max": 153.10009765625
+          },
+          "B": {
+            "n": 30,
+            "p50": 87.199951171875,
+            "p95": 109.300048828125,
+            "p99": 110.099853515625,
+            "min": 66.099853515625,
+            "max": 110.099853515625
+          }
+        },
+        "paired_absolute_B_minus_A_ms": {
+          "click_to_data_ms": {
+            "n": 30,
+            "p50": -223.300048828125,
+            "p95": -129.89990234375,
+            "p99": -65.10009765625,
+            "min": -1075.7001953125,
+            "max": -65.10009765625
+          },
+          "request_to_response_end_ms": {
+            "n": 30,
+            "p50": -222.40000009536743,
+            "p95": -143.0000001192093,
+            "p99": -56.39999997615814,
+            "min": -1083.5,
+            "max": -56.39999997615814
+          },
+          "native_document_duration_ms": {
+            "n": 30,
+            "p50": -223.19999980926514,
+            "p95": -130.0,
+            "p99": -65.39999997615814,
+            "min": -1079.8000000715256,
+            "max": -65.39999997615814
+          }
+        },
+        "median_pair_relative_B_minus_A_percent": {
+          "click_to_data_ms": -37.26740830574523,
+          "request_to_response_end_ms": -37.80009563094772,
+          "native_document_duration_ms": -37.09247286242436
+        },
+        "ratio_of_arm_medians_B_minus_A_percent": {
+          "click_to_data_ms": -37.00558432596767,
+          "request_to_response_end_ms": -38.455827769149586
+        },
+        "all_samples_retained": true,
+        "ordered_DOM_exact": true
+      },
+      {
+        "role": "lajur_pilot_b",
+        "width": 390,
+        "n_per_arm": 30,
+        "source_start_pattern": "ABBA",
+        "DOM": {
+          "A": {
+            "n": 30,
+            "p50": 538.699951171875,
+            "p95": 915.300048828125,
+            "p99": 1175.5,
+            "min": 427.7001953125,
+            "max": 1175.5
+          },
+          "B": {
+            "n": 30,
+            "p50": 354.499755859375,
+            "p95": 455.300048828125,
+            "p99": 1721.60009765625,
+            "min": 295.199951171875,
+            "max": 1721.60009765625
+          }
+        },
+        "HTTP": {
+          "A": {
+            "n": 30,
+            "p50": 503.10000002384186,
+            "p95": 884.1000000238419,
+            "p99": 1148.2999999523163,
+            "min": 420.10000002384186,
+            "max": 1148.2999999523163
+          },
+          "B": {
+            "n": 30,
+            "p50": 320.6999999284744,
+            "p95": 427.7000000476837,
+            "p99": 1062.2999999523163,
+            "min": 268.2000000476837,
+            "max": 1062.2999999523163
+          }
+        },
+        "scaffold_DOM": {
+          "A": {
+            "n": 30,
+            "p50": 101.800048828125,
+            "p95": 217.000244140625,
+            "p99": 223.800048828125,
+            "min": 63.10009765625,
+            "max": 223.800048828125
+          },
+          "B": {
+            "n": 30,
+            "p50": 98.39990234375,
+            "p95": 153.199951171875,
+            "p99": 1173.000244140625,
+            "min": 81.699951171875,
+            "max": 1173.000244140625
+          }
+        },
+        "paired_absolute_B_minus_A_ms": {
+          "click_to_data_ms": {
+            "n": 30,
+            "p50": -197.599853515625,
+            "p95": -83.39990234375,
+            "p99": 1131.5,
+            "min": -859.000244140625,
+            "max": 1131.5
+          },
+          "request_to_response_end_ms": {
+            "n": 30,
+            "p50": -193.29999995231628,
+            "p95": -91.89999997615814,
+            "p99": 500.89999997615814,
+            "min": -848.7999999523163,
+            "max": 500.89999997615814
+          },
+          "native_document_duration_ms": {
+            "n": 30,
+            "p50": -197.39999997615814,
+            "p95": -83.10000002384186,
+            "p99": 1130.9000000953674,
+            "min": -859.0,
+            "max": 1130.9000000953674
+          }
+        },
+        "median_pair_relative_B_minus_A_percent": {
+          "click_to_data_ms": -37.637043054888906,
+          "request_to_response_end_ms": -38.31405591642212,
+          "native_document_duration_ms": -37.43234945934038
+        },
+        "ratio_of_arm_medians_B_minus_A_percent": {
+          "click_to_data_ms": -34.19346798004999,
+          "request_to_response_end_ms": -36.25521766780432
+        },
+        "all_samples_retained": true,
+        "ordered_DOM_exact": true
+      }
     ],
-    "transport_review": "SOURCE_ACCEPT_SCOPED_ONLY; no execution/Beta"
+    "browser_resource": {
+      "configured_Docker": {
+        "NanoCpus": 500000000,
+        "Memory": 500000000,
+        "MemorySwap": 500000000
+      },
+      "effective_CPU": "50000 100000",
+      "effective_memory_bytes": 499998720,
+      "swapmax": "0",
+      "sampled_PG_Docker_MiB_max": 283.4,
+      "sampled_own_RSS_sum_MiB_max": 1047.71875,
+      "whole_PG_cpu_stat_delta": {
+        "usage_usec": 95189733,
+        "user_usec": 39702623,
+        "system_usec": 55487111,
+        "nr_periods": 2517,
+        "nr_throttled": 1622,
+        "throttled_usec": 100319142
+      },
+      "scope": "OnlynativeARMDBbudgetaligned;webMac/Chromeuncapped. RSSsharedpagesdoublecount. Boundarysamplessamplednottruepeak. cpu.stat delta includesmetadata/auth/warmups/PGbackground, notperqueryoroutliercause."
+    },
+    "browser_summary_sha256": "aee8b5c050351be75ab2f94ed71064ebb4f1de2e6b777e99e38ea25407d88190",
+    "browser_closed_sha256": "ddf0a4633d7e4aaac6d821d111c325b4ac4560d8f638a83aa37e9415585e3e72",
+    "network": {
+      "actual_ASGI": 296,
+      "ledger_GET": 272,
+      "auth_requests": 24,
+      "login_POST": 8,
+      "business_POST": 0,
+      "unknown_forwarded": 0,
+      "attempted_forbidden_requests": 0
+    },
+    "postbusiness": {
+      "certificate_sha256": "a78da631f660cc0a647468a16afa9200f991670b57e39e1b02dcc2f82922021c",
+      "both_arms_82_business_tables_metadata_ACL_seq3_roles_unchanged": true,
+      "ordered_actual_role_ledger_unchanged": true,
+      "old_sessions_per_arm_retained": 328,
+      "new_sessions_per_arm": 4,
+      "login_trace_expiry_actor_company_matched": true,
+      "attempt_counters_0_to_0": true,
+      "global_stats_planner_unchanged_equal": true
+    },
+    "limits": [
+      "No 200ms SLO; all tails retained, sparse phone indexed p99 worse1175.5 to1721.6ms.",
+      "n30 browser p99=max, paired relative median differs from ratio of medians.",
+      "DOM scaffold not physical paint; no Safari or physical phone.",
+      "Only database resource aligned; uncapped Mac web and Chrome; not hosted Railway.",
+      "RSS sums may doublecount shared memory; sampled resources not true peak or per-tail cause.",
+      "No new writer or autovacuum cost benchmark at this budget; original writer evidence remains separately scoped."
+    ]
+  },
+  "operator_history_V2": {
+    "status": "HISTORICAL_V2_LOCAL_QA_ACCEPT_BETA_EXECUTION_BLOCKED_BY_PARENT_FS",
+    "certificate_sha256": "db7f52a997cfbcf0c2aeb57af5a98685c6be7a47238ea78d612f279a26ffa7a4",
+    "core_sha256": "58fd4010cfc8b549b4fd55315d7c8068a543d8238f33474fb0329c77f4e27cdc",
+    "main_sha256": "c7ab24b8754f1abc36f37ba1061b2a7f63f94ee8b1027ea6c1ed72920241e614",
+    "config_sha256": "b756ce99862740445b2591327fe487784ca1f60af9268e7ddc83c0ec9728501d",
+    "sql_sha256": "db400d1d1e95ea9b8aea7882db108cf3ed57f60fb4245f3481df97a77adf24ce",
+    "success_attempts": 1,
+    "backup_restore": "PASS same-cluster synthetic",
+    "backup_bytes": 2463616,
+    "backup_sha256": "781ae4fb8cbd3f810dd9ea7708ac6f1ea120147b443fa328944449bc2dc4c579",
+    "source83_other_tables_and3seq_retained": true,
+    "old28_markers_retained": true,
+    "marker_after": 29,
+    "metadata_added": 5,
+    "ACL_full7locale_unchanged": true,
+    "rescue": "OWN_FREEZE_ALREADY_RELEASED_NO_MUTATION",
+    "V1_runtime_groups": [
+      "F01",
+      "F02",
+      "F02b",
+      "F04",
+      "F10"
+    ],
+    "V1_qualified": "F03 baselineconfounded",
+    "V1_blocked": "F05 did not reachdumpinjection; rawfailure retained",
+    "V2_runtime_groups": [
+      "F03 three locale negatives+versionlessmock",
+      "F05",
+      "F06",
+      "F07",
+      "F08",
+      "F09",
+      "exactmain",
+      "independentpostproof",
+      "standalonerescue"
+    ],
+    "inheritance": "V1 unchangedfunction source+SREdelta review only; not exactV2 runtime retest of oldgroups",
+    "limitations": [
+      "Target ENV simulated on network-none localfixture; notactualRailwayidentityproof",
+      "amd64emulatedonARM/Python3.11.2 versusBeta3.11.17; functionalnotperf/SLO",
+      "Versionless branch mocked only; actualen_USfull7restore verified",
+      "Same-cluster restore only; notPITR/offsite/lostvolume recovery",
+      "Cooperative deadline+cleanup, nothardOS/powerloss durability; parentdirsnotfullyfsynced",
+      "DRAFT labelnotexecutionguard; officialinvocation gatesrequired",
+      "PostCOMMIT orSSHambiguity requiresreadbackwithoutretry"
+    ],
+    "V2_status": "LOCAL_QA_ACCEPT_BUT_ACTUAL_BETA_PARENT_FS_BLOCKS_EXECUTION",
+    "history_scope": "V2 checkpoint only; current V3 functional proof is in operator_pending."
+  },
+  "operator_pending": {
+    "status": "V3_FUNCTIONAL_QA_AND_SRE_SCOPED_ACCEPT_BETA_EXECUTION_PENDING",
+    "certificate_sha256": "2c01b94fb409acc25ecd28def2ae227e1160c367c41790efeb488873a8e2cfef",
+    "source_pins": {
+      "operator_core.py": "75d8a4bc47d0f323dd7a73e07618231b322f422e6a90900c1a892a2fdf848fd1",
+      "maintenance_main.py": "c7ab24b8754f1abc36f37ba1061b2a7f63f94ee8b1027ea6c1ed72920241e614",
+      "migration0032.sql": "db400d1d1e95ea9b8aea7882db108cf3ed57f60fb4245f3481df97a77adf24ce",
+      "prepare_directories.py": "1851e5e4f88e4a71a6e34682d186bc39346d40f8f6cb8cfb38ca5da3b96aeff6",
+      "config.json": "4e329f7ff08e5448a5f3bc6de2f05d092696e20a60f22c561918f760f7799d0e",
+      "bootstrap_remote.py": "494d365a2005d95cec004b8d8bbd87a43fd0c1089a96a95cdf4257bfd8b39a8a",
+      "postdrop_remote.py": "250ef1e2d1297019f2fd8a534ef9260ef0ca49c210b974a882584b26cc1f4a26",
+      "rescue_remote.py": "54805dd4848b56ce13f35cf4910faa8d155570c2ed6112aef7d3f2d472b4f84a"
+    },
+    "source_files_in_repo": "operator_core.py/preparer/main byte-identical to tested V3; no lab config or nonce copied",
+    "FS_actual_cases": 9,
+    "bootstrap_actual_executions": 1,
+    "positive_replay_count": 0,
+    "P01_reconciliation_sha256": "730e5b91419f909c169408098e71f103b52526a0c0a7cd60817713c70a27a367",
+    "result": {
+      "status": "PASS",
+      "backup": "PASS_INTERNAL_BACKUP_RESTORE",
+      "migration": "PASS_SCHEMA32",
+      "cleanup": "UNFROZEN"
+    },
+    "backup": {
+      "bytes": 2463616,
+      "sha256": "e24f32e4f607d7f077188c686ff1b6f855c0a8205ec0ebeaf195128a73d999b4",
+      "actual_same_cluster_restore": true,
+      "restored_DB_allow_connections": false,
+      "scope": "Synthetic local; not PITR or lost-volume recovery"
+    },
+    "old83tables_3seq_ACL_full7locale_unchanged": true,
+    "old28markers_retained_plus32": true,
+    "metadata_added": 5,
+    "R01_L01": {
+      "receipt_sha256": "0ec67145cc3550ba5c3b144e047708859a56c0c48c16300471c6a164996ef0e7",
+      "standalone_rescue": "OWN_FREEZE_ALREADY_RELEASED_NO_MUTATION",
+      "fresh_lease_keeper_closed_stale_rescue_did_not_release": true,
+      "correct_owner_unfreeze": true,
+      "source32_full84_3_metadataACL_unchanged": true
+    },
+    "actual_LOGIN_TLS3_gate31_ready": true,
+    "final_clients_prepared": 0,
+    "final_readonly_override": [],
+    "final_GLOBAL_owner_present": false,
+    "owned_OOM_events": 0,
+    "qualifications": [
+      "Cached PG18.7 amd64 under ARM emulation/Python3.11.2 versus observed Beta3.11.17; functional, not performance parity.",
+      "500MB/no-swap container budget explicitly a test condition; not Beta swap match.",
+      "Actual pre-init VM swap almost full (free4096B), but5s swapin/out0 and OOMdelta0; lifetime VM OOM8 is historical, owned events remain0.",
+      "Original QA guard assumed gid999; actual PGDATA999:0:700 preserved. Original N0 failure retained, cases executed once using narrow instrument refinement.",
+      "Main exited0 with contract PASS_INTERNAL_BACKUP_RESTORE; host-only expected-label error retained and reconciled read-only. No bootstrap, migration, backup or restore replay.",
+      "Internal restore is actual same-cluster quarantined copy, not PITR/cloud/lost-volume/disaster-recovery guarantee.",
+      "Old V2 fault coverage remains at its own hashes; not claimed rerun as V3.",
+      "Existing-valid-empty SHARED reuse is source-reviewed only; no extra runtime case.",
+      "Cooperative90s deadline plus step limits is not hard OS/powerloss guarantee or fully-fsynced-parent durability claim.",
+      "Production rollout and actual Beta new private directory preparation remain pending; no permission changes to parent volume or PGDATA authorized by test certificate."
+    ],
+    "production_gates": [
+      "Freeze finalSHA and exact selected tests local/remote; fullCI NOTRUN",
+      "Fresh Beta target, namespace, capacity and official staged deploy approval",
+      "Fresh production config/nonce/transport tied to actual7ENV, never lab nonce",
+      "Runtime exact SHA required, no source-pin exception inherited from37",
+      "Actual source31 backup/restore and migration32/postproof/unfreeze still pending"
+    ],
+    "fixture_permissions": {
+      "volume": [
+        0,
+        0,
+        "0755"
+      ],
+      "PGDATA": [
+        999,
+        0,
+        "0700"
+      ],
+      "directory18": [
+        0,
+        0,
+        "0755"
+      ],
+      "PGDATA_volume_asserted_each_FS_case": true,
+      "directory18_asserted_whole_phase_not_each_case": true,
+      "no_parent_or_PGDATA_chown_to_satisfy_harness": true
+    }
   }
 }

@@ -1,6 +1,6 @@
 # Audit performa per modul — Lajur
 
-Checkpoint 30 November 2026 WIB. Dokumen ini mengukur implementasi yang tersedia; peta fitur Kledo tetap memakai [REGISTRI-FITUR.md](REGISTRI-FITUR.md).
+Checkpoint 1 Desember 2026 WIB, melanjutkan audit 30 November. Dokumen ini mengukur implementasi yang tersedia; peta fitur Kledo tetap memakai [REGISTRI-FITUR.md](REGISTRI-FITUR.md).
 
 Baseline aktif: rilis #37, SHA runtime `b191de5b436834ac927c5704a94a7f04a39f6001`, PostgreSQL 18.7, schema 0031. Seluruh 99 berkas aplikasi identik dengan kandidat yang disetujui, `b91370d`. Selisih pin konfigurasi dan SHA runtime dicatat pada [bukti rilis](bukti-simulasi-keuntungan.json); penyebabnya belum diketahui. Branch sumber aplikasi dibekukan dan dokumentasi dipisah. Audit ini belum memasang indeks, pool, cache atau read model pada Beta.
 
@@ -10,7 +10,7 @@ Gunakan status **tayang**, **tidak perlu perubahan pada lingkup yang dibuktikan*
 
 | Modul atau alur | Entry dan perilaku yang ditemukan | Status bukti aktual | Langkah berikutnya |
 |---|---|---|---|
-| Buku Besar |`GET /buku-besar`, `web.py:505–517`; agregasi seluruh baris jurnal yang terlihat oleh RLS perusahaan. | Native100 ribu/1 juta, matched SQL/browser dan writer terarah selesai. Installer32/browser/restore/kompensasi privat lulus. Kandidat6630e61 lokal; belum tayang. | Operator cadangan/cleanup, pembandingan dengan anggaran resource Beta, gerbang rilis; koneksi dan laporan formal tetap terbuka. |
+| Buku Besar |`GET /buku-besar`, `web.py:505–517`; agregasi seluruh baris jurnal yang terlihat oleh RLS perusahaan. | Kandidat/lab, belum tayang. Installer32/browser/restore/kompensasi privat serta operatorV3 lengkap lulus. SQL dan browser dengan anggaran DB selaras selesai; data bisnis pascauji tetap sama. | Final targeted exact dan gerbang rilis, cadangan sumber Beta aktual/migrasi32/verifikasi. Delapan koneksi, tail dan laporan formal tetap terbuka. |
 | Saldo akun |Ringkasan Buku Besar dan `/kas-bank`; `/akun` menampilkan katalog akun. | Kontrak source direview akuntansi dan arsitektur independen; runtime/skala belum diukur. Perkiraan statis8 koneksi/13 SELECT belum menjadi hasil runtime. | Oracle pohon1100/leaf kosong/nonaktif, snapshot saldo+100 mutasi, lalu SQL/API/UI pada histori terkait/tidak terkait. |
 | Neraca saldo |Rute laporan formal tidak ditemukan dalam 99 berkas aplikasi yang ditinjau. | Tertahan karena belum ada entry laporan formal untuk diukur; bukan kegagalan latensi. | Cocokkan cakupan registri; ringkasan debit/kredit Buku Besar tidak disebut laporan neraca saldo formal. |
 | Neraca |Rute laporan formal tidak ditemukan pada sumber yang ditinjau. | Belum tersedia/terverifikasi; belum ada kelulusan performa. | Tetapkan kontrak melalui peta existing dan jurnal kanonis ketika implementasi tersedia. |
@@ -209,3 +209,82 @@ Indeks32 mungkin membantu SUM dan pemeriksaan histori saldo, tetapi tidak mencak
 
 
 Review SRE bundle serta transport tersegel lulus **sumber terlingkup**, belum kelulusan runtime. LabelDRAFT pada manifest bukan penghalang teknis eksekusi; pemanggil tetap harus memenuhi gerbang resmi. Bila SSH terputus, baca receipt dan keadaan registry/index sebelum mengambil tindakan; jangan mengulang bootstrap eksklusif atau mengasumsikan migrasi dibatalkan. Cleanup kooperatif dan ownership mencegah rescue lama melepas freeze operasi lain. Pemulihan hardOS/powerloss tidak diklaim: beberapa parentdirectory belum di-fsync, sehingga kehilangan receipt dapat membuat rescue menolak secara aman dan memerlukan rekonsiliasi manual. Jangan menyebut prosedur ini PITR atau pemulihan volume.
+
+
+## Operator V2: QA fungsional selesai, belum digunakan pada Beta
+
+Guard awalV1 membandingkan tujuh field locale source/template secara mentah. Pada fixture dan metadata Beta yang dibaca resmi, en_US.utf8/libc/UTF8 sama, tetapi template0 menyimpan versi kolasiNULL sementara source2.36. Guard terlalu ketat menghentikan F05 **sebelum** injeksi dump; F03 lama juga terkualifikasi karena baseline tersebut. Hasil gagal lama tetap disimpan, bukan diubah menjadiPASS.
+
+V2 hanya mengubah guard: enam properti locale harus sama, versi source harus sama dengan versi provider aktual, dan versi template bolehNULL atau versi aktual. CREATE DATABASE memakai versi default provider tanpa men-stamp versi atau mengubah locale source/template; perbandingan tujuh field hasil restore tetap wajib. [CREATE DATABASE PostgreSQL18](https://www.postgresql.org/docs/18/sql-createdatabase.html) dan [fungsi versi kolasi](https://www.postgresql.org/docs/18/functions-admin.html#FUNCTIONS-COLLATION-MANAGEMENT) menjadi rujukan.
+
+QA independenV2 menyelesaikan tiga penolakan locale/versi sebelum dump, kegagalan dump dan restore, CREATE yang berhasil tetapi balasannya hilang, kegagalan callback, dan sequence yang diubah hanya pada salinan restore. Mode baca-saja source dilepas setelah tiap kasus; sumber31 tetap cocok. Cabang versiNone/None diuji melalui seam eksplisit, **bukan restore localeC aktual**. Lima kelompok runtimeV1 pada fungsi yang tidak berubah tetap ditandaiV1; tidak disebut seluruhnya dijalankan ulang padaV2.
+
+MainV2 tersegel lulus **sekali** melalui Python-I-B/env-i dengan tujuh nilai target simulasi: backup/restore → schema32 → cleanupUNFROZEN. Pemeriksaan independen sesudahnya mempertahankan83 tabel lain,3 sequence,28 marker lama, ACL dan locale; hanya marker32 dan lima metadata indeks bertambah. Rescue standalone mengembalikanOWN_FREEZE_ALREADY_RELEASED_NO_MUTATION, tanpa perubahan data. Dump sintetis2.463.616 byte benar-benar direstore dan kelima database restore tetap tidak menerima koneksi. Sertifikat `db7f52a997cfbcf0c2aeb57af5a98685c6be7a47238ea78d612f279a26ffa7a4` memisahkan seluruh cakupan tersebut.
+
+Waktu host main90,002 detik termasuk startup/cleanup pada amd64 emulasi; bukan klaim batas hardwall90detik atau performa Beta. Anggaran kooperatif/timeout tetap asli. Ini bukti fungsional pada0,5CPU/500MB, bukan benchmark native atau pembuktian identitas Railway karena ENV target disimulasikan di lab tanpa network.
+
+Sumber core58fd4010 dan mainc7ab24b8 disimpan byte-identical pada `tools/maintenance/`; konfigurasi operasi, nonce, dump dan sandi tidak disimpan di repo. Helper pemeliharaan terpisah dari wrapper khusus32 agar bagian lease/snapshot/cadangan/cleanup tidak disalin per modul. Footprint84/3 serta kontrak versi tetap harus direview sebelum reuse pada schema lain.
+
+Operator baru **belum dijalankan pada Beta**, belum ada indeks32/backup baru/rollout. Tahap berikut mengarsipkan dan menghentikan fixture operator secara bersih, lalu membandingkan indeks pada fixture native dengan anggaran DB yang selaras; source aplikasi99 berkas tetap sama. Biaya delapan koneksi, tailHTTP dan modul lain tetap terbuka. Rilis kandidat menunggu bukti manfaat/resource serta tes terarah exact; CI penuhNOTRUN.
+
+## Kontrak piutang/utang untuk fase berikut
+
+Review akuntansi source mengonfirmasi `/penjualan/piutang?sampai=…` sudah mempunyai cutoff dan bucket umur, gabungan Jasa/Barang, paging100 dengan ringkasan seluruh hasil. Ini **bukan entry yang absen**. Barang masih mempunyai piutang penuh karena penerimaannya belum didukung. Kontrol AR memakai akun yang pernah dipakai faktur, termasuk historis versi dan jurnal manual pada akun tersebut; bukan semua akun kategoriAR.
+
+`/pembelian/utang?tanggal=…` menggabungkan Pembelian, Biaya multibaris dan legacy dengan paging50/cutoff/overdue; bucket umur lengkap belum ada pada entry gabungan. Laporan legacy tersendiri mempunyai enam kategori umur dan paging40, sedangkan laporan multibaris100item dapat memuat item lunas serta memakai kontrol jurnal modul. Lingkup tersebut tidak boleh disamakan saat optimasi. Semua entry memakai snapshot repeatable-read/read-only.
+
+Oracle berikut, rupiah: Jasa1.000.000−400.000−100.000=500.000; koreksi rekening receipt pertama tetap500.000, koreksi nominalnya300.000 memberi600.000, ditambah Barang100.000 memberi AR700.000. AP Pembelian45.000+legacy80.000+itemA81.000+itemB111.000=317.000; koreksiA ke50.000 menyisakan20.000 padaA dan total256.000. A ke20.000 harus ditolak sebab pembayaranA30.000 tidak boleh ditutupiB. Jurnal manualAR+2.500/AP−5.000 harus muncul sebagai selisih kontrol, bukan dinolkan otomatis. Cutoff dan batas umur memerlukan fixture dokumen/pembayaran asli secara sintetis;1jutaGL draf bukan benchmarkAP/AR. Query berulang/CTE tetap hipotesis sampai diukur.
+
+## Anggaran DB selaras: SQL dan browser selesai, belum rilis
+
+Checkpoint lanjutan setelah kode `b83d9f3`. Anggaran efektif fixture native ARM PostgreSQL18.7 adalah CPU0,5, RAM499.998.720 byte dan swap0. Web/Chrome di Mac tidak dibatasi; ini **bukan lingkungan Railway atau keselarasan seluruh stack**. Dataset pascauji writer berisi1.002.901 baris/20.866 jurnal, tenantA901.022 danB100.170 baris; tidak digabung dengan angka lab awal2CPU/1GiB.
+
+Preflight menemukan statistik relasi pada pembanding lama tidak sama. Run tersebut berhenti sebelum sampel. Satu salinan terkendali dibuat dari source sintetis yang sama lalu diberi indeks eksperimen; seluruh84 tabel/3sequence sama antarpembanding, statistik kolom dan planner cocok. RiwayatQA33 dipertahankan pada kedua salinan, sehingga indeks eksperimen ini **bukan adopsi migrasi resmi32**. Tidak menjalankan ANALYZE atau mengedit katalog untuk menyamakan hasil. Kegagalan instrumentasi sebelum sampel tetap tersimpan.
+
+SQL existing, actualLOGIN/RLS, n100 per arm/peran dan10warmup, koneksi persisten, semua sampel dipertahankan:
+
+| Peran | Tanpa indeks p50/p95/p99 ms | Dengan indeks p50/p95/p99 ms |
+|---|---:|---:|
+| Tenant besarA |460,96 /2.071,72 /4.320,60 |211,94 /1.260,02 /2.064,92 |
+| Tenant lebih kecilB |128,12 /214,51 /400,28 |14,60 /65,42 /75,63 |
+
+Sertifikat PG `5d1a3fdc3047e6b7ec4115ebdd4d186d28155edb66ffc75be4ef7f4eeedd9cda`; hasil SQL `f29429a964336d9029be8112aae83bf903d8be76f983859e36c66a5a86ce9b4e`. CPU throttling teramati; tidak ditetapkan sebagai penyebab tiap tail. Tidak ada cold-cache, forcedVACUUM atau pengukuran biaya tulis/autovacuum baru pada anggaran ini. Biaya tulis/WAL yang dicatat sebelumnya tetap berasal dari lab awal.
+
+Browser memakai alur sidebar/Menu, kandidatb83/app99digest95155aba, n30 per arm/peran/layar ditambah4warmup per arm. Urutan berimbang ABBA/BAAB, satu request aktif. Angka berikut **klik sampai DOM data**, bukan SQL atau bukti pixelpaint:
+
+| Tenant/layar | Tanpa indeks p50/p95/p99 ms | Dengan indeks p50/p95/p99 ms |
+|---|---:|---:|
+| A1366 |852,6 /1.934,9 /2.748,8 |725,6 /1.080,3 /1.121,3 |
+| A390 |721,3 /1.239,0 /2.033,0 |621,6 /973,3 /1.158,0 |
+| B1366 |553,7 /827,9 /1.386,8 |348,8 /449,9 /468,1 |
+| B390 |538,7 /915,3 /1.175,5 |354,5 /455,3 /1.721,6 |
+
+Median selisih pasangan indeks−kontrol masing-masing−185,90/−122,50/−223,30/−197,60ms. Median persentase pasangan−20,98/−17,24/−37,27/−37,64%; ini berbeda dari rasio median tiap arm dan tidak dipertukarkan. Semua outlier dipertahankan: p99B390 memburuk dan pasangan terburuk+1.131,5ms; pairedp95A1366+342ms/A390+215,3ms. n30p99 adalah maksimum sampel, bukan SLO populasi. Target200ms belum tercapai.
+
+Sebanyak272 hasil DOM berurutan tepat terhadap oracle. TraceASGI lengkap296request =272ledger+24auth, termasuk8loginPOST; **nol POST bisnis**, unknownforward0. Fence browser tidak meliputi semua redirect, sehingga batas ASGI dan trace pasif dicatat terpisah. Tidak mengklaim uji serangan karena tidak ada request terlarang yang dicoba. Seluruh worker/Chrome tertutup. Ringkasan `aee8b5c050351be75ab2f94ed71064ebb4f1de2e6b777e99e38ea25407d88190`, penutupan `ddf0a4633d7e4aaac6d821d111c325b4ac4560d8f638a83aa37e9415585e3e72`.
+
+Pemeriksaan independen pascauji `a78da631f660cc0a647468a16afa9200f991670b57e39e1b02dcc2f82922021c` membuktikan82 tabel bisnis, metadata/ACL/3sequence/role serta hasil ledger aktual sama sebelum/sesudah pada kedua arm. Seluruh328 sesi lama per arm tetap; masing-masing4sesi baru cocok dengan empatlogin303, aktor/perusahaan dan expiry8jam. `percobaan_login` tetap0. Detail sesi privat tidak dipublikasikan. Statistik global/planner tetap sama. Sampel resource hanya observasi, bukan truepeak; RSS proses dapat menghitung sharedpages berulang.
+
+### Operator V3: QA selesai, eksekusi Beta belum dilakukan
+
+Read-only filesystem Beta menemukan mount volume uid0/mode0755; postgres999 tidak dapat membuat direktori langsung di parent. OperatorV2 yang lulus lab tidak dapat dipakai apa adanya. Bundle produksinya tetap diblokir dan tidak dijalankan. V3 hanya membuat direktori privat baru melalui preparer root, lalu drop ke postgres; izin parent/PGDATA dan namespace asing/parsial tidak diubah.
+
+Sesudah kelima database lab native diarsipkan, native dan operatorV2 dihentikan bersih; volume/TLS/bukti dipertahankan. Arsip baru belum direstore ulang. Sertifikat arsip/penghentian `a77a26516f4ae2f25c6a72bc7896daf03d134cb35d165b5e04624c1c13b8bf52` membedakan karantina logis pada salinan native (ALLOW_CONNECTIONS memangtrue sejak awal) dari lima salinan operatorV2 yang tetapfalse dan tidak dibuka.
+
+Satu fixture baru memakai image cached PG18.7 amd64 pada ARM, Python3.11.2, CPU0,5/RAM499.998.720byte/swap0, tanpa network/port. Guard sebelum initdb mengukur MemAvailableVM1,221→1,202GB, swapin/out dan OOMdelta0 selama5detik, disk27,645GB bebas. SwapVM hampir penuh tetap dicatat; anggaran ini merupakan kondisi tes fungsional, bukan kesetaraan arsitektur/Python/swap atau SLO Beta. Canonical sumber31 dipulihkan sekali; dua roleOID principal disesuaikan secara eksplisit hanya pada bootstrap sintetis.
+
+Core75d8a4bc/preparer1851e5e4/mainc7ab dan transport tersegel yang tidak diubah lulus:
+
+| Lingkup | Hasil nyata |
+|---|---|
+| Sembilan kasus filesystem | Direktori feature yang sudah ada, symlink, owner/scope asing, persiapan parsial, marker aktif/legacy dan marker hardlink ditolak sebelum penulisan. Objek sintetis diketahui disimpan melalui rename; tidak menghapus atau mengadopsi objek asing. |
+| Bootstrap root→gosu→main | **Sekali**, sumber31→32; backup dan restore aktual, marker32/indexready, cleanupUNFROZEN. Semua83 tabel lain,3sequence,28marker lama,ACL dan locale tujuh field tetap; hanya marker32 dan lima metadata indeks bertambah. |
+| Backup | Dump2.463.616byte, SHA `e24f32e4f607d7f077188c686ff1b6f855c0a8205ec0ebeaf195128a73d999b4`; restore dalam cluster yang sama benar-benar diperiksa dan akhirnya ALLOW_CONNECTIONS=false. Bukan PITR atau pemulihan volume hilang. |
+| Rescue dan lease | Rescue asli sesudah sukses tidak menulis. Setelah lease baru dibuat dan keeper ditutup, rescue lama menolak owner asing tanpa melepas freeze; owner yang benar berhasil cleanup. Source32/84tabel/3sequence/metadataACL tetap. |
+| Pemeriksaan akhir | Tiga actualLOGIN TLS/gate31 siap; clients0/prepared0, defaultread-onlyoff, GLOBALowner tidak ada, OOM milik fixture0. Rootvolume0:0:755 danPGDATA999:0:700 tetap;18dir0:0:755 diperiksa sebelum/sesudah fase, bukan setelah setiap kasus negatif. |
+
+Sertifikat independen `2c01b94fb409acc25ecd28def2ae227e1160c367c41790efeb488873a8e2cfef` memuat seluruh segel dan receipt. Kegagalan instrumen dipertahankan: asumsi gid999 pada harness berhenti sebelum kasus; extension hanya memakai tuple aktual tanpa chownPGDATA. Sesudah main keluar0, label hasil backup pada host tidak cocok dengan kontrakPASS_INTERNAL_BACKUP_RESTORE; status direkonsiliasi lewat readback `730e5b91`, **tanpa mengulang bootstrap, migrasi, dump atau restore**. Old fault suiteV2 tetap pada hash/cakupannya sendiri, bukan diklaim diulangV3; reuse SHARED valid kosong hanya direview sumber.
+
+Sumber V3 yang diuji disimpan identik di `tools/maintenance/` dan SRE menerima gerbang fungsi secara terlingkup setelah memverifikasi seluruh receipt/segel. Ketiga container audit berhenti bersih; source32, backup, salinan restore, volume/TLS/kode dan bukti tetap disimpan. CleanupV3 `04ccbc211e5834e5c3db534026e600b709ec3a0bc89de246ebe849a68b876b9e`, ExitCode0/OOMfalse; tidak ada forcekill, prune atau reset.
+
+Konfigurasi operasi lab tidak dipakai pada Beta. Tahap rilis wajib membekukan SHA final, tes terarah exact, memeriksa target/namespace aktual dan persetujuan platform, lalu memakai nonce/segel produksi baru untuk cadangan sumber31 aktual→restore→32→unfreeze→verifikasi. Error pascaCOMMIT atau SSH ambigu harus direadback, bukan diretry. Belum ada push kandidat, DDL atau backup baru di Beta. CI penuhNOTRUN. Delapan koneksi per GET dan tail tetap menjadi irisan audit selanjutnya; modul lain tetap pada status matriks di atas.
