@@ -1,4 +1,5 @@
 """Escaped goods invoice HTML; no client valuation or posting rules."""
+from decimal import Decimal
 from . import penjualan_barang as domain
 from .produk_web import text,field,select,table
 from .persediaan_forms import STYLES,picker,json_data,cancel_control
@@ -24,7 +25,7 @@ def impact(s=None,*,posted=False):
     if not s:return '<h2>Dampak penjualan</h2><p>Lengkapi informasi dan barang untuk melihat stok, piutang dan HPP sebelum Simpan.</p>'
     i=s['item'][0]
     body='<h2>'+('Dampak tercatat' if posted else 'Dampak penjualan')+'</h2><p class="impact-total">Piutang bertambah '+domain.money(s['total'])+'. HPP '+domain.money(s['total_hpp'])+'. Kas/bank tidak berubah.</p>'
-    body+='<p>'+text(i['sku'])+' · '+text(i['nama'])+': '+text(domain.text_number(i['jumlah']))+' '+text(i['satuan'])+' × harga Rp'+text(domain.text_number(i['harga']))+' per satuan = '+domain.money(i['nilai'])+'.</p>'
+    body+='<p>'+text(i['sku'])+' · '+text(i['nama'])+': '+text(domain.text_number(i['jumlah']))+' '+text(i['satuan'])+' × '+domain.money(Decimal(i['harga'])*100)+' per '+text(i['satuan'])+' = '+domain.money(i['nilai'])+'.</p>'
     body+='<p>Stok '+text(s['gudang']['kode'])+': '+text(domain.text_number(i['saldo']['jumlah']))+' → '+text(domain.text_number(i['sesudah_jumlah']))+' '+text(i['dasar'])+'. Nilai stok '+domain.money(i['saldo']['nilai'])+' → '+domain.money(i['sesudah_nilai'])+'.</p>'
     body+='<p>Metode biaya: '+text(method(s['metode']))+'. Akun piutang '+text(s['akun_piutang'])+' · '+text(s['nama_piutang'])+'.</p><details><summary>Dasar HPP dari stok yang dipakai</summary>'
     body+=''.join('<p>'+text(c['label'])+': '+text(domain.text_number(c['jumlah']))+' '+text(i['dasar'])+' · '+domain.money(c['nilai'])+'</p>' for c in i.get('sumber',[]))+'</details>'
@@ -39,9 +40,9 @@ def editor(ident,values,options=None,*,loading=False,error='',snap=None,writable
     if row.get('satuan') and not any(k==row['satuan'] for k,_ in units):units.append((row['satuan'],row['satuan']+' · pilihan sebelumnya'))
     hidden=lambda names:''.join('<input type="hidden" name="'+n+'" value="'+text(values.get(n,''))+'">' for n in names)
     controls='<div class="sale-fields">'+picker('pelanggan','Pelanggan','pelanggan',options.get('pelanggan',{}),values.get('pelanggan',''))+picker('gudang','Gudang asal','gudang',options.get('gudang',{}),values.get('gudang',''))
-    controls+=field('tanggal','Tanggal penyerahan dan faktur (DD-MM-YYYY)',values,'required maxlength="10" placeholder="DD-MM-YYYY" inputmode="numeric"')+field('jatuh_tempo','Jatuh tempo (DD-MM-YYYY)',values,'required maxlength="10" placeholder="DD-MM-YYYY" inputmode="numeric"')
+    controls+=field('tanggal','Tanggal penyerahan dan faktur (DD-MM-YYYY)',values,'required maxlength="10" placeholder="DD-MM-YYYY" inputmode="text"')+field('jatuh_tempo','Jatuh tempo (DD-MM-YYYY)',values,'required maxlength="10" placeholder="DD-MM-YYYY" inputmode="text"')
     controls+=picker('akun_piutang','Akun piutang pelanggan','piutang',options.get('piutang',{}),values.get('akun_piutang',''))+field('referensi','Referensi (opsional)',values,'maxlength="240"')+'</div>'
-    item='<fieldset class="item" data-row><legend>Barang dijual</legend><div class="sale-fields">'+picker('produk','Barang','barang',goods,row.get('produk',''))+select('satuan','Satuan jual',[('','Pilih satuan'),*units],row.get('satuan',''),'required')+field('jumlah','Jumlah dijual',row,'required inputmode="decimal" maxlength="18"')+field('harga','Harga jual per satuan (Rp)',row,'required inputmode="decimal" maxlength="16"')+picker('pendapatan','Akun pendapatan barang','pendapatan',options.get('pendapatan',{}),row.get('pendapatan',''))+'</div><p class="note">Jumlah maksimal enam desimal; harga dua desimal tanpa pemisah ribuan. HPP dihitung dari stok gudang ini, bukan harga jual.</p></fieldset>'
+    item='<fieldset class="item" data-row><legend>Barang dijual</legend><div class="sale-fields">'+picker('produk','Barang','barang',goods,row.get('produk',''))+select('satuan','Satuan jual',[('','Pilih satuan'),*units],row.get('satuan',''),'required')+field('jumlah','Jumlah dijual',row,'required inputmode="decimal" maxlength="18"')+field('harga','Harga jual per satuan (Rp'+('/'+row['satuan'] if row.get('satuan') else '')+')',row,'required inputmode="decimal" maxlength="16"')+picker('pendapatan','Akun pendapatan barang','pendapatan',options.get('pendapatan',{}),row.get('pendapatan',''))+'</div><p class="note">Jumlah maksimal enam desimal; harga dua desimal tanpa pemisah ribuan. HPP dihitung dari stok gudang ini, bukan harga jual.</p></fieldset>'
     alert='<div class="error" role="alert" tabindex="-1" id="sale-error">'+text(error)+'</div><script>document.getElementById("sale-error").focus()</script>' if error else ''
     recovery=''
     if uncertain:
