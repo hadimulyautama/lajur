@@ -1,5 +1,7 @@
 # Pemeliharaan internal Lajur
 
+**Diblokir untuk eksekusi Beta:** versiV2 yang tersimpan di sini lulus lab, tetapi pemeriksaan filesystem aktual menemukan parent volume root-owned0755 yang tidak dapat ditulis postgres999. Jangan menjalankan bundle ini pada Beta. RevisiV3 dengan preparer direktori privat telah direview sumber dan masih menunggu QA runtime sebelum menggantikan berkas ini. Jangan mengubah izin parent volume/PGDATA untuk memaksaV2 berjalan.
+
 `operator_core.py` menyimpan komponen lease, kepemilikan freeze, fingerprint streaming, cadangan/restore terisolasi dan pelepasan freeze. `maintenance_main.py` adalah wrapper khusus indeks Buku Besar0032 dengan target Beta accounting, checksum sumber31 dan SQL tersegel. Kedua berkas disalin byte-identical dari bundleV2 yang direview SRE; hasil QA aktual dicatat pada matriks performa, bukan dianggap lulus karena berkas ada di sini.
 
 Ini alat operator, tidak dipanggil oleh web/Docker runtime. Tidak ada konfigurasi/nonce operasi, sandi, dump atau data transaksi yang disimpan di folder ini. Wrapper menolak pemanggilan tanpa config+hash tersegel pada direktori volume yang ditetapkan serta kecocokan target/deployment/owner. Jangan menjalankannya sebagai uji biasa atau menggunakannya untuk melewati gerbang rilis/platform.

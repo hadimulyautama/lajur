@@ -2,6 +2,10 @@
 
 ## Kandidat indeks Buku Besar0032 — lokal, belum rilis
 
+**Checkpoint lanjutanb83d9f3, belum push/deploy:** pembandingan SQL/browser dengan anggaran DB0,5CPU/499.998.720byte selesai. Browser240sampel+32warmup membuktikan semua hasil DOM cocok; tailB390 p99 memburuk1.176→1.722ms dan tetap dicatat. Sertifikat pascaujiPGa78da631:82tabel bisnis/ACL/metadata/3sequence/roles tetap pada kedua arm; delapan sesi baru sesuai delapanlogin, tanpa POST bisnis. Target200ms belum terpenuhi. Bukti baru tidak menjadi kelulusan CI penuh atau tes biaya tulis pada anggaran baru.
+
+Readback filesystem Beta memblokir bundleV2: parent volume root-owned0755 tidak writable oleh postgres. V3core75d8a4bc/preparer1851e5e4 sudah diterima pada review sumber, tetapi runtime lengkap source31→32/restore/rescue masih tertunda. VersiV2 di repo belum diganti sebelum QA tersebut. Catatan kode395 dan14unit di bawah tetap berlaku pada kode yang disebut, bukan kelulusanV3. Gerbang berikut: runtimeV3, kandidat akhir/tes terarah exact/remote, freshscope dan persetujuan platform, backup sumber31 aktual lalu migrasi32. **CI penuhNOTRUN; Beta tetap37/schema31.**
+
 Checkpoint kode `395c6bbdb54aed6eb35e99e25eecc9d58f71bd01`, induk installer yang diuji `6630e61`; branch `fitur/performa-buku-besar-nov30`. Belum dipush atau dibuatPR; Beta tetap rilis37/schema31. Perubahan aplikasi99 berkas, build, dependency dan workflow terhadapb191 kosong. Kandidat menambah satu indeks nonunique/marker0032, installer atomik, guard, sumber operator yang direview dan bukti audit.
 
 | Cakupan | Bukti dan status |

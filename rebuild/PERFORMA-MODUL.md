@@ -10,7 +10,7 @@ Gunakan status **tayang**, **tidak perlu perubahan pada lingkup yang dibuktikan*
 
 | Modul atau alur | Entry dan perilaku yang ditemukan | Status bukti aktual | Langkah berikutnya |
 |---|---|---|---|
-| Buku Besar |`GET /buku-besar`, `web.py:505–517`; agregasi seluruh baris jurnal yang terlihat oleh RLS perusahaan. | Native100 ribu/1 juta, matched SQL/browser dan writer terarah selesai. Installer32/browser/restore/kompensasi privat lulus. Kandidat6630e61 lokal; belum tayang. | Operator cadangan/cleanup, pembandingan dengan anggaran resource Beta, gerbang rilis; koneksi dan laporan formal tetap terbuka. |
+| Buku Besar |`GET /buku-besar`, `web.py:505–517`; agregasi seluruh baris jurnal yang terlihat oleh RLS perusahaan. | Kandidat/lab, belum tayang. Installer32/browser/restore/kompensasi privat lulus. SQL dan browser dengan anggaran DB selaras selesai; data bisnis pascauji tetap sama. | Uji runtime operatorV3 untuk direktori root-owned, final targeted exact dan gerbang rilis. Delapan koneksi, tail dan laporan formal tetap terbuka. |
 | Saldo akun |Ringkasan Buku Besar dan `/kas-bank`; `/akun` menampilkan katalog akun. | Kontrak source direview akuntansi dan arsitektur independen; runtime/skala belum diukur. Perkiraan statis8 koneksi/13 SELECT belum menjadi hasil runtime. | Oracle pohon1100/leaf kosong/nonaktif, snapshot saldo+100 mutasi, lalu SQL/API/UI pada histori terkait/tidak terkait. |
 | Neraca saldo |Rute laporan formal tidak ditemukan dalam 99 berkas aplikasi yang ditinjau. | Tertahan karena belum ada entry laporan formal untuk diukur; bukan kegagalan latensi. | Cocokkan cakupan registri; ringkasan debit/kredit Buku Besar tidak disebut laporan neraca saldo formal. |
 | Neraca |Rute laporan formal tidak ditemukan pada sumber yang ditinjau. | Belum tersedia/terverifikasi; belum ada kelulusan performa. | Tetapkan kontrak melalui peta existing dan jurnal kanonis ketika implementasi tersedia. |
@@ -234,3 +234,37 @@ Review akuntansi source mengonfirmasi `/penjualan/piutang?sampai=…` sudah memp
 `/pembelian/utang?tanggal=…` menggabungkan Pembelian, Biaya multibaris dan legacy dengan paging50/cutoff/overdue; bucket umur lengkap belum ada pada entry gabungan. Laporan legacy tersendiri mempunyai enam kategori umur dan paging40, sedangkan laporan multibaris100item dapat memuat item lunas serta memakai kontrol jurnal modul. Lingkup tersebut tidak boleh disamakan saat optimasi. Semua entry memakai snapshot repeatable-read/read-only.
 
 Oracle berikut, rupiah: Jasa1.000.000−400.000−100.000=500.000; koreksi rekening receipt pertama tetap500.000, koreksi nominalnya300.000 memberi600.000, ditambah Barang100.000 memberi AR700.000. AP Pembelian45.000+legacy80.000+itemA81.000+itemB111.000=317.000; koreksiA ke50.000 menyisakan20.000 padaA dan total256.000. A ke20.000 harus ditolak sebab pembayaranA30.000 tidak boleh ditutupiB. Jurnal manualAR+2.500/AP−5.000 harus muncul sebagai selisih kontrol, bukan dinolkan otomatis. Cutoff dan batas umur memerlukan fixture dokumen/pembayaran asli secara sintetis;1jutaGL draf bukan benchmarkAP/AR. Query berulang/CTE tetap hipotesis sampai diukur.
+
+## Anggaran DB selaras: SQL dan browser selesai, belum rilis
+
+Checkpoint lanjutan setelah kode `b83d9f3`. Anggaran efektif fixture native ARM PostgreSQL18.7 adalah CPU0,5, RAM499.998.720 byte dan swap0. Web/Chrome di Mac tidak dibatasi; ini **bukan lingkungan Railway atau keselarasan seluruh stack**. Dataset pascauji writer berisi1.002.901 baris/20.866 jurnal, tenantA901.022 danB100.170 baris; tidak digabung dengan angka lab awal2CPU/1GiB.
+
+Preflight menemukan statistik relasi pada pembanding lama tidak sama. Run tersebut berhenti sebelum sampel. Satu salinan terkendali dibuat dari source sintetis yang sama lalu diberi indeks eksperimen; seluruh84 tabel/3sequence sama antarpembanding, statistik kolom dan planner cocok. RiwayatQA33 dipertahankan pada kedua salinan, sehingga indeks eksperimen ini **bukan adopsi migrasi resmi32**. Tidak menjalankan ANALYZE atau mengedit katalog untuk menyamakan hasil. Kegagalan instrumentasi sebelum sampel tetap tersimpan.
+
+SQL existing, actualLOGIN/RLS, n100 per arm/peran dan10warmup, koneksi persisten, semua sampel dipertahankan:
+
+| Peran | Tanpa indeks p50/p95/p99 ms | Dengan indeks p50/p95/p99 ms |
+|---|---:|---:|
+| Tenant besarA |460,96 /2.071,72 /4.320,60 |211,94 /1.260,02 /2.064,92 |
+| Tenant lebih kecilB |128,12 /214,51 /400,28 |14,60 /65,42 /75,63 |
+
+Sertifikat PG `5d1a3fdc3047e6b7ec4115ebdd4d186d28155edb66ffc75be4ef7f4eeedd9cda`; hasil SQL `f29429a964336d9029be8112aae83bf903d8be76f983859e36c66a5a86ce9b4e`. CPU throttling teramati; tidak ditetapkan sebagai penyebab tiap tail. Tidak ada cold-cache, forcedVACUUM atau pengukuran biaya tulis/autovacuum baru pada anggaran ini. Biaya tulis/WAL yang dicatat sebelumnya tetap berasal dari lab awal.
+
+Browser memakai alur sidebar/Menu, kandidatb83/app99digest95155aba, n30 per arm/peran/layar ditambah4warmup per arm. Urutan berimbang ABBA/BAAB, satu request aktif. Angka berikut **klik sampai DOM data**, bukan SQL atau bukti pixelpaint:
+
+| Tenant/layar | Tanpa indeks p50/p95/p99 ms | Dengan indeks p50/p95/p99 ms |
+|---|---:|---:|
+| A1366 |852,6 /1.934,9 /2.748,8 |725,6 /1.080,3 /1.121,3 |
+| A390 |721,3 /1.239,0 /2.033,0 |621,6 /973,3 /1.158,0 |
+| B1366 |553,7 /827,9 /1.386,8 |348,8 /449,9 /468,1 |
+| B390 |538,7 /915,3 /1.175,5 |354,5 /455,3 /1.721,6 |
+
+Median selisih pasangan indeks−kontrol masing-masing−185,90/−122,50/−223,30/−197,60ms. Median persentase pasangan−20,98/−17,24/−37,27/−37,64%; ini berbeda dari rasio median tiap arm dan tidak dipertukarkan. Semua outlier dipertahankan: p99B390 memburuk dan pasangan terburuk+1.131,5ms; pairedp95A1366+342ms/A390+215,3ms. n30p99 adalah maksimum sampel, bukan SLO populasi. Target200ms belum tercapai.
+
+Sebanyak272 hasil DOM berurutan tepat terhadap oracle. TraceASGI lengkap296request =272ledger+24auth, termasuk8loginPOST; **nol POST bisnis**, unknownforward0. Fence browser tidak meliputi semua redirect, sehingga batas ASGI dan trace pasif dicatat terpisah. Tidak mengklaim uji serangan karena tidak ada request terlarang yang dicoba. Seluruh worker/Chrome tertutup. Ringkasan `aee8b5c050351be75ab2f94ed71064ebb4f1de2e6b777e99e38ea25407d88190`, penutupan `ddf0a4633d7e4aaac6d821d111c325b4ac4560d8f638a83aa37e9415585e3e72`.
+
+Pemeriksaan independen pascauji `a78da631f660cc0a647468a16afa9200f991670b57e39e1b02dcc2f82922021c` membuktikan82 tabel bisnis, metadata/ACL/3sequence/role serta hasil ledger aktual sama sebelum/sesudah pada kedua arm. Seluruh328 sesi lama per arm tetap; masing-masing4sesi baru cocok dengan empatlogin303, aktor/perusahaan dan expiry8jam. `percobaan_login` tetap0. Detail sesi privat tidak dipublikasikan. Statistik global/planner tetap sama. Sampel resource hanya observasi, bukan truepeak; RSS proses dapat menghitung sharedpages berulang.
+
+### Gerbang operator yang masih terbuka
+
+Read-only filesystem Beta menemukan mount volume uid0/mode0755; postgres999 tidak dapat membuat direktori langsung di parent. OperatorV2 yang lulus lab tidak dapat dipakai apa adanya. Bundle produksinya diblokir, belum dijalankan. RevisiV3 hanya membuat direktori privat baru melalui preparer root, lalu drop ke postgres; tidak mengubah izin parent/PGDATA atau mengadopsi namespace asing/parsial. Core75d8a4bc/preparer1851e5e4/mainc7ab sudah direview sumber; **runtimeV3 belum diuji**. Fixture lama dan buktiV2 dipertahankan. Uji penuh source31→32 sekali, backup/restore, penolakan filesystem dan rescue pada fixture sintetis baru menjadi gerbang berikutnya. Belum ada push kandidat, DDL atau backup baru di Beta. CI penuhNOTRUN.
