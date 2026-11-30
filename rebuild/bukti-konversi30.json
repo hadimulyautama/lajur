@@ -1,0 +1,221 @@
+{
+  "status": "VERIFIED_LIVE_SCOPED",
+  "date_WIB": "2026-11-30",
+  "PR": 34,
+  "PR_url": "https://github.com/hadimulyautama/lajur/pull/34",
+  "application_commit": "cd67f90714e3de797133b02a9f4f3126bf7441c2",
+  "baseline_docs": "b045a56d07afdf9579f9401863d8ff560b61a9bc",
+  "native_browser_commit": "6ff7e15f02e63678bf37606852aeb64c435c7308",
+  "final_delta": "Only neutral Kartu Stok output label; domain/SQL/JS/installer identical",
+  "schema": {
+    "version": "0030_konversi_hasil_samping",
+    "modules": 27,
+    "tables": 81,
+    "sequences": 3,
+    "SQL_sha256": "d4af212b038bcd945fb0d585c8bf6b6e6631ecd88be0b24670df3cf66dd24751",
+    "renderer_sha256": "4556e181511bc67de3e8e3b5bf33843d3802860391102007de260c7dfbf7953a",
+    "catalogue": "783232d37f8c621d1bc3c3c3ce71ce0bd1c40ecda76723fa6ab99b73cdb24c2a"
+  },
+  "runtime": {
+    "deployment": "e1cd0a9f-f210-4b68-853d-3bd5152606f6",
+    "python_files": 92,
+    "app_python_sha256": "4c60432d33b6cf9292ec4f758b7a438f97a8a04ba25e0a60564c7a08bfa4efc5",
+    "flags_enabled": 22,
+    "health": 200,
+    "staged_pending": []
+  },
+  "target": {
+    "project": "5518c07b-e1c9-4876-ae5c-89ac304ca476",
+    "environment": "accounting/d88245f4-e0cc-4040-83ea-4ea6406ff50b",
+    "web": "f5691230-a590-4b31-aa3a-374a4d10633c",
+    "DB": "83038144-9a2f-47f7-9644-7346cea62ea6",
+    "DB_deployment": "9562ed18-dbf2-4394-a843-b308bc244286",
+    "volume": "47a0f73c-dd74-48fa-ad5c-c04c4a37b5a3",
+    "Beta": "https://lajur-beta-lajur-pg187-build-qa.up.railway.app"
+  },
+  "tests": {
+    "targeted_units": 164,
+    "targeted_files": 15,
+    "targeted_remote": 46343273154,
+    "targeted_remote_url": "https://github.com/hadimulyautama/lajur/actions/runs/46343273154",
+    "full_ci": "NOT RUN",
+    "pg_runtime_RAW": 83,
+    "real_lock_overlaps": 10,
+    "official_installer_groups": 7,
+    "official_populated_restore_groups": 8,
+    "browser_runtime_groups": 42,
+    "browser_scope": {
+      "PASS": 21,
+      "PARTIAL": 2,
+      "BELUM_DIUJI": 4,
+      "UNSUPPORTED": 1
+    },
+    "operator_full_fixture_negative_probes": 8,
+    "public_HTTPS_routes": 60
+  },
+  "accounting": {
+    "total": "actual source cost consumed FIFO/AVERAGE plus explicit actual production expense",
+    "allocation": "Explicit byproduct TOTAL values and saved company basis; main receives residual",
+    "policy": "Mechanism is not a tenant economic allocation policy or automatic sales/master price",
+    "zero": "Explicit0/0 retained in snapshot, no physical event; positive qty/value0 allowed",
+    "gross_input": "Existing gross material consumed before outputs, including circular/self SKU",
+    "canonical_stock_journal_reused": true
+  },
+  "release": {
+    "reader_flag0": "e1e27bcb-071d-48d6-842a-01054af8192b REMOVED after activation",
+    "old33": "76832271-963b-485f-aa4d-69302ff8c208 REMOVED before migration",
+    "backup": {
+      "status": "PASS",
+      "label": "pre29-frozen",
+      "sha256": "d0e375ff345e7aa4478e0b9c7fe4b4fb45036d9b060f966803247ab1bcf7e549",
+      "bytes": 1832849,
+      "tables": 81,
+      "sequences": 3,
+      "restore_database": "lajur_restore_konversi30",
+      "scope": "same-cluster isolated restore; all table hashes including role OIDs, sequence last_value/is_called, functions/triggers/policies/RLS/owners/ACL identical; restore DB quarantined; source unchanged; dump remains internal"
+    },
+    "migration_once": "COMMITTED",
+    "old_data": "81 tables except registry/3sequence last_value+is_called/oldACL unchanged",
+    "metadata_delta": "Exactly2 old functions+2CHECKs changed;7new functions/13new ACL; fixture pinned",
+    "GL_AR_AP_stock": "Nine cutoffs unchanged before/after",
+    "unfreeze": "No database-specific overrides; verified fresh default read-write",
+    "rollback_floor": "reader30/LAJUR_KONVERSI_SAMPING_ENABLED=0 or fix-forward; never reader29/restore29 over new activity"
+  },
+  "hosted": {
+    "authenticated_readonly": "PASS ordinary Chrome session; conversion list/settings/scaffold readiness; Perusahaan Contoh A Data contoh",
+    "method": "Not selected, left unchanged; no policy activated",
+    "byproduct_posting": "BELUM_DIUJI",
+    "existing_unsaved_user_form": "Preserved",
+    "business_POSTs": 0
+  },
+  "performance": {
+    "scope": "12 sequential warm readonly native Chrome previews in small loopback PG18.7 x86_64-emulated fixture, AVERAGE tenantB; not Railway/old baseline/load/SLO",
+    "fixture": {
+      "products": 7,
+      "warehouses": 1,
+      "stock_events": 9,
+      "cost_sources": 10,
+      "allocations": 8,
+      "conversions": 2
+    },
+    "response_ms": {
+      "p50": 1972.9,
+      "p95": 2179.2,
+      "p99": 2308.7
+    },
+    "command_to_DOM_ms": {
+      "p50": 2012.8,
+      "p95": 2216.3,
+      "p99": 2348.9
+    },
+    "natural_GET_DOM_ms": {
+      "1366": {
+        "scaffold": 312.2,
+        "form": 1729.3
+      },
+      "390": {
+        "scaffold": 325.9,
+        "form": 1784.8
+      }
+    },
+    "unmeasured": [
+      "CPU/RAM/I/O/connection/lock breakdown",
+      "SQL plan/query count attribution",
+      "Exact old source comparison",
+      "100k/1m/several-million distribution",
+      "Railway p95 and physical phone/Safari"
+    ],
+    "followup": "Measured latency debt priority next; preserve integrity, no costing writer changes without evidence"
+  },
+  "open_observations": [
+    "P3 mobile journal currency wrapping",
+    "P3 partial allocation impact panel green",
+    "P3 paused blocked page says formula changed",
+    "New byproduct hosted posting not tested; company method unselected",
+    "Historical29 browser-body replay not exercised; PG legacyJSON/fingerprint preflight separate",
+    "BFCache, lookup>40, physical phone/Safari/VoiceOver not exercised"
+  ],
+  "unsupported": [
+    "Conversion edit/delete",
+    "Automatic tenant economic allocation policy",
+    "Automatic nested production",
+    "WIP/customer goods",
+    "PadiFlow integration",
+    "Goods sales/HPP"
+  ],
+  "evidence": {
+    "local_targeted": {
+      "path": "/private/tmp/lajur-release-konversi30-DRAFT/targeted-local.json",
+      "sha256": "a1e4720bf06aea652ce8d80ec1437ec576ccbcdb64869c4391e0343a91471b25"
+    },
+    "remote_targeted": {
+      "path": "/private/tmp/lajur-release-konversi30-DRAFT/targeted-remote.json",
+      "sha256": "398f8794085607aa73dda5d6cf04f2bb2cbe6221a273afcae83b9fbdc4eb06fd"
+    },
+    "browser": {
+      "path": "/private/tmp/lajur-samping30-browser-v5rdixi_/qa-browser30-final-matrix.json",
+      "sha256": "49f366991b647924e45ffcfe34ae223cf14e4e8a6291dfb6eaea627a0c33b036"
+    },
+    "pg": {
+      "path": "/private/tmp/lajur-hasil-samping30-qa-pg-xv6ek56p/qa30-final-pg-certificate-cd67.json",
+      "sha256": "ef75a984ef4a4371aabccbe7ece160eace56247abcc6f01ee8867657e06b43de"
+    },
+    "pg_restore": {
+      "path": "/private/tmp/lajur-hasil-samping30-qa-pg-xv6ek56p/restore-official30.json",
+      "sha256": "6160ed93cddcb6e17d9fbd048cf30825db049ceb76a194cb90c1ba39f92badc5"
+    },
+    "operator_fixture": {
+      "path": "/private/tmp/lajur-release-konversi30-DRAFT/fixture-verifier30.json",
+      "sha256": "eb3997c92b7e7a8aa23a2c3a3c9bcb304ebe81369489d5502ed37f2458b8408d"
+    },
+    "before": {
+      "path": "/private/tmp/lajur-release-konversi30-DRAFT/frozen-source-check.json",
+      "sha256": "e40de44c2556efe27058878a8f7155b490a6a2bccc5d8a71093aa8a36a3cc919"
+    },
+    "after": {
+      "path": "/private/tmp/lajur-release-konversi30-DRAFT/post30-verification.json",
+      "sha256": "35060159b8a8a8e7c6d49b6f398b89ab047605f68f31d5c8e54447336b0110b8"
+    },
+    "unfreeze": {
+      "path": "/private/tmp/lajur-release-konversi30-DRAFT/unfreeze30.json",
+      "sha256": "10065c102b56e9149bd9be4bb1f96850d229b77cedae068acbb0dce30a70b2c3"
+    },
+    "runtime": {
+      "path": "/private/tmp/lajur-release-konversi30-DRAFT/web-runtime-final.json",
+      "sha256": "a54d15c806d45c55ecdcb07979679b0004d8b11c1594ebd879e49b85228bc5ae"
+    },
+    "schema": {
+      "path": "/private/tmp/lajur-release-konversi30-DRAFT/final-schema30-readonly.json",
+      "sha256": "6c661bfe47fcec80480874ff79269d5a58b65dd5525327eed0d3b90a7048cd19"
+    },
+    "https": {
+      "path": "/private/tmp/lajur-release-konversi30-DRAFT/https-signedout-final.json",
+      "sha256": "6b8848e06d54a402eb681a8536b87dddc72c1a2cebd72eacf12038fa722b544c"
+    },
+    "platform": {
+      "path": "/private/tmp/lajur-release-konversi30-DRAFT/final-platform30-readback.json",
+      "sha256": "64dadec67c89b23d4d311e2fb183454572a38ddf0d25536ddc349f9ae4ece7cb"
+    },
+    "hosted_browser": {
+      "path": "/private/tmp/lajur-release-konversi30-DRAFT/hosted-browser30-readonly.json",
+      "sha256": "e4f8c61645d51dab70da795e0bd30865d0763f0e9af1ba85d98f921c64b4278f"
+    }
+  },
+  "resource_cleanup": {
+    "browser": {
+      "path": "/private/tmp/lajur-samping30-browser-v5rdixi_/resource-cleanup30-receipt.json",
+      "sha256": "32120eb02a05cd0f3862cfb7d08304ec1585ea630fc6b216de5622c4157cc563",
+      "scope": "Own synthetic container only; archives retained before stop; tmpfs not assumed restartable"
+    },
+    "PostgreSQL": {
+      "path": "/private/tmp/lajur-hasil-samping30-qa-pg-xv6ek56p/resource-cleanup30.json",
+      "sha256": "cf64fa5c6c177689409526808f9601150f8d662fa9c11264f19de98505c99b3a",
+      "scope": "Own synthetic container only; archives retained before stop; tmpfs not assumed restartable"
+    },
+    "operator": {
+      "path": "/private/tmp/lajur30-operator-final-65lkandh/resource-cleanup-receipt.json",
+      "sha256": "48a2747aeabd26e06e142e51cfa90e6720182fc50f9ae984bfef58784827321f",
+      "scope": "Own synthetic container only; archives retained before stop; tmpfs not assumed restartable"
+    }
+  }
+}
