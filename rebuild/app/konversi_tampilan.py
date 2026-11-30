@@ -7,6 +7,7 @@ from .persediaan_forms import STYLES,picker,json_data,cancel_control
 from .persediaan_web import STYLES as INVENTORY_STYLES
 from .konversi_client import SCRIPT
 from . import konversi_samping_tampilan as sides_view
+from . import simulasi_keuntungan as simulation
 from .tampilan_tanggal import tanggal_tampil,waktu_tampil
 
 BASE=domain.BASE
@@ -110,12 +111,12 @@ def editor(ident,values,options=None,recipe=None,*,loading=False,error='',snap=N
         required={r['produk'] for r in fs.get('hasil_samping',[])}
         costs+=sides_view.section(values,goods,required,units,snapshot=snap)
     disabled=loading or uncertain
-    form='<form method="post" action="'+BASE+'/simpan/'+str(ident)+'" data-loading="'+('1' if loading else '0')+'" data-uncertain="'+('1' if uncertain else '0')+'" data-writable="'+('1' if writable else '0')+'">'+hidden(values,('csrf','company','permintaan','fingerprint','produk','revisi_formula','label_produk','label_gudang')+tuple(n for n in ('kontrak',) if n in values))+'<script type="application/json" data-choices>'+json_data({k:v.get('items',[]) for k,v in options.items()})+'</script><fieldset'+(' disabled' if disabled else '')+'>'+summary+controls+ingredients+costs+'<section class="impact" data-impact aria-live="polite">'+impact(snap)+'</section><div class="actions"><button type="submit" name="aksi" value="hitung" class="secondary" data-preview formnovalidate>Hitung dampak</button><button type="submit" data-save'+('' if writable and values.get('fingerprint') and not disabled else ' disabled')+'>Simpan Konversi</button>'+cancel_control(BASE,uncertain=uncertain)+'</div><noscript><p>Hitung dampak hanya membaca. Simpan membukukan stok dan jurnal secara atomik. Pencarian dan tambahan baris memerlukan JavaScript.</p></noscript></fieldset>'+(recovery(values) if uncertain else '')+'</form>'+SCRIPT
+    form='<form method="post" action="'+BASE+'/simpan/'+str(ident)+'" data-loading="'+('1' if loading else '0')+'" data-uncertain="'+('1' if uncertain else '0')+'" data-writable="'+('1' if writable else '0')+'">'+hidden(values,('csrf','company','permintaan','fingerprint','produk','revisi_formula','label_produk','label_gudang')+tuple(n for n in ('kontrak',) if n in values))+'<script type="application/json" data-choices>'+json_data({k:v.get('items',[]) for k,v in options.items()})+'</script><fieldset'+(' disabled' if disabled else '')+'>'+summary+controls+ingredients+costs+'<section class="impact" data-impact aria-live="polite">'+impact(snap)+'</section><div class="actions"><button type="submit" name="aksi" value="hitung" class="secondary" data-preview formnovalidate>Hitung dampak</button><button type="submit" data-save'+('' if writable and values.get('fingerprint') and not disabled else ' disabled')+'>Simpan Konversi</button>'+cancel_control(BASE,uncertain=uncertain)+'<button type="button" class="secondary" data-open-simulation hidden>Simulasi keuntungan (opsional)</button></div><noscript><p>Hitung dampak hanya membaca. Simpan membukukan stok dan jurnal secara atomik. Pencarian dan tambahan baris memerlukan JavaScript.</p></noscript></fieldset>'+(recovery(values) if uncertain else '')+'</form>'+SCRIPT
     if uncertain:
         recovered=recovery(values)
         assert form.count(recovered)==1
         form=form.replace(recovered,'',1).replace('<fieldset disabled>',recovered+'<fieldset disabled>',1)
-    return STYLE+'<div class="inventory conversion stock-form"><section class="panel">'+alert(error)+'<p class="limits">'+LIMITS+'</p>'+('' if writable else '<p role="status">Penyimpanan konversi sedang dijeda.</p>')+form+'</section></div>'
+    return STYLE+'<div class="inventory conversion stock-form"><section class="panel">'+alert(error)+'<p class="limits">'+LIMITS+'</p>'+('' if writable else '<p role="status">Penyimpanan konversi sedang dijeda.</p>')+form+('' if uncertain else simulation.panel(snap,values.get('fingerprint','')))+'</section></div>'
 
 
 def settings_editor(ident,values,*,loading=False,error='',snap=None,current=None,writable=True,uncertain=False):
