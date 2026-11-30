@@ -69,6 +69,7 @@ CORE=r'''const form=document.currentScript.previousElementSibling;
     const response=await fetch(form.action+'/pratinjau',{method:'POST',credentials:'same-origin',cache:'no-store',headers:{'Content-Type':'application/x-www-form-urlencoded'},body,signal:controller.signal});
     const data=await response.json();if(current!==sequence||submitting||form.dataset.uncertain==='1')return;
     if(!response.ok){impact.replaceChildren(node('p',failure(data,'Dampak belum dapat dihitung. Periksa isian.')));options.onFailure?.(data);return;}
+    if(data.snapshot?.partial===true&&typeof options.renderPartial==='function'){options.renderPartial(data);return;}
     if(typeof data.fingerprint!=='string'||!(/^[0-9a-f]{64}$/).test(data.fingerprint))throw new Error('Dampak tidak lengkap');
     options.render(data);form.elements.namedItem('fingerprint').value=data.fingerprint;save.disabled=form.dataset.writable!=='1';
    }catch(error){if(current===sequence&&error.name!=='AbortError')impact.replaceChildren(node('p','Dampak belum dapat dimuat. Isian tetap. Gunakan Hitung dampak untuk mencoba lagi.'));}
