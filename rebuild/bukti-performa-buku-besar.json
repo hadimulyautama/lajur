@@ -1,6 +1,6 @@
 {
   "status": "LOCAL_OFFICIAL32_QA_ACCEPT_BETA_BACKUP_OPERATOR_AND_RELEASE_GATES_PENDING",
-  "updated_utc": "2026-11-30T16:06:41.133269+00:00",
+  "updated_utc": "2026-11-30T16:39:01.477846+00:00",
   "source_commit": "b191de5b436834ac927c5704a94a7f04a39f6001",
   "app99digest": "95155aba58d4a72fa6c1b5b0782964061c119257e3eb86076d7053ecedb75b77",
   "schema_at_benchmark": 31,
@@ -1228,22 +1228,52 @@
   },
   "representativeness": "Native2CPU/1GiB/aarch64 differs from observedBetaCPU_LIMIT0.5/MEMORY_LIMIT_GB0.49999872/x86_64. Not a hardwarematchedBetaSLO. Resourcealignedfixturephase planned; no cloudresources altered.",
   "operator_pending": {
-    "core_prepared_sha256": "ab8ccb279c04c5fd2af00f5b3a5d014b20d5e500bc511aa5615b30bf4128f17e",
-    "status": "SOURCE_REVIEW_ACCEPT_SCOPED_FAULT_QA_IN_PROGRESS_NOT_BETA",
-    "new_cloud_service_or_budget": false,
-    "core_sha256": "112dd4d317e78d80e325f83d9eebfca106d6cd5209ee4d155614832f047100ca",
+    "status": "INDEPENDENT_LOCAL_FUNCTIONAL_ACCEPT_BETA_NOT_EXECUTED",
+    "certificate_sha256": "db7f52a997cfbcf0c2aeb57af5a98685c6be7a47238ea78d612f279a26ffa7a4",
+    "core_sha256": "58fd4010cfc8b549b4fd55315d7c8068a543d8238f33474fb0329c77f4e27cdc",
     "main_sha256": "c7ab24b8754f1abc36f37ba1061b2a7f63f94ee8b1027ea6c1ed72920241e614",
-    "config_sha256": "dd46f593db6f5d84e8b76ec485b1ea4c224ef831aa05165c2c8e5344e1151c2d",
-    "fixture_preparation_certificate": "bc61cfad6d18677556be73257ec9fb6e401f270e8033d50b34d810c3074fecc5",
-    "fixture_role_oid_rebindings": 2,
-    "limitations": [
-      "Same-cluster internal backup, not PITR/lost-volume recovery",
-      "Post-COMMIT verification failure requires readback, not replay",
-      "No operator or index32 executed on Beta",
-      "Emulated x86 fixture functional-only, not latency proof",
-      "DRAFT is not an execution guard; official invocation gates still required",
-      "Cooperative cleanup only; not hardOS/powerloss recovery; parentdirectory durability incomplete"
+    "config_sha256": "b756ce99862740445b2591327fe487784ca1f60af9268e7ddc83c0ec9728501d",
+    "sql_sha256": "db400d1d1e95ea9b8aea7882db108cf3ed57f60fb4245f3481df97a77adf24ce",
+    "success_attempts": 1,
+    "backup_restore": "PASS same-cluster synthetic",
+    "backup_bytes": 2463616,
+    "backup_sha256": "781ae4fb8cbd3f810dd9ea7708ac6f1ea120147b443fa328944449bc2dc4c579",
+    "source83_other_tables_and3seq_retained": true,
+    "old28_markers_retained": true,
+    "marker_after": 29,
+    "metadata_added": 5,
+    "ACL_full7locale_unchanged": true,
+    "rescue": "OWN_FREEZE_ALREADY_RELEASED_NO_MUTATION",
+    "V1_runtime_groups": [
+      "F01",
+      "F02",
+      "F02b",
+      "F04",
+      "F10"
     ],
-    "transport_review": "SOURCE_ACCEPT_SCOPED_ONLY; no execution/Beta"
+    "V1_qualified": "F03 baselineconfounded",
+    "V1_blocked": "F05 did not reachdumpinjection; rawfailure retained",
+    "V2_runtime_groups": [
+      "F03 three locale negatives+versionlessmock",
+      "F05",
+      "F06",
+      "F07",
+      "F08",
+      "F09",
+      "exactmain",
+      "independentpostproof",
+      "standalonerescue"
+    ],
+    "inheritance": "V1 unchangedfunction source+SREdelta review only; not exactV2 runtime retest of oldgroups",
+    "limitations": [
+      "Target ENV simulated on network-none localfixture; notactualRailwayidentityproof",
+      "amd64emulatedonARM/Python3.11.2 versusBeta3.11.17; functionalnotperf/SLO",
+      "Versionless branch mocked only; actualen_USfull7restore verified",
+      "Same-cluster restore only; notPITR/offsite/lostvolume recovery",
+      "Cooperative deadline+cleanup, nothardOS/powerloss durability; parentdirsnotfullyfsynced",
+      "DRAFT labelnotexecutionguard; officialinvocation gatesrequired",
+      "PostCOMMIT orSSHambiguity requiresreadbackwithoutretry",
+      "No actualBeta32DDL/backup/rollout; resourcealignednativecomparison+exacttargetedCI stillpending"
+    ]
   }
 }

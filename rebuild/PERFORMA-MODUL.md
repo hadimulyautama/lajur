@@ -209,3 +209,28 @@ Indeks32 mungkin membantu SUM dan pemeriksaan histori saldo, tetapi tidak mencak
 
 
 Review SRE bundle serta transport tersegel lulus **sumber terlingkup**, belum kelulusan runtime. LabelDRAFT pada manifest bukan penghalang teknis eksekusi; pemanggil tetap harus memenuhi gerbang resmi. Bila SSH terputus, baca receipt dan keadaan registry/index sebelum mengambil tindakan; jangan mengulang bootstrap eksklusif atau mengasumsikan migrasi dibatalkan. Cleanup kooperatif dan ownership mencegah rescue lama melepas freeze operasi lain. Pemulihan hardOS/powerloss tidak diklaim: beberapa parentdirectory belum di-fsync, sehingga kehilangan receipt dapat membuat rescue menolak secara aman dan memerlukan rekonsiliasi manual. Jangan menyebut prosedur ini PITR atau pemulihan volume.
+
+
+## Operator V2: QA fungsional selesai, belum digunakan pada Beta
+
+Guard awalV1 membandingkan tujuh field locale source/template secara mentah. Pada fixture dan metadata Beta yang dibaca resmi, en_US.utf8/libc/UTF8 sama, tetapi template0 menyimpan versi kolasiNULL sementara source2.36. Guard terlalu ketat menghentikan F05 **sebelum** injeksi dump; F03 lama juga terkualifikasi karena baseline tersebut. Hasil gagal lama tetap disimpan, bukan diubah menjadiPASS.
+
+V2 hanya mengubah guard: enam properti locale harus sama, versi source harus sama dengan versi provider aktual, dan versi template bolehNULL atau versi aktual. CREATE DATABASE memakai versi default provider tanpa men-stamp versi atau mengubah locale source/template; perbandingan tujuh field hasil restore tetap wajib. [CREATE DATABASE PostgreSQL18](https://www.postgresql.org/docs/18/sql-createdatabase.html) dan [fungsi versi kolasi](https://www.postgresql.org/docs/18/functions-admin.html#FUNCTIONS-COLLATION-MANAGEMENT) menjadi rujukan.
+
+QA independenV2 menyelesaikan tiga penolakan locale/versi sebelum dump, kegagalan dump dan restore, CREATE yang berhasil tetapi balasannya hilang, kegagalan callback, dan sequence yang diubah hanya pada salinan restore. Mode baca-saja source dilepas setelah tiap kasus; sumber31 tetap cocok. Cabang versiNone/None diuji melalui seam eksplisit, **bukan restore localeC aktual**. Lima kelompok runtimeV1 pada fungsi yang tidak berubah tetap ditandaiV1; tidak disebut seluruhnya dijalankan ulang padaV2.
+
+MainV2 tersegel lulus **sekali** melalui Python-I-B/env-i dengan tujuh nilai target simulasi: backup/restore → schema32 → cleanupUNFROZEN. Pemeriksaan independen sesudahnya mempertahankan83 tabel lain,3 sequence,28 marker lama, ACL dan locale; hanya marker32 dan lima metadata indeks bertambah. Rescue standalone mengembalikanOWN_FREEZE_ALREADY_RELEASED_NO_MUTATION, tanpa perubahan data. Dump sintetis2.463.616 byte benar-benar direstore dan kelima database restore tetap tidak menerima koneksi. Sertifikat `db7f52a997cfbcf0c2aeb57af5a98685c6be7a47238ea78d612f279a26ffa7a4` memisahkan seluruh cakupan tersebut.
+
+Waktu host main90,002 detik termasuk startup/cleanup pada amd64 emulasi; bukan klaim batas hardwall90detik atau performa Beta. Anggaran kooperatif/timeout tetap asli. Ini bukti fungsional pada0,5CPU/500MB, bukan benchmark native atau pembuktian identitas Railway karena ENV target disimulasikan di lab tanpa network.
+
+Sumber core58fd4010 dan mainc7ab24b8 disimpan byte-identical pada `tools/maintenance/`; konfigurasi operasi, nonce, dump dan sandi tidak disimpan di repo. Helper pemeliharaan terpisah dari wrapper khusus32 agar bagian lease/snapshot/cadangan/cleanup tidak disalin per modul. Footprint84/3 serta kontrak versi tetap harus direview sebelum reuse pada schema lain.
+
+Operator baru **belum dijalankan pada Beta**, belum ada indeks32/backup baru/rollout. Tahap berikut mengarsipkan dan menghentikan fixture operator secara bersih, lalu membandingkan indeks pada fixture native dengan anggaran DB yang selaras; source aplikasi99 berkas tetap sama. Biaya delapan koneksi, tailHTTP dan modul lain tetap terbuka. Rilis kandidat menunggu bukti manfaat/resource serta tes terarah exact; CI penuhNOTRUN.
+
+## Kontrak piutang/utang untuk fase berikut
+
+Review akuntansi source mengonfirmasi `/penjualan/piutang?sampai=…` sudah mempunyai cutoff dan bucket umur, gabungan Jasa/Barang, paging100 dengan ringkasan seluruh hasil. Ini **bukan entry yang absen**. Barang masih mempunyai piutang penuh karena penerimaannya belum didukung. Kontrol AR memakai akun yang pernah dipakai faktur, termasuk historis versi dan jurnal manual pada akun tersebut; bukan semua akun kategoriAR.
+
+`/pembelian/utang?tanggal=…` menggabungkan Pembelian, Biaya multibaris dan legacy dengan paging50/cutoff/overdue; bucket umur lengkap belum ada pada entry gabungan. Laporan legacy tersendiri mempunyai enam kategori umur dan paging40, sedangkan laporan multibaris100item dapat memuat item lunas serta memakai kontrol jurnal modul. Lingkup tersebut tidak boleh disamakan saat optimasi. Semua entry memakai snapshot repeatable-read/read-only.
+
+Oracle berikut, rupiah: Jasa1.000.000−400.000−100.000=500.000; koreksi rekening receipt pertama tetap500.000, koreksi nominalnya300.000 memberi600.000, ditambah Barang100.000 memberi AR700.000. AP Pembelian45.000+legacy80.000+itemA81.000+itemB111.000=317.000; koreksiA ke50.000 menyisakan20.000 padaA dan total256.000. A ke20.000 harus ditolak sebab pembayaranA30.000 tidak boleh ditutupiB. Jurnal manualAR+2.500/AP−5.000 harus muncul sebagai selisih kontrol, bukan dinolkan otomatis. Cutoff dan batas umur memerlukan fixture dokumen/pembayaran asli secara sintetis;1jutaGL draf bukan benchmarkAP/AR. Query berulang/CTE tetap hipotesis sampai diukur.
