@@ -69,8 +69,9 @@ class Flow(unittest.TestCase):
 
     def test_form_escaping_and_successful_recovery_controls(self):
         values=domain.form_values(body());values['referensi']='<img onerror=alert(1)>'
+        values['items'][0]['satuan']='<img src=x onerror=alert(1)>'
         html=view.editor(uuid4(),values,error='<script>x</script>',uncertain=True)
-        self.assertNotIn('<img onerror',html);self.assertIn('&lt;img',html);self.assertIn('&lt;script&gt;x',html)
+        self.assertNotIn('<img onerror',html);self.assertIn('&lt;img',html);self.assertIn('&lt;script&gt;x',html);self.assertNotIn('<img src=x',html)
         class Controls(HTMLParser):
             def __init__(self):super().__init__();self.depth=0;self.disabled=[];self.names=[]
             def handle_starttag(self,tag,attrs):
