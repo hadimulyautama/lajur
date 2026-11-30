@@ -52,6 +52,13 @@ def initial(active,request):
         gudang='',tanggal=tanggal_tampil(domain.today()),produk='',revisi_formula='',jumlah_hasil='',satuan_hasil='',referensi='',bahan=[],biaya=[])
 
 
+def form_writable(values):
+    if values.get('kontrak')=='konversi-multioutput30-v1':
+        from . import konversi_samping_gate
+        return gate.writable() and konversi_samping_gate.configured()
+    return gate.writable()
+
+
 def current_policy(conn):
     row=conn.execute('SELECT metode,tanggal FROM lajur.kebijakan_biaya_stok').fetchone()
     return dict(zip(('metode','tanggal'),row,strict=True)) if row else None
@@ -141,6 +148,8 @@ def preview(request:Request,ident:UUID,data=Depends(browser_form)):
     try:values=domain.form_values(data)
     except domain.Invalid as exc:raise HTTPException(422,str(exc)) from None
     active=authorize(request,values)
+    if values.get('kontrak')=='konversi-multioutput30-v1' and not form_writable(values):
+        return checked_json(request,active,dict(error='Penyimpanan hasil samping sedang dijeda. Isian tetap.'),503)
     try:
         with web._principal(active,read_snapshot=True) as conn:
             if not available(conn):raise HTTPException(503,'Dampak belum siap.')
@@ -157,6 +166,7 @@ def save(request:Request,ident:UUID,data=Depends(browser_form)):
     active=authorize(request,values);code=422;error='';uncertain=False;snapshot=None;attempted=False;recipe=None;opts={}
     try:
         if values['aksi']=='hitung':
+            if values.get('kontrak')=='konversi-multioutput30-v1' and not form_writable(values):raise HTTPException(503,'Penyimpanan hasil samping sedang dijeda. Isian tetap.')
             with web._principal(active,read_snapshot=True) as conn:
                 if not available(conn):raise HTTPException(503,'Dampak belum siap.')
                 with conn.transaction():snapshot,fp=domain.preview(conn,ident,values)
@@ -188,7 +198,7 @@ def save(request:Request,ident:UUID,data=Depends(browser_form)):
                     policy=current_policy(conn)
                     if policy:recipe['metode']=policy['metode']
         except (domain.Invalid,psycopg.Error):pass
-    body=view.header()+view.editor(ident,values,opts,recipe,error=error,snap=snapshot,writable=gate.writable(),uncertain=uncertain,preserve_inputs=bool(error))
+    body=view.header()+view.editor(ident,values,opts,recipe,error=error,snap=snapshot,writable=form_writable(values),uncertain=uncertain,preserve_inputs=bool(error))
     return response_page('Periksa Konversi' if error else 'Konversi Produk',body,active,code if error else 200,request=request)
 
 

@@ -79,6 +79,15 @@ class SampingChecks(unittest.TestCase):
     def test_unbalanced_rows_rejected(self):
         data=list(encoded(values()).multi_items());data.append(('samping_nilai','0'))
         with self.assertRaises(old.Invalid):old.form_values(FormData(data))
+    def test_paused_new_mode_disables_only_new_form(self):
+        from app import konversi_web,konversi_samping_gate
+        with patch.object(konversi_web.gate,'writable',return_value=True),patch.object(konversi_samping_gate,'configured',return_value=False):
+            self.assertFalse(konversi_web.form_writable(values()));self.assertTrue(konversi_web.form_writable(seed()))
+    def test_enabled_flag_without_migration_fails_ready(self):
+        from app import konversi_gate,konversi_samping_gate
+        with patch.object(konversi_samping_gate,'configured',return_value=True),patch.object(konversi_samping_gate,'installed',return_value=False):
+            self.assertFalse(konversi_gate.ready(None))
+
     def test_recovery_single_scalars_and_exact_side_order(self):
         v=values();v['samping'].append(dict(produk=str(uuid4()),satuan='kg',jumlah='0',nilai='0'))
         class Controls(HTMLParser):
