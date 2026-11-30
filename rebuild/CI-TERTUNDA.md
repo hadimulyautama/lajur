@@ -1,20 +1,24 @@
 # CI penuh tertunda — Lajur
 
-## Kandidat PR37 — Simulasi Keuntungan, siap QA dan belum tayang
+## Rilis PR37 — Simulasi Keuntungan aktif, selisih pin tetap dicatat
 
-30 November 2026: aplikasi kandidat `b91370d372fd20c046140cde44d7a483960e74db` sudah dipush pada [PR37](https://github.com/hadimulyautama/lajur/pull/37), draft/open. **Belum deploy** pada readback terakhir; Beta masihf01/42705. Patch resmi06f0e01c hanya dua field sumber web, kartu persetujuan sudah diterbitkan tetapi receipt belum terkonfirmasi. Exec runtime berganti saat menunggu; jangan mengulang kartu/apply melalui jalur lain tanpa memeriksa hasil asli.
+Deployment `652d5200-6a6e-42a9-8f63-a442e99ad610` SUCCESS di Beta accounting pada 30 November 2026. **SHA runtime aktual `b191de5b436834ac927c5704a94a7f04a39f6001`**; aplikasi yang disetujui dan pin konfigurasi tetap `b91370d372fd20c046140cde44d7a483960e74db`.
+
+Perbedaannya tepat empat dokumen. Seluruh 99 berkas aplikasi/blob/mode, 31 migrasi, dependensi, build, startup, konfigurasi, tes, tools dan workflows identik. Hash runtime `95155aba…75b77` cocok dengan kode yang diuji. Assertion identitas exact b913 gagal dan tetap disimpan. SRE menerima isi aplikasi dan runtime secara terlingkup, **dengan temuan pin/provenance terbuka**. Penyebab perbedaan pin belum diketahui. Branch sumber dibekukan; catatan aktual dipush melalui branch dokumentasi terpisah.
 
 | Cakupan | Hasil dan batas |
 |---|---|
-| Targeted exact |167tes/13berkas lokal dan [run46392913321](https://github.com/hadimulyautama/lajur/actions/runs/46392913321) SUCCESS exactb913, attempt1. Workflow430403605 pull_request; log counts diverifikasi. |
-| CI penuh | **NOT RUN**. Legacy428957709 disabled_manually; full.yml hanya workflow_dispatch. Seluruh utang lama termasukPR18 tetap. |
-| QA independen |28kelompok biasa+2transport+1COMPONENT, 19oracle Node terpisah; finance13oracle independen dengan literal CALCULATOR identik. UI/UX1366/390, AppSec/SRE sumber diterima terlingkup. |
-| Tanpa mutasi |SimulatorA/B0network dan seluruh84tabel/3sequence/metadataACL identik; FormData/fingerprint/Simpan tetap. Harga kosong berbeda dari0, rugi/margin, biaya jual dan impas terpisah dari alokasi persediaan. |
-| Entry |Satu Konversi native303 dengan Simunknown; RAW37kg/Rp491rb,MAIN4kg/Rp45rb,SIDE1kg/Rp10rb, biaya55rb; jurnalnetDr1400/Cr1300Rp10rb, satu audit, perusahaanB/cutoff utuh. POST1/retry0, bukan uji replay. |
-| Kegagalan dipertahankan |A183labelganda scaffold diperbaikib913 dan regresi aktual lulus. HeldSaveharnesscancel sebelumforward, absent/fullsnapshot0write terbukti sebelum satuPOSTfresh. Oracle auditsequence dan biaya FIFO setelah konsumsi dikoreksi sesuai SQL/canonical, bukan Save diulang. |
-| Batas |COMPONENTpageshow sintetis dengan submit dicegah lulus; BFCache asli/Safari/HPfisik/hostedPOST belum diuji. Sourcearchive freshrestore84/3/RLS lulus; arsip akhir belum direstore ulang. Lab sendiri diarsipkan dan dihentikan. |
+| Targeted aplikasi | 167 tes/13 berkas lokal dan [run 46392913321](https://github.com/hadimulyautama/lajur/actions/runs/46392913321) SUCCESS exact b913, attempt 1. |
+| Targeted dokumentasi/runtime | [Run 46403394911](https://github.com/hadimulyautama/lajur/actions/runs/46403394911) SUCCESS exact b191, attempt 1. |
+| CI penuh | **NOT RUN**. Legacy 428957709 disabled_manually; full.yml hanya workflow_dispatch. Utang lama, termasuk PR18, tetap. |
+| QA independen | 28 kelompok biasa, 2 transport, 1 COMPONENT; 19 oracle Node terpisah. Sebanyak 13 oracle finance memakai literal kalkulator yang sama. UI/UX 1366/390, AppSec/SRE dan PostgreSQL diterima terlingkup. |
+| Pure simulator | Nol request dan seluruh 84 tabel/3 sequence/metadata/ACL identik pada A/B. FormData, fingerprint dan Simpan tetap. Harga kosong, nol, rugi dan alokasi biaya versus harga jual dibedakan. |
+| Entry sintetis | Satu Konversi native 303 dengan harga simulasi belum diisi: RAW 37 kg/Rp491.000, MAIN 4 kg/Rp45.000, SIDE 1 kg/Rp10.000; biaya Rp55.000. Jurnal net Dr1400/Cr1300 Rp10.000, satu audit, perusahaan B dan cutoff utuh. POST 1/retry 0; ini bukan uji replay. |
+| Rilis aktual | Persetujuan user dan official accept menghasilkan committed:true pada patch06f0e01c, tepat dua field sumber web. Empat ID runtime cocok, 99 hash/23 flag/health200 dan 65 GET HTTPS TLS tanpa cookie PASS. Reader42705 REMOVED, DB9562 tetap, staged kosong. Tidak ada migrasi atau business POST hosted. |
+| Rollback | Deployment42705/appf01 tersedia dan kompatibel dengan schema31; **tidak dieksekusi**. Jangan memakai reader30/restore30. |
+| Kegagalan/batas | Label scaffold a183 diperbaiki b913 dan regresi aktual lulus. Request yang ditahan harness dibatalkan sebelum forward; ketiadaan dokumen dan nol perubahan dibuktikan sebelum satu POST fresh. Oracle sequence audit dan biaya FIFO sesudah konsumsi dibetulkan sesuai sumber kanonis, tanpa mengulang Save. Recovery COMPONENT memakai pageshow sintetis dengan submit dicegah. BFCache asli/Safari/HP fisik/hosted POST belum diuji. Restore source archive lulus; arsip akhir belum direstore ulang. Lab diarsipkan dan dihentikan. |
 
-Bukti: [bukti-simulasi-keuntungan.json](bukti-simulasi-keuntungan.json).99berkas/hash95155aba…75b77; schema0031/writer/SQL/flag tetap. Rollback appf01 di schema31. Fullquote wajib; skenario sementara, belum lot/PadiFlow. Commit dokumentasi berikut terpisah dari SHA aplikasi yang distage.
+Bukti: [bukti-simulasi-keuntungan.json](bukti-simulasi-keuntungan.json). Simulasi memerlukan full quote dan hanya sementara di halaman; belum mencakup lot atau PadiFlow. Tidak ada perubahan Website/Flow. Bekukan branch sumber selama persetujuan dan build; verifikasi identitas aktual tanpa mengasumsikan field pin dipenuhi. Audit lanjutan dicatat pada [PERFORMA-MODUL.md](PERFORMA-MODUL.md).
 
 ## Rilis PR36 — performa pratinjau Konversi, tanpa migrasi
 

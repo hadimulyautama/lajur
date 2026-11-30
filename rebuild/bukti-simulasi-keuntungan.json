@@ -1,6 +1,6 @@
 {
   "release": 37,
-  "status": "READY_QA_PUSHED_STAGED_NOT_DEPLOYED",
+  "status": "LIVE_SCOPED_WITH_OPEN_SOURCE_PIN_DISCREPANCY",
   "candidate_application": "b91370d372fd20c046140cde44d7a483960e74db",
   "baseline_application": "f01e9ff11c23e15d31d4cd2aa33c338248dc542d",
   "app_files": 99,
@@ -57,8 +57,9 @@
   "rollback": "Previousapplicationf01 on schema31, preserve23flags/businessdata; no reader30/restore30",
   "approval": {
     "patch": "06f0e01c-e339-4769-af2f-b83d010c43da",
-    "scope": "OnlyBetawebsourcebranch+commit",
-    "state": "Oneofficialcardrequestactive; notappliedyet"
+    "explicit_user_decision": "Setujui deploy patch #37",
+    "official_result": "committed:true",
+    "changes": 2
   },
   "certificates": {
     "browser": {
@@ -79,18 +80,49 @@
     }
   },
   "PR": 37,
-  "approval_recovery": {
-    "state": "ORIGINAL_CARD_PUBLISHED_RECEIPT_UNCONFIRMED",
-    "original_exec_cell": "g63:478 LOST whenexec runtime replaced; do notrewait/reissue blindly",
-    "requestId": "manager:2591335c7158429aa672c0787687072f:13",
-    "card_notification": "messaging-elicitation-notice-23a8c4359e266fa37977e7b168d0841849360bcfc6db9b3866e049edc1dac73f:sent",
-    "last_readback": "Patch06f0e01c STAGED2sourcefields; web42705f01SUCCESS,DB9562unchanged; no deployment yet",
-    "verified_utc": "2026-11-30T10:47:52.543742+00:00",
-    "rule": "Neverrepeataccept oruseanotherapplypath whileoriginalcardstatusunknown; readactualplatform/originalresult first"
-  },
   "current_live": {
-    "application": "f01e9ff11c23e15d31d4cd2aa33c338248dc542d",
-    "deployment": "42705fd1-7767-473e-b274-26867defe65a",
+    "application": "b191de5b436834ac927c5704a94a7f04a39f6001",
+    "deployment": "652d5200-6a6e-42a9-8f63-a442e99ad610",
     "DB": "9562ed18-dbf2-4394-a843-b308bc244286"
-  }
+  },
+  "approved_application_commit": "b91370d372fd20c046140cde44d7a483960e74db",
+  "actual_runtime_commit": "b191de5b436834ac927c5704a94a7f04a39f6001",
+  "deployment": "652d5200-6a6e-42a9-8f63-a442e99ad610",
+  "source_pin_discrepancy": {
+    "status": "APPROVED_APPLICATION_CONTENT_MATCH_ACTUAL_DOCUMENTATION_COMMIT",
+    "approved_application_commit": "b91370d372fd20c046140cde44d7a483960e74db",
+    "configured_source_pin": "b91370d372fd20c046140cde44d7a483960e74db",
+    "actual_runtime_commit": "b191de5b436834ac927c5704a94a7f04a39f6001",
+    "deployment": "652d5200-6a6e-42a9-8f63-a442e99ad610",
+    "app99_sha256": "95155aba58d4a72fa6c1b5b0782964061c119257e3eb86076d7053ecedb75b77",
+    "scope_fourIDs": "MATCH",
+    "flags23": "MATCH unchanged",
+    "health": 200,
+    "exact_approved_Git_identity": false,
+    "original_expected_b913_assertion": "FAILED_PRESERVED; notrelabeledPASS",
+    "source_equivalence_sha256": "63eee6124d237008b48fa2c5f20c2351424e7403af5bbb75e771c09e50242d82",
+    "original_verifier_unchanged": true,
+    "HTTPS": "PASS65 TLS/no-cookie/no-businessPOST",
+    "HTTPS_receipt_sha256": "be0216647ac589aa395f9f28a1f2958e7a4ffd27a3f36f88f1273856bc685462",
+    "SRE": "ACCEPT_SCOPED_WITH_OPEN_SOURCE_PIN_DISCREPANCY",
+    "pin_discrepancy_cause": "UNRESOLVED; configuredb913 vsactualb191, all99app/build/SQLidentical",
+    "source_branch_policy": "Freeze feature source branch; release notes on separate docsbranch, no redeploy for documentation"
+  },
+  "release_runtime": {
+    "IDs": "fourexactscopeIDs match652",
+    "appfiles": 99,
+    "hash": "95155aba58d4a72fa6c1b5b0782964061c119257e3eb86076d7053ecedb75b77",
+    "flags": 23,
+    "flags_unchanged": true,
+    "health": 200,
+    "HTTPS_routes": 65,
+    "HTTPS_TLS_cookie_free": "PASS",
+    "staged": null,
+    "rollback_deployment": "42705fd1-7767-473e-b274-26867defe65a",
+    "rollback_canRollback": true,
+    "rollback_executed": false
+  },
+  "live_verified_utc": "2026-11-30T13:05:37.438053+00:00",
+  "pin_discrepancy": "Configuredapprovedpinb913; actualGitb191; fourdocumentationchangesonly, all99runtimefiles/build/SQLidentical. Originalexpectedb913assertFAILretained. Causeunresolved; docsbranchseparate.",
+  "SRE_actual": "ACCEPT_SCOPED_WITH_OPEN_SOURCE_PIN_DISCREPANCY"
 }
