@@ -10,7 +10,7 @@ from .tampilan_tanggal import tanggal_tampil
 router=APIRouter();BASE=domain.BASE;SETTINGS=domain.SETTINGS
 
 
-async def browser_form(request:Request):return await _browser_form(request,192)
+async def browser_form(request:Request):return await _browser_form(request,256)
 
 
 def session_for(request):
@@ -52,6 +52,13 @@ def initial(active,request):
         gudang='',tanggal=tanggal_tampil(domain.today()),produk='',revisi_formula='',jumlah_hasil='',satuan_hasil='',referensi='',bahan=[],biaya=[])
 
 
+def form_writable(values):
+    if values.get('kontrak')=='konversi-multioutput30-v1':
+        from . import konversi_samping_gate
+        return gate.writable() and konversi_samping_gate.configured()
+    return gate.writable()
+
+
 def current_policy(conn):
     row=conn.execute('SELECT metode,tanggal FROM lajur.kebijakan_biaya_stok').fetchone()
     return dict(zip(('metode','tanggal'),row,strict=True)) if row else None
@@ -70,7 +77,7 @@ def listing(request:Request,page:int=1):
                 ORDER BY tanggal DESC,waktu DESC,id LIMIT 51 OFFSET %s""",((page-1)*50,)).fetchall()
             policy=current_policy(conn)
         records=''.join('<tr><td><a href="'+BASE+'/'+str(i)+'">'+text(n)+'</a><small>'+text(tanggal_tampil(d))+'</small></td><td>'+text(s['formula']['sku'])+' · '+text(s['formula']['nama'])+'<small>Formula v'+text(s['formula']['revisi'])+'</small></td><td>'+text(s['gudang']['kode'])+' · '+text(s['gudang']['nama'])+'<small>'+text(s['metode'])+'</small></td><td>'+domain.money(s['total_hasil'])+'</td></tr>' for i,n,d,s in rows[:50])
-        if not records:records='<tr><td colspan="4">Belum ada konversi. Pilih metode biaya dan formula tanpa hasil samping untuk memulai.</td></tr>'
+        if not records:records='<tr><td colspan="4">Belum ada konversi. Pilih metode biaya dan formula untuk memulai. Hasil samping memerlukan fitur alokasi aktif.</td></tr>'
         notice='' if policy else '<p class="notice">Metode biaya belum dipilih. <a href="'+SETTINGS+'">Periksa dan aktifkan di Pengaturan Metode Biaya</a> sebelum mencatat konversi.</p>'
         return '<div class="inventory stock-report"><section class="panel">'+notice+table('Riwayat Konversi Produk',('Nomor / tanggal','Hasil utama / formula','Gudang / metode','Nilai hasil'),records)+navigate(BASE,page,len(rows)>50,{})+'</section></div>'
     return web._stream_page('Konversi Produk',active,request,load,scaffold,fixed=fixed)
@@ -141,11 +148,13 @@ def preview(request:Request,ident:UUID,data=Depends(browser_form)):
     try:values=domain.form_values(data)
     except domain.Invalid as exc:raise HTTPException(422,str(exc)) from None
     active=authorize(request,values)
+    if values.get('kontrak')=='konversi-multioutput30-v1' and not form_writable(values):
+        return checked_json(request,active,dict(error='Penyimpanan hasil samping sedang dijeda. Isian tetap.'),503)
     try:
         with web._principal(active,read_snapshot=True) as conn:
             if not available(conn):raise HTTPException(503,'Dampak belum siap.')
             with conn.transaction():snapshot,fp=domain.preview(conn,ident,values)
-        return checked_json(request,active,dict(snapshot=snapshot,fingerprint=fp))
+        return checked_json(request,active,dict(snapshot=snapshot) if snapshot.get('partial') else dict(snapshot=snapshot,fingerprint=fp))
     except (domain.Invalid,psycopg.Error) as exc:
         code,error=problem(exc);return checked_json(request,active,dict(error=error),code)
 
@@ -157,6 +166,7 @@ def save(request:Request,ident:UUID,data=Depends(browser_form)):
     active=authorize(request,values);code=422;error='';uncertain=False;snapshot=None;attempted=False;recipe=None;opts={}
     try:
         if values['aksi']=='hitung':
+            if values.get('kontrak')=='konversi-multioutput30-v1' and not form_writable(values):raise HTTPException(503,'Penyimpanan hasil samping sedang dijeda. Isian tetap.')
             with web._principal(active,read_snapshot=True) as conn:
                 if not available(conn):raise HTTPException(503,'Dampak belum siap.')
                 with conn.transaction():snapshot,fp=domain.preview(conn,ident,values)
@@ -166,6 +176,9 @@ def save(request:Request,ident:UUID,data=Depends(browser_form)):
                 if not available(conn):raise HTTPException(503,'Konversi belum siap.')
                 known=domain.receipt(conn,domain.stock.uuid(values['permintaan'],'identitas permintaan'),active[0])
                 if not known and not gate.writable():raise HTTPException(503,'Penyimpanan konversi sedang dijeda. Tidak ada perubahan disimpan.')
+                if not known and values.get('kontrak')=='konversi-multioutput30-v1':
+                    from . import konversi_samping_gate
+                    if not konversi_samping_gate.configured():raise HTTPException(503,'Penyimpanan hasil samping sedang dijeda. Isian tetap.')
                 attempted=True;saved=domain.store(conn,ident,values)
             return RedirectResponse(BASE+'/'+str(saved),status_code=303)
         else:raise domain.Invalid('Tindakan tidak valid.')
@@ -185,7 +198,7 @@ def save(request:Request,ident:UUID,data=Depends(browser_form)):
                     policy=current_policy(conn)
                     if policy:recipe['metode']=policy['metode']
         except (domain.Invalid,psycopg.Error):pass
-    body=view.header()+view.editor(ident,values,opts,recipe,error=error,snap=snapshot,writable=gate.writable(),uncertain=uncertain,preserve_inputs=bool(error))
+    body=view.header()+view.editor(ident,values,opts,recipe,error=error,snap=snapshot,writable=form_writable(values),uncertain=uncertain,preserve_inputs=bool(error))
     return response_page('Periksa Konversi' if error else 'Konversi Produk',body,active,code if error else 200,request=request)
 
 

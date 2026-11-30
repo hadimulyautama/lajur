@@ -8,6 +8,7 @@ from . import saldo_awal as stock,manufaktur,produk,persediaan
 Invalid=stock.IsianTidakValid
 FIELDS=('csrf','company','permintaan','fingerprint','gudang','tanggal','produk','revisi_formula','jumlah_hasil','satuan_hasil','referensi')
 ROW_FIELDS={'bahan':('produk','satuan','jumlah'),'biaya':('akun','nilai')}
+ALL_ROW_FIELDS={**ROW_FIELDS,'samping':('produk','satuan','jumlah','nilai')}
 BASE='/manufaktur/konversi'
 SETTINGS=BASE+'/pengaturan'
 MAX_ITEMS=20
@@ -24,19 +25,23 @@ def scalar(data,name,*,default=None):
 
 
 def form_values(data):
-    allowed=set((*FIELDS,'aksi','label_produk','label_gudang'))|{prefix+'_'+key for prefix,keys in ROW_FIELDS.items() for key in keys}
+    allowed=set((*FIELDS,'aksi','label_produk','label_gudang','kontrak','dasar_alokasi'))|{prefix+'_'+key for prefix,keys in ALL_ROW_FIELDS.items() for key in keys}
     if set(data)-allowed:raise Invalid('Formulir memuat isian yang tidak dikenali.')
     result={name:scalar(data,name) for name in FIELDS}
     result['aksi']=scalar(data,'aksi',default='simpan')
+    for name in ('kontrak','dasar_alokasi'):
+        if name in data:result[name]=scalar(data,name)
+    if result.get('kontrak') not in (None,'konversi-multioutput30-v1'):raise Invalid('Kontrak formulir tidak dikenali.')
     for name in ('label_produk','label_gudang'):
         result[name]=scalar(data,name,default='')
         if len(result[name])>480:raise Invalid('Label ringkasan terlalu panjang.')
-    for prefix,keys in ROW_FIELDS.items():
+    for prefix,keys in ALL_ROW_FIELDS.items():
         cols=[data.getlist(prefix+'_'+key) for key in keys]
         if len({len(col) for col in cols})!=1 or len(cols[0])>20 or any(not isinstance(v,str) for col in cols for v in col):
             raise Invalid('Periksa baris bahan atau biaya produksi (maksimal 20 per bagian).')
         # Preserve rows verbatim for an unsuccessful form; validation handles blanks.
         result[prefix]=[dict(zip(keys,(v.strip() for v in row),strict=True)) for row in zip(*cols)]
+    if not result.get('kontrak') and (result['samping'] or result.get('dasar_alokasi')):raise Invalid('Gunakan formulir hasil samping terbaru.')
     return result
 
 
@@ -91,6 +96,9 @@ def parameters(values):
 
 
 def preview(conn,ident,values):
+    if values.get('kontrak')=='konversi-multioutput30-v1':
+        from . import konversi_samping
+        return konversi_samping.preview(conn,ident,values)
     wh,when,product,revision,reference,output,unit,ingredients,costs=parameters(values)
     return conn.execute("""WITH x AS(SELECT lajur.snapshot_konversi29(%s,%s,%s,%s,%s,%s,%s,%s,%s,%s) s)
         SELECT s,encode(sha256(convert_to(s::text,'UTF8')),'hex') FROM x""",
@@ -98,6 +106,9 @@ def preview(conn,ident,values):
 
 
 def store(conn,ident,values):
+    if values.get('kontrak')=='konversi-multioutput30-v1':
+        from . import konversi_samping
+        return konversi_samping.store(conn,ident,values)
     wh,when,product,revision,reference,output,unit,ingredients,costs=parameters(values)
     key=stock.uuid(values['permintaan'],'identitas permintaan');fingerprint=values['fingerprint']
     if not re.fullmatch(r'[0-9a-f]{64}',fingerprint):raise Invalid('Hitung dampak terbaru sebelum menyimpan.')
@@ -129,6 +140,8 @@ def store_settings(conn,ident,values):
 def choices(conn,kind,q='',page=1,selected=''):
     if len(q)>160 or not 1<=page<=100000:raise Invalid('Pencarian tidak valid.')
     if kind=='formula':
+        from . import konversi_samping_gate
+        multi=konversi_samping_gate.supported(conn)
         records=conn.execute("""SELECT p.id,p.sku,p.nama,m.revisi,m.snapshot FROM lajur.produk_manufaktur m
             JOIN lajur.produk p ON(p.perusahaan_id,p.id)=(m.perusahaan_id,m.produk_id)
             WHERE p.aktif AND (strpos(lower(p.sku),lower(%s))>0 OR strpos(lower(p.nama),lower(%s))>0)
@@ -139,7 +152,7 @@ def choices(conn,kind,q='',page=1,selected=''):
                 JOIN lajur.produk p ON(p.perusahaan_id,p.id)=(m.perusahaan_id,m.produk_id) WHERE p.id=%s""",(stock.uuid(selected,'produk manufaktur'),)).fetchall()
         chosen={str(r[0]):r for r in [*records[:40],*exact]}
         return dict(items=[dict(value=str(i),label=sku+' · '+name+' · Formula v'+str(rev),version=rev,
-            blocked=bool(s.get('hasil_samping',[]))) for i,sku,name,rev,s in chosen.values()],more=len(records)>40,page=page)
+            blocked=bool(s.get('hasil_samping',[])) and not multi) for i,sku,name,rev,s in chosen.values()],more=len(records)>40,page=page)
     if kind=='akun':return manufaktur.accounts(conn,q,page,[selected] if selected else [])
     if kind=='barang':return manufaktur.goods(conn,q,page,[selected] if selected else [])
     if kind!='gudang':raise Invalid('Jenis pilihan tidak tersedia.')
@@ -149,7 +162,7 @@ def choices(conn,kind,q='',page=1,selected=''):
 
 def options(conn,values):
     result={kind:choices(conn,kind,selected=values.get(name,'')) for kind,name in [('formula','produk'),('gudang','gudang')]}
-    selected=[stock.uuid(r['produk'],'barang') for r in values.get('bahan',[]) if r.get('produk')]
+    selected=[stock.uuid(r['produk'],'barang') for r in [*(values.get('bahan',[])),*(values.get('samping',[]))] if r.get('produk')]
     result['barang']=manufaktur.goods(conn,selected=selected)
     result['akun']=manufaktur.accounts(conn,selected=[r['akun'] for r in values.get('biaya',[]) if r.get('akun')])
     return result
@@ -161,12 +174,24 @@ def formula(conn,ident):
         JOIN lajur.produk p ON(p.perusahaan_id,p.id)=(m.perusahaan_id,m.produk_id) WHERE m.produk_id=%s""",(ident,)).fetchone()
     if not row or not row[3]:raise Invalid('Produk manufaktur aktif tidak tersedia di perusahaan ini.')
     version,snapshot,payload,_=row
-    blocked=bool(payload['formula']['hasil_samping'])
+    from . import konversi_samping_gate
+    multi=konversi_samping_gate.supported(conn)
+    blocked=bool(payload['formula']['hasil_samping']) and not multi
     raw=payload['formula']
     values=dict(produk=str(ident),revisi_formula=str(version),jumlah_hasil=raw['jumlah_hasil'],satuan_hasil=raw['satuan_hasil'],
         bahan=raw['bahan'],biaya=[])
+    if multi:
+        sides=[];seen={}
+        for side_raw,snap in zip(raw['hasil_samping'],snapshot['hasil_samping'],strict=True):
+            key=side_raw['produk']
+            if key in seen:
+                item=seen[key]
+                item['jumlah']='' if item['jumlah']=='' or snap['jumlah_dasar'] is None else format(Decimal(item['jumlah'])+Decimal(snap['jumlah_dasar']),'f')
+            else:
+                item=dict(produk=key,satuan=snap['dasar'],jumlah='' if snap['jumlah_dasar'] is None else snap['jumlah_dasar'],nilai='');seen[key]=item;sides.append(item)
+        values.update(kontrak='konversi-multioutput30-v1',dasar_alokasi='',samping=sides)
     opts=options(conn,dict(values,gudang=''))
-    return dict(version=version,snapshot=snapshot,values=values,choices={k:v['items'] for k,v in opts.items()},blocked=blocked,
+    return dict(version=version,snapshot=snapshot,values=values,multi=multi,choices={k:v['items'] for k,v in opts.items()},blocked=blocked,
         planned=[dict(akun=r['akun'],nama=r['nama'],nilai_rupiah=format(Decimal(r['nilai'])/100,'f')) for r in snapshot['biaya']],
         reason='Formula ini memiliki hasil samping. Konversi dengan alokasi hasil samping belum tersedia; gunakan formula tanpa hasil samping.' if blocked else '')
 

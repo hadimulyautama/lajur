@@ -12,4 +12,8 @@ def writable():
     return configured() and manufaktur_gate.enabled()
 def installed(conn):return conn.execute(FOOTPRINT).fetchone()==(True,)
 def digest(conn):return conn.execute(CATALOG).fetchone()[0]
-def ready(conn):return EXPECTED!='0'*64 and conn.execute(ROLES).fetchone()==(True,) and digest(conn)==EXPECTED
+def ready(conn):
+    from . import konversi_samping_gate
+    if konversi_samping_gate.installed(conn):return konversi_samping_gate.ready(conn)
+    if konversi_samping_gate.configured():return False
+    return EXPECTED!='0'*64 and conn.execute(ROLES).fetchone()==(True,) and digest(conn)==EXPECTED
