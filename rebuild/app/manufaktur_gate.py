@@ -12,4 +12,7 @@ def enabled():
     return configured() and produk.enabled()
 def installed(conn):return conn.execute(FOOTPRINT).fetchone()==(True,)
 def digest(conn):return conn.execute(CATALOG).fetchone()[0]
-def ready(conn):return conn.execute(ROLES).fetchone()==(True,) and EXPECTED!='0'*64 and digest(conn)==EXPECTED
+def ready(conn):
+    from . import konversi_gate
+    if konversi_gate.installed(conn):return konversi_gate.ready(conn)
+    return conn.execute(ROLES).fetchone()==(True,) and EXPECTED!='0'*64 and digest(conn)==EXPECTED

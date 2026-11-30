@@ -63,6 +63,13 @@ def mode_label(s):
     return 'Seluruh saldo'
 
 
+def cost_rule_label(snapshot):
+    return {'FIFO_SUMBER_ASAL_REMAINING_HALF_UP_SEN_1':'FIFO · sumber finansial asal',
+            'AVERAGE_GUDANG_REMAINING_HALF_UP_SEN_1':'Rata-rata bergerak · barang–gudang',
+            'PROPORSI_SALDO_HALF_UP_SEN_1':'Proporsi saldo gudang',
+            'INVERSE_NILAI_ASLI':'Nilai dan alokasi asli yang dibalik'}.get(snapshot.get('aturan_alokasi'),'Sesuai dokumen asal')
+
+
 def impact(s=None,deleting=False):
     if not s:return '<p>Lengkapi pilihan dan jumlah untuk menghitung dampak.</p>'
     correcting=s.get('tindakan')=='koreksi'
@@ -79,7 +86,7 @@ def impact(s=None,deleting=False):
         b=before[index];q,v=after[index]
         rows+='<section><h3>'+label+' · '+text(g['kode'])+' · '+text(g['nama'])+'</h3><p>'+('Saldo aktual → setelah koreksi' if correcting else 'Awal → '+('sisa' if index==0 and not deleting else 'sesudah'))+'</p><p>Jumlah: '+text(domain.text_number(b['jumlah']))+' → '+text(domain.text_number(q))+' '+unit+'</p><p>Nilai: '+domain.money(b['nilai'])+' → '+domain.money(v)+'</p></section>'
     zero='<p>Nilai tercatat yang ikut Rp0; jumlah tetap berpindah.</p>' if Decimal(r['nilai'])==0 else ''
-    return ('<h2>'+title+'</h2>'+summary+zero+'<div class="transfer-balances">'+rows+'</div><p>Total barang ini di seluruh gudang perusahaan tetap: '+text(domain.text_number(r['total_perusahaan']['jumlah']))+' '+unit+' / '+domain.money(r['total_perusahaan']['nilai'])+'</p><p>Akun aset: '+text(r['produk']['akun_persediaan'])+' · '+text(r['produk']['nama_aset'])+'</p><p>Tidak membuat jurnal baru atau HPP.</p>')
+    return ('<h2>'+title+'</h2>'+summary+'<p>Dasar biaya: '+text(cost_rule_label(r))+'.</p>'+zero+'<div class="transfer-balances">'+rows+'</div><p>Total barang ini di seluruh gudang perusahaan tetap: '+text(domain.text_number(r['total_perusahaan']['jumlah']))+' '+unit+' / '+domain.money(r['total_perusahaan']['nilai'])+'</p><p>Akun aset: '+text(r['produk']['akun_persediaan'])+' · '+text(r['produk']['nama_aset'])+'</p><p>Tidak membuat jurnal baru atau HPP.</p>')
 
 
 def editor(ident,values,options=None,original=None,*,loading=False,error='',snap=None,uncertain=False,correction=False,hint=None):
@@ -113,7 +120,7 @@ def editor(ident,values,options=None,original=None,*,loading=False,error='',snap
     enabled=gate.writable() and bool(values.get('fingerprint')) and not(loading or uncertain)
     cancel=BASE+'/'+str(values['sumber']) if correction else BASE+'/'+str(values['asal']) if deleting else BASE
     action=BASE+'/koreksi/'+str(ident) if correction else BASE+'/'+str(ident)
-    intro='Perbaiki jumlah atau referensi. Dampak pembalik dan pengganti tampil sebelum satu Simpan.' if correction else 'Seluruh saldo barang di gudang asal akan dipindahkan. Jumlah dan nilai dihitung otomatis.' if not modern and not deleting else 'Pilih Seluruh saldo atau Sebagian. Nilai mengikuti proporsi saldo sumber saat ini, dibulatkan ke sen; pengosongan terakhir membawa sisa nilai.' if not deleting else ''
+    intro='Perbaiki jumlah atau referensi. Dampak pembalik dan pengganti tampil sebelum satu Simpan.' if correction else 'Seluruh saldo barang di gudang asal akan dipindahkan. Jumlah dan nilai dihitung otomatis.' if not modern and not deleting else 'Pilih Seluruh saldo atau Sebagian. Nilai dihitung otomatis dari dasar biaya gudang asal. Periksa metode dan dampak sebelum Simpan; pengosongan terakhir membawa sisa nilai.' if not deleting else ''
     return (STYLE+'<div class="inventory stock-form">'+error_html+'<p>'+intro+'</p>'+('' if gate.writable() else '<p class="notice">Penyimpanan transfer sedang dijeda. Riwayat dan Kartu Stok tetap tersedia.</p>')
       +'<form method="post" action="'+action+'" data-loading="'+('1' if loading else '0')+'" data-uncertain="'+('1' if uncertain else '0')+'" data-deleting="'+('1' if deleting else '0')+'" data-correcting="'+('1' if correction else '0')+'" data-protocol="'+('25' if modern else '24')+'" data-writable="'+('1' if gate.writable() else '0')+'">'+ids
       +'<script type="application/json" data-choices>'+json_data(choices)+'</script><fieldset'+(' disabled' if loading or uncertain else '')+'>'+fields+'<section class="impact" data-impact aria-live="polite">'+impact(snap,deleting)+'</section>'
