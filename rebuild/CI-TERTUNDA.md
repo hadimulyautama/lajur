@@ -1,5 +1,21 @@
 # CI penuh tertunda — Lajur
 
+## Kandidat indeks Buku Besar0032 — lokal, belum rilis
+
+Checkpoint kode `395c6bbdb54aed6eb35e99e25eecc9d58f71bd01`, induk installer yang diuji `6630e61`; branch `fitur/performa-buku-besar-nov30`. Belum dipush atau dibuatPR; Beta tetap rilis37/schema31. Perubahan aplikasi99 berkas, build, dependency dan workflow terhadapb191 kosong. Kandidat menambah satu indeks nonunique/marker0032, installer atomik, guard, sumber operator yang direview dan bukti audit.
+
+| Cakupan | Bukti dan status |
+|---|---|
+| Lokal terarah exact395 |14unit/2berkas PASS: selector9+guardindeks5;4berkasPython syntaxPASS. Tidak menjalankan PostgreSQL/browser/CI penuh melalui selector tersebut. |
+| Integrasi independen |Installer resmi32:14kasus/restore/browserHP–desktop/kompensasi append-only privat lulus; sertifikat836ac5ed. SQLdb400/coreguard5s/30s/Unix18.7/checksum dan pinBASE0fe. |
+| Operator V2 |Sertifikatdb7f52a9 dan SRE terlingkup: maincore58fd/mainc7ab lulus sekali backup/restore/schema32/unfreeze; rescue tidak menulis. Lima runtimeV1 tidak diklaim dijalankan ulangV2; F03V1 terkualifikasi dan F05V1 berhenti sebelum injeksi tetap disimpan. LocaleC/versionless hanya mockbranch, actualen_USfull7restore cocok. |
+| Performa |Native100k/1juta, matchedstats SQL/browser, writer/WAL/lock/oracle lulus sesuai lingkup. HTTPtail tidak selalu membaik. Lab awal2CPU/1GiB bukanBeta0,5CPU/500MB; pembandingan anggaranDBselaras masihtertunda. |
+| Remote dan penuh |**Belum ada CI remote kandidat; CI penuhNOTRUN** tanpa perintah perrun. Docs8c67db1 terpisah sudahdipushPR38; no workflowrunexactSHAteramati. Tidak menghapus utang rilis lama, khususnyaPR18. |
+| Gerbang rilis |Manfaat/resource-aligned benchmark, finalremotehead/targetedCIexact, freshBeta/patchscope, cadangan sumber31 sebelum0032 dan gerbangplatform masihtertunda. Operator testedpadafixture, bukan backupBeta aktual. Tidak adaDDL/index32 atau deployoptimasi padaBeta. |
+| Keterbatasan |Operator samecluster, targetENVdisimulasikan, amd64emulated/Python3.11.2; bukanPITR/lostvolume/SLO/powerloss. PostCOMMIT/SSHambiguity wajibreadbacktanparetry. SatuEOFblank pada sumbercore disimpan agar byteidentikQA58fd; optionaldiffcheckexit2 dicatat, bukan diklaimPASS; tidak mengubah aturanlint/tes. |
+
+Bukti dan antrean modul berikut: [PERFORMA-MODUL.md](PERFORMA-MODUL.md), [bukti-performa-buku-besar.json](bukti-performa-buku-besar.json). Rilis kandidat menunggu gerbang tersebut; tidak ada izin atau dispatchCI penuh dari dokumen ini.
+
 ## Rilis PR37 — Simulasi Keuntungan aktif, selisih pin tetap dicatat
 
 Deployment `652d5200-6a6e-42a9-8f63-a442e99ad610` SUCCESS di Beta accounting pada 30 November 2026. **SHA runtime aktual `b191de5b436834ac927c5704a94a7f04a39f6001`**; aplikasi yang disetujui dan pin konfigurasi tetap `b91370d372fd20c046140cde44d7a483960e74db`.
