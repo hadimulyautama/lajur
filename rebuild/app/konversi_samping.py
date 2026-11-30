@@ -37,7 +37,8 @@ def preview(conn,ident,values):
         sides,basis=output_parameters(values)
         # A failed full preview must roll back its savepoint before the read-only cost quote.
         with conn.transaction():
-            row=conn.execute("WITH x AS(SELECT lajur.snapshot_konversi30(%s,%s,%s,%s,%s,%s,%s,%s,%s,%s,%s,%s) s) SELECT s,encode(sha256(convert_to(s::text,'UTF8')),'hex') FROM x",args+(Jsonb(sides),basis)).fetchone()
+            # The snapshot and its fingerprint share one read-only evaluation.
+            row=conn.execute("WITH x AS MATERIALIZED (SELECT lajur.snapshot_konversi30(%s,%s,%s,%s,%s,%s,%s,%s,%s,%s,%s,%s) s) SELECT s,encode(sha256(convert_to(s::text,'UTF8')),'hex') FROM x",args+(Jsonb(sides),basis)).fetchone()
         return row
     except (AllocationInvalid,psycopg.errors.InvalidParameterValue) as exc:
         message=str(exc) if isinstance(exc,AllocationInvalid) else exc.diag.message_primary or 'Periksa alokasi hasil.'
