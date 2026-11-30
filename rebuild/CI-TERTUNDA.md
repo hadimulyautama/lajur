@@ -1,5 +1,21 @@
 # CI penuh tertunda — Lajur
 
+## Kandidat PR37 — Simulasi Keuntungan, siap QA dan belum tayang
+
+30 November 2026: aplikasi kandidat `b91370d372fd20c046140cde44d7a483960e74db` sudah dipush pada [PR37](https://github.com/hadimulyautama/lajur/pull/37), draft/open. **Belum deploy** pada readback terakhir; Beta masihf01/42705. Patch resmi06f0e01c hanya dua field sumber web, kartu persetujuan sudah diterbitkan tetapi receipt belum terkonfirmasi. Exec runtime berganti saat menunggu; jangan mengulang kartu/apply melalui jalur lain tanpa memeriksa hasil asli.
+
+| Cakupan | Hasil dan batas |
+|---|---|
+| Targeted exact |167tes/13berkas lokal dan [run46392913321](https://github.com/hadimulyautama/lajur/actions/runs/46392913321) SUCCESS exactb913, attempt1. Workflow430403605 pull_request; log counts diverifikasi. |
+| CI penuh | **NOT RUN**. Legacy428957709 disabled_manually; full.yml hanya workflow_dispatch. Seluruh utang lama termasukPR18 tetap. |
+| QA independen |28kelompok biasa+2transport+1COMPONENT, 19oracle Node terpisah; finance13oracle independen dengan literal CALCULATOR identik. UI/UX1366/390, AppSec/SRE sumber diterima terlingkup. |
+| Tanpa mutasi |SimulatorA/B0network dan seluruh84tabel/3sequence/metadataACL identik; FormData/fingerprint/Simpan tetap. Harga kosong berbeda dari0, rugi/margin, biaya jual dan impas terpisah dari alokasi persediaan. |
+| Entry |Satu Konversi native303 dengan Simunknown; RAW37kg/Rp491rb,MAIN4kg/Rp45rb,SIDE1kg/Rp10rb, biaya55rb; jurnalnetDr1400/Cr1300Rp10rb, satu audit, perusahaanB/cutoff utuh. POST1/retry0, bukan uji replay. |
+| Kegagalan dipertahankan |A183labelganda scaffold diperbaikib913 dan regresi aktual lulus. HeldSaveharnesscancel sebelumforward, absent/fullsnapshot0write terbukti sebelum satuPOSTfresh. Oracle auditsequence dan biaya FIFO setelah konsumsi dikoreksi sesuai SQL/canonical, bukan Save diulang. |
+| Batas |COMPONENTpageshow sintetis dengan submit dicegah lulus; BFCache asli/Safari/HPfisik/hostedPOST belum diuji. Sourcearchive freshrestore84/3/RLS lulus; arsip akhir belum direstore ulang. Lab sendiri diarsipkan dan dihentikan. |
+
+Bukti: [bukti-simulasi-keuntungan.json](bukti-simulasi-keuntungan.json).99berkas/hash95155aba…75b77; schema0031/writer/SQL/flag tetap. Rollback appf01 di schema31. Fullquote wajib; skenario sementara, belum lot/PadiFlow. Commit dokumentasi berikut terpisah dari SHA aplikasi yang distage.
+
 ## Rilis PR36 — performa pratinjau Konversi, tanpa migrasi
 
 30 November 2026: [PR36](https://github.com/hadimulyautama/lajur/pull/36) aktif pada aplikasi `f01e9ff11c23e15d31d4cd2aa33c338248dc542d`, Railway `42705fd1-7767-473e-b274-26867defe65a` SUCCESS. Schema0031 tetap; 98berkas/hash `790317a0…b90c46`, 23flag sama. Commit dokumentasi berikutnya terpisah dari SHA aplikasi Railway.
