@@ -13,6 +13,9 @@ def writable():
 def installed(conn):return conn.execute(FOOTPRINT).fetchone()==(True,)
 def digest(conn):return conn.execute(CATALOG).fetchone()[0]
 def ready(conn):
+    from . import penjualan_barang_gate
+    if penjualan_barang_gate.installed(conn):return penjualan_barang_gate.ready(conn)
+    if penjualan_barang_gate.configured():return False
     from . import konversi_samping_gate
     if konversi_samping_gate.installed(conn):return konversi_samping_gate.ready(conn)
     if konversi_samping_gate.configured():return False
