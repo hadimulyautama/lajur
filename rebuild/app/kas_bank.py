@@ -24,11 +24,13 @@ WHERE EXISTS (SELECT 1 FROM lajur.baris_jurnal t WHERE t.akun=r.kode)
        SELECT 1 FROM lajur.rekening sub WHERE sub.induk_kode=r.kode AND sub.aktif))
 GROUP BY r.kode,r.nama,r.aktif ORDER BY r.kode
 """
+# Filter the cash-code set on journal lines so PostgreSQL can use the existing
+# company/account index when selective. UNION keeps codes unique; each cash line
+# remains a separate row in the date-ordered result.
 MUTASI = KELOMPOK + """
 SELECT j.id,j.tanggal,j.keterangan,b.akun,b.debit,b.kredit
 FROM lajur.jurnal j JOIN lajur.baris_jurnal b
-  ON (b.perusahaan_id,b.jurnal_id)=(j.perusahaan_id,j.id)
-JOIN kas k ON k.kode=b.akun
+  ON (b.perusahaan_id,b.jurnal_id)=(j.perusahaan_id,j.id) AND b.akun = ANY(ARRAY(SELECT kode FROM kas))
 ORDER BY j.tanggal DESC,j.diposting_pada DESC,j.id,b.urutan LIMIT 100
 """
 PILIHAN = KELOMPOK + """
