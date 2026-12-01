@@ -2,7 +2,7 @@
 
 Checkpoint 1 Desember 2026 WIB, melanjutkan audit 30 November. Dokumen ini mengukur implementasi yang tersedia; peta fitur Kledo tetap memakai [REGISTRI-FITUR.md](REGISTRI-FITUR.md).
 
-Baseline aktif: rilis #37, SHA runtime `b191de5b436834ac927c5704a94a7f04a39f6001`, PostgreSQL 18.7, schema 0031. Seluruh 99 berkas aplikasi identik dengan kandidat yang disetujui, `b91370d`. Selisih pin konfigurasi dan SHA runtime dicatat pada [bukti rilis](bukti-simulasi-keuntungan.json); penyebabnya belum diketahui. Branch sumber aplikasi dibekukan dan dokumentasi dipisah. Audit ini belum memasang indeks, pool, cache atau read model pada Beta.
+Baseline aktif: **rilis #39**, SHA runtime exact `99da2be492ce6346703b8073ba05810ce1e9bc04`, deployment `0bf71c52-5359-49f6-a678-16ca52b3c7bb`, PostgreSQL 18.7, schema **0032**. Indeks Buku Besar sudah aktif; seluruh 99 berkas aplikasi tetap identik dengan #37. Source branch dibekukan, catatan rilis ini memakai branch dokumentasi terpisah. Belum ada pool, cache atau read model baru. Selisih pin rilis #37 tetap menjadi riwayat terbuka pada [bukti lama](bukti-simulasi-keuntungan.json); #39 memenuhi exact SHA. Bagian checkpoint di bawah merekam kondisi pada saat masing-masing pengukuran.
 
 ## Matriks cakupan
 
@@ -10,7 +10,7 @@ Gunakan status **tayang**, **tidak perlu perubahan pada lingkup yang dibuktikan*
 
 | Modul atau alur | Entry dan perilaku yang ditemukan | Status bukti aktual | Langkah berikutnya |
 |---|---|---|---|
-| Buku Besar |`GET /buku-besar`, `web.py:505–517`; agregasi seluruh baris jurnal yang terlihat oleh RLS perusahaan. | Kandidat/lab, belum tayang. Installer32/browser/restore/kompensasi privat serta operatorV3 lengkap lulus. SQL dan browser dengan anggaran DB selaras selesai; data bisnis pascauji tetap sama. | Final targeted exact dan gerbang rilis, cadangan sumber Beta aktual/migrasi32/verifikasi. Delapan koneksi, tail dan laporan formal tetap terbuka. |
+| Buku Besar |`GET /buku-besar`, `web.py:505–517`; agregasi seluruh baris jurnal yang terlihat oleh RLS perusahaan. | **Indeks32 tayang #39**. QA native1m, backup/restore aktual Beta, migrasi dan postproof/HTTPS lulus; data/ACL/sequence tetap. Benchmark bukan SLO Railway; UI staf hosted belum diuji. | Delapan koneksi TLS/10SQL per GET, tail HTTP/UI, biaya tulis pada anggaran baru dan laporan formal tetap terbuka. Kas & Bank menjadi alur saldo berikut, memakai rencana existing. |
 | Saldo akun |Ringkasan Buku Besar dan `/kas-bank`; `/akun` menampilkan katalog akun. | Kontrak source direview akuntansi dan arsitektur independen; runtime/skala belum diukur. Perkiraan statis8 koneksi/13 SELECT belum menjadi hasil runtime. | Oracle pohon1100/leaf kosong/nonaktif, snapshot saldo+100 mutasi, lalu SQL/API/UI pada histori terkait/tidak terkait. |
 | Neraca saldo |Rute laporan formal tidak ditemukan dalam 99 berkas aplikasi yang ditinjau. | Tertahan karena belum ada entry laporan formal untuk diukur; bukan kegagalan latensi. | Cocokkan cakupan registri; ringkasan debit/kredit Buku Besar tidak disebut laporan neraca saldo formal. |
 | Neraca |Rute laporan formal tidak ditemukan pada sumber yang ditinjau. | Belum tersedia/terverifikasi; belum ada kelulusan performa. | Tetapkan kontrak melalui peta existing dan jurnal kanonis ketika implementasi tersedia. |
@@ -42,7 +42,7 @@ UI saat ini menampilkan debit/kredit bruto sepanjang histori dalam sen. Halaman 
 
 Call tree `_session → _stream_page → session recheck → loader/_principal → principal recheck → session recheck` memberi **delapan koneksi TLS baru dan sepuluh SQL aplikasi** untuk satu GET penuh, dikonfirmasi pada profiling terpisah micro, 100 ribu dan 1 juta. Enam koneksi untuk identitas dan dua untuk role tenant; hitungan SQL tidak memasukkan perintah protokol BEGIN/COMMIT implisit. Hipotesis awal 7/8 dikoreksi setelah `_page()` ditemukan membuka satu koneksi identitas dan dua SQL sebelum kerangka. `db.py` belum memakai pool; middleware Host/env pada path ini tidak menambah SQL. Kerangka ditulis sebelum loader, sehingga klik → kerangka dan klik → data lengkap perlu diukur terpisah. Pengecekan otoritas dan perusahaan pada akhir request tetap dipertahankan.
 
-Hipotesis awal indeks: `(perusahaan_id, akun) INCLUDE (debit, kredit)`. Pada awal audit belum ada migrasi; hasil kandidat32 dan gerbang aktual dicatat pada penutupan di bawah. Beta tetap belum dipasangi indeks ini. Ukur role/RLS exact, tenant besar/kecil, visibility map, data baru ditulis, autovacuum, rencana SQL, buffer, latensi, ruang dan biaya tulis. Petunjuk lama 600 ribu baris/20 tenant dengan RLS sederhana tidak menjadi bukti aplikasi ini.
+Hipotesis awal indeks: `(perusahaan_id, akun) INCLUDE (debit, kredit)`. Pada awal audit belum ada migrasi; hasil kandidat32 dan gerbang aktual dicatat pada penutupan di bawah. Saat baseline indeks belum dipasang; rilis #39 di bagian penutupan mencatat pemasangan aktual. Ukur role/RLS exact, tenant besar/kecil, visibility map, data baru ditulis, autovacuum, rencana SQL, buffer, latensi, ruang dan biaya tulis. Petunjuk lama 600 ribu baris/20 tenant dengan RLS sederhana tidak menjadi bukti aplikasi ini.
 
 Cache, view, materialized view, summary, pool dan worker belum dipilih. Pilihan harus mengikuti biaya terukur dan dapat direkonsiliasi/dibangun ulang. Pertahankan satu PostgreSQL existing dan operasi langsung yang atomik/konsisten.
 
@@ -288,3 +288,28 @@ Sertifikat independen `2c01b94fb409acc25ecd28def2ae227e1160c367c41790efeb488873a
 Sumber V3 yang diuji disimpan identik di `tools/maintenance/` dan SRE menerima gerbang fungsi secara terlingkup setelah memverifikasi seluruh receipt/segel. Ketiga container audit berhenti bersih; source32, backup, salinan restore, volume/TLS/kode dan bukti tetap disimpan. CleanupV3 `04ccbc211e5834e5c3db534026e600b709ec3a0bc89de246ebe849a68b876b9e`, ExitCode0/OOMfalse; tidak ada forcekill, prune atau reset.
 
 Konfigurasi operasi lab tidak dipakai pada Beta. Tahap rilis wajib membekukan SHA final, tes terarah exact, memeriksa target/namespace aktual dan persetujuan platform, lalu memakai nonce/segel produksi baru untuk cadangan sumber31 aktual→restore→32→unfreeze→verifikasi. Error pascaCOMMIT atau SSH ambigu harus direadback, bukan diretry. Belum ada push kandidat, DDL atau backup baru di Beta. CI penuhNOTRUN. Delapan koneksi per GET dan tail tetap menjadi irisan audit selanjutnya; modul lain tetap pada status matriks di atas.
+
+
+## Penutupan rilis #39 — 1 Desember 2026
+
+Kandidat exact `99da2be492ce6346703b8073ba05810ce1e9bc04` dipush dan tetap dibekukan. CI terarah [46488742955](https://github.com/hadimulyautama/lajur/actions/runs/46488742955) SUCCESS attempt1 pada SHA tersebut, tidak diulang. Empat belas unit terpilih serta syntax lima berkas lulus; **CI penuh tidak dijalankan**, tidak dinyatakan lulus. Patch resmi86af0428 mengubah tepat dua field sumber web, diterapkan setelah kartu persetujuan resmi. Runtime aktual memenuhi exact SHA, fingerprint99berkas95155aba dan23flag; versi lama REMOVED. Deployment web0bf71c52 SUCCESS, DB9562ed18 tetap. Tidak ada patch/pending tersisa.
+
+### Bukti kapasitas yang ditutup tanpa menghapus kegagalan
+
+Fixture native tersimpan tidak dibuat ulang. Source31 berisi1.001.847 baris jurnal/20.843header; satu protokol V3 lengkap selesai74,478detik pada0,5CPU/500MB dalam budget kooperatif90. Actual dump/restore, perbandingan penuh, migrasi32, unfreeze dan tiga LOGIN reader31 sesudah32 lulus. Sertifikat `36b22cbbefbf1a6505357833864251fe84255d763e9af7992eee2ea31364d8e9`; graceful stop Exit0/OOMfalse dengan volume/bukti tetap, retensi `0136aef93bb21292337d4e3787a79c96bb586b03a2639c9e7f614d56c5a64496`. Memori sampel mendekati500MB; nativeARM/Python3.12 bukan kesetaraan x64/Python3.11 Beta, p95, atau jaminan kapasitas populasi.
+
+Kasus amd64 emulasi1.001.847baris tetap **FAIL kapasitas**: budget90 habis pada snapshot pertama sebelum pg_dump, keluar1 dalam96,1105detik termasuk cleanup. Tidak ada dump/restore-create/migration-intent; sumber31/84tabel/3sequence/ACL tetap dan UNFROZEN, sertifikat `bd9b8386e70bc7aa94ee4397ecd23123f2e614a42ca78ad5fbe2e40c89a2faab`. Tidak diulang, tidak menaikkan budget, dan tidak menyimpulkan sebab dari perbedaan emulasi saja.
+
+Raw mobile390 dipulihkan offline:272 orderedDOM direhash dan cocok oracle. TenantB n30/arm **p95 915,3→455,3ms**, sedangkan maksimum1175,5→1721,6ms; p99 pada n30 sama dengan maksimum. Outlier indexed1721,6 berpasangan dengan control590,1ms; maksimumcontrol1175,5 berasal dari pasangan berbeda. Sertifikat04eb0b17 dan detail921c64f0 tetap menyimpan regresi. Penyebab belum terbukti karena LIGHT tidak mencatat nestedSQL/lock/pool/Server-Timing. Tidak ada rerun browser atau pencampuran p95 dengan maksimum.
+
+### Penerapan Beta aktual
+
+Preflight baca-saja memastikan target/schema31/checksum28/core/BASE,84tabel/3sequence, dua prinsipal sah, namespace baru, locale cocok dan tidak ada override/client/prepared. DB15.177.407B, ruang bebas4.517.150.720B. Observasi provider61sampel satu jam: limit0,5CPU/499.998.720B, memori maksimum197.505.024B; bukan true peak selama migrasi.
+
+Satu bootstrap produksi selesai rc0 dalam **7,793detik termasuk transport**: pembekuan/dump internal/restore aktual ke salinan terisolasi/fullcompare/migrasi32/unfreeze. Arsip1.978.103B SHA `71012de9a6bd57e267afa544b3f0655e1c55127eb1f3408af4eb552ca5f41dd3` tetap di volume DB. Restore cocok sebelum migrasi, kemudian ALLOW_CONNECTIONS=false dan ketiga role aplikasi tidak memiliki CONNECT. Ini same-cluster restore, bukan PITR atau perlindungan kehilangan volume.
+
+Postproof membaca snapshot penuh internal dan membuktikan83tabel selain registry,3sequence,ACL/locale sama;28marker lama tetap dan marker32 ditambah, tepat5metadata indeks bertambah, tidak ada metadata hilang. Indeks siap, reader31 siap secara metadata sebagai operator, freeze dilepas/mutex0/prepared0. Indeks Beta16.384B pada dataset kecil saat rilis; bukan estimasi ukuran pada1juta. Tidak ada POST bisnis atau perubahan baris bisnis oleh operator; cadangan/data tidak diekspor.
+
+SRE independen memberi ACCEPT_SCOPED_RELEASE39_CLOSURE setelah memeriksa sumber verifier, segel dan receipt. Tujuh GET HTTPS cookie-free lulus: health/login200, Buku Besar/Akun/KasBank/Draf/detailJurnal signed-out401/no-store. Kesalahan instrumen awal mengharapkan401 pada GET/jurnal dipertahankan; source hanya menyediakan/jurnal/{id}, sehingga404 tersebut bukan regresi. **UI staf setelah login belum diuji pada hosted**, dan GET ini bukan benchmark Railway.
+
+Rollback aplikasi reader31 kompatibel dengan32 (app subtree sama); indeks hanya dihapus melalui kompensasi bernomor sah berikutnya, tidak menulis ulang marker32. Uji kompensasi privat sebelumnya mempertahankan histori dan rollback atomic; tidak ada0033 produksi yang diterbitkan. Jangan restore backup menimpa penulisan bisnis baru. Koneksi/tail Buku Besar, saldo Kas & Bank dan modul lain pada matriks tetap pekerjaan audit; rilis indeks ini tidak menutup semuanya.
