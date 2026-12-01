@@ -1,10 +1,10 @@
 # CI penuh tertunda — Lajur
 
-## Kandidat performa mutasi Kas & Bank — belum dirilis
+## Kandidat performa mutasi Kas & Bank107 — belum dirilis
 
-Sumber aplikasi berubah satu kueri, dengan digest99berkas `2c8688d5bd1118edf7df265cb32ff69551ad62f0dfcdfe787af2af54425eea3c`; SQL kandidat `2f3e8d0c97726deba8b4f91c31520b68e6ca43b50744781f37d8ffe69e69cc2c`. Enam tes lokal KasBank lulus. Eksperimen SQL sintetis berpasangan132baca lulus oracle dan SRE; postproof mempertahankan84tabel/statistik. Ini bukan kelulusan HTTP, skala kas besar atau CI exact kandidat.
+Exact `107fad242cdde92d9c41ac57a70fd27368c09e0e`, app99digest2c8688…/schema32. Enam unit KasBank presentasi/flag sudah lulus, SQL kandidat2f3e byte-identik route. Kas100k/1m,10cutoff+6foreign per tahap,132baca berpasangan per corpus serta LIGHT272GET/DETAILED24GET dan retensi lengkap lulus dengan review independen. Mean/dekomposisi terpisah dari p95; target200ms untuktenantA belum tercapai. Bukti benchmark bukan kelulusan CI penuh atau SLO Railway.
 
-Tertunda: kas aktual100k/1m, batas100baris/Hapus/tanggal/isolasi, HTTP HP–desktop dan pemeriksaan CI terarah exact yang relevan. CI penuh tetap **NOT RUN**, tanpa permintaan menjalankannya. Belum push/deploy. Tidak ada migrasi; rollback aplikasi menuju sumber99/schema32 harus dipertahankan bila kandidat lolos. [Matriks dan bukti](PERFORMA-MODUL.md).
+Tertunda: QA fungsional dokumen baru SimpanRp100→Ubah/Batal→UbahRp150→Hapus serta snapshotRR saatCREATE; pemeriksaan CI terarah exact dan gerbang Beta. Master/period sudah preflight baca-saja, CRUD belum berjalan. Kandidat belum dipush/deploy; fullCI **NOTRUN** tanpa perintah per-run. Workflow tidak diubah, tidak ada skip/bypass atau kelulusan pin lama yang dipakai untuk sourcebaru. Tidak ada migrasi; rollback source99/schema32 kompatibel. Rincian dan keterbatasan pada [matriks](PERFORMA-MODUL.md) serta [bukti](bukti-performa-kas-bank.json). Bagian baseline berikut adalah riwayat pada tahapnya.
 
 ## Audit Kas & Bank — baseline awal, source aplikasi tetap99
 
