@@ -1,6 +1,6 @@
 {
   "status": "NATIVE_SQL_LIGHT_DETAILED_RETENTION_PASS_FUNCTIONAL_AND_EXACT_TARGETED_PENDING",
-  "updated_utc": "2026-12-01T18:50:17.636922+00:00",
+  "updated_utc": "2026-12-01T19:38:13.555351+00:00",
   "application_commit": "107fad242cdde92d9c41ac57a70fd27368c09e0e",
   "app99digest": "2c8688d5bd1118edf7df265cb32ff69551ad62f0dfcdfe787af2af54425eea3c",
   "schema": 32,
@@ -2161,7 +2161,7 @@
       }
     },
     "functional": {
-      "status": "NOT_RUN_PREP_GATES_AND_REVIEW_PENDING",
+      "status": "CREATE_RR_NATIVE_PASS;BROWSER_CLOSED_GATE_TIMEOUT;CANCEL_EDIT_DELETE_NOT_RUN",
       "planned": "one_new_QA_A_BiayaRp100;UbahBatal;UbahRp150;Hapus_latest;native_RR_overlap_withCREATE",
       "master_period": {
         "path": "/private/tmp/lajur-kas-bank-pg-302rx4ny/FUNCTIONAL-MASTER-PRECHECK-RECEIPTS/MASTER-PERIOD-PROOF.json",
@@ -2174,7 +2174,39 @@
         134680000,
         134695000
       ],
-      "expected_B_minor": 35850000
+      "expected_B_minor": 35850000,
+      "case": {
+        "document_id": "762aa8d1-4cb6-472b-98e4-103d8ec15c7b",
+        "number": "QA-K40-RR-B7D3EFF1EB15",
+        "known_CREATE303_sha256": "1a88f44b0e45c02db7ccfc16f3fdd3d82f9136df2c10a326ee13da5470f5cdb3",
+        "business_POSTs": 1,
+        "EDIT": 0,
+        "DELETE": 0,
+        "amount_minor": 10000,
+        "NO_CREATE_REPLAY": true
+      },
+      "RR": {
+        "proof": "3aa6e3de526d865aa3be1887e03c4df0fe12ff73ade196f09f5a4817ca10d402",
+        "scope": "one held RR reader across one public UI CREATE commit; not two writers"
+      },
+      "AFTER_CREATE": {
+        "path": "/private/tmp/lajur-kas-bank-pg-302rx4ny/POSTCRUD-AFTER_CREATE-fbb484f074e8-RECEIPTS/POSTCRUD-READPROOF.json",
+        "sha256": "7a77d03c26ae0ac09a327b4f9dd9e075742ab2f7f9396f8d2964b5a5b4748fe8",
+        "full_sha256": "b9f101f24bc8eddc4ea080104af8211612b659a478df757ce407fe32ef17af75",
+        "sessions": 344,
+        "global_old_GL_retained_excluding_exact_newJ0": true,
+        "new_journals": 1,
+        "new_lines": 2,
+        "not_all84_unchanged_across_CREATE": true,
+        "SRE_review": "ACCEPT_AFTER_CREATE_NATIVE_SCOPED"
+      },
+      "closure": {
+        "path": "/private/tmp/lajur-cash-functional-v5-h9ge7n90/runs/b7d3eff1eb15/ROOT-KNOWN-CREATE-CLOSURE.json",
+        "sha256": "d852e7e8c196c7d2b5d4f18395a934ec443ff459f0e549b142fdcc7e508b8444",
+        "known_PIDs_absent": true,
+        "timeout": "AFTER_CREATE gate not released by Root within180sec",
+        "new_resume_mode": "SOURCE_REVIEW_PENDING;CREATE_DISABLED;same_document_only"
+      }
     },
     "remaining": [
       "functional_Hapus_positive_and_same_RR_concurrent_public_CREATE",
