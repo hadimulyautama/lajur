@@ -1,12 +1,12 @@
 {
-  "status": "INITIAL_BASELINE_QUALIFIED_COMPLETE_SCALE_PENDING_NO_APP_CANDIDATE",
-  "updated_utc": "2026-12-01T16:20:37.067550+00:00",
+  "status": "SQL_CANDIDATE_MEASURED_LOCAL_NOT_RELEASED_HTTP_LARGECASH_PENDING",
+  "updated_utc": "2026-12-01T17:04:16.424479+00:00",
   "application_commit": "99da2be492ce6346703b8073ba05810ce1e9bc04",
   "app99digest": "95155aba58d4a72fa6c1b5b0782964061c119257e3eb86076d7053ecedb75b77",
   "schema": 32,
   "route": "GET /kas-bank",
   "baseline_release": "Beta39;performance_runs_are_LOCAL_ONLY",
-  "code_changed": false,
+  "code_changed": true,
   "push_deploy_this_slice": "NONE",
   "full_CI": "NOT_RUN",
   "fixture": {
@@ -19,8 +19,6 @@
     "app_dependencies": "all8rebuildpins_exact;psycopg3.3.6;Chrome158;Playwright1.65.2",
     "source_rows": 1002901,
     "source_headers": 20866,
-    "semantic_current_rows": 1002919,
-    "semantic_current_headers": 20875,
     "target_roles": {
       "A": {
         "physical_rows": 901036,
@@ -40,7 +38,9 @@
     "other_fixture_tenants": "Included in globalphysicalcounts;notcashcohortclaim",
     "cash_scale": "100k/1m actualcashNOT_YET_TESTED",
     "statistics": "One manual ANALYZE3tables aftersemantic;autoanalyze1 observed;noVACUUM/reset;notmatchedtoemptymicro",
-    "cache": "Warm/noeviction;postproof scans outside timing warm cache"
+    "cache": "Warm/noeviction;postproof scans outside timing warm cache",
+    "semantic_baseline_rows": 1002919,
+    "semantic_baseline_headers": 20875
   },
   "contract": {
     "saldo": "Directperaccount signedDr-Cr lifetime fromcanonicaljournal;currentasset1100tree,notparentrollup",
@@ -495,6 +495,20 @@
       "stage": "POST_DETAILED",
       "local_locator": "/private/tmp/lajur-kas-bank-pg-302rx4ny/POST-DETAILED-PROOF-RECEIPTS/POST-DETAILED-READPROOF.json",
       "availability": "Local Mac QA artifacts;notuploaded;hashaloneisnotcontent"
+    },
+    {
+      "artifact": "PREFIX300-READONLY-PROOF.json",
+      "stage": "PREFIX_READPROOF",
+      "sha256": "bf54cd5bb89027da709c14109976a7f8d646c0d2d2f026d9289a1d273734f047",
+      "local_locator": "/private/tmp/lajur-kas-bank-pg-302rx4ny/PREFIX300-READONLY-RUN-RECEIPTS/PREFIX300-READONLY-PROOF.json",
+      "availability": "Local Mac QA artifact;notuploaded"
+    },
+    {
+      "artifact": "PREFIX300-FULL84-3.json",
+      "stage": "PREFIX_FULL84",
+      "sha256": "e31f230690447da3d8a3039681b4b2a2b02cc0934b6a40c6dd797f55224d71fa",
+      "local_locator": "/private/tmp/lajur-kas-bank-pg-302rx4ny/PREFIX300-READONLY-RUN-RECEIPTS/PREFIX300-FULL84-3.json",
+      "availability": "Local Mac QA artifact;notuploaded"
     }
   ],
   "remaining": [
@@ -616,5 +630,421 @@
       "connectionqueue_v_TCP_v_TLS_v_authdriver_split",
       "Railwayresources"
     ]
+  },
+  "growth_noncash_attempt": {
+    "status": "HOLD_CAPACITY_AFTER_300_KNOWN_DOCS_PREFIX_RECONCILIATION_PENDING",
+    "root_controller": "/private/tmp/lajur-kas-bank-pg-302rx4ny/NONCASH-GROWTH-CONTROLLER.json",
+    "root_controller_sha256": "3c88c17fb116af5831ba7f672fdbaf6d86bb4addc3b6a88da0ce38e2dd93d495",
+    "state": "/private/tmp/lajur-kas-bank-pg-302rx4ny/NONCASH-GROWTH-RUN-RECEIPTS/STATE.json",
+    "known_committed_docs": 300,
+    "new_physical_lines_expected_from_known_receipts": 15000,
+    "new_cash_lines_expected": 0,
+    "pending": null,
+    "remaining_documents": 1700,
+    "guard": "VM_pswpout_delta6_sharedVM;notfixturecausality",
+    "owned_OOM_delta": 0,
+    "budget_changed": false,
+    "retry_original": false,
+    "retention_after_partial": "PASS_prefix_bf54",
+    "ANALYZE": false,
+    "benchmark": false,
+    "next": "READONLY_PREFIX_RECONCILIATION_PREPARATION_ONLY"
+  },
+  "shared_VM_context_at_capacity_investigation": {
+    "path": "/private/tmp/lajur-kas-bank-pg-302rx4ny/CAPACITY-OTHER-LABS-METADATA.json",
+    "sha256": "3f88a9040bc612c2c370058abd627f8d0613ee278b26756a1dd44894050dd7c3",
+    "running_total": 41,
+    "older_other": 40,
+    "scope": "Metadataonly;all40othertmpfs;noexec_stop_removal;notprooflatencycause_orinactive_ownership"
+  },
+  "prefix300_readonly_reconciliation": {
+    "path": "/private/tmp/lajur-kas-bank-pg-302rx4ny/PREFIX300-READONLY-RUN-RECEIPTS/PREFIX300-READONLY-PROOF.json",
+    "sha256": "bf54cd5bb89027da709c14109976a7f8d646c0d2d2f026d9289a1d273734f047",
+    "status": "PASS_READONLY_PREFIX300_RECONCILED_NOT_SUFFIX_AUTHORIZATION",
+    "counts": {
+      "lines": 1017919,
+      "headers": 21175,
+      "sessions": 330,
+      "A_physical": 916036,
+      "B_physical": 100174
+    },
+    "cash_minor": {
+      "A": 145000,
+      "B": 900000
+    },
+    "capacity_during_readproof": {
+      "fresh_window_seconds": 5.017011585994624,
+      "postfresh_to_final_seconds": 29.76400534599088,
+      "VMdelta": {
+        "pswpin": 0,
+        "pswpout": 0,
+        "pgmajfault": 673,
+        "oom_kill": 0
+      },
+      "owned_memory_events_delta": {
+        "low": 0,
+        "high": 0,
+        "max": 3875,
+        "oom": 0,
+        "oom_kill": 0
+      },
+      "memory_current_endpoint_bytes": [
+        464568320,
+        447418368
+      ],
+      "available_VM_endpoint_bytes": [
+        1253175296,
+        1167097856
+      ],
+      "scope": "Endpointcounters;hostcontroller35.847s notsamethingasVMobservationwindow;notpeak_orwriter_capacity"
+    },
+    "prefix_docs": 300,
+    "remaining_docs_absent": 1700,
+    "scope": "NoSuffixAuthorization;noANALYZEorBenchmark;PGpasswordhashacrossfailedrunNOT_REMEASURED",
+    "SRE": "ACCEPT_READONLY_PREFIX300_RECONCILIATION_no_suffixauthorization"
+  },
+  "noncash100k_complete": {
+    "status": "PASS_NONCASH100K_COHORT_COMPLETE_NOT_ACTUAL_CASH_SCALE",
+    "prefix_known_docs": 300,
+    "new_suffix_docs": 1700,
+    "total_docs": 2000,
+    "new_physical_lines": 100000,
+    "new_cash_lines": 0,
+    "counts": {
+      "lines": 1102919,
+      "headers": 22875,
+      "sessions": 330
+    },
+    "cash_minor": {
+      "A": 145000,
+      "B": 900000
+    },
+    "evidence": {
+      "cohort": {
+        "path": "/private/tmp/lajur-kas-bank-pg-302rx4ny/NONCASH-SUFFIX1700-RUN-RECEIPTS/SUFFIX1700-FINAL-COHORT2000-PROOF.json",
+        "sha256": "57b4ed2951fe3b247697c0f42adc50a98c0c3a6fe7b1b869369d45c3da734099"
+      },
+      "full": {
+        "path": "/private/tmp/lajur-kas-bank-pg-302rx4ny/NONCASH-SUFFIX1700-RUN-RECEIPTS/AFTER-FULL84-3.json",
+        "sha256": "06fde013a0a4a5bfea7cf26dbd69ee53b7a27b4f63cfad8bd69b4abd4e6376a3"
+      },
+      "stats": {
+        "path": "/private/tmp/lajur-kas-bank-pg-302rx4ny/STATS-NONCASH-RECEIPTS/STATS-BASELINE-RESULT.json",
+        "sha256": "e2552841d99b0e29cd1ce775ef8eaf269a8e2cdee2b5eb77bf518f9e673da792"
+      }
+    },
+    "SRE": "ACCEPT_SCOPED_SUFFIX1700",
+    "stats": "ONE_POSTGROWTH_ANALYZE_COMPLETE_OUTSIDE_MEASUREMENT;notrerun",
+    "SQLcompare": "NOT_RUN;activationabsenceverifiedafterreconnect;readonlypreflightactive"
+  },
+  "SQL_candidate": {
+    "status": "SQL_CANDIDATE_MEASURED_LOCAL_NOT_RELEASED_HTTP_LARGECASH_PENDING",
+    "source_before": "99da2be492ce6346703b8073ba05810ce1e9bc04",
+    "candidate_git_base": "2a6c4635842a5d3ae886c23d4cd9c84687a75bf3",
+    "candidate_app_digest": "2c8688d5bd1118edf7df265cb32ff69551ad62f0dfcdfe787af2af54425eea3c",
+    "candidate_SQL_sha256": "2f3e8d0c97726deba8b4f91c31520b68e6ca43b50744781f37d8ffe69e69cc2c",
+    "baseline_SQL_sha256": "5a1d822be75585cc0cb35d50cfba23708994c83d625dad682cead40aa708087b",
+    "counts": {
+      "samples": 132,
+      "measured": 120,
+      "warmups": 12,
+      "pairs": 60,
+      "explain_plans": 4,
+      "fact_writes": 0
+    },
+    "comparisons": [
+      {
+        "role": "lajur_pilot_a",
+        "n_per_arm": 30,
+        "warmups_per_arm": 3,
+        "arm_stats": {
+          "BASELINE": {
+            "n": 30,
+            "p50": 501.799583,
+            "p95": 691.26925,
+            "p99": 760.72625,
+            "min": 332.218333,
+            "max": 760.72625,
+            "p99_limitation": "n30 nearest-rank p99 equals observed max; no SLO"
+          },
+          "CANDIDATE": {
+            "n": 30,
+            "p50": 6.72025,
+            "p95": 54.625542,
+            "p99": 57.463333,
+            "min": 5.823292,
+            "max": 57.463333,
+            "p99_limitation": "n30 nearest-rank p99 equals observed max; no SLO"
+          }
+        },
+        "paired_deltas": {
+          "n": 30,
+          "p50": -495.68025,
+          "p95": -325.088167,
+          "p99": -290.332375,
+          "min": -754.0315420000001,
+          "max": -290.332375,
+          "p99_limitation": "n30 nearest-rank p99 equals observed max; no SLO"
+        }
+      },
+      {
+        "role": "lajur_pilot_b",
+        "n_per_arm": 30,
+        "warmups_per_arm": 3,
+        "arm_stats": {
+          "BASELINE": {
+            "n": 30,
+            "p50": 154.036833,
+            "p95": 242.891041,
+            "p99": 328.807125,
+            "min": 89.453958,
+            "max": 328.807125,
+            "p99_limitation": "n30 nearest-rank p99 equals observed max; no SLO"
+          },
+          "CANDIDATE": {
+            "n": 30,
+            "p50": 3.09,
+            "p95": 9.468542,
+            "p99": 52.255375,
+            "min": 2.36525,
+            "max": 52.255375,
+            "p99_limitation": "n30 nearest-rank p99 equals observed max; no SLO"
+          }
+        },
+        "paired_deltas": {
+          "n": 30,
+          "p50": -154.298459,
+          "p95": -89.429958,
+          "p99": -86.631625,
+          "min": -325.585375,
+          "max": -86.631625,
+          "p99_limitation": "n30 nearest-rank p99 equals observed max; no SLO"
+        }
+      }
+    ],
+    "identity_fingerprint": {
+      "query_sha256": "a3704a21997da29fda55041cb824792a56126b5de4e6a5a4b5fa4416f016e3cb",
+      "records": 34,
+      "all_session_current_role_TLS_RR_readonly_RLS_context_verified": true
+    },
+    "resources": {
+      "before": {
+        "CID": "91f4b13c02b85a293a23ffe485cdde12491296d22b2dd13246de45148bcf273c",
+        "port": 15510,
+        "image_ID": "sha256:14599cc880401f83a012e90d203a507c5f5cce8b5f71bfaa5bf6b32fa32f5df8",
+        "mounts": [
+          {
+            "Type": "volume",
+            "Name": "lajur-cash32-data-a1b0a5250a0a",
+            "Source": "/var/lib/docker/volumes/lajur-cash32-data-a1b0a5250a0a/_data",
+            "Destination": "/var/lib/postgresql",
+            "Driver": "local",
+            "Mode": "z",
+            "RW": true,
+            "Propagation": ""
+          }
+        ],
+        "budget": {
+          "NanoCpus": 500000000,
+          "Memory": 500000000,
+          "MemorySwap": 500000000,
+          "effective_memory_max": 499998720,
+          "effective_swap_max": "0"
+        },
+        "effective": [
+          "50000 100000",
+          "499998720",
+          "0"
+        ],
+        "cpu_stat": [
+          "usage_usec 189328877",
+          "user_usec 134787516",
+          "system_usec 54541360",
+          "nr_periods 9161",
+          "nr_throttled 3461",
+          "throttled_usec 250598747"
+        ],
+        "endpoint_counters": {
+          "memory_current_bytes": 425418752,
+          "memory_events": {
+            "low": 0,
+            "high": 0,
+            "max": 14345,
+            "oom": 0,
+            "oom_kill": 0
+          },
+          "io_stat": {
+            "254:0": {
+              "rbytes": 2776776704,
+              "wbytes": 3948531712,
+              "rios": 66553,
+              "wios": 47120,
+              "dbytes": 0,
+              "dios": 0
+            }
+          },
+          "io_stat_raw": [
+            "254:0 rbytes=2776776704 wbytes=3948531712 rios=66553 wios=47120 dbytes=0 dios=0"
+          ],
+          "VM_proc": {
+            "MemAvailable_line": "MemAvailable:    1230516 kB",
+            "MemAvailable_kB": 1230516,
+            "vmstat": {
+              "pswpin": 19174,
+              "pswpout": 286373,
+              "oom_kill": 8
+            },
+            "scope": "Docker Linux VM global via owned container /proc; includes other workloads; not macOS or cgroup-specific"
+          }
+        },
+        "sample_start_ns": 876357522396208,
+        "sample_end_ns": 876358624496541,
+        "scope": "Sequential endpoint counters including collector/background, NOT peak/per-query; PG-only .5CPU/500MB cap, not Railway/fullstack",
+        "NOT_MEASURED": [
+          "lock_wait",
+          "lock_hold",
+          "per_request_CPU",
+          "per_request_IO",
+          "continuous_memory_peak"
+        ]
+      },
+      "after": {
+        "CID": "91f4b13c02b85a293a23ffe485cdde12491296d22b2dd13246de45148bcf273c",
+        "port": 15510,
+        "image_ID": "sha256:14599cc880401f83a012e90d203a507c5f5cce8b5f71bfaa5bf6b32fa32f5df8",
+        "mounts": [
+          {
+            "Type": "volume",
+            "Name": "lajur-cash32-data-a1b0a5250a0a",
+            "Source": "/var/lib/docker/volumes/lajur-cash32-data-a1b0a5250a0a/_data",
+            "Destination": "/var/lib/postgresql",
+            "Driver": "local",
+            "Mode": "z",
+            "RW": true,
+            "Propagation": ""
+          }
+        ],
+        "budget": {
+          "NanoCpus": 500000000,
+          "Memory": 500000000,
+          "MemorySwap": 500000000,
+          "effective_memory_max": 499998720,
+          "effective_swap_max": "0"
+        },
+        "effective": [
+          "50000 100000",
+          "499998720",
+          "0"
+        ],
+        "cpu_stat": [
+          "usage_usec 203135833",
+          "user_usec 145194064",
+          "system_usec 57941768",
+          "nr_periods 9455",
+          "nr_throttled 3732",
+          "throttled_usec 277809577"
+        ],
+        "endpoint_counters": {
+          "memory_current_bytes": 432328704,
+          "memory_events": {
+            "low": 0,
+            "high": 0,
+            "max": 14345,
+            "oom": 0,
+            "oom_kill": 0
+          },
+          "io_stat": {
+            "254:0": {
+              "rbytes": 2783637504,
+              "wbytes": 3948531712,
+              "rios": 67132,
+              "wios": 47120,
+              "dbytes": 0,
+              "dios": 0
+            }
+          },
+          "io_stat_raw": [
+            "254:0 rbytes=2783637504 wbytes=3948531712 rios=67132 wios=47120 dbytes=0 dios=0"
+          ],
+          "VM_proc": {
+            "MemAvailable_line": "MemAvailable:    1217704 kB",
+            "MemAvailable_kB": 1217704,
+            "vmstat": {
+              "pswpin": 19174,
+              "pswpout": 286373,
+              "oom_kill": 8
+            },
+            "scope": "Docker Linux VM global via owned container /proc; includes other workloads; not macOS or cgroup-specific"
+          }
+        },
+        "sample_start_ns": 876387079493583,
+        "sample_end_ns": 876388289321125,
+        "scope": "Sequential endpoint counters including collector/background, NOT peak/per-query; PG-only .5CPU/500MB cap, not Railway/fullstack",
+        "NOT_MEASURED": [
+          "lock_wait",
+          "lock_hold",
+          "per_request_CPU",
+          "per_request_IO",
+          "continuous_memory_peak"
+        ]
+      },
+      "deltas": {
+        "owned_cgroup_OOM_delta": {
+          "oom": 0,
+          "oom_kill": 0,
+          "oom_group_kill": null
+        },
+        "observed_owned_OOM_increase": false,
+        "VM_global_delta": {
+          "pswpin": 0,
+          "pswpout": 0,
+          "oom_kill": 0
+        },
+        "cgroup_device_IO_delta": {
+          "254:0": {
+            "dbytes": 0,
+            "dios": 0,
+            "rbytes": 6860800,
+            "rios": 579,
+            "wbytes": 0,
+            "wios": 0
+          }
+        },
+        "memory_current_end_minus_start_bytes": 6909952,
+        "missing_or_reset_counter_warning": true,
+        "scope": "Endpoint differences across entire controller interval including auth/metadata/background; NOT peaks/per-query; VM counters not attributable to owned PG",
+        "capacity_guard": "Root seals capacity separately; existing resource identity/budget checks unchanged",
+        "NOT_MEASURED": [
+          "lock_wait",
+          "lock_hold",
+          "per_request_CPU",
+          "per_request_IO"
+        ]
+      }
+    },
+    "SRE": "ACCEPT_SCOPED_SQL_COMPARE_V2",
+    "post_retention": {
+      "path": "/private/tmp/lajur-kas-bank-pg-302rx4ny/SQL-POSTCOMPARE-PROOF-RECEIPTS/PREFLIGHT-READY.json",
+      "sha256": "5eb379f0f8c85aa27807caa41e703eddd76071b02cebc75f5d454f5b1cf6efc0",
+      "full84_same": "06fde013a0a4a5bfea7cf26dbd69ee53b7a27b4f63cfad8bd69b4abd4e6376a3",
+      "pg_stats_same": "8a57c33b0b3348e9f48db7421f96ed99a2199d98e897874ef3bb9754af84356a"
+    },
+    "closure": {
+      "path": "/private/tmp/lajur-cash-mutasi-sql-compare-v2-5u_fgg9m/runs/run-1796144224836584000/INDEPENDENT-CLOSED.json",
+      "sha256": "dcbd5401a573129aecb979eb0f2af00c9fdbb61d305b3ae7dae4bd05b010c25a"
+    },
+    "limits": [
+      "Only7A1Bcashlines;100kNONCASHgrowthnotcashscale",
+      "n30p99=max;notRailwayorHTTP/UI",
+      "Headerjournalreadstill19862A2239B;notallhistorydependencieseliminated",
+      "CertificatehasstaleUNKNOWNtemplatefooter;observedSQLbenefitknown,HTTPproductionunknown",
+      "Rootphaseclosedafterknowncontrollerworkerexit;RUNsnapshotsretainoriginalactivephase"
+    ],
+    "local_targeted_tests": {
+      "command": "python -B -m unittest discover -s rebuild/tests -p test_kas_bank.py",
+      "count": 6,
+      "result": "PASS",
+      "scope": "Presentationflags_only_notSQLwritingorHTTPperformance"
+    }
   }
 }

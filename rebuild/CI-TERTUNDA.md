@@ -1,5 +1,11 @@
 # CI penuh tertunda — Lajur
 
+## Kandidat performa mutasi Kas & Bank — belum dirilis
+
+Sumber aplikasi berubah satu kueri, dengan digest99berkas `2c8688d5bd1118edf7df265cb32ff69551ad62f0dfcdfe787af2af54425eea3c`; SQL kandidat `2f3e8d0c97726deba8b4f91c31520b68e6ca43b50744781f37d8ffe69e69cc2c`. Enam tes lokal KasBank lulus. Eksperimen SQL sintetis berpasangan132baca lulus oracle dan SRE; postproof mempertahankan84tabel/statistik. Ini bukan kelulusan HTTP, skala kas besar atau CI exact kandidat.
+
+Tertunda: kas aktual100k/1m, batas100baris/Hapus/tanggal/isolasi, HTTP HP–desktop dan pemeriksaan CI terarah exact yang relevan. CI penuh tetap **NOT RUN**, tanpa permintaan menjalankannya. Belum push/deploy. Tidak ada migrasi; rollback aplikasi menuju sumber99/schema32 harus dipertahankan bila kandidat lolos. [Matriks dan bukti](PERFORMA-MODUL.md).
+
 ## Audit Kas & Bank — baseline awal, source aplikasi tetap99
 
 Baseline SQL/HTTP/UI/profil lokal telah ditutup dengan oracle dan retensi pada source `99da2be492ce6346703b8073ba05810ce1e9bc04`/schema32. Ini bukan kandidat perubahan atau run CI baru. CI terarah39 sebelumnya tetap terikat exact99 dan tidak diulang; **full CI NOT RUN** dan utang lama tetap.
