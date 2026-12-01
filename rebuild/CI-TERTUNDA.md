@@ -1,6 +1,21 @@
 # CI penuh tertunda — Lajur
 
-## Kandidat indeks Buku Besar0032 — lokal, belum rilis
+## Rilis #39 — tayang, CI penuh tetap tertunda
+
+Exact aplikasi `99da2be492ce6346703b8073ba05810ce1e9bc04`, [PR39](https://github.com/hadimulyautama/lajur/pull/39), web `0bf71c52-5359-49f6-a678-16ca52b3c7bb` SUCCESS, schema0032. Branch sumber tetap dibekukan; catatan ini ada pada branch dokumentasi terpisah.
+
+| Cakupan | Status aktual |
+|---|---|
+| Terarah exact |14unit terpilih dan syntax5berkas PASS lokal; [run46488742955](https://github.com/hadimulyautama/lajur/actions/runs/46488742955) SUCCESS attempt1 exact99; dibaca kembali, tidak rerun. |
+| NativeV3 representatif |1.001.847baris, satu protokol74,478detik, backup/restore/schema32/unfreeze/3LOGIN reader31 PASS; lab dihentikan graceful dan bukti tetap. EmulatedFAIL96,1105detik disimpan terpisah, tidak dipool. |
+| Beta aktual |Persetujuan patch dua field sumber resmi, runtime exact99/99berkas/23flag; satu bootstrap7,793detik. Backupinternal1.978.103B dan restore/fullcompare lulus sebelum32;83tabel lain/3sequence/ACL/locale tetap. UNFROZEN, restore dikarantina, HTTPS7GETPASS, SRE closure diterima. |
+| Penuh tertunda |**NOT RUN**; tidak ada perintah per-run dan tidak ada klaim full hijau. Tes terarah/QA tidak menggantikan cakupan suite penuh atau menghapus utang PR18. Workflow penuh dispatch-only dan workflow legacy disabled tetap; tidak diubah oleh rilis ini. |
+| Belum diverifikasi |UI staf setelah login hosted; p95/SLO Railway; true peak sumber daya selama migrasi; biaya tulis/autovacuum pada anggaran resource baru. Tail mobile maksimum memburuk walau p95 membaik. |
+| Berikutnya |Delapan koneksi/10SQL Buku Besar, audit saldo Kas & Bank dan modul lain mengikuti matriks. Tidak ada otomatisasi full baru atau izin full dari dokumen ini. |
+
+Bukti/risiko/rollback: [PERFORMA-MODUL.md](PERFORMA-MODUL.md) dan [bukti-performa-buku-besar.json](bukti-performa-buku-besar.json). Bagian berikut adalah riwayat pada SHA/waktu yang disebut, bukan status rilis terkini.
+
+## Riwayat kandidat indeks Buku Besar0032 — checkpoint sebelum rilis39
 
 **Checkpoint lanjutan sesudah6821920, belum push/deploy:** pembandingan SQL/browser dengan anggaran DB0,5CPU/499.998.720byte selesai. Browser240sampel+32warmup membuktikan semua hasil DOM cocok; tailB390 p99 memburuk1.176→1.722ms dan tetap dicatat. Sertifikat pascaujiPGa78da631:82tabel bisnis/ACL/metadata/3sequence/roles tetap pada kedua arm; delapan sesi baru sesuai delapanlogin, tanpa POST bisnis. Target200ms belum terpenuhi. Bukti baru tidak menjadi kelulusan CI penuh atau tes biaya tulis pada anggaran baru.
 
