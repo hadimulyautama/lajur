@@ -11,7 +11,7 @@ Gunakan status **tayang**, **tidak perlu perubahan pada lingkup yang dibuktikan*
 | Modul atau alur | Entry dan perilaku yang ditemukan | Status bukti aktual | Langkah berikutnya |
 |---|---|---|---|
 | Buku Besar |`GET /buku-besar`, `web.py:505–517`; agregasi seluruh baris jurnal yang terlihat oleh RLS perusahaan. | **Indeks32 tayang #39**. QA native1m, backup/restore aktual Beta, migrasi dan postproof/HTTPS lulus; data/ACL/sequence tetap. Benchmark bukan SLO Railway; UI staf hosted belum diuji. | Delapan koneksi TLS/10SQL per GET, tail HTTP/UI, biaya tulis pada anggaran baru dan laporan formal tetap terbuka. Kas & Bank menjadi alur saldo berikut, memakai rencana existing. |
-| Saldo akun |Ringkasan Buku Besar dan `/kas-bank`; `/akun` menampilkan katalog akun. | Kontrak source direview akuntansi dan arsitektur independen; runtime/skala belum diukur. Perkiraan statis8 koneksi/13 SELECT belum menjadi hasil runtime. | Oracle pohon1100/leaf kosong/nonaktif, snapshot saldo+100 mutasi, lalu SQL/API/UI pada histori terkait/tidak terkait. |
+| Saldo akun / Kas & Bank |`GET /kas-bank`; neto lifetime per rekening sendiri,100baris mutasi; `/akun` katalog. | **Baseline awal exact99/schema32 terukur**, bukan kandidat perubahan. Lokal1.002.919baris, kasA7/B1; SQLn30, UI1366/390n10 dan profiln5 lulus oracle/retensi. Aktual8TLS+13read+1SET perGET; mutasi dominan, HTMLtabel kecil. | Kontrol+100knonkas lalu kas100k/1m; eksperimen query bila manfaat terbukti. K08ganti perusahaan belum diuji, tanpa pelemahan ACL. [Bukti](bukti-performa-kas-bank.json). |
 | Neraca saldo |Rute laporan formal tidak ditemukan dalam 99 berkas aplikasi yang ditinjau. | Tertahan karena belum ada entry laporan formal untuk diukur; bukan kegagalan latensi. | Cocokkan cakupan registri; ringkasan debit/kredit Buku Besar tidak disebut laporan neraca saldo formal. |
 | Neraca |Rute laporan formal tidak ditemukan pada sumber yang ditinjau. | Belum tersedia/terverifikasi; belum ada kelulusan performa. | Tetapkan kontrak melalui peta existing dan jurnal kanonis ketika implementasi tersedia. |
 | Laba rugi |Rute laporan formal tidak ditemukan; simulator keuntungan adalah perkiraan proses. | Tertahan pada entry laporan formal. | Rekonsiliasi jurnal ke kategori akun dan periode; perkiraan penjualan tidak menjadi pendapatan posted. |
@@ -313,3 +313,58 @@ Postproof membaca snapshot penuh internal dan membuktikan83tabel selain registry
 SRE independen memberi ACCEPT_SCOPED_RELEASE39_CLOSURE setelah memeriksa sumber verifier, segel dan receipt. Tujuh GET HTTPS cookie-free lulus: health/login200, Buku Besar/Akun/KasBank/Draf/detailJurnal signed-out401/no-store. Kesalahan instrumen awal mengharapkan401 pada GET/jurnal dipertahankan; source hanya menyediakan/jurnal/{id}, sehingga404 tersebut bukan regresi. **UI staf setelah login belum diuji pada hosted**, dan GET ini bukan benchmark Railway.
 
 Rollback aplikasi reader31 kompatibel dengan32 (app subtree sama); indeks hanya dihapus melalui kompensasi bernomor sah berikutnya, tidak menulis ulang marker32. Uji kompensasi privat sebelumnya mempertahankan histori dan rollback atomic; tidak ada0033 produksi yang diterbitkan. Jangan restore backup menimpa penulisan bisnis baru. Koneksi/tail Buku Besar, saldo Kas & Bank dan modul lain pada matriks tetap pekerjaan audit; rilis indeks ini tidak menutup semuanya.
+
+
+## Baseline awal Kas & Bank — exact99/schema32, 1 Desember
+
+Rencana Kas & Bank yang sudah direview tetap menjadi acuan. Audit ini berada di worktree terpisah dari sumber rilis #39 yang dibekukan. Belum ada perubahan aplikasi, kandidat yang didorong ke GitHub, atau deployment baru. CI penuh tidak dijalankan. [Bukti terstruktur](bukti-performa-kas-bank.json) memisahkan lingkungan, tahap, hasil dan lokasi artefak.
+
+Fixture memakai PostgreSQL 18.7 ARM native, dibatasi 0,5 CPU dan 500.000.000 byte RAM (efektif 499.998.720 byte), tanpa swap. Arsip schema32 dipulihkan satu kali, tanpa mengulang migrasi. Perbandingan 84 tabel, tiga sequence, ACL dan definisi lulus. Perbedaan label algoritme fingerprint diselesaikan lewat pemeriksaan sumber dan whitelist dua label; kegagalan awal dipertahankan. Probe kesiapan awal hanya melalui UNIX socket. Kesiapan TCP/TLS dan PID stabil dibuktikan kemudian, bukan diklaim sebagai guard sebelum restore.
+
+Distribusi awal mencakup 1.002.901 baris jurnal global: 901.022 pada A dan 100.170 pada B, dengan **nol baris kas pada kedua role target**. Ini bukan bukti skala satu juta transaksi kas. Writer asli dengan LOGIN yang sah menambahkan sembilan jurnal/18 baris untuk oracle: saldo A Rp1.450 dengan tujuh baris kas, B Rp9.000 dengan satu baris kas. Akun aktif kosong, akun nonaktif berhistori, grup bertingkat, transfer, dan akun bernama Bank di luar kelompok1100 diperiksa. Kode/nama akun yang sama pada kedua perusahaan menghasilkan saldo yang berbeda sesuai oracle.
+
+Pemeriksaan periode awal ditolak sebelum ada penulisan. Versi berikut memeriksa metadata periode lewat QA admin, dengan perusahaan dan tanggal yang tepat; tidak ada grant atau perubahan pada guard periode writer. Seluruh data lama tetap. Satu ANALYZE atas rekening/jurnal/baris_jurnal dijalankan setelah penambahan semantic dan di luar interval ukur, tanpa VACUUM atau reset statistik. Baseline saat ini berisi 1.002.919 baris dan 20.875 header. Statistiknya berbeda dari kontrol kas kosong. Pemindaian fingerprint di luar interval dapat menghangatkan cache; tidak ada cache eviction.
+
+### Waktu yang diukur
+
+Kontrol kas kosong memakai 30 sampel per role dan tiga warmup. P50 nearest-rank A/B, dalam ms: koneksi TCP/TLS/auth/driver 16,851/18,470; SALDO 5,659/5,097; MUTASI_HAPUS 687,425/171,453. Total mikro p50 787,241/208,379 dan p95 899,567/289,567. Mikro ini memakai satu koneksi, bukan seluruh route yang memakai delapan koneksi.
+
+Satu EXPLAIN per role menunjukkan pemindaian 901.022 baris/18.055 header A dan 100.170/2.037 B sebelum filter kas menghasilkan nol baris. ExecutionTime 770,563/159,373 ms bukan p95. Sumber launcher inline dipulihkan dari catatan tool setelah proses selesai; segel sumber sebelum eksekusi dan fingerprint query runtime belum ada pada artefak lama tersebut. Keterbatasan dipertahankan, tanpa mengulang run.
+
+LIGHT melalui login asli → sidebar (Menu pada390px) → Kas & Bank menghasilkan 48 GET: 40 sampel terukur dan delapan warmup, empat login, serta 60 request ASGI keseluruhan. Tidak ada POST bisnis atau request tidak dikenal. Semua urutan dan nilai pada dua tabel DOM cocok dengan oracle; kerangka DOM terlihat sebelum data, tanpa body overflow atau galat JavaScript.
+
+| Role / lebar | HTTP p50 / p95 (ms) | Klik → data p95 (ms) |
+|---|---:|---:|
+| A /1366 |914,2 /960,6|967,2|
+| A /390 |878,2 /922,9|952,0|
+| B /1366 |633,0 /666,8|696,8|
+| B /390 |572,0 /798,3|824,6|
+
+Klik → kerangka p95 berada pada kisaran98–133ms. Dengan n10 per sel, p95/p99 sama dengan maksimum observasi; ini bukan SLO Railway atau ukuran physical paint.
+
+Profil DETAILED terpisah memakai lima sampel per role pada1366px. Setiap GET benar-benar memakai delapan koneksi TLS baru (enam identity dan dua tenant), 13 kueri baca (10SELECT dan tiga WITH), serta satu SET RR. BEGIN/COMMIT implisit tidak masuk hitungan SQL aplikasi. Rata-rata komponen yang tidak bertumpuk:
+
+| Mean ms/request | A | B |
+|---|---:|---:|
+| ASGI total |922,548|578,325|
+| Koneksi TCP/TLS/auth/driver |184,210|179,396|
+| Execute + fetch |715,097|376,782|
+| Commit/close baca |7,469|7,519|
+| Fungsi HTML `_ringkasan` |0,093|0,071|
+| Residual belum terurai |15,678|14,557|
+
+Di dalam SQL, MUTASI_HAPUS memakai 606,930/289,929ms dan SALDO14,108/5,516ms. Envelope bertumpuk tidak dijumlahkan. `_ringkasan` hanya fungsi tabel, bukan seluruh HTML atau render browser. Waktu driver bukan PostgreSQL-only execution; residual bukan jaringan murni. Dua belas GET profil dan dua login tepat, tanpa POST bisnis. Sebanyak22 eksekusi tidak terklasifikasi hanya berasal dari login/draf di luar target dan tetap disimpan. Hasil profil tidak digabungkan dengan LIGHT.
+
+Resource aktual dicatat per tahap dalam JSON. Counter CPU, throttle dan I/O mikro mencakup seluruh66 koneksi termasuk warmup; RAM hanya dua endpoint, bukan puncak. LIGHT/DETAILED memiliki counter CPU seluruh run dan sampel jumlah RSS proses turunan yang dapat menghitung halaman bersama lebih dari sekali. Harness browser tidak mengumpulkan memory.current/events atau io.stat. Peak kontinu, atribusi CPU/I/O per request, lock wait/hold dan resource Railway belum diukur. Throttle belum dibuktikan sebagai penyebab latensi.
+
+### Integritas, akses dan batas cakupan
+
+Sesudah LIGHT, 83 tabel selain sesi (termasuk percobaan_login), tiga sequence, ACL, definisi, locale, atribut role dan membership tetap; 324 sesi lama cocok, dengan empat login baru A2/B2. Sesudah DETAILED, 328 sesi lama cocok, dengan dua login baru A1/B1. ID/hash/token/cookie baru hanya dipakai di memori untuk pemilahan. Saldo dan urutan kas tetap. Controller, worker, server thread dan PID turunan yang diketahui sudah berhenti, dengan pending=null. SRE independen menghitung ulang raw dan menerima dekomposisi sesuai cakupannya.
+
+Auto-review menolak salinan kredensial sintetis tambahan karena persistensi rahasia; operasi itu tidak dieksekusi. Alternatif yang direview memakai anonymous PIPE untuk identity+A+B saja, lalu environment lokal worker bagi konfigurasi aplikasi asli. Tidak ada nilai/path admin pada worker, salinan kredensial baru, atau pewarisan ke browser/subprocess.
+
+Factory actor bersama dengan role tambahan ditahan sebelum grant, karena beberapa validator ACL hanya mengizinkan pilot A/B. Review AppSec awal dicabut setelah batas ini ditemukan. Tidak ada perubahan hak, validator atau binding untuk memaksakan tes. **Ganti perusahaan dengan satu actor (K08) belum diuji**; dua login terpisah hanya membuktikan isolasi hasil baca fixture ini. Rute belum memiliki filter tanggal/cutoff atau rekening koran; fitur tersebut tidak diklaim tersedia.
+
+Masih terbuka: kas aktual100ribu/1juta, batas100baris dan detail ID perusahaan lain, reader Hapus saat runtime, snapshot bersamaan dengan writer, expiry/error/stale state, physical phone/Safari/BFCache dan seluruh alur keyboard. Web/browser Mac tidak dibatasi seperti Beta; Python3.11.5 berbeda dari Beta3.11.17. Ini bukan pengukuran hosted atau penutupan audit seluruh modul.
+
+Berikutnya: pertahankan saldo/urutan kas sambil menambah histori nonkas, lalu ukur cohort kas100k/1m sebelum memilih perubahan query.

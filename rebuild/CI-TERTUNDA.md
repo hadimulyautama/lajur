@@ -1,5 +1,11 @@
 # CI penuh tertunda — Lajur
 
+## Audit Kas & Bank — baseline awal, source aplikasi tetap99
+
+Baseline SQL/HTTP/UI/profil lokal telah ditutup dengan oracle dan retensi pada source `99da2be492ce6346703b8073ba05810ce1e9bc04`/schema32. Ini bukan kandidat perubahan atau run CI baru. CI terarah39 sebelumnya tetap terikat exact99 dan tidak diulang; **full CI NOT RUN** dan utang lama tetap.
+
+Pengukuran aktual8TLS/13read+1SET perGET, SQLmutasi dominan; HTML_ringkasan kecil. N30 kontrol kas kosong, LIGHTn10/sel danDETAILn5/role dipisah; belum ada kas aktual100k/1m, hostedstaff, fullRBAC atau companyswitch valid pada fixture ini. Tidak ada klaim semua modul cepat/lulus. Lihat [matriks](PERFORMA-MODUL.md) dan [bukti](bukti-performa-kas-bank.json); no source/workflow/DDL/deploy pada irisan baseline.
+
 ## Rilis #39 — tayang, CI penuh tetap tertunda
 
 Exact aplikasi `99da2be492ce6346703b8073ba05810ce1e9bc04`, [PR39](https://github.com/hadimulyautama/lajur/pull/39), web `0bf71c52-5359-49f6-a678-16ca52b3c7bb` SUCCESS, schema0032. Branch sumber tetap dibekukan; catatan ini ada pada branch dokumentasi terpisah.
