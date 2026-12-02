@@ -67,12 +67,12 @@ def impact(s=None,*,policy=False,posted=False,conversion_id=None):
     return body+(table('Jurnal tercatat' if posted else 'Jurnal yang akan dicatat',('Akun','Debit','Kredit'),journal) if journal else '<p>Tidak ada jurnal buatan bernilai nol; nilai bersih antar akun adalah nol.</p>')+'<p>Bahan bruto dipakai sebelum hasil ditambahkan. Produksi berjenjang tidak berjalan otomatis.</p>'
 
 
-def recovery(values,*,policy=False):
+def recovery(values,*,policy=False,status_base=None):
     names=('metode',) if policy else ('gudang','tanggal','jumlah_hasil','satuan_hasil','referensi')
     body=hidden(values,names)+('' if policy else hidden(values,tuple(n for n in ('dasar_alokasi',) if n in values)))
     if not policy:
         body+=''.join('<input type="hidden" name="'+prefix+'_'+key+'" value="'+text(row.get(key,''))+'">' for prefix,keys in domain.ALL_ROW_FIELDS.items() for row in values.get(prefix,[]) for key in keys)
-    url=domain.SETTINGS if policy else BASE
+    url=status_base or (domain.SETTINGS if policy else BASE)
     return body+'<div class="recovery-summary"><h2>Periksa hasil penyimpanan</h2><p role="status">Penyimpanan sudah dikirim dan hasilnya belum pasti. Isian dikunci. Periksa hasil sebelum mengirim isian yang sama; jangan membuat transaksi baru.</p><p>'+text(values.get('tanggal',''))+' · '+text(values.get('label_produk') or values.get('produk',values.get('metode','')))+' · '+text(values.get('jumlah_hasil',''))+' '+text(values.get('satuan_hasil',''))+'</p>'+('' if policy else '<p>Gudang: '+text(values.get('label_gudang') or values.get('gudang',''))+'</p><p>Bahan '+str(len(values.get('bahan',[])))+' baris; hasil samping '+str(len(values.get('samping',[])))+' baris; biaya aktual '+str(len(values.get('biaya',[])))+' baris. Referensi: '+text(values.get('referensi','') or '—')+'</p>')+'<div class="actions"><a href="'+url+'/status/'+text(values['permintaan'])+'" target="_blank" rel="noopener">Periksa hasil (tab baru)</a><button type="submit" data-retry>Coba simpan isian yang sama</button></div></div>'
 
 
@@ -87,7 +87,7 @@ def chooser(company,options=None,*,loading=False,error='',q='',page=1):
     return STYLE+'<div class="inventory conversion stock-form"><section class="panel">'+alert(error)+'<p class="limits">'+LIMITS+'</p>'+filters+'<form method="get" action="'+BASE+'/baru">'+hidden(dict(company=str(company)),('company',))+'<fieldset'+(' disabled' if loading else '')+'>'+select('produk','Produk manufaktur',[('','Pilih formula aktif'),*((r['value'],r['label']) for r in options.get('items',[]))],'','required')+'<p><button>Gunakan formula</button></p></fieldset></form>'+paging+'<p>Memuat formula tidak mengubah stok atau membuat draf. Setelah memilih, periksa jumlah aktual dan simpan sekali.</p><p><a href="/manufaktur">Kelola produk dan formula</a></p></section></div>'
 
 
-def editor(ident,values,options=None,recipe=None,*,loading=False,error='',snap=None,writable=True,uncertain=False,preserve_inputs=False):
+def editor(ident,values,options=None,recipe=None,*,loading=False,error='',snap=None,writable=True,uncertain=False,preserve_inputs=False,correction=None):
     options=options or {};goods=options.get('barang',{});accounts=options.get('akun',{});recipe=recipe or {};values=dict(values)
     fs=recipe.get('snapshot',{});main=fs.get('produk',{});out=fs.get('hasil_utama',{})
     blocked=recipe.get('blocked',False)
@@ -96,6 +96,8 @@ def editor(ident,values,options=None,recipe=None,*,loading=False,error='',snap=N
     summary='<div class="formula-summary"><h2>'+text(main.get('sku','Produk manufaktur'))+' · '+text(main.get('nama',''))+'</h2><p>Formula versi '+text(values.get('revisi_formula',''))+' · acuan hasil '+text(out.get('jumlah',''))+' '+text(out.get('satuan',''))+'</p><a href="'+BASE+'/baru">Ganti formula — mulai formulir baru</a></div>'
     if recipe.get('metode'):summary=summary.replace('</div>','<p>Metode biaya aktif: '+text(method_label(recipe['metode']))+' · per barang–gudang. <a href="'+domain.SETTINGS+'">Lihat pengaturan</a></p></div>')
     if uncertain:summary='<div class="formula-summary"><h2>Isian yang telah dikirim</h2><p>'+text(values.get('label_produk') or values.get('produk',''))+' · formula v'+text(values.get('revisi_formula',''))+'</p><p>Formulir dikunci. Periksa hasil melalui panel di atas sebelum mencoba isian yang sama.</p></div>'
+    if correction:
+        summary='<h2>Ubah Konversi '+text(correction['nomor'])+'</h2><p>Gudang, tanggal, produk utama dan versi formula asal tetap. Sesuaikan aktual yang salah; semua dampak diperiksa sebelum satu Simpan.</p>'+summary.replace('<a href="'+BASE+'/baru">Ganti formula — mulai formulir baru</a>','')
     if blocked and preserve_inputs:return blocked_submission(values,options,recipe,error)
     if blocked:return STYLE+'<div class="inventory conversion"><section class="panel">'+summary+'<p role="alert" class="error">'+text(recipe['reason'])+'</p><p>Konversi tidak dapat disimpan dan tidak ada stok/jurnal berubah.</p><a href="'+BASE+'">Kembali ke konversi</a></section></div>'
     units=next((r.get('units',[]) for r in options.get('formula',{}).get('items',[]) if r['value']==values.get('produk')),[])
@@ -103,6 +105,8 @@ def editor(ident,values,options=None,recipe=None,*,loading=False,error='',snap=N
     if not units:units=recipe.get('output_units',[])
     if values.get('satuan_hasil') and not any(u['code']==values['satuan_hasil'] for u in units):units=[dict(code=values['satuan_hasil'],label=values['satuan_hasil']),*units]
     controls='<p>Siapkan pemetaan akun bahan dan hasil pada <a href="/persediaan/barang">Barang Persediaan</a>. Bahan nol tidak menghabiskan sumber biaya.</p><div class="form-grid">'+picker('gudang','Gudang bahan dan hasil','gudang',options.get('gudang',{}),values.get('gudang',''))+field('tanggal','Tanggal konversi (DD-MM-YYYY)',values,'inputmode="numeric" maxlength="10" required placeholder="DD-MM-YYYY"')+field('jumlah_hasil','Jumlah aktual hasil utama',values,'inputmode="decimal" maxlength="18" required')+select('satuan_hasil','Satuan hasil utama',[(u['code'],u['label']) for u in units],values.get('satuan_hasil',''),'required')+'</div>'+field('referensi','Referensi (opsional)',values,'maxlength="240"')
+    if correction:
+        controls='<dl><dt>Gudang</dt><dd>'+text(values['label_gudang'])+'</dd><dt>Tanggal efektif</dt><dd>'+text(values['tanggal'])+'</dd></dl>'+hidden(values,('gudang','tanggal'))+field('jumlah_hasil','Jumlah aktual hasil utama',values,'inputmode="decimal" maxlength="18" required')+select('satuan_hasil','Satuan hasil utama',[(u['code'],u['label']) for u in units],values.get('satuan_hasil',''),'required')+field('referensi','Referensi (opsional)',values,'maxlength="240"')
     rows=values.get('bahan') or [dict(produk='',jumlah='',satuan='')]
     ingredients='<h2>Bahan aktual</h2><p>Formula hanya mengisi awal. Mengubah jumlah hasil tidak mengubah bahan secara otomatis; sesuaikan pemakaian aktual di bawah. Nol berarti tidak digunakan.</p><div data-items>'+''.join(row_material(r,n+1,goods) for n,r in enumerate(rows))+'</div><template data-item-template>'+row_material(dict(produk='',satuan='',jumlah=''),1,goods)+'</template><button type="button" class="secondary" data-add>Tambah bahan</button>'
     plan=recipe.get('planned',[])
@@ -112,10 +116,18 @@ def editor(ident,values,options=None,recipe=None,*,loading=False,error='',snap=N
         controls=controls.replace(field('jumlah_hasil','Jumlah aktual hasil utama',values,'inputmode="decimal" maxlength="18" required'),'').replace(select('satuan_hasil','Satuan hasil utama',[(u['code'],u['label']) for u in units],values.get('satuan_hasil',''),'required'),'')
         required={r['produk'] for r in fs.get('hasil_samping',[])}
         costs+=sides_view.section(values,goods,required,units,snapshot=snap)
+    impact_html=impact(snap)
+    if correction:
+        impact_html=correction.get('comparison','')+('<details data-correction-calculation><summary>Rincian perhitungan setelah membalik konversi asal dan jurnal pengganti</summary><p>Saldo pada rincian ini adalah saldo yang dipulihkan setelah konversi asal dibalik, bukan saldo gudang saat ini. Simpan juga mencatat jurnal pembalik asal pada tanggal yang sama.</p>'+impact_html.replace('Jurnal yang akan dicatat','Jurnal pengganti yang akan dicatat')+'</details>' if snap else '')
     disabled=loading or uncertain
-    form='<form method="post" action="'+BASE+'/simpan/'+str(ident)+'" data-loading="'+('1' if loading else '0')+'" data-uncertain="'+('1' if uncertain else '0')+'" data-writable="'+('1' if writable else '0')+'">'+hidden(values,('csrf','company','permintaan','fingerprint','produk','revisi_formula','label_produk','label_gudang')+tuple(n for n in ('kontrak',) if n in values))+'<script type="application/json" data-choices>'+json_data({k:v.get('items',[]) for k,v in options.items()})+'</script><fieldset'+(' disabled' if disabled else '')+'>'+summary+controls+ingredients+costs+'<section class="impact" data-impact aria-live="polite">'+impact(snap)+'</section><div class="actions"><button type="submit" name="aksi" value="hitung" class="secondary" data-preview formnovalidate>Hitung dampak</button><button type="submit" data-save'+('' if writable and values.get('fingerprint') and not disabled else ' disabled')+'>Simpan Konversi</button>'+cancel_control(BASE,uncertain=uncertain)+'<button type="button" class="secondary" data-open-simulation hidden>Simulasi keuntungan (opsional)</button></div><noscript><p>Hitung dampak hanya membaca. Simpan membukukan stok dan jurnal secara atomik. Pencarian dan tambahan baris memerlukan JavaScript.</p></noscript></fieldset>'+(recovery(values) if uncertain else '')+'</form>'+SCRIPT
+    form='<form method="post" action="'+BASE+'/simpan/'+str(ident)+'" data-loading="'+('1' if loading else '0')+'" data-uncertain="'+('1' if uncertain else '0')+'" data-writable="'+('1' if writable else '0')+'">'+hidden(values,('csrf','company','permintaan','fingerprint','produk','revisi_formula','label_produk','label_gudang')+tuple(n for n in ('kontrak',) if n in values))+'<script type="application/json" data-choices>'+json_data({k:v.get('items',[]) for k,v in options.items()})+'</script><fieldset'+(' disabled' if disabled else '')+'>'+summary+controls+ingredients+costs+'<section class="impact" data-impact aria-live="polite">'+impact_html+'</section><div class="actions"><button type="submit" name="aksi" value="hitung" class="secondary" data-preview formnovalidate>Hitung dampak</button><button type="submit" data-save'+('' if writable and values.get('fingerprint') and not disabled else ' disabled')+'>Simpan Konversi</button>'+cancel_control(BASE,uncertain=uncertain)+'<button type="button" class="secondary" data-open-simulation hidden>Simulasi keuntungan (opsional)</button></div><noscript><p>Hitung dampak hanya membaca. Simpan membukukan stok dan jurnal secara atomik. Pencarian dan tambahan baris memerlukan JavaScript.</p></noscript></fieldset>'+(recovery(values,status_base=BASE+'/aksi' if correction else None) if uncertain else '')+'</form>'+SCRIPT
+    if correction:
+        form=form.replace(BASE+'/simpan/'+str(ident),BASE+'/aksi/'+str(ident)+'/simpan',1).replace('data-loading=', 'data-status-base="'+BASE+'/aksi/status/" data-loading=',1)
+        form=form.replace('<script type="application/json" data-choices>',hidden(values,('sumber','jenis'))+'<script type="application/json" data-choices>',1)
+        form=form.replace('>Simpan Konversi</button>','>Simpan Perubahan</button>').replace('href="'+BASE+'" data-stock-cancel','href="'+BASE+'/'+text(values['sumber'])+'" data-stock-cancel')
+        form=form.replace('href="'+BASE+'">Batal','href="'+BASE+'/'+text(values['sumber'])+'">Batal')
     if uncertain:
-        recovered=recovery(values)
+        recovered=recovery(values,status_base=BASE+'/aksi' if correction else None)
         assert form.count(recovered)==1
         form=form.replace(recovered,'',1).replace('<fieldset disabled>',recovered+'<fieldset disabled>',1)
     return STYLE+'<div class="inventory conversion stock-form"><section class="panel">'+alert(error)+'<p class="limits">'+LIMITS+'</p>'+('' if writable else '<p role="status">Penyimpanan konversi sedang dijeda.</p>')+form+('' if uncertain else simulation.panel(snap,values.get('fingerprint','')))+'</section></div>'

@@ -14,7 +14,14 @@ SCRIPT=script(r'''
 
  const methodName=m=>({FIFO:'FIFO',AVERAGE:'Rata-rata bergerak'}[m]||m);
  function render(data){
-  const s=data.snapshot;if(!policy)showBasis(s);impact.replaceChildren(node('h2',policy?'Dampak aktivasi metode biaya':'Dampak konversi'));
+  const s=data.snapshot;if(!policy)showBasis(s);
+  const root=form.querySelector('[data-impact]');root.replaceChildren(node('h2',policy?'Dampak aktivasi metode biaya':'Dampak konversi'));
+  let impact=root;
+  if(data.correction&&window.lajurRenderConversionCorrection){
+   window.lajurRenderConversionCorrection(root,data.correction);
+   const details=node('details',undefined,{'data-correction-calculation':''});details.append(node('summary','Rincian perhitungan setelah membalik konversi asal dan jurnal pengganti'),node('p','Saldo pada rincian ini adalah saldo yang dipulihkan setelah konversi asal dibalik, bukan saldo gudang saat ini. Simpan juga mencatat jurnal pembalik asal pada tanggal yang sama.'));
+   impact=node('div');details.append(impact);root.append(details);
+  }
   if(policy){
    impact.append(node('p','Metode '+methodName(s.metode)+' berlaku konsisten dalam perusahaan, dihitung per barang–gudang. Aktivasi tidak mengubah jumlah/nilai stok atau mencatat jurnal.',{class:'impact-total'}));
    for(const i of s.pasangan||[])impact.append(node('p',(i.gudang?.kode||i.gudang||'')+' · '+(i.produk?.sku||i.sku||'')+': '+quantity(i.jumlah)+' · '+money(i.nilai)));
@@ -38,12 +45,12 @@ SCRIPT=script(r'''
    }
   }
   for(const c of s.biaya)impact.append(node('p','Biaya produksi aktual '+c.akun+' · '+c.nama+': '+money(c.nilai)));
-  if(s.jurnal?.length){const wrap=node('div',undefined,{class:'table-wrap'}),table=node('table'),caption=node('caption','Jurnal yang akan dicatat'),head=node('thead'),tr=node('tr');for(const label of ['Akun','Debit','Kredit'])tr.append(node('th',label,{scope:'col'}));head.append(tr);table.append(caption,head);const body=node('tbody');for(const j of s.jurnal){const r=node('tr');r.append(node('td',j.akun+' · '+j.nama),node('td',money(j.debit)),node('td',money(j.kredit)));body.append(r);}table.append(body);wrap.append(table);impact.append(wrap);}
+  if(s.jurnal?.length){const wrap=node('div',undefined,{class:'table-wrap'}),table=node('table'),caption=node('caption',data.correction?'Jurnal pengganti yang akan dicatat':'Jurnal yang akan dicatat'),head=node('thead'),tr=node('tr');for(const label of ['Akun','Debit','Kredit'])tr.append(node('th',label,{scope:'col'}));head.append(tr);table.append(caption,head);const body=node('tbody');for(const j of s.jurnal){const r=node('tr');r.append(node('td',j.akun+' · '+j.nama),node('td',money(j.debit)),node('td',money(j.kredit)));body.append(r);}table.append(body);wrap.append(table);impact.append(wrap);}
   else impact.append(node('p','Tidak ada jurnal buatan bernilai nol; perpindahan nilai bersih antar akun adalah nol.'));
   impact.append(node('p','Bahan bruto dipakai sebelum hasil ditambahkan. Formula bertingkat tidak diproduksi otomatis. Biaya produksi dikreditkan ke akun produksi; realisasi dibukukan terpisah melalui Biaya.'));
   form.dispatchEvent(new CustomEvent('lajur:conversion-quote',{detail:data}));
  }
- const engine=initializeStockForm({lookupURL:'/manufaktur/konversi/pilihan',statusURL:key=>(policy?'/manufaktur/konversi/pengaturan/status/':'/manufaktur/konversi/status/')+encodeURIComponent(key),isReady:()=>policy?Boolean(form.elements.namedItem('metode')?.value):['gudang','tanggal','jumlah_hasil','satuan_hasil'].every(k=>Boolean(form.elements.namedItem(k)?.value)),message:policy?'Pilih metode dan periksa dampak aktivasinya.':'Lengkapi jumlah aktual untuk menghitung kebutuhan bahan dan nilai hasil.',render,renderPartial,onFailure:data=>{if(basis)basis.replaceChildren(node('h2','Dasar biaya belum dapat dihitung'),node('p',data.error||'Periksa bahan, gudang, formula dan tanggal.'));},onInvalidate:()=>{form.dispatchEvent(new CustomEvent('lajur:conversion-invalid'));if(basis)basis.replaceChildren(node('h2','Dasar biaya bahan aktual'),node('p','Menunggu perhitungan biaya terbaru…'));if(mainCost)mainCost.textContent='Belum dihitung';},
+ const engine=initializeStockForm({lookupURL:'/manufaktur/konversi/pilihan',statusURL:key=>(form.dataset.statusBase||(policy?'/manufaktur/konversi/pengaturan/status/':'/manufaktur/konversi/status/'))+encodeURIComponent(key),isReady:()=>policy?Boolean(form.elements.namedItem('metode')?.value):['gudang','tanggal','jumlah_hasil','satuan_hasil'].every(k=>Boolean(form.elements.namedItem(k)?.value)),message:policy?'Pilih metode dan periksa dampak aktivasinya.':'Lengkapi jumlah aktual untuk menghitung kebutuhan bahan dan nilai hasil.',render,renderPartial,onFailure:data=>{if(basis)basis.replaceChildren(node('h2','Dasar biaya belum dapat dihitung'),node('p',data.error||'Periksa bahan, gudang, formula dan tanggal.'));},onInvalidate:()=>{form.dispatchEvent(new CustomEvent('lajur:conversion-invalid'));if(basis)basis.replaceChildren(node('h2','Dasar biaya bahan aktual'),node('p','Menunggu perhitungan biaya terbaru…'));if(mainCost)mainCost.textContent='Belum dihitung';},
   onPick:(picker,data)=>{if(picker.dataset.kind==='gudang'){form.elements.namedItem('label_gudang').value=data?.label||'';}const row=picker.closest('[data-row]');if(!row||!data?.units)return;const unit=row.querySelector(picker.closest('[data-samping]')?'select[name=samping_satuan]':'select[name=bahan_satuan]');if(unit)unit.replaceChildren(...data.units.map(u=>new Option(u.label,u.code,false,u.code===data.base)));}
  });
  if(!engine||engine.uncertain||policy)return;

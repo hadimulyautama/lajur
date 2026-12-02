@@ -197,8 +197,8 @@ def formula(conn,ident):
 
 
 def source(conn,ident):
-    row=conn.execute('SELECT id,nomor,tanggal,gudang_id,produk_id,revisi_formula,referensi,snapshot,jurnal_id,waktu FROM lajur.konversi_produk WHERE id=%s',(ident,)).fetchone()
-    return dict(zip(('id','nomor','tanggal','gudang','produk','revisi','referensi','snapshot','jurnal','waktu'),row,strict=True)) if row else None
+    row=conn.execute('SELECT id,nomor,tanggal,gudang_id,produk_id,revisi_formula,referensi,snapshot,jurnal_id,waktu,payload FROM lajur.konversi_produk WHERE id=%s',(ident,)).fetchone()
+    return dict(zip(('id','nomor','tanggal','gudang','produk','revisi','referensi','snapshot','jurnal','waktu','payload'),row,strict=True)) if row else None
 
 
 def receipt(conn,key,actor):

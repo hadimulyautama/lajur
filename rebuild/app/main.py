@@ -24,6 +24,8 @@ app.include_router(router)
 app.include_router(kas_bank_router)
 app.include_router(kontak_router)
 app.include_router(produk_router)
+from .konversi_koreksi_web import router as konversi_koreksi_router
+app.include_router(konversi_koreksi_router)
 from .konversi_web import router as konversi_router
 app.include_router(konversi_router)
 app.include_router(manufaktur_router)

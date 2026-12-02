@@ -1,6 +1,8 @@
 # Registri alur akuntansi Lajur
 
-**Checkpoint 2 Desember 2026 — kandidat Penelusuran Biaya Bahan, belum tayang:** baseline Beta PR41 exact `107fad242cdde92d9c41ac57a70fd27368c09e0e`, Railway `86fccbc3-2732-498c-9579-329da562ff6c` SUCCESS, schema0032. Dari Riwayat Konversi → detail → Telusuri biaya bahan; sumber snapshot terposting, tanggal dasar biaya, jumlah/nilai teralokasi, tarif informatif eksak dan tautan dokumen finansial bersama Penjualan. Dua puluh sumber per halaman, ringkasan seluruh bahan, pilihan bahan GET tanpa penulisan. FIFO/pool rata-rata/peralihan dibedakan; bukan pemilihan lot fisik atau harga pembelian tunggal, bukan penelusuran rekursif asal transfer/pool. Tidak ada migrasi/writer/valuasi yang diubah. QA independen sedang berjalan; 14 tes baru lulus, targeted exact/push/deploy belum. Peta Kledo di bawah tetap baseline kanonis; status rilis lama berikut adalah histori.
+**Rilis PR42 aktif — 2 Desember 2026:** Penelusuran Biaya Bahan tersedia melalui **Konversi Produk → transaksi → Telusuri biaya bahan**. Exact `4791eca65f1982c119dd9084499aeb260ab9f437`, Railway `a926b7be-b9e0-46fe-869e-35d70ac7d3b9` SUCCESS, schema0032 tetap. Menampilkan sumber finansial snapshot terposting, tanggal dasar biaya, jumlah/nilai teralokasi, biaya per satuan informatif dan tautan dokumen asal. Pilihan bahan GET dan20sumber per halaman; total seluruh bahan tetap. Helper tautan bersama Penjualan Barang. FIFO/pool rata-rata/peralihan dibedakan; bukan pemilihan lot fisik, harga pembelian tunggal atau penelusuran rekursif transfer/pool.
+
+Targeted238unit/21berkas lokal+remote46798612691 attempt1 exact4791 PASS; QA akuntansi/UX/frontend/backend/AppSec/UI/SRE terlingkup dan browser PostgreSQL/RLS1366/390 diterima. Bukti DB ac729 dibedakan dari deltaCSS final4791. Bug accessible name dan overflow token sah sudah diperbaiki serta diuji; kegagalan awal tetap disimpan. Runtime101berkas/digestded273f4/23flag dan9GET HTTPS PASS, staged kosong. Tidak ada migrasi, writer, jurnal atau valuasi yang diubah. **Full CI NOT RUN; hosted setelah login, Safari/HP fisik dan valuasi AVERAGE DB pada irisan ini belum diuji.** Bukti dan batas: [bukti-telusur-biaya-bahan.json](bukti-telusur-biaya-bahan.json), [CI-TERTUNDA.md](CI-TERTUNDA.md). Pin aplikasi dibekukan; catatan ini diterbitkan terpisah. Peta Kledo di bawah tetap baseline kanonis dan paragraf rilis lama adalah histori.
 
 **Rilis PR41 — baseline aktif:** optimasi mutasi Kas & Bank exact107fad2 aktif; runtime 99 berkas/hash2c8688d5 cocok, HTTPS7GET cookie-free PASS. Targeted46738055869 SUCCESS, QA sintetis terlingkup. Full CI NOT RUN dan hosted setelah login belum diuji ulang. Bukti/risiko di PERFORMA-MODUL.md, CI-TERTUNDA.md dan bukti-performa-kas-bank.json.
 
@@ -269,3 +271,31 @@ Deployment c63d6e34 SUCCESS/SHA81, migrasi0016 dan flag Ubah1 diverifikasi. Back
 Rilis0017 Ubah seluruh-item Bayar Langsung menerima rekening/nominal/penerima/beban/pajak dan susunan item editable, dengan dampak bank D−K. QA browser finansial bb67cb5 dan perbaikan overflow/tanggal bd446da390/1366 PASS; kini tayang di e086/f87a9290. Teks tanggal25-11-2026, input/URL/snapshot tetapISO. Ubah utang yang kemudian lunas tetap batas berbeda.
 
 Rilis0018 Hapus mengikuti satu konfirmasi tanpa alasan wajib: biaya multibaris unpaid/partial/paid/direct/mixed/draft dihilangkan dari daftar/pencarian dan pengaruh saldo dibatalkan otomatis, termasuk seluruh PAY/REV pada tanggal masing-masing. Audit immutable ada pada Riwayat dihapus dengan waktu/catatan/tautan jurnal; tidak ada pekerjaan jurnal manual bagi operator. Lima Hapus native/8mirror dan6cutoff PASS; UI jurnal bernomor64 diperbaiki dan retest e086 PASS, tanpa nativeulang. BackupBeta dipulihkan internal, sumber beku cocokbackup, migrasi17/18 sekali dan saldo/rows/sequence tetap; e086/f87a9290 SUCCESS/Hapus1. Ini bukan pengujian transaksi hosted setelah login atau CI penuh. [Panduan resmi Hapus Biaya](https://kledo.com/cara-menghapus-biaya-expense/) mencakup Unpaid/Partial/Paid dan Kas & Bank terkait; [Audit Kledo](https://kledo.com/audit-log/) mengonfirmasi aktivitas penghapusan dicatat. Tidak membuat peta kedua atau mengakses/tulis data Kledo. Detail SHA/bukti dan CI penuh tertunda di CI-TERTUNDA.md.
+
+
+## Kriteria tetap siklus fitur — 2 Desember 2026
+
+Arahan Wahid: setiap fitur harus mempunyai Ubah dan Hapus. Untuk master, evaluasi Ubah serta Hapus/Arsip sesuai dependensi yang dijelaskan. Untuk transaksi terposting, aksi antarmuka Ubah/Hapus tetap mudah ditemukan, dengan koreksi/pembalik berjejak, periode, isolasi dan rekonsiliasi; jangan overwrite fakta/jurnal asal. Ketergantungan yang belum didukung dicatat eksplisit, bukan disebut selesai.
+
+Prioritas fitur aktif setelah #42: Ubah/Hapus Konversi Produk. Kandidat terisolasi `fitur/ubah-hapus-konversi-des2`, baseline aplikasi4791eca/schema0032. Draft schema0033; **belum push/deploy**. Domain membatasi tanggal/gudang/produk utama/versi formula asal tetap dan source leaf/latest pada semua pasangan. Bahan/jumlah hasil/biaya produksi/hasil samping/alokasi/referensi dapat dikoreksi bila aman; Hapus mengeluarkan efek transaksi aktif melalui inverse yang sama. Dua kali Ubah lalu Hapus dan replay sudah lulus inti PostgreSQL sintetis FIFO/AVERAGE, QA browser serta pemulihan masih tertunda. Ini menutup gap peta existing, bukan peta Kledo kedua.
+
+Batch/lot dipertahankan berikutnya: sumber biaya finansial #42 bukan lot fisik. Implementasi pilihan lot memerlukan ledger kuantitas serta dukungan/guard writer pembelian, konversi, transfer, penjualan dan koreksi; tidak menambahkan dropdown yang tidak memengaruhi posting. Kebijakan FIFO/AVERAGE tidak diubah diam-diam.
+
+
+### Kelengkapan Ubah/Hapus — audit sumber 2 Desember 2026
+
+Keberadaan route di bawah bukan pengujian hosted baru. Peta Kledo existing tetap baseline; matriks ini menutup gap siklus kerja yang diminta Wahid.
+
+| Modul | Ubah | Hapus | Batas/gap nyata |
+|---|---|---|---|
+| Konversi Produk | Kandidat33, satu Simpan; aktual bahan/hasil/biaya/samping/alokasi/ref | Kandidat33, inverse stok/biaya/jurnal | Belum tayang pada checkpoint ini; leaf tanpa aktivitas lanjutan/periode asal terbuka; header/formula tetap. |
+| Biaya multibaris | Tersedia sesuai status unpaid/campuran/parsial/bayar langsung | Tersedia pada flow multibaris | Utang yang kemudian seluruhnya lunas masih ditahan untuk Ubah; alokasi per item tidak dialihkan. Format0007/KasBank bukan Hapus multibaris. |
+| Faktur Jasa | Draf dan koreksi terbit tanpa riwayat penerimaan | Terbit tanpa riwayat penerimaan | Draf Hapus serta koreksi/Hapus invoice dengan histori penerimaan belum tersedia; receipt adalah objek terpisah. |
+| Faktur Barang | Belum tersedia | Belum tersedia | Penerimaan/duplikat/retur juga belum tersedia; tidak otomatis mewarisi aksi Jasa. |
+| Tagihan Pembelian | Tersedia jika belum mempunyai riwayat pembayaran/aktivitas stok lanjutan | Tersedia dengan guard yang sama | Histori pembayaran yang sudah dibalik tetap membatasi versi awal. |
+| Pembayaran Pembelian | Belum tersedia | Tersedia, pembalik berjejak | Hapus lalu bayar baru tidak disebut Ubah. |
+| Transfer Gudang | Tersedia, jumlah/mode/ref | Tersedia, salah catat | Satu barang/perusahaan, leaf aman kedua gudang/periode/biaya; tanggal/gudang/barang tetap. |
+| Saldo Awal Persediaan | Koreksi berjejak tersedia | Belum tersedia | Leaf dan dependensi; header/list barang tetap. |
+| Produk/Satuan, Gudang/Profil Persediaan, Produk Manufaktur | Ubah tersedia; formula berversi | Arsip/aktifkan tersedia, Hapus fisik belum ada | Jangan menyebut Arsip sebagai Hapus; penghapusan master yang direferensikan harus dievaluasi per dependensi. |
+
+Antrean fitur setelah irisan ini tetap mengikuti dependensi: pemilihan batch/lot produksi dengan ledger yang benar, sambil menutup Ubah/Hapus Faktur Barang, Hapus Saldo Awal dan Ubah Pembayaran Pembelian pada irisan terpisah. Jangan membuka fitur baru dengan mengabaikan kedua aksi tersebut atau mengklaim seluruh parity sudah lengkap.

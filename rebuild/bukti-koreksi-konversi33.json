@@ -1,0 +1,78 @@
+{
+  "feature": "Ubah/Hapus Konversi Produk",
+  "status": "QA_ACCEPTED_RELEASE_GATES_PENDING",
+  "baseline_application": "4791eca65f1982c119dd9084499aeb260ab9f437",
+  "financial_source": "e3c4e1bbfef55c164697a4b01fa6ba081438501f",
+  "browser_financial_source": "88cb5be173524be768696b2e6308862a3547476f",
+  "presentation_source": "893c2d0167c0747e52637b3dc65dd7e378b36543",
+  "schema_before": "0032",
+  "schema_after": "0033",
+  "sql_sha256": "622d659b732a6e038ef306c7f593a989034defc5153a5d029bdb6cb1df13484e",
+  "catalogue33": "b4df3988bda08a055a6e485fea9092cec9b5726659cb556fce17c8593e5b1164",
+  "full_ci": "NOT RUN",
+  "independent": {
+    "accounting": "accounting_cash_baseline: policy/oracle source review accepted; no runtime claim",
+    "database_design": "postgres_connections43: inverse adapter/strict projection/locks design accepted",
+    "backend": "backend_cost_trace42: findings fixed; source accepted",
+    "frontend": "frontend_konversi29: source893 accepted",
+    "appsec": "appsec_connections43: source review, runtime belongs QA",
+    "ui": "ui_konversi30: final5PNG893 accepted; priorP2 closed",
+    "ux": "ux_konversi30: parent/header/context893 accepted",
+    "qa_browser": {
+      "agent": "qa_cost_trace42",
+      "financial_cert_sha256": "a7de8c1b6d6ab2512f35b24690be5c24bd0fbf5499a18f874331ff5a9b42be7e",
+      "p2_cert_sha256": "33b081251e56929dc97885cf7edadf39180abffcc370246cceb58c096897e6db",
+      "financial_POST_303": 6,
+      "p2_store_POST": 0,
+      "viewports": [
+        1366,
+        390
+      ],
+      "p2_business_tables_per_tenant_unchanged": 57
+    },
+    "qa_pg": {
+      "agent": "qa_pg_purchase27",
+      "certificate_sha256": "179ebc9378e63f898afd3094bd27201b79c86ff826a4e5c4be251ffe3ffd1c4c",
+      "period_role_restored": true,
+      "pending": 0,
+      "actual_overlap": true
+    },
+    "sre": "sre_cost_trace42: installer/restore same-instance accepted; byte-exact operator closure final review pending"
+  },
+  "root_fixture": {
+    "core_FIFO_AVERAGE_two_edits_delete_replay": "PASS",
+    "migration_rollback_commit_idempotence_legacy29_30_restore32_33": "PASS 16 phases /4 functional operations",
+    "operator_core_sha256": "75d8a4bc47d0f323dd7a73e07618231b322f422e6a90900c1a892a2fdf848fd1",
+    "operator_exact_protocol": "PASS 4.406s on fresh synthetic native18.7; not Railway timing",
+    "operator_golden_delta": {
+      "definitions_removed": 8,
+      "definitions_added": 74,
+      "acl_removed": 0,
+      "acl_added": 21
+    }
+  },
+  "limits": [
+    "No new hosted authenticated/write proof",
+    "Safari/physical phone/no-JS submit not run in final browser pack",
+    "No automatic downstream cost-chain correction",
+    "No date/warehouse/main product/formula revision change",
+    "No physical lot or PadiFlow integration",
+    "Reader42 cannot roll back schema33; retain compatible reader33 with feature off",
+    "Full auth outage stays fail-closed; form recovery units do not prove complete outage HTTP retention"
+  ],
+  "release": {
+    "pushed": false,
+    "deployed": false,
+    "beta_observed_application": "4791eca65f1982c119dd9084499aeb260ab9f437",
+    "beta_observed_schema": "0032",
+    "staged": null,
+    "remaining": [
+      "Final targeted exact head",
+      "Independent operator closure acceptance",
+      "Remote targeted checks",
+      "Compatible reader33 flag0/drain",
+      "Scoped hosted internal backup+restore/migration",
+      "Activation/exact runtime+HTTPS verification"
+    ]
+  }
+}
