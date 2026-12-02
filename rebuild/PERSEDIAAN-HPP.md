@@ -531,8 +531,8 @@ Contoh fiktif, bukan tarif atau kebijakan perusahaan: hasil utama 600 kg × Rp15
 
 Batas pertama: biaya diketahui tetapi alokasi belum sah belum menyediakan DTO hasil lengkap untuk simulator; panel menunggu full quote. Skenario belum disimpan, pemilihan lot fisik/manual belum tersedia, dan PadiFlow belum diintegrasikan. Riwayat PadiFlow yang diizinkan telah dipelajari baca-saja pada bagianK; harga belum dikonfirmasi tidak dijadikan biaya nol. BFCache asli/Safari/HP fisik/hosted POST belum diuji; recovery COMPONENT berlabel sintetis. P3 nonblocking: caption pendapatan per hasil dan pemisah ribuan pada margin ekstrem.
 
-## Penelusuran Biaya Bahan — kandidat 2 Desember 2026
+## Penelusuran Biaya Bahan — rilis42, 2 Desember 2026
 
 Irisan baca-saja sebelum pemilihan lot fisik: detail Konversi membuka sumber finansial dari snapshot yang benar-benar diposting. Jumlah dasar dan nilai alokasi tersimpan menjadi acuan; biaya per satuan memakai rasional eksak, HALF_UP enam desimal dan tanda ≈ bila dibulatkan. Angka per satuan tidak digunakan kembali untuk menghitung total buku. FIFO menunjuk sumber finansial, AVERAGE menunjuk pool; dokumen terakhir pool bukan seluruh provenance pembelian. Umur biaya transfer bukan tanggal dokumen transfer. Saldo peralihan tidak diberi asal pembelian rekaan.
 
-Tidak ada perubahan metode, stok, jurnal, snapshot/fingerprint, writer, skema atau integrasi PadiFlow. Lot fisik manual, specific identification dan penelusuran rekursif transfer/pool tetap backlog terpisah. Review domain/UX source selesai, QA runtime kandidat dan gerbang rilis masih dicatat per bukti exact; bukan klaim fitur telah tayang.
+Tidak ada perubahan metode, stok, jurnal, snapshot/fingerprint, writer, skema atau integrasi PadiFlow. Lot fisik manual, specific identification dan penelusuran rekursif transfer/pool tetap backlog terpisah. Rilis42 exact4791eca sudah tayang dan terverifikasi Railway/runtime/HTTPS. Targeted238/21 dan QA terlingkup lulus; browser DB/RLS ac729 dibedakan dari finalCSS4791. Full CI dan hosted setelah login belum diuji. Bukti/batas di bukti-telusur-biaya-bahan.json dan CI-TERTUNDA.md.

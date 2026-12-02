@@ -1,9 +1,20 @@
 # CI penuh tertunda — Lajur
 
-## Kandidat Penelusuran Biaya Bahan — 2 Desember 2026
+## Rilis PR42 Penelusuran Biaya Bahan — tayang, CI penuh tetap tertunda
 
-Baseline aplikasi Beta107fad2/schema0032, kandidat belum dibekukan/push/deploy. Empat belas unit baru PASS: pembulatan rasional/zero/unknown, pagination/full-total, GET/no mutation, escaped/whitelisted links, financial dates, guard akses snapshot. Review akuntansi pure/source dan UX selesai; bukan pengganti QA browser/PostgreSQL. Frontend/backend dan QA runtime independen sedang berjalan. Full CI **NOT RUN**, tidak ada perintah menjalankan suite penuh. Remote targeted exact dan runtime Beta baru belum tersedia; rilis masih tertahan pada QA dan gerbang resmi.
+Exact aplikasi `4791eca65f1982c119dd9084499aeb260ab9f437`; [PR42](https://github.com/hadimulyautama/lajur/pull/42), deployment `a926b7be-b9e0-46fe-869e-35d70ac7d3b9` SUCCESS pada 2 Desember 2026 10:23 WIB, schema0032 tetap.
 
+| Cakupan | Hasil dan batas |
+|---|---|
+| Terarah exact |238unit/21berkas dan7syntax lokal PASS, [run46798612691](https://github.com/hadimulyautama/lajur/actions/runs/46798612691) SUCCESS attempt1/head4791, job143178937407. Bukan suite penuh. |
+| QA independen |Akuntansi/UX/frontend/backend-AppSec/UI/SRE terlingkup. Browser normal login→sidebar→riwayat→detail→telusur pada PG18.7/RLS ac729:1366/390,2sumber/5kg/Rp55.000, keyboard GET, kembali dan dokumen terkait. B tidak melihat A; jurnal/snapshot sebelum-sesudah identik, tanpa POST bisnis. |
+| Final CSS |4791 hanya satu baris CSS; AST di luar STYLE identik dengan ac729. Nama aksesibel sudah stabil; token sahSKU60/nama160 tidak overflow pada390/1366 setelah perbaikan. Pagination20→1/resetGET/total tetap dan labelAVERAGE diuji sebagai komponen HTML terpisah, bukan valuasi DB. |
+| Kegagalan awal |Venv browser tidak memilikiPyYAML, lalu venv root pinned lengkap PASS; timeout locator nama aksesibel dengan cleanupsekunder dipertahankan; overflow label sah FAILac729 disimpan dan ditutup CSS4791. Tidak dinormalisasi sebagai kelulusan run awal. |
+| Beta aktual |Patch resmi hanya source.branch/source.commitSha; runtimeSHA/deploy/scope+101berkas/digestded273f4+23flag match, Python3.11.17;9GET HTTPS signed-out PASS termasuk proteksi rute baru401. stagednull. Tidak ada migrasi/restore/POST hosted atau perubahan resource. |
+| Cakupan belum diuji |Full CI **NOT RUN** tanpa perintah per-run; hosted setelah login, Safari/HP fisik, valuasiAVERAGE DB pada irisan ini, serta performa skala besar. Pagination membatasiHTML; snapshot tetap dibaca seluruhnya. |
+| Rollback |Source107fad2 kompatibel schema32, tanpa restore/migrasi. Tidak mengurangi gerbang rilis lama atau menghapus utangPR18. |
+
+Mac sempat terputus sebelum proses verifikasi berhasil dibuat. Setelah attach Mac yang sama, ketiadaan marker diverifikasi sebelum probe runtime/HTTPS pertama. Fetch web generik tidak dapat mengakses URL dan tidak dijadikan bukti health gagal/lulus; probe HTTPS lokal berikutnya PASS. Bukti terlingkup di [JSON](bukti-telusur-biaya-bahan.json). Bagian berikut adalah histori.
 
 ## Rilis PR #41 Kas & Bank — tayang, CI penuh tetap tertunda
 
