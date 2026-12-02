@@ -9,6 +9,7 @@ def configured():return os.environ.get('LAJUR_PENJUALAN_BARANG_ENABLED')=='1'
 def installed(conn):return conn.execute(FOOTPRINT).fetchone()==(True,)
 def digest(conn):return conn.execute(CATALOG).fetchone()[0]
 def ready(conn):
+    if EXPECTED=='0'*64:return False
     from . import konversi_koreksi_gate
     if konversi_koreksi_gate.installed(conn):return konversi_koreksi_gate.ready(conn)
     if konversi_koreksi_gate.configured():return False
