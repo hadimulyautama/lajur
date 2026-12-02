@@ -29,7 +29,8 @@ def render(ident,values,row,options,*,snapshot=None,error='',loading=False,uncer
     writable=gate.writable()
     if values['jenis']=='hapus':return view.deletion(ident,values,row,snapshot=snapshot,error=error,loading=loading,writable=writable,uncertain=uncertain)
     details=dict(nomor=row['nomor'],comparison=view.comparison(snapshot))
-    return view.STYLE+view.CLIENT+forms.editor(ident,values,options,recipe(row,options),snap=snapshot.get('pengganti') if snapshot else None,error=error,loading=loading,writable=writable,uncertain=uncertain,preserve_inputs=bool(error),correction=details)
+    picker_options={k:v for k,v in options.items() if k!='satuan_utama'}
+    return view.STYLE+view.CLIENT+forms.editor(ident,values,picker_options,recipe(row,options),snap=snapshot.get('pengganti') if snapshot else None,error=error,loading=loading,writable=writable,uncertain=uncertain,preserve_inputs=bool(error),correction=details)
 
 def open_form(request,source,kind):
     active=original.session_for(request);ident,key=uuid4(),uuid4()

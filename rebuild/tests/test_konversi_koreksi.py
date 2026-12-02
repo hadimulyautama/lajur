@@ -134,6 +134,12 @@ class Lifecycle(unittest.TestCase):
         code,html=self._save_error(values,uncertain=True)
         self.assertEqual(code,503);self.assertIn('data-retry',html);self.assertIn('/aksi/status/'+values['permintaan'],html)
         self.assertIn('value="'+values['fingerprint']+'"',html)
+    def test_actual_editor_separates_main_units_from_picker_collections(self):
+        values,row=sample();row.update(payload=dict(satuan='kg'),snapshot=dict(formula=dict(snapshot=dict(produk=dict(sku='QA33-P',nama='Utama'),hasil_samping=[])),metode='FIFO'))
+        opts=dict(barang=dict(items=[]),satuan_utama=[dict(code='kg',label='Kilogram'),dict(code='g',label='Gram')])
+        html=routes.render(uuid4(),values,row,opts)
+        self.assertIn('Simpan Perubahan',html);self.assertIn('value="g"',html)
+        self.assertNotIn('"satuan_utama"',html)
     def test_new_scripts_parse(self):
         for html in (view.CLIENT,view.DELETE_SCRIPT):
             for source in re.findall(r'<script>(.*?)</script>',html,flags=re.S):
