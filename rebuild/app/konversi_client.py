@@ -14,8 +14,14 @@ SCRIPT=script(r'''
 
  const methodName=m=>({FIFO:'FIFO',AVERAGE:'Rata-rata bergerak'}[m]||m);
  function render(data){
-  const s=data.snapshot;if(!policy)showBasis(s);impact.replaceChildren(node('h2',policy?'Dampak aktivasi metode biaya':'Dampak konversi'));
-  if(data.correction&&window.lajurRenderConversionCorrection)window.lajurRenderConversionCorrection(impact,data.correction);
+  const s=data.snapshot;if(!policy)showBasis(s);
+  const root=form.querySelector('[data-impact]');root.replaceChildren(node('h2',policy?'Dampak aktivasi metode biaya':'Dampak konversi'));
+  let impact=root;
+  if(data.correction&&window.lajurRenderConversionCorrection){
+   window.lajurRenderConversionCorrection(root,data.correction);
+   const details=node('details',undefined,{'data-correction-calculation':''});details.append(node('summary','Rincian perhitungan setelah membalik konversi asal dan jurnal pengganti'),node('p','Saldo pada rincian ini adalah saldo yang dipulihkan setelah konversi asal dibalik, bukan saldo gudang saat ini. Simpan juga mencatat jurnal pembalik asal pada tanggal yang sama.'));
+   impact=node('div');details.append(impact);root.append(details);
+  }
   if(policy){
    impact.append(node('p','Metode '+methodName(s.metode)+' berlaku konsisten dalam perusahaan, dihitung per barang–gudang. Aktivasi tidak mengubah jumlah/nilai stok atau mencatat jurnal.',{class:'impact-total'}));
    for(const i of s.pasangan||[])impact.append(node('p',(i.gudang?.kode||i.gudang||'')+' · '+(i.produk?.sku||i.sku||'')+': '+quantity(i.jumlah)+' · '+money(i.nilai)));
@@ -39,7 +45,7 @@ SCRIPT=script(r'''
    }
   }
   for(const c of s.biaya)impact.append(node('p','Biaya produksi aktual '+c.akun+' · '+c.nama+': '+money(c.nilai)));
-  if(s.jurnal?.length){const wrap=node('div',undefined,{class:'table-wrap'}),table=node('table'),caption=node('caption','Jurnal yang akan dicatat'),head=node('thead'),tr=node('tr');for(const label of ['Akun','Debit','Kredit'])tr.append(node('th',label,{scope:'col'}));head.append(tr);table.append(caption,head);const body=node('tbody');for(const j of s.jurnal){const r=node('tr');r.append(node('td',j.akun+' · '+j.nama),node('td',money(j.debit)),node('td',money(j.kredit)));body.append(r);}table.append(body);wrap.append(table);impact.append(wrap);}
+  if(s.jurnal?.length){const wrap=node('div',undefined,{class:'table-wrap'}),table=node('table'),caption=node('caption',data.correction?'Jurnal pengganti yang akan dicatat':'Jurnal yang akan dicatat'),head=node('thead'),tr=node('tr');for(const label of ['Akun','Debit','Kredit'])tr.append(node('th',label,{scope:'col'}));head.append(tr);table.append(caption,head);const body=node('tbody');for(const j of s.jurnal){const r=node('tr');r.append(node('td',j.akun+' · '+j.nama),node('td',money(j.debit)),node('td',money(j.kredit)));body.append(r);}table.append(body);wrap.append(table);impact.append(wrap);}
   else impact.append(node('p','Tidak ada jurnal buatan bernilai nol; perpindahan nilai bersih antar akun adalah nol.'));
   impact.append(node('p','Bahan bruto dipakai sebelum hasil ditambahkan. Formula bertingkat tidak diproduksi otomatis. Biaya produksi dikreditkan ke akun produksi; realisasi dibukukan terpisah melalui Biaya.'));
   form.dispatchEvent(new CustomEvent('lajur:conversion-quote',{detail:data}));

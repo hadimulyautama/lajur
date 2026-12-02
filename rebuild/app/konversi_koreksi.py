@@ -61,7 +61,7 @@ def operation(conn,ident):
 
 def state(conn,row):
     op=conn.execute('SELECT id,jenis,pengganti_id,jurnal_id,waktu FROM lajur.koreksi_konversi_produk WHERE asal_id=%s',(row['id'],)).fetchone()
-    parent=conn.execute('SELECT id,asal_id,jurnal_id,waktu FROM lajur.koreksi_konversi_produk WHERE pengganti_id=%s',(row['id'],)).fetchone()
+    parent=conn.execute('SELECT k.id,k.asal_id,k.jurnal_id,k.waktu,s.nomor FROM lajur.koreksi_konversi_produk k JOIN lajur.konversi_produk s ON(s.perusahaan_id,s.id)=(k.perusahaan_id,k.asal_id) WHERE k.pengganti_id=%s',(row['id'],)).fetchone()
     result=dict(status='Tercatat',op=op,parent=parent,reason='',edit_reason='')
     if op:result['status']='Dikoreksi' if op[1]=='ubah' else 'Dihapus';return result
     try:

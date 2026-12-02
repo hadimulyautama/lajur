@@ -140,6 +140,19 @@ class Lifecycle(unittest.TestCase):
         html=routes.render(uuid4(),values,row,opts)
         self.assertIn('Simpan Perubahan',html);self.assertIn('value="g"',html)
         self.assertNotIn('"satuan_utama"',html)
+    def test_parent_context_is_near_status_before_action_links(self):
+        values,row=sample();parent=(uuid4(),uuid4(),None,None,'KP-2026-1')
+        state=dict(status='Tercatat',op=None,parent=parent,reason='',edit_reason='')
+        html=view.actions(row,state,writable=True)
+        self.assertLess(html.index('Menggantikan KP-2026-1'),html.index('Ubah Konversi'))
+        self.assertIn('bukan proses produksi baru',html)
+    def test_correction_calculation_context_is_folded_and_explicit(self):
+        from test_konversi_sumber import recorded
+        values,row=sample();snap=recorded()['snapshot']
+        html=form.editor(uuid4(),values,snap=snap,correction=dict(nomor=row['nomor'],comparison='<h3>Perubahan dokumen</h3>'))
+        self.assertIn('<details data-correction-calculation>',html)
+        self.assertIn('bukan saldo gudang saat ini',html)
+        self.assertLess(html.index('Perubahan dokumen'),html.index('<details data-correction-calculation>'))
     def test_new_scripts_parse(self):
         for html in (view.CLIENT,view.DELETE_SCRIPT):
             for source in re.findall(r'<script>(.*?)</script>',html,flags=re.S):

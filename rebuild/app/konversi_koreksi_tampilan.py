@@ -6,10 +6,13 @@ from .persediaan_forms import json_data,cancel_control
 from .persediaan_form_client import script
 from .tampilan_tanggal import tanggal_tampil,waktu_tampil
 BASE=domain.BASE
-STYLE='<style>.conversion-actions{display:flex;gap:.6rem;flex-wrap:wrap;margin:1rem 0}.conversion-actions .danger{color:#9f2020;border-color:#bd4b4b}.conversion-diff{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,18rem),1fr));gap:.75rem}.conversion-diff article{border:1px solid #dbe2e8;border-radius:.6rem;padding:.8rem;min-width:0;overflow-wrap:anywhere}.conversion-diff dl{margin:.5rem 0}.conversion-diff dt{font-weight:600}.conversion-diff dd{margin:0 0 .4rem}.conversion-state{font-weight:650}.conversion-audit{border-top:1px solid #dbe2e8;margin-top:1.5rem;padding-top:1rem}</style>'
+STYLE='<style>.conversion-actions{display:flex;gap:.6rem;flex-wrap:wrap;margin:1rem 0}.conversion-actions .danger{color:#9f2020;border-color:#bd4b4b}.conversion button.secondary{background:#edf1ee;color:#173e2c;border:1px solid #8da397}.conversion button.danger{background:#9f2020;color:#fff;border:1px solid #9f2020}.conversion-diff{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,18rem),1fr));gap:.75rem}.conversion-diff article{border:1px solid #dbe2e8;border-radius:.6rem;padding:.8rem;min-width:0;overflow-wrap:anywhere}.conversion-diff dl{margin:.5rem 0}.conversion-diff dt{font-weight:600}.conversion-diff dd{margin:0 0 .4rem}.conversion-state{font-weight:650}.conversion-audit{border-top:1px solid #dbe2e8;margin-top:1.5rem;padding-top:1rem}</style>'
 
 def actions(row,state,*,writable=False):
     result=STYLE+'<p class="conversion-state">Status: '+text(state['status'])+'</p>'
+    if state['parent']:
+        parent=state['parent'];label=('Menggantikan '+parent[4]) if len(parent)>4 else 'Konversi pengganti — lihat versi sebelumnya'
+        result+='<p class="notice"><a href="'+BASE+'/'+str(parent[1])+'">'+text(label)+'</a>. Perbaikan transaksi yang sama, bukan proses produksi baru.</p>'
     if state['op']:
         op=state['op'];result+='<p>Konversi ini sudah '+('dikoreksi' if op[1]=='ubah' else 'dihapus')+'. Riwayat asli tetap tersedia.</p>'
         if op[2]:result+='<p><a href="'+BASE+'/'+str(op[2])+'">Buka konversi pengganti</a></p>'
