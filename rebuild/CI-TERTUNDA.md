@@ -952,3 +952,19 @@ Bukti operator byte-exact native18.7 PASS4.406s di fixture baru (bukan durasi Ra
 Local dan remote293unit/27berkas PASS, run46824446024/job143265924171 pull_request/attempt1/exactf8546c7. FullCI NOT RUN. NativeQA, installer/restore/protocol/rescue terlingkup PASS; pure rescue2statusaccepted/5held. Reader33flag0 pada schema32 populated juga PASS normalbrowser1366/390 tanpa businessPOST. Ketiga fixture baru diarsip/dihentikan, periode/hak dipulihkan dan koneksi ditutup.
 
 Deploy belum berjalan: automaticapprovalrejectaccept_deploy patch27828492...; sourceBeta42/schema32tetap. Jangan retry atau memakai CLI untuk melewati penolakan. Siapkan/terima persetujuan spesifik planreader→drain/writehold/backuprestore/migration→activate sebelum mencoba jalur resmi lagi, baca status patch dahulu. Pemeriksaan hosted setelah login/action43 tetapBELUMDIUJI; fixture tidak menggantikannya.
+
+
+### Rilis PR43 selesai — 2 Desember 2026, 20.30 WIB
+
+Exact f8546c729d6ad714b408e4b763692445dabe52a6 sudah aktif pada Railway1a02096d-425e-4a2c-a34a-60860f480234 SUCCESS. Persetujuan khusus pengguna diterima atas reader33 nonaktif, jeda Simpan, cadangan/pemulihan internal, migrasi0033 dan aktivasi. Penolakan awal di atas tetap histori; tidak ada jalur bypass. Dua patch resmi diterapkan sekali: source27828492… dan aktivasi satu flag a606ef36….
+
+- Reader33/flag0: deployment13ea19af SUCCESS,105berkas runtime cocok manifest68577e12; reader42a926 REMOVED sebelum operator.
+- Operator df63eaa3399c4739a4c09b1104ebd886 PASS; backup1.979.129byte tetap di volume Beta, restore internal benar-benar diverifikasi dan dikarantina (akun aplikasi tidak mendapat CONNECT). Ini same-cluster, bukan cloud/PITR atau pemulihan volume hilang.
+- Migrasi0033 marker/hash622d659b… benar,30modul/85tabel.83tabel lama selainregistry dan3sequence tetap;29marker lama tetap dan1baru. Tabel koreksi baru0baris. Golden katalog/ACL, reader33 dan indeks32 lulus; override DB kembali[] dan cleanup UNFROZEN.
+- Aktivasi resmi hanya LAJUR_KOREKSI_KONVERSI_ENABLED=1. Runtime exactf854/105berkas/24flag diperiksa; configured+writable true.9GET HTTPS: health/login200; daftar/form/aksi Konversi, Penjualan, Buku Besar dan KasBank signed-out401 sesuai kontrak. Railway online1/1, staged/pendingwork kosong.
+- Browser resmi in-app memperlihatkan judul Masuk · Lajur, Email/Kata sandi/tombol Masuk dan footer Data contoh. Tidak memasukkan kredensial, tidak ada sesi Lajur terautentikasi pada permukaan tersebut,0POST bisnis. Bukan verifikasi hosted setelah login atau klaim browser Chrome pengguna sudah signed-out.
+- Bukti293unit/27berkas local/remote exact run46824446024 tetap dipakai, tidak diulang. QA fixture FIFO/AVERAGE1366/390 dan6POST303 tetap fixture, bukan transaksi Beta. **Full CI NOT RUN dan tetap tertunda atas perintah eksplisit.** Hosted authenticated Ubah/Hapus, Safari/HP fisik/final no-JS belum diuji.
+
+Dua oracle probe awal pemilik keliru: path /konversi-produk tidak ada (404), lalu rute benar /manufaktur/konversi mengembalikan401 alih-alih dugaan303. Sumber web.py:160–165 memang mensyaratkan401 Silakan masuk tanpa cookie. Bukti gagal disimpan terpisah; pemeriksaan final memakai URL/kontrak sumber yang tepat. Aplikasi tidak diubah untuk meluluskan probe dan transaksi/migrasi tidak diulang.
+
+Receipt final: READER33-RUNTIME-OFF.json, READER33-HTTPS-OFF.json, OPERATOR-BETA-SUMMARY.json, SCHEMA33-READBACK.json, ACTIVE43-RUNTIME.json, ACTIVE43-HTTPS.json dan RAILWAY-TERMINAL43.json di /private/tmp/lajur-release-konversi33-cftcs2jn. QA independen qa_neraca_saldo42 menerima konsistensi delta final secara terlingkup; bukan observasi Beta mandiri. Rollback minimum reader33/flag0; jangan seluruh reader42 pada schema33.

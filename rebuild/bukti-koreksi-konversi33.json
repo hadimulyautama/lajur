@@ -1,6 +1,6 @@
 {
   "feature": "Ubah/Hapus Konversi Produk",
-  "status": "PUSHED_PR43_QA_GREEN_DEPLOY_AUTO_REVIEW_REJECTED",
+  "status": "LIVE_PR43_EXACT_RUNTIME_SCHEMA33_VERIFIED",
   "baseline_application": "4791eca65f1982c119dd9084499aeb260ab9f437",
   "financial_source": "e3c4e1bbfef55c164697a4b01fa6ba081438501f",
   "browser_financial_source": "88cb5be173524be768696b2e6308862a3547476f",
@@ -74,31 +74,25 @@
   ],
   "release": {
     "pushed": true,
-    "deployed": false,
-    "beta_observed_application": "4791eca65f1982c119dd9084499aeb260ab9f437",
-    "beta_observed_schema": "0032",
-    "staged": {
-      "patch_id": "27828492-7a3d-47cf-bad6-cec0d3604aad",
-      "fields": [
-        "source.branch",
-        "source.commitSha"
-      ],
-      "changes": 2,
-      "status": "STAGED"
-    },
+    "deployed": true,
+    "beta_observed_application": "f8546c729d6ad714b408e4b763692445dabe52a6",
+    "beta_observed_schema": "0033",
+    "staged": null,
     "remaining": [
-      "Specific user approval for reviewed staged rollout",
-      "Compatible reader33 flag0 live/drain",
-      "Scoped hosted internal backup+restore/migration",
-      "Activation/exact runtime+HTTPS verification"
+      "Hosted authenticated Ubah/Hapus business-flow verification",
+      "Safari/physical phone/final no-JS submit remain untested"
     ],
     "pr": "https://github.com/hadimulyautama/lajur/pull/43",
     "head": "f8546c729d6ad714b408e4b763692445dabe52a6",
     "approval": {
-      "status": "AUTO_REVIEW_REJECTED",
+      "status": "USER_SPECIFIC_CONSENT_RECEIVED_AND_EXECUTED",
       "pending_card": false,
-      "specific_new_consent": false,
-      "reason": "General deploy authorization judged insufficient for compatibility/drain/writehold/backup/migration sequence; no bypass attempted."
+      "specific_new_consent": true,
+      "scope": [
+        "reader33/flag0",
+        "temporary save hold/internal backup/quarantine restore/migration0033",
+        "activation/exact verification"
+      ]
     },
     "remote_targeted": {
       "run_id": 46824446024,
@@ -109,6 +103,142 @@
       "files": 27,
       "head": "f8546c729d6ad714b408e4b763692445dabe52a6",
       "full_ci": "NOT RUN"
+    },
+    "reader_deployment": "13ea19af-7c68-49cd-9a96-23b1ad5c3d98",
+    "deployment": "1a02096d-425e-4a2c-a34a-60860f480234",
+    "runtime": {
+      "app_files": 105,
+      "app_digest": "68577e122ecc4aabbb1734d5fa0a728d3218e310a70a5a998b8cccfef08d7fd6",
+      "manifest_matches": true,
+      "feature_enabled": true,
+      "writable": true,
+      "feature_flag_count": 24
+    },
+    "migration_readback": {
+      "status": "PASS_SCHEMA33_READBACK_UNFROZEN",
+      "operation": "df63eaa3399c4739a4c09b1104ebd886",
+      "module": [
+        "0033_koreksi_konversi",
+        "622d659b732a6e038ef306c7f593a989034defc5153a5d029bdb6cb1df13484e"
+      ],
+      "modules": 30,
+      "tables": 85,
+      "new_table_rows": 0,
+      "database_overrides": [],
+      "restore_quarantined": true,
+      "restore_app_connect": false,
+      "old_app_sessions_at_freeze": 0,
+      "backup": {
+        "status": "PASS_INTERNAL_BACKUP_RESTORE",
+        "sha256": "12f40144194dd210d89f46a052544a49b4be2855433e38f2bd665ba12cffccb5",
+        "bytes": 1979129,
+        "tables": 84,
+        "sequences": 3,
+        "restore_database": "lajur_restore_indeks32_df63eaa3399c4739",
+        "restore_quarantined": true,
+        "scope": "same-cluster; dump/data stay internal; bounded hashes; actual principal bindings checked; not cloud/PITR/lost-volume recovery"
+      },
+      "migration": {
+        "status": "PASS_SCHEMA33",
+        "operation": "df63eaa3399c4739a4c09b1104ebd886",
+        "sql_sha256": "eb7b552fd1714563cb57fe00bbdb5d30bc92dcdd7487f47655bd921b6a8a99b8",
+        "old_tables_retained": 83,
+        "sequences_retained": 3,
+        "old_markers_retained": 29,
+        "new_marker": [
+          "0033_koreksi_konversi",
+          "622d659b732a6e038ef306c7f593a989034defc5153a5d029bdb6cb1df13484e"
+        ],
+        "new_tables_empty": 1,
+        "metadata_removed": 8,
+        "metadata_added": 74,
+        "acl_added": 21,
+        "index_ready": true,
+        "reader33_ready": true
+      },
+      "cleanup": {
+        "operation": "df63eaa3399c4739a4c09b1104ebd886",
+        "status": "UNFROZEN",
+        "prior": [],
+        "restored": "no database-specific override"
+      }
+    },
+    "https_signedout": {
+      "status": "PASS_ACTIVE43_HTTPS_SIGNED_OUT",
+      "requests": [
+        {
+          "path": "/health",
+          "status": 200,
+          "expected": 200
+        },
+        {
+          "path": "/login",
+          "status": 200,
+          "expected": 200
+        },
+        {
+          "path": "/manufaktur/konversi",
+          "status": 401,
+          "expected": 401
+        },
+        {
+          "path": "/manufaktur/konversi/baru",
+          "status": 401,
+          "expected": 401
+        },
+        {
+          "path": "/manufaktur/konversi/00000000-0000-4000-8000-000000000000/ubah",
+          "status": 401,
+          "expected": 401
+        },
+        {
+          "path": "/manufaktur/konversi/00000000-0000-4000-8000-000000000000/hapus",
+          "status": 401,
+          "expected": 401
+        },
+        {
+          "path": "/penjualan",
+          "status": 401,
+          "expected": 401
+        },
+        {
+          "path": "/buku-besar",
+          "status": 401,
+          "expected": 401
+        },
+        {
+          "path": "/kas-bank",
+          "status": 401,
+          "expected": 401
+        }
+      ],
+      "business_post": 0,
+      "meaning": "Health/login and authentication guards only; not authenticated business-flow QA"
+    },
+    "browser": {
+      "surface": "ChatGPT in-app browser",
+      "observed": "Masuk · Lajur; Email/Kata sandi/Masuk ke Lajur displayed; Data contoh footer",
+      "existing_authenticated_Lajur_tab_found": false,
+      "credentials_entered": false,
+      "business_POST": 0,
+      "authenticated_flow": "NOT_TESTED_HOSTED"
+    },
+    "railway": {
+      "state": "online",
+      "running_replicas": 1,
+      "pending_work": [],
+      "staged": null,
+      "old_reader42": "REMOVED",
+      "initial_reader33": "REMOVED",
+      "final_deployment_status": "SUCCESS"
+    },
+    "rollback": "Reader33 f8546c7 compatible schema0033 with LAJUR_KOREKSI_KONVERSI_ENABLED=0; never entire reader42 or overwrite history from old backup.",
+    "receipt_root": "/private/tmp/lajur-release-konversi33-cftcs2jn",
+    "independent_receipt_review": {
+      "reviewer": "qa_neraca_saldo42",
+      "status": "ACCEPT_SCOPED",
+      "method": "Read local receipts only; not independent Beta inspection",
+      "limits": "Health/login/signed-out guards; authenticated business flow not tested hosted; previous293tests and fixture QA distinct"
     }
   },
   "cleanup": {
@@ -116,5 +246,46 @@
     "archived_and_stopped": 3,
     "old_labs_untouched": true,
     "native_beta_mutations": false
-  }
+  },
+  "release_history": [
+    {
+      "pushed": true,
+      "deployed": false,
+      "beta_observed_application": "4791eca65f1982c119dd9084499aeb260ab9f437",
+      "beta_observed_schema": "0032",
+      "staged": {
+        "patch_id": "27828492-7a3d-47cf-bad6-cec0d3604aad",
+        "fields": [
+          "source.branch",
+          "source.commitSha"
+        ],
+        "changes": 2,
+        "status": "STAGED"
+      },
+      "remaining": [
+        "Specific user approval for reviewed staged rollout",
+        "Compatible reader33 flag0 live/drain",
+        "Scoped hosted internal backup+restore/migration",
+        "Activation/exact runtime+HTTPS verification"
+      ],
+      "pr": "https://github.com/hadimulyautama/lajur/pull/43",
+      "head": "f8546c729d6ad714b408e4b763692445dabe52a6",
+      "approval": {
+        "status": "AUTO_REVIEW_REJECTED",
+        "pending_card": false,
+        "specific_new_consent": false,
+        "reason": "General deploy authorization judged insufficient for compatibility/drain/writehold/backup/migration sequence; no bypass attempted."
+      },
+      "remote_targeted": {
+        "run_id": 46824446024,
+        "job_id": 143265924171,
+        "attempt": 1,
+        "status": "SUCCESS",
+        "tests": 293,
+        "files": 27,
+        "head": "f8546c729d6ad714b408e4b763692445dabe52a6",
+        "full_ci": "NOT RUN"
+      }
+    }
+  ]
 }
