@@ -1,6 +1,6 @@
 # ADR-0033: Ubah dan Hapus Konversi Produk
 
-Status: Usulan, menunggu review dan QA exact kandidat.
+Status: Kontrak diterima untuk irisan terbatas; rilis Beta masih menunggu gerbang operator dan verifikasi hosted.
 Tanggal: 2 Desember 2026 (Asia/Jakarta).
 Pemilik implementasi: root. Akuntansi, PostgreSQL dan QA meninjau terpisah.
 
@@ -18,8 +18,17 @@ Pratinjau pengganti menggunakan prefix sebelum sumber untuk memulihkan keadaan v
 Overwrite akan merusak jejak biaya/jurnal dan ditolak. Membalik melalui parameter leg pada writer lama tidak cukup: generator dan proof lama hanya mengenal forward Konversi. Adapter inverse baru diperlukan. Pembukaan koreksi dengan aktivitas lanjutan akan memerlukan perhitungan ulang rantai biaya; ditahan pada irisan ini dengan alasan terlihat. Tidak ada kebijakan valuasi baru, lot fisik atau integrasi PadiFlow.
 
 ## Gerbang
-- [ ] Review akuntansi/DB dan oracle independen.
-- [ ] UI/UX, QA browser desktop/390 dan Batal tanpa tulis.
-- [ ] PostgreSQL: FIFO/AVERAGE, multi-hasil/self/rework, net-jurnal-nol, replay/race/rollback/isolasi/periode.
-- [ ] Instalasi/restore/rollback dan reader exact schema0032→0033, tanpa full CI.
+- [x] Review akuntansi/DB dan oracle independen.
+- [x] UI/UX dan QA browser desktop/390; Batal tanpa tulis. Enam POST diuji88cb, delta presentasi893 diperiksa terpisah tanpa mengulang transaksi.
+- [x] PostgreSQL terarah: FIFO/AVERAGE, multi-hasil/self, net-jurnal-nol, replay/race/rollback/isolasi/periode.
+- [x] Installer/restore32–33 sintetis; protokol operator byte-exact juga PASS pada fixture baru. Reader42 tidak kompatibel sesudah migrasi; rollback minimum reader33 dengan flag0. Pemeriksaan hosted masih wajib.
 - [ ] Push/targeted checks/rilis Beta resmi hanya setelah bukti lengkap; belum tayang.
+
+
+## Batas bukti dan operasi
+
+Koreksi mempertahankan tanggal, gudang, produk utama dan versi formula. Semua aktivitas fisik setelah source pada pasangan terkait menahan koreksi, termasuk aktivitas lanjutan yang sudah dibalik. Ini batas irisan; tidak menjanjikan kalkulasi ulang rantai biaya otomatis. Formula yang berubah menahan Ubah; Hapus dinilai dari fakta asal dan guard terpisah. Nilai sumber FIFO/AVERAGE serta kebijakan samping yang sudah ada tetap.
+
+Uji unit pemulihan membuktikan retensi input/fingerprint jika akses masih dapat diperiksa. Jika autentikasi database seluruhnya gagal, respons tetap menutup akses tanpa menampilkan data; bukan klaim form selalu tampil saat outage. Hosted, Safari, HP fisik dan seluruh alur tanpa JavaScript belum dibuktikan oleh pack browser ini.
+
+Perubahan kode aplikasi finansial pada e3c4e1b, guard reader40e52, perbaikan koleksi form88cb, lalu presentasi/query parent893c2d0 dipisahkan dalam receipt. Tidak memindahkan label PASS transaksi88cb ke893 tanpa kualifikasi. CI penuh tidak dijalankan.

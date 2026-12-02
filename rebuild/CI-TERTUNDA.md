@@ -938,3 +938,10 @@ Exact107fad242cdde92d9c41ac57a70fd27368c09e0e: targeted46738055869 SUCCESS attem
 ## Kandidat Ubah/Hapus Konversi — 2 Desember 2026
 
 Baseline4791eca/schema0032; cabang lokal fitur/ubah-hapus-konversi-des2. Tidak ada CI penuh, push atau deploy pada checkpoint ini. PostgreSQL baru sepenuhnya sintetis: native18.7, role/aktor/perusahaan/sandi baru; tidak meng-clone DB, menyalin hash atau merebinding akses fixture sebelumnya. Fixture perf d688 HOLD tetap utuh. Raw migrasi0033 diuji rollback lalu apply; masalah sintaks/proyeksi yang ditemukan diperbaiki sebelum koreksi pertama. Inti FIFO/AVERAGE dua koreksi→Hapus+replay lulus dengan oracle independen; 90 unit Konversi lulus sebelum penambahan regresi source terakhir. Browser, race/guard, restore, installer exact dan review source terakhir masih tertunda; jangan menyebut irisan siap rilis. ADR-0033 dan bukti receipt fixture mencatat batas.
+
+
+### Penutupan QA kandidat33 (sebelum rilis)
+
+98 unit Konversi pada893c2d0 lulus; pemilih tes terarah resmi88cb5be lulus291unit/27berkas. Delta893 presentasi dan query parent saja; pemilih exact head berikut wajib dijalankan setelah checkpoint dokumentasi dibekukan. QA PG/browser/UI/UX/backend/frontend/AppSec menerima lingkupnya sendiri, lihat bukti-koreksi-konversi33.json. CI penuh NOT RUN dan tidak diotorisasi. Workflow lama428957709 terverifikasi disabled_manually; targeted430403605 aktif. Main/workflow tidak diubah. Belum push/PR/deploy pada checkpoint ini.
+
+Bukti operator byte-exact native18.7 PASS4.406s di fixture baru (bukan durasi Railway): source84tables/29modules→85/30, semua data lama selainregistry dan3sequence tetap; katalog/ACLdelta exact, backuprestoreterkarantina, unfreeze. Beta baru dibaca metadata: app42/schema32,84tables/3sequence,dbsettings[],appconn0; tidak ada mutasi. Gerbang live compatible reader33flag0/drain/backup/migration/activation/exact remains pending. Rollback minimum reader33flag0, bukan42.

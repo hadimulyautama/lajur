@@ -280,3 +280,22 @@ Arahan Wahid: setiap fitur harus mempunyai Ubah dan Hapus. Untuk master, evaluas
 Prioritas fitur aktif setelah #42: Ubah/Hapus Konversi Produk. Kandidat terisolasi `fitur/ubah-hapus-konversi-des2`, baseline aplikasi4791eca/schema0032. Draft schema0033; **belum push/deploy**. Domain membatasi tanggal/gudang/produk utama/versi formula asal tetap dan source leaf/latest pada semua pasangan. Bahan/jumlah hasil/biaya produksi/hasil samping/alokasi/referensi dapat dikoreksi bila aman; Hapus mengeluarkan efek transaksi aktif melalui inverse yang sama. Dua kali Ubah lalu Hapus dan replay sudah lulus inti PostgreSQL sintetis FIFO/AVERAGE, QA browser serta pemulihan masih tertunda. Ini menutup gap peta existing, bukan peta Kledo kedua.
 
 Batch/lot dipertahankan berikutnya: sumber biaya finansial #42 bukan lot fisik. Implementasi pilihan lot memerlukan ledger kuantitas serta dukungan/guard writer pembelian, konversi, transfer, penjualan dan koreksi; tidak menambahkan dropdown yang tidak memengaruhi posting. Kebijakan FIFO/AVERAGE tidak diubah diam-diam.
+
+
+### Kelengkapan Ubah/Hapus — audit sumber 2 Desember 2026
+
+Keberadaan route di bawah bukan pengujian hosted baru. Peta Kledo existing tetap baseline; matriks ini menutup gap siklus kerja yang diminta Wahid.
+
+| Modul | Ubah | Hapus | Batas/gap nyata |
+|---|---|---|---|
+| Konversi Produk | Kandidat33, satu Simpan; aktual bahan/hasil/biaya/samping/alokasi/ref | Kandidat33, inverse stok/biaya/jurnal | Belum tayang pada checkpoint ini; leaf tanpa aktivitas lanjutan/periode asal terbuka; header/formula tetap. |
+| Biaya multibaris | Tersedia sesuai status unpaid/campuran/parsial/bayar langsung | Tersedia pada flow multibaris | Utang yang kemudian seluruhnya lunas masih ditahan untuk Ubah; alokasi per item tidak dialihkan. Format0007/KasBank bukan Hapus multibaris. |
+| Faktur Jasa | Draf dan koreksi terbit tanpa riwayat penerimaan | Terbit tanpa riwayat penerimaan | Draf Hapus serta koreksi/Hapus invoice dengan histori penerimaan belum tersedia; receipt adalah objek terpisah. |
+| Faktur Barang | Belum tersedia | Belum tersedia | Penerimaan/duplikat/retur juga belum tersedia; tidak otomatis mewarisi aksi Jasa. |
+| Tagihan Pembelian | Tersedia jika belum mempunyai riwayat pembayaran/aktivitas stok lanjutan | Tersedia dengan guard yang sama | Histori pembayaran yang sudah dibalik tetap membatasi versi awal. |
+| Pembayaran Pembelian | Belum tersedia | Tersedia, pembalik berjejak | Hapus lalu bayar baru tidak disebut Ubah. |
+| Transfer Gudang | Tersedia, jumlah/mode/ref | Tersedia, salah catat | Satu barang/perusahaan, leaf aman kedua gudang/periode/biaya; tanggal/gudang/barang tetap. |
+| Saldo Awal Persediaan | Koreksi berjejak tersedia | Belum tersedia | Leaf dan dependensi; header/list barang tetap. |
+| Produk/Satuan, Gudang/Profil Persediaan, Produk Manufaktur | Ubah tersedia; formula berversi | Arsip/aktifkan tersedia, Hapus fisik belum ada | Jangan menyebut Arsip sebagai Hapus; penghapusan master yang direferensikan harus dievaluasi per dependensi. |
+
+Antrean fitur setelah irisan ini tetap mengikuti dependensi: pemilihan batch/lot produksi dengan ledger yang benar, sambil menutup Ubah/Hapus Faktur Barang, Hapus Saldo Awal dan Ubah Pembayaran Pembelian pada irisan terpisah. Jangan membuka fitur baru dengan mengabaikan kedua aksi tersebut atau mengklaim seluruh parity sudah lengkap.
