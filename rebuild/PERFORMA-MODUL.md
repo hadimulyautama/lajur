@@ -1,8 +1,27 @@
 # Audit performa per modul — Lajur
 
-Checkpoint 1 Desember 2026 WIB, melanjutkan audit 30 November. Dokumen ini mengukur implementasi yang tersedia; peta fitur Kledo tetap memakai [REGISTRI-FITUR.md](REGISTRI-FITUR.md).
+Checkpoint 2 Desember 2026 WIB. Peta fitur Kledo tetap memakai [REGISTRI-FITUR.md](REGISTRI-FITUR.md).
 
-Baseline aktif: **rilis #39**, SHA runtime exact `99da2be492ce6346703b8073ba05810ce1e9bc04`, deployment `0bf71c52-5359-49f6-a678-16ca52b3c7bb`, PostgreSQL 18.7, schema **0032**. Indeks Buku Besar sudah aktif; seluruh 99 berkas aplikasi tetap identik dengan #37. Source branch dibekukan, catatan rilis ini memakai branch dokumentasi terpisah. Belum ada pool, cache atau read model baru. Selisih pin rilis #37 tetap menjadi riwayat terbuka pada [bukti lama](bukti-simulasi-keuntungan.json); #39 memenuhi exact SHA. Bagian checkpoint di bawah merekam kondisi pada saat masing-masing pengukuran.
+Baseline aktif **rilis #42**, exact `4791eca65f1982c119dd9084499aeb260ab9f437`, Railway `a926b7be-b9e0-46fe-869e-35d70ac7d3b9` SUCCESS, PostgreSQL 18.7/schema 0032/101 berkas. Indeks Buku Besar #39 dan query Kas & Bank #41 tetap aktif. Source live dibekukan; belum ada pool, cache atau read model baru. Bagian lama di bawah adalah checkpoint pada sumber yang disebut.
+
+## Audit koneksi baca — kandidat lokal, belum push/deploy
+
+Kandidat `d6883ab` hanya mengubah dua rute baca. Koneksi identitas dipakai ulang dalam satu tahap request, tidak dibagi lintas request. Tiga pemeriksaan sesi, dua lookup principal dan dua konteks tenant tetap dijalankan. Identitas ditutup sebelum query berat; tenant ditutup sebelum render; seluruh koneksi tertutup sebelum data privat dikirim. Default writer dan query bisnis tetap.
+
+Baseline 52 GET dan pilot kandidat 52 GET ditutup terpisah. DETAILED membuktikan **8 → 5 koneksi baru**: identitas 6 → 3, tenant tetap 2. Raw autocommit identitas terverifikasi. **Peak established lease yang diamati per request naik 1 → 2** saat identitas dan tenant bertumpang tindih; ini bukan klaim kapasitas meningkat. Waktu gabungan TCP/TLS/auth/driver dipisah dari SQL/fetch/tx-exit/handler, dan tidak disebut waktu TLS murni. AUX 30 PythonSSL dengan CA/hostname valid, TLS 1.3, tanpa Startup/auth/query, merupakan eksperimen terpisah; bukan pecahan actual psycopg connect.
+
+Matched 240 GET memakai urutan BASE/CAND/CAND/BASE, N=30 per arm/sel, layar 1366 px. PostgreSQL native dibatasi 0,5 CPU/500 MB; web/browser di host tidak dibatasi. RLS melihat 1.909.412 baris pada A dan 212.216 baris pada B, distribusi sekitar 90/10. Semua 240 hasil DOM dan oracle jurnal identik. Cache warm dicatat, tanpa eviction, ANALYZE atau warmup tersembunyi.
+
+| Role/modul | HTTP p50 BASE → CAND (ms) | HTTP p95 BASE → CAND (ms) |
+|---|---:|---:|
+| A Kas & Bank |1873,5 → 1774,9|2221,8 → 2056,5|
+| A Buku Besar |762,2 → 667,6|1082,5 → 890,1|
+| B Kas & Bank |435,4 → 339,0|464,8 → 377,0|
+| B Buku Besar |301,4 → 199,5|327,2 → 225,6|
+
+Scaffold p95 membaik 18–27 ms. Dengan N=30, p99 sama dengan maksimum; JSON melaporkan keduanya dan tidak mengklaim estimasi ekor yang kokoh. Target p95 <200 ms belum tercapai, dan hasil ini bukan SLO/Railway. RAM endpoint sekitar 482 MB bukan peak. Delta OOM/swap nol. CPU workflow mencakup bootstrap, proof, login dan background; bukan CPU per request.
+
+**Gerbang tertunda:** 61 unit/7 berkas lokal exact d688 PASS. Remote belum dijalankan karena kode belum dipush; full CI **NOT RUN**. Reliability baca-saja ditutup terlingkup: 10 kasus awal mencapai asersi, kasus pembatalan awal diterima SRE hanya melalui supplemental eventual cleanup, dan dua GET yang belum diluncurkan lulus pada resume terpisah. Original CLI/asersi/premature closure tetap FAILED, bukan kelulusan seluruh 13 kasus. Total 13 GET unik, tanpa replay; error query nyata/recovery, injected refusal/recovery, invalid cookie 401/0 koneksi dan empat request A/B bersamaan mempunyai bukti. Peak established app lease pada batch empat adalah 6, bukan peak PostgreSQL global; saturasi dan general lock waits tidak diukur. Koneksi/proses selesai dan financial readproof tetap. Native positive company switch, downgrade/revoke dan expiry membutuhkan fixture auth yang sah. Automatic approval review menolak setup clone, penyalinan hash dan pengaitan principal karena persetujuan audit umum dinilai belum mencakup perubahan tersebut. Proses setup tidak dimulai; clone, principal atau hash baru tidak dibuat. Tindakan yang ditolak tidak diulang, dan kandidat belum deploy. Rancangan clone hanya memakai data contoh lokal, mempertahankan source/global roles, serta cleanup berdasarkan nama/OID/token; menunggu izin spesifik. [Bukti dan batas](bukti-koneksi-baca.json).
 
 ## Matriks cakupan
 

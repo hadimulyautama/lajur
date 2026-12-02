@@ -1,5 +1,9 @@
 # CI penuh tertunda — Lajur
 
+## Audit koneksi baca — kandidat d688 belum dirilis
+
+Kandidat lokal `d6883ab59b44dd02b7d92f277cd03d700b39ddad` berbasis live #42/schema 32. Sebanyak 61 unit/7 berkas terarah lokal exact PASS; belum ada remote CI, push atau deploy. **Full CI NOT RUN.** Baseline/pilot masing-masing 52 GET dan matched 240 GET menghasilkan data identik serta manfaat terukur; bukan bukti native auth switch, revocation, expiry atau kapasitas konkurensi. Reliability baca-saja diterima terlingkup melalui 10 asersi awal, satu supplemental eventual cleanup dan dua GET resume; original CLI tetap FAILED, bukan kelulusan seluruh 13 kasus. Seluruh 13 GET unik, tanpa replay; financial readproof tetap dan proses/koneksi selesai. Native auth switch/expiry/revoke masih belum diuji. Automatic approval review menolak clone auth sebelum proses dibuat, menunggu izin spesifik. Tindakan tidak diulang dan gerbang tidak dilewati. Beta tetap #42. [Matriks](PERFORMA-MODUL.md)/[JSON](bukti-koneksi-baca.json). Bagian rilis #42 berikut tetap berlaku; utang CI lama tidak dihapus.
+
 ## Rilis PR42 Penelusuran Biaya Bahan — tayang, CI penuh tetap tertunda
 
 Exact aplikasi `4791eca65f1982c119dd9084499aeb260ab9f437`; [PR42](https://github.com/hadimulyautama/lajur/pull/42), deployment `a926b7be-b9e0-46fe-869e-35d70ac7d3b9` SUCCESS pada 2 Desember 2026 10:23 WIB, schema0032 tetap.

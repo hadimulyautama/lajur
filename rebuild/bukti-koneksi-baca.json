@@ -1,0 +1,909 @@
+{
+  "status": "CANDIDATE_LOCAL_PERFORMANCE_PASS_QA_AUTH_BLOCKED",
+  "live_source": "4791eca65f1982c119dd9084499aeb260ab9f437",
+  "live_release": 42,
+  "candidate": "d6883ab59b44dd02b7d92f277cd03d700b39ddad",
+  "candidate_app_digest": "716d0937f29d61b1a6c249f6fe9f271b178093230f413ac07b79a4a5806db1bd",
+  "candidate_pushed": false,
+  "candidate_deployed": false,
+  "source_change": "Only two readroutes reuse identity perstage;3session+2principal+2tenant checks preserved; no pool/cache/globalconfig/schema/writer changes",
+  "unit": {
+    "head": "d6883ab59b44dd02b7d92f277cd03d700b39ddad",
+    "base": "4791eca65f1982c119dd9084499aeb260ab9f437",
+    "returncode": 0,
+    "units": 61,
+    "files": 7,
+    "full_CI": "NOT_RUN",
+    "status": "PASS"
+  },
+  "full_CI": "NOT_RUN",
+  "remote_CI": "NOT_RUN_candidate_not_pushed",
+  "matched": {
+    "path": "/var/folders/yv/1y5h47g17jgcwg2zngqbwrg80000gn/T/lajur-tls43-matched-abba-38je84j5/INDEPENDENT-CLOSED.json",
+    "sha256": "e492bd05248c880d64a35d4db1430b9132314ca6cfaef577e31ea3087069ff66",
+    "design": "BASE/CAND/CAND/BASE;4x60GET;N30perarm/cell;1366;fixedorderbalanced,notrandomized",
+    "cells": [
+      {
+        "role": "lajur_pilot_a",
+        "route": "/kas-bank",
+        "arms": {
+          "BASE": {
+            "HTTP_request_to_response_end_ms": {
+              "N": 30,
+              "p50_ms": 1873.5,
+              "p95_ms": 2221.7999999523163,
+              "p99_ms": 2483.100000023842,
+              "max_ms": 2483.100000023842,
+              "min_ms": 1815.1000000238419
+            },
+            "click_to_scaffold_ms": {
+              "N": 30,
+              "p50_ms": 74.699951171875,
+              "p95_ms": 90.800048828125,
+              "p99_ms": 248.10009765625,
+              "max_ms": 248.10009765625,
+              "min_ms": 58.800048828125
+            },
+            "click_to_data_ms": {
+              "N": 30,
+              "p50_ms": 1898.0,
+              "p95_ms": 2253.599853515625,
+              "p99_ms": 2512.0,
+              "max_ms": 2512.0,
+              "min_ms": 1837.199951171875
+            },
+            "ASGI_ms": {
+              "N": 30,
+              "p50_ms": 1873.600833,
+              "p95_ms": 2221.940792,
+              "p99_ms": 2483.002334,
+              "max_ms": 2483.002334,
+              "min_ms": 1814.7735
+            }
+          },
+          "CAND": {
+            "HTTP_request_to_response_end_ms": {
+              "N": 30,
+              "p50_ms": 1774.8999999761581,
+              "p95_ms": 2056.5,
+              "p99_ms": 2096.899999976158,
+              "max_ms": 2096.899999976158,
+              "min_ms": 1725.3999999761581
+            },
+            "click_to_scaffold_ms": {
+              "N": 30,
+              "p50_ms": 54.800048828125,
+              "p95_ms": 68.199951171875,
+              "p99_ms": 75.699951171875,
+              "max_ms": 75.699951171875,
+              "min_ms": 38.300048828125
+            },
+            "click_to_data_ms": {
+              "N": 30,
+              "p50_ms": 1805.499755859375,
+              "p95_ms": 2100.199951171875,
+              "p99_ms": 2117.30029296875,
+              "max_ms": 2117.30029296875,
+              "min_ms": 1751.800048828125
+            },
+            "ASGI_ms": {
+              "N": 30,
+              "p50_ms": 1774.719709,
+              "p95_ms": 2056.338084,
+              "p99_ms": 2096.881958,
+              "max_ms": 2096.881958,
+              "min_ms": 1725.281541
+            }
+          }
+        },
+        "observed_delta_CAND_minus_BASE_ms": {
+          "HTTP_request_to_response_end_ms": {
+            "p50_ms": -98.60000002384186,
+            "p95_ms": -165.29999995231628,
+            "p99_ms": -386.2000000476837,
+            "max_ms": -386.2000000476837
+          },
+          "click_to_scaffold_ms": {
+            "p50_ms": -19.89990234375,
+            "p95_ms": -22.60009765625,
+            "p99_ms": -172.400146484375,
+            "max_ms": -172.400146484375
+          },
+          "click_to_data_ms": {
+            "p50_ms": -92.500244140625,
+            "p95_ms": -153.39990234375,
+            "p99_ms": -394.69970703125,
+            "max_ms": -394.69970703125
+          },
+          "ASGI_ms": {
+            "p50_ms": -98.881124,
+            "p95_ms": -165.6027079999999,
+            "p99_ms": -386.12037599999985,
+            "max_ms": -386.12037599999985
+          }
+        }
+      },
+      {
+        "role": "lajur_pilot_a",
+        "route": "/buku-besar",
+        "arms": {
+          "BASE": {
+            "HTTP_request_to_response_end_ms": {
+              "N": 30,
+              "p50_ms": 762.1999999284744,
+              "p95_ms": 1082.5,
+              "p99_ms": 1115.6000000238419,
+              "max_ms": 1115.6000000238419,
+              "min_ms": 707.5
+            },
+            "click_to_scaffold_ms": {
+              "N": 30,
+              "p50_ms": 77.5,
+              "p95_ms": 100.2001953125,
+              "p99_ms": 185.5,
+              "max_ms": 185.5,
+              "min_ms": 59.199951171875
+            },
+            "click_to_data_ms": {
+              "N": 30,
+              "p50_ms": 797.60009765625,
+              "p95_ms": 1121.0,
+              "p99_ms": 1145.89990234375,
+              "max_ms": 1145.89990234375,
+              "min_ms": 726.300048828125
+            },
+            "ASGI_ms": {
+              "N": 30,
+              "p50_ms": 761.943541,
+              "p95_ms": 1082.52775,
+              "p99_ms": 1115.716,
+              "max_ms": 1115.716,
+              "min_ms": 707.375625
+            }
+          },
+          "CAND": {
+            "HTTP_request_to_response_end_ms": {
+              "N": 30,
+              "p50_ms": 667.6000000238419,
+              "p95_ms": 890.1000000238419,
+              "p99_ms": 1061.6000000238419,
+              "max_ms": 1061.6000000238419,
+              "min_ms": 600.3000000715256
+            },
+            "click_to_scaffold_ms": {
+              "N": 30,
+              "p50_ms": 57.300048828125,
+              "p95_ms": 76.10009765625,
+              "p99_ms": 76.599853515625,
+              "max_ms": 76.599853515625,
+              "min_ms": 39.10009765625
+            },
+            "click_to_data_ms": {
+              "N": 30,
+              "p50_ms": 687.7001953125,
+              "p95_ms": 934.199951171875,
+              "p99_ms": 1097.800048828125,
+              "max_ms": 1097.800048828125,
+              "min_ms": 633.5
+            },
+            "ASGI_ms": {
+              "N": 30,
+              "p50_ms": 667.461084,
+              "p95_ms": 889.833916,
+              "p99_ms": 1061.64725,
+              "max_ms": 1061.64725,
+              "min_ms": 600.372167
+            }
+          }
+        },
+        "observed_delta_CAND_minus_BASE_ms": {
+          "HTTP_request_to_response_end_ms": {
+            "p50_ms": -94.59999990463257,
+            "p95_ms": -192.39999997615814,
+            "p99_ms": -54.0,
+            "max_ms": -54.0
+          },
+          "click_to_scaffold_ms": {
+            "p50_ms": -20.199951171875,
+            "p95_ms": -24.10009765625,
+            "p99_ms": -108.900146484375,
+            "max_ms": -108.900146484375
+          },
+          "click_to_data_ms": {
+            "p50_ms": -109.89990234375,
+            "p95_ms": -186.800048828125,
+            "p99_ms": -48.099853515625,
+            "max_ms": -48.099853515625
+          },
+          "ASGI_ms": {
+            "p50_ms": -94.48245699999995,
+            "p95_ms": -192.69383399999992,
+            "p99_ms": -54.06874999999991,
+            "max_ms": -54.06874999999991
+          }
+        }
+      },
+      {
+        "role": "lajur_pilot_b",
+        "route": "/kas-bank",
+        "arms": {
+          "BASE": {
+            "HTTP_request_to_response_end_ms": {
+              "N": 30,
+              "p50_ms": 435.39999997615814,
+              "p95_ms": 464.7999999523163,
+              "p99_ms": 465.5,
+              "max_ms": 465.5,
+              "min_ms": 398.8000000715256
+            },
+            "click_to_scaffold_ms": {
+              "N": 30,
+              "p50_ms": 75.999755859375,
+              "p95_ms": 82.900146484375,
+              "p99_ms": 88.5,
+              "max_ms": 88.5,
+              "min_ms": 55.5
+            },
+            "click_to_data_ms": {
+              "N": 30,
+              "p50_ms": 461.5,
+              "p95_ms": 494.900146484375,
+              "p99_ms": 496.10009765625,
+              "max_ms": 496.10009765625,
+              "min_ms": 407.699951171875
+            },
+            "ASGI_ms": {
+              "N": 30,
+              "p50_ms": 435.208875,
+              "p95_ms": 464.577958,
+              "p99_ms": 465.320208,
+              "max_ms": 465.320208,
+              "min_ms": 398.670875
+            }
+          },
+          "CAND": {
+            "HTTP_request_to_response_end_ms": {
+              "N": 30,
+              "p50_ms": 339,
+              "p95_ms": 377.0,
+              "p99_ms": 391.7999999523163,
+              "max_ms": 391.7999999523163,
+              "min_ms": 298.40000009536743
+            },
+            "click_to_scaffold_ms": {
+              "N": 30,
+              "p50_ms": 51.10009765625,
+              "p95_ms": 65.300048828125,
+              "p99_ms": 73.89990234375,
+              "max_ms": 73.89990234375,
+              "min_ms": 37.199951171875
+            },
+            "click_to_data_ms": {
+              "N": 30,
+              "p50_ms": 360.89990234375,
+              "p95_ms": 384.900146484375,
+              "p99_ms": 427.800048828125,
+              "max_ms": 427.800048828125,
+              "min_ms": 312.900146484375
+            },
+            "ASGI_ms": {
+              "N": 30,
+              "p50_ms": 338.930916,
+              "p95_ms": 376.933166,
+              "p99_ms": 392.567125,
+              "max_ms": 392.567125,
+              "min_ms": 298.48475
+            }
+          }
+        },
+        "observed_delta_CAND_minus_BASE_ms": {
+          "HTTP_request_to_response_end_ms": {
+            "p50_ms": -96.39999997615814,
+            "p95_ms": -87.79999995231628,
+            "p99_ms": -73.70000004768372,
+            "max_ms": -73.70000004768372
+          },
+          "click_to_scaffold_ms": {
+            "p50_ms": -24.899658203125,
+            "p95_ms": -17.60009765625,
+            "p99_ms": -14.60009765625,
+            "max_ms": -14.60009765625
+          },
+          "click_to_data_ms": {
+            "p50_ms": -100.60009765625,
+            "p95_ms": -110.0,
+            "p99_ms": -68.300048828125,
+            "max_ms": -68.300048828125
+          },
+          "ASGI_ms": {
+            "p50_ms": -96.27795899999995,
+            "p95_ms": -87.644792,
+            "p99_ms": -72.753083,
+            "max_ms": -72.753083
+          }
+        }
+      },
+      {
+        "role": "lajur_pilot_b",
+        "route": "/buku-besar",
+        "arms": {
+          "BASE": {
+            "HTTP_request_to_response_end_ms": {
+              "N": 30,
+              "p50_ms": 301.39999997615814,
+              "p95_ms": 327.2000000476837,
+              "p99_ms": 365.2999999523163,
+              "max_ms": 365.2999999523163,
+              "min_ms": 277.6999999284744
+            },
+            "click_to_scaffold_ms": {
+              "N": 30,
+              "p50_ms": 74.199951171875,
+              "p95_ms": 91.7001953125,
+              "p99_ms": 95.39990234375,
+              "max_ms": 95.39990234375,
+              "min_ms": 57.800048828125
+            },
+            "click_to_data_ms": {
+              "N": 30,
+              "p50_ms": 319.60009765625,
+              "p95_ms": 358.900146484375,
+              "p99_ms": 404.400146484375,
+              "max_ms": 404.400146484375,
+              "min_ms": 293.099853515625
+            },
+            "ASGI_ms": {
+              "N": 30,
+              "p50_ms": 301.339458,
+              "p95_ms": 327.251125,
+              "p99_ms": 365.206042,
+              "max_ms": 365.206042,
+              "min_ms": 277.639416
+            }
+          },
+          "CAND": {
+            "HTTP_request_to_response_end_ms": {
+              "N": 30,
+              "p50_ms": 199.5,
+              "p95_ms": 225.60000002384186,
+              "p99_ms": 290.10000002384186,
+              "max_ms": 290.10000002384186,
+              "min_ms": 180.0
+            },
+            "click_to_scaffold_ms": {
+              "N": 30,
+              "p50_ms": 51.60009765625,
+              "p95_ms": 64.999755859375,
+              "p99_ms": 69.300048828125,
+              "max_ms": 69.300048828125,
+              "min_ms": 38.699951171875
+            },
+            "click_to_data_ms": {
+              "N": 30,
+              "p50_ms": 220.39990234375,
+              "p95_ms": 248.599853515625,
+              "p99_ms": 314.900146484375,
+              "max_ms": 314.900146484375,
+              "min_ms": 194.699951171875
+            },
+            "ASGI_ms": {
+              "N": 30,
+              "p50_ms": 199.490458,
+              "p95_ms": 225.481125,
+              "p99_ms": 290.403458,
+              "max_ms": 290.403458,
+              "min_ms": 179.810625
+            }
+          }
+        },
+        "observed_delta_CAND_minus_BASE_ms": {
+          "HTTP_request_to_response_end_ms": {
+            "p50_ms": -101.89999997615814,
+            "p95_ms": -101.60000002384186,
+            "p99_ms": -75.19999992847443,
+            "max_ms": -75.19999992847443
+          },
+          "click_to_scaffold_ms": {
+            "p50_ms": -22.599853515625,
+            "p95_ms": -26.700439453125,
+            "p99_ms": -26.099853515625,
+            "max_ms": -26.099853515625
+          },
+          "click_to_data_ms": {
+            "p50_ms": -99.2001953125,
+            "p95_ms": -110.30029296875,
+            "p99_ms": -89.5,
+            "max_ms": -89.5
+          },
+          "ASGI_ms": {
+            "p50_ms": -101.84899999999999,
+            "p95_ms": -101.77000000000001,
+            "p99_ms": -74.80258400000002,
+            "max_ms": -74.80258400000002
+          }
+        }
+      }
+    ],
+    "per_block_cells": [
+      {
+        "block": 0,
+        "arm": "BASE",
+        "role": "lajur_pilot_a",
+        "route": "/kas-bank",
+        "HTTP": {
+          "N": 15,
+          "p50_ms": 1871.0,
+          "p95_ms": 2483.100000023842,
+          "p99_ms": 2483.100000023842,
+          "max_ms": 2483.100000023842,
+          "min_ms": 1822.8999999761581
+        },
+        "scaffold": {
+          "N": 15,
+          "p50_ms": 79.300048828125,
+          "p95_ms": 248.10009765625,
+          "p99_ms": 248.10009765625,
+          "max_ms": 248.10009765625,
+          "min_ms": 66.2001953125
+        }
+      },
+      {
+        "block": 0,
+        "arm": "BASE",
+        "role": "lajur_pilot_a",
+        "route": "/buku-besar",
+        "HTTP": {
+          "N": 15,
+          "p50_ms": 752.6000000238419,
+          "p95_ms": 1115.6000000238419,
+          "p99_ms": 1115.6000000238419,
+          "max_ms": 1115.6000000238419,
+          "min_ms": 711.2000000476837
+        },
+        "scaffold": {
+          "N": 15,
+          "p50_ms": 77.5,
+          "p95_ms": 95.900146484375,
+          "p99_ms": 95.900146484375,
+          "max_ms": 95.900146484375,
+          "min_ms": 63.500244140625
+        }
+      },
+      {
+        "block": 0,
+        "arm": "BASE",
+        "role": "lajur_pilot_b",
+        "route": "/kas-bank",
+        "HTTP": {
+          "N": 15,
+          "p50_ms": 438.7000000476837,
+          "p95_ms": 464.7999999523163,
+          "p99_ms": 464.7999999523163,
+          "max_ms": 464.7999999523163,
+          "min_ms": 406.10000002384186
+        },
+        "scaffold": {
+          "N": 15,
+          "p50_ms": 77.10009765625,
+          "p95_ms": 81.499755859375,
+          "p99_ms": 81.499755859375,
+          "max_ms": 81.499755859375,
+          "min_ms": 62.800048828125
+        }
+      },
+      {
+        "block": 0,
+        "arm": "BASE",
+        "role": "lajur_pilot_b",
+        "route": "/buku-besar",
+        "HTTP": {
+          "N": 15,
+          "p50_ms": 301.1999999284744,
+          "p95_ms": 365.2999999523163,
+          "p99_ms": 365.2999999523163,
+          "max_ms": 365.2999999523163,
+          "min_ms": 281.90000009536743
+        },
+        "scaffold": {
+          "N": 15,
+          "p50_ms": 74.400146484375,
+          "p95_ms": 91.7001953125,
+          "p99_ms": 91.7001953125,
+          "max_ms": 91.7001953125,
+          "min_ms": 59.5
+        }
+      },
+      {
+        "block": 1,
+        "arm": "CAND",
+        "role": "lajur_pilot_a",
+        "route": "/kas-bank",
+        "HTTP": {
+          "N": 15,
+          "p50_ms": 1758.3999999761581,
+          "p95_ms": 2096.899999976158,
+          "p99_ms": 2096.899999976158,
+          "max_ms": 2096.899999976158,
+          "min_ms": 1725.3999999761581
+        },
+        "scaffold": {
+          "N": 15,
+          "p50_ms": 54.800048828125,
+          "p95_ms": 66.5,
+          "p99_ms": 66.5,
+          "max_ms": 66.5,
+          "min_ms": 38.300048828125
+        }
+      },
+      {
+        "block": 1,
+        "arm": "CAND",
+        "role": "lajur_pilot_a",
+        "route": "/buku-besar",
+        "HTTP": {
+          "N": 15,
+          "p50_ms": 669.0,
+          "p95_ms": 1061.6000000238419,
+          "p99_ms": 1061.6000000238419,
+          "max_ms": 1061.6000000238419,
+          "min_ms": 600.3000000715256
+        },
+        "scaffold": {
+          "N": 15,
+          "p50_ms": 53.099853515625,
+          "p95_ms": 76.10009765625,
+          "p99_ms": 76.10009765625,
+          "max_ms": 76.10009765625,
+          "min_ms": 39.10009765625
+        }
+      },
+      {
+        "block": 1,
+        "arm": "CAND",
+        "role": "lajur_pilot_b",
+        "route": "/kas-bank",
+        "HTTP": {
+          "N": 15,
+          "p50_ms": 339,
+          "p95_ms": 377.0,
+          "p99_ms": 377.0,
+          "max_ms": 377.0,
+          "min_ms": 318.39999997615814
+        },
+        "scaffold": {
+          "N": 15,
+          "p50_ms": 53.0,
+          "p95_ms": 63.199951171875,
+          "p99_ms": 63.199951171875,
+          "max_ms": 63.199951171875,
+          "min_ms": 45.0
+        }
+      },
+      {
+        "block": 1,
+        "arm": "CAND",
+        "role": "lajur_pilot_b",
+        "route": "/buku-besar",
+        "HTTP": {
+          "N": 15,
+          "p50_ms": 200.89999997615814,
+          "p95_ms": 225.60000002384186,
+          "p99_ms": 225.60000002384186,
+          "max_ms": 225.60000002384186,
+          "min_ms": 191.0
+        },
+        "scaffold": {
+          "N": 15,
+          "p50_ms": 51.300048828125,
+          "p95_ms": 69.300048828125,
+          "p99_ms": 69.300048828125,
+          "max_ms": 69.300048828125,
+          "min_ms": 39.900146484375
+        }
+      },
+      {
+        "block": 2,
+        "arm": "CAND",
+        "role": "lajur_pilot_a",
+        "route": "/kas-bank",
+        "HTTP": {
+          "N": 15,
+          "p50_ms": 1799.8999999761581,
+          "p95_ms": 2056.5,
+          "p99_ms": 2056.5,
+          "max_ms": 2056.5,
+          "min_ms": 1748.7000000476837
+        },
+        "scaffold": {
+          "N": 15,
+          "p50_ms": 57.900146484375,
+          "p95_ms": 75.699951171875,
+          "p99_ms": 75.699951171875,
+          "max_ms": 75.699951171875,
+          "min_ms": 45.39990234375
+        }
+      },
+      {
+        "block": 2,
+        "arm": "CAND",
+        "role": "lajur_pilot_a",
+        "route": "/buku-besar",
+        "HTTP": {
+          "N": 15,
+          "p50_ms": 667.6000000238419,
+          "p95_ms": 890.1000000238419,
+          "p99_ms": 890.1000000238419,
+          "max_ms": 890.1000000238419,
+          "min_ms": 637.7999999523163
+        },
+        "scaffold": {
+          "N": 15,
+          "p50_ms": 59.199951171875,
+          "p95_ms": 76.599853515625,
+          "p99_ms": 76.599853515625,
+          "max_ms": 76.599853515625,
+          "min_ms": 48.800048828125
+        }
+      },
+      {
+        "block": 2,
+        "arm": "CAND",
+        "role": "lajur_pilot_b",
+        "route": "/kas-bank",
+        "HTTP": {
+          "N": 15,
+          "p50_ms": 341.2999999523163,
+          "p95_ms": 391.7999999523163,
+          "p99_ms": 391.7999999523163,
+          "max_ms": 391.7999999523163,
+          "min_ms": 298.40000009536743
+        },
+        "scaffold": {
+          "N": 15,
+          "p50_ms": 49.80029296875,
+          "p95_ms": 73.89990234375,
+          "p99_ms": 73.89990234375,
+          "max_ms": 73.89990234375,
+          "min_ms": 37.199951171875
+        }
+      },
+      {
+        "block": 2,
+        "arm": "CAND",
+        "role": "lajur_pilot_b",
+        "route": "/buku-besar",
+        "HTTP": {
+          "N": 15,
+          "p50_ms": 191.70000004768372,
+          "p95_ms": 290.10000002384186,
+          "p99_ms": 290.10000002384186,
+          "max_ms": 290.10000002384186,
+          "min_ms": 180.0
+        },
+        "scaffold": {
+          "N": 15,
+          "p50_ms": 52.199951171875,
+          "p95_ms": 64.999755859375,
+          "p99_ms": 64.999755859375,
+          "max_ms": 64.999755859375,
+          "min_ms": 38.699951171875
+        }
+      },
+      {
+        "block": 3,
+        "arm": "BASE",
+        "role": "lajur_pilot_a",
+        "route": "/kas-bank",
+        "HTTP": {
+          "N": 15,
+          "p50_ms": 1885.9000000953674,
+          "p95_ms": 2221.7999999523163,
+          "p99_ms": 2221.7999999523163,
+          "max_ms": 2221.7999999523163,
+          "min_ms": 1815.1000000238419
+        },
+        "scaffold": {
+          "N": 15,
+          "p50_ms": 74.699951171875,
+          "p95_ms": 84.199951171875,
+          "p99_ms": 84.199951171875,
+          "max_ms": 84.199951171875,
+          "min_ms": 58.800048828125
+        }
+      },
+      {
+        "block": 3,
+        "arm": "BASE",
+        "role": "lajur_pilot_a",
+        "route": "/buku-besar",
+        "HTTP": {
+          "N": 15,
+          "p50_ms": 791.0999999046326,
+          "p95_ms": 1082.5,
+          "p99_ms": 1082.5,
+          "max_ms": 1082.5,
+          "min_ms": 707.5
+        },
+        "scaffold": {
+          "N": 15,
+          "p50_ms": 81.999755859375,
+          "p95_ms": 185.5,
+          "p99_ms": 185.5,
+          "max_ms": 185.5,
+          "min_ms": 59.199951171875
+        }
+      },
+      {
+        "block": 3,
+        "arm": "BASE",
+        "role": "lajur_pilot_b",
+        "route": "/kas-bank",
+        "HTTP": {
+          "N": 15,
+          "p50_ms": 434.60000002384186,
+          "p95_ms": 465.5,
+          "p99_ms": 465.5,
+          "max_ms": 465.5,
+          "min_ms": 398.8000000715256
+        },
+        "scaffold": {
+          "N": 15,
+          "p50_ms": 73.80029296875,
+          "p95_ms": 88.5,
+          "p99_ms": 88.5,
+          "max_ms": 88.5,
+          "min_ms": 55.5
+        }
+      },
+      {
+        "block": 3,
+        "arm": "BASE",
+        "role": "lajur_pilot_b",
+        "route": "/buku-besar",
+        "HTTP": {
+          "N": 15,
+          "p50_ms": 302.59999990463257,
+          "p95_ms": 327.2000000476837,
+          "p99_ms": 327.2000000476837,
+          "max_ms": 327.2000000476837,
+          "min_ms": 277.6999999284744
+        },
+        "scaffold": {
+          "N": 15,
+          "p50_ms": 74.199951171875,
+          "p95_ms": 95.39990234375,
+          "p99_ms": 95.39990234375,
+          "max_ms": 95.39990234375,
+          "min_ms": 57.800048828125
+        }
+      }
+    ],
+    "all_ordered_DOM_exact": true,
+    "all_known_children_absent": true,
+    "resources": [
+      {
+        "block": 0,
+        "arm": "BASE",
+        "values": {
+          "RAM_sampled_endpoint_max_bytes": 482308096,
+          "VM_available_min_bytes": 1241444352,
+          "disk_free_min_bytes": 19355914240,
+          "OOM_delta": 0,
+          "OOMkill_delta": 0,
+          "memory_max_events_delta": 1,
+          "CPU_usage_seconds_workflow": 30.242891,
+          "CPU_throttled_seconds_workflow": 34.638377,
+          "limits": "endpointRAMnotpeak; CPUincludesbootstrap/proof/auth/background,notperrequest"
+        }
+      },
+      {
+        "block": 1,
+        "arm": "CAND",
+        "values": {
+          "RAM_sampled_endpoint_max_bytes": 482279424,
+          "VM_available_min_bytes": 1253974016,
+          "disk_free_min_bytes": 19355906048,
+          "OOM_delta": 0,
+          "OOMkill_delta": 0,
+          "memory_max_events_delta": 0,
+          "CPU_usage_seconds_workflow": 26.996037,
+          "CPU_throttled_seconds_workflow": 32.009163,
+          "limits": "endpointRAMnotpeak; CPUincludesbootstrap/proof/auth/background,notperrequest"
+        }
+      },
+      {
+        "block": 2,
+        "arm": "CAND",
+        "values": {
+          "RAM_sampled_endpoint_max_bytes": 482299904,
+          "VM_available_min_bytes": 1236815872,
+          "disk_free_min_bytes": 19355906048,
+          "OOM_delta": 0,
+          "OOMkill_delta": 0,
+          "memory_max_events_delta": 0,
+          "CPU_usage_seconds_workflow": 27.221415,
+          "CPU_throttled_seconds_workflow": 32.446637,
+          "limits": "endpointRAMnotpeak; CPUincludesbootstrap/proof/auth/background,notperrequest"
+        }
+      },
+      {
+        "block": 3,
+        "arm": "BASE",
+        "values": {
+          "RAM_sampled_endpoint_max_bytes": 482369536,
+          "VM_available_min_bytes": 1248079872,
+          "disk_free_min_bytes": 19355869184,
+          "OOM_delta": 0,
+          "OOMkill_delta": 0,
+          "memory_max_events_delta": 1,
+          "CPU_usage_seconds_workflow": 29.956348,
+          "CPU_throttled_seconds_workflow": 35.046338,
+          "limits": "endpointRAMnotpeak; CPUincludesbootstrap/proof/auth/background,notperrequest"
+        }
+      }
+    ]
+  },
+  "fixture": {
+    "PG": "18.7 native ARM",
+    "PG_budget": ".5CPU/500MB",
+    "web_browser_budget": "hostuncapped;notRailway",
+    "roleA_visible_lines": 1909412,
+    "roleB_visible_lines": 212216,
+    "cache": "warmrecorded,noeviction,targetwarmups0,firstretained"
+  },
+  "connections": {
+    "BASE": 8,
+    "CAND": 5,
+    "BASE_identity": 6,
+    "CAND_identity": 3,
+    "tenant": 2,
+    "BASE_peak_perrequest": 1,
+    "CAND_peak_perrequest": 2,
+    "scope": "exactsourcepilotDETAILED;notthroughput/capacityclaim",
+    "peak_metric_definition": "Established app lease intervals, not continuous server backend peak"
+  },
+  "auth_clone": {
+    "status": "NOT_CREATED_AUTO_REVIEW_REJECTED_BEFORE_PROCESS",
+    "reason": "Specific consent required for clone/copy synthetic password hash and persistent principal rebinding",
+    "plan": "/private/tmp/lajur-connect43-root-0srq1fk_/auth-clone/PLAN.json",
+    "pending_native": [
+      "legitimate sameactor companyswitch",
+      "membership/actor/company revocation and admin→viewer",
+      "expiry between terminallookup and finalsession +negativecontrol"
+    ]
+  },
+  "safe_reliability": {
+    "status": "SCOPED_ACCEPTED_NOT_ORIGINAL_CLI_PASS",
+    "certificate": "/var/folders/yv/1y5h47g17jgcwg2zngqbwrg80000gn/T/lajur-read-reliability43-resume2-_49u00p8/INDEPENDENT-SCOPED-CLOSED.json",
+    "sha256": "e35bdee42e98e9d3c2cd96891b98c5cb3b149a6bf1915222dd997a7d7cea5b58",
+    "unique_GETs": 13,
+    "original_asserted_cases": 10,
+    "original_run": "FAILED_assertion_and_premature_teardown_retained",
+    "case11": "Supplemental eventualT1cleanup accepted bySRE; not no-prefetch/terminalauth/full13CLIpass",
+    "resume2": "native backend active before explicit close; leases/worker/PID finished before teardown; fresh canonical recovery PASS",
+    "established_client_peak_batch4": 6,
+    "established_client_peak_perrequest": 2,
+    "global_postgres_peak": "NOT_MEASURED",
+    "business_mutation": false,
+    "operator_auth_SQL": false,
+    "global_config_or_rights_change": false,
+    "auth_clone": false,
+    "financial_readproof_unchanged": true
+  },
+  "rollback": "source42/schema32;no migration/restore required",
+  "limitations": [
+    "ABBAfixed4blocks,2blocksperarm,serialnonindependentsamples; notrandomizedtrialorSLO",
+    "N30nearest-rankp95rank29,p99=max,reportmaxseparately",
+    "cachewarmrecordednoeviction; bootstrap/proof/loginoutsideintervalbutrecorded",
+    "onlyLIGHThere; SQLconnectcounts/detailsfromseparateexactsourcepilots",
+    "PG.5CPU500MB;hostweb/browseruncapped;notRailway/phone/Safari",
+    "No positivecompanyswitchyet, noerror/concurrencyfaulttests inthisrun",
+    "No businessPOST,seed/reset/ANALYZE/globalconfig/permissionchange/fullCI/hosted"
+  ],
+  "lock_metrics": "Known backend activity snapshot only; general lock waits and connection saturation not measured",
+  "source_reviews": [
+    "Backend reviewed finald688 and confirmed render after T1 close",
+    "AppSec independent source review accepted; native auth pending",
+    "SRE reviewed source/capacity guard and accepted scoped recovery evidence; native auth pending"
+  ]
+}
