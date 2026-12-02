@@ -1,7 +1,7 @@
 """STANDARD conversion routes. Include this router BEFORE manufaktur_web.router."""
 from uuid import UUID,uuid4
 import psycopg
-from fastapi import APIRouter,Depends,HTTPException,Request
+from fastapi import APIRouter,Depends,HTTPException,Query,Request
 from fastapi.responses import RedirectResponse
 from . import konversi_produk as domain,konversi_tampilan as view,konversi_gate as gate,persediaan_gate,web
 from .produk_web import _browser_form,text,table,navigate
@@ -264,6 +264,23 @@ def settings_save(request:Request,ident:UUID,data=Depends(browser_form)):
     if error and values['aksi']=='hitung' and code==503:error='Dampak aktivasi belum dapat dihitung. Tidak ada perubahan disimpan; isian tetap.'
     if error and not uncertain:values['fingerprint']=''
     return response_page('Periksa metode biaya' if error else 'Pengaturan Metode Biaya',view.header('pengaturan')+view.settings_editor(ident,values,error=error,snap=snapshot,writable=gate.writable(),uncertain=uncertain),active,code if error else 200,request=request)
+
+
+@router.get(BASE+'/{ident}/sumber')
+def cost_sources(request:Request,ident:UUID,bahan:int=Query(1,ge=1,le=100000),page:int=Query(1,ge=1,le=100000)):
+    from . import konversi_sumber
+    active=session_for(request)
+    back=BASE+'/'+str(ident)
+    def load():
+        with web._principal(active,read_snapshot=True) as conn:
+            if not available(conn):return waiting()
+            row=domain.source(conn,ident)
+        if not row:raise HTTPException(404,'Konversi tidak tersedia di perusahaan ini.')
+        try:return konversi_sumber.page(row,bahan,page)
+        except domain.Invalid as exc:
+            return '<section class="panel"><p role="alert">'+text(exc)+'</p><a href="'+back+'/sumber">Buka bahan pertama</a> · <a href="'+back+'">Kembali ke konversi</a></section>'
+    scaffold='<section class="panel"><h2>Biaya bahan konversi</h2><p>Sumber biaya dicatat bersama konversi. Pilih perusahaan yang sesuai untuk membacanya.</p><a href="'+back+'">Kembali ke konversi</a></section>'
+    return web._stream_page('Penelusuran Biaya Bahan',active,request,load,scaffold,fixed=view.header())
 
 
 @router.get(BASE+'/{ident}')

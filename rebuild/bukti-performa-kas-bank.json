@@ -1,13 +1,17 @@
 {
-  "status": "SQL_CANDIDATE_MEASURED_LOCAL_NOT_RELEASED_HTTP_LARGECASH_PENDING",
-  "updated_utc": "2026-12-01T17:04:16.424479+00:00",
-  "application_commit": "99da2be492ce6346703b8073ba05810ce1e9bc04",
-  "app99digest": "95155aba58d4a72fa6c1b5b0782964061c119257e3eb86076d7053ecedb75b77",
+  "status": "RELEASE41_DEPLOYED_RUNTIME_HTTPS_VERIFIED_FULL_CI_NOT_RUN",
+  "updated_utc": "2026-12-02T02:06:40.088420+00:00",
+  "application_commit": "107fad242cdde92d9c41ac57a70fd27368c09e0e",
+  "app99digest": "2c8688d5bd1118edf7df265cb32ff69551ad62f0dfcdfe787af2af54425eea3c",
   "schema": 32,
   "route": "GET /kas-bank",
   "baseline_release": "Beta39;performance_runs_are_LOCAL_ONLY",
   "code_changed": true,
-  "push_deploy_this_slice": "NONE",
+  "push_deploy_this_slice": {
+    "push": true,
+    "deploy": true,
+    "only_existing_Beta_accounting": true
+  },
   "full_CI": "NOT_RUN",
   "fixture": {
     "native": "ARM PostgreSQL18.7",
@@ -512,12 +516,14 @@
     }
   ],
   "remaining": [
-    "NONCASHgrowth100knegativecontrol",
-    "ACTUALCASH100k/1mcohortwithcountsandmoneyoracle",
-    "before_afterexactqueryexperiment_ifbenefit",
-    "K03boundary/K04foreignID/K05Hapus/K06concurrentRR/K07expired/K08sharedactor/K09error;K10keyboardpartial",
-    "physicalphone_Safari_BFCache",
-    "Nohostedstaffsmokeperformed_this_audit"
+    "functional_Hapus_positive_and_same_RR_concurrent_public_CREATE",
+    "exact_targeted_CI_and_official_Beta_gate",
+    "simple_reads_p95_under200_largeA_not_met;MUTASI_still_scans900007cash_and38230headers",
+    "SALDO_histori_and8TLSconnections_next_measured_bottlenecks",
+    "K08_same_actor_company_switch_NOT_TESTED",
+    "hosted_after_login_NOT_TESTED;not_Railway_SLO",
+    "physical_phone_Safari_fullkeyboard_expiry_error_BFCache_not_all_tested",
+    "1m_header_scale_COMMIT_lock_writer_distribution_separate"
   ],
   "resource_actual": {
     "EMPTY_MICRO": {
@@ -1046,5 +1052,1320 @@
       "result": "PASS",
       "scope": "Presentationflags_only_notSQLwritingorHTTPperformance"
     }
-  }
+  },
+  "historical_baseline_application_commit": "99da2be492ce6346703b8073ba05810ce1e9bc04",
+  "historical_baseline_app99digest": "95155aba58d4a72fa6c1b5b0782964061c119257e3eb86076d7053ecedb75b77",
+  "historical_remaining_before_large_cash_profiles": [
+    "NONCASHgrowth100knegativecontrol",
+    "ACTUALCASH100k/1mcohortwithcountsandmoneyoracle",
+    "before_afterexactqueryexperiment_ifbenefit",
+    "K03boundary/K04foreignID/K05Hapus/K06concurrentRR/K07expired/K08sharedactor/K09error;K10keyboardpartial",
+    "physicalphone_Safari_BFCache",
+    "Nohostedstaffsmokeperformed_this_audit"
+  ],
+  "candidate107_large_cash": {
+    "status": "RELEASE41_DEPLOYED_RUNTIME_HTTPS_VERIFIED_FULL_CI_NOT_RUN",
+    "source": "107fad242cdde92d9c41ac57a70fd27368c09e0e",
+    "app_digest": "2c8688d5bd1118edf7df265cb32ff69551ad62f0dfcdfe787af2af54425eea3c",
+    "schema": 32,
+    "production_code_change": "kas_bank.MUTASI only; early account membership using existing company/account index; no writer/DDL/RBAC/deps/UI change",
+    "push": true,
+    "deploy": true,
+    "full_CI": "NOT_RUN_NO_PER_RUN_COMMAND",
+    "dataset": {
+      "physical_lines": 2123329,
+      "headers": 43285,
+      "cohort_cash_lines": 1000000,
+      "semantic_cash_lines": 8,
+      "total_cash_lines": 1000008,
+      "cohort_headers": 20410,
+      "chunk_cash_lines_max49": true,
+      "role_cash_lines": {
+        "A": 900007,
+        "B": 100001
+      },
+      "role_cash_minor": {
+        "A": 134695000,
+        "B": 35850000
+      },
+      "header_scale_limit": "1m cash lines is not 1m invoices/headers",
+      "sessions_after_profiles": 342,
+      "current_full": {
+        "path": "/private/tmp/lajur-kas-bank-pg-302rx4ny/POSTHTTP-DETAILED-e7c0a3f9f534-RECEIPTS/ACTUAL-FULL84-3.json",
+        "sha256": "27b511100aab742fe61b7110b1146a41504282d4df8034ba8ff0f51f272c2054"
+      },
+      "histogram_sha256": "435e608045a1a61eb05e9b2c10d7e61c146d1493bbf82b1bcfaf10fcff0e0a1e",
+      "native_ARM_PG": "18.7",
+      "budget": "PG0.5CPU500MB_noSwap; web/browser uncapped; shared VM with40oldtmpfs labs not modified"
+    },
+    "cash100k": {
+      "proof": {
+        "path": "/private/tmp/lajur-kas-bank-pg-302rx4ny/CASH100K-RUN-RECEIPTS/CASH100K-POSTPROOF.json",
+        "sha256": "4729b4891ed2df1612c3f5cab529b4fa048a4df1d27161495ca933f372a058f7"
+      },
+      "date_isolation": {
+        "path": "/private/tmp/lajur-kas-bank-pg-302rx4ny/CASH100K-DATE-PROOF-RECEIPTS/TENANT-DATE-ISOLATION-PROOF.json",
+        "sha256": "dc15e4f84076cbb1365807214026dd5195d4320a3d3dd6712ebd5f0c1d9f4dc3"
+      },
+      "SQL_certificate": {
+        "path": "/private/var/folders/yv/1y5h47g17jgcwg2zngqbwrg80000gn/T/lajur-cash-mutasi-sql-scale-v3-ru8mgtd5/runs/run-1796146373887374000/INDEPENDENT-CLOSED.json",
+        "sha256": "e4629891df9fdcae174d3733496990e0f83588ee1848a250add044c556859d17"
+      },
+      "postSQL_retention": "PASS_CHAINED_C2_BEFORE_D7;not_repeated"
+    },
+    "cash1m": {
+      "proof": {
+        "path": "/private/tmp/lajur-kas-bank-pg-302rx4ny/CASH1M-RUN-RECEIPTS/CASH1M-POSTPROOF.json",
+        "sha256": "a5095d34ccf5186235676dcf25e836ce41af1169ed1a5512f154ce9e2b168d8e"
+      },
+      "date_isolation": {
+        "path": "/private/tmp/lajur-kas-bank-pg-302rx4ny/CASH1M-DATE-PROOF-RECEIPTS/TENANT-DATE-ISOLATION-PROOF.json",
+        "sha256": "bba60d20bf9c61fc2032b09ec0a1d20cc1c74eddc1b2b8b7f0a1305f75807cd0"
+      },
+      "SQL_certificate": {
+        "path": "/private/var/folders/yv/1y5h47g17jgcwg2zngqbwrg80000gn/T/lajur-cash-mutasi-sql-scale-v3-ru8mgtd5/runs/run-1796148303750487000/INDEPENDENT-CLOSED.json",
+        "sha256": "8c8950c5b4754e45f8ac49ae726cd04b164f6ea9778ea9a1a9bf85efb0d92d9a"
+      },
+      "SQL_comparisons": [
+        {
+          "role": "lajur_pilot_a",
+          "n_per_arm": 30,
+          "warmups_per_arm": 3,
+          "arm_stats": {
+            "BASELINE": {
+              "n": 30,
+              "p50": 1599.999,
+              "p95": 1779.126,
+              "p99": 1792.06575,
+              "min": 1538.346291,
+              "max": 1792.06575,
+              "p99_limitation": "n30 nearest-rank p99 equals observed max; no SLO"
+            },
+            "CANDIDATE": {
+              "n": 30,
+              "p50": 1185.775208,
+              "p95": 1366.147708,
+              "p99": 1524.196791,
+              "min": 1076.857,
+              "max": 1524.196791,
+              "p99_limitation": "n30 nearest-rank p99 equals observed max; no SLO"
+            }
+          },
+          "paired_deltas": {
+            "n": 30,
+            "p50": -453.7724579999999,
+            "p95": -268.3382079999999,
+            "p99": -254.9292089999999,
+            "min": -594.6524589999999,
+            "max": -254.9292089999999,
+            "p99_limitation": "n30 nearest-rank p99 equals observed max; no SLO"
+          }
+        },
+        {
+          "role": "lajur_pilot_b",
+          "n_per_arm": 30,
+          "warmups_per_arm": 3,
+          "arm_stats": {
+            "BASELINE": {
+              "n": 30,
+              "p50": 490.888167,
+              "p95": 593.493,
+              "p99": 605.362166,
+              "min": 396.424834,
+              "max": 605.362166,
+              "p99_limitation": "n30 nearest-rank p99 equals observed max; no SLO"
+            },
+            "CANDIDATE": {
+              "n": 30,
+              "p50": 109.130416,
+              "p95": 165.7705,
+              "p99": 167.06475,
+              "min": 95.64125,
+              "max": 167.06475,
+              "p99_limitation": "n30 nearest-rank p99 equals observed max; no SLO"
+            }
+          },
+          "paired_deltas": {
+            "n": 30,
+            "p50": -375.529,
+            "p95": -251.125209,
+            "p99": -232.37233299999997,
+            "min": -502.079666,
+            "max": -232.37233299999997,
+            "p99_limitation": "n30 nearest-rank p99 equals observed max; no SLO"
+          }
+        }
+      ],
+      "SQL_resource_deltas": {
+        "owned_cgroup_OOM_delta": {
+          "oom": 0,
+          "oom_kill": 0,
+          "oom_group_kill": null
+        },
+        "observed_owned_OOM_increase": false,
+        "VM_global_delta": {
+          "pswpin": 0,
+          "pswpout": 0,
+          "oom_kill": 0
+        },
+        "cgroup_device_IO_delta": {
+          "254:0": {
+            "dbytes": 0,
+            "dios": 0,
+            "rbytes": 105463808,
+            "rios": 9308,
+            "wbytes": 0,
+            "wios": 0
+          },
+          "7:0": {
+            "dbytes": 0,
+            "dios": 0,
+            "rbytes": 0,
+            "rios": 0,
+            "wbytes": 0,
+            "wios": 0
+          }
+        },
+        "memory_current_end_minus_start_bytes": 32665600,
+        "missing_or_reset_counter_warning": true,
+        "scope": "Endpoint differences across entire controller interval including auth/metadata/background; NOT peaks/per-query; VM counters not attributable to owned PG",
+        "capacity_guard": "Root seals capacity separately; existing resource identity/budget checks unchanged",
+        "NOT_MEASURED": [
+          "lock_wait",
+          "lock_hold",
+          "per_request_CPU",
+          "per_request_IO"
+        ]
+      },
+      "postSQL_retention": {
+        "path": "/private/tmp/lajur-kas-bank-pg-302rx4ny/SQL-CASH1M-POSTCOMPARE-PROOF-RECEIPTS/PREFLIGHT-READY.json",
+        "sha256": "e3c2bfdf16bd880db2c02410ed5a0c901cfe2a6e7d4c6deb8dc34c0efa818b9f"
+      }
+    },
+    "HTTP_LIGHT": {
+      "certificate": {
+        "path": "/private/tmp/lajur-cash-http-source-compare-a4fkg8il/runs/run-1796148663061678000/INDEPENDENT-CLOSED.json",
+        "sha256": "8712358a17472cee16c4fca75218575207244a703f3dfcf5221837f4f358254c"
+      },
+      "counts": {
+        "target_GET": 272,
+        "measured": 240,
+        "warmups": 32,
+        "business_POSTs": 0,
+        "method_paths": {
+          "GET /login": 8,
+          "POST /login": 8,
+          "GET /draf": 8,
+          "GET /kas-bank": 272
+        }
+      },
+      "comparison": [
+        {
+          "role": "lajur_pilot_a",
+          "width": 1366,
+          "sequence": [
+            "BASELINE",
+            "CANDIDATE",
+            "CANDIDATE",
+            "BASELINE"
+          ],
+          "stats": {
+            "BASELINE": {
+              "click_to_scaffold_ms": {
+                "n": 30,
+                "p50": 89.699951171875,
+                "p95": 120.900146484375,
+                "p99": 139.300048828125,
+                "min": 71.099853515625,
+                "max": 139.300048828125,
+                "limit": "n30 empirical p99 equals maximum; not SLO"
+              },
+              "click_to_data_ms": {
+                "n": 30,
+                "p50": 2601.0,
+                "p95": 3066.400146484375,
+                "p99": 3322.099853515625,
+                "min": 2263.500244140625,
+                "max": 3322.099853515625,
+                "limit": "n30 empirical p99 equals maximum; not SLO"
+              },
+              "HTTP_ms": {
+                "n": 30,
+                "p50": 2578.7000000476837,
+                "p95": 3034.399999976158,
+                "p99": 3293.100000023842,
+                "min": 2250.3000000715256,
+                "max": 3293.100000023842,
+                "limit": "n30 empirical p99 equals maximum; not SLO"
+              },
+              "document_ms": {
+                "n": 30,
+                "p50": 2606.7999999523163,
+                "p95": 3068,
+                "p99": 3323.5,
+                "min": 2265.5,
+                "max": 3323.5,
+                "limit": "n30 empirical p99 equals maximum; not SLO"
+              }
+            },
+            "CANDIDATE": {
+              "click_to_scaffold_ms": {
+                "n": 30,
+                "p50": 93.800048828125,
+                "p95": 124.699951171875,
+                "p99": 141.60009765625,
+                "min": 61.699951171875,
+                "max": 141.60009765625,
+                "limit": "n30 empirical p99 equals maximum; not SLO"
+              },
+              "click_to_data_ms": {
+                "n": 30,
+                "p50": 2078.699951171875,
+                "p95": 2265.400146484375,
+                "p99": 2346.800048828125,
+                "min": 1855.400146484375,
+                "max": 2346.800048828125,
+                "limit": "n30 empirical p99 equals maximum; not SLO"
+              },
+              "HTTP_ms": {
+                "n": 30,
+                "p50": 2064.5,
+                "p95": 2245.0,
+                "p99": 2328.2000000476837,
+                "min": 1837.0,
+                "max": 2328.2000000476837,
+                "limit": "n30 empirical p99 equals maximum; not SLO"
+              },
+              "document_ms": {
+                "n": 30,
+                "p50": 2080.3000000715256,
+                "p95": 2267,
+                "p99": 2348.5,
+                "min": 1856.8999999761581,
+                "max": 2348.5,
+                "limit": "n30 empirical p99 equals maximum; not SLO"
+              }
+            }
+          },
+          "paired_deltas": {
+            "click_to_data_ms": {
+              "n": 30,
+              "p50": -543.999755859375,
+              "p95": -269.999755859375,
+              "p99": -208.000244140625,
+              "min": -1243.39990234375,
+              "max": -208.000244140625,
+              "limit": "n30 empirical p99 equals maximum; not SLO"
+            },
+            "HTTP_ms": {
+              "n": 30,
+              "p50": -546.6000000238419,
+              "p95": -276.10000002384186,
+              "p99": -209.09999990463257,
+              "min": -1228.6000000238419,
+              "max": -209.09999990463257,
+              "limit": "n30 empirical p99 equals maximum; not SLO"
+            },
+            "document_ms": {
+              "n": 30,
+              "p50": -543.9999998807907,
+              "p95": -270.2000000476837,
+              "p99": -208.10000002384186,
+              "min": -1243.1999999284744,
+              "max": -208.10000002384186,
+              "limit": "n30 empirical p99 equals maximum; not SLO"
+            }
+          },
+          "counts": {
+            "measured": 60,
+            "warmups": 8,
+            "pairs": 30
+          }
+        },
+        {
+          "role": "lajur_pilot_a",
+          "width": 390,
+          "sequence": [
+            "CANDIDATE",
+            "BASELINE",
+            "BASELINE",
+            "CANDIDATE"
+          ],
+          "stats": {
+            "BASELINE": {
+              "click_to_scaffold_ms": {
+                "n": 30,
+                "p50": 112.5,
+                "p95": 171.599853515625,
+                "p99": 215.10009765625,
+                "min": 87.400146484375,
+                "max": 215.10009765625,
+                "limit": "n30 empirical p99 equals maximum; not SLO"
+              },
+              "click_to_data_ms": {
+                "n": 30,
+                "p50": 2749.60009765625,
+                "p95": 3397.39990234375,
+                "p99": 3429.999755859375,
+                "min": 2464.300048828125,
+                "max": 3429.999755859375,
+                "limit": "n30 empirical p99 equals maximum; not SLO"
+              },
+              "HTTP_ms": {
+                "n": 30,
+                "p50": 2730.100000023842,
+                "p95": 3355.100000023842,
+                "p99": 3371.100000023842,
+                "min": 2440.0,
+                "max": 3371.100000023842,
+                "limit": "n30 empirical p99 equals maximum; not SLO"
+              },
+              "document_ms": {
+                "n": 30,
+                "p50": 2751.2999999523163,
+                "p95": 3400.8000000715256,
+                "p99": 3432,
+                "min": 2466.5,
+                "max": 3432,
+                "limit": "n30 empirical p99 equals maximum; not SLO"
+              }
+            },
+            "CANDIDATE": {
+              "click_to_scaffold_ms": {
+                "n": 30,
+                "p50": 105.7998046875,
+                "p95": 141.7001953125,
+                "p99": 148.5,
+                "min": 81.800048828125,
+                "max": 148.5,
+                "limit": "n30 empirical p99 equals maximum; not SLO"
+              },
+              "click_to_data_ms": {
+                "n": 30,
+                "p50": 2181.800048828125,
+                "p95": 2590.10009765625,
+                "p99": 2796.39990234375,
+                "min": 2030.7001953125,
+                "max": 2796.39990234375,
+                "limit": "n30 empirical p99 equals maximum; not SLO"
+              },
+              "HTTP_ms": {
+                "n": 30,
+                "p50": 2146.5,
+                "p95": 2541.5999999046326,
+                "p99": 2762.899999976158,
+                "min": 2012.7999999523163,
+                "max": 2762.899999976158,
+                "limit": "n30 empirical p99 equals maximum; not SLO"
+              },
+              "document_ms": {
+                "n": 30,
+                "p50": 2183.5,
+                "p95": 2591.8000000715256,
+                "p99": 2804.399999976158,
+                "min": 2033.2000000476837,
+                "max": 2804.399999976158,
+                "limit": "n30 empirical p99 equals maximum; not SLO"
+              }
+            }
+          },
+          "paired_deltas": {
+            "click_to_data_ms": {
+              "n": 30,
+              "p50": -539.39990234375,
+              "p95": -329.699951171875,
+              "p99": -140.199951171875,
+              "min": -992.2998046875,
+              "max": -140.199951171875,
+              "limit": "n30 empirical p99 equals maximum; not SLO"
+            },
+            "HTTP_ms": {
+              "n": 30,
+              "p50": -544.6999999284744,
+              "p95": -319.39999997615814,
+              "p99": -150.5,
+              "min": -987.0,
+              "max": -150.5,
+              "limit": "n30 empirical p99 equals maximum; not SLO"
+            },
+            "document_ms": {
+              "n": 30,
+              "p50": -539.9000000953674,
+              "p95": -330.0,
+              "p99": -140.70000004768372,
+              "min": -989.9000000953674,
+              "max": -140.70000004768372,
+              "limit": "n30 empirical p99 equals maximum; not SLO"
+            }
+          },
+          "counts": {
+            "measured": 60,
+            "warmups": 8,
+            "pairs": 30
+          }
+        },
+        {
+          "role": "lajur_pilot_b",
+          "width": 1366,
+          "sequence": [
+            "CANDIDATE",
+            "BASELINE",
+            "BASELINE",
+            "CANDIDATE"
+          ],
+          "stats": {
+            "BASELINE": {
+              "click_to_scaffold_ms": {
+                "n": 30,
+                "p50": 85.10009765625,
+                "p95": 107.199951171875,
+                "p99": 113.699951171875,
+                "min": 67.2998046875,
+                "max": 113.699951171875,
+                "limit": "n30 empirical p99 equals maximum; not SLO"
+              },
+              "click_to_data_ms": {
+                "n": 30,
+                "p50": 929.300048828125,
+                "p95": 1353.89990234375,
+                "p99": 1486.5,
+                "min": 813.7001953125,
+                "max": 1486.5,
+                "limit": "n30 empirical p99 equals maximum; not SLO"
+              },
+              "HTTP_ms": {
+                "n": 30,
+                "p50": 912.2999999523163,
+                "p95": 1330.6999999284744,
+                "p99": 1467.3000000715256,
+                "min": 802.2999999523163,
+                "max": 1467.3000000715256,
+                "limit": "n30 empirical p99 equals maximum; not SLO"
+              },
+              "document_ms": {
+                "n": 30,
+                "p50": 931.1000000238419,
+                "p95": 1356.7000000476837,
+                "p99": 1488.2999999523163,
+                "min": 815.6999999284744,
+                "max": 1488.2999999523163,
+                "limit": "n30 empirical p99 equals maximum; not SLO"
+              }
+            },
+            "CANDIDATE": {
+              "click_to_scaffold_ms": {
+                "n": 30,
+                "p50": 87.000244140625,
+                "p95": 104.900146484375,
+                "p99": 137.60009765625,
+                "min": 57.5,
+                "max": 137.60009765625,
+                "limit": "n30 empirical p99 equals maximum; not SLO"
+              },
+              "click_to_data_ms": {
+                "n": 30,
+                "p50": 482.999755859375,
+                "p95": 569.0,
+                "p99": 593.199951171875,
+                "min": 427.599853515625,
+                "max": 593.199951171875,
+                "limit": "n30 empirical p99 equals maximum; not SLO"
+              },
+              "HTTP_ms": {
+                "n": 30,
+                "p50": 463.60000002384186,
+                "p95": 543.6999999284744,
+                "p99": 585.7000000476837,
+                "min": 418.0,
+                "max": 585.7000000476837,
+                "limit": "n30 empirical p99 equals maximum; not SLO"
+              },
+              "document_ms": {
+                "n": 30,
+                "p50": 484.5,
+                "p95": 570.8000000715256,
+                "p99": 595.6000000238419,
+                "min": 429.10000002384186,
+                "max": 595.6000000238419,
+                "limit": "n30 empirical p99 equals maximum; not SLO"
+              }
+            }
+          },
+          "paired_deltas": {
+            "click_to_data_ms": {
+              "n": 30,
+              "p50": -453.000244140625,
+              "p95": -336.500244140625,
+              "p99": -330.2001953125,
+              "min": -1058.900146484375,
+              "max": -330.2001953125,
+              "limit": "n30 empirical p99 equals maximum; not SLO"
+            },
+            "HTTP_ms": {
+              "n": 30,
+              "p50": -458.39999997615814,
+              "p95": -336.10000002384186,
+              "p99": -333.5,
+              "min": -1049.3000000715256,
+              "max": -333.5,
+              "limit": "n30 empirical p99 equals maximum; not SLO"
+            },
+            "document_ms": {
+              "n": 30,
+              "p50": -452.7999999523163,
+              "p95": -336.2999999523163,
+              "p99": -330.6999999284744,
+              "min": -1059.1999999284744,
+              "max": -330.6999999284744,
+              "limit": "n30 empirical p99 equals maximum; not SLO"
+            }
+          },
+          "counts": {
+            "measured": 60,
+            "warmups": 8,
+            "pairs": 30
+          }
+        },
+        {
+          "role": "lajur_pilot_b",
+          "width": 390,
+          "sequence": [
+            "BASELINE",
+            "CANDIDATE",
+            "CANDIDATE",
+            "BASELINE"
+          ],
+          "stats": {
+            "BASELINE": {
+              "click_to_scaffold_ms": {
+                "n": 30,
+                "p50": 110.800048828125,
+                "p95": 144.599853515625,
+                "p99": 177.099853515625,
+                "min": 81.499755859375,
+                "max": 177.099853515625,
+                "limit": "n30 empirical p99 equals maximum; not SLO"
+              },
+              "click_to_data_ms": {
+                "n": 30,
+                "p50": 929.5,
+                "p95": 1273.7001953125,
+                "p99": 1307.099853515625,
+                "min": 814.7998046875,
+                "max": 1307.099853515625,
+                "limit": "n30 empirical p99 equals maximum; not SLO"
+              },
+              "HTTP_ms": {
+                "n": 30,
+                "p50": 897.8999999761581,
+                "p95": 1255.2000000476837,
+                "p99": 1256.2999999523163,
+                "min": 787.3000000715256,
+                "max": 1256.2999999523163,
+                "limit": "n30 empirical p99 equals maximum; not SLO"
+              },
+              "document_ms": {
+                "n": 30,
+                "p50": 931.3999999761581,
+                "p95": 1275.5,
+                "p99": 1308.7000000476837,
+                "min": 816.6000000238419,
+                "max": 1308.7000000476837,
+                "limit": "n30 empirical p99 equals maximum; not SLO"
+              }
+            },
+            "CANDIDATE": {
+              "click_to_scaffold_ms": {
+                "n": 30,
+                "p50": 104.000244140625,
+                "p95": 181.699951171875,
+                "p99": 196.800048828125,
+                "min": 79.400146484375,
+                "max": 196.800048828125,
+                "limit": "n30 empirical p99 equals maximum; not SLO"
+              },
+              "click_to_data_ms": {
+                "n": 30,
+                "p50": 502.10009765625,
+                "p95": 657.5,
+                "p99": 695.800048828125,
+                "min": 439.400146484375,
+                "max": 695.800048828125,
+                "limit": "n30 empirical p99 equals maximum; not SLO"
+              },
+              "HTTP_ms": {
+                "n": 30,
+                "p50": 481.10000002384186,
+                "p95": 585.2999999523163,
+                "p99": 588.8000000715256,
+                "min": 426.7999999523163,
+                "max": 588.8000000715256,
+                "limit": "n30 empirical p99 equals maximum; not SLO"
+              },
+              "document_ms": {
+                "n": 30,
+                "p50": 503.8000000715256,
+                "p95": 659.5,
+                "p99": 697.5999999046326,
+                "min": 441.2000000476837,
+                "max": 697.5999999046326,
+                "limit": "n30 empirical p99 equals maximum; not SLO"
+              }
+            }
+          },
+          "paired_deltas": {
+            "click_to_data_ms": {
+              "n": 30,
+              "p50": -413.7001953125,
+              "p95": -323.999755859375,
+              "p99": -321.099609375,
+              "min": -744.10009765625,
+              "max": -321.099609375,
+              "limit": "n30 empirical p99 equals maximum; not SLO"
+            },
+            "HTTP_ms": {
+              "n": 30,
+              "p50": -428.39999997615814,
+              "p95": -333.2999999523163,
+              "p99": -319.10000002384186,
+              "min": -774.1000000238419,
+              "max": -319.10000002384186,
+              "limit": "n30 empirical p99 equals maximum; not SLO"
+            },
+            "document_ms": {
+              "n": 30,
+              "p50": -413.89999997615814,
+              "p95": -323.89999997615814,
+              "p99": -321.2000000476837,
+              "min": -743.8999999761581,
+              "max": -321.2000000476837,
+              "limit": "n30 empirical p99 equals maximum; not SLO"
+            }
+          },
+          "counts": {
+            "measured": 60,
+            "warmups": 8,
+            "pairs": 30
+          }
+        }
+      ],
+      "resource_deltas": {
+        "owned_cgroup_OOM_delta": {
+          "oom": 0,
+          "oom_kill": 0,
+          "oom_group_kill": null
+        },
+        "observed_owned_OOM_increase": false,
+        "VM_global_delta": {
+          "pswpin": 0,
+          "pswpout": 0,
+          "oom_kill": 0
+        },
+        "cgroup_device_IO_delta": {
+          "254:0": {
+            "dbytes": 0,
+            "dios": 0,
+            "rbytes": 194244608,
+            "rios": 15827,
+            "wbytes": 786432,
+            "wios": 168
+          },
+          "7:0": {
+            "dbytes": 0,
+            "dios": 0,
+            "rbytes": 0,
+            "rios": 0,
+            "wbytes": 0,
+            "wios": 0
+          }
+        },
+        "memory_current_end_minus_start_bytes": 33349632,
+        "missing_or_reset_counter_warning": true,
+        "scope": "Endpoint differences across entire controller interval including auth/metadata/background; NOT peaks/per-query; VM counters not attributable to owned PG",
+        "capacity_guard": "Root seals capacity separately; existing resource identity/budget checks unchanged",
+        "NOT_MEASURED": [
+          "lock_wait",
+          "lock_hold",
+          "per_request_CPU",
+          "per_request_IO"
+        ]
+      },
+      "SRE": "ACCEPT_LIGHT_RUNTIME_SCOPED;120/120paired_DOM_HTTP_document_faster;8screenshotsbyteidentical_betweenarms",
+      "postproof": {
+        "path": "/private/tmp/lajur-kas-bank-pg-302rx4ny/POSTHTTP-LIGHT-fcb1b9bbd51b-RECEIPTS/POSTHTTP-READPROOF.json",
+        "sha256": "5dcb554083e52e8fb25c3dca736b4f3c354837a41fe7313a15bc3030c60bca62"
+      },
+      "raw_retention": "Full272DOM/sample/paired records remain in immutable linked certificate and raw manifests; not duplicated in repository summary"
+    },
+    "HTTP_DETAILED": {
+      "certificate": {
+        "path": "/private/tmp/lajur-cash-http-detailed-compare-kyyo79k3/runs/run-1796150189952589000/INDEPENDENT-CLOSED.json",
+        "sha256": "ea134cd73db7ad52f43cb895075ef411949c2a887a0bf3995b09732c373c6d89"
+      },
+      "counts": {
+        "target_GET": 24,
+        "measured": 20,
+        "warmup": 4,
+        "profile_login_contexts": 4,
+        "business_POSTs": 0,
+        "method_paths": {
+          "GET /login": 4,
+          "POST /login": 4,
+          "GET /draf": 4,
+          "GET /kas-bank": 24
+        }
+      },
+      "pair_start_balance": {
+        "global_counts": {
+          "BASELINE": 5,
+          "CANDIDATE": 5
+        },
+        "per_role": {
+          "lajur_pilot_a": {
+            "BASELINE": 3,
+            "CANDIDATE": 2
+          },
+          "lajur_pilot_b": {
+            "CANDIDATE": 3,
+            "BASELINE": 2
+          }
+        }
+      },
+      "profiles": [
+        {
+          "variant": "BASELINE",
+          "role": "lajur_pilot_a",
+          "n": 5,
+          "mean_ASGI_ms": 2413.8083582,
+          "mean_additive_components_ms": {
+            "connect_combined": 190.27815,
+            "execute": 2190.0112426,
+            "fetch": 0.351959,
+            "commit_close": 12.064475400000001,
+            "HTML": 0.61015,
+            "opaque_unattributed": 20.4923812
+          },
+          "observed_connection_counts": [
+            8,
+            8,
+            8,
+            8,
+            8
+          ],
+          "observed_execute_counts": [
+            14,
+            14,
+            14,
+            14,
+            14
+          ],
+          "observed_read_counts": [
+            13,
+            13,
+            13,
+            13,
+            13
+          ],
+          "observed_SET_counts": [
+            1,
+            1,
+            1,
+            1,
+            1
+          ],
+          "mean_SQL_driver_ms": {
+            "MUTASI_HAPUS": 1688.4104588,
+            "RR_read_only_SET": 1.52725,
+            "SALDO": 391.512875,
+            "principal_authorization": 15.108675199999999,
+            "removal_installed": 1.0918088000000001,
+            "removal_ready": 22.8771002,
+            "session_lookup": 28.665733600000003,
+            "shell_company_count": 2.32705,
+            "shell_company_label": 5.6520998,
+            "tenant_binding": 33.1901502
+          },
+          "mean_HTML_phase_ms": {
+            "scaffold": 0.0087416,
+            "data": 0.6014084000000001
+          },
+          "mean_inclusive_envelopes_NOT_ADDITIVE_ms": {
+            "envelope__page": 26.9320164,
+            "envelope__principal": 165.2370918,
+            "envelope__session": 105.5239248,
+            "envelope_loader_SQL_tx_HTML": 2175.4803582
+          }
+        },
+        {
+          "variant": "BASELINE",
+          "role": "lajur_pilot_b",
+          "n": 5,
+          "mean_ASGI_ms": 865.715375,
+          "mean_additive_components_ms": {
+            "connect_combined": 162.0238414,
+            "execute": 678.5484167999999,
+            "fetch": 0.2274496,
+            "commit_close": 6.7693178,
+            "HTML": 0.7421086,
+            "opaque_unattributed": 17.4042408
+          },
+          "observed_connection_counts": [
+            8,
+            8,
+            8,
+            8,
+            8
+          ],
+          "observed_execute_counts": [
+            14,
+            14,
+            14,
+            14,
+            14
+          ],
+          "observed_read_counts": [
+            13,
+            13,
+            13,
+            13,
+            13
+          ],
+          "observed_SET_counts": [
+            1,
+            1,
+            1,
+            1,
+            1
+          ],
+          "mean_SQL_driver_ms": {
+            "MUTASI_HAPUS": 535.394208,
+            "RR_read_only_SET": 1.3456002,
+            "SALDO": 78.9784502,
+            "principal_authorization": 22.8241008,
+            "removal_installed": 1.2213918000000001,
+            "removal_ready": 4.6368084000000005,
+            "session_lookup": 16.5612742,
+            "shell_company_count": 1.6438916000000001,
+            "shell_company_label": 4.683333599999999,
+            "tenant_binding": 11.486807599999999
+          },
+          "mean_HTML_phase_ms": {
+            "scaffold": 0.011016799999999998,
+            "data": 0.7310918000000001
+          },
+          "mean_inclusive_envelopes_NOT_ADDITIVE_ms": {
+            "envelope__page": 22.7568752,
+            "envelope__principal": 126.5944248,
+            "envelope__session": 86.4746664,
+            "envelope_loader_SQL_tx_HTML": 679.2387082
+          }
+        },
+        {
+          "variant": "CANDIDATE",
+          "role": "lajur_pilot_a",
+          "n": 5,
+          "mean_ASGI_ms": 1963.9275415999998,
+          "mean_additive_components_ms": {
+            "connect_combined": 178.780734,
+            "execute": 1759.0390334,
+            "fetch": 0.380467,
+            "commit_close": 7.553725,
+            "HTML": 0.719733,
+            "opaque_unattributed": 17.4538492
+          },
+          "observed_connection_counts": [
+            8,
+            8,
+            8,
+            8,
+            8
+          ],
+          "observed_execute_counts": [
+            14,
+            14,
+            14,
+            14,
+            14
+          ],
+          "observed_read_counts": [
+            13,
+            13,
+            13,
+            13,
+            13
+          ],
+          "observed_SET_counts": [
+            1,
+            1,
+            1,
+            1,
+            1
+          ],
+          "mean_SQL_driver_ms": {
+            "MUTASI_HAPUS": 1294.3179834,
+            "RR_read_only_SET": 1.5920584,
+            "SALDO": 400.25158319999997,
+            "principal_authorization": 17.6677498,
+            "removal_installed": 1.3199082,
+            "removal_ready": 6.7180082,
+            "session_lookup": 19.786925399999998,
+            "shell_company_count": 1.5518416000000002,
+            "shell_company_label": 5.1032918,
+            "tenant_binding": 11.1101504
+          },
+          "mean_HTML_phase_ms": {
+            "scaffold": 0.013774799999999999,
+            "data": 0.7059582
+          },
+          "mean_inclusive_envelopes_NOT_ADDITIVE_ms": {
+            "envelope__page": 23.475692,
+            "envelope__principal": 116.1742502,
+            "envelope__session": 110.45016659999999,
+            "envelope_loader_SQL_tx_HTML": 1761.6382416
+          }
+        },
+        {
+          "variant": "CANDIDATE",
+          "role": "lajur_pilot_b",
+          "n": 5,
+          "mean_ASGI_ms": 447.516925,
+          "mean_additive_components_ms": {
+            "connect_combined": 181.8461996,
+            "execute": 244.54206680000001,
+            "fetch": 0.16824139999999999,
+            "commit_close": 6.607342200000001,
+            "HTML": 0.319992,
+            "opaque_unattributed": 14.033083
+          },
+          "observed_connection_counts": [
+            8,
+            8,
+            8,
+            8,
+            8
+          ],
+          "observed_execute_counts": [
+            14,
+            14,
+            14,
+            14,
+            14
+          ],
+          "observed_read_counts": [
+            13,
+            13,
+            13,
+            13,
+            13
+          ],
+          "observed_SET_counts": [
+            1,
+            1,
+            1,
+            1,
+            1
+          ],
+          "mean_SQL_driver_ms": {
+            "MUTASI_HAPUS": 116.0420836,
+            "RR_read_only_SET": 1.4503998,
+            "SALDO": 70.37675859999999,
+            "principal_authorization": 8.988125199999999,
+            "removal_installed": 1.1446834,
+            "removal_ready": 5.0557584,
+            "session_lookup": 24.6001002,
+            "shell_company_count": 1.676258,
+            "shell_company_label": 4.475241400000001,
+            "tenant_binding": 10.900899599999999
+          },
+          "mean_HTML_phase_ms": {
+            "scaffold": 0.0087668,
+            "data": 0.31122520000000004
+          },
+          "mean_inclusive_envelopes_NOT_ADDITIVE_ms": {
+            "envelope__page": 22.4906668,
+            "envelope__principal": 134.19032479999998,
+            "envelope__session": 89.8052334,
+            "envelope_loader_SQL_tx_HTML": 253.6546746
+          }
+        }
+      ],
+      "unclassified": {
+        "target": 0,
+        "outside_target": 44,
+        "raw_audit": {
+          "path": "/private/tmp/lajur-cash-http-detailed-compare-kyyo79k3/runs/run-1796150189952589000/PROFILE-EVENT-AUDIT.json",
+          "sha256": "5f4e3413e30229e3ffca2879c0ba120244a1c98d6a08225f9ffa5077eae9e856"
+        }
+      },
+      "resource_deltas": {
+        "owned_cgroup_OOM_delta": {
+          "oom": 0,
+          "oom_kill": 0,
+          "oom_group_kill": null
+        },
+        "observed_owned_OOM_increase": false,
+        "VM_global_delta": {
+          "pswpin": 0,
+          "pswpout": 0,
+          "oom_kill": 0
+        },
+        "cgroup_device_IO_delta": {
+          "254:0": {
+            "dbytes": 0,
+            "dios": 0,
+            "rbytes": 129581056,
+            "rios": 12621,
+            "wbytes": 106496,
+            "wios": 18
+          },
+          "7:0": {
+            "dbytes": 0,
+            "dios": 0,
+            "rbytes": 249856,
+            "rios": 2,
+            "wbytes": 0,
+            "wios": 0
+          }
+        },
+        "memory_current_end_minus_start_bytes": 71647232,
+        "missing_or_reset_counter_warning": true,
+        "scope": "Endpoint differences across entire controller interval including auth/metadata/background; NOT peaks/per-query; VM counters not attributable to owned PG",
+        "capacity_guard": "Root seals capacity separately; existing resource identity/budget checks unchanged",
+        "NOT_MEASURED": [
+          "lock_wait",
+          "lock_hold",
+          "per_request_CPU",
+          "per_request_IO"
+        ]
+      },
+      "SRE": "ACCEPT_DETAILED_RUNTIME_SCOPED;actual8TLS13read1SET;primitive_overlap0;not_pooled_withLIGHT",
+      "postproof": {
+        "path": "/private/tmp/lajur-kas-bank-pg-302rx4ny/POSTHTTP-DETAILED-e7c0a3f9f534-RECEIPTS/POSTHTTP-READPROOF.json",
+        "sha256": "8620436e9408999f0c8d378c3a900f21e321d5a2e949e23580f215f5bb6d57e0"
+      }
+    },
+    "retention": {
+      "status": "SRE_ACCEPT_POSTLIGHT_AND_POSTDETAIL_SCOPED",
+      "non_sesi83_exact": true,
+      "three_sequences_ACL_definitions_locale_exact": true,
+      "old330_plus8_then_old338_plus4": true,
+      "password_hash_equality": "NOT_MEASURED",
+      "inert_file_pin_failure": {
+        "status": "PRE_DB_HOLD_PRESERVED_NO_QUERY_OR_RESOURCE_PROBE",
+        "controller": {
+          "path": "/private/tmp/lajur-kas-bank-pg-302rx4ny/POSTHTTP-LIGHT-c57c0373940a-CONTROLLER.json",
+          "sha256": "282a602ef0cafe9b18bb08f3762e541485731040e62e9d65df067fc804d6ba35"
+        },
+        "manifest_correction": "ONE_FIELD_reader31:catalog_digestcc0e_wrong_domain_to_proven_fileSHA2f5b;reader_bytes_ready_contract_unchanged",
+        "corrected_manifest": {
+          "path": "/private/tmp/lajur-kas-bank-pg-302rx4ny/posthttp-compare-proof-prep/POSTHTTP-PROOF-MANIFEST.json",
+          "sha256": "963557ecf9cf5108d0f39d1637b369fa8a07082028f4f7ed4c9ffb5f28fc0fd8"
+        },
+        "no_browser_or_seed_ANAlYZE_replay": true
+      }
+    },
+    "functional": {
+      "status": "OBSERVED_FUNCTIONAL_QA_ACCEPTED_WITH_DOCUMENTED_ORIGINAL_CLI_RC1_AND_OFFLINE_SUPPLEMENT",
+      "planned": "one_new_QA_A_BiayaRp100;UbahBatal;UbahRp150;Hapus_latest;native_RR_overlap_withCREATE",
+      "master_period": {
+        "path": "/private/tmp/lajur-kas-bank-pg-302rx4ny/FUNCTIONAL-MASTER-PRECHECK-RECEIPTS/MASTER-PERIOD-PROOF.json",
+        "sha256": "a0ac3b277d64aff2abb978a16e3724647a1e9df07414ab40a80fb6ba451f3f28"
+      },
+      "positive_Hapus_not_previously_covered": "0existing_deleted_cash_lines_under_A;12globalHapus_count_not_positive_cash_proof",
+      "expected_A_minor": [
+        134695000,
+        134685000,
+        134680000,
+        134695000
+      ],
+      "expected_B_minor": 35850000,
+      "case": {
+        "document_id": "762aa8d1-4cb6-472b-98e4-103d8ec15c7b",
+        "number": "QA-K40-RR-B7D3EFF1EB15",
+        "known_CREATE303_sha256": "1a88f44b0e45c02db7ccfc16f3fdd3d82f9136df2c10a326ee13da5470f5cdb3",
+        "business_POSTs": 1,
+        "EDIT": 0,
+        "DELETE": 0,
+        "amount_minor": 10000,
+        "NO_CREATE_REPLAY": true
+      },
+      "RR": {
+        "proof": "3aa6e3de526d865aa3be1887e03c4df0fe12ff73ade196f09f5a4817ca10d402",
+        "scope": "one held RR reader across one public UI CREATE commit; not two writers"
+      },
+      "AFTER_CREATE": {
+        "path": "/private/tmp/lajur-kas-bank-pg-302rx4ny/POSTCRUD-AFTER_CREATE-fbb484f074e8-RECEIPTS/POSTCRUD-READPROOF.json",
+        "sha256": "7a77d03c26ae0ac09a327b4f9dd9e075742ab2f7f9396f8d2964b5a5b4748fe8",
+        "full_sha256": "b9f101f24bc8eddc4ea080104af8211612b659a478df757ce407fe32ef17af75",
+        "sessions": 344,
+        "global_old_GL_retained_excluding_exact_newJ0": true,
+        "new_journals": 1,
+        "new_lines": 2,
+        "not_all84_unchanged_across_CREATE": true,
+        "SRE_review": "ACCEPT_AFTER_CREATE_NATIVE_SCOPED"
+      },
+      "closure": {
+        "path": "/private/tmp/lajur-cash-functional-v5-h9ge7n90/runs/b7d3eff1eb15/ROOT-KNOWN-CREATE-CLOSURE.json",
+        "sha256": "d852e7e8c196c7d2b5d4f18395a934ec443ff459f0e549b142fdcc7e508b8444",
+        "known_PIDs_absent": true,
+        "timeout": "AFTER_CREATE gate not released by Root within180sec",
+        "new_resume_mode": "SOURCE_REVIEW_PENDING;CREATE_DISABLED;same_document_only"
+      },
+      "resume_attempt": {
+        "activation_nonce": "41b9275eee72",
+        "manifest": "be77611b1c2a9844fdc7577d800d4d2977196d78b934bacba62f1e7356ababb3",
+        "baseline_proof": "5b54fac77153d386b8362aea89dc8e0c3e1e5cfa978435433ef2dcb58182f03d",
+        "baseline_full": "0cc6a20c1bb47bfc5233b79660467c0183151331b7c4ecf331d1338e01ffb13c",
+        "sessions": 345,
+        "CANCEL_proof": "d7d478b777292fd83d977c0d85d339aaf792f9f608157e6f0540e470b081631b",
+        "CANCEL_full_exact_to_baseline": true,
+        "EDIT_known303": "586aa6979ca57f0b9446e4c9fa6a5ad678078a3f5b3b60a71598e7f258f643f7",
+        "AFTER_EDIT_proof": "002d60db1cb67e9004663f1bf6a1151d91486bba850685226347380efb4ea151",
+        "latest_id": "da7ac4d0-b54e-4fd9-9e8d-def36b332fe7",
+        "net_case_minor": -15000,
+        "A_minor": 134680000,
+        "B_minor": 35850000,
+        "actual_new_POSTs": 1,
+        "actual_new_CREATE": 0,
+        "actual_EDIT": 1,
+        "actual_DELETE": 0,
+        "closure": "6077851472eaeba8a990a4c80fc8eb440b1a954cef2edea41e4dffb9e4c827ba",
+        "stop": "read-only original-number exact locator does not match intentional version2 suffix",
+        "phase_terminal": true,
+        "NO_CREATE_EDIT_REPLAY": true,
+        "SRE": "ACCEPT_CANCEL_ACTUAL_SCOPED;ACCEPT_AFTER_EDIT_ACTUAL_SCOPED",
+        "accounting": "ACCEPT_AFTER_EDIT_ACCOUNTING_SCOPED",
+        "preview_DOM150_before_EDIT": "NOT_RECORDED;knownEDIT.preview_text100 inherited;request150 valid/303/native150 proven"
+      },
+      "final_hapus": {
+        "activation_nonce": "c2ee3dc863ec",
+        "manifest": "21a1baf394e588b13eba39052b03bc136313b1ebd3208ca43b8daa26d38cbd30",
+        "baseline_proof": "c068d270865a9fdf327a5389370e0fad57445060e2b52bbc36e378b51bff69ee",
+        "sessions": 346,
+        "history_selection": "d6d244850c427cd246912cc4b1efb818492a0b064846fc462a779eb5a09ea4a1",
+        "confirmation": "3398ab9d5e4ac48b0755a1d042003ca53224320d498d412bdbad18561246eca1",
+        "DELETE_known303": "0760d5fd9b79bff3677297a93a0c05f8438157c196c4a763617bb927e076cd4a",
+        "native_final": "30be570a9d73b8944e30f04a0eb72999f61e2f4277601b6de59037f0e5af14cd",
+        "browser_final_state": "e8a265f3a166b0f4e5e457827184c78b5441075c5b1c014d748c880a40dc86e0",
+        "actual_new_DELETE": 1,
+        "actual_new_CREATE": 0,
+        "actual_new_EDIT": 0,
+        "net_case_cash_minor": 0,
+        "full_chain_retained": true,
+        "C2_ordered100_restored": true,
+        "final_DOM_widths": [
+          390,
+          1366
+        ],
+        "B_known_journal_via_A": 404,
+        "signedout": 401,
+        "host_closure": "bf8071da724ad57f839b942a8d5028b89b47cbdd12a6f9f38b492fdace9438c4",
+        "known_PIDs_absent": true,
+        "original_CLI_exit": 1,
+        "original_CLI_status": "NOT_GREEN_STALE_TERMINAL_STATUS_PREDICATE",
+        "exit_observation": "d442bd9973f629ba38307b8980ca411325d287ac69bfabe998066876b435045d",
+        "supplemental_offline_validator": {
+          "manifest": "ecaaf32cb022440c8f8d05a4f26c51d689c629c4f028ae4414ffeb11023df9c7",
+          "assessment": "3f7dd5553aac9c6745fb8142e746f3c58df7267af3abc21faed549746608f94f",
+          "predicate_regression": "4bdfb2c3d6b38d04a6c7447a604358a49110aa9f982ad2f5b23845c1db7b148e",
+          "pure_cases": 7,
+          "SRE": "ACCEPT_SUPPLEMENTAL_OFFLINE_QA_EVIDENCE_SCOPED",
+          "original_CLI_green": false,
+          "new_DB_browser_login_POST": 0
+        },
+        "SRE": "ACCEPT_FINAL_NATIVE_REVERSAL_SCOPED;ACCEPT_OBSERVED_FUNCTIONAL_CLOSURE_SCOPED",
+        "accounting": "ACCEPT_FINAL_RECONCILIATION_SCOPED",
+        "no_all84_equality_across_writes_claim": true,
+        "no_replay_or_two_writers_claim": true
+      }
+    },
+    "remaining": [
+      "large_A_p95_under200_not_met;MUTASI_still_scans_cash_and_headers",
+      "SALDO_histori_and8TLS_connections_followup",
+      "full_CI_NOT_RUN_without_explicit_run_authorization",
+      "hosted_after_login_NOT_TESTED",
+      "EDIT_preview150_DOM_NOT_RECORDED;originalfixtureCLIrc1_notgreen_supplementaccepted",
+      "same_actor_company_switch/Safari/physical_phone/fullkeyboard/expiry/error/BFCache_not_all_tested",
+      "header_scale_COMMIT_lock_writer_distribution_separate"
+    ],
+    "targeted_CI": {
+      "run": 46738055869,
+      "job": 142967251860,
+      "head_sha": "107fad242cdde92d9c41ac57a70fd27368c09e0e",
+      "conclusion": "success",
+      "attempt": 1,
+      "event": "pull_request",
+      "units": 15,
+      "syntax_files": 1,
+      "full_CI": "NOT_RUN"
+    },
+    "release": {
+      "status": "PASS_RELEASE41_DEPLOYED_RUNTIME_HTTPS_READONLY",
+      "source": "107fad242cdde92d9c41ac57a70fd27368c09e0e",
+      "app99digest": "2c8688d5bd1118edf7df265cb32ff69551ad62f0dfcdfe787af2af54425eea3c",
+      "deployment": "86fccbc3-2732-498c-9579-329da562ff6c",
+      "project": "5518c07b-e1c9-4876-ae5c-89ac304ca476",
+      "environment": "d88245f4-e0cc-4040-83ea-4ea6406ff50b",
+      "service": "f5691230-a590-4b31-aa3a-374a4d10633c",
+      "patch": "34e6f967-256a-4e55-9033-b865acee22cc",
+      "patch_committed": true,
+      "staged_after": null,
+      "Railway_status": "SUCCESS",
+      "success_at_Asia_Jakarta": "2026-12-02T08:57:39.466000+07:00",
+      "runtime": {
+        "path": "/private/tmp/lajur-release41-zevvjqi3/RUNTIME41.json",
+        "sha256": "484c03442e14659af7f87c32feaa0088bcf1e30ea21152073faf0cdfb499cf9c",
+        "python_files": 99,
+        "flags_matched": 23,
+        "python_version": "3.11.17",
+        "health": 200
+      },
+      "HTTPS": {
+        "path": "/private/tmp/lajur-release41-zevvjqi3/HTTPS41-V3.json",
+        "sha256": "fa3fc6c04cff7ae6a2197d5ae4292f01b4147eece668a79e7023ab4c1ea547c9",
+        "final_GETs": 7,
+        "final_POST": 0,
+        "after_login": "NOT_TESTED",
+        "not_a_latency_benchmark": true
+      },
+      "original_smoke_failures_preserved": [
+        {
+          "path": "/private/tmp/lajur-release41-zevvjqi3/HTTPS41-V1-FAILURE.json",
+          "sha256": "034f9d12adc6d8bc4d9a192f8b81a4149213c90abcea2128f68206bf5cda1321"
+        },
+        {
+          "path": "/private/tmp/lajur-release41-zevvjqi3/HTTPS41-V2-FAILURE.json",
+          "sha256": "7921110b739a8aa3c3aee7e56fc0c5a159fadbccab3225bb9eae51cd2c8d4a5b"
+        }
+      ],
+      "smoke_corrections": "Source-matched cache contract for stateless root303 and explicit browser HTML Accept; login/protected401 no-store+recovery assertions retained; no app change",
+      "targeted_CI": {
+        "run": 46738055869,
+        "head": "107fad242cdde92d9c41ac57a70fd27368c09e0e",
+        "status": "SUCCESS",
+        "attempt": 1,
+        "units": 15,
+        "syntax": 1
+      },
+      "full_CI": "NOT_RUN",
+      "original_fixture_CLI_exit": 1,
+      "fixture_supplement": "ecaaf32cb022440c8f8d05a4f26c51d689c629c4f028ae4414ffeb11023df9c7 accepted independently; originalCLI not normalized",
+      "database_migration": false,
+      "hosted_business_POST": 0,
+      "rollback_source": "99da2be492ce6346703b8073ba05810ce1e9bc04",
+      "rollback_contract": "source-only rollback compatible with existing schema32; no restore executed",
+      "scope": "One existing Beta accounting web source.branch+source.commitSha only; no other service/variables/resources edited"
+    },
+    "historical_remaining_before_final_QA_and_release": [
+      "functional_Hapus_positive_and_same_RR_concurrent_public_CREATE",
+      "exact_targeted_CI_and_official_Beta_gate",
+      "simple_reads_p95_under200_largeA_not_met;MUTASI_still_scans900007cash_and38230headers",
+      "SALDO_histori_and8TLSconnections_next_measured_bottlenecks",
+      "K08_same_actor_company_switch_NOT_TESTED",
+      "hosted_after_login_NOT_TESTED;not_Railway_SLO",
+      "physical_phone_Safari_fullkeyboard_expiry_error_BFCache_not_all_tested",
+      "1m_header_scale_COMMIT_lock_writer_distribution_separate"
+    ]
+  },
+  "historical_baseline_scope": "Earlier fixture/micro/light/detailed/retention fields describe source99 at their own recorded stage. candidate107_large_cash is current; never pool populations."
 }
