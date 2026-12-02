@@ -1,9 +1,20 @@
 # CI penuh tertunda — Lajur
 
-## Kandidat Penelusuran Biaya Bahan — 2 Desember 2026
+## Rilis PR42 Penelusuran Biaya Bahan — tayang, CI penuh tetap tertunda
 
-Baseline aplikasi Beta107fad2/schema0032, kandidat belum dibekukan/push/deploy. Empat belas unit baru PASS: pembulatan rasional/zero/unknown, pagination/full-total, GET/no mutation, escaped/whitelisted links, financial dates, guard akses snapshot. Review akuntansi pure/source dan UX selesai; bukan pengganti QA browser/PostgreSQL. Frontend/backend dan QA runtime independen sedang berjalan. Full CI **NOT RUN**, tidak ada perintah menjalankan suite penuh. Remote targeted exact dan runtime Beta baru belum tersedia; rilis masih tertahan pada QA dan gerbang resmi.
+Exact aplikasi `4791eca65f1982c119dd9084499aeb260ab9f437`; [PR42](https://github.com/hadimulyautama/lajur/pull/42), deployment `a926b7be-b9e0-46fe-869e-35d70ac7d3b9` SUCCESS pada 2 Desember 2026 10:23 WIB, schema0032 tetap.
 
+| Cakupan | Hasil dan batas |
+|---|---|
+| Terarah exact |238unit/21berkas dan7syntax lokal PASS, [run46798612691](https://github.com/hadimulyautama/lajur/actions/runs/46798612691) SUCCESS attempt1/head4791, job143178937407. Bukan suite penuh. |
+| QA independen |Akuntansi/UX/frontend/backend-AppSec/UI/SRE terlingkup. Browser normal login→sidebar→riwayat→detail→telusur pada PG18.7/RLS ac729:1366/390,2sumber/5kg/Rp55.000, keyboard GET, kembali dan dokumen terkait. B tidak melihat A; jurnal/snapshot sebelum-sesudah identik, tanpa POST bisnis. |
+| Final CSS |4791 hanya satu baris CSS; AST di luar STYLE identik dengan ac729. Nama aksesibel sudah stabil; token sahSKU60/nama160 tidak overflow pada390/1366 setelah perbaikan. Pagination20→1/resetGET/total tetap dan labelAVERAGE diuji sebagai komponen HTML terpisah, bukan valuasi DB. |
+| Kegagalan awal |Venv browser tidak memilikiPyYAML, lalu venv root pinned lengkap PASS; timeout locator nama aksesibel dengan cleanupsekunder dipertahankan; overflow label sah FAILac729 disimpan dan ditutup CSS4791. Tidak dinormalisasi sebagai kelulusan run awal. |
+| Beta aktual |Patch resmi hanya source.branch/source.commitSha; runtimeSHA/deploy/scope+101berkas/digestded273f4+23flag match, Python3.11.17;9GET HTTPS signed-out PASS termasuk proteksi rute baru401. stagednull. Tidak ada migrasi/restore/POST hosted atau perubahan resource. |
+| Cakupan belum diuji |Full CI **NOT RUN** tanpa perintah per-run; hosted setelah login, Safari/HP fisik, valuasiAVERAGE DB pada irisan ini, serta performa skala besar. Pagination membatasiHTML; snapshot tetap dibaca seluruhnya. |
+| Rollback |Source107fad2 kompatibel schema32, tanpa restore/migrasi. Tidak mengurangi gerbang rilis lama atau menghapus utangPR18. |
+
+Mac sempat terputus sebelum proses verifikasi berhasil dibuat. Setelah attach Mac yang sama, ketiadaan marker diverifikasi sebelum probe runtime/HTTPS pertama. Fetch web generik tidak dapat mengakses URL dan tidak dijadikan bukti health gagal/lulus; probe HTTPS lokal berikutnya PASS. Bukti terlingkup di [JSON](bukti-telusur-biaya-bahan.json). Bagian berikut adalah histori.
 
 ## Rilis PR #41 Kas & Bank — tayang, CI penuh tetap tertunda
 
@@ -922,3 +933,8 @@ User juga meminta tanggal tampil DD-MM-YYYY dan Hapus dokumen seperti Kledo. Ked
 ## Checkpoint PR41 setelah QA dan push
 
 Exact107fad242cdde92d9c41ac57a70fd27368c09e0e: targeted46738055869 SUCCESS attempt1/head107,15unit+syntax1; bukan fullCI. QA lokal/native/akuntansi/SRE terlingkup+supplemental offlineecaaf32c diterima; CLIinstrumen asli rc1 tetapNOTGREEN, tidak dinormalisasi/diulang. FullCI dan cakupan yang belum diuji tetap tertunda. Patch34e6f967 staged2sourcefield; accept-deploy terbatalkan tanpa hasil. Readback Beta39/99/0bf71c52SUCCESS;41belumdeploy. Jangan mengulang CI/POST/accept yang status persetujuannya belum jelas.
+
+
+## Kandidat Ubah/Hapus Konversi — 2 Desember 2026
+
+Baseline4791eca/schema0032; cabang lokal fitur/ubah-hapus-konversi-des2. Tidak ada CI penuh, push atau deploy pada checkpoint ini. PostgreSQL baru sepenuhnya sintetis: native18.7, role/aktor/perusahaan/sandi baru; tidak meng-clone DB, menyalin hash atau merebinding akses fixture sebelumnya. Fixture perf d688 HOLD tetap utuh. Raw migrasi0033 diuji rollback lalu apply; masalah sintaks/proyeksi yang ditemukan diperbaiki sebelum koreksi pertama. Inti FIFO/AVERAGE dua koreksi→Hapus+replay lulus dengan oracle independen; 90 unit Konversi lulus sebelum penambahan regresi source terakhir. Browser, race/guard, restore, installer exact dan review source terakhir masih tertunda; jangan menyebut irisan siap rilis. ADR-0033 dan bukti receipt fixture mencatat batas.

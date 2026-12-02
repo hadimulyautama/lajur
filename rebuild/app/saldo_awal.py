@@ -209,6 +209,15 @@ def card(conn,cutoff,warehouse=None,product=None,page=1):
           WHERE h.tanggal<=%s GROUP BY h.id,i.akun_persediaan),gl AS(
           SELECT jurnal_id journal,akun,sum(debit::numeric-kredit::numeric)v FROM lajur.baris_jurnal GROUP BY jurnal_id,akun)
           SELECT count(*) FROM expected LEFT JOIN gl USING(journal,akun) WHERE expected.v<>coalesce(gl.v,0)""",(cutoff,)).fetchone()[0]
+    from . import konversi_koreksi_gate
+    if konversi_koreksi_gate.installed(conn):
+        mismatch+=conn.execute("""WITH expected AS(
+          SELECT h.jurnal_id journal,i.akun_persediaan akun,sum(i.nilai::numeric*CASE WHEN i.jenis='bahan' THEN 1 ELSE -1 END)v
+          FROM lajur.koreksi_konversi_produk h JOIN lajur.konversi_produk s ON(s.perusahaan_id,s.id)=(h.perusahaan_id,h.asal_id)
+          JOIN lajur.item_konversi_produk i ON(i.perusahaan_id,i.dokumen_id)=(s.perusahaan_id,s.id)
+          WHERE s.tanggal<=%s GROUP BY h.id,h.jurnal_id,i.akun_persediaan),gl AS(
+          SELECT jurnal_id journal,akun,sum(debit::numeric-kredit::numeric)v FROM lajur.baris_jurnal GROUP BY jurnal_id,akun)
+          SELECT count(*) FROM expected LEFT JOIN gl USING(journal,akun) WHERE expected.v<>coalesce(gl.v,0)""",(cutoff,)).fetchone()[0]
     from . import penjualan_barang_gate
     if penjualan_barang_gate.installed(conn):
         mismatch+=conn.execute('''WITH expected AS(SELECT h.jurnal_id,i.akun_persediaan akun,-sum(i.hpp::numeric)v

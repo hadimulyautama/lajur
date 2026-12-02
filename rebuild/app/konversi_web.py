@@ -65,21 +65,31 @@ def current_policy(conn):
 
 
 @router.get(BASE)
-def listing(request:Request,page:int=1):
+def listing(request:Request,page:int=1,status:str='tercatat'):
     active=session_for(request)
-    if not 1<=page<=100000:raise HTTPException(422,'Halaman tidak valid.')
-    scaffold='<div class="inventory stock-report"><section class="panel">'+table('Riwayat Konversi Produk',('Nomor / tanggal','Hasil utama / formula','Gudang / metode','Nilai hasil'),'')+'</section></div>'
-    fixed=view.header()+'<div class="inventory conversion"><div class="actions"><a class="action" href="'+BASE+'/baru">Tambah Konversi</a><a href="'+SETTINGS+'">Pengaturan Metode Biaya</a></div><p class="limits">'+view.LIMITS+'</p></div>'
+    allowed={'tercatat':'Tercatat','dikoreksi':'Dikoreksi','dihapus':'Dihapus','semua':'Semua'}
+    if not 1<=page<=100000 or status not in allowed:raise HTTPException(422,'Filter/halaman tidak valid.')
+    columns=('Nomor / tanggal','Hasil utama / formula','Gudang / metode','Nilai hasil','Status')
+    scaffold='<div class="inventory stock-report"><section class="panel">'+table('Riwayat Konversi Produk',columns,'')+'</section></div>'
+    filters='<form method="get" action="'+BASE+'"><label>Status<select name="status">'+''.join('<option value="'+k+'"'+(' selected' if status==k else '')+'>'+label+'</option>' for k,label in allowed.items())+'</select></label><button>Terapkan</button></form>'
+    fixed=view.header()+'<div class="inventory conversion"><div class="actions"><a class="action" href="'+BASE+'/baru">Tambah Konversi</a><a href="'+SETTINGS+'">Pengaturan Metode Biaya</a></div><p class="limits">'+view.LIMITS+'</p>'+filters+'</div>'
     def load():
+        from . import konversi_koreksi_gate
         with web._principal(active,read_snapshot=True) as conn:
             if not available(conn):return waiting()
-            rows=conn.execute("""SELECT id,nomor,tanggal,snapshot FROM lajur.konversi_produk
-                ORDER BY tanggal DESC,waktu DESC,id LIMIT 51 OFFSET %s""",((page-1)*50,)).fetchall()
+            lifecycle=konversi_koreksi_gate.installed(conn)
+            if lifecycle:
+                rows=conn.execute("""SELECT h.id,h.nomor,h.tanggal,h.snapshot,CASE WHEN k.jenis='ubah' THEN 'Dikoreksi' WHEN k.jenis='hapus' THEN 'Dihapus' ELSE 'Tercatat' END
+                    FROM lajur.konversi_produk h LEFT JOIN lajur.koreksi_konversi_produk k ON(k.perusahaan_id,k.asal_id)=(h.perusahaan_id,h.id)
+                    WHERE(%s='semua' OR %s=CASE WHEN k.jenis='ubah' THEN 'dikoreksi' WHEN k.jenis='hapus' THEN 'dihapus' ELSE 'tercatat' END)
+                    ORDER BY h.tanggal DESC,h.waktu DESC,h.id LIMIT 51 OFFSET %s""",(status,status,(page-1)*50)).fetchall()
+            else:
+                rows=[(*r,'Tercatat') for r in conn.execute("SELECT id,nomor,tanggal,snapshot FROM lajur.konversi_produk WHERE %s IN('semua','tercatat') ORDER BY tanggal DESC,waktu DESC,id LIMIT 51 OFFSET %s",(status,(page-1)*50)).fetchall()]
             policy=current_policy(conn)
-        records=''.join('<tr><td><a href="'+BASE+'/'+str(i)+'">'+text(n)+'</a><small>'+text(tanggal_tampil(d))+'</small></td><td>'+text(s['formula']['sku'])+' · '+text(s['formula']['nama'])+'<small>Formula v'+text(s['formula']['revisi'])+'</small></td><td>'+text(s['gudang']['kode'])+' · '+text(s['gudang']['nama'])+'<small>'+text(s['metode'])+'</small></td><td>'+domain.money(s['total_hasil'])+'</td></tr>' for i,n,d,s in rows[:50])
-        if not records:records='<tr><td colspan="4">Belum ada konversi. Pilih metode biaya dan formula untuk memulai. Hasil samping memerlukan fitur alokasi aktif.</td></tr>'
+        records=''.join('<tr><td><a href="'+BASE+'/'+str(i)+'">'+text(n)+'</a><small>'+text(tanggal_tampil(d))+'</small></td><td>'+text(s['formula']['sku'])+' · '+text(s['formula']['nama'])+'<small>Formula v'+text(s['formula']['revisi'])+'</small></td><td>'+text(s['gudang']['kode'])+' · '+text(s['gudang']['nama'])+'<small>'+text(s['metode'])+'</small></td><td>'+domain.money(s['total_hasil'])+'</td><td>'+text(state)+'</td></tr>' for i,n,d,s,state in rows[:50])
+        if not records:records='<tr><td colspan="5">Belum ada konversi dengan status ini.</td></tr>'
         notice='' if policy else '<p class="notice">Metode biaya belum dipilih. <a href="'+SETTINGS+'">Periksa dan aktifkan di Pengaturan Metode Biaya</a> sebelum mencatat konversi.</p>'
-        return '<div class="inventory stock-report"><section class="panel">'+notice+table('Riwayat Konversi Produk',('Nomor / tanggal','Hasil utama / formula','Gudang / metode','Nilai hasil'),records)+navigate(BASE,page,len(rows)>50,{})+'</section></div>'
+        return '<div class="inventory stock-report"><section class="panel">'+notice+table('Riwayat Konversi Produk',columns,records)+navigate(BASE,page,len(rows)>50,dict(status=status))+'</section></div>'
     return web._stream_page('Konversi Produk',active,request,load,scaffold,fixed=fixed)
 
 
@@ -287,9 +297,20 @@ def cost_sources(request:Request,ident:UUID,bahan:int=Query(1,ge=1,le=100000),pa
 def detail(request:Request,ident:UUID):
     active=session_for(request)
     def load():
+        from . import konversi_koreksi as correction,konversi_koreksi_tampilan as actions,konversi_koreksi_gate
         with web._principal(active,read_snapshot=True) as conn:
             if not available(conn):return waiting()
-            row=domain.source(conn,ident)
-        if not row:raise HTTPException(404,'Konversi tidak tersedia di perusahaan ini.')
-        return view.detail(row)
+            row=domain.source(conn,ident);lifecycle=konversi_koreksi_gate.installed(conn)
+            if not row and lifecycle:
+                op=correction.operation(conn,ident)
+                if op:row=domain.source(conn,op[0])
+            if not row:raise HTTPException(404,'Konversi tidak tersedia di perusahaan ini.')
+            state=correction.state(conn,row) if lifecycle else None
+        body=view.detail(row)
+        if state:
+            title='<h2>'+text(row['nomor'])+'</h2>'
+            body=body.replace(title,title+actions.actions(row,state,writable=konversi_koreksi_gate.writable()),1)
+            body=body.replace('Ubah/Hapus konversi belum tersedia pada tahap ini.','Perubahan ditelusuri melalui riwayat versi.')
+            body=body.replace('Buka jurnal</a>','Jurnal asal</a>')+actions.history(row,state)
+        return body
     return web._stream_page('Detail Konversi Produk',active,request,load,'<section class="panel"><h2>Konversi Produk</h2><p>Memuat bahan, hasil, sumber biaya dan jurnal…</p></section>',fixed=view.header())
