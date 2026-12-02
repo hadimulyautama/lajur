@@ -9,6 +9,7 @@ from .tampilan_tanggal import tanggal_tampil
 PAGE_SIZE=20
 MISSING='Tidak tersedia pada catatan ini'
 STYLE="""<style>
+.cost-trace{min-width:0;overflow-wrap:anywhere}.cost-trace .trace-heading>*{min-width:0;max-width:100%}
 .cost-trace .trace-heading,.cost-trace .trace-paging{display:flex;flex-wrap:wrap;align-items:center;gap:16px}.cost-trace a{display:inline-flex;align-items:center;min-height:44px}.cost-trace form{max-width:42rem}.cost-trace button{margin-top:12px}.cost-trace .trace-sources{list-style:none;padding:0;display:grid;gap:16px}.cost-trace .trace-source{border:1px solid #cbd8cf;border-radius:12px;padding:16px;overflow-wrap:anywhere}.cost-trace .trace-source h3{margin-top:0;font-size:1rem}.cost-trace .trace-fields{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;margin:0}.cost-trace .trace-fields>div{min-width:0}.cost-trace dt{font-weight:600}.cost-trace dd{margin:4px 0}.cost-trace .trace-note{max-width:78ch}.cost-trace a:focus-visible,.cost-trace select:focus-visible{outline:3px solid #246342;outline-offset:3px}
 @media(max-width:600px){.cost-trace .trace-fields{grid-template-columns:minmax(0,1fr)}}
 </style>"""
