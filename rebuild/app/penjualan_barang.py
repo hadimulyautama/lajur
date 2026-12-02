@@ -172,13 +172,5 @@ def options(conn,values):
         pendapatan=choices(conn,'pendapatan',selected=item.get('pendapatan') or None))
 
 
-# Financial source documents, not a promise of physical batch tracing.
-SOURCE_ROUTES={'peralihan':'/manufaktur/konversi/pengaturan','awal':'/persediaan/saldo-awal','pembelian':'/pembelian/tagihan','transfer':'/persediaan/transfer','konversi':'/manufaktur/konversi'}
-
-
-def source_url(source):
-    origin=source.get('asal',{});module=origin.get('modul');base=SOURCE_ROUTES.get(module)
-    if not base:return None
-    if module=='peralihan':return base
-    try:return base+'/'+str(stock.uuid(origin.get('dokumen_asal'),'sumber biaya'))
-    except IsianTidakValid:return None
+# Compatibility exports; the same financial-source links serve manufacturing and sales.
+from .sumber_biaya import SOURCE_ROUTES,source_url

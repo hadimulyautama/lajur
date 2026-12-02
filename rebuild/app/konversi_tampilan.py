@@ -45,7 +45,7 @@ def row_cost(row,n,accounts):
     return '<fieldset class="item" data-row><legend>Biaya aktual '+str(n)+'</legend><div class="cost-grid">'+picker('biaya_akun','Akun biaya produksi','akun',accounts,row.get('akun',''))+field('biaya_nilai','Biaya produksi aktual total (Rp)',dict(biaya_nilai=row.get('nilai','')),'inputmode="decimal" maxlength="18" required')+'</div><p class="note">Akun dikreditkan saat konversi. Realisasi biaya dicatat terpisah melalui Biaya; tidak membuat kas atau utang otomatis.</p><button type="button" class="secondary" data-remove>Hapus baris biaya</button></fieldset>'
 
 
-def impact(s=None,*,policy=False,posted=False):
+def impact(s=None,*,policy=False,posted=False,conversion_id=None):
     if not s:return '<h2>'+('Dampak aktivasi' if policy else 'Dampak konversi')+'</h2><p>Lengkapi isian untuk menghitung dampak sebelum Simpan.</p>'
     if policy:
         rows=''.join('<tr><td>'+text(r['akun'])+' · '+text(r.get('nama',''))+'</td><td>'+domain.money(r['stok'])+'</td><td>'+domain.money(r['gl'])+'</td><td>'+domain.money(r['selisih'])+'</td></tr>' for r in s.get('kontrol',[]))
@@ -54,9 +54,11 @@ def impact(s=None,*,policy=False,posted=False):
     body='<h2>Dampak konversi</h2><p class="impact-total">Nilai hasil '+domain.money(s['total_hasil'])+' = bahan '+domain.money(s['total_bahan'])+' + biaya produksi aktual '+domain.money(s['total_biaya'])+'.</p><p>Metode '+text(method_label(s['metode']))+' · gudang '+text(s['gudang']['kode'])+' · '+text(s['gudang']['nama'])+'. Kas, utang dan pendapatan tidak berubah.</p>'
     if s.get('rincian_bahan'):
         body+='<details><summary>Rincian isian bahan dan konversi satuan saat dicatat</summary>'+''.join('<p>'+text(r['sku'])+' · '+text(r['nama'])+': '+text(domain.text_number(r['jumlah']))+' '+text(r['satuan'])+' = '+text(domain.text_number(r['jumlah_dasar']))+' '+text(r['dasar'])+'; rasio '+text(r['rasio_satuan'])+':'+text(r['rasio_dasar'])+'</p>' for r in s['rincian_bahan'])+'</details>'
-    for r in s['bahan']:
+    for material_index,r in enumerate(s['bahan'],1):
         body+='<h3>'+text(r['sku'])+' · '+text(r['nama'])+'</h3><p>Dipakai '+text(domain.text_number(r['jumlah_dasar']))+' '+text(r['dasar'])+'; biaya '+domain.money(r['nilai'])+'. Setelah bahan dipakai, sebelum hasil masuk: '+text(domain.text_number(r['saldo']['jumlah']))+' → '+text(domain.text_number(r['sesudah_jumlah']))+' '+text(r['dasar'])+'; nilai '+domain.money(r['saldo']['nilai'])+' → '+domain.money(r['sesudah_nilai'])+'.</p>'
-        if r.get('sumber'):body+='<details><summary>Dasar biaya bahan</summary>'+''.join('<p>'+text(c.get('label',c.get('id','Sumber biaya')))+': '+text(domain.text_number(c['jumlah']))+' · '+domain.money(c['nilai'])+'</p>' for c in r['sumber'])+'</details>'
+        if posted and conversion_id:
+            body+='<p><a href="'+BASE+'/'+text(conversion_id)+'/sumber?bahan='+str(material_index)+'">Telusuri biaya bahan '+text(r['sku'])+'</a></p>'
+        elif r.get('sumber'):body+='<details><summary>Dasar biaya bahan</summary>'+''.join('<p>'+text(c.get('label',c.get('id','Sumber biaya')))+': '+text(domain.text_number(c['jumlah']))+' · '+domain.money(c['nilai'])+'</p>' for c in r['sumber'])+'</details>'
     if s.get('partial'):return body+'<p role="status">Alokasi hasil belum lengkap: '+text(s.get('allocation_error','Lengkapi jumlah, nilai biaya, dan dasar alokasi hasil samping.'))+'</p><p>Simpan belum tersedia; belum ada stok atau jurnal yang dicatat.</p>'
     o=s['hasil'];body+='<h3>Hasil utama</h3><p>'+text(o['sku'])+' · '+text(o['nama'])+': '+text(domain.text_number(o['jumlah_dasar']))+' '+text(o['dasar'])+' · '+domain.money(o['nilai'])+'</p><p>Saldo akhir barang hasil: '+text(domain.text_number(o['saldo']['jumlah']))+' → '+text(domain.text_number(o['sesudah_jumlah']))+' '+text(o['dasar'])+'; nilai '+domain.money(o['saldo']['nilai'])+' → '+domain.money(o['sesudah_nilai'])+'. Sudah termasuk bahan dengan SKU yang sama.</p>'
     body+=sides_view.allocation_impact(s)
@@ -132,7 +134,7 @@ def settings_editor(ident,values,*,loading=False,error='',snap=None,current=None
 
 def detail(row):
     s=row['snapshot'];journal=row.get('jurnal')
-    return '<div class="inventory conversion"><section class="panel"><h2>'+text(row['nomor'])+'</h2><dl><dt>Tanggal</dt><dd>'+text(tanggal_tampil(row['tanggal']))+'</dd><dt>Formula</dt><dd>'+text(s['formula']['sku'])+' · '+text(s['formula']['nama'])+' · versi '+text(s['formula']['revisi'])+'</dd><dt>Gudang</dt><dd>'+text(s['gudang']['kode'])+' · '+text(s['gudang']['nama'])+'</dd><dt>Referensi</dt><dd>'+text(row['referensi'] or '—')+'</dd></dl>'+impact(s,posted=True)+('<p><a href="/jurnal/'+str(journal)+'">Buka jurnal</a></p>' if journal else '<p>Tidak ada jurnal karena nilai bersih antar akun nol.</p>')+'<p><a href="/persediaan/kartu-stok">Buka Kartu Stok</a></p><p>Dicatat '+text(waktu_tampil(row['waktu']))+'. Sumber biaya dan versi formula dipertahankan. Ubah/Hapus konversi belum tersedia pada tahap ini.</p></section></div>'
+    return '<div class="inventory conversion"><section class="panel"><h2>'+text(row['nomor'])+'</h2><dl><dt>Tanggal</dt><dd>'+text(tanggal_tampil(row['tanggal']))+'</dd><dt>Formula</dt><dd>'+text(s['formula']['sku'])+' · '+text(s['formula']['nama'])+' · versi '+text(s['formula']['revisi'])+'</dd><dt>Gudang</dt><dd>'+text(s['gudang']['kode'])+' · '+text(s['gudang']['nama'])+'</dd><dt>Referensi</dt><dd>'+text(row['referensi'] or '—')+'</dd></dl><p><a href="'+BASE+'/'+text(row['id'])+'/sumber">Telusuri biaya bahan</a></p>'+impact(s,posted=True,conversion_id=row['id'])+('<p><a href="/jurnal/'+str(journal)+'">Buka jurnal</a></p>' if journal else '<p>Tidak ada jurnal karena nilai bersih antar akun nol.</p>')+'<p><a href="/persediaan/kartu-stok">Buka Kartu Stok</a></p><p>Dicatat '+text(waktu_tampil(row['waktu']))+'. Sumber biaya dan versi formula dipertahankan. Ubah/Hapus konversi belum tersedia pada tahap ini.</p></section></div>'
 
 
 def blocked_submission(values,options,recipe,error):
