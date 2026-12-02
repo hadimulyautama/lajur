@@ -1,13 +1,17 @@
 {
-  "status": "NATIVE_SQL_LIGHT_DETAILED_RETENTION_PASS_FUNCTIONAL_AND_EXACT_TARGETED_PENDING",
-  "updated_utc": "2026-12-01T19:38:13.555351+00:00",
+  "status": "RELEASE41_DEPLOYED_RUNTIME_HTTPS_VERIFIED_FULL_CI_NOT_RUN",
+  "updated_utc": "2026-12-02T02:06:40.088420+00:00",
   "application_commit": "107fad242cdde92d9c41ac57a70fd27368c09e0e",
   "app99digest": "2c8688d5bd1118edf7df265cb32ff69551ad62f0dfcdfe787af2af54425eea3c",
   "schema": 32,
   "route": "GET /kas-bank",
   "baseline_release": "Beta39;performance_runs_are_LOCAL_ONLY",
   "code_changed": true,
-  "push_deploy_this_slice": false,
+  "push_deploy_this_slice": {
+    "push": true,
+    "deploy": true,
+    "only_existing_Beta_accounting": true
+  },
   "full_CI": "NOT_RUN",
   "fixture": {
     "native": "ARM PostgreSQL18.7",
@@ -1060,13 +1064,13 @@
     "Nohostedstaffsmokeperformed_this_audit"
   ],
   "candidate107_large_cash": {
-    "status": "NATIVE_SQL_LIGHT_DETAILED_RETENTION_PASS_FUNCTIONAL_AND_EXACT_TARGETED_PENDING",
+    "status": "RELEASE41_DEPLOYED_RUNTIME_HTTPS_VERIFIED_FULL_CI_NOT_RUN",
     "source": "107fad242cdde92d9c41ac57a70fd27368c09e0e",
     "app_digest": "2c8688d5bd1118edf7df265cb32ff69551ad62f0dfcdfe787af2af54425eea3c",
     "schema": 32,
     "production_code_change": "kas_bank.MUTASI only; early account membership using existing company/account index; no writer/DDL/RBAC/deps/UI change",
-    "push": false,
-    "deploy": false,
+    "push": true,
+    "deploy": true,
     "full_CI": "NOT_RUN_NO_PER_RUN_COMMAND",
     "dataset": {
       "physical_lines": 2123329,
@@ -2161,7 +2165,7 @@
       }
     },
     "functional": {
-      "status": "CREATE_RR_NATIVE_PASS;BROWSER_CLOSED_GATE_TIMEOUT;CANCEL_EDIT_DELETE_NOT_RUN",
+      "status": "OBSERVED_FUNCTIONAL_QA_ACCEPTED_WITH_DOCUMENTED_ORIGINAL_CLI_RC1_AND_OFFLINE_SUPPLEMENT",
       "planned": "one_new_QA_A_BiayaRp100;UbahBatal;UbahRp150;Hapus_latest;native_RR_overlap_withCREATE",
       "master_period": {
         "path": "/private/tmp/lajur-kas-bank-pg-302rx4ny/FUNCTIONAL-MASTER-PRECHECK-RECEIPTS/MASTER-PERIOD-PROOF.json",
@@ -2206,9 +2210,153 @@
         "known_PIDs_absent": true,
         "timeout": "AFTER_CREATE gate not released by Root within180sec",
         "new_resume_mode": "SOURCE_REVIEW_PENDING;CREATE_DISABLED;same_document_only"
+      },
+      "resume_attempt": {
+        "activation_nonce": "41b9275eee72",
+        "manifest": "be77611b1c2a9844fdc7577d800d4d2977196d78b934bacba62f1e7356ababb3",
+        "baseline_proof": "5b54fac77153d386b8362aea89dc8e0c3e1e5cfa978435433ef2dcb58182f03d",
+        "baseline_full": "0cc6a20c1bb47bfc5233b79660467c0183151331b7c4ecf331d1338e01ffb13c",
+        "sessions": 345,
+        "CANCEL_proof": "d7d478b777292fd83d977c0d85d339aaf792f9f608157e6f0540e470b081631b",
+        "CANCEL_full_exact_to_baseline": true,
+        "EDIT_known303": "586aa6979ca57f0b9446e4c9fa6a5ad678078a3f5b3b60a71598e7f258f643f7",
+        "AFTER_EDIT_proof": "002d60db1cb67e9004663f1bf6a1151d91486bba850685226347380efb4ea151",
+        "latest_id": "da7ac4d0-b54e-4fd9-9e8d-def36b332fe7",
+        "net_case_minor": -15000,
+        "A_minor": 134680000,
+        "B_minor": 35850000,
+        "actual_new_POSTs": 1,
+        "actual_new_CREATE": 0,
+        "actual_EDIT": 1,
+        "actual_DELETE": 0,
+        "closure": "6077851472eaeba8a990a4c80fc8eb440b1a954cef2edea41e4dffb9e4c827ba",
+        "stop": "read-only original-number exact locator does not match intentional version2 suffix",
+        "phase_terminal": true,
+        "NO_CREATE_EDIT_REPLAY": true,
+        "SRE": "ACCEPT_CANCEL_ACTUAL_SCOPED;ACCEPT_AFTER_EDIT_ACTUAL_SCOPED",
+        "accounting": "ACCEPT_AFTER_EDIT_ACCOUNTING_SCOPED",
+        "preview_DOM150_before_EDIT": "NOT_RECORDED;knownEDIT.preview_text100 inherited;request150 valid/303/native150 proven"
+      },
+      "final_hapus": {
+        "activation_nonce": "c2ee3dc863ec",
+        "manifest": "21a1baf394e588b13eba39052b03bc136313b1ebd3208ca43b8daa26d38cbd30",
+        "baseline_proof": "c068d270865a9fdf327a5389370e0fad57445060e2b52bbc36e378b51bff69ee",
+        "sessions": 346,
+        "history_selection": "d6d244850c427cd246912cc4b1efb818492a0b064846fc462a779eb5a09ea4a1",
+        "confirmation": "3398ab9d5e4ac48b0755a1d042003ca53224320d498d412bdbad18561246eca1",
+        "DELETE_known303": "0760d5fd9b79bff3677297a93a0c05f8438157c196c4a763617bb927e076cd4a",
+        "native_final": "30be570a9d73b8944e30f04a0eb72999f61e2f4277601b6de59037f0e5af14cd",
+        "browser_final_state": "e8a265f3a166b0f4e5e457827184c78b5441075c5b1c014d748c880a40dc86e0",
+        "actual_new_DELETE": 1,
+        "actual_new_CREATE": 0,
+        "actual_new_EDIT": 0,
+        "net_case_cash_minor": 0,
+        "full_chain_retained": true,
+        "C2_ordered100_restored": true,
+        "final_DOM_widths": [
+          390,
+          1366
+        ],
+        "B_known_journal_via_A": 404,
+        "signedout": 401,
+        "host_closure": "bf8071da724ad57f839b942a8d5028b89b47cbdd12a6f9f38b492fdace9438c4",
+        "known_PIDs_absent": true,
+        "original_CLI_exit": 1,
+        "original_CLI_status": "NOT_GREEN_STALE_TERMINAL_STATUS_PREDICATE",
+        "exit_observation": "d442bd9973f629ba38307b8980ca411325d287ac69bfabe998066876b435045d",
+        "supplemental_offline_validator": {
+          "manifest": "ecaaf32cb022440c8f8d05a4f26c51d689c629c4f028ae4414ffeb11023df9c7",
+          "assessment": "3f7dd5553aac9c6745fb8142e746f3c58df7267af3abc21faed549746608f94f",
+          "predicate_regression": "4bdfb2c3d6b38d04a6c7447a604358a49110aa9f982ad2f5b23845c1db7b148e",
+          "pure_cases": 7,
+          "SRE": "ACCEPT_SUPPLEMENTAL_OFFLINE_QA_EVIDENCE_SCOPED",
+          "original_CLI_green": false,
+          "new_DB_browser_login_POST": 0
+        },
+        "SRE": "ACCEPT_FINAL_NATIVE_REVERSAL_SCOPED;ACCEPT_OBSERVED_FUNCTIONAL_CLOSURE_SCOPED",
+        "accounting": "ACCEPT_FINAL_RECONCILIATION_SCOPED",
+        "no_all84_equality_across_writes_claim": true,
+        "no_replay_or_two_writers_claim": true
       }
     },
     "remaining": [
+      "large_A_p95_under200_not_met;MUTASI_still_scans_cash_and_headers",
+      "SALDO_histori_and8TLS_connections_followup",
+      "full_CI_NOT_RUN_without_explicit_run_authorization",
+      "hosted_after_login_NOT_TESTED",
+      "EDIT_preview150_DOM_NOT_RECORDED;originalfixtureCLIrc1_notgreen_supplementaccepted",
+      "same_actor_company_switch/Safari/physical_phone/fullkeyboard/expiry/error/BFCache_not_all_tested",
+      "header_scale_COMMIT_lock_writer_distribution_separate"
+    ],
+    "targeted_CI": {
+      "run": 46738055869,
+      "job": 142967251860,
+      "head_sha": "107fad242cdde92d9c41ac57a70fd27368c09e0e",
+      "conclusion": "success",
+      "attempt": 1,
+      "event": "pull_request",
+      "units": 15,
+      "syntax_files": 1,
+      "full_CI": "NOT_RUN"
+    },
+    "release": {
+      "status": "PASS_RELEASE41_DEPLOYED_RUNTIME_HTTPS_READONLY",
+      "source": "107fad242cdde92d9c41ac57a70fd27368c09e0e",
+      "app99digest": "2c8688d5bd1118edf7df265cb32ff69551ad62f0dfcdfe787af2af54425eea3c",
+      "deployment": "86fccbc3-2732-498c-9579-329da562ff6c",
+      "project": "5518c07b-e1c9-4876-ae5c-89ac304ca476",
+      "environment": "d88245f4-e0cc-4040-83ea-4ea6406ff50b",
+      "service": "f5691230-a590-4b31-aa3a-374a4d10633c",
+      "patch": "34e6f967-256a-4e55-9033-b865acee22cc",
+      "patch_committed": true,
+      "staged_after": null,
+      "Railway_status": "SUCCESS",
+      "success_at_Asia_Jakarta": "2026-12-02T08:57:39.466000+07:00",
+      "runtime": {
+        "path": "/private/tmp/lajur-release41-zevvjqi3/RUNTIME41.json",
+        "sha256": "484c03442e14659af7f87c32feaa0088bcf1e30ea21152073faf0cdfb499cf9c",
+        "python_files": 99,
+        "flags_matched": 23,
+        "python_version": "3.11.17",
+        "health": 200
+      },
+      "HTTPS": {
+        "path": "/private/tmp/lajur-release41-zevvjqi3/HTTPS41-V3.json",
+        "sha256": "fa3fc6c04cff7ae6a2197d5ae4292f01b4147eece668a79e7023ab4c1ea547c9",
+        "final_GETs": 7,
+        "final_POST": 0,
+        "after_login": "NOT_TESTED",
+        "not_a_latency_benchmark": true
+      },
+      "original_smoke_failures_preserved": [
+        {
+          "path": "/private/tmp/lajur-release41-zevvjqi3/HTTPS41-V1-FAILURE.json",
+          "sha256": "034f9d12adc6d8bc4d9a192f8b81a4149213c90abcea2128f68206bf5cda1321"
+        },
+        {
+          "path": "/private/tmp/lajur-release41-zevvjqi3/HTTPS41-V2-FAILURE.json",
+          "sha256": "7921110b739a8aa3c3aee7e56fc0c5a159fadbccab3225bb9eae51cd2c8d4a5b"
+        }
+      ],
+      "smoke_corrections": "Source-matched cache contract for stateless root303 and explicit browser HTML Accept; login/protected401 no-store+recovery assertions retained; no app change",
+      "targeted_CI": {
+        "run": 46738055869,
+        "head": "107fad242cdde92d9c41ac57a70fd27368c09e0e",
+        "status": "SUCCESS",
+        "attempt": 1,
+        "units": 15,
+        "syntax": 1
+      },
+      "full_CI": "NOT_RUN",
+      "original_fixture_CLI_exit": 1,
+      "fixture_supplement": "ecaaf32cb022440c8f8d05a4f26c51d689c629c4f028ae4414ffeb11023df9c7 accepted independently; originalCLI not normalized",
+      "database_migration": false,
+      "hosted_business_POST": 0,
+      "rollback_source": "99da2be492ce6346703b8073ba05810ce1e9bc04",
+      "rollback_contract": "source-only rollback compatible with existing schema32; no restore executed",
+      "scope": "One existing Beta accounting web source.branch+source.commitSha only; no other service/variables/resources edited"
+    },
+    "historical_remaining_before_final_QA_and_release": [
       "functional_Hapus_positive_and_same_RR_concurrent_public_CREATE",
       "exact_targeted_CI_and_official_Beta_gate",
       "simple_reads_p95_under200_largeA_not_met;MUTASI_still_scans900007cash_and38230headers",

@@ -1,10 +1,12 @@
 # CI penuh tertunda — Lajur
 
-## Kandidat performa mutasi Kas & Bank107 — belum dirilis
+## Rilis PR #41 Kas & Bank — tayang, CI penuh tetap tertunda
 
-Exact `107fad242cdde92d9c41ac57a70fd27368c09e0e`, app99digest2c8688…/schema32. Enam unit KasBank presentasi/flag sudah lulus, SQL kandidat2f3e byte-identik route. Kas100k/1m,10cutoff+6foreign per tahap,132baca berpasangan per corpus serta LIGHT272GET/DETAILED24GET dan retensi lengkap lulus dengan review independen. Mean/dekomposisi terpisah dari p95; target200ms untuktenantA belum tercapai. Bukti benchmark bukan kelulusan CI penuh atau SLO Railway.
+Exact `107fad242cdde92d9c41ac57a70fd27368c09e0e`; deployment `86fccbc3-2732-498c-9579-329da562ff6c` SUCCESS pada 2 Desember 2026 pukul 08:57 WIB. [CI 46738055869](https://github.com/hadimulyautama/lajur/actions/runs/46738055869) SUCCESS, attempt 1/head107: 9 tes selector, 6 unit Kas & Bank, dan sintaks satu berkas. Bukti PostgreSQL/browser/akuntansi/AppSec/SRE serta sertifikat offline `ecaaf32c…` diterima terpisah. CLI fixture asli tetap rc1 dan pratinjau visual EDIT Rp150 tidak terekam; bukan kelulusan CLI asli atau suite penuh.
 
-Tertunda: QA fungsional dokumen baru SimpanRp100→Ubah/Batal→UbahRp150→Hapus serta snapshotRR saatCREATE; pemeriksaan CI terarah exact dan gerbang Beta. Master/period lulus; CREATE Rp100, snapshot RR dan native AFTER_CREATE sudah lulus. Pengendali browser berhenti pada timeout gerbang yang belum dilepas Root; semua proses tertutup. Batal/Ubah/Hapus tertunda dan harus melanjutkan dokumen yang sama tanpa CREATE ulang. Kandidat belum dipush/deploy; fullCI **NOTRUN** tanpa perintah per-run. Workflow tidak diubah, tidak ada skip/bypass atau kelulusan pin lama yang dipakai untuk sourcebaru. Tidak ada migrasi; rollback source99/schema32 kompatibel. Rincian dan keterbatasan pada [matriks](PERFORMA-MODUL.md) serta [bukti](bukti-performa-kas-bank.json). Bagian baseline berikut adalah riwayat pada tahapnya.
+Persetujuan pengguna dan patch resmi dua field sumber sudah diterapkan. Runtime 99 berkas/23 flag/SHA exact serta tujuh GET HTTPS signed-out lulus. Dua assertion instrumen smoke dikoreksi berdasarkan sumber dan failure dipertahankan; aplikasi tidak diubah. Tidak ada migrasi, POST bisnis hosted, restore, resource baru atau perubahan layanan lain.
+
+**Full CI NOT RUN**. Uji setelah login hosted, Safari, replay dan dua writer pada irisan ini tidak diklaim. Rincian, bukti dan antrean audit ada di [matriks](PERFORMA-MODUL.md) dan [JSON](bukti-performa-kas-bank.json). Bagian berikut merupakan riwayat tahap sebelumnya.
 
 ## Audit Kas & Bank — baseline awal, source aplikasi tetap99
 
@@ -911,3 +913,7 @@ Bukti pemilik: reader baru sebelum17 pada schema16 health/list/detail PASS, allc
 HTTP melalui login contoh→Simpan Biaya→daftar/detail→Ubah→preview/Batal→Simpan native303/replay/konflik/flagoff PASS. Transport Mac sempat terputus; attach strict ke envyangsama dan receipt membuktikan proses sudah selesai/aktivitasPGnol, tidak mengulang transaksi. Perbandingan hash HTTP semula menghitung snapshot berulang per tabel; helper diperbaiki menjadi sekali per pemeriksaan tanpa mengubah assertion atau aplikasi. QA browser independen menunggu arsip SHA kandidat. Seluruh ini **bukan CI penuh/hosted**; pengecualian#19 tidak berlaku untuk rilis berikut. Tidak push/deploy/main.
 
 User juga meminta tanggal tampil DD-MM-YYYY dan Hapus dokumen seperti Kledo. Keduanya masih pekerjaan aktif berikutnya, belum dinyatakan tersedia. Hapus harus hilang dari daftar aktif/laporan dengan satu konfirmasi plainHapus/catatanopsional; audit internal tidak menjadi pekerjaan jurnal manual. Dokumentasi resmi Kledo mendukung unpaid/partial/paid serta kas/bank terkait; pembatas tanpa pembayaran yang semula diusulkan tidak dipakai sebagai aturan produk. Rancangan domain selanjutnya membalik GL leaf serta SELURUH PMT dan REV pada tanggal masing-masing secara atomik, termasuk histori dibalik/net0; periode/akun setiap event harus sah. Oracle dan dampak cutoff diperiksa ahli akuntansi terpisah. Belum implementasi18 atau bukti runtime Hapus.
+
+## Checkpoint PR41 setelah QA dan push
+
+Exact107fad242cdde92d9c41ac57a70fd27368c09e0e: targeted46738055869 SUCCESS attempt1/head107,15unit+syntax1; bukan fullCI. QA lokal/native/akuntansi/SRE terlingkup+supplemental offlineecaaf32c diterima; CLIinstrumen asli rc1 tetapNOTGREEN, tidak dinormalisasi/diulang. FullCI dan cakupan yang belum diuji tetap tertunda. Patch34e6f967 staged2sourcefield; accept-deploy terbatalkan tanpa hasil. Readback Beta39/99/0bf71c52SUCCESS;41belumdeploy. Jangan mengulang CI/POST/accept yang status persetujuannya belum jelas.
