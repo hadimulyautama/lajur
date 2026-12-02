@@ -299,3 +299,14 @@ Keberadaan route di bawah bukan pengujian hosted baru. Peta Kledo existing tetap
 | Produk/Satuan, Gudang/Profil Persediaan, Produk Manufaktur | Ubah tersedia; formula berversi | Arsip/aktifkan tersedia, Hapus fisik belum ada | Jangan menyebut Arsip sebagai Hapus; penghapusan master yang direferensikan harus dievaluasi per dependensi. |
 
 Antrean fitur setelah irisan ini tetap mengikuti dependensi: pemilihan batch/lot produksi dengan ledger yang benar, sambil menutup Ubah/Hapus Faktur Barang, Hapus Saldo Awal dan Ubah Pembayaran Pembelian pada irisan terpisah. Jangan membuka fitur baru dengan mengabaikan kedua aksi tersebut atau mengklaim seluruh parity sudah lengkap.
+
+
+### Checkpoint PR43 — QA lulus, deploy ditahan peninjauan otomatis
+
+2 Desember 2026: kandidat f8546c729d6ad714b408e4b763692445dabe52a6 dipush pada fitur/ubah-hapus-konversi-des2 dan PR43 dibuka. Targeted GitHub46824446024/job143265924171 SUCCESS exact293unit/27berkas; CI penuh NOT RUN. Aplikasi105berkas identik893c2d0. UI/UX/frontend/backend/AppSec/akuntansi/DB dan QA menerima lingkup masing-masing; tidak menyebut seluruh modul selesai Ubah/Hapus.
+
+Patch Railway27828492-7a3d-47cf-bad6-cec0d3604aad STAGED hanya dua field sourceweb. accept-deploy reader ditolak peninjauan persetujuan otomatis karena risiko kompatibilitas/drain/write-hold/cadangan/urutan migrasi dinilai belum cukup tercakup otorisasi umum. Tidak ada workflow deploy baru atau migrasi Beta. Readback masih42/4791eca/schema0032. Tidak mencari jalur alternatif atau mengulang tindakan yang ditolak.
+
+Bukti tambahan telah dituntaskan secara aman: exactf854 reader33/flag0 pada populatedschema32 lulus34HTTP (32GET+2login), empat detaillegacy29/30+trace, chooser/kartu/pembelian/fakturbarang/kasbank/bukubesar;56tabel bisnis/tenant identik,0preview/store, gatebaru tertutup. Sertifikat263bfe805d282ca63b15a158227c875743e85679af17cc90e9319305c147946b. Fixture dipulihkan33 dan83tabel non-auth cocok; ketiga fixture baru diarsipkan/dihentikan. Fixture lama/performa dan produksi tidak disentuh.
+
+Rilis berikut memerlukan persetujuan spesifik atas rencana yang dapat ditinjau: reader33 nonaktif → verifikasi/drain → write-hold Beta sementara dan cadangan/pemulihan internal terkarantina → migrasi0033 → aktivasi/HTTPS/runtime exact. Setelah33, rollback rutin harus reader33-compatible/flag0; bukan reader42 atau menimpa histori baru dengan backup lama. Belum ada persetujuan spesifik baru pada checkpoint ini; tidak mengklaim kartu persetujuan masih pending.

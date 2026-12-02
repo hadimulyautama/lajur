@@ -945,3 +945,10 @@ Baseline4791eca/schema0032; cabang lokal fitur/ubah-hapus-konversi-des2. Tidak a
 98 unit Konversi pada893c2d0 lulus; pemilih tes terarah resmi88cb5be lulus291unit/27berkas. Delta893 presentasi dan query parent saja; pemilih exact head berikut wajib dijalankan setelah checkpoint dokumentasi dibekukan. QA PG/browser/UI/UX/backend/frontend/AppSec menerima lingkupnya sendiri, lihat bukti-koreksi-konversi33.json. CI penuh NOT RUN dan tidak diotorisasi. Workflow lama428957709 terverifikasi disabled_manually; targeted430403605 aktif. Main/workflow tidak diubah. Belum push/PR/deploy pada checkpoint ini.
 
 Bukti operator byte-exact native18.7 PASS4.406s di fixture baru (bukan durasi Railway): source84tables/29modules→85/30, semua data lama selainregistry dan3sequence tetap; katalog/ACLdelta exact, backuprestoreterkarantina, unfreeze. Beta baru dibaca metadata: app42/schema32,84tables/3sequence,dbsettings[],appconn0; tidak ada mutasi. Gerbang live compatible reader33flag0/drain/backup/migration/activation/exact remains pending. Rollback minimum reader33flag0, bukan42.
+
+
+### Exact PR43 f8546c7 — penutupan sebelum persetujuan rilis
+
+Local dan remote293unit/27berkas PASS, run46824446024/job143265924171 pull_request/attempt1/exactf8546c7. FullCI NOT RUN. NativeQA, installer/restore/protocol/rescue terlingkup PASS; pure rescue2statusaccepted/5held. Reader33flag0 pada schema32 populated juga PASS normalbrowser1366/390 tanpa businessPOST. Ketiga fixture baru diarsip/dihentikan, periode/hak dipulihkan dan koneksi ditutup.
+
+Deploy belum berjalan: automaticapprovalrejectaccept_deploy patch27828492...; sourceBeta42/schema32tetap. Jangan retry atau memakai CLI untuk melewati penolakan. Siapkan/terima persetujuan spesifik planreader→drain/writehold/backuprestore/migration→activate sebelum mencoba jalur resmi lagi, baca status patch dahulu. Pemeriksaan hosted setelah login/action43 tetapBELUMDIUJI; fixture tidak menggantikannya.

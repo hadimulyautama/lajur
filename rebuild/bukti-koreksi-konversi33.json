@@ -1,6 +1,6 @@
 {
   "feature": "Ubah/Hapus Konversi Produk",
-  "status": "QA_ACCEPTED_RELEASE_GATES_PENDING",
+  "status": "PUSHED_PR43_QA_GREEN_DEPLOY_AUTO_REVIEW_REJECTED",
   "baseline_application": "4791eca65f1982c119dd9084499aeb260ab9f437",
   "financial_source": "e3c4e1bbfef55c164697a4b01fa6ba081438501f",
   "browser_financial_source": "88cb5be173524be768696b2e6308862a3547476f",
@@ -28,7 +28,19 @@
         1366,
         390
       ],
-      "p2_business_tables_per_tenant_unchanged": 57
+      "p2_business_tables_per_tenant_unchanged": 57,
+      "reader32_compatibility": {
+        "head": "f8546c729d6ad714b408e4b763692445dabe52a6",
+        "flag33": "0",
+        "schema": "0032",
+        "status": "PASS_LOCAL_ONLY",
+        "certificate_sha256": "263bfe805d282ca63b15a158227c875743e85679af17cc90e9319305c147946b",
+        "http": 34,
+        "get": 32,
+        "login_post": 2,
+        "business_post": 0,
+        "unchanged_business_tables_per_tenant": 56
+      }
     },
     "qa_pg": {
       "agent": "qa_pg_purchase27",
@@ -37,7 +49,7 @@
       "pending": 0,
       "actual_overlap": true
     },
-    "sre": "sre_cost_trace42: installer/restore same-instance accepted; byte-exact operator closure final review pending"
+    "sre": "Core/wrapper protocol and rescue scope reviewed; native protocol/quarantine/unfreeze accepted; pure strict rescue status guard2accepted/5held PASS. Not platform approval."
   },
   "root_fixture": {
     "core_FIFO_AVERAGE_two_edits_delete_replay": "PASS",
@@ -61,18 +73,48 @@
     "Full auth outage stays fail-closed; form recovery units do not prove complete outage HTTP retention"
   ],
   "release": {
-    "pushed": false,
+    "pushed": true,
     "deployed": false,
     "beta_observed_application": "4791eca65f1982c119dd9084499aeb260ab9f437",
     "beta_observed_schema": "0032",
-    "staged": null,
+    "staged": {
+      "patch_id": "27828492-7a3d-47cf-bad6-cec0d3604aad",
+      "fields": [
+        "source.branch",
+        "source.commitSha"
+      ],
+      "changes": 2,
+      "status": "STAGED"
+    },
     "remaining": [
-      "Final targeted exact head",
-      "Independent operator closure acceptance",
-      "Remote targeted checks",
-      "Compatible reader33 flag0/drain",
+      "Specific user approval for reviewed staged rollout",
+      "Compatible reader33 flag0 live/drain",
       "Scoped hosted internal backup+restore/migration",
       "Activation/exact runtime+HTTPS verification"
-    ]
+    ],
+    "pr": "https://github.com/hadimulyautama/lajur/pull/43",
+    "head": "f8546c729d6ad714b408e4b763692445dabe52a6",
+    "approval": {
+      "status": "AUTO_REVIEW_REJECTED",
+      "pending_card": false,
+      "specific_new_consent": false,
+      "reason": "General deploy authorization judged insufficient for compatibility/drain/writehold/backup/migration sequence; no bypass attempted."
+    },
+    "remote_targeted": {
+      "run_id": 46824446024,
+      "job_id": 143265924171,
+      "attempt": 1,
+      "status": "SUCCESS",
+      "tests": 293,
+      "files": 27,
+      "head": "f8546c729d6ad714b408e4b763692445dabe52a6",
+      "full_ci": "NOT RUN"
+    }
+  },
+  "cleanup": {
+    "new_fixture_count": 3,
+    "archived_and_stopped": 3,
+    "old_labs_untouched": true,
+    "native_beta_mutations": false
   }
 }
