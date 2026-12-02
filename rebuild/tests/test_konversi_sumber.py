@@ -49,7 +49,7 @@ class TraceChecks(unittest.TestCase):
     def test_changing_material_resets_page(self):
         row=recorded();row['snapshot']['bahan'].append(copy.deepcopy(row['snapshot']['bahan'][0]));row['snapshot']['bahan'][1]['sku']='QA-B'
         html=trace.page(row,material=2,page=2);form=Markup(html).forms[0]
-        self.assertEqual(form['method'],'get');self.assertNotIn('name="page"',html)
+        self.assertEqual(form['method'],'get');self.assertNotIn('name="page"',html);self.assertIn('aria-label="Pilih bahan"',html)
         self.assertIn('<option value="2" selected>QA-B',html);self.assertIn('bahan=2&amp;page=1',html)
     def test_no_write_or_snapshot_mutation(self):
         row=recorded();before=copy.deepcopy(row);html=trace.page(row)
