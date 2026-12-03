@@ -30,6 +30,9 @@ class OptionalReference(unittest.TestCase):
  def test_pre_migration_reader_keeps_positive_reference_required(self):
   p=Inputs();p.feed(master_view.recipe_fields({},optional_reference=False))
   self.assertIn('required',p.named('formula_jumlah')[0]);self.assertEqual(p.named('formula_jumlah')[0]['value'],'')
+ def test_loading_does_not_diagnose_unknown_database_capability(self):
+  html=master_view.recipe_fields({},loading=True,optional_reference=None)
+  self.assertIn('Memuat ketentuan takaran rencana',html);self.assertNotIn('versi database ini',html)
  def test_saved_nulls_roundtrip_to_blank_without_changing_raw_payload(self):
   raw=master.parameters(master.form_values(fixture(formula_jumlah='',bahan_jumlah='')))[3]
   saved=master.formula_values(dict(formula=raw));self.assertEqual(saved['formula_jumlah'],'');self.assertEqual(saved['bahan'][0]['jumlah'],'')

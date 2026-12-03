@@ -136,7 +136,7 @@ def _cost_row(index, row, accounts):
         '<div class="mfg-grid mfg-cost-grid"><div data-mfg-picker data-mfg-kind="akun">'
         +_select('biaya_akun','Akun produksi',items,row.get('akun',''),marker='data-mfg-account')
         +'<small data-mfg-selected-name>'+text(next((label for code,label in items if str(code)==str(row.get('akun',''))),'Pilih akun produksi yang sah.'))+'</small>'+_search('akun')+'</div>'
-        '<div><label>Nilai rencana untuk acuan ini (Rp)<input name="biaya_nilai" value="'+text(row.get('nilai',''))
+        '<div><label>Nilai biaya rencana (Rp)<input name="biaya_nilai" value="'+text(row.get('nilai',''))
         +'" inputmode="decimal" maxlength="18" data-mfg-cost autocomplete="off"></label>'
         '<small>Maksimal dua desimal, tanpa pemisah ribuan. Nilai 0 harus diisi secara eksplisit.</small></div></div>'
         '<div class="mfg-row-footer"><p class="note">Ini rencana formula; belum mencatat biaya, kas atau utang.</p>'
@@ -154,6 +154,8 @@ def recipe_fields(values, goods=(), accounts=(), *, ident='', request_key='', re
                   lookup_url='/manufaktur/pilihan',optional_reference=True):
     """Return only extra fields inside the common product form, never a nested form."""
     suffix='shell' if loading else 'form'
+    reference_note=('Memuat ketentuan takaran rencana…' if optional_reference is None else 'Kosongkan jika hasil setiap proses berubah. Jumlah bahan dan hasil aktual diisi saat Konversi Produk.' if optional_reference else 'Dukungan takaran tanpa acuan sedang disiapkan. Jumlah hasil rencana masih diperlukan pada versi database ini.')
+    quantity_note=('Ketentuan isian akan tampil setelah data siap.' if optional_reference is None else 'Boleh kosong. Jika diisi, gunakan jumlah positif; ini bukan hasil aktual.' if optional_reference else 'Takaran tanpa acuan sedang disiapkan. Versi ini masih memerlukan jumlah rencana positif.')
     records=_choice_items(goods,ident)
     materials=values.get('bahan') or [dict(produk='',jumlah='',satuan='')]
     byproducts=values.get('samping') or []
@@ -166,14 +168,14 @@ def recipe_fields(values, goods=(), accounts=(), *, ident='', request_key='', re
     sections+=_section('samping','Hasil samping (opsional)','Tambahkan produk lain yang dihasilkan. Tidak ada jenis hasil yang ditentukan oleh sistem.',
         [_material_row('samping',i,row,records,suffix) for i,row in enumerate(byproducts,1)],
         _material_row('samping',0,{},records,suffix),'Belum ada hasil samping dalam formula ini.')
-    sections+=_section('biaya','Biaya produksi (rencana)','Nilai ini berlaku untuk acuan formula, bukan harga jual atau transaksi biaya aktual.',
+    sections+=_section('biaya','Biaya produksi (rencana)','Nilai ini hanya rencana; biaya aktual diisi dan diperiksa saat konversi.',
         [_cost_row(i,row,accounts) for i,row in enumerate(costs,1)],_cost_row(0,{},accounts),'Belum ada biaya produksi rencana yang ditambahkan.')
     return (STYLES+'<div class="mfg28" data-mfg-editor="1" data-loading="'+('1' if loading else '0')+'" '
         'data-mfg-root-product="'+text(ident)+'" data-mfg-lookup="'+text(lookup_url)+'">'+controls
         +'<p class="mfg-intro">Produk manufaktur mempunyai formula bahan dan hasil. Menyimpan master ini tidak mengubah stok, nilai persediaan, atau jurnal.</p>'
-        '<section class="panel"><h2>Takaran rencana'+(' (opsional)' if optional_reference else '')+'</h2><p>'+('Kosongkan jika hasil setiap proses berubah. Jumlah bahan dan hasil aktual diisi saat Konversi Produk.' if optional_reference else 'Dukungan takaran tanpa acuan sedang disiapkan. Jumlah hasil rencana masih diperlukan pada versi database ini.')+'</p><div class="form-grid">'
+        '<section class="panel"><h2>Takaran rencana'+(' (opsional)' if optional_reference else '')+'</h2><p>'+reference_note+'</p><div class="form-grid">'
         '<div><label>Jumlah hasil utama rencana'+(' (opsional)' if optional_reference else '')+'<input name="formula_jumlah" value="'+text(values.get('formula_jumlah',''))
-        +'" inputmode="decimal" maxlength="18"'+('' if optional_reference else ' required')+' data-mfg-basis-quantity></label><small>'+('Boleh kosong. Jika diisi, gunakan jumlah positif; ini bukan hasil aktual.' if optional_reference else 'Takaran tanpa acuan sedang disiapkan. Versi ini masih memerlukan jumlah rencana positif.')+'</small></div>'
+        +'" inputmode="decimal" maxlength="18"'+(' required' if optional_reference is False else '')+' data-mfg-basis-quantity></label><small>'+quantity_note+'</small></div>'
         '<div><label>Satuan hasil utama<input name="formula_satuan" value="'+text(values.get('formula_satuan',values.get('dasar','')))
         +'" list="produk-units-'+suffix+'" maxlength="24" required data-mfg-basis-unit></label><small>Gunakan satuan milik produk hasil utama.</small></div></div>'
         '<p class="note">Hasil utama adalah produk yang diisi pada bagian Identitas produk di atas. Komponen dapat dibeli, diambil dari stok, atau mempunyai formula sendiri.</p></section>'

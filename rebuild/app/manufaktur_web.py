@@ -36,7 +36,7 @@ def editor(conn,active,csrf,ident,rev,values,*,loading=False,error=''):
     goods=domain.goods(conn,selected=selected(values))['items'] if conn else []
     costs=domain.accounts(conn,selected=[r['akun'] for r in values.get('biaya',[])])['items'] if conn else []
     inventory=produk_persediaan.load(conn,active,ident,rev,values,formula_revision=None if error else int(values.get('revisi_formula','0')),key=values.get('permintaan'),issue_context=not bool(error)) if conn else None
-    extra=view.recipe_fields(values,goods,[(r['value'],r['label'].split(' · ',1)[-1]) for r in costs],ident=str(ident),loading=loading,optional_reference=bool(conn and formula_opsional_gate.installed(conn)))
+    extra=view.recipe_fields(values,goods,[(r['value'],r['label'].split(' · ',1)[-1]) for r in costs],ident=str(ident),loading=loading,optional_reference=formula_opsional_gate.installed(conn) if conn else None)
     return catalog.editor(active,csrf,ident,rev,values,units,accounts,loading=loading,error=error,extra_content=extra,
         action_path='/manufaktur/'+str(ident),submit_label='Simpan produk manufaktur',manufacturing=True,inventory=inventory)+(view.script() if not loading else '')
 
