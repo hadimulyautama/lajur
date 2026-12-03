@@ -1,0 +1,915 @@
+{
+  "status": "DESIGN_ORACLE_ONLY_NOT_APP_RUNTIME",
+  "unit": "integer minor;100minor=Rp1",
+  "source_review": "accounting_cash_baseline independent numbers; QA review required",
+  "aliases_not_application_UUIDs": true,
+  "companies": {
+    "QA-LR-A": {
+      "accounts": {
+        "REV": {
+          "kategori": "pendapatan",
+          "saldo_normal": "kredit",
+          "induk": "P_REV",
+          "aktif": true
+        },
+        "LAIN": {
+          "kategori": "pendapatan",
+          "saldo_normal": "kredit",
+          "induk": "P_REV",
+          "aktif": true
+        },
+        "KP": {
+          "kategori": "pendapatan",
+          "saldo_normal": "debit",
+          "induk": "P_REV",
+          "aktif": true
+        },
+        "HPP": {
+          "kategori": "beban",
+          "saldo_normal": "debit",
+          "induk": "P_EXP",
+          "aktif": true
+        },
+        "OPER": {
+          "kategori": "beban",
+          "saldo_normal": "debit",
+          "induk": "P_EXP",
+          "aktif": false
+        },
+        "AKR": {
+          "kategori": "beban",
+          "saldo_normal": "debit",
+          "induk": "P_EXP",
+          "aktif": true
+        },
+        "NET0": {
+          "kategori": "beban",
+          "saldo_normal": "debit",
+          "induk": "P_EXP",
+          "aktif": true
+        },
+        "KB": {
+          "kategori": "beban",
+          "saldo_normal": "kredit",
+          "induk": "P_EXP",
+          "aktif": true
+        },
+        "P_REV": {
+          "kategori": "pendapatan",
+          "saldo_normal": "kredit",
+          "induk": null,
+          "aktif": true
+        },
+        "EMPTY_REV": {
+          "kategori": "pendapatan",
+          "saldo_normal": "kredit",
+          "induk": null,
+          "aktif": true
+        },
+        "P_EXP": {
+          "kategori": "beban",
+          "saldo_normal": "debit",
+          "induk": null,
+          "aktif": true
+        },
+        "EMPTY_OFF": {
+          "kategori": "beban",
+          "saldo_normal": "debit",
+          "induk": null,
+          "aktif": false
+        },
+        "CASH": {
+          "kategori": "aset",
+          "saldo_normal": "debit",
+          "induk": null,
+          "aktif": true
+        },
+        "BANK": {
+          "kategori": "aset",
+          "saldo_normal": "debit",
+          "induk": null,
+          "aktif": true
+        },
+        "AR": {
+          "kategori": "aset",
+          "saldo_normal": "debit",
+          "induk": null,
+          "aktif": true
+        },
+        "INV": {
+          "kategori": "aset",
+          "saldo_normal": "debit",
+          "induk": null,
+          "aktif": true
+        },
+        "AP": {
+          "kategori": "liabilitas",
+          "saldo_normal": "kredit",
+          "induk": null,
+          "aktif": true
+        },
+        "EQ": {
+          "kategori": "ekuitas",
+          "saldo_normal": "kredit",
+          "induk": null,
+          "aktif": true
+        }
+      }
+    },
+    "QA-LR-B": {
+      "accounts": {
+        "REV": {
+          "kategori": "pendapatan",
+          "saldo_normal": "kredit",
+          "induk": "P_REV",
+          "aktif": true
+        },
+        "LAIN": {
+          "kategori": "pendapatan",
+          "saldo_normal": "kredit",
+          "induk": "P_REV",
+          "aktif": true
+        },
+        "KP": {
+          "kategori": "pendapatan",
+          "saldo_normal": "debit",
+          "induk": "P_REV",
+          "aktif": true
+        },
+        "HPP": {
+          "kategori": "beban",
+          "saldo_normal": "debit",
+          "induk": "P_EXP",
+          "aktif": true
+        },
+        "OPER": {
+          "kategori": "beban",
+          "saldo_normal": "debit",
+          "induk": "P_EXP",
+          "aktif": true
+        },
+        "AKR": {
+          "kategori": "beban",
+          "saldo_normal": "debit",
+          "induk": "P_EXP",
+          "aktif": true
+        },
+        "NET0": {
+          "kategori": "beban",
+          "saldo_normal": "debit",
+          "induk": "P_EXP",
+          "aktif": true
+        },
+        "KB": {
+          "kategori": "beban",
+          "saldo_normal": "kredit",
+          "induk": "P_EXP",
+          "aktif": true
+        },
+        "P_REV": {
+          "kategori": "pendapatan",
+          "saldo_normal": "kredit",
+          "induk": null,
+          "aktif": true
+        },
+        "EMPTY_REV": {
+          "kategori": "pendapatan",
+          "saldo_normal": "kredit",
+          "induk": null,
+          "aktif": true
+        },
+        "P_EXP": {
+          "kategori": "beban",
+          "saldo_normal": "debit",
+          "induk": null,
+          "aktif": true
+        },
+        "EMPTY_OFF": {
+          "kategori": "beban",
+          "saldo_normal": "debit",
+          "induk": null,
+          "aktif": false
+        },
+        "CASH": {
+          "kategori": "aset",
+          "saldo_normal": "debit",
+          "induk": null,
+          "aktif": true
+        },
+        "BANK": {
+          "kategori": "aset",
+          "saldo_normal": "debit",
+          "induk": null,
+          "aktif": true
+        },
+        "AR": {
+          "kategori": "aset",
+          "saldo_normal": "debit",
+          "induk": null,
+          "aktif": true
+        },
+        "INV": {
+          "kategori": "aset",
+          "saldo_normal": "debit",
+          "induk": null,
+          "aktif": true
+        },
+        "AP": {
+          "kategori": "liabilitas",
+          "saldo_normal": "kredit",
+          "induk": null,
+          "aktif": true
+        },
+        "EQ": {
+          "kategori": "ekuitas",
+          "saldo_normal": "kredit",
+          "induk": null,
+          "aktif": true
+        }
+      }
+    }
+  },
+  "canonical_journals": [
+    {
+      "key": "E01",
+      "perusahaan": "QA-LR-A",
+      "tanggal": "2026-04-01",
+      "baris": [
+        {
+          "akun": "CASH",
+          "debit": 500000,
+          "kredit": 0
+        },
+        {
+          "akun": "EQ",
+          "debit": 0,
+          "kredit": 500000
+        }
+      ]
+    },
+    {
+      "key": "E02",
+      "perusahaan": "QA-LR-A",
+      "tanggal": "2026-04-02",
+      "baris": [
+        {
+          "akun": "INV",
+          "debit": 80000,
+          "kredit": 0
+        },
+        {
+          "akun": "AP",
+          "debit": 0,
+          "kredit": 80000
+        }
+      ]
+    },
+    {
+      "key": "E03",
+      "perusahaan": "QA-LR-A",
+      "tanggal": "2026-04-05",
+      "baris": [
+        {
+          "akun": "AR",
+          "debit": 150000,
+          "kredit": 0
+        },
+        {
+          "akun": "REV",
+          "debit": 0,
+          "kredit": 150000
+        }
+      ]
+    },
+    {
+      "key": "E04",
+      "perusahaan": "QA-LR-A",
+      "tanggal": "2026-04-05",
+      "baris": [
+        {
+          "akun": "HPP",
+          "debit": 60000,
+          "kredit": 0
+        },
+        {
+          "akun": "INV",
+          "debit": 0,
+          "kredit": 60000
+        }
+      ]
+    },
+    {
+      "key": "E05",
+      "perusahaan": "QA-LR-A",
+      "tanggal": "2026-04-10",
+      "baris": [
+        {
+          "akun": "KP",
+          "debit": 12000,
+          "kredit": 0
+        },
+        {
+          "akun": "AR",
+          "debit": 0,
+          "kredit": 12000
+        }
+      ]
+    },
+    {
+      "key": "E06",
+      "perusahaan": "QA-LR-A",
+      "tanggal": "2026-04-12",
+      "baris": [
+        {
+          "akun": "OPER",
+          "debit": 25000,
+          "kredit": 0
+        },
+        {
+          "akun": "CASH",
+          "debit": 0,
+          "kredit": 25000
+        }
+      ]
+    },
+    {
+      "key": "E07",
+      "perusahaan": "QA-LR-A",
+      "tanggal": "2026-04-15",
+      "baris": [
+        {
+          "akun": "CASH",
+          "debit": 4000,
+          "kredit": 0
+        },
+        {
+          "akun": "KB",
+          "debit": 0,
+          "kredit": 4000
+        }
+      ]
+    },
+    {
+      "key": "E08",
+      "perusahaan": "QA-LR-A",
+      "tanggal": "2026-04-18",
+      "baris": [
+        {
+          "akun": "NET0",
+          "debit": 700,
+          "kredit": 0
+        },
+        {
+          "akun": "CASH",
+          "debit": 0,
+          "kredit": 700
+        }
+      ]
+    },
+    {
+      "key": "E09",
+      "perusahaan": "QA-LR-A",
+      "tanggal": "2026-04-19",
+      "baris": [
+        {
+          "akun": "CASH",
+          "debit": 700,
+          "kredit": 0
+        },
+        {
+          "akun": "NET0",
+          "debit": 0,
+          "kredit": 700
+        }
+      ]
+    },
+    {
+      "key": "E10",
+      "perusahaan": "QA-LR-A",
+      "tanggal": "2026-04-20",
+      "baris": [
+        {
+          "akun": "CASH",
+          "debit": 1000,
+          "kredit": 0
+        },
+        {
+          "akun": "LAIN",
+          "debit": 0,
+          "kredit": 1000
+        }
+      ]
+    },
+    {
+      "key": "E11",
+      "perusahaan": "QA-LR-A",
+      "tanggal": "2026-04-30",
+      "baris": [
+        {
+          "akun": "AKR",
+          "debit": 3000,
+          "kredit": 0
+        },
+        {
+          "akun": "AP",
+          "debit": 0,
+          "kredit": 3000
+        }
+      ]
+    },
+    {
+      "key": "E12",
+      "perusahaan": "QA-LR-A",
+      "tanggal": "2026-04-30",
+      "baris": [
+        {
+          "akun": "CASH",
+          "debit": 1,
+          "kredit": 0
+        },
+        {
+          "akun": "REV",
+          "debit": 0,
+          "kredit": 1
+        }
+      ]
+    },
+    {
+      "key": "E13",
+      "perusahaan": "QA-LR-A",
+      "tanggal": "2026-04-30",
+      "baris": [
+        {
+          "akun": "BANK",
+          "debit": 7000,
+          "kredit": 0
+        },
+        {
+          "akun": "CASH",
+          "debit": 0,
+          "kredit": 7000
+        }
+      ]
+    },
+    {
+      "key": "E14",
+      "perusahaan": "QA-LR-A",
+      "tanggal": "2026-04-30",
+      "baris": [
+        {
+          "akun": "CASH",
+          "debit": 50000,
+          "kredit": 0
+        },
+        {
+          "akun": "AR",
+          "debit": 0,
+          "kredit": 50000
+        }
+      ]
+    },
+    {
+      "key": "E15",
+      "perusahaan": "QA-LR-A",
+      "tanggal": "2026-05-01",
+      "baris": [
+        {
+          "akun": "AP",
+          "debit": 3000,
+          "kredit": 0
+        },
+        {
+          "akun": "AKR",
+          "debit": 0,
+          "kredit": 3000
+        }
+      ]
+    },
+    {
+      "key": "E16",
+      "perusahaan": "QA-LR-A",
+      "tanggal": "2026-05-02",
+      "baris": [
+        {
+          "akun": "CASH",
+          "debit": 20000,
+          "kredit": 0
+        },
+        {
+          "akun": "REV",
+          "debit": 0,
+          "kredit": 20000
+        }
+      ]
+    },
+    {
+      "key": "E17",
+      "perusahaan": "QA-LR-A",
+      "tanggal": "2026-05-02",
+      "baris": [
+        {
+          "akun": "HPP",
+          "debit": 9000,
+          "kredit": 0
+        },
+        {
+          "akun": "INV",
+          "debit": 0,
+          "kredit": 9000
+        }
+      ]
+    },
+    {
+      "key": "E18",
+      "perusahaan": "QA-LR-A",
+      "tanggal": "2026-05-03",
+      "baris": [
+        {
+          "akun": "OPER",
+          "debit": 6000,
+          "kredit": 0
+        },
+        {
+          "akun": "CASH",
+          "debit": 0,
+          "kredit": 6000
+        }
+      ]
+    },
+    {
+      "key": "E19",
+      "perusahaan": "QA-LR-A",
+      "tanggal": "2026-05-04",
+      "baris": [
+        {
+          "akun": "KP",
+          "debit": 1000,
+          "kredit": 0
+        },
+        {
+          "akun": "CASH",
+          "debit": 0,
+          "kredit": 1000
+        }
+      ]
+    },
+    {
+      "key": "E20",
+      "perusahaan": "QA-LR-A",
+      "tanggal": "2026-05-31",
+      "baris": [
+        {
+          "akun": "CASH",
+          "debit": 2,
+          "kredit": 0
+        },
+        {
+          "akun": "LAIN",
+          "debit": 0,
+          "kredit": 2
+        }
+      ]
+    },
+    {
+      "key": "B01",
+      "perusahaan": "QA-LR-B",
+      "tanggal": "2026-04-05",
+      "baris": [
+        {
+          "akun": "AR",
+          "debit": 900000,
+          "kredit": 0
+        },
+        {
+          "akun": "REV",
+          "debit": 0,
+          "kredit": 900000
+        }
+      ]
+    },
+    {
+      "key": "B02",
+      "perusahaan": "QA-LR-B",
+      "tanggal": "2026-04-07",
+      "baris": [
+        {
+          "akun": "OPER",
+          "debit": 100000,
+          "kredit": 0
+        },
+        {
+          "akun": "CASH",
+          "debit": 0,
+          "kredit": 100000
+        }
+      ]
+    }
+  ],
+  "expected": [
+    {
+      "key": "A_apr",
+      "perusahaan": "QA-LR-A",
+      "awal": "2026-04-01",
+      "akhir": "2026-04-30",
+      "scenario": "base",
+      "pendapatan": 139001,
+      "beban": 84000,
+      "laba": 55001,
+      "ledger_debit": 893401,
+      "ledger_kredit": 893401
+    },
+    {
+      "key": "A_may",
+      "perusahaan": "QA-LR-A",
+      "awal": "2026-05-01",
+      "akhir": "2026-05-31",
+      "scenario": "base",
+      "pendapatan": 19002,
+      "beban": 12000,
+      "laba": 7002,
+      "ledger_debit": 39002,
+      "ledger_kredit": 39002
+    },
+    {
+      "key": "A_apr_may",
+      "perusahaan": "QA-LR-A",
+      "awal": "2026-04-01",
+      "akhir": "2026-05-31",
+      "scenario": "base",
+      "pendapatan": 158003,
+      "beban": 96000,
+      "laba": 62003,
+      "ledger_debit": 932403,
+      "ledger_kredit": 932403
+    },
+    {
+      "key": "A_early_apr",
+      "perusahaan": "QA-LR-A",
+      "awal": "2026-04-01",
+      "akhir": "2026-04-14",
+      "scenario": "base",
+      "pendapatan": 138000,
+      "beban": 85000,
+      "laba": 53000
+    },
+    {
+      "key": "A_before_eom",
+      "perusahaan": "QA-LR-A",
+      "awal": "2026-04-01",
+      "akhir": "2026-04-29",
+      "scenario": "base",
+      "pendapatan": 139000,
+      "beban": 81000,
+      "laba": 58000
+    },
+    {
+      "key": "A_reverse_day",
+      "perusahaan": "QA-LR-A",
+      "awal": "2026-05-01",
+      "akhir": "2026-05-01",
+      "scenario": "base",
+      "pendapatan": 0,
+      "beban": -3000,
+      "laba": 3000
+    },
+    {
+      "key": "A_boundary_pair",
+      "perusahaan": "QA-LR-A",
+      "awal": "2026-04-30",
+      "akhir": "2026-05-01",
+      "scenario": "base",
+      "pendapatan": 1,
+      "beban": 0,
+      "laba": 1
+    },
+    {
+      "key": "A_contra_day",
+      "perusahaan": "QA-LR-A",
+      "awal": "2026-04-10",
+      "akhir": "2026-04-10",
+      "scenario": "base",
+      "pendapatan": -12000,
+      "beban": 0,
+      "laba": -12000
+    },
+    {
+      "key": "B_isolation",
+      "perusahaan": "QA-LR-B",
+      "awal": "2026-04-01",
+      "akhir": "2026-04-30",
+      "scenario": "base",
+      "pendapatan": 900000,
+      "beban": 100000,
+      "laba": 800000,
+      "ledger_debit": 1000000,
+      "ledger_kredit": 1000000
+    },
+    {
+      "key": "A_outside_controls",
+      "perusahaan": "QA-LR-A",
+      "awal": "2026-04-01",
+      "akhir": "2026-05-31",
+      "scenario": "outside_controls",
+      "pendapatan": 158003,
+      "beban": 96000,
+      "laba": 62003,
+      "ledger_debit": 932403,
+      "ledger_kredit": 932403
+    },
+    {
+      "key": "A_with_closing_apr",
+      "perusahaan": "QA-LR-A",
+      "awal": "2026-04-01",
+      "akhir": "2026-04-30",
+      "scenario": "canonical_with_closing",
+      "pendapatan": 0,
+      "beban": 0,
+      "laba": 0,
+      "ledger_debit": 1132402,
+      "ledger_kredit": 1132402
+    },
+    {
+      "key": "A_with_closing_apr_may",
+      "perusahaan": "QA-LR-A",
+      "awal": "2026-04-01",
+      "akhir": "2026-05-31",
+      "scenario": "canonical_with_closing",
+      "pendapatan": 19002,
+      "beban": 12000,
+      "laba": 7002,
+      "ledger_debit": 1171404,
+      "ledger_kredit": 1171404
+    },
+    {
+      "key": "A_with_closing_may",
+      "perusahaan": "QA-LR-A",
+      "awal": "2026-05-01",
+      "akhir": "2026-05-31",
+      "scenario": "canonical_with_closing",
+      "pendapatan": 19002,
+      "beban": 12000,
+      "laba": 7002,
+      "ledger_debit": 39002,
+      "ledger_kredit": 39002
+    }
+  ],
+  "expected_accounts": {
+    "A_apr": {
+      "REV": 150001,
+      "KP": -12000,
+      "LAIN": 1000,
+      "HPP": 60000,
+      "OPER": 25000,
+      "KB": -4000,
+      "AKR": 3000,
+      "NET0": 0
+    },
+    "A_may": {
+      "REV": 20000,
+      "KP": -1000,
+      "LAIN": 2,
+      "HPP": 9000,
+      "OPER": 6000,
+      "KB": 0,
+      "AKR": -3000,
+      "NET0": 0
+    },
+    "A_apr_may": {
+      "REV": 170001,
+      "KP": -13000,
+      "LAIN": 1002,
+      "HPP": 69000,
+      "OPER": 31000,
+      "KB": -4000,
+      "AKR": 0,
+      "NET0": 0
+    }
+  },
+  "scenario_extensions": {
+    "outside_controls": [
+      {
+        "key": "BEFORE",
+        "perusahaan": "QA-LR-A",
+        "tanggal": "2026-03-31",
+        "baris": [
+          {
+            "akun": "CASH",
+            "debit": 500,
+            "kredit": 0
+          },
+          {
+            "akun": "REV",
+            "debit": 0,
+            "kredit": 500
+          }
+        ]
+      },
+      {
+        "key": "AFTER",
+        "perusahaan": "QA-LR-A",
+        "tanggal": "2026-06-01",
+        "baris": [
+          {
+            "akun": "CASH",
+            "debit": 700,
+            "kredit": 0
+          },
+          {
+            "akun": "REV",
+            "debit": 0,
+            "kredit": 700
+          }
+        ]
+      }
+    ],
+    "canonical_with_closing": [
+      {
+        "key": "C1",
+        "perusahaan": "QA-LR-A",
+        "tanggal": "2026-04-30",
+        "baris": [
+          {
+            "akun": "REV",
+            "debit": 150001,
+            "kredit": 0
+          },
+          {
+            "akun": "LAIN",
+            "debit": 1000,
+            "kredit": 0
+          },
+          {
+            "akun": "KP",
+            "debit": 0,
+            "kredit": 12000
+          },
+          {
+            "akun": "EQ",
+            "debit": 0,
+            "kredit": 139001
+          }
+        ]
+      },
+      {
+        "key": "C2",
+        "perusahaan": "QA-LR-A",
+        "tanggal": "2026-04-30",
+        "baris": [
+          {
+            "akun": "KB",
+            "debit": 4000,
+            "kredit": 0
+          },
+          {
+            "akun": "EQ",
+            "debit": 84000,
+            "kredit": 0
+          },
+          {
+            "akun": "HPP",
+            "debit": 0,
+            "kredit": 60000
+          },
+          {
+            "akun": "OPER",
+            "debit": 0,
+            "kredit": 25000
+          },
+          {
+            "akun": "AKR",
+            "debit": 0,
+            "kredit": 3000
+          }
+        ]
+      }
+    ]
+  },
+  "nonposting_documents": [
+    {
+      "key": "DRAFT-1",
+      "tanggal": "2026-04-09",
+      "baris": [
+        {
+          "akun": "AR",
+          "debit": 9999999,
+          "kredit": 0
+        },
+        {
+          "akun": "REV",
+          "debit": 0,
+          "kredit": 9999999
+        }
+      ],
+      "note": "not in canonical journal collection; exclude draft/proforma/simulation",
+      "perusahaan": "QA-LR-A"
+    }
+  ],
+  "closing_semantics": "Extensions identify oracle scenarios only, not a real journal-kind field. Always include all canonical extension lines in canonical_with_closing; no production closing filter is approved.",
+  "reconciliation": "income=Cr-Dr for pendapatan;expense=Dr-Cr for beban;profit=-sum(NS period Dr-Cr over those categories),never ending balances/lifetime.",
+  "policy_gates": [
+    "Explicit closing identification and report treatment",
+    "fiscal year/default range",
+    "HPP/operating/nonoperating/tax subtypes",
+    "zero row/drill-down display policy"
+  ]
+}

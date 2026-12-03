@@ -1,0 +1,157 @@
+{
+  "status": "CLOSING_REPRESENTATION_ACCEPTED_SCOPED_NO_IMPLEMENTATION",
+  "scope": "Documentation and three new offline synthetic oracle groups only",
+  "source": {
+    "pin": "4791eca65f1982c119dd9084499aeb260ab9f437",
+    "runtime": "rebuild",
+    "schema": "0032",
+    "migration_file_count": 32,
+    "migration_bytes": 674985,
+    "ordered_path_null_payload_sha256": "4bd30f2792c08c0c31886823478bea330a052f0ced9b051744976af66c3eabbf",
+    "typed_closing_marker_available": false,
+    "typed_closing_reversal_available": false,
+    "scope_not_live_database": true,
+    "independent_reviewer": "backend_cost_trace42",
+    "finding": "No canonical closing classification in schema32/writer/reader; module source and correction lineage are not closing. No claim manual closing never exists in stored data."
+  },
+  "accounting_review": {
+    "reviewer": "accounting_cash_baseline",
+    "status": "ACCEPT_SCOPED",
+    "contract": [
+      "Explicit append-only BUSINESS / STRUCTURAL_CLOSE / STRUCTURAL_CLOSE_REVERSAL / UNRESOLVED",
+      "Per-account/date canonical = business + structural + unresolved",
+      "Validated close source/scope/company/vector/equity/actor/request; exact linked reversal; new reclose event after prior reversal",
+      "All business corrections retain BUSINESS role and lawful effective date",
+      "Unknown native/manual/import is not automatically BUSINESS; relevant P/L activity gates final verified label even at zero net"
+    ],
+    "not_approved": [
+      "Closing generator",
+      "Automatic import classification or legacy backfill",
+      "Fiscal-year/equity defaults",
+      "Reopening locked periods or changing writer date rules"
+    ]
+  },
+  "oracle": {
+    "path": "closing_contract_oracle.json",
+    "sha256": "a054e40019619bdbdaa50aee35643eca6755dd9e823869096bc6f2d9c5352444",
+    "groups": 3,
+    "new_snapshots": 9,
+    "source_metadata_is_test_only": true,
+    "base13": {
+      "sha256": "0bdc258586b1f0c6cc9465d51dacf63b3a953558cf60cae3ea88693248232180",
+      "unchanged": true,
+      "rerun": false
+    }
+  },
+  "owner_check": {
+    "status": "NEW_CLOSING_ORACLE_PASS_OFFLINE",
+    "groups": 3,
+    "new_states": 9,
+    "oracle_sha256": "a054e40019619bdbdaa50aee35643eca6755dd9e823869096bc6f2d9c5352444",
+    "base13_unchanged_not_rerun": true,
+    "results": [
+      {
+        "group": "close_reverse_reclose",
+        "state": "before",
+        "status": "PASS",
+        "final_profit": 6000,
+        "canonical_profit": 6000
+      },
+      {
+        "group": "close_reverse_reclose",
+        "state": "closed",
+        "status": "PASS",
+        "final_profit": 6000,
+        "canonical_profit": 0
+      },
+      {
+        "group": "close_reverse_reclose",
+        "state": "reversed",
+        "status": "PASS",
+        "final_profit": 6000,
+        "canonical_profit": 6000
+      },
+      {
+        "group": "close_reverse_reclose",
+        "state": "reclosed",
+        "status": "PASS",
+        "final_profit": 6000,
+        "canonical_profit": 0
+      },
+      {
+        "group": "cross_period_business_vs_closing_reversal",
+        "state": "April_after_May_events",
+        "status": "PASS",
+        "final_profit": 6000,
+        "canonical_profit": 0
+      },
+      {
+        "group": "cross_period_business_vs_closing_reversal",
+        "state": "May_with_business_correction",
+        "status": "PASS",
+        "final_profit": -1000,
+        "canonical_profit": 5000
+      },
+      {
+        "group": "cross_period_business_vs_closing_reversal",
+        "state": "April_May",
+        "status": "PASS",
+        "final_profit": 5000,
+        "canonical_profit": 5000
+      },
+      {
+        "group": "unmarked_import_or_legacy_manual",
+        "state": "unknown_is_not_final",
+        "status": "PASS",
+        "final_profit": null,
+        "canonical_profit": 0
+      },
+      {
+        "group": "unmarked_import_or_legacy_manual",
+        "state": "all_untyped_zero_net_is_not_final",
+        "status": "PASS",
+        "final_profit": null,
+        "canonical_profit": 0
+      }
+    ],
+    "limits": "Arithmetic and stated fixture annotations only; no runtime authorization/schema/writer/RLS/period enforcement tested."
+  },
+  "independent_QA": {
+    "reviewer": "qa_neraca_saldo42",
+    "status": "PASS_SCOPED_OFFLINE_DESIGN",
+    "oracle_sha256": "a054e40019619bdbdaa50aee35643eca6755dd9e823869096bc6f2d9c5352444",
+    "groups": 3,
+    "new_snapshots": 9,
+    "balanced_journal_occurrences_across_independent_groups": 16,
+    "checked": [
+      "Independent numerical folding",
+      "Debit/credit bridge per account and effective date",
+      "Close/reverse/reclose lineage and company/type/scope/cycle/basis",
+      "Business mirror remains business; structural mirror in May remains structural",
+      "Unknown activity blocks final label including zero net"
+    ],
+    "negative_contract_examples_rejected": [
+      "Cross-company structural reversal",
+      "Structural reversal targets BUSINESS journal",
+      "Reclose without linked completed prior reversal"
+    ],
+    "limits": "Offline example-contract validator; not application RBAC/RLS/writer or database constraint tests",
+    "base13_rerun": false
+  },
+  "protected": {
+    "NS_code": "923a13918029c01a437c070bee87f8902a08e7aa",
+    "NS_checkpoint": "b39cacffa4339b1eda774e850b520515c3a628b2",
+    "NS_worktree_clean_unchanged": true,
+    "patch43_touched": false
+  },
+  "operations": {
+    "application_implementation": false,
+    "push": false,
+    "CI": false,
+    "deploy": false,
+    "database_or_transaction_operations": false,
+    "Beta_or_Kledo_access": false
+  },
+  "implementation_gate": "After separate43 and frozen NS promotion paths are resolved: reconcile actual prefix/schema, design typed metadata and reviewed historical classification; only then implement reader with bridge. No current rollout.",
+  "recorded_at_utc": "2026-12-02T11:34:46.629237+00:00"
+}

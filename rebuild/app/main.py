@@ -22,6 +22,8 @@ app.add_exception_handler(StarletteHTTPException, pemulihan_web.http_error)
 app.add_exception_handler(RequestValidationError, pemulihan_web.validation_error)
 app.include_router(router)
 app.include_router(kas_bank_router)
+from .laba_rugi_web import router as laba_rugi_router
+app.include_router(laba_rugi_router)
 app.include_router(kontak_router)
 app.include_router(produk_router)
 from .konversi_koreksi_web import router as konversi_koreksi_router
