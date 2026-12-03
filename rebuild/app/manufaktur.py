@@ -2,12 +2,12 @@
 from decimal import Decimal
 import re
 from uuid import UUID
-from . import produk
+from . import produk,produk_persediaan
 
 Invalid=produk.IsianTidakValid
 FORMULA_FIELDS=('formula_jumlah','formula_satuan','formula_catatan','permintaan','revisi_formula')
 ROWS={'bahan':('produk','jumlah','satuan'),'samping':('produk','jumlah','satuan'),'biaya':('akun','nilai')}
-ALLOWED=set(produk.KOLOM)|{'dijual','dibeli','satuan_alt','qty_satuan','qty_dasar','csrf','company','revisi'}|set(FORMULA_FIELDS)|{prefix+'_'+col for prefix,cols in ROWS.items() for col in cols}
+ALLOWED=set(produk.KOLOM)|{'dijual','dibeli','satuan_alt','qty_satuan','qty_dasar','csrf','company','revisi'}|set(FORMULA_FIELDS)|set(produk_persediaan.FIELDS)|{prefix+'_'+col for prefix,cols in ROWS.items() for col in cols}
 
 
 def single(data,name,default=''):

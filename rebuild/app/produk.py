@@ -57,6 +57,8 @@ def form_values(data):
         raise IsianTidakValid('Baris konversi tidak lengkap.')
     if any(not isinstance(value, str) for col in columns for value in col):
         raise IsianTidakValid('Isian konversi tidak valid.')
+    from . import produk_persediaan
+    produk_persediaan.capture(data,values)
     values['konversi'] = [
         dict(satuan=a.strip(), qty_satuan=b.strip(), qty_dasar=c.strip())
         for a, b, c in zip(*columns) if a.strip() or b.strip() or c.strip()
