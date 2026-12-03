@@ -151,6 +151,9 @@ def manufacturing(conn,active,ident,revision,formula_revision,key,product,formul
         check_replay(conn,ident,p_rev,desired,actor_expected=active[0],master=receipt)
     else:
         save_profile(conn,ident,p_rev,desired)
+        receipt=conn.execute('SELECT pengguna_id,waktu FROM lajur.audit_produk_manufaktur WHERE permintaan_id=%s',(key,)).fetchone()
+        if not receipt:raise Conflict('Receipt formula belum lengkap. Tidak ada perubahan disimpan.')
+        check_replay(conn,ident,p_rev,desired,actor_expected=active[0],master=receipt)
 
 
 def panel(values,inventory=None,*,suffix='form'):
