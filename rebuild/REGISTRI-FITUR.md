@@ -299,3 +299,10 @@ Keberadaan route di bawah bukan pengujian hosted baru. Peta Kledo existing tetap
 | Produk/Satuan, Gudang/Profil Persediaan, Produk Manufaktur | Ubah tersedia; formula berversi | Arsip/aktifkan tersedia, Hapus fisik belum ada | Jangan menyebut Arsip sebagai Hapus; penghapusan master yang direferensikan harus dievaluasi per dependensi. |
 
 Antrean fitur setelah irisan ini tetap mengikuti dependensi: pemilihan batch/lot produksi dengan ledger yang benar, sambil menutup Ubah/Hapus Faktur Barang, Hapus Saldo Awal dan Ubah Pembayaran Pembelian pada irisan terpisah. Jangan membuka fitur baru dengan mengabaikan kedua aksi tersebut atau mengklaim seluruh parity sudah lengkap.
+
+
+## Checkpoint3Desember2026 — Laba Rugi kanonis
+
+Baseline Beta43/schema0033; kandidat lokal laporan baca-saja `41fc977`, QA lokal lengkap dengan batas pada [LABA-RUGI-QA.md](LABA-RUGI-QA.md). Satu menu Laporan→Laba Rugi dan filter inklusif DMY, rincian akun dan jumlah pendapatan/beban/selisih dari jurnal kanonis. Tidak membuat peta Kledo kedua atau mengubah sumber data migrasi. **Gap parity masih terbuka:** klasifikasi penutupan terkontrol dan laba prapenutupan final, struktur/subkategori serta drill-down belum termasuk. Semua aktivitas untyped belum terverifikasi, termasukneto0; warning tampil sebelumangka. Ini kemajuan laporan kontrol, bukan klaim seluruh fitur Laba Rugi setara.
+
+Laporan sendiri tidak mempunyai Ubah/Hapus karena tidak menyimpan transaksi; koreksi pada sumber tetap berjejak. Tidak ada writer, skema, flag, dataKledo atau integrasi. NSf2c2add tetap terpisah/belumtayang; promosi kelak harus mempertahankan router/menu Laba Rugi serta parameter identity+retry_query pada stream bersama. Status rilis final dicatat terpisah setelah gate resmi, bukan diartikan dari lulusfixture.

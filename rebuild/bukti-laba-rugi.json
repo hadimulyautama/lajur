@@ -1,0 +1,81 @@
+{
+  "status": "LOCAL_QA_COMPLETE_REMOTE_RELEASE_PENDING",
+  "scope": "Canonical income/expense movements; not verified preclosing BUSINESS profit",
+  "source": "41fc97774542ad7acdfcc9278cb75498255f5d45",
+  "base": "f8546c729d6ad714b408e4b763692445dabe52a6",
+  "schema": "0033",
+  "app_files": 108,
+  "app_manifest": "ca304a40fa60a8d277c841f8c5a814de90fce00ff966a2a760c32984a717abc6",
+  "oracle_sha256": "0bdc258586b1f0c6cc9465d51dacf63b3a953558cf60cae3ea88693248232180",
+  "receipts": {
+    "BASE": {
+      "receipt": "qa-independent-native-base-803dc6f6b4/INDEPENDENT-BASE-CERTIFICATE.json",
+      "sha256": "b3f0ac7b021f8816c5598930ac78d27ad52ade7baa42c9f2432d4057ec65dfbc",
+      "status": "PASS_INDEPENDENT_BASE_QA_NATIVE",
+      "source": "95b22af72f19aca753645dcbda929badca45d7e4"
+    },
+    "CLOSING": {
+      "receipt": "qa-independent-closing-50e3269e80/INDEPENDENT-CLOSING-CERTIFICATE.json",
+      "sha256": "0e8ae33e9499c41107ba56c154551be9e3643673bebd647b6eb016cd4e70d3e2",
+      "status": "PASS_INDEPENDENT_CLOSING_QA",
+      "source": "95b22af72f19aca753645dcbda929badca45d7e4"
+    },
+    "DMY": {
+      "receipt": "qa-independent-date-82ce751ac1/INDEPENDENT-DMY-CERTIFICATE.json",
+      "sha256": "6c862a065706a15bd86527368a0920c14773bd4b652cded2de1ec90cb863a57f",
+      "status": "PASS_INDEPENDENT_DMY_DELTA",
+      "source": "41fc97774542ad7acdfcc9278cb75498255f5d45"
+    },
+    "EXTRA": {
+      "receipt": "qa-independent-extra-37bb6fb3ad/INDEPENDENT-EXTRA-CERTIFICATE.json",
+      "sha256": "8f253945629a88c57a8d75b6d14c8a7851c41643a2d2263b39626402599b9ecf",
+      "status": "PASS_INDEPENDENT_EXTRA_QA",
+      "source": "41fc97774542ad7acdfcc9278cb75498255f5d45"
+    },
+    "ROLLBACK": {
+      "receipt": "ROLLBACK-READ-PROBE.json",
+      "sha256": "e53603f3f7e3efdf8e3d7f49a794e5ab34212477833c77d090e90d96a1f75843",
+      "status": "PASS_PREVIOUS_CODE_ON_SCHEMA33",
+      "source": "f8546c729d6ad714b408e4b763692445dabe52a6"
+    }
+  },
+  "targeted_local": {
+    "tests": 57,
+    "files": 7,
+    "full_CI": false
+  },
+  "review": {
+    "accounting": "ACCEPT_SCOPED; unresolved closing cannot be inferred",
+    "postgres": "ACK report static; runtime RLS in independent QA",
+    "architecture": "ACK95 and41delta static; NS future merge identity+retry_query",
+    "UI": "ACK screenshots1366/390; P2DMYclosed",
+    "UX": "ACCEPT_SCOPED DMY manual+optional nativepicker"
+  },
+  "no_writer_schema_dependency_flag_resource_change": true,
+  "DB_oracles": {
+    "base_cases": 10,
+    "closing_cases": 3,
+    "extra_B_accounts": 501,
+    "extra_B_income_minor": 125751,
+    "extra_A_income_minor": 9007199254742443
+  },
+  "known_limits": [
+    "Hosted after login not tested",
+    "Safari/physical phone/VoiceOver not tested",
+    "Legitimate same-actor tenant switch not tested in strict pilot fixture; distinct actors and foreign query rejection are separate evidence",
+    "No representative large-scale/SLO benchmark",
+    "Full CI NOT RUN; existing debt includingPR18 remains",
+    "No closing classification, verified preclosing profit or drilldown"
+  ],
+  "incidents": [
+    "Optional extra fixture coregrantee failed goldenACL; reverted without weakening health",
+    "Initial adapter navigation escaped local bridge to unprovisioned synthetic hostname; two synthetic sessions revoked, native resolver+SPKI replaced adapter",
+    "Initial single oversized extra A posting rejected and rolled back; B501 committed records verified/notreplayed; A aggregate via91 valid documents and2valid parent/child docs"
+  ],
+  "rollout": {
+    "push": false,
+    "deploy": false,
+    "rollback": "f8546c729d6ad714b408e4b763692445dabe52a6",
+    "staged_scope": "Only web source.branch/source.commitSha after relevant gates"
+  }
+}

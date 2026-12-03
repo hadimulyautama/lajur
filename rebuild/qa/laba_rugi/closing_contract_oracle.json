@@ -1,0 +1,748 @@
+{
+  "status": "PROPOSED_CONTRACT_ORACLE_ONLY_NOT_SOURCE_FIELDS_NOT_RUNTIME",
+  "scope": "Three new closing-design groups only; original13oracle unchanged and not rerun.",
+  "unit": "integer minor;100minor=Rp1",
+  "source_pin": "4791eca65f1982c119dd9084499aeb260ab9f437",
+  "base_13_oracle_sha256": "0bdc258586b1f0c6cc9465d51dacf63b3a953558cf60cae3ea88693248232180",
+  "accounts": {
+    "AR": "aset",
+    "AP": "liabilitas",
+    "EQ": "ekuitas",
+    "REV": "pendapatan",
+    "EXP": "beban"
+  },
+  "company": "QA-CLOSE-A",
+  "metadata_warning": "proposed_reporting_role, closing_scope/cycle and lineage are test-only annotations of a future contract. They do not exist as a typed-closing model in rebuild42/schema32.",
+  "groups": [
+    {
+      "id": "close_reverse_reclose",
+      "journals": [
+        {
+          "id": "B1",
+          "perusahaan": "QA-CLOSE-A",
+          "tanggal": "2026-04-15",
+          "proposed_reporting_role": "BUSINESS",
+          "baris": [
+            {
+              "akun": "AR",
+              "debit": 10000,
+              "kredit": 0
+            },
+            {
+              "akun": "REV",
+              "debit": 0,
+              "kredit": 10000
+            }
+          ]
+        },
+        {
+          "id": "B2",
+          "perusahaan": "QA-CLOSE-A",
+          "tanggal": "2026-04-16",
+          "proposed_reporting_role": "BUSINESS",
+          "baris": [
+            {
+              "akun": "EXP",
+              "debit": 4000,
+              "kredit": 0
+            },
+            {
+              "akun": "AP",
+              "debit": 0,
+              "kredit": 4000
+            }
+          ]
+        },
+        {
+          "id": "C1",
+          "perusahaan": "QA-CLOSE-A",
+          "tanggal": "2026-04-30",
+          "proposed_reporting_role": "STRUCTURAL_CLOSE",
+          "baris": [
+            {
+              "akun": "REV",
+              "debit": 10000,
+              "kredit": 0
+            },
+            {
+              "akun": "EXP",
+              "debit": 0,
+              "kredit": 4000
+            },
+            {
+              "akun": "EQ",
+              "debit": 0,
+              "kredit": 6000
+            }
+          ],
+          "closing_scope": [
+            "2026-04-01",
+            "2026-04-30"
+          ],
+          "closing_cycle": "cycle1",
+          "closing_equity_account": "EQ",
+          "basis_business_ids": [
+            "B1",
+            "B2"
+          ]
+        },
+        {
+          "id": "R1",
+          "perusahaan": "QA-CLOSE-A",
+          "tanggal": "2026-04-30",
+          "proposed_reporting_role": "STRUCTURAL_CLOSE_REVERSAL",
+          "baris": [
+            {
+              "akun": "REV",
+              "debit": 0,
+              "kredit": 10000
+            },
+            {
+              "akun": "EXP",
+              "debit": 4000,
+              "kredit": 0
+            },
+            {
+              "akun": "EQ",
+              "debit": 6000,
+              "kredit": 0
+            }
+          ],
+          "reverses_id": "C1",
+          "closing_scope": [
+            "2026-04-01",
+            "2026-04-30"
+          ],
+          "closing_cycle": "cycle1"
+        },
+        {
+          "id": "C2",
+          "perusahaan": "QA-CLOSE-A",
+          "tanggal": "2026-04-30",
+          "proposed_reporting_role": "STRUCTURAL_CLOSE",
+          "baris": [
+            {
+              "akun": "REV",
+              "debit": 10000,
+              "kredit": 0
+            },
+            {
+              "akun": "EXP",
+              "debit": 0,
+              "kredit": 4000
+            },
+            {
+              "akun": "EQ",
+              "debit": 0,
+              "kredit": 6000
+            }
+          ],
+          "closing_scope": [
+            "2026-04-01",
+            "2026-04-30"
+          ],
+          "closing_cycle": "cycle2",
+          "replaces_close_id": "C1",
+          "closing_equity_account": "EQ",
+          "basis_business_ids": [
+            "B1",
+            "B2"
+          ],
+          "replaces_reversal_id": "R1"
+        }
+      ],
+      "states": [
+        {
+          "name": "before",
+          "journal_ids": [
+            "B1",
+            "B2"
+          ],
+          "awal": "2026-04-01",
+          "akhir": "2026-04-30",
+          "expected": {
+            "business": {
+              "pendapatan": 10000,
+              "beban": 4000,
+              "laba": 6000
+            },
+            "structural": {
+              "pendapatan": 0,
+              "beban": 0,
+              "laba": 0
+            },
+            "unresolved": {
+              "pendapatan": 0,
+              "beban": 0,
+              "laba": 0
+            },
+            "canonical": {
+              "pendapatan": 10000,
+              "beban": 4000,
+              "laba": 6000
+            },
+            "final_profit": 6000,
+            "status": "CLASSIFIED_PROPOSAL_ONLY"
+          }
+        },
+        {
+          "name": "closed",
+          "journal_ids": [
+            "B1",
+            "B2",
+            "C1"
+          ],
+          "awal": "2026-04-01",
+          "akhir": "2026-04-30",
+          "expected": {
+            "business": {
+              "pendapatan": 10000,
+              "beban": 4000,
+              "laba": 6000
+            },
+            "structural": {
+              "pendapatan": -10000,
+              "beban": -4000,
+              "laba": -6000
+            },
+            "unresolved": {
+              "pendapatan": 0,
+              "beban": 0,
+              "laba": 0
+            },
+            "canonical": {
+              "pendapatan": 0,
+              "beban": 0,
+              "laba": 0
+            },
+            "final_profit": 6000,
+            "status": "CLASSIFIED_PROPOSAL_ONLY"
+          }
+        },
+        {
+          "name": "reversed",
+          "journal_ids": [
+            "B1",
+            "B2",
+            "C1",
+            "R1"
+          ],
+          "awal": "2026-04-01",
+          "akhir": "2026-04-30",
+          "expected": {
+            "business": {
+              "pendapatan": 10000,
+              "beban": 4000,
+              "laba": 6000
+            },
+            "structural": {
+              "pendapatan": 0,
+              "beban": 0,
+              "laba": 0
+            },
+            "unresolved": {
+              "pendapatan": 0,
+              "beban": 0,
+              "laba": 0
+            },
+            "canonical": {
+              "pendapatan": 10000,
+              "beban": 4000,
+              "laba": 6000
+            },
+            "final_profit": 6000,
+            "status": "CLASSIFIED_PROPOSAL_ONLY"
+          }
+        },
+        {
+          "name": "reclosed",
+          "journal_ids": [
+            "B1",
+            "B2",
+            "C1",
+            "R1",
+            "C2"
+          ],
+          "awal": "2026-04-01",
+          "akhir": "2026-04-30",
+          "expected": {
+            "business": {
+              "pendapatan": 10000,
+              "beban": 4000,
+              "laba": 6000
+            },
+            "structural": {
+              "pendapatan": -10000,
+              "beban": -4000,
+              "laba": -6000
+            },
+            "unresolved": {
+              "pendapatan": 0,
+              "beban": 0,
+              "laba": 0
+            },
+            "canonical": {
+              "pendapatan": 0,
+              "beban": 0,
+              "laba": 0
+            },
+            "final_profit": 6000,
+            "status": "CLASSIFIED_PROPOSAL_ONLY"
+          }
+        }
+      ]
+    },
+    {
+      "id": "cross_period_business_vs_closing_reversal",
+      "journals": [
+        {
+          "id": "B1",
+          "perusahaan": "QA-CLOSE-A",
+          "tanggal": "2026-04-15",
+          "proposed_reporting_role": "BUSINESS",
+          "baris": [
+            {
+              "akun": "AR",
+              "debit": 10000,
+              "kredit": 0
+            },
+            {
+              "akun": "REV",
+              "debit": 0,
+              "kredit": 10000
+            }
+          ]
+        },
+        {
+          "id": "B2",
+          "perusahaan": "QA-CLOSE-A",
+          "tanggal": "2026-04-16",
+          "proposed_reporting_role": "BUSINESS",
+          "baris": [
+            {
+              "akun": "EXP",
+              "debit": 4000,
+              "kredit": 0
+            },
+            {
+              "akun": "AP",
+              "debit": 0,
+              "kredit": 4000
+            }
+          ]
+        },
+        {
+          "id": "C1",
+          "perusahaan": "QA-CLOSE-A",
+          "tanggal": "2026-04-30",
+          "proposed_reporting_role": "STRUCTURAL_CLOSE",
+          "baris": [
+            {
+              "akun": "REV",
+              "debit": 10000,
+              "kredit": 0
+            },
+            {
+              "akun": "EXP",
+              "debit": 0,
+              "kredit": 4000
+            },
+            {
+              "akun": "EQ",
+              "debit": 0,
+              "kredit": 6000
+            }
+          ],
+          "closing_scope": [
+            "2026-04-01",
+            "2026-04-30"
+          ],
+          "closing_cycle": "cycle1",
+          "closing_equity_account": "EQ",
+          "basis_business_ids": [
+            "B1",
+            "B2"
+          ]
+        },
+        {
+          "id": "R_MAY",
+          "perusahaan": "QA-CLOSE-A",
+          "tanggal": "2026-05-01",
+          "proposed_reporting_role": "STRUCTURAL_CLOSE_REVERSAL",
+          "baris": [
+            {
+              "akun": "REV",
+              "debit": 0,
+              "kredit": 10000
+            },
+            {
+              "akun": "EXP",
+              "debit": 4000,
+              "kredit": 0
+            },
+            {
+              "akun": "EQ",
+              "debit": 6000,
+              "kredit": 0
+            }
+          ],
+          "reverses_id": "C1",
+          "closing_scope": [
+            "2026-04-01",
+            "2026-04-30"
+          ],
+          "closing_cycle": "cycle1"
+        },
+        {
+          "id": "B2_REVERSE",
+          "perusahaan": "QA-CLOSE-A",
+          "tanggal": "2026-05-02",
+          "proposed_reporting_role": "BUSINESS",
+          "baris": [
+            {
+              "akun": "EXP",
+              "debit": 0,
+              "kredit": 4000
+            },
+            {
+              "akun": "AP",
+              "debit": 4000,
+              "kredit": 0
+            }
+          ],
+          "business_reverses_id": "B2",
+          "correction_group": "corr1"
+        },
+        {
+          "id": "B2_REPLACEMENT",
+          "perusahaan": "QA-CLOSE-A",
+          "tanggal": "2026-05-02",
+          "proposed_reporting_role": "BUSINESS",
+          "baris": [
+            {
+              "akun": "EXP",
+              "debit": 5000,
+              "kredit": 0
+            },
+            {
+              "akun": "AP",
+              "debit": 0,
+              "kredit": 5000
+            }
+          ],
+          "business_replaces_id": "B2",
+          "correction_group": "corr1"
+        }
+      ],
+      "states": [
+        {
+          "name": "April_after_May_events",
+          "journal_ids": [
+            "B1",
+            "B2",
+            "C1",
+            "R_MAY",
+            "B2_REVERSE",
+            "B2_REPLACEMENT"
+          ],
+          "awal": "2026-04-01",
+          "akhir": "2026-04-30",
+          "expected": {
+            "business": {
+              "pendapatan": 10000,
+              "beban": 4000,
+              "laba": 6000
+            },
+            "structural": {
+              "pendapatan": -10000,
+              "beban": -4000,
+              "laba": -6000
+            },
+            "unresolved": {
+              "pendapatan": 0,
+              "beban": 0,
+              "laba": 0
+            },
+            "canonical": {
+              "pendapatan": 0,
+              "beban": 0,
+              "laba": 0
+            },
+            "final_profit": 6000,
+            "status": "CLASSIFIED_PROPOSAL_ONLY"
+          }
+        },
+        {
+          "name": "May_with_business_correction",
+          "journal_ids": [
+            "B1",
+            "B2",
+            "C1",
+            "R_MAY",
+            "B2_REVERSE",
+            "B2_REPLACEMENT"
+          ],
+          "awal": "2026-05-01",
+          "akhir": "2026-05-31",
+          "expected": {
+            "business": {
+              "pendapatan": 0,
+              "beban": 1000,
+              "laba": -1000
+            },
+            "structural": {
+              "pendapatan": 10000,
+              "beban": 4000,
+              "laba": 6000
+            },
+            "unresolved": {
+              "pendapatan": 0,
+              "beban": 0,
+              "laba": 0
+            },
+            "canonical": {
+              "pendapatan": 10000,
+              "beban": 5000,
+              "laba": 5000
+            },
+            "final_profit": -1000,
+            "status": "CLASSIFIED_PROPOSAL_ONLY"
+          }
+        },
+        {
+          "name": "April_May",
+          "journal_ids": [
+            "B1",
+            "B2",
+            "C1",
+            "R_MAY",
+            "B2_REVERSE",
+            "B2_REPLACEMENT"
+          ],
+          "awal": "2026-04-01",
+          "akhir": "2026-05-31",
+          "expected": {
+            "business": {
+              "pendapatan": 10000,
+              "beban": 5000,
+              "laba": 5000
+            },
+            "structural": {
+              "pendapatan": 0,
+              "beban": 0,
+              "laba": 0
+            },
+            "unresolved": {
+              "pendapatan": 0,
+              "beban": 0,
+              "laba": 0
+            },
+            "canonical": {
+              "pendapatan": 10000,
+              "beban": 5000,
+              "laba": 5000
+            },
+            "final_profit": 5000,
+            "status": "CLASSIFIED_PROPOSAL_ONLY"
+          }
+        }
+      ],
+      "date_policy": "Illustration assumes authorized effective May dates. It neither posts to locked April nor authorizes automatic reopening/restatement."
+    },
+    {
+      "id": "unmarked_import_or_legacy_manual",
+      "journals": [
+        {
+          "id": "B1",
+          "perusahaan": "QA-CLOSE-A",
+          "tanggal": "2026-04-15",
+          "proposed_reporting_role": "BUSINESS",
+          "baris": [
+            {
+              "akun": "AR",
+              "debit": 10000,
+              "kredit": 0
+            },
+            {
+              "akun": "REV",
+              "debit": 0,
+              "kredit": 10000
+            }
+          ]
+        },
+        {
+          "id": "B2",
+          "perusahaan": "QA-CLOSE-A",
+          "tanggal": "2026-04-16",
+          "proposed_reporting_role": "BUSINESS",
+          "baris": [
+            {
+              "akun": "EXP",
+              "debit": 4000,
+              "kredit": 0
+            },
+            {
+              "akun": "AP",
+              "debit": 0,
+              "kredit": 4000
+            }
+          ]
+        },
+        {
+          "id": "IMPORT_UNTYPED",
+          "perusahaan": "QA-CLOSE-A",
+          "tanggal": "2026-04-30",
+          "proposed_reporting_role": "UNRESOLVED",
+          "baris": [
+            {
+              "akun": "REV",
+              "debit": 10000,
+              "kredit": 0
+            },
+            {
+              "akun": "EXP",
+              "debit": 0,
+              "kredit": 4000
+            },
+            {
+              "akun": "EQ",
+              "debit": 0,
+              "kredit": 6000
+            }
+          ],
+          "evidence": "Synthetic imported rows; no authenticated purpose marker or closing lineage. Same ambiguity applies to untyped legacy manual journals.",
+          "rejected_heuristics": [
+            "narrative",
+            "period_end_date",
+            "equity_account",
+            "debit_credit_pattern"
+          ]
+        },
+        {
+          "id": "LEGACY_UNTYPED_B1",
+          "perusahaan": "QA-CLOSE-A",
+          "tanggal": "2026-04-15",
+          "proposed_reporting_role": "UNRESOLVED",
+          "baris": [
+            {
+              "akun": "AR",
+              "debit": 10000,
+              "kredit": 0
+            },
+            {
+              "akun": "REV",
+              "debit": 0,
+              "kredit": 10000
+            }
+          ],
+          "evidence": "No verified role for legacy manual journal."
+        },
+        {
+          "id": "LEGACY_UNTYPED_B2",
+          "perusahaan": "QA-CLOSE-A",
+          "tanggal": "2026-04-16",
+          "proposed_reporting_role": "UNRESOLVED",
+          "baris": [
+            {
+              "akun": "EXP",
+              "debit": 4000,
+              "kredit": 0
+            },
+            {
+              "akun": "AP",
+              "debit": 0,
+              "kredit": 4000
+            }
+          ],
+          "evidence": "No verified role for legacy manual journal."
+        }
+      ],
+      "states": [
+        {
+          "name": "unknown_is_not_final",
+          "journal_ids": [
+            "B1",
+            "B2",
+            "IMPORT_UNTYPED"
+          ],
+          "awal": "2026-04-01",
+          "akhir": "2026-04-30",
+          "expected": {
+            "business": {
+              "pendapatan": 10000,
+              "beban": 4000,
+              "laba": 6000
+            },
+            "structural": {
+              "pendapatan": 0,
+              "beban": 0,
+              "laba": 0
+            },
+            "unresolved": {
+              "pendapatan": -10000,
+              "beban": -4000,
+              "laba": -6000
+            },
+            "canonical": {
+              "pendapatan": 0,
+              "beban": 0,
+              "laba": 0
+            },
+            "final_profit": null,
+            "status": "UNRESOLVED_NOT_FINAL"
+          }
+        },
+        {
+          "name": "all_untyped_zero_net_is_not_final",
+          "journal_ids": [
+            "LEGACY_UNTYPED_B1",
+            "LEGACY_UNTYPED_B2",
+            "IMPORT_UNTYPED"
+          ],
+          "awal": "2026-04-01",
+          "akhir": "2026-04-30",
+          "expected": {
+            "business": {
+              "pendapatan": 0,
+              "beban": 0,
+              "laba": 0
+            },
+            "structural": {
+              "pendapatan": 0,
+              "beban": 0,
+              "laba": 0
+            },
+            "unresolved": {
+              "pendapatan": 0,
+              "beban": 0,
+              "laba": 0
+            },
+            "canonical": {
+              "pendapatan": 0,
+              "beban": 0,
+              "laba": 0
+            },
+            "final_profit": null,
+            "status": "UNRESOLVED_NOT_FINAL"
+          }
+        }
+      ],
+      "possible_verified_interpretations_not_chosen": {
+        "if_independently_verified_structural": {
+          "final_profit": 6000
+        },
+        "if_independently_verified_business": {
+          "final_profit": 0
+        }
+      },
+      "unknown_policy": "No classification from description/date/counter-account/pattern. Even zero-net unresolved P/L activity prevents the final verified label."
+    }
+  ],
+  "bridge": "Per-account period movement canonical = business + structural + unresolved; same linear identity for pendapatan,beban,laba. Structural includes ALL closing and linked inverse events by their actual effective dates, not only the active leaf.",
+  "limitations": [
+    "Offline synthetic arithmetic only",
+    "No app, SQL, PostgreSQL, browser, RBAC/RLS or closing writer tested",
+    "No fiscal year, close generator, retained-earnings account mapping or import backfill policy chosen",
+    "Closing markers must be authorized/validated; cannot be arbitrary user labels hiding business adjustments"
+  ]
+}

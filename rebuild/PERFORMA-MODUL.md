@@ -452,3 +452,8 @@ Smoke HTTPS akhir menggunakan tujuh GET tanpa cookie/kredensial: health 200, log
 Closure privat `/private/tmp/lajur-release41-zevvjqi3/CLOSURE41.json` berisi hash runtime, HTTPS, CI dan failure. CI 46738055869 SUCCESS pada exact107/attempt1: 15 unit dan sintaks; **full CI NOT RUN**. Bukti fixture Simpan/Batal/Ubah/Hapus dan sertifikat tambahan diterima sesuai cakupan. CLI fixture asli tetap rc1/tidak hijau; pratinjau visual EDIT Rp150 tetap NOT_RECORDED.
 
 Berikutnya: agregasi saldo yang membaca histori dan delapan koneksi TLS, lalu modul lain menurut matriks. Sasaran 200 ms untuk tenant A pada corpus besar belum tercapai. Tidak mengklaim audit seluruh modul sudah selesai.
+
+
+## Laba Rugi kanonis — fitur baca3Desember2026
+
+Kandidat `41fc977`/schema33 menambah satu aggregate periode/perusahaan di snapshotRRREADONLY, dengan timeoutlokal3s/lock500ms. Tracefixture normal menunjukkan8koneksi driver/10read+3SET perGET,0koneksi tertinggal. Ini observasi jumlah, **bukan** bukti p95<200ms atauoptimasi. Kelulusan501akun/presisi besar menguji kelengkapan dan integritas, bukan skala100rb/1juta ataup95Railway. CPU/RSS/I/O/lock, pool/handshake, SQL/API/UIp50/p95/p99 representatif belum diukur; audit tetap terbuka. Jangan campur dengan ABBA NS atau angka modul lain. Tidak mengubah indeks, pool, writer atauinfra pada irisan fitur ini. Bukti/batas: [bukti-laba-rugi.json](bukti-laba-rugi.json).

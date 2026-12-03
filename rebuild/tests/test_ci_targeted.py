@@ -42,6 +42,14 @@ class CIPolicy(unittest.TestCase):
         self.assertNotIn('playwright',text)
         self.assertNotIn('faktur_preview_pg.py',text)
 
+    def test_profit_loss_selects_only_report_and_stream_units(self):
+        selected=policy.plan(['rebuild/app/laba_rugi.py'],ROOT)
+        self.assertIn('rebuild/tests/test_laba_rugi.py',selected['tests'])
+        self.assertIn('rebuild/tests/test_shell_stream.py',selected['tests'])
+        self.assertEqual(selected['full_ci'],'NOT RUN')
+        self.assertTrue(all('_pg' not in name for name in selected['tests']))
+        self.assertIn('rebuild/tests/test_laba_rugi.py',policy.plan(['rebuild/qa/laba_rugi/oracle.json'],ROOT)['tests'])
+
     def test_invoice_paths_select_amount_units_not_postgres_harness(self):
         selected=policy.plan(['rebuild/app/faktur_jasa_preview.py','rebuild/tests/faktur_preview_pg.py'],ROOT)
         self.assertIn('rebuild/tests/test_faktur_preview.py',selected['tests'])

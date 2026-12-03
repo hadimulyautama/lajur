@@ -5,6 +5,7 @@ on:
     paths:
       - 'rebuild/app/**'
       - 'rebuild/tests/**'
+      - 'rebuild/qa/laba_rugi/**'
       - 'rebuild/tools/**'
       - 'rebuild/start.py'
       - 'rebuild/pg-start.sh'

@@ -94,6 +94,7 @@ def _page(title, content, session):
     expense_nav = '<a href="/biaya">Biaya</a>' if _posting_enabled() else ''
     sales_nav = '<a href="/penjualan">Penjualan</a>' if faktur_jasa_web.enabled() else ''
     ledger_nav = '<a href="/akun">Daftar Akun</a><a href="/buku-besar">Buku Besar</a><a href="/kas-bank">Kas &amp; Bank</a>' if _posting_enabled() else '<span class="unavailable">Daftar Akun · belum aktif</span><span class="unavailable">Buku Besar · belum aktif</span>'
+    report_nav = '<span class="nav-title">Laporan</span><a href="/laporan/laba-rugi">Laba Rugi</a>' if _posting_enabled() else ''
     return HTMLResponse('<!doctype html><html lang="id"><head><meta charset="utf-8">'
         '<meta name="viewport" content="width=device-width,initial-scale=1"><title>'+escape(title)+' · Lajur</title>'
         '<style>'
@@ -115,16 +116,16 @@ def _page(title, content, session):
         '@media(max-width:760px){.app{display:block}'
         '.topbar{padding:15px 20px}.badge{margin-left:0}main{padding:28px 18px 50px}.panel{padding:19px}.form-grid{display:block}h1{font-size:26px}}'
         +SIDEBAR_STYLE+'</style></head><body><a class="skip-link" href="#main-content">Lewati menu, ke halaman</a><div class="app"><aside class="sidebar" id="sidebar-host"><div class="brand">Lajur</div><nav id="main-navigation" aria-label="Navigasi utama"><span class="nav-title">Pembukuan</span>'
-        '<a href="/draf">Draf Jurnal</a>'+sales_nav+expense_nav+ledger_nav+contact_nav+product_nav+inventory_nav+tax_nav+'</nav></aside><dialog class="navigation-dialog" id="navigation-dialog" aria-modal="true" aria-labelledby="navigation-title"><header class="drawer-header"><h2 id="navigation-title">Menu Lajur</h2><button type="button" id="menu-close">Tutup menu</button></header><div class="drawer-navigation" id="drawer-navigation"></div></dialog><div class="workspace"><header class="topbar"><button type="button" class="menu-toggle" id="menu-toggle" aria-haspopup="dialog" aria-controls="navigation-dialog" aria-expanded="false" hidden><span aria-hidden="true">☰</span>Menu</button><span class="company">'+company_name+'</span>'+switch+
+        '<a href="/draf">Draf Jurnal</a>'+sales_nav+expense_nav+ledger_nav+contact_nav+product_nav+inventory_nav+tax_nav+report_nav+'</nav></aside><dialog class="navigation-dialog" id="navigation-dialog" aria-modal="true" aria-labelledby="navigation-title"><header class="drawer-header"><h2 id="navigation-title">Menu Lajur</h2><button type="button" id="menu-close">Tutup menu</button></header><div class="drawer-navigation" id="drawer-navigation"></div></dialog><div class="workspace"><header class="topbar"><button type="button" class="menu-toggle" id="menu-toggle" aria-haspopup="dialog" aria-controls="navigation-dialog" aria-expanded="false" hidden><span aria-hidden="true">☰</span>Menu</button><span class="company">'+company_name+'</span>'+switch+
         '<a href="/keluar">Keluar</a><span class="badge">Data contoh</span></header>'+NAVIGATION_SCRIPT+'<main id="main-content" tabindex="-1"><h1>'+escape(title)+'</h1>'+content+'</main></div></div>'+TABLE_SCRIPT+'</body></html>',
         headers={'Cache-Control':'no-store','X-Content-Type-Options':'nosniff','Referrer-Policy':'same-origin'})
 
 
-def _stream_page(title, session, request, loader, scaffold='', *, fixed=''):
+def _stream_page(title, session, request, loader, scaffold='', *, fixed='', retry_query=None):
     marker = 'LAJUR_PRIVATE_STREAM_CONTENT_7fb92'
     page = _page(title, marker, session)
     prefix, suffix = page.body.decode('utf-8').split(marker, 1)
-    query = getattr(request.url, 'query', '')
+    query = getattr(request.url, 'query', '') if retry_query is None else retry_query
     retry_path = request.url.path + ('?' + query if query else '')
     def generate():
         yield prefix + fixed + '<div id="loading-state" class="panel state" role="status">Memuat data…</div><div id="page-scaffold">'+scaffold+'</div>'
