@@ -1,5 +1,13 @@
 # CI penuh tertunda — Lajur
 
+## Kandidat Laba Rugi kanonis —3Desember2026, belum rilis
+
+Kode aplikasi `41fc97774542ad7acdfcc9278cb75498255f5d45`,108berkas/digest`ca304a40fa60a8d277c841f8c5a814de90fce00ff966a2a760c32984a717abc6`, di atas Beta43`f8546c7`/schema0033. Commit catatan dan head PR final bisa berbeda tanpa perubahan aplikasi; exact dicatat pada receipt rilis.57unit/7berkas terarah lokal PASS; BASE10+closing3/DMY14/extra501akun+presisi/rollbackkode diterima sesuai [bukti](bukti-laba-rugi.json) dan [batas QA](LABA-RUGI-QA.md). Bukan suite penuh, belum kelulusan CIremote atau deploy.
+
+**Full CI NOT RUN.** Tidak ada perintah per-run, perubahan requiredchecks, atau penghapusan utang lamaPR18. Legacy428957709 dibaca disabled_manually; targeted430403605 active/pull_request saja. Tidak ada writer, DDL, flag, resource baru atau migrasi. Gate berikut: targeted exact padaPR dan jalur source-only Railway existing dengan readback scope/persetujuan platform yang berlaku. Rollbackkodef854 tetap schema33, bukan restore/reader42. Hosted setelah login, same-actor switch sah, Safari/HPfisik dan skala100rb/1juta belum diuji. Angka masih mencakup jurnal penutup; bukan laba prapenutupan terverifikasi.
+
+Bagian berikut adalah histori rilis pada pin masing-masing.
+
 ## Rilis PR42 Penelusuran Biaya Bahan — tayang, CI penuh tetap tertunda
 
 Exact aplikasi `4791eca65f1982c119dd9084499aeb260ab9f437`; [PR42](https://github.com/hadimulyautama/lajur/pull/42), deployment `a926b7be-b9e0-46fe-869e-35d70ac7d3b9` SUCCESS pada 2 Desember 2026 10:23 WIB, schema0032 tetap.
