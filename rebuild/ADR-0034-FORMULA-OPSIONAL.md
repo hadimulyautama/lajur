@@ -1,0 +1,11 @@
+# Acuan produksi opsional
+
+Komposisi master tetap menentukan produk, satuan, bahan, hasil samping dan versi. Jumlah rencana utama/bahan boleh JSONnull jika belum ditetapkan; bila jumlah utama diisi harus positif. Nol bahan tetap berarti tidak dipakai pada rencana, bukan belum diketahui. Tidak ada default1 atau pengali rendemen.
+
+Pemakaian bahan, hasil utama dan hasil samping aktual tetap diperiksa oleh mesin29/30. Hasil utama aktual positif, minimal satu bahan positif, biaya sumber di bawah lock, dasar/alokasi samping eksplisit dan total debit-kredit tidak diubah. Form aktual tidak dimuat ulang dari rencana saat validasi gagal. Produk/profil terpadu45 dan perlindungan replay/XID tetap.
+
+Migrasi0034 mengganti hanya validator snapshot_formula_manufaktur28 dan menambahkan helper rilis registri_formula34() tanpa parameter untuk membaca hash versi34. Tidak memberi akses tabel registry. HelperSECDEF tetapowner nonlogin, search_pathpg_catalog, EXECUTE hanyaidentity/A/B. Catalog34 mem-pin body,proconfig,owner danACL. Ready memeriksa footprint,roles,catalog sebelumhelperhash. Marker-only/helper-only/registryinvalid tidak siap. Rowregistryorphan tanpaSQLfootprint tidak mengaktifkan capability34; operator menolaknya dan reader hanya mendukung33.
+
+Snapshot/payload/audit/versi lama tidak diubah. Pembaca kompatibel34 harus dipasang pada33 dan readerlama didrain sebelumbackup/pemulihan/migrasi. Setelah34 atau rencananull tersimpan, rollback memakai pembaca kompatibel34 dengan penulisan dijeda; jangan downgrade data/audit atau kembali ke reader33.
+
+Status awal:120 tes unit terarah lulus (113 regresi+7 delta), catalog34 masih nol/unpinned, belum ada fixture/migrasi/QA runtime/push/deploy atau CI penuh.

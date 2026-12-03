@@ -33,7 +33,7 @@ def quantity(value,*,positive=False,optional=False):
     if value=='' and optional:return None
     if not isinstance(value,str) or not re.fullmatch(r'[0-9]{1,10}(?:[.,][0-9]{1,6})?',value):raise Invalid('Jumlah menggunakan angka tanpa pemisah ribuan, maksimal enam desimal.')
     q=Decimal(value.replace(',','.'))
-    if q>10**9 or (positive and q<=0):raise Invalid('Jumlah hasil utama harus positif dan maksimal satu miliar.')
+    if q>10**9 or (positive and q<=0):raise Invalid('Jumlah hasil utama rencana harus positif dan maksimal satu miliar. Kosongkan jika belum ditetapkan.')
     return format(q.normalize(),'f')
 
 
@@ -68,8 +68,8 @@ def parameters(values):
         if amount>100000000000000:raise Invalid('Biaya produksi rencana melebihi batas.')
         costs.append(dict(akun=row['akun'],nilai=int(amount)))
     if sum(r['nilai'] for r in costs)>100000000000000:raise Invalid('Total biaya produksi rencana melebihi batas.')
-    formula=dict(jumlah_hasil=quantity(values['formula_jumlah'],positive=True),satuan_hasil=values['formula_satuan'],
-        bahan=[material(r) for r in values['bahan']],hasil_samping=[material(r,True) for r in values['samping']],biaya=costs,catatan=note)
+    formula=dict(jumlah_hasil=quantity(values['formula_jumlah'],positive=True,optional=True),satuan_hasil=values['formula_satuan'],
+        bahan=[material(r,True) for r in values['bahan']],hasil_samping=[material(r,True) for r in values['samping']],biaya=costs,catatan=note)
     try:key=UUID(values['permintaan'])
     except (ValueError,TypeError):raise Invalid('Identitas penyimpanan tidak valid. Buka kembali formulir.') from None
     return key,revision(values['revisi_formula']),product,formula
@@ -77,8 +77,8 @@ def parameters(values):
 
 def formula_values(payload):
     raw=payload['formula']
-    return dict(formula_jumlah=raw['jumlah_hasil'],formula_satuan=raw['satuan_hasil'],formula_catatan=raw['catatan'],
-        bahan=raw['bahan'],samping=[dict(r,jumlah='' if r['jumlah'] is None else r['jumlah']) for r in raw['hasil_samping']],
+    return dict(formula_jumlah='' if raw['jumlah_hasil'] is None else raw['jumlah_hasil'],formula_satuan=raw['satuan_hasil'],formula_catatan=raw['catatan'],
+        bahan=[dict(r,jumlah='' if r['jumlah'] is None else r['jumlah']) for r in raw['bahan']],samping=[dict(r,jumlah='' if r['jumlah'] is None else r['jumlah']) for r in raw['hasil_samping']],
         biaya=[dict(akun=r['akun'],nilai=format(Decimal(r['nilai'])/100,'f')) for r in raw['biaya']])
 
 

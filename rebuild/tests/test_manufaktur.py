@@ -30,8 +30,15 @@ class ManufacturingTests(unittest.TestCase):
         self.assertIsNone(result[3]['hasil_samping'][0]['jumlah'])
         self.assertEqual(result[3]['biaya'],[dict(akun='5100',nilai=1235)])
         self.assertEqual(parsed(biaya_akun='5100',biaya_nilai='0')[3]['biaya'][0]['nilai'],0)
-        for changes in (dict(formula_jumlah='0'),dict(bahan_jumlah=''),dict(bahan_jumlah='0.0000001'),dict(biaya_akun='5100',biaya_nilai='0.001'),dict(biaya_akun='5100',biaya_nilai='')):
+        for changes in (dict(formula_jumlah='0'),dict(bahan_jumlah='0.0000001'),dict(biaya_akun='5100',biaya_nilai='0.001'),dict(biaya_akun='5100',biaya_nilai='')):
             with self.subTest(changes=changes),self.assertRaises(m.Invalid):parsed(**changes)
+
+    def test_unknown_planned_yield_is_null_without_fabricated_quantity(self):
+        result=parsed(formula_jumlah='',bahan_jumlah='')
+        self.assertIsNone(result[3]['jumlah_hasil']);self.assertIsNone(result[3]['bahan'][0]['jumlah'])
+        values=m.formula_values(dict(formula=result[3]))
+        self.assertEqual(values['formula_jumlah'],'');self.assertEqual(values['bahan'][0]['jumlah'],'')
+        self.assertEqual(values['formula_satuan'],'kg')
 
     def test_circular_and_same_sku_rows_are_not_a_dag_policy(self):
         ident=str(uuid4())

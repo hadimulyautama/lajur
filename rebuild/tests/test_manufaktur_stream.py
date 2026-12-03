@@ -26,7 +26,7 @@ class ManufacturingWebTests(unittest.IsolatedAsyncioTestCase):
         with patch.dict(os.environ,{'LAJUR_PRODUK_ENABLED':'1','LAJUR_MANUFAKTUR_ENABLED':'1'}),patch.object(web,'_page',return_value=HTMLResponse('<main>LAJUR_PRIVATE_STREAM_CONTENT_7fb92</main>')),patch.object(web,'_session',return_value=active),patch.object(web,'_principal',return_value=nullcontext(Empty())):
             result=page.new(req);first=await anext(result.body_iterator)
             self.assertEqual(calls,[])
-            for label in ('Nama produk','Acuan formula','Bahan / komponen','Hasil samping','Biaya produksi','Simpan produk manufaktur'):self.assertIn(label,first)
+            for label in ('Nama produk','Takaran rencana','Bahan / komponen','Hasil samping','Biaya produksi','Simpan produk manufaktur'):self.assertIn(label,first)
             self.assertIn('fieldset class="fields" disabled',first)
             second=await anext(result.body_iterator)
             self.assertTrue(calls);self.assertIn('data-loading="0"',second)

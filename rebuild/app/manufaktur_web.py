@@ -7,6 +7,7 @@ from psycopg.types.json import Jsonb
 from . import manufaktur as domain,manufaktur_gate as gate,manufaktur_tampilan as view,produk_web as catalog,web
 from .persediaan_forms import response_page,checked_json
 from .tampilan_tanggal import waktu_tampil
+from . import formula_opsional_gate
 from .kas_bank import rupiah
 from . import produk_persediaan
 
@@ -35,7 +36,7 @@ def editor(conn,active,csrf,ident,rev,values,*,loading=False,error=''):
     goods=domain.goods(conn,selected=selected(values))['items'] if conn else []
     costs=domain.accounts(conn,selected=[r['akun'] for r in values.get('biaya',[])])['items'] if conn else []
     inventory=produk_persediaan.load(conn,active,ident,rev,values,formula_revision=None if error else int(values.get('revisi_formula','0')),key=values.get('permintaan'),issue_context=not bool(error)) if conn else None
-    extra=view.recipe_fields(values,goods,[(r['value'],r['label'].split(' · ',1)[-1]) for r in costs],ident=str(ident),loading=loading)
+    extra=view.recipe_fields(values,goods,[(r['value'],r['label'].split(' · ',1)[-1]) for r in costs],ident=str(ident),loading=loading,optional_reference=bool(conn and formula_opsional_gate.installed(conn)))
     return catalog.editor(active,csrf,ident,rev,values,units,accounts,loading=loading,error=error,extra_content=extra,
         action_path='/manufaktur/'+str(ident),submit_label='Simpan produk manufaktur',manufacturing=True,inventory=inventory)+(view.script() if not loading else '')
 
@@ -43,9 +44,9 @@ def editor(conn,active,csrf,ident,rev,values,*,loading=False,error=''):
 def listing(q,status,page,records=None):
     rows=''
     for ident,sku,name,active,revision,quantity,unit in (records or [])[:40]:
-        rows+='<tr><td><a href="/manufaktur/'+str(ident)+'">'+text(name)+'</a><small>'+text(sku)+'</small></td><td>'+text(quantity)+' '+text(unit)+'</td><td>Versi '+str(revision)+'</td><td>'+('Aktif' if active else 'Diarsipkan')+'</td></tr>'
+        rows+='<tr><td><a href="/manufaktur/'+str(ident)+'">'+text(name)+'</a><small>'+text(sku)+'</small></td><td>'+text(quantity if quantity is not None else 'Belum ditetapkan')+' '+text(unit)+'</td><td>Versi '+str(revision)+'</td><td>'+('Aktif' if active else 'Diarsipkan')+'</td></tr>'
     if records==[]:rows='<tr><td colspan="4">Belum ada produk manufaktur yang cocok. Tambahkan produk beserta formulanya.</td></tr>'
-    return catalog.STYLES+'<div class="catalog"><section class="panel">'+catalog.table('Produk manufaktur',('Produk / SKU','Acuan hasil utama','Formula','Status'),rows)+catalog.navigate('/manufaktur',page,bool(records and len(records)>40),dict(q=q,status=status))+'</section></div>'
+    return catalog.STYLES+'<div class="catalog"><section class="panel">'+catalog.table('Produk manufaktur',('Produk / SKU','Hasil utama rencana','Formula','Status'),rows)+catalog.navigate('/manufaktur',page,bool(records and len(records)>40),dict(q=q,status=status))+'</section></div>'
 
 
 @router.get('/manufaktur')
@@ -132,7 +133,7 @@ def version(request:Request,ident:UUID,version:int):
             if rec['versi_formula']:
                 label='<a href="/manufaktur/'+text(rec['produk'])+'/versi/'+str(rec['versi_formula'])+'">'+label+' · Formula versi '+str(rec['versi_formula'])+'</a>'
             return '<tr><td>'+label+'</td><td>'+('Belum ditetapkan' if rec['jumlah'] is None else text(rec['jumlah']))+'</td><td>'+text(rec['satuan'])+'</td></tr>'
-        body='<section class="panel"><h2>'+text(snap['produk']['nama'])+' · Formula versi '+str(version)+'</h2><p>'+text(snap['produk']['sku'])+' · '+text(waktu_tampil(at))+'</p><p>Acuan hasil utama: '+text(snap['hasil_utama']['jumlah'])+' '+text(snap['hasil_utama']['satuan'])+'</p><p>Snapshot historis; tautan formula berulang dapat dibuka, tanpa produksi otomatis.</p></section>'
+        body='<section class="panel"><h2>'+text(snap['produk']['nama'])+' · Formula versi '+str(version)+'</h2><p>'+text(snap['produk']['sku'])+' · '+text(waktu_tampil(at))+'</p><p>Hasil utama rencana: '+text(snap['hasil_utama']['jumlah'] if snap['hasil_utama']['jumlah'] is not None else 'Belum ditetapkan')+' '+text(snap['hasil_utama']['satuan'])+'</p><p>Snapshot historis; tautan formula berulang dapat dibuka, tanpa produksi otomatis.</p></section>'
         body+='<section class="panel">'+catalog.table('Bahan / komponen',('Barang','Jumlah','Satuan'),''.join(material(r) for r in snap['bahan']))+'</section>'
         body+='<section class="panel">'+catalog.table('Hasil samping',('Barang','Jumlah rencana','Satuan'),''.join(material(r) for r in snap['hasil_samping']) or '<tr><td colspan="3">Tidak ada hasil samping.</td></tr>')+'</section>'
         body+='<section class="panel"><h2>Biaya produksi rencana</h2>'+''.join('<p>'+text(r['akun'])+' · '+text(r['nama'])+': '+text(rupiah(r['nilai']))+'</p>' for r in snap['biaya'])+'<p>Total biaya produksi rencana: '+text(rupiah(snap['total_biaya_produksi']))+'</p><p>Biaya bahan / HPP belum dihitung; master tidak mengubah persediaan atau jurnal.</p><p>'+text(snap['catatan'])+'</p></section>'
@@ -156,6 +157,8 @@ def save(request:Request,ident:UUID,data=Depends(browser_form)):
             if not gate.installed(conn) or not gate.ready(conn):raise HTTPException(503,'Manufaktur belum siap menerima penyimpanan.')
             known=conn.execute('SELECT pengguna_id FROM lajur.audit_produk_manufaktur WHERE permintaan_id=%s',(key,)).fetchone()
             if not known and not gate.enabled():raise HTTPException(503,'Penyimpanan manufaktur sedang dijeda. Isian tetap; coba kembali nanti.')
+            if (formula['jumlah_hasil'] is None or any(r['jumlah'] is None for r in formula['bahan'])) and not formula_opsional_gate.installed(conn):
+                raise domain.Invalid('Takaran tanpa acuan sedang disiapkan. Isian tetap tersedia; belum ada perubahan disimpan.')
             sent=True
             produk_persediaan.manufacturing(conn,active,ident,rev,formula_rev,key,product,formula,values)
     except produk_persediaan.Conflict as exc:
