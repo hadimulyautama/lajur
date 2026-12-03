@@ -1,0 +1,136 @@
+{
+  "scope": "Synthetic application QA evidence; not a deployment receipt",
+  "application_under_test": "c565d42d76c7772a5ea3986387957512f6417d26",
+  "application_manifest": "decc6a83cfcfb3ca9fbfa9a889fa78319dcb454ab73201de4d895ae66d04a7d9",
+  "base_live45": "c184d95b5604c58557f8d825a2965069f32a149d",
+  "schema": "0034",
+  "catalog34": "000ed626f6bd6b1392bed9b51a0a5a5cb26f0529aafcd6b22be3072ecd060c84",
+  "migration_sha256": "6b145f166530ec1fb8b9877d5ef2d17afd7fc38edbe4f5974e5f4f635f5c9f76",
+  "unit_history": {
+    "bad22bc_prior_units": 121,
+    "c565_delta_units": 10,
+    "prior121_repeated": false
+  },
+  "independent_QA": {
+    "status": "PASS_INDEPENDENT_FORMULA_OPTIONAL34_QA",
+    "logical_groups": 14,
+    "variants": 55,
+    "explicit_writer_POST_attempts": 20,
+    "unknown_POSTs": 0,
+    "final_certificate_sha256": "a9229f25bac2e620f10ae5e49860db54a5049924589a889b626ee4c999fbccf0",
+    "phase_certificate_sha256": {
+      "1": "4fec6faa7454165cad22abe19d4a933aac00cac567a6b4417949d20cf9f99e22",
+      "2": "b9eb195c568dac10269aa01e9cb7f41125fd79bbef09201f141893f495f3c850",
+      "3": "fe597a6e30ccb9c6967aaec818220878822e67f9fbf3732597ad35e48d671eec",
+      "4": "98e896225d79cc00db2dbe9005b4fc787aa65731543159f8cb621f01077e8533"
+    },
+    "cases": {
+      "F01": {
+        "status": "PASS_TARGETED",
+        "proof": "Phase1 NULL master+profile paired one Save, A1366/B390"
+      },
+      "F02": {
+        "status": "PASS_TARGETED",
+        "proof": "Seeded legacy A/B payload+snapshot hashes and master revision1 remain exact throughout QA"
+      },
+      "F03": {
+        "status": "PASS_TARGETED",
+        "proof": "Phase1 zero-plan/profilefailure rollback; exact master replay"
+      },
+      "C01": {
+        "status": "PASS_TARGETED",
+        "proof": "Phase2 chooser GET, NULL actuals blank, legacy prefill and no automatic scaling"
+      },
+      "C02": {
+        "status": "PASS_TARGETED",
+        "proof": "Phase2/3 10000kg60m+process1m→PK6700kg59m+Bekatul1000kg2m; quotes5000 FIFO25m/AVERAGE30m"
+      },
+      "C03": {
+        "status": "PASS_TARGETED",
+        "proof": "Phase2 partial allocation blocks Save; blank/zero actual and cutoff errors retain input; malformed missing control hard422"
+      },
+      "C04": {
+        "status": "PASS_TARGETED",
+        "proof": "Phase2 plan cost explicit opt-in and no overwrite of existing actual"
+      },
+      "C05": {
+        "status": "PASS_TARGETED",
+        "proof": "Phase3 NULL-reference source Save/replay, per-SKU warehouse stock and canonical GL"
+      },
+      "C06": {
+        "status": "PASS_TARGETED",
+        "proof": "Phase3 legacy positive-reference source with same actual cost/journal outcomes"
+      },
+      "X01": {
+        "status": "PASS_TARGETED",
+        "proof": "Phase3 NULL-derived correction6600 plus linked inverse/replacement and replay; Phase4 delete leaf plus replay"
+      },
+      "N01": {
+        "status": "PASS_TARGETED",
+        "proof": "Batal master/before and after preview/correction/delete all no mutation"
+      },
+      "A01": {
+        "status": "PASS_TARGETED",
+        "proof": "Phase2 tenant409 generic contract+foreign RLS absence; viewer GET/POST403 with exact auth restore"
+      },
+      "L01": {
+        "status": "PASS_TARGETED",
+        "proof": "Phase3 stale distinct preview rejected422 after source consumption; input retained and no second conversion"
+      },
+      "U01": {
+        "status": "PASS_TARGETED",
+        "proof": "Native1366/390 labels, NULL vs0, no overflow; NoJS normal server preview errors; screenshots for separate UI review"
+      }
+    }
+  },
+  "migration": {
+    "rollback_rehearsal": "PASS_85_TABLES_3_SEQUENCES_2_LEGACY_SNAPSHOTS",
+    "official_installer": "PASS",
+    "idempotency": "PASS",
+    "partial_tamper_negative_cases": 4,
+    "runtime_roles": [
+      "identity",
+      "A",
+      "B"
+    ],
+    "registry_table_SELECT_granted": false
+  },
+  "recovery": {
+    "pre34_backup_schema33_sha256": "33b2e1482f7b36a739c47de6796bb1bbf70d47bcccaaf4a01f528ad4f16c83e0",
+    "restore33": "PASS_85COPY_3SEQ_AUTH_TENANT",
+    "reader34_gate_form33": "PASS_READ_ONLY_NOT_BROWSER",
+    "final34_archive_sha256": "dabff87bd494926d4329db950c839f2694e4119195774ab5bc57affdf3c9e78f",
+    "final34_archive_restored": false,
+    "lab_closed": true
+  },
+  "accounting": {
+    "main_kg": 6700,
+    "raw_kg": 10000,
+    "raw_Rp": 60000000,
+    "actual_process_Rp": 1000000,
+    "main_inventory_Rp": 59000000,
+    "byproduct_inventory_Rp": 2000000,
+    "side_allocation": "Explicit synthetic input, not a fixed policy",
+    "quote5000_FIFO_Rp": 25000000,
+    "quote5000_AVERAGE_Rp": 30000000,
+    "baseline_GL_minus_stock_Rp": {
+      "A": 110,
+      "B": 0
+    },
+    "baseline_gap_unchanged": true
+  },
+  "full_CI": "NOT_RUN_PER_USER_POLICY",
+  "hosted_business_POSTs": 0,
+  "not_included": [
+    "Manual physical batch/lot selection",
+    "PadiFlow integration"
+  ],
+  "limits": [
+    "Local native Chromium1366/390 and NoJS preview; no Safari/physical phone/hosted QA",
+    "Actual network/uncertain response injection not performed; harness stops if unknown",
+    "Fresh-state guard tested with sequential stale previews, not a new concurrent load benchmark",
+    "One actor lawful company switch not prepared; separate A/B and RLS negative tested",
+    "No end-to-end performance claim; UI/UX screenshot approval owned by separate reviewer",
+    "Harness failures and code-expectation errors preserved separately; no successful writer POST repeated"
+  ]
+}
