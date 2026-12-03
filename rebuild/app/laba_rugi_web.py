@@ -5,14 +5,14 @@ from uuid import UUID
 from urllib.parse import urlencode
 from zoneinfo import ZoneInfo
 from fastapi import APIRouter,HTTPException,Request
-from . import laba_rugi as domain,web
+from . import laba_rugi as domain,web,isian_tanggal
 from .kas_bank import rupiah
 from .tampilan_tanggal import tanggal_tampil
 
 router=APIRouter()
 BASE='/laporan/laba-rugi'
 STYLE="""<style>
-.lr-filter .form-grid{align-items:end}.lr-filter input[type=date]{min-inline-size:0;max-inline-size:100%}
+.lr-filter .form-grid{align-items:end}.lr-filter .date-human{min-inline-size:0;max-inline-size:100%}
 .lr-filter .lr-submit{display:flex;align-items:end;margin-top:18px;gap:14px;flex-wrap:wrap}
 .lr-note{font-size:13px;color:#53665b}.lr-error{font-size:13px;color:#9a2424;margin:6px 0}
 .lr-status{padding:12px 16px;background:#fff4d6;color:#704515;border:1px solid #e6d49b;border-radius:10px;margin:0 0 20px}
@@ -28,19 +28,15 @@ STYLE="""<style>
 .lr-table tfoot th,.lr-table tfoot td{font-weight:750;border-top:2px solid #8ca393}
 .lr-table caption{text-align:left;font-size:13px;color:#53665b;padding-bottom:10px}
 .lr-detail .table-wrap:focus-visible,.lr-status summary:focus-visible{outline:3px solid #28754e;outline-offset:3px}
-@media(max-width:760px){.lr-summary{display:block}.lr-summary>div{padding:15px 19px}.lr-summary>div+div{border-left:0;border-top:1px solid #e0e9e1}.lr-summary dd{font-size:22px;margin-top:4px}.lr-table th,.lr-table td{padding:12px 7px}.lr-filter .lr-submit button{width:100%}}
+@media(max-width:760px){.lr-filter .form-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}.lr-summary{display:block}.lr-summary>div{padding:12px 19px}.lr-summary>div+div{border-left:0;border-top:1px solid #e0e9e1}.lr-summary dd{font-size:22px;margin-top:4px}.lr-table th,.lr-table td{padding:12px 7px}.lr-filter .lr-submit button{width:100%}}
 </style>"""
 
 def filters(values,session,errors=None):
     errors=errors or {};first=next((key for key in ('awal','akhir') if key in errors),None)
     def field(key,label):
-        error=errors.get(key);attrs=' aria-describedby="lr-date-help'+(' lr-'+key+'-error' if error else '')+'"'
-        if error:attrs+=' aria-invalid="true"'
-        if key==first:attrs+=' autofocus'
-        note='<p class="lr-error" id="lr-'+key+'-error">'+escape(error)+'</p>' if error else ''
-        return '<div><label for="lr-'+key+'">'+label+'</label><input id="lr-'+key+'" name="'+key+'" type="date" required value="'+escape(values.get(key,''),quote=True)+'"'+attrs+'>'+note+'</div>'
+        return isian_tanggal.field(key,label,values.get(key,''),prefix='lr',help_id='lr-date-help',error=errors.get(key),autofocus=key==first)
     alert='<p class="lr-error" role="alert">'+escape(errors.get('form','Periksa tanggal yang ditandai.'))+'</p>' if errors else ''
-    return STYLE+'<section class="panel lr-filter" aria-label="Filter Laba Rugi">'+alert+'<form method="get" action="'+BASE+'">'+web._company_hidden(session)+'<div class="form-grid">'+field('awal','Tanggal awal')+field('akhir','Tanggal akhir')+'</div><div class="lr-submit"><button type="submit">Tampilkan</button><span class="lr-note" id="lr-date-help">Tanggal awal dan akhir ikut dihitung. Tampilan kalender mengikuti perangkat.</span></div></form></section>'
+    return STYLE+isian_tanggal.STYLE+'<section class="panel lr-filter" aria-label="Filter Laba Rugi">'+alert+'<form method="get" action="'+BASE+'">'+web._company_hidden(session)+'<div class="form-grid">'+field('awal','Tanggal awal')+field('akhir','Tanggal akhir')+'</div><div class="lr-submit"><button type="submit">Tampilkan</button><span class="lr-note" id="lr-date-help">Format DD-MM-YYYY. Tanggal awal dan akhir ikut dihitung.</span></div></form></section>'+isian_tanggal.SCRIPT
 
 def status():
     return '<aside class="lr-status" aria-label="Status verifikasi laporan"><strong>Belum diverifikasi terhadap penutupan</strong><p>Angka mencakup seluruh jurnal terposting pada rentang ini.</p><details><summary>Apa arti status ini?</summary><p>Jika terdapat jurnal penutup, nilainya masih ikut dihitung. Selisih jurnal belum menunjukkan laba sebelum penutupan yang terverifikasi. Koreksi dilakukan melalui transaksi sumber.</p></details></aside>'

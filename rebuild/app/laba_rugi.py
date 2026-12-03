@@ -2,7 +2,7 @@
 from dataclasses import dataclass
 from datetime import date
 from decimal import Decimal
-import re
+from .isian_tanggal import parse as parse_date
 
 QUERY = """
 SELECT r.kode,r.nama,r.kategori,r.aktif,r.induk_kode,
@@ -35,9 +35,8 @@ def period(values,today):
     for key in ('awal','akhir'):
         try:
             value=values.get(key,'')
-            if not isinstance(value,str) or not re.fullmatch(r'[0-9]{4}-[0-9]{2}-[0-9]{2}',value):raise ValueError
-            dates[key]=date.fromisoformat(value)
-        except ValueError:errors[key]='Isi tanggal kalender yang sah.'
+            dates[key]=parse_date(value)
+        except ValueError:errors[key]='Isi tanggal yang sah (DD-MM-YYYY).'
     if not errors and dates['awal']>dates['akhir']:errors['akhir']='Tanggal akhir harus sama atau setelah tanggal awal.'
     if errors:raise InvalidRange(errors)
     return Period(dates['awal'],dates['akhir'])
