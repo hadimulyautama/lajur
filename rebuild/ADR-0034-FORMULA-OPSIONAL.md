@@ -9,3 +9,6 @@ Migrasi0034 mengganti hanya validator snapshot_formula_manufaktur28 dan menambah
 Snapshot/payload/audit/versi lama tidak diubah. Pembaca kompatibel34 harus dipasang pada33 dan readerlama didrain sebelumbackup/pemulihan/migrasi. Setelah34 atau rencananull tersimpan, rollback memakai pembaca kompatibel34 dengan penulisan dijeda; jangan downgrade data/audit atau kembali ke reader33.
 
 Status awal:120 tes unit terarah lulus (113 regresi+7 delta), catalog34 masih nol/unpinned, belum ada fixture/migrasi/QA runtime/push/deploy atau CI penuh.
+
+
+Pemeriksaan migrasi sintetis menemukan penolakan PostgreSQL saat owner non-login memasang custom GUC melalui ALTER FUNCTION. Seluruh migrasi rollback; 85 tabel, tiga sequence dan snapshot lama tetap cocok. Penanda diganti dengan footprint metadata: helper34 ada atau body validator berbeda dari pin33. Footprint hanya memaksa verifikasi catalogue34/registry SHA; bukan bukti siap. Tidak menambah parameter privilege atau hak aplikasi. Uji migrasi ulang memakai receipt terpisah dan fase kegagalan yang tidak ditimpa saat rollback.

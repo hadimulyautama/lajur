@@ -46,8 +46,6 @@ BEGIN
 END $$;
 REVOKE ALL ON FUNCTION lajur.snapshot_formula_manufaktur28(uuid,uuid,integer,jsonb) FROM PUBLIC;
 
-ALTER FUNCTION lajur.snapshot_formula_manufaktur28(uuid,uuid,integer,jsonb) SET lajur.formula_opsional_reader_required='1';
-
 -- Bounded release metadata only; application roles keep registry table access closed.
 CREATE FUNCTION lajur.registri_formula34() RETURNS text
 LANGUAGE sql STABLE SECURITY DEFINER SET search_path=pg_catalog AS $$
