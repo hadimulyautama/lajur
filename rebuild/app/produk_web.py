@@ -10,7 +10,7 @@ from fastapi.responses import RedirectResponse
 from psycopg.types.json import Jsonb
 from starlette.datastructures import FormData
 
-from . import produk, web, persediaan
+from . import produk, web, persediaan,produk_persediaan
 
 router = APIRouter()
 STATUS = (('aktif', 'Aktif'), ('arsip', 'Diarsipkan'), ('semua', 'Semua status'))
@@ -225,7 +225,7 @@ RATIO_SCRIPT = """<script>
 </script>"""
 
 
-def editor(session,csrf,ident,revision,values,units=(),accounts=(),*,loading=False,error='',inventory_locked=False,extra_content='',action_path=None,submit_label='Simpan produk',manufacturing=False):
+def editor(session,csrf,ident,revision,values,units=(),accounts=(),*,loading=False,error='',inventory_locked=False,extra_content='',action_path=None,submit_label='Simpan produk',manufacturing=False,inventory=None):
     action = action_path or ('/produk/'+str(ident))
     suffix = 'shell' if loading else 'form'
     unit_list = 'produk-units-'+suffix
@@ -245,8 +245,8 @@ def editor(session,csrf,ident,revision,values,units=(),accounts=(),*,loading=Fal
         checked = ' checked' if values.get(flag,flag=='dijual') else ''
         sides += (f'<section><label class="check"><input type="checkbox" name="{flag}" value="1"{checked}>{label}</label>'
                   +field(price,'Harga '+price+' per satuan dasar (Rp)',values,'inputmode="decimal" maxlength="20"')
-                  +field(account,'Akun '+kind+' (opsional)',values,'list="'+acc_list+'" maxlength="100" autocomplete="off"')
-                  +datalist(acc_list,((c,c+' · '+n) for c,n,k in accounts if k==kind))+'</section>')
+                  +field(account,('Akun beban pembelian (acuan, opsional)' if account=='akun_beli' else 'Akun '+kind+' (opsional)'),values,'list="'+acc_list+'" maxlength="100" autocomplete="off"')
+                  +datalist(acc_list,((c,c+' · '+n) for c,n,k in accounts if k==kind))+('<p class="note">Acuan akun pembelian pada master. Pembelian barang persediaan menggunakan akun persediaan di atas; HPP memakai profil HPP. Mengisi acuan ini tidak membukukan transaksi.</p>' if account=='akun_beli' else '')+'</section>')
     ratios = values.get('konversi') or [{}]
     error_html = f'<div class="alert" role="alert" tabindex="-1" autofocus>{text(error)}</div>' if error else ''
     conversion = ('<section class="panel" data-ratios><h2>Konversi satuan</h2>'
@@ -270,10 +270,10 @@ def editor(session,csrf,ident,revision,values,units=(),accounts=(),*,loading=Fal
             +(' disabled' if loading else '')+'><legend class="sr">Rincian produk</legend>'
             +'<section class="panel"><h2>Identitas produk</h2><div class="form-grid">'+basic+'</div>'
             +datalist(unit_list,((c,n+' · '+produk.DIMENSI[d]) for c,n,d in units))+'</section>'
-            +conversion+'<section class="panel"><h2>Penjualan dan pembelian</h2><p class="note">Kosongkan harga jika belum ditetapkan. '
+            +produk_persediaan.panel(values,inventory,suffix=suffix)+conversion+'<section class="panel"><h2>Penjualan dan pembelian</h2><p class="note">Kosongkan harga jika belum ditetapkan. '
             'Isi 0 untuk harga acuan nol. Harga beli adalah harga acuan pembelian.'+(' Produk internal boleh tidak dijual maupun dibeli.' if manufacturing else '')+'</p><div class="form-grid">'+sides+'</div></section>'
             +extra_content+'<div class="actions"><button type="submit">'+text(submit_label)+'</button><a href="'+('/manufaktur' if manufacturing else '/produk')+'">Batal</a></div></fieldset></form>'
-            +('' if loading else RATIO_SCRIPT)+status_form+'</div>')
+            +('' if loading else RATIO_SCRIPT+produk_persediaan.SCRIPT)+status_form+'</div>')
 
 
 @router.get('/produk/baru')
@@ -284,7 +284,9 @@ def baru(request: Request):
     def load():
         with web._principal(session,read_snapshot=True) as conn:
             units,accounts = choices(conn)
-        return editor(session,csrf,ident,0,{},units,accounts)
+            values={}
+            inventory=produk_persediaan.load(conn,session,ident,0,values)
+        return editor(session,csrf,ident,0,values,units,accounts,inventory=inventory)
     return web._stream_page('Tambah produk',session,request,load,editor(session,csrf,ident,0,{},loading=True))
 
 
@@ -382,7 +384,8 @@ def detail(request: Request, ident: UUID):
             revision,values = stored
             units,accounts = choices(conn)
             inventory_locked=persediaan.profile_exists(conn,ident)
-        return editor(session,csrf,ident,revision,values,units,accounts,inventory_locked=inventory_locked)
+            inventory=produk_persediaan.load(conn,session,ident,revision,values)
+        return editor(session,csrf,ident,revision,values,units,accounts,inventory_locked=inventory_locked,inventory=inventory)
     return web._stream_page('Detail produk',session,request,load,editor(session,csrf,ident,1,{},loading=True))
 
 
@@ -414,7 +417,9 @@ def simpan(request: Request, ident: UUID, data=Depends(browser_form)):
     status = 422
     try:
         with web._principal(session) as conn:
-            store(conn,ident,revision,values)
+            produk_persediaan.ordinary(conn,session,ident,revision,values,store)
+    except produk_persediaan.Conflict as exc:
+        error=str(exc);status=409
     except produk.IsianTidakValid as exc:
         error=str(exc)
     except psycopg.errors.NoDataFound:
@@ -426,13 +431,14 @@ def simpan(request: Request, ident: UUID, data=Depends(browser_form)):
         error='SKU sudah digunakan oleh produk lain dalam perusahaan ini.'
         status=409
     except (psycopg.errors.CheckViolation,psycopg.errors.InvalidParameterValue,psycopg.errors.ForeignKeyViolation) as exc:
-        error=(persediaan.TYPE_MESSAGE if exc.diag.message_primary==persediaan.TYPE_MESSAGE else
+        error=(exc.diag.message_primary if exc.diag.message_primary in (persediaan.TYPE_MESSAGE,persediaan.MAPPING_MESSAGE,'Pilih akun aset/debit dan HPP beban/debit yang aktif dan dapat diposting') else
                'Periksa satuan dasar, kelompok dan perbandingan konversi, serta pemetaan akun aktif yang dapat diposting.')
     if error:
         with web._principal(session,read_snapshot=True) as conn:
             units,accounts=choices(conn)
             inventory_locked=persediaan.profile_exists(conn,ident)
-        body=editor(session,data.get('csrf',''),ident,revision,values,units,accounts,error=error,inventory_locked=inventory_locked)
+            inventory=produk_persediaan.load(conn,session,ident,revision,values,issue_context=False)
+        body=editor(session,data.get('csrf',''),ident,revision,values,units,accounts,error=error,inventory_locked=inventory_locked,inventory=inventory)
         response=web._page('Periksa produk',body,session)
         response.status_code=status
         return response

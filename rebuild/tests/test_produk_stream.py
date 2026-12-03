@@ -13,6 +13,9 @@ from app import produk_web, web
 
 
 class CatalogStream(unittest.IsolatedAsyncioTestCase):
+    def setUp(self):
+        p=patch.object(web,'_settings',return_value=('fixture.up.railway.app',b'synthetic-only-form-context-key-12345'));p.start();self.addCleanup(p.stop)
+
     async def test_first_chunk_has_page_structure_then_scoped_results(self):
         calls=[]
         class Empty:
@@ -21,6 +24,7 @@ class CatalogStream(unittest.IsolatedAsyncioTestCase):
                 return self
             def fetchall(self):
                 return []
+            def fetchone(self):return (False,)
         actor=('actor','company','csrf')
         with patch.dict(os.environ,{'LAJUR_PRODUK_ENABLED':'1'}), patch.object(
             web,'_page',return_value=HTMLResponse('<main>LAJUR_PRIVATE_STREAM_CONTENT_7fb92</main>')), patch.object(

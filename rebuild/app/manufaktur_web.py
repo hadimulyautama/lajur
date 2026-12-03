@@ -8,6 +8,7 @@ from . import manufaktur as domain,manufaktur_gate as gate,manufaktur_tampilan a
 from .persediaan_forms import response_page,checked_json
 from .tampilan_tanggal import waktu_tampil
 from .kas_bank import rupiah
+from . import produk_persediaan
 
 router=APIRouter()
 text=catalog.text
@@ -33,9 +34,10 @@ def editor(conn,active,csrf,ident,rev,values,*,loading=False,error=''):
     units,accounts=catalog.choices(conn) if conn else ((),())
     goods=domain.goods(conn,selected=selected(values))['items'] if conn else []
     costs=domain.accounts(conn,selected=[r['akun'] for r in values.get('biaya',[])])['items'] if conn else []
+    inventory=produk_persediaan.load(conn,active,ident,rev,values,formula_revision=None if error else int(values.get('revisi_formula','0')),key=values.get('permintaan'),issue_context=not bool(error)) if conn else None
     extra=view.recipe_fields(values,goods,[(r['value'],r['label'].split(' · ',1)[-1]) for r in costs],ident=str(ident),loading=loading)
     return catalog.editor(active,csrf,ident,rev,values,units,accounts,loading=loading,error=error,extra_content=extra,
-        action_path='/manufaktur/'+str(ident),submit_label='Simpan produk manufaktur',manufacturing=True)+(view.script() if not loading else '')
+        action_path='/manufaktur/'+str(ident),submit_label='Simpan produk manufaktur',manufacturing=True,inventory=inventory)+(view.script() if not loading else '')
 
 
 def listing(q,status,page,records=None):
@@ -148,13 +150,16 @@ def save(request:Request,ident:UUID,data=Depends(browser_form)):
     error='';status=422;sent=False
     try:
         key,formula_rev,product,formula=domain.parameters(values)
+        produk_persediaan.validate(active,ident,rev,values,formula_rev,key)
         if rev==0 and values['aktif']!='1':raise domain.Invalid('Produk baru harus aktif. Arsipkan dari detail setelah tersimpan.')
         with web._principal(active) as conn:
             if not gate.installed(conn) or not gate.ready(conn):raise HTTPException(503,'Manufaktur belum siap menerima penyimpanan.')
             known=conn.execute('SELECT pengguna_id FROM lajur.audit_produk_manufaktur WHERE permintaan_id=%s',(key,)).fetchone()
             if not known and not gate.enabled():raise HTTPException(503,'Penyimpanan manufaktur sedang dijeda. Isian tetap; coba kembali nanti.')
             sent=True
-            conn.execute('SELECT lajur.simpan_produk_manufaktur(%s,%s,%s,%s,%s,%s)',(ident,key,rev,formula_rev,Jsonb(product),Jsonb(formula))).fetchone()
+            produk_persediaan.manufacturing(conn,active,ident,rev,formula_rev,key,product,formula,values)
+    except produk_persediaan.Conflict as exc:
+        error=str(exc);status=409
     except domain.Invalid as exc:
         error=str(exc)
     except HTTPException as exc:
@@ -166,8 +171,8 @@ def save(request:Request,ident:UUID,data=Depends(browser_form)):
         error='Produk, formula, atau identitas permintaan sudah berubah. Isian Anda tetap; periksa versi terbaru di tab lain sebelum melanjutkan.';status=409
     except psycopg.errors.UniqueViolation:
         error='SKU sudah digunakan. Isian Anda tetap; gunakan SKU lain.';status=409
-    except (psycopg.errors.CheckViolation,psycopg.errors.InvalidParameterValue,psycopg.errors.InvalidTextRepresentation,psycopg.errors.ForeignKeyViolation,psycopg.errors.NoDataFound):
-        error='Periksa Barang, satuan, akun biaya dan status aktif komponennya. Produk biasa yang sudah ada tidak diubah menjadi manufaktur.'
+    except (psycopg.errors.CheckViolation,psycopg.errors.InvalidParameterValue,psycopg.errors.InvalidTextRepresentation,psycopg.errors.ForeignKeyViolation,psycopg.errors.NoDataFound) as exc:
+        error=exc.diag.message_primary or 'Periksa Barang, satuan, akun persediaan/HPP, akun biaya dan status aktif komponennya.'
     except (psycopg.OperationalError,psycopg.InterfaceError):
         if sent:
             body=view.uncertain_form('/manufaktur/'+str(ident),data.multi_items(),str(key),summary_html=view.submitted_summary(values))
