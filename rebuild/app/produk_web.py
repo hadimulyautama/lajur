@@ -245,8 +245,8 @@ def editor(session,csrf,ident,revision,values,units=(),accounts=(),*,loading=Fal
         checked = ' checked' if values.get(flag,flag=='dijual') else ''
         sides += (f'<section><label class="check"><input type="checkbox" name="{flag}" value="1"{checked}>{label}</label>'
                   +field(price,'Harga '+price+' per satuan dasar (Rp)',values,'inputmode="decimal" maxlength="20"')
-                  +field(account,('Akun pembelian nonstok (opsional)' if account=='akun_beli' else 'Akun '+kind+' (opsional)'),values,'list="'+acc_list+'" maxlength="100" autocomplete="off"')
-                  +datalist(acc_list,((c,c+' · '+n) for c,n,k in accounts if k==kind))+('<p class="note">Pemetaan pembelian nonstok; bukan akun persediaan atau HPP di atas. Nilai tersimpan tetap dipertahankan.</p>' if account=='akun_beli' else '')+'</section>')
+                  +field(account,('Akun beban pembelian (acuan, opsional)' if account=='akun_beli' else 'Akun '+kind+' (opsional)'),values,'list="'+acc_list+'" maxlength="100" autocomplete="off"')
+                  +datalist(acc_list,((c,c+' · '+n) for c,n,k in accounts if k==kind))+('<p class="note">Acuan akun pembelian pada master. Pembelian barang persediaan menggunakan akun persediaan di atas; HPP memakai profil HPP. Mengisi acuan ini tidak membukukan transaksi.</p>' if account=='akun_beli' else '')+'</section>')
     ratios = values.get('konversi') or [{}]
     error_html = f'<div class="alert" role="alert" tabindex="-1" autofocus>{text(error)}</div>' if error else ''
     conversion = ('<section class="panel" data-ratios><h2>Konversi satuan</h2>'

@@ -50,6 +50,17 @@ class ManufacturingWebTests(unittest.IsolatedAsyncioTestCase):
         self.assertIn(data['permintaan'],result.body.decode())
 
 
+    async def test_invalid_formula_revision_keeps_input_instead_of_error500(self):
+        active=(uuid4(),uuid4(),'hash');ident=uuid4();data=fixture(revisi='0',revisi_formula='abc',formula_catatan='Tetap tersedia')
+        class Empty:
+            def execute(self,*a):return self
+            def fetchall(self):return []
+            def fetchone(self):return (False,)
+        def response(title,body,*args,**kwargs):return HTMLResponse(body,status_code=args[1] if len(args)>1 else 200)
+        with patch.object(page.catalog,'authorize_form',return_value=active),patch.object(web,'_principal',return_value=nullcontext(Empty())),patch.object(page,'response_page',side_effect=response):
+            result=page.save(SimpleNamespace(),ident,data)
+        self.assertEqual(result.status_code,422);self.assertIn('Tetap tersedia',result.body.decode());self.assertIn('value="abc"',result.body.decode())
+
     async def test_known_replay_while_paused_opens_its_receipt(self):
         active=(uuid4(),uuid4(),'hash');ident=uuid4();data=fixture(revisi='0')
         data.update(profil_aset='1300',profil_hpp='5100',profil_aktif='1',profil_revisi='0',profil_kontrak=page.produk_persediaan.token(active,ident,0,0,0,data['permintaan']))

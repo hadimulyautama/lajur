@@ -111,6 +111,9 @@ def check_replay(conn,ident,p_rev,desired,*,actor_expected=None,master=None):
 
 
 def save_profile(conn,ident,p_rev,desired):
+    row=conn.execute('SELECT revisi FROM lajur.profil_persediaan WHERE produk_id=%s',(ident,)).fetchone()
+    if (row[0] if row else 0)!=p_rev:
+        raise Conflict('Profil persediaan sudah diubah dari halaman lain. Tidak ada perubahan produk atau formula disimpan; buka detail terbaru.')
     conn.execute('SELECT lajur.simpan_profil_persediaan(%s,%s,%s,%s,%s)',(ident,p_rev,*desired))
 
 
@@ -138,8 +141,14 @@ def manufacturing(conn,active,ident,revision,formula_revision,key,product,formul
         raise Invalid('Penyimpanan persediaan sedang dijeda. Produk belum disimpan; isian tetap.')
     # FIRST writer: master28 requires a fresh transaction without XID/exclusive advisory locks.
     conn.execute('SELECT lajur.simpan_produk_manufaktur(%s,%s,%s,%s,%s,%s)',(ident,key,revision,formula_revision,Jsonb(product),Jsonb(formula))).fetchone()
-    if known:
-        check_replay(conn,ident,p_rev,desired,master=known)
+    # master28 rejects an assigned XID on entry. A fresh master INSERT assigns
+    # one; a known-key replay only reads and locks. Classify AFTER the request
+    # lock, so two concurrent identical POSTs do not both take the fresh path.
+    replay=conn.execute('SELECT pg_current_xact_id_if_assigned() IS NULL').fetchone()==(True,)
+    if replay:
+        receipt=conn.execute('SELECT pengguna_id,waktu FROM lajur.audit_produk_manufaktur WHERE permintaan_id=%s',(key,)).fetchone()
+        if not receipt:raise Conflict('Hasil penyimpanan belum dapat dicocokkan. Tidak ada perubahan disimpan.')
+        check_replay(conn,ident,p_rev,desired,actor_expected=active[0],master=receipt)
     else:
         save_profile(conn,ident,p_rev,desired)
 

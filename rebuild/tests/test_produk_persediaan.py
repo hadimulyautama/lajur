@@ -51,7 +51,7 @@ class IntegratedProduct(unittest.TestCase):
  def test_common_form_has_one_save_and_escaped_readonly_mapping(self):
   v=self.values();html=produk_web.editor(self.active,'csrf',self.ident,3,v,inventory=dict(available=True,exists=True,locked=True,accounts=[('1300','Persediaan <test>','aset',True),('5100','Harga Pokok','beban',True)]))
   self.assertEqual(html.count('>Simpan produk</button>'),1);self.assertIn('Persediaan dan HPP',html);self.assertIn('&lt;test&gt;',html);self.assertIn('readonly aria-readonly="true"',html)
-  self.assertNotIn('Simpan profil',html);self.assertIn('bukan akun persediaan atau HPP',html)
+  self.assertNotIn('Simpan profil',html);self.assertIn('Mengisi acuan ini tidak membukukan transaksi',html)
  def test_replay_requires_immutable_target_profile_and_never_writes(self):
   class Conn:
    def execute(self,sql,args):self.sql=sql;return self
@@ -68,6 +68,17 @@ class IntegratedProduct(unittest.TestCase):
   v=dict(jenis='jasa')
   with patch.object(p.persediaan_gate,'installed',return_value=False):p.load(object(),self.active,self.ident,0,v)
   self.assertEqual(p.validate(self.active,self.ident,0,v),(0,None))
+ def test_fresh_profile_cannot_accept_canonical_replay_shortcut(self):
+  class Conn:
+   def __init__(self):self.calls=[]
+   def execute(self,q,args):self.calls.append(q);return self
+   def fetchone(self):return (1,)
+  c=Conn()
+  with self.assertRaises(p.Conflict):p.save_profile(c,self.ident,0,('1300','5100',True))
+  self.assertEqual(len(c.calls),1);self.assertNotIn('simpan_profil',c.calls[0])
+ def test_autocommit_connection_is_rejected_before_any_writer(self):
+  class Conn:autocommit=True
+  with self.assertRaises(p.Invalid):p.ordinary(Conn(),self.active,self.ident,0,self.values(),lambda *a:self.fail('writer called'))
  def test_manufacturing_database_failure_handler_binds_exception(self):
   import ast,inspect
   t=ast.parse(inspect.getsource(manufaktur_web.save));handlers=[x for x in ast.walk(t) if isinstance(x,ast.ExceptHandler) and isinstance(x.type,ast.Tuple)]
