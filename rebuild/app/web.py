@@ -116,7 +116,7 @@ def _page(title, content, session):
         '@media(max-width:760px){.app{display:block}'
         '.topbar{padding:15px 20px}.badge{margin-left:0}main{padding:28px 18px 50px}.panel{padding:19px}.form-grid{display:block}h1{font-size:26px}}'
         +SIDEBAR_STYLE+'</style></head><body><a class="skip-link" href="#main-content">Lewati menu, ke halaman</a><div class="app"><aside class="sidebar" id="sidebar-host"><div class="brand">Lajur</div><nav id="main-navigation" aria-label="Navigasi utama"><span class="nav-title">Pembukuan</span>'
-        +('<a href="/jurnal-umum">Jurnal Umum</a>' if os.environ.get('LAJUR_JURNAL_MANUAL_ENABLED')=='1' else '<a href="/draf">Draf Jurnal</a>')+sales_nav+expense_nav+ledger_nav+contact_nav+product_nav+inventory_nav+tax_nav+report_nav+'</nav></aside><dialog class="navigation-dialog" id="navigation-dialog" aria-modal="true" aria-labelledby="navigation-title"><header class="drawer-header"><h2 id="navigation-title">Menu Lajur</h2><button type="button" id="menu-close">Tutup menu</button></header><div class="drawer-navigation" id="drawer-navigation"></div></dialog><div class="workspace"><header class="topbar"><button type="button" class="menu-toggle" id="menu-toggle" aria-haspopup="dialog" aria-controls="navigation-dialog" aria-expanded="false" hidden><span aria-hidden="true">☰</span>Menu</button><span class="company">'+company_name+'</span>'+switch+
+        +('<a href="/jurnal-umum">Jurnal Umum</a><a href="/jurnal-manual">Jurnal Manual</a>' if os.environ.get('LAJUR_JURNAL_MANUAL_ENABLED')=='1' else '<a href="/draf">Draf Jurnal</a>')+sales_nav+expense_nav+ledger_nav+contact_nav+product_nav+inventory_nav+tax_nav+report_nav+'</nav></aside><dialog class="navigation-dialog" id="navigation-dialog" aria-modal="true" aria-labelledby="navigation-title"><header class="drawer-header"><h2 id="navigation-title">Menu Lajur</h2><button type="button" id="menu-close">Tutup menu</button></header><div class="drawer-navigation" id="drawer-navigation"></div></dialog><div class="workspace"><header class="topbar"><button type="button" class="menu-toggle" id="menu-toggle" aria-haspopup="dialog" aria-controls="navigation-dialog" aria-expanded="false" hidden><span aria-hidden="true">☰</span>Menu</button><span class="company">'+company_name+'</span>'+switch+
         '<a href="/keluar">Keluar</a><span class="badge">Data contoh</span></header>'+NAVIGATION_SCRIPT+'<main id="main-content" tabindex="-1"><h1>'+escape(title)+'</h1>'+content+'</main></div></div>'+TABLE_SCRIPT+'</body></html>',
         headers={'Cache-Control':'no-store','X-Content-Type-Options':'nosniff','Referrer-Policy':'same-origin'})
 
@@ -391,6 +391,8 @@ def logout(request: Request, csrf: str = Form(...)):
 @router.get('/draf', response_class=HTMLResponse)
 def drafts(request: Request):
     session = _session(request)
+    from .jurnal_umum_gate import configured as manual_enabled
+    if manual_enabled():return RedirectResponse('/jurnal-manual',status_code=303)
     def load():
         with _principal(session) as connection:
             accounts = connection.execute('SELECT kode,nama FROM lajur.rekening WHERE aktif ORDER BY kode LIMIT 200').fetchall()
@@ -451,6 +453,8 @@ def _posting_enabled():
 @router.get('/draf/{draft_id}', response_class=HTMLResponse)
 def draft_detail(request: Request, draft_id: UUID):
     session = _session(request)
+    from .jurnal_umum_gate import configured as manual_enabled
+    if manual_enabled():return RedirectResponse('/jurnal-manual/draf/'+str(draft_id),status_code=303)
     with _principal(session) as connection:
         row = connection.execute('SELECT keterangan,baris,revisi FROM lajur.draf WHERE id=%s AND diarsipkan_pada IS NULL', (draft_id,)).fetchone()
         posted = None
@@ -475,26 +479,48 @@ def draft_detail(request: Request, draft_id: UUID):
 
 @router.post('/draf/{draft_id}/posting')
 def post_draft(request: Request, draft_id: UUID, revision: int = Form(...),
-               posting_date: date = Form(...), request_key: UUID = Form(...), company: UUID = Form(...), csrf: str = Form(...)):
+               posting_date: str = Form(...), request_key: UUID = Form(...), company: UUID = Form(...), csrf: str = Form(...)):
     if not _posting_enabled(): raise HTTPException(404, 'Tidak tersedia.')
     session = _session(request)
     _csrf(request, session, csrf)
     _check_company(session, company)
     if revision < 1: raise HTTPException(422, 'Revisi tidak valid.')
+    from .isian_tanggal import parse as parse_posting_date
+    from .jurnal_umum_gate import configured as manual_enabled
+    original_date=posting_date
+    def show_error(message,code):
+        if not manual_enabled():raise HTTPException(code,message)
+        from . import jurnal_umum as manual,jurnal_umum_tampilan as manual_view
+        from .persediaan_forms import response_page
+        with _principal(session,read_snapshot=True) as c:row=manual.legacy(c,draft_id)
+        if not row:raise HTTPException(404,'Jurnal tidak tersedia di perusahaan ini.')
+        if row.get('manual_root'):return RedirectResponse('/jurnal-manual/'+str(row['manual_root']),status_code=303)
+        if revision!=row['revisi']:message='Draf telah berubah. Buka ulang detail sebelum memposting.'
+        return response_page('Detail Jurnal Manual',manual_view.legacy_detail(row,csrf=csrf,company=str(company),posting_enabled=True,error=message,posting_date=original_date,request_key=request_key,revision=revision),session,status_code=code,request=request)
+    try: posting_date=parse_posting_date(posting_date)
+    except ValueError:return show_error('Isi Tanggal Transaksi dengan format tanggal-bulan-tahun.',422)
     try:
         with _principal(session) as connection:
             result = connection.execute('SELECT lajur.posting_draf(%s,%s,%s,%s)',
                                         (draft_id,revision,posting_date,request_key)).fetchone()
             if result != (draft_id,): raise ValueError('Posting unavailable')
     except psycopg.Error:
-        raise HTTPException(409, 'Posting tidak berhasil. Periksa draf dan periode, lalu coba kembali.') from None
-    return RedirectResponse('/jurnal/'+str(draft_id),status_code=303)
+        return show_error('Posting belum berhasil dipastikan. Periksa status jurnal dan tanggal/periode sebelum mencoba lagi. Identitas permintaan tetap sama.',409)
+    target=('/jurnal-manual/draf/' if manual_enabled() else '/jurnal/')+str(draft_id)
+    return RedirectResponse(target,status_code=303)
 
 
 @router.get('/jurnal/{journal_id}', response_class=HTMLResponse)
 def journal_detail(request: Request, journal_id: UUID):
     if not _posting_enabled(): raise HTTPException(404, 'Tidak tersedia.')
     session = _session(request)
+    from .jurnal_umum_gate import configured as manual_enabled
+    if manual_enabled():
+        from . import jurnal_umum as manual,jurnal_umum_tampilan as manual_view
+        from .persediaan_forms import response_page
+        with _principal(session,read_snapshot=True) as c:row=manual.canonical(c,journal_id)
+        if not row:raise HTTPException(404,'Jurnal tidak tersedia di perusahaan ini.')
+        return response_page('Detail Jurnal',manual_view.legacy_detail(row,csrf='',company=str(session[1]),posting_enabled=False),session,request=request)
     with _principal(session) as connection:
         row = connection.execute('SELECT tanggal,keterangan FROM lajur.jurnal WHERE id=%s', (journal_id,)).fetchone()
         lines = connection.execute('SELECT akun,debit,kredit FROM lajur.baris_jurnal WHERE jurnal_id=%s ORDER BY urutan', (journal_id,)).fetchall() if row else []

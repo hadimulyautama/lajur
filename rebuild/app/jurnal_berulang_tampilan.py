@@ -60,7 +60,7 @@ const update=()=>{if(!out)return;end.disabled=unlimited.checked;end.required=!un
 f.addEventListener('input',update);f.addEventListener('change',update);update();
 })();</script>"""
 def listing(rows,states,page):
-    out=STYLE+'<section class="panel"><div class="journal-actions"><a href="'+BASE+'/baru">Tambah Transaksi Berulang</a><a href="/jurnal-umum">Jurnal Umum</a></div><p>Jadwal jurnal bulanan. Hapus jadwal menghentikan kejadian berikutnya dan mempertahankan jurnal yang sudah tercatat.</p><div class="table-wrap"><table class="journal-table"><caption>Transaksi Berulang</caption><thead><tr><th>Nomor</th><th>Referensi</th><th>Ulang setiap</th><th>Transaksi berikutnya</th><th>Tanggal selesai</th><th>Total per kejadian</th><th>Status</th></tr></thead><tbody>'
+    out=STYLE+'<section class="panel"><div class="journal-actions"><a href="'+BASE+'/baru">Tambah Transaksi Berulang</a><a href="/jurnal-manual">Jurnal Manual</a></div><p>Jadwal jurnal bulanan. Hapus jadwal menghentikan kejadian berikutnya dan mempertahankan jurnal yang sudah tercatat.</p><div class="table-wrap"><table class="journal-table"><caption>Transaksi Berulang</caption><thead><tr><th>Nomor</th><th>Referensi</th><th>Ulang setiap</th><th>Transaksi berikutnya</th><th>Tanggal selesai</th><th>Total per kejadian</th><th>Status</th></tr></thead><tbody>'
     for r in rows[:50]:
         state=states[r['akar_id']]
         out+='<tr><td><a href="'+BASE+'/'+str(r['akar_id'])+'">'+e(r['nomor'])+'</a></td><td>'+e(r['referensi'] or '—')+'</td><td>'+str(r['interval_bulan'])+' bulan</td><td>'+e(tanggal_tampil(state['berikutnya']) if state['berikutnya'] else 'Tidak ada')+'</td><td>'+e(tanggal_tampil(r['selesai']) if r['selesai'] else 'Tanpa akhir')+'</td><td class="number">'+money(sum(b['debit'] for b in r['baris']))+'</td><td>'+e(LABEL[state['status']])+'</td></tr>'
@@ -84,7 +84,7 @@ def detail(row,state,history,attempts,page=1,*,actor='',company=''):
     out+='<p><strong>Total per kejadian: '+money(sum(r['debit'] for r in row['baris']))+'</strong></p>'
     out+=lines(row['baris'])+'</section><section class="panel"><h2>Riwayat pelaksanaan</h2><p>Mengubah atau menghapus jurnal hasil tidak menjalankan ulang kejadiannya dan tidak mengubah template.</p><ol>'
     for a in attempts[:50]:
-        out+='<li>'+e(tanggal_tampil(a['tanggal']))+' · Kejadian '+str(a['ordinal'])+' · '+('Berhasil — <a href="/jurnal-umum/'+str(a['jurnal_akar_id'])+'">Buka jurnal</a>' if a['jenis']=='berhasil' else 'Gagal — '+e(REASON[a['alasan']]))+'</li>'
+        out+='<li>'+e(tanggal_tampil(a['tanggal']))+' · Kejadian '+str(a['ordinal'])+' · '+('Berhasil — <a href="/jurnal-manual/'+str(a['jurnal_akar_id'])+'">Buka jurnal</a>' if a['jenis']=='berhasil' else 'Gagal — '+e(REASON[a['alasan']]))+'</li>'
     if not attempts:out+='<li>Belum ada pelaksanaan.</li>'
     out+='</ol><nav aria-label="Halaman pelaksanaan">'
     if page>1:out+='<a href="'+BASE+'/'+root+'?page='+str(page-1)+'">Sebelumnya</a> '

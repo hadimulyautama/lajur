@@ -43,8 +43,10 @@ NAVIGATION_SCRIPT=r'''<script>(()=>{
  if(!nav)return;
  let path=location.pathname;
  if(path.startsWith('/biaya-terutang')||path==='/kas-bank/biaya')path='/biaya';
- if(path.startsWith('/jurnal/'))path='/buku-besar';
  const links=[...nav.querySelectorAll('a[href]')];
+ const hasManual=links.some(a=>a.getAttribute('href')==='/jurnal-manual');
+ if(path.startsWith('/jurnal/'))path=hasManual?'/jurnal-umum':'/buku-besar';
+ if(hasManual&&(path.startsWith('/jurnal-umum/')||path==='/draf'||path.startsWith('/draf/')))path='/jurnal-manual';
  const active=links.filter(a=>path===a.getAttribute('href')||path.startsWith(a.getAttribute('href')+'/'))
   .sort((a,b)=>b.getAttribute('href').length-a.getAttribute('href').length)[0];
  if(active)active.setAttribute('aria-current','page');

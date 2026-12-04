@@ -1,5 +1,11 @@
 # CI penuh tertunda — Lajur
 
+## Pemisahan daftar Jurnal Umum dan Jurnal Manual — 4 Desember 2026, kandidat lokal
+
+Baseline aktif #48 `35c6072f1e53e990c0d994f436be73dfefa516b6`, schema0036; targeted #48 47315128386 lulus81tes. Kandidat pemisahan halaman mempunyai manifest aplikasi `e863811a0cb09ceb56cd61cc08fa16e068a4bbb37317a9ec2389ed007f92bc7f` (120berkas).92unit terarah/9berkas lulus; oracle independen673jurnal pada dua tenant cocok dengan canonical, serta review UX sumber lulus. QA browser independen13kasus pada desktop/HP/tanpaJavaScript lulus. Exact head dan run promosi dicatat pada checkpoint rilis; jangan menganggap hasil ini sebagai CI penuh atau rilis Beta.
+
+**Full CI NOT RUN.** Workflow penuh428957709 tetap disabled_manually; targeted430403605 aktif. Tidak ada migrasi/writer baru, perubahan requiredchecks atau pengecualian permanen. Rilis menunggu targeted exact serta gerbang Beta resmi. Risiko/rollback/batas di [kontrak dan QA](JURNAL-DAFTAR49-QA.md). Paragraf lama berikut adalah histori dan utang cakupan penuh tetap tercatat.
+
 ## PR46 revisi Hapus Acuan —4Desember2026, HOLD lokal
 
 Exact aplikasi2418ef35f7d709f0d9d194051e45a31677a0f0e7,110berkas/digest61b821c2a341ad20b3847f7768aa727ef74d37ee40d125172fcf2d2df4d06b5e.64unit terarah dan22kasus owner browser1366/390/NoJS lulus pada PostgreSQL18.7 sintetis/schema0034; oracle stok/jurnal, replay, Batal, legacy/tenant dan pemulihan arsip34 cocok. Tidak ada review independen baru.55varian independen lama terikatc565; CI47182116385 hanya berlaku untukhead250, bukan revisi2418.

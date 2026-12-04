@@ -12,7 +12,7 @@ STYLE="""<style>
 .journal-line legend{font-weight:700;padding:0 6px}.journal-fields{display:grid;grid-template-columns:minmax(160px,1.2fr) minmax(180px,1.5fr) repeat(2,minmax(130px,1fr));gap:12px;align-items:end}.journal-fields>*{min-width:0}
 .journal-fields input{width:100%}.journal-form .journal-impact{padding:18px;border:1px solid #aac3b0;background:#f1f7f2;border-radius:12px;margin:18px 0}
 .journal-actions{display:flex;gap:14px;align-items:center;flex-wrap:wrap}.journal-form .secondary{background:#edf3ee;color:#23503d;border:1px solid #92aa9a}.journal-error{padding:14px;background:#fff0ed;border-left:4px solid #a32e23}
-.journal-summary{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:16px}.journal-summary>*{min-width:0;overflow-wrap:anywhere}.journal-table{min-width:650px}.journal-table .number{white-space:nowrap;text-align:right;font-variant-numeric:tabular-nums}
+.journal-summary{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:16px}.journal-summary>*{min-width:0;overflow-wrap:anywhere}.journal-table{min-width:650px}.journal-list td{vertical-align:top}.journal-list td:nth-child(2){min-width:170px;max-width:480px;overflow-wrap:anywhere}.journal-status{display:block;width:fit-content;margin-top:6px;padding:2px 8px;border:1px solid #c2d4c8;border-radius:20px;background:#f1f7f2;font-size:.85rem;color:#264f3b}.journal-table .number{white-space:nowrap;text-align:right;font-variant-numeric:tabular-nums}
 @media(max-width:900px){.journal-fields{grid-template-columns:repeat(2,minmax(0,1fr))}}
 @media(max-width:580px){.journal-fields,.journal-summary{grid-template-columns:minmax(0,1fr)}.journal-line{padding:12px}.journal-actions>button{width:100%}}
 </style>"""
@@ -23,7 +23,7 @@ const saveLabel=save.textContent,transport=document.createElement('p'),check=doc
 transport.hidden=true;transport.dataset.journalTransportCheck='1';check.textContent='Periksa hasil Simpan';
 const actionURL=new URL(f.action,location.origin),parts=actionURL.pathname.split('/'),kind=parts.at(-1),root=parts.at(-2),base=parts.slice(0,-2).join('/'),actor=f.dataset.journalActor||'',company=f.elements.company.value;
 const uuid=v=>/^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/.test(v||'');
-const ownPending=()=>{try{const p=JSON.parse(sessionStorage.getItem(pendingKey)||'null');return p&&p.base===base&&p.company===company&&p.actor===actor&&uuid(p.key)&&uuid(p.root)&&['buat','ubah'].includes(p.kind)&&(kind==='buat'&&p.kind==='buat'||p.kind===kind&&p.root===root)?p:null;}catch{return null;}};
+const ownPending=()=>{try{const p=JSON.parse(sessionStorage.getItem(pendingKey)||'null');return p&&(p.base===base||base==='/jurnal-manual'&&p.base==='/jurnal-umum')&&p.company===company&&p.actor===actor&&uuid(p.key)&&uuid(p.root)&&['buat','ubah'].includes(p.kind)&&(kind==='buat'&&p.kind==='buat'||p.kind===kind&&p.root===root)?p:null;}catch{return null;}};
 const displayPending=p=>{check.href=base+'/status/'+encodeURIComponent(p?.key||f.elements.permintaan.value);transport.hidden=false;};
 transport.append(check,document.createTextNode(' — Jika respons terputus, periksa hasil sebelum mencoba lagi. Identitas permintaan tetap sama agar tidak ganda.'));save.parentElement.after(transport);
 const restorePending=()=>{const p=ownPending();if(p){displayPending(p);if(kind==='buat'&&p.kind==='buat'){f.action=base+'/'+p.root+'/buat';f.elements.permintaan.value=p.key;}}if(f.dataset.sent){displayPending(p);delete f.dataset.sent;save.disabled=false;save.textContent=saveLabel;}};
@@ -55,7 +55,7 @@ def recovery(root,values,kind,error=''):
     return body+'<button>Periksa hasil Simpan</button></form><p>Pemeriksaan tidak membatalkan permintaan yang sudah dikirim. Tidak ada pengiriman ulang otomatis.</p></section>'
 
 def editor(root,values,accounts,*,kind='buat',error='',uncertain=False,before=None):
-    title={'buat':'Tambah Jurnal Umum','ubah':'Ubah Jurnal Umum','hapus':'Hapus Jurnal Umum'}[kind]
+    title={'buat':'Tambah Jurnal Manual','ubah':'Ubah Jurnal Manual','hapus':'Hapus Jurnal Manual'}[kind]
     head=STYLE+isian_tanggal.STYLE+'<section class="panel"><h2>'+title+'</h2>'
     if error:head+='<div class="journal-error" role="alert" tabindex="-1">'+e(error)+'</div>'
     if uncertain:return recovery(root,values,kind,error)
@@ -78,20 +78,58 @@ def editor(root,values,accounts,*,kind='buat',error='',uncertain=False,before=No
         body+='</tbody></table></div></details>'
     body+='<section class="journal-impact"><h3>Dampak sebelum Simpan</h3><p data-journal-total aria-live="polite">Debit dan kredit harus seimbang. Seluruh baris dibukukan sekaligus setelah Simpan berhasil.</p><noscript><p>Keseimbangan diperiksa saat Simpan; jika tidak valid, isian tetap dan tidak ada jurnal sebagian.</p></noscript></section><div class="journal-actions"><button name="aksi" value="simpan" data-journal-save>Simpan'+(' Perubahan' if kind=='ubah' else '')+'</button><a href="'+(BASE+'/'+str(root) if kind=='ubah' else BASE)+'">Batal</a></div></form></section>'
     return head+body+isian_tanggal.SCRIPT+CLIENT
-def listing(rows,page):
+LIST_HEAD='<thead><tr><th scope="col">Nomor</th><th scope="col">Referensi</th><th scope="col">Tanggal</th><th scope="col">Jumlah</th></tr></thead>'
+def list_actions():
     from .jurnal_berulang_gate import configured as recurring_enabled
-    body=STYLE+'<section class="panel"><div class="journal-actions"><a href="'+BASE+'/baru">Tambah Jurnal</a><a href="/draf">Draf lama</a></div><p>Jurnal manual yang dibuat di halaman ini. Jurnal otomatis tetap dapat dibuka melalui Buku Besar dan dokumen asal.</p><div class="table-wrap"><table class="journal-table"><caption>Jurnal Umum</caption><thead><tr><th>Nomor</th><th>Referensi</th><th>Tanggal</th><th>Jumlah</th><th>Status</th></tr></thead><tbody>'
-    if recurring_enabled():body=body.replace('<a href="/draf">Draf lama</a>','<a href="/jurnal-umum/berulang">Transaksi Berulang</a><a href="/draf">Draf lama</a>')
+    body='<div class="journal-actions"><a href="'+BASE+'/baru">Tambah Jurnal</a><a href="/jurnal-umum">Jurnal Umum</a>'
+    if recurring_enabled():body+='<a href="/jurnal-umum/berulang">Transaksi Berulang</a>'
+    return body+'</div>'
+def listing(rows,page,*,loading=False,general=False):
+    listing_base='/jurnal-umum' if general else BASE
+    note='Seluruh jurnal yang sudah dibukukan, termasuk jurnal manual, transaksi modul dan pembalik. Ubah/Hapus dilakukan dari transaksi asal.' if general else 'Jurnal yang diinput sendiri serta draf lama yang belum diposting. Draf tidak mengubah saldo.'
+    body=STYLE+'<section class="panel">'+('' if general else list_actions())+'<p>'+note+' Jumlah adalah total debit jurnal, bukan nominal faktur atau saldo bersih.</p><div class="table-wrap"><table class="journal-table journal-list"><caption>'+('Jurnal Umum' if general else 'Jurnal Manual')+'</caption>'+LIST_HEAD+'<tbody>'
     for r in rows[:50]:
-        body+='<tr><td><a href="'+BASE+'/'+str(r['akar_id'])+'">'+e(r['nomor'])+'</a></td><td>'+e(r['referensi'] or '—')+'</td><td>'+e(tanggal_tampil(r['tanggal']))+'</td><td class="number">'+money(sum(l['debit'] for l in r['baris']))+'</td><td>'+{'buat':'Tercatat','ubah':'Diubah','hapus':'Dihapus'}[r['aksi']]+'</td></tr>'
-    if not rows:body+='<tr><td colspan="5">Belum ada jurnal manual.</td></tr>'
+        legacy=r.get('jenis')=='lama';draft=r['aksi']=='draf'
+        path=('/jurnal/'+str(r['id'])) if general else BASE+('/draf/' if legacy else '/')+str(r['akar_id'])
+        label=r['nomor'] or ('Belum bernomor' if draft else 'Tanpa nomor jurnal')
+        status={'buat':'Tercatat','ubah':'Diubah','hapus':'Dihapus','draf':'Draf','balik':'Pembalik'}[r['aksi']]
+        total=domain.display_total(r['baris'])
+        body+='<tr><td><a href="'+path+'">'+e(label)+'</a><span class="journal-status">'+status+'</span></td><td>'+e(r['referensi'] or '—')+'</td><td>'+e(tanggal_tampil(r['tanggal']) if r['tanggal'] else 'Belum ditentukan')+'</td><td class="number">'+(money(total) if total is not None else 'Periksa isian')+'</td></tr>'
+    if not rows:body+='<tr><td colspan="4">'+('Memuat jurnal…' if loading else 'Belum ada jurnal.')+'</td></tr>'
     body+='</tbody></table></div><nav aria-label="Halaman jurnal">'
-    if page>1:body+='<a href="'+BASE+'?page='+str(page-1)+'">Sebelumnya</a> '
-    if len(rows)>50:body+='<a href="'+BASE+'?page='+str(page+1)+'">Berikutnya</a>'
+    if page>1:body+='<a href="'+listing_base+'?page='+str(page-1)+'">Sebelumnya</a> '
+    if len(rows)>50:body+='<a href="'+listing_base+'?page='+str(page+1)+'">Berikutnya</a>'
     return body+'</nav></section>'
+
+def legacy_detail(row,*,csrf,company,posting_enabled,error="",posting_date="",request_key=None,revision=None):
+    posted=bool(row['jurnal_id']);total=domain.display_total(row['baris'])
+    body=STYLE+isian_tanggal.STYLE+'<section class="panel"><h2>'+('Jurnal pembalik' if row.get('pembalik') else 'Jurnal tercatat' if posted else 'Draf jurnal')+'</h2><a href="'+('/jurnal-umum' if posted else BASE)+'">Kembali ke '+('Jurnal Umum' if posted else 'Jurnal Manual')+'</a><dl class="journal-summary"><div><dt>Nomor</dt><dd>'+e(row.get('nomor') or ('Tanpa nomor jurnal' if posted else 'Belum bernomor'))+'</dd></div><div><dt>Referensi</dt><dd>'+e(row['referensi'] or '—')+'</dd></div><div><dt>Tanggal</dt><dd>'+e(tanggal_tampil(row['tanggal']) if row['tanggal'] else 'Belum ditentukan')+'</dd></div></dl>'
+    if error:body+='<div class="journal-error" role="alert" tabindex="-1">'+e(error)+'</div>'
+    body+='<div class="table-wrap"><table class="journal-table"><thead><tr><th>Akun</th><th>Debit</th><th>Kredit</th></tr></thead><tbody>'
+    for line in row['baris']:
+        if not isinstance(line,dict):continue
+        body+='<tr><td>'+e(line.get('akun','—'))+'</td>'
+        for name in ('debit','kredit'):
+            value=line.get(name);body+='<td class="number">'+(money(value) if type(value) is int and 0<=value<=100000000000000 else 'Periksa isian')+'</td>'
+        body+='</tr>'
+    body+='</tbody></table></div>'
+    if posted:
+        if row.get('sumber'):body+='<p>Dokumen asal: <a href="'+e(row['sumber'][1])+'">'+e(row['sumber'][0])+'</a>.</p>'
+        body+='<p>Jurnal ini sudah dibukukan. Ubah/Hapus dilakukan pada transaksi asal, termasuk Jurnal Manual. Daftar Jurnal Umum tidak mengubah pembukuan.</p>'
+    else:
+        body+='<p>Belum diposting; draf ini tidak mengubah saldo. Nomor dan tanggal tidak pernah disimpan pada draf lama.</p>'
+        problem=domain.legacy_problem(row['baris'])
+        if problem:body+='<p role="status">'+e(problem)+'</p>'
+        if posting_enabled and not problem and (revision is None or revision==row['revisi']):
+            from uuid import uuid4
+            body+='<form method="post" action="/draf/'+str(row['id'])+'/posting">'+hidden('csrf',csrf)+hidden('company',company)+hidden('revision',row['revisi'] if revision is None else revision)+hidden('request_key',request_key or uuid4())+isian_tanggal.field('posting_date','Tanggal Transaksi',posting_date,prefix='legacy',help_id='legacy-post-note')+'<p id="legacy-post-note">Posting akan membukukan '+money(total)+'. Debit dan kredit serta periode diperiksa sebelum disimpan.</p><button>Posting Jurnal</button></form>'
+        else:body+='<p>Posting belum tersedia. Periksa isian dan ketersediaan periode sebelum membukukan jurnal.</p>'
+        body+='<p>Ubah/Hapus draf lama belum tersedia di halaman ini.</p>'
+    return body+'</section>'+isian_tanggal.SCRIPT
+
 def detail(row,history,reason='',*,actor='',company=''):
     root=str(row['akar_id'])
-    body=STYLE+'<section class="panel"><h2>'+e(row['nomor'])+'</h2><div class="journal-actions"><a href="'+BASE+'">Kembali ke Jurnal Umum</a>'
+    body=STYLE+'<section class="panel"><h2>'+e(row['nomor'])+'</h2><div class="journal-actions"><a href="'+BASE+'">Kembali ke Jurnal Manual</a>'
     if row['aksi']!='hapus' and not reason:body+='<a href="'+BASE+'/'+root+'/ubah">Ubah</a><a href="'+BASE+'/'+root+'/hapus">Hapus</a>'
     body+='</div>'
     if reason:body+='<p>'+e(reason)+' Ubah dan Hapus tidak tersedia.</p>'
@@ -111,4 +149,4 @@ def clear_pending(root,*,base,actor,company):
     import json
     if not actor or not company:return ''
     expected=dict(root=str(root),base=base,actor=str(actor),company=str(company))
-    return '<script>(()=>{try{const k="lajur.journal.pending.v1",p=JSON.parse(sessionStorage.getItem(k)||"null"),e='+json.dumps(expected)+';if(p&&Object.keys(e).every(n=>p[n]===e[n]))sessionStorage.removeItem(k);}catch{}})();</script>'
+    return '<script>(()=>{try{const k="lajur.journal.pending.v1",p=JSON.parse(sessionStorage.getItem(k)||"null"),e='+json.dumps(expected)+';if(p&&Object.keys(e).every(n=>p[n]===e[n]||(n==="base"&&e.base==="/jurnal-manual"&&p.base==="/jurnal-umum")))sessionStorage.removeItem(k);}catch{}})();</script>'
