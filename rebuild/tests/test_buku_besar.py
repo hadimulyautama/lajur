@@ -30,6 +30,10 @@ class Contract(unittest.TestCase):
    html=v.filters(dict(awal='31-02-2026',akhir='04-12-2026',per_page=''),None,uuid4(),dict(awal='Tanggal salah'))
    self.assertIn('name="per_page" value="20"',html);self.assertIn('31-02-2026',html);self.assertNotIn('name="per_page" value=""',html)
   finally:pg._current.reset(token)
+ def test_filter_preserves_independent_transaction_size(self):
+  selected=d.select(dict(per_page='20',baris_per_page='10'),TODAY)
+  html=v.filters(dict(awal='01-12-2026',akhir='04-12-2026'),selected,uuid4())
+  self.assertIn('name="per_page" value="20"',html);self.assertIn('name="baris_per_page" value="10"',html)
  def test_default_period_and_compact(self):
   s=d.select({},TODAY);self.assertEqual((s.period.start,s.period.end,s.mode),(date(2026,12,1),TODAY,'compact'))
  def test_sizes_and_independent_line_window(self):

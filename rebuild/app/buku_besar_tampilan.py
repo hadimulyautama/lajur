@@ -36,7 +36,7 @@ def filters(values,selected,company,errors=None):
     errors=errors or {};mode=selected.mode if selected else values.get('mode','compact');mode=mode if mode in ('compact','expanded') else 'compact'
     body=STYLE+isian_tanggal.STYLE+'<section class="panel ledger-filter" aria-label="Filter Buku Besar">'
     if errors:body+='<div class="ledger-error" role="alert" tabindex="-1" id="ledger-filter-error">'+e(next(iter(errors.values())))+'</div>'
-    body+='<form method="get" action="'+BASE+'" data-ledger-filter><input type="hidden" name="company" value="'+e(company)+'"><input type="hidden" name="per_page" value="'+str(selected.page_size if selected else (values.get('per_page') or domain.preferred_size()))+'"><div class="form-grid">'
+    body+='<form method="get" action="'+BASE+'" data-ledger-filter><input type="hidden" name="company" value="'+e(company)+'"><input type="hidden" name="per_page" value="'+str(selected.page_size if selected else (values.get('per_page') or domain.preferred_size()))+'"><input type="hidden" name="baris_per_page" value="'+str(selected.line_size if selected else (values.get('baris_per_page') or domain.preferred_size()))+'"><div class="form-grid">'
     for key,label in [('awal','Tanggal awal'),('akhir','Tanggal akhir')]:body+=isian_tanggal.field(key,label,values.get(key,''),prefix='ledger',help_id='ledger-date-help',error=errors.get(key))
     body+='<div class="wide"><label for="ledger-account">Akun</label><input id="ledger-account" name="akun" value="'+e(values.get('akun',''))+'" list="ledger-accounts" maxlength="100" autocomplete="off" placeholder="Semua akun" data-ledger-account aria-describedby="ledger-account-help"'+(' aria-invalid="true"' if 'akun' in errors else '')+'><small class="ledger-note" id="ledger-account-help">Kosongkan untuk semua akun. Cari nama atau pilih kode akun; akun nonaktif tetap dapat dilaporkan.</small><span class="ledger-note" data-ledger-account-state role="status"></span></div></div>'
     body+='<label class="ledger-zero"><input type="checkbox" name="kosong" value="1"'+(' checked' if values.get('kosong')=='1' else '')+'>Tampilkan juga akun tanpa saldo dan aktivitas</label><p class="ledger-note" id="ledger-date-help">DD-MM-YYYY. Kedua tanggal termasuk periode laporan.</p><div class="ledger-switch"><button class="ledger-submit" name="mode" value="'+mode+'">Tampilkan</button>'
@@ -112,25 +112,26 @@ def result(selected,company,report=None,details=None,account_options=()):
 
 CLIENT=r'''<script>(()=>{
  const report=[...document.querySelectorAll('[data-ledger-report]')].find(e=>e.getBoundingClientRect().width),form=document.querySelector('[data-ledger-filter]');if(!report||!form)return;
- const company=report.dataset.company,start=report.dataset.start,end=report.dataset.end,requests=new Map(),base=new URL(location.href),narrow=matchMedia('(max-width:760px)');let epoch=0,autoBusy=false,lineActive=false,scrolled=false,leaving=false;const autoQueue=[],lineStates=new Set();
+ const company=report.dataset.company,start=report.dataset.start,end=report.dataset.end,requests=new Map(),base=new URL(location.href),narrow=matchMedia('(max-width:760px)');let epoch=0,autoBusy=false,lineActive=false,scrolled=false,leaving=false;const autoQueue=[],lineStates=new Set(),lineSizes=new Map();
  const abortAll=()=>{leaving=true;epoch++;requests.forEach(r=>r.controller.abort());requests.clear();autoQueue.length=0;};
  form.addEventListener('submit',abortAll);addEventListener('pagehide',abortAll);
  function url(account,page,lineSize){const u=new URL('/buku-besar/rincian',location.origin);Object.entries({company,awal:start,akhir:end,akun:account,baris:String(page),filter_akun:base.searchParams.get('akun')||'',mode:base.searchParams.get('mode')||'compact',halaman:base.searchParams.get('halaman')||'1',per_page:String(report.dataset.pageSize),baris_per_page:String(lineSize||report.dataset.lineSize)}).forEach(([k,v])=>u.searchParams.set(k,v));return u;}
  const realRows=panel=>[...(panel.querySelector('tbody')?.children||[])].filter(row=>row.matches('[data-ledger-journal]'));
  const rowKey=row=>row.dataset.ledgerJournal+':'+row.dataset.ledgerOrdinal;
  function nextLink(pager){return [...pager.querySelectorAll('[data-ledger-page]')].find(x=>Number(x.dataset.page)>Number(pager.closest('[data-ledger-detail]').dataset.page));}
- async function load(container,page,focus=false,lineSize=null,append=false){
+ async function load(container,page,focus=false,lineSize=null,append=false,setPreference=false){
   if(leaving)return;
-  const account=container.dataset.account,previous=requests.get(account);previous?.controller.abort();
+  const account=container.dataset.account,previous=requests.get(account),requestedSize=lineSize||lineSizes.get(account)||Number(report.dataset.lineSize),focusedBefore=document.activeElement,sizeFocused=focusedBefore?.matches('[data-ledger-size]')&&container.contains(focusedBefore);previous?.controller.abort();
   const controller=new AbortController(),token={},generation=epoch;let timedOut=false;const timer=setTimeout(()=>{timedOut=true;controller.abort();},15000);requests.set(account,{controller,token});
   const prior=container.querySelector('[data-ledger-detail]');container.setAttribute('aria-busy','true');let state=container.querySelector('[data-ledger-load-state]');
   if(!state){state=document.createElement('p');state.dataset.ledgerLoadState='';state.setAttribute('role','status');container.append(state);}state.textContent='Memuat transaksi…';
-  const oldButton=container.querySelector('.ledger-line-more'),keepFocus=oldButton===document.activeElement;if(oldButton)oldButton.disabled=true;
+  const oldButton=container.querySelector('.ledger-line-more'),keepFocus=oldButton===document.activeElement;if(oldButton){oldButton.setAttribute('aria-disabled','true');if(!keepFocus)oldButton.disabled=true;}
   try{
-   const response=await fetch(url(account,page,lineSize),{credentials:'same-origin',cache:'no-store',headers:{Accept:'text/html'},signal:controller.signal});const html=await response.text();
+   const response=await fetch(url(account,page,requestedSize),{credentials:'same-origin',cache:'no-store',headers:{Accept:'text/html'},signal:controller.signal});const html=await response.text();
    if(generation!==epoch||requests.get(account)?.token!==token||!container.isConnected||container.closest('[hidden]'))return;
    if(!response.ok)throw Error('load');const parsed=new DOMParser().parseFromString(html,'text/html'),panel=parsed.querySelector('[data-ledger-detail]');
    if(!panel||panel.dataset.company!==company||panel.dataset.account!==account||panel.dataset.start!==start||panel.dataset.end!==end||panel.dataset.page!==String(page)||panel.dataset.mode!==(base.searchParams.get('mode')||'compact')||panel.dataset.filterAccount!==(base.searchParams.get('akun')||''))throw Error('context');
+   const restoreSize=sizeFocused&&document.activeElement===focusedBefore,restoreButton=keepFocus&&document.activeElement===oldButton;
    if(append){
     if(!prior||page!==Number(prior.dataset.page)+1||panel.dataset.lineSize!==prior.dataset.lineSize||panel.dataset.fingerprint!==prior.dataset.fingerprint)throw Error('changed');
     const records=realRows(panel),known=new Set(realRows(prior).map(rowKey));if(records.length>Number(panel.dataset.lineSize)||records.some(row=>known.has(rowKey(row))))throw Error('changed');
@@ -141,15 +142,20 @@ CLIENT=r'''<script>(()=>{
     const range=prior.querySelector('[data-ledger-range]'),freshRange=panel.querySelector('[data-ledger-range]');range.dataset.last=freshRange.dataset.last;range.textContent='Transaksi '+range.dataset.first+'–'+range.dataset.last+' dari '+range.dataset.total+'. Satu baris mengikuti baris jurnal asal.';
     state.remove();
    }else{container.replaceChildren(document.importNode(panel,true));}
+   const remembered=Number(panel.dataset.lineSize);lineSizes.set(account,remembered);if(setPreference){report.dataset.lineSize=String(remembered);
+   const field=form.querySelector('[name=baris_per_page]');if(field)field.value=String(remembered);base.searchParams.set('baris_per_page',String(remembered));history.replaceState(null,'',base);
+   for(const footer of report.querySelectorAll('[data-list-key=halaman]')){const input=footer.querySelector('[name=baris_per_page]');if(input)input.value=String(remembered);for(const link of footer.querySelectorAll('nav a')){const u=new URL(link.href);u.searchParams.set('baris_per_page',String(remembered));link.href=u;}}}
    initLines();document.dispatchEvent(new Event('lajur:tables-updated'));
-   if(focus)container.querySelector('h3')?.focus({preventScroll:true});else if(keepFocus){const button=container.querySelector('.ledger-line-more');if(button&&!button.disabled)button.focus({preventScroll:true});}
+   if(restoreSize){container.querySelector('[data-ledger-size]')?.focus({preventScroll:true});}
+   else if(focus)container.querySelector('h3')?.focus({preventScroll:true});
+   else if(restoreButton){const button=container.querySelector('.ledger-line-more'),target=button&&!button.disabled?button:container.querySelector('[data-ledger-range]');if(target){target.tabIndex=-1;target.focus({preventScroll:true});}}
   }catch(error){
    if((error.name==='AbortError'&&!timedOut)||generation!==epoch||requests.get(account)?.token!==token||!container.isConnected||container.closest('[hidden]'))return;
-   state.className='ledger-error';state.setAttribute('role','alert');state.textContent=append?'Baris berikutnya belum dapat dimuat. Baris yang sudah tampil tetap ada.':'Rincian belum dapat dimuat. Filter dan saldo laporan tidak diubah.';
+   const changed=error.message==='changed';state.className='ledger-error';state.setAttribute('role','alert');state.textContent=changed?'Pembukuan akun berubah. Muat ulang rincian dari awal agar saldo dan transaksi berasal dari pembacaan yang sama.':append?'Baris berikutnya belum dapat dimuat. Baris yang sudah tampil tetap ada.':'Rincian belum dapat dimuat. Filter dan saldo laporan tidak diubah.';
    if(prior){const select=prior.querySelector('[data-ledger-size]');if(select)select.value=prior.dataset.lineSize;}
-   const retry=document.createElement('button');retry.type='button';retry.textContent='Coba lagi';retry.addEventListener('click',()=>{retry.remove();load(container,page,true,lineSize,append);});state.append(document.createElement('br'),retry);
+   const retry=document.createElement('button');retry.type='button';retry.textContent=changed?'Muat ulang dari awal':'Coba lagi';retry.addEventListener('click',()=>{retry.remove();load(container,changed?1:page,true,requestedSize,changed?false:append,setPreference);});state.append(document.createElement('br'),retry);
    for(const item of lineStates)if(container.contains(item.pager))item.blocked=true;
-  }finally{clearTimeout(timer);if(requests.get(account)?.token===token){requests.delete(account);container.removeAttribute('aria-busy');if(oldButton?.isConnected)oldButton.disabled=false;}}
+  }finally{clearTimeout(timer);if(requests.get(account)?.token===token){requests.delete(account);container.removeAttribute('aria-busy');if(oldButton?.isConnected){oldButton.disabled=false;oldButton.removeAttribute('aria-disabled');}}}
  }
  report.addEventListener('click',event=>{
   if(event.button!==0||event.ctrlKey||event.metaKey||event.shiftKey||event.altKey)return;
@@ -169,8 +175,8 @@ CLIENT=r'''<script>(()=>{
  function pumpLines(){if(leaving||!narrow.matches||!scrolled||lineActive)return;for(const item of lineStates)if(item.pager.isConnected&&item.near&&!item.blocked&&nextLink(item.pager)){more(item);return;}}
  function initLines(){for(const pager of report.querySelectorAll('[data-ledger-line-pager]:not([data-ledger-line-ready])')){pager.dataset.ledgerLineReady='1';const button=document.createElement('button');button.type='button';button.className='ledger-line-more';button.textContent=nextLink(pager)?'Muat lagi':'Semua transaksi sudah ditampilkan';button.disabled=!nextLink(pager);const state={pager,near:false,blocked:false};button.addEventListener('click',()=>{state.blocked=false;more(state);});pager.append(button);lineStates.add(state);lineObserver?.observe(pager);}}
  document.addEventListener('scroll',event=>{if((event.target.scrollTop||scrollY)>4){scrolled=true;pumpLines();}},{capture:true,passive:true});
- report.addEventListener('change',event=>{if(event.target.matches('[data-ledger-size]')){const c=event.target.closest('[data-ledger-container]');if(c)load(c,1,false,Number(event.target.value));}});
- report.addEventListener('submit',event=>{if(event.target.matches('[data-ledger-size-form]')){const c=event.target.closest('[data-ledger-container]');if(c){event.preventDefault();load(c,1,true,Number(event.target.querySelector('[data-ledger-size]').value));}}});
+ report.addEventListener('change',event=>{if(event.target.matches('[data-ledger-size]')){const c=event.target.closest('[data-ledger-container]');if(c)load(c,1,false,Number(event.target.value),false,true);}});
+ report.addEventListener('submit',event=>{if(event.target.matches('[data-ledger-size-form]')){const c=event.target.closest('[data-ledger-container]');if(c){event.preventDefault();load(c,1,true,Number(event.target.querySelector('[data-ledger-size]').value),false,true);}}});
  initAuto();initLines();document.addEventListener('lajur:tables-updated',()=>{initAuto();initLines();});
  const accountInput=form.querySelector('[data-ledger-account]'),state=form.querySelector('[data-ledger-account-state]');let searchTimer,searchController,searchToken=0;
  accountInput?.addEventListener('input',()=>{clearTimeout(searchTimer);searchController?.abort();const token=++searchToken;searchTimer=setTimeout(async()=>{

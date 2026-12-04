@@ -992,3 +992,17 @@ Delta sebelum freeze:15unit modul dan6kasus browser recovery PASS, review indepe
 Baseline Beta47 exact0564077f59f12bf4941c4af4259134601a77ba99/0035 SUCCESS. Kandidat cabang fitur/transaksi-berulang-des4, checkpoint awal6eeaae49ede21c1e6a7825a299db9588d36cfaeb ditambah delta review UI/pemulihan. SHAexact final dari receipt/PR, jangan anggap checkpoint lama final.
 FullCI **TIDAK DIJALANKAN / menunggu perintah eksplisit per-run**. Lokal targeted checkpoint79PASS dan delta2case pesan; exact akhir belum dipublikasikan saat catatan ini. PostgreSQL/browser/restore terarah terpisah di TRANSAKSI-BERULANG36-QA.md, bukan fullsuitepass.
 Gerbang: SHAexact+targetedcheck, scopeBeta, reader36FLAGS0/drain35, backup/restoreverified, installer36, aktivasiUI/RUNNER, runtimeSHA/health/HTTPS. Tidak bypasscheck/proteksi. Rollbackminimal reader36FLAGS0 tanpa downgrade schema/hapus histori.
+
+
+## Rekonsiliasi rilis49–52 — 4 Desember 2026
+
+CI penuh tetap **TIDAK DIJALANKAN**; hanya dapat dimulai atas perintah eksplisit untuk run tersebut. Workflow penuh428957709 terverifikasi nonaktif, workflow terarah430403605 aktif. Tidak ada skip-check atau bypass required check.
+
+| Irisan | Commit aplikasi / PR | Bukti terarah | Cakupan penuh yang tetap tertunda / gerbang |
+|---|---|---|---|
+| Pemisahan General/Manual | `8aa704a7d7d39ac69c611b7e62b3dc178bb4ae66`, PR49 | 92 unit,13 browser, oracle canonical sintetis | Suite penuh belum dijalankan; batas hosted/NoJS sesuai receipt rilis. Sudah tayang sebelum50. |
+| Nomor sumber | `832be199a352835dc63b875f8852be5bd5b9b6bf`, PR50 | 53 unit,19 QA independen, SQL/RLS; source runtime dan smoke setelah login cocok | WebKit/perangkat fisik tidak diuji ulang. Nomor canonical/event terpisah belum termasuk. Sudah tayang sebelum51. |
+| Pagination server dan HP | `1d1162b4a1b088684270dfe1cdb2901d72f6ef08`, PR51 | Run47350558695 SUCCESS attempt1,475 unit/46berkas;90 QA independen; readback data tetap; smoke authenticated Beta | Suite penuh, WebKit dan perangkat fisik belum diuji. Manual fixture31 entri. Runtime exact dengan **123 berkas aplikasi**, schema0036 tetap; rilis51 SUCCESS. |
+| Buku Besar Compact/Expanded | Kandidat awal `8c62a818e631f5a2fed0d5280d60afe800d9e6f7` plus delta UX pada cabang `fitur/buku-besar-compact-expanded-des4`; final head akan dipin padaPR52/receipt | 61 pemeriksaan canonical PostgreSQL A/B dan10 SELECT CTE,16 kelompok browser, regresi terarah89 pada pin awal; delta UX menambah kontrak ledger menjadi15 | Final CI terarah dan QA delta harus cocok head akhir. Tidak ada migrasi/writer baru. WebKit/fisik/hosted belum. Aktivasi flag dan smoke exact melalui Railway resmi sebelum disebut tayang. |
+
+Oracle SQL CTE akun berulang adalah bukti algoritme, bukan histori canonical nyata. Screenshot INVALID-DATE-CORRECTION adalah bukti kegagalan preflight yang sudah diperbaiki, bukan gambar form akhir. Label statistik lama `same_date_multiple_journals` diklarifikasi karena tidak mengukur klaim tersebut; tidak dipakai assertion. Nomor source yang tersimpan tetap dipisahkan dari nomor jurnal/peristiwa menyeluruh yang dikerjakan berikutnya.
