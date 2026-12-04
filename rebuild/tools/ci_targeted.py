@@ -10,6 +10,7 @@ import subprocess
 import sys
 
 RULES=(
+    (('rebuild/app/jurnal_umum*.py','rebuild/migrations/*jurnal_manual.sql','rebuild/tools/migrasi_jurnal_manual.py','rebuild/tests/test_jurnal_umum.py'),('test_jurnal_umum.py','test_sidebar.py','test_shell_stream.py')),
     (('rebuild/app/laba_rugi*.py','rebuild/app/isian_tanggal.py','rebuild/tests/test_isian_tanggal.py','rebuild/tests/test_laba_rugi.py','rebuild/qa/laba_rugi/*'),('test_laba_rugi.py','test_isian_tanggal.py','test_shell_stream.py')),
     (('rebuild/app/sumber_biaya.py',),('test_konversi*.py','test_penjualan_barang*.py')),
     (('rebuild/app/penjualan_barang*.py','rebuild/migrations/*faktur_barang.sql','rebuild/tools/migrasi_faktur_barang.py','rebuild/tests/test_penjualan_barang*.py'),('test_penjualan_barang*.py','test_faktur*.py','test_konversi*.py','test_dasar_biaya.py','test_pembelian*.py','test_saldo_awal.py','test_transfer.py','test_shell_stream.py')),
