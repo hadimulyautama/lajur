@@ -154,8 +154,7 @@ def editor(request,active,ident,revision,key,values,known=None,error='',q='',*,s
     disabled='' if known is not None else ' disabled'
     alert=f'<p role="alert">{txt(error)}</p>' if error else ''
     tax_paused=not ppn_enabled() and any(x.get('mode_ppn','tanpa')!='tanpa' or x.get('versi_ppn') for x in rows)
-    return (f'<p><a href="{URL}">Kembali ke Penjualan</a></p>'
-            +(copy_invoice.notice(source,source_number) if source else copy_invoice.actions(ident,draft=True) if revision else '')
+    return ((copy_invoice.notice(source,source_number) if source else copy_invoice.actions(ident,draft=True) if revision else '')
             +'<p>Hanya untuk jasa yang sudah diberikan. Tidak ada perubahan stok.</p>'+alert
             + ('<p>Untuk item berpajak, pilih versi PPN Jual yang efektif pada tanggal transaksi.</p>' if ppn_enabled() else '')
             +'<style>.invoice-item{min-width:0;border:1px solid #bfcec2;border-radius:12px;margin:16px 0;padding:12px}.invoice-item legend{font-weight:700}</style>'
@@ -172,7 +171,7 @@ def editor(request,active,ident,revision,key,values,known=None,error='',q='',*,s
             +''.join(_item_markup(i,v,services,len(rows),versions) for i,v in enumerate(rows,1))
             +('<p><button name="aksi" value="tambah" formnovalidate>Tambah jasa</button></p>' if len(rows)<40 else '')
             +'<p><button name="aksi" value="simpan"'+(' disabled' if tax_paused else '')+'>Simpan draf</button></p></fieldset></form>'
-            +(f'<p><a class="invoice-cancel" href="{URL}/{source}">Batal</a></p>' if source else '')
+            +(f'<p><a class="invoice-cancel" href="{URL}/{source}">Batal</a></p>' if source else f'<p><a class="invoice-cancel" href="{URL}">Batal</a></p>')
             +(f'<p><a href="{URL}/{ident}/posting">Periksa dan posting draf tersimpan</a></p>' if known and revision else ''))
 
 
@@ -239,7 +238,7 @@ def duplicate(request: Request, ident: UUID):
         with web._principal(active,read_snapshot=True) as conn:
             source=faktur_jasa.execute(conn,faktur_jasa.DETAIL,(ident,)).fetchone()
             if source is None or faktur_hapus.receipt(conn,ident):
-                return f'<p role="alert">Faktur sumber tidak tersedia di perusahaan aktif.</p><a href="{URL}">Kembali ke Penjualan</a>'
+                return f'<p role="alert">Faktur sumber tidak tersedia di perusahaan aktif.</p>'
             values=copy_invoice.values(source,biaya_terutang.hari_ini())
             options=choices(conn,values)
             source_number=faktur_koreksi.label(conn,source)
@@ -283,7 +282,7 @@ def piutang(request: Request, sampai: str='', page: int=1):
         return ('<section class="panel"><h2>Ringkasan umur piutang</h2><ul>'+b+'</ul></section>'+table(rows)+
              navigate(URL+'/piutang',page,len(rows)>list_size(),{'sampai':day.isoformat()})+
              '<section class="panel"><h2>'+('Seluruh GL pada akun piutang yang pernah dipakai faktur jasa/barang' if combined else 'Rekonsiliasi terhadap jurnal Faktur Jasa')+'</h2><ul>'+c+'</ul>'+history_controls(list_window(checks,'kontrol_page'),'kontrol_page','Akun kontrol per halaman')+'</section>')
-    controls=(f'<a href="{URL}">Kembali ke Penjualan</a><form method="get" action="{URL}/piutang">'
+    controls=(f'<form method="get" action="{URL}/piutang">'
               +input_('sampai','Sampai tanggal',day.isoformat(),'date')+'<button>Terapkan</button></form>')
     return web._stream_page('Umur Piutang Pelanggan',active,request,load,table(),fixed=controls)
 
@@ -344,7 +343,7 @@ def posted_html(conn,request,active,row,key,values=None,problem=''):
                 removal_plan=plan(conn,ident);removal_reason=removal_plan['reason'];removal=not removal_reason
             else:removal_reason='Hapus faktur sedang dijeda.'
         actions=copy_invoice.actions(ident,correction=bool(meta and not meta['reason']),reason=meta['reason'] if meta else '',removal=removal,removal_reason=removal_reason)
-    return (f'<p><a href="{URL}">Kembali ke Penjualan</a></p><section class="panel invoice-summary"><h2>{txt(no)}</h2>'
+    return (f'<section class="panel invoice-summary"><h2>{txt(no)}</h2>'
             f'<p><strong>{state}</strong></p>'+version_panel+actions+
             f'<p>{txt(name)} · {tanggal_tampil(day)} · Jatuh tempo {tanggal_tampil(due)}</p>'
             f'<p>Total versi {kas_bank.rupiah(total)}'+(' · <strong>Sisa '+kas_bank.rupiah(balance)+'</strong>' if not historical and not removed else '')+'</p>'+tax_panel+

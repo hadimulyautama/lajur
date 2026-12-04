@@ -73,7 +73,7 @@ def listing(request:Request,page:int=1,status:str='tercatat'):
     columns=('Nomor / tanggal','Hasil utama / formula','Gudang / metode','Nilai hasil','Status')
     scaffold='<div class="inventory stock-report"><section class="panel">'+table('Riwayat Konversi Produk',columns,'')+'</section></div>'
     filters='<form method="get" action="'+BASE+'"><label>Status<select name="status">'+''.join('<option value="'+k+'"'+(' selected' if status==k else '')+'>'+label+'</option>' for k,label in allowed.items())+'</select></label><button>Terapkan</button></form>'
-    fixed=view.header()+'<div class="inventory conversion"><div class="actions"><a class="action" href="'+BASE+'/baru">Tambah Konversi</a><a href="'+SETTINGS+'">Pengaturan Metode Biaya</a></div><p class="limits">'+view.LIMITS+'</p>'+filters+'</div>'
+    fixed=view.header()+'<div class="inventory conversion"><div class="actions"><a class="action" href="'+BASE+'/baru">Tambah Konversi</a></div><p class="limits">'+view.LIMITS+'</p>'+filters+'</div>'
     def load():
         from . import konversi_koreksi_gate
         with web._principal(active,read_snapshot=True) as conn:

@@ -1,4 +1,5 @@
 """Warehouse and inventory profiles: explicit master saves, no ledger events."""
+from .navigasi_halaman import halaman
 from .list_paging import size as list_size,offset as list_offset,page as paging_number,history_sql,history_controls,window as list_window
 from .list_paging import sql as list_sql,controls as list_controls
 from uuid import UUID,uuid4
@@ -11,11 +12,9 @@ from .tampilan_tanggal import waktu_tampil
 
 router=APIRouter()
 STYLES='''<style>
-.inventory{min-width:0}.inventory a{display:inline-flex;align-items:center;min-height:44px;min-width:44px}.inventory .actions,.inventory-tabs{display:flex;gap:12px;align-items:center;flex-wrap:wrap;margin:16px 0}
-.inventory-tabs a,.inventory .actions a,.inventory td a{display:inline-flex;align-items:center;min-height:44px;min-width:44px;padding:8px 8px}
+.inventory{min-width:0}.inventory a{display:inline-flex;align-items:center;min-height:44px;min-width:44px}.inventory .actions{display:flex;gap:12px;align-items:center;flex-wrap:wrap;margin:16px 0}
+.inventory .actions a,.inventory td a{display:inline-flex;align-items:center;min-height:44px;min-width:44px;padding:8px 8px}
 .inventory .actions a.action{padding:10px 16px}.inventory .audit-date{white-space:nowrap}
-.inventory-tabs a{padding:10px 16px;border:1px solid #b2c6b8;border-radius:9px;background:#fff;text-decoration:none}
-.inventory-tabs a[aria-current=page]{background:#e3efe6;border-color:#367552;color:#173e2c;font-weight:750}
 .inventory .note{color:#455d50;font-size:14px}.inventory .notice{padding:14px 18px;border-left:4px solid #64826e;background:#edf3ee;margin:16px 0}
 .inventory .form-panel{max-width:760px}.inventory .form-grid{grid-template-columns:repeat(2,minmax(0,1fr))}
 .inventory .form-grid>*{min-width:0}.inventory input,.inventory select{font-size:16px}
@@ -23,7 +22,7 @@ STYLES='''<style>
 .inventory .flag{display:inline-block;white-space:nowrap;border-radius:6px;padding:3px 8px;background:#e4efe6;color:#264b34}
 .inventory .archived{background:#f0eeeb;color:#574c40}.inventory .warning{background:#fff0d9;color:#62400d}
 .inventory .error{padding:16px;border-left:4px solid #a32e23;background:#fff0ed;color:#792317}
-.inventory .actions a:focus-visible,.inventory-tabs a:focus-visible,.inventory td a:focus-visible,.inventory .error:focus-visible{outline:3px solid #28754e;outline-offset:3px}
+.inventory .actions a:focus-visible,.inventory td a:focus-visible,.inventory .error:focus-visible{outline:3px solid #28754e;outline-offset:3px}
 .inventory .master-list table{min-width:560px}.inventory .master-list th:first-child{min-width:180px}.inventory .master-list th:nth-child(2){min-width:230px}.inventory .master-list th:last-child{min-width:110px}
 .inventory caption{text-align:left;font-weight:750;font-size:17px;padding-bottom:12px}.inventory details summary{cursor:pointer;min-height:44px;padding:10px 0}
 @media(max-width:580px){.inventory .form-grid{grid-template-columns:minmax(0,1fr)}.inventory .form-panel{padding:18px}.inventory .actions button{width:100%}}
@@ -51,12 +50,10 @@ def session_for(request):
 
 
 def header(tab,owner=None):
-    tabs=''.join('<a href="/persediaan/'+slug+'"'+(' aria-current="page"' if slug==tab else '')+'>'+label+'</a>'
-                 for slug,label in (('gudang','Gudang'),('barang','Barang Persediaan'),('saldo-awal','Saldo Awal'),('transfer','Transfer Gudang'),('kartu-stok','Kartu Stok')))
+    tabs=halaman('Halaman Persediaan',[(slug,'/persediaan/'+slug,label) for slug,label in (('gudang','Gudang'),('barang','Barang Persediaan'),('saldo-awal','Saldo Awal'),('transfer','Transfer Gudang'),('kartu-stok','Kartu Stok')) if slug!='gudang' or tab=='gudang'],tab)
     owner_text=text(owner) if owner else 'sesuai perusahaan aktif yang tercantum di atas'
     return (STYLES+'<div class="inventory"><p class="owner">Pemilik persediaan: <strong>'+owner_text+'</strong></p>'
-            '<div class="inventory-tabs" role="navigation" aria-label="Bagian persediaan">'+tabs+'</div>'
-            '<p><a href="/pembelian/tagihan/baru">Catat pembelian barang</a></p><p class="notice">Persediaan hanya untuk barang milik perusahaan aktif. Lokasi fisik tidak menentukan kepemilikan; barang pelanggan jasa giling tidak termasuk.</p></div>')
+            +tabs+'<p><a href="/pembelian/tagihan/baru">Catat pembelian barang</a></p><p class="notice">Persediaan hanya untuk barang milik perusahaan aktif. Lokasi fisik tidak menentukan kepemilikan; barang pelanggan jasa giling tidak termasuk.</p></div>')
 
 
 def badge(active):return '<span class="flag'+('' if active else ' archived')+'">'+('Aktif' if active else 'Diarsipkan')+'</span>'
@@ -176,7 +173,7 @@ def editor(tab,session,csrf,ident,revision,values,goods=(),accounts=(),*,loading
             +'<p><button>Cari barang</button></p></form><p class="note">Cari barang sebelum mengisi pemetaan akun. Pencarian tidak menyimpan formulir.</p>'
             +navigate('/persediaan/barang/baru',page,len(goods)>100,{'q':q})+'</section>')
     return ('<div class="inventory">'+picker+'<section class="panel form-panel">'+error_html+'<p class="note">'+help_text+'</p>'
-        +('' if is_warehouse else '<p><a href="/produk" target="_blank" rel="noopener">Cari SKU atau kelola barang di Produk dan Satuan (tab baru)</a></p><p class="note">Saran akun menampilkan sebagian kode. Kode akun sah di luar saran tetap dapat diketik; cari kode melalui Daftar Akun.</p><p><a href="/akun" target="_blank" rel="noopener">Cari kode akun (tab baru)</a></p>')
+        +('' if is_warehouse else '<p>Cari SKU atau kelola barang melalui menu Produk dan Satuan.</p><p class="note">Saran akun menampilkan sebagian kode. Kode akun sah di luar saran tetap dapat diketik; cari kode melalui Daftar Akun.</p>')
         +'<form method="post" action="'+url+'">'+web._hidden(csrf)+web._company_hidden(session)
         +f'<input type="hidden" name="revisi" value="{revision}"><fieldset'+(' disabled' if loading else '')+' style="border:0;padding:0;min-width:0"><div class="form-grid">'+fields+'</div>'
         +'</fieldset><div class="actions"><button'+(' disabled' if loading or uncertain else '')+'>'+('Simpan gudang' if is_warehouse else 'Simpan profil')+'</button><a href="/persediaan/'+tab+'">Batal</a></div></form>'+('' if is_warehouse else ACCOUNT_SCRIPT)+audit_html+'</section></div>')

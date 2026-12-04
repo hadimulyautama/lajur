@@ -29,7 +29,7 @@ def actions(ident=None, *, draft=False, historical=False):
     help_ = '<p class="muted">Duplikat menyalin versi tersimpan; perubahan layar yang belum disimpan tidak ikut disalin.</p>' if ident and draft else ''
     if ident and not draft:
         help_='<p class="muted">Duplikat membuka formulir biaya baru; tidak mengubah transaksi ini.</p>'
-    return STYLES+'<div class="biaya-doc-actions"><a href="/biaya">Kembali ke Biaya</a>'+clone+'</div>'+help_
+    return STYLES+'<div class="biaya-doc-actions">'+clone+'</div>'+help_
 
 
 def notice(row=None, ident=None, *, meta=None):

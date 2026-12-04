@@ -481,7 +481,7 @@ def draft_detail(request: Request, draft_id: UUID):
                   '<button>Posting jurnal</button></form>')
     else:
         action = '<p>Belum diposting. Posting belum tersedia.</p>'
-    return _page('Draf jurnal', '<p>'+escape(row[0])+'</p><ul>'+lines+'</ul><p>Revisi '+str(row[2])+'</p>'+action+'<p><a href="/draf">Kembali</a></p>', session)
+    return _page('Draf jurnal', '<p>'+escape(row[0])+'</p><ul>'+lines+'</ul><p>Revisi '+str(row[2])+'</p>'+action+'', session)
 
 
 @router.post('/draf/{draft_id}/posting')
@@ -533,7 +533,7 @@ def journal_detail(request: Request, journal_id: UUID):
         lines = connection.execute('SELECT akun,debit,kredit FROM lajur.baris_jurnal WHERE jurnal_id=%s ORDER BY urutan', (journal_id,)).fetchall() if row else []
     if row is None: raise HTTPException(404, 'Jurnal tidak tersedia.')
     result = ''.join('<li>'+escape(account)+': debit '+str(debit)+' sen, kredit '+str(credit)+' sen</li>' for account,debit,credit in lines)
-    return _page('Jurnal terposting', '<style>.journal-description{min-inline-size:0;max-inline-size:100%;white-space:normal;overflow-wrap:anywhere}</style><p class="journal-description">'+escape(tanggal_tampil(row[0]))+' · '+escape(row[1])+'</p><ul>'+result+'</ul><p><a href="/buku-besar">Lihat buku besar</a></p>', session)
+    return _page('Jurnal terposting', '<style>.journal-description{min-inline-size:0;max-inline-size:100%;white-space:normal;overflow-wrap:anywhere}</style><p class="journal-description">'+escape(tanggal_tampil(row[0]))+' · '+escape(row[1])+'</p><ul>'+result+'</ul>', session)
 
 
 @router.get('/buku-besar', response_class=HTMLResponse)

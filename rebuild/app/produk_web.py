@@ -133,7 +133,7 @@ def product_filters(q, jenis, status):
                +select('status','Status',STATUS,status)
                +'</div><p><button>Terapkan filter</button></p></form>')
     return (STYLES+'<div class="catalog"><div class="actions"><a class="action" href="/produk/baru">Tambah produk</a>'
-            '<a href="/produk/satuan">Kelola satuan</a>'+('<a href="/manufaktur">Produk manufaktur</a>' if manufaktur_available() else '')+'</div><section class="panel">'+filters+'</section></div>')
+            '<a href="/produk/satuan">Kelola satuan</a></div><section class="panel">'+filters+'</section></div>')
 
 
 def listing(q,jenis,status,page,records=None):
@@ -262,7 +262,7 @@ def editor(session,csrf,ident,revision,values,units=(),accounts=(),*,loading=Fal
                        +f'<input type="hidden" name="revisi" value="{revision}"><input type="hidden" name="aktif" value="{int(not archive)}">'
                        +'<button class="secondary" type="submit"'+(' disabled' if loading else '')+'>'
                        +('Arsipkan produk' if archive else 'Aktifkan kembali')+'</button></form></section>')
-    return (STYLES+'<div class="catalog"><p><a href="/produk">Kembali ke produk</a></p>'+error_html
+    return (STYLES+'<div class="catalog">'+error_html
             +f'<form class="forms" method="post" action="{text(action)}">'+web._hidden(csrf)+web._company_hidden(session)
             +f'<input type="hidden" name="revisi" value="{revision}"><fieldset class="fields"'
             +(' disabled' if loading else '')+'><legend class="sr">Rincian produk</legend>'
@@ -321,7 +321,7 @@ def satuan(request: Request, q: str='', page: int=1):
     if len(q)>80 or not 1<=page<=100000:
         raise HTTPException(422,'Filter satuan tidak valid.')
     csrf = request.cookies.get('lajur_csrf','')
-    fixed = (STYLES+'<div class="catalog"><p><a href="/produk">Kembali ke produk</a></p>'
+    fixed = (STYLES+'<div class="catalog">'
              +unit_form(session,csrf,{})+'<section class="panel"><form method="get" action="/produk/satuan">'
              +field('q','Cari nama atau kode satuan',{'q':q},'type="search" maxlength="80"')
              +'<p><button>Cari satuan</button></p></form></section></div>')
@@ -376,7 +376,7 @@ def detail(request: Request, ident: UUID):
         with web._principal(session,read_snapshot=True) as conn:
             stored = stored_product(conn,ident)
             if stored is None:
-                return '<section class="panel"><p>Produk tidak tersedia di perusahaan ini.</p><a href="/produk">Daftar produk</a></section>'
+                return '<section class="panel"><p>Produk tidak tersedia di perusahaan ini.</p></section>'
             if manufaktur_available() and conn.execute("SELECT to_regclass('lajur.produk_manufaktur') IS NOT NULL").fetchone()==(True,) and conn.execute('SELECT EXISTS(SELECT FROM lajur.produk_manufaktur WHERE produk_id=%s)',(ident,)).fetchone()==(True,):
                 return '<section class="panel"><p>Produk ini mempunyai formula manufaktur.</p><a class="action" href="/manufaktur/'+str(ident)+'">Buka produk manufaktur</a></section>'
             revision,values = stored

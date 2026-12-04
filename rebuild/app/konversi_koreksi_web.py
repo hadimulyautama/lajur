@@ -62,7 +62,7 @@ def status(request:Request,key:UUID):
     with web._principal(active,read_snapshot=True) as conn:
         available(conn);row=domain.receipt(conn,key,active[0])
     if row:return RedirectResponse(BASE+'/'+str(row[1] or row[0]),status_code=303)
-    return response_page('Hasil Ubah/Hapus Konversi',forms.header()+'<section class="panel"><h2>Hasil belum tercatat</h2><p>Pertahankan isian dan identitas permintaan yang sama sebelum mencoba lagi.</p><a href="'+BASE+'">Buka riwayat Konversi</a></section>',active,request=request)
+    return response_page('Hasil Ubah/Hapus Konversi',forms.header()+'<section class="panel"><h2>Hasil belum tercatat</h2><p>Pertahankan isian dan identitas permintaan yang sama sebelum mencoba lagi.</p></section>',active,request=request)
 
 @router.post(BASE+'/aksi/{ident}/simpan/pratinjau')
 def preview(request:Request,ident:UUID,data=Depends(original.browser_form)):

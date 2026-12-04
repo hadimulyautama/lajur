@@ -352,3 +352,9 @@ Status:kandidatbelumtayang; angkaSQL, browserdesktop/HP, NoJS, isolasi, kegagala
 ### Penomoran jurnal/peristiwa0037 (kandidat53)
 
 Setiap jurnal posted memakai identitas Lajur tersimpan, terpisah dari nomor dokumen asal. Pembayaran, penerimaan dan setiap pembalik memiliki nomor sendiri; General tetap empat kolom, detail/Buku Besar/riwayat menunjukkan identitas yang tepat. GET tidak mengalokasikan. Sumber yang tak dapat dibuktikan ditandai LAMA dengan jujur; bukan nomor sumber Kledo yang direkonstruksi. Kontrak dan batas rilis: [PENOMORAN-JURNAL37.md](PENOMORAN-JURNAL37.md). Tidak mengubah baseline fitur/alur Kledo atau menu sidebar.
+
+### Navigasi halaman/sidebar — perbaikan54
+
+Baseline saat pekerjaan ini dimulai sudah live#53 `f81553c`, termasuk pagination, Buku Besar Compact/Expanded dan nomor jurnal0037. Catatan kandidat sebelumnya tetap merupakan histori, bukan status live sekarang.
+
+Aturan Wahid: navigasi umum yang mengulang sidebar dihapus. Perpindahan halaman dalam modul memakai label Halaman…, tautan bergaris bawah dan panah; halaman aktif berupa teks, bukan tab semu. Pembelian→Tagihan dan Persediaan→Gudang diperhitungkan sebagai alias. CRUD, Batal, detail/versi/audit, sumber biaya, tautan laporan terfilter, pagination dan pemulihan tetap. Audit per modul dan batasnya: [NAVIGASI-HALAMAN54.md](NAVIGASI-HALAMAN54.md). Status rilis final mengikuti receipt; tidak mengubah pemetaan data/alur bisnis Kledo atau mesin posting.

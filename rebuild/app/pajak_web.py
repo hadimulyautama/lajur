@@ -206,7 +206,7 @@ def version_editor(session, csrf, ident, version_id, revision, values, *, accoun
               '<p class="hint">Gunakan akun liabilitas untuk penjualan atau aset untuk pembelian. Cantumkan sumber resmi '
               'dan pasalnya untuk perlakuan yang sudah ditetapkan.</p></fieldset></section>'
               '<div class="action-row"><button type="submit"' + disabled + '>Simpan versi</button>'
-              '<a href="/pajak">Kembali ke katalog</a></div></form></div>')
+              '<a href="/pajak">Batal</a></div></form></div>')
 
 
 @router.get('/pajak/baru')
@@ -265,7 +265,7 @@ def detail(request: Request, ident: UUID, page: int = 1):
         raise HTTPException(422, 'Halaman tidak valid.')
     csrf = request.cookies.get('lajur_csrf', '')
     version_id = uuid4()
-    fixed = STYLES + '<p><a href="/pajak">Kembali ke katalog PPN</a></p>'
+    fixed = STYLES
 
     def load():
         with web._principal(session, read_snapshot=True) as conn:

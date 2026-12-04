@@ -1014,3 +1014,7 @@ Baseline52 `d98249509fadd103bf98f33f3a68b2af0086093d` sudah tayang, run473609453
 Kandidat53 mengalokasikan nomor jurnal/peristiwa tersimpan pada0037, dengan24 mapping sumber dan counter per perusahaan/mesin/tahun. Preflight terarah242 unit/23berkas lulus; head final dan run remote harus dipin setelah delta QA selesai. Full CI **TIDAK DIJALANKAN**; workflow penuh tetap nonaktif, tanpa skip/bypass. Review SQL/RLS/ACL dan akuntansi independen lulus terlingkup; transaksi sintetis/replay/koreksi/rollback/konkurensi, kasus tahun/periode serta UI/restore mempunyai receipt terpisah. WebKit/perangkat fisik/penulisan hosted belum diuji.
 
 Gerbang53: kandidat exact dan CI terarah, QA delta final, reader37 kompatibel36 dengan flag0, drain runner/readerlama, preflight target dan kapasitas, backup/restore terverifikasi, migrasi37 exact, aktivasi dan runtime/HTTPS readback. Nomor sumber, canonical dan saldo tidak boleh berubah karena migrasi. Belum disebut tayang sebelum semua fase rilis terbukti. Rollback minimum reader37 flag0/schema37; tidak downgrade data atau memakai binary52 lama.
+
+## Navigasi/sidebar54 —4Desember2026
+
+Baseline#53 f81553c, schema0037. Perubahan presentasi/navigation lintas modul; tidak ada SQL/writer/migrasi. CI penuh **NOT RUN** sesuai instruksi Wahid. Cakupan penuh tetap tertunda dan tidak disamakan dengan tes terarah. Tes terarah selector per berkas dan QA independen HP/desktop diperlukan untuk promosi; exact SHA/run, hasil dan status gerbang dicatat dalam receipt rilis54. Rollback kode#53 pada schema0037, tanpa downgrade database.

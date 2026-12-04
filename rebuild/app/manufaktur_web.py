@@ -79,7 +79,7 @@ def listing(q,status,page,records=None):
 def index(request:Request,q:str='',status:str='aktif',page:int=1):
     active=session_for(request)
     if len(q)>160 or status not in dict(catalog.STATUS) or not 1<=page<=100000:raise HTTPException(422,'Filter manufaktur tidak valid.')
-    fixed=('<div class="catalog"><div class="actions"><a class="action" href="/manufaktur/baru">Tambah produk manufaktur</a><a href="/produk">Semua produk</a></div>'
+    fixed=('<div class="catalog"><div class="actions"><a class="action" href="/manufaktur/baru">Tambah produk manufaktur</a></div>'
         '<p>Manufaktur standar berdiri sendiri. Master menyimpan bahan, hasil dan biaya rencana; belum menjalankan konversi stok.</p>'
         '<section class="panel"><form method="get" action="/manufaktur"><div class="form-grid">'+catalog.field('q','Cari nama atau SKU',dict(q=q),'maxlength="160" type="search"')
         +catalog.select('status','Status',catalog.STATUS,status)+'</div><p><button>Terapkan filter</button></p></form></section></div>')
@@ -139,7 +139,7 @@ def detail(request:Request,ident:UUID):
         with web._principal(active,read_snapshot=True) as conn:
             row=conn.execute('SELECT m.revisi,h.payload FROM lajur.produk_manufaktur m JOIN lajur.audit_produk_manufaktur h ON(h.perusahaan_id,h.produk_id,h.revisi)=(m.perusahaan_id,m.produk_id,m.revisi) WHERE m.produk_id=%s',(ident,)).fetchone()
             stored=catalog.stored_product(conn,ident)
-            if not row or not stored:return '<section class="panel"><p>Produk manufaktur tidak tersedia di perusahaan ini.</p><a href="/manufaktur">Daftar manufaktur</a></section>'
+            if not row or not stored:return '<section class="panel"><p>Produk manufaktur tidak tersedia di perusahaan ini.</p></section>'
             rev,values=stored;values.update(domain.formula_values(row[1]),permintaan=str(uuid4()),revisi_formula=str(row[0]))
             return editor(conn,active,csrf,ident,rev,values)+history(conn,ident)
     return web._stream_page('Detail produk manufaktur',active,request,load,editor(None,active,csrf,ident,1,shell_values,loading=True))
@@ -163,7 +163,7 @@ def version(request:Request,ident:UUID,version:int):
         body+='<section class="panel">'+catalog.table('Bahan / komponen',('Barang','Jumlah','Satuan'),''.join(material(r) for r in snap['bahan']))+'</section>'
         body+='<section class="panel">'+catalog.table('Hasil samping',('Barang','Jumlah rencana','Satuan'),''.join(material(r) for r in snap['hasil_samping']) or '<tr><td colspan="3">Tidak ada hasil samping.</td></tr>')+'</section>'
         body+='<section class="panel"><h2>Biaya produksi rencana</h2>'+''.join('<p>'+text(r['akun'])+' · '+text(r['nama'])+': '+text(rupiah(r['nilai']))+'</p>' for r in snap['biaya'])+'<p>Total biaya produksi rencana: '+text(rupiah(snap['total_biaya_produksi']))+'</p><p>Biaya bahan / HPP belum dihitung; master tidak mengubah persediaan atau jurnal.</p><p>'+text(snap['catatan'])+'</p></section>'
-        return catalog.STYLES+'<div class="catalog"><p><a href="/manufaktur/'+str(ident)+'">Detail dan ubah produk</a> · <a href="/manufaktur">Daftar manufaktur</a></p>'+body+'</div>'
+        return catalog.STYLES+'<div class="catalog"><p><a href="/manufaktur/'+str(ident)+'">Detail dan ubah produk</a></p>'+body+'</div>'
     return web._stream_page('Versi formula manufaktur',active,request,load,'<section class="panel"><h2>Formula tersimpan</h2><p>Memuat bahan, hasil dan biaya rencana…</p></section>')
 
 

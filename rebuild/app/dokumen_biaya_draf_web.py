@@ -195,8 +195,7 @@ def laporan(request: Request, sampai: str = '', page: int = 1):
         raise HTTPException(422,'Halaman laporan tidak valid.')
     columns = ('Penerima','Nomor','Item','Jatuh tempo','Akun utang','Nilai awal','Dibayar','Sisa')
     headers = ''.join(f'<th scope="col">{label}</th>' for label in columns)
-    fixed = ('<p><a href="/biaya">Kembali ke Biaya</a></p>'
-             '<p>Saldo utang dokumen multibaris pada tanggal yang dipilih. Belum mencakup dokumen biaya lama.</p>'
+    fixed = ('<p>Saldo utang dokumen multibaris pada tanggal yang dipilih. Belum mencakup dokumen biaya lama.</p>'
              f'<form method="get" action="{URL}/laporan"><label>Sampai tanggal'
              f'<input type="date" name="sampai" value="{day.isoformat()}"></label><button>Tampilkan</button></form>')
     def section(rows=None):
@@ -237,7 +236,7 @@ def buka(request: Request, ident: UUID, baru: str = ''):
                 return _posted_detail(conn,row,ident)
             else:
                 receipt=removal.receipt(conn,ident)
-                if receipt:return '<section class="panel">'+_removed_markup(ident,receipt)+'<a href="/biaya">Kembali ke Biaya</a></section>'
+                if receipt:return '<section class="panel">'+_removed_markup(ident,receipt)+'</section>'
                 values, revision = dict(nomor=row[0], tanggal=row[1].isoformat(), referensi=row[2], items=row[3]), row[4]
             choices = _choices(conn, values, '')
             delete_link=('<p><a href="'+URL+'/'+str(ident)+'/hapus">Hapus</a></p>' if row and removal.enabled() and removal.ready(conn) else '')
@@ -260,7 +259,7 @@ def duplikat_form(request: Request, ident: UUID):
         with web._principal(session,read_snapshot=True) as conn:
             row = _draft(conn,ident)
             if row is None:
-                return '<section class="panel" role="alert"><p>Dokumen sumber tidak tersedia di perusahaan aktif.</p><a href="/biaya">Kembali ke Biaya</a></section>'
+                return '<section class="panel" role="alert"><p>Dokumen sumber tidak tersedia di perusahaan aktif.</p></section>'
             values = duplikat.salin_isian(row,biaya_terutang.hari_ini())
             choices = _choices(conn,values,'')
             source_notice=_copy_notice(conn,ident,row)
@@ -561,7 +560,7 @@ def posting_confirm(request: Request, ident: UUID):
             if row[5] is not None:
                 return _posted_detail(conn,row,ident)
             if removal.receipt(conn,ident):
-                return '<section class="panel"><h2>Biaya sudah dihapus</h2><a href="/biaya">Kembali ke Biaya</a></section>'
+                return '<section class="panel"><h2>Biaya sudah dihapus</h2></section>'
             values = dict(nomor=row[0],tanggal=row[1].isoformat(),referensi=row[2],items=row[3])
             try:
                 result, labels = dokumen_biaya_preview.hitung(conn,values)

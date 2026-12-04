@@ -57,7 +57,7 @@ def confirmation(request,active,ident,key,data,note='',error=''):
     row=data['row'];meta=data['meta'];number=meta['number'] if meta else row[1]
     header=STYLE+'<section class="panel invoice-delete"><h2 tabindex="-1">Hapus '+base.txt(number)+'?</h2>'
     alert='<p role="alert" tabindex="-1" autofocus>'+base.txt(error)+'</p>' if error else ''
-    if data['removed']:return STYLE+'<section class="panel invoice-delete">'+removed_markup(ident,data['removed'])+'<p><a href="/penjualan">Kembali ke Penjualan</a></p></section>'
+    if data['removed']:return STYLE+'<section class="panel invoice-delete">'+removed_markup(ident,data['removed'])+'</section>'
     identity='<p>'+base.txt(row[3])+' · Versi '+str(meta['version'] if meta else 1)+' · '+tanggal_tampil(row[4])+'</p>'
     if data['reason']:
         link='<a href="/penjualan/'+str(meta['latest'])+'">Buka versi terbaru</a>' if meta and meta['successor'] else '<a href="/penjualan/'+str(ident)+'#riwayat-penerimaan">Buka faktur dan riwayat penerimaan</a>'
@@ -93,7 +93,7 @@ def deleted_list(request:Request,page:int=1):
               JOIN lajur.faktur_jasa r ON(r.perusahaan_id,r.id)=(h.perusahaan_id,h.akar_id) ORDER BY h.waktu DESC,h.id LIMIT 101 OFFSET %s"""),(list_offset(page),)).fetchall()
         fresh(request,active)
         return '<section class="panel"><ul>'+''.join('<li><a href="/penjualan/'+str(i)+'/hapus/riwayat">'+base.txt(no)+'</a> · '+base.txt(waktu_tampil(when))+' · '+base.txt(note or 'Tanpa catatan')+'</li>' for i,no,when,note in rows[:list_size()])+'</ul>'+('<p>Belum ada faktur yang dihapus.</p>' if not rows else '')+'</section>'+navigate('/penjualan/riwayat-dihapus',page,len(rows)>list_size(),{})
-    return web._stream_page('Riwayat faktur dihapus',active,request,load,'<p role="status">Memuat riwayat…</p>',fixed='<p><a href="/penjualan">Kembali ke Penjualan</a></p>')
+    return web._stream_page('Riwayat faktur dihapus',active,request,load,'<p role="status">Memuat riwayat…</p>',fixed='')
 
 
 @router.get('/penjualan/{ident}/hapus/riwayat')

@@ -1,4 +1,5 @@
 """Escaped goods invoice HTML; no client valuation or posting rules."""
+from .navigasi_halaman import halaman
 from decimal import Decimal
 from . import penjualan_barang as domain
 from .produk_web import text,field,select,table
@@ -14,8 +15,8 @@ LIMITS='Satu barang dari satu gudang, Bayar Nanti tanpa PPN. Barang diserahkan, 
 
 
 def header(tab='barang'):
-    links=[('jasa','/penjualan','Faktur Jasa'),('barang',BASE,'Faktur Barang'),('piutang','/penjualan/piutang','Umur Piutang'),('stok','/persediaan/kartu-stok','Kartu Stok')]
-    return STYLE+'<div class="inventory"><nav class="inventory-tabs" aria-label="Bagian penjualan">'+''.join('<a href="'+u+'"'+(' aria-current="page"' if k==tab else '')+'>'+label+'</a>' for k,u,label in links)+'</nav></div>'
+    links=[('barang',BASE,'Faktur Barang'),('piutang','/penjualan/piutang','Umur Piutang')]
+    return STYLE+'<div class="inventory">'+halaman('Halaman Penjualan',links,tab)+'</div>'
 
 
 def method(value):return {'FIFO':'FIFO','AVERAGE':'Rata-rata bergerak'}.get(value,value or 'Belum dipilih')

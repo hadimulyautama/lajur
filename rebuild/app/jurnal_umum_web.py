@@ -51,7 +51,7 @@ def status(request:Request,key:UUID):
     active=session(request)
     with web._principal(active,read_snapshot=True) as c:available(c);known=domain.receipt(c,key,active[0])
     if known:return RedirectResponse(BASE+'/'+str(known['akar_id']),status_code=303)
-    return response_page('Hasil Simpan Jurnal', '<section class="panel"><p>Permintaan ini belum tercatat. Kembali ke formulir sebelumnya dan pertahankan identitas permintaan yang sama sebelum mencoba lagi.</p><a href="'+BASE+'">Jurnal Manual</a></section>',active,request=request)
+    return response_page('Hasil Simpan Jurnal', '<section class="panel"><p>Permintaan ini belum tercatat. Kembali ke formulir sebelumnya dan pertahankan identitas permintaan yang sama sebelum mencoba lagi.</p></section>',active,request=request)
 @router.get(BASE+'/draf/{ident}')
 def legacy_detail(request:Request,ident:UUID):
     active=session(request)

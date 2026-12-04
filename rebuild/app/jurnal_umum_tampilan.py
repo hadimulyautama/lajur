@@ -83,7 +83,7 @@ def editor(root,values,accounts,*,kind='buat',error='',uncertain=False,before=No
 LIST_HEAD='<thead><tr><th scope="col">Nomor</th><th scope="col">Referensi</th><th scope="col">Tanggal</th><th scope="col">Jumlah</th></tr></thead>'
 def list_actions():
     from .jurnal_berulang_gate import configured as recurring_enabled
-    body='<div class="journal-actions"><a href="'+BASE+'/baru">Tambah Jurnal</a><a href="/jurnal-umum">Jurnal Umum</a>'
+    body='<div class="journal-actions"><a href="'+BASE+'/baru">Tambah Jurnal</a>'
     if recurring_enabled():body+='<a href="/jurnal-umum/berulang">Transaksi Berulang</a>'
     return body+'</div>'
 def listing(rows,page,*,loading=False,general=False):
@@ -104,7 +104,7 @@ def listing(rows,page,*,loading=False,general=False):
 
 def legacy_detail(row,*,csrf,company,posting_enabled,error="",posting_date="",request_key=None,revision=None):
     posted=bool(row['jurnal_id']);total=domain.display_total(row['baris'])
-    body=STYLE+isian_tanggal.STYLE+'<section class="panel"><h2>'+('Jurnal pembalik' if row.get('pembalik') else 'Jurnal tercatat' if posted else 'Draf jurnal')+'</h2><a href="'+('/jurnal-umum' if posted else BASE)+'">Kembali ke '+('Jurnal Umum' if posted else 'Jurnal Manual')+'</a><dl class="journal-summary"><div><dt>Nomor</dt><dd>'+e(row.get('nomor') or ('Tanpa nomor jurnal' if posted else 'Belum bernomor'))+'</dd></div><div><dt>Referensi</dt><dd>'+e(row['referensi'] or '—')+'</dd></div><div><dt>Tanggal</dt><dd>'+e(tanggal_tampil(row['tanggal']) if row['tanggal'] else 'Belum ditentukan')+'</dd></div></dl>'
+    body=STYLE+isian_tanggal.STYLE+'<section class="panel"><h2>'+('Jurnal pembalik' if row.get('pembalik') else 'Jurnal tercatat' if posted else 'Draf jurnal')+'</h2><dl class="journal-summary"><div><dt>Nomor</dt><dd>'+e(row.get('nomor') or ('Tanpa nomor jurnal' if posted else 'Belum bernomor'))+'</dd></div><div><dt>Referensi</dt><dd>'+e(row['referensi'] or '—')+'</dd></div><div><dt>Tanggal</dt><dd>'+e(tanggal_tampil(row['tanggal']) if row['tanggal'] else 'Belum ditentukan')+'</dd></div></dl>'
     if row.get('nomor_jurnal') and row['nomor_jurnal']!=row.get('nomor'):body+='<p>Nomor jurnal: <strong>'+e(row['nomor_jurnal'])+'</strong>.</p>'
     if row.get('nomor_jurnal_backfill'):body+='<p>Nomor jurnal diberikan saat pembaruan penomoran. Tanggal, nomor dokumen asal dan nilai pembukuan tetap.</p>'
     if row.get('nomor_versi') and row['nomor_versi']!=row.get('nomor'):body+='<p>Nomor versi: '+e(row['nomor_versi'])+'.</p>'
@@ -134,7 +134,7 @@ def legacy_detail(row,*,csrf,company,posting_enabled,error="",posting_date="",re
 
 def detail(row,history,reason='',*,actor='',company=''):
     root=str(row['akar_id'])
-    body=STYLE+'<section class="panel"><h2>'+e(row['nomor'])+'</h2><div class="journal-actions"><a href="'+BASE+'">Kembali ke Jurnal Manual</a>'
+    body=STYLE+'<section class="panel"><h2>'+e(row['nomor'])+'</h2><div class="journal-actions">'
     if row['aksi']!='hapus' and not reason:body+='<a href="'+BASE+'/'+root+'/ubah">Ubah</a><a href="'+BASE+'/'+root+'/hapus">Hapus</a>'
     body+='</div>'
     if reason:body+='<p>'+e(reason)+' Ubah dan Hapus tidak tersedia.</p>'
