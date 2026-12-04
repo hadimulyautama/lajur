@@ -1,4 +1,5 @@
 """Katalog PPN bertanggal. Penulisan hanya lewat principal perusahaan aktif."""
+from .list_paging import size as list_size,offset as list_offset,sql as list_sql,controls as list_controls
 from .tampilan_tanggal import tanggal_tampil
 from urllib.parse import parse_qsl
 from uuid import UUID, uuid4
@@ -101,7 +102,7 @@ def filters(q, arah, status):
 
 def listing(q, arah, status, page, records=None):
     rows = []
-    for ident, kode, nama, direction, active, mulai, treatment, method in (records or [])[:PAGE_SIZE]:
+    for ident, kode, nama, direction, active, mulai, treatment, method in (records or [])[:list_size()]:
         applicability = '<small>Belum dapat diterapkan</small>' if method in ('khusus', 'belum_ditetapkan') else ''
         rows.append(f'<tr><td class="wrap"><a href="/pajak/{ident}">{text(nama)}</a><small>{text(kode)}</small></td>'
                     f'<td>{text(pajak.ARAH[direction])}</td><td>{text(pajak.PERLAKUAN[treatment])}'
@@ -113,7 +114,7 @@ def listing(q, arah, status, page, records=None):
         rows.append(f'<tr><td class="empty" colspan="4">{msg}</td></tr>')
     return ('<div class="ppn"><section class="panel">'
             + table('Daftar aturan PPN', ('Aturan / kode', 'Arah', 'Versi terbaru', 'Status katalog'), ''.join(rows))
-            + navigate('/pajak', page, bool(records and len(records) > PAGE_SIZE), dict(q=q, arah=arah, status=status))
+            + navigate('/pajak', page, bool(records and len(records) > list_size()), dict(q=q, arah=arah, status=status))
             + '</section></div>')
 
 
@@ -133,7 +134,7 @@ def daftar(request: Request, q: str = '', arah: str = '', status: str = 'aktif',
                 WHERE (%s='semua' OR p.aktif=%s) AND (%s='' OR p.arah=%s)
                   AND (strpos(lower(p.kode),lower(%s))>0 OR strpos(lower(p.nama),lower(%s))>0)
                 ORDER BY lower(p.nama),p.id LIMIT %s OFFSET %s""",
-                (status, status == 'aktif', arah, arah, q, q, PAGE_SIZE + 1, (page - 1) * PAGE_SIZE)).fetchall()
+                (status, status == 'aktif', arah, arah, q, q, list_size() + 1, list_offset(page))).fetchall()
         return listing(q, arah, status, page, records)
 
     return web._stream_page('Katalog PPN', session, request, load, listing(q, arah, status, page),
@@ -225,7 +226,7 @@ def baru(request: Request):
 
 def history(session, csrf, ident, revision, values, active, page, rows=None):
     entries = []
-    for mulai, sampai, end, treatment, rate, method, num, den, account, source, article in (rows or [])[:PAGE_SIZE]:
+    for mulai, sampai, end, treatment, rate, method, num, den, account, source, article in (rows or [])[:list_size()]:
         dates = f'{text(tanggal_tampil(mulai))}<small>' + (f's.d. {text(tanggal_tampil(end))}' if end else 'Tanpa tanggal akhir') + '</small>'
         if end and sampai is None:
             dates += '<small>Berakhir sebelum versi berikutnya</small>'
@@ -253,7 +254,7 @@ def history(session, csrf, ident, revision, values, active, page, rows=None):
             + 'Status katalog · ' + status + '</span>' + status_form + '</div>'
             + table('Riwayat versi PPN', ('Masa berlaku', 'Perlakuan', 'Tarif nominal', 'Metode / faktor DPP', 'Rincian'),
                     ''.join(entries))
-            + navigate(f'/pajak/{ident}', page, bool(rows and len(rows) > PAGE_SIZE), {})
+            + navigate(f'/pajak/{ident}', page, bool(rows and len(rows) > list_size()), {})
             + '</section></div>')
 
 
@@ -277,7 +278,7 @@ def detail(request: Request, ident: UUID, page: int = 1):
                     PARTITION BY perusahaan_id,pajak_id ORDER BY mulai) - 1),perlakuan,tarif,
                     metode,pembilang,penyebut,akun,referensi,pasal
                 FROM lajur.versi_pajak WHERE pajak_id=%s ORDER BY mulai DESC LIMIT %s OFFSET %s""",
-                (ident, PAGE_SIZE + 1, (page - 1) * PAGE_SIZE)).fetchall()
+                (ident, list_size() + 1, list_offset(page))).fetchall()
             content = history(session, csrf, ident, revision, values, active, page, rows)
             if active:
                 content += version_editor(session, csrf, ident, version_id, revision, values,

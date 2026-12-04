@@ -1,4 +1,6 @@
 """Browser workflow for non-stock sales invoices and receipts."""
+from .list_paging import size as list_size,offset as list_offset,page as list_page,history_sql,history_controls,window as list_window
+from .list_paging import sql as list_sql,controls as list_controls
 from .tampilan_tanggal import tanggal_tampil,waktu_tampil
 from datetime import date
 from html import escape
@@ -186,7 +188,7 @@ def draft_default():
 def list_html(rows=None):
     columns=('Nomor','Pelanggan','Tanggal','Jatuh tempo','Status','Total')
     entries=''
-    for ident,no,name,day,due,posted,total in (rows or [])[:100]:
+    for ident,no,name,day,due,posted,total in (rows or [])[:list_size()]:
         values=(name,tanggal_tampil(day),tanggal_tampil(due),'Diposting' if posted else 'Draf',
                 kas_bank.rupiah(total) if posted else '—')
         entries+=f'<tr><td><a href="{URL}/{ident}">{txt(no)}</a></td>'+''.join(f'<td>{txt(x)}</td>' for x in values)+'</tr>'
@@ -207,11 +209,11 @@ def daftar(request: Request, q: str='', page: int=1):
     def load():
         with web._principal(active,read_snapshot=True) as conn:
             relation=faktur_koreksi_gate.relation(conn)
-            rows=conn.execute("""SELECT f.id,f.nomor,coalesce(f.nama_pelanggan,c.nama),f.tanggal,f.jatuh_tempo,
+            rows=conn.execute(list_sql("""SELECT f.id,f.nomor,coalesce(f.nama_pelanggan,c.nama),f.tanggal,f.jatuh_tempo,
                 f.jurnal_id IS NOT NULL,f.total FROM """+relation+""" f JOIN lajur.kontak c
                 ON (c.perusahaan_id,c.id)=(f.perusahaan_id,f.pelanggan_id)
                 WHERE strpos(lower(f.nomor),lower(%s))>0 OR strpos(lower(coalesce(f.nama_pelanggan,c.nama)),lower(%s))>0
-                ORDER BY f.tanggal DESC,f.id LIMIT 101 OFFSET %s""",(q,q,(page-1)*100)).fetchall()
+                ORDER BY f.tanggal DESC,f.id LIMIT 101 OFFSET %s"""),(q,q,list_offset(page))).fetchall()
             removed_notice=''
             try:event=UUID(request.query_params.get('faktur_dihapus',''))
             except ValueError:event=None
@@ -219,7 +221,7 @@ def daftar(request: Request, q: str='', page: int=1):
                 rec=conn.execute("""SELECT h.asal_id,r.nomor FROM lajur.penghapusan_faktur_jasa h JOIN lajur.faktur_jasa r
                   ON(r.perusahaan_id,r.id)=(h.perusahaan_id,h.akar_id) WHERE h.id=%s""",(event,)).fetchone()
                 if rec:removed_notice='<section class="panel" role="status"><strong>'+txt(rec[1])+' dihapus.</strong> <a href="/penjualan/'+str(rec[0])+'/hapus/riwayat">Lihat riwayat penghapusan</a></section>'
-        return removed_notice+list_html(rows)+navigate(URL,page,len(rows)>100,{'q':q})
+        return removed_notice+list_html(rows)+navigate(URL,page,len(rows)>list_size(),{'q':q})
     return web._stream_page('Penjualan jasa',active,request,load,list_html(),fixed=fixed)
 
 
@@ -258,7 +260,7 @@ def piutang(request: Request, sampai: str='', page: int=1):
     columns=('Faktur','Pelanggan','Jatuh tempo','Awal','Diterima','Sisa','Umur (hari)')
     def table(rows=None):
         body=''
-        for record in (rows or [])[:100]:
+        for record in (rows or [])[:list_size()]:
             kind,*record=record if len(record)==12 else ('jasa',*record)
             ident,no,_,name,_,due,_,total,paid,balance,age=record
             values=(name,tanggal_tampil(due),kas_bank.rupiah(total),kas_bank.rupiah(paid),kas_bank.rupiah(balance),max(0,age))
@@ -277,10 +279,10 @@ def piutang(request: Request, sampai: str='', page: int=1):
         labels=('Belum lewat jatuh tempo','1–30','31–60','61–90','Lebih dari 90')
         b=''.join(f'<li>{label}: {kas_bank.rupiah(x)}</li>' for label,x in zip(labels,aging,strict=True))
         c=''.join(f'<li>{txt(code)} · rincian {kas_bank.rupiah(sub)} · jurnal {kas_bank.rupiah(gl)} · selisih {kas_bank.rupiah(delta)}</li>'
-                  for code,sub,gl,delta in checks)
+                  for code,sub,gl,delta in list_window(checks,"kontrol_page")[:list_size()])
         return ('<section class="panel"><h2>Ringkasan umur piutang</h2><ul>'+b+'</ul></section>'+table(rows)+
-             navigate(URL+'/piutang',page,len(rows)>100,{'sampai':day.isoformat()})+
-             '<section class="panel"><h2>'+('Seluruh GL pada akun piutang yang pernah dipakai faktur jasa/barang' if combined else 'Rekonsiliasi terhadap jurnal Faktur Jasa')+'</h2><ul>'+c+'</ul></section>')
+             navigate(URL+'/piutang',page,len(rows)>list_size(),{'sampai':day.isoformat()})+
+             '<section class="panel"><h2>'+('Seluruh GL pada akun piutang yang pernah dipakai faktur jasa/barang' if combined else 'Rekonsiliasi terhadap jurnal Faktur Jasa')+'</h2><ul>'+c+'</ul>'+history_controls(list_window(checks,'kontrol_page'),'kontrol_page','Akun kontrol per halaman')+'</section>')
     controls=(f'<a href="{URL}">Kembali ke Penjualan</a><form method="get" action="{URL}/piutang">'
               +input_('sampai','Sampai tanggal',day.isoformat(),'date')+'<button>Terapkan</button></form>')
     return web._stream_page('Umur Piutang Pelanggan',active,request,load,table(),fixed=controls)
@@ -302,8 +304,9 @@ def posted_html(conn,request,active,row,key,values=None,problem=''):
     from .penerimaan_koreksi_web import history as receipt_history
     history=receipt_history(conn,ident,request.query_params.get('penerimaan_dikoreksi',''))
     if history is None:
-        payments=conn.execute('SELECT jurnal_id,tanggal,jumlah FROM lajur.terima_faktur_jasa WHERE faktur_id=%s ORDER BY tanggal DESC,jurnal_id LIMIT 100',(ident,)).fetchall()
-        history='<ul>'+''.join(f'<li>{tanggal_tampil(d)} · {kas_bank.rupiah(v)} · <a href="/jurnal/{j}">Jurnal penerimaan</a></li>' for j,d,v in payments)+'</ul>' if payments else '<p>Belum ada penerimaan.</p>'
+        payments=conn.execute(history_sql('SELECT jurnal_id,tanggal,jumlah FROM lajur.terima_faktur_jasa WHERE faktur_id=%s ORDER BY tanggal DESC,jurnal_id LIMIT 100','terima_page'),(ident,list_offset(list_page('terima_page')))).fetchall()
+        history='<ul>'+''.join(f'<li>{tanggal_tampil(d)} · {kas_bank.rupiah(v)} · <a href="/jurnal/{j}">Jurnal penerimaan</a></li>' for j,d,v in payments[:list_size()])+'</ul>' if payments else '<p>Belum ada penerimaan.</p>'
+        history+=history_controls(payments,'terima_page','Penerimaan per halaman')
     accounts=[(code,title) for code,title,kind in conn.execute(kas_bank.PILIHAN).fetchall() if kind=='aset']
     form=(f'<section class="panel"><h2>Catat penerimaan</h2><p>Hanya untuk uang yang sudah diterima.</p>'
           +(f'<p role="alert">{txt(problem)}</p>' if problem else '')+
@@ -323,13 +326,13 @@ def posted_html(conn,request,active,row,key,values=None,problem=''):
             version_panel+='<p role="status">Versi ini sudah dikoreksi. Saldo aktif ada pada <a href="/penjualan/'+str(meta['latest'])+'">versi terbaru</a>. Rincian dan jurnal di bawah adalah bukti versi ini.</p>'
         corrected=request.query_params.get('faktur_dikoreksi','')
         if any(str(x[0])==corrected and x[1]==ident for x in trail):version_panel+='<p role="status">Koreksi faktur disimpan.</p>'
-        if trail:
+        if trail or list_page('versi_page')>1:
             version_panel+='<details class="invoice-summary"><summary>Riwayat perubahan faktur</summary><ul>'+''.join(
               '<li>Versi '+str(v)+' · '+waktu_tampil(when)+' · '+txt(note or 'Tanpa catatan')
               +' · <a href="/penjualan/'+str(old)+'">Faktur sebelumnya</a> · <a href="/penjualan/'+str(new)+'">Faktur pengganti</a>'
               +' · <a href="/jurnal/'+str(oj)+'">Jurnal asal</a> · <a href="/jurnal/'+str(reverse)+'">Pembalik</a> · <a href="/jurnal/'+str(nj)+'">Jurnal pengganti</a>'
               +'<details><summary>Identitas fisik versi</summary><p>'+txt(ono)+' → '+txt(nno)+'</p></details></li>'
-              for old,new,reverse,v,when,note,oj,nj,ono,nno in trail[:100])+'</ul></details>'
+              for old,new,reverse,v,when,note,oj,nj,ono,nno in trail[:list_size()])+'</ul>'+history_controls(trail,'versi_page','Versi faktur per halaman')+'</details>'
     removal=False;removal_reason='Hapus faktur belum tersedia.'
     if removed:
         from .faktur_hapus_web import removed_markup,STYLE as REMOVE_STYLE

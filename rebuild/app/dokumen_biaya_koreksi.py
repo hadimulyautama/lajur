@@ -1,4 +1,5 @@
 """Read models for immutable expense versions; no feature flag may hide committed events."""
+from .list_paging import size as list_size,offset as list_offset,page as list_page,history_sql,history_controls,window as list_window
 from . import dokumen_biaya_parsial_gate as partial
 from . import dokumen_biaya_koreksi_gate as gate, dokumen_biaya_campuran_gate as mixed, dokumen_biaya_langsung_gate as direct
 
@@ -70,11 +71,11 @@ def info(conn,ident):
 
 
 def history(conn,root):
-    return conn.execute("""SELECT k.versi,k.asal_id,k.pengganti_id,k.jurnal_pembalik,k.tanggal,k.alasan,k.waktu,k.pengguna_id,
+    return conn.execute(history_sql("""SELECT k.versi,k.asal_id,k.pengganti_id,k.jurnal_pembalik,k.tanggal,k.alasan,k.waktu,k.pengguna_id,
         d.nomor,p.jurnal_id FROM lajur.koreksi_dokumen_biaya k
         JOIN lajur.draf_dokumen_biaya d ON (d.perusahaan_id,d.id)=(k.perusahaan_id,k.pengganti_id)
         JOIN lajur.posting_dokumen_biaya p ON (p.perusahaan_id,p.id)=(k.perusahaan_id,k.pengganti_id)
-        WHERE k.akar_id=%s ORDER BY k.versi DESC LIMIT 100""",(root,)).fetchall()
+        WHERE k.akar_id=%s ORDER BY k.versi DESC LIMIT 100""",'versi_page'),(root,list_offset(list_page('versi_page')))).fetchall()
 
 
 LIST_CURRENT="""WITH daftar AS (

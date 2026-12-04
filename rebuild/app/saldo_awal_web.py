@@ -1,4 +1,6 @@
 """Opening balances and stock cards through the normal authorized browser flow."""
+from .list_paging import size as list_size,offset as list_offset,page as list_page,history_sql,history_controls,window as list_window
+from .list_paging import sql as list_sql,controls as list_controls
 import json
 from collections import defaultdict
 from uuid import UUID,uuid4
@@ -141,12 +143,12 @@ def listing(request:Request,page:int=1):
     def load():
         with web._principal(active,read_snapshot=True) as conn:
             if not available(conn):return waiting()
-            records=conn.execute('''SELECT h.id,h.nomor,h.versi,h.tanggal,h.snapshot->'gudang'->>'nama',h.total
+            records=conn.execute(list_sql('''SELECT h.id,h.nomor,h.versi,h.tanggal,h.snapshot->'gudang'->>'nama',h.total
               FROM lajur.saldo_awal_stok h WHERE NOT EXISTS(SELECT FROM lajur.saldo_awal_stok n WHERE(n.perusahaan_id,n.asal_id)=(h.perusahaan_id,h.id))
-              ORDER BY h.tanggal DESC,h.nomor DESC LIMIT 51 OFFSET %s''',((page-1)*50,)).fetchall()
-        rows=''.join('<tr><td><a href="'+BASE+'/'+str(i)+'">'+text(n)+(' · Versi '+str(v) if v>1 else '')+'</a><small class="date">'+tanggal_tampil(d)+'</small></td><td>'+text(g)+'</td><td class="money">'+domain.money(total)+'</td></tr>' for i,n,v,d,g,total in records[:50])
+              ORDER BY h.tanggal DESC,h.nomor DESC LIMIT 51 OFFSET %s'''),(list_offset(page),)).fetchall()
+        rows=''.join('<tr><td><a href="'+BASE+'/'+str(i)+'">'+text(n)+(' · Versi '+str(v) if v>1 else '')+'</a><small class="date">'+tanggal_tampil(d)+'</small></td><td>'+text(g)+'</td><td class="money">'+domain.money(total)+'</td></tr>' for i,n,v,d,g,total in records[:list_size()])
         if not rows:rows='<tr><td colspan="3">Belum ada saldo awal tersimpan. Siapkan gudang dan profil barang sebelum menambah saldo awal.</td></tr>'
-        return '<div class="inventory stock-report"><section class="panel">'+table('Saldo awal tersimpan',('Dokumen / tanggal','Gudang saat dicatat','Nilai total'),rows)+navigate(BASE,page,len(records)>50,{})+'</section></div>'
+        return '<div class="inventory stock-report"><section class="panel">'+table('Saldo awal tersimpan',('Dokumen / tanggal','Gudang saat dicatat','Nilai total'),rows)+navigate(BASE,page,len(records)>list_size(),{})+'</section></div>'
     return web._stream_page('Saldo awal persediaan',active,request,load,scaffold,fixed=fixed)
 
 
@@ -286,7 +288,7 @@ def detail(request:Request,ident:UUID):
             row=domain.source(conn,ident)
             if not row:return '<section class="panel"><p>Saldo awal tidak tersedia di perusahaan ini.</p><a href="'+BASE+'">Daftar saldo awal</a></section>'
             current=conn.execute('SELECT kode,nama,lokasi_fisik FROM lajur.gudang WHERE id=%s',(row['gudang'],)).fetchone()
-            history=conn.execute('SELECT id,versi,waktu,jurnal_id,pembalik_id,total FROM lajur.saldo_awal_stok WHERE akar_id=%s ORDER BY versi DESC LIMIT 51',(row['akar'],)).fetchall()
+            history=conn.execute(history_sql('SELECT id,versi,waktu,jurnal_id,pembalik_id,total FROM lajur.saldo_awal_stok WHERE akar_id=%s ORDER BY versi DESC LIMIT 50','versi_page'),(row['akar'],list_offset(list_page('versi_page')))).fetchall()
         snap=row['snapshot'];g=snap['gudang']
         action=('<a class="action" href="'+BASE+'/'+str(ident)+'/koreksi">Koreksi saldo awal</a>' if row['terbaru']==ident and gate.writable() else
                 '<a href="'+BASE+'/'+str(row['terbaru'])+'">Buka versi terbaru</a>' if row['terbaru']!=ident else '<span>Penyimpanan sedang dijeda.</span>')
@@ -296,8 +298,8 @@ def detail(request:Request,ident:UUID):
         intro+='<a href="/persediaan/kartu-stok?gudang='+str(row['gudang'])+'&tanggal='+tanggal_tampil(row['tanggal'])+'">Kartu Stok</a></div>'
         rows=''.join('<tr><td>'+text(i['sku'])+' · '+text(i['nama'])+'</td><td>'+text(domain.text_number(i['jumlah']))+' '+text(i['satuan'])+'</td><td>'+text(domain.text_number(i['jumlah_dasar']))+' '+text(i['dasar'])+'</td><td class="money">'+domain.money(i['nilai'])+'</td></tr>' for i in snap['item'])
         intro+=table('Barang pada versi ini',('Barang','Jumlah input','Jumlah dasar','Nilai total'),rows)
-        hist=''.join('<tr><td><a href="'+BASE+'/'+str(i)+'">Versi '+str(v)+'</a><small>'+text(waktu_tampil(at))+'</small></td><td class="money">'+domain.money(total)+'</td><td><a href="/jurnal/'+str(j)+'">Jurnal</a>'+('<br><a href="/jurnal/'+str(m)+'">Pembalik versi sebelumnya</a>' if m else '')+'</td></tr>' for i,v,at,j,m,total in history[:50])
-        return intro+'<details><summary>Riwayat koreksi dan audit</summary>'+table('Versi dan jurnal tertaut',('Versi / waktu pencatatan','Nilai','Jejak jurnal'),hist)+('</details><p>Menampilkan 50 versi terakhir.</p>' if len(history)>50 else '</details>')+'<p>Hapus, perubahan gudang/tanggal/daftar barang dan transfer belum didukung.</p></section></div>'
+        hist=''.join('<tr><td><a href="'+BASE+'/'+str(i)+'">Versi '+str(v)+'</a><small>'+text(waktu_tampil(at))+'</small></td><td class="money">'+domain.money(total)+'</td><td><a href="/jurnal/'+str(j)+'">Jurnal</a>'+('<br><a href="/jurnal/'+str(m)+'">Pembalik versi sebelumnya</a>' if m else '')+'</td></tr>' for i,v,at,j,m,total in history[:list_size()])
+        return intro+'<details><summary>Riwayat koreksi dan audit</summary>'+table('Versi dan jurnal tertaut',('Versi / waktu pencatatan','Nilai','Jejak jurnal'),hist)+history_controls(history,'versi_page','Versi saldo awal per halaman')+'</details>'+'<p>Hapus, perubahan gudang/tanggal/daftar barang dan transfer belum didukung.</p></section></div>'
     return web._stream_page('Detail saldo awal',active,request,load,fixed=header('saldo-awal')+STYLES)
 
 
@@ -331,19 +333,19 @@ def card(request:Request,gudang:str='',barang:str='',tanggal:str='',page:int=1,q
             if product and not conn.execute('SELECT 1 FROM lajur.profil_persediaan WHERE produk_id=%s',(product,)).fetchone():raise HTTPException(404,'Barang persediaan tidak tersedia.')
             choices=dict(gudang=domain.choices(conn,'gudang',qg,warehouse,include_archived=True),barang=domain.choices(conn,'barang',qb,product,include_archived=True))
             summary,events,controls,mismatch=domain.card(conn,cutoff,warehouse,product,page)
-        balance=''.join('<tr><td>'+text(code)+' · '+text(name)+'</td><td>'+text(sku)+' · '+text(label)+'</td><td>'+text(domain.text_number(q))+' '+text(unit)+'</td><td class="money">'+domain.money(value)+'</td></tr>' for _,code,name,_,sku,label,unit,q,value in summary[:200])
+        balance=''.join('<tr><td>'+text(code)+' · '+text(name)+'</td><td>'+text(sku)+' · '+text(label)+'</td><td>'+text(domain.text_number(q))+' '+text(unit)+'</td><td class="money">'+domain.money(value)+'</td></tr>' for _,code,name,_,sku,label,unit,q,value in summary[:list_size()])
         if not balance:balance='<tr><td colspan="4">Belum ada transaksi sampai tanggal ini untuk pilihan tersebut.</td></tr>'
         body=filter_form(choices)+'<div class="inventory stock-report"><section class="panel"><h2>Saldo sampai <span class="date">'+display_date+'</span></h2><p>Kuantitas dipisahkan per barang dan satuan dasar. Arsip master tetap termasuk dalam sejarah.</p>'+table('Saldo per gudang dan barang',('Gudang kini','Barang kini','Jumlah dasar','Nilai'),balance)
-        if len(summary)>200:body+='<p>Menampilkan 200 pasangan pertama. Persempit filter untuk rincian lainnya; kontrol akun tetap mencakup seluruh perusahaan.</p>'
+        body+=history_controls(summary,'saldo_page','Saldo barang–gudang per halaman')
         rows=''
         labels=dict(konversi_balik_bahan='Pembalik Konversi · bahan dipulihkan',konversi_balik_hasil='Pembalik Konversi · hasil dikeluarkan',penjualan_keluar='Penjualan · barang keluar',konversi_bahan='Konversi · bahan terpakai',konversi_hasil='Konversi · hasil',pembelian_masuk='Penerimaan pembelian',pembelian_balik='Pembalik pembelian',awal='Saldo awal',balik='Pembalik koreksi',ganti='Pengganti saldo awal',transfer_keluar='Transfer keluar',transfer_masuk='Transfer masuk',transfer_balik_keluar='Penghapusan transfer · keluar',transfer_balik_masuk='Penghapusan transfer · masuk')
-        for d,n,v,kind,doc,j,q,amount,bq,bv,s,g in events[:50]:
+        for d,n,v,kind,doc,j,q,amount,bq,bv,s,g in events[:list_size()]:
             event_base='/penjualan/barang' if kind.startswith('penjualan_') else '/manufaktur/konversi' if kind.startswith('konversi_') else '/pembelian/tagihan' if kind.startswith('pembelian_') else '/persediaan/transfer' if kind.startswith('transfer_') else BASE
             rows+='<tr><td><a href="'+event_base+'/'+str(doc)+'">'+text(n)+' · v'+str(v)+'</a><small class="date">'+tanggal_tampil(d)+'</small><small>'+labels[kind]+'</small></td><td>'+text(s['sku'])+' · '+text(s['nama'])+'<small>'+text(g['kode'])+' · '+text(g['nama'])+'</small></td><td>'+text(domain.text_number(q))+' '+text(s['dasar'])+'</td><td class="money">'+domain.money(amount)+'</td><td>'+text(domain.text_number(bq))+' '+text(s['dasar'])+'</td><td class="money">'+domain.money(bv)+'</td></tr>'
         if not rows:rows='<tr><td colspan="6">Belum ada peristiwa sampai cutoff ini.</td></tr>'
-        body+='<div class="stock-events">'+table('Peristiwa sampai '+display_date,('Tanggal / dokumen','Barang / gudang saat dicatat','Perubahan jumlah','Perubahan nilai','Saldo jumlah','Saldo nilai'),rows)+'</div>'+navigate('/persediaan/kartu-stok',page,len(events)>50,dict(gudang=gudang,barang=barang,tanggal=display_date,qg=qg,qb=qb))
+        body+='<div class="stock-events">'+table('Peristiwa sampai '+display_date,('Tanggal / dokumen','Barang / gudang saat dicatat','Perubahan jumlah','Perubahan nilai','Saldo jumlah','Saldo nilai'),rows)+'</div>'+navigate('/persediaan/kartu-stok',page,len(events)>list_size(),dict(gudang=gudang,barang=barang,tanggal=display_date,qg=qg,qb=qb))
         body+='<p>Kontrol saldo awal/pembelian/konversi/penjualan ↔ jurnal dan pasangan transfer: '+('sesuai' if mismatch==0 else str(mismatch)+' perbedaan perlu diperiksa')+'.</p></section><section class="panel"><h2>Rekonsiliasi akun: seluruh gudang dan barang perusahaan</h2><p>Cutoff '+display_date+'. Filter gudang/barang di atas tidak mempersempit kontrol ini. GL belum berdimensi gudang; jurnal manual tidak dibagi otomatis.</p>'
-        recon=''.join('<tr><td>'+text(c)+' · '+text(n)+'</td><td class="money">'+domain.money(s)+'</td><td class="money">'+domain.money(g)+'</td><td class="money'+(' diff' if d else '')+'">'+domain.money(d)+(' · Perlu diperiksa' if d else ' · Sesuai')+'</td></tr>' for c,n,s,g,d in controls)
+        recon=''.join('<tr><td>'+text(c)+' · '+text(n)+'</td><td class="money">'+domain.money(s)+'</td><td class="money">'+domain.money(g)+'</td><td class="money'+(' diff' if d else '')+'">'+domain.money(d)+(' · Perlu diperiksa' if d else ' · Sesuai')+'</td></tr>' for c,n,s,g,d in list_window(controls,"kontrol_page")[:list_size()])
         if not recon:recon='<tr><td colspan="4">Belum ada akun persediaan pada profil atau histori.</td></tr>'
-        return body+table('Nilai stok dan seluruh GL sampai '+display_date,('Akun','Nilai stok','Saldo GL','GL − stok'),recon)+'</section></div>'
+        return body+table('Nilai stok dan seluruh GL sampai '+display_date,('Akun','Nilai stok','Saldo GL','GL − stok'),recon)+history_controls(list_window(controls,'kontrol_page'),'kontrol_page','Akun rekonsiliasi per halaman')+'</section></div>'
     return web._stream_page('Kartu stok',active,request,load,filter_form(loading=True)+scaffold,fixed=header('kartu-stok')+STYLES)

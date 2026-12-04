@@ -1,4 +1,6 @@
 """Pilot staff login and nonposting drafts, backed only by PostgreSQL."""
+from .list_paging import size as list_size,offset as list_offset,page as list_page,controls as list_controls
+from .list_paging import STYLE as LIST_STYLE,SCRIPT as LIST_SCRIPT
 from .tampilan_tanggal import tanggal_tampil
 from .sidebar import NAVIGATION_SCRIPT, SIDEBAR_STYLE
 from datetime import date, datetime, timedelta, timezone
@@ -29,6 +31,7 @@ TABLE_SCRIPT = """<script>(()=>{
     }
     note.hidden=wrap.scrollWidth<=wrap.clientWidth;
   });
+  document.addEventListener('lajur:tables-updated',update);
   update();let pending=false;
   addEventListener('resize',()=>{if(!pending){pending=true;requestAnimationFrame(()=>{pending=false;update();});}});
   document.addEventListener('toggle',event=>{if(event.target.tagName==='DETAILS')update();},true);
@@ -115,13 +118,16 @@ def _page(title, content, session):
         '.muted,.empty{color:#53665b}.state{padding:22px 0}.form-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:0 18px}.wide{grid-column:1/-1}'
         '@media(max-width:760px){.app{display:block}'
         '.topbar{padding:15px 20px}.badge{margin-left:0}main{padding:28px 18px 50px}.panel{padding:19px}.form-grid{display:block}h1{font-size:26px}}'
-        +SIDEBAR_STYLE+'</style></head><body><a class="skip-link" href="#main-content">Lewati menu, ke halaman</a><div class="app"><aside class="sidebar" id="sidebar-host"><div class="brand">Lajur</div><nav id="main-navigation" aria-label="Navigasi utama"><span class="nav-title">Pembukuan</span>'
+        +SIDEBAR_STYLE+'</style>'+LIST_STYLE+'</head><body><a class="skip-link" href="#main-content">Lewati menu, ke halaman</a><div class="app"><aside class="sidebar" id="sidebar-host"><div class="brand">Lajur</div><nav id="main-navigation" aria-label="Navigasi utama"><span class="nav-title">Pembukuan</span>'
         +('<a href="/jurnal-umum">Jurnal Umum</a><a href="/jurnal-manual">Jurnal Manual</a>' if os.environ.get('LAJUR_JURNAL_MANUAL_ENABLED')=='1' else '<a href="/draf">Draf Jurnal</a>')+sales_nav+expense_nav+ledger_nav+contact_nav+product_nav+inventory_nav+tax_nav+report_nav+'</nav></aside><dialog class="navigation-dialog" id="navigation-dialog" aria-modal="true" aria-labelledby="navigation-title"><header class="drawer-header"><h2 id="navigation-title">Menu Lajur</h2><button type="button" id="menu-close">Tutup menu</button></header><div class="drawer-navigation" id="drawer-navigation"></div></dialog><div class="workspace"><header class="topbar"><button type="button" class="menu-toggle" id="menu-toggle" aria-haspopup="dialog" aria-controls="navigation-dialog" aria-expanded="false" hidden><span aria-hidden="true">☰</span>Menu</button><span class="company">'+company_name+'</span>'+switch+
-        '<a href="/keluar">Keluar</a><span class="badge">Data contoh</span></header>'+NAVIGATION_SCRIPT+'<main id="main-content" tabindex="-1"><h1>'+escape(title)+'</h1>'+content+'</main></div></div>'+TABLE_SCRIPT+'</body></html>',
+        '<a href="/keluar">Keluar</a><span class="badge">Data contoh</span></header>'+NAVIGATION_SCRIPT+'<main id="main-content" data-company="'+escape(str(session[1]),quote=True)+'" data-actor="'+escape(str(session[0]),quote=True)+'" tabindex="-1"><h1>'+escape(title)+'</h1>'+content+'</main></div></div>'+TABLE_SCRIPT+LIST_SCRIPT+'</body></html>',
         headers={'Cache-Control':'no-store','X-Content-Type-Options':'nosniff','Referrer-Policy':'same-origin'})
 
 
 def _stream_page(title, session, request, loader, scaffold='', *, fixed='', retry_query=None):
+    from .list_paging import LIST_PATHS
+    if request.url.path in LIST_PATHS and 'data-list-paging' not in scaffold:
+        scaffold+=list_controls(request.url.path,list_page(),False,loading=True)
     marker = 'LAJUR_PRIVATE_STREAM_CONTENT_7fb92'
     page = _page(title, marker, session)
     prefix, suffix = page.body.decode('utf-8').split(marker, 1)
@@ -535,10 +541,10 @@ def ledger(request: Request):
     session = _session(request)
     def load():
         with _principal(session) as connection:
-            rows = connection.execute('SELECT akun,sum(debit),sum(kredit) FROM lajur.baris_jurnal GROUP BY akun ORDER BY akun').fetchall()
-        listing = ''.join('<tr><td>'+escape(account)+'</td><td>'+str(debit)+'</td><td>'+str(credit)+'</td></tr>' for account,debit,credit in rows)
+            rows = connection.execute('SELECT akun,sum(debit),sum(kredit) FROM lajur.baris_jurnal GROUP BY akun ORDER BY akun LIMIT '+str(list_size()+1)+' OFFSET '+str(list_offset(list_page()))).fetchall()
+        listing = ''.join('<tr><td>'+escape(account)+'</td><td>'+str(debit)+'</td><td>'+str(credit)+'</td></tr>' for account,debit,credit in rows[:list_size()])
         table = '<div class="table-wrap"><table><thead><tr><th>Akun</th><th>Debit (sen)</th><th>Kredit (sen)</th></tr></thead><tbody>'+(listing if rows else '<tr><td colspan="3" class="empty">Belum ada jurnal yang diposting.</td></tr>')+'</tbody></table></div>'
-        return '<p class="subtitle">Ringkasan dari jurnal yang sudah diposting.</p><section class="panel"><h2>Saldo per akun</h2>'+table+'</section>'
+        return '<p class="subtitle">Ringkasan dari jurnal yang sudah diposting.</p><section class="panel"><h2>Saldo per akun</h2>'+table+list_controls('/buku-besar',list_page(),len(rows)>list_size(),count=len(rows))+'</section>'
     scaffold = ('<p class="subtitle">Ringkasan dari jurnal yang sudah diposting.</p><section class="panel">'
                 '<h2>Saldo per akun</h2><div class="table-wrap"><table><thead><tr><th>Akun</th>'
                 '<th>Debit (sen)</th><th>Kredit (sen)</th></tr></thead><tbody></tbody></table></div></section>')
@@ -568,12 +574,12 @@ def daftar_akun(request: Request):
     session = _session(request)
     def load():
         with _principal(session) as connection:
-            rows = connection.execute('SELECT kode,nama,kategori,saldo_normal,induk_kode,aktif FROM lajur.rekening ORDER BY kode LIMIT 500').fetchall()
+            rows = connection.execute('SELECT kode,nama,kategori,saldo_normal,induk_kode,aktif FROM lajur.rekening ORDER BY kode LIMIT '+str(list_size()+1)+' OFFSET '+str(list_offset(list_page()))).fetchall()
         token = request.cookies.get('lajur_csrf', '')
-        awal = ('<form method="post" action="/akun/awal">'+_hidden(token)+_company_hidden(session)+'<button>Gunakan daftar akun awal</button></form>') if not rows else ''
-        entries = ''.join('<tr><td>'+escape(r[0])+'</td><td>'+escape(r[1])+(' <span class="muted">· subakun '+escape(r[4])+'</span>' if r[4] else '')+'</td><td>'+escape(r[2])+'</td><td>'+('Aktif' if r[5] else 'Nonaktif')+'</td><td><a href="/akun/'+escape(r[0],quote=True)+'/ubah">Ubah</a></td></tr>' for r in rows)
+        awal = ('<form method="post" action="/akun/awal">'+_hidden(token)+_company_hidden(session)+'<button>Gunakan daftar akun awal</button></form>') if not rows and list_page()==1 else ''
+        entries = ''.join('<tr><td>'+escape(r[0])+'</td><td>'+escape(r[1])+(' <span class="muted">· subakun '+escape(r[4])+'</span>' if r[4] else '')+'</td><td>'+escape(r[2])+'</td><td>'+('Aktif' if r[5] else 'Nonaktif')+'</td><td><a href="/akun/'+escape(r[0],quote=True)+'/ubah">Ubah</a></td></tr>' for r in rows[:list_size()])
         table = '<div class="table-wrap"><table><thead><tr><th>Kode</th><th>Nama akun</th><th>Kategori</th><th>Status</th><th>Aksi</th></tr></thead><tbody>'+(entries if rows else '<tr><td colspan="5" class="empty">Belum ada akun. Gunakan daftar awal atau tambah akun.</td></tr>')+'</tbody></table></div>'
-        return '<p class="subtitle">Kelola akun dan subakun perusahaan.</p><p><a class="action" href="/akun/baru">Tambah akun</a></p><section class="panel"><h2>Daftar akun</h2>'+table+awal+'</section>'
+        return '<p class="subtitle">Kelola akun dan subakun perusahaan.</p><p><a class="action" href="/akun/baru">Tambah akun</a></p><section class="panel"><h2>Daftar akun</h2>'+table+list_controls('/akun',list_page(),len(rows)>list_size(),count=len(rows))+awal+'</section>'
     scaffold = ('<p class="subtitle">Kelola akun dan subakun perusahaan.</p><p><button disabled>Tambah akun</button></p>'
                 '<section class="panel"><h2>Daftar akun</h2><div class="table-wrap"><table><thead><tr>'
                 '<th>Kode</th><th>Nama akun</th><th>Kategori</th><th>Status</th><th>Aksi</th>'

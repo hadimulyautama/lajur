@@ -1,4 +1,6 @@
 """Warehouse and inventory profiles: explicit master saves, no ledger events."""
+from .list_paging import size as list_size,offset as list_offset,page as paging_number,history_sql,history_controls,window as list_window
+from .list_paging import sql as list_sql,controls as list_controls
 from uuid import UUID,uuid4
 import psycopg
 from fastapi import APIRouter,Depends,HTTPException,Request
@@ -71,7 +73,7 @@ def filters(tab,q,status):
 
 def listing(tab,q,status,page,records=None):
     rows=''
-    for row in (records or [])[:PAGE_SIZE]:
+    for row in (records or [])[:list_size()]:
         if tab=='gudang':
             ident,code,name,site,active=row
             rows+=f'<tr><td><a href="/persediaan/gudang/{ident}">{text(name)}</a><small>{text(code)}</small></td><td>{text(site)}</td><td>{badge(active)}</td></tr>'
@@ -87,7 +89,7 @@ def listing(tab,q,status,page,records=None):
              'Belum ada barang persediaan. Pilih barang milik perusahaan dari Produk dan Satuan.')
         rows=f'<tr><td colspan="3">{msg}</td></tr>'
     columns=('Gudang / kode','Lokasi fisik','Status') if tab=='gudang' else ('Barang / SKU / satuan dasar','Pemetaan akun','Status profil')
-    return '<div class="inventory"><section class="panel master-list">'+table('Daftar '+('gudang' if tab=='gudang' else 'barang persediaan'),columns,rows)+navigate('/persediaan/'+tab,page,bool(records and len(records)>PAGE_SIZE),dict(q=q,status=status))+'</section></div>'
+    return '<div class="inventory"><section class="panel master-list">'+table('Daftar '+('gudang' if tab=='gudang' else 'barang persediaan'),columns,rows)+navigate('/persediaan/'+tab,page,bool(records and len(records)>list_size()),dict(q=q,status=status))+'</section></div>'
 
 
 @router.get('/persediaan')
@@ -104,14 +106,14 @@ def list_page(tab,request,q,status,page):
             if tab=='gudang':
                 records=conn.execute('''SELECT id,kode,nama,lokasi_fisik,aktif FROM lajur.gudang
                  WHERE (%s='semua' OR aktif=%s) AND (strpos(lower(nama),lower(%s))>0 OR strpos(lower(kode),lower(%s))>0 OR strpos(lower(lokasi_fisik),lower(%s))>0)
-                 ORDER BY lower(nama),id LIMIT %s OFFSET %s''',(status,status=='aktif',q,q,q,PAGE_SIZE+1,(page-1)*PAGE_SIZE)).fetchall()
+                 ORDER BY lower(nama),id LIMIT %s OFFSET %s''',(status,status=='aktif',q,q,q,list_size()+1,list_offset(page))).fetchall()
             else:
                 records=conn.execute('''SELECT s.produk_id,p.sku,p.nama,p.dasar,s.akun_persediaan,a.nama,s.akun_hpp,h.nama,s.aktif,p.aktif,'''+domain.MAPPING_VALID+''' FROM lajur.profil_persediaan s
                  JOIN lajur.produk p ON(p.perusahaan_id,p.id)=(s.perusahaan_id,s.produk_id)
                  JOIN lajur.rekening a ON(a.perusahaan_id,a.kode)=(s.perusahaan_id,s.akun_persediaan)
                  JOIN lajur.rekening h ON(h.perusahaan_id,h.kode)=(s.perusahaan_id,s.akun_hpp)
                  WHERE (%s='semua' OR s.aktif=%s) AND(strpos(lower(p.nama),lower(%s))>0 OR strpos(lower(p.sku),lower(%s))>0)
-                 ORDER BY lower(p.nama),s.produk_id LIMIT %s OFFSET %s''',(status,status=='aktif',q,q,PAGE_SIZE+1,(page-1)*PAGE_SIZE)).fetchall()
+                 ORDER BY lower(p.nama),s.produk_id LIMIT %s OFFSET %s''',(status,status=='aktif',q,q,list_size()+1,list_offset(page))).fetchall()
         return listing(tab,q,status,page,records)
     return web._stream_page('Persediaan',session,request,load,listing(tab,q,status,page),fixed=header(tab)+filters(tab,q,status))
 
@@ -157,15 +159,15 @@ def editor(tab,session,csrf,ident,revision,values,goods=(),accounts=(),*,loading
     error_html=('<div class="error" role="alert" tabindex="-1" id="inventory-error">'+text(error)+'</div>'
         '<script>document.getElementById("inventory-error").focus()</script>') if error else ''
     audit_html=''
-    if audit:
+    if audit or paging_number('audit_page')>1:
         labels=(('kode','Kode'),('nama','Nama'),('lokasi_fisik','Lokasi fisik'),('catatan','Catatan')) if is_warehouse else (('akun_persediaan','Akun persediaan'),('akun_hpp','Akun HPP'))
         rows=''
-        for rev,at,snap in audit:
+        for rev,at,snap in audit[:list_size()]:
             summary='<dl>'+''.join('<dt>'+label+'</dt><dd>'+text(snap.get(key,''))+'</dd>' for key,label in labels)
             summary+='<dt>Status</dt><dd>'+('Aktif' if snap.get('aktif') else 'Diarsipkan')+'</dd></dl>'
             date_label,_,clock_label=waktu_tampil(at).partition(' ')
             rows+='<tr><td>'+str(rev)+'</td><td><span class="audit-date">'+text(date_label)+'</span><small>'+text(clock_label)+'</small></td><td>'+summary+'</td></tr>'
-        audit_html='<details><summary>Riwayat perubahan konfigurasi</summary>'+table('Riwayat konfigurasi',('Revisi','Waktu','Nilai tersimpan'),rows)+'</details>'
+        audit_html='<details><summary>Riwayat perubahan konfigurasi</summary>'+table('Riwayat konfigurasi',('Revisi','Waktu','Nilai tersimpan'),rows)+history_controls(audit,'audit_page','Revisi konfigurasi per halaman')+'</details>'
     if values.get('mapping_valid') is False:error_html+='<p class="notice">Pemetaan akun perlu diperiksa sebelum transaksi persediaan dapat diaktifkan.</p>'
     picker=''
     if not is_warehouse and not revision:
@@ -208,7 +210,7 @@ def form_page(tab,request,ident=None,new=False,q='',page=1):
                 if not result:return '<section class="panel"><p>Data tidak tersedia di perusahaan ini.</p><a href="/persediaan/'+tab+'">Kembali ke daftar</a></section>'
                 revision,values=result
             goods,accounts=domain.choices(conn,values,q,page) if tab=='barang' else ((),())
-            audit=() if new else conn.execute('SELECT revisi,waktu,snapshot FROM lajur.'+('audit_gudang WHERE id=%s' if tab=='gudang' else 'audit_profil_persediaan WHERE produk_id=%s')+' ORDER BY revisi DESC LIMIT 20',(ident,)).fetchall()
+            audit=() if new else conn.execute(history_sql('SELECT revisi,waktu,snapshot FROM lajur.'+('audit_gudang WHERE id=%s' if tab=='gudang' else 'audit_profil_persediaan WHERE produk_id=%s')+' ORDER BY revisi DESC LIMIT 20','audit_page'),(ident,list_offset(paging_number('audit_page')))).fetchall()
         return editor(tab,session,csrf,ident,revision,values,goods,accounts,audit=audit,q=q,page=page)
     return web._stream_page(('Tambah ' if new else 'Detail ')+('gudang' if tab=='gudang' else 'barang persediaan'),session,request,load,
         editor(tab,session,csrf,ident,0 if new else 1,{},loading=True,q=q,page=page),fixed=header(tab))

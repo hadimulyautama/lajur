@@ -1,4 +1,6 @@
 """Manual journal contract; canonical ledger remains the only balance source."""
+from .list_paging import history_sql,page as list_page
+from .list_paging import size as list_size,offset as list_offset,sql as list_sql,controls as list_controls
 from datetime import date,datetime
 from zoneinfo import ZoneInfo
 import re
@@ -44,7 +46,7 @@ def rows(cursor):return [dict(zip(COLUMNS.split(','),r,strict=True)) for r in cu
 def source(conn,root):
     found=rows(conn.execute('SELECT '+COLUMNS+' FROM lajur.jurnal_manual WHERE akar_id=%s ORDER BY versi DESC LIMIT 1',(root,)))
     return found[0] if found else None
-def history(conn,root):return rows(conn.execute('SELECT '+COLUMNS+' FROM lajur.jurnal_manual WHERE akar_id=%s ORDER BY versi DESC LIMIT 100',(root,)))
+def history(conn,root):return rows(conn.execute(history_sql('SELECT '+COLUMNS+' FROM lajur.jurnal_manual WHERE akar_id=%s ORDER BY versi DESC LIMIT 100','versi_page'),(root,list_offset(list_page('versi_page')))))
 def receipt(conn,key,actor):
     found=rows(conn.execute('SELECT '+COLUMNS+' FROM lajur.jurnal_manual WHERE permintaan_id=%s AND pengguna_id=%s',(key,actor)))
     return found[0] if found else None
@@ -86,7 +88,7 @@ ORDER BY j.diposting_pada DESC,j.id DESC
 """
 def general_listing(conn,page=1):
     if not 1<=page<=10000:raise Invalid('Halaman tidak valid.')
-    found=[dict(zip(LIST_COLUMNS.split(','),r,strict=True)) for r in conn.execute(GENERAL_SQL,((page-1)*50,)).fetchall()]
+    found=[dict(zip(LIST_COLUMNS.split(','),r,strict=True)) for r in conn.execute(list_sql(GENERAL_SQL),(list_offset(page),)).fetchall()]
     from .sumber_nomor_jurnal import resolve
     sources=resolve(conn,[r['id'] for r in found if not r['nomor']])
     for row in found:
@@ -110,7 +112,7 @@ def canonical(conn,ident):
 
 def listing(conn,page=1):
     if not 1<=page<=10000:raise Invalid('Halaman tidak valid.')
-    return [dict(zip(LIST_COLUMNS.split(','),r,strict=True)) for r in conn.execute(LIST_SQL,((page-1)*50,)).fetchall()]
+    return [dict(zip(LIST_COLUMNS.split(','),r,strict=True)) for r in conn.execute(list_sql(LIST_SQL),(list_offset(page),)).fetchall()]
 
 def legacy(conn,ident):
     # RLS applies to both relations. A historical manual source redirects to

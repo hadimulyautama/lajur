@@ -1,4 +1,5 @@
 """Read-only invoice lineage metadata; transaction evidence stays in PostgreSQL."""
+from .list_paging import size as list_size,offset as list_offset,page as list_page,history_sql,history_controls,window as list_window
 from . import faktur_koreksi_gate as gate, faktur_hapus
 
 
@@ -31,11 +32,11 @@ def info(conn,ident):
 
 
 def history(conn,root):
-    return conn.execute("""SELECT k.asal_id,k.pengganti_id,k.pembalik_id,k.versi,k.waktu,k.payload->>'catatan',
+    return conn.execute(history_sql("""SELECT k.asal_id,k.pengganti_id,k.pembalik_id,k.versi,k.waktu,k.payload->>'catatan',
        s.jurnal_id,n.jurnal_id,s.nomor,n.nomor
        FROM lajur.koreksi_faktur_jasa k JOIN lajur.faktur_jasa s ON(s.perusahaan_id,s.id)=(k.perusahaan_id,k.asal_id)
        JOIN lajur.faktur_jasa n ON(n.perusahaan_id,n.id)=(k.perusahaan_id,k.pengganti_id)
-       WHERE k.akar_id=%s ORDER BY k.versi DESC LIMIT 101""",(root,)).fetchall()
+       WHERE k.akar_id=%s ORDER BY k.versi DESC LIMIT 101""",'versi_page'),(root,list_offset(list_page('versi_page')))).fetchall()
 
 
 def label(conn,row):

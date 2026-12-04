@@ -1,4 +1,6 @@
 """Recurring document views; Save schedules, never pretends a journal has posted."""
+from .list_paging import history_controls
+from .list_paging import size as list_size,offset as list_offset,sql as list_sql,controls as list_controls
 from . import jurnal_berulang as domain,isian_tanggal
 from .jurnal_umum_tampilan import e,money,hidden,STYLE,CLIENT,clear_pending
 from .baris_jurnal_ui import controls
@@ -61,14 +63,12 @@ f.addEventListener('input',update);f.addEventListener('change',update);update();
 })();</script>"""
 def listing(rows,states,page):
     out=STYLE+'<section class="panel"><div class="journal-actions"><a href="'+BASE+'/baru">Tambah Transaksi Berulang</a><a href="/jurnal-manual">Jurnal Manual</a></div><p>Jadwal jurnal bulanan. Hapus jadwal menghentikan kejadian berikutnya dan mempertahankan jurnal yang sudah tercatat.</p><div class="table-wrap"><table class="journal-table"><caption>Transaksi Berulang</caption><thead><tr><th>Nomor</th><th>Referensi</th><th>Ulang setiap</th><th>Transaksi berikutnya</th><th>Tanggal selesai</th><th>Total per kejadian</th><th>Status</th></tr></thead><tbody>'
-    for r in rows[:50]:
+    for r in rows[:list_size()]:
         state=states[r['akar_id']]
         out+='<tr><td><a href="'+BASE+'/'+str(r['akar_id'])+'">'+e(r['nomor'])+'</a></td><td>'+e(r['referensi'] or '—')+'</td><td>'+str(r['interval_bulan'])+' bulan</td><td>'+e(tanggal_tampil(state['berikutnya']) if state['berikutnya'] else 'Tidak ada')+'</td><td>'+e(tanggal_tampil(r['selesai']) if r['selesai'] else 'Tanpa akhir')+'</td><td class="number">'+money(sum(b['debit'] for b in r['baris']))+'</td><td>'+e(LABEL[state['status']])+'</td></tr>'
     if not rows:out+='<tr><td colspan="7">Belum ada jadwal. Tambahkan template dan jadwal untuk membukukan jurnal secara berulang.</td></tr>'
-    out+='</tbody></table></div><nav aria-label="Halaman jadwal">'
-    if page>1:out+='<a href="'+BASE+'?page='+str(page-1)+'">Sebelumnya</a> '
-    if len(rows)>50:out+='<a href="'+BASE+'?page='+str(page+1)+'">Berikutnya</a>'
-    return out+'</nav></section>'
+    return out+'</tbody></table></div>'+list_controls(BASE,page,len(rows)>list_size(),count=len(rows))+'</section>'
+
 def detail(row,state,history,attempts,page=1,*,actor='',company=''):
     root=str(row['akar_id']);out=STYLE+'<section class="panel"><h2>'+e(row['nomor'])+'</h2><div class="journal-actions"><a href="'+BASE+'">Daftar Transaksi Berulang</a>'
     if row['aksi']!='hapus':out+='<a href="'+BASE+'/'+root+'/ubah">Ubah</a><a href="'+BASE+'/'+root+'/hapus">Hapus</a>'
@@ -83,12 +83,9 @@ def detail(row,state,history,attempts,page=1,*,actor='',company=''):
             out+='<p role="status">Percobaan versi sebelumnya untuk '+e(tanggal_tampil(fail['tanggal']))+' gagal: '+e(REASON[fail['alasan']])+' Versi terbaru menunggu pemeriksaan otomatis. Waktu tunggu percobaan versi lama tidak berlaku; tidak ada jurnal sebagian.</p>'
     out+='<p><strong>Total per kejadian: '+money(sum(r['debit'] for r in row['baris']))+'</strong></p>'
     out+=lines(row['baris'])+'</section><section class="panel"><h2>Riwayat pelaksanaan</h2><p>Mengubah atau menghapus jurnal hasil tidak menjalankan ulang kejadiannya dan tidak mengubah template.</p><ol>'
-    for a in attempts[:50]:
+    for a in attempts[:list_size()]:
         out+='<li>'+e(tanggal_tampil(a['tanggal']))+' · Kejadian '+str(a['ordinal'])+' · '+('Berhasil — <a href="/jurnal-manual/'+str(a['jurnal_akar_id'])+'">Buka jurnal</a>' if a['jenis']=='berhasil' else 'Gagal — '+e(REASON[a['alasan']]))+'</li>'
     if not attempts:out+='<li>Belum ada pelaksanaan.</li>'
-    out+='</ol><nav aria-label="Halaman pelaksanaan">'
-    if page>1:out+='<a href="'+BASE+'/'+root+'?page='+str(page-1)+'">Sebelumnya</a> '
-    if len(attempts)>50:out+='<a href="'+BASE+'/'+root+'?page='+str(page+1)+'">Berikutnya</a>'
-    out+='</nav></section><section class="panel"><h2>Riwayat perubahan jadwal</h2><ol>'
-    for h in history:out+='<li>Versi '+str(h['versi'])+' · '+e({'buat':'Dibuat','ubah':'Diubah / diotorisasi ulang','hapus':'Dihapus, pelaksanaan dihentikan'}[h['aksi']])+' · '+money(sum(b['debit'] for b in h['baris']))+' per kejadian · '+e(h.get('aktor_label','Akun terdahulu'))+'</li>'
-    return out+'</ol></section>'+clear_pending(root,base=BASE,actor=actor,company=company)
+    out+='</ol>'+list_controls(BASE+'/'+root,page,len(attempts)>list_size(),count=len(attempts),label='Pelaksanaan per halaman')+'</section><section class="panel"><h2>Riwayat perubahan jadwal</h2><ol>'
+    for h in history[:list_size()]:out+='<li>Versi '+str(h['versi'])+' · '+e({'buat':'Dibuat','ubah':'Diubah / diotorisasi ulang','hapus':'Dihapus, pelaksanaan dihentikan'}[h['aksi']])+' · '+money(sum(b['debit'] for b in h['baris']))+' per kejadian · '+e(h.get('aktor_label','Akun terdahulu'))+'</li>'
+    return out+'</ol>'+history_controls(history,'versi_page','Versi jadwal per halaman')+'</section>'+clear_pending(root,base=BASE,actor=actor,company=company)

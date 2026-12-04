@@ -1,4 +1,5 @@
 """Biaya pemasok, pelunasan, dan rekonsiliasi per tanggal melalui principal perusahaan."""
+from .list_paging import size as list_size,offset as list_offset,sql as list_sql,controls as list_controls
 from datetime import date, datetime
 import os
 import re
@@ -137,7 +138,7 @@ def _records(cursor):
 def _page(page):
     if type(page) is not int or not 1 <= page <= 100000:
         raise IsianTidakValid('Halaman tidak tersedia.')
-    return (page - 1) * PAGE_SIZE
+    return list_offset(page)
 
 
 def pilihan(conn, q='', pemasok_id=None):
@@ -194,7 +195,7 @@ def daftar(conn, q='', page=1):
         raise IsianTidakValid('Kata pencarian terlalu panjang.')
     return _records(conn.execute(_RINGKAS + """
         WHERE strpos(lower(d.nama_pemasok),lower(%s))>0 OR strpos(lower(d.keterangan),lower(%s))>0
-        ORDER BY d.tanggal DESC,d.id LIMIT %s OFFSET %s""", (q, q, PAGE_SIZE + 1, _page(page))))
+        ORDER BY d.tanggal DESC,d.id LIMIT %s OFFSET %s""", (q, q, list_size() + 1, _page(page))))
 
 
 def detail(conn, ident):
@@ -274,7 +275,7 @@ def laporan(conn, per_tanggal, page=1):
     docs = _records(conn.execute('WITH ' + _POSISI + """
         SELECT id,pemasok_id,nama_pemasok,tanggal,jatuh_tempo,keterangan,jumlah,dibayar,sisa,umur_hari,kategori,akun_utang
         FROM terbuka ORDER BY jatuh_tempo,tanggal,id LIMIT %s OFFSET %s""",
-        (cutoff, PAGE_SIZE + 1, offset)))
+        (cutoff, list_size() + 1, offset)))
     umur = dict.fromkeys(AGE_LABELS, 0)
     umur.update(conn.execute('WITH ' + _POSISI + ' SELECT kategori,sum(sisa) FROM terbuka GROUP BY kategori',
                             (cutoff,)).fetchall())

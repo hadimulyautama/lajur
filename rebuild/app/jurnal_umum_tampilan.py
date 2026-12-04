@@ -1,4 +1,6 @@
 """Accessible manual-journal form and audit detail, independent of stock UI."""
+from .list_paging import history_controls
+from .list_paging import size as list_size,offset as list_offset,sql as list_sql,controls as list_controls
 from html import escape
 from . import jurnal_umum as domain,isian_tanggal
 from .tampilan_tanggal import tanggal_tampil
@@ -88,7 +90,7 @@ def listing(rows,page,*,loading=False,general=False):
     listing_base='/jurnal-umum' if general else BASE
     note='Seluruh jurnal yang sudah dibukukan, termasuk jurnal manual, transaksi modul dan pembalik. Ubah/Hapus dilakukan dari transaksi asal.' if general else 'Jurnal yang diinput sendiri serta draf lama yang belum diposting. Draf tidak mengubah saldo.'
     body=STYLE+'<section class="panel">'+('' if general else list_actions())+'<p>'+note+' Jumlah adalah total debit jurnal, bukan nominal faktur atau saldo bersih.</p><div class="table-wrap"><table class="journal-table journal-list"><caption>'+('Jurnal Umum' if general else 'Jurnal Manual')+'</caption>'+LIST_HEAD+'<tbody>'
-    for r in rows[:50]:
+    for r in rows[:list_size()]:
         legacy=r.get('jenis')=='lama';draft=r['aksi']=='draf'
         path=('/jurnal/'+str(r['id'])) if general else BASE+('/draf/' if legacy else '/')+str(r['akar_id'])
         label=r['nomor'] or ('Belum bernomor' if draft else 'Tanpa nomor jurnal')
@@ -96,10 +98,8 @@ def listing(rows,page,*,loading=False,general=False):
         total=domain.display_total(r['baris'])
         body+='<tr><td><a href="'+path+'">'+e(label)+'</a><span class="journal-status">'+status+'</span>'+('<small class="journal-status">Versi '+e(r['nomor_versi'])+'</small>' if r.get('nomor_versi') and r['nomor_versi']!=r['nomor'] else '')+'</td><td>'+e(r['referensi'] or '—')+'</td><td>'+e(tanggal_tampil(r['tanggal']) if r['tanggal'] else 'Belum ditentukan')+'</td><td class="number">'+(money(total) if total is not None else 'Periksa isian')+'</td></tr>'
     if not rows:body+='<tr><td colspan="4">'+('Memuat jurnal…' if loading else 'Belum ada jurnal.')+'</td></tr>'
-    body+='</tbody></table></div><nav aria-label="Halaman jurnal">'
-    if page>1:body+='<a href="'+listing_base+'?page='+str(page-1)+'">Sebelumnya</a> '
-    if len(rows)>50:body+='<a href="'+listing_base+'?page='+str(page+1)+'">Berikutnya</a>'
-    return body+'</nav></section>'
+    return body+'</tbody></table></div>'+list_controls(listing_base,page,len(rows)>list_size(),count=len(rows),loading=loading)+'</section>'
+
 
 def legacy_detail(row,*,csrf,company,posting_enabled,error="",posting_date="",request_key=None,revision=None):
     posted=bool(row['jurnal_id']);total=domain.display_total(row['baris'])
@@ -138,12 +138,12 @@ def detail(row,history,reason='',*,actor='',company=''):
     body+='<dl class="journal-summary"><div><dt>Tanggal Transaksi</dt><dd>'+e(tanggal_tampil(row['tanggal']))+'</dd></div><div><dt>Referensi</dt><dd>'+e(row['referensi'] or '—')+'</dd></div><div><dt>Versi</dt><dd>'+str(row['versi'])+'</dd></div></dl><div class="table-wrap"><table class="journal-table"><thead><tr><th>Akun</th><th>Deskripsi</th><th>Debit</th><th>Kredit</th></tr></thead><tbody>'
     for r in row['baris']:body+='<tr><td>'+e(r['akun'])+'</td><td>'+e(r['deskripsi'])+'</td><td class="number">'+money(r['debit'])+'</td><td class="number">'+money(r['kredit'])+'</td></tr>'
     total=sum(r['debit'] for r in row['baris']);body+='</tbody><tfoot><tr><th colspan="2">Total</th><td class="number">'+money(total)+'</td><td class="number">'+money(total)+'</td></tr></tfoot></table></div></section><section class="panel"><h2>Riwayat jurnal</h2><ol>'
-    for r in history:
+    for r in history[:list_size()]:
         body+='<li>Versi '+str(r['versi'])+' — '+e({'buat':'Dibuat','ubah':'Diubah','hapus':'Dihapus'}[r['aksi']])+': '+e(r['nomor'])
         for key,label in [('jurnal_id','Jurnal'),('pembalik_id','Pembalik')]:
             if r[key]:body+=' · <a href="/jurnal/'+str(r[key])+'">'+label+'</a>'
         body+='</li>'
-    return body+'</ol></section>'+clear_pending(root,base=BASE,actor=actor,company=company)
+    return body+'</ol>'+history_controls(history,'versi_page','Versi jurnal per halaman')+'</section>'+clear_pending(root,base=BASE,actor=actor,company=company)
 
 def clear_pending(root,*,base,actor,company):
     # Only request identifiers, never amounts, CSRF/session tokens or line data.
