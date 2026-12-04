@@ -84,5 +84,17 @@ class RecurringScaffold(unittest.IsolatedAsyncioTestCase):
    response=routes.new(req);first=await anext(response.body_iterator)
   self.assertIn('Tanggal mulai',first);self.assertIn('disabled',first);self.assertEqual(calls,[])
 
-if __name__=='__main__':unittest.main()
 
+class RetryVersionCopy(unittest.TestCase):
+ def row_state(self,same):
+  ident=uuid4();row=dict(id=ident,akar_id=uuid4(),nomor='JUB1',referensi='',aksi='ubah',versi=2,mulai=date(2026,1,31),interval_bulan=1,selesai=None,baris=d.payload(values())['baris'])
+  state=dict(status='aktif',berikutnya='2026-02-28',jumlah_berhasil=1,penanggung_jawab=dict(email='admin@contoh.invalid'),terakhir_gagal=dict(versi_id=str(ident if same else uuid4()),tanggal='2026-02-28',alasan='akun'))
+  return row,state
+ def test_old_failure_does_not_impose_old_backoff_copy(self):
+  row,state=self.row_state(False);html=v.detail(row,state,[],[])
+  self.assertIn('Percobaan versi sebelumnya',html);self.assertIn('Versi terbaru menunggu',html);self.assertNotIn('paling cepat lima menit',html)
+ def test_current_failure_still_explains_backoff(self):
+  row,state=self.row_state(True);html=v.detail(row,state,[],[])
+  self.assertIn('paling cepat lima menit',html);self.assertIn('Total per kejadian',html)
+
+if __name__=='__main__':unittest.main()

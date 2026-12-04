@@ -16,7 +16,7 @@ def available(conn):
     if not gate.ready(conn):raise HTTPException(503,'Transaksi Berulang belum siap. Tidak ada perubahan disimpan.')
 def initial(active,request):
     return dict(mulai=manual.today().isoformat(),interval_bulan='1',selesai='',tanpa_akhir='',nomor='',referensi='',baris=[dict(akun='',deskripsi='',debit='',kredit='') for _ in range(2)],
-        csrf=request.cookies.get('lajur_csrf',''),company=str(active[1]),permintaan=str(uuid4()),revisi='0',aksi='simpan')
+        operator_id=str(active[0]),csrf=request.cookies.get('lajur_csrf',''),company=str(active[1]),permintaan=str(uuid4()),revisi='0',aksi='simpan')
 
 def identity_labels(ids):
     from . import db
@@ -65,7 +65,7 @@ def detail(request:Request,root:UUID,page:int=1):
             history=domain.versions(c,root);state=domain.status(c,root);attempts=domain.executions(c,root,page)
         labels=identity_labels([r['pengguna_id'] for r in history])
         for version in history:version['aktor_label']=labels.get(version['pengguna_id'],'Akun terdahulu')
-        return view.detail(row,state,history,attempts,page)
+        return view.detail(row,state,history,attempts,page,actor=str(active[0]),company=str(active[1]))
     return web._stream_page('Detail Transaksi Berulang',active,request,load,SCAFFOLD)
 def open_form(request,root,kind):
     active=session(request)
@@ -74,7 +74,7 @@ def open_form(request,root,kind):
             available(c);row=domain.source(c,root)
             if not row:return '<p>Jadwal tidak tersedia di perusahaan ini.</p>'
             state=domain.status(c,root)
-            if row['aksi']=='hapus':return view.detail(row,state,domain.versions(c,root),domain.executions(c,root))
+            if row['aksi']=='hapus':return view.detail(row,state,domain.versions(c,root),domain.executions(c,root),actor=str(active[0]),company=str(active[1]))
             values=initial(active,request);values.update(domain.values_from(row),revisi=str(row['versi']))
             accounts=choices(c,values) if kind=='ubah' else []
         return editor(root,values,accounts,active=active,kind=kind,before=row,state=state)
@@ -90,6 +90,7 @@ def save(request:Request,root:UUID,kind:str,data=Depends(browser_form)):
     try:values=domain.form_values(data);company=UUID(values['company'])
     except (domain.Invalid,ValueError,TypeError) as exc:raise HTTPException(422,str(exc)) from None
     web._csrf(request,active,values['csrf']);web._check_company(active,company)
+    values['operator_id']=str(active[0])
     before=None;state=None;error='';code=200;attempted=False;uncertain=False;accounts=[]
     try:
         if values['aksi']!='simpan':
@@ -150,6 +151,7 @@ def recover(request:Request,root:UUID,kind:str,data=Depends(browser_form)):
             accounts=choices(c,values) if kind!='hapus' else []
     except psycopg.Error:
         return response_page('Periksa hasil Simpan',view.recovery(root,values,kind,'Hasil belum dapat diperiksa. Isian tetap; periksa lagi sebelum mencoba Simpan.'),active,status_code=503,request=request)
+    values['operator_id']=str(active[0])
     # Read-only status checks cannot exclude an in-flight commit. Reusing the
     # original key/payload makes any explicit retry serialize safely in SQL.
     return response_page('Jadwal belum tercatat',editor(root,values,accounts,active=active,kind=kind,before=before,state=state,

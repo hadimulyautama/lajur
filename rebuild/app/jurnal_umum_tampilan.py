@@ -19,6 +19,15 @@ STYLE="""<style>
 CLIENT=r"""<script>(()=>{
 const f=document.querySelector('[data-journal-form]');if(!f)return;
 const list=f.querySelector('[data-journal-lines]'),out=f.querySelector('[data-journal-total]'),save=f.querySelector('[data-journal-save]');
+const saveLabel=save.textContent,transport=document.createElement('p'),check=document.createElement('a'),pendingKey='lajur.journal.pending.v1';
+transport.hidden=true;transport.dataset.journalTransportCheck='1';check.textContent='Periksa hasil Simpan';
+const actionURL=new URL(f.action,location.origin),parts=actionURL.pathname.split('/'),kind=parts.at(-1),root=parts.at(-2),base=parts.slice(0,-2).join('/'),actor=f.dataset.journalActor||'',company=f.elements.company.value;
+const uuid=v=>/^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/.test(v||'');
+const ownPending=()=>{try{const p=JSON.parse(sessionStorage.getItem(pendingKey)||'null');return p&&p.base===base&&p.company===company&&p.actor===actor&&uuid(p.key)&&uuid(p.root)&&['buat','ubah'].includes(p.kind)&&(kind==='buat'&&p.kind==='buat'||p.kind===kind&&p.root===root)?p:null;}catch{return null;}};
+const displayPending=p=>{check.href=base+'/status/'+encodeURIComponent(p?.key||f.elements.permintaan.value);transport.hidden=false;};
+transport.append(check,document.createTextNode(' — Jika respons terputus, periksa hasil sebelum mencoba lagi. Identitas permintaan tetap sama agar tidak ganda.'));save.parentElement.after(transport);
+const restorePending=()=>{const p=ownPending();if(p){displayPending(p);if(kind==='buat'&&p.kind==='buat'){f.action=base+'/'+p.root+'/buat';f.elements.permintaan.value=p.key;}}if(f.dataset.sent){displayPending(p);delete f.dataset.sent;save.disabled=false;save.textContent=saveLabel;}};
+restorePending();window.addEventListener('pageshow',restorePending);
 const minor=v=>{v=v.trim()||'0';if(!/^\d{1,13}(?:\.\d{1,2})?$/.test(v))return null;let[a,b='']=v.split('.');return BigInt(a)*100n+BigInt(b.padEnd(2,'0'));};
 const fmt=n=>(Number(n)/100).toLocaleString('id-ID',{style:'currency',currency:'IDR'});
 const update=()=>{let d=0n,k=0n,valid=true;const lines=[...list.children];
@@ -31,7 +40,7 @@ const update=()=>{let d=0n,k=0n,valid=true;const lines=[...list.children];
 };
 f.querySelector('[data-add]').addEventListener('click',ev=>{ev.preventDefault();if(list.children.length>=50)return;const line=list.firstElementChild.cloneNode(true);line.querySelectorAll('input').forEach(i=>{i.value='';i.removeAttribute('id');});line.querySelectorAll('label').forEach(l=>l.removeAttribute('for'));list.append(line);update();line.querySelector('input').focus();});
 f.addEventListener('click',ev=>{const b=ev.target.closest('[data-remove]');if(!b)return;ev.preventDefault();if(list.children.length<=2)return;const next=b.closest('fieldset').nextElementSibling||b.closest('fieldset').previousElementSibling;b.closest('fieldset').remove();update();next?.querySelector('input')?.focus();});
-f.addEventListener('input',update);f.addEventListener('submit',ev=>{if(ev.submitter?.name==='aksi'&&ev.submitter.value!=='simpan')return;if(f.dataset.sent){ev.preventDefault();return;}f.dataset.sent='1';save.disabled=true;save.textContent='Menyimpan…';});
+f.addEventListener('input',update);f.addEventListener('submit',ev=>{if(ev.submitter?.name==='aksi'&&ev.submitter.value!=='simpan')return;if(f.dataset.sent){ev.preventDefault();return;}f.dataset.sent='1';transport.hidden=false;try{const u=new URL(f.action,location.origin);sessionStorage.setItem(pendingKey,JSON.stringify({base,company,actor,root:u.pathname.split('/').at(-2),kind,key:f.elements.permintaan.value}));}catch{}displayPending(null);save.disabled=true;save.textContent='Menyimpan…';});
 update();
 })();</script>"""
 def hidden(name,value):return '<input type="hidden" name="'+e(name)+'" value="'+e(value)+'">'
@@ -51,7 +60,7 @@ def editor(root,values,accounts,*,kind='buat',error='',uncertain=False,before=No
     if error:head+='<div class="journal-error" role="alert" tabindex="-1">'+e(error)+'</div>'
     if uncertain:return recovery(root,values,kind,error)
     fields=''.join(hidden(k,values[k]) for k in ('csrf','company','permintaan','revisi'))
-    body='<form class="journal-form" data-journal-form method="post" action="'+BASE+'/'+str(root)+'/'+kind+'">'+fields
+    body='<form class="journal-form" data-journal-form data-journal-actor="'+e(values.get('operator_id',''))+'" method="post" action="'+BASE+'/'+str(root)+'/'+kind+'">'+fields
     if kind=='hapus':
         for k in ('tanggal','nomor','referensi'):body+=hidden(k,values[k])
         for r in values['baris']:
@@ -80,7 +89,7 @@ def listing(rows,page):
     if page>1:body+='<a href="'+BASE+'?page='+str(page-1)+'">Sebelumnya</a> '
     if len(rows)>50:body+='<a href="'+BASE+'?page='+str(page+1)+'">Berikutnya</a>'
     return body+'</nav></section>'
-def detail(row,history,reason=''):
+def detail(row,history,reason='',*,actor='',company=''):
     root=str(row['akar_id'])
     body=STYLE+'<section class="panel"><h2>'+e(row['nomor'])+'</h2><div class="journal-actions"><a href="'+BASE+'">Kembali ke Jurnal Umum</a>'
     if row['aksi']!='hapus' and not reason:body+='<a href="'+BASE+'/'+root+'/ubah">Ubah</a><a href="'+BASE+'/'+root+'/hapus">Hapus</a>'
@@ -95,4 +104,11 @@ def detail(row,history,reason=''):
         for key,label in [('jurnal_id','Jurnal'),('pembalik_id','Pembalik')]:
             if r[key]:body+=' · <a href="/jurnal/'+str(r[key])+'">'+label+'</a>'
         body+='</li>'
-    return body+'</ol></section>'
+    return body+'</ol></section>'+clear_pending(root,base=BASE,actor=actor,company=company)
+
+def clear_pending(root,*,base,actor,company):
+    # Only request identifiers, never amounts, CSRF/session tokens or line data.
+    import json
+    if not actor or not company:return ''
+    expected=dict(root=str(root),base=base,actor=str(actor),company=str(company))
+    return '<script>(()=>{try{const k="lajur.journal.pending.v1",p=JSON.parse(sessionStorage.getItem(k)||"null"),e='+json.dumps(expected)+';if(p&&Object.keys(e).every(n=>p[n]===e[n]))sessionStorage.removeItem(k);}catch{}})();</script>'

@@ -1,6 +1,6 @@
 """Recurring document views; Save schedules, never pretends a journal has posted."""
 from . import jurnal_berulang as domain,isian_tanggal
-from .jurnal_umum_tampilan import e,money,hidden,STYLE,CLIENT
+from .jurnal_umum_tampilan import e,money,hidden,STYLE,CLIENT,clear_pending
 from .baris_jurnal_ui import controls
 from .tampilan_tanggal import tanggal_tampil
 BASE=domain.BASE
@@ -28,7 +28,7 @@ def editor(root,values,accounts,*,kind='buat',error='',uncertain=False,before=No
     title={'buat':'Tambah Transaksi Berulang','ubah':'Ubah Transaksi Berulang','hapus':'Hapus Transaksi Berulang'}[kind]
     out=STYLE+isian_tanggal.STYLE+'<section class="panel"><h2>'+('Konfirmasi Hapus Jadwal' if kind=='hapus' else 'Template jurnal dan jadwal')+'</h2>'
     if error:out+='<p class="journal-error" role="alert" tabindex="-1">'+e(error)+'</p>'
-    out+='<form class="journal-form" data-journal-form method="post" action="'+BASE+'/'+str(root)+'/'+kind+'">'
+    out+='<form class="journal-form" data-journal-form data-journal-actor="'+e(values.get('operator_id',''))+'" method="post" action="'+BASE+'/'+str(root)+'/'+kind+'">'
     if kind=='hapus':
         out+=fields(values)+'<section class="journal-impact"><h3>Dampak Hapus jadwal</h3><p>Pelaksanaan berikutnya dihentikan. Jurnal yang sudah terbentuk tetap tercatat beserta riwayatnya; tidak ada saldo yang dibalik oleh tindakan ini.</p>'
         if state:out+='<p>Sudah dibukukan '+str(state['jumlah_berhasil'])+' kejadian. Berikutnya: '+e(tanggal_tampil(state['berikutnya']) if state['berikutnya'] else 'Tidak ada')+'.</p>'
@@ -69,14 +69,19 @@ def listing(rows,states,page):
     if page>1:out+='<a href="'+BASE+'?page='+str(page-1)+'">Sebelumnya</a> '
     if len(rows)>50:out+='<a href="'+BASE+'?page='+str(page+1)+'">Berikutnya</a>'
     return out+'</nav></section>'
-def detail(row,state,history,attempts,page=1):
+def detail(row,state,history,attempts,page=1,*,actor='',company=''):
     root=str(row['akar_id']);out=STYLE+'<section class="panel"><h2>'+e(row['nomor'])+'</h2><div class="journal-actions"><a href="'+BASE+'">Daftar Transaksi Berulang</a>'
     if row['aksi']!='hapus':out+='<a href="'+BASE+'/'+root+'/ubah">Ubah</a><a href="'+BASE+'/'+root+'/hapus">Hapus</a>'
     out+='</div><dl class="journal-summary"><div><dt>Status</dt><dd>'+e(LABEL[state['status']])+'</dd></div><div><dt>Berikutnya</dt><dd>'+e(tanggal_tampil(state['berikutnya']) if state['berikutnya'] else 'Tidak ada')+'</dd></div><div><dt>Sudah dibukukan</dt><dd>'+str(state['jumlah_berhasil'])+' kejadian</dd></div><div><dt>Mulai / interval</dt><dd>'+e(tanggal_tampil(row['mulai']))+' / '+str(row['interval_bulan'])+' bulan</dd></div><div><dt>Selesai</dt><dd>'+e(tanggal_tampil(row['selesai']) if row['selesai'] else 'Tanpa akhir')+'</dd></div><div><dt>Penanggung jawab</dt><dd>'+e(state['penanggung_jawab']['email'])+' (admin)</dd></div></dl><p>Referensi: '+e(row['referensi'] or '—')+'</p>'
     if state['jumlah_berhasil']==0 and state['status']=='aktif':out+='<p role="status">Jadwal tersimpan, menunggu pelaksanaan otomatis saat jatuh tempo.</p>'
     if state['status']=='akses_dijeda':out+='<p role="alert">Akses penanggung jawab tidak aktif. Admin yang sah dapat Ubah untuk mengambil tanggung jawab; jurnal tidak dibuat dengan akun pengganti otomatis.</p>'
     if state['terakhir_gagal'] and state['status'] not in ('dihapus','selesai'):
-        fail=state['terakhir_gagal'];out+='<p class="journal-error" role="status">Kejadian '+e(tanggal_tampil(fail['tanggal']))+' tertunda: '+e(REASON[fail['alasan']])+' Tidak ada jurnal sebagian. Perbaiki penyebab; percobaan otomatis berikut dibatasi paling cepat lima menit setelah kegagalan pada versi yang sama.</p>'
+        fail=state['terakhir_gagal']
+        if str(fail['versi_id'])==str(row['id']):
+            out+='<p class="journal-error" role="status">Kejadian '+e(tanggal_tampil(fail['tanggal']))+' tertunda: '+e(REASON[fail['alasan']])+' Tidak ada jurnal sebagian. Perbaiki penyebab; percobaan otomatis berikut dibatasi paling cepat lima menit setelah kegagalan pada versi yang sama.</p>'
+        else:
+            out+='<p role="status">Percobaan versi sebelumnya untuk '+e(tanggal_tampil(fail['tanggal']))+' gagal: '+e(REASON[fail['alasan']])+' Versi terbaru menunggu pemeriksaan otomatis. Waktu tunggu percobaan versi lama tidak berlaku; tidak ada jurnal sebagian.</p>'
+    out+='<p><strong>Total per kejadian: '+money(sum(r['debit'] for r in row['baris']))+'</strong></p>'
     out+=lines(row['baris'])+'</section><section class="panel"><h2>Riwayat pelaksanaan</h2><p>Mengubah atau menghapus jurnal hasil tidak menjalankan ulang kejadiannya dan tidak mengubah template.</p><ol>'
     for a in attempts[:50]:
         out+='<li>'+e(tanggal_tampil(a['tanggal']))+' · Kejadian '+str(a['ordinal'])+' · '+('Berhasil — <a href="/jurnal-umum/'+str(a['jurnal_akar_id'])+'">Buka jurnal</a>' if a['jenis']=='berhasil' else 'Gagal — '+e(REASON[a['alasan']]))+'</li>'
@@ -86,4 +91,4 @@ def detail(row,state,history,attempts,page=1):
     if len(attempts)>50:out+='<a href="'+BASE+'/'+root+'?page='+str(page+1)+'">Berikutnya</a>'
     out+='</nav></section><section class="panel"><h2>Riwayat perubahan jadwal</h2><ol>'
     for h in history:out+='<li>Versi '+str(h['versi'])+' · '+e({'buat':'Dibuat','ubah':'Diubah / diotorisasi ulang','hapus':'Dihapus, pelaksanaan dihentikan'}[h['aksi']])+' · '+money(sum(b['debit'] for b in h['baris']))+' per kejadian · '+e(h.get('aktor_label','Akun terdahulu'))+'</li>'
-    return out+'</ol></section>'
+    return out+'</ol></section>'+clear_pending(root,base=BASE,actor=actor,company=company)

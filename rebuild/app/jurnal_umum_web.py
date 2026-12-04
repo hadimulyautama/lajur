@@ -15,7 +15,7 @@ def available(conn):
     if not gate.ready(conn):raise HTTPException(503,'Jurnal Umum belum siap. Tidak ada perubahan disimpan.')
 def initial(active,request):
     return dict(tanggal=domain.today().isoformat(),nomor='',referensi='',baris=[dict(akun='',deskripsi='',debit='',kredit='') for _ in range(2)],
-        csrf=request.cookies.get('lajur_csrf',''),company=str(active[1]),permintaan=str(uuid4()),revisi='0',aksi='simpan')
+        operator_id=str(active[0]),csrf=request.cookies.get('lajur_csrf',''),company=str(active[1]),permintaan=str(uuid4()),revisi='0',aksi='simpan')
 def choices(conn,values):
     found=domain.accounts(conn,[r['akun'] for r in values['baris']])
     if len(found)>2000:raise HTTPException(503,'Daftar akun terlalu besar untuk formulir ini; belum ada perubahan disimpan.')
@@ -53,7 +53,7 @@ def detail(request:Request,root:UUID):
             from . import jurnal_berulang as recurring
             origin=recurring.origin(c,root)
         note=('<section class="panel"><p>Jurnal hasil <a href="'+recurring.BASE+'/'+str(origin[0])+'">Transaksi Berulang</a>, kejadian '+str(origin[1])+'. Ubah/Hapus jurnal ini tidak mengubah jadwal dan tidak menjalankan ulang kejadian.</p></section>') if origin else ''
-        return note+view.detail(row,history,reason)
+        return note+view.detail(row,history,reason,actor=str(active[0]),company=str(active[1]))
     return web._stream_page('Detail Jurnal Umum',active,request,load,SCAFFOLD)
 def open_form(request,root,kind):
     active=session(request)
@@ -62,7 +62,7 @@ def open_form(request,root,kind):
             available(c);row=domain.source(c,root)
             if not row:return '<p>Jurnal tidak tersedia di perusahaan ini.</p>'
             reason=domain.period_reason(c,row)
-            if row['aksi']=='hapus' or reason:return view.detail(row,domain.history(c,root),reason)
+            if row['aksi']=='hapus' or reason:return view.detail(row,domain.history(c,root),reason,actor=str(active[0]),company=str(active[1]))
             values=initial(active,request);values.update(domain.values_from(row),revisi=str(row['versi']))
             accounts=choices(c,values) if kind=='ubah' else []
             from . import jurnal_berulang as recurring
@@ -81,6 +81,7 @@ def save(request:Request,root:UUID,kind:str,data=Depends(browser_form)):
     try:values=domain.form_values(data);company=UUID(values['company'])
     except (domain.Invalid,ValueError,TypeError) as exc:raise HTTPException(422,str(exc)) from None
     web._csrf(request,active,values['csrf']);web._check_company(active,company)
+    values['operator_id']=str(active[0])
     before=None;error='';code=200;attempted=False;uncertain=False;accounts=[]
     try:
         if values['aksi']!='simpan':
@@ -140,6 +141,7 @@ def recover(request:Request,root:UUID,kind:str,data=Depends(browser_form)):
             accounts=choices(c,values) if kind!='hapus' else []
     except psycopg.Error:
         return response_page('Periksa hasil Simpan',view.recovery(root,values,kind,'Hasil belum dapat diperiksa. Isian tetap; periksa lagi sebelum mencoba Simpan.'),active,status_code=503,request=request)
+    values['operator_id']=str(active[0])
     # Read-only status checks cannot exclude an in-flight commit. Reusing the
     # original key/payload makes any explicit retry serialize safely in SQL.
     return response_page('Jurnal belum tercatat',view.editor(root,values,accounts,kind=kind,before=before,
