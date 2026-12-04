@@ -7,6 +7,7 @@ from psycopg.types.json import Jsonb
 from . import manufaktur as domain,manufaktur_gate as gate,manufaktur_tampilan as view,produk_web as catalog,web
 from .persediaan_forms import response_page,checked_json
 from .tampilan_tanggal import waktu_tampil
+from . import formula_opsional_gate
 from .kas_bank import rupiah
 from . import produk_persediaan
 
@@ -30,6 +31,30 @@ def selected(values):
     return ids
 
 
+
+def preserve_output_quantity(conn,active,ident,base_revision,formula,known):
+    """Preserve invisible legacy quantity from immutable receipts, never browser input.
+
+    These are indexed SELECTs only. The canonical writer still owns locks, current
+    revision checks, the first DML/XID, replay validation and the atomic save.
+    """
+    if known:
+        actor,product,quantity=known
+        if actor!=active[0] or product!=ident:
+            raise produk_persediaan.Conflict('Permintaan sudah dipakai untuk isian lain.')
+    elif base_revision:
+        row=conn.execute("""SELECT payload->'formula'->'jumlah_hasil'
+            FROM lajur.audit_produk_manufaktur
+            WHERE perusahaan_id=%s AND produk_id=%s AND revisi=%s""",
+            (active[1],ident,base_revision)).fetchone()
+        if row is None:
+            raise produk_persediaan.Conflict('Versi formula berubah atau tidak tersedia. Buka kembali detail sebelum menyimpan.')
+        quantity=row[0]
+    else:
+        quantity=None
+    return dict(formula,jumlah_hasil=quantity)
+
+
 def editor(conn,active,csrf,ident,rev,values,*,loading=False,error=''):
     units,accounts=catalog.choices(conn) if conn else ((),())
     goods=domain.goods(conn,selected=selected(values))['items'] if conn else []
@@ -42,10 +67,10 @@ def editor(conn,active,csrf,ident,rev,values,*,loading=False,error=''):
 
 def listing(q,status,page,records=None):
     rows=''
-    for ident,sku,name,active,revision,quantity,unit in (records or [])[:40]:
-        rows+='<tr><td><a href="/manufaktur/'+str(ident)+'">'+text(name)+'</a><small>'+text(sku)+'</small></td><td>'+text(quantity)+' '+text(unit)+'</td><td>Versi '+str(revision)+'</td><td>'+('Aktif' if active else 'Diarsipkan')+'</td></tr>'
+    for ident,sku,name,active,revision,unit in (records or [])[:40]:
+        rows+='<tr><td><a href="/manufaktur/'+str(ident)+'">'+text(name)+'</a><small>'+text(sku)+'</small></td><td>'+text(unit)+'</td><td>Versi '+str(revision)+'</td><td>'+('Aktif' if active else 'Diarsipkan')+'</td></tr>'
     if records==[]:rows='<tr><td colspan="4">Belum ada produk manufaktur yang cocok. Tambahkan produk beserta formulanya.</td></tr>'
-    return catalog.STYLES+'<div class="catalog"><section class="panel">'+catalog.table('Produk manufaktur',('Produk / SKU','Acuan hasil utama','Formula','Status'),rows)+catalog.navigate('/manufaktur',page,bool(records and len(records)>40),dict(q=q,status=status))+'</section></div>'
+    return catalog.STYLES+'<div class="catalog"><section class="panel">'+catalog.table('Produk manufaktur',('Produk / SKU','Satuan hasil','Formula','Status'),rows)+catalog.navigate('/manufaktur',page,bool(records and len(records)>40),dict(q=q,status=status))+'</section></div>'
 
 
 @router.get('/manufaktur')
@@ -58,7 +83,7 @@ def index(request:Request,q:str='',status:str='aktif',page:int=1):
         +catalog.select('status','Status',catalog.STATUS,status)+'</div><p><button>Terapkan filter</button></p></form></section></div>')
     def load():
         with web._principal(active,read_snapshot=True) as conn:
-            rows=conn.execute("""SELECT p.id,p.sku,p.nama,p.aktif,m.revisi,m.snapshot->'hasil_utama'->>'jumlah',m.snapshot->'hasil_utama'->>'satuan'
+            rows=conn.execute("""SELECT p.id,p.sku,p.nama,p.aktif,m.revisi,m.snapshot->'hasil_utama'->>'satuan'
                 FROM lajur.produk_manufaktur m JOIN lajur.produk p ON(p.perusahaan_id,p.id)=(m.perusahaan_id,m.produk_id)
                 WHERE(%s='semua' OR p.aktif=%s) AND(strpos(lower(p.nama),lower(%s))>0 OR strpos(lower(p.sku),lower(%s))>0)
                 ORDER BY lower(p.nama),p.id LIMIT 41 OFFSET %s""",(status,status=='aktif',q,q,(page-1)*40)).fetchall()
@@ -132,7 +157,7 @@ def version(request:Request,ident:UUID,version:int):
             if rec['versi_formula']:
                 label='<a href="/manufaktur/'+text(rec['produk'])+'/versi/'+str(rec['versi_formula'])+'">'+label+' · Formula versi '+str(rec['versi_formula'])+'</a>'
             return '<tr><td>'+label+'</td><td>'+('Belum ditetapkan' if rec['jumlah'] is None else text(rec['jumlah']))+'</td><td>'+text(rec['satuan'])+'</td></tr>'
-        body='<section class="panel"><h2>'+text(snap['produk']['nama'])+' · Formula versi '+str(version)+'</h2><p>'+text(snap['produk']['sku'])+' · '+text(waktu_tampil(at))+'</p><p>Acuan hasil utama: '+text(snap['hasil_utama']['jumlah'])+' '+text(snap['hasil_utama']['satuan'])+'</p><p>Snapshot historis; tautan formula berulang dapat dibuka, tanpa produksi otomatis.</p></section>'
+        body='<section class="panel"><h2>'+text(snap['produk']['nama'])+' · Formula versi '+str(version)+'</h2><p>'+text(snap['produk']['sku'])+' · '+text(waktu_tampil(at))+'</p><p>Satuan hasil: '+text(snap['hasil_utama']['satuan'])+'</p><p>Snapshot historis; tautan formula berulang dapat dibuka, tanpa produksi otomatis.</p></section>'
         body+='<section class="panel">'+catalog.table('Bahan / komponen',('Barang','Jumlah','Satuan'),''.join(material(r) for r in snap['bahan']))+'</section>'
         body+='<section class="panel">'+catalog.table('Hasil samping',('Barang','Jumlah rencana','Satuan'),''.join(material(r) for r in snap['hasil_samping']) or '<tr><td colspan="3">Tidak ada hasil samping.</td></tr>')+'</section>'
         body+='<section class="panel"><h2>Biaya produksi rencana</h2>'+''.join('<p>'+text(r['akun'])+' · '+text(r['nama'])+': '+text(rupiah(r['nilai']))+'</p>' for r in snap['biaya'])+'<p>Total biaya produksi rencana: '+text(rupiah(snap['total_biaya_produksi']))+'</p><p>Biaya bahan / HPP belum dihitung; master tidak mengubah persediaan atau jurnal.</p><p>'+text(snap['catatan'])+'</p></section>'
@@ -144,7 +169,10 @@ def version(request:Request,ident:UUID,version:int):
 def save(request:Request,ident:UUID,data=Depends(browser_form)):
     active=catalog.authorize_form(request,data)
     try:
-        values=domain.form_values(data);rev=domain.revision(domain.single(data,'revisi'))
+        values=domain.form_values(data)
+        # The retired browser control must not change historical reference data.
+        values['formula_jumlah']=''
+        rev=domain.revision(domain.single(data,'revisi'))
     except domain.Invalid as exc:
         raise HTTPException(422,str(exc)) from None
     error='';status=422;sent=False
@@ -154,8 +182,11 @@ def save(request:Request,ident:UUID,data=Depends(browser_form)):
         if rev==0 and values['aktif']!='1':raise domain.Invalid('Produk baru harus aktif. Arsipkan dari detail setelah tersimpan.')
         with web._principal(active) as conn:
             if not gate.installed(conn) or not gate.ready(conn):raise HTTPException(503,'Manufaktur belum siap menerima penyimpanan.')
-            known=conn.execute('SELECT pengguna_id FROM lajur.audit_produk_manufaktur WHERE permintaan_id=%s',(key,)).fetchone()
+            known=conn.execute("SELECT pengguna_id,produk_id,payload->'formula'->'jumlah_hasil' FROM lajur.audit_produk_manufaktur WHERE perusahaan_id=%s AND permintaan_id=%s",(active[1],key)).fetchone()
             if not known and not gate.enabled():raise HTTPException(503,'Penyimpanan manufaktur sedang dijeda. Isian tetap; coba kembali nanti.')
+            formula=preserve_output_quantity(conn,active,ident,formula_rev,formula,known)
+            if (formula['jumlah_hasil'] is None or any(r['jumlah'] is None for r in formula['bahan'])) and not formula_opsional_gate.installed(conn):
+                raise domain.Invalid('Manufaktur sedang disiapkan untuk versi baru. Isian tetap tersedia; belum ada perubahan disimpan.')
             sent=True
             produk_persediaan.manufacturing(conn,active,ident,rev,formula_rev,key,product,formula,values)
     except produk_persediaan.Conflict as exc:

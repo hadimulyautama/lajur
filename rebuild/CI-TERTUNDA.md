@@ -1,5 +1,12 @@
 # CI penuh tertunda — Lajur
 
+## PR46 revisi Hapus Acuan —4Desember2026, HOLD lokal
+
+Exact aplikasi2418ef35f7d709f0d9d194051e45a31677a0f0e7,110berkas/digest61b821c2a341ad20b3847f7768aa727ef74d37ee40d125172fcf2d2df4d06b5e.64unit terarah dan22kasus owner browser1366/390/NoJS lulus pada PostgreSQL18.7 sintetis/schema0034; oracle stok/jurnal, replay, Batal, legacy/tenant dan pemulihan arsip34 cocok. Tidak ada review independen baru.55varian independen lama terikatc565; CI47182116385 hanya berlaku untukhead250, bukan revisi2418.
+
+**Full CI NOT RUN**, remote targeted belum dijalankan untuk revisi ini. Belum push/deploy, Beta45/schema0033 tetap. Patch2aec2134/kartu dawn-poetry-50570577 lama masih menunjuk250 dan tidak boleh diterapkan atau diganti diam-diam. Gerbang: tutup permintaan lama secara resmi, review delta/CI terarah exact, lalu promosi/backup/migrasi34/aktivasi sesuai prosedur. Jangan kembali ke reader33 sesudah34. Batas dan bukti di [QA delta](HAPUS-ACUAN46-QA.md). Cakupan penuh dan utangPR18 tetap.
+
+
 ## Kandidat Laba Rugi kanonis —3Desember2026, belum rilis
 
 Kode aplikasi `41fc97774542ad7acdfcc9278cb75498255f5d45`,108berkas/digest`ca304a40fa60a8d277c841f8c5a814de90fce00ff966a2a760c32984a717abc6`, di atas Beta43`f8546c7`/schema0033. Commit catatan dan head PR final bisa berbeda tanpa perubahan aplikasi; exact dicatat pada receipt rilis.57unit/7berkas terarah lokal PASS; BASE10+closing3/DMY14/extra501akun+presisi/rollbackkode diterima sesuai [bukti](bukti-laba-rugi.json) dan [batas QA](LABA-RUGI-QA.md). Bukan suite penuh, belum kelulusan CIremote atau deploy.
@@ -953,3 +960,10 @@ Baseline4791eca/schema0032; cabang lokal fitur/ubah-hapus-konversi-des2. Tidak a
 98 unit Konversi pada893c2d0 lulus; pemilih tes terarah resmi88cb5be lulus291unit/27berkas. Delta893 presentasi dan query parent saja; pemilih exact head berikut wajib dijalankan setelah checkpoint dokumentasi dibekukan. QA PG/browser/UI/UX/backend/frontend/AppSec menerima lingkupnya sendiri, lihat bukti-koreksi-konversi33.json. CI penuh NOT RUN dan tidak diotorisasi. Workflow lama428957709 terverifikasi disabled_manually; targeted430403605 aktif. Main/workflow tidak diubah. Belum push/PR/deploy pada checkpoint ini.
 
 Bukti operator byte-exact native18.7 PASS4.406s di fixture baru (bukan durasi Railway): source84tables/29modules→85/30, semua data lama selainregistry dan3sequence tetap; katalog/ACLdelta exact, backuprestoreterkarantina, unfreeze. Beta baru dibaca metadata: app42/schema32,84tables/3sequence,dbsettings[],appconn0; tidak ada mutasi. Gerbang live compatible reader33flag0/drain/backup/migration/activation/exact remains pending. Rollback minimum reader33flag0, bukan42.
+
+
+## Acuan formula opsional34 — bukti aplikasi c565d42
+
+CI penuh tetap NOTRUN sesuai arahan user, tanpa izin per-run baru. 121 unit pada bad22bc tidak diulang tanpa perubahan fungsi; delta migrasi/gate pada c565d42 menjalankan10tes selektor+sintaks dan diuji langsung di PostgreSQL. QA independen14kelompok/55varian, installer/idempotensi, empat gate parsial/tamper serta backup/pemulihan33 PASS; source writer29/30/33 tidak diubah.
+
+Bukti [FORMULA-OPSIONAL34-QA.md](FORMULA-OPSIONAL34-QA.md) dan [receipt](bukti-formula-opsional34.json) membedakan pratinjau, posting, koreksi/Hapus, role dan rollback. RemoteCI terarah exact mengikuti PR; ini bukan kelulusan penuh. Hosted/Safari/HPfisik, networkuncertain dan loadkonkuren belum diuji. Setelah34, rollback tetap membutuhkan reader34; jangan downgrade33. Gerbang promosi/deployment resmi tidak boleh dilewati.

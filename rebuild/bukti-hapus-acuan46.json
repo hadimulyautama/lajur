@@ -1,0 +1,287 @@
+{
+  "scope": "Removal of main-output planned quantity from UI; local candidate, not deployed",
+  "application_under_test": "2418ef35f7d709f0d9d194051e45a31677a0f0e7",
+  "app_manifest": "61b821c2a341ad20b3847f7768aa727ef74d37ee40d125172fcf2d2df4d06b5e",
+  "base_PR46": "250333003bcb15409dcefd56754f81b1c50cc61d",
+  "live_Beta45": "c184d95b5604c58557f8d825a2965069f32a149d",
+  "schema": "0034",
+  "new_units": 64,
+  "owner_browser_cases": 22,
+  "widths": [
+    1366,
+    390
+  ],
+  "native_PostgreSQL": "18.7",
+  "fresh_independent_QA": false,
+  "prior_independent_QA": "55 variants on c565d42; retained as historical evidence, not relabeled as current",
+  "readonly_PostgreSQL": {
+    "status": "PASS_NATIVE_POSTGRES_READONLY_LEGACY_REPLAY_TENANT_XID",
+    "candidate": "2418ef35f7d709f0d9d194051e45a31677a0f0e7",
+    "tenants": [
+      {
+        "tenant": "A",
+        "legacy_quantity_preserved": true,
+        "receipt_replay_preserved": true,
+        "NULL_preserved": true,
+        "new_quantity_NULL": true,
+        "missing_revision_rejected": true,
+        "XID_unassigned": true
+      },
+      {
+        "tenant": "B",
+        "legacy_quantity_preserved": true,
+        "receipt_replay_preserved": true,
+        "NULL_preserved": true,
+        "new_quantity_NULL": true,
+        "missing_revision_rejected": true,
+        "XID_unassigned": true
+      }
+    ],
+    "foreign_formula_rejected_both_directions": true,
+    "all85tables3seq_unchanged": true,
+    "no_business_or_auth_writes": true
+  },
+  "browser_master": {
+    "status": "PASS_OWNER_BROWSER_MASTER_DELTA",
+    "candidate": "2418ef35f7d709f0d9d194051e45a31677a0f0e7",
+    "cases": [
+      {
+        "case": "validation_error_retains_other_inputs",
+        "result": "PASS",
+        "no_business_write": true
+      },
+      {
+        "case": "new_master_without_reference",
+        "result": "PASS",
+        "actor": "A",
+        "width": 1366,
+        "NULL_main": true,
+        "NULL_material": true,
+        "paired_profile": true
+      },
+      {
+        "case": "replay_no_duplicate",
+        "result": "PASS",
+        "actor": "A"
+      },
+      {
+        "case": "cancel_no_write",
+        "result": "PASS",
+        "actor": "A"
+      },
+      {
+        "case": "edit_preserves_legacy_quantity_and_old_audit",
+        "result": "PASS",
+        "actor": "A"
+      },
+      {
+        "case": "legacy_edit_replay_no_duplicate",
+        "result": "PASS",
+        "actor": "A"
+      },
+      {
+        "case": "list_and_historic_version_no_reference",
+        "result": "PASS",
+        "actor": "A"
+      },
+      {
+        "case": "new_master_without_reference",
+        "result": "PASS",
+        "actor": "B",
+        "width": 390,
+        "NULL_main": true,
+        "NULL_material": true,
+        "paired_profile": true
+      },
+      {
+        "case": "replay_no_duplicate",
+        "result": "PASS",
+        "actor": "B"
+      },
+      {
+        "case": "cancel_no_write",
+        "result": "PASS",
+        "actor": "B"
+      },
+      {
+        "case": "edit_preserves_legacy_quantity_and_old_audit",
+        "result": "PASS",
+        "actor": "B"
+      },
+      {
+        "case": "legacy_edit_replay_no_duplicate",
+        "result": "PASS",
+        "actor": "B"
+      },
+      {
+        "case": "list_and_historic_version_no_reference",
+        "result": "PASS",
+        "actor": "B"
+      },
+      {
+        "case": "NoJS_legacy_editor_no_reference",
+        "result": "PASS",
+        "width": 390
+      }
+    ],
+    "created": {
+      "A": {
+        "id": "bd0805f6-2abb-4d95-abd8-6687befa32e0",
+        "path": "/manufaktur/bd0805f6-2abb-4d95-abd8-6687befa32e0",
+        "width": 1366
+      },
+      "B": {
+        "id": "4d369919-ae2c-4040-b8fd-e8260085f327",
+        "path": "/manufaktur/4d369919-ae2c-4040-b8fd-e8260085f327",
+        "width": 390
+      }
+    },
+    "changed_tables": [
+      "audit_produk",
+      "audit_produk_manufaktur",
+      "audit_profil_persediaan",
+      "produk",
+      "produk_manufaktur",
+      "profil_persediaan"
+    ],
+    "stock_and_journal_unchanged": true,
+    "app_connections": 0,
+    "independent_QA": false
+  },
+  "browser_conversion": {
+    "status": "PASS_OWNER_ACTUAL_CONVERSION_WITHOUT_REFERENCE",
+    "candidate": "2418ef35f7d709f0d9d194051e45a31677a0f0e7",
+    "cases": [
+      {
+        "case": "actual_required_server_error",
+        "result": "PASS",
+        "value": "",
+        "no_business_write": true,
+        "other_actuals_retained": true
+      },
+      {
+        "case": "actual_required_server_error",
+        "result": "PASS",
+        "value": "0",
+        "no_business_write": true,
+        "other_actuals_retained": true
+      },
+      {
+        "case": "actual10000_to6700_with_byproduct_preview",
+        "result": "PASS",
+        "raw_minor": 6000000000,
+        "process_minor": 100000000,
+        "main_minor": 5900000000,
+        "side_minor": 200000000,
+        "total_minor": 6100000000,
+        "no_business_write": true
+      },
+      {
+        "case": "conversion_cancel_after_preview",
+        "result": "PASS",
+        "no_write": true
+      },
+      {
+        "case": "one_save_stock_and_balanced_canonical_journal",
+        "result": "PASS",
+        "no_reference": true
+      },
+      {
+        "case": "conversion_replay_exactly_once",
+        "result": "PASS",
+        "no_duplicate": true
+      },
+      {
+        "case": "mobile_saved_actual_detail",
+        "result": "PASS",
+        "width": 390
+      },
+      {
+        "case": "second_company_mobile_no_reference",
+        "result": "PASS",
+        "width": 390
+      }
+    ],
+    "saved": {
+      "id": "005b61e7-76ab-4a43-8caa-7710f195cb97",
+      "path": "/manufaktur/konversi/005b61e7-76ab-4a43-8caa-7710f195cb97",
+      "product": "bd0805f6-2abb-4d95-abd8-6687befa32e0",
+      "warehouse": "7bb17c8a-5e41-5656-9625-7609d588d26e"
+    },
+    "changed_tables": [
+      "alokasi_biaya_stok",
+      "audit_draf",
+      "audit_posting",
+      "baris_jurnal",
+      "dokumen_biaya_stok",
+      "draf",
+      "item_konversi_produk",
+      "jurnal",
+      "konversi_produk",
+      "nomor_biaya_stok",
+      "nomor_konversi_produk",
+      "nomor_transfer_stok",
+      "sumber_biaya_stok"
+    ],
+    "canonical_expected_row_deltas": {
+      "alokasi_biaya_stok": 2,
+      "audit_draf": 1,
+      "audit_posting": 1,
+      "baris_jurnal": 2,
+      "dokumen_biaya_stok": 1,
+      "draf": 1,
+      "item_konversi_produk": 3,
+      "jurnal": 1,
+      "konversi_produk": 1,
+      "nomor_biaya_stok": 0,
+      "nomor_konversi_produk": 0,
+      "nomor_transfer_stok": 0,
+      "sumber_biaya_stok": 2
+    },
+    "all_old_stock_journal_cost_rows_immutable": true,
+    "company_B_unchanged_in_all_changed_tables": true,
+    "counter_increments_once": true,
+    "app_connections": 0,
+    "independent_QA": false,
+    "hosted_test": false,
+    "prior_harness_assertions_preserved": true,
+    "no_successful_POST_repeated": true,
+    "peristiwa_stok_is_derived": true,
+    "legacy_business_engine_SQL_unchanged": true
+  },
+  "receipt_sha256": {
+    "POSTGRES-READONLY-RESULT.json": "9cda394336855b7744183c8df80e6bdc08df23daa69868686acaed18e8f24244",
+    "owner-qa/MASTER-RESULT.json": "4b703cf0e28ee5283a1b026b790252e93c07a6019d7284742b4ebb2ce3b69290",
+    "owner-qa/CONVERSION-RESULT.json": "cfc63929033baf6e1f711f4c1221401b8adf083d9f6d40eba44b6ac037e5e9ab"
+  },
+  "full_CI": "NOT RUN",
+  "remote_targeted_CI": "NOT RUN on this revision",
+  "push": false,
+  "deploy": false,
+  "old_patch": "2aec2134-63f2-4cca-ae83-974d16341dea",
+  "old_approval_ref": "dawn-poetry-50570577",
+  "release_status": "HOLD_OLD_APPROVAL_SUPERSEDED_DO_NOT_APPLY_2503330",
+  "limitations": [
+    "No current independent review",
+    "No hosted business POST",
+    "No Safari/physical phone/network interruption/concurrent load",
+    "Old staged patch unchanged; no cancellation tool available"
+  ],
+  "migration_operator": "Schema34 and sealed operator unchanged; earlier rehearsal evidence retained",
+  "lab_closure": {
+    "status": "PASS_OWNED_LAB_CLOSED",
+    "candidate": "2418ef35f7d709f0d9d194051e45a31677a0f0e7",
+    "app_stopped": true,
+    "fixture_paused": true,
+    "app_connections": 0,
+    "browser_contexts_closed": true,
+    "backup_bytes": 1166177,
+    "backup_sha256": "61b91c8a5c1c2d8746ee4ca89cc636f0132b01423ed8eb31df98ad581d96accd",
+    "archive_list_valid": true,
+    "final_archive_restored": false,
+    "initial_schema34_restore_passed": true,
+    "old_labs_untouched": true,
+    "no_hosted_operations": true,
+    "receipt_sha256": "aca9db0b6cf16fb596dfc2ef14697f16ba468312ab43b2ff4e09abb44dfc6c00"
+  }
+}

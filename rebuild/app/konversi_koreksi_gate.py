@@ -8,7 +8,10 @@ ROLES="SELECT EXISTS(SELECT FROM pg_roles WHERE rolname='lajur_pilot_owner' AND 
 def configured():return os.environ.get('LAJUR_KOREKSI_KONVERSI_ENABLED')=='1'
 def installed(conn):return conn.execute(FOOTPRINT).fetchone()==(True,)
 def digest(conn):return conn.execute(CATALOG).fetchone()[0]
-def ready(conn):return EXPECTED!='0'*64 and conn.execute(ROLES).fetchone()==(True,) and digest(conn)==EXPECTED
+def ready(conn):
+    from . import formula_opsional_gate
+    if formula_opsional_gate.installed(conn):return formula_opsional_gate.ready(conn)
+    return EXPECTED!='0'*64 and conn.execute(ROLES).fetchone()==(True,) and digest(conn)==EXPECTED
 def writable():
     from . import konversi_gate,konversi_samping_gate
     return configured() and konversi_gate.writable() and konversi_samping_gate.configured()

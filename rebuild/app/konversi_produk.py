@@ -70,7 +70,9 @@ def parameters(values):
     try:revision=manufaktur.revision(values['revisi_formula'])
     except manufaktur.Invalid as exc:raise Invalid(str(exc)) from None
     if revision<=0:raise Invalid('Pilih formula yang aktif sebelum melanjutkan.')
-    output=quantity(values['jumlah_hasil']);unit=values['satuan_hasil']
+    try:output=quantity(values['jumlah_hasil'])
+    except Invalid as exc:raise Invalid('Jumlah aktual hasil utama: '+str(exc)) from None
+    unit=values['satuan_hasil']
     if not produk.KODE_SATUAN.fullmatch(unit):raise Invalid('Pilih satuan hasil utama.')
     reference=values['referensi']
     if len(reference)>240 or any(ord(c)<32 or 127<=ord(c)<=159 for c in reference):raise Invalid('Referensi maksimal 240 karakter tanpa karakter kontrol.')
@@ -178,8 +180,8 @@ def formula(conn,ident):
     multi=konversi_samping_gate.supported(conn)
     blocked=bool(payload['formula']['hasil_samping']) and not multi
     raw=payload['formula']
-    values=dict(produk=str(ident),revisi_formula=str(version),jumlah_hasil=raw['jumlah_hasil'],satuan_hasil=raw['satuan_hasil'],
-        bahan=raw['bahan'],biaya=[])
+    values=dict(produk=str(ident),revisi_formula=str(version),jumlah_hasil='' if raw['jumlah_hasil'] is None else raw['jumlah_hasil'],satuan_hasil=raw['satuan_hasil'],
+        bahan=[dict(r,jumlah='' if r['jumlah'] is None else r['jumlah']) for r in raw['bahan']],biaya=[])
     if multi:
         sides=[];seen={}
         for side_raw,snap in zip(raw['hasil_samping'],snapshot['hasil_samping'],strict=True):

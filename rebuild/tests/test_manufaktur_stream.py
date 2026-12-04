@@ -26,7 +26,7 @@ class ManufacturingWebTests(unittest.IsolatedAsyncioTestCase):
         with patch.dict(os.environ,{'LAJUR_PRODUK_ENABLED':'1','LAJUR_MANUFAKTUR_ENABLED':'1'}),patch.object(web,'_page',return_value=HTMLResponse('<main>LAJUR_PRIVATE_STREAM_CONTENT_7fb92</main>')),patch.object(web,'_session',return_value=active),patch.object(web,'_principal',return_value=nullcontext(Empty())):
             result=page.new(req);first=await anext(result.body_iterator)
             self.assertEqual(calls,[])
-            for label in ('Nama produk','Acuan formula','Bahan / komponen','Hasil samping','Biaya produksi','Simpan produk manufaktur'):self.assertIn(label,first)
+            for label in ('Nama produk','Hasil produksi','Bahan / komponen','Hasil samping','Biaya produksi','Simpan produk manufaktur'):self.assertIn(label,first)
             self.assertIn('fieldset class="fields" disabled',first)
             second=await anext(result.body_iterator)
             self.assertTrue(calls);self.assertIn('data-loading="0"',second)
@@ -66,7 +66,7 @@ class ManufacturingWebTests(unittest.IsolatedAsyncioTestCase):
         data.update(profil_aset='1300',profil_hpp='5100',profil_aktif='1',profil_revisi='0',profil_kontrak=page.produk_persediaan.token(active,ident,0,0,0,data['permintaan']))
         class Known:
             def execute(self,sql,params=()):return self
-            def fetchone(self):return (active[0],)
+            def fetchone(self):return (active[0],ident,'1')
         with patch.object(page.catalog,'authorize_form',return_value=active),patch.object(web,'_principal',return_value=nullcontext(Known())),patch.object(page.gate,'installed',return_value=True),patch.object(page.gate,'ready',return_value=True),patch.object(page.gate,'enabled',return_value=False),patch.object(page.produk_persediaan,'manufacturing') as compose:
             response=page.save(SimpleNamespace(),ident,data)
         compose.assert_called_once()  # Adapter replay/atomicity has separate unit + PostgreSQL acceptance.

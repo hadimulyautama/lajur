@@ -93,7 +93,7 @@ def editor(ident,values,options=None,recipe=None,*,loading=False,error='',snap=N
     blocked=recipe.get('blocked',False)
     values['label_produk']=(' · '.join(str(main.get(k,'')) for k in ('sku','nama'))).strip(' ·') or values.get('label_produk','')
     values['label_gudang']=next((r['label'] for r in options.get('gudang',{}).get('items',[]) if r['value']==values.get('gudang')),values.get('label_gudang',''))
-    summary='<div class="formula-summary"><h2>'+text(main.get('sku','Produk manufaktur'))+' · '+text(main.get('nama',''))+'</h2><p>Formula versi '+text(values.get('revisi_formula',''))+' · acuan hasil '+text(out.get('jumlah',''))+' '+text(out.get('satuan',''))+'</p><a href="'+BASE+'/baru">Ganti formula — mulai formulir baru</a></div>'
+    summary='<div class="formula-summary"><h2>'+text(main.get('sku','Produk manufaktur'))+' · '+text(main.get('nama',''))+'</h2><p>Formula versi '+text(values.get('revisi_formula',''))+' · Satuan hasil '+text(out.get('satuan',''))+'</p><a href="'+BASE+'/baru">Ganti formula — mulai formulir baru</a></div>'
     if recipe.get('metode'):summary=summary.replace('</div>','<p>Metode biaya aktif: '+text(method_label(recipe['metode']))+' · per barang–gudang. <a href="'+domain.SETTINGS+'">Lihat pengaturan</a></p></div>')
     if uncertain:summary='<div class="formula-summary"><h2>Isian yang telah dikirim</h2><p>'+text(values.get('label_produk') or values.get('produk',''))+' · formula v'+text(values.get('revisi_formula',''))+'</p><p>Formulir dikunci. Periksa hasil melalui panel di atas sebelum mencoba isian yang sama.</p></div>'
     if correction:
