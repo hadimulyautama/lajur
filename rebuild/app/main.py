@@ -128,6 +128,9 @@ def health():
         with psycopg.connect(host=config.host, dbname=config.nama, user=config.pengguna,
                              password=config.sandi, sslmode='verify-full', sslrootcert=config.ca,
                              connect_timeout=3) as connection:
+            from . import nomor_jurnal_gate as numbering
+            if (numbering.configured() or numbering.installed(connection)) and not numbering.ready(connection):
+                raise ValueError('Penomoran jurnal belum siap.')
             if (faktur_hapus_gate.enabled() or faktur_hapus_gate.installed(connection)) and (
                     not faktur_jasa_web.enabled() or not faktur_koreksi_gate.ready(connection) or not faktur_hapus_gate.ready(connection)):
                 raise ValueError('Hapus faktur belum siap.')

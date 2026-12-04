@@ -13,9 +13,14 @@ def runner_configured():return os.environ.get('LAJUR_JURNAL_BERULANG_RUNNER_ENAB
 def installed(conn):return conn.execute(FOOTPRINT).fetchone()==(True,)
 def digest(conn):return conn.execute(CATALOG).fetchone()[0]
 def ready(conn):
+    from . import nomor_jurnal_gate as successor
+    if successor.installed(conn):return successor.ready(conn)
     return installed(conn) and EXPECTED!='0'*64 and MANUAL35_AFTER!='0'*64 and conn.execute(ROLES).fetchone()==(True,) and stock.ready(conn) and manual.digest(conn)==MANUAL35_AFTER and conn.execute('SELECT lajur.registri_jurnal_manual35()=%s',(manual.MIGRATION_SHA,)).fetchone()==(True,) and digest(conn)==EXPECTED and conn.execute('SELECT lajur.registri_jurnal_berulang36()=%s',(MIGRATION_SHA,)).fetchone()==(True,)
 
 async def async_ready(conn):
+    from . import nomor_jurnal_gate as successor
+    probe=await conn.execute(successor.FOOTPRINT)
+    if await probe.fetchone()==(True,):return await successor.async_ready(conn)
     # Same pins as ready(), evaluated through the runner's bounded async IO.
     checks=[(FOOTPRINT,True),(ROLES,True),(stock.FOOTPRINT,True),(stock.CATALOG,stock.EXPECTED),(stock.REGISTRY,True),(manual.CATALOG,MANUAL35_AFTER),
         ('SELECT lajur.registri_jurnal_manual35()',manual.MIGRATION_SHA),(CATALOG,EXPECTED),('SELECT lajur.registri_jurnal_berulang36()',MIGRATION_SHA)]

@@ -90,9 +90,12 @@ def general_listing(conn,page=1):
     if not 1<=page<=10000:raise Invalid('Halaman tidak valid.')
     found=[dict(zip(LIST_COLUMNS.split(','),r,strict=True)) for r in conn.execute(list_sql(GENERAL_SQL),(list_offset(page),)).fetchall()]
     from .sumber_nomor_jurnal import resolve
-    sources=resolve(conn,[r['id'] for r in found if not r['nomor']])
+    from .nomor_jurnal import gate as numbers,FIELDS
+    sources=resolve(conn,[r['id'] for r in found if numbers.configured() or not r['nomor']])
     for row in found:
-        if row['id'] in sources:row.update(sources[row['id']])
+        if row['id'] in sources:
+            meta=sources[row['id']]
+            row.update({k:v for k,v in meta.items() if not row['nomor'] or k in FIELDS})
     return found
 
 def canonical(conn,ident):
@@ -108,6 +111,9 @@ def canonical(conn,ident):
         source=resolve(conn,[ident]).get(ident)
         if source:result.update(source,pembalik=source['aksi']=='balik')
         else:result['sumber']=legacy_origin(conn,ident)
+    if managed:
+        from .nomor_jurnal import enrich
+        result=enrich(conn,[ident],{ident:result})[ident]
     return result
 
 def listing(conn,page=1):

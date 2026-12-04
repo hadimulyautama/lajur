@@ -1006,3 +1006,11 @@ CI penuh tetap **TIDAK DIJALANKAN**; hanya dapat dimulai atas perintah eksplisit
 | Buku Besar Compact/Expanded | Kandidat awal `8c62a818e631f5a2fed0d5280d60afe800d9e6f7` plus delta UX pada cabang `fitur/buku-besar-compact-expanded-des4`; final head akan dipin padaPR52/receipt | 61 pemeriksaan canonical PostgreSQL A/B dan10 SELECT CTE,16 kelompok browser, regresi terarah89 pada pin awal; delta UX menambah kontrak ledger menjadi15 | Final CI terarah dan QA delta harus cocok head akhir. Tidak ada migrasi/writer baru. WebKit/fisik/hosted belum. Aktivasi flag dan smoke exact melalui Railway resmi sebelum disebut tayang. |
 
 Oracle SQL CTE akun berulang adalah bukti algoritme, bukan histori canonical nyata. Screenshot INVALID-DATE-CORRECTION adalah bukti kegagalan preflight yang sudah diperbaiki, bukan gambar form akhir. Label statistik lama `same_date_multiple_journals` diklarifikasi karena tidak mengukur klaim tersebut; tidak dipakai assertion. Nomor source yang tersimpan tetap dipisahkan dari nomor jurnal/peristiwa menyeluruh yang dikerjakan berikutnya.
+
+## Penomoran menyeluruh53 — kandidat 4 Desember 2026
+
+Baseline52 `d98249509fadd103bf98f33f3a68b2af0086093d` sudah tayang, run47360945335 attempt1 SUCCESS (90 unit terarah). HTTPS/proteksi signed-out serta Compact/Expanded dan rincian authenticated Beta lulus baca-saja. Schema0036 tetap.
+
+Kandidat53 mengalokasikan nomor jurnal/peristiwa tersimpan pada0037, dengan24 mapping sumber dan counter per perusahaan/mesin/tahun. Preflight terarah242 unit/23berkas lulus; head final dan run remote harus dipin setelah delta QA selesai. Full CI **TIDAK DIJALANKAN**; workflow penuh tetap nonaktif, tanpa skip/bypass. Review SQL/RLS/ACL dan akuntansi independen lulus terlingkup; transaksi sintetis/replay/koreksi/rollback/konkurensi, kasus tahun/periode serta UI/restore mempunyai receipt terpisah. WebKit/perangkat fisik/penulisan hosted belum diuji.
+
+Gerbang53: kandidat exact dan CI terarah, QA delta final, reader37 kompatibel36 dengan flag0, drain runner/readerlama, preflight target dan kapasitas, backup/restore terverifikasi, migrasi37 exact, aktivasi dan runtime/HTTPS readback. Nomor sumber, canonical dan saldo tidak boleh berubah karena migrasi. Belum disebut tayang sebelum semua fase rilis terbukti. Rollback minimum reader37 flag0/schema37; tidak downgrade data atau memakai binary52 lama.

@@ -22,12 +22,14 @@ def section(conn,invoice,page=1):
     out+='<h2 id="riwayat-pembayaran">Riwayat pembayaran</h2>'
     if not st['history']:return out+history_controls([],'bayar_page','Pembayaran per halaman')+('<p>Halaman riwayat ini kosong. <a href="'+PURCHASE_BASE+'/'+str(invoice['id'])+'">Buka halaman awal</a></p>' if st['has_history'] else '<p>Belum ada pembayaran untuk versi tagihan ini.</p>')
     out+='<div data-list-items>'
+    from .nomor_jurnal import labels
+    numbers=labels(conn,[r[7] for r in st['history']])
     reversals={r[1]:r for r in st['history'] if r[2]=='balik'}
     for rid,source,kind,when,amount,cash,name,journal,ref,created in st['history']:
         if kind!='bayar':continue
         rev=reversals.get(rid)
-        out+='<article class="payment-card"><p><strong>'+tanggal_tampil(when)+'</strong> · '+('Dihapus' if rev else 'Tercatat')+'</p><p>'+text(cash)+' · '+text(name)+'</p><p class="amount">'+purchase.money(amount)+'</p><p>'+text(ref or 'Tanpa referensi')+'</p><p><a href="/jurnal/'+str(journal)+'">Jurnal pembayaran</a></p>'
-        if rev:out+='<p>Pembalik '+tanggal_tampil(rev[3])+' · <a href="/jurnal/'+str(rev[7])+'">Buka jurnal pembalik</a></p>'
+        out+='<article class="payment-card"><p><strong>'+tanggal_tampil(when)+'</strong> · '+('Dihapus' if rev else 'Tercatat')+'</p><p>'+text(cash)+' · '+text(name)+'</p><p class="amount">'+purchase.money(amount)+'</p><p>'+text(ref or 'Tanpa referensi')+'</p><p><a href="/jurnal/'+str(journal)+'">'+text(numbers.get(journal,'Jurnal pembayaran'))+'</a></p>'
+        if rev:out+='<p>Pembalik '+tanggal_tampil(rev[3])+' · <a href="/jurnal/'+str(rev[7])+'">'+text(numbers.get(rev[7],'Buka jurnal pembalik'))+'</a></p>'
         elif gate.writable():out+='<p><a href="'+PAYMENT_BASE+'/'+str(rid)+'/hapus">Hapus pembayaran</a></p>'
         out+='<p>Dicatat '+waktu_tampil(created)+'.</p></article>'
     out+='</div>'+history_controls([r for r in st['history'] if r[2]=='bayar']+([None] if st['more'] else []),'bayar_page','Pembayaran per halaman')

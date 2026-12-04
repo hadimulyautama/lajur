@@ -57,8 +57,9 @@ def detail(value,selected,company):
     first=value.rows[0].number if value.rows else 0;last=value.rows[-1].number if value.rows else 0
     body+='<p class="ledger-note" data-ledger-range data-first="'+str(first)+'" data-last="'+str(last)+'" data-total="'+str(a.lines)+'">Transaksi '+str(first)+'–'+str(last)+' dari '+str(a.lines)+'. Satu baris mengikuti baris jurnal asal.</p><div class="table-wrap" role="region" tabindex="0" aria-label="Mutasi akun '+e(a.code)+'"><table><caption>Nilai rupiah (Rp) · '+tanggal_tampil(selected.period.start)+' s.d. '+tanggal_tampil(selected.period.end)+'</caption><thead><tr>'+''.join('<th scope="col">'+h+'</th>' for h in ['Tanggal','Sumber','Deskripsi','Referensi','Nomor','Debit','Kredit','Saldo Berjalan'])+'</tr></thead><tbody>'
     for r in value.rows:
-        meta=r.identity;source=meta.get('sumber');source_text=('<a href="'+e(source[1])+'">'+e(source[0])+'</a>') if source else 'Jurnal'
+        meta=r.identity;source=meta.get('sumber');source_text=('<a href="'+e(source[1])+'">'+e(source[0])+'</a>') if source else e(meta.get('label_sumber_jurnal','Jurnal'))
         number=meta.get('nomor') or 'Nomor belum tersedia';number='<a href="/jurnal/'+str(r.journal)+'">'+e(number)+'</a>'
+        if meta.get('nomor_jurnal') and meta['nomor_jurnal']!=meta.get('nomor'):number+='<span class="ledger-code">Jurnal '+e(meta['nomor_jurnal'])+'</span>'
         if meta.get('aksi')=='balik':number+='<span class="ledger-code">Pembalik</span>'
         if meta.get('nomor_versi') and meta['nomor_versi']!=meta.get('nomor'):number+='<span class="ledger-code">Versi '+e(meta['nomor_versi'])+'</span>'
         body+='<tr data-ledger-journal="'+str(r.journal)+'" data-ledger-ordinal="'+str(r.ordinal)+'"><td>'+tanggal_tampil(r.day)+'</td><td>'+source_text+'</td><td>'+e(r.description or '—')+'</td><td>'+e(meta.get('referensi_sumber') or '—')+'</td><td>'+number+'</td><td class="ledger-money">'+rupiah(r.debit)+'</td><td class="ledger-money">'+rupiah(r.credit)+'</td><td class="ledger-money">'+balance(a.opening+r.delta)+'</td></tr>'

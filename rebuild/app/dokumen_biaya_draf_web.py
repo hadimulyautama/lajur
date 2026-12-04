@@ -234,7 +234,7 @@ def buka(request: Request, ident: UUID, baru: str = ''):
             if row is None:
                 values, revision = defaults, 0
             elif row[5] is not None:
-                return _posted(row, ident, _detail_items(conn,ident), _riwayat_bayar(conn,ident),**_version_data(conn,ident))
+                return _posted_detail(conn,row,ident)
             else:
                 receipt=removal.receipt(conn,ident)
                 if receipt:return '<section class="panel">'+_removed_markup(ident,receipt)+'<a href="/biaya">Kembali ke Biaya</a></section>'
@@ -491,7 +491,15 @@ def _version_markup(meta,versions):
     return html+'</section>'
 
 
-def _posted(row, ident, items, history, *, version=None, versions=()):
+def _posted_detail(conn,row,ident):
+    from .nomor_jurnal import labels
+    history=_riwayat_bayar(conn,ident)
+    numbers=labels(conn,[row[5]]+[j for r in history[:list_size()] for j in (r[0],r[5])])
+    return _posted(row,ident,_detail_items(conn,ident),history,numbers=numbers,**_version_data(conn,ident))
+
+
+def _posted(row, ident, items, history, *, version=None, versions=(),numbers=None):
+    numbers=numbers or {}
     deleted=bool(version and version.get('dihapus'))
     superseded=deleted or bool(version and version['pengganti'])
     entries = []
@@ -521,21 +529,21 @@ def _posted(row, ident, items, history, *, version=None, versions=()):
     for payment,no,day,account,amount,reverse,rev_day,reason,*intent in history[:list_size()]:
         operation = ''
         if reverse:
-            operation = f' · <a href="/jurnal/{reverse}">Dibalik {tanggal_tampil(rev_day)}</a>: {escape(reason)}'
+            operation = f' · <a href="/jurnal/{reverse}">Dibalik {tanggal_tampil(rev_day)}'+(' · '+escape(numbers[reverse]) if reverse in numbers else '')+f'</a>: {escape(reason)}'
         elif koreksi_item_gate.enabled() and not superseded:
             operation = f' · <a href="{URL}/{ident}/pembayaran/{payment}/koreksi">Koreksi pembayaran item {no}</a>'
         if intent:
             operation+=' · <a href="'+URL+'/'+str(intent[0])+'">Versi saat pembayaran dicatat</a>'
             if len(intent)>1 and intent[1]:operation+=' · <a href="'+URL+'/'+str(intent[1])+'">Versi saat pembalik dicatat</a>'
         payments.append(f'<li>Item {no} · {tanggal_tampil(day)} · {escape(account)} · {kas_bank.rupiah(amount)} · '
-                        f'<a href="/jurnal/{payment}">Jurnal pembayaran</a>{operation}</li>')
+                        f'<a href="/jurnal/{payment}">'+escape(numbers.get(payment,'Jurnal pembayaran'))+f'</a>{operation}</li>')
     timeline = '<section class="panel"><h2>Riwayat pembayaran</h2><ul>'+''.join(payments)+'</ul>'+history_controls(history,'bayar_page','Pembayaran per halaman')+'</section>'
     total = sum(item[6] for item in items)
     remaining = sum(item[8] for item in items if item[7]=='terutang')
     return (dokumen_biaya_preview.STYLES+_version_markup(version,versions)+duplikat.actions(ident,historical=superseded)+f'<section class="panel expense-review"><h2>{escape(version["nomor_akar"] if version else row[0])}</h2><p>Sudah diposting untuk {tanggal_tampil(row[1])}.</p>'
             f'<p>Referensi: {escape(row[2] or "—")}</p><p><strong>Total {kas_bank.rupiah(total)}</strong>'+(' · Nilai historis; biaya sudah dihapus.' if deleted else ' · Nilai historis; utang aktif ada pada versi terbaru.' if superseded else f' · Sisa utang tercatat {kas_bank.rupiah(remaining)}')+'</p>'
             '<p class="muted">Sisa mencakup seluruh pembayaran dan pembalik yang tercatat, termasuk yang bertanggal kemudian. Gunakan laporan untuk saldo pada tanggal tertentu.</p>'
-            f'<p><a href="/jurnal/{row[5]}">Lihat jurnal</a> · '
+            f'<p><a href="/jurnal/{row[5]}">'+escape(numbers.get(row[5],'Lihat jurnal'))+'</a> · '
             f'<a href="{URL}/laporan">Saldo utang per penerima</a></p>'
             '<ol class="biaya-posted-items review-items">'+''.join(entries)+'</ol></section>'+timeline)
 
@@ -551,7 +559,7 @@ def posting_confirm(request: Request, ident: UUID):
             if not row:
                 return '<p role="alert">Draf tidak tersedia pada perusahaan ini.</p>'
             if row[5] is not None:
-                return _posted(row,ident,_detail_items(conn,ident),_riwayat_bayar(conn,ident),**_version_data(conn,ident))
+                return _posted_detail(conn,row,ident)
             if removal.receipt(conn,ident):
                 return '<section class="panel"><h2>Biaya sudah dihapus</h2><a href="/biaya">Kembali ke Biaya</a></section>'
             values = dict(nomor=row[0],tanggal=row[1].isoformat(),referensi=row[2],items=row[3])
