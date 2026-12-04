@@ -4,6 +4,10 @@ from pathlib import Path
 from unittest.mock import patch
 import sys,unittest,os
 sys.path.insert(0,str(Path(__file__).resolve().parents[1]))
+from uuid import uuid4
+from contextlib import nullcontext
+from types import SimpleNamespace
+from app import web
 from app import navigasi_halaman as ui
 from app import persediaan_web,pembelian_web,konversi_tampilan,penjualan_barang_tampilan
 from app import produk_web,biaya_nav,jurnal_umum_tampilan,jurnal_berulang_tampilan
@@ -71,6 +75,27 @@ class NavigationContracts(unittest.TestCase):
         self.assertEqual(tree.links,['/biaya-terutang/baru'])
         self.assertEqual(tree.currents,['span'])
         self.assertEqual(biaya_nav.choice('sekarang',False),'')
+
+    def test_legacy_posting_form_has_cancel_but_canonical_detail_does_not(self):
+        row=dict(id=uuid4(),referensi='Draf',tanggal=None,baris=[dict(akun='A',debit=100,kredit=0),dict(akun='B',debit=0,kredit=100)],revisi=1,jurnal_id=None)
+        html=jurnal_umum_tampilan.legacy_detail(row,csrf='fixture',company=uuid4(),posting_enabled=True)
+        self.assertIn('<a href="/jurnal-manual">Batal</a>',html)
+        self.assertIn('method="post"',html)
+        row['jurnal_id']=uuid4()
+        html=jurnal_umum_tampilan.legacy_detail(row,csrf='fixture',company=uuid4(),posting_enabled=True)
+        self.assertNotIn('/jurnal-manual',Tree(html).links)
+        self.assertNotIn('<form',html)
+
+    def test_legacy_compatibility_cancel_is_present_only_while_posting(self):
+        class C:
+            def __init__(self,posted):self.rows=iter([('Draf',[dict(akun='A',debit=100,kredit=0),dict(akun='B',debit=0,kredit=100)],1),posted])
+            def execute(self,*args):return self
+            def fetchone(self):return next(self.rows)
+        for posted in (None,(uuid4(),)):
+            with patch.dict(os.environ,{'LAJUR_JURNAL_MANUAL_ENABLED':'0'}),patch.object(web,'_session',return_value=('a','b','c')),patch.object(web,'_posting_enabled',return_value=True),patch.object(web,'_principal',return_value=nullcontext(C(posted))),patch.object(web,'_page',side_effect=lambda title,body,session:body):
+                html=web.draft_detail(SimpleNamespace(cookies={}),uuid4())
+            self.assertEqual('<a href="/draf">Batal</a>'in html,posted is None)
+            self.assertEqual('<form'in html,posted is None)
 
     def test_labels_and_urls_are_escaped_without_client_navigation_or_script(self):
         html=ui.halaman('Halaman <uji>',[('a','/path?q="&x=1','Ke <halaman>')])

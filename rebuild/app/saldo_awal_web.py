@@ -138,7 +138,7 @@ def waiting():return '<section class="panel"><p>Saldo awal dan Kartu Stok sedang
 def listing(request:Request,page:int=1):
     active=session_for(request)
     if not 1<=page<=100000:raise HTTPException(422,'Halaman tidak valid.')
-    fixed=header('saldo-awal')+STYLES+'<div class="inventory"><div class="actions"><a class="action" href="'+BASE+'/baru">Tambah saldo awal</a><a href="/persediaan/kartu-stok">Kartu Stok</a></div></div>'
+    fixed=header('saldo-awal')+STYLES+'<div class="inventory"><div class="actions"><a class="action" href="'+BASE+'/baru">Tambah saldo awal</a></div></div>'
     scaffold='<div class="inventory stock-report"><section class="panel">'+table('Saldo awal tersimpan',('Dokumen / tanggal','Gudang saat dicatat','Nilai total'), '')+'</section></div>'
     def load():
         with web._principal(active,read_snapshot=True) as conn:

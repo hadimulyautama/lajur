@@ -478,10 +478,10 @@ def draft_detail(request: Request, draft_id: UUID):
                   '<input type="hidden" name="revision" value="'+str(row[2])+'">'
                   '<input type="hidden" name="request_key" value="'+str(uuid4())+'">'
                   '<label>Tanggal jurnal<input type="date" name="posting_date" required></label>'
-                  '<button>Posting jurnal</button></form>')
+                  '<button>Posting jurnal</button> <a href="/draf">Batal</a></form>')
     else:
         action = '<p>Belum diposting. Posting belum tersedia.</p>'
-    return _page('Draf jurnal', '<p>'+escape(row[0])+'</p><ul>'+lines+'</ul><p>Revisi '+str(row[2])+'</p>'+action+'', session)
+    return _page('Draf jurnal', '<p>'+escape(row[0])+'</p><ul>'+lines+'</ul><p>Revisi '+str(row[2])+'</p>'+action, session)
 
 
 @router.post('/draf/{draft_id}/posting')

@@ -127,7 +127,7 @@ def legacy_detail(row,*,csrf,company,posting_enabled,error="",posting_date="",re
         if problem:body+='<p role="status">'+e(problem)+'</p>'
         if posting_enabled and not problem and (revision is None or revision==row['revisi']):
             from uuid import uuid4
-            body+='<form method="post" action="/draf/'+str(row['id'])+'/posting">'+hidden('csrf',csrf)+hidden('company',company)+hidden('revision',row['revisi'] if revision is None else revision)+hidden('request_key',request_key or uuid4())+isian_tanggal.field('posting_date','Tanggal Transaksi',posting_date,prefix='legacy',help_id='legacy-post-note')+'<p id="legacy-post-note">Posting akan membukukan '+money(total)+'. Debit dan kredit serta periode diperiksa sebelum disimpan.</p><button>Posting Jurnal</button></form>'
+            body+='<form method="post" action="/draf/'+str(row['id'])+'/posting">'+hidden('csrf',csrf)+hidden('company',company)+hidden('revision',row['revisi'] if revision is None else revision)+hidden('request_key',request_key or uuid4())+isian_tanggal.field('posting_date','Tanggal Transaksi',posting_date,prefix='legacy',help_id='legacy-post-note')+'<p id="legacy-post-note">Posting akan membukukan '+money(total)+'. Debit dan kredit serta periode diperiksa sebelum disimpan.</p><button>Posting Jurnal</button> <a href="'+BASE+'">Batal</a></form>'
         else:body+='<p>Posting belum tersedia. Periksa isian dan ketersediaan periode sebelum membukukan jurnal.</p>'
         body+='<p>Ubah/Hapus draf lama belum tersedia di halaman ini.</p>'
     return body+'</section>'+isian_tanggal.SCRIPT
