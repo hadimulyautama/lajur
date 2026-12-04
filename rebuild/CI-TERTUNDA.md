@@ -974,3 +974,9 @@ Bukti [FORMULA-OPSIONAL34-QA.md](FORMULA-OPSIONAL34-QA.md) dan [receipt](bukti-f
 Baseline716c178/schema0034, kandidat belum dibekukan/push. Full CI NOT RUN sesuai arahan user. Bukti terarah SQL, browser baseline+delta dan installer/restore ada di JURNAL-UMUM35-QA.md. Gerbang review independen, exact freeze/CI terarah, operator hosted35 dan rollout masih pending. Otorisasi user mengizinkan push/deploy fitur yang lulus tanpa konfirmasi rutin; tidak mengizinkan bypass persetujuan platform atau CI penuh.
 
 Delta sebelum freeze:15unit modul dan6kasus browser recovery PASS, review independen akuntansi/QA ditutup; oracle koreksi akun/tanggal lintas bulan PASS. Full CI NOT RUN. Gerbang rilis tetap menunggu exact CI terarah serta operator backup/migrasi dan rollout hosted35.
+
+
+## Transaksi Berulang36 —4Desember2026
+Baseline Beta47 exact0564077f59f12bf4941c4af4259134601a77ba99/0035 SUCCESS. Kandidat cabang fitur/transaksi-berulang-des4, checkpoint awal6eeaae49ede21c1e6a7825a299db9588d36cfaeb ditambah delta review UI/pemulihan. SHAexact final dari receipt/PR, jangan anggap checkpoint lama final.
+FullCI **TIDAK DIJALANKAN / menunggu perintah eksplisit per-run**. Lokal targeted checkpoint79PASS dan delta2case pesan; exact akhir belum dipublikasikan saat catatan ini. PostgreSQL/browser/restore terarah terpisah di TRANSAKSI-BERULANG36-QA.md, bukan fullsuitepass.
+Gerbang: SHAexact+targetedcheck, scopeBeta, reader36FLAGS0/drain35, backup/restoreverified, installer36, aktivasiUI/RUNNER, runtimeSHA/health/HTTPS. Tidak bypasscheck/proteksi. Rollbackminimal reader36FLAGS0 tanpa downgrade schema/hapus histori.

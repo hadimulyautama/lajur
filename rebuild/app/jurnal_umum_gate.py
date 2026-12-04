@@ -11,4 +11,6 @@ def configured():return os.environ.get('LAJUR_JURNAL_MANUAL_ENABLED')=='1'
 def installed(conn):return conn.execute(FOOTPRINT).fetchone()==(True,)
 def digest(conn):return conn.execute(CATALOG).fetchone()[0]
 def ready(conn):
+    from . import jurnal_berulang_gate as recurring
+    if recurring.installed(conn):return recurring.ready(conn)
     return installed(conn) and EXPECTED!='0'*64 and conn.execute(ROLES).fetchone()==(True,) and previous.ready(conn) and digest(conn)==EXPECTED and conn.execute('SELECT lajur.registri_jurnal_manual35()=%s',(MIGRATION_SHA,)).fetchone()==(True,)
