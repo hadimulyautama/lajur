@@ -2,7 +2,7 @@
 
 INTEGRATION CONTRACT:
 - Import the helpers from this module as app.manufaktur_tampilan after root review.
-- values: ordinary produk_web editor values plus formula_jumlah, formula_satuan,
+- values: ordinary produk_web editor values plus formula_satuan,
   formula_catatan, bahan=[{produk,jumlah,satuan}], samping=[...],
   biaya=[{akun,nilai}], permintaan, revisi_formula.
 - goods: [{value,label,base,units:[{code,label}]}]. Selected records must be
@@ -151,11 +151,9 @@ def _section(kind, title, note, rows, template, empty):
 
 
 def recipe_fields(values, goods=(), accounts=(), *, ident='', request_key='', revision=0, loading=False,
-                  lookup_url='/manufaktur/pilihan',optional_reference=True):
+                  lookup_url='/manufaktur/pilihan'):
     """Return only extra fields inside the common product form, never a nested form."""
     suffix='shell' if loading else 'form'
-    reference_note=('Memuat ketentuan takaran rencana…' if optional_reference is None else 'Kosongkan jika hasil setiap proses berubah. Jumlah bahan dan hasil aktual diisi saat Konversi Produk.' if optional_reference else 'Dukungan takaran tanpa acuan sedang disiapkan. Jumlah hasil rencana masih diperlukan pada versi database ini.')
-    quantity_note=('Ketentuan isian akan tampil setelah data siap.' if optional_reference is None else 'Boleh kosong. Jika diisi, gunakan jumlah positif; ini bukan hasil aktual.' if optional_reference else 'Takaran tanpa acuan sedang disiapkan. Versi ini masih memerlukan jumlah rencana positif.')
     records=_choice_items(goods,ident)
     materials=values.get('bahan') or [dict(produk='',jumlah='',satuan='')]
     byproducts=values.get('samping') or []
@@ -173,16 +171,14 @@ def recipe_fields(values, goods=(), accounts=(), *, ident='', request_key='', re
     return (STYLES+'<div class="mfg28" data-mfg-editor="1" data-loading="'+('1' if loading else '0')+'" '
         'data-mfg-root-product="'+text(ident)+'" data-mfg-lookup="'+text(lookup_url)+'">'+controls
         +'<p class="mfg-intro">Produk manufaktur mempunyai formula bahan dan hasil. Menyimpan master ini tidak mengubah stok, nilai persediaan, atau jurnal.</p>'
-        '<section class="panel"><h2>Takaran rencana'+(' (opsional)' if optional_reference else '')+'</h2><p>'+reference_note+'</p><div class="form-grid">'
-        '<div><label>Jumlah hasil utama rencana'+(' (opsional)' if optional_reference else '')+'<input name="formula_jumlah" value="'+text(values.get('formula_jumlah',''))
-        +'" inputmode="decimal" maxlength="18"'+(' required' if optional_reference is False else '')+' data-mfg-basis-quantity></label><small>'+quantity_note+'</small></div>'
+        '<section class="panel"><h2>Hasil produksi</h2><p>Jumlah hasil diisi sesuai penimbangan saat Konversi Produk.</p><div class="form-grid">'
         '<div><label>Satuan hasil utama<input name="formula_satuan" value="'+text(values.get('formula_satuan',values.get('dasar','')))
         +'" list="produk-units-'+suffix+'" maxlength="24" required data-mfg-basis-unit></label><small>Gunakan satuan milik produk hasil utama.</small></div></div>'
         '<p class="note">Hasil utama adalah produk yang diisi pada bagian Identitas produk di atas. Komponen dapat dibeli, diambil dari stok, atau mempunyai formula sendiri.</p></section>'
         +sections+'<section class="panel"><h2>Keterangan formula</h2><label>Catatan (opsional)<input name="formula_catatan" value="'
         +text(values.get('formula_catatan',''))+'" maxlength="500"></label></section>'
         '<section class="mfg-plan" aria-labelledby="mfg-plan-'+suffix+'"><h2 id="mfg-plan-'+suffix+'">Sebelum menyimpan</h2>'
-        '<dl><dt>Hasil utama rencana</dt><dd data-mfg-summary-basis>'+text(values.get('formula_jumlah') or 'Belum ditetapkan')+' '+text(values.get('formula_satuan',values.get('dasar','')))
+        '<dl><dt>Satuan hasil</dt><dd data-mfg-summary-unit>'+text(values.get('formula_satuan',values.get('dasar','')) or 'Satuan belum dipilih')
         +'</dd><dt>Isi formula</dt><dd data-mfg-summary-rows>'+str(len(materials))+' bahan · '+str(len(byproducts))+' hasil samping · '+str(len(costs))+' biaya rencana</dd>'
         '<dt>Stok dan pembukuan</dt><dd>Tetap — master formula saja</dd><dt>Biaya bahan / HPP</dt><dd>Ditentukan saat konversi aktual</dd></dl>'
         '<p class="note">Jumlah berbeda barang atau satuan tidak dijumlahkan. Formula berulang tidak menjalankan produksi secara otomatis.</p>'
@@ -274,8 +270,8 @@ SCRIPT = r'''<script>(()=>{
    section.querySelector('[data-mfg-empty]').hidden=found.length>0;
   }
   function updateSummary(){
-   const quantity=form.elements.namedItem('formula_jumlah')?.value||'Belum ditetapkan',unit=form.elements.namedItem('formula_satuan')?.value||'satuan belum dipilih';
-   root.querySelector('[data-mfg-summary-basis]').textContent=quantity+' '+unit;
+   const unit=form.elements.namedItem('formula_satuan')?.value||'Satuan belum dipilih';
+   root.querySelector('[data-mfg-summary-unit]').textContent=unit;
    root.querySelector('[data-mfg-summary-rows]').textContent=sections.map(s=>rows(s).length+' '+(s.dataset.mfgSection==='bahan'?'bahan':s.dataset.mfgSection==='samping'?'hasil samping':'biaya rencana')).join(' · ');
   }
   for(const section of sections){
@@ -349,7 +345,7 @@ def submitted_summary(values):
     return ('<section class="panel mfg-plan"><h2>Isian yang sudah dikirim</h2><dl>'
         '<dt>Nama produk</dt><dd>'+text(values.get('nama',''))+'</dd>'
         '<dt>SKU</dt><dd>'+text(values.get('sku',''))+'</dd>'
-        '<dt>Hasil utama rencana</dt><dd>'+text(values.get('formula_jumlah') or 'Belum ditetapkan')+' '+text(values.get('formula_satuan',''))+'</dd>'
+        '<dt>Satuan hasil</dt><dd>'+text(values.get('formula_satuan',''))+'</dd>'
         '<dt>Isi formula</dt><dd>'+text(counts)+'</dd></dl><p>Isian percobaan ulang tetap sama. Periksa hasil untuk memastikan versi yang tersimpan.</p></section>')
 
 

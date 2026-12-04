@@ -23,16 +23,18 @@ class OptionalReference(unittest.TestCase):
    with self.subTest(amount=amount),self.assertRaises(master.Invalid):master.parameters(dict(v,formula_jumlah=amount))
   raw=master.parameters(dict(v,bahan=[dict(v['bahan'][0],jumlah='0')]))[3]
   self.assertEqual(raw['bahan'][0]['jumlah'],'0');self.assertIsNone(raw['jumlah_hasil'])
- def test_new_master_does_not_invent_reference_one(self):
-  p=Inputs();p.feed(master_view.recipe_fields({},optional_reference=True))
-  field=p.named('formula_jumlah')[0];self.assertEqual(field['value'],'');self.assertNotIn('required',field)
-  self.assertEqual(p.named('bahan_jumlah')[0]['value'],'')
- def test_pre_migration_reader_keeps_positive_reference_required(self):
-  p=Inputs();p.feed(master_view.recipe_fields({},optional_reference=False))
-  self.assertIn('required',p.named('formula_jumlah')[0]);self.assertEqual(p.named('formula_jumlah')[0]['value'],'')
- def test_loading_does_not_diagnose_unknown_database_capability(self):
-  html=master_view.recipe_fields({},loading=True,optional_reference=None)
-  self.assertIn('Memuat ketentuan takaran rencana',html);self.assertNotIn('versi database ini',html)
+ def test_master_has_no_output_reference_control_or_hidden_default(self):
+  for values in ({},{'formula_jumlah':'100','formula_satuan':'kg'}):
+   with self.subTest(values=values):
+    p=Inputs();html=master_view.recipe_fields(values);p.feed(html)
+    self.assertEqual(p.named('formula_jumlah'),[]);self.assertNotIn('Hasil utama rencana',html)
+    self.assertEqual(p.named('bahan_jumlah')[0]['value'],'')
+ def test_loading_and_loaded_form_use_the_same_output_contract(self):
+  for loading in (True,False):
+   with self.subTest(loading=loading):
+    html=master_view.recipe_fields({},loading=loading);p=Inputs();p.feed(html)
+    self.assertEqual(p.named('formula_jumlah'),[]);self.assertIn('Hasil produksi',html)
+    self.assertIn('Jumlah hasil diisi sesuai penimbangan',html);self.assertNotIn('acuan',html)
  def test_saved_nulls_roundtrip_to_blank_without_changing_raw_payload(self):
   raw=master.parameters(master.form_values(fixture(formula_jumlah='',bahan_jumlah='')))[3]
   saved=master.formula_values(dict(formula=raw));self.assertEqual(saved['formula_jumlah'],'');self.assertEqual(saved['bahan'][0]['jumlah'],'')
@@ -48,11 +50,11 @@ class OptionalReference(unittest.TestCase):
   r=dict(snapshot=dict(produk=dict(sku='PK',nama='Beras PK'),hasil_utama=dict(jumlah=None,satuan='kg')),values=dict(jumlah_hasil='',bahan=[]))
   html=view.editor(uuid4(),v,recipe=r,error='Bahan 2: isi jumlah aktual',preserve_inputs=True)
   p=Inputs();p.feed(html);self.assertEqual(p.named('jumlah_hasil')[0]['value'],'6700');self.assertEqual(p.named('bahan_jumlah')[0]['value'],'10000')
-  self.assertIn('Belum ditetapkan',html);self.assertIn('Bahan 2: isi jumlah aktual',html);self.assertIn('Hasil proses ini',html)
+  self.assertNotIn('hasil rencana',html);self.assertIn('Bahan 2: isi jumlah aktual',html);self.assertIn('Hasil proses ini',html)
  def test_old_numeric_plan_still_visible_without_forcing_actual_to_match(self):
   v=seed();v['jumlah_hasil']='6700'
   r=dict(snapshot=dict(produk=dict(sku='PK',nama='Beras PK'),hasil_utama=dict(jumlah='100',satuan='kg')))
   html=view.editor(uuid4(),v,recipe=r);p=Inputs();p.feed(html)
-  self.assertEqual(p.named('jumlah_hasil')[0]['value'],'6700');self.assertIn('hasil rencana 100 kg',html)
+  self.assertEqual(p.named('jumlah_hasil')[0]['value'],'6700');self.assertNotIn('hasil rencana',html);self.assertIn('Satuan hasil kg',html)
 
 if __name__=='__main__':unittest.main()
