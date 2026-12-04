@@ -42,7 +42,7 @@ def plan(conn,ident):
 
 def _form(request,session,ident,key,data,*,note='',error=''):
     if data.get('dihapus'):
-        return '<section class="panel">'+base._removed_markup(ident,data['dihapus'])+'<a href="/biaya">Kembali ke Biaya</a></section>'
+        return '<section class="panel">'+base._removed_markup(ident,data['dihapus'])+'</section>'
     row=data['row'];snap=data['snapshot']
     impact=''.join('<li><strong class="hapus-account">'+escape(code+' · '+name)+'</strong> '+('+' if delta>0 else '')+kas_bank.rupiah(delta)+'</li>' for code,name,delta in data['impact'])
     journal_count=len(snap['jurnal'])
@@ -127,7 +127,7 @@ def riwayat(request:Request,page:int=1):
         from .tampilan_tanggal import waktu_tampil
         from .produk_web import navigate
         return (base.REMOVAL_STYLES+'<section class="panel hapus-audit"><h2>Riwayat biaya dihapus</h2><ul>'+''.join('<li><a href="'+URL+'/'+str(ident)+'/hapus/riwayat">'+escape(number)+'</a> · '+escape(waktu_tampil(when))+'<br>'+escape(note or 'Tanpa catatan')+'</li>' for ident,number,when,note in rows[:list_size()])+'</ul>'+('<p>Belum ada biaya yang dihapus.</p>' if not rows else '')+'</section>'+navigate('/biaya/riwayat-dihapus',page,len(rows)>list_size(),{}))
-    return web._stream_page('Riwayat biaya dihapus',session,request,load,'<section class="panel"><h2>Riwayat biaya dihapus</h2><p role="status">Memuat riwayat…</p></section>',fixed='<p><a href="/biaya">Kembali ke Biaya</a></p>')
+    return web._stream_page('Riwayat biaya dihapus',session,request,load,'<section class="panel"><h2>Riwayat biaya dihapus</h2><p role="status">Memuat riwayat…</p></section>',fixed='')
 
 
 @router.get(URL+'/{ident}/hapus/riwayat')

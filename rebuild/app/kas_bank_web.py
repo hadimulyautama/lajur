@@ -80,7 +80,7 @@ def _form(session, csrf, key, pilihan=None, values=None, error=''):
     disabled = '' if siap else ' disabled'
     note = '<p role="alert">' + escape(error) + '</p>' if error else ''
     if pilihan is not None and not siap:
-        note += '<p>Siapkan akun beban dan subakun aktif kelompok Kas dan Bank di <a href="/akun">Daftar Akun</a>.</p>'
+        note += '<p>Siapkan akun beban dan subakun aktif kelompok Kas dan Bank melalui menu Daftar Akun.</p>'
     return ('<section class="panel"><p>Pilih rekening yang membayar dan akun beban. '
             'Saldo berubah setelah draf diperiksa dan diposting.</p>' + note
             + '<form method="post" action="/biaya/baru">' + web._hidden(csrf) + web._company_hidden(session)
@@ -90,7 +90,7 @@ def _form(session, csrf, key, pilihan=None, values=None, error=''):
             + escape(values.get('jumlah', ''), quote=True) + '"' + loading + '></label>'
             + '<label>Keterangan<input name="keterangan" maxlength="480" required value="'
             + escape(values.get('keterangan', ''), quote=True) + '"' + loading + '></label></div>'
-            + f'<p><button{disabled}>Simpan draf biaya</button></p></form></section>')
+            + f'<p><button{disabled}>Simpan draf biaya</button> <a href="/biaya">Batal</a></p></form></section>')
 
 
 @router.get(biaya_nav.HOME)
@@ -104,7 +104,7 @@ def biaya_home(request: Request, q: str = '', page: int = 1):
         return _daftar(request, q, page, path=biaya_nav.HOME, session=session)
     return web._page('Biaya', '<p class="subtitle">Catat pengeluaran perusahaan.</p>'
                      f'<p><a class="action" href="{biaya_nav.NEW}">Tambah biaya</a></p>'
-                     '<p>Untuk melihat saldo dan mutasi rekening, buka <a href="/kas-bank">Kas &amp; Bank</a>.</p>',
+                     '<p>Untuk melihat saldo dan mutasi rekening, gunakan menu Kas &amp; Bank.</p>',
                      session)
 
 

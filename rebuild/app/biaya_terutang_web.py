@@ -139,7 +139,7 @@ def wrap(content):
 
 
 def fixed(back=False):
-    return STYLES + (wrap(f'<div class="actions"><a href="{biaya_nav.HOME}">Kembali ke Biaya</a></div>') if back else '')
+    return STYLES
 
 
 def listing(rows, q, page, path=BASE):
@@ -204,14 +204,14 @@ def editor(session, csrf, ident, key, revision, values, choices=None, *, new=Fal
               + field('jumlah', 'Jumlah biaya (Rp)', values, 'inputmode="decimal" maxlength="16" required')
               + field('keterangan', 'Keterangan atau referensi', values, 'maxlength="420" required'))
     no_choices = choices is not None and (not choices['pemasok'] or not choices['beban'])
-    tip = ('<p class="hint">Tambahkan pemasok aktif di <a href="/kontak">Kontak</a> atau akun beban aktif '
-           'di <a href="/akun">Daftar Akun</a> untuk menyimpan draf.</p>') if no_choices else ''
+    tip = ('<p class="hint">Tambahkan pemasok aktif melalui menu Kontak atau akun beban aktif '
+           'melalui menu Daftar Akun untuk menyimpan draf.</p>') if no_choices else ''
     return wrap('<section class="panel">' + form_head(path, session, csrf, key)
                 + (hidden('id', ident) if new else '') + hidden('revisi', revision)
                 + f'<fieldset{disabled}><legend>Rincian biaya</legend><div class="form-grid">{fields}</div>'
                 '<p class="hint">Isi rupiah tanpa pemisah ribuan. Draf belum mencatat utang. Saat diposting, akun utang mengikuti pemetaan pemasok.</p>'
                 + tip + '<button type="submit"' + (' disabled' if disabled or no_choices else '') + '>Simpan draf</button>'
-                '</fieldset></form></section>')
+                '</fieldset><a href="'+(BASE+'/'+str(ident) if revision else biaya_nav.HOME)+'">Batal</a></form></section>')
 
 
 def date_defaults():

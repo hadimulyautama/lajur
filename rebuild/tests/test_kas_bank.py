@@ -45,10 +45,11 @@ class KasBankTests(unittest.TestCase):
     def test_cara_bayar_links_never_submit_and_disabled_flag_hides_later(self):
         now = biaya_nav.choice('sekarang', True)
         later = biaya_nav.choice('nanti', True)
-        self.assertIn('aria-current="page" href="/biaya/baru"', now)
-        self.assertIn('aria-current="page" href="/biaya-terutang/baru"', later)
+        self.assertIn('<span aria-current="page">Tambah biaya dibayar</span>', now)
+        self.assertIn('<span aria-current="page">Tambah biaya terutang</span>', later)
         for screen in (now, later):
-            self.assertIn('href="/biaya"', screen)
+            self.assertNotIn('href="/biaya"', screen)
+            self.assertIn('Halaman biaya format sebelumnya', screen)
             self.assertNotIn('<form', screen)
         self.assertNotIn('Bayar nanti', biaya_nav.choice('sekarang', False))
 

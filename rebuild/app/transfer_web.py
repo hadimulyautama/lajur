@@ -162,7 +162,7 @@ def listing(request:Request,tanggal:str='',gudang:UUID|None=None,barang:UUID|Non
         fields+=select('status','Status',[('tercatat','Tercatat'),('dikoreksi','Dikoreksi'),('dihapus','Dihapus'),('semua','Semua status')],status)
         return '<div class="inventory"><section class="panel"><form method="get" action="'+BASE+'"><fieldset style="border:0;padding:0;min-width:0"'+(' disabled' if loading else '')+'><div class="form-grid">'+fields+'</div><p><button>Tampilkan transfer</button></p></fieldset></form></section></div>'
     scaffold=filters(loading=True)+'<div class="inventory transfer-report"><section class="panel">'+table('Transfer Gudang',('Dokumen / tanggal','Barang','Asal → Tujuan','Jumlah / nilai','Status'),'')+'</section></div>'
-    fixed=header('transfer')+STYLE+'<div class="inventory transfer-actions"><a class="action" href="'+BASE+'/baru">Tambah transfer</a><a href="/persediaan/kartu-stok">Kartu Stok</a></div>'
+    fixed=header('transfer')+STYLE+'<div class="inventory transfer-actions"><a class="action" href="'+BASE+'/baru">Tambah transfer</a></div>'
     def load():
         with web._principal(active,read_snapshot=True) as conn:
             if not available(conn):return waiting()

@@ -1,4 +1,5 @@
 """Received-and-invoiced purchases through the same authenticated staff entry points."""
+from .navigasi_halaman import halaman
 from .list_paging import size as list_size,offset as list_offset,page as list_page,history_sql,history_controls,window as list_window
 from .list_paging import sql as list_sql,controls as list_controls
 from uuid import UUID,uuid4
@@ -20,8 +21,7 @@ LIMITS='Tahap ini untuk barang milik perusahaan yang diterima dan ditagih bersam
 
 
 def header(tab='tagihan'):
-    links=''.join('<a href="'+url+'"'+(' aria-current="page"' if key==tab else '')+'>'+label+'</a>' for key,url,label in [('tagihan',BASE,'Tagihan Pembelian'),('utang','/pembelian/utang','Utang Pemasok'),('stok','/persediaan/kartu-stok','Kartu Stok')])
-    return STYLE+'<div class="inventory"><nav class="inventory-tabs" aria-label="Bagian pembelian">'+links+'</nav></div>'
+    return STYLE+'<div class="inventory">'+halaman('Halaman Pembelian',[(key,url,label) for key,url,label in [('tagihan',BASE,'Tagihan Pembelian'),('utang','/pembelian/utang','Utang Pemasok')] if key!='tagihan' or tab=='tagihan'],tab)+'</div>'
 
 
 def session_for(request):

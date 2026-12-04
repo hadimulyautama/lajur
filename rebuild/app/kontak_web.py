@@ -203,7 +203,7 @@ def form(session,csrf,ident,revision,values,*,accounts=(),groups=(),loading=Fals
             'main fieldset{min-width:0;border:1px solid #bacabf;border-radius:10px;margin:.8em 0;padding:1em}'
             'main details summary{cursor:pointer;font-weight:700}main summary:focus-visible{outline:3px solid #28754e}'
             '.contact-fields{border:0!important;padding:0!important}main td{overflow-wrap:anywhere}</style>'
-            '<p><a href="/kontak">Kembali ke kontak</a></p>'+error_html+'<form method="post" action="/kontak/'+str(ident)+'">'
+            ''+error_html+'<form method="post" action="/kontak/'+str(ident)+'">'
             +web._hidden(csrf)+web._company_hidden(session)+f'<input type="hidden" name="revisi" value="{revision}">'
             +'<fieldset class="contact-fields"'+(' disabled' if loading else '')+'><section class="panel"><h2>Profil kontak</h2>'
             +'<fieldset><legend>Tipe kontak · pilih satu atau lebih</legend>'+checkbox+'</fieldset><div class="form-grid">'+basic+state
@@ -211,7 +211,7 @@ def form(session,csrf,ident,revision,values,*,accounts=(),groups=(),loading=Fals
             +section('Identitas pajak dan legalitas',fields(k.PAJAK,detail))+section('Jam operasional',fields(k.JAM,detail))
             +''.join(repeat(group,title,spec,detail.get(group,[])) for group,title,spec in k.BERULANG)
             +section('Pemetaan akun',mapping)+section('Informasi tambahan',fields(k.LAIN,detail))
-            +'<button>Simpan kontak</button></fieldset></form>'+('' if loading else REPEAT_JS+PHOTO_JS))
+            +'<button>Simpan kontak</button> <a href="/kontak">Batal</a></fieldset></form>'+('' if loading else REPEAT_JS+PHOTO_JS))
 
 
 def choices(conn):
@@ -248,7 +248,7 @@ def daftar_grup(request: Request):
     csrf=request.cookies.get('lajur_csrf','')
     new=group_form(session,csrf,uuid4())
     def layout(body,footer=""):
-        return ('<p><a href="/kontak">Kembali ke kontak</a></p><section class="panel"><h2>Tambah grup</h2>'+new
+        return ('<section class="panel"><h2>Tambah grup</h2>'+new
                 +'</section><section class="panel"><div class="table-wrap"><table><thead><tr>'
                 +'<th>Grup</th><th>Jumlah kontak</th><th>Kelola</th></tr></thead><tbody>'+body+'</tbody></table></div>'+footer+'</section>')
     def load():
@@ -322,12 +322,12 @@ def templat(request: Request):
 
 
 def import_form(session,csrf,error=''):
-    return ('<p><a href="/kontak">Daftar kontak</a></p><section class="panel"><p>Gunakan nomor kontak unik. '
+    return ('<section class="panel"><p>Gunakan nomor kontak unik. '
             'Impor menambahkan profil. Foto dan transaksi tidak termasuk. Berkas diperiksa sebelum disimpan.</p>'
             +('<p role="alert">'+escape(error)+'</p>' if error else '')
             +'<a href="/kontak/templat">Unduh templat CSV</a><form method="post" enctype="multipart/form-data" action="/kontak/impor">'
             +web._hidden(csrf)+web._company_hidden(session)+'<label>Berkas CSV (maksimum 200 baris, 512 KB)'
-            '<input type="file" name="csv" accept=".csv,text/csv" required></label><button>Pratinjau</button></form></section>')
+            '<input type="file" name="csv" accept=".csv,text/csv" required></label><button>Pratinjau</button> <a href="/kontak">Batal</a></form></section>')
 
 
 @router.get('/kontak/impor')
@@ -446,7 +446,7 @@ def detail_kontak(request: Request, ident: UUID):
     def load():
         with web._principal(session,read_snapshot=True) as conn:
             row=conn.execute(SELECT+' WHERE c.id=%s',(ident,)).fetchone()
-            if not row: return '<section class="panel"><p>Kontak tidak tersedia di perusahaan ini.</p><a href="/kontak">Daftar kontak</a></section>'
+            if not row: return '<section class="panel"><p>Kontak tidak tersedia di perusahaan ini.</p></section>'
             accounts,groups=choices(conn)
         values=values_from_row(row)
         return form(session,csrf,ident,row[1],values,accounts=accounts,groups=groups)
