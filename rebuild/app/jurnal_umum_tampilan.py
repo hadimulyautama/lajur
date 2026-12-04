@@ -94,7 +94,7 @@ def listing(rows,page,*,loading=False,general=False):
         label=r['nomor'] or ('Belum bernomor' if draft else 'Tanpa nomor jurnal')
         status={'buat':'Tercatat','ubah':'Diubah','hapus':'Dihapus','draf':'Draf','balik':'Pembalik'}[r['aksi']]
         total=domain.display_total(r['baris'])
-        body+='<tr><td><a href="'+path+'">'+e(label)+'</a><span class="journal-status">'+status+'</span></td><td>'+e(r['referensi'] or '—')+'</td><td>'+e(tanggal_tampil(r['tanggal']) if r['tanggal'] else 'Belum ditentukan')+'</td><td class="number">'+(money(total) if total is not None else 'Periksa isian')+'</td></tr>'
+        body+='<tr><td><a href="'+path+'">'+e(label)+'</a><span class="journal-status">'+status+'</span>'+('<small class="journal-status">Versi '+e(r['nomor_versi'])+'</small>' if r.get('nomor_versi') and r['nomor_versi']!=r['nomor'] else '')+'</td><td>'+e(r['referensi'] or '—')+'</td><td>'+e(tanggal_tampil(r['tanggal']) if r['tanggal'] else 'Belum ditentukan')+'</td><td class="number">'+(money(total) if total is not None else 'Periksa isian')+'</td></tr>'
     if not rows:body+='<tr><td colspan="4">'+('Memuat jurnal…' if loading else 'Belum ada jurnal.')+'</td></tr>'
     body+='</tbody></table></div><nav aria-label="Halaman jurnal">'
     if page>1:body+='<a href="'+listing_base+'?page='+str(page-1)+'">Sebelumnya</a> '
@@ -104,6 +104,7 @@ def listing(rows,page,*,loading=False,general=False):
 def legacy_detail(row,*,csrf,company,posting_enabled,error="",posting_date="",request_key=None,revision=None):
     posted=bool(row['jurnal_id']);total=domain.display_total(row['baris'])
     body=STYLE+isian_tanggal.STYLE+'<section class="panel"><h2>'+('Jurnal pembalik' if row.get('pembalik') else 'Jurnal tercatat' if posted else 'Draf jurnal')+'</h2><a href="'+('/jurnal-umum' if posted else BASE)+'">Kembali ke '+('Jurnal Umum' if posted else 'Jurnal Manual')+'</a><dl class="journal-summary"><div><dt>Nomor</dt><dd>'+e(row.get('nomor') or ('Tanpa nomor jurnal' if posted else 'Belum bernomor'))+'</dd></div><div><dt>Referensi</dt><dd>'+e(row['referensi'] or '—')+'</dd></div><div><dt>Tanggal</dt><dd>'+e(tanggal_tampil(row['tanggal']) if row['tanggal'] else 'Belum ditentukan')+'</dd></div></dl>'
+    if row.get('nomor_versi') and row['nomor_versi']!=row.get('nomor'):body+='<p>Nomor versi: '+e(row['nomor_versi'])+'.</p>'
     if error:body+='<div class="journal-error" role="alert" tabindex="-1">'+e(error)+'</div>'
     body+='<div class="table-wrap"><table class="journal-table"><thead><tr><th>Akun</th><th>Debit</th><th>Kredit</th></tr></thead><tbody>'
     for line in row['baris']:

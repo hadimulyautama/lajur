@@ -1,5 +1,11 @@
 # CI penuh tertunda — Lajur
 
+## Nomor sumber jurnal per mesin —4Desember2026, kandidat lokal
+
+Baseline aktif #49 `8aa704a7d7d39ac69c611b7e62b3dc178bb4ae66`, schema0036. Kandidat read-only121berkas/manifest `d67815a4819412d136384f5f52ac633c1650d9debd3ae981105882f518e49d05`.53unit terarah5berkas dan19QA browser independen390/1366 lulus; nomor6modul+manual, asal/pembalik/pengganti, root/versi, Batal dan tenant tercakup. Oracle akuntansi independen delta dan kasus SQLdomain owner dibedakan dari entryUI. Detail dan gap nomor peristiwa ada di [QA50](NOMOR-SUMBER50-QA.md).
+
+**Full CI NOT RUN.** Pemeriksaan remote exact dan rollout belum dijalankan pada saat catatan ini dibuat. Tidak ada migrasi, writer, saldo atau izin yang diubah. NoJS/WebKit/HPfisik dan hosted belum diuji ulang delta ini. Nomor pembayaran/penerimaan tersendiri bukan cakupan selesai; jangan dianggap tuntas dari nomor dokumen induk. Histori dan utang cakupan penuh berikut tetap berlaku.
+
 ## Pemisahan daftar Jurnal Umum dan Jurnal Manual — 4 Desember 2026, kandidat lokal
 
 Baseline aktif #48 `35c6072f1e53e990c0d994f436be73dfefa516b6`, schema0036; targeted #48 47315128386 lulus81tes. Kandidat pemisahan halaman mempunyai manifest aplikasi `e863811a0cb09ceb56cd61cc08fa16e068a4bbb37317a9ec2389ed007f92bc7f` (120berkas).92unit terarah/9berkas lulus; oracle independen673jurnal pada dua tenant cocok dengan canonical, serta review UX sumber lulus. QA browser independen13kasus pada desktop/HP/tanpaJavaScript lulus. Exact head dan run promosi dicatat pada checkpoint rilis; jangan menganggap hasil ini sebagai CI penuh atau rilis Beta.
