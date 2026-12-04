@@ -1,5 +1,12 @@
 # CI penuh tertunda — Lajur
 
+## PR46 revisi Hapus Acuan —4Desember2026, HOLD lokal
+
+Exact aplikasi2418ef35f7d709f0d9d194051e45a31677a0f0e7,110berkas/digest61b821c2a341ad20b3847f7768aa727ef74d37ee40d125172fcf2d2df4d06b5e.64unit terarah dan22kasus owner browser1366/390/NoJS lulus pada PostgreSQL18.7 sintetis/schema0034; oracle stok/jurnal, replay, Batal, legacy/tenant dan pemulihan arsip34 cocok. Tidak ada review independen baru.55varian independen lama terikatc565; CI47182116385 hanya berlaku untukhead250, bukan revisi2418.
+
+**Full CI NOT RUN**, remote targeted belum dijalankan untuk revisi ini. Belum push/deploy, Beta45/schema0033 tetap. Patch2aec2134/kartu dawn-poetry-50570577 lama masih menunjuk250 dan tidak boleh diterapkan atau diganti diam-diam. Gerbang: tutup permintaan lama secara resmi, review delta/CI terarah exact, lalu promosi/backup/migrasi34/aktivasi sesuai prosedur. Jangan kembali ke reader33 sesudah34. Batas dan bukti di [QA delta](HAPUS-ACUAN46-QA.md). Cakupan penuh dan utangPR18 tetap.
+
+
 ## Kandidat Laba Rugi kanonis —3Desember2026, belum rilis
 
 Kode aplikasi `41fc97774542ad7acdfcc9278cb75498255f5d45`,108berkas/digest`ca304a40fa60a8d277c841f8c5a814de90fce00ff966a2a760c32984a717abc6`, di atas Beta43`f8546c7`/schema0033. Commit catatan dan head PR final bisa berbeda tanpa perubahan aplikasi; exact dicatat pada receipt rilis.57unit/7berkas terarah lokal PASS; BASE10+closing3/DMY14/extra501akun+presisi/rollbackkode diterima sesuai [bukti](bukti-laba-rugi.json) dan [batas QA](LABA-RUGI-QA.md). Bukan suite penuh, belum kelulusan CIremote atau deploy.

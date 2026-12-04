@@ -1,5 +1,8 @@
 # Registri alur akuntansi Lajur
 
+**Revisi UI manufaktur 4 Desember2026 — kandidat belum tayang:** kolom Acuan hasil utama dihapus, satuan tetap dan hasil aktual diisi saat konversi. Nilai formula lama dijaga melalui receipt, bukan dihapus.64 unit dan22 owner kasus browser lokal lulus; bukan QA independen baru atau CI remote. [Bukti dan HOLD kartu lama](HAPUS-ACUAN46-QA.md). Beta45 masih aktif; peta Kledo di bawah tetap kanonis.
+
+
 **Kontrak acuan formula opsional34:** takaran rencana utama/bahan boleh kosong; jumlah aktual tetap wajib. Formula numerik lama tidak diubah dan tidak memaksa rendemen aktual. QA independen mencakup Simpan/Ubah/Hapus/Batal/replay pada NULL serta legacy, FIFO/AVERAGE, desktop/HP. Bukti kandidat, batas dan syarat aktivasi schema34 ada di [FORMULA-OPSIONAL34-QA.md](FORMULA-OPSIONAL34-QA.md). Ini bukan pemilihan batch/lot fisik atau integrasi PadiFlow. Baseline sebelum promosi ini adalah Beta45 `c184d95`/schema0033; paragraf rilis lama di bawah adalah histori.
 
 

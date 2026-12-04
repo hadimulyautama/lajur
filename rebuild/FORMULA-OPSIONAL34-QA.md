@@ -1,5 +1,7 @@
 # QA acuan formula opsional34
 
+**Revisi permintaan 4 Desember:** kolom acuan dihapus seluruhnya pada kandidat2418, bukan hanya opsional. Lihat [QA delta](HAPUS-ACUAN46-QA.md). Bukti berikut tetap histori pada aplikasi c565, bukan kelulusan independen revisi2418. Beta45 tetap aktif; kartu250 lama tidak boleh diterapkan.
+
 Jumlah rencana boleh dikosongkan bila rendemen belum diketahui. Komposisi, satuan dan versi tetap dicatat; jumlah aktual konversi tetap wajib. Kosong berarti belum ditetapkan, bukan nol. Tidak ada default 1 atau pengali rendemen otomatis. Formula numerik lama tetap dapat dipakai dengan hasil aktual berbeda.
 
 Aplikasi yang diuji: `c565d42d76c7772a5ea3986387957512f6417d26`, manifest `decc6a83cfcfb3ca9fbfa9a889fa78319dcb454ab73201de4d895ae66d04a7d9`, schema0034. [Receipt ringkas](bukti-formula-opsional34.json) membedakan bukti lokal dari distribusi. Status commit rilis, CI dan deployment dibaca pada PR serta receipt operator.

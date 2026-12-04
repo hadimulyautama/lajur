@@ -1,5 +1,7 @@
 # Acuan produksi opsional
 
+**Kontrak UI terbaru 4 Desember:** kontrol takaran hasil utama dihapus. Master baru menyimpan NULL, satuan tetap dipilih dan hasil aktual diisi saat Konversi. Ubah/replay menjaga angka versi lama dari receipt immutable perusahaan yang tepat; input browser tidak dapat mengubah kolom yang sudah dihapus. Ini tidak menghapus histori atau mengubah validator schema34. Detail dan batas bukti ada di [HAPUS-ACUAN46-QA.md](HAPUS-ACUAN46-QA.md).
+
 Komposisi master tetap menentukan produk, satuan, bahan, hasil samping dan versi. Jumlah rencana utama/bahan boleh JSONnull jika belum ditetapkan; bila jumlah utama diisi harus positif. Nol bahan tetap berarti tidak dipakai pada rencana, bukan belum diketahui. Tidak ada default1 atau pengali rendemen.
 
 Pemakaian bahan, hasil utama dan hasil samping aktual tetap diperiksa oleh mesin29/30. Hasil utama aktual positif, minimal satu bahan positif, biaya sumber di bawah lock, dasar/alokasi samping eksplisit dan total debit-kredit tidak diubah. Form aktual tidak dimuat ulang dari rencana saat validasi gagal. Produk/profil terpadu45 dan perlindungan replay/XID tetap.
