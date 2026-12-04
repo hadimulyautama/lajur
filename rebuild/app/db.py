@@ -21,7 +21,7 @@ def identitas():
     return _connect(config.pengguna, config.sandi)
 
 
-def perusahaan(role):
+def role_password(role):
     if type(role) is not str or not re.fullmatch(r'lajur_[a-z0-9_]{1,55}', role):
         raise ValueError('Akses perusahaan tidak tersedia.')
     def unique(pairs):
@@ -33,4 +33,8 @@ def perusahaan(role):
     secrets = json.loads(os.environ.get('LAJUR_ROLE_PASSWORDS_JSON', ''), object_pairs_hook=unique)
     if type(secrets) is not dict or role not in secrets or type(secrets[role]) is not str or not secrets[role]:
         raise ValueError('Akses perusahaan tidak tersedia.')
-    return _connect(role, secrets[role])
+    return secrets[role]
+
+
+def perusahaan(role):
+    return _connect(role, role_password(role))

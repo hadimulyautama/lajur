@@ -50,7 +50,10 @@ def detail(request:Request,root:UUID):
             available(c);row=domain.source(c,root)
             if not row:return '<section class="panel"><p>Jurnal tidak tersedia di perusahaan ini.</p></section>'
             history=domain.history(c,root);reason=domain.period_reason(c,row) if row['aksi']!='hapus' else ''
-        return view.detail(row,history,reason)
+            from . import jurnal_berulang as recurring
+            origin=recurring.origin(c,root)
+        note=('<section class="panel"><p>Jurnal hasil <a href="'+recurring.BASE+'/'+str(origin[0])+'">Transaksi Berulang</a>, kejadian '+str(origin[1])+'. Ubah/Hapus jurnal ini tidak mengubah jadwal dan tidak menjalankan ulang kejadian.</p></section>') if origin else ''
+        return note+view.detail(row,history,reason)
     return web._stream_page('Detail Jurnal Umum',active,request,load,SCAFFOLD)
 def open_form(request,root,kind):
     active=session(request)
@@ -62,7 +65,10 @@ def open_form(request,root,kind):
             if row['aksi']=='hapus' or reason:return view.detail(row,domain.history(c,root),reason)
             values=initial(active,request);values.update(domain.values_from(row),revisi=str(row['versi']))
             accounts=choices(c,values) if kind=='ubah' else []
-        return view.editor(root,values,accounts,kind=kind,before=row)
+            from . import jurnal_berulang as recurring
+            origin=recurring.origin(c,root)
+        note='<section class="panel"><p>Jurnal ini dihasilkan Transaksi Berulang. Perubahan atau penghapusan jurnal ini tidak mengubah template dan tidak menjalankan ulang kejadian.</p></section>' if origin else ''
+        return note+view.editor(root,values,accounts,kind=kind,before=row)
     return web._stream_page(('Ubah' if kind=='ubah' else 'Hapus')+' Jurnal Umum',active,request,load,SCAFFOLD)
 @router.get(BASE+'/{root}/ubah')
 def edit(request:Request,root:UUID):return open_form(request,root,'ubah')

@@ -2,6 +2,7 @@
 from html import escape
 from . import jurnal_umum as domain,isian_tanggal
 from .tampilan_tanggal import tanggal_tampil
+from .baris_jurnal_ui import controls as line_controls
 BASE=domain.BASE
 def e(value):return escape(str(value),quote=True)
 def money(value):
@@ -46,7 +47,6 @@ def recovery(root,values,kind,error=''):
 
 def editor(root,values,accounts,*,kind='buat',error='',uncertain=False,before=None):
     title={'buat':'Tambah Jurnal Umum','ubah':'Ubah Jurnal Umum','hapus':'Hapus Jurnal Umum'}[kind]
-    options=''.join('<option value="'+e(c)+'">'+e(c+' — '+n)+('</option>') for c,n,active in accounts if active)
     head=STYLE+isian_tanggal.STYLE+'<section class="panel"><h2>'+title+'</h2>'
     if error:head+='<div class="journal-error" role="alert" tabindex="-1">'+e(error)+'</div>'
     if uncertain:return recovery(root,values,kind,error)
@@ -61,13 +61,7 @@ def editor(root,values,accounts,*,kind='buat',error='',uncertain=False,before=No
         body+='<p>Hapus '+e(values['nomor'])+' akan membalik jurnal sebesar '+(money(total) if total is not None else 'yang belum dapat dihitung; buka ulang konfirmasi dari detail')+'. Transaksi asal dan riwayat audit tetap tersimpan; efek saldo menjadi nol.</p><p>Tanggal pembalik: '+e(tanggal_tampil(values['tanggal']))+'.</p><div class="journal-actions"><button name="aksi" value="simpan"'+(' disabled' if total is None else '')+'>Hapus Jurnal</button><a href="'+BASE+'/'+str(root)+'">Batal</a></div></form></section>'
         return head+body
     body+='<div class="form-grid">'+isian_tanggal.field('tanggal','Tanggal Transaksi',values['tanggal'],prefix='journal',help_id='journal-date-note')+'<div><label>Nomor<input name="nomor" maxlength="80" value="'+e(values['nomor'])+'" placeholder="Otomatis saat Simpan"'+(' required' if kind=='ubah' else '')+'></label></div><div class="wide"><label>Referensi<input name="referensi" maxlength="500" value="'+e(values['referensi'])+'"></label></div></div><p id="journal-date-note">Tanggal-bulan-tahun. Nominal rupiah tanpa pemisah ribuan; gunakan titik untuk desimal.</p>'
-    body+='<datalist id="journal-accounts">'+options+'</datalist><div data-journal-lines>'
-    for i,r in enumerate(values['baris']):
-        body+='<fieldset class="journal-line"><legend>Baris '+str(i+1)+'</legend><div class="journal-fields">'
-        for name,label,limit in [('akun','Akun',200),('deskripsi','Deskripsi',500),('debit','Debit',16),('kredit','Kredit',16)]:
-            body+='<label>'+label+'<input name="'+name+'" maxlength="'+str(limit)+'" value="'+e(r[name])+'"'+(' list="journal-accounts" required autocomplete="off"' if name=='akun' else ' inputmode="decimal"' if name in ('debit','kredit') else '')+'></label>'
-        body+='</div><p><button class="secondary" name="aksi" value="hapusbaris:'+str(i)+'" data-remove formnovalidate'+(' disabled' if len(values['baris'])<=2 else '')+'>Hapus baris</button></p></fieldset>'
-    body+='</div><button class="secondary" name="aksi" value="tambah" data-add formnovalidate'+(' disabled' if len(values['baris'])>=50 else '')+'>Tambah baris</button>'
+    body+=line_controls(values['baris'],accounts)
     if before:
         body+='<p>Jurnal sebelumnya: '+e(before['nomor'])+', '+money(sum(r['debit'] for r in before['baris']))+'. Simpan akan membalik versi sebelumnya dan membukukan isian ini dalam satu transaksi.</p>'
         body+='<details><summary>Baris sebelum perubahan</summary><p>Tanggal '+e(tanggal_tampil(before['tanggal']))+' · Referensi '+e(before['referensi'] or '—')+'</p><div class="table-wrap"><table class="journal-table"><thead><tr><th>Akun</th><th>Deskripsi</th><th>Debit</th><th>Kredit</th></tr></thead><tbody>'
@@ -76,7 +70,9 @@ def editor(root,values,accounts,*,kind='buat',error='',uncertain=False,before=No
     body+='<section class="journal-impact"><h3>Dampak sebelum Simpan</h3><p data-journal-total aria-live="polite">Debit dan kredit harus seimbang. Seluruh baris dibukukan sekaligus setelah Simpan berhasil.</p><noscript><p>Keseimbangan diperiksa saat Simpan; jika tidak valid, isian tetap dan tidak ada jurnal sebagian.</p></noscript></section><div class="journal-actions"><button name="aksi" value="simpan" data-journal-save>Simpan'+(' Perubahan' if kind=='ubah' else '')+'</button><a href="'+(BASE+'/'+str(root) if kind=='ubah' else BASE)+'">Batal</a></div></form></section>'
     return head+body+isian_tanggal.SCRIPT+CLIENT
 def listing(rows,page):
+    from .jurnal_berulang_gate import configured as recurring_enabled
     body=STYLE+'<section class="panel"><div class="journal-actions"><a href="'+BASE+'/baru">Tambah Jurnal</a><a href="/draf">Draf lama</a></div><p>Jurnal manual yang dibuat di halaman ini. Jurnal otomatis tetap dapat dibuka melalui Buku Besar dan dokumen asal.</p><div class="table-wrap"><table class="journal-table"><caption>Jurnal Umum</caption><thead><tr><th>Nomor</th><th>Referensi</th><th>Tanggal</th><th>Jumlah</th><th>Status</th></tr></thead><tbody>'
+    if recurring_enabled():body=body.replace('<a href="/draf">Draf lama</a>','<a href="/jurnal-umum/berulang">Transaksi Berulang</a><a href="/draf">Draf lama</a>')
     for r in rows[:50]:
         body+='<tr><td><a href="'+BASE+'/'+str(r['akar_id'])+'">'+e(r['nomor'])+'</a></td><td>'+e(r['referensi'] or '—')+'</td><td>'+e(tanggal_tampil(r['tanggal']))+'</td><td class="number">'+money(sum(l['debit'] for l in r['baris']))+'</td><td>'+{'buat':'Tercatat','ubah':'Diubah','hapus':'Dihapus'}[r['aksi']]+'</td></tr>'
     if not rows:body+='<tr><td colspan="5">Belum ada jurnal manual.</td></tr>'

@@ -22,6 +22,8 @@ app.add_exception_handler(StarletteHTTPException, pemulihan_web.http_error)
 app.add_exception_handler(RequestValidationError, pemulihan_web.validation_error)
 app.include_router(router)
 app.include_router(kas_bank_router)
+from .jurnal_berulang_web import router as jurnal_berulang_router
+app.include_router(jurnal_berulang_router)
 from .jurnal_umum_web import router as jurnal_umum_router
 from . import jurnal_umum_gate
 app.include_router(jurnal_umum_router)
@@ -65,6 +67,30 @@ if faktur_jasa_web.enabled():
     app.include_router(penerimaan_koreksi_router)
     from .faktur_koreksi_web import router as faktur_koreksi_router
     app.include_router(faktur_koreksi_router)
+
+
+@app.on_event('startup')
+async def start_recurring():
+    import asyncio
+    from . import jurnal_berulang_runner as recurring
+    app.state.recurring_stop=None
+    app.state.recurring_task=None
+    if recurring.enabled():
+        app.state.recurring_stop=asyncio.Event()
+        app.state.recurring_task=asyncio.create_task(recurring.serve(app.state.recurring_stop))
+
+@app.on_event('shutdown')
+async def stop_recurring():
+    import asyncio
+    stop=getattr(app.state,'recurring_stop',None)
+    task=getattr(app.state,'recurring_task',None)
+    if stop is not None:stop.set()
+    if task is not None:
+        try:await asyncio.wait_for(task,22)
+        except TimeoutError:
+            task.cancel()
+            try:await task
+            except asyncio.CancelledError:pass
 
 
 @app.middleware('http')
@@ -145,6 +171,13 @@ def health():
             from . import konversi_gate
             if (konversi_gate.configured() or konversi_gate.installed(connection)) and not konversi_gate.ready(connection):
                 raise ValueError('Konversi Produk belum siap.')
+            from . import jurnal_berulang_gate as recurring_gate
+            if recurring_gate.configured() and not jurnal_umum_gate.configured():
+                raise ValueError('Transaksi Berulang memerlukan Jurnal Umum aktif.')
+            if recurring_gate.runner_configured() and not recurring_gate.configured():
+                raise ValueError('Pelaksana jadwal memerlukan fitur aktif.')
+            if (recurring_gate.configured() or recurring_gate.installed(connection)) and not recurring_gate.ready(connection):
+                raise ValueError('Transaksi Berulang belum siap.')
             if (jurnal_umum_gate.configured() or jurnal_umum_gate.installed(connection)) and not jurnal_umum_gate.ready(connection):
                 return PlainTextResponse('not ready',status_code=503)
             if (manufaktur_gate.configured() or manufaktur_gate.installed(connection)) and not manufaktur_gate.ready(connection):
