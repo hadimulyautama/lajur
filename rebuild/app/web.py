@@ -11,6 +11,7 @@ import re
 import secrets
 from html import escape
 from uuid import UUID, uuid4
+from urllib.parse import urlencode
 
 from fastapi import APIRouter, Form, HTTPException, Request
 from fastapi.responses import HTMLResponse, RedirectResponse, StreamingResponse
@@ -537,6 +538,8 @@ def journal_detail(request: Request, journal_id: UUID):
 
 @router.get('/buku-besar', response_class=HTMLResponse)
 def ledger(request: Request):
+    from .buku_besar_web import enabled as ledger_enabled,ledger_report
+    if ledger_enabled():return ledger_report(request)
     if not _posting_enabled(): raise HTTPException(404, 'Tidak tersedia.')
     session = _session(request)
     def load():
@@ -577,7 +580,7 @@ def daftar_akun(request: Request):
             rows = connection.execute('SELECT kode,nama,kategori,saldo_normal,induk_kode,aktif FROM lajur.rekening ORDER BY kode LIMIT '+str(list_size()+1)+' OFFSET '+str(list_offset(list_page()))).fetchall()
         token = request.cookies.get('lajur_csrf', '')
         awal = ('<form method="post" action="/akun/awal">'+_hidden(token)+_company_hidden(session)+'<button>Gunakan daftar akun awal</button></form>') if not rows and list_page()==1 else ''
-        entries = ''.join('<tr><td>'+escape(r[0])+'</td><td>'+escape(r[1])+(' <span class="muted">· subakun '+escape(r[4])+'</span>' if r[4] else '')+'</td><td>'+escape(r[2])+'</td><td>'+('Aktif' if r[5] else 'Nonaktif')+'</td><td><a href="/akun/'+escape(r[0],quote=True)+'/ubah">Ubah</a></td></tr>' for r in rows[:list_size()])
+        entries = ''.join('<tr><td>'+escape(r[0])+'</td><td>'+escape(r[1])+(' <span class="muted">· subakun '+escape(r[4])+'</span>' if r[4] else '')+'</td><td>'+escape(r[2])+'</td><td>'+('Aktif' if r[5] else 'Nonaktif')+'</td><td><a href="/akun/'+escape(r[0],quote=True)+'/ubah">Ubah</a>'+('<br><a href="/buku-besar?'+escape(urlencode(dict(akun=r[0],mode='expanded')),quote=True)+'">Buku Besar</a>' if os.environ.get('LAJUR_BUKU_BESAR_ENABLED')=='1' else '')+'</td></tr>' for r in rows[:list_size()])
         table = '<div class="table-wrap"><table><thead><tr><th>Kode</th><th>Nama akun</th><th>Kategori</th><th>Status</th><th>Aksi</th></tr></thead><tbody>'+(entries if rows else '<tr><td colspan="5" class="empty">Belum ada akun. Gunakan daftar awal atau tambah akun.</td></tr>')+'</tbody></table></div>'
         return '<p class="subtitle">Kelola akun dan subakun perusahaan.</p><p><a class="action" href="/akun/baru">Tambah akun</a></p><section class="panel"><h2>Daftar akun</h2>'+table+list_controls('/akun',list_page(),len(rows)>list_size(),count=len(rows))+awal+'</section>'
     scaffold = ('<p class="subtitle">Kelola akun dan subakun perusahaan.</p><p><button disabled>Tambah akun</button></p>'

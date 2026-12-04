@@ -24,6 +24,8 @@ app.add_exception_handler(StarletteHTTPException, pemulihan_web.http_error)
 app.add_exception_handler(RequestValidationError, pemulihan_web.validation_error)
 app.include_router(router)
 app.include_router(kas_bank_router)
+from .buku_besar_web import router as buku_besar_router
+app.include_router(buku_besar_router)
 from .jurnal_berulang_web import router as jurnal_berulang_router
 app.include_router(jurnal_berulang_router)
 from .jurnal_umum_web import router as jurnal_umum_router
