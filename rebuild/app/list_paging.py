@@ -21,7 +21,7 @@ class Preferences:
     query:tuple=()
 _current=ContextVar('lajur_list_preferences',default=Preferences())
 def size():return _current.get().size
-def max_page(path):return 10000 if path.startswith(('/jurnal-umum','/jurnal-manual')) else 100000
+def max_page(path):return 10000 if path.startswith(('/jurnal-umum','/jurnal-manual','/buku-besar')) else 100000
 def page(key='page'):
     values=[v for k,v in _current.get().query if k==key]
     if not values:return 1

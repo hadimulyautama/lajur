@@ -337,3 +337,14 @@ Permintaan Wahid: seluruh daftar memiliki ukuran 10/20/50/100. Referensi kontrol
 - Kandidat Buku Besar Compact/Expanded tetap terpisah dan belum tayang; aturan ini tidak menyatakan kandidat tersebut selesai. Penomoran penerimaan/pembayaran sebagai transaksi tersendiri tetap backlog.
 
 Status bagian ini: kandidat; kelulusanQA, exactSHA dan rilis dicatat pada bukti rilis setelah diverifikasi. Tidak ada CI penuh, migrasi atau perubahan data hosted untuk irisan ini.
+
+
+### Buku Besar Compact/Expanded — kandidat setelah pagination51
+
+Menggunakan peta Buku Besar Kledo yang sudah diverifikasi pada4Desember2026. Compact: Nama akun, Debit, Kredit, dan satu klik rincian. Expanded: rincian8kolom Tanggal/Sumber/Deskripsi/Referensi/Nomor/Debit/Kredit/SaldoBerjalan. Rute sidebar tetapBukuBesar; akses perakun juga dari daftarAkun.
+
+SaldoAwal mencakup seluruh jurnal sebelum tanggal awal; mutasi mencakup kedua batas tanggal; SaldoAkhir=Awal+Debit−Kredit. SaldoKredit memakai penandaK; tidak membalik kategori secara diam-diam. Akun nonaktif/histori, pembalik dan akun neto nol yang punya aktivitas dipertahankan. Rincian mempertahankan setiap `(journal_id,urutan)`, termasuk beberapa baris akun yang sama pada satu jurnal.
+
+Jumlahakun10/20/50/100 dan jumlahmutasi perakun diatur terpisah. Kerangka/filter tampil sebelum baca data; Expanded memuat rincian satu akun perpermintaan saat terlihat. Ponsel memuat batch berikut bertahap; NoJS memakaiGET eksplisit. Carry halaman berikut dihitung server; total seluruhperiode tetapdibedakan dari baris halaman. Format nominal memakai integer/numeric tanpafloat.
+
+Status:kandidatbelumtayang; angkaSQL, browserdesktop/HP, NoJS, isolasi, kegagalan dan responsusang harus diuji sebelum promosi. Tidakadamigrasi/writerbarudalamirisanBukuBesar. Nomorjurnal/peristiwa menyeluruh tetapirisanterpisah.

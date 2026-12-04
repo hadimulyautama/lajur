@@ -22,7 +22,7 @@ class ReadOnlyResolver(unittest.TestCase):
    def execute(self,sql,args):self.n+=1;self.sql=sql;return self
    def fetchall(self):
     if self.n==1:return [('lajur.'+n,True) for s in numbers.SOURCES for n in s.tables]
-    return [(journal,'BY-2026-1','BY-2026-1.V2',doc,'Biaya','/biaya/dokumen/','balik')]
+    return [(journal,'BY-2026-1','BY-2026-1.V2',doc,'Biaya','/biaya/dokumen/','balik','REF-1')]
   c=C();r=numbers.resolve(c,[journal])[journal]
   self.assertEqual(r['nomor'],'BY-2026-1');self.assertEqual(r['nomor_versi'],'BY-2026-1.V2');self.assertEqual(r['sumber'][1],'/biaya/dokumen/'+str(doc));self.assertEqual(c.n,2)
   self.assertNotIn('INSERT',c.sql);self.assertNotIn('UPDATE',c.sql);self.assertNotIn('setval',c.sql)
@@ -33,7 +33,7 @@ class ReadOnlyResolver(unittest.TestCase):
    def execute(self,*a):self.n+=1;return self
    def fetchall(self):
     if self.n==1:return [('lajur.'+n,True) for s in numbers.SOURCES for n in s.tables]
-    return [(journal,num,num,doc,'Biaya','/biaya/dokumen/','buat') for num in ['BY-1','BY-2']]
+    return [(journal,num,num,doc,'Biaya','/biaya/dokumen/','buat',None) for num in ['BY-1','BY-2']]
   self.assertRaises(ValueError,numbers.resolve,C(),[journal])
  def test_unknown_receipt_number_is_not_fabricated_from_parent(self):
   forbidden={'pembayaran_item_biaya','terima_faktur_jasa','pembayaran_pembelian','biaya_terutang'}
