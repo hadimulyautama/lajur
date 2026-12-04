@@ -96,7 +96,8 @@ def listing(rows,page,*,loading=False,general=False):
         label=r['nomor'] or ('Belum bernomor' if draft else 'Tanpa nomor jurnal')
         status={'buat':'Tercatat','ubah':'Diubah','hapus':'Dihapus','draf':'Draf','balik':'Pembalik'}[r['aksi']]
         total=domain.display_total(r['baris'])
-        body+='<tr><td><a href="'+path+'">'+e(label)+'</a><span class="journal-status">'+status+'</span>'+('<small class="journal-status">Versi '+e(r['nomor_versi'])+'</small>' if r.get('nomor_versi') and r['nomor_versi']!=r['nomor'] else '')+'</td><td>'+e(r['referensi'] or '—')+'</td><td>'+e(tanggal_tampil(r['tanggal']) if r['tanggal'] else 'Belum ditentukan')+'</td><td class="number">'+(money(total) if total is not None else 'Periksa isian')+'</td></tr>'
+        identity=('<small class="journal-status">Jurnal '+e(r['nomor_jurnal'])+'</small>' if r.get('nomor_jurnal') and r['nomor_jurnal']!=r.get('nomor') else '')
+        body+='<tr><td><a href="'+path+'">'+e(label)+'</a>'+identity+'<span class="journal-status">'+status+'</span>'+('<small class="journal-status">Versi '+e(r['nomor_versi'])+'</small>' if r.get('nomor_versi') and r['nomor_versi']!=r['nomor'] else '')+'</td><td>'+e(r['referensi'] or '—')+'</td><td>'+e(tanggal_tampil(r['tanggal']) if r['tanggal'] else 'Belum ditentukan')+'</td><td class="number">'+(money(total) if total is not None else 'Periksa isian')+'</td></tr>'
     if not rows:body+='<tr><td colspan="4">'+('Memuat jurnal…' if loading else 'Belum ada jurnal.')+'</td></tr>'
     return body+'</tbody></table></div>'+list_controls(listing_base,page,len(rows)>list_size(),count=len(rows),loading=loading)+'</section>'
 
@@ -104,6 +105,8 @@ def listing(rows,page,*,loading=False,general=False):
 def legacy_detail(row,*,csrf,company,posting_enabled,error="",posting_date="",request_key=None,revision=None):
     posted=bool(row['jurnal_id']);total=domain.display_total(row['baris'])
     body=STYLE+isian_tanggal.STYLE+'<section class="panel"><h2>'+('Jurnal pembalik' if row.get('pembalik') else 'Jurnal tercatat' if posted else 'Draf jurnal')+'</h2><a href="'+('/jurnal-umum' if posted else BASE)+'">Kembali ke '+('Jurnal Umum' if posted else 'Jurnal Manual')+'</a><dl class="journal-summary"><div><dt>Nomor</dt><dd>'+e(row.get('nomor') or ('Tanpa nomor jurnal' if posted else 'Belum bernomor'))+'</dd></div><div><dt>Referensi</dt><dd>'+e(row['referensi'] or '—')+'</dd></div><div><dt>Tanggal</dt><dd>'+e(tanggal_tampil(row['tanggal']) if row['tanggal'] else 'Belum ditentukan')+'</dd></div></dl>'
+    if row.get('nomor_jurnal') and row['nomor_jurnal']!=row.get('nomor'):body+='<p>Nomor jurnal: <strong>'+e(row['nomor_jurnal'])+'</strong>.</p>'
+    if row.get('nomor_jurnal_backfill'):body+='<p>Nomor jurnal diberikan saat pembaruan penomoran. Tanggal, nomor dokumen asal dan nilai pembukuan tetap.</p>'
     if row.get('nomor_versi') and row['nomor_versi']!=row.get('nomor'):body+='<p>Nomor versi: '+e(row['nomor_versi'])+'.</p>'
     if error:body+='<div class="journal-error" role="alert" tabindex="-1">'+e(error)+'</div>'
     body+='<div class="table-wrap"><table class="journal-table"><thead><tr><th>Akun</th><th>Debit</th><th>Kredit</th></tr></thead><tbody>'
@@ -116,6 +119,7 @@ def legacy_detail(row,*,csrf,company,posting_enabled,error="",posting_date="",re
     body+='</tbody></table></div>'
     if posted:
         if row.get('sumber'):body+='<p>Dokumen asal: <a href="'+e(row['sumber'][1])+'">'+e(row['sumber'][0])+'</a>.</p>'
+        elif row.get('label_sumber_jurnal'):body+='<p>Sumber: '+e(row['label_sumber_jurnal'])+'.</p>'
         body+='<p>Jurnal ini sudah dibukukan. Ubah/Hapus dilakukan pada transaksi asal, termasuk Jurnal Manual. Daftar Jurnal Umum tidak mengubah pembukuan.</p>'
     else:
         body+='<p>Belum diposting; draf ini tidak mengubah saldo. Nomor dan tanggal tidak pernah disimpan pada draf lama.</p>'

@@ -348,3 +348,7 @@ SaldoAwal mencakup seluruh jurnal sebelum tanggal awal; mutasi mencakup kedua ba
 Jumlahakun10/20/50/100 dan jumlahmutasi perakun diatur terpisah. Kerangka/filter tampil sebelum baca data; Expanded memuat rincian satu akun perpermintaan saat terlihat. Ponsel memuat batch berikut bertahap; NoJS memakaiGET eksplisit. Carry halaman berikut dihitung server; total seluruhperiode tetapdibedakan dari baris halaman. Format nominal memakai integer/numeric tanpafloat.
 
 Status:kandidatbelumtayang; angkaSQL, browserdesktop/HP, NoJS, isolasi, kegagalan dan responsusang harus diuji sebelum promosi. Tidakadamigrasi/writerbarudalamirisanBukuBesar. Nomorjurnal/peristiwa menyeluruh tetapirisanterpisah.
+
+### Penomoran jurnal/peristiwa0037 (kandidat53)
+
+Setiap jurnal posted memakai identitas Lajur tersimpan, terpisah dari nomor dokumen asal. Pembayaran, penerimaan dan setiap pembalik memiliki nomor sendiri; General tetap empat kolom, detail/Buku Besar/riwayat menunjukkan identitas yang tepat. GET tidak mengalokasikan. Sumber yang tak dapat dibuktikan ditandai LAMA dengan jujur; bukan nomor sumber Kledo yang direkonstruksi. Kontrak dan batas rilis: [PENOMORAN-JURNAL37.md](PENOMORAN-JURNAL37.md). Tidak mengubah baseline fitur/alur Kledo atau menu sidebar.

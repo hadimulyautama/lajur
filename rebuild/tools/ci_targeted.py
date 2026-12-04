@@ -10,6 +10,7 @@ import subprocess
 import sys
 
 RULES=(
+    (('rebuild/app/nomor_jurnal*.py','rebuild/migrations/*nomor_jurnal.sql','rebuild/tools/migrasi_nomor_jurnal.py','rebuild/tests/test_nomor_jurnal.py','rebuild/qa/nomor_jurnal37_pg.py'),('test_nomor_jurnal.py','test_jurnal_umum.py','test_sumber_nomor_jurnal.py','test_buku_besar.py','test_jurnal_berulang*.py','test_dokumen_biaya_koreksi.py','test_pembelian_bayar.py','test_faktur_preview.py','test_kas_bank.py','test_shell_stream.py')),
     (('rebuild/app/buku_besar*.py','rebuild/tests/test_buku_besar.py'),('test_buku_besar.py','test_sumber_nomor_jurnal.py','test_jurnal_umum.py','test_list_paging.py','test_sidebar.py','test_shell_stream.py')),
     (('rebuild/app/list_paging*.py','rebuild/tests/test_list_paging.py'),('test_list_paging.py','test_shell_stream.py','test_jurnal_umum.py','test_sumber_nomor_jurnal.py')),
     (('rebuild/app/jurnal_berulang*.py','rebuild/app/baris_jurnal_ui.py','rebuild/migrations/*jurnal_berulang.sql','rebuild/tools/migrasi_jurnal_berulang.py','rebuild/app/db.py'),('test_jurnal_berulang*.py','test_jurnal_umum.py','test_sidebar.py','test_shell_stream.py')),

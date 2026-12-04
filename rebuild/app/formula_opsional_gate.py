@@ -9,4 +9,6 @@ REGISTRY="SELECT lajur.registri_formula34()='6b145f166530ec1fb8b9877d5ef2d17afd7
 def installed(conn):return conn.execute(FOOTPRINT).fetchone()==(True,)
 def digest(conn):return conn.execute(CATALOG).fetchone()[0]
 def ready(conn):
+    from . import nomor_jurnal_gate as successor
+    if successor.installed(conn):return successor.ready(conn)
     return EXPECTED!='0'*64 and installed(conn) and conn.execute(ROLES).fetchone()==(True,) and digest(conn)==EXPECTED and conn.execute(REGISTRY).fetchone()==(True,)

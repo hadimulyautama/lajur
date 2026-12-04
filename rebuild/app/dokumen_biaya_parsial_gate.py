@@ -16,6 +16,8 @@ def installed(conn):
 
 
 def ready(conn):
+    from . import nomor_jurnal_gate as successor
+    if successor.installed(conn):return successor.ready(conn)
     return conn.execute("""WITH roles AS (SELECT oid,rolname FROM pg_roles WHERE rolname IN ('lajur_pilot_a','lajur_pilot_b','lajur_pilot_identity')),
  tabs AS (SELECT * FROM pg_class WHERE oid IN (SELECT to_regclass(x) FROM unnest(%s::text[]) x)),
  views AS (SELECT * FROM pg_class WHERE oid IN (SELECT to_regclass(x) FROM unnest(%s::text[]) x)),

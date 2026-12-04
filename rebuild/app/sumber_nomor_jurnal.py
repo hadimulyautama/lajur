@@ -16,6 +16,24 @@ class Source:
     reference:str|None=None
 
 SOURCES=(
+ Source(('biaya_terutang',),'lajur.biaya_terutang b','b.jurnal_id','NULL::text','NULL::text','b.id','Biaya terutang lama','/biaya-terutang/',reference='b.keterangan'),
+ Source(('pembayaran_biaya_terutang','biaya_terutang'),
+  'lajur.pembayaran_biaya_terutang p JOIN lajur.biaya_terutang b ON(b.perusahaan_id,b.id)=(p.perusahaan_id,p.biaya_id)',
+  'p.jurnal_id','NULL::text','NULL::text','p.biaya_id','Pembayaran biaya terutang lama','/biaya-terutang/',reference='b.keterangan'),
+ Source(('pembalikan_biaya_terutang','biaya_terutang'),
+  'lajur.pembalikan_biaya_terutang p JOIN lajur.biaya_terutang b ON(b.perusahaan_id,b.id)=(p.perusahaan_id,p.biaya_id)',
+  'p.jurnal_id','NULL::text','NULL::text','p.biaya_id','Biaya terutang lama','/biaya-terutang/','balik',reference='b.keterangan'),
+ Source(('konteks_pembayaran_biaya','draf_dokumen_biaya'),
+  'lajur.konteks_pembayaran_biaya c JOIN lajur.draf_dokumen_biaya d ON(d.perusahaan_id,d.id)=(c.perusahaan_id,c.dokumen_id)',
+  'c.jurnal_id','NULL::text','NULL::text','c.dokumen_id','Pembayaran Biaya','/biaya/dokumen/',kind_field='c.jenis',reference='d.referensi'),
+ Source(('terima_faktur_jasa','faktur_jasa'),
+  'lajur.terima_faktur_jasa r JOIN lajur.faktur_jasa f ON(f.perusahaan_id,f.id)=(r.perusahaan_id,r.faktur_id)',
+  'r.jurnal_id','NULL::text','NULL::text','r.faktur_id','Penerimaan Faktur Jasa','/penjualan/',reference='f.referensi'),
+ Source(('koreksi_penerimaan_jasa','faktur_jasa'),
+  'lajur.koreksi_penerimaan_jasa k JOIN lajur.faktur_jasa f ON(f.perusahaan_id,f.id)=(k.perusahaan_id,k.faktur_id)',
+  'k.pembalik_id','NULL::text','NULL::text','k.faktur_id','Penerimaan Faktur Jasa','/penjualan/','balik',reference='f.referensi'),
+ Source(('pembayaran_pembelian',),'lajur.pembayaran_pembelian p',
+  'p.jurnal_id','NULL::text','NULL::text','p.tagihan_id','Pembayaran Pembelian','/pembelian/tagihan/',kind_field='p.jenis',reference='p.referensi'),
  Source(('posting_dokumen_biaya','draf_dokumen_biaya','koreksi_dokumen_biaya'),
   'lajur.posting_dokumen_biaya p JOIN lajur.draf_dokumen_biaya d ON (d.perusahaan_id,d.id)=(p.perusahaan_id,p.id) LEFT JOIN lajur.koreksi_dokumen_biaya k ON (k.perusahaan_id,k.pengganti_id)=(p.perusahaan_id,p.id) JOIN lajur.draf_dokumen_biaya r ON (r.perusahaan_id,r.id)=(p.perusahaan_id,COALESCE(k.akar_id,p.id))',
   'p.jurnal_id','r.nomor','d.nomor','r.id','Biaya','/biaya/dokumen/',reference='d.referensi'),
@@ -52,7 +70,9 @@ def resolve(conn,journals):
     names=sorted({'lajur.'+n for s in SOURCES for n in s.tables})
     readable=dict(conn.execute("SELECT n,has_table_privilege(n,'SELECT') FROM unnest(%s::text[]) t(n)",(names,)).fetchall())
     specs=[s for s in SOURCES if all(readable.get('lajur.'+n,False) for n in s.tables)]
-    if not specs:return {}
+    if not specs:
+        from .nomor_jurnal import enrich
+        return enrich(conn,journals,{})
     parts=[];params=[]
     for s in specs:
         action="CASE WHEN "+s.kind_field+"='balik' THEN 'balik' ELSE %s::text END" if s.kind_field else '%s::text'
@@ -64,4 +84,5 @@ def resolve(conn,journals):
         row=dict(nomor=number,nomor_versi=physical,sumber=(label,path+str(document)),aksi=kind,referensi_sumber=reference)
         if journal in result and result[journal]!=row:raise ValueError('Hubungan nomor sumber jurnal tidak konsisten.')
         result[journal]=row
-    return result
+    from .nomor_jurnal import enrich
+    return enrich(conn,journals,result)

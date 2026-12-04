@@ -174,13 +174,15 @@ def history(conn,invoice,corrected=''):
       LEFT JOIN lajur.koreksi_penerimaan_jasa k ON(k.perusahaan_id,k.pengganti_id)=(r.perusahaan_id,r.jurnal_id)
       WHERE r.faktur_id=%s AND NOT EXISTS(SELECT FROM lajur.koreksi_penerimaan_jasa x WHERE(x.perusahaan_id,x.asal_id)=(r.perusahaan_id,r.jurnal_id))
       ORDER BY r.tanggal DESC,r.jurnal_id LIMIT 101""",'terima_page'),(invoice,list_offset(list_page('terima_page')))).fetchall()
-    current=''.join('<li>'+tanggal_tampil(day)+' · <strong>'+kas_bank.rupiah(amount)+'</strong> · '+base.txt(code+' · '+name)
-      +(' · Versi '+str(version) if version else '')+'<br><small>Dicatat '+base.txt(waktu_tampil(when))+'</small><br><a href="/jurnal/'+str(j)+'">Jurnal penerimaan</a>'
-      +(' · <a href="'+path(invoice,j)+'">Koreksi penerimaan</a>' if gate.enabled() else '')+'</li>' for j,day,amount,code,name,version,when in rows[:list_size()])
     edits=conn.execute(history_sql("""SELECT asal_id,pembalik_id,pengganti_id,versi,waktu,payload->>'catatan' FROM lajur.koreksi_penerimaan_jasa
       WHERE faktur_id=%s ORDER BY waktu DESC,id LIMIT 101""",'koreksi_terima_page'),(invoice,list_offset(list_page('koreksi_terima_page')))).fetchall()
+    from .nomor_jurnal import labels
+    numbers=labels(conn,[r[0] for r in rows[:list_size()]]+[j for r in edits[:list_size()] for j in r[:3]])
+    current=''.join('<li>'+tanggal_tampil(day)+' · <strong>'+kas_bank.rupiah(amount)+'</strong> · '+base.txt(code+' · '+name)
+      +(' · Versi '+str(version) if version else '')+'<br><small>Dicatat '+base.txt(waktu_tampil(when))+'</small><br><a href="/jurnal/'+str(j)+'">'+base.txt(numbers.get(j,'Jurnal penerimaan'))+'</a>'
+      +(' · <a href="'+path(invoice,j)+'">Koreksi penerimaan</a>' if gate.enabled() else '')+'</li>' for j,day,amount,code,name,version,when in rows[:list_size()])
     audit=''.join('<li>Versi '+str(version)+' · Dicatat '+base.txt(waktu_tampil(when))+' · '+base.txt(note or 'Tanpa catatan')
-      +' · <a href="/jurnal/'+str(old)+'">Penerimaan asal</a> · <a href="/jurnal/'+str(rev)+'">Pembalik</a> · <a href="/jurnal/'+str(new)+'">Pengganti</a></li>' for old,rev,new,version,when,note in edits[:list_size()])
+      +' · <a href="/jurnal/'+str(old)+'">'+base.txt(numbers.get(old,'Penerimaan asal'))+'</a> · <a href="/jurnal/'+str(rev)+'">'+base.txt(numbers.get(rev,'Pembalik'))+'</a> · <a href="/jurnal/'+str(new)+'">'+base.txt(numbers.get(new,'Pengganti'))+'</a></li>' for old,rev,new,version,when,note in edits[:list_size()])
     return (STYLE+'<div class="receipt-history">'+notice+('<ul>'+current+'</ul>' if current else
       '<p>Belum ada penerimaan. Koreksi penerimaan tersedia setelah pembayaran dicatat; tindakan ini mengubah pembayaran, bukan rincian faktur.</p>')
       +('<p>Koreksi penerimaan sedang dijeda. Riwayat dan saldo tetap dapat dibaca.</p>' if rows and not gate.enabled() else '')
