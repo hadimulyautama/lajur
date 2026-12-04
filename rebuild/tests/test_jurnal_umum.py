@@ -70,4 +70,63 @@ class Scaffold(unittest.IsolatedAsyncioTestCase):
   calls=[];active=('a','b','csrf');req=SimpleNamespace(url=SimpleNamespace(path='/jurnal-umum/baru',query=''),cookies={})
   with patch.object(routes,'session',return_value=active),patch.object(web,'_page',return_value=HTMLResponse('<main>LAJUR_PRIVATE_STREAM_CONTENT_7fb92</main>')),patch.object(web,'_session',return_value=active),patch.object(web,'_principal',side_effect=lambda *a,**kw:calls.append(1) or nullcontext()):
    response=routes.new(req);first=await anext(response.body_iterator);self.assertIn('Tanggal',first);self.assertIn('disabled',first);self.assertEqual(calls,[])
+class UnifiedList(unittest.TestCase):
+ def test_exact_four_columns_and_inline_status(self):
+  from html.parser import HTMLParser
+  class Headers(HTMLParser):
+   def __init__(self):super().__init__();self.on=False;self.names=[]
+   def handle_starttag(self,t,a):self.on=t=='th'
+   def handle_data(self,t):
+    if self.on:self.names.append(t)
+   def handle_endtag(self,t):
+    if t=='th':self.on=False
+  root=uuid4();r=dict(akar_id=root,nomor='JU-1',referensi='<ref>',tanggal=date(2026,12,4),baris=[dict(debit=6500000,kredit=0),dict(debit=0,kredit=6500000)],aksi='ubah',jenis='manual')
+  body=v.listing([r],1);h=Headers();h.feed(body)
+  self.assertEqual(h.names,['Nomor','Referensi','Tanggal','Jumlah']);self.assertIn('Diubah',body)
+  self.assertIn('Rp65.000,00',body);self.assertNotIn('Rp130.000',body);self.assertIn('&lt;ref&gt;',body);self.assertIn('04-12-2026',body)
+  self.assertNotIn('Draf lama',body);self.assertNotIn('href="/draf"',body)
+ def test_general_is_read_only_and_links_canonical_facts(self):
+  root=uuid4();r=dict(id=root,akar_id=root,nomor='JU-1',referensi='Penyesuaian',tanggal=date(2026,12,4),baris=[dict(debit=100,kredit=0),dict(debit=0,kredit=100)],aksi='balik',jenis='canonical')
+  body=v.listing([r],1,general=True)
+  self.assertNotIn('Tambah',body);self.assertNotIn('<form',body);self.assertNotIn('/ubah',body);self.assertNotIn('/hapus',body);self.assertNotIn('Transaksi Berulang',body)
+  self.assertIn('/jurnal/'+str(root),body);self.assertIn('Pembalik',body);self.assertIn('total debit jurnal',body)
+ def test_legacy_missing_identity_is_not_invented(self):
+  root=uuid4();r=dict(akar_id=root,nomor=None,referensi='Keterangan lama',tanggal=None,baris=[dict(debit=100,kredit=0)],aksi='draf',jenis='lama')
+  body=v.listing([r],1);self.assertIn('Belum bernomor',body);self.assertIn('Belum ditentukan',body);self.assertIn('/draf/'+str(root),body);self.assertIn('>Draf</span>',body)
+ def test_invalid_legacy_amount_does_not_break_list(self):
+  for lines in [[],[None],[dict(debit='100',kredit=0)],[dict(debit=True,kredit=0)],[dict(debit=-1,kredit=0)]]:self.assertIsNone(d.display_total(lines))
+ def test_empty_and_loading_keep_four_columns(self):
+  for loading in [False,True]:
+   body=v.listing([],1,loading=loading);self.assertIn('colspan="4"',body);self.assertNotIn('<th>Status',body)
+ def test_legacy_posted_cannot_manually_edit_or_repost(self):
+  root=uuid4();row=dict(id=root,referensi='Biaya',tanggal=date(2026,12,4),baris=[dict(akun='A',debit=100,kredit=0)],revisi=1,jurnal_id=root,sumber=('Biaya','/biaya/dokumen/'+str(root)))
+  body=v.legacy_detail(row,csrf='token',company=uuid4(),posting_enabled=True)
+  self.assertNotIn('<form',body);self.assertNotIn('/ubah',body);self.assertIn('Dokumen asal',body);self.assertIn('/biaya/dokumen/',body)
+ def test_legacy_unposted_has_explicit_posting_date_and_no_get_write(self):
+  root=uuid4();row=dict(id=root,referensi='Lama',tanggal=None,baris=[dict(akun='A',debit=100,kredit=0),dict(akun='B',debit=0,kredit=100)],revisi=3,jurnal_id=None)
+  body=v.legacy_detail(row,csrf='token',company=uuid4(),posting_enabled=True)
+  self.assertIn('method="post"',body);self.assertIn('/draf/'+str(root)+'/posting',body);self.assertIn('name="revision" value="3"',body);self.assertIn('DD-MM-YYYY',body);self.assertIn('Posting Jurnal',body)
+ def test_unbalanced_and_huge_legacy_do_not_offer_posting(self):
+  root=uuid4()
+  for lines in [[dict(akun='A',debit=100,kredit=0),dict(akun='B',debit=0,kredit=90)],[dict(akun='A',debit=10**500,kredit=0),dict(akun='B',debit=0,kredit=10**500)]]:
+   row=dict(id=root,referensi='Lama',tanggal=None,baris=lines,revisi=1,jurnal_id=None)
+   body=v.legacy_detail(row,csrf='token',company=uuid4(),posting_enabled=True)
+   self.assertNotIn('<form',body);self.assertNotIn('>Posting Jurnal<',body)
+ def test_failed_posting_keeps_date_revision_and_request_key(self):
+  root=uuid4();key=uuid4();row=dict(id=root,referensi='Lama',tanggal=None,baris=[dict(akun='A',debit=100,kredit=0),dict(akun='B',debit=0,kredit=100)],revisi=3,jurnal_id=None)
+  body=v.legacy_detail(row,csrf='token',company=uuid4(),posting_enabled=True,error='Periode terkunci',posting_date='31-02-2026',request_key=key,revision=3)
+  self.assertIn('Periode terkunci',body);self.assertIn('value="31-02-2026"',body);self.assertIn(str(key),body);self.assertIn('name="revision" value="3"',body)
+ def test_legacy_bookmarks_redirect_only_when_enabled(self):
+  import os
+  req=SimpleNamespace(cookies={});root=uuid4()
+  with patch.dict(os.environ,{'LAJUR_JURNAL_MANUAL_ENABLED':'1'}),patch.object(web,'_session',return_value=('a','b','c')),patch.object(web,'_principal',side_effect=AssertionError('Redirect must not query or write')):
+   self.assertEqual(web.drafts(req).headers['location'],'/jurnal-manual')
+   self.assertEqual(web.draft_detail(req,root).headers['location'],'/jurnal-manual/draf/'+str(root))
+ def test_manual_historical_legacy_bookmark_resolves_to_root(self):
+  root=uuid4();ident=uuid4()
+  class C:
+   def execute(self,*args):return self
+   def fetchone(self):return (root,)
+  self.assertEqual(d.legacy(C(),ident),dict(manual_root=root))
+
 if __name__=='__main__':unittest.main()

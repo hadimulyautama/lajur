@@ -7,6 +7,7 @@ from . import jurnal_umum as domain,jurnal_umum_tampilan as view,jurnal_umum_gat
 from .produk_web import _browser_form
 from .persediaan_forms import response_page
 router=APIRouter();BASE=domain.BASE
+GENERAL_BASE=domain.GENERAL_BASE
 async def browser_form(request:Request):return await _browser_form(request,256)
 def session(request):
     if not gate.configured():raise HTTPException(404,'Jurnal Umum sedang disiapkan.')
@@ -20,7 +21,7 @@ def choices(conn,values):
     found=domain.accounts(conn,[r['akun'] for r in values['baris']])
     if len(found)>2000:raise HTTPException(503,'Daftar akun terlalu besar untuk formulir ini; belum ada perubahan disimpan.')
     return found
-SCAFFOLD='<section class="panel"><h2>Jurnal Umum</h2><p>Tanggal, nomor, referensi dan baris debit/kredit.</p><fieldset disabled><label>Tanggal Transaksi<input disabled></label><label>Referensi<input disabled></label><button disabled>Simpan</button></fieldset></section>'
+SCAFFOLD='<section class="panel"><h2>Jurnal Manual</h2><p>Tanggal, nomor, referensi dan baris debit/kredit.</p><fieldset disabled><label>Tanggal Transaksi<input disabled></label><label>Referensi<input disabled></label><button disabled>Simpan</button></fieldset></section>'
 @router.get(BASE)
 def listing(request:Request,page:int=1):
     active=session(request)
@@ -28,20 +29,38 @@ def listing(request:Request,page:int=1):
     def load():
         with web._principal(active,read_snapshot=True) as c:available(c);rows=domain.listing(c,page)
         return view.listing(rows,page)
-    return web._stream_page('Jurnal Umum',active,request,load,SCAFFOLD)
+    return web._stream_page('Jurnal Manual',active,request,load,view.listing([],page,loading=True))
+@router.get(GENERAL_BASE)
+def general_listing(request:Request,page:int=1):
+    active=session(request)
+    if not 1<=page<=10000:raise HTTPException(422,'Halaman tidak valid.')
+    def load():
+        with web._principal(active,read_snapshot=True) as c:available(c);rows=domain.general_listing(c,page)
+        return view.listing(rows,page,general=True)
+    return web._stream_page('Jurnal Umum',active,request,load,view.listing([],page,loading=True,general=True))
+
 @router.get(BASE+'/baru')
 def new(request:Request):
     active=session(request);root=uuid4();values=initial(active,request)
     def load():
         with web._principal(active,read_snapshot=True) as c:available(c);accounts=choices(c,values)
         return view.editor(root,values,accounts)
-    return web._stream_page('Tambah Jurnal Umum',active,request,load,SCAFFOLD)
+    return web._stream_page('Tambah Jurnal Manual',active,request,load,SCAFFOLD)
 @router.get(BASE+'/status/{key}')
 def status(request:Request,key:UUID):
     active=session(request)
     with web._principal(active,read_snapshot=True) as c:available(c);known=domain.receipt(c,key,active[0])
     if known:return RedirectResponse(BASE+'/'+str(known['akar_id']),status_code=303)
-    return response_page('Hasil Simpan Jurnal', '<section class="panel"><p>Permintaan ini belum tercatat. Kembali ke formulir sebelumnya dan pertahankan identitas permintaan yang sama sebelum mencoba lagi.</p><a href="'+BASE+'">Jurnal Umum</a></section>',active,request=request)
+    return response_page('Hasil Simpan Jurnal', '<section class="panel"><p>Permintaan ini belum tercatat. Kembali ke formulir sebelumnya dan pertahankan identitas permintaan yang sama sebelum mencoba lagi.</p><a href="'+BASE+'">Jurnal Manual</a></section>',active,request=request)
+@router.get(BASE+'/draf/{ident}')
+def legacy_detail(request:Request,ident:UUID):
+    active=session(request)
+    with web._principal(active,read_snapshot=True) as c:
+        available(c);row=domain.legacy(c,ident)
+    if not row:raise HTTPException(404,'Jurnal tidak tersedia di perusahaan ini.')
+    if row.get('manual_root'):return RedirectResponse(BASE+'/'+str(row['manual_root']),status_code=303)
+    return response_page('Detail Jurnal Manual',view.legacy_detail(row,csrf=request.cookies.get('lajur_csrf',''),company=str(active[1]),posting_enabled=web._posting_enabled()),active,request=request)
+
 @router.get(BASE+'/{root}')
 def detail(request:Request,root:UUID):
     active=session(request)
@@ -54,7 +73,7 @@ def detail(request:Request,root:UUID):
             origin=recurring.origin(c,root)
         note=('<section class="panel"><p>Jurnal hasil <a href="'+recurring.BASE+'/'+str(origin[0])+'">Transaksi Berulang</a>, kejadian '+str(origin[1])+'. Ubah/Hapus jurnal ini tidak mengubah jadwal dan tidak menjalankan ulang kejadian.</p></section>') if origin else ''
         return note+view.detail(row,history,reason,actor=str(active[0]),company=str(active[1]))
-    return web._stream_page('Detail Jurnal Umum',active,request,load,SCAFFOLD)
+    return web._stream_page('Detail Jurnal Manual',active,request,load,SCAFFOLD)
 def open_form(request,root,kind):
     active=session(request)
     def load():
@@ -69,7 +88,7 @@ def open_form(request,root,kind):
             origin=recurring.origin(c,root)
         note='<section class="panel"><p>Jurnal ini dihasilkan Transaksi Berulang. Perubahan atau penghapusan jurnal ini tidak mengubah template dan tidak menjalankan ulang kejadian.</p></section>' if origin else ''
         return note+view.editor(root,values,accounts,kind=kind,before=row)
-    return web._stream_page(('Ubah' if kind=='ubah' else 'Hapus')+' Jurnal Umum',active,request,load,SCAFFOLD)
+    return web._stream_page(('Ubah' if kind=='ubah' else 'Hapus')+' Jurnal Manual',active,request,load,SCAFFOLD)
 @router.get(BASE+'/{root}/ubah')
 def edit(request:Request,root:UUID):return open_form(request,root,'ubah')
 @router.get(BASE+'/{root}/hapus')
@@ -118,7 +137,7 @@ def save(request:Request,root:UUID,kind:str,data=Depends(browser_form)):
                 available(c);before=domain.source(c,root) if kind!='buat' else None;accounts=choices(c,values) if kind!='hapus' else []
         except (HTTPException,psycopg.Error):
             if not error:code,error=503,'Data pendukung belum dapat dimuat. Isian dipertahankan.'
-    return response_page('Jurnal Umum',view.editor(root,values,accounts,kind=kind,error=error,uncertain=uncertain,before=before),active,status_code=code,request=request)
+    return response_page('Jurnal Manual',view.editor(root,values,accounts,kind=kind,error=error,uncertain=uncertain,before=before),active,status_code=code,request=request)
 
 @router.post(BASE+'/{root}/{kind}/periksa')
 def recover(request:Request,root:UUID,kind:str,data=Depends(browser_form)):
@@ -146,3 +165,23 @@ def recover(request:Request,root:UUID,kind:str,data=Depends(browser_form)):
     # original key/payload makes any explicit retry serialize safely in SQL.
     return response_page('Jurnal belum tercatat',view.editor(root,values,accounts,kind=kind,before=before,
         error='Permintaan ini belum tercatat. Isian dan identitas tetap sama; periksa isian sebelum menekan Simpan kembali.'),active,request=request)
+
+@router.get(GENERAL_BASE+'/baru')
+def old_new(request:Request):
+    session(request);return RedirectResponse(BASE+'/baru',status_code=303)
+@router.get(GENERAL_BASE+'/status/{key}')
+def old_status(request:Request,key:UUID):return status(request,key)
+@router.get(GENERAL_BASE+'/dokumen/{ident}')
+def old_legacy(request:Request,ident:UUID):
+    session(request);return RedirectResponse(BASE+'/draf/'+str(ident),status_code=303)
+@router.get(GENERAL_BASE+'/{root}')
+def old_detail(request:Request,root:UUID):
+    session(request);return RedirectResponse(BASE+'/'+str(root),status_code=303)
+@router.get(GENERAL_BASE+'/{root}/ubah')
+def old_edit(request:Request,root:UUID):
+    session(request);return RedirectResponse(BASE+'/'+str(root)+'/ubah',status_code=303)
+@router.get(GENERAL_BASE+'/{root}/hapus')
+def old_delete(request:Request,root:UUID):
+    session(request);return RedirectResponse(BASE+'/'+str(root)+'/hapus',status_code=303)
+router.add_api_route(GENERAL_BASE+'/{root}/{kind}',save,methods=['POST'])
+router.add_api_route(GENERAL_BASE+'/{root}/{kind}/periksa',recover,methods=['POST'])
