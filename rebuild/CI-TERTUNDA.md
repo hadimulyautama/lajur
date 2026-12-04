@@ -967,3 +967,10 @@ Bukti operator byte-exact native18.7 PASS4.406s di fixture baru (bukan durasi Ra
 CI penuh tetap NOTRUN sesuai arahan user, tanpa izin per-run baru. 121 unit pada bad22bc tidak diulang tanpa perubahan fungsi; delta migrasi/gate pada c565d42 menjalankan10tes selektor+sintaks dan diuji langsung di PostgreSQL. QA independen14kelompok/55varian, installer/idempotensi, empat gate parsial/tamper serta backup/pemulihan33 PASS; source writer29/30/33 tidak diubah.
 
 Bukti [FORMULA-OPSIONAL34-QA.md](FORMULA-OPSIONAL34-QA.md) dan [receipt](bukti-formula-opsional34.json) membedakan pratinjau, posting, koreksi/Hapus, role dan rollback. RemoteCI terarah exact mengikuti PR; ini bukan kelulusan penuh. Hosted/Safari/HPfisik, networkuncertain dan loadkonkuren belum diuji. Setelah34, rollback tetap membutuhkan reader34; jangan downgrade33. Gerbang promosi/deployment resmi tidak boleh dilewati.
+
+
+## Kandidat Jurnal Umum manual35 —4 Desember2026
+
+Baseline716c178/schema0034, kandidat belum dibekukan/push. Full CI NOT RUN sesuai arahan user. Bukti terarah SQL, browser baseline+delta dan installer/restore ada di JURNAL-UMUM35-QA.md. Gerbang review independen, exact freeze/CI terarah, operator hosted35 dan rollout masih pending. Otorisasi user mengizinkan push/deploy fitur yang lulus tanpa konfirmasi rutin; tidak mengizinkan bypass persetujuan platform atau CI penuh.
+
+Delta sebelum freeze:15unit modul dan6kasus browser recovery PASS, review independen akuntansi/QA ditutup; oracle koreksi akun/tanggal lintas bulan PASS. Full CI NOT RUN. Gerbang rilis tetap menunggu exact CI terarah serta operator backup/migrasi dan rollout hosted35.

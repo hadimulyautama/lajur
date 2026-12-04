@@ -22,6 +22,9 @@ app.add_exception_handler(StarletteHTTPException, pemulihan_web.http_error)
 app.add_exception_handler(RequestValidationError, pemulihan_web.validation_error)
 app.include_router(router)
 app.include_router(kas_bank_router)
+from .jurnal_umum_web import router as jurnal_umum_router
+from . import jurnal_umum_gate
+app.include_router(jurnal_umum_router)
 from .laba_rugi_web import router as laba_rugi_router
 app.include_router(laba_rugi_router)
 app.include_router(kontak_router)
@@ -142,6 +145,8 @@ def health():
             from . import konversi_gate
             if (konversi_gate.configured() or konversi_gate.installed(connection)) and not konversi_gate.ready(connection):
                 raise ValueError('Konversi Produk belum siap.')
+            if (jurnal_umum_gate.configured() or jurnal_umum_gate.installed(connection)) and not jurnal_umum_gate.ready(connection):
+                return PlainTextResponse('not ready',status_code=503)
             if (manufaktur_gate.configured() or manufaktur_gate.installed(connection)) and not manufaktur_gate.ready(connection):
                 raise ValueError('Master manufaktur belum siap.')
             if produk.enabled() and not produk.ready(connection):

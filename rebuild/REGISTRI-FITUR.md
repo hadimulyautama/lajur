@@ -1,5 +1,7 @@
 # Registri alur akuntansi Lajur
 
+**Jurnal Umum manual35 — kandidat lokal, belum tayang:** menu tersendiri, multibaris satu Simpan, detail, Ubah/Hapus berjejak. Bukti dan gap terhadap peta existing: [JURNAL-UMUM35-QA.md](JURNAL-UMUM35-QA.md). Baseline terverifikasi saat ini Beta46 `716c178`/schema0034; paragraf rilis lama di bawah merupakan histori. Tidak ada penataan sidebar menyeluruh.
+
 **Revisi UI manufaktur 4 Desember2026 — kandidat belum tayang:** kolom Acuan hasil utama dihapus, satuan tetap dan hasil aktual diisi saat konversi. Nilai formula lama dijaga melalui receipt, bukan dihapus.64 unit dan22 owner kasus browser lokal lulus; bukan QA independen baru atau CI remote. [Bukti dan HOLD kartu lama](HAPUS-ACUAN46-QA.md). Beta45 masih aktif; peta Kledo di bawah tetap kanonis.
 
 
