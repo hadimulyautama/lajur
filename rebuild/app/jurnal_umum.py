@@ -72,8 +72,8 @@ WITH picked AS (
  SELECT id,perusahaan_id,tanggal,keterangan,diposting_pada FROM lajur.jurnal
  ORDER BY diposting_pada DESC,id DESC LIMIT 51 OFFSET %s
 )
-SELECT j.id,j.id AS akar_id,COALESCE(m.nomor,b.nomor) AS nomor,
-       COALESCE(m.referensi,b.referensi,j.keterangan) AS referensi,j.tanggal,l.baris,
+SELECT j.id,j.id AS akar_id,COALESCE(m.nomor,prev.nomor) AS nomor,
+       COALESCE(m.referensi,prev.referensi,j.keterangan) AS referensi,j.tanggal,l.baris,
        CASE WHEN b.id IS NOT NULL THEN 'balik' ELSE 'buat' END AS aksi,
        'canonical'::text AS jenis,j.diposting_pada AS waktu
 FROM picked j
@@ -81,11 +81,17 @@ JOIN LATERAL (SELECT jsonb_agg(jsonb_build_object('akun',x.akun,'debit',x.debit,
  FROM lajur.baris_jurnal x WHERE (x.perusahaan_id,x.jurnal_id)=(j.perusahaan_id,j.id)) l ON true
 LEFT JOIN lajur.jurnal_manual m ON (m.perusahaan_id,m.jurnal_id)=(j.perusahaan_id,j.id)
 LEFT JOIN lajur.jurnal_manual b ON (b.perusahaan_id,b.pembalik_id)=(j.perusahaan_id,j.id)
+LEFT JOIN lajur.jurnal_manual prev ON (prev.perusahaan_id,prev.id)=(b.perusahaan_id,b.asal_id)
 ORDER BY j.diposting_pada DESC,j.id DESC
 """
 def general_listing(conn,page=1):
     if not 1<=page<=10000:raise Invalid('Halaman tidak valid.')
-    return [dict(zip(LIST_COLUMNS.split(','),r,strict=True)) for r in conn.execute(GENERAL_SQL,((page-1)*50,)).fetchall()]
+    found=[dict(zip(LIST_COLUMNS.split(','),r,strict=True)) for r in conn.execute(GENERAL_SQL,((page-1)*50,)).fetchall()]
+    from .sumber_nomor_jurnal import resolve
+    sources=resolve(conn,[r['id'] for r in found if not r['nomor']])
+    for row in found:
+        if row['id'] in sources:row.update(sources[row['id']])
+    return found
 
 def canonical(conn,ident):
     found=conn.execute("""SELECT d.id,j.keterangan,(SELECT jsonb_agg(jsonb_build_object('akun',x.akun,'debit',x.debit,'kredit',x.kredit) ORDER BY x.urutan) FROM lajur.baris_jurnal x WHERE (x.perusahaan_id,x.jurnal_id)=(j.perusahaan_id,j.id)),d.revisi,j.id,j.tanggal
@@ -93,9 +99,13 @@ def canonical(conn,ident):
      WHERE j.id=%s""",(ident,)).fetchone()
     if not found:return None
     result=dict(zip(('id','referensi','baris','revisi','jurnal_id','tanggal'),found,strict=True))
-    managed=conn.execute('SELECT akar_id,nomor,pembalik_id=%s FROM lajur.jurnal_manual WHERE jurnal_id=%s OR pembalik_id=%s LIMIT 1',(ident,ident,ident)).fetchone()
+    managed=conn.execute('SELECT m.akar_id,CASE WHEN m.pembalik_id=%s THEN p.nomor ELSE m.nomor END,m.pembalik_id=%s FROM lajur.jurnal_manual m LEFT JOIN lajur.jurnal_manual p ON (p.perusahaan_id,p.id)=(m.perusahaan_id,m.asal_id) WHERE m.jurnal_id=%s OR m.pembalik_id=%s LIMIT 1',(ident,ident,ident,ident)).fetchone()
     if managed:result.update(nomor=managed[1],sumber=('Jurnal Manual',BASE+'/'+str(managed[0])),pembalik=managed[2])
-    else:result['sumber']=legacy_origin(conn,ident)
+    else:
+        from .sumber_nomor_jurnal import resolve
+        source=resolve(conn,[ident]).get(ident)
+        if source:result.update(source,pembalik=source['aksi']=='balik')
+        else:result['sumber']=legacy_origin(conn,ident)
     return result
 
 def listing(conn,page=1):
