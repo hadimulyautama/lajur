@@ -1,4 +1,5 @@
 """Scoped recurring routes; only explicit Save mutates template metadata."""
+from .list_paging import size as list_size,offset as list_offset,sql as list_sql,controls as list_controls
 from uuid import UUID,uuid4
 import psycopg
 from fastapi import APIRouter,Depends,HTTPException,Request
@@ -38,7 +39,7 @@ def listing(request:Request,page:int=1):
     active=session(request)
     if not 1<=page<=10000:raise HTTPException(422,'Halaman tidak valid.')
     def load():
-        with web._principal(active,read_snapshot=True) as c:available(c);rows=domain.listing(c,page);states=domain.states(c,[r['akar_id'] for r in rows[:50]])
+        with web._principal(active,read_snapshot=True) as c:available(c);rows=domain.listing(c,page);states=domain.states(c,[r['akar_id'] for r in rows[:list_size()]])
         return view.listing(rows,states,page)
     return web._stream_page('Transaksi Berulang',active,request,load,SCAFFOLD)
 @router.get(BASE+'/baru')

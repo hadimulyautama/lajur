@@ -1,4 +1,5 @@
 """Katalog produk dan satuan perusahaan. Semua perubahan melalui fungsi domain PostgreSQL."""
+from .list_paging import size as list_size,offset as list_offset,sql as list_sql,controls as list_controls
 from decimal import Decimal
 from html import escape
 from urllib.parse import parse_qsl, urlencode
@@ -115,12 +116,9 @@ def authorize_form(request, data):
 
 
 def navigate(path,page,more,query):
-    links = []
-    for n,label in ((page-1,'Sebelumnya'),(page+1,'Berikutnya')):
-        if n >= 1 and (n < page or more):
-            href = path+'?'+urlencode(dict(query,page=n))
-            links.append(f'<a class="page-link" href="{text(href)}">{label}</a>')
-    return '<div class="actions">'+''.join(links)+'</div>' if links else ''
+    if path.endswith('/baru'):
+        return '<nav aria-label="Halaman pilihan">'+''.join('<a class="page-link" href="'+text(path+'?'+urlencode(dict(query,page=n)))+'">'+label+'</a>' for n,label,ok in ((page-1,'Sebelumnya',page>1),(page+1,'Berikutnya',more)) if ok)+'</nav>'
+    return list_controls(path,page,more,query)
 
 
 def manufaktur_available():
@@ -140,7 +138,7 @@ def product_filters(q, jenis, status):
 
 def listing(q,jenis,status,page,records=None):
     rows = ''
-    for ident,sku,nama,kind,unit,sell,price,buy,cost,active in (records or [])[:PAGE_SIZE]:
+    for ident,sku,nama,kind,unit,sell,price,buy,cost,active in (records or [])[:list_size()]:
         def price_cell(enabled, amount):
             if not enabled:
                 return '—'
@@ -155,7 +153,7 @@ def listing(q,jenis,status,page,records=None):
         rows = f'<tr><td class="empty" colspan="6">{msg}</td></tr>'
     return ('<div class="catalog"><section class="panel">'
             + table('Daftar produk',('Produk / SKU','Jenis','Satuan dasar','Harga jual','Harga beli','Status'),rows)
-            + navigate('/produk',page,bool(records and len(records)>PAGE_SIZE),dict(q=q,jenis=jenis,status=status))
+            + navigate('/produk',page,bool(records and len(records)>list_size()),dict(q=q,jenis=jenis,status=status))
             + '</section></div>')
 
 
@@ -170,7 +168,7 @@ def daftar(request: Request, q: str='', jenis: str='', status: str='aktif', page
                  WHERE (%s='semua' OR aktif=%s) AND (%s='' OR jenis=%s)
                  AND (strpos(lower(nama),lower(%s))>0 OR strpos(lower(sku),lower(%s))>0)
                  ORDER BY lower(nama),id LIMIT %s OFFSET %s""",
-                 (status,status=='aktif',jenis,jenis,q,q,PAGE_SIZE+1,(page-1)*PAGE_SIZE)).fetchall()
+                 (status,status=='aktif',jenis,jenis,q,q,list_size()+1,list_offset(page))).fetchall()
         return listing(q,jenis,status,page,records)
     return web._stream_page('Produk dan Satuan',session,request,load,listing(q,jenis,status,page),
                             fixed=product_filters(q,jenis,status))
@@ -303,7 +301,7 @@ def unit_form(session,csrf,values,error=''):
 
 def unit_page(q,page,records=None):
     rows = ''
-    for code,name,dimension,scale in (records or [])[:PAGE_SIZE]:
+    for code,name,dimension,scale in (records or [])[:list_size()]:
         unit_type = 'Per produk' if scale is None else 'Baku'
         rows += (f'<tr><td>{text(code)}</td><td class="clip">{text(name)}</td><td>{text(produk.DIMENSI[dimension])}</td>'
                  f'<td>{unit_type}</td></tr>')
@@ -312,7 +310,7 @@ def unit_page(q,page,records=None):
         rows=f'<tr><td colspan="4" class="empty">{msg}</td></tr>'
     return ('<div class="catalog"><section class="panel">'
             +table('Daftar satuan',('Kode','Nama satuan','Kelompok','Konversi'),rows)
-            +navigate('/produk/satuan',page,bool(records and len(records)>PAGE_SIZE),{'q':q})+'</section></div>')
+            +navigate('/produk/satuan',page,bool(records and len(records)>list_size()),{'q':q})+'</section></div>')
 
 
 
@@ -331,7 +329,7 @@ def satuan(request: Request, q: str='', page: int=1):
         with web._principal(session,read_snapshot=True) as conn:
             records = conn.execute("""SELECT kode,nama,dimensi,skala FROM lajur.satuan
                 WHERE strpos(lower(kode),lower(%s))>0 OR strpos(lower(nama),lower(%s))>0
-                ORDER BY kode LIMIT %s OFFSET %s""",(q,q,PAGE_SIZE+1,(page-1)*PAGE_SIZE)).fetchall()
+                ORDER BY kode LIMIT %s OFFSET %s""",(q,q,list_size()+1,list_offset(page))).fetchall()
         return unit_page(q,page,records)
     return web._stream_page('Satuan',session,request,load,unit_page(q,page),fixed=fixed)
 

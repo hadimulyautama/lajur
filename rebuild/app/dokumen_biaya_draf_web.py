@@ -1,4 +1,6 @@
 """Alur Biaya multibaris: draf, peninjauan, posting dan pembayaran eksplisit."""
+from .list_paging import size as list_size,offset as list_offset,page as list_page,history_sql,history_controls,window as list_window
+from .list_paging import sql as list_sql,controls as list_controls
 from .tampilan_tanggal import tanggal_tampil
 import json
 from datetime import date
@@ -48,7 +50,7 @@ def daftar_dokumen(request, session, q='', page=1):
              '<button>Cari</button></form>')
     def table(rows=None):
         body = ''
-        for ident,number,day,ref,count,total,is_posted in (rows or [])[:100]:
+        for ident,number,day,ref,count,total,is_posted in (rows or [])[:list_size()]:
             values = (tanggal_tampil(day),ref,count,kas_bank.rupiah(total) if is_posted else '—',
                       'Diposting' if is_posted else 'Draf')
             body += (f'<tr><td><a href="{URL}/{ident}">{escape(number)}</a></td>'
@@ -71,9 +73,9 @@ def daftar_dokumen(request, session, q='', page=1):
             if koreksi_dokumen_gate.installed(conn):
                 query=koreksi_dokumen.LIST_CURRENT.replace('WHERE NOT EXISTS(SELECT FROM lajur.koreksi_dokumen_biaya nxt',
                     'WHERE true '+removal.active_filter(conn)+' AND NOT EXISTS(SELECT FROM lajur.koreksi_dokumen_biaya nxt')
-                rows=partial.execute(conn,query,(q,q,q,(page-1)*100)).fetchall()
+                rows=partial.execute(conn,list_sql(query),(q,q,q,list_offset(page))).fetchall()
             else:
-                rows = partial.execute(conn,"""WITH daftar AS (
+                rows = partial.execute(conn,list_sql("""WITH daftar AS (
                 SELECT d.perusahaan_id,d.id,d.nomor,d.tanggal,d.referensi,jsonb_array_length(d.item) AS n
                 FROM lajur.draf_dokumen_biaya d WHERE strpos(lower(d.nomor),lower(%s))>0
                      OR strpos(lower(d.referensi),lower(%s))>0
@@ -84,8 +86,8 @@ def daftar_dokumen(request, session, q='', page=1):
                     WHERE (i.perusahaan_id,i.dokumen_id)=(d.perusahaan_id,d.id)),0),
                 p.jurnal_id IS NOT NULL FROM daftar d LEFT JOIN lajur.posting_dokumen_biaya p
                     ON (p.perusahaan_id,p.id)=(d.perusahaan_id,d.id)
-                ORDER BY d.tanggal DESC,d.id""",(q,q,(page-1)*100)).fetchall()
-        return notice+table(rows)+navigate('/biaya',page,len(rows)>100,{'q':q})
+                ORDER BY d.tanggal DESC,d.id"""),(q,q,list_offset(page))).fetchall()
+        return notice+table(rows)+navigate('/biaya',page,len(rows)>list_size(),{'q':q})
     return web._stream_page('Biaya',session,request,load,table(),fixed=fixed)
 
 
@@ -212,10 +214,8 @@ def laporan(request: Request, sampai: str = '', page: int = 1):
         compare = ''.join(f'<li>Akun {escape(kode)}: rincian {kas_bank.rupiah(rincian)}, '
                            f'jurnal {kas_bank.rupiah(buku)}, selisih {kas_bank.rupiah(selisih)}</li>'
                            for kode,rincian,buku,selisih in control)
-        navigation = (f'<a href="{URL}/laporan?sampai={day.isoformat()}&amp;page={page-1}">Sebelumnya</a>' if page>1 else '')
-        if len(rows)>100 and page<100000:
-            navigation += f' <a href="{URL}/laporan?sampai={day.isoformat()}&amp;page={page+1}">Berikutnya</a>'
-        return section(rows[:100]) + navigation + ('<section class="panel"><h2>Cocokkan dengan jurnal dokumen</h2>'
+        navigation=list_controls(URL+'/laporan',page,len(rows)>list_size(),dict(sampai=day.isoformat()),count=len(rows))
+        return section(rows[:list_size()]) + navigation + ('<section class="panel"><h2>Cocokkan dengan jurnal dokumen</h2>'
                                 f'<ul>{compare}</ul></section>' if compare else '')
     return web._stream_page('Saldo utang Biaya',session,request,load,section(),fixed=fixed)
 
@@ -439,13 +439,13 @@ def _detail_items(conn, ident):
 
 def _riwayat_bayar(conn, ident):
     if partial.installed(conn):
-        return partial.execute(conn,"""SELECT p.jurnal_id,i.urutan,p.tanggal,p.akun_kas,p.jumlah,
+        return partial.execute(conn,history_sql("""SELECT p.jurnal_id,i.urutan,p.tanggal,p.akun_kas,p.jumlah,
             k.jurnal_id,k.tanggal,k.alasan,p.diminta_dokumen_id,c.dokumen_id
             FROM lajur.item_dokumen_biaya i JOIN lajur.pembayaran_item_biaya p
               ON (p.perusahaan_id,p.dokumen_id,p.urutan)=(i.perusahaan_id,i.jangkar_dokumen_id,i.jangkar_urutan)
             LEFT JOIN lajur.koreksi_pembayaran_item k ON (k.perusahaan_id,k.pembayaran_id)=(p.perusahaan_id,p.jurnal_id)
             LEFT JOIN lajur.konteks_pembayaran_biaya c ON (c.perusahaan_id,c.jurnal_id)=(k.perusahaan_id,k.jurnal_id)
-            WHERE i.dokumen_id=%s ORDER BY p.tanggal DESC,p.jurnal_id LIMIT 101""",(ident,)).fetchall()
+            WHERE i.dokumen_id=%s ORDER BY p.tanggal DESC,p.jurnal_id LIMIT 101""",'bayar_page'),(ident,list_offset(list_page('bayar_page')))).fetchall()
     if koreksi_item_gate.installed(conn):
         sql = '''SELECT p.jurnal_id,p.urutan,p.tanggal,p.akun_kas,p.jumlah,
                         k.jurnal_id,k.tanggal,k.alasan
@@ -456,7 +456,7 @@ def _riwayat_bayar(conn, ident):
         sql = '''SELECT p.jurnal_id,p.urutan,p.tanggal,p.akun_kas,p.jumlah,NULL,NULL,NULL
                  FROM lajur.pembayaran_item_biaya p WHERE p.dokumen_id=%s
                  ORDER BY p.tanggal DESC,p.jurnal_id LIMIT 101'''
-    return conn.execute(sql,(ident,)).fetchall()
+    return conn.execute(history_sql(sql,'bayar_page'),(ident,list_offset(list_page('bayar_page')))).fetchall()
 
 
 def _version_data(conn,ident):
@@ -485,9 +485,9 @@ def _version_markup(meta,versions):
         html+='<p><a href="'+URL+'/'+str(meta['id'])+'/hapus">Hapus</a></p>'
     if versions:
         html+='<h3>Riwayat versi</h3><p><a href="'+URL+'/'+str(meta['akar'])+'">Buka versi 1</a></p><ol>'
-        for version,source,target,reverse,day,reason,when,actor,physical,journal in versions:
+        for version,source,target,reverse,day,reason,when,actor,physical,journal in versions[:list_size()]:
             html+='<li><a href="'+URL+'/'+str(target)+'">Versi '+str(version)+'</a> · '+escape(reason)+'<br>Dicatat '+'<time datetime="'+escape(when.isoformat(),quote=True)+'">'+when.astimezone(ZoneInfo('Asia/Jakarta')).strftime('%d-%m-%Y %H:%M')+' WIB</time> · tanggal pembukuan '+tanggal_tampil(day)+'<br><a href="/jurnal/'+str(reverse)+'">Jurnal pembalik</a> · <a href="/jurnal/'+str(journal)+'">Jurnal pengganti</a></li>'
-        html+='</ol><details><summary>Identitas pencatatan</summary><p>Nomor fisik versi ini: '+escape(meta['nomor_fisik'])+'</p></details>'
+        html+='</ol>'+history_controls(versions,'versi_page','Versi biaya per halaman')+'<details><summary>Identitas pencatatan</summary><p>Nomor fisik versi ini: '+escape(meta['nomor_fisik'])+'</p></details>'
     return html+'</section>'
 
 
@@ -518,7 +518,7 @@ def _posted(row, ident, items, history, *, version=None, versions=()):
                        f'<div><dt>Tag</dt><dd>{escape(", ".join(tags) or "—")}</dd></div></dl>'
                        f'<p>{status}{action}</p>'+tax_info+'</li>')
     payments = []
-    for payment,no,day,account,amount,reverse,rev_day,reason,*intent in history[:100]:
+    for payment,no,day,account,amount,reverse,rev_day,reason,*intent in history[:list_size()]:
         operation = ''
         if reverse:
             operation = f' · <a href="/jurnal/{reverse}">Dibalik {tanggal_tampil(rev_day)}</a>: {escape(reason)}'
@@ -529,9 +529,7 @@ def _posted(row, ident, items, history, *, version=None, versions=()):
             if len(intent)>1 and intent[1]:operation+=' · <a href="'+URL+'/'+str(intent[1])+'">Versi saat pembalik dicatat</a>'
         payments.append(f'<li>Item {no} · {tanggal_tampil(day)} · {escape(account)} · {kas_bank.rupiah(amount)} · '
                         f'<a href="/jurnal/{payment}">Jurnal pembayaran</a>{operation}</li>')
-    timeline = ('<section class="panel"><h2>Riwayat pembayaran</h2><ul>'+''.join(payments)+'</ul>'
-                + ('<p>Menampilkan 100 pembayaran terakhir. Ringkasan saldo mencakup seluruh riwayat.</p>'
-                   if len(history)>100 else '') + '</section>') if payments else ''
+    timeline = '<section class="panel"><h2>Riwayat pembayaran</h2><ul>'+''.join(payments)+'</ul>'+history_controls(history,'bayar_page','Pembayaran per halaman')+'</section>'
     total = sum(item[6] for item in items)
     remaining = sum(item[8] for item in items if item[7]=='terutang')
     return (dokumen_biaya_preview.STYLES+_version_markup(version,versions)+duplikat.actions(ident,historical=superseded)+f'<section class="panel expense-review"><h2>{escape(version["nomor_akar"] if version else row[0])}</h2><p>Sudah diposting untuk {tanggal_tampil(row[1])}.</p>'

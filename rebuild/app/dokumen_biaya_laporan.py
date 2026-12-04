@@ -1,4 +1,5 @@
 """Saldo per item dan rekonsiliasi jurnal milik dokumen Biaya multibaris."""
+from .list_paging import size as list_size,offset as list_offset,sql as list_sql,controls as list_controls
 from . import dokumen_biaya_parsial_gate as partial
 from . import koreksi_item_gate, dokumen_biaya_koreksi_gate as document_corrections
 from . import dokumen_biaya_hapus_gate as removal
@@ -101,7 +102,7 @@ def pengakuan(conn, tanggal, page=1):
         anchored=partial.installed(conn)
         removed=removal.installed(conn)
         if removed and not removal.ready(conn):raise RuntimeError('Metadata Hapus biaya tidak lengkap.')
-        items = cursor.execute(posisi_sql(conn), (tanggal,101,(page-1)*100)).fetchall()
+        items = cursor.execute(posisi_sql(conn), (tanggal,list_size()+1,list_offset(page))).fetchall()
         control = cursor.execute(partial.read_sql(conn,REKONSILIASI.format(reversal=REVERSAL_CONTROL if corrections else '',document_reversal=(DOCUMENT_REVERSAL if documents else '')+(REMOVAL_CONTROL if removed else ''))),
                                  (tanggal,)).fetchall()
     return items, control

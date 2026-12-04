@@ -1,4 +1,5 @@
 """One explicit Hapus confirmation; GET, Batal and navigation never write."""
+from .list_paging import size as list_size,offset as list_offset,sql as list_sql,controls as list_controls
 from html import escape
 from urllib.parse import parse_qsl
 from uuid import UUID,uuid4
@@ -119,13 +120,13 @@ def riwayat(request:Request,page:int=1):
         with web._principal(session,read_snapshot=True) as conn:
             if not gate.installed(conn):return '<p>Belum ada biaya yang dihapus.</p>'
             if not gate.ready(conn):raise HTTPException(503,'Riwayat Hapus belum siap.')
-            rows=conn.execute('''SELECT e.dokumen_id,d.nomor,e.waktu,e.catatan FROM lajur.penghapusan_biaya e
+            rows=conn.execute(list_sql('''SELECT e.dokumen_id,d.nomor,e.waktu,e.catatan FROM lajur.penghapusan_biaya e
               JOIN lajur.draf_dokumen_biaya d ON (d.perusahaan_id,d.id)=(e.perusahaan_id,e.akar_id)
-              ORDER BY e.waktu DESC,e.id LIMIT 101 OFFSET %s''',((page-1)*100,)).fetchall()
+              ORDER BY e.waktu DESC,e.id LIMIT 101 OFFSET %s'''),(list_offset(page),)).fetchall()
         _fresh(request,session)
         from .tampilan_tanggal import waktu_tampil
         from .produk_web import navigate
-        return (base.REMOVAL_STYLES+'<section class="panel hapus-audit"><h2>Riwayat biaya dihapus</h2><ul>'+''.join('<li><a href="'+URL+'/'+str(ident)+'/hapus/riwayat">'+escape(number)+'</a> · '+escape(waktu_tampil(when))+'<br>'+escape(note or 'Tanpa catatan')+'</li>' for ident,number,when,note in rows[:100])+'</ul>'+('<p>Belum ada biaya yang dihapus.</p>' if not rows else '')+'</section>'+navigate('/biaya/riwayat-dihapus',page,len(rows)>100,{}))
+        return (base.REMOVAL_STYLES+'<section class="panel hapus-audit"><h2>Riwayat biaya dihapus</h2><ul>'+''.join('<li><a href="'+URL+'/'+str(ident)+'/hapus/riwayat">'+escape(number)+'</a> · '+escape(waktu_tampil(when))+'<br>'+escape(note or 'Tanpa catatan')+'</li>' for ident,number,when,note in rows[:list_size()])+'</ul>'+('<p>Belum ada biaya yang dihapus.</p>' if not rows else '')+'</section>'+navigate('/biaya/riwayat-dihapus',page,len(rows)>list_size(),{}))
     return web._stream_page('Riwayat biaya dihapus',session,request,load,'<section class="panel"><h2>Riwayat biaya dihapus</h2><p role="status">Memuat riwayat…</p></section>',fixed='<p><a href="/biaya">Kembali ke Biaya</a></p>')
 
 
@@ -139,8 +140,8 @@ def jejak(request:Request,ident:UUID,page:int=1):
             if not receipt:raise HTTPException(404,'Riwayat tidak tersedia.')
             row=base._draft(conn,ident)
             if not row:raise HTTPException(404,'Biaya tidak tersedia.')
-            records=conn.execute('SELECT asal_id,jurnal_id,jenis,tanggal FROM lajur.jurnal_penghapusan_biaya WHERE penghapusan_id=%s ORDER BY tanggal,asal_id LIMIT 101 OFFSET %s',(receipt[0],(page-1)*100)).fetchall()
+            records=conn.execute(list_sql('SELECT asal_id,jurnal_id,jenis,tanggal FROM lajur.jurnal_penghapusan_biaya WHERE penghapusan_id=%s ORDER BY tanggal,asal_id LIMIT 101 OFFSET %s'),(receipt[0],list_offset(page))).fetchall()
         _fresh(request,session)
         from .produk_web import navigate
-        return '<section class="panel hapus-audit"><h2>'+escape(row[0])+'</h2>'+base._removed_markup(ident,receipt)+'<ul>'+''.join('<li>'+escape(kind)+' · '+tanggal_tampil(day)+' · <a href="/jurnal/'+str(original)+'">Pencatatan asal</a> · <a href="/jurnal/'+str(mirror)+'">Pembatalan</a></li>' for original,mirror,kind,day in records[:100])+'</ul>'+('<p>Draf dihapus tanpa pencatatan jurnal.</p>' if not records and page==1 else '')+'</section>'+navigate(URL+'/'+str(ident)+'/hapus/riwayat',page,len(records)>100,{})
+        return '<section class="panel hapus-audit"><h2>'+escape(row[0])+'</h2>'+base._removed_markup(ident,receipt)+'<ul>'+''.join('<li>'+escape(kind)+' · '+tanggal_tampil(day)+' · <a href="/jurnal/'+str(original)+'">Pencatatan asal</a> · <a href="/jurnal/'+str(mirror)+'">Pembatalan</a></li>' for original,mirror,kind,day in records[:list_size()])+'</ul>'+('<p>Draf dihapus tanpa pencatatan jurnal.</p>' if not records and page==1 else '')+'</section>'+navigate(URL+'/'+str(ident)+'/hapus/riwayat',page,len(records)>list_size(),{})
     return web._stream_page('Riwayat penghapusan',session,request,load,'<section class="panel"><h2>Riwayat penghapusan</h2><p role="status">Memuat jejak…</p></section>',fixed='<p><a href="/biaya/riwayat-dihapus">Riwayat biaya dihapus</a></p>')

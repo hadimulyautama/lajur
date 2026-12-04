@@ -1,4 +1,6 @@
 """Monthly recurrence and scoped document reads; no scheduling side effects."""
+from .list_paging import history_sql,page as list_page
+from .list_paging import size as list_size,offset as list_offset,sql as list_sql,controls as list_controls
 from calendar import monthrange
 from dataclasses import dataclass
 from datetime import date
@@ -80,16 +82,16 @@ def source(conn,root):
     found=rows(conn.execute('SELECT '+COLUMNS+' FROM lajur.jurnal_berulang WHERE akar_id=%s ORDER BY versi DESC LIMIT 1',(root,)))
     return found[0] if found else None
 def versions(conn,root):
-    return rows(conn.execute('SELECT '+COLUMNS+' FROM lajur.jurnal_berulang WHERE akar_id=%s ORDER BY versi DESC LIMIT 100',(root,)))
+    return rows(conn.execute(history_sql('SELECT '+COLUMNS+' FROM lajur.jurnal_berulang WHERE akar_id=%s ORDER BY versi DESC LIMIT 100','versi_page'),(root,list_offset(list_page('versi_page')))))
 def status(conn,root):
     return conn.execute('SELECT lajur.status_jurnal_berulang36(%s)',(root,)).fetchone()[0]
 def listing(conn,page=1):
     if not 1<=page<=10000:raise Invalid('Halaman tidak valid.')
-    return rows(conn.execute('SELECT '+COLUMNS+' FROM lajur.jurnal_berulang j WHERE NOT EXISTS(SELECT FROM lajur.jurnal_berulang n WHERE n.akar_id=j.akar_id AND n.versi>j.versi) ORDER BY waktu DESC,id DESC LIMIT 51 OFFSET %s',((page-1)*50,)))
+    return rows(conn.execute(list_sql('SELECT '+COLUMNS+' FROM lajur.jurnal_berulang j WHERE NOT EXISTS(SELECT FROM lajur.jurnal_berulang n WHERE n.akar_id=j.akar_id AND n.versi>j.versi) ORDER BY waktu DESC,id DESC LIMIT 51 OFFSET %s'),(list_offset(page),)))
 def executions(conn,root,page=1):
     if not 1<=page<=10000:raise Invalid('Halaman tidak valid.')
     columns='id,ordinal,tanggal,jenis,alasan,jurnal_akar_id,snapshot,waktu'
-    return [dict(zip(columns.split(','),r,strict=True)) for r in conn.execute('SELECT '+columns+' FROM lajur.pelaksanaan_jurnal_berulang WHERE akar_id=%s ORDER BY waktu DESC,id DESC LIMIT 51 OFFSET %s',(root,(page-1)*50))]
+    return [dict(zip(columns.split(','),r,strict=True)) for r in conn.execute(list_sql('SELECT '+columns+' FROM lajur.pelaksanaan_jurnal_berulang WHERE akar_id=%s ORDER BY waktu DESC,id DESC LIMIT 51 OFFSET %s'),(root,list_offset(page)))]
 def receipt(conn,key,actor):
     found=rows(conn.execute('SELECT '+COLUMNS+' FROM lajur.jurnal_berulang WHERE permintaan_id=%s AND pengguna_id=%s',(key,actor)))
     return found[0] if found else None

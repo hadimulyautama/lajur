@@ -1,4 +1,6 @@
 """Direktori kontak per perusahaan. Semua perintah tulis melewati satu fungsi PostgreSQL."""
+from .list_paging import size as list_size,offset as list_offset,page as list_page,history_sql,history_controls,window as list_window
+from .list_paging import sql as list_sql,controls as list_controls
 from html import escape
 from urllib.parse import urlencode
 from uuid import UUID, uuid4
@@ -60,21 +62,18 @@ def listing(session,csrf,q, tipe, status, page, rows=None):
                + options([('aktif','Aktif'),('arsip','Arsip'),('semua','Semua status')],status)
                + '</select></label></div><p><button>Terapkan filter</button></p></form>')
     body = ''
-    nav = ''
+    nav = list_controls('/kontak',page,False,dict(q=q,tipe=tipe,status=status),loading=True)
     if rows is not None:
-        for ident,revision,jenis,nama,organisasi,grup,email,telepon,aktif in rows[:50]:
+        for ident,revision,jenis,nama,organisasi,grup,email,telepon,aktif in rows[:list_size()]:
             cells = (', '.join(k.TIPE[v] for v in jenis),organisasi,grup,email,telepon,'Aktif' if aktif else 'Diarsipkan')
             body += (f'<tr><td><input type="checkbox" name="pilih" form="bulk-kontak" aria-label="Pilih {escape(nama)}" value="{ident}.{revision}"></td><td><a href="/kontak/{ident}">{escape(nama)}</a></td>'
                      + ''.join('<td>'+escape(value or '—')+'</td>' for value in cells)+'</tr>')
         if not rows:
             msg = 'Belum ada kontak aktif.' if not q and not tipe and status=='aktif' and page==1 else 'Tidak ada kontak yang cocok.'
             body = f'<tr><td colspan="8" class="empty">{msg}</td></tr>'
-        for n,label in ((page-1,'Sebelumnya'),(page+1,'Berikutnya')):
-            if n>=1 and (n<page or len(rows)>50):
-                href = urlencode(dict(q=q,tipe=tipe,status=status,page=n))
-                nav += f'<a href="/kontak?{escape(href)}">{label}</a> '
+        nav=list_controls('/kontak',page,len(rows)>list_size(),dict(q=q,tipe=tipe,status=status),count=len(rows))
     bulk=('<details><summary>Ubah pilihan secara massal</summary><form method="post" id="bulk-kontak" action="/kontak/massal">'
-          +web._hidden(csrf)+web._company_hidden(session)+'<p>Pilih kontak pada tabel. Semua perubahan disimpan bersama.</p>'
+          +web._hidden(csrf)+web._company_hidden(session)+'<p>Pilih maksimal 50 kontak sekaligus. Jumlah baris per halaman tidak mengubah batas ini. Semua perubahan disimpan bersama.</p>'
           +'<label>Tindakan<select name="aksi"><option value="grup">Tetapkan grup</option><option value="arsip">Arsipkan</option>'
           +'<option value="aktif">Aktifkan kembali</option></select></label>'
           +'<label>Nama grup (untuk tindakan grup)<input name="grup" maxlength="100"></label><button>Terapkan pada pilihan</button></form></details>')
@@ -95,10 +94,10 @@ def daftar(request: Request, q: str='', tipe: str='', status: str='aktif', page:
         raise HTTPException(422,'Filter kontak tidak valid.')
     def load():
         with web._principal(session,read_snapshot=True) as conn:
-            rows = conn.execute("""SELECT c.id,c.revisi,c.tipe,c.nama,c.organisasi,coalesce(g.nama,''),c.email,c.telepon,c.aktif
+            rows = conn.execute(list_sql("""SELECT c.id,c.revisi,c.tipe,c.nama,c.organisasi,coalesce(g.nama,''),c.email,c.telepon,c.aktif
                 FROM lajur.kontak c LEFT JOIN lajur.grup_kontak g ON (g.perusahaan_id,g.id)=(c.perusahaan_id,c.grup_id)
-                """+FILTER+' ORDER BY lower(c.nama),c.id LIMIT 51 OFFSET %s',
-                (*params,(page-1)*50)).fetchall()
+                """+FILTER+' ORDER BY lower(c.nama),c.id LIMIT 51 OFFSET %s'),
+                (*params,list_offset(page))).fetchall()
         return listing(session,request.cookies.get('lajur_csrf',''),q,tipe,status,page,rows)
     return web._stream_page('Kontak',session,request,load,listing(session,request.cookies.get('lajur_csrf',''),q,tipe,status,page))
 
@@ -248,17 +247,17 @@ def daftar_grup(request: Request):
     session=_session(request)
     csrf=request.cookies.get('lajur_csrf','')
     new=group_form(session,csrf,uuid4())
-    def layout(body):
+    def layout(body,footer=""):
         return ('<p><a href="/kontak">Kembali ke kontak</a></p><section class="panel"><h2>Tambah grup</h2>'+new
                 +'</section><section class="panel"><div class="table-wrap"><table><thead><tr>'
-                +'<th>Grup</th><th>Jumlah kontak</th><th>Kelola</th></tr></thead><tbody>'+body+'</tbody></table></div></section>')
+                +'<th>Grup</th><th>Jumlah kontak</th><th>Kelola</th></tr></thead><tbody>'+body+'</tbody></table></div>'+footer+'</section>')
     def load():
         with web._principal(session,read_snapshot=True) as conn:
             rows=conn.execute("""SELECT g.id,g.nama,count(c.id) FROM lajur.grup_kontak g LEFT JOIN lajur.kontak c
-                ON (g.perusahaan_id,g.id)=(c.perusahaan_id,c.grup_id) GROUP BY g.id,g.perusahaan_id,g.nama ORDER BY lower(g.nama)""").fetchall()
+                ON (g.perusahaan_id,g.id)=(c.perusahaan_id,c.grup_id) GROUP BY g.id,g.perusahaan_id,g.nama ORDER BY lower(g.nama),g.id LIMIT %s OFFSET %s""",(list_size()+1,list_offset(list_page()))).fetchall()
         return layout(''.join(f'<tr><td>{escape(name)}</td><td>{count}</td><td><details><summary>Kelola {escape(name)}</summary>'
-                              +group_form(session,csrf,ident,name,name,count)+'</details></td></tr>' for ident,name,count in rows)
-                      or '<tr><td colspan="3">Belum ada grup.</td></tr>')
+                              +group_form(session,csrf,ident,name,name,count)+'</details></td></tr>' for ident,name,count in rows[:list_size()])
+                      or '<tr><td colspan="3">Tidak ada grup pada halaman ini.</td></tr>',history_controls(rows,'page','Grup per halaman'))
     return web._stream_page('Grup kontak',session,request,load,layout(''))
 
 

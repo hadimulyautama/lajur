@@ -1,4 +1,5 @@
 """Authorized internal transfer and traced correction; server owns value, no GL writes."""
+from .list_paging import size as list_size,offset as list_offset,sql as list_sql
 from uuid import UUID,uuid4
 from datetime import date
 from decimal import Decimal
@@ -167,18 +168,18 @@ def listing(request:Request,tanggal:str='',gudang:UUID|None=None,barang:UUID|Non
             if not available(conn):return waiting()
             opts=dict(gudang=domain.opening.choices(conn,'gudang',selected=gudang,include_archived=True),barang=domain.opening.choices(conn,'barang',selected=[barang] if barang else [],include_archived=True))
             corrected="EXISTS(SELECT FROM lajur.koreksi_transfer_stok k WHERE(k.perusahaan_id,k.asal_id)=(h.perusahaan_id,h.id))" if gate.partial_installed(conn) else 'false'
-            records=conn.execute("""WITH records AS(SELECT h.id,h.nomor,h.tanggal,h.snapshot,h.jumlah_dasar,h.nilai,h.ordinal,
+            records=conn.execute(list_sql("""WITH records AS(SELECT h.id,h.nomor,h.tanggal,h.snapshot,h.jumlah_dasar,h.nilai,h.ordinal,
               CASE WHEN """+corrected+""" THEN 'dikoreksi'
               WHEN EXISTS(SELECT FROM lajur.transfer_stok z WHERE(z.perusahaan_id,z.asal_id)=(h.perusahaan_id,h.id)) THEN 'dihapus' ELSE 'tercatat' END status
               FROM lajur.transfer_stok h WHERE h.jenis='pindah' AND h.tanggal<=%s
               AND(%s::uuid IS NULL OR %s IN(h.gudang_asal_id,h.gudang_tujuan_id)) AND(%s::uuid IS NULL OR h.produk_id=%s))
               SELECT id,nomor,tanggal,snapshot,jumlah_dasar,nilai,status FROM records WHERE(%s='semua' OR status=%s)
-              ORDER BY tanggal DESC,ordinal DESC LIMIT 51 OFFSET %s""",(cutoff,gudang,gudang,barang,barang,status,status,(page-1)*50)).fetchall()
+              ORDER BY tanggal DESC,ordinal DESC LIMIT 51 OFFSET %s"""),(cutoff,gudang,gudang,barang,barang,status,status,list_offset(page))).fetchall()
         rows=''
-        for ident,number,day,s,qty,value,state in records[:50]:
+        for ident,number,day,s,qty,value,state in records[:list_size()]:
             rows+='<tr><td><a href="'+BASE+'/'+str(ident)+'">'+text(number)+'</a><small>'+tanggal_tampil(day)+'</small></td><td>'+text(s['produk']['sku'])+' · '+text(s['produk']['nama'])+'</td><td>'+text(s['gudang_asal']['kode'])+' · '+text(s['gudang_asal']['nama'])+' → '+text(s['gudang_tujuan']['kode'])+' · '+text(s['gudang_tujuan']['nama'])+'</td><td class="value">'+text(domain.text_number(qty))+' '+text(s['produk']['dasar'])+'<small>'+domain.money(value)+' · '+mode_label(s)+'</small></td><td>'+{'dihapus':'Dihapus','dikoreksi':'Dikoreksi','tercatat':'Tercatat'}[state]+'</td></tr>'
         if not rows:rows='<tr><td colspan="5">Belum ada transfer untuk filter ini. Transfer memindahkan satu barang antargudang dalam perusahaan yang sama.</td></tr>'
-        return filters(opts)+'<div class="inventory transfer-report"><section class="panel">'+table('Transfer Gudang',('Dokumen / tanggal','Barang','Asal → Tujuan','Jumlah / nilai','Status'),rows)+navigate(BASE,page,len(records)>50,dict(tanggal=display,gudang=str(gudang) if gudang else '',barang=str(barang) if barang else '',status=status))+'</section></div>'
+        return filters(opts)+'<div class="inventory transfer-report"><section class="panel">'+table('Transfer Gudang',('Dokumen / tanggal','Barang','Asal → Tujuan','Jumlah / nilai','Status'),rows)+navigate(BASE,page,len(records)>list_size(),dict(tanggal=display,gudang=str(gudang) if gudang else '',barang=str(barang) if barang else '',status=status))+'</section></div>'
     return web._stream_page('Transfer Gudang',active,request,load,scaffold,fixed=fixed)
 
 

@@ -1,4 +1,5 @@
 """Payment presentation shared by routers; no dependency on either router."""
+from .list_paging import size as list_size,offset as list_offset,page as list_page,history_sql,history_controls,window as list_window
 from . import pembelian_bayar as domain,pembelian_barang as purchase,pembelian_bayar_gate as gate
 from .produk_web import text
 from .tampilan_tanggal import tanggal_tampil,waktu_tampil
@@ -19,7 +20,8 @@ def section(conn,invoice,page=1):
     if not invoice['pembalik'] and not invoice['pengganti'] and st['remaining']>0:
         out+=('<p><a class="action" href="'+PURCHASE_BASE+'/'+str(invoice['id'])+'/bayar">Catat pembayaran</a></p>' if gate.writable() else '<p>Pencatatan pembayaran sedang dijeda.</p>')
     out+='<h2 id="riwayat-pembayaran">Riwayat pembayaran</h2>'
-    if not st['history']:return out+('<p>Halaman riwayat ini kosong. <a href="'+PURCHASE_BASE+'/'+str(invoice['id'])+'">Buka halaman awal</a></p>' if st['has_history'] else '<p>Belum ada pembayaran untuk versi tagihan ini.</p>')
+    if not st['history']:return out+history_controls([],'bayar_page','Pembayaran per halaman')+('<p>Halaman riwayat ini kosong. <a href="'+PURCHASE_BASE+'/'+str(invoice['id'])+'">Buka halaman awal</a></p>' if st['has_history'] else '<p>Belum ada pembayaran untuk versi tagihan ini.</p>')
+    out+='<div data-list-items>'
     reversals={r[1]:r for r in st['history'] if r[2]=='balik'}
     for rid,source,kind,when,amount,cash,name,journal,ref,created in st['history']:
         if kind!='bayar':continue
@@ -28,6 +30,5 @@ def section(conn,invoice,page=1):
         if rev:out+='<p>Pembalik '+tanggal_tampil(rev[3])+' · <a href="/jurnal/'+str(rev[7])+'">Buka jurnal pembalik</a></p>'
         elif gate.writable():out+='<p><a href="'+PAYMENT_BASE+'/'+str(rid)+'/hapus">Hapus pembayaran</a></p>'
         out+='<p>Dicatat '+waktu_tampil(created)+'.</p></article>'
-    if st['page']>1:out+='<p><a href="'+PURCHASE_BASE+'/'+str(invoice['id'])+'?bayar_page='+str(st['page']-1)+'#riwayat-pembayaran">Pembayaran sebelumnya</a></p>'
-    if st['more']:out+='<p><a href="'+PURCHASE_BASE+'/'+str(invoice['id'])+'?bayar_page='+str(st['page']+1)+'#riwayat-pembayaran">Pembayaran berikutnya</a></p>'
+    out+='</div>'+history_controls([r for r in st['history'] if r[2]=='bayar']+([None] if st['more'] else []),'bayar_page','Pembayaran per halaman')
     return out+'<p>Ubah pembayaran belum tersedia. Salah catat dapat dihapus per pembayaran jika periode asal terbuka, lalu dicatat ulang. Tagihan yang memiliki riwayat pembayaran belum dapat diubah/dihapus pada tahap ini; alokasi tidak dipindahkan.</p>'

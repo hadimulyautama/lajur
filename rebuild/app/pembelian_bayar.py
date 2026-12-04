@@ -1,4 +1,5 @@
 """One purchase invoice payment; stock and tax are outside this event."""
+from .list_paging import size as list_size,offset as list_offset,page as list_page,history_sql,history_controls,window as list_window
 from . import pembelian_barang as purchase, pembelian_bayar_gate as gate
 from .isian_persediaan import baca_form
 from .kas_bank import KELOMPOK
@@ -65,12 +66,12 @@ def state(conn,invoice,page=1,*,include_history=True):
       count(*),count(*) FILTER(WHERE jenis='bayar') FROM lajur.pembayaran_pembelian WHERE tagihan_id=%s""",(invoice['id'],)).fetchone()
     rows=[]
     if include_history and count:
-        rows=conn.execute("""WITH roots AS(SELECT id FROM lajur.pembayaran_pembelian WHERE tagihan_id=%s AND jenis='bayar'
-         ORDER BY tanggal DESC,waktu DESC,id LIMIT 50 OFFSET %s)
+        rows=conn.execute(f"""WITH roots AS(SELECT id FROM lajur.pembayaran_pembelian WHERE tagihan_id=%s AND jenis='bayar'
+         ORDER BY tanggal DESC,waktu DESC,id LIMIT {list_size()} OFFSET %s)
          SELECT p.id,p.asal_id,p.jenis,p.tanggal,p.jumlah,p.akun_kas,p.snapshot->'akun_kas'->>'nama',p.jurnal_id,p.referensi,p.waktu
          FROM lajur.pembayaran_pembelian p WHERE p.id IN(SELECT id FROM roots) OR p.asal_id IN(SELECT id FROM roots)
-         ORDER BY p.tanggal DESC,p.waktu DESC,p.id""",(invoice['id'],(page-1)*50)).fetchall()
-    return dict(paid=paid,remaining=invoice['total']-paid,history=rows,has_history=count>0,installed=True,page=page,more=originals>page*50)
+         ORDER BY p.tanggal DESC,p.waktu DESC,p.id""",(invoice['id'],list_offset(page))).fetchall()
+    return dict(paid=paid,remaining=invoice['total']-paid,history=rows,has_history=count>0,installed=True,page=page,more=originals>page*list_size())
 
 def status(paid,total):
     return 'Lunas' if paid==total else 'Dibayar sebagian' if paid else 'Belum dibayar'

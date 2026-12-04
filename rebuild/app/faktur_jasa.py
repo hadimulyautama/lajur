@@ -1,4 +1,5 @@
 """Faktur jasa dan piutang historis. Writer menghitung ulang dari katalog tenant di PostgreSQL."""
+from .list_paging import size as list_size,offset as list_offset,sql as list_sql,controls as list_controls
 from datetime import date
 from . import penerimaan_koreksi_gate, faktur_koreksi_gate
 
@@ -72,11 +73,11 @@ def execute(conn,sql,params):
 def laporan(conn, sampai, page=1):
     if type(sampai) is not date or type(page) is not int or not 1<=page<=100000:
         raise ValueError('Tanggal atau halaman piutang tidak valid.')
-    docs = execute(conn,CTE + """
+    docs = execute(conn,list_sql(CTE + """
       SELECT id,nomor,pelanggan_id,nama_pelanggan,tanggal,jatuh_tempo,akun_piutang,
              total,diterima,saldo,umur FROM posisi WHERE saldo>0
       ORDER BY jatuh_tempo,nomor,id LIMIT 101 OFFSET %s
-    """, (sampai,(page-1)*100)).fetchall()
+    """), (sampai,list_offset(page))).fetchall()
     aging = execute(conn,CTE + """
       SELECT coalesce(sum(saldo) FILTER (WHERE umur<=0),0),
              coalesce(sum(saldo) FILTER (WHERE umur BETWEEN 1 AND 30),0),

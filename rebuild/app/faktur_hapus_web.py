@@ -1,4 +1,5 @@
 """One explicit Hapus confirmation for a posted invoice without any receipts."""
+from .list_paging import size as list_size,offset as list_offset,sql as list_sql,controls as list_controls
 import hashlib,hmac,json,re
 from uuid import UUID,uuid4
 import psycopg
@@ -88,10 +89,10 @@ def deleted_list(request:Request,page:int=1):
         with web._principal(active,read_snapshot=True) as conn:
             if not gate.installed(conn):return '<p>Belum ada faktur yang dihapus.</p>'
             if not gate.ready(conn):raise HTTPException(503,'Riwayat Hapus faktur belum siap.')
-            rows=conn.execute("""SELECT h.asal_id,r.nomor,h.waktu,h.payload->>'catatan' FROM lajur.penghapusan_faktur_jasa h
-              JOIN lajur.faktur_jasa r ON(r.perusahaan_id,r.id)=(h.perusahaan_id,h.akar_id) ORDER BY h.waktu DESC,h.id LIMIT 101 OFFSET %s""",((page-1)*100,)).fetchall()
+            rows=conn.execute(list_sql("""SELECT h.asal_id,r.nomor,h.waktu,h.payload->>'catatan' FROM lajur.penghapusan_faktur_jasa h
+              JOIN lajur.faktur_jasa r ON(r.perusahaan_id,r.id)=(h.perusahaan_id,h.akar_id) ORDER BY h.waktu DESC,h.id LIMIT 101 OFFSET %s"""),(list_offset(page),)).fetchall()
         fresh(request,active)
-        return '<section class="panel"><ul>'+''.join('<li><a href="/penjualan/'+str(i)+'/hapus/riwayat">'+base.txt(no)+'</a> · '+base.txt(waktu_tampil(when))+' · '+base.txt(note or 'Tanpa catatan')+'</li>' for i,no,when,note in rows[:100])+'</ul>'+('<p>Belum ada faktur yang dihapus.</p>' if not rows else '')+'</section>'+navigate('/penjualan/riwayat-dihapus',page,len(rows)>100,{})
+        return '<section class="panel"><ul>'+''.join('<li><a href="/penjualan/'+str(i)+'/hapus/riwayat">'+base.txt(no)+'</a> · '+base.txt(waktu_tampil(when))+' · '+base.txt(note or 'Tanpa catatan')+'</li>' for i,no,when,note in rows[:list_size()])+'</ul>'+('<p>Belum ada faktur yang dihapus.</p>' if not rows else '')+'</section>'+navigate('/penjualan/riwayat-dihapus',page,len(rows)>list_size(),{})
     return web._stream_page('Riwayat faktur dihapus',active,request,load,'<p role="status">Memuat riwayat…</p>',fixed='<p><a href="/penjualan">Kembali ke Penjualan</a></p>')
 
 

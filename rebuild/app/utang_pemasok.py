@@ -1,4 +1,5 @@
 """Unified AP projections before paging; GL controls always cover the entire company."""
+from .list_paging import size as list_size,offset as list_offset,sql as list_sql,controls as list_controls
 from . import biaya_terutang as legacy,dokumen_biaya_laporan as multibar
 PAGE_SIZE=50
 
@@ -31,7 +32,7 @@ def report(conn,cutoff,page=1):
     from . import pembelian_bayar_gate
     payments=pembelian_bayar_gate.installed(conn)
     sql=sources(conn,payments=payments);params=(cutoff,)*(4 if payments else 3)
-    rows=conn.execute(sql+" SELECT modul,id,item,pemasok_id,nama_pemasok,tanggal,jatuh_tempo,nomor,jumlah,dibayar,sisa,akun_utang FROM posisi WHERE sisa>0 ORDER BY jatuh_tempo NULLS LAST,tanggal,modul,id,item LIMIT %s OFFSET %s",params+(PAGE_SIZE+1,(page-1)*PAGE_SIZE)).fetchall()
+    rows=conn.execute(sql+" SELECT modul,id,item,pemasok_id,nama_pemasok,tanggal,jatuh_tempo,nomor,jumlah,dibayar,sisa,akun_utang FROM posisi WHERE sisa>0 ORDER BY jatuh_tempo NULLS LAST,tanggal,modul,id,item LIMIT %s OFFSET %s",params+(list_size()+1,list_offset(page))).fetchall()
     totals=conn.execute(sql+" SELECT coalesce(sum(sisa),0),coalesce(sum(sisa) FILTER(WHERE jatuh_tempo IS NULL),0),coalesce(sum(sisa) FILTER(WHERE jatuh_tempo<%s),0) FROM posisi WHERE sisa>0",params+(cutoff,)).fetchone()
     suppliers=conn.execute(sql+" SELECT pemasok_id,(array_agg(nama_pemasok ORDER BY tanggal DESC,modul,id,item))[1],sum(sisa) FROM posisi WHERE sisa>0 GROUP BY pemasok_id ORDER BY pemasok_id",params).fetchall()
     control=conn.execute(multibar.partial.read_sql(conn,'WITH RECURSIVE '+sql.removeprefix('WITH ')+""", kelompok(kode) AS(

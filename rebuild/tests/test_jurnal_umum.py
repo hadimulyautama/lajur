@@ -88,7 +88,7 @@ class UnifiedList(unittest.TestCase):
  def test_general_is_read_only_and_links_canonical_facts(self):
   root=uuid4();r=dict(id=root,akar_id=root,nomor='JU-1',referensi='Penyesuaian',tanggal=date(2026,12,4),baris=[dict(debit=100,kredit=0),dict(debit=0,kredit=100)],aksi='balik',jenis='canonical')
   body=v.listing([r],1,general=True)
-  self.assertNotIn('Tambah',body);self.assertNotIn('<form',body);self.assertNotIn('/ubah',body);self.assertNotIn('/hapus',body);self.assertNotIn('Transaksi Berulang',body)
+  self.assertNotIn('Tambah',body);self.assertNotIn('method="post"',body);self.assertIn('method="get"',body);self.assertNotIn('/ubah',body);self.assertNotIn('/hapus',body);self.assertNotIn('Transaksi Berulang',body)
   self.assertIn('/jurnal/'+str(root),body);self.assertIn('Pembalik',body);self.assertIn('total debit jurnal',body)
  def test_legacy_missing_identity_is_not_invented(self):
   root=uuid4();r=dict(akar_id=root,nomor=None,referensi='Keterangan lama',tanggal=None,baris=[dict(debit=100,kredit=0)],aksi='draf',jenis='lama')

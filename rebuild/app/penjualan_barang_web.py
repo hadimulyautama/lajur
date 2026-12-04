@@ -1,4 +1,5 @@
 """Goods router precedes the generic service-invoice route."""
+from .list_paging import size as list_size,offset as list_offset,sql as list_sql,controls as list_controls
 from uuid import UUID,uuid4
 import psycopg
 from fastapi import APIRouter,Request,Depends,HTTPException
@@ -62,10 +63,10 @@ def listing(request:Request,page:int=1):
     def load():
         with web._principal(active,read_snapshot=True) as conn:
             if not available(conn):return waiting()
-            records=conn.execute("""SELECT id,nomor,tanggal,jatuh_tempo,snapshot->'pelanggan'->>'nama',snapshot->'gudang'->>'nama',total FROM lajur.faktur_barang_stok ORDER BY tanggal DESC,ordinal DESC LIMIT 51 OFFSET %s""",((page-1)*50,)).fetchall()
-        rows=''.join('<tr><td><a href="'+BASE+'/'+str(i)+'">'+text(n)+'</a><small>'+text(tanggal_tampil(d))+'</small></td><td>'+text(c)+'<small>'+text(tanggal_tampil(due))+'</small></td><td>'+text(w)+'</td><td class="money">'+domain.money(v)+'<small>Belum dibayar · sisa '+domain.money(v)+'</small></td></tr>' for i,n,d,due,c,w,v in records[:50])
+            records=conn.execute(list_sql("""SELECT id,nomor,tanggal,jatuh_tempo,snapshot->'pelanggan'->>'nama',snapshot->'gudang'->>'nama',total FROM lajur.faktur_barang_stok ORDER BY tanggal DESC,ordinal DESC LIMIT 51 OFFSET %s"""),(list_offset(page),)).fetchall()
+        rows=''.join('<tr><td><a href="'+BASE+'/'+str(i)+'">'+text(n)+'</a><small>'+text(tanggal_tampil(d))+'</small></td><td>'+text(c)+'<small>'+text(tanggal_tampil(due))+'</small></td><td>'+text(w)+'</td><td class="money">'+domain.money(v)+'<small>Belum dibayar · sisa '+domain.money(v)+'</small></td></tr>' for i,n,d,due,c,w,v in records[:list_size()])
         if not rows:rows='<tr><td colspan="4">Belum ada Faktur Barang. Siapkan pelanggan, barang dan saldo gudang, lalu Tambah Faktur Barang.</td></tr>'
-        return '<div class="inventory stock-report goods-sale"><section class="panel"><p>'+view.LIMITS+'</p>'+table('Faktur Barang',columns,rows)+navigate(BASE,page,len(records)>50,{})+'</section></div>'
+        return '<div class="inventory stock-report goods-sale"><section class="panel"><p>'+view.LIMITS+'</p>'+table('Faktur Barang',columns,rows)+navigate(BASE,page,len(records)>list_size(),{})+'</section></div>'
     return web._stream_page('Faktur Penjualan Barang',active,request,load,scaffold,fixed=fixed)
 
 

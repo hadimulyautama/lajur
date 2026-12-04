@@ -321,3 +321,19 @@ Laporan sendiri tidak mempunyai Ubah/Hapus karena tidak menyimpan transaksi; kor
 Pada sesi Kledo yang sudah login, alur Akun → tombol Laporan → Buku Besar telah dijalankan. Compact menampilkan Nama, Debit, Kredit dan setiap akun dapat diperluas. Expanded menampilkan Tanggal, Sumber, Deskripsi, Referensi, Nomor, Debit, Kredit, Saldo Berjalan, beserta Saldo Awal/Akhir dan Total. Filter yang dibuka memperlihatkan Akun, Tag, Kontak dan Tampilkan akun bersaldo kosong; rentang tanggal tersedia. Ekspor/Bagikan/Print dan pemilih kolom terlihat, tetapi ekspor/cetak atau perubahan transaksi tidak dilakukan. Tampilan dikembalikan ke Compact; tidak menyalin data transaksi asli. Ini melengkapi entri kanonis Buku Besar di atas, bukan peta kedua. [FAQ resmi pendukung](https://kledo.com/faq/kategori/laporan/2/).
 
 Gap Lajur pada baseline #49: Buku Besar masih ringkasan debit/kredit per akun; belum menyediakan dua mode dan rincian/saldo periode tersebut. Optimasi baca sebelumnya bukan bukti kesetaraan fungsi laporan. Implementasi mengikuti sesudah perbaikan penomoran yang sedang aktif; tidak membuka kandidat posting paralel.
+
+
+### Aturan list bersama — pagination server dan ponsel, kandidat Desember 2026
+
+Permintaan Wahid: seluruh daftar memiliki ukuran 10/20/50/100. Referensi kontrol footer Buku Besar Kledo sudah diperiksa baca-saja; Kledo pada sesi tersebut memakai15/25/50/100, sedangkan Lajur mengikuti pilihan eksplisit Wahid. Pilihan Kledo dikembalikan ke100. Tidak ada transaksi Kledo dilakukan.
+
+- Desktop: nativeGET, pilihan ukuran, Sebelumnya/Berikutnya. Ponsel: GET bertahap saat scroll mendekati footer, satu permintaan aktif, Muat lagi/Coba muat lagi sebagai fallback. Tanpa JavaScript tetap ada halamanGET.
+- Server mengirim paling banyak jumlah baris pilihan per daftar/batch, bukan semua histori yang dipotong di browser. Sentinel satu baris di sisi PostgreSQL hanya menentukan adanya halaman berikut dan tidak diserialisasi sebagai baris ke browser.
+- Ukuran tersimpan diURL dan cookie preferensi nonrahasia. Mengubah ukuran atau filter memulai halaman awal; pencarian, tanggal, perusahaan dan mode tetap sesuai filter yang sudah diterapkan.
+- Pagination tidak mengubah jurnal, nominal, peran, isolasi, item editor maupun lookup. Total laporan/rekonsiliasi tetap menghitung seluruh ruang lingkup, sebelum baris hasil dibagi halaman.
+- Daftar utama: Akun, Buku Besar existing, Kas&Bank, General/Manual/Recurring, Biaya lama/multibaris, Penjualan Jasa/Barang, Pembelian, Kontak/Grup, Produk/Satuan, PPN, Gudang/Barang, SaldoAwal, KartuStok, Transfer, Manufaktur/Formula dan Konversi. Laporan dan riwayat mempunyai cursor terpisah bila terdapat beberapa daftar dalam satu halaman.
+- Riwayat: versi manual/jadwal/formula/konfigurasi/saldoawal/biaya/faktur, pembayaran/penerimaan dan koreksinya, jejak penghapusan. Pembayaran Pembelian dihitung per akar beserta pembalik tertaut, agar jejaknya tidak terpisah.
+- Kelompok umur yang tetap, rincian item dokumen, formulir yang sedang diisi, pratinjau dampak dan lookup bukan list hasil pencarian; isinya tidak dipotong oleh preferensi ini.
+- Kandidat Buku Besar Compact/Expanded tetap terpisah dan belum tayang; aturan ini tidak menyatakan kandidat tersebut selesai. Penomoran penerimaan/pembayaran sebagai transaksi tersendiri tetap backlog.
+
+Status bagian ini: kandidat; kelulusanQA, exactSHA dan rilis dicatat pada bukti rilis setelah diverifikasi. Tidak ada CI penuh, migrasi atau perubahan data hosted untuk irisan ini.

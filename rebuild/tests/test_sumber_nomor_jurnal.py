@@ -41,5 +41,5 @@ class ReadOnlyResolver(unittest.TestCase):
  def test_physical_version_is_escaped_and_still_four_columns(self):
   from datetime import date
   r=dict(id=uuid4(),akar_id=uuid4(),nomor='BY-1',nomor_versi='<BY-V2>',referensi='',tanggal=date(2026,12,4),baris=[dict(debit=100,kredit=0),dict(debit=0,kredit=100)],aksi='balik',jenis='canonical')
-  html=view.listing([r],1,general=True);self.assertIn('&lt;BY-V2&gt;',html);self.assertNotIn('<BY-V2>',html);self.assertEqual(html.count('scope="col"'),4);self.assertNotIn('<form',html)
+  html=view.listing([r],1,general=True);self.assertIn('&lt;BY-V2&gt;',html);self.assertNotIn('<BY-V2>',html);self.assertEqual(html.count('scope="col"'),4);self.assertNotIn('method="post"',html);self.assertIn('method="get"',html)
 if __name__=='__main__':unittest.main()

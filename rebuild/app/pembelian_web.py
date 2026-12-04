@@ -1,4 +1,6 @@
 """Received-and-invoiced purchases through the same authenticated staff entry points."""
+from .list_paging import size as list_size,offset as list_offset,page as list_page,history_sql,history_controls,window as list_window
+from .list_paging import sql as list_sql,controls as list_controls
 from uuid import UUID,uuid4
 from decimal import Decimal
 import psycopg
@@ -140,15 +142,15 @@ def listing(request:Request,page:int=1):
         with web._principal(active,read_snapshot=True) as conn:
             if not available(conn):return waiting()
             paid=payments.PAID_SQL if payment_gate.installed(conn) else '0::numeric'
-            records=conn.execute("""SELECT h.id,h.nomor,h.versi,h.tanggal,h.nomor_faktur,h.snapshot->'pemasok'->>'nama',h.snapshot->'gudang'->>'nama',h.total,
+            records=conn.execute(list_sql("""SELECT h.id,h.nomor,h.versi,h.tanggal,h.nomor_faktur,h.snapshot->'pemasok'->>'nama',h.snapshot->'gudang'->>'nama',h.total,
              CASE WHEN EXISTS(SELECT FROM lajur.koreksi_pembelian_barang_stok k WHERE(k.perusahaan_id,k.asal_id)=(h.perusahaan_id,h.id)) THEN 'Dikoreksi'
              WHEN EXISTS(SELECT FROM lajur.pembelian_barang_stok z WHERE(z.perusahaan_id,z.asal_id)=(h.perusahaan_id,h.id)) THEN 'Dihapus'
              WHEN pay.paid=h.total THEN 'Lunas' WHEN pay.paid>0 THEN 'Dibayar sebagian' ELSE 'Belum dibayar' END,pay.paid
              FROM lajur.pembelian_barang_stok h CROSS JOIN LATERAL(SELECT """+paid+""" AS paid)pay WHERE h.jenis='masuk'
-             ORDER BY h.tanggal DESC,h.ordinal DESC LIMIT 51 OFFSET %s""",((page-1)*50,)).fetchall()
-        rows=''.join('<tr><td><a href="'+BASE+'/'+str(i)+'">'+text(n)+' · v'+str(v)+'</a><small>'+tanggal_tampil(d)+'</small></td><td>'+text(supplier)+'<small>'+text(vendor)+'</small></td><td>'+text(wh)+'</td><td>'+domain.money(total)+'<small>'+status+'</small>'+('<small>Sisa '+domain.money(total-paid)+'</small>' if status not in ('Dikoreksi','Dihapus') else '')+'</td></tr>' for i,n,v,d,vendor,supplier,wh,total,status,paid in records[:50])
+             ORDER BY h.tanggal DESC,h.ordinal DESC LIMIT 51 OFFSET %s"""),(list_offset(page),)).fetchall()
+        rows=''.join('<tr><td><a href="'+BASE+'/'+str(i)+'">'+text(n)+' · v'+str(v)+'</a><small>'+tanggal_tampil(d)+'</small></td><td>'+text(supplier)+'<small>'+text(vendor)+'</small></td><td>'+text(wh)+'</td><td>'+domain.money(total)+'<small>'+status+'</small>'+('<small>Sisa '+domain.money(total-paid)+'</small>' if status not in ('Dikoreksi','Dihapus') else '')+'</td></tr>' for i,n,v,d,vendor,supplier,wh,total,status,paid in records[:list_size()])
         if not rows:rows='<tr><td colspan="4">Belum ada pembelian. Siapkan pemasok, gudang dan Barang Persediaan, lalu Tambah Pembelian.</td></tr>'
-        return '<div class="inventory purchase-report"><section class="panel"><p>'+NOTICE+'</p>'+table('Tagihan Pembelian',('Dokumen / tanggal','Pemasok / faktur','Gudang','Nilai / status'),rows)+navigate(BASE,page,len(records)>50,{})+'</section></div>'
+        return '<div class="inventory purchase-report"><section class="panel"><p>'+NOTICE+'</p>'+table('Tagihan Pembelian',('Dokumen / tanggal','Pemasok / faktur','Gudang','Nilai / status'),rows)+navigate(BASE,page,len(records)>list_size(),{})+'</section></div>'
     return web._stream_page('Tagihan Pembelian',active,request,load,scaffold,fixed=fixed)
 
 
@@ -317,11 +319,11 @@ def payable(request:Request,tanggal:str='',page:int=1):
             if not available(conn):return waiting()
             result=utang_pemasok.report(conn,cutoff,page)
         rows=''
-        for module,i,item,supplier,name,d,due,n,amount,paid,balance,account in result['rows'][:50]:
+        for module,i,item,supplier,name,d,due,n,amount,paid,balance,account in result['rows'][:list_size()]:
             label='Pembelian Barang' if module=='pembelian' else 'Biaya multibaris' if module=='biaya' else 'Biaya terutang lama'
             rows+='<tr><td><a href="'+utang_pemasok.source_url(module,i)+'">'+text(n)+(' · item '+str(item) if item else '')+'</a><small>'+label+' · '+tanggal_tampil(d)+'</small></td><td>'+text(name)+'</td><td>'+(tanggal_tampil(due) if due else 'Belum ditentukan')+'</td><td>'+domain.money(balance)+'<small>'+text(account)+'</small></td></tr>'
         if not rows:rows='<tr><td colspan="4">Tidak ada utang terbuka sampai tanggal ini.</td></tr>'
-        controls=''.join('<tr><td>'+text(code)+' · '+text(name)+'</td><td>'+domain.money(gl)+'</td><td>'+domain.money(sub)+'</td><td>'+domain.money(diff)+(' · Perlu diperiksa' if diff else ' · Sesuai')+'</td></tr>' for code,name,gl,sub,diff in result['control'])
-        suppliers=''.join('<tr><td>'+text(name)+'</td><td>'+domain.money(balance)+'</td></tr>' for _,name,balance in result['suppliers'])
-        return '<div class="inventory purchase-report"><section class="panel"><h2>Utang sampai '+tanggal_tampil(cutoff)+'</h2><p>Total seluruh sumber: '+domain.money(result['total'])+'; lewat jatuh tempo '+domain.money(result['overdue'])+'; jatuh tempo belum ditentukan '+domain.money(result['undetermined'])+'.</p><p>Mencakup Biaya lama, Biaya multibaris dan Pembelian Barang. Total dihitung dari seluruh dokumen sebelum pembagian halaman.</p>'+table('Utang terbuka',('Dokumen','Pemasok','Jatuh tempo','Sisa / akun'),rows)+navigate('/pembelian/utang',page,len(result['rows'])>50,dict(tanggal=tanggal_tampil(cutoff)))+table('Saldo per pemasok',('Pemasok','Sisa'),suppliers)+table('Kontrol akun seluruh perusahaan',('Akun','GL','Pembantu','GL − pembantu'),controls)+'<p>Kontrol mencakup seluruh GL pada akun utang yang dikenal. Jurnal manual dan perbedaan tetap ditampilkan, tidak disesuaikan otomatis. Pembayaran sebagian/lunas dicatat dari detail tagihan ketika alurnya aktif; pembelian belum mendukung uang muka atau kelebihan bayar.</p></section></div>'
+        controls=''.join('<tr><td>'+text(code)+' · '+text(name)+'</td><td>'+domain.money(gl)+'</td><td>'+domain.money(sub)+'</td><td>'+domain.money(diff)+(' · Perlu diperiksa' if diff else ' · Sesuai')+'</td></tr>' for code,name,gl,sub,diff in list_window(result['control'],'kontrol_page')[:list_size()])
+        suppliers=''.join('<tr><td>'+text(name)+'</td><td>'+domain.money(balance)+'</td></tr>' for _,name,balance in list_window(result['suppliers'],'pemasok_page')[:list_size()])
+        return '<div class="inventory purchase-report"><section class="panel"><h2>Utang sampai '+tanggal_tampil(cutoff)+'</h2><p>Total seluruh sumber: '+domain.money(result['total'])+'; lewat jatuh tempo '+domain.money(result['overdue'])+'; jatuh tempo belum ditentukan '+domain.money(result['undetermined'])+'.</p><p>Mencakup Biaya lama, Biaya multibaris dan Pembelian Barang. Total dihitung dari seluruh dokumen sebelum pembagian halaman.</p>'+table('Utang terbuka',('Dokumen','Pemasok','Jatuh tempo','Sisa / akun'),rows)+navigate('/pembelian/utang',page,len(result['rows'])>list_size(),dict(tanggal=tanggal_tampil(cutoff)))+table('Saldo per pemasok',('Pemasok','Sisa'),suppliers)+history_controls(list_window(result['suppliers'],'pemasok_page'),'pemasok_page','Pemasok per halaman')+table('Kontrol akun seluruh perusahaan',('Akun','GL','Pembantu','GL − pembantu'),controls)+history_controls(list_window(result['control'],'kontrol_page'),'kontrol_page','Akun kontrol per halaman')+'<p>Kontrol mencakup seluruh GL pada akun utang yang dikenal. Jurnal manual dan perbedaan tetap ditampilkan, tidak disesuaikan otomatis. Pembayaran sebagian/lunas dicatat dari detail tagihan ketika alurnya aktif; pembelian belum mendukung uang muka atau kelebihan bayar.</p></section></div>'
     return web._stream_page('Utang Pemasok',active,request,load,'<section class="panel">'+table('Utang terbuka',('Dokumen','Pemasok','Jatuh tempo','Sisa / akun'),'')+'</section>',fixed=header('utang')+filters())

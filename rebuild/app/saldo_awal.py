@@ -1,4 +1,6 @@
 """Exact opening inputs and stock readers. No cost formula or inferred valuation."""
+from .list_paging import size as list_size,offset as list_offset,page as list_page,history_sql,history_controls,window as list_window
+from .list_paging import sql as list_sql,controls as list_controls
 from datetime import date,datetime
 from decimal import Decimal
 from uuid import UUID
@@ -182,18 +184,18 @@ def card(conn,cutoff,warehouse=None,product=None,page=1):
     from . import pembelian_gate
     purchases=pembelian_gate.installed(conn)
     if purchases:link="CASE WHEN modul_fisik='pembelian' THEN dokumen_id WHEN kelas_urutan=1 THEN akar_id ELSE dokumen_id END"
-    summary=conn.execute('''SELECT e.gudang_id,g.kode,g.nama,e.produk_id,p.sku,p.nama,p.dasar,sum(e.perubahan_jumlah),sum(e.perubahan_nilai)
+    summary=conn.execute(history_sql('''SELECT e.gudang_id,g.kode,g.nama,e.produk_id,p.sku,p.nama,p.dasar,sum(e.perubahan_jumlah),sum(e.perubahan_nilai)
       FROM lajur.peristiwa_stok e JOIN lajur.gudang g ON(g.perusahaan_id,g.id)=(e.perusahaan_id,e.gudang_id)
       JOIN lajur.produk p ON(p.perusahaan_id,p.id)=(e.perusahaan_id,e.produk_id)
       WHERE e.tanggal<=%s AND(%s::uuid IS NULL OR e.gudang_id=%s) AND(%s::uuid IS NULL OR e.produk_id=%s)
       GROUP BY e.gudang_id,g.kode,g.nama,e.produk_id,p.sku,p.nama,p.dasar ORDER BY lower(g.nama),lower(p.nama),e.gudang_id,e.produk_id
-      LIMIT 201''',(cutoff,warehouse,warehouse,product,product)).fetchall()
-    events=conn.execute(f'''WITH e AS(SELECT *,sum(perubahan_jumlah) OVER(PARTITION BY gudang_id,produk_id ORDER BY {order} ROWS UNBOUNDED PRECEDING) saldo_jumlah,
+      LIMIT 201''','saldo_page'),(cutoff,warehouse,warehouse,product,product,list_offset(list_page('saldo_page')))).fetchall()
+    events=conn.execute(list_sql(f'''WITH e AS(SELECT *,sum(perubahan_jumlah) OVER(PARTITION BY gudang_id,produk_id ORDER BY {order} ROWS UNBOUNDED PRECEDING) saldo_jumlah,
       sum(perubahan_nilai) OVER(PARTITION BY gudang_id,produk_id ORDER BY {order} ROWS UNBOUNDED PRECEDING) saldo_nilai
       FROM lajur.peristiwa_stok WHERE tanggal<=%s AND(%s::uuid IS NULL OR gudang_id=%s) AND(%s::uuid IS NULL OR produk_id=%s))
       SELECT tanggal,nomor,versi,jenis,{link},jurnal_id,perubahan_jumlah,perubahan_nilai,saldo_jumlah,saldo_nilai,snapshot,gudang_snapshot
-      FROM e ORDER BY {listing} LIMIT 51 OFFSET %s''',
-      (cutoff,warehouse,warehouse,product,product,(page-1)*50)).fetchall()
+      FROM e ORDER BY {listing} LIMIT 51 OFFSET %s'''),
+      (cutoff,warehouse,warehouse,product,product,list_offset(page))).fetchall()
     mismatch=conn.execute('''WITH s AS(SELECT jurnal_id,akun_persediaan akun,sum(perubahan_nilai) nilai FROM lajur.peristiwa_stok WHERE tanggal<=%s AND jenis IN('awal','balik','ganti') GROUP BY jurnal_id,akun_persediaan),
       g AS(SELECT b.jurnal_id,b.akun,sum(b.debit::numeric-b.kredit::numeric) nilai FROM lajur.baris_jurnal b GROUP BY b.jurnal_id,b.akun)
       SELECT count(*) FROM s LEFT JOIN g ON(g.jurnal_id,g.akun)=(s.jurnal_id,s.akun) WHERE s.nilai IS DISTINCT FROM g.nilai''',(cutoff,)).fetchone()[0]

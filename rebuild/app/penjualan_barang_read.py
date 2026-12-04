@@ -4,6 +4,7 @@ No write or materialized balance. Caller owns a single read-only RR snapshot.
 Historical account spine includes every posted invoice, even corrected/deleted
 service versions. GL includes manual entries on these accounts, not just invoices.
 """
+from .list_paging import size as list_size,offset as list_offset,sql as list_sql,controls as list_controls
 from datetime import date
 from . import faktur_jasa,faktur_koreksi_gate,penerimaan_koreksi_gate
 
@@ -24,8 +25,8 @@ def cte(conn):
 def laporan(conn,cutoff,page=1):
     if type(cutoff) is not date or type(page) is not int or not 1<=page<=100000:raise ValueError('Tanggal atau halaman piutang tidak valid.')
     base=cte(conn)
-    docs=conn.execute(base+""" SELECT jenis,id,nomor,pelanggan_id,nama_pelanggan,tanggal,jatuh_tempo,akun_piutang,total,diterima,saldo,umur
-      FROM posisi_semua WHERE saldo>0 ORDER BY jatuh_tempo,nomor,jenis,id LIMIT 101 OFFSET %s""",(cutoff,(page-1)*100)).fetchall()
+    docs=conn.execute(list_sql(base+""" SELECT jenis,id,nomor,pelanggan_id,nama_pelanggan,tanggal,jatuh_tempo,akun_piutang,total,diterima,saldo,umur
+      FROM posisi_semua WHERE saldo>0 ORDER BY jatuh_tempo,nomor,jenis,id LIMIT 101 OFFSET %s"""),(cutoff,list_offset(page))).fetchall()
     aging=conn.execute(base+""" SELECT coalesce(sum(saldo)FILTER(WHERE umur<=0),0),coalesce(sum(saldo)FILTER(WHERE umur BETWEEN 1 AND 30),0),
       coalesce(sum(saldo)FILTER(WHERE umur BETWEEN 31 AND 60),0),coalesce(sum(saldo)FILTER(WHERE umur BETWEEN 61 AND 90),0),
       coalesce(sum(saldo)FILTER(WHERE umur>90),0) FROM posisi_semua WHERE saldo>0""",(cutoff,)).fetchone()

@@ -1,4 +1,6 @@
 """Draf, pengakuan beban, pelunasan dan laporan utang per perusahaan aktif."""
+from .list_paging import size as list_size,offset as list_offset,page as list_page,history_sql,history_controls,window as list_window
+from .list_paging import sql as list_sql,controls as list_controls
 from .tampilan_tanggal import tanggal_tampil
 from urllib.parse import parse_qsl
 from uuid import UUID, uuid4
@@ -142,7 +144,7 @@ def fixed(back=False):
 
 def listing(rows, q, page, path=BASE):
     entries = []
-    for row in (rows or [])[:utang.PAGE_SIZE]:
+    for row in (rows or [])[:list_size()]:
         entries.append(f'<tr><td><a href="{BASE}/{text(row["id"])}">{text(row["keterangan"])}</a></td>'
                        f'<td>{text(row["nama_pemasok"])}</td><td>{text(tanggal_tampil(row["tanggal"]))}</td>'
                        f'<td>{text(tanggal_tampil(row["jatuh_tempo"]))}</td>' + money_cell(row['jumlah']) + money_cell(row['sisa'])
@@ -150,7 +152,7 @@ def listing(rows, q, page, path=BASE):
     if rows == []:
         entries.append(empty_row(7, 'Tidak ada dokumen yang cocok.' if q or page > 1 else 'Belum ada biaya terutang.'))
     return wrap('<section class="panel ap-documents">' + table('Daftar biaya terutang', LIST_HEADERS, ''.join(entries))
-                + navigate(path, page, bool(rows and len(rows) > utang.PAGE_SIZE), {'q': q}) + '</section>')
+                + navigate(path, page, bool(rows and len(rows) > list_size()), {'q': q}) + '</section>')
 
 
 def check_page(page):
@@ -301,11 +303,11 @@ def detail_content(session, csrf, ident, record=None, choices=None):
     sections.append('</section>')
     history = ''.join(f'<tr><td>{text(tanggal_tampil(p["tanggal"]))}</td><td>{text(p["akun_kas"])}</td>' + money_cell(p['jumlah'])
                       + f'<td><a href="/jurnal/{text(p["jurnal_id"])}">Lihat jurnal pembayaran</a></td></tr>'
-                      for p in row.get('pembayaran', ()))
+                      for p in list_window(row.get('pembayaran',()),'bayar_page')[:list_size()])
     if record and not history:
         history = empty_row(4, 'Belum ada pembayaran.')
     sections.append('<section class="panel">' + table('Riwayat pembayaran', ('Tanggal', 'Kas / bank', 'Jumlah', 'Jurnal'),
-                                                      history) + '</section>')
+                                                      history) + history_controls(list_window(row.get('pembayaran',()),'bayar_page'),'bayar_page','Pembayaran per halaman')+'</section>')
     draft = row.get('status') == 'draf'
     if draft or not record:
         edit = f'<p><a href="{BASE}/{ident}/ubah">Ubah draf</a></p>' if draft else ''
@@ -332,11 +334,11 @@ def report_content(result, value, page):
                    f'<td>{text(d["nama_pemasok"])}</td>'
                    f'<td>{text(tanggal_tampil(d["tanggal"]))}</td><td>{text(tanggal_tampil(d["jatuh_tempo"]))}</td>' + money_cell(d['jumlah'])
                    + money_cell(d['dibayar']) + money_cell(d['sisa'])
-                   + f'<td>{text(utang.AGE_LABELS[d["kategori"]])}</td></tr>' for d in docrows[:utang.PAGE_SIZE])
+                   + f'<td>{text(utang.AGE_LABELS[d["kategori"]])}</td></tr>' for d in docrows[:list_size()])
     suppliers = ''.join('<tr><td>' + text(r['nama_pemasok']) + '</td>' + money_cell(r['sisa']) + '</tr>'
-                        for r in data.get('pemasok', ()))
+                        for r in list_window(data.get('pemasok',()),'pemasok_page')[:list_size()])
     controls = ''.join(f'<tr><td>{text(r["akun_utang"])} · {text(r["nama"])}</td>' + money_cell(r['buku_besar'])
-                       + money_cell(r['pembantu']) + money_cell(r['selisih']) + '</tr>' for r in data.get('kontrol', ()))
+                       + money_cell(r['pembantu']) + money_cell(r['selisih']) + '</tr>' for r in list_window(data.get('kontrol',()),'kontrol_page')[:list_size()])
     ages = ''.join(f'<tr><td>{text(label)}</td>{money_cell(data["umur"].get(group, 0))}</tr>'
                    for group, label in utang.AGE_LABELS.items()) if result is not None else ''
     def section(label, cols, rows, message, variant=''):
@@ -347,12 +349,12 @@ def report_content(result, value, page):
     scope='<p class="hint">Laporan ini hanya mencakup Biaya terutang lama, belum termasuk Biaya multibaris dan Pembelian Barang.</p>'
     if inventory_enabled():scope+='<p><a href="/pembelian/utang">Buka Utang Pemasok gabungan seluruh sumber</a></p>'
     return wrap(scope+overview + section('Umur utang', ('Kelompok jatuh tempo', 'Sisa utang'), ages, 'Belum ada saldo.', 'ap-summary')
-                + section('Saldo per pemasok', ('Pemasok', 'Sisa utang'), suppliers, 'Tidak ada saldo pemasok.', 'ap-summary')
+                + section('Saldo per pemasok', ('Pemasok', 'Sisa utang'), suppliers, 'Tidak ada saldo pemasok.', 'ap-summary')+history_controls(list_window(data.get('pemasok',()),'pemasok_page'),'pemasok_page','Pemasok per halaman')
                 + section('Saldo per dokumen', ('Dokumen', 'Pemasok', 'Tanggal biaya', 'Jatuh tempo', 'Nilai', 'Dibayar', 'Sisa utang', 'Umur utang'),
                           docs, 'Tidak ada dokumen bersaldo pada halaman ini.', 'ap-documents')
-                + navigate(BASE + '/laporan', page, len(docrows) > utang.PAGE_SIZE, {'per': value})
+                + navigate(BASE + '/laporan', page, len(docrows) > list_size(), {'per': value})
                 + section('Rekonsiliasi akun utang', ('Akun kontrol', 'Buku besar', 'Buku pembantu', 'Selisih'),
-                          controls, 'Belum ada akun kontrol.')
+                          controls, 'Belum ada akun kontrol.')+history_controls(list_window(data.get('kontrol',()),'kontrol_page'),'kontrol_page','Akun kontrol per halaman')
                 + '<p class="hint">Selisih adalah saldo kredit bersih buku besar dikurangi saldo buku pembantu. '
                   'Jurnal manual pada akun kontrol dapat menimbulkan selisih.</p>')
 

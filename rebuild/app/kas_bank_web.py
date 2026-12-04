@@ -1,4 +1,5 @@
 """Ruang kerja kas dan bank; posting tetap melalui detail draf jurnal."""
+from .list_paging import size as list_size,offset as list_offset,page as list_page,controls as list_controls,window as list_window,history_controls
 from .tampilan_tanggal import tanggal_tampil
 from html import escape
 from uuid import UUID, uuid4
@@ -33,17 +34,17 @@ def _ringkasan(saldo=None, mutasi=None):
     if saldo is not None:
         balances = ''.join(
             f'<tr><td>{escape(kode)}</td><td>{escape(nama)}{"" if aktif else " (nonaktif)"}</td>'
-            f'<td>{kas_bank.rupiah(nilai)}</td></tr>' for kode, nama, aktif, nilai in saldo
+            f'<td>{kas_bank.rupiah(nilai)}</td></tr>' for kode, nama, aktif, nilai in saldo[:list_size()]
         ) or _kosong(3, 'Belum ada rekening pada kelompok Kas dan Bank (1100).')
         movements = ''.join(
             f'<tr><td>{tanggal_tampil(tanggal)}</td><td><a href="/jurnal/{ident}">{escape(teks)}</a></td>'
             f'<td>{escape(kode)}</td><td>{kas_bank.rupiah(debit)}</td><td>{kas_bank.rupiah(kredit)}</td></tr>'
-            for ident, tanggal, teks, kode, debit, kredit in mutasi
+            for ident, tanggal, teks, kode, debit, kredit in mutasi[:list_size()]
         ) or _kosong(5, 'Belum ada mutasi yang diposting.')
     return ('<p class="subtitle">Saldo buku mengikuti susunan kelompok akun 1100 saat ini. '
             'Mutasi berasal dari jurnal yang sudah diposting.</p>'
-            + _tabel('Saldo kas dan bank', ('Kode', 'Rekening', 'Saldo buku'), balances)
-            + _tabel('100 mutasi terakhir', ('Tanggal', 'Jurnal', 'Kode akun', 'Masuk', 'Keluar'), movements))
+            + _tabel('Saldo kas dan bank', ('Kode', 'Rekening', 'Saldo buku'), balances)+(history_controls(saldo,'saldo_page','Rekening per halaman') if saldo is not None else '')
+            + _tabel('Mutasi kas dan bank', ('Tanggal', 'Jurnal', 'Kode akun', 'Masuk', 'Keluar'), movements)+(list_controls('/kas-bank',list_page(),len(mutasi)>list_size(),count=len(mutasi),label='Mutasi per halaman') if mutasi is not None else ''))
 
 
 @router.get('/kas-bank')
@@ -52,13 +53,13 @@ def kas_bank_page(request: Request):
 
     def load():
         with web._principal(session, read_snapshot=True) as connection:
-            saldo = connection.execute(kas_bank.SALDO).fetchall()
+            saldo = connection.execute(kas_bank.SALDO+' LIMIT '+str(list_size()+1)+' OFFSET '+str(list_offset(list_page('saldo_page')))).fetchall()
             from . import dokumen_biaya_hapus_gate as removal
             query=kas_bank.MUTASI
             if removal.installed(connection):
                 if not removal.ready(connection):raise RuntimeError('Metadata Hapus biaya tidak lengkap.')
                 query=query.replace('ORDER BY j.tanggal','WHERE NOT EXISTS(SELECT FROM lajur.jurnal_biaya_dihapus h WHERE (h.perusahaan_id,h.jurnal_id)=(j.perusahaan_id,j.id)) ORDER BY j.tanggal')
-            mutasi = connection.execute(query).fetchall()
+            mutasi = connection.execute(query.replace('LIMIT 100','LIMIT '+str(list_size()+1)+' OFFSET '+str(list_offset(list_page())))).fetchall()
         return _ringkasan(saldo, mutasi)
 
     return web._stream_page('Kas & Bank', session, request, load, _ringkasan())

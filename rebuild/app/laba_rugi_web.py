@@ -1,4 +1,5 @@
 """Read-only canonical report using the released shell/principal guards."""
+from .list_paging import size as list_size,window as list_window,history_controls,page as list_page
 from datetime import datetime
 from html import escape
 from uuid import UUID
@@ -56,19 +57,23 @@ def result(selected,report=None):
         if not rows:body+='<p class="empty">Tidak ada mutasi '+category+' pada rentang ini.</p>'
         else:
             body+='<div class="table-wrap" role="region" tabindex="0" aria-label="Rincian '+category+'"><table class="lr-table"><caption>'+escape(label)+' · Nilai dalam rupiah (Rp).</caption><thead><tr><th scope="col">Akun</th><th scope="col" class="lr-money">Jumlah</th></tr></thead><tbody>'
-            for row in rows:
+            for row in list_window(rows,category+"_page")[:list_size()]:
                 name=escape(row.name)+(' <span class="lr-note">(nonaktif)</span>' if not row.active else '')
                 body+='<tr><th scope="row" class="lr-account">'+name+'<span class="lr-code">'+escape(row.code)+'</span></th><td class="lr-money">'+rupiah(row.amount)+'</td></tr>'
             body+='</tbody><tfoot><tr><th scope="row">Total '+category+'</th><td class="lr-money">'+rupiah(total)+'</td></tr></tfoot></table></div>'
-        body+='</section>'
+        body+=history_controls(list_window(rows,category+'_page'),category+'_page',title+' per halaman')+'</section>'
     return body+'<p class="lr-note">Akun induk menampilkan aktivitas langsungnya, bukan subtotal anak. Akun nonaktif dan akun neto nol tetap disertakan bila memiliki mutasi. Semua pembalik mengikuti tanggal jurnalnya.</p>'
 
 @router.get(BASE)
 def profit_loss(request:Request):
     if not web._posting_enabled():raise HTTPException(404,'Tidak tersedia.')
     session=web._session(request);params=request.query_params;raw=dict(params);errors={}
-    if any(key not in {'awal','akhir','company'} or len(params.getlist(key))!=1 for key in params):errors['form']='Filter tidak sah. Periksa tanggal dan tampilkan kembali.'
+    if any(key not in {'awal','akhir','company','per_page','pendapatan_page','beban_page'} or len(params.getlist(key))!=1 for key in params):errors['form']='Filter tidak sah. Periksa tanggal dan tampilkan kembali.'
     company=raw.pop('company',None)
+    for key in ('per_page','pendapatan_page','beban_page'):
+        raw.pop(key,None)
+    try:list_page('pendapatan_page');list_page('beban_page')
+    except ValueError:errors['form']='Halaman tidak valid.'
     if company is not None:
         try:
             if UUID(company)!=session[1]:raise ValueError
@@ -84,5 +89,5 @@ def profit_loss(request:Request):
     def load():
         with web._principal(session,read_snapshot=True) as connection:report=domain.read(connection,selected)
         return result(selected,report)
-    retry_query=urlencode(dict(awal=selected.start.isoformat(),akhir=selected.end.isoformat(),company=str(session[1])))
+    retry_query=urlencode(dict(awal=selected.start.isoformat(),akhir=selected.end.isoformat(),company=str(session[1]),per_page=list_size(),pendapatan_page=list_page('pendapatan_page'),beban_page=list_page('beban_page')))
     return web._stream_page('Laba Rugi',session,request,load,result(selected),fixed=fixed,retry_query=retry_query)

@@ -1,4 +1,6 @@
 """Standalone manufacturing masters: one explicit save; no inventory event."""
+from .list_paging import history_sql,page as list_page,history_controls
+from .list_paging import size as list_size,offset as list_offset,sql as list_sql,controls as list_controls
 from uuid import UUID,uuid4
 import psycopg
 from fastapi import APIRouter,Depends,HTTPException,Request
@@ -67,10 +69,10 @@ def editor(conn,active,csrf,ident,rev,values,*,loading=False,error=''):
 
 def listing(q,status,page,records=None):
     rows=''
-    for ident,sku,name,active,revision,unit in (records or [])[:40]:
+    for ident,sku,name,active,revision,unit in (records or [])[:list_size()]:
         rows+='<tr><td><a href="/manufaktur/'+str(ident)+'">'+text(name)+'</a><small>'+text(sku)+'</small></td><td>'+text(unit)+'</td><td>Versi '+str(revision)+'</td><td>'+('Aktif' if active else 'Diarsipkan')+'</td></tr>'
     if records==[]:rows='<tr><td colspan="4">Belum ada produk manufaktur yang cocok. Tambahkan produk beserta formulanya.</td></tr>'
-    return catalog.STYLES+'<div class="catalog"><section class="panel">'+catalog.table('Produk manufaktur',('Produk / SKU','Satuan hasil','Formula','Status'),rows)+catalog.navigate('/manufaktur',page,bool(records and len(records)>40),dict(q=q,status=status))+'</section></div>'
+    return catalog.STYLES+'<div class="catalog"><section class="panel">'+catalog.table('Produk manufaktur',('Produk / SKU','Satuan hasil','Formula','Status'),rows)+catalog.navigate('/manufaktur',page,bool(records and len(records)>list_size()),dict(q=q,status=status))+'</section></div>'
 
 
 @router.get('/manufaktur')
@@ -83,10 +85,10 @@ def index(request:Request,q:str='',status:str='aktif',page:int=1):
         +catalog.select('status','Status',catalog.STATUS,status)+'</div><p><button>Terapkan filter</button></p></form></section></div>')
     def load():
         with web._principal(active,read_snapshot=True) as conn:
-            rows=conn.execute("""SELECT p.id,p.sku,p.nama,p.aktif,m.revisi,m.snapshot->'hasil_utama'->>'satuan'
+            rows=conn.execute(list_sql("""SELECT p.id,p.sku,p.nama,p.aktif,m.revisi,m.snapshot->'hasil_utama'->>'satuan'
                 FROM lajur.produk_manufaktur m JOIN lajur.produk p ON(p.perusahaan_id,p.id)=(m.perusahaan_id,m.produk_id)
                 WHERE(%s='semua' OR p.aktif=%s) AND(strpos(lower(p.nama),lower(%s))>0 OR strpos(lower(p.sku),lower(%s))>0)
-                ORDER BY lower(p.nama),p.id LIMIT 41 OFFSET %s""",(status,status=='aktif',q,q,(page-1)*40)).fetchall()
+                ORDER BY lower(p.nama),p.id LIMIT 41 OFFSET %s"""),(status,status=='aktif',q,q,list_offset(page))).fetchall()
         return listing(q,status,page,rows)
     return web._stream_page('Manufaktur',active,request,load,listing(q,status,page),fixed=fixed)
 
@@ -126,8 +128,8 @@ def receipt(request:Request,key:UUID):
 
 
 def history(conn,ident):
-    records=conn.execute('SELECT revisi,waktu FROM lajur.audit_produk_manufaktur WHERE produk_id=%s ORDER BY revisi DESC LIMIT 40',(ident,)).fetchall()
-    return '<section class="panel"><h2>Riwayat formula</h2><p>Versi terdahulu tetap tercatat. Produk komponen yang berformula ditautkan ke versinya saat disimpan.</p><ul>'+''.join('<li><a href="/manufaktur/'+str(ident)+'/versi/'+str(rev)+'">Versi '+str(rev)+'</a> · '+text(waktu_tampil(at))+'</li>' for rev,at in records)+'</ul></section>'
+    records=conn.execute(history_sql('SELECT revisi,waktu FROM lajur.audit_produk_manufaktur WHERE produk_id=%s ORDER BY revisi DESC LIMIT 40','versi_page'),(ident,list_offset(list_page('versi_page')))).fetchall()
+    return '<section class="panel"><h2>Riwayat formula</h2><p>Versi terdahulu tetap tercatat. Produk komponen yang berformula ditautkan ke versinya saat disimpan.</p><ul>'+''.join('<li><a href="/manufaktur/'+str(ident)+'/versi/'+str(rev)+'">Versi '+str(rev)+'</a> · '+text(waktu_tampil(at))+'</li>' for rev,at in records[:list_size()])+'</ul>'+history_controls(records,'versi_page','Versi formula per halaman')+'</section>'
 
 
 @router.get('/manufaktur/{ident}')

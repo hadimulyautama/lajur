@@ -1,4 +1,5 @@
 """STANDARD conversion routes. Include this router BEFORE manufaktur_web.router."""
+from .list_paging import size as list_size,offset as list_offset,sql as list_sql,controls as list_controls
 from uuid import UUID,uuid4
 import psycopg
 from fastapi import APIRouter,Depends,HTTPException,Query,Request
@@ -79,17 +80,17 @@ def listing(request:Request,page:int=1,status:str='tercatat'):
             if not available(conn):return waiting()
             lifecycle=konversi_koreksi_gate.installed(conn)
             if lifecycle:
-                rows=conn.execute("""SELECT h.id,h.nomor,h.tanggal,h.snapshot,CASE WHEN k.jenis='ubah' THEN 'Dikoreksi' WHEN k.jenis='hapus' THEN 'Dihapus' ELSE 'Tercatat' END
+                rows=conn.execute(list_sql("""SELECT h.id,h.nomor,h.tanggal,h.snapshot,CASE WHEN k.jenis='ubah' THEN 'Dikoreksi' WHEN k.jenis='hapus' THEN 'Dihapus' ELSE 'Tercatat' END
                     FROM lajur.konversi_produk h LEFT JOIN lajur.koreksi_konversi_produk k ON(k.perusahaan_id,k.asal_id)=(h.perusahaan_id,h.id)
                     WHERE(%s='semua' OR %s=CASE WHEN k.jenis='ubah' THEN 'dikoreksi' WHEN k.jenis='hapus' THEN 'dihapus' ELSE 'tercatat' END)
-                    ORDER BY h.tanggal DESC,h.waktu DESC,h.id LIMIT 51 OFFSET %s""",(status,status,(page-1)*50)).fetchall()
+                    ORDER BY h.tanggal DESC,h.waktu DESC,h.id LIMIT 51 OFFSET %s"""),(status,status,list_offset(page))).fetchall()
             else:
-                rows=[(*r,'Tercatat') for r in conn.execute("SELECT id,nomor,tanggal,snapshot FROM lajur.konversi_produk WHERE %s IN('semua','tercatat') ORDER BY tanggal DESC,waktu DESC,id LIMIT 51 OFFSET %s",(status,(page-1)*50)).fetchall()]
+                rows=[(*r,'Tercatat') for r in conn.execute(list_sql("SELECT id,nomor,tanggal,snapshot FROM lajur.konversi_produk WHERE %s IN('semua','tercatat') ORDER BY tanggal DESC,waktu DESC,id LIMIT 51 OFFSET %s"),(status,list_offset(page))).fetchall()]
             policy=current_policy(conn)
-        records=''.join('<tr><td><a href="'+BASE+'/'+str(i)+'">'+text(n)+'</a><small>'+text(tanggal_tampil(d))+'</small></td><td>'+text(s['formula']['sku'])+' · '+text(s['formula']['nama'])+'<small>Formula v'+text(s['formula']['revisi'])+'</small></td><td>'+text(s['gudang']['kode'])+' · '+text(s['gudang']['nama'])+'<small>'+text(s['metode'])+'</small></td><td>'+domain.money(s['total_hasil'])+'</td><td>'+text(state)+'</td></tr>' for i,n,d,s,state in rows[:50])
+        records=''.join('<tr><td><a href="'+BASE+'/'+str(i)+'">'+text(n)+'</a><small>'+text(tanggal_tampil(d))+'</small></td><td>'+text(s['formula']['sku'])+' · '+text(s['formula']['nama'])+'<small>Formula v'+text(s['formula']['revisi'])+'</small></td><td>'+text(s['gudang']['kode'])+' · '+text(s['gudang']['nama'])+'<small>'+text(s['metode'])+'</small></td><td>'+domain.money(s['total_hasil'])+'</td><td>'+text(state)+'</td></tr>' for i,n,d,s,state in rows[:list_size()])
         if not records:records='<tr><td colspan="5">Belum ada konversi dengan status ini.</td></tr>'
         notice='' if policy else '<p class="notice">Metode biaya belum dipilih. <a href="'+SETTINGS+'">Periksa dan aktifkan di Pengaturan Metode Biaya</a> sebelum mencatat konversi.</p>'
-        return '<div class="inventory stock-report"><section class="panel">'+notice+table('Riwayat Konversi Produk',columns,records)+navigate(BASE,page,len(rows)>50,dict(status=status))+'</section></div>'
+        return '<div class="inventory stock-report"><section class="panel">'+notice+table('Riwayat Konversi Produk',columns,records)+navigate(BASE,page,len(rows)>list_size(),dict(status=status))+'</section></div>'
     return web._stream_page('Konversi Produk',active,request,load,scaffold,fixed=fixed)
 
 
