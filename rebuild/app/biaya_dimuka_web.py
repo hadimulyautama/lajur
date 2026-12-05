@@ -171,8 +171,20 @@ def delete(request:Request,root:UUID):return open_form(request,root,'hapus')
 def preview(request:Request,root:UUID,kind:str,data=Depends(browser_form)):
     valid_kind(kind);active=session(request);values=parse(request,active,data)
     try:
-        with web._principal(active,read_snapshot=True)as c:available(c);result=preview_data(c,active,root,kind,values)
-    except domain.Invalid as exc:return checked_json(request,active,dict(error=str(exc)),422)
+        with web._principal(active,read_snapshot=True)as c:
+            available(c)
+            try:result=preview_data(c,active,root,kind,values)
+            except domain.Invalid as exc:
+                failure=dict(error=str(exc))
+                if kind=='ubah':
+                    before=domain.source(c,root)
+                    if before and str(before['versi'])==values['revisi'] and before['aksi']!='hapus':
+                        state=domain.status(c,root)
+                        if state['pernah_dicoba']:
+                            failure['locked_calendar']={name:before[name].isoformat()for name in('tanggal','mulai')}
+                            failure['locked_calendar']['jumlah_bulan']=str(before['jumlah_bulan'])
+                            failure['error']+=' Tanggal pembayaran, pengakuan pertama dan jumlah bulan mengikuti pencatatan asal; nilai, akun dan referensi tetap. Tekan Hitung dampak lagi.'
+                return checked_json(request,active,failure,422)
     except psycopg.Error:return checked_json(request,active,dict(error='Pratinjau belum dapat dihitung. Isian tetap; coba Hitung dampak lagi.'),503)
     return checked_json(request,active,result)
 @router.post(BASE+'/{root}/{kind}')

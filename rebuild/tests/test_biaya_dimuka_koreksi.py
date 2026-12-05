@@ -128,4 +128,28 @@ class PreviewAcceptance(unittest.TestCase):
   self.assertEqual(out.status_code,200);self.assertEqual(writer.call_count,0)
   form=out.body.split('</form>')[0];self.assertIn('name="fingerprint" value=""',form);self.assertNotIn('Pembayaran pengganti tercatat:',form)
   self.assertIn('31-01-2026',form);self.assertIn('Kalender dikembalikan',form);self.assertIn('value="10000000"',form)
+ def failed_json_preview(self,x):
+  from contextlib import nullcontext
+  from types import SimpleNamespace
+  v,active,root,before,events,state=x
+  with ExitStack()as st:
+   for obj,name,value in[(routes,'session',active),(routes,'parse',v),(routes.web,'_principal',nullcontext(object())),(routes,'available',None),(domain,'source',before),(domain,'status',state)]:st.enter_context(patch.object(obj,name,return_value=value))
+   st.enter_context(patch.object(routes,'preview_data',side_effect=domain.Invalid('Kalender terkunci.')))
+   st.enter_context(patch.object(routes,'checked_json',side_effect=lambda request,active,data,status=200:(status,data)))
+   writer=st.enter_context(patch.object(domain,'store',side_effect=AssertionError('JSON preview cannot write')))
+   out=routes.preview(SimpleNamespace(),root,'ubah',v)
+   self.assertEqual(writer.call_count,0)
+   return out
+ def test_json_calendar_race_returns_only_authoritative_calendar_preserving_form(self):
+  x=self.scenario(0);v=x[0];v.update(tanggal='02-01-2026',mulai='15-02-2026',jumlah_bulan='8',nilai='9000000',referensi='Tetap',rekening_bayar='BANK-BARU')
+  original=dict(v);status,result=self.failed_json_preview(x)
+  self.assertEqual(status,422);self.assertEqual(v,original)
+  self.assertEqual(result['locked_calendar'],dict(tanggal='2026-01-01',mulai='2026-01-31',jumlah_bulan='12'))
+  self.assertNotIn('fingerprint',result);self.assertIn('Hitung dampak lagi',result['error'])
+ def test_json_calendar_error_does_not_refresh_changed_version_or_unattempted(self):
+  for changed in('version','unattempted'):
+   x=self.scenario(0)
+   if changed=='version':x[3]['versi']=2
+   else:x[5]['pernah_dicoba']=False
+   status,result=self.failed_json_preview(x);self.assertEqual(status,422);self.assertNotIn('locked_calendar',result)
 if __name__=='__main__':unittest.main()
