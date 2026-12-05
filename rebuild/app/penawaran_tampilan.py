@@ -97,7 +97,7 @@ def editor(ident, values, opts=None, *, error='', error_field='', snap=None, loa
         skeleton+='</div><h2>Rincian produk</h2><div class="quote-item"><label>Produk<select aria-label="Produk"><option>Memuat pilihan…</option></select></label><div class="quote-fields"><label>Jumlah<input aria-label="Jumlah"></label><label>Harga per satuan (Rp)<input aria-label="Harga per satuan"></label></div></div><section class="quote-impact">'+impact()+'</section><div class="quote-actions"><button type="button" disabled>Simpan Penawaran</button></div></fieldset><div class="quote-actions"><a href="'+text(cancel)+'">Batal</a></div></section></div>'
         return STYLE+skeleton
     transport=''.join(hidden(k,values.get(k,'')) for k in ('csrf','company','permintaan','revisi','fingerprint'))+hidden('aksi','simpan')
-    alert='<div class="quote-alert" role="alert" tabindex="-1" id="quote-error">'+text(error)+'</div><script>document.getElementById("quote-error").focus()</script>' if error else ''
+    alert='<div class="quote-alert" role="alert" tabindex="-1" id="quote-error" data-quote-error-field="'+text(error_field)+'">'+text(error)+'</div><script>document.getElementById("quote-error").focus()</script>' if error else ''
     controls='<div class="quote-fields">'+picker('pelanggan','Pelanggan','pelanggan',opts.get('pelanggan'),raw.get('pelanggan',''))
     controls+=isian_tanggal.field('tanggal','Tanggal transaksi',raw.get('tanggal',''),prefix='quote',help_id='quote-date-help')
     controls+=field('jatuh_tempo','Jatuh tempo (opsional)',tanggal_tampil(raw.get('jatuh_tempo')) if raw.get('jatuh_tempo') else '', 'maxlength="10" pattern="[0-9]{2}-[0-9]{2}-[0-9]{4}" placeholder="DD-MM-YYYY" aria-describedby="quote-date-help"')

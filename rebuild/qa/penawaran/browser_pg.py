@@ -1,13 +1,14 @@
 """Real quote app/auth/SQL in Chromium on the isolated Linux fixture.
 
-Only transport is adapted: browser HTTPS requests enter the actual ASGI app;
+Only transport is adapted: strict local CONNECT TLS enters the actual ASGI app;
 the validated synthetic DNS/database alias maps to loopback PostgreSQL TLS.
 No session, principal, CSRF, catalogue gate, route or SQL writer is mocked.
 No lifespan/startup worker, hosted request, or external network is started.
 """
 from contextlib import ExitStack
-from email.utils import parsedate_to_datetime
-from http.cookies import SimpleCookie
+from collections import Counter
+from http.server import BaseHTTPRequestHandler,ThreadingHTTPServer
+import hashlib
 import importlib
 import importlib.metadata
 from functools import wraps
@@ -16,6 +17,10 @@ import os
 from pathlib import Path
 import re
 import secrets
+import socket
+import ssl
+import subprocess
+import tempfile
 import threading
 import time
 from unittest.mock import patch
@@ -29,6 +34,129 @@ BASE='/penjualan/penawaran'
 
 def need(ok,message):
  if not ok:raise AssertionError(message)
+
+def request_key(method,url):return method,hashlib.sha256(url.encode()).hexdigest()
+
+class StrictOriginProxy:
+ """Terminate only the synthetic CONNECT origin; never forward or resolve it."""
+ def __init__(self,client,report):
+  self.client,self.report=client,report;self.case={};self.lock=threading.Lock();self.active_lock=threading.Lock();self.sockets=set();self.handlers=set()
+ def __enter__(self):
+  self.private=tempfile.TemporaryDirectory(prefix='quote43-browser-tls-',dir=os.environ['RUNNER_TEMP'])
+  key=Path(self.private.name)/'server.key';cert=Path(self.private.name)/'server.crt'
+  subprocess.run(['openssl','req','-x509','-newkey','rsa:2048','-nodes','-days','1','-subj','/CN='+HOST,'-addext','subjectAltName=DNS:'+HOST,'-keyout',str(key),'-out',str(cert)],check=True,stdout=subprocess.DEVNULL,stderr=subprocess.DEVNULL,timeout=15)
+  os.chmod(key,0o600);os.chmod(cert,0o600)
+  tls=ssl.SSLContext(ssl.PROTOCOL_TLS_SERVER);tls.minimum_version=ssl.TLSVersion.TLSv1_2;tls.set_alpn_protocols(['http/1.1']);tls.load_cert_chain(str(cert),str(key));fixture=self
+  class Origin(BaseHTTPRequestHandler):
+   protocol_version='HTTP/1.1'
+   def __init__(self,request,address,server,*,case):
+    self.fixture_case=case;super().__init__(request,address,server)
+   def log_message(self,*args):pass
+   def do_GET(self):self.forward()
+   def do_POST(self):self.forward()
+   def forward(self):
+    case=dict(self.fixture_case);parsed=urlsplit(self.path)
+    allowed=parsed.path in('/login','/perusahaan','/draf','/keluar','/logout','/favicon.ico')or parsed.path==BASE or parsed.path.startswith(BASE+'/')
+    if self.headers.get('Host')!=HOST or parsed.scheme or parsed.netloc or not self.path.startswith('/')or not allowed:
+     fixture.report['external_requests'].append(dict(layer='inner-http',host=self.headers.get('Host',''),path=parsed.path,method=self.command));self.send_error(403);self.close_connection=True;return
+    length=self.headers.get('Content-Length','0')
+    if self.headers.get('Transfer-Encoding')or not re.fullmatch('[0-9]{1,6}',length)or int(length)>65536:
+     self.send_error(413);self.close_connection=True;return
+    body=self.rfile.read(int(length))
+    if len(body)!=int(length):self.close_connection=True;return
+    with fixture.lock:
+     fixture.client.cookies.clear()
+     try:response=fixture.client.request(self.command,self.path,headers=list(self.headers.raw_items()),content=body,follow_redirects=False)
+     finally:fixture.client.cookies.clear()
+    need(not response.headers.get('content-encoding'),'Unexpected ASGI compression in fixture transport')
+    need('x-lajur-qa-transport-id'not in response.headers,'Application unexpectedly owns the fixture transport header')
+    event=dict(case,method=self.command,path=parsed.path,url_sha256=request_key(self.command,ORIGIN+self.path)[1],transport_id=secrets.token_hex(16),status=response.status_code,browser_cookie_present=bool(self.headers.get('Cookie')),set_cookie_count=len(response.headers.get_list('set-cookie')),delivered=False)
+    fixture.report['http'].append(event)
+    self.send_response_only(response.status_code)
+    # Business headers, including EVERY Set-Cookie and the unchanged303 Location,
+    # are emitted verbatim. Only hop-by-hop/body framing belongs to this server.
+    for name,value in response.headers.multi_items():
+     if name.lower()not in('connection','transfer-encoding','content-length'):self.send_header(name,value)
+    self.send_header('X-Lajur-QA-Transport-Id',event['transport_id'])  # Fixture correlation only; never a business/auth value.
+    self.send_header('Content-Length',str(len(response.content)));self.send_header('Connection','close');self.end_headers();self.close_connection=True
+    try:self.wfile.write(response.content);self.wfile.flush();event['delivered']=True
+    except (BrokenPipeError,ConnectionResetError,ssl.SSLError):pass  # Browser may cancel an obsolete preview.
+  class Connect(BaseHTTPRequestHandler):
+   protocol_version='HTTP/1.1'
+   def log_message(self,*args):pass
+   def do_GET(self):self.reject()
+   def do_POST(self):self.reject()
+   def reject(self):
+    fixture.report['external_requests'].append(dict(layer='proxy',target_sha256=hashlib.sha256(self.path.encode()).hexdigest(),method=self.command));self.send_error(403);self.close_connection=True
+   def do_CONNECT(self):
+    if self.path!=HOST+':443'or self.client_address[0]!='127.0.0.1':self.reject();return
+    case=dict(fixture.case);fixture.report['connects'].append(dict(case,target=self.path))
+    self.send_response_only(200,'Connection established');self.end_headers();self.wfile.flush();self.close_connection=True
+    secured=tls.wrap_socket(self.connection,server_side=True,do_handshake_on_connect=False);secured.settimeout(10)
+    thread=threading.current_thread()
+    with fixture.active_lock:fixture.sockets.add(secured);fixture.handlers.add(thread)
+    try:secured.do_handshake();Origin(secured,self.client_address,self.server,case=case)
+    except (OSError,ssl.SSLError):pass  # Closed/cancelled Chromium preconnections have no application effect.
+    except Exception as error:fixture.report['proxy_errors'].append(dict(error_type=type(error).__name__))
+    finally:
+     secured.close()
+     with fixture.active_lock:fixture.sockets.discard(secured);fixture.handlers.discard(thread)
+  self.server=ThreadingHTTPServer(('127.0.0.1',0),Connect);self.server.daemon_threads=True
+  self.thread=threading.Thread(target=self.server.serve_forever,kwargs=dict(poll_interval=.1),daemon=True);self.thread.start();self.url='http://127.0.0.1:'+str(self.server.server_port)
+  self.report['transport']=dict(kind='strict-loopback-CONNECT-TLS-to-actual-ASGI',connect_allowlist=[HOST+':443'],certificate='ephemeral self-signed SAN; browser exception only in this isolated proxy context',postgres='verify-full unchanged',framing='HTTP1.1 Connection close; buffered ASGI body, no paint/performance claim')
+  return self
+ def __exit__(self,kind,value,traceback):
+  self.server.shutdown()
+  with self.active_lock:sockets=list(self.sockets);threads=list(self.handlers)
+  for connection in sockets:
+   try:connection.shutdown(socket.SHUT_RDWR)
+   except OSError:pass
+   connection.close()
+  deadline=time.monotonic()+50
+  for thread in threads:thread.join(timeout=max(0,deadline-time.monotonic()))
+  self.server.server_close();self.thread.join(timeout=2);self.private.cleanup()
+  closed=not self.thread.is_alive()and not any(thread.is_alive()for thread in threads);self.report['proxy_closed']=closed
+  if not closed:self.report['proxy_errors'].append(dict(error_type='UnfinishedProxyThreads'))
+  if kind is None:need(closed,'Fixture proxy request threads did not stop')
+
+def observe_requests(context,report,width,theme):
+ events={}
+ def seen(request):
+  parsed=urlsplit(request.url);event=dict(width=width,theme=theme,method=request.method,path=parsed.path,url_sha256=request_key(request.method,request.url)[1],finished=False)
+  events[request]=event;report['browser_requests'].append(event)
+  if parsed.scheme!='https'or parsed.netloc!=HOST:report['external_requests'].append(dict(layer='browser',host=parsed.netloc,path=parsed.path,method=request.method))
+ def responded(response):
+  event=events.get(response.request)
+  if event is not None:event.update(status=response.status,transport_id=response.headers.get('x-lajur-qa-transport-id'))
+ def finished(request):
+  event=events.get(request)
+  if event is not None:event['finished']=True
+ def failed(request):
+  event=events.get(request)
+  if event is not None:event['failure']=request.failure
+ context.on('request',seen);context.on('response',responded);context.on('requestfinished',finished);context.on('requestfailed',failed)
+
+def reconcile_requests(report):
+ key=lambda row:(row.get('width'),row.get('theme'),row['method'],row['url_sha256'])
+ served=Counter(key(row)for row in report['http']);by_key={key(row):row for row in report['http']};cancelled=[];missing=[]
+ origin_ids={row['transport_id']:row for row in report['http']};status_errors=[];checked_ids=set();matched_statuses=0
+ need(len(origin_ids)==len(report['http']),'Fixture transport generated duplicate response identities')
+ for event in report['browser_requests']:
+  ident=key(event)
+  if 'status'in event:
+   transport_id=event.get('transport_id');origin=origin_ids.get(transport_id)
+   if not origin or transport_id in checked_ids or key(origin)!=ident or origin['status']!=event['status']:
+    status_errors.append(dict(method=event['method'],path=event['path'],browser_status=event['status'],origin_status=origin['status']if origin else None))
+   else:matched_statuses+=1
+   checked_ids.add(transport_id)
+  elif event.get('finished'):status_errors.append(dict(method=event['method'],path=event['path'],error_type='CompletedWithoutObservedResponse'))
+  if served[ident]:served[ident]-=1
+  elif event.get('failure')=='net::ERR_ABORTED'and event['method']=='POST'and event['path'].endswith('/pratinjau'):cancelled.append(dict(path=event['path'],method=event['method']))
+  else:missing.append(event)
+ favicon=lambda row:row['method']=='GET'and row['path']=='/favicon.ico'
+ extra=[by_key[ident]for ident,count in served.items()for _ in range(count)if count>0 and not favicon(by_key[ident])]
+ report['request_reconciliation']=dict(browser_events=len(report['browser_requests']),origin_http_events=len(report['http']),completed_response_statuses_matched=matched_statuses,response_status_mismatches=status_errors,correlation='fixture-only response ID; actual status/Location/Set-Cookie unchanged',cancelled_previews_before_http=len(cancelled),unmatched_browser=len(missing),unmatched_business_http=len(extra),unobserved_browser_internal_favicon=sum(count for ident,count in served.items()if count>0 and favicon(by_key[ident])))
+ need(not missing and not extra and not status_errors,'Browser request/response chain escaped or disagreed with strict origin proxy')
 
 def run(base,passwords,companies,products,customers,out):
  """Use only initialized quote43 fixture; never seed or reset it."""
@@ -57,7 +185,7 @@ def run(base,passwords,companies,products,customers,out):
    if ident is None:return connection.execute('SELECT count(*)FROM lajur.penawaran43').fetchone()[0]
    rows=connection.execute('SELECT revisi,status,snapshot FROM lajur.versi_penawaran43 WHERE akar_id=%s ORDER BY revisi',(ident,)).fetchall()
    number=connection.execute('SELECT nomor FROM lajur.penawaran43 WHERE id=%s',(ident,)).fetchone();return rows,number
- report=dict(status='STARTED_BROWSER_FIXTURE',source_sha=os.environ['LAJUR_QUOTE_QA_SHA'],playwright='1.56.0',checks=[],http=[],page_errors=[],loader_errors=[],external_requests=[],limits=['not hosted or production evidence','ASGI responses buffered through serial adapter; no HTTP/paint latency claim','synthetic DNS/database alias maps only to existing loopback TLS fixture','application lifespan/workers not started; request-path QA only'])
+ report=dict(status='STARTED_BROWSER_FIXTURE',source_sha=os.environ['LAJUR_QUOTE_QA_SHA'],playwright='1.56.0',checks=[],http=[],browser_requests=[],connects=[],proxy_errors=[],page_errors=[],loader_errors=[],external_requests=[],limits=['not hosted or production evidence','actual browser TLS/redirects/cookies through strict local proxy with ephemeral fixture certificate','ASGI responses buffered through serial adapter; no paint/performance claim','synthetic DNS/database alias maps only to existing loopback PostgreSQL verify-full TLS fixture','application lifespan/workers not started; request-path QA only'])
  settings=dict(LAJUR_DB_HOST=base['host'],LAJUR_DB_NAME='quote_fixture43',LAJUR_DB_USER='lajur_pilot_identity',LAJUR_DB_PASSWORD=passwords[0],LAJUR_DB_CA=str(ca),LAJUR_ROLE_PASSWORDS_JSON=json.dumps(role_secrets),LAJUR_PUBLIC_HOST=HOST,LAJUR_CSRF_SECRET=secrets.token_urlsafe(48),LAJUR_PENAWARAN_ENABLED='1',LAJUR_POSTING_ENABLED='0',LAJUR_FAKTUR_JASA_ENABLED='0',LAJUR_JURNAL_MANUAL_ENABLED='0',LAJUR_JURNAL_BERULANG_RUNNER_ENABLED='0',LAJUR_BIAYA_DIMUKA_RUNNER_ENABLED='0')
  failure=None
  try:
@@ -76,40 +204,21 @@ def run(base,passwords,companies,products,customers,out):
    for name in('listing','options','source'):stack.enter_context(patch.object(penawaran_read,name,diagnostic_read(name)))
    app=importlib.import_module('app.main').app
    # No TestClient context manager: unrelated startup workers stay stopped.
-   client=TestClient(app,base_url=ORIGIN,follow_redirects=False,raise_server_exceptions=False);stack.callback(client.close);lock=threading.Lock()
+   client=TestClient(app,base_url=ORIGIN,follow_redirects=False,raise_server_exceptions=False);stack.callback(client.close)
+   proxy=stack.enter_context(StrictOriginProxy(client,report))
    with sync_playwright()as playwright:
     chrome=os.environ.get('CHROME_BIN','');need(chrome and Path(chrome).is_file(),'Existing Linux Chromium executable required')
-    browser=playwright.chromium.launch(headless=True,executable_path=chrome);report['chromium']=browser.version
+    proxy_settings=dict(server=proxy.url,bypass='<-loopback>')
+    browser=playwright.chromium.launch(headless=True,executable_path=chrome,proxy=proxy_settings,args=['--disable-quic','--host-resolver-rules=MAP * ~NOTFOUND']);report['chromium']=browser.version
     try:
      for width in(1366,390):
       for theme in('light','dark'):
        who='a'if theme=='light'else'b';company=companies['lajur_pilot_'+who]
-       context=browser.new_context(viewport=dict(width=width,height=900),service_workers='block',color_scheme=theme)
+       proxy.case=dict(width=width,theme=theme)
+       context=browser.new_context(viewport=dict(width=width,height=900),service_workers='block',color_scheme=theme,proxy=proxy_settings,ignore_https_errors=True)
+       observe_requests(context,report,width,theme)
        context.add_init_script('try{localStorage.setItem("lajur.theme.v1",'+json.dumps(theme)+')}catch(e){}')
-       def relay(route,request):
-        parsed=urlsplit(request.url)
-        allowed=parsed.path in('/login','/perusahaan','/draf','/keluar','/logout','/favicon.ico')or parsed.path==BASE or parsed.path.startswith(BASE+'/')
-        if parsed.scheme!='https'or parsed.netloc!=HOST or request.method not in('GET','POST','HEAD')or not allowed:
-         report['external_requests'].append(dict(host=parsed.netloc,path=parsed.path,method=request.method));route.abort();return
-        headers={k:v for k,v in request.all_headers().items()if not k.startswith(':')};path=parsed.path+('?'+parsed.query if parsed.query else'')
-        with lock:
-         # Browser owns auth: HTTPX jar never supplies a hidden login/session.
-         client.cookies.clear()
-         try:response=client.request(request.method,path,headers=headers,content=request.post_data_buffer,follow_redirects=False)
-         finally:client.cookies.clear()
-         transferred=[]
-         for line in response.headers.get_list('set-cookie'):
-          parsed_cookie=SimpleCookie();parsed_cookie.load(line);need(bool(parsed_cookie),'Server cookie could not be parsed')
-          for name,morsel in parsed_cookie.items():
-           need(name.startswith('lajur_')and(not morsel['domain']or morsel['domain']==HOST),'Unexpected server cookie scope')
-           cookie=dict(name=name,value=morsel.value,domain=HOST,path=morsel['path']or'/',secure=bool(morsel['secure']),httpOnly=bool(morsel['httponly']),sameSite=(morsel['samesite']or'Lax').capitalize())
-           if morsel['max-age']:cookie['expires']=time.time()+int(morsel['max-age'])
-           elif morsel['expires']:cookie['expires']=parsedate_to_datetime(morsel['expires']).timestamp()
-           context.add_cookies([cookie]);transferred.append(name)
-         report['http'].append(dict(width=width,theme=theme,method=request.method,path=parsed.path,status=response.status_code,browser_cookie_present=bool(headers.get('cookie')),set_cookie_names=transferred))
-         safe_headers={k:v for k,v in response.headers.items()if k.lower()not in('set-cookie','content-length','content-encoding','transfer-encoding','connection')}
-         route.fulfill(status=response.status_code,headers=safe_headers,body=response.content)
-       context.route('**/*',relay);page=context.new_page();page.set_default_timeout(15000);page.on('pageerror',lambda error:report['page_errors'].append(str(error)))
+       page=context.new_page();page.set_default_timeout(15000);page.on('pageerror',lambda error:report['page_errors'].append(str(error)))
        def ready():
         page.locator('#loading-state').wait_for(state='hidden');need('Data belum dapat ditampilkan'not in page.locator('#main-content').inner_text(),'Real app loader failed')
        def editor():
@@ -128,7 +237,7 @@ def run(base,passwords,companies,products,customers,out):
        finally:context.close()
     finally:browser.close()
    client.cookies.clear()
-  need(not report['external_requests']and not report['page_errors']and not report['loader_errors'],'External request or uncaught browser/loader error')
+  need(not report['external_requests']and not report['page_errors']and not report['loader_errors']and not report['proxy_errors'],'External request or uncaught browser/loader/proxy error')
   need(not any(e['status']>=500 for e in report['http']),'App server error during browser QA')
   need(all(c.closed for c in connections),'App leaked database connections')
   report.update(status='PASS_BROWSER_ACTUAL_ASGI_AUTH_AND_POSTGRES_FIXTURE',application_connections=len(connections),connections_closed=True)
@@ -139,6 +248,10 @@ def run(base,passwords,companies,products,customers,out):
  finally:
   for connection in connections:
    if not connection.closed:connection.close()
+  try:reconcile_requests(report)
+  except Exception as reconciliation_error:
+   if failure is None:
+    failure=reconciliation_error;report.update(status='FAIL_BROWSER_FIXTURE',failure_type=type(reconciliation_error).__name__,failure='Browser/proxy request reconciliation failed')
   serialized=json.dumps(report,indent=2)
   for secret in(*passwords,settings['LAJUR_CSRF_SECRET']):serialized=serialized.replace(secret,'[redacted]')
   (out/'BROWSER43-REPORT.json').write_text(serialized)
@@ -146,6 +259,12 @@ def run(base,passwords,companies,products,customers,out):
  return report
 
 def _flow(page,context,who,company,width,theme,customers,products,passwords,editor,ready,metrics,read_quote,pictures,report):
+ def stable_preview(amount):
+  page.wait_for_function('''expected=>{const f=document.querySelector('form[data-quote-editor][data-loading="0"]');return !!f&&/^[0-9a-f]{64}$/.test(f.elements.namedItem('fingerprint')?.value||'')&&f.querySelector('[data-quote-impact]')?.textContent.includes(expected)}''',arg=amount)
+ def overview():
+  # Ordinary blur/scroll only: keep keyboard assertions separate from visual
+  # overview evidence, and wait again if blur emits a legitimate change event.
+  page.evaluate('''()=>{document.activeElement?.blur();document.querySelector('.workspace')?.scrollTo({top:0,left:0,behavior:'instant'});window.scrollTo({top:0,left:0,behavior:'instant'})}''')
  # Real login/cookie issuance/session lookup/company UPDATE, no mocked identity.
  response=page.goto(ORIGIN+BASE);need(response.status==401,'Signed-out quote access was not denied')
  page.goto(ORIGIN+'/login');page.get_by_label('Email',exact=True).fill('admin-'+who+'@contoh.invalid');page.get_by_label('Kata sandi',exact=True).fill(passwords[3 if who=='a'else 4])
@@ -171,9 +290,12 @@ def _flow(page,context,who,company,width,theme,customers,products,passwords,edit
  need(form.locator('[name="item.0.jumlah"]').input_value()=='0'and form.locator('[name="item.0.jumlah"]').get_attribute('aria-invalid')=='true','Invalid quantity not identified accessibly')
  need(form.locator('[name="item.1.deskripsi"]').input_value()=='Baris kedua tetap terikat','Paired row fields shifted after validation');invalid_rows,invalid_number=read_quote(who,ident);need(not invalid_rows and invalid_number is None,'Invalid Save allocated quote version or number')
  form.locator('[name="item.0.jumlah"]').fill('2.5')
- page.wait_for_function('''()=>/^[0-9a-f]{64}$/.test(document.querySelector('form[data-quote-editor] input[name=fingerprint]')?.value||'')''')
+ stable_preview('Rp 350,00')
  form.locator('[name=pelanggan]').focus();page.keyboard.press('Tab');need(form.evaluate('(f)=>f.contains(document.activeElement)'),'Keyboard focus escaped editor')
- metrics('two-row-form-after-validation');page.screenshot(path=str(pictures/(str(width)+'-'+theme+'-form.png')),full_page=True)
+ stable_preview('Rp 350,00');page.locator('#quote-error').wait_for(state='hidden')
+ overview();stable_preview('Rp 350,00');need(not page.locator('#quote-error').is_visible(),'Recognized field banner remained after latest valid preview')
+ report['checks'].append(dict(case='recognized-field-banner-cleared-on-latest-valid-preview',width=width,theme=theme,total_minor=35000,keyboard_focus_retained=True))
+ metrics('two-row-form-after-validation');page.screenshot(path=str(pictures/(str(width)+'-'+theme+'-form-overview.png')),full_page=False);page.screenshot(path=str(pictures/(str(width)+'-'+theme+'-form.png')),full_page=True)
  with page.expect_response(lambda response:response.url==ORIGIN+action and response.request.method=='POST')as saved:form.locator('[data-quote-save]').click()
  need(saved.value.status==303,'Single Save did not redirect');page.wait_for_url(ORIGIN+BASE+'/'+str(ident));ready()
  versions,number=read_quote(who,ident);need(len(versions)==1 and versions[0][2]['total_minor']==35000,'Create SQL total/version differs');need(number and re.fullmatch('PN-2026-[0-9]{6,}',number[0]),'Automatic quote number missing');need(page.locator('.quote-lines tbody tr').count()==2,'Detail does not display both items')
@@ -181,7 +303,7 @@ def _flow(page,context,who,company,width,theme,customers,products,passwords,edit
  page.wait_for_function('''()=>/^[0-9a-f]{64}$/.test(document.querySelector('form[data-quote-editor] input[name=fingerprint]')?.value||'')''')
  form.locator('[data-quote-save]').click();page.wait_for_url(ORIGIN+BASE+'/'+str(ident));ready();versions,_=read_quote(who,ident)
  need(len(versions)==2 and versions[0][2]['total_minor']==35000 and versions[1][2]['total_minor']==45000,'Edit overwrote source or calculated incorrectly');need(versions[1][2]['isian']['item'][1]['deskripsi']=='Baris kedua diperbarui','Edited row alignment differs in SQL')
- metrics('edited-detail');page.screenshot(path=str(pictures/(str(width)+'-'+theme+'-detail.png')),full_page=True)
+ overview();metrics('edited-detail');page.screenshot(path=str(pictures/(str(width)+'-'+theme+'-detail.png')),full_page=True)
  page.locator('details.quote-evidence > summary').click();page.get_by_role('link',name='Versi 1',exact=True).click();ready()
  need('baca saja'in page.locator('#main-content').inner_text(),'Historical version not identified');need(page.get_by_role('link',name='Ubah Penawaran',exact=True).count()==0 and page.locator('form[data-quote-mark],form[data-quote-delete]').count()==0,'Historical version offers mutation');need('Rp 350,00'in page.locator('.quote-impact').inner_text(),'Historical amount changed')
  page.get_by_role('link',name='Buka versi terbaru',exact=True).click();ready();page.get_by_role('link',name='Hapus Penawaran',exact=True).click();ready();page.locator('form[data-quote-delete]').get_by_role('link',name='Batal',exact=True).click();ready();need(len(read_quote(who,ident)[0])==2,'Delete confirmation or Cancel mutated data')
