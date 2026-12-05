@@ -1,0 +1,173 @@
+"""Real quote app/auth/SQL in Chromium on the isolated Linux fixture.
+
+Only transport is adapted: browser HTTPS requests enter the actual ASGI app;
+the validated synthetic DNS/database alias maps to loopback PostgreSQL TLS.
+No session, principal, CSRF, catalogue gate, route or SQL writer is mocked.
+No lifespan/startup worker, hosted request, or external network is started.
+"""
+from contextlib import ExitStack
+from email.utils import parsedate_to_datetime
+from http.cookies import SimpleCookie
+import importlib
+import importlib.metadata
+import json
+import os
+from pathlib import Path
+import re
+import secrets
+import threading
+import time
+from unittest.mock import patch
+from urllib.parse import urlsplit
+from uuid import UUID
+import psycopg
+
+HOST='quote-fixture.up.railway.app'
+ORIGIN='https://'+HOST
+BASE='/penjualan/penawaran'
+
+def need(ok,message):
+ if not ok:raise AssertionError(message)
+
+def run(base,passwords,companies,products,customers,out):
+ """Use only initialized quote43 fixture; never seed or reset it."""
+ need(os.environ.get('GITHUB_ACTIONS')=='true'and os.environ.get('LAJUR_QUOTE_QA_FIXTURE')=='PN43_CORE_ONLY','Authorized Linux fixture only')
+ need(not any(k.startswith('RAILWAY_')for k in os.environ),'No Railway context permitted')
+ need(base['host']=='fixture-quote43.railway.internal'and base['hostaddr']=='127.0.0.1'and base['port']==5432 and base['dbname']=='postgres'and base['sslmode']=='verify-full','Strict fixture transport required')
+ ca=Path(base['sslrootcert']).resolve();need(ca.is_relative_to(Path(os.environ['RUNNER_TEMP']).resolve()),'Disposable fixture CA required')
+ need(len(passwords)==5 and len(set(passwords))==5,'Five isolated fixture identities required')
+ need(importlib.metadata.version('playwright')=='1.56.0','Pinned Playwright1.56.0 required')
+ from playwright.sync_api import sync_playwright
+ from fastapi.testclient import TestClient
+ from app import db,penawaran_gate
+ from app.konfigurasi import database
+ need(penawaran_gate.pinned(),'Browser integration cannot pass with unpinned quote43 gate')
+ out=Path(out);out.mkdir(parents=True,exist_ok=True);pictures=out/'screenshots';pictures.mkdir(exist_ok=True)
+ role_secrets=dict(zip(('lajur_pilot_identity','lajur_pilot_a','lajur_pilot_b'),passwords[:3]));connections=[]
+ def fixture_connect(user,password):
+  # Keep configuration validation. Adapt only synthetic physical transport.
+  config=database(dict(os.environ))
+  need(config.host==base['host']and config.nama=='quote_fixture43'and config.pengguna=='lajur_pilot_identity'and config.ca==str(ca),'Synthetic app configuration changed')
+  need(user in role_secrets and secrets.compare_digest(password,role_secrets[user]),'Unexpected database identity requested')
+  connection=psycopg.connect(**base,user=user,password=password)
+  need(connection.pgconn.ssl_in_use,'Database transport lost verified TLS');connections.append(connection);return connection
+ def read_quote(who,ident):
+  with psycopg.connect(**base,user='lajur_pilot_'+who,password=role_secrets['lajur_pilot_'+who])as connection:
+   if ident is None:return connection.execute('SELECT count(*)FROM lajur.penawaran43').fetchone()[0]
+   rows=connection.execute('SELECT revisi,status,snapshot FROM lajur.versi_penawaran43 WHERE akar_id=%s ORDER BY revisi',(ident,)).fetchall()
+   number=connection.execute('SELECT nomor FROM lajur.penawaran43 WHERE id=%s',(ident,)).fetchone();return rows,number
+ report=dict(status='STARTED_BROWSER_FIXTURE',source_sha=os.environ['LAJUR_QUOTE_QA_SHA'],playwright='1.56.0',checks=[],http=[],page_errors=[],external_requests=[],limits=['not hosted or production evidence','ASGI responses buffered through serial adapter; no HTTP/paint latency claim','synthetic DNS/database alias maps only to existing loopback TLS fixture','application lifespan/workers not started; request-path QA only'])
+ settings=dict(LAJUR_DB_HOST=base['host'],LAJUR_DB_NAME='quote_fixture43',LAJUR_DB_USER='lajur_pilot_identity',LAJUR_DB_PASSWORD=passwords[0],LAJUR_DB_CA=str(ca),LAJUR_ROLE_PASSWORDS_JSON=json.dumps(role_secrets),LAJUR_PUBLIC_HOST=HOST,LAJUR_CSRF_SECRET=secrets.token_urlsafe(48),LAJUR_PENAWARAN_ENABLED='1',LAJUR_POSTING_ENABLED='0',LAJUR_FAKTUR_JASA_ENABLED='0',LAJUR_JURNAL_MANUAL_ENABLED='0',LAJUR_JURNAL_BERULANG_RUNNER_ENABLED='0',LAJUR_BIAYA_DIMUKA_RUNNER_ENABLED='0')
+ failure=None
+ try:
+  with ExitStack()as stack:
+   stack.enter_context(patch.dict(os.environ,settings));stack.enter_context(patch.object(db,'_connect',side_effect=fixture_connect))
+   app=importlib.import_module('app.main').app
+   # No TestClient context manager: unrelated startup workers stay stopped.
+   client=TestClient(app,base_url=ORIGIN,follow_redirects=False,raise_server_exceptions=False);stack.callback(client.close);lock=threading.Lock()
+   with sync_playwright()as playwright:
+    chrome=os.environ.get('CHROME_BIN','');need(chrome and Path(chrome).is_file(),'Existing Linux Chromium executable required')
+    browser=playwright.chromium.launch(headless=True,executable_path=chrome);report['chromium']=browser.version
+    try:
+     for width in(1366,390):
+      for theme in('light','dark'):
+       who='a'if theme=='light'else'b';company=companies['lajur_pilot_'+who]
+       context=browser.new_context(viewport=dict(width=width,height=900),service_workers='block',color_scheme=theme)
+       context.add_init_script('try{localStorage.setItem("lajur.theme.v1",'+json.dumps(theme)+')}catch(e){}')
+       def relay(route,request):
+        parsed=urlsplit(request.url)
+        allowed=parsed.path in('/login','/perusahaan','/draf','/keluar','/logout','/favicon.ico')or parsed.path==BASE or parsed.path.startswith(BASE+'/')
+        if parsed.scheme!='https'or parsed.netloc!=HOST or request.method not in('GET','POST','HEAD')or not allowed:
+         report['external_requests'].append(dict(host=parsed.netloc,path=parsed.path,method=request.method));route.abort();return
+        headers={k:v for k,v in request.all_headers().items()if not k.startswith(':')};path=parsed.path+('?'+parsed.query if parsed.query else'')
+        with lock:
+         # Browser owns auth: HTTPX jar never supplies a hidden login/session.
+         client.cookies.clear()
+         try:response=client.request(request.method,path,headers=headers,content=request.post_data_buffer,follow_redirects=False)
+         finally:client.cookies.clear()
+         transferred=[]
+         for line in response.headers.get_list('set-cookie'):
+          parsed_cookie=SimpleCookie();parsed_cookie.load(line);need(bool(parsed_cookie),'Server cookie could not be parsed')
+          for name,morsel in parsed_cookie.items():
+           need(name.startswith('lajur_')and(not morsel['domain']or morsel['domain']==HOST),'Unexpected server cookie scope')
+           cookie=dict(name=name,value=morsel.value,domain=HOST,path=morsel['path']or'/',secure=bool(morsel['secure']),httpOnly=bool(morsel['httponly']),sameSite=(morsel['samesite']or'Lax').capitalize())
+           if morsel['max-age']:cookie['expires']=time.time()+int(morsel['max-age'])
+           elif morsel['expires']:cookie['expires']=parsedate_to_datetime(morsel['expires']).timestamp()
+           context.add_cookies([cookie]);transferred.append(name)
+         report['http'].append(dict(width=width,theme=theme,method=request.method,path=parsed.path,status=response.status_code,browser_cookie_present=bool(headers.get('cookie')),set_cookie_names=transferred))
+         safe_headers={k:v for k,v in response.headers.items()if k.lower()not in('set-cookie','content-length','content-encoding','transfer-encoding','connection')}
+         route.fulfill(status=response.status_code,headers=safe_headers,body=response.content)
+       context.route('**/*',relay);page=context.new_page();page.set_default_timeout(15000);page.on('pageerror',lambda error:report['page_errors'].append(str(error)))
+       def ready():
+        page.locator('#loading-state').wait_for(state='hidden');need('Data belum dapat ditampilkan'not in page.locator('#main-content').inner_text(),'Real app loader failed')
+       def editor():
+        ready();value=page.locator('form[data-quote-editor][data-loading="0"]');need(value.count()==1,'Exactly one live quote editor required');return value
+       def metrics(label):
+        value=page.evaluate('''()=>({viewport:innerWidth,width:document.documentElement.scrollWidth,headings:[...document.querySelectorAll('h1')].filter(e=>e.getClientRects().length).length,brokenLabels:[...document.querySelectorAll('label[for]')].filter(e=>e.getClientRects().length&&!e.control).map(e=>e.htmlFor),theme:document.documentElement.dataset.theme})''')
+        need(value['width']<=width+1 and value['headings']==1 and not value['brokenLabels'],'Layout/label regression: '+label);need(value['theme']==theme,'Theme lost: '+label);report['checks'].append(dict(case=label,width=width,theme=theme,metrics=value))
+       try:
+        _flow(page,context,who,company,width,theme,customers,products,passwords,editor,ready,metrics,read_quote,pictures,report)
+       finally:context.close()
+    finally:browser.close()
+   client.cookies.clear()
+  need(not report['external_requests']and not report['page_errors'],'External request or uncaught browser JavaScript error')
+  need(not any(e['status']>=500 for e in report['http']),'App server error during browser QA')
+  need(all(c.closed for c in connections),'App leaked database connections')
+  report.update(status='PASS_BROWSER_ACTUAL_ASGI_AUTH_AND_POSTGRES_FIXTURE',application_connections=len(connections),connections_closed=True)
+ except Exception as error:
+  failure=error;message=str(error)
+  for secret in passwords:message=message.replace(secret,'[redacted]')
+  report.update(status='FAIL_BROWSER_FIXTURE',failure_type=type(error).__name__,failure=message[:2000])
+ finally:
+  for connection in connections:
+   if not connection.closed:connection.close()
+  serialized=json.dumps(report,indent=2)
+  for secret in(*passwords,settings['LAJUR_CSRF_SECRET']):serialized=serialized.replace(secret,'[redacted]')
+  (out/'BROWSER43-REPORT.json').write_text(serialized)
+ if failure is not None:raise AssertionError('Quote browser fixture failed; inspect sanitized BROWSER43-REPORT.json')from None
+ return report
+
+def _flow(page,context,who,company,width,theme,customers,products,passwords,editor,ready,metrics,read_quote,pictures,report):
+ # Real login/cookie issuance/session lookup/company UPDATE, no mocked identity.
+ response=page.goto(ORIGIN+BASE);need(response.status==401,'Signed-out quote access was not denied')
+ page.goto(ORIGIN+'/login');page.get_by_label('Email',exact=True).fill('admin-'+who+'@contoh.invalid');page.get_by_label('Kata sandi',exact=True).fill(passwords[3 if who=='a'else 4])
+ page.get_by_role('button',name='Masuk ke Lajur',exact=True).click();page.wait_for_url(ORIGIN+'/draf')
+ cookies={cookie['name']:cookie for cookie in context.cookies()}
+ for name in('lajur_session','lajur_csrf'):
+  need(name in cookies and cookies[name]['secure']and cookies[name]['httpOnly']and cookies[name]['sameSite']=='Strict','Authentication cookie attributes lost')
+ need('lajur_login_csrf'not in cookies,'Expired login cookie remained')
+ page.goto(ORIGIN+'/perusahaan');page.get_by_label('Perusahaan',exact=True).select_option(str(company));page.get_by_role('button',name='Masuk ke perusahaan',exact=True).click();page.wait_for_url(ORIGIN+'/draf')
+ page.goto(ORIGIN+BASE);ready();metrics('list-after-real-login-company')
+ before_cancel=read_quote(who,None)
+ page.get_by_role('link',name='Tambah Penawaran',exact=True).click();cancelled=editor();cancelled.locator('[name=referensi]').fill('Dibatalkan tanpa simpan');cancelled.locator('[data-quote-cancel]').click();ready();need(read_quote(who,None)==before_cancel,'New form or Cancel allocated a quote')
+ page.get_by_role('link',name='Tambah Penawaran',exact=True).click();form=editor()
+ form.locator('[name=pelanggan]').select_option(str(customers[who]));form.locator('[name=tanggal]').fill('05-12-2026')
+ reference='PN-BROWSER-'+str(width)+'-'+theme;form.locator('[name=referensi]').fill(reference);form.locator('[name=pesan]').fill('Pesan dua baris\nTidak berubah saat validasi')
+ form.locator('[name="item.0.produk"]').select_option(str(products[who]));form.locator('[name="item.0.jumlah"]').fill('0');form.locator('[name="item.0.harga"]').fill('100');form.locator('[name="item.0.deskripsi"]').fill('Bahan contoh pertama')
+ form.locator('[data-quote-add]').click();need(form.locator('[data-quote-row]').count()==2,'Add-row JavaScript did not bind to live editor')
+ form.locator('[name="item.1.produk"]').select_option(str(products[who]));form.locator('[name="item.1.jumlah"]').fill('1');form.locator('[name="item.1.harga"]').fill('120');form.locator('[name="item.1.diskon_jenis"]').select_option('nominal');form.locator('[name="item.1.diskon"]').fill('20');form.locator('[name="item.1.deskripsi"]').fill('Baris kedua tetap terikat')
+ key=form.locator('[name=permintaan]').input_value();action=form.get_attribute('action');ident=UUID(action.rsplit('/',1)[1])
+ with page.expect_response(lambda response:response.url==ORIGIN+action and response.request.method=='POST')as failed:form.locator('[data-quote-save]').click()
+ need(failed.value.status==422,'Zero quantity Save was not rejected');form=page.locator('form[data-quote-editor][data-loading="0"]');page.locator('#quote-error').wait_for(state='visible')
+ need(form.locator('[name=permintaan]').input_value()==key and form.locator('[name=referensi]').input_value()==reference,'Validation lost request or reference')
+ need(form.locator('[name="item.0.jumlah"]').input_value()=='0'and form.locator('[name="item.0.jumlah"]').get_attribute('aria-invalid')=='true','Invalid quantity not identified accessibly')
+ need(form.locator('[name="item.1.deskripsi"]').input_value()=='Baris kedua tetap terikat','Paired row fields shifted after validation');invalid_rows,invalid_number=read_quote(who,ident);need(not invalid_rows and invalid_number is None,'Invalid Save allocated quote version or number')
+ form.locator('[name="item.0.jumlah"]').fill('2.5')
+ page.wait_for_function('''()=>/^[0-9a-f]{64}$/.test(document.querySelector('form[data-quote-editor] input[name=fingerprint]')?.value||'')''')
+ form.locator('[name=pelanggan]').focus();page.keyboard.press('Tab');need(form.evaluate('(f)=>f.contains(document.activeElement)'),'Keyboard focus escaped editor')
+ metrics('two-row-form-after-validation');page.screenshot(path=str(pictures/(str(width)+'-'+theme+'-form.png')),full_page=True)
+ with page.expect_response(lambda response:response.url==ORIGIN+action and response.request.method=='POST')as saved:form.locator('[data-quote-save]').click()
+ need(saved.value.status==303,'Single Save did not redirect');page.wait_for_url(ORIGIN+BASE+'/'+str(ident));ready()
+ versions,number=read_quote(who,ident);need(len(versions)==1 and versions[0][2]['total_minor']==35000,'Create SQL total/version differs');need(number and re.fullmatch('PN-2026-[0-9]{6,}',number[0]),'Automatic quote number missing');need(page.locator('.quote-lines tbody tr').count()==2,'Detail does not display both items')
+ page.get_by_role('link',name='Ubah Penawaran',exact=True).click();form=editor();form.locator('[name=referensi]').fill(reference+'-ubah');form.locator('[name="item.0.jumlah"]').fill('3.5');form.locator('[name="item.1.deskripsi"]').fill('Baris kedua diperbarui')
+ page.wait_for_function('''()=>/^[0-9a-f]{64}$/.test(document.querySelector('form[data-quote-editor] input[name=fingerprint]')?.value||'')''')
+ form.locator('[data-quote-save]').click();page.wait_for_url(ORIGIN+BASE+'/'+str(ident));ready();versions,_=read_quote(who,ident)
+ need(len(versions)==2 and versions[0][2]['total_minor']==35000 and versions[1][2]['total_minor']==45000,'Edit overwrote source or calculated incorrectly');need(versions[1][2]['isian']['item'][1]['deskripsi']=='Baris kedua diperbarui','Edited row alignment differs in SQL')
+ metrics('edited-detail');page.screenshot(path=str(pictures/(str(width)+'-'+theme+'-detail.png')),full_page=True)
+ page.locator('details.quote-evidence > summary').click();page.get_by_role('link',name='Versi 1',exact=True).click();ready()
+ need('baca saja'in page.locator('#main-content').inner_text(),'Historical version not identified');need(page.get_by_role('link',name='Ubah Penawaran',exact=True).count()==0 and page.locator('form[data-quote-mark],form[data-quote-delete]').count()==0,'Historical version offers mutation');need('Rp 350,00'in page.locator('.quote-impact').inner_text(),'Historical amount changed')
+ page.get_by_role('link',name='Buka versi terbaru',exact=True).click();ready();page.get_by_role('link',name='Hapus Penawaran',exact=True).click();ready();page.locator('form[data-quote-delete]').get_by_role('link',name='Batal',exact=True).click();ready();need(len(read_quote(who,ident)[0])==2,'Delete confirmation or Cancel mutated data')
+ page.get_by_role('link',name='Hapus Penawaran',exact=True).click();ready();page.locator('form[data-quote-delete]').get_by_role('button',name='Hapus Penawaran',exact=True).click();page.wait_for_url(ORIGIN+BASE+'/'+str(ident));ready();versions,current_number=read_quote(who,ident)
+ need(len(versions)==3 and versions[-1][1]=='dihapus'and current_number==number,'Delete did not preserve numbered audit versions');need(page.get_by_role('link',name='Ubah Penawaran',exact=True).count()==0,'Deleted quote offers Edit')
+ report['checks'].append(dict(case='real-login-select-create-edit-history-cancel-delete',width=width,theme=theme,sql_versions=3,created_total_minor=35000,edited_total_minor=45000,auth_cookie_attributes_verified=True,invalid_input_retained=True))
+ page.goto(ORIGIN+'/keluar');page.get_by_role('button',name='Keluar',exact=True).click();page.wait_for_url(ORIGIN+'/login');need(not any(c['name']in('lajur_session','lajur_csrf')for c in context.cookies()),'Logout did not clear authentication cookies')

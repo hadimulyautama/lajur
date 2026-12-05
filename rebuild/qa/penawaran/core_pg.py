@@ -2,7 +2,7 @@
 
 Not a full suite, installer release approval, or hosted-data test.
 """
-import hashlib,importlib,json,os,pathlib,re,secrets,subprocess,sys,time
+import asyncio,hashlib,importlib,json,os,pathlib,re,secrets,shutil,subprocess,sys,tempfile,time
 from concurrent.futures import ThreadPoolExecutor
 from decimal import Decimal
 from uuid import uuid4
@@ -27,8 +27,11 @@ def main():
  need(os.environ.get('GITHUB_ACTIONS')=='true'and os.environ.get('LAJUR_QUOTE_QA_FIXTURE')=='PN43_CORE_ONLY','GitHub quote fixture only')
  need(not any(k.startswith('RAILWAY_')for k in os.environ),'No Railway context permitted')
  container=os.environ['PG_CONTAINER'];need(re.fullmatch('[0-9a-f]{64}',container)is not None,'Expected exact fixture service container ID')
- def docker(*args,timeout=60):
-  result=subprocess.run(['docker',*args],stdin=subprocess.DEVNULL,capture_output=True,text=True,timeout=timeout)
+ def docker(*args,timeout=60,input_data=None):
+  kwargs=dict(capture_output=True,text=True,timeout=timeout)
+  if input_data is None:kwargs['stdin']=subprocess.DEVNULL
+  else:kwargs['input']=input_data
+  result=subprocess.run(['docker',*args],**kwargs)
   need(result.returncode==0,'Disposable fixture Docker command failed: '+args[0])
   return result.stdout.strip()
  need(docker('inspect','--format','{{.Config.Image}}',container)=='postgres:18.7-bookworm@sha256:1cb81a9168d2cbd336f29a4a363d121929e32d5d448dd5cab596bf6253372e86','Wrong fixture container image')
@@ -85,6 +88,7 @@ def main():
   before_gates=gates();(out/'BASELINE42-GATES.json').write_text(json.dumps(before_gates,indent=2,default=str))
   need(current_gates_ready(before_gates),'Baseline42 current runtime gate or role mismatch before quote43; fix fixture, do not weaken gates')
   quote_sql=ROOT/'migrations/0043_penawaran.sql'
+  quote_gate=importlib.import_module('app.penawaran_gate')
   before_rows=table_fingerprints(c)
   with c.transaction(force_rollback=True):
    c.execute('SET LOCAL ROLE lajur_pilot_owner');c.execute(quote_sql.read_text());c.execute('INSERT INTO lajur.migrasi_modul VALUES(%s,%s)',(quote_sql.stem,hashlib.sha256(quote_sql.read_bytes()).hexdigest()))
@@ -93,12 +97,106 @@ def main():
   need(c.execute("SELECT to_regclass('lajur.penawaran43')IS NULL AND to_regprocedure('lajur.simpan_penawaran43(uuid,integer,uuid,text,text,jsonb,text)')IS NULL").fetchone()==(True,),'Rollback43 left a quote footprint')
   (out/'ROLLBACK43-REPORT.json').write_text(json.dumps(dict(status='PASS_SYNTHETIC_SCHEMA43_TRANSACTION_ROLLBACK',tables=len(before_rows),canonical_rows_sha256=fingerprint_digest(before_rows),current42_gates_identical=True)))
   checks.append('migration43-rollback-keeps42-rows-and-metadata')
-  with c.transaction():
-   c.execute('SET LOCAL ROLE lajur_pilot_owner');c.execute(quote_sql.read_text());c.execute('INSERT INTO lajur.migrasi_modul VALUES(%s,%s)',(quote_sql.stem,hashlib.sha256(quote_sql.read_bytes()).hexdigest()))
+  if quote_gate.pinned():
+   sys.path.insert(0,str(ROOT/'tools'))
+   installer=importlib.import_module('migrasi_penawaran')
+   def official_installer43():
+    output=docker('exec','-i','--user','postgres',container,'psql','-X','-qAtw','-v','ON_ERROR_STOP=1','-U','postgres','-h','/var/run/postgresql','-d','postgres',input_data=installer.migration())
+    need('LAJUR_MIGRATION_0043_PENAWARAN_OK'in output,'Official quote43 installer did not confirm completion')
+   def maintenance_installer43():
+    bundle=importlib.import_module('penawaran_bundle');operator=importlib.import_module('penawaran_maintenance');shared=importlib.import_module('maintenance_core')
+    need(hashlib.sha256((ROOT/'tools/maintenance_core.py').read_bytes()).hexdigest()==operator.CORE_SHA,'Shared maintenance core source changed')
+    helper_token=secrets.token_hex(16)
+    stage=pathlib.Path(tempfile.mkdtemp(prefix='quote43-sealed-',dir=temp));native=pathlib.Path(tempfile.mkdtemp(prefix='quote43-python-',dir=temp));helper=None
+    code='/var/lib/postgresql/lajur-release-quote43/code'
+    try:
+     # Build only the already pinned production Python dependency stage. The
+     # helper is created STOPPED solely to copy /usr/local, never as a server.
+     image='lajur-quote43-python:'+helper_token;helper_name='quote43_python_'+helper_token
+     docker('build','--platform','linux/amd64','--target','python_deps','-f',str(ROOT/'Dockerfile.pg-runtime'),'-t',image,str(ROOT.parent),timeout=180)
+     helper=docker('create','--name',helper_name,image,'true');need(re.fullmatch('[0-9a-f]{64}',helper)is not None,'Invalid stopped Python helper ID')
+     docker('cp',helper+':/usr/local/.',str(native));docker('cp',str(native)+'/.',container+':/usr/local/')
+     docker('rm',helper);helper=None
+     docker('exec','--user','root',container,'test','!','-e',code)
+     docker('exec','--user','root',container,'test','!','-e','/var/lib/postgresql/lajur-maintenance/owner.json')
+     docker('exec','--user','root',container,'install','-d','-m','700','-o','999','-g','999','/var/lib/postgresql/lajur-release-quote43',code,'/var/lib/postgresql/lajur-maintenance')
+     for interrupted in(True,False):
+      # The normal operation/config is not created until the intentional
+      # SIGTERM operation has a known failed-and-clean outcome below.
+      config,rendered=bundle.prepare('fixture',shared.system_bindings41(c));operation=config['operation']
+      need(re.fullmatch('[0-9a-f]{32}',operation)is not None,'Invalid fixture maintenance operation')
+      if interrupted:config['fixture_signal_before_migration']=True
+      prefix='SIGNAL43-'if interrupted else'MAINTENANCE43-';run_path='/var/lib/postgresql/lajur-release-quote43/runs/'+operation
+      sealed=json.dumps(config,sort_keys=True,indent=2).encode();config_sha=hashlib.sha256(sealed).hexdigest()
+      files={'config.json':sealed,'migration0043.sql':rendered,'maintenance_core.py':(ROOT/'tools/maintenance_core.py').read_bytes(),'penawaran_maintenance.py':(ROOT/'tools/penawaran_maintenance.py').read_bytes()}
+      for name,data in files.items():(stage/name).write_bytes(data);os.chmod(stage/name,0o600);docker('cp',str(stage/name),container+':'+code+'/'+name)
+      paths=[code+'/'+name for name in files]
+      docker('exec','--user','root',container,'chown','999:999',*paths);docker('exec','--user','root',container,'chmod','600',*paths)
+      execution_error=None
+      try:docker('exec','--user','postgres',container,'env','GITHUB_ACTIONS=true','LAJUR_QUOTE_QA_FIXTURE=PN43_CORE_ONLY','/usr/local/bin/python','-I','-B','-c',bundle.bootstrap(config_sha),timeout=120)
+      except Exception as error:execution_error=error
+      # Allowlisted sanitized receipts only; no SQL/config/dump/private output.
+      names=('backup-summary.json','operation-finished.json','fixture-signal-intent.json')if interrupted else('metadata-transition43.json','migration-verified.json','backup-summary.json','operation-finished.json')
+      captured=[]
+      for name in names:
+       copied=subprocess.run(['docker','cp',container+':'+run_path+'/'+name,str(out/(prefix+name))],stdin=subprocess.DEVNULL,capture_output=True,text=True,timeout=20)
+       if copied.returncode==0:captured.append(name)
+      if set(captured)!=set(names)or(not interrupted and execution_error is not None):
+       (out/(prefix+'CALL.json')).write_text(json.dumps(dict(status='FAIL_OR_UNCERTAIN_OPERATOR_CALL',error_type=type(execution_error).__name__ if execution_error else'MissingProof',captured=captured,no_retry=True)))
+       raise AssertionError('Operator43 outcome or required receipt not proven; no retry')
+      operation_result=json.loads((out/(prefix+'operation-finished.json')).read_text())
+      if interrupted:
+       intent=json.loads((out/(prefix+'fixture-signal-intent.json')).read_text())
+       need(isinstance(execution_error,AssertionError)and operation_result['status']=='FAILED'and operation_result['phase']=='CALLBACK'and operation_result['error_type']=='MaintenanceStopped'and intent==dict(operation=operation,signal='SIGTERM',phase='AFTER_BACKUP_BEFORE_SQL'),'Expected SIGTERM failure was not proven; no retry')
+      else:need(execution_error is None and operation_result['status']=='PASS'and operation_result['phase']=='COMPLETED'and operation_result['callback']['status']=='PASS_SCHEMA43','Shared maintenance43 success not proven')
+      need(operation_result['backup']['status']=='PASS_INTERNAL_BACKUP_RESTORE'and operation_result['cleanup']['status']=='UNFROZEN','Shared maintenance43 backup or unfreeze did not finish safely')
+      need(shared.database_overrides(c)==[],'Database readonly override remained after maintenance')
+      docker('exec','--user','postgres',container,'test','!','-e','/var/lib/postgresql/lajur-maintenance/owner.json')
+      with admin()as fresh:need(fresh.execute('SHOW transaction_read_only').fetchone()==('off',),'Fresh connection remained read-only after maintenance')
+      quarantine=operation_result['backup']['restore_database'];expected='lajur_restore_indeks32_'+operation[:16]
+      need(quarantine==expected,'Unexpected fixture quarantine database name')
+      state=c.execute("SELECT d.oid,pg_get_userbyid(d.datdba),d.datallowconn,shobj_description(d.oid,'pg_database')FROM pg_database d WHERE d.datname=%s",(quarantine,)).fetchone()
+      need(state and state[1:] ==('postgres',False,'lajur-index32-backup:'+operation),'Quarantine ownership/comment/name not proven; do not drop')
+      c.execute(sql.SQL('DROP DATABASE {}').format(sql.Identifier(quarantine)))
+      need(c.execute('SELECT NOT EXISTS(SELECT FROM pg_database WHERE datname=%s)',(quarantine,)).fetchone()==(True,),'Owned fixture quarantine was not removed')
+      if interrupted:
+       need(table_fingerprints(c)==before_rows and gates()==before_gates,'Interrupted maintenance changed98 legacy tables or42 metadata')
+       need(not quote_gate.installed(c),'Interrupted maintenance installed quote43')
+       checks.append('sigterm-after-backup-before-sql-unfreezes-with42-unchanged')
+      (out/(prefix+'FIXTURE-CLEANUP.json')).write_text(json.dumps(dict(status='PASS',claim_released=True,default_readonly_restored=True,owned_quarantine_removed=True,quarantine_oid=state[0],source42_unchanged=interrupted,dump_scope='retained only inside disposable container until job cleanup')))
+    finally:
+     if helper is not None:docker('rm',helper)
+     shutil.rmtree(stage);shutil.rmtree(native)
+   # A failing official guard is a hard failure. Never fall back to raw SQL.
+   maintenance_installer43()
+   checks.append('shared-freeze-backup-quarantine-official43-unfreeze')
+   replay_rows=table_fingerprints(c);replay_gates=gates()
+   official_installer43()
+   need(table_fingerprints(c)==replay_rows and gates()==replay_gates,'Official installer replay changed rows or runtime metadata')
+   checks+=['official-installer43-native-socket','official-installer43-replay-no-data-change']
+  else:
+   # Diagnostic-only first-pin collection; cannot produce release approval.
+   with c.transaction():
+    c.execute('SET LOCAL ROLE lajur_pilot_owner');c.execute(quote_sql.read_text());c.execute('INSERT INTO lajur.migrasi_modul VALUES(%s,%s)',(quote_sql.stem,hashlib.sha256(quote_sql.read_bytes()).hexdigest()))
   after_gates=gates();(out/'AFTER43-GATES.json').write_text(json.dumps(after_gates,indent=2,default=str))
-  quote_gate=importlib.import_module('app.penawaran_gate')
   quote_digest=c.execute(quote_gate.CATALOG).fetchone()[0]
   (out/'QUOTE43-CATALOGUE.json').write_text(json.dumps(dict(sql_sha256=hashlib.sha256(quote_sql.read_bytes()).hexdigest(),catalogue_sha256=quote_digest,expected=quote_gate.EXPECTED,pinned=quote_gate.pinned(),ready=quote_gate.ready(c)),indent=2))
+  if quote_gate.pinned():
+   need(current_gates_ready(after_gates)and quote_digest==quote_gate.EXPECTED,'Pinned43 current runtime chain did not become ready')
+   subjects=[('lajur_pilot_identity',passwords[0]),('lajur_pilot_a',passwords[1]),('lajur_pilot_b',passwords[2])]
+   def ready_subjects():
+    for user,secret in subjects:
+     with psycopg.connect(**base,user=user,password=secret)as reader:need(quote_gate.ready(reader),'Nonprivileged quote43 reader not ready: '+user)
+   ready_subjects()
+   async def ready_async_subjects():
+    for user,secret in subjects:
+     async with await psycopg.AsyncConnection.connect(**base,user=user,password=secret)as reader:need(await quote_gate.async_ready(reader),'Async nonprivileged quote43 reader not ready: '+user)
+   asyncio.run(ready_async_subjects())
+   with c.transaction(force_rollback=True):
+    c.execute('SET LOCAL ROLE lajur_pilot_owner');c.execute('GRANT EXECUTE ON FUNCTION lajur._snapshot_penawaran43(uuid,jsonb,jsonb)TO PUBLIC')
+    need(not quote_gate.ready(c),'Quote gate accepted a tampered private-function ACL')
+   need(quote_gate.ready(c),'Quote gate failed to recover after ACL rollback');ready_subjects()
+   checks+=['identity-a-b-quote43-ready','identity-a-b-quote43-async-ready','acl-tamper-closes-gate-and-rollback-recovers']
   products={};customers={};taxes={}
   for who in('a','b'):
    with actor(who)as a:
@@ -176,6 +274,16 @@ def main():
   checks.append('tenant-read-and-no-raw-write')
   need(data_fingerprint()==baseline,'A quote changed legacy financial state')
   checks.append('legacy-financial-state-identical')
+  if quote_gate.pinned():
+   from qa.penawaran.browser_pg import run as run_browser
+   excluded={'nomor_penawaran43','penawaran43','versi_penawaran43','item_penawaran43','sesi','percobaan_login'}
+   before_browser=table_fingerprints(c,excluded)
+   browser_report=run_browser(base,passwords,companies,products,customers,out)
+   need(browser_report['status']=='PASS_BROWSER_ACTUAL_ASGI_AUTH_AND_POSTGRES_FIXTURE','Quote browser QA did not pass')
+   need(table_fingerprints(c,excluded)==before_browser,'Browser quote flow changed nonquote business or financial state')
+   (out/'BROWSER43-FINANCIAL-RECONCILIATION.json').write_text(json.dumps(dict(status='PASS',tables=len(before_browser),rows_sha256=fingerprint_digest(before_browser),excluded=sorted(excluded),reason='Quotes and real authentication sessions/login counters are the only permitted changes')))
+   checks.append('browser-entrypoint-financial-state-identical')
+  else:(out/'BROWSER43-REPORT.json').write_text(json.dumps(dict(status='SKIP_UNPINNED_NOT_PASS',reason='Exact quote43 metadata pin is not set')))
   canonical_rows=table_fingerprints(c)
   def tenant_views(database):
    result={}
@@ -228,7 +336,8 @@ def main():
   checks+=['native-dump-restore-all-canonical-rows','restored-runtime-metadata-and-roles','restored-two-tenant-read-isolation','temporary-restore-and-dump-cleaned']
   report=dict(status='PASS_DRAFT_QUOTE_SQL_CORE_NOT_RELEASE_APPROVAL',source_sha=os.environ['LAJUR_QUOTE_QA_SHA'],sql_sha=hashlib.sha256(quote_sql.read_bytes()).hexdigest(),postgres='18.7',checks=checks,
    baseline42_gates=before_gates,after43_gates=after_gates,compatibility_release_ready=current_gates_ready(after_gates),
-   limits=['not browser/HTTP/official-installer/fullCI/hosted proof','rollback rehearsal starts from pristine42; no downgrade of posted quote43 data','dump/restore stays inside disposable native fixture container','fees and attachments not yet implemented','compatibility diagnostics require closure before release'])
+   official_installer_verified=quote_gate.pinned(),browser_fixture_verified=quote_gate.pinned(),
+   limits=['not fullCI/hosted/maintenance-rollout approval','browser uses actual ASGI/auth/SQL with fixture transport adapter; no external HTTPS/performance claim','rollback rehearsal starts from pristine42; no downgrade of posted quote43 data','dump/restore stays inside disposable native fixture container','fees and attachments not yet implemented']+([]if quote_gate.pinned()else['unpinned diagnostic-only: official installer and browser SKIPPED, not PASS']))
   (out/'CORE-REPORT.json').write_text(json.dumps(report,indent=2,default=str));print(json.dumps({'status':report['status'],'cases':len(checks),'compatibility_release_ready':report['compatibility_release_ready']}))
 
 if __name__=='__main__':main()

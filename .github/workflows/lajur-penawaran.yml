@@ -4,9 +4,16 @@ on:
     types: [opened, synchronize, reopened]
     paths:
       - 'rebuild/app/penawaran*.py'
+      - 'rebuild/app/berulang_perusahaan_gate.py'
       - 'rebuild/migrations/0043_penawaran.sql'
       - 'rebuild/qa/penawaran/**'
       - 'rebuild/tests/test_penawaran*.py'
+      - 'rebuild/tools/migrasi_penawaran.py'
+      - 'rebuild/tools/penawaran_bundle.py'
+      - 'rebuild/tools/penawaran_maintenance.py'
+      - 'rebuild/tools/maintenance_core.py'
+      - 'rebuild/Dockerfile.pg-runtime'
+      - 'rebuild/requirements.txt'
       - '.github/workflows/lajur-penawaran.yml'
 permissions:
   contents: read
@@ -41,7 +48,7 @@ jobs:
       - name: Install pinned application driver for quote SQL checks
         run: |
           python3 -m venv "$RUNNER_TEMP/lajur-quote43"
-          "$RUNNER_TEMP/lajur-quote43/bin/pip" install -r rebuild/requirements.txt
+          "$RUNNER_TEMP/lajur-quote43/bin/pip" install -r rebuild/requirements.txt playwright==1.56.0 httpx==0.28.1
       - name: Enable TLS only inside disposable fixture container
         env:
           PG_CONTAINER: ${{ job.services.postgres.id }}
@@ -71,7 +78,7 @@ jobs:
                   if attempt==11:raise SystemExit('Disposable fixture TLS did not become ready; installer not started')
                   time.sleep(0.25)
           PYTLS
-      - name: Exercise only quote writer, snapshots, replay, concurrency, and isolation
+      - name: Verify quote43 maintenance, writer, browser, replay and isolation only
         env:
           PG_CONTAINER: ${{ job.services.postgres.id }}
           LAJUR_QUOTE_QA_FIXTURE: PN43_CORE_ONLY
@@ -81,12 +88,16 @@ jobs:
           LAJUR_QUOTE_QA_SHA: ${{ github.event.pull_request.head.sha }}
           PYTHONPATH: rebuild
         run: |
+          export CHROME_BIN="$(command -v google-chrome)"
+          test -x "$CHROME_BIN"
           "$RUNNER_TEMP/lajur-quote43/bin/python" -B rebuild/qa/penawaran/core_pg.py
       - name: Retain synthetic quote diagnostics only
         if: always()
         uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
         with:
           name: quote-core-${{ github.event.pull_request.head.sha }}
-          path: ${{ runner.temp }}/lajur-quote43-evidence/*.json
+          path: |
+            ${{ runner.temp }}/lajur-quote43-evidence/*.json
+            ${{ runner.temp }}/lajur-quote43-evidence/screenshots/*.png
           retention-days: 3
           if-no-files-found: ignore
