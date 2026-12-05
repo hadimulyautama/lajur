@@ -353,7 +353,7 @@ def posted_html(conn,request,active,row,key,values=None,problem=''):
             +f'<section class="panel invoice-summary"><h2>{txt(no)}</h2>'+sales_view.badge(state)
             +sales_view.amounts(summary)+tax_panel+sales_view.metadata(metadata)+version_panel
             +'<div class="sales-document-actions"><h3>Kelola faktur</h3>'+actions+'</div>'
-            +'<h3>Rincian jasa</h3><div class="table-wrap" tabindex="0" role="region" aria-label="Rincian jasa faktur"><table><thead><tr><th scope="col">Jasa</th><th scope="col">Jumlah</th><th scope="col">Total</th></tr></thead><tbody>'+details+'</tbody></table></div>'
+            +'<h3>Rincian jasa</h3><div class="table-wrap sales-lines" tabindex="0" role="region" aria-label="Rincian jasa faktur"><table><thead><tr><th scope="col">Jasa</th><th scope="col">Jumlah</th><th scope="col">Total</th></tr></thead><tbody>'+details+'</tbody></table></div>'
             +f'<details class="sales-evidence"><summary>Jurnal faktur</summary><p><a href="/jurnal/{journal}">Lihat jurnal faktur</a></p></details></section>'+form+
             ('<section class="panel" id="riwayat-penerimaan"><h2>Riwayat penerimaan</h2>'+history+'</section>' if not removed else '')+'</div>'+sales_view.SCRIPT)
 

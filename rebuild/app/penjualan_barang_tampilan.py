@@ -67,7 +67,7 @@ def detail(row):
     item_row='<tr><td>'+text(item['sku'])+' · '+text(item['nama'])+'</td><td>'+text(domain.text_number(item['jumlah']))+' '+text(item['satuan'])+'</td><td>'+domain.money(Decimal(item['harga'])*100)+'</td><td>'+domain.money(item['nilai'])+'</td></tr>'
     return ('<div class="inventory goods-sale stock-form sales-document"><section class="panel"><h2>'+text(row['nomor'])+'</h2>'+sales_view.badge('Belum dibayar')
             +sales_view.amounts([('Total faktur',domain.money(row['total'])),('Sisa piutang',domain.money(row['total']))])+sales_view.metadata(pairs)
-            +'<h3>Rincian barang</h3>'+table('Barang pada faktur',('Barang','Jumlah','Harga per satuan','Total'),item_row)
+            +'<h3>Rincian barang</h3><div class="sales-lines">'+table('Barang pada faktur',('Barang','Jumlah','Harga per satuan','Total'),item_row)+'</div>'
             +'<p class="sales-note">Penerimaan pembayaran, Koreksi, Hapus, Duplikat dan retur Faktur Barang belum tersedia pada tahap ini.</p>'
             +'<details class="sales-evidence"><summary>Stok, HPP dan jurnal</summary><section class="impact" data-state="ready">'+impact(s,posted=True)+'</section>'
             +'<div class="actions"><a href="/jurnal/'+str(row['jurnal'])+'">Buka jurnal</a><a href="'+text(card)+'">Kartu Stok barang ini</a></div></details>'

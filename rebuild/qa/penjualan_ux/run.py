@@ -88,6 +88,40 @@ async def browser_checks(manifest,out,origin,log):
         first=form.locator('input:not([type=hidden]):visible,select:visible').first
         await first.focus();await page.keyboard.press('Tab')
         need(await form.evaluate('(f)=>f.contains(document.activeElement)'),'Keyboard focus escaped form unexpectedly')
+       if name in('service-unpaid','service-partial','service-historical','goods-detail'):
+        money_layout=await page.evaluate("""()=>{
+         const visible=e=>!!e.getClientRects().length;
+         const box=e=>{const r=e.getBoundingClientRect();return{left:r.left,right:r.right,top:r.top,bottom:r.bottom,width:r.width}};
+         const textBox=e=>{const r=document.createRange();r.selectNodeContents(e);const rects=[...r.getClientRects()].filter(x=>x.width>0&&x.height>0);return{rows:[...new Set(rects.map(x=>Math.round(x.top*10)/10))].length,left:Math.min(...rects.map(x=>x.left)),right:Math.max(...rects.map(x=>x.right))}};
+         const amounts=[...document.querySelectorAll('.sales-document .sales-amounts dd')].filter(visible).map(e=>({text:e.textContent.trim(),box:box(e),card:box(e.parentElement),textBox:textBox(e),scrollWidth:e.scrollWidth,clientWidth:e.clientWidth}));
+         const numeric=[];
+         for(const table of document.querySelectorAll('.sales-document table')){
+          if(!visible(table))continue;
+          const columns=[...table.querySelectorAll('thead th')].map(e=>e.textContent.trim().replace(/\s+/g,' '));
+          const region=table.closest('.table-wrap');
+          for(const row of table.querySelectorAll('tbody tr'))[...row.children].forEach((e,i)=>{
+           if(e.tagName!=='TD'||!visible(e)||!/^(Jumlah|Harga per satuan|Total|Debit|Kredit)$/i.test(columns[i]||''))return;
+           numeric.push({column:columns[i],text:e.textContent.trim(),whiteSpace:getComputedStyle(e).whiteSpace,box:box(e),textBox:textBox(e),scrollWidth:e.scrollWidth,clientWidth:e.clientWidth,region:region?{box:box(region),overflowX:getComputedStyle(region).overflowX,scrollWidth:region.scrollWidth,clientWidth:region.clientWidth}:null});
+          });
+         }
+         return{amounts,numeric,documentWidth:document.documentElement.scrollWidth,viewport:innerWidth};
+        }""")
+        metrics['money_layout']=money_layout
+        (out/(str(width)+'-'+theme+'-'+name+'-money-layout.json')).write_text(json.dumps(money_layout,indent=2))
+        need(money_layout['amounts'],'Invoice amount summary missing '+name)
+        for amount in money_layout['amounts']:
+         need(amount['textBox']['rows']==1,'Summary amount wraps onto multiple lines '+name+': '+amount['text'])
+         need(amount['scrollWidth']<=amount['clientWidth']+1 and amount['textBox']['left']>=amount['card']['left']-1 and amount['textBox']['right']<=amount['card']['right']+1,'Summary amount escapes its card '+name+': '+amount['text'])
+        if width==390 and len(money_layout['amounts'])>1:
+         cards=[x['card']for x in money_layout['amounts']]
+         need(all(abs(cards[i]['left']-cards[0]['left'])<=1 and cards[i]['top']>=cards[i-1]['bottom']-1 for i in range(1,len(cards))),'Phone amount summaries must stack as one column '+name)
+        need(len(money_layout['numeric'])>=2,'Expected numeric detail cells '+name)
+        for cell in money_layout['numeric']:
+         need(cell['whiteSpace']=='nowrap'and cell['textBox']['rows']==1,'Numeric detail cell wraps '+name+': '+cell['column']+' '+cell['text'])
+         need(cell['scrollWidth']<=cell['clientWidth']+1 and cell['textBox']['left']>=cell['box']['left']-1 and cell['textBox']['right']<=cell['box']['right']+1,'Numeric text escapes its cell '+name+': '+cell['text'])
+         region=cell['region']
+         need(region and region['overflowX']in('auto','scroll')and region['box']['left']>=-1 and region['box']['right']<=width+1,'Wide numeric table is not contained in a horizontal-scroll region '+name)
+        need(money_layout['documentWidth']<=width+1,'Money table widens the document '+name)
        contrast=await page.locator('.sales-secondary:visible,.sales-search button:visible').evaluate_all("""es=>es.map(e=>{const s=getComputedStyle(e);return{text:e.textContent,color:s.color,background:s.backgroundColor}})""")
        for v in contrast:
         def lum(color):
