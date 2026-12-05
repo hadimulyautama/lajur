@@ -1,0 +1,70 @@
+{
+  "kind": "PREPAID_OWNER_RECOVERY40_CANDIDATE_QA",
+  "app_tested_sha": "4c244ce24f09a7936fedb9c8074d8853929131b3",
+  "raw_sql_sha256": "937934d4a6e8df49960cd79b5346e1d3c94d46d5df54ce8e616a52cd65ba7406",
+  "rendered_installer_sha256": "2b9fc887b7677e16430a2699a8f22ec04284a4d936a7c7863fcbe15767cc3727",
+  "baseline": "c9604492a1312e89ac38ac722ad3cdff28f49034",
+  "schema_before": "0039",
+  "schema_after": "0040",
+  "full_ci": "NOT RUN",
+  "local_units": 236,
+  "unit_files": 23,
+  "evidence_runtime": "lajur-prepaid40-runtime",
+  "evidence": {
+    "units": {
+      "path": "UNIT58-4c244ce.json",
+      "sha256": "d9a644e9a35709da57992dd17d9068b398304355077c4af9fb2814ce788ac060"
+    },
+    "native_final": {
+      "path": "positive-final/qa-native40/RESULT.json",
+      "sha256": "772dcff634feea200bc0ebe403d1efe77160940cf100dba75fd85e863e260a45"
+    },
+    "function_delta": {
+      "path": "positive-final/fixture/FUNCTION-DELTA.json",
+      "sha256": "13999155c63e21efa87b48f5faa35b68276f1592193fd5f602c91a0d243c89ad"
+    },
+    "ui": {
+      "path": "ui40-final/qa-independent40/CUMULATIVE-UI-RESULT.json",
+      "sha256": "de1bdac6f130e042e849b36a27f25bf37f6253037bb36b66ec08de92d1b21e0a"
+    },
+    "restore_final": {
+      "path": "restore40-final/run/RESULT.json",
+      "sha256": "8702be27e0433b6869197dcebbb593892d90a782a8e94c0a43590e8c6643d9aa"
+    },
+    "golden": {
+      "path": "operator40/golden39-to40/run/RESULT.json",
+      "sha256": "a406c7ff2fded649d5ffa137d57a9981f7d18cde6e726ff86c4670863520f6de"
+    },
+    "operator_rehearsal": {
+      "path": "operator40/sealed/fixture-run/RESULT.json",
+      "sha256": "9f2ee31ae2296e3bc544df0d60b9279a319301c97c91b42a0b974ca302ef13f1"
+    },
+    "negative_scope": {
+      "path": "negative40-scope/run/RESULT.json",
+      "sha256": "75a00a16241f68991299927790cadb936ff0c31b73229b5cef0f4028feb0422b"
+    },
+    "timeout_handler": {
+      "path": "release-helper-offline58/RESULT.json",
+      "sha256": "bf2ee6caa1189d55119f8c4f2f50331a15f6ee3b783d88655805cef8c703f25b"
+    },
+    "readback_fail_closed": {
+      "path": "release-helper-offline58/readback-cases/RESULT.json",
+      "sha256": "1639aee28e6783cbdcdce82a8537a9317cfa8b1f5786988f7e1eefa998033c32"
+    }
+  },
+  "release_status": "QA complete; exact GitHub targeted CI and official Beta rollout are separate pending gates at this snapshot",
+  "limitations": [
+    "Native select keyboard unproven in headless; matching standalone control behaved the same; explicit selection method recorded",
+    "Chromium fixture1366/390 light/dark; no physical Safari/hosted write claim",
+    "Lookup503 simulated; UI replay after known receipt is not a UI lost-COMMIT proof",
+    "Negative profile proves foreign root/target/identity denial, not populated foreign-assignment RLS rows or three-user handoff",
+    "Restore is same-cluster/raw-OID, not PITR/lost-volume",
+    "Authority771 serializes app provisioning only, not external privileged ALTER ROLE"
+  ],
+  "backlog": [
+    "P2: lookup error needs stronger visual treatment",
+    "P2: move recovery action closer to paused notice on mobile",
+    "Minor: whitespace between Rp and amount differs server/JS"
+  ],
+  "timestamp_utc": "2026-12-05T10:59:00.114675+00:00"
+}

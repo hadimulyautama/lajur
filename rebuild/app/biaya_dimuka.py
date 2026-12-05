@@ -67,13 +67,14 @@ from .jurnal_umum import clean, today, amount
 from .isian_persediaan import baca_form
 from .list_paging import size as list_size, offset as list_offset, page as list_page, history_sql
 
-FIELDS = ('csrf','company','permintaan','revisi','tanggal','mulai','jumlah_bulan','nilai','akun_aset','akun_beban','rekening_bayar','referensi','fingerprint','basis_pengakuan')
+FIELDS = ('csrf','company','permintaan','revisi','tanggal','mulai','jumlah_bulan','nilai','akun_aset','akun_beban','rekening_bayar','referensi','fingerprint','basis_pengakuan','basis_penugasan')
 
 def form_values(data):
     from starlette.datastructures import FormData
     # Old open forms have no recognition basis. Empty is safe for new/unstarted
     # documents; the locked writer rejects it once a recognition exists.
     if not data.getlist('basis_pengakuan'):data=FormData([*data.multi_items(),('basis_pengakuan','[]')])
+    if not data.getlist('basis_penugasan'):data=FormData([*data.multi_items(),('basis_penugasan','')])
     return baca_form(data,FIELDS,(),0,Invalid)
 
 def basis(values):
@@ -87,6 +88,19 @@ def basis(values):
         if len(set(result))!=len(result):raise ValueError
         return result
     except (ValueError,TypeError,AttributeError):raise Invalid('Basis pengakuan tidak valid. Hitung dampak kembali.')from None
+
+def assignment(values):
+    raw=values.get('basis_penugasan','')
+    if raw=='':return None
+    try:
+        if not isinstance(raw,str):raise ValueError
+        return UUID(raw)
+    except(ValueError,TypeError,AttributeError):raise Invalid('Basis penanggung jawab tidak valid. Hitung dampak kembali.')from None
+
+def receipt_assignment(conn,row):
+    from . import biaya_dimuka_penanggung_gate as owner
+    if not owner.installed(conn):return None
+    return conn.execute('SELECT basis_penugasan FROM lajur.biaya_dimuka WHERE id=%s',(row['id'],)).fetchone()[0]
 
 def payload(values):
     days={}
@@ -127,6 +141,10 @@ def store(conn,root,values,kind):
     if str(revision)!=values['revisi'] or revision<0: raise Invalid('Revisi tidak valid.')
     from . import biaya_dimuka_koreksi_gate as correction
     expected=basis(values)
+    from . import biaya_dimuka_penanggung_gate as owner
+    if owner.installed(conn):
+        return conn.execute('SELECT lajur.simpan_biaya_dimuka40(%s,%s,%s,%s,%s,%s,%s)',(root,revision,key,kind,Jsonb(payload(values)),expected,assignment(values))).fetchone()[0]
+    if assignment(values)is not None:raise Invalid('Pengalihan penanggung jawab belum aktif.')
     if correction.configured():
         return conn.execute('SELECT lajur.simpan_biaya_dimuka39(%s,%s,%s,%s,%s,%s)',(root,revision,key,kind,Jsonb(payload(values)),expected)).fetchone()[0]
     if expected:raise Invalid('Koreksi pengakuan belum aktif; tidak ada perubahan disimpan.')

@@ -1,0 +1,53 @@
+{
+  "status": "DESIGN_ORACLE_NOT_EXECUTED",
+  "baseline": "c9604492a1312e89ac38ac722ad3cdff28f49034",
+  "schema_live": "0039",
+  "currency": "IDR",
+  "unit": "integer minor; 100 minor = 1 rupiah",
+  "payment": {"day": "2026-01-10", "minor": 12001},
+  "recognition": [
+    {"ordinal": 1, "day": "2026-01-15", "minor": 4000},
+    {"ordinal": 2, "day": "2026-02-15", "minor": 4000},
+    {"ordinal": 3, "day": "2026-03-15", "minor": 4001}
+  ],
+  "states": [
+    {"case": "before_first", "bank": -12001, "asset": 12001, "expense": 0, "next": 1, "handoff": "eligible_only_if_old_owner_invalid"},
+    {"case": "failed_first", "bank": -12001, "asset": 12001, "expense": 0, "next": 1, "failure_and_retry_time": "unchanged"},
+    {"case": "one_success", "bank": -12001, "asset": 8001, "expense": 4000, "next": 2},
+    {"case": "two_success", "bank": -12001, "asset": 4001, "expense": 8000, "next": 3},
+    {"case": "completed", "bank": -12001, "asset": 0, "expense": 12001, "next": null, "handoff": "HOLD"},
+    {"case": "deleted", "bank": 0, "asset": 0, "expense": 0, "next": null, "handoff": "HOLD"}
+  ],
+  "handoff_delta": {"payment": 0, "draft": 0, "journal": 0, "number": 0, "recognition": 0, "bank": 0, "asset": 0, "expense": 0},
+  "after_separate_correction_one_success": {
+    "new_total": 10001,
+    "schedule": [3333, 3333, 3335],
+    "bank": -10001, "asset": 6668, "expense": 3333,
+    "after_next": {"bank": -10001, "asset": 3335, "expense": 6666}
+  },
+  "replay": "same actor/company/key/payload/basis returns original handoff receipt without rewinding current owner",
+  "identity": "financial version and ordinal remain canonical; owner generation is authorization, not a new posting identity",
+  "limits": ["no runtime tests", "no fixture provisioned", "no Beta or production mutation", "no CI run"],
+  "ownership_lineage_before_first": {
+    "status": "PENDING_FINAL_NATIVE_QA",
+    "steps": [
+      "v1A unstarted",
+      "legitimate handoffB",
+      "financial correctionB makesv2 defaultNULL",
+      "restoreA",
+      "A cannot correct or delete v2",
+      "second correctionB makesv3 defaultNULL",
+      "A still cannot correct or delete v3",
+      "B stays effective owner and next recognition actor"
+    ],
+    "legacy_no_handoff": "Existing39 admin edit policy preserved",
+    "required_no_mutation_on_denial": [
+      "financial version",
+      "journal",
+      "draft",
+      "recognition",
+      "number counter",
+      "assignment"
+    ]
+  }
+}

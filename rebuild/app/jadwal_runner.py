@@ -18,6 +18,7 @@ class Spec:
     due_query: str
     run_query: str
     log_tag: str
+    dispatch_args: object = None
 
 @dataclass
 class State:
@@ -78,7 +79,9 @@ async def tick(state,stop,spec,*,connect=connection,budget_seconds=BUDGET_SECOND
                         if stop.is_set() or deadline-loop.time()<min_dispatch_seconds:break
                         budget_ms=min(4000,int((deadline-loop.time()-2)*1000))
                         await c.execute("SELECT set_config('statement_timeout',%s,true),set_config('lock_timeout',%s,true)",(str(budget_ms),str(min(1000,budget_ms))))
-                        out=(await _one(c,spec.run_query,(root,selected['versi'],selected['ordinal'],uuid4())))[0]
+                        key=uuid4()
+                        args=spec.dispatch_args(root,selected,key)if spec.dispatch_args else(root,selected['versi'],selected['ordinal'],key)
+                        out=(await _one(c,spec.run_query,args))[0]
                         await c.commit()  # Receipt + journal become visible together.
                         result['committed']+=out['jenis']=='berhasil'
                         result['failed']+=out['jenis']=='gagal'

@@ -107,7 +107,7 @@ def route(path, title='Halaman'):
                  'posting': 'Tinjau', 'grup': 'Grup Kontak', 'satuan': 'Satuan',
                  'impor': 'Impor', 'laporan': 'Laporan', 'pengaturan': 'Pengaturan',
                  'sumber': 'Sumber Biaya', 'riwayat-dihapus': 'Riwayat Dihapus',
-                 'riwayat': 'Riwayat Penghapusan'}
+                 'riwayat': 'Riwayat Penghapusan', 'penanggung-jawab': 'Alihkan Penanggung Jawab'}
         current = names.get(action, 'Detail')
         if root == '/manufaktur' and len(parts) == 3 and parts[1] == 'versi' and re.fullmatch(_UUID, parts[0]):
             return root, [(root, label), (root + '/' + parts[0], 'Detail'), ('', 'Versi Formula')]
@@ -118,7 +118,7 @@ def route(path, title='Halaman'):
         crumbs = [(root, label)]
         # Only actual document GET routes are parents of their editor/confirmation.
         match = re.match(r'^(' + _UUID + r')(?:/|$)', '/'.join(parts))
-        if match and action in ('ubah', 'koreksi', 'hapus', 'duplikat', 'bayar', 'posting', 'sumber', 'riwayat'):
+        if match and action in ('ubah', 'koreksi', 'hapus', 'duplikat', 'bayar', 'posting', 'sumber', 'riwayat', 'penanggung-jawab'):
             prefix = root + ('/dokumen' if root == '/biaya' else '')
             crumbs.append((prefix + '/' + match[1], 'Detail'))
         crumbs.append(('', current))
