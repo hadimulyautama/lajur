@@ -16,8 +16,14 @@ def checks():
     overrides={base.CATALOG:BASE38_AFTER,correction.CATALOG:PRIOR39_AFTER,prior.CATALOG:PRIOR40_AFTER,stock.CATALOG:STOCK34_AFTER}
     return [(ROLES if q==numbers.ROLES else q,p,overrides.get(q,v))for q,p,v in prior.checks()]+[(FOOTPRINT,None,True),(CATALOG,None,EXPECTED),(REGISTRY,None,MIGRATION_SHA)]
 def pinned():return all(v!='0'*64 for v in(EXPECTED,BASE38_AFTER,PRIOR39_AFTER,PRIOR40_AFTER,STOCK34_AFTER,MIGRATION_SHA))
-def ready(conn):return pinned()and all(conn.execute(q,p).fetchone()==(v,)for q,p,v in checks())
+def ready(conn):
+    from . import berulang_perusahaan_gate as successor
+    if successor.installed(conn):return successor.ready(conn)
+    return pinned()and all(conn.execute(q,p).fetchone()==(v,)for q,p,v in checks())
 async def async_ready(conn):
+    from . import berulang_perusahaan_gate as successor
+    probe=await conn.execute(successor.FOOTPRINT)
+    if await probe.fetchone()==(True,):return await successor.async_ready(conn)
     if not pinned():return False
     for q,p,v in checks():
         c=await conn.execute(q,p)

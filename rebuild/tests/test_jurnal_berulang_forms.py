@@ -33,7 +33,8 @@ class Forms(unittest.TestCase):
   html=v.editor(uuid4(),x,[],kind='ubah',before=row,state=state,operator='baru@contoh.invalid');tags=Tags(html).tags
   self.assertEqual(len([a for t,a in tags if a.get('name')=='interval_bulan']),1)
   self.assertIn('data-repeat-first="2"',html)
-  self.assertIn('lama@contoh.invalid',html);self.assertIn('baru@contoh.invalid',html)
+  self.assertNotIn('lama@contoh.invalid',html);self.assertIn('baru@contoh.invalid',html)
+  self.assertIn('Pelaksana tetap Sistem perusahaan',html);self.assertNotIn('mengambil tanggung jawab',html)
   self.assertIn('readonly',next(a for t,a in tags if a.get('name')=='mulai'))
   self.assertEqual(len([a for t,a in tags if 'data-date-field' in a]),1) # end only
  def test_recovery_preserves_rows_request_and_escapes_references(self):

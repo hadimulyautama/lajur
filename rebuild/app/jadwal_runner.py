@@ -10,6 +10,11 @@ BUDGET_SECONDS=20
 MAX_EVENTS=10
 MIN_DISPATCH_SECONDS=7
 POLL_SECONDS=60
+SYSTEM_PRINCIPALS="""SELECT p.role_name,p.perusahaan_id FROM lajur.eksekutor_perusahaan41 p
+ JOIN lajur.perusahaan c ON c.id=p.perusahaan_id JOIN pg_roles r ON(r.rolname,r.oid)=(p.role_name,p.role_oid)
+ WHERE p.aktif AND c.aktif AND r.rolcanlogin AND NOT r.rolsuper AND NOT r.rolbypassrls AND p.role_name>%s
+ ORDER BY p.role_name LIMIT 100"""
+
 @dataclass(frozen=True)
 class Spec:
     ready: object

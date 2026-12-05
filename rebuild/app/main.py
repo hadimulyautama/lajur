@@ -220,6 +220,8 @@ def health():
                 raise ValueError('Transaksi Berulang memerlukan Jurnal Umum aktif.')
             if recurring_gate.runner_configured() and not recurring_gate.configured():
                 raise ValueError('Pelaksana jadwal memerlukan fitur aktif.')
+            if recurring_gate.runner_configured() and os.environ.get('LAJUR_POSTING_ENABLED')!='1':
+                raise ValueError('Pelaksanaan Transaksi Berulang memerlukan posting aktif.')
             if (recurring_gate.configured() or recurring_gate.installed(connection)) and not recurring_gate.ready(connection):
                 raise ValueError('Transaksi Berulang belum siap.')
             if (jurnal_umum_gate.configured() or jurnal_umum_gate.installed(connection)) and not jurnal_umum_gate.ready(connection):

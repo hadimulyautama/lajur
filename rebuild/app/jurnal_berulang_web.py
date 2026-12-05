@@ -5,7 +5,7 @@ import psycopg
 from fastapi import APIRouter,Depends,HTTPException,Request
 from fastapi.responses import RedirectResponse
 from . import jurnal_berulang as domain,jurnal_berulang_tampilan as view,jurnal_berulang_gate as gate,web
-from . import jurnal_umum as manual
+from . import jurnal_umum as manual,berulang_perusahaan_gate as company_gate
 from .produk_web import _browser_form
 from .persediaan_forms import response_page
 router=APIRouter();BASE=domain.BASE
@@ -14,7 +14,7 @@ def session(request):
     if not gate.configured():raise HTTPException(404,'Transaksi Berulang sedang disiapkan.')
     return web._session(request)
 def available(conn):
-    if not gate.ready(conn):raise HTTPException(503,'Transaksi Berulang belum siap. Tidak ada perubahan disimpan.')
+    if not company_gate.ready(conn):raise HTTPException(503,'Transaksi Berulang belum siap. Tidak ada perubahan disimpan.')
 def initial(active,request):
     return dict(mulai=manual.today().isoformat(),interval_bulan='1',selesai='',tanpa_akhir='',nomor='',referensi='',baris=[dict(akun='',deskripsi='',debit='',kredit='') for _ in range(2)],
         operator_id=str(active[0]),csrf=request.cookies.get('lajur_csrf',''),company=str(active[1]),permintaan=str(uuid4()),revisi='0',aksi='simpan')
@@ -24,11 +24,30 @@ def identity_labels(ids):
     with db.identitas() as c:
         c.execute('SET TRANSACTION READ ONLY')
         return dict(c.execute('SELECT id,email FROM lajur.pengguna WHERE id=ANY(%s)',(list(ids),)).fetchall())
+def audit_context(company,history,attempts,original=None):
+    from . import db
+    actors={v['pengguna_id']for v in history}
+    actors.update(a['pengguna_id']for a in attempts)
+    actors.update((a.get('snapshot')or{}).get('pembuat_versi')for a in attempts)
+    if original:actors.add(original['pengguna_id'])
+    actors={UUID(str(a))for a in actors if a is not None}
+    with db.identitas()as c:
+        c.execute('SET TRANSACTION ISOLATION LEVEL REPEATABLE READ, READ ONLY')
+        title=c.execute('SELECT nama FROM lajur.perusahaan WHERE id=%s',(company,)).fetchone()
+        labels={str(i):('Sistem'if kind=='sistem'else email)for i,email,kind in c.execute('SELECT id,email,jenis_subjek FROM lajur.pengguna WHERE id=ANY(%s::uuid[])',(list(actors),))}
+    return title[0]if title else 'Perusahaan ini',labels
+
 def editor(root,values,accounts,*,active,**kwargs):
     if kwargs.get('uncertain'):return view.editor(root,values,accounts,**kwargs)
     try:operator=identity_labels([active[0]]).get(active[0],'Akun admin yang sedang masuk')
     except psycopg.Error:operator='Akun admin yang sedang masuk'
     return view.editor(root,values,accounts,operator=operator,**kwargs)
+def render_detail(active,row,state,history,attempts,original,page=1):
+    company_label,labels=audit_context(active[1],history,attempts,original)
+    for version in history:version['aktor_label']=labels.get(str(version['pengguna_id']),'Akun terdahulu')
+    return view.detail(row,state,history,attempts,page,actor=str(active[0]),company=str(active[1]),company_label=company_label,actor_names=labels,
+        created_by=labels.get(str(original['pengguna_id']),'Akun terdahulu')if original else 'Akun terdahulu',changed_by=labels.get(str(row['pengguna_id']),'Akun terdahulu'))
+
 def choices(conn,values):
     found=manual.accounts(conn,[r['akun'] for r in values['baris']])
     if len(found)>2000:raise HTTPException(503,'Daftar akun terlalu besar untuk formulir ini; belum ada perubahan disimpan.')
@@ -63,10 +82,8 @@ def detail(request:Request,root:UUID,page:int=1):
         with web._principal(active,read_snapshot=True) as c:
             available(c);row=domain.source(c,root)
             if not row:return '<section class="panel"><p>Jadwal tidak tersedia di perusahaan ini.</p></section>'
-            history=domain.versions(c,root);state=domain.status(c,root);attempts=domain.executions(c,root,page)
-        labels=identity_labels([r['pengguna_id'] for r in history])
-        for version in history:version['aktor_label']=labels.get(version['pengguna_id'],'Akun terdahulu')
-        return view.detail(row,state,history,attempts,page,actor=str(active[0]),company=str(active[1]))
+            history=domain.versions(c,root);state=domain.status(c,root);attempts=domain.executions(c,root,page);original=domain.original(c,root)
+        return render_detail(active,row,state,history,attempts,original,page)
     return web._stream_page('Detail Transaksi Berulang',active,request,load,SCAFFOLD)
 def open_form(request,root,kind):
     active=session(request)
@@ -75,7 +92,7 @@ def open_form(request,root,kind):
             available(c);row=domain.source(c,root)
             if not row:return '<p>Jadwal tidak tersedia di perusahaan ini.</p>'
             state=domain.status(c,root)
-            if row['aksi']=='hapus':return view.detail(row,state,domain.versions(c,root),domain.executions(c,root),actor=str(active[0]),company=str(active[1]))
+            if row['aksi']=='hapus':return render_detail(active,row,state,domain.versions(c,root),domain.executions(c,root),domain.original(c,root))
             values=initial(active,request);values.update(domain.values_from(row),revisi=str(row['versi']))
             accounts=choices(c,values) if kind=='ubah' else []
         return editor(root,values,accounts,active=active,kind=kind,before=row,state=state)

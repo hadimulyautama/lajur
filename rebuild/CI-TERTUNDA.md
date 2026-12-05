@@ -1058,3 +1058,9 @@ QA independen native/UI, oracle akuntansi, dua profil tenant, raw95/OID restore,
 ## Otomasi perusahaan41 — QA lulus, promosi pending
 
 Kode9024de46638caff529e0bf9dc02b259390d267e1:311unit/33entrypoint terarah PASS lokal; matriks dan hash di BIAYA-DIMUKA41-QA.md dan bukti-otomasi-perusahaan41.json. SQL/PG/browser/restore ditelusuri per versi dan lingkup. Remote exact, reader40compat hosted, bridge/migrasi41/aktivasi masih pending pada checkpoint ini. Full CI NOT RUN, tanpa bypass. Run merah mock/TLS/health sebelumnya tetap dipertahankan dengan penyebab dan koreksi.
+
+## Transaksi Berulang42 — kandidat QA terarah
+
+Baseline Beta #59 `279b192`/schema0041; app exact `89f93732cd1413cbc147729ca42c7342916aefa6`. 69unit memori/entry/startup, nativeSQL (22guard,7race,legacy/cooldown/replay), manual-output koreksi, Chromium1366/390 dan installer/backup98/restore/coldstart lulus terlingkup. Detail/hash/limits di TRANSAKSI-BERULANG42-QA.md dan bukti-berulang-perusahaan42.json; NativeHTTPS200/allhumanoff dan cache-onlyobserver0→4 lulus dengan review AppSec; ini pemanasan cache eksplisit worker0, bukan bukti heartbeat daemon. Penutupan lab, remotecheck exact dan aktivasi Beta masih gerbang promosi.
+
+FullCI **NOT RUN**, tanpa perintah eksplisit per-run. Workflow penuh428957709 disabled_manually; targeted430403605 aktifPR-only. Basefeature279protectedfalse/requiredchecks kosong pada readback, bukan izin bypass. Commit dokumen promosi mempertahankan source155; remote targeted wajib headPRexact dan dicatat pada receipt rilis. Tidak mengulang69 atau seluruh QA tanpa delta source. Sourceperiodlocked/crossperiod manual, daemon/midnight, Safari/fisik, keyboard penuh dan hostedwrite belum dibuktikan42. Minimum rollback reader42/dueworker0, tanpa downgrade schema/history. Tidak ada penulisan transaksi nyata atau aktivasi antrean lama.
