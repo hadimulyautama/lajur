@@ -49,6 +49,27 @@ class RequestIsolation(unittest.IsolatedAsyncioTestCase):
             await app(scope,None,None)
             self.assertEqual(observed[-1],expected)
 
+    async def test_stock_double_validation_does_not_use_literal_simpan_as_uuid(self):
+        from fastapi import FastAPI
+        from uuid import UUID
+        app=FastAPI()
+        paths=['/penjualan/barang','/manufaktur/konversi','/pembelian/tagihan']
+        async def detail(ident:UUID): return {}
+        async def new(): return {}
+        for base in paths:
+            app.add_api_route(base+'/baru',new,methods=['GET'])
+            app.add_api_route(base+'/{ident}',detail,methods=['GET'])
+            app.add_api_route(base,new,methods=['GET'])
+        observed=[]
+        async def endpoint(scope,receive,send): observed.append(h.logical_path())
+        middleware=h.HeaderRequestContext(endpoint)
+        ident=str(uuid4())
+        cases=[('/penjualan/barang/simpan/'+ident,'/penjualan/barang/baru'),('/manufaktur/konversi/simpan/'+ident,'/manufaktur/konversi/baru'),('/pembelian/tagihan/simpan/baru/'+ident,'/pembelian/tagihan/baru'),('/pembelian/tagihan/simpan/ubah/'+ident,'/pembelian/tagihan')]
+        for path,expected in cases:
+            scope=dict(type='http',app=app,path=path,method='POST',headers=[(b'host',b'local.invalid'),(b'referer',('https://local.invalid'+path).encode())])
+            await middleware(scope,None,None)
+            self.assertEqual(observed[-1],expected)
+
     async def test_concurrent_thread_context_and_reset(self):
         seen=[]
         async def endpoint(scope,receive,send):

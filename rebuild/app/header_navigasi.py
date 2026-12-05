@@ -19,15 +19,38 @@ class HeaderRequestContext:
         host = headers.get(b'host', b'').decode('latin1')
         routes = getattr(scope.get('app'), 'routes', ())
         def is_get(path):
-            return bool(path and route(path)[0] and any('GET' in getattr(r, 'methods', ()) and r.path_regex.fullmatch(path) for r in routes))
-        safe_ref = ref.path if ref.scheme in ('https', 'http') and ref.netloc == host and is_get(ref.path) else ''
+            if not path or not route(path)[0]: return False
+            for r in routes:
+                if 'GET' not in getattr(r, 'methods', ()): continue
+                match = r.path_regex.fullmatch(path)
+                if not match: continue
+                # FastAPI regexes are often generic [^/]+ even for UUID parameters.
+                # A matching pattern alone must not turn a POST literal into a GET parent.
+                valid = True
+                for field in getattr(getattr(r, 'dependant', None), 'path_params', ()):
+                    try:
+                        _, errors = field.validate(match.groupdict().get(field.alias), {}, loc=('path', field.alias))
+                        if errors: valid = False; break
+                    except (TypeError, ValueError):
+                        valid = False; break
+                if valid: return True
+            return False
+        safe_ref = ref.path if scope.get('method') != 'GET' and ref.scheme in ('https', 'http') and ref.netloc == host and is_get(ref.path) and route(ref.path)[0] == route(scope.get('path', ''))[0] else ''
         path = scope.get('path', '')
         if scope.get('method') != 'GET' and not safe_ref:
             parent = path.rsplit('/', 1)[0]
             candidates = [path]
             if path.endswith('/buat'): candidates.insert(0, route(path)[0] + '/baru')
             if path.endswith('/koreksi'): candidates.append(parent + '/ubah')
-            candidates.append(parent)
+            if re.fullmatch(r'/penjualan/barang/simpan/' + _UUID + r'(?:/pratinjau)?', path):
+                candidates.insert(0, '/penjualan/barang/baru')
+            if re.fullmatch(r'/manufaktur/konversi/simpan/' + _UUID + r'(?:/pratinjau)?', path):
+                candidates.insert(0, '/manufaktur/konversi/baru')
+            if re.fullmatch(r'/manufaktur/konversi/pengaturan/simpan/' + _UUID + r'(?:/pratinjau)?', path):
+                candidates.insert(0, '/manufaktur/konversi/pengaturan')
+            if re.fullmatch(r'/pembelian/tagihan/simpan/baru/' + _UUID + r'(?:/pratinjau)?', path):
+                candidates.insert(0, '/pembelian/tagihan/baru')
+            candidates.extend((parent, route(path)[0]))
             safe_ref = next((p for p in candidates if is_get(p)), '')
         token = _request.set((scope.get('path', ''), scope.get('method', 'GET'), safe_ref))
         try:

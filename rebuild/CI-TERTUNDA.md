@@ -1018,3 +1018,9 @@ Gerbang53: kandidat exact dan CI terarah, QA delta final, reader37 kompatibel36 
 ## Navigasi/sidebar54 —4Desember2026
 
 Baseline#53 f81553c, schema0037. Perubahan presentasi/navigation lintas modul; tidak ada SQL/writer/migrasi. CI penuh **NOT RUN** sesuai instruksi Wahid. Cakupan penuh tetap tertunda dan tidak disamakan dengan tes terarah. Tes terarah selector per berkas dan QA independen HP/desktop diperlukan untuk promosi; exact SHA/run, hasil dan status gerbang dicatat dalam receipt rilis54. Rollback kode#53 pada schema0037, tanpa downgrade database.
+
+## Header dan navigasi 55 — 5 Desember 2026
+
+Baseline 54 `c362b514`, skema 0037. Full CI **TIDAK DIJALANKAN**, workflow penuh 428957709 terverifikasi `disabled_manually`, workflow terarah 430403605 aktif. Tidak ada bypass/skip. Kandidat awal `75a75cdf` lulus 83 unit terarah; QA Chromium 1366/800/390 dan hash canonical A/B cocok. Delta berikutnya menutup validasi typed path GET saat POST invalid berulang. Tidak mengubah writer atau skema; CSS/JS/tema pada delta Python ini identik dengan kandidat awal.
+
+Exact final, hasil QA delta, CI terarah remote, status rilis/rollback dan batas hosted disimpan di receipt rilis 55; jangan menyamakan bukti fixture dengan pengujian Beta sesudah login. API rules GitHub cabang tidak tersedia pada paket repo privat (403 fitur berbayar); metadata cabang baseline menunjukkan protected=false. Tidak mengubah akses/plan/required checks. Promosi tetap menunggu tes relevan, readback patch dua field sumber web saja dan verifikasi runtime.
