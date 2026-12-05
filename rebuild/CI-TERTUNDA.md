@@ -1,5 +1,16 @@
 # CI penuh tertunda — Lajur
 
+## Biaya Dibayar di Muka 56 — 5 Desember 2026, kandidat
+
+Baseline Beta55 `01c70e47ff9f544d8775c5c07da7a2f00822fa5d`, schema0037. Kandidat transaksi/UI `898f765559d902cfdcd3edc26d01f78a416b6a69` dan delta teks arah pembalik, label mesin jurnal serta koordinasi shutdown dua worker. Exact head promosi dicatat di receipt rilis, bukan diasumsikan dari hasil lama.
+
+**Full CI NOT RUN.** Workflow428957709 tetap disabled_manually; targeted430403605 aktif terverifikasi sebelum push. Tidak ada pengecualian required checks. Tes terarah exact remote masih menunggu push pada checkpoint ini.
+
+Bukti terpisah pada PostgreSQL18.7 native sintetis: SQL `8aaa0e5b6f2724f175bb134cc37732f7cbbdd8a79fb9373fdbb6d927991a3593` lulus pembayaran, seluruh pengakuan, pembulatan, kalender, cutoff, replay/race, COMMIT tanpa acknowledgment, deferred failure, pencabutan akses dan tenant. Browser Chromium1366/390 terang/gelap menjalankan14kelompok melalui sidebar dan formulir, termasuk empat POST finansial unik, Ubah/Hapus sebelum pengakuan, Batal, no-JS, picker dan recovery. Controlled worker tick terpisah lulus; tidak menjalankan daemon otomatis dalam QA. Delta copy terakhir direview akuntansi/UX dan unit; tidak mengklaim seluruh browser diulang pada head final.
+
+Installer final rollback/install/replay mempertahankan90tabel lama selain registry. Operator38-v2 lulus backup/restore karantina/migrasi/unfreeze pada fixture37; data hasil QA38 juga direstore identik93tabel/3sequence, ACL/katalog dan gate tiga role. Ini latihan same-cluster, bukan PITR/lost-volume recovery atau backup aktual Beta. Reader rollback minimum38 dengan kedua flag prepaid mati; schema38/provenance tetap. Hosted setelah login/POST, Safari/HP fisik, daemon berkala dan skala performa representatif belum diuji pada irisan ini. Ubah/Hapus finansial setelah pengakuan serta pengalihan penanggung jawab saat akses dicabut belum tersedia.
+
+
 ## Nomor sumber jurnal per mesin —4Desember2026, kandidat lokal
 
 Baseline aktif #49 `8aa704a7d7d39ac69c611b7e62b3dc178bb4ae66`, schema0036. Kandidat read-only121berkas/manifest `d67815a4819412d136384f5f52ac633c1650d9debd3ae981105882f518e49d05`.53unit terarah5berkas dan19QA browser independen390/1366 lulus; nomor6modul+manual, asal/pembalik/pengganti, root/versi, Batal dan tenant tercakup. Oracle akuntansi independen delta dan kasus SQLdomain owner dibedakan dari entryUI. Detail dan gap nomor peristiwa ada di [QA50](NOMOR-SUMBER50-QA.md).

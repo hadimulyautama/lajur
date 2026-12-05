@@ -1,6 +1,6 @@
 """Read immutable canonical numbers. GET never allocates, updates or guesses identities."""
 from . import nomor_jurnal_gate as gate
-LABELS={'BT':'Biaya terutang lama','BBT':'Pembayaran biaya terutang lama','BY':'Biaya','BBY':'Pembayaran Biaya',
+LABELS={'BDM':'Biaya Dibayar di Muka','ABDM':'Pengakuan Biaya Dibayar di Muka','BT':'Biaya terutang lama','BBT':'Pembayaran biaya terutang lama','BY':'Biaya','BBY':'Pembayaran Biaya',
  'HBY':'Penghapusan Biaya','FJ':'Faktur Jasa','TFJ':'Penerimaan Faktur Jasa','SA':'Saldo Awal',
  'PB':'Tagihan Pembelian','BPB':'Pembayaran Pembelian','KP':'Konversi Produk','FB':'Faktur Barang',
  'JU':'Jurnal Manual','JUB':'Transaksi Berulang','LAMA':'Sumber belum teridentifikasi'}
@@ -13,7 +13,7 @@ def enrich(conn,journals,sources):
         row.update(nomor_jurnal=number,nomor_jurnal_backfill=backfill,mesin_jurnal=engine,kaki_jurnal=leg,asal_jurnal=origin)
         if not row.get('nomor'):row['nomor']=number
         row['label_sumber_jurnal']=LABELS.get(engine,'Jurnal')
-        row.setdefault('aksi','buat' if leg=='catat' else 'balik')
+        row.setdefault('aksi','balik' if leg=='balik' else 'buat')
     if any(not result.get(j,{}).get('nomor_jurnal') for j in journals):raise ValueError('Nomor jurnal belum dapat dibaca lengkap; muat ulang setelah pemeriksaan pembukuan.')
     return result
 

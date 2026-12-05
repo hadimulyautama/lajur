@@ -38,6 +38,14 @@ class Numbers(unittest.TestCase):
   rendered=migration.migration();self.assertNotIn('%s',rendered);self.assertIn('SET LOCAL ROLE postgres;',rendered);self.assertIn('ORDER BY perusahaan_id,tanggal,diposting_pada,id',rendered);self.assertIn('LAJUR_MIGRATION_0037_NOMOR_JURNAL_OK',rendered)
   from app import nomor_jurnal_gate as gate
   self.assertEqual(gate.MIGRATION_SHA,hashlib.sha256((ROOT/'migrations/0037_nomor_jurnal.sql').read_bytes()).hexdigest())
+ def test_recognition_is_a_posting_not_a_reversal_in_fallback_reader(self):
+  journal=uuid4()
+  class C:
+   def execute(self,*args):return self
+   def fetchall(self):return [(journal,'LJ-ABDM-2026-000001','ABDM','pengakuan',uuid4(),False)]
+  with patch.dict(os.environ,LAJUR_NOMOR_JURNAL_ENABLED='1'):
+   row=n.enrich(C(),[journal],{})[journal]
+  self.assertEqual(row['aksi'],'buat');self.assertEqual(row['label_sumber_jurnal'],'Pengakuan Biaya Dibayar di Muka')
  def test_historical_generator_still_extracts_original_partial_SQL(self):
   old=_check('dokumen_biaya_parsial_gate.py');self.assertIn("strpos(prosrc,'lajur.kunci_request_biaya')",old);self.assertIn("to_regprocedure('lajur.posting_draf(uuid,integer,date,uuid)')",old);self.assertNotIn('_posting_draf_inti16_37',old)
 if __name__=='__main__':unittest.main()

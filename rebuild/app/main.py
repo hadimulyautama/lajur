@@ -30,6 +30,8 @@ from .buku_besar_web import router as buku_besar_router
 app.include_router(buku_besar_router)
 from .jurnal_berulang_web import router as jurnal_berulang_router
 app.include_router(jurnal_berulang_router)
+from .biaya_dimuka_web import router as biaya_dimuka_router
+app.include_router(biaya_dimuka_router)
 from .jurnal_umum_web import router as jurnal_umum_router
 from . import jurnal_umum_gate
 app.include_router(jurnal_umum_router)
@@ -85,18 +87,31 @@ async def start_recurring():
         app.state.recurring_stop=asyncio.Event()
         app.state.recurring_task=asyncio.create_task(recurring.serve(app.state.recurring_stop))
 
-@app.on_event('shutdown')
-async def stop_recurring():
+@app.on_event('startup')
+async def start_prepaid():
     import asyncio
-    stop=getattr(app.state,'recurring_stop',None)
-    task=getattr(app.state,'recurring_task',None)
-    if stop is not None:stop.set()
-    if task is not None:
-        try:await asyncio.wait_for(task,22)
+    from . import biaya_dimuka_runner as prepaid
+    app.state.prepaid_stop=None
+    app.state.prepaid_task=None
+    if prepaid.enabled():
+        app.state.prepaid_stop=asyncio.Event()
+        app.state.prepaid_task=asyncio.create_task(prepaid.serve(app.state.prepaid_stop))
+
+@app.on_event('shutdown')
+async def stop_schedules():
+    import asyncio
+    tasks=[]
+    # Stop both schedulers before waiting; the shutdown budget is shared.
+    for name in ('recurring','prepaid'):
+        stop=getattr(app.state,name+'_stop',None)
+        task=getattr(app.state,name+'_task',None)
+        if stop is not None:stop.set()
+        if task is not None:tasks.append(task)
+    if tasks:
+        try:await asyncio.wait_for(asyncio.gather(*tasks,return_exceptions=True),22)
         except TimeoutError:
-            task.cancel()
-            try:await task
-            except asyncio.CancelledError:pass
+            for task in tasks:task.cancel()
+            await asyncio.gather(*tasks,return_exceptions=True)
 
 
 @app.middleware('http')
@@ -180,6 +195,13 @@ def health():
             from . import konversi_gate
             if (konversi_gate.configured() or konversi_gate.installed(connection)) and not konversi_gate.ready(connection):
                 raise ValueError('Konversi Produk belum siap.')
+            from . import biaya_dimuka_gate as prepaid_gate
+            if prepaid_gate.runner_configured() and not prepaid_gate.configured():
+                raise ValueError('Pengakuan bulanan memerlukan Biaya Dibayar di Muka aktif.')
+            if prepaid_gate.configured() and os.environ.get('LAJUR_POSTING_ENABLED')!='1':
+                raise ValueError('Biaya Dibayar di Muka memerlukan posting aktif.')
+            if (prepaid_gate.configured() or prepaid_gate.installed(connection)) and not prepaid_gate.ready(connection):
+                raise ValueError('Biaya Dibayar di Muka belum siap.')
             from . import jurnal_berulang_gate as recurring_gate
             if recurring_gate.configured() and not jurnal_umum_gate.configured():
                 raise ValueError('Transaksi Berulang memerlukan Jurnal Umum aktif.')
