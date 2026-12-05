@@ -13,7 +13,7 @@ def enrich(conn,journals,sources):
         row.update(nomor_jurnal=number,nomor_jurnal_backfill=backfill,mesin_jurnal=engine,kaki_jurnal=leg,asal_jurnal=origin)
         if not row.get('nomor'):row['nomor']=number
         row['label_sumber_jurnal']=LABELS.get(engine,'Jurnal')
-        row.setdefault('aksi','buat' if leg=='catat' else 'balik')
+        row.setdefault('aksi','balik' if leg=='balik' else 'buat')
     if any(not result.get(j,{}).get('nomor_jurnal') for j in journals):raise ValueError('Nomor jurnal belum dapat dibaca lengkap; muat ulang setelah pemeriksaan pembukuan.')
     return result
 
