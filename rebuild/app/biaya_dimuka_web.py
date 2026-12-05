@@ -6,7 +6,7 @@ import psycopg
 from fastapi import APIRouter,Depends,HTTPException,Request
 from fastapi.responses import RedirectResponse
 from . import biaya_dimuka as domain,biaya_dimuka_tampilan as view,biaya_dimuka_gate as gate,biaya_dimuka_runner as runner,web
-from . import biaya_dimuka_koreksi_gate as correction
+from . import biaya_dimuka_koreksi_gate as correction,biaya_dimuka_penanggung as ownership
 from .biaya_dimuka_koreksi import Correction,Accounts
 from .produk_web import _browser_form
 from .persediaan_forms import response_page,checked_json
@@ -18,16 +18,18 @@ def session(request):
 def available(conn):
     if not gate.ready(conn):raise HTTPException(503,'Biaya Dibayar di Muka belum siap. Isian dipertahankan.')
 def initial(active,request):
-    return dict(tanggal=domain.today().isoformat(),mulai=domain.today().isoformat(),jumlah_bulan='12',nilai='',akun_aset='',akun_beban='',rekening_bayar='',referensi='',csrf=request.cookies.get('lajur_csrf',''),company=str(active[1]),permintaan=str(uuid4()),revisi='0',fingerprint='',basis_pengakuan='[]')
+    return dict(tanggal=domain.today().isoformat(),mulai=domain.today().isoformat(),jumlah_bulan='12',nilai='',akun_aset='',akun_beban='',rekening_bayar='',referensi='',csrf=request.cookies.get('lajur_csrf',''),company=str(active[1]),permintaan=str(uuid4()),revisi='0',fingerprint='',basis_pengakuan='[]',basis_penugasan='')
 def options(conn,active,values):
     result={k:domain.choices(conn,active[1],k,selected=values.get(n,''))for k,n in(('aset','akun_aset'),('beban','akun_beban'),('kas','rekening_bayar'))}
     return result
 def hold(conn,row,state):
     if row['aksi']=='hapus':return 'Pencatatan ini sudah dihapus; jurnal asal dan jejak pembalik tetap tercatat.'
-    if state['jumlah_berhasil']:
+    if state['jumlah_berhasil']or state.get('penugasan'):
         if not correction.configured():return 'Pengakuan sudah dimulai. Ubah/Hapus finansial belum tersedia; jurnal dan sisa aset tetap tercatat.'
         who=conn.execute("SELECT pengguna_id,session_user::name,(SELECT oid FROM pg_roles WHERE rolname=session_user)FROM lajur.konteks()").fetchone()
-        if (row['pengguna_id'],row['prinsipal'],row['prinsipal_oid'])!=who:return 'Koreksi setelah pengakuan hanya oleh penanggung jawab aktif yang sama. Pengalihan penanggung jawab belum tersedia.'
+        effective=state.get('penanggung_jawab')
+        expected=(UUID(effective['pengguna']),effective['prinsipal'],int(effective['oid']))if effective else(row['pengguna_id'],row['prinsipal'],row['prinsipal_oid'])
+        if expected!=who:return 'Ubah/Hapus hanya oleh penanggung jawab aktif dokumen ini. Periksa akses atau pulihkan penanggung jawab bila aksesnya dijeda.'
     dates=[('pembayaran',row['tanggal'])]
     if correction.configured():dates += [('pengakuan',e['tanggal'])for e in domain.current_success(conn,row['id'])]
     from .tampilan_tanggal import tanggal_tampil
@@ -101,8 +103,9 @@ def preview_data(conn,active,root,kind,values):
     # Bind the displayed financial fields and actor. SQL independently validates
     # the current version, authorization, period and accounts under its lock.
     _,secret=web._settings()
-    signed=json.dumps([str(root),kind,str(key),revision,str(active[0]),str(active[1]),str(active[2]),normalized,basis],sort_keys=True,separators=(',',':')).encode()
-    return dict(snapshot=snap,fingerprint=hmac.new(secret,signed,hashlib.sha256).hexdigest(),basis_pengakuan=basis)
+    assignment=str(state['penugasan'])if state and state.get('penugasan')else ''
+    signed=json.dumps([str(root),kind,str(key),revision,str(active[0]),str(active[1]),str(active[2]),normalized,basis,assignment],sort_keys=True,separators=(',',':')).encode()
+    return dict(snapshot=snap,fingerprint=hmac.new(secret,signed,hashlib.sha256).hexdigest(),basis_pengakuan=basis,basis_penugasan=assignment)
 def parse(request,active,data):
     try:values=domain.form_values(data);company=UUID(values['company'])
     except (domain.Invalid,ValueError,TypeError)as exc:raise HTTPException(422,str(exc))from None
@@ -149,8 +152,8 @@ def detail(request:Request,root:UUID):
         with web._principal(active,read_snapshot=True)as c:
             available(c);row=domain.source(c,root)
             if not row:return '<section class="panel"><p>Dokumen tidak tersedia di perusahaan ini.</p></section>'
-            state=domain.status(c,root);reason=hold(c,row,state);events=domain.executions(c,root);versions=domain.history(c,root)
-        return view.detail(row,state,events,versions,runner_enabled=runner.enabled(),hold=reason)
+            state=domain.status(c,root);reason=hold(c,row,state);events=domain.executions(c,root);versions=domain.history(c,root);owner_info=ownership.info(c,active[1],row,state)
+        return view.detail(row,state,events,versions,runner_enabled=runner.enabled(),hold=reason,ownership=owner_info)
     return web._stream_page('Detail Biaya Dibayar di Muka',active,request,load,SCAFFOLD)
 def open_form(request,root,kind):
     active=session(request)
@@ -159,7 +162,7 @@ def open_form(request,root,kind):
             available(c);row=domain.source(c,root)
             if not row:return '<section class="panel"><p>Dokumen tidak tersedia di perusahaan ini.</p></section>'
             state=domain.status(c,root);reason=hold(c,row,state)
-            if reason:return view.detail(row,state,domain.executions(c,root),domain.history(c,root),runner_enabled=runner.enabled(),hold=reason)
+            if reason:return view.detail(row,state,domain.executions(c,root),domain.history(c,root),runner_enabled=runner.enabled(),hold=reason,ownership=ownership.info(c,active[1],row,state))
             values=initial(active,request);values.update(domain.values_from(row));found=options(c,active,values)
         return view.editor(root,values,found,kind=kind,before=row,state=state)
     return web._stream_page(('Ubah'if kind=='ubah'else 'Hapus')+' Biaya Dibayar di Muka',active,request,load,SCAFFOLD)
@@ -197,13 +200,14 @@ def save(request:Request,root:UUID,kind:str,data=Depends(browser_form)):
         with web._principal(active)as c:
             available(c);known=domain.receipt(c,UUID(values['permintaan']),active[0])
             if known:
-                if (known['akar_id'],known['versi'],known['aksi'],known['payload'],domain.receipt_basis(c,known))!=(root,int(values['revisi'])+1,kind,normalized,domain.basis(values)):raise domain.Invalid('Identitas permintaan sudah digunakan untuk isian lain.')
+                if (known['akar_id'],known['versi'],known['aksi'],known['payload'],domain.receipt_basis(c,known),domain.receipt_assignment(c,known))!=(root,int(values['revisi'])+1,kind,normalized,domain.basis(values),domain.assignment(values)):raise domain.Invalid('Identitas permintaan sudah digunakan untuk isian lain.')
             else:
                 result=preview_data(c,active,root,kind,values)
                 if values['aksi']=='pratinjau':
-                    values['fingerprint']=result['fingerprint'];values['basis_pengakuan']=json.dumps(result['basis_pengakuan']);forecast=result['snapshot']
+                    values['fingerprint']=result['fingerprint'];values['basis_pengakuan']=json.dumps(result['basis_pengakuan']);values['basis_penugasan']=result['basis_penugasan'];forecast=result['snapshot']
                 else:
                     if [str(v)for v in domain.basis(values)]!=result['basis_pengakuan']:raise domain.Invalid('Pengakuan berubah setelah pratinjau. Hitung dampak terbaru; isian tetap.')
+                    if values['basis_penugasan']!=result['basis_penugasan']:raise domain.Invalid('Penanggung jawab berubah setelah pratinjau. Hitung dampak terbaru; isian tetap.')
                     if not hmac.compare_digest(values['fingerprint'],result['fingerprint']):raise domain.Invalid('Dampak belum sesuai isian terbaru. Tunggu ringkasan atau tekan Hitung dampak sebelum Simpan.')
                     attempted=True;domain.store(c,root,values,kind)
         # A response is successful only after exiting the committing context.

@@ -15,9 +15,16 @@ def checks():
     values=[(q,p,NUMBER37_AFTER if q==numbers.CATALOG else PREPAID38_AFTER if q==prior.CATALOG else v)for q,p,v in prior.checks()]
     return values+[(FOOTPRINT,None,True),(CATALOG,None,EXPECTED),(REGISTRY,None,MIGRATION_SHA)]
 def ready(conn):
+    from . import biaya_dimuka_penanggung_gate as successor
+    if successor.installed(conn):return successor.ready(conn)
+    if successor.configured():return False
     if any(v=='0'*64 for v in(EXPECTED,PREPAID38_AFTER,NUMBER37_AFTER,MIGRATION_SHA)):return False
     return all(conn.execute(q,p).fetchone()==(expected,)for q,p,expected in checks())
 async def async_ready(conn):
+    from . import biaya_dimuka_penanggung_gate as successor
+    cursor=await conn.execute(successor.FOOTPRINT)
+    if await cursor.fetchone()==(True,):return await successor.async_ready(conn)
+    if successor.configured():return False
     if any(v=='0'*64 for v in(EXPECTED,PREPAID38_AFTER,NUMBER37_AFTER,MIGRATION_SHA)):return False
     for q,p,expected in checks():
         cursor=await conn.execute(q,p)

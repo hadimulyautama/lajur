@@ -105,3 +105,18 @@ Belum mengambil slot fixture atau benchmark Mac. Pembacaan metadata chat koordin
 QA menegaskan profil positif harus dibangun dari bootstrap kosong dan migrasi exact 39, sebelum dokumen dibuat; jangan memulihkan arsip `de53fabd…` lalu meremap principal B. Segel binding dua pengguna, tenant, membership, OID/flags, hash katalog/auth, versi dan keberadaan konfigurasi transport tanpa password. Preflight runtime nanti membuktikan TLS, konteks kedua principal dan gate sebelum transaksi.
 
 Dua profil dengan role A/B existing cukup untuk target mengambil alih sendiri, dua sesi menuju target yang sama, serta negatif lintas tenant pada profil standar terpisah. Belum membuktikan pengalih berbeda dari target setelah owner lama dicabut, atau dua target sah berbeda secara serentak. Kasus tiga pengguna adalah batas bukti fixture yang harus ditutup atau dinyatakan eksplisit; jangan memperluas grants Beta atau mengklaim tiga pengguna diuji dari dua principal. Helper QA harus membedakan role B dari tenant B.
+
+
+## Checkpoint implementasi 5 Desember 2026 — kandidat, belum rilis
+
+Arahan langsung Pak Wahid: **tuntaskan #58, lalu Penjualan Barang**. Baseline tetap #57 `c960449`, schema0039. Satu pemilik perubahan aplikasi/SQL: root; perubahan kontrak lama di atas merupakan histori review, status aktual berikut menggantikannya.
+
+- SQL0040 sudah diimplementasikan dan dipin dari dry-DDL native PG18.7 yang di-rollback. Installer resmi berhasil pada fixture positif baru; katalog38/39 berubah sesuai pin, katalog nomor37 tetap. Gate40/39 sync identity/A/B lulus. Raw SHA `dddc7fa30f3c5778fea55c5e2473741b407efa9d1b4818647e33b54c33dc0800`.
+- UI/API pengalihan terpisah dari koreksi finansial, penanggung jawab efektif untuk koreksi dan worker, HMAC/replay berbasis assignment, serta readiness flag40 sudah diimplementasikan. Reader40 menutup dispatch sebelum schema40; mematikan tombol alih tidak mengembalikan worker ke owner lama.
+- 67 unit Biaya Dibayar di Muka lulus pada working tree setelah delta UX. Ini bukan exact CI, browser atau full-suite pass.
+- QA independen fase1 SQL: pembayaran12.001 minor/3; ordinal1 actorA4.000; alihB satu fakta administratif tanpa delta jurnal/draf/nomor/GL; ordinal2 actorB4.000; sisa aset4.001/beban8.000/bank−12.001. Replay identik, key yang diubah, generationNULL usang dan aktor lama diuji. Auth dipulihkan byte-exact; koneksi0.
+- Backend meninjau implementasi baca-saja tanpa P1/P2 pada cakupannya. PostgreSQL menutup temuan filter due38 sebelumLIMIT dan pin/installer. UX menutup konteks dokumen, back/breadcrumb, dampak administratif dan load-error; belum signoff render. UI visual belum diberi screenshot. QA fase lanjutan, browser, profil negatif dua tenant, pemulihan dan gerbang rilis masih tertunda.
+
+Request UUID pengalihan memakai namespace khusus tindakan/tabel assignment. Ini tidak diklaim sebagai namespace global seluruh transaksi; identitas finansial dan ordinal tetap memakai mekanisme jurnal existing. Tidak ada jurnal akibat pengalihan.
+
+Bukti privat sintetis: `lajur-prepaid40-runtime/positive/fixture/DRY40-RESULT.json`, `INSTALL40-RESULT.json`, serta `positive/qa-business40/PHASE1-RESULT.json`. Tidak ada push, perubahan Railway, migrasi Beta, transaksi nyata, atau CI penuh pada checkpoint ini. Minimum rollback setelah schema40 adalah reader40 dengan runner dijeda; reader39 tidak kompatibel dengan assignment.

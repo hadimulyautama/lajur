@@ -31,6 +31,9 @@ app.include_router(buku_besar_router)
 from .jurnal_berulang_web import router as jurnal_berulang_router
 app.include_router(jurnal_berulang_router)
 from .biaya_dimuka_web import router as biaya_dimuka_router
+from .biaya_dimuka_penanggung_web import router as biaya_dimuka_penanggung_router
+# Specific administrative paths precede the parent generic {root}/{kind} POST.
+app.include_router(biaya_dimuka_penanggung_router)
 app.include_router(biaya_dimuka_router)
 from .jurnal_umum_web import router as jurnal_umum_router
 from . import jurnal_umum_gate
@@ -196,6 +199,11 @@ def health():
             if (konversi_gate.configured() or konversi_gate.installed(connection)) and not konversi_gate.ready(connection):
                 raise ValueError('Konversi Produk belum siap.')
             from . import biaya_dimuka_gate as prepaid_gate
+            from . import biaya_dimuka_penanggung_gate as prepaid_owner
+            if prepaid_owner.configured() and not prepaid_gate.configured():
+                raise ValueError('Pengalihan penanggung jawab memerlukan Biaya Dibayar di Muka aktif.')
+            if(prepaid_owner.configured() or prepaid_owner.installed(connection))and not prepaid_owner.ready(connection):
+                raise ValueError('Pengalihan penanggung jawab biaya dibayar di muka belum siap.')
             from . import biaya_dimuka_koreksi_gate as prepaid_correction
             if prepaid_correction.configured() and not prepaid_gate.configured():
                 raise ValueError('Koreksi biaya di muka memerlukan modul pembayaran aktif.')
