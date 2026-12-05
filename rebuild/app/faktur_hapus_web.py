@@ -93,7 +93,7 @@ def deleted_list(request:Request,page:int=1):
               JOIN lajur.faktur_jasa r ON(r.perusahaan_id,r.id)=(h.perusahaan_id,h.akar_id) ORDER BY h.waktu DESC,h.id LIMIT 101 OFFSET %s"""),(list_offset(page),)).fetchall()
         fresh(request,active)
         return '<section class="panel"><ul>'+''.join('<li><a href="/penjualan/'+str(i)+'/hapus/riwayat">'+base.txt(no)+'</a> · '+base.txt(waktu_tampil(when))+' · '+base.txt(note or 'Tanpa catatan')+'</li>' for i,no,when,note in rows[:list_size()])+'</ul>'+('<p>Belum ada faktur yang dihapus.</p>' if not rows else '')+'</section>'+navigate('/penjualan/riwayat-dihapus',page,len(rows)>list_size(),{})
-    return web._stream_page('Riwayat faktur dihapus',active,request,load,'<p role="status">Memuat riwayat…</p>',fixed='')
+    return web._stream_page('Riwayat faktur dihapus',active,request,load,'<p role="status">Memuat riwayat…</p>',fixed=base.sales_view.header('riwayat'))
 
 
 @router.get('/penjualan/{ident}/hapus/riwayat')

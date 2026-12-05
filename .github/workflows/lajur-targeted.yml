@@ -6,6 +6,7 @@ on:
       - 'rebuild/app/**'
       - 'rebuild/tests/**'
       - 'rebuild/qa/laba_rugi/**'
+      - 'rebuild/qa/penjualan_ux/**'
       - 'rebuild/tools/**'
       - 'rebuild/start.py'
       - 'rebuild/pg-start.sh'
@@ -37,3 +38,51 @@ jobs:
           BASE_SHA: ${{ github.event.pull_request.base.sha }}
           HEAD_SHA: ${{ github.event.pull_request.head.sha }}
         run: '"$RUNNER_TEMP/lajur-targeted/bin/python" -B rebuild/tools/ci_targeted.py --base "$BASE_SHA" --head "$HEAD_SHA"'
+
+  sales-ui:
+    name: sales-ui (terarah, fixture tampilan)
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          ref: ${{ github.event.pull_request.head.sha }}
+          fetch-depth: 0
+          persist-credentials: false
+      - name: Select changed sales presentation paths only
+        id: sales-scope
+        env:
+          BASE_SHA: ${{ github.event.pull_request.base.sha }}
+          HEAD_SHA: ${{ github.event.pull_request.head.sha }}
+        run: |
+          python3 - <<'PY_SCOPE'
+          from pathlib import Path
+          import os,re,subprocess
+          base,head=os.environ['BASE_SHA'],os.environ['HEAD_SHA']
+          assert all(re.fullmatch('[0-9a-f]{40}',x) for x in (base,head))
+          assert subprocess.check_output(['git','rev-parse','HEAD'],text=True).strip()==head
+          changed=set(filter(None,subprocess.check_output(['git','diff','--name-only','-z',base,head]).decode().split('\0')))
+          paths={'rebuild/app/penjualan_navigasi.py','rebuild/app/faktur_jasa_web.py','rebuild/app/faktur_hapus_web.py','rebuild/app/penjualan_barang_web.py','rebuild/app/penjualan_barang_tampilan.py','rebuild/app/header_navigasi.py','rebuild/app/navigasi_halaman.py','rebuild/app/web.py','.github/workflows/lajur-targeted.yml'}
+          needed=bool(changed & paths) or any(x.startswith('rebuild/qa/penjualan_ux/') for x in changed)
+          with open(os.environ['GITHUB_OUTPUT'],'a') as out:out.write('run='+str(needed).lower()+'\n')
+          PY_SCOPE
+      - name: Install pinned UI-test tools
+        if: steps.sales-scope.outputs.run == 'true'
+        run: |
+          python3 -m venv "$RUNNER_TEMP/lajur-sales-ui"
+          "$RUNNER_TEMP/lajur-sales-ui/bin/pip" install -r rebuild/requirements.txt playwright==1.56.0
+          export CHROME_BIN="$(command -v google-chrome)"
+          test -x "$CHROME_BIN"
+      - name: Check only synthetic sales presentation and browser interactions
+        if: steps.sales-scope.outputs.run == 'true'
+        run: |
+          export CHROME_BIN="$(command -v google-chrome)"
+          "$RUNNER_TEMP/lajur-sales-ui/bin/python" -B rebuild/qa/penjualan_ux/run.py --repo "$GITHUB_WORKSPACE" --out "$RUNNER_TEMP/lajur-sales-ui-evidence"
+      - name: Retain synthetic sales screenshots and scoped QA report
+        if: always() && steps.sales-scope.outputs.run == 'true'
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        with:
+          name: sales-ui-${{ github.event.pull_request.head.sha }}
+          path: ${{ runner.temp }}/lajur-sales-ui-evidence
+          retention-days: 3
+          if-no-files-found: ignore
