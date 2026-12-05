@@ -17,7 +17,7 @@ def parse(data):
     values=dict(pairs);rows={}
     for key,value in pairs:
         if key in CONTROL|HEADER:continue
-        m=re.fullmatch(r'item\.([0-9]{1,2})\.([a-z_]+)',key)
+        m=re.fullmatch(r'item\.(0|[1-9][0-9]?)\.([a-z_]+)',key)
         if not m or m[2]not in domain.ITEM:raise domain.Invalid('dokumen','Kolom formulir tidak dikenal.')
         index=int(m[1]);rows.setdefault(index,{})[m[2]]=value
     if not rows or sorted(rows)!=list(range(len(rows)))or len(rows)>domain.MAX_ITEMS or any(set(row)!=domain.ITEM for row in rows.values()):

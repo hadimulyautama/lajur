@@ -4,6 +4,7 @@ Not a full suite, installer release approval, or hosted-data test.
 """
 import asyncio,hashlib,importlib,json,os,pathlib,re,secrets,shutil,subprocess,sys,tempfile,time
 from concurrent.futures import ThreadPoolExecutor
+from threading import Barrier
 from decimal import Decimal
 from uuid import uuid4
 import psycopg
@@ -266,12 +267,86 @@ def main():
   with ThreadPoolExecutor(max_workers=2)as pool:
    values=list(pool.map(lambda _:save(race_root,0,race_key,race,rp),range(2)))
   need(values[0]==values[1],'Concurrent replay differs');need(c.execute('SELECT count(*)FROM lajur.versi_penawaran43 WHERE akar_id=%s',(race_root,)).fetchone()==(1,),'Concurrent replay duplicated');checks.append('concurrent-replay-one-version')
+  edit_root=uuid4();edit_raw=raw();edit_preview=preview(edit_root,0,edit_raw);save(edit_root,0,uuid4(),edit_raw,edit_preview)
+  contenders=[dict(edit_raw,referensi='Concurrent left'),dict(edit_raw,referensi='Concurrent right')]
+  proposals=[preview(edit_root,1,value)for value in contenders];edit_keys=[uuid4(),uuid4()];barrier=Barrier(2)
+  def competing_edit(index):
+   try:
+    with actor()as writer:
+     barrier.wait(timeout=10)
+     result=writer.execute('SELECT lajur.simpan_penawaran43('+','.join(['%s']*7)+')',(edit_root,1,edit_keys[index],'ubah','draf',Jsonb(contenders[index]),proposals[index]['fingerprint'])).fetchone()[0]
+    return dict(index=index,status='saved',event=result)
+   except psycopg.Error as error:
+    need(error.sqlstate=='P0003','Concurrent edit failed with an unexpected SQLSTATE');return dict(index=index,status='stale')
+  with ThreadPoolExecutor(max_workers=2)as pool:edit_results=list(pool.map(competing_edit,range(2)))
+  need(sorted(value['status']for value in edit_results)==['saved','stale'],'Distinct-key same-base edits did not produce one winner')
+  chain=c.execute("SELECT id,revisi,asal_id,snapshot->'isian'->>'referensi',permintaan_id,snapshot FROM lajur.versi_penawaran43 WHERE akar_id=%s ORDER BY revisi",(edit_root,)).fetchall();winner=next(value for value in edit_results if value['status']=='saved')
+  need(len(chain)==2 and[version[1]for version in chain]==[1,2]and chain[0][5]==edit_preview['snapshot']and chain[1][2]==chain[0][0]and chain[1][3]==contenders[winner['index']]['referensi']and chain[1][4]==edit_keys[winner['index']],'Concurrent edit lost or overwrote its immutable chain')
+  checks.append('concurrent-distinct-keys-same-base-one-winner-no-overwrite')
+  quote_tables={'nomor_penawaran43','penawaran43','versi_penawaran43','item_penawaran43'}
+  role_before=table_fingerprints(c);pending_root=uuid4();pending_raw=raw();pending_preview=preview(pending_root,0,pending_raw)
+  membership=c.execute("SELECT p.pengguna_id,p.perusahaan_id,m.peran,m.aktif FROM lajur.prinsipal p JOIN lajur.keanggotaan m ON(m.pengguna_id,m.perusahaan_id)=(p.pengguna_id,p.perusahaan_id)WHERE p.role_name='lajur_pilot_a'").fetchone()
+  need(membership and membership[3]is True,'Expected active synthetic membership')
+  try:
+   c.execute('UPDATE lajur.keanggotaan SET aktif=false WHERE(pengguna_id,perusahaan_id)=(%s,%s)',membership[:2])
+   fails(lambda:preview(pending_root,0,pending_raw),'42501')
+   fails(lambda:save(pending_root,0,uuid4(),pending_raw,pending_preview),'42501')
+   fails(lambda:save(race_root,0,race_key,race,rp),'42501')
+   now=table_fingerprints(c);need({k:v for k,v in now.items()if k in quote_tables}=={k:v for k,v in role_before.items()if k in quote_tables},'Revoked membership changed quote rows or PN counters')
+  finally:c.execute('UPDATE lajur.keanggotaan SET aktif=%s WHERE(pengguna_id,perusahaan_id)=(%s,%s)',(membership[3],*membership[:2]))
+  need(table_fingerprints(c)==role_before,'Membership restoration changed logical application state')
+  def identity_call(statement,params):
+   with psycopg.connect(**base,user='lajur_pilot_identity',password=passwords[0])as reader:return reader.execute(statement,params).fetchone()
+  fails(lambda:identity_call('SELECT lajur.pratinjau_penawaran43(%s,%s,%s)',(pending_root,0,Jsonb(pending_raw))),'42501')
+  fails(lambda:identity_call('SELECT lajur.simpan_penawaran43('+','.join(['%s']*7)+')',(pending_root,0,uuid4(),'buat','draf',Jsonb(pending_raw),pending_preview['fingerprint'])),'42501')
+  need(table_fingerprints(c)==role_before,'Identity-role denied calls changed application state')
+  checks+=['revoked-membership-denies-preview-save-and-replay','membership-restored-exact-state-no-quote-or-counter-change','identity-role-cannot-preview-or-write-quotes']
   b_root=uuid4();b_raw=raw('b');b_preview=preview(b_root,0,b_raw,'b');save(b_root,0,uuid4(),b_raw,b_preview,'b');checks.append('second-tenant-own-quote')
   for who in('a','b'):
    with actor(who)as a:
     rows=a.execute('SELECT DISTINCT perusahaan_id FROM lajur.penawaran43').fetchall();need(all(x[0]==companies['lajur_pilot_'+who]for x in rows),'Tenant data leaked')
     fails(lambda:a.execute('UPDATE lajur.versi_penawaran43 SET status=status'),'42501')
   checks.append('tenant-read-and-no-raw-write')
+  # Exercise the real Python read adapter against PostgreSQL before opening a
+  # browser. Mocked route/unit tests cannot catch SQL concatenation mistakes.
+  from app import penawaran_read as read_model
+  read_report=dict(status='STARTED_READ_BOUNDARIES',checks=[]);read_before=table_fingerprints(c);boundary='identity';subject=''
+  roots={'a':race_root,'b':b_root};receipts={}
+  try:
+   for who in('a','b'):
+    with actor(who)as reader:
+     reader.execute('SET TRANSACTION ISOLATION LEVEL REPEATABLE READ, READ ONLY')
+     receipts[who]=reader.execute('SELECT permintaan_id,pengguna_id FROM lajur.versi_penawaran43 WHERE akar_id=%s AND revisi=1',(roots[who],)).fetchone()
+     need(receipts[who]is not None,'Own quote receipt missing')
+   for who in('a','b'):
+    subject=who;other='b'if who=='a'else'a'
+    with actor(who)as reader:
+     reader.execute('SET TRANSACTION ISOLATION LEVEL REPEATABLE READ, READ ONLY')
+     boundary='listing';listing=read_model.listing(reader,1);need(any(row['id']==roots[who]for row in listing),'Own quote missing from listing');read_report['checks'].append(who+':listing')
+     boundary='source';current=read_model.source(reader,roots[who]);need(current and current['id']==roots[who]and current['revisi']==1 and current['status']=='draf','Source quote differs');read_report['checks'].append(who+':source')
+     boundary='version';version=read_model.version(reader,roots[who],1);need(version==current,'Version1 read differs from source');read_report['checks'].append(who+':version')
+     boundary='history';history=read_model.history(reader,roots[who]);need([row['revisi']for row in history]==[1],'History does not contain the actual version');read_report['checks'].append(who+':history')
+     boundary='receipt';receipt=read_model.receipt(reader,*receipts[who]);need(receipt and receipt['id']==roots[who]and receipt['revisi']==1,'Receipt read differs');read_report['checks'].append(who+':receipt')
+     boundary='options';options=read_model.options(reader,dict(raw=current['snapshot']['isian']));need(str(customers[who])in{row['value']for row in options['pelanggan']['items']}and str(products[who])in{row['value']for row in options['produk']['items']},'Selected customer/product missing from options');read_report['checks'].append(who+':options')
+     boundary='choices'
+     for kind,ident in(('pelanggan',customers[who]),('produk',products[who]),('ppn',taxes[who][1])):
+      choice=read_model.choices(reader,kind,selected=[ident]);need(str(ident)in{row['value']for row in choice['items']},'Own selected choice missing: '+kind)
+      if kind=='ppn':need(all('01-01-2026'in row['label']and'2026-01-01'not in row['label']for row in choice['items']),'PPN picker date is not human DMY')
+     read_report['checks'].append(who+':choices')
+     boundary='cross-tenant'
+     need(read_model.source(reader,roots[other])is None and read_model.version(reader,roots[other],1)is None and read_model.history(reader,roots[other])==[]and read_model.receipt(reader,receipts[other][0],receipts[who][1])is None,'Read adapter exposed another company quote')
+     for kind,ident in(('pelanggan',customers[other]),('produk',products[other]),('ppn',taxes[other][1])):
+      need(str(ident)not in{row['value']for row in read_model.choices(reader,kind,selected=[ident])['items']},'Selected choice exposed another company')
+     read_report['checks'].append(who+':cross-tenant')
+     if who=='a':
+      boundary='historical-source';old=read_model.version(reader,root,1);latest=read_model.source(reader,root)
+      need(old['revisi']==1 and latest['revisi']==4 and latest['status']=='dihapus'and[h['revisi']for h in read_model.history(reader,root)]==[4,3,2,1],'Historical quote revisions were not read independently');read_report['checks'].append(who+':historical-source')
+   need(table_fingerprints(c)==read_before,'Read boundary queries changed application rows')
+   read_report.update(status='PASS_REAL_PG_READ_BOUNDARIES',all_application_rows_unchanged=True)
+  except Exception as error:
+   read_report.update(status='FAIL_REAL_PG_READ_BOUNDARIES',subject=subject,boundary=boundary,error_type=type(error).__name__,sqlstate=getattr(error,'sqlstate',None));raise AssertionError('Real quote read boundary failed; inspect sanitized READ43-REPORT.json')from None
+  finally:(out/'READ43-REPORT.json').write_text(json.dumps(read_report,indent=2))
+  checks.append('real-pg-read-boundaries-a-b-and-historical-isolation')
   need(data_fingerprint()==baseline,'A quote changed legacy financial state')
   checks.append('legacy-financial-state-identical')
   if quote_gate.pinned():

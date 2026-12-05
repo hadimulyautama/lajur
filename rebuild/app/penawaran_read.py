@@ -2,8 +2,9 @@
 from uuid import UUID
 from . import penawaran as domain
 from .list_paging import size,offset
+from .tampilan_tanggal import tanggal_tampil
 
-LATEST="""FROM lajur.versi_penawaran43 v JOIN lajur.penawaran43 r ON(r.perusahaan_id,r.id)=(v.perusahaan_id,v.akar_id)
+LATEST=""" FROM lajur.versi_penawaran43 v JOIN lajur.penawaran43 r ON(r.perusahaan_id,r.id)=(v.perusahaan_id,v.akar_id)
  WHERE NOT EXISTS(SELECT FROM lajur.versi_penawaran43 later WHERE(later.perusahaan_id,later.akar_id)=(v.perusahaan_id,v.akar_id)AND later.revisi>v.revisi)"""
 FIELDS='v.akar_id,r.nomor,v.revisi,v.status,v.snapshot,v.waktu,v.pengguna_id'
 KEYS=('id','nomor','revisi','status','snapshot','waktu','pengguna_id')
@@ -50,7 +51,7 @@ def choices(conn,kind,query='',selected=(),page=1):
         statement="""SELECT v.id,p.kode,p.nama,v.tarif,v.mulai,v.sampai,p.aktif,v.perlakuan FROM lajur.versi_pajak v JOIN lajur.pajak p ON(p.perusahaan_id,p.id)=(v.perusahaan_id,v.pajak_id) WHERE p.arah='jual' AND v.perlakuan IN('terutang','nol') AND v.metode IN('umum','nilai_lain') AND """
         rows=conn.execute(statement+"p.aktif AND(strpos(lower(p.nama),lower(%s))>0 OR strpos(lower(p.kode),lower(%s))>0)ORDER BY p.kode,v.mulai DESC,v.id LIMIT 41 OFFSET %s",(query,query,(page-1)*40)).fetchall()
         exact=conn.execute(statement+'v.id=ANY(%s::uuid[])',(ids,)).fetchall()if ids else []
-        def display(r):return dict(value=str(r[0]),label=r[1]+' · '+r[2]+' · '+(str(r[3])+'%'if r[3]is not None else r[7])+' · '+str(r[4])+(' · Diarsipkan'if not r[6]else''))
+        def display(r):return dict(value=str(r[0]),label=r[1]+' · '+r[2]+' · '+(str(r[3])+'%'if r[3]is not None else r[7])+' · '+tanggal_tampil(r[4])+(' · Diarsipkan'if not r[6]else''))
     else:raise domain.Invalid('pilihan','Jenis pilihan tidak tersedia.')
     items={str(r[0]):display(r)for r in[*rows[:40],*exact]}
     return dict(items=list(items.values()),more=len(rows)>40,page=page)

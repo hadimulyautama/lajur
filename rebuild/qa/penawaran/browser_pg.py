@@ -10,6 +10,7 @@ from email.utils import parsedate_to_datetime
 from http.cookies import SimpleCookie
 import importlib
 import importlib.metadata
+from functools import wraps
 import json
 import os
 from pathlib import Path
@@ -39,7 +40,7 @@ def run(base,passwords,companies,products,customers,out):
  need(importlib.metadata.version('playwright')=='1.56.0','Pinned Playwright1.56.0 required')
  from playwright.sync_api import sync_playwright
  from fastapi.testclient import TestClient
- from app import db,penawaran_gate
+ from app import db,penawaran_gate,penawaran_read
  from app.konfigurasi import database
  need(penawaran_gate.pinned(),'Browser integration cannot pass with unpinned quote43 gate')
  out=Path(out);out.mkdir(parents=True,exist_ok=True);pictures=out/'screenshots';pictures.mkdir(exist_ok=True)
@@ -56,12 +57,23 @@ def run(base,passwords,companies,products,customers,out):
    if ident is None:return connection.execute('SELECT count(*)FROM lajur.penawaran43').fetchone()[0]
    rows=connection.execute('SELECT revisi,status,snapshot FROM lajur.versi_penawaran43 WHERE akar_id=%s ORDER BY revisi',(ident,)).fetchall()
    number=connection.execute('SELECT nomor FROM lajur.penawaran43 WHERE id=%s',(ident,)).fetchone();return rows,number
- report=dict(status='STARTED_BROWSER_FIXTURE',source_sha=os.environ['LAJUR_QUOTE_QA_SHA'],playwright='1.56.0',checks=[],http=[],page_errors=[],external_requests=[],limits=['not hosted or production evidence','ASGI responses buffered through serial adapter; no HTTP/paint latency claim','synthetic DNS/database alias maps only to existing loopback TLS fixture','application lifespan/workers not started; request-path QA only'])
+ report=dict(status='STARTED_BROWSER_FIXTURE',source_sha=os.environ['LAJUR_QUOTE_QA_SHA'],playwright='1.56.0',checks=[],http=[],page_errors=[],loader_errors=[],external_requests=[],limits=['not hosted or production evidence','ASGI responses buffered through serial adapter; no HTTP/paint latency claim','synthetic DNS/database alias maps only to existing loopback TLS fixture','application lifespan/workers not started; request-path QA only'])
  settings=dict(LAJUR_DB_HOST=base['host'],LAJUR_DB_NAME='quote_fixture43',LAJUR_DB_USER='lajur_pilot_identity',LAJUR_DB_PASSWORD=passwords[0],LAJUR_DB_CA=str(ca),LAJUR_ROLE_PASSWORDS_JSON=json.dumps(role_secrets),LAJUR_PUBLIC_HOST=HOST,LAJUR_CSRF_SECRET=secrets.token_urlsafe(48),LAJUR_PENAWARAN_ENABLED='1',LAJUR_POSTING_ENABLED='0',LAJUR_FAKTUR_JASA_ENABLED='0',LAJUR_JURNAL_MANUAL_ENABLED='0',LAJUR_JURNAL_BERULANG_RUNNER_ENABLED='0',LAJUR_BIAYA_DIMUKA_RUNNER_ENABLED='0')
  failure=None
  try:
   with ExitStack()as stack:
    stack.enter_context(patch.dict(os.environ,settings));stack.enter_context(patch.object(db,'_connect',side_effect=fixture_connect))
+   def diagnostic_read(name):
+    original=getattr(penawaran_read,name)
+    @wraps(original)
+    def measured(*args,**kwargs):
+     try:return original(*args,**kwargs)
+     except Exception as error:
+      # Observe and rethrow unchanged. No SQL, bind values, headers or cookies.
+      report['loader_errors'].append(dict(boundary=name,error_type=type(error).__name__,sqlstate=getattr(error,'sqlstate',None)))
+      (out/'BROWSER43-LOADER-ERRORS.json').write_text(json.dumps(report['loader_errors'],indent=2));raise
+    return measured
+   for name in('listing','options','source'):stack.enter_context(patch.object(penawaran_read,name,diagnostic_read(name)))
    app=importlib.import_module('app.main').app
    # No TestClient context manager: unrelated startup workers stay stopped.
    client=TestClient(app,base_url=ORIGIN,follow_redirects=False,raise_server_exceptions=False);stack.callback(client.close);lock=threading.Lock()
@@ -107,10 +119,16 @@ def run(base,passwords,companies,products,customers,out):
         need(value['width']<=width+1 and value['headings']==1 and not value['brokenLabels'],'Layout/label regression: '+label);need(value['theme']==theme,'Theme lost: '+label);report['checks'].append(dict(case=label,width=width,theme=theme,metrics=value))
        try:
         _flow(page,context,who,company,width,theme,customers,products,passwords,editor,ready,metrics,read_quote,pictures,report)
+       except Exception:
+        try:
+         page.screenshot(path=str(pictures/(str(width)+'-'+theme+'-failure.png')),full_page=True)
+         report['failure_screenshot']=str(width)+'-'+theme+'-failure.png'
+        except Exception as capture_error:report['failure_capture_error_type']=type(capture_error).__name__
+        raise
        finally:context.close()
     finally:browser.close()
    client.cookies.clear()
-  need(not report['external_requests']and not report['page_errors'],'External request or uncaught browser JavaScript error')
+  need(not report['external_requests']and not report['page_errors']and not report['loader_errors'],'External request or uncaught browser/loader error')
   need(not any(e['status']>=500 for e in report['http']),'App server error during browser QA')
   need(all(c.closed for c in connections),'App leaked database connections')
   report.update(status='PASS_BROWSER_ACTUAL_ASGI_AUTH_AND_POSTGRES_FIXTURE',application_connections=len(connections),connections_closed=True)
