@@ -196,6 +196,11 @@ def health():
             if (konversi_gate.configured() or konversi_gate.installed(connection)) and not konversi_gate.ready(connection):
                 raise ValueError('Konversi Produk belum siap.')
             from . import biaya_dimuka_gate as prepaid_gate
+            from . import biaya_dimuka_koreksi_gate as prepaid_correction
+            if prepaid_correction.configured() and not prepaid_gate.configured():
+                raise ValueError('Koreksi biaya di muka memerlukan modul pembayaran aktif.')
+            if (prepaid_correction.configured() or prepaid_correction.installed(connection)) and not prepaid_correction.ready(connection):
+                raise ValueError('Koreksi biaya dibayar di muka belum siap.')
             if prepaid_gate.runner_configured() and not prepaid_gate.configured():
                 raise ValueError('Pengakuan bulanan memerlukan Biaya Dibayar di Muka aktif.')
             if prepaid_gate.configured() and os.environ.get('LAJUR_POSTING_ENABLED')!='1':

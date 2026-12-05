@@ -12,7 +12,7 @@ from starlette.datastructures import FormData
 sys.path.insert(0,str(Path(__file__).resolve().parents[1]))
 from app import biaya_dimuka as d,biaya_dimuka_web as r,biaya_dimuka_tampilan as v,header_navigasi as nav
 
-def values():return dict(csrf='x',company=str(uuid4()),permintaan=str(uuid4()),revisi='0',fingerprint='a'*64,tanggal='01-01-2026',mulai='31-01-2026',jumlah_bulan='12',nilai='12000000',akun_aset='1400',akun_beban='OPER',rekening_bayar='1198',referensi='Asuransi <b>baru</b>')
+def values():return dict(basis_pengakuan='[]',csrf='x',company=str(uuid4()),permintaan=str(uuid4()),revisi='0',fingerprint='a'*64,tanggal='01-01-2026',mulai='31-01-2026',jumlah_bulan='12',nilai='12000000',akun_aset='1400',akun_beban='OPER',rekening_bayar='1198',referensi='Asuransi <b>baru</b>')
 class Tags(HTMLParser):
  def __init__(self,html):super().__init__();self.tags=[];self.feed(html)
  def handle_starttag(self,t,a):self.tags.append((t,dict(a)))
@@ -88,7 +88,7 @@ class CorrectionPreview(unittest.TestCase):
   x,before=self.source_values()
   with self.ctx(before,dict(pernah_dicoba=False,jumlah_berhasil=0)),patch.object(d,'choices',side_effect=AssertionError('Hapus must not require expense eligibility')):
    out=r.preview_data(PreviewConnection(),(uuid4(),UUID(x['company']),'csrf'),uuid4(),'hapus',x)
-  self.assertIn('1198',out['snapshot']['accounts']['kas']);self.assertIn('tidak ada refund',v.forecast_html(out['snapshot'],'hapus'))
+  self.assertIn('1198',out['snapshot']['accounts']['kas']);self.assertIn('tidak ada refund',v.forecast_html(out['snapshot'],'hapus').lower())
  def test_changed_bank_and_value_has_original_and_net_effect(self):
   x,before=self.source_values();x['nilai']='10000000';x['rekening_bayar']='1199'
   with self.ctx(before,dict(pernah_dicoba=False,jumlah_berhasil=0)):
@@ -101,7 +101,7 @@ class Outcome(unittest.TestCase):
  def run_save(self,connection,known=None,preview=None,store=None,action='simpan'):
   x=values();active=(uuid4(),UUID(x['company']),'csrf');root=uuid4();known=known(root,x)if known else None
   with ExitStack()as s:
-   for obj,name,value in[(r,'session',active),(r.web,'_principal',connection),(r,'available',None),(r.web,'_csrf',None),(r.web,'_check_company',None),(d,'receipt',known),(r,'preview_data',preview or dict(fingerprint='a'*64)),(d,'source',None),(d,'status',None),(r,'options',{})]:s.enter_context(patch.object(obj,name,return_value=value))
+   for obj,name,value in[(r,'session',active),(r.web,'_principal',connection),(r,'available',None),(r.web,'_csrf',None),(r.web,'_check_company',None),(d,'receipt',known),(d,'receipt_basis',[]),(r,'preview_data',preview or dict(fingerprint='a'*64,basis_pengakuan=[])),(d,'source',None),(d,'status',None),(r,'options',{})]:s.enter_context(patch.object(obj,name,return_value=value))
    st=s.enter_context(patch.object(d,'store',side_effect=store))
    s.enter_context(patch.object(r,'response_page',side_effect=lambda title,body,active,**kw:SimpleNamespace(status_code=kw.get('status_code',200),body=body)))
    out=r.save(SimpleNamespace(),root,'buat',FormData([*x.items(),('aksi',action)]));return out,st.call_count
@@ -121,8 +121,8 @@ class Outcome(unittest.TestCase):
  def test_native_preview_retains_ringkasan_and_fingerprint_without_write(self):
   x=values()
   with Preview().ctx():snapshot=r.preview_data(PreviewConnection(),(uuid4(),UUID(x['company']),'csrf'),uuid4(),'buat',x)['snapshot']
-  out,n=self.run_save(nullcontext(object()),preview=dict(fingerprint='c'*64,snapshot=snapshot),action='pratinjau')
+  out,n=self.run_save(nullcontext(object()),preview=dict(fingerprint='c'*64,snapshot=snapshot,basis_pengakuan=[]),action='pratinjau')
   self.assertEqual(n,0);self.assertEqual(out.status_code,200);self.assertIn('value="'+'c'*64+'"',out.body);self.assertIn('Kas keluar sekali',out.body)
  def test_changed_fingerprint_does_not_enter_writer(self):
-  out,n=self.run_save(nullcontext(object()),preview=dict(fingerprint='b'*64));self.assertEqual(n,0);self.assertEqual(out.status_code,422);self.assertIn('data-uncertain="0"',out.body)
+  out,n=self.run_save(nullcontext(object()),preview=dict(fingerprint='b'*64,basis_pengakuan=[]));self.assertEqual(n,0);self.assertEqual(out.status_code,422);self.assertIn('data-uncertain="0"',out.body)
 if __name__=='__main__':unittest.main()

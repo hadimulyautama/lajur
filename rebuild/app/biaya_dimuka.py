@@ -67,10 +67,26 @@ from .jurnal_umum import clean, today, amount
 from .isian_persediaan import baca_form
 from .list_paging import size as list_size, offset as list_offset, page as list_page, history_sql
 
-FIELDS = ('csrf','company','permintaan','revisi','tanggal','mulai','jumlah_bulan','nilai','akun_aset','akun_beban','rekening_bayar','referensi','fingerprint')
+FIELDS = ('csrf','company','permintaan','revisi','tanggal','mulai','jumlah_bulan','nilai','akun_aset','akun_beban','rekening_bayar','referensi','fingerprint','basis_pengakuan')
 
 def form_values(data):
+    from starlette.datastructures import FormData
+    # Old open forms have no recognition basis. Empty is safe for new/unstarted
+    # documents; the locked writer rejects it once a recognition exists.
+    if not data.getlist('basis_pengakuan'):data=FormData([*data.multi_items(),('basis_pengakuan','[]')])
     return baca_form(data,FIELDS,(),0,Invalid)
+
+def basis(values):
+    import json
+    raw=values.get('basis_pengakuan','[]')
+    try:
+        if not isinstance(raw,str)or len(raw)>10000:raise ValueError
+        parsed=json.loads(raw)
+        if not isinstance(parsed,list)or len(parsed)>120 or any(not isinstance(v,str)for v in parsed):raise ValueError
+        result=[UUID(v)for v in parsed]
+        if len(set(result))!=len(result):raise ValueError
+        return result
+    except (ValueError,TypeError,AttributeError):raise Invalid('Basis pengakuan tidak valid. Hitung dampak kembali.')from None
 
 def payload(values):
     days={}
@@ -109,10 +125,24 @@ def store(conn,root,values,kind):
     try: key=UUID(values['permintaan']);revision=int(values['revisi'])
     except (ValueError,TypeError): raise Invalid('Identitas atau revisi tidak valid.') from None
     if str(revision)!=values['revisi'] or revision<0: raise Invalid('Revisi tidak valid.')
+    from . import biaya_dimuka_koreksi_gate as correction
+    expected=basis(values)
+    if correction.configured():
+        return conn.execute('SELECT lajur.simpan_biaya_dimuka39(%s,%s,%s,%s,%s,%s)',(root,revision,key,kind,Jsonb(payload(values)),expected)).fetchone()[0]
+    if expected:raise Invalid('Koreksi pengakuan belum aktif; tidak ada perubahan disimpan.')
     return conn.execute('SELECT lajur.simpan_biaya_dimuka38(%s,%s,%s,%s,%s)',(root,revision,key,kind,Jsonb(payload(values)))).fetchone()[0]
 
 def values_from(row):
     return dict(tanggal=row['tanggal'].isoformat(),mulai=row['mulai'].isoformat(),jumlah_bulan=str(row['jumlah_bulan']),nilai=amount(row['nilai']),akun_aset=row['akun_aset'],akun_beban=row['akun_beban'],rekening_bayar=row['rekening_bayar'],referensi=row['referensi'],revisi=str(row['versi']))
+
+def current_success(conn,version):
+    columns='id,ordinal,tanggal,nilai,jurnal_id'
+    return [dict(zip(columns.split(','),r,strict=True))for r in conn.execute('SELECT '+columns+" FROM lajur.pengakuan_biaya_dimuka WHERE versi_id=%s AND jenis='berhasil' ORDER BY ordinal",(version,))]
+
+def receipt_basis(conn,row):
+    from . import biaya_dimuka_koreksi_gate as correction
+    if not correction.installed(conn):return []
+    return list(conn.execute("SELECT coalesce(basis_pengakuan,'{}'::uuid[])FROM lajur.biaya_dimuka WHERE id=%s",(row['id'],)).fetchone()[0])
 
 def status(conn,root): return conn.execute('SELECT lajur.status_biaya_dimuka38(%s)',(root,)).fetchone()[0]
 def states(conn,roots): return dict(conn.execute('SELECT r,lajur.status_biaya_dimuka38(r) FROM unnest(%s::uuid[]) r',(list(roots),))) if roots else {}
@@ -127,8 +157,16 @@ def history(conn,root):
     return rows(conn.execute(history_sql('SELECT '+COLUMNS+' FROM lajur.biaya_dimuka WHERE akar_id=%s ORDER BY versi DESC LIMIT 100','versi_page'),(root,list_offset(list_page('versi_page')))))
 
 def executions(conn,root):
+    from . import biaya_dimuka_koreksi_gate as correction
     columns='id,versi_id,ordinal,tanggal,nilai,jenis,alasan,jurnal_id,snapshot,waktu'
-    return [dict(zip(columns.split(','),r,strict=True)) for r in conn.execute(history_sql('SELECT '+columns+' FROM lajur.pengakuan_biaya_dimuka WHERE akar_id=%s ORDER BY waktu DESC,id DESC LIMIT 100','pengakuan_page'),(root,list_offset(list_page('pengakuan_page'))))]
+    select=','.join('e.'+v for v in columns.split(','))
+    if correction.installed(conn):
+        select+=',r.jurnal_id AS pembalik_jurnal,r.versi_id AS versi_koreksi,coalesce(cardinality(d.basis_pengakuan),0)AS jumlah_pengganti'
+        join=' JOIN lajur.biaya_dimuka d ON(d.perusahaan_id,d.id)=(e.perusahaan_id,e.versi_id) LEFT JOIN lajur.pembalikan_pengakuan_biaya_dimuka r ON(r.perusahaan_id,r.asal_event_id)=(e.perusahaan_id,e.id)'
+        columns+=',pembalik_jurnal,versi_koreksi,jumlah_pengganti'
+    else:join=''
+    query='SELECT '+select+' FROM lajur.pengakuan_biaya_dimuka e'+join+' WHERE e.akar_id=%s ORDER BY e.waktu DESC,e.id DESC LIMIT 100'
+    return [dict(zip(columns.split(','),r,strict=True))for r in conn.execute(history_sql(query,'pengakuan_page'),(root,list_offset(list_page('pengakuan_page'))))]
 
 def choices(conn,company,kind,q='',page=1,selected=''):
     if kind not in ('aset','beban','kas') or not 1<=page<=10000 or not isinstance(q,str) or len(q)>160 or len(selected)>200:
