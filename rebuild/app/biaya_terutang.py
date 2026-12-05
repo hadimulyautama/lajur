@@ -1,4 +1,5 @@
 """Biaya pemasok, pelunasan, dan rekonsiliasi per tanggal melalui principal perusahaan."""
+from . import role_login_gate
 from .list_paging import size as list_size,offset as list_offset,sql as list_sql,controls as list_controls
 from datetime import date, datetime
 import os
@@ -294,7 +295,7 @@ def laporan(conn, per_tanggal, page=1):
 def ready(conn):
     """Verify effective grants via identity's catalog access without reading company data."""
     tables = ['lajur.' + name for name in TABEL]
-    row = conn.execute("""
+    row = role_login_gate.catalog_row(conn, """
         WITH tables AS (
             SELECT oid,relname,relowner,relrowsecurity,relforcerowsecurity FROM pg_catalog.pg_class
             WHERE oid IN (SELECT to_regclass(n) FROM unnest(%s::text[]) n) AND relkind='r'
@@ -320,7 +321,7 @@ def ready(conn):
                        THEN ARRAY['search_path=pg_catalog','lajur.penerimaan_reader_required=1']::text[]
                        ELSE ARRAY['search_path=pg_catalog']::text[] END) FROM internals),
                (SELECT current_user='lajur_pilot_identity' AND session_user=current_user AND count(*)=3
-                AND bool_and(rolcanlogin AND NOT rolsuper AND NOT rolbypassrls AND NOT rolcreatedb
+                AND bool_and(__LOGIN_REQUIREMENT__ AND NOT rolsuper AND NOT rolbypassrls AND NOT rolcreatedb
                 AND NOT rolcreaterole AND NOT rolreplication AND NOT rolinherit
                 AND NOT has_schema_privilege(r.oid,'lajur','CREATE')
                 AND NOT EXISTS (SELECT FROM pg_catalog.pg_auth_members m WHERE m.member=r.oid)
@@ -333,5 +334,5 @@ def ready(conn):
                     OR CASE WHEN r.rolname='lajur_pilot_identity' OR t.relname='audit_biaya_terutang'
                         THEN has_any_column_privilege(r.oid,t.oid,'SELECT')
                         ELSE NOT has_table_privilege(r.oid,t.oid,'SELECT') END)) FROM roles r)
-        """, (tables, list(PENULIS), list(INTERNAL))).fetchone()
+        """, (tables, list(PENULIS), list(INTERNAL)))
     return row == (True, True, True)

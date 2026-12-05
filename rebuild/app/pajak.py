@@ -1,4 +1,5 @@
 """Katalog referensi PPN per perusahaan. Modul ini tidak menghitung atau memposting pajak."""
+from . import role_login_gate
 import os
 import re
 from datetime import date
@@ -132,7 +133,7 @@ def parameters(values):
 def ready(conn):
     """Periksa hak efektif ketiga login tetap melalui katalog tanpa membuka data perusahaan."""
     tables = ['lajur.' + name for name in TABEL]
-    row = conn.execute("""
+    row = role_login_gate.catalog_row(conn, """
         WITH tables AS (
             SELECT oid, relname, relrowsecurity, relforcerowsecurity, relowner FROM pg_catalog.pg_class
             WHERE relkind='r' AND oid IN (SELECT to_regclass(n) FROM unnest(%s::text[]) n)
@@ -158,7 +159,7 @@ def ready(conn):
                 AND EXISTS (SELECT FROM internal_function WHERE proowner='lajur_pilot_owner'::regrole AND NOT prosecdef)
                 AND EXISTS (SELECT FROM internal_sequence WHERE relowner='lajur_pilot_owner'::regrole),
             (SELECT current_user='lajur_pilot_identity' AND session_user=current_user
-                AND count(*)=3 AND bool_and(rolcanlogin AND NOT rolsuper AND NOT rolcreatedb
+                AND count(*)=3 AND bool_and(__LOGIN_REQUIREMENT__ AND NOT rolsuper AND NOT rolcreatedb
                 AND NOT rolbypassrls AND NOT rolcreaterole AND NOT rolreplication AND NOT rolinherit
                 AND NOT has_schema_privilege(r.oid,'lajur','CREATE')
                 AND NOT EXISTS (SELECT FROM pg_catalog.pg_auth_members m WHERE m.member=r.oid)
@@ -174,5 +175,5 @@ def ready(conn):
                         THEN has_any_column_privilege(r.oid,t.oid,'SELECT')
                         ELSE NOT has_table_privilege(r.oid,t.oid,'SELECT') END))
              FROM roles r)
-    """, (tables, FUNGSI, STATUS, VERIFIKASI_AKUN)).fetchone()
+    """, (tables, FUNGSI, STATUS, VERIFIKASI_AKUN))
     return row == (True, True, True)
