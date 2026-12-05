@@ -243,7 +243,7 @@ def buka(request: Request, ident: UUID, baru: str = ''):
         return _ui(request, session, ident, revision, key, values, choices)+delete_link
 
     default_markup = _ui(request, session, ident, 0, key, defaults)
-    return web._stream_page('Biaya multibaris', session, request, load, default_markup)
+    return web._stream_page('Tambah Biaya' if baru == '1' else 'Biaya multibaris', session, request, load, default_markup)
 
 
 def _copy_notice(conn,ident,row):

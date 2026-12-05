@@ -20,6 +20,8 @@ from .kas_bank_web import router as kas_bank_router
 app = FastAPI(docs_url=None, redoc_url=None, openapi_url=None)
 from .list_paging import ListPreferences
 app.add_middleware(ListPreferences)
+from .header_navigasi import HeaderRequestContext
+app.add_middleware(HeaderRequestContext)
 app.add_exception_handler(StarletteHTTPException, pemulihan_web.http_error)
 app.add_exception_handler(RequestValidationError, pemulihan_web.validation_error)
 app.include_router(router)

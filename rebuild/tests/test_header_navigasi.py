@@ -1,0 +1,86 @@
+"""Header route/stream context contracts, no database writes."""
+import asyncio,sys,unittest,re
+from types import SimpleNamespace
+from pathlib import Path
+from uuid import uuid4
+sys.path.insert(0,str(Path(__file__).resolve().parents[1]))
+from app import header_navigasi as h
+
+class Routes(unittest.TestCase):
+    def test_real_parent_for_nested_correction_and_no_identifier_label(self):
+        a,b=str(uuid4()),str(uuid4())
+        root,crumbs=h.route('/penjualan/'+a+'/penerimaan/'+b+'/koreksi')
+        self.assertEqual(root,'/penjualan')
+        self.assertEqual(crumbs[-2:], [('/penjualan/'+a,'Detail'), ('','Koreksi Penerimaan')])
+        self.assertFalse(any(a in label or b in label for _,label in crumbs))
+    def test_roots_have_no_fake_home_or_back(self):
+        token=h._request.set(('/biaya','GET',''))
+        try:
+            html=h.breadcrumb('Biaya')
+            self.assertIn('aria-current="page">Biaya',html)
+            self.assertIn(' hidden>',html)
+            self.assertNotIn('href="/login"',html)
+        finally:h._request.reset(token)
+    def test_validation_uses_safe_get_context(self):
+        token=h._request.set(('/jurnal-manual/'+str(uuid4())+'/buat','POST','/jurnal-manual/baru'))
+        try:
+            self.assertEqual(h.logical_path(),'/jurnal-manual/baru')
+            self.assertIn('data-navigation-path="/jurnal-manual/baru"',h.breadcrumb('Tambah'))
+        finally:h._request.reset(token)
+    def test_escaping_and_real_account_actions(self):
+        html=h.toolbar('<bad>','a<b@example.invalid','',[('Biaya','/biaya/dokumen/baru')])
+        self.assertIn('&lt;bad&gt;',html);self.assertNotIn('<bad>',html)
+        self.assertIn('a&lt;b@example.invalid',html)
+        self.assertNotIn('/profil',html);self.assertNotIn('English',html)
+        self.assertIn('role="switch"',html)
+    def test_nested_sales_choice(self):
+        html=h.toolbar('Perusahaan','a@example.invalid','',[('Jual',(('Faktur Jasa','/penjualan/baru'),('Faktur Barang','/penjualan/barang/baru')))])
+        self.assertIn('/penjualan/barang/baru',html);self.assertIn('Faktur Jasa',html)
+
+class RequestIsolation(unittest.IsolatedAsyncioTestCase):
+    async def test_post_endpoint_referer_never_becomes_get_parent_on_second_invalid(self):
+        ident=str(uuid4()); observed=[]
+        async def endpoint(scope,receive,send): observed.append(h.logical_path())
+        app=h.HeaderRequestContext(endpoint)
+        routes=[SimpleNamespace(methods={'GET'},path_regex=re.compile('/jurnal-manual/baru')),SimpleNamespace(methods={'GET'},path_regex=re.compile('/jurnal-manual/'+ident+'/ubah'))]
+        for action,expected in [('buat','/jurnal-manual/baru'),('ubah','/jurnal-manual/'+ident+'/ubah')]:
+            path='/jurnal-manual/'+ident+'/'+action
+            scope=dict(type='http',app=SimpleNamespace(routes=routes),path=path,method='POST',headers=[(b'host',b'local.invalid'),(b'referer',('https://local.invalid'+path).encode())])
+            await app(scope,None,None)
+            self.assertEqual(observed[-1],expected)
+
+    async def test_stock_double_validation_does_not_use_literal_simpan_as_uuid(self):
+        from fastapi import FastAPI
+        from uuid import UUID
+        app=FastAPI()
+        paths=['/penjualan/barang','/manufaktur/konversi','/pembelian/tagihan']
+        async def detail(ident:UUID): return {}
+        async def new(): return {}
+        for base in paths:
+            app.add_api_route(base+'/baru',new,methods=['GET'])
+            app.add_api_route(base+'/{ident}',detail,methods=['GET'])
+            app.add_api_route(base,new,methods=['GET'])
+        observed=[]
+        async def endpoint(scope,receive,send): observed.append(h.logical_path())
+        middleware=h.HeaderRequestContext(endpoint)
+        ident=str(uuid4())
+        cases=[('/penjualan/barang/simpan/'+ident,'/penjualan/barang/baru'),('/manufaktur/konversi/simpan/'+ident,'/manufaktur/konversi/baru'),('/pembelian/tagihan/simpan/baru/'+ident,'/pembelian/tagihan/baru'),('/pembelian/tagihan/simpan/ubah/'+ident,'/pembelian/tagihan')]
+        for path,expected in cases:
+            scope=dict(type='http',app=app,path=path,method='POST',headers=[(b'host',b'local.invalid'),(b'referer',('https://local.invalid'+path).encode())])
+            await middleware(scope,None,None)
+            self.assertEqual(observed[-1],expected)
+
+    async def test_concurrent_thread_context_and_reset(self):
+        seen=[]
+        async def endpoint(scope,receive,send):
+            await asyncio.sleep(0)
+            seen.append(await asyncio.to_thread(h._request.get))
+        app=h.HeaderRequestContext(endpoint)
+        async def one(path,ref):
+            routes=[SimpleNamespace(methods={'GET'},path_regex=re.compile('/biaya/dokumen/baru')), SimpleNamespace(methods={'GET'},path_regex=re.compile('/produk/baru'))]
+            await app(dict(type='http',app=SimpleNamespace(routes=routes),path=path,method='POST',headers=[(b'host',b'local.invalid'),(b'referer',ref.encode())]),None,None)
+        await asyncio.gather(one('/biaya','https://local.invalid/biaya/dokumen/baru'),one('/produk','https://evil.invalid/produk/baru'))
+        self.assertEqual(set(seen),{('/biaya','POST','/biaya/dokumen/baru'),('/produk','POST','')})
+        self.assertEqual(h._request.get(),('','GET',''))
+
+if __name__=='__main__':unittest.main()
