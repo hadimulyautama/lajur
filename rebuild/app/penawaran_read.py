@@ -19,7 +19,19 @@ def version(conn,ident,revision):
 def listing(conn,page,query='',status=''):
     if type(query)is not str or len(query)>160 or status not in ('',*domain.STATES,'dihapus'):
         raise domain.Invalid('filter','Filter Penawaran tidak sah.')
-    rows=conn.execute('SELECT '+FIELDS+LATEST+" AND (%s='' OR v.status=%s) AND (%s<>'' OR v.status<>'dihapus') AND (strpos(lower(r.nomor),lower(%s))>0 OR strpos(lower(v.snapshot->'pelanggan'->>'nama'),lower(%s))>0 OR strpos(lower(v.snapshot->'isian'->>'referensi'),lower(%s)) ORDER BY v.tanggal DESC,r.tahun DESC,r.urutan DESC LIMIT %s OFFSET %s",(status,status,status,query,query,query,size()+1,offset(page))).fetchall()
+    filters="""
+      AND (%s='' OR v.status=%s)
+      AND (%s<>'' OR v.status<>'dihapus')
+      AND (
+        strpos(lower(r.nomor),lower(%s))>0
+        OR strpos(lower(v.snapshot->'pelanggan'->>'nama'),lower(%s))>0
+        OR strpos(lower(v.snapshot->'isian'->>'referensi'),lower(%s))>0
+      )
+      ORDER BY v.tanggal DESC,r.tahun DESC,r.urutan DESC
+      LIMIT %s OFFSET %s
+    """
+    rows=conn.execute('SELECT '+FIELDS+LATEST+filters,
+        (status,status,status,query,query,query,size()+1,offset(page))).fetchall()
     return [record(row)for row in rows]
 
 def history(conn,ident,page=1):
