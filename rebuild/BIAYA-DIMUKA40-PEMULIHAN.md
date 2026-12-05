@@ -120,3 +120,12 @@ Arahan langsung Pak Wahid: **tuntaskan #58, lalu Penjualan Barang**. Baseline te
 Request UUID pengalihan memakai namespace khusus tindakan/tabel assignment. Ini tidak diklaim sebagai namespace global seluruh transaksi; identitas finansial dan ordinal tetap memakai mekanisme jurnal existing. Tidak ada jurnal akibat pengalihan.
 
 Bukti privat sintetis: `lajur-prepaid40-runtime/positive/fixture/DRY40-RESULT.json`, `INSTALL40-RESULT.json`, serta `positive/qa-business40/PHASE1-RESULT.json`. Tidak ada push, perubahan Railway, migrasi Beta, transaksi nyata, atau CI penuh pada checkpoint ini. Minimum rollback setelah schema40 adalah reader40 dengan runner dijeda; reader39 tidak kompatibel dengan assignment.
+
+
+### Temuan lineage sebelum pengakuan — revisi kandidat, belum rilis
+
+Root dan reviewer backend mengonfirmasi satu gap kontrak: alih A→B sebelum pengakuan, koreksiB membentuk versi2 defaultNULL, kemudian adminA yang pulih dapat mengoreksi lagi karena pembatasan sebelumnya hanya memeriksa assignment versi aktif. Bukti SQL1–4 pada raw `dddc7fa…` tetap disimpan sesuai versi yang diuji; tidak dianggap exact final setelah perbaikan ini.
+
+Revisi memakai helper privat `pernah_dialihkan40(company,root)` dari fakta append-only lintas versi. Setelah pernah dialihkan, seluruh Ubah/Hapus berikutnya tetap memerlukan effective owner aktif dengan user/name/OID tepat, walau jumlah pengakuan0 dan assignment versi baruNULL. Dokumen lama yang sama sekali belum pernah dialihkan mempertahankan aturan39. Status dan UI memakai flag SQL yang sama; tidak menggeser pembayaran, owner historis atau tanggal. Review PostgreSQL delta diterima;71 unit prepaid lulus sebelum pengukuran ulang pin katalog. Belum ada klaim native final.
+
+Server fixture lama telah dihentikan sebelum browser/login/transaksiUI. Full95 raw snapshot/OID/3sequence dan dump sintetis kandidat `dddc` disimpan di `positive/frozen-dddc`; format dump terbaca, tetapi bukan bukti restore. Container lama tetap IDLE dipertahankan dan registry-nya tidak diubah. Baseline39 positif baru dibangun terpisah untuk dry-DDL, installer dan QA delta final. Tidak ada perubahan Beta, push/deploy atau CI penuh.

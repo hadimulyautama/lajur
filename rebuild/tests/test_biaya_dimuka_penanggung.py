@@ -63,6 +63,31 @@ class Preview(unittest.TestCase):
         x,a,root,row,state,e=case()
         with self.environment(row,state,e),patch.object(d,'choices',return_value=dict(items=[])):self.assertRaises(d.Invalid,d.preview,object(),a,root,x,b'x'*32)
 
+class OwnershipLineageHold(unittest.TestCase):
+    def test_unstarted_corrected_version_keeps_owner_after_handoff_history(self):
+        from datetime import date
+        from app import biaya_dimuka_web as web
+        owner,other=uuid4(),uuid4()
+        row=dict(aksi='ubah',id=uuid4(),pengguna_id=owner,prinsipal='lajur_pilot_b',prinsipal_oid=12345,tanggal=date(2026,1,10))
+        state=dict(jumlah_berhasil=0,penugasan=None,pernah_dialihkan=True,penanggung_jawab=dict(pengguna=str(owner),prinsipal='lajur_pilot_b',oid=12345))
+        class Conn:
+            def __init__(self,who):self.who=who
+            def execute(self,q,args=()):
+                value=self.who if 'session_user::name'in q else(True,)
+                return SimpleNamespace(fetchone=lambda:value)
+        with patch.object(web.correction,'configured',return_value=True),patch.object(p,'current_success',return_value=[]):
+            self.assertIn('penanggung jawab aktif',web.hold(Conn((other,'lajur_pilot_a',12344)),row,state))
+            self.assertEqual(web.hold(Conn((owner,'lajur_pilot_b',12345)),row,state),'')
+    def test_old_unstarted_without_handoff_retains_existing_admin_edit(self):
+        from datetime import date
+        from app import biaya_dimuka_web as web
+        row=dict(aksi='buat',id=uuid4(),tanggal=date(2026,1,10));state=dict(jumlah_berhasil=0,penugasan=None,pernah_dialihkan=False)
+        class Conn:
+            def execute(self,q,args=()):
+                if 'session_user'in q:raise AssertionError('Legacy n0 must retain its existing policy')
+                return SimpleNamespace(fetchone=lambda:(True,))
+        with patch.object(web.correction,'configured',return_value=True),patch.object(p,'current_success',return_value=[]):self.assertEqual(web.hold(Conn(),row,state),'')
+
 class WorkerGeneration(unittest.IsolatedAsyncioTestCase):
     def test_selected_token_required_and_null_is_not_latest(self):
         root,key=uuid4(),uuid4();selected=dict(versi=1,ordinal=2)

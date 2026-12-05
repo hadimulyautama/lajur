@@ -24,7 +24,7 @@ def options(conn,active,values):
     return result
 def hold(conn,row,state):
     if row['aksi']=='hapus':return 'Pencatatan ini sudah dihapus; jurnal asal dan jejak pembalik tetap tercatat.'
-    if state['jumlah_berhasil']or state.get('penugasan'):
+    if state['jumlah_berhasil']or state.get('penugasan')or state.get('pernah_dialihkan'):
         if not correction.configured():return 'Pengakuan sudah dimulai. Ubah/Hapus finansial belum tersedia; jurnal dan sisa aset tetap tercatat.'
         who=conn.execute("SELECT pengguna_id,session_user::name,(SELECT oid FROM pg_roles WHERE rolname=session_user)FROM lajur.konteks()").fetchone()
         effective=state.get('penanggung_jawab')

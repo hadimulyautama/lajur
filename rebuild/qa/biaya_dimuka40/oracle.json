@@ -27,5 +27,27 @@
   },
   "replay": "same actor/company/key/payload/basis returns original handoff receipt without rewinding current owner",
   "identity": "financial version and ordinal remain canonical; owner generation is authorization, not a new posting identity",
-  "limits": ["no runtime tests", "no fixture provisioned", "no Beta or production mutation", "no CI run"]
+  "limits": ["no runtime tests", "no fixture provisioned", "no Beta or production mutation", "no CI run"],
+  "ownership_lineage_before_first": {
+    "status": "PENDING_FINAL_NATIVE_QA",
+    "steps": [
+      "v1A unstarted",
+      "legitimate handoffB",
+      "financial correctionB makesv2 defaultNULL",
+      "restoreA",
+      "A cannot correct or delete v2",
+      "second correctionB makesv3 defaultNULL",
+      "A still cannot correct or delete v3",
+      "B stays effective owner and next recognition actor"
+    ],
+    "legacy_no_handoff": "Existing39 admin edit policy preserved",
+    "required_no_mutation_on_denial": [
+      "financial version",
+      "journal",
+      "draft",
+      "recognition",
+      "number counter",
+      "assignment"
+    ]
+  }
 }

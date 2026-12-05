@@ -24,6 +24,14 @@ GRANT SELECT ON lajur.penugasan_biaya_dimuka TO lajur_pilot_a,lajur_pilot_b;
 ALTER TABLE lajur.biaya_dimuka ADD COLUMN basis_penugasan uuid,ADD FOREIGN KEY(perusahaan_id,basis_penugasan) REFERENCES lajur.penugasan_biaya_dimuka(perusahaan_id,id);
 ALTER TABLE lajur.pengakuan_biaya_dimuka ADD COLUMN penugasan_id uuid,ADD FOREIGN KEY(perusahaan_id,penugasan_id,versi_id) REFERENCES lajur.penugasan_biaya_dimuka(perusahaan_id,id,versi_id);
 
+-- A financial correction does not erase administrative ownership history.
+CREATE FUNCTION lajur.pernah_dialihkan40(p_perusahaan uuid,p_akar uuid) RETURNS boolean
+LANGUAGE sql STABLE SECURITY DEFINER SET search_path=pg_catalog AS $$
+ SELECT EXISTS(SELECT FROM lajur.biaya_dimuka v WHERE(v.perusahaan_id,v.akar_id)=(p_perusahaan,p_akar)
+  AND EXISTS(SELECT FROM lajur.penugasan_biaya_dimuka p WHERE(p.perusahaan_id,p.versi_id)=(v.perusahaan_id,v.id)))
+$$;
+REVOKE ALL ON FUNCTION lajur.pernah_dialihkan40(uuid,uuid) FROM PUBLIC,lajur_pilot_identity,lajur_pilot_a,lajur_pilot_b;
+
 CREATE FUNCTION lajur.penugasan_terakhir40(p_perusahaan uuid,p_versi uuid) RETURNS uuid
 LANGUAGE sql STABLE SECURITY DEFINER SET search_path=pg_catalog AS $$ SELECT id FROM lajur.penugasan_biaya_dimuka WHERE(perusahaan_id,versi_id)=(p_perusahaan,p_versi) ORDER BY revisi DESC LIMIT 1 $$;
 REVOKE ALL ON FUNCTION lajur.penugasan_terakhir40(uuid,uuid) FROM PUBLIC,lajur_pilot_identity,lajur_pilot_a,lajur_pilot_b;
@@ -205,7 +213,7 @@ BEGIN
  'berikutnya',hari,'ordinal_berikutnya',CASE WHEN hari IS NULL THEN NULL ELSE ke+1 END,'jumlah_berhasil',ke,'diakui',diakui,
  'sisa',CASE WHEN s.aksi='hapus' THEN 0 ELSE s.nilai-diakui END,'pernah_dicoba',tried,'otorisasi_aktif',otorisasi,
  'terakhir_gagal',(SELECT jsonb_build_object('alasan',e.alasan,'tanggal',e.tanggal,'waktu',e.waktu,'versi_id',e.versi_id) FROM lajur.pengakuan_biaya_dimuka e WHERE(e.perusahaan_id,e.akar_id,e.versi_id,e.ordinal,e.jenis)=(t,p_akar,s.id,ke+1,'gagal') ORDER BY waktu DESC LIMIT 1),
- 'penugasan',assignment40,'penanggung_jawab',owner40,
+ 'penugasan',assignment40,'penanggung_jawab',owner40,'pernah_dialihkan',lajur.pernah_dialihkan40(t,p_akar),
  'coba_lagi_setelah',(SELECT max(e.waktu)+interval '5 minutes' FROM lajur.pengakuan_biaya_dimuka e WHERE(e.perusahaan_id,e.akar_id,e.versi_id,e.ordinal,e.jenis)=(t,p_akar,s.id,ke+1,'gagal')));
 END $$;
 CREATE OR REPLACE FUNCTION lajur.simpan_biaya_dimuka40(p_akar uuid,p_revisi integer,p_key uuid,p_aksi text,p_raw jsonb,p_basis uuid[],p_penugasan uuid) RETURNS uuid
@@ -245,8 +253,8 @@ BEGIN
   IF actual<>p_basis THEN RAISE EXCEPTION USING ERRCODE='P0003',MESSAGE='Pengakuan berubah setelah pratinjau. Hitung dampak terbaru; isian tetap';END IF;
   IF p_penugasan IS DISTINCT FROM lajur.penugasan_terakhir40(t,s.id) THEN RAISE EXCEPTION USING ERRCODE='P0003',MESSAGE='Penanggung jawab berubah. Hitung dampak kembali';END IF;
   owner40:=lajur.pemilik_biaya_dimuka40(t,s.id,p_penugasan);
-  IF(n>0 OR p_penugasan IS NOT NULL)AND((owner40->>'pengguna')::uuid,(owner40->>'prinsipal')::name,(owner40->>'oid')::oid) IS DISTINCT FROM(a,session_user::name,role_id) THEN
-   RAISE EXCEPTION USING ERRCODE='22023',MESSAGE='Koreksi setelah pengakuan hanya oleh penanggung jawab aktif yang sama; pengalihan belum tersedia';END IF;
+  IF(n>0 OR lajur.pernah_dialihkan40(t,p_akar))AND(((owner40->>'pengguna')::uuid,(owner40->>'prinsipal')::name,(owner40->>'oid')::oid) IS DISTINCT FROM(a,session_user::name,role_id) OR NOT lajur.otorisasi_pemilik40(t,(owner40->>'pengguna')::uuid,(owner40->>'prinsipal')::name,(owner40->>'oid')::oid)) THEN
+   RAISE EXCEPTION USING ERRCODE='22023',MESSAGE='Ubah/Hapus hanya oleh penanggung jawab aktif dokumen ini. Pulihkan penanggung jawab bila aksesnya dijeda.';END IF;
   IF NOT coalesce(lajur.periode_jurnal_manual35(s.tanggal),false) THEN RAISE EXCEPTION USING ERRCODE='22023',MESSAGE='Periode pembayaran '||to_char(s.tanggal,'DD-MM-YYYY')||' terkunci atau belum tersedia';END IF;
   FOR r IN SELECT e.tanggal FROM lajur.pengakuan_biaya_dimuka e WHERE(e.perusahaan_id,e.versi_id,e.jenis)=(t,s.id,'berhasil') ORDER BY e.ordinal LOOP
    IF NOT coalesce(lajur.periode_jurnal_manual35(r.tanggal),false) THEN RAISE EXCEPTION USING ERRCODE='22023',MESSAGE='Periode pengakuan '||to_char(r.tanggal,'DD-MM-YYYY')||' terkunci atau belum tersedia';END IF;
@@ -305,7 +313,7 @@ BEGIN
  IF ord<>ARRAY(SELECT generate_series(1,n)) OR d.basis_pengakuan IS DISTINCT FROM ids THEN RAISE EXCEPTION 'Basis pengakuan koreksi tidak lengkap atau berubah';END IF;
  IF d.basis_penugasan IS DISTINCT FROM lajur.penugasan_terakhir40(p_perusahaan,s.id) THEN RAISE EXCEPTION 'Basis penanggung jawab koreksi tidak sesuai';END IF;
  owner40:=lajur.pemilik_biaya_dimuka40(p_perusahaan,s.id,d.basis_penugasan);
- IF(n>0 OR d.basis_penugasan IS NOT NULL)AND(d.pengguna_id,d.prinsipal,d.prinsipal_oid) IS DISTINCT FROM((owner40->>'pengguna')::uuid,(owner40->>'prinsipal')::name,(owner40->>'oid')::oid) THEN RAISE EXCEPTION 'Koreksi pengakuan tidak boleh memindahkan penanggung jawab';END IF;
+ IF(n>0 OR lajur.pernah_dialihkan40(p_perusahaan,d.akar_id))AND((d.pengguna_id,d.prinsipal,d.prinsipal_oid) IS DISTINCT FROM((owner40->>'pengguna')::uuid,(owner40->>'prinsipal')::name,(owner40->>'oid')::oid) OR NOT lajur.otorisasi_pemilik40(p_perusahaan,(owner40->>'pengguna')::uuid,(owner40->>'prinsipal')::name,(owner40->>'oid')::oid)) THEN RAISE EXCEPTION 'Koreksi pengakuan tidak boleh memindahkan penanggung jawab';END IF;
  IF(d.tanggal,d.mulai,d.jumlah_bulan)IS DISTINCT FROM(s.tanggal,s.mulai,s.jumlah_bulan) AND EXISTS(
  SELECT FROM lajur.pengakuan_biaya_dimuka e WHERE(e.perusahaan_id,e.akar_id)=(p_perusahaan,s.akar_id) AND e.versi_id<>d.id) THEN RAISE EXCEPTION 'Tanggal dan jumlah bulan yang pernah dicoba tidak boleh digeser';END IF;
  SELECT coalesce(array_agg(r.asal_event_id ORDER BY e.ordinal),'{}'::uuid[]) INTO mirrors
