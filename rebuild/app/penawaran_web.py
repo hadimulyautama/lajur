@@ -141,7 +141,8 @@ def save(request:Request,ident:UUID,data=Depends(browser_form)):
             with web._principal(active,read_snapshot=True)as conn:
                 available(conn);opts=reads.options(conn,values)
         except(psycopg.Error,HTTPException,domain.Invalid):pass
-    return response_page('Periksa Penawaran'if error else'Penawaran',view.header()+view.editor(ident,values,opts,error=error,error_field=error_field,snap=snap,uncertain=uncertain),active,code,request=request)
+    title='Tambah Penawaran'if values['revisi']=='0'else'Ubah Penawaran'
+    return response_page(title,view.header()+view.editor(ident,values,opts,error=error,error_field=error_field,snap=snap,uncertain=uncertain),active,code,request=request)
 
 @router.get(BASE+'/{ident}/ubah')
 def edit(request:Request,ident:UUID):

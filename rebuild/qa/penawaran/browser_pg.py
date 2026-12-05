@@ -31,6 +31,10 @@ import psycopg
 HOST='quote-fixture.up.railway.app'
 ORIGIN='https://'+HOST
 BASE='/penjualan/penawaran'
+# Exact authorities whose SHA256 identities matched the blocked47576938614
+# receipt. Diagnostic evidence ONLY: this is never a forwarding/pass allowlist.
+KNOWN_BLOCKED_CHROME_AUTHORITIES=('www.google.com:443','content-autofill.googleapis.com:443','accounts.google.com:443','optimizationguide-pa.googleapis.com:443','update.googleapis.com:443','redirector.gvt1.com:443','www.gstatic.com:443')
+KNOWN_BLOCKED_CHROME_SHA={hashlib.sha256(value.encode()).hexdigest():value for value in KNOWN_BLOCKED_CHROME_AUTHORITIES}
 
 def need(ok,message):
  if not ok:raise AssertionError(message)
@@ -40,7 +44,7 @@ def request_key(method,url):return method,hashlib.sha256(url.encode()).hexdigest
 class StrictOriginProxy:
  """Terminate only the synthetic CONNECT origin; never forward or resolve it."""
  def __init__(self,client,report):
-  self.client,self.report=client,report;self.case={};self.lock=threading.Lock();self.active_lock=threading.Lock();self.sockets=set();self.handlers=set()
+  self.client,self.report=client,report;self.case={};self.phase='before-browser';self.started=time.monotonic();self.lock=threading.Lock();self.active_lock=threading.Lock();self.sockets=set();self.handlers=set()
  def __enter__(self):
   self.private=tempfile.TemporaryDirectory(prefix='quote43-browser-tls-',dir=os.environ['RUNNER_TEMP'])
   key=Path(self.private.name)/'server.key';cert=Path(self.private.name)/'server.crt'
@@ -87,7 +91,15 @@ class StrictOriginProxy:
    def do_GET(self):self.reject()
    def do_POST(self):self.reject()
    def reject(self):
-    fixture.report['external_requests'].append(dict(layer='proxy',target_sha256=hashlib.sha256(self.path.encode()).hexdigest(),method=self.command));self.send_error(403);self.close_connection=True
+    digest=hashlib.sha256(self.path.encode()).hexdigest();authority=None;path=None;has_query=False
+    try:
+     parsed=urlsplit('//'+self.path if self.command=='CONNECT'else self.path)
+     endpoint=parsed if parsed.hostname else urlsplit('//'+self.headers.get('Host',''))
+     authority=(endpoint.hostname or'')+(':'+str(endpoint.port)if endpoint.port is not None else'')
+     path=''if self.command=='CONNECT'else parsed.path[:200];has_query=bool(parsed.query)
+    except ValueError:pass
+    fixture.report['external_requests'].append(dict(layer='proxy',target_sha256=digest,method=self.command,authority=authority,path_without_query=path,query_present=has_query,phase=fixture.phase,elapsed_seconds=round(time.monotonic()-fixture.started,3),matched_prior_authority_signature=KNOWN_BLOCKED_CHROME_SHA.get(digest),disposition='BLOCKED_403_NO_DNS_OR_FORWARD'))
+    self.send_error(403);self.close_connection=True
    def do_CONNECT(self):
     if self.path!=HOST+':443'or self.client_address[0]!='127.0.0.1':self.reject();return
     case=dict(fixture.case);fixture.report['connects'].append(dict(case,target=self.path))
@@ -121,6 +133,11 @@ class StrictOriginProxy:
 
 def observe_requests(context,report,width,theme):
  events={}
+ def observe_page(page):
+  def websocket_opened(websocket):
+   parsed=urlsplit(websocket.url)
+   report['websockets'].append(dict(width=width,theme=theme,scheme=parsed.scheme,host=parsed.hostname or'',path_without_query=parsed.path[:200],query_present=bool(parsed.query)))
+  page.on('websocket',websocket_opened)
  def seen(request):
   parsed=urlsplit(request.url);event=dict(width=width,theme=theme,method=request.method,path=parsed.path,url_sha256=request_key(request.method,request.url)[1],finished=False)
   events[request]=event;report['browser_requests'].append(event)
@@ -134,6 +151,7 @@ def observe_requests(context,report,width,theme):
  def failed(request):
   event=events.get(request)
   if event is not None:event['failure']=request.failure
+ context.on('page',observe_page)  # Installed before new_page/goto; includes any popup in this context.
  context.on('request',seen);context.on('response',responded);context.on('requestfinished',finished);context.on('requestfailed',failed)
 
 def reconcile_requests(report):
@@ -185,7 +203,7 @@ def run(base,passwords,companies,products,customers,out):
    if ident is None:return connection.execute('SELECT count(*)FROM lajur.penawaran43').fetchone()[0]
    rows=connection.execute('SELECT revisi,status,snapshot FROM lajur.versi_penawaran43 WHERE akar_id=%s ORDER BY revisi',(ident,)).fetchall()
    number=connection.execute('SELECT nomor FROM lajur.penawaran43 WHERE id=%s',(ident,)).fetchone();return rows,number
- report=dict(status='STARTED_BROWSER_FIXTURE',source_sha=os.environ['LAJUR_QUOTE_QA_SHA'],playwright='1.56.0',checks=[],http=[],browser_requests=[],connects=[],proxy_errors=[],page_errors=[],loader_errors=[],external_requests=[],limits=['not hosted or production evidence','actual browser TLS/redirects/cookies through strict local proxy with ephemeral fixture certificate','ASGI responses buffered through serial adapter; no paint/performance claim','synthetic DNS/database alias maps only to existing loopback PostgreSQL verify-full TLS fixture','application lifespan/workers not started; request-path QA only'])
+ report=dict(status='STARTED_BROWSER_FIXTURE',source_sha=os.environ['LAJUR_QUOTE_QA_SHA'],playwright='1.56.0',checks=[],http=[],browser_requests=[],connects=[],proxy_errors=[],page_errors=[],loader_errors=[],external_requests=[],websockets=[],known_blocked_authority_identity_evidence=[dict(authority=value,sha256=hashlib.sha256(value.encode()).hexdigest(),policy='diagnostic signature only; still blocked and strict external assertion applies')for value in KNOWN_BLOCKED_CHROME_AUTHORITIES],browser_process_reference='https://github.com/microsoft/playwright/issues/42910',limits=['not hosted or production evidence','actual browser TLS/redirects/cookies through strict local proxy with ephemeral fixture certificate','ASGI responses buffered through serial adapter; no paint/performance claim','synthetic DNS/database alias maps only to existing loopback PostgreSQL verify-full TLS fixture','application lifespan/workers not started; request-path QA only'])
  settings=dict(LAJUR_DB_HOST=base['host'],LAJUR_DB_NAME='quote_fixture43',LAJUR_DB_USER='lajur_pilot_identity',LAJUR_DB_PASSWORD=passwords[0],LAJUR_DB_CA=str(ca),LAJUR_ROLE_PASSWORDS_JSON=json.dumps(role_secrets),LAJUR_PUBLIC_HOST=HOST,LAJUR_CSRF_SECRET=secrets.token_urlsafe(48),LAJUR_PENAWARAN_ENABLED='1',LAJUR_POSTING_ENABLED='0',LAJUR_FAKTUR_JASA_ENABLED='0',LAJUR_JURNAL_MANUAL_ENABLED='0',LAJUR_JURNAL_BERULANG_RUNNER_ENABLED='0',LAJUR_BIAYA_DIMUKA_RUNNER_ENABLED='0')
  failure=None
  try:
@@ -214,8 +232,14 @@ def run(base,passwords,companies,products,customers,out):
     # https://www.chromium.org/developers/design-documents/network-stack/socks-proxy/
     browser_args=['--disable-quic','--host-resolver-rules=MAP * ~NOTFOUND, EXCLUDE 127.0.0.1']
     report['transport']['resolver_rules']='MAP * ~NOTFOUND, EXCLUDE 127.0.0.1'
+    proxy.phase='bootstrap-no-context';before_probe=len(report['external_requests']);probe_started=time.monotonic()
     browser=playwright.chromium.launch(headless=True,executable_path=chrome,proxy=proxy_settings,args=browser_args);report['chromium']=browser.version
     try:
+     need(not browser.contexts,'Bootstrap probe requires zero test contexts')
+     time.sleep(3)  # Browser process network only; no application page exists.
+     need(not browser.contexts and not report['http'],'Bootstrap probe unexpectedly opened an application context/request')
+     report['bootstrap_no_context_probe']=dict(status='DIAGNOSTIC_ONLY_NOT_QA_PASS',seconds=round(time.monotonic()-probe_started,3),application_contexts=0,application_http_requests=0,blocked_proxy_attempts=len(report['external_requests'])-before_probe,unknowns_remain_hold=True)
+     proxy.phase='application-context'
      for width in(1366,390):
       for theme in('light','dark'):
        who='a'if theme=='light'else'b';company=companies['lajur_pilot_'+who]
@@ -242,7 +266,7 @@ def run(base,passwords,companies,products,customers,out):
        finally:context.close()
     finally:browser.close()
    client.cookies.clear()
-  need(not report['external_requests']and not report['page_errors']and not report['loader_errors']and not report['proxy_errors'],'External request or uncaught browser/loader/proxy error')
+  need(not report['external_requests']and not report['websockets']and not report['page_errors']and not report['loader_errors']and not report['proxy_errors'],'External request, unexpected WebSocket, or uncaught browser/loader/proxy error')
   need(not any(e['status']>=500 for e in report['http']),'App server error during browser QA')
   need(all(c.closed for c in connections),'App leaked database connections')
   report.update(status='PASS_BROWSER_ACTUAL_ASGI_AUTH_AND_POSTGRES_FIXTURE',application_connections=len(connections),connections_closed=True)
