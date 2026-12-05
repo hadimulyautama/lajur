@@ -92,7 +92,7 @@ def detail(row,state,events,versions,*,runner_enabled=False,hold='',ownership=No
     if state.get('pelaksana')=='sistem'and state['berikutnya']:
         if state['status']=='worker_belum_dikonfirmasi':out+='<p class="notice">Pelaksana otomatis belum terkonfirmasi baru-baru ini. Jadwal tetap tersimpan; ini belum membuktikan pengakuan sudah dicatat.</p>'
         if health:
-            reason={'transport':'Koneksi eksekutor gagal. Sistem akan mencoba kembali.','konfigurasi':'Konfigurasi eksekutor belum tersedia; perlu dipulihkan pada sistem.','metadata':'Versi pelaksana belum sesuai.'}.get(health['alasan'],'Koneksi eksekutor terakhir terkonfirmasi; hasil pengakuan terlihat pada riwayat.')
+            reason={'transport':'Percobaan koneksi terakhir gagal; dicoba kembali ketika pemrosesan otomatis aktif.','konfigurasi':'Konfigurasi eksekutor belum tersedia; perlu dipulihkan pada sistem.','metadata':'Versi pelaksana belum sesuai.'}.get(health['alasan'],'Koneksi eksekutor terakhir terkonfirmasi; hasil pengakuan terlihat pada riwayat.')
             out+='<p class="notice">'+text(reason)+' Pemeriksaan: '+text(audit_time(health['diperiksa_pada']))+'.</p>'
     out+='<div class="summary">'+''.join('<div><p>'+label+'</p><strong>'+money(value)+'</strong></div>'for label,value in [('Nilai pencatatan neto',0 if row['aksi']=='hapus'else row['nilai']),('Beban sudah diakui',state['diakui']),('Sisa aset dokumen',state['sisa'])])+'</div><section class="panel"><h2>Pembayaran dan jadwal</h2><dl>'
     pairs=([('Perusahaan',ownership['company']),('Pelaksana pengakuan','Sistem'),('Dibuat oleh',ownership['created_by']),('Perubahan terakhir oleh',ownership['changed_by'])]if ownership and ownership.get('company_owned')else [('Penanggung jawab',ownership['label'])]if ownership else [])+[('Status',status_text(state)),('Tanggal pembayaran',tanggal_tampil(row['tanggal'])),('Rekening pembayaran',row['rekening_bayar']),('Akun aset',row['akun_aset']),('Akun beban',row['akun_beban']),('Pengakuan pertama',tanggal_tampil(row['mulai'])),('Jumlah bulan',str(row['jumlah_bulan'])),('Pengakuan berikut',tanggal_tampil(state['berikutnya'])if state['berikutnya']else 'Tidak ada — '+('dihapus'if row['aksi']=='hapus'else 'selesai'))]
@@ -149,5 +149,17 @@ def audit_time(value):
 def status_text(state):
     fail=state.get('terakhir_gagal')
     if fail and state['status']not in('dihapus','selesai'):
-        return 'Tertunda — '+REASON.get(fail['alasan'],'Periksa penyebabnya pada riwayat.')
+        deadline=retry_deadline(state)
+        if deadline:return 'Menunggu coba ulang sampai '+audit_time(deadline)+' — '+REASON.get(fail['alasan'],'Periksa penyebabnya pada riwayat.')
+        return 'Menunggu pemrosesan — '+REASON.get(fail['alasan'],'Periksa penyebabnya pada riwayat.')
     return STATUS.get(state['status'],'Belum diketahui')
+
+
+def retry_deadline(state):
+    from datetime import datetime,timezone
+    value=state.get('coba_lagi_setelah')
+    if isinstance(value,str):
+        try:value=datetime.fromisoformat(value.replace('Z','+00:00'))
+        except ValueError:return None
+    if not isinstance(value,datetime)or not value.tzinfo:return None
+    return value if value>datetime.now(timezone.utc)else None

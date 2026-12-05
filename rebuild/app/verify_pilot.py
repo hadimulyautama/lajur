@@ -78,9 +78,19 @@ def verify_company_bridge(connection):
     principal, and a transport failure must not restart the whole database.
     """
     footprint=connection.execute("""SELECT to_regclass('lajur.eksekutor_perusahaan41')IS NOT NULL,
-        EXISTS(SELECT FROM pg_attribute WHERE attrelid=to_regclass('lajur.pengguna')AND attname='jenis_subjek'AND NOT attisdropped)""").fetchone()
-    if footprint==(False,False):return
-    if footprint!=(True,True):raise ValueError('Instalasi otomasi belum utuh.')
+        EXISTS(SELECT FROM pg_attribute WHERE attrelid=to_regclass('lajur.pengguna')AND attname='jenis_subjek'AND NOT attisdropped),
+        to_regclass('lajur.audit_eksekutor41')IS NOT NULL,to_regclass('lajur.kesehatan_otomasi41')IS NOT NULL,
+        to_regprocedure('lajur.jalankan_pengakuan41(uuid,integer,integer,uuid)')IS NOT NULL""").fetchone()
+    has_modules=connection.execute("SELECT to_regclass('lajur.migrasi_modul')IS NOT NULL").fetchone()==(True,)
+    marker=has_modules and connection.execute("SELECT EXISTS(SELECT FROM lajur.migrasi_modul WHERE versi='0041_otomasi_perusahaan')").fetchone()==(True,)
+    footprint=(*footprint,marker)
+    if not any(footprint):return
+    if not all(footprint):raise ValueError('Instalasi otomasi belum utuh.')
+    from . import otomasi_perusahaan_startup41 as contract
+    if connection.execute('SELECT sha256 FROM lajur.migrasi_modul WHERE versi=%s',(contract.VERSION,)).fetchone()!=(contract.MIGRATION_SHA,):
+        raise ValueError('Registry otomasi tidak sesuai.')
+    if connection.execute(contract.CATALOG).fetchone()!=(contract.EXPECTED,):
+        raise ValueError('Metadata atau hak otomasi tidak sesuai.')
     group=connection.execute("""SELECT oid,rolcanlogin,rolsuper,rolcreatedb,rolcreaterole,rolbypassrls,rolreplication
         FROM pg_roles WHERE rolname='lajur_automation_executor'""").fetchone()
     if not group or any(group[1:]):raise ValueError('Grup otomasi tidak sah.')
@@ -113,6 +123,8 @@ def main():
     with psycopg.connect(host=SOCKET,port=5432,dbname='postgres',user='postgres') as connection:
         with connection.transaction():
             connection.execute('SET TRANSACTION READ ONLY')
+            connection.execute("SET LOCAL statement_timeout='15s'")
+            connection.execute("SET LOCAL lock_timeout='2s'")
             verify(connection,sources)
     print('STAGE existing_installation_verified',flush=True)
 

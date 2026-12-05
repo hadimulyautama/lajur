@@ -89,4 +89,14 @@ class Audit(unittest.TestCase):
   self.assertIn('Sistem',view.execution_audit(self.event('otomatis')))
   self.assertNotIn('Sistem',view.execution_audit(self.event('koreksi')))
   self.assertIn('historis',view.execution_audit(self.event(None)))
+class StartupContract(unittest.TestCase):
+ def test_runtime_contract_matches_persistent_system_gate(self):
+  from app import otomasi_perusahaan_startup41 as c
+  self.assertEqual((c.VERSION,c.MIGRATION_SHA,c.CATALOG,c.EXPECTED),(gate.VERSION,gate.MIGRATION_SHA,gate.CATALOG,gate.EXPECTED))
+ def test_cooldown_visible_then_waiting_without_requesting_a_new_post(self):
+  from datetime import datetime,timedelta,timezone
+  state=dict(status='tertahan',terakhir_gagal=dict(alasan='periode'),coba_lagi_setelah=datetime.now(timezone.utc)+timedelta(minutes=5))
+  self.assertIn('Menunggu coba ulang sampai',view.status_text(state));self.assertIn('WIB',view.status_text(state))
+  state['coba_lagi_setelah']=datetime.now(timezone.utc)-timedelta(seconds=1)
+  self.assertIn('Menunggu pemrosesan',view.status_text(state))
 if __name__=='__main__':unittest.main()
