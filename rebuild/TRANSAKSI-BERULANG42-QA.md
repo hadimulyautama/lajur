@@ -1,46 +1,49 @@
-# Bukti kandidat Transaksi Berulang perusahaan42
+# Bukti Transaksi Berulang milik perusahaan — schema0042
 
-Status: **DRAFT LOKAL / HOLD QA native**. Bukan rilis aktif. Baseline Beta #59 279b192/schema0041 tidak diubah. Bukti terstruktur pada bukti-berulang-perusahaan42.json; SQL42 fbfb04cdfc055da3702ecb5172d1fd16a0ce7f18dceeaa5513ccd251924e5b08.
+Status kandidat: **QA terarah lulus; menunggu penutupan lab dan promosi**. Kode yang diuji `89f93732cd1413cbc147729ca42c7342916aefa6`; baseline Beta #59 `279b192`/0041. Commit dokumentasi berikut mempertahankan manifest155 source yang sama. Kelulusan fixture bukan bukti deploy. Receipt dan SHA256 terstruktur: [bukti-berulang-perusahaan42.json](bukti-berulang-perusahaan42.json).
 
-## Implementasi
+## Perilaku yang dihasilkan
 
-API queue/run42 khusus Sistem memakai identitas, registry, sealed map, TLS dan transport41 existing. Manual35 dan jurnal kanonis tetap mesin posting yang sama. Endpoint personal36/clone37 ditutup. Actor manusia historis dan ordinal lintas versi tetap; snapshot baru mencatat Sistem beserta template/versi/perhitungan/waktu. Tidak menambah tabel, role atau credential. Gate successor42 kini memuat tiga pin katalog hasil native. Sebelumnya nol menahan draft; pin salah/instalasi parsial tetap fail-closed.
+Jadwal milik perusahaan dijalankan Sistem melalui API42, sealed map dan TLS41 existing. Tidak bergantung pada pembuat tetap aktif dan tidak membutuhkan pengalihan. Hak tindakan manual mengikuti pengguna saat ini. Mesin jurnal manual35 dan posting kanonis tetap dipakai; nomor peristiwa JUB tersimpan melalui wrapper37. Pelaksana Sistem, pembuat/editor manusia, dokumen/versi, ordinal, tanggal, perhitungan dan waktu tetap dapat ditelusuri. Endpoint personal36/clone37 ditutup. Tidak membuat tabel, role, password atau mesin jurnal kedua.
 
-UI menyebut jadwal perusahaan/Sistem, alasan tertahan/cooldown WIB dan worker belum terkonfirmasi; audit pembuat/editor tetap manusia. Dua temuan UX sumber ditutup: status gagal dari daftar dan audit detail melalui tautan Ubah/Hapus lama. Tindakan Hapus menghentikan masa depan, tidak menghapus jurnal. Selector Sistem dipindahkan ke transport bersama; alias BDM dipertahankan. Startup42 memerlukan posting+manual+feature+runner; health menolak kombinasi runner aktif/posting mati. Ini bukan kill-switch SQL universal untuk semua modul.
+Startup memerlukan POSTING+manual+feature+runner yang konsisten; health menolak runneraktif/postingmati. UI menampilkan Sistem/perusahaan, alasan periode/akun dan cooldown WIB bersamaan dengan kesehatan worker. Hapus jadwal menghentikan kejadian berikutnya dan mempertahankan jurnal lama; Ubah/Hapus jurnal yang sudah terbentuk tetap melalui Jurnal Manual berjejak. Ini bukan kill-switch SQL universal bagi semua modul.
 
-## Hasil ringan
+## Matriks bukti exact
 
-69 tes terarah PASS, 0fail/0error/0skip, transport memori dan entry rendering/startup. Tujuh modul: kalender/form/runner Transaksi Berulang; kontrak42; otomasi41; lifecycle BDM; legacy login-readiness. Tidak membuka database, browser, timer daemon atau CI. AST berkas Python valid; diff-check bersih.
+| Lingkungan / lingkup | Hasil dan batas |
+|---|---|
+| 69 unit lokal terarah | PASS0fail/error/skip: memori, kalender/form/runner, kontrak42, otomasi41, lifecycle BDM, entry rendering/startup. Bukan database/browser/full CI. Source155 cocok manifest. |
+| Native PG18.7 / System TLS | COMMIT deferred dan SETALLIMMEDIATE lulus dengan JUB seimbang; hipotesis AFTER-triggerprivilege tertutup tanpa grant tambahan. Replay key sama tidak menulis ulang. |
+| Otoritas dan kegagalan | 22 penolakan: dua tenant, manual/API/DML/SETROLE, konteks dan ordinal/versi; sumber manual yang sudah diambil tidak diadopsi. Akun gagal tidak menghasilkan jurnal parsial. |
+| Konkurensi | 7 skenario: dua worker key sama/berbeda, lostACK sintetis sesudah COMMIT teramati, dan empat urutan Ubah/Hapus manusia vs worker. Bukan injeksi gangguan jaringan. |
+| Legacy | ManusiaC Rp1.000.000 → Cnonaktif/NOLOGIN → Sistem Rp1.000.000 → adminAubah → Sistem Rp1.200.000. Total Rp3.200.000; fakta/receipt lama utuh, key manusia lama tidak diadopsi. |
+| Periode/cooldown | Gagal tanpa jurnal; tunggu deadline nyata5menit, catchup ordinaltertua satu JUB, replay raw98tabel/3sequence identik. UI HP baca sebelum deadline tanpa mutasi. |
+| Regresi jurnal hasil Sistem | Rp1.000.000 → manusiaA Ubah Dr540.000+360.000/Cr900.000 → Hapus neto0. Empat JUB berjejak; receipt asal, root UI dan tenantB utuh. Ordinal1 tidak terbuka kembali; akhir inklusif dan nextnull terbukti. |
+| Chromium1366/390 | Simpan/Ubah/Hapus/Batal tiap perangkat lewat entry aplikasi; setiap businessPOST tepat sekali303, audit Sistem/manusia dan tenant lulus. Tema terang/gelap dibaca. Harness HP dipulihkan memakai baseline yang diverifikasi, Save tidak diulang. |
+| Installer resmi42 | Dryrollback/install/idempotentreplay lulus, rawSQL`fbfb04…`, renderedSQL`e065c961…`; 97tabel non-registry/3sequence identik, registry38→39 dan CATALOG41 tetap. |
+| Rehearsal operator native terpisah | Backup/restore98tabel, rawOID/ACL, drain System TLS, freshreadonly, dua System ditolak dari DBrestorekarantina; migrasi dan UNFROZEN lulus. SIGKILL milik sendiri pulih, token asing tidak melepasfreeze. NOOP rescue tidak mengubah apa pun. |
+| Capability dan restart | 27 fault metadata ditolak lalu rollback; inactiveNOLOGIN diterima. Signature mendeteksi perubahan connectionlimit walau tuple role/OID/aktor/perusahaan tetap. Cold bridge1e pada42/allhumanoff lulus, raw98/3 dan signature identik. |
+| SRE health/cacheobserver akhir | ActualHTTPS200/allhumanoff/source89 lulus; cache0→4 (BDM2+JUB2), raw96bisnis/registry/3sequence/metadata/signature tetap. AppSec menerima sumberff2 dan receiptb05. Cache dipanaskan eksplisit lewat helperidentitas, worker0; bukan bukti heartbeat daemon. Aktivasi Beta harus membuktikan worker nyata tersendiri. |
+| Beta source41 baca-saja | Target87a3/bridge1e,98tabel/registry38, sumber dan leastprivilege siap, antrean aktif BDM0/JUB0. Namespace42 belum ada; tidak ada penulisan finansial. |
 
-Run54/11/67 sebelumnya disimpan. Putaran67 dilakukan setelah perubahan prasyarat POSTING dan dua kasus startup; putaran69 menambahkan regresi normalisasi actorUUID JSON/database setelah pin native diukur. Putaran68 dilakukan setelah QA menemukan stale-health3menit menutupi cooldown5menit. Status kini mempertahankan keduanya dan regresi ditambahkan. Manifest seluruh source app+SQL42+installer+tes tersimpan, cocok dengan berkas yang diuji. Lama tes memori bukan metrik performa aplikasi.
+## Review independen dan kepemilikan
 
-## Review yang benar-benar ditugaskan
+Root satu pemilik implementasi/rilis. `accounting_recurring42` menerima oracle, actualSQL dan addendum koreksi jurnal; `postgres_prepaid56` menjalankan SQL native dan manual-output addendum; `qa_browser_company59` menjalankan entry/edit/delete/cancel HP/desktop. `sre_company41_operator` satu penulis operator/rehearsal, terpisah dari QA browser dan pemilik deploy. `appsec_recurring42_operator` meninjau sumber dan receipt27caps; delta checker akhir diterima sumber/evidencenya; receipt offlinea6 lama tidak diklaim sebagai uji negatif runtimeff2. `ui_visual_recurring42` menilai9gambar, tanpa P0/P1. Review architecture/UX source sebelumnya selesai dan temuan POSTING/cooldown ditutup. AppSec lama `appsec_recovery58` hanya bukti sumber, bukan instance yang dipindah.
 
-- root: satu pemilik implementasi dan koordinasi, bukan QA independen.
-- architecture_company59: review sumber kontrak/kernel/gate/numbering/rollback; selesai. Menyarankan prasyarat POSTING eksplisit yang diterapkan.
-- accounting_recurring42: oracle terpisah dan review actualSQL42; PASS sumber, runtime belum.
-- postgres_prepaid56: transaksi/guard/installer/rollback dan rencana native; selesai tanpa P1 terkonfirmasi. Privilege AFTER trigger adalah hipotesis uji COMMIT, bukan bug terkonfirmasi.
-- appsec_recovery58: desain dan kernel/ACL aktual; tanpa blocker sumber. Hash pertama c1e328…; satu perubahan status saja menghasilkan rawfbfb04… yang direview PG/akuntansi. Bukti ACL native belum.
-- ux_recovery58: review sumber dua temuan lalu penutupan delta; selesai. Bukan inspeksi browser.
-- sre_company41_operator: cleanup lab59 dan pembebasan slot; selesai.
-- qa_browser_company59: checklist source-only42 selesai; menemukan overlap health3menit/cooldown5menit. Perbaikan, tes68 dan penutupan review sumber delta selesai. Belum menjalankan browser/fixture.
+Frontend/backend tidak ditugaskan sebagai agent terpisah pada irisan42; implementasi oleh root dan peninjauan domain/arsitektur/QA di atas. Finance/HPP, pajak dan ahli stack tidak ditugaskan ulang karena rumus biaya/pajak dan stack tidak berubah. Jangan menyebut peran yang tidak berjalan sebagai aktif.
 
-Review UI visual, frontend dan backend terpisah belum ditugaskan ulang pada irisan42; jangan disebut aktif. Finance/HPP, pajak dan ahli stack tidak ditugaskan ulang karena irisan ini tidak mengubah rumus biaya/pajak atau stack. Mereka tidak digantikan oleh klaim nama baru.
+## Temuan UI dan batas yang tetap jujur
 
-## Belum teruji / syarat promosi
+P2listHP: status panjang membuat baris tinggi dan kolom memerlukan scrollhorizontal; P3desktop: nomor/tanggal terbungkus. Keduanya backlog terpisah; konfirmasiHapusHP, form/fokus/dampak dan audit terlihat jelas pada bukti. Rasio kontras, keyboard menyeluruh, Safari/perangkat fisik dan waktu kerangka belum diukur. Tidak mengklaim parity penuh.
 
-1. NativePG18.7 actualLOGIN Sistem sampai COMMIT deferred dan immediate; proof nomorJUB dan saldo ke jurnal.
-2. Legacy manusia ordinal1→creatoroff/NOLOGIN→Sistem ordinal2; source dan receipt lama rawidentik; retry oldhuman key tidak diadopsi; perubahan admin baru ordinal3.
-3. Dua tenant, akses manual vs Sistem/helper/DML, sumber manual preempted, staleversion/ordinal, periode/akun gagal tanpa parsial/backoff.
-4. Dua worker/retry/unknownCOMMIT, balapan Ubah/Hapus dan revoke; koreksi jurnal tidak membuka ulang ordinal.
-5. Hash persistentCATALOG41 identik; allhumanoff startup/globalhealth; BDM41 regresi.
-6. Migrasi resmi dryrollback/install/idempotence sudah PASS (render e065c961…):97tabel non-registry dan3sequence utuh, persistentCATALOG41 identik. Backup/restore98tabel3sequence/rawOID/ACL dan coldstart42 belum selesai; rollback reader42runner0, tanpa downgrade histori.
-7. Browser entry/Simpan/Ubah/Hapus/Batal dan audit HP390/desktop1366; hosted hanya lingkup contoh yang sah, tidak transaksi nyata.
+Systemdispatch diuji lewat TLS dan SQL nyata pada fixture, bukan timerdaemon tanpa pengawasan, transisi tengah malam atau transaksi Beta. Koreksi manual saat periode sumber terkunci/lintas periode tidak diulang42; kontrak source tetap. Regresi BDM membuktikan fakta/readiness bersama tetap, bukan mengulang seluruh kasus finansial BDM. Kesalahan harness, receipt HOLD lama dan log gagal disimpan dengan penjelasan; tidak dianggap kegagalan aplikasi yang masih terbuka atau dihapus dari bukti.
 
-Tidak menjalankan CI penuh, push, catch-up atau transaksi Beta. ReadbackRailway menyatakan #59SUCCESS/pendingkosong. Migrasi42 hanya dijalankan pada lab native baru, bukan Beta. Gerbang rilis tetap tertutup sampai bukti di atas dan prosedur resmi lulus.
+## Promosi dan rollback
 
-## Slot dan aturan proyek
+FullCI **NOT RUN**, hanya atas perintah eksplisit per-run. Workflow penuh428957709 disabled_manually, targeted430403605 PR-only aktif; branchbase protectedfalse dengan requiredchecks kosong pada readback. Tidak ada skip/bypass. Remotecheck harus exact head final sesudah push/PR; hasil dicatat pada receipt promosi.
 
-SLOT-RELEASE59.json SHA105fa3c8ff5a7a2729df94468ae9622e3d4e20faa0f785082a85d8711bb65131: proses QA/migrasi/worker59 tidak aktif, client0; PGchildclone1a dihentikan dan PID1/tmpfs dipertahankan. Tiga lab lain tetap idle; bukan penghapusan seluruh sumber daya. Slot berat dilepas kePadiFlow. Jangan mulai native/browser/restore42 bersamaan sebelum koordinasi slot; source dan unitringan telah dikerjakan.
+Rilis hanya Beta accounting existing: reader42UI0/dua worker0, drain readerlama, backup/pemulihan resmi, migrasi42, observer97nonregistry+3sequence/metadata; lalu aktivasi, heartbeat worker nyata, dan observer pascaaktivasi yang hanya mengizinkan cache health berubah (96tabel bisnis lain tetap). Jangan mengasumsikan cache BDM sudah ada; activeCompany×{prepaid41,recurring41} boleh diisi/disegarkan, key lain harus rawidentik. Queue dibaca ulang sebelum aktivasi; tidak catchup antrean nyata lama tanpa gerbang aman. Sealed map existing tidak dirotasi dan DBsourcebridge1e dipertahankan hanya sesudah bukti kompatibilitas.
 
-Tiga aturan kerja permanen sudah tercakup STANDAR-OTOMASI-DAN-AUDIT.md bagian Ketuntasan fase dan kelanjutan, baris61/63/65; tidak ditambahkan duplikat. Fase ini tetap berlangsung sampai uji, push, deploy dan exactlive selesai.
+Rollback minimum reader42 dengan dua worker0; tidak downgrade schema/history ke41 atau restore di atas source. Respons migrasi tidak pasti harus diperiksa melalui intent, registry, snapshot dan lease sebelum tindakan baru. Final SHA/Railway/runtime/flags/HTTPS/worker disimpan pada receipt rilis, bukan diasumsikan dari fixture.
+
+Tiga aturan kerja tetap sudah ada di STANDAR-OTOMASI-DAN-AUDIT.md bagian Ketuntasan fase dan kelanjutan (61/63/65); tidak digandakan. Lab a3 idle, browser/app fixture ditutup. Clone rehearsal milik SRE sampai signoff/lease dikembalikan; jangan reset TMPFS atau menyentuh tab/proses pengguna. Tidak ada CI penuh, transaksi asli, Kledo, Flow atau infrastruktur baru.
