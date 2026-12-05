@@ -2,7 +2,7 @@
 
 Not a full suite, installer release approval, or hosted-data test.
 """
-import hashlib,importlib,json,os,pathlib,secrets,sys
+import hashlib,importlib,json,os,pathlib,re,secrets,subprocess,sys,time
 from concurrent.futures import ThreadPoolExecutor
 from decimal import Decimal
 from uuid import uuid4
@@ -16,15 +16,28 @@ from app import pasang_pilot,penawaran
 def need(ok,message):
  if not ok:raise AssertionError(message)
 
+def table_fingerprints(connection,ignored=()):
+ """Aggregate canonical synthetic rows, without exporting their contents."""
+ names=[x[0]for x in connection.execute("SELECT relname FROM pg_class r JOIN pg_namespace n ON n.oid=r.relnamespace WHERE n.nspname='lajur'AND r.relkind='r'ORDER BY relname")]
+ return {name:connection.execute(sql.SQL("SELECT count(*),md5(coalesce(string_agg(to_jsonb(x)::text,'|'ORDER BY to_jsonb(x)::text),''))FROM lajur.{} x").format(sql.Identifier(name))).fetchone()for name in names if name not in ignored}
+
+def fingerprint_digest(value):return hashlib.sha256(json.dumps(value,sort_keys=True,default=str).encode()).hexdigest()
+
 def main():
  need(os.environ.get('GITHUB_ACTIONS')=='true'and os.environ.get('LAJUR_QUOTE_QA_FIXTURE')=='PN43_CORE_ONLY','GitHub quote fixture only')
  need(not any(k.startswith('RAILWAY_')for k in os.environ),'No Railway context permitted')
+ container=os.environ['PG_CONTAINER'];need(re.fullmatch('[0-9a-f]{64}',container)is not None,'Expected exact fixture service container ID')
+ def docker(*args,timeout=60):
+  result=subprocess.run(['docker',*args],stdin=subprocess.DEVNULL,capture_output=True,text=True,timeout=timeout)
+  need(result.returncode==0,'Disposable fixture Docker command failed: '+args[0])
+  return result.stdout.strip()
+ need(docker('inspect','--format','{{.Config.Image}}',container)=='postgres:18.7-bookworm@sha256:1cb81a9168d2cbd336f29a4a363d121929e32d5d448dd5cab596bf6253372e86','Wrong fixture container image')
  ca=pathlib.Path(os.environ['LAJUR_QUOTE_QA_CA']).resolve();temp=pathlib.Path(os.environ['RUNNER_TEMP']).resolve();need(ca.is_relative_to(temp),'CA must be disposable runner material')
  base=dict(host='fixture-quote43.railway.internal',hostaddr='127.0.0.1',port=5432,dbname='postgres',sslmode='verify-full',sslrootcert=str(ca),connect_timeout=5,options='-c statement_timeout=45000 -c lock_timeout=10000 -c idle_in_transaction_session_timeout=60000')
  out=pathlib.Path(os.environ['LAJUR_QUOTE_QA_OUT']);out.mkdir(parents=True,exist_ok=True)
  password=os.environ['LAJUR_QUOTE_QA_ADMIN_PASSWORD'];passwords=[secrets.token_urlsafe(24)for _ in range(5)]
- def admin():return psycopg.connect(**base,user='postgres',password=password,autocommit=True)
- def actor(who='a'):return psycopg.connect(**base,user='lajur_pilot_'+who,password=passwords[1 if who=='a'else 2])
+ def admin(database='postgres'):return psycopg.connect(**{**base,'dbname':database},user='postgres',password=password,autocommit=True)
+ def actor(who='a',database='postgres'):return psycopg.connect(**{**base,'dbname':database},user='lajur_pilot_'+who,password=passwords[1 if who=='a'else 2])
  checks=[]
  with admin()as c:
   need(c.execute("SELECT current_database(),current_setting('server_version_num')").fetchone()==('postgres','180007'),'Exact native PG18.7 fixture required')
@@ -72,9 +85,20 @@ def main():
   before_gates=gates();(out/'BASELINE42-GATES.json').write_text(json.dumps(before_gates,indent=2,default=str))
   need(current_gates_ready(before_gates),'Baseline42 current runtime gate or role mismatch before quote43; fix fixture, do not weaken gates')
   quote_sql=ROOT/'migrations/0043_penawaran.sql'
+  before_rows=table_fingerprints(c)
+  with c.transaction(force_rollback=True):
+   c.execute('SET LOCAL ROLE lajur_pilot_owner');c.execute(quote_sql.read_text());c.execute('INSERT INTO lajur.migrasi_modul VALUES(%s,%s)',(quote_sql.stem,hashlib.sha256(quote_sql.read_bytes()).hexdigest()))
+  rollback_rows=table_fingerprints(c);rollback_gates=gates()
+  need(rollback_rows==before_rows and rollback_gates==before_gates,'Rollback43 changed baseline42 rows or runtime metadata')
+  need(c.execute("SELECT to_regclass('lajur.penawaran43')IS NULL AND to_regprocedure('lajur.simpan_penawaran43(uuid,integer,uuid,text,text,jsonb,text)')IS NULL").fetchone()==(True,),'Rollback43 left a quote footprint')
+  (out/'ROLLBACK43-REPORT.json').write_text(json.dumps(dict(status='PASS_SYNTHETIC_SCHEMA43_TRANSACTION_ROLLBACK',tables=len(before_rows),canonical_rows_sha256=fingerprint_digest(before_rows),current42_gates_identical=True)))
+  checks.append('migration43-rollback-keeps42-rows-and-metadata')
   with c.transaction():
    c.execute('SET LOCAL ROLE lajur_pilot_owner');c.execute(quote_sql.read_text());c.execute('INSERT INTO lajur.migrasi_modul VALUES(%s,%s)',(quote_sql.stem,hashlib.sha256(quote_sql.read_bytes()).hexdigest()))
   after_gates=gates();(out/'AFTER43-GATES.json').write_text(json.dumps(after_gates,indent=2,default=str))
+  quote_gate=importlib.import_module('app.penawaran_gate')
+  quote_digest=c.execute(quote_gate.CATALOG).fetchone()[0]
+  (out/'QUOTE43-CATALOGUE.json').write_text(json.dumps(dict(sql_sha256=hashlib.sha256(quote_sql.read_bytes()).hexdigest(),catalogue_sha256=quote_digest,expected=quote_gate.EXPECTED,pinned=quote_gate.pinned(),ready=quote_gate.ready(c)),indent=2))
   products={};customers={};taxes={}
   for who in('a','b'):
    with actor(who)as a:
@@ -106,12 +130,8 @@ def main():
    # Only this test's explicit tax archival changes after baseline. Accounts,
    # contacts, products, tax versions and every financial table stay covered.
    ignored={'pajak','audit_pajak'}
-   names=[x[0]for x in c.execute("SELECT relname FROM pg_class r JOIN pg_namespace n ON n.oid=r.relnamespace WHERE n.nspname='lajur'AND r.relkind='r'ORDER BY relname")]
-   result={}
-   for name in names:
-    if name in ignored or(exclude_quotes and name in('nomor_penawaran43','penawaran43','versi_penawaran43','item_penawaran43')):continue
-    result[name]=c.execute(sql.SQL("SELECT count(*),md5(coalesce(string_agg(to_jsonb(x)::text,'|'ORDER BY to_jsonb(x)::text),''))FROM lajur.{} x").format(sql.Identifier(name))).fetchone()
-   return result
+   if exclude_quotes:ignored|={'nomor_penawaran43','penawaran43','versi_penawaran43','item_penawaran43'}
+   return table_fingerprints(c,ignored)
   baseline=data_fingerprint()
   root=uuid4();data=raw();p=preview(root,0,data);need(p['snapshot']['total_minor']==10000,'Basic commercial total')
   count_before=c.execute('SELECT count(*)FROM lajur.penawaran43').fetchone();preview(root,0,data);need(c.execute('SELECT count(*)FROM lajur.penawaran43').fetchone()==count_before,'Preview allocated a document')
@@ -148,6 +168,7 @@ def main():
   with ThreadPoolExecutor(max_workers=2)as pool:
    values=list(pool.map(lambda _:save(race_root,0,race_key,race,rp),range(2)))
   need(values[0]==values[1],'Concurrent replay differs');need(c.execute('SELECT count(*)FROM lajur.versi_penawaran43 WHERE akar_id=%s',(race_root,)).fetchone()==(1,),'Concurrent replay duplicated');checks.append('concurrent-replay-one-version')
+  b_root=uuid4();b_raw=raw('b');b_preview=preview(b_root,0,b_raw,'b');save(b_root,0,uuid4(),b_raw,b_preview,'b');checks.append('second-tenant-own-quote')
   for who in('a','b'):
    with actor(who)as a:
     rows=a.execute('SELECT DISTINCT perusahaan_id FROM lajur.penawaran43').fetchall();need(all(x[0]==companies['lajur_pilot_'+who]for x in rows),'Tenant data leaked')
@@ -155,9 +176,59 @@ def main():
   checks.append('tenant-read-and-no-raw-write')
   need(data_fingerprint()==baseline,'A quote changed legacy financial state')
   checks.append('legacy-financial-state-identical')
+  canonical_rows=table_fingerprints(c)
+  def tenant_views(database):
+   result={}
+   for who in('a','b'):
+    with actor(who,database)as a:
+     roots=a.execute('SELECT perusahaan_id,id,nomor FROM lajur.penawaran43 ORDER BY id').fetchall()
+     versions=a.execute('SELECT perusahaan_id,akar_id,revisi,status,total_minor FROM lajur.versi_penawaran43 ORDER BY akar_id,revisi').fetchall()
+     need(roots and versions and all(row[0]==companies['lajur_pilot_'+who]for row in roots+versions),'Restoration tenant view leaked or lost own quote')
+     result[who]=dict(roots=roots,versions=versions)
+   return result
+  source_tenants=tenant_views('postgres')
+  restore_name='quote43_restore_'+uuid4().hex;dump_path='/tmp/'+restore_name+'.dump';created=False
+  need(re.fullmatch('quote43_restore_[0-9a-f]{32}',restore_name)is not None,'Invalid temporary database name')
+  need(c.execute('SELECT NOT EXISTS(SELECT FROM pg_database WHERE datname=%s)',(restore_name,)).fetchone()==(True,),'Temporary database already exists')
+  restore_report=dict(status='STARTED_SYNTHETIC_RESTORE',tables=len(canonical_rows),rows=sum(count for count,_ in canonical_rows.values()),rows_sha256=fingerprint_digest(canonical_rows),dump_uploaded=False,cleanup=False)
+  restore_started=time.monotonic()
+  try:
+   started=time.monotonic()
+   docker('exec','--user','postgres',container,'pg_dump','-w','-U','postgres','-h','/var/run/postgresql','-Fc','-f',dump_path,'-d','postgres')
+   restore_report['dump_seconds']=round(time.monotonic()-started,3)
+   restore_report['dump_bytes']=int(docker('exec','--user','postgres',container,'stat','-c','%s','--',dump_path))
+   docker('exec','--user','postgres',container,'createdb','-w','-U','postgres','-h','/var/run/postgresql','-T','template0','--',restore_name);created=True
+   started=time.monotonic()
+   docker('exec','--user','postgres',container,'pg_restore','-w','-U','postgres','-h','/var/run/postgresql','--exit-on-error','--single-transaction','-d',restore_name,dump_path)
+   restore_report['restore_seconds']=round(time.monotonic()-started,3)
+   c.execute(sql.SQL('REVOKE ALL ON DATABASE {} FROM PUBLIC').format(sql.Identifier(restore_name)))
+   c.execute(sql.SQL('GRANT CONNECT ON DATABASE {} TO lajur_pilot_identity,lajur_pilot_a,lajur_pilot_b').format(sql.Identifier(restore_name)))
+   with admin(restore_name)as restored:
+    need(table_fingerprints(restored)==canonical_rows,'Restored canonical rows differ')
+    need(restored.execute(quote_gate.CATALOG).fetchone()==(quote_digest,),'Restored quote metadata differs')
+    source_checks=[(hashlib.sha256(q.encode()).hexdigest(),c.execute(q,p).fetchone())for q,p,_ in quote_gate.checks()]
+    restored_checks=[(hashlib.sha256(q.encode()).hexdigest(),restored.execute(q,p).fetchone())for q,p,_ in quote_gate.checks()]
+    need(restored_checks==source_checks,'Restored runtime catalogue or role metadata differs')
+   need(tenant_views(restore_name)==source_tenants,'Restored per-tenant quote views differ')
+   restore_report.update(status='PASS_SYNTHETIC_DUMP_RESTORE',catalogue_sha256=quote_digest,tenant_views_identical=True,runtime_checks_identical=True)
+  finally:
+   try:
+    cleanup_errors=[]
+    try:
+     if created:docker('exec','--user','postgres',container,'dropdb','-w','-U','postgres','-h','/var/run/postgresql','--',restore_name)
+    except Exception:cleanup_errors.append('temporary database')
+    try:docker('exec','--user','postgres',container,'rm','-f','--',dump_path)
+    except Exception:cleanup_errors.append('container dump')
+    need(not cleanup_errors,'Synthetic restore cleanup failed: '+','.join(cleanup_errors))
+    need(c.execute('SELECT NOT EXISTS(SELECT FROM pg_database WHERE datname=%s)',(restore_name,)).fetchone()==(True,),'Restored fixture database not removed')
+    restore_report['cleanup']=True
+   finally:
+    restore_report['elapsed_seconds']=round(time.monotonic()-restore_started,3)
+    (out/'RESTORE43-REPORT.json').write_text(json.dumps(restore_report,indent=2))
+  checks+=['native-dump-restore-all-canonical-rows','restored-runtime-metadata-and-roles','restored-two-tenant-read-isolation','temporary-restore-and-dump-cleaned']
   report=dict(status='PASS_DRAFT_QUOTE_SQL_CORE_NOT_RELEASE_APPROVAL',source_sha=os.environ['LAJUR_QUOTE_QA_SHA'],sql_sha=hashlib.sha256(quote_sql.read_bytes()).hexdigest(),postgres='18.7',checks=checks,
    baseline42_gates=before_gates,after43_gates=after_gates,compatibility_release_ready=current_gates_ready(after_gates),
-   limits=['not browser/HTTP/installer/restore/fullCI/hosted proof','fees and attachments not yet implemented','compatibility diagnostics require closure before release'])
+   limits=['not browser/HTTP/official-installer/fullCI/hosted proof','rollback rehearsal starts from pristine42; no downgrade of posted quote43 data','dump/restore stays inside disposable native fixture container','fees and attachments not yet implemented','compatibility diagnostics require closure before release'])
   (out/'CORE-REPORT.json').write_text(json.dumps(report,indent=2,default=str));print(json.dumps({'status':report['status'],'cases':len(checks),'compatibility_release_ready':report['compatibility_release_ready']}))
 
 if __name__=='__main__':main()

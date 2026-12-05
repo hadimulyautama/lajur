@@ -73,6 +73,7 @@ jobs:
           PYTLS
       - name: Exercise only quote writer, snapshots, replay, concurrency, and isolation
         env:
+          PG_CONTAINER: ${{ job.services.postgres.id }}
           LAJUR_QUOTE_QA_FIXTURE: PN43_CORE_ONLY
           LAJUR_QUOTE_QA_ADMIN_PASSWORD: quote-fixture-${{ github.run_id }}-${{ github.run_attempt }}
           LAJUR_QUOTE_QA_CA: ${{ runner.temp }}/lajur-quote43-ca.pem
