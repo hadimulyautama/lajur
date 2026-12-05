@@ -29,10 +29,10 @@ def summary(s):
     return out+'<p>Pengalihan ini tidak membuat pembayaran atau jurnal. Tanggal dan urutan tetap. Setelah disimpan, pengakuan dapat berjalan dari tanggal tertua yang tertahan jika hak, akun, periode dan pemrosesan tersedia.</p>'
 
 def editor(root,values,targets=None,*,loading=False,uncertain=False,error='',forecast=None,context=None):
-    readonly=loading or uncertain;targets=targets or dict(items=[],more=False)
+    readonly=loading or uncertain;targets=targets or dict(items=[],more=False);prefix='prepaid-owner-loading'if loading else 'prepaid-owner'
     headers=''.join(hidden(k,values.get(k,''))for k in FIELDS if k not in('target','alasan'))
     if uncertain:headers+=''.join(hidden(k,values.get(k,''))for k in('target','alasan'))
-    fields='<fieldset'+(' disabled'if readonly else '')+'>'+picker('target','Penanggung jawab baru','penanggung',targets,values.get('target',''),loading=loading)+'<p><label for="alasan-pengalihan">Alasan pengalihan</label><input id="alasan-pengalihan" name="alasan" required maxlength="240" value="'+text(values.get('alasan',''))+'"></p></fieldset>'
+    fields='<fieldset'+(' disabled'if readonly else '')+'>'+picker('target','Penanggung jawab baru','penanggung',targets,values.get('target',''),loading=loading)+'<p><label for="'+prefix+'-alasan">Alasan pengalihan</label><input id="'+prefix+'-alasan" name="alasan" required maxlength="240" value="'+text(values.get('alasan',''))+'"></p></fieldset>'
     recovery=''
     if uncertain:recovery='<div data-engine-recovery><p role="status">Hasil Simpan belum diketahui. Isian dikunci agar pengalihan tidak tercatat ganda.</p><a href="'+BASE+'/penanggung/status/'+text(values['permintaan'])+'" target="_blank" rel="noopener">Periksa hasil (tab baru)</a><button type="submit" data-retry>Coba simpan isian yang sama</button></div>'
     context=context or forecast

@@ -120,6 +120,17 @@ class Outcomes(unittest.TestCase):
         from app.header_navigasi import route
         root=uuid4();base=p.BASE+'/'+str(root)
         self.assertEqual(route(base+'/penanggung-jawab')[1],[(p.BASE,'Biaya Dibayar di Muka'),(base,'Detail'),('','Alihkan Penanggung Jawab')])
+    def test_streamed_scaffold_and_final_labels_have_distinct_ids(self):
+        from html.parser import HTMLParser
+        class Tags(HTMLParser):
+            def __init__(self,html):super().__init__();self.ids=[];self.labels=[];self.feed(html)
+            def handle_starttag(self,tag,attrs):
+                a=dict(attrs)
+                if 'id'in a:self.ids.append(a['id'])
+                if tag=='label'and 'for'in a:self.labels.append(a['for'])
+        x,*_=case();loading=Tags(v.editor(uuid4(),x,loading=True));final=Tags(v.editor(uuid4(),x))
+        self.assertEqual(len(set(loading.ids+final.ids)),len(loading.ids+final.ids))
+        self.assertEqual(final.labels,['prepaid-owner-alasan']);self.assertIn(final.labels[0],final.ids)
     def test_initial_picker_metadata_is_available_to_shared_client(self):
         x,*_=case();html=v.editor(uuid4(),x,dict(items=[dict(value=x['target'],label='<Admin B>')],more=False))
         body=html.split('</form>')[0]
