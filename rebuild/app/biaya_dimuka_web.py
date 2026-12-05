@@ -6,6 +6,8 @@ import psycopg
 from fastapi import APIRouter,Depends,HTTPException,Request
 from fastapi.responses import RedirectResponse
 from . import biaya_dimuka as domain,biaya_dimuka_tampilan as view,biaya_dimuka_gate as gate,biaya_dimuka_runner as runner,web
+from . import biaya_dimuka_koreksi_gate as correction
+from .biaya_dimuka_koreksi import Correction,Accounts
 from .produk_web import _browser_form
 from .persediaan_forms import response_page,checked_json
 router=APIRouter();BASE=domain.BASE
@@ -16,31 +18,51 @@ def session(request):
 def available(conn):
     if not gate.ready(conn):raise HTTPException(503,'Biaya Dibayar di Muka belum siap. Isian dipertahankan.')
 def initial(active,request):
-    return dict(tanggal=domain.today().isoformat(),mulai=domain.today().isoformat(),jumlah_bulan='12',nilai='',akun_aset='',akun_beban='',rekening_bayar='',referensi='',csrf=request.cookies.get('lajur_csrf',''),company=str(active[1]),permintaan=str(uuid4()),revisi='0',fingerprint='')
+    return dict(tanggal=domain.today().isoformat(),mulai=domain.today().isoformat(),jumlah_bulan='12',nilai='',akun_aset='',akun_beban='',rekening_bayar='',referensi='',csrf=request.cookies.get('lajur_csrf',''),company=str(active[1]),permintaan=str(uuid4()),revisi='0',fingerprint='',basis_pengakuan='[]')
 def options(conn,active,values):
     result={k:domain.choices(conn,active[1],k,selected=values.get(n,''))for k,n in(('aset','akun_aset'),('beban','akun_beban'),('kas','rekening_bayar'))}
     return result
 def hold(conn,row,state):
     if row['aksi']=='hapus':return 'Pencatatan ini sudah dihapus; jurnal asal dan jejak pembalik tetap tercatat.'
-    if state['jumlah_berhasil']:return 'Pengakuan sudah dimulai. Ubah/Hapus finansial belum tersedia; jurnal dan sisa aset tetap tercatat.'
-    if conn.execute('SELECT lajur.periode_jurnal_manual35(%s)',(row['tanggal'],)).fetchone()!=(True,):return 'Periode pembayaran terkunci atau belum tersedia. Ubah/Hapus tidak dapat dilakukan.'
+    if state['jumlah_berhasil']:
+        if not correction.configured():return 'Pengakuan sudah dimulai. Ubah/Hapus finansial belum tersedia; jurnal dan sisa aset tetap tercatat.'
+        who=conn.execute("SELECT pengguna_id,session_user::name,(SELECT oid FROM pg_roles WHERE rolname=session_user)FROM lajur.konteks()").fetchone()
+        if (row['pengguna_id'],row['prinsipal'],row['prinsipal_oid'])!=who:return 'Koreksi setelah pengakuan hanya oleh penanggung jawab aktif yang sama. Pengalihan penanggung jawab belum tersedia.'
+    dates=[('pembayaran',row['tanggal'])]
+    if correction.configured():dates += [('pengakuan',e['tanggal'])for e in domain.current_success(conn,row['id'])]
+    from .tampilan_tanggal import tanggal_tampil
+    for label,day in dates:
+        if conn.execute('SELECT lajur.periode_jurnal_manual35(%s)',(day,)).fetchone()!=(True,):return 'Tidak dapat diubah atau dihapus: '+label+' '+tanggal_tampil(day)+' berada pada periode terkunci atau belum tersedia.'
     return ''
+
+def restore_locked_calendar(values,before,state):
+    """After a worker race, keep financial edits while restoring immutable dates."""
+    if not before or not state or not state.get('pernah_dicoba'):return False
+    restored=False
+    for name in('tanggal','mulai'):
+        try:changed=domain.parse(values[name])!=before[name]
+        except(ValueError,TypeError):changed=True
+        if changed:values[name]=before[name].isoformat();restored=True
+    if values['jumlah_bulan']!=str(before['jumlah_bulan']):values['jumlah_bulan']=str(before['jumlah_bulan']);restored=True
+    return restored
+
 def preview_data(conn,active,root,kind,values):
     normalized=domain.payload(values);plan=domain.plan_from(normalized)
     try:key=UUID(values['permintaan']);revision=int(values['revisi'])
     except (ValueError,TypeError):raise domain.Invalid('Identitas atau revisi tidak valid.') from None
     if str(revision)!=values['revisi'] or revision<0:raise domain.Invalid('Revisi tidak valid.')
-    before=domain.source(conn,root)
+    before=domain.source(conn,root);state=None;successes=[]
     if kind=='buat':
         if revision or before:raise domain.Invalid('Dokumen sudah tercatat. Buka riwayat untuk melihat hasil.')
     else:
         if not before:raise domain.Invalid('Dokumen tidak tersedia di perusahaan ini.')
         if before['versi']!=revision:raise domain.Invalid('Versi telah berubah. Buka kembali dokumen sebelum mengubah.')
         state=domain.status(conn,root)
-        if kind=='ubah' and state['pernah_dicoba'] and (normalized['mulai'],normalized['jumlah_bulan'])!=(before['mulai'].isoformat(),before['jumlah_bulan']):
-            raise domain.Invalid('Pengakuan pertama dan jumlah bulan dikunci sejak percobaan pertama; kejadian gagal tidak boleh dilewati.')
+        if kind=='ubah' and state['pernah_dicoba'] and (normalized['tanggal'],normalized['mulai'],normalized['jumlah_bulan'])!=(before['tanggal'].isoformat(),before['mulai'].isoformat(),before['jumlah_bulan']):
+            raise domain.Invalid('Tanggal pembayaran, pengakuan pertama dan jumlah bulan dikunci sejak percobaan pertama; kejadian gagal tidak boleh dilewati.')
         reason=hold(conn,before,state)
         if reason:raise domain.Invalid(reason)
+        if correction.configured():successes=domain.current_success(conn,before['id'])
         if kind=='hapus' and before['payload']!=normalized:raise domain.Invalid('Isian asal berubah. Buka kembali konfirmasi Hapus.')
     source_labels={}
     if before:
@@ -65,11 +87,22 @@ def preview_data(conn,active,root,kind,values):
         net={}
         for code,value in((before['rekening_bayar'],before['nilai']),(normalized['rekening_bayar'],-normalized['nilai'])):net[code]=net.get(code,0)+value
         snap['perubahan_kas']=[dict(akun=code,nilai=value)for code,value in net.items()]
+    snap['koreksi_pengakuan']=correction.configured()
+    basis=[str(e['id'])for e in successes]
+    if before and correction.configured():
+        old_plan=domain.plan_from(before['payload']);count=len(successes)
+        impact=Correction(old_plan,Accounts(before['akun_aset'],before['akun_beban'],before['rekening_bayar']),count,None if kind=='hapus'else plan,None if kind=='hapus'else Accounts(normalized['akun_aset'],normalized['akun_beban'],normalized['rekening_bayar']))
+        snap['before'].update(diakui=impact.before_recognized,sisa=old_plan.remaining(count),jumlah_berhasil=count)
+        snap.update(diakui=impact.after_recognized,sisa=impact.remaining,jumlah_berhasil=count,pengakuan_diganti=[dict(ordinal=e['ordinal'],tanggal=e['tanggal'].isoformat(),sebelum=e['nilai'],sesudah=0 if kind=='hapus'else plan.recognition(e['ordinal']).minor)for e in successes])
+        names={before[n]:source_labels[k]for k,n in(('aset','akun_aset'),('beban','akun_beban'),('kas','rekening_bayar'))};names.update({normalized[n]:labels[k]for k,n in(('aset','akun_aset'),('beban','akun_beban'),('kas','rekening_bayar'))})
+        snap['perubahan_akun']=[dict(akun=code,label=names[code],nilai=minor)for code,minor in impact.account_delta().items()]
+        snap['rencana']=[]if kind=='hapus'else rows[count:]
+        snap['jatuh_tempo']=sum(date.fromisoformat(e['tanggal'])<=clock for e in snap['rencana'])
     # Bind the displayed financial fields and actor. SQL independently validates
     # the current version, authorization, period and accounts under its lock.
     _,secret=web._settings()
-    signed=json.dumps([str(root),kind,str(key),revision,str(active[0]),str(active[1]),str(active[2]),normalized],sort_keys=True,separators=(',',':')).encode()
-    return dict(snapshot=snap,fingerprint=hmac.new(secret,signed,hashlib.sha256).hexdigest())
+    signed=json.dumps([str(root),kind,str(key),revision,str(active[0]),str(active[1]),str(active[2]),normalized,basis],sort_keys=True,separators=(',',':')).encode()
+    return dict(snapshot=snap,fingerprint=hmac.new(secret,signed,hashlib.sha256).hexdigest(),basis_pengakuan=basis)
 def parse(request,active,data):
     try:values=domain.form_values(data);company=UUID(values['company'])
     except (domain.Invalid,ValueError,TypeError)as exc:raise HTTPException(422,str(exc))from None
@@ -152,12 +185,13 @@ def save(request:Request,root:UUID,kind:str,data=Depends(browser_form)):
         with web._principal(active)as c:
             available(c);known=domain.receipt(c,UUID(values['permintaan']),active[0])
             if known:
-                if (known['akar_id'],known['versi'],known['aksi'],known['payload'])!=(root,int(values['revisi'])+1,kind,normalized):raise domain.Invalid('Identitas permintaan sudah digunakan untuk isian lain.')
+                if (known['akar_id'],known['versi'],known['aksi'],known['payload'],domain.receipt_basis(c,known))!=(root,int(values['revisi'])+1,kind,normalized,domain.basis(values)):raise domain.Invalid('Identitas permintaan sudah digunakan untuk isian lain.')
             else:
                 result=preview_data(c,active,root,kind,values)
                 if values['aksi']=='pratinjau':
-                    values['fingerprint']=result['fingerprint'];forecast=result['snapshot']
+                    values['fingerprint']=result['fingerprint'];values['basis_pengakuan']=json.dumps(result['basis_pengakuan']);forecast=result['snapshot']
                 else:
+                    if [str(v)for v in domain.basis(values)]!=result['basis_pengakuan']:raise domain.Invalid('Pengakuan berubah setelah pratinjau. Hitung dampak terbaru; isian tetap.')
                     if not hmac.compare_digest(values['fingerprint'],result['fingerprint']):raise domain.Invalid('Dampak belum sesuai isian terbaru. Tunggu ringkasan atau tekan Hitung dampak sebelum Simpan.')
                     attempted=True;domain.store(c,root,values,kind)
         # A response is successful only after exiting the committing context.
@@ -175,9 +209,14 @@ def save(request:Request,root:UUID,kind:str,data=Depends(browser_form)):
     if not uncertain:
         if forecast is None:values['fingerprint']=''
         try:
-            with web._principal(active,read_snapshot=True)as c:available(c);before=domain.source(c,root);state=domain.status(c,root)if before else None;found=options(c,active,values)
+            with web._principal(active,read_snapshot=True)as c:
+                available(c);before=domain.source(c,root);state=domain.status(c,root)if before else None
+                if restore_locked_calendar(values,before,state):
+                    forecast=None;values['fingerprint']=''
+                    error+=' Kalender dikembalikan ke tanggal dan durasi asal karena pengakuan sudah pernah dicoba. Nilai, akun dan referensi isian Anda tetap; periksa dampak terbaru.'
+                found=options(c,active,values)
         except(HTTPException,psycopg.Error):code,error=503,'Data pendukung belum dapat dimuat. Isian dipertahankan.'
-        if before and state and (before['aksi']=='hapus' or state['jumlah_berhasil']):
+        if before and state and before['aksi']=='hapus':
             with web._principal(active,read_snapshot=True)as c:
                 reason=hold(c,before,state);events=domain.executions(c,root);versions=domain.history(c,root)
             from .produk_web import text
