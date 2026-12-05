@@ -107,7 +107,10 @@ class LoginTests(unittest.TestCase):
             if 'SELECT count(*)' in sql: result.fetchone.return_value=(0,)
             elif 'SELECT jumlah' in sql: result.fetchone.return_value=None
             elif 'INSERT INTO lajur.percobaan_login' in sql: result.fetchone.return_value=(attempts,)
-            elif 'SELECT id,sandi_hash' in sql: result.fetchone.return_value=row
+            elif 'FROM lajur.pengguna' in sql:
+                self.assertIn("AND u.aktif",sql)
+                self.assertIn("coalesce(to_jsonb(u)->>'jenis_subjek','manusia')='manusia'",sql)
+                result.fetchone.return_value=row
             return result
         connection.execute.side_effect=query
         manager=MagicMock();manager.__enter__.return_value=connection

@@ -55,3 +55,11 @@ Setiap modul baru atau perubahan pada modul existing harus mencatat bukti untuk 
 - [ ] Hasil direkonsiliasi ke jurnal kanonis; isolasi perusahaan, audit, backup/pemulihan dan rollback sesuai dampak perubahan teruji.
 
 Daftar ini menjadi kriteria penerimaan, bukan fitur pengaturan tambahan bagi operator. Rincian otorisasi tetap dikerjakan dalam agenda Pengaturan. Status penerapan aktual dicatat per modul pada matriks audit; keberadaan standar ini tidak berarti seluruh implementasi existing sudah memenuhinya.
+
+## Ketuntasan fase dan kelanjutan
+
+Arahan tetap Pak Wahid, 5 Desember 2026: fase yang mengubah aplikasi belum selesai sebelum tes relevan lulus, perubahan dipush, dideploy ke target yang disetujui, dan rilis aktif exact terverifikasi. Laporan menyebut perubahan, bukti dan batas uji; audit tanpa perubahan tidak membutuhkan deploy kosong.
+
+Atasi hambatan yang dapat dipulihkan dalam wewenang yang sudah diberikan tanpa konfirmasi rutin. Persetujuan wajib platform, gerbang rilis, isolasi dan batas data tetap berlaku. CI penuh hanya dengan perintah eksplisit untuk run tersebut; tes terarah mengikuti risiko perubahan.
+
+Saat eksekusi terputus, simpan checkpoint dan status proses/permintaan yang belum pasti. Lanjutkan dari receipt ketika sambungan pulih; jangan mengulang posting, migrasi atau deploy yang hasilnya belum jelas. Kerjakan bagian aman yang independen saat satu gerbang tertahan. Tidak memindahkan sumber privat atau membuka infrastruktur baru sebagai jalan pintas tanpa wewenang.

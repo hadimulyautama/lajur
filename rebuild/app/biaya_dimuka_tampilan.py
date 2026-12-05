@@ -90,7 +90,7 @@ def detail(row,state,events,versions,*,runner_enabled=False,hold='',ownership=No
         if state['status']=='sistem_belum_siap':out+='<p class="notice">Eksekutor perusahaan belum siap. Jadwal tetap tersimpan tanpa memerlukan pengalihan pegawai.</p>'
     health=state.get('kesehatan_otomasi')
     if state.get('pelaksana')=='sistem'and state['berikutnya']:
-        if state['status']=='worker_belum_dikonfirmasi':out+='<p class="notice">Pelaksana otomatis belum terkonfirmasi baru-baru ini. Jadwal tetap tersimpan; ini belum membuktikan pengakuan sudah dicatat.</p>'
+        if state['status']=='worker_belum_dikonfirmasi':out+='<p class="notice">Pelaksana otomatis belum terkonfirmasi baru-baru ini. Pengakuan yang sudah tercatat tetap terlihat pada riwayat; pemrosesan jadwal berikut belum terkonfirmasi.</p>'
         if health:
             reason={'transport':'Percobaan koneksi terakhir gagal; dicoba kembali ketika pemrosesan otomatis aktif.','konfigurasi':'Konfigurasi eksekutor belum tersedia; perlu dipulihkan pada sistem.','metadata':'Versi pelaksana belum sesuai.'}.get(health['alasan'],'Koneksi eksekutor terakhir terkonfirmasi; hasil pengakuan terlihat pada riwayat.')
             out+='<p class="notice">'+text(reason)+' Pemeriksaan: '+text(audit_time(health['diperiksa_pada']))+'.</p>'
