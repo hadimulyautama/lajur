@@ -21,10 +21,8 @@ def txt(value):
 
 
 def header(current, *, action=None, deleted=False):
-    # The Jasa collection is already the sidebar's Penjualan destination. Only
-    # show its current label here; the global Back control returns to it.
+    # Invoice types remain visible as sibling page choices in either collection.
     links=[('jasa','/penjualan','Faktur Jasa'),('barang','/penjualan/barang','Faktur Barang'),('piutang','/penjualan/piutang','Umur Piutang')]
-    if current!='jasa':links=[item for item in links if item[0]!='jasa']
     nav=halaman('Halaman Penjualan',links,current)
     controls=''
     if action:controls='<a class="action" href="'+txt(action[0])+'">'+PLUS+txt(action[1])+'</a>'

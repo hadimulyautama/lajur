@@ -34,6 +34,23 @@ async def browser_checks(manifest,out,origin,log):
        metrics=await page.evaluate("""()=>{const visible=e=>!!e.getClientRects().length;return{viewport:innerWidth,width:document.documentElement.scrollWidth,h1:[...document.querySelectorAll('h1')].filter(visible).map(e=>e.textContent),tabs:[...document.querySelectorAll('[role=tab],[role=tablist]')].filter(visible).length,brokenLabels:[...document.querySelectorAll('label[for]')].filter(visible).filter(e=>!e.control||!visible(e.control)).map(e=>e.htmlFor)}}""")
        need(metrics['width']<=width+1,'Document horizontal overflow '+name)
        need(len(metrics['h1'])==1 and not metrics['tabs']and not metrics['brokenLabels'],'Heading/navigation/label contract '+name)
+       page_choices=await page.evaluate("""()=>{
+        const nav=document.querySelector('#main-content nav[aria-label="Halaman Penjualan"]');
+        if(!nav)return null;
+        return[...nav.querySelectorAll('li > a,li > [aria-current="page"]')].map(e=>({label:[...e.childNodes].filter(n=>n.nodeType===Node.TEXT_NODE).map(n=>n.textContent).join('').trim(),tag:e.tagName,href:e.getAttribute('href'),current:e.getAttribute('aria-current')==='page'}));
+       }""")
+       expected_current={'service-list':'Faktur Jasa','service-list-empty':'Faktur Jasa','service-list-failed':'Faktur Jasa','goods-list':'Faktur Barang','goods-detail':'Faktur Barang','goods-form':'Faktur Barang','receivables':'Umur Piutang','service-deleted-list':None}
+       if name in expected_current:
+        need(page_choices is not None,'Sales page selector missing '+name)
+       if page_choices is not None:
+        metrics['sales_page_choices']=page_choices
+        for label,href in [('Faktur Jasa','/penjualan'),('Faktur Barang','/penjualan/barang'),('Umur Piutang','/penjualan/piutang')]:
+         matches=[x for x in page_choices if x['label']==label]
+         need(len(matches)==1,'Sales sibling choice must remain present exactly once '+name+': '+label)
+         choice=matches[0]
+         if choice['current']:need(choice['tag']=='SPAN'and choice['href']is None,'Active sales page must be a non-link label '+name)
+         else:need(choice['tag']=='A'and choice['href']==href,'Inactive sales sibling must link to its actual page '+name+': '+label)
+         if name in expected_current:need(choice['current']==(label==expected_current[name]),'Incorrect active sales page label '+name+': '+label)
        if name=='service-list':
         th=await page.locator('#main-content th:visible').all_text_contents()
         need('Status pembukuan'in th,'Bookkeeping status label lost')
@@ -138,13 +155,17 @@ async def browser_checks(manifest,out,origin,log):
       await page.goto(origin+'/penjualan')
       await page.locator('#main-content nav[aria-label="Halaman Penjualan"] a[href="/penjualan/barang"]').click()
       await page.wait_for_url(origin+'/penjualan/barang')
+      await page.locator('#main-content nav[aria-label="Halaman Penjualan"] a[href="/penjualan"]').click()
+      await page.wait_for_url(origin+'/penjualan')
+      await page.locator('#main-content nav[aria-label="Halaman Penjualan"] a[href="/penjualan/barang"]').click()
+      await page.wait_for_url(origin+'/penjualan/barang')
       need(await page.locator('#page-back').is_visible(),'Canonical Goods navigation did not expose Back')
       await page.locator('#page-back').click();await page.wait_for_url(origin+'/penjualan')
       await page.locator('#main-content nav[aria-label="Halaman Penjualan"] a[href="/penjualan/barang"]').click()
       await page.wait_for_url(origin+'/penjualan/barang')
       await page.get_by_role('link',name='Tambah Faktur Barang',exact=True).click();await page.wait_for_url(origin+'/penjualan/barang/baru')
       await page.locator('#main-content a[data-stock-cancel]:visible').click();await page.wait_for_url(origin+'/penjualan/barang')
-      checks.append(dict(case='page-navigation-add-cancel',width=width,theme=theme,status='PASS_PRESENTATION_ONLY',list_to_form_clicks=2,canonical_steps=['Jasa','Barang','Kembali visible','Jasa','Barang','Tambah','Batal']))
+      checks.append(dict(case='page-navigation-add-cancel',width=width,theme=theme,status='PASS_PRESENTATION_ONLY',list_to_form_clicks=2,canonical_steps=['Jasa','Barang','Faktur Jasa sibling','Jasa','Barang','Kembali visible','Jasa','Barang','Tambah','Batal']))
       # Controlled fixture409 only: verifies native form submission/error presentation, not accounting validation.
       await page.goto(origin+'/penjualan/'+str(SID))
       await page.locator('.sales-payment summary').click()

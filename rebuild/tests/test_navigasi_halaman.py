@@ -8,7 +8,7 @@ from uuid import uuid4
 from contextlib import nullcontext
 from types import SimpleNamespace
 from app import web
-from app import navigasi_halaman as ui
+from app import navigasi_halaman as ui,penjualan_navigasi as sales
 from app import persediaan_web,pembelian_web,konversi_tampilan,penjualan_barang_tampilan
 from app import produk_web,biaya_nav,jurnal_umum_tampilan,jurnal_berulang_tampilan
 
@@ -42,13 +42,24 @@ class NavigationContracts(unittest.TestCase):
             self.assertNotIn('/persediaan/kartu-stok',tree.links)
             if active=='tagihan':self.assertIn('/pembelian/utang',tree.links)
 
-    def test_sales_sections_leave_sidebar_and_cross_module_destinations_out(self):
-        html=penjualan_barang_tampilan.header();tree=Tree(html)
-        self.assertIn('Halaman Penjualan',html)
-        self.assertNotIn('/penjualan',tree.links)
-        self.assertNotIn('/penjualan/barang',tree.links)
-        self.assertIn('/penjualan/piutang',tree.links)
-        self.assertNotIn('/persediaan/kartu-stok',tree.links)
+    def test_sales_sections_keep_all_siblings_with_one_current_label(self):
+        # Latest user requirement keeps invoice siblings available even when
+        # Penjualan is also the sidebar entry. Current page remains a label.
+        destinations={'jasa':'/penjualan','barang':'/penjualan/barang','piutang':'/penjualan/piutang'}
+        labels={'jasa':'Faktur Jasa','barang':'Faktur Barang','piutang':'Umur Piutang'}
+        for renderer in (sales.header,penjualan_barang_tampilan.header):
+            for active in destinations:
+                with self.subTest(renderer=renderer.__module__,active=active):
+                    html=renderer(active);tree=Tree(html)
+                    self.assertIn('Halaman Penjualan',html)
+                    self.assertEqual(set(tree.links),{url for key,url in destinations.items()if key!=active})
+                    self.assertEqual(len(tree.links),2)
+                    self.assertNotIn(destinations[active],tree.links)
+                    self.assertEqual(tree.currents,['span'])
+                    self.assertIn('<span aria-current="page">'+labels[active]+'</span>',html)
+                    for label in labels.values():self.assertIn(label,html)
+                    self.assertNotIn('tab',tree.roles);self.assertNotIn('tablist',tree.roles)
+                    self.assertNotIn('/persediaan/kartu-stok',tree.links)
 
     def test_conversion_header_only_navigates_to_settings(self):
         html=konversi_tampilan.header();tree=Tree(html)
