@@ -2,7 +2,8 @@
 
 Not a full suite, installer release approval, or hosted-data test.
 """
-import asyncio,hashlib,importlib,json,os,pathlib,re,secrets,shutil,subprocess,sys,tempfile,time
+import asyncio,hashlib,importlib,io,json,os,pathlib,re,secrets,shutil,subprocess,sys,tarfile,tempfile,time
+from contextlib import ExitStack
 from concurrent.futures import ThreadPoolExecutor
 from threading import Barrier
 from decimal import Decimal
@@ -43,7 +44,8 @@ def main():
  def admin(database='postgres'):return psycopg.connect(**{**base,'dbname':database},user='postgres',password=password,autocommit=True)
  def actor(who='a',database='postgres'):return psycopg.connect(**{**base,'dbname':database},user='lajur_pilot_'+who,password=passwords[1 if who=='a'else 2])
  checks=[]
- with admin()as c:
+ with ExitStack()as resources:
+  c=resources.enter_context(admin())
   need(c.execute("SELECT current_database(),current_setting('server_version_num')").fetchone()==('postgres','180007'),'Exact native PG18.7 fixture required')
   first,second,third=[(ROOT/'migrations'/n).read_bytes()for n in('0001_draf.sql','0002_sesi_rekening.sql','0003_jurnal.sql')]
   pasang_pilot.install(c,passwords,first,second,third)
@@ -87,6 +89,9 @@ def main():
        result[name]['checks'].append(dict(query_sha256=hashlib.sha256(query.encode()).hexdigest(),expected=expected,actual=observed[0]if observed and len(observed)==1 else observed,matches=observed==(expected,)))
    return result
   before_gates=gates();(out/'BASELINE42-GATES.json').write_text(json.dumps(before_gates,indent=2,default=str))
+  from app import otomasi_perusahaan_startup41 as startup_contract
+  startup_before=c.execute(startup_contract.CATALOG).fetchone()[0]
+  need(startup_before==startup_contract.EXPECTED,'Frozen System41 startup contract must match baseline42')
   need(current_gates_ready(before_gates),'Baseline42 current runtime gate or role mismatch before quote43; fix fixture, do not weaken gates')
   quote_sql=ROOT/'migrations/0043_penawaran.sql'
   quote_gate=importlib.import_module('app.penawaran_gate')
@@ -104,6 +109,109 @@ def main():
    def official_installer43():
     output=docker('exec','-i','--user','postgres',container,'psql','-X','-qAtw','-v','ON_ERROR_STOP=1','-U','postgres','-h','/var/run/postgresql','-d','postgres',input_data=installer.migration())
     need('LAJUR_MIGRATION_0043_PENAWARAN_OK'in output,'Official quote43 installer did not confirm completion')
+   def cold_start_probe(schema,shared):
+    nonlocal c
+    need(schema in(42,43),'Unexpected cold-start schema')
+    data_dir='/var/lib/postgresql/18/docker';config_path=data_dir+'/postgresql.conf'
+    need(json.loads(docker('inspect','--format','{{json .Config.Cmd}}',container))==['postgres'],'Cold start requires the unchanged official fixture command')
+    mounts=json.loads(docker('inspect','--format','{{json .Mounts}}',container))
+    need(any(row.get('Destination')=='/var/lib/postgresql'and row.get('Type')=='volume'and row.get('RW')is True for row in mounts),'Owned fixture PostgreSQL volume missing')
+    docker('exec','--user','postgres',container,'test','!','-L',config_path)
+    ownership=docker('exec','--user','postgres',container,'stat','-c','%u %g %a',config_path).split()
+    need(len(ownership)==3 and ownership[:2]==['999','999']and re.fullmatch('[0-7]{3}',ownership[2]),'Fixture configuration ownership differs')
+    mode=int(ownership[2],8);need(mode&0o077==0,'Fixture configuration must be private')
+    private=pathlib.Path(tempfile.mkdtemp(prefix='quote43-cold-config-',dir=temp));original_file=private/'postgresql.conf'
+    docker('cp',container+':'+config_path,str(original_file));os.chmod(original_file,0o600);original=original_file.read_bytes();original_sha=hashlib.sha256(original).hexdigest()
+    original_listen=c.execute('SHOW listen_addresses').fetchone()[0];need(original_listen=='*','Unexpected original TLS fixture listen scope')
+    before=shared.read_snapshot(c,time.monotonic()+30);before_security=shared.system_security41(c);before_bindings=shared.system_bindings41(c)
+    receipt=dict(status='STARTED',schema=schema,config_sha256=original_sha,mounts_sha256=fingerprint_digest(mounts),scope='Actual verify_pilot.verify on cold native read-only Unix socket; not pg-start/main Railway scope entrypoint')
+    def write_config(value):
+     archive=io.BytesIO()
+     with tarfile.open(fileobj=archive,mode='w')as tar:
+      entry=tarfile.TarInfo('postgresql.conf');entry.size=len(value);entry.uid=999;entry.gid=999;entry.uname='postgres';entry.gname='postgres';entry.mode=mode;tar.addfile(entry,io.BytesIO(value))
+     result=subprocess.run(['docker','cp','-a','-',container+':'+data_dir+'/'],input=archive.getvalue(),capture_output=True,timeout=20)
+     need(result.returncode==0,'Owned fixture configuration copy failed')
+    def restart_fixture():
+     running=docker('inspect','--format','{{.State.Running}}',container)
+     if running=='true':docker('stop','--time','30',container,timeout=40)
+     else:need(running=='false','Fixture container running state unknown')
+     docker('start',container,timeout=30)
+     for attempt in range(40):
+      result=subprocess.run(['docker','exec','--user','postgres',container,'/usr/lib/postgresql/18/bin/pg_isready','-q','-h','/var/run/postgresql','-U','postgres','-d','postgres'],stdin=subprocess.DEVNULL,capture_output=True,timeout=3)
+      if result.returncode==0:return
+      need(docker('inspect','--format','{{.State.Running}}',container)=='true','Fixture exited while restarting')
+      time.sleep(.25)
+     raise AssertionError('Fixture socket did not become ready after owned restart')
+    native_script="""import hashlib,json,pathlib,sys,psycopg
+sys.path.insert(0,'/app')
+from app.verify_pilot import verify
+from app import penawaran_startup43 as quote,otomasi_perusahaan_startup41 as prior
+schema=int(sys.argv[1]);sources=[(pathlib.Path('/app/migrations')/name).read_bytes()for name in('0001_draf.sql','0002_sesi_rekening.sql','0003_jurnal.sql')]
+def require(ok,message):
+ if not ok:raise AssertionError(message)
+with psycopg.connect(host='/var/run/postgresql',user='postgres',dbname='postgres',autocommit=True)as conn:
+ def positive():
+  with conn.transaction():
+   conn.execute('SET TRANSACTION READ ONLY');conn.execute(\"SET LOCAL statement_timeout='15s'\");conn.execute(\"SET LOCAL lock_timeout='2s'\")
+   require(conn.execute('SHOW transaction_read_only').fetchone()==('on',),'Verifier transaction is not read-only')
+   require(verify(conn,sources)is True,'Actual startup verifier rejected installation')
+   expected=quote.expected_system_catalogue(conn);actual=conn.execute(prior.CATALOG).fetchone()[0]
+   require(actual==expected,'Frozen startup catalogue differs')
+   require(expected==(prior.EXPECTED if schema==42 else quote.SYSTEM_AFTER),'Wrong startup successor selected')
+   own=conn.execute(quote.CATALOG).fetchone()[0]if schema==43 else None
+   require(schema==42 or own==quote.EXPECTED,'Quote43 frozen catalogue differs')
+   return dict(system_catalogue=actual,expected_system_catalogue=expected,quote_catalogue=own,read_only=True,listen_addresses=conn.execute('SHOW listen_addresses').fetchone()[0])
+ result=positive()
+ with conn.transaction(force_rollback=True):
+  if schema==42:conn.execute('INSERT INTO lajur.migrasi_modul VALUES(%s,%s)',(quote.VERSION,quote.MIGRATION_SHA))
+  else:conn.execute('DELETE FROM lajur.migrasi_modul WHERE versi=%s',(quote.VERSION,))
+  try:verify(conn,sources)
+  except ValueError:partial_denied=True
+  else:partial_denied=False
+  require(partial_denied,'Partial43 footprint/registry was accepted')
+ require(positive()==result,'Startup verifier changed after partial-footprint rollback')
+ private_denied=None
+ if schema==42:
+  with conn.transaction(force_rollback=True):
+   require(conn.execute(\"SELECT to_regprocedure('lajur._isian_penawaran43(jsonb)')IS NULL\").fetchone()==(True,),'Unexpected prior quote private function')
+   conn.execute(\"CREATE FUNCTION lajur._isian_penawaran43(jsonb) RETURNS jsonb LANGUAGE sql AS 'SELECT $1'\")
+   try:verify(conn,sources)
+   except ValueError:private_denied=True
+   else:private_denied=False
+   require(private_denied,'Private-only quote43 orphan bypassed the ninth footprint guard')
+  require(positive()==result,'Startup verifier changed after private-only orphan rollback')
+ if schema==43:
+  with conn.transaction(force_rollback=True):
+   conn.execute('GRANT EXECUTE ON FUNCTION lajur._snapshot_penawaran43(uuid,jsonb,jsonb)TO PUBLIC')
+   try:verify(conn,sources)
+   except ValueError:tamper_denied=True
+   else:tamper_denied=False
+   require(tamper_denied,'Startup verifier accepted tampered quote ACL')
+  require(positive()==result,'Startup verifier failed after ACL rollback')
+ result.update(status='PASS_ACTUAL_NATIVE_STARTUP_FUNCTION',schema=schema,partial43_denied=True,private_only43_denied=private_denied,acl_tamper_denied=(schema==43),sources_sha256={name:hashlib.sha256((pathlib.Path('/app/app')/name).read_bytes()).hexdigest()for name in('verify_pilot.py','penawaran_startup43.py','otomasi_perusahaan_startup41.py')})
+ print(json.dumps(result))
+"""
+    c.close();restore_ok=False;verification_ok=False
+    try:
+     write_config(original+b"\n# Isolated quote43 cold-start probe\nlisten_addresses = ''\n");restart_fixture()
+     receipt['native']=json.loads(docker('exec','--user','postgres',container,'/usr/local/bin/python','-I','-B','-c',native_script,str(schema),timeout=60))
+     need(receipt['native']['status']=='PASS_ACTUAL_NATIVE_STARTUP_FUNCTION'and receipt['native']['schema']==schema and receipt['native']['listen_addresses']=='','Cold startup verification did not use the exact native socket-only verifier')
+     need(all(receipt['native']['sources_sha256'][name]==hashlib.sha256((ROOT/'app'/name).read_bytes()).hexdigest()for name in receipt['native']['sources_sha256']),'Copied native startup source differs')
+     verification_ok=True
+    finally:
+     try:
+      write_config(original);restart_fixture()
+      need(docker('exec','--user','postgres',container,'sha256sum',config_path).split()[0]==original_sha,'Original PostgreSQL config bytes not restored')
+      need(docker('exec','--user','postgres',container,'stat','-c','%u %g %a',config_path).split()==ownership,'Original PostgreSQL config ownership/mode not restored')
+      need(json.loads(docker('inspect','--format','{{json .Mounts}}',container))==mounts,'Fixture volume identity changed during restart')
+      c=resources.enter_context(admin());need(c.pgconn.ssl_in_use and c.execute('SHOW listen_addresses').fetchone()==(original_listen,),'Original verified TLS transport not recovered')
+      need(shared.read_snapshot(c,time.monotonic()+30)==before and shared.system_security41(c)==before_security and shared.system_bindings41(c)==before_bindings,'Cold start changed rows, sequences, metadata or System bindings/security')
+      restore_ok=True;receipt.update(config_restored_exact=True,same_container_and_volume=True,verified_tls_recovered=True,all_rows_sequences_metadata_unchanged=True)
+     finally:
+      receipt.update(status='PASS'if restore_ok and verification_ok else'FAIL_OR_UNCERTAIN',restoration_proven=restore_ok)
+      (out/('COLDSTART'+str(schema)+'-REPORT.json')).write_text(json.dumps(receipt,indent=2))
+      if restore_ok:shutil.rmtree(private)  # Otherwise retain private original only until the disposable job is destroyed.
+    checks.append('cold-socket-startup'+str(schema)+'-actual-verifier-partial-guards-and-tls-recovery')
    def maintenance_installer43():
     bundle=importlib.import_module('penawaran_bundle');operator=importlib.import_module('penawaran_maintenance');shared=importlib.import_module('maintenance_core')
     need(hashlib.sha256((ROOT/'tools/maintenance_core.py').read_bytes()).hexdigest()==operator.CORE_SHA,'Shared maintenance core source changed')
@@ -118,6 +226,10 @@ def main():
      helper=docker('create','--name',helper_name,image,'true');need(re.fullmatch('[0-9a-f]{64}',helper)is not None,'Invalid stopped Python helper ID')
      docker('cp',helper+':/usr/local/.',str(native));docker('cp',str(native)+'/.',container+':/usr/local/')
      docker('rm',helper);helper=None
+     docker('exec','--user','root',container,'install','-d','-m','755','/app/app','/app/migrations')
+     docker('cp',str(ROOT/'app')+'/.',container+':/app/app/')
+     for name in('0001_draf.sql','0002_sesi_rekening.sql','0003_jurnal.sql'):docker('cp',str(ROOT/'migrations'/name),container+':/app/migrations/'+name)
+     cold_start_probe(42,shared)
      docker('exec','--user','root',container,'test','!','-e',code)
      docker('exec','--user','root',container,'test','!','-e','/var/lib/postgresql/lajur-maintenance/owner.json')
      docker('exec','--user','root',container,'install','-d','-m','700','-o','999','-g','999','/var/lib/postgresql/lajur-release-quote43',code,'/var/lib/postgresql/lajur-maintenance')
@@ -165,6 +277,7 @@ def main():
        need(not quote_gate.installed(c),'Interrupted maintenance installed quote43')
        checks.append('sigterm-after-backup-before-sql-unfreezes-with42-unchanged')
       (out/(prefix+'FIXTURE-CLEANUP.json')).write_text(json.dumps(dict(status='PASS',claim_released=True,default_readonly_restored=True,owned_quarantine_removed=True,quarantine_oid=state[0],source42_unchanged=interrupted,dump_scope='retained only inside disposable container until job cleanup')))
+     cold_start_probe(43,shared)
     finally:
      if helper is not None:docker('rm',helper)
      shutil.rmtree(stage);shutil.rmtree(native)
@@ -180,6 +293,8 @@ def main():
    with c.transaction():
     c.execute('SET LOCAL ROLE lajur_pilot_owner');c.execute(quote_sql.read_text());c.execute('INSERT INTO lajur.migrasi_modul VALUES(%s,%s)',(quote_sql.stem,hashlib.sha256(quote_sql.read_bytes()).hexdigest()))
   after_gates=gates();(out/'AFTER43-GATES.json').write_text(json.dumps(after_gates,indent=2,default=str))
+  startup_after=c.execute(startup_contract.CATALOG).fetchone()[0]
+  (out/'STARTUP43-CATALOGUE.json').write_text(json.dumps(dict(status='DIAGNOSTIC_NOT_A_BRIDGE_APPROVAL',before42=startup_before,after43=startup_after,expected42=startup_contract.EXPECTED,legacy_bridge_matches43=startup_after==startup_contract.EXPECTED),indent=2))
   quote_digest=c.execute(quote_gate.CATALOG).fetchone()[0]
   (out/'QUOTE43-CATALOGUE.json').write_text(json.dumps(dict(sql_sha256=hashlib.sha256(quote_sql.read_bytes()).hexdigest(),catalogue_sha256=quote_digest,expected=quote_gate.EXPECTED,pinned=quote_gate.pinned(),ready=quote_gate.ready(c)),indent=2))
   if quote_gate.pinned():

@@ -8,7 +8,7 @@ from contextlib import nullcontext
 from types import SimpleNamespace
 from fastapi.responses import HTMLResponse
 sys.path.insert(0,str(Path(__file__).resolve().parents[1]))
-from app import berulang_perusahaan_gate as gate,otomasi_perusahaan_gate as prior,jurnal_berulang_tampilan as view,jurnal_berulang_web as routes,jurnal_berulang as domain
+from app import penawaran_gate as quote,berulang_perusahaan_gate as gate,otomasi_perusahaan_gate as prior,jurnal_berulang_tampilan as view,jurnal_berulang_web as routes,jurnal_berulang as domain
 class Row:
     def __init__(self,value):self.value=value
     def fetchone(self):return(self.value,)
@@ -16,21 +16,22 @@ class Read:
     def __init__(self,wrong=None):self.seen=[];self.wrong=wrong
     def execute(self,q,p=None):
         self.seen.append(q)
+        if q==quote.FOOTPRINT:return Row(False) # Legacy42 unit boundary; native43 is tested separately.
         for sql,params,value in gate.checks():
             if q==sql and p==params:return Row('wrong'if q==self.wrong else value)
         if q==gate.FOOTPRINT:return Row(True)
         raise AssertionError('Unexpected metadata query')
 class Gate(unittest.TestCase):
-    def test_unreviewed_pins_never_query_or_start_a_writer(self):
+    def test_unreviewed42_only_probes_successor_without_starting_writer(self):
         with patch.object(gate,'EXPECTED','0'*64):
-            c=Read();self.assertFalse(gate.ready(c));self.assertEqual(c.seen,[])
+            c=Read();self.assertFalse(gate.ready(c));self.assertEqual(c.seen,[quote.FOOTPRINT])
     def test_successor_validates_every_prior_pin_and_partial_install_fails(self):
         with patch.multiple(gate,EXPECTED='a'*64,RECURRING36_AFTER='b'*64,NUMBERS37_AFTER='c'*64):
             self.assertTrue(gate.ready(Read()))
             for q,p,v in gate.checks():self.assertFalse(gate.ready(Read(q)),q[:70])
     def test_partial42_is_not_mistaken_for_an_unchanged41(self):
         with patch.object(gate,'EXPECTED','0'*64):
-            c=Read();self.assertFalse(prior.ready(c));self.assertEqual(c.seen,[gate.FOOTPRINT])
+            c=Read();self.assertFalse(prior.ready(c));self.assertEqual(c.seen,[gate.FOOTPRINT,quote.FOOTPRINT])
     def test_persistent_bridge41_catalogue_remains_the_same(self):
         from app import otomasi_perusahaan_startup41 as bridge
         self.assertEqual((prior.CATALOG,prior.EXPECTED,prior.MIGRATION_SHA),(bridge.CATALOG,bridge.EXPECTED,bridge.MIGRATION_SHA))

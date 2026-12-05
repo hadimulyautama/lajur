@@ -4,6 +4,8 @@ on:
     types: [opened, synchronize, reopened]
     paths:
       - 'rebuild/app/penawaran*.py'
+      - 'rebuild/app/verify_pilot.py'
+      - 'rebuild/app/otomasi_perusahaan_startup41.py'
       - 'rebuild/app/berulang_perusahaan_gate.py'
       - 'rebuild/migrations/0043_penawaran.sql'
       - 'rebuild/qa/penawaran/**'

@@ -10,6 +10,7 @@ import subprocess
 import sys
 
 RULES=(
+    (('rebuild/app/verify_pilot.py','rebuild/app/otomasi_perusahaan_startup41.py'),('test_penawaran_startup.py','test_otomasi_perusahaan.py','test_berulang_perusahaan.py')),
     (('rebuild/app/penawaran*.py','rebuild/migrations/0043_penawaran.sql','rebuild/qa/penawaran/*','rebuild/tools/migrasi_penawaran.py','rebuild/tools/penawaran_*.py','rebuild/tools/maintenance_core.py','rebuild/tests/test_penawaran*.py'),('test_penawaran*.py','test_isian_tanggal.py','test_header_navigasi.py','test_list_paging.py','test_shell_stream.py')),
     (('rebuild/app/biaya_dimuka*.py','rebuild/app/jadwal_runner.py','rebuild/migrations/*biaya_dimuka.sql','rebuild/tools/migrasi_biaya_dimuka.py','rebuild/tools/migrasi_koreksi_biaya_dimuka.py','rebuild/tools/migrasi_penanggung_biaya_dimuka.py','rebuild/tests/test_biaya_dimuka*.py'),('test_biaya_dimuka*.py','test_jurnal_berulang*.py','test_nomor_jurnal.py','test_sumber_nomor_jurnal.py','test_header_navigasi.py','test_list_paging.py','test_shell_stream.py')),
     (('rebuild/app/header_navigasi.py','rebuild/tests/test_header_navigasi.py'),('test_header_navigasi.py','test_sidebar.py','test_shell_stream.py','test_list_paging.py')),

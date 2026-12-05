@@ -209,7 +209,12 @@ def run(base,passwords,companies,products,customers,out):
    with sync_playwright()as playwright:
     chrome=os.environ.get('CHROME_BIN','');need(chrome and Path(chrome).is_file(),'Existing Linux Chromium executable required')
     proxy_settings=dict(server=proxy.url,bypass='<-loopback>')
-    browser=playwright.chromium.launch(headless=True,executable_path=chrome,proxy=proxy_settings,args=['--disable-quic','--host-resolver-rules=MAP * ~NOTFOUND']);report['chromium']=browser.version
+    # Chromium applies resolver mappings to the proxy endpoint too. Exclude
+    # only its numeric loopback address; every origin hostname stays blocked.
+    # https://www.chromium.org/developers/design-documents/network-stack/socks-proxy/
+    browser_args=['--disable-quic','--host-resolver-rules=MAP * ~NOTFOUND, EXCLUDE 127.0.0.1']
+    report['transport']['resolver_rules']='MAP * ~NOTFOUND, EXCLUDE 127.0.0.1'
+    browser=playwright.chromium.launch(headless=True,executable_path=chrome,proxy=proxy_settings,args=browser_args);report['chromium']=browser.version
     try:
      for width in(1366,390):
       for theme in('light','dark'):

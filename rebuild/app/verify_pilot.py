@@ -74,8 +74,9 @@ def verify(connection, sources):
 def verify_company_bridge(connection):
     """Installation integrity is independent of employee business status.
 
-    Read-only bridge accepts intact40 and41. It never provisions or enables a
-    principal, and a transport failure must not restart the whole database.
+    Read-only bridge accepts intact40/41 and exact compatible43. It never
+    provisions or enables a principal. Transport failure is distinct from
+    installation integrity.
     """
     footprint=connection.execute("""SELECT to_regclass('lajur.eksekutor_perusahaan41')IS NOT NULL,
         EXISTS(SELECT FROM pg_attribute WHERE attrelid=to_regclass('lajur.pengguna')AND attname='jenis_subjek'AND NOT attisdropped),
@@ -89,7 +90,9 @@ def verify_company_bridge(connection):
     from . import otomasi_perusahaan_startup41 as contract
     if connection.execute('SELECT sha256 FROM lajur.migrasi_modul WHERE versi=%s',(contract.VERSION,)).fetchone()!=(contract.MIGRATION_SHA,):
         raise ValueError('Registry otomasi tidak sesuai.')
-    if connection.execute(contract.CATALOG).fetchone()!=(contract.EXPECTED,):
+    from . import penawaran_startup43 as quote_contract
+    expected_catalogue=quote_contract.expected_system_catalogue(connection)
+    if connection.execute(contract.CATALOG).fetchone()!=(expected_catalogue,):
         raise ValueError('Metadata atau hak otomasi tidak sesuai.')
     group=connection.execute("""SELECT oid,rolcanlogin,rolsuper,rolcreatedb,rolcreaterole,rolbypassrls,rolreplication
         FROM pg_roles WHERE rolname='lajur_automation_executor'""").fetchone()
