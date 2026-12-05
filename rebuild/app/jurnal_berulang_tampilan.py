@@ -4,10 +4,11 @@ from .list_paging import size as list_size,offset as list_offset,sql as list_sql
 from . import jurnal_berulang as domain,isian_tanggal
 from .jurnal_umum_tampilan import e,money,hidden,STYLE,CLIENT,clear_pending
 from .baris_jurnal_ui import controls
-from .tampilan_tanggal import tanggal_tampil
+from .tampilan_tanggal import tanggal_tampil,waktu_tampil
+from datetime import datetime,timezone
 BASE=domain.BASE
 STYLE+='''<style>.repeat-end-choice{display:flex;gap:10px;align-items:center;min-height:44px}.repeat-end-choice input[type=checkbox]{display:inline-block;flex:0 0 22px;width:22px;height:22px;min-height:22px;margin:0}.journal-form input:disabled{background:#edf1ee;color:#596b60}</style>'''
-LABEL={'aktif':'Aktif','selesai':'Selesai','dihapus':'Dihapus / dihentikan','akses_dijeda':'Dijeda: akses penanggung jawab'}
+LABEL={'tertahan':'Tertahan','aktif':'Terjadwal','selesai':'Selesai','dihapus':'Dihapus / dihentikan','akses_dijeda':'Versi pelaksanaan lama','sistem_belum_siap':'Sistem belum siap','worker_belum_dikonfirmasi':'Pelaksana belum terkonfirmasi'}
 REASON={'periode':'Periode tanggal kejadian terkunci atau tidak tersedia.','akun':'Akun tidak aktif atau tidak dapat diposting.','identitas':'Identitas jurnal berbenturan. Hubungi admin; jurnal lain tidak diubah.'}
 def lines(rows):
     out='<div class="table-wrap"><table class="journal-table"><thead><tr><th>Akun</th><th>Deskripsi</th><th>Debit</th><th>Kredit</th></tr></thead><tbody>'
@@ -50,8 +51,8 @@ def editor(root,values,accounts,*,kind='buat',error='',uncertain=False,before=No
     out+=controls(values['baris'],accounts)
     if before:
         out+='<details><summary>Template sebelum perubahan</summary><p>'+e(before['nomor'])+' · '+e(before['referensi'])+' · '+money(sum(r['debit'] for r in before['baris']))+' per kejadian.</p><p>Mulai '+e(tanggal_tampil(before['mulai']))+' · setiap '+str(before['interval_bulan'])+' bulan · selesai '+e(tanggal_tampil(before['selesai']) if before['selesai'] else 'Tanpa akhir')+' · berikutnya sebelum perubahan '+e(tanggal_tampil(state['berikutnya']) if state and state['berikutnya'] else 'Tidak ada')+'.</p>'+lines(before['baris'])+'</details>'
-    out+='<section class="journal-impact"><h3>Dampak sebelum Simpan</h3><p data-journal-total aria-live="polite">Debit dan kredit setiap kejadian harus seimbang.</p><p data-repeat-preview data-repeat-first="'+str(state['ordinal_berikutnya'] if locked else 1)+'" aria-live="polite">Isi tanggal mulai, interval, dan pilihan akhir untuk melihat jadwal.</p><p>Penanggung jawab pelaksanaan adalah akun admin yang menyimpan versi ini. Pencabutan akses menjeda pelaksanaan; admin lain harus mengubah jadwal secara eksplisit untuk mengambil tanggung jawab.</p>'
-    if before:out+='<p>Penanggung jawab sebelum: '+e(state['penanggung_jawab']['email'] if state else 'Tidak diketahui')+'. Sesudah Simpan: '+e(operator)+'. Perubahan hanya memengaruhi kejadian yang belum dibukukan, termasuk kejadian tertunda. Jurnal lama tidak diubah.</p>'
+    out+='<section class="journal-impact"><h3>Dampak sebelum Simpan</h3><p data-journal-total aria-live="polite">Debit dan kredit setiap kejadian harus seimbang.</p><p data-repeat-preview data-repeat-first="'+str(state['ordinal_berikutnya'] if locked else 1)+'" aria-live="polite">Isi tanggal mulai, interval, dan pilihan akhir untuk melihat jadwal.</p><p>Jadwal milik perusahaan. Sistem membuat jurnal saat jatuh tempo meskipun pembuat atau pengubah jadwal tidak lagi aktif. Pelaku dan dasar setiap jurnal tetap tercatat.</p>'
+    if before:out+='<p>Perubahan oleh '+e(operator)+'. Perubahan hanya memengaruhi kejadian yang belum dibukukan, termasuk kejadian tertunda. Pelaksana tetap Sistem perusahaan; jurnal lama tidak diubah.</p>'
     return out+'</section><div class="journal-actions"><button name="aksi" value="simpan" data-journal-save>Simpan Jadwal</button><a href="'+(BASE+'/'+str(root) if before else BASE)+'">Batal</a></div></form></section>'+isian_tanggal.SCRIPT+CLIENT+SCHEDULE_CLIENT
 SCHEDULE_CLIENT=r"""<script>(()=>{
 const f=document.querySelector('[data-journal-form]');if(!f)return;
@@ -65,16 +66,29 @@ def listing(rows,states,page):
     out=STYLE+'<section class="panel"><div class="journal-actions"><a href="'+BASE+'/baru">Tambah Transaksi Berulang</a></div><p>Jadwal jurnal bulanan. Hapus jadwal menghentikan kejadian berikutnya dan mempertahankan jurnal yang sudah tercatat.</p><div class="table-wrap"><table class="journal-table"><caption>Transaksi Berulang</caption><thead><tr><th>Nomor</th><th>Referensi</th><th>Ulang setiap</th><th>Transaksi berikutnya</th><th>Tanggal selesai</th><th>Total per kejadian</th><th>Status</th></tr></thead><tbody>'
     for r in rows[:list_size()]:
         state=states[r['akar_id']]
-        out+='<tr><td><a href="'+BASE+'/'+str(r['akar_id'])+'">'+e(r['nomor'])+'</a></td><td>'+e(r['referensi'] or '—')+'</td><td>'+str(r['interval_bulan'])+' bulan</td><td>'+e(tanggal_tampil(state['berikutnya']) if state['berikutnya'] else 'Tidak ada')+'</td><td>'+e(tanggal_tampil(r['selesai']) if r['selesai'] else 'Tanpa akhir')+'</td><td class="number">'+money(sum(b['debit'] for b in r['baris']))+'</td><td>'+e(LABEL[state['status']])+'</td></tr>'
+        out+='<tr><td><a href="'+BASE+'/'+str(r['akar_id'])+'">'+e(r['nomor'])+'</a></td><td>'+e(r['referensi'] or '—')+'</td><td>'+str(r['interval_bulan'])+' bulan</td><td>'+e(tanggal_tampil(state['berikutnya']) if state['berikutnya'] else 'Tidak ada')+'</td><td>'+e(tanggal_tampil(r['selesai']) if r['selesai'] else 'Tanpa akhir')+'</td><td class="number">'+money(sum(b['debit'] for b in r['baris']))+'</td><td>'+e(status_text(state,r))+'</td></tr>'
     if not rows:out+='<tr><td colspan="7">Belum ada jadwal. Tambahkan template dan jadwal untuk membukukan jurnal secara berulang.</td></tr>'
     return out+'</tbody></table></div>'+list_controls(BASE,page,len(rows)>list_size(),count=len(rows))+'</section>'
 
-def detail(row,state,history,attempts,page=1,*,actor='',company=''):
+def detail(row,state,history,attempts,page=1,*,actor='',company='',company_label='Perusahaan ini',actor_names=None,created_by='Akun terdahulu',changed_by='Akun terdahulu'):
+    actor_names=actor_names or{}
     root=str(row['akar_id']);out=STYLE+'<section class="panel"><h2>'+e(row['nomor'])+'</h2><div class="journal-actions"><a href="'+BASE+'">Daftar Transaksi Berulang</a>'
     if row['aksi']!='hapus':out+='<a href="'+BASE+'/'+root+'/ubah">Ubah</a><a href="'+BASE+'/'+root+'/hapus">Hapus</a>'
-    out+='</div><dl class="journal-summary"><div><dt>Status</dt><dd>'+e(LABEL[state['status']])+'</dd></div><div><dt>Berikutnya</dt><dd>'+e(tanggal_tampil(state['berikutnya']) if state['berikutnya'] else 'Tidak ada')+'</dd></div><div><dt>Sudah dibukukan</dt><dd>'+str(state['jumlah_berhasil'])+' kejadian</dd></div><div><dt>Mulai / interval</dt><dd>'+e(tanggal_tampil(row['mulai']))+' / '+str(row['interval_bulan'])+' bulan</dd></div><div><dt>Selesai</dt><dd>'+e(tanggal_tampil(row['selesai']) if row['selesai'] else 'Tanpa akhir')+'</dd></div><div><dt>Penanggung jawab</dt><dd>'+e(state['penanggung_jawab']['email'])+' (admin)</dd></div></dl><p>Referensi: '+e(row['referensi'] or '—')+'</p>'
+    out+='</div><dl class="journal-summary"><div><dt>Status</dt><dd>'+e(status_text(state,row))+'</dd></div><div><dt>Berikutnya</dt><dd>'+e(tanggal_tampil(state['berikutnya']) if state['berikutnya'] else 'Tidak ada')+'</dd></div><div><dt>Sudah dibukukan</dt><dd>'+str(state['jumlah_berhasil'])+' kejadian</dd></div><div><dt>Mulai / interval</dt><dd>'+e(tanggal_tampil(row['mulai']))+' / '+str(row['interval_bulan'])+' bulan</dd></div><div><dt>Selesai</dt><dd>'+e(tanggal_tampil(row['selesai']) if row['selesai'] else 'Tanpa akhir')+'</dd></div><div><dt>Pelaksana</dt><dd>Sistem perusahaan</dd></div></dl><p>Referensi: '+e(row['referensi'] or '—')+'</p>'
+    if state.get('pelaksana')=='sistem'and state['berikutnya']:
+        from zoneinfo import ZoneInfo
+        from datetime import date
+        if date.fromisoformat(str(state['berikutnya']))<datetime.now(ZoneInfo('Asia/Jakarta')).date():
+            out+='<p role="status">Belum diproses sejak '+e(tanggal_tampil(state['berikutnya']))+'. Tanggal efektif tidak digeser dan kejadian berikut tidak melompati urutan ini.</p>'
     if state['jumlah_berhasil']==0 and state['status']=='aktif':out+='<p role="status">Jadwal tersimpan, menunggu pelaksanaan otomatis saat jatuh tempo.</p>'
-    if state['status']=='akses_dijeda':out+='<p role="alert">Akses penanggung jawab tidak aktif. Admin yang sah dapat Ubah untuk mengambil tanggung jawab; jurnal tidak dibuat dengan akun pengganti otomatis.</p>'
+    out+='<dl class="journal-summary"><div><dt>Perusahaan</dt><dd>'+e(company_label)+'</dd></div><div><dt>Dibuat oleh</dt><dd>'+e(created_by)+'</dd></div><div><dt>Perubahan terakhir oleh</dt><dd>'+e(changed_by)+'</dd></div></dl>'
+    out+='<p>Pelaksanaan otomatis mengikuti template perusahaan. Perubahan akses pembuat tidak menghentikan jadwal.</p>'
+    if state['status']=='sistem_belum_siap':out+='<p role="alert">Sistem perusahaan belum siap. Jadwal tetap tersimpan; pemulihan konfigurasi diperlukan tanpa pengalihan pegawai.</p>'
+    if state['status']=='worker_belum_dikonfirmasi':out+='<p role="status">Pelaksana otomatis belum terkonfirmasi baru-baru ini. Riwayat menunjukkan jurnal yang sudah tercatat; pemrosesan berikut belum terkonfirmasi.</p>'
+    health=state.get('kesehatan_otomasi')
+    if health and state['berikutnya']:
+        reason={'transport':'Koneksi pelaksana terakhir gagal.','konfigurasi':'Konfigurasi pelaksana belum tersedia.','metadata':'Versi pelaksana belum sesuai.'}.get(health['alasan'],'Koneksi pelaksana terakhir terkonfirmasi; hasil posting ada pada riwayat.')
+        out+='<p>'+e(reason)+' Pemeriksaan: '+e(audit_time(health['diperiksa_pada']))+'.</p>'
     if state['terakhir_gagal'] and state['status'] not in ('dihapus','selesai'):
         fail=state['terakhir_gagal']
         if str(fail['versi_id'])==str(row['id']):
@@ -84,8 +98,38 @@ def detail(row,state,history,attempts,page=1,*,actor='',company=''):
     out+='<p><strong>Total per kejadian: '+money(sum(r['debit'] for r in row['baris']))+'</strong></p>'
     out+=lines(row['baris'])+'</section><section class="panel"><h2>Riwayat pelaksanaan</h2><p>Mengubah atau menghapus jurnal hasil tidak menjalankan ulang kejadiannya dan tidak mengubah template.</p><ol>'
     for a in attempts[:list_size()]:
-        out+='<li>'+e(tanggal_tampil(a['tanggal']))+' · Kejadian '+str(a['ordinal'])+' · '+('Berhasil — <a href="/jurnal-manual/'+str(a['jurnal_akar_id'])+'">Buka jurnal</a>' if a['jenis']=='berhasil' else 'Gagal — '+e(REASON[a['alasan']]))+'</li>'
+        out+='<li>'+e(tanggal_tampil(a['tanggal']))+' · Kejadian '+str(a['ordinal'])+' · '+('Berhasil — <a href="/jurnal-manual/'+str(a['jurnal_akar_id'])+'">Buka jurnal</a>' if a['jenis']=='berhasil' else 'Gagal — '+e(REASON[a['alasan']]))+execution_audit(a,actor_names)+'</li>'
     if not attempts:out+='<li>Belum ada pelaksanaan.</li>'
     out+='</ol>'+list_controls(BASE+'/'+root,page,len(attempts)>list_size(),count=len(attempts),label='Pelaksanaan per halaman')+'</section><section class="panel"><h2>Riwayat perubahan jadwal</h2><ol>'
-    for h in history[:list_size()]:out+='<li>Versi '+str(h['versi'])+' · '+e({'buat':'Dibuat','ubah':'Diubah / diotorisasi ulang','hapus':'Dihapus, pelaksanaan dihentikan'}[h['aksi']])+' · '+money(sum(b['debit'] for b in h['baris']))+' per kejadian · '+e(h.get('aktor_label','Akun terdahulu'))+'</li>'
+    for h in history[:list_size()]:out+='<li>Versi '+str(h['versi'])+' · '+e({'buat':'Dibuat','ubah':'Diubah','hapus':'Dihapus, pelaksanaan dihentikan'}[h['aksi']])+' · '+money(sum(b['debit'] for b in h['baris']))+' per kejadian · '+e(h.get('aktor_label','Akun terdahulu'))+' · '+e(audit_time(h.get('waktu')))+'</li>'
     return out+'</ol>'+history_controls(history,'versi_page','Versi jadwal per halaman')+'</section>'+clear_pending(root,base=BASE,actor=actor,company=company)
+
+def audit_time(value):
+    if isinstance(value,str):
+        try:value=datetime.fromisoformat(value.replace('Z','+00:00'))
+        except ValueError:pass
+    return waktu_tampil(value)
+
+def execution_audit(event,actor_names=None):
+    names=actor_names or{};snap=event.get('snapshot')or{}
+    if not(snap.get('mesin')==42 and snap.get('pelaksana')=='sistem'and snap.get('asal_pelaksanaan')=='otomatis'):
+        return '<p><small>Pelaksana historis: '+e(names.get(str(event.get('pengguna_id')),'identitas asli pada jurnal'))+' · '+e(audit_time(event.get('waktu')))+'</small></p>'
+    facts=[('Pelaksana','Sistem'),('Dasar','Template Transaksi Berulang perusahaan'),('Nomor jadwal',snap['nomor_jadwal']),('Versi template',snap['versi']),
+        ('Pembuat versi sumber',names.get(str(snap['pembuat_versi']),'Akun terdahulu')),('Tanggal efektif',tanggal_tampil(event['tanggal'])),('Urutan kejadian',event['ordinal']),
+        ('Total debit / kredit',money(sum(b['debit']for b in snap['baris']))+' / '+money(sum(b['kredit']for b in snap['baris']))),
+        ('Waktu pencatatan',audit_time(event.get('waktu'))),('Identitas kejadian',str(event['id']))]
+    return '<details><summary>Dasar pelaksanaan</summary><dl>'+''.join('<dt>'+e(k)+'</dt><dd>'+e(v)+'</dd>'for k,v in facts)+'</dl>'+lines(snap['baris'])+'</details>'
+
+def status_text(state,row):
+    label=LABEL.get(state['status'],'Status belum diketahui')
+    fail=state.get('terakhir_gagal')
+    if state['status']in('selesai','dihapus')or not fail or str(fail['versi_id'])!=str(row['id']):return label
+    prefix=label+' · 'if state['status']not in('aktif','tertahan')else ''
+    deadline=state.get('coba_lagi_setelah')
+    if isinstance(deadline,str):
+        try:deadline=datetime.fromisoformat(deadline.replace('Z','+00:00'))
+        except ValueError:deadline=None
+    reason=REASON.get(fail['alasan'],'Periksa riwayat pelaksanaan.')
+    if isinstance(deadline,datetime)and deadline.tzinfo and deadline>datetime.now(timezone.utc):
+        return prefix+'Menunggu coba ulang sampai '+audit_time(deadline)+' — '+reason
+    return prefix+'Menunggu pemrosesan — '+reason

@@ -1058,3 +1058,7 @@ QA independen native/UI, oracle akuntansi, dua profil tenant, raw95/OID restore,
 ## Otomasi perusahaan41 — QA lulus, promosi pending
 
 Kode9024de46638caff529e0bf9dc02b259390d267e1:311unit/33entrypoint terarah PASS lokal; matriks dan hash di BIAYA-DIMUKA41-QA.md dan bukti-otomasi-perusahaan41.json. SQL/PG/browser/restore ditelusuri per versi dan lingkup. Remote exact, reader40compat hosted, bridge/migrasi41/aktivasi masih pending pada checkpoint ini. Full CI NOT RUN, tanpa bypass. Run merah mock/TLS/health sebelumnya tetap dipertahankan dengan penyebab dan koreksi.
+
+## Kandidat otomasi Transaksi Berulang42 — belum push/rilis
+
+Baseline Beta #59 279b192/schema0041; cabang fitur/otomasi-berulang-perusahaan-des5, checkpoint exact pada runtime42/CHECKPOINT.json.68 tes terarah memori/entry rendering/startup PASS; manifest source pada bukti-berulang-perusahaan42.json. Ini bukan CI penuh, PostgreSQL atau browser. FullCI NOTRUN tanpa perintah eksplisit. Gate native/migrasi/restore/konkurensi/browser dan tiga pin katalog42/36/37 masih tertunda karena koordinasi slot. Tidak push/deploy, tidak bypass required checks. Minimum rollback reader42runner0; Beta #59 tetap.

@@ -7,10 +7,7 @@ BUDGET_SECONDS=engine.BUDGET_SECONDS
 MAX_EVENTS=engine.MAX_EVENTS
 MIN_DISPATCH_SECONDS=engine.MIN_DISPATCH_SECONDS
 
-SYSTEM_PRINCIPALS="""SELECT p.role_name,p.perusahaan_id FROM lajur.eksekutor_perusahaan41 p
- JOIN lajur.perusahaan c ON c.id=p.perusahaan_id JOIN pg_roles r ON(r.rolname,r.oid)=(p.role_name,p.role_oid)
- WHERE p.aktif AND c.aktif AND r.rolcanlogin AND NOT r.rolsuper AND NOT r.rolbypassrls AND p.role_name>%s
- ORDER BY p.role_name LIMIT 100"""
+SYSTEM_PRINCIPALS=engine.SYSTEM_PRINCIPALS
 
 def spec():
     from . import otomasi_perusahaan_gate as company
