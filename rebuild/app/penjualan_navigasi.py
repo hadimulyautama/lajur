@@ -1,0 +1,43 @@
+"""Sales presentation shared by existing routes; no queries, writes or tab semantics."""
+from html import escape
+from .navigasi_halaman import halaman
+
+STYLE = '''<style>
+.sales-tools{margin:16px 0 24px}.sales-tools .page-sections{margin:0 0 18px}.sales-tools .page-sections-title{color:var(--muted)}.sales-tools .page-sections{border-color:var(--line)}.sales-tools .page-sections a{color:var(--link)}.sales-tools .page-sections [aria-current=page]{color:var(--ink)}
+.sales-actions{display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:12px}.sales-actions .action{display:inline-flex;align-items:center;gap:8px}.sales-actions .sales-secondary-link{display:inline-flex;align-items:center;min-height:44px;color:var(--link);text-underline-offset:4px}.sales-note{color:var(--muted);font-size:14px;max-width:78ch}
+.sales-search{display:flex;align-items:end;gap:12px;margin:20px 0 0;max-width:720px}.sales-search label{flex:1;min-width:0;margin:0}.sales-search input{margin-top:6px}.sales-search button,.sales-editor button.sales-secondary{background:var(--surface);color:var(--link);border:1px solid var(--line)}
+.sales-status{display:inline-flex;align-items:center;min-height:28px;padding:3px 10px;border:1px solid var(--line);border-radius:999px;background:var(--soft);color:var(--ink);font-size:13px;font-weight:650;max-width:100%;overflow-wrap:anywhere}
+.sales-list td:last-child,.sales-list th:last-child{text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap}.sales-list td:first-child a{font-weight:650}.sales-document h2{font-size:22px;margin-bottom:10px}.sales-document h3{font-size:16px;margin:24px 0 12px}.sales-document .sales-meta{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px 24px;margin:22px 0}.sales-meta>div{min-width:0}.sales-meta dt{font-size:13px;font-weight:650;color:var(--muted)}.sales-meta dd{margin:3px 0 0;overflow-wrap:anywhere}
+.sales-document .sales-amounts{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;margin:22px 0}.sales-amounts>div{padding:16px;background:var(--soft);border:1px solid var(--line);border-radius:10px;min-width:0}.sales-amounts dt{font-size:13px;color:var(--muted);margin-bottom:6px}.sales-amounts dd{margin:0;font-size:22px;font-weight:750;overflow-wrap:anywhere;font-variant-numeric:tabular-nums}
+.sales-document-actions{border-block:1px solid var(--line);margin:22px 0;padding:0 0 8px}.sales-document-actions h3{margin:14px 0 4px}.sales-evidence,.sales-payment details{border:1px solid var(--line);border-radius:10px;margin-top:18px;padding:0 16px}.sales-evidence>summary,.sales-payment summary{min-height:48px;align-content:center;cursor:pointer;font-weight:650;color:var(--link);overflow-wrap:anywhere}.sales-evidence[open],.sales-payment details[open]{padding-bottom:16px}.sales-capability{font-size:14px;color:var(--muted);margin:0 0 16px}.sales-editor fieldset{min-width:0}.sales-editor .invoice-cancel{display:inline-flex;min-height:44px;align-items:center}.sales-payment form{max-width:640px}
+@media(max-width:760px){.sales-actions{align-items:stretch;flex-direction:column}.sales-actions .action{justify-content:center}.sales-search{align-items:stretch;flex-direction:column}.sales-search button{align-self:flex-start}.sales-document .sales-meta{grid-template-columns:minmax(0,1fr)}.sales-amounts{gap:8px}.sales-amounts>div{padding:12px}.sales-amounts dd{font-size:18px}.sales-evidence,.sales-payment details{padding-inline:12px}}
+</style>'''
+
+PLUS = '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true" focusable="false"><path d="M12 5v14M5 12h14"/></svg>'
+
+def txt(value):
+    return escape(str(value), quote=True)
+
+
+def header(current, *, action=None, deleted=False):
+    # The Jasa collection is already the sidebar's Penjualan destination. Only
+    # show its current label here; the global Back control returns to it.
+    links=[('jasa','/penjualan','Faktur Jasa'),('barang','/penjualan/barang','Faktur Barang'),('piutang','/penjualan/piutang','Umur Piutang')]
+    if current!='jasa':links=[item for item in links if item[0]!='jasa']
+    nav=halaman('Halaman Penjualan',links,current)
+    controls=''
+    if action:controls='<a class="action" href="'+txt(action[0])+'">'+PLUS+txt(action[1])+'</a>'
+    if deleted:controls+='<a class="sales-secondary-link" href="/penjualan/riwayat-dihapus">Riwayat faktur jasa dihapus</a>'
+    return STYLE+'<div class="sales-tools">'+nav+('<div class="sales-actions">'+controls+'</div>' if controls else '')+'</div>'
+
+
+def badge(state):
+    return '<span class="sales-status">'+txt(state)+'</span>'
+
+
+def amounts(pairs):
+    return '<dl class="sales-amounts">'+''.join('<div><dt>'+txt(k)+'</dt><dd>'+txt(v)+'</dd></div>' for k,v in pairs)+'</dl>'
+
+
+def metadata(pairs):
+    return '<dl class="sales-meta">'+''.join('<div><dt>'+txt(k)+'</dt><dd>'+txt(v)+'</dd></div>' for k,v in pairs)+'</dl>'

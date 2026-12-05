@@ -19,6 +19,7 @@ from . import faktur_hapus, faktur_hapus_gate, biaya_terutang, faktur_jasa, fakt
 from .jurnal import nilai_minor
 from .faktur_jasa_preview import estimate, PratinjauFakturTidakValid
 from .produk_web import navigate
+from . import penjualan_navigasi as sales_view
 
 URL='/penjualan'
 router=APIRouter()
@@ -144,7 +145,7 @@ def _item_markup(i,row,services,count,versions):
                 +hidden(f'item[{i}][mode_ppn]',row.get('mode_ppn','tanpa'))
                 +hidden(f'item[{i}][versi_ppn]',row.get('versi_ppn',''))
                 if row.get('mode_ppn','tanpa')!='tanpa' or row.get('versi_ppn') else ''))
-            + '</div>'+(f'<button name="aksi" value="hapus:{i}" formnovalidate>Hapus jasa {i}</button>'
+            + '</div>'+(f'<button class="secondary sales-secondary" name="aksi" value="hapus:{i}" formnovalidate>Hapus jasa {i}</button>'
                          if count>1 else '')+'</fieldset>')
 
 
@@ -154,25 +155,25 @@ def editor(request,active,ident,revision,key,values,known=None,error='',q='',*,s
     disabled='' if known is not None else ' disabled'
     alert=f'<p role="alert">{txt(error)}</p>' if error else ''
     tax_paused=not ppn_enabled() and any(x.get('mode_ppn','tanpa')!='tanpa' or x.get('versi_ppn') for x in rows)
-    return ((copy_invoice.notice(source,source_number) if source else copy_invoice.actions(ident,draft=True) if revision else '')
+    return (sales_view.STYLE+'<div class="sales-editor">'+(copy_invoice.notice(source,source_number) if source else '<h2>'+('Draf Faktur Jasa' if revision else 'Tambah Faktur Jasa')+'</h2>'+(copy_invoice.actions(ident,draft=True) if revision else ''))
             +'<p>Hanya untuk jasa yang sudah diberikan. Tidak ada perubahan stok.</p>'+alert
             + ('<p>Untuk item berpajak, pilih versi PPN Jual yang efektif pada tanggal transaksi.</p>' if ppn_enabled() else '')
             +'<style>.invoice-item{min-width:0;border:1px solid #bfcec2;border-radius:12px;margin:16px 0;padding:12px}.invoice-item legend{font-weight:700}</style>'
             +f'<form method="post" action="{URL}/{ident}">'+headers(request,active,revision,key)
             +(hidden('salinan_dari',source) if source else '')
             +f'<fieldset{disabled} style="min-width:0"><legend>Rincian faktur</legend><div class="panel">'
-            +'<button name="aksi" value="lihat" formnovalidate>Periksa isian</button>'
+            +'<button class="secondary sales-secondary" name="aksi" value="lihat" formnovalidate>Periksa isian</button>'
             +input_('q','Cari pelanggan atau jasa',q,'search',' maxlength="100"')
-            +'<button name="aksi" value="cari" formnovalidate>Cari pilihan</button></div><div class="form-grid">'
+            +'<button class="secondary sales-secondary" name="aksi" value="cari" formnovalidate>Cari pilihan</button></div><div class="form-grid">'
             +selection('pelanggan','Pelanggan',customers,values.get('pelanggan',''))
             +input_('tanggal','Tanggal transaksi',values.get('tanggal',''),'date')
             +input_('jatuh_tempo','Jatuh tempo',values.get('jatuh_tempo',''),'date')
             +input_('ref','Referensi',values.get('ref',''),'text',' maxlength="160"')+'</div>'
             +''.join(_item_markup(i,v,services,len(rows),versions) for i,v in enumerate(rows,1))
-            +('<p><button name="aksi" value="tambah" formnovalidate>Tambah jasa</button></p>' if len(rows)<40 else '')
+            +('<p><button class="secondary sales-secondary" name="aksi" value="tambah" formnovalidate>Tambah jasa</button></p>' if len(rows)<40 else '')
             +'<p><button name="aksi" value="simpan"'+(' disabled' if tax_paused else '')+'>Simpan draf</button></p></fieldset></form>'
             +(f'<p><a class="invoice-cancel" href="{URL}/{source}">Batal</a></p>' if source else f'<p><a class="invoice-cancel" href="{URL}">Batal</a></p>')
-            +(f'<p><a href="{URL}/{ident}/posting">Periksa dan posting draf tersimpan</a></p>' if known and revision else ''))
+            +(f'<p><a href="{URL}/{ident}/posting">Periksa dan posting draf tersimpan</a></p>' if known and revision else '')+'</div>')
 
 
 def saved_values(row):
@@ -185,15 +186,15 @@ def draft_default():
 
 
 def list_html(rows=None):
-    columns=('Nomor','Pelanggan','Tanggal','Jatuh tempo','Status','Total')
+    columns=('Nomor','Pelanggan','Tanggal','Jatuh tempo','Status pembukuan','Total')
     entries=''
     for ident,no,name,day,due,posted,total in (rows or [])[:list_size()]:
         values=(name,tanggal_tampil(day),tanggal_tampil(due),'Diposting' if posted else 'Draf',
                 kas_bank.rupiah(total) if posted else '—')
-        entries+=f'<tr><td><a href="{URL}/{ident}">{txt(no)}</a></td>'+''.join(f'<td>{txt(x)}</td>' for x in values)+'</tr>'
+        entries+=f'<tr><td><a href="{URL}/{ident}">{txt(no)}</a></td>'+''.join('<td>'+(sales_view.badge(x) if n==3 else txt(x))+'</td>' for n,x in enumerate(values))+'</tr>'
     if rows==[]:
         entries='<tr><td colspan="6">Tidak ada faktur yang sesuai.</td></tr>'
-    return ('<section class="panel"><div class="table-wrap" tabindex="0"><table><thead><tr>'
+    return ('<section class="panel sales-list"><div class="table-wrap" tabindex="0" role="region" aria-label="Daftar Faktur Jasa"><table><thead><tr>'
             +''.join(f'<th scope="col">{x}</th>' for x in columns)+f'</tr></thead><tbody>{entries}</tbody></table></div></section>')
 
 
@@ -202,9 +203,9 @@ def daftar(request: Request, q: str='', page: int=1):
     active=session(request)
     if len(q)>100 or '\x00' in q or not 1<=page<=100000:
         raise HTTPException(422,'Pencarian atau halaman tidak valid.')
-    fixed=(f'<p><a href="/penjualan/barang">Faktur Barang</a> · <a class="action" href="{URL}/baru">Tambah faktur jasa</a> · '
-           f'<a href="{URL}/piutang">Umur piutang</a> · <a href="{URL}/riwayat-dihapus">Riwayat faktur dihapus</a></p><form method="get" action="{URL}">'
-           +input_('q','Cari nomor atau pelanggan',q,'search',' maxlength="100"')+'<button>Cari</button></form>')
+    fixed=(sales_view.header('jasa',action=(URL+'/baru','Tambah Faktur Jasa'),deleted=True)
+           +f'<form class="sales-search" method="get" action="{URL}">'
+           +input_('q','Cari nomor atau pelanggan',q,'search',' maxlength="100"')+'<button class="secondary">Cari</button></form>')
     def load():
         with web._principal(active,read_snapshot=True) as conn:
             relation=faktur_koreksi_gate.relation(conn)
@@ -221,7 +222,7 @@ def daftar(request: Request, q: str='', page: int=1):
                   ON(r.perusahaan_id,r.id)=(h.perusahaan_id,h.akar_id) WHERE h.id=%s""",(event,)).fetchone()
                 if rec:removed_notice='<section class="panel" role="status"><strong>'+txt(rec[1])+' dihapus.</strong> <a href="/penjualan/'+str(rec[0])+'/hapus/riwayat">Lihat riwayat penghapusan</a></section>'
         return removed_notice+list_html(rows)+navigate(URL,page,len(rows)>list_size(),{'q':q})
-    return web._stream_page('Penjualan jasa',active,request,load,list_html(),fixed=fixed)
+    return web._stream_page('Faktur Jasa',active,request,load,list_html(),fixed=fixed)
 
 
 @router.get(URL+'/baru')
@@ -282,8 +283,8 @@ def piutang(request: Request, sampai: str='', page: int=1):
         return ('<section class="panel"><h2>Ringkasan umur piutang</h2><ul>'+b+'</ul></section>'+table(rows)+
              navigate(URL+'/piutang',page,len(rows)>list_size(),{'sampai':day.isoformat()})+
              '<section class="panel"><h2>'+('Seluruh GL pada akun piutang yang pernah dipakai faktur jasa/barang' if combined else 'Rekonsiliasi terhadap jurnal Faktur Jasa')+'</h2><ul>'+c+'</ul>'+history_controls(list_window(checks,'kontrol_page'),'kontrol_page','Akun kontrol per halaman')+'</section>')
-    controls=(f'<form method="get" action="{URL}/piutang">'
-              +input_('sampai','Sampai tanggal',day.isoformat(),'date')+'<button>Terapkan</button></form>')
+    controls=(sales_view.header('piutang')+f'<form class="sales-search" method="get" action="{URL}/piutang">'
+              +input_('sampai','Sampai tanggal',day.isoformat(),'date')+'<button class="secondary">Terapkan</button></form>')
     return web._stream_page('Umur Piutang Pelanggan',active,request,load,table(),fixed=controls)
 
 
@@ -294,9 +295,9 @@ def posted_html(conn,request,active,row,key,values=None,problem=''):
     if meta:no=meta['number']
     removed=meta.get('removed') if meta else None
     historical=bool(meta and meta['successor'])
-    details=''.join(f'<li>{txt(x["nama"])} · {txt(x["qty"])} {txt(x["satuan"])} · {kas_bank.rupiah(x["nilai"])}'
-                    + (f' (sebelum PPN {kas_bank.rupiah(x["neto"])}, PPN {kas_bank.rupiah(x["ppn"])})' if x.get('data_ppn') else '')
-                    +'</li>' for x in items)
+    details=''.join('<tr><td>'+txt(x['nama'])
+                    + (f'<small> Sebelum PPN {kas_bank.rupiah(x["neto"])} · PPN {kas_bank.rupiah(x["ppn"])}</small>' if x.get('data_ppn') else '')
+                    +'</td><td>'+txt(x['qty'])+' '+txt(x['satuan'])+'</td><td>'+kas_bank.rupiah(x['nilai'])+'</td></tr>' for x in items)
     tax_total=sum(x.get('ppn',0) for x in items)
     tax_panel=(f'<p>Sebelum PPN {kas_bank.rupiah(total-tax_total)} · PPN {kas_bank.rupiah(tax_total)}</p>'
                if any(x.get('data_ppn') for x in items) else '')
@@ -307,13 +308,15 @@ def posted_html(conn,request,active,row,key,values=None,problem=''):
         history='<ul>'+''.join(f'<li>{tanggal_tampil(d)} · {kas_bank.rupiah(v)} · <a href="/jurnal/{j}">Jurnal penerimaan</a></li>' for j,d,v in payments[:list_size()])+'</ul>' if payments else '<p>Belum ada penerimaan.</p>'
         history+=history_controls(payments,'terima_page','Penerimaan per halaman')
     accounts=[(code,title) for code,title,kind in conn.execute(kas_bank.PILIHAN).fetchall() if kind=='aset']
-    form=(f'<section class="panel"><h2>Catat penerimaan</h2><p>Hanya untuk uang yang sudah diterima.</p>'
-          +(f'<p role="alert">{txt(problem)}</p>' if problem else '')+
+    form=('<section class="panel sales-payment"><h2>Pembayaran pelanggan</h2>'
+          +'<details'+(' open' if problem or values else '')+'><summary>Catat penerimaan pembayaran</summary>'
+          +'<p>Hanya untuk uang yang sudah diterima. Sisa piutang '+kas_bank.rupiah(balance)+'.</p>'
+          +(f'<p role="alert" tabindex="-1" autofocus>{txt(problem)}</p>' if problem else '')+
           f'<form method="post" action="{URL}/{ident}/terima">'+headers(request,active,revision,key)+hidden('aksi','terima')
           +input_('tanggal','Tanggal penerimaan',values.get('tanggal',biaya_terutang.hari_ini().isoformat()),'date')
           +selection('rekening','Rekening penerimaan',accounts,values.get('rekening',''))
           +input_('jumlah','Jumlah diterima (Rp)',values.get('jumlah',''),'text',' inputmode="decimal"')
-          +'<button>Catat penerimaan</button></form></section>') if balance>0 and not historical and not removed else ''
+          +'<button>Catat penerimaan</button></form></details></section>') if balance>0 and not historical and not removed else ''
     state='Lunas' if balance==0 else 'Belum dibayar' if balance==total else 'Dibayar sebagian'
     if historical:state='Versi historis · tidak aktif'
     if removed:state='Dihapus'
@@ -343,12 +346,16 @@ def posted_html(conn,request,active,row,key,values=None,problem=''):
                 removal_plan=plan(conn,ident);removal_reason=removal_plan['reason'];removal=not removal_reason
             else:removal_reason='Hapus faktur sedang dijeda.'
         actions=copy_invoice.actions(ident,correction=bool(meta and not meta['reason']),reason=meta['reason'] if meta else '',removal=removal,removal_reason=removal_reason)
-    return (f'<section class="panel invoice-summary"><h2>{txt(no)}</h2>'
-            f'<p><strong>{state}</strong></p>'+version_panel+actions+
-            f'<p>{txt(name)} · {tanggal_tampil(day)} · Jatuh tempo {tanggal_tampil(due)}</p>'
-            f'<p>Total versi {kas_bank.rupiah(total)}'+(' · <strong>Sisa '+kas_bank.rupiah(balance)+'</strong>' if not historical and not removed else '')+'</p>'+tax_panel+
-            f'<p><a href="/jurnal/{journal}">Lihat jurnal faktur</a></p><ul>{details}</ul></section>'+form+
-            ('<section class="panel" id="riwayat-penerimaan"><h2>Riwayat penerimaan</h2>'+history+'</section>' if not removed else ''))
+    summary=[('Total versi historis' if historical or removed else 'Total faktur',kas_bank.rupiah(total))]
+    if not historical and not removed:summary.append(('Sisa piutang',kas_bank.rupiah(balance)))
+    metadata=[('Pelanggan',name),('Tanggal faktur',tanggal_tampil(day)),('Jatuh tempo',tanggal_tampil(due)),('Referensi',ref or '—')]
+    return (sales_view.STYLE+'<div class="sales-document">'
+            +f'<section class="panel invoice-summary"><h2>{txt(no)}</h2>'+sales_view.badge(state)
+            +sales_view.amounts(summary)+tax_panel+sales_view.metadata(metadata)+version_panel
+            +'<div class="sales-document-actions"><h3>Kelola faktur</h3>'+actions+'</div>'
+            +'<h3>Rincian jasa</h3><div class="table-wrap" tabindex="0" role="region" aria-label="Rincian jasa faktur"><table><thead><tr><th scope="col">Jasa</th><th scope="col">Jumlah</th><th scope="col">Total</th></tr></thead><tbody>'+details+'</tbody></table></div>'
+            +f'<details class="sales-evidence"><summary>Jurnal faktur</summary><p><a href="/jurnal/{journal}">Lihat jurnal faktur</a></p></details></section>'+form+
+            ('<section class="panel" id="riwayat-penerimaan"><h2>Riwayat penerimaan</h2>'+history+'</section>' if not removed else '')+'</div>')
 
 
 @router.get(URL+'/{ident}')
