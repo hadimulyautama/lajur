@@ -1,9 +1,9 @@
 """Recurring company42 successor; unreviewed or partial installation fails closed."""
 from . import otomasi_perusahaan_gate as prior,jurnal_berulang_gate as recurring,nomor_jurnal_gate as numbers
 VERSION='0042_berulang_perusahaan'
-EXPECTED='0000000000000000000000000000000000000000000000000000000000000000'
-RECURRING36_AFTER='0000000000000000000000000000000000000000000000000000000000000000'
-NUMBERS37_AFTER='0000000000000000000000000000000000000000000000000000000000000000'
+EXPECTED='fffb81c3cd3ed6430e51e6840ecb999261da79c7ef7131ac2e98871765d1403f'
+RECURRING36_AFTER='bf4af6c18600aa051b65ee5feacf08ba0ef4c5bdf6cf86c9e3db26b9531e9ad3'
+NUMBERS37_AFTER='2f6b8c2b36335a48efc97d92b3cd4c8426d456c3efa0b70987e7c8168c19733f'
 MIGRATION_SHA='fbfb04cdfc055da3702ecb5172d1fd16a0ce7f18dceeaa5513ccd251924e5b08'
 FOOTPRINT="SELECT EXISTS(SELECT FROM pg_proc p JOIN pg_namespace n ON n.oid=p.pronamespace WHERE n.nspname='lajur' AND p.proname IN('_jalankan_berulang42','jalankan_jurnal_berulang42','jadwal_jatuh_tempo42','registri_berulang_perusahaan42'))"
 REGISTRY='SELECT lajur.registri_berulang_perusahaan42()'

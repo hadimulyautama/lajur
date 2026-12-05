@@ -30,7 +30,7 @@ def audit_context(company,history,attempts,original=None):
     actors.update(a['pengguna_id']for a in attempts)
     actors.update((a.get('snapshot')or{}).get('pembuat_versi')for a in attempts)
     if original:actors.add(original['pengguna_id'])
-    actors.discard(None)
+    actors={UUID(str(a))for a in actors if a is not None}
     with db.identitas()as c:
         c.execute('SET TRANSACTION ISOLATION LEVEL REPEATABLE READ, READ ONLY')
         title=c.execute('SELECT nama FROM lajur.perusahaan WHERE id=%s',(company,)).fetchone()

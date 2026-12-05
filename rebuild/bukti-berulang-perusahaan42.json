@@ -5,27 +5,18 @@
   "schema_candidate": "0042",
   "sql_sha256": "fbfb04cdfc055da3702ecb5172d1fd16a0ce7f18dceeaa5513ccd251924e5b08",
   "targeted_tests": {
-    "scope": "targeted_in_memory_entry_render_and_startup_only_no_database_no_browser_no_CI",
-    "tests": 68,
+    "status": "PASS",
+    "tests": 69,
     "failures": 0,
     "errors": 0,
-    "skipped": 0,
-    "ok": true,
-    "modules": [
-      "test_jurnal_berulang",
-      "test_jurnal_berulang_forms",
-      "test_jurnal_berulang_runner",
-      "test_berulang_perusahaan",
-      "test_otomasi_perusahaan",
-      "test_biaya_dimuka_runner",
-      "test_role_login_gate"
-    ],
-    "reason_for_rerun": "Independent QA found overlapping stale-health(3min) and cooldown(5min). UI fixed and regression added; prior receipts preserved."
+    "scope": "targeted_memory_entry_startup_only",
+    "native_pins": "Measured and official rollback/install/replay passed separately",
+    "full_CI": "NOT_RUN"
   },
   "source_manifest": {
     "rebuild/app/__init__.py": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
     "rebuild/app/baris_jurnal_ui.py": "30080392e7e9cde4814f3695eb78db324764f9a81e3666a5219bc25a0d2e19ae",
-    "rebuild/app/berulang_perusahaan_gate.py": "3799c31bc1b9d2149d33e57ed8db077b9888fd3ced083458ed9922207b3eb997",
+    "rebuild/app/berulang_perusahaan_gate.py": "1e6f1bed069e86f1d3954df2b406c6950968279e1d1dbd517b8b054554379253",
     "rebuild/app/biaya_dimuka.py": "8603eb26621713dda60278f09f90b9aff1d84645dc70aa06be19ecd57a5241c6",
     "rebuild/app/biaya_dimuka_gate.py": "0fab95d67a4d7740350f3db6a41ac6bc94191f832d09361480297ea3997d52b3",
     "rebuild/app/biaya_dimuka_koreksi.py": "1d17dd51c0a8463063e260f32c668f01390f4e207f1a4073cdfa102ae2a432fd",
@@ -82,7 +73,7 @@
     "rebuild/app/jurnal_berulang_gate.py": "425455c88edf72a4f8eb98a01742007fa37b1dda1ccb3fafae586ab15dbd15f2",
     "rebuild/app/jurnal_berulang_runner.py": "9ca3ac6f9d4665c0dc462fe88ad5a31dd38d52dbe9355b43be73b46efdacf555",
     "rebuild/app/jurnal_berulang_tampilan.py": "a0046f2c8efd2d7aade82eab183f69952a944b11e1f8242aafa55ad4e45c20d5",
-    "rebuild/app/jurnal_berulang_web.py": "c0269f41985b51aa82dbcd1ea09e8ed219e24fea49b3d1a3722ce0b9266fd8b6",
+    "rebuild/app/jurnal_berulang_web.py": "cc0da5eed6366c7c6619574df53f1b070f8987b61c97cc954316dddde5ff7caf",
     "rebuild/app/jurnal_umum.py": "7f46077b42e7d90c6c2c70c277f2624a184e26267446fe90438f869b546589dd",
     "rebuild/app/jurnal_umum_gate.py": "b1f890b072965263212b1c6e90bcfe48e1ede84751046e0868de3bb93682526b",
     "rebuild/app/jurnal_umum_tampilan.py": "5f43d9df046b622d5676da93b37fc9d726395981a8becdb2b9c22210cf345742",
@@ -170,7 +161,7 @@
     "rebuild/app/verify_pilot.py": "70670e132a29b6966df2611988ee16a0b3e1af40f618e42c73fd7112b60bc0be",
     "rebuild/app/web.py": "058001732e4377cd2460064c1e662859d1c41a8ee53952c8bd105a2f01dd9edd",
     "rebuild/migrations/0042_berulang_perusahaan.sql": "fbfb04cdfc055da3702ecb5172d1fd16a0ce7f18dceeaa5513ccd251924e5b08",
-    "rebuild/tests/test_berulang_perusahaan.py": "2738dadc68f62ce5c8df858df161b075d6d4435852d33272e6ce38ee4a09da6c",
+    "rebuild/tests/test_berulang_perusahaan.py": "203e00b3b82f3f307824c87c86125cbf9d7ae7d594d19518b9502b087175581a",
     "rebuild/tests/test_biaya_dimuka_runner.py": "160753cb217b15eb1bacd3c4fccc8cf17e80563b251613b7447e3a682d305f4d",
     "rebuild/tests/test_jurnal_berulang.py": "24bd2440e60ffb74678566f6cf77e7216bddb12842ba56b4159c31f3bc51bf3c",
     "rebuild/tests/test_jurnal_berulang_forms.py": "bf2c300ae39ce633aacfe9fbdf3d23c32d3c16935b3ba7372278863b3ebbebc2",
@@ -180,10 +171,23 @@
     "rebuild/tools/migrasi_berulang_perusahaan.py": "c6462b28c8c4d163e8ca1aca8f9bb4ce19a6ce99d2701e952618ee7199daac4f"
   },
   "full_ci": "NOT_RUN_NO_EXPLICIT_ORDER",
-  "database_qa": "NOT_STARTED_SLOT_COORDINATION",
+  "database_qa": "OFFICIAL_MIGRATION_ROLLBACK_INSTALL_REPLAY_PASS_BEHAVIOR_PENDING",
   "browser_qa": "NOT_STARTED",
   "backup_restore": "NOT_STARTED",
   "pushed": false,
   "deployed": false,
-  "beta_unchanged": true
+  "beta_unchanged": true,
+  "native_migration": {
+    "status": "PASS_OFFICIAL42_ROLLBACK_INSTALL_REPLAY",
+    "render_sha": "e065c961634d0f99f8043486b423e4240152c53190236ed96007b1dd162b9fe4",
+    "before_sha": "8a215762f66609c1bd7204b83ac9d2eb0e4e9ea1ab4db27001a9f250ec9ed403",
+    "after_sha": "8165232dbb21dbaa654ba903de8dc0f93af6d7f004ba502dccca13e661c4463e",
+    "raw97_nonregistry_tables_unchanged": true,
+    "raw3_sequences_unchanged": true,
+    "rollback_all_equal": true,
+    "replay_all_equal": true,
+    "definitions_changed": true,
+    "acl_changed": true,
+    "container": "a3d4caf72efd3f272fa81f0c1f57d9b7f0c64d60f8113757aa4acf3275cc9059"
+  }
 }

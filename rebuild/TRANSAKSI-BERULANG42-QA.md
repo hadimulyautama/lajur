@@ -4,15 +4,15 @@ Status: **DRAFT LOKAL / HOLD QA native**. Bukan rilis aktif. Baseline Beta #59 2
 
 ## Implementasi
 
-API queue/run42 khusus Sistem memakai identitas, registry, sealed map, TLS dan transport41 existing. Manual35 dan jurnal kanonis tetap mesin posting yang sama. Endpoint personal36/clone37 ditutup. Actor manusia historis dan ordinal lintas versi tetap; snapshot baru mencatat Sistem beserta template/versi/perhitungan/waktu. Tidak menambah tabel, role atau credential. Gate successor42 menunggu tiga pin katalog native; nol berarti fail-closed dan installer menolak.
+API queue/run42 khusus Sistem memakai identitas, registry, sealed map, TLS dan transport41 existing. Manual35 dan jurnal kanonis tetap mesin posting yang sama. Endpoint personal36/clone37 ditutup. Actor manusia historis dan ordinal lintas versi tetap; snapshot baru mencatat Sistem beserta template/versi/perhitungan/waktu. Tidak menambah tabel, role atau credential. Gate successor42 kini memuat tiga pin katalog hasil native. Sebelumnya nol menahan draft; pin salah/instalasi parsial tetap fail-closed.
 
 UI menyebut jadwal perusahaan/Sistem, alasan tertahan/cooldown WIB dan worker belum terkonfirmasi; audit pembuat/editor tetap manusia. Dua temuan UX sumber ditutup: status gagal dari daftar dan audit detail melalui tautan Ubah/Hapus lama. Tindakan Hapus menghentikan masa depan, tidak menghapus jurnal. Selector Sistem dipindahkan ke transport bersama; alias BDM dipertahankan. Startup42 memerlukan posting+manual+feature+runner; health menolak kombinasi runner aktif/posting mati. Ini bukan kill-switch SQL universal untuk semua modul.
 
 ## Hasil ringan
 
-68 tes terarah PASS, 0fail/0error/0skip, transport memori dan entry rendering/startup. Tujuh modul: kalender/form/runner Transaksi Berulang; kontrak42; otomasi41; lifecycle BDM; legacy login-readiness. Tidak membuka database, browser, timer daemon atau CI. AST berkas Python valid; diff-check bersih.
+69 tes terarah PASS, 0fail/0error/0skip, transport memori dan entry rendering/startup. Tujuh modul: kalender/form/runner Transaksi Berulang; kontrak42; otomasi41; lifecycle BDM; legacy login-readiness. Tidak membuka database, browser, timer daemon atau CI. AST berkas Python valid; diff-check bersih.
 
-Run54/11/67 sebelumnya disimpan. Putaran67 dilakukan setelah perubahan prasyarat POSTING dan dua kasus startup; putaran68 dilakukan setelah QA menemukan stale-health3menit menutupi cooldown5menit. Status kini mempertahankan keduanya dan regresi ditambahkan. Manifest seluruh source app+SQL42+installer+tes tersimpan, cocok dengan berkas yang diuji. Lama tes memori bukan metrik performa aplikasi.
+Run54/11/67 sebelumnya disimpan. Putaran67 dilakukan setelah perubahan prasyarat POSTING dan dua kasus startup; putaran69 menambahkan regresi normalisasi actorUUID JSON/database setelah pin native diukur. Putaran68 dilakukan setelah QA menemukan stale-health3menit menutupi cooldown5menit. Status kini mempertahankan keduanya dan regresi ditambahkan. Manifest seluruh source app+SQL42+installer+tes tersimpan, cocok dengan berkas yang diuji. Lama tes memori bukan metrik performa aplikasi.
 
 ## Review yang benar-benar ditugaskan
 
@@ -34,10 +34,10 @@ Review UI visual, frontend dan backend terpisah belum ditugaskan ulang pada iris
 3. Dua tenant, akses manual vs Sistem/helper/DML, sumber manual preempted, staleversion/ordinal, periode/akun gagal tanpa parsial/backoff.
 4. Dua worker/retry/unknownCOMMIT, balapan Ubah/Hapus dan revoke; koreksi jurnal tidak membuka ulang ordinal.
 5. Hash persistentCATALOG41 identik; allhumanoff startup/globalhealth; BDM41 regresi.
-6. Migrasi dryrollback/install/idempotence dan backup/restore98tabel3sequence/rawOID/ACL; reader42runner0 sebagai rollback, tanpa downgrade histori.
+6. Migrasi resmi dryrollback/install/idempotence sudah PASS (render e065c961…):97tabel non-registry dan3sequence utuh, persistentCATALOG41 identik. Backup/restore98tabel3sequence/rawOID/ACL dan coldstart42 belum selesai; rollback reader42runner0, tanpa downgrade histori.
 7. Browser entry/Simpan/Ubah/Hapus/Batal dan audit HP390/desktop1366; hosted hanya lingkup contoh yang sah, tidak transaksi nyata.
 
-Tidak menjalankan CI penuh, push, Railway, migrasi, catch-up atau transaksi Beta dalam fase ringan ini. Gerbang rilis tetap tertutup sampai bukti di atas dan prosedur resmi lulus.
+Tidak menjalankan CI penuh, push, catch-up atau transaksi Beta. ReadbackRailway menyatakan #59SUCCESS/pendingkosong. Migrasi42 hanya dijalankan pada lab native baru, bukan Beta. Gerbang rilis tetap tertutup sampai bukti di atas dan prosedur resmi lulus.
 
 ## Slot dan aturan proyek
 

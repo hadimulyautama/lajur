@@ -77,6 +77,19 @@ class Views(unittest.TestCase):
         event['snapshot'].pop('mesin')
         html=view.execution_audit(event,{str(event['pengguna_id']):'Manusia historis'})
         self.assertIn('Pelaksana historis',html);self.assertIn('Manusia historis',html);self.assertNotIn('Dasar pelaksanaan',html)
+    def test_audit_lookup_normalizes_json_and_database_actor_ids_to_one_uuid_array(self):
+        from app import db
+        from uuid import UUID
+        row,state,actor=fixture();other=uuid4();seen=[]
+        class C:
+            def execute(self,q,p=()):
+                if 'SET TRANSACTION'in q:return None
+                if 'SELECT nama'in q:return SimpleNamespace(fetchone=lambda:('Perusahaan Uji',))
+                seen.extend(p[0]);return[(i,'Pelaku','manusia')for i in p[0]]
+        with patch.object(db,'identitas',return_value=nullcontext(C())):
+            title,labels=routes.audit_context(uuid4(),[row],[dict(pengguna_id=other,snapshot=dict(pembuat_versi=str(actor)))],row)
+        self.assertTrue(all(isinstance(i,UUID)for i in seen));self.assertEqual(set(seen),{actor,other});self.assertEqual(len(seen),2)
+        self.assertEqual(title,'Perusahaan Uji');self.assertIn(str(actor),labels)
     def test_detail_renderer_preserves_known_original_and_latest_human(self):
         row,state,actor=fixture();original=dict(row,pengguna_id=uuid4(),versi=1)
         labels={str(actor):'Editor',str(original['pengguna_id']):'Pembuat'}
