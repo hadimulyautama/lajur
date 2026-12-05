@@ -56,7 +56,7 @@ SCRIPT=r"""<script>
    if(footers.length!==1)throw Error('shape');
    const fresh=footers[0],source=items(fresh);
    if(!source||source.kind!==s.kind||Number(fresh.dataset.listPage)!==oldPage+1||fresh.dataset.listSize!==s.footer.dataset.listSize)throw Error('shape');
-   const rows=realRows(source.node);if(rows.length>Number(s.footer.dataset.listSize))throw Error('shape');
+   const rows=realRows(source.node);for(const row of rows){row.dataset.navigationListPage=fresh.dataset.listPage;row.dataset.navigationListKey=key;}if(rows.length>Number(s.footer.dataset.listSize))throw Error('shape');
    const fragment=document.createDocumentFragment();for(const row of source.node.children){if(row.matches('[data-list-decoration]')||rows.includes(row))fragment.append(document.importNode(row,true));}
    if(token!==generation||main.dataset.company!==scope.company||main.dataset.actor!==scope.actor)return;
    s.items.append(fragment);s.loaded+=rows.length;
@@ -74,6 +74,7 @@ SCRIPT=r"""<script>
   if(!visibleFooter(footer))continue;
   const target=items(footer);if(!target)continue;
   const button=document.createElement('button');button.type='button';button.className='list-more';button.textContent=next(footer)?'Muat lagi':'Semua baris sudah ditampilkan';button.disabled=!next(footer);
+  for(const row of realRows(target.node)){row.dataset.navigationListPage=footer.dataset.listPage;row.dataset.navigationListKey=footer.dataset.listKey;}
   const state={footer,items:target.node,kind:target.kind,button,status:footer.querySelector('[role=status]'),loaded:realRows(target.node).length,busy:false,blocked:false,near:false,controller:null};
   button.addEventListener('click',()=>load(state));footer.append(button);footer.dataset.infiniteReady='1';states.add(state);observer?.observe(footer);
  }

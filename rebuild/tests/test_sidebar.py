@@ -30,11 +30,11 @@ class Structure(HTMLParser):
     def handle_starttag(self,tag,attrs):
         attrs=dict(attrs)
         if 'id' in attrs:self.ids[attrs['id']]=self.ids.get(attrs['id'],0)+1
-        if tag=='nav':self.nav_depth+=1
+        if tag=='nav' and (self.nav_depth or attrs.get('id')=='main-navigation'):self.nav_depth+=1
         if tag=='a' and self.nav_depth:self.links.append(attrs['href'])
         if tag=='button':self.buttons.append(attrs)
     def handle_endtag(self,tag):
-        if tag=='nav':self.nav_depth-=1
+        if tag=='nav' and self.nav_depth:self.nav_depth-=1
 
 
 class ShellContract(unittest.TestCase):

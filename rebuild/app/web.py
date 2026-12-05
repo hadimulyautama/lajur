@@ -3,6 +3,7 @@ from .list_paging import size as list_size,offset as list_offset,page as list_pa
 from .list_paging import STYLE as LIST_STYLE,SCRIPT as LIST_SCRIPT
 from .tampilan_tanggal import tanggal_tampil
 from .sidebar import NAVIGATION_SCRIPT, SIDEBAR_STYLE
+from . import header_navigasi
 from datetime import date, datetime, timedelta, timezone
 import hashlib
 import hmac
@@ -79,10 +80,11 @@ def _login_csrf(request, value):
 
 def _page(title, content, session):
     with db.identitas() as connection:
-        active = connection.execute("SELECT c.nama FROM lajur.perusahaan c JOIN lajur.keanggotaan m ON m.perusahaan_id=c.id JOIN lajur.prinsipal p ON (p.pengguna_id,p.perusahaan_id)=(m.pengguna_id,m.perusahaan_id) WHERE m.pengguna_id=%s AND c.id=%s AND m.aktif AND c.aktif AND m.peran='admin'", (session[0],session[1])).fetchone()
+        active = connection.execute("SELECT c.nama,u.email FROM lajur.perusahaan c JOIN lajur.keanggotaan m ON m.perusahaan_id=c.id JOIN lajur.prinsipal p ON (p.pengguna_id,p.perusahaan_id)=(m.pengguna_id,m.perusahaan_id) JOIN lajur.pengguna u ON u.id=m.pengguna_id WHERE m.pengguna_id=%s AND c.id=%s AND m.aktif AND c.aktif AND u.aktif AND m.peran='admin'", (session[0],session[1])).fetchone()
         eligible = connection.execute("SELECT count(*) FROM lajur.keanggotaan m JOIN lajur.perusahaan c ON c.id=m.perusahaan_id JOIN lajur.prinsipal p ON (p.pengguna_id,p.perusahaan_id)=(m.pengguna_id,m.perusahaan_id) WHERE m.pengguna_id=%s AND m.aktif AND c.aktif AND m.peran='admin'", (session[0],)).fetchone()
     if active is None: raise HTTPException(403, 'Perusahaan tidak tersedia.')
-    company_name = escape(active[0])
+    company_name = active[0]
+    account_email = active[1] if len(active) > 1 else ""
     switch = '<a class="switch" href="/perusahaan">Ganti perusahaan</a>' if eligible and eligible[0] > 1 else ''
     from .kontak import enabled as kontak_enabled
     contact_nav = '<a href="/kontak">Kontak</a>' if kontak_enabled() else ''
@@ -99,9 +101,18 @@ def _page(title, content, session):
     sales_nav = '<a href="/penjualan">Penjualan</a>' if faktur_jasa_web.enabled() else ''
     ledger_nav = '<a href="/akun">Daftar Akun</a><a href="/buku-besar">Buku Besar</a><a href="/kas-bank">Kas &amp; Bank</a>' if _posting_enabled() else '<span class="unavailable">Daftar Akun · belum aktif</span><span class="unavailable">Buku Besar · belum aktif</span>'
     report_nav = '<span class="nav-title">Laporan</span><a href="/laporan/laba-rugi">Laba Rugi</a>' if _posting_enabled() else ''
+    from . import pembelian_gate, penjualan_barang_gate, dokumen_biaya_gate
+    quick = []
+    if _posting_enabled():
+        quick.append(('Biaya', '/biaya/dokumen/baru' if dokumen_biaya_gate.enabled() else '/biaya/baru'))
+    if faktur_jasa_web.enabled():
+        quick.append(('Jual', (('Faktur Jasa', '/penjualan/baru'), ('Faktur Barang', '/penjualan/barang/baru')) if penjualan_barang_gate.configured() else '/penjualan/baru'))
+    if pembelian_gate.writable(): quick.append(('Beli', '/pembelian/tagihan/baru'))
+    if _posting_enabled(): quick.append(('Kas & Bank', '/kas-bank'))
+    toolbar = header_navigasi.toolbar(company_name, account_email, switch, quick)
     return HTMLResponse('<!doctype html><html lang="id"><head><meta charset="utf-8">'
-        '<meta name="viewport" content="width=device-width,initial-scale=1"><title>'+escape(title)+' · Lajur</title>'
-        '<style>'
+        '<meta name="viewport" content="width=device-width,initial-scale=1"><title>'+escape(title)+' · Lajur</title>'+header_navigasi.THEME_BOOT
+        +'<style>'
         '*{box-sizing:border-box}body{margin:0;color:#1b3027;background:#f5f7f4;font:15px/1.55 Inter,-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif}'
         '.app{min-height:100vh;display:grid;grid-template-columns:240px minmax(0,1fr)}'
         '.unavailable{opacity:.75;font-size:13px}'
@@ -119,9 +130,8 @@ def _page(title, content, session):
         '.muted,.empty{color:#53665b}.state{padding:22px 0}.form-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:0 18px}.wide{grid-column:1/-1}'
         '@media(max-width:760px){.app{display:block}'
         '.topbar{padding:15px 20px}.badge{margin-left:0}main{padding:28px 18px 50px}.panel{padding:19px}.form-grid{display:block}h1{font-size:26px}}'
-        +SIDEBAR_STYLE+'</style>'+LIST_STYLE+'</head><body><a class="skip-link" href="#main-content">Lewati menu, ke halaman</a><div class="app"><aside class="sidebar" id="sidebar-host"><div class="brand">Lajur</div><nav id="main-navigation" aria-label="Navigasi utama"><span class="nav-title">Pembukuan</span>'
-        +('<a href="/jurnal-umum">Jurnal Umum</a><a href="/jurnal-manual">Jurnal Manual</a>' if os.environ.get('LAJUR_JURNAL_MANUAL_ENABLED')=='1' else '<a href="/draf">Draf Jurnal</a>')+sales_nav+expense_nav+ledger_nav+contact_nav+product_nav+inventory_nav+tax_nav+report_nav+'</nav></aside><dialog class="navigation-dialog" id="navigation-dialog" aria-modal="true" aria-labelledby="navigation-title"><header class="drawer-header"><h2 id="navigation-title">Menu Lajur</h2><button type="button" id="menu-close">Tutup menu</button></header><div class="drawer-navigation" id="drawer-navigation"></div></dialog><div class="workspace"><header class="topbar"><button type="button" class="menu-toggle" id="menu-toggle" aria-haspopup="dialog" aria-controls="navigation-dialog" aria-expanded="false" hidden><span aria-hidden="true">☰</span>Menu</button><span class="company">'+company_name+'</span>'+switch+
-        '<a href="/keluar">Keluar</a><span class="badge">Data contoh</span></header>'+NAVIGATION_SCRIPT+'<main id="main-content" data-company="'+escape(str(session[1]),quote=True)+'" data-actor="'+escape(str(session[0]),quote=True)+'" tabindex="-1"><h1>'+escape(title)+'</h1>'+content+'</main></div></div>'+TABLE_SCRIPT+LIST_SCRIPT+'</body></html>',
+        +SIDEBAR_STYLE+'</style>'+LIST_STYLE+header_navigasi.STYLE+'</head><body><a class="skip-link" href="#main-content">Lewati menu, ke halaman</a><div class="app"><aside class="sidebar" id="sidebar-host"><div class="brand">Lajur</div><nav id="main-navigation" aria-label="Navigasi utama"><span class="nav-title">Pembukuan</span>'
+        +('<a href="/jurnal-umum">Jurnal Umum</a><a href="/jurnal-manual">Jurnal Manual</a>' if os.environ.get('LAJUR_JURNAL_MANUAL_ENABLED')=='1' else '<a href="/draf">Draf Jurnal</a>')+sales_nav+expense_nav+ledger_nav+contact_nav+product_nav+inventory_nav+tax_nav+report_nav+'</nav></aside><dialog class="navigation-dialog" id="navigation-dialog" aria-modal="true" aria-labelledby="navigation-title"><header class="drawer-header"><h2 id="navigation-title">Menu Lajur</h2><button type="button" id="menu-close">Tutup menu</button></header><div class="drawer-navigation" id="drawer-navigation"></div></dialog><div class="workspace">'+toolbar+NAVIGATION_SCRIPT+'<main id="main-content" data-company="'+escape(str(session[1]),quote=True)+'" data-actor="'+escape(str(session[0]),quote=True)+'" tabindex="-1">'+header_navigasi.breadcrumb(title)+'<h1>'+escape(title)+'</h1>'+header_navigasi.SCRIPT+content+'</main></div></div>'+TABLE_SCRIPT+LIST_SCRIPT+'</body></html>',
         headers={'Cache-Control':'no-store','X-Content-Type-Options':'nosniff','Referrer-Policy':'same-origin'})
 
 
