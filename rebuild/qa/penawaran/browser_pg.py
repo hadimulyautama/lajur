@@ -32,9 +32,37 @@ HOST='quote-fixture.up.railway.app'
 ORIGIN='https://'+HOST
 BASE='/penjualan/penawaran'
 # Exact authorities whose SHA256 identities matched the blocked47576938614
-# receipt. Diagnostic evidence ONLY: this is never a forwarding/pass allowlist.
+# receipt. Every endpoint below remains blocked: never a forwarding allowlist.
 KNOWN_BLOCKED_CHROME_AUTHORITIES=('www.google.com:443','content-autofill.googleapis.com:443','accounts.google.com:443','optimizationguide-pa.googleapis.com:443','update.googleapis.com:443','redirector.gvt1.com:443','www.gstatic.com:443')
 KNOWN_BLOCKED_CHROME_SHA={hashlib.sha256(value.encode()).hexdigest():value for value in KNOWN_BLOCKED_CHROME_AUTHORITIES}
+BLOCKED_BROWSER_ENDPOINTS=frozenset([('CONNECT',authority,'')for authority in KNOWN_BLOCKED_CHROME_AUTHORITIES]+[('GET','clients2.google.com','/time/1/current')])
+BROWSER_SERVICE_REFERENCES=(
+ 'https://github.com/microsoft/playwright/issues/42910',
+ 'https://chromium.googlesource.com/chromium/src.git/+/b9ff62bb6ff2143fc168dff0e3392e4335de1b8a/components/autofill/core/browser/crowdsourcing/autofill_crowdsourcing_manager.cc',
+ 'https://chromium.googlesource.com/chromium/src/+/refs/heads/lkgr/components/optimization_guide/core/optimization_guide_features.cc',
+ 'https://support.google.com/chrome/a/answer/6350036')
+
+def classify_blocked_browser_attempts(events):
+ """Classify already-denied process requests; never authorize network traffic.
+
+ The bootstrap probe proves only its own pre-context observations. Later known
+ service endpoints are outside observed application contexts, not proven to be
+ pre-context traffic or attributed by an exact Chromium-version NetLog.
+ """
+ known=[];unknown=[]
+ for index,event in enumerate(events):
+  signature=(event.get('method'),event.get('authority'),event.get('path_without_query'))
+  exact=(event.get('layer')=='proxy'and event.get('disposition')=='BLOCKED_403_NO_DNS_OR_FORWARD'
+   and event.get('phase')in('bootstrap-no-context','application-context')
+   and event.get('userinfo_present')is False and event.get('fragment_present')is False
+   and signature in BLOCKED_BROWSER_ENDPOINTS)
+  if signature[0]=='CONNECT':
+   exact=exact and event.get('target_sha256')==hashlib.sha256((signature[1]or'').encode()).hexdigest()
+  else:exact=exact and event.get('absolute_http_target')is True
+  if exact:
+   known.append(dict(event_index=index,method=signature[0],authority=signature[1],path_without_query=signature[2],observation='before-any-application-context'if event['phase']=='bootstrap-no-context'else'after-context-start-outside-observed-application-context'))
+  else:unknown.append(index)
+ return dict(label='blocked Chromium service attempts outside observed application context',known_blocked_attempts=len(known),known_observations=known,unknown_or_application_event_indices=unknown,all_events_retained=True,network_policy='Every listed attempt received 403; no DNS or forwarding',references=list(BROWSER_SERVICE_REFERENCES),limits='Only bootstrap-phase observations prove pre-context origin; later attribution uses exact endpoint identity and upstream browser-service references, not exact-version NetLog')
 
 def need(ok,message):
  if not ok:raise AssertionError(message)
@@ -91,14 +119,15 @@ class StrictOriginProxy:
    def do_GET(self):self.reject()
    def do_POST(self):self.reject()
    def reject(self):
-    digest=hashlib.sha256(self.path.encode()).hexdigest();authority=None;path=None;has_query=False
+    digest=hashlib.sha256(self.path.encode()).hexdigest();authority=None;path=None;has_query=False;userinfo=None;fragment=None;absolute_http=False
     try:
      parsed=urlsplit('//'+self.path if self.command=='CONNECT'else self.path)
      endpoint=parsed if parsed.hostname else urlsplit('//'+self.headers.get('Host',''))
      authority=(endpoint.hostname or'')+(':'+str(endpoint.port)if endpoint.port is not None else'')
      path=''if self.command=='CONNECT'else parsed.path[:200];has_query=bool(parsed.query)
+     userinfo=endpoint.username is not None or endpoint.password is not None;fragment=bool(parsed.fragment);absolute_http=parsed.scheme=='http'and bool(parsed.netloc)
     except ValueError:pass
-    fixture.report['external_requests'].append(dict(layer='proxy',target_sha256=digest,method=self.command,authority=authority,path_without_query=path,query_present=has_query,phase=fixture.phase,elapsed_seconds=round(time.monotonic()-fixture.started,3),matched_prior_authority_signature=KNOWN_BLOCKED_CHROME_SHA.get(digest),disposition='BLOCKED_403_NO_DNS_OR_FORWARD'))
+    fixture.report['external_requests'].append(dict(layer='proxy',target_sha256=digest,method=self.command,authority=authority,path_without_query=path,query_present=has_query,userinfo_present=userinfo,fragment_present=fragment,absolute_http_target=absolute_http,phase=fixture.phase,elapsed_seconds=round(time.monotonic()-fixture.started,3),matched_prior_authority_signature=KNOWN_BLOCKED_CHROME_SHA.get(digest),disposition='BLOCKED_403_NO_DNS_OR_FORWARD'))
     self.send_error(403);self.close_connection=True
    def do_CONNECT(self):
     if self.path!=HOST+':443'or self.client_address[0]!='127.0.0.1':self.reject();return
@@ -203,7 +232,7 @@ def run(base,passwords,companies,products,customers,out):
    if ident is None:return connection.execute('SELECT count(*)FROM lajur.penawaran43').fetchone()[0]
    rows=connection.execute('SELECT revisi,status,snapshot FROM lajur.versi_penawaran43 WHERE akar_id=%s ORDER BY revisi',(ident,)).fetchall()
    number=connection.execute('SELECT nomor FROM lajur.penawaran43 WHERE id=%s',(ident,)).fetchone();return rows,number
- report=dict(status='STARTED_BROWSER_FIXTURE',source_sha=os.environ['LAJUR_QUOTE_QA_SHA'],playwright='1.56.0',checks=[],http=[],browser_requests=[],connects=[],proxy_errors=[],page_errors=[],loader_errors=[],external_requests=[],websockets=[],known_blocked_authority_identity_evidence=[dict(authority=value,sha256=hashlib.sha256(value.encode()).hexdigest(),policy='diagnostic signature only; still blocked and strict external assertion applies')for value in KNOWN_BLOCKED_CHROME_AUTHORITIES],browser_process_reference='https://github.com/microsoft/playwright/issues/42910',limits=['not hosted or production evidence','actual browser TLS/redirects/cookies through strict local proxy with ephemeral fixture certificate','ASGI responses buffered through serial adapter; no paint/performance claim','synthetic DNS/database alias maps only to existing loopback PostgreSQL verify-full TLS fixture','application lifespan/workers not started; request-path QA only'])
+ report=dict(status='STARTED_BROWSER_FIXTURE',source_sha=os.environ['LAJUR_QUOTE_QA_SHA'],playwright='1.56.0',checks=[],http=[],browser_requests=[],connects=[],proxy_errors=[],page_errors=[],loader_errors=[],external_requests=[],websockets=[],known_blocked_authority_identity_evidence=[dict(authority=value,sha256=hashlib.sha256(value.encode()).hexdigest(),policy='exact process-endpoint classification only; always blocked, never forwarded')for value in KNOWN_BLOCKED_CHROME_AUTHORITIES],browser_process_reference='https://github.com/microsoft/playwright/issues/42910',limits=['not hosted or production evidence','actual browser TLS/redirects/cookies through strict local proxy with ephemeral fixture certificate','ASGI responses buffered through serial adapter; no paint/performance claim','synthetic DNS/database alias maps only to existing loopback PostgreSQL verify-full TLS fixture','application lifespan/workers not started; request-path QA only'])
  settings=dict(LAJUR_DB_HOST=base['host'],LAJUR_DB_NAME='quote_fixture43',LAJUR_DB_USER='lajur_pilot_identity',LAJUR_DB_PASSWORD=passwords[0],LAJUR_DB_CA=str(ca),LAJUR_ROLE_PASSWORDS_JSON=json.dumps(role_secrets),LAJUR_PUBLIC_HOST=HOST,LAJUR_CSRF_SECRET=secrets.token_urlsafe(48),LAJUR_PENAWARAN_ENABLED='1',LAJUR_POSTING_ENABLED='0',LAJUR_FAKTUR_JASA_ENABLED='0',LAJUR_JURNAL_MANUAL_ENABLED='0',LAJUR_JURNAL_BERULANG_RUNNER_ENABLED='0',LAJUR_BIAYA_DIMUKA_RUNNER_ENABLED='0')
  failure=None
  try:
@@ -266,7 +295,8 @@ def run(base,passwords,companies,products,customers,out):
        finally:context.close()
     finally:browser.close()
    client.cookies.clear()
-  need(not report['external_requests']and not report['websockets']and not report['page_errors']and not report['loader_errors']and not report['proxy_errors'],'External request, unexpected WebSocket, or uncaught browser/loader/proxy error')
+  report['blocked_browser_service_classification']=classify_blocked_browser_attempts(report['external_requests'])
+  need(not report['blocked_browser_service_classification']['unknown_or_application_event_indices']and not report['websockets']and not report['page_errors']and not report['loader_errors']and not report['proxy_errors'],'Unknown/application external request, unexpected WebSocket, or uncaught browser/loader/proxy error')
   need(not any(e['status']>=500 for e in report['http']),'App server error during browser QA')
   need(all(c.closed for c in connections),'App leaked database connections')
   report.update(status='PASS_BROWSER_ACTUAL_ASGI_AUTH_AND_POSTGRES_FIXTURE',application_connections=len(connections),connections_closed=True)
@@ -275,6 +305,7 @@ def run(base,passwords,companies,products,customers,out):
   for secret in passwords:message=message.replace(secret,'[redacted]')
   report.update(status='FAIL_BROWSER_FIXTURE',failure_type=type(error).__name__,failure=message[:2000])
  finally:
+  report['blocked_browser_service_classification']=classify_blocked_browser_attempts(report['external_requests'])
   for connection in connections:
    if not connection.closed:connection.close()
   try:reconcile_requests(report)
