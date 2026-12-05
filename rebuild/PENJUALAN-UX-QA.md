@@ -32,3 +32,9 @@ Paket browser adalah bukti tampilan/interaksi pada rendererexisting dengan fixtu
 ## Promosi/rollback
 
 Push kandidat privat untuk CI terarah exact; tanpa fullCI, skip atau bypass. Deploy hanyaweb Betaexisting sesudah QA relevan lulus; sourcebranch/commit saja, skema0042/DBbridge/flags/worker/sealedmap tetap. Verifikasi source runtime, HTTPS/login/proteksi, heartbeat, serta tampilan authenticated baca-saja bila sesi resmi tersedia. Tidak entry/mutasi hosted. Rollback kodeke1ac7498 pada schema42; tidak ada downgrade/migrasi/restore data. Riwayat, pembayaran dan GL tetap pada mesin asal.
+
+## Penutupan delta dari run47554863980
+
+Runpertama head3bda5dd tetap merah dan dipertahankan. Unitgate menolak literalPlaywright pada seluruhworkflow lama; kontrak kini memisahkan unitjobtetapbrowserfree dari salesUIjobbounded eksplisit. Seluruh gerbangfullmanual/exactSHA/authorization, laranganservices/fullfallback dan selectorNOTRUN tetap;12policytest lulus lokal, termasukscopeUIpositif/financeSQLREADMEnegatif, pins/timeout/gates/noSecrets/noDeploy/noContinueOnError. ReviewSRE menerima delta, bukan menganggaprunmerahlulus.
+
+Harness browser strictselector menemukan outer+nestedsummaryHPP; diperbaiki ke immediatechild unik/exact/open, tanpa mengubahappatau mengurangiassertion. Screenshot awal1366terang memperlihatkan P2breadcrumbTambahmasihDetail dan tanggalnativeberbeda locale, plusgapfilterP3. Rootmenutup lewatmodebreadcrumb dari editorreadyactual (bukanquery/scaffold), captionDDMMdinamis tanpaubahISO/type/name/value/POST, dan marginfilter20px. Frontend menerima sourceJS; runtimeHP/dark tetap menunggu. QA screenshot sekarang memakaiURLcanonical, denganBackflow danassertionbreadcrumb/datecaptiondinamis. Tidak ada browserMac ataumutasiBeta.

@@ -28,7 +28,7 @@ async def browser_checks(manifest,out,origin,log):
      page=await context.new_page();page.on('pageerror',lambda e:console.append(str(e)))
      try:
       for name,spec in manifest['cases'].items():
-       response=await page.goto(origin+'/cases/'+name+'.html')
+       response=await page.goto(origin+spec['path'])
        need(response.status==spec['status'],'Fixture HTTP status differs '+name)
        if name!='service-list-failed':await page.locator('#loading-state').wait_for(state='hidden')
        metrics=await page.evaluate("""()=>{const visible=e=>!!e.getClientRects().length;return{viewport:innerWidth,width:document.documentElement.scrollWidth,h1:[...document.querySelectorAll('h1')].filter(visible).map(e=>e.textContent),tabs:[...document.querySelectorAll('[role=tab],[role=tablist]')].filter(visible).length,brokenLabels:[...document.querySelectorAll('label[for]')].filter(visible).filter(e=>!e.control||!visible(e.control)).map(e=>e.htmlFor)}}""")
@@ -50,15 +50,37 @@ async def browser_checks(manifest,out,origin,log):
          await details.locator('summary').click();need(await details.get_attribute('open')is not None,'Receipt disclosure failed')
        if name=='goods-detail':
         details=page.locator('details.sales-evidence')
+        need(await details.count()==1,'Expected exactly one outer goods evidence disclosure')
+        summary=details.locator(':scope > summary')
+        need(await summary.count()==1 and(await summary.inner_text()).strip()=='Stok, HPP dan jurnal','Expected unique immediate outer evidence summary')
         need(await details.get_attribute('open')is None,'Goods technical evidence not collapsed initially')
-        await details.locator('summary').click();need('HPP'in await details.inner_text(),'Stock/HPP evidence lost')
+        await summary.click();need(await details.get_attribute('open')is not None,'Outer goods evidence disclosure did not open')
+        need('HPP'in await details.inner_text(),'Stock/HPP evidence lost')
        if name=='service-receipt-error':
         error=page.locator('.sales-payment [role=alert]')
         need(await page.locator('.sales-payment details').get_attribute('open')is not None,'Receipt error hidden in closed disclosure')
         need(await page.locator('.sales-payment [name=jumlah]').input_value()=='9999999.00','Error amount not retained')
         need(await page.locator('.sales-payment [name=rekening]').input_value()=='1100','Error bank not retained')
         need(await error.evaluate('(e)=>e===document.activeElement'),'Error did not receive focus')
-       if name=='service-form':need('Tambah Faktur Jasa'in await page.locator('#main-content h2:visible').all_text_contents(),'New Jasa editor mode heading missing')
+       if name=='service-form':
+        need('Tambah Faktur Jasa'in await page.locator('#main-content h2:visible').all_text_contents(),'New Jasa editor mode heading missing')
+        crumb=page.locator('#page-breadcrumb [aria-current="page"]')
+        need(await crumb.count()==1 and(await crumb.text_content()).strip()=='Tambah','Ready create editor breadcrumb did not identify Tambah')
+        date_input=page.locator('.sales-editor[data-sales-ready="1"] input[name=tanggal][type=date]')
+        need(await date_input.count()==1,'Expected one ready native date input')
+        original_iso=await date_input.input_value()
+        from datetime import date,timedelta
+        chosen=date.fromisoformat(original_iso)
+        caption=date_input.locator('xpath=following-sibling::*[1]')
+        need(await caption.get_attribute('class')=='sales-date-caption','Native date caption is not immediate sibling')
+        caption_id=await caption.get_attribute('id')
+        need(caption_id in(await date_input.get_attribute('aria-describedby')or '').split(),'Date caption description is not associated')
+        need(chosen.strftime('%d-%m-%Y')in await caption.inner_text(),'Initial ISO date was not described as DD-MM-YYYY')
+        changed=chosen+timedelta(days=1)
+        await date_input.fill(changed.isoformat());await date_input.dispatch_event('change')
+        need(await date_input.input_value()==changed.isoformat()and changed.strftime('%d-%m-%Y')in await caption.inner_text(),'Changing native ISO date did not update DD-MM caption')
+        await date_input.fill(original_iso);await date_input.dispatch_event('change')
+        need(await date_input.input_value()==original_iso,'Native date payload was not preserved')
        if name in('service-form','goods-form'):
         form=page.locator('#main-content form:visible').first
         fields=await form.locator('input:not([type=hidden]):visible,select:visible').count()

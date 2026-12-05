@@ -155,7 +155,7 @@ def editor(request,active,ident,revision,key,values,known=None,error='',q='',*,s
     disabled='' if known is not None else ' disabled'
     alert=f'<p role="alert">{txt(error)}</p>' if error else ''
     tax_paused=not ppn_enabled() and any(x.get('mode_ppn','tanpa')!='tanpa' or x.get('versi_ppn') for x in rows)
-    return (sales_view.STYLE+'<div class="sales-editor">'+(copy_invoice.notice(source,source_number) if source else '<h2>'+('Draf Faktur Jasa' if revision else 'Tambah Faktur Jasa')+'</h2>'+(copy_invoice.actions(ident,draft=True) if revision else ''))
+    return (sales_view.STYLE+'<div class="sales-editor" data-sales-mode="'+('copy' if source else 'draft' if revision else 'create')+'" data-sales-ready="'+('1' if known is not None else '0')+'">'+(copy_invoice.notice(source,source_number) if source else '<h2>'+('Draf Faktur Jasa' if revision else 'Tambah Faktur Jasa')+'</h2>'+(copy_invoice.actions(ident,draft=True) if revision else ''))
             +'<p>Hanya untuk jasa yang sudah diberikan. Tidak ada perubahan stok.</p>'+alert
             + ('<p>Untuk item berpajak, pilih versi PPN Jual yang efektif pada tanggal transaksi.</p>' if ppn_enabled() else '')
             +'<style>.invoice-item{min-width:0;border:1px solid #bfcec2;border-radius:12px;margin:16px 0;padding:12px}.invoice-item legend{font-weight:700}</style>'
@@ -173,7 +173,7 @@ def editor(request,active,ident,revision,key,values,known=None,error='',q='',*,s
             +('<p><button class="secondary sales-secondary" name="aksi" value="tambah" formnovalidate>Tambah jasa</button></p>' if len(rows)<40 else '')
             +'<p><button name="aksi" value="simpan"'+(' disabled' if tax_paused else '')+'>Simpan draf</button></p></fieldset></form>'
             +(f'<p><a class="invoice-cancel" href="{URL}/{source}">Batal</a></p>' if source else f'<p><a class="invoice-cancel" href="{URL}">Batal</a></p>')
-            +(f'<p><a href="{URL}/{ident}/posting">Periksa dan posting draf tersimpan</a></p>' if known and revision else '')+'</div>')
+            +(f'<p><a href="{URL}/{ident}/posting">Periksa dan posting draf tersimpan</a></p>' if known and revision else '')+'</div>'+sales_view.SCRIPT)
 
 
 def saved_values(row):
@@ -284,7 +284,7 @@ def piutang(request: Request, sampai: str='', page: int=1):
              navigate(URL+'/piutang',page,len(rows)>list_size(),{'sampai':day.isoformat()})+
              '<section class="panel"><h2>'+('Seluruh GL pada akun piutang yang pernah dipakai faktur jasa/barang' if combined else 'Rekonsiliasi terhadap jurnal Faktur Jasa')+'</h2><ul>'+c+'</ul>'+history_controls(list_window(checks,'kontrol_page'),'kontrol_page','Akun kontrol per halaman')+'</section>')
     controls=(sales_view.header('piutang')+f'<form class="sales-search" method="get" action="{URL}/piutang">'
-              +input_('sampai','Sampai tanggal',day.isoformat(),'date')+'<button class="secondary">Terapkan</button></form>')
+              +input_('sampai','Sampai tanggal',day.isoformat(),'date')+'<button class="secondary">Terapkan</button></form>'+sales_view.SCRIPT)
     return web._stream_page('Umur Piutang Pelanggan',active,request,load,table(),fixed=controls)
 
 
@@ -355,7 +355,7 @@ def posted_html(conn,request,active,row,key,values=None,problem=''):
             +'<div class="sales-document-actions"><h3>Kelola faktur</h3>'+actions+'</div>'
             +'<h3>Rincian jasa</h3><div class="table-wrap" tabindex="0" role="region" aria-label="Rincian jasa faktur"><table><thead><tr><th scope="col">Jasa</th><th scope="col">Jumlah</th><th scope="col">Total</th></tr></thead><tbody>'+details+'</tbody></table></div>'
             +f'<details class="sales-evidence"><summary>Jurnal faktur</summary><p><a href="/jurnal/{journal}">Lihat jurnal faktur</a></p></details></section>'+form+
-            ('<section class="panel" id="riwayat-penerimaan"><h2>Riwayat penerimaan</h2>'+history+'</section>' if not removed else '')+'</div>')
+            ('<section class="panel" id="riwayat-penerimaan"><h2>Riwayat penerimaan</h2>'+history+'</section>' if not removed else '')+'</div>'+sales_view.SCRIPT)
 
 
 @router.get(URL+'/{ident}')

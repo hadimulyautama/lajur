@@ -3,6 +3,8 @@ from pathlib import Path
 from tempfile import TemporaryDirectory
 import importlib.util
 import unittest
+from unittest.mock import patch
+import os
 import yaml
 
 ROOT=Path(__file__).resolve().parents[2]
@@ -31,7 +33,7 @@ class CIPolicy(unittest.TestCase):
         self.assertIn("v['result']=='success'",gate['steps'][0]['run'])
         self.assertFalse((ROOT/'.github/workflows/lajur-jurnal.yml').exists())
 
-    def test_targeted_workflow_has_no_services_browser_or_full_fallback(self):
+    def test_targeted_units_have_no_browser_and_workflow_has_no_full_fallback(self):
         target=workflow('lajur-targeted.yml')
         self.assertEqual(set(target['on']),{'pull_request'})
         self.assertNotIn('journal',target['jobs'])
@@ -39,8 +41,51 @@ class CIPolicy(unittest.TestCase):
         text=(ROOT/'.github/workflows/lajur-targeted.yml').read_text()
         self.assertNotIn('services:',text)
         self.assertNotIn('workflow_dispatch',text)
-        self.assertNotIn('playwright',text)
+        self.assertNotIn('playwright',str(target['jobs']['targeted-units']))
+        self.assertEqual(set(target['jobs']),{'targeted-units','sales-ui'})
         self.assertNotIn('faktur_preview_pg.py',text)
+
+    def test_sales_ui_job_is_explicit_bounded_and_not_a_full_suite(self):
+        target=workflow('lajur-targeted.yml');job=target['jobs']['sales-ui']
+        self.assertEqual(job['runs-on'],'ubuntu-24.04')
+        self.assertEqual(job['timeout-minutes'],'5')
+        self.assertNotIn('services',job)
+        self.assertNotIn('continue-on-error',job)
+        for step in job['steps']:self.assertNotIn('continue-on-error',step)
+        checkout,scope,install,run,artifact=job['steps']
+        self.assertEqual(checkout['uses'],'actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683')
+        self.assertEqual(checkout['with']['ref'],'${{ github.event.pull_request.head.sha }}')
+        self.assertEqual(checkout['with']['persist-credentials'],'false')
+        self.assertEqual(scope['id'],'sales-scope')
+        for step in (install,run):
+            self.assertEqual(step['if'],"steps.sales-scope.outputs.run == 'true'")
+            self.assertNotIn('continue-on-error',step)
+        self.assertIn('playwright==1.56.0',install['run'])
+        self.assertIn('rebuild/qa/penjualan_ux/run.py --repo "$GITHUB_WORKSPACE"',run['run'])
+        self.assertNotIn('unittest discover',run['run'])
+        self.assertNotIn('lajur-full',str(job))
+        self.assertNotIn('secrets.',str(job))
+        self.assertNotIn('railway',str(job))
+        self.assertEqual(artifact['uses'],'actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02')
+        self.assertEqual(artifact['with']['retention-days'],'3')
+        self.assertEqual(artifact['if'],"always() && steps.sales-scope.outputs.run == 'true'")
+
+    def test_sales_ui_scope_selects_presentation_and_never_falls_back_to_all(self):
+        target=workflow('lajur-targeted.yml');scope=target['jobs']['sales-ui']['steps'][1]
+        script=scope['run'];self.assertTrue(script.startswith("python3 - <<'PY_SCOPE'\n"))
+        code=script.split('\n',1)[1].rsplit('PY_SCOPE',1)[0]
+        base,head='a'*40,'b'*40
+        cases=[('rebuild/app/penjualan_navigasi.py',True),('rebuild/qa/penjualan_ux/run.py',True),
+               ('rebuild/app/biaya_terutang.py',False),('rebuild/migrations/0042_berulang_perusahaan.sql',False),('README.md',False)]
+        for name,wanted in cases:
+            with self.subTest(path=name),TemporaryDirectory() as temp:
+                output=Path(temp)/'scope-output'
+                def git(args,**kwargs):
+                    if args==['git','rev-parse','HEAD']:return head+'\n'
+                    self.assertEqual(args,['git','diff','--name-only','-z',base,head]);return (name+'\0').encode()
+                with patch.dict(os.environ,{'BASE_SHA':base,'HEAD_SHA':head,'GITHUB_OUTPUT':str(output)}),patch('subprocess.check_output',side_effect=git):
+                    exec(compile(code,'sales-ui-scope','exec'),{})
+                self.assertEqual(output.read_text(),'run='+str(wanted).lower()+'\n')
 
     def test_profit_loss_selects_only_report_and_stream_units(self):
         selected=policy.plan(['rebuild/app/laba_rugi.py'],ROOT)
