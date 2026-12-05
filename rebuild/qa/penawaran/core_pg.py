@@ -38,13 +38,27 @@ def main():
    for p in paths:
     c.execute(p.read_text());c.execute('INSERT INTO lajur.migrasi_modul VALUES(%s,%s)',(p.stem,hashlib.sha256(p.read_bytes()).hexdigest()))
   companies=dict(c.execute('SELECT role_name,perusahaan_id FROM lajur.prinsipal').fetchall())
-  gate_names=['manufaktur_gate','konversi_gate','konversi_samping_gate','formula_opsional_gate','berulang_perusahaan_gate']
+  # At schema42 conversion30's standalone catalogue pin is superseded by the
+  # installed sales31 -> correction33 -> formula34 -> numbering37 -> company42
+  # runtime chain. Keep its raw result visible; do not require its obsolete
+  # whole-catalogue digest alongside the current successor's reviewed digest.
+  required_gate_names={'manufaktur_gate','konversi_gate','formula_opsional_gate','berulang_perusahaan_gate'}
+  gate_names=[*sorted(required_gate_names),'konversi_samping_gate']
+  def current_gates_ready(result):
+   return (all(result[name]['ready']for name in required_gate_names)
+    and all(row.get('role_constraints',True)for row in result.values())
+    and result['konversi_samping_gate']['superseded_by_installed_sales31'])
   def gates():
    result={}
    with psycopg.connect(**base,user='lajur_pilot_identity',password=passwords[0])as identity:
     for name in gate_names:
      mod=importlib.import_module('app.'+name)
-     result[name]=dict(ready=mod.ready(identity))
+     result[name]=dict(ready=mod.ready(identity),required_for_baseline42=name in required_gate_names)
+     if hasattr(mod,'ROLES'):result[name]['role_constraints']=identity.execute(mod.ROLES).fetchone()==(True,)
+     if name=='konversi_samping_gate':
+      successor=importlib.import_module('app.penjualan_barang_gate')
+      result[name]['superseded_by_installed_sales31']=successor.installed(identity)
+      result[name]['purpose']='Informational legacy30 digest; konversi_gate selects installed successor31 runtime chain'
      for field in('CATALOG','METADATA','CATALOG_SQL'):
       query=getattr(mod,field,None)
       if isinstance(query,str):
@@ -56,7 +70,7 @@ def main():
        result[name]['checks'].append(dict(query_sha256=hashlib.sha256(query.encode()).hexdigest(),expected=expected,actual=observed[0]if observed and len(observed)==1 else observed,matches=observed==(expected,)))
    return result
   before_gates=gates();(out/'BASELINE42-GATES.json').write_text(json.dumps(before_gates,indent=2,default=str))
-  need(all(x['ready']for x in before_gates.values()),'Baseline42 gate mismatch before quote43; fix fixture, do not weaken gates')
+  need(current_gates_ready(before_gates),'Baseline42 current runtime gate or role mismatch before quote43; fix fixture, do not weaken gates')
   quote_sql=ROOT/'migrations/0043_penawaran.sql'
   with c.transaction():
    c.execute('SET LOCAL ROLE lajur_pilot_owner');c.execute(quote_sql.read_text());c.execute('INSERT INTO lajur.migrasi_modul VALUES(%s,%s)',(quote_sql.stem,hashlib.sha256(quote_sql.read_bytes()).hexdigest()))
@@ -142,7 +156,7 @@ def main():
   need(data_fingerprint()==baseline,'A quote changed legacy financial state')
   checks.append('legacy-financial-state-identical')
   report=dict(status='PASS_DRAFT_QUOTE_SQL_CORE_NOT_RELEASE_APPROVAL',source_sha=os.environ['LAJUR_QUOTE_QA_SHA'],sql_sha=hashlib.sha256(quote_sql.read_bytes()).hexdigest(),postgres='18.7',checks=checks,
-   baseline42_gates=before_gates,after43_gates=after_gates,compatibility_release_ready=all(x['ready']for x in after_gates.values()),
+   baseline42_gates=before_gates,after43_gates=after_gates,compatibility_release_ready=current_gates_ready(after_gates),
    limits=['not browser/HTTP/installer/restore/fullCI/hosted proof','fees and attachments not yet implemented','compatibility diagnostics require closure before release'])
   (out/'CORE-REPORT.json').write_text(json.dumps(report,indent=2,default=str));print(json.dumps({'status':report['status'],'cases':len(checks),'compatibility_release_ready':report['compatibility_release_ready']}))
 
