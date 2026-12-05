@@ -100,7 +100,8 @@ def _page(title, content, session):
     expense_nav = '<a href="/biaya">Biaya</a>' if _posting_enabled() else ''
     if _posting_enabled() and os.environ.get('LAJUR_BIAYA_DIMUKA_ENABLED')=='1':
         expense_nav += '<a href="/biaya-dibayar-di-muka">Biaya Dibayar di Muka</a>'
-    sales_nav = '<a href="/penjualan">Penjualan</a>' if faktur_jasa_web.enabled() else ''
+    from . import penawaran
+    sales_nav = '<a href="'+('/penjualan' if faktur_jasa_web.enabled() else penawaran.BASE)+'">Penjualan</a>' if faktur_jasa_web.enabled() or penawaran.enabled() else ''
     ledger_nav = '<a href="/akun">Daftar Akun</a><a href="/buku-besar">Buku Besar</a><a href="/kas-bank">Kas &amp; Bank</a>' if _posting_enabled() else '<span class="unavailable">Daftar Akun · belum aktif</span><span class="unavailable">Buku Besar · belum aktif</span>'
     report_nav = '<span class="nav-title">Laporan</span><a href="/laporan/laba-rugi">Laba Rugi</a>' if _posting_enabled() else ''
     from . import pembelian_gate, penjualan_barang_gate, dokumen_biaya_gate

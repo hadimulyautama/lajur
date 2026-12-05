@@ -61,6 +61,8 @@ from .pembelian_bayar_web import router as pembelian_bayar_router
 app.include_router(pembelian_bayar_router)
 app.include_router(pajak_router)
 app.include_router(biaya_terutang_router)
+from .penawaran_web import router as penawaran_router
+app.include_router(penawaran_router)
 from .penjualan_barang_web import router as penjualan_barang_router
 app.include_router(penjualan_barang_router)
 if dokumen_biaya_gate.enabled():
@@ -226,6 +228,9 @@ def health():
                 raise ValueError('Transaksi Berulang belum siap.')
             if (jurnal_umum_gate.configured() or jurnal_umum_gate.installed(connection)) and not jurnal_umum_gate.ready(connection):
                 return PlainTextResponse('not ready',status_code=503)
+            from . import penawaran_gate
+            if (penawaran_gate.enabled() or penawaran_gate.installed(connection)) and not penawaran_gate.ready(connection):
+                raise ValueError('Penawaran belum siap.')
             if (manufaktur_gate.configured() or manufaktur_gate.installed(connection)) and not manufaktur_gate.ready(connection):
                 raise ValueError('Master manufaktur belum siap.')
             if produk.enabled() and not produk.ready(connection):

@@ -68,6 +68,7 @@ ROOTS = (
     ('/persediaan/barang', 'Barang Persediaan'),
     ('/pembelian/tagihan', 'Tagihan Pembelian'),
     ('/pembelian/utang', 'Utang Pemasok'),
+    ('/penjualan/penawaran', 'Penawaran'),
     ('/penjualan/barang', 'Faktur Barang'),
     ('/penjualan/piutang', 'Piutang Pelanggan'),
     ('/jurnal-umum/berulang', 'Transaksi Berulang'),
