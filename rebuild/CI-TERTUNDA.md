@@ -1054,3 +1054,7 @@ Batas: salahcatat fullrestatement pada periodeaktual terbuka dan penanggungjawab
 Aplikasi4c244ce/raw937 lulus236unit terarah/23berkas secara lokal. Full CI **NOT RUN**, tetap menunggu perintah eksplisit per-run; workflow428957709 disabled_manually,430403605 active PR-only terverifikasi. Tidak ada skip/bypass. Promosi dokumen wajib membuktikan manifest142appfiles dan semua source tools/tests/migration tidak berubah; remote targeted harus headPR exact.
 
 QA independen native/UI, oracle akuntansi, dua profil tenant, raw95/OID restore, golden39→40 serta operator bersegel backup/migrasi/unfreeze/rescue lulus sesuai [matriks58](BIAYA-DIMUKA40-QA.md). Bukti rawdddc lama tetap dibedakan dari delta final937. Native keyboard headless, Safari/fisik, hostedwrite, populasi foreign-assignment RLS dan PITR tidak diklaim. DuaP2 visual dicatat. Exact GitHubrun/SHA dan rolloutBeta tetap receipt promosi terpisah; kelulusan fixture bukan deploy. Minimum rollback reader40, tidak downgrade39. Tidak ada CI penuh, perubahan transaksi nyata atau integrasi.
+
+## Otomasi perusahaan41 — QA lulus, promosi pending
+
+Kode9024de46638caff529e0bf9dc02b259390d267e1:311unit/33entrypoint terarah PASS lokal; matriks dan hash di BIAYA-DIMUKA41-QA.md dan bukti-otomasi-perusahaan41.json. SQL/PG/browser/restore ditelusuri per versi dan lingkup. Remote exact, reader40compat hosted, bridge/migrasi41/aktivasi masih pending pada checkpoint ini. Full CI NOT RUN, tanpa bypass. Run merah mock/TLS/health sebelumnya tetap dipertahankan dengan penyebab dan koreksi.

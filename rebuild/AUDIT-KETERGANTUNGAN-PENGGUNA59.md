@@ -29,3 +29,7 @@ Pada 5 Desember 2026, root memeriksa berkas dan dua nilai konfigurasi terbatas m
 - Receipt privat lokal: `lajur-company41-runtime/STARTUP-RUNTIME-READ.json`.
 
 Ini membuktikan runtime memakai jalur source tersebut, bukan bahwa layanan pernah gagal restart atau otomasi pernah melewatkan jurnal. Uji penonaktifan akun dan restart harus dilakukan pada fixture sintetis. Startup baru harus memeriksa integritas instalasi, mount, TLS, schema, role/ACL dan RLS tanpa mensyaratkan pegawai tertentu tetap aktif. Jalur transport Sistem harus sempit dan terikat perusahaan, tanpa wildcard role atau pelonggaran TLS.
+
+## Pembaruan implementasi41
+
+Kandidat9024 menutup ketergantungan pegawai pada BDM/worker/koreksi/startup dan empat gate kesiapan legacy. QA terlingkup lulus, promosi belum dilakukan pada checkpoint ini; lihat [matriks41](BIAYA-DIMUKA41-QA.md). Temuan awal di atas merupakan baseline58, bukan status terbaru. Transaksi Berulang tetap agenda berikut.
