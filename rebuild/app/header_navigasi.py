@@ -59,6 +59,7 @@ class HeaderRequestContext:
             _request.reset(token)
 
 ROOTS = (
+    ('/biaya-dibayar-di-muka', 'Biaya Dibayar di Muka'),
     ('/manufaktur/konversi', 'Konversi Produk'),
     ('/persediaan/saldo-awal', 'Saldo Awal'),
     ('/persediaan/kartu-stok', 'Kartu Stok'),
@@ -250,9 +251,9 @@ SCRIPT = r'''<script>(()=>{
  for(const d of menus){d.addEventListener('toggle',()=>{if(!d.open){for(const child of d.querySelectorAll('details[open]'))child.open=false;}if(d.open)for(const other of menus)if(other!==d&&!other.contains(d)&&(other!==quick||narrow.matches))other.open=false;});}
  document.addEventListener('click',e=>{for(const d of menus)if(!d.contains(e.target)&&(d!==quick||narrow.matches))d.open=false;});
  document.addEventListener('keydown',e=>{if(e.key==='Escape'){const opened=menus.filter(d=>d.open&&(d!==quick||narrow.matches)&&d.getClientRects().length);const open=opened.find(d=>!opened.some(other=>other!==d&&d.contains(other)));if(open){e.preventDefault();open.open=false;open.querySelector('summary').focus({preventScroll:true});}}});
- const roots=['/jurnal-umum','/jurnal-manual','/draf','/jurnal','/akun','/buku-besar','/kas-bank','/kontak','/produk','/pajak','/manufaktur','/persediaan','/pembelian','/penjualan','/biaya','/biaya-terutang','/laporan/laba-rugi'];
+ const roots=['/biaya-dibayar-di-muka','/jurnal-umum','/jurnal-manual','/draf','/jurnal','/akun','/buku-besar','/kas-bank','/kontak','/produk','/pajak','/manufaktur','/persediaan','/pembelian','/penjualan','/biaya','/biaya-terutang','/laporan/laba-rugi'];
  function safe(value){try{const u=new URL(value,location.origin);if(u.origin!==location.origin||u.username||u.password||/%2f|%5c|\\|[\x00-\x1f]/i.test(u.pathname)||!roots.some(r=>u.pathname===r||u.pathname.startsWith(r+'/'))||/\/(?:api|cari|pratinjau|export|ekspor|unduh)(?:\/|$)/.test(u.pathname))return null;
-  const out=new URL(u.pathname,location.origin);for(const[k,v]of u.searchParams){if(k==='company'&&v!==main.dataset.company)return null;if((/^(?:page|per_page|q|cari|status|akun|dari|sampai|tanggal|tanggal_awal|tanggal_akhir|mulai|akhir|gudang|produk|kontak|jenis|mode|tampilan|grup|aktif|baru|company)$/.test(k)||/^[a-z_]{1,30}_page$/.test(k))&&v.length<=200)out.searchParams.append(k,v)}return out.pathname+out.search;
+  const out=new URL(u.pathname,location.origin);for(const[k,v]of u.searchParams){if(k==='company'&&v!==main.dataset.company)return null;if((/^(?:page|per_page|q|cari|status|akun|dari|sampai|tanggal|tanggal_awal|tanggal_akhir|mulai|awal|akhir|gudang|produk|kontak|jenis|mode|tampilan|grup|aktif|baru|company)$/.test(k)||/^[a-z_]{1,30}_page$/.test(k))&&v.length<=200)out.searchParams.append(k,v)}return out.pathname+out.search;
  }catch(e){return null}}
  const key='lajur.navigation.v1:'+main.dataset.actor+':'+main.dataset.company,now=()=>Date.now(),ttl=30*60*1000;
  let state={links:{},restore:null};

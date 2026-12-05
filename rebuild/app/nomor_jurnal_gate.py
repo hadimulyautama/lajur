@@ -23,9 +23,16 @@ def checks():
         (PARTIAL16_COMPAT,(['lajur.'+x for x in TABLES],['lajur.'+x for x in VIEWS],['lajur.'+x for x in PRIVATE]),True),
         (REGISTRY,None,MIGRATION_SHA)]
 def ready(conn):
+    from . import biaya_dimuka_gate as successor
+    if successor.installed(conn):return successor.ready(conn)
+    if successor.configured():return False
     if any(x=='0'*64 for x in (EXPECTED,STOCK34_AFTER,RECURRING36_AFTER)):return False
     return all(conn.execute(sql,params).fetchone()==(expected,) for sql,params,expected in checks())
 async def async_ready(conn):
+    from . import biaya_dimuka_gate as successor
+    cursor=await conn.execute(successor.FOOTPRINT)
+    if await cursor.fetchone()==(True,):return await successor.async_ready(conn)
+    if successor.configured():return False
     if any(x=='0'*64 for x in (EXPECTED,STOCK34_AFTER,RECURRING36_AFTER)):return False
     for sql,params,expected in checks():
         cursor=await conn.execute(sql,params)

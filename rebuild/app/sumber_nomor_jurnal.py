@@ -16,6 +16,9 @@ class Source:
     reference:str|None=None
 
 SOURCES=(
+ Source(('biaya_dimuka',),'lajur.biaya_dimuka b','b.jurnal_bayar','b.nomor','b.nomor','b.akar_id','Biaya Dibayar di Muka','/biaya-dibayar-di-muka/',reference='b.referensi'),
+ Source(('biaya_dimuka',),'lajur.biaya_dimuka b JOIN lajur.biaya_dimuka p ON(p.perusahaan_id,p.id)=(b.perusahaan_id,b.asal_id)','b.pembalik_id','p.nomor','p.nomor','b.akar_id','Biaya Dibayar di Muka','/biaya-dibayar-di-muka/','balik',reference='p.referensi'),
+ Source(('pengakuan_biaya_dimuka','biaya_dimuka'),'lajur.pengakuan_biaya_dimuka e JOIN lajur.biaya_dimuka b ON(b.perusahaan_id,b.id)=(e.perusahaan_id,e.versi_id)','e.jurnal_id','b.nomor','b.nomor','b.akar_id','Pengakuan Biaya Dibayar di Muka','/biaya-dibayar-di-muka/',reference='b.referensi'),
  Source(('biaya_terutang',),'lajur.biaya_terutang b','b.jurnal_id','NULL::text','NULL::text','b.id','Biaya terutang lama','/biaya-terutang/',reference='b.keterangan'),
  Source(('pembayaran_biaya_terutang','biaya_terutang'),
   'lajur.pembayaran_biaya_terutang p JOIN lajur.biaya_terutang b ON(b.perusahaan_id,b.id)=(p.perusahaan_id,p.biaya_id)',
@@ -68,7 +71,7 @@ SOURCES=(
 def resolve(conn,journals):
     if not journals:return {}
     names=sorted({'lajur.'+n for s in SOURCES for n in s.tables})
-    readable=dict(conn.execute("SELECT n,has_table_privilege(n,'SELECT') FROM unnest(%s::text[]) t(n)",(names,)).fetchall())
+    readable=dict(conn.execute("SELECT n,CASE WHEN to_regclass(n) IS NULL THEN false ELSE has_table_privilege(n,'SELECT') END FROM unnest(%s::text[]) t(n)",(names,)).fetchall())
     specs=[s for s in SOURCES if all(readable.get('lajur.'+n,False) for n in s.tables)]
     if not specs:
         from .nomor_jurnal import enrich
