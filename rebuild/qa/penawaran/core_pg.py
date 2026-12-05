@@ -1,0 +1,149 @@
+"""Bounded quote43 SQL checks on an empty, loopback-only GitHub PG18.7 fixture.
+
+Not a full suite, installer release approval, or hosted-data test.
+"""
+import hashlib,importlib,json,os,pathlib,secrets,sys
+from concurrent.futures import ThreadPoolExecutor
+from decimal import Decimal
+from uuid import uuid4
+import psycopg
+from psycopg import sql
+from psycopg.types.json import Jsonb
+ROOT=pathlib.Path(__file__).resolve().parents[2]
+sys.path.insert(0,str(ROOT))
+from app import pasang_pilot,penawaran
+
+def need(ok,message):
+ if not ok:raise AssertionError(message)
+
+def main():
+ need(os.environ.get('GITHUB_ACTIONS')=='true'and os.environ.get('LAJUR_QUOTE_QA_FIXTURE')=='PN43_CORE_ONLY','GitHub quote fixture only')
+ need(not any(k.startswith('RAILWAY_')for k in os.environ),'No Railway context permitted')
+ ca=pathlib.Path(os.environ['LAJUR_QUOTE_QA_CA']).resolve();temp=pathlib.Path(os.environ['RUNNER_TEMP']).resolve();need(ca.is_relative_to(temp),'CA must be disposable runner material')
+ base=dict(host='fixture-quote43.railway.internal',hostaddr='127.0.0.1',port=5432,dbname='postgres',sslmode='verify-full',sslrootcert=str(ca),connect_timeout=5,options='-c statement_timeout=45000 -c lock_timeout=10000 -c idle_in_transaction_session_timeout=60000')
+ out=pathlib.Path(os.environ['LAJUR_QUOTE_QA_OUT']);out.mkdir(parents=True,exist_ok=True)
+ password=os.environ['LAJUR_QUOTE_QA_ADMIN_PASSWORD'];passwords=[secrets.token_urlsafe(24)for _ in range(5)]
+ def admin():return psycopg.connect(**base,user='postgres',password=password,autocommit=True)
+ def actor(who='a'):return psycopg.connect(**base,user='lajur_pilot_'+who,password=passwords[1 if who=='a'else 2])
+ checks=[]
+ with admin()as c:
+  need(c.execute("SELECT current_database(),current_setting('server_version_num')").fetchone()==('postgres','180007'),'Exact native PG18.7 fixture required')
+  first,second,third=[(ROOT/'migrations'/n).read_bytes()for n in('0001_draf.sql','0002_sesi_rekening.sql','0003_jurnal.sql')]
+  pasang_pilot.install(c,passwords,first,second,third)
+  c.execute('CREATE ROLE lajur_automation_executor NOLOGIN NOINHERIT NOSUPERUSER NOCREATEDB NOCREATEROLE NOREPLICATION NOBYPASSRLS')
+  paths=sorted(p for p in(ROOT/'migrations').glob('*.sql')if 4<=int(p.name[:4])<=42)
+  need(len(paths)==39,'Exact source registry4through42 required')
+  with c.transaction():
+   c.execute('SET LOCAL ROLE lajur_pilot_owner');c.execute('CREATE TABLE lajur.migrasi_modul(versi text PRIMARY KEY,sha256 text NOT NULL)')
+   for p in paths:
+    c.execute(p.read_text());c.execute('INSERT INTO lajur.migrasi_modul VALUES(%s,%s)',(p.stem,hashlib.sha256(p.read_bytes()).hexdigest()))
+  companies=dict(c.execute('SELECT role_name,perusahaan_id FROM lajur.prinsipal').fetchall())
+  gate_names=['manufaktur_gate','konversi_gate','konversi_samping_gate','formula_opsional_gate','berulang_perusahaan_gate']
+  def gates():
+   result={}
+   with psycopg.connect(**base,user='lajur_pilot_identity',password=passwords[0])as identity:
+    for name in gate_names:
+     mod=importlib.import_module('app.'+name)
+     result[name]=dict(ready=mod.ready(identity))
+     for field in('CATALOG','METADATA','CATALOG_SQL'):
+      query=getattr(mod,field,None)
+      if isinstance(query,str):
+       result[name]['catalogue']=identity.execute(query).fetchone()[0];break
+     if name=='berulang_perusahaan_gate':
+      result[name]['checks']=[]
+      for query,params,expected in mod.checks():
+       observed=identity.execute(query,params).fetchone()
+       result[name]['checks'].append(dict(query_sha256=hashlib.sha256(query.encode()).hexdigest(),expected=expected,actual=observed[0]if observed and len(observed)==1 else observed,matches=observed==(expected,)))
+   return result
+  before_gates=gates();(out/'BASELINE42-GATES.json').write_text(json.dumps(before_gates,indent=2,default=str))
+  need(all(x['ready']for x in before_gates.values()),'Baseline42 gate mismatch before quote43; fix fixture, do not weaken gates')
+  quote_sql=ROOT/'migrations/0043_penawaran.sql'
+  with c.transaction():
+   c.execute('SET LOCAL ROLE lajur_pilot_owner');c.execute(quote_sql.read_text());c.execute('INSERT INTO lajur.migrasi_modul VALUES(%s,%s)',(quote_sql.stem,hashlib.sha256(quote_sql.read_bytes()).hexdigest()))
+  after_gates=gates();(out/'AFTER43-GATES.json').write_text(json.dumps(after_gates,indent=2,default=str))
+  products={};customers={};taxes={}
+  for who in('a','b'):
+   with actor(who)as a:
+    a.execute('SELECT lajur.siapkan_akun_awal()')
+    customer=uuid4();product=uuid4();tax=uuid4();version=uuid4()
+    a.execute('SELECT lajur.simpan_kontak('+','.join(['%s']*11)+')',(customer,0,['pelanggan'],'Pelanggan contoh '+who,'Perusahaan contoh','contoh@fixture.invalid','','Alamat contoh',Jsonb({}),'',True))
+    a.execute('SELECT lajur.simpan_produk('+','.join(['%s']*16)+')',(product,0,'PN-ITEM','Barang contoh','barang','Bahan','','kg',True,True,Decimal('100'),None,None,None,True,Jsonb([])))
+    products[who]=product;customers[who]=customer
+    a.execute('SELECT lajur.buat_rekening(%s,%s,%s,%s,%s)',('2291','PPN Keluaran sintetis','liabilitas','kredit','2000'))
+    a.execute('SELECT lajur.tambah_versi_pajak('+','.join(['%s']*17)+')',(tax,0,'PN-SYN11','PPN sintetis11','jual',version,'2026-01-01',None,'terutang',Decimal('11'),'umum',1,1,'2291','https://jdih.kemenkeu.go.id/dok/uu-7-tahun-2021','SINTETIS, bukan penetapan pajak',False))
+    taxes[who]=(tax,version)
+  extra_tax={}
+  with actor()as a:
+   for rate in(0,20):
+    tax,version=uuid4(),uuid4();extra_tax[rate]=version
+    a.execute('SELECT lajur.tambah_versi_pajak('+','.join(['%s']*17)+')',(tax,0,'PN-SYN'+str(rate),'PPN sintetis'+str(rate),'jual',version,'2026-01-01',None,'nol'if rate==0 else'terutang',Decimal(rate),'umum',1,1,'2291','https://jdih.kemenkeu.go.id/dok/uu-7-tahun-2021','SINTETIS, bukan penetapan pajak',False))
+  def raw(who='a',**changes):
+   v=dict(pelanggan=str(customers[who]),tanggal='2026-12-05',jatuh_tempo='',termin='Custom',referensi='',harga_termasuk_pajak=False,pesan='',
+    item=[dict(id=str(uuid4()),produk=str(products[who]),produk_revisi='1',deskripsi='Barang contoh',jumlah='1',satuan='kg',harga='100',diskon_jenis='persen',diskon='0',versi_ppn='')]);v.update(changes);return penawaran.normalize_input(v)
+  def preview(root,rev,data,who='a'):
+   with actor(who)as a:return a.execute('SELECT lajur.pratinjau_penawaran43(%s,%s,%s)',(root,rev,Jsonb(data))).fetchone()[0]
+  def save(root,rev,key,data,p,who='a',action=None,state='draf'):
+   with actor(who)as a:return a.execute('SELECT lajur.simpan_penawaran43('+','.join(['%s']*7)+')',(root,rev,key,action or('buat'if rev==0 else'ubah'),state,Jsonb(data),p['fingerprint'])).fetchone()[0]
+  def fails(call,state):
+   try:call()
+   except psycopg.Error as e:need(e.sqlstate==state,'Unexpected failure class '+str(e.sqlstate))
+   else:raise AssertionError('Expected denial '+state)
+  def data_fingerprint(exclude_quotes=True):
+   # Only this test's explicit tax archival changes after baseline. Accounts,
+   # contacts, products, tax versions and every financial table stay covered.
+   ignored={'pajak','audit_pajak'}
+   names=[x[0]for x in c.execute("SELECT relname FROM pg_class r JOIN pg_namespace n ON n.oid=r.relnamespace WHERE n.nspname='lajur'AND r.relkind='r'ORDER BY relname")]
+   result={}
+   for name in names:
+    if name in ignored or(exclude_quotes and name in('nomor_penawaran43','penawaran43','versi_penawaran43','item_penawaran43')):continue
+    result[name]=c.execute(sql.SQL("SELECT count(*),md5(coalesce(string_agg(to_jsonb(x)::text,'|'ORDER BY to_jsonb(x)::text),''))FROM lajur.{} x").format(sql.Identifier(name))).fetchone()
+   return result
+  baseline=data_fingerprint()
+  root=uuid4();data=raw();p=preview(root,0,data);need(p['snapshot']['total_minor']==10000,'Basic commercial total')
+  count_before=c.execute('SELECT count(*)FROM lajur.penawaran43').fetchone();preview(root,0,data);need(c.execute('SELECT count(*)FROM lajur.penawaran43').fetchone()==count_before,'Preview allocated a document')
+  key=uuid4();event=save(root,0,key,data,p);need(save(root,0,key,data,p)==event,'Replay returned a different receipt')
+  need(c.execute('SELECT count(*)FROM lajur.versi_penawaran43 WHERE akar_id=%s',(root,)).fetchone()==(1,),'Replay duplicated version')
+  checks+=['preview-no-document','create','same-key-replay']
+  other=dict(data,referensi='different');fails(lambda:save(root,0,key,other,p),'P0003');checks.append('same-key-other-payload-denied')
+  updated=dict(data,referensi='Diperbaiki');updated['item']=[dict(data['item'][0],deskripsi='Deskripsi baru')]
+  p2=preview(root,1,updated);save(root,1,uuid4(),updated,p2);checks.append('edit-description-reference')
+  fails(lambda:save(root,1,uuid4(),updated,p2),'P0003');checks.append('stale-version-denied')
+  p3=preview(root,2,updated);save(root,2,uuid4(),updated,p3,action='status',state='diterima');checks.append('status-is-not-posting')
+  p4=preview(root,3,updated);delete_key=uuid4();deleted=save(root,3,delete_key,updated,p4,action='hapus',state='dihapus')
+  need(save(root,3,delete_key,updated,p4,action='hapus',state='dihapus')==deleted,'Delete replay differs');checks+=['delete-retains-audit','delete-replay']
+  fails(lambda:preview(root,4,updated),'P0003');checks.append('deleted-root-cannot-edit')
+  cross=raw();cross['pelanggan']=str(customers['b']);fails(lambda:preview(uuid4(),0,cross),'22023');checks.append('cross-tenant-customer-denied')
+  cross=raw();cross['item'][0]['produk']=str(products['b']);fails(lambda:preview(uuid4(),0,cross),'P0003');checks.append('cross-tenant-product-denied')
+  for who in('a','b'):
+   bad=raw(who);bad['item'][0]['jumlah']='0.0000001';fails(lambda:preview(uuid4(),0,bad,who),'22023')
+  checks.append('six-decimal-boundary')
+  nominal=raw();nominal['item'][0].update(harga='1.25',diskon_jenis='nominal',diskon='1.25');rid=uuid4();pr=preview(rid,0,nominal);need(pr['snapshot']['total_minor']==0,'Full nominal discount');save(rid,0,uuid4(),nominal,pr);checks.append('nominal-minor-scale-zero')
+  zero=raw();zero['item'][0]['harga']='0';need(preview(uuid4(),0,zero)['snapshot']['total_minor']==0,'Zero commercial price must remain valid');checks.append('zero-commercial-price')
+  half=raw();half['item'][0].update(jumlah='0.5',harga='0.01',diskon='50');hp=preview(uuid4(),0,half)['snapshot'];need((hp['item'][0]['bruto_minor'],hp['item'][0]['diskon_minor'],hp['total_minor'])==(1,1,0),'Independent half-cent then discount oracle');checks.append('half-cent-then-discount-oracle')
+  too_much=raw();too_much['item'][0].update(harga='1',diskon_jenis='nominal',diskon='1.01');fails(lambda:preview(uuid4(),0,too_much),'22023');checks.append('discount-over-gross-denied')
+  excluded=raw();excluded['item'][0].update(harga='100',diskon_jenis='nominal',diskon='10',versi_ppn=str(taxes['a'][1]));ep=preview(uuid4(),0,excluded)['snapshot'];need((ep['neto_minor'],ep['ppn_minor'],ep['total_minor'])==(9000,990,9990),'Independent excluded tax oracle');checks.append('excluded-tax-nominal-discount-oracle')
+  tiny=raw(harga_termasuk_pajak=True);tiny['item'][0].update(harga='0.03',versi_ppn=str(extra_tax[20]));tp=preview(uuid4(),0,tiny)['snapshot'];need((tp['neto_minor'],tp['ppn_minor'],tp['total_minor'])==(2,1,3),'Included tax rounded before net oracle');checks.append('included-tax-rounded-before-net-oracle')
+  no_tax=raw();np=preview(uuid4(),0,no_tax)['snapshot'];zero_tax=raw();zero_tax['item'][0]['versi_ppn']=str(extra_tax[0]);zp=preview(uuid4(),0,zero_tax)['snapshot'];need(np['item'][0]['pajak']is None and zp['item'][0]['pajak']['perlakuan']=='nol'and zp['item'][0]['pajak']['versi_id']==str(extra_tax[0])and np['total_minor']==zp['total_minor'],'Zero tax must retain a distinct legal snapshot');checks.append('zero-tax-is-not-no-tax')
+  taxed=raw();taxed['item'][0].update(harga='111',diskon='10',versi_ppn=str(taxes['a'][1]));taxed['harga_termasuk_pajak']=True
+  rid=uuid4();pr=preview(rid,0,taxed);need((pr['snapshot']['neto_minor'],pr['snapshot']['ppn_minor'],pr['snapshot']['total_minor'])==(9000,990,9990),'Independent included tax oracle');save(rid,0,uuid4(),taxed,pr);checks.append('included-tax-discount-oracle')
+  # Shared source effects are intentionally changed only in this synthetic catalogue.
+  with actor()as a:a.execute('SELECT lajur.status_pajak(%s,%s,%s)',(taxes['a'][0],1,False))
+  text_edit=dict(taxed,referensi='Teks saja');text_edit['item']=[dict(taxed['item'][0],deskripsi='Teks setelah arsip pajak')]
+  pr2=preview(rid,1,text_edit);need(pr2['snapshot']['item']==pr['snapshot']['item'],'Text-only edit repriced archived tax');save(rid,1,uuid4(),text_edit,pr2);checks.append('archived-tax-text-edit-keeps-snapshot')
+  race_root=uuid4();race=raw();rp=preview(race_root,0,race);race_key=uuid4()
+  with ThreadPoolExecutor(max_workers=2)as pool:
+   values=list(pool.map(lambda _:save(race_root,0,race_key,race,rp),range(2)))
+  need(values[0]==values[1],'Concurrent replay differs');need(c.execute('SELECT count(*)FROM lajur.versi_penawaran43 WHERE akar_id=%s',(race_root,)).fetchone()==(1,),'Concurrent replay duplicated');checks.append('concurrent-replay-one-version')
+  for who in('a','b'):
+   with actor(who)as a:
+    rows=a.execute('SELECT DISTINCT perusahaan_id FROM lajur.penawaran43').fetchall();need(all(x[0]==companies['lajur_pilot_'+who]for x in rows),'Tenant data leaked')
+    fails(lambda:a.execute('UPDATE lajur.versi_penawaran43 SET status=status'),'42501')
+  checks.append('tenant-read-and-no-raw-write')
+  need(data_fingerprint()==baseline,'A quote changed legacy financial state')
+  checks.append('legacy-financial-state-identical')
+  report=dict(status='PASS_DRAFT_QUOTE_SQL_CORE_NOT_RELEASE_APPROVAL',source_sha=os.environ['LAJUR_QUOTE_QA_SHA'],sql_sha=hashlib.sha256(quote_sql.read_bytes()).hexdigest(),postgres='18.7',checks=checks,
+   baseline42_gates=before_gates,after43_gates=after_gates,compatibility_release_ready=all(x['ready']for x in after_gates.values()),
+   limits=['not browser/HTTP/installer/restore/fullCI/hosted proof','fees and attachments not yet implemented','compatibility diagnostics require closure before release'])
+  (out/'CORE-REPORT.json').write_text(json.dumps(report,indent=2,default=str));print(json.dumps({'status':report['status'],'cases':len(checks),'compatibility_release_ready':report['compatibility_release_ready']}))
+
+if __name__=='__main__':main()
