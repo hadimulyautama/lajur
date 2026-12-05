@@ -35,3 +35,9 @@ SQL exact 8aaa0e5b6f2724f175bb134cc37732f7cbbdd8a79fb9373fdbb6d927991a3593 lulus
 Pemrosesan menggunakan identitas admin yang menyimpan versi pembayaran. Jika aksesnya dicabut, jadwal berhenti aman dengan status akses dijeda. Pengalihan penanggung jawab setelah pengakuan dimulai belum tersedia; perlu irisan pemulihan tersendiri, bukan perubahan finansial atau pelonggaran hak. Pengakuan otomatis dan UI masih menunggu bukti orkestrasi/browser pada checkpoint ini.
 
 Delta akuntansi/UX: dampak Ubah memperlihatkan rekening/aset/beban/jadwal asal dan pengganti serta perubahan neto kas tercatat. Hapus tidak mensyaratkan akun beban aktif karena akun itu tidak dibalik. Jadwal yang sudah pernah dicoba mengunci tanggal pertama dan jumlah bulan sejak pratinjau. Tanpa JavaScript, Hitung dampak tetap hanya baca dan membawa fingerprint/ringkasan untuk Simpan eksplisit.
+
+## Gerbang akhir kandidat
+
+QA UI independen14kelompok pada898f765 lulus melalui entry point sidebar pada Chromium1366/390 terang/gelap;4POST finansial unik, Batal/pratinjau tanpa write, Ubah/Hapus future dan recovery. Satu tick terkontrol hanya root UI menambah pengakuan1jt dan menutup semua koneksi; akar CORE lain identik. Full daemon/Safari/hosted bukan cakupan teruji. UI/UX dan akuntansi memberi hasil masing-masing. Delta teks pembalik setelah QA adalah aset→kas; label BDM/ABDM eksplisit, dan shutdown memberi sinyal kedua worker sebelum menunggu pada satu budget.
+
+Rehearsal operator38-v2: backup/restore37 karantina, migrasi38, unfreeze dan rescue tanpa mutasi ulang lulus. Bundle v1 ditolak batas ukuran sebelum namespace/DB disentuh; v2 memakai panjang encoded exact per-envelope plus hash/target tetap. Restore hasil QA38:93tabel/3sequence beserta metadata identik dan gate3role; bukan data Beta. Bukti privat lokal di lajur-prepaid38-runtime/operator38-v2/sealed/fixture-run dan qa38-recovery2. Rilis Beta belum dilakukan saat checkpoint ini.

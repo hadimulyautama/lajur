@@ -98,30 +98,20 @@ async def start_prepaid():
         app.state.prepaid_task=asyncio.create_task(prepaid.serve(app.state.prepaid_stop))
 
 @app.on_event('shutdown')
-async def stop_prepaid():
+async def stop_schedules():
     import asyncio
-    stop=getattr(app.state,'prepaid_stop',None)
-    task=getattr(app.state,'prepaid_task',None)
-    if stop is not None:stop.set()
-    if task is not None:
-        try:await asyncio.wait_for(task,22)
+    tasks=[]
+    # Stop both schedulers before waiting; the shutdown budget is shared.
+    for name in ('recurring','prepaid'):
+        stop=getattr(app.state,name+'_stop',None)
+        task=getattr(app.state,name+'_task',None)
+        if stop is not None:stop.set()
+        if task is not None:tasks.append(task)
+    if tasks:
+        try:await asyncio.wait_for(asyncio.gather(*tasks,return_exceptions=True),22)
         except TimeoutError:
-            task.cancel()
-            try:await task
-            except asyncio.CancelledError:pass
-
-@app.on_event('shutdown')
-async def stop_recurring():
-    import asyncio
-    stop=getattr(app.state,'recurring_stop',None)
-    task=getattr(app.state,'recurring_task',None)
-    if stop is not None:stop.set()
-    if task is not None:
-        try:await asyncio.wait_for(task,22)
-        except TimeoutError:
-            task.cancel()
-            try:await task
-            except asyncio.CancelledError:pass
+            for task in tasks:task.cancel()
+            await asyncio.gather(*tasks,return_exceptions=True)
 
 
 @app.middleware('http')

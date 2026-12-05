@@ -79,7 +79,8 @@ class Preview(unittest.TestCase):
   with self.ctx(before,dict(pernah_dicoba=True,jumlah_berhasil=1)):
    for kind in('ubah','hapus'):self.assertRaises(d.Invalid,r.preview_data,PreviewConnection(),(uuid4(),UUID(x['company']),'csrf'),uuid4(),kind,x)
 
-class CorrectionPreview(Preview):
+class CorrectionPreview(unittest.TestCase):
+ ctx=Preview.ctx
  def source_values(self):
   x=values();x['revisi']='1';p=d.payload(x)
   return x,dict(versi=1,aksi='buat',mulai=date(2026,1,31),jumlah_bulan=12,tanggal=date(2026,1,1),payload=p,nilai=p['nilai'],akun_aset='1400',akun_beban='OPER',rekening_bayar='1198')
@@ -93,7 +94,8 @@ class CorrectionPreview(Preview):
   with self.ctx(before,dict(pernah_dicoba=False,jumlah_berhasil=0)):
    out=r.preview_data(PreviewConnection(),(uuid4(),UUID(x['company']),'csrf'),uuid4(),'ubah',x)
   s=out['snapshot'];self.assertIn('1198',s['before']['accounts']['kas']);self.assertIn('1199',s['accounts']['kas']);self.assertEqual(s['perubahan_kas'],[dict(akun='1198',nilai=1200000000),dict(akun='1199',nilai=-1000000000)])
-  html=v.forecast_html(s,'ubah');self.assertIn('Jadwal asal',html);self.assertIn('Pembayaran pengganti tercatat',html)
+  html=v.forecast_html(s,'ubah');self.assertIn('Jadwal asal',html);self.assertIn('Pembayaran pengganti tercatat',html);self.assertIn('aset 1400',html)
+  self.assertLess(html.index('1400 sumber'),html.index('1198 sumber'));self.assertIn("b.accounts.aset+' → '+b.accounts.kas",v.CLIENT)
 
 class Outcome(unittest.TestCase):
  def run_save(self,connection,known=None,preview=None,store=None,action='simpan'):
