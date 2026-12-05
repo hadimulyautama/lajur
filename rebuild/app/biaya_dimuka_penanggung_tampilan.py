@@ -6,7 +6,7 @@ from .biaya_dimuka_penanggung import FIELDS
 from .produk_web import text
 from .jurnal_umum_tampilan import money
 from .tampilan_tanggal import tanggal_tampil
-from .persediaan_forms import picker,cancel_control
+from .persediaan_forms import picker,cancel_control,json_data
 from .persediaan_form_client import script
 from .list_paging import history_controls,size
 
@@ -38,7 +38,7 @@ def editor(root,values,targets=None,*,loading=False,uncertain=False,error='',for
     context=context or forecast
     identity=('<section class="panel"><h2>'+text(context['nomor'])+'</h2><dl>'+''.join('<dt>'+text(k)+'</dt><dd>'+text(value)+'</dd>'for k,value in [('Perusahaan',context['perusahaan']),('Referensi',context['referensi']or'—'),('Penanggung jawab sebelum permintaan'if uncertain else 'Penanggung jawab sekarang',context['dari'])])+'</dl></section>')if context else '<p role="status">'+('Memuat identitas dokumen…'if loading else 'Identitas dokumen belum dapat dimuat; buka detail sebelum mencoba lagi.')+'</p>'
     missing='<p class="notice" role="status">Daftar penanggung jawab belum dapat dimuat. Pilihan sebelumnya dipertahankan; coba pencarian lagi.</p>'if targets.get('load_error')else ''if loading or uncertain or targets['items']else '<p class="notice" role="status">Belum ada penanggung jawab aktif dengan akses aplikasi yang dapat dipilih. Tidak ada pengalihan disimpan.</p>'
-    return STYLE+'<div class="prepaid"><p class="intro">Pulihkan jadwal yang akses penanggung jawabnya dijeda. Pilih admin aktif dalam perusahaan ini; saldo dan jurnal tetap.</p>'+('<p class="error" role="alert" tabindex="-1" autofocus>'+text(error)+'</p>'if error else '')+f'<form method="post" action="{BASE}/{root}/penanggung-jawab" data-loading="{int(loading)}" data-uncertain="{int(uncertain)}" data-writable="1">'+headers+identity+fields+missing+'<aside class="impact" data-impact aria-live="polite">'+summary(forecast)+'</aside><div class="actions"><button type="submit" class="secondary" name="aksi" value="pratinjau" formnovalidate data-preview'+(' disabled'if readonly else '')+'>Hitung dampak</button><button type="submit" data-save'+(' disabled'if readonly or not forecast else '')+'>Simpan pengalihan</button>'+cancel_control(BASE+'/'+str(root),uncertain=uncertain)+'</div>'+recovery+'</form>'+CLIENT+'</div>'
+    return STYLE+'<div class="prepaid"><p class="intro">Pulihkan jadwal yang akses penanggung jawabnya dijeda. Pilih admin aktif dalam perusahaan ini; saldo dan jurnal tetap.</p>'+('<p class="error" role="alert" tabindex="-1" autofocus>'+text(error)+'</p>'if error else '')+f'<form method="post" action="{BASE}/{root}/penanggung-jawab" data-loading="{int(loading)}" data-uncertain="{int(uncertain)}" data-writable="1">'+headers+identity+fields+missing+'<aside class="impact" data-impact aria-live="polite">'+summary(forecast)+'</aside><div class="actions"><button type="submit" class="secondary" name="aksi" value="pratinjau" formnovalidate data-preview'+(' disabled'if readonly else '')+'>Hitung dampak</button><button type="submit" data-save'+(' disabled'if readonly or not forecast else '')+'>Simpan pengalihan</button>'+cancel_control(BASE+'/'+str(root),uncertain=uncertain)+'</div>'+recovery+'<script type="application/json" data-choices>'+json_data({'penanggung':targets['items']})+'</script></form>'+CLIENT+'</div>'
 
 def history(info):
     events=info['events'];out='<section class="panel"><h2>Riwayat penanggung jawab</h2><p>Pengalihan tidak mengubah atribusi jurnal atau pembayaran terdahulu.</p>'

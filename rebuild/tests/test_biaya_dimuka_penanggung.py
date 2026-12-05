@@ -120,6 +120,10 @@ class Outcomes(unittest.TestCase):
         from app.header_navigasi import route
         root=uuid4();base=p.BASE+'/'+str(root)
         self.assertEqual(route(base+'/penanggung-jawab')[1],[(p.BASE,'Biaya Dibayar di Muka'),(base,'Detail'),('','Alihkan Penanggung Jawab')])
+    def test_initial_picker_metadata_is_available_to_shared_client(self):
+        x,*_=case();html=v.editor(uuid4(),x,dict(items=[dict(value=x['target'],label='<Admin B>')],more=False))
+        body=html.split('</form>')[0]
+        self.assertIn('data-choices',body);self.assertIn('\\u003cAdmin B\\u003e',body);self.assertNotIn('<Admin B>',body)
     def test_context_visible_before_selecting_target(self):
         x,*_=case();html=v.editor(uuid4(),x,context=dict(nomor='BDM-2026-1',referensi='<Asuransi>',perusahaan='Perusahaan Contoh',dari='Admin A'))
         body=html.split('</form>')[0]
