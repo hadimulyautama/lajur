@@ -32,7 +32,7 @@ def verify(connection, sources):
             raise ValueError('Role tidak sesuai.')
         if name=='lajur_pilot_owner':
             if login: raise ValueError('Role tidak sesuai.')
-        elif not login or inherit:
+        elif inherit or(name=='lajur_pilot_identity'and not login):
             raise ValueError('Role tidak sesuai.')
     if connection.execute("""SELECT count(*) FROM pg_catalog.pg_auth_members m
         JOIN pg_catalog.pg_roles r ON r.oid=m.member WHERE r.rolname=ANY(%s)""",(list(ROLES),)).fetchone()!=(0,):
@@ -42,7 +42,7 @@ def verify(connection, sources):
         WHERE n.nspname='lajur'""").fetchone()!=(True,):
         raise ValueError('Pemilik skema tidak sesuai.')
     if connection.execute("""SELECT count(*)=2,count(DISTINCT p.perusahaan_id)=2,
-        bool_and(r.oid=p.role_oid AND m.aktif AND m.peran='admin' AND u.aktif AND c.aktif)
+        bool_and(r.oid=p.role_oid)
         FROM lajur.prinsipal p
         JOIN pg_catalog.pg_roles r ON r.rolname=p.role_name
         JOIN lajur.keanggotaan m ON (m.pengguna_id,m.perusahaan_id)=(p.pengguna_id,p.perusahaan_id)
@@ -66,7 +66,41 @@ def verify(connection, sources):
         FROM pg_catalog.pg_class c JOIN pg_catalog.pg_namespace n ON n.oid=c.relnamespace
         WHERE n.nspname='lajur' AND c.relname IN ('draf','rekening','jurnal','baris_jurnal')""").fetchone()!=(True,True):
         raise ValueError('Pemisahan perusahaan tidak sesuai.')
+    verify_company_bridge(connection)
     return True
+
+
+
+def verify_company_bridge(connection):
+    """Installation integrity is independent of employee business status.
+
+    Read-only bridge accepts intact40 and41. It never provisions or enables a
+    principal, and a transport failure must not restart the whole database.
+    """
+    footprint=connection.execute("""SELECT to_regclass('lajur.eksekutor_perusahaan41')IS NOT NULL,
+        EXISTS(SELECT FROM pg_attribute WHERE attrelid=to_regclass('lajur.pengguna')AND attname='jenis_subjek'AND NOT attisdropped)""").fetchone()
+    if footprint==(False,False):return
+    if footprint!=(True,True):raise ValueError('Instalasi otomasi belum utuh.')
+    group=connection.execute("""SELECT oid,rolcanlogin,rolsuper,rolcreatedb,rolcreaterole,rolbypassrls,rolreplication
+        FROM pg_roles WHERE rolname='lajur_automation_executor'""").fetchone()
+    if not group or any(group[1:]):raise ValueError('Grup otomasi tidak sah.')
+    if connection.execute('SELECT EXISTS(SELECT FROM pg_auth_members WHERE member=%s)',(group[0],)).fetchone()!=(False,):
+        raise ValueError('Grup otomasi tidak sah.')
+    bad=connection.execute("""SELECT EXISTS(SELECT FROM lajur.eksekutor_perusahaan41 p
+        LEFT JOIN pg_roles r ON(r.oid,r.rolname)=(p.role_oid,p.role_name)
+        LEFT JOIN lajur.pengguna u ON u.id=p.pengguna_id
+        WHERE r.oid IS NULL OR u.id IS NULL OR u.jenis_subjek<>'sistem'OR u.aktif OR NOT r.rolinherit
+        OR r.rolsuper OR r.rolcreatedb OR r.rolcreaterole OR r.rolbypassrls OR r.rolreplication
+        OR EXISTS(SELECT FROM lajur.keanggotaan WHERE pengguna_id=p.pengguna_id)
+        OR EXISTS(SELECT FROM lajur.prinsipal WHERE role_oid=p.role_oid OR role_name=p.role_name)
+        OR EXISTS(SELECT FROM pg_auth_members m WHERE m.member=r.oid AND(m.roleid<>%s OR m.admin_option OR m.set_option OR NOT m.inherit_option))
+        OR NOT EXISTS(SELECT FROM pg_auth_members m WHERE m.member=r.oid AND m.roleid=%s)
+        OR has_schema_privilege(r.oid,'lajur','CREATE')
+        OR has_function_privilege(r.oid,'lajur.posting_draf(uuid,integer,date,uuid)','EXECUTE')
+        OR has_function_privilege(r.oid,'lajur.simpan_biaya_dimuka40(uuid,integer,uuid,text,jsonb,uuid[],uuid)','EXECUTE')
+        OR EXISTS(SELECT FROM pg_class c JOIN pg_namespace n ON n.oid=c.relnamespace WHERE n.nspname='lajur'AND c.relkind IN('r','p')AND has_table_privilege(r.oid,c.oid,'INSERT,UPDATE,DELETE,TRUNCATE')))
+        OR EXISTS(SELECT FROM pg_auth_members m WHERE m.roleid=%s AND NOT EXISTS(SELECT FROM lajur.eksekutor_perusahaan41 WHERE role_oid=m.member))""",(group[0],group[0],group[0])).fetchone()
+    if bad!=(False,):raise ValueError('Binding atau hak eksekutor tidak sah.')
 
 
 def main():

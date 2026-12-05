@@ -280,7 +280,7 @@ def health():
                     JOIN lajur.pengguna u ON u.id=k.pengguna_id
                     JOIN lajur.perusahaan c ON c.id=k.perusahaan_id
                     LEFT JOIN pg_catalog.pg_roles r ON r.oid=p.role_oid AND r.rolname=p.role_name
-                    WHERE k.aktif AND k.peran='admin' AND u.aktif AND c.aktif""").fetchone()
+                    WHERE coalesce(to_jsonb(u)->>'jenis_subjek','manusia')='manusia'""").fetchone()
                 if not grants or grants[0] < 1 or grants[1:] != (True, True):
                     raise ValueError
         except Exception:

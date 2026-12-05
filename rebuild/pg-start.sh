@@ -40,6 +40,7 @@ hostnossl all all ::/0 reject
 hostssl postgres lajur_pilot_identity ::/0 scram-sha-256
 hostssl postgres lajur_pilot_a ::/0 scram-sha-256
 hostssl postgres lajur_pilot_b ::/0 scram-sha-256
+hostssl postgres +lajur_automation_executor ::/0 scram-sha-256
 host all all ::/0 reject
 HBA
     echo 'STAGE tls_verified' >&2

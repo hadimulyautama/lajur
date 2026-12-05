@@ -24,8 +24,9 @@ def options(conn,active,values):
     return result
 def hold(conn,row,state):
     if row['aksi']=='hapus':return 'Pencatatan ini sudah dihapus; jurnal asal dan jejak pembalik tetap tercatat.'
-    if state['jumlah_berhasil']or state.get('penugasan')or state.get('pernah_dialihkan'):
-        if not correction.configured():return 'Pengakuan sudah dimulai. Ubah/Hapus finansial belum tersedia; jurnal dan sisa aset tetap tercatat.'
+    started=state['jumlah_berhasil']or state.get('penugasan')or state.get('pernah_dialihkan')
+    if started and not correction.configured():return 'Pengakuan sudah dimulai. Ubah/Hapus finansial belum tersedia; jurnal dan sisa aset tetap tercatat.'
+    if not state.get('pelaksana')and started:
         who=conn.execute("SELECT pengguna_id,session_user::name,(SELECT oid FROM pg_roles WHERE rolname=session_user)FROM lajur.konteks()").fetchone()
         effective=state.get('penanggung_jawab')
         expected=(UUID(effective['pengguna']),effective['prinsipal'],int(effective['oid']))if effective else(row['pengguna_id'],row['prinsipal'],row['prinsipal_oid'])
@@ -152,7 +153,7 @@ def detail(request:Request,root:UUID):
         with web._principal(active,read_snapshot=True)as c:
             available(c);row=domain.source(c,root)
             if not row:return '<section class="panel"><p>Dokumen tidak tersedia di perusahaan ini.</p></section>'
-            state=domain.status(c,root);reason=hold(c,row,state);events=domain.executions(c,root);versions=domain.history(c,root);owner_info=ownership.info(c,active[1],row,state)
+            state=domain.status(c,root);reason=hold(c,row,state);events=domain.executions(c,root);versions=domain.history(c,root);owner_info=ownership.info(c,active[1],row,state,events=events,versions=versions)
         return view.detail(row,state,events,versions,runner_enabled=runner.enabled(),hold=reason,ownership=owner_info)
     return web._stream_page('Detail Biaya Dibayar di Muka',active,request,load,SCAFFOLD)
 def open_form(request,root,kind):
@@ -162,7 +163,9 @@ def open_form(request,root,kind):
             available(c);row=domain.source(c,root)
             if not row:return '<section class="panel"><p>Dokumen tidak tersedia di perusahaan ini.</p></section>'
             state=domain.status(c,root);reason=hold(c,row,state)
-            if reason:return view.detail(row,state,domain.executions(c,root),domain.history(c,root),runner_enabled=runner.enabled(),hold=reason,ownership=ownership.info(c,active[1],row,state))
+            if reason:
+                events=domain.executions(c,root);versions=domain.history(c,root)
+                return view.detail(row,state,events,versions,runner_enabled=runner.enabled(),hold=reason,ownership=ownership.info(c,active[1],row,state,events=events,versions=versions))
             values=initial(active,request);values.update(domain.values_from(row));found=options(c,active,values)
         return view.editor(root,values,found,kind=kind,before=row,state=state)
     return web._stream_page(('Ubah'if kind=='ubah'else 'Hapus')+' Biaya Dibayar di Muka',active,request,load,SCAFFOLD)

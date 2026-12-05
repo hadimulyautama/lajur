@@ -75,7 +75,8 @@ def context(company,row,state):
         name=c.execute('SELECT u.email FROM lajur.pengguna u JOIN lajur.keanggotaan m ON m.pengguna_id=u.id WHERE m.perusahaan_id=%s AND u.id=%s',(company,actor)).fetchone()
     return dict(nomor=row['nomor'],referensi=row['referensi'],perusahaan=company_name[0]if company_name else 'Perusahaan ini',dari=name[0]if name else 'Pengguna terdahulu')
 
-def info(conn,company,row,state):
+def info(conn,company,row,state,*,events=(),versions=()):
+    if state.get('pelaksana')=='sistem':return company_info(conn,company,row,state,events=events,versions=versions)
     if not gate.installed(conn):return None
     owner=state['penanggung_jawab'];actor=UUID(owner['pengguna'])
     columns='id,dari_pengguna,ke_pengguna,pengguna_id,alasan,waktu'
@@ -120,3 +121,20 @@ def preview(conn,active,root,values,secret):
 
 def store(conn,root,values):
     return conn.execute('SELECT lajur.alih_penanggung_biaya_dimuka40(%s,%s,%s,%s,%s,%s,%s,%s,%s)',intent(root,values)).fetchone()[0]
+
+
+def company_info(conn,company,row,state,*,events=(),versions=()):
+    first=conn.execute('SELECT pengguna_id FROM lajur.biaya_dimuka WHERE akar_id=%s ORDER BY versi LIMIT 1',(row['akar_id'],)).fetchone()
+    actors={first[0],row['pengguna_id'],*[e['pengguna_id']for e in events if e.get('pengguna_id')],*[v['pengguna_id']for v in versions]}
+    # Only historical actors referenced by this scoped document are requested.
+    with db.identitas()as c:
+        c.execute('SET TRANSACTION READ ONLY')
+        title=c.execute('SELECT nama FROM lajur.perusahaan WHERE id=%s',(company,)).fetchone()
+        names={ident:('Sistem'if kind=='sistem'else email)for ident,email,kind in c.execute('SELECT id,email,jenis_subjek FROM lajur.pengguna WHERE id=ANY(%s::uuid[])',(list(actors),))}
+    columns='id,dari_pengguna,ke_pengguna,pengguna_id,alasan,waktu'
+    events=[dict(zip(columns.split(','),v,strict=True))for v in conn.execute(history_sql('SELECT '+columns+' FROM lajur.penugasan_biaya_dimuka WHERE akar_id=%s ORDER BY waktu DESC,id DESC LIMIT 100','penanggung_page'),(row['akar_id'],list_offset(list_page('penanggung_page'))))]
+    actors={e[k]for e in events for k in('dari_pengguna','ke_pengguna','pengguna_id')}
+    old_names=labels(company,actors)
+    history=[dict(e,dari=old_names.get(e['dari_pengguna'],'Pengguna terdahulu'),ke=old_names.get(e['ke_pengguna'],'Pengguna terdahulu'),pengalih=old_names.get(e['pengguna_id'],'Pengguna terdahulu'))for e in events]
+    return dict(company_owned=True,label='Sistem',can_assign=False,events=history,company=title[0]if title else 'Perusahaan ini',
+        created_by=names.get(first[0],'Pengguna terdahulu'),changed_by=names.get(row['pengguna_id'],'Pengguna terdahulu'),actor_names={str(k):v for k,v in names.items()})

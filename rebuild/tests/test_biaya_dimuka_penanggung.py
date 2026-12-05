@@ -88,38 +88,9 @@ class OwnershipLineageHold(unittest.TestCase):
                 return SimpleNamespace(fetchone=lambda:(True,))
         with patch.object(web.correction,'configured',return_value=True),patch.object(p,'current_success',return_value=[]):self.assertEqual(web.hold(Conn(),row,state),'')
 
-class WorkerGeneration(unittest.IsolatedAsyncioTestCase):
-    def test_selected_token_required_and_null_is_not_latest(self):
-        root,key=uuid4(),uuid4();selected=dict(versi=1,ordinal=2)
-        for value in('missing','',0,False,'malformed'):
-            row=dict(selected)
-            if value!='missing':row['penugasan']=value
-            self.assertRaises(ValueError,runner.dispatch_args,root,row,key)
-        self.assertEqual(runner.dispatch_args(root,dict(selected,penugasan=None),key),(root,1,2,key,None))
-        assignment=uuid4();self.assertEqual(runner.dispatch_args(root,dict(selected,penugasan=str(assignment)),key)[-1],assignment)
-    async def test_bad_selection_never_dispatches_and_closes_connections(self):
-        opened=[];closed=[];writes=[]
-        class Cursor:
-            def __init__(self,rows):self.rows=rows
-            async def fetchone(self):return self.rows[0]if self.rows else None
-            async def fetchall(self):return self.rows
-        async def connect(role=None):
-            opened.append(role)
-            class Conn:
-                async def execute(self,q,args=()):
-                    if 'FROM lajur.prinsipal'in q:return Cursor([('lajur_pilot_b',)])
-                    if 'registri_penanggung'in q:return Cursor([(runner.owner.MIGRATION_SHA,)])
-                    if 'jatuh_tempo40'in q:return Cursor([({'akar':str(uuid4()),'versi':1,'ordinal':2},)])if not args[1]else Cursor([])
-                    if 'jalankan_pengakuan40'in q:writes.append(args)
-                    return Cursor([(None,)])
-                async def close(self):closed.append(role)
-                async def commit(self):pass
-            return Conn()
-        with patch.object(runner.owner,'async_ready',AsyncMock(return_value=True)):
-            out=await runner.tick(runner.State(),asyncio.Event(),connect=connect)
-        self.assertEqual(writes,[]);self.assertEqual(opened,closed);self.assertEqual(out['errors'],1)
-    def test_legacy_spec_retains_default_dispatch_contract(self):
-        self.assertIsNone(scheduler.Spec(None,'a','b','c','d','legacy').dispatch_args)
+# Worker ownership-generation tests are superseded by the company execution
+# acceptance in test_otomasi_perusahaan.py. Historical handoff UI/receipt tests
+# remain below for the compatible schema40 reader and preserved audit facts.
 
 class Outcomes(unittest.TestCase):
     def execute(self,ctx,*,known=None,preview=None):
