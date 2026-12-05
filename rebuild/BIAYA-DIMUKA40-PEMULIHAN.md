@@ -99,3 +99,9 @@ Kontrak API/generasi dispatch, perlindungan replay lama dan integrasi guard kore
 | UI visual/frontend/backend/SRE | Belum ditugaskan untuk 58 | Menunggu kandidat dan kebutuhan konkret; tidak dihitung aktif |
 
 Belum mengambil slot fixture atau benchmark Mac. Pembacaan metadata chat koordinasi menunjukkan idle tanpa rincian turn; itu bukan reservasi slot atau bukti seluruh host tenang. Tahap ini hanya baca sumber dan dokumen lokal. Sebelum lab/QA runtime, koordinasikan slot melalui Jimmy; tidak ada benchmark berat bersamaan, full CI, perubahan Beta/data asli, layanan lain atau integrasi Flow.
+
+### Penutupan review fixture QA
+
+QA menegaskan profil positif harus dibangun dari bootstrap kosong dan migrasi exact 39, sebelum dokumen dibuat; jangan memulihkan arsip `de53fabd…` lalu meremap principal B. Segel binding dua pengguna, tenant, membership, OID/flags, hash katalog/auth, versi dan keberadaan konfigurasi transport tanpa password. Preflight runtime nanti membuktikan TLS, konteks kedua principal dan gate sebelum transaksi.
+
+Dua profil dengan role A/B existing cukup untuk target mengambil alih sendiri, dua sesi menuju target yang sama, serta negatif lintas tenant pada profil standar terpisah. Belum membuktikan pengalih berbeda dari target setelah owner lama dicabut, atau dua target sah berbeda secara serentak. Kasus tiga pengguna adalah batas bukti fixture yang harus ditutup atau dinyatakan eksplisit; jangan memperluas grants Beta atau mengklaim tiga pengguna diuji dari dua principal. Helper QA harus membedakan role B dari tenant B.
