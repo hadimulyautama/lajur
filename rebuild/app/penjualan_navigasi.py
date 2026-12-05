@@ -3,7 +3,7 @@ from html import escape
 from .navigasi_halaman import halaman
 
 STYLE = '''<style>
-.sales-tools{margin:16px 0 24px}.sales-tools .page-sections{margin:0 0 18px}.sales-tools .page-sections-title{color:var(--muted)}.sales-tools .page-sections{border-color:var(--line)}.sales-tools .page-sections a{color:var(--link)}.sales-tools .page-sections [aria-current=page]{color:var(--ink)}
+.sales-tools{margin:16px 0 24px}.sales-type-report{display:flex;align-items:end;flex-wrap:wrap;gap:16px 24px;border-block:1px solid var(--line);padding:12px 0;margin-bottom:18px}.sales-tools .sales-type-report>.page-sections{flex:1;min-width:240px;margin:0;border:0;padding:0}.sales-reports>p{margin:0 0 8px;font-size:13px;font-weight:650;color:var(--muted)}.sales-reports a,.sales-reports [aria-current=page]{display:inline-flex;align-items:center;gap:8px;min-height:44px;color:var(--link);text-underline-offset:4px}.sales-reports [aria-current=page]{font-weight:700;color:var(--ink)}.sales-reports a:focus-visible{outline:3px solid var(--link);outline-offset:3px}.sales-tools .page-sections{margin:0 0 18px}.sales-tools .page-sections-title{color:var(--muted)}.sales-tools .page-sections{border-color:var(--line)}.sales-tools .page-sections a{color:var(--link)}.sales-tools .page-sections [aria-current=page]{color:var(--ink)}
 .sales-actions{display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:12px}.sales-actions .action{display:inline-flex;align-items:center;gap:8px}.sales-actions .sales-secondary-link{display:inline-flex;align-items:center;min-height:44px;color:var(--link);text-underline-offset:4px}.sales-note{color:var(--muted);font-size:14px;max-width:78ch}
 .sales-search{display:flex;align-items:end;gap:12px;margin:20px 0 20px;max-width:720px}.sales-search label{flex:1;min-width:0;margin:0}.sales-search input{margin-top:6px}.sales-search button,.sales-editor button.sales-secondary{background:var(--surface);color:var(--link);border:1px solid var(--line)}
 .sales-date-caption{display:block;font-size:12px;font-weight:400;color:var(--muted);margin-top:5px}.sales-status{display:inline-flex;align-items:center;min-height:28px;padding:3px 10px;border:1px solid var(--line);border-radius:999px;background:var(--soft);color:var(--ink);font-size:13px;font-weight:650;max-width:100%;overflow-wrap:anywhere}
@@ -22,8 +22,10 @@ def txt(value):
 
 def header(current, *, action=None, deleted=False):
     # Invoice types remain visible as sibling page choices in either collection.
-    links=[('jasa','/penjualan','Faktur Jasa'),('barang','/penjualan/barang','Faktur Barang'),('piutang','/penjualan/piutang','Umur Piutang')]
-    nav=halaman('Halaman Penjualan',links,current)
+    links=[('jasa','/penjualan','Faktur Jasa'),('barang','/penjualan/barang','Faktur Barang')]
+    types=halaman('Jenis Tagihan',links,current)
+    report=('<span aria-current="page">Umur Piutang</span>' if current=='piutang' else '<a href="/penjualan/piutang">Umur Piutang<span aria-hidden="true">→</span></a>')
+    nav='<div class="sales-type-report">'+types+'<nav class="sales-reports" aria-label="Laporan Penjualan"><p>Laporan</p>'+report+'</nav></div>'
     controls=''
     if action:controls='<a class="action" href="'+txt(action[0])+'">'+PLUS+txt(action[1])+'</a>'
     if deleted:controls+='<a class="sales-secondary-link" href="/penjualan/riwayat-dihapus">Riwayat faktur jasa dihapus</a>'

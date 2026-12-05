@@ -14,12 +14,22 @@ from app import produk_web,biaya_nav,jurnal_umum_tampilan,jurnal_berulang_tampil
 
 class Tree(HTMLParser):
     def __init__(self,html):
-        super().__init__();self.links=[];self.roles=[];self.currents=[];self.tags=[];self.feed(html)
+        super().__init__();self.links=[];self.roles=[];self.currents=[];self.tags=[];self.navs=[];self._nav=None;self.feed(html)
     def handle_starttag(self,tag,attrs):
         attrs=dict(attrs);self.tags.append(tag)
-        if tag=='a':self.links.append(attrs.get('href'))
+        if tag=='nav':
+            self._nav=dict(label=attrs.get('aria-label'),links=[],currents=[],text=[]);self.navs.append(self._nav)
+        if tag=='a':
+            self.links.append(attrs.get('href'))
+            if self._nav is not None:self._nav['links'].append(attrs.get('href'))
         if 'role'in attrs:self.roles.append(attrs['role'])
-        if attrs.get('aria-current')=='page':self.currents.append(tag)
+        if attrs.get('aria-current')=='page':
+            self.currents.append(tag)
+            if self._nav is not None:self._nav['currents'].append(tag)
+    def handle_data(self,data):
+        if self._nav is not None:self._nav['text'].append(data)
+    def handle_endtag(self,tag):
+        if tag=='nav':self._nav=None
 
 class NavigationContracts(unittest.TestCase):
     def test_each_inventory_section_is_a_full_page_with_current_label(self):
@@ -42,22 +52,27 @@ class NavigationContracts(unittest.TestCase):
             self.assertNotIn('/persediaan/kartu-stok',tree.links)
             if active=='tagihan':self.assertIn('/pembelian/utang',tree.links)
 
-    def test_sales_sections_keep_all_siblings_with_one_current_label(self):
-        # Latest user requirement keeps invoice siblings available even when
-        # Penjualan is also the sidebar entry. Current page remains a label.
+    def test_sales_invoice_types_and_reports_are_separate_page_navigation(self):
         destinations={'jasa':'/penjualan','barang':'/penjualan/barang','piutang':'/penjualan/piutang'}
         labels={'jasa':'Faktur Jasa','barang':'Faktur Barang','piutang':'Umur Piutang'}
         for renderer in (sales.header,penjualan_barang_tampilan.header):
             for active in destinations:
                 with self.subTest(renderer=renderer.__module__,active=active):
                     html=renderer(active);tree=Tree(html)
-                    self.assertIn('Halaman Penjualan',html)
-                    self.assertEqual(set(tree.links),{url for key,url in destinations.items()if key!=active})
-                    self.assertEqual(len(tree.links),2)
-                    self.assertNotIn(destinations[active],tree.links)
+                    self.assertEqual({n['label']for n in tree.navs},{'Jenis Tagihan','Laporan Penjualan'})
+                    types=next(n for n in tree.navs if n['label']=='Jenis Tagihan')
+                    reports=next(n for n in tree.navs if n['label']=='Laporan Penjualan')
+                    self.assertEqual(set(types['links']),{destinations[k]for k in ('jasa','barang')if k!=active})
+                    self.assertEqual(reports['links'],[]if active=='piutang'else[destinations['piutang']])
+                    self.assertEqual(types['currents'],['span']if active in('jasa','barang')else[])
+                    self.assertEqual(reports['currents'],['span']if active=='piutang'else[])
                     self.assertEqual(tree.currents,['span'])
                     self.assertIn('<span aria-current="page">'+labels[active]+'</span>',html)
-                    for label in labels.values():self.assertIn(label,html)
+                    for label in ('Faktur Jasa','Faktur Barang'):self.assertIn(label,''.join(types['text']))
+                    self.assertNotIn('Umur Piutang',''.join(types['text']))
+                    self.assertIn('Umur Piutang',''.join(reports['text']))
+                    self.assertNotIn('Faktur Jasa',''.join(reports['text']))
+                    self.assertNotIn('Faktur Barang',''.join(reports['text']))
                     self.assertNotIn('tab',tree.roles);self.assertNotIn('tablist',tree.roles)
                     self.assertNotIn('/persediaan/kartu-stok',tree.links)
 
