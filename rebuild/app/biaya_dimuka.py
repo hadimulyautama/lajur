@@ -176,7 +176,7 @@ def history(conn,root):
 
 def executions(conn,root):
     from . import biaya_dimuka_koreksi_gate as correction
-    columns='id,versi_id,ordinal,tanggal,nilai,jenis,alasan,jurnal_id,snapshot,waktu'
+    columns='id,versi_id,ordinal,tanggal,nilai,jenis,alasan,jurnal_id,snapshot,waktu,pengguna_id,prinsipal,prinsipal_oid'
     select=','.join('e.'+v for v in columns.split(','))
     if correction.installed(conn):
         select+=',r.jurnal_id AS pembalik_jurnal,r.versi_id AS versi_koreksi,coalesce(cardinality(d.basis_pengakuan),0)AS jumlah_pengganti'

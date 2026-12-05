@@ -38,3 +38,18 @@ def role_password(role):
 
 def perusahaan(role):
     return _connect(role, role_password(role))
+
+
+def system_password(role):
+    if type(role)is not str or not re.fullmatch(r'lajur_sistem_[a-z0-9_]{1,42}',role):
+        raise ValueError('Eksekutor perusahaan tidak tersedia.')
+    def unique(pairs):
+        result={}
+        for key,value in pairs:
+            if key in result:raise ValueError('Konfigurasi eksekutor berulang.')
+            result[key]=value
+        return result
+    values=json.loads(os.environ.get('LAJUR_SYSTEM_PASSWORDS_JSON',''),object_pairs_hook=unique)
+    if type(values)is not dict or len(values)>1000 or type(values.get(role))is not str or not values[role]:
+        raise ValueError('Eksekutor perusahaan belum dikonfigurasi.')
+    return values[role]

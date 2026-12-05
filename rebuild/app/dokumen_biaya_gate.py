@@ -1,4 +1,5 @@
 """Feature gate for a complete, tenant-isolated multi-item document schema."""
+from . import role_login_gate
 import os
 from . import dokumen_biaya_parsial_gate as partial
 
@@ -21,7 +22,7 @@ def enabled():
 def ready(conn):
     anchored=partial.installed(conn)
     readable=tuple(x for x in READABLE if not anchored or x not in ('item_dokumen_biaya','pembayaran_item_biaya'))
-    row = conn.execute("""
+    row = role_login_gate.catalog_row(conn, """
       WITH tabel AS (
         SELECT oid,relname,relowner,relrowsecurity,relforcerowsecurity FROM pg_class
         WHERE oid IN (SELECT to_regclass(x) FROM unnest(%s::text[]) x) AND relkind='r'
@@ -36,7 +37,7 @@ def ready(conn):
                   AND relrowsecurity AND relforcerowsecurity) FROM tabel),
              (SELECT count(*)=3 AND bool_and(proowner='lajur_pilot_owner'::regrole AND prosecdef
                AND proconfig=ARRAY['search_path=pg_catalog']) FROM writer),
-             (SELECT count(*)=3 AND bool_and(r.rolcanlogin AND NOT r.rolsuper AND NOT r.rolbypassrls
+             (SELECT count(*)=3 AND bool_and(__LOGIN_REQUIREMENT__ AND NOT r.rolsuper AND NOT r.rolbypassrls
                AND NOT r.rolcreaterole AND NOT r.rolcreatedb AND NOT r.rolinherit
                AND NOT has_schema_privilege(r.oid,'lajur','CREATE')
                AND NOT EXISTS (SELECT FROM pg_auth_members m WHERE m.member=r.oid)
@@ -49,5 +50,5 @@ def ready(conn):
                    OR has_table_privilege(r.oid,t.oid,'INSERT,UPDATE,DELETE,TRUNCATE,REFERENCES,TRIGGER,MAINTAIN')
                    OR has_any_column_privilege(r.oid,t.oid,'INSERT,UPDATE,REFERENCES,SELECT WITH GRANT OPTION')))
              FROM roles r)
-    """, (['lajur.'+x for x in TABLES],['lajur.'+x for x in WRITERS],list(readable))).fetchone()
+    """, (['lajur.'+x for x in TABLES],['lajur.'+x for x in WRITERS],list(readable)))
     return row == (True,True,True) and (not anchored or partial.ready(conn))

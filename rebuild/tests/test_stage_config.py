@@ -8,6 +8,7 @@ from pathlib import Path
 import types
 import time
 import subprocess
+import shutil
 import unittest
 
 path=Path(__file__).resolve().parents[1]/'tools'/'stage_config.py'
@@ -73,13 +74,15 @@ class StageTests(unittest.TestCase):
 
     def test_real_generated_certificate_matches_key_and_hostname(self):
         key,cert=module.generate_tls('fixture.railway.internal')
-        check=subprocess.run(['/usr/bin/openssl','x509','-noout','-checkhost','fixture.railway.internal'],
+        openssl=shutil.which('openssl')
+        self.assertIsNotNone(openssl,'OpenSSL with certificate hostname checking is required')
+        check=subprocess.run([openssl,'x509','-noout','-checkhost','fixture.railway.internal'],
                              input=cert.encode(),stdout=subprocess.PIPE,stderr=subprocess.PIPE,check=False)
         self.assertEqual(check.returncode,0)
         self.assertIn(b'does match',check.stdout)
-        pubkey=subprocess.run(['/usr/bin/openssl','pkey','-pubout'],input=key.encode(),
+        pubkey=subprocess.run([openssl,'pkey','-pubout'],input=key.encode(),
                               stdout=subprocess.PIPE,stderr=subprocess.PIPE,check=True).stdout
-        certkey=subprocess.run(['/usr/bin/openssl','x509','-pubkey','-noout'],input=cert.encode(),
+        certkey=subprocess.run([openssl,'x509','-pubkey','-noout'],input=cert.encode(),
                                stdout=subprocess.PIPE,stderr=subprocess.PIPE,check=True).stdout
         self.assertEqual(pubkey,certkey)
 

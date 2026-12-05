@@ -15,6 +15,8 @@ def session(request):
 
 def available(conn):
     parent.available(conn)
+    from . import otomasi_perusahaan_gate as company
+    if company.installed(conn):raise HTTPException(404,'Pengakuan berjalan sebagai Sistem perusahaan; pengalihan tidak diperlukan.')
     if not gate.ready(conn):raise HTTPException(503,'Pengalihan penanggung jawab belum siap. Isian tetap.')
 
 def parse(request,active,data):

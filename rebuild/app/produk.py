@@ -1,4 +1,5 @@
 """Validasi katalog produk dan kontrak akses modul Produk/Satuan."""
+from . import role_login_gate
 import os
 import re
 from decimal import Decimal
@@ -114,7 +115,7 @@ def parameters(values, *, manufacturing=False):
 def ready(conn):
     """Periksa relasi dan hak efektif lewat katalog, tanpa membaca data perusahaan."""
     tables = ['lajur.' + name for name in TABEL]
-    row = conn.execute("""
+    row = role_login_gate.catalog_row(conn, """
         WITH tables AS (
             SELECT c.oid, c.relname, c.relrowsecurity, c.relforcerowsecurity, c.relowner
             FROM pg_catalog.pg_class c
@@ -134,7 +135,7 @@ def ready(conn):
             (SELECT count(*)=2 AND bool_and(prosecdef AND proowner='lajur_pilot_owner'::regrole
                 AND proconfig IS NOT DISTINCT FROM ARRAY['search_path=pg_catalog']::text[]) FROM writers),
             (SELECT current_user='lajur_pilot_identity' AND session_user=current_user
-                AND count(*)=3 AND bool_and(rolcanlogin AND NOT rolsuper AND NOT rolcreatedb
+                AND count(*)=3 AND bool_and(__LOGIN_REQUIREMENT__ AND NOT rolsuper AND NOT rolcreatedb
                 AND NOT rolbypassrls AND NOT rolcreaterole AND NOT rolreplication AND NOT rolinherit
                 AND NOT has_schema_privilege(r.oid,'lajur','CREATE')
                 AND NOT EXISTS (SELECT FROM pg_catalog.pg_auth_members m WHERE m.member=r.oid)
@@ -148,5 +149,5 @@ def ready(conn):
                         THEN has_any_column_privilege(r.oid,t.oid,'SELECT')
                         ELSE NOT has_table_privilege(r.oid,t.oid,'SELECT') END))
              FROM roles r)
-    """, (tables, FUNGSI, SATUAN)).fetchone()
+    """, (tables, FUNGSI, SATUAN))
     return row == (True, True, True)

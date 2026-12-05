@@ -1,6 +1,6 @@
 """Bounded scheduler transport shared by recurring journals and finite prepayments."""
 import asyncio,logging,os
-from dataclasses import dataclass
+from dataclasses import dataclass,field
 from uuid import UUID,uuid4
 import psycopg
 from . import db
@@ -19,14 +19,18 @@ class Spec:
     run_query: str
     log_tag: str
     dispatch_args: object = None
+    principals_query: str | None = None
+    continue_after_progress: bool = False
+    health_query: str | None = None
 
 @dataclass
 class State:
     role_cursor:str=''
-async def connection(role=None):
+    last_health:dict=field(default_factory=dict)
+async def connection(role=None,*,system=False):
     cfg=database(dict(os.environ))
     c=await psycopg.AsyncConnection.connect(host=cfg.host,dbname=cfg.nama,user=role or cfg.pengguna,
-        password=db.role_password(role) if role else cfg.sandi,sslmode='verify-full',sslrootcert=cfg.ca,connect_timeout=3,
+        password=(db.system_password(role)if system else db.role_password(role)) if role else cfg.sandi,sslmode='verify-full',sslrootcert=cfg.ca,connect_timeout=3,
         options='-c statement_timeout=4000 -c lock_timeout=1000 -c idle_in_transaction_session_timeout=5000')
     if not c.pgconn.ssl_in_use:
         await c.close();raise ValueError('Koneksi privat tidak tersedia.')
@@ -38,7 +42,22 @@ async def tick(state,stop,spec,*,connect=connection,budget_seconds=BUDGET_SECOND
     loop=asyncio.get_running_loop();deadline=loop.time()+budget_seconds
     result=dict(selected=0,committed=0,failed=0,conflicts=0,errors=0,timed_out=False)
     if stop.is_set():return result
-    roles=[];excluded={}
+    roles=[];excluded={};companies={}
+    async def report(role,status,reason):
+        if not spec.health_query or role not in companies:return
+        previous=state.last_health.get(role)
+        now=loop.time()
+        if previous and previous[:2]==(status,reason)and now-previous[2]<30:return
+        identity=None
+        try:
+            identity=await connect()
+            await identity.execute(spec.health_query,(companies[role],spec.log_tag,status,reason))
+            await identity.commit()
+            state.last_health[role]=(status,reason,now)
+        except(psycopg.Error,ValueError):
+            LOG.warning('%s_health unavailable',spec.log_tag)
+        finally:
+            if identity is not None:await identity.close()
     try:
         async with asyncio.timeout_at(deadline):
             identity=await connect()
@@ -52,10 +71,13 @@ async def tick(state,stop,spec,*,connect=connection,budget_seconds=BUDGET_SECOND
                     WHERE m.aktif AND u.aktif AND c.aktif AND m.peran='admin'
                     AND r.rolcanlogin AND NOT r.rolsuper AND NOT r.rolbypassrls AND p.role_name>%s
                     ORDER BY p.role_name LIMIT 100"""
-                roles=[row[0] for row in await (await identity.execute(query,(state.role_cursor,))).fetchall()]
+                query=spec.principals_query or query
+                found=await(await identity.execute(query,(state.role_cursor,))).fetchall()
+                roles=[row[0]for row in found];companies={row[0]:row[1]for row in found if len(row)>1}
                 if not roles and state.role_cursor:
                     state.role_cursor=''
-                    roles=[row[0] for row in await (await identity.execute(query,('',))).fetchall()]
+                    found=await(await identity.execute(query,('',))).fetchall()
+                    roles=[row[0]for row in found];companies={row[0]:row[1]for row in found if len(row)>1}
             finally:await identity.close()
             if not roles:return result
             while result['selected']<max_events and not stop.is_set():
@@ -71,6 +93,7 @@ async def tick(state,stop,spec,*,connect=connection,budget_seconds=BUDGET_SECOND
                             raise ValueError('Reader jadwal belum siap.')
                         queue=await (await c.execute(spec.due_query,(1,excluded.get(role,[])))).fetchall()
                         await c.commit()
+                        await report(role,'siap','')
                         if not queue:continue
                         selected=queue[0][0];root=UUID(selected['akar'])
                         excluded.setdefault(role,[]).append(root)
@@ -87,22 +110,31 @@ async def tick(state,stop,spec,*,connect=connection,budget_seconds=BUDGET_SECOND
                         result['failed']+=out['jenis']=='gagal'
                     except psycopg.Error as exc:
                         if exc.sqlstate=='P0003':result['conflicts']+=1
-                        else:result['errors']+=1
-                    except ValueError:result['errors']+=1
+                        else:
+                            result['errors']+=1
+                            await report(role,'gangguan','transport')
+                    except ValueError:
+                        result['errors']+=1
+                        await report(role,'gangguan','konfigurasi')
                     finally:
                         if c is not None:await c.close()
                 if not progress or deadline-loop.time()<min_dispatch_seconds:break
     except TimeoutError:result['timed_out']=True
     return result
-async def serve(stop,spec,state=None):
+async def serve(stop,spec,state=None,*,connect=connection):
     state=state or State()
     while not stop.is_set():
+        result={}
         try:
-            result=await tick(state,stop,spec)
+            result=await tick(state,stop,spec,connect=connect)
             if result.get('not_ready') or result['errors'] or result['failed'] or result['timed_out']:
                 LOG.warning('%s_tick %s',spec.log_tag,result) # Aggregates only; no secrets or document data.
         except (psycopg.Error,ValueError):
             LOG.warning('%s_tick unavailable',spec.log_tag)
         if stop.is_set():break
-        try:await asyncio.wait_for(stop.wait(),POLL_SECONDS)
+        delay=.25 if spec.continue_after_progress and result.get('committed',0)>0 else POLL_SECONDS
+        try:await asyncio.wait_for(stop.wait(),delay)
         except TimeoutError:pass
+
+async def system_connection(role=None):
+    return await connection(role,system=True)

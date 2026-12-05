@@ -5,7 +5,7 @@ from .produk_web import text
 from .persediaan_forms import picker,json_data,cancel_control
 from .persediaan_form_client import script
 from .list_paging import size as list_size,controls,history_controls
-from .tampilan_tanggal import tanggal_tampil
+from .tampilan_tanggal import tanggal_tampil,waktu_tampil
 BASE=domain.BASE
 STYLE='''<style>
 .prepaid{min-width:0}.prepaid .intro{max-width:780px;color:var(--muted)}.prepaid fieldset{border:0;padding:0;margin:0;min-width:0}.prepaid .form-grid>div{min-width:0}.prepaid .picker-search{display:flex;gap:10px;flex-wrap:wrap;align-items:end}.prepaid .picker-search label{flex:1}.prepaid .pick-pages{display:flex;gap:10px;margin:12px 0}.prepaid small{color:var(--muted)}
@@ -67,14 +67,14 @@ def editor(root,values,options=None,*,kind='buat',before=None,state=None,error='
     label='Hapus pencatatan salah'if deleting else 'Simpan perubahan'if kind=='ubah'else 'Simpan pembayaran & jadwal';cancel=BASE if kind=='buat'else BASE+'/'+str(root)
     return STYLE+isian_tanggal.STYLE+'<div class="prepaid"><p class="intro">Catat pembayaran yang sudah dilakukan sekali, lalu akui sebagai beban bulanan. Ini tidak mengirim pembayaran bank.</p>'+('<p class="error" role="alert" tabindex="-1" autofocus>'+text(error)+'</p>'if error else '')+f'<form class="prepaid-form" method="post" action="{BASE}/{root}/{kind}" data-kind="{kind}" data-loading="{int(loading)}" data-uncertain="{int(uncertain)}" data-writable="1">'+headers+fields+'<aside class="impact" data-impact aria-live="polite">'+(forecast_html(forecast,kind)if forecast else '<h2>Dampak sebelum Simpan</h2><p>'+('Menyiapkan akun dan jadwal…'if loading else 'Isi pembayaran, akun dan jadwal untuk melihat dampak.')+'</p>')+'</aside><div class="actions"><button type="submit" class="secondary" name="aksi" value="pratinjau" formnovalidate data-preview'+(' disabled'if readonly else '')+'>Hitung dampak</button><button type="submit" data-save'+(' class="danger"'if deleting else '')+(' disabled'if readonly else '')+'>'+label+'</button>'+cancel_control(cancel,uncertain=uncertain,deleting=deleting)+'</div>'+recovery+'<script type="application/json" data-choices>'+json_data({k:v['items']for k,v in accounts.items()})+'</script></form>'+CLIENT+isian_tanggal.SCRIPT+'</div>'
 
-STATUS={'aktif':'Terjadwal','tertahan':'Tertahan','akses_dijeda':'Akses dijeda','selesai':'Selesai','dihapus':'Dihapus'}
+STATUS={'aktif':'Terjadwal','tertahan':'Tertahan','akses_dijeda':'Akses dijeda','sistem_belum_siap':'Sistem belum siap','worker_belum_dikonfirmasi':'Menunggu pemrosesan','selesai':'Selesai','dihapus':'Dihapus'}
 REASON={'periode':'Periode tanggal pengakuan terkunci atau belum tersedia.','akun':'Periksa akun aset/beban yang aktif dan sesuai.','identitas':'Identitas kejadian sudah digunakan; perlu pemeriksaan admin.'}
 
 def listing(rows,states,page,q='',*,loading=False):
     out=STYLE+'<div class="prepaid"><p class="intro">Pembayaran sekali, pengakuan beban bulanan, dan sisa aset per dokumen.</p><p><a class="action" href="'+BASE+'/baru">Tambah Biaya Dibayar di Muka</a></p><form method="get"><label>Cari nomor atau referensi<input name="q" value="'+text(q)+'" maxlength="160"></label><button>Cari</button></form><section class="panel"><div class="table-wrap"><table><thead><tr>'+''.join('<th scope="col">'+x+'</th>'for x in('Nomor / referensi','Tanggal bayar','Nilai pencatatan neto','Diakui','Sisa dokumen','Pengakuan berikut','Status'))+'</tr></thead><tbody>'
     for row in rows[:list_size()]:
         s=states[row['akar_id']];paid=0 if row['aksi']=='hapus'else row['nilai']
-        out+='<tr><td><a href="'+BASE+'/'+str(row['akar_id'])+'">'+text(row['nomor'])+'</a><br><small>'+text(row['referensi'])+'</small></td><td class="day">'+tanggal_tampil(row['tanggal'])+'</td><td class="money">'+money(paid)+'</td><td class="money">'+money(s['diakui'])+'</td><td class="money">'+money(s['sisa'])+'</td><td class="day">'+(tanggal_tampil(s['berikutnya'])if s['berikutnya']else 'Tidak ada')+'</td><td><span class="flag">'+STATUS.get(s['status'],'Belum diketahui')+'</span></td></tr>'
+        out+='<tr><td><a href="'+BASE+'/'+str(row['akar_id'])+'">'+text(row['nomor'])+'</a><br><small>'+text(row['referensi'])+'</small></td><td class="day">'+tanggal_tampil(row['tanggal'])+'</td><td class="money">'+money(paid)+'</td><td class="money">'+money(s['diakui'])+'</td><td class="money">'+money(s['sisa'])+'</td><td class="day">'+(tanggal_tampil(s['berikutnya'])+('<br><small>Belum diproses sejak tanggal ini</small>'if s.get('pelaksana')=='sistem'and domain.parse(str(s['berikutnya']))<domain.today()else '')if s['berikutnya']else 'Tidak ada')+'</td><td><span class="flag">'+text(status_text(s))+'</span></td></tr>'
     if not rows:out+='<tr><td colspan="7">'+('Memuat…'if loading else 'Tidak ada hasil untuk filter ini.'if q else 'Belum ada biaya dibayar di muka. Tambahkan pembayaran pertama untuk membuat jadwal.')+'</td></tr>'
     return out+'</tbody></table></div></section>'+controls(BASE,page,len(rows)>list_size(),query={'q':q},loading=loading)+'</div>'
 
@@ -84,8 +84,18 @@ def detail(row,state,events,versions,*,runner_enabled=False,hold='',ownership=No
     if state.get('terakhir_gagal'):
         fail=state['terakhir_gagal'];out+='<p class="notice">Pengakuan tanggal '+tanggal_tampil(fail['tanggal'])+' tertahan. '+REASON.get(fail['alasan'],'Periksa penyebabnya.')+' Kejadian berikut tidak dilompati.</p>'
     if state['status']=='akses_dijeda':out+='<p class="notice">Akses penanggung jawab dijeda. Pengakuan tertunda sampai ada penanggung jawab aktif yang sah.</p>'
+    if state.get('pelaksana')=='sistem':
+        out+='<p class="notice">Pengakuan dijalankan Sistem sesuai jadwal perusahaan. Perubahan akses pembuat tidak menghentikan jadwal.</p>'
+        if state['berikutnya'] and domain.parse(str(state['berikutnya']))<domain.today():out+='<p class="notice">Belum diproses sejak '+tanggal_tampil(state['berikutnya'])+'. Periksa status dan riwayat percobaan; tanggal efektif tidak digeser.</p>'
+        if state['status']=='sistem_belum_siap':out+='<p class="notice">Eksekutor perusahaan belum siap. Jadwal tetap tersimpan tanpa memerlukan pengalihan pegawai.</p>'
+    health=state.get('kesehatan_otomasi')
+    if state.get('pelaksana')=='sistem'and state['berikutnya']:
+        if state['status']=='worker_belum_dikonfirmasi':out+='<p class="notice">Pelaksana otomatis belum terkonfirmasi baru-baru ini. Pengakuan yang sudah tercatat tetap terlihat pada riwayat; pemrosesan jadwal berikut belum terkonfirmasi.</p>'
+        if health:
+            reason={'transport':'Percobaan koneksi terakhir gagal; dicoba kembali ketika pemrosesan otomatis aktif.','konfigurasi':'Konfigurasi eksekutor belum tersedia; perlu dipulihkan pada sistem.','metadata':'Versi pelaksana belum sesuai.'}.get(health['alasan'],'Koneksi eksekutor terakhir terkonfirmasi; hasil pengakuan terlihat pada riwayat.')
+            out+='<p class="notice">'+text(reason)+' Pemeriksaan: '+text(audit_time(health['diperiksa_pada']))+'.</p>'
     out+='<div class="summary">'+''.join('<div><p>'+label+'</p><strong>'+money(value)+'</strong></div>'for label,value in [('Nilai pencatatan neto',0 if row['aksi']=='hapus'else row['nilai']),('Beban sudah diakui',state['diakui']),('Sisa aset dokumen',state['sisa'])])+'</div><section class="panel"><h2>Pembayaran dan jadwal</h2><dl>'
-    pairs=([('Penanggung jawab',ownership['label'])]if ownership else [])+[('Status',STATUS.get(state['status'],state['status'])),('Tanggal pembayaran',tanggal_tampil(row['tanggal'])),('Rekening pembayaran',row['rekening_bayar']),('Akun aset',row['akun_aset']),('Akun beban',row['akun_beban']),('Pengakuan pertama',tanggal_tampil(row['mulai'])),('Jumlah bulan',str(row['jumlah_bulan'])),('Pengakuan berikut',tanggal_tampil(state['berikutnya'])if state['berikutnya']else 'Tidak ada — '+('dihapus'if row['aksi']=='hapus'else 'selesai'))]
+    pairs=([('Perusahaan',ownership['company']),('Pelaksana pengakuan','Sistem'),('Dibuat oleh',ownership['created_by']),('Perubahan terakhir oleh',ownership['changed_by'])]if ownership and ownership.get('company_owned')else [('Penanggung jawab',ownership['label'])]if ownership else [])+[('Status',status_text(state)),('Tanggal pembayaran',tanggal_tampil(row['tanggal'])),('Rekening pembayaran',row['rekening_bayar']),('Akun aset',row['akun_aset']),('Akun beban',row['akun_beban']),('Pengakuan pertama',tanggal_tampil(row['mulai'])),('Jumlah bulan',str(row['jumlah_bulan'])),('Pengakuan berikut',tanggal_tampil(state['berikutnya'])if state['berikutnya']else 'Tidak ada — '+('dihapus'if row['aksi']=='hapus'else 'selesai'))]
     for label,value in pairs:out+='<dt>'+text(label)+'</dt><dd>'+text(value)+'</dd>'
     out+='</dl><p>Sisa ini milik dokumen ini, bukan saldo seluruh akun aset.</p>'
     if row['jurnal_bayar']:out+='<p><a href="/jurnal/'+str(row['jurnal_bayar'])+'">Jurnal pembayaran</a></p>'
@@ -95,9 +105,12 @@ def detail(row,state,events,versions,*,runner_enabled=False,hold='',ownership=No
         else:out+='<div class="actions"><a class="action" href="'+BASE+'/'+str(root)+'/ubah">Ubah</a><a href="'+BASE+'/'+str(root)+'/hapus">Hapus pencatatan salah</a></div>'
     if ownership and ownership['can_assign']:out+='<p><a class="action" href="'+BASE+'/'+str(root)+'/penanggung-jawab">Alihkan penanggung jawab</a></p>'
     out+='</section>'
-    if ownership:
+    if ownership and not ownership.get('company_owned'):
         from .biaya_dimuka_penanggung_tampilan import history as ownership_history
         out+=ownership_history(ownership)
+    elif ownership and ownership.get('events'):
+        from .biaya_dimuka_penanggung_tampilan import history as ownership_history
+        out+='<details class="panel"><summary>Riwayat administrasi terdahulu</summary><p>Pengalihan lama tetap menjadi fakta audit; tidak menentukan pelaksana pengakuan sekarang.</p>'+ownership_history(ownership)+'</details>'
     if row['aksi']!='hapus' and state['berikutnya']:
         plan=domain.plan_from(row['payload']);out+='<details class="panel"><summary>Rencana berikut — belum dibukukan</summary><div class="table-wrap"><table class="plan"><thead><tr><th>Bulan</th><th>Tanggal</th><th>Rencana beban</th><th>Sisa rencana</th></tr></thead><tbody>'
         for e in plan.preview()[state['jumlah_berhasil']:]:out+='<tr><td>'+str(e.ordinal)+'</td><td class="day">'+tanggal_tampil(e.day)+'</td><td class="money">'+money(e.minor)+'</td><td class="money">'+money(e.remaining_minor)+'</td></tr>'
@@ -107,10 +120,46 @@ def detail(row,state,events,versions,*,runner_enabled=False,hold='',ownership=No
         label=('Asal — dibalik'if e.get('pembalik_jurnal')else 'Pengganti aktif'if e['versi_id']==row['id']and e['ordinal']<=e.get('jumlah_pengganti',0) else 'Berhasil')if e['jenis']=='berhasil'else ('Percobaan versi terdahulu'if e['versi_id']!=row['id']else 'Tertahan')+' — '+REASON.get(e['alasan'],e['alasan'])
         links='<a href="/jurnal/'+str(e['jurnal_id'])+'">'+('Jurnal pengganti'if label=='Pengganti aktif'else 'Jurnal asal'if e.get('pembalik_jurnal')else 'Lihat jurnal')+'</a>'if e['jurnal_id']else 'Tidak ada jurnal'
         if e.get('pembalik_jurnal'):links+=' · <a href="/jurnal/'+str(e['pembalik_jurnal'])+'">Pembalik</a>'
-        out+='<tr><td>'+str(e['ordinal'])+'</td><td class="day">'+tanggal_tampil(e['tanggal'])+'</td><td class="money">'+money(e['nilai'])+'</td><td>'+text(label)+'</td><td>'+links+'</td></tr>'
+        out+='<tr><td>'+str(e['ordinal'])+'</td><td class="day">'+tanggal_tampil(e['tanggal'])+'</td><td class="money">'+money(e['nilai'])+'</td><td>'+text(label)+execution_audit(e,(ownership or{}).get('actor_names',{}).get(str(e.get('pengguna_id'))))+'</td><td>'+links+'</td></tr>'
     if not events:out+='<tr><td colspan="5">Belum ada pengakuan atau percobaan.</td></tr>'
-    out+='</tbody></table></div>'+history_controls(events,'pengakuan_page','Pengakuan')+'</section><section class="panel"><h2>Riwayat versi</h2><div class="table-wrap"><table><thead><tr><th>Versi</th><th>Tindakan</th><th>Nilai</th><th>Jurnal</th></tr></thead><tbody>'
+    out+='</tbody></table></div>'+history_controls(events,'pengakuan_page','Pengakuan')+'</section><section class="panel"><h2>Riwayat versi</h2><div class="table-wrap"><table><thead><tr><th>Versi</th><th>Tindakan</th><th>Pelaku</th><th>Waktu</th><th>Nilai</th><th>Jurnal</th></tr></thead><tbody>'
     for v in versions[:list_size()]:
         links=' · '.join('<a href="/jurnal/'+str(v[k])+'">'+label+'</a>'for k,label in [('jurnal_bayar','Pembayaran'),('pembalik_id','Pembalik')]if v[k])
-        out+='<tr><td>'+str(v['versi'])+'</td><td>'+text(v['aksi'])+'</td><td class="money">'+money(v['nilai'])+'</td><td>'+links+'</td></tr>'
+        out+='<tr><td>'+str(v['versi'])+'</td><td>'+text(v['aksi'])+'</td><td>'+text((ownership or{}).get('actor_names',{}).get(str(v.get('pengguna_id')),'Pengguna terdahulu'))+'</td><td>'+text(audit_time(v.get('waktu')))+'</td><td class="money">'+money(v['nilai'])+'</td><td>'+links+'</td></tr>'
     return out+'</tbody></table></div>'+history_controls(versions,'versi_page','Versi')+'</section></div>'
+
+
+def execution_audit(event,actor=None):
+    snap=event.get('snapshot')or{}
+    origin=snap.get('asal_pelaksanaan')
+    if origin not in('otomatis','koreksi'):return '<p><small>Pelaksana historis: '+text(actor or 'identitas asli pada jurnal')+' · '+text(audit_time(event.get('waktu')))+'</small></p>'
+    who='Sistem'if origin=='otomatis'else actor or 'Pengguna yang melakukan koreksi'
+    facts=[('Pelaksana',who),('Dasar','Jadwal perusahaan'if origin=='otomatis'else 'Koreksi dokumen'),('Sumber',snap.get('nomor','')),('Versi',snap.get('versi','')),('Bulan',event['ordinal']),('Perhitungan',money(snap.get('total',0))+' / '+str(snap.get('jumlah_bulan',''))+' bulan; sisa pembulatan pada bulan terakhir'),('Waktu pencatatan',audit_time(event.get('waktu'))),('Identitas kejadian',str(event['id']))]
+    return '<details><summary>Dasar pengakuan</summary><dl>'+''.join('<dt>'+text(k)+'</dt><dd>'+text(v)+'</dd>'for k,v in facts)+'</dl></details>'
+
+
+def audit_time(value):
+    from datetime import datetime
+    if isinstance(value,str):
+        try:value=datetime.fromisoformat(value.replace('Z','+00:00'))
+        except ValueError:pass
+    return waktu_tampil(value)
+
+
+def status_text(state):
+    fail=state.get('terakhir_gagal')
+    if fail and state['status']not in('dihapus','selesai'):
+        deadline=retry_deadline(state)
+        if deadline:return 'Menunggu coba ulang sampai '+audit_time(deadline)+' — '+REASON.get(fail['alasan'],'Periksa penyebabnya pada riwayat.')
+        return 'Menunggu pemrosesan — '+REASON.get(fail['alasan'],'Periksa penyebabnya pada riwayat.')
+    return STATUS.get(state['status'],'Belum diketahui')
+
+
+def retry_deadline(state):
+    from datetime import datetime,timezone
+    value=state.get('coba_lagi_setelah')
+    if isinstance(value,str):
+        try:value=datetime.fromisoformat(value.replace('Z','+00:00'))
+        except ValueError:return None
+    if not isinstance(value,datetime)or not value.tzinfo:return None
+    return value if value>datetime.now(timezone.utc)else None

@@ -35,7 +35,7 @@ BEGIN
            SELECT * FROM ((TABLE expected EXCEPT SELECT versi,sha256 FROM lajur.migrasi)
            UNION ALL (SELECT versi,sha256 FROM lajur.migrasi EXCEPT TABLE expected)) mismatch)
        OR (SELECT count(*) FROM pg_roles WHERE rolname IN ('lajur_pilot_a','lajur_pilot_b')
-           AND rolcanlogin AND NOT rolsuper AND NOT rolbypassrls AND NOT rolcreaterole
+           AND NOT rolsuper AND NOT rolbypassrls AND NOT rolcreaterole
            AND NOT rolcreatedb AND NOT rolreplication AND NOT rolinherit)<>2)
     THEN RAISE EXCEPTION 'Target atau migrasi inti tidak sesuai'; END IF;
 END $check$;

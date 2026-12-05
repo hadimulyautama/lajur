@@ -181,7 +181,7 @@ def _session(request):
     token = request.cookies.get('lajur_session', '')
     if not re.fullmatch(r'[A-Za-z0-9_-]{40,100}', token): raise HTTPException(401, 'Silakan masuk.')
     with db.identitas() as connection:
-        row = connection.execute('SELECT s.pengguna_id,s.perusahaan_id,s.csrf_hash FROM lajur.sesi s JOIN lajur.pengguna u ON u.id=s.pengguna_id WHERE s.id_hash=%s AND s.berakhir_pada>now() AND u.aktif', (_hash(token),)).fetchone()
+        row = connection.execute("SELECT s.pengguna_id,s.perusahaan_id,s.csrf_hash FROM lajur.sesi s JOIN lajur.pengguna u ON u.id=s.pengguna_id WHERE s.id_hash=%s AND s.berakhir_pada>now() AND u.aktif AND coalesce(to_jsonb(u)->>'jenis_subjek','manusia')='manusia'", (_hash(token),)).fetchone()
     if row is None: raise HTTPException(401, 'Silakan masuk.')
     return row
 
@@ -306,7 +306,7 @@ def login(request: Request, email: str, password: str, csrf: str):
         existing = connection.execute('SELECT jumlah FROM lajur.percobaan_login WHERE email_hash=%s', (email_hash,)).fetchone()
         if existing is not None or count < 10000:
             attempts = connection.execute('INSERT INTO lajur.percobaan_login(email_hash,jumlah,sejak) VALUES (%s,1,now()) ON CONFLICT(email_hash) DO UPDATE SET jumlah=lajur.percobaan_login.jumlah+1 RETURNING jumlah', (email_hash,)).fetchone()[0]
-            row = connection.execute('SELECT id,sandi_hash FROM lajur.pengguna WHERE lower(email)=lower(%s) AND aktif', (normalized,)).fetchone()
+            row = connection.execute("SELECT u.id,u.sandi_hash FROM lajur.pengguna u WHERE lower(u.email)=lower(%s) AND u.aktif AND coalesce(to_jsonb(u)->>'jenis_subjek','manusia')='manusia'", (normalized,)).fetchone()
             accepted = attempts <= 5 and sandi.cocok(password, row[1] if row else _DUMMY) and row is not None
             if accepted:
                 token, csrf_token = secrets.token_urlsafe(32), secrets.token_urlsafe(32)

@@ -15,9 +15,14 @@ def checks():
  values=[(q,p,BASE38_AFTER if q==base.CATALOG else PRIOR39_AFTER if q==prior.CATALOG else v)for q,p,v in prior.checks()]
  return values+[(FOOTPRINT,None,True),(CATALOG,None,EXPECTED),(REGISTRY,None,MIGRATION_SHA)]
 def ready(conn):
+ from . import otomasi_perusahaan_gate as successor
+ if successor.installed(conn):return successor.ready(conn)
  if any(v=='0'*64 for v in(EXPECTED,BASE38_AFTER,PRIOR39_AFTER,MIGRATION_SHA))or not installed(conn):return False
  return all(conn.execute(q,p).fetchone()==(v,)for q,p,v in checks())
 async def async_ready(conn):
+ from . import otomasi_perusahaan_gate as successor
+ c=await conn.execute(successor.FOOTPRINT)
+ if await c.fetchone()==(True,):return await successor.async_ready(conn)
  if any(v=='0'*64 for v in(EXPECTED,BASE38_AFTER,PRIOR39_AFTER,MIGRATION_SHA)):return False
  c=await conn.execute(FOOTPRINT)
  if await c.fetchone()!=(True,):return False
