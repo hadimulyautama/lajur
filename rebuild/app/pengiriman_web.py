@@ -31,6 +31,14 @@ def problem(exc):
     if isinstance(exc,psycopg.errors.CheckViolation):return 422,'Bukti Pengiriman tidak sesuai. Tidak ada perubahan disimpan.'
     return orders.problem(exc)
 
+def preview_can_clear_error(exc):
+    # A valid preview cannot resolve a reused request key, uncertain COMMIT,
+    # permission failure or invariant breach. Only recoverable input errors.
+    if isinstance(exc,(domain.Invalid,psycopg.errors.InvalidParameterValue)):return True
+    return isinstance(exc,psycopg.errors.TooManyRows)and exc.diag.message_primary in(
+        'Jumlah melebihi sisa pesanan yang belum diserahkan',
+        'Pesanan, pemenuhan, stok atau dampak berubah; isian tetap, hitung kembali')
+
 def path(ident):return BASE+'/'+str(ident)
 def get_record(conn,ident):
     record=reads.source(conn,ident)
@@ -93,7 +101,7 @@ def preview(request:Request,ident:UUID,data=Depends(browser_form)):
 
 @router.post(BASE+'/{ident}/simpan')
 def save(request:Request,ident:UUID,data=Depends(browser_form)):
-    values=parsed(data);values['id']=ident;active=authorize(request,values);uncertain=False;opts={};snap=None;error_field=''
+    values=parsed(data);values['id']=ident;active=authorize(request,values);uncertain=False;opts={};snap=None;error_field='';clearable=False
     try:
         if values['aksi']=='hitung':
             result=preview_values(active,ident,values);values['fingerprint']=result['fingerprint'];snap=result['snapshot']
@@ -105,14 +113,14 @@ def save(request:Request,ident:UUID,data=Depends(browser_form)):
         if exc.status_code!=503:raise
         code,error=503,str(exc.detail)
     except(domain.Invalid,psycopg.Error)as exc:
-        code,error=problem(exc);error_field=getattr(exc,'field','');uncertain=code==503 and values['aksi']=='simpan'
+        code,error=problem(exc);error_field=getattr(exc,'field','');uncertain=code==503 and values['aksi']=='simpan';clearable=preview_can_clear_error(exc)
     source=dict(id=values['pesanan'],nomor='Pemesanan',revisi=values['order_revisi'],snapshot={})
     if not uncertain:
         try:
             with web._principal(active,read_snapshot=True)as conn:
                 available(conn);source=orders.get_record(conn,UUID(values['pesanan']));reads.decorate_order(conn,source);opts=reads.options(conn,source,values)
         except(psycopg.Error,HTTPException,domain.Invalid):pass
-    return response_page('Periksa Pengiriman',view.header()+view.editor(source,ident,values,opts,error=error,error_field=error_field,snap=snap,uncertain=uncertain),active,code,request=request)
+    return response_page('Periksa Pengiriman',view.header()+view.editor(source,ident,values,opts,error=error,error_field=error_field,snap=snap,uncertain=uncertain,error_preview_clearable=clearable and not uncertain),active,code,request=request)
 
 @router.get(BASE+'/baru')
 def new(request:Request,pesanan:UUID):

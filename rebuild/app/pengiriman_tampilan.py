@@ -111,7 +111,7 @@ def impact(snap=None,*,editing=False,posted=False,deleting=False):
     body+='<p class="delivery-billing-note">DP tetap terpisah dan tidak dipotong otomatis. Piutang belum ditagih di atas bukan saldo faktur setelah pembayaran. Faktur yang berasal dari penyerahan ini harus memakai sumber pengiriman agar stok, HPP, dan pendapatan tidak tercatat dua kali.</p>'
     return body
 
-def editor(order,shipmentid,values,options,*,error='',error_field='',snap=None,loading=False,uncertain=False):
+def editor(order,shipmentid,values,options,*,error='',error_field='',snap=None,loading=False,uncertain=False,error_preview_clearable=False):
     error_field=error_name(error_field)
     revision=int(values.get('revisi')or 0);raw=values.get('raw')or{};cancel=_path(shipmentid)if revision else'/penjualan/pemesanan/'+str(order['id']);title='Ubah Pengiriman'if revision else'Tambah Pengiriman'
     if loading:
@@ -136,7 +136,7 @@ def editor(order,shipmentid,values,options,*,error='',error_field='',snap=None,l
         handover=hidden('serah_terima',raw.get('serah_terima',''))+'<p class="delivery-warning">Serah terima asal sudah terkonfirmasi. Tanggal, pesanan, barang dan gudang tidak berubah melalui koreksi ini. Periode asal harus tetap terbuka. Jumlah pesanan di atas menunjukkan keadaan sekarang; pratinjau koreksi menghitung ulang setelah pembalikan dokumen asal.</p>'
     else:
         handover='<label class="delivery-check"><input type="checkbox" name="serah_terima" value="ya" required'+(' checked'if raw.get('serah_terima')=='ya'else'')+'><span>'+HANDOVER+'</span></label>'
-    alert='<div class="quote-alert" role="alert" tabindex="-1" id="delivery-error" data-delivery-error-field="'+text(error_field)+'">'+text(error)+'</div><script>document.getElementById("delivery-error").focus()</script>'if error else''
+    alert='<div class="quote-alert" role="alert" tabindex="-1" id="delivery-error" data-delivery-error-field="'+text(error_field)+'" data-delivery-error-clearable="'+('1'if error_preview_clearable else'0')+'">'+text(error)+'</div><script>document.getElementById("delivery-error").focus()</script>'if error else''
     recovery=''
     if uncertain:recovery='<div class="quote-submitted" role="status"><h3>Periksa hasil penyimpanan</h3><p>Hasil belum pasti. Isian dan identitas permintaan tetap dipertahankan. Periksa hasil sebelum mencoba kembali.</p><a href="'+BASE+'/status/'+text(values.get('permintaan',''))+'?pesanan='+text(values.get('pesanan',''))+'" target="_blank" rel="noopener">Periksa hasil (tab baru)</a></div>'
     form='<form method="post" action="'+_path(shipmentid)+'/simpan" data-delivery-editor data-loading="0" data-revision="'+str(revision)+'" data-uncertain="'+('1'if uncertain else'0')+'" data-company="'+text(values.get('company',''))+'">'+transport+recovery+'<fieldset'+(' disabled'if uncertain else'')+'><div class="quote-fields">'+fields+'</div><p id="delivery-date-help" class="quote-note">Tanggal DD-MM-YYYY. Jatuh tempo wajib diisi dan tidak boleh mendahului penyerahan. Jumlah maksimal enam desimal, memakai titik tanpa pemisah ribuan.</p>'+handover+'<section class="quote-impact" data-delivery-impact aria-live="polite">'+impact(snap,editing=bool(revision))+'</section><div class="quote-actions"><button type="submit" data-delivery-save>Simpan Pengiriman</button><a href="'+text(cancel)+'" data-delivery-cancel>Batal</a><span data-delivery-state role="status"></span></div></fieldset></form>'
