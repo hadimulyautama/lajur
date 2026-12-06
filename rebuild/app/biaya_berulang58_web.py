@@ -18,6 +18,7 @@ from .dokumen_biaya_form import MAX_BODY
 from .list_paging import size,controls
 from .tampilan_tanggal import tanggal_tampil
 from .kas_bank import rupiah
+from .biaya_request_family import guard_recurring,RequestFamilyConflict,RequestFamilyUnavailable
 router=APIRouter();BASE=form.BASE
 
 def active(request):
@@ -197,15 +198,20 @@ def save_form(request,root,values,context):
     try:
         if action=='tambah'or form.ACTION.fullmatch(action):values,focus=rows_action(values,action)
         elif action not in('','periksa','cari','simpan_jadwal'):raise DokumenTidakValid('Tindakan tidak tersedia.')
-        if action in('periksa','simpan_jadwal'):
+        if action=='periksa':
             with web._principal(session,read_snapshot=True)as conn:
                 available(conn);state=read.state(conn,root)if revision else None
                 raw,markup=calculate(conn,values,state=state)
-            if action=='simpan_jadwal':
-                with web._principal(session)as conn:
-                    available(conn)
-                    conn.execute('SELECT lajur.simpan_biaya_berulang58(%s,%s,%s,%s,%s)',(root,revision,key,'ubah'if revision else'buat',Jsonb(raw))).fetchone()
-                return RedirectResponse(BASE+'/'+str(root),status_code=303)
+        elif action=='simpan_jadwal':
+            # Normalize shape only. The canonical writer validates unknown writes
+            # and known replays before consulting mutable master data or dates.
+            raw=form.normalize(values)
+            with web._principal(session)as conn:
+                available(conn);guard_recurring(conn,company,key)
+                conn.execute('SELECT lajur.simpan_biaya_berulang58(%s,%s,%s,%s,%s)',(root,revision,key,'ubah'if revision else'buat',Jsonb(raw))).fetchone()
+            return RedirectResponse(BASE+'/'+str(root),status_code=303)
+    except RequestFamilyConflict as error:note=str(error)+' Tidak ada perubahan disimpan.';code=409
+    except RequestFamilyUnavailable as error:note=str(error)+' Tidak ada perubahan disimpan.';code=503
     except(ValueError,DokumenTidakValid)as error:note=str(error);code=422
     except psycopg.Error as error:
         if error.sqlstate in('22023','22007','22008','22P02','23514'):note='Jadwal belum disimpan. Periksa tanggal, penerima aktif, akun beban dan nilai setiap item.';code=422
@@ -245,13 +251,17 @@ async def change_status(request:Request,root:UUID,kind:str):
 def status_save(request,root,kind,data):
     if set(data)!={'csrf','company','request_key','revisi'}:raise HTTPException(422,'Kolom tindakan tidak valid.')
     session,revision,key,company=identity(request,data)
+    if revision<1:raise HTTPException(422,'Revisi dasar jadwal tidak valid.')
     with web._principal(session,read_snapshot=True)as conn:
-        available(conn);source=read.source(conn,root)
-        if source is None:raise HTTPException(404,'Jadwal tidak tersedia.')
+        available(conn);source=read.source_version(conn,root,revision)
+        if source is None:raise HTTPException(404,'Revisi dasar jadwal tidak tersedia.')
         raw=source['payload']
     try:
         with web._principal(session)as conn:
-            available(conn);conn.execute('SELECT lajur.simpan_biaya_berulang58(%s,%s,%s,%s,%s)',(root,revision,key,kind,Jsonb(raw))).fetchone()
+            available(conn);guard_recurring(conn,company,key)
+            conn.execute('SELECT lajur.simpan_biaya_berulang58(%s,%s,%s,%s,%s)',(root,revision,key,kind,Jsonb(raw))).fetchone()
+    except RequestFamilyConflict as error:raise HTTPException(409,str(error)+' Tidak ada perubahan disimpan.')from None
+    except RequestFamilyUnavailable as error:raise HTTPException(503,str(error)+' Tidak ada perubahan disimpan.')from None
     except psycopg.Error as error:
         if error.sqlstate in('P0003','23505','40P01','40001','55P03','22023'):raise HTTPException(409,'Jadwal sudah berubah. Buka kembali detail; tidak ada perubahan sebagian.')from None
         raise

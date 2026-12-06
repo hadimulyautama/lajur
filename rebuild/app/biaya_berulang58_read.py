@@ -61,6 +61,17 @@ def source(conn,root):
     return row[0]if row else None
 
 
+def source_version(conn,root,revision):
+    """Read exactly the user's basis; a missing version never becomes latest."""
+    if type(revision)is not int or not 1<=revision<=2147483646:
+        raise ValueError('Revisi dasar jadwal tidak valid.')
+    query='''SELECT to_jsonb(j)FROM lajur.jadwal_biaya_berulang58 j
+    WHERE j.perusahaan_id=(SELECT perusahaan_id FROM lajur.konteks())
+      AND(j.akar_id,j.versi)=(%s::uuid,%s::integer)'''
+    row=conn.execute(query,(_root(root),revision)).fetchone()
+    return row[0]if row else None
+
+
 def _current_labels(conn,result):
     """One bounded master lookup; labels are current, never historical evidence."""
     schedule=deepcopy(result.get('jadwal')or{})

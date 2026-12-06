@@ -166,9 +166,10 @@ class CIPolicy(unittest.TestCase):
     def test_expense69_and58_paths_select_new_and_ordinary_expense_units(self):
         paths=('rebuild/app/biaya69_tampilan.py','rebuild/app/biaya_berulang58_runner.py',
                'rebuild/app/biaya_lunas57_startup.py','rebuild/app/dokumen_biaya_daftar.py',
+               'rebuild/app/biaya_request_family.py',
                'rebuild/migrations/0057_biaya_lunas.sql','rebuild/migrations/0058_biaya_berulang.sql',
                'rebuild/tools/biaya69_bundle.py','rebuild/tools/provision_eksekutor_perusahaan.py')
-        expected=('test_biaya69_client.py','test_biaya_berulang58_source.py',
+        expected=('test_biaya69_client.py','test_biaya_berulang58_source.py','test_biaya_request_family.py',
                   'test_biaya_berulang58_runner.py','test_biaya_berulang58_web.py',
                   'test_biaya_lunas57.py','test_provision_eksekutor_fixture.py',
                   'test_dokumen_biaya_daftar.py','test_biaya_parsial.py',

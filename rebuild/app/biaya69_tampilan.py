@@ -127,6 +127,8 @@ html[data-theme=dark] :is(.biaya-surface,.biaya-editor,.expense-review){--biaya-
 .biaya-surface .biaya-table :is(.biaya-money,.biaya-numeric){text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap}
 .biaya-surface .biaya-table .biaya-date{white-space:nowrap}
 .biaya-surface .biaya-table .biaya-number{font-weight:750;text-decoration:underline;text-underline-offset:3px}
+.biaya-surface .biaya-table td:first-child small{display:block;margin-top:4px}
+.biaya-surface .biaya-table td[data-label="Tanggal"]{white-space:nowrap}
 .biaya-surface .biaya-table .biaya-cell-note{display:block;font-size:12px;color:var(--muted,#53665b);margin-top:4px}
 .biaya-surface .biaya-section-header{align-items:center;margin:0 0 14px;gap:12px}
 .biaya-surface .biaya-section-header :is(h2,h3){margin:0}

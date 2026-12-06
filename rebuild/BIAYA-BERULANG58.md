@@ -24,6 +24,10 @@ Setiap kejadian menyimpan perusahaan, akar dan versi jadwal, ordinal, tanggal, p
 
 Nama penerima dan akun pada detail template menggunakan **master saat ini**, disertai penanda jika tidak aktif atau tidak tersedia. Nama tersebut bukan snapshot historis template. Biaya yang terbentuk memiliki snapshot transaksinya sendiri.
 
+## Kunci permintaan HTTP
+
+Simpan Biaya biasa mempertahankan kedua token Save/Post lama. Guard server mengunci parent HTTP beserta kedua alias secara berurutan dalam transaksi baru READ COMMITTED, memeriksa perusahaan sesi dan receipt lintas alur. Jadwal yang dikenal tetap masuk validator canonical untuk memeriksa aktor, payload dan revisi; tidak ada sukses buatan dari reader. Retry Jeda/Lanjut/Hapus memakai payload revisi dasar yang tidak berubah, bukan template terbaru. Tidak membaca audit privat atau menambah hak. Alias HTTP lama tidak tersimpan di SQL, sehingga perlindungan ini dibatasi pada entry point HTTP; bukan klaim jaminan alias global pada pemanggilan SQL langsung.
+
 ## Versi dan gerbang
 
 Baseline Beta adalah #68/schema0056. Kandidat menambah0057 (koreksi utang yang telah lunas) dan0058 (jadwal Biaya); sumber lama tidak diubah. Lima tabel baru memakai isolasi perusahaan/RLS FORCE dan izin terarah. Tidak ada grant tambahan ke writer kanonis untuk Sistem.

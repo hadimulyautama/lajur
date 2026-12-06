@@ -156,4 +156,35 @@ class RecurringRead58(unittest.TestCase):
         enriched=read._current_labels(self.conn,dict(jadwal=row))
         self.assertEqual(read.values_from(enriched['jadwal']),read.values_from(row))
 
+    def test_source_version_exact_basis_and_missing_never_fall_back_to_latest(self):
+        expected=dict(akar_id=ROOT,versi=7,referensi='Basis lama')
+        self.conn.execute.return_value.fetchone.return_value=(expected,)
+        self.assertIs(read.source_version(self.conn,UUID(ROOT),7),expected)
+        query,args=self.query();self.assertEqual(args,(ROOT,7))
+        self.assertIn('j.perusahaan_id=(SELECT perusahaan_id FROM lajur.konteks())',query)
+        self.assertIn('(j.akar_id,j.versi)=(%s::uuid,%s::integer)',query)
+        self.assertNotIn('ORDER BY',query);self.assertNotIn('DESC',query)
+        self.assertNotIn('MAX(',query);self.assertNotIn('LIMIT',query)
+        self.conn.execute.assert_called_once();self.conn.reset_mock()
+        self.conn.execute.return_value.fetchone.return_value=None
+        self.assertIsNone(read.source_version(self.conn,ROOT,1))
+        self.conn.execute.assert_called_once()
+
+    def test_source_version_bounds_reject_invalid_before_db(self):
+        self.conn.execute.return_value.fetchone.return_value=None
+        read.source_version(self.conn,ROOT,2147483646)
+        self.assertEqual(self.query()[1],(ROOT,2147483646));self.conn.reset_mock()
+        for revision in(0,-1,2147483647,True,False,'1',1.0,None):
+            with self.subTest(revision=revision),self.assertRaises(ValueError):
+                read.source_version(self.conn,ROOT,revision)
+        with self.assertRaises(ValueError):read.source_version(self.conn,'not-uuid',1)
+        self.conn.execute.assert_not_called()
+
+    def test_source_version_query_is_readonly_without_locks_or_identity_changes(self):
+        self.conn.execute.return_value.fetchone.return_value=None
+        read.source_version(self.conn,ROOT,1);query,args=self.query()
+        self.assertNotRegex(query.upper(),r'\b(INSERT|UPDATE|DELETE|GRANT|REVOKE|SET ROLE|TRUNCATE)\b')
+        self.assertNotIn('FOR SHARE',query);self.assertNotIn('FOR UPDATE',query)
+        self.assertEqual(query.count('%s'),len(args))
+
 if __name__=='__main__':unittest.main()

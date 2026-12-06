@@ -202,10 +202,10 @@ def _counts(state):
     success = counts.get('berhasil', state.get('ordinal_berhasil'))
     cells = [('Biaya berhasil terbentuk', success), ('Kejadian gagal unik', counts.get('gagal')),
              ('Kejadian tertunda', counts.get('tertunda'))]
-    return ('<dl class="biaya-metrics berulang-counts" aria-label="Jumlah kejadian seluruh jadwal">'
+    return ('<dl class="biaya-metrics berulang-counts" aria-label="Jumlah kejadian jadwal ini">'
             + ''.join('<div class="biaya-metric"><dt>' + label + '</dt><dd>' + _count(value)
                       + '</dd></div>' for label, value in cells)
-            + '</dl><p class="muted">Jumlah mencakup seluruh jadwal; tidak dihitung dari halaman riwayat ini.</p>')
+            + '</dl><p class="muted">Jumlah mencakup seluruh kejadian jadwal ini, termasuk riwayat pada halaman lain.</p>')
 
 
 def _items(rows):

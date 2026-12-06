@@ -23,6 +23,7 @@ from . import dokumen_biaya_duplikat as duplikat
 from . import dokumen_biaya_hapus_gate as removal
 from . import dokumen_biaya_koreksi as koreksi_dokumen, dokumen_biaya_koreksi_gate as koreksi_dokumen_gate
 from .dokumen_biaya_langsung import simpan_dan_posting
+from .biaya_request_family import RequestFamilyConflict,RequestFamilyUnavailable
 from .jurnal import JurnalTidakValid, nilai_minor
 
 router = APIRouter()
@@ -316,6 +317,10 @@ def _ubah(request, ident, values, context):
             with web._principal(session) as conn:
                 simpan_dan_posting(conn,company,ident,revision,key,values,day)
             return RedirectResponse(f'{URL}/{ident}',status_code=303)
+        except RequestFamilyConflict as error:
+            note,status=str(error)+' Tidak ada perubahan disimpan. Isian tetap tersedia.',409
+        except RequestFamilyUnavailable as error:
+            note,status=str(error)+' Tidak ada perubahan disimpan. Isian tetap tersedia.',503
         except (ValueError, psycopg.errors.InvalidTextRepresentation, psycopg.errors.InvalidParameterValue,
                 psycopg.errors.InvalidDatetimeFormat, psycopg.errors.DatetimeFieldOverflow, psycopg.errors.CheckViolation):
             note,status = 'Biaya belum disimpan. Periksa tanggal, penerima, akun, nominal, pajak dan jatuh tempo. Isian tetap tersedia.',422

@@ -164,7 +164,7 @@ def _ui(request,session,ident,key,revision,values,choices=None,*,meta=None,reaso
     if paid:payment_note+=' Pembayaran tetap pada item asal. Jumlah minimum ditampilkan pada item yang sudah dibayar.'
     summary,marker,detail=comparison.partition('<details>')
     return ('<div class="biaya-editor-region biaya-surface"><style>.biaya-editor fieldset{min-width:0}.biaya-form-fields{border:0;margin:0;padding:0}.biaya-item{border:1px solid #ccdcd3;border-radius:12px;margin:10px 0;padding:14px}.biaya-item legend{font-weight:700}.biaya-editor .biaya-fixed-field{overflow-wrap:anywhere;word-break:normal}.biaya-editor .biaya-fixed-amount{white-space:nowrap}.biaya-item-actions{display:flex;gap:8px;flex-wrap:wrap}.biaya-editor .biaya-item-actions button{background:#eef5ef;color:#22513e}.edit-measure{border-bottom:1px solid #d5e1d8;padding:6px 0}.edit-measure h3{font-size:14px}.edit-measure h4{overflow-wrap:anywhere;margin:8px 0}.edit-measure dl{margin:8px 0!important}.edit-measure dd{margin:0;white-space:nowrap;font-weight:700;font-variant-numeric:tabular-nums}.edit-notice{border-left:4px solid #527860;padding:14px 18px;background:#edf4ef;border-radius:8px}</style>'
-        +base.ui69.tabs('biaya')+'<h2>Ubah Biaya '+escape(number or '')+'</h2><p class="edit-notice">'+notice+'</p>'
+        +base.ui69.STYLES+base.ui69.tabs('biaya')+'<h2>Ubah Biaya '+escape(number or '')+'</h2><p class="edit-notice">'+notice+'</p>'
         +(_blocked(meta) if blocked and meta else '')
         +base.error_markup(error,'ubah')
         +'<p data-form-action-status role="status" aria-live="polite" hidden></p>'

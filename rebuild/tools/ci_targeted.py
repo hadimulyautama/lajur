@@ -12,12 +12,12 @@ import sys
 RULES=(
     (
         ('rebuild/app/biaya69*.py','rebuild/app/biaya_berulang58*.py','rebuild/app/biaya_lunas57*.py',
-         'rebuild/app/dokumen_biaya_daftar.py',
+         'rebuild/app/dokumen_biaya_daftar.py','rebuild/app/biaya_request_family.py',
          'rebuild/migrations/0057_biaya_lunas.sql','rebuild/migrations/0058_biaya_berulang.sql',
          'rebuild/tools/biaya69*.py','rebuild/tools/provision_eksekutor_perusahaan.py',
          'rebuild/tests/test_biaya69*.py','rebuild/tests/test_biaya_berulang58*.py',
-         'rebuild/tests/test_biaya_lunas57.py','rebuild/tests/test_provision_eksekutor_fixture.py'),
-        ('test_biaya69*.py','test_biaya_berulang58*.py','test_biaya_lunas57.py',
+         'rebuild/tests/test_biaya_lunas57.py','rebuild/tests/test_biaya_request_family.py','rebuild/tests/test_provision_eksekutor_fixture.py'),
+        ('test_biaya69*.py','test_biaya_berulang58*.py','test_biaya_lunas57.py','test_biaya_request_family.py',
          'test_provision_eksekutor_fixture.py','test_dokumen_biaya*.py',
          'test_biaya_review_stream.py','test_biaya_langsung.py','test_biaya_langsung_koreksi.py',
          'test_biaya_duplikat.py','test_biaya_campuran.py','test_biaya_parsial.py',
