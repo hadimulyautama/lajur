@@ -135,7 +135,7 @@ def main():
             need(gate.ready(c)and frozen46.expected_system_catalogue(c)==observed['system41'],'ACL rollback did not restore exact runtime/startup')
             report['checks']+=['frozen46-exact-startup-catalogue','missing-and-wrong43-44-45-registry-markers-fail-closed','public-writer-acl-tamper-fails-runtime-and-startup-rollback-recovers']
             _functional(c,actor,admin,docker,container,base,passwords,out,modules,observed,report,denied,write)
-            report.update(status='PASS_PENGIRIMAN46_SYNTHETIC_CORE_NOT_RELEASE_APPROVAL',postgres='18.7',migration_sha256=migration_sha,tables=114,pinned_runtime_ready=True,browser_tested=False)
+            report.update(status='PASS_PENGIRIMAN46_SYNTHETIC_CORE_NOT_RELEASE_APPROVAL',postgres='18.7',migration_sha256=migration_sha,tables=114,pinned_runtime_ready=True)
         except BaseException as exc:
             if not report['status'].startswith('DISCOVERY_ONLY'):report['status']='FAIL_PENGIRIMAN46_SYNTHETIC_CORE'
             report['error_type']=type(exc).__name__;report['error']=str(exc)
@@ -377,8 +377,8 @@ def _functional(c,actor,admin,docker,container,base,passwords,out,modules,observ
     mirror_key=c.execute('SELECT lajur._kunci_pengiriman46(%s,%s,%s)',(companies['lajur_pilot_a'],key,'balik')).fetchone()[0]
     number=c.execute('SELECT nomor FROM lajur.pengiriman46 WHERE id=%s',(fault_root,)).fetchone()[0]
     body=sql.SQL('''CREATE FUNCTION lajur.qa_pengiriman46_fault()RETURNS trigger LANGUAGE plpgsql SET search_path=pg_catalog AS $fault$
-    BEGIN IF NEW.keterangan={note}THEN
-      IF EXISTS(SELECT FROM lajur.jurnal WHERE perusahaan_id={tenant}AND permintaan_id={key})THEN RAISE EXCEPTION USING ERRCODE='P0001',MESSAGE='QA46_AFTER_MIRROR';
+    BEGIN IF NEW.keterangan={note} THEN
+      IF EXISTS(SELECT FROM lajur.jurnal WHERE perusahaan_id={tenant} AND permintaan_id={key})THEN RAISE EXCEPTION USING ERRCODE='P0001',MESSAGE='QA46_AFTER_MIRROR';
       ELSE RAISE EXCEPTION USING ERRCODE='P0001',MESSAGE='QA46_BEFORE_MIRROR';END IF;
     END IF;RETURN NEW;END $fault$''').format(note=sql.Literal('Penyerahan pelanggan · '+number),tenant=sql.Literal(companies['lajur_pilot_a']),key=sql.Literal(mirror_key))
     before=state()
