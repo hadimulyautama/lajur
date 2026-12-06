@@ -91,7 +91,9 @@ def verify_company_bridge(connection):
     if connection.execute('SELECT sha256 FROM lajur.migrasi_modul WHERE versi=%s',(contract.VERSION,)).fetchone()!=(contract.MIGRATION_SHA,):
         raise ValueError('Registry otomasi tidak sesuai.')
     from . import penawaran_startup43 as quote_contract
-    expected_catalogue=quote_contract.expected_system_catalogue(connection)
+    from . import pemesanan_startup44 as order_contract
+    expected_catalogue=order_contract.expected_system_catalogue(connection)
+    if expected_catalogue is None:expected_catalogue=quote_contract.expected_system_catalogue(connection)
     if connection.execute(contract.CATALOG).fetchone()!=(expected_catalogue,):
         raise ValueError('Metadata atau hak otomasi tidak sesuai.')
     group=connection.execute("""SELECT oid,rolcanlogin,rolsuper,rolcreatedb,rolcreaterole,rolbypassrls,rolreplication

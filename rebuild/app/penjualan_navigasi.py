@@ -21,15 +21,16 @@ def txt(value):
 
 
 def header(current, *, action=None, deleted=False):
-    from . import penawaran
+    from . import penawaran,pemesanan
     primary=''
     if penawaran.enabled():
         from .faktur_jasa_web import enabled as invoices_enabled
         groups=[('penawaran',penawaran.BASE,'Penawaran')]
+        if pemesanan.enabled():groups.append(('pemesanan',pemesanan.BASE,'Pemesanan'))
         if invoices_enabled():groups.append(('tagihan','/penjualan','Tagihan'))
-        primary=halaman('Penjualan',groups,'penawaran' if current=='penawaran' else 'tagihan')
-    if current=='penawaran':
-        controls='<a class="action" href="'+penawaran.BASE+'/baru">'+PLUS+'Tambah Penawaran</a>' if action else ''
+        primary=halaman('Penjualan',groups,current if current in ('penawaran','pemesanan','pengiriman') else 'tagihan')
+    if current in ('penawaran','pemesanan'):
+        controls='<a class="action" href="'+txt(action[0])+'">'+PLUS+txt(action[1])+'</a>' if action else ''
         return STYLE+'<div class="sales-tools">'+primary+('<div class="sales-actions">'+controls+'</div>' if controls else '')+'</div>'
     # Invoice types remain visible as sibling page choices in either collection.
     links=[('jasa','/penjualan','Faktur Jasa'),('barang','/penjualan/barang','Faktur Barang')]
