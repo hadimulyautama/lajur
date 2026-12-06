@@ -63,6 +63,8 @@ app.include_router(pajak_router)
 app.include_router(biaya_terutang_router)
 from .penawaran_web import router as penawaran_router
 app.include_router(penawaran_router)
+from .dp_pemesanan_web import router as dp_pemesanan_router
+app.include_router(dp_pemesanan_router)
 from .pemesanan_web import router as pemesanan_router
 app.include_router(pemesanan_router)
 from .penjualan_barang_web import router as penjualan_barang_router

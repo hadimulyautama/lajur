@@ -1,6 +1,6 @@
 """Read immutable canonical numbers. GET never allocates, updates or guesses identities."""
 from . import nomor_jurnal_gate as gate
-LABELS={'BDM':'Biaya Dibayar di Muka','ABDM':'Pengakuan Biaya Dibayar di Muka','BT':'Biaya terutang lama','BBT':'Pembayaran biaya terutang lama','BY':'Biaya','BBY':'Pembayaran Biaya',
+LABELS={'DPJ':'DP Pemesanan','BDM':'Biaya Dibayar di Muka','ABDM':'Pengakuan Biaya Dibayar di Muka','BT':'Biaya terutang lama','BBT':'Pembayaran biaya terutang lama','BY':'Biaya','BBY':'Pembayaran Biaya',
  'HBY':'Penghapusan Biaya','FJ':'Faktur Jasa','TFJ':'Penerimaan Faktur Jasa','SA':'Saldo Awal',
  'PB':'Tagihan Pembelian','BPB':'Pembayaran Pembelian','KP':'Konversi Produk','FB':'Faktur Barang',
  'JU':'Jurnal Manual','JUB':'Transaksi Berulang','LAMA':'Sumber belum teridentifikasi'}

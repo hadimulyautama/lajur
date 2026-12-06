@@ -194,7 +194,10 @@ def reconcile_requests(report):
  served=Counter(key(row)for row in report['http']);by_key={key(row):row for row in report['http']};cancelled=[];missing=[]
  origin_ids={row['transport_id']:row for row in report['http']};status_errors=[];checked_ids=set();matched_statuses=0
  need(len(origin_ids)==len(report['http']),'Fixture transport generated duplicate response identities')
- for event in report['browser_requests']:
+ # A cancelled preview can precede a completed request with the same URL.
+ # Match observed response identities first; cancellation must not consume its
+ # later completed response's only origin event. All mismatch checks stay strict.
+ for event in sorted(report['browser_requests'],key=lambda event:'status'not in event):
   ident=key(event)
   if 'status'in event:
    transport_id=event.get('transport_id');origin=origin_ids.get(transport_id)
@@ -203,8 +206,11 @@ def reconcile_requests(report):
    else:matched_statuses+=1
    checked_ids.add(transport_id)
   elif event.get('finished'):status_errors.append(dict(method=event['method'],path=event['path'],error_type='CompletedWithoutObservedResponse'))
-  if served[ident]:served[ident]-=1
-  elif event.get('failure')=='net::ERR_ABORTED'and event['method']=='POST'and event['path'].endswith('/pratinjau'):cancelled.append(dict(path=event['path'],method=event['method']))
+  allowed_cancel=not event.get('finished')and event.get('failure')=='net::ERR_ABORTED'and event['method']=='POST'and event['path'].endswith('/pratinjau')
+  if 'status'not in event and not allowed_cancel:
+   missing.append(event)
+  elif served[ident]:served[ident]-=1
+  elif allowed_cancel:cancelled.append(dict(path=event['path'],method=event['method']))
   else:missing.append(event)
  favicon=lambda row:row['method']=='GET'and row['path']=='/favicon.ico'
  extra=[by_key[ident]for ident,count in served.items()for _ in range(count)if count>0 and not favicon(by_key[ident])]
