@@ -70,7 +70,7 @@ def need(ok,message):
 def request_key(method,url):return method,hashlib.sha256(url.encode()).hexdigest()
 
 def shipping_fixture_enabled(module):
- return module=='pemesanan'and os.environ.get('GITHUB_ACTIONS')=='true'and os.environ.get('LAJUR_PENGIRIMAN_QA_FIXTURE')=='PENGIRIMAN46_CORE_ONLY'and os.environ.get('LAJUR_PENGIRIMAN_ENABLED')=='1'and not any(k.startswith('RAILWAY_')for k in os.environ)
+ return module=='pemesanan'and os.environ.get('GITHUB_ACTIONS')=='true'and os.environ.get('LAJUR_PENGIRIMAN_QA_FIXTURE')=='PENGIRIMAN46_CORE_ONLY'and not any(k.startswith('RAILWAY_')for k in os.environ)
 
 def allowed_fixture_path(path,module='penawaran',method='GET'):
  need(module in('penawaran','pemesanan'),'Fixed commercial module required')

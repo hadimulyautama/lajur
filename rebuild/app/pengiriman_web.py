@@ -20,7 +20,6 @@ def authorize(request,values):
     try:company=UUID(values['company'])
     except(ValueError,TypeError):raise HTTPException(422,'Identitas perusahaan tidak sah.')from None
     web._check_company(active,company)
-    if not gate.enabled():raise HTTPException(503,'Pencatatan Pengiriman dijeda. Riwayat tetap tersedia.')
     return active
 async def browser_form(request:Request):return await _browser_form(request,24)
 def parsed(data):
@@ -42,6 +41,7 @@ def get_record(conn,ident):
     return record
 
 def preview_values(active,ident,values,*,action=None):
+    if not gate.enabled():raise HTTPException(503,'Pencatatan Pengiriman dijeda. Isian tetap; riwayat tetap tersedia.')
     raw=domain.normalize_input(values['raw']);rev=int(values['revisi']);action=action or('buat'if rev==0 else'ubah')
     with web._principal(active)as conn:
         available(conn)
@@ -49,6 +49,7 @@ def preview_values(active,ident,values,*,action=None):
             (UUID(values['pesanan']),int(values['order_revisi']),ident,rev,action,Jsonb(raw))).fetchone()[0]
 
 def save_values(active,ident,values,*,action=None):
+    if not gate.enabled():raise HTTPException(503,'Pencatatan Pengiriman dijeda. Isian tetap; riwayat tetap tersedia.')
     raw=domain.normalize_input(values['raw']);rev=int(values['revisi']);key=UUID(values['permintaan']);action=action or('buat'if rev==0 else'ubah');fp=values['fingerprint']
     if not fp:
         with web._principal(active,read_snapshot=True)as conn:
@@ -64,11 +65,12 @@ def save_values(active,ident,values,*,action=None):
 def listing(request:Request,page:int=1,q:str='',status:str=''):
     active=session_for(request)
     if not 1<=page<=100000:raise HTTPException(422,'Halaman tidak sah.')
+    if len(q)>160 or status not in('','tercatat','dihapus'):raise HTTPException(422,'Filter Pengiriman tidak sah.')
     def load():
         with web._principal(active,read_snapshot=True)as conn:
             available(conn);records=reads.listing(conn,page,q,status)
         return view.listing(records[:size()],page,len(records)>size(),q,status)
-    return web._stream_page('Pengiriman Penjualan',active,request,load,'<section class="panel"><h2>Pengiriman</h2><p>Memuat data…</p></section>',fixed=view.header())
+    return web._stream_page('Pengiriman Penjualan',active,request,load,view.listing([],page,False,q,status,loading=True),fixed=view.header())
 
 @router.get(BASE+'/status/{key}')
 def receipt(request:Request,key:UUID,pesanan:UUID):
@@ -83,6 +85,9 @@ def receipt(request:Request,key:UUID,pesanan:UUID):
 def preview(request:Request,ident:UUID,data=Depends(browser_form)):
     values=parsed(data);active=authorize(request,values)
     try:return checked_json(request,active,preview_values(active,ident,values))
+    except HTTPException as exc:
+        if exc.status_code!=503:raise
+        return checked_json(request,active,dict(error=str(exc.detail),field=''),503)
     except(domain.Invalid,psycopg.Error)as exc:
         code,error=problem(exc);return checked_json(request,active,dict(error=error,field=getattr(exc,'field','')),code)
 
@@ -159,6 +164,9 @@ def delete(request:Request,ident:UUID,data=Depends(browser_form)):
         values.update(raw=record['snapshot']['isian'],fingerprint='')
         save_values(active,ident,values,action='hapus')
         return RedirectResponse(path(ident),status_code=303)
+    except HTTPException as exc:
+        if exc.status_code!=503:raise
+        return response_page('Hapus Pengiriman dijeda',view.header()+'<section class="panel" role="alert"><p>'+text(exc.detail)+'</p><a href="'+path(ident)+'">Kembali ke Pengiriman</a></section>',active,503,request=request)
     except(domain.Invalid,psycopg.Error,ValueError)as exc:
         code,error=problem(exc)
         recovery='<a href="'+BASE+'/status/'+text(values['permintaan'])+'?pesanan='+text(values['pesanan'])+'">Periksa hasil</a>'if code==503 else''

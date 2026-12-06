@@ -135,4 +135,12 @@ class StoredJournalIdentity(unittest.TestCase):
         self.assertLess(html.index('Ubah Pengiriman'),html.index('Tanggal penyerahan'))
         self.assertEqual(html.count('Ubah Pengiriman'),1)
 
+class ShippingListScaffold(unittest.TestCase):
+    def test_filters_and_pager_visible_while_loading_without_false_empty_state(self):
+        html=view.listing([],1,False,'PS-2026','',loading=True)
+        self.assertIn('Filter Pengiriman',html)
+        self.assertIn('data-list-paging',html)
+        self.assertIn('Memuat Pengiriman',html)
+        self.assertNotIn('Belum ada Pengiriman',html)
+
 if __name__=='__main__':unittest.main()

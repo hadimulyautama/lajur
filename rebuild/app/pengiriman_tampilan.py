@@ -190,7 +190,7 @@ def confirm_delete(order,record,csrf,company,key):
 
 def header(*,action=None):return STYLE+sales.header('pengiriman',action=action)
 
-def listing(records,page,more,query='',status=''):
+def listing(records,page,more,query='',status='',*,loading=False):
     filters='<form method="get" action="'+BASE+'" class="quote-fields" aria-label="Filter Pengiriman">'+field('q','Cari nomor, pesanan, pelanggan, atau referensi',query,'maxlength="160" type="search"')+select('status','Status',[('','Semua pengiriman aktif'),('tercatat','Tercatat'),('dihapus','Dihapus')],status)+'<div class="quote-actions"><button type="submit">Tampilkan</button></div></form>'
     rows='';cards=''
     for record in records:
@@ -198,5 +198,6 @@ def listing(records,page,more,query='',status=''):
         pairs=[('Pemesanan',source.get('nomor')or'Belum tersedia'),('Pelanggan',customer.get('nama')or'Belum tersedia'),('Tanggal',tanggal_tampil(record.get('tanggal'))),('Barang',str(item.get('sku',''))+' · '+str(item.get('nama',''))),('Jumlah diserahkan',_quantity(item.get('jumlah',record.get('jumlah')),item.get('satuan',''))),('Status',_state(record))]
         rows+='<tr><td><a href="'+link+'">'+text(record['nomor'])+'</a></td><td>'+text(source.get('nomor')or'Belum tersedia')+'</td><td>'+text(customer.get('nama')or'Belum tersedia')+'</td><td class="quote-nowrap">'+text(tanggal_tampil(record.get('tanggal')))+'</td><td>'+text(item.get('nama')or'Belum tersedia')+'</td><td class="quote-nowrap">'+text(_quantity(item.get('jumlah',record.get('jumlah')),item.get('satuan','')))+'</td><td>'+_state(record)+'</td></tr>'
         cards+='<article class="delivery-card"><h3><a href="'+link+'">'+text(record['nomor'])+'</a></h3>'+_meta(pairs)+'</article>'
-    if not rows:rows='<tr><td colspan="7">Belum ada Pengiriman yang sesuai dengan filter ini. Buat Pengiriman dari detail Pemesanan.</td></tr>';cards='<p>Belum ada Pengiriman yang sesuai dengan filter ini. Buat Pengiriman dari detail Pemesanan.</p>'
-    return STYLE+'<div class="quote-ui delivery-ui"><section class="panel">'+filters+'<p class="quote-note">Daftar ini mencatat penyerahan terkonfirmasi kepada pelanggan. Pembuatan pengiriman dimulai dari Pemesanan.</p><div class="delivery-table">'+table('Pengiriman',('Nomor','Pemesanan','Pelanggan','Tanggal','Barang','Jumlah','Status'),rows)+'</div><div class="delivery-cards">'+cards+'</div>'+controls(BASE,page,more,dict(q=query,status=status),count=len(records))+'</section></div>'
+    if loading:rows='<tr><td colspan="7">Memuat Pengiriman…</td></tr>';cards='<p>Memuat Pengiriman…</p>'
+    elif not rows:rows='<tr><td colspan="7">Belum ada Pengiriman yang sesuai dengan filter ini. Buat Pengiriman dari detail Pemesanan.</td></tr>';cards='<p>Belum ada Pengiriman yang sesuai dengan filter ini. Buat Pengiriman dari detail Pemesanan.</p>'
+    return STYLE+'<div class="quote-ui delivery-ui"><section class="panel">'+filters+'<p class="quote-note">Daftar ini mencatat penyerahan terkonfirmasi kepada pelanggan. Pembuatan pengiriman dimulai dari Pemesanan.</p><div class="delivery-table">'+table('Pengiriman',('Nomor','Pemesanan','Pelanggan','Tanggal','Barang','Jumlah','Status'),rows)+'</div><div class="delivery-cards">'+cards+'</div>'+controls(BASE,page,more,dict(q=query,status=status),count=len(records),loading=loading)+'</section></div>'

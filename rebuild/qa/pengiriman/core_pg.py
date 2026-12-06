@@ -204,6 +204,21 @@ def _functional(c,actor,admin,docker,container,base,passwords,out,modules,observ
             else:
                 opening(who,warehouses[0],product,1000,1000000000);purchase(who,warehouses[0],product)
                 opening(who,warehouses[1],product,2500 if label=='race'else 100,2800000000 if label=='race'else 100000000)
+    # Browser pairs are separate from every functional oracle. Seed them once
+    # through the same public product/opening/purchase writers before protection.
+    browser_products={};browser_warehouses={}
+    for who in('a','b'):
+        product=uuid4();browser_products[who]=product
+        with actor(who)as conn:
+            conn.execute('SELECT lajur.simpan_produk('+','.join(['%s']*16)+')',product_args(product,101))
+            conn.execute('SELECT lajur.simpan_profil_persediaan(%s,0,%s,%s,true)',(product,'1300','5100'))
+        for width in(1366,390):
+            g1,g2=uuid4(),uuid4();browser_warehouses[who,width]=dict(g1=g1,g2=g2,day=day.isoformat())
+            with actor(who)as conn:
+                for number,warehouse in enumerate((g1,g2),1):
+                    conn.execute('SELECT lajur.simpan_gudang('+','.join(['%s']*7)+')',(warehouse,0,'UI'+str(width)+'-'+str(number),'Gudang browser '+str(width)+' '+str(number),'Lokasi contoh','',True))
+            opening(who,g1,product,1000,1000000000);purchase(who,g1,product)
+            opening(who,g2,product,100,100000000)
     def order_raw(case,quantity='100',unit='karung',price='400000',**changes):
         value=dict(pelanggan=str(customers[case['who']]),tanggal=day.isoformat(),jatuh_tempo='',termin='Custom',referensi='',harga_termasuk_pajak=False,pesan='',
                    item=[dict(id=str(uuid4()),produk=str(case['product']),produk_revisi='1',deskripsi='Barang sumber',jumlah=quantity,satuan=unit,harga=price,diskon_jenis='persen',diskon='0',versi_ppn='')])
@@ -493,6 +508,31 @@ def _functional(c,actor,admin,docker,container,base,passwords,out,modules,observ
         need(journal_balance(z,'5100')==1 and journal_balance(z,'1201')==3,'Micro cost or revenue journals duplicated/dropped')
         need(c.execute('SELECT count(*)FROM lajur.baris_jurnal WHERE jurnal_id IN(SELECT jurnal_id FROM lajur.versi_pengiriman46 WHERE pesanan_id=%s)AND debit=0 AND kredit=0',(z['order'],)).fetchone()==(0,),'Zero HPP created a zero journal line')
     report['checks'].append('positive-micro-quantity-zero-cost-allowed-last-residue-0-1-0-exact-no-zero-journal-line')
+    # The browser may add its four own advances, but cannot alter any existing
+    # payment fact. Verify append-only rows and exact counter increments, rather
+    # than excluding the payment module from the invariant without proof.
+    protected_unchanged();unrelated_before=table_fingerprints(c,moving|DP_TABLES)
+    dp_immutable=('dp_pemesanan45','versi_dp_pemesanan45','reservasi_dp_pemesanan45')
+    def json_rows(table):
+        return c.execute(sql.SQL('SELECT to_jsonb(t)::text FROM lajur.{} t ORDER BY to_jsonb(t)::text').format(sql.Identifier(table))).fetchall()
+    dp_old={table:set(row[0]for row in json_rows(table))for table in dp_immutable}
+    counters_before={(tenant,year):last for tenant,year,last in c.execute('SELECT perusahaan_id,tahun,terakhir FROM lajur.nomor_dp_pemesanan45').fetchall()}
+    from qa.pengiriman.browser_pg import run as run_browser
+    browser=run_browser(base,passwords,companies,browser_products,customers,browser_warehouses,out)
+    need(browser.get('status','').startswith('PASS'),'Actual shipment browser journeys did not pass')
+    need(table_fingerprints(c,moving|DP_TABLES)==unrelated_before,'Shipment browser changed unrelated module/master data')
+    expected_added={'dp_pemesanan45':4,'versi_dp_pemesanan45':4,'reservasi_dp_pemesanan45':8}
+    for table in dp_immutable:
+        after=set(row[0]for row in json_rows(table))
+        need(dp_old[table]<=after and len(after)-len(dp_old[table])==expected_added[table],'Browser changed old DP facts or added unexpected receipt legs: '+table)
+    counters_after={(tenant,year):last for tenant,year,last in c.execute('SELECT perusahaan_id,tahun,terakhir FROM lajur.nomor_dp_pemesanan45').fetchall()}
+    need(set(counters_after)==set(counters_before)and all(counters_after[key]==value+2 for key,value in counters_before.items()),'Browser receipt counters did not increase exactly twice per company')
+    protected=table_fingerprints(c,moving);dp_before={k:v for k,v in state().items()if k in DP_TABLES}
+    report['browser']=dict(status=browser['status'],checks=len(browser['checks']),request_reconciliation=browser['request_reconciliation'],application_connections=browser['application_connections'],connections_closed=browser['connections_closed'],new_advances=4,old_advances_unchanged=True)
+    report['checks'].append('actual-browser1366-390-light-dark-entry-two-leaf-corrections-delete-cancel-reports-pause-and-old-DP-immutable')
+    sanitized_browser=json.loads((out/'BROWSER44-REPORT.json').read_text())
+    need(sanitized_browser['status']==browser['status']and sanitized_browser['source_sha']==browser['source_sha'],'Sanitized browser receipt identity differs')
+    write('BROWSER46-REPORT.json',dict(sanitized_browser,feature='pengiriman46'))
     # December handover / January billing is represented by handover events now;
     # future invoicing must consume these sources without new income/HPP/stock.
     for who in('a','b'):
@@ -524,7 +564,7 @@ def _functional(c,actor,admin,docker,container,base,passwords,out,modules,observ
       OR NOT EXISTS(SELECT FROM lajur.jurnal j WHERE(j.perusahaan_id,j.draf_id,j.diposting_oleh)=(d.perusahaan_id,d.id,d.dibuat_oleh))""").fetchone()[0]
     need(audit==0,'A fixture posting draft lacks its exact create audit or canonical journal')
     report['checks']+=['physical-and-cost-ordinal-streams-gap-free','every-shipment-inverse-replacement-cost-provenance-exact','every-posted-draft-has-one-create-audit-and-canonical-journal']
-    report.update(browser_tested=False,future_source_invoice_tested=False,dispatch_retained_control_supported=False,
+    report.update(browser_tested=True,future_source_invoice_tested=False,dispatch_retained_control_supported=False,
                   oracle=dict(source_quantity='100 karung',ratio='25kg/karung',initial_quantity_kg=2500,initial_value_minor=2800000000,
                               fifo_first_hpp_minor=1600000000,average_first_hpp_minor=1680000000,total_revenue_minor=4000000000))
     _restore(c,admin,actor,docker,container,modules,observed,report,write)

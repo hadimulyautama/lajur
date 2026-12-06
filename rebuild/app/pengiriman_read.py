@@ -20,9 +20,9 @@ def listing(conn,page,query='',status=''):
     return [_record(row)for row in conn.execute('SELECT '+FIELDS+LATEST+"""
  AND (%s='' OR (%s='dihapus' AND v.aksi='hapus') OR (%s='tercatat' AND v.aksi<>'hapus'))
  AND (%s<>'' OR v.aksi<>'hapus')
- AND (strpos(lower(r.nomor),lower(%s))>0 OR strpos(lower(v.snapshot->'pesanan'->>'nomor'),lower(%s))>0 OR strpos(lower(v.referensi),lower(%s))>0)
+ AND (strpos(lower(r.nomor),lower(%s))>0 OR strpos(lower(v.snapshot->'pesanan'->>'nomor'),lower(%s))>0 OR strpos(lower(v.referensi),lower(%s))>0 OR strpos(lower(v.snapshot->'pesanan'->'pelanggan'->>'nama'),lower(%s))>0)
  ORDER BY v.tanggal DESC,r.tahun DESC,r.urutan DESC LIMIT %s OFFSET %s""",
-        (status,status,status,status,query,query,query,size()+1,offset(page))).fetchall()]
+        (status,status,status,status,query,query,query,query,size()+1,offset(page))).fetchall()]
 
 def history(conn,ident,page=1):
     return [_record(row)for row in conn.execute('SELECT '+FIELDS+' FROM lajur.versi_pengiriman46 v JOIN lajur.pengiriman46 r ON(r.perusahaan_id,r.id)=(v.perusahaan_id,v.akar_id)WHERE v.akar_id=%s ORDER BY v.revisi DESC LIMIT %s OFFSET %s',(ident,size()+1,offset(page))).fetchall()]
