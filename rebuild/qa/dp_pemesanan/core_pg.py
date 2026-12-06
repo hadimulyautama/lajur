@@ -299,7 +299,7 @@ def _functional(c,actor,admin,docker,container,base,passwords,out,modules,observ
     dp_number=c.execute('SELECT nomor FROM lajur.dp_pemesanan45 WHERE id=%s',(root_b,)).fetchone()[0]
     before=state();fault_body=sql.SQL('''CREATE FUNCTION lajur.qa_dp45_fault()RETURNS trigger LANGUAGE plpgsql SET search_path=pg_catalog AS $fault$
     BEGIN IF NEW.keterangan={note} THEN
-      IF EXISTS(SELECT FROM lajur.jurnal WHERE perusahaan_id={tenant}AND permintaan_id={mirror})THEN
+      IF EXISTS(SELECT FROM lajur.jurnal WHERE perusahaan_id={tenant} AND permintaan_id={mirror})THEN
         RAISE EXCEPTION USING ERRCODE='P0001',MESSAGE='QA_DP45_AFTER_MIRROR';
       ELSE RAISE EXCEPTION USING ERRCODE='P0001',MESSAGE='QA_DP45_BEFORE_MIRROR';END IF;
     END IF;RETURN NEW;END $fault$''').format(note=sql.Literal('DP Pemesanan · '+dp_number),tenant=sql.Literal(companies['lajur_pilot_a']),mirror=sql.Literal(mirror_key))
