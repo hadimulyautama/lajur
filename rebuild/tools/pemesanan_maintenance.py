@@ -10,7 +10,7 @@ CODE=pathlib.Path('/var/lib/postgresql/lajur-release-order44/code')
 SCOPE={'RAILWAY_PROJECT_ID':'5518c07b-e1c9-4876-ae5c-89ac304ca476','RAILWAY_ENVIRONMENT_ID':'d88245f4-e0cc-4040-83ea-4ea6406ff50b','RAILWAY_SERVICE_ID':'83038144-9a2f-47f7-9644-7346cea62ea6','RAILWAY_VOLUME_NAME':'lajur-postgres-beta-volume','RAILWAY_VOLUME_MOUNT_PATH':'/var/lib/postgresql','PGDATA':'/var/lib/postgresql/18/docker'}
 NEW_TABLES={'nomor_pemesanan44','pemesanan44','versi_pemesanan44','item_pemesanan44'}
 MODULE=['0044_pemesanan', '985bd23bed1010a6c264f6312ee111d464a4c982dd0b0d9ae96db9226e1fd70f']
-SQL_RENDER_SHA='0000000000000000000000000000000000000000000000000000000000000000'
+SQL_RENDER_SHA='a74c150cb8f119fad810aa1e6afd44861b797d8519796aa132837904f74e1be6'
 CORE_SHA='50fab6f978d98b6c12dc4ec64fad1d96d81437b45c1cfce302bca71d1e57fb14'
 _core_path=pathlib.Path(__file__).with_name('maintenance_core.py')
 if _core_path.is_symlink()or not _core_path.is_file():raise RuntimeError('Unsafe shared core source')
