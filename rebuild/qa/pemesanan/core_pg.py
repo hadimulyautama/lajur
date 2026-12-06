@@ -45,8 +45,8 @@ def main():
     container = os.environ['PG_CONTAINER']
     need(re.fullmatch('[0-9a-f]{64}', container) is not None, 'Exact fixture service container required')
 
-    def docker(*args, input_data=None):
-        options = dict(capture_output=True, text=True, timeout=90)
+    def docker(*args, input_data=None, timeout=90):
+        options = dict(capture_output=True, text=True, timeout=timeout)
         if input_data is None:
             options['stdin'] = subprocess.DEVNULL
         else:
@@ -127,10 +127,16 @@ def main():
             write('ROLLBACK44-REPORT.json', dict(status='PASS_SYNTHETIC_ROLLBACK44_TO43', tables=102,
                   canonical_sha256=fingerprint_digest(baseline_rows), catalogue_identical=True))
             report['checks'].append('migration44-rollback-keeps43-rows-metadata-and-footprint')
-            with c.transaction():
-                c.execute('SET LOCAL ROLE lajur_pilot_owner')
-                c.execute(path.read_text())
-                c.execute('INSERT INTO lajur.migrasi_modul VALUES(%s,%s)', (path.stem, migration_sha))
+            if order_gate.pinned():
+                from operator_pg import rehearse
+                c, recovery = rehearse(docker=docker,container=container,connection=c,reopen=admin,resources=resources,base=base,out=out,root=ROOT)
+                report['operator_recovery']=recovery
+                report['checks'].append('native-operator44-cold-start-backup-restore-signal-recovery-and-replay')
+            else:
+                with c.transaction():
+                    c.execute('SET LOCAL ROLE lajur_pilot_owner')
+                    c.execute(path.read_text())
+                    c.execute('INSERT INTO lajur.migrasi_modul VALUES(%s,%s)', (path.stem, migration_sha))
             observed = {name: c.execute(module.CATALOG).fetchone()[0] for name, module in catalogue_modules.items()}
             pins = dict(status='DIAGNOSTIC_NOT_RELEASE_APPROVAL', migration_sha256=migration_sha,
                         before43=baseline_catalogues, after44=observed, expected_order=order_gate.EXPECTED,
@@ -392,6 +398,14 @@ def main():
             order_only_unchanged()
             report['checks'].append('quote-edit-vs-order-create-source-lock-linearization')
 
+            from browser_pg import run as run_browser
+            browser_before=table_fingerprints(c)
+            browser=run_browser(base,passwords,companies,products,customers,out)
+            browser_after=table_fingerprints(c)
+            browser_ignored=ORDER_TABLES|QUOTE_TABLES|{'sesi','percobaan_login'}
+            need({k:v for k,v in browser_before.items()if k not in browser_ignored}=={k:v for k,v in browser_after.items()if k not in browser_ignored},'Browser CRUD changed a financial, stock, master or unrelated table')
+            report['browser']=dict(status=browser['status'],checks=len(browser['checks']),connections_closed=browser['connections_closed'],unchanged_noncommercial_tables=len(browser_after)-len(browser_ignored))
+            report['checks'].append('browser-real-auth-create-edit-delete-source-cancel-desktop-mobile-both-themes')
             canonical = table_fingerprints(c)
             restore_name = 'order44_restore_' + uuid4().hex
             dump = '/tmp/' + restore_name + '.dump'

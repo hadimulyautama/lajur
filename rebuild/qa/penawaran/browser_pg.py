@@ -205,9 +205,12 @@ def reconcile_requests(report):
  report['request_reconciliation']=dict(browser_events=len(report['browser_requests']),origin_http_events=len(report['http']),completed_response_statuses_matched=matched_statuses,response_status_mismatches=status_errors,correlation='fixture-only response ID; actual status/Location/Set-Cookie unchanged',cancelled_previews_before_http=len(cancelled),unmatched_browser=len(missing),unmatched_business_http=len(extra),unobserved_browser_internal_favicon=sum(count for ident,count in served.items()if count>0 and favicon(by_key[ident])))
  need(not missing and not extra and not status_errors,'Browser request/response chain escaped or disagreed with strict origin proxy')
 
-def run(base,passwords,companies,products,customers,out):
+def run(base,passwords,companies,products,customers,out,*,module='penawaran',flow=None):
  """Use only initialized quote43 fixture; never seed or reset it."""
- need(os.environ.get('GITHUB_ACTIONS')=='true'and os.environ.get('LAJUR_QUOTE_QA_FIXTURE')=='PN43_CORE_ONLY','Authorized Linux fixture only')
+ need(module in('penawaran','pemesanan'),'Fixed commercial module required')
+ is_order=module=='pemesanan';tag='44'if is_order else'43'
+ marker=('LAJUR_ORDER_QA_FIXTURE','PS44_CORE_ONLY')if is_order else('LAJUR_QUOTE_QA_FIXTURE','PN43_CORE_ONLY')
+ need(os.environ.get('GITHUB_ACTIONS')=='true'and os.environ.get(marker[0])==marker[1],'Authorized Linux fixture only')
  need(not any(k.startswith('RAILWAY_')for k in os.environ),'No Railway context permitted')
  need(base['host']=='fixture-quote43.railway.internal'and base['hostaddr']=='127.0.0.1'and base['port']==5432 and base['dbname']=='postgres'and base['sslmode']=='verify-full','Strict fixture transport required')
  ca=Path(base['sslrootcert']).resolve();need(ca.is_relative_to(Path(os.environ['RUNNER_TEMP']).resolve()),'Disposable fixture CA required')
@@ -215,9 +218,11 @@ def run(base,passwords,companies,products,customers,out):
  need(importlib.metadata.version('playwright')=='1.56.0','Pinned Playwright1.56.0 required')
  from playwright.sync_api import sync_playwright
  from fastapi.testclient import TestClient
- from app import db,penawaran_gate,penawaran_read
+ from app import db
+ gate=importlib.import_module('app.'+module+'_gate');reads=importlib.import_module('app.'+module+'_read')
+ table_name='pemesanan44'if is_order else'penawaran43'
  from app.konfigurasi import database
- need(penawaran_gate.pinned(),'Browser integration cannot pass with unpinned quote43 gate')
+ need(gate.pinned(),'Browser integration cannot pass with an unpinned commercial gate')
  out=Path(out);out.mkdir(parents=True,exist_ok=True);pictures=out/'screenshots';pictures.mkdir(exist_ok=True)
  role_secrets=dict(zip(('lajur_pilot_identity','lajur_pilot_a','lajur_pilot_b'),passwords[:3]));connections=[]
  def fixture_connect(user,password):
@@ -227,28 +232,30 @@ def run(base,passwords,companies,products,customers,out):
   need(user in role_secrets and secrets.compare_digest(password,role_secrets[user]),'Unexpected database identity requested')
   connection=psycopg.connect(**base,user=user,password=password)
   need(connection.pgconn.ssl_in_use,'Database transport lost verified TLS');connections.append(connection);return connection
- def read_quote(who,ident):
+ def read_quote(who,ident,*,module=None):
+  need(module in(None,'penawaran','pemesanan'),'Fixed commercial read scope required')
+  name=table_name if module is None else {'penawaran':'penawaran43','pemesanan':'pemesanan44'}[module]
   with psycopg.connect(**base,user='lajur_pilot_'+who,password=role_secrets['lajur_pilot_'+who])as connection:
-   if ident is None:return connection.execute('SELECT count(*)FROM lajur.penawaran43').fetchone()[0]
-   rows=connection.execute('SELECT revisi,status,snapshot FROM lajur.versi_penawaran43 WHERE akar_id=%s ORDER BY revisi',(ident,)).fetchall()
-   number=connection.execute('SELECT nomor FROM lajur.penawaran43 WHERE id=%s',(ident,)).fetchone();return rows,number
+   if ident is None:return connection.execute('SELECT count(*)FROM lajur.'+name).fetchone()[0]
+   rows=connection.execute('SELECT revisi,status,snapshot FROM lajur.versi_'+name+' WHERE akar_id=%s ORDER BY revisi',(ident,)).fetchall()
+   number=connection.execute('SELECT nomor FROM lajur.'+name+' WHERE id=%s',(ident,)).fetchone();return rows,number
  report=dict(status='STARTED_BROWSER_FIXTURE',source_sha=os.environ['LAJUR_QUOTE_QA_SHA'],playwright='1.56.0',checks=[],http=[],browser_requests=[],connects=[],proxy_errors=[],page_errors=[],loader_errors=[],external_requests=[],websockets=[],known_blocked_authority_identity_evidence=[dict(authority=value,sha256=hashlib.sha256(value.encode()).hexdigest(),policy='exact process-endpoint classification only; always blocked, never forwarded')for value in KNOWN_BLOCKED_CHROME_AUTHORITIES],browser_process_reference='https://github.com/microsoft/playwright/issues/42910',limits=['not hosted or production evidence','actual browser TLS/redirects/cookies through strict local proxy with ephemeral fixture certificate','ASGI responses buffered through serial adapter; no paint/performance claim','synthetic DNS/database alias maps only to existing loopback PostgreSQL verify-full TLS fixture','application lifespan/workers not started; request-path QA only'])
- settings=dict(LAJUR_DB_HOST=base['host'],LAJUR_DB_NAME='quote_fixture43',LAJUR_DB_USER='lajur_pilot_identity',LAJUR_DB_PASSWORD=passwords[0],LAJUR_DB_CA=str(ca),LAJUR_ROLE_PASSWORDS_JSON=json.dumps(role_secrets),LAJUR_PUBLIC_HOST=HOST,LAJUR_CSRF_SECRET=secrets.token_urlsafe(48),LAJUR_PENAWARAN_ENABLED='1',LAJUR_POSTING_ENABLED='0',LAJUR_FAKTUR_JASA_ENABLED='0',LAJUR_JURNAL_MANUAL_ENABLED='0',LAJUR_JURNAL_BERULANG_RUNNER_ENABLED='0',LAJUR_BIAYA_DIMUKA_RUNNER_ENABLED='0')
+ settings=dict(LAJUR_DB_HOST=base['host'],LAJUR_DB_NAME='quote_fixture43',LAJUR_DB_USER='lajur_pilot_identity',LAJUR_DB_PASSWORD=passwords[0],LAJUR_DB_CA=str(ca),LAJUR_ROLE_PASSWORDS_JSON=json.dumps(role_secrets),LAJUR_PUBLIC_HOST=HOST,LAJUR_CSRF_SECRET=secrets.token_urlsafe(48),LAJUR_PENAWARAN_ENABLED='1',LAJUR_PEMESANAN_ENABLED='1'if is_order else'0',LAJUR_POSTING_ENABLED='0',LAJUR_FAKTUR_JASA_ENABLED='0',LAJUR_JURNAL_MANUAL_ENABLED='0',LAJUR_JURNAL_BERULANG_RUNNER_ENABLED='0',LAJUR_BIAYA_DIMUKA_RUNNER_ENABLED='0')
  failure=None
  try:
   with ExitStack()as stack:
    stack.enter_context(patch.dict(os.environ,settings));stack.enter_context(patch.object(db,'_connect',side_effect=fixture_connect))
    def diagnostic_read(name):
-    original=getattr(penawaran_read,name)
+    original=getattr(reads,name)
     @wraps(original)
     def measured(*args,**kwargs):
      try:return original(*args,**kwargs)
      except Exception as error:
       # Observe and rethrow unchanged. No SQL, bind values, headers or cookies.
       report['loader_errors'].append(dict(boundary=name,error_type=type(error).__name__,sqlstate=getattr(error,'sqlstate',None)))
-      (out/'BROWSER43-LOADER-ERRORS.json').write_text(json.dumps(report['loader_errors'],indent=2));raise
+      (out/('BROWSER'+tag+'-LOADER-ERRORS.json')).write_text(json.dumps(report['loader_errors'],indent=2));raise
     return measured
-   for name in('listing','options','source'):stack.enter_context(patch.object(penawaran_read,name,diagnostic_read(name)))
+   for name in('listing','options','source'):stack.enter_context(patch.object(reads,name,diagnostic_read(name)))
    app=importlib.import_module('app.main').app
    # No TestClient context manager: unrelated startup workers stay stopped.
    client=TestClient(app,base_url=ORIGIN,follow_redirects=False,raise_server_exceptions=False);stack.callback(client.close)
@@ -285,7 +292,7 @@ def run(base,passwords,companies,products,customers,out):
         value=page.evaluate('''()=>({viewport:innerWidth,width:document.documentElement.scrollWidth,headings:[...document.querySelectorAll('h1')].filter(e=>e.getClientRects().length).length,brokenLabels:[...document.querySelectorAll('label[for]')].filter(e=>e.getClientRects().length&&!e.control).map(e=>e.htmlFor),theme:document.documentElement.dataset.theme})''')
         need(value['width']<=width+1 and value['headings']==1 and not value['brokenLabels'],'Layout/label regression: '+label);need(value['theme']==theme,'Theme lost: '+label);report['checks'].append(dict(case=label,width=width,theme=theme,metrics=value))
        try:
-        _flow(page,context,who,company,width,theme,customers,products,passwords,editor,ready,metrics,read_quote,pictures,report)
+        (flow or _flow)(page,context,who,company,width,theme,customers,products,passwords,editor,ready,metrics,read_quote,pictures,report)
        except Exception:
         try:
          page.screenshot(path=str(pictures/(str(width)+'-'+theme+'-failure.png')),full_page=True)
@@ -314,8 +321,8 @@ def run(base,passwords,companies,products,customers,out):
     failure=reconciliation_error;report.update(status='FAIL_BROWSER_FIXTURE',failure_type=type(reconciliation_error).__name__,failure='Browser/proxy request reconciliation failed')
   serialized=json.dumps(report,indent=2)
   for secret in(*passwords,settings['LAJUR_CSRF_SECRET']):serialized=serialized.replace(secret,'[redacted]')
-  (out/'BROWSER43-REPORT.json').write_text(serialized)
- if failure is not None:raise AssertionError('Quote browser fixture failed; inspect sanitized BROWSER43-REPORT.json')from None
+  (out/('BROWSER'+tag+'-REPORT.json')).write_text(serialized)
+ if failure is not None:raise AssertionError('Commercial browser fixture failed; inspect sanitized BROWSER'+tag+'-REPORT.json')from None
  return report
 
 def _flow(page,context,who,company,width,theme,customers,products,passwords,editor,ready,metrics,read_quote,pictures,report):
