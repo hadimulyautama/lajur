@@ -93,7 +93,9 @@ def verify_company_bridge(connection):
     from . import penawaran_startup43 as quote_contract
     from . import pemesanan_startup44 as order_contract
     from . import dp_pemesanan_startup45 as dp_contract
-    expected_catalogue=dp_contract.expected_system_catalogue(connection)
+    from . import pengiriman_startup46 as delivery_contract
+    expected_catalogue=delivery_contract.expected_system_catalogue(connection)
+    if expected_catalogue is None:expected_catalogue=dp_contract.expected_system_catalogue(connection)
     if expected_catalogue is None:expected_catalogue=order_contract.expected_system_catalogue(connection)
     if expected_catalogue is None:expected_catalogue=quote_contract.expected_system_catalogue(connection)
     if connection.execute(contract.CATALOG).fetchone()!=(expected_catalogue,):
