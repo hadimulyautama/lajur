@@ -6,6 +6,7 @@ from .produk_web import text,table
 from .tampilan_tanggal import tanggal_tampil,waktu_tampil
 from . import penjualan_navigasi as sales
 from .pemesanan_client import SCRIPT
+from .header_navigasi import icon
 BASE=domain.BASE
 FULFILMENT_STYLE='''<style>.order-fulfilment-cards{display:none}.order-fulfilment-card{border:1px solid var(--line);border-radius:10px;padding:14px;margin:12px 0;min-width:0}.order-fulfilment-card h4{margin:0;overflow-wrap:anywhere}.order-fulfilment-card .quote-meta{grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;margin:12px 0 0}.order-fulfilment-card dd{font-variant-numeric:tabular-nums}@media(max-width:760px){.order-fulfilment-table{display:none}.order-fulfilment-cards{display:block}.order-fulfilment-card .quote-meta{grid-template-columns:repeat(3,minmax(0,1fr))}}@media(max-width:380px){.order-fulfilment-card .quote-meta{grid-template-columns:minmax(0,1fr)}}</style>'''
 
@@ -37,6 +38,7 @@ class OrderView(CommercialView):
         historical=bool(record.get('historical'));deleted=record['status']=='dihapus'
         body=('<p class="quote-note">Versi '+text(record['revisi'])+' · baca saja. <a href="'+BASE+'/'+text(ident)+'">Buka versi terbaru</a></p>' if historical else '')
         body+='<h2>'+text(record['nomor'])+'</h2>'+sales.badge('Dihapus' if deleted else domain.STATES.get(record['status'],record['status']))
+        if not deleted and not historical and record.get('can_receive_dp'):body+='<p class="quote-actions"><a class="action" data-dp-entry-link href="#dp-form">'+icon('kas')+'Terima DP</a></p>'
         body+=_meta([('Pelanggan',snap['pelanggan']['nama']),('Organisasi',snap['pelanggan'].get('organisasi') or '—'),('Tanggal transaksi',tanggal_tampil(raw['tanggal'])),('Jatuh tempo',tanggal_tampil(raw.get('jatuh_tempo'))),('Termin',raw.get('termin') or '—'),('Referensi',raw.get('referensi') or '—')])
         body+=_source(snap.get('asal_penawaran'))+_lines(snap,'Pemesanan')
         fulfilled=record.get('fulfilment') or {};rows='';cards='';masters={line['id']:line['master']for line in snap['item']}

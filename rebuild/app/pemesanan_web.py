@@ -227,6 +227,7 @@ def detail(request:Request,ident:UUID,history_page:int=1,versi:int|None=None,dp_
                 if dp_summary['sisa_minor']<=0 and not blocked:blocked='DP sudah mencapai nilai pesanan. Riwayat dan koreksi DP tetap dapat dibuka.'
                 opts=dp_reads.options(conn,values)if not blocked else{}
                 dp_section=dp_view.section(record,dp_summary,dp_records[:size()],values,opts,enabled=dp_gate.enabled(),blocked_reason=blocked,page=dp_page,more=len(dp_records)>size())
+                record['can_receive_dp']=dp_gate.enabled()and not blocked
                 if dp_summary['total_dp_minor']>0:record['delete_blocked_reason']='Pesanan memiliki DP yang masih tercatat. Hapus pesanan tidak mengembalikan dana; penyelesaian DP dilakukan terpisah.'
         names(active,[record,*events]);body=view.detail(record,events[:size()],request.cookies.get('lajur_csrf',''),str(active[1]))+dp_section
         return body+controls(BASE+'/'+str(ident),history_page,len(events)>size(),page_key='history_page',label='Riwayat per halaman')

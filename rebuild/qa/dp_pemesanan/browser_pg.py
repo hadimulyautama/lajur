@@ -29,7 +29,7 @@ def run(base,passwords,companies,products,customers,out):
     def flow(*args):return _flow(*args,read_dp=read)
     # The shared harness changes only listed keys, so the DP feature flag is
     # inherited for this explicitly owned fixture; no worker is started.
-    with patch.dict(os.environ,{'LAJUR_ORDER_QA_FIXTURE':'PS44_CORE_ONLY','LAJUR_DP_PEMESANAN_ENABLED':'1'}):
+    with patch.dict(os.environ,{'LAJUR_ORDER_QA_FIXTURE':'PS44_CORE_ONLY','LAJUR_DP_PEMESANAN_ENABLED':'1','LAJUR_NOMOR_JURNAL_ENABLED':'1'}):
         report=commercial_run(base,passwords,companies,products,customers,out,module='pemesanan',flow=flow)
     return report
 
@@ -61,6 +61,11 @@ def _flow(page,context,who,company,width,theme,customers,products,passwords,edit
     page.wait_for_function('''()=>/^[a-f0-9]{64}$/.test(document.querySelector('form[data-quote-editor] input[name=fingerprint]')?.value||'')''')
     need(submit(form,'[data-quote-save]')==303,'Order single Save did not redirect');page.wait_for_url(order_url);ready()
     need(read_dp(who,order)['headers']==[],'Order creation posted a DP')
+    shortcut=page.get_by_role('link',name='Terima DP',exact=True)
+    need(shortcut.count()==1 and shortcut.bounding_box()['y']<900,'Inline DP entry shortcut absent near order heading')
+    shortcut.click();page.wait_for_function("()=>document.activeElement?.id==='dp-form'")
+    need(page.url==order_url+'#dp-form','DP shortcut unexpectedly opened another page')
+    metrics('dp-order-heading-shortcut-focuses-inline-form')
     form=dp_editor();need(form.locator('[name=rekening]').input_value()==''and form.locator('[name=akun_uang_muka]').input_value()=='','Accounts silently defaulted')
     need(page.locator('form form').count()==0,'DP editor nested a form')
     form.locator('[name=referensi]').fill('Batal tanpa catat');form.locator('[data-dp-cancel]').click();ready();need(read_dp(who,order)['headers']==[],'Opening or cancelling DP wrote a receipt')
@@ -69,6 +74,9 @@ def _flow(page,context,who,company,width,theme,customers,products,passwords,edit
     fill_dp(form,'300000','1131','DP A');dp_preview('Rp 300.000,00');metrics('dp-inline-form-valid-impact');page.screenshot(path=str(pictures/('dp-'+str(width)+'-'+theme+'-inline.png')),full_page=True)
     need(submit(form)==303,'DP A single Save did not redirect');page.wait_for_url(a_url);ready()
     first=read_dp(who,order,receipt_a);need(len(first['versions'])==1 and first['versions'][0][4]['sesudah']['jumlah_minor']==30000000,'DP A SQL amount/version differs');need(re.fullmatch('DPJ-2026-[0-9]{6,}',first['headers'][0][1]),'DP document number missing');need(all(n[2]=='DPJ'and n[1].startswith('LJ-DPJ-')for n in first['numbers']),'DP journal has wrong engine/number')
+    for _,number,engine in first['numbers']:need(number in page.locator('#main-content').inner_text(),'Stored LJ-DPJ number absent from receipt UI')
+    need(page.get_by_role('link',name='Ubah DP',exact=True).bounding_box()['y']<900,'DP actions not discoverable near receipt heading')
+    metrics('dp-active-detail-actions-and-journal-number');page.screenshot(path=str(pictures/('dp-'+str(width)+'-'+theme+'-detail.png')),full_page=True)
     page.goto(order_url);form=dp_editor();fill_dp(form,'200000','1132','DP B');receipt_b=UUID(form.get_attribute('action').split('/')[-2]);b_url=order_url+'/dp/'+str(receipt_b);dp_preview('Rp 500.000,00');need(submit(form)==303,'DP B did not redirect');page.wait_for_url(b_url);ready()
     both=read_dp(who,order);need(balance(both,'1131')==30000000 and balance(both,'1132')==20000000 and balance(both,'2301')==-50000000,'Two DP cash/liability oracle failed');need(both['status']==('open',),'DP changed fulfilment status');need(len(both['headers'])==2,'Two DP receipts not separate')
     b_original=deepcopy(read_dp(who,order,receipt_b))
