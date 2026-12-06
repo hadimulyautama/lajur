@@ -366,3 +366,15 @@ Setiap jurnal posted memakai identitas Lajur tersimpan, terpisah dari nomor doku
 Baseline saat pekerjaan ini dimulai sudah live#53 `f81553c`, termasuk pagination, Buku Besar Compact/Expanded dan nomor jurnal0037. Catatan kandidat sebelumnya tetap merupakan histori, bukan status live sekarang.
 
 Aturan Wahid: navigasi umum yang mengulang sidebar dihapus. Perpindahan halaman dalam modul memakai label Halaman…, tautan bergaris bawah dan panah; halaman aktif berupa teks, bukan tab semu. Pembelian→Tagihan dan Persediaan→Gudang diperhitungkan sebagai alias. CRUD, Batal, detail/versi/audit, sumber biaya, tautan laporan terfilter, pagination dan pemulihan tetap. Audit per modul dan batasnya: [NAVIGASI-HALAMAN54.md](NAVIGASI-HALAMAN54.md). Status rilis final mengikuti receipt; tidak mengubah pemetaan data/alur bisnis Kledo atau mesin posting.
+
+### Checkpoint operasional 6 Desember 2026 — Pemesanan #65 aktif
+
+Baseline aplikasi `6757d3aebf7ab763451518109ec41c139f3d67e5`, skema `0044`; web Railway `616eb67f-a754-4fce-9332-929cb2d95e22` SUCCESS. Pembaca PostgreSQL kompatibel `0a58ac0aa881cca2e9b412e9e93345831f57acbc`, deployment `56796ca0-da0c-464d-bb92-7eb908af177c`. Bukti dan batas di [PEMESANAN44-QA.md](PEMESANAN44-QA.md).
+
+- **Pemesanan dasar LIVE:** daftar/filter/pagination server, satu Simpan, nomor PS otomatis, detail, Ubah, Hapus berjejak, versi historis; mandiri atau pra-isi dari versi Penawaran terbaru berstatus Diterima. Sumber versi/item immutable dan pelanggan sumber tetap. Satu versi Penawaran → satu akar pesanan, termasuk bila pesanan dihapus; batas ini belum diperluas.
+- Pesanan sendiri tidak menulis jurnal, piutang, kas, HPP atau stok. Status Open; jumlah dipesan/dikirim/sisa ditampilkan, tetapi Pengiriman belum tersedia dan bukan status manual. Tidak ada reservasi stok komersial.
+- **Gap terbuka, bukan fitur gagal:** Terima DP dari pesanan (termasuk bertahap, koreksi/hapus dan alokasi ke tagihan), Pengiriman sebagian/penuh, Tagihan bersumber pesanan/pengiriman tanpa pengeluaran stok/HPP ganda, serta shortcut tagihan sesuai alur Kledo. UI tidak menawarkan Buat Pengiriman yang belum tersedia.
+- Arahan Wahid tentang DP: DP penerimaan uang adalah transaksi terpisah dari dokumen pesanan; saldo dan pemakaiannya harus tertaut, tidak diakui dua kali. Ini prasyarat alur lengkap, belum diklaim tayang. Referensi terarah: [Terima pembayaran sales order](https://kledo.com/faq/kategori/penjualan/10/).
+- P3 UI yang disusulkan bersama kelengkapan alur: ringkasan jumlah/sisa mobile tanpa bergantung pada geser tabel, sumber dekat judul, dan perbaikan kalimat daftar “pemesanan harga” menjadi pesanan pelanggan.
+
+Peta Kledo existing di atas tetap kanonis; checkpoint ini memperbarui status implementasi, bukan peta kedua. Pengiriman/HPP/penagihan, DP, PPN dan retur harus dinilai pada kontrak masing-masing; writer Faktur Barang31 lama selalu mengeluarkan stok/HPP sehingga tidak boleh dipanggil ulang setelah pengiriman.
