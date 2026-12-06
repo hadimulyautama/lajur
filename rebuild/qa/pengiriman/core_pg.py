@@ -351,7 +351,10 @@ def _functional(c,actor,admin,docker,container,base,passwords,out,modules,observ
     for who,case in corrections.items():
         root,key=uuid4(),uuid4();raw=raw_for(case,akun_belum_tagih='1202');p=preview(case,root,0,raw);save(case,root,0,key,raw,p);original=deepcopy(versions(root))
         for revision,quantity,cost in((1,'50',1300000000 if who=='a'else  1400000000),(2,'40',1000000000 if who=='a'else  1120000000)):
-            changed=raw_for(case,quantity);proposal=preview(case,root,revision,changed);save(case,root,revision,uuid4(),changed,proposal)
+            changed=raw_for(case,quantity);proposal=preview(case,root,revision,changed)
+            need(proposal['snapshot']['total_hpp']==cost,'Correction preview must use restored original cost layers, including previous inverse')
+            write('CORRECTION46-PROGRESS.json',dict(who=who,basis_revision=revision,quantity=quantity,expected_hpp=cost,preview_hpp=proposal['snapshot']['total_hpp'],phase='BEFORE_ATOMIC_SAVE'))
+            save(case,root,revision,uuid4(),changed,proposal)
             current=versions(root);need(current[0]==original[0]and current[-1]['hpp']==cost and current[-1]['pembalik_id']and current[-1]['jurnal_id'],'Correction overwrote source or recalculated wrong cost')
             need(stock(case)==(Decimal(2500)-Decimal(quantity)*25,2800000000-cost),'Correction stock quantity/value not exact source inverse plus replacement')
             reader_oracle(case,int(Decimal(quantity)*40000000),quantity,require_old_account=True)

@@ -96,7 +96,7 @@ CREATE FUNCTION lajur._snapshot_pengiriman46(t uuid,p_order uuid,p_order_revisi 
 LANGUAGE plpgsql STABLE SET search_path=pg_catalog AS $$
 DECLARE q lajur.versi_pemesanan44%ROWTYPE;s lajur.versi_pengiriman46%ROWTYPE;g lajur.gudang%ROWTYPE;k lajur.kebijakan_biaya_stok%ROWTYPE;
  isi jsonb;raw_item jsonb;source_item jsonb;master jsonb;meta jsonb;periods jsonb;filled jsonb;whole jsonb;bs jsonb;state jsonb;used jsonb;
- lines jsonb:='[]';inverse jsonb:='[]';account jsonb;ordered numeric;requested numeric;qb numeric;previous_q numeric:=0;previous_v numeric:=0;remaining_q numeric;remaining_v numeric;v numeric:=0;cost numeric:=0;rq numeric;rv numeric;dp numeric;ar_total numeric;nom text;hari date;
+ lines jsonb:='[]';inverse jsonb:='[]';account jsonb;ordered numeric;requested numeric;qb numeric;previous_q numeric:=0;previous_v numeric:=0;remaining_q numeric;remaining_v numeric;v numeric:=0;cost numeric:=0;rq numeric;rv numeric;dp numeric;ar_total numeric;nom text;hari date;source_cost_n bigint;
 BEGIN
  IF p_order IS NULL OR p_akar IS NULL OR p_order=p_akar OR p_order_revisi IS NULL OR p_order_revisi<1 OR p_revisi IS NULL OR p_revisi NOT BETWEEN 0 AND 2147483646
  OR p_aksi IS NULL OR p_aksi NOT IN('buat','ubah','hapus')OR(p_aksi='buat')IS DISTINCT FROM(p_revisi=0)THEN RAISE EXCEPTION USING ERRCODE='22023',MESSAGE='Identitas atau tindakan Pengiriman tidak sah';END IF;
@@ -138,7 +138,13 @@ BEGIN
  IF(rq,rv)IS DISTINCT FROM((bs->>'jumlah')::numeric,(bs->>'nilai')::numeric)THEN RAISE EXCEPTION USING ERRCODE='23514',MESSAGE='Sumber biaya tidak cocok dengan ledger stok';END IF;
  IF s.id IS NOT NULL THEN
   PERFORM lajur._rencana_balik_biaya29(t,lajur._id_biaya29(s.id,'masuk'),coalesce(p_cost_before,(SELECT coalesce(max(ordinal),0)+1 FROM lajur.dokumen_biaya_stok WHERE perusahaan_id=t)));
-  state:=lajur._state_biaya29(t,p_cost_before,s.id);rq:=rq+s.jumlah_dasar;rv:=rv+s.hpp;
+  -- A correction version owns both an inverse and a replacement. Ignoring its
+  -- document ID would also discard the previous inverse on the next correction.
+  -- The leaf guard above freezes this pair: its source-outgoing ASOF state is
+  -- exactly the state restored by the new inverse, including earlier inverses.
+  SELECT d.ordinal INTO STRICT source_cost_n FROM lajur.dokumen_biaya_stok d WHERE(d.perusahaan_id,d.modul,d.dokumen_id,d.leg)=(t,'pengiriman',s.id,'masuk');
+  state:=lajur._state_biaya29(t,source_cost_n);rq:=rq+s.jumlah_dasar;rv:=rv+s.hpp;
+  IF(rq,rv)IS DISTINCT FROM((SELECT coalesce(sum((value->>'jumlah')::numeric),0)FROM jsonb_array_elements(state)WHERE(value->>'gudang',value->>'produk')=(g.id::text,raw_item->>'produk')),(SELECT coalesce(sum((value->>'nilai')::numeric),0)FROM jsonb_array_elements(state)WHERE(value->>'gudang',value->>'produk')=(g.id::text,raw_item->>'produk')))THEN RAISE EXCEPTION USING ERRCODE='23514',MESSAGE='Sumber biaya sebelum pengeluaran tidak cocok dengan saldo pembalik';END IF;
   IF EXISTS(SELECT FROM lajur.baris_jurnal b WHERE(b.perusahaan_id,b.jurnal_id)=(t,s.jurnal_id)AND NOT EXISTS(SELECT FROM lajur.rekening r WHERE(r.perusahaan_id,r.kode)=(t,b.akun)AND r.aktif AND NOT EXISTS(SELECT FROM lajur.rekening c WHERE(c.perusahaan_id,c.induk_kode)=(t,r.kode)AND c.aktif)))THEN RAISE EXCEPTION USING ERRCODE='22023',MESSAGE='Akun jurnal asal tidak aktif atau bukan akun posting';END IF;
   SELECT jsonb_agg(jsonb_build_object('akun',b.akun,'nama',r.nama,'debit',b.kredit,'kredit',b.debit)ORDER BY b.akun)INTO inverse FROM lajur.baris_jurnal b JOIN lajur.rekening r ON(r.perusahaan_id,r.kode)=(b.perusahaan_id,b.akun)WHERE(b.perusahaan_id,b.jurnal_id)=(t,s.jurnal_id);
  END IF;
