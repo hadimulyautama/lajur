@@ -44,8 +44,17 @@ def options(conn,values=None):
 
 def editable(conn,record):
     if record['aksi']=='hapus':return 'DP sudah dihapus; riwayat tetap tersedia.'
-    row=conn.execute('SELECT count(*),bool_and(terbuka)FROM lajur.periode WHERE %s BETWEEN awal AND akhir',(record['tanggal'],)).fetchone()
-    return ''if row==(1,True)else'Periode tanggal DP asal terkunci atau belum tersedia; Ubah/Hapus ditahan.'
+    # Periods remain private. The existing public preview checks date, accounts,
+    # source and authority as one read-only business operation; no broader GRANT.
+    import psycopg
+    from psycopg.types.json import Jsonb
+    try:
+        with conn.transaction():
+            conn.execute("SELECT lajur.pratinjau_dp_pemesanan45(%s,(SELECT max(revisi)FROM lajur.versi_pemesanan44 WHERE akar_id=%s),%s,%s,'ubah',%s)",
+                (record['pesanan_id'],record['pesanan_id'],record['id'],record['revisi'],Jsonb(record['snapshot']['isian']))).fetchone()
+    except(psycopg.errors.InvalidParameterValue,psycopg.errors.TooManyRows)as exc:
+        return exc.diag.message_primary or'DP belum dapat diubah atau dihapus pada keadaan sekarang.'
+    return ''
 
 
 def journal_names(conn,records):

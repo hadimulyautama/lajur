@@ -229,6 +229,15 @@ def _functional(c,actor,admin,docker,container,base,passwords,out,modules,observ
     need(balance(order,'2301','2026-12-05')==0,'Cutoff includes future DP')
     need(c.execute('SELECT status FROM lajur.versi_pemesanan44 WHERE akar_id=%s ORDER BY revisi DESC LIMIT 1',(order,)).fetchone()==('open',),'DP changed order fulfilment')
     need(c.execute("SELECT bool_and(n.mesin='DPJ'AND n.nomor LIKE 'LJ-DPJ-2026-%%')FROM lajur.nomor_jurnal37 n WHERE n.jurnal_id IN(SELECT jurnal_id FROM lajur.versi_dp_pemesanan45 WHERE pesanan_id=%s)",(order,)).fetchone()==(True,),'DP numbering classified incorrectly')
+    from app import dp_pemesanan_read as dp_reads
+    before=state()
+    with actor()as reader:
+        reader.execute('SET TRANSACTION ISOLATION LEVEL REPEATABLE READ,READ ONLY')
+        need(reader.execute("SELECT has_table_privilege(session_user,'lajur.periode','SELECT')").fetchone()==(False,),'Period ACL was broadened')
+        record=dp_reads.source(reader,order,root_a)
+        need(record and dp_reads.editable(reader,record)=='','Read-only DP detail eligibility failed without private period access')
+    unchanged(before)
+    report['checks'].append('dp-detail-readonly-eligibility-via-public-preview-period-acl-stays-private')
     report['checks']+=['preview-no-mutation','two-dp300k200k-cash-and-liability500k-no-ar-income-hpp-stock','number-dpj-and-journal-lj-dpj','cutoff-and-order-fulfilment-unchanged','replay-same-receipt-and-mismatched-payload-denied']
     for invalid in('0','-1','0.001','1000000000000.01','NaN'):
         before=state();denied(lambda:preview(order,uuid4(),0,dp_raw(invalid)),'22023');unchanged(before)
