@@ -10,7 +10,7 @@ CODE=pathlib.Path('/var/lib/postgresql/lajur-release-pengiriman46/code')
 SCOPE={'RAILWAY_PROJECT_ID':'5518c07b-e1c9-4876-ae5c-89ac304ca476','RAILWAY_ENVIRONMENT_ID':'d88245f4-e0cc-4040-83ea-4ea6406ff50b','RAILWAY_SERVICE_ID':'83038144-9a2f-47f7-9644-7346cea62ea6','RAILWAY_VOLUME_NAME':'lajur-postgres-beta-volume','RAILWAY_VOLUME_MOUNT_PATH':'/var/lib/postgresql','PGDATA':'/var/lib/postgresql/18/docker'}
 NEW_TABLES={'nomor_pengiriman46','pengiriman46','versi_pengiriman46','reservasi_pengiriman46'}
 MODULE=['0046_pengiriman', '153dd4c07dbb75e576adab07df1e797c527170b8e41cafea9bfdd30162ed74d7']
-SQL_RENDER_SHA='0000000000000000000000000000000000000000000000000000000000000000'
+SQL_RENDER_SHA='fe110b113d30952b9c531bc8e0f98bec9309a49969e0e9471693497185f55659'
 CORE_SHA='50fab6f978d98b6c12dc4ec64fad1d96d81437b45c1cfce302bca71d1e57fb14'
 _core_path=pathlib.Path(__file__).with_name('maintenance_core.py')
 if _core_path.is_symlink()or not _core_path.is_file():raise RuntimeError('Unsafe shared core source')

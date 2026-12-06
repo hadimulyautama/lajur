@@ -38,7 +38,11 @@ class OrderView(CommercialView):
         historical=bool(record.get('historical'));deleted=record['status']=='dihapus'
         body=('<p class="quote-note">Versi '+text(record['revisi'])+' · baca saja. <a href="'+BASE+'/'+text(ident)+'">Buka versi terbaru</a></p>' if historical else '')
         body+='<h2>'+text(record['nomor'])+'</h2>'+sales.badge('Dihapus' if deleted else domain.STATES.get(record['status'],record['status']))
-        if not deleted and not historical and record.get('can_receive_dp'):body+='<p class="quote-actions"><a class="action" data-dp-entry-link href="#dp-form">'+icon('kas')+'Terima DP</a></p>'
+        actions=''
+        if not deleted and not historical:
+            if record.get('can_receive_dp'):actions+='<a class="action" data-dp-entry-link href="#dp-form">'+icon('kas')+'Terima DP</a>'
+            if record.get('can_ship'):actions+='<a class="action" href="/penjualan/pengiriman/baru?pesanan='+text(ident)+'">Buat Pengiriman</a>'
+        if actions:body+='<div class="quote-actions" aria-label="Tindakan lanjutan Pemesanan">'+actions+'</div>'
         body+=('<p>'+sales.badge(record['fulfilment_status'])+'</p>'if record.get('fulfilment_status')else'')
         body+=_meta([('Pelanggan',snap['pelanggan']['nama']),('Organisasi',snap['pelanggan'].get('organisasi') or '—'),('Tanggal transaksi',tanggal_tampil(raw['tanggal'])),('Jatuh tempo',tanggal_tampil(raw.get('jatuh_tempo'))),('Termin',raw.get('termin') or '—'),('Referensi',raw.get('referensi') or '—')])
         body+=_source(snap.get('asal_penawaran'))+_lines(snap,'Pemesanan')
@@ -52,8 +56,6 @@ class OrderView(CommercialView):
         if raw.get('pesan'):body+=_meta([('Pesan',raw['pesan'])])
         if not deleted and not historical:
             body+='<section class="quote-evidence"><h3>Tindakan Pemesanan</h3><div class="quote-actions">'
-            if record.get('can_ship'):
-                body+='<a class="action" href="/penjualan/pengiriman/baru?pesanan='+text(ident)+'">Buat Pengiriman</a>'
             reason=record.get('blocked_reason','')
             if reason:
                 body+='</div><p class="quote-note">'+text(reason)+'</p>'

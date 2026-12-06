@@ -42,8 +42,8 @@ def _source_lines(order,selected=''):
         ratio=''
         if master.get('rasio_satuan')is not None and master.get('rasio_dasar')is not None:
             ratio='<p class="quote-note">'+text(master['rasio_satuan'])+' '+text(unit)+' = '+text(master['rasio_dasar'])+' '+text(master.get('dasar',''))+'. Rasio dari versi pesanan.</p>'
-        body+='<article class="delivery-source-card" data-delivery-source-item="'+text(ident)+'"'+(' hidden'if selected and str(selected)!=ident else'')+'><h4>'+text(master.get('sku',''))+' · '+text(master.get('nama','Produk pesanan'))+'</h4><dl class="delivery-quantities">'+''.join('<div><dt>'+text(label)+'</dt><dd>'+text(value)+'</dd></div>'for label,value in pairs)+'</dl>'+price+ratio+'</article>'
-    return '<section aria-label="Jumlah dari pesanan"><h3>Barang dari pesanan</h3>'+body+'<p class="quote-note">Sisa pesanan adalah kewajiban yang belum dipenuhi. Saldo stok gudang ditampilkan terpisah pada pratinjau.</p></section>'
+        body+='<article class="delivery-source-card" data-delivery-source-item="'+text(ident)+'"'+(' hidden'if str(selected)!=ident else'')+'><h4>'+text(master.get('sku',''))+' · '+text(master.get('nama','Produk pesanan'))+'</h4><dl class="delivery-quantities">'+''.join('<div><dt>'+text(label)+'</dt><dd>'+text(value)+'</dd></div>'for label,value in pairs)+'</dl>'+price+ratio+'</article>'
+    return '<section aria-label="Jumlah dari pesanan"><h3>Barang dari pesanan</h3><p data-delivery-source-prompt'+(' hidden'if selected else'')+'>Pilih barang dari pesanan untuk melihat jumlah dan sisa penyerahannya.</p>'+body+'<p class="quote-note">Sisa pesanan adalah kewajiban yang belum dipenuhi. Saldo stok gudang ditampilkan terpisah pada pratinjau.</p></section>'
 
 def _choices(options,kind,current):
     rows=[(str(row['value']),row['label'])for row in(options or{}).get(kind,[])]
