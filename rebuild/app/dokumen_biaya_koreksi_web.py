@@ -153,7 +153,7 @@ def _ui(request,session,ident,key,revision,values,choices=None,*,meta=None,reaso
     active=choices is not None and not blocked
     number=meta['nomor_akar'] if meta else values.get('nomor','—');version=meta['versi'] if meta else '—'
     day=tanggal_tampil(meta['tanggal']) if meta else tanggal_tampil(values.get('tanggal','—'))
-    notice=('Perubahan dicatat pada tanggal biaya asal, '+escape(day)+'. Laporan sejak tanggal tersebut akan memakai nilai yang diperbaiki. Catatan dan jurnal asal tetap tersimpan.' if meta else 'Menyiapkan identitas, item dan perbandingan versi terbaru. Belum ada perubahan pada pembukuan.')
+    notice=('Perubahan berlaku pada tanggal transaksi '+escape(day)+'. Catatan sebelumnya tetap tersimpan di riwayat.'if meta else 'Menyiapkan rincian biaya. Belum ada perubahan tersimpan.')
     reason_input='<label>Alasan perubahan (wajib)<input name="alasan" minlength="6" maxlength="240" required value="'+escape(reason,quote=True)+'"></label>'
     immediate=bool(meta and meta.get('semua_langsung'))
     cash=meta.get('item_kas',{}) if meta else {}
@@ -161,12 +161,12 @@ def _ui(request,session,ident,key,revision,values,choices=None,*,meta=None,reaso
     retained=meta['jumlah_item'] if cash or paid else 0
     payment_note=('Menyiapkan dampak kas dan utang dari versi asal. Belum ada perubahan pembukuan.' if meta is None else 'Item kas asal dipertahankan bruto, penerima dan rekeningnya. Item asal tidak dihapus; item terutang baru dapat ditambahkan di akhir. Koreksi ini tidak mencatat pembayaran baru.' if cash else 'Semua item tetap terutang. Pembayaran dicatat terpisah dari versi terbaru. Tidak memindahkan uang.')
     if immediate:payment_note='Koreksi mengganti catatan biaya dan saldo buku rekening pada tanggal asal. Tidak menjalankan pembayaran atau transfer bank.'
-    if paid:payment_note+=' Pembayaran yang sudah ada tetap pada item asal. Bruto minimum tiap item mengikuti puncak historis; rincian pembayaran dapat dibuka dari detail.'
+    if paid:payment_note+=' Pembayaran tetap pada item asal. Jumlah minimum ditampilkan pada item yang sudah dibayar.'
     summary,marker,detail=comparison.partition('<details>')
-    return ('<div class="biaya-editor-region"><style>.biaya-editor fieldset{min-width:0}.biaya-form-fields{border:0;margin:0;padding:0}.biaya-item{border:1px solid #ccdcd3;border-radius:12px;margin:10px 0;padding:14px}.biaya-item legend{font-weight:700}.biaya-editor .biaya-fixed-field{overflow-wrap:anywhere;word-break:normal}.biaya-editor .biaya-fixed-amount{white-space:nowrap}.biaya-item-actions{display:flex;gap:8px;flex-wrap:wrap}.biaya-editor .biaya-item-actions button{background:#eef5ef;color:#22513e}.edit-measure{border-bottom:1px solid #d5e1d8;padding:6px 0}.edit-measure h3{font-size:14px}.edit-measure h4{overflow-wrap:anywhere;margin:8px 0}.edit-measure dl{margin:8px 0!important}.edit-measure dd{margin:0;white-space:nowrap;font-weight:700;font-variant-numeric:tabular-nums}.edit-notice{border-left:4px solid #527860;padding:14px 18px;background:#edf4ef;border-radius:8px}</style>'
-        +'<h2>'+escape(number or 'Biaya')+' · Versi '+str(version)+'</h2><p class="edit-notice">'+notice+'</p>'
+    return ('<div class="biaya-editor-region biaya-surface"><style>.biaya-editor fieldset{min-width:0}.biaya-form-fields{border:0;margin:0;padding:0}.biaya-item{border:1px solid #ccdcd3;border-radius:12px;margin:10px 0;padding:14px}.biaya-item legend{font-weight:700}.biaya-editor .biaya-fixed-field{overflow-wrap:anywhere;word-break:normal}.biaya-editor .biaya-fixed-amount{white-space:nowrap}.biaya-item-actions{display:flex;gap:8px;flex-wrap:wrap}.biaya-editor .biaya-item-actions button{background:#eef5ef;color:#22513e}.edit-measure{border-bottom:1px solid #d5e1d8;padding:6px 0}.edit-measure h3{font-size:14px}.edit-measure h4{overflow-wrap:anywhere;margin:8px 0}.edit-measure dl{margin:8px 0!important}.edit-measure dd{margin:0;white-space:nowrap;font-weight:700;font-variant-numeric:tabular-nums}.edit-notice{border-left:4px solid #527860;padding:14px 18px;background:#edf4ef;border-radius:8px}</style>'
+        +base.ui69.tabs('biaya')+'<h2>Ubah Biaya '+escape(number or '')+'</h2><p class="edit-notice">'+notice+'</p>'
         +(_blocked(meta) if blocked and meta else '')
-        +('<p role="alert" tabindex="-1" autofocus>'+escape(error)+'</p>' if error else '')
+        +base.error_markup(error,'ubah')
         +'<p data-form-action-status role="status" aria-live="polite" hidden></p>'
         +f'<form class="biaya-editor" data-inline-actions="1" data-payable-only="{0 if immediate else 1}" data-fixed-payments="{0 if immediate else 1}" data-immediate-only="{1 if immediate else 0}" method="post" action="{URL}/{ident}/ubah">'
         +web._hidden(request.cookies.get('lajur_csrf',''))+web._company_hidden(session)

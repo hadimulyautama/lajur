@@ -92,6 +92,19 @@ if faktur_jasa_web.enabled():
     app.include_router(faktur_koreksi_router)
 
 
+from .biaya_berulang58_web import router as biaya_berulang58_router
+app.include_router(biaya_berulang58_router)
+
+@app.on_event('startup')
+async def start_recurring_expenses():
+    import asyncio
+    from . import biaya_berulang58_runner as runner
+    app.state.expense_recurring_stop=None
+    app.state.expense_recurring_task=None
+    if runner.enabled():
+        app.state.expense_recurring_stop=asyncio.Event()
+        app.state.expense_recurring_task=asyncio.create_task(runner.serve(app.state.expense_recurring_stop))
+
 @app.on_event('startup')
 async def start_recurring():
     import asyncio
@@ -117,7 +130,7 @@ async def stop_schedules():
     import asyncio
     tasks=[]
     # Stop both schedulers before waiting; the shutdown budget is shared.
-    for name in ('recurring','prepaid'):
+    for name in ('recurring','prepaid','expense_recurring'):
         stop=getattr(app.state,name+'_stop',None)
         task=getattr(app.state,name+'_task',None)
         if stop is not None:stop.set()

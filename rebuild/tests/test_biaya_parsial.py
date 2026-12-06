@@ -24,7 +24,7 @@ class PartialFormTests(unittest.TestCase):
         html=form_workspace(self.values,{},payable_only=True,paid_locks={1:self.fixed},retained_count=2)
         inputs=Markup(html).find('input',name='item[1][penerima]')
         self.assertEqual(len(inputs),1);self.assertEqual(inputs[0]['value'],str(self.person))
-        self.assertIn('Bruto minimum untuk seluruh histori: Rp30.000,00',html)
+        self.assertIn('Jumlah minimum item ini: Rp30.000,00',html)
         self.assertNotIn('value="hapus:1"',html);self.assertNotIn('value="salin:2"',html)
         self.assertNotIn('value="langsung"',html)
 

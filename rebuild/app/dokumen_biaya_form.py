@@ -141,7 +141,7 @@ def rincian_item(index, row, pilihan, *, count, focus, scope='form', payable_onl
 
     tags = ', '.join(row.get('tag', ()))
     keypad = ('<div class="biaya-item-actions">'
-              + (f'<button type="submit" name="aksi" value="salin:{index}" formnovalidate>Salin pilihan item {index}</button>' if count < MAX_ITEM and index>retained_count else '')
+              + (f'<button type="submit" name="aksi" value="salin:{index}" formnovalidate>Salin pengaturan item {index}</button>' if count < MAX_ITEM and index>retained_count else '')
               + (f'<button class="biaya-item-delete" style="color:#9b2929;background:#fff3f1;border:1px solid #be6660" type="submit" name="aksi" value="hapus:{index}" formnovalidate>Hapus item {index}</button>' if count > 1 and index>retained_count else '')
               + '</div>')
     fixed_recipient=cash_lock or paid_lock
@@ -150,12 +150,13 @@ def rincian_item(index, row, pilihan, *, count, focus, scope='form', payable_onl
             +'<input type="hidden" name="item['+str(index)+'][penerima]" value="'+_text(fixed_recipient['penerima'])+'"></div>')
     else:recipient=select_('penerima', 'Penerima item', [('', 'Pilih penerima'), *pilihan.get('penerima', [])])
     active = ' autofocus' if focus == index else ''
-    return (f'<fieldset class="biaya-item"><legend>Item biaya {index}</legend><div class="form-grid">'
+    return (f'<fieldset class="biaya-item" id="biaya-{scope}-item-{index}" tabindex="-1"><legend>Item biaya {index}</legend><div class="form-grid biaya-item-main">'
             + recipient
             + input_('uraian', 'Uraian', ' maxlength="420" required' + active)
             + select_('akun_beban', 'Akun beban', [('', 'Pilih akun beban'), *pilihan.get('akun_beban', [])])
             + input_('jumlah', 'Jumlah (Rp)', ' inputmode="decimal" maxlength="16" required')
-            + ('<p class="biaya-fixed-field">Pembayaran tetap pada item asal: '+rupiah(paid_lock['dibayar'])+' tercatat. Bruto minimum untuk seluruh histori: '+rupiah(paid_lock['minimum'])+'. Penerima dan akun utang '+_text(paid_lock['rekening'])+' tetap.</p>' if paid_lock else '')
+            + '</div><div class="form-grid biaya-item-meta">'
+            + ('<p class="biaya-fixed-field">Pembayaran tetap pada item asal: '+rupiah(paid_lock['dibayar'])+' tercatat. Jumlah minimum item ini: '+rupiah(paid_lock['minimum'])+'. Penerima dan akun utang '+_text(paid_lock['rekening'])+' tetap.</p>' if paid_lock else '')
             + ('<span hidden><input type="checkbox" data-item-custom></span><p class="muted" data-item-payment-note>Bayar langsung · rekening dapat diperbaiki</p>'
                + '<div class="biaya-field" hidden><input type="hidden" name="item['+str(index)+'][mode_bayar]" value="langsung"></div>'
                + select_('akun_kas', 'Rekening pembayaran item', [('', 'Pilih rekening'), *pilihan.get('akun_kas', [])])
@@ -170,8 +171,8 @@ def rincian_item(index, row, pilihan, *, count, focus, scope='form', payable_onl
             + _input(f'item[{index}][tag]', 'Tag item (pisahkan dengan koma)', tags, ' maxlength="350"')
             + select_('mode_pajak', 'Pajak item', [('tanpa_pajak', 'Tanpa pajak'), ('termasuk', 'Harga termasuk pajak'),
                                                     ('belum_termasuk', 'Harga belum termasuk pajak')])
-            + select_('versi_pajak', 'Versi pajak pembelian', [('', 'Pilih bila memakai pajak'), *pilihan.get('pajak', [])])
-            + select_('kredit_ppn', 'Pencatatan PPN item', [('', 'Pilih bila memakai pajak'),
+            + select_('versi_pajak', 'Pajak pembelian', [('', 'Pilih bila memakai pajak'), *pilihan.get('pajak', [])])
+            + select_('kredit_ppn', 'Perlakuan PPN', [('', 'Pilih bila memakai pajak'),
                     ('beban','Bagian dari biaya'),('masukan','Catat sebagai PPN Masukan')])
             + '</div>' + keypad + '</fieldset>')
 
@@ -180,10 +181,10 @@ def form_workspace(values, pilihan, *, focus=None, scope='form', locked=False, i
     """Markup yang dapat dirender ulang server tanpa menghilangkan nilai pengguna."""
     rows = values.get('items') or [{}]
     add = '<button type="submit" name="aksi" value="tambah" formnovalidate>Tambah item</button>' if len(rows) < MAX_ITEM else ''
-    return ('<section class="panel"><h2>Identitas biaya</h2><div class="form-grid">'
+    return ('<section class="panel"><h2>Informasi transaksi</h2><div class="form-grid">'
             + ('<div><strong>Nomor biaya</strong><p>'+_text(values.get('nomor',''))+'</p><input type="hidden" name="nomor" value="'+_text(values.get('nomor',''))+'"></div>'
                + '<div><strong>Tanggal asal (tetap)</strong><p>'+_text(tanggal_tampil(values.get('tanggal','')))+'</p><input type="hidden" name="tanggal" value="'+_text(values.get('tanggal',''))+'"></div>'
-               if locked else _input('nomor', 'Nomor biaya', values.get('nomor', ''), ' maxlength="64" placeholder="Otomatis jika dikosongkan"')
+               if locked else _input('nomor', 'Nomor biaya (otomatis)', values.get('nomor', ''), ' maxlength="64" placeholder="Otomatis jika dikosongkan"')
                + _input('tanggal', 'Tanggal transaksi', values.get('tanggal', ''), ' type="date" required'))
             + _input('referensi', 'Referensi', values.get('referensi', ''), ' maxlength="160"')
             + '</div>'+identity_extra+'</section><section class="panel" aria-label="Rincian item biaya">'
@@ -191,6 +192,13 @@ def form_workspace(values, pilihan, *, focus=None, scope='form', locked=False, i
             + ''.join(rincian_item(i, row, pilihan, count=len(rows), focus=focus, scope=scope, payable_only=payable_only, immediate_only=immediate_only, pending_payment=pending_payment, cash_lock=(cash_locks or {}).get(i), paid_lock=(paid_locks or {}).get(i), retained_count=retained_count) for i, row in enumerate(rows, 1))
             + add + '<p>Salin pilihan menyalin penerima, rekening, akun, tag dan pajak, tanpa menyalin nominal atau uraian.</p>'
             + '</section>')
+
+
+def error_markup(message, scope='loaded'):
+    if not message:return ''
+    matched=re.search(r'Item\s+([1-9][0-9]?)',str(message),re.I)
+    link=(' <a href="#biaya-'+_text(scope)+'-item-'+matched[1]+'">Periksa item '+matched[1]+'</a>')if matched else ''
+    return '<div class="biaya-validation" role="alert" tabindex="-1" autofocus><strong>Periksa isian</strong><p>'+_text(message)+link+'</p></div>'
 
 
 from .dokumen_biaya_interaksi import FORM_BEHAVIOR

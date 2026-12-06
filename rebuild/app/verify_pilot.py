@@ -95,7 +95,11 @@ def verify_company_bridge(connection):
     from . import dp_pemesanan_startup45 as dp_contract
     from . import pengiriman_startup46 as delivery_contract
     from . import penjualan47_startup as sales_contract
-    expected_catalogue=sales_contract.expected_system_catalogue(connection)
+    from . import biaya_lunas57_startup as settled_contract
+    from . import biaya_berulang58_startup as expense_recurring_contract
+    expected_catalogue=expense_recurring_contract.expected_system_catalogue(connection)
+    if expected_catalogue is None:expected_catalogue=settled_contract.expected_system_catalogue(connection)
+    if expected_catalogue is None:expected_catalogue=sales_contract.expected_system_catalogue(connection)
     if expected_catalogue is None:expected_catalogue=delivery_contract.expected_system_catalogue(connection)
     if expected_catalogue is None:expected_catalogue=dp_contract.expected_system_catalogue(connection)
     if expected_catalogue is None:expected_catalogue=order_contract.expected_system_catalogue(connection)

@@ -405,3 +405,11 @@ Melanjutkan peta kanonis dan #65, bukan pemetaan baru. Aplikasi `3bd2d79c12e27bf
 - Tulis sintetis/browser HP-desktop PASS; hosted daftar/detail/form/Batal baca-saja PASS, hosted entry/Ubah/Hapus belum diuji. Aturan menghapus dokumen dengan pembayaran harus menyelesaikan dependensi pembayaran lebih dahulu; uang nyata tidak dihapus hanya untuk membuka blokir, dan audit tetap. Belum menyatakan seluruh modul telah diaudit ulang terhadap aturan ini.
 
 Pengiriman dan tagihan bersumber adalah dependensi berikut; writer Faktur Barang31 lama tidak boleh mengeluarkan stok/HPP lagi setelah pengiriman. Alokasi DP kelak Dr Uang Muka/Cr Piutang, tanpa penerimaan kas kedua.
+
+### Checkpoint Biaya — 7 Desember 2026
+
+Baseline aktual #68 `c7a2e97b0558cb5929f29ac9bee7f1df8d5c81a8`, skema0056; checkpoint kandidat lama di atas tetap histori. Fokus baru sesuai pengguna: kelengkapan alur dan UI/UX Biaya, bukan fitur Penjualan tambahan.
+
+Keputusan terbaru: **satu daftar transaksi Biaya** dengan penanda dan filter **Sekali/Berulang**. Tab **Biaya Berulang** mengawasi jadwal, tidak memisahkan atau menggandakan transaksi hasil. Asal berulang memakai relasi bertipe per perusahaan/akar/versi/ordinal; tidak ditebak dari nomor atau referensi.
+
+Kontrak kandidat57/58, kontrol dan batas: [Biaya Berulang58](BIAYA-BERULANG58.md). Bukti implementasi terhadap peta kanonis: [matriks Biaya69](qa/biaya69/MATRIKS.md). Bayar Nanti tanpa PPN merupakan cakupan jadwal pertama; belum menyatakan parity lengkap atau sudah tayang. Satu pemilik integrasi, review UI/frontend/backend/PostgreSQL/akuntansi dan QA independen; tidak ada CI penuh atau mutasi data Beta pada checkpoint ini.

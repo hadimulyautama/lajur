@@ -1,5 +1,6 @@
 """Read models for immutable expense versions; no feature flag may hide committed events."""
 from .list_paging import size as list_size,offset as list_offset,page as list_page,history_sql,history_controls,window as list_window
+from . import biaya_lunas57_gate as settled
 from . import dokumen_biaya_parsial_gate as partial
 from . import dokumen_biaya_koreksi_gate as gate, dokumen_biaya_campuran_gate as mixed, dokumen_biaya_langsung_gate as direct
 
@@ -63,7 +64,7 @@ def info(conn,ident):
     elif not result['ada_item'] or (not result['ada_terutang'] and not result['semua_langsung']):reason='Ubah belum mendukung biaya yang seluruhnya dibayar langsung.'
     elif not result['semua_terutang'] and not result['campuran_siap']:reason='Ubah belum mendukung biaya tunai atau campuran.'
     elif result['riwayat_pembayaran'] and not result['parsial_siap']:reason='Ada riwayat pembayaran. Ubah belum mendukung pembayaran sebagian, lunas, atau pembayaran yang pernah dibalik.'
-    elif result['parsial_siap'] and result['ada_terutang'] and result['sisa_terutang']==0:reason='Ubah dokumen yang seluruh utangnya lunas belum didukung. Koreksi pembayaran tersedia melalui versi terbaru.'
+    elif result['parsial_siap'] and result['ada_terutang'] and result['sisa_terutang']==0 and not(settled.installed(conn)and settled.ready(conn)):reason='Ubah dokumen yang seluruh utangnya lunas belum didukung. Koreksi pembayaran tersedia melalui versi terbaru.'
     elif not result['periode_terbuka']:reason='Periode tanggal asal tidak terbuka. Tanggal tidak dapat dipindahkan melalui Ubah ini.'
     elif not result['akun_asal_siap']:reason='Akun jurnal asal tidak lagi aktif atau dapat diposting. Koreksi belum dapat dilakukan.'
     else:reason=''

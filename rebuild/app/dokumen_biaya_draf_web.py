@@ -15,9 +15,10 @@ from psycopg.types.json import Jsonb
 from fastapi import APIRouter, HTTPException, Request
 from fastapi.responses import RedirectResponse, JSONResponse
 
+from . import biaya69_tampilan as ui69, dokumen_biaya_daftar as daftar69
 from . import biaya_terutang, dokumen_biaya_laporan, dokumen_biaya_preview, kas_bank, koreksi_item_gate, web
 from .dokumen_biaya import DokumenTidakValid
-from .dokumen_biaya_form import FORM_BEHAVIOR, MAX_BODY, ROW_ACTION, baca_form, form_workspace, susun_item, pembayaran_ui, susun_pembayaran
+from .dokumen_biaya_form import FORM_BEHAVIOR, MAX_BODY, ROW_ACTION, baca_form, form_workspace, susun_item, pembayaran_ui, susun_pembayaran, error_markup
 from . import dokumen_biaya_duplikat as duplikat
 from . import dokumen_biaya_hapus_gate as removal
 from . import dokumen_biaya_koreksi as koreksi_dokumen, dokumen_biaya_koreksi_gate as koreksi_dokumen_gate
@@ -37,58 +38,50 @@ def _ref(request):
 
 
 def daftar_dokumen(request, session, q='', page=1):
-    if not 1<=page<=100000 or len(q)>100 or '\x00' in q:
-        raise HTTPException(422,'Pencarian atau halaman biaya tidak valid.')
-    columns = ('Nomor','Tanggal','Referensi','Item','Total diposting','Status')
-    headers = ''.join(f'<th scope="col">{v}</th>' for v in columns)
-    fixed = (f'<p class="subtitle">Biaya langsung dan terutang dalam satu dokumen.</p>'
-             f'<p><a class="action" href="{URL}/baru">Tambah biaya</a> · '
-             f'<a href="{URL}/laporan">Saldo utang per item</a> · '
-             '<a href="/biaya-terutang">Biaya format sebelumnya</a> · <a href="/biaya/riwayat-dihapus">Riwayat dihapus</a></p>'
-             '<form method="get" action="/biaya"><label>Cari nomor atau referensi'
-             f'<input type="search" name="q" maxlength="100" value="{escape(q,quote=True)}"></label>'
-             '<button>Cari</button></form>')
+    params=request.query_params
+    status=params.get('status','semua');mulai=params.get('mulai','');sampai=params.get('sampai','')
+    person=params.get('penerima','');order=params.get('urut','tanggal_desc');jenis=params.get('jenis','semua')
+    if jenis not in ('semua','sekali','berulang'):raise HTTPException(422,'Jenis biaya tidak valid.')
+    try:daftar69._filters(q,status,page,mulai,sampai,person,order)
+    except ValueError as error:raise HTTPException(422,str(error))from None
+    query=dict(q=q,status=status,mulai=mulai,sampai=sampai,penerima=person,urut=order,jenis=jenis)
+    def filters(contacts=(),loading=False):
+        def select(name,label,selected,options):
+            return '<label>'+label+'<select name="'+name+'"'+(' disabled'if loading and name=='penerima'else '')+'>'+''.join('<option value="'+escape(str(k),quote=True)+'"'+(' selected'if str(k)==selected else '')+'>'+escape(str(v))+'</option>'for k,v in options)+'</select></label>'
+        return ('<form class="panel biaya-filters" method="get" action="/biaya" aria-label="Cari dan filter biaya">'
+            '<label class="biaya-search">Cari biaya<input type="search" name="q" maxlength="100" placeholder="Nomor, referensi, atau penerima" value="'+escape(q,quote=True)+'"></label>'
+            +select('jenis','Jenis biaya',jenis,[('semua','Semua biaya'),('sekali','Sekali'),('berulang','Berulang')])
+            +select('status','Status pembayaran',status,[('semua','Semua status'),('belum','Belum dibayar'),('sebagian','Dibayar sebagian'),('lunas','Lunas'),('draf','Draf')])
+            +'<details class="biaya-filter-more"'+(' open'if mulai or sampai or person or order!='tanggal_desc'else '')+'><summary>'+ui69.icon('filter')+'Filter lainnya'+(' <span class="biaya-filter-count">'+str(sum(bool(x)for x in (mulai,sampai,person,order!='tanggal_desc')))+'</span>'if mulai or sampai or person or order!='tanggal_desc'else '')+'</summary><div class="biaya-filter-extra">'
+            +'<label>Dari tanggal<input type="date" name="mulai" value="'+escape(mulai,quote=True)+'"></label><label>Sampai tanggal<input type="date" name="sampai" value="'+escape(sampai,quote=True)+'"></label>'
+            +select('penerima','Penerima',person,[('','Semua penerima'),*contacts])
+            +select('urut','Urutkan',order,[('tanggal_desc','Terbaru'),('tanggal_asc','Terlama'),('jumlah_desc','Jumlah terbesar'),('jumlah_asc','Jumlah terkecil'),('nomor_asc','Nomor biaya')])+'</div></details>'
+            +'<input type="hidden" name="per_page" value="'+str(list_size())+'"><div class="biaya-filter-actions"><button type="submit">Terapkan</button><a class="biaya-secondary" href="/biaya">Reset filter</a></div></form>')
+    headers=''.join('<th scope="col">'+x+'</th>'for x in ('Nomor','Tanggal','Penerima','Referensi','Jumlah','Dibayar','Sisa','Status'))
     def table(rows=None):
-        body = ''
-        for ident,number,day,ref,count,total,is_posted in (rows or [])[:list_size()]:
-            values = (tanggal_tampil(day),ref,count,kas_bank.rupiah(total) if is_posted else '—',
-                      'Diposting' if is_posted else 'Draf')
-            body += (f'<tr><td><a href="{URL}/{ident}">{escape(number)}</a></td>'
-                     + ''.join(f'<td>{escape(str(v))}</td>' for v in values) + '</tr>')
-        if rows==[]:
-            note = 'Tidak ada hasil yang cocok.' if q or page>1 else 'Belum ada dokumen biaya.'
-            body = f'<tr><td colspan="6">{note}</td></tr>'
-        return (f'<section class="panel"><div class="table-wrap" tabindex="0" aria-label="Dokumen biaya">'
-                f'<table><thead><tr>{headers}</tr></thead><tbody>{body}</tbody></table></div></section>')
+        body=''
+        for ident,number,day,ref,count,total,posted,people,paid,remaining,*origin in(rows or ())[:list_size()]:
+            state='Draf'if not posted else 'Lunas'if remaining==0 else 'Dibayar sebagian'if paid>0 else 'Belum dibayar'
+            kind='neutral'if not posted else 'success'if remaining==0 else 'warning'
+            body+='<tr><td data-label="Nomor"><a class="biaya-number" href="'+URL+'/'+str(ident)+'">'+escape(number)+'</a><small>'+str(count)+' item · '+(ui69.badge('Berulang','info')if origin and origin[0]else ui69.badge('Sekali','neutral'))+'</small></td><td data-label="Tanggal">'+escape(tanggal_tampil(day))+'</td><td data-label="Penerima">'+escape(people)+'</td><td data-label="Referensi">'+escape(ref or '—')+'</td>'
+            body+=''.join('<td class="biaya-money" data-label="'+label+'">'+(kas_bank.rupiah(v)if posted else '—')+'</td>'for label,v in zip(('Jumlah','Dibayar','Sisa'),(total,paid,remaining)))+'<td data-label="Status">'+ui69.badge(state,kind)+'</td></tr>'
+        if rows==[]:body='<tr><td colspan="8">Tidak ada biaya yang sesuai filter.</td></tr>'
+        return '<section class="panel"><div class="table-wrap" tabindex="0" aria-label="Daftar biaya"><table class="biaya-table biaya-responsive-table"><thead><tr>'+headers+'</tr></thead><tbody>'+body+'</tbody></table></div></section>'
     def load():
         from .produk_web import navigate
-        with web._principal(session,read_snapshot=True) as conn:
+        with web._principal(session,read_snapshot=True)as conn:
             notice=''
-            try:deleted_id=UUID(request.query_params.get('dihapus',''))
-            except (ValueError,AttributeError):deleted_id=None
+            try:deleted_id=UUID(params.get('dihapus',''))
+            except(ValueError,AttributeError):deleted_id=None
             if deleted_id and removal.installed(conn):
                 if not removal.ready(conn):raise RuntimeError('Metadata Hapus biaya tidak lengkap.')
-                if conn.execute('SELECT 1 FROM lajur.penghapusan_biaya WHERE id=%s AND pengguna_id=%s',(deleted_id,session[0])).fetchone():
-                    notice='<p role="status">Biaya berhasil dihapus.</p>'
-            if koreksi_dokumen_gate.installed(conn):
-                query=koreksi_dokumen.LIST_CURRENT.replace('WHERE NOT EXISTS(SELECT FROM lajur.koreksi_dokumen_biaya nxt',
-                    'WHERE true '+removal.active_filter(conn)+' AND NOT EXISTS(SELECT FROM lajur.koreksi_dokumen_biaya nxt')
-                rows=partial.execute(conn,list_sql(query),(q,q,q,list_offset(page))).fetchall()
-            else:
-                rows = partial.execute(conn,list_sql("""WITH daftar AS (
-                SELECT d.perusahaan_id,d.id,d.nomor,d.tanggal,d.referensi,jsonb_array_length(d.item) AS n
-                FROM lajur.draf_dokumen_biaya d WHERE strpos(lower(d.nomor),lower(%s))>0
-                     OR strpos(lower(d.referensi),lower(%s))>0
-                ORDER BY d.tanggal DESC,d.id LIMIT 101 OFFSET %s
-            )
-            SELECT d.id,d.nomor,d.tanggal,d.referensi,d.n,
-                coalesce((SELECT sum(i.jumlah) FROM lajur.item_dokumen_biaya i
-                    WHERE (i.perusahaan_id,i.dokumen_id)=(d.perusahaan_id,d.id)),0),
-                p.jurnal_id IS NOT NULL FROM daftar d LEFT JOIN lajur.posting_dokumen_biaya p
-                    ON (p.perusahaan_id,p.id)=(d.perusahaan_id,d.id)
-                ORDER BY d.tanggal DESC,d.id"""),(q,q,list_offset(page))).fetchall()
-        return notice+table(rows)+navigate('/biaya',page,len(rows)>list_size(),{'q':q})
-    return web._stream_page('Biaya',session,request,load,table(),fixed=fixed)
+                if conn.execute('SELECT 1 FROM lajur.penghapusan_biaya WHERE id=%s AND pengguna_id=%s',(deleted_id,session[0])).fetchone():notice='<p role="status">Biaya berhasil dihapus.</p>'
+            rows=daftar69.load(conn,q,status,page,mulai=mulai,sampai=sampai,penerima=person,urut=order,jenis=jenis)
+            contacts=conn.execute("SELECT id::text,nama FROM lajur.kontak WHERE aktif OR id::text=%s ORDER BY(id::text=%s)DESC,lower(nama),id LIMIT 80",(person,person)).fetchall()
+        return '<div class="biaya-surface">'+notice+filters(contacts)+table(rows)+navigate('/biaya',page,len(rows)>list_size(),query)+'</div>'
+    fixed=(ui69.STYLES+ui69.tabs('biaya')+'<div class="biaya-surface"><div class="biaya-page-header"><p>Catat dan pantau pengeluaran perusahaan.</p><a class="action" href="'+URL+'/baru">'+ui69.icon('plus')+'Tambah Biaya</a></div>'
+       '<details class="biaya-history"><summary>Laporan dan riwayat</summary><div class="biaya-toolbar"><a href="'+URL+'/laporan">Saldo utang per item</a><a href="/biaya/riwayat-dihapus">Riwayat dihapus</a><a href="/biaya-terutang">Biaya format sebelumnya</a></div></details></div>')
+    return web._stream_page('Biaya',session,request,load,'<div class="biaya-surface">'+filters(loading=True)+table()+'</div>',fixed=fixed)
 
 
 def _draft(conn, ident):
@@ -139,16 +132,16 @@ def _ui(request, session, ident, revision, key, values, choices=None, *, focus=N
     preview, detail_marker, detail_content = preview.partition('<details>')
     preview_details = detail_marker + detail_content
     payment_ui = payment_ui or pembayaran_ui(None, values.get('items') or [{}])
-    alert = f'<p role="alert" tabindex="-1" autofocus>{escape(error)}</p>' if error else ''
-    return ('<div class="biaya-editor-region"><style>.biaya-editor fieldset{min-width:0}.biaya-editor .biaya-form-fields{border:0;padding:0;margin:0}'
+    alert = error_markup(error)
+    return (ui69.tabs('biaya')+'<div class="biaya-editor-region biaya-surface"><style>.biaya-editor fieldset{min-width:0}.biaya-editor .biaya-form-fields{border:0;padding:0;margin:0}'
             '.biaya-editor .biaya-item{border:1px solid #ccdcd3;border-radius:12px;margin:10px 0;padding:10px 14px 14px}'
             '.biaya-item-actions{display:flex;gap:8px;flex-wrap:wrap}.biaya-item-actions button{background:#eef5ef;color:#22513e}'
             '.biaya-editor legend{font-weight:700}</style>'
             + duplikat.actions(ident if enabled and revision else None,draft=True)
             + source_notice
             + '<p data-form-action-status role="status" aria-live="polite" hidden></p>'
-            + '<p class="subtitle">Isi biaya, periksa ringkasannya, lalu simpan sekali untuk mencatat pembukuan.</p>' + alert
-            + f'<form class="biaya-editor"'+(' data-inline-actions="1"' if source else '')+f' method="post" action="{URL}/{ident}">'
+            + '<p class="subtitle">Isi rincian biaya dan pilih Simpan Biaya. Ringkasan mengikuti isian Anda.</p>' + alert
+            + f'<form class="biaya-editor" data-inline-actions="1" method="post" action="{URL}/{ident}">'
             + web._hidden(request.cookies.get('lajur_csrf','')) + web._company_hidden(session)
             + _hidden('request_key',key) + _hidden('revisi',revision)
             + (_hidden('salinan_dari',source) if source else '')
@@ -157,7 +150,7 @@ def _ui(request, session, ident, revision, key, values, choices=None, *, focus=N
             + '<button type="submit" name="aksi" value="periksa" hidden formnovalidate tabindex="-1">Periksa isian</button>'
             + '<div class="biaya-layout"><div><div class="biaya-default biaya-js-only" hidden>'
               '<label><input type="checkbox" role="switch" data-bayar-nanti>Bayar Nanti</label>'
-              '<p>Berlaku untuk item yang mengikuti dokumen. Atur pengecualian pada item bila pembayarannya berbeda.</p></div>'
+              '<p>Aktifkan untuk mencatat utang. Pembayaran berbeda dapat diatur pada setiap item.</p></div>'
             + form_workspace(values, choices or {}, focus=focus, scope='loaded' if enabled else 'shell')
             + '<details class="panel biaya-contact-search"><summary>Cari penerima lain</summary>'
               '<label>Cari penerima<input name="q" type="search" maxlength="100" value="' + escape(q,quote=True)
@@ -175,7 +168,7 @@ def _ui(request, session, ident, revision, key, values, choices=None, *, focus=N
               '<div data-inline-details>' + preview_details + '</div>'
               '<p class="muted">Simpan Biaya mencatat beban, rekening dan utang. Tidak memindahkan uang di bank.</p>'
               '</aside></div></fieldset></form>'
-            + (f'<p><a href="{URL}/{ident}/posting">Periksa dan posting draf tersimpan</a></p>' if enabled and revision else '') + FORM_BEHAVIOR+'</div>')
+            + (f'<p><a href="{URL}/{ident}/posting">Periksa dan posting draf tersimpan</a></p>' if enabled and revision else '') + FORM_BEHAVIOR+ui69.STYLES+'</div>')
 
 
 @router.get(URL + '/baru')
@@ -384,6 +377,12 @@ def _ubah(request, ident, values, context):
 
 
 
+def _preview_period(conn,values):
+    day=date.fromisoformat(values['tanggal'])
+    if conn.execute('SELECT lajur.periode_jurnal_manual35(%s)',(day,)).fetchone()!=(True,):
+        raise DokumenTidakValid('Tanggal transaksi berada pada periode tertutup atau belum tersedia. Pilih tanggal pada periode terbuka.')
+
+
 @router.post(URL + '/{ident}/pratinjau')
 async def preview_unsaved(request: Request, ident: UUID):
     values, context = await _body(request)
@@ -403,6 +402,7 @@ def _preview_unsaved(request,values,context,ident=None):
                 return JSONResponse(dict(company=str(company),state='blocked',message='Biaya sudah dihapus.',href=URL+'/'+str(ident)),status_code=409,
                     headers={'Cache-Control':'no-store','X-Lajur-Recovery':'document'})
             result, labels = dokumen_biaya_preview.hitung(conn,values)
+            _preview_period(conn,values)
             html = dokumen_biaya_preview.inline(result,labels)
     except DokumenTidakValid as exc:
         state,message,status = 'invalid',str(exc),422
@@ -473,28 +473,31 @@ def _removed_markup(ident,receipt):
 
 def _version_markup(meta,versions):
     if not meta:return ''
-    html='<section class="panel"><h2>Versi '+str(meta['versi'])+'</h2>'
-    if meta.get('dihapus'):
-        html+=_removed_markup(meta['id'],meta['dihapus'])
-    elif meta['pengganti']:
-        html+='<p role="status">Versi ini sudah diganti dan tidak lagi menjadi utang aktif.</p><a class="action" href="'+URL+'/'+str(meta['terbaru'])+'">Buka versi terbaru</a>'
-    elif koreksi_dokumen_gate.enabled():
-        html+=('<a class="action" href="'+URL+'/'+str(meta['id'])+'/ubah">Ubah biaya</a>' if meta['boleh_ubah'] else '<p>'+escape(meta['alasan_blokir'])+'</p>')
-    if not meta.get('dihapus') and not meta['pengganti'] and removal.enabled():
-        html+='<p><a href="'+URL+'/'+str(meta['id'])+'/hapus">Hapus</a></p>'
+    html='<details class="panel biaya-history"><summary>'+ui69.icon('history')+'Riwayat perubahan · versi '+str(meta['versi'])+'</summary>'
+    if meta.get('dihapus'):html+=_removed_markup(meta['id'],meta['dihapus'])
+    elif meta['pengganti']:html+='<p>Versi ini sudah diganti. <a href="'+URL+'/'+str(meta['terbaru'])+'">Buka versi terbaru</a>.</p>'
     if versions:
-        html+='<h3>Riwayat versi</h3><p><a href="'+URL+'/'+str(meta['akar'])+'">Buka versi 1</a></p><ol>'
+        html+='<p><a href="'+URL+'/'+str(meta['akar'])+'">Buka versi pertama</a></p><ol>'
         for version,source,target,reverse,day,reason,when,actor,physical,journal in versions[:list_size()]:
-            html+='<li><a href="'+URL+'/'+str(target)+'">Versi '+str(version)+'</a> · '+escape(reason)+'<br>Dicatat '+'<time datetime="'+escape(when.isoformat(),quote=True)+'">'+when.astimezone(ZoneInfo('Asia/Jakarta')).strftime('%d-%m-%Y %H:%M')+' WIB</time> · tanggal pembukuan '+tanggal_tampil(day)+'<br><a href="/jurnal/'+str(reverse)+'">Jurnal pembalik</a> · <a href="/jurnal/'+str(journal)+'">Jurnal pengganti</a></li>'
-        html+='</ol>'+history_controls(versions,'versi_page','Versi biaya per halaman')+'<details><summary>Identitas pencatatan</summary><p>Nomor fisik versi ini: '+escape(meta['nomor_fisik'])+'</p></details>'
-    return html+'</section>'
+            html+='<li><a href="'+URL+'/'+str(target)+'">Versi '+str(version)+'</a> · '+escape(reason)+'<br><time datetime="'+escape(when.isoformat(),quote=True)+'">'+when.astimezone(ZoneInfo('Asia/Jakarta')).strftime('%d-%m-%Y %H:%M')+' WIB</time> · tanggal transaksi '+tanggal_tampil(day)+'<details><summary>Jurnal perubahan</summary><a href="/jurnal/'+str(reverse)+'">Jurnal pembalik</a> · <a href="/jurnal/'+str(journal)+'">Jurnal pengganti</a></details></li>'
+        html+='</ol>'+history_controls(versions,'versi_page','Versi biaya per halaman')
+    html+='<p>Identitas versi: '+escape(meta['nomor_fisik'])+'</p>'
+    return html+'</details>'
 
 
 def _posted_detail(conn,row,ident):
     from .nomor_jurnal import labels
     history=_riwayat_bayar(conn,ident)
     numbers=labels(conn,[row[5]]+[j for r in history[:list_size()] for j in (r[0],r[5])])
-    return _posted(row,ident,_detail_items(conn,ident),history,numbers=numbers,**_version_data(conn,ident))
+    origin=''
+    from . import biaya_berulang58_gate as recurring
+    if recurring.installed(conn):
+        if not recurring.ready(conn):raise RuntimeError('Metadata Biaya Berulang belum lengkap.')
+        link=conn.execute('''SELECT a.jadwal_akar_id,a.ordinal FROM lajur.asal_biaya_berulang58 a
+          WHERE a.perusahaan_id=(SELECT perusahaan_id FROM lajur.konteks())AND a.dokumen_akar_id=coalesce(
+           (SELECT k.akar_id FROM lajur.koreksi_dokumen_biaya k WHERE k.perusahaan_id=a.perusahaan_id AND k.pengganti_id=%s),%s)''',(ident,ident)).fetchone()
+        if link:origin='<p class="panel">'+ui69.badge('Berulang','info')+' Dibentuk oleh Sistem · kejadian '+str(link[1])+'. <a href="/biaya/berulang/'+str(link[0])+'">Buka jadwal asal</a></p>'
+    return origin+_posted(row,ident,_detail_items(conn,ident),history,numbers=numbers,**_version_data(conn,ident))
 
 
 def _posted(row, ident, items, history, *, version=None, versions=(),numbers=None):
@@ -530,21 +533,33 @@ def _posted(row, ident, items, history, *, version=None, versions=(),numbers=Non
         if reverse:
             operation = f' · <a href="/jurnal/{reverse}">Dibalik {tanggal_tampil(rev_day)}'+(' · '+escape(numbers[reverse]) if reverse in numbers else '')+f'</a>: {escape(reason)}'
         elif koreksi_item_gate.enabled() and not superseded:
-            operation = f' · <a href="{URL}/{ident}/pembayaran/{payment}/koreksi">Koreksi pembayaran item {no}</a>'
+            operation = f' · <a href="{URL}/{ident}/pembayaran/{payment}/koreksi">Batalkan catatan pembayaran item {no}</a>'
         if intent:
             operation+=' · <a href="'+URL+'/'+str(intent[0])+'">Versi saat pembayaran dicatat</a>'
             if len(intent)>1 and intent[1]:operation+=' · <a href="'+URL+'/'+str(intent[1])+'">Versi saat pembalik dicatat</a>'
         payments.append(f'<li>Item {no} · {tanggal_tampil(day)} · {escape(account)} · {kas_bank.rupiah(amount)} · '
                         f'<a href="/jurnal/{payment}">'+escape(numbers.get(payment,'Jurnal pembayaran'))+f'</a>{operation}</li>')
-    timeline = '<section class="panel"><h2>Riwayat pembayaran</h2><ul>'+''.join(payments)+'</ul>'+history_controls(history,'bayar_page','Pembayaran per halaman')+'</section>'
+    timeline = '<section class="panel"><h2>Riwayat pembayaran</h2>'+('<ul>'+''.join(payments)+'</ul>'if payments else '<p>Belum ada pembayaran terpisah. Pembayaran langsung tercantum pada rincian biaya.</p>')+history_controls(history,'bayar_page','Pembayaran per halaman')+'</section>'
     total = sum(item[6] for item in items)
     remaining = sum(item[8] for item in items if item[7]=='terutang')
-    return (dokumen_biaya_preview.STYLES+_version_markup(version,versions)+duplikat.actions(ident,historical=superseded)+f'<section class="panel expense-review"><h2>{escape(version["nomor_akar"] if version else row[0])}</h2><p>Sudah diposting untuk {tanggal_tampil(row[1])}.</p>'
-            f'<p>Referensi: {escape(row[2] or "—")}</p><p><strong>Total {kas_bank.rupiah(total)}</strong>'+(' · Nilai historis; biaya sudah dihapus.' if deleted else ' · Nilai historis; utang aktif ada pada versi terbaru.' if superseded else f' · Sisa utang tercatat {kas_bank.rupiah(remaining)}')+'</p>'
-            '<p class="muted">Sisa mencakup seluruh pembayaran dan pembalik yang tercatat, termasuk yang bertanggal kemudian. Gunakan laporan untuk saldo pada tanggal tertentu.</p>'
-            f'<p><a href="/jurnal/{row[5]}">'+escape(numbers.get(row[5],'Lihat jurnal'))+'</a> · '
-            f'<a href="{URL}/laporan">Saldo utang per penerima</a></p>'
-            '<ol class="biaya-posted-items review-items">'+''.join(entries)+'</ol></section>'+timeline)
+    number=version['nomor_akar']if version else row[0]
+    state='Dihapus'if deleted else 'Versi sebelumnya'if superseded else 'Lunas'if remaining==0 else 'Dibayar sebagian'if total>remaining else 'Belum dibayar'
+    actions='';blocked=''
+    if not superseded and version and koreksi_dokumen_gate.enabled():
+        if version['boleh_ubah']:actions+='<a class="biaya-secondary" href="'+URL+'/'+str(ident)+'/ubah">'+ui69.icon('edit')+'Ubah</a>'
+        else:blocked='<p class="muted">Ubah: '+escape(version['alasan_blokir'])+'</p>'
+    actions+='<a class="biaya-secondary" href="'+URL+'/'+str(ident)+'/duplikat">'+ui69.icon('copy')+'Duplikat</a>'
+    actions+='<button class="biaya-secondary" type="button" onclick="window.print()">Cetak</button>'
+    if not superseded and removal.enabled():actions+='<a class="biaya-danger" href="'+URL+'/'+str(ident)+'/hapus">'+ui69.icon('trash')+'Hapus</a>'
+    notice=_removed_markup(ident,version['dihapus'])if deleted else ('<p role="status">Ini versi sebelumnya. <a href="'+URL+'/'+str(version['terbaru'])+'">Buka versi terbaru</a>.</p>'if superseded else '')
+    header='<div class="biaya-page-header"><div><h2>'+escape(number)+'</h2>'+ui69.badge(state,'danger'if deleted else 'neutral'if superseded else 'success'if remaining==0 else 'warning')+'</div><div class="biaya-toolbar" aria-label="Aksi biaya">'+actions+'</div></div>'
+    return (dokumen_biaya_preview.STYLES+ui69.STYLES+ui69.tabs('biaya')+'<div class="biaya-surface">'+header+notice+blocked
+        +'<p>Tanggal '+escape(tanggal_tampil(row[1]))+' · Referensi '+escape(row[2]or '—')+'</p>'
+        +ui69.metrics(total,None if superseded else total-remaining,None if superseded else remaining)
+        +'<section class="panel expense-review"><h2>Rincian biaya</h2><ol class="biaya-posted-items review-items">'+''.join(entries)+'</ol></section>'
+        +timeline+_version_markup(version,versions)
+        +'<details class="panel biaya-history"><summary>Jurnal dan saldo sampai tanggal</summary><p><a href="/jurnal/'+str(row[5])+'">'+escape(numbers.get(row[5],'Lihat jurnal biaya'))+'</a> · <a href="'+URL+'/laporan">Laporan saldo utang</a></p><p>Sisa di atas memakai seluruh pembayaran dan pembatalan yang sudah tercatat. Laporan saldo utang tersedia untuk tanggal tertentu.</p></details></div>')
+
 
 
 @router.get(URL + '/{ident}/posting')
@@ -635,6 +650,24 @@ def _fresh_payment_context(request,session):
         raise HTTPException(409,'Akses atau perusahaan berubah. Buka kembali Biaya.')
 
 
+PAYMENT_BEHAVIOR = r"""<script>
+(()=>{document.querySelectorAll('form[data-expense-payment]').forEach(form=>{
+ const field=form.elements.namedItem('jumlah'),account=form.elements.namedItem('rekening'),status=form.querySelector('[data-pay-status]'),remaining=BigInt(form.dataset.remaining);
+ const money=v=>new Intl.NumberFormat('id-ID',{style:'currency',currency:'IDR',maximumFractionDigits:2}).format(Number(v)/100);
+ function amount(){const raw=field.value;if(!/^(?:0|[1-9][0-9]*)(?:\.[0-9]{1,2})?$/.test(raw))return null;const [a,b='']=raw.split('.');return BigInt(a)*100n+BigInt((b+'00').slice(0,2));}
+ function update(){const value=amount(),valid=value!==null&&value>0n&&value<=remaining;
+  field.setCustomValidity(valid?'':'Isi jumlah lebih dari nol dan tidak melebihi sisa item.');
+  form.querySelector('[data-pay-amount]').textContent=valid?money(value):'—';form.querySelector('[data-pay-after]').textContent=valid?money(remaining-value):'—';
+  status.textContent=valid?(account.value?'Saldo buku rekening yang dipilih berkurang '+money(value)+'. Periksa tanggal sebelum menyimpan.':'Pilih rekening pembayaran.'):'Isi jumlah pembayaran yang sah. Gunakan titik untuk desimal.';
+ }
+ form.querySelector('[data-pay-full]').addEventListener('click',()=>{field.value=(remaining/100n).toString()+'.'+(remaining%100n).toString().padStart(2,'0');update();field.focus();});
+ form.addEventListener('input',update);form.addEventListener('change',update);
+ form.addEventListener('keydown',event=>{if(event.key==='Enter'&&event.target.tagName==='INPUT')event.preventDefault();});
+ let submitting=false;form.addEventListener('submit',event=>{update();if(submitting||!form.checkValidity()){event.preventDefault();form.reportValidity();return;}submitting=true;event.submitter?.setAttribute('aria-disabled','true');});
+ window.addEventListener('pageshow',()=>{submitting=false;form.querySelector('[aria-disabled]')?.removeAttribute('aria-disabled');});update();
+});})();</script>"""
+
+
 def _pay_form(request,session,ident,ordinal,key,values=None,error=''):
     values = values or {}
     with web._principal(session,read_snapshot=True) as conn:
@@ -657,16 +690,20 @@ def _pay_form(request,session,ident,ordinal,key,values=None,error=''):
                       +f'>{txt(code)} · {txt(name)}</option>' for code,name in accounts)
     current_day = values.get('tanggal',biaya_terutang.hari_ini().isoformat())
     error_html = f'<p role="alert" autofocus tabindex="-1">{txt(error)}</p>' if error else ''
-    body = (context+f'<p>{history}</p><p>{txt(item[1])} · {txt(item[2])} · Sisa tercatat {kas_bank.rupiah(item[8])}</p>'
-            '<p>Hanya mencatat pembayaran yang sudah dilakukan. Tidak memindahkan uang.</p>'
-            + error_html + f'<form method="post" aria-describedby="expense-payment-context" action="{URL}/{ident}/item/{ordinal}/bayar">'
-            + web._hidden(request.cookies.get('lajur_csrf','')) + web._company_hidden(session) + _hidden('request_key',key)
-            + f'<label>Tanggal pembayaran<input name="tanggal" type="date" required value="{txt(current_day)}"></label>'
-            + '<label for="expense-pay-account">Dibayar dari</label><select id="expense-pay-account" name="rekening" required><option value="">Pilih rekening</option>'
-            + options + '</select><label>Jumlah pembayaran (Rp)'
-            + f'<input name="jumlah" inputmode="decimal" maxlength="16" value="{txt(values.get("jumlah",""))}" required></label>'
-            + '<button type="submit">Catat pembayaran</button></form>')
-    return web._page('Catat pembayaran item',body,session)
+    body=(ui69.STYLES+ui69.tabs('biaya')+'<div class="biaya-surface"><section class="panel biaya-card"><h2>Catat pembayaran</h2>'+context
+        +'<p>'+txt(item[1])+' · '+txt(item[2])+'</p><p>Catat pembayaran yang telah dilakukan. Aplikasi tidak memindahkan uang di bank.</p>'+error_html
+        +'<form data-expense-payment data-remaining="'+str(item[8])+'" method="post" aria-describedby="expense-payment-context" action="'+URL+'/'+str(ident)+'/item/'+str(ordinal)+'/bayar">'
+        +web._hidden(request.cookies.get('lajur_csrf',''))+web._company_hidden(session)+_hidden('request_key',key)
+        +'<div class="form-grid"><label>Tanggal pembayaran<input name="tanggal" type="date" required value="'+txt(current_day)+'"></label>'
+        +'<label for="expense-pay-account">Dibayar dari<select id="expense-pay-account" name="rekening" required><option value="">Pilih rekening</option>'+options+'</select></label>'
+        +'<label>Jumlah pembayaran (Rp)<input name="jumlah" inputmode="decimal" maxlength="16" value="'+txt(values.get('jumlah',''))+'" required aria-describedby="expense-payment-impact"></label></div>'
+        +'<button type="button" class="biaya-secondary" data-pay-full>Bayar seluruh sisa</button>'
+        +'<dl class="biaya-metrics" id="expense-payment-impact" aria-label="Dampak pembayaran"><div class="biaya-metric"><dt>Sisa saat ini</dt><dd>'+kas_bank.rupiah(item[8])+'</dd></div><div class="biaya-metric"><dt>Dicatat sebagai pembayaran</dt><dd data-pay-amount>—</dd></div><div class="biaya-metric"><dt>Sisa setelah simpan</dt><dd data-pay-after>—</dd></div></dl>'
+        +'<p role="status" data-pay-status aria-live="polite">Isi jumlah dan rekening untuk melihat dampak sebelum simpan.</p>'
+        +'<div class="biaya-toolbar"><button type="submit">Simpan pembayaran</button><a class="biaya-secondary" href="'+URL+'/'+str(ident)+'">Batal</a></div></form></section></div>'
+        +PAYMENT_BEHAVIOR)
+    return web._page('Catat pembayaran',body,session)
+
 
 
 @router.get(URL+'/{ident}/item/{ordinal}/bayar')
@@ -755,16 +792,16 @@ def _koreksi_screen(request,session,ident,payment,key,values=None,error=''):
         return escape(str(x),quote=True)
     notice=f'<p role="alert" tabindex="-1" autofocus>{txt(error)}</p>' if error else ''
     chosen=values.get('tanggal',max(day,biaya_terutang.hari_ini()).isoformat())
-    body=(back+f'<p>Item {no} · {txt(payee)} · {kas_bank.rupiah(amount)} dari {txt(bank)} pada {tanggal_tampil(day)}.</p>'
+    body=(ui69.STYLES+ui69.tabs('biaya')+'<div class="biaya-surface"><section class="panel biaya-card"><h2>Batalkan catatan pembayaran</h2>'+back+f'<p>Item {no} · {txt(payee)} · {kas_bank.rupiah(amount)} dari {txt(bank)} pada {tanggal_tampil(day)}.</p>'
          f'<p><a href="/jurnal/{payment}">Lihat jurnal pembayaran asli</a></p>'
-         '<p>Koreksi membuat jurnal balik dan membuka kembali utang item ini pada tanggal yang dipilih. '
+         '<p>Catatan pembayaran ini dibatalkan; sisa utang item bertambah sebesar pembayaran tersebut pada tanggal yang dipilih. '
          'Catatan awal tetap ada. Ini tidak mengembalikan dana di bank.</p>'
          +notice+f'<form method="post" aria-describedby="expense-payment-context" action="{URL}/{ident}/pembayaran/{payment}/koreksi">'
          +web._hidden(request.cookies.get('lajur_csrf',''))+web._company_hidden(session)+_hidden('request_key',key)
          +f'<label>Tanggal koreksi<input type="date" name="tanggal" required min="{day.isoformat()}" value="{txt(chosen)}"></label>'
          +f'<label>Alasan koreksi<input name="alasan" maxlength="420" required value="{txt(values.get("alasan",""))}"></label>'
-         +'<button type="submit">Posting jurnal balik</button></form>')
-    return web._page('Koreksi pembayaran item',body,session)
+         +'<div class="biaya-toolbar"><button class="biaya-danger" type="submit">Batalkan pembayaran</button><a class="biaya-secondary" href="'+URL+'/'+str(ident)+'">Batal</a></div></form></section></div>')
+    return web._page('Batalkan catatan pembayaran',body,session)
 
 
 def _koreksi_session(request):

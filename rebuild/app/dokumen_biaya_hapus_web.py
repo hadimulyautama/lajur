@@ -37,7 +37,11 @@ def plan(conn,ident):
       WHERE b.jurnal_id=ANY(%s::uuid[]) GROUP BY b.akun,r.nama HAVING sum(b.kredit-b.debit)<>0 ORDER BY b.akun""",(journals,)).fetchall()
     total=conn.execute('SELECT coalesce(sum(jumlah),0) FROM lajur.item_biaya_terbaca WHERE dokumen_id=%s',(ident,)).fetchone()[0]
     number=conn.execute('SELECT nomor FROM lajur.draf_dokumen_biaya WHERE id=%s',(UUID(snap['akar']),)).fetchone()[0]
-    return dict(dihapus=None,row=row,snapshot=snap,fingerprint=fingerprint,impact=impact,total=total,nomor=number)
+    days=sorted({x['tanggal']for x in snap['jurnal']})
+    blocked=''
+    if days and conn.execute('SELECT EXISTS(SELECT FROM unnest(%s::date[])d(hari) WHERE lajur.periode_jurnal_manual35(d.hari)IS DISTINCT FROM true)',(days,)).fetchone()==(True,):
+        blocked='Periode biaya atau pembayaran terkait sudah ditutup. Tidak ada catatan yang dihapus.'
+    return dict(dihapus=None,row=row,snapshot=snap,fingerprint=fingerprint,impact=impact,total=total,nomor=number,blocked=blocked)
 
 
 def _form(request,session,ident,key,data,*,note='',error=''):
@@ -46,17 +50,17 @@ def _form(request,session,ident,key,data,*,note='',error=''):
     row=data['row'];snap=data['snapshot']
     impact=''.join('<li><strong class="hapus-account">'+escape(code+' · '+name)+'</strong> '+('+' if delta>0 else '')+kas_bank.rupiah(delta)+'</li>' for code,name,delta in data['impact'])
     journal_count=len(snap['jurnal'])
-    return ('<style>.hapus-account{display:block;overflow-wrap:anywhere}.hapus-confirm{max-width:760px;min-width:0}.hapus-confirm h2{overflow-wrap:anywhere}.hapus-confirm .danger{background:#9b2929;color:white}.hapus-confirm .actions{display:flex;gap:16px;align-items:center;flex-wrap:wrap}</style>'
+    return (base.ui69.STYLES+base.ui69.tabs('biaya')+'<div class="biaya-surface"><style>.hapus-account{display:block;overflow-wrap:anywhere}.hapus-confirm{max-width:760px;min-width:0}.hapus-confirm h2{overflow-wrap:anywhere}.hapus-confirm .danger{background:#9b2929;color:white}.hapus-confirm .actions{display:flex;gap:16px;align-items:center;flex-wrap:wrap}</style>'
      '<section class="panel hapus-confirm"><h2>Hapus '+escape(data['nomor'])+'?</h2>'
      '<p>Tanggal '+tanggal_tampil(row[1])+(' · Total '+kas_bank.rupiah(data['total']) if row[5] else ' · Draf belum diposting')+'</p>'
-     '<p>Biaya ini akan hilang dari daftar aktif. Pengaruh biaya dan seluruh pembayaran terkait pada saldo buku dibatalkan otomatis pada tanggal masing-masing. Dana bank tidak dipindahkan.</p>'
+     '<p>Gunakan Hapus untuk transaksi yang salah dicatat atau tidak pernah terjadi. Biaya ini akan hilang dari daftar aktif. Pengaruh biaya dan seluruh pembayaran terkait pada saldo buku dibatalkan otomatis pada tanggal masing-masing. Dana bank tidak dipindahkan.</p>'
      +('<h3>Perubahan saldo buku</h3><ul>'+impact+'</ul>' if impact else '<p>Tidak ada perubahan saldo buku bersih.</p>')
      +'<p>'+str(journal_count)+' pencatatan terkait. Riwayat penghapusan tersimpan untuk audit.</p>'
      +('<p role="alert" tabindex="-1" autofocus>'+escape(error)+'</p>' if error else '')
      +'<form method="post" action="'+URL+'/'+str(ident)+'/hapus">'+web._hidden(request.cookies.get('lajur_csrf',''))+web._company_hidden(session)
      +base._hidden('request_key',key)+base._hidden('revisi',row[4])+base._hidden('fingerprint',data['fingerprint'])
      +'<label>Catatan (opsional)<input name="catatan" maxlength="240" value="'+escape(note,quote=True)+'"></label>'
-     +'<div class="actions"><button class="danger" type="submit">Hapus</button><a href="'+URL+'/'+str(ident)+'">Batal</a></div></form></section>')
+     +('<p role="alert">'+escape(data['blocked'])+'</p>'if data.get('blocked')else '')+'<div class="actions"><button class="danger" type="submit"'+(' disabled'if data.get('blocked')else '')+'>Hapus</button><a href="'+URL+'/'+str(ident)+'">Batal</a></div></form></section></div>')
 
 
 @router.get(URL+'/{ident}/hapus')
