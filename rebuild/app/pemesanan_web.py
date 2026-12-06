@@ -173,7 +173,11 @@ def edit(request:Request,ident:UUID):
 def delete_confirmation(request:Request,ident:UUID):
     active=session_for(request)
     def load():
-        with web._principal(active,read_snapshot=True)as conn:available(conn);record=get_record(conn,ident)
+        with web._principal(active,read_snapshot=True)as conn:
+            available(conn);record=get_record(conn,ident)
+            from . import dp_pemesanan_gate as dp_gate,dp_pemesanan_read as dp_reads
+            if dp_gate.installed(conn)and dp_reads.summary(conn,record)['total_dp_minor']>0:
+                record['delete_blocked_reason']='Pesanan masih memiliki DP yang tercatat. Hapus pesanan tidak mengembalikan dana; penyelesaian uang muka harus dilakukan terpisah.'
         return view.confirm_delete(record,request.cookies.get('lajur_csrf',''),str(active[1]),str(uuid4()))
     return web._stream_page('Hapus Pemesanan',active,request,load,'<section class="panel"><h2>Konfirmasi Hapus Pemesanan</h2></section>',fixed=view.header())
 
@@ -215,14 +219,14 @@ def detail(request:Request,ident:UUID,history_page:int=1,versi:int|None=None,dp_
             events=reads.history(conn,ident,history_page)
             dp_section=''
             from . import dp_pemesanan_gate as dp_gate,dp_pemesanan_read as dp_reads,dp_pemesanan_form as dp_forms,dp_pemesanan_tampilan as dp_view,dp_pemesanan as dp_domain
-            if dp_gate.enabled() and not record.get('historical'):
+            if dp_gate.installed(conn) and not record.get('historical'):
                 if not dp_gate.ready(conn):raise HTTPException(503,'Penerimaan DP belum siap. Tidak ada perubahan disimpan.')
                 dp_summary=dp_reads.summary(conn,record);dp_records=dp_reads.listing(conn,ident,dp_page)
                 values=dp_forms.initial(active,request,record);values['id']=str(uuid4())
                 blocked='Pesanan sudah dihapus.'if record['status']=='dihapus'else dp_domain.TAX_BLOCKED if dp_domain.tax_blocked(record)else''
                 if dp_summary['sisa_minor']<=0 and not blocked:blocked='DP sudah mencapai nilai pesanan. Riwayat dan koreksi DP tetap dapat dibuka.'
                 opts=dp_reads.options(conn,values)if not blocked else{}
-                dp_section=dp_view.section(record,dp_summary,dp_records[:size()],values,opts,blocked_reason=blocked,page=dp_page,more=len(dp_records)>size())
+                dp_section=dp_view.section(record,dp_summary,dp_records[:size()],values,opts,enabled=dp_gate.enabled(),blocked_reason=blocked,page=dp_page,more=len(dp_records)>size())
                 if dp_summary['total_dp_minor']>0:record['delete_blocked_reason']='Pesanan memiliki DP yang masih tercatat. Hapus pesanan tidak mengembalikan dana; penyelesaian DP dilakukan terpisah.'
         names(active,[record,*events]);body=view.detail(record,events[:size()],request.cookies.get('lajur_csrf',''),str(active[1]))+dp_section
         return body+controls(BASE+'/'+str(ident),history_page,len(events)>size(),page_key='history_page',label='Riwayat per halaman')

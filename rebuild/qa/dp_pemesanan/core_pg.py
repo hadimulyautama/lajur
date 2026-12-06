@@ -30,7 +30,7 @@ from qa.penawaran.core_pg import table_fingerprints,fingerprint_digest
 IMAGE='postgres:18.7-bookworm@sha256:1cb81a9168d2cbd336f29a4a363d121929e32d5d448dd5cab596bf6253372e86'
 DP_TABLES={'nomor_dp_pemesanan45','dp_pemesanan45','versi_dp_pemesanan45','reservasi_dp_pemesanan45'}
 ORDER_TABLES={'nomor_pemesanan44','pemesanan44','versi_pemesanan44','item_pemesanan44'}
-FINANCIAL_TABLES={'draf','jurnal','baris_jurnal','audit_posting','nomor_jurnal37','urut_nomor_jurnal37','antrean_nomor_jurnal37'}
+FINANCIAL_TABLES={'draf','audit_draf','jurnal','baris_jurnal','audit_posting','nomor_jurnal37','urut_nomor_jurnal37','antrean_nomor_jurnal37'}
 
 def need(ok,message):
     if not ok:raise AssertionError(message)
@@ -180,8 +180,45 @@ def _functional(c,actor,admin,docker,container,base,passwords,out,modules,observ
     def rows(root):return c.execute('SELECT id,revisi,aksi,jumlah_minor,snapshot,jurnal_id,pembalik_id FROM lajur.versi_dp_pemesanan45 WHERE akar_id=%s ORDER BY revisi',(root,)).fetchall()
     def balance(order,code,cutoff='2026-12-31'):
         return c.execute('SELECT coalesce(sum(b.debit-b.kredit),0)FROM lajur.baris_jurnal b JOIN lajur.jurnal j ON(j.perusahaan_id,j.id)=(b.perusahaan_id,b.jurnal_id)WHERE b.akun=%s AND j.tanggal<=%s AND j.id IN(SELECT jurnal_id FROM lajur.versi_dp_pemesanan45 WHERE pesanan_id=%s UNION ALL SELECT pembalik_id FROM lajur.versi_dp_pemesanan45 WHERE pesanan_id=%s)',(code,cutoff,order,order)).fetchone()[0]
+    def changed_table_metadata(before,after):
+        return [dict(table=name,before_rows=before.get(name,(None,None))[0],after_rows=after.get(name,(None,None))[0],
+                     before_md5=before.get(name,(None,None))[1],after_md5=after.get(name,(None,None))[1])
+                for name in sorted(set(before)|set(after))if before.get(name)!=after.get(name)]
+    # Posting creates a draft and its immutable audit through catat_draf0001.
+    # Classifying that audit as legitimate does not exempt it from proof:
+    # this fixture only inserts fully posted drafts, never edits them.
+    baseline_drafts=[row[0]for row in c.execute('SELECT id FROM lajur.draf ORDER BY id').fetchall()]
+    baseline_audit_max=c.execute('SELECT coalesce(max(id),0)FROM lajur.audit_draf').fetchone()[0]
+    def selected_fingerprint(table,where,params):
+        return c.execute(sql.SQL("SELECT count(*),md5(coalesce(string_agg(to_jsonb(x)::text,'|'ORDER BY to_jsonb(x)::text),''))FROM lajur.{} x WHERE "+where).format(sql.Identifier(table)),params).fetchone()
+    old_drafts=selected_fingerprint('draf','id=ANY(%s::uuid[])',(baseline_drafts,))
+    old_audit=selected_fingerprint('audit_draf','id<=%s',(baseline_audit_max,))
+    def audit_draft_integrity():
+        need(selected_fingerprint('draf','id=ANY(%s::uuid[])',(baseline_drafts,))==old_drafts,'Posting changed an existing draft')
+        need(selected_fingerprint('audit_draf','id<=%s',(baseline_audit_max,))==old_audit,'Posting changed historical draft audit')
+        new_drafts=c.execute('SELECT count(*)FROM lajur.draf WHERE NOT(id=ANY(%s::uuid[]))',(baseline_drafts,)).fetchone()[0]
+        new_audit=c.execute('SELECT count(*)FROM lajur.audit_draf WHERE id>%s',(baseline_audit_max,)).fetchone()[0]
+        need(new_audit==new_drafts,'Draft audit delta differs from inserted draft count')
+        invalid=c.execute("""SELECT count(*)FROM lajur.audit_draf a
+          LEFT JOIN lajur.draf d ON(d.perusahaan_id,d.id)=(a.perusahaan_id,a.draf_id)
+          LEFT JOIN lajur.jurnal j ON(j.perusahaan_id,j.draf_id)=(d.perusahaan_id,d.id)
+          WHERE a.id>%s AND(d.id IS NULL OR d.id=ANY(%s::uuid[])OR j.id IS NULL
+          OR a.tindakan<>'buat'OR a.revisi<>1 OR d.revisi<>1 OR j.revisi_draf<>1
+          OR a.pengguna_id IS DISTINCT FROM d.dibuat_oleh OR a.pengguna_id IS DISTINCT FROM j.diposting_oleh)
+          """,(baseline_audit_max,baseline_drafts)).fetchone()[0]
+        need(invalid==0,'New draft audit is not an exact create/actor/company/revision proof for a posted journal')
+        missing=c.execute("""SELECT count(*)FROM lajur.draf d WHERE NOT(d.id=ANY(%s::uuid[]))AND(
+          (SELECT count(*)FROM lajur.audit_draf a WHERE(a.perusahaan_id,a.draf_id)=(d.perusahaan_id,d.id)AND a.id>%s)<>1
+          OR NOT EXISTS(SELECT FROM lajur.jurnal j WHERE(j.perusahaan_id,j.draf_id)=(d.perusahaan_id,d.id)))""",(baseline_drafts,baseline_audit_max)).fetchone()[0]
+        need(missing==0,'A new draft lacks its unique create audit or canonical journal')
+        report['draft_audit_integrity']=dict(status='PASS_CREATE_AUDIT_ONE_PER_NEW_POSTED_DRAFT',new_drafts=new_drafts,new_audit_rows=new_audit,
+            existing_draft_rows_unchanged=old_drafts[0],historical_audit_rows_unchanged=old_audit[0],actor_company_revision_and_journal_links=True)
     protected=table_fingerprints(c,DP_TABLES|ORDER_TABLES|FINANCIAL_TABLES)
-    def protected_unchanged():need(table_fingerprints(c,DP_TABLES|ORDER_TABLES|FINANCIAL_TABLES)==protected,'DP changed stock, HPP, revenue, AR, another module or master')
+    def protected_unchanged():
+        current=table_fingerprints(c,DP_TABLES|ORDER_TABLES|FINANCIAL_TABLES)
+        if current!=protected:report['unexpected_table_changes']=changed_table_metadata(protected,current)
+        need(current==protected,'DP changed stock, HPP, revenue, AR, another module or master; see metadata-only unexpected_table_changes')
+        audit_draft_integrity()
     order,raw,op=new_order();root_a,key_a=uuid4(),uuid4();raw_a=dp_raw();before=state();pa=preview(order,root_a,0,raw_a);unchanged(before)
     need(pa['snapshot']['sesudah']['jumlah_minor']==30000000 and pa['snapshot']['sesudah']['sisa_minor']==70000000,'DP minor-unit preview oracle failed')
     event_a=save(order,root_a,0,key_a,raw_a,pa);original_a=deepcopy(rows(root_a));before=state();need(save(order,root_a,0,key_a,raw_a,pa)==event_a,'Replay changed receipt');unchanged(before)
@@ -290,7 +327,11 @@ def _functional(c,actor,admin,docker,container,base,passwords,out,modules,observ
     from qa.dp_pemesanan.browser_pg import run as run_browser
     before_browser=table_fingerprints(c,DP_TABLES|ORDER_TABLES|FINANCIAL_TABLES|{'sesi','percobaan_login'})
     browser=run_browser(base,passwords,companies,products,customers,out)
-    need(table_fingerprints(c,DP_TABLES|ORDER_TABLES|FINANCIAL_TABLES|{'sesi','percobaan_login'})==before_browser,'Browser changed unrelated data or masters')
+    after_browser=table_fingerprints(c,DP_TABLES|ORDER_TABLES|FINANCIAL_TABLES|{'sesi','percobaan_login'})
+    if after_browser!=before_browser:report['unexpected_browser_table_changes']=changed_table_metadata(before_browser,after_browser)
+    need(after_browser==before_browser,'Browser changed unrelated data or masters; see metadata-only unexpected_browser_table_changes')
+    audit_draft_integrity()
+    report['checks'].append('draft-create-audit-delta-and-journal-actor-company-links-exact-no-old-row-changes')
     report['browser']=dict(status=browser['status'],checks=len(browser['checks']),connections_closed=browser['connections_closed'])
     report['browser_tested']=True
     report['checks'].append('real-browser-dp-entry-correction-delete-cancel-desktop-mobile-light-dark')

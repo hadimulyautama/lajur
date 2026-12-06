@@ -27,6 +27,11 @@ class OrderView(CommercialView):
     def listing_note(self):
         return 'Pemesanan mencatat kesepakatan penjualan kepada pelanggan. Pesanan belum mengubah stok, piutang, atau jurnal.'
 
+    def confirm_delete(self,record,csrf,company,key):
+        if record.get('delete_blocked_reason'):
+            return STYLE+'<section class="panel"><h2>Hapus Pemesanan ditahan</h2><p>'+text(record['delete_blocked_reason'])+'</p><a href="'+BASE+'/'+text(record['id'])+'">Kembali ke Pemesanan dan riwayat DP</a></section>'
+        return super().confirm_delete(record,csrf,company,key)
+
     def detail(self,record,history,csrf,company):
         ident=record['id'];snap=record['snapshot'];raw=snap['isian']
         historical=bool(record.get('historical'));deleted=record['status']=='dihapus'

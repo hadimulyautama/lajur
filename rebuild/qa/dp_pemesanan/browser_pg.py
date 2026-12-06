@@ -72,6 +72,31 @@ def _flow(page,context,who,company,width,theme,customers,products,passwords,edit
     page.goto(order_url);form=dp_editor();fill_dp(form,'200000','1132','DP B');receipt_b=UUID(form.get_attribute('action').split('/')[-2]);b_url=order_url+'/dp/'+str(receipt_b);dp_preview('Rp 500.000,00');need(submit(form)==303,'DP B did not redirect');page.wait_for_url(b_url);ready()
     both=read_dp(who,order);need(balance(both,'1131')==30000000 and balance(both,'1132')==20000000 and balance(both,'2301')==-50000000,'Two DP cash/liability oracle failed');need(both['status']==('open',),'DP changed fulfilment status');need(len(both['headers'])==2,'Two DP receipts not separate')
     b_original=deepcopy(read_dp(who,order,receipt_b))
+    # Direct GET to a hidden destructive destination must explain the guard,
+    # not expose a form that is guaranteed to fail only after a click.
+    readonly_before=(deepcopy(read_dp(who,order)),deepcopy(read_order(who,order)))
+    response=page.goto(order_url+'/hapus');need(response.status==200,'Blocked order-delete GET did not render its explanation');ready()
+    delete_copy=page.locator('#main-content').inner_text()
+    need('DP'in delete_copy and'tidak mengembalikan dana'in delete_copy,'Blocked order-delete GET has no meaningful DP explanation')
+    need(page.locator('form[data-quote-delete]').count()==0,'Blocked order-delete GET still exposes a destructive form')
+    need((read_dp(who,order),read_order(who,order))==readonly_before,'Blocked delete GET mutated order or DP')
+    # Feature pause controls writes. Existing records and their source remain
+    # readable through ordinary GET; there is no POST or hidden-endpoint bypass.
+    with patch.dict(os.environ,{'LAJUR_DP_PEMESANAN_ENABLED':'0'}):
+        response=page.goto(order_url);need(response.status==200,'Paused DP hid order detail');ready()
+        copy=page.locator('#main-content').inner_text()
+        need('DP diterima'in copy and'Rp 500.000,00'in copy,'Paused DP hid its balance summary')
+        for _,number in both['headers']:need(page.get_by_role('link',name=number,exact=True).count()==1,'Paused DP hid a receipt history link')
+        need(page.locator('form[data-dp-editor]').count()==0,'Paused DP still exposes inline receipt entry')
+        metrics('dp-paused-order-summary-history-readable')
+        response=page.goto(b_url);need(response.status==200,'Paused DP hid existing receipt detail');ready()
+        need('DP B'in page.locator('#main-content').inner_text()and'dijeda'in page.locator('#main-content').inner_text(),'Paused receipt has no record/reason')
+        need(page.get_by_role('link',name='Ubah DP',exact=True).count()==0 and page.get_by_role('link',name='Hapus DP',exact=True).count()==0,'Paused receipt still exposes mutation actions')
+        need(page.locator('form[data-dp-editor],form[data-dp-delete]').count()==0,'Paused receipt exposes a write form')
+        metrics('dp-paused-receipt-detail-readable-no-mutation-actions')
+        need((read_dp(who,order),read_order(who,order))==readonly_before,'Paused read-only navigation mutated order or DP')
+    report['checks'].append(dict(case='dp-direct-order-delete-explained-and-paused-history-readonly',width=width,theme=theme,
+                                 direct_delete_form_absent=True,paused_summary_and_receipts_visible=True,paused_mutation_forms_absent=True,no_post_or_mutation=True))
     page.goto(order_url);ready();need('Sisa nilai pesanan'in page.locator('#main-content').inner_text()and'Sisa tagihan'not in page.locator('.dp-ui').first.inner_text(),'Advance mislabeled as invoice debt');need(page.get_by_role('link',name='Hapus Pemesanan',exact=True).count()==0,'Delete order advertised with positive DP');metrics('dp-two-receipts-order-summary');page.screenshot(path=str(pictures/('dp-'+str(width)+'-'+theme+'-summary.png')),full_page=True)
     page.goto(a_url);ready();page.get_by_role('link',name='Ubah DP',exact=True).click();form=dp_editor();need(form.locator('[name=tanggal]').get_attribute('type')=='hidden','Correction allows changing source date');form.locator('[name=rekening]').select_option('1133');form.locator('[name=jumlah]').fill('250000');dp_preview('Rp 450.000,00');metrics('dp-correction-before-after');page.screenshot(path=str(pictures/('dp-'+str(width)+'-'+theme+'-edit.png')),full_page=True)
     need(submit(form)==303,'DP correction did not redirect');page.wait_for_url(a_url);ready();edited=read_dp(who,order,receipt_a);need(len(edited['versions'])==2 and edited['versions'][0]==first['versions'][0],'Correction overwrote original receipt');need(edited['versions'][-1][6]is not None and edited['versions'][-1][5]is not None,'Correction missing linked mirror/replacement');need(read_dp(who,order,receipt_b)==b_original,'Editing A changed B')

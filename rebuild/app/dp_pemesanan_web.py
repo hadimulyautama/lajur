@@ -12,15 +12,17 @@ from .list_paging import size,controls
 router=APIRouter();BASE=domain.BASE
 
 def session_for(request):
-    if not gate.enabled():raise HTTPException(404,'Tidak tersedia.')
     return orders.session_for(request)
 def available(conn):
+    if not gate.installed(conn):raise HTTPException(404,'Penerimaan DP belum tersedia.')
     if not gate.ready(conn):raise HTTPException(503,'Penerimaan DP belum siap. Tidak ada perubahan disimpan.')
 def authorize(request,values):
     active=session_for(request);web._csrf(request,active,values['csrf'])
     try:company=UUID(values['company'])
     except(ValueError,TypeError):raise HTTPException(422,'Identitas perusahaan tidak sah.')from None
-    web._check_company(active,company);return active
+    web._check_company(active,company)
+    if not gate.enabled():raise HTTPException(503,'Pencatatan DP dijeda. Riwayat tetap tersedia; tidak ada perubahan disimpan.')
+    return active
 async def browser_form(request:Request):return await _browser_form(request,16)
 def parsed(data):
     try:return forms.parse(data)
@@ -36,7 +38,9 @@ def path(order,ident):return BASE+'/'+str(order)+'/dp/'+str(ident)
 def get_record(conn,order,ident):
     record=reads.source(conn,order,ident)
     if not record:raise HTTPException(404,'DP tidak tersedia pada pesanan dan perusahaan ini.')
-    reason=reads.editable(conn,record);record.update(can_edit=not reason,blocked_reason=reason)
+    reason=reads.editable(conn,record)
+    if not gate.enabled():reason=reason or'Pencatatan DP dijeda; riwayat tetap tersedia.'
+    record.update(can_edit=not reason,blocked_reason=reason)
     return record
 
 def preview_values(active,order,ident,values,*,action=None):
@@ -101,6 +105,7 @@ def save(request:Request,order:UUID,ident:UUID,data=Depends(browser_form)):
 @router.get(BASE+'/{order}/dp/baru')
 def new(request:Request,order:UUID):
     active=session_for(request);ident=uuid4()
+    if not gate.enabled():raise HTTPException(503,'Pencatatan DP dijeda; riwayat tetap tersedia.')
     def load():
         with web._principal(active,read_snapshot=True)as conn:
             available(conn);source=orders.get_record(conn,order)
