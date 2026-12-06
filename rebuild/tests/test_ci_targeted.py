@@ -102,6 +102,17 @@ class CIPolicy(unittest.TestCase):
         self.assertEqual(selected['full_ci'],'NOT RUN')
         self.assertTrue(selected['integration_review_needed'])
 
+    def test_sales56_facade_and_migration_select_only_focused_units(self):
+        for name in('rebuild/app/penjualan47_api.py','rebuild/migrations/0056_penjualan_entrypoint.sql','rebuild/tools/penjualan_utuh_maintenance.py'):
+            with self.subTest(path=name):
+                selected=policy.plan([name],ROOT)
+                self.assertIn('rebuild/tests/test_penjualan47_api.py',selected['tests'])
+                self.assertIn('rebuild/tests/test_penjualan56_operator.py',selected['tests'])
+                self.assertIn('rebuild/tests/test_tagihan47_eligibility56.py',selected['tests'])
+                self.assertTrue(all('_pg'not in p for p in selected['tests']))
+                self.assertEqual(selected['full_ci'],'NOT RUN')
+                self.assertIn('PostgreSQL',selected['excluded'])
+
     def test_stock_sql_selects_bounded_units_without_integration_fallback(self):
         selected=policy.plan(['rebuild/migrations/0023_saldo_awal_stok.sql'],ROOT)
         self.assertIn('rebuild/tests/test_saldo_awal.py',selected['tests'])

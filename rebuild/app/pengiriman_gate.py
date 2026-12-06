@@ -29,9 +29,16 @@ def pinned():
     return prior.pinned()and all(frozen._digest(v)for v in(EXPECTED,MIGRATION_SHA,ORDER44_AFTER,STOCK34_AFTER,AUTOMATION41_AFTER,NUMBER37_AFTER))
 
 def ready(conn):
+    if not pinned():return False
+    from . import penjualan47_gate as successor
+    if successor.installed(conn):return successor.ready(conn)
     return pinned()and all(conn.execute(q,p).fetchone()==(v,)for q,p,v in checks())
 
 async def async_ready(conn):
+    if not pinned():return False
+    from . import penjualan47_gate as successor
+    probe=await conn.execute(successor.FOOTPRINT)
+    if await probe.fetchone()==(True,):return await successor.async_ready(conn)
     if not pinned():return False
     for q,p,v in checks():
         cursor=await conn.execute(q,p)

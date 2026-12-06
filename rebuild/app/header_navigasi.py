@@ -101,6 +101,34 @@ def route(path, title='Halaman'):
         if dp[2]and dp[3]in('ubah','hapus'):crumbs.append((order+'/dp/'+dp[2],'Detail DP'))
         label='Hasil Penyimpanan DP'if dp[5]else'Terima DP'if dp[4]else{'ubah':'Ubah DP','hapus':'Hapus DP','simpan':'Periksa DP'}.get(dp[3],'Detail DP')
         return root,[*crumbs,('',label)]
+    # Settlement pages are distinct documents, not tabs inside an invoice.
+    sales = '/penjualan/barang'
+    labels = {'penerimaan': 'Penerimaan Pembayaran', 'uang-muka': 'DP Pelanggan',
+              'alokasi-dp': 'Alokasi DP', 'retur': 'Retur Barang', 'refund': 'Pengembalian Uang'}
+    settlement = re.fullmatch(sales + r'/(penerimaan|uang-muka|alokasi-dp|retur|refund)/(' + _UUID + r')(?:/(ubah|hapus|simpan)(?:/pratinjau)?)?', path)
+    if settlement:
+        kind, ident, action = settlement.groups()
+        root = '/penjualan/pemesanan' if kind == 'uang-muka' else sales
+        crumbs = [(root, 'Pemesanan' if kind == 'uang-muka' else 'Faktur Barang')]
+        label = labels[kind]
+        if action in ('ubah', 'hapus'):
+            crumbs.append((sales + '/' + kind + '/' + ident, 'Detail ' + label))
+        current = {'ubah': 'Ubah ', 'hapus': 'Hapus ', 'simpan': 'Periksa '}.get(action, 'Detail ') + label
+        return root, [*crumbs, ('', current)]
+    creation = re.fullmatch(sales + r'/(' + _UUID + r')/(penerimaan|alokasi-dp|retur)/(?:baru|' + _UUID + r'/simpan(?:/pratinjau)?)', path)
+    if creation:
+        ident, kind = creation.groups()
+        label = {'penerimaan': 'Terima Pembayaran', 'alokasi-dp': 'Perhitungkan DP', 'retur': 'Retur Barang'}[kind]
+        return sales, [(sales, 'Faktur Barang'), (sales + '/' + ident, 'Detail Faktur Barang'), ('', label)]
+    refund = re.fullmatch(sales + r'/(retur|dana)/(' + _UUID + r')/refund/(?:baru|' + _UUID + r'/simpan(?:/pratinjau)?)', path)
+    if refund:
+        crumbs = [(sales, 'Faktur Barang')]
+        if refund[1] == 'retur':
+            crumbs.append((sales + '/retur/' + refund[2], 'Detail Retur Barang'))
+        return sales, [*crumbs, ('', 'Kembalikan Uang')]
+    settlement_status = re.fullmatch(sales + r'/(penerimaan|uang-muka|alokasi-dp|retur|refund)/status/' + _UUID, path)
+    if settlement_status:
+        return sales, [(sales, 'Faktur Barang'), ('', 'Hasil Penyimpanan ' + labels[settlement_status[1]])]
     for root, label in ROOTS:
         if path == root:
             return root, [('', label)]
@@ -236,6 +264,7 @@ html[data-theme=dark] main :is(button.danger,button.delete,.danger button,button
 html[data-theme=dark] main .page-sections{border-color:var(--line)!important}html[data-theme=dark] main .page-sections-title{color:var(--muted)!important}html[data-theme=dark] main .page-sections [aria-current=page]{color:var(--ink)!important}
 html[data-theme=dark] main summary{color:var(--ink)}
 html[data-theme=dark] main :focus-visible{outline-color:var(--focus)!important}
+@media(min-width:761px){main .page-back{order:1;margin-left:auto}}
 @media(max-width:1100px){#app-toolbar .quick-menu>nav{flex-direction:column;align-items:stretch}#app-toolbar .sales-options{position:static;box-shadow:none;margin-top:6px}#app-toolbar .sales-quick{width:100%}#app-toolbar .quick-menu>summary{display:flex}#app-toolbar .quick-menu:not([open])>nav{display:none}#app-toolbar .quick-menu>nav{position:absolute;top:calc(100% + 8px);left:0;width:290px;display:flex;flex-wrap:wrap;padding:10px;border:1px solid var(--line);border-radius:10px;background:var(--surface);box-shadow:0 12px 32px #0002}#app-toolbar{gap:10px;padding:16px 22px}.toolbar-settings{gap:5px}#app-toolbar .company{max-width:160px}.theme-label,.account-label{display:none}}
 @media(max-width:760px){
  #app-toolbar{position:sticky;top:0;display:grid;grid-template-columns:auto minmax(0,1fr) auto auto;gap:10px;padding:12px 18px}

@@ -1,6 +1,7 @@
 """Confirmed handover UI: order fulfilment, stock, costs and billing kept distinct."""
 from decimal import Decimal
 import re
+from uuid import UUID
 from . import pengiriman as domain,isian_tanggal,penjualan_navigasi as sales
 from .komersial_tampilan import STYLE as COMMERCIAL_STYLE,money,hidden,field,select,_meta
 from .produk_web import text,table
@@ -14,6 +15,8 @@ STYLE=COMMERCIAL_STYLE+'''<style>
 </style>'''
 HANDOVER='Barang sudah diterima pelanggan; kendali atas barang dan hak tagih tanpa syarat telah berpindah pada tanggal penyerahan ini.'
 SCOPE='Gunakan alur ini setelah barang diterima pelanggan dan hak tagih tanpa syarat telah timbul. Barang baru berangkat atau masih dalam kendali perusahaan belum dapat dicatat melalui alur ini. Tahap ini hanya mendukung pesanan tanpa instruksi PPN pada seluruh baris.'
+TAX_SCOPE='Gunakan alur ini setelah barang diterima pelanggan, kendali berpindah dan hak tagih tanpa syarat timbul pada tanggal yang sama. Jika ada PPN, kejadian PPN penyerahan juga harus pada tanggal ini; PPN uang muka tetap mengikuti kejadian penerimaan sebelumnya. Server memeriksa versi katalog dan cakupan PPN DP sebelum simpan. Kejadian PPN penyerahan lebih awal, misalnya penyerahan ke pengangkut sebelum kendali berpindah, memerlukan alur tersendiri dan belum didukung melalui konfirmasi ini.'
+TAX_HANDOVER=HANDOVER+' Jika penyerahan ini memakai PPN, kejadian PPN penyerahannya juga pada tanggal yang sama; PPN DP sebelumnya tetap terpisah.'
 
 def _quantity(value,unit=''):
     return 'Belum tersedia'if value is None or isinstance(value,(dict,list,bool)) else str(value)+(' '+str(unit)if unit else'')
@@ -64,6 +67,7 @@ def _journal(lines,caption='Jurnal penyerahan'):
 
 def position(position,*,current=False,title=None):
     if not position:return ''
+    if position.get('available')is False:return '<section class="delivery-billing-note"><h3>'+text(title or('Posisi saat ini untuk pesanan'if current else'Posisi pesanan'))+'</h3><p>'+text(position.get('reason')or'Ringkasan posisi belum tersedia.')+'</p></section>'
     net=position.get('neto_minor')
     if net is None:label='Posisi neto';amount='Belum tersedia'
     else:
@@ -97,11 +101,14 @@ def impact(snap=None,*,editing=False,posted=False,deleting=False):
     pairs+=_stock_pairs('Stok gudang sebelum',item.get('stok_sebelum'),base)
     if editing or deleting:pairs+=_stock_pairs('Stok setelah pembalikan asal',item.get('stok_setelah_pembalik'),base)
     pairs+=_stock_pairs('Stok gudang setelah',item.get('stok_sesudah'),base)
-    pairs+=[('Metode biaya',item.get('metode')or snap.get('metode')or'Belum tersedia'),('Pendapatan',_minor(item.get('nilai',snap.get('total')))),('HPP',_minor(item.get('hpp',snap.get('total_hpp')))),('Piutang belum ditagih',_minor(snap.get('belum_ditagih_minor'))),('DP tercatat terpisah',_minor(snap.get('dp_minor')))]
+    tax=snap.get('pajak47')if isinstance(snap.get('pajak47'),dict)and snap['pajak47'].get('kontrak')=='pengiriman-pajak54-v1'else None
+    pairs+=[('Metode biaya',item.get('metode')or snap.get('metode')or'Belum tersedia'),('Pendapatan (neto)'if tax else'Pendapatan',_minor(tax.get('neto_minor')if tax else item.get('nilai',snap.get('total')))),('HPP',_minor(item.get('hpp',snap.get('total_hpp')))),('Piutang belum ditagih',_minor(snap.get('belum_ditagih_minor'))),('DP tercatat terpisah',_minor(snap.get('dp_minor')))]
     body+=_meta(pairs)
+    if tax:
+        body+='<h4>PPN penyerahan dan uang muka</h4>'+_meta([('Hak tagih bruto',_minor(tax.get('total_minor'))),('PPN penyerahan total',_minor(tax.get('ppn_minor'))),('PPN tambahan saat penyerahan',_minor(tax.get('ppn_tambahan_minor'))),('PPN DP yang sudah tercakup',_minor(tax.get('ppn_dp_tercakup_minor'))),('Tanggal kejadian PPN penyerahan',tanggal_tampil(tax.get('tanggal_pajak')))])+'<p class="quote-note">Cakupan PPN DP menghindari pencatatan PPN dua kali. Ini belum perhitungan DP untuk melunasi tagihan; alokasi finansial dicatat terpisah.</p>'
     previous=snap.get('sumber_sebelumnya')or{}
     if (editing or deleting)and previous:
-        body+='<h4>Penyerahan asal sebelum perubahan</h4>'+_meta([('Jumlah asal',_quantity(previous.get('jumlah'),unit)),('Jumlah dasar asal',_quantity(previous.get('jumlah_dasar'),base)),('HPP asal',_minor(previous.get('hpp'))),('Pendapatan asal',_minor(previous.get('nilai')))])
+        body+='<h4>Penyerahan asal sebelum perubahan</h4>'+_meta([('Jumlah asal',_quantity(previous.get('jumlah'),unit)),('Jumlah dasar asal',_quantity(previous.get('jumlah_dasar'),base)),('HPP asal',_minor(previous.get('hpp'))),('Hak tagih asal (bruto)'if tax else'Pendapatan asal',_minor(previous.get('nilai')))])
     body+=_journals(snap)
     if (editing or deleting)and snap.get('sebelum'):body+=position(snap['sebelum'],title='Posisi pesanan sebelum perubahan')
     comparison=snap.get('position')or(snap if 'neto_minor'in snap else None)
@@ -113,6 +120,9 @@ def impact(snap=None,*,editing=False,posted=False,deleting=False):
 
 def editor(order,shipmentid,values,options,*,error='',error_field='',snap=None,loading=False,uncertain=False,error_preview_clearable=False):
     error_field=error_name(error_field)
+    tax_supported=order.get('shipping_tax_supported')is True
+    scope=TAX_SCOPE if tax_supported else SCOPE
+    handover_label=TAX_HANDOVER if tax_supported else HANDOVER
     revision=int(values.get('revisi')or 0);raw=values.get('raw')or{};cancel=_path(shipmentid)if revision else'/penjualan/pemesanan/'+str(order['id']);title='Ubah Pengiriman'if revision else'Tambah Pengiriman'
     if loading:
         labels=('Tanggal penyerahan terkonfirmasi','Jatuh tempo hak tagih','Barang dari pesanan','Gudang asal','Jumlah diserahkan','Akun piutang belum ditagih','Akun pendapatan','Referensi (opsional)')
@@ -135,7 +145,7 @@ def editor(order,shipmentid,values,options,*,error='',error_field='',snap=None,l
     if revision:
         handover=hidden('serah_terima',raw.get('serah_terima',''))+'<p class="delivery-warning">Serah terima asal sudah terkonfirmasi. Tanggal, pesanan, barang dan gudang tidak berubah melalui koreksi ini. Periode asal harus tetap terbuka. Jumlah pesanan di atas menunjukkan keadaan sekarang; pratinjau koreksi menghitung ulang setelah pembalikan dokumen asal.</p>'
     else:
-        handover='<label class="delivery-check"><input type="checkbox" name="serah_terima" value="ya" required'+(' checked'if raw.get('serah_terima')=='ya'else'')+'><span>'+HANDOVER+'</span></label>'
+        handover='<label class="delivery-check"><input type="checkbox" name="serah_terima" value="ya" required'+(' checked'if raw.get('serah_terima')=='ya'else'')+'><span>'+handover_label+'</span></label>'
     alert='<div class="quote-alert" role="alert" tabindex="-1" id="delivery-error" data-delivery-error-field="'+text(error_field)+'" data-delivery-error-clearable="'+('1'if error_preview_clearable else'0')+'">'+text(error)+'</div><script>document.getElementById("delivery-error").focus()</script>'if error else''
     recovery=''
     if uncertain:recovery='<div class="quote-submitted" role="status"><h3>Periksa hasil penyimpanan</h3><p>Hasil belum pasti. Isian dan identitas permintaan tetap dipertahankan. Periksa hasil sebelum mencoba kembali.</p><a href="'+BASE+'/status/'+text(values.get('permintaan',''))+'?pesanan='+text(values.get('pesanan',''))+'" target="_blank" rel="noopener">Periksa hasil (tab baru)</a></div>'
@@ -149,7 +159,7 @@ def editor(order,shipmentid,values,options,*,error='',error_field='',snap=None,l
             else:tag=tag[:-1]+' aria-describedby="delivery-error">'
             return tag[:-1]+' aria-invalid="true" data-delivery-invalid>'
         form=re.sub(pattern,mark,form,count=1)
-    body='<section class="panel"><h2>'+title+'</h2>'+_source(order,snap)+'<p class="delivery-warning">'+SCOPE+'</p>'+_source_lines(order,raw.get('item',''))+alert+form+'</section>'
+    body='<section class="panel"><h2>'+title+'</h2>'+_source(order,snap)+'<p class="delivery-warning">'+scope+'</p>'+_source_lines(order,raw.get('item',''))+alert+form+'</section>'
     return STYLE+isian_tanggal.STYLE+'<div class="quote-ui delivery-ui">'+body+'</div>'+isian_tanggal.SCRIPT+SCRIPT
 
 def _deleted(record):return record.get('aksi')=='hapus'or record.get('status')=='dihapus'
@@ -159,11 +169,20 @@ def detail(order,record,history):
     snap=record.get('snapshot')or{};raw=snap.get('isian')or{};item=snap.get('item')or{};ident=record['id']
     body='<h2>'+text(record['nomor'])+'</h2><p><strong>'+_state(record)+'</strong> · versi '+text(record['revisi'])+'</p>'+_source(order,snap)
     if not _deleted(record)and not record.get('historical'):
+        actions=''
+        if record.get('can_create_invoice')is True:
+            try:version=str(UUID(str(record.get('create_invoice_version'))))
+            except(ValueError,TypeError,AttributeError):version=''
+            if version:actions+='<a class="action" data-create-invoice href="/penjualan/barang/baru?sumber='+version+'">'+sales.PLUS+'Buat Tagihan</a>'
         if record.get('can_edit'):
-            body+='<section class="quote-evidence"><h3>Tindakan Pengiriman</h3><div class="quote-actions"><a href="'+_path(ident)+'/ubah">Ubah Pengiriman</a><a class="quote-danger" href="'+_path(ident)+'/hapus">Hapus Pengiriman</a></div></section>'
-        else:body+='<p class="delivery-warning">'+text(record.get('blocked_reason')or'Pengiriman ini belum dapat diubah atau dihapus pada keadaan sekarang.')+'</p>'
+            actions+='<a href="'+_path(ident)+'/ubah">Ubah Pengiriman</a><a class="quote-danger" href="'+_path(ident)+'/hapus">Hapus Pengiriman</a>'
+        if actions:body+='<section class="quote-evidence"><h3>Tindakan Pengiriman</h3><div class="quote-actions">'+actions+'</div></section>'
+        if not record.get('can_edit'):body+='<p class="delivery-warning">'+text(record.get('blocked_reason')or'Pengiriman ini belum dapat diubah atau dihapus pada keadaan sekarang.')+'</p>'
+    if record.get('create_invoice_blocked_reason'):
+        body+='<p class="quote-note" data-create-invoice-blocked>'+text(record['create_invoice_blocked_reason'])+'</p>'
     body+=_meta([('Tanggal penyerahan',tanggal_tampil(record.get('tanggal')or raw.get('tanggal'))),('Jatuh tempo hak tagih',tanggal_tampil(raw.get('jatuh_tempo'))),('Barang',str(item.get('sku',''))+' · '+str(item.get('nama',''))),('Gudang',(snap.get('gudang')or{}).get('nama')or item.get('gudang_nama')or'Belum tersedia'),('Referensi',record.get('referensi')or raw.get('referensi')or'—'),('Dicatat oleh',record.get('pengguna_nama')or'Pengguna perusahaan'),('Waktu pencatatan',waktu_tampil(record.get('waktu')))])
-    body+='<p class="quote-note">Konfirmasi pada catatan asal: '+HANDOVER+'</p><section class="quote-impact">'+impact(snap,editing=int(record['revisi'])>1,posted=True,deleting=_deleted(record))+'</section>'
+    handover_label=TAX_HANDOVER if isinstance(snap.get('pajak47'),dict)and snap['pajak47'].get('kontrak')=='pengiriman-pajak54-v1'else HANDOVER
+    body+='<p class="quote-note">Konfirmasi pada catatan asal: '+handover_label+'</p><section class="quote-impact">'+impact(snap,editing=int(record['revisi'])>1,posted=True,deleting=_deleted(record))+'</section>'
     body+=position(record.get('position'),current=True)
     links=[]
     for key,label in(('jurnal_id','Jurnal penyerahan'),('pembalik_id','Jurnal pembalik')):
@@ -179,7 +198,8 @@ def detail(order,record,history):
 def confirm_delete(order,record,csrf,company,key):
     snap=record.get('snapshot')or{};item=snap.get('item')or{};body='<h2>Hapus '+text(record['nomor'])+'?</h2>'+_source(order,snap)
     body+='<p>Gunakan Hapus untuk pengiriman yang salah dicatat dan penyerahannya tidak terjadi. Ini bukan pencatatan retur barang dari pelanggan.</p>'
-    body+=_meta([('Tanggal penyerahan',tanggal_tampil(record.get('tanggal'))),('Barang',str(item.get('sku',''))+' · '+str(item.get('nama',''))),('Jumlah asal',_quantity(item.get('jumlah',record.get('jumlah')),item.get('satuan',''))),('HPP asal',_minor(item.get('hpp',snap.get('total_hpp')))),('Pendapatan asal',_minor(item.get('nilai',snap.get('total'))))])
+    tax=snap.get('pajak47')if isinstance(snap.get('pajak47'),dict)and snap['pajak47'].get('kontrak')=='pengiriman-pajak54-v1'else None
+    body+=_meta([('Tanggal penyerahan',tanggal_tampil(record.get('tanggal'))),('Barang',str(item.get('sku',''))+' · '+str(item.get('nama',''))),('Jumlah asal',_quantity(item.get('jumlah',record.get('jumlah')),item.get('satuan',''))),('HPP asal',_minor(item.get('hpp',snap.get('total_hpp')))),('Pendapatan asal (neto)'if tax else'Pendapatan asal',_minor(tax.get('neto_minor')if tax else item.get('nilai',snap.get('total'))))])
     body+='<p class="delivery-warning">Stok akan dikembalikan memakai sumber biaya asal. HPP, pendapatan dan piutang belum ditagih dari penyerahan ini dibalik; jurnal awal tetap tercatat. DP tidak berubah.</p>'
     path=_path(record['id'])
     if not record.get('can_edit')or _deleted(record):body+='<p>'+text(record.get('blocked_reason')or'Pengiriman ini tidak dapat dihapus pada keadaan sekarang.')+'</p><p><a href="'+path+'">Kembali ke Pengiriman</a></p>'
