@@ -17,8 +17,15 @@ def checks():
     overrides={stock.CATALOG:STOCK34_AFTER,automation.CATALOG:AUTOMATION41_AFTER}
     return [(q,p,overrides.get(q,v))for q,p,v in prior.checks()]+[(FOOTPRINT,None,True),(CATALOG,None,EXPECTED),(REGISTRY,None,MIGRATION_SHA)]
 def pinned():return prior.pinned()and all(v!='0'*64 for v in(EXPECTED,MIGRATION_SHA,STOCK34_AFTER,AUTOMATION41_AFTER))
-def ready(conn):return pinned()and all(conn.execute(q,p).fetchone()==(v,)for q,p,v in checks())
+def ready(conn):
+    if not pinned():return False
+    from . import pemesanan_gate as successor
+    if successor.installed(conn):return successor.ready(conn)
+    return pinned()and all(conn.execute(q,p).fetchone()==(v,)for q,p,v in checks())
 async def async_ready(conn):
+    from . import pemesanan_gate as successor
+    probe=await conn.execute(successor.FOOTPRINT)
+    if await probe.fetchone()==(True,):return await successor.async_ready(conn)
     if not pinned():return False
     for q,p,v in checks():
         cursor=await conn.execute(q,p)

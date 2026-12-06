@@ -44,3 +44,10 @@ cancel.addEventListener('click',event=>{if(submitted)event.preventDefault();});
 window.addEventListener('pageshow',event=>{if(event.persisted){submitted=false;save.disabled=false;save.textContent='Simpan Penawaran';cancel.removeAttribute('aria-disabled');state.textContent='Periksa versi terbaru sebelum menyimpan lagi.';fingerprint.value='';}});
 renameRows();if(!fingerprint.value)timer=setTimeout(preview,50);
 })();</script>'''
+
+
+def script_for(kind):
+    """Bind fixed route/copy to the same interaction implementation."""
+    if kind=='penawaran':return SCRIPT
+    if kind!='pemesanan':raise ValueError('Unsupported commercial document')
+    return SCRIPT.replace('/penjualan/penawaran','/penjualan/pemesanan').replace('Penawaran','Pemesanan').replace('penawaran…','pemesanan…')
