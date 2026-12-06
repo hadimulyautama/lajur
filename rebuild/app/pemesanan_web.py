@@ -164,6 +164,10 @@ def edit(request:Request,ident:UUID):
         with web._principal(active,read_snapshot=True)as conn:
             available(conn);record=get_record(conn,ident)
             if record['status']=='dihapus':raise HTTPException(409,'Pemesanan sudah dihapus. Riwayat tetap tersedia.')
+            from . import pengiriman_gate as ship_gate,pengiriman_read as ship_reads
+            if ship_gate.installed(conn):
+                ship_reads.decorate_order(conn,record)
+                if record.get('blocked_reason'):raise HTTPException(409,record['blocked_reason'])
             values=forms.initial(active,request,record);opts=reads.options(conn,values)
         return view.editor(ident,values,opts)
     placeholder=forms.initial(active,request);placeholder['revisi']='1'
@@ -175,6 +179,8 @@ def delete_confirmation(request:Request,ident:UUID):
     def load():
         with web._principal(active,read_snapshot=True)as conn:
             available(conn);record=get_record(conn,ident)
+            from . import pengiriman_gate as ship_gate,pengiriman_read as ship_reads
+            if ship_gate.installed(conn):ship_reads.decorate_order(conn,record)
             from . import dp_pemesanan_gate as dp_gate,dp_pemesanan_read as dp_reads
             if dp_gate.installed(conn)and dp_reads.summary(conn,record)['total_dp_minor']>0:
                 record['delete_blocked_reason']='Pesanan masih memiliki DP yang tercatat. Hapus pesanan tidak mengembalikan dana; penyelesaian uang muka harus dilakukan terpisah.'
@@ -216,6 +222,10 @@ def detail(request:Request,ident:UUID,history_page:int=1,versi:int|None=None,dp_
                 record=reads.version(conn,ident,versi)
                 if not record:raise HTTPException(404,'Versi Pemesanan tidak tersedia di perusahaan ini.')
                 record['historical']=True
+            from . import pengiriman_gate as ship_gate,pengiriman_read as ship_reads
+            if ship_gate.installed(conn)and not record.get('historical'):
+                if not ship_gate.ready(conn):raise HTTPException(503,'Pengiriman belum siap.')
+                ship_reads.decorate_order(conn,record)
             events=reads.history(conn,ident,history_page)
             dp_section=''
             from . import dp_pemesanan_gate as dp_gate,dp_pemesanan_read as dp_reads,dp_pemesanan_form as dp_forms,dp_pemesanan_tampilan as dp_view,dp_pemesanan as dp_domain

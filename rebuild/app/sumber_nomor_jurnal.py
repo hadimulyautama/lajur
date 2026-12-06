@@ -16,6 +16,10 @@ class Source:
     reference:str|None=None
 
 SOURCES=(
+ Source(('versi_pengiriman46','pengiriman46'),'lajur.versi_pengiriman46 v JOIN lajur.pengiriman46 r ON(r.perusahaan_id,r.id)=(v.perusahaan_id,v.akar_id)',
+  'v.jurnal_id','r.nomor','r.nomor','r.id','Pengiriman','/penjualan/pengiriman/',reference='v.referensi'),
+ Source(('versi_pengiriman46','pengiriman46'),'lajur.versi_pengiriman46 v JOIN lajur.pengiriman46 r ON(r.perusahaan_id,r.id)=(v.perusahaan_id,v.akar_id)',
+  'v.pembalik_id','r.nomor','r.nomor','r.id','Pengiriman','/penjualan/pengiriman/','balik',reference='v.referensi'),
  Source(('versi_dp_pemesanan45','dp_pemesanan45'),'lajur.versi_dp_pemesanan45 v JOIN lajur.dp_pemesanan45 r ON(r.perusahaan_id,r.id)=(v.perusahaan_id,v.akar_id)',
   'v.jurnal_id','r.nomor','r.nomor',"r.pesanan_id::text||'/dp/'||r.id::text",'DP Pemesanan','/penjualan/pemesanan/',reference='v.referensi'),
  Source(('versi_dp_pemesanan45','dp_pemesanan45'),'lajur.versi_dp_pemesanan45 v JOIN lajur.dp_pemesanan45 r ON(r.perusahaan_id,r.id)=(v.perusahaan_id,v.akar_id)',

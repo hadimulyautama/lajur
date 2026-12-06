@@ -1,0 +1,97 @@
+name: Lajur — Pengiriman PostgreSQL terarah
+on:
+  pull_request:
+    types: [opened, synchronize, reopened]
+    paths:
+      - 'rebuild/app/pengiriman*.py'
+      - 'rebuild/migrations/0046_pengiriman.sql'
+      - 'rebuild/qa/pengiriman/**'
+      - 'rebuild/tools/migrasi_pengiriman.py'
+      - 'rebuild/tools/pengiriman_*.py'
+      - '.github/workflows/lajur-pengiriman.yml'
+permissions:
+  contents: read
+jobs:
+  shipment-core:
+    name: shipment-core (PostgreSQL sintetis, bukan CI penuh)
+    runs-on: ubuntu-24.04
+    timeout-minutes: 8
+    services:
+      postgres:
+        image: postgres:18.7-bookworm@sha256:1cb81a9168d2cbd336f29a4a363d121929e32d5d448dd5cab596bf6253372e86
+        env:
+          POSTGRES_USER: postgres
+          POSTGRES_PASSWORD: quote-fixture-${{ github.run_id }}-${{ github.run_attempt }}
+          POSTGRES_DB: postgres
+        ports: ['127.0.0.1:5432:5432']
+        # Probe template1: installer requires no second connection to postgres.
+        options: >-
+          --health-cmd "pg_isready -U postgres -d template1"
+          --health-interval 5s --health-timeout 5s --health-retries 12
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          ref: ${{ github.event.pull_request.head.sha }}
+          persist-credentials: false
+      - name: Verify exact PR source
+        env:
+          EXPECTED_SHA: ${{ github.event.pull_request.head.sha }}
+        run: |
+          test "$(git rev-parse HEAD)" = "$EXPECTED_SHA"
+          printf 'Shipment-only SQL QA source: `%s`. No full suite, Railway, or hosted data.\n' "$EXPECTED_SHA" >> "$GITHUB_STEP_SUMMARY"
+      - name: Install pinned application driver for quote SQL checks
+        run: |
+          python3 -m venv "$RUNNER_TEMP/lajur-quote43"
+          "$RUNNER_TEMP/lajur-quote43/bin/pip" install -r rebuild/requirements.txt playwright==1.56.0 httpx==0.28.1
+      - name: Enable TLS only inside disposable fixture container
+        env:
+          PG_CONTAINER: ${{ job.services.postgres.id }}
+        run: |
+          docker exec --user postgres "$PG_CONTAINER" sh -ec '
+            umask 077
+            mkdir /tmp/quote43-tls
+            openssl req -x509 -newkey rsa:2048 -nodes -days 1 -subj "/CN=fixture-quote43.railway.internal" -addext "basicConstraints=critical,CA:TRUE" -addext "extendedKeyUsage=serverAuth" -addext "subjectAltName=DNS:fixture-quote43.railway.internal" -keyout /tmp/quote43-tls/server.key -out /tmp/quote43-tls/server.crt >/dev/null 2>&1
+            printf "\nssl=on\nssl_cert_file=\047/tmp/quote43-tls/server.crt\047\nssl_key_file=\047/tmp/quote43-tls/server.key\047\n" >> "$PGDATA/postgresql.conf"
+            printf "local all all trust\nhostssl all all 0.0.0.0/0 scram-sha-256\nhostnossl all all 0.0.0.0/0 reject\nhost all all ::/0 reject\n" > "$PGDATA/pg_hba.conf"
+            pg_ctl -D "$PGDATA" reload >/dev/null
+          '
+          docker cp "$PG_CONTAINER:/tmp/quote43-tls/server.crt" "$RUNNER_TEMP/lajur-quote43-ca.pem"
+      - name: Confirm fixture TLS reload before the single installer attempt
+        env:
+          FIXTURE_PASSWORD: quote-fixture-${{ github.run_id }}-${{ github.run_attempt }}
+        run: |
+          "$RUNNER_TEMP/lajur-quote43/bin/python" -B - <<'PYTLS'
+          import os,time,psycopg
+          for attempt in range(12):
+              try:
+                  with psycopg.connect(host='fixture-quote43.railway.internal',hostaddr='127.0.0.1',port=5432,dbname='postgres',user='postgres',password=os.environ['FIXTURE_PASSWORD'],sslmode='verify-full',sslrootcert=os.environ['RUNNER_TEMP']+'/lajur-quote43-ca.pem',connect_timeout=1) as c:
+                      assert c.pgconn.ssl_in_use
+                      assert c.execute("SELECT current_setting('server_version_num')").fetchone()==('180007',)
+                  break
+              except psycopg.OperationalError:
+                  if attempt==11:raise SystemExit('Disposable fixture TLS did not become ready; installer not started')
+                  time.sleep(0.25)
+          PYTLS
+      - name: Verify pengiriman46 migration, writer, replay, isolation and recovery only
+        env:
+          PG_CONTAINER: ${{ job.services.postgres.id }}
+          LAJUR_PENGIRIMAN_QA_FIXTURE: PENGIRIMAN46_CORE_ONLY
+          LAJUR_QUOTE_QA_ADMIN_PASSWORD: quote-fixture-${{ github.run_id }}-${{ github.run_attempt }}
+          LAJUR_QUOTE_QA_CA: ${{ runner.temp }}/lajur-quote43-ca.pem
+          LAJUR_QUOTE_QA_OUT: ${{ runner.temp }}/lajur-quote43-evidence
+          LAJUR_QUOTE_QA_SHA: ${{ github.event.pull_request.head.sha }}
+          PYTHONPATH: rebuild
+        run: |
+          export CHROME_BIN="$(command -v google-chrome)"
+          test -x "$CHROME_BIN"
+          "$RUNNER_TEMP/lajur-quote43/bin/python" -B rebuild/qa/pengiriman/core_pg.py
+      - name: Retain synthetic shipment diagnostics only
+        if: always()
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        with:
+          name: shipment-core-${{ github.event.pull_request.head.sha }}
+          path: |
+            ${{ runner.temp }}/lajur-quote43-evidence/*.json
+            ${{ runner.temp }}/lajur-quote43-evidence/screenshots/*.png
+          retention-days: 3
+          if-no-files-found: ignore

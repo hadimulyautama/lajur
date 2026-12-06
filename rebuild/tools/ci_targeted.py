@@ -10,6 +10,7 @@ import subprocess
 import sys
 
 RULES=(
+    (('rebuild/app/pengiriman*.py','rebuild/migrations/0046_pengiriman.sql','rebuild/qa/pengiriman/*','rebuild/tools/migrasi_pengiriman.py','rebuild/tools/pengiriman_*.py'),('test_pengiriman*.py','test_dp_pemesanan*.py','test_pemesanan*.py','test_penjualan_barang*.py','test_sumber_nomor_jurnal.py','test_nomor_jurnal.py','test_header_navigasi.py','test_list_paging.py','test_shell_stream.py')),
     (('rebuild/app/dp_pemesanan*.py','rebuild/migrations/0045_dp_pemesanan.sql','rebuild/qa/dp_pemesanan/*','rebuild/tools/migrasi_dp_pemesanan.py','rebuild/tools/dp_pemesanan_*.py'),('test_dp_pemesanan*.py','test_pemesanan*.py','test_penawaran*.py','test_nomor_jurnal.py','test_sumber_nomor_jurnal.py','test_header_navigasi.py','test_shell_stream.py')),
     (('rebuild/app/pemesanan*.py','rebuild/app/komersial_tampilan.py','rebuild/migrations/0044_pemesanan.sql','rebuild/qa/pemesanan/*','rebuild/tools/migrasi_pemesanan.py','rebuild/tests/test_pemesanan*.py'),('test_pemesanan*.py','test_penawaran*.py','test_header_navigasi.py','test_list_paging.py','test_shell_stream.py')),
     (('rebuild/app/verify_pilot.py','rebuild/app/otomasi_perusahaan_startup41.py'),('test_penawaran_startup.py','test_otomasi_perusahaan.py','test_berulang_perusahaan.py')),

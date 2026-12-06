@@ -257,14 +257,15 @@ def piutang(request: Request, sampai: str='', page: int=1):
             raise ValueError
     except ValueError:
         raise HTTPException(422,'Tanggal atau halaman piutang tidak valid.') from None
-    columns=('Faktur','Pelanggan','Jatuh tempo','Awal','Diterima','Sisa','Umur (hari)')
+    columns=('Dokumen','Pelanggan','Jatuh tempo','Nilai','Diterima','Sisa','Umur (hari)')
     def table(rows=None):
         body=''
         for record in (rows or [])[:list_size()]:
             kind,*record=record if len(record)==12 else ('jasa',*record)
             ident,no,_,name,_,due,_,total,paid,balance,age=record
             values=(name,tanggal_tampil(due),kas_bank.rupiah(total),kas_bank.rupiah(paid),kas_bank.rupiah(balance),max(0,age))
-            target='/penjualan/barang' if kind=='barang' else URL
+            target='/penjualan/pengiriman' if kind=='pengiriman' else '/penjualan/barang' if kind=='barang' else URL
+            if kind=='pengiriman':no+=' · Belum ditagih'
             body+=f'<tr><td><a href="{target}/{ident}">{txt(no)}</a></td>'+''.join(f'<td>{txt(v)}</td>' for v in values)+'</tr>'
         if rows==[]:
             body='<tr><td colspan="7">Tidak ada piutang terbuka pada tanggal ini.</td></tr>'
@@ -282,7 +283,7 @@ def piutang(request: Request, sampai: str='', page: int=1):
                   for code,sub,gl,delta in list_window(checks,"kontrol_page")[:list_size()])
         return ('<section class="panel"><h2>Ringkasan umur piutang</h2><ul>'+b+'</ul></section>'+table(rows)+
              navigate(URL+'/piutang',page,len(rows)>list_size(),{'sampai':day.isoformat()})+
-             '<section class="panel"><h2>'+('Seluruh GL pada akun piutang yang pernah dipakai faktur jasa/barang' if combined else 'Rekonsiliasi terhadap jurnal Faktur Jasa')+'</h2><ul>'+c+'</ul>'+history_controls(list_window(checks,'kontrol_page'),'kontrol_page','Akun kontrol per halaman')+'</section>')
+             '<section class="panel"><h2>'+('Seluruh GL pada akun piutang yang pernah dipakai faktur atau penyerahan belum ditagih' if combined else 'Rekonsiliasi terhadap jurnal Faktur Jasa')+'</h2><ul>'+c+'</ul>'+history_controls(list_window(checks,'kontrol_page'),'kontrol_page','Akun kontrol per halaman')+'</section>')
     controls=(sales_view.header('piutang')+f'<form class="sales-search" method="get" action="{URL}/piutang">'
               +input_('sampai','Sampai tanggal',day.isoformat(),'date')+'<button class="secondary">Terapkan</button></form>'+sales_view.SCRIPT)
     return web._stream_page('Umur Piutang Pelanggan',active,request,load,table(),fixed=controls)

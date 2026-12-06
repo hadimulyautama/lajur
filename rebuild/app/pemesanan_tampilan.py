@@ -30,7 +30,7 @@ class OrderView(CommercialView):
 
     def confirm_delete(self,record,csrf,company,key):
         if record.get('delete_blocked_reason'):
-            return STYLE+'<section class="panel"><h2>Hapus Pemesanan ditahan</h2><p>'+text(record['delete_blocked_reason'])+'</p><a href="'+BASE+'/'+text(record['id'])+'">Kembali ke Pemesanan dan riwayat DP</a></section>'
+            return STYLE+'<section class="panel"><h2>Hapus Pemesanan ditahan</h2><p>'+text(record['delete_blocked_reason'])+'</p><a href="'+BASE+'/'+text(record['id'])+'">Kembali ke Pemesanan dan riwayat transaksi</a></section>'
         return super().confirm_delete(record,csrf,company,key)
 
     def detail(self,record,history,csrf,company):
@@ -38,7 +38,12 @@ class OrderView(CommercialView):
         historical=bool(record.get('historical'));deleted=record['status']=='dihapus'
         body=('<p class="quote-note">Versi '+text(record['revisi'])+' · baca saja. <a href="'+BASE+'/'+text(ident)+'">Buka versi terbaru</a></p>' if historical else '')
         body+='<h2>'+text(record['nomor'])+'</h2>'+sales.badge('Dihapus' if deleted else domain.STATES.get(record['status'],record['status']))
-        if not deleted and not historical and record.get('can_receive_dp'):body+='<p class="quote-actions"><a class="action" data-dp-entry-link href="#dp-form">'+icon('kas')+'Terima DP</a></p>'
+        actions=''
+        if not deleted and not historical:
+            if record.get('can_receive_dp'):actions+='<a class="action" data-dp-entry-link href="#dp-form">'+icon('kas')+'Terima DP</a>'
+            if record.get('can_ship'):actions+='<a class="action" href="/penjualan/pengiriman/baru?pesanan='+text(ident)+'">Buat Pengiriman</a>'
+        if actions:body+='<div class="quote-actions" aria-label="Tindakan lanjutan Pemesanan">'+actions+'</div>'
+        body+=('<p>'+sales.badge(record['fulfilment_status'])+'</p>'if record.get('fulfilment_status')else'')
         body+=_meta([('Pelanggan',snap['pelanggan']['nama']),('Organisasi',snap['pelanggan'].get('organisasi') or '—'),('Tanggal transaksi',tanggal_tampil(raw['tanggal'])),('Jatuh tempo',tanggal_tampil(raw.get('jatuh_tempo'))),('Termin',raw.get('termin') or '—'),('Referensi',raw.get('referensi') or '—')])
         body+=_source(snap.get('asal_penawaran'))+_lines(snap,'Pemesanan')
         fulfilled=record.get('fulfilment') or {};rows='';cards='';masters={line['id']:line['master']for line in snap['item']}
@@ -51,8 +56,6 @@ class OrderView(CommercialView):
         if raw.get('pesan'):body+=_meta([('Pesan',raw['pesan'])])
         if not deleted and not historical:
             body+='<section class="quote-evidence"><h3>Tindakan Pemesanan</h3><div class="quote-actions">'
-            if record.get('can_ship'):
-                body+='<a class="action" href="/penjualan/pengiriman/baru?pesanan='+text(ident)+'">Buat Pengiriman</a>'
             reason=record.get('blocked_reason','')
             if reason:
                 body+='</div><p class="quote-note">'+text(reason)+'</p>'
@@ -64,8 +67,9 @@ class OrderView(CommercialView):
             body+='</section>'
         deliveries=record.get('pengiriman') or []
         if deliveries:
-            rows=''.join('<tr><td><a href="/penjualan/pengiriman/'+text(d['id'])+'">'+text(d['nomor'])+'</a></td><td>'+text(tanggal_tampil(d.get('tanggal')))+'</td><td>'+text(d.get('status',''))+'</td></tr>'for d in deliveries)
-            body+='<section class="quote-evidence"><h3>Pengiriman terkait</h3>'+table('Pengiriman terkait',('Nomor','Tanggal','Status'),rows)+'</section>'
+            rows=''.join('<tr><td><a href="/penjualan/pengiriman/'+text(d['id'])+'">'+text(d['nomor'])+'</a></td><td>'+text(tanggal_tampil(d.get('tanggal')))+'</td><td>'+text(d.get('status',''))+'</td><td>'+text(_quantity(d['jumlah']))+' '+text(d['snapshot']['item']['satuan'])+'</td></tr>'for d in deliveries)
+            body+='<section class="quote-evidence"><h3>Pengiriman terkait</h3>'+table('Pengiriman terkait',('Nomor','Tanggal','Status','Jumlah'),rows)+'</section>'
+        if record.get('pengiriman_more'):body+='<p><a href="/penjualan/pengiriman?q='+text(record['nomor'])+'">Lihat riwayat Pengiriman berikutnya</a></p>'
         rows=''.join('<tr><td><a href="'+BASE+'/'+text(ident)+'?versi='+text(h['revisi'])+'">Versi '+text(h['revisi'])+'</a></td><td>'+text({'buat':'Dibuat','ubah':'Diubah','hapus':'Dihapus'}.get(h['aksi'],h['aksi']))+'</td><td>'+text(domain.STATES.get(h['status'],'Dihapus' if h['status']=='dihapus' else h['status']))+'</td><td>'+text(h.get('pengguna_nama') or 'Pengguna perusahaan')+'</td><td>'+text(waktu_tampil(h.get('waktu')))+'</td></tr>'for h in history)
         body+='<details class="quote-evidence"><summary>Riwayat perubahan</summary>'+table('Riwayat Pemesanan',('Versi','Tindakan','Status','Oleh','Waktu'),rows)+'</details>'
         return STYLE+FULFILMENT_STYLE+'<div class="quote-ui sales-document"><section class="panel">'+body+'</section></div>'+SCRIPT
