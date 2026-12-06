@@ -80,6 +80,8 @@ BEGIN
    RAISE EXCEPTION USING ERRCODE='22023',MESSAGE='Pelanggan harus sesuai dengan penawaran sumber';END IF;
   source:=jsonb_build_object('id',q.id,'akar',q.akar_id,'revisi',q.revisi,'nomor',(SELECT nomor FROM lajur.penawaran43 WHERE(perusahaan_id,id)=(t,q.akar_id)),'snapshot',q.snapshot,'fingerprint',encode(sha256(convert_to(q.snapshot::text,'UTF8')),'hex'));
  END IF;
+ IF source IS NOT NULL AND p->>'pelanggan'IS DISTINCT FROM source->'snapshot'->'isian'->>'pelanggan' THEN
+  RAISE EXCEPTION USING ERRCODE='22023',MESSAGE='Pelanggan harus sesuai dengan penawaran sumber';END IF;
  snap:=lajur._snapshot_penawaran43(t,p,coalesce(lama,source->'snapshot'));
  RETURN snap||jsonb_build_object('asal_penawaran',source,'versi_kontrak',44);
 END $$;

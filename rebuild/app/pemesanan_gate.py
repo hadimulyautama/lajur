@@ -2,14 +2,14 @@
 from . import pemesanan,penawaran_gate as prior
 VERSION='0044_pemesanan'
 EXPECTED='0000000000000000000000000000000000000000000000000000000000000000'
-MIGRATION_SHA='a58c6ff1bbf48c8e07c75653c95e99b7c4ebae3319f2aa322a84fc122ad2ff52'
-QUOTE43_AFTER='0000000000000000000000000000000000000000000000000000000000000000'
-STOCK34_AFTER='0000000000000000000000000000000000000000000000000000000000000000'
-AUTOMATION41_AFTER='0000000000000000000000000000000000000000000000000000000000000000'
+MIGRATION_SHA='58fb80c987a548811e07d2cf5fb0f80078988155e2ddc53772d9edcde73f6968'
+QUOTE43_AFTER='0a4d0212af7ac8c5ce1a2c027f11891d507f72ce99188f05b9864f1dc78c7b7b'
+STOCK34_AFTER='b7c775b25534bfbee548334251f607058a8de78e978bf04b2c6176ae42e1f75f'
+AUTOMATION41_AFTER='db07a0a49144243008cbbf0e4d02e2f861f2c16c9aeec8a167feccf309d91207'
 RELATIONS=('nomor_pemesanan44','pemesanan44','versi_pemesanan44','item_pemesanan44')
 FUNCTIONS=('_snapshot_pemesanan44','_konteks_pemesanan44','pratinjau_pemesanan44','simpan_pemesanan44','jaga_pemesanan44','registri_pemesanan44')
 CATALOG=prior.CATALOG.replace(','.join("'"+x+"'"for x in prior.RELATIONS),','.join("'"+x+"'"for x in RELATIONS)).replace(','.join("'"+x+"'"for x in prior.FUNCTIONS),','.join("'"+x+"'"for x in FUNCTIONS))
-FOOTPRINT="SELECT to_regclass('lajur.pemesanan44')IS NOT NULL OR EXISTS(SELECT FROM pg_proc p JOIN pg_namespace n ON n.oid=p.pronamespace WHERE n.nspname='lajur'AND p.proname IN('_snapshot_pemesanan44','_konteks_pemesanan44','pratinjau_pemesanan44','simpan_pemesanan44','jaga_pemesanan44','registri_pemesanan44'))OR EXISTS(SELECT FROM lajur.migrasi_modul WHERE versi='0044_pemesanan')OR to_regclass('lajur.nomor_pemesanan44')IS NOT NULL OR to_regclass('lajur.versi_pemesanan44')IS NOT NULL OR to_regclass('lajur.item_pemesanan44')IS NOT NULL"
+FOOTPRINT="SELECT to_regclass('lajur.pemesanan44')IS NOT NULL OR EXISTS(SELECT FROM pg_proc p JOIN pg_namespace n ON n.oid=p.pronamespace WHERE n.nspname='lajur'AND p.proname IN('_snapshot_pemesanan44','_konteks_pemesanan44','pratinjau_pemesanan44','simpan_pemesanan44','jaga_pemesanan44','registri_pemesanan44'))OR to_regclass('lajur.nomor_pemesanan44')IS NOT NULL OR to_regclass('lajur.versi_pemesanan44')IS NOT NULL OR to_regclass('lajur.item_pemesanan44')IS NOT NULL"
 REGISTRY='SELECT lajur.registri_pemesanan44()'
 def enabled():return pemesanan.enabled()
 def installed(conn):return conn.execute(FOOTPRINT).fetchone()==(True,)

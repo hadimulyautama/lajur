@@ -9,6 +9,9 @@ from fastapi import FastAPI
 from fastapi.responses import HTMLResponse
 from fastapi.testclient import TestClient
 from starlette.datastructures import FormData
+import sys
+from pathlib import Path
+sys.path.insert(0,str(Path(__file__).resolve().parents[1]))
 from app import pemesanan as domain,pemesanan_web as screen,pemesanan_form as forms,web,list_paging
 from test_penawaran_form import (ACTIVE,HOST,CSRF,ROOT,FINGERPRINT,Result,raw,payload,snapshot,record)
 

@@ -157,6 +157,23 @@ def main():
                 need(not order_gate.ready(c), 'Gate accepted tampered private ACL')
             need(order_gate.ready(c), 'Gate did not recover from rolled-back ACL tamper')
             report['checks'].append('private-acl-tamper-fails-closed-rollback-recovers')
+            from app import pemesanan_startup44 as frozen44
+            need(frozen44.expected_system_catalogue(c) == observed['system41'], 'Frozen44 startup did not accept reviewed catalogue')
+            for corruption in ('missing', 'wrong-sha'):
+                with c.transaction(force_rollback=True):
+                    c.execute('SET LOCAL ROLE lajur_pilot_owner')
+                    if corruption == 'missing':
+                        c.execute('DELETE FROM lajur.migrasi_modul WHERE versi=%s', (frozen43.VERSION,))
+                    else:
+                        c.execute('UPDATE lajur.migrasi_modul SET sha256=%s WHERE versi=%s', ('0' * 64, frozen43.VERSION))
+                    try:
+                        frozen44.expected_system_catalogue(c)
+                    except ValueError as exc:
+                        need('Registry prasyarat Penawaran' in str(exc), 'Startup44 rejected wrong condition instead of prior43 registry')
+                    else:
+                        raise AssertionError('Startup44 accepted corrupt prerequisite43 registry: ' + corruption)
+                need(frozen44.expected_system_catalogue(c) == observed['system41'] and order_gate.ready(c), 'Startup44 did not recover after prerequisite registry rollback')
+            report['checks'].append('startup44-rejects-missing-and-wrong-prior43-registry-and-recovers')
             companies = dict(c.execute('SELECT role_name,perusahaan_id FROM lajur.prinsipal').fetchall())
             products, customers, taxes = {}, {}, {}
             for who in ('a', 'b'):
@@ -168,6 +185,11 @@ def main():
                     a.execute('SELECT lajur.buat_rekening(%s,%s,%s,%s,%s)', ('2291', 'PPN Keluaran sintetis', 'liabilitas', 'kredit', '2000'))
                     a.execute('SELECT lajur.tambah_versi_pajak(' + ','.join(['%s'] * 17) + ')', (tax, 0, 'PS-SYN11', 'PPN sintetis11', 'jual', version, '2026-01-01', None, 'terutang', Decimal('11'), 'umum', 1, 1, '2291', 'https://jdih.kemenkeu.go.id/dok/uu-7-tahun-2021', 'SINTETIS, bukan penetapan pajak', False))
                     products[who], customers[who], taxes[who] = product, customer, (tax, version)
+            # A second active customer in the SAME tenant catches source-customer
+            # drift that tenant-only checks cannot detect. Seed before invariants.
+            other_customer = uuid4()
+            with actor() as a:
+                a.execute('SELECT lajur.simpan_kontak(' + ','.join(['%s'] * 11) + ')', (other_customer, 0, ['pelanggan'], 'Pelanggan kedua contoh a', 'Perusahaan contoh', 'kedua@fixture.invalid', '', 'Alamat kedua', Jsonb({}), '', True))
             protected_before = table_fingerprints(c, ORDER_TABLES | QUOTE_TABLES)
             quote_expected = {key: value for key, value in table_fingerprints(c).items() if key in QUOTE_TABLES}
 
@@ -261,6 +283,12 @@ def main():
             lep = preview(linked_root, 1, linked_edit, source_version)
             save(linked_root, 1, uuid4(), linked_edit, lep, source_version)
             denied(lambda: preview(linked_root, 2, linked_edit, None), 'P0003')
+            customer_before = table_fingerprints(c)
+            changed_customer = dict(linked_edit, pelanggan=str(other_customer))
+            denied(lambda: preview(linked_root, 2, changed_customer, source_version), '22023')
+            denied(lambda: save(linked_root, 2, uuid4(), changed_customer, lep, source_version), '22023')
+            need(table_fingerprints(c) == customer_before, 'Rejected linked-order customer change wrote an order, counter or canonical table')
+            report['checks'].append('linked-order-customer-cannot-change-to-another-active-same-tenant-customer')
             order_only_unchanged()
             report['checks'] += ['accepted-source-version-and-lineage-pinned', 'one-order-root-per-accepted-source-version', 'replay-after-quote-edit-is-original-receipt', 'later-quote-edit-does-not-update-order', 'source-immutable-on-order-edit']
 
@@ -312,6 +340,31 @@ def main():
             need(c.execute('SELECT count(*) FROM lajur.versi_pemesanan44 WHERE akar_id=%s', (race_root,)).fetchone() == (2,), 'Concurrent CAS duplicated versions')
             order_only_unchanged()
             report['checks'] += ['concurrent-same-key-one-event', 'concurrent-distinct-key-same-base-edit-one-winner']
+
+            concurrent_quote_root, concurrent_quote_raw = uuid4(), raw()
+            concurrent_quote_preview = quote_preview(concurrent_quote_root, 0, concurrent_quote_raw)
+            concurrent_quote_version = quote_save(concurrent_quote_root, 0, uuid4(), concurrent_quote_raw, concurrent_quote_preview)
+            quote_expected = {k: v for k, v in table_fingerprints(c).items() if k in QUOTE_TABLES}
+            source_roots, source_keys = [uuid4(), uuid4()], [uuid4(), uuid4()]
+            source_proposals = [preview(root, 0, concurrent_quote_raw, concurrent_quote_version) for root in source_roots]
+            counter_before = c.execute('SELECT terakhir FROM lajur.nomor_pemesanan44 WHERE perusahaan_id=%s AND tahun=2026', (companies['lajur_pilot_a'],)).fetchone()[0]
+            source_barrier = Barrier(2)
+            def compete_source(index):
+                source_barrier.wait(timeout=10)
+                try:
+                    event = save(source_roots[index], 0, source_keys[index], concurrent_quote_raw, source_proposals[index], concurrent_quote_version)
+                    return ('saved', str(event))
+                except psycopg.Error as exc:
+                    need(exc.sqlstate == '23505', 'Concurrent source uniqueness failed with unexpected SQLSTATE ' + str(exc.sqlstate))
+                    return ('23505', None)
+            with ThreadPoolExecutor(max_workers=2) as pool:
+                source_outcomes = list(pool.map(compete_source, range(2)))
+            need(sorted(value[0] for value in source_outcomes) == ['23505', 'saved'], 'Two different-key source creates did not produce exactly one winner')
+            need(c.execute('SELECT count(*) FROM lajur.pemesanan44 WHERE asal_penawaran=%s', (concurrent_quote_version,)).fetchone() == (1,), 'Concurrent source creates wrote two roots')
+            need(c.execute('SELECT count(*) FROM lajur.versi_pemesanan44 WHERE akar_id=ANY(%s::uuid[])', (source_roots,)).fetchone() == (1,), 'Concurrent source loser left a version')
+            need(c.execute('SELECT terakhir FROM lajur.nomor_pemesanan44 WHERE perusahaan_id=%s AND tahun=2026', (companies['lajur_pilot_a'],)).fetchone() == (counter_before + 1,), 'Concurrent source loser consumed an order number')
+            order_only_unchanged()
+            report['checks'].append('concurrent-different-keys-same-accepted-source-one-root-one-number')
 
             # Writer43 holds the real source namespace until commit. Start the
             # order with an old proposal, observe it waiting, commit the quote
