@@ -158,20 +158,20 @@ def _state(record):return'Dihapus'if _deleted(record)else'Tercatat'
 def detail(order,record,history):
     snap=record.get('snapshot')or{};raw=snap.get('isian')or{};item=snap.get('item')or{};ident=record['id']
     body='<h2>'+text(record['nomor'])+'</h2><p><strong>'+_state(record)+'</strong> · versi '+text(record['revisi'])+'</p>'+_source(order,snap)
+    if not _deleted(record)and not record.get('historical'):
+        if record.get('can_edit'):
+            body+='<section class="quote-evidence"><h3>Tindakan Pengiriman</h3><div class="quote-actions"><a href="'+_path(ident)+'/ubah">Ubah Pengiriman</a><a class="quote-danger" href="'+_path(ident)+'/hapus">Hapus Pengiriman</a></div></section>'
+        else:body+='<p class="delivery-warning">'+text(record.get('blocked_reason')or'Pengiriman ini belum dapat diubah atau dihapus pada keadaan sekarang.')+'</p>'
     body+=_meta([('Tanggal penyerahan',tanggal_tampil(record.get('tanggal')or raw.get('tanggal'))),('Jatuh tempo hak tagih',tanggal_tampil(raw.get('jatuh_tempo'))),('Barang',str(item.get('sku',''))+' · '+str(item.get('nama',''))),('Gudang',(snap.get('gudang')or{}).get('nama')or item.get('gudang_nama')or'Belum tersedia'),('Referensi',record.get('referensi')or raw.get('referensi')or'—'),('Dicatat oleh',record.get('pengguna_nama')or'Pengguna perusahaan'),('Waktu pencatatan',waktu_tampil(record.get('waktu')))])
     body+='<p class="quote-note">Konfirmasi pada catatan asal: '+HANDOVER+'</p><section class="quote-impact">'+impact(snap,editing=int(record['revisi'])>1,posted=True,deleting=_deleted(record))+'</section>'
     body+=position(record.get('position'),current=True)
     links=[]
     for key,label in(('jurnal_id','Jurnal penyerahan'),('pembalik_id','Jurnal pembalik')):
-        if record.get(key):links.append('<a href="/jurnal/'+text(record[key])+'">'+label+'</a>')
+        if record.get(key):links.append('<a href="/jurnal/'+text(record[key])+'">'+label+' · '+text(record.get(key+'_nomor')or'Jurnal')+'</a>')
     if links:body+='<div class="quote-actions">'+''.join(links)+'</div>'
-    if not _deleted(record)and not record.get('historical'):
-        if record.get('can_edit'):
-            body+='<section class="quote-evidence"><h3>Tindakan Pengiriman</h3><div class="quote-actions"><a href="'+_path(ident)+'/ubah">Ubah Pengiriman</a><a class="quote-danger" href="'+_path(ident)+'/hapus">Hapus Pengiriman</a></div></section>'
-        else:body+='<p class="delivery-warning">'+text(record.get('blocked_reason')or'Pengiriman ini belum dapat diubah atau dihapus pada keadaan sekarang.')+'</p>'
     rows=''
     for row in history:
-        journals=' · '.join('<a href="/jurnal/'+text(row[key])+'">'+label+'</a>'for key,label in(('jurnal_id','Jurnal'),('pembalik_id','Pembalik'))if row.get(key))
+        journals=' · '.join('<a href="/jurnal/'+text(row[key])+'">'+label+' · '+text(row.get(key+'_nomor')or'Jurnal')+'</a>'for key,label in(('jurnal_id','Jurnal'),('pembalik_id','Pembalik'))if row.get(key))
         rows+='<tr><td>'+text(row.get('revisi',''))+'</td><td>'+text({'buat':'Dibuat','ubah':'Diubah','hapus':'Dihapus'}.get(row.get('aksi'),row.get('aksi','')))+'</td><td>'+text(row.get('jumlah',''))+'</td><td>'+text(row.get('pengguna_nama')or'Pengguna perusahaan')+'</td><td>'+text(waktu_tampil(row.get('waktu')))+'</td><td>'+journals+'</td></tr>'
     if rows:body+='<details class="quote-evidence"><summary>Riwayat perubahan Pengiriman</summary><div class="delivery-journal">'+table('Audit Pengiriman',('Versi','Tindakan','Jumlah','Oleh','Waktu','Jurnal'),rows)+'</div></details>'
     return STYLE+'<div class="quote-ui delivery-ui"><section class="panel">'+body+'</section></div>'

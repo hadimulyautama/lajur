@@ -10,7 +10,10 @@ NUMBER37_AFTER=frozen.NUMBER_AFTER
 RELATIONS=frozen.RELATIONS
 FUNCTIONS=frozen.FUNCTIONS
 CATALOG=frozen.CATALOG
-FOOTPRINT=frozen.FOOTPRINT
+# Human/identity roles cannot read the private registry table. Runtime probes
+# inspect only public catalogue identities; frozen startup checks the marker as
+# the database operator, and ready() verifies the definer registry accessor.
+FOOTPRINT="SELECT "+' OR '.join("to_regclass('lajur."+x+"')IS NOT NULL"for x in RELATIONS)+" OR EXISTS(SELECT FROM pg_proc p JOIN pg_namespace n ON n.oid=p.pronamespace WHERE n.nspname='lajur'AND p.proname IN("+','.join("'"+x+"'"for x in FUNCTIONS)+'))'
 REGISTRY=frozen.REGISTRY
 
 def enabled():return pengiriman.enabled()

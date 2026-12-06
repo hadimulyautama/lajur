@@ -69,9 +69,16 @@ def need(ok,message):
 
 def request_key(method,url):return method,hashlib.sha256(url.encode()).hexdigest()
 
-def allowed_fixture_path(path,module='penawaran'):
+def shipping_fixture_enabled(module):
+ return module=='pemesanan'and os.environ.get('GITHUB_ACTIONS')=='true'and os.environ.get('LAJUR_PENGIRIMAN_QA_FIXTURE')=='PENGIRIMAN46_CORE_ONLY'and os.environ.get('LAJUR_PENGIRIMAN_ENABLED')=='1'and not any(k.startswith('RAILWAY_')for k in os.environ)
+
+def allowed_fixture_path(path,module='penawaran',method='GET'):
  need(module in('penawaran','pemesanan'),'Fixed commercial module required')
  bases=(BASE,)if module=='penawaran'else(BASE,'/penjualan/pemesanan')
+ if shipping_fixture_enabled(module):
+  if path=='/penjualan/pengiriman'or path.startswith('/penjualan/pengiriman/'):
+   return method in('GET','POST')
+  if path in('/penjualan/piutang','/persediaan/kartu-stok'):return method=='GET'
  return path in('/login','/perusahaan','/draf','/keluar','/logout','/favicon.ico')or any(path==base or path.startswith(base+'/')for base in bases)
 
 class StrictOriginProxy:
@@ -94,7 +101,7 @@ class StrictOriginProxy:
    def do_POST(self):self.forward()
    def forward(self):
     case=dict(self.fixture_case);parsed=urlsplit(self.path)
-    allowed=allowed_fixture_path(parsed.path,fixture.module)
+    allowed=allowed_fixture_path(parsed.path,fixture.module,self.command)
     if self.headers.get('Host')!=HOST or parsed.scheme or parsed.netloc or not self.path.startswith('/')or not allowed:
      fixture.report['external_requests'].append(dict(layer='inner-http',host=self.headers.get('Host',''),path=parsed.path,method=self.command));self.send_error(403);self.close_connection=True;return
     length=self.headers.get('Content-Length','0')
@@ -253,6 +260,10 @@ def run(base,passwords,companies,products,customers,out,*,module='penawaran',flo
    number=connection.execute('SELECT nomor FROM lajur.'+name+' WHERE id=%s',(ident,)).fetchone();return rows,number
  report=dict(status='STARTED_BROWSER_FIXTURE',source_sha=os.environ['LAJUR_QUOTE_QA_SHA'],playwright='1.56.0',checks=[],http=[],browser_requests=[],connects=[],proxy_errors=[],page_errors=[],loader_errors=[],external_requests=[],websockets=[],known_blocked_authority_identity_evidence=[dict(authority=value,sha256=hashlib.sha256(value.encode()).hexdigest(),policy='exact process-endpoint classification only; always blocked, never forwarded')for value in KNOWN_BLOCKED_CHROME_AUTHORITIES],browser_process_reference='https://github.com/microsoft/playwright/issues/42910',limits=['not hosted or production evidence','actual browser TLS/redirects/cookies through strict local proxy with ephemeral fixture certificate','ASGI responses buffered through serial adapter; no paint/performance claim','synthetic DNS/database alias maps only to existing loopback PostgreSQL verify-full TLS fixture','application lifespan/workers not started; request-path QA only'])
  settings=dict(LAJUR_DB_HOST=base['host'],LAJUR_DB_NAME='quote_fixture43',LAJUR_DB_USER='lajur_pilot_identity',LAJUR_DB_PASSWORD=passwords[0],LAJUR_DB_CA=str(ca),LAJUR_ROLE_PASSWORDS_JSON=json.dumps(role_secrets),LAJUR_PUBLIC_HOST=HOST,LAJUR_CSRF_SECRET=secrets.token_urlsafe(48),LAJUR_PENAWARAN_ENABLED='1',LAJUR_PEMESANAN_ENABLED='1'if is_order else'0',LAJUR_POSTING_ENABLED='0',LAJUR_FAKTUR_JASA_ENABLED='0',LAJUR_JURNAL_MANUAL_ENABLED='0',LAJUR_JURNAL_BERULANG_RUNNER_ENABLED='0',LAJUR_BIAYA_DIMUKA_RUNNER_ENABLED='0')
+ if shipping_fixture_enabled(module):
+  # Enable actual report routes for this explicit synthetic workflow only.
+  # Proxy policy still denies every unrelated transaction endpoint.
+  settings.update(LAJUR_POSTING_ENABLED='1',LAJUR_FAKTUR_JASA_ENABLED='1',LAJUR_KONTAK_ENABLED='1',LAJUR_PRODUK_ENABLED='1',LAJUR_PERSEDIAAN_ENABLED='1',LAJUR_SALDO_AWAL_ENABLED='1',LAJUR_NOMOR_JURNAL_ENABLED='1',LAJUR_PENJUALAN_BARANG_ENABLED='1')
  failure=None
  try:
   with ExitStack()as stack:

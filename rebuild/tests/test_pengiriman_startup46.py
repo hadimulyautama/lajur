@@ -91,4 +91,13 @@ class Startup46(unittest.TestCase):
         self.assertEqual(actual[-3:],[(gate.FOOTPRINT,None,True),(gate.CATALOG,None,gate.EXPECTED),(gate.REGISTRY,None,gate.MIGRATION_SHA)])
 
 
+class RuntimeFootprintPrivilege(unittest.TestCase):
+    def test_runtime_probe_does_not_read_private_registry(self):
+        from app import pengiriman_gate as runtime
+        from app import pengiriman_startup46 as frozen
+        self.assertNotIn('FROM lajur.migrasi_modul',runtime.FOOTPRINT)
+        self.assertIn('FROM lajur.migrasi_modul',frozen.FOOTPRINT)
+        for name in runtime.RELATIONS:self.assertIn(name,runtime.FOOTPRINT)
+        for name in runtime.FUNCTIONS:self.assertIn(name,runtime.FOOTPRINT)
+
 if __name__=='__main__':unittest.main()

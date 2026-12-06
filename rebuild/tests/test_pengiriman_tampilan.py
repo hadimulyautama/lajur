@@ -127,4 +127,12 @@ class ShipmentTransport(unittest.TestCase):
             self.assertIn(expected,client.SCRIPT)
         self.assertIn('delivery-cards',view.listing([record()],1,False))
 
+class StoredJournalIdentity(unittest.TestCase):
+    def test_actual_journal_number_visible_and_actions_near_heading(self):
+        item=record();item['jurnal_id_nomor']='LJ-SJ-2026-77'
+        html=view.detail(order(),item,[item])
+        self.assertEqual(html.count('LJ-SJ-2026-77'),2)
+        self.assertLess(html.index('Ubah Pengiriman'),html.index('Tanggal penyerahan'))
+        self.assertEqual(html.count('Ubah Pengiriman'),1)
+
 if __name__=='__main__':unittest.main()
