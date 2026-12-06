@@ -378,3 +378,15 @@ Baseline aplikasi `6757d3aebf7ab763451518109ec41c139f3d67e5`, skema `0044`; web 
 - P3 UI yang disusulkan bersama kelengkapan alur: ringkasan jumlah/sisa mobile tanpa bergantung pada geser tabel, sumber dekat judul, dan perbaikan kalimat daftar “pemesanan harga” menjadi pesanan pelanggan.
 
 Peta Kledo existing di atas tetap kanonis; checkpoint ini memperbarui status implementasi, bukan peta kedua. Pengiriman/HPP/penagihan, DP, PPN dan retur harus dinilai pada kontrak masing-masing; writer Faktur Barang31 lama selalu mengeluarkan stok/HPP sehingga tidak boleh dipanggil ulang setelah pengiriman.
+
+
+### Checkpoint operasional 6 Desember 2026 — DP Pemesanan #66 aktif
+
+Melanjutkan peta kanonis dan #65, bukan pemetaan baru. Aplikasi `3bd2d79c12e27bf164c6991ceebe39a66eb3c474`, skema0045, web818859e9 SUCCESS. [Bukti dan batas DP](DP-PEMESANAN45-QA.md).
+
+- Terima DP dari detail pesanan, bertahap, satu Simpan; nomor DPJ dan nomor jurnal terpisah. Dr Kas/Bank, Cr Uang Muka Pelanggan; pesanan/status pemenuhan, piutang, pendapatan, stok dan HPP tetap.
+- Ubah/Hapus salah catat berjejak menjaga jurnal sumber dan receipt lain; periode sumber harus terbuka. Pesanan dengan DP positif tidak boleh dihapus atau nilai diturunkan di bawah DP efektif; pelanggan tetap setelah histori DP.
+- Gap #65 DP kini tertutup **hanya untuk penerimaan nonpajak dan koreksi salah catat**, belum untuk alokasi tagihan/refund, DP pada form awal, Pengiriman atau tagihan bersumber. Instruksi PPN apa pun ditahan. Akun kewajiban dipilih eksplisit, tidak disisipkan migrasi.
+- Tulis sintetis/browser HP-desktop PASS; hosted daftar/detail/form/Batal baca-saja PASS, hosted entry/Ubah/Hapus belum diuji. Aturan menghapus dokumen dengan pembayaran harus menyelesaikan dependensi pembayaran lebih dahulu; uang nyata tidak dihapus hanya untuk membuka blokir, dan audit tetap. Belum menyatakan seluruh modul telah diaudit ulang terhadap aturan ini.
+
+Pengiriman dan tagihan bersumber adalah dependensi berikut; writer Faktur Barang31 lama tidak boleh mengeluarkan stok/HPP lagi setelah pengiriman. Alokasi DP kelak Dr Uang Muka/Cr Piutang, tanpa penerimaan kas kedua.

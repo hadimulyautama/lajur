@@ -1088,3 +1088,14 @@ Penutupan #64: exact6813b7f lulus job47579159673/47579159662 (46inti,20browser, 
 ## Pemesanan #65 — 6 Desember 2026
 
 Exact `6757d3aebf7ab763451518109ec41c139f3d67e5`, PR65, skema0044. Full CI **BELUM DIJALANKAN**, tidak diperintahkan; workflow penuh428957709 tetap disabled_manually. Scoped47605521970/47605521954/47605521946 PASS. Bukti/batas dan catatan artefak stale di [PEMESANAN44-QA.md](PEMESANAN44-QA.md). Rilis Beta aktif616eb67f; runtime/HTTPS/worker/106tableobserver terverifikasi. Bukan bukti full suite, Safari, skala besar atau hosted entry/edit/delete. DP dan Pengiriman belum diimplementasikan/diuji; jangan dianggap tercakup oleh kelulusan ini.
+
+
+## DP Pemesanan #66 — 6 Desember 2026, aktif
+
+Exact `3bd2d79c12e27bf164c6991ceebe39a66eb3c474`, PR66, skema0045. Full CI **BELUM DIJALANKAN**, tidak diperintahkan; workflow428957709 tetap disabled_manually. Tidak ada skip/bypass atau pengurangan guard. Lima check terarah SUCCESS pada run47616302131/47616302140/47616302227/47616302246: DP native/browser/operator, Pemesanan, Penawaran, unit terpilih dan presentasi Penjualan.
+
+41 checkpoint inti,40 hasil browser pada1366/390 terang/gelap, installer/interupsi/replay/restore110tabel dan review QA/UI independen lulus exact. Regresi pemesanan/penawaran memakai rekonsiliasi request exact; pembetulan fixture hanya mengizinkan preview ERR_ABORTED sebelum HTTP, bukan Simpan batal atau origin tanpa pasangan. Run merah terdahulu tidak diubah menjadi hijau.
+
+Reader/bridge45, backup/restore106tabel privat, migrasi0045, observer110tabel, empat heartbeat Sistem, runtimeSHA/manifest, HTTPS dan hosted navigasi/form/Batal baca-saja lulus. Web818859e9 dan DB3be4e06c SUCCESS; staging kosong. [Matriks bukti/batas](DP-PEMESANAN45-QA.md).
+
+Cakupan penuh, Safari/perangkat fisik, skala besar, hosted tulis, PPN DP, alokasi/refund serta Pengiriman/Tagihan bersumber tetap belum diuji/diimplementasikan sesuai lingkup masing-masing. Ini tidak dihapus oleh targeted PASS. Rollback minimum reader45/bridge45, tidak downgrade data44. Catatan pascarilis hanya Markdown pada cabang terpisah; aplikasi exact tetap3bd2 dan tidak memicu ulang QA aplikasi.

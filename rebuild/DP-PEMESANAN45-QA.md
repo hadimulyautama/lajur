@@ -1,6 +1,6 @@
-# DP Pemesanan — kandidat #66
+# DP Pemesanan — rilis #66
 
-Status: kandidat, belum tayang. Baseline aplikasi #65 `6757d3a`, PostgreSQL skema0044; worktree dari checkpoint catatan `e85aba2`. Satu pemilik implementasi; review akuntansi, pajak, arsitektur, PostgreSQL, UI, UX, QA dan SRE terpisah dari keputusan deploy.
+Status: **LIVE terverifikasi 6 Desember 2026**, aplikasi `3bd2d79c12e27bf164c6991ceebe39a66eb3c474`, skema0045. Riwayat kandidat dan kegagalan diagnostik di bawah dipertahankan; penutupan rilis ada pada bagian terakhir. Fase dimulai dari baseline aplikasi #65 `6757d3a`, PostgreSQL skema0044; worktree dari checkpoint catatan `e85aba2`. Satu pemilik implementasi; review akuntansi, pajak, arsitektur, PostgreSQL, UI, UX, QA dan SRE terpisah dari keputusan deploy.
 
 ## Perilaku dan batas fase
 
@@ -28,8 +28,36 @@ Tabel baru: counter, akar DP, versi receipt, reservasi; FORCE RLS, tenant FK, ap
 - Run0ed kemudian berhenti pada pembanding fixture yang belum mengenali `audit_draf` sebagai keluaran wajib trigger posting. Oracle dua DP, penomoran, presisi, koreksi dua kali dan Hapus telah dilewati, tetapi run keseluruhan belum PASS. Perbaikan QA menambahkan pemeriksaan satu audit per draf terposting dan histori lama identik; tidak melemahkan SQL.
 - Review UI:12 render sintetis desktop/390px dan tema terang/gelap, delapan gambar diperiksa; bukan browser fungsional. Dua P2 diperbaiki: tindakan dekat nomor/status, dan Hapus dibedakan dari pembalik+pengganti. Regresi unit ditambahkan.
 
-## Gerbang yang belum ditutup
+## Gerbang yang masih terbuka pada checkpoint kandidat awal
 
 QA fungsional/native exact kandidat final, race, error setelah kaki pertama, restore setelah data, browser entry/Ubah/Hapus/Batal pada HP/desktop; review receipt independen; required checks exact; promosi reader45/DB bridge45 pada satu Beta; cadangan/pemulihan aktual; migrasi0045; aktivasi dan verifikasi SHA/HTTPS/read-only setelah deploy. Tidak ada CI penuh atau transaksi hosted pada tahap ini.
 
 Setelah skema0045, rollback kode hanya ke reader45/bridge45 yang kompatibel, dengan pencatatan DP dijeda; tidak kembali ke reader44. Backup hanya pada volume privat existing; fixture bukan bukti PITR atau pemulihan kehilangan volume. Tidak ada Kledo tulis, data produksi, integrasi atau layanan baru.
+
+
+## Penutupan rilis #66 — 6 Desember 2026
+
+Aplikasi exact `3bd2d79c12e27bf164c6991ceebe39a66eb3c474`, PR66 READY, web Railway `818859e9-2eac-4b1e-92a3-acc519a6fd70` SUCCESS. DB bridge `da9cfed5cb80035c8e7b683d1662d26a857d164f`, deployment `3be4e06c-335b-46d1-907e-684742071b04` SUCCESS. Hanya root railway.json pada bridge berbeda dari aplikasi, byte-identik konfigurasi PostgreSQL yang disetujui. Skema0045 dan DP aktif; kedua runner Sistem serta penomoran tetap aktif. Dua layanan online tanpa masalah dan staging kosong.
+
+### Bukti kandidat final
+
+- Lima check exact SUCCESS pada empat run terarah: [DP native/browser/operator](https://github.com/hadimulyautama/lajur/actions/runs/47616302131), [regresi Pemesanan](https://github.com/hadimulyautama/lajur/actions/runs/47616302140), [regresi Penawaran](https://github.com/hadimulyautama/lajur/actions/runs/47616302227), dan [unit/presentasi Penjualan](https://github.com/hadimulyautama/lajur/actions/runs/47616302246). Full CI **TIDAK DIJALANKAN**, tidak diperintahkan; tidak ada skip atau bypass.
+- 41 checkpoint inti PostgreSQL18.7 dan 40 hasil browser (32 metrik layout + 8 hasil fungsional), empat perjalanan 1366/390 terang/gelap: DP A300.000/B200.000, dua kali Ubah, Batal, Hapus A tanpa perubahan B, nomor, jurnal, cutoff, pajak nol/campuran ditolak, perusahaan/peran/periode, replay/CAS/konkurensi serta kegagalan setelah pembalik sebelum pengganti. Seluruh transaksi memakai fixture sintetis, autentikasi/CSRF dan writer aplikasi nyata.
+- 48 draf posting =48 audit baru, histori lama identik. Tidak membentuk piutang, pendapatan, HPP atau gerakan stok. Keenam guard request lama tetap. 168 respons selesai dipasangkan dengan request transport exact; tidak ada origin bisnis tanpa pasangan atau selisih status/key. Permintaan eksternal browser diblokir; seluruh koneksi lab ditutup.
+- Perbaikan eligibility Ubah memakai public preview read-only; tidak memberi actor SELECT ke tabel periode privat. Pemeriksaan gagal hanya untuk SQLSTATE bisnis yang diharapkan; kegagalan tak dikenal tetap terlihat.
+- Cold-start44/45, prasyarat/marker/ACL rusak ditolak, migrasi interupsi SIGTERM menghasilkan UNFROZEN, installer/replay dan pemulihan sintetis PASS. Restore final110tabel:1.425.787byte, dump0,162detik/restore0,423detik, isi/katalog serta pembacaan dua tenant identik; cleanup terbukti. Angka fixture kecil, bukan kapasitas Railway/PITR.
+- QA dan UI independen memberi GO terlingkup exact3bd2; 20 screenshot tersedia pada artefak privat sintetis. Pengujian visual terpisah dari pemilik deploy. Run diagnostik merah terdahulu tetap FAIL, tidak dihitung sebagai kelulusan.
+
+### Promosi dan verifikasi Beta
+
+Reader45 dipasang dahulu pada schema44 dengan DP/runner dijeda; reader lama didrain, bridge45 kompatibel diverifikasi. Operator bersegel melakukan cadangan dan restore karantina di volume privat existing:2.685.661byte/106tabel/3sequence. Migrasi0045 PASS,110tabel, empat tabel baru kosong,105tabel lama nonregistry dan tiga sequence tetap. Tidak mengunduh dump atau mengubah data finansial lama.
+
+Sesudah aktivasi, manifest174berkas aplikasi dan218berkas DB, SHA dan pin katalog45 diperiksa. Sistem dua perusahaan memakai TLS, empat due-list kosong; empat heartbeat baru timbul dari worker biasa. Observer110tabel mengizinkan hanya pembaruan health yang ditentukan;108tabel nonregistry/nonhealth, registry, sequence, binding dan keamanan Sistem tetap. Tidak ada tick/dispatch atau penulisan health manual pada probe.
+
+HTTPS `/health`200, `/login`200, rute Pemesanan signed-out401 dan cache no-store terverifikasi sesudah aktivasi. Sesi browser sah pada Perusahaan Contoh memverifikasi daftar→detail, pintasan Terima DP dengan scroll/fokus, form dan Batal; histori DP tetap kosong. **Entry/Ubah/Hapus hosted belum diuji**; bukti tulis berasal dari fixture, bukan Beta. Tidak mengulang Simpan/Hapus hosted yang pernah ditolak. Tab pengguna dipertahankan; tab pemeriksaan ditutup.
+
+### Cara mencoba dan batas yang tetap
+
+Penjualan → Pemesanan → buka pesanan → Terima DP. Pilih tanggal, rekening penerimaan dan akun kewajiban khusus Uang Muka Pelanggan, isi nominal/ref, baca dampak lalu satu Simpan. Akun tidak dibuat otomatis oleh migrasi; buat akun kewajiban yang benar melalui Daftar Akun bila belum ada. Detail DP menyediakan Ubah/Hapus salah catat berjejak.
+
+Fase ini belum menerima instruksi PPN apa pun (termasuk nol/campuran), belum memasukkan DP pada form awal pesanan, belum mengalokasikan ke faktur atau melakukan refund, dan belum menambahkan Pengiriman/Tagihan bersumber. Hapus DP bukan pengembalian uang nyata. Safari/perangkat fisik, skala besar dan PITR kehilangan volume belum diuji. Rollback minimum reader45/bridge45 dengan DP dijeda; tidak kembali ke44 atau menghapus histori.
