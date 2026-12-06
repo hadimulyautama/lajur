@@ -5,7 +5,7 @@ from psycopg.types.json import Jsonb
 from fastapi import APIRouter,Depends,HTTPException,Request
 from fastapi.responses import RedirectResponse
 from . import web,pengiriman as domain,pengiriman_form as forms,pengiriman_read as reads,pengiriman_gate as gate
-from . import pengiriman_tampilan as view,pemesanan_web as orders
+from . import pengiriman_tampilan as view,pemesanan_web as orders,penjualan47_preview as preview_tx
 from .produk_web import _browser_form,text
 from .persediaan_forms import checked_json,response_page
 from .list_paging import size,controls
@@ -46,13 +46,24 @@ def get_record(conn,ident):
     reason=reads.editable(conn,record)
     if not gate.enabled():reason=reason or'Pencatatan Pengiriman dijeda; riwayat tetap tersedia.'
     record.update(can_edit=not reason,blocked_reason=reason,position=reads.position(conn,record['pesanan_id']))
+    reads.invoice_action(conn,record)
     return record
+
+
+def tax_source_available(conn,values):
+    """POSTs obey the same verified VAT boundary as form entry, not a UI flag."""
+    source=orders.reads.version(conn,UUID(values['pesanan']),int(values['order_revisi']))
+    if not source:raise HTTPException(404,'Versi pesanan sumber tidak tersedia di perusahaan ini.')
+    if not domain.tax_blocked(source):return
+    supported=reads.tax_successor_ready(conn)
+    if domain.tax_blocked(source,successor_ready=supported):
+        raise HTTPException(409,domain.TAX_SOURCE_INVALID if supported else domain.TAX_BLOCKED)
 
 def preview_values(active,ident,values,*,action=None):
     if not gate.enabled():raise HTTPException(503,'Pencatatan Pengiriman dijeda. Isian tetap; riwayat tetap tersedia.')
     raw=domain.normalize_input(values['raw']);rev=int(values['revisi']);action=action or('buat'if rev==0 else'ubah')
-    with web._principal(active)as conn:
-        available(conn)
+    with preview_tx.connection(active)as conn:
+        available(conn);tax_source_available(conn,values)
         return conn.execute('SELECT lajur.pratinjau_pengiriman46(%s,%s,%s,%s,%s,%s)',
             (UUID(values['pesanan']),int(values['order_revisi']),ident,rev,action,Jsonb(raw))).fetchone()[0]
 
@@ -65,7 +76,9 @@ def save_values(active,ident,values,*,action=None):
         fp=known['payload']['fingerprint']if known else preview_values(active,ident,values,action=action)['fingerprint']
         values['fingerprint']=fp
     with web._principal(active)as conn:
-        available(conn)
+        if getattr(conn,'penjualan_preview',False):
+            raise domain.Invalid('operasi','Posting Pengiriman tidak tersedia dari konteks pratinjau.')
+        available(conn);tax_source_available(conn,values)
         return conn.execute('SELECT lajur.simpan_pengiriman46(%s,%s,%s,%s,%s,%s,%s,%s)',
             (UUID(values['pesanan']),int(values['order_revisi']),ident,rev,key,action,Jsonb(raw),fp)).fetchone()[0]
 
@@ -130,8 +143,10 @@ def new(request:Request,pesanan:UUID):
         with web._principal(active,read_snapshot=True)as conn:
             available(conn);source=orders.get_record(conn,pesanan)
             if source['status']=='dihapus':raise HTTPException(409,'Pesanan sudah dihapus.')
-            if domain.tax_blocked(source):raise HTTPException(409,domain.TAX_BLOCKED)
-            reads.decorate_order(conn,source);values=forms.initial(active,request,source);opts=reads.options(conn,source,values)
+            reads.decorate_order(conn,source)
+            supported=source.get('shipping_tax_supported')is True
+            if domain.tax_blocked(source,successor_ready=supported):raise HTTPException(409,domain.TAX_SOURCE_INVALID if supported else domain.TAX_BLOCKED)
+            values=forms.initial(active,request,source);opts=reads.options(conn,source,values)
         return view.editor(source,ident,values,opts)
     skeleton_source=dict(id=pesanan,nomor='Pemesanan',revisi=1,snapshot={})
     skeleton_values=forms.initial(active,request,skeleton_source)
@@ -141,7 +156,7 @@ def new(request:Request,pesanan:UUID):
 def edit(request:Request,ident:UUID):
     active=session_for(request)
     def load():
-        with web._principal(active,read_snapshot=True)as conn:
+        with preview_tx.connection(active)as conn:
             available(conn);record=get_record(conn,ident);source=orders.get_record(conn,record['pesanan_id'])
             if not record['can_edit']:raise HTTPException(409,record['blocked_reason'])
             reads.decorate_order(conn,source);values=forms.initial(active,request,source,record);values['id']=ident;opts=reads.options(conn,source,values)
@@ -152,7 +167,7 @@ def edit(request:Request,ident:UUID):
 def delete_confirmation(request:Request,ident:UUID):
     active=session_for(request)
     def load():
-        with web._principal(active,read_snapshot=True)as conn:
+        with preview_tx.connection(active)as conn:
             available(conn);record=get_record(conn,ident);source=orders.get_record(conn,record['pesanan_id'])
         return view.confirm_delete(source,record,request.cookies.get('lajur_csrf',''),str(active[1]),str(uuid4()))
     return web._stream_page('Hapus Pengiriman',active,request,load,'<section class="panel"><h2>Konfirmasi Hapus Pengiriman</h2></section>',fixed=view.header())
@@ -185,7 +200,7 @@ def detail(request:Request,ident:UUID,history_page:int=1):
     active=session_for(request)
     if not 1<=history_page<=100000:raise HTTPException(422,'Halaman tidak sah.')
     def load():
-        with web._principal(active,read_snapshot=True)as conn:
+        with preview_tx.connection(active)as conn:
             available(conn);record=get_record(conn,ident);source=orders.get_record(conn,record['pesanan_id']);events=reads.history(conn,ident,history_page)
             reads.journal_names(conn,[record,*events[:size()]])
         orders.names(active,[record,*events]);body=view.detail(source,record,events[:size()])

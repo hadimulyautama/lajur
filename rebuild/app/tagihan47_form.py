@@ -12,7 +12,8 @@ from . import penawaran_form as commercial_form
 from . import penjualan_kontrak47 as domain
 from .isian_tanggal import parse as parse_date
 
-CONTROL = {'csrf', 'company', 'permintaan', 'revisi', 'fingerprint', 'aksi'}
+CONTROL = {'csrf', 'company', 'permintaan', 'revisi', 'fingerprint', 'aksi', 'mode_aksi', 'alasan_koreksi'}
+OPTIONAL_CREATE_CONTROL = {'mode_aksi', 'alasan_koreksi'}
 HEADER = domain.commercial.HEADER - {'item'} | {
     'mode', 'gudang', 'akun_piutang', 'alasan_penyesuaian',
     'tanggal_pajak', 'kejadian_pajak'}
@@ -72,7 +73,8 @@ def initial(active, request, record=None, *, duplicate=False):
     return dict(ident=str(uuid4()) if not record or duplicate else str(record['id']),
                 csrf=request.cookies.get('lajur_csrf', ''), company=str(active[1]),
                 permintaan=str(uuid4()), revisi='0' if not record or duplicate else str(record['revisi']),
-                fingerprint='', aksi='simpan', raw=raw)
+                fingerprint='', aksi='simpan', mode_aksi='ubah' if record and not duplicate else 'buat',
+                alasan_koreksi='', raw=raw)
 
 
 def parse(data):
@@ -98,10 +100,18 @@ def parse(data):
         if index >= domain.MAX_ITEMS or field not in allowed:
             raise domain.Invalid(group, 'Kolom atau jumlah baris tidak sah.')
         (items if group == 'item' else advances).setdefault(index, {})[field] = value
-    if (not CONTROL <= values.keys()
+    if (not CONTROL - OPTIONAL_CREATE_CONTROL <= values.keys()
             or not HEADER - {'harga_termasuk_pajak'} <= values.keys()
             or values.get('harga_termasuk_pajak', '0') not in ('0', '1')):
         raise domain.Invalid('dokumen', 'Isian tagihan tidak lengkap.')
+    values.setdefault('mode_aksi', 'buat')
+    values.setdefault('alasan_koreksi', '')
+    if values['mode_aksi'] not in ('buat', 'ubah'):
+        raise domain.Invalid('mode_aksi', 'Pilih tindakan Tambah atau Ubah yang sah.')
+    reason = domain.commercial.text(values['alasan_koreksi'], 'alasan_koreksi', 1000,
+                                    required=values['mode_aksi']=='ubah', multiline=True)
+    if values['mode_aksi']=='buat' and reason:
+        raise domain.Invalid('alasan_koreksi', 'Alasan koreksi hanya untuk perubahan transaksi yang sudah ada.')
     if (not items or sorted(items) != list(range(len(items)))
             or any(set(row) != ITEM for row in items.values())):
         raise domain.Invalid('item', 'Baris produk tidak lengkap. Isian tidak boleh bergeser.')

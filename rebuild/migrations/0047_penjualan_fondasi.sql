@@ -178,7 +178,9 @@ CREATE TABLE lajur.item_retur_penjualan47(
  jumlah_dasar numeric NOT NULL CHECK(jumlah_dasar>0 AND jumlah_dasar<=1000000000 AND scale(jumlah_dasar)<=6),
  neto_minor bigint NOT NULL CHECK(neto_minor BETWEEN 0 AND 100000000000000),dpp_minor bigint NOT NULL CHECK(dpp_minor BETWEEN 0 AND 100000000000000),
  ppn_minor bigint NOT NULL CHECK(ppn_minor BETWEEN 0 AND 100000000000000),total_minor bigint NOT NULL CHECK(total_minor BETWEEN 0 AND 100000000000000),
- hpp_minor bigint NOT NULL CHECK(hpp_minor BETWEEN 0 AND 100000000000000),dokumen_biaya_asal_id uuid NOT NULL,
+ hpp_minor bigint NOT NULL CHECK(hpp_minor BETWEEN 0 AND 100000000000000),
+ kurang_piutang_minor bigint NOT NULL CHECK(kurang_piutang_minor BETWEEN 0 AND 100000000000000),
+ kredit_pelanggan_minor bigint NOT NULL CHECK(kredit_pelanggan_minor BETWEEN 0 AND 100000000000000),dokumen_biaya_asal_id uuid NOT NULL,
  tagihan_peristiwa_id uuid,tagihan_item_id uuid,legacy_faktur31_id uuid,legacy_item31_urutan smallint,
  kondisi text NOT NULL CHECK(kondisi='layak_jual'),akun_pendapatan text NOT NULL,akun_persediaan text NOT NULL,akun_hpp text NOT NULL,akun_ppn text,
  pajak_id uuid,versi_pajak_id uuid,snapshot jsonb NOT NULL CHECK(jsonb_typeof(snapshot)='object'),
@@ -194,7 +196,7 @@ CREATE TABLE lajur.item_retur_penjualan47(
  FOREIGN KEY(perusahaan_id,pajak_id,versi_pajak_id)REFERENCES lajur.versi_pajak(perusahaan_id,pajak_id,id),
  CHECK((pajak_id IS NULL)=(versi_pajak_id IS NULL)),CHECK((tagihan_peristiwa_id IS NULL)=(tagihan_item_id IS NULL)),
  CHECK((legacy_faktur31_id IS NULL)=(legacy_item31_urutan IS NULL)),CHECK(num_nonnulls(tagihan_peristiwa_id,legacy_faktur31_id)<=1),
- CHECK(total_minor=neto_minor+ppn_minor),CHECK(ppn_minor=0 OR akun_ppn IS NOT NULL));
+ CHECK(total_minor=neto_minor+ppn_minor AND total_minor=kurang_piutang_minor+kredit_pelanggan_minor),CHECK(ppn_minor=0 OR akun_ppn IS NOT NULL));
 CREATE INDEX item_retur_penjualan47_sumber ON lajur.item_retur_penjualan47(perusahaan_id,sumber_penyerahan_id,peristiwa_id);
 CREATE TABLE lajur.refund_penjualan47(
  perusahaan_id uuid NOT NULL,peristiwa_id uuid NOT NULL,jenis text NOT NULL DEFAULT'refund'CHECK(jenis='refund'),
@@ -202,6 +204,8 @@ CREATE TABLE lajur.refund_penjualan47(
  akun_kas text NOT NULL,akun_kewajiban text NOT NULL,akun_ppn text,akun_clearing_ppn text,
  neto_minor bigint NOT NULL CHECK(neto_minor BETWEEN 0 AND 100000000000000),ppn_minor bigint NOT NULL CHECK(ppn_minor BETWEEN 0 AND 100000000000000),
  total_minor bigint NOT NULL CHECK(total_minor BETWEEN 0 AND 100000000000000),
+ bruto_tercakup_minor bigint NOT NULL DEFAULT 0 CHECK(bruto_tercakup_minor>=0 AND bruto_tercakup_minor<=total_minor),
+ ppn_tercakup_minor bigint NOT NULL DEFAULT 0 CHECK(ppn_tercakup_minor>=0 AND ppn_tercakup_minor<=ppn_minor AND ppn_tercakup_minor<=bruto_tercakup_minor),
  referensi text NOT NULL CHECK(referensi=btrim(referensi)AND length(referensi)<=240 AND referensi!~'[[:cntrl:]]'),
  PRIMARY KEY(perusahaan_id,peristiwa_id),FOREIGN KEY(perusahaan_id,peristiwa_id,jenis)REFERENCES lajur.peristiwa_penjualan47(perusahaan_id,id,jenis),
  FOREIGN KEY(perusahaan_id,pelanggan_id)REFERENCES lajur.kontak(perusahaan_id,id),FOREIGN KEY(perusahaan_id,sumber_dana_id)REFERENCES lajur.sumber_dana47(perusahaan_id,id),
@@ -316,11 +320,67 @@ CREATE TABLE lajur.reservasi_penjualan47(
  FOREIGN KEY(perusahaan_id,peristiwa_id)REFERENCES lajur.peristiwa_penjualan47(perusahaan_id,id),
  CHECK(kaki~'^[a-z][a-z0-9_]{0,31}$'));
 
+-- A refund consumes one named credit/advance item; a different item's credit
+-- cannot silently fund it, even when the customer/header total is sufficient.
+CREATE TABLE lajur.atribusi_refund_penjualan47(
+ perusahaan_id uuid NOT NULL,peristiwa_id uuid NOT NULL,id uuid NOT NULL,
+ retur_peristiwa_id uuid,retur_item_id uuid,atribusi_pajak_dp_id uuid,legacy_dp45_versi_id uuid,
+ neto_minor bigint NOT NULL CHECK(neto_minor BETWEEN 0 AND 100000000000000),
+ ppn_minor bigint NOT NULL CHECK(ppn_minor BETWEEN 0 AND 100000000000000),
+ bruto_tercakup_minor bigint NOT NULL CHECK(bruto_tercakup_minor>=0 AND bruto_tercakup_minor<=total_minor),
+ ppn_tercakup_minor bigint NOT NULL CHECK(ppn_tercakup_minor>=0 AND ppn_tercakup_minor<=ppn_minor AND ppn_tercakup_minor<=bruto_tercakup_minor),
+ total_minor bigint NOT NULL CHECK(total_minor>0 AND total_minor<=100000000000000),
+ snapshot jsonb NOT NULL CHECK(jsonb_typeof(snapshot)='object'),
+ PRIMARY KEY(perusahaan_id,peristiwa_id,id),
+ FOREIGN KEY(perusahaan_id,peristiwa_id)REFERENCES lajur.refund_penjualan47(perusahaan_id,peristiwa_id),
+ FOREIGN KEY(perusahaan_id,retur_peristiwa_id,retur_item_id)REFERENCES lajur.item_retur_penjualan47(perusahaan_id,peristiwa_id,id),
+ FOREIGN KEY(perusahaan_id,atribusi_pajak_dp_id)REFERENCES lajur.atribusi_pajak_dp47(perusahaan_id,id),
+ FOREIGN KEY(perusahaan_id,legacy_dp45_versi_id)REFERENCES lajur.versi_dp_pemesanan45(perusahaan_id,id),
+ CHECK((retur_peristiwa_id IS NULL)=(retur_item_id IS NULL)),
+ CHECK(num_nonnulls(retur_peristiwa_id,atribusi_pajak_dp_id,legacy_dp45_versi_id)=1),
+ CHECK(total_minor=neto_minor+ppn_minor));
+CREATE UNIQUE INDEX atribusi_refund47_retur ON lajur.atribusi_refund_penjualan47(perusahaan_id,peristiwa_id,retur_peristiwa_id,retur_item_id)WHERE retur_peristiwa_id IS NOT NULL;
+CREATE UNIQUE INDEX atribusi_refund47_pajak_dp ON lajur.atribusi_refund_penjualan47(perusahaan_id,peristiwa_id,atribusi_pajak_dp_id)WHERE atribusi_pajak_dp_id IS NOT NULL;
+CREATE UNIQUE INDEX atribusi_refund47_legacy ON lajur.atribusi_refund_penjualan47(perusahaan_id,peristiwa_id,legacy_dp45_versi_id)WHERE legacy_dp45_versi_id IS NOT NULL;
+CREATE INDEX atribusi_refund47_kredit_sumber ON lajur.atribusi_refund_penjualan47(perusahaan_id,retur_peristiwa_id,retur_item_id,peristiwa_id)WHERE retur_peristiwa_id IS NOT NULL;
+
+-- The same covered DP portion cannot settle one shipment's invoice and also
+-- fund a refund. Usage is typed to an allocation/refund item, never a JSON-only
+-- VAT pool shared silently across shipments.
+CREATE TABLE lajur.pemakaian_cakupan_dp47(
+ perusahaan_id uuid NOT NULL,peristiwa_id uuid NOT NULL,id uuid NOT NULL,cakupan_id uuid NOT NULL,
+ alokasi_atribusi_id uuid,refund_atribusi_id uuid,
+ neto_minor bigint NOT NULL CHECK(neto_minor BETWEEN 0 AND 100000000000000),
+ ppn_minor bigint NOT NULL CHECK(ppn_minor BETWEEN 0 AND 100000000000000),
+ total_minor bigint NOT NULL CHECK(total_minor>0 AND total_minor<=100000000000000),
+ snapshot jsonb NOT NULL CHECK(jsonb_typeof(snapshot)='object'),
+ PRIMARY KEY(perusahaan_id,peristiwa_id,id),
+ FOREIGN KEY(perusahaan_id,peristiwa_id)REFERENCES lajur.peristiwa_penjualan47(perusahaan_id,id),
+ FOREIGN KEY(perusahaan_id,cakupan_id)REFERENCES lajur.cakupan_pajak_penyerahan47(perusahaan_id,id),
+ FOREIGN KEY(perusahaan_id,peristiwa_id,alokasi_atribusi_id)REFERENCES lajur.atribusi_alokasi_dp47(perusahaan_id,peristiwa_id,id),
+ FOREIGN KEY(perusahaan_id,peristiwa_id,refund_atribusi_id)REFERENCES lajur.atribusi_refund_penjualan47(perusahaan_id,peristiwa_id,id),
+ CHECK(num_nonnulls(alokasi_atribusi_id,refund_atribusi_id)=1),CHECK(total_minor=neto_minor+ppn_minor));
+CREATE UNIQUE INDEX pemakaian_cakupan47_alokasi ON lajur.pemakaian_cakupan_dp47(perusahaan_id,peristiwa_id,cakupan_id,alokasi_atribusi_id)WHERE alokasi_atribusi_id IS NOT NULL;
+CREATE UNIQUE INDEX pemakaian_cakupan47_refund ON lajur.pemakaian_cakupan_dp47(perusahaan_id,peristiwa_id,cakupan_id,refund_atribusi_id)WHERE refund_atribusi_id IS NOT NULL;
+CREATE INDEX pemakaian_cakupan47_sumber ON lajur.pemakaian_cakupan_dp47(perusahaan_id,cakupan_id,peristiwa_id);
+
+-- Typed composition records the children created by the same one-Save invoice
+-- operation. Historical versions include those children, never unrelated later
+-- payments. This relation does not itself post or allocate anything.
+CREATE TABLE lajur.komposisi_penjualan47(
+ perusahaan_id uuid NOT NULL,induk_id uuid NOT NULL,anak_id uuid NOT NULL,
+ jenis_induk text NOT NULL DEFAULT'tagihan'CHECK(jenis_induk='tagihan'),
+ jenis_anak text NOT NULL DEFAULT'alokasi'CHECK(jenis_anak='alokasi'),
+ urutan integer NOT NULL CHECK(urutan BETWEEN 1 AND 40),
+ PRIMARY KEY(perusahaan_id,anak_id),UNIQUE(perusahaan_id,induk_id,urutan),
+ FOREIGN KEY(perusahaan_id,induk_id,jenis_induk)REFERENCES lajur.peristiwa_penjualan47(perusahaan_id,id,jenis),
+ FOREIGN KEY(perusahaan_id,anak_id,jenis_anak)REFERENCES lajur.peristiwa_penjualan47(perusahaan_id,id,jenis),CHECK(induk_id<>anak_id));
+
 -- Exact schema47 membership of this list is pinned by the package startup gate.
 DO $scope47$ DECLARE n text;BEGIN
  FOREACH n IN ARRAY ARRAY['nomor_penjualan47','akar_penjualan47','peristiwa_penjualan47','kaki_jurnal_penjualan47',
  'tagihan_barang47','item_tagihan_barang47','sasaran_piutang47','penerimaan_penjualan47','sumber_dana47','sumber_penyerahan47',
- 'alokasi_dp_penjualan47','retur_penjualan47','item_retur_penjualan47','refund_penjualan47','atribusi_penerimaan47','atribusi_pajak_dp47','atribusi_alokasi_dp47','cakupan_pajak_penyerahan47','gerakan_penjualan47','reservasi_penjualan47']LOOP
+ 'alokasi_dp_penjualan47','retur_penjualan47','item_retur_penjualan47','refund_penjualan47','atribusi_penerimaan47','atribusi_pajak_dp47','atribusi_alokasi_dp47','cakupan_pajak_penyerahan47','gerakan_penjualan47','reservasi_penjualan47','atribusi_refund_penjualan47','pemakaian_cakupan_dp47','komposisi_penjualan47']LOOP
   EXECUTE format('ALTER TABLE lajur.%I ENABLE ROW LEVEL SECURITY',n);
   EXECUTE format('ALTER TABLE lajur.%I FORCE ROW LEVEL SECURITY',n);
   EXECUTE format('CREATE POLICY tenant_scope ON lajur.%I USING(perusahaan_id=(SELECT perusahaan_id FROM lajur.konteks())) WITH CHECK(perusahaan_id=(SELECT perusahaan_id FROM lajur.konteks()))',n);
@@ -366,6 +426,25 @@ DECLARE id_order uuid;tenant uuid;BEGIN
   PERFORM pg_advisory_xact_lock(hashtextextended('lajur/pemesanan44/'||t::text||id_order::text,0));
  END LOOP;
 END $$;
+CREATE FUNCTION lajur._kunci_daftar_penjualan47(t uuid,p_keys uuid[])RETURNS void
+LANGUAGE plpgsql SET search_path=pg_catalog AS $$
+DECLARE tenant uuid;h integer;BEGIN
+ SELECT perusahaan_id INTO STRICT tenant FROM lajur._konteks_pemesanan44();
+ IF tenant IS DISTINCT FROM t OR p_keys IS NULL OR cardinality(p_keys)NOT BETWEEN 1 AND 500 OR array_position(p_keys,NULL)IS NOT NULL THEN
+  RAISE EXCEPTION USING ERRCODE='22023',MESSAGE='Kunci gabungan Penjualan tidak sah';END IF;
+ -- Shared7146071 namespace, sorted across ALL parent/child requests at once.
+ -- Do not call legacy validation here: after waiting an exact replay may already
+ -- have committed, and must return its authorized receipt before validation.
+ FOR h IN SELECT DISTINCT hashtext(t::text||'/'||x::text)n FROM unnest(p_keys)x ORDER BY n LOOP
+  IF EXISTS(SELECT FROM pg_locks WHERE pid=pg_backend_pid()AND locktype='advisory'AND granted AND objsubid=2 AND classid IN(7146072,7146081,7146101))
+  AND NOT EXISTS(SELECT FROM pg_locks WHERE pid=pg_backend_pid()AND locktype='advisory'AND granted AND objsubid=2 AND classid=7146071
+   AND objid=((h::bigint+4294967296)%4294967296)::oid AND mode='ExclusiveLock')THEN
+   RAISE EXCEPTION USING ERRCODE='22023',MESSAGE='Kunci seluruh permintaan harus diambil sebelum dokumen';END IF;
+ END LOOP;
+ FOR h IN SELECT DISTINCT hashtext(t::text||'/'||x::text)n FROM unnest(p_keys)x ORDER BY n LOOP
+  PERFORM pg_advisory_xact_lock(7146071,h);
+ END LOOP;
+END $$;
 CREATE FUNCTION lajur._kunci_penjualan47(t uuid,p_key uuid,p_kaki text)RETURNS uuid
 LANGUAGE sql IMMUTABLE SET search_path=pg_catalog AS $$
  SELECT md5('lajur/penjualan47/'||t::text||'/'||p_key::text||'/'||p_kaki)::uuid
@@ -386,18 +465,9 @@ DECLARE tenant uuid;k text;child uuid;keys uuid[];result jsonb;h integer;BEGIN
  END LOOP;
  IF cardinality(keys)<>(SELECT count(DISTINCT x)FROM unnest(keys)x)THEN
   RAISE EXCEPTION USING ERRCODE='22023',MESSAGE='Kunci permintaan Penjualan bertabrakan';END IF;
- -- The shared nonce helper also rejects existing receipts. Take its exact
- -- namespace/order first, then let the writer recheck replay after waiting;
- -- only new operations invoke _validasi_kunci_penjualan47 below.
- FOR h IN SELECT DISTINCT hashtext(t::text||'/'||x::text)n FROM unnest(keys)x ORDER BY n LOOP
-  IF EXISTS(SELECT FROM pg_locks WHERE pid=pg_backend_pid()AND locktype='advisory'AND granted AND objsubid=2 AND classid IN(7146072,7146081,7146101))
-  AND NOT EXISTS(SELECT FROM pg_locks WHERE pid=pg_backend_pid()AND locktype='advisory'AND granted AND objsubid=2 AND classid=7146071
-   AND objid=((h::bigint+4294967296)%4294967296)::oid AND mode='ExclusiveLock')THEN
-   RAISE EXCEPTION USING ERRCODE='22023',MESSAGE='Kunci seluruh permintaan harus diambil sebelum dokumen';END IF;
- END LOOP;
- FOR h IN SELECT DISTINCT hashtext(t::text||'/'||x::text)n FROM unnest(keys)x ORDER BY n LOOP
-  PERFORM pg_advisory_xact_lock(7146071,h);
- END LOOP;
+ -- Compound invoice+DP operations prelock their complete nonce set using
+ -- the same helper before any document/stock lock. Replay is checked after wait.
+ PERFORM lajur._kunci_daftar_penjualan47(t,keys);
  RETURN result;
 END $$;
 CREATE FUNCTION lajur._validasi_kunci_penjualan47(t uuid,p_map jsonb)RETURNS void
@@ -443,6 +513,8 @@ DECLARE r jsonb;dr numeric;cr numeric;result jsonb;BEGIN
   FROM jsonb_array_elements(p_baris)GROUP BY value->>'akun')
  SELECT coalesce(jsonb_agg(jsonb_build_object('akun',akun,'debit',greatest(nilai,0),'kredit',greatest(-nilai,0))ORDER BY akun),'[]'::jsonb)
  INTO result FROM amounts WHERE nilai<>0;
+ IF jsonb_array_length(result)>50 THEN
+  RAISE EXCEPTION USING ERRCODE='22023',MESSAGE='Dampak transaksi memakai lebih dari 50 akun pada satu jurnal. Periksa pemetaan akun sebelum Simpan';END IF;
  IF(SELECT coalesce(sum((value->>'debit')::numeric-(value->>'kredit')::numeric),0)FROM jsonb_array_elements(result))<>0
  OR(SELECT coalesce(sum((value->>'debit')::numeric),0)FROM jsonb_array_elements(result))>100000000000000 THEN
   RAISE EXCEPTION USING ERRCODE='23514',MESSAGE='Jurnal Penjualan tidak seimbang atau melebihi batas';END IF;
@@ -476,7 +548,7 @@ DECLARE tenant uuid;actor uuid;role_id oid;e lajur.peristiwa_penjualan47%ROWTYPE
  VALUES(t,p_event,p_kaki,p_key,j,p_asal);
  RETURN j;
 END $$;
-REVOKE ALL ON FUNCTION lajur._kunci_pesanan47(uuid,uuid[]),lajur._kunci_penjualan47(uuid,uuid,text),
+REVOKE ALL ON FUNCTION lajur._kunci_pesanan47(uuid,uuid[]),lajur._kunci_daftar_penjualan47(uuid,uuid[]),lajur._kunci_penjualan47(uuid,uuid,text),
  lajur._kunci_operasi_penjualan47(uuid,uuid,text[]),lajur._validasi_kunci_penjualan47(uuid,jsonb),lajur._kunci_akar_penjualan47(uuid,uuid[]),
  lajur._baris_penjualan47(jsonb),lajur._posting_kaki_penjualan47(uuid,uuid,text,date,jsonb,uuid,uuid)
  FROM PUBLIC,lajur_pilot_identity,lajur_pilot_a,lajur_pilot_b,lajur_automation_executor;
@@ -507,3 +579,17 @@ DECLARE e lajur.peristiwa_penjualan47%ROWTYPE;r record;tenant uuid;actor uuid;ro
  END LOOP;
 END $$;
 REVOKE ALL ON FUNCTION lajur._reservasi_penjualan47(uuid,uuid,jsonb)FROM PUBLIC,lajur_pilot_identity,lajur_pilot_a,lajur_pilot_b,lajur_automation_executor;
+
+-- Exact rupiah-input -> integer sen. Do not pass scaled JSON numeric text such
+-- as1520.0 directly to bigint, or round fractional sen into a valid posting.
+CREATE FUNCTION lajur._minor_uang_penjualan47(p text)RETURNS bigint
+LANGUAGE plpgsql IMMUTABLE STRICT SET search_path=pg_catalog AS $$
+DECLARE n numeric;BEGIN
+ IF p!~'^[0-9]{1,16}([.][0-9]{1,2})?$'THEN
+  RAISE EXCEPTION USING ERRCODE='22023',MESSAGE='Nominal harus berupa rupiah dengan maksimal dua desimal';END IF;
+ n:=p::numeric*100;
+ IF n<>trunc(n)OR n<0 OR n>100000000000000 THEN
+  RAISE EXCEPTION USING ERRCODE='22023',MESSAGE='Nominal harus tepat dalam satuan sen dan dalam batas jurnal';END IF;
+ RETURN n::bigint;
+END $$;
+REVOKE ALL ON FUNCTION lajur._minor_uang_penjualan47(text)FROM PUBLIC,lajur_pilot_identity,lajur_pilot_a,lajur_pilot_b,lajur_automation_executor;

@@ -126,7 +126,7 @@ class NativeInvoiceForm(unittest.TestCase):
         parsed=form.parse(FormData(data))
         self.assertEqual(len(parsed['raw']['item']),40)
         self.assertEqual(len(parsed['raw']['alokasi_dp']),40)
-        self.assertEqual(len(data),form.MAX_CONTROLS)
+        self.assertEqual(len(data),form.MAX_CONTROLS-len(form.OPTIONAL_CREATE_CONTROL))
         data.update({'item.40.'+key:value for key,value in row.items()})
         with self.assertRaises(domain.Invalid):form.parse(FormData(data))
 
@@ -159,10 +159,41 @@ class NativeInvoiceForm(unittest.TestCase):
         self.assertEqual(raw['tanggal'],date.today().isoformat())
         self.assertEqual(raw['tanggal_pajak'],raw['tanggal'])
         self.assertEqual(raw['kejadian_pajak'],'penyerahan')
-        self.assertEqual(set(result),{'ident','csrf','company','permintaan','revisi','fingerprint','aksi','raw'})
+        self.assertEqual(set(result),{'ident','csrf','company','permintaan','revisi','fingerprint','aksi','mode_aksi','alasan_koreksi','raw'})
         self.assertNotIn('old-journal',repr(result));self.assertNotIn('old-payment',repr(result))
         self.assertNotIn('FB-2026-000004',repr(result));self.assertNotIn('lunas',repr(result))
         self.assertEqual(source,before)
+
+    def test_explicit_edit_mode_handles_legacy_revision_zero(self):
+        source=record();source['revisi']=0
+        initial=form.initial(ACTIVE,REQUEST_OBJ,source)
+        self.assertEqual(initial['mode_aksi'],'ubah')
+        self.assertEqual(initial['revisi'],'0')
+        self.assertEqual(initial['alasan_koreksi'],'')
+        created=form.initial(ACTIVE,REQUEST_OBJ)
+        duplicated=form.initial(ACTIVE,REQUEST_OBJ,source,duplicate=True)
+        self.assertEqual(created['mode_aksi'],'buat')
+        self.assertEqual(duplicated['mode_aksi'],'buat')
+        self.assertEqual(duplicated['alasan_koreksi'],'')
+
+    def test_edit_mode_and_reason_are_controls_not_business_payload(self):
+        data=payload();data.update(mode_aksi='ubah',alasan_koreksi='Akun penjualan salah pilih')
+        result=form.parse(FormData(data))
+        self.assertEqual(result['mode_aksi'],'ubah')
+        self.assertEqual(result['revisi'],'0')
+        self.assertEqual(result['alasan_koreksi'],data['alasan_koreksi'])
+        self.assertNotIn('mode_aksi',result['raw'])
+        self.assertNotIn('alasan_koreksi',result['raw'])
+        self.assertEqual(set(result['raw']),domain.INVOICE_FIELDS)
+        self.assertEqual(form.parse(FormData(payload()))['mode_aksi'],'buat')
+
+    def test_invalid_action_mode_or_edit_reason_rejected(self):
+        for mode,reason in [('hapus','alasan'),('unknown','alasan'),('ubah',''),('ubah','   '),
+                            ('ubah','x'*1001),('ubah','alasan\x00'),('buat','Ini bukan koreksi')]:
+            data=payload();data.update(mode_aksi=mode,alasan_koreksi=reason)
+            with self.subTest(mode=mode,reason=reason),self.assertRaises(domain.Invalid):form.parse(FormData(data))
+        data=payload();data.update(mode_aksi='ubah',alasan_koreksi='Baris pertama\nBaris kedua')
+        self.assertEqual(form.parse(FormData(data))['alasan_koreksi'],data['alasan_koreksi'])
 
     def test_duplicate_without_writer_can_be_discarded_without_any_mutation(self):
         source=record();before=deepcopy(source)

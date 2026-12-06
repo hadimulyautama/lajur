@@ -53,3 +53,24 @@ Kontrak input47, adapter formulir dan renderer/client tagihan sudah ditulis. Tes
 Writer48/create dan49/penerimaan masih privat. Adapter fisik, DP/refund, koreksi/retur50, proof51, router dan browser/restore/race paket belum selesai. Belum push/deploy, tidak ada patch Railway baru, Beta tetap67. Perbaikan race replay: ambil nonce, periksa ulang receipt setelah menunggu, baru validasi konflik; ordinal internal immutable mengatur proof sebelum/sesudah kejadian dalam satu transaksi.
 
 CI penuh tetap BELUM DIJALANKAN dan hanya atas perintah eksplisit per-run. Tidak mengubah workflow proyek lain, akses, data nyata, Postgres-NPz3 atau integrasi Flow.
+
+
+## Checkpoint integrasi 6 Desember — detail dan retur berbayar
+
+Beta tetap #67, schema0046; paket ini belum dipush, distage atau dideploy. Satu pemilik integrasi root. Referensi Kledo baca-saja sudah dilengkapi pada REGISTRI-FITUR.md; tidak ada peta kedua atau perubahan akun nyata.
+
+Uji native PG18.7 terisolasi pada snapshot PROBE10-SOURCE-MANIFEST berhasil: migrasi/rollback 114→137 tabel, tagihan mandiri dua item, replay, pembayaranA Rp30.000, returA Rp111.000, pembayaranB Rp81.000. Posisi akhir piutang Rp30.000 dan kredit pelanggan Rp30.000 tetap terpisah meskipun neto nol; jurnal cocok. Ini bukti parsial FIFO, bukan kelulusan seluruh paket, browser, DP/refund, PPN Pengiriman, konkurensi atau pemulihan. Fixture dibersihkan.
+
+Detail/riwayat harus mempertahankan versi0 dan jurnal asal FB31; setiap revisi pembayaran diberi label aktif/diganti/dihapus dan nilai historis tidak dijumlahkan sebagai kas baru. Alokasi DP per item dipisahkan dari penerimaan kas. Filter kredit mencakup dokumen yang masih memiliki piutang sekaligus kredit.
+
+Masih dikerjakan: writer refund, proof keuangan/currentcaps/komposisi atomik, integrasi pratinjau DP dan Pengiriman berpajak, router/gates, QA independen menyeluruh serta gerbang rilis. Tidak ada CI penuh.
+
+## Checkpoint terbaru — kontrak aplikasi56, HOLD akses
+
+Dispatcher privat26 operasi, metadata hash47–56, wiring tiga adapter dan snapshot preview rollback-only sudah diimplementasikan. 78 tes source/mock dan 7 checkpoint PG18.7 lulus; bukti/limits ada di qa/penjualan47/QA-JALUR-RESMI-TANPA-GRANT.md. Source app/migrasi exact dicatat PROBE16-SOURCE-MANIFEST. Hasil ini tidak menggantikan positif DP → Pengiriman → Tagihan atau browser/restore final.
+
+Kelima API internal tetap privat. Rancangan akses minimum untuk dua entry point56 terpisah disimpan UNAPPLIED pada qa/penjualan47/ENTRY56-PERMISSIONS-UNAPPLIED.diff dan ADR-ENTRYPOINT-PENJUALAN.md; tidak diterapkan ke fixture/Beta. Pinruntime tetap tertutup. Tidak ada pertanyaan izin GRANT lama yang aktif, CI penuh, push, deploy atau rilis parsial. Beta #67 tidak diubah pada fase ini.
+
+## Pembaruan penerimaan setelah persetujuan fixture
+
+Catatan HOLD akses di atas adalah histori, sudah digantikan persetujuan pengguna untuk dua facade di fixture. Empat alur browser A/B desktop–HP, native resmi, konkurensi, Hapus unpaid, cutoff, backup/pemulihan137tabel dan rehearsal resmi46→56 sudah lulus serta direview terlingkup. Bukti, kegagalan yang diperbaiki, batas dan gerbang promosi ada di [PENJUALAN56-QA.md](PENJUALAN56-QA.md). Pin katalog/renderer telah diadopsi lokal; ini belum aktivasi Beta. Koreksi nominal sah A/B pada faktur dibayar sebagian juga lulus di clone25; promosi exact tetap dituntaskan sebelum disebut tayang. CI penuh tidak dijalankan.

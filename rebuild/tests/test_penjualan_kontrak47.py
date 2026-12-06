@@ -37,6 +37,20 @@ def receipt():
                 alokasi_item=[dict(item=ITEM, jumlah='30000')])
 
 
+class SalesAllocationInput(unittest.TestCase):
+    def test_allocation_has_no_new_cash_or_bank_input(self):
+        raw = dict(tanggal='06-12-2026', referensi='', alokasi_item=[dict(item=ITEM, jumlah='30000')])
+        self.assertEqual(sales.normalize_allocation(raw), dict(tanggal='2026-12-06', referensi='', alokasi_item=raw['alokasi_item']))
+        raw['rekening'] = '1101'
+        with self.assertRaises(sales.Invalid): sales.normalize_allocation(raw)
+
+    def test_repeated_target_and_cumulative_limit_rejected(self):
+        raw = dict(tanggal='06-12-2026', referensi='', alokasi_item=[dict(item=ITEM, jumlah='30000')]*2)
+        with self.assertRaises(sales.Invalid): sales.normalize_allocation(raw)
+        raw['alokasi_item'] = [dict(item=ITEM, jumlah='999999999999'), dict(item=PRODUCT, jumlah='2')]
+        with self.assertRaises(sales.Invalid): sales.normalize_allocation(raw)
+
+
 class SalesInput(unittest.TestCase):
     def test_commercial_fields_and_account_mapping_preserved(self):
         raw = invoice(); before = copy.deepcopy(raw)

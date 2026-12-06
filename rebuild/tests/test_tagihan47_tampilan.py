@@ -155,6 +155,37 @@ class InvoicePresentation(unittest.TestCase):
         view.editor(ROOT,source,opts,snapshot=snapshot(True),writable=True)
         self.assertEqual((source,opts),before)
 
+    def test_legacy_revision_zero_renders_edit_with_required_reason(self):
+        source=values();source.update(mode_aksi='ubah',alasan_koreksi='Perbaiki akun',revisi='0')
+        html=view.editor(ROOT,source,options(),writable=True)
+        self.assertIn('<h2>Ubah Faktur Barang</h2>',html)
+        self.assertIn('name="mode_aksi" value="ubah"',html)
+        self.assertIn('<textarea required name="alasan_koreksi"',html)
+        self.assertIn('Alasan perubahan',html)
+        parsed=forms.parse(FormData(Controls(html).pairs))
+        self.assertEqual(parsed['mode_aksi'],'ubah')
+        self.assertEqual(parsed['revisi'],'0')
+        self.assertEqual(parsed['alasan_koreksi'],'Perbaiki akun')
+        self.assertNotIn('alasan_koreksi',parsed['raw'])
+        self.assertIn('href="/penjualan/barang/'+ROOT+'" data-invoice-cancel',html)
+
+    def test_create_keeps_reason_empty_and_does_not_render_edit_control(self):
+        html=view.editor(ROOT,values(),options(),writable=True)
+        self.assertIn('<h2>Tambah Faktur Barang</h2>',html)
+        self.assertIn('name="mode_aksi" value="buat"',html)
+        self.assertIn('type="hidden" name="alasan_koreksi" value=""',html)
+        self.assertNotIn('<textarea required name="alasan_koreksi"',html)
+
+    def test_correction_impact_compares_before_after_without_second_stock_claim(self):
+        snap=snapshot();snap.update(sebelum=dict(total_minor=2500000000,sisa_minor=2500000000,kredit_minor=0),
+                                   fisik_tindakan=False,expected_jurnal={'balik_01':[dict(akun='1201',debit=0,kredit=2500000000)]})
+        html=view.impact(snap)
+        self.assertIn('Sebelum perubahan',html);self.assertIn('Setelah perubahan disimpan',html)
+        self.assertIn('Rp 25.000.000,00',html);self.assertIn('Rp 24.000.000,00',html)
+        self.assertIn('tidak menggerakkan stok atau menghitung ulang HPP',html)
+        self.assertNotIn('Stok keluar dan pendapatan dicatat sekali pada tagihan mandiri',html)
+        self.assertIn('Pembalik jurnal asal 1',html)
+
     def test_client_is_valid_javascript_without_execution_or_network(self):
         node=shutil.which('node')
         if not node:self.skipTest('Node runtime not available')

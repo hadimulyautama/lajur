@@ -114,8 +114,16 @@ def impact(snapshot=None):
     pairs = [('Nilai sebelum PPN', _minor(snapshot.get('neto_minor'))), ('PPN', _minor(snapshot.get('ppn_minor')))]
     dp = snapshot.get('alokasi_dp_minor', snapshot.get('total_dp_minor'))
     pairs += [('DP diperhitungkan', _minor(dp)), ('Sisa piutang', _minor(snapshot.get('sisa_piutang_minor')))]
-    body = '<h3>Dampak setelah disimpan</h3><p class="quote-total">'+_minor(snapshot.get('total_minor'))+'</p>'+_meta(pairs)
-    if mode == 'dari_pengiriman':
+    previous = snapshot.get('sebelum') if isinstance(snapshot.get('sebelum'), dict) else None
+    body = ''
+    if previous is not None:
+        body += '<h3>Sebelum perubahan</h3>'+_meta([('Total tagihan asal', _minor(previous.get('total_minor'))), ('Sisa piutang asal', _minor(previous.get('sisa_minor'))), ('Kredit pelanggan asal', _minor(previous.get('kredit_minor')))])
+    body += '<h3>'+('Setelah perubahan disimpan' if previous is not None else 'Dampak setelah disimpan')+'</h3><p class="quote-total">'+_minor(snapshot.get('total_minor'))+'</p>'+_meta(pairs)
+    if previous is not None and snapshot.get('fisik_tindakan') is False:
+        body += '<p class="quote-note">Perubahan ini tidak menggerakkan stok atau menghitung ulang HPP. Jurnal asal tetap dan koreksi dicatat berjejak.</p>'
+    elif previous is not None and snapshot.get('fisik_tindakan') is True:
+        body += '<p class="quote-note">Koreksi fisik membalik efek asal lalu mencatat pengganti secara atomik. Jurnal dan sumber biaya asal tetap dapat ditelusuri.</p>'
+    elif mode == 'dari_pengiriman':
         body += '<p class="quote-note">Stok, HPP dan pendapatan sumber tidak dicatat ulang. Perubahan kesepakatan harga, bila ada, ditunjukkan pada jurnal penyesuaian.</p>'
     else:
         body += '<p class="quote-note">Stok keluar dan pendapatan dicatat sekali pada tagihan mandiri ini. HPP: '+_minor(snapshot.get('total_hpp_minor'))+'.</p>'
@@ -126,7 +134,7 @@ def impact(snapshot=None):
             if not isinstance(lines, list) or not lines:
                 continue
             rows = ''.join('<tr><td>'+text(line.get('akun', ''))+' · '+text(line.get('nama', ''))+'</td><td>'+_minor(line.get('debit'))+'</td><td>'+_minor(line.get('kredit'))+'</td></tr>' for line in lines)
-            title = {'harga': 'Penyesuaian harga', 'catat': 'Pencatatan tagihan', 'alokasi_dp': 'Perhitungan DP'}.get(key, key)
+            title = 'Pembalik jurnal asal '+key.removeprefix('balik_').lstrip('0') if key.startswith('balik_') else {'harga': 'Penyesuaian harga', 'catat': 'Pencatatan tagihan', 'alokasi_dp': 'Perhitungan DP'}.get(key, key)
             body += '<div class="invoice47-journal">'+table(title, ('Akun', 'Debit', 'Kredit'), rows)+'</div>'
         body += '</details>'
     return body
@@ -134,7 +142,8 @@ def impact(snapshot=None):
 
 def editor(ident, values, options=None, snapshot=None, error='', loading=False, writable=False, uncertain=False):
     options = options or {}; raw = values.get('raw') or {}; linked = raw.get('mode') == 'dari_pengiriman'
-    editing = str(values.get('revisi', '0')) != '0'; cancel = BASE+'/'+str(ident) if editing else BASE
+    mode_aksi = values.get('mode_aksi', 'buat')
+    editing = mode_aksi == 'ubah'; cancel = BASE+'/'+str(ident) if editing else BASE
     title = 'Ubah Faktur Barang' if editing else 'Tambah Faktur Barang'
     if loading:
         labels = ('Pelanggan', 'Tanggal tagihan', 'Jatuh tempo', 'Referensi', 'Produk', 'Jumlah', 'Harga per satuan')
@@ -142,7 +151,7 @@ def editor(ident, values, options=None, snapshot=None, error='', loading=False, 
         return STYLE+'<div class="quote-ui invoice47-ui">'+skeleton+'</div>'
     error_data = error if isinstance(error, dict) else dict(message=error)
     alert = ('<div class="quote-alert" id="invoice47-error" role="alert" tabindex="-1" data-invoice-error-field="'+text(error_data.get('field', ''))+'" data-invoice-error-clearable="'+('1' if error_data.get('preview_clearable') is True else '0')+'">'+text(error_data.get('message', ''))+'</div>') if error_data.get('message') else ''
-    transport = ''.join(hidden(key, values.get(key, '')) for key in ('csrf', 'company', 'permintaan', 'revisi', 'fingerprint'))+hidden('aksi', 'simpan')+hidden('mode', raw.get('mode', 'langsung'))
+    transport = ''.join(hidden(key, values.get(key, '')) for key in ('csrf', 'company', 'permintaan', 'revisi', 'fingerprint'))+hidden('aksi', 'simpan')+hidden('mode_aksi', mode_aksi)+hidden('mode', raw.get('mode', 'langsung'))
     mode_label = 'Dari Pengiriman' if linked else 'Mandiri · penyerahan dan tagihan pada tanggal yang sama'
     fields = hidden('harga_termasuk_pajak', '1' if raw.get('harga_termasuk_pajak') else '0') if linked else ''
     fields += _fixed('pelanggan', 'Pelanggan sumber', raw.get('pelanggan', ''), _label(options, 'pelanggan', raw.get('pelanggan', ''))) if linked else picker('pelanggan', 'Pelanggan', 'pelanggan', _options(options, 'pelanggan'), raw.get('pelanggan', ''))
@@ -156,6 +165,7 @@ def editor(ident, values, options=None, snapshot=None, error='', loading=False, 
     else:
         fields += '<p class="quote-note">Harga sumber '+('termasuk PPN.' if raw.get('harga_termasuk_pajak') else 'belum termasuk PPN.')+'</p>'
     controls = '<div class="invoice47-mode">'+mode_label+'</div>'+(_source_info(options) if linked else '')+'<div class="quote-fields">'+fields+'</div><p class="quote-note" id="invoice47-date-help">Format DD-MM-YYYY. Jatuh tempo tidak boleh mendahului tanggal tagihan.</p>'
+    controls += ('<div class="quote-wide">'+textarea('alasan_koreksi', 'Alasan perubahan', values.get('alasan_koreksi', ''), 1000).replace('<textarea ', '<textarea required ')+ '</div><p class="quote-note">Perubahan dicatat sebagai versi baru dengan jejak jurnal asal, bukan menimpa transaksi sebelumnya.</p>') if editing else hidden('alasan_koreksi', '')
     controls += hidden('tanggal_pajak', raw.get('tanggal_pajak', ''))+hidden('kejadian_pajak', raw.get('kejadian_pajak', ''))
     controls += '<h3>Rincian produk</h3><p class="quote-note">Jumlah maksimal enam desimal; harga dan diskon maksimal dua desimal. Gunakan titik untuk desimal, tanpa pemisah ribuan.</p><div data-invoice-rows>'+''.join(_item(row, index, raw, options) for index, row in enumerate(raw.get('item', [])))+'</div>'
     if not linked:

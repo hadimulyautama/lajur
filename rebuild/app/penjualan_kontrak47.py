@@ -17,6 +17,7 @@ INVOICE_EXTRA = {'mode', 'gudang', 'akun_piutang', 'akun_pendapatan', 'sumber',
 INVOICE_FIELDS = commercial.HEADER | INVOICE_EXTRA
 RECEIPT_FIELDS = {'tanggal', 'rekening', 'jumlah', 'referensi', 'alokasi_item'}
 ADVANCE_FIELDS = RECEIPT_FIELDS | {'akun_uang_muka'}
+ALLOCATION_FIELDS = {'tanggal', 'referensi', 'alokasi_item'}
 RETURN_FIELDS = {'tanggal', 'alasan', 'akun_kredit', 'item', 'referensi_pajak',
                  'tanggal_pajak', 'dokumen_pajak_sah'}
 REFUND_FIELDS = {'tanggal', 'sumber', 'versi', 'rekening', 'jumlah', 'referensi'}
@@ -167,6 +168,15 @@ def normalize_advance(raw):
     if value['rekening'] == value['akun_uang_muka']:
         raise Invalid('akun_uang_muka', 'Rekening penerimaan dan akun kewajiban uang muka harus berbeda.')
     return value
+
+
+def normalize_allocation(raw):
+    _shape(raw, ALLOCATION_FIELDS, 'alokasi_dp')
+    rows = _allocation(raw['alokasi_item'], 'alokasi_item')
+    if sum((Decimal(row['jumlah']) for row in rows), Decimal(0)) > Decimal(MAX_MINOR)/100:
+        raise Invalid('alokasi_item', 'Jumlah perhitungan DP melebihi batas jurnal.')
+    return dict(tanggal=_day(raw['tanggal'], 'tanggal'),
+                referensi=commercial.text(raw['referensi'], 'referensi', 160), alokasi_item=rows)
 
 
 def normalize_return(raw):

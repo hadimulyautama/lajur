@@ -194,7 +194,9 @@ def _csrf(request, session, value):
         raise HTTPException(403, 'Permintaan tidak sah.')
 
 
-def _principal(session, *, read_snapshot=False):
+def _principal(session, *, read_snapshot=False, preview_snapshot=False):
+    if read_snapshot and preview_snapshot:
+        raise ValueError('Pilih satu batas transaksi baca.')
     actor, company, _ = session
     if company is None: raise HTTPException(403, 'Pilih perusahaan terlebih dahulu.')
     with db.identitas() as connection:
@@ -204,6 +206,8 @@ def _principal(session, *, read_snapshot=False):
     try:
         if read_snapshot:
             connection.execute('SET TRANSACTION ISOLATION LEVEL REPEATABLE READ, READ ONLY')
+        elif preview_snapshot:
+            connection.execute('SET TRANSACTION ISOLATION LEVEL REPEATABLE READ, READ WRITE')
         bound = connection.execute('SELECT pengguna_id,perusahaan_id FROM lajur.konteks()').fetchone()
         if bound != (actor, company): raise HTTPException(403, 'Akses draf tidak tersedia.')
         return connection

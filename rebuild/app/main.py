@@ -65,10 +65,14 @@ from .penawaran_web import router as penawaran_router
 app.include_router(penawaran_router)
 from .pengiriman_web import router as pengiriman_router
 app.include_router(pengiriman_router)
+from .tagihan47_aksi_web import router as tagihan47_aksi_router
+app.include_router(tagihan47_aksi_router)
 from .dp_pemesanan_web import router as dp_pemesanan_router
 app.include_router(dp_pemesanan_router)
 from .pemesanan_web import router as pemesanan_router
 app.include_router(pemesanan_router)
+from .tagihan47_web import router as tagihan47_router
+app.include_router(tagihan47_router)
 from .penjualan_barang_web import router as penjualan_barang_router
 app.include_router(penjualan_barang_router)
 if dokumen_biaya_gate.enabled():

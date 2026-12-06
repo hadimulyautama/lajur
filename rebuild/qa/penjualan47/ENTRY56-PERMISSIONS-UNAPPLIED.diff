@@ -1,0 +1,26 @@
+# UNAPPLIED DESIGN ONLY — not an executable migration or installer input.
+# Proposed minimal access delta. Do not apply to fixture/Beta or reinterpret
+# source review as privilege authorization. All inner APIs remain revoked.
+# Stage 1 (synthetic fixture only): exact source/diff review and a separately
+# sanctioned fixture-access contract are required BEFORE any positive app QA.
+# Stage 2 (Beta only): positive QA, exact post-ACL catalogue pins, recovery and
+# tested rollback plus separate release/platform authorization. Fixture access
+# never authorizes Beta changes. Nothing in this review file is applied.
+# Owner of both SECURITY DEFINER functions must be the existing NOLOGIN owner.
+# Identity gets hash-only zero-argument metadata; never financial operations.
+--- current-private-contract
++++ proposed-reviewed-access
+@@ permissions (NOT APPLIED)
++GRANT EXECUTE ON FUNCTION lajur.permintaan_penjualan56(text,jsonb)
++  TO lajur_pilot_a,lajur_pilot_b;
++GRANT EXECUTE ON FUNCTION lajur.kontrak_penjualan56()
++  TO lajur_pilot_identity,lajur_pilot_a,lajur_pilot_b;
+# No PUBLIC/automation access; no GRANT on internal47/49/50/53/55,
+# table writes, role membership, RLS changes or identity/System substitution.
+# Rollback design: disable package writers and drain requests, revoke these
+# two entry contracts to the currently revoked state. The current binary also
+# needs these entries for reads/startup: revocation invalidates its ACL pins
+# and can fail readiness/health. This is fail-closed maintenance, not an
+# availability-preserving rollback. Serving a reader requires an independently
+# tested exact binary+ACL+pin contract; do not invent permissions or restore a
+# writer unaware of new events. Preserve all valid committed business facts.
