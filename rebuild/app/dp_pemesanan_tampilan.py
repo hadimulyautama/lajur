@@ -33,7 +33,7 @@ def _journal(lines):
     rows=''.join('<tr><td>'+text(line.get('akun',''))+' · '+text(line.get('nama',''))+'</td><td>'+money(line.get('debit',0))+'</td><td>'+money(line.get('kredit',0))+'</td></tr>'for line in lines)
     return '<div class="dp-journal">'+table('Pratinjau jurnal DP',('Akun','Debit','Kredit'),rows)+'</div>'
 
-def impact(snap=None,*,editing=False,posted=False):
+def impact(snap=None,*,editing=False,posted=False,deleting=False):
     if not snap:
         return '<h3>Dampak sebelum simpan</h3><p class="quote-note">Lengkapi tanggal, rekening, akun uang muka pelanggan, dan nominal DP untuk melihat dampaknya.</p><p class="quote-note">Kas/bank dan kewajiban uang muka pelanggan bertambah. '+NO_LEDGER_EFFECT+'</p>'
     before=snap.get('sebelum')or{};after=snap.get('sesudah')or{}
@@ -42,7 +42,7 @@ def impact(snap=None,*,editing=False,posted=False):
     if editing:
         body+='<h4>Sebelum perubahan</h4>'+_meta([('DP ini sebelumnya',money(before.get('jumlah_minor',0))),('Total DP sebelumnya',money(before.get('total_dp_minor',0))),('Rekening semula',before.get('rekening_nama')or'Belum tersedia'),('Akun uang muka semula',before.get('akun_uang_muka_nama')or'Belum tersedia')])
     body+=_journal(snap.get('jurnal'))
-    body+='<p class="quote-note">'+('Perubahan DP menggunakan pembalik dan pengganti; jurnal semula tetap tercatat. 'if editing else'DP menambah kas/bank dan kewajiban uang muka pelanggan. ')+NO_LEDGER_EFFECT+'</p>'
+    body+='<p class="quote-note">'+('Penghapusan salah catat hanya membalik DP asal; tidak membuat DP pengganti. 'if deleting else'Perubahan DP menggunakan pembalik dan pengganti; jurnal semula tetap tercatat. 'if editing else'DP menambah kas/bank dan kewajiban uang muka pelanggan. ')+NO_LEDGER_EFFECT+'</p>'
     return body
 
 def editor(order,receiptid,values,opts,*,error='',error_field='',snap=None,loading=False,uncertain=False):
@@ -113,16 +113,17 @@ DPsection=section
 def detail(order,record,history):
     snap=record.get('snapshot')or{};raw=snap.get('isian')or{};deleted=_status(record)=='Dihapus';ident=record['id']
     body='<h2>'+text(record['nomor'])+'</h2><p class="dp-status">'+_status(record)+' · versi '+text(record['revisi'])+'</p>'+_source(order,snap)
-    body+=_meta([('Tanggal penerimaan',tanggal_tampil(record.get('tanggal')or raw.get('tanggal'))),('Jumlah DP',money(record.get('jumlah_minor',0))),('Rekening',_account(record)),('Referensi',record.get('referensi')or raw.get('referensi')or'—'),('Dicatat oleh',record.get('pengguna_nama')or'Pengguna perusahaan'),('Waktu pencatatan',waktu_tampil(record.get('waktu')))])
-    body+='<section class="quote-impact dp-impact">'+impact(snap,editing=int(record['revisi'])>1,posted=True)+'</section>'
-    links=[]
-    for key,label in(('jurnal_id','Jurnal DP'),('pembalik_id','Jurnal pembalik')):
-        if record.get(key):links.append('<a href="/jurnal/'+text(record[key])+'">'+label+' · '+text(record.get(key+'_nomor','Jurnal'))+'</a>')
-    if links:body+='<div class="quote-actions">'+''.join(links)+'</div>'
     if not deleted and not record.get('historical'):
         if record.get('can_edit'):
             body+='<section class="quote-evidence"><h3>Tindakan DP</h3><div class="quote-actions"><a href="'+_path(order,ident)+'/ubah">Ubah DP</a><a class="quote-danger" href="'+_path(order,ident)+'/hapus">Hapus DP</a></div></section>'
         else:body+='<p class="dp-warning">'+text(record.get('blocked_reason')or'DP ini belum dapat diubah atau dihapus pada keadaan sekarang.')+'</p>'
+    if deleted:body+=_meta([('Jumlah DP asal yang dibalik',money((snap.get('sebelum')or{}).get('jumlah_minor',0)))])
+    body+=_meta([('Tanggal penerimaan',tanggal_tampil(record.get('tanggal')or raw.get('tanggal'))),('DP efektif'if deleted else'Jumlah DP',money(record.get('jumlah_minor',0))),('Rekening',_account(record)),('Referensi',record.get('referensi')or raw.get('referensi')or'—'),('Dicatat oleh',record.get('pengguna_nama')or'Pengguna perusahaan'),('Waktu pencatatan',waktu_tampil(record.get('waktu')))])
+    body+='<section class="quote-impact dp-impact">'+impact(snap,editing=int(record['revisi'])>1,posted=True,deleting=deleted)+'</section>'
+    links=[]
+    for key,label in(('jurnal_id','Jurnal DP'),('pembalik_id','Jurnal pembalik')):
+        if record.get(key):links.append('<a href="/jurnal/'+text(record[key])+'">'+label+' · '+text(record.get(key+'_nomor','Jurnal'))+'</a>')
+    if links:body+='<div class="quote-actions">'+''.join(links)+'</div>'
     rows=''
     for row in history:
         journals=' · '.join('<a href="/jurnal/'+text(row[key])+'">'+label+' · '+text(row.get(key+'_nomor','Jurnal'))+'</a>'for key,label in(('jurnal_id','Jurnal'),('pembalik_id','Pembalik'))if row.get(key))

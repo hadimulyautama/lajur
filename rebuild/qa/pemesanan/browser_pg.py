@@ -105,7 +105,11 @@ def _flow(page, context, who, company, width, theme, customers, products,
     need(number and re.fullmatch('PS-2026-[0-9]{6,}', number[0]), 'Automatic order number missing')
     need(page.locator('.quote-lines').first.locator('tbody tr').count() == 2, 'Order detail lost commercial items')
     fulfilment = page.get_by_role('region', name='Pemenuhan pesanan', exact=True)
-    need(fulfilment.locator('tbody tr').count() == 2 and all(label in fulfilment.inner_text() for label in ('Dipesan', 'Sudah dikirim', 'Sisa')), 'Fulfilment table labels/rows absent')
+    if width<761:
+        cards=page.locator('.order-fulfilment-card')
+        need(cards.count()==2 and all(cards.nth(i).is_visible()and all(label in cards.nth(i).inner_text()for label in('Dipesan','Sudah dikirim','Sisa'))for i in range(2)), 'Mobile fulfilment cards/labels absent')
+    else:
+        need(fulfilment.is_visible()and fulfilment.locator('tbody tr').count() == 2 and all(label in fulfilment.inner_text() for label in ('Dipesan', 'Sudah dikirim', 'Sisa')), 'Fulfilment table labels/rows absent')
     need(page.locator('form[data-quote-mark]').count() == 0, 'Order offers arbitrary manual fulfilment status')
     need(page.get_by_role('link', name='Buat Pengiriman', exact=True).count() == 0, 'Unimplemented delivery action is advertised')
 
