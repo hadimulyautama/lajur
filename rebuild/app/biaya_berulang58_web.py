@@ -127,7 +127,7 @@ def listing(request:Request,page:int=1,q:str='',status:str='semua'):
             available(conn);rows=read.listing(conn,q,status,page)
         pager=controls(BASE,page,len(rows)>size(),dict(q=q,status=status),count=len(rows))
         return view.list_panel(rows[:size()],filter_html=filters,pager_html=pager)
-    return web._stream_page('Biaya Berulang',session,request,load,view.list_panel(filter_html=filters))
+    return web._stream_page('Biaya Berulang',session,request,load,view.list_panel(filter_html=filters,pager_html=controls(BASE,page,False,dict(q=q,status=status),loading=True)))
 
 @router.get(BASE+'/baru')
 def new(request:Request):
@@ -164,7 +164,7 @@ def detail(request:Request,root:UUID,baru:str='',page:int=1,versi_page:int=1):
         return view.detail_panel(state,events[:size()],versions[:size()],actions_html=action_links(root,state),
             event_pager_html=controls(BASE+'/'+str(root),page,len(events)>size(),dict(versi_page=versi_page),count=len(events),label='Pelaksanaan per halaman'),
             version_pager_html=controls(BASE+'/'+str(root),versi_page,len(versions)>size(),dict(page=page),count=len(versions),page_key='versi_page',label='Perubahan jadwal per halaman'))
-    return web._stream_page('Detail Biaya Berulang',session,request,load,view.list_panel())
+    return web._stream_page('Detail Biaya Berulang',session,request,load,view.detail_panel(None))
 
 def action_links(root,state):
     row=state['jadwal']
