@@ -236,6 +236,7 @@ html[data-theme=dark] main :is(button.danger,button.delete,.danger button,button
 html[data-theme=dark] main .page-sections{border-color:var(--line)!important}html[data-theme=dark] main .page-sections-title{color:var(--muted)!important}html[data-theme=dark] main .page-sections [aria-current=page]{color:var(--ink)!important}
 html[data-theme=dark] main summary{color:var(--ink)}
 html[data-theme=dark] main :focus-visible{outline-color:var(--focus)!important}
+@media(min-width:761px){main .page-back{order:1;margin-left:auto}}
 @media(max-width:1100px){#app-toolbar .quick-menu>nav{flex-direction:column;align-items:stretch}#app-toolbar .sales-options{position:static;box-shadow:none;margin-top:6px}#app-toolbar .sales-quick{width:100%}#app-toolbar .quick-menu>summary{display:flex}#app-toolbar .quick-menu:not([open])>nav{display:none}#app-toolbar .quick-menu>nav{position:absolute;top:calc(100% + 8px);left:0;width:290px;display:flex;flex-wrap:wrap;padding:10px;border:1px solid var(--line);border-radius:10px;background:var(--surface);box-shadow:0 12px 32px #0002}#app-toolbar{gap:10px;padding:16px 22px}.toolbar-settings{gap:5px}#app-toolbar .company{max-width:160px}.theme-label,.account-label{display:none}}
 @media(max-width:760px){
  #app-toolbar{position:sticky;top:0;display:grid;grid-template-columns:auto minmax(0,1fr) auto auto;gap:10px;padding:12px 18px}
