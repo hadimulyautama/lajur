@@ -89,3 +89,37 @@ Kasus berikut menemukan kegagalan: newBiayaordinary memakai key parent254e860b-f
 `qa69/automatic-recovery58c-13c2a60b06b2`: PASS actualDBelapsed326,123808detik, genuineSystemdue A tepat rootc1d29b35/versi1/ordinal1 dan B kosong. Fresh immediate before/after A dan B dipersist sebelum assertion. Satu finite actualrunner.tick selected1/committed1/failed0/conflicts0/errors0/timed_out=false. Event baru `3bb422a2-bfd4-4d4a-a13f-65ee73b2feae`, dokumen `9b86e54c-db92-5451-f336-1c7d71376ce5`, jurnal `a3fcd9e8-12b8-42d6-a16d-8e56031e5195`: Dr5600 102sen/Cr2100 102sen. Receipt gagal sebelumnya tetap immutable, versi jadwal **tetap1**, ordinal sukses1/berikut2/tanggal berikutNULL/statusSelesai. Tidak ada Ubah manusia, pengalihan, modifikasi clock/timestamp, daemon, atau retry takpasti. Jurnal lama/perusahaanB utuh; semua koneksi ditutup, ACTIVE control tidak ada. Dengan artefak freshBackoff sebelumnya, realtime hold dan pemulihan otomatis pada versi sama kini terbukti pada fixture.
 
 Status QA tetap **HOLD rilis** karena temuan rawparentnonce di atas belum diperbaiki/retest; actualpaging>10, mixedcash/AP+PPN/recipientberbeda dan reviewvisualD independen belum selesai. Persiapan transportmaster hanya source-only: `biaya69_master_transport.py` SHA459cd79acf7c75ccd332962484bb00c9e21c210819a11b8dc5e913d57c7f3b73 untuk reviewroot. Tidak ada master, sampel massal, push, CI penuh, deploy, atau transaksi hosted yang dijalankan pada tahap persiapan itu.
+
+### Kandidat E: penutupan temuan parentnonce dan basis status
+
+Manifest E `0675134657f164b299c45c0833b2d8c9fff8d4a0577b5668ac9ff75cea82262e`; SQL tidak berubah. Temuan C tetap dipertahankan, dokumen tabrakan lama tidak dihapus.
+
+- `qa69/nonce-http58e-a390-e29dd81f5c3a`: BBparent→Biaya409, legacyBiayaparent→BB409, seluruh fakta/sequence tidak berubah. Ordinary baru Rp1,04 disimpan303/rootf8a3a00b-7de3-458e-b96a-342345c365bc/keya7c081fe-a41e-4a39-b48c-c996091952f1, jurnal tepatDr5600/Cr2100 104sen; exactreplay303/no-write, payloadtamper409/no-write. Tidak ada503 freshnessguard. Stop berikutnya adalah stale AddItem harness sebelum legacyPOST; bukan Save ambigu. Perbaikan menunggu fielditem2 aktual visible selesai, tidak mengulang pemeriksaan yang sudah lulus.
+- `qa69/legacy-http58e-a390-b7045092ef7d`: sourceFIRSToriginal publik, basis0/key9d235..., currentCSRF, exactlegacyreplay303 tanpa mengubah fakta/sequence meski dokumen sudah dikoreksi; payloadtamper409 tanpa perubahan.13HTTP/62koneksi ditutup/noerrors.
+- `qa69/family-race58e-f7aa24866ea6`: dua ASGIclients/CookieJars/proxylocks autentikasi nyata yang independen, barriertransport terbatas10detik. ASGIrequest intervals benar-benar overlap; ordinary303 menang/roota338f2ca-9d5c-4e7b-b104-63143c1d65a3, futureBB409 tanpa row. Tepat satu keluarga tersimpan, tanpa orphan draft, satu jurnal106sen, jurnal lama dan perusahaanB utuh;107koneksi ditutup. Ini concurrencyHTTP, bukan pengukuran tunggu lock SQL. Raw dan transport diserahkan PG independen.
+- `qa69/status-basis58e-a390-2dc49da69e71`: futureBBda02c179... dibuat, Jeda basis1/key98301442... menghasilkanversi2, UbahRp1,08 tetapdijeda/versi3. Replay exactJeda basis1/keylama303 tanpa fakta/sequence baru; kindtamper409 dan basis3tamper409.24HTTP/161koneksi ditutup; PG independen menerima tiga rawbefore/after equality142hash/4sequence/GL/jurnal. Tidak ada tick/pembentukanBiaya di kasus futureBB ini.
+
+### Master sintetis dan Biaya campuran
+
+Master dibuat melalui UI resmi hanya pada clone sintetis, tanpa GRANT atau edit master lama:
+
+- `qa69/new-master69-a390-2e593e7bd321`: absentproof1250 lalu Simpan303, akun baruPPNMasukan/aset/debit/aktif/tanpainduk. Semua akun lama tetap. Kontak belumSave saat harness keliru mengenai scaffold; tidak mengulangakun.
+- `qa69/new-contact-resume69-a390-2a80e578b031`: pemasok baru7603046e-5615-48fd-9668-f6f2f6187843/AP2100, revision0→1 melalui UI,10HTTP/55closed. Hanya kontak/audit, tanpa jurnal/saldo.
+- `qa69/new-tax69-a390-8a38d7677467`: taxa4a9ed27.../versi4fc7b908-7253-4948-b4b6-db5d4030c2d7, beli11%/DPPumum1:1/akun1250/effectivefixture2026-12-07,10HTTP/55closed. Nama dan pasal jelas sintetis, URL nyata yang diverifikasi akuntansi hanya rujukan dokumentasi, bukan klaim tarif legal2026. Master tidak dipromosikan keBeta/produksi. Accounting menerima raw snapshot dan pemetaan akun.
+- `qa69/mixed161-69-a390-56b8958a4751`: PASS actualUI29HTTP/188closed. CashA net100k+VAT11k/bank1131/beban5600, APB net50k/beban5500/penerima baru berbeda. Visibleheader total161k/dibayar111k/sisa50k. Taxsnapshot persis versi master; pindah modepajak pergi/kembali menjaga pilihan dan tidak menulis. Exactreplay tidak menggandakan kas/PPN/AP. BayarB20k dari1132→sisa30k, pembalikan melaluiUI→sisa50k, Batalbayar/Hapus tidak menulis. Hapus hanya transaksi baru ini303 mengembalikan semuaGL ke baseline; jurnal asal immutable, master/stok/perusahaanB tetap. Raw dikirim untuk review akuntansi independen.
+
+### Dataset pagination dan langkah akhir
+
+`qa69/PAGING69-ACTIVE-INVENTORY.json` readergenuineA menunjukkan6aktif. Percobaan command pertama terputus saat CreateProcess; setelah strictreattach, file/proses/receipt tidak ada, sehingga tidak ada Save yang diulang. Author dan launch dipisah.
+
+`qa69/paging-samples69-a390-e8ab864f678e`: tepat5sampleAP baru melalui UI dengan key/root unik, nominal110/111/112/113/114sen (total560sen), masing-masing303 dan satujurnal, GLDr5600/Cr2100 kumulatif560sen, jurnal lama/perusahaanB utuh. Dataset kini11aktif.31HTTP/166koneksi ditutup/noerrors. Tidak ada DBseed, reset, CI penuh, hosted atau duplicateSave. Dataset dibekukan untuk finalread-only; tidak ada writer/kontrol aktif yang diketahui.
+
+Finalpaging/browser/scaffold F sempat disiapkan source-only namun tidak dijalankan karena pemilik menambahkan deltaheader G. Seluruh bukti finansial E tetap berlaku menurut perbandingan AST pemilik. **Belum menyatakan GO rilis** sebelum finalpaging/navigationG selesai dan review/gerbang rilis pemilik terpenuhi.
+
+### Penutupan QA akhir G
+
+Ringkasan current dan batas lengkap tersedia pada `QA69-FINAL-ACCEPTANCE.md`. PinG c667495d3827b873704a68b4fe768b811e95ee610ce080a50d80d8e3ec287a8d.
+
+`qa69/paging-final58g-c48896881d80`:27functionalchecks lulus untuk actualSQLbounds/filter/RLS, desktop/mobilepagination dan scaffold/headerG. Report akhirSTOP karena harness hanya mengizinkan POSTauth dan membatalkan4readonlypratinjau saat navigasiTambah/Ubah; semua43originHTTP yang sampai cocok statusnya, noexternal/page/proxyerror, seluruh before/after assertion bisnis identik,298koneksi ditutup. Riwayat4blockedpreview dipertahankan dan tidak disebut cacat aplikasi.
+
+`qa69/readonly-preview-closure58g-797124e4202a`: deltaONLY empatpreview/Back pada1366/390, guard hanya mengizinkan actualcurrentUUID/pratinjau selain auth; seluruhSave/status/masterPOST tetap dilarang. ActualUbahpreview200/valid, emptynew422/invalid yang jujur,30/30HTTP matched tanpa unmatched, noerror/external/blockedfinancial. Durable A/B before–after untuk142hash/4sequence/GL/jurnal identik,180koneksi ditutup, proxyclosed/ACTIVEnone.27greens tidak diulang. SemuaQA kini selesai dalam lingkup yang tercatat; keputusan promosi dan gerbang rilis tetap pemilik.

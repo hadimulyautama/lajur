@@ -129,6 +129,26 @@ def route(path, title='Halaman'):
     settlement_status = re.fullmatch(sales + r'/(penerimaan|uang-muka|alokasi-dp|retur|refund)/status/' + _UUID, path)
     if settlement_status:
         return sales, [(sales, 'Faktur Barang'), ('', 'Hasil Penyimpanan ' + labels[settlement_status[1]])]
+    # Recurring expenses are a distinct collection inside the Biaya module.
+    recurring='/biaya/berulang'
+    if path==recurring or path.startswith(recurring+'/'):
+        module='/biaya';ancestors=[(module,'Biaya')]
+        if path==recurring:return module,[*ancestors,('','Biaya Berulang')]
+        collection=[*ancestors,(recurring,'Biaya Berulang')]
+        if path==recurring+'/baru':return module,[*collection,('','Tambah')]
+        schedule=re.fullmatch(recurring+r'/('+_UUID+r')(?:/(ubah|pratinjau)|/tindakan/(jeda|aktifkan|hapus))?',path)
+        if schedule:
+            ident,action,kind=schedule.groups()
+            detail=recurring+'/'+ident
+            if not action and not kind:
+                current=('Tambah'if title.lower().startswith('tambah')else
+                         'Detail'if title=='Halaman'or title.lower().startswith('detail')else'Formulir')
+                return module,[*collection,('',current)]
+            current={'jeda':'Jeda jadwal','aktifkan':'Lanjutkan jadwal','hapus':'Hapus jadwal'}.get(kind)
+            current=current or{'ubah':'Ubah','pratinjau':'Periksa jadwal'}[action]
+            return module,[*collection,(detail,'Detail'),('',current)]
+        # Never fabricate a document/action ancestor for malformed paths.
+        return module,[*collection,('','Halaman tidak dikenal')]
     for root, label in ROOTS:
         if path == root:
             return root, [('', label)]
