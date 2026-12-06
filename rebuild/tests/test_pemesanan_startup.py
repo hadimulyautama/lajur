@@ -25,4 +25,13 @@ class Startup(unittest.TestCase):
  def test_missing_wrong_or_incomplete_dependency_fails_closed(self):
   for change in[dict(whole=False),dict(marker=None),dict(marker=('bad',)),dict(quote_marker=None),dict(quote_marker=('bad',)),dict(catalogue='bad'),dict(quote_catalogue='bad')]:
    with self.subTest(change=change),self.assertRaises(ValueError):bridge.expected_system_catalogue(Read(**change))
+class BrowserTransportScope(unittest.TestCase):
+ def test_order_origin_path_is_explicit_and_unknown_scope_stays_denied(self):
+  from qa.penawaran.browser_pg import allowed_fixture_path
+  self.assertFalse(allowed_fixture_path('/penjualan/pemesanan'))
+  for path in('/penjualan/pemesanan','/penjualan/pemesanan/baru','/penjualan/penawaran'):
+   self.assertTrue(allowed_fixture_path(path,'pemesanan'))
+  for path in('/penjualan/pemesanan-evil','/pembelian','https://example.com','/penjualan/pengiriman'):
+   self.assertFalse(allowed_fixture_path(path,'pemesanan'))
+  with self.assertRaises(AssertionError):allowed_fixture_path('/','unknown')
 if __name__=='__main__':unittest.main()

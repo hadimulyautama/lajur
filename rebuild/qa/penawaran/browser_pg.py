@@ -69,9 +69,15 @@ def need(ok,message):
 
 def request_key(method,url):return method,hashlib.sha256(url.encode()).hexdigest()
 
+def allowed_fixture_path(path,module='penawaran'):
+ need(module in('penawaran','pemesanan'),'Fixed commercial module required')
+ bases=(BASE,)if module=='penawaran'else(BASE,'/penjualan/pemesanan')
+ return path in('/login','/perusahaan','/draf','/keluar','/logout','/favicon.ico')or any(path==base or path.startswith(base+'/')for base in bases)
+
 class StrictOriginProxy:
  """Terminate only the synthetic CONNECT origin; never forward or resolve it."""
- def __init__(self,client,report):
+ def __init__(self,client,report,*,module='penawaran'):
+  need(module in('penawaran','pemesanan'),'Fixed commercial module required');self.module=module
   self.client,self.report=client,report;self.case={};self.phase='before-browser';self.started=time.monotonic();self.lock=threading.Lock();self.active_lock=threading.Lock();self.sockets=set();self.handlers=set()
  def __enter__(self):
   self.private=tempfile.TemporaryDirectory(prefix='quote43-browser-tls-',dir=os.environ['RUNNER_TEMP'])
@@ -88,7 +94,7 @@ class StrictOriginProxy:
    def do_POST(self):self.forward()
    def forward(self):
     case=dict(self.fixture_case);parsed=urlsplit(self.path)
-    allowed=parsed.path in('/login','/perusahaan','/draf','/keluar','/logout','/favicon.ico')or parsed.path==BASE or parsed.path.startswith(BASE+'/')
+    allowed=allowed_fixture_path(parsed.path,fixture.module)
     if self.headers.get('Host')!=HOST or parsed.scheme or parsed.netloc or not self.path.startswith('/')or not allowed:
      fixture.report['external_requests'].append(dict(layer='inner-http',host=self.headers.get('Host',''),path=parsed.path,method=self.command));self.send_error(403);self.close_connection=True;return
     length=self.headers.get('Content-Length','0')
@@ -259,7 +265,7 @@ def run(base,passwords,companies,products,customers,out,*,module='penawaran',flo
    app=importlib.import_module('app.main').app
    # No TestClient context manager: unrelated startup workers stay stopped.
    client=TestClient(app,base_url=ORIGIN,follow_redirects=False,raise_server_exceptions=False);stack.callback(client.close)
-   proxy=stack.enter_context(StrictOriginProxy(client,report))
+   proxy=stack.enter_context(StrictOriginProxy(client,report,module=module))
    with sync_playwright()as playwright:
     chrome=os.environ.get('CHROME_BIN','');need(chrome and Path(chrome).is_file(),'Existing Linux Chromium executable required')
     proxy_settings=dict(server=proxy.url,bypass='<-loopback>')
