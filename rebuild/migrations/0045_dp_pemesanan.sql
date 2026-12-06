@@ -275,12 +275,12 @@ BEGIN
  OR NOT EXISTS(SELECT FROM lajur.nomor_dp_pemesanan45 WHERE(perusahaan_id,tahun)=(t,h.tahun)AND terakhir>=h.urutan)THEN
   RAISE EXCEPTION USING ERRCODE='23514',MESSAGE='Snapshot, nominal atau nomor DP tidak sesuai';END IF;
  SELECT count(*)INTO children FROM lajur.reservasi_dp_pemesanan45 WHERE(perusahaan_id,peristiwa_id)=(t,NEW.id);
- IF children<>CASE NEW.aksi WHEN'ubah'THEN 3 ELSE 2 END
+ IF children<>(CASE NEW.aksi WHEN'ubah'THEN 3 ELSE 2 END)
  OR NOT EXISTS(SELECT FROM lajur.reservasi_dp_pemesanan45 WHERE(perusahaan_id,peristiwa_id,kaki,permintaan_id)=(t,NEW.id,'induk',NEW.permintaan_id))THEN
   RAISE EXCEPTION USING ERRCODE='23514',MESSAGE='Reservasi permintaan DP tidak lengkap';END IF;
  FOR leg IN SELECT * FROM lajur.reservasi_dp_pemesanan45 WHERE(perusahaan_id,peristiwa_id)=(t,NEW.id)AND kaki<>'induk'LOOP
   key_expected:=lajur._kunci_dp_pemesanan45(t,NEW.permintaan_id,leg.kaki);
-  IF leg.permintaan_id<>key_expected OR leg.jurnal_id IS DISTINCT FROM CASE WHEN leg.kaki='balik'THEN NEW.pembalik_id ELSE NEW.jurnal_id END
+  IF leg.permintaan_id<>key_expected OR leg.jurnal_id IS DISTINCT FROM(CASE WHEN leg.kaki='balik'THEN NEW.pembalik_id ELSE NEW.jurnal_id END)
   OR(leg.kaki='catat')IS DISTINCT FROM(NEW.aksi='terima')OR(leg.kaki='ganti'AND NEW.aksi<>'ubah')THEN
    RAISE EXCEPTION USING ERRCODE='23514',MESSAGE='Kaki jurnal DP tidak sesuai';END IF;
   SELECT * INTO STRICT j FROM lajur.jurnal WHERE(perusahaan_id,id)=(t,leg.jurnal_id);
