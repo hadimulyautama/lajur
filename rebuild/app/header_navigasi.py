@@ -94,6 +94,13 @@ def route(path, title='Halaman'):
         return '/pembelian/tagihan', [('/pembelian/tagihan', 'Tagihan Pembelian'), ('', 'Hapus Pembayaran')]
     if re.fullmatch('/jurnal/' + _UUID, path):
         return '/jurnal-umum', [('/jurnal-umum', 'Jurnal Umum'), ('', 'Detail Jurnal')]
+    dp=re.fullmatch(r'/penjualan/pemesanan/('+_UUID+r')/dp/(?:('+_UUID+r')(?:/(ubah|hapus|simpan)(?:/pratinjau)?)?|(baru)|status/('+_UUID+r'))',path)
+    if dp:
+        root='/penjualan/pemesanan';order=root+'/'+dp[1]
+        crumbs=[(root,'Pemesanan'),(order,'Detail Pemesanan')]
+        if dp[2]and dp[3]in('ubah','hapus'):crumbs.append((order+'/dp/'+dp[2],'Detail DP'))
+        label='Hasil Penyimpanan DP'if dp[5]else'Terima DP'if dp[4]else{'ubah':'Ubah DP','hapus':'Hapus DP','simpan':'Periksa DP'}.get(dp[3],'Detail DP')
+        return root,[*crumbs,('',label)]
     for root, label in ROOTS:
         if path == root:
             return root, [('', label)]

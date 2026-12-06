@@ -16,6 +16,10 @@ class Source:
     reference:str|None=None
 
 SOURCES=(
+ Source(('versi_dp_pemesanan45','dp_pemesanan45'),'lajur.versi_dp_pemesanan45 v JOIN lajur.dp_pemesanan45 r ON(r.perusahaan_id,r.id)=(v.perusahaan_id,v.akar_id)',
+  'v.jurnal_id','r.nomor','r.nomor',"r.pesanan_id::text||'/dp/'||r.id::text",'DP Pemesanan','/penjualan/pemesanan/',reference='v.referensi'),
+ Source(('versi_dp_pemesanan45','dp_pemesanan45'),'lajur.versi_dp_pemesanan45 v JOIN lajur.dp_pemesanan45 r ON(r.perusahaan_id,r.id)=(v.perusahaan_id,v.akar_id)',
+  'v.pembalik_id','r.nomor','r.nomor',"r.pesanan_id::text||'/dp/'||r.id::text",'DP Pemesanan','/penjualan/pemesanan/','balik',reference='v.referensi'),
  Source(('pembalikan_pengakuan_biaya_dimuka','biaya_dimuka'),'lajur.pembalikan_pengakuan_biaya_dimuka r JOIN lajur.biaya_dimuka d ON(d.perusahaan_id,d.id)=(r.perusahaan_id,r.versi_id)','r.jurnal_id','d.nomor','d.nomor','d.akar_id','Pengakuan Biaya Dibayar di Muka','/biaya-dibayar-di-muka/','balik',reference='d.referensi'),
  Source(('biaya_dimuka',),'lajur.biaya_dimuka b','b.jurnal_bayar','b.nomor','b.nomor','b.akar_id','Biaya Dibayar di Muka','/biaya-dibayar-di-muka/',reference='b.referensi'),
  Source(('biaya_dimuka',),'lajur.biaya_dimuka b JOIN lajur.biaya_dimuka p ON(p.perusahaan_id,p.id)=(b.perusahaan_id,b.asal_id)','b.pembalik_id','p.nomor','p.nomor','b.akar_id','Biaya Dibayar di Muka','/biaya-dibayar-di-muka/','balik',reference='p.referensi'),

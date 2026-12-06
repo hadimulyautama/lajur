@@ -113,7 +113,7 @@ class CommercialView:
             return STYLE+skeleton
         transport=''.join(hidden(k,values.get(k,'')) for k in ('csrf','company','permintaan','revisi','fingerprint'))+hidden('aksi','simpan')
         alert='<div class="quote-alert" role="alert" tabindex="-1" id="quote-error" data-quote-error-field="'+text(error_field)+'">'+text(error)+'</div><script>document.getElementById("quote-error").focus()</script>' if error else ''
-        controls='<div class="quote-fields">'+picker('pelanggan','Pelanggan','pelanggan',opts.get('pelanggan'),raw.get('pelanggan',''))
+        controls=self.source_info(values)+'<div class="quote-fields">'+picker('pelanggan','Pelanggan','pelanggan',opts.get('pelanggan'),raw.get('pelanggan',''))
         controls+=isian_tanggal.field('tanggal','Tanggal transaksi',raw.get('tanggal',''),prefix='quote',help_id='quote-date-help')
         controls+=field('jatuh_tempo','Jatuh tempo (opsional)',tanggal_tampil(raw.get('jatuh_tempo')) if raw.get('jatuh_tempo') else '', 'maxlength="10" pattern="[0-9]{2}-[0-9]{2}-[0-9]{4}" placeholder="DD-MM-YYYY" aria-describedby="quote-date-help"')
         controls+=field('termin','Termin (opsional)',raw.get('termin',''),'maxlength="80"')+field('referensi','Referensi (opsional)',raw.get('referensi',''),'maxlength="160"')
@@ -122,7 +122,6 @@ class CommercialView:
         controls+='<h2>Rincian produk</h2><p class="quote-note">Jumlah maksimal enam desimal; harga dan diskon maksimal dua desimal. Gunakan titik untuk desimal, tanpa pemisah ribuan.</p><div data-quote-rows>'+''.join(item_editor(row,i,opts) for i,row in enumerate(rows))+'</div><button type="button" class="secondary" data-quote-add>+ Tambah produk</button>'
         controls+=textarea('pesan','Pesan (opsional)',raw.get('pesan',''),2000)
         controls+=self.status_controls(revisi,values)
-        controls+=self.source_info(values)
         recovery=''
         if uncertain:
             recovery='<div class="quote-submitted" role="status"><h2>Periksa hasil penyimpanan</h2><p>Hasil belum pasti. Isian dan identitas permintaan dipertahankan. Periksa hasil sebelum mencoba lagi.</p><a href="'+self.base+'/status/'+text(values.get('permintaan',''))+'" target="_blank" rel="noopener">Periksa hasil (tab baru)</a></div>'
@@ -165,6 +164,9 @@ class CommercialView:
     def header(self, *, action=None):
         return STYLE+sales.header(self.group,action=action)
 
+    def listing_note(self):
+        return 'Penawaran adalah penawaran harga kepada pelanggan. Tidak ada perubahan stok, piutang, atau jurnal.'
+
     def listing(self, records, page, more, query='', status=''):
         from .list_paging import controls
         filters=('<form method="get" action="'+self.base+self.copy('" class="quote-fields" aria-label="Filter Penawaran">')
@@ -178,4 +180,4 @@ class CommercialView:
         if not rows:
             empty=self.copy('Tidak ada Penawaran yang sesuai dengan pencarian atau status ini.') if query or status else self.copy('Belum ada Penawaran. Pilih Tambah Penawaran untuk membuat penawaran pertama.')
             rows='<tr><td colspan="6">'+text(empty)+'</td></tr>'
-        return STYLE+'<div class="quote-ui"><section class="panel">'+filters+self.copy('<p class="quote-note">Penawaran adalah penawaran harga kepada pelanggan. Tidak ada perubahan stok, piutang, atau jurnal.</p><div class="quote-list">')+table(self.copy('Penawaran'),('Nomor','Pelanggan','Tanggal','Jatuh tempo','Status','Jumlah'),rows)+'</div>'+controls(self.base,page,more,dict(q=query,status=status),count=len(records))+'</section></div>'
+        return STYLE+'<div class="quote-ui"><section class="panel">'+filters+'<p class="quote-note">'+text(self.listing_note())+'</p><div class="quote-list">'+table(self.copy('Penawaran'),('Nomor','Pelanggan','Tanggal','Jatuh tempo','Status','Jumlah'),rows)+'</div>'+controls(self.base,page,more,dict(q=query,status=status),count=len(records))+'</section></div>'
