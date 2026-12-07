@@ -7,7 +7,7 @@ Status: **kandidat lokal; Beta masih69**, belum push/deploy70. Baseline aplikasi
 - Template PPN menyimpan `pajak_id`, mode termasuk/belum termasuk dan masukan/beban. Versi terbaru dipilih pada tanggal kejadian, baru diperiksa dukungannya; tidak fallback ke versi lama. Metode umum terutang/nol mengikuti mesin Biaya biasa. Referensi jadwal bukan verifikasi Faktur Pajak.
 - Legacy tanpa PPN dan snapshot/receipt sukses tetap utuh. Resolver mengunci master berurutan; katalog tidak tersedia menghasilkan receipt Pajak tertahan, tanpa jurnal/dokumen atau ordinal maju.
 - Source59 final `b79f82daf246f90f5a7c981d2947f3632b0c323781da0861f57e8526a487d9af`. Source awal `e6e83d36…` superseded karena benturan alias SQL yang ditemukan melalui Simpan nyata; transaksi gagal rollback. Revisi dipasang ulang terbatas pada fixture, diuji fresh58→59 dan rollback.
-- Snapshot aplikasiE:271berkas, SHA `9d053d2d66b5bb321886b92711c72ea5555adf1e71ddddbbfe6c1ac207ab882a`. Seluruh migrasi dan11berkas form/writer/preview/runner finansial identik dengan faseA yang diuji melalui browser. DeltaC/D meliputi presentasi semua daftar/riwayat, identitas baca dan perbaikan pembaca nomor.
+- Snapshot aplikasiF:271berkas, SHA `109b13651122d517bf614cdd9c5b07f06c950eeda89b141d27369a52abcb3740`. Seluruh migrasi dan11berkas form/writer/preview/runner finansial identik dengan faseA yang diuji melalui browser. DeltaC/D meliputi presentasi semua daftar/riwayat, identitas baca dan perbaikan pembaca nomor.
 
 ## Bukti yang sudah selesai
 
@@ -54,3 +54,13 @@ Pemeriksaan lokal berbasis perubahan memilih **129 file unit**, semuanya lulus. 
 Matriks sumber: [CAKUPAN-DAFTAR70.md](CAKUPAN-DAFTAR70.md). QA aktual membedakan24rute utama berisi data versus kosong, riwayat, laporan, dan runtime WebKit yang belum tersedia. Matriks tidak mengklaim semua keadaan transaksi telah ditulis ulang melalui browser; finance hasil native/browser mempunyai receipt terpisah. Tidak ada transaksi hosted70.
 
 Readback Railway terakhir: web69 `43dea1c5-229c-4764-95f9-df220415f4d2` dan DB `4e7b8d03-53ea-4de5-ac7d-112eeaf0e154` SUCCESS, staged kosong. DB source `060cc5d68cb029bc15ffa2805b3f652cf4b625fa`, rootconfig/DockerfilePG dan volume khusus cocok. Promosi70 belum diterapkan. ReviewerSRE baru `sre70_promotion_review` menegaskan freshbackup/restore, minimumrollbackreader59, namespacebaru0700 dan tidak memakai assertion tabel baru kosong dari69.
+
+## Delta akhir F dan gerbang promosi
+
+F berbeda dariE hanya satu properti CSS nama akun LabaRugi: memakai `var(--ink,#213d31)` agar nama tidak hilang pada tema gelap. Delapan belas regresi laporan lulus; source query/HTML/nominal tidak berubah. Bukti finansial, migrasi, operator, semua daftar dan StockE tetap exact untuk bagian tidak terdampak. Foto LR pengganti390/1366gelap lulus: kontras nama13,376:1, field/nominal/THscope tetap. Tidak mengulang transaksi.
+
+QA E membuktikan kolom kanan desktop Biaya/Berulang terjangkau melalui keyboard di wrapper terbatas, tanpa overflow halaman atau nominal terpotong. Foto Biaya diambil ulang setelah scroll benar-benar stabil; receipt lama dipertahankan. Akun kini termasuk inventaris:24rute utama, enam konteks Chromium;20key nyata, server10+10, kartu20unik/desktopNext dan aksi Ubah/BukuBesar sekali.
+
+Kandidat E lokal `6d778a29102562b9c8f398394ade7636576d18b2`, belum push. Pemeriksaan metadata hosted baca-saja PRE70A lulus pada DB69 source060cc5/schema0058,55marker142tabel/4sequence; tidak ada freeze/migrasi/penulisan. Ini inventaris awal, bukan pengganti checks_before/golden dan pemeriksaan footprint operator resmi.
+
+Bukti akhir QA: F390gelap `ebbeb50318` dan F1366gelap `cc34e0934b` lulus tiga pemeriksaan per konteks. Foto Biaya kanan stabil `aabf74e3f5`/`36a85cfc4f` menjaga geometri sebelum–sesudah gambar. Semua konteks/proxy/koneksi QA sudah ditutup,142tabel/4sequence tidak berubah pada sesi baca. Penutupan visual independen serta CI GitHub exact dicatat terpisah; tidak ada klaim WebKit atau hosted financialPOST.

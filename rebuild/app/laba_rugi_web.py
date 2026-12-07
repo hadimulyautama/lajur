@@ -24,7 +24,7 @@ STYLE="""<style>
 .lr-summary dt{font-size:13px;color:#53665b}.lr-summary dd{margin:8px 0 0;font-size:clamp(18px,2vw,24px);font-weight:750;letter-spacing:-.025em;overflow-wrap:anywhere;font-variant-numeric:tabular-nums}
 .lr-summary .lr-pending{color:#6b7b70;letter-spacing:3px}
 .lr-table{width:100%}.lr-table .lr-money{white-space:nowrap;text-align:right;font-variant-numeric:tabular-nums}
-.lr-table .lr-account{font-size:14px;font-weight:600;color:#213d31;overflow-wrap:anywhere;min-width:130px}
+.lr-table .lr-account{font-size:14px;font-weight:600;color:var(--ink,#213d31);overflow-wrap:anywhere;min-width:130px}
 .lr-code{display:block;font-size:12px;color:#607167;font-weight:400;margin-top:2px;overflow-wrap:anywhere}
 .lr-table tfoot th,.lr-table tfoot td{font-weight:750;border-top:2px solid #8ca393}
 .lr-table caption{text-align:left;font-size:13px;color:#53665b;padding-bottom:10px}
