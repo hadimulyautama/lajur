@@ -225,6 +225,18 @@ class CIPolicy(unittest.TestCase):
             self.assertNotIn(pattern,('*.py','test_*.py','test_biaya*.py'))
         self.assertEqual(selected['full_ci'],'NOT RUN')
 
+    def test_asset_successor_stays_scoped_and_retains_separate_native_gates(self):
+        for path in ('rebuild/app/aset_gate62.py','rebuild/app/aset_susut62_runner.py','rebuild/migrations/0063_otomasi_aset.sql','rebuild/tools/aset63_maintenance.py'):
+            with self.subTest(path=path):
+                selected=policy.plan([path],ROOT)
+                for name in ('test_aset_backend62.py','test_aset_calendar63.py','test_aset_susut62_runner.py','test_aset_reader72.py','test_rekonsiliasi_gate61.py'):
+                    self.assertIn('rebuild/tests/'+name,selected['tests'])
+                self.assertNotIn('rebuild/tests/test_konversi.py',selected['tests'])
+                self.assertNotIn('rebuild/tests/test_produk.py',selected['tests'])
+                self.assertEqual(selected['full_ci'],'NOT RUN')
+                self.assertTrue(selected['integration_review_needed'])
+                self.assertEqual(selected['excluded'],['PostgreSQL','Chromium','migration/restore','full suite'])
+
     def test_expense58_shared_nonce_guards_keep_native_coverage_pending(self):
         selected=policy.plan(['rebuild/migrations/0058_biaya_berulang.sql'],ROOT)
         self.assertTrue(selected['integration_review_needed'])

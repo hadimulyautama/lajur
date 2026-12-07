@@ -3,6 +3,7 @@
 Unwired until owner acceptance. SQL candidate is outside production migrations.
 Only human register metadata and actual arrival/readiness facts are writable.
 """
+from . import aset_adapter62 as release62
 from datetime import date
 from uuid import UUID
 import re
@@ -32,7 +33,7 @@ def parse(form,action):
     except (ValueError,TypeError):raise Invalid('Identitas register tidak sah.') from None
     data={k:values[k] for k in expected if k not in COMMON}
     if action in ('tambah','ubah_info'):
-        for key,limit,minimum in (('nomor',80,1),('nama',160,1),('kategori',80,0),('catatan',1000,0)):
+        for key,limit,minimum in (('nomor',80,0 if action=='tambah' else 1),('nama',160,1),('kategori',80,0),('catatan',1000,0)):
             data[key]=data[key].strip()
             if not minimum<=len(data[key])<=limit or any(ord(c)<32 or 127<=ord(c)<=159 for c in data[key]):
                 raise Invalid('Periksa '+key+' aset.')
@@ -44,7 +45,7 @@ def parse(form,action):
 
 
 def store(conn,ident,values,data,action):
-    return conn.execute('SELECT lajur.simpan_aset_register(%s,%s,%s,%s,%s)',
+    return conn.execute(release62.sql(conn,'SELECT lajur.simpan_aset_register(%s,%s,%s,%s,%s)'),
         (ident,int(values['revisi']),UUID(values['permintaan']),action,Jsonb(data))).fetchone()[0]
 
 
@@ -52,6 +53,10 @@ def known(conn,ident,actor,values,data,action):
     payload=dict(aset=str(ident),revisi=int(values['revisi']),aksi=action,data=data)
     row=conn.execute('SELECT aset_id,pengguna_id,payload FROM lajur.audit_aset_register WHERE permintaan_id=%s',
                      (UUID(values['permintaan']),)).fetchone()
+    if row and action=='tambah'and data.get('nomor')==''and release62.formal(conn):
+        stored=row[2].get('data')if type(row[2])is dict else None
+        number=stored.get('nomor')if type(stored)is dict else None
+        if type(number)is str and re.fullmatch(r'AST-[0-9]{4}-[0-9]{6,19}',number):payload['data']=data|{'nomor':number}
     if row and (str(row[0]),str(row[1]),row[2])!=(str(ident),str(actor),payload):
         raise Invalid('Request telah dipakai untuk isian lain. Jangan buat request baru.')
     return row[0] if row else None
@@ -73,7 +78,9 @@ def listing(conn,*,q='',status='semua',page=1,size=20):
     args=(q,status,status,status,status)
     total=conn.execute('SELECT count(*) FROM lajur.aset_register'+where,args).fetchone()[0]
     rows=conn.execute(SELECT+where+' ORDER BY lower(nama),id LIMIT %s OFFSET %s',(*args,size+1,(page-1)*size)).fetchall()
-    return dict(items=[dict(zip(NAMES,r)) for r in rows[:size]],more=len(rows)>size,total=total)
+    items=[dict(zip(NAMES,r))for r in rows[:size]]
+    _book_summaries(conn,items)
+    return dict(items=items,more=len(rows)>size,total=total)
 
 
 def history(conn,ident):
@@ -83,3 +90,66 @@ def history(conn,ident):
 def status(item):
     return ('Belum tiba' if not item['tanggal_tiba'] else 'Belum siap digunakan' if not item['tanggal_siap'] else 'Siap digunakan',
             'Tanpa Penyusutan' if item['mode']=='tanpa' else 'Belum Dimulai')
+
+
+def _journal_matches(alias,debit,credit,machine,leg,source):
+    """Static SQL fragments: public canonical source/number, not private audit."""
+    return f"""EXISTS(SELECT FROM lajur.jurnal j JOIN lajur.nomor_jurnal37 number
+ ON(number.perusahaan_id,number.jurnal_id)=(j.perusahaan_id,j.id)
+ WHERE(j.perusahaan_id,j.id,j.tanggal,j.permintaan_id,j.diposting_oleh,j.draf_id,j.revisi_draf)
+ =({alias}.perusahaan_id,{alias}.jurnal_id,{alias}.tanggal,{alias}.permintaan_id,{alias}.pengguna_id,{alias}.id,1)
+ AND(number.mesin,number.peristiwa_id,number.kaki)=('{machine}',{alias}.id,'{leg}')
+ AND number.asal_jurnal IS NOT DISTINCT FROM {source}
+ AND number.tahun=extract(year FROM j.tanggal)::integer AND number.urutan>0
+ AND number.nomor='LJ-'||number.mesin||'-'||number.tahun::text||'-'||lpad(number.urutan::text,greatest(6,length(number.urutan::text)),'0')
+ AND(SELECT count(*)FROM lajur.baris_jurnal z WHERE(z.perusahaan_id,z.jurnal_id)=(j.perusahaan_id,j.id))=2
+ AND EXISTS(SELECT FROM lajur.baris_jurnal z WHERE(z.perusahaan_id,z.jurnal_id,z.akun,z.debit,z.kredit)
+ =(j.perusahaan_id,j.id,{debit},{alias}.jumlah,0))
+ AND EXISTS(SELECT FROM lajur.baris_jurnal z WHERE(z.perusahaan_id,z.jurnal_id,z.akun,z.debit,z.kredit)
+ =(j.perusahaan_id,j.id,{credit},0,{alias}.jumlah)))"""
+
+
+_RECOGNITION_VALID=_journal_matches('e',"e.snapshot->>'debit'","e.snapshot->>'kredit'",'AT','catat','NULL::uuid')
+_ENTRY_VALID=_journal_matches('e',"e.snapshot->'binding'->'profil'->>'akun_beban'","e.snapshot->'binding'->'profil'->>'akun_akumulasi'",'SUSUT','catat','NULL::uuid')
+_MIRROR_VALID=_journal_matches('r',"r.snapshot->'entry'->'snapshot'->'binding'->'profil'->>'akun_akumulasi'","r.snapshot->'entry'->'snapshot'->'binding'->'profil'->>'akun_beban'",'SUSUT','balik','r.asal_id')
+BOOK_SUMMARY_SQL='''WITH acquisition AS(
+ SELECT h.perusahaan_id,h.aset_id,h.id FROM lajur.perolehan_nonstok_kandidat h
+ WHERE h.perusahaan_id=(SELECT perusahaan_id FROM lajur.konteks())AND h.aset_id=ANY(%s)),
+ recognition AS(
+ SELECT h.aset_id,count(*)AS n,sum(e.jumlah)AS amount,bool_and('''+_RECOGNITION_VALID+''')AS valid
+ FROM acquisition h JOIN lajur.event_nonstok_kandidat e
+ ON(e.perusahaan_id,e.perolehan_id,e.jenis)=(h.perusahaan_id,h.id,'akui')
+ WHERE NOT EXISTS(SELECT FROM lajur.event_nonstok_kandidat inv WHERE(inv.perusahaan_id,inv.asal_id)=(e.perusahaan_id,e.id))
+ GROUP BY h.aset_id),
+ depreciation AS(
+ SELECT e.aset_id,sum(e.jumlah)AS amount,bool_and('''+_ENTRY_VALID+''')AS valid
+ FROM lajur.entry_susut_kandidat e WHERE e.perusahaan_id=(SELECT perusahaan_id FROM lajur.konteks())AND e.aset_id=ANY(%s)
+ GROUP BY e.aset_id),
+ reversed AS(
+ SELECT r.aset_id,sum(r.jumlah)AS amount,
+ bool_and(r.snapshot->'entry'=to_jsonb(e)AND r.jumlah=e.jumlah AND r.tanggal=e.tanggal AND('''+_MIRROR_VALID+'''))AS valid
+ FROM lajur.koreksi_susut_kandidat r JOIN lajur.entry_susut_kandidat e
+ ON(e.perusahaan_id,e.aset_id,e.id)=(r.perusahaan_id,r.aset_id,r.asal_id)
+ WHERE r.perusahaan_id=(SELECT perusahaan_id FROM lajur.konteks())AND r.aset_id=ANY(%s)GROUP BY r.aset_id)
+ SELECT h.aset_id,h.id,coalesce(rec.n,0),rec.amount,coalesce(dep.amount,0)-coalesce(inv.amount,0),
+ coalesce(rec.valid,false)AND coalesce(dep.valid,true)AND coalesce(inv.valid,true)
+ FROM acquisition h LEFT JOIN recognition rec ON rec.aset_id=h.aset_id
+ LEFT JOIN depreciation dep ON dep.aset_id=h.aset_id LEFT JOIN reversed inv ON inv.aset_id=h.aset_id'''
+
+
+def _book_summaries(conn,items):
+    """One bounded request: only IDs already selected in the server page window."""
+    for item in items:
+        item.update(acquisition_id=None,capitalized=None,recognized_amount=None,
+                    depreciated_amount=None,book_value=None,book_verified=False)
+    if not items or not release62.formal(conn):return
+    ids=[item['id']for item in items];by_id={item['id']:item for item in items}
+    for ident,acquisition,count,recognized,depreciated,valid in conn.execute(BOOK_SUMMARY_SQL,(ids,ids,ids)):
+        recognized=int(recognized)if recognized is not None else None;depreciated=int(depreciated)
+        item=by_id[ident];clean=count==1 and valid is True and 0<=depreciated<=recognized
+        item.update(acquisition_id=acquisition,capitalized=False if count==0 else True if count==1 else None,
+                    recognized_amount=recognized if count==1 else None,
+                    depreciated_amount=depreciated if clean else None,
+                    book_value=recognized-depreciated if clean else None,book_verified=clean)
+    for item in items:
+        if item['acquisition_id']is None:item['capitalized']=False

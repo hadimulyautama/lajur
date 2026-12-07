@@ -240,6 +240,8 @@ def health():
             asset_present=assets.installed(connection)
             if asset_present and not assets.ready(connection):
                 raise ValueError('Instalasi Aset Tetap belum terverifikasi.')
+            if os.getenv('LAJUR_ASET_TETAP_ENABLED')=='1'and not assets.enabled():
+                raise ValueError('Aset Tetap memerlukan posting aktif.')
             if assets.enabled()and not assets.automatic_ready(connection):
                 raise ValueError('Aset Tetap memerlukan kontrak otomasi lengkap.')
             if os.getenv('LAJUR_ASET_SUSUT_RUNNER_ENABLED')=='1'and(not assets.writable()or not assets.automatic_ready(connection)):

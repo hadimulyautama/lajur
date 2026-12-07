@@ -1,5 +1,17 @@
 # CI penuh tertunda — Lajur
 
+## Paket72 — Kas & Bank, header dan Aset Tetap, belum tayang
+
+Checkpoint integrasi lokal `92300579fab6c66648122cbaafb98f3c065ac921` masih memiliki delta backend/UI yang belum dibekukan. **Full CI NOT RUN; belum push, CI terarah remote atau deploy paket72.** Beta tetap paket71 `eeb26af`/0060. Kas & Bank tidak dipromosikan sendiri.
+
+Kas & Bank mempunyai QA aplikasi nyata pada fixture,15kelompok penutupan independen dan backup/restore150tabel/4sequence. Core Aset0062 `0b518db1…140f767a0` mempunyai QA kas/perolehan, DP/alokasi/pelunasan, bank match/cancel dan race, tanpa penyusutan otomatis. Bukti tersebut tidak dinyatakan sebagai kelulusan otomasi atau pemulihan akhir172tabel.
+
+Otomasi0063 mengikuti keputusan pengguna tanggal20bulanberjalan dan agenda Pengaturan, dengan31tes kalender termasukdelta stop serta14transport murni. Readiness/boundary dan navigasi terarah telah diuji; kegagalan mock lama pada footprint successor ditutup tanpa menghapus assertion. Reader saldo formal tidak mendapat SELECT audit privat; validasi audit atomik tetap di writer dan observer QA.
+
+Prototipe0063 terpisah menyimpan temuan sebelum posting: owner fungsi administratif, benturan alias tanggal antrean, identitas yang bergantung DateStyle, serta health identity yang tertahan RLS. Bukti lama tidak ditulis ulang sebagai lulus. Source revisi terkini `ff89734cd36af0c3c6198e923aa8d46c9412b6ad3348bcb4779fd65a0210aee6` dipasang hanya pada fixture V5,172tabel/4sequence/60marker. Pin metadata independen dan readiness aktual55check TLS identity/A/B lulus; health INSERT/UPSERT rollback/direct-table-denial dan identitas dua DateStyle lulus. Seed metadata historis lima tabel/enam baris juga lulus tanpa dispatch/jurnal; bukti V3 lainnya tetap terlingkup pada delta yang tidak berubah.
+
+Gerbang terbuka: proof worker Sistem aktual dua periode setelah aktivasi, pembuat nonaktif, retry/race, nol, periode/stop/koreksi; UI aplikasi desktop/HP dan state gagal; pemulihan/operator final61→62→63 serta kompatibilitas rollback; freeze aplikasi final, targeted exact dan jalur Railway resmi. Tidak ada penulisan data Beta/produksi, Kledo atau integrasi. Catatan lama berikut adalah histori masing-masing pin dan utang suite penuh tetap disimpan.
+
 ## Biaya Dibayar di Muka 56 — 5 Desember 2026, kandidat
 
 Baseline Beta55 `01c70e47ff9f544d8775c5c07da7a2f00822fa5d`, schema0037. Kandidat transaksi/UI `898f765559d902cfdcd3edc26d01f78a416b6a69` dan delta teks arah pembalik, label mesin jurnal serta koordinasi shutdown dua worker. Exact head promosi dicatat di receipt rilis, bukan diasumsikan dari hasil lama.

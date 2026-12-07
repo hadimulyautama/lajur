@@ -1,4 +1,5 @@
 """Fail-closed candidate catalog/ACL guard, independent of shared purchasing gates."""
+from . import aset_adapter62 as release62
 import os
 
 EXPECTED='2a38bc9cacd9c177775d5297550633f7f38c258835fdfb0671294b689c4281e3'
@@ -13,16 +14,18 @@ CATALOG="""WITH rels AS(SELECT oid,relname FROM pg_class WHERE oid IN(to_regclas
  )::text,'UTF8')),'hex')"""
 
 
-def enabled():return os.environ.get('LAJUR_ASET_REGISTER_ENABLED')=='1'
+def _candidate_enabled():return os.environ.get('LAJUR_ASET_REGISTER_ENABLED')=='1'
 
 
-def writable():return enabled() and os.environ.get('LAJUR_ASET_REGISTER_WRITE_ENABLED')=='1'
+def _candidate_writable():return enabled() and os.environ.get('LAJUR_ASET_REGISTER_WRITE_ENABLED')=='1'
 
 
 def digest(conn):return conn.execute(CATALOG).fetchone()[0]
 
 
 def ready(conn):
+    formal=release62.readiness(conn)
+    if formal is not None:return formal
     from . import aset_request_gate
     if not aset_request_gate.ready(conn):return False
     objects=conn.execute("""SELECT count(*)=2 AND bool_and(c.relrowsecurity AND c.relforcerowsecurity
@@ -36,3 +39,9 @@ def ready(conn):
       FROM pg_proc p JOIN pg_roles r ON r.oid=p.proowner
       WHERE p.oid=to_regprocedure('lajur.simpan_aset_register(uuid,integer,uuid,text,jsonb)')""").fetchone()
     return function==(True,) and digest(conn)==EXPECTED
+
+
+def enabled():return release62.enabled(_candidate_enabled())
+
+
+def writable():return release62.writable(_candidate_writable())

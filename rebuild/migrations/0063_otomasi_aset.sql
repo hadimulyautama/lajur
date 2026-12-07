@@ -44,7 +44,10 @@ GRANT EXECUTE ON FUNCTION lajur.tanggal_susut63(date,integer)TO lajur_pilot_a,la
 
 CREATE FUNCTION lajur._identitas_susut63(t uuid,asset uuid,p_period date,p_kaki text)RETURNS uuid
 LANGUAGE sql IMMUTABLE SET search_path=pg_catalog AS $$
- SELECT md5('lajur/aset63/'||t::text||'/'||asset::text||'/'||p_period::text||'/'||p_kaki)::uuid
+ SELECT md5('lajur/aset63/'||t::text||'/'||asset::text||'/'||
+  lpad(extract(year FROM p_period)::integer::text,4,'0')||'-'||
+  lpad(extract(month FROM p_period)::integer::text,2,'0')||'-'||
+  lpad(extract(day FROM p_period)::integer::text,2,'0')||'/'||p_kaki)::uuid
 $$;
 REVOKE ALL ON FUNCTION lajur._identitas_susut63(uuid,uuid,date,text)FROM PUBLIC,lajur_pilot_a,lajur_pilot_b,lajur_pilot_identity,lajur_automation_executor;
 
@@ -87,6 +90,11 @@ DO $$DECLARE n text;BEGIN FOREACH n IN ARRAY ARRAY['jadwal_susut63','pelaksanaan
   EXECUTE format('CREATE TRIGGER riwayat_tetap BEFORE UPDATE OR DELETE OR TRUNCATE ON lajur.%I FOR EACH STATEMENT EXECUTE FUNCTION lajur.larang_ubah_buku()',n);
  END IF;
 END LOOP;END $$;
+-- Identity has no business tenant context. Only the narrowly scoped health RPC
+-- runs as this NOLOGIN owner with the real identity session_user; direct table
+-- DML remains denied. Staff reads continue to use the separate tenant policy.
+CREATE POLICY catat_kesehatan_identity63 ON lajur.kesehatan_aset63 TO lajur_pilot_owner
+ USING(session_user='lajur_pilot_identity')WITH CHECK(session_user='lajur_pilot_identity');
 
 
 CREATE FUNCTION lajur.registri_otomasi_aset63()RETURNS text
@@ -530,4 +538,3 @@ REVOKE ALL ON FUNCTION lajur.jalankan_susut_aset62(uuid,integer,integer,uuid),la
 GRANT EXECUTE ON FUNCTION lajur.jalankan_susut_aset62(uuid,integer,integer,uuid),lajur.aset_susut_jatuh_tempo62(integer,uuid[])TO lajur_automation_executor;
 GRANT EXECUTE ON FUNCTION lajur.status_susut_aset63(uuid)TO lajur_pilot_a,lajur_pilot_b;
 GRANT EXECUTE ON FUNCTION lajur.catat_kesehatan_aset62(uuid,text,text,text)TO lajur_pilot_identity;
-

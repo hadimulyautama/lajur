@@ -76,7 +76,7 @@ def render():
     correction=once(correction,"(periods->0->>'awal')::date>e.periode","(periods->0->>'awal')::date>e.tanggal")
     out.append(correction)
     out.append((ROOT/'qa/aset_tetap/formal63/automation63.sql').read_text())
-    return '\n\n'.join(out)+'\n'
+    return '\n\n'.join(out).rstrip()+'\n'
 
 if __name__=='__main__':
     p=argparse.ArgumentParser();p.add_argument('--output',required=True);a=p.parse_args()

@@ -1,4 +1,5 @@
 """Nonposting supplier quote workflow extending the sole asset acquisition."""
+from . import aset_adapter62 as release62
 from uuid import UUID
 from psycopg.types.json import Jsonb
 from .aset_nonstok import Invalid,parse_date
@@ -35,7 +36,7 @@ def parse(form,action):
     return v,payload,revision
 
 def store(c,ident,v,payload,revision,action):
-    return c.execute('SELECT lajur.simpan_penawaran_aset_kandidat(%s,%s,%s,%s,%s,%s)',(ident,UUID(v['event']),UUID(v['permintaan']),revision,action,Jsonb(payload))).fetchone()[0]
+    return c.execute(release62.sql(c,'SELECT lajur.simpan_penawaran_aset_kandidat(%s,%s,%s,%s,%s,%s)'),(ident,UUID(v['event']),UUID(v['permintaan']),revision,action,Jsonb(payload))).fetchone()[0]
 
 def get(c,ident):
     row=c.execute('''SELECT q.id,q.aset_id,q.pemasok_id,q.nomor,q.tanggal,q.berlaku_sampai,q.uraian,q.nilai,q.mata_uang,a.nama,k.nama,e.revisi,e.status,s.perolehan_id
