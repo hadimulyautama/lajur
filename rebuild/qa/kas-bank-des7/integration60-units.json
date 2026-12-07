@@ -1,0 +1,16 @@
+{
+  "status": "PASS",
+  "head": "46efdc9e255d0294159af82335d3411f9ac0fe2f",
+  "base": "32e66dcc827065e55c89e047dbc2a70cde3986d6",
+  "runtime_baseline": "eeb26afecb29498e1ed0118948e0d288a8a1d7ec",
+  "modules": [
+    "test_kas_bank",
+    "test_rekonsiliasi_bank",
+    "test_daftar_lain70"
+  ],
+  "tests": 35,
+  "failures": 0,
+  "errors": 0,
+  "scope": "targeted units only; no PostgreSQL/browser/fullCI/hosted",
+  "full_ci": false
+}
