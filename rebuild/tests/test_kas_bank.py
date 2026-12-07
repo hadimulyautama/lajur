@@ -42,6 +42,35 @@ class KasBankTests(unittest.TestCase):
         self.assertNotIn('button disabled',result)
         self.assertIn('method="post" action="/biaya/baru"', result)
 
+    def test_rekonsiliasi_unknown_is_not_inferred_from_posting(self):
+        html = kas_bank_web._ringkasan([('1110','Kas sintetis',True,125)],
+               [(uuid4(),date(2026,12,7),'Posted contoh','1110',125,0,1)])
+        self.assertIn('data-record-label="Rekonsiliasi">Belum diverifikasi', html)
+        self.assertIn('Status posting tidak membuktikan rekonsiliasi', html)
+        self.assertNotIn('>Reconciled<', html)
+        self.assertNotIn('>Unreconciled<', html)
+        self.assertNotIn('method="post"', html)
+
+    def test_account_links_use_existing_guarded_record_destinations(self):
+        with patch.dict(os.environ, {'LAJUR_BUKU_BESAR_ENABLED':'1'}):
+            html = kas_bank_web._ringkasan([('1110','<Kas>',False,125)], [])
+        self.assertIn('/buku-besar?akun=1110&amp;mode=expanded&amp;kosong=1', html)
+        self.assertIn('&lt;Kas&gt; (nonaktif)</a>', html)
+        self.assertIn('/akun/1110/ubah', html)
+        with patch.dict(os.environ, {'LAJUR_BUKU_BESAR_ENABLED':'0'}):
+            html = kas_bank_web._ringkasan([('1110','Kas',True,0)], [])
+        self.assertNotIn('href="/buku-besar?', html)
+        self.assertIn('/akun/1110/ubah', html)
+
+    def test_loading_pagers_exist_before_balance_queries_complete(self):
+        html = kas_bank_web._ringkasan()
+        self.assertIn('data-list-key="saldo_page"', html)
+        self.assertIn('data-list-key="page"', html)
+        self.assertEqual(html.count('name="per_page"'), 2)
+        self.assertNotIn('class="page-link"', html)
+        for amount in ('10','20','50','100'):
+            self.assertIn('value="'+amount+'"', html)
+
     def test_cara_bayar_links_never_submit_and_disabled_flag_hides_later(self):
         now = biaya_nav.choice('sekarang', True)
         later = biaya_nav.choice('nanti', True)

@@ -1,0 +1,104 @@
+{
+  "status": "LOCAL_CANDIDATE_NOT_RELEASED",
+  "baseline": "7635d1d2f5673ec767269c6361afdff87936382d",
+  "branch": "audit/kas-bank-parity-des7",
+  "live_readback": {
+    "web_deployment": "fc602eb6-693b-442c-8432-1310d5c3aaa4",
+    "status": "SUCCESS",
+    "sha": "7635d1d2f5673ec767269c6361afdff87936382d",
+    "source": "Railway list_deployments read-only; PR70 head readback"
+  },
+  "unit_tests": {
+    "status": "PASS",
+    "count": 59,
+    "files": [
+      "test_kas_bank.py",
+      "test_daftar_lain70.py",
+      "test_list_paging.py",
+      "test_shell_stream.py",
+      "test_buku_besar.py"
+    ]
+  },
+  "core_fixture": {
+    "status": "PASS_CORE_WITH_KNOWN_GAP",
+    "postgres": "PostgreSQL 18.6 (Homebrew) on aarch64-apple-darwin25.6.0, compiled by Apple clang version 21.0.0 (clang-2100.1.1.101), 64-bit",
+    "schema": "0001-0003 only",
+    "baseline": "7635d1d2f5673ec767269c6361afdff87936382d",
+    "checks": [
+      "account_creation_posts_no_journal",
+      "duplicate_code_rejected",
+      "same_code_is_tenant_scoped_no_retry_duplicate",
+      "opening_balanced_exactly_once_with_explicit_equity_date",
+      "transfer_has_two_legs_net_zero",
+      "other_tenant_journal_empty",
+      "cash_expense_draft_retry_no_duplicate",
+      "combined_balance_equals_opening_minus_expense_no_transfer_double_count",
+      "all_canonical_journals_balance",
+      "canonical_cash_balance_matches_oracle",
+      "cash_snapshot_queries_read_only",
+      "posted_rows_not_classified_as_matched",
+      "cash_rows_link_existing_metadata_and_ledger",
+      "outer_transaction_rolls_back_posting_and_audit",
+      "metadata_archive_preserves_all_journal_lines",
+      "used_inactive_account_remains_visible_with_balance",
+      "metadata_change_is_tenant_isolated",
+      "used_account_category_change_rejected",
+      "runtime_cannot_delete_used_account",
+      "runtime_cannot_rewrite_history",
+      "unbalanced_posting_rolls_back",
+      "no_partial_journal_on_error",
+      "locked_period_rejects_posting",
+      "revoked_admin_loses_rls_read_access",
+      "known_gap_reparenting_changes_current_cash_classification"
+    ],
+    "checks_count": 25,
+    "known_gap": "reparenting used cash account can remove it from current hierarchy classification",
+    "not_tested": [
+      "schema59 full integration",
+      "HTTP financial POST",
+      "actual reconciliation engine",
+      "full CI",
+      "Beta writes"
+    ]
+  },
+  "browser": {
+    "surface": "official Browser Chrome; synthetic static renderer",
+    "widths": [
+      360,
+      390,
+      1366
+    ],
+    "themes": [
+      "light",
+      "dark"
+    ],
+    "no_document_overflow": true,
+    "desktop_account_actions_separate_lines": true,
+    "keyboard_name_to_metadata": "PASS",
+    "mobile_links_min_height": 44,
+    "financial_forms": "NOT RUN",
+    "actual_route_navigation": "NOT RUN",
+    "viewport_reset": true
+  },
+  "mutations": {
+    "beta": false,
+    "kledo": false,
+    "hosted_schema": false,
+    "push": false,
+    "deploy": false,
+    "full_ci": false
+  },
+  "financial_source": {
+    "migrations_unchanged": true,
+    "kas_bank_sql_unchanged": true,
+    "ledger_readers_unchanged": true,
+    "principal_and_account_writers_unchanged": true
+  },
+  "gate": "New evidence/matching/cash-count foundations await Jimmy confirming Ahmad informed; existing UI work completed independently",
+  "pending": [
+    "Kledo account setting menu deeper and populated matching/unmatch states",
+    "full-schema59 successor PG18.7 QA",
+    "independent review",
+    "release slot after active combined package"
+  ]
+}

@@ -138,7 +138,7 @@ class SecondaryRecords(unittest.TestCase):
   moves=[(IDENT,DAY,'Satu jurnal','1110',10000,0,1),(IDENT,DAY,'Satu jurnal','1110',0,3000,2)]
   html=cash._ringkasan(balances,moves);parsed=Records(html)
   self.assertEqual(parsed.keys,['cash-account:1110','cash-movement:'+str(IDENT)+':1','cash-movement:'+str(IDENT)+':2'])
-  self.assertEqual(parsed.labels,['Kode','Rekening','Saldo buku']+['Tanggal','Jurnal','Kode akun','Masuk','Keluar']*2)
+  self.assertEqual(parsed.labels,['Kode','Rekening','Saldo buku']+['Tanggal','Jurnal','Kode akun','Masuk','Keluar','Rekonsiliasi']*2)
   self.assertEqual(parsed.links.count('/jurnal/'+str(IDENT)),2)
   self.assertIn('Rp123.456.789,00',html);self.assertIn('Rp100,00',html);self.assertIn('Rp30,00',html)
  def test_legacy_report_retains_eight_fields_and_real_document_action_once(self):
