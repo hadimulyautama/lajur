@@ -89,6 +89,18 @@ class ExpensePrintPresentationTests(unittest.TestCase):
         self.assertEqual(html.count('<p>Tanpa PPN</p>'),1)
         self.assertNotIn('<details',html)
 
+    def test_long_description_uses_full_width_with_item_context(self):
+        doc=fixture();doc['items'][0]['uraian']='Uraian panjang khusus'
+        html=render(doc,'Perusahaan',PRINTED)
+        main=html.split('<tr class="ep-item-main">',1)[1].split('</tr>',1)[0]
+        self.assertNotIn('Uraian panjang khusus',main)
+        details=html.split('<tr class="ep-item-details">',1)[1].split('</tr>',1)[0]
+        self.assertIn('colspan="5"',details)
+        self.assertIn('Uraian panjang khusus',details)
+        self.assertIn('Item 1 · Penerima satu',details)
+        self.assertIn('.ep-item-group{break-inside:avoid;page-break-inside:avoid}',STYLES)
+        self.assertIn('.ep-item-details{break-inside:auto!important}',STYLES)
+
     def test_nonzero_vat_without_snapshot_is_not_called_untaxed(self):
         doc=fixture();doc['items']=doc['items'][:1];doc['items'][0]['data_pajak']=None
         html=render(doc,'Perusahaan',PRINTED)
@@ -117,6 +129,8 @@ class ExpensePrintPresentationTests(unittest.TestCase):
             doc['items'].append(row)
         html=render(doc,'Perusahaan',PRINTED)
         self.assertEqual(html.count('<tr class="ep-item-main">'),40)
+        self.assertEqual(html.count('<tbody class="ep-item-group">'),40)
+        self.assertIn('<p class="ep-item-context">Item 40 · Penerima satu</p>',html)
         self.assertIn('akhir-40',html)
         self.assertIn('Rp25.000.000.000,00',html)
         single=fixture();single['items']=single['items'][:1]

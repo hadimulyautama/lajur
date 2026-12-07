@@ -35,7 +35,7 @@ main>.page-location,main>h1{display:none}
 .expense-print th{font-size:12px;color:var(--muted,#526457);text-align:left;background:var(--soft,#f1f5f1)}
 .expense-print .ep-no{width:5%}.expense-print .ep-info{width:23%}.expense-print .ep-money{width:24%;text-align:right}
 .expense-print .ep-amount{white-space:nowrap;font-variant-numeric:tabular-nums;font-size:13px;overflow-wrap:normal}
-.expense-print .ep-recipient{font-weight:700}.expense-print .ep-description{white-space:pre-wrap;margin:4px 0 0}
+.expense-print .ep-recipient{font-weight:700}.expense-print .ep-description{white-space:pre-wrap;margin:4px 0 10px;font-size:14px}.expense-print .ep-item-context{display:none}
 .expense-print .ep-item-details td{padding-top:0;background:var(--soft,#f8faf8);font-size:12px}
 .expense-print .ep-item-details dl{display:grid;grid-template-columns:1fr 1fr;gap:6px 18px;margin:3px 0 7px}
 .expense-print .ep-item-details dl>div{min-width:0}.expense-print .ep-item-details dt{font-weight:650;display:inline}
@@ -84,12 +84,12 @@ main>.page-location,main>h1{display:none}
  .expense-print-head{display:flex;break-inside:avoid}.expense-print h1{font-size:20pt}.expense-print h2{font-size:13pt;break-after:avoid}.expense-print h3{font-size:11pt}
  .expense-print-company{font-size:12pt}.expense-print-caption{font-size:8pt}.expense-print-number{font-size:13pt}
  .expense-print-meta{display:grid;grid-template-columns:1fr 1fr;break-inside:avoid}.expense-print-meta dt{font-size:8pt}
- .expense-print table{display:table;font-size:10pt;table-layout:fixed}.expense-print thead{display:table-header-group}.expense-print tbody{display:table-row-group}
+ .expense-print table{display:table;font-size:10pt;table-layout:fixed}.expense-print thead{display:table-header-group}.expense-print tbody{display:table-row-group}.expense-print .ep-item-group{break-inside:avoid;page-break-inside:avoid}
  .expense-print tr.ep-item-main,.expense-print tr.ep-item-details,.expense-print tr.ep-payment{display:table-row;border:0;padding:0;margin:0;border-radius:0;break-inside:avoid}
  .expense-print .ep-item-main td,.expense-print .ep-item-details td,.expense-print .ep-payment td{display:table-cell;padding:7px 5px;border-bottom:1px solid #cbd4cc;font-size:10pt}
  .expense-print .ep-item-main .ep-money,.expense-print .ep-pay-value{display:table-cell;text-align:right}
  .expense-print td:before{display:none!important}.expense-print .ep-amount,.expense-print .ep-item-main .ep-amount{font-size:9.5pt;white-space:nowrap}
- .expense-print .ep-item-details dl{display:grid;grid-template-columns:1fr 1fr}.expense-print .ep-item-details td{padding-top:0;font-size:8.5pt}
+ .expense-print .ep-item-details dl{display:grid;grid-template-columns:1fr 1fr}.expense-print .ep-item-details td{padding-top:0;font-size:8.5pt}.expense-print .ep-item-details{break-inside:auto!important}.expense-print .ep-description{font-size:10pt}.expense-print .ep-item-context{display:block;font-weight:700;font-size:9pt;margin:0 0 6px}
  .expense-print .ep-no{width:5%}.expense-print .ep-info{width:23%}.expense-print .ep-money{width:24%}
  .expense-print .ep-pay-day{width:16%}.expense-print .ep-pay-item{width:8%}.expense-print .ep-pay-account{width:16%}.expense-print .ep-pay-value{width:26%}.expense-print .ep-pay-journal{width:34%}
  .expense-print-summary{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));break-inside:avoid}
@@ -166,12 +166,13 @@ def _item(item,historical):
     if mode!='langsung':details.append(('Jatuh tempo',tanggal_tampil(item.get('jatuh_tempo'))))
     details.append(('Tag',', '.join(item.get('tag') or ()) or '—'))
     if item.get('akun_pajak'):details.append(('Akun PPN tersimpan',item['akun_pajak']))
-    return ('<tr class="ep-item-main"><td class="ep-no" data-label="Item">'+str(no)+'</td><td class="ep-info">'
-            +'<div class="ep-recipient">'+_text(item['nama_penerima'])+'</div><p class="ep-description">'+_text(item['uraian'])+'</p></td>'
+    return ('<tbody class="ep-item-group"><tr class="ep-item-main"><td class="ep-no" data-label="Item">'+str(no)+'</td><td class="ep-info">'
+            +'<div class="ep-recipient">'+_text(item['nama_penerima'])+'</div></td>'
             +'<td class="ep-money" data-label="Dasar">'+_money(item['dasar'])+'</td><td class="ep-money" data-label="PPN">'+_money(item['ppn'])+'</td>'
             +'<td class="ep-money" data-label="Total">'+_money(gross)+'</td></tr>'
-            +'<tr class="ep-item-details"><td colspan="5"><dl>'+''.join(_detail(k,v) for k,v in details)+'</dl>'
-            +'<p class="ep-row-state">'+escape(state)+'</p>'+_tax(item.get('data_pajak'),item['ppn'])+'</td></tr>')
+            +'<tr class="ep-item-details"><td colspan="5"><p class="ep-item-context">Item '+str(no)+' · '+_text(item['nama_penerima'])+'</p>'
+            +'<p class="ep-description"><strong>Uraian</strong><br>'+_text(item['uraian'])+'</p><dl>'+''.join(_detail(k,v) for k,v in details)+'</dl>'
+            +'<p class="ep-row-state">'+escape(state)+'</p>'+_tax(item.get('data_pajak'),item['ppn'])+'</td></tr></tbody>')
 
 
 def _payment(payment):
@@ -213,8 +214,8 @@ def render(doc,company,printed_at):
     if doc.get('origin'):meta+='<p>'+_text(doc['origin'])+'</p>'
     body=('<section aria-labelledby="expense-print-items"><h2 id="expense-print-items">Rincian biaya</h2><table aria-label="Seluruh item biaya">'
           +'<thead><tr><th class="ep-no" scope="col">No</th><th class="ep-info" scope="col">Rincian</th><th class="ep-money" scope="col">Dasar</th>'
-          +'<th class="ep-money" scope="col">PPN</th><th class="ep-money" scope="col">Total</th></tr></thead><tbody>'
-          +''.join(_item(i,historical) for i in items)+'</tbody></table></section>')
+          +'<th class="ep-money" scope="col">PPN</th><th class="ep-money" scope="col">Total</th></tr></thead>'
+          +''.join(_item(i,historical) for i in items)+'</table></section>')
     if historical:
         summary='<dl class="expense-print-summary">'+_detail('Total historis',rupiah(total))+'</dl>'
     else:
