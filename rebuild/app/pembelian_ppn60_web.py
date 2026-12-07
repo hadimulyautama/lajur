@@ -8,8 +8,8 @@ from .tampilan_tanggal import tanggal_tampil
 NOTICE = 'PPN dapat diatur pada setiap barang. Pilih apakah PPN dicatat sebagai Masukan atau menambah nilai persediaan.'
 DATE_LIMIT = 'Untuk pembelian ber-PPN pada tahap ini, tanggal barang diterima dan tanggal faktur harus sama. Jika berbeda, pertahankan tanggal sebenarnya; alur penerimaan dan tagihan terpisah belum tersedia.'
 STYLE = '''<style>
-.purchase-tax{margin:14px 0;padding:14px;border:1px solid #b8cbbd;border-radius:10px;min-width:0}.purchase-tax h3{font-size:15px;margin:0 0 8px}.purchase-tax-fields{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}.purchase-tax-fields>*{min-width:0}.purchase-tax-fields[hidden]{display:none}.purchase-tax-note{margin:10px 0 0;overflow-wrap:anywhere}.purchase-tax-summary{border-top:1px solid #b8cbbd;margin-top:14px;padding-top:14px}.purchase-tax-summary dl{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:6px 12px;margin:0}.purchase-tax-summary dd{margin:0;text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap}.purchase-tax-summary dt{overflow-wrap:anywhere}.purchase-tax-snapshot{display:block;margin-top:5px;white-space:normal;overflow-wrap:anywhere;font-size:13px}.purchase-tax-value{display:block;font-variant-numeric:tabular-nums;white-space:nowrap}
-@media(max-width:760px){.purchase-tax-fields{grid-template-columns:minmax(0,1fr)}.purchase-tax-summary dl{grid-template-columns:minmax(0,1fr)}.purchase-tax-summary dd{text-align:left;margin-bottom:8px}.purchase-tax-summary{font-size:14px}}
+.purchase-tax{margin:14px 0;padding:14px;border:1px solid #b8cbbd;border-radius:10px;min-width:0}.purchase-tax h3{font-size:15px;margin:0 0 8px}.purchase-tax-fields{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}.purchase-tax-fields>*{min-width:0}.purchase-tax-fields[hidden]{display:none}.purchase-tax-note{margin:10px 0 0;overflow-wrap:anywhere}.purchase-tax-summary{border-top:1px solid #b8cbbd;margin-top:14px;padding-top:14px}.purchase-tax-summary dl{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:6px 12px;margin:0}.purchase-tax-summary dd{margin:0;text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap}.purchase-tax-summary dt{overflow-wrap:anywhere}.purchase-tax-snapshot{display:block;margin-top:5px;white-space:normal;overflow-wrap:anywhere;font-size:13px}.purchase-tax-value{display:block;font-variant-numeric:tabular-nums;white-space:nowrap}.purchase-tax-comparison{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px;margin:14px 0}.purchase-tax-comparison section{min-width:0;padding:12px;border:1px solid #b8cbbd;border-radius:9px}.purchase-tax-comparison h3{font-size:14px;margin:0 0 8px}.purchase-tax-comparison p{margin:5px 0}.purchase-tax-comparison strong{display:block;white-space:nowrap;font-variant-numeric:tabular-nums}.purchase-tax-comparison .delta{font-weight:650}
+@media(max-width:760px){.purchase-tax-comparison{grid-template-columns:minmax(0,1fr)}.purchase-tax-fields{grid-template-columns:minmax(0,1fr)}.purchase-tax-summary dl{grid-template-columns:minmax(0,1fr)}.purchase-tax-summary dd{text-align:left;margin-bottom:8px}.purchase-tax-summary{font-size:14px}}
 </style>'''
 
 
@@ -47,6 +47,19 @@ def summary(snapshot):
     return '<div class="purchase-tax-summary"><h3>Ringkasan PPN</h3><dl>'+''.join('<dt>'+label+'</dt><dd>'+domain.money(amounts[key])+'</dd>' for key,label in names)+'</dl></div>'
 
 
+
+def correction_summary(before,after):
+    """A treatment change may keep AP fixed while moving inventory/VAT amounts."""
+    if not(has_tax(before) or has_tax(after)):return ''
+    old,new=totals(before),totals(after)
+    cards=[]
+    for key,label in (('persediaan','Nilai persediaan'),('masukan','PPN Masukan'),('utang','Utang pemasok')):
+        delta=new[key]-old[key]
+        change=('+' if delta>0 else '')+domain.money(delta)+(' (tidak berubah)' if delta==0 else '')
+        cards.append('<section data-correction-metric="'+key+'"><h3>'+label+'</h3><p>Sumber<strong>'+domain.money(old[key])+'</strong></p><p>Pengganti<strong>'+domain.money(new[key])+'</strong></p><p class="delta">Selisih '+change+'</p></section>')
+    return '<div class="purchase-tax-comparison" data-purchase-correction aria-label="Perbandingan sumber dan pengganti">'+''.join(cards)+'</div>'
+
+
 def tax_text(item):
     tax=item.get('data_pajak')
     if not tax:return 'Tanpa PPN'
@@ -70,6 +83,7 @@ JS_HELPERS=r'''
  function purchaseTaxTotals(s){const item=s.item||[];return{persediaan:item.reduce((n,i)=>n+BigInt(String(i.nilai)),0n),dasar:item.reduce((n,i)=>n+BigInt(String(i.nilai_dasar??i.nilai)),0n),ppn:item.reduce((n,i)=>n+BigInt(String(i.ppn??0)),0n),masukan:item.filter(i=>i.kredit_ppn==='masukan').reduce((n,i)=>n+BigInt(String(i.ppn??0)),0n),utang:BigInt(String(s.total))};}
  function purchaseHasTax(s){return s.kontrak_ppn===60||(s.item||[]).some(i=>i.data_pajak);}
  function appendPurchaseTaxSummary(target,s){if(!purchaseHasTax(s))return;const amounts=purchaseTaxTotals(s),box=node('div',undefined,{class:'purchase-tax-summary'}),dl=node('dl');box.append(node('h3','Ringkasan PPN'));for(const[key,label]of[['dasar','Nilai sebelum PPN'],['ppn','PPN seluruh item'],['persediaan','Nilai persediaan'],['masukan','PPN Masukan'],['utang','Utang pemasok']])dl.append(node('dt',label),node('dd',money(amounts[key])));box.append(dl);target.append(box);}
+ function appendPurchaseCorrection(target,before,after){if(!purchaseHasTax(before)&&!purchaseHasTax(after))return false;const old=purchaseTaxTotals(before),next=purchaseTaxTotals(after),box=node('div',undefined,{class:'purchase-tax-comparison','data-purchase-correction':'1','aria-label':'Perbandingan sumber dan pengganti'});for(const[key,label]of[['persediaan','Nilai persediaan'],['masukan','PPN Masukan'],['utang','Utang pemasok']]){const delta=next[key]-old[key],card=node('section',undefined,{'data-correction-metric':key});card.append(node('h3',label));for(const[label,value]of[['Sumber',old[key]],['Pengganti',next[key]]]){const p=node('p',label);p.append(node('strong',money(value)));card.append(p);}card.append(node('p','Selisih '+(delta>0n?'+':'')+money(delta)+(delta===0n?' (tidak berubah)':''),{class:'delta'}));box.append(card);}target.append(box);return true;}
  function purchaseTaxDescription(i){if(!i.data_pajak)return'Tanpa PPN';return(i.mode_pajak==='termasuk'?'Nilai termasuk PPN':'Nilai belum termasuk PPN')+' · '+(i.kredit_ppn==='masukan'?'PPN Masukan':'PPN menambah nilai persediaan')+' · Neto '+money(i.nilai_dasar)+' · PPN '+money(i.ppn)+' · Tagihan '+money(i.bruto)+' · Nilai persediaan '+money(i.nilai);}
  function syncPurchaseTax(row,clear=false){const mode=row.querySelector('[data-tax-mode]'),fields=row.querySelector('[data-tax-fields]');if(!mode||!fields)return;const enabled=mode.value!=='tanpa_pajak';fields.hidden=!enabled;if(!enabled&&clear)for(const control of fields.querySelectorAll('select[name]'))control.value='';for(const control of fields.querySelectorAll('select[name]'))control.required=enabled;}
 '''

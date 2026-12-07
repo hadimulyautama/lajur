@@ -15,7 +15,7 @@ pid,warehouse,vendor,taxid,company,key=[str(uuid4())for _ in range(6)]
 values=dict(csrf='fixture',company=company,permintaan=key,asal='',fingerprint='',referensi='FP-SINTETIS',pemasok=vendor,gudang=warehouse,tanggal='07-12-2026',tanggal_faktur='07-12-2026',jatuh_tempo='',nomor_faktur='F-0001',akun_utang='2101',items=[dict(produk=pid,satuan='kg',jumlah='100',nilai='1000000',mode_pajak='tanpa_pajak',pajak_id='',kredit_ppn='')])
 options=dict(ppn_siap=True,barang=dict(items=[dict(value=pid,label='Bahan uji',base='kg',units=[dict(code='kg',label='kg')])]),gudang=dict(items=[dict(value=warehouse,label='Gudang Satu')]),pemasok=dict(items=[dict(value=vendor,label='Pemasok Uji')]),utang=dict(items=[dict(value='2101',label='2101 · Utang')]),pajak=dict(items=[dict(value=taxid,label='PPN Pembelian')]))
 with patch.object(ui.gate,'writable',return_value=True):html=ui.editor(uuid4(),values,options)
-html='<!doctype html><html lang="id"><meta name="viewport" content="width=device-width,initial-scale=1"><style>body{margin:0;padding:16px;font:16px/1.5 sans-serif}*{box-sizing:border-box}input,select{width:100%;min-height:44px;font:inherit}button,a{min-height:44px}label{display:block}small{display:block}</style><body>'+html+'</body></html>'
+html='<!doctype html><html lang="id"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><style>body{margin:0;padding:16px;font:16px/1.5 sans-serif}*{box-sizing:border-box}input,select{width:100%;min-height:44px;font:inherit}button,a{min-height:44px}label{display:block}small{display:block}</style><body>'+html+'</body></html>'
 posts=[];errors=[]
 def route(r):
     url=urlsplit(r.request.url)

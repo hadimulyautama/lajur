@@ -1,9 +1,13 @@
 """Purchase VAT display oracles and scoped form boundary; no database or posting."""
-import sys, unittest
+import sys, unittest, copy, re
 from pathlib import Path
 from uuid import uuid4
 from html.parser import HTMLParser
 from unittest.mock import patch
+from contextlib import nullcontext
+from types import SimpleNamespace
+import psycopg
+from starlette.datastructures import FormData
 from urllib.parse import urlencode
 from starlette.requests import Request
 from fastapi import HTTPException
@@ -17,6 +21,14 @@ def snapshot():
         dict(produk='A',sku='A',nama='Bahan',jumlah='100',jumlah_dasar='100',satuan='kg',dasar='kg',nilai=100000000,nilai_input=100000000,nilai_dasar=100000000,ppn=11000000,bruto=111000000,mode_pajak='belum_termasuk',kredit_ppn='masukan',akun_pajak='1140',data_pajak=dict(tarif='11',mulai='2026-01-01',referensi_bukti='FP-A'),saldo=dict(jumlah='0',nilai=0),sesudah_jumlah='100',sesudah_nilai=100000000),
         dict(produk='B',sku='B',nama='Kemasan',jumlah='10',jumlah_dasar='10',satuan='pack',dasar='pack',nilai=22200000,nilai_input=22200000,nilai_dasar=20000000,ppn=2200000,bruto=22200000,mode_pajak='termasuk',kredit_ppn='persediaan',akun_pajak=None,data_pajak=dict(tarif='11',mulai='2026-01-01',referensi_bukti='FP-B'),saldo=dict(jumlah='0',nilai=0),sesudah_jumlah='10',sesudah_nilai=22200000),
         dict(produk='C',sku='C',nama='Lain',jumlah='5',jumlah_dasar='5',satuan='unit',dasar='unit',nilai=5000000,saldo=dict(jumlah='0',nilai=0),sesudah_jumlah='5',sesudah_nilai=5000000)])
+
+
+def correction_case():
+    before=snapshot();before['item']=before['item'][:1];before['total']=111000000
+    before['item'][0]['saldo']=dict(jumlah='100',nilai=100000000)
+    after=copy.deepcopy(before)
+    item=after['item'][0];item.update(nilai=111000000,kredit_ppn='persediaan',akun_pajak=None,sesudah_nilai=111000000)
+    return dict(inverse=before,pengganti=after)
 
 
 class Controls(HTMLParser):
@@ -93,6 +105,35 @@ class Presentation(unittest.TestCase):
         with patch.object(ui.gate,'writable',return_value=True):html=ui.editor(uuid4(),v,uncertain=True)
         recovery=html.split('</fieldset>',2)[-1]
         for k in ('mode_pajak','pajak_id','kredit_ppn'):self.assertIn('name="'+k+'" value="'+row[k]+'"',recovery)
+
+
+class CorrectionAndConflict(unittest.TestCase):
+    def test_same_payable_treatment_change_shows_all_three_deltas(self):
+        root=correction_case();html=ui.impact(root,'ubah')
+        expected={
+            'persediaan':('Sumber<strong>Rp 1.000.000','Pengganti<strong>Rp 1.110.000','Selisih +Rp 110.000'),
+            'masukan':('Sumber<strong>Rp 110.000','Pengganti<strong>Rp 0','Selisih −Rp 110.000'),
+            'utang':('Sumber<strong>Rp 1.110.000','Pengganti<strong>Rp 1.110.000','Selisih Rp 0 (tidak berubah)')}
+        for key,phrases in expected.items():
+            section=re.search('<section data-correction-metric="'+key+'">(.*?)</section>',html).group(1)
+            for phrase in phrases:self.assertIn(phrase,section)
+
+    def test_legacy_no_tax_correction_summary_is_unchanged(self):
+        root=correction_case()
+        for s in(root['inverse'],root['pengganti']):
+            s.pop('kontrak_ppn');s['item'][0].pop('data_pajak')
+        self.assertEqual(tax.correction_summary(root['inverse'],root['pengganti']),'')
+        self.assertIn('Utang sumber Rp 1.110.000 → pengganti Rp 1.110.000',ui.impact(root,'ubah'))
+
+    def test_nowait_conflict_is_a_definite_no_write_409(self):
+        code,message=ui.problem(psycopg.errors.LockNotAvailable('synthetic lock'))
+        self.assertEqual(code,409);self.assertEqual(message,'Master persediaan sedang diperbarui. Tidak ada perubahan disimpan; coba lagi.')
+        from test_pembelian_web import data_for
+        active=(uuid4(),uuid4(),'session')
+        with patch.object(ui,'authorize',return_value=active),patch.object(ui.gate,'writable',return_value=True),patch.object(ui.web,'_principal',side_effect=lambda*a,**k:nullcontext(object())),patch.object(ui,'available',return_value=True),patch.object(ui.domain,'store',side_effect=psycopg.errors.LockNotAvailable('synthetic lock')),patch.object(ui.domain,'options',return_value={}),patch.object(ui,'response_page',side_effect=lambda title,body,session,code:SimpleNamespace(body=body,code=code)):
+            result=ui.save(SimpleNamespace(),'baru',uuid4(),data_for('baru','simpan'))
+        self.assertEqual(result.code,409);self.assertIn('data-uncertain="0"',result.body)
+        self.assertNotIn('data-retry',result.body.split('</form>')[0]);self.assertIn(message,result.body)
 
 
 class FormBoundary(unittest.IsolatedAsyncioTestCase):

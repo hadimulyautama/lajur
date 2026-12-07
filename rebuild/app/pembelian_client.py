@@ -6,7 +6,7 @@ SCRIPT=script(JS_HELPERS+r'''
  function render(data){
   const root=data.snapshot,correcting=form.dataset.mode==='ubah',deleting=form.dataset.mode==='hapus',s=correcting?root.pengganti:root;
   impact.replaceChildren(node('h2',deleting?'Dampak penghapusan':correcting?'Dampak koreksi':'Dampak pembelian'));
-  if(correcting)impact.append(node('p','Utang sumber '+money(root.inverse.total)+' → pengganti '+money(s.total)+'. Selisih '+money(BigInt(String(s.total))-BigInt(String(root.inverse.total)))+'. Pembalik dan pengganti dicatat bersama.',{class:'impact-total'}));
+  if(correcting){if(!appendPurchaseCorrection(impact,root.inverse,s))impact.append(node('p','Utang sumber '+money(root.inverse.total)+' → pengganti '+money(s.total)+'. Selisih '+money(BigInt(String(s.total))-BigInt(String(root.inverse.total)))+'. Pembalik dan pengganti dicatat bersama.',{class:'impact-total'}));}
   else impact.append(node('p',(deleting?'Mengurangi':'Menambah')+' nilai persediaan '+money(purchaseTaxTotals(s).persediaan)+' dan utang '+money(s.total)+'. Kas/bank tidak berubah.',{class:'impact-total'}));
   const old=correcting?root.inverse.item:[];
   for(const i of s.item){const original=old.find(x=>x.produk===i.produk);const q=correcting&&original?original.saldo.jumlah:i.saldo.jumlah,v=correcting&&original?original.saldo.nilai:i.saldo.nilai;

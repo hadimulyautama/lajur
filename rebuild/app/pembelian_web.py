@@ -54,6 +54,7 @@ def authorize(request,values):
 
 def problem(exc):
     if isinstance(exc,domain.IsianTidakValid):return 422,str(exc)
+    if isinstance(exc,psycopg.errors.LockNotAvailable):return 409,'Master persediaan sedang diperbarui. Tidak ada perubahan disimpan; coba lagi.'
     if isinstance(exc,psycopg.errors.NoDataFound):return 404,'Data tidak tersedia di perusahaan ini atau hak telah berubah.'
     if isinstance(exc,(psycopg.errors.InvalidParameterValue,psycopg.errors.TooManyRows)):
         return (409 if isinstance(exc,psycopg.errors.TooManyRows) else 422),exc.diag.message_primary or 'Periksa isian pembelian.'
@@ -67,7 +68,7 @@ def impact(snap=None,mode='baru'):
     if not snap:return '<p>Lengkapi informasi dan item untuk menghitung dampak sebelum Simpan.</p>'
     correcting=mode=='ubah';deleting=mode=='hapus';s=snap['pengganti'] if correcting else snap
     body='<h2>'+('Dampak koreksi' if correcting else 'Dampak penghapusan' if deleting else 'Dampak pembelian')+'</h2>'
-    if correcting:body+='<p class="impact-total">Utang sumber '+domain.money(snap['inverse']['total'])+' → pengganti '+domain.money(s['total'])+'. Selisih '+domain.money(s['total']-snap['inverse']['total'])+'.</p>'
+    if correcting:body+=tax_ui.correction_summary(snap['inverse'],s) or '<p class="impact-total">Utang sumber '+domain.money(snap['inverse']['total'])+' → pengganti '+domain.money(s['total'])+'. Selisih '+domain.money(s['total']-snap['inverse']['total'])+'.</p>'
     else:body+='<p class="impact-total">'+('Mengurangi' if deleting else 'Menambah')+' nilai persediaan '+domain.money(sum(i['nilai'] for i in s['item']))+' dan utang '+domain.money(s['total'])+'. Kas/bank tidak berubah.</p>'
     old=snap['inverse']['item'] if correcting else []
     for i in s['item']:
