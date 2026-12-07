@@ -23,9 +23,9 @@ def load_adapter():
     db=ModuleType(name+'.db');db.system_password=Mock(side_effect=AssertionError('No credentials'));db.role_password=Mock(side_effect=AssertionError('No staff credentials'))
     config=ModuleType(name+'.konfigurasi');config.database=Mock(side_effect=AssertionError('No connection configuration'))
     prior=ModuleType(name+'.aset_startup62');prior.async_ready=AsyncMock(side_effect=AssertionError('Runner must use successor63 metadata'))
-    prior.REGISTRY='SELECT lajur.registri_aset_tetap62()';prior.MIGRATION_SHA='b'*64
+    prior.REGISTRY='SELECT lajur.registri_aset_tetap62()';prior.MIGRATION_SHA='b'*64;prior.FOOTPRINT='SELECT false'
     metadata=ModuleType(name+'.aset_startup63');metadata.async_ready=AsyncMock(return_value=True)
-    metadata.REGISTRY='SELECT lajur.registri_otomasi_aset63()';metadata.MIGRATION_SHA='a'*64;metadata.prior=prior
+    metadata.REGISTRY='SELECT lajur.registri_otomasi_aset63()';metadata.MIGRATION_SHA='a'*64;metadata.prior=prior;metadata.FOOTPRINT='SELECT true'
     replacements={name:package,'psycopg':postgres,db.__name__:db,config.__name__:config,prior.__name__:prior,metadata.__name__:metadata}
     with patch.dict(sys.modules,replacements):
         gate=module_at(name+'.aset_gate62',APP/'aset_gate62.py')
