@@ -12,6 +12,7 @@ from .penjualan_kontrak47 import BASE
 from .produk_web import text, table
 from .komersial_tampilan import money
 from . import penjualan_navigasi as sales
+from . import daftar_transaksi_mobile as mobile
 from .tampilan_tanggal import tanggal_tampil, waktu_tampil
 
 STYLE = sales.STYLE + '''<style>
@@ -116,7 +117,7 @@ def _state(record):
     if record.get('historical'):return 'Versi historis'
     state=record.get('status')
     if isinstance(state,str) and state:
-        return {'belum_dibayar':'Belum dibayar','sebagian':'Sebagian dibayar','lunas':'Lunas'}.get(state,state)
+        return {'belum_dibayar':'Belum dibayar','sebagian':'Sebagian dibayar','lunas':'Lunas','kredit_pelanggan':'Kredit pelanggan'}.get(state,state)
     remaining=_number(record.get('sisa_minor'))
     if remaining is None:return 'Status belum tersedia'
     return 'Piutang tersisa' if remaining>0 else 'Tanpa sisa piutang'
@@ -128,21 +129,24 @@ def _list_number(record):
 
 
 def listing(records,paging_html='',filters_html=''):
-    """Filter and pagination HTML must be trusted fragments built by the router."""
-    rows='';cards=''
+    """One primary table for desktop/mobile; server order and filters stay intact."""
+    from . import daftar_transaksi_mobile as mobile
+    rows='';previous=None
     for record in records:
-        number=_list_number(record);day=tanggal_tampil(record.get('tanggal'))
-        customer=record.get('pelanggan_label') or 'Pelanggan belum tersedia'
-        state=sales.badge(_state(record))
-        rows+='<tr><td>'+number+'<small>'+text(day)+'</small></td><td>'+text(customer)+'</td><td>'+state+'</td><td>'+_minor(record.get('total_minor'))+'</td><td>'+_minor(record.get('sisa_minor'))+'</td><td>'+_minor(record.get('kredit_minor'))+'</td></tr>'
-        cards+='<article class="invoice47-card"><h3>'+number+'</h3>'+state+'<p>'+text(customer)+'<br>'+text(day)+'</p>'+sales.metadata([('Total tagihan',_minor(record.get('total_minor'))),('Sisa piutang',_minor(record.get('sisa_minor'))),('Kredit pelanggan',_minor(record.get('kredit_minor')))])+'</article>'
-    if not rows:
-        rows='<tr><td colspan="6">Belum ada Faktur Barang sesuai filter.</td></tr>'
-        cards='<p>Belum ada Faktur Barang sesuai filter.</p>'
-    return (STYLE+'<div class="invoice47-list sales-list"><section class="panel">'+filters_html
-            +'<p class="sales-note">Sisa piutang dan kredit pelanggan ditampilkan terpisah. Kredit tidak otomatis digunakan untuk melunasi item atau tagihan lain.</p>'
-            +'<div class="invoice47-list-table">'+table('Faktur Barang',('Nomor / tanggal','Pelanggan','Status','Total tagihan','Sisa piutang','Kredit pelanggan'),rows)+'</div>'
-            +'<div class="invoice47-list-cards" aria-label="Daftar Faktur Barang">'+cards+'</div>'+paging_html+'</section></div>')
+        number=_list_number(record);day=record.get('tanggal')
+        customer=record.get('pelanggan_label')or'Pelanggan belum tersedia'
+        state=_state(record)
+        cells=[number+'<small>'+text(tanggal_tampil(day))+'</small>',text(customer),sales.badge(state),_minor(record.get('total_minor')),_minor(record.get('sisa_minor')),_minor(record.get('kredit_minor'))]
+        key,label=mobile.month(day)
+        if key!=previous:rows+=mobile.heading(day,6)
+        previous=key
+        balance='Sisa piutang '+_minor(record.get('sisa_minor'))+' · Kredit pelanggan '+_minor(record.get('kredit_minor'))
+        rows+=mobile.row(cells,day=day,url=_document_url(record.get('id')),number=record.get('nomor')or'Nomor belum tersedia',party=customer,amount=_minor(record.get('total_minor')),status=state,status_kind='danger'if _deleted(record)else'success'if state=='Lunas'else'neutral',balance=balance)
+    if not records:rows='<tr><td colspan="6">Belum ada Faktur Barang sesuai filter.</td></tr>'
+    listing_table=table('Faktur Barang',('Nomor / tanggal','Pelanggan','Status','Total tagihan','Sisa piutang','Kredit pelanggan'),rows).replace('<table','<table data-transaction-list data-list-primary',1)
+    return(STYLE+mobile.STYLE+'<div class="invoice47-list sales-list"><section class="panel">'+filters_html
+           +'<p class="sales-note">Sisa piutang dan kredit pelanggan ditampilkan terpisah. Kredit tidak otomatis digunakan untuk melunasi item atau tagihan lain.</p>'
+           +'<div class="invoice47-list-table" data-transaction-container>'+listing_table+'</div>'+paging_html+'</section></div>'+mobile.SCRIPT)
 
 
 def _actions(record):
@@ -209,6 +213,7 @@ def _sources(record):
 
 def _history(record):
     events=record.get('history') or [];rows=''
+    columns=('Tanggal / waktu pencatatan','Transaksi','Nomor','Versi / keadaan','Tag','Referensi','Jumlah versi','Sumber','Aksi')
     for entry in events:
         if not isinstance(entry,dict):continue
         kind=entry.get('jenis',entry.get('type',''));label=_HISTORY_TYPES.get(kind,kind or 'Jenis belum tersedia')
@@ -238,22 +243,31 @@ def _history(record):
                 elif entry.get(key+'_blocked_reason'):actions+='<small>'+title+': '+text(entry[key+'_blocked_reason'])+'</small>'
         tag=entry.get('tag_label') or entry.get('tag') or '—'
         reference=entry.get('referensi') or '—'
-        rows+='<tr data-history-effective="'+('1' if effective is True else '0' if effective is False else 'unknown')+'" data-history-revision="'+text(entry.get('revisi',''))+'"><td>'+date_html+'</td><td>'+text(label)+'</td><td>'+number+'</td><td>'+version_html+'</td><td>'+text(tag)+'</td><td>'+text(reference)+'</td><td>'+amount+'</td><td>'+source+'</td><td><div class="invoice47-history-actions">'+actions+'</div></td></tr>'
-    body='<p>Belum ada riwayat penerimaan, alokasi DP, retur atau refund yang dimuat.</p>' if not rows else '<div class="invoice47-history">'+table('Riwayat seluruh waktu dan seluruh versi',('Tanggal / waktu pencatatan','Transaksi','Nomor','Versi / keadaan','Tag','Referensi','Jumlah versi','Sumber','Aksi'),rows)+'</div>'
+        cells=[date_html,text(label),number,version_html,text(tag),text(reference),amount,source,'<div class="invoice47-history-actions">'+actions+'</div>']
+        key='penyelesaian:'+str(entry['id']) if entry.get('id') else ''
+        rendered=mobile.record_row(cells,labels=columns,row_key=key) if key else '<tr data-record-row>'+mobile.record_cells(cells,labels=columns)+'</tr>'
+        rows+=rendered.replace('<tr ','<tr data-history-effective="'+('1' if effective is True else '0' if effective is False else 'unknown')+'" data-history-revision="'+text(entry.get('revisi',''))+'" ',1)
+    body='<p>Belum ada riwayat penerimaan, alokasi DP, retur atau refund yang dimuat.</p>' if not rows else '<div class="invoice47-history">'+table('Riwayat seluruh waktu dan seluruh versi',columns,rows).replace('<table','<table data-record-list data-list-primary',1)+'</div>'
     return '<section><h3>Riwayat pembayaran dan penyelesaian — seluruh waktu</h3><p class="invoice47-note">Halaman riwayat ini menampilkan versi aktif, diganti dan dihapus dari seluruh waktu; tidak dibatasi tanggal versi faktur yang sedang dibuka. Nilai antarversi tidak dijumlahkan sebagai kas masuk baru. Saldo utama mengikuti posisi tagihan yang dipilih.</p><p class="invoice47-note">Alokasi DP memakai uang yang sudah diterima sebelumnya; bukan penerimaan kas baru. Retur barang dan pengembalian uang dicatat sebagai peristiwa terpisah.</p>'+body+(record.get('history_paging_html') or '')+'</section>'
 
 
 def _audit(record):
-    journals=''
+    journals='';journal_columns=('Nomor jurnal','Peristiwa','Tanggal')
     for journal in record.get('journals') or []:
         if not isinstance(journal,dict):continue
-        journals+='<tr><td>'+_link(journal.get('nomor') or 'Nomor jurnal belum tersedia',journal.get('url'))+'</td><td>'+text(journal.get('kaki') or '—')+'</td><td>'+text(tanggal_tampil(journal.get('tanggal')))+'</td></tr>'
-    versions=''
+        cells=[_link(journal.get('nomor') or 'Nomor jurnal belum tersedia',journal.get('url')),text(journal.get('kaki') or '—'),text(tanggal_tampil(journal.get('tanggal')))]
+        key='jurnal:'+str(journal['id'])+':'+str(journal.get('kaki') or '') if journal.get('id') else ''
+        journals+=mobile.record_row(cells,labels=journal_columns,row_key=key) if key else '<tr data-record-row>'+mobile.record_cells(cells,labels=journal_columns)+'</tr>'
+    versions='';version_columns=('Versi','Tindakan','Tanggal','Pelaku / waktu')
     for version in record.get('versions') or []:
         if not isinstance(version,dict):continue
-        versions+='<tr><td>'+_link('Versi '+str(version.get('revisi','—')),version.get('url'),document_action=True)+'</td><td>'+text(version.get('aksi') or '—')+'</td><td>'+text(tanggal_tampil(version.get('tanggal')))+'</td><td>'+_actor(version.get('actor') or version.get('pengguna_id'))+'<small>'+text(_timestamp(version.get('waktu')))+'</small></td></tr>'
+        cells=[_link('Versi '+str(version.get('revisi','—')),version.get('url'),document_action=True),text(version.get('aksi') or '—'),text(tanggal_tampil(version.get('tanggal'))),_actor(version.get('actor') or version.get('pengguna_id'))+'<small>'+text(_timestamp(version.get('waktu')))+'</small>']
+        key='tagihan:'+str(record['id'])+':versi:'+str(version['revisi']) if record.get('id') and version.get('revisi') is not None else ''
+        versions+=mobile.record_row(cells,labels=version_columns,row_key=key) if key else '<tr data-record-row>'+mobile.record_cells(cells,labels=version_columns)+'</tr>'
     if not journals and not versions:return ''
-    return '<details class="sales-evidence invoice47-audit"><summary>Jurnal dan jejak perubahan</summary>'+(table('Jurnal terkait',('Nomor jurnal','Peristiwa','Tanggal'),journals) if journals else '<p>Rincian jurnal belum dimuat.</p>')+(table('Riwayat versi',('Versi','Tindakan','Tanggal','Pelaku / waktu'),versions) if versions else '<p>Riwayat versi belum dimuat.</p>')+(record.get('versions_paging_html') or '')+'</details>'
+    journal_table=table('Jurnal terkait',journal_columns,journals).replace('<table','<table data-record-list data-list-primary',1) if journals else '<p>Rincian jurnal belum dimuat.</p>'
+    version_table=table('Riwayat versi',version_columns,versions).replace('<table','<table data-record-list data-list-primary',1) if versions else '<p>Riwayat versi belum dimuat.</p>'
+    return '<details class="sales-evidence invoice47-audit"><summary>Jurnal dan jejak perubahan</summary>'+journal_table+(record.get('journals_paging_html') or '')+version_table+(record.get('versions_paging_html') or '')+'</details>'
 
 
 def detail(record):
@@ -278,4 +292,4 @@ def detail(record):
     body=title+balances+credit_note+sales.metadata(pairs)+settlement+_actions(record)+edit_note+_items(record)+_sources(record)+_history(record)
     if raw.get('pesan'):body+='<section><h3>Pesan</h3><p>'+text(raw['pesan'])+'</p></section>'
     body+=_audit(record)
-    return STYLE+'<div class="invoice47-detail sales-document"><section class="panel">'+body+'</section></div>'
+    return STYLE+mobile.STYLE+'<div class="invoice47-detail sales-document"><section class="panel">'+body+'</section></div>'+mobile.SCRIPT

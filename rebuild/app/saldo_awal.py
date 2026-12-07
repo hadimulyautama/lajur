@@ -184,6 +184,7 @@ def card(conn,cutoff,warehouse=None,product=None,page=1):
     from . import pembelian_gate
     purchases=pembelian_gate.installed(conn)
     if purchases:link="CASE WHEN modul_fisik='pembelian' THEN dokumen_id WHEN kelas_urutan=1 THEN akar_id ELSE dokumen_id END"
+    event_key="jsonb_build_array("+("modul_fisik" if purchases else "''::text")+",dokumen_id,produk_id,gudang_id,jenis,urutan_efektif,"+("kelas_urutan,ordinal_fisik" if physical else "0::smallint,0::bigint")+")::text"
     summary=conn.execute(history_sql('''SELECT e.gudang_id,g.kode,g.nama,e.produk_id,p.sku,p.nama,p.dasar,sum(e.perubahan_jumlah),sum(e.perubahan_nilai)
       FROM lajur.peristiwa_stok e JOIN lajur.gudang g ON(g.perusahaan_id,g.id)=(e.perusahaan_id,e.gudang_id)
       JOIN lajur.produk p ON(p.perusahaan_id,p.id)=(e.perusahaan_id,e.produk_id)
@@ -193,7 +194,7 @@ def card(conn,cutoff,warehouse=None,product=None,page=1):
     events=conn.execute(list_sql(f'''WITH e AS(SELECT *,sum(perubahan_jumlah) OVER(PARTITION BY gudang_id,produk_id ORDER BY {order} ROWS UNBOUNDED PRECEDING) saldo_jumlah,
       sum(perubahan_nilai) OVER(PARTITION BY gudang_id,produk_id ORDER BY {order} ROWS UNBOUNDED PRECEDING) saldo_nilai
       FROM lajur.peristiwa_stok WHERE tanggal<=%s AND(%s::uuid IS NULL OR gudang_id=%s) AND(%s::uuid IS NULL OR produk_id=%s))
-      SELECT tanggal,nomor,versi,jenis,{link},jurnal_id,perubahan_jumlah,perubahan_nilai,saldo_jumlah,saldo_nilai,snapshot,gudang_snapshot
+      SELECT tanggal,nomor,versi,jenis,{link},jurnal_id,perubahan_jumlah,perubahan_nilai,saldo_jumlah,saldo_nilai,snapshot,gudang_snapshot,{event_key} AS event_key
       FROM e ORDER BY {listing} LIMIT 51 OFFSET %s'''),
       (cutoff,warehouse,warehouse,product,product,list_offset(page))).fetchall()
     mismatch=conn.execute('''WITH s AS(SELECT jurnal_id,akun_persediaan akun,sum(perubahan_nilai) nilai FROM lajur.peristiwa_stok WHERE tanggal<=%s AND jenis IN('awal','balik','ganti') GROUP BY jurnal_id,akun_persediaan),

@@ -55,18 +55,27 @@ def initial(active,request):
 
 @router.get(BASE)
 def listing(request:Request,page:int=1):
+    from . import daftar_transaksi_mobile as mobile
     active=session_for(request)
     if not 1<=page<=100000:raise HTTPException(422,'Halaman tidak valid.')
     columns=('Nomor / tanggal','Pelanggan / jatuh tempo','Gudang','Nilai / status')
-    scaffold='<div class="inventory stock-report"><section class="panel">'+table('Faktur Barang',columns,'')+'</section></div>'
+    scaffold=mobile.STYLE+'<div class="inventory stock-report"><section class="panel">'+table('Faktur Barang',columns,'')+'</section></div>'
     fixed=view.header(action=(BASE+'/baru','Tambah Faktur Barang'))
     def load():
         with web._principal(active,read_snapshot=True) as conn:
             if not available(conn):return waiting()
             records=conn.execute(list_sql("""SELECT id,nomor,tanggal,jatuh_tempo,snapshot->'pelanggan'->>'nama',snapshot->'gudang'->>'nama',total FROM lajur.faktur_barang_stok ORDER BY tanggal DESC,ordinal DESC LIMIT 51 OFFSET %s"""),(list_offset(page),)).fetchall()
-        rows=''.join('<tr><td><a href="'+BASE+'/'+str(i)+'">'+text(n)+'</a><small>'+text(tanggal_tampil(d))+'</small></td><td>'+text(c)+'<small>'+text(tanggal_tampil(due))+'</small></td><td>'+text(w)+'</td><td class="money">'+domain.money(v)+'<small>Belum dibayar · sisa '+domain.money(v)+'</small></td></tr>' for i,n,d,due,c,w,v in records[:list_size()])
+        rows='';previous=None
+        for i,n,d,due,c,w,v in records[:list_size()]:
+            cells=['<a href="'+BASE+'/'+str(i)+'">'+text(n)+'</a><small>'+text(tanggal_tampil(d))+'</small>',text(c)+'<small>'+text(tanggal_tampil(due))+'</small>',text(w),(domain.money(v)+'<small>Belum dibayar · sisa '+domain.money(v)+'</small>',{'class':'money'})]
+            key,label=mobile.month(d)
+            if key!=previous:rows+=mobile.heading(d,4)
+            previous=key
+            rows+=mobile.row(cells,day=d,url=BASE+'/'+str(i),number=n,party=c,amount=domain.money(v),status='Belum dibayar',status_kind='warning',marker=w,balance='Sisa piutang '+domain.money(v))
+
         if not rows:rows='<tr><td colspan="4">Belum ada Faktur Barang. Siapkan pelanggan, barang dan saldo gudang, lalu Tambah Faktur Barang.</td></tr>'
-        return '<div class="inventory stock-report goods-sale sales-list"><section class="panel"><p class="sales-capability">Faktur kredit · satu barang dari satu gudang · tanpa PPN.</p>'+table('Faktur Barang',columns,rows)+navigate(BASE,page,len(records)>list_size(),{})+'</section></div>'
+        listing_table=table('Faktur Barang',columns,rows).replace('<table','<table data-transaction-list data-list-primary',1)
+        return mobile.STYLE+'<div class="inventory stock-report goods-sale sales-list"><section class="panel"><p class="sales-capability">Faktur kredit · satu barang dari satu gudang · tanpa PPN.</p>'+listing_table+navigate(BASE,page,len(records)>list_size(),{})+'</section></div>'+mobile.SCRIPT
     return web._stream_page('Faktur Penjualan Barang',active,request,load,scaffold,fixed=fixed)
 
 

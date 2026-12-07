@@ -12,6 +12,7 @@ from psycopg.types.json import Jsonb
 from starlette.datastructures import FormData
 
 from . import produk, web, persediaan,produk_persediaan
+from . import daftar_transaksi_mobile as mobile
 
 router = APIRouter()
 STATUS = (('aktif', 'Aktif'), ('arsip', 'Diarsipkan'), ('semua', 'Semua status'))
@@ -84,6 +85,11 @@ def table(caption, headers, rows):
             + '</tr></thead><tbody>'+rows+'</tbody></table></div>')
 
 
+def master_table(caption,headers,rows):
+    """Primary master list only; ordinary detail/item tables keep their markup."""
+    return mobile.STYLE+table(caption,headers,rows).replace('<table>','<table data-transaction-list data-list-primary>',1)+mobile.SCRIPT
+
+
 async def _browser_form(request: Request, max_fields):
     # The native forms post URL-encoded text; bound bytes before parsing, including chunked bodies.
     if request.headers.get('content-type','').split(';',1)[0].strip().lower() != 'application/x-www-form-urlencoded':
@@ -140,19 +146,20 @@ def listing(q,jenis,status,page,records=None):
     rows = ''
     for ident,sku,nama,kind,unit,sell,price,buy,cost,active in (records or [])[:list_size()]:
         def price_cell(enabled, amount):
-            if not enabled:
-                return '—'
+            if not enabled:return '—'
             return 'Belum diisi' if amount is None else 'Rp '+text(number(amount))
         badge = '<span class="flag">Aktif</span>' if active else '<span class="flag archived">Diarsipkan</span>'
-        rows += (f'<tr><td class="clip"><a href="/produk/{ident}">{text(nama)}</a><small>{text(sku)}</small></td>'
-                 f'<td>{text(produk.JENIS[kind])}</td><td>{text(unit)}</td>'
-                 f'<td class="number">{price_cell(sell,price)}</td><td class="number">{price_cell(buy,cost)}</td>'
-                 f'<td>{badge}</td></tr>')
+        cells=[(f'<a href="/produk/{ident}">{text(nama)}</a><small>{text(sku)}</small>',{'class':'clip'}),text(produk.JENIS[kind]),text(unit),(price_cell(sell,price),{'class':'number'}),(price_cell(buy,cost),{'class':'number'}),badge]
+        prices=[]
+        if sell:prices.append('Harga jual: '+('belum diisi' if price is None else 'Rp '+number(price)))
+        if buy:prices.append('Harga beli: '+('belum diisi' if cost is None else 'Rp '+number(cost)))
+        rows+=mobile.row(cells,day=None,url='/produk/'+str(ident),number=sku,party=nama,amount='',status='Aktif' if active else 'Diarsipkan',status_kind='success' if active else 'neutral',marker=produk.JENIS[kind]+' · '+str(unit),balance=' · '.join(prices))
     if records == []:
         msg = 'Belum ada produk aktif.' if not q and not jenis and status=='aktif' and page==1 else 'Tidak ada produk yang cocok dengan filter.'
         rows = f'<tr><td class="empty" colspan="6">{msg}</td></tr>'
+    elif records is None:rows='<tr><td colspan="6" role="status">Memuat produk…</td></tr>'
     return ('<div class="catalog"><section class="panel">'
-            + table('Daftar produk',('Produk / SKU','Jenis','Satuan dasar','Harga jual','Harga beli','Status'),rows)
+            + master_table('Daftar produk',('Produk / SKU','Jenis','Satuan dasar','Harga jual','Harga beli','Status'),rows)
             + navigate('/produk',page,bool(records and len(records)>list_size()),dict(q=q,jenis=jenis,status=status))
             + '</section></div>')
 
@@ -303,16 +310,15 @@ def unit_page(q,page,records=None):
     rows = ''
     for code,name,dimension,scale in (records or [])[:list_size()]:
         unit_type = 'Per produk' if scale is None else 'Baku'
-        rows += (f'<tr><td>{text(code)}</td><td class="clip">{text(name)}</td><td>{text(produk.DIMENSI[dimension])}</td>'
-                 f'<td>{unit_type}</td></tr>')
+        cells=[text(code),(text(name),{'class':'clip'}),text(produk.DIMENSI[dimension]),unit_type]
+        rows+=mobile.row(cells,day=None,url='',row_key='satuan:'+str(code),number=code,party=name,amount='',status=unit_type,marker=produk.DIMENSI[dimension])
     if records == []:
         msg='Tidak ada satuan yang cocok.' if q or page!=1 else 'Belum ada satuan.'
         rows=f'<tr><td colspan="4" class="empty">{msg}</td></tr>'
+    elif records is None:rows='<tr><td colspan="4" role="status">Memuat satuan…</td></tr>'
     return ('<div class="catalog"><section class="panel">'
-            +table('Daftar satuan',('Kode','Nama satuan','Kelompok','Konversi'),rows)
+            +master_table('Daftar satuan',('Kode','Nama satuan','Kelompok','Konversi'),rows)
             +navigate('/produk/satuan',page,bool(records and len(records)>list_size()),{'q':q})+'</section></div>')
-
-
 
 
 @router.get('/produk/satuan')

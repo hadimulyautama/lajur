@@ -376,5 +376,5 @@ def detail(request: Request, ident: UUID, versi: str='', history_page: int=1, ve
             for name,number,reader in (('history',history_page,lambda:read.history(conn,record,history_page)),('versions',versions_page,lambda:read.versions(conn,ident,versions_page)),('journals',journals_page,lambda:read.journals(conn,ident,journals_page))):
                 rows=reader();record[name]=rows[:paging.size()]
                 record[name+'_paging_html']=paging.controls(BASE+'/'+str(ident),number,len(rows)>paging.size(),count=len(rows),page_key=name+'_page',label={'history':'Riwayat per halaman','versions':'Versi per halaman','journals':'Jurnal per halaman'}[name])
-        return detail_view.detail(record)+record['journals_paging_html']
+        return detail_view.detail(record)
     return web._stream_page('Detail Faktur Barang',active,request,load,'<section class="panel" aria-busy="true"><h2>Faktur Barang</h2><p>Memuat rincian, saldo dan jejak perubahan…</p></section>',fixed=_header())

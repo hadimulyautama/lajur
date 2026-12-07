@@ -1,4 +1,5 @@
 """Authorized internal transfer and traced correction; server owns value, no GL writes."""
+from . import daftar_transaksi_mobile as mobile
 from .list_paging import size as list_size,offset as list_offset,sql as list_sql
 from uuid import UUID,uuid4
 from datetime import date
@@ -146,6 +147,25 @@ def preview_data(conn,ident,values,*,correction=False):
     return dict(snapshot=snap,fingerprint=fp,controls=controls,available_balance=balance_hint(snap,correction=correction))
 
 
+
+def _listing_table(records):
+    """Quantity is primary on a transfer; its cost value is not a selling price."""
+    rows=[];previous=None
+    for ident,number,day,snapshot,quantity,value,state in (records or [])[:list_size()]:
+        month=mobile.month(day)[0]
+        if month!=previous:rows.append(mobile.heading(day,5));previous=month
+        product=str(snapshot['produk']['sku'])+' · '+str(snapshot['produk']['nama'])
+        source=str(snapshot['gudang_asal']['kode'])+' · '+str(snapshot['gudang_asal']['nama'])
+        destination=str(snapshot['gudang_tujuan']['kode'])+' · '+str(snapshot['gudang_tujuan']['nama'])
+        route=source+' → '+destination;quantity_label=domain.text_number(quantity)+' '+str(snapshot['produk']['dasar'])
+        status={'dihapus':'Dihapus','dikoreksi':'Dikoreksi','tercatat':'Tercatat'}[state]
+        cells=['<a href="'+BASE+'/'+str(ident)+'">'+text(number)+'</a><small>'+tanggal_tampil(day)+'</small>',text(product),text(route),
+            (text(quantity_label)+'<small>'+domain.money(value)+' · '+mode_label(snapshot)+'</small>',{'class':'value'}),status]
+        rows.append(mobile.row(cells,day=day,url=BASE+'/'+str(ident),number=number,party=product,amount=quantity_label,status=status,
+            status_kind='danger'if state=='dihapus'else'info',marker=route,balance='Nilai biaya '+domain.money(value)+' · '+mode_label(snapshot)))
+    if not rows:rows.append('<tr data-list-decoration="state"><td colspan="5"'+(' role="status"'if records is None else'')+'>'+('Memuat transfer gudang…'if records is None else'Belum ada transfer untuk filter ini. Transfer memindahkan satu barang antargudang dalam perusahaan yang sama.')+'</td></tr>')
+    return mobile.STYLE+table('Transfer Gudang',('Dokumen / tanggal','Barang','Asal → Tujuan','Jumlah / nilai','Status'),''.join(rows)).replace('<table>','<table data-transaction-list data-list-primary>',1)+mobile.SCRIPT
+
 @router.get(BASE)
 def listing(request:Request,tanggal:str='',gudang:UUID|None=None,barang:UUID|None=None,status:str='tercatat',page:int=1):
     active=session_for(request)
@@ -161,7 +181,7 @@ def listing(request:Request,tanggal:str='',gudang:UUID|None=None,barang:UUID|Non
         fields+=select('barang','Barang',[('','Seluruh barang'),*((i['value'],i['label']) for i in options.get('barang',{}).get('items',[]))],str(barang) if barang else '')
         fields+=select('status','Status',[('tercatat','Tercatat'),('dikoreksi','Dikoreksi'),('dihapus','Dihapus'),('semua','Semua status')],status)
         return '<div class="inventory"><section class="panel"><form method="get" action="'+BASE+'"><fieldset style="border:0;padding:0;min-width:0"'+(' disabled' if loading else '')+'><div class="form-grid">'+fields+'</div><p><button>Tampilkan transfer</button></p></fieldset></form></section></div>'
-    scaffold=filters(loading=True)+'<div class="inventory transfer-report"><section class="panel">'+table('Transfer Gudang',('Dokumen / tanggal','Barang','Asal → Tujuan','Jumlah / nilai','Status'),'')+'</section></div>'
+    scaffold=filters(loading=True)+'<div class="inventory transfer-report"><section class="panel">'+_listing_table(None)+'</section></div>'
     fixed=header('transfer')+STYLE+'<div class="inventory transfer-actions"><a class="action" href="'+BASE+'/baru">Tambah transfer</a></div>'
     def load():
         with web._principal(active,read_snapshot=True) as conn:
@@ -175,11 +195,7 @@ def listing(request:Request,tanggal:str='',gudang:UUID|None=None,barang:UUID|Non
               AND(%s::uuid IS NULL OR %s IN(h.gudang_asal_id,h.gudang_tujuan_id)) AND(%s::uuid IS NULL OR h.produk_id=%s))
               SELECT id,nomor,tanggal,snapshot,jumlah_dasar,nilai,status FROM records WHERE(%s='semua' OR status=%s)
               ORDER BY tanggal DESC,ordinal DESC LIMIT 51 OFFSET %s"""),(cutoff,gudang,gudang,barang,barang,status,status,list_offset(page))).fetchall()
-        rows=''
-        for ident,number,day,s,qty,value,state in records[:list_size()]:
-            rows+='<tr><td><a href="'+BASE+'/'+str(ident)+'">'+text(number)+'</a><small>'+tanggal_tampil(day)+'</small></td><td>'+text(s['produk']['sku'])+' · '+text(s['produk']['nama'])+'</td><td>'+text(s['gudang_asal']['kode'])+' · '+text(s['gudang_asal']['nama'])+' → '+text(s['gudang_tujuan']['kode'])+' · '+text(s['gudang_tujuan']['nama'])+'</td><td class="value">'+text(domain.text_number(qty))+' '+text(s['produk']['dasar'])+'<small>'+domain.money(value)+' · '+mode_label(s)+'</small></td><td>'+{'dihapus':'Dihapus','dikoreksi':'Dikoreksi','tercatat':'Tercatat'}[state]+'</td></tr>'
-        if not rows:rows='<tr><td colspan="5">Belum ada transfer untuk filter ini. Transfer memindahkan satu barang antargudang dalam perusahaan yang sama.</td></tr>'
-        return filters(opts)+'<div class="inventory transfer-report"><section class="panel">'+table('Transfer Gudang',('Dokumen / tanggal','Barang','Asal → Tujuan','Jumlah / nilai','Status'),rows)+navigate(BASE,page,len(records)>list_size(),dict(tanggal=display,gudang=str(gudang) if gudang else '',barang=str(barang) if barang else '',status=status))+'</section></div>'
+        return filters(opts)+'<div class="inventory transfer-report"><section class="panel">'+_listing_table(records)+navigate(BASE,page,len(records)>list_size(),dict(tanggal=display,gudang=str(gudang) if gudang else '',barang=str(barang) if barang else '',status=status))+'</section></div>'
     return web._stream_page('Transfer Gudang',active,request,load,scaffold,fixed=fixed)
 
 

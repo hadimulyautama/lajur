@@ -220,7 +220,10 @@ class InvoiceDetail(unittest.TestCase):
         detail=view.detail(row);listing=view.listing([row])
         self.assertEqual(row,before)
         self.assertNotIn('<form',detail)
-        self.assertNotIn('<script',detail)
+        from app import daftar_transaksi_mobile as mobile
+        self.assertEqual(detail.count(mobile.SCRIPT),1)
+        self.assertNotIn('<script',detail.replace(mobile.SCRIPT,''))
+        self.assertNotIn('fetch(',mobile.SCRIPT)
         self.assertNotIn('<form',listing)
 
 

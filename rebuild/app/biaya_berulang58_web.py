@@ -12,6 +12,7 @@ from fastapi.responses import RedirectResponse,JSONResponse
 from starlette.concurrency import run_in_threadpool
 from . import web,biaya_terutang,dokumen_biaya_gate as expenses
 from . import biaya_berulang58_gate as gate,biaya_berulang58_form as form,biaya_berulang58_tampilan as view
+from . import biaya_berulang59_gate as tax_gate,biaya_berulang59_preview as tax_preview
 from . import biaya_berulang58_read as read,dokumen_biaya_draf_web as base,dokumen_biaya_preview as preview
 from .dokumen_biaya import DokumenTidakValid,MAX_ITEM
 from .dokumen_biaya_form import MAX_BODY
@@ -27,6 +28,16 @@ def active(request):
 
 def available(conn):
     if not gate.ready(conn):raise HTTPException(503,'Biaya Berulang belum siap. Tidak ada perubahan disimpan.')
+
+def tax_available(conn):
+    return tax_gate.configured() and tax_gate.ready(conn)
+
+def editor_choices(conn,values,q=''):
+    result=base._choices(conn,values,q)
+    if tax_available(conn) or any(row.get('mode_pajak','tanpa_pajak')!='tanpa_pajak'for row in values.get('items',[])):
+        result=dict(result,pajak_berulang=tax_preview.choices(conn,values))
+    return result
+
 
 def initial():
     return dict(mulai=biaya_terutang.hari_ini().isoformat(),interval_bulan='1',selesai='',tanpa_akhir='1',referensi='',terapkan_tertunda='',items=[dict(form.COMPAT,penerima='',uraian='',akun_beban='',jumlah='',tag=[],tempo_hari='0')])
@@ -57,17 +68,24 @@ def calculate(conn,values,*,state=None):
     ordinal=(state or{}).get('ordinal_berikutnya',1)
     upcoming=dates(raw,ordinal)
     if not upcoming:raise DokumenTidakValid('Tidak ada kejadian tersisa pada rentang tanggal ini.')
-    first=upcoming[0];items=[]
-    for n,item in enumerate(raw['item'],1):
-        try:due=(first+timedelta(days=item['tempo_hari'])).isoformat()
-        except(OverflowError,ValueError):raise DokumenTidakValid('Item '+str(n)+': tempo pembayaran melewati batas tanggal.')from None
-        items.append(dict({key:value for key,value in item.items()if key!='tempo_hari'},akun_kas='',jatuh_tempo=due,versi_pajak='',kredit_ppn=''))
+    first=upcoming[0]
+    if tax_preview.taxed(raw) and not tax_available(conn):
+        raise DokumenTidakValid('PPN Biaya Berulang belum tersedia. Pilihan pajak tetap dipertahankan; tidak ada perubahan disimpan.')
+    items,tax_labels=tax_preview.isian(conn,raw,first)
     result,labels=preview.hitung(conn,dict(tanggal=first.isoformat(),referensi=raw['referensi'],items=items))
+    labels.update(tax_labels)
     period=conn.execute('SELECT lajur.periode_jurnal_manual35(%s)',(first,)).fetchone()==(True,)
     scheduled='<p>Tiga tanggal berikutnya: '+', '.join(escape(tanggal_tampil(d))for d in upcoming)+'.</p>'
     if not period:scheduled+='<p role="status">Periode tanggal pertama belum terbuka. Jadwal dapat disimpan, tetapi Biaya akan tertahan sampai periode sah.</p>'
     if state and state.get('status')=='dijeda':scheduled+='<p>Jadwal sedang dijeda. Menyimpan perubahan tidak melanjutkannya.</p>'
-    summary=('<dl class="biaya-inline-totals"><div class="biaya-total"><dt>Biaya setiap kejadian</dt><dd>'+rupiah(result.total)+'</dd></div><div><dt>Dibayar sekarang</dt><dd>'+rupiah(0)+'</dd></div><div><dt>Utang setiap kejadian</dt><dd>'+rupiah(result.total)+'</dd></div></dl>'+scheduled+'<p>Simpan jadwal belum membentuk jurnal. Sistem membentuk satu Biaya per kejadian jatuh tempo.</p>')
+    title='Pratinjau kejadian '+tanggal_tampil(first) if tax_preview.taxed(raw) else'Biaya setiap kejadian'
+    vat_input=sum(item.ppn for item in result.items if item.snapshot_ppn and item.snapshot_ppn.dapat_dikreditkan)
+    vat_expense=sum(item.ppn for item in result.items)-vat_input
+    fields=[(title,result.total),('Dibayar sekarang',0),('Utang pada '+tanggal_tampil(first)if tax_preview.taxed(raw)else'Utang setiap kejadian',result.total)]
+    if tax_preview.taxed(raw):fields.extend((('PPN Masukan',vat_input),('PPN menjadi biaya',vat_expense)))
+    summary='<dl class="biaya-inline-totals">'+''.join('<div'+(' class="biaya-total"'if n==0 else'')+'><dt>'+escape(label)+'</dt><dd>'+rupiah(amount)+'</dd></div>'for n,(label,amount)in enumerate(fields))+'</dl>'+scheduled
+    if tax_preview.taxed(raw):summary+='<p>Versi pajak dihitung pada tanggal masing-masing kejadian; hasil yang sudah terbentuk tetap memakai snapshot. Hak pengkreditan dan bukti tiap transaksi diperiksa terpisah.</p>'
+    summary+='<p>Simpan jadwal belum membentuk jurnal. Sistem membentuk satu Biaya per kejadian jatuh tempo.</p>'
     return raw,summary+'<details><summary>Rincian biaya dan jurnal setiap kejadian</summary>'+preview.ringkasan(result,labels)+'</details>'
 
 async def body(request,*,preview=False):
@@ -142,8 +160,8 @@ def open_editor(request,root,*,new=False):
             if source is None and not new:return '<section class="panel" role="alert">Jadwal tidak tersedia di perusahaan aktif.</section>'
             if source and source['aksi']=='hapus':return view.detail_panel(read.state(conn,root))
             val=read.values_from(source)if source else values
-            choices=base._choices(conn,val,'')
-        return form.render_editor(request,session,root,key,source['versi']if source else 0,val,choices,number=source['nomor']if source else'',calendar_locked=bool(current and current.get('ordinal_berhasil',0)>0))
+            choices=editor_choices(conn,val,'');allow_tax=tax_available(conn)
+        return form.render_editor(request,session,root,key,source['versi']if source else 0,val,choices,number=source['nomor']if source else'',calendar_locked=bool(current and current.get('ordinal_berhasil',0)>0),allow_tax=allow_tax)
     return web._stream_page('Tambah Biaya Berulang'if new else'Ubah Biaya Berulang',session,request,load,form.render_editor(request,session,root,key,0,values))
 
 @router.get(BASE+'/{root}/ubah')
@@ -208,21 +226,30 @@ def save_form(request,root,values,context):
             raw=form.normalize(values)
             with web._principal(session)as conn:
                 available(conn);guard_recurring(conn,company,key)
+                if tax_preview.taxed(raw):
+                    # A known receipt always reaches the canonical validator first;
+                    # mutable catalogue/date checks apply only to a NEW request.
+                    known=conn.execute('SELECT EXISTS(SELECT FROM lajur.jadwal_biaya_berulang58 WHERE perusahaan_id=%s AND permintaan_id=%s)',(company,key)).fetchone()
+                    if known not in ((True,),(False,)):raise RequestFamilyUnavailable('Bukti kunci jadwal belum dapat dipastikan.')
+                    if known==(False,):
+                        current=read.state(conn,root)if revision else None
+                        validated,_=calculate(conn,values,state=current)
+                        if validated!=raw:raise DokumenTidakValid('Isian jadwal tidak konsisten.')
                 conn.execute('SELECT lajur.simpan_biaya_berulang58(%s,%s,%s,%s,%s)',(root,revision,key,'ubah'if revision else'buat',Jsonb(raw))).fetchone()
             return RedirectResponse(BASE+'/'+str(root),status_code=303)
     except RequestFamilyConflict as error:note=str(error)+' Tidak ada perubahan disimpan.';code=409
     except RequestFamilyUnavailable as error:note=str(error)+' Tidak ada perubahan disimpan.';code=503
     except(ValueError,DokumenTidakValid)as error:note=str(error);code=422
     except psycopg.Error as error:
-        if error.sqlstate in('22023','22007','22008','22P02','23514'):note='Jadwal belum disimpan. Periksa tanggal, penerima aktif, akun beban dan nilai setiap item.';code=422
+        if error.sqlstate in('22023','22007','22008','22P02','23514','P0059'):note='Jadwal belum disimpan. Periksa tanggal, penerima, akun, referensi dan pajak pada setiap item.';code=422
         elif error.sqlstate in('P0003','23505','40P01','40001','55P03'):note='Jadwal berubah, kunci sudah digunakan, atau sedang diproses. Tidak ada perubahan sebagian. Buka kembali jadwal untuk memeriksa versi terbaru.';code=409
         else:raise
     with web._principal(session,read_snapshot=True)as conn:
-        available(conn);choices=base._choices(conn,values,q);source=read.source(conn,root)
+        available(conn);choices=editor_choices(conn,values,q);allow_tax=tax_available(conn);source=read.source(conn,root)
         if source:number=source['nomor']
         current=read.state(conn,root)if source else None
     fresh(request,session,company)
-    response=web._page('Biaya Berulang',form.render_editor(request,session,root,key,revision,values,choices,error=note,preview=markup,q=q,focus=focus,number=number,calendar_locked=bool(current and current.get('ordinal_berhasil',0)>0)),session);response.status_code=code;return response
+    response=web._page('Biaya Berulang',form.render_editor(request,session,root,key,revision,values,choices,error=note,preview=markup,q=q,focus=focus,number=number,calendar_locked=bool(current and current.get('ordinal_berhasil',0)>0),allow_tax=allow_tax),session);response.status_code=code;return response
 
 @router.post(BASE+'/{root}/pratinjau')
 async def live_preview(request:Request,root:UUID):

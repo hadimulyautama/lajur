@@ -26,7 +26,7 @@ class KasBankTests(unittest.TestCase):
         self.assertNotIn('Catat biaya tunai', empty)
         self.assertNotIn('href="/biaya/baru"', empty)
         posted = kas_bank_web._ringkasan([('1110','Kas & Kantor',False,-25)],
-                   [(uuid4(),date(2026,1,1),'<uji>','1110',0,25)])
+                   [(uuid4(),date(2026,1,1),'<uji>','1110',0,25,1)])
         for text in ('&lt;uji&gt;', 'Kas &amp; Kantor (nonaktif)', '−Rp0,25'):
             self.assertIn(text,posted)
 

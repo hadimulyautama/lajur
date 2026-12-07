@@ -383,6 +383,7 @@ def _eligibility(conn,model):
 
 
 def _detail_html(model,record,versions,journals,version_paging,journal_paging):
+    from . import daftar_transaksi_mobile as mobile
     kind=model['kind'];root=record['id'];snap=record.get('snapshot')or{};raw=record.get('isian')or{};context=model['context'];readonly=record.get('historical')or record['aksi']in('hapus','balik')
     body='<section class="panel sales-document settlement47-detail"><h2>'+text(read.LABEL[kind])+' '+text(record.get('nomor')or'Nomor belum tersedia')+'</h2><p>'+text('Versi historis · hanya baca'if record.get('historical')else'Dihapus'if record['aksi']in('hapus','balik')else'Versi efektif')+'</p>'
     pairs=[('Tanggal',text(tanggal_tampil(record['tanggal']))),('Pelanggan',text((model.get('record')or{}).get('pelanggan_label')or'Belum tersedia')),('Referensi',text(raw.get('referensi')or'—')),('Pelaku',_actor(record.get('pengguna_label') or record.get('pengguna_id'))),('Dicatat',text(_timestamp(record.get('waktu'))))]
@@ -401,28 +402,33 @@ def _detail_html(model,record,versions,journals,version_paging,journal_paging):
     attrs=snap.get('atribusi')or snap.get('item')or[]
     if attrs:
         rows='';labels={}
+        columns=('Item sumber','Jumlah barang','Komponen penyelesaian (bukan DPP)','Komponen PPN sumber (bukan PPN baru)','Bruto')if kind=='refund'else('Item sumber','Jumlah barang','Neto','PPN','Bruto')
         for index,entry in enumerate((model.get('record')or{}).get('item')or[]):
             evidence=entry.get('snapshot')or{};master=entry.get('master')or evidence.get('master')or{}
             labels[str(entry.get('id'))]=entry.get('deskripsi')or master.get('nama')or'Item '+str(index+1)
         for index,item in enumerate(attrs):
             ident=item.get('item')or item.get('id')or item.get('pesanan_item_id')or item.get('retur_item_id')
             label=labels.get(str(ident))or item.get('label')or'Item sumber '+str(index+1)
-            rows+='<tr><td>'+text(label)+'</td><td>'+text(item.get('jumlah')or'—')+'</td><td>'+view._minor(item.get('neto_minor'))+'</td><td>'+view._minor(item.get('ppn_minor'))+'</td><td>'+view._minor(item.get('total_minor'))+'</td></tr>'
+            cells=[text(label),text(item.get('jumlah')or'—'),view._minor(item.get('neto_minor')),view._minor(item.get('ppn_minor')),view._minor(item.get('total_minor'))]
+            item_key=kind+':'+str(root)+':versi:'+str(record.get('revisi'))+':item:'+str(ident) if ident else ''
+            rows+=mobile.record_row(cells,labels=columns,row_key=item_key) if item_key else '<tr data-record-row>'+mobile.record_cells(cells,labels=columns)+'</tr>'
         columns=('Item sumber','Jumlah barang','Komponen penyelesaian (bukan DPP)','Komponen PPN sumber (bukan PPN baru)','Bruto')if kind=='refund'else('Item sumber','Jumlah barang','Neto','PPN','Bruto')
-        body+='<div class="action47-journal">'+table('Atribusi versi ini — item sumber tetap',columns,rows)+'</div>'
+        body+='<div class="action47-journal">'+table('Atribusi versi ini — item sumber tetap',columns,rows).replace('<table','<table data-record-list data-list-primary',1)+'</div>'
     if kind=='refund':body+='<p>Pengembalian uang tidak mengulang retur stok atau PPN. Komponen kas retur bukan DPP pajak baru; dokumen pajak mengikuti retur asal.</p>'
-    rows=''.join('<tr><td><a href="'+path(kind,root)+'?versi='+str(v['revisi'])+'">Versi '+str(v['revisi'])+'</a></td><td>'+text(v['aksi'])+'</td><td>'+text(tanggal_tampil(v['tanggal']))+'</td><td>'+_actor(v.get('pengguna_label') or v.get('pengguna_id'))+'<small>'+text(_timestamp(v['waktu']))+'</small></td></tr>'for v in versions)
-    body+='<h3>Riwayat seluruh waktu</h3><p>Versi aktif, diganti dan dihapus adalah jejak perubahan; nilainya tidak dijumlahkan sebagai penerimaan atau pembayaran baru.</p>'+table('Versi transaksi',('Versi','Tindakan','Tanggal','Pelaku / waktu'),rows)+version_paging
-    rows=''.join('<tr><td><a href="/jurnal/'+str(j['id'])+'">'+text(j.get('nomor')or'Nomor belum tersedia')+'</a></td><td>'+text(j['kaki'])+'</td><td>'+text(tanggal_tampil(j['tanggal']))+'</td></tr>'for j in journals)
-    body+=table('Jurnal kanonis versi yang dibuka',('Nomor','Peristiwa','Tanggal'),rows)+journal_paging+'</section>'
-    return view.STYLE+'''<style>
+    columns=('Versi','Tindakan','Tanggal','Pelaku / waktu')
+    rows=''.join(mobile.record_row(['<a href="'+path(kind,root)+'?versi='+str(v['revisi'])+'">Versi '+str(v['revisi'])+'</a>',text(v['aksi']),text(tanggal_tampil(v['tanggal'])),_actor(v.get('pengguna_label') or v.get('pengguna_id'))+'<small>'+text(_timestamp(v['waktu']))+'</small>'],labels=columns,row_key=kind+':'+str(root)+':versi:'+str(v['revisi'])) for v in versions)
+    body+='<h3>Riwayat seluruh waktu</h3><p>Versi aktif, diganti dan dihapus adalah jejak perubahan; nilainya tidak dijumlahkan sebagai penerimaan atau pembayaran baru.</p>'+table('Versi transaksi',columns,rows).replace('<table','<table data-record-list data-list-primary',1)+version_paging
+    columns=('Nomor','Peristiwa','Tanggal')
+    rows=''.join(mobile.record_row(['<a href="/jurnal/'+str(j['id'])+'">'+text(j.get('nomor')or'Nomor belum tersedia')+'</a>',text(j['kaki']),text(tanggal_tampil(j['tanggal']))],labels=columns,row_key='jurnal:'+str(j['id'])+':'+str(j['kaki']))for j in journals)
+    body+=table('Jurnal kanonis versi yang dibuka',columns,rows).replace('<table','<table data-record-list data-list-primary',1)+journal_paging+'</section>'
+    return mobile.STYLE+view.STYLE+'''<style>
 .settlement47-detail .settlement47-actions{display:flex;flex-wrap:wrap;align-items:center;gap:8px 16px;margin:12px 0}
 .settlement47-actions a{display:inline-flex;align-items:center;justify-content:center;min-height:44px;padding:0 12px;border:1px solid var(--line);border-radius:8px}
 .settlement47-actions p{flex-basis:100%;margin:4px 0;color:var(--muted)}
 .settlement47-detail small{display:block;margin-top:4px;line-height:1.5;color:var(--muted)}
 .settlement47-detail .invoice47-actor{display:inline-block;max-width:100%;overflow-wrap:anywhere}
 .settlement47-detail a:focus-visible{outline:3px solid var(--focus);outline-offset:3px}
-</style>'''+body
+</style>'''+body+mobile.SCRIPT
 
 
 @router.get(BASE+'/{slug:sales47kind}/{root}')

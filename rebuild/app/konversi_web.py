@@ -1,4 +1,5 @@
 """STANDARD conversion routes. Include this router BEFORE manufaktur_web.router."""
+from . import daftar_transaksi_mobile as mobile
 from .list_paging import size as list_size,offset as list_offset,sql as list_sql,controls as list_controls
 from uuid import UUID,uuid4
 import psycopg
@@ -65,13 +66,30 @@ def current_policy(conn):
     return dict(zip(('metode','tanggal'),row,strict=True)) if row else None
 
 
+
+def _listing_table(records):
+    """Formula and warehouse identify a conversion; amount retains output value."""
+    rows=[];previous=None
+    for ident,number,day,snapshot,state in (records or [])[:list_size()]:
+        month=mobile.month(day)[0]
+        if month!=previous:rows.append(mobile.heading(day,5));previous=month
+        product=str(snapshot['formula']['sku'])+' · '+str(snapshot['formula']['nama'])
+        version='Formula v'+str(snapshot['formula']['revisi'])
+        warehouse=str(snapshot['gudang']['kode'])+' · '+str(snapshot['gudang']['nama'])
+        cells=['<a href="'+BASE+'/'+str(ident)+'">'+text(number)+'</a><small>'+text(tanggal_tampil(day))+'</small>',
+            text(product)+'<small>'+text(version)+'</small>',text(warehouse)+'<small>'+text(snapshot['metode'])+'</small>',domain.money(snapshot['total_hasil']),text(state)]
+        rows.append(mobile.row(cells,day=day,url=BASE+'/'+str(ident),number=number,party=product,amount=domain.money(snapshot['total_hasil']),status=state,
+            status_kind='danger'if state=='Dihapus'else'info',marker=warehouse+' · '+str(snapshot['metode']),balance=version))
+    if not rows:rows.append('<tr data-list-decoration="state"><td colspan="5"'+(' role="status"'if records is None else'')+'>'+('Memuat riwayat konversi…'if records is None else'Belum ada konversi dengan status ini.')+'</td></tr>')
+    return mobile.STYLE+table('Riwayat Konversi Produk',('Nomor / tanggal','Hasil utama / formula','Gudang / metode','Nilai hasil','Status'),''.join(rows)).replace('<table>','<table data-transaction-list data-list-primary>',1)+mobile.SCRIPT
+
 @router.get(BASE)
 def listing(request:Request,page:int=1,status:str='tercatat'):
     active=session_for(request)
     allowed={'tercatat':'Tercatat','dikoreksi':'Dikoreksi','dihapus':'Dihapus','semua':'Semua'}
     if not 1<=page<=100000 or status not in allowed:raise HTTPException(422,'Filter/halaman tidak valid.')
     columns=('Nomor / tanggal','Hasil utama / formula','Gudang / metode','Nilai hasil','Status')
-    scaffold='<div class="inventory stock-report"><section class="panel">'+table('Riwayat Konversi Produk',columns,'')+'</section></div>'
+    scaffold='<div class="inventory stock-report"><section class="panel">'+_listing_table(None)+'</section></div>'
     filters='<form method="get" action="'+BASE+'"><label>Status<select name="status">'+''.join('<option value="'+k+'"'+(' selected' if status==k else '')+'>'+label+'</option>' for k,label in allowed.items())+'</select></label><button>Terapkan</button></form>'
     fixed=view.header()+'<div class="inventory conversion"><div class="actions"><a class="action" href="'+BASE+'/baru">Tambah Konversi</a></div><p class="limits">'+view.LIMITS+'</p>'+filters+'</div>'
     def load():
@@ -87,10 +105,8 @@ def listing(request:Request,page:int=1,status:str='tercatat'):
             else:
                 rows=[(*r,'Tercatat') for r in conn.execute(list_sql("SELECT id,nomor,tanggal,snapshot FROM lajur.konversi_produk WHERE %s IN('semua','tercatat') ORDER BY tanggal DESC,waktu DESC,id LIMIT 51 OFFSET %s"),(status,list_offset(page))).fetchall()]
             policy=current_policy(conn)
-        records=''.join('<tr><td><a href="'+BASE+'/'+str(i)+'">'+text(n)+'</a><small>'+text(tanggal_tampil(d))+'</small></td><td>'+text(s['formula']['sku'])+' · '+text(s['formula']['nama'])+'<small>Formula v'+text(s['formula']['revisi'])+'</small></td><td>'+text(s['gudang']['kode'])+' · '+text(s['gudang']['nama'])+'<small>'+text(s['metode'])+'</small></td><td>'+domain.money(s['total_hasil'])+'</td><td>'+text(state)+'</td></tr>' for i,n,d,s,state in rows[:list_size()])
-        if not records:records='<tr><td colspan="5">Belum ada konversi dengan status ini.</td></tr>'
         notice='' if policy else '<p class="notice">Metode biaya belum dipilih. <a href="'+SETTINGS+'">Periksa dan aktifkan di Pengaturan Metode Biaya</a> sebelum mencatat konversi.</p>'
-        return '<div class="inventory stock-report"><section class="panel">'+notice+table('Riwayat Konversi Produk',columns,records)+navigate(BASE,page,len(rows)>list_size(),dict(status=status))+'</section></div>'
+        return '<div class="inventory stock-report"><section class="panel">'+notice+_listing_table(rows)+navigate(BASE,page,len(rows)>list_size(),dict(status=status))+'</section></div>'
     return web._stream_page('Konversi Produk',active,request,load,scaffold,fixed=fixed)
 
 

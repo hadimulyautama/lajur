@@ -413,3 +413,7 @@ Baseline aktual #68 `c7a2e97b0558cb5929f29ac9bee7f1df8d5c81a8`, skema0056; check
 Keputusan terbaru: **satu daftar transaksi Biaya** dengan penanda dan filter **Sekali/Berulang**. Tab **Biaya Berulang** mengawasi jadwal, tidak memisahkan atau menggandakan transaksi hasil. Asal berulang memakai relasi bertipe per perusahaan/akar/versi/ordinal; tidak ditebak dari nomor atau referensi.
 
 Kontrak kandidat57/58, kontrol dan batas: [Biaya Berulang58](BIAYA-BERULANG58.md). Bukti implementasi terhadap peta kanonis: [matriks Biaya69](qa/biaya69/MATRIKS.md). Bayar Nanti tanpa PPN merupakan cakupan jadwal pertama; belum menyatakan parity lengkap atau sudah tayang. Satu pemilik integrasi, review UI/frontend/backend/PostgreSQL/akuntansi dan QA independen; tidak ada CI penuh atau mutasi data Beta pada checkpoint ini.
+
+### Kandidat paket70 — PPN per item Biaya Berulang dan daftar HP
+
+Baseline Beta69 `bfffc6795ec765c08cb9ef2599b6673df7c5820a`/schema0058 sudah aktif. Paket70 tetap satu rilis, tidak termasuk Neraca Saldo atau integrasi PadiFlow. PPN per item memakai master stabil dan versi efektif tanggal kejadian, dengan mesin Biaya kanonis; legacy serta snapshot lama tidak ditulis ulang. Semua daftar HP, termasuk riwayat dan rekaman laporan yang sesuai, dipetakan ke komponen satu kolom dengan identitas stabil, nativeaksi dan serverpaging; desktop dan angka tetap. Status implementasi, bukti, keterbatasan serta gerbang promosi ada di [checkpoint70](qa/biaya70/CHECKPOINT70.md). SourceC masih menunggu QA visual/read-only final; belum diklaim tayang.

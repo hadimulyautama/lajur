@@ -50,16 +50,25 @@ def result(selected,report=None):
     summary+='</dl>'
     if report is None:return summary+'<section class="panel lr-detail" aria-label="Kerangka rincian"><h2>Rincian pendapatan dan beban</h2><p class="lr-note">Rincian akun akan tampil di sini.</p></section>'
     if not report.has_activity:return summary+'<section class="panel"><p class="empty" role="status">Tidak ada mutasi pendapatan atau beban pada rentang ini.</p></section>'
-    body=summary
+    from . import daftar_transaksi_mobile as mobile
+    # Keep semantic row headers and the original totals; only the narrow-screen
+    # record container changes. Generic paging already deduplicates stable keys.
+    record_style='''<style>@media screen and (max-width:760px){
+.lr-table[data-record-list] tr[data-record-row]>th{display:block;min-width:0;max-width:100%;padding:8px 0;border:0;text-align:left;white-space:normal;overflow-wrap:anywhere}
+.lr-table[data-record-list] th[data-record-label]::before{content:attr(data-record-label);display:block;margin-bottom:4px;font-size:12px;font-weight:650;color:var(--muted,#53665b)}
+.lr-table[data-record-list]>tfoot,.lr-table[data-record-list]>tfoot>tr{display:block}.lr-table[data-record-list]>tfoot>tr>:is(th,td){display:block;white-space:normal;text-align:left;max-width:100%}
+}</style>'''
+    body=mobile.STYLE+record_style+summary
     for category,title,total in [('pendapatan','Pendapatan',report.income),('beban','Beban',report.expense)]:
         rows=[row for row in report.rows if row.category==category];section_id='lr-'+category
         body+='<section class="panel lr-detail" aria-labelledby="'+section_id+'"><h2 id="'+section_id+'">'+title+'</h2>'
         if not rows:body+='<p class="empty">Tidak ada mutasi '+category+' pada rentang ini.</p>'
         else:
-            body+='<div class="table-wrap" role="region" tabindex="0" aria-label="Rincian '+category+'"><table class="lr-table"><caption>'+escape(label)+' · Nilai dalam rupiah (Rp).</caption><thead><tr><th scope="col">Akun</th><th scope="col" class="lr-money">Jumlah</th></tr></thead><tbody>'
+            body+='<div class="table-wrap" role="region" tabindex="0" aria-label="Rincian '+category+'"><table class="lr-table" data-record-list data-list-primary><caption>'+escape(label)+' · Nilai dalam rupiah (Rp).</caption><thead><tr><th scope="col">Akun</th><th scope="col" class="lr-money">Jumlah</th></tr></thead><tbody>'
             for row in list_window(rows,category+"_page")[:list_size()]:
                 name=escape(row.name)+(' <span class="lr-note">(nonaktif)</span>' if not row.active else '')
-                body+='<tr><th scope="row" class="lr-account">'+name+'<span class="lr-code">'+escape(row.code)+'</span></th><td class="lr-money">'+rupiah(row.amount)+'</td></tr>'
+                key='profit-loss:'+category+':'+row.code
+                body+='<tr data-record-row data-row-key="'+escape(key,quote=True)+'"><th scope="row" class="lr-account" data-record-label="Akun">'+name+'<span class="lr-code">'+escape(row.code)+'</span></th><td class="lr-money" data-record-label="Jumlah">'+rupiah(row.amount)+'</td></tr>'
             body+='</tbody><tfoot><tr><th scope="row">Total '+category+'</th><td class="lr-money">'+rupiah(total)+'</td></tr></tfoot></table></div>'
         body+=history_controls(list_window(rows,category+'_page'),category+'_page',title+' per halaman')+'</section>'
     return body+'<p class="lr-note">Akun induk menampilkan aktivitas langsungnya, bukan subtotal anak. Akun nonaktif dan akun neto nol tetap disertakan bila memiliki mutasi. Semua pembalik mengikuti tanggal jurnalnya.</p>'

@@ -2,7 +2,7 @@
 from html import escape
 import hashlib,json
 from urllib.parse import urlencode
-from . import buku_besar as domain,isian_tanggal
+from . import buku_besar as domain,isian_tanggal,daftar_transaksi_mobile as mobile
 from .kas_bank import rupiah
 from .list_paging import controls,SIZES
 from .tampilan_tanggal import tanggal_tampil
@@ -22,13 +22,23 @@ STYLE='''<style>
 .ledger-filter{min-width:0}.ledger-filter .form-grid{align-items:end}.ledger-filter input{min-width:0}
 .ledger-filter .ledger-switch{display:flex;gap:8px;flex-wrap:wrap;margin-top:16px;align-items:center}.ledger-switch button{min-height:44px}.ledger-switch .secondary{background:#edf3ee;color:#23503d;border:1px solid #a4bcac}.ledger-switch button[aria-pressed=true]{background:#23503d;color:white;box-shadow:inset 0 0 0 2px #143c2b}
 .ledger-filter .ledger-zero{display:flex;align-items:flex-start;gap:10px;margin-top:16px}.ledger-filter .ledger-zero{min-height:44px}.ledger-zero input{width:22px;height:22px;min-height:22px;margin:0;flex:none}
-.ledger-note{font-size:13px;color:#53665b}.ledger-error{padding:14px;border-left:4px solid #9f3529;background:#fff0ed;color:#792317}
+.ledger-note{font-size:13px;color:var(--muted,#53665b)}.ledger-error{padding:14px;border-left:4px solid #9f3529;background:#fff0ed;color:#792317}
 .ledger-report{min-width:0}.ledger-report table{width:100%;border-collapse:collapse}.ledger-compact{min-width:600px;table-layout:fixed}.ledger-compact th:first-child{width:44%}.ledger-money{text-align:right;white-space:nowrap;font-variant-numeric:tabular-nums}
-.ledger-report caption{text-align:left;color:#53665b;font-size:13px;padding:0 0 12px}.ledger-report th,.ledger-report td{vertical-align:top}.ledger-code{display:block;font-size:12px;color:#607167;margin-top:5px;overflow-wrap:anywhere}.ledger-toggle{display:inline-block;min-height:44px;font-weight:650;overflow-wrap:anywhere}.ledger-toggle:focus-visible,.ledger-pager a:focus-visible{outline:3px solid #28754e;outline-offset:3px}
+.ledger-report caption{text-align:left;color:var(--muted,#53665b);font-size:13px;padding:0 0 12px}.ledger-report th,.ledger-report td{vertical-align:top}.ledger-code{display:block;font-size:12px;color:var(--muted,#607167);margin-top:5px;overflow-wrap:anywhere}.ledger-toggle{display:inline-block;min-height:44px;font-weight:650;overflow-wrap:anywhere}.ledger-toggle:focus-visible,.ledger-pager a:focus-visible{outline:3px solid #28754e;outline-offset:3px}
 .ledger-detail-row[hidden]{display:none}.ledger-detail-row>td{padding:0!important}.ledger-inline{contain:inline-size;min-width:0;max-width:100%;padding:18px 12px;background:#f7faf7}.ledger-inline .panel{margin:0;padding:0;border:0;background:transparent}
 .ledger-detail{min-width:0;margin-top:18px}.ledger-detail h2,.ledger-detail h3{overflow-wrap:anywhere}.ledger-detail table{min-width:1160px}.ledger-detail td:nth-child(1){white-space:nowrap}.ledger-detail td:nth-child(2){min-width:150px}.ledger-detail td:nth-child(3){min-width:230px;max-width:380px;overflow-wrap:anywhere}.ledger-detail td:nth-child(4){min-width:140px;max-width:240px;overflow-wrap:anywhere}.ledger-detail td:nth-child(5){min-width:150px;overflow-wrap:anywhere}
-.ledger-balances{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px}.ledger-balances div{min-width:0}.ledger-balances dt{font-size:13px;color:#53665b}.ledger-balances dd{margin:7px 0 12px;font-size:18px;font-weight:700;overflow-wrap:anywhere;font-variant-numeric:tabular-nums}.ledger-pager{display:flex;gap:18px;align-items:center;flex-wrap:wrap;margin:18px 0}.ledger-pager a{min-height:44px;display:inline-flex;align-items:center}.ledger-report tfoot td,.ledger-report tfoot th{font-weight:700;border-top:2px solid #93ac9b}
+.ledger-balances{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px}.ledger-balances div{min-width:0}.ledger-balances dt{font-size:13px;color:var(--muted,#53665b)}.ledger-balances dd{margin:7px 0 12px;font-size:18px;font-weight:700;overflow-wrap:anywhere;font-variant-numeric:tabular-nums}.ledger-pager{display:flex;gap:18px;align-items:center;flex-wrap:wrap;margin:18px 0}.ledger-pager a{min-height:44px;display:inline-flex;align-items:center}.ledger-report tfoot td,.ledger-report tfoot th{font-weight:700;border-top:2px solid #93ac9b}
 @media(max-width:760px){.ledger-filter .form-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}.ledger-filter .wide{grid-column:1/-1}.ledger-balances{grid-template-columns:minmax(0,1fr);gap:0}.ledger-inline{width:calc(100vw - 76px);max-width:calc(100vw - 76px);padding:16px 4px}.ledger-detail{padding:0}.ledger-switch button{flex:1}.ledger-filter .ledger-submit{width:100%}}
+@media(max-width:760px){
+.ledger-report .ledger-compact{display:block;min-width:0;width:100%;table-layout:auto}
+.ledger-compact>thead{position:absolute;width:1px;height:1px;margin:-1px;overflow:hidden;clip-path:inset(50%)}
+.ledger-compact>tbody{display:block}.ledger-compact>tbody>tr:not(.ledger-detail-row){display:grid;grid-template-columns:minmax(0,1fr);gap:8px;padding:14px;border:1px solid var(--line,#d4dfd7);border-radius:10px;margin:10px 0}
+.ledger-compact>tbody>tr:not(.ledger-detail-row)>:is(th,td){display:block;width:auto;text-align:left;border:0;padding:0;min-width:0;white-space:normal}
+.ledger-compact>tbody>tr:not(.ledger-detail-row)>td::before{content:attr(data-label);display:block;font-size:12px;color:var(--muted,#53665b);font-weight:600}
+.ledger-compact .ledger-detail-row:not([hidden]),.ledger-compact .ledger-detail-row>td{display:block;width:100%}
+.ledger-detail table[data-record-list]>tfoot,.ledger-detail table[data-record-list]>tfoot>tr{display:block}.ledger-detail table[data-record-list]>tfoot>tr>:is(th,td){display:block;max-width:100%;white-space:normal;text-align:left}.ledger-detail table[data-record-list]>tfoot td[data-summary-label]::before{content:attr(data-summary-label);display:block;font-size:12px;color:var(--muted,#53665b)}.ledger-compact>tfoot>tr>td::before{content:attr(data-label);display:block;font-size:12px;color:var(--muted,#53665b)}.ledger-compact>tfoot,.ledger-compact>tfoot>tr{display:block}.ledger-compact>tfoot>tr>:is(th,td){display:block;text-align:left;width:auto;white-space:normal}
+}
+@media screen and (max-width:760px){.ledger-report .ledger-compact>caption{display:block;width:100%;box-sizing:border-box;max-width:100%;text-align:left;white-space:normal}}
 .ledger-line-more{display:none}@media(max-width:760px){[data-ledger-line-ready] nav{display:none}.ledger-line-more{display:inline-flex}}
 </style>'''
 
@@ -49,22 +59,25 @@ def options(rows):
 def error(message):return '<div class="ledger-error" role="alert">'+e(message)+'</div>'
 
 def detail(value,selected,company):
-    a=value.account;ident=anchor(a.code);body='<section class="ledger-detail" data-ledger-detail data-company="'+e(company)+'" data-account="'+e(a.code)+'" data-start="'+selected.period.start.isoformat()+'" data-end="'+selected.period.end.isoformat()+'" data-page="'+str(value.page)+'" data-line-size="'+str(value.limit)+'" data-mode="'+selected.mode+'" data-filter-account="'+e(selected.account)+'" data-fingerprint="'+hashlib.sha256(json.dumps([a.code,a.opening,a.debit,a.credit,a.lines]).encode()).hexdigest()+'" aria-labelledby="'+ident+'-title">'
+    a=value.account;ident=anchor(a.code);body=mobile.STYLE+'<section class="ledger-detail" data-ledger-detail data-company="'+e(company)+'" data-account="'+e(a.code)+'" data-start="'+selected.period.start.isoformat()+'" data-end="'+selected.period.end.isoformat()+'" data-page="'+str(value.page)+'" data-line-size="'+str(value.limit)+'" data-mode="'+selected.mode+'" data-filter-account="'+e(selected.account)+'" data-fingerprint="'+hashlib.sha256(json.dumps([a.code,a.opening,a.debit,a.credit,a.lines]).encode()).hexdigest()+'" aria-labelledby="'+ident+'-title">'
     body+='<h3 id="'+ident+'-title" tabindex="-1">'+e(a.name)+' <span class="ledger-code">'+e(a.code)+(' · Nonaktif' if not a.active else '')+'</span></h3><p class="ledger-note">'+tanggal_tampil(selected.period.start)+' s.d. '+tanggal_tampil(selected.period.end)+' · D = saldo debit, K = saldo kredit.</p><dl class="ledger-balances">'
     body+=''.join('<div><dt>'+label+'</dt><dd>'+formatted+'</dd></div>' for label,formatted in [('Saldo Awal',balance(a.opening)),('Mutasi debit periode',rupiah(a.debit)),('Mutasi kredit periode',rupiah(a.credit)),('Saldo Akhir',balance(a.closing))])+'</dl>'
     if value.page>1:body+='<p><strong>Saldo dibawa dari halaman sebelumnya: '+balance(value.carry)+'</strong></p>'
     if not value.rows:body+='<p class="empty" role="status">Tidak ada mutasi pada rentang ini.</p>'
     first=value.rows[0].number if value.rows else 0;last=value.rows[-1].number if value.rows else 0
-    body+='<p class="ledger-note" data-ledger-range data-first="'+str(first)+'" data-last="'+str(last)+'" data-total="'+str(a.lines)+'">Transaksi '+str(first)+'–'+str(last)+' dari '+str(a.lines)+'. Satu baris mengikuti baris jurnal asal.</p><div class="table-wrap" role="region" tabindex="0" aria-label="Mutasi akun '+e(a.code)+'"><table><caption>Nilai rupiah (Rp) · '+tanggal_tampil(selected.period.start)+' s.d. '+tanggal_tampil(selected.period.end)+'</caption><thead><tr>'+''.join('<th scope="col">'+h+'</th>' for h in ['Tanggal','Sumber','Deskripsi','Referensi','Nomor','Debit','Kredit','Saldo Berjalan'])+'</tr></thead><tbody>'
+    body+='<p class="ledger-note" data-ledger-range data-first="'+str(first)+'" data-last="'+str(last)+'" data-total="'+str(a.lines)+'">Transaksi '+str(first)+'–'+str(last)+' dari '+str(a.lines)+'. Satu baris mengikuti baris jurnal asal.</p><div class="table-wrap" role="region" tabindex="0" aria-label="Mutasi akun '+e(a.code)+'"><table data-record-list><caption>Nilai rupiah (Rp) · '+tanggal_tampil(selected.period.start)+' s.d. '+tanggal_tampil(selected.period.end)+'</caption><thead><tr>'+''.join('<th scope="col">'+h+'</th>' for h in ['Tanggal','Sumber','Deskripsi','Referensi','Nomor','Debit','Kredit','Saldo Berjalan'])+'</tr></thead><tbody>'
     for r in value.rows:
         meta=r.identity;source=meta.get('sumber');source_text=('<a href="'+e(source[1])+'">'+e(source[0])+'</a>') if source else e(meta.get('label_sumber_jurnal','Jurnal'))
         number=meta.get('nomor') or 'Nomor belum tersedia';number='<a href="/jurnal/'+str(r.journal)+'">'+e(number)+'</a>'
         if meta.get('nomor_jurnal') and meta['nomor_jurnal']!=meta.get('nomor'):number+='<span class="ledger-code">Jurnal '+e(meta['nomor_jurnal'])+'</span>'
         if meta.get('aksi')=='balik':number+='<span class="ledger-code">Pembalik</span>'
         if meta.get('nomor_versi') and meta['nomor_versi']!=meta.get('nomor'):number+='<span class="ledger-code">Versi '+e(meta['nomor_versi'])+'</span>'
-        body+='<tr data-ledger-journal="'+str(r.journal)+'" data-ledger-ordinal="'+str(r.ordinal)+'"><td>'+tanggal_tampil(r.day)+'</td><td>'+source_text+'</td><td>'+e(r.description or '—')+'</td><td>'+e(meta.get('referensi_sumber') or '—')+'</td><td>'+number+'</td><td class="ledger-money">'+rupiah(r.debit)+'</td><td class="ledger-money">'+rupiah(r.credit)+'</td><td class="ledger-money">'+balance(a.opening+r.delta)+'</td></tr>'
+        cells=[tanggal_tampil(r.day),source_text,e(r.description or '—'),e(meta.get('referensi_sumber')or'—'),number,
+            (rupiah(r.debit),{'class':'ledger-money'}),(rupiah(r.credit),{'class':'ledger-money'}),(balance(a.opening+r.delta),{'class':'ledger-money'})]
+        record=mobile.record_row(cells,labels=('Tanggal','Sumber','Deskripsi','Referensi','Nomor','Debit','Kredit','Saldo Berjalan'),row_key='ledger:'+str(r.journal)+':'+str(r.ordinal))
+        body+=record.replace('<tr ','<tr data-ledger-journal="'+str(r.journal)+'" data-ledger-ordinal="'+str(r.ordinal)+'" ',1)
     if not value.rows:body+='<tr><td colspan="8">Tidak ada mutasi.</td></tr>'
-    body+='</tbody><tfoot><tr><th scope="row" colspan="5">Total mutasi seluruh periode</th><td class="ledger-money">'+rupiah(a.debit)+'</td><td class="ledger-money">'+rupiah(a.credit)+'</td><td class="ledger-money">'+balance(a.closing)+'</td></tr></tfoot></table></div>'
+    body+='</tbody><tfoot><tr><th scope="row" colspan="5">Total mutasi seluruh periode</th><td class="ledger-money" data-summary-label="Debit periode">'+rupiah(a.debit)+'</td><td class="ledger-money" data-summary-label="Kredit periode">'+rupiah(a.credit)+'</td><td class="ledger-money" data-summary-label="Saldo Akhir">'+balance(a.closing)+'</td></tr></tfoot></table></div>'
     values=dict(awal=selected.period.start.isoformat(),akhir=selected.period.end.isoformat(),company=str(company),mode=selected.mode,akun=selected.account,kosong='1' if selected.show_empty else '0',halaman=selected.page,per_page=selected.page_size,rincian=a.code,baris=1)
     hidden=''.join('<input type="hidden" name="'+e(k)+'" value="'+e(v)+'">' for k,v in values.items())
     opts=''.join('<option value="'+str(n)+'"'+(' selected' if n==value.limit else '')+'>'+str(n)+'</option>' for n in SIZES)
@@ -73,7 +86,7 @@ def detail(value,selected,company):
         if page<1 or page>value.page and not value.has_next:continue
         href=query(selected,company,rincian=a.code,baris=page,baris_per_page=value.limit)+'#'+ident+'-title'
         body+='<a href="'+e(href)+'" data-ledger-page data-page="'+str(page)+'" data-line-size="'+str(value.limit)+'">'+label+'</a>'
-    return body+'</nav></div></section>'
+    return body+'</nav></div>'+mobile.SCRIPT+'</section>'
 
 def waiting_account(a,selected,company):
     href=query(selected,company,mode='expanded',akun=a.code,halaman=1,rincian=a.code,baris=1)
@@ -86,7 +99,7 @@ def account_pager(selected,company,more,count=0,loading=False):
 
 
 def result(selected,company,report=None,details=None,account_options=()):
-    details=details or {};body=STYLE+'<div class="ledger-report" data-ledger-report data-company="'+e(company)+'" data-start="'+selected.period.start.isoformat()+'" data-end="'+selected.period.end.isoformat()+'" data-page-size="'+str(selected.page_size)+'" data-line-size="'+str(selected.line_size)+'">'
+    details=details or {};body=STYLE+mobile.STYLE+'<div class="ledger-report" data-ledger-report data-company="'+e(company)+'" data-start="'+selected.period.start.isoformat()+'" data-end="'+selected.period.end.isoformat()+'" data-page-size="'+str(selected.page_size)+'" data-line-size="'+str(selected.line_size)+'">'
     if report is None:
         if selected.mode=='compact':body+='<section class="panel"><div class="table-wrap"><table class="ledger-compact" data-list-primary><thead><tr><th>Nama</th><th>Debit</th><th>Kredit</th></tr></thead><tbody><tr><td colspan="3">Memuat akun…</td></tr></tbody></table></div></section>'
         else:body+='<section class="panel"><h2>Rincian akun</h2><p role="status">Memuat saldo dan transaksi…</p></section>'
@@ -97,9 +110,9 @@ def result(selected,company,report=None,details=None,account_options=()):
         body+='<section class="panel"><div class="table-wrap"><table class="ledger-compact" data-list-primary><caption>Compact · '+tanggal_tampil(selected.period.start)+' s.d. '+tanggal_tampil(selected.period.end)+' · Nilai rupiah (Rp)</caption><thead><tr><th scope="col">Nama</th><th scope="col" class="ledger-money">Debit</th><th scope="col" class="ledger-money">Kredit</th></tr></thead><tbody>'
         for a in report.accounts:
             ident=anchor(a.code);opened=a.code in details;href=query(selected,company,mode='expanded',akun=a.code,halaman=1,rincian=None,baris=None)
-            body+='<tr><th scope="row"><a class="ledger-toggle" href="'+e(href)+'" data-ledger-toggle data-account="'+e(a.code)+'" data-target="'+ident+'" aria-label="Rincian transaksi '+e(a.name)+'" aria-controls="'+ident+'" aria-expanded="'+str(opened).lower()+'">'+e(a.name)+(' (nonaktif)' if not a.active else '')+'<span class="ledger-code">'+e(a.code)+'</span></a></th><td class="ledger-money">'+rupiah(a.debit)+'</td><td class="ledger-money">'+rupiah(a.credit)+'</td></tr>'
+            body+='<tr data-row-key="account:'+e(a.code)+'"><th scope="row"><a class="ledger-toggle" href="'+e(href)+'" data-ledger-toggle data-account="'+e(a.code)+'" data-target="'+ident+'" aria-label="Rincian transaksi '+e(a.name)+'" aria-controls="'+ident+'" aria-expanded="'+str(opened).lower()+'">'+e(a.name)+(' (nonaktif)' if not a.active else '')+'<span class="ledger-code">'+e(a.code)+'</span></a></th><td class="ledger-money" data-label="Debit">'+rupiah(a.debit)+'</td><td class="ledger-money" data-label="Kredit">'+rupiah(a.credit)+'</td></tr>'
             body+='<tr class="ledger-detail-row" data-list-decoration id="'+ident+'"'+('' if opened else ' hidden')+'><td colspan="3"><div class="ledger-inline" data-ledger-container data-account="'+e(a.code)+'">'+(detail(details[a.code],selected,company) if opened else '<p role="status">Rincian akan dimuat saat akun dibuka.</p>')+'</div></td></tr>'
-        body+='</tbody><tfoot><tr><th scope="row">Total seluruh akun pada filter</th><td class="ledger-money">'+rupiah(report.debit)+'</td><td class="ledger-money">'+rupiah(report.credit)+'</td></tr></tfoot></table></div></section>'
+        body+='</tbody><tfoot><tr><th scope="row">Total seluruh akun pada filter</th><td class="ledger-money" data-label="Debit">'+rupiah(report.debit)+'</td><td class="ledger-money" data-label="Kredit">'+rupiah(report.credit)+'</td></tr></tfoot></table></div></section>'
     else:
         body+='<p class="ledger-note">Expanded memuat rincian akun yang terlihat secara bertahap. Total mencakup seluruh periode.</p><div data-list-items data-ledger-account-list>'
         for a in report.accounts:
@@ -109,7 +122,7 @@ def result(selected,company,report=None,details=None,account_options=()):
     body+=account_pager(selected,company,selected.page*selected.limit<report.count,len(report.accounts))
     if selected.mode=='expanded':body+='<p><strong>Total mutasi seluruh akun pada filter:</strong> Debit '+rupiah(report.debit)+' · Kredit '+rupiah(report.credit)+'.</p>'
     body+='<p class="ledger-note">Akun induk menampilkan transaksi langsung, bukan subtotal subakun. Akun neto nol tetap tampil bila memiliki mutasi. Saldo memakai debit dikurangi kredit, dengan penanda D/K.</p></div>'
-    return body+CLIENT
+    return body+CLIENT+mobile.SCRIPT
 
 CLIENT=r'''<script>(()=>{
  const report=[...document.querySelectorAll('[data-ledger-report]')].find(e=>e.getBoundingClientRect().width),form=document.querySelector('[data-ledger-filter]');if(!report||!form)return;

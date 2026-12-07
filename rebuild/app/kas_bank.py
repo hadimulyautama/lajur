@@ -28,7 +28,7 @@ GROUP BY r.kode,r.nama,r.aktif ORDER BY r.kode
 # company/account index when selective. UNION keeps codes unique; each cash line
 # remains a separate row in the date-ordered result.
 MUTASI = KELOMPOK + """
-SELECT j.id,j.tanggal,j.keterangan,b.akun,b.debit,b.kredit
+SELECT j.id,j.tanggal,j.keterangan,b.akun,b.debit,b.kredit,b.urutan
 FROM lajur.jurnal j JOIN lajur.baris_jurnal b
   ON (b.perusahaan_id,b.jurnal_id)=(j.perusahaan_id,j.id) AND b.akun = ANY(ARRAY(SELECT kode FROM kas))
 ORDER BY j.tanggal DESC,j.diposting_pada DESC,j.id,b.urutan LIMIT 100

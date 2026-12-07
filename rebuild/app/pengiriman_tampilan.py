@@ -166,6 +166,7 @@ def _deleted(record):return record.get('aksi')=='hapus'or record.get('status')==
 def _state(record):return'Dihapus'if _deleted(record)else'Tercatat'
 
 def detail(order,record,history):
+    from . import daftar_transaksi_mobile as mobile
     snap=record.get('snapshot')or{};raw=snap.get('isian')or{};item=snap.get('item')or{};ident=record['id']
     body='<h2>'+text(record['nomor'])+'</h2><p><strong>'+_state(record)+'</strong> · versi '+text(record['revisi'])+'</p>'+_source(order,snap)
     if not _deleted(record)and not record.get('historical'):
@@ -191,9 +192,13 @@ def detail(order,record,history):
     rows=''
     for row in history:
         journals=' · '.join('<a href="/jurnal/'+text(row[key])+'">'+label+' · '+text(row.get(key+'_nomor')or'Jurnal')+'</a>'for key,label in(('jurnal_id','Jurnal'),('pembalik_id','Pembalik'))if row.get(key))
-        rows+='<tr><td>'+text(row.get('revisi',''))+'</td><td>'+text({'buat':'Dibuat','ubah':'Diubah','hapus':'Dihapus'}.get(row.get('aksi'),row.get('aksi','')))+'</td><td>'+text(row.get('jumlah',''))+'</td><td>'+text(row.get('pengguna_nama')or'Pengguna perusahaan')+'</td><td>'+text(waktu_tampil(row.get('waktu')))+'</td><td>'+journals+'</td></tr>'
-    if rows:body+='<details class="quote-evidence"><summary>Riwayat perubahan Pengiriman</summary><div class="delivery-journal">'+table('Audit Pengiriman',('Versi','Tindakan','Jumlah','Oleh','Waktu','Jurnal'),rows)+'</div></details>'
-    return STYLE+'<div class="quote-ui delivery-ui"><section class="panel">'+body+'</section></div>'
+        cells=[text(row.get('revisi','')),text({'buat':'Dibuat','ubah':'Diubah','hapus':'Dihapus'}.get(row.get('aksi'),row.get('aksi',''))),text(row.get('jumlah','')),text(row.get('pengguna_nama')or'Pengguna perusahaan'),text(waktu_tampil(row.get('waktu'))),journals]
+        columns=('Versi','Tindakan','Jumlah','Oleh','Waktu','Jurnal')
+        key='pengiriman:'+str(record['id'])+':versi:'+str(row['revisi']) if row.get('revisi') is not None else ''
+        rows+=mobile.record_row(cells,labels=columns,row_key=key) if key else '<tr data-record-row>'+mobile.record_cells(cells,labels=columns)+'</tr>'
+
+    if rows:body+='<details class="quote-evidence"><summary>Riwayat perubahan Pengiriman</summary><div class="delivery-journal">'+table('Audit Pengiriman',columns,rows).replace('<table','<table data-record-list data-list-primary',1)+'</div></details>'
+    return STYLE+mobile.STYLE+'<div class="quote-ui delivery-ui"><section class="panel">'+body+'</section></div>'+mobile.SCRIPT
 
 def confirm_delete(order,record,csrf,company,key):
     snap=record.get('snapshot')or{};item=snap.get('item')or{};body='<h2>Hapus '+text(record['nomor'])+'?</h2>'+_source(order,snap)
@@ -211,13 +216,18 @@ def confirm_delete(order,record,csrf,company,key):
 def header(*,action=None):return STYLE+sales.header('pengiriman',action=action)
 
 def listing(records,page,more,query='',status='',*,loading=False):
+    from . import daftar_transaksi_mobile as mobile
     filters='<form method="get" action="'+BASE+'" class="quote-fields" aria-label="Filter Pengiriman">'+field('q','Cari nomor, pesanan, pelanggan, atau referensi',query,'maxlength="160" type="search"')+select('status','Status',[('','Semua pengiriman aktif'),('tercatat','Tercatat'),('dihapus','Dihapus')],status)+'<div class="quote-actions"><button type="submit">Tampilkan</button></div></form>'
-    rows='';cards=''
+    rows='';previous=None
     for record in records:
         snap=record.get('snapshot')or{};source=snap.get('pesanan')or{};item=snap.get('item')or{};link=_path(record['id']);customer=source.get('pelanggan')or{}
-        pairs=[('Pemesanan',source.get('nomor')or'Belum tersedia'),('Pelanggan',customer.get('nama')or'Belum tersedia'),('Tanggal',tanggal_tampil(record.get('tanggal'))),('Barang',str(item.get('sku',''))+' · '+str(item.get('nama',''))),('Jumlah diserahkan',_quantity(item.get('jumlah',record.get('jumlah')),item.get('satuan',''))),('Status',_state(record))]
-        rows+='<tr><td><a href="'+link+'">'+text(record['nomor'])+'</a></td><td>'+text(source.get('nomor')or'Belum tersedia')+'</td><td>'+text(customer.get('nama')or'Belum tersedia')+'</td><td class="quote-nowrap">'+text(tanggal_tampil(record.get('tanggal')))+'</td><td>'+text(item.get('nama')or'Belum tersedia')+'</td><td class="quote-nowrap">'+text(_quantity(item.get('jumlah',record.get('jumlah')),item.get('satuan','')))+'</td><td>'+_state(record)+'</td></tr>'
-        cards+='<article class="delivery-card"><h3><a href="'+link+'">'+text(record['nomor'])+'</a></h3>'+_meta(pairs)+'</article>'
-    if loading:rows='<tr><td colspan="7">Memuat Pengiriman…</td></tr>';cards='<p>Memuat Pengiriman…</p>'
-    elif not rows:rows='<tr><td colspan="7">Belum ada Pengiriman yang sesuai dengan filter ini. Buat Pengiriman dari detail Pemesanan.</td></tr>';cards='<p>Belum ada Pengiriman yang sesuai dengan filter ini. Buat Pengiriman dari detail Pemesanan.</p>'
-    return STYLE+'<div class="quote-ui delivery-ui"><section class="panel">'+filters+'<p class="quote-note">Daftar ini mencatat penyerahan terkonfirmasi kepada pelanggan. Pembuatan pengiriman dimulai dari Pemesanan.</p><div class="delivery-table">'+table('Pengiriman',('Nomor','Pemesanan','Pelanggan','Tanggal','Barang','Jumlah','Status'),rows)+'</div><div class="delivery-cards">'+cards+'</div>'+controls(BASE,page,more,dict(q=query,status=status),count=len(records),loading=loading)+'</section></div>'
+        quantity=_quantity(item.get('jumlah',record.get('jumlah')),item.get('satuan',''))
+        cells=['<a href="'+link+'">'+text(record['nomor'])+'</a>',text(source.get('nomor')or'Belum tersedia'),text(customer.get('nama')or'Belum tersedia'),(text(tanggal_tampil(record.get('tanggal'))),{'class':'quote-nowrap'}),text(item.get('nama')or'Belum tersedia'),(text(quantity),{'class':'quote-nowrap'}),_state(record)]
+        key,label=mobile.month(record.get('tanggal'))
+        if key!=previous:rows+=mobile.heading(record.get('tanggal'),7)
+        previous=key
+        rows+=mobile.row(cells,day=record.get('tanggal'),url=link,number=record['nomor'],party=customer.get('nama')or'Belum tersedia',amount=quantity,status=_state(record),status_kind='danger'if _deleted(record)else'neutral',marker=item.get('nama')or'',balance='Pesanan '+str(source.get('nomor')or'Belum tersedia'))
+    if loading:rows='<tr data-list-decoration="loading"><td colspan="7" role="status">Memuat Pengiriman…</td></tr>'
+    elif not rows:rows='<tr><td colspan="7">Belum ada Pengiriman yang sesuai dengan filter ini. Buat Pengiriman dari detail Pemesanan.</td></tr>'
+    listing_table=table('Pengiriman',('Nomor','Pemesanan','Pelanggan','Tanggal','Barang','Jumlah','Status'),rows).replace('<table','<table data-transaction-list data-list-primary',1)
+    return STYLE+mobile.STYLE+'<div class="quote-ui delivery-ui"><section class="panel">'+filters+'<p class="quote-note">Daftar ini mencatat penyerahan terkonfirmasi kepada pelanggan. Pembuatan pengiriman dimulai dari Pemesanan.</p><div class="delivery-table" data-transaction-container>'+listing_table+'</div>'+controls(BASE,page,more,dict(q=query,status=status),count=len(records),loading=loading)+'</section></div>'+mobile.SCRIPT

@@ -58,11 +58,11 @@ def page(row,material=1,page=1):
     body+='<h3>'+text(chosen['sku'])+' · '+text(chosen['nama'])+'</h3><p>Seluruh bahan terpilih: '+text(domain.text_number(chosen['jumlah_dasar']))+' '+text(chosen['dasar'])+' · biaya teralokasi '+domain.money(chosen['nilai'])+'. Ringkasan mencakup seluruh sumber, bukan hanya halaman ini.</p>'
     if not sources:body+='<p role="status">Rincian sumber biaya tidak tersedia pada catatan ini.</p>'
     elif not reconciled(chosen,sources):body+='<p role="alert">Rincian sumber tidak cocok dengan total bahan tersimpan. Jangan gunakan rincian ini untuk menetapkan biaya; periksa catatan konversi.</p>'
-    body+='<p class="trace-note">Biaya per satuan hanya informasi; ≈ menandai pembulatan hingga enam desimal. Total biaya teralokasi menjadi acuan, bukan hasil perkalian angka per satuan yang dibulatkan.</p><ol class="trace-sources" start="'+str(start+1)+'">'
+    body+='<p class="trace-note">Biaya per satuan hanya informasi; ≈ menandai pembulatan hingga enam desimal. Total biaya teralokasi menjadi acuan, bukan hasil perkalian angka per satuan yang dibulatkan.</p><ol class="trace-sources" data-record-items start="'+str(start+1)+'">'
     for n,c in enumerate(sources[start:start+PAGE_SIZE],start+1):
         origin=c.get('asal') or {};link=source_url(c);module=origin.get('modul')
         label='Saldo biaya peralihan' if module=='peralihan' else title
-        body+='<li class="trace-source"><h3>'+str(n)+'. '+text(label)+'</h3><dl class="trace-fields">'
+        body+='<li class="trace-source" data-row-key="trace:'+text(row['id'])+':'+str(material)+':'+str(n)+'"><h3>'+str(n)+'. '+text(label)+'</h3><dl class="trace-fields">'
         fields=[('Tanggal dasar biaya',tanggal_tampil(origin.get('hari_asal')) if origin.get('hari_asal') else MISSING),('Jumlah dipakai',domain.text_number(c['jumlah'])+' '+chosen['dasar']),('Biaya teralokasi',domain.money(c['nilai'])),('Biaya teralokasi per '+chosen['dasar'],unit_cost(c.get('nilai'),c.get('jumlah')))]
         body+=''.join('<div><dt>'+text(k)+'</dt><dd>'+text(v)+'</dd></div>' for k,v in fields)+'</dl>'
         if module=='peralihan':body+='<p>Saldo saat aktivasi metode; rincian pembelian atau lot historis tidak tersedia.</p>'

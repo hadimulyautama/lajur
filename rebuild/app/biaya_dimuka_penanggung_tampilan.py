@@ -41,9 +41,11 @@ def editor(root,values,targets=None,*,loading=False,uncertain=False,error='',for
     return STYLE+'<div class="prepaid"><p class="intro">Pulihkan jadwal yang akses penanggung jawabnya dijeda. Pilih admin aktif dalam perusahaan ini; saldo dan jurnal tetap.</p>'+('<p class="error" role="alert" tabindex="-1" autofocus>'+text(error)+'</p>'if error else '')+f'<form method="post" action="{BASE}/{root}/penanggung-jawab" data-loading="{int(loading)}" data-uncertain="{int(uncertain)}" data-writable="1">'+headers+identity+fields+missing+'<aside class="impact" data-impact aria-live="polite">'+summary(forecast)+'</aside><div class="actions"><button type="submit" class="secondary" name="aksi" value="pratinjau" formnovalidate data-preview'+(' disabled'if readonly else '')+'>Hitung dampak</button><button type="submit" data-save'+(' disabled'if readonly or not forecast else '')+'>Simpan pengalihan</button>'+cancel_control(BASE+'/'+str(root),uncertain=uncertain)+'</div>'+recovery+'<script type="application/json" data-choices>'+json_data({'penanggung':targets['items']})+'</script></form>'+CLIENT+'</div>'
 
 def history(info):
-    events=info['events'];out='<section class="panel"><h2>Riwayat penanggung jawab</h2><p>Pengalihan tidak mengubah atribusi jurnal atau pembayaran terdahulu.</p>'
+    from . import daftar_transaksi_mobile as mobile
+    events=info['events'];out=mobile.STYLE+'<section class="panel"><h2>Riwayat penanggung jawab</h2><p>Pengalihan tidak mengubah atribusi jurnal atau pembayaran terdahulu.</p><div data-record-items data-list-items data-list-primary>'
     for e in events[:size()]:
         moment=e['waktu'].astimezone(ZoneInfo('Asia/Jakarta'))
-        out+='<article><p><strong>'+text(e['dari'])+' → '+text(e['ke'])+'</strong></p><p>'+text(e['alasan'])+'</p><p class="muted">Oleh '+text(e['pengalih'])+' · '+tanggal_tampil(moment.date())+' '+moment.strftime('%H:%M')+' WIB</p></article>'
+        key=' data-row-key="'+text('penugasan:'+str(e['id']))+'"'if e.get('id')else''
+        out+='<article data-record-row'+key+'><p><strong>'+text(e['dari'])+' → '+text(e['ke'])+'</strong></p><p>'+text(e['alasan'])+'</p><p class="muted">Oleh '+text(e['pengalih'])+' · '+tanggal_tampil(moment.date())+' '+moment.strftime('%H:%M')+' WIB</p></article>'
     if not events:out+='<p>Belum ada pengalihan penanggung jawab.</p>'
-    return out+history_controls(events,'penanggung_page','Pengalihan')+'</section>'
+    return out+'</div>'+history_controls(events,'penanggung_page','Pengalihan')+mobile.SCRIPT+'</section>'

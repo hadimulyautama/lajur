@@ -1,0 +1,545 @@
+{
+  "status": "DESIGN_ONLY_NOT_EXECUTED",
+  "baseline": {
+    "release": 69,
+    "commit": "bfffc6795ec765c08cb9ef2599b6673df7c5820a",
+    "schema": 58
+  },
+  "unit": "minor_Rupiah_sen_100_equals_Rp1",
+  "legal_scope": "All rates and dates are synthetic arithmetic fixtures, not production tax policy or proof of credit eligibility.",
+  "contract_status": "LOCKED_ROOT_DOMAIN_NOT_RUNTIME_PROOF",
+  "fixture_bindings": {
+    "tenant_a": "UNBOUND",
+    "tenant_b": "UNBOUND",
+    "EXP_A": "UNBOUND",
+    "EXP_B": "UNBOUND",
+    "EXP_C": "UNBOUND",
+    "VAT_IN": "UNBOUND",
+    "AP_S1": "UNBOUND",
+    "AP_S2": "UNBOUND",
+    "S1": "UNBOUND",
+    "S2": "UNBOUND",
+    "V1": "UNBOUND",
+    "V2": "UNBOUND",
+    "TAX_STANDARD": "UNBOUND",
+    "S3": "UNBOUND",
+    "AP_S3": "UNBOUND",
+    "TAX_ZERO": "UNBOUND"
+  },
+  "O1": {
+    "name": "five_AP_items_mixed_tax_treatment",
+    "scheduled_date": "D_actual_fixture_day",
+    "execution_date": "E_audited_separately",
+    "reference": "REF70/QA/synthetic-evidence-only",
+    "rows": [
+      {
+        "id": "R1",
+        "supplier": "S1",
+        "expense": "EXP_A",
+        "mode_bayar": "terutang",
+        "mode_pajak": "belum_termasuk",
+        "kredit_ppn": "masukan",
+        "rate_percent": "11",
+        "input_rupiah": "100000.00",
+        "tempo_hari": 7,
+        "expected": {
+          "net_minor": 10000000,
+          "tax_minor": 1100000,
+          "gross_minor": 11100000,
+          "expense_debit_minor": 10000000,
+          "vat_debit_minor": 1100000,
+          "ap_credit_minor": 11100000,
+          "resolved_version": "V1"
+        },
+        "pajak_id": "TAX_STANDARD"
+      },
+      {
+        "id": "R2",
+        "supplier": "S2",
+        "expense": "EXP_A",
+        "mode_bayar": "terutang",
+        "mode_pajak": "termasuk",
+        "kredit_ppn": "masukan",
+        "rate_percent": "11",
+        "input_rupiah": "55500.00",
+        "tempo_hari": 0,
+        "expected": {
+          "net_minor": 5000000,
+          "tax_minor": 550000,
+          "gross_minor": 5550000,
+          "expense_debit_minor": 5000000,
+          "vat_debit_minor": 550000,
+          "ap_credit_minor": 5550000,
+          "resolved_version": "V1"
+        },
+        "pajak_id": "TAX_STANDARD"
+      },
+      {
+        "id": "R3",
+        "supplier": "S1",
+        "expense": "EXP_B",
+        "mode_bayar": "terutang",
+        "mode_pajak": "belum_termasuk",
+        "kredit_ppn": "beban",
+        "rate_percent": "11",
+        "input_rupiah": "20000.00",
+        "tempo_hari": 14,
+        "expected": {
+          "net_minor": 2000000,
+          "tax_minor": 220000,
+          "gross_minor": 2220000,
+          "expense_debit_minor": 2220000,
+          "vat_debit_minor": 0,
+          "ap_credit_minor": 2220000,
+          "resolved_version": "V1"
+        },
+        "pajak_id": "TAX_STANDARD"
+      },
+      {
+        "id": "R4",
+        "supplier": "S2",
+        "expense": "EXP_B",
+        "mode_bayar": "terutang",
+        "mode_pajak": "termasuk",
+        "kredit_ppn": "beban",
+        "rate_percent": "11",
+        "input_rupiah": "11100.00",
+        "tempo_hari": 7,
+        "expected": {
+          "net_minor": 1000000,
+          "tax_minor": 110000,
+          "gross_minor": 1110000,
+          "expense_debit_minor": 1110000,
+          "vat_debit_minor": 0,
+          "ap_credit_minor": 1110000,
+          "resolved_version": "V1"
+        },
+        "pajak_id": "TAX_STANDARD"
+      },
+      {
+        "id": "R5",
+        "supplier": "S1",
+        "expense": "EXP_C",
+        "mode_bayar": "terutang",
+        "mode_pajak": "tanpa_pajak",
+        "kredit_ppn": "",
+        "rate_percent": null,
+        "input_rupiah": "30000.00",
+        "tempo_hari": 0,
+        "expected": {
+          "net_minor": 3000000,
+          "tax_minor": 0,
+          "gross_minor": 3000000,
+          "expense_debit_minor": 3000000,
+          "vat_debit_minor": 0,
+          "ap_credit_minor": 3000000,
+          "resolved_version": null
+        },
+        "pajak_id": ""
+      }
+    ],
+    "expected_totals": {
+      "net_minor": 21000000,
+      "tax_minor": 1980000,
+      "gross_minor": 22980000,
+      "expense_debit_minor": 21330000,
+      "vat_debit_minor": 1650000,
+      "ap_credit_minor": 22980000,
+      "cash_delta_minor": 0,
+      "inventory_delta_minor": 0
+    },
+    "expected_gl": [
+      {
+        "account": "EXP_A",
+        "debit_minor": 15000000,
+        "credit_minor": 0
+      },
+      {
+        "account": "EXP_B",
+        "debit_minor": 3330000,
+        "credit_minor": 0
+      },
+      {
+        "account": "EXP_C",
+        "debit_minor": 3000000,
+        "credit_minor": 0
+      },
+      {
+        "account": "VAT_IN",
+        "debit_minor": 1650000,
+        "credit_minor": 0
+      },
+      {
+        "account": "AP_S1",
+        "debit_minor": 0,
+        "credit_minor": 16320000
+      },
+      {
+        "account": "AP_S2",
+        "debit_minor": 0,
+        "credit_minor": 6660000
+      }
+    ],
+    "if_supplier_AP_accounts_same": "Group GL credit only; preserve supplier/item subledger expectations separately. Do not create new account solely to match aliases."
+  },
+  "O2": {
+    "rounding": "positive_half_up_PER_ITEM_after_exact_decimal_input",
+    "cases": [
+      {
+        "id": "half_excluded",
+        "input_rupiah": "0.05",
+        "mode": "belum_termasuk",
+        "rate_percent": "10",
+        "expected": {
+          "accept": true,
+          "net_minor": 5,
+          "tax_minor": 1,
+          "gross_minor": 6
+        },
+        "tax_identity": "one synthetic master with effective version for this fixture rate; not browser-supplied rate"
+      },
+      {
+        "id": "two_half_items",
+        "source": "two copies of half_excluded",
+        "expected": {
+          "accept": true,
+          "net_minor": 10,
+          "tax_minor": 2,
+          "gross_minor": 12
+        },
+        "forbidden_header_tax_minor": 1,
+        "tax_identity": "one synthetic master with effective version for this fixture rate; not browser-supplied rate"
+      },
+      {
+        "id": "half_included",
+        "input_rupiah": "0.03",
+        "mode": "termasuk",
+        "rate_percent": "20",
+        "expected": {
+          "accept": true,
+          "net_minor": 2,
+          "tax_minor": 1,
+          "gross_minor": 3
+        },
+        "tax_identity": "one synthetic master with effective version for this fixture rate; not browser-supplied rate"
+      },
+      {
+        "id": "included_zero_net",
+        "input_rupiah": "0.01",
+        "mode": "termasuk",
+        "rate_percent": "100",
+        "expected": {
+          "accept": false,
+          "reason": "rounded net below one sen"
+        },
+        "tax_identity": "one synthetic master with effective version for this fixture rate; not browser-supplied rate"
+      },
+      {
+        "id": "included_min_net",
+        "input_rupiah": "0.02",
+        "mode": "termasuk",
+        "rate_percent": "100",
+        "expected": {
+          "accept": true,
+          "net_minor": 1,
+          "tax_minor": 1,
+          "gross_minor": 2
+        },
+        "tax_identity": "one synthetic master with effective version for this fixture rate; not browser-supplied rate"
+      },
+      {
+        "id": "zero_amount",
+        "input_rupiah": "0.00",
+        "mode": "belum_termasuk",
+        "rate_percent": "11",
+        "expected": {
+          "accept": false,
+          "reason": "input not positive"
+        },
+        "tax_identity": "one synthetic master with effective version for this fixture rate; not browser-supplied rate"
+      },
+      {
+        "id": "fractional_input_sen",
+        "input_rupiah": "0.001",
+        "mode": "belum_termasuk",
+        "rate_percent": "11",
+        "expected": {
+          "accept": false,
+          "reason": "more than two input decimals; no implicit rounding"
+        },
+        "tax_identity": "one synthetic master with effective version for this fixture rate; not browser-supplied rate"
+      },
+      {
+        "id": "gross_over_limit",
+        "input_rupiah": "1000000000000.00",
+        "mode": "belum_termasuk",
+        "rate_percent": "11",
+        "expected": {
+          "accept": false,
+          "reason": "gross exceeds MAX_MINOR 100000000000000"
+        },
+        "tax_identity": "one synthetic master with effective version for this fixture rate; not browser-supplied rate"
+      }
+    ]
+  },
+  "O3": {
+    "name": "zero_rate_is_still_tax_snapshot",
+    "input_rupiah": "100000.00",
+    "rate_percent": "0",
+    "mode": "belum_termasuk",
+    "kredit_ppn": "masukan",
+    "expected": {
+      "accept": true,
+      "net_minor": 10000000,
+      "tax_minor": 0,
+      "gross_minor": 10000000,
+      "snapshot_required": true,
+      "valid_input_tax_account_still_required": true
+    },
+    "pajak_id": "TAX_ZERO"
+  },
+  "T1": {
+    "kind": "pure_date_policy_oracle_NOT_native_execution_evidence",
+    "scheduled_date": "2027-01-31",
+    "execution_date": "2027-02-10",
+    "tempo_hari": 7,
+    "v1": {
+      "rate_percent": "11",
+      "effective_start": "2027-01-01",
+      "effective_end": "2027-01-31"
+    },
+    "v2": {
+      "rate_percent": "12",
+      "effective_start": "2027-02-01"
+    },
+    "expected": {
+      "journal_date": "2027-01-31",
+      "due_date": "2027-02-07",
+      "version": "V1",
+      "rate_percent": "11",
+      "reference_clock": "scheduled_date",
+      "selection_rule": "resolve master at D1 despite execution after V2 starts at D2"
+    },
+    "native_fixture_prerequisite": "legitimate already-past-due synthetic record or separately reviewed temporal fixture contract; no DB timestamp/clock bypass",
+    "pajak_id": "TAX_STANDARD"
+  },
+  "T2": {
+    "kind": "tax_master_version_boundary_without_template_edit",
+    "pajak_id": "TAX_STANDARD",
+    "template_version": "unchanged",
+    "D1": "2027-01-31",
+    "D2": "2027-02-01",
+    "late_execution_D1": "2027-02-10",
+    "input_rupiah": "100000.00",
+    "mode": "belum_termasuk",
+    "v1_rate_percent": "11",
+    "v2_rate_percent": "12",
+    "expected_D1": {
+      "resolved_version": "V1",
+      "net_minor": 10000000,
+      "tax_minor": 1100000,
+      "gross_minor": 11100000
+    },
+    "expected_D2": {
+      "resolved_version": "V2",
+      "net_minor": 10000000,
+      "tax_minor": 1200000,
+      "gross_minor": 11200000
+    },
+    "prior_receipts": "exact immutable replay; tax publication does not rewrite completed result"
+  },
+  "tax_selection_contract": {
+    "template_identity": "stable pajak_id per item",
+    "version_resolution": "latest version effective on SCHEDULED DOCUMENT date D, never worker date E",
+    "current_unsupported_gap_archived": "HOLD PAJAK; no fallback to older supported version; no drop tax",
+    "supported": "direction beli; UMUM; terutang or nol",
+    "new_tax_template_header": "official kontrak59 marker when any tax item exists; exact scalar value/type bound to frozen source59",
+    "legacy58": "no-tax raw item8fields/header/snapshot/exact replay unchanged; no rewrite",
+    "reference": "nonempty user-provided and copied each generated document; not auto-generated evidence or verified Faktur Pajak/right credit; no extra acknowledgement step"
+  },
+  "T2N": {
+    "kind": "latest_effective_version_is_unsupported_or_gap_or_archived",
+    "pajak_id": "TAX_STANDARD",
+    "D": "2027-02-01",
+    "newest_effective_version": "V2",
+    "v2_examples": [
+      "KHUSUS",
+      "nilai_lain",
+      "unsupported treatment",
+      "expired explicit end-date gap",
+      "master archived"
+    ],
+    "expected": {
+      "post": false,
+      "state": "PAJAK_HOLD",
+      "forbidden": [
+        "fallback_supported_V1",
+        "drop_tax",
+        "skip_ordinal"
+      ]
+    },
+    "remediation": "root-approved legal-on-D catalogue correction or explicit valid pajak_id template edit; old failure receipt unchanged"
+  },
+  "R3": {
+    "kind": "canonical_tax_publication_archive_race",
+    "precondition": "preview resolves V1; real separate principals/connections and canonical master locks",
+    "outcomes": {
+      "publisher_or_archiver_serializes_first": "post resolves V2 on D or holds PAJAK when unsupported/archived",
+      "canonical_post_serializes_first": "V1 snapshot permitted if valid at that serialization point; later publication/archive must not rewrite it"
+    },
+    "assertions": [
+      "one consistent resolved version per item snapshot and GL",
+      "scheduled date D selects version",
+      "no stale browser version/rate/account trusted",
+      "no result inferred solely from final master state",
+      "no orphan draft/journal on held transaction"
+    ]
+  },
+  "O4": {
+    "name": "independent_accounting_five_AP_items_358000",
+    "source": "literal inputs from independent accounting reviewer via root; synthetic11percent only",
+    "pajak_id": "TAX_STANDARD",
+    "reference": "REF70/QA/accounting-case-only",
+    "rows": [
+      {
+        "id": "A",
+        "supplier": "S1",
+        "mode_pajak": "belum_termasuk",
+        "kredit_ppn": "masukan",
+        "input_rupiah": "100000.00",
+        "rate_percent": "11",
+        "expected": {
+          "net_minor": 10000000,
+          "tax_minor": 1100000,
+          "gross_minor": 11100000,
+          "expense_debit_minor": 10000000,
+          "vat_debit_minor": 1100000,
+          "ap_credit_minor": 11100000,
+          "resolved_version": "V1"
+        },
+        "pajak_id": "TAX_STANDARD",
+        "mode_bayar": "terutang"
+      },
+      {
+        "id": "B",
+        "supplier": "S1",
+        "mode_pajak": "termasuk",
+        "kredit_ppn": "masukan",
+        "input_rupiah": "111000.00",
+        "rate_percent": "11",
+        "expected": {
+          "net_minor": 10000000,
+          "tax_minor": 1100000,
+          "gross_minor": 11100000,
+          "expense_debit_minor": 10000000,
+          "vat_debit_minor": 1100000,
+          "ap_credit_minor": 11100000,
+          "resolved_version": "V1"
+        },
+        "pajak_id": "TAX_STANDARD",
+        "mode_bayar": "terutang"
+      },
+      {
+        "id": "C",
+        "supplier": "S2",
+        "mode_pajak": "belum_termasuk",
+        "kredit_ppn": "beban",
+        "input_rupiah": "50000.00",
+        "rate_percent": "11",
+        "expected": {
+          "net_minor": 5000000,
+          "tax_minor": 550000,
+          "gross_minor": 5550000,
+          "expense_debit_minor": 5550000,
+          "vat_debit_minor": 0,
+          "ap_credit_minor": 5550000,
+          "resolved_version": "V1"
+        },
+        "pajak_id": "TAX_STANDARD",
+        "mode_bayar": "terutang"
+      },
+      {
+        "id": "D",
+        "supplier": "S2",
+        "mode_pajak": "termasuk",
+        "kredit_ppn": "beban",
+        "input_rupiah": "55500.00",
+        "rate_percent": "11",
+        "expected": {
+          "net_minor": 5000000,
+          "tax_minor": 550000,
+          "gross_minor": 5550000,
+          "expense_debit_minor": 5550000,
+          "vat_debit_minor": 0,
+          "ap_credit_minor": 5550000,
+          "resolved_version": "V1"
+        },
+        "pajak_id": "TAX_STANDARD",
+        "mode_bayar": "terutang"
+      },
+      {
+        "id": "E",
+        "supplier": "S3",
+        "mode_pajak": "tanpa_pajak",
+        "kredit_ppn": "",
+        "input_rupiah": "25000.00",
+        "rate_percent": null,
+        "expected": {
+          "net_minor": 2500000,
+          "tax_minor": 0,
+          "gross_minor": 2500000,
+          "expense_debit_minor": 2500000,
+          "vat_debit_minor": 0,
+          "ap_credit_minor": 2500000,
+          "resolved_version": null
+        },
+        "pajak_id": "",
+        "mode_bayar": "terutang"
+      }
+    ],
+    "expected_totals": {
+      "net_minor": 32500000,
+      "tax_minor": 3300000,
+      "gross_minor": 35800000,
+      "expense_debit_minor": 33600000,
+      "vat_debit_minor": 2200000,
+      "noncredit_tax_expense_minor": 1100000,
+      "ap_credit_minor": 35800000,
+      "cash_delta_minor": 0
+    },
+    "expected_supplier_AP_minor": {
+      "S1": 22200000,
+      "S2": 11100000,
+      "S3": 2500000
+    },
+    "relationship_to_O1": "separate fixture case; O1 totals22980000 remain unchanged"
+  },
+  "C1": {
+    "kind": "old_result_reversal_after_tax_version_boundary",
+    "scheduled_doc_date": "D1",
+    "manual_execution_date": "E_after_D2",
+    "original_resolved_version": "V1_11percent",
+    "new_master_version": "V2_12percent_effective_D2",
+    "original_input_rupiah": "100000.00",
+    "expected_original_minor": {
+      "expense_dr": 10000000,
+      "vat_dr": 1100000,
+      "ap_cr": 11100000
+    },
+    "expected_reversal_minor": {
+      "ap_dr": 11100000,
+      "expense_cr": 10000000,
+      "vat_cr": 1100000
+    },
+    "optional_correction_on_original_D1": {
+      "input_rupiah": "90000.00",
+      "expected_version": "V1",
+      "expense_dr_minor": 9000000,
+      "vat_dr_minor": 990000,
+      "ap_cr_minor": 9990000
+    },
+    "period_D1_closed": "reject without moving document date to E",
+    "origin": "historical System schedule/version/ordinal preserved; current authorized human correction audit separate",
+    "successful_ordinal": "never rerun after correction/deletion"
+  }
+}

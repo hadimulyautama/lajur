@@ -80,8 +80,45 @@ def metrics(total, paid, remaining):
     return '<dl class="biaya-metrics" aria-label="Ringkasan pembayaran biaya">' + ''.join(cells) + '</dl>'
 
 
+def transaction_table(rows=None,*,limit=50,group_months=True):
+    """One paged table serves desktop and compact mobile; never sort/fetch here."""
+    from . import daftar_transaksi_mobile as mobile
+    from .tampilan_tanggal import tanggal_tampil
+    if limit not in(10,20,50,100):raise ValueError('Batas daftar biaya tidak valid.')
+    e=lambda value:escape(str(value),quote=True)
+    body='';previous=None
+    for ident,number,day,ref,count,total,posted,people,paid,remaining,*origin in(rows or())[:limit]:
+        state='Draf'if not posted else'Lunas'if remaining==0 else'Dibayar sebagian'if paid>0 else'Belum dibayar'
+        kind='neutral'if not posted else'success'if remaining==0 else'warning'
+        marker='Berulang'if origin and origin[0]else'Sekali'
+        url='/biaya/dokumen/'+str(ident)
+        cells=[('<a class="biaya-number" href="'+e(url)+'">'+e(number)+'</a><small>'+str(count)+' item · '+badge(marker,'info'if marker=='Berulang'else'neutral')+'</small>',{'data-label':'Nomor'}),
+               (e(tanggal_tampil(day)),{'data-label':'Tanggal'}),(e(people),{'data-label':'Penerima'}),(e(ref or'—'),{'data-label':'Referensi'})]
+        cells.extend((rupiah(value)if posted else'—',{'class':'biaya-money','data-label':label})for label,value in zip(('Jumlah','Dibayar','Sisa'),(total,paid,remaining)))
+        cells.append((badge(state,kind),{'data-label':'Status'}))
+        key,label=mobile.month(day)
+        if group_months and key!=previous:body+=mobile.heading(day,8)
+        previous=key
+        body+=mobile.row(cells,day=day,url=url,number=number,party=people,amount=rupiah(total)if posted else'Belum diposting',status=state,status_kind=kind,marker=marker+' · '+str(count)+' item',balance='Sisa '+rupiah(remaining)if posted and remaining>0 else'')
+    if rows is None:body='<tr data-list-decoration="loading"><td colspan="8" role="status">Memuat biaya…</td></tr>'
+    elif rows==[]:body='<tr><td colspan="8">Tidak ada biaya yang sesuai filter.</td></tr>'
+    headers=''.join('<th scope="col">'+label+'</th>'for label in('Nomor','Tanggal','Penerima','Referensi','Jumlah','Dibayar','Sisa','Status'))
+    return mobile.STYLE+'<section class="panel biaya-list-panel"><div class="table-wrap" tabindex="0" aria-label="Daftar biaya"><table class="biaya-table biaya-responsive-table" data-transaction-list data-list-primary><thead><tr>'+headers+'</tr></thead><tbody>'+body+'</tbody></table></div></section>'+mobile.SCRIPT
+
+
 STYLES = '''<style>
 /* Expense-only tokens inherit the established light/dark shell palette. */
+@media screen and (min-width:761px){
+ .biaya-surface .biaya-list-panel table.biaya-table[data-transaction-list]{min-width:1320px;table-layout:auto}
+ .biaya-surface .biaya-list-panel table[data-transaction-list] :is(th,td){overflow-wrap:normal;word-break:normal}
+ .biaya-surface .biaya-list-panel table[data-transaction-list] :is(th,td):nth-child(1){min-width:180px}
+ .biaya-surface .biaya-list-panel table[data-transaction-list] :is(th,td):nth-child(2){min-width:120px;white-space:nowrap}
+ .biaya-surface .biaya-list-panel table[data-transaction-list] :is(th,td):nth-child(3){min-width:210px;max-width:320px}
+ .biaya-surface .biaya-list-panel table[data-transaction-list] :is(th,td):nth-child(4){min-width:180px;max-width:300px;overflow-wrap:anywhere}
+ .biaya-surface .biaya-list-panel table[data-transaction-list] :is(th,td):nth-child(n+5){min-width:160px;white-space:nowrap}
+ .biaya-surface .biaya-list-panel table[data-transaction-list] :is(.biaya-number,.biaya-status),.biaya-surface .biaya-list-panel table[data-transaction-list] td:first-child small{white-space:nowrap;overflow-wrap:normal}
+}
+
 .biaya-surface,.biaya-editor,.expense-review{--biaya-danger:#9b2929;--biaya-danger-bg:#fff0ee;--biaya-success:#20563d;--biaya-success-bg:#eaf3ec;--biaya-warning:#755111;--biaya-warning-bg:#fff6de;--biaya-info:#285371;--biaya-info-bg:#edf4fa;min-width:0;color:var(--ink,#1b3027)}
 html[data-theme=dark] :is(.biaya-surface,.biaya-editor,.expense-review){--biaya-danger:#f8b4a4;--biaya-danger-bg:#3d2822;--biaya-success:#b1e2c1;--biaya-success-bg:#253e32;--biaya-warning:#f4d68f;--biaya-warning-bg:#3a3424;--biaya-info:#b6d8f3;--biaya-info-bg:#243641}
 .biaya-surface [hidden],.biaya-editor [hidden]{display:none!important}

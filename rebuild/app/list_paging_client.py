@@ -57,9 +57,16 @@ SCRIPT=r"""<script>
    const fresh=footers[0],source=items(fresh);
    if(!source||source.kind!==s.kind||Number(fresh.dataset.listPage)!==oldPage+1||fresh.dataset.listSize!==s.footer.dataset.listSize)throw Error('shape');
    const rows=realRows(source.node);for(const row of rows){row.dataset.navigationListPage=fresh.dataset.listPage;row.dataset.navigationListKey=key;}if(rows.length>Number(s.footer.dataset.listSize))throw Error('shape');
-   const fragment=document.createDocumentFragment();for(const row of source.node.children){if(row.matches('[data-list-decoration]')||rows.includes(row))fragment.append(document.importNode(row,true));}
+   // Transaction adapters carry immutable keys; deduplicate before counting or
+   // appending, while retaining the source page metadata for Back navigation.
+   let acceptedRows=rows;
+   if(s.items.closest('table[data-transaction-list],table[data-record-list],[data-record-items]')){
+    const seen=new Set(realRows(s.items).map(row=>row.dataset.rowKey).filter(Boolean));
+    acceptedRows=rows.filter(row=>{const id=row.dataset.rowKey;if(!id)return true;if(seen.has(id))return false;seen.add(id);return true;});
+   }
+   const fragment=document.createDocumentFragment();for(const row of source.node.children){if(row.matches('[data-list-decoration]')||acceptedRows.includes(row))fragment.append(document.importNode(row,true));}
    if(token!==generation||main.dataset.company!==scope.company||main.dataset.actor!==scope.actor)return;
-   s.items.append(fragment);s.loaded+=rows.length;
+   s.items.append(fragment);s.loaded+=acceptedRows.length;
    const keepFocus=document.activeElement===s.button;
    s.footer.innerHTML=fresh.innerHTML;s.footer.dataset.listPage=fresh.dataset.listPage;
    s.status=s.footer.querySelector('[role=status]');s.status.textContent=s.loaded+' baris ditampilkan';

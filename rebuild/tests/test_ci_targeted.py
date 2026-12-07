@@ -155,6 +155,19 @@ class CIPolicy(unittest.TestCase):
             self.assertEqual(selected['tests'],[])
             self.assertTrue(selected['integration_review_needed'])
 
+    def test_mobile_and_vat70_select_relevant_units_without_full_fallback(self):
+        expected={
+            'rebuild/app/daftar_transaksi_mobile.py':('test_riwayat_mobile70.py','test_master_audit70.py','test_laba_rugi_mobile70.py','test_header_context70.py'),
+            'rebuild/app/biaya_berulang59_preview.py':('test_biaya70_preview.py','test_biaya70_web.py','test_biaya_berulang59_source.py'),
+            'rebuild/tools/biaya70_maintenance.py':('test_biaya70_operator.py',),
+        }
+        for path,names in expected.items():
+            selected=policy.plan([path],ROOT)
+            for name in names:self.assertIn('rebuild/tests/'+name,selected['tests'])
+            self.assertEqual(selected['full_ci'],'NOT RUN')
+            self.assertTrue(all('_pg'not in p for p in selected['tests']))
+            self.assertTrue(selected['integration_review_needed'])
+
     def test_new_unit_file_is_selected_without_a_global_suite_fallback(self):
         with TemporaryDirectory() as temp:
             root=Path(temp);tests=root/'rebuild/tests';tests.mkdir(parents=True)

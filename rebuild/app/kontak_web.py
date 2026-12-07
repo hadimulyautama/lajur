@@ -14,6 +14,7 @@ from fastapi import APIRouter, Depends, Form, HTTPException, Request
 from fastapi.responses import RedirectResponse, Response
 
 from . import kontak as k, kontak_csv, web
+from . import daftar_transaksi_mobile as mobile
 
 router = APIRouter()
 SELECT = """SELECT c.id,c.revisi,c.tipe,c.nama,c.organisasi,c.email,c.telepon,c.alamat,
@@ -66,8 +67,10 @@ def listing(session,csrf,q, tipe, status, page, rows=None):
     if rows is not None:
         for ident,revision,jenis,nama,organisasi,grup,email,telepon,aktif in rows[:list_size()]:
             cells = (', '.join(k.TIPE[v] for v in jenis),organisasi,grup,email,telepon,'Aktif' if aktif else 'Diarsipkan')
-            body += (f'<tr><td><input type="checkbox" name="pilih" form="bulk-kontak" aria-label="Pilih {escape(nama)}" value="{ident}.{revision}"></td><td><a href="/kontak/{ident}">{escape(nama)}</a></td>'
-                     + ''.join('<td>'+escape(value or '—')+'</td>' for value in cells)+'</tr>')
+            checkbox=f'<input type="checkbox" name="pilih" form="bulk-kontak" aria-label="Pilih {escape(nama)}" value="{ident}.{revision}">'
+            desktop=[(checkbox,{'data-mobile-actions':'1'}),f'<a href="/kontak/{ident}">{escape(nama)}</a>',*[escape(value or '—')for value in cells]]
+            context=' · '.join(str(value)for value in(organisasi,grup,email,telepon)if value)
+            body+=mobile.row(desktop,day=None,url='/kontak/'+str(ident),number='',party=nama,amount='',status='Aktif'if aktif else'Diarsipkan',status_kind='success'if aktif else'neutral',marker=', '.join(k.TIPE[v]for v in jenis),balance=context)
         if not rows:
             msg = 'Belum ada kontak aktif.' if not q and not tipe and status=='aktif' and page==1 else 'Tidak ada kontak yang cocok.'
             body = f'<tr><td colspan="8" class="empty">{msg}</td></tr>'
@@ -77,13 +80,15 @@ def listing(session,csrf,q, tipe, status, page, rows=None):
           +'<label>Tindakan<select name="aksi"><option value="grup">Tetapkan grup</option><option value="arsip">Arsipkan</option>'
           +'<option value="aktif">Aktifkan kembali</option></select></label>'
           +'<label>Nama grup (untuk tindakan grup)<input name="grup" maxlength="100"></label><button>Terapkan pada pilihan</button></form></details>')
-    if rows is None: bulk=bulk.replace('id="bulk-kontak"','').replace('<button>','<button disabled>')
+    if rows is None:
+        bulk=bulk.replace('id="bulk-kontak"','').replace('<button>','<button disabled>')
+        body='<tr><td colspan="8" role="status">Memuat kontak…</td></tr>'
     export_url='/kontak/ekspor?'+escape(urlencode(dict(q=q,tipe=tipe,status=status)))
     return ('<style>.columns input[type=checkbox],td input[type=checkbox]{display:inline;width:20px;min-height:24px} @media print{nav,.topbar,form,main>p,main button,main details,th:first-child,td:first-child,#page-scaffold,#loading-state{display:none!important}'
-            '.app{display:block}main,.panel{padding:0;border:0}.table-wrap{overflow:visible}}</style><p><a class="action" href="/kontak/baru">Tambah kontak</a> · <a href="/kontak/grup">Kelola grup</a> · <a href="/kontak/impor">Impor CSV</a> · <a href="'+export_url+'">Ekspor hasil filter</a> · <button type="button" onclick="print()">Cetak halaman ini</button></p><section class="panel">'
-            + filters+bulk+column_controls()+'<div class="table-wrap"><table><caption>Daftar kontak</caption><thead><tr><th scope="col">Pilih</th>'
+            '.app{display:block}main,.panel{padding:0;border:0}.table-wrap{overflow:visible}}</style><p><a class="action" href="/kontak/baru">Tambah kontak</a> · <a href="/kontak/grup">Kelola grup</a> · <a href="/kontak/impor">Impor CSV</a> · <a href="'+export_url+'">Ekspor hasil filter</a> · <button type="button" onclick="print()">Cetak halaman ini</button></p><section class="panel contact-list">'
+            + mobile.STYLE+'<style>@media screen and (max-width:760px){.contact-list .columns{display:none}}</style>'+filters+bulk+column_controls()+'<div class="table-wrap"><table data-transaction-list data-list-primary><caption>Daftar kontak</caption><thead><tr><th scope="col">Pilih</th>'
             + ''.join(f'<th scope="col">{col}</th>' for col in HEADERS)
-            + '</tr></thead><tbody>'+body+'</tbody></table></div>'+nav+'</section>')
+            + '</tr></thead><tbody>'+body+'</tbody></table></div>'+mobile.SCRIPT+nav+'</section>')
 
 
 @router.get('/kontak')
@@ -248,17 +253,20 @@ def daftar_grup(request: Request):
     csrf=request.cookies.get('lajur_csrf','')
     new=group_form(session,csrf,uuid4())
     def layout(body,footer=""):
-        return ('<section class="panel"><h2>Tambah grup</h2>'+new
-                +'</section><section class="panel"><div class="table-wrap"><table><thead><tr>'
-                +'<th>Grup</th><th>Jumlah kontak</th><th>Kelola</th></tr></thead><tbody>'+body+'</tbody></table></div>'+footer+'</section>')
+        return (mobile.STYLE+'<section class="panel"><h2>Tambah grup</h2>'+new
+                +'</section><section class="panel"><div class="table-wrap"><table data-transaction-list data-list-primary><thead><tr>'
+                +'<th>Grup</th><th>Jumlah kontak</th><th>Kelola</th></tr></thead><tbody>'+body+'</tbody></table></div>'+footer+mobile.SCRIPT+'</section>')
     def load():
         with web._principal(session,read_snapshot=True) as conn:
             rows=conn.execute("""SELECT g.id,g.nama,count(c.id) FROM lajur.grup_kontak g LEFT JOIN lajur.kontak c
                 ON (g.perusahaan_id,g.id)=(c.perusahaan_id,c.grup_id) GROUP BY g.id,g.perusahaan_id,g.nama ORDER BY lower(g.nama),g.id LIMIT %s OFFSET %s""",(list_size()+1,list_offset(list_page()))).fetchall()
-        return layout(''.join(f'<tr><td>{escape(name)}</td><td>{count}</td><td><details><summary>Kelola {escape(name)}</summary>'
-                              +group_form(session,csrf,ident,name,name,count)+'</details></td></tr>' for ident,name,count in rows[:list_size()])
-                      or '<tr><td colspan="3">Tidak ada grup pada halaman ini.</td></tr>',history_controls(rows,'page','Grup per halaman'))
-    return web._stream_page('Grup kontak',session,request,load,layout(''))
+        entries=''
+        for ident,name,count in rows[:list_size()]:
+            actions='<details><summary>Kelola '+escape(name)+'</summary>'+group_form(session,csrf,ident,name,name,count)+'</details>'
+            cells=[escape(name),str(count),(actions,{'data-mobile-actions':'1'})]
+            entries+=mobile.row(cells,day=None,url='',row_key='grup:'+str(ident),number='',party=name,amount='',status='',marker=str(count)+' kontak')
+        return layout(entries or '<tr><td colspan="3">Tidak ada grup pada halaman ini.</td></tr>',history_controls(rows,'page','Grup per halaman'))
+    return web._stream_page('Grup kontak',session,request,load,layout('<tr><td colspan="3" role="status">Memuat grup kontak…</td></tr>'))
 
 
 @router.post('/kontak/grup/{ident}')

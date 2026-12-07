@@ -3,6 +3,7 @@ from .list_paging import history_controls
 from .list_paging import size as list_size,offset as list_offset,sql as list_sql,controls as list_controls
 from html import escape
 from . import jurnal_umum as domain,isian_tanggal
+from . import daftar_transaksi_mobile as mobile
 from .tampilan_tanggal import tanggal_tampil
 from .baris_jurnal_ui import controls as line_controls
 BASE=domain.BASE
@@ -89,7 +90,7 @@ def list_actions():
 def listing(rows,page,*,loading=False,general=False):
     listing_base='/jurnal-umum' if general else BASE
     note='Seluruh jurnal yang sudah dibukukan, termasuk jurnal manual, transaksi modul dan pembalik. Ubah/Hapus dilakukan dari transaksi asal.' if general else 'Jurnal yang diinput sendiri serta draf lama yang belum diposting. Draf tidak mengubah saldo.'
-    body=STYLE+'<section class="panel">'+('' if general else list_actions())+'<p>'+note+' Jumlah adalah total debit jurnal, bukan nominal faktur atau saldo bersih.</p><div class="table-wrap"><table class="journal-table journal-list"><caption>'+('Jurnal Umum' if general else 'Jurnal Manual')+'</caption>'+LIST_HEAD+'<tbody>'
+    body=STYLE+mobile.STYLE+'<section class="panel">'+('' if general else list_actions())+'<p>'+note+' Jumlah adalah total debit jurnal, bukan nominal faktur atau saldo bersih.</p><div class="table-wrap"><table class="journal-table journal-list" data-transaction-list data-list-primary><caption>'+('Jurnal Umum' if general else 'Jurnal Manual')+'</caption>'+LIST_HEAD+'<tbody>'
     for r in rows[:list_size()]:
         legacy=r.get('jenis')=='lama';draft=r['aksi']=='draf'
         path=('/jurnal/'+str(r['id'])) if general else BASE+('/draf/' if legacy else '/')+str(r['akar_id'])
@@ -97,9 +98,12 @@ def listing(rows,page,*,loading=False,general=False):
         status={'buat':'Tercatat','ubah':'Diubah','hapus':'Dihapus','draf':'Draf','balik':'Pembalik'}[r['aksi']]
         total=domain.display_total(r['baris'])
         identity=('<small class="journal-status">Jurnal '+e(r['nomor_jurnal'])+'</small>' if r.get('nomor_jurnal') and r['nomor_jurnal']!=r.get('nomor') else '')
-        body+='<tr><td><a href="'+path+'">'+e(label)+'</a>'+identity+'<span class="journal-status">'+status+'</span>'+('<small class="journal-status">Versi '+e(r['nomor_versi'])+'</small>' if r.get('nomor_versi') and r['nomor_versi']!=r['nomor'] else '')+'</td><td>'+e(r['referensi'] or '—')+'</td><td>'+e(tanggal_tampil(r['tanggal']) if r['tanggal'] else 'Belum ditentukan')+'</td><td class="number">'+(money(total) if total is not None else 'Periksa isian')+'</td></tr>'
+        first='<a href="'+path+'">'+e(label)+'</a>'+identity+'<span class="journal-status">'+status+'</span>'+('<small class="journal-status">Versi '+e(r['nomor_versi'])+'</small>' if r.get('nomor_versi') and r['nomor_versi']!=r['nomor'] else '')
+        cells=[first,e(r['referensi'] or '—'),e(tanggal_tampil(r['tanggal']) if r['tanggal'] else 'Belum ditentukan'),(money(total) if total is not None else 'Periksa isian',{'class':'number'})]
+        extra=('Jurnal '+str(r['nomor_jurnal'])if r.get('nomor_jurnal')and r['nomor_jurnal']!=r.get('nomor')else'')
+        body+=mobile.row(cells,day=r['tanggal'],url=path,number=label,party=r['referensi']or'Jurnal tanpa referensi',amount=money(total)if total is not None else'Periksa isian',status=status,status_kind='warning'if draft else'danger'if r['aksi']=='hapus'else'neutral',marker='Total debit jurnal',balance=extra)
     if not rows:body+='<tr><td colspan="4">'+('Memuat jurnal…' if loading else 'Belum ada jurnal.')+'</td></tr>'
-    return body+'</tbody></table></div>'+list_controls(listing_base,page,len(rows)>list_size(),count=len(rows),loading=loading)+'</section>'
+    return body+'</tbody></table></div>'+mobile.SCRIPT+list_controls(listing_base,page,len(rows)>list_size(),count=len(rows),loading=loading)+'</section>'
 
 
 def legacy_detail(row,*,csrf,company,posting_enabled,error="",posting_date="",request_key=None,revision=None):
@@ -134,20 +138,20 @@ def legacy_detail(row,*,csrf,company,posting_enabled,error="",posting_date="",re
 
 def detail(row,history,reason='',*,actor='',company=''):
     root=str(row['akar_id'])
-    body=STYLE+'<section class="panel"><h2>'+e(row['nomor'])+'</h2><div class="journal-actions">'
+    body=STYLE+mobile.STYLE+'<section class="panel"><h2>'+e(row['nomor'])+'</h2><div class="journal-actions">'
     if row['aksi']!='hapus' and not reason:body+='<a href="'+BASE+'/'+root+'/ubah">Ubah</a><a href="'+BASE+'/'+root+'/hapus">Hapus</a>'
     body+='</div>'
     if reason:body+='<p>'+e(reason)+' Ubah dan Hapus tidak tersedia.</p>'
     if row['aksi']=='hapus':body+='<p role="status">Jurnal dihapus. Jurnal asal dan pembalik tersimpan dalam riwayat.</p>'
     body+='<dl class="journal-summary"><div><dt>Tanggal Transaksi</dt><dd>'+e(tanggal_tampil(row['tanggal']))+'</dd></div><div><dt>Referensi</dt><dd>'+e(row['referensi'] or '—')+'</dd></div><div><dt>Versi</dt><dd>'+str(row['versi'])+'</dd></div></dl><div class="table-wrap"><table class="journal-table"><thead><tr><th>Akun</th><th>Deskripsi</th><th>Debit</th><th>Kredit</th></tr></thead><tbody>'
     for r in row['baris']:body+='<tr><td>'+e(r['akun'])+'</td><td>'+e(r['deskripsi'])+'</td><td class="number">'+money(r['debit'])+'</td><td class="number">'+money(r['kredit'])+'</td></tr>'
-    total=sum(r['debit'] for r in row['baris']);body+='</tbody><tfoot><tr><th colspan="2">Total</th><td class="number">'+money(total)+'</td><td class="number">'+money(total)+'</td></tr></tfoot></table></div></section><section class="panel"><h2>Riwayat jurnal</h2><ol>'
+    total=sum(r['debit'] for r in row['baris']);body+='</tbody><tfoot><tr><th colspan="2">Total</th><td class="number">'+money(total)+'</td><td class="number">'+money(total)+'</td></tr></tfoot></table></div></section><section class="panel"><h2>Riwayat jurnal</h2><ol data-record-items data-list-items data-list-primary>'
     for r in history[:list_size()]:
-        body+='<li>Versi '+str(r['versi'])+' — '+e({'buat':'Dibuat','ubah':'Diubah','hapus':'Dihapus'}[r['aksi']])+': '+e(r['nomor'])
+        body+='<li data-record-row data-row-key="'+e('jurnal-manual:'+str(root)+':versi:'+str(r['versi']))+'">Versi '+str(r['versi'])+' — '+e({'buat':'Dibuat','ubah':'Diubah','hapus':'Dihapus'}[r['aksi']])+': '+e(r['nomor'])
         for key,label in [('jurnal_id','Jurnal'),('pembalik_id','Pembalik')]:
             if r[key]:body+=' · <a href="/jurnal/'+str(r[key])+'">'+label+'</a>'
         body+='</li>'
-    return body+'</ol>'+history_controls(history,'versi_page','Versi jurnal per halaman')+'</section>'+clear_pending(root,base=BASE,actor=actor,company=company)
+    return body+'</ol>'+history_controls(history,'versi_page','Versi jurnal per halaman')+'</section>'+clear_pending(root,base=BASE,actor=actor,company=company)+mobile.SCRIPT
 
 def clear_pending(root,*,base,actor,company):
     # Only request identifiers, never amounts, CSRF/session tokens or line data.

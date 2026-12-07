@@ -86,9 +86,11 @@ def resolve(conn,journals):
         from .nomor_jurnal import enrich
         return enrich(conn,journals,{})
     parts=[];params=[]
+    # UNION column4 also carries compound order/dp paths; normalize only that
+    # URL component to text. Journal UUID keys and stored numbers stay typed.
     for s in specs:
         action="CASE WHEN "+s.kind_field+"='balik' THEN 'balik' ELSE %s::text END" if s.kind_field else '%s::text'
-        parts.append('SELECT '+s.journal+' AS jurnal,'+s.number+' AS nomor,'+s.physical+' AS nomor_versi,'+s.document+' AS dokumen,%s::text AS label,%s::text AS path,'+action+' AS aksi,'+(s.reference or 'NULL::text')+' AS referensi_sumber FROM '+s.clause+' WHERE '+s.journal+'=ANY(%s::uuid[])')
+        parts.append('SELECT '+s.journal+' AS jurnal,'+s.number+' AS nomor,'+s.physical+' AS nomor_versi,'+'('+s.document+')::text AS dokumen,%s::text AS label,%s::text AS path,'+action+' AS aksi,'+(s.reference or 'NULL::text')+' AS referensi_sumber FROM '+s.clause+' WHERE '+s.journal+'=ANY(%s::uuid[])')
         params.extend((s.label,s.path,s.kind,list(journals)))
     sql=' UNION ALL '.join(parts)
     result={}
