@@ -16,16 +16,26 @@ class Routes(unittest.TestCase):
     def test_roots_have_no_fake_home_or_back(self):
         token=h._request.set(('/biaya','GET',''))
         try:
-            html=h.breadcrumb('Biaya')
+            html=h.page_header('Biaya')
             self.assertIn('aria-current="page">Biaya',html)
             self.assertIn(' hidden>',html)
             self.assertNotIn('href="/login"',html)
+        finally:h._request.reset(token)
+    def test_page_title_escapes_once_and_back_keeps_an_accessible_name(self):
+        token=h._request.set(('/biaya/dokumen/baru','GET',''))
+        try:
+            html=h.page_header('<script>title</script> & biaya')
+            self.assertEqual(html.count('<h1>'),1)
+            self.assertIn('<h1>&lt;script&gt;title&lt;/script&gt; &amp; biaya</h1>',html)
+            self.assertNotIn('<script>title</script>',html)
+            self.assertIn('aria-label="Kembali"',html)
+            self.assertIn('data-nav-back href="/biaya"',html)
         finally:h._request.reset(token)
     def test_validation_uses_safe_get_context(self):
         token=h._request.set(('/jurnal-manual/'+str(uuid4())+'/buat','POST','/jurnal-manual/baru'))
         try:
             self.assertEqual(h.logical_path(),'/jurnal-manual/baru')
-            self.assertIn('data-navigation-path="/jurnal-manual/baru"',h.breadcrumb('Tambah'))
+            self.assertIn('data-navigation-path="/jurnal-manual/baru"',h.page_header('Tambah'))
         finally:h._request.reset(token)
     def test_escaping_and_real_account_actions(self):
         html=h.toolbar('<bad>','a<b@example.invalid','',[('Biaya','/biaya/dokumen/baru')])
@@ -65,7 +75,7 @@ class RecurringExpenseNavigation(unittest.TestCase):
         for suffix,expected in(('',self.base),('/ubah',self.base+'/'+self.ident),('/tindakan/jeda',self.base+'/'+self.ident)):
             token=h._request.set((self.base+'/'+self.ident+suffix,'GET',''))
             try:
-                html=h.breadcrumb('Biaya Berulang')
+                html=h.page_header('Biaya Berulang')
                 self.assertIn('data-nav-back href="'+expected+'"',html)
                 self.assertIn('aria-current="page"',html)
             finally:h._request.reset(token)
