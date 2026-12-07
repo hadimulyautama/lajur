@@ -125,7 +125,7 @@ def callback(core,config,sql_bytes):
     def install(c,before,out,deadline):
         bindings=core.system_bindings41(c);security=core.system_security41(c)
         core.record(out/'migration-intent.json',dict(operation=config['operation'],sql_sha256=config['sql_sha256'],modules=config['modules_after'][-2:],backup4_sha256=BACKUP4_SHA))
-        env={'PATH':'/usr/bin:/bin','PGOPTIONS':'-c default_transaction_read_only=off -c lock_timeout=5000 -c statement_timeout=30000','LC_ALL':'C.UTF-8'}
+        env={'PATH':'/usr/bin:/bin','PGOPTIONS':'-c default_transaction_read_only=off -c lock_timeout=5000 -c statement_timeout=30000 -c jit=off','LC_ALL':'C.UTF-8'}
         with(out/'migration-stdout.private').open('xb')as stream:
             os.chmod(stream.name,0o600)
             core.run_pg(['/usr/lib/postgresql/18/bin/psql','-X','-w','-v','ON_ERROR_STOP=1','-h','/var/run/postgresql','-U','postgres','-d','postgres'],out,'migration57to58',deadline,data=sql_bytes,stdout=stream,env=env)

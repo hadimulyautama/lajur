@@ -2,6 +2,7 @@
 import ast
 import copy
 import hashlib
+import io
 import importlib.util
 import json
 import os
@@ -9,7 +10,7 @@ from pathlib import Path
 import sys
 import types
 import unittest
-from unittest.mock import patch
+from unittest.mock import Mock, patch
 
 ROOT=Path(__file__).resolve().parents[1]
 spec=importlib.util.spec_from_file_location('biaya69_maintenance_tested',ROOT/'tools/biaya69_maintenance.py')
@@ -135,6 +136,34 @@ class Sealing(unittest.TestCase):
                 with self.assertRaisesRegex(RuntimeError,'drain'):operator.validate_config(cfg,data)
                 cfg['reader58_workers0_drained']=True;cfg['target']['RAILWAY_SERVICE_ID']='other'
                 with self.assertRaisesRegex(RuntimeError,'service/deployment'):operator.validate_config(cfg,data)
+
+
+class MigrationProcess(unittest.TestCase):
+    def test_jit_disabled_only_on_migration_child_with_same_sql_and_timeouts(self):
+        class Observed(RuntimeError):pass
+        class PrivateOutput:
+            def __truediv__(self,name):
+                self.name=name;return self
+            def open(self,mode):
+                self.assert_mode=mode;stream=io.BytesIO();stream.name='mock-private-output';return stream
+        out=PrivateOutput()
+        run_pg=Mock(side_effect=Observed)
+        core=types.SimpleNamespace(system_bindings41=Mock(return_value=[]),
+            system_security41=Mock(return_value={}),record=Mock(),run_pg=run_pg)
+        cfg,_=config()
+        with patch.object(operator.os,'chmod'),self.assertRaises(Observed):
+            operator.callback(core,cfg,b'exact-sealed-sql')(None,{},out,123.0)
+        self.assertEqual(run_pg.call_count,1)
+        args,kwargs=run_pg.call_args
+        self.assertEqual(args[2:4],('migration57to58',123.0))
+        self.assertEqual(kwargs['data'],b'exact-sealed-sql')
+        self.assertEqual(kwargs['env'],{'PATH':'/usr/bin:/bin',
+            'PGOPTIONS':'-c default_transaction_read_only=off -c lock_timeout=5000 -c statement_timeout=30000 -c jit=off',
+            'LC_ALL':'C.UTF-8'})
+        self.assertEqual(args[0],['/usr/lib/postgresql/18/bin/psql','-X','-w','-v',
+            'ON_ERROR_STOP=1','-h','/var/run/postgresql','-U','postgres','-d','postgres'])
+        self.assertEqual(out.assert_mode,'xb')
+        self.assertTrue(kwargs['stdout'].closed)
 
 
 if __name__=='__main__':unittest.main()
