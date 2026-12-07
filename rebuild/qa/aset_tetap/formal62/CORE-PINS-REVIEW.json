@@ -1,0 +1,164 @@
+{
+  "status": "CANDIDATE_CORE62_PINS_VERIFIED_V1_V2_COMPARISON_NOT_FINAL72",
+  "version": "0062_aset_tetap",
+  "migration_sha256": "0b518db1cb23dbb0c3914c212b1d2cacf7f7c9854b388d44d408863140f767a0",
+  "catalogue62": "3745e1e8ef7cc3c1df7c4f861c300b2b7a2cca4bf6347832053688d4edbb8792",
+  "system_after62": "6b085f586e0e021bacb6462f6a71c55c5f3976c35f717b2da96d35911bc2f3c9",
+  "core_after62": "d44d965cbaaadc1cf052131df3ec4e1445ee33a317a646f127698a3ece48a587",
+  "module_tables": [
+    "asal_pesanan_aset_kandidat",
+    "aset_register",
+    "audit_aset_register",
+    "audit_penawaran_aset_kandidat",
+    "audit_penerimaan_aset_kandidat",
+    "audit_rencana_susut_kandidat",
+    "bukti_penerimaan_aset_kandidat",
+    "entry_susut_kandidat",
+    "event_nonstok_kandidat",
+    "koreksi_susut_kandidat",
+    "penawaran_aset_kandidat",
+    "perolehan_nonstok_kandidat",
+    "profil_akun_aset62",
+    "profil_nonstok_kandidat",
+    "profil_susut_posting_kandidat",
+    "rencana_susut_aset_kandidat",
+    "request_aset_kandidat",
+    "review_susut_posting_kandidat",
+    "urut_aset62"
+  ],
+  "module_functions": [
+    "_akun_aset_nonkas62",
+    "_jaga_kontrol_persediaan_aset62",
+    "_kas_bank_mulai7",
+    "_konteks_nonstok_kandidat",
+    "_kontrak_aset62",
+    "_kunci_request_aset62",
+    "_mulai_request_keuangan_aset62",
+    "_nomor_aset62",
+    "_selesai_request_keuangan_aset62",
+    "_sumber_jurnal61_aset62",
+    "_sumber_nomor_jurnal37",
+    "balik_susut62",
+    "balik_susut_fixture",
+    "binding_susut_posting_kandidat",
+    "buat_perolehan_aset62",
+    "buat_perolehan_nonstok_kandidat",
+    "bukti_aktif_aset62",
+    "bukti_aktif_aset_kandidat",
+    "klaim_request_aset_kandidat",
+    "kunci_request_biaya",
+    "posting_susut62",
+    "posting_susut_fixture",
+    "registri_aset_tetap62",
+    "review_susut62",
+    "review_susut_fixture",
+    "saldo_nonstok_kandidat",
+    "saldo_perolehan_aset62",
+    "simpan_aset_register",
+    "simpan_aset_register62",
+    "simpan_nonstok_kandidat",
+    "simpan_penawaran_aset62",
+    "simpan_penawaran_aset_kandidat",
+    "simpan_penerimaan_aset62",
+    "simpan_penerimaan_aset_kandidat",
+    "simpan_perolehan_aset62",
+    "simpan_profil_akun_aset62",
+    "simpan_rencana_susut62",
+    "simpan_rencana_susut_kandidat",
+    "snapshot_koreksi_susut62",
+    "snapshot_koreksi_susut_kandidat",
+    "snapshot_nonstok_kandidat",
+    "snapshot_perolehan_aset62",
+    "snapshot_posting_susut62",
+    "snapshot_review_susut62",
+    "snapshot_review_susut_kandidat",
+    "snapshot_susut_posting_kandidat"
+  ],
+  "module_tables_count": 19,
+  "module_functions_count": 46,
+  "new_functions_count": 43,
+  "prior_hash_overrides": [
+    {
+      "index": 3,
+      "query_sha256": "85a4ff64be8c87b08363ce385febefbee502cede66a768eda9072a85e3256369",
+      "expected_before": "707ee8043eddadb8134e86c90af2797cb0e05a05795de6aae58b802ad417a71f",
+      "candidate_after": "f86898836d33551f7773b4bc296d8b604bfece256b689da8380994f103e6fa3a",
+      "cause_components": [
+        "functions"
+      ]
+    },
+    {
+      "index": 4,
+      "query_sha256": "7e87677d20f5ba6a698362c0129ab7c8a8ce3598b25481640ebd1cfb84ee29df",
+      "expected_before": "ed34908712a6ccb28ae70070e4cecb6fa4ba1e3e7da6b1aa0a50d4c4561d92bc",
+      "candidate_after": "9a33107733a73232098ac6095176d6ce6f06d386a048c6d480f7d50fbc5a1ded",
+      "cause_components": [
+        "functions",
+        "triggers"
+      ]
+    },
+    {
+      "index": 22,
+      "query_sha256": "8d9fd00593e006f10ac1b71a6304401e895d2d052f5bb3d26f92698c3bc4658f",
+      "expected_before": "99c3108b6bbc576f8a4edb0011cb2b598b4c7100ab572bf70f7d13c07ca12766",
+      "candidate_after": "6b085f586e0e021bacb6462f6a71c55c5f3976c35f717b2da96d35911bc2f3c9",
+      "cause_components": [
+        "triggers"
+      ]
+    },
+    {
+      "index": 43,
+      "query_sha256": "e3d37efb84e3acabd79672b20badce8a5f414bbf40bf068fcec38bd0e9ff57c1",
+      "expected_before": "f653d52d3ebd2e456f51d9e7e133bf776645b6ada2783f4289337f6ed8b31161",
+      "candidate_after": "025045eaa29365533758bf8e1d487fadd5f0f8db41957696574e95e310180317",
+      "cause_components": [
+        "functions"
+      ]
+    },
+    {
+      "index": 45,
+      "query_sha256": "31262a94bd11a283457b8be3db5101a8bdb19d6bf65460fb8b3b73cfe018cb88",
+      "expected_before": "20cb0a1565efd008510a0ef8b4ebd0a82ce380cf100170532d68e2b7eee04239",
+      "candidate_after": "15d23733af19c3aaa7197e29e2be53c166f45a50171714bde5e1799b618d827c",
+      "cause_components": [
+        "functions"
+      ]
+    },
+    {
+      "index": 47,
+      "query_sha256": "f730bf7d1072d07aa35c7d3f340fb8d10870a68f82a87d6290b18c14c2b31514",
+      "expected_before": "50d864c4e4bade387f41478a32c86d6fb530cd042a755cb915de09172163b3c0",
+      "candidate_after": "899a21c8803e1622de13f71b629e4421a19f897a29cbcbbb7a442c8a9d3195ec",
+      "cause_components": [
+        "functions"
+      ]
+    },
+    {
+      "index": 49,
+      "query_sha256": "98ae717bdf586fab3d65faa6dfa45a920654980543f85498660bddc7e02da190",
+      "expected_before": "7386c47ff58a6c0c4fabf8ac2bb0a2fb1531fdd0ee635b049ac2647487802784",
+      "candidate_after": "014587b9fb9062f281422290e43e1920dae48f4289dc9f1a79bbd4b2b521bd58",
+      "cause_components": [
+        "functions"
+      ]
+    }
+  ],
+  "registry_replacement": {
+    "prior_query": "SELECT lajur.registri_rekonsiliasi_bank61()",
+    "successor_query": "SELECT lajur.registri_aset_tetap62()",
+    "expected": "0b518db1cb23dbb0c3914c212b1d2cacf7f7c9854b388d44d408863140f767a0",
+    "source_predecessors": 58,
+    "successor_total_markers": 59,
+    "never_accept_none": true
+  },
+  "source_v1_sql_sha256": "2e2d83593966ea45febd3b81fb7eac9636848a85c477ae9d536569f2a5e56b1c",
+  "profile_body_before_sha256": "9b59c822a7ae1ac25d60e05ae64b297719d7909789824e7168e0f6d9f6d3b07c",
+  "profile_body_after_sha256": "73e9fc0e9c008dee20d81d395527f4b81bde5319f72be086e00031390429d726",
+  "metadata_delta61_to62_sha256": "4d8c62a6b9c74ed910a0c9394c3ef1d4a77e889e4edc218bedb477ebf4d82cb3",
+  "limits": [
+    "Candidate root-applied Python pins only; application/startup/operator files untouched",
+    "Manual core62 stage only; automation63 source/metadata/rights replacements not yet defined",
+    "No partial Beta rollout; final72 must include KasBank+header+assets+63 automation and asset-inclusive restore",
+    "No business-row/sequence-value comparison, financial QA, operator rehearsal or backup/restore by this review"
+  ]
+}

@@ -99,6 +99,30 @@ if faktur_jasa_web.enabled():
 from .biaya_berulang58_web import router as biaya_berulang58_router
 app.include_router(biaya_berulang58_router)
 
+# Release gates inside every asset route reject disabled/partial installations.
+# The old standalone evidence simulator is deliberately not mounted.
+from .aset_register_web import router as aset_register_router
+from .aset_pengaturan62_web import router as aset_pengaturan_router
+from .aset_nonstok_web import router as aset_nonstok_router
+from .aset_penawaran_web import router as aset_penawaran_router
+from .aset_penerimaan_web import router as aset_penerimaan_router
+from .aset_susut_web import router as aset_susut_router
+from .aset_susut_posting_web import router as aset_susut_posting_router
+from .aset_susut_koreksi_web import router as aset_susut_koreksi_router
+for asset_router in (aset_pengaturan_router,aset_penawaran_router,aset_penerimaan_router,aset_susut_koreksi_router,
+                     aset_susut_posting_router,aset_susut_router,aset_nonstok_router,aset_register_router):
+    app.include_router(asset_router)
+
+@app.on_event('startup')
+async def start_asset_depreciation():
+    import asyncio
+    from . import aset_susut62_runner as runner
+    app.state.asset_depreciation_stop=None
+    app.state.asset_depreciation_task=None
+    if runner.enabled():
+        app.state.asset_depreciation_stop=asyncio.Event()
+        app.state.asset_depreciation_task=asyncio.create_task(runner.serve(app.state.asset_depreciation_stop))
+
 @app.on_event('startup')
 async def start_recurring_expenses():
     import asyncio
@@ -134,7 +158,7 @@ async def stop_schedules():
     import asyncio
     tasks=[]
     # Stop both schedulers before waiting; the shutdown budget is shared.
-    for name in ('recurring','prepaid','expense_recurring'):
+    for name in ('recurring','prepaid','expense_recurring','asset_depreciation'):
         stop=getattr(app.state,name+'_stop',None)
         task=getattr(app.state,name+'_task',None)
         if stop is not None:stop.set()
@@ -212,6 +236,16 @@ def health():
             from . import rekonsiliasi_bank_gate as bank_matching
             if (bank_matching.configured() or bank_matching.installed(connection)) and not bank_matching.ready(connection):
                 raise ValueError('Reader Rekonsiliasi Bank belum siap.')
+            from . import aset_gate62 as assets
+            asset_present=assets.installed(connection)
+            if asset_present and not assets.ready(connection):
+                raise ValueError('Instalasi Aset Tetap belum terverifikasi.')
+            if assets.enabled()and not assets.automatic_ready(connection):
+                raise ValueError('Aset Tetap memerlukan kontrak otomasi lengkap.')
+            if os.getenv('LAJUR_ASET_SUSUT_RUNNER_ENABLED')=='1'and(not assets.writable()or not assets.automatic_ready(connection)):
+                raise ValueError('Worker aset memerlukan fitur dan reader otomasi aktif.')
+            if asset_present and any(value=='1'for name,value in os.environ.items()if name.startswith('LAJUR_ASET_')and('CANDIDATE'in name or'ISOLATED'in name)):
+                raise ValueError('Mode fixture terpisah tidak boleh aktif pada instalasi aset formal.')
             from . import pembelian_gate,pembelian_bayar_gate,pembelian_ppn60_gate
             if pembelian_ppn60_gate.configured() and not pembelian_gate.writable():
                 raise ValueError('PPN Pembelian memerlukan Pembelian Barang dan posting persediaan aktif.')

@@ -1,0 +1,13 @@
+{
+  "source": "fc9a03d4c5bf88d4c5a2211cee56ecd397e88ca1",
+  "files": {
+    "aset_nonstok.sql": "b5e4e5f21ac2bbfb6e54c9a1a7b4ee8dea3543e079c80136bbb0f9601dc7df3c",
+    "aset_penawaran.sql": "ff41061d883dd672d363f1143c23261c4afc87c11d5cc049375c85ae614ba92f",
+    "aset_penerimaan.sql": "3f57f2f3b4f00a1fa66d84c38726d7ce8749fcf74045539b17d4c77ab01f1d1c",
+    "aset_register.sql": "817c61b8799f2506e3adb2662f0f91a507c2d62b610dfa9c12033e74cd1f21e6",
+    "aset_request.sql": "56c19fded092a30de13cec69740f60c7cd9f95af557613fcf96983437ed6babb",
+    "aset_susut.sql": "bbaa280986d24bb317ce5cf394d92eea0a8c8c3dfc4d2c72dfd97db41decb585",
+    "aset_susut_koreksi.sql": "68c570817cf33c3708dd632b531a64ef2bc0da755279f660a22d958e4ff3d14f",
+    "aset_susut_posting.sql": "db339759810820ec5c44e68397fada8e526d2dbbbbcf94f94bbcc6eb2f57dd8e"
+  }
+}

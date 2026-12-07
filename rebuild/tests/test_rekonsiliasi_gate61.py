@@ -7,6 +7,7 @@ from types import SimpleNamespace
 from unittest.mock import Mock,AsyncMock,patch
 sys.path.insert(0,str(Path(__file__).resolve().parents[1]))
 from app import rekonsiliasi_bank_gate as bank,pembelian_ppn60_gate as prior,role_login_gate as login
+from app import aset_gate62 as asset
 
 class Connection:
     def __init__(self,public=False,marker=False):self.public=public;self.marker=marker;self.calls=[]
@@ -14,12 +15,14 @@ class Connection:
         self.calls.append((q,p))
         if q==bank.FOOTPRINT:return SimpleNamespace(fetchone=lambda:(self.public,))
         if q==bank.STARTUP_FOOTPRINT:return SimpleNamespace(fetchone=lambda:(self.public or self.marker,))
+        if q==asset.FOOTPRINT:return SimpleNamespace(fetchone=lambda:(False,))
         raise AssertionError('Unexpected SQL: '+q[:80])
 
 class AsyncConnection:
     def __init__(self,present):self.present=present;self.calls=[]
     async def execute(self,q,p=None):
         self.calls.append((q,p))
+        if q==asset.FOOTPRINT:return SimpleNamespace(fetchone=AsyncMock(return_value=(False,)))
         if q!=bank.FOOTPRINT:raise AssertionError('Unexpected SQL')
         return SimpleNamespace(fetchone=AsyncMock(return_value=(self.present,)))
 

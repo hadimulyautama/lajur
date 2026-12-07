@@ -59,6 +59,7 @@ class HeaderRequestContext:
             _request.reset(token)
 
 ROOTS = (
+    ('/aset-tetap', 'Aset Tetap'), ('/pembelian-aset', 'Pembelian Aset'), ('/penawaran-aset', 'Penawaran Aset'),
     ('/biaya-dibayar-di-muka', 'Biaya Dibayar di Muka'),
     ('/manufaktur/konversi', 'Konversi Produk'),
     ('/persediaan/saldo-awal', 'Saldo Awal'),
@@ -90,6 +91,33 @@ def route(path, title='Halaman'):
     """Return (root, crumbs). Identifiers stay in URLs, never become labels."""
     aliases = {'/persediaan': '/persediaan/gudang', '/pembelian': '/pembelian/tagihan', '/kas-bank/biaya': '/biaya'}
     path = aliases.get(path, path)
+    asset=re.fullmatch(r'/aset-tetap/('+_UUID+r')/(akun|penyusutan-buku|posting-buku|koreksi-buku)(?:/(.*))?',path)
+    if asset:
+        detail='/aset-tetap/'+asset[1];section=detail+'/'+asset[2]
+        label={'akun':'Akun Aset','penyusutan-buku':'Penyusutan','posting-buku':'Riwayat Penyusutan','koreksi-buku':'Koreksi Penyusutan'}[asset[2]]
+        crumbs=[('/aset-tetap','Aset Tetap'),(detail,'Detail Aset')]
+        if not asset[3]:return '/aset-tetap',[*crumbs,('',label)]
+        tail=asset[3];action=tail.rsplit('/',1)[-1]
+        current='Hasil Penyimpanan'if tail.startswith('status/')else'Detail Jurnal'if tail.startswith('jurnal/')else{'mulai':'Aktifkan Penyusutan','hentikan':'Hentikan Penyusutan'}.get(action,'Koreksi Penyusutan'if asset[2]=='koreksi-buku'else'Periksa Penyusutan')
+        return '/aset-tetap',[*crumbs,(section,label),('',current)]
+    asset_form=re.fullmatch(r'/(aset-tetap|pembelian-aset|penawaran-aset)/('+_UUID+r')/form/([^/]+)',path)
+    if asset_form:
+        root='/'+asset_form[1];detail=root+'/'+asset_form[2]
+        label=dict(ROOTS)[root]
+        current={'ubah_info':'Ubah Informasi','catat_tiba':'Catat Kedatangan','catat_siap':'Siap Digunakan','dp':'Bayar DP','akui':'Akui Perolehan','alokasi':'Alokasi DP','bayar':'Bayar Tagihan','balik':'Koreksi Transaksi','terima':'Terima Penawaran','tolak':'Tolak Penawaran','pesan':'Buat Pembelian'}.get(asset_form[3],'Periksa Tindakan')
+        return root,[(root,label),(detail,'Detail'),('',current)]
+    asset_proof=re.fullmatch(r'/pembelian-aset/('+_UUID+r')/bukti(?:/(.*))?',path)
+    if asset_proof:
+        detail='/pembelian-aset/'+asset_proof[1];collection=detail+'/bukti';tail=asset_proof[2]or''
+        crumbs=[('/pembelian-aset','Pembelian Aset'),(detail,'Detail Pembelian')]
+        if not tail:return '/pembelian-aset',[*crumbs,('','Serah Terima')]
+        current='Catat Serah Terima'if tail=='baru'else'Hasil Penyimpanan'if tail.startswith('status/')else'Detail Serah Terima'
+        crumbs.append((collection,'Serah Terima'))
+        doc=re.fullmatch('('+_UUID+r')/form/([^/]+)',tail)
+        if doc:
+            crumbs.append((collection+'/'+doc[1],'Detail Serah Terima'))
+            current={'terima':'Terima','review':'Ubah Bukti Penguasaan','tolak':'Tolak','cabut':'Cabut'}.get(doc[2],'Periksa')+' Serah Terima'
+        return '/pembelian-aset',[*crumbs,('',current)]
     if re.fullmatch('/pembelian/pembayaran/' + _UUID + '/hapus', path):
         return '/pembelian/tagihan', [('/pembelian/tagihan', 'Tagihan Pembelian'), ('', 'Hapus Pembayaran')]
     if re.fullmatch('/jurnal/' + _UUID, path):

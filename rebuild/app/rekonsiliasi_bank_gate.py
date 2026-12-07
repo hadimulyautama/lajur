@@ -31,12 +31,17 @@ def pinned():
 
 
 def ready(conn):
+    from . import aset_gate62 as asset
+    if asset.installed(conn):return asset.ready(conn)
     if not installed(conn):return False
     contract=_contract()
     return contract is not None and contract.pinned()and contract.ready(conn)
 
 
 async def async_ready(conn):
+    from . import aset_gate62 as asset
+    probe=await conn.execute(asset.FOOTPRINT)
+    if await probe.fetchone()==(True,):return await asset.async_ready(conn)
     probe=await conn.execute(FOOTPRINT)
     if await probe.fetchone()!=(True,):return False
     contract=_contract()
@@ -45,6 +50,8 @@ async def async_ready(conn):
 
 def system_catalogue(conn):
     """Public read path; never queries the private migration table."""
+    from . import aset_gate62 as asset
+    if asset.installed(conn):return asset.system_catalogue(conn)
     if not ready(conn):raise ValueError('Rekonsiliasi bank belum terverifikasi.')
     contract=_contract()
     return contract.SYSTEM_AFTER
