@@ -40,6 +40,8 @@ from . import jurnal_umum_gate
 app.include_router(jurnal_umum_router)
 from .laba_rugi_web import router as laba_rugi_router
 app.include_router(laba_rugi_router)
+from .neraca_saldo_web import router as neraca_saldo_router
+app.include_router(neraca_saldo_router)
 app.include_router(kontak_router)
 app.include_router(produk_router)
 from .konversi_koreksi_web import router as konversi_koreksi_router
@@ -205,7 +207,9 @@ def health():
                     raise ValueError('Modul Biaya Terutang belum siap.')
             if pajak.enabled() and not pajak.ready(connection):
                 raise ValueError('Migrasi katalog PPN belum siap.')
-            from . import pembelian_gate,pembelian_bayar_gate
+            from . import pembelian_gate,pembelian_bayar_gate,pembelian_ppn60_gate
+            if pembelian_ppn60_gate.configured() and not pembelian_gate.writable():
+                raise ValueError('PPN Pembelian memerlukan Pembelian Barang dan posting persediaan aktif.')
             if pembelian_bayar_gate.configured() and(not pembelian_bayar_gate.writable() or not pembelian_bayar_gate.installed(connection) or not pembelian_bayar_gate.ready(connection)):
                 raise ValueError('Pembayaran pembelian belum siap.')
             if (pembelian_gate.configured() or pembelian_gate.installed(connection)) and not pembelian_gate.ready(connection):

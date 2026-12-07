@@ -110,3 +110,8 @@ Status seluruh entri masih **kandidat lokal**, bukan Beta #70. Daftar biasa mema
 
 Fallback lama `/draf` dan Buku Besar tanpa feature flag tidak menjadi UI Beta aktif; rute draf mengarah ke Jurnal Manual saat fitur aktif. Halaman baru yang belum tersedia tidak diciptakan oleh perubahan presentasi ini. Neraca Saldo Tim2 tetap di luar rilis.
 <!-- END ROOT TRANSAKSI DAN LAPORAN -->
+
+
+## Penutupan root — rilis70 aktif
+
+SumberF dalam matriks ini telah dipush dan aktif di Beta pada7635d1d/schema0059. Status unit/fixture peragen di atas tetap menunjukkan batas buktinya; bukan klaim seluruh keadaan UI hosted sudah diuji. QA akhir24rute/6konteks Chromium, riwayat/report dan buktiF/kolomkanan tercatat; hostedCUA bind timeout/WebKit belumterverifikasi. [Rilis](../../BIAYA70-RILIS.md).

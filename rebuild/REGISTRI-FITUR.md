@@ -417,3 +417,16 @@ Kontrak kandidat57/58, kontrol dan batas: [Biaya Berulang58](BIAYA-BERULANG58.md
 ### Kandidat paket70 — PPN per item Biaya Berulang dan daftar HP
 
 Baseline Beta69 `bfffc6795ec765c08cb9ef2599b6673df7c5820a`/schema0058 sudah aktif. Paket70 tetap satu rilis, tidak termasuk Neraca Saldo atau integrasi PadiFlow. PPN per item memakai master stabil dan versi efektif tanggal kejadian, dengan mesin Biaya kanonis; legacy serta snapshot lama tidak ditulis ulang. Semua daftar HP, termasuk riwayat dan rekaman laporan yang sesuai, dipetakan ke komponen satu kolom dengan identitas stabil, nativeaksi dan serverpaging; desktop dan angka tetap. Status implementasi, bukti, keterbatasan serta gerbang promosi ada di [checkpoint70](qa/biaya70/CHECKPOINT70.md). SourceC masih menunggu QA visual/read-only final; belum diklaim tayang.
+
+
+## Rilis70 aktif7Desember2026
+
+Aplikasi `7635d1d2f5673ec767269c6361afdff87936382d`, schema0059, PPN peritem BiayaBerulang dan daftarHP existing aktif. Lihat [rilis70](BIAYA70-RILIS.md), [receipt](bukti-biaya70-rilis.json), [cakupan](qa/biaya70/CAKUPAN-DAFTAR70.md). Empat checks exact SUCCESS; fullCI NOTRUN. Batas hosted/WebKit/fixture dijelaskan di rilis.
+
+## Neraca Saldo — handoff paket gabungan, belum Beta
+
+Basis #70 `7635d1d2f5673ec767269c6361afdff87936382d`/schema0059. Laporan baca-saja menampilkan saldo awal, mutasi debit/kredit dan saldo akhir dari jurnal kanonis, filter tanggal inklusif, akun nol opsional, serverpaging10/20/50/100 default20, enam total seluruh filter serta CSV seluruh akun. Kartu HP dan tema mengikuti shell; koreksi tetap melalui sumber transaksi. Sesuai arahan Ahmad, Neraca Saldo dipadukan dengan Cetak Biaya dan PPN Tagihan Pembelian; Tim Transaksi satu pemilik rilis. Kandidat lokal teruji, **belum push/deploy dari Tim Laporan**. Bukti, hunks wiring, batas dan rollback: [handoff Neraca Saldo](qa/neraca_saldo71/HANDOFF.md). Tidak ada schema/grant/config atau data hosted yang diubah task ini.
+
+## Kandidat gabungan setelah70 — belum Beta
+
+Neraca Saldo, Cetak Biaya dan PPN per item Tagihan Pembelian menjadi satu paket sesuai arahan Ahmad. Peta Kledo existing tetap kanonis; perubahan hanya melengkapi padanan pada modul tersebut. Cakupan, oracle, batas tanggal, kontrol Ubah/Hapus dan status bukti ada di [QA gabungan](qa/paket71/QA-GABUNGAN.md). Tidak mengklaim seluruh Pembelian setara: PO/penerimaan-tagihan terpisah/retur serta migrasi histori tetap di luar irisan ini.
