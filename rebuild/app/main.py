@@ -26,6 +26,8 @@ app.add_exception_handler(StarletteHTTPException, pemulihan_web.http_error)
 app.add_exception_handler(RequestValidationError, pemulihan_web.validation_error)
 app.include_router(router)
 app.include_router(kas_bank_router)
+from .rekonsiliasi_bank_web import router as rekonsiliasi_bank_router
+app.include_router(rekonsiliasi_bank_router)
 from .buku_besar_web import router as buku_besar_router
 app.include_router(buku_besar_router)
 from .jurnal_berulang_web import router as jurnal_berulang_router
@@ -207,6 +209,9 @@ def health():
                     raise ValueError('Modul Biaya Terutang belum siap.')
             if pajak.enabled() and not pajak.ready(connection):
                 raise ValueError('Migrasi katalog PPN belum siap.')
+            from . import rekonsiliasi_bank_gate as bank_matching
+            if (bank_matching.configured() or bank_matching.installed(connection)) and not bank_matching.ready(connection):
+                raise ValueError('Reader Rekonsiliasi Bank belum siap.')
             from . import pembelian_gate,pembelian_bayar_gate,pembelian_ppn60_gate
             if pembelian_ppn60_gate.configured() and not pembelian_gate.writable():
                 raise ValueError('PPN Pembelian memerlukan Pembelian Barang dan posting persediaan aktif.')

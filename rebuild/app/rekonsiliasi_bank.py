@@ -85,6 +85,9 @@ def statement(conn,account,ident):
     row=conn.execute(BANK_SQL+' AND s.id=%(id)s',dict(akun=account,id=ident)).fetchone()
     if not row:raise ValueError('Bukti bank tidak tersedia pada rekening/perusahaan ini.')
     data=dict(zip(columns,row,strict=True))
+    creator=conn.execute('SELECT pengguna_id,prinsipal,prinsipal_oid FROM lajur.kas_bank_baris_bank WHERE akun=%s AND id=%s',(account,ident)).fetchone()
+    if not creator:raise ValueError('Jejak pembuatan bukti tidak tersedia.')
+    data.update(pembuat=str(creator[0]),pembuat_prinsipal=creator[1],pembuat_role_oid=creator[2])
     data['jumlah_minor']=int(data['jumlah_minor']);data['teralokasi']=int(data['teralokasi'])
     data['sisa']=abs(data['jumlah_minor'])-data['teralokasi']if data['bukti_aktif']else 0
     data['revisi']=context['revisi'];data['akun']=account;data['rekening_aktif']=context['aktif']
@@ -93,3 +96,21 @@ def statement(conn,account,ident):
     data['relasi_sumber']=[p for items in relations.values()for p in items];data['cakupan_sumber']=complete
     data['perlu_tinjau']=any(p['peran']=='asal'for p in data['relasi_sumber'])
     return data
+
+
+def movement_statuses(conn,keys):
+    """Only the displayed movement window, in the same tenant snapshot."""
+    require_snapshot(conn)
+    if not keys:return {}
+    if len(keys)>100:raise ValueError('Jendela mutasi terlalu besar.')
+    ids=[k[0]for k in keys];ordinals=[k[1]for k in keys]
+    q="""SELECT b.jurnal_id,b.urutan,b.debit-b.kredit,
+    COALESCE(sum(x.jumlah_minor)FILTER(WHERE """+ACTIVE+"""),0),count(x.cocok_id)>0
+    FROM lajur.baris_jurnal b JOIN unnest(%s::uuid[],%s::integer[])w(id,ordinal)
+    ON(b.jurnal_id,b.urutan)=(w.id,w.ordinal)
+    LEFT JOIN lajur.kas_bank_alokasi x ON(x.perusahaan_id,x.jurnal_id,x.urutan)=(b.perusahaan_id,b.jurnal_id,b.urutan)
+    GROUP BY b.jurnal_id,b.urutan,b.debit,b.kredit"""
+    relations,_=source.links(conn,set(ids));result={}
+    for ident,ordinal,amount,used,seen in conn.execute(q,(ids,ordinals)):
+        result[ident,ordinal]='perlu_tinjau'if used and any(r['peran']=='asal'for r in relations.get(ident,[]))else state(int(amount),int(used),seen)
+    return result

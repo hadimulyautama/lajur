@@ -1,8 +1,6 @@
-"""Draft router; NOT registered by app.main. QA factory must explicitly opt in.
-
-Formal successor metadata/registry and release review are still required.
-"""
-import json,os
+"""Manual reconciliation: immutable bank evidence, no implicit journal posting."""
+import json
+from contextlib import contextmanager
 from html import escape
 from urllib.parse import quote,urlencode
 from uuid import UUID,uuid4
@@ -10,16 +8,25 @@ import psycopg
 from fastapi import APIRouter,Form,HTTPException,Request
 from fastapi.responses import RedirectResponse,JSONResponse
 from fastapi.encoders import jsonable_encoder
-from . import web,rekonsiliasi_bank as reader,rekonsiliasi_bank_api as api,rekonsiliasi_bank_tampilan as view
+from . import web,rekonsiliasi_bank as reader,rekonsiliasi_bank_api as api,rekonsiliasi_bank_tampilan as view,rekonsiliasi_bank_gate as gate
 from .kas_bank import rupiah
+from .tampilan_tanggal import tanggal_tampil,waktu_tampil
 
 router=APIRouter()
 E=lambda v:escape(str(v),quote=True)
 
 def session(request,*,write=False):
-    if os.environ.get('LAJUR_KAS_BANK_DRAFT_FIXTURE')!='1' or any(k.startswith('RAILWAY_')for k in os.environ) or not web._posting_enabled():raise HTTPException(404,'Tidak tersedia.')
-    if write and not getattr(request.app.state,'matching_writes',False):raise HTTPException(503,'Mode baca: perubahan rekonsiliasi dimatikan.')
-    return web._session(request)
+    if not web._posting_enabled():raise HTTPException(404,'Tidak tersedia.')
+    s=web._session(request)
+    if write and not gate.writable():raise HTTPException(503,'Mode baca: perubahan rekonsiliasi dimatikan.')
+    return s
+
+@contextmanager
+def principal(s,*,read_snapshot=False):
+    with web._principal(s,read_snapshot=read_snapshot)as c:
+        if not gate.installed(c):raise HTTPException(404,'Rekonsiliasi bank belum tersedia.')
+        if not gate.ready(c):raise HTTPException(503,'Rekonsiliasi bank belum siap. Tidak ada perubahan disimpan.')
+        yield c
 
 def path(account):return '/kas-bank/'+quote(account,safe='')+'/rekonsiliasi'
 
@@ -27,7 +34,7 @@ def hidden(s,csrf,key,revision):
     return web._hidden(csrf)+web._company_hidden(s)+'<input type="hidden" name="key" value="'+E(key)+'"><input type="hidden" name="revision" value="'+str(revision)+'">'
 
 def shell(account,message,content,s,status=200):
-    response=web._page('Rekonsiliasi bank · kandidat lokal','<style>.recon-dialog input[type=checkbox]{display:inline-block;width:20px;min-height:20px;vertical-align:middle}</style><div class="recon-dialog"><p role="note">Fixture sintetis · belum Beta.</p><p><a href="'+path(account)+'">Kembali ke rekening</a></p>'+('<p role="alert">'+E(message)+'</p>'if message else'')+content+'</div>',s)
+    response=web._page('Rekonsiliasi Bank','<style>.recon-dialog input[type=checkbox]{display:inline-block;width:20px;min-height:20px;vertical-align:middle}</style><div class="recon-dialog">'+('<p role="alert">'+E(message)+'</p>'if message else'')+content+'</div>',s)
     response.status_code=status;return response
 
 def csrf_guard(request,s,csrf,company):
@@ -35,7 +42,7 @@ def csrf_guard(request,s,csrf,company):
     web._csrf(request,s,csrf);web._check_company(s,company)
 
 def response_context(request,s):
-    with web._principal(s):pass
+    with principal(s):pass
     if web._session(request)[:2]!=s[:2]:raise HTTPException(409,'Perusahaan telah berubah.')
 
 def error(account,s,request,fields):
@@ -50,7 +57,7 @@ def choice_label(row):
     direction='Masuk'if row['jumlah_minor']>0 else'Keluar'
     identity=(' · baris '+str(row['urutan']))if row['urutan']is not None else(' · '+row['referensi'])
     if row.get('nomor_bukti'):identity=' · '+row['nomor_bukti']+identity
-    return str(row['tanggal'])+' · '+row['deskripsi']+identity+' · '+direction+' '+rupiah(abs(row['jumlah_minor']))+' · sisa '+rupiah(row['sisa'])
+    return tanggal_tampil(row['tanggal'])+' · '+row['deskripsi']+identity+' · '+direction+' '+rupiah(abs(row['jumlah_minor']))+' · sisa '+rupiah(row['sisa'])
 
 def forms(data,banks,journals,s,csrf,history,*,writable=False):
     base=path(data['akun']);common=lambda:hidden(s,csrf,uuid4(),data['revisi'])
@@ -72,21 +79,21 @@ def home(request:Request,account:str,sisi:str='bank',status:str='semua',page:int
     s=session(request);csrf=request.cookies.get('lajur_csrf','')
     if sisi not in ('bank','jurnal')or status not in reader.STATUSES or not 1<=page<=100000 or per_page not in(10,20,50,100)or not 1<=history_page<=100000:raise HTTPException(422,'Filter atau halaman tidak sah.')
     def load():
-        with web._principal(s,read_snapshot=True)as c:
+        with principal(s,read_snapshot=True)as c:
             data=reader.read(c,account,side=sisi,status=status,page=page,size=per_page)
             banks=reader.read(c,account,size=20)['rows'];journals=reader.read(c,account,side='jurnal',size=20)['rows'];history=reader.history(c,account,size=20,page=history_page)
         audit_pager='<nav aria-label="Halaman jejak">'
         for target,label,enabled in [(history_page-1,'Jejak sebelumnya',history_page>1),(history_page+1,'Jejak berikutnya',len(history)>20)]:
             if enabled:audit_pager+='<a href="'+path(account)+'?'+urlencode(dict(sisi=sisi,status=status,page=page,per_page=per_page,history_page=target))+'">'+label+'</a> '
-        return view.render(data,history[:20],prototype=False,history_page=history_page)+audit_pager+'</nav>'+forms(data,banks,journals,s,csrf,history[:20],writable=getattr(request.app.state,'matching_writes',False))
-    try:return web._stream_page('Rekonsiliasi bank · kandidat lokal',s,request,load,view.render())
+        return view.render(data,history[:20],prototype=False,history_page=history_page)+audit_pager+'</nav>'+forms(data,banks,journals,s,csrf,history[:20],writable=gate.writable())
+    try:return web._stream_page('Rekonsiliasi Bank',s,request,load,view.render())
     except ValueError as exc:raise HTTPException(422,str(exc))from exc
 
 @router.get('/kas-bank/{account}/rekonsiliasi/pilihan')
 def choices(request:Request,account:str,sisi:str='bank',page:int=1):
     s=session(request)
     try:
-        with web._principal(s,read_snapshot=True)as c:data=reader.read(c,account,side=sisi,page=page,size=20)
+        with principal(s,read_snapshot=True)as c:data=reader.read(c,account,side=sisi,page=page,size=20)
     except ValueError as exc:raise HTTPException(422,str(exc))from exc
     rows=[dict(value=str(r['id'])+(':'+str(r['urutan'])if sisi=='jurnal'else''),label=choice_label(r))for r in data['rows']if r['sisa']>0 and r.get('bukti_aktif',True)]
     response_context(request,s)
@@ -98,7 +105,7 @@ def manual(request:Request,account:str,company:UUID=Form(...),csrf:str=Form(...)
     try:
         if arah not in('masuk','keluar')or konfirmasi!='rekening_koran_bank':raise ValueError()
         payload=dict(akun=account,tanggal=tanggal,jumlah_minor=api.minor(jumlah)*(1 if arah=='masuk'else -1),referensi=referensi,deskripsi=deskripsi,konfirmasi_sumber=konfirmasi)
-        with web._principal(s)as c:api.write(c,'manual',key,revision,payload)
+        with principal(s)as c:api.write(c,'manual',key,revision,payload)
     except (ValueError,psycopg.Error):return error(account,s,request,{k:v for k,v in locals().copy().items()if k in ('company','csrf','key','revision','tanggal','arah','jumlah','referensi','deskripsi','konfirmasi','bank','journal','amount','catatan','payload','cocok_id','alasan') and not isinstance(v,dict)})
     response_context(request,s)
     return RedirectResponse(path(account),303)
@@ -108,7 +115,7 @@ def preview(request:Request,account:str,company:UUID=Form(...),csrf:str=Form(...
     s=session(request,write=True);csrf_guard(request,s,csrf,company)
     try:
         allocations=api.pairs(bank,journal,amount)
-        with web._principal(s,read_snapshot=True)as c:rows=api.review(c,account,revision,allocations)
+        with principal(s,read_snapshot=True)as c:rows=api.review(c,account,revision,allocations)
         payload=dict(akun=account,alokasi=allocations,catatan=catatan)
         body='<section class="panel"><h2>Konfirmasi pasangan</h2><p>Belum ada pencocokan disimpan. Periksa setiap alokasi berikut.</p>'+preview_rows(rows)+'<form method="post" action="'+path(account)+'/cocok">'+hidden(s,csrf,key,revision)+'<input type="hidden" name="payload" value="'+E(json.dumps(payload))+'"><label><input type="checkbox" name="konfirmasi" value="cocok" required>Saya telah memeriksa bukti dan alokasi kedua sisi.</label><button>Konfirmasi pencocokan</button></form></section>'
         response_context(request,s)
@@ -122,7 +129,7 @@ def match(request:Request,account:str,company:UUID=Form(...),csrf:str=Form(...),
         if len(payload)>50000 or konfirmasi!='cocok':raise ValueError()
         data=json.loads(payload)
         if type(data)is not dict or data.get('akun')!=account:raise ValueError()
-        with web._principal(s)as c:api.write(c,'cocok',key,revision,data)
+        with principal(s)as c:api.write(c,'cocok',key,revision,data)
     except (ValueError,psycopg.Error):return error(account,s,request,{k:v for k,v in locals().copy().items()if k in ('company','csrf','key','revision','tanggal','arah','jumlah','referensi','deskripsi','konfirmasi','bank','journal','amount','catatan','payload','cocok_id','alasan') and not isinstance(v,dict)})
     response_context(request,s)
     return RedirectResponse(path(account),303)
@@ -132,7 +139,7 @@ def cancel(request:Request,account:str,company:UUID=Form(...),csrf:str=Form(...)
     s=session(request,write=True);csrf_guard(request,s,csrf,company)
     try:
         if konfirmasi!='batal':raise ValueError()
-        with web._principal(s)as c:api.write(c,'batal',key,revision,dict(akun=account,cocok_id=str(cocok_id),alasan=alasan))
+        with principal(s)as c:api.write(c,'batal',key,revision,dict(akun=account,cocok_id=str(cocok_id),alasan=alasan))
     except (ValueError,psycopg.Error):return error(account,s,request,{k:v for k,v in locals().copy().items()if k in ('company','csrf','key','revision','tanggal','arah','jumlah','referensi','deskripsi','konfirmasi','bank','journal','amount','catatan','payload','cocok_id','alasan') and not isinstance(v,dict)})
     response_context(request,s)
     return RedirectResponse(path(account),303)
@@ -142,28 +149,29 @@ def preview_rows(rows):
     result=''
     for r in rows:
         direction='Masuk'if r['bank'][3]>0 else'Keluar'
-        result+='<section><p>Bukti bank '+E(r['bank'][1])+' · '+E(r['bank'][0])+' · '+direction+' '+rupiah(abs(r['bank'][3]))+'</p><p>Jurnal '+E(r['jurnal'][1])+' · '+E(r['jurnal'][0])+' · baris '+str(r['alokasi']['urutan'])+' · '+direction+' '+rupiah(abs(r['jurnal'][2]))+'</p><p>Dialokasikan '+rupiah(r['alokasi']['jumlah_minor'])+'</p><p>Sisa bank: '+rupiah(r['bank_sisa_sebelum'])+' → '+rupiah(r['bank_sisa_sesudah'])+' · Sisa jurnal: '+rupiah(r['jurnal_sisa_sebelum'])+' → '+rupiah(r['jurnal_sisa_sesudah'])+'</p></section>'
+        result+='<section><p>Bukti bank '+E(r['bank'][1])+' · '+E(tanggal_tampil(r['bank'][0]))+' · '+direction+' '+rupiah(abs(r['bank'][3]))+'</p><p>Jurnal '+E(r['jurnal'][1])+' · '+E(tanggal_tampil(r['jurnal'][0]))+' · baris '+str(r['alokasi']['urutan'])+' · '+direction+' '+rupiah(abs(r['jurnal'][2]))+'</p><p>Dialokasikan '+rupiah(r['alokasi']['jumlah_minor'])+'</p><p>Sisa bank: '+rupiah(r['bank_sisa_sebelum'])+' → '+rupiah(r['bank_sisa_sesudah'])+' · Sisa jurnal: '+rupiah(r['jurnal_sisa_sebelum'])+' → '+rupiah(r['jurnal_sisa_sesudah'])+'</p></section>'
     return result
 
 @router.get('/kas-bank/{account}/rekonsiliasi/bukti/{ident}')
 def statement_detail(request:Request,account:str,ident:UUID):
     s=session(request)
-    with web._principal(s,read_snapshot=True)as c:
+    with principal(s,read_snapshot=True)as c:
         try:d=reader.statement(c,account,ident)
         except ValueError as exc:raise HTTPException(404,str(exc))from exc
     response_context(request,s)
-    trace=d['bukti_jejak']or{};body='<h2>'+E(d['nomor_bukti'])+'</h2><p>'+E(d['tanggal'])+' · '+('Masuk'if d['jumlah_minor']>0 else'Keluar')+' '+rupiah(abs(d['jumlah_minor']))+'</p><p>Referensi bank: '+E(d['referensi'])+'</p><p>'+E(d['deskripsi'])+'</p><p>Dialokasikan aktif '+rupiah(d['teralokasi'])+' · sisa aktif '+rupiah(d['sisa'])+'</p>'
+    trace=d['bukti_jejak']or{};body='<h2>'+E(d['nomor_bukti'])+'</h2><p>'+E(tanggal_tampil(d['tanggal']))+' · '+('Masuk'if d['jumlah_minor']>0 else'Keluar')+' '+rupiah(abs(d['jumlah_minor']))+'</p><p>Referensi bank: '+E(d['referensi'])+'</p><p>'+E(d['deskripsi'])+'</p><p>Dialokasikan aktif '+rupiah(d['teralokasi'])+' · sisa aktif '+rupiah(d['sisa'])+'</p>'
+    body+='<details><summary>Jejak pembuatan bukti</summary><p>'+E(waktu_tampil(d['dibuat_pada']))+' · pengguna '+E(d['pembuat'])+' · prinsipal '+E(d['pembuat_prinsipal'])+'</p></details>'
     if not d.get('cakupan_sumber',True):body+='<p>Sebagian hubungan sumber/pengganti belum dapat diverifikasi dengan izin ini.</p>'
     if d.get('perlu_tinjau'):body+='<p role="note">Perlu tinjau sumber: jurnal pasangan telah dikoreksi/dibalik; alokasi historis tetap utuh.</p>'
     for relation in d.get('relasi_sumber')or():
         body+='<p><a href="/jurnal/'+E(relation['asal'])+'">Jurnal asal</a> → <a href="/jurnal/'+E(relation['pembalik'])+'">Pembalik</a>'+(' → <a href="/jurnal/'+E(relation['pengganti'])+'">Pengganti</a>'if relation.get('pengganti')else'')+'</p>'
     for key,label in(('asal','Bukti asal'),('pengganti','Bukti pengganti')):
         if trace.get(key):body+='<p><a href="'+path(account)+'/bukti/'+E(trace[key])+'">'+label+'</a></p>'
-    if not d['bukti_aktif']:body+='<p>Bukti '+E(trace['aksi'])+' · '+E(trace['alasan'])+' · '+E(trace['waktu'])+' · '+E(trace['prinsipal'])+'</p>'
+    if not d['bukti_aktif']:body+='<p>Bukti '+E(trace['aksi'])+' · '+E(trace['alasan'])+' · '+E(waktu_tampil(trace['waktu']))+' · '+E(trace['prinsipal'])+'</p>'
     elif d['teralokasi']>0:body+='<p role="note">Batalkan pencocokan aktif secara eksplisit pada jejak pencocokan terlebih dahulu. Bukti yang masih dialokasikan tidak dapat dikoreksi atau dibatalkan.</p>'
-    elif getattr(request.app.state,'matching_writes',False):
+    elif gate.writable():
         value=str(abs(d['jumlah_minor'])//100)+'.'+str(abs(d['jumlah_minor'])%100).zfill(2)
-        body+='<form method="post">'+hidden(s,request.cookies.get('lajur_csrf',''),uuid4(),d['revisi'])+'<label>Tindakan<select name="bukti_aksi">'+('<option value="koreksi">Ganti dengan bukti yang benar</option>'if d['rekening_aktif']else'')+'<option value="batal">Batalkan bukti salah / duplikat</option></select></label><label>Alasan<input name="alasan" maxlength="480" required></label><fieldset><legend>Bukti pengganti (untuk koreksi)</legend><label>Tanggal<input name="tanggal" type="date" value="'+E(d['tanggal'])+'"></label><label>Arah<select name="arah"><option value="masuk"'+(' selected'if d['jumlah_minor']>0 else'')+'>Masuk</option><option value="keluar"'+(' selected'if d['jumlah_minor']<0 else'')+'>Keluar</option></select></label><label>Nominal IDR<input name="jumlah" inputmode="decimal" value="'+E(value)+'"></label><label>Referensi bank<input name="referensi" maxlength="200" value="'+E(d['referensi'])+'"></label><label>Deskripsi<input name="deskripsi" maxlength="480" value="'+E(d['deskripsi'])+'"></label></fieldset><p>Bukti asal tetap tersimpan. Pengganti memperoleh nomor bukti baru. Alokasi tidak dipindahkan dan jurnal tidak dibuat oleh tindakan ini.</p><label><input type="checkbox" name="konfirmasi" value="bukti" required>Saya sudah memeriksa bukti asal dan rincian tindakan.</label><button>Konfirmasi perubahan bukti</button></form>'
+        body+='<form method="post">'+hidden(s,request.cookies.get('lajur_csrf',''),uuid4(),d['revisi'])+'<label>Tindakan<select name="bukti_aksi">'+('<option value="koreksi">Ubah bukti (buat pengganti)</option>'if d['rekening_aktif']else'')+'<option value="batal">Hapus bukti salah / duplikat</option></select></label><label>Alasan<input name="alasan" maxlength="480" required></label><fieldset><legend>Bukti pengganti (untuk koreksi)</legend><label>Tanggal<input name="tanggal" type="date" value="'+E(d['tanggal'])+'"></label><label>Arah<select name="arah"><option value="masuk"'+(' selected'if d['jumlah_minor']>0 else'')+'>Masuk</option><option value="keluar"'+(' selected'if d['jumlah_minor']<0 else'')+'>Keluar</option></select></label><label>Nominal IDR<input name="jumlah" inputmode="decimal" value="'+E(value)+'"></label><label>Referensi bank<input name="referensi" maxlength="200" value="'+E(d['referensi'])+'"></label><label>Deskripsi<input name="deskripsi" maxlength="480" value="'+E(d['deskripsi'])+'"></label></fieldset><p>Bukti asal tetap tersimpan. Pengganti memperoleh nomor bukti baru. Alokasi tidak dipindahkan dan jurnal tidak dibuat oleh tindakan ini.</p><label><input type="checkbox" name="konfirmasi" value="bukti" required>Saya sudah memeriksa bukti asal dan rincian tindakan.</label><button>Konfirmasi perubahan bukti</button></form>'
     return shell(account,'',body,s)
 
 @router.post('/kas-bank/{account}/rekonsiliasi/bukti/{ident}')
@@ -176,7 +184,7 @@ def statement_change(request:Request,account:str,ident:UUID,company:UUID=Form(..
             if arah not in('masuk','keluar'):raise ValueError()
             replacement=dict(akun=account,tanggal=tanggal,jumlah_minor=api.minor(jumlah)*(1 if arah=='masuk'else -1),referensi=referensi,deskripsi=deskripsi,konfirmasi_sumber='rekening_koran_bank')
         payload=dict(akun=account,asal_id=str(ident),alasan=alasan,pengganti=replacement)
-        with web._principal(s)as c:api.write(c,'bukti_ubah',key,revision,payload)
+        with principal(s)as c:api.write(c,'bukti_ubah',key,revision,payload)
     except (ValueError,psycopg.Error):
         return error(account,s,request,{k:v for k,v in locals().copy().items()if k in('company','csrf','key','revision','bukti_aksi','alasan','tanggal','arah','jumlah','referensi','deskripsi','konfirmasi')})
     response_context(request,s)

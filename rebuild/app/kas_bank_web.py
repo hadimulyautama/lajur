@@ -31,28 +31,38 @@ def _kosong(n, teks):
     return f'<tr><td class="empty" colspan="{n}">{teks}</td></tr>'
 
 
-def _rekening(kode, nama, aktif):
+def _rekening(kode, nama, aktif, *, reconciliation=False):
     label = escape(nama) + ('' if aktif else ' (nonaktif)')
+    extra=''
+    if reconciliation:
+        label='<a href="/kas-bank/'+quote(kode,safe='')+'/rekonsiliasi" aria-label="Rekonsiliasi rekening '+escape(nama,quote=True)+'">'+label+'</a>'
     if os.environ.get('LAJUR_BUKU_BESAR_ENABLED') == '1':
         query = urlencode(dict(akun=kode, mode='expanded', kosong='1'))
-        label = '<a href="/buku-besar?' + escape(query, quote=True) + '">' + label + '</a>'
+        ledger='<a href="/buku-besar?'+escape(query,quote=True)+'">'+('Buku Besar'if reconciliation else label)+'</a>'
+        if reconciliation:extra=' · '+ledger
+        else:label=ledger
     return (label + '<br><small><a href="/akun/' + quote(kode, safe='')
-            + '/ubah">Atur akun</a></small>')
+            + '/ubah">Atur akun</a>'+extra+'</small>')
 
 
-def _ringkasan(saldo=None, mutasi=None):
+def _ringkasan(saldo=None, mutasi=None, *, reconciliation=False, statuses=None):
     balances=movements=''
     if saldo is not None:
-        balances=''.join(mobile.record_row([escape(kode),_rekening(kode,nama,aktif),kas_bank.rupiah(nilai)],
+        balances=''.join(mobile.record_row([escape(kode),_rekening(kode,nama,aktif,reconciliation=reconciliation),kas_bank.rupiah(nilai)],
             labels=('Kode','Rekening','Saldo buku'),row_key='cash-account:'+kode)for kode,nama,aktif,nilai in saldo[:list_size()])or _kosong(3,'Belum ada rekening pada kelompok Kas dan Bank (1100).')
-        movements=''.join(mobile.record_row([tanggal_tampil(tanggal),'<a href="/jurnal/'+str(ident)+'">'+escape(teks)+'</a>',escape(kode),kas_bank.rupiah(debit),kas_bank.rupiah(kredit),'Belum diverifikasi'],
+        def status(ident,ordinal,kode):
+            if not reconciliation:return 'Belum diverifikasi'
+            from .rekonsiliasi_bank import STATUSES
+            label=STATUSES.get((statuses or{}).get((ident,ordinal)),'Belum diverifikasi')
+            return '<a href="/kas-bank/'+quote(kode,safe='')+'/rekonsiliasi?sisi=jurnal">'+escape(label)+'</a>'
+        movements=''.join(mobile.record_row([tanggal_tampil(tanggal),'<a href="/jurnal/'+str(ident)+'">'+escape(teks)+'</a>',escape(kode),kas_bank.rupiah(debit),kas_bank.rupiah(kredit),status(ident,ordinal,kode)],
             labels=('Tanggal','Jurnal','Kode akun','Masuk','Keluar','Rekonsiliasi'),row_key='cash-movement:'+str(ident)+':'+str(ordinal))for ident,tanggal,teks,kode,debit,kredit,ordinal in mutasi[:list_size()])or _kosong(6,'Belum ada mutasi yang diposting.')
     else:
         balances=_kosong(3,'Memuat saldo kas dan bank…');movements=_kosong(6,'Memuat mutasi kas dan bank…')
     accounts=_tabel('Saldo kas dan bank',('Kode','Rekening','Saldo buku'),balances).replace('<table>','<table data-record-list data-list-primary>',1)
     entries=_tabel('Mutasi kas dan bank',('Tanggal','Jurnal','Kode akun','Masuk','Keluar','Rekonsiliasi'),movements).replace('<table>','<table data-record-list data-list-primary>',1)
     return(mobile.STYLE+'<p class="subtitle">Saldo buku mengikuti susunan kelompok akun 1100 saat ini. Mutasi berasal dari jurnal yang sudah diposting. Rincian Buku Besar dibuka dengan filter akun dan periode laporan yang dapat dipilih.</p>'
-        +'<p role="note">Rekonsiliasi belum diverifikasi: belum ada bukti pasangan rekening koran atau pemeriksaan kas fisik pada halaman ini. Status posting tidak membuktikan rekonsiliasi.</p>'
+        +('<p role="note">Buka rekening untuk mencocokkan bukti rekening koran dengan mutasi buku. Pencocokan tidak membentuk jurnal; kas fisik tetap diperiksa terpisah. Status posting tidak membuktikan rekonsiliasi.</p>'if reconciliation else'<p role="note">Rekonsiliasi belum diverifikasi: belum ada bukti pasangan rekening koran atau pemeriksaan kas fisik pada halaman ini. Status posting tidak membuktikan rekonsiliasi.</p>')
         +accounts+(history_controls(saldo,'saldo_page','Rekening per halaman')if saldo is not None else list_controls('/kas-bank',list_page('saldo_page'),False,label='Rekening per halaman',page_key='saldo_page',loading=True))+entries
         +(list_controls('/kas-bank',list_page(),len(mutasi)>list_size(),count=len(mutasi),label='Mutasi per halaman')if mutasi is not None else list_controls('/kas-bank',list_page(),False,label='Mutasi per halaman',loading=True))+mobile.SCRIPT)
 
@@ -70,7 +80,13 @@ def kas_bank_page(request: Request):
                 if not removal.ready(connection):raise RuntimeError('Metadata Hapus biaya tidak lengkap.')
                 query=query.replace('ORDER BY j.tanggal','WHERE NOT EXISTS(SELECT FROM lajur.jurnal_biaya_dihapus h WHERE (h.perusahaan_id,h.jurnal_id)=(j.perusahaan_id,j.id)) ORDER BY j.tanggal')
             mutasi = connection.execute(query.replace('LIMIT 100','LIMIT '+str(list_size()+1)+' OFFSET '+str(list_offset(list_page())))).fetchall()
-        return _ringkasan(saldo, mutasi)
+            from . import rekonsiliasi_bank_gate as matching,rekonsiliasi_bank as evidence
+            reconciliation=matching.installed(connection)
+            statuses={}
+            if reconciliation:
+                if not matching.ready(connection):raise RuntimeError('Reader Rekonsiliasi Bank belum siap.')
+                statuses=evidence.movement_statuses(connection,[(row[0],row[6])for row in mutasi[:list_size()]])
+        return _ringkasan(saldo, mutasi,reconciliation=reconciliation,statuses=statuses)
 
     return web._stream_page('Kas & Bank', session, request, load, _ringkasan())
 

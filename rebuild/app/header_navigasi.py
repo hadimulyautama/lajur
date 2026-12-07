@@ -94,6 +94,12 @@ def route(path, title='Halaman'):
         return '/pembelian/tagihan', [('/pembelian/tagihan', 'Tagihan Pembelian'), ('', 'Hapus Pembayaran')]
     if re.fullmatch('/jurnal/' + _UUID, path):
         return '/jurnal-umum', [('/jurnal-umum', 'Jurnal Umum'), ('', 'Detail Jurnal')]
+    matching=re.fullmatch(r'/kas-bank/([^/]+)/rekonsiliasi(?:/(?:bukti/('+_UUID+r')|pilihan|manual|periksa|cocok|batal))?',path)
+    if matching:
+        base='/kas-bank/'+matching[1]+'/rekonsiliasi'
+        crumbs=[('/kas-bank','Kas & Bank')]
+        if path==base:return '/kas-bank',[*crumbs,('','Rekonsiliasi Bank')]
+        return '/kas-bank',[*crumbs,(base,'Rekonsiliasi Bank'),('','Rincian Bukti Bank'if matching[2]else'Periksa Rekonsiliasi')]
     dp=re.fullmatch(r'/penjualan/pemesanan/('+_UUID+r')/dp/(?:('+_UUID+r')(?:/(ubah|hapus|simpan)(?:/pratinjau)?)?|(baru)|status/('+_UUID+r'))',path)
     if dp:
         root='/penjualan/pemesanan';order=root+'/'+dp[1]
