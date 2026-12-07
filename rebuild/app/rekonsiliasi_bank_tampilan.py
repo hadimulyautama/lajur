@@ -12,7 +12,7 @@ def render(data=None,history=(),*,prototype=True,history_page=1):
     path='/kas-bank/'+e(data['akun'])+'/rekonsiliasi'
     header=('<p role="note">Pratinjau kandidat lokal · belum tersedia di Beta. Tombol perubahan belum dihubungkan ke aplikasi.</p>'if prototype else'')
     header+='<p>Rekening '+e(data['akun'])+' · '+e(data['nama'])+(''if data['aktif']else' · Nonaktif')+'</p><p>Bukti rekening koran bank dan jurnal buku ditampilkan terpisah. Memasukkan atau mencocokkan bukti tidak membukukan jurnal.</p>'
-    header+='<nav aria-label="Bukti rekonsiliasi">'+''.join('<a href="'+path+'?'+urlencode(dict(sisi=side))+'">'+label+'</a> 'for side,label in(('bank','Bukti bank'),('jurnal','Mutasi buku')))+'</nav>'
+    header+='<nav aria-label="Bukti rekonsiliasi">'+''.join('<a'+(' aria-current="page"'if side==data['side']else'')+' href="'+path+'?'+urlencode(dict(sisi=side))+'">'+label+'</a> 'for side,label in(('bank','Bukti bank'),('jurnal','Mutasi buku')))+'</nav>'
     opts=''.join('<option value="'+k+'"'+(' selected'if k==data['status']else'')+'>'+v+'</option>'for k,v in domain.STATUSES.items())
     header+='<form method="get"><input type="hidden" name="sisi" value="'+e(data['side'])+'"><label>Status rekonsiliasi<select name="status">'+opts+'</select></label><label>Baris per halaman<select name="per_page">'+''.join('<option'+(' selected'if n==data['size']else'')+'>'+str(n)+'</option>'for n in(10,20,50,100))+'</select></label><button'+(' disabled'if prototype else'')+'>Tampilkan</button></form>'
     body=''
@@ -53,4 +53,4 @@ def render(data=None,history=(),*,prototype=True,history_page=1):
             audit+='<p>'+e(pair['referensi_bank'])+' → <a href="/jurnal/'+e(pair['jurnal'])+'">'+e(pair['deskripsi_jurnal'])+'</a> · baris '+str(pair['urutan'])+' · '+rupiah(pair['jumlah_minor'])+'</p>'
         audit+='</details>'
     audit+='</section>'
-    return mobile.STYLE+'<style>.recon-proof nav{display:flex;gap:16px;margin:16px 0}.recon-proof table td:first-child{white-space:nowrap}.recon-proof details p{overflow-wrap:anywhere}</style><div class="recon-proof">'+header+table+pager+journal_note+steps+audit+'</div>'+mobile.SCRIPT
+    return mobile.STYLE+'<style>.recon-proof nav{display:flex;gap:16px;margin:16px 0}.recon-proof nav [aria-current=page]{font-weight:750;text-decoration:underline;text-decoration-thickness:3px;text-underline-offset:5px}.recon-proof table td:first-child{white-space:nowrap}.recon-proof details p{overflow-wrap:anywhere}</style><div class="recon-proof">'+header+table+pager+journal_note+steps+audit+'</div>'+mobile.SCRIPT
