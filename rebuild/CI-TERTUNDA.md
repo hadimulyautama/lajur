@@ -1152,3 +1152,7 @@ Gerbang relevan paket ditutup: reader60/flag0 pada59, drain, backup baru/restore
 ## Kas & Bank0061 — integrasi lokal, HOLD promosi
 
 BasisBeta71 eeb26af/schema0060, kandidatTim96734ee diintegrasikan tanpa konflik menjadi46efdc9.35unit terkait PASS, bukan fullCI/PG/browser0061. TigaP1 lifecycle Ubah/Hapus bukti, peninjauan sumbermatched dikoreksi, dan nomor entry otomatis masih terbuka. Successor/readiness/registry/router/flag/restore0060→0061 belum ditutup; golden0059 tidak diadopsi sebagai0060. [Checkpoint](qa/kas-bank-des7/INTEGRASI0061.md). Nomor0061 dicadangkan internal setelah registry57/last0060 dan localrefs tidak bentrok; verifikasi ulang sebelum push. Tidak ada fullCI, push, migrasi/deploy atau transaksi Beta pada fase ini.
+
+## Kas & Bank0061 — kandidat integrasi revisi UX
+
+App ec766296db435208b6c7b77be52647997acef673 sesudah domain084ce3c. FullCI NOT RUN, tidak ada perintah perrun. Legacy428957709 disabled_manually dan full.yml hanya workflow_dispatch pada readback.34file unit terarah d4bd853 +42regresi deltaUXPASS; native operator81ae72…/backup142tables4seq/migrasi150/UNFROZEN, reader60/61 dan startup terarahPASS. Belum push/check GitHub exact, QA aplikasi utama/restore final150 berisi data atau rilisBeta; #71 tetapaktif. [Checkpoint](qa/kas-bank61/INTEGRASI.md). Keberhasilan fixture tidak disebut hosted. Riwayat HOLD lama di atas dipertahankan dan temuan P1 domain sebelumnya sudah ditutup pada kandidat.
