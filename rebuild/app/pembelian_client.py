@@ -1,18 +1,19 @@
 """Purchase-specific row and impact hooks on the shared inventory form controller."""
 from .persediaan_form_client import script
-SCRIPT=script(r'''
+from .pembelian_ppn60_web import JS_HELPERS
+SCRIPT=script(JS_HELPERS+r'''
  function updateRows(){const rows=[...area.querySelectorAll('[data-row]')];rows.forEach((r,i)=>{r.querySelector('legend').textContent='Barang '+(i+1);const b=r.querySelector('[data-remove]');if(b)b.disabled=rows.length===1;});const b=form.querySelector('[data-add]');if(b)b.disabled=rows.length>=20;}
  function render(data){
   const root=data.snapshot,correcting=form.dataset.mode==='ubah',deleting=form.dataset.mode==='hapus',s=correcting?root.pengganti:root;
   impact.replaceChildren(node('h2',deleting?'Dampak penghapusan':correcting?'Dampak koreksi':'Dampak pembelian'));
   if(correcting)impact.append(node('p','Utang sumber '+money(root.inverse.total)+' → pengganti '+money(s.total)+'. Selisih '+money(BigInt(String(s.total))-BigInt(String(root.inverse.total)))+'. Pembalik dan pengganti dicatat bersama.',{class:'impact-total'}));
-  else impact.append(node('p',(deleting?'Mengurangi persediaan dan utang sebesar ':'Menambah persediaan dan utang sebesar ')+money(s.total)+'. Kas/bank tidak berubah.',{class:'impact-total'}));
+  else impact.append(node('p',(deleting?'Mengurangi':'Menambah')+' nilai persediaan '+money(purchaseTaxTotals(s).persediaan)+' dan utang '+money(s.total)+'. Kas/bank tidak berubah.',{class:'impact-total'}));
   const old=correcting?root.inverse.item:[];
   for(const i of s.item){const original=old.find(x=>x.produk===i.produk);const q=correcting&&original?original.saldo.jumlah:i.saldo.jumlah,v=correcting&&original?original.saldo.nilai:i.saldo.nilai;
-   impact.append(node('p',i.sku+' · '+i.nama+': '+quantity(q)+' → '+quantity(i.sesudah_jumlah)+' '+i.dasar+'; nilai '+money(v)+' → '+money(i.sesudah_nilai)));
+   impact.append(node('p',i.sku+' · '+i.nama+': '+quantity(q)+' → '+quantity(i.sesudah_jumlah)+' '+i.dasar+'; nilai '+money(v)+' → '+money(i.sesudah_nilai)));if(i.data_pajak)impact.append(node('p',purchaseTaxDescription(i),{class:'purchase-tax-snapshot'}));
   }
   for(const i of old.filter(x=>!s.item.some(y=>y.produk===x.produk)))impact.append(node('p',i.sku+' · '+i.nama+' (dihapus dari pengganti): '+quantity(i.saldo.jumlah)+' → '+quantity(i.sesudah_jumlah)+' '+i.dasar+'; nilai '+money(i.saldo.nilai)+' → '+money(i.sesudah_nilai)));
-  impact.append(node('p','Akun utang: '+s.akun_utang.kode+' · '+s.akun_utang.nama),node('p','Tanpa PPN. Tidak mencatat pembayaran, HPP atau pendapatan.'));
+  appendPurchaseTaxSummary(impact,s);impact.append(node('p','Akun utang: '+s.akun_utang.kode+' · '+s.akun_utang.nama),node('p','Tidak mencatat pembayaran, HPP atau pendapatan.'));
   if(data.before)impact.append(node('p','Jurnal asal tetap tercatat. Koreksi/Hapus memakai pembalik pada tanggal asal.'));
  }
  const engine=initializeStockForm({statusURL:key=>'/pembelian/tagihan/status/'+encodeURIComponent(key),lookupURL:'/pembelian/tagihan/pilihan',message:'Lengkapi informasi dan item untuk menghitung dampak.',render,
@@ -20,7 +21,7 @@ SCRIPT=script(r'''
  });
  if(!engine||engine.uncertain)return;
  const {schedule,setupPicker}=engine;
- form.querySelector('[data-add]')?.addEventListener('click',()=>{if(area.querySelectorAll('[data-row]').length>=20)return;area.append(form.querySelector('template[data-item-template]').content.cloneNode(true));const row=area.lastElementChild;row.querySelectorAll('[data-picker]').forEach(setupPicker);updateRows();row.querySelector('select')?.focus();schedule();});
+ form.querySelector('[data-add]')?.addEventListener('click',()=>{if(area.querySelectorAll('[data-row]').length>=20)return;area.append(form.querySelector('template[data-item-template]').content.cloneNode(true));const row=area.lastElementChild;row.querySelectorAll('[data-picker]').forEach(setupPicker);syncPurchaseTax(row);updateRows();row.querySelector('select')?.focus();schedule();});
  area?.addEventListener('click',event=>{if(!event.target.matches('[data-remove]')||area.querySelectorAll('[data-row]').length<=1)return;const row=event.target.closest('[data-row]'),focus=row.previousElementSibling?.querySelector('select')||form.querySelector('[data-add]');row.remove();updateRows();focus?.focus();schedule();});
- if(area)updateRows();
+ if(area){area.querySelectorAll('[data-row]').forEach(syncPurchaseTax);area.addEventListener('change',event=>{if(event.target.matches('[data-tax-mode]')){syncPurchaseTax(event.target.closest('[data-row]'),true);schedule();}else if(['kredit_ppn'].includes(event.target.name))schedule();});updateRows();}
 ''')
