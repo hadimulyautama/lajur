@@ -234,6 +234,20 @@ class RecurringExpenseScreenTests(unittest.TestCase):
         self.assertIn('Koneksi pelaksana otomatis mengalami gangguan.', text)
         self.assertNotIn('Pelaksana otomatis terkonfirmasi.', text)
 
+    def test_due_tempo_names_scheduled_date_and_never_execution_time(self):
+        for tempo in (0, 7):
+            value = state()
+            value['jadwal']['item'][0]['tempo_hari'] = tempo
+            # Late execution is a separate audit timestamp, never the due-date basis.
+            value['pelaksanaan_terakhir'] = event(tanggal='2027-01-31', waktu='2027-02-10T02:00:00+00:00')
+            text = Markup(screen.detail_panel(value)).text
+            self.assertIn(str(tempo) + ' hari dari tanggal kejadian terjadwal', text)
+            self.assertIn('bukan tanggal diproses oleh Sistem', text)
+            self.assertNotIn('hari setelah biaya terbentuk', text)
+        invalid = state()
+        invalid['jadwal']['item'][0]['tempo_hari'] = None
+        self.assertIn('Tempo perlu diperiksa', Markup(screen.detail_panel(invalid)).text)
+
     def test_detail_dates_and_times_are_human_dates_in_jakarta(self):
         parsed = Markup(screen.detail_panel(state(), events=[event()]))
         self.assertIn('07-12-2026', parsed.text)

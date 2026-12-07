@@ -128,6 +128,10 @@ class RecurringExpenseForm(unittest.TestCase):
         tempo=[a for t,a in tags if t=='input'and a.get('name','').endswith('[tempo_hari]')]
         self.assertEqual([v['value']for v in tempo],['30','30'])
         self.assertIn('value="salin:2"',html);self.assertIn('value="hapus:2"',html)
+        self.assertIn('Jatuh tempo (hari dari tanggal kejadian terjadwal)',html)
+        self.assertIn('bukan tanggal Sistem memproses',html)
+        self.assertIn('jadwal 31 Januari + 7 hari jatuh tempo 7 Februari, meskipun diproses 10 Februari',html)
+        self.assertNotIn('Jatuh tempo setelah biaya terbentuk',html)
         self.assertIn('aria-current="page"',html)
         self.assertTrue(any(t=='input'and a.get('name')=='item[2][uraian]'and'autofocus'in a for t,a in tags))
 
