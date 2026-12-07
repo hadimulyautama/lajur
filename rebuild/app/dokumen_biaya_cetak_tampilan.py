@@ -19,7 +19,7 @@ main>.page-location,main>h1{display:none}
 .expense-print-toolbar a{padding:9px 13px;border:1px solid var(--line,#cbd8ce);border-radius:9px;text-decoration:none;background:var(--surface,#fff);color:var(--link,#245f47)}
 .expense-print-toolbar svg{width:18px;height:18px;flex:none}
 .expense-print-sheet{padding:28px;background:var(--surface,#fff);border:1px solid var(--line,#d9e2da);border-radius:12px;min-width:0}
-.expense-print-head{display:flex;justify-content:space-between;gap:24px;align-items:flex-start;margin-bottom:20px}
+.expense-print-head{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:24px;align-items:start;margin-bottom:20px}.expense-print-head>div{min-width:0}
 .expense-print-company{font-weight:700;font-size:17px;overflow-wrap:anywhere}
 .expense-print-caption{font-size:12px;color:var(--muted,#526457);margin:3px 0 0}
 .expense-print-number{font-size:18px;font-weight:700;overflow-wrap:anywhere;margin:6px 0}
@@ -81,7 +81,7 @@ main>.page-location,main>h1{display:none}
  main{max-width:none!important;width:auto!important;margin:0!important;padding:0!important}
  .expense-print{max-width:none;margin:0;font-size:10.5pt;color:#172b25!important;--ink:#172b25;--muted:#4a5b50;--line:#cbd4cc;--surface:#fff;--soft:#f4f6f4}
  .expense-print-sheet{padding:0;border:0;border-radius:0;background:#fff!important}
- .expense-print-head{display:flex;break-inside:avoid}.expense-print h1{font-size:20pt}.expense-print h2{font-size:13pt;break-after:avoid}.expense-print h3{font-size:11pt}
+ .expense-print-head{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));break-inside:avoid}.expense-print h1{font-size:20pt}.expense-print h2{font-size:13pt;break-after:avoid}.expense-print h3{font-size:11pt}
  .expense-print-company{font-size:12pt}.expense-print-caption{font-size:8pt}.expense-print-number{font-size:13pt}
  .expense-print-meta{display:grid;grid-template-columns:1fr 1fr;break-inside:avoid}.expense-print-meta dt{font-size:8pt}
  .expense-print table{display:table;font-size:10pt;table-layout:fixed}.expense-print thead{display:table-header-group}.expense-print tbody{display:table-row-group}.expense-print .ep-item-group{break-inside:avoid;page-break-inside:avoid}
