@@ -1,0 +1,34 @@
+{
+  "scope": "synthetic clone only",
+  "journal": "5ec46ca3-4b6a-4ff9-ab2c-685cb26d748d",
+  "ordinal": 2,
+  "account": "1132",
+  "journal_minor": 2000000,
+  "date": "2026-12-07",
+  "journal_description": "Hapus Biaya \u00b7 BY-2026-12",
+  "currency": "IDR",
+  "parts": [
+    1000000,
+    1000000
+  ],
+  "fee_minor": -500,
+  "new_journal_created": false,
+  "rows": [
+    {
+      "label": "SPLIT-1",
+      "id": "0b1da85e-5c3f-491a-b7c3-d1468e4d953a",
+      "minor": 1000000
+    },
+    {
+      "label": "SPLIT-2",
+      "id": "655afa3b-928a-4a60-988f-882a9b62d28d",
+      "minor": 1000000
+    },
+    {
+      "label": "FEE-UNRECORDED",
+      "id": "301e5e95-a031-49a2-af86-13b3b37882b8",
+      "minor": -500
+    }
+  ],
+  "old142_tables_4sequences_unchanged": true
+}

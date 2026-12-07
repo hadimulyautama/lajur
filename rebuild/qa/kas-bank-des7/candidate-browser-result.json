@@ -1,0 +1,35 @@
+{
+  "status": "PASS_BROWSER_ONE_JOURNAL_TWO_BANK_NO_AUTO_FEE",
+  "existing_journal": "5ec46ca3-4b6a-4ff9-ab2c-685cb26d748d",
+  "journal_ordinal": 2,
+  "account": "1132",
+  "currency": "IDR",
+  "direction": "masuk",
+  "journal_minor": 2000000,
+  "bank_parts_minor": [
+    1000000,
+    1000000
+  ],
+  "match_groups": 1,
+  "allocations": 2,
+  "bank_states": [
+    "cocok",
+    "cocok"
+  ],
+  "journal_state": "cocok",
+  "fee_minor": -500,
+  "fee_state": "belum_cocok",
+  "fee_allocated_minor": 0,
+  "auto_adjustment_journals": 0,
+  "old142_tables_4sequences_unchanged": true,
+  "browser": {
+    "desktop": 1366,
+    "mobile": 390,
+    "no_document_overflow": true,
+    "source_journal_link_and_back": true,
+    "audit_two_links_same_journal": true,
+    "screenshots_inline": true
+  },
+  "full_ci": false,
+  "hosted": false
+}

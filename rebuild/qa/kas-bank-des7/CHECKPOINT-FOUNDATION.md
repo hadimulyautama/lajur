@@ -1,3 +1,5 @@
+> Kelanjutan terbaru: [CHECKPOINT-INTEGRATION-RECOVERY.md](CHECKPOINT-INTEGRATION-RECOVERY.md) membuktikan strictcandidate readiness, restoreterpisah, wholecandidatecomposition dan browser1jurnal→2bank. Tetap belumrilis; scope/batas terdokumentasi.
+
 > Pembaruan terbaru: blocker baseline13/47 sudah terjelaskan dan fresh47/47 PASS; API/UI matching kini teruji hanya di fixture. Lihat [CHECKPOINT-EXACT59-HTTP.md](CHECKPOINT-EXACT59-HTTP.md). Bukti lama di bawah adalah checkpoint historis; tidak berarti kandidat sudah rilis.
 
 # Fondasi bank manual — checkpoint terisolasi

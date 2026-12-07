@@ -17,7 +17,7 @@ def bootstrap():
     if (OUT/'baseline.json').exists():raise RuntimeError('Baseline already installed; inspect before continuing')
     run(['chown','postgres:postgres','/var/lib/postgresql'])
     if not (DATA/'PG_VERSION').exists():run(['gosu','postgres',str(BIN/'initdb'),'-D',str(DATA),'--auth-local=trust','--locale=en_US.utf8','--encoding=UTF8'])
-    run(['gosu','postgres',str(BIN/'pg_ctl'),'-D',str(DATA),'-l',str(DATA/'fixture.log'),'-o',"-c listen_addresses='' -c shared_buffers=16MB -c max_connections=16",'start'])
+    run(['gosu','postgres',str(BIN/'pg_ctl'),'-D',str(DATA),'-l',str(DATA/'fixture.log'),'-o',"-c listen_addresses='' -c shared_buffers=16MB -c max_connections=16 -c port="+str(CONFIG.get('port',5432)),'start'])
     from app.pasang_pilot import install
     sys.path.insert(0,str(ROOT/"tools"))
     from migrasi_penjualan_utuh import APPROVED_ENTRY_ACL

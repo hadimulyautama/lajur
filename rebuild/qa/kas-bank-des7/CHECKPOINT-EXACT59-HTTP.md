@@ -1,3 +1,5 @@
+> Kelanjutan terbaru: [CHECKPOINT-INTEGRATION-RECOVERY.md](CHECKPOINT-INTEGRATION-RECOVERY.md) membuktikan strictcandidate readiness, restoreterpisah, wholecandidatecomposition dan browser1jurnal→2bank. Tetap belumrilis; scope/batas terdokumentasi.
+
 # Checkpoint exact59 dan HTTP kandidat — 7 Desember 2026
 
 **Kandidat lokal, belum rilis.** Melanjutkan9f7ac45; tidak push/deploy, nomor migrasi, main router, hosted schema, pin readiness lama atau fullCI. Paket aktif Tim Transaksi tidak disentuh.

@@ -19,5 +19,5 @@ def factory():
     os.environ.update(LAJUR_KAS_BANK_DRAFT_FIXTURE='1',LAJUR_POSTING_ENABLED='1',LAJUR_PUBLIC_HOST='kas-bank-fixture.up.railway.app',LAJUR_CSRF_SECRET='synthetic-fixture-only-7-not-production')
     db.identitas=lambda:socket('lajur_pilot_identity')
     db.perusahaan=socket
-    app=FastAPI();app.include_router(rekonsiliasi_bank_web.router)
+    app=FastAPI();app.state.matching_writes=True;app.include_router(rekonsiliasi_bank_web.router)
     return app
