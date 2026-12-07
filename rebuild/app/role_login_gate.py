@@ -24,7 +24,12 @@ def catalog_row(connection, query, params=()):
     # global cache, employee-active lookup or static call on schema40.
     if connection.execute(REGISTRY_EXISTS).fetchone() != (True,):
         return row
-    if connection.execute(contract.CATALOG).fetchone() != (contract.EXPECTED,):
+    from . import rekonsiliasi_bank_gate as successor
+    expected=contract.EXPECTED
+    if successor.installed(connection):
+        try:expected=successor.system_catalogue(connection)
+        except ValueError:return row
+    if connection.execute(contract.CATALOG).fetchone() != (expected,):
         return row
     if connection.execute(REGISTRY).fetchone() != (contract.MIGRATION_SHA,):
         return row
