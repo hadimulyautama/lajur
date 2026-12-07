@@ -71,7 +71,7 @@ def journal(request:Request,asset:UUID,ident:UUID):
   if not r:raise HTTPException(404,'Tidak ditemukan.')
   lines=c.execute('SELECT akun,debit,kredit FROM lajur.baris_jurnal WHERE jurnal_id=%s ORDER BY urutan',(ident,)).fetchall()
   number=c.execute('SELECT nomor FROM lajur.nomor_jurnal37 WHERE jurnal_id=%s',(ident,)).fetchone()
- body='<p><a href="'+base(asset)+'">Riwayat koreksi</a></p><p>Nomor jurnal '+escape(number[0]if number else'Belum terverifikasi')+' · <a href="/aset-tetap/'+str(asset)+'/posting-buku/jurnal/'+str(r[0])+'">Jurnal asal</a> · tanggal buku '+ui.day(r[1])+' · waktu tindakan '+escape(ui.day(r[2]))+'</p><table><caption>'+('Jurnal pembalik penyusutan'if ui.formal()else'Pembalik fixture')+'</caption><thead><tr><th>Akun</th><th>Debit</th><th>Kredit</th></tr></thead><tbody>'+''.join('<tr><td>'+escape(a)+'</td><td>'+money(d)+'</td><td>'+money(k)+'</td></tr>'for a,d,k in lines)+'</tbody></table>'
+ body='<p><a href="'+base(asset)+'">Riwayat koreksi</a></p><p>Nomor jurnal '+escape(number[0]if number else'Belum terverifikasi')+' · <a href="/aset-tetap/'+str(asset)+'/posting-buku/jurnal/'+str(r[0])+'">Jurnal asal</a> · tanggal buku '+ui.day(r[1])+' · waktu tindakan '+escape(ui.day(r[2]))+'</p>'+ui.journal_table(lines,caption='Jurnal pembalik penyusutan'if ui.formal()else'Pembalik fixture',key=str(ident))
  return page('Jurnal pembalik penyusutan'if ui.formal()else'Jurnal pembalik penyusutan fixture',body,active)
 
 @router.get('/aset-tetap/{asset}/koreksi-buku/{source}')

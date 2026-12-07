@@ -163,7 +163,9 @@ def detail(request:Request,ident:UUID):
     body+='<a class="action" href="/pembelian-aset/'+str(ident)+'/bukti">Bukti serah terima dan penguasaan</a>'
     if not ui.formal():body+='<a class="action" href="/pembelian-aset/'+str(ident)+'/validasi-bukti">Tinjau bukti dan tanggal — tanpa posting</a>'
     else:body+='<a class="action" href="/aset-tetap/'+str(h['aset'])+'/akun">Akun aset</a>'
-    body+='</div><p>Pengakuan harus eksplisit dengan bukti penguasaan dan invoice. Penerimaan/pelunasan tidak memulai penyusutan.</p></section><section class="panel"><h2>Riwayat dan jurnal</h2><ol>'
+    body+='</div>'
+    if ui.formal():body+='<p class="asset-note">Hapus pembelian aset dan penggantian nominal setelah pembalik belum tersedia. Jurnal asal dan riwayat tetap tersimpan.</p>'
+    body+='<p>Pengakuan harus eksplisit dengan bukti penguasaan dan invoice. Penerimaan/pelunasan tidak memulai penyusutan.</p></section><section class="panel"><h2>Riwayat dan jurnal</h2><ol>'
     reversed_ids={str(e[2])for e in h['events']if e[1]=='balik'}
     for eid,kind,source,day,amount,business,journal in h['events']:
         body+='<li>'+escape(({'buat':'Dokumen dibuat','dp':'DP pemasok','akui':'Perolehan diakui','alokasi':'DP dialokasikan','bayar':'Pembayaran utang','balik':'Pembalik'}.get(kind,kind))if ui.formal()else kind)+' · '+escape(ui.day(day))+' · '+money(amount)+' · '+escape(business)
@@ -183,10 +185,10 @@ def journal(request:Request,ident:UUID,event:UUID):
     with web._principal(active,read_snapshot=True)as c:
         proof=c.execute("SELECT b.id,b.nomor,a.revisi FROM lajur.event_nonstok_kandidat e LEFT JOIN lajur.event_nonstok_kandidat src ON(src.perusahaan_id,src.id)=(e.perusahaan_id,e.asal_id)JOIN lajur.bukti_penerimaan_aset_kandidat b ON(b.perusahaan_id,b.id)=(e.perusahaan_id,coalesce(e.penerimaan_id,src.penerimaan_id))JOIN lajur.audit_penerimaan_aset_kandidat a ON(a.perusahaan_id,a.id)=(e.perusahaan_id,coalesce(e.penerimaan_audit_id,src.penerimaan_audit_id))WHERE e.perolehan_id=%s AND e.id=%s",(ident,event)).fetchone()
     if not rows:raise HTTPException(404,'Jurnal tidak ditemukan.')
-    caption=('<caption><a href="/pembelian-aset/'+str(ident)+'/bukti/'+str(proof[0])+'">Bukti '+escape(proof[1])+' · revisi tersimpan '+str(proof[2])+'</a></caption>')if proof else''
-    body='<p><a href="'+domain.BASE+'/'+str(ident)+'">Kembali ke pembelian aset</a></p><p>Nomor jurnal '+escape(rows[0][5]or'Belum terverifikasi')+' · '+ui.day(rows[0][1])+'</p><section class="panel"><table>'+caption+'<thead><tr><th>Akun</th><th>Debit</th><th>Kredit</th></tr></thead><tbody>'
-    for jid,day,account,debit,credit,number in rows:body+='<tr><td>'+escape(account)+'</td><td>'+money(debit)+'</td><td>'+money(credit)+'</td></tr>'
-    return page('Jurnal pembelian aset',body+'</tbody></table></section>',active)
+    proof_link=('<p><a href="/pembelian-aset/'+str(ident)+'/bukti/'+str(proof[0])+'">Bukti '+escape(proof[1])+' · revisi tersimpan '+str(proof[2])+'</a></p>')if proof else''
+    body='<p><a href="'+domain.BASE+'/'+str(ident)+'">Kembali ke pembelian aset</a></p><p>Nomor jurnal '+escape(rows[0][5]or'Belum terverifikasi')+' · '+ui.day(rows[0][1])+'</p><section class="panel">'+proof_link
+    body+=ui.journal_table([(account,debit,credit)for jid,day,account,debit,credit,number in rows],caption='Jurnal pembelian aset',key=str(event))
+    return page('Jurnal pembelian aset',body+'</section>',active)
 
 
 def editor(request,active,h,action,*,v=None,snap=None,error='',code=200,uncertain=False):

@@ -66,8 +66,50 @@ class Presentation(TestCase):
         html=self.html(settings.render(self.request,self.active,self.asset,state));tags=Tags(html).tags
         selects={a['name']:a for t,a in tags if t=='select'}
         for key in ('akun_aset','akun_dp','akun_utang'):
-            self.assertIn('disabled',selects[key]);self.assertEqual([a['value']for t,a in tags if t=='input'and a.get('name')==key],[profile[key]])
-        self.assertNotIn('disabled',selects['akun_beban']);self.assertIn('required',selects['akun_beban']);self.assertIn('Tersimpan: A1',html)
+            self.assertNotIn(key,selects);self.assertEqual([a['value']for t,a in tags if t=='input'and a.get('name')==key],[profile[key]])
+        self.assertNotIn('disabled',selects['akun_beban']);self.assertIn('required',selects['akun_beban']);self.assertIn('A1 · Nama akun tidak tersedia',html)
+    def test_locked_account_names_are_full_readonly_text_with_hidden_contract(self):
+        name='Peralatan produksi dan fasilitas untuk pengolahan hasil pertanian '+('& gudang '*20)
+        profile=dict(akun_aset='A1',akun_dp='A2',akun_utang='L1',akun_beban=None,akun_akumulasi=None)
+        state=dict(asset=dict(nama='Mesin'),profile=profile,revision=2,choices=[dict(kode='A1',nama=name,kategori='aset',saldo_normal='debit')],locked=True)
+        html=self.html(settings.render(self.request,self.active,self.asset,state));tags=Tags(html).tags
+        from html import escape
+        self.assertIn(escape('A1 · '+name),html)
+        self.assertTrue(any(t=='p'and a.get('class')=='asset-readonly'for t,a in tags))
+        self.assertFalse(any(t=='select'for t,a in tags))
+        for field,unused in settings.FIELDS:
+            self.assertEqual([a['value']for t,a in tags if t=='input'and a.get('name')==field],[profile[field]or''])
+        self.assertIn('overflow-wrap:anywhere',ui.STYLE)
+    def test_journal_uses_three_desktop_columns_and_labeled_mobile_records(self):
+        html=ui.journal_table([('<img src=x onerror=alert(1)>',12345678900,0),('A2',0,12345678900)],caption='Rincian <jurnal>',key='event')
+        tags=Tags(html).tags
+        self.assertIn('class="table-wrap"',html)
+        self.assertTrue(any(t=='table'and'data-record-list'in a for t,a in tags))
+        self.assertEqual(len([1 for t,a in tags if t=='th']),3)
+        self.assertEqual([a['data-row-key']for t,a in tags if t=='tr'and'data-record-row'in a],['event:0','event:1'])
+        self.assertEqual([a['data-record-label']for t,a in tags if t=='td'],['Akun','Debit','Kredit']*2)
+        self.assertIn('&lt;img',html);self.assertFalse(any(t=='img'for t,a in tags))
+        self.assertIn('Rincian &lt;jurnal&gt;',html);self.assertIn(ui.money(12345678900),html)
+    def test_all_three_journal_renderers_use_shared_safe_table(self):
+        from app import aset_susut_koreksi_web as correction
+        event=uuid4();account='<svg onload=alert(1)>'
+        @contextmanager
+        def principal(*args,**kwargs):yield connection
+        class Result:
+            def __init__(self,value):self.value=value
+            def fetchone(self):return self.value
+            def fetchall(self):return self.value
+        class Connection:
+            def __init__(self,values):self.values=iter(values)
+            def execute(self,*args):return Result(next(self.values))
+        cases=[(purchase,lambda:purchase.journal(self.request,self.asset,event),[[(event,date(2026,12,20),account,100,0,'AST-J-1')],None]),(monthly,lambda:monthly.journal(self.request,self.asset,event),[(date(2026,12,20),100,uuid4(),datetime.now(timezone.utc)),[(account,100,0)],('SUSUT-1',)]),(correction,lambda:correction.journal(self.request,self.asset,event),[(uuid4(),date(2026,12,20),datetime.now(timezone.utc)),[(account,100,0)],('BALIK-1',)])]
+        for module,call,values in cases:
+            connection=Connection(values)
+            with self.subTest(module=module.__name__),patch.object(module,'session',lambda request:self.active),patch.object(module.web,'_principal',principal),patch.object(purchase,'load',lambda *args:None):
+                html=self.html(call());tags=Tags(html).tags
+            self.assertTrue(any(t=='table'and'data-record-list'in a for t,a in tags))
+            self.assertFalse(any(t=='svg'for t,a in tags));self.assertIn('&lt;svg',html)
+            self.assertIn('asset-facts~.actions',html)
     def test_backend_control_flags_restrict_offered_accounts(self):
         state=dict(asset=dict(nama='Mesin'),profile=None,revision=0,choices=[dict(kode='STOK',nama='Kontrol stok',kategori='aset',saldo_normal='debit',allowed_aset=False,allowed_dp=False,allowed_utang=False,allowed_beban=False,allowed_akumulasi=False)],locked=False)
         html=self.html(settings.render(self.request,self.active,self.asset,state));self.assertNotIn('value="STOK"',html)

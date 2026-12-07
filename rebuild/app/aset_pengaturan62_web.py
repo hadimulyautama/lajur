@@ -35,6 +35,13 @@ def render(request,active,asset,state,v=None,*,error='',status=200,uncertain=Fal
     body+='<fieldset'+(' disabled'if locked or uncertain or not gate.writable()else'')+'>'
     for name,label in FIELDS:
         optional=name in ('akun_beban','akun_akumulasi');required=not optional or depreciation_required
+        if locked or(core_locked and not optional):
+            current=str(v.get(name,'')or'')
+            choice=next((x for x in state['choices']if str(x['kode'])==current),None)
+            text=(current+' · '+str(choice['nama']))if choice else(current+' · Nama akun tidak tersedia'if current else'Belum dipilih')
+            body+='<div class="asset-readonly-field"><span class="asset-field-label">'+label+'</span><p class="asset-readonly">'+escape(text)+'</p></div>'
+            if locked:body+='<input type="hidden" name="'+name+'" value="'+escape(current,quote=True)+'">'
+            continue
         body+='<label>'+label+(' (opsional berpasangan)'if optional and not required else'')+'<select name="'+name+'"'+(' required'if required else'')+(' disabled'if core_locked and not optional else'')+'><option value="">'+('Belum dipilih'if optional else'Pilih akun')+'</option>'
         shown=set()
         for choice in state['choices']:

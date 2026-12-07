@@ -21,7 +21,7 @@ def session(request):
 
 def page(title,body,active,status=200):
     note=('<p class="asset-note">Sistem perusahaan membukukan jadwal aktif secara otomatis pada tanggal 20. Riwayat ini menampilkan jurnal yang benar-benar tersimpan, terpisah dari estimasi.</p>'if ui.formal()else'<p class="asset-note">Fixture sintetis terisolasi. Review Finance simulasi bukan persetujuan HMU. Buku dan fiskal terpisah; tidak ada mulai otomatis atau Jeda/Lanjut.</p>')
-    result=web._page(title,note+ui.content_navigation(body),active);result.status_code=status;return result
+    result=web._page(title,ui.STYLE+note+ui.content_navigation(body),active);result.status_code=status;return result
 
 def entry_form(request,active,asset,action,values,body,*,error='',uncertain=False,status=200):
     v=values.copy();v.setdefault('event',str(uuid4()));v.setdefault('permintaan',str(uuid4()))
@@ -110,7 +110,7 @@ def journal(request:Request,asset:UUID,ident:UUID):
         if not r:raise HTTPException(404,'Jurnal tidak ditemukan.')
         rows=c.execute('SELECT akun,debit,kredit FROM lajur.baris_jurnal WHERE jurnal_id=%s ORDER BY urutan',(ident,)).fetchall()
         number=c.execute('SELECT nomor FROM lajur.nomor_jurnal37 WHERE jurnal_id=%s',(ident,)).fetchone()
-    body='<p><a href="'+base(asset)+'">Riwayat dan rekonsiliasi</a></p><p>Nomor jurnal '+escape(number[0]if number else'Belum terverifikasi')+' · tanggal buku '+ui.day(r[0])+' · waktu tindakan '+escape(ui.day(r[3]))+(' · referensi aktivasi 'if ui.formal()else' · review ')+str(r[2])+'</p><table><caption>'+('Jurnal penyusutan'if ui.formal()else'Jurnal buku fixture')+'</caption><thead><tr><th>Akun</th><th>Debit</th><th>Kredit</th></tr></thead><tbody>'+''.join('<tr><td>'+a+'</td><td>'+money(d)+'</td><td>'+money(k)+'</td></tr>'for a,d,k in rows)+'</tbody></table>'
+    body='<p><a href="'+base(asset)+'">Riwayat dan rekonsiliasi</a></p><p>Nomor jurnal '+escape(number[0]if number else'Belum terverifikasi')+' · tanggal buku '+ui.day(r[0])+' · waktu tindakan '+escape(ui.day(r[3]))+(' · referensi aktivasi 'if ui.formal()else' · review ')+str(r[2])+'</p>'+ui.journal_table(rows,caption='Jurnal penyusutan'if ui.formal()else'Jurnal buku fixture',key=str(ident))
     return page('Jurnal penyusutan'if ui.formal()else'Jurnal penyusutan buku fixture',body,active)
 
 @router.post('/aset-tetap/{asset}/posting-buku/aksi/{action}')

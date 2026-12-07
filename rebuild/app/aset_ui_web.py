@@ -10,7 +10,7 @@ from .kas_bank import rupiah as money
 from .list_paging import size as list_size,offset,controls,page as list_page
 from . import daftar_transaksi_mobile as mobile
 
-STYLE='''<style>.asset-facts{display:grid;grid-template-columns:repeat(auto-fit,minmax(160px,1fr));gap:16px}.asset-facts dt{font-size:13px;color:var(--muted,#53675c)}.asset-facts dd{margin:6px 0;overflow-wrap:anywhere}.asset-card{padding:16px 0;border-bottom:1px solid var(--line,#d5dfd8)}.asset-states{display:flex;flex-wrap:wrap;gap:12px}.asset-states span{padding:4px 8px;background:var(--soft,#edf3ed);border-radius:6px}.asset-note{padding:14px;border:1px solid var(--line,#d5dfd8);border-radius:10px;background:var(--surface,#fff)}.asset-form{max-width:760px}.asset-history{overflow-wrap:anywhere}.asset-form input[type=radio],.asset-form input[type=checkbox]{width:auto;min-height:20px}.asset-form fieldset{min-width:0}.asset-form .actions{display:flex;gap:12px;flex-wrap:wrap}.asset-history ol{padding-left:22px}.asset-ref{overflow-wrap:anywhere;font-size:13px}.asset-journal{font-variant-numeric:tabular-nums}@media(max-width:760px){.asset-facts{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}.asset-form .actions>*{flex:1;min-width:140px}}</style>'''+mobile.STYLE
+STYLE='''<style>.asset-facts{display:grid;grid-template-columns:repeat(auto-fit,minmax(160px,1fr));gap:16px}.asset-facts dt{font-size:13px;color:var(--muted,#53675c)}.asset-facts dd{margin:6px 0;overflow-wrap:anywhere}.asset-card{padding:16px 0;border-bottom:1px solid var(--line,#d5dfd8)}.asset-states{display:flex;flex-wrap:wrap;gap:12px}.asset-states span{padding:4px 8px;background:var(--soft,#edf3ed);border-radius:6px}.asset-note{padding:14px;border:1px solid var(--line,#d5dfd8);border-radius:10px;background:var(--surface,#fff)}.asset-form{max-width:760px}.asset-history{overflow-wrap:anywhere}html[data-theme=dark] main .asset-form [data-asset-stop]{background:var(--surface)!important;color:var(--alert)!important;border-color:var(--alert)!important}.asset-form input[type=radio],.asset-form input[type=checkbox]{width:auto;min-height:20px}.asset-form fieldset{min-width:0}.asset-form .actions,.asset-facts~.actions{display:flex;align-items:center;gap:12px;flex-wrap:wrap}.asset-facts~.actions>a,.asset-facts~.actions>button{display:inline-flex;align-items:center;min-height:44px}.asset-readonly{white-space:normal;overflow-wrap:anywhere;margin:6px 0 16px;padding:12px;border:1px solid var(--line,#d5dfd8);border-radius:8px}.asset-field-label{font-weight:600}.asset-form [data-activation-preview-button]{background:var(--surface,#fff);color:var(--ink,#243e30);border:1px solid var(--line,#d5dfd8)}.asset-form [data-asset-stop]{background:var(--surface,#fff);color:var(--alert,#79311c);border:1px solid currentColor}.asset-form [role=alert]{background:var(--alert-bg,#fff1e8);color:var(--alert,#79311c);padding:12px;border:1px solid currentColor;border-radius:8px;overflow-wrap:anywhere}.asset-history ol{padding-left:22px}.asset-ref{overflow-wrap:anywhere;font-size:13px}.asset-journal{font-variant-numeric:tabular-nums}@media(max-width:760px){.asset-facts{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}.asset-form .actions>*{flex:1;min-width:140px}.asset-form input,.asset-form select,.asset-form textarea{font-size:16px}.asset-facts~.actions{align-items:stretch}.asset-facts~.actions>a{overflow-wrap:anywhere;max-width:100%}}</style>'''+mobile.STYLE
 
 
 def day(value):
@@ -49,6 +49,14 @@ def listing(path,headers,rows,*,number,more,count,loading=False):
     body='<div class="table-wrap" data-transaction-container><table data-transaction-list data-list-primary><thead><tr>'+''.join('<th>'+escape(x)+'</th>'for x in headers)+'</tr></thead><tbody>'
     body+=''.join(rows)if rows else'<tr><td colspan="'+str(len(headers))+'">'+('Memuat daftar…'if loading else'Belum ada data yang cocok.')+'</td></tr>'
     return body+'</tbody></table></div>'+controls(path,number,more,count=count,loading=loading)+mobile.SCRIPT
+
+
+def journal_table(rows,*,caption='Rincian jurnal',key='journal'):
+    """One escaped journal, three desktop columns and labeled mobile records."""
+    body='<div class="table-wrap"><table data-record-list data-list-primary class="asset-journal"><caption>'+escape(caption)+'</caption><thead><tr><th>Akun</th><th>Debit</th><th>Kredit</th></tr></thead><tbody>'
+    for ordinal,(account,debit,credit)in enumerate(rows):
+        body+=mobile.record_row([escape(str(account)),money(debit),money(credit)],labels=('Akun','Debit','Kredit'),row_key=str(key)+':'+str(ordinal))
+    return body+'</tbody></table></div>'+mobile.SCRIPT
 
 
 def history(values):

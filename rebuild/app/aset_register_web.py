@@ -179,7 +179,9 @@ def detail(request:Request,ident:UUID):
     body+='<a class="action" href="/aset-tetap/'+str(ident)+'/akun">Akun aset</a></div><p class="asset-note">'+('Penerimaan dan pembayaran tidak memulai penyusutan. Pilih tanggal mulai lalu Aktifkan; Sistem perusahaan membukukan otomatis setiap tanggal 20.'if ui.formal()else'Penerimaan dan pembayaran tidak memulai penyusutan. Mulai buku dilakukan manual, dengan akun dan perhitungan yang dipilih eksplisit.')+'</p></section><section class="panel asset-history"><h2>Riwayat informasi</h2><ol>'
     labels=dict(tambah='Informasi aset ditambahkan',ubah_info='Informasi diperbarui',catat_tiba='Kedatangan dicatat',catat_siap='Kesiapan dicatat')
     for rev,action,when,actor,before,after in events:body+='<li>'+escape(labels[action])+' · revisi '+str(rev)+' · '+escape(ui.day(when))+'</li>'
-    return page(item['nama'],body+'</ol></section>'+(ui.automation_panel(automation)if automation is not None and item['mode']=='dengan'else''),active)
+    body+='</ol>'
+    if ui.formal():body+='<p class="asset-note">Hapus aset belum tersedia. Ubah informasi tidak mengubah jurnal; penggantian nominal atau rencana setelah pembalik belum didukung.</p>'
+    return page(item['nama'],body+'</section>'+(ui.automation_panel(automation)if automation is not None and item['mode']=='dengan'else''),active)
 
 
 @router.post(domain.BASE+'/{ident}/simpan/{action}')

@@ -199,8 +199,8 @@ def formal_editor(request,active,asset,state,action,*,v=None,error='',status=200
     body+='<label>'+('Dasar aktivasi'if action=='mulai'else'Alasan penghentian')+'<input name="alasan" maxlength="240" value="'+escape(v.get('alasan',''),quote=True)+'" required></label>'+DATE_SCRIPT
     if action=='mulai':
         body+=activation_preview(preview,error)
-        body+='<p role="status" data-activation-preview-status></p><div class="actions"><button type="submit" formaction="'+base(asset)+'/pratinjau/mulai" data-activation-preview-button>Tinjau dampak</button><button type="submit" data-activation-save'+(' disabled'if not preview or preview.get('aktivasi_ditahan')else'')+'>Aktifkan Penyusutan</button></div>'
-    else:body+='<button>Hentikan Penyusutan Permanen</button>'
+        body+='<p role="status" data-activation-preview-status></p><div class="actions"><button type="submit" formaction="'+base(asset)+'/pratinjau/mulai" data-activation-preview-button class="secondary">Tinjau dampak</button><button type="submit" data-activation-save'+(' disabled'if not preview or preview.get('aktivasi_ditahan')else'')+'>Aktifkan Penyusutan</button></div>'
+    else:body+='<button data-asset-stop>Hentikan Penyusutan Permanen</button>'
     body+='</fieldset>'
     if uncertain:
         for key in domain.FIELDS[action]:body+='<input type="hidden" name="'+key+'" value="'+escape(v.get(key,''),quote=True)+'">'
