@@ -41,6 +41,14 @@ class HeaderRequestContext:
             parent = path.rsplit('/', 1)[0]
             candidates = [path]
             if path.endswith('/buat'): candidates.insert(0, route(path)[0] + '/baru')
+            asset_action = re.fullmatch(r'/(aset-tetap|pembelian-aset|penawaran-aset)/(' + _UUID + r')/(?:aksi|simpan)/([a-z_]+)', path)
+            if asset_action:
+                base = '/' + asset_action[1] + '/' + asset_action[2]
+                candidates.insert(0, '/' + asset_action[1] + '/baru' if asset_action[3] == 'tambah' else base + '/form/' + asset_action[3])
+            proof_action = re.fullmatch(r'/pembelian-aset/(' + _UUID + r')/bukti/(' + _UUID + r')/aksi/([a-z_]+)', path)
+            if proof_action:
+                collection = '/pembelian-aset/' + proof_action[1] + '/bukti'
+                candidates.insert(0, collection + '/baru' if proof_action[3] == 'catat' else collection + '/' + proof_action[2] + '/form/' + proof_action[3])
             if path.endswith('/koreksi'): candidates.append(parent + '/ubah')
             if re.fullmatch(r'/penjualan/barang/simpan/' + _UUID + r'(?:/pratinjau)?', path):
                 candidates.insert(0, '/penjualan/barang/baru')

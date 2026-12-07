@@ -122,6 +122,42 @@ class RequestIsolation(unittest.IsolatedAsyncioTestCase):
             await middleware(scope,None,None)
             self.assertEqual(observed[-1],expected)
 
+
+    async def test_asset_post_preview_and_second_validation_keep_get_form_back_without_referer(self):
+        ident,proof=str(uuid4()),str(uuid4())
+        cases=[
+            ('/pembelian-aset/'+ident+'/aksi/dp','/pembelian-aset/'+ident+'/form/dp','/pembelian-aset/'+ident),
+            ('/aset-tetap/'+ident+'/simpan/catat_tiba','/aset-tetap/'+ident+'/form/catat_tiba','/aset-tetap/'+ident),
+            ('/penawaran-aset/'+ident+'/aksi/terima','/penawaran-aset/'+ident+'/form/terima','/penawaran-aset/'+ident),
+            ('/pembelian-aset/'+ident+'/bukti/'+proof+'/aksi/terima','/pembelian-aset/'+ident+'/bukti/'+proof+'/form/terima','/pembelian-aset/'+ident+'/bukti/'+proof),
+            ('/pembelian-aset/'+ident+'/bukti/'+proof+'/aksi/catat','/pembelian-aset/'+ident+'/bukti/baru','/pembelian-aset/'+ident+'/bukti'),
+            ('/aset-tetap/'+ident+'/simpan/tambah','/aset-tetap/baru','/aset-tetap'),
+        ]
+        routes=[SimpleNamespace(methods={'GET'},path_regex=re.compile(re.escape(form)))for path,form,parent in cases]
+        observed=[]
+        async def endpoint(scope,receive,send):observed.append((h.logical_path(),h.page_header('Periksa')))
+        middleware=h.HeaderRequestContext(endpoint)
+        for path,form,parent in cases:
+            for ref in ('','https://local.invalid'+path,'https://evil.invalid'+form):
+                with self.subTest(path=path,referer=ref):
+                    headers=[(b'host',b'local.invalid')]
+                    if ref:headers.append((b'referer',ref.encode()))
+                    await middleware(dict(type='http',app=SimpleNamespace(routes=routes),path=path,method='POST',headers=headers),None,None)
+                    logical,html=observed[-1]
+                    self.assertEqual(logical,form)
+                    self.assertIn('data-nav-back href="'+parent+'"',html)
+                    self.assertNotRegex(html,r'id="page-back"[^>]* hidden')
+                    self.assertEqual(h._request.get(),('','GET',''))
+
+    async def test_asset_post_fallback_never_invents_unregistered_get_or_accepts_invalid_identity(self):
+        ident=str(uuid4());observed=[]
+        routes=[SimpleNamespace(methods={'GET'},path_regex=re.compile('/pembelian-aset'))]
+        async def endpoint(scope,receive,send):observed.append(h.logical_path())
+        middleware=h.HeaderRequestContext(endpoint)
+        for path in('/pembelian-aset/'+ident+'/aksi/unknown','/pembelian-aset/not-a-uuid/aksi/dp'):
+            await middleware(dict(type='http',app=SimpleNamespace(routes=routes),path=path,method='POST',headers=[(b'host',b'local.invalid')]),None,None)
+            self.assertEqual(observed[-1],'/pembelian-aset')
+
     async def test_concurrent_thread_context_and_reset(self):
         seen=[]
         async def endpoint(scope,receive,send):

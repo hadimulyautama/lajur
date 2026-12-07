@@ -1168,3 +1168,15 @@ BasisBeta71 eeb26af/schema0060, kandidatTim96734ee diintegrasikan tanpa konflik 
 ## Kas & Bank0061 — kandidat integrasi revisi UX
 
 App ec766296db435208b6c7b77be52647997acef673 sesudah domain084ce3c. FullCI NOT RUN, tidak ada perintah perrun. Legacy428957709 disabled_manually dan full.yml hanya workflow_dispatch pada readback.34file unit terarah d4bd853 +42regresi deltaUXPASS; native operator81ae72…/backup142tables4seq/migrasi150/UNFROZEN, reader60/61 dan startup terarahPASS. Belum push/check GitHub exact, QA aplikasi utama/restore final150 berisi data atau rilisBeta; #71 tetapaktif. [Checkpoint](qa/kas-bank61/INTEGRASI.md). Keberhasilan fixture tidak disebut hosted. Riwayat HOLD lama di atas dipertahankan dan temuan P1 domain sebelumnya sudah ditutup pada kandidat.
+
+
+## Paket72 — kandidat terisolasi, CI penuh tetap tertunda
+
+Kandidat aplikasi sebelum catatan ini:6d8f946d387efe1c048340414b8e183aaad9e502. Satu paket Kas & Bank, perataan judul/Kembali dan Aset Tetap dengan otomasi Sistem tanggal20. FullCI NOT RUN; tidak ada perintah per-run, skip atau bypass. Workflow penuh lama tetap disabled_manually dan workflow penuh baru manual-only pada pemeriksaan baca-saja. Head promosi dan run terarah remote belum diterbitkan pada checkpoint ini.
+
+Bukti lokal digunakan ulang sesuai source:53berkas unit terpilih sebelumnya598tes; delta navigasi21tes dan deltaUI27tes lulus terpisah (jumlah tersebut bertumpang tindih, jangan dijumlahkan sebagai fullsuite). Operator bank61 dan regresi sumber71, QA native kas/aset serta race/nonce/tenant, worker NORMAL/CLOSED/CUTOFF dan pembalik, browser aktivasi/replay3031366/390, serta operator atomik/two-restore150/172×4sequence lulus terlingkup. Kasus0/1/0sen worker Sistem dan restart no-due lulus melalui kelanjutan ordinal2 yang direkonsiliasi, bukan mengulang kejadian pertama. Kegagalan alat uji awal dan provenance kelanjutan tetap disimpan.
+
+Gerbang tersisa pada checkpoint: satu siklus pembelian aset lewat UI tambahan, exacthead/targeted remote, reader63flag0/drain, scope/cadangan/migrasi berurutan61lalu63, restore aktual dan survei empat antrean sebelum aktivasi Beta. Tidak ada klaim72 sudah tayang atau fullCI lulus. WebKit, hosted financialPOST, lost-volume/PITR dan batas fungsi aset yang belum tersedia tetap dinyatakan terpisah. [Kontrak](qa/aset_tetap/formal63/CONTRACT.md).
+
+
+Pembaruan lokal sesudah checkpoint di atas: siklus UI satu aset Tanpa, enam Save metadata, empat pembukuan dan empat pembalik berjejak lulus; setiap hasil Save diketahui303, Batal/DP0 dan exactDP replay lulus dengan batas bukti yang dicatat pada kontrak. Tidak ada transaksi hosted atau pengulangan Save yang hasilnya tidak pasti. Delta fallback POST→GET form pada header ditambah;28tes header/navigasi terarah PASS dan diff-check bersih. Browser delta akhir serta exacthead/remotecheck/promosi tetap belum dinyatakan lulus pada catatan prapush ini.
