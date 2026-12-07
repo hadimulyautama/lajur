@@ -426,3 +426,7 @@ Aplikasi `7635d1d2f5673ec767269c6361afdff87936382d`, schema0059, PPN peritem Bia
 ## Neraca Saldo — handoff paket gabungan, belum Beta
 
 Basis #70 `7635d1d2f5673ec767269c6361afdff87936382d`/schema0059. Laporan baca-saja menampilkan saldo awal, mutasi debit/kredit dan saldo akhir dari jurnal kanonis, filter tanggal inklusif, akun nol opsional, serverpaging10/20/50/100 default20, enam total seluruh filter serta CSV seluruh akun. Kartu HP dan tema mengikuti shell; koreksi tetap melalui sumber transaksi. Sesuai arahan Ahmad, Neraca Saldo dipadukan dengan Cetak Biaya dan PPN Tagihan Pembelian; Tim Transaksi satu pemilik rilis. Kandidat lokal teruji, **belum push/deploy dari Tim Laporan**. Bukti, hunks wiring, batas dan rollback: [handoff Neraca Saldo](qa/neraca_saldo71/HANDOFF.md). Tidak ada schema/grant/config atau data hosted yang diubah task ini.
+
+## Kandidat gabungan setelah70 — belum Beta
+
+Neraca Saldo, Cetak Biaya dan PPN per item Tagihan Pembelian menjadi satu paket sesuai arahan Ahmad. Peta Kledo existing tetap kanonis; perubahan hanya melengkapi padanan pada modul tersebut. Cakupan, oracle, batas tanggal, kontrol Ubah/Hapus dan status bukti ada di [QA gabungan](qa/paket71/QA-GABUNGAN.md). Tidak mengklaim seluruh Pembelian setara: PO/penerimaan-tagihan terpisah/retur serta migrasi histori tetap di luar irisan ini.
