@@ -126,9 +126,9 @@ def _row(index,row,choices,*,scope,count,focus):
         +select_('akun_beban','Akun beban','akun_beban','Pilih akun beban')
         +input_('jumlah','Jumlah setiap kejadian (Rp)',settings=' inputmode="decimal" maxlength="16" required')
         +'</div><div class="form-grid biaya-item-meta">'
-        +input_('tempo_hari','Jatuh tempo setelah biaya terbentuk (hari)','0',' type="number" min="0" step="1" required')
+        +input_('tempo_hari','Jatuh tempo (hari dari tanggal kejadian terjadwal)','0',' type="number" min="0" step="1" required')
         +_input(prefix+'[tag]','Tag (pisahkan dengan koma)',', '.join(row.get('tag',[])),' maxlength="350"',scope=scope)
-        +'</div><p class="muted">Tempo dihitung dari tanggal setiap Biaya yang terbentuk.</p>'
+        +'</div><p class="muted">Tempo dihitung dari tanggal kejadian yang dijadwalkan, bukan tanggal Sistem memproses. Contoh: jadwal 31 Januari + 7 hari jatuh tempo 7 Februari, meskipun diproses 10 Februari.</p>'
         '<span hidden><input type="checkbox" data-item-custom></span>'
         '<p data-item-payment-note>Terutang · pembayaran dicatat terpisah</p>'
         +fixed+'<div class="biaya-item-actions">'+actions+'</div></fieldset>')

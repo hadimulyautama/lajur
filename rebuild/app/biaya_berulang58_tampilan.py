@@ -215,7 +215,7 @@ def _items(rows):
         payee = row.get('nama_penerima') or row.get('penerima_label') or 'Penerima tersimpan'
         account = row.get('akun_beban_label') or row.get('akun_beban') or '—'
         tempo = row.get('tempo_hari')
-        due = str(tempo) + ' hari setelah biaya terbentuk' if type(tempo) is int and tempo >= 0 else 'Tempo perlu diperiksa'
+        due = str(tempo) + ' hari dari tanggal kejadian terjadwal' if type(tempo) is int and tempo >= 0 else 'Tempo perlu diperiksa'
         body += ('<tr><td>' + str(i) + '</td><td>' + _e(row.get('uraian') or '—')
                  + '<span class="biaya-cell-note">' + _e(payee) + '</span></td><td>' + _e(account)
                  + '</td><td>' + _e(due) + '</td><td>' + _e(', '.join(str(x) for x in tags) or '—')
@@ -224,7 +224,8 @@ def _items(rows):
             '<table class="biaya-table berulang-item-table"><thead><tr>'
             '<th scope="col">Item</th><th scope="col">Uraian / penerima</th><th scope="col">Akun beban</th>'
             '<th scope="col">Jatuh tempo</th><th scope="col">Tag</th><th scope="col">Jumlah</th>'
-            '</tr></thead><tbody>' + body + '</tbody></table></div>')
+            '</tr></thead><tbody>' + body + '</tbody></table></div>'
+            '<p class="muted">Jatuh tempo dihitung dari tanggal kejadian terjadwal, bukan tanggal diproses oleh Sistem.</p>')
 
 
 def _events(events):
