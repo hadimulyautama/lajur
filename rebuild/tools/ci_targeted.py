@@ -10,6 +10,7 @@ import subprocess
 import sys
 
 RULES=(
+    (('rebuild/app/dokumen_biaya_cetak*.py','rebuild/tests/test_cetak_biaya_data.py','rebuild/tests/test_dokumen_biaya_cetak_tampilan.py'),('test_cetak_biaya_data.py','test_dokumen_biaya_cetak_tampilan.py','test_biaya69_presentasi.py','test_riwayat_mobile70.py','test_shell_stream.py')),
     (('rebuild/app/neraca_saldo*.py','rebuild/tests/*neraca_saldo*.py'),('test_neraca_saldo*.py','test_isian_tanggal.py','test_shell_stream.py','test_list_paging.py')),
     (('rebuild/app/daftar_transaksi_mobile.py','rebuild/app/list_paging_client.py'),('test_daftar_transaksi_mobile70.py','test_daftar_lain70.py','test_master_cards70.py','test_grup_cards70_delta.py','test_master_audit70.py','test_laba_rugi_mobile70.py','test_header_context70.py','test_riwayat_mobile70.py','test_list_paging.py','test_header_navigasi.py','test_sidebar.py','test_shell_stream.py')),
     (
@@ -47,7 +48,7 @@ RULES=(
     (('rebuild/app/penjualan_barang*.py','rebuild/migrations/*faktur_barang.sql','rebuild/tools/migrasi_faktur_barang.py','rebuild/tests/test_penjualan_barang*.py'),('test_penjualan_barang*.py','test_faktur*.py','test_konversi*.py','test_dasar_biaya.py','test_pembelian*.py','test_saldo_awal.py','test_transfer.py','test_shell_stream.py')),
     (('rebuild/app/konversi*.py','rebuild/migrations/*konversi*.sql','rebuild/tools/migrasi_konversi*.py','rebuild/tests/test_konversi*.py','rebuild/tests/cost_oracle29.py'),('test_konversi*.py','test_dasar_biaya.py','test_manufaktur*.py','test_pembelian*.py','test_saldo_awal.py','test_transfer.py','test_shell_stream.py')),
     (('rebuild/app/manufaktur*.py','rebuild/migrations/*manufaktur*.sql','rebuild/tools/migrasi_produk_manufaktur.py','rebuild/tests/test_manufaktur*.py'),('test_manufaktur*.py','test_produk*.py','test_persediaan.py','test_shell_stream.py')),
-    (('rebuild/app/pembelian*.py','rebuild/app/utang_pemasok.py','rebuild/app/isian_persediaan.py','rebuild/migrations/*pembelian*.sql','rebuild/tools/migrasi_pembelian*.py','rebuild/tests/test_pembelian*.py'),('test_pembelian*.py','test_saldo_awal.py','test_transfer.py','test_shell_stream.py')),
+    (('rebuild/app/pembelian*.py','rebuild/app/utang_pemasok.py','rebuild/app/isian_persediaan.py','rebuild/migrations/*pembelian*.sql','rebuild/tools/migrasi_pembelian*.py','rebuild/tools/pembelian60*.py','rebuild/tests/test_pembelian*.py'),('test_pembelian*.py','test_saldo_awal.py','test_transfer.py','test_shell_stream.py')),
     (('rebuild/app/transfer*.py','rebuild/app/persediaan_form*.py','rebuild/migrations/*transfer*.sql','rebuild/tools/migrasi_transfer*.py','rebuild/tests/test_transfer.py'),('test_transfer.py','test_saldo_awal.py','test_shell_stream.py')),
     (('rebuild/app/sidebar.py','rebuild/app/web.py','rebuild/tests/test_sidebar.py'),('test_sidebar.py','test_shell_stream.py')),
     (('rebuild/app/saldo_awal*.py','rebuild/migrations/*saldo_awal*.sql','rebuild/tools/migrasi_saldo_awal.py','rebuild/tests/test_saldo_awal.py'),('test_saldo_awal.py','test_persediaan.py','test_produk*.py')),

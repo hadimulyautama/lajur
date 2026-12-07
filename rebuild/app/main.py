@@ -207,7 +207,9 @@ def health():
                     raise ValueError('Modul Biaya Terutang belum siap.')
             if pajak.enabled() and not pajak.ready(connection):
                 raise ValueError('Migrasi katalog PPN belum siap.')
-            from . import pembelian_gate,pembelian_bayar_gate
+            from . import pembelian_gate,pembelian_bayar_gate,pembelian_ppn60_gate
+            if pembelian_ppn60_gate.configured() and not pembelian_gate.writable():
+                raise ValueError('PPN Pembelian memerlukan Pembelian Barang dan posting persediaan aktif.')
             if pembelian_bayar_gate.configured() and(not pembelian_bayar_gate.writable() or not pembelian_bayar_gate.installed(connection) or not pembelian_bayar_gate.ready(connection)):
                 raise ValueError('Pembayaran pembelian belum siap.')
             if (pembelian_gate.configured() or pembelian_gate.installed(connection)) and not pembelian_gate.ready(connection):
