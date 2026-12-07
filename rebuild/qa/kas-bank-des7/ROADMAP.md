@@ -4,7 +4,7 @@ Status7 Desember2026: kandidat baca-saja lokal, belum tayang. Paket Neraca Saldo
 
 ## Pemberitahuan sebelum membangun fondasi baru
 
-Arahan Ahmad yang dibaca langsung dari history `Sentinel_69fefc315a9c819197be8d3ac82b13ed`: “kalau ada fungsional atau mesin yang harus dibangun terlebih dahulu kabari saya dulu”. **Belum membangun mesin baru di bawah.** Jimmy perlu memastikan pemberitahuan sampai ke Ahmad sebelum implementasinya dimulai; keputusan kebijakan yang masih diperlukan ditanyakan khusus, tanpa menghentikan pekerjaan independen.
+Arahan Ahmad yang dibaca langsung dari history `Sentinel_69fefc315a9c819197be8d3ac82b13ed`: “kalau ada fungsional atau mesin yang harus dibangun terlebih dahulu kabari saya dulu”. **Pemberitahuan bank terpenuhi melalui continuation Jimmy; draft bank manual/alokasi/peristiwa telah dibangun terisolasi.** Kas fisik tetap tahap terpisah. Fondasi lain yang belum diberitahukan tetap dilaporkan lebih dahulu. Readiness/rute aplikasi/rilis belum dibuka karena baseline fresh schema59 memiliki13mismatch katalog; lihat CHECKPOINT-FOUNDATION.md.
 
 Yang dapat dipakai ulang dan buktinya:
 

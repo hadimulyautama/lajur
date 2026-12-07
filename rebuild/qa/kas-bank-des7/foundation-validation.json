@@ -1,0 +1,46 @@
+{
+  "status": "DRAFT_BLOCKED_BY_BASELINE_CATALOGUE",
+  "parent": "cc2172fa8c175e3bb4d1ae63a8948831c920e0a3",
+  "foundation_notice": "fulfilled by Jimmy continuation",
+  "postgres": "18.7",
+  "source_schema": "0001..0059",
+  "baseline_failures": [
+    4,
+    8,
+    13,
+    16,
+    19,
+    22,
+    28,
+    31,
+    34,
+    37,
+    39,
+    43,
+    45
+  ],
+  "targeted_pg_checks": 59,
+  "new_unit_tests": 4,
+  "old_tables_preserved": 142,
+  "old_sequences_preserved": 4,
+  "sql_sha256": "5873186ef3f2c534a3f59366eadeaf0ac33a1d155a7995f8eda2f4fb36436262",
+  "review": "independent source review closed; release readiness not approved",
+  "prototype": {
+    "visible_in_chat": true,
+    "widths": [
+      390,
+      1366
+    ],
+    "api_wired": false,
+    "write_buttons_disabled": true
+  },
+  "cleanup": {
+    "container": "lajur-kas-bank-d7-cc2172f",
+    "status": "exited",
+    "network": "none",
+    "hosted_changes": false
+  },
+  "push": false,
+  "deploy": false,
+  "full_ci": "NOT RUN"
+}

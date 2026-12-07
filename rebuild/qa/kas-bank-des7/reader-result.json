@@ -1,0 +1,25 @@
+{
+  "status": "PASS_TARGETED_READER_WITH_BASELINE_CATALOGUE_BLOCKER",
+  "checks": [
+    "same_key_other_human_actor_conflict",
+    "one_bank_to_many_journals_single_group",
+    "journal_filter_belum_diverifikasi",
+    "journal_filter_sebagian",
+    "journal_filter_cocok",
+    "manual_bank_zero_allocation_is_known_unmatched",
+    "reader_tenant_fence",
+    "invalid_group_atomic_rollback",
+    "failed_group_no_event_or_revision",
+    "read_only_receipt_replay",
+    "evidence_direct_dml_denied",
+    "all_142_old_tables_and_4_sequences_identical",
+    "owner_cannot_delete_history_trigger"
+  ],
+  "count": 13,
+  "old_tables": 142,
+  "sequences": 4,
+  "historical_posted_without_evidence": "belum_diverifikasi",
+  "financial_mutations_by_reconciliation": 0,
+  "baseline_catalogue": "FAIL separate receipt",
+  "renderer": "prototype; no live routes or enabled write buttons"
+}
