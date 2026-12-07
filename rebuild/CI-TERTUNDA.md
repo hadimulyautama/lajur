@@ -1,5 +1,9 @@
 # CI penuh tertunda — Lajur
 
+## Rilis69 — aktif, CI penuh tetap tertunda
+
+Exact `bfffc6795ec765c08cb9ef2599b6673df7c5820a`, schema0058, Railway43dea1c5 SUCCESS. Targeted47732326959, Penawaran47732326939 dan Pemesanan47732327016 SUCCESS. FullCI **NOTRUN**; tidak ada perintah perrun, bypass atau penghapusan utangPR18. QA/native/backup/restore/aktivasi serta batas hosted/Safari/PITR dijelaskan pada [catatan rilis](BIAYA69-RILIS.md) dan [receipt](bukti-biaya69-rilis.json). V2 gagal dan rollback terbukti; V3freshbackup14jurnal berhasil setelah perbaikan JIToff childonly. Histori di bawah tetap pada SHA/waktunya.
+
 ## Biaya Dibayar di Muka 56 — 5 Desember 2026, kandidat
 
 Baseline Beta55 `01c70e47ff9f544d8775c5c07da7a2f00822fa5d`, schema0037. Kandidat transaksi/UI `898f765559d902cfdcd3edc26d01f78a416b6a69` dan delta teks arah pembalik, label mesin jurnal serta koordinasi shutdown dua worker. Exact head promosi dicatat di receipt rilis, bukan diasumsikan dari hasil lama.

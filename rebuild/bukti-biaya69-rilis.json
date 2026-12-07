@@ -1,0 +1,94 @@
+{
+  "status": "ACTIVE_VERIFIED_BETA69",
+  "verified_utc": "2026-12-07T02:11:20.828589+00:00",
+  "app_sha": "bfffc6795ec765c08cb9ef2599b6673df7c5820a",
+  "web_deployment": "43dea1c5-229c-4764-95f9-df220415f4d2",
+  "db_sha": "060cc5d68cb029bc15ffa2805b3f652cf4b625fa",
+  "db_deployment": "4e7b8d03-53ea-4de5-ac7d-112eeaf0e154",
+  "schema": "0058",
+  "migration_operation": "dc3f8ba7b926443399e6e12b2a07880d",
+  "tables": 142,
+  "modules": 55,
+  "sequences": 4,
+  "cleanup": "UNFROZEN",
+  "backup": {
+    "status": "PASS_INTERNAL_BACKUP_RESTORE",
+    "sha256": "a19857b21687aeb71694e393c5b3cad230b2bb745a51e03b49274a4ac1bba568",
+    "bytes": 4314259,
+    "tables": 137,
+    "sequences": 4,
+    "restore_quarantined": true,
+    "scope": "same-cluster; dump/data stay internal; bounded hashes; actual principal bindings checked; not cloud/PITR/lost-volume recovery"
+  },
+  "canonical_journals_before_after": [
+    14,
+    14
+  ],
+  "system_worker_heartbeat": [
+    [
+      "siap",
+      2,
+      22
+    ]
+  ],
+  "activation_flags": {
+    "LAJUR_BIAYA_DIMUKA_RUNNER_ENABLED": "1",
+    "LAJUR_JURNAL_BERULANG_RUNNER_ENABLED": "1",
+    "LAJUR_BIAYA_BERULANG_ENABLED": "1",
+    "LAJUR_BIAYA_BERULANG_RUNNER_ENABLED": "1"
+  },
+  "targeted_ci_success": [
+    47732326959,
+    47732326939,
+    47732327016
+  ],
+  "full_ci": "NOT_RUN_NO_EXPLICIT_PER_RUN_ORDER",
+  "https": {
+    "status": "PASS_HTTPS69_HEALTH_LOGIN_SIGNEDOUT",
+    "routes": [
+      {
+        "path": "/health",
+        "status": 200,
+        "https": true,
+        "bytes": 2,
+        "expected": 200
+      },
+      {
+        "path": "/login",
+        "status": 200,
+        "https": true,
+        "bytes": 4144,
+        "expected": 200
+      },
+      {
+        "path": "/biaya",
+        "status": 401,
+        "https": true,
+        "bytes": 27,
+        "expected": 401
+      },
+      {
+        "path": "/biaya/berulang",
+        "status": 401,
+        "https": true,
+        "bytes": 27,
+        "expected": 401
+      },
+      {
+        "path": "/biaya/berulang/baru",
+        "status": 401,
+        "https": true,
+        "bytes": 27,
+        "expected": 401
+      }
+    ],
+    "authenticated_business_post_tested": false
+  },
+  "limits": [
+    "No authenticated financial POST in hosted release verification",
+    "Chromium1366/390 synthetic QA; Safari/physical device not verified",
+    "Monthly recurring Bayar Nanti without PPN; not all Kledo features",
+    "Backup/restore same-cluster, not PITR/lost-volume recovery"
+  ],
+  "rollback": "Reader58 compatible minimum; feature+three worker flags0 and drain. Never downgrade to reader56 or restore staleV2 over later human additions."
+}
