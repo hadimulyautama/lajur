@@ -18,7 +18,21 @@ def render(data=None,history=(),*,prototype=True,history_page=1):
     for r in data['rows']or():
         url='/jurnal/'+str(r['jurnal_id'])if r['jurnal_id']else''
         desc='<a href="'+e(url)+'">'+e(r['deskripsi'])+'</a>'if url else e(r['deskripsi'])
-        cells=[tanggal_tampil(r['tanggal']),desc,e(r['referensi']or'—'),rupiah(r['jumlah_minor']),rupiah(r['teralokasi']),rupiah(r['sisa']),e(domain.STATUSES[r['status']])]
+        for relation in r.get('relasi_sumber')or():
+            desc+='<p>'+e(relation['keluarga'])+' · '+e(relation['peran'])+': <a href="/jurnal/'+e(relation['asal'])+'">Asal</a> → <a href="/jurnal/'+e(relation['pembalik'])+'">Pembalik</a>'
+            if relation.get('pengganti'):desc+=' → <a href="/jurnal/'+e(relation['pengganti'])+'">Pengganti</a>'
+            desc+='</p>'
+        reconciliation=e(domain.STATUSES[r['status']])
+        if r['status']=='perlu_tinjau':reconciliation+='<p role="note">Alokasi historis: '+e(domain.STATUSES[r['status_alokasi']])+'. Sumber telah dibalik/dikoreksi. Tinjau bukti; pasangan tidak dipindahkan otomatis.</p>'
+        if not r.get('cakupan_sumber',True):reconciliation+='<p>Sebagian hubungan sumber/pengganti belum dapat diverifikasi dengan izin ini.</p>'
+        if r.get('nomor_bukti'):desc='<strong>'+e(r['nomor_bukti'])+'</strong><br>'+desc
+        if data['side']=='bank':
+            desc+='<p><a href="'+path+'/bukti/'+e(r['id'])+'">Rincian / koreksi bukti</a></p>'
+            trace=r.get('bukti_jejak')or{}
+            for key,label in(('asal','Bukti asal'),('pengganti','Bukti pengganti')):
+                if trace.get(key):desc+='<p><a href="'+path+'/bukti/'+e(trace[key])+'">'+label+'</a></p>'
+            if not r.get('bukti_aktif',True):desc+='<p>'+e(trace.get('alasan')or'')+' · bukti lama tetap tersimpan; tidak masuk pilihan aktif.</p>'
+        cells=[tanggal_tampil(r['tanggal']),desc,e(r['referensi']or'—'),rupiah(r['jumlah_minor']),rupiah(r['teralokasi']),rupiah(r['sisa']),reconciliation]
         body+=mobile.record_row(cells,labels=('Tanggal','Bukti / jurnal','Referensi','Nilai','Dialokasikan','Sisa','Rekonsiliasi'),row_key='bank-proof:'+str(r['id'])+':'+str(r['urutan']or 0))
     if not body:body='<tr><td colspan="7">'+('Memuat bukti…'if data['rows']is None else'Belum ada bukti sesuai filter.')+'</td></tr>'
     table='<section class="panel"><h2>'+('Bukti rekening koran bank'if data['side']=='bank'else'Mutasi buku')+'</h2><div class="table-wrap"><table data-record-list data-list-primary><thead><tr>'+''.join('<th>'+x+'</th>'for x in('Tanggal','Bukti / jurnal','Referensi','Nilai','Dialokasikan','Sisa','Rekonsiliasi'))+'</tr></thead><tbody>'+body+'</tbody></table></div></section>'
@@ -32,8 +46,11 @@ def render(data=None,history=(),*,prototype=True,history_page=1):
     if not prototype:steps=''
     audit='<section class="panel"><h2>Jejak cocok dan batal</h2>'
     for h in history:
-        audit+='<details><summary>'+e(h['aksi'].title())+' · versi '+str(h['versi'])+' · '+rupiah(h['jumlah_minor'])+'</summary><p>'+e(h['waktu'])+' · '+e(h['prinsipal'])+' · pengguna '+e(h['pengguna'])+'</p><p>'+e(h['alasan']or'Konfirmasi pasangan')+'</p>'
+        audit+='<details><summary>'+e(h.get('nomor')or h['aksi'].title())+' · '+e(h['aksi'].title())+' · versi '+str(h['versi'])+' · '+rupiah(h['jumlah_minor'])+'</summary><p>'+e(h['waktu'])+' · '+e(h['prinsipal'])+' · pengguna '+e(h['pengguna'])+'</p><p>'+e(h['alasan']or'Konfirmasi pasangan')+'</p>'
         for pair in h.get('pasangan')or():
+            if not pair.get('cakupan_sumber',True):audit+='<p>Sebagian hubungan sumber/pengganti belum dapat diverifikasi dengan izin ini.</p>'
+            for relation in pair.get('relasi_sumber')or():
+                audit+='<p>Hubungan sumber '+e(relation['peran'])+': <a href="/jurnal/'+e(relation['asal'])+'">Asal</a> → <a href="/jurnal/'+e(relation['pembalik'])+'">Pembalik</a>'+(' → <a href="/jurnal/'+e(relation['pengganti'])+'">Pengganti</a>'if relation.get('pengganti')else'')+'</p>'
             audit+='<p>'+e(pair['referensi_bank'])+' → <a href="/jurnal/'+e(pair['jurnal'])+'">'+e(pair['deskripsi_jurnal'])+'</a> · baris '+str(pair['urutan'])+' · '+rupiah(pair['jumlah_minor'])+'</p>'
         audit+='</details>'
     audit+='</section>'

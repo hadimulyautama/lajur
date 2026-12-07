@@ -49,7 +49,7 @@ def review(conn,account,revision,allocations):
         bank,journal=str(UUID(p['baris_bank'])),str(UUID(p['jurnal']));edge=(bank,journal,p['urutan'])
         if edge in seen:raise ValueError('Pasangan yang sama diisi berulang.')
         seen.add(edge)
-        b=conn.execute('SELECT tanggal,referensi,deskripsi,jumlah_minor FROM lajur.kas_bank_baris_bank WHERE akun=%s AND id=%s',(account,bank)).fetchone()
+        b=conn.execute('SELECT tanggal,referensi,deskripsi,jumlah_minor FROM lajur.kas_bank_baris_bank WHERE akun=%s AND id=%s AND NOT EXISTS(SELECT FROM lajur.kas_bank_bukti_peristiwa e WHERE(e.perusahaan_id,e.asal_id)=(kas_bank_baris_bank.perusahaan_id,kas_bank_baris_bank.id))',(account,bank)).fetchone()
         j=conn.execute('SELECT j.tanggal,j.keterangan,b.debit-b.kredit FROM lajur.baris_jurnal b JOIN lajur.jurnal j ON(j.perusahaan_id,j.id)=(b.perusahaan_id,b.jurnal_id)WHERE b.akun=%s AND b.jurnal_id=%s AND b.urutan=%s',(account,journal,p['urutan'])).fetchone()
         if not b or not j or not b[3]or not j[2]or (b[3]>0)!=(j[2]>0):raise ValueError('Bukti tidak tersedia atau arah kedua sisi berbeda.')
         for date in (b[0],j[0]):
@@ -63,11 +63,14 @@ def review(conn,account,revision,allocations):
             totals[key]=totals.get(key,0)+p['jumlah_minor']
             if totals[key]>capacity[key]:raise ValueError('Nominal melebihi sisa salah satu bukti.')
         result.append(dict(bank=b,jurnal=j,alokasi=p))
+    for row in result:
+        bkey='b:'+str(UUID(row['alokasi']['baris_bank']));jkey='j:'+str(UUID(row['alokasi']['jurnal']))+':'+str(row['alokasi']['urutan'])
+        row.update(bank_sisa_sebelum=capacity[bkey],bank_sisa_sesudah=capacity[bkey]-totals[bkey],jurnal_sisa_sebelum=capacity[jkey],jurnal_sisa_sesudah=capacity[jkey]-totals[jkey])
     return result
 
 
 def write(conn,operation,key,revision,payload):
-    if operation not in('manual','cocok','batal')or type(revision)is not int or revision<0:raise ValueError('Permintaan tidak sah.')
+    if operation not in('manual','cocok','batal','bukti_ubah')or type(revision)is not int or revision<0:raise ValueError('Permintaan tidak sah.')
     # Function name is selected from this closed enum; values are always bound.
-    query={'manual':'SELECT lajur.kas_bank_manual7(%s,%s,%s)','cocok':'SELECT lajur.kas_bank_cocok7(%s,%s,%s)','batal':'SELECT lajur.kas_bank_batal7(%s,%s,%s)'}[operation]
+    query={'manual':'SELECT lajur.kas_bank_manual7(%s,%s,%s)','cocok':'SELECT lajur.kas_bank_cocok7(%s,%s,%s)','batal':'SELECT lajur.kas_bank_batal7(%s,%s,%s)','bukti_ubah':'SELECT lajur.kas_bank_bukti_ubah7(%s,%s,%s)'}[operation]
     return conn.execute(query,(UUID(str(key)),revision,Jsonb(payload))).fetchone()[0]

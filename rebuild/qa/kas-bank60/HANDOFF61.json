@@ -1,0 +1,34 @@
+{
+  "status": "FEATURE_HANDOFF_NOT_DEPLOYED",
+  "baseline": "eeb26afecb29498e1ed0118948e0d288a8a1d7ec",
+  "schema_before": "0060",
+  "candidate_version": "0061_rekonsiliasi_bank_manual",
+  "sql_sha256": "bae445211c261105015615ede952592bbf7348a3522bb4080f3aef661fbe3a53",
+  "new_tables": 8,
+  "new_functions": 11,
+  "new_fks": 18,
+  "new_indexes": 16,
+  "old_table_facts_preserved": 142,
+  "preexisting_sequences": 4,
+  "registry_count": 58,
+  "source_checks_before": 49,
+  "only_source_check_delta": {
+    "query_sha256": "8d9fd00593e006f10ac1b71a6304401e895d2d052f5bb3d26f92698c3bc4658f",
+    "prior": "cca06873da73f8f9aabbd2ecd9489b7e4033e610920c9e20c45c4b84610b80e2",
+    "after": "99c3108b6bbc576f8a4edb0011cb2b598b4c7100ab572bf70f7d13c07ca12766"
+  },
+  "core_after": "d44d965cbaaadc1cf052131df3ec4e1445ee33a317a646f127698a3ece48a587",
+  "module_catalogue": "7386c47ff58a6c0c4fabf8ac2bb0a2fb1531fdd0ee635b049ac2647487802784",
+  "production_main_unchanged": true,
+  "shared_gates_unchanged": true,
+  "production_wiring_owner": "root integrator",
+  "deploy": false,
+  "push": false,
+  "full_ci": false,
+  "remaining": [
+    "Production successor gate/startup/role_login adapter integration by root",
+    "Final schema61 operator migration/recovery and rollback reader rehearsal by root",
+    "Regression against populated three-module71 flows after production wiring",
+    "Joint release slot and formal approval"
+  ]
+}

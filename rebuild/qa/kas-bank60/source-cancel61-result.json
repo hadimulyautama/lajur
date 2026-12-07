@@ -1,0 +1,13 @@
+{
+  "status": "PASS_SOURCE_REVIEW_GROUP_CANCELLATION",
+  "checks": [
+    "Cancelling corrected-source group removes current bank warning",
+    "Bank with mixed groups warns while old-source allocation is active",
+    "Cancelling affected group preserves healthy allocation and partial status",
+    "Historical match/cancel retains same RC, endpoints and canonical source links",
+    "Source review cancellations never change GL or canonical number sequences"
+  ],
+  "count": 5,
+  "hosted": false,
+  "full_ci": false
+}

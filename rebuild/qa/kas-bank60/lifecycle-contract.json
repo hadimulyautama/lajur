@@ -1,0 +1,57 @@
+{
+  "status": "CANDIDATE_REVIEW_PENDING_NOT_RELEASE",
+  "source71": "eeb26afecb29498e1ed0118948e0d288a8a1d7ec",
+  "sql_sha256": "bae445211c261105015615ede952592bbf7348a3522bb4080f3aef661fbe3a53",
+  "postgres": "180007",
+  "locale": [
+    "en_US.utf8",
+    "en_US.utf8"
+  ],
+  "checks_count": 49,
+  "override": {
+    "query_sha256": "8d9fd00593e006f10ac1b71a6304401e895d2d052f5bb3d26f92698c3bc4658f",
+    "prior": "cca06873da73f8f9aabbd2ecd9489b7e4033e610920c9e20c45c4b84610b80e2",
+    "after": "99c3108b6bbc576f8a4edb0011cb2b598b4c7100ab572bf70f7d13c07ca12766"
+  },
+  "core_prior": "0fe37d6d51fc333a25c49cecd8627052c722fb50b5f8d43f05820e45cd7da60f",
+  "core_after": "d44d965cbaaadc1cf052131df3ec4e1445ee33a317a646f127698a3ece48a587",
+  "module_catalogue": "7386c47ff58a6c0c4fabf8ac2bb0a2fb1531fdd0ee635b049ac2647487802784",
+  "guard": "a7e76310896b5627f95df25e96b1c8bf8175931a271fbb43ebc68cf24777b40c",
+  "inventory": {
+    "relations": "c680315d6a091e8c59f5516605f04879a39a9aaf82e6c0b696b9136e3bd545a2",
+    "functions": "e43711d1e32cf940da3ac8532d11b01c65e23b3adbb6ac2d46315134401d3d57"
+  },
+  "full_metadata": {
+    "columns": "1002c441ac7e4842168983b6b59af6f2821c4d90900d6b6b79313e7b4abc8f46",
+    "constraints": "7375836bbcf35909dd05b65fbf109f06d5c8796c7973996d35383d6d7b5e51ab",
+    "triggers": "f370d312b12c02eeedcdc87f86d2acf9c10192f5608abfbc9d40f1bcfc3fb615",
+    "policies": "a19c146e17276b35ef9f6419fd0489c43237905ddc86b8daf84534c1de9b224d",
+    "indexes": "69b6e973a0f2a3d545820c67e25af890cdb0ad26ad6a1c6133c1c89d5d81114a",
+    "relations": "d05718e5abb624da88728e20adb6e147b8c99e5f9a53840ab20fee52eecf9b94",
+    "functions": "5d28f86d5698b2bf7663aa45efba91f3e553799a94d145524b0fb52843eb840b"
+  },
+  "new_tables": [
+    "kas_bank_revisi",
+    "kas_bank_baris_bank",
+    "kas_bank_cocok",
+    "kas_bank_peristiwa",
+    "kas_bank_alokasi",
+    "kas_bank_permintaan",
+    "kas_bank_nomor",
+    "kas_bank_bukti_peristiwa"
+  ],
+  "new_functions": [
+    "kas_bank_jaga_induk7",
+    "_kas_bank_periode7",
+    "_kas_bank_mulai7",
+    "_kas_bank_selesai7",
+    "kas_bank_manual7",
+    "kas_bank_cocok7",
+    "kas_bank_batal7",
+    "registri_rekonsiliasi_bank61",
+    "_kas_bank_nomor7",
+    "_kas_bank_tulis_bukti7",
+    "kas_bank_bukti_ubah7"
+  ],
+  "metadata_order": "exact rows sorted by canonical JSON; multiplicity preserved"
+}

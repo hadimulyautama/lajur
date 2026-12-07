@@ -49,13 +49,14 @@ def error(account,s,request,fields):
 def choice_label(row):
     direction='Masuk'if row['jumlah_minor']>0 else'Keluar'
     identity=(' · baris '+str(row['urutan']))if row['urutan']is not None else(' · '+row['referensi'])
+    if row.get('nomor_bukti'):identity=' · '+row['nomor_bukti']+identity
     return str(row['tanggal'])+' · '+row['deskripsi']+identity+' · '+direction+' '+rupiah(abs(row['jumlah_minor']))+' · sisa '+rupiah(row['sisa'])
 
 def forms(data,banks,journals,s,csrf,history,*,writable=False):
     base=path(data['akun']);common=lambda:hidden(s,csrf,uuid4(),data['revisi'])
     manual='<section class="panel"><h2>Tambah bukti rekening koran manual</h2><form method="post" action="'+base+'/manual">'+common()+'<label>Tanggal<input type="date" name="tanggal" required></label><label>Arah<select name="arah"><option value="masuk">Masuk</option><option value="keluar">Keluar</option></select></label><label>Nominal IDR (contoh 1250,50; tanpa pemisah ribuan)<input name="jumlah" inputmode="decimal" required></label><label>Referensi rekening koran<input name="referensi" maxlength="120" required></label><label>Deskripsi<input name="deskripsi" maxlength="480"></label><label><input type="checkbox" name="konfirmasi" value="rekening_koran_bank" required>Saya memakai bukti rekening koran bank, bukan perhitungan kas fisik.</label><button>Simpan bukti bank</button></form></section>'
     def options(rows,side):
-        return '<option value="">Pilih bukti</option>'+''.join('<option value="'+E(str(r['id'])+(':'+str(r['urutan'])if side=='jurnal'else''))+'">'+E(choice_label(r))+'</option>'for r in rows if r['sisa']>0)
+        return '<option value="">Pilih bukti</option>'+''.join('<option value="'+E(str(r['id'])+(':'+str(r['urutan'])if side=='jurnal'else''))+'">'+E(choice_label(r))+'</option>'for r in rows if r['sisa']>0 and r.get('bukti_aktif',True))
     chooser=lambda side:'<button type="button" data-choice="'+side+'" data-step="-1" disabled>Sebelumnya</button><span data-page="'+side+'" aria-live="polite">Pilihan halaman 1</span><button type="button" data-choice="'+side+'" data-step="1">Berikutnya</button>'
     row='<fieldset class="pair"><legend>Pasangan</legend><label>Bukti bank<select name="bank" aria-label="Bukti bank">'+options(banks,'bank')+'</select></label>'+chooser('bank')+'<label>Baris jurnal<select name="journal" aria-label="Baris jurnal">'+options(journals,'jurnal')+'</select></label>'+chooser('jurnal')+'<label>Dialokasikan (IDR)<input name="amount" inputmode="decimal"></label></fieldset>'
     match='<section class="panel"><h2>Pilih pasangan</h2><p>Pilih bukti dan nominal yang dialokasikan. Sisa kedua sisi diperiksa sebelum konfirmasi. Pilihan berhalaman 20 baris per sisi. Gunakan Sebelumnya/Berikutnya untuk bukti lama; pilihan yang sudah dipilih tetap dipertahankan.</p><form method="post" action="'+base+'/periksa">'+common()+'<div id="pairs">'+row+'</div><button type="button" id="add-pair">Tambah pasangan</button><label>Catatan<input name="catatan" maxlength="480"></label><button>Periksa pencocokan</button></form></section><script>(()=>{const b=document.getElementById("add-pair"),p=document.getElementById("pairs");b.onclick=()=>{if(p.children.length>=50)return;const r=p.firstElementChild.cloneNode(true);r.querySelectorAll("input,select").forEach(x=>x.value="");p.append(r);r.querySelector("select").focus();};})();</script>'
@@ -63,7 +64,7 @@ def forms(data,banks,journals,s,csrf,history,*,writable=False):
     cancel=''
     for h in history:
         if writable and h['aksi']=='cocok' and h['aktif']:
-            cancel+='<details><summary>Batalkan pasangan '+E(str(h['id'])[:8])+'</summary><form method="post" action="'+base+'/batal">'+common()+'<input type="hidden" name="cocok_id" value="'+E(h['id'])+'"><label>Alasan pembatalan<input name="alasan" maxlength="480" required></label><label><input type="checkbox" name="konfirmasi" value="batal" required>Saya membatalkan alokasi; bukti dan jurnal tetap utuh.</label><button>Batalkan pencocokan</button></form></details>'
+            cancel+='<details><summary>Batalkan pasangan '+E(h.get('nomor')or str(h['id'])[:8])+'</summary><form method="post" action="'+base+'/batal">'+common()+'<input type="hidden" name="cocok_id" value="'+E(h['id'])+'"><label>Alasan pembatalan<input name="alasan" maxlength="480" required></label><label><input type="checkbox" name="konfirmasi" value="batal" required>Saya membatalkan alokasi; bukti dan jurnal tetap utuh.</label><button>Batalkan pencocokan</button></form></details>'
     return '<style>.pair{display:grid;gap:12px;margin:16px 0;min-width:0}.pair label{min-width:0}.pair select{max-width:100%}.recon-actions input[type=checkbox]{display:inline-block;width:20px;min-height:20px;vertical-align:middle}.recon-actions label{display:block;margin:10px 0}</style><div class="recon-actions">'+ (manual+match if data['aktif']and writable else'<p>Mode baca atau rekening nonaktif: bukti dan jejak tetap dapat dibaca; perubahan dimatikan.</p>')+'<section class="panel"><h2>Koreksi alokasi</h2>'+cancel+'</section></div>'
 
 @router.get('/kas-bank/{account}/rekonsiliasi')
@@ -87,7 +88,7 @@ def choices(request:Request,account:str,sisi:str='bank',page:int=1):
     try:
         with web._principal(s,read_snapshot=True)as c:data=reader.read(c,account,side=sisi,page=page,size=20)
     except ValueError as exc:raise HTTPException(422,str(exc))from exc
-    rows=[dict(value=str(r['id'])+(':'+str(r['urutan'])if sisi=='jurnal'else''),label=choice_label(r))for r in data['rows']if r['sisa']>0]
+    rows=[dict(value=str(r['id'])+(':'+str(r['urutan'])if sisi=='jurnal'else''),label=choice_label(r))for r in data['rows']if r['sisa']>0 and r.get('bukti_aktif',True)]
     response_context(request,s)
     return JSONResponse(jsonable_encoder(dict(rows=rows,more=data['more'])),headers={'Cache-Control':'no-store','X-Content-Type-Options':'nosniff'})
 
@@ -109,7 +110,7 @@ def preview(request:Request,account:str,company:UUID=Form(...),csrf:str=Form(...
         allocations=api.pairs(bank,journal,amount)
         with web._principal(s,read_snapshot=True)as c:rows=api.review(c,account,revision,allocations)
         payload=dict(akun=account,alokasi=allocations,catatan=catatan)
-        body='<section class="panel"><h2>Konfirmasi pasangan</h2><p>Belum ada pencocokan disimpan. Periksa setiap alokasi berikut.</p>'+''.join('<p>'+E(r['bank'][1])+' → '+E(r['jurnal'][1])+' · baris '+str(r['alokasi']['urutan'])+' · '+rupiah(r['alokasi']['jumlah_minor'])+'</p>'for r in rows)+'<form method="post" action="'+path(account)+'/cocok">'+hidden(s,csrf,key,revision)+'<input type="hidden" name="payload" value="'+E(json.dumps(payload))+'"><label><input type="checkbox" name="konfirmasi" value="cocok" required>Saya telah memeriksa bukti dan alokasi kedua sisi.</label><button>Konfirmasi pencocokan</button></form></section>'
+        body='<section class="panel"><h2>Konfirmasi pasangan</h2><p>Belum ada pencocokan disimpan. Periksa setiap alokasi berikut.</p>'+preview_rows(rows)+'<form method="post" action="'+path(account)+'/cocok">'+hidden(s,csrf,key,revision)+'<input type="hidden" name="payload" value="'+E(json.dumps(payload))+'"><label><input type="checkbox" name="konfirmasi" value="cocok" required>Saya telah memeriksa bukti dan alokasi kedua sisi.</label><button>Konfirmasi pencocokan</button></form></section>'
         response_context(request,s)
         return shell(account,'',body,s)
     except (ValueError,psycopg.Error):return error(account,s,request,{k:v for k,v in locals().copy().items()if k in ('company','csrf','key','revision','tanggal','arah','jumlah','referensi','deskripsi','konfirmasi','bank','journal','amount','catatan','payload','cocok_id','alasan') and not isinstance(v,dict)})
@@ -135,3 +136,48 @@ def cancel(request:Request,account:str,company:UUID=Form(...),csrf:str=Form(...)
     except (ValueError,psycopg.Error):return error(account,s,request,{k:v for k,v in locals().copy().items()if k in ('company','csrf','key','revision','tanggal','arah','jumlah','referensi','deskripsi','konfirmasi','bank','journal','amount','catatan','payload','cocok_id','alasan') and not isinstance(v,dict)})
     response_context(request,s)
     return RedirectResponse(path(account),303)
+
+
+def preview_rows(rows):
+    result=''
+    for r in rows:
+        direction='Masuk'if r['bank'][3]>0 else'Keluar'
+        result+='<section><p>Bukti bank '+E(r['bank'][1])+' · '+E(r['bank'][0])+' · '+direction+' '+rupiah(abs(r['bank'][3]))+'</p><p>Jurnal '+E(r['jurnal'][1])+' · '+E(r['jurnal'][0])+' · baris '+str(r['alokasi']['urutan'])+' · '+direction+' '+rupiah(abs(r['jurnal'][2]))+'</p><p>Dialokasikan '+rupiah(r['alokasi']['jumlah_minor'])+'</p><p>Sisa bank: '+rupiah(r['bank_sisa_sebelum'])+' → '+rupiah(r['bank_sisa_sesudah'])+' · Sisa jurnal: '+rupiah(r['jurnal_sisa_sebelum'])+' → '+rupiah(r['jurnal_sisa_sesudah'])+'</p></section>'
+    return result
+
+@router.get('/kas-bank/{account}/rekonsiliasi/bukti/{ident}')
+def statement_detail(request:Request,account:str,ident:UUID):
+    s=session(request)
+    with web._principal(s,read_snapshot=True)as c:
+        try:d=reader.statement(c,account,ident)
+        except ValueError as exc:raise HTTPException(404,str(exc))from exc
+    response_context(request,s)
+    trace=d['bukti_jejak']or{};body='<h2>'+E(d['nomor_bukti'])+'</h2><p>'+E(d['tanggal'])+' · '+('Masuk'if d['jumlah_minor']>0 else'Keluar')+' '+rupiah(abs(d['jumlah_minor']))+'</p><p>Referensi bank: '+E(d['referensi'])+'</p><p>'+E(d['deskripsi'])+'</p><p>Dialokasikan aktif '+rupiah(d['teralokasi'])+' · sisa aktif '+rupiah(d['sisa'])+'</p>'
+    if not d.get('cakupan_sumber',True):body+='<p>Sebagian hubungan sumber/pengganti belum dapat diverifikasi dengan izin ini.</p>'
+    if d.get('perlu_tinjau'):body+='<p role="note">Perlu tinjau sumber: jurnal pasangan telah dikoreksi/dibalik; alokasi historis tetap utuh.</p>'
+    for relation in d.get('relasi_sumber')or():
+        body+='<p><a href="/jurnal/'+E(relation['asal'])+'">Jurnal asal</a> → <a href="/jurnal/'+E(relation['pembalik'])+'">Pembalik</a>'+(' → <a href="/jurnal/'+E(relation['pengganti'])+'">Pengganti</a>'if relation.get('pengganti')else'')+'</p>'
+    for key,label in(('asal','Bukti asal'),('pengganti','Bukti pengganti')):
+        if trace.get(key):body+='<p><a href="'+path(account)+'/bukti/'+E(trace[key])+'">'+label+'</a></p>'
+    if not d['bukti_aktif']:body+='<p>Bukti '+E(trace['aksi'])+' · '+E(trace['alasan'])+' · '+E(trace['waktu'])+' · '+E(trace['prinsipal'])+'</p>'
+    elif d['teralokasi']>0:body+='<p role="note">Batalkan pencocokan aktif secara eksplisit pada jejak pencocokan terlebih dahulu. Bukti yang masih dialokasikan tidak dapat dikoreksi atau dibatalkan.</p>'
+    elif getattr(request.app.state,'matching_writes',False):
+        value=str(abs(d['jumlah_minor'])//100)+'.'+str(abs(d['jumlah_minor'])%100).zfill(2)
+        body+='<form method="post">'+hidden(s,request.cookies.get('lajur_csrf',''),uuid4(),d['revisi'])+'<label>Tindakan<select name="bukti_aksi">'+('<option value="koreksi">Ganti dengan bukti yang benar</option>'if d['rekening_aktif']else'')+'<option value="batal">Batalkan bukti salah / duplikat</option></select></label><label>Alasan<input name="alasan" maxlength="480" required></label><fieldset><legend>Bukti pengganti (untuk koreksi)</legend><label>Tanggal<input name="tanggal" type="date" value="'+E(d['tanggal'])+'"></label><label>Arah<select name="arah"><option value="masuk"'+(' selected'if d['jumlah_minor']>0 else'')+'>Masuk</option><option value="keluar"'+(' selected'if d['jumlah_minor']<0 else'')+'>Keluar</option></select></label><label>Nominal IDR<input name="jumlah" inputmode="decimal" value="'+E(value)+'"></label><label>Referensi bank<input name="referensi" maxlength="200" value="'+E(d['referensi'])+'"></label><label>Deskripsi<input name="deskripsi" maxlength="480" value="'+E(d['deskripsi'])+'"></label></fieldset><p>Bukti asal tetap tersimpan. Pengganti memperoleh nomor bukti baru. Alokasi tidak dipindahkan dan jurnal tidak dibuat oleh tindakan ini.</p><label><input type="checkbox" name="konfirmasi" value="bukti" required>Saya sudah memeriksa bukti asal dan rincian tindakan.</label><button>Konfirmasi perubahan bukti</button></form>'
+    return shell(account,'',body,s)
+
+@router.post('/kas-bank/{account}/rekonsiliasi/bukti/{ident}')
+def statement_change(request:Request,account:str,ident:UUID,company:UUID=Form(...),csrf:str=Form(...),key:UUID=Form(...),revision:int=Form(...),bukti_aksi:str=Form(...),alasan:str=Form(...),tanggal:str=Form(''),arah:str=Form(''),jumlah:str=Form(''),referensi:str=Form(''),deskripsi:str=Form(''),konfirmasi:str=Form(...)):
+    s=session(request,write=True);csrf_guard(request,s,csrf,company)
+    try:
+        if bukti_aksi not in('koreksi','batal')or konfirmasi!='bukti':raise ValueError()
+        replacement=None
+        if bukti_aksi=='koreksi':
+            if arah not in('masuk','keluar'):raise ValueError()
+            replacement=dict(akun=account,tanggal=tanggal,jumlah_minor=api.minor(jumlah)*(1 if arah=='masuk'else -1),referensi=referensi,deskripsi=deskripsi,konfirmasi_sumber='rekening_koran_bank')
+        payload=dict(akun=account,asal_id=str(ident),alasan=alasan,pengganti=replacement)
+        with web._principal(s)as c:api.write(c,'bukti_ubah',key,revision,payload)
+    except (ValueError,psycopg.Error):
+        return error(account,s,request,{k:v for k,v in locals().copy().items()if k in('company','csrf','key','revision','bukti_aksi','alasan','tanggal','arah','jumlah','referensi','deskripsi','konfirmasi')})
+    response_context(request,s)
+    return RedirectResponse(path(account)+'/bukti/'+str(ident),303)

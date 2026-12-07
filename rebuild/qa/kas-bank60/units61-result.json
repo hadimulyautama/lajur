@@ -1,0 +1,7 @@
+{
+  "status": "PASS_TARGETED_UNITS",
+  "count": 13,
+  "command": "PYTHONPATH=/tmp/qa-deps python -m unittest tests.test_rekonsiliasi_bank tests.test_kas_bank",
+  "full_ci": false,
+  "notes": "Initial invocation lacked PYTHONPATH and failed import; corrected invocation13PASS."
+}

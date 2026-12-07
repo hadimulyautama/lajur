@@ -1,0 +1,24 @@
+{
+  "status": "PASS_NEW_SOURCE_P1_EXACT71_LIFECYCLE61",
+  "checks": [
+    "Source100000 fully matched before correction",
+    "Source correction leaves every statement/allocation/match event unchanged",
+    "Separate source-review flag preserves matched amount/status",
+    "Canonical original reversal replacement links exact",
+    "Server filter source-review before pagination",
+    "Bank side/filter propagates corrected-source warning via active allocations",
+    "Statement detail propagates source review",
+    "History keeps RC operator number and canonical source links",
+    "UI shows review warning and replacement link",
+    "Second tenant cannot see original reversal replacement or allocation",
+    "All canonical journals balanced"
+  ],
+  "source_journal": "e6f3be6e-d2c9-4b82-ab08-1d7e136be8e3",
+  "reverse": "15248129-da8b-43d0-8cbe-950ad39b4184",
+  "replacement": "f5350259-32d1-4c1d-8755-f45ad198c912",
+  "match": "254bded1-5ac7-49e7-a1b5-7fecf1be19fb",
+  "no_automatic_unmatch": true,
+  "no_auto_bank_journal": true,
+  "hosted": false,
+  "full_ci": false
+}

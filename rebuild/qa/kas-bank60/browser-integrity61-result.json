@@ -1,0 +1,27 @@
+{
+  "status": "PASS_FINAL_BROWSER_AND_ALL142_FACTS",
+  "checks": [
+    "Actual browser committed one existing journal to two same-account/direction/IDR bank rows",
+    "Actual browser fee remains unmatched",
+    "Fee evidence preserved without duplicate",
+    "Actual mobile cancellation preserves reason and original evidence",
+    "Eight fixture journals/sixteen lines unchanged after browser reconciliation and cancellation",
+    "Fresh manual/match/cancel window preserves ALL142 pre-existing table facts including registry and VAT60",
+    "Evidence-only operations preserve all four pre-existing sequences",
+    "Existing global role bindings unchanged",
+    "Period-role test authority restored",
+    "Metadata rename preserves canonical GL and journal identity facts",
+    "Metadata rename advances account audit only; other three sequences unchanged"
+  ],
+  "count": 11,
+  "browser_desktop": true,
+  "browser_mobile_viewport": [
+    390,
+    844
+  ],
+  "mobile_document_width": 390,
+  "synthetic_only": true,
+  "transport": "QA ASGI real DB/session/principal middleware via loopback proxy; buffers streaming; not production wiring",
+  "hosted": false,
+  "full_ci": false
+}
