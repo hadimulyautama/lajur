@@ -175,10 +175,10 @@ def _item(item,historical):
             +'<p class="ep-row-state">'+escape(state)+'</p>'+_tax(item.get('data_pajak'),item['ppn'])+'</td></tr></tbody>')
 
 
-def _payment(payment):
+def _payment(payment,deleted=False):
     reverse=payment.get('pembalik_id')
     journal=payment.get('nomor_jurnal') or 'Nomor jurnal tidak tersedia'
-    detail='<div>'+_text(journal)+'</div><div class="ep-payment-state">'+('Dibalik' if reverse else 'Aktif')+'</div>'
+    detail='<div>'+_text(journal)+'</div><div class="ep-payment-state">'+('Dibalik' if reverse else 'Catatan sebelum Hapus' if deleted else 'Aktif')+'</div>'
     if reverse:
         detail+='<p class="ep-payment-note">Dibalik '+_text(tanggal_tampil(payment.get('tanggal_pembalik')))+' · '+_text(payment.get('nomor_pembalik') or 'Nomor jurnal pembalik tidak tersedia')+'<br>Alasan: '+_text(payment.get('alasan'))+'</p>'
     for key,label in (('versi_saat_bayar','Versi saat pembayaran'),('versi_saat_balik','Versi saat pembalik')):
@@ -202,6 +202,8 @@ def render(doc,company,printed_at):
         receipt=doc.get('dihapus')
         if isinstance(receipt,(list,tuple)) and len(receipt)>=3:
             notice+='<p>Dihapus '+_text(waktu_tampil(receipt[1]))+' · '+_text(receipt[2])+'</p>'
+        if deleted and doc.get('hapus_journals'):
+            notice+='<p>Jurnal penghapusan:</p><ul>'+''.join('<li>'+_text(tanggal_tampil(j['tanggal']))+' · '+_text(j['nomor_pembalik'])+' membalik '+_text(j['nomor_asal'])+'</li>' for j in doc['hapus_journals'])+'</ul>'
         if not deleted and doc.get('terbaru'):
             notice+='<p class="expense-print-screen-only"><a href="'+URL+'/'+escape(str(doc['terbaru']),quote=True)+'">Buka versi terbaru</a></p>'
         notice+='</section>'
@@ -223,7 +225,7 @@ def render(doc,company,printed_at):
     history=('<section class="expense-print-section" aria-labelledby="expense-print-payments"><h2 id="expense-print-payments">Riwayat pembayaran lengkap</h2>'
              +'<p>Catatan pembayaran terpisah dan pembaliknya. Pembayaran langsung tercantum pada rincian item.</p>')
     if payments:
-        history+='<table aria-label="Seluruh riwayat pembayaran"><thead><tr>'+''.join('<th scope="col" class="'+cls+'">'+label+'</th>' for cls,label in (('ep-pay-day','Tanggal'),('ep-pay-item','Item'),('ep-pay-account','Rekening'),('ep-pay-value','Jumlah'),('ep-pay-journal','Jurnal dan status')))+'</tr></thead><tbody>'+''.join(_payment(p) for p in payments)+'</tbody></table>'
+        history+='<table aria-label="Seluruh riwayat pembayaran"><thead><tr>'+''.join('<th scope="col" class="'+cls+'">'+label+'</th>' for cls,label in (('ep-pay-day','Tanggal'),('ep-pay-item','Item'),('ep-pay-account','Rekening'),('ep-pay-value','Jumlah'),('ep-pay-journal','Jurnal dan status')))+'</tr></thead><tbody>'+''.join(_payment(p,deleted) for p in payments)+'</tbody></table>'
     else:history+='<p class="ep-empty">Tidak ada pembayaran terpisah.</p>'
     history+='</section>'
     footer='<footer class="expense-print-footer"><p>Dicetak '+_text(waktu_tampil(printed_at))+'. Rincian biaya dan PPN mengikuti versi yang tersimpan.</p><p>Posisi pembayaran menggunakan catatan saat cetak, bukan laporan saldo sampai tanggal biaya.</p></footer>'

@@ -27,7 +27,10 @@ class CetakDataTests(unittest.TestCase):
     def read(self,*,meta=None,dues=None):
         row,items,payments=self.data()
         cursor=Mock();cursor.fetchall.return_value=dues if dues is not None else [(1,None,'1140'),(2,date(2026,12,31),None),(3,date(2026,12,31),None)]
-        conn=Mock();conn.execute.return_value.fetchall.return_value=[(ID,'BY-2026-1',1)]
+        conn=Mock()
+        def read_query(sql,params):
+            out=Mock();out.fetchall.return_value=[] if 'jurnal_penghapusan_biaya' in sql else [(ID,'BY-2026-1',1)];return out
+        conn.execute.side_effect=read_query
         with patch.object(reader.versions,'info',return_value=meta),patch.object(reader.partial,'execute',return_value=cursor),patch.object(reader,'labels',return_value={JOURNAL:'JBY-1'}),patch.object(recurring,'installed',return_value=False):
             return reader.document(conn,ID,row,items,payments)
 

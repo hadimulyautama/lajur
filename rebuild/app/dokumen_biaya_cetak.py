@@ -24,7 +24,10 @@ def document(conn,ident,row,items,history):
     dues={no:(day,account) for no,day,account in partial.execute(conn,'SELECT urutan,jatuh_tempo,akun_pajak FROM lajur.item_dokumen_biaya WHERE dokumen_id=%s ORDER BY urutan',(ident,)).fetchall()}
     if set(dues)!={i[0] for i in items}:
         raise ValueError('Rincian jatuh tempo biaya belum lengkap.')
-    numbers=labels(conn,[row[5]]+[j for p in history for j in (p[0],p[5])])
+    removed=[]
+    if meta and meta.get('dihapus'):
+        removed=conn.execute('SELECT asal_id,jurnal_id,tanggal,jenis FROM lajur.jurnal_penghapusan_biaya WHERE penghapusan_id=%s ORDER BY tanggal,jenis,asal_id',(meta['dihapus'][0],)).fetchall()
+    numbers=labels(conn,[row[5]]+[j for p in history for j in (p[0],p[5])]+[j for p in removed for j in p[:2]])
     projection=[]
     for item in items:
         result=dict(zip(ITEM_FIELDS,item,strict=True))
@@ -61,4 +64,5 @@ def document(conn,ident,row,items,history):
         versi=meta['versi'] if meta else 1,tanggal=row[1],referensi=row[2],jurnal=row[5],
         nomor_jurnal=numbers.get(row[5],'Jurnal biaya'),pengganti=meta['pengganti'] if meta else None,
         terbaru=meta['terbaru'] if meta else ident,dihapus=meta.get('dihapus') if meta else None,
-        items=projection,payments=payments,origin=origin)
+        items=projection,payments=payments,origin=origin,
+        hapus_journals=[dict(tanggal=day,jenis=kind,nomor_asal=numbers.get(source,'Jurnal sumber'),nomor_pembalik=numbers.get(reverse,'Jurnal penghapusan')) for source,reverse,day,kind in removed])

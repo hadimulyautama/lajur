@@ -78,6 +78,16 @@ class ExpensePrintPresentationTests(unittest.TestCase):
         self.assertNotIn('<dt>Sisa</dt>',html)
         self.assertIn('Dihapus 07-12-2026 13:25 WIB',html)
 
+    def test_deleted_payments_are_historic_and_deletion_journals_traceable(self):
+        doc=fixture();doc['dihapus']=(UUID(int=999),PRINTED,'Tidak terjadi')
+        doc['hapus_journals']=[dict(tanggal=date(2026,12,1),nomor_asal='BBY-1',nomor_pembalik='HBY-1',jenis='bayar')]
+        html=render(doc,'Perusahaan',PRINTED)
+        self.assertIn('HBY-1 membalik BBY-1',html)
+        self.assertIn('Catatan sebelum Hapus',html)
+        self.assertNotIn('>Aktif</div>',html)
+        self.assertIn('RBBY-3',html)
+        self.assertNotIn('<dt>Sisa</dt>',html)
+
     def test_tax_zero_has_snapshot_and_noncredit_is_distinct_from_no_tax(self):
         doc=fixture();tax=doc['items'][0]['data_pajak'];tax.update(tarif='0.00',perlakuan='nol',pencatatan='beban')
         doc['items'][0]['ppn']=0
