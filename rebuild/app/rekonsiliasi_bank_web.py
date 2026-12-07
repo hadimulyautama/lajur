@@ -1,6 +1,6 @@
 """Manual reconciliation: immutable bank evidence, no implicit journal posting."""
 import json,re
-from datetime import date
+from datetime import date,datetime
 from contextlib import contextmanager
 from html import escape
 from urllib.parse import quote,urlencode
@@ -234,7 +234,7 @@ def statement_detail(request:Request,account:str,ident:UUID):
         body+='<p><a href="/jurnal/'+E(relation['asal'])+'">Jurnal asal</a> → <a href="/jurnal/'+E(relation['pembalik'])+'">Pembalik</a>'+(' → <a href="/jurnal/'+E(relation['pengganti'])+'">Pengganti</a>'if relation.get('pengganti')else'')+'</p>'
     for key,label in(('asal','Bukti asal'),('pengganti','Bukti pengganti')):
         if trace.get(key):body+='<p><a href="'+path(account)+'/bukti/'+E(trace[key])+'">'+label+'</a></p>'
-    if not d['bukti_aktif']:body+='<p>Bukti '+E(trace['aksi'])+' · '+E(trace['alasan'])+' · '+E(waktu_tampil(trace['waktu']))+' · '+E(trace['prinsipal'])+'</p>'
+    if not d['bukti_aktif']:body+='<p>Bukti '+E(trace['aksi'])+' · '+E(trace['alasan'])+' · '+E(waktu_tampil(datetime.fromisoformat(trace['waktu'])))+' · '+E(trace['prinsipal'])+'</p>'
     elif d['teralokasi']>0:body+='<p role="note">Batalkan pencocokan aktif secara eksplisit pada jejak pencocokan terlebih dahulu. Bukti yang masih dialokasikan tidak dapat dikoreksi atau dibatalkan.</p>'
     elif gate.writable():
         values=dict(tanggal=str(d['tanggal']),arah='masuk'if d['jumlah_minor']>0 else'keluar',jumlah=str(abs(d['jumlah_minor'])//100)+'.'+str(abs(d['jumlah_minor'])%100).zfill(2),referensi=d['referensi'],deskripsi=d['deskripsi'],bukti_aksi='koreksi'if d['rekening_aktif']else'batal')
