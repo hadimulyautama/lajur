@@ -40,7 +40,7 @@ class Structure(HTMLParser):
 class ShellContract(unittest.TestCase):
     def test_one_navigation_preserves_existing_menu_and_permissions(self):
         response,conn=page();body=response.body.decode();tree=Structure();tree.feed(body)
-        self.assertEqual(tree.links,['/draf','/penjualan','/biaya','/akun','/buku-besar','/kas-bank','/kontak','/produk','/pembelian','/persediaan','/pajak','/laporan/laba-rugi'])
+        self.assertEqual(tree.links,['/draf','/penjualan','/biaya','/akun','/buku-besar','/kas-bank','/kontak','/produk','/pembelian','/persediaan','/pajak','/laporan/laba-rugi','/laporan/neraca-saldo'])
         self.assertTrue(all(tree.ids.get(name)==1 for name in ('sidebar-host','main-navigation','navigation-dialog','drawer-navigation','menu-toggle','menu-close','main-content')))
         self.assertEqual(len(conn.calls),2);self.assertTrue(all(q.lstrip().startswith('SELECT') for q,_ in conn.calls))
         self.assertEqual(response.headers['cache-control'],'no-store')

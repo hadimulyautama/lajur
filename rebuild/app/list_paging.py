@@ -70,6 +70,9 @@ class ListPreferences:
     def __init__(self,app):self.app=app
     async def __call__(self,scope,receive,send):
         if scope['type']!='http' or scope['method']!='GET':return await self.app(scope,receive,send)
+        # Neraca Saldo owns its validated, actor/company-scoped size preference.
+        if scope['path'] in ('/laporan/neraca-saldo','/laporan/neraca-saldo.csv'):
+            return await self.app(scope,receive,send)
         request=Request(scope)
         try:pairs=tuple(parse_qsl(scope.get('query_string',b'').decode('ascii'),keep_blank_values=True,max_num_fields=300))
         except (ValueError,UnicodeError):return await PlainTextResponse('Filter tidak valid.',422)(scope,receive,send)

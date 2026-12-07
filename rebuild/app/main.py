@@ -40,6 +40,8 @@ from . import jurnal_umum_gate
 app.include_router(jurnal_umum_router)
 from .laba_rugi_web import router as laba_rugi_router
 app.include_router(laba_rugi_router)
+from .neraca_saldo_web import router as neraca_saldo_router
+app.include_router(neraca_saldo_router)
 app.include_router(kontak_router)
 app.include_router(produk_router)
 from .konversi_koreksi_web import router as konversi_koreksi_router

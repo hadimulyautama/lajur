@@ -422,3 +422,7 @@ Baseline Beta69 `bfffc6795ec765c08cb9ef2599b6673df7c5820a`/schema0058 sudah akti
 ## Rilis70 aktif7Desember2026
 
 Aplikasi `7635d1d2f5673ec767269c6361afdff87936382d`, schema0059, PPN peritem BiayaBerulang dan daftarHP existing aktif. Lihat [rilis70](BIAYA70-RILIS.md), [receipt](bukti-biaya70-rilis.json), [cakupan](qa/biaya70/CAKUPAN-DAFTAR70.md). Empat checks exact SUCCESS; fullCI NOTRUN. Batas hosted/WebKit/fixture dijelaskan di rilis.
+
+## Neraca Saldo — handoff paket gabungan, belum Beta
+
+Basis #70 `7635d1d2f5673ec767269c6361afdff87936382d`/schema0059. Laporan baca-saja menampilkan saldo awal, mutasi debit/kredit dan saldo akhir dari jurnal kanonis, filter tanggal inklusif, akun nol opsional, serverpaging10/20/50/100 default20, enam total seluruh filter serta CSV seluruh akun. Kartu HP dan tema mengikuti shell; koreksi tetap melalui sumber transaksi. Sesuai arahan Ahmad, Neraca Saldo dipadukan dengan Cetak Biaya dan PPN Tagihan Pembelian; Tim Transaksi satu pemilik rilis. Kandidat lokal teruji, **belum push/deploy dari Tim Laporan**. Bukti, hunks wiring, batas dan rollback: [handoff Neraca Saldo](qa/neraca_saldo71/HANDOFF.md). Tidak ada schema/grant/config atau data hosted yang diubah task ini.
