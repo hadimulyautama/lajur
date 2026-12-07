@@ -417,3 +417,8 @@ Kontrak kandidat57/58, kontrol dan batas: [Biaya Berulang58](BIAYA-BERULANG58.md
 ### Kandidat paket70 — PPN per item Biaya Berulang dan daftar HP
 
 Baseline Beta69 `bfffc6795ec765c08cb9ef2599b6673df7c5820a`/schema0058 sudah aktif. Paket70 tetap satu rilis, tidak termasuk Neraca Saldo atau integrasi PadiFlow. PPN per item memakai master stabil dan versi efektif tanggal kejadian, dengan mesin Biaya kanonis; legacy serta snapshot lama tidak ditulis ulang. Semua daftar HP, termasuk riwayat dan rekaman laporan yang sesuai, dipetakan ke komponen satu kolom dengan identitas stabil, nativeaksi dan serverpaging; desktop dan angka tetap. Status implementasi, bukti, keterbatasan serta gerbang promosi ada di [checkpoint70](qa/biaya70/CHECKPOINT70.md). SourceC masih menunggu QA visual/read-only final; belum diklaim tayang.
+
+
+## Rilis70 aktif7Desember2026
+
+Aplikasi `7635d1d2f5673ec767269c6361afdff87936382d`, schema0059, PPN peritem BiayaBerulang dan daftarHP existing aktif. Lihat [rilis70](BIAYA70-RILIS.md), [receipt](bukti-biaya70-rilis.json), [cakupan](qa/biaya70/CAKUPAN-DAFTAR70.md). Empat checks exact SUCCESS; fullCI NOTRUN. Batas hosted/WebKit/fixture dijelaskan di rilis.

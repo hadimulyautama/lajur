@@ -1,0 +1,120 @@
+{
+  "status": "ACTIVE_VERIFIED_BETA70",
+  "date": "2026-12-07",
+  "application_sha": "7635d1d2f5673ec767269c6361afdff87936382d",
+  "db_reader_sha": "54e0f811113c0f4636624eb8776d80dd5f62424e",
+  "source_manifest_sha256": "109b13651122d517bf614cdd9c5b07f06c950eeda89b141d27369a52abcb3740",
+  "web_deployment": "fc602eb6-693b-442c-8432-1310d5c3aaa4",
+  "db_deployment": "acb81a8f-f21f-4266-b352-c55c28e4a7a0",
+  "schema": "0059",
+  "flags": {
+    "LAJUR_BIAYA_DIMUKA_RUNNER_ENABLED": "1",
+    "LAJUR_JURNAL_BERULANG_RUNNER_ENABLED": "1",
+    "LAJUR_BIAYA_BERULANG_ENABLED": "1",
+    "LAJUR_BIAYA_BERULANG_RUNNER_ENABLED": "1",
+    "LAJUR_PPN_BIAYA_BERULANG_ENABLED": "1"
+  },
+  "ci": {
+    "exact_head": "7635d1d2f5673ec767269c6361afdff87936382d",
+    "successful_targeted_runs": [
+      47751012121,
+      47751012001,
+      47751012171,
+      47751012123
+    ],
+    "full_ci": "NOT RUN"
+  },
+  "qa": {
+    "primary_routes": 24,
+    "chromium_widths": [
+      360,
+      390,
+      1366
+    ],
+    "themes": [
+      "light",
+      "dark"
+    ],
+    "source_f_report_delta_tests": 18,
+    "local_targeted_unit_files": 129,
+    "financial_browser_assertions": 13,
+    "web_runtime_app_hashes": 212,
+    "db_runtime_app_and_migration_hashes": 271,
+    "web_based_on_public_registry": true
+  },
+  "migration": {
+    "operation": "c05d988e440247af828928922e07455a",
+    "status": "PASS_SCHEMA59",
+    "old_rows_unchanged": true,
+    "system_bindings_unchanged": true,
+    "tables": 142,
+    "sequences": 4,
+    "registry_rows": 56,
+    "metadata_golden_sha256": "d8c5da411100b08322e84bf763322afd11aeedf415c140765daba2506208f0b0",
+    "cleanup": "UNFROZEN"
+  },
+  "backup": {
+    "status": "PASS_INTERNAL_BACKUP_RESTORE",
+    "sha256": "ff3ead31e02e2ead05e989a5d3621f367901df33d810028dd96baf484ca02d91",
+    "bytes": 4485230,
+    "tables": 142,
+    "sequences": 4,
+    "restore_quarantined": true
+  },
+  "automation": {
+    "companies": 2,
+    "engines": 3,
+    "ready_heartbeats": 6,
+    "fresh_after_activation": true,
+    "queues_empty_at_readback": true
+  },
+  "https": [
+    {
+      "path": "/health",
+      "http": 200,
+      "location": null,
+      "bytes_sampled": 2
+    },
+    {
+      "path": "/login",
+      "http": 200,
+      "location": null,
+      "bytes_sampled": 512
+    },
+    {
+      "path": "/biaya",
+      "http": 401,
+      "location": null,
+      "bytes_sampled": 27
+    },
+    {
+      "path": "/biaya/berulang",
+      "http": 401,
+      "location": null,
+      "bytes_sampled": 27
+    },
+    {
+      "path": "/akun",
+      "http": 401,
+      "location": null,
+      "bytes_sampled": 27
+    },
+    {
+      "path": "/persediaan/kartu-stok",
+      "http": 401,
+      "location": null,
+      "bytes_sampled": 27
+    }
+  ],
+  "hosted_financial_posts": 0,
+  "hosted_authenticated_ui": "NOT VERIFIED: CUA bind timed out; native inventory reported Mac locked",
+  "rollback_minimum_reader": "0059_biaya_berulang_ppn",
+  "limits": [
+    "WebKit runtime segfault before login; not tested",
+    "Fixture-empty modules prove empty state only",
+    "One abandoned empty-form preview transport422 unmatched; financial commits reconciled, rawSTOPPED retained",
+    "No actual cross-midnight delayed-worker-clock test",
+    "No Railway p95/SLO, PITR or lost-volume proof",
+    "Existing extreme-value desktop P/L summary may wrap final decimal digit; outside record-list/name-color fixes"
+  ]
+}

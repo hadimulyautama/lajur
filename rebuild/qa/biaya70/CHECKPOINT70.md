@@ -64,3 +64,8 @@ QA E membuktikan kolom kanan desktop Biaya/Berulang terjangkau melalui keyboard 
 Kandidat E lokal `6d778a29102562b9c8f398394ade7636576d18b2`, belum push. Pemeriksaan metadata hosted baca-saja PRE70A lulus pada DB69 source060cc5/schema0058,55marker142tabel/4sequence; tidak ada freeze/migrasi/penulisan. Ini inventaris awal, bukan pengganti checks_before/golden dan pemeriksaan footprint operator resmi.
 
 Bukti akhir QA: F390gelap `ebbeb50318` dan F1366gelap `cc34e0934b` lulus tiga pemeriksaan per konteks. Foto Biaya kanan stabil `aabf74e3f5`/`36a85cfc4f` menjaga geometri sebelum–sesudah gambar. Semua konteks/proxy/koneksi QA sudah ditutup,142tabel/4sequence tidak berubah pada sesi baca. Penutupan visual independen serta CI GitHub exact dicatat terpisah; tidak ada klaim WebKit atau hosted financialPOST.
+
+
+## PENUTUPAN — AKTIF BETA70
+
+Semua checkpoint kandidat di atas merupakan histori. Aktif `7635d1d2f5673ec767269c6361afdff87936382d`/schema0059, webfc602eb6/DBacb81a8f SUCCESS; lima flag1/6heartbeat siap. Empat checks GitHub exact SUCCESS, freshbackup/restore142tabel–4sequence, golden/fakta lama tetap dan cleanupUNFROZEN. Web212hash+DB271hash diverifikasi; HTTPS200/401. CUA bind timeout sehingga UI hosted sesudahlogin belumdiverifikasi. [Rilis](../../BIAYA70-RILIS.md), [receipt](../../bukti-biaya70-rilis.json). Tidak mengulang operasi yang sudah PASS.
