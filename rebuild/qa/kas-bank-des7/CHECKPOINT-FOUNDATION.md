@@ -1,3 +1,5 @@
+> Pembaruan terbaru: blocker baseline13/47 sudah terjelaskan dan fresh47/47 PASS; API/UI matching kini teruji hanya di fixture. Lihat [CHECKPOINT-EXACT59-HTTP.md](CHECKPOINT-EXACT59-HTTP.md). Bukti lama di bawah adalah checkpoint historis; tidak berarti kandidat sudah rilis.
+
 # Fondasi bank manual — checkpoint terisolasi
 
 Status: **DRAFT, BELUM RILIS / BELUM TERHUBUNG KE RUTE APLIKASI**. Berangkat dari cc2172fa8c175e3bb4d1ae63a8948831c920e0a3. Pemberitahuan sebelum membangun fondasi bank sudah dipenuhi melalui continuation Jimmy. Kas fisik, impor file, Bank Feed dan registry jenis akun permanen belum dibangun.

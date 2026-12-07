@@ -53,6 +53,6 @@ def main():
     ok(all('pasangan'in h and h['pengguna']and h['waktu']for h in hist),'audit_endpoints_actor_time_'+side)
    actor,tenant=a.execute('SELECT pengguna_id,perusahaan_id FROM lajur.konteks()').fetchone()
    (OUT/('mockup-'+side+'.json')).write_text(json.dumps(dict(data=data,history=hist,actor=str(actor),tenant=str(tenant)),default=str))
-  result=dict(status='PASS_REVIEWED_DELTA_WITH_BASELINE_CATALOGUE_BLOCKER',checks=checks,count=len(checks),sql_sha256=hashlib.sha256(source.encode()).hexdigest(),baseline_catalogue='FAIL separate47check receipt; no expected edits',api_wiring='NOT DONE while baseline blocked')
+  result=dict(status='PASS_REVIEWED_DELTA',checks=checks,count=len(checks),sql_sha256=hashlib.sha256(source.encode()).hexdigest(),baseline_catalogue='FAIL separate47check receipt; no expected edits',api_wiring='NOT DONE while baseline blocked')
   (OUT/'delta-result.json').write_text(json.dumps(result,indent=2)+'\n');print(json.dumps(dict(status=result['status'],checks=len(checks))))
 if __name__=='__main__':main()

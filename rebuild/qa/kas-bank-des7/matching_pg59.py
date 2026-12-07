@@ -1,5 +1,5 @@
 """Targeted manual matching proof over all exact0001..0059 source on PG18.7.
-Baseline catalogue failures remain a separate blocker, never replaced with new pins.
+Exact pre-draft baseline acceptance must be recorded separately; pins remain frozen.
 """
 from pg59_fixture import *
 from concurrent.futures import ThreadPoolExecutor
@@ -130,6 +130,6 @@ def main():
    admin.execute("UPDATE lajur.keanggotaan SET peran='viewer' WHERE perusahaan_id=%s",(tenant,))
    no(a,'SELECT lajur.kas_bank_manual7(%s,0,%s)',(uid('revoked'),Jsonb(dict(akun='1130',tanggal='2026-12-07',jumlah_minor=10,referensi='R',deskripsi='',konfirmasi_sumber='rekening_koran_bank'))),'revoked_admin_cannot_write')
    admin.execute("UPDATE lajur.keanggotaan SET peran='admin' WHERE perusahaan_id=%s",(tenant,))
-   result=dict(status='PASS_TARGETED_ENGINE_WITH_BASELINE_CATALOGUE_BLOCKER',postgres='18.7',schema_sources='0001..0059',checks=checks,count=len(checks),sql_sha256=digest,baseline_catalogue='FAIL separate receipt preserved',financial_post_by_engine=False)
+   result=dict(status='PASS_TARGETED_ENGINE',postgres='18.7',schema_sources='0001..0059',checks=checks,count=len(checks),sql_sha256=digest,baseline_catalogue='FAIL separate receipt preserved',financial_post_by_engine=False)
    (OUT/'matching-result.json').write_text(json.dumps(result,indent=2)+'\n');print(json.dumps(dict(status=result['status'],checks=len(checks))))
 if __name__=='__main__':main()

@@ -54,10 +54,11 @@ def history(conn,account,*,page=1,size=20):
     if type(page)is not int or not 1<=page<=100000 or size not in(10,20,50,100):raise ValueError('Halaman jejak tidak sah.')
     require_snapshot(conn)
     q="""SELECT e.cocok_id,e.versi,e.aksi,e.alasan,e.dibuat_pada,e.pengguna_id,e.prinsipal,
+    NOT EXISTS(SELECT FROM lajur.kas_bank_peristiwa cancelled WHERE(cancelled.perusahaan_id,cancelled.cocok_id,cancelled.aksi)=(e.perusahaan_id,e.cocok_id,'batal'))aktif,
     (SELECT sum(x.jumlah_minor)FROM lajur.kas_bank_alokasi x WHERE(x.perusahaan_id,x.cocok_id)=(e.perusahaan_id,e.cocok_id))jumlah_minor,
     (SELECT jsonb_agg(jsonb_build_object('referensi_bank',s.referensi,'baris_bank',x.baris_bank_id,'jurnal',x.jurnal_id,'urutan',x.urutan,'deskripsi_jurnal',j.keterangan,'jumlah_minor',x.jumlah_minor)ORDER BY s.tanggal,s.id,x.jurnal_id,x.urutan)
      FROM lajur.kas_bank_alokasi x JOIN lajur.kas_bank_baris_bank s ON(s.perusahaan_id,s.id)=(x.perusahaan_id,x.baris_bank_id)
      JOIN lajur.jurnal j ON(j.perusahaan_id,j.id)=(x.perusahaan_id,x.jurnal_id)WHERE(x.perusahaan_id,x.cocok_id)=(e.perusahaan_id,e.cocok_id))pasangan
     FROM lajur.kas_bank_peristiwa e JOIN lajur.kas_bank_cocok g ON(g.perusahaan_id,g.id)=(e.perusahaan_id,e.cocok_id)
     WHERE g.akun=%s ORDER BY e.dibuat_pada DESC,e.cocok_id,e.versi DESC LIMIT %s OFFSET %s"""
-    return[dict(zip(('id','versi','aksi','alasan','waktu','pengguna','prinsipal','jumlah_minor','pasangan'),r,strict=True))for r in conn.execute(q,(account,size+1,(page-1)*size))]
+    return[dict(zip(('id','versi','aksi','alasan','waktu','pengguna','prinsipal','aktif','jumlah_minor','pasangan'),r,strict=True))for r in conn.execute(q,(account,size+1,(page-1)*size))]

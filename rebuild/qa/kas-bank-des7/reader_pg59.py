@@ -72,6 +72,6 @@ def main():
     a.execute('SET TRANSACTION ISOLATION LEVEL REPEATABLE READ, READ ONLY')
     data=reader.read(a,'1130',side=side);hist=reader.history(a,'1130')
    (OUT/('mockup-'+side+'.json')).write_text(json.dumps(dict(data=data,history=hist,actor=str(actor),tenant=str(tenant)),default=str))
-  result=dict(status='PASS_TARGETED_READER_WITH_BASELINE_CATALOGUE_BLOCKER',checks=checks,count=len(checks),old_tables=len(before['tables']),sequences=len(before['sequences']),historical_posted_without_evidence='belum_diverifikasi',financial_mutations_by_reconciliation=0,baseline_catalogue='FAIL separate receipt',renderer='prototype; no live routes or enabled write buttons')
+  result=dict(status='PASS_TARGETED_READER',checks=checks,count=len(checks),old_tables=len(before['tables']),sequences=len(before['sequences']),historical_posted_without_evidence='belum_diverifikasi',financial_mutations_by_reconciliation=0,baseline_catalogue='FAIL separate receipt',renderer='prototype; no live routes or enabled write buttons')
   (OUT/'reader-result.json').write_text(json.dumps(result,indent=2)+'\n');print(json.dumps(dict(status=result['status'],checks=len(checks),tables=len(before['tables']))))
 if __name__=='__main__':main()

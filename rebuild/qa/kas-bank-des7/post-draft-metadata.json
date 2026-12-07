@@ -1,0 +1,58 @@
+{
+  "status": "POST_DRAFT_REVIEW_EVIDENCE_NOT_READINESS",
+  "baseline_checks": 47,
+  "prior_mismatch": [
+    {
+      "check": 22,
+      "query_sha256": "8d9fd00593e006f10ac1b71a6304401e895d2d052f5bb3d26f92698c3bc4658f",
+      "ok": false,
+      "actual": "f317942a3712f149346d946ac9c7f0afaf7cec709d64f9aea843e8762553d7d1",
+      "prior_expected": "cca06873da73f8f9aabbd2ecd9489b7e4033e610920c9e20c45c4b84610b80e2"
+    }
+  ],
+  "core": {
+    "prior_expected": "0fe37d6d51fc333a25c49cecd8627052c722fb50b5f8d43f05820e45cd7da60f",
+    "actual": "d44d965cbaaadc1cf052131df3ec4e1445ee33a317a646f127698a3ece48a587",
+    "equal": false
+  },
+  "new_relations": [
+    [
+      "kas_bank_alokasi",
+      true,
+      true
+    ],
+    [
+      "kas_bank_baris_bank",
+      true,
+      true
+    ],
+    [
+      "kas_bank_cocok",
+      true,
+      true
+    ],
+    [
+      "kas_bank_peristiwa",
+      true,
+      true
+    ],
+    [
+      "kas_bank_permintaan",
+      true,
+      true
+    ],
+    [
+      "kas_bank_revisi",
+      true,
+      true
+    ]
+  ],
+  "browser_evidence": [
+    [
+      "BROWSER-D7-01",
+      2500,
+      1,
+      2
+    ]
+  ]
+}

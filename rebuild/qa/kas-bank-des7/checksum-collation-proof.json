@@ -1,0 +1,67 @@
+[
+  {
+    "check": 4,
+    "only_trigger_order_C_reproduces_red": true,
+    "golden_original_pass": true
+  },
+  {
+    "check": 8,
+    "only_trigger_order_C_reproduces_red": true,
+    "golden_original_pass": true
+  },
+  {
+    "check": 13,
+    "only_trigger_order_C_reproduces_red": true,
+    "golden_original_pass": true
+  },
+  {
+    "check": 16,
+    "only_trigger_order_C_reproduces_red": false,
+    "golden_original_pass": true
+  },
+  {
+    "check": 19,
+    "only_trigger_order_C_reproduces_red": true,
+    "golden_original_pass": true
+  },
+  {
+    "check": 22,
+    "only_trigger_order_C_reproduces_red": true,
+    "golden_original_pass": true
+  },
+  {
+    "check": 28,
+    "only_trigger_order_C_reproduces_red": true,
+    "golden_original_pass": true
+  },
+  {
+    "check": 31,
+    "only_trigger_order_C_reproduces_red": true,
+    "golden_original_pass": true
+  },
+  {
+    "check": 34,
+    "only_trigger_order_C_reproduces_red": true,
+    "golden_original_pass": true
+  },
+  {
+    "check": 37,
+    "only_trigger_order_C_reproduces_red": true,
+    "golden_original_pass": true
+  },
+  {
+    "check": 39,
+    "only_trigger_order_C_reproduces_red": false,
+    "golden_original_pass": true
+  },
+  {
+    "check": 43,
+    "only_trigger_order_C_reproduces_red": true,
+    "golden_original_pass": true
+  },
+  {
+    "check": 45,
+    "only_trigger_order_C_reproduces_red": true,
+    "golden_original_pass": true
+  }
+]

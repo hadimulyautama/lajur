@@ -1,0 +1,30 @@
+{
+  "status": "PASS_TARGETED_UNITS",
+  "count": 41,
+  "modules": [
+    "test_kas_bank",
+    "test_rekonsiliasi_bank",
+    "test_list_paging",
+    "test_buku_besar",
+    "test_shell_stream"
+  ],
+  "full_ci": false,
+  "browser": {
+    "manual_reference": "BROWSER-D7-01",
+    "amount_minor": 2500,
+    "matched_minor_before_cancel": 1000,
+    "residual_before_cancel": 1500,
+    "current_allocated_after_cancel": 0,
+    "current_status": "belum_cocok",
+    "events": 2,
+    "widths": [
+      1366,
+      390
+    ],
+    "document_overflow": false,
+    "lookup_selected_preserved": true,
+    "keyboard_Tab": "nominal to referensi",
+    "images": "displayed inline in task chat",
+    "transport": "loopback ASGI bridge; not stream benchmark"
+  }
+}

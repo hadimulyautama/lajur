@@ -1,0 +1,13 @@
+{
+  "status": "PASS_HTTP_UI_DELTA",
+  "checks": 7,
+  "details": {
+    "sisi=evil": true,
+    "status=evil": true,
+    "page=0": true,
+    "per_page=21": true,
+    "history_page=0": true,
+    "row_pager_preserves_history": true,
+    "aria_native_choices": true
+  }
+}

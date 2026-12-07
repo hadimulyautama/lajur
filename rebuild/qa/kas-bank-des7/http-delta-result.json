@@ -1,0 +1,19 @@
+{
+  "status": "PASS_HTTP_REVIEW_DELTA",
+  "checks": 13,
+  "details": [
+    "closed_period_preview_has_no_confirmation",
+    "overlapping_period_preview_rejected",
+    "invalid_minor_1000000000000.01",
+    "invalid_minor_0",
+    "invalid_minor_-1",
+    "invalid_minor_1e3",
+    "invalid_minor_1.001",
+    "minor_max_boundary",
+    "error_after_revoke_has_no_old_context",
+    "postcommit_company_switch_no_misleading_redirect",
+    "postcommit_context_retry_same_receipt",
+    "postcommit_context_no_duplicate",
+    "delta_all_old_facts_and_sequences_preserved"
+  ]
+}

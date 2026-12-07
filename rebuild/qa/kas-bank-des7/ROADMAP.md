@@ -1,3 +1,5 @@
+> Pembaruan terbaru: blocker baseline13/47 sudah terjelaskan dan fresh47/47 PASS; API/UI matching kini teruji hanya di fixture. Lihat [CHECKPOINT-EXACT59-HTTP.md](CHECKPOINT-EXACT59-HTTP.md). Bukti lama di bawah adalah checkpoint historis; tidak berarti kandidat sudah rilis.
+
 # Kas & Bank — irisan implementasi dan gerbang fondasi
 
 Status7 Desember2026: kandidat baca-saja lokal, belum tayang. Paket Neraca Saldo + Cetak Biaya + PPN Tagihan Pembelian tetap milik Tim Transaksi. Kas & Bank mengikuti setelah paket itu, melalui satu slot Jimmy. Tidak menambah cakupan semua modul.

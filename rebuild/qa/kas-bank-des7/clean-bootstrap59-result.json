@@ -1,0 +1,14 @@
+{
+  "database_locale": [
+    "en_US.utf8",
+    "en_US.utf8"
+  ],
+  "status": "PASS_EXACT_SCHEMA59",
+  "postgres": "PostgreSQL 18.7 (Debian 18.7-1.pgdg13+5) on aarch64-unknown-linux-gnu, compiled by gcc (Debian 14.2.0-19) 14.2.0, 64-bit",
+  "registry_count": 56,
+  "tables": 142,
+  "catalogue_checks": 47,
+  "source59_sha": "b79f82daf246f90f5a7c981d2947f3632b0c323781da0861f57e8526a487d9af",
+  "network": "none",
+  "tcp_listener": false
+}

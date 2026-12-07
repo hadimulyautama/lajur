@@ -1,46 +1,59 @@
 {
-  "status": "DRAFT_BLOCKED_BY_BASELINE_CATALOGUE",
-  "parent": "cc2172fa8c175e3bb4d1ae63a8948831c920e0a3",
-  "foundation_notice": "fulfilled by Jimmy continuation",
-  "postgres": "18.7",
-  "source_schema": "0001..0059",
-  "baseline_failures": [
-    4,
-    8,
-    13,
-    16,
-    19,
-    22,
-    28,
-    31,
-    34,
-    37,
-    39,
-    43,
-    45
-  ],
-  "targeted_pg_checks": 59,
-  "new_unit_tests": 4,
+  "status": "DRAFT_HTTP_VERIFIED_RELEASE_CONTRACT_PENDING",
+  "parent": "9f7ac458d457484f153563862e08ed3bc5b88035",
+  "foundation_notice": "already fulfilled through Jimmy",
+  "baseline": {
+    "status": "RESOLVED_WITHOUT_PIN_CHANGE",
+    "postgres": "18.7",
+    "source_schema": "0001..0059",
+    "pre_draft_checks": 47,
+    "golden58_checks": 45,
+    "golden59_checks": 47,
+    "core_golden_pass": true,
+    "proof": "checksum-resolution.json",
+    "historical_red": "baseline59-checks.json"
+  },
+  "targeted_pg_checks": {
+    "engine": 59,
+    "http": 32,
+    "http_review_delta": 13,
+    "lookup": 8,
+    "http_ui_delta": 7,
+    "total": 119
+  },
+  "unit_tests": 41,
   "old_tables_preserved": 142,
   "old_sequences_preserved": 4,
   "sql_sha256": "5873186ef3f2c534a3f59366eadeaf0ac33a1d155a7995f8eda2f4fb36436262",
-  "review": "independent source review closed; release readiness not approved",
-  "prototype": {
-    "visible_in_chat": true,
-    "widths": [
-      390,
-      1366
+  "browser": {
+    "actual_synthetic_posts": [
+      "manual",
+      "confirm_match",
+      "cancel"
     ],
-    "api_wired": false,
-    "write_buttons_disabled": true
+    "desktop": 1366,
+    "mobile": 390,
+    "no_document_overflow": true,
+    "older_choice_kept": true,
+    "keyboard_Tab": true,
+    "visible_in_chat": true
   },
-  "cleanup": {
-    "container": "lajur-kas-bank-d7-cc2172f",
-    "status": "exited",
-    "network": "none",
-    "hosted_changes": false
+  "release": {
+    "main_router_registered": false,
+    "numbered_migration": false,
+    "successor_readiness": "PENDING_REVIEW",
+    "post_draft_prior_delta": "check22 plus core FK/trigger metadata",
+    "push": false,
+    "deploy": false,
+    "hosted_changes": false,
+    "full_ci": "NOT RUN"
   },
-  "push": false,
-  "deploy": false,
-  "full_ci": "NOT RUN"
+  "limits": [
+    "Bank only via explicit statement-source designation; permanent account type not introduced",
+    "Editable validation still uses Back; same-request retry retains key and payload",
+    "import physical cash source corrections/export remain roadmap",
+    "Kledo settings partial cancel deeper observation remains pending"
+  ],
+  "cleanup": "cleanup-exact59.json",
+  "clean_bootstrap_reproduction": "clean-bootstrap59-result.json"
 }

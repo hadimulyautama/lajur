@@ -1,0 +1,14 @@
+{
+  "status": "PASS_LOOKUP_PAGING",
+  "checks": 8,
+  "details": [
+    "lookup_server_20_with_more",
+    "older_page_disjoint_ids",
+    "invalid_lookup_side_rejected",
+    "invalid_lookup_page_rejected",
+    "lookup_private_no_store",
+    "history_page_two_supported",
+    "native_choice_pagers_keep_selected_option",
+    "lookup_seed_no_old_facts_or_sequences_changed"
+  ]
+}

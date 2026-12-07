@@ -5,7 +5,7 @@ from . import daftar_transaksi_mobile as mobile,rekonsiliasi_bank as domain
 from .kas_bank import rupiah
 from .tampilan_tanggal import tanggal_tampil
 
-def render(data=None,history=(),*,prototype=True):
+def render(data=None,history=(),*,prototype=True,history_page=1):
     e=lambda v:escape(str(v),quote=True)
     data=data or dict(akun='',nama='Rekening',aktif=True,revisi=0,side='bank',status='semua',page=1,size=20,more=False,rows=None)
     path='/kas-bank/'+e(data['akun'])+'/rekonsiliasi'
@@ -13,7 +13,7 @@ def render(data=None,history=(),*,prototype=True):
     header+='<p>Rekening '+e(data['akun'])+' · '+e(data['nama'])+(''if data['aktif']else' · Nonaktif')+'</p><p>Bukti rekening koran bank dan jurnal buku ditampilkan terpisah. Memasukkan atau mencocokkan bukti tidak membukukan jurnal.</p>'
     header+='<nav aria-label="Bukti rekonsiliasi">'+''.join('<a href="'+path+'?'+urlencode(dict(sisi=side))+'">'+label+'</a> 'for side,label in(('bank','Bukti bank'),('jurnal','Mutasi buku')))+'</nav>'
     opts=''.join('<option value="'+k+'"'+(' selected'if k==data['status']else'')+'>'+v+'</option>'for k,v in domain.STATUSES.items())
-    header+='<form method="get"><input type="hidden" name="sisi" value="'+e(data['side'])+'"><label>Status rekonsiliasi<select name="status">'+opts+'</select></label><button'+(' disabled'if prototype else'')+'>Tampilkan</button></form>'
+    header+='<p><a href="/kas-bank">Kembali ke Kas &amp; Bank</a></p><form method="get"><input type="hidden" name="sisi" value="'+e(data['side'])+'"><label>Status rekonsiliasi<select name="status">'+opts+'</select></label><label>Baris per halaman<select name="per_page">'+''.join('<option'+(' selected'if n==data['size']else'')+'>'+str(n)+'</option>'for n in(10,20,50,100))+'</select></label><button'+(' disabled'if prototype else'')+'>Tampilkan</button></form>'
     body=''
     for r in data['rows']or():
         url='/jurnal/'+str(r['jurnal_id'])if r['jurnal_id']else''
@@ -23,8 +23,13 @@ def render(data=None,history=(),*,prototype=True):
     if not body:body='<tr><td colspan="7">'+('Memuat bukti…'if data['rows']is None else'Belum ada bukti sesuai filter.')+'</td></tr>'
     table='<section class="panel"><h2>'+('Bukti rekening koran bank'if data['side']=='bank'else'Mutasi buku')+'</h2><div class="table-wrap"><table data-record-list data-list-primary><thead><tr>'+''.join('<th>'+x+'</th>'for x in('Tanggal','Bukti / jurnal','Referensi','Nilai','Dialokasikan','Sisa','Rekonsiliasi'))+'</tr></thead><tbody>'+body+'</tbody></table></div></section>'
     pager='<div class="list-paging"><label>Baris per halaman<select name="per_page"'+(' disabled'if prototype else'')+'>'+''.join('<option'+(' selected'if n==data['size']else'')+'>'+str(n)+'</option>'for n in(10,20,50,100))+'</select></label><span>Halaman '+str(data['page'])+'</span><span aria-disabled="true">Sebelumnya</span><span aria-disabled="true">Berikutnya</span></div>'
+    if not prototype:
+        def link(page,label,enabled):
+            return '<a href="'+path+'?'+urlencode(dict(sisi=data['side'],status=data['status'],per_page=data['size'],page=page,history_page=history_page))+'">'+label+'</a>'if enabled else'<span aria-disabled="true">'+label+'</span>'
+        pager='<nav aria-label="Halaman bukti">'+link(data['page']-1,'Sebelumnya',data['page']>1)+' <span>Halaman '+str(data['page'])+'</span> '+link(data['page']+1,'Berikutnya',data['more'])+'</nav>'
     journal_note='<p>Jurnal lama tanpa bukti pasangan tetap Belum diverifikasi. Pencocokan sebagian memperlihatkan sisa; pembatalan menyimpan jejak sebelumnya.</p>'
     steps='<section class="panel"><h2>Tambahkan bukti bank manual</h2><p>Pilih akun, tanggal, arah masuk/keluar dan nominal IDR; isi referensi sumber lalu konfirmasi bahwa sumbernya rekening koran bank. Kas fisik menggunakan pemeriksaan tersendiri.</p><button disabled>Tambah bukti bank</button></section><section class="panel"><h2>Pilih pasangan</h2><p>Pilih baris bank dan baris jurnal yang sesuai. Periksa nominal yang dialokasikan dan sisa kedua sisi sebelum konfirmasi. Saran tidak menandai cocok otomatis.</p><button disabled>Periksa pencocokan</button></section>'
+    if not prototype:steps=''
     audit='<section class="panel"><h2>Jejak cocok dan batal</h2>'
     for h in history:
         audit+='<details><summary>'+e(h['aksi'].title())+' · versi '+str(h['versi'])+' · '+rupiah(h['jumlah_minor'])+'</summary><p>'+e(h['waktu'])+' · '+e(h['prinsipal'])+' · pengguna '+e(h['pengguna'])+'</p><p>'+e(h['alasan']or'Konfirmasi pasangan')+'</p>'

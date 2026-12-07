@@ -1,3 +1,5 @@
+> Pembaruan terbaru: blocker baseline13/47 sudah terjelaskan dan fresh47/47 PASS; API/UI matching kini teruji hanya di fixture. Lihat [CHECKPOINT-EXACT59-HTTP.md](CHECKPOINT-EXACT59-HTTP.md). Bukti lama di bawah adalah checkpoint historis; tidak berarti kandidat sudah rilis.
+
 # Audit Kas & Bank — checkpoint 7 Desember 2026
 
 Status: audit aktual dan kandidat UI lokal; parity end-to-end BELUM SELESAI. Tidak push, deploy, migrasi hosted, full CI, financial POST Beta, atau perubahan Kledo. Worktree `audit/kas-bank-parity-des7` dimulai dari `7635d1d2f5673ec767269c6361afdff87936382d`.
