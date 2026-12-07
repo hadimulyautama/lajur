@@ -1142,3 +1142,9 @@ Native source59 b79f82da…: migrasi/rollback, O4/O1, rounding/HOLD/replay, konf
 ## Penutupan rilis70
 
 PR70 exact `7635d1d2f5673ec767269c6361afdff87936382d` aktif di Beta/schema0059. Runs47751012121/47751012001/47751012171/47751012123 SUCCESS.129file unit lokal+deltaF18regresi, PostgreSQL/browser/migrasi/restore terpisah. **CI penuh tetap NOTRUN** tanpa perintah perrun; bukan kelulusan fullsuite. Gerbang relevan rilis sudah ditutup; WebKit/UI hosted sesudahlogin dan batas lain tetap belumterverifikasi. [Bukti](bukti-biaya70-rilis.json).
+
+## Paket71 — rilis aktif, CI penuh tetap tertunda
+
+PR71 exact `eeb26afecb29498e1ed0118948e0d288a8a1d7ec`, schema0060. FullCI **NOT RUN**, belum ada perintah eksplisit per-run. Workflow penuh428957709 tetap disabled_manually pada readback sebelumpush; tidak ada skip, bypass atau requiredcheck dilemahkan. Tiga run exact47772645819/47772645814/47772646121 SUCCESS, empat job unit/presentasi/PenawaranPG/PemesananPG benar-benar dijalankan.62file unit terpilih lokal dan bukti finansial/PG/browser/restore independen dicatat terpisah.
+
+Gerbang relevan paket ditutup: reader60/flag0 pada59, drain, backup baru/restore quarantine142tabel4sequence, migrasi0060 dan UNFROZEN, aktivasi,219/279hashruntime, flags dan6heartbeatbaru, HTTPS serta Chromeafterlogin baca-saja tiga fitur. [Rilis/batas](PAKET71-RILIS.md). Tetap belum fullsuite, hosted financialPOST, hostedHP/WebKit/printerfisik, skala besar, PITR/lostvolume atau seluruh kemungkinan race. Sumber runtime identik703de89;5127ab3 menambah operator teruji daneeb26af catatanQA. Dokumen pascarilis disimpan pada cabang catatan terpisah dan tidak mengganti pin aplikasi. Riwayat CI tertunda sebelumnya tetap dipertahankan.

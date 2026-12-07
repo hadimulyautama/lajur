@@ -430,3 +430,7 @@ Basis #70 `7635d1d2f5673ec767269c6361afdff87936382d`/schema0059. Laporan baca-sa
 ## Kandidat gabungan setelah70 — belum Beta
 
 Neraca Saldo, Cetak Biaya dan PPN per item Tagihan Pembelian menjadi satu paket sesuai arahan Ahmad. Peta Kledo existing tetap kanonis; perubahan hanya melengkapi padanan pada modul tersebut. Cakupan, oracle, batas tanggal, kontrol Ubah/Hapus dan status bukti ada di [QA gabungan](qa/paket71/QA-GABUNGAN.md). Tidak mengklaim seluruh Pembelian setara: PO/penerimaan-tagihan terpisah/retur serta migrasi histori tetap di luar irisan ini.
+
+## Rilis71 aktif — 7 Desember 2026
+
+Paket gabungan Neraca Saldo, Cetak Biaya dan PPN per item Tagihan Pembelian telah aktif pada `eeb26afecb29498e1ed0118948e0d288a8a1d7ec`, schema0060, web `6d2cf847-b0aa-4271-8e83-cadf2def242c` SUCCESS. Bagian kandidat di atas merupakan histori; status sekarang mengikuti [rilis71](PAKET71-RILIS.md) dan [receipt](bukti-paket71-rilis.json). Pembelian ber-PPN berbeda tanggal penerimaan/faktur masih gap dan tidak boleh menggeser tanggal. Empat job terarah exact lulus; CI penuh tetap tertunda. Hosted Chrome setelahlogin tiga fitur baca-saja terverifikasi; CRUD finansial diuji sintetis, bukan transaksi Beta. Peta existing tetap kanonis, bukan pemetaan baru.

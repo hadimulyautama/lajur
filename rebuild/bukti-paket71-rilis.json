@@ -1,0 +1,111 @@
+{
+  "status": "LIVE_VERIFIED",
+  "date": "2026-12-07",
+  "pr": "https://github.com/hadimulyautama/lajur/pull/71",
+  "app_commit": "eeb26afecb29498e1ed0118948e0d288a8a1d7ec",
+  "web_deployment": "6d2cf847-b0aa-4271-8e83-cadf2def242c",
+  "db_reader_commit": "d24c861284251e620f6a9b1a4af3e810c833efc4",
+  "db_deployment": "6e7d5ba0-25ec-4835-82b7-17ff4127207b",
+  "schema": "0060",
+  "runtime_files": {
+    "web": 219,
+    "db": 279
+  },
+  "operation": "dff6c7d8d30b4234906d4bad6a6f9acc",
+  "backup": {
+    "status": "PASS_INTERNAL_BACKUP_RESTORE",
+    "sha256": "f4d3855404fa47d3393d2aca6344c5331a880bf64430bb0fa50359e2ecdab291",
+    "bytes": 4523390,
+    "tables": 142,
+    "sequences": 4,
+    "restore_database": "lajur_restore_indeks32_dff6c7d8d30b4234",
+    "restore_quarantined": true,
+    "scope": "same-cluster; dump/data stay internal; bounded hashes; actual principal bindings checked; not cloud/PITR/lost-volume recovery"
+  },
+  "migration": {
+    "status": "PASS_SCHEMA60",
+    "operation": "dff6c7d8d30b4234906d4bad6a6f9acc",
+    "tables_before": 142,
+    "tables_after": 142,
+    "sequences_retained": 4,
+    "old_rows_unchanged": true,
+    "system_bindings_unchanged": true,
+    "reader60_ready": true,
+    "rollback_min_reader": "0060_ppn_pembelian"
+  },
+  "cleanup": "UNFROZEN",
+  "targeted_ci": [
+    {
+      "run": 47772645819,
+      "jobs": [
+        "sales-ui",
+        "targeted-units"
+      ],
+      "status": "SUCCESS"
+    },
+    {
+      "run": 47772645814,
+      "jobs": [
+        "quote-core"
+      ],
+      "status": "SUCCESS"
+    },
+    {
+      "run": 47772646121,
+      "jobs": [
+        "order-core"
+      ],
+      "status": "SUCCESS"
+    }
+  ],
+  "full_ci": "NOT_RUN_NO_EXPLICIT_PER_RUN_COMMAND",
+  "workers": {
+    "status": "PASS_3_WORKER_FRESH_READY",
+    "rows": [
+      {
+        "engine": "expense58",
+        "expected": 2,
+        "ready_since_deploy": 2,
+        "max_age_seconds": 30.797267
+      },
+      {
+        "engine": "prepaid41",
+        "expected": 2,
+        "ready_since_deploy": 2,
+        "max_age_seconds": 31.010229
+      },
+      {
+        "engine": "recurring41",
+        "expected": 2,
+        "ready_since_deploy": 2,
+        "max_age_seconds": 31.111303
+      }
+    ],
+    "readonly": true,
+    "financial_operations": 0
+  },
+  "hosted_smoke": {
+    "https_health": 200,
+    "login": 200,
+    "protected_routes": 401,
+    "after_login_readonly": {
+      "browser": "Chrome existing signed-in session",
+      "company": "Perusahaan Contoh A",
+      "neraca_saldo": "loaded with matching debit-credit totals and period filters",
+      "purchase": "form loaded; PPN inclusive/exclusive choices enabled; no values entered or save",
+      "expense_print": "opened from list to detail to Cetak; complete stored one-item paid document and journal number; print button enabled; not submitted to printer",
+      "mutations": 0,
+      "temporary_tab_closed": true
+    },
+    "original_invalid_test_path": "/pembelian/baru returned404; corrected to observed /pembelian/tagihan/baru returned401; original receipt preserved"
+  },
+  "limits": [
+    "PPN requires actual receipt and invoice dates equal; different dates rejected without write or altering inputs",
+    "No hosted financialPOST; financial CRUD/replay/race tested on isolated synthetic fixture",
+    "No hosted mobile/WebKit/physical printer",
+    "Internal same-cluster backup restore, not PITR or lost-volume recovery",
+    "No whole-purchase-module parity claim"
+  ],
+  "rollback": "Minimum reader0060 with newVAT flag0; never downgrade reader0059 or restore old dump over later transactions",
+  "staging": "EMPTY_AT_CLOSEOUT"
+}

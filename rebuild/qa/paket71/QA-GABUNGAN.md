@@ -1,6 +1,6 @@
 # Paket Neraca Saldo, Cetak Biaya dan PPN Pembelian
 
-Kandidat, belum Beta. Tim Transaksi/root satu pemilik integrasi dan deployment. Runtime aplikasi dibekukan pada703de89, tiga berkas operator ditambahkan pada5127ab3 tanpa mengubah runtime. Reader DBd24c861 hanya memilih konfigurasi PostgreSQL yang byte-identik dengan reader sebelumnya. Tidak ada integrasi, transaksi nyata, atau CI penuh.
+Catatan QA sebelum promosi. Paket kini aktif; lihat [rilis71](../../PAKET71-RILIS.md) untuk exact deployment dan hasil hosted. Tim Transaksi/root satu pemilik integrasi dan deployment. Runtime aplikasi dibekukan pada703de89, tiga berkas operator ditambahkan pada5127ab3 tanpa mengubah runtime. Reader DBd24c861 hanya memilih konfigurasi PostgreSQL yang byte-identik dengan reader sebelumnya. Tidak ada integrasi, transaksi nyata, atau CI penuh.
 
 | Cakupan | Bukti teruji |
 |---|---|
