@@ -163,5 +163,55 @@ class CIPolicy(unittest.TestCase):
             selected=policy.plan(['rebuild/tests/test_new_feature.py','rebuild/tests/test_new_feature_pg.py'],root)
             self.assertEqual(selected['tests'],['rebuild/tests/test_new_feature.py'])
 
+    def test_expense69_and58_paths_select_new_and_ordinary_expense_units(self):
+        paths=('rebuild/app/biaya69_tampilan.py','rebuild/app/biaya_berulang58_runner.py',
+               'rebuild/app/biaya_lunas57_startup.py','rebuild/app/dokumen_biaya_daftar.py',
+               'rebuild/app/biaya_request_family.py',
+               'rebuild/migrations/0057_biaya_lunas.sql','rebuild/migrations/0058_biaya_berulang.sql',
+               'rebuild/tools/biaya69_bundle.py','rebuild/tools/provision_eksekutor_perusahaan.py')
+        expected=('test_biaya69_client.py','test_biaya_berulang58_source.py','test_biaya_request_family.py',
+                  'test_biaya_berulang58_runner.py','test_biaya_berulang58_web.py',
+                  'test_biaya_lunas57.py','test_provision_eksekutor_fixture.py',
+                  'test_dokumen_biaya_daftar.py','test_biaya_parsial.py',
+                  'test_biaya_campuran.py','test_biaya_langsung_koreksi.py',
+                  'test_jurnal_berulang_runner.py','test_otomasi_perusahaan.py',
+                  'test_shell_stream.py','test_list_paging.py')
+        unrelated=('test_penjualan47_api.py','test_konversi.py','test_pembelian_web.py',
+                   'test_kontak.py','test_laba_rugi.py')
+        for path in paths:
+            with self.subTest(path=path):
+                selected=policy.plan([path],ROOT)
+                for name in expected:self.assertIn('rebuild/tests/'+name,selected['tests'])
+                for name in unrelated:self.assertNotIn('rebuild/tests/'+name,selected['tests'])
+                self.assertEqual(selected['full_ci'],'NOT RUN')
+                self.assertTrue(selected['integration_review_needed'])
+                self.assertTrue(all('_pg'not in p for p in selected['tests']))
+                self.assertIn('PostgreSQL',selected['excluded'])
+                self.assertIn('migration/restore',selected['excluded'])
+                self.assertIn('full suite',selected['excluded'])
+
+    def test_expense58_unit_delta_stays_feature_scoped_no_generic_test_glob(self):
+        selected=policy.plan(['rebuild/tests/test_biaya_berulang58_source.py'],ROOT)
+        self.assertIn('rebuild/tests/test_biaya_berulang58_form.py',selected['tests'])
+        self.assertIn('rebuild/tests/test_biaya_langsung.py',selected['tests'])
+        self.assertNotIn('rebuild/tests/test_biaya_dimuka.py',selected['tests'])
+        self.assertNotIn('rebuild/tests/test_produk.py',selected['tests'])
+        from fnmatch import fnmatch
+        rules=[tests for globs,tests in policy.RULES
+               if any(fnmatch('rebuild/app/biaya_berulang58_runner.py',g)for g in globs)]
+        self.assertEqual(len(rules),1)
+        for pattern in rules[0]:
+            self.assertNotIn(pattern,('*.py','test_*.py','test_biaya*.py'))
+        self.assertEqual(selected['full_ci'],'NOT RUN')
+
+    def test_expense58_shared_nonce_guards_keep_native_coverage_pending(self):
+        selected=policy.plan(['rebuild/migrations/0058_biaya_berulang.sql'],ROOT)
+        self.assertTrue(selected['integration_review_needed'])
+        self.assertIn('rebuild/tests/test_biaya_berulang58_source.py',selected['tests'])
+        self.assertNotIn('rebuild/qa/biaya69/biaya57_pg.py',selected['tests'])
+        self.assertEqual(selected['full_ci'],'NOT RUN')
+        self.assertEqual(selected['excluded'],['PostgreSQL','Chromium','migration/restore','full suite'])
+
+
 
 if __name__=='__main__':unittest.main()

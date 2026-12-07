@@ -10,6 +10,22 @@ import subprocess
 import sys
 
 RULES=(
+    (
+        ('rebuild/app/biaya69*.py','rebuild/app/biaya_berulang58*.py','rebuild/app/biaya_lunas57*.py',
+         'rebuild/app/dokumen_biaya_daftar.py','rebuild/app/biaya_request_family.py',
+         'rebuild/migrations/0057_biaya_lunas.sql','rebuild/migrations/0058_biaya_berulang.sql',
+         'rebuild/tools/biaya69*.py','rebuild/tools/provision_eksekutor_perusahaan.py',
+         'rebuild/tests/test_biaya69*.py','rebuild/tests/test_biaya_berulang58*.py',
+         'rebuild/tests/test_biaya_lunas57.py','rebuild/tests/test_biaya_request_family.py','rebuild/tests/test_provision_eksekutor_fixture.py'),
+        ('test_biaya69*.py','test_biaya_berulang58*.py','test_biaya_lunas57.py','test_biaya_request_family.py',
+         'test_provision_eksekutor_fixture.py','test_dokumen_biaya*.py',
+         'test_biaya_review_stream.py','test_biaya_langsung.py','test_biaya_langsung_koreksi.py',
+         'test_biaya_duplikat.py','test_biaya_campuran.py','test_biaya_parsial.py',
+         'test_otomasi_perusahaan.py','test_berulang_perusahaan.py',
+         'test_jurnal_berulang_runner.py','test_biaya_dimuka_runner.py',
+         'test_nomor_jurnal.py','test_sumber_nomor_jurnal.py',
+         'test_header_navigasi.py','test_list_paging.py','test_shell_stream.py'),
+    ),
     (('rebuild/app/tagihan47*.py','rebuild/app/penjualan47*.py','rebuild/app/penjualan_kontrak47.py','rebuild/migrations/004[7-9]_*.sql','rebuild/migrations/005[0-6]_*.sql','rebuild/tools/migrasi_penjualan_utuh.py','rebuild/tools/penjualan_utuh_*.py','rebuild/qa/penjualan47/*'),('test_tagihan47*.py','test_penjualan47*.py','test_penjualan56_operator.py','test_penjualan_kontrak47.py','test_pemesanan_dp47.py','test_pengiriman_invoice_cta.py','test_pengiriman_preview_boundary.py','test_pengiriman_tax54_ui.py')),
     (('rebuild/app/pengiriman*.py','rebuild/migrations/0046_pengiriman.sql','rebuild/qa/pengiriman/*','rebuild/tools/migrasi_pengiriman.py','rebuild/tools/pengiriman_*.py'),('test_pengiriman*.py','test_dp_pemesanan*.py','test_pemesanan*.py','test_penjualan_barang*.py','test_sumber_nomor_jurnal.py','test_nomor_jurnal.py','test_header_navigasi.py','test_list_paging.py','test_shell_stream.py')),
     (('rebuild/app/dp_pemesanan*.py','rebuild/migrations/0045_dp_pemesanan.sql','rebuild/qa/dp_pemesanan/*','rebuild/tools/migrasi_dp_pemesanan.py','rebuild/tools/dp_pemesanan_*.py'),('test_dp_pemesanan*.py','test_pemesanan*.py','test_penawaran*.py','test_nomor_jurnal.py','test_sumber_nomor_jurnal.py','test_header_navigasi.py','test_shell_stream.py')),

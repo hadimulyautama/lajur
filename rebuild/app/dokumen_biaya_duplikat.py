@@ -46,11 +46,8 @@ def notice(row=None, ident=None, *, meta=None):
             source+='<p>Versi sumber sudah diganti; salinan tetap memakai versi ini. <a href="/biaya/dokumen/'+str(meta['terbaru'])+'">Buka versi terbaru</a>.</p>'
         if meta and posted and meta['nomor_fisik']!=number:
             source+='<details><summary>Identitas fisik sumber</summary><p>'+escape(meta['nomor_fisik'])+'</p></details>'
-    return (STYLES+'<section class="biaya-copy-notice" aria-label="Formulir salinan biaya">'
-            '<h2>Salinan biaya · belum disimpan</h2>'+source+
-            '<p>Isian awal memakai tanggal hari ini; nomor baru otomatis bila dikosongkan. Pilih rekening atau jatuh tempo serta isi referensi bukti '
-            'untuk transaksi baru. Periksa nominal dan pajak sebelum menyimpan.</p>'
-            '<p>Pembayaran, status pelunasan, dan jurnal asal tidak disalin. Perubahan pada sumber tidak memperbarui isian salinan ini.</p></section>')
+    return (STYLES+'<section class="biaya-copy-notice" aria-label="Formulir salinan biaya"><h2>Salinan biaya · belum disimpan</h2>'+source+'<p>Periksa isian dan pilih rekening atau jatuh tempo untuk transaksi baru.</p><details><summary>Yang disalin</summary><p>Isian memakai tanggal hari ini dan nomor baru otomatis bila dikosongkan. Pembayaran, status pelunasan, dan jurnal asal tidak disalin. Perubahan sumber tidak mengubah salinan ini.</p></details></section>')
+
 
 
 STYLES = '''<style>

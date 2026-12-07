@@ -37,6 +37,48 @@ class Routes(unittest.TestCase):
         html=h.toolbar('Perusahaan','a@example.invalid','',[('Jual',(('Faktur Jasa','/penjualan/baru'),('Faktur Barang','/penjualan/barang/baru')))])
         self.assertIn('/penjualan/barang/baru',html);self.assertIn('Faktur Jasa',html)
 
+class RecurringExpenseNavigation(unittest.TestCase):
+    def setUp(self):self.ident='10000000-0000-0000-0000-000000000001';self.base='/biaya/berulang'
+    def test_collection_has_biaya_parent_and_own_current_label(self):
+        self.assertEqual(h.route(self.base),('/biaya',[('/biaya','Biaya'),('','Biaya Berulang')]))
+    def test_detail_and_new_document_back_to_collection(self):
+        base=[('/biaya','Biaya'),(self.base,'Biaya Berulang')]
+        self.assertEqual(h.route(self.base+'/'+self.ident),('/biaya',base+[('','Detail')]))
+        self.assertEqual(h.route(self.base+'/'+self.ident,'Tambah Biaya Berulang'),('/biaya',base+[('','Tambah')]))
+        self.assertEqual(h.route(self.base+'/baru'),('/biaya',base+[('','Tambah')]))
+    def test_generic_save_error_title_is_form_without_assuming_a_saved_document(self):
+        root,crumbs=h.route(self.base+'/'+self.ident,'Biaya Berulang')
+        self.assertEqual(root,'/biaya');self.assertEqual(crumbs[-1],('','Formulir'))
+        self.assertEqual([url for url,label in crumbs if url],['/biaya',self.base])
+        self.assertEqual(h.route(self.base+'/'+self.ident,'Detail Biaya Berulang')[1][-1],('','Detail'))
+    def test_edit_and_explicit_status_actions_return_to_exact_detail(self):
+        for suffix,current in(('/ubah','Ubah'),('/tindakan/jeda','Jeda jadwal'),('/tindakan/aktifkan','Lanjutkan jadwal'),('/tindakan/hapus','Hapus jadwal'),('/pratinjau','Periksa jadwal')):
+            root,crumbs=h.route(self.base+'/'+self.ident+suffix)
+            self.assertEqual(root,'/biaya');self.assertEqual(crumbs[-2:],[(self.base+'/'+self.ident,'Detail'),('',current)])
+            self.assertFalse(any(self.ident in label for path,label in crumbs))
+    def test_invalid_identity_or_action_never_generates_document_or_mutating_link(self):
+        for path in(self.base+'/not-uuid/ubah',self.base+'/'+self.ident+'/tindakan/reset',self.base+'/'+self.ident+'/simpan',self.base+'/%2e%2e/ubah'):
+            root,crumbs=h.route(path)
+            self.assertEqual(root,'/biaya');self.assertEqual(crumbs[-1],('','Halaman tidak dikenal'))
+            self.assertEqual([url for url,label in crumbs if url],['/biaya',self.base])
+    def test_breadcrumb_back_parent_is_collection_or_exact_detail(self):
+        for suffix,expected in(('',self.base),('/ubah',self.base+'/'+self.ident),('/tindakan/jeda',self.base+'/'+self.ident)):
+            token=h._request.set((self.base+'/'+self.ident+suffix,'GET',''))
+            try:
+                html=h.breadcrumb('Biaya Berulang')
+                self.assertIn('data-nav-back href="'+expected+'"',html)
+                self.assertIn('aria-current="page"',html)
+            finally:h._request.reset(token)
+    def test_existing_expense_and_other_module_routes_are_unchanged(self):
+        for path,expected in(
+            ('/biaya',('/biaya',[('','Biaya')])),
+            ('/biaya/dokumen/'+self.ident+'/ubah',('/biaya',[('/biaya','Biaya'),('/biaya/dokumen/'+self.ident,'Detail'),('','Ubah')])),
+            ('/biaya-dibayar-di-muka',('/biaya-dibayar-di-muka',[('','Biaya Dibayar di Muka')])),
+            ('/jurnal-umum/berulang',('/jurnal-umum/berulang',[('','Transaksi Berulang')])),
+            ('/penjualan/barang/'+self.ident+'/ubah',('/penjualan/barang',[('/penjualan/barang','Faktur Barang'),('/penjualan/barang/'+self.ident,'Detail'),('','Ubah')]))):
+            self.assertEqual(h.route(path),expected)
+
+
 class RequestIsolation(unittest.IsolatedAsyncioTestCase):
     async def test_post_endpoint_referer_never_becomes_get_parent_on_second_invalid(self):
         ident=str(uuid4()); observed=[]

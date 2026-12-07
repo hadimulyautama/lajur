@@ -1105,3 +1105,25 @@ Cakupan penuh, Safari/perangkat fisik, skala besar, hosted tulis, PPN DP, alokas
 Baseline Beta#67 `7bc960d`/0046. Kandidat cabang `fitur/penjualan-utuh-des6`, exact commit promosi dicatat sesudah penyegelan. Full CI **NOT RUN**; workflow428957709 masih disabled_manually pada readback terbaru. Main branch protected=false/requiredcontexts kosong pada endpoint branch; endpoint protection/rulesets403 karena paket privat, tidak diubah. Tidak ada skip/bypass/upgrade plan. Selector unit terarah ditambah untuk API/schema47–56 tanpa fallback fullsuite;54berkas unit dan71AST lulus lokal dengan delta guard terlingkup, histori merah dipertahankan.
 
 Native/compiler/rollback/refund/DP/PPN/konkurensi, empat browser operator1366/390 A/B, pemulihan137tabel/4sequence/OID serta operator/golden dibedakan dalam [PENJUALAN56-QA.md](PENJUALAN56-QA.md). Manifest produk fixture d114137e… plus satu delta guard no-query tervalidasi TLS native26; SQLrenderer fe3e5a88… dan golden f5a3b74b… direview independen. Koreksi nominal tambahan A/B lulus di clone25; check GitHub exact, target/backup/migrasi/aktivasi Beta dan smoke masih gerbang pada catatan ini. Fullsuite, Safari/fisik, skala besar dan penulisan hosted tidak dianggap tercakup. Tidak ada rilis parsial atau transaksi Beta yang dimutasi.
+
+## Biaya69 — kandidat 7 Desember 2026
+
+Baseline aplikasi #68 `c7a2e97b0558cb5929f29ac9bee7f1df8d5c81a8` sudah aktif di Beta schema0056/web6b927b34; pembacaDB9a123f9/64fe61d1. Full CI tetap **NOT RUN**, tanpa perintah khusus; targeted GitHub #68 yang telah lulus tidak diklaim sebagai hasil69.
+
+Kandidat lokal `fitur/biaya-ux-des7` belum dipush/dideploy. Native58 SQL `f278695defeda4bc1709715d104321b901d3baad37381e7090dd340f0ca927fc` lulus compile, forced rollback dan commit di clone sintetis:137→142tabel,54→55marker, histori dan4sequence utuh. Katalog6491ca10… dan Sistemcca06873… diterima review metadata independen. Ini belum membuktikan operator rilis atau seluruh alur runtime.
+
+Biaya57 desktop1366 lulus koreksi utang lunas dengan reclass dan penambahan nominal tanpa memindah pembayaran; review akuntansi raw receipt PASS. Jadwal58C humanCRUD/Jeda/Lanjut lulus; satu tick Sistem telah commit, verifikasi lanjutan masih berlangsung. Dua kegagalan pratinjau sebelum Save serta kesalahan tipe/loop harness dicatat, bukan dilabeli hijau secara retroaktif. Detail dan batas tersisa di [matriks](qa/biaya69/MATRIKS.md).
+
+Selector CI kini mengenali modul69/57/58 dan memilih30berkas unit relevan;16tes selector/policy PASS. Tidak mengubah workflow atau menjalankan suite penuh. Native PostgreSQL, browser, konkurensi dan migrasi/pemulihan tetap bukti terpisah. ExactSHA promosi/check GitHub, golden operator, backup/restore, aktivasi serta smoke hosted masih harus dicatat sebelum menutup rilis.
+
+### Delta guard HTTP E — checkpoint lokal
+
+Kandidat lokal `46505b5123f88b0888268b2b78fda3c2860f9b6b`, app/SQL manifestE `0675134657f164b299c45c0833b2d8c9fff8d4a0577b5668ac9ff75cea82262e`. P1 parent-key lintas jadwal/Biaya ditutup di entry point HTTP dengan lock parent/Save/Post dan validator canonical; SQL57/58, ACL dan golden operator tidak berubah. Review statis PostgreSQL dan visual deltaD diterima secara terbatas. Tujuh berkas unit delta (guard17, web14, reader16, source16, selector16, compose5, presentasi4) PASS; tidak mengulang seluruh seleksi yang tidak terdampak. Selector exact memilih55berkas unit dan45syntax, **bukan suite penuh**.
+
+RuntimeE awal: lintas alur dua arah409 no-write, Simpan baru303, replay303 no-write dan tamper409 no-write. Receipt `nonce-http58e-a390-e29dd81f5c3a`; kasus berikut terhenti pada locator scaffold sebelum POST legacy, bukan kegagalan jurnal. Sisa native race/retry lama, paging nyata dan campuranPPN masih gerbang. Operator sintetis backup/restore4sequence dan migrasi137→142 telah PASS pada clone network-none terpisah; ini bukan migrasi Beta. Remote targeted exact, push/deploy, backup/aktivasi hosted tetap belum dilakukan; full CI **NOT RUN**.
+
+### Penutupan QA G — siap promosi, belum tayang
+
+ManifestG c667495d3827b873704a68b4fe768b811e95ee610ce080a50d80d8e3ec287a8d; seluruh finansial/auth/RPC/SQL identikE. Tambahan hanya dua scaffoldF dan cabang headerG yang terbatas BiayaBerulang;15tesheaderPASS. Statusbasis, race, campuran161k sampai Hapus, serta paging SQLN+1/mobileappend/role/tenant/navigasi27checks dan previewreadonlyclosure30HTTP telah selesai. Review PostgreSQL/akuntansi/UI/QA independen terarah diterima. OperatorDRAFT lokal juga direview sesuai PRE69B/golden56; tetap tidak executable sebelum actualdeployment+readerdrain/seal.
+
+Selector sekarang56berkas unit/47syntax, bukan suite penuh. Workflow legacy428957709 disabled_manually dibaca ulang; baselinec7a2e97 remote belum berubah,protectedfalse/requiredcontexts kosong,tidak diubah. Tidak ada fullCI/perintah per-run, skip atau bypass. Kandidat belum push/deploy saat catatan ini dibuat; exacthead/checks dan receiptBeta akan dicatat pada cabang catatan rilis sesudah verifikasi agar sumber aplikasi tetap dipin.

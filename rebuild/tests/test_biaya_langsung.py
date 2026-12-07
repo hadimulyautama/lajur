@@ -50,6 +50,7 @@ class DirectTests(unittest.TestCase):
         with patch.object(screen,'_identity',return_value=(session,0,uuid4(),session[1])), \
              patch.object(web,'_principal',side_effect=[nullcontext('snapshot'),HTTPException(403,'revoked')]), \
              patch.object(screen.dokumen_biaya_preview,'hitung',return_value=('result','labels')), \
+             patch.object(screen,'_preview_period'), \
              patch.object(screen.dokumen_biaya_preview,'inline',return_value='PRIVATE COMPUTED HTML'):
             with self.assertRaises(HTTPException) as error:
                 screen._preview_unsaved(SimpleNamespace(),{},dict(aksi='periksa'))
@@ -73,6 +74,7 @@ class DirectTests(unittest.TestCase):
              patch.object(web,'_principal',side_effect=lambda *a,**kw:nullcontext('snapshot')), \
              patch.object(screen,'_ref',return_value=(session[0],uuid4(),'csrf')), \
              patch.object(screen.dokumen_biaya_preview,'hitung',return_value=('result','labels')), \
+             patch.object(screen,'_preview_period'), \
              patch.object(screen.dokumen_biaya_preview,'inline',return_value='PRIVATE COMPUTED HTML'):
             with self.assertRaises(HTTPException) as error:
                 screen._preview_unsaved(SimpleNamespace(),{},dict(aksi='periksa'))

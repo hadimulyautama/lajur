@@ -4,6 +4,7 @@ The release operator supplies a sealed company/password manifest over a private
 channel. This helper does not discover targets, generate passwords, connect to a
 host, modify human credentials, enable schedulers, or post financial events.
 """
+import os
 from uuid import UUID,uuid5
 from psycopg import sql
 NAMESPACE=UUID('578c97d2-f1d8-461b-9f49-adabacb8e2c9')
@@ -12,12 +13,23 @@ def identity(company):
     company=UUID(str(company))
     return uuid5(NAMESPACE,'lajur/system/'+str(company)),'lajur_sistem_'+company.hex
 
-def provision(connection,company,password,*,enable=False):
+def provision(connection,company,password,*,enable=False,fixture_database=None):
     company=UUID(str(company));actor,role=identity(company)
     if type(password)is not str or len(password)<32 or any(ord(v)<33 or ord(v)>126 for v in password):
         raise ValueError('Credential Sistem tidak sah.')
     if type(enable)is not bool:raise ValueError('Status Sistem tidak sah.')
-    if connection.execute("SELECT session_user,current_database(),inet_server_addr()IS NULL,r.rolsuper FROM pg_roles r WHERE rolname=session_user").fetchone()!=('postgres','postgres',True,True):
+    database_name='postgres'
+    if fixture_database is not None:
+        # Root must attest the exact owned Docker clone ID and approved labels
+        # before calling this fixture-only branch. No authentication is faked.
+        if type(fixture_database)is not str or fixture_database!='sales56_fixture':
+            raise ValueError('Database fixture tidak disetujui.')
+        if any(name.startswith('RAILWAY_')for name in os.environ):
+            raise ValueError('Provisioning fixture tidak tersedia di environment Railway.')
+        database_name=fixture_database
+        if connection.execute("SELECT session_user,current_user,current_database(),inet_server_addr()IS NULL,r.rolsuper FROM pg_roles r WHERE rolname=session_user").fetchone()!=('postgres','postgres',database_name,True,True):
+            raise ValueError('Provisioning fixture hanya melalui socket postgres yang sah.')
+    elif connection.execute("SELECT session_user,current_database(),inet_server_addr()IS NULL,r.rolsuper FROM pg_roles r WHERE rolname=session_user").fetchone()!=('postgres','postgres',True,True):
         raise ValueError('Provisioning hanya melalui socket administrasi yang sah.')
     with connection.transaction():
         connection.execute('SELECT pg_advisory_xact_lock(%s)',(714602983771,))
@@ -39,7 +51,7 @@ def provision(connection,company,password,*,enable=False):
         verifier=connection.pgconn.encrypt_password(password.encode(),role.encode(),b'scram-sha-256').decode()
         connection.execute(sql.SQL('CREATE ROLE {} LOGIN INHERIT NOSUPERUSER NOCREATEDB NOCREATEROLE NOREPLICATION NOBYPASSRLS CONNECTION LIMIT 4 PASSWORD {}').format(sql.Identifier(role),sql.Literal(verifier)))
         connection.execute(sql.SQL('GRANT lajur_automation_executor TO {} WITH ADMIN FALSE, INHERIT TRUE, SET FALSE').format(sql.Identifier(role)))
-        connection.execute(sql.SQL('GRANT CONNECT ON DATABASE postgres TO {}').format(sql.Identifier(role)))
+        connection.execute(sql.SQL('GRANT CONNECT ON DATABASE {} TO {}').format(sql.Identifier(database_name),sql.Identifier(role)))
         connection.execute('SET LOCAL ROLE lajur_pilot_owner')
         connection.execute("INSERT INTO lajur.pengguna(id,email,sandi_hash,aktif,jenis_subjek)VALUES(%s,%s,'!system-no-human-login',false,'sistem')",(actor,'sistem+'+company.hex+'@lajur.invalid'))
         connection.execute('INSERT INTO lajur.eksekutor_perusahaan41(perusahaan_id,pengguna_id,role_name,role_oid,aktif)SELECT %s,%s,rolname,oid,%s FROM pg_roles WHERE rolname=%s',(company,actor,enable,role))
