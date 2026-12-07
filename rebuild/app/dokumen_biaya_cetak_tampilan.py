@@ -165,6 +165,7 @@ def _item(item,historical):
              ('Rekening pembayaran' if mode=='langsung' else 'Akun utang',item['akun_lawan'])]
     if mode!='langsung':details.append(('Jatuh tempo',tanggal_tampil(item.get('jatuh_tempo'))))
     details.append(('Tag',', '.join(item.get('tag') or ()) or '—'))
+    if item.get('akun_pajak'):details.append(('Akun PPN tersimpan',item['akun_pajak']))
     return ('<tr class="ep-item-main"><td class="ep-no" data-label="Item">'+str(no)+'</td><td class="ep-info">'
             +'<div class="ep-recipient">'+_text(item['nama_penerima'])+'</div><p class="ep-description">'+_text(item['uraian'])+'</p></td>'
             +'<td class="ep-money" data-label="Dasar">'+_money(item['dasar'])+'</td><td class="ep-money" data-label="PPN">'+_money(item['ppn'])+'</td>'

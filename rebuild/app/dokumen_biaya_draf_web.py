@@ -240,6 +240,31 @@ def _copy_notice(conn,ident,row):
     return duplikat.notice(row,ident,meta=koreksi_dokumen.info(conn,ident) if row and row[5] is not None else None)
 
 
+@router.get(URL + '/{ident}/cetak')
+def cetak(request: Request, ident: UUID):
+    from datetime import datetime, timezone
+    from . import dokumen_biaya_cetak as print_data
+    from . import dokumen_biaya_cetak_tampilan as print_ui
+    session=_ref(request)
+    def load():
+        with web._principal(session,read_snapshot=True) as conn:
+            row=_draft(conn,ident)
+            if row is None:
+                return print_ui.unavailable(ident,'Biaya tidak tersedia di perusahaan aktif.')
+            if row[5] is None:
+                return print_ui.unavailable(ident,'Biaya ini belum dibukukan. Cetak bukti tersedia setelah Simpan Biaya.')
+            doc=print_data.document(conn,ident,row,_detail_items(conn,ident),_riwayat_bayar(conn,ident,complete=True))
+        # This is the current authorized company name, not an invented historical snapshot.
+        with web.db.identitas() as conn:
+            company=conn.execute("""SELECT c.nama FROM lajur.perusahaan c
+              JOIN lajur.keanggotaan m ON m.perusahaan_id=c.id
+              JOIN lajur.pengguna u ON u.id=m.pengguna_id
+              WHERE c.id=%s AND m.pengguna_id=%s AND c.aktif AND m.aktif AND u.aktif AND m.peran='admin'""",(session[1],session[0])).fetchone()
+        if company is None:raise ValueError('Akses perusahaan berubah.')
+        return print_ui.render(doc,company[0],datetime.now(timezone.utc))
+    return web._stream_page('Cetak Biaya',session,request,load,print_ui.scaffold(ident),fixed=print_ui.STYLES)
+
+
 @router.get(URL + '/{ident}/duplikat')
 def duplikat_form(request: Request, ident: UUID):
     session = _ref(request)
@@ -437,15 +462,19 @@ def _detail_items(conn, ident):
         FROM lajur.item_dokumen_biaya i WHERE i.dokumen_id=%s ORDER BY i.urutan''',(ident,)).fetchall()
 
 
-def _riwayat_bayar(conn, ident):
+def _riwayat_bayar(conn, ident, *, complete=False):
+    # A document print is a complete snapshot, independent of screen history paging.
+    def history_query(sql):
+        return sql.removesuffix(' LIMIT 101') if complete else history_sql(sql,'bayar_page')
+    params=(ident,) if complete else (ident,list_offset(list_page('bayar_page')))
     if partial.installed(conn):
-        return partial.execute(conn,history_sql("""SELECT p.jurnal_id,i.urutan,p.tanggal,p.akun_kas,p.jumlah,
+        return partial.execute(conn,history_query("""SELECT p.jurnal_id,i.urutan,p.tanggal,p.akun_kas,p.jumlah,
             k.jurnal_id,k.tanggal,k.alasan,p.diminta_dokumen_id,c.dokumen_id
             FROM lajur.item_dokumen_biaya i JOIN lajur.pembayaran_item_biaya p
               ON (p.perusahaan_id,p.dokumen_id,p.urutan)=(i.perusahaan_id,i.jangkar_dokumen_id,i.jangkar_urutan)
             LEFT JOIN lajur.koreksi_pembayaran_item k ON (k.perusahaan_id,k.pembayaran_id)=(p.perusahaan_id,p.jurnal_id)
             LEFT JOIN lajur.konteks_pembayaran_biaya c ON (c.perusahaan_id,c.jurnal_id)=(k.perusahaan_id,k.jurnal_id)
-            WHERE i.dokumen_id=%s ORDER BY p.tanggal DESC,p.jurnal_id LIMIT 101""",'bayar_page'),(ident,list_offset(list_page('bayar_page')))).fetchall()
+            WHERE i.dokumen_id=%s ORDER BY p.tanggal DESC,p.jurnal_id LIMIT 101"""),params).fetchall()
     if koreksi_item_gate.installed(conn):
         sql = '''SELECT p.jurnal_id,p.urutan,p.tanggal,p.akun_kas,p.jumlah,
                         k.jurnal_id,k.tanggal,k.alasan
@@ -456,7 +485,7 @@ def _riwayat_bayar(conn, ident):
         sql = '''SELECT p.jurnal_id,p.urutan,p.tanggal,p.akun_kas,p.jumlah,NULL,NULL,NULL
                  FROM lajur.pembayaran_item_biaya p WHERE p.dokumen_id=%s
                  ORDER BY p.tanggal DESC,p.jurnal_id LIMIT 101'''
-    return conn.execute(history_sql(sql,'bayar_page'),(ident,list_offset(list_page('bayar_page')))).fetchall()
+    return conn.execute(history_query(sql),params).fetchall()
 
 
 def _version_data(conn,ident):
@@ -550,7 +579,7 @@ def _posted(row, ident, items, history, *, version=None, versions=(),numbers=Non
         if version['boleh_ubah']:actions+='<a class="biaya-secondary" href="'+URL+'/'+str(ident)+'/ubah">'+ui69.icon('edit')+'Ubah</a>'
         else:blocked='<p class="muted">Ubah: '+escape(version['alasan_blokir'])+'</p>'
     actions+='<a class="biaya-secondary" href="'+URL+'/'+str(ident)+'/duplikat">'+ui69.icon('copy')+'Duplikat</a>'
-    actions+='<button class="biaya-secondary" type="button" onclick="window.print()">Cetak</button>'
+    actions+='<a class="biaya-secondary" href="'+URL+'/'+str(ident)+'/cetak">Cetak</a>'
     if not superseded and removal.enabled():actions+='<a class="biaya-danger" href="'+URL+'/'+str(ident)+'/hapus">'+ui69.icon('trash')+'Hapus</a>'
     notice=_removed_markup(ident,version['dihapus'])if deleted else ('<p role="status">Ini versi sebelumnya. <a href="'+URL+'/'+str(version['terbaru'])+'">Buka versi terbaru</a>.</p>'if superseded else '')
     header='<div class="biaya-page-header"><div><h2>'+escape(number)+'</h2>'+ui69.badge(state,'danger'if deleted else 'neutral'if superseded else 'success'if remaining==0 else 'warning')+'</div><div class="biaya-toolbar" aria-label="Aksi biaya">'+actions+'</div></div>'
