@@ -11,7 +11,7 @@ def render(data=None,history=(),*,prototype=True,history_page=1):
     data=data or dict(akun='',nama='Rekening',aktif=True,revisi=0,side='bank',status='semua',page=1,size=list_size(),more=False,rows=None)
     path='/kas-bank/'+e(data['akun'])+'/rekonsiliasi'
     header=('<p role="note">Pratinjau kandidat lokal · belum tersedia di Beta. Tombol perubahan belum dihubungkan ke aplikasi.</p>'if prototype else'')
-    header+='<p>Rekening '+e(data['akun'])+' · '+e(data['nama'])+(''if data['aktif']else' · Nonaktif')+'</p><p>Bukti rekening koran bank dan jurnal buku ditampilkan terpisah. Memasukkan atau mencocokkan bukti tidak membukukan jurnal.</p>'
+    header+='<p>Rekening '+e(data['akun'])+' · '+e(data['nama'])+(' · Nonaktif'if data['rows']is not None and not data['aktif']else'')+'</p><p>Bukti rekening koran bank dan jurnal buku ditampilkan terpisah. Memasukkan atau mencocokkan bukti tidak membukukan jurnal.</p>'
     header+='<nav aria-label="Bukti rekonsiliasi">'+''.join('<a'+(' aria-current="page"'if side==data['side']else'')+' href="'+path+'?'+urlencode(dict(sisi=side))+'">'+label+'</a> 'for side,label in(('bank','Bukti bank'),('jurnal','Mutasi buku')))+'</nav>'
     opts=''.join('<option value="'+k+'"'+(' selected'if k==data['status']else'')+'>'+v+'</option>'for k,v in domain.STATUSES.items())
     header+='<form method="get"><input type="hidden" name="sisi" value="'+e(data['side'])+'"><label>Status rekonsiliasi<select name="status">'+opts+'</select></label><label>Baris per halaman<select name="per_page">'+''.join('<option'+(' selected'if n==data['size']else'')+'>'+str(n)+'</option>'for n in(10,20,50,100))+'</select></label><button'+(' disabled'if prototype else'')+'>Tampilkan</button></form>'

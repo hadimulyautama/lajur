@@ -102,7 +102,7 @@ def validation_error(account,s,request,fields,message):
     base=path(account);action=request.url.path
     intro='<p>Perbaiki isian berikut. Isian dan kunci permintaan dipertahankan.</p>'
     if action==base+'/manual':body=manual_editor(s,csrf,key,revision,fields,action)
-    elif '/bukti/'in action:body=proof_editor(s,csrf,key,revision,fields)
+    elif '/bukti/'in action:body=proof_editor(s,csrf,key,revision,fields,can_correct=context['aktif'])
     elif action==base+'/periksa':
         with principal(s,read_snapshot=True)as c:
             context=reader.read(c,account);banks=reader.read(c,account,size=20)['rows'];journals=reader.read(c,account,side='jurnal',size=20)['rows']

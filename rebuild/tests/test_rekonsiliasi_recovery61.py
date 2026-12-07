@@ -35,6 +35,13 @@ class Recovery(unittest.TestCase):
    self.assertEqual(failed.status_code,422);self.assertIn('name="revision" value="4"',failed.body);self.assertIn(str(f['key']),failed.body)
    conflict=r.error('1130',s,request,f,failure=psycopg.errors.lookup('P0003')('Kunci permintaan telah digunakan dengan isi/pengguna berbeda'))
    self.assertEqual(conflict.status_code,409);self.assertNotIn('method="post"',conflict.body);self.assertIn('Periksa hasil',conflict.body)
+ def test_delete_recovery_on_inactive_account_does_not_offer_correction(self):
+  s,f,request=self.context();request.url.path='/kas-bank/1130/rekonsiliasi/bukti/'+str(uuid4());f.update(bukti_aksi='batal',alasan='',konfirmasi='bukti')
+  with patch.object(r,'response_context'),patch.object(r,'principal',return_value=nullcontext(None)),patch.object(r.reader,'read',return_value={'revisi':3,'aktif':False}),patch.object(r.web,'_page',side_effect=lambda title,content,s:SimpleNamespace(body=content,status_code=200)):
+   result=r.error('1130',s,request,f,failure=ValueError('Isi alasan penghapusan.'))
+  self.assertEqual(result.status_code,422)
+  self.assertNotIn('<option value="koreksi"',result.body)
+  self.assertIn('Hapus bukti',result.body)
  def test_client_syntax_validation_happens_before_writer(self):
   for values in(('2026-02-30','masuk','1','ref',''),('2026-12-07','unknown','1','ref',''),('2026-12-07','masuk','1',' ','') ,('2026-12-07','masuk','1.000','ref','')):
    with self.assertRaises(ValueError):r.statement_payload('1130',*values)
@@ -51,6 +58,7 @@ class Recovery(unittest.TestCase):
   html=view.render(data,prototype=False)
   self.assertNotIn('belum tersedia di Beta',html)
   self.assertIn('Memuat bukti',html)
+  self.assertNotIn(' · Nonaktif',html)
   self.assertIn('aria-current="page" href="/kas-bank/1130/rekonsiliasi?sisi=jurnal"',html)
   self.assertIn('status|sisi|akun',header_navigasi.SCRIPT)
 
