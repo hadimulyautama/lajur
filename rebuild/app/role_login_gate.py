@@ -29,6 +29,11 @@ def catalog_row(connection, query, params=()):
     if successor.installed(connection):
         try:expected=successor.system_catalogue(connection)
         except ValueError:return row
+    else:
+        from . import pembelian_ppn60_startup as reader60
+        if reader60.installed(connection):
+            if not reader60.ready(connection):return row
+            expected=reader60.SYSTEM_AFTER
     if connection.execute(contract.CATALOG).fetchone() != (expected,):
         return row
     if connection.execute(REGISTRY).fetchone() != (contract.MIGRATION_SHA,):

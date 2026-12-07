@@ -3,11 +3,12 @@ from html import escape
 from urllib.parse import urlencode
 from . import daftar_transaksi_mobile as mobile,rekonsiliasi_bank as domain
 from .kas_bank import rupiah
+from .list_paging import controls,size as list_size
 from .tampilan_tanggal import tanggal_tampil,waktu_tampil
 
 def render(data=None,history=(),*,prototype=True,history_page=1):
     e=lambda v:escape(str(v),quote=True)
-    data=data or dict(akun='',nama='Rekening',aktif=True,revisi=0,side='bank',status='semua',page=1,size=20,more=False,rows=None)
+    data=data or dict(akun='',nama='Rekening',aktif=True,revisi=0,side='bank',status='semua',page=1,size=list_size(),more=False,rows=None)
     path='/kas-bank/'+e(data['akun'])+'/rekonsiliasi'
     header=('<p role="note">Pratinjau kandidat lokal · belum tersedia di Beta. Tombol perubahan belum dihubungkan ke aplikasi.</p>'if prototype else'')
     header+='<p>Rekening '+e(data['akun'])+' · '+e(data['nama'])+(''if data['aktif']else' · Nonaktif')+'</p><p>Bukti rekening koran bank dan jurnal buku ditampilkan terpisah. Memasukkan atau mencocokkan bukti tidak membukukan jurnal.</p>'
@@ -38,9 +39,7 @@ def render(data=None,history=(),*,prototype=True,history_page=1):
     table='<section class="panel"><h2>'+('Bukti rekening koran bank'if data['side']=='bank'else'Mutasi buku')+'</h2><div class="table-wrap"><table data-record-list data-list-primary><thead><tr>'+''.join('<th>'+x+'</th>'for x in('Tanggal','Bukti / jurnal','Referensi','Nilai','Dialokasikan','Sisa','Rekonsiliasi'))+'</tr></thead><tbody>'+body+'</tbody></table></div></section>'
     pager='<div class="list-paging"><label>Baris per halaman<select name="per_page"'+(' disabled'if prototype else'')+'>'+''.join('<option'+(' selected'if n==data['size']else'')+'>'+str(n)+'</option>'for n in(10,20,50,100))+'</select></label><span>Halaman '+str(data['page'])+'</span><span aria-disabled="true">Sebelumnya</span><span aria-disabled="true">Berikutnya</span></div>'
     if not prototype:
-        def link(page,label,enabled):
-            return '<a href="'+path+'?'+urlencode(dict(sisi=data['side'],status=data['status'],per_page=data['size'],page=page,history_page=history_page))+'">'+label+'</a>'if enabled else'<span aria-disabled="true">'+label+'</span>'
-        pager='<nav aria-label="Halaman bukti">'+link(data['page']-1,'Sebelumnya',data['page']>1)+' <span>Halaman '+str(data['page'])+'</span> '+link(data['page']+1,'Berikutnya',data['more'])+'</nav>'
+        pager=controls(path,data['page'],data['more'],dict(sisi=data['side'],status=data['status'],history_page=history_page),count=len(data['rows']or()),label='Bukti per halaman',loading=data['rows']is None)
     journal_note='<p>Jurnal lama tanpa bukti pasangan tetap Belum diverifikasi. Pencocokan sebagian memperlihatkan sisa; pembatalan menyimpan jejak sebelumnya.</p>'
     steps='<section class="panel"><h2>Tambahkan bukti bank manual</h2><p>Pilih akun, tanggal, arah masuk/keluar dan nominal IDR; isi referensi sumber lalu konfirmasi bahwa sumbernya rekening koran bank. Kas fisik menggunakan pemeriksaan tersendiri.</p><button disabled>Tambah bukti bank</button></section><section class="panel"><h2>Pilih pasangan</h2><p>Pilih baris bank dan baris jurnal yang sesuai. Periksa nominal yang dialokasikan dan sisa kedua sisi sebelum konfirmasi. Saran tidak menandai cocok otomatis.</p><button disabled>Periksa pencocokan</button></section>'
     if not prototype:steps=''

@@ -22,6 +22,14 @@ if n!=1:raise RuntimeError('Frozen60 relation catalogue differs')
 CATALOG,n=re.subn(r"p.proname IN\([^)]*\)","p.proname IN("+','.join("'"+x+"'"for x in FUNCTIONS)+")",CATALOG,count=1)
 if n!=1:raise RuntimeError('Frozen60 function catalogue differs')
 REGISTRY='SELECT lajur.registri_rekonsiliasi_bank61()'
+GUARD="""SELECT coalesce(count(*)=1 AND bool_and(
+ t.tgfoid=to_regprocedure('lajur.kas_bank_jaga_induk7()')AND t.tgname='kas_bank_jaga_induk7'
+ AND t.tgtype=23 AND t.tgenabled='O'AND NOT t.tgisinternal AND NOT t.tgdeferrable AND NOT t.tginitdeferred
+ AND t.tgattr::text=''AND t.tgargs=''::bytea AND t.tgqual IS NULL AND t.tgconstraint=0
+ AND t.tgconstrrelid=0 AND t.tgconstrindid=0 AND t.tgparentid=0 AND t.tgoldtable IS NULL AND t.tgnewtable IS NULL),false)
+ FROM pg_trigger t WHERE t.tgrelid=to_regclass('lajur.rekening')
+ AND(t.tgname='kas_bank_jaga_induk7'OR t.tgfoid=to_regprocedure('lajur.kas_bank_jaga_induk7()'))"""
+
 # Any partial footprint must be rejected even when the write flag is off.
 FOOTPRINT="SELECT EXISTS(SELECT FROM pg_class c JOIN pg_namespace n ON n.oid=c.relnamespace WHERE n.nspname='lajur'AND c.relname LIKE 'kas_bank_%')OR EXISTS(SELECT FROM pg_proc p JOIN pg_namespace n ON n.oid=p.pronamespace WHERE n.nspname='lajur'AND(p.proname LIKE '%kas_bank%'OR p.proname='registri_rekonsiliasi_bank61'))OR EXISTS(SELECT FROM pg_trigger t JOIN pg_class c ON c.oid=t.tgrelid JOIN pg_namespace n ON n.oid=c.relnamespace WHERE n.nspname='lajur'AND t.tgname='kas_bank_jaga_induk7')"
 STARTUP_FOOTPRINT=FOOTPRINT+" OR EXISTS(SELECT FROM lajur.migrasi_modul WHERE versi='0061_rekonsiliasi_bank_manual')"
@@ -43,6 +51,7 @@ def installed(conn):return conn.execute(FOOTPRINT).fetchone()==(True,)
 def catalogue_checks():
     for q,p,e in prior.catalogue_checks():yield q,p,PRIOR_AFTER.get(hashlib.sha256(q.encode()).hexdigest(),e)
     yield CATALOG,None,EXPECTED
+    yield GUARD,None,True
     # The RPC verifies the exact complete predecessor registry, not only own row.
     yield REGISTRY,None,MIGRATION_SHA
 

@@ -6,7 +6,7 @@ import unittest
 from unittest.mock import Mock,patch
 from uuid import uuid4
 from fastapi import HTTPException
-from app import rekonsiliasi_bank_web as router,kas_bank_web as cash,header_navigasi as nav
+from app import rekonsiliasi_bank_web as router,kas_bank_web as cash,header_navigasi as nav,rekonsiliasi_bank_tampilan as view,list_paging as paging
 
 class Wiring61(unittest.TestCase):
     def test_write_flag_is_not_injected_from_qa_app_state(self):
@@ -40,6 +40,16 @@ class Wiring61(unittest.TestCase):
         self.assertIn('Perlu tinjau sumber</a>',html)
         self.assertNotIn('Rekonsiliasi belum diverifikasi:',html)
         self.assertNotIn('method="post"',html)
+    def test_evidence_pager_uses_shared_append_contract_and_preserves_filters(self):
+        base='/kas-bank/1130/rekonsiliasi'
+        token=paging._current.set(paging.Preferences(10,base,(('sisi','jurnal'),('status','sebagian'),('per_page','10'))))
+        try:
+            html=view.render(dict(akun='1130',nama='Bank',aktif=True,revisi=0,side='jurnal',status='sebagian',page=1,size=10,more=True,rows=[]),prototype=False)
+            self.assertIn('data-list-paging data-list-key="page"',html)
+            self.assertIn('data-list-size="10"',html)
+            self.assertIn('sisi=jurnal&amp;status=sebagian&amp;history_page=1&amp;per_page=10&amp;page=2',html)
+            self.assertIn('class="page-link"',html)
+        finally:paging._current.reset(token)
     def test_breadcrumb_actual_ancestors_and_dates(self):
         ident=uuid4();base='/kas-bank/1130/rekonsiliasi'
         self.assertEqual(nav.route(base)[1],[('/kas-bank','Kas & Bank'),('','Rekonsiliasi Bank')])

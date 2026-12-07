@@ -108,6 +108,8 @@ def config(kind):
 
 
 class DraftBoundaries(unittest.TestCase):
+    @patch.object(operator,'CORE_AFTER61',None)
+    @patch.object(operator,'SCHEMA_POLICY_SHA',None)
     def test_unknown_final_contract_cannot_render_prepare_or_run(self):
         self.assertFalse(operator.pinned())
         self.assertFalse(operator.policy_pinned())
@@ -146,7 +148,7 @@ class DraftBoundaries(unittest.TestCase):
 
 class PolicyAndTransition(unittest.TestCase):
     def test_explicit_unit_policy_is_not_a_feature_count_assumption(self):
-        with patched_policy():
+        with patched_policy(),patch.object(operator,'CORE_AFTER61',None):
             before,after = snapshots();delta = operator.transition(before,after,allow_golden=True)
             self.assertEqual(operator.target_table_count(),144)
             self.assertEqual(operator.transition(before,after,delta),delta)
@@ -350,6 +352,44 @@ class Configuration(unittest.TestCase):
                 with self.assertRaises(RuntimeError):operator.registry_contract(source,target)
             changed=deepcopy(after);changed[0][1]='e'*64
             with self.assertRaises(RuntimeError):operator.registry_contract(before,changed)
+
+
+class FinalStaticContract(unittest.TestCase):
+    def test_reviewed_native_policy_has_only_sql_declared_surface(self):
+        self.assertTrue(operator.pinned())
+        source,successor=bundle.contracts()
+        self.assertEqual(source.VERSION,operator.SOURCE_MODULE[0])
+        self.assertEqual(successor.CORE_AFTER,operator.CORE_AFTER61)
+        raw=(bundle.ROOT/'migrations'/str(operator.MODULE[0]+'.sql')).read_bytes()
+        self.assertEqual(hashlib.sha256(raw).hexdigest(),operator.MODULE[1])
+        policy=operator.schema_policy()
+        self.assertEqual(len(policy['new_tables']),8)
+        self.assertEqual(len(policy['added_definitions']),270)
+        self.assertEqual(len(policy['added_acl']),98)
+        self.assertEqual(policy['replaced_functions'],[])
+        self.assertEqual({name.split('(',1)[0]for name in policy['public_functions']},
+            {'kas_bank_manual7','kas_bank_cocok7','kas_bank_batal7','kas_bank_bukti_ubah7'})
+        functions={row[1].split('(',1)[0]for row in policy['added_definitions']if row[0]=='function'}
+        self.assertEqual(len(functions),11)
+        self.assertTrue(all(not(row[2]=='lajur_automation_executor')for row in policy['added_acl']))
+
+    def test_final_renderer_and_golden_are_exact_and_missing_guard_fails(self):
+        raw=bundle.migration().encode()
+        self.assertEqual(hashlib.sha256(raw).hexdigest(),operator.SQL_RENDER_SHA)
+        # Golden consists only of the source-reviewed additions, no old mutation.
+        golden=dict(definitions=dict(removed=[],added=deepcopy(operator.ADDED_DEFINITIONS)),
+                    acl=dict(removed=[],added=deepcopy(operator.ADDED_ACL)))
+        operator._narrow_delta(golden)
+        # Stored golden also binds the actual canonical engine row order.
+        self.assertEqual(operator.canonical_sha(golden),operator.METADATA_60_SHA)
+        damaged=deepcopy(golden)
+        damaged['definitions']['added']=[r for r in damaged['definitions']['added']
+            if(r[0],r[1])!=('trigger','rekening.kas_bank_jaga_induk7')]
+        with self.assertRaisesRegex(RuntimeError,'Unreviewed new metadata'):operator._narrow_delta(damaged)
+        damaged=deepcopy(golden)
+        damaged['acl']['added'].append(['function','_kas_bank_nomor7(t uuid, d date, k text)',
+            'lajur_pilot_a','lajur_pilot_owner','EXECUTE',False])
+        with self.assertRaisesRegex(RuntimeError,'Unreviewed privilege'):operator._narrow_delta(damaged)
 
 
 if __name__=='__main__':

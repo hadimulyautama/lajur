@@ -10,6 +10,7 @@ from fastapi.responses import RedirectResponse,JSONResponse
 from fastapi.encoders import jsonable_encoder
 from . import web,rekonsiliasi_bank as reader,rekonsiliasi_bank_api as api,rekonsiliasi_bank_tampilan as view,rekonsiliasi_bank_gate as gate
 from .kas_bank import rupiah
+from .list_paging import size as list_size
 from .tampilan_tanggal import tanggal_tampil,waktu_tampil
 
 router=APIRouter()
@@ -75,8 +76,9 @@ def forms(data,banks,journals,s,csrf,history,*,writable=False):
     return '<style>.pair{display:grid;gap:12px;margin:16px 0;min-width:0}.pair label{min-width:0}.pair select{max-width:100%}.recon-actions input[type=checkbox]{display:inline-block;width:20px;min-height:20px;vertical-align:middle}.recon-actions label{display:block;margin:10px 0}</style><div class="recon-actions">'+ (manual+match if data['aktif']and writable else'<p>Mode baca atau rekening nonaktif: bukti dan jejak tetap dapat dibaca; perubahan dimatikan.</p>')+'<section class="panel"><h2>Koreksi alokasi</h2>'+cancel+'</section></div>'
 
 @router.get('/kas-bank/{account}/rekonsiliasi')
-def home(request:Request,account:str,sisi:str='bank',status:str='semua',page:int=1,per_page:int=20,history_page:int=1):
+def home(request:Request,account:str,sisi:str='bank',status:str='semua',page:int=1,per_page:int|None=None,history_page:int=1):
     s=session(request);csrf=request.cookies.get('lajur_csrf','')
+    per_page=list_size()if per_page is None else per_page
     if sisi not in ('bank','jurnal')or status not in reader.STATUSES or not 1<=page<=100000 or per_page not in(10,20,50,100)or not 1<=history_page<=100000:raise HTTPException(422,'Filter atau halaman tidak sah.')
     def load():
         with principal(s,read_snapshot=True)as c:
