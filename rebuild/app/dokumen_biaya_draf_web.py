@@ -16,6 +16,7 @@ from fastapi import APIRouter, HTTPException, Request
 from fastapi.responses import RedirectResponse, JSONResponse
 
 from . import biaya69_tampilan as ui69, dokumen_biaya_daftar as daftar69
+from . import daftar_transaksi_mobile as mobile
 from . import biaya_terutang, dokumen_biaya_laporan, dokumen_biaya_preview, kas_bank, koreksi_item_gate, web
 from .dokumen_biaya import DokumenTidakValid
 from .dokumen_biaya_form import FORM_BEHAVIOR, MAX_BODY, ROW_ACTION, baca_form, form_workspace, susun_item, pembayaran_ui, susun_pembayaran, error_markup
@@ -60,14 +61,7 @@ def daftar_dokumen(request, session, q='', page=1):
             +'<input type="hidden" name="per_page" value="'+str(list_size())+'"><div class="biaya-filter-actions"><button type="submit">Terapkan</button><a class="biaya-secondary" href="/biaya">Reset filter</a></div></form>')
     headers=''.join('<th scope="col">'+x+'</th>'for x in ('Nomor','Tanggal','Penerima','Referensi','Jumlah','Dibayar','Sisa','Status'))
     def table(rows=None):
-        body=''
-        for ident,number,day,ref,count,total,posted,people,paid,remaining,*origin in(rows or ())[:list_size()]:
-            state='Draf'if not posted else 'Lunas'if remaining==0 else 'Dibayar sebagian'if paid>0 else 'Belum dibayar'
-            kind='neutral'if not posted else 'success'if remaining==0 else 'warning'
-            body+='<tr><td data-label="Nomor"><a class="biaya-number" href="'+URL+'/'+str(ident)+'">'+escape(number)+'</a><small>'+str(count)+' item · '+(ui69.badge('Berulang','info')if origin and origin[0]else ui69.badge('Sekali','neutral'))+'</small></td><td data-label="Tanggal">'+escape(tanggal_tampil(day))+'</td><td data-label="Penerima">'+escape(people)+'</td><td data-label="Referensi">'+escape(ref or '—')+'</td>'
-            body+=''.join('<td class="biaya-money" data-label="'+label+'">'+(kas_bank.rupiah(v)if posted else '—')+'</td>'for label,v in zip(('Jumlah','Dibayar','Sisa'),(total,paid,remaining)))+'<td data-label="Status">'+ui69.badge(state,kind)+'</td></tr>'
-        if rows==[]:body='<tr><td colspan="8">Tidak ada biaya yang sesuai filter.</td></tr>'
-        return '<section class="panel"><div class="table-wrap" tabindex="0" aria-label="Daftar biaya"><table class="biaya-table biaya-responsive-table"><thead><tr>'+headers+'</tr></thead><tbody>'+body+'</tbody></table></div></section>'
+        return ui69.transaction_table(rows,limit=list_size(),group_months=order.startswith('tanggal_'))
     def load():
         from .produk_web import navigate
         with web._principal(session,read_snapshot=True)as conn:
@@ -194,13 +188,15 @@ def laporan(request: Request, sampai: str = '', page: int = 1):
              f'<input type="date" name="sampai" value="{day.isoformat()}"></label><button>Tampilkan</button></form>')
     def section(rows=None):
         body = ''
-        if rows == []:
-            body = '<tr><td colspan="8">Tidak ada utang sampai tanggal ini.</td></tr>'
+        if rows is None:
+            body = '<tr data-list-decoration="loading"><td colspan="8" role="status">Memuat rincian utang…</td></tr>'
+        elif rows == []:
+            body = '<tr data-list-decoration="empty"><td colspan="8">Tidak ada utang sampai tanggal ini.</td></tr>'
         for row in rows or ():
             cells = (row[1],row[3],row[4],tanggal_tampil(row[5]),row[6],kas_bank.rupiah(row[7]),kas_bank.rupiah(row[9]),kas_bank.rupiah(row[10]))
-            body += '<tr>' + ''.join(f'<td>{escape(str(x))}</td>' for x in cells) + '</tr>'
-        return (f'<section class="panel"><div class="table-wrap" tabindex="0" aria-label="Rincian pengakuan utang">'
-                f'<table><thead><tr>{headers}</tr></thead><tbody>{body}</tbody></table></div></section>')
+            body += mobile.record_row([escape(str(x)) for x in cells],labels=columns,row_key='biaya-item:'+str(row[2])+':'+str(row[4]))
+        return (mobile.STYLE+f'<section class="panel"><div class="table-wrap" tabindex="0" aria-label="Rincian pengakuan utang">'
+                f'<table data-record-list data-list-primary><thead><tr>{headers}</tr></thead><tbody>{body}</tbody></table></div></section>'+mobile.SCRIPT)
     def load():
         with web._principal(session,read_snapshot=True) as conn:
             rows, control = dokumen_biaya_laporan.pengakuan(conn,day,page)
@@ -482,9 +478,9 @@ def _version_markup(meta,versions):
     if meta.get('dihapus'):html+=_removed_markup(meta['id'],meta['dihapus'])
     elif meta['pengganti']:html+='<p>Versi ini sudah diganti. <a href="'+URL+'/'+str(meta['terbaru'])+'">Buka versi terbaru</a>.</p>'
     if versions:
-        html+='<p><a href="'+URL+'/'+str(meta['akar'])+'">Buka versi pertama</a></p><ol>'
+        html+='<p><a href="'+URL+'/'+str(meta['akar'])+'">Buka versi pertama</a></p><ol data-record-items data-list-items>'
         for version,source,target,reverse,day,reason,when,actor,physical,journal in versions[:list_size()]:
-            html+='<li><a href="'+URL+'/'+str(target)+'">Versi '+str(version)+'</a> · '+escape(reason)+'<br><time datetime="'+escape(when.isoformat(),quote=True)+'">'+when.astimezone(ZoneInfo('Asia/Jakarta')).strftime('%d-%m-%Y %H:%M')+' WIB</time> · tanggal transaksi '+tanggal_tampil(day)+'<details><summary>Jurnal perubahan</summary><a href="/jurnal/'+str(reverse)+'">Jurnal pembalik</a> · <a href="/jurnal/'+str(journal)+'">Jurnal pengganti</a></details></li>'
+            html+='<li data-record-row data-row-key="biaya-versi:'+str(target)+'"><a href="'+URL+'/'+str(target)+'">Versi '+str(version)+'</a> · '+escape(reason)+'<br><time datetime="'+escape(when.isoformat(),quote=True)+'">'+when.astimezone(ZoneInfo('Asia/Jakarta')).strftime('%d-%m-%Y %H:%M')+' WIB</time> · tanggal transaksi '+tanggal_tampil(day)+'<details><summary>Jurnal perubahan</summary><a href="/jurnal/'+str(reverse)+'">Jurnal pembalik</a> · <a href="/jurnal/'+str(journal)+'">Jurnal pengganti</a></details></li>'
         html+='</ol>'+history_controls(versions,'versi_page','Versi biaya per halaman')
     html+='<p>Identitas versi: '+escape(meta['nomor_fisik'])+'</p>'
     return html+'</details>'
@@ -542,9 +538,9 @@ def _posted(row, ident, items, history, *, version=None, versions=(),numbers=Non
         if intent:
             operation+=' · <a href="'+URL+'/'+str(intent[0])+'">Versi saat pembayaran dicatat</a>'
             if len(intent)>1 and intent[1]:operation+=' · <a href="'+URL+'/'+str(intent[1])+'">Versi saat pembalik dicatat</a>'
-        payments.append(f'<li>Item {no} · {tanggal_tampil(day)} · {escape(account)} · {kas_bank.rupiah(amount)} · '
+        payments.append(f'<li data-record-row data-row-key="biaya-bayar:{payment}">Item {no} · {tanggal_tampil(day)} · {escape(account)} · {kas_bank.rupiah(amount)} · '
                         f'<a href="/jurnal/{payment}">'+escape(numbers.get(payment,'Jurnal pembayaran'))+f'</a>{operation}</li>')
-    timeline = '<section class="panel"><h2>Riwayat pembayaran</h2>'+('<ul>'+''.join(payments)+'</ul>'if payments else '<p>Belum ada pembayaran terpisah. Pembayaran langsung tercantum pada rincian biaya.</p>')+history_controls(history,'bayar_page','Pembayaran per halaman')+'</section>'
+    timeline = '<section class="panel"><h2>Riwayat pembayaran</h2>'+('<ul data-record-items data-list-items>'+''.join(payments)+'</ul>'if payments else '<p>Belum ada pembayaran terpisah. Pembayaran langsung tercantum pada rincian biaya.</p>')+history_controls(history,'bayar_page','Pembayaran per halaman')+'</section>'
     total = sum(item[6] for item in items)
     remaining = sum(item[8] for item in items if item[7]=='terutang')
     number=version['nomor_akar']if version else row[0]
@@ -558,12 +554,12 @@ def _posted(row, ident, items, history, *, version=None, versions=(),numbers=Non
     if not superseded and removal.enabled():actions+='<a class="biaya-danger" href="'+URL+'/'+str(ident)+'/hapus">'+ui69.icon('trash')+'Hapus</a>'
     notice=_removed_markup(ident,version['dihapus'])if deleted else ('<p role="status">Ini versi sebelumnya. <a href="'+URL+'/'+str(version['terbaru'])+'">Buka versi terbaru</a>.</p>'if superseded else '')
     header='<div class="biaya-page-header"><div><h2>'+escape(number)+'</h2>'+ui69.badge(state,'danger'if deleted else 'neutral'if superseded else 'success'if remaining==0 else 'warning')+'</div><div class="biaya-toolbar" aria-label="Aksi biaya">'+actions+'</div></div>'
-    return (dokumen_biaya_preview.STYLES+ui69.STYLES+ui69.tabs('biaya')+'<div class="biaya-surface">'+header+notice+blocked
+    return (mobile.STYLE+dokumen_biaya_preview.STYLES+ui69.STYLES+ui69.tabs('biaya')+'<div class="biaya-surface">'+header+notice+blocked
         +'<p>Tanggal '+escape(tanggal_tampil(row[1]))+' · Referensi '+escape(row[2]or '—')+'</p>'
         +ui69.metrics(total,None if superseded else total-remaining,None if superseded else remaining)
         +'<section class="panel expense-review"><h2>Rincian biaya</h2><ol class="biaya-posted-items review-items">'+''.join(entries)+'</ol></section>'
         +timeline+_version_markup(version,versions)
-        +'<details class="panel biaya-history"><summary>Jurnal dan saldo sampai tanggal</summary><p><a href="/jurnal/'+str(row[5])+'">'+escape(numbers.get(row[5],'Lihat jurnal biaya'))+'</a> · <a href="'+URL+'/laporan">Laporan saldo utang</a></p><p>Sisa di atas memakai seluruh pembayaran dan pembatalan yang sudah tercatat. Laporan saldo utang tersedia untuk tanggal tertentu.</p></details></div>')
+        +'<details class="panel biaya-history"><summary>Jurnal dan saldo sampai tanggal</summary><p><a href="/jurnal/'+str(row[5])+'">'+escape(numbers.get(row[5],'Lihat jurnal biaya'))+'</a> · <a href="'+URL+'/laporan">Laporan saldo utang</a></p><p>Sisa di atas memakai seluruh pembayaran dan pembatalan yang sudah tercatat. Laporan saldo utang tersedia untuk tanggal tertentu.</p></details></div>'+mobile.SCRIPT)
 
 
 

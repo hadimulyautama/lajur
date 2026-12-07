@@ -82,7 +82,7 @@ class BiayaClient69(unittest.TestCase):
 
     def test_explicit_tax_switch_clears_then_restores_without_mutating_initial_values(self):
         handler=SCRIPT[SCRIPT.index("   const taxMode=control("):SCRIPT.index("   row.addEventListener('change'")]
-        out=self.run_js("const fields={mode_pajak:{value:'tanpa_pajak',addEventListener(n,fn){this.change=fn}},versi_pajak:{value:'tax-version'},kredit_ppn:{value:'masukan'}};const row={},control=(r,n)=>fields[n];"+handler+"const initial=[fields.versi_pajak.value,fields.kredit_ppn.value];fields.mode_pajak.change();const cleared=[fields.versi_pajak.value,fields.kredit_ppn.value];fields.mode_pajak.value='termasuk';fields.mode_pajak.change();console.log(JSON.stringify({initial,cleared,restored:[fields.versi_pajak.value,fields.kredit_ppn.value]}));")
+        out=self.run_js("const fields={mode_pajak:{value:'tanpa_pajak',addEventListener(n,fn){this.change=fn}},versi_pajak:{value:'tax-version'},kredit_ppn:{value:'masukan'}};const row={},control=(r,n)=>fields[n],taxKey='versi_pajak';"+handler+"const initial=[fields.versi_pajak.value,fields.kredit_ppn.value];fields.mode_pajak.change();const cleared=[fields.versi_pajak.value,fields.kredit_ppn.value];fields.mode_pajak.value='termasuk';fields.mode_pajak.change();console.log(JSON.stringify({initial,cleared,restored:[fields.versi_pajak.value,fields.kredit_ppn.value]}));")
         self.assertEqual(out['initial'],['tax-version','masukan']);self.assertEqual(out['cleared'],['','']);self.assertEqual(out['restored'],out['initial'])
 
     def test_preview_422_detail_without_company_shows_field_error_as_text_and_never_saves(self):

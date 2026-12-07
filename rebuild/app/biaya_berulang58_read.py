@@ -88,7 +88,15 @@ def _current_labels(conn,result):
       coalesce((SELECT jsonb_object_agg(r.kode,jsonb_build_object('nama',r.nama,'aktif',r.aktif))
       FROM lajur.rekening r CROSS JOIN scope
       WHERE r.perusahaan_id=scope.perusahaan_id AND r.kode=ANY(%s::text[])),'{}'::jsonb)'''
-    contact_map,account_map=conn.execute(query,(contacts,accounts)).fetchone()
+    tax_ids=list(dict.fromkeys(_root(item['pajak_id'])for item in items if item.get('mode_pajak','tanpa_pajak')!='tanpa_pajak'and item.get('pajak_id')))
+    params=(contacts,accounts)
+    if tax_ids:
+        query+=''',coalesce((SELECT jsonb_object_agg(p.id::text,jsonb_build_object('kode',p.kode,'nama',p.nama,'aktif',p.aktif))
+          FROM lajur.pajak p CROSS JOIN scope
+          WHERE p.perusahaan_id=scope.perusahaan_id AND p.id=ANY(%s::uuid[])),'{}'::jsonb)'''
+        params=(*params,tax_ids)
+    row=conn.execute(query,params).fetchone()
+    contact_map,account_map=row[:2];tax_map=(row[2]or{})if tax_ids else{}
     contact_map=contact_map or{};account_map=account_map or{}
     for item in items:
         person=contact_map.get(str(item['penerima']))
@@ -101,6 +109,11 @@ def _current_labels(conn,result):
                                   if account else str(item['akun_beban'])+' · akun tidak tersedia')
         item['akun_beban_aktif']=account['aktif']if account else None
         item['akun_beban_label_status']='aktif'if account and account['aktif']else'nonaktif'if account else'tidak_tersedia'
+        if item.get('mode_pajak','tanpa_pajak')!='tanpa_pajak':
+            tax=tax_map.get(str(item.get('pajak_id')))
+            item['pajak_label']=(tax['kode']+' · '+tax['nama']+(' · nonaktif'if not tax['aktif']else'')if tax else'Pajak tidak tersedia · ID '+str(item.get('pajak_id','—')))
+            item['pajak_aktif']=tax['aktif']if tax else None
+            item['pajak_label_status']='aktif'if tax and tax['aktif']else'nonaktif'if tax else'tidak_tersedia'
     return result
 
 
@@ -156,7 +169,10 @@ def values_from(row):
     for item in row.get('item')or[]:
         amount=item.get('jumlah','')
         if isinstance(amount,Decimal):amount=format(amount,'f')
-        items.append(dict(penerima=str(item.get('penerima','')),uraian=item.get('uraian',''),akun_beban=item.get('akun_beban',''),jumlah=str(amount),tag=deepcopy(item.get('tag')or[]),tempo_hari=str(item.get('tempo_hari','0')),**COMPAT))
+        editable=dict(penerima=str(item.get('penerima','')),uraian=item.get('uraian',''),akun_beban=item.get('akun_beban',''),jumlah=str(amount),tag=deepcopy(item.get('tag')or[]),tempo_hari=str(item.get('tempo_hari','0')),**COMPAT)
+        editable['mode_pajak']=item.get('mode_pajak','tanpa_pajak')
+        if editable['mode_pajak']!='tanpa_pajak':editable.update(pajak_id=str(item.get('pajak_id','')),kredit_ppn=item.get('kredit_ppn',''))
+        items.append(editable)
     return dict(mulai=_day(row.get('mulai')),interval_bulan=str(row.get('interval_bulan','1')),
                 selesai=_day(row.get('selesai')),tanpa_akhir=''if row.get('selesai')is not None else'1',
                 referensi=row.get('referensi',''),terapkan_tertunda='',items=items)

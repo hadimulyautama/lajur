@@ -141,6 +141,7 @@ class CommercialView:
         return STYLE+isian_tanggal.STYLE+'<div class="quote-ui"><section class="panel">'+alert+form+'</section></div>'+isian_tanggal.SCRIPT+self.script
 
     def detail(self, record, history, csrf, company):
+        from . import daftar_transaksi_mobile as mobile
         ident=record['id'];s=record['snapshot'];raw=s['isian'];deleted=record['status']=='dihapus'
         body=('<p class="quote-note">Versi '+text(record['revisi'])+' · baca saja. <a href="'+self.base+'/'+text(ident)+'">Buka versi terbaru</a></p>'if record.get('historical')else'')
         body+='<h2>'+text(record['nomor'])+'</h2>'+sales.badge('Dihapus' if deleted else self.domain.STATES.get(record['status'],record['status']))
@@ -150,9 +151,13 @@ class CommercialView:
         if not deleted and not record.get('historical'):
             body+=self.copy('<section class="quote-evidence"><h3>Tindakan Penawaran</h3><div class="quote-actions"><a class="action" href="')+self.base+'/'+text(ident)+self.copy('/ubah">Ubah Penawaran</a><a class="quote-danger" href="')+self.base+'/'+text(ident)+self.copy('/hapus">Hapus Penawaran</a></div>')
             body+='<form method="post" action="'+self.base+'/'+text(ident)+'/status" class="quote-status-form" data-quote-mark>'+hidden('csrf',csrf)+hidden('company',company)+hidden('permintaan',str(uuid4()))+hidden('revisi',record['revisi'])+select('status',self.copy('Status Penawaran'),list(self.domain.STATES.items()),record['status'])+'<button type="submit" class="secondary">Simpan Status</button></form><p class="quote-note">Status dicatat secara manual; perubahan status tidak mengirim pesan, mengurangi stok, atau membentuk tagihan.</p></section>'
-        rows=''.join('<tr><td><a href="'+self.base+'/'+text(ident)+'?versi='+text(h['revisi'])+'">Versi '+text(h['revisi'])+'</a></td><td>'+text(('Ditandai terkirim' if h['aksi']=='status' and h['status']=='terkirim' else {'buat':'Dibuat','ubah':'Diubah','status':'Status diubah','hapus':'Dihapus'}.get(h['aksi'],h['aksi'])))+'</td><td>'+text(self.domain.STATES.get(h['status'],'Dihapus' if h['status']=='dihapus' else h['status']))+'</td><td>'+text(h.get('pengguna_nama') or 'Pengguna perusahaan')+'</td><td>'+text(waktu_tampil(h.get('waktu')))+'</td></tr>' for h in history)
-        body+='<details class="quote-evidence"><summary>Riwayat perubahan</summary>'+table(self.copy('Riwayat Penawaran'),('Versi','Tindakan','Status','Oleh','Waktu'),rows)+'</details>'
-        return STYLE+'<div class="quote-ui sales-document"><section class="panel">'+body+'</section></div>'+self.script
+        columns=('Versi','Tindakan','Status','Oleh','Waktu')
+        rows=''
+        for h in history:
+            cells=['<a href="'+self.base+'/'+text(ident)+'?versi='+text(h['revisi'])+'">Versi '+text(h['revisi'])+'</a>',text(('Ditandai terkirim' if h['aksi']=='status' and h['status']=='terkirim' else {'buat':'Dibuat','ubah':'Diubah','status':'Status diubah','hapus':'Dihapus'}.get(h['aksi'],h['aksi']))),text(self.domain.STATES.get(h['status'],'Dihapus' if h['status']=='dihapus' else h['status'])),text(h.get('pengguna_nama') or 'Pengguna perusahaan'),text(waktu_tampil(h.get('waktu')))]
+            rows+=mobile.record_row(cells,labels=columns,row_key=self.base+':'+str(ident)+':versi:'+str(h['revisi']))
+        body+='<details class="quote-evidence"><summary>Riwayat perubahan</summary>'+table(self.copy('Riwayat Penawaran'),columns,rows).replace('<table','<table data-record-list data-list-primary',1)+'</details>'
+        return STYLE+mobile.STYLE+'<div class="quote-ui sales-document"><section class="panel">'+body+'</section></div>'+self.script+mobile.SCRIPT
 
     def confirm_delete(self, record, csrf, company, key):
         s=record['snapshot'];ident=record['id']
@@ -169,15 +174,22 @@ class CommercialView:
 
     def listing(self, records, page, more, query='', status=''):
         from .list_paging import controls
+        from . import daftar_transaksi_mobile as mobile
         filters=('<form method="get" action="'+self.base+self.copy('" class="quote-fields" aria-label="Filter Penawaran">')
             +field('q','Cari nomor, pelanggan, atau referensi',query,'maxlength="160" type="search"')
             +select('status','Status',[('',self.copy('Semua penawaran aktif')),*self.domain.STATES.items(),('dihapus','Dihapus')],status)
             +'<div class="quote-actions"><button type="submit">Tampilkan</button></div></form>')
-        rows=''
+        rows='';previous=None
         for record in records:
             snap=record['snapshot'];raw=snap['isian']
-            rows+='<tr><td><a href="'+self.base+'/'+text(record['id'])+'">'+text(record['nomor'])+'</a></td><td>'+text(snap['pelanggan']['nama'])+'</td><td class="quote-nowrap">'+text(tanggal_tampil(raw['tanggal']))+'</td><td class="quote-nowrap">'+text(tanggal_tampil(raw.get('jatuh_tempo')))+'</td><td>'+sales.badge('Dihapus' if record['status']=='dihapus' else self.domain.STATES.get(record['status'],record['status']))+'</td><td class="quote-nowrap">'+money(snap['total_minor'])+'</td></tr>'
+            label='Dihapus'if record['status']=='dihapus'else self.domain.STATES.get(record['status'],record['status'])
+            cells=['<a href="'+self.base+'/'+text(record['id'])+'">'+text(record['nomor'])+'</a>',text(snap['pelanggan']['nama']),(text(tanggal_tampil(raw['tanggal'])),{'class':'quote-nowrap'}),(text(tanggal_tampil(raw.get('jatuh_tempo'))),{'class':'quote-nowrap'}),sales.badge(label),(money(snap['total_minor']),{'class':'quote-nowrap'})]
+            key,month_label=mobile.month(raw['tanggal'])
+            if key!=previous:rows+=mobile.heading(raw['tanggal'],6)
+            previous=key
+            rows+=mobile.row(cells,day=raw['tanggal'],url=self.base+'/'+str(record['id']),number=record['nomor'],party=snap['pelanggan']['nama'],amount=money(snap['total_minor']),status=label,status_kind='danger'if record['status']=='dihapus'else'neutral',balance='Jatuh tempo '+tanggal_tampil(raw.get('jatuh_tempo')))
         if not rows:
             empty=self.copy('Tidak ada Penawaran yang sesuai dengan pencarian atau status ini.') if query or status else self.copy('Belum ada Penawaran. Pilih Tambah Penawaran untuk membuat penawaran pertama.')
             rows='<tr><td colspan="6">'+text(empty)+'</td></tr>'
-        return STYLE+'<div class="quote-ui"><section class="panel">'+filters+'<p class="quote-note">'+text(self.listing_note())+'</p><div class="quote-list">'+table(self.copy('Penawaran'),('Nomor','Pelanggan','Tanggal','Jatuh tempo','Status','Jumlah'),rows)+'</div>'+controls(self.base,page,more,dict(q=query,status=status),count=len(records))+'</section></div>'
+        listing_table=table(self.copy('Penawaran'),('Nomor','Pelanggan','Tanggal','Jatuh tempo','Status','Jumlah'),rows).replace('<table','<table data-transaction-list data-list-primary',1)
+        return STYLE+mobile.STYLE+'<div class="quote-ui"><section class="panel">'+filters+'<p class="quote-note">'+text(self.listing_note())+'</p><div class="quote-list" data-transaction-container>'+listing_table+'</div>'+controls(self.base,page,more,dict(q=query,status=status),count=len(records))+'</section></div>'+mobile.SCRIPT

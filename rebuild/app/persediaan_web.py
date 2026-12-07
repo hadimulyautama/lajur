@@ -9,6 +9,8 @@ from fastapi.responses import RedirectResponse,HTMLResponse
 from . import persediaan as domain,persediaan_gate as gate,web
 from .produk_web import browser_form,text,field,select,table,navigate,datalist,STATUS,PAGE_SIZE
 from .tampilan_tanggal import waktu_tampil
+from . import daftar_transaksi_mobile as mobile
+from .produk_web import master_table
 
 router=APIRouter()
 STYLES='''<style>
@@ -73,20 +75,24 @@ def listing(tab,q,status,page,records=None):
     for row in (records or [])[:list_size()]:
         if tab=='gudang':
             ident,code,name,site,active=row
-            rows+=f'<tr><td><a href="/persediaan/gudang/{ident}">{text(name)}</a><small>{text(code)}</small></td><td>{text(site)}</td><td>{badge(active)}</td></tr>'
+            cells=[f'<a href="/persediaan/gudang/{ident}">{text(name)}</a><small>{text(code)}</small>',text(site),badge(active)]
+            rows+=mobile.row(cells,day=None,url='/persediaan/gudang/'+str(ident),number=code,party=name,amount='',status='Aktif' if active else 'Diarsipkan',status_kind='success' if active else 'neutral',balance='Lokasi: '+str(site))
         else:
             ident,sku,name,unit,asset,asset_name,hpp,hpp_name,active,product_active,valid=row
             alert='' if valid else '<small class="flag warning">Pemetaan akun perlu diperiksa</small>'
-            rows+=(f'<tr><td><a href="/persediaan/barang/{ident}">{text(name)}</a><small>{text(sku)} · {text(unit)}</small>'
-                +('' if product_active else '<small>Produk katalog diarsipkan</small>')+'</td>'
-                +f'<td>Aset: {text(asset)} · {text(asset_name)}<small>HPP: {text(hpp)} · {text(hpp_name)}</small>{alert}</td><td>{badge(active)}</td></tr>')
+            identity=f'<a href="/persediaan/barang/{ident}">{text(name)}</a><small>{text(sku)} · {text(unit)}</small>'+('' if product_active else '<small>Produk katalog diarsipkan</small>')
+            mapping=f'Aset: {text(asset)} · {text(asset_name)}<small>HPP: {text(hpp)} · {text(hpp_name)}</small>{alert}'
+            cells=[identity,mapping,badge(active)]
+            note='Aset '+str(asset)+' · HPP '+str(hpp)+(' · Pemetaan akun perlu diperiksa' if not valid else '')+(' · Produk katalog diarsipkan' if not product_active else '')
+            rows+=mobile.row(cells,day=None,url='/persediaan/barang/'+str(ident),number=sku,party=name,amount='',status='Aktif' if active else 'Diarsipkan',status_kind='warning' if not valid else 'success' if active else 'neutral',marker=unit,balance=note)
     if records==[]:
         msg=('Tidak ada hasil yang cocok. Ubah pencarian atau tampilkan semua status.' if q or status!='aktif' or page!=1 else
              'Belum ada gudang. Tambahkan gudang untuk menyiapkan persediaan perusahaan ini.' if tab=='gudang' else
              'Belum ada barang persediaan. Pilih barang milik perusahaan dari Produk dan Satuan.')
         rows=f'<tr><td colspan="3">{msg}</td></tr>'
+    elif records is None:rows='<tr><td colspan="3" role="status">Memuat daftar persediaan…</td></tr>'
     columns=('Gudang / kode','Lokasi fisik','Status') if tab=='gudang' else ('Barang / SKU / satuan dasar','Pemetaan akun','Status profil')
-    return '<div class="inventory"><section class="panel master-list">'+table('Daftar '+('gudang' if tab=='gudang' else 'barang persediaan'),columns,rows)+navigate('/persediaan/'+tab,page,bool(records and len(records)>list_size()),dict(q=q,status=status))+'</section></div>'
+    return '<div class="inventory"><section class="panel master-list">'+master_table('Daftar '+('gudang' if tab=='gudang' else 'barang persediaan'),columns,rows)+navigate('/persediaan/'+tab,page,bool(records and len(records)>list_size()),dict(q=q,status=status))+'</section></div>'
 
 
 @router.get('/persediaan')
@@ -163,8 +169,9 @@ def editor(tab,session,csrf,ident,revision,values,goods=(),accounts=(),*,loading
             summary='<dl>'+''.join('<dt>'+label+'</dt><dd>'+text(snap.get(key,''))+'</dd>' for key,label in labels)
             summary+='<dt>Status</dt><dd>'+('Aktif' if snap.get('aktif') else 'Diarsipkan')+'</dd></dl>'
             date_label,_,clock_label=waktu_tampil(at).partition(' ')
-            rows+='<tr><td>'+str(rev)+'</td><td><span class="audit-date">'+text(date_label)+'</span><small>'+text(clock_label)+'</small></td><td>'+summary+'</td></tr>'
-        audit_html='<details><summary>Riwayat perubahan konfigurasi</summary>'+table('Riwayat konfigurasi',('Revisi','Waktu','Nilai tersimpan'),rows)+history_controls(audit,'audit_page','Revisi konfigurasi per halaman')+'</details>'
+            cells=[str(rev),'<span class="audit-date">'+text(date_label)+'</span><small>'+text(clock_label)+'</small>',summary]
+            rows+=mobile.record_row(cells,labels=('Revisi','Waktu','Nilai tersimpan'),row_key='konfigurasi:'+tab+':'+str(ident)+':revisi:'+str(rev))
+        audit_html=mobile.STYLE+'<details><summary>Riwayat perubahan konfigurasi</summary>'+table('Riwayat konfigurasi',('Revisi','Waktu','Nilai tersimpan'),rows).replace('<table>','<table data-record-list data-list-primary>',1)+history_controls(audit,'audit_page','Revisi konfigurasi per halaman')+mobile.SCRIPT+'</details>'
     if values.get('mapping_valid') is False:error_html+='<p class="notice">Pemetaan akun perlu diperiksa sebelum transaksi persediaan dapat diaktifkan.</p>'
     picker=''
     if not is_warehouse and not revision:

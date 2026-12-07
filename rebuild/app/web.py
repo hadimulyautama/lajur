@@ -592,13 +592,18 @@ def _akun_form(token, accounts, company, item=None):
 def daftar_akun(request: Request):
     if not _posting_enabled(): raise HTTPException(404)
     session = _session(request)
+    from . import daftar_transaksi_mobile as mobile
     def load():
         with _principal(session) as connection:
             rows = connection.execute('SELECT kode,nama,kategori,saldo_normal,induk_kode,aktif FROM lajur.rekening ORDER BY kode LIMIT '+str(list_size()+1)+' OFFSET '+str(list_offset(list_page()))).fetchall()
         token = request.cookies.get('lajur_csrf', '')
         awal = ('<form method="post" action="/akun/awal">'+_hidden(token)+_company_hidden(session)+'<button>Gunakan daftar akun awal</button></form>') if not rows and list_page()==1 else ''
-        entries = ''.join('<tr><td>'+escape(r[0])+'</td><td>'+escape(r[1])+(' <span class="muted">· subakun '+escape(r[4])+'</span>' if r[4] else '')+'</td><td>'+escape(r[2])+'</td><td>'+('Aktif' if r[5] else 'Nonaktif')+'</td><td><a href="/akun/'+escape(r[0],quote=True)+'/ubah">Ubah</a>'+('<br><a href="/buku-besar?'+escape(urlencode(dict(akun=r[0],mode='expanded')),quote=True)+'">Buku Besar</a>' if os.environ.get('LAJUR_BUKU_BESAR_ENABLED')=='1' else '')+'</td></tr>' for r in rows[:list_size()])
-        table = '<div class="table-wrap"><table><thead><tr><th>Kode</th><th>Nama akun</th><th>Kategori</th><th>Status</th><th>Aksi</th></tr></thead><tbody>'+(entries if rows else '<tr><td colspan="5" class="empty">Belum ada akun. Gunakan daftar awal atau tambah akun.</td></tr>')+'</tbody></table></div>'
+        entries=''
+        for r in rows[:list_size()]:
+            actions='<a href="/akun/'+escape(r[0],quote=True)+'/ubah">Ubah</a>'+('<br><a href="/buku-besar?'+escape(urlencode(dict(akun=r[0],mode='expanded')),quote=True)+'">Buku Besar</a>'if os.environ.get('LAJUR_BUKU_BESAR_ENABLED')=='1'else'')
+            cells=[escape(r[0]),escape(r[1])+(' <span class="muted">· subakun '+escape(r[4])+'</span>'if r[4]else''),escape(r[2]),'Aktif'if r[5]else'Nonaktif',(actions,{'data-mobile-actions':'1'})]
+            entries+=mobile.row(cells,day=None,url='',row_key='akun:'+r[0],number=r[0],party=r[1],amount='',status='Aktif'if r[5]else'Nonaktif',status_kind='success'if r[5]else'neutral',marker=r[2]+' · Saldo normal '+r[3],balance='Subakun '+r[4]if r[4]else'')
+        table = mobile.STYLE+'<div class="table-wrap"><table data-transaction-list data-list-primary><thead><tr><th>Kode</th><th>Nama akun</th><th>Kategori</th><th>Status</th><th>Aksi</th></tr></thead><tbody>'+(entries if rows else '<tr><td colspan="5" class="empty">Belum ada akun. Gunakan daftar awal atau tambah akun.</td></tr>')+'</tbody></table></div>'+mobile.SCRIPT
         return '<p class="subtitle">Kelola akun dan subakun perusahaan.</p><p><a class="action" href="/akun/baru">Tambah akun</a></p><section class="panel"><h2>Daftar akun</h2>'+table+list_controls('/akun',list_page(),len(rows)>list_size(),count=len(rows))+awal+'</section>'
     scaffold = ('<p class="subtitle">Kelola akun dan subakun perusahaan.</p><p><button disabled>Tambah akun</button></p>'
                 '<section class="panel"><h2>Daftar akun</h2><div class="table-wrap"><table><thead><tr>'

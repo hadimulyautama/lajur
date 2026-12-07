@@ -25,7 +25,9 @@ class Contract(unittest.TestCase):
     def test_real_server_window_and_sentinel_not_rendered(self):
         records=[dict(id=uuid4(),akar_id=uuid4(),nomor='JU-'+str(i),referensi='',tanggal=date(2026,12,4),baris=[dict(debit=1,kredit=0)],aksi='buat',jenis='manual') for i in range(21)]
         html=view.listing(records,4,general=True)
-        self.assertEqual(html.count('<tr><td>'),20)
+        rows=[attrs for tag,attrs in Elements(html).tags if tag=='tr'and'data-transaction-row'in attrs]
+        self.assertEqual(len(rows),20)
+        self.assertEqual(len({row['data-row-key']for row in rows}),20)
         self.assertNotIn('>JU-20<',html)
         self.assertIn('Baris 61–80',html)
         self.assertEqual(p.offset(4),60)

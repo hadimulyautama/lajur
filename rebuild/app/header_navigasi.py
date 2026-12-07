@@ -312,7 +312,7 @@ SCRIPT = r'''<script>(()=>{
  document.addEventListener('keydown',e=>{if(e.key==='Escape'){const opened=menus.filter(d=>d.open&&(d!==quick||narrow.matches)&&d.getClientRects().length);const open=opened.find(d=>!opened.some(other=>other!==d&&d.contains(other)));if(open){e.preventDefault();open.open=false;open.querySelector('summary').focus({preventScroll:true});}}});
  const roots=['/biaya-dibayar-di-muka','/jurnal-umum','/jurnal-manual','/draf','/jurnal','/akun','/buku-besar','/kas-bank','/kontak','/produk','/pajak','/manufaktur','/persediaan','/pembelian','/penjualan','/biaya','/biaya-terutang','/laporan/laba-rugi'];
  function safe(value){try{const u=new URL(value,location.origin);if(u.origin!==location.origin||u.username||u.password||/%2f|%5c|\\|[\x00-\x1f]/i.test(u.pathname)||!roots.some(r=>u.pathname===r||u.pathname.startsWith(r+'/'))||/\/(?:api|cari|pratinjau|export|ekspor|unduh)(?:\/|$)/.test(u.pathname))return null;
-  const out=new URL(u.pathname,location.origin);for(const[k,v]of u.searchParams){if(k==='company'&&v!==main.dataset.company)return null;if((/^(?:page|per_page|q|cari|status|akun|dari|sampai|tanggal|tanggal_awal|tanggal_akhir|mulai|awal|akhir|gudang|produk|kontak|jenis|mode|tampilan|grup|aktif|baru|company)$/.test(k)||/^[a-z_]{1,30}_page$/.test(k))&&v.length<=200)out.searchParams.append(k,v)}return out.pathname+out.search;
+  const out=new URL(u.pathname,location.origin);for(const[k,v]of u.searchParams){if(k==='company'&&v!==main.dataset.company)return null;if((/^(?:page|per_page|q|cari|status|akun|dari|sampai|tanggal|tanggal_awal|tanggal_akhir|mulai|awal|akhir|gudang|produk|kontak|penerima|urut|jenis|tipe|mode|tampilan|grup|aktif|baru|company|halaman|baris|baris_per_page|rincian|kosong)$/.test(k)||/^[a-z_]{1,30}_page$/.test(k))&&v.length<=200)out.searchParams.append(k,v)}return out.pathname+out.search;
  }catch(e){return null}}
  const key='lajur.navigation.v1:'+main.dataset.actor+':'+main.dataset.company,now=()=>Date.now(),ttl=30*60*1000;
  let state={links:{},restore:null};
@@ -343,7 +343,7 @@ SCRIPT = r'''<script>(()=>{
  },true);
  function restore(){const r=state.restore;if(!r||r.path!==location.pathname||!safe(r.url))return;let attempts=0;
   const run=()=>{const loading=document.getElementById('loading-state');if(loading&&getComputedStyle(loading).display!=='none'){if(++attempts<100)setTimeout(run,100);return;}
-   state.restore=null;save();let anchor=null;if(r.anchor)anchor=[...main.querySelectorAll('a[href]')].find(a=>safe(a.href)===r.anchor&&!a.closest('#page-scaffold'));
+   state.restore=null;save();let anchor=null;if(r.anchor)anchor=[...main.querySelectorAll('a[href]')].find(a=>safe(a.href)===r.anchor&&!a.closest('#page-scaffold')&&a.getClientRects().length);
    if(anchor){anchor.focus({preventScroll:true});anchor.scrollIntoView({block:'center'});}else scrollTo(0,Math.max(0,Math.min(Number(r.y)||0,1000000)));
   };run();}
  if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',restore,{once:true});else restore();

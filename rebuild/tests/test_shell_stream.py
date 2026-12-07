@@ -64,7 +64,7 @@ class StreamTests(unittest.IsolatedAsyncioTestCase):
                 self.assertTrue(all(text in first for text in headings))
                 self.assertEqual(calls, [])
                 second = await anext(response.body_iterator)
-                self.assertIn('<table>', second)
+                self.assertRegex(second, r'<table(?:\s[^>]*)?>')
                 self.assertIn(empty_text, second)
                 self.assertTrue(calls)
 

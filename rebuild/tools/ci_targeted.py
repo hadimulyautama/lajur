@@ -10,14 +10,15 @@ import subprocess
 import sys
 
 RULES=(
+    (('rebuild/app/daftar_transaksi_mobile.py','rebuild/app/list_paging_client.py'),('test_daftar_transaksi_mobile70.py','test_daftar_lain70.py','test_master_cards70.py','test_grup_cards70_delta.py','test_master_audit70.py','test_laba_rugi_mobile70.py','test_header_context70.py','test_riwayat_mobile70.py','test_list_paging.py','test_header_navigasi.py','test_sidebar.py','test_shell_stream.py')),
     (
-        ('rebuild/app/biaya69*.py','rebuild/app/biaya_berulang58*.py','rebuild/app/biaya_lunas57*.py',
+        ('rebuild/app/biaya69*.py','rebuild/app/biaya_berulang58*.py','rebuild/app/biaya_berulang59*.py','rebuild/app/biaya_lunas57*.py',
          'rebuild/app/dokumen_biaya_daftar.py','rebuild/app/biaya_request_family.py',
-         'rebuild/migrations/0057_biaya_lunas.sql','rebuild/migrations/0058_biaya_berulang.sql',
-         'rebuild/tools/biaya69*.py','rebuild/tools/provision_eksekutor_perusahaan.py',
-         'rebuild/tests/test_biaya69*.py','rebuild/tests/test_biaya_berulang58*.py',
+         'rebuild/migrations/0057_biaya_lunas.sql','rebuild/migrations/0058_biaya_berulang.sql','rebuild/migrations/0059_biaya_berulang_ppn.sql',
+         'rebuild/tools/biaya69*.py','rebuild/tools/biaya70*.py','rebuild/tools/provision_eksekutor_perusahaan.py',
+         'rebuild/tests/test_biaya69*.py','rebuild/tests/test_biaya_berulang58*.py','rebuild/tests/test_biaya_berulang59*.py','rebuild/tests/test_biaya70*.py','rebuild/tests/biaya_berulang59_generator.py',
          'rebuild/tests/test_biaya_lunas57.py','rebuild/tests/test_biaya_request_family.py','rebuild/tests/test_provision_eksekutor_fixture.py'),
-        ('test_biaya69*.py','test_biaya_berulang58*.py','test_biaya_lunas57.py','test_biaya_request_family.py',
+        ('test_biaya70*.py','test_biaya69*.py','test_biaya_berulang59*.py','test_biaya_berulang58*.py','test_biaya_lunas57.py','test_biaya_request_family.py',
          'test_provision_eksekutor_fixture.py','test_dokumen_biaya*.py',
          'test_biaya_review_stream.py','test_biaya_langsung.py','test_biaya_langsung_koreksi.py',
          'test_biaya_duplikat.py','test_biaya_campuran.py','test_biaya_parsial.py',

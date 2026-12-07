@@ -7,7 +7,7 @@ from uuid import UUID, uuid4
 from fastapi import APIRouter, Form, HTTPException, Request
 from fastapi.responses import RedirectResponse
 
-from . import biaya_nav, biaya_terutang, dokumen_biaya_gate, kas_bank, web
+from . import biaya_nav, biaya_terutang, dokumen_biaya_gate, kas_bank, web, daftar_transaksi_mobile as mobile
 from .jurnal import JurnalTidakValid
 
 router = APIRouter()
@@ -30,21 +30,19 @@ def _kosong(n, teks):
 
 
 def _ringkasan(saldo=None, mutasi=None):
-    balances = movements = ''
+    balances=movements=''
     if saldo is not None:
-        balances = ''.join(
-            f'<tr><td>{escape(kode)}</td><td>{escape(nama)}{"" if aktif else " (nonaktif)"}</td>'
-            f'<td>{kas_bank.rupiah(nilai)}</td></tr>' for kode, nama, aktif, nilai in saldo[:list_size()]
-        ) or _kosong(3, 'Belum ada rekening pada kelompok Kas dan Bank (1100).')
-        movements = ''.join(
-            f'<tr><td>{tanggal_tampil(tanggal)}</td><td><a href="/jurnal/{ident}">{escape(teks)}</a></td>'
-            f'<td>{escape(kode)}</td><td>{kas_bank.rupiah(debit)}</td><td>{kas_bank.rupiah(kredit)}</td></tr>'
-            for ident, tanggal, teks, kode, debit, kredit in mutasi[:list_size()]
-        ) or _kosong(5, 'Belum ada mutasi yang diposting.')
-    return ('<p class="subtitle">Saldo buku mengikuti susunan kelompok akun 1100 saat ini. '
-            'Mutasi berasal dari jurnal yang sudah diposting.</p>'
-            + _tabel('Saldo kas dan bank', ('Kode', 'Rekening', 'Saldo buku'), balances)+(history_controls(saldo,'saldo_page','Rekening per halaman') if saldo is not None else '')
-            + _tabel('Mutasi kas dan bank', ('Tanggal', 'Jurnal', 'Kode akun', 'Masuk', 'Keluar'), movements)+(list_controls('/kas-bank',list_page(),len(mutasi)>list_size(),count=len(mutasi),label='Mutasi per halaman') if mutasi is not None else ''))
+        balances=''.join(mobile.record_row([escape(kode),escape(nama)+(''if aktif else' (nonaktif)'),kas_bank.rupiah(nilai)],
+            labels=('Kode','Rekening','Saldo buku'),row_key='cash-account:'+kode)for kode,nama,aktif,nilai in saldo[:list_size()])or _kosong(3,'Belum ada rekening pada kelompok Kas dan Bank (1100).')
+        movements=''.join(mobile.record_row([tanggal_tampil(tanggal),'<a href="/jurnal/'+str(ident)+'">'+escape(teks)+'</a>',escape(kode),kas_bank.rupiah(debit),kas_bank.rupiah(kredit)],
+            labels=('Tanggal','Jurnal','Kode akun','Masuk','Keluar'),row_key='cash-movement:'+str(ident)+':'+str(ordinal))for ident,tanggal,teks,kode,debit,kredit,ordinal in mutasi[:list_size()])or _kosong(5,'Belum ada mutasi yang diposting.')
+    else:
+        balances=_kosong(3,'Memuat saldo kas dan bank…');movements=_kosong(5,'Memuat mutasi kas dan bank…')
+    accounts=_tabel('Saldo kas dan bank',('Kode','Rekening','Saldo buku'),balances).replace('<table>','<table data-record-list data-list-primary>',1)
+    entries=_tabel('Mutasi kas dan bank',('Tanggal','Jurnal','Kode akun','Masuk','Keluar'),movements).replace('<table>','<table data-record-list data-list-primary>',1)
+    return(mobile.STYLE+'<p class="subtitle">Saldo buku mengikuti susunan kelompok akun 1100 saat ini. Mutasi berasal dari jurnal yang sudah diposting.</p>'
+        +accounts+(history_controls(saldo,'saldo_page','Rekening per halaman')if saldo is not None else'')+entries
+        +(list_controls('/kas-bank',list_page(),len(mutasi)>list_size(),count=len(mutasi),label='Mutasi per halaman')if mutasi is not None else'')+mobile.SCRIPT)
 
 
 @router.get('/kas-bank')

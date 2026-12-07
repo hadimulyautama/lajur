@@ -35,13 +35,14 @@ FORM_BEHAVIOR = r'''<style>
   };
   const control=(row,name)=>row.querySelector('[name$="['+name+']"]');
   rows.forEach((row,i)=>{
+   const taxKey=form.dataset.taxMaster==='1'?'pajak_id':'versi_pajak';
    const meta=ui.rows[i],custom=row.querySelector('[data-item-custom]');custom.checked=meta.custom;
    const mode=control(row,'mode_bayar');
    const show=()=>{
     const cash=mode.value==='langsung',tax=control(row,'mode_pajak').value!=='tanpa_pajak';
     mode.closest('.biaya-field').hidden=form.dataset.immediateOnly==='1'||form.dataset.payableOnly==='1'||!meta.custom;
     row.querySelector('[data-item-payment-note]').textContent=form.dataset.immediateOnly==='1'?'Bayar langsung · rekening dapat diperbaiki':form.dataset.fixedPayments==='1'?(cash?'Dibayar langsung · pembayaran asal tetap':'Terutang · pembayaran dicatat terpisah'):(meta.custom?'Khusus item ini: ':'Mengikuti dokumen: ')+(cash?'Bayar sekarang':'Bayar Nanti');
-    [['akun_kas',cash],['jatuh_tempo',!cash],['versi_pajak',tax],['kredit_ppn',tax]].forEach(([name,relevant])=>{
+    [['akun_kas',cash],['jatuh_tempo',!cash],[taxKey,tax],['kredit_ppn',tax]].forEach(([name,relevant])=>{
      const field=control(row,name);(field.closest('.biaya-field')||field.closest('label')).hidden=(name==='akun_kas'&&form.dataset.fixedPayments==='1')||(!relevant&&!field.value);
     });
    };
@@ -60,7 +61,7 @@ FORM_BEHAVIOR = r'''<style>
     else{meta.due=control(row,'jatuh_tempo').value;control(row,'jatuh_tempo').value='';control(row,'akun_kas').value=meta.cash;}
     meta.custom=true;custom.checked=true;write();show();
    });
-   const taxMode=control(row,'mode_pajak'),taxVersion=control(row,'versi_pajak'),taxCredit=control(row,'kredit_ppn');
+   const taxMode=control(row,'mode_pajak'),taxVersion=control(row,taxKey),taxCredit=control(row,'kredit_ppn');
    let cachedTax={version:taxVersion.value,credit:taxCredit.value};
    // Only an explicit mode change clears fields. Preserve server error values on init.
    taxMode.addEventListener('change',()=>{

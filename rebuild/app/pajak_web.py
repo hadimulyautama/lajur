@@ -10,6 +10,8 @@ from fastapi.responses import RedirectResponse
 from starlette.datastructures import FormData
 
 from . import pajak, web
+from . import daftar_transaksi_mobile as mobile
+from .produk_web import master_table
 from .produk_web import field, navigate, select, table, text
 
 
@@ -92,7 +94,7 @@ def revision_from(data):
 
 def filters(q, arah, status):
     return (STYLES + '<div class="ppn"><div class="action-row"><a class="action" href="/pajak/baru">Tambah aturan PPN</a></div>'
-            '<p class="hint">Katalog ini menyimpan aturan per perusahaan. Perhitungan PPN pada transaksi belum tersedia.</p>'
+            '<p class="hint">Katalog ini menyimpan aturan dan versi PPN per perusahaan. Dukungan perhitungan mengikuti jenis transaksi dan metode pajak yang tersedia; hak pengkreditan diperiksa terhadap bukti.</p>'
             '<section class="panel"><form method="get" action="/pajak"><div class="form-grid">'
             + field('q', 'Cari kode atau nama aturan', {'q': q}, 'type="search" maxlength="100"')
             + select('arah', 'Arah transaksi', [('', 'Semua arah'), *pajak.ARAH.items()], arah)
@@ -104,16 +106,16 @@ def listing(q, arah, status, page, records=None):
     rows = []
     for ident, kode, nama, direction, active, mulai, treatment, method in (records or [])[:list_size()]:
         applicability = '<small>Belum dapat diterapkan</small>' if method in ('khusus', 'belum_ditetapkan') else ''
-        rows.append(f'<tr><td class="wrap"><a href="/pajak/{ident}">{text(nama)}</a><small>{text(kode)}</small></td>'
-                    f'<td>{text(pajak.ARAH[direction])}</td><td>{text(pajak.PERLAKUAN[treatment])}'
-                    f'<small>Mulai {text(tanggal_tampil(mulai))}</small>{applicability}</td><td>'
-                    + ('Aktif' if active else 'Diarsipkan') + '</td></tr>')
+        cells=[(f'<a href="/pajak/{ident}">{text(nama)}</a><small>{text(kode)}</small>',{'class':'wrap'}),text(pajak.ARAH[direction]),text(pajak.PERLAKUAN[treatment])+f'<small>Mulai {text(tanggal_tampil(mulai))}</small>'+applicability,'Aktif' if active else 'Diarsipkan']
+        note=pajak.PERLAKUAN[treatment]+' · Mulai '+tanggal_tampil(mulai)+(' · Belum dapat diterapkan' if applicability else '')
+        rows.append(mobile.row(cells,day=None,url='/pajak/'+str(ident),number=kode,party=nama,amount='',status='Aktif' if active else 'Diarsipkan',status_kind='success' if active else 'neutral',marker=pajak.ARAH[direction],balance=note))
     if records == []:
         msg = ('Belum ada aturan PPN aktif.' if not q and not arah and status == 'aktif' and page == 1
                else 'Tidak ada aturan yang cocok dengan filter.')
         rows.append(f'<tr><td class="empty" colspan="4">{msg}</td></tr>')
+    elif records is None:rows.append('<tr><td colspan="4" role="status">Memuat aturan PPN…</td></tr>')
     return ('<div class="ppn"><section class="panel">'
-            + table('Daftar aturan PPN', ('Aturan / kode', 'Arah', 'Versi terbaru', 'Status katalog'), ''.join(rows))
+            + master_table('Daftar aturan PPN', ('Aturan / kode', 'Arah', 'Versi terbaru', 'Status katalog'), ''.join(rows))
             + navigate('/pajak', page, bool(records and len(records) > list_size()), dict(q=q, arah=arah, status=status))
             + '</section></div>')
 
@@ -238,9 +240,10 @@ def history(session, csrf, ident, revision, values, active, page, rows=None):
         nominal = '—' if rate is None else text(format(rate.normalize(), 'f').replace('.', ',')) + '%'
         source_line = ('<p>Sumber<br><span class="wrap">' + text(source) + '</span></p><p>Bagian<br>' + text(article) + '</p>'
                        if source else '<p>Rujukan belum ditetapkan.</p>')
-        entries.append(f'<tr><td>{dates}</td><td>{text(pajak.PERLAKUAN[treatment])}</td><td>{nominal}</td>'
-                       f'<td>{dpp}</td><td><details class="row-details"><summary>Akun dan rujukan</summary>'
-                       f'<p>Akun PPN<br>{text(account) if account else "Belum dipetakan"}</p>{source_line}</details></td></tr>')
+        cells=[dates,text(pajak.PERLAKUAN[treatment]),nominal,dpp,'<details class="row-details"><summary>Akun dan rujukan</summary><p>Akun PPN<br>'+ (text(account)if account else'Belum dipetakan')+'</p>'+source_line+'</details>']
+        # (tenant, pajak_id, mulai) is an immutable UNIQUE version key in SQL006.
+        entries.append(mobile.record_row(cells,labels=('Masa berlaku','Perlakuan','Tarif nominal','Metode / faktor DPP','Rincian'),row_key='versi-pajak:'+str(ident)+':mulai:'+str(mulai)))
+    if rows is None:entries.append('<tr><td colspan="5" role="status">Memuat riwayat versi PPN…</td></tr>')
     if rows == []:
         entries.append('<tr><td colspan="5" class="empty">Tidak ada versi pada halaman ini.</td></tr>')
     identity = ('<p class="wrap"><strong>' + text(values.get('nama')) + '</strong> · ' + text(values.get('kode'))
@@ -250,12 +253,12 @@ def history(session, csrf, ident, revision, values, active, page, rows=None):
                    + f'<input type="hidden" name="revisi" value="{revision}"><input type="hidden" name="aktif" value="{int(not active)}">'
                    + '<button class="subtle" type="submit"' + (' disabled' if rows is None else '') + '>'
                    + ('Arsipkan aturan' if active else 'Aktifkan kembali') + '</button></form>')
-    return ('<div class="ppn"><section class="panel">' + identity + '<div class="action-row"><span class="badge-status">'
+    return (mobile.STYLE+'<div class="ppn"><section class="panel">' + identity + '<div class="action-row"><span class="badge-status">'
             + 'Status katalog · ' + status + '</span>' + status_form + '</div>'
             + table('Riwayat versi PPN', ('Masa berlaku', 'Perlakuan', 'Tarif nominal', 'Metode / faktor DPP', 'Rincian'),
-                    ''.join(entries))
+                    ''.join(entries)).replace('<table>','<table data-record-list data-list-primary>',1)
             + navigate(f'/pajak/{ident}', page, bool(rows and len(rows) > list_size()), {})
-            + '</section></div>')
+            + mobile.SCRIPT+'</section></div>')
 
 
 @router.get('/pajak/{ident}')

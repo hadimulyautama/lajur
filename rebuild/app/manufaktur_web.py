@@ -10,6 +10,7 @@ from . import manufaktur as domain,manufaktur_gate as gate,manufaktur_tampilan a
 from .persediaan_forms import response_page,checked_json
 from .tampilan_tanggal import waktu_tampil
 from . import formula_opsional_gate
+from . import daftar_transaksi_mobile as mobile
 from .kas_bank import rupiah
 from . import produk_persediaan
 
@@ -70,9 +71,11 @@ def editor(conn,active,csrf,ident,rev,values,*,loading=False,error=''):
 def listing(q,status,page,records=None):
     rows=''
     for ident,sku,name,active,revision,unit in (records or [])[:list_size()]:
-        rows+='<tr><td><a href="/manufaktur/'+str(ident)+'">'+text(name)+'</a><small>'+text(sku)+'</small></td><td>'+text(unit)+'</td><td>Versi '+str(revision)+'</td><td>'+('Aktif' if active else 'Diarsipkan')+'</td></tr>'
+        cells=['<a href="/manufaktur/'+str(ident)+'">'+text(name)+'</a><small>'+text(sku)+'</small>',text(unit),'Versi '+str(revision),'Aktif' if active else 'Diarsipkan']
+        rows+=mobile.row(cells,day=None,url='/manufaktur/'+str(ident),number=sku,party=name,amount='',status='Aktif' if active else 'Diarsipkan',status_kind='success' if active else 'neutral',marker='Formula versi '+str(revision),balance='Satuan hasil: '+str(unit))
     if records==[]:rows='<tr><td colspan="4">Belum ada produk manufaktur yang cocok. Tambahkan produk beserta formulanya.</td></tr>'
-    return catalog.STYLES+'<div class="catalog"><section class="panel">'+catalog.table('Produk manufaktur',('Produk / SKU','Satuan hasil','Formula','Status'),rows)+catalog.navigate('/manufaktur',page,bool(records and len(records)>list_size()),dict(q=q,status=status))+'</section></div>'
+    elif records is None:rows='<tr><td colspan="4" role="status">Memuat produk manufaktur…</td></tr>'
+    return catalog.STYLES+'<div class="catalog"><section class="panel">'+catalog.master_table('Produk manufaktur',('Produk / SKU','Satuan hasil','Formula','Status'),rows)+catalog.navigate('/manufaktur',page,bool(records and len(records)>list_size()),dict(q=q,status=status))+'</section></div>'
 
 
 @router.get('/manufaktur')
@@ -129,7 +132,7 @@ def receipt(request:Request,key:UUID):
 
 def history(conn,ident):
     records=conn.execute(history_sql('SELECT revisi,waktu FROM lajur.audit_produk_manufaktur WHERE produk_id=%s ORDER BY revisi DESC LIMIT 40','versi_page'),(ident,list_offset(list_page('versi_page')))).fetchall()
-    return '<section class="panel"><h2>Riwayat formula</h2><p>Versi terdahulu tetap tercatat. Produk komponen yang berformula ditautkan ke versinya saat disimpan.</p><ul>'+''.join('<li><a href="/manufaktur/'+str(ident)+'/versi/'+str(rev)+'">Versi '+str(rev)+'</a> · '+text(waktu_tampil(at))+'</li>' for rev,at in records[:list_size()])+'</ul>'+history_controls(records,'versi_page','Versi formula per halaman')+'</section>'
+    return mobile.STYLE+'<section class="panel"><h2>Riwayat formula</h2><p>Versi terdahulu tetap tercatat. Produk komponen yang berformula ditautkan ke versinya saat disimpan.</p><ul data-record-items data-list-items data-list-primary>'+''.join('<li data-record-row data-row-key="'+text('formula:'+str(ident)+':revisi:'+str(rev))+'"><a href="/manufaktur/'+str(ident)+'/versi/'+str(rev)+'">Versi '+str(rev)+'</a> · '+text(waktu_tampil(at))+'</li>' for rev,at in records[:list_size()])+'</ul>'+history_controls(records,'versi_page','Versi formula per halaman')+'</section>'+mobile.SCRIPT
 
 
 @router.get('/manufaktur/{ident}')

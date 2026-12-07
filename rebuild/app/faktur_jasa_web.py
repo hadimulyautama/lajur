@@ -186,16 +186,20 @@ def draft_default():
 
 
 def list_html(rows=None):
+    from . import daftar_transaksi_mobile as mobile
     columns=('Nomor','Pelanggan','Tanggal','Jatuh tempo','Status pembukuan','Total')
-    entries=''
-    for ident,no,name,day,due,posted,total in (rows or [])[:list_size()]:
-        values=(name,tanggal_tampil(day),tanggal_tampil(due),'Diposting' if posted else 'Draf',
-                kas_bank.rupiah(total) if posted else '—')
-        entries+=f'<tr><td><a href="{URL}/{ident}">{txt(no)}</a></td>'+''.join('<td>'+(sales_view.badge(x) if n==3 else txt(x))+'</td>' for n,x in enumerate(values))+'</tr>'
-    if rows==[]:
-        entries='<tr><td colspan="6">Tidak ada faktur yang sesuai.</td></tr>'
-    return ('<section class="panel sales-list"><div class="table-wrap" tabindex="0" role="region" aria-label="Daftar Faktur Jasa"><table><thead><tr>'
-            +''.join(f'<th scope="col">{x}</th>' for x in columns)+f'</tr></thead><tbody>{entries}</tbody></table></div></section>')
+    entries='';previous=None
+    for ident,no,name,day,due,posted,total in(rows or[])[:list_size()]:
+        status='Diposting'if posted else'Draf'
+        cells=['<a href="'+URL+'/'+str(ident)+'">'+txt(no)+'</a>',txt(name),txt(tanggal_tampil(day)),txt(tanggal_tampil(due)),sales_view.badge(status),txt(kas_bank.rupiah(total)if posted else'—')]
+        key,label=mobile.month(day)
+        if key!=previous:entries+=mobile.heading(day,6)
+        previous=key
+        entries+=mobile.row(cells,day=day,url=URL+'/'+str(ident),number=no,party=name,amount=kas_bank.rupiah(total)if posted else'Belum diposting',status=status,balance='Jatuh tempo '+tanggal_tampil(due))
+    if rows is None:entries='<tr data-list-decoration="loading"><td colspan="6" role="status">Memuat Faktur Jasa…</td></tr>'
+    elif rows==[]:entries='<tr><td colspan="6">Tidak ada faktur yang sesuai.</td></tr>'
+    return(mobile.STYLE+'<section class="panel sales-list"><div class="table-wrap" tabindex="0" role="region" aria-label="Daftar Faktur Jasa"><table data-transaction-list data-list-primary><thead><tr>'
+           +''.join('<th scope="col">'+x+'</th>'for x in columns)+'</tr></thead><tbody>'+entries+'</tbody></table></div></section>'+mobile.SCRIPT)
 
 
 @router.get(URL)
@@ -250,6 +254,7 @@ def duplicate(request: Request, ident: UUID):
 
 @router.get(URL+'/piutang')
 def piutang(request: Request, sampai: str='', page: int=1):
+    from . import daftar_transaksi_mobile as mobile
     active=session(request)
     try:
         day=date.fromisoformat(sampai) if sampai else biaya_terutang.hari_ini()
@@ -266,11 +271,12 @@ def piutang(request: Request, sampai: str='', page: int=1):
             values=(name,tanggal_tampil(due),kas_bank.rupiah(total),kas_bank.rupiah(paid),kas_bank.rupiah(balance),max(0,age))
             target='/penjualan/pengiriman' if kind=='pengiriman' else '/penjualan/barang' if kind=='barang' else URL
             if kind=='pengiriman':no+=' · Belum ditagih'
-            body+=f'<tr><td><a href="{target}/{ident}">{txt(no)}</a></td>'+''.join(f'<td>{txt(v)}</td>' for v in values)+'</tr>'
+            body+=mobile.record_row([f'<a href="{target}/{ident}">{txt(no)}</a>',*(txt(v)for v in values)],labels=columns,row_key='receivable:'+kind+':'+str(ident))
+        if rows is None:body='<tr data-list-decoration="state"><td colspan="7" role="status">Memuat piutang pelanggan…</td></tr>'
         if rows==[]:
             body='<tr><td colspan="7">Tidak ada piutang terbuka pada tanggal ini.</td></tr>'
-        return ('<section class="panel"><div class="table-wrap" tabindex="0"><table><thead><tr>'
-                +''.join(f'<th scope="col">{name}</th>' for name in columns)+f'</tr></thead><tbody>{body}</tbody></table></div></section>')
+        return (mobile.STYLE+'<section class="panel"><div class="table-wrap" tabindex="0"><table data-record-list data-list-primary><thead><tr>'
+                +''.join(f'<th scope="col">{name}</th>' for name in columns)+f'</tr></thead><tbody>{body}</tbody></table></div></section>'+mobile.SCRIPT)
     def load():
         from . import penjualan_barang_gate,penjualan_barang_read
         with web._principal(active,read_snapshot=True) as conn:

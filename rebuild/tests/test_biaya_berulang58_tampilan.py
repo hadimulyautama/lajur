@@ -125,14 +125,18 @@ class RecurringExpenseScreenTests(unittest.TestCase):
         self.assertEqual([attrs['href'] for attrs in current], ['/biaya/berulang'])
         self.assertFalse(any(attrs.get('role') in ('tab', 'tablist') for tag, attrs in shell.tags))
         self.assertIn('Semua Biaya hasil', empty.text)
-        self.assertIn('bayar sekarang dan pajak belum termasuk', empty.text)
+        self.assertIn('Aturan PPN ada pada setiap item', empty.text)
+        self.assertIn('snapshot pada Biaya hasil', empty.text)
 
     def test_mobile_and_desktop_share_one_table_body_for_server_pagination(self):
         parsed = Markup(screen.list_panel([state()]))
         self.assertEqual(sum(tag == 'table' for tag, attrs in parsed.tags), 1)
         self.assertEqual(sum(tag == 'tbody' for tag, attrs in parsed.tags), 1)
         self.assertEqual(sum(tag == 'td' and 'data-label' in attrs for tag, attrs in parsed.tags), 6)
-        self.assertEqual(sum(tag == 'a' and attrs.get('href') == '/biaya/berulang/'+str(ROOT) for tag, attrs in parsed.tags), 1)
+        detail_links=[attrs for tag,attrs in parsed.tags if tag=='a'and attrs.get('href')=='/biaya/berulang/'+str(ROOT)]
+        self.assertEqual(len(detail_links),2)
+        self.assertEqual(sum('transaction-mobile-card'in attrs.get('class','').split()for attrs in detail_links),1)
+        self.assertEqual(sum(tag=='table'and'data-list-primary'in attrs for tag,attrs in parsed.tags),1)
         self.assertTrue(any(tag == 'table' and 'biaya-responsive-table' in attrs.get('class', '') for tag, attrs in parsed.tags))
         self.assertTrue(all(attrs.get('scope') == 'col' for tag, attrs in parsed.tags if tag == 'th'))
 

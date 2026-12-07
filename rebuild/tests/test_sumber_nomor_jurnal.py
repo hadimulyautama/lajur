@@ -27,6 +27,46 @@ class ReadOnlyResolver(unittest.TestCase):
   c=C();r=numbers.resolve(c,[journal])[journal]
   self.assertEqual(r['nomor'],'BY-2026-1');self.assertEqual(r['nomor_versi'],'BY-2026-1.V2');self.assertEqual(r['sumber'][1],'/biaya/dokumen/'+str(doc));self.assertEqual(c.n,2)
   self.assertNotIn('INSERT',c.sql);self.assertNotIn('UPDATE',c.sql);self.assertNotIn('setval',c.sql)
+ def test_uuid_and_compound_dp_document_links_have_one_union_text_type(self):
+  journal,dp_journal,parent,dp=uuid4(),uuid4(),uuid4(),uuid4()
+  sources=(numbers.SOURCES[0],numbers.SOURCES[2])
+  compound=str(parent)+'/dp/'+str(dp)
+  class C:
+   def __init__(self):self.calls=[]
+   def execute(self,sql,args):self.calls.append((sql,args));return self
+   def fetchall(self):
+    if len(self.calls)==1:return [('lajur.'+n,True)for spec in sources for n in spec.tables]
+    return [(journal,'SJ-1','SJ-1',str(parent),'Pengiriman','/penjualan/pengiriman/','buat','R-1'),
+            (dp_journal,'DPJ-1','DPJ-1',compound,'DP Pemesanan','/penjualan/pemesanan/','buat','R-2')]
+  c=C()
+  with patch.object(numbers,'SOURCES',sources),patch('app.nomor_jurnal.gate.configured',return_value=False):
+   result=numbers.resolve(c,[journal,dp_journal])
+  sql,params=c.calls[1]
+  for spec in sources:
+   self.assertIn('('+spec.document+')::text AS dokumen',sql)
+   self.assertIn(spec.journal+' AS jurnal',sql)
+  self.assertEqual(set(result),{journal,dp_journal})
+  self.assertEqual(result[journal]['sumber'],('Pengiriman','/penjualan/pengiriman/'+str(parent)))
+  self.assertEqual(result[dp_journal]['sumber'],('DP Pemesanan','/penjualan/pemesanan/'+compound))
+  self.assertEqual(result[dp_journal]['nomor'],'DPJ-1')
+  self.assertEqual(tuple(params),(sources[0].label,sources[0].path,sources[0].kind,[journal,dp_journal],
+                           sources[1].label,sources[1].path,sources[1].kind,[journal,dp_journal]))
+ def test_all_readable_source_branches_normalize_only_document_url_type(self):
+  class C:
+   def __init__(self):self.calls=[]
+   def execute(self,sql,args):self.calls.append((sql,args));return self
+   def fetchall(self):
+    if len(self.calls)==1:return [('lajur.'+n,True)for spec in numbers.SOURCES for n in spec.tables]
+    return []
+  c=C()
+  with patch('app.nomor_jurnal.gate.configured',return_value=False):
+   self.assertEqual(numbers.resolve(c,[uuid4()]),{})
+  sql=c.calls[1][0]
+  self.assertEqual(sql.count(')::text AS dokumen'),len(numbers.SOURCES))
+  for spec in numbers.SOURCES:
+   self.assertIn(spec.journal+' AS jurnal,'+spec.number+' AS nomor,'+spec.physical+' AS nomor_versi,',sql)
+  for forbidden in ('INSERT','UPDATE','setval','SET ROLE','SECURITY DEFINER'):
+   self.assertNotIn(forbidden,sql)
  def test_conflicting_structured_sources_are_not_silently_chosen(self):
   journal,doc=uuid4(),uuid4()
   class C:
