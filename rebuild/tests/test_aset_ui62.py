@@ -199,7 +199,7 @@ class ReadWindows(TestCase):
             request=SimpleNamespace(url=SimpleNamespace(path='/pembelian-aset',query='q=Mesin&per_page=10&page=2'))
             async def consume(response):
                 return ''.join([chunk.decode()if isinstance(chunk,bytes)else chunk async for chunk in response.body_iterator])
-            with patch.object(purchase,'session',lambda r:('actor','company')),patch.object(purchase.web,'_session',lambda r:('actor','company')),patch.object(purchase.web,'_principal',principal),patch.object(aset_adapter62,'sql',lambda c,s:s),patch.object(purchase.web,'_page',lambda title,body,active:HTMLResponse('<main>'+body+'</main>')),patch.object(purchase.gate,'operational_ready',lambda c:True),patch.object(ui,'bind_verified',lambda c:None):
+            with patch('app.aset_startup65.installed',return_value=False),patch.object(purchase,'session',lambda r:('actor','company')),patch.object(purchase.web,'_session',lambda r:('actor','company')),patch.object(purchase.web,'_principal',principal),patch.object(aset_adapter62,'sql',lambda c,s:s),patch.object(purchase.web,'_page',lambda title,body,active:HTMLResponse('<main>'+body+'</main>')),patch.object(purchase.gate,'operational_ready',lambda c:True),patch.object(ui,'bind_verified',lambda c:None):
                 html=asyncio.run(consume(purchase.listing(request,q='Mesin')))
         finally:list_paging._current.reset(token)
         self.assertEqual(calls[0][1],('Mesin',11,10));self.assertIn('LIMIT %s OFFSET %s',calls[0][0])
