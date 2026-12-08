@@ -9,7 +9,8 @@ from fastapi.responses import RedirectResponse,JSONResponse
 from . import web,aset_gate62 as gate,aset_startup65 as spec,aset_ui_web as ui
 from . import pembelian_aset65 as domain,pembelian_aset65_ui as view
 from . import pembelian_dokumen as documents,pembelian_dokumen_form as form,pembelian_dokumen_ui as editor
-from .produk_web import _browser_form
+from urllib.parse import parse_qsl
+from starlette.datastructures import FormData
 from .list_paging import size,page as list_page,controls
 from .isian_tanggal import parse as parse_day
 from .jurnal import JurnalTidakValid
@@ -18,7 +19,24 @@ from psycopg.types.json import Jsonb
 router=APIRouter()
 
 
-async def submitted_form(request:Request):return await _browser_form(request,1200)
+# Route-local bound: 40 commercial rows at every text limit, even four-byte
+# Unicode percent-encoded by a browser, fit below 2 MiB. The shared 64 KiB
+# product/transaction parser keeps its existing limit and behavior.
+MAX_FORM_BYTES=2*1024*1024
+MAX_FORM_FIELDS=1200
+
+
+async def submitted_form(request:Request):
+    if request.headers.get('content-type','').split(';',1)[0].strip().lower()!='application/x-www-form-urlencoded':
+        raise HTTPException(415,'Format formulir tidak didukung.')
+    body=bytearray()
+    async for chunk in request.stream():
+        if len(body)+len(chunk)>MAX_FORM_BYTES:
+            raise HTTPException(413,'Formulir Pembelian Aset melebihi batas 2 MiB.')
+        body.extend(chunk)
+    try:pairs=parse_qsl(body.decode('ascii'),keep_blank_values=True,errors='strict',max_num_fields=MAX_FORM_FIELDS)
+    except(ValueError,UnicodeError):raise HTTPException(422,'Formulir tidak valid.')from None
+    return FormData(pairs)
 
 
 def active_session(request):
