@@ -234,7 +234,11 @@ def form(request:Request,ident:UUID,action:str,asal:str=''):
     active=session(request,financial=True)
     if action not in domain.FIELDS:raise HTTPException(404,'Tindakan tidak tersedia.')
     with web._principal(active,read_snapshot=True)as c:h=load(c,ident)
-    return editor(request,active,h,action,v=dict(asal=asal))
+    notice=''
+    if h.get('has_depreciation_plan'):
+        if action=='balik'and any(str(e[0])==asal and e[1]=='akui'for e in h.get('events',[])):notice=PLAN_HOLD
+        elif action=='akui':notice='Pengakuan pengganti belum tersedia untuk aset yang sudah memiliki rencana penyusutan. Penghentian tidak membuka koreksi.'
+    return editor(request,active,h,action,v=dict(asal=asal),error=notice)
 
 
 @router.post(domain.BASE+'/{ident}/aksi/{action}')
@@ -265,7 +269,7 @@ def save(request:Request,ident:UUID,action:str,data=Depends(browser_form)):
         text=('Hasil belum pasti; periksa request yang sama.'if uncertain else'Skenario ditahan. Periksa bukti, pengakuan, saldo, akun, pajak/charges dan periode; tinjau ulang. Isian dipertahankan.')
         if not uncertain and h.get('has_depreciation_plan'):
             if action=='balik'and any(str(e[0])==v.get('asal')and e[1]=='akui'for e in h.get('events',[])):text=PLAN_HOLD+' Isian dipertahankan.'
-            elif action=='akui':text='Aset sudah memiliki rencana penyusutan. Pengakuan pengganti memerlukan penyelesaian koreksi rencana berjejak. Isian dipertahankan.'
+            elif action=='akui':text='Pengakuan pengganti belum tersedia untuk aset yang sudah memiliki rencana penyusutan. Penghentian tidak membuka koreksi. Isian dipertahankan.'
         return editor(request,active,h,action,v=v,error=text,code=503 if uncertain else 409,uncertain=uncertain)
 
 

@@ -36,3 +36,15 @@ Setelah64 committed, minimum rollback adalah reader64 dengan flags0. Reader63 bu
 ## Antrean berikut
 
 Handoff UX Penawaran Aset `04906c2` dari Tim Laporan berikut setelah hotfix ini, sebelum implementasi Pembelian umum. Rancangan Pembelian umum `f0ca3de5` tetap terpisah; Penawaran/Pesanan tidak mencatat stok/piutang/utang/jurnal. Tidak ada sumber posting kedua.
+
+### Penutupan lanjutan kandidat2689d98 (belum hosted)
+
+Operator penuh612f80fc93e448549f9ad8cff8f72f72 PASS/COMPLETED/UNFROZEN pada cold-copy native. Sumber dan target172tabel/4sequence pulih identik dalam database karantina; dump5.256.500 dan5.271.831byte tetap di volume fixture. Histori sumber memuat dua jurnal penyusutan, aktor pembuat nonaktif; tidak direaktivasi. Ini same-cluster, bukan lost-volume/PITR.
+
+Regresi sesudah satu jurnal menggunakan varian CUTOFF dengan admin yang memang aktif, bukan memberi hak baru. Target namedDB pertama ditolak guard resmi; varian kemudian dipindah secara reversibel ke nama postgres yang diwajibkan. Percobaan harness tanpa PGOPTIONS operator timeout dan dibuktikan rollback/source63 exact serta backend berhenti sebelum kelanjutan. Dengan setting child yang sama persis dengan operator (termasuk jit=off), SQL0,646detik dan penolakan pembalik lulus; bukan benchmark kausalitas JIT atau bukti performa Railway. Seluruh172tabel/4sequence tetap setelah penolakan; fixture sumber dan hasil operator sebelumnya dipertahankan.
+
+Actual System tick64 melalui AsyncConnection TLS verify-full lulus untuk dua perusahaan, lima koneksi ditutup, antrean kosong/0 dispatch, heartbeat siap keduanya. Seluruh fakta kecuali tabel heartbeat dan empat sequence tetap. Ini bukti transport/registry64; proof jurnal bulanan72 diteruskan, tidak diklaim diuji ulang.
+
+HTTP aplikasi final lulus login/CSRF, detail dengan alasan, form/bookmark409 mempertahankan input/request, Batal tanpa tulis, dan tenantB403/404. Belum ada visual browser delta/hosted64. Smoke hosted72 sebelumnya mencakup daftar/form kosong1366/390 dan judul/Kembali sejajar; tidak membuktikan dokumen aset terisi. Tidak ada transaksi Beta atau fullCI.
+
+UX independent: guard/alasan inti PASS tanpaP1/P2. DuaP3 ditutup: GET bookmark/form tetap200 tetapi alasan ditampilkan sebelum input; error pengakuan pengganti menyebut belum tersedia, tidak menjanjikan alur koreksi. POST tetap409 dan input dijaga. Tidak mengklaim GET409.

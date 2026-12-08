@@ -7,7 +7,7 @@ sys.path[:0]=["/tmp/qa-deps","/tmp/qa-aset64","/candidate/rebuild/tools"]
 import psycopg
 from fastapi.testclient import TestClient
 assert os.environ.get("SYNTHETIC_CORE_ONLY")=="1" and not any(k.startswith("RAILWAY_")for k in os.environ)
-OUT=Path("/tmp/qa-aset64/http64-new-run.json");assert not OUT.exists()
+OUT=Path("/tmp/qa-aset64/http64-after-upfront.json");assert not OUT.exists()
 DB="lajur_aset64_p2_after_v2";SOURCE="lajur_aset63_ui_v5"
 auth=json.loads(Path("/tmp/root61-auth.private.json").read_text());sy=json.loads(Path("/tmp/aset63-system-auth.private.json").read_text())
 passwords=dict(auth["db_passwords"]);passwords.update(sy["system_passwords"])
@@ -71,6 +71,7 @@ try:
  check("actual-detail-explains-plan-hold-without-reversal-link")
  # Direct old/bookmarked action still goes through backend guard and retains the input.
  path=detail+"/form/balik";r=request(client,"GET",path+"?asal="+str(source));assert r.status_code==200
+ assert "dasar rencana penyusutan"in r.text
  data=form(r.text,detail+"/aksi/balik")|dict(bukti="Fixture blocked reversal preview",aksi="pratinjau")
  before=full()
  r=request(client,"POST",detail+"/aksi/balik",data);assert r.status_code==409,(r.status_code,r.text[:200])

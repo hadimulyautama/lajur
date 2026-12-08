@@ -10,7 +10,7 @@ import subprocess
 import sys
 
 RULES=(
-    (('rebuild/app/aset_*.py','rebuild/migrations/0062_*.sql','rebuild/migrations/0063_*.sql','rebuild/tools/aset6[23]*.py','rebuild/tests/test_aset*.py'),('test_aset*.py','test_rekonsiliasi_gate61.py','test_rekonsiliasi_startup61.py','test_role_login_gate.py','test_otomasi_perusahaan.py','test_berulang_perusahaan.py','test_jurnal_berulang_runner.py','test_biaya_dimuka_runner.py','test_biaya_berulang58_runner.py','test_nomor_jurnal.py','test_sumber_nomor_jurnal.py','test_header_navigasi.py','test_list_paging.py','test_shell_stream.py')),
+    (('rebuild/app/aset_*.py','rebuild/migrations/0062_*.sql','rebuild/migrations/0063_*.sql','rebuild/migrations/0064_*.sql','rebuild/tools/aset6[234]*.py','rebuild/qa/aset_tetap/formal64/*','rebuild/tests/test_aset*.py'),('test_aset*.py','test_rekonsiliasi_gate61.py','test_rekonsiliasi_startup61.py','test_role_login_gate.py','test_otomasi_perusahaan.py','test_berulang_perusahaan.py','test_jurnal_berulang_runner.py','test_biaya_dimuka_runner.py','test_biaya_berulang58_runner.py','test_nomor_jurnal.py','test_sumber_nomor_jurnal.py','test_header_navigasi.py','test_list_paging.py','test_shell_stream.py')),
     (('rebuild/app/rekonsiliasi_bank*.py','rebuild/app/kas_bank_web.py','rebuild/app/role_login_gate.py','rebuild/migrations/0061_*.sql','rebuild/tools/rekonsiliasi61*.py','rebuild/tests/test_rekonsiliasi*.py'),('test_rekonsiliasi*.py','test_kas_bank.py','test_role_login_gate.py','test_pembelian_ppn60*.py','test_penawaran_startup.py','test_otomasi_perusahaan.py','test_berulang_perusahaan.py','test_jurnal_berulang_runner.py','test_biaya_dimuka_runner.py','test_biaya_berulang58_runner.py','test_neraca_saldo*.py','test_cetak_biaya_data.py','test_dokumen_biaya_cetak_tampilan.py','test_header_navigasi.py','test_header_context70.py','test_list_paging.py','test_shell_stream.py')),
     (('rebuild/app/dokumen_biaya_cetak*.py','rebuild/tests/test_cetak_biaya_data.py','rebuild/tests/test_dokumen_biaya_cetak_tampilan.py'),('test_cetak_biaya_data.py','test_dokumen_biaya_cetak_tampilan.py','test_biaya69_presentasi.py','test_riwayat_mobile70.py','test_shell_stream.py')),
     (('rebuild/app/neraca_saldo*.py','rebuild/tests/*neraca_saldo*.py'),('test_neraca_saldo*.py','test_isian_tanggal.py','test_shell_stream.py','test_list_paging.py')),
@@ -76,7 +76,7 @@ def plan(paths,root):
         tests.update(p.relative_to(root).as_posix() for p in (root/'rebuild/tests').glob(pattern) if '_pg' not in p.stem)
     tests.update(p for p in paths if p.startswith('rebuild/tests/test_') and p.endswith('.py') and '_pg' not in Path(p).stem and (root/p).is_file())
     # This note cannot authorize or start a full run. A manual user command is still required.
-    integration_risk=any(p.startswith(('rebuild/app/','rebuild/migrations/','rebuild/tools/','.github/workflows/'))
+    integration_risk=any(p.startswith(('rebuild/app/','rebuild/migrations/','rebuild/tools/','.github/workflows/','rebuild/qa/aset_tetap/formal64/'))
                          or any(fnmatch(p,g) for g in ('rebuild/start.py','rebuild/pg-start.sh','rebuild/Dockerfile*','railway*.json','rebuild/railway*.json','rebuild/requirements.txt'))
                          or (p.startswith('rebuild/tests/') and (not Path(p).name.startswith('test_') or '_pg' in Path(p).stem)) for p in paths)
     syntax=[p for p in paths if p.startswith('rebuild/') and p.endswith('.py') and (root/p).is_file()]
