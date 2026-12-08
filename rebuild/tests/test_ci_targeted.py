@@ -17,6 +17,15 @@ def workflow(name):
 
 
 class CIPolicy(unittest.TestCase):
+    def test_dependency64_migration_and_operator_select_asset_checks_without_full_suite(self):
+        for path in('rebuild/migrations/0064_dependensi_pengakuan_aset.sql','rebuild/tools/aset64_maintenance.py','rebuild/qa/aset_tetap/formal64/probe_public64.py'):
+            with self.subTest(path=path):
+                result=policy.plan([path],ROOT)
+                for name in('test_aset_dependency64.py','test_aset64_operator.py','test_aset63_operator.py','test_aset_reader72.py'):
+                    self.assertIn('rebuild/tests/'+name,result['tests'])
+                self.assertEqual(result['full_ci'],'NOT RUN')
+                self.assertTrue(result['integration_review_needed'])
+                self.assertFalse(any('_pg' in Path(name).stem for name in result['tests']))
     def test_bank61_selects_reader_operator_and_affected_reports_without_full_ci(self):
         result=policy.plan(['rebuild/migrations/0061_rekonsiliasi_bank_manual.sql'],ROOT)
         for name in('test_rekonsiliasi_startup61.py','test_rekonsiliasi_wiring61.py','test_rekonsiliasi61_operator.py','test_role_login_gate.py','test_kas_bank.py','test_neraca_saldo.py','test_cetak_biaya_data.py'):

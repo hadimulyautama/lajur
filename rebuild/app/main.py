@@ -201,10 +201,10 @@ def health():
         with psycopg.connect(host=config.host, dbname=config.nama, user=config.pengguna,
                              password=config.sandi, sslmode='verify-full', sslrootcert=config.ca,
                              connect_timeout=3) as connection:
-            from . import aset_startup63
+            from . import aset_gate62
             from .health_catalogue import HealthCatalogue
             connection.execute('SET TRANSACTION ISOLATION LEVEL REPEATABLE READ READ ONLY')
-            connection=HealthCatalogue(connection,aset_startup63.catalogue_checks())
+            connection=HealthCatalogue(connection,aset_gate62.contract(connection).catalogue_checks())
             from . import nomor_jurnal_gate as numbering
             if (numbering.configured() or numbering.installed(connection)) and not numbering.ready(connection):
                 raise ValueError('Penomoran jurnal belum siap.')
@@ -251,7 +251,7 @@ def health():
                 raise ValueError('Aset Tetap memerlukan posting aktif.')
             if assets.enabled()and not asset_automatic_ready:
                 raise ValueError('Aset Tetap memerlukan kontrak otomasi lengkap.')
-            if os.getenv('LAJUR_ASET_SUSUT_RUNNER_ENABLED')=='1'and(not assets.writable()or not asset_automatic_ready):
+            if os.getenv('LAJUR_ASET_SUSUT_RUNNER_ENABLED')=='1'and(not assets.writable()or not asset_automatic_ready or not assets.worker_ready(connection)):
                 raise ValueError('Worker aset memerlukan fitur dan reader otomasi aktif.')
             if asset_present and any(value=='1'for name,value in os.environ.items()if name.startswith('LAJUR_ASET_')and('CANDIDATE'in name or'ISOLATED'in name)):
                 raise ValueError('Mode fixture terpisah tidak boleh aktif pada instalasi aset formal.')
