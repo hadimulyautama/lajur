@@ -112,8 +112,9 @@ def parse(data):
         raise Invalid('jenis', 'Jenis dokumen tidak tersedia.')
     action = values['aksi']
     row_action = re.fullmatch(r'(hapus_baris|pilih_produk|pilih_pajak)\.(0|[1-9][0-9]?)', action)
-    if action not in ('simpan','tambah_baris') and not row_action:
+    if action not in ('simpan','tambah_baris','cari') and not row_action:
         raise Invalid('aksi', 'Tindakan formulir tidak tersedia.')
+    lookup = {}
     if values['sumber']:
         fields = {'tujuan','tanggal','referensi'}
         if set(values) != CONTROL | fields or values['jenis']!='pesanan' or values['revisi']!='0' or action!='simpan' or values['tujuan']!='stok':
@@ -123,6 +124,10 @@ def parse(data):
         rows = {}
         for key, value in pairs:
             if key in CONTROL | HEADER:
+                continue
+            choice_field = re.fullmatch(r'lookup\.(pemasok|(?:produk|pajak)\.(?:0|[1-9][0-9]?))\.(q|page)', key)
+            if choice_field:
+                lookup.setdefault(choice_field[1], {})[choice_field[2]] = value
                 continue
             match = re.fullmatch(r'item\.(0|[1-9][0-9]?)\.([a-z_]+)', key)
             if not match or match[2] not in ITEM:
@@ -134,7 +139,47 @@ def parse(data):
             raise Invalid('item', 'Tujuan atau baris formulir tidak sesuai.')
         raw = {key:values[key] for key in HEADER}
         raw['item'] = [rows[i] for i in range(len(rows))]
-    return {**{key:values[key] for key in CONTROL}, 'raw':raw}
+    result = {**{key:values[key] for key in CONTROL}, 'raw':raw}
+    for target, state in lookup.items():
+        if target!='pemasok' and int(target.split('.')[1])>=len(raw['item']):
+            raise Invalid('pilihan', 'Baris pencarian tidak tersedia.')
+        if set(state)!={'q','page'}:
+            raise Invalid('pilihan', 'Kontrol pencarian belum lengkap.')
+    # View state never belongs to raw input, snapshots or canonical receipt payloads.
+    nondefault = {k:v for k,v in lookup.items() if v!={'q':'','page':'1'}}
+    if nondefault:result['lookup']=nondefault
+    return result
+
+
+def lookup_state(values, target):
+    state = values.get('lookup', {}).get(target, {'q':'', 'page':'1'})
+    query, number = state['q'], state['page']
+    if type(query) is not str or len(query)>160 or type(number) is not str or not re.fullmatch(r'[1-9][0-9]{0,4}', number) or int(number)>10000:
+        raise Invalid('pilihan', 'Pencarian maksimal 160 karakter dan halaman 1–10000; isian dokumen tetap.')
+    return dict(q=query, page=int(number))
+
+
+def lookup_action(values, query_pairs):
+    result = deepcopy(values)
+    params = dict(query_pairs)
+    if len(query_pairs)!=len(params) or set(params)!={'pilihan','halaman'}:
+        raise Invalid('pilihan', 'Tujuan pencarian tidak sah; dokumen belum disimpan.')
+    target, direction = params['pilihan'], params['halaman']
+    match = re.fullmatch(r'(produk|pajak)\.(0|[1-9][0-9]?)', target)
+    if target not in ('semua','pemasok') and (not match or int(match[2])>=len(values['raw']['item'])):
+        raise Invalid('pilihan', 'Baris pencarian tidak tersedia.')
+    if target.startswith('pajak.'):_day(values['raw']['tanggal'])
+    if direction not in ('cari','sebelumnya','berikutnya') or target=='semua' and direction!='cari':
+        raise Invalid('pilihan', 'Tindakan pencarian tidak tersedia.')
+    targets = list(result.get('lookup', {})) if target=='semua' else [target]
+    for key in targets:
+        state = lookup_state(result, key)
+        number = 1 if direction=='cari' else max(1, state['page']+(-1 if direction=='sebelumnya' else 1))
+        if number>10000:raise Invalid('pilihan', 'Batas halaman pencarian tercapai.')
+        result.setdefault('lookup', {})[key] = dict(q=state['q'], page=str(number))
+    result['aksi']='simpan'
+    result['fingerprint']=''
+    return result
 
 
 def conversion_input(raw):
@@ -149,6 +194,8 @@ def edit_rows(values, *, record=None):
     if values.get('sumber') or record and record['snapshot'].get('asal_penawaran') and not re.fullmatch(r'pilih_pajak\.(0|[1-9][0-9]?)', values['aksi']):
         raise Invalid('item', 'Pesanan bersumber mempertahankan seluruh baris Penawaran; pemesanan sebagian belum tersedia.')
     rows = result['raw']['item']; action = result['aksi']
+    if action=='tambah_baris' or action.startswith('hapus_baris.'):
+        result.pop('lookup',None)  # Row-index view state cannot follow a different item.
     if action=='tambah_baris':
         if len(rows)>=documents.MAX_ITEMS:
             raise Invalid('item', 'Maksimal 40 baris barang.')
@@ -381,8 +428,13 @@ def options(conn, values):
             return documents.ident(value, 'pilihan') if value else ''
         except Invalid:
             return ''
-    result = dict(pemasok=choices(conn,'pemasok',selected=maybe(raw.get('pemasok',''))),
-                  produk=choices(conn,'produk'))
+    supplier_state = lookup_state(values, 'pemasok')
+    result = dict(pemasok=choices(conn,'pemasok', **supplier_state), produk=choices(conn,'produk'))
+    result['pemasok']['q'] = supplier_state['q']
+    selected_supplier = maybe(raw.get('pemasok',''))
+    if selected_supplier and not any(x['value']==selected_supplier for x in result['pemasok']['items']):
+        selected = choices(conn,'pemasok',selected=selected_supplier)['items']
+        result['pemasok']['selected_item'] = next((x for x in selected if x['value']==selected_supplier), None)
     try:
         day = _day(raw.get('tanggal',''))
     except Invalid:
@@ -400,13 +452,22 @@ def options(conn, values):
         selected = conn.execute(projection+' WHERE'+valid+' AND p.id=ANY(%s::uuid[]) ORDER BY p.id LIMIT 40',
                                 (day,day,[UUID(x) for x in tids])).fetchall()
         tax_map.update((item['value'],item) for item in _tax_items(selected))
-    def per_row(base, mapping, key):
+    cache = {}
+    def per_row(base, mapping, key, kind):
         output = {}
-        for row in rows:
+        for index, row in enumerate(rows):
+            target = kind+'.'+str(index)
+            state = lookup_state(values, target)
+            cache_key = (kind, state['q'], state['page'])
+            if cache_key not in cache:
+                if state==dict(q='',page=1):cache[cache_key]=base
+                elif kind=='pajak' and not day:cache[cache_key]=dict(items=[],more=False,page=1)
+                else:cache[cache_key]=choices(conn,kind,**state,**({'date':day} if kind=='pajak' else {}))
+            page = cache[cache_key]
             selected = mapping.get(maybe(row.get(key,'')))
-            items = ([selected] if selected else []) + [item for item in base['items'] if not selected or item['value']!=selected['value']]
-            output[row['id']] = {**base,'items':items[:20]}
+            # Keep all twenty page results; a retained selection is a separate option.
+            output[row['id']] = {**page, 'q':state['q'], 'selected_item':selected}
         return output
-    result['produk_per_item'] = per_row(result['produk'],product_map,'produk')
-    result['pajak_per_item'] = per_row(result['pajak'],tax_map,'pajak_id')
+    result['produk_per_item'] = per_row(result['produk'],product_map,'produk','produk')
+    result['pajak_per_item'] = per_row(result['pajak'],tax_map,'pajak_id','pajak')
     return result

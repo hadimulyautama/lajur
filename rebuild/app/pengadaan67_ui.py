@@ -1,6 +1,7 @@
 """Commercial purchasing presentation. No stock, tax arithmetic or posting."""
 from html import escape
 import json,re
+from urllib.parse import urlencode
 from . import pembelian_dokumen_ui as base,aset_ui_web as ui
 from .pembelian_navigasi67 import nav
 from .isian_tanggal import field as date_field,STYLE as DATE_STYLE,SCRIPT as DATE_SCRIPT
@@ -39,14 +40,27 @@ def control(name,label,value='',*,required=False,attrs='',error=False):
     return '<label for="'+h(ident)+'">'+h(label)+'<input id="'+h(ident)+'" name="'+h(name)+'" value="'+h(value)+'"'+(' required'if required else'')+(' aria-invalid="true" aria-describedby="document-error"'if error else'')+' '+attrs+'></label>'
 
 
-def choose(name,label,items,value='',*,required=False,kind='',action='',error=False):
-    data=items or {};rows=list(data.get('items',[]));selected=str(value or'')
+def choice_items(data):
+    rows=list((data or {}).get('items',[]));selected=(data or {}).get('selected_item')
+    if selected and not any(str(x['value'])==str(selected['value'])for x in rows):rows.append(selected)
+    return rows
+
+
+def choose(name,label,items,value='',*,required=False,kind='',action='',error=False,root='',lookup=None):
+    data=items or {};rows=choice_items(data);selected=str(value or'')
     if selected and not any(str(x['value'])==selected for x in rows):rows.append(dict(value=selected,label='Pilihan semula — periksa status'))
+    target='pemasok'if kind=='pemasok'else kind+'.'+name.split('.')[1]
+    state=lookup or {'q':data.get('q',''),'page':str(data.get('page',1))}
     ident='procurement-'+name.replace('.','-')
     body='<div class="procurement-picker" data-commercial-picker data-kind="'+h(kind)+'"><label for="'+h(ident)+'">'+h(label)+'<select id="'+h(ident)+'" name="'+h(name)+'"'+(' required'if required else'')+(' aria-invalid="true" aria-describedby="document-error"'if error else'')+'><option value="">Pilih '+h(label.lower())+'</option>'
     for row in rows:
-        body+='<option value="'+h(row['value'])+'" data-choice="'+h(serial(row))+'"'+(' selected'if str(row['value'])==selected else'')+'>'+h(row['label'])+'</option>'
-    body+='</select></label><details><summary>Cari '+h(label.lower())+'</summary><label>Cari nama atau kode<input type="search" maxlength="160" data-commercial-query autocomplete="off"></label><div class="lookup-actions"><button class="secondary" type="button" data-commercial-search>Cari</button><button class="secondary" type="button" data-commercial-prev'+(' disabled'if int(data.get('page',1))<=1 else'')+'>Pilihan sebelumnya</button><button class="secondary" type="button" data-commercial-next'+(''if data.get('more')else' disabled')+'>Pilihan berikutnya</button></div><p role="status" data-commercial-state>20 pilihan per muat. Pencarian tidak menyimpan dokumen.</p></details>'
+        retained=selected==str(row['value']) and not any(str(x['value'])==selected for x in data.get('items',[]))
+        body+='<option value="'+h(row['value'])+'" data-choice="'+h(serial(row))+'"'+(' selected'if str(row['value'])==selected else'')+'>'+h(row['label'])+(' · pilihan tersimpan'if retained else'')+'</option>'
+    body+='</select></label><details'+(' open'if state['q']or state['page']!='1'else'')+'><summary>Cari '+h(label.lower())+'</summary><label>Cari nama atau kode<input type="search" name="lookup.'+h(target)+'.q" value="'+h(state['q'])+'" maxlength="160" data-commercial-query autocomplete="off"></label>'+hidden('lookup.'+target+'.page',state['page']).replace('<input ','<input data-commercial-page ',1)+'<div class="lookup-actions">'
+    for direction,caption,attribute,disabled in(('cari','Cari','search',False),('sebelumnya','Pilihan sebelumnya','prev',int(data.get('page',1))<=1),('berikutnya','Pilihan berikutnya','next',not data.get('more'))):
+        url=root+'/simpan?'+urlencode(dict(pilihan=target,halaman=direction))
+        body+='<button class="secondary" type="submit" name="aksi" value="cari" formaction="'+h(url)+'" formnovalidate data-commercial-'+attribute+(' disabled'if disabled else'')+'>'+caption+'</button>'
+    body+='</div><p role="status" data-commercial-state>Halaman '+h(data.get('page',1))+' · '+str(len(data.get('items',[])))+' pilihan (maksimal 20 per muat). Pilihan tersimpan di luar halaman tetap tersedia. Pencarian tidak menyimpan dokumen.</p></details>'
     if action:body+='<button class="secondary" type="submit" name="aksi" value="'+h(action)+'" formnovalidate data-pick-server>Gunakan pilihan '+h(label.lower())+'</button>'
     return body+'</div>'
 
@@ -85,10 +99,10 @@ def editor(ident,values,options,record=None,*,error='',field='',snapshot=None,un
     if error:body+='<p role="alert" tabindex="-1" id="document-error">'+h(friendly_error(error))+'</p>'
     if uncertain:body+=ui.recovery(BASE+'/status/'+values['permintaan'])
     body+=ui.form_open(root+'/simpan',uncertain).replace('<form ','<form class="supplier-goods" data-commercial-editor ',1)+_envelope(values)+hidden('tujuan',raw.get('tujuan','stok'))
-    body+='<button type="submit" name="aksi" value="simpan" hidden aria-hidden="true" tabindex="-1">Simpan</button>'
+    body+='<button type="submit" name="aksi" value="cari" formaction="'+h(root+'/simpan?pilihan=semua&halaman=cari')+'" formnovalidate hidden aria-hidden="true" tabindex="-1">Cari tanpa menyimpan</button>'
     body+='<fieldset class="document-fields"'+(' disabled'if uncertain else'')+'><fieldset><legend>Pemasok dan dokumen</legend>'
     if locked:body+=hidden('pemasok',raw['pemasok'])+'<p>Pemasok: '+h(record['snapshot']['pemasok']['nama'])+' · sumber tetap</p>'
-    else:body+=choose('pemasok','Pemasok',options.get('pemasok',{}),raw.get('pemasok',''),required=True,kind='pemasok',error=field=='pemasok')
+    else:body+=choose('pemasok','Pemasok',options.get('pemasok',{}),raw.get('pemasok',''),required=True,kind='pemasok',error=field=='pemasok',root=root,lookup=values.get('lookup',{}).get('pemasok'))
     body+='<p>Nomor diberikan otomatis saat Simpan.</p><div class="document-meta">'+DATE_STYLE+date_field('tanggal','Tanggal dokumen',raw.get('tanggal',''),prefix='commercial',help_id='commercial-date-help',error=error if field=='tanggal'else None)
     for name,label,limit in(('nomor_pemasok','Nomor dokumen pemasok (opsional)',160),('termin','Termin (opsional)',80),('referensi','Referensi (opsional)',160)):
         body+=control(name,label,raw.get(name,''),attrs='maxlength="'+str(limit)+'"',error=field==name)
@@ -99,9 +113,9 @@ def editor(ident,values,options,record=None,*,error='',field='',snapshot=None,un
         prefix='item.'+str(i)+'.';body+='<fieldset data-commercial-row data-row-index="'+str(i)+'"><legend>Barang '+str(i+1)+'</legend>'
         for key in('id','nama','jenis','merek','model','spesifikasi','produk_revisi','versi_pajak'):body+=hidden(prefix+key,row.get(key,''))
         body+='<div class="goods-main">'
-        data=options.get('produk_per_item',{}).get(row['id'],options.get('produk',{}));meta=next((x for x in data.get('items',[])if str(x['value'])==str(row.get('produk'))),{})
+        data=options.get('produk_per_item',{}).get(row['id'],options.get('produk',{}));meta=next((x for x in choice_items(data)if str(x['value'])==str(row.get('produk'))),{})
         if locked:body+=hidden(prefix+'produk',row['produk'])+'<p><strong>'+h(row['nama'])+'</strong><br>Produk sumber tetap</p>'
-        else:body+=choose(prefix+'produk','Produk',data,row.get('produk',''),required=True,kind='produk',action='pilih_produk.'+str(i),error=field in(prefix+'produk',prefix+'produk_revisi',prefix+'nama'))
+        else:body+=choose(prefix+'produk','Produk',data,row.get('produk',''),required=True,kind='produk',action='pilih_produk.'+str(i),error=field in(prefix+'produk',prefix+'produk_revisi',prefix+'nama'),root=root,lookup=values.get('lookup',{}).get('produk.'+str(i)))
         body+=control(prefix+'jumlah','Jumlah',row.get('jumlah',''),required=True,attrs='inputmode="decimal" maxlength="24"'+(' readonly'if locked else''),error=field==prefix+'jumlah')
         if locked:body+=hidden(prefix+'satuan',row['satuan'])+'<p>Satuan sumber: '+h(row['satuan'])+'</p>'
         else:
@@ -111,15 +125,18 @@ def editor(ident,values,options,record=None,*,error='',field='',snapshot=None,un
         price=control(prefix+'harga','Harga satuan (Rp)',row.get('harga',''),required=True,attrs='inputmode="decimal" maxlength="24" data-commercial-price',error=field==prefix+'harga')
         body+=price.replace('Harga satuan (Rp)','Harga satuan (Rp / <span data-commercial-price-unit>'+h(row.get('satuan')or'satuan terpilih')+'</span>)',1)+'</div><p class="lookup-note" data-commercial-product-note>Jumlah dasar dan rasio satuan diperiksa oleh server; harga mengikuti satuan terpilih.</p>'
         body+='<div class="goods-optional"><label>Estimasi PPN<select name="'+prefix+'mode_pajak" data-commercial-mode>'+''.join('<option value="'+key+'"'+(' selected'if key==row.get('mode_pajak','belum_ditetapkan')else'')+'>'+label+'</option>'for key,label in MODES)+'</select></label>'
-        body+='<div data-commercial-tax>'+choose(prefix+'pajak_id','Pajak pembelian',options.get('pajak_per_item',{}).get(row['id'],options.get('pajak',{})),row.get('pajak_id',''),kind='pajak',action='pilih_pajak.'+str(i),error=field in(prefix+'pajak_id',prefix+'versi_pajak'))+'</div></div><label>Deskripsi (opsional)<textarea name="'+prefix+'deskripsi" maxlength="1000"'+(' aria-invalid="true" aria-describedby="document-error"'if field==prefix+'deskripsi'else'')+'>'+h(row.get('deskripsi',''))+'</textarea></label>'
+        body+='<div data-commercial-tax>'+choose(prefix+'pajak_id','Pajak pembelian',options.get('pajak_per_item',{}).get(row['id'],options.get('pajak',{})),row.get('pajak_id',''),kind='pajak',action='pilih_pajak.'+str(i),error=field in(prefix+'pajak_id',prefix+'versi_pajak'),root=root,lookup=values.get('lookup',{}).get('pajak.'+str(i)))+'</div></div><label>Deskripsi (opsional)<textarea name="'+prefix+'deskripsi" maxlength="1000"'+(' aria-invalid="true" aria-describedby="document-error"'if field==prefix+'deskripsi'else'')+'>'+h(row.get('deskripsi',''))+'</textarea></label>'
         body+='<div class="row-actions"><button class="secondary" type="submit" name="aksi" value="hapus_baris.'+str(i)+'" formnovalidate'+(' disabled'if locked or len(raw['item'])==1 else'')+'>Hapus barang '+str(i+1)+'</button></div></fieldset>'
-    body+='<label>Catatan (opsional)<textarea name="pesan" maxlength="2000">'+h(raw.get('pesan',''))+'</textarea></label><noscript><p>Gunakan pilihan produk/pajak untuk memuat rincian tanpa menyimpan. Jika mengganti satuan, isi ulang harga per satuan tersebut. Simpan menghitung serta memvalidasi dokumen langsung pada server.</p></noscript></fieldset><section class="commercial-impact" aria-live="polite" data-commercial-impact><h2>Dampak sebelum Simpan</h2>'+_summary(snapshot)+'</section><div class="document-footer"><button type="submit" name="aksi" value="simpan">'+('Kirim ulang permintaan yang sama'if uncertain else'Simpan '+title(kind))+'</button><button class="secondary" type="submit" name="aksi" value="tambah_baris" formnovalidate'+(' disabled'if uncertain or locked or len(raw['item'])>=40 else'')+'>Tambah barang</button>'+link(BASE+'?tab='+stage(kind),'Batal')+'</div>'
+    body+='<label>Catatan (opsional)<textarea name="pesan" maxlength="2000">'+h(raw.get('pesan',''))+'</textarea></label><noscript><p>Cari atau pindah halaman pilihan tidak menyimpan dokumen. Enter pada isian menerapkan pencarian; gunakan tombol Simpan untuk menyimpan. Gunakan pilihan produk/pajak untuk memuat rincian. Jika mengganti satuan, isi ulang harga per satuan tersebut. Simpan menghitung serta memvalidasi dokumen langsung pada server.</p></noscript></fieldset><section class="commercial-impact" aria-live="polite" data-commercial-impact><h2>Dampak sebelum Simpan</h2>'+_summary(snapshot)+'</section><div class="document-footer"><button type="submit" name="aksi" value="simpan">'+('Kirim ulang permintaan yang sama'if uncertain else'Simpan '+title(kind))+'</button><button class="secondary" type="submit" name="aksi" value="tambah_baris" formnovalidate'+(' disabled'if uncertain or locked or len(raw['item'])>=40 else'')+'>Tambah barang</button>'+link(BASE+'?tab='+stage(kind),'Batal')+'</div>'
     if uncertain:
         for key,value in raw.items():
             if key=='item':
                 for i,row in enumerate(value):
                     for name in ITEM:body+=hidden('item.'+str(i)+'.'+name,row.get(name,''))
             elif key!='tujuan':body+=hidden(key,value)
+    if uncertain:
+        for target,state in values.get('lookup',{}).items():
+            for key,value in state.items():body+=hidden('lookup.'+target+'.'+key,value)
     return body+'</form></section>'+DATE_SCRIPT+(SCRIPT if not uncertain else'')
 
 
@@ -181,9 +198,9 @@ SCRIPT=r'''<script>(()=>{for(const form of document.querySelectorAll('[data-comm
  function syncTax(row,clear=false){const mode=rowInput(row,'mode_pajak').value,tax=row.querySelector('[data-commercial-tax]'),enabled=mode==='termasuk'||mode==='belum_termasuk';tax.hidden=!enabled;rowInput(row,'pajak_id').required=enabled;if(!enabled&&clear){rowInput(row,'pajak_id').value='';rowInput(row,'versi_pajak').value='';}}
  function picked(box){const select=box.querySelector('select'),data=choice(select),row=box.closest('[data-commercial-row]');if(!row||!data)return;if(box.dataset.kind==='produk'){rowInput(row,'nama').value=data.name;rowInput(row,'produk_revisi').value=String(data.revision);const unit=rowInput(row,'satuan'),old=unit.value;unit.replaceChildren(...data.units.map(u=>new Option(u.label,u.code,false,u.code===data.base)));row.querySelector('[data-commercial-price-unit]').textContent=unit.value;if(old!==unit.value&&rowInput(row,'harga').value!==''){rowInput(row,'harga').value='';row.querySelector('[data-commercial-product-note]').textContent='Satuan berubah. Isi kembali harga untuk satuan '+unit.value+'.';}if(rowInput(row,'harga').value===''&&data.default_price!==undefined&&data.default_price!==null){rowInput(row,'harga').value=String(data.default_price);row.querySelector('[data-commercial-product-note]').textContent='Harga referensi produk diisi untuk satuan dasar; periksa terhadap penawaran pemasok.';}}
   if(box.dataset.kind==='pajak')rowInput(row,'versi_pajak').value=String(data.version);}
- for(const box of form.querySelectorAll('[data-commercial-picker]')){const select=box.querySelector('select'),input=box.querySelector('[data-commercial-query]'),prev=box.querySelector('[data-commercial-prev]'),next=box.querySelector('[data-commercial-next]'),state=box.querySelector('[data-commercial-state]');let page=1,token=0,lookup;
-  async function load(number){lookup?.abort();lookup=new AbortController();const current=++token,url=new URL('/pembelian/pilihan',location.href);url.search=new URLSearchParams({jenis:box.dataset.kind,q:input.value,page:String(number),tanggal:form.elements.tanggal.value});prev.disabled=next.disabled=true;state.textContent='Mencari…';try{const response=await fetch(url,{credentials:'same-origin',cache:'no-store',signal:lookup.signal,headers:{Accept:'application/json'}});if(!response.ok)throw Error('lookup');const data=await response.json();if(current!==token)return;if(!Array.isArray(data.items)||data.items.length>20)throw Error('shape');const selected=select.value,saved=select.selectedOptions[0]?.cloneNode(true);const empty=new Option('Pilih','');select.replaceChildren(empty);for(const item of data.items){const option=new Option(item.label,item.value);option.dataset.choice=JSON.stringify(item);select.append(option);}if(selected&&!data.items.some(x=>x.value===selected)&&saved)select.prepend(saved);select.value=selected;page=number;prev.disabled=page<=1;next.disabled=!data.more;state.textContent='Pilihan halaman '+page+'. Pilihan lama tetap sampai diganti.';}catch(error){if(current!==token||lookup.signal.aborted)return;state.textContent='Pilihan belum tersedia. Isian tetap; tekan Cari untuk mencoba lagi.';prev.disabled=next.disabled=true;}}
-  box.querySelector('[data-commercial-search]').addEventListener('click',()=>load(1));prev.addEventListener('click',()=>load(page-1));next.addEventListener('click',()=>load(page+1));select.addEventListener('change',()=>{lookup?.abort();token++;picked(box);schedule();});addEventListener('pagehide',()=>{lookup?.abort();token++;});
+ for(const box of form.querySelectorAll('[data-commercial-picker]')){const select=box.querySelector('select'),input=box.querySelector('[data-commercial-query]'),prev=box.querySelector('[data-commercial-prev]'),next=box.querySelector('[data-commercial-next]'),state=box.querySelector('[data-commercial-state]');const pageField=box.querySelector('[data-commercial-page]');let page=Number.parseInt(pageField.value,10)||1,token=0,lookup;
+  async function load(number){lookup?.abort();lookup=new AbortController();const current=++token,url=new URL('/pembelian/pilihan',location.href);url.search=new URLSearchParams({jenis:box.dataset.kind,q:input.value,page:String(number),tanggal:form.elements.tanggal.value});prev.disabled=next.disabled=true;state.textContent='Mencari…';try{const response=await fetch(url,{credentials:'same-origin',cache:'no-store',signal:lookup.signal,headers:{Accept:'application/json'}});if(!response.ok)throw Error('lookup');const data=await response.json();if(current!==token)return;if(!Array.isArray(data.items)||data.items.length>20)throw Error('shape');const selected=select.value,saved=select.selectedOptions[0]?.cloneNode(true);const empty=new Option('Pilih','');select.replaceChildren(empty);for(const item of data.items){const option=new Option(item.label,item.value);option.dataset.choice=JSON.stringify(item);select.append(option);}if(selected&&!data.items.some(x=>x.value===selected)&&saved){saved.textContent=saved.textContent.replace(/ · pilihan tersimpan$/,'')+' · pilihan tersimpan';select.prepend(saved);}select.value=selected;page=number;pageField.value=String(number);prev.disabled=page<=1;next.disabled=!data.more;state.textContent='Pilihan halaman '+page+'. Pilihan lama tetap sampai diganti.';}catch(error){if(current!==token||lookup.signal.aborted)return;state.textContent='Pilihan belum tersedia. Isian tetap; tekan Cari untuk mencoba lagi.';prev.disabled=next.disabled=true;}}
+  box.querySelector('[data-commercial-search]').addEventListener('click',event=>{event.preventDefault();load(1)});prev.addEventListener('click',event=>{event.preventDefault();load(page-1)});next.addEventListener('click',event=>{event.preventDefault();load(page+1)});input.addEventListener('keydown',event=>{if(event.key==='Enter'){event.preventDefault();load(1)}});select.addEventListener('change',()=>{lookup?.abort();token++;picked(box);schedule();});addEventListener('pagehide',()=>{lookup?.abort();token++;});
  }
  for(const row of form.querySelectorAll('[data-commercial-row]')){syncTax(row);row.querySelector('[data-commercial-unit]')?.addEventListener('change',event=>{rowInput(row,'harga').value='';row.querySelector('[data-commercial-price-unit]').textContent=event.target.value;row.querySelector('[data-commercial-product-note]').textContent='Satuan berubah ke '+event.target.value+'. Isi kembali harga per satuan tersebut.';schedule();});row.querySelector('[data-commercial-mode]').addEventListener('change',()=>syncTax(row,true));}
  form.querySelectorAll('[data-pick-server]').forEach(button=>button.hidden=true);

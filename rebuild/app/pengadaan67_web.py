@@ -52,7 +52,10 @@ def render_editor(request,active,ident,values,record=None,*,error='',field='',sn
                 error=error or str(exc);field=field or getattr(exc,'field','')
     body=view.editor(ident,values,options,record,error=error,field=field,snapshot=snapshot,uncertain=uncertain)
     if notice:body=body.replace('</h2>','</h2><p role="note">'+view.h(notice)+'</p>',1)
-    return response(body,active,code)
+    from .header_navigasi import page_context
+    # Repeated native lookup POSTs must not invent a detail for an unsaved UUID.
+    context=domain.DETAIL+str(ident)+'/ubah'if record else domain.BASE+'/baru'
+    with page_context(context):return response(body,active,code)
 
 
 def render_conversion(request,active,ident,values,*,source=None,error='',field='',uncertain=False,code=200):
@@ -70,6 +73,10 @@ def _render_form(request,active,ident,values,record=None,*,source=None,**kwargs)
 
 @router.get(domain.BASE)
 def listing(request:Request,tab:str='penawaran',q:str='',status:str='semua'):
+    if not gate.enabled():
+        from .pembelian_web import session_for
+        session_for(request)
+        return RedirectResponse('/pembelian/tagihan',303)
     active=active_session(request)
     if tab not in('penawaran','pemesanan')or len(q)>160 or status not in('semua',*domain.STATES):raise HTTPException(422,'Filter Pembelian tidak sah.')
     kind='penawaran'if tab=='penawaran'else'pesanan';number=list_page();count=size();headers=('Nomor','Pemasok','Tanggal','Nilai komersial','Status')
@@ -134,7 +141,7 @@ def _refresh_duplicate(values,options):
     notes=['Dokumen baru memakai revisi produk dan estimasi pajak efektif pada tanggal dokumen baru. Harga sumber dipertahankan bila satuan masih sah.']
     for row in values['raw']['item']:
         products=options.get('produk_per_item',{}).get(row['id'],options.get('produk',{}))
-        product=next((x for x in products.get('items',[])if x['value']==row['produk']),None)
+        product=next((x for x in view.choice_items(products)if x['value']==row['produk']),None)
         if product:
             row.update(nama=product['name'],produk_revisi=str(product['revision']))
             if row['satuan']not in {unit['code']for unit in product['units']}:
@@ -143,7 +150,7 @@ def _refresh_duplicate(values,options):
             row['produk_revisi']='';notes.append('Produk '+row['nama']+' tidak tersedia untuk dokumen baru; pilih produk aktif.')
         if row['mode_pajak']in('termasuk','belum_termasuk'):
             taxes=options.get('pajak_per_item',{}).get(row['id'],options.get('pajak',{}))
-            tax=next((x for x in taxes.get('items',[])if x['value']==row['pajak_id']),None)
+            tax=next((x for x in view.choice_items(taxes)if x['value']==row['pajak_id']),None)
             row['versi_pajak']=str(tax['version'])if tax else''
             if not tax:notes.append('Pajak sumber belum memiliki versi yang didukung untuk tanggal baru; pilih pajak yang sah.')
     return list(dict.fromkeys(notes))
@@ -185,6 +192,11 @@ def save(request:Request,ident:UUID,data=Depends(submitted_form)):
         verify(conn);record=domain.get(conn,ident);source=domain.by_version(conn,UUID(values['sumber']))if values['sumber']else None
     if values['sumber']and source is None:raise HTTPException(404,'Versi Penawaran sumber tidak ditemukan.')
     try:
+        if values['aksi']=='cari':
+            updated=domain.lookup_action(values,list(request.query_params.multi_items()))
+            return render_editor(request,active,ident,updated,record)
+        if request.query_params:
+            raise domain.Invalid('pilihan','Parameter pencarian hanya berlaku untuk Cari; isian tetap.')
         if values['aksi']!='simpan':
             with web._principal(active,read_snapshot=True)as conn:verify(conn);updated=_pick(conn,values,record)
             return render_editor(request,active,ident,updated,record)
@@ -196,6 +208,9 @@ def save(request:Request,ident:UUID,data=Depends(submitted_form)):
     except(domain.Invalid,ValueError)as exc:
         return _render_form(request,active,ident,values,record,source=source,error=str(exc),field=getattr(exc,'field',''),code=422)
     except psycopg.Error as exc:
+        if values['aksi']=='cari':
+            empty={key:dict(items=[],more=False,page=1)for key in('pemasok','produk','pajak')}
+            return render_editor(request,active,ident,values,record,error='Pilihan belum tersedia. Isian tetap dan dokumen belum disimpan; tekan Cari untuk mencoba lagi.',code=503,options=empty)
         uncertain=isinstance(exc,(psycopg.OperationalError,psycopg.InterfaceError))
         return _render_form(request,active,ident,values,record,source=source,error='Hasil simpan belum pasti; periksa atau kirim ulang permintaan yang sama.'if uncertain else'Dokumen ditahan. Periksa versi sumber, produk, tanggal, satuan dan estimasi pajak. Isian tetap; tidak ada perubahan sebagian.',uncertain=uncertain,code=503 if uncertain else 409)
     return redirect(ident)

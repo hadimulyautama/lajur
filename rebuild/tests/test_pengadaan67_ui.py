@@ -3,6 +3,7 @@ import unittest,sys
 from pathlib import Path
 ROOT=Path(__file__).resolve().parents[1]
 sys.path[:0]=[str(ROOT),str(ROOT/'tests')]
+from unittest.mock import patch
 from copy import deepcopy
 from datetime import date
 from html.parser import HTMLParser
@@ -122,9 +123,10 @@ class ProcurementUI(unittest.TestCase):
         values,options=fixture();r=record(values);r.update(status='disetujui',pesanan=uuid4());body=ui.detail(r)
         self.assertIn('Buka Pemesanan',body);self.assertNotIn('Buat Pemesanan',body);self.assertNotIn('>Ubah<',body);self.assertNotIn('>Hapus<',body)
     def test_shared_navigation_keeps_existing_invoice_and_payables_pages(self):
-        for stage in('penawaran','pemesanan','tagihan','utang'):
-            body=navigation.nav(stage)
-            self.assertEqual(body.count('aria-current="page"'),1);self.assertIn('Penawaran',body);self.assertIn('Pemesanan',body);self.assertIn('Tagihan',body);self.assertIn('Utang Pemasok',body)
+        with patch('app.aset_gate62.enabled',return_value=True):
+            for stage in('penawaran','pemesanan','tagihan','utang'):
+                body=navigation.nav(stage)
+                self.assertEqual(body.count('aria-current="page"'),1);self.assertIn('Penawaran',body);self.assertIn('Pemesanan',body);self.assertIn('Tagihan',body);self.assertIn('Utang Pemasok',body)
         self.assertIn('href="/pembelian/tagihan"',navigation.nav('penawaran'));self.assertIn('href="/pembelian/utang"',navigation.nav('penawaran'))
 
 

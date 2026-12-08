@@ -1,5 +1,12 @@
 # CI penuh tertunda — Lajur
 
+## Patch akses Pembelian/katalog P2 —8Desember2026
+
+Kode exact `4f6627096942fc0bee5afb3971059d7b0e74b004`, cabang `perbaikan/pembelian-katalog-nojs-des8`, manifest275 `0a9eefa6e728884ba246cdff929880d178a3d097689e2e2a5abbd0dc16f81a61`; baseline live#82/schema0067.108 tes Pembelian dan20 tes header terarah lulus, QA HTTP satu Penawaran nonposting dan enam fase browser sintetis lulus. Delta Enter JS390 juga lulus (tepat satu GET, nol Cari/Simpan POST); remote targeted exact serta rollout masih harus dikonfirmasi pada receipt promosi. Lihat [bukti dan batas](qa/pengadaan67/P2-KATALOG.md). Head child dokumentasi tidak mengubah manifest aplikasi yang diuji.
+
+**Full CI NOT RUN**, hanya atas perintah eksplisit per run.428957709 tetap disabled_manually; tidak ada full-suite otomatis, skip-ci, perubahan required checks atau pengakuan hasil fixture sebagai Beta. Tidak ada SQL/migrasi/DB baru. Risiko dan rollback sumber web saja tercatat pada bukti; SHA/PR/run aktual dipertahankan pada receipt rilis. Bagian berikut merupakan histori pin sebelumnya, bukan status Beta terkini.
+
+
 ## PPN Pembelian Aset66 — 8 Desember 2026, kandidat
 
 Baseline #77 b05b90a/schema0065. Cabang `fitur/ppn-pembelian-aset-des8`, SQL0066 `80a64a5e09d6597234c2088cc6670d51caf06e67cb75cdfe37f4d4aeef36ebba`. Exact SHA/PR dan targeted remote dicatat di receipt promosi setelah freeze; belum menyatakan tayang pada catatan ini. **Full CI NOT RUN**, workflow428957709 tetap disabled_manually, workflow penuh hanya manual; targeted memilih aset/pembelian/worker sesuai path. Tidak ada bypass required checks.
