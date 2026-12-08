@@ -7,4 +7,7 @@ LINKS=(('penawaran','/pembelian?tab=penawaran','Penawaran'),
        ('utang','/pembelian/utang','Utang Pemasok'))
 
 
-def nav(stage):return halaman('Halaman Pembelian',LINKS,stage)
+def nav(stage):
+    from .aset_gate62 import enabled
+    links=LINKS if enabled() else tuple(row for row in LINKS if row[0] not in ('penawaran','pemesanan'))
+    return halaman('Halaman Pembelian',links,stage)

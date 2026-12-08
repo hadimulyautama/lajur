@@ -10,19 +10,20 @@ from uuid import uuid4
 import psycopg
 from fastapi import HTTPException
 from fastapi.responses import HTMLResponse,JSONResponse
-from starlette.datastructures import FormData
+from starlette.datastructures import FormData,QueryParams
 from app import pengadaan67_web as route,pengadaan67 as domain
 from test_pengadaan67_ui import Fields,fixture,record,snapshot
 
 
 class ProcurementRoutes(unittest.TestCase):
     def setUp(self):
-        self.stack=ExitStack();self.addCleanup(self.stack.close);self.request=Mock(cookies={'lajur_csrf':'csrf'});self.active=(uuid4(),uuid4());self.conn=Mock();self.contexts=[]
+        self.stack=ExitStack();self.addCleanup(self.stack.close);self.request=Mock(cookies={'lajur_csrf':'csrf'},query_params=QueryParams());self.active=(uuid4(),uuid4());self.conn=Mock();self.contexts=[]
         @contextmanager
         def principal(active,read_snapshot=False):
             self.assertEqual(active,self.active);self.contexts.append(read_snapshot);yield self.conn
         self.stack.enter_context(patch.object(route.web,'_principal',side_effect=principal))
         self.stack.enter_context(patch.object(route,'active_session',return_value=self.active))
+        self.stack.enter_context(patch.object(route.gate,'enabled',return_value=True))
         self.authorize=self.stack.enter_context(patch.object(route,'authorize'))
         self.stack.enter_context(patch.object(route.spec,'ready',return_value=True))
         self.stack.enter_context(patch.object(route.shared,'bind_verified'))

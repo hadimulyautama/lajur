@@ -230,12 +230,12 @@ class ReadAdapter(unittest.TestCase):
         conn=Connection(products,units,taxes)
         with patch.object(d,'choices',return_value=dict(items=[],more=False,page=1)) as choose:
             result=d.options(conn,values)
-        self.assertEqual(choose.call_count,3);self.assertEqual(len(conn.calls),3)
+        self.assertEqual(choose.call_count,4);self.assertEqual(len(conn.calls),3)
         self.assertEqual(len(conn.calls[0][1][0]),40)
         self.assertEqual(len(result['produk_per_item']),40);self.assertEqual(len(result['pajak_per_item']),40)
         for row in values['raw']['item']:
-            self.assertEqual(result['produk_per_item'][row['id']]['items'][0]['value'],row['produk'])
-            self.assertEqual(result['pajak_per_item'][row['id']]['items'][0]['value'],row['pajak_id'])
+            self.assertEqual(result['produk_per_item'][row['id']]['selected_item']['value'],row['produk'])
+            self.assertEqual(result['pajak_per_item'][row['id']]['selected_item']['value'],row['pajak_id'])
 
     def test_options_invalid_values_preserve_recovery_without_querying_wrong_tax_date(self):
         values=valid();values['raw']['tanggal']='invalid';values['raw']['pemasok']='invalid'
@@ -250,11 +250,12 @@ class ReadAdapter(unittest.TestCase):
         values=valid();pid=values['raw']['item'][0]['produk']
         base=dict(items=[dict(value=str(uuid4()),label='Base') for _ in range(20)],more=True,page=1)
         conn=Connection([(pid,'SEL','Terpilih',2,'kg',0)],[(pid,'kg','Kilogram',1,1)])
-        with patch.object(d,'choices',side_effect=[dict(items=[],more=False,page=1),base,dict(items=[],more=False,page=1)]):
+        with patch.object(d,'choices',side_effect=[dict(items=[],more=False,page=1),base,dict(items=[],more=False,page=1),dict(items=[],more=False,page=1)]):
             result=d.options(conn,values)
         selected=result['produk_per_item'][values['raw']['item'][0]['id']]
         self.assertEqual(len(selected['items']),20);self.assertTrue(selected['more'])
-        self.assertEqual(selected['items'][0]['value'],pid)
+        self.assertEqual(selected['selected_item']['value'],pid)
+        self.assertEqual(selected['items'],base['items'])
 
     def test_get_purpose_requires_explicit_stock_and_does_not_coalesce_null(self):
         conn=Connection([]);self.assertIsNone(d.get(conn,uuid4()))
