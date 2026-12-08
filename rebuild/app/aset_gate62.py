@@ -1,7 +1,7 @@
 """Runtime switch and public metadata readiness for formal Aset Tetap62."""
 import os
-from . import aset_startup62 as spec,aset_startup63 as automation
-FOOTPRINT='SELECT ('+spec.FOOTPRINT[7:]+')OR('+automation.FOOTPRINT[7:]+')'
+from . import aset_startup62 as spec,aset_startup63 as automation,aset_startup64 as dependency
+FOOTPRINT='SELECT ('+spec.FOOTPRINT[7:]+')OR('+automation.FOOTPRINT[7:]+')OR('+dependency.FOOTPRINT[7:]+')'
 
 def configured():return 'LAJUR_ASET_TETAP_ENABLED'in os.environ
 
@@ -11,11 +11,16 @@ def writable():return enabled()and os.getenv('LAJUR_ASET_TETAP_WRITE_ENABLED')==
 
 def installed(c):return c.execute(FOOTPRINT).fetchone()==(True,)
 
-def contract(c):return automation if automation.installed(c)else spec
+def contract(c):return dependency if dependency.installed(c)else automation if automation.installed(c)else spec
 
 def ready(c):return contract(c).ready(c)
 
-def automatic_ready(c):return automation.installed(c)and automation.ready(c)
+def automatic_ready(c):
+    selected=contract(c)
+    return selected in(automation,dependency)and selected.ready(c)
+
+def worker_ready(c):
+    return contract(c)is dependency and dependency.ready(c)
 
 def health_readiness(c):
     """One exact successor check, shared only by this health request."""
@@ -23,7 +28,7 @@ def health_readiness(c):
     if not present:return False,False,False
     selected=contract(c)
     valid=selected.ready(c)
-    return True,valid,valid and selected is automation
+    return True,valid,valid and selected in(automation,dependency)
 
 def system_catalogue(c):
     selected=contract(c)
@@ -31,6 +36,9 @@ def system_catalogue(c):
     return selected.SYSTEM_AFTER
 
 async def async_ready(c):
-    row=await c.execute(automation.FOOTPRINT)
-    selected=automation if await row.fetchone()==(True,)else spec
+    row=await c.execute(dependency.FOOTPRINT)
+    if await row.fetchone()==(True,):selected=dependency
+    else:
+        row=await c.execute(automation.FOOTPRINT)
+        selected=automation if await row.fetchone()==(True,)else spec
     return await selected.async_ready(c)

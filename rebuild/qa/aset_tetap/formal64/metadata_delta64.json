@@ -1,0 +1,113 @@
+{
+  "definitions": {
+    "removed": [
+      [
+        "function",
+        "_kontrak_aset62()",
+        [
+          "lajur_pilot_owner",
+          false,
+          [
+            "search_path=pg_catalog"
+          ],
+          "0006fb282f5d16b93f9c5f1877553ef7"
+        ]
+      ],
+      [
+        "function",
+        "snapshot_nonstok_kandidat(p_id uuid, p_event uuid, p_aksi text, p_data jsonb, p_asal uuid)",
+        [
+          "lajur_pilot_owner",
+          true,
+          [
+            "search_path=pg_catalog"
+          ],
+          "384a1d4bdc7c15dfeea9744d5d2ba640"
+        ]
+      ]
+    ],
+    "added": [
+      [
+        "function",
+        "_kontrak_aset62()",
+        [
+          "lajur_pilot_owner",
+          false,
+          [
+            "search_path=pg_catalog"
+          ],
+          "0f2a1e820e8c16b012f935ab40f4353e"
+        ]
+      ],
+      [
+        "function",
+        "registri_dependensi_aset64()",
+        [
+          "lajur_pilot_owner",
+          true,
+          [
+            "search_path=pg_catalog"
+          ],
+          "33c13c2d72ff4c86c9fd545ac5a83d9a"
+        ]
+      ],
+      [
+        "function",
+        "snapshot_nonstok_kandidat(p_id uuid, p_event uuid, p_aksi text, p_data jsonb, p_asal uuid)",
+        [
+          "lajur_pilot_owner",
+          true,
+          [
+            "search_path=pg_catalog"
+          ],
+          "0e0176c43c23e0da80e40141768e9b95"
+        ]
+      ]
+    ]
+  },
+  "acl": {
+    "removed": [],
+    "added": [
+      [
+        "function",
+        "registri_dependensi_aset64()",
+        "lajur_automation_executor",
+        "lajur_pilot_owner",
+        "EXECUTE",
+        false
+      ],
+      [
+        "function",
+        "registri_dependensi_aset64()",
+        "lajur_pilot_a",
+        "lajur_pilot_owner",
+        "EXECUTE",
+        false
+      ],
+      [
+        "function",
+        "registri_dependensi_aset64()",
+        "lajur_pilot_b",
+        "lajur_pilot_owner",
+        "EXECUTE",
+        false
+      ],
+      [
+        "function",
+        "registri_dependensi_aset64()",
+        "lajur_pilot_identity",
+        "lajur_pilot_owner",
+        "EXECUTE",
+        false
+      ],
+      [
+        "function",
+        "registri_dependensi_aset64()",
+        "lajur_pilot_owner",
+        "lajur_pilot_owner",
+        "EXECUTE",
+        false
+      ]
+    ]
+  }
+}

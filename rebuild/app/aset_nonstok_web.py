@@ -10,6 +10,7 @@ from .aset_register_web import STYLE
 from .produk_web import browser_form
 from .isian_tanggal import field as date_field,STYLE as DATE_STYLE,SCRIPT as DATE_SCRIPT
 
+PLAN_HOLD='Pengakuan menjadi dasar rencana penyusutan. Pembalik pengakuan belum tersedia; penghentian tidak membatalkan rencana.'
 router=APIRouter();LABELS=dict(dp='Catat DP pemasok',akui='Akui perolehan pokok',alokasi='Alokasikan DP',bayar='Catat pembayaran pokok',balik='Balik kejadian')
 
 
@@ -171,7 +172,9 @@ def detail(request:Request,ident:UUID):
         body+='<li>'+escape(({'buat':'Dokumen dibuat','dp':'DP pemasok','akui':'Perolehan diakui','alokasi':'DP dialokasikan','bayar':'Pembayaran utang','balik':'Pembalik'}.get(kind,kind))if ui.formal()else kind)+' · '+escape(ui.day(day))+' · '+money(amount)+' · '+escape(business)
         if journal:
             body+=' · <a href="'+domain.BASE+'/'+str(ident)+'/jurnal/'+str(eid)+'">Lihat jurnal</a>'
-            if kind!='balik'and str(eid)not in reversed_ids:body+=' · <a href="'+domain.BASE+'/'+str(ident)+'/form/balik?asal='+str(eid)+'">Balik kejadian ini</a>'
+            if kind=='akui'and h.get('has_depreciation_plan')and str(eid)not in reversed_ids:
+                body+='<span class="asset-note"> · Pembalik pengakuan ditahan: sudah menjadi dasar rencana penyusutan. Penghentian tidak membatalkan rencana.</span>'
+            elif kind!='balik'and str(eid)not in reversed_ids:body+=' · <a href="'+domain.BASE+'/'+str(ident)+'/form/balik?asal='+str(eid)+'">Balik kejadian ini</a>'
         body+='</li>'
     return page(h['nama'],body+'</ol></section>',active)
 
@@ -260,16 +263,20 @@ def save(request:Request,ident:UUID,action:str,data=Depends(browser_form)):
         uncertain=isinstance(exc,psycopg.OperationalError)and attempted
         if h is None:h=dict(id=ident,cash_choices=[],dp_choices=[],proof_choices=[])
         text=('Hasil belum pasti; periksa request yang sama.'if uncertain else'Skenario ditahan. Periksa bukti, pengakuan, saldo, akun, pajak/charges dan periode; tinjau ulang. Isian dipertahankan.')
+        if not uncertain and h.get('has_depreciation_plan'):
+            if action=='balik'and any(str(e[0])==v.get('asal')and e[1]=='akui'for e in h.get('events',[])):text=PLAN_HOLD+' Isian dipertahankan.'
+            elif action=='akui':text='Aset sudah memiliki rencana penyusutan. Pengakuan pengganti memerlukan penyelesaian koreksi rencana berjejak. Isian dipertahankan.'
         return editor(request,active,h,action,v=v,error=text,code=503 if uncertain else 409,uncertain=uncertain)
 
 
 
 def formal_purchase_actions(h,writable):
     b=h['saldo'];ready=h.get('profile_ready')is True
-    eligible={'dp':not b['akui_aktif'],'akui':not b['akui_aktif']and bool(h['tiba'])and bool(h['proof_choices']),
+    eligible={'dp':not b['akui_aktif'],'akui':not b['akui_aktif']and not h.get('has_depreciation_plan')and bool(h['tiba'])and bool(h['proof_choices']),
         'alokasi':bool(b['akui_aktif']and b['utang']>0 and b['dp']>0),'bayar':bool(b['akui_aktif']and b['utang']>0)}
     reasons={'dp':'Sesudah perolehan diakui, gunakan pembayaran utang.','akui':'Perlu kedatangan dan bukti penguasaan yang diterima; pengakuan hanya sekali.',
         'alokasi':'Perlu DP tersedia serta utang yang belum lunas.','bayar':'Perlu pengakuan aktif dan sisa utang.'}
+    if h.get('has_depreciation_plan'):reasons['akui']='Sudah ada rencana penyusutan; pengakuan pengganti belum tersedia.'
     body='';unavailable=[]
     if not ready:body+='<p role="note">'+escape(h.get('profile_hold')or'Lengkapi pemetaan akun aset sebelum mencatat keuangan.')+'</p>'
     for action in('dp','akui','alokasi','bayar'):

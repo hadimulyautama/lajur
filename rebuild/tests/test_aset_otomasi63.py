@@ -33,6 +33,7 @@ def payload(asset,code='aktif',*,worker=None):
 
 class StatusDTO(unittest.TestCase):
     def setUp(self):
+        chosen=patch.object(view.gate,'contract',return_value=view.metadata);chosen.start();self.addCleanup(chosen.stop)
         self.enabled=patch.object(view.gate,'enabled',return_value=True);self.enabled.start();self.addCleanup(self.enabled.stop)
         self.installed=patch.object(view.metadata,'installed',return_value=True);self.present=self.installed.start();self.addCleanup(self.installed.stop)
         self.ready_patch=patch.object(view.metadata,'ready',return_value=True);self.ready=self.ready_patch.start();self.addCleanup(self.ready_patch.stop)
@@ -133,6 +134,7 @@ class StatusDTO(unittest.TestCase):
 
 class WindowDTO(unittest.TestCase):
     def setUp(self):
+        chosen=patch.object(view.gate,'contract',return_value=view.metadata);chosen.start();self.addCleanup(chosen.stop)
         self.gate=patch.object(view.gate,'enabled',return_value=True);self.gate.start();self.addCleanup(self.gate.stop)
         self.p=patch.object(view.metadata,'installed',return_value=True);self.present=self.p.start();self.addCleanup(self.p.stop)
         self.r=patch.object(view.metadata,'ready',return_value=True);self.ready=self.r.start();self.addCleanup(self.r.stop)
@@ -162,6 +164,9 @@ class WindowDTO(unittest.TestCase):
 
 
 class FeatureConfiguration(unittest.TestCase):
+    def setUp(self):
+        chosen=patch.object(view.gate,'contract',return_value=view.metadata);chosen.start();self.addCleanup(chosen.stop)
+
     def test_default_off_never_queries_metadata_or_rpc(self):
         with patch.dict(os.environ,{},clear=True),patch.object(view.metadata,'installed')as installed,patch.object(view.metadata,'ready')as ready:
             c=Connection();result=view.status(c,uuid4())

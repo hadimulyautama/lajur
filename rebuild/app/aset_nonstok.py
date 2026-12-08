@@ -83,6 +83,9 @@ def detail(conn,ident):
  FROM lajur.event_nonstok_kandidat e WHERE e.perolehan_id=%s AND e.jenis='dp'AND NOT EXISTS(SELECT FROM lajur.event_nonstok_kandidat inv WHERE(inv.perusahaan_id,inv.asal_id)=(e.perusahaan_id,e.id))ORDER BY e.tanggal,e.id""",(ident,)).fetchall()
     result['proof_choices']=conn.execute("SELECT b.id,b.nomor,b.tanggal_serah_terima,a.revisi FROM lajur.bukti_penerimaan_aset_kandidat b JOIN LATERAL(SELECT e.* FROM lajur.audit_penerimaan_aset_kandidat e WHERE(e.perusahaan_id,e.bukti_id)=(b.perusahaan_id,b.id)ORDER BY revisi DESC LIMIT 1)a ON true WHERE b.perolehan_id=%s AND a.status='diterima'AND a.payload->'data'->>'penguasaan'=%s ORDER BY b.nomor,b.id",(ident,'terverifikasi'if release62.formal(conn)else'terverifikasi_skenario')).fetchall()
     result['recognized_proof']=conn.execute("SELECT e.penerimaan_id,b.nomor,a.revisi FROM lajur.event_nonstok_kandidat e JOIN lajur.bukti_penerimaan_aset_kandidat b ON(b.perusahaan_id,b.id)=(e.perusahaan_id,e.penerimaan_id)JOIN lajur.audit_penerimaan_aset_kandidat a ON(a.perusahaan_id,a.id)=(e.perusahaan_id,e.penerimaan_audit_id) WHERE e.perolehan_id=%s AND e.jenis='akui'AND NOT EXISTS(SELECT FROM lajur.event_nonstok_kandidat z WHERE(z.perusahaan_id,z.asal_id)=(e.perusahaan_id,e.id))",(ident,)).fetchone()
+    result['has_depreciation_plan']=False
+    if release62.formal(conn):
+        result['has_depreciation_plan']=conn.execute('SELECT EXISTS(SELECT FROM lajur.rencana_susut_aset_kandidat WHERE aset_id=%s)',(result['aset'],)).fetchone()[0]
     result['events']=conn.execute('SELECT id,jenis,asal_id,tanggal,jumlah,bisnis,jurnal_id FROM lajur.event_nonstok_kandidat WHERE perolehan_id=%s ORDER BY waktu,id',(ident,)).fetchall()
     result.update(profile_ready=True,profile_revision=None,profile_hold='')
     if release62.formal(conn):
