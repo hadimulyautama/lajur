@@ -8,3 +8,5 @@
  ul {list-style:none;padding:0;margin:0} li {display:flex;flex-direction:column;box-sizing:border-box;min-height:44px;padding:.6rem .75rem;cursor:pointer;overflow-wrap:anywhere} li.active {background:var(--soft,#e4f0e9)} li[aria-disabled=true]{opacity:.5;cursor:not-allowed} small {font-size:.82em;opacity:.8} p,[role=alert] {padding:.65rem;margin:0}
 }
 [data-theme=dark] .lajur-search-select {color:#e5eee9;--field-bg:#152b23;--panel:#152b23;--line:#6c8f7d;--soft:#244b3b;--brand:#a8d9bd}
+
+.lajur-native-choice {position:absolute!important;width:1px!important;height:1px!important;padding:0!important;margin:0!important;opacity:0!important;overflow:hidden!important;clip-path:inset(50%)!important;pointer-events:none!important}

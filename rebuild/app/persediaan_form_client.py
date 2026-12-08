@@ -37,23 +37,28 @@ CORE=r'''const form=document.currentScript.previousElementSibling;
   const initial=picker.querySelector('[data-options]');let cache=new Map((initial?JSON.parse(initial.textContent):(defaults[picker.dataset.kind]||[])).map(x=>[x.value,x]));
   let ticket=0,abort,page=1;
   function units(data){options.onPick?.(picker,data);}
-  select.addEventListener('change',()=>{const item=cache.get(select.value);describe(picker,item);units(item);schedule();});
+  select.addEventListener('change',event=>{const item=cache.get(select.value);describe(picker,item);if(!['edit','restore','scope'].includes(event.detail?.lajurChoiceReason))units(item);schedule();});
   describe(picker,cache.get(select.value));
-  async function lookup(next){
+  async function lookup(next,external=false){
    page=next;const current=++ticket;abort?.abort();abort=new AbortController();state.textContent='Mencari…';
    const params=new URLSearchParams({jenis:picker.dataset.kind,company:form.elements.namedItem('company').value,q:search?.value||'',page:String(page)});
    if(select.value)params.set('selected',select.value);
    try{
     const response=await fetch(options.lookupURL+'?'+params,{credentials:'same-origin',cache:'no-store',signal:abort.signal});
-    const data=await response.json();if(current!==ticket)return;if(!response.ok)throw new Error(failure(data,'Pilihan belum dapat dimuat.'));
+    const data=await response.json();if(current!==ticket)return;if(!response.ok)throw Object.assign(new Error(failure(data,'Pilihan belum dapat dimuat.')),{status:response.status});
     const old=select.value,previous=cache.get(old);for(const item of data.items)cache.set(item.value,item);
     const items=[...data.items];if(old&&!items.some(x=>x.value===old)&&previous)items.unshift(previous);
     select.replaceChildren(new Option('Pilih '+(picker.dataset.kind==='barang'?'barang':picker.dataset.kind==='gudang'?'gudang':picker.dataset.kind==='pemasok'?'pemasok':picker.dataset.kind==='pelanggan'?'pelanggan':picker.dataset.kind==='penanggung'?'penanggung jawab':picker.dataset.kind==='pajak'?'pajak pembelian':'akun'),''),...items.map(x=>new Option(x.label,x.value,false,x.value===old)));
     select.value=old;describe(picker,cache.get(old));
     picker.querySelector('[data-previous]').disabled=page<=1;picker.querySelector('[data-next]').disabled=!data.more;
-    state.textContent=data.items.length?'Pilihan dimuat. Pilihan sebelumnya dan isian formulir tetap.':'Tidak ada pilihan yang cocok. Ubah pencarian atau periksa master.';
-   }catch(error){if(current===ticket&&error.name!=='AbortError')state.textContent=error.message||'Pilihan belum dapat dimuat.';}
+    state.textContent=data.items.length?'Pilihan dimuat. Pilihan sebelumnya dan isian formulir tetap.':'Tidak ada pilihan yang cocok. Ubah pencarian atau periksa master.';return data;
+   }catch(error){if(current===ticket&&error.name!=='AbortError')state.textContent=error.message||'Pilihan belum dapat dimuat.';if(external)throw error;}
   }
+  picker.lajurChoicePort={
+   load:async(query,number,signal)=>{if(signal.aborted)throw new DOMException('Cancelled','AbortError');if(search)search.value=query;const stop=()=>{++ticket;abort?.abort();};signal.addEventListener('abort',stop,{once:true});try{const data=await lookup(number,true);if(!data)throw new DOMException('Cancelled','AbortError');return data;}finally{signal.removeEventListener('abort',stop);}},
+   selected:()=>cache.get(select.value)||(select.value?{value:select.value,label:select.selectedOptions[0]?.textContent||select.value}:null),
+   commit:item=>{if(item){cache.set(item.value,item);if(![...select.options].some(x=>x.value===item.value))select.append(new Option(item.label,item.value));}select.value=item?.value||'';}
+  };picker.dataset.lajurChoiceReady='1';
   picker.querySelector('[data-search]')?.addEventListener('click',()=>lookup(1));
   picker.querySelector('[data-previous]')?.addEventListener('click',()=>lookup(Math.max(1,page-1)));
   picker.querySelector('[data-next]')?.addEventListener('click',()=>lookup(page+1));

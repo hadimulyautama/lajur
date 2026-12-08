@@ -51,6 +51,18 @@ describe('SearchSelect satu field',()=>{
   await user.clear(input);await user.type(input,'Baru');await screen.findByRole('option',{name:'Hasil Baru'});resolveOld?.({items:[{value:'stale',label:'Hasil Lama'}],page:1,more:false});
   await waitFor(()=>expect(screen.queryByRole('option',{name:'Hasil Lama'})).not.toBeInTheDocument());expect(screen.getByRole('option',{name:'Hasil Baru'})).toBeInTheDocument();
  });
+ it('keeps the highlighted identity when a retained item enters an appended page',async()=>{
+  const chosen={value:'id-41',label:'Nama 41'};const load:LoadChoices=async(_q,n)=>({page:n,more:n<3,items:Array.from({length:n===3?1:20},(_,i)=>({value:'id-'+((n-1)*20+i+1),label:'Nama '+((n-1)*20+i+1)}))});
+  const{user,container}=setup(load,{initial:chosen});const input=screen.getByRole('combobox');await user.click(input);await screen.findByRole('option',{name:'Nama 20'});await user.keyboard('{ArrowDown}');
+  await user.click(screen.getByRole('button',{name:'Muat pilihan berikutnya'}));await screen.findByRole('option',{name:'Nama 40'});await user.click(screen.getByRole('button',{name:'Muat pilihan berikutnya'}));
+  await waitFor(()=>expect(screen.getAllByRole('option')).toHaveLength(41));await user.keyboard('{Enter}');expect(container.querySelector('input[name=pemasok]')).toHaveValue('id-41');
+ });
+ it('keeps successful pages and retries only the failed next page',async()=>{
+  const calls:number[]=[];let fail=true;const load:LoadChoices=async(_q,n)=>{calls.push(n);if(n===2&&fail){fail=false;throw new Error('next page offline');}return {page:n,more:n===1,items:Array.from({length:20},(_,i)=>({value:String((n-1)*20+i+1),label:'Nomor '+((n-1)*20+i+1)}))};};
+  const{user}=setup(load);await user.click(screen.getByRole('combobox'));await screen.findByRole('option',{name:'Nomor 20'});await user.click(screen.getByRole('button',{name:'Muat pilihan berikutnya'}));
+  await screen.findByRole('button',{name:'Coba muat berikutnya lagi'});expect(screen.getByRole('option',{name:'Nomor 20'})).toBeInTheDocument();
+  await user.click(screen.getByRole('button',{name:'Coba muat berikutnya lagi'}));await screen.findByRole('option',{name:'Nomor 40'});expect(calls).toEqual([1,2,2]);expect(screen.getAllByRole('option')).toHaveLength(41);
+ });
  it('rejects an oversized server window rather than silently dropping data',async()=>{
   const{user}=setup(async(_q,n)=>({page:n,more:false,items:Array.from({length:21},(_,i)=>({value:String(i),label:'Nama'+i}))}));await user.click(screen.getByRole('combobox'));expect(await screen.findByRole('alert')).toHaveTextContent('Pilihan belum dapat dimuat');expect(screen.queryByRole('option')).not.toBeInTheDocument();
  });
@@ -62,7 +74,11 @@ describe('SearchSelect satu field',()=>{
   let signal:AbortSignal|undefined;const load:LoadChoices=async(_q,n,s)=>{signal=s;return new Promise(()=>{});};const{user,rerender,client,container}=setup(load);await user.click(screen.getByRole('combobox'));await waitFor(()=>expect(signal).toBeDefined());
   const oldSignal=signal;rerender(<QueryClientProvider client={client}><Harness load={load} scope="actor-a:company-b:pemasok"/></QueryClientProvider>);await waitFor(()=>expect(container.querySelector('input[name=pemasok]')).toHaveValue(''));expect(oldSignal?.aborted).toBe(true);expect(screen.getByRole('combobox')).toHaveValue('');
  });
+ it('allows keyboard focus to leave a chooser after access loss while Save remains invalid',async()=>{
+  const {user}=setup(async()=>{throw new ChoiceAccessChanged('changed');});const input=screen.getByRole('combobox');await user.click(input);
+  await waitFor(()=>expect(input).toHaveAttribute('aria-disabled','true'));await user.tab();expect(screen.getByRole('button',{name:'Simpan'})).toHaveFocus();expect(input).toBeInvalid();
+ });
  it('clears choices and requires reload when server reports a changed company/access',async()=>{
-  const{user,container}=setup(async()=>{throw new ChoiceAccessChanged('changed');});await user.click(screen.getByRole('combobox'));await waitFor(()=>expect(screen.getByRole('combobox')).toBeDisabled());expect(container.querySelector('input[name=pemasok]')).toHaveValue('');expect(screen.getByText('Akses atau perusahaan berubah. Buka kembali halaman.')).toBeInTheDocument();
+  const save=vi.fn();const{user,container}=setup(async()=>{throw new ChoiceAccessChanged('changed');},{onSave:save});await user.click(screen.getByRole('combobox'));await waitFor(()=>expect(screen.getByRole('combobox')).toHaveAttribute('aria-disabled','true'));expect(container.querySelector('input[name=pemasok]')).toHaveValue('');expect(screen.getByText('Akses atau perusahaan berubah. Buka kembali halaman.')).toBeInTheDocument();await user.click(screen.getByRole('button',{name:'Simpan'}));expect(save).not.toHaveBeenCalled();expect(screen.getByRole('combobox')).toBeInvalid();
  });
 });

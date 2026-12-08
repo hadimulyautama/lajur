@@ -233,23 +233,29 @@ SCRIPT = r'''<script>(()=>{
    let page=1,ticket=0,controller;
    const kind=picker.dataset.mfgKind;
    function chosen(fillEmpty=false){const record=kind==='akun'?{label:select.value?select.selectedOptions[0]?.textContent:'Pilih akun produksi yang sah.'}:select.value===rootProduct()?selfRecord():goods.get(select.value);describe(picker,record);unitOptions(picker.closest('[data-mfg-row]'),record,{fillEmpty});updateSummary();}
-   select.addEventListener('change',()=>chosen(true));chosen();
-   async function lookup(next){
+   select.addEventListener('change',event=>{if(['edit','restore','scope'].includes(event.detail?.lajurChoiceReason))updateSummary();else chosen(true);});chosen();
+   async function lookup(next,external=false){
     const current=++ticket,company=currentCompany();controller?.abort();controller=new AbortController();
     state.textContent='Memuat pilihan…';
     const params=new URLSearchParams({jenis:kind,company,q:query?.value||'',page:String(next)});if(select.value)params.set('selected',select.value);
     try{
      const response=await fetch(root.dataset.mfgLookup+'?'+params,{credentials:'same-origin',cache:'no-store',signal:controller.signal});
      const data=await response.json();if(current!==ticket||submitting||currentCompany()!==company)return;
-     if(!response.ok)throw new Error(typeof data.error==='string'?data.error:typeof data.detail==='string'?data.detail:'Pilihan belum dapat dimuat.');
+     if(!response.ok)throw Object.assign(new Error(typeof data.error==='string'?data.error:typeof data.detail==='string'?data.detail:'Pilihan belum dapat dimuat.'),{status:response.status});
      if(data.company!==company||data.jenis!==kind||!Array.isArray(data.items)||!Number.isInteger(data.page))throw new Error('Pilihan berubah. Buka kembali halaman untuk melanjutkan.');
      if(data.items.some(r=>typeof r.value!=='string'||typeof r.label!=='string'))throw new Error('Pilihan tidak lengkap. Coba lagi.');
      if(kind==='barang')for(const item of data.items)goods.set(item.value,item);
      preserveSelected(select,data.items);page=data.page;chosen();
      picker.querySelector('[data-mfg-prev]').disabled=page<=1;picker.querySelector('[data-mfg-next]').disabled=!data.more;
-     state.textContent=data.items.length?'Pilihan dimuat. Isian lainnya tetap.':'Tidak ada pilihan yang cocok. Ubah pencarian.';
-    }catch(error){if(current===ticket&&error.name!=='AbortError')state.textContent=error.message||'Pilihan belum dapat dimuat. Isian tetap.';}
+     state.textContent=data.items.length?'Pilihan dimuat. Isian lainnya tetap.':'Tidak ada pilihan yang cocok. Ubah pencarian.';return data;
+    }catch(error){if(current===ticket&&error.name!=='AbortError')state.textContent=error.message||'Pilihan belum dapat dimuat. Isian tetap.';if(external)throw error;}
    }
+   picker.lajurChoicePort={
+    load:async(q,number,signal)=>{if(signal.aborted)throw new DOMException('Cancelled','AbortError');if(query)query.value=q;const stop=()=>{++ticket;controller?.abort();};signal.addEventListener('abort',stop,{once:true});try{const data=await lookup(number,true);if(!data)throw new DOMException('Cancelled','AbortError');return data;}finally{signal.removeEventListener('abort',stop);}},
+    selected:()=>select.value?(kind==='barang'?(select.value===rootProduct()?selfRecord():goods.get(select.value)||{value:select.value,label:select.selectedOptions[0]?.textContent||select.value}):{value:select.value,label:select.selectedOptions[0]?.textContent||select.value}):null,
+    commit:item=>{if(item){if(kind==='barang')goods.set(item.value,item);if(![...select.options].some(x=>x.value===item.value))select.append(new Option(item.label,item.value));}select.value=item?.value||'';},
+    context:()=>currentCompany()
+   };picker.dataset.lajurChoiceReady='1';
    picker.querySelector('[data-mfg-search]')?.addEventListener('click',()=>lookup(1));
    picker.querySelector('[data-mfg-prev]')?.addEventListener('click',()=>lookup(Math.max(1,page-1)));
    picker.querySelector('[data-mfg-next]')?.addEventListener('click',()=>lookup(page+1));
