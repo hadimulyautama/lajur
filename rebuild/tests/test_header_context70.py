@@ -27,4 +27,11 @@ class Context(unittest.TestCase):
   for index in range(3):self.assertEqual(result[index],cases[index][0])
   self.assertEqual(result[3],'/biaya?company=companyA')
   for index in range(4,len(cases)):self.assertIsNone(result[index],cases[index][0])
+ def test_purchasing_tab_and_filters_survive_actual_navigation_sanitizer(self):
+  node=shutil.which('node');self.assertIsNotNone(node)
+  start=h.SCRIPT.index(" const roots=[");end=h.SCRIPT.index(" const key='lajur.navigation.v1:",start)
+  urls=['/pembelian?tab=pemesanan&q=Gabah&status=tercatat&page=2&per_page=10','/pembelian?tab=penawaran&per_page=50','/pembelian-aset/dokumen/10000000-0000-0000-0000-000000000001?tab=tagihan','/pembelian?tab=pemesanan&csrf=secret&company=companyA']
+  js="const location={origin:'https://fixture.invalid'},main={dataset:{company:'companyA'}};"+h.SCRIPT[start:end]+'\nconsole.log(JSON.stringify('+json.dumps(urls)+'.map(url=>safe(url))));'
+  actual=json.loads(subprocess.run([node,'-e',js],capture_output=True,text=True,check=True).stdout)
+  self.assertEqual(actual[:3],urls[:3]);self.assertEqual(actual[3],'/pembelian?tab=pemesanan&company=companyA')
 if __name__=='__main__':unittest.main()
