@@ -7,3 +7,7 @@ __pycache__/
 .env.*
 *.key
 *.pem
+
+frontend/node_modules/
+frontend/dist/
+backend/target/
