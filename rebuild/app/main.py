@@ -201,6 +201,10 @@ def health():
         with psycopg.connect(host=config.host, dbname=config.nama, user=config.pengguna,
                              password=config.sandi, sslmode='verify-full', sslrootcert=config.ca,
                              connect_timeout=3) as connection:
+            from . import aset_startup63
+            from .health_catalogue import HealthCatalogue
+            connection.execute('SET TRANSACTION ISOLATION LEVEL REPEATABLE READ READ ONLY')
+            connection=HealthCatalogue(connection,aset_startup63.catalogue_checks())
             from . import nomor_jurnal_gate as numbering
             if (numbering.configured() or numbering.installed(connection)) and not numbering.ready(connection):
                 raise ValueError('Penomoran jurnal belum siap.')
@@ -234,17 +238,20 @@ def health():
             if pajak.enabled() and not pajak.ready(connection):
                 raise ValueError('Migrasi katalog PPN belum siap.')
             from . import rekonsiliasi_bank_gate as bank_matching
-            if (bank_matching.configured() or bank_matching.installed(connection)) and not bank_matching.ready(connection):
-                raise ValueError('Reader Rekonsiliasi Bank belum siap.')
             from . import aset_gate62 as assets
-            asset_present=assets.installed(connection)
-            if asset_present and not assets.ready(connection):
+            asset_present,asset_ready,asset_automatic_ready=assets.health_readiness(connection)
+            # Bank.ready delegates to this exact successor when assets exist.
+            # Reuse the same result within this request, never across requests.
+            if (bank_matching.configured() or bank_matching.installed(connection)) and not (
+                    asset_ready if asset_present else bank_matching.ready(connection)):
+                raise ValueError('Reader Rekonsiliasi Bank belum siap.')
+            if asset_present and not asset_ready:
                 raise ValueError('Instalasi Aset Tetap belum terverifikasi.')
             if os.getenv('LAJUR_ASET_TETAP_ENABLED')=='1'and not assets.enabled():
                 raise ValueError('Aset Tetap memerlukan posting aktif.')
-            if assets.enabled()and not assets.automatic_ready(connection):
+            if assets.enabled()and not asset_automatic_ready:
                 raise ValueError('Aset Tetap memerlukan kontrak otomasi lengkap.')
-            if os.getenv('LAJUR_ASET_SUSUT_RUNNER_ENABLED')=='1'and(not assets.writable()or not assets.automatic_ready(connection)):
+            if os.getenv('LAJUR_ASET_SUSUT_RUNNER_ENABLED')=='1'and(not assets.writable()or not asset_automatic_ready):
                 raise ValueError('Worker aset memerlukan fitur dan reader otomasi aktif.')
             if asset_present and any(value=='1'for name,value in os.environ.items()if name.startswith('LAJUR_ASET_')and('CANDIDATE'in name or'ISOLATED'in name)):
                 raise ValueError('Mode fixture terpisah tidak boleh aktif pada instalasi aset formal.')

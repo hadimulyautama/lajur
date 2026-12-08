@@ -17,6 +17,14 @@ def ready(c):return contract(c).ready(c)
 
 def automatic_ready(c):return automation.installed(c)and automation.ready(c)
 
+def health_readiness(c):
+    """One exact successor check, shared only by this health request."""
+    present=installed(c)
+    if not present:return False,False,False
+    selected=contract(c)
+    valid=selected.ready(c)
+    return True,valid,valid and selected is automation
+
 def system_catalogue(c):
     selected=contract(c)
     if not selected.ready(c):raise ValueError('Metadata aset belum terverifikasi.')
