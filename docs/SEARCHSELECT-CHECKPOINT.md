@@ -60,3 +60,33 @@ tidak merilis picker sebagai paket terpisah.
    Jangan CI penuh tanpa perintah; jangan menulis transaksi Beta/usaha nyata.
 5. Dampak website: belum ada publikasi/fitur aktif; periksa lagi saat rilis.
    Perubahan internal pemilih tidak mengubah klaim website ID/EN saat ini.
+
+## Delta backend/API pada checkpoint berikutnya
+
+Backend Laravel Rust sekarang mempunyai tiga lapis fisik, kontrak baca/
+pratinjau/command bertipe dan ingress sesi/CSRF. OpenAPI3.1 serta generated
+TypeScript tersedia. Ini implementasi kanal/API lokal, bukan writer stok:
+registry tetap None/fail-closed, router belum dipasang, tidak ada migrasi68
+dan React Penerimaan masih scaffold.
+
+Bukti tambahan root, tanpa database dan tanpa transaksi:
+- 18 tes HTTP ingress lulus: CSRF/origin, company/body binding, raw query/body,
+  respons usang setelah ganti perusahaan/cabut hak, respons rusak/bertingkat/
+  terlalu besar, command uncertain vs preview, tanpa POST retry.
+- 7 tes pipeline Laravel HTTP lulus: health, autentikasi, query/DTO, raw encoded
+  target, replay nonce dan batas body. Baca sah503 karena registry belum siap.
+- 1 tes config credential-key unik lulus; cargo check runtime lulus.
+- 24 tes core/channel Rust dan 6 tes producer Python sebelumnya tetap bukti
+  terpisah; tidak diklaim sebagai QA PostgreSQL atau full CI.
+- OpenAPI types berhasil dibangkitkan ulang setelah kontrak415 diselaraskan.
+
+Kegagalan yang ditemukan lalu diperbaiki: fixture awal memakai Host yang tidak
+sesuai kontrak existing; status503 sempat dilabel conflict; absolute URI pada
+test framework harus diambil path_and_query mentah untuk binding origin-form.
+Review QA menutup respons baca usang dan RecursionError. Review SRE menutup
+expiry sebelum RPC, deadline I/O transaksi dan penolakan ambientPG* secara
+statis. Deadline/cancellation/TLS/commit-ACK loss belum diuji dengan database.
+
+Belum push atau deploy. Pekerjaan penerimaan stok/GRNI, UI lengkap, QA gabungan
+dan gerbang migrasi/pemulihan/runtime tetap harus dikerjakan; tidak ada klaim
+terhalang koneksi Mac atau persetujuan deploy pada checkpoint ini.

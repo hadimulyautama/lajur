@@ -1,0 +1,190 @@
+//! One genuine-principal connection per request, no SET ROLE or shared session.
+//! Initial bound: at most two connections in this process. Measure TLS cost
+//! before adding a role pool; SQL/journal integrity does not depend on pooling.
+use crate::{
+    business::models::{Actor, Failure, Id},
+    config::Database,
+};
+use laravel::db::sqlx::{
+    self, Connection, PgConnection, Row,
+    postgres::{PgConnectOptions, PgSslMode},
+    types::Json,
+};
+use serde::de::DeserializeOwned;
+use serde_json::Value;
+use std::{sync::Arc, time::Duration};
+use tokio::{
+    sync::Semaphore,
+    time::{Instant, timeout, timeout_at},
+};
+
+/// Filled only from reviewed native migration calibration. No env override.
+pub const REGISTRY_SHA: Option<&str> = None;
+pub type StartGuard = Arc<dyn Fn() -> Result<(), Failure> + Send + Sync>;
+pub struct DbIdentity {
+    actor: Id,
+    company: Id,
+    principal: String,
+    principal_oid: u32,
+}
+impl DbIdentity {
+    pub(crate) fn new(actor: Id, company: Id, principal: String, principal_oid: u32) -> Self {
+        Self {
+            actor,
+            company,
+            principal,
+            principal_oid,
+        }
+    }
+}
+pub struct Dao {
+    config: Arc<Database>,
+    budget: Arc<Semaphore>,
+}
+#[derive(Clone, Copy)]
+pub enum Rpc {
+    Read,
+    Preview,
+    Apply,
+}
+pub fn unavailable() -> Failure {
+    Failure {
+        code: "unavailable",
+        field: String::new(),
+        message: "Penerimaan Barang belum tersedia; tidak ada perubahan dikonfirmasi.",
+    }
+}
+fn failure(error: &sqlx::Error, writing: bool) -> Failure {
+    if let Some(db) = error.as_database_error() {
+        return match db.code().as_deref() {
+            Some("42501") => Failure::forbidden(),
+            Some("22023" | "22P02" | "22007" | "22008") => {
+                Failure::invalid("input", "Periksa isian, satuan dan kelengkapan dokumen.")
+            }
+            Some("P0003" | "40001" | "40P01" | "55P03" | "23505") => Failure {
+                code: "conflict",
+                field: String::new(),
+                message: "Sumber, saldo atau versi berubah. Muat ulang rincian sebelum mencoba lagi.",
+            },
+            _ => unavailable(),
+        };
+    }
+    if writing {
+        Failure {
+            code: "write_unknown",
+            field: String::new(),
+            message: "Hasil Simpan belum dapat dipastikan. Periksa status permintaan yang sama sebelum mencoba lagi.",
+        }
+    } else {
+        unavailable()
+    }
+}
+impl Dao {
+    pub fn new(config: Arc<Database>) -> Self {
+        Self {
+            config,
+            budget: Arc::new(Semaphore::new(2)),
+        }
+    }
+    pub async fn call<T: DeserializeOwned>(
+        &self,
+        identity: &DbIdentity,
+        guard: &StartGuard,
+        actor: &Actor,
+        rpc: Rpc,
+        kind: Option<&str>,
+        payload: Value,
+    ) -> Result<T, Failure> {
+        if identity.actor != actor.id || identity.company != actor.company || !actor.company_admin {
+            return Err(Failure::forbidden());
+        }
+        guard()?;
+        let expected = REGISTRY_SHA
+            .filter(|v| {
+                v.len() == 64
+                    && v.bytes()
+                        .all(|b| b.is_ascii_digit() || (b'a'..=b'f').contains(&b))
+            })
+            .ok_or_else(unavailable)?;
+        let _permit = timeout(Duration::from_secs(2), self.budget.clone().acquire_owned())
+            .await
+            .map_err(|_| unavailable())?
+            .map_err(|_| unavailable())?;
+        guard()?;
+        let options = PgConnectOptions::new_without_pgpass()
+            .host(&self.config.host)
+            .port(5432)
+            .database(&self.config.name)
+            .username(&identity.principal)
+            .password(self.config.password(&identity.principal)?)
+            .ssl_mode(PgSslMode::VerifyFull)
+            .ssl_root_cert(&self.config.ca);
+        let mut connection = timeout(Duration::from_secs(3), PgConnection::connect_with(&options))
+            .await
+            .map_err(|_| unavailable())?
+            .map_err(|_| unavailable())?;
+        guard()?;
+        let writing = matches!(rpc, Rpc::Apply);
+        // A server-side statement timeout cannot bound network blackholes.
+        // Cancellation drops this dedicated session; it is never reused.
+        let deadline = Instant::now() + Duration::from_secs(6);
+        let mut commit_started = false;
+        let outcome=timeout_at(deadline,async {
+        let begin=if writing {"BEGIN ISOLATION LEVEL READ COMMITTED READ WRITE"}else{"BEGIN ISOLATION LEVEL REPEATABLE READ READ ONLY"};
+        let mut tx=connection.begin_with(begin).await.map_err(|_|unavailable())?;
+        let work=async {
+            sqlx::query("SET LOCAL statement_timeout='4000ms'").execute(&mut *tx).await.map_err(|e|failure(&e,false))?;
+            sqlx::query("SET LOCAL lock_timeout='1000ms'").execute(&mut *tx).await.map_err(|e|failure(&e,false))?;
+            sqlx::query("SET LOCAL idle_in_transaction_session_timeout='5000ms'").execute(&mut *tx).await.map_err(|e|failure(&e,false))?;
+            let rows=sqlx::query("SELECT session_user::text AS login,current_user::text AS effective,r.oid::bigint AS role_oid,r.rolcanlogin,r.rolsuper,r.rolbypassrls,k.pengguna_id::text AS actor,k.perusahaan_id::text AS company FROM lajur.konteks() k JOIN pg_catalog.pg_roles r ON r.rolname=session_user LIMIT 2")
+                .fetch_all(&mut *tx).await.map_err(|_|Failure::forbidden())?;
+            let valid=rows.len()==1&&{
+                let r=&rows[0];
+                r.try_get::<String,_>("login").ok().as_deref()==Some(identity.principal.as_str())
+                &&r.try_get::<String,_>("effective").ok().as_deref()==Some(identity.principal.as_str())
+                &&r.try_get::<i64,_>("role_oid").ok()==Some(i64::from(identity.principal_oid))
+                &&r.try_get::<bool,_>("rolcanlogin").ok()==Some(true)
+                &&r.try_get::<bool,_>("rolsuper").ok()==Some(false)
+                &&r.try_get::<bool,_>("rolbypassrls").ok()==Some(false)
+                &&r.try_get::<String,_>("actor").ok().as_deref()==Some(identity.actor.as_str())
+                &&r.try_get::<String,_>("company").ok().as_deref()==Some(identity.company.as_str())
+            };
+            if !valid {return Err(Failure::forbidden());}
+            let present:bool=sqlx::query_scalar("SELECT to_regprocedure('lajur.registri_penerimaan68()')IS NOT NULL")
+                .fetch_one(&mut *tx).await.map_err(|_|unavailable())?;
+            if !present{return Err(unavailable());}
+            let observed:String=sqlx::query_scalar("SELECT lajur.registri_penerimaan68()").fetch_one(&mut *tx).await.map_err(|_|unavailable())?;
+            if observed!=expected{return Err(unavailable());}
+            guard()?;
+            let result:Json<Value>=match rpc {
+                Rpc::Read=>sqlx::query_scalar("SELECT lajur.baca_penerimaan_barang68($1::text,$2::jsonb)").bind(kind.ok_or_else(unavailable)?).bind(Json(payload)).fetch_one(&mut *tx).await,
+                Rpc::Preview=>sqlx::query_scalar("SELECT lajur.pratinjau_penerimaan_barang68($1::jsonb)").bind(Json(payload)).fetch_one(&mut *tx).await,
+                Rpc::Apply=>sqlx::query_scalar("SELECT lajur.simpan_penerimaan_barang68($1::jsonb)").bind(Json(payload)).fetch_one(&mut *tx).await,
+            }.map_err(|e|failure(&e,writing))?;
+            serde_json::from_value(result.0).map_err(|_|unavailable())
+        }.await;
+        match work {
+            Ok(value)=>{commit_started=true;match tx.commit().await {
+                Ok(())=>Ok(value),
+                Err(error)=>Err(if writing {Failure{code:"write_unknown",field:String::new(),message:"Hasil commit belum dapat dipastikan. Periksa status permintaan yang sama."}}else{failure(&error,false)}),
+            }},
+            Err(error)=>{let _=tx.rollback().await;Err(error)},
+        }
+        }).await;
+        let outcome = match outcome {
+            Ok(result) => result,
+            Err(_) => Err(if writing && commit_started {
+                Failure {
+                    code: "write_unknown",
+                    field: String::new(),
+                    message: "Hasil commit belum dapat dipastikan. Periksa status permintaan yang sama.",
+                }
+            } else {
+                unavailable()
+            }),
+        };
+        // Never put an errored/privileged/aborted session into another request.
+        let _ = timeout(Duration::from_millis(250), connection.close()).await;
+        outcome
+    }
+}

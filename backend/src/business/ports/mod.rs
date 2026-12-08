@@ -1,0 +1,20 @@
+use crate::business::models::{Actor, Applied, Failure, Preview, ValidatedCommand};
+use std::{future::Future, pin::Pin};
+
+use crate::business::models::reads::{ReadQuery, ReadReply};
+pub type Operation<'a, T> = Pin<Box<dyn Future<Output = Result<T, Failure>> + Send + 'a>>;
+/// One persistence operation owns the canonical transaction. No caller commits
+/// physical receipt separately from owned stock, cost sources, GRNI or journals.
+pub trait ReceivingRepository: Send + Sync {
+    fn read<'a>(&'a self, actor: &'a Actor, query: &'a ReadQuery) -> Operation<'a, ReadReply>;
+    fn preview<'a>(
+        &'a self,
+        actor: &'a Actor,
+        command: &'a ValidatedCommand,
+    ) -> Operation<'a, Preview>;
+    fn apply<'a>(
+        &'a self,
+        actor: &'a Actor,
+        command: &'a ValidatedCommand,
+    ) -> Operation<'a, Applied>;
+}

@@ -11,7 +11,7 @@
     "dev": "vite --host 127.0.0.1",
     "build": "tsc --noEmit && vite build",
     "test": "vitest run --maxWorkers=1",
-    "types": "openapi-typescript ../contracts/lajur-v1.json -o src/api.generated.ts"
+    "types": "openapi-typescript ../contracts/openapi/v1.json -o src/api/generated.ts"
   },
   "dependencies": {
     "react": "19.3.1",
