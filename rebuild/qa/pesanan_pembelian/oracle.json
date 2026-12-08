@@ -1,0 +1,366 @@
+{
+  "oracle_version": 1,
+  "status": "SPECIFICATION_NOT_EXECUTED",
+  "baseline_release": {
+    "app_sha": "889c6b005fddc67582b1d9d47486fd36966beddd",
+    "schema": "0063",
+    "new_migration": null
+  },
+  "scope": "Standalone purchase order; no supplier advance, receipt, invoice, refund or journal posting",
+  "currency": "IDR",
+  "money_unit": "integer_minor_1_100_IDR",
+  "quantity_scale": 6,
+  "rounding": "HALF_UP_per_item",
+  "tax_policy": "All rates below are synthetic test master data, not statutory rates or company policy.",
+  "fixtures": {
+    "companies": [
+      "A",
+      "B"
+    ],
+    "distinct_company_scoped_masters": true,
+    "masters": {
+      "supplier": "Supplier A synthetic",
+      "products": [
+        {
+          "key": "gabah",
+          "kind": "BARANG",
+          "purchased": true,
+          "base_unit": "kg",
+          "units": {
+            "sak": "25",
+            "kg": "1"
+          }
+        },
+        {
+          "key": "kemasan",
+          "kind": "BARANG",
+          "purchased": true,
+          "base_unit": "lembar",
+          "units": {
+            "lembar": "1"
+          }
+        },
+        {
+          "key": "tali",
+          "kind": "BARANG",
+          "purchased": true,
+          "base_unit": "unit",
+          "units": {
+            "unit": "1"
+          }
+        }
+      ]
+    },
+    "opening": {
+      "A": {
+        "inventory": [
+          {
+            "product": "gabah",
+            "warehouse": "A1",
+            "quantity_base": "3000",
+            "value_minor": 1800000000
+          },
+          {
+            "product": "kemasan",
+            "warehouse": "A1",
+            "quantity_base": "500",
+            "value_minor": 100000000
+          },
+          {
+            "product": "tali",
+            "warehouse": "A1",
+            "quantity_base": "100",
+            "value_minor": 50000000
+          }
+        ],
+        "cash_minor": 5000000000,
+        "accounts_payable_minor": 0
+      },
+      "B": "Independent baseline captured before scenario; no A operation changes B."
+    }
+  },
+  "purchase_order": {
+    "supplier": "A:Supplier A synthetic",
+    "date": "08-12-2026",
+    "status_after_success": "Disetujui",
+    "status_meaning": "Issued in Lajur by authorized user; no vendor approval, dispatch or separate approval workflow implied.",
+    "items": [
+      {
+        "key": "L1",
+        "product": "gabah",
+        "quantity": "100",
+        "unit": "sak",
+        "base_ratio": "25",
+        "quantity_base": "2500",
+        "unit_price_minor": 15000000,
+        "discount_minor": 0,
+        "net_minor": 1500000000,
+        "tax": null
+      },
+      {
+        "key": "L2",
+        "product": "kemasan",
+        "quantity": "200",
+        "unit": "lembar",
+        "base_ratio": "1",
+        "quantity_base": "200",
+        "unit_price_minor": 200000,
+        "discount_minor": 0,
+        "net_minor": 40000000,
+        "tax": null
+      }
+    ],
+    "net_minor": 1540000000,
+    "tax_minor": 0,
+    "total_minor": 1540000000
+  },
+  "invariants": {
+    "all_po_actions": {
+      "journal_rows_and_amounts": "identical_to_baseline",
+      "stock_quantity_and_value": "identical_to_baseline",
+      "cash_and_bank": "identical_to_baseline",
+      "accounts_payable": "identical_to_baseline",
+      "cogs_and_revenue": "identical_to_baseline",
+      "payments_and_workers": "identical_to_baseline",
+      "no_inventory_reservation": true
+    },
+    "historical_versions": "immutable",
+    "system_side_effects": "none",
+    "manual_action_actor": "current_authorized_user_same_company",
+    "document_and_schedule_owner": "company"
+  },
+  "cases": [
+    {
+      "id": "create",
+      "action": "Save once from the application form",
+      "expected": {
+        "roots": 1,
+        "versions": 1,
+        "document_numbers": 1,
+        "total_minor": 1540000000,
+        "status": "Disetujui",
+        "journal_delta": 0
+      }
+    },
+    {
+      "id": "replay",
+      "action": "Repeat same request key, payload, actor and base version",
+      "expected": {
+        "same_receipt": true,
+        "root_delta": 0,
+        "version_delta": 0,
+        "number_delta": 0,
+        "journal_delta": 0
+      }
+    },
+    {
+      "id": "key_conflict",
+      "action": "Same request key with changed payload or actor",
+      "expected": {
+        "rejected": true,
+        "all_business_facts_unchanged": true
+      }
+    },
+    {
+      "id": "edit_1",
+      "action": "Change L1 to80sak; L2 remains200lembar",
+      "expected": {
+        "new_version": 2,
+        "total_minor": 1240000000,
+        "original_version_total_minor": 1540000000,
+        "source_immutable": true
+      }
+    },
+    {
+      "id": "edit_2",
+      "action": "Add L3 tali3unit atRp5000/unit to version2",
+      "expected": {
+        "new_version": 3,
+        "total_minor": 1241500000,
+        "prior_versions_unchanged": true
+      }
+    },
+    {
+      "id": "concurrent_edit",
+      "action": "Two authorized editors save different payloads from the same base version",
+      "expected": {
+        "successes": 1,
+        "conflicts": 1,
+        "no_lost_update": true
+      }
+    },
+    {
+      "id": "duplicate_cancel",
+      "action": "Duplicate an order then Cancel before explicit Save",
+      "expected": {
+        "new_form_prefilled": true,
+        "new_identity_keys": true,
+        "inherited_document_number": false,
+        "inherited_payments": false,
+        "inherited_fulfillment": false,
+        "root_delta": 0,
+        "number_delta": 0,
+        "version_delta": 0
+      }
+    },
+    {
+      "id": "duplicate_save",
+      "action": "Save prefilled duplicate explicitly",
+      "expected": {
+        "new_root": true,
+        "new_number": true,
+        "no_source_payment_or_fulfillment_links": true,
+        "journal_delta": 0
+      }
+    },
+    {
+      "id": "delete",
+      "action": "Delete standalone active order with confirmation",
+      "expected": {
+        "new_audit_version": true,
+        "active_list_excludes_order": true,
+        "original_versions_preserved": true,
+        "journal_delta": 0
+      }
+    },
+    {
+      "id": "delete_replay",
+      "action": "Repeat known deletion request",
+      "expected": {
+        "same_receipt": true,
+        "extra_version": false,
+        "extra_number": false
+      }
+    },
+    {
+      "id": "tenant_isolation",
+      "action": "Company B uses A root, version, master or request IDs",
+      "expected": {
+        "denied_or_not_found": true,
+        "no_A_data_disclosure": true,
+        "A_unchanged": true,
+        "B_unchanged": true
+      }
+    },
+    {
+      "id": "revoked_role",
+      "action": "Revoke manual user's membership after preview before Save in synthetic fixture setup",
+      "expected": {
+        "save_rejected": true,
+        "no_business_write": true
+      }
+    },
+    {
+      "id": "master_conflict",
+      "action": "Change supplier/product/unit/tax master after preview",
+      "expected": {
+        "stale_fingerprint_rejected": true,
+        "input_retained": true,
+        "no_silent_substitution": true
+      }
+    },
+    {
+      "id": "rollback",
+      "action": "Inject fixture failure after counter allocation, before commit",
+      "expected": {
+        "no_order_or_version_persisted": true,
+        "no_document_number_persisted": true,
+        "counter_table_rolled_back": true,
+        "no_GL_or_stock_or_AP_write": true
+      }
+    },
+    {
+      "id": "zero_and_tax_none",
+      "action": "Preview without PPN and preview with explicit synthetic0% version",
+      "expected": {
+        "same_money_possible": true,
+        "distinct_tax_snapshot": true,
+        "no_tax_journal": true
+      }
+    },
+    {
+      "id": "synthetic_tax_exclusive",
+      "action": "Estimate10% on netRp15.4million",
+      "expected": {
+        "net_minor": 1540000000,
+        "tax_minor": 154000000,
+        "total_minor": 1694000000,
+        "journal_delta": 0,
+        "ppn_masukan_delta": 0
+      }
+    },
+    {
+      "id": "synthetic_tax_inclusive",
+      "action": "Estimate10% on inclusiveRp220000",
+      "expected": {
+        "net_minor": 20000000,
+        "tax_minor": 2000000,
+        "total_minor": 22000000,
+        "journal_delta": 0,
+        "ppn_masukan_delta": 0
+      }
+    },
+    {
+      "id": "status_not_manual",
+      "action": "Submit Dikirim Sebagian/Selesai/Paid without source events",
+      "expected": {
+        "rejected": true,
+        "no_business_write": true
+      }
+    },
+    {
+      "id": "cancel_navigation",
+      "action": "Back/Cancel/navigate away from unsaved form",
+      "expected": {
+        "no_implicit_save": true,
+        "no_number_allocated": true
+      }
+    },
+    {
+      "id": "mobile_and_desktop",
+      "action": "List/filter/page/detail/form on1366 and390px",
+      "expected": {
+        "server_page_sizes": [
+          10,
+          20,
+          50,
+          100
+        ],
+        "default_size": 20,
+        "mobile_single_column": true,
+        "append_unique": true,
+        "month_headers_not_duplicated": true,
+        "back_restores_filter_position": true,
+        "desktop_back_right": true,
+        "no_title_jump": true,
+        "keyboard_labels_and_errors": true
+      }
+    },
+    {
+      "id": "future_dependencies",
+      "action": "Design only: later receipt/DP/invoice links exist",
+      "status": "NOT_IMPLEMENTED_IN_THIS_SLICE",
+      "expected": {
+        "typed_company_version_item_links": true,
+        "unsafe_edit_or_delete_blocked": true,
+        "no_double_stock_or_invoice_posting": true
+      }
+    }
+  ],
+  "release_gates": {
+    "source_review": "completed_independently_accounting_database_UX",
+    "runtime_tests": "NOT_RUN",
+    "browser_fixture": "NOT_RUN",
+    "restore_and_migration": "NOT_RUN_new_schema_not_allocated",
+    "shared_file_schema_slot_coordination": "PENDING",
+    "full_ci": "NOT_RUN_requires_explicit_order",
+    "live_deploy": "NOT_PERFORMED"
+  },
+  "sources": [
+    "rebuild/REGISTRI-FITUR.md:74 at889c6b0",
+    "rebuild/app/pembelian_web.py at889c6b0",
+    "rebuild/app/pemesanan.py at889c6b0 (sales only, not purchase writer)",
+    "https://kledo.com/detail-faq/apa-perbedaan-menu-pemesanan-dan-tagihan-di-pembelian/",
+    "https://kledo.com/detail-faq/arti-status-transaksi-pesanan-pembelian/"
+  ]
+}
