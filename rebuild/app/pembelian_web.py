@@ -28,7 +28,8 @@ async def browser_form(request:Request):
 
 
 def header(tab='tagihan'):
-    return STYLE+'<div class="inventory">'+halaman('Halaman Pembelian',[(key,url,label) for key,url,label in [('tagihan',BASE,'Tagihan Pembelian'),('utang','/pembelian/utang','Utang Pemasok')] if key!='tagihan' or tab=='tagihan'],tab)+'</div>'
+    from .pembelian_navigasi67 import nav
+    return STYLE+nav(tab)
 
 
 def session_for(request):
@@ -132,11 +133,6 @@ def preview_data(conn,ident,values,mode):
     fn={'baru':domain.preview,'ubah':domain.preview_correction,'hapus':domain.preview_deletion}[mode]
     with conn.transaction():snap,fp=fn(conn,ident,values)
     return dict(snapshot=snap,fingerprint=fp,before=mode!='baru')
-
-
-@router.get('/pembelian')
-def home(request:Request):
-    session_for(request);return RedirectResponse(BASE,status_code=303)
 
 
 

@@ -73,7 +73,7 @@ def listing(conn,stage,*,q='',status='semua',page=1,size=20):
             state="CASE WHEN(s.balance->>'akui_aktif')::integer=0 THEN CASE WHEN r.status='diterima'THEN'siap_ditagih'WHEN r.status='dibatalkan'THEN'penerimaan_dibatalkan'ELSE'belum_diterima'END WHEN(s.balance->>'utang')::numeric=0 THEN'lunas'WHEN(s.balance->>'bayar')::numeric+(s.balance->>'alokasi')::numeric>0 THEN'sebagian'ELSE'belum_dibayar'END"
             amount="CASE WHEN(s.balance->>'akui_aktif')::integer>0 THEN(s.balance->>'gross')::numeric ELSE b.total_minor END"
         state="CASE WHEN b.status IN('dibatalkan','dihapus')THEN b.status ELSE "+state+' END'
-    query='WITH projected AS(SELECT b.*,'+state+' stage_status,'+amount+' stage_amount FROM('+documents.READ+')b('+','.join(documents.NAMES)+')'+joins+''' WHERE b.jenis=ANY(%s::text[])
+    query='WITH projected AS(SELECT b.*,'+state+' stage_status,'+amount+' stage_amount FROM('+documents.READ+' WHERE '+documents.ASSET_PURPOSE+')b('+','.join(documents.NAMES)+')'+joins+''' WHERE b.jenis=ANY(%s::text[])
      AND(%s=''OR strpos(lower(b.nomor||' '||coalesce(b.snapshot->'pemasok'->>'nama','')||' '||(b.snapshot->'isian'->'item')::text),lower(%s))>0))
      SELECT * FROM projected WHERE(%s='semua'OR stage_status=%s)ORDER BY tanggal DESC,id LIMIT %s OFFSET %s'''
     rows=conn.execute(query,(list(kinds),q,q,status,status,size+1,(page-1)*size)).fetchall()
@@ -258,8 +258,8 @@ def finance_envelope(data,action):
 
 
 def tax_ready(conn):
-    from . import aset_startup66 as current,pembelian_ppn60_gate
-    return pembelian_ppn60_gate.configured()and current.installed(conn)and current.ready(conn)
+    from . import aset_gate62,pembelian_ppn60_gate
+    return pembelian_ppn60_gate.configured()and aset_gate62.installed(conn)and aset_gate62.ready(conn)
 
 
 def check_tax_gate(conn,payload):
