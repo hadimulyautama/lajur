@@ -2,6 +2,9 @@ import copy
 import unittest
 from uuid import uuid4
 from starlette.datastructures import FormData
+import sys
+from pathlib import Path
+sys.path.insert(0,str(Path(__file__).resolve().parents[1]))
 from app import pembelian_dokumen_form as f
 from app import pembelian_dokumen as d
 

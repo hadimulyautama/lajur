@@ -6,6 +6,9 @@ from html.parser import HTMLParser
 from unittest.mock import patch,Mock
 from uuid import uuid4
 import psycopg
+import sys
+from pathlib import Path
+sys.path.insert(0,str(Path(__file__).resolve().parents[1]))
 from app import pembelian_aset65 as d,pembelian_aset65_web as c,pembelian_aset65_ui as ui
 from app import pembelian_dokumen_form as f,daftar_transaksi_mobile as mobile,header_navigasi as header
 class Fields(HTMLParser):
