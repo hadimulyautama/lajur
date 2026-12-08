@@ -155,6 +155,7 @@ def save_document(request:Request,ident:UUID,data=Depends(submitted_form)):
     try:
         if values['aksi']!='simpan':return commercial_form(request,active,ident,form.edit_rows(values,record=record),record)
         raw=documents.normalize_input(values['raw'])
+        form.check_storage_size(raw)
         with web._principal(active)as c:verify(c);documents.store(c,ident,values,raw,'buat'if values['revisi']=='0'else'ubah')
     except documents.Invalid as exc:return commercial_form(request,active,ident,values,record,error=str(exc),field=exc.field,code=422)
     except psycopg.Error as exc:

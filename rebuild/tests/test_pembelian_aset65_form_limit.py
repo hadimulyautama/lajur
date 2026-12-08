@@ -35,6 +35,15 @@ class LocalWireBound(unittest.IsolatedAsyncioTestCase):
         normalized=domain.normalize_input(parsed['raw'])
         self.assertEqual(len(normalized['item']),40);self.assertEqual(normalized['item'][-1]['spesifikasi'],'🌾'*1000)
         self.assertEqual(domain.commercial_totals(normalized)['total_minor'],4000000000)
+    async def test_decoded_sql_bound_has_clear_error_separate_from_wire_bound(self):
+        parsed=form.parse(await route.submitted_form(request(full_document())))
+        with self.assertRaises(domain.Invalid)as exc:form.check_storage_size(domain.normalize_input(parsed['raw']))
+        self.assertIn('seluruh isian tetap',str(exc.exception))
+        for row in parsed['raw']['item']:
+            row.update(nama='Peralatan uji',jenis='',merek='',model='',satuan='unit',spesifikasi='規'*900,deskripsi='説'*900)
+        parsed['raw'].update(pesan='',nomor_pemasok='',termin='',referensi='')
+        form.check_storage_size(domain.normalize_input(parsed['raw']))
+
     async def test_same_body_does_not_raise_shared_parser_limit(self):
         with self.assertRaises(HTTPException)as exc:await _browser_form(request(full_document()),1200)
         self.assertEqual(exc.exception.status_code,413)
