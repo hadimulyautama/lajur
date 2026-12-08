@@ -1,5 +1,7 @@
 """Route-local wire bounds cover supported Unicode documents, not other forms."""
-import unittest
+import unittest,sys
+from pathlib import Path
+sys.path.insert(0,str(Path(__file__).resolve().parents[1]))
 from urllib.parse import urlencode
 from uuid import uuid4
 from starlette.requests import Request

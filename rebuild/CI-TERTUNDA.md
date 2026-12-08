@@ -1208,3 +1208,5 @@ Batas:konversi/penerimaanpenuh≤200unit,pokokrupiah. PPN/biaya/bunga aset,sebag
 
 ## Patch P2 Pembelian Aset0065 — 8 Desember2026
 Kode12ec3bc+dde8301 di cabang perbaikan/label-formulir-aset-des8. FullCI NOT RUN, tidak ada perintah per-run; workflow legacy428957709 masihdisabled_manually dan fullmanual tetapworkflow_dispatch.97regresi awal+6batasformdelta, actualChromium1366/390/duaTenant dan QA independenAP/JSONB lulus; lihat PERBAIKAN-PEMBELIAN-ASET65.md. Cakupan belum diuji penuh: seluruh suite lintasmodul, Safari, hosted setelahlogin. Gerbang tersisa pada prapush ini: targetedGitHub exact dan rollout websource resmi/health/heartbeat. Skema0065 dan DBreader575b9db tidak berubah; rollbackkode25a37af, bukan restoredata. Receipt exact disimpan di runtime patch77; jangan menyalakan CI penuh tanpa perintah.
+
+Targeted48029742385 exact6be9cf0 gagal sebelum tes baru berjalan: bootstrap import app belum mandiri. Diperbaiki hanya sys.path berbasis lokasi test, mengikuti pola tes existing; runtime aplikasi identikdde8301. Bukti browser/DB tidak diulang. Tidak ada rerun fullCI atau pelonggaran assertion; targeted head perbaikan tetap wajib hijau sebelum deploy.
