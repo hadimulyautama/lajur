@@ -1,0 +1,28 @@
+{
+  "status": "PASS_NATIVE_HTTP61_P1",
+  "count": 19,
+  "checks": [
+    "Anonymous HTTP denied",
+    "Real bank page displays internal BB and RC numbers",
+    "Bank review filter rendered with warning",
+    "HTTP security rejection wrongcsrf",
+    "HTTP security rejection nonascii",
+    "HTTP security rejection foreigncompany",
+    "HTTP security rejection origin",
+    "Manual evidence POST commits and redirects",
+    "Statement detail shows number and correction form",
+    "Statement deep link fenced from second tenant",
+    "HTTP exact manual retry does not allocate another number",
+    "HTTP replacement commits atomically",
+    "Retired source detail keeps reason and successor link; no mutation form",
+    "HTTP replacement retry no duplicate row/event/journal",
+    "Error retains retry key without partial replacement",
+    "Read rollback preserves detail but hides controls",
+    "Write-disabled rollback rejects lifecycle POST",
+    "Viewer cannot read or mutate admin matching route",
+    "Restored role reads original evidence"
+  ],
+  "scope": "QA router with actual middleware/session/principal/CSRF; not production wiring",
+  "hosted": false,
+  "full_ci": false
+}

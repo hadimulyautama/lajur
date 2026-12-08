@@ -41,6 +41,14 @@ class HeaderRequestContext:
             parent = path.rsplit('/', 1)[0]
             candidates = [path]
             if path.endswith('/buat'): candidates.insert(0, route(path)[0] + '/baru')
+            asset_action = re.fullmatch(r'/(aset-tetap|pembelian-aset|penawaran-aset)/(' + _UUID + r')/(?:aksi|simpan)/([a-z_]+)', path)
+            if asset_action:
+                base = '/' + asset_action[1] + '/' + asset_action[2]
+                candidates.insert(0, '/' + asset_action[1] + '/baru' if asset_action[3] == 'tambah' else base + '/form/' + asset_action[3])
+            proof_action = re.fullmatch(r'/pembelian-aset/(' + _UUID + r')/bukti/(' + _UUID + r')/aksi/([a-z_]+)', path)
+            if proof_action:
+                collection = '/pembelian-aset/' + proof_action[1] + '/bukti'
+                candidates.insert(0, collection + '/baru' if proof_action[3] == 'catat' else collection + '/' + proof_action[2] + '/form/' + proof_action[3])
             if path.endswith('/koreksi'): candidates.append(parent + '/ubah')
             if re.fullmatch(r'/penjualan/barang/simpan/' + _UUID + r'(?:/pratinjau)?', path):
                 candidates.insert(0, '/penjualan/barang/baru')
@@ -59,6 +67,7 @@ class HeaderRequestContext:
             _request.reset(token)
 
 ROOTS = (
+    ('/aset-tetap', 'Aset Tetap'), ('/pembelian-aset', 'Pembelian Aset'), ('/penawaran-aset', 'Penawaran Aset'),
     ('/biaya-dibayar-di-muka', 'Biaya Dibayar di Muka'),
     ('/manufaktur/konversi', 'Konversi Produk'),
     ('/persediaan/saldo-awal', 'Saldo Awal'),
@@ -90,10 +99,43 @@ def route(path, title='Halaman'):
     """Return (root, crumbs). Identifiers stay in URLs, never become labels."""
     aliases = {'/persediaan': '/persediaan/gudang', '/pembelian': '/pembelian/tagihan', '/kas-bank/biaya': '/biaya'}
     path = aliases.get(path, path)
+    asset=re.fullmatch(r'/aset-tetap/('+_UUID+r')/(akun|penyusutan-buku|posting-buku|koreksi-buku)(?:/(.*))?',path)
+    if asset:
+        detail='/aset-tetap/'+asset[1];section=detail+'/'+asset[2]
+        label={'akun':'Akun Aset','penyusutan-buku':'Penyusutan','posting-buku':'Riwayat Penyusutan','koreksi-buku':'Koreksi Penyusutan'}[asset[2]]
+        crumbs=[('/aset-tetap','Aset Tetap'),(detail,'Detail Aset')]
+        if not asset[3]:return '/aset-tetap',[*crumbs,('',label)]
+        tail=asset[3];action=tail.rsplit('/',1)[-1]
+        current='Hasil Penyimpanan'if tail.startswith('status/')else'Detail Jurnal'if tail.startswith('jurnal/')else{'mulai':'Aktifkan Penyusutan','hentikan':'Hentikan Penyusutan'}.get(action,'Koreksi Penyusutan'if asset[2]=='koreksi-buku'else'Periksa Penyusutan')
+        return '/aset-tetap',[*crumbs,(section,label),('',current)]
+    asset_form=re.fullmatch(r'/(aset-tetap|pembelian-aset|penawaran-aset)/('+_UUID+r')/form/([^/]+)',path)
+    if asset_form:
+        root='/'+asset_form[1];detail=root+'/'+asset_form[2]
+        label=dict(ROOTS)[root]
+        current={'ubah_info':'Ubah Informasi','catat_tiba':'Catat Kedatangan','catat_siap':'Siap Digunakan','dp':'Bayar DP','akui':'Akui Perolehan','alokasi':'Alokasi DP','bayar':'Bayar Tagihan','balik':'Koreksi Transaksi','terima':'Terima Penawaran','tolak':'Tolak Penawaran','pesan':'Buat Pembelian'}.get(asset_form[3],'Periksa Tindakan')
+        return root,[(root,label),(detail,'Detail'),('',current)]
+    asset_proof=re.fullmatch(r'/pembelian-aset/('+_UUID+r')/bukti(?:/(.*))?',path)
+    if asset_proof:
+        detail='/pembelian-aset/'+asset_proof[1];collection=detail+'/bukti';tail=asset_proof[2]or''
+        crumbs=[('/pembelian-aset','Pembelian Aset'),(detail,'Detail Pembelian')]
+        if not tail:return '/pembelian-aset',[*crumbs,('','Serah Terima')]
+        current='Catat Serah Terima'if tail=='baru'else'Hasil Penyimpanan'if tail.startswith('status/')else'Detail Serah Terima'
+        crumbs.append((collection,'Serah Terima'))
+        doc=re.fullmatch('('+_UUID+r')/form/([^/]+)',tail)
+        if doc:
+            crumbs.append((collection+'/'+doc[1],'Detail Serah Terima'))
+            current={'terima':'Terima','review':'Ubah Bukti Penguasaan','tolak':'Tolak','cabut':'Cabut'}.get(doc[2],'Periksa')+' Serah Terima'
+        return '/pembelian-aset',[*crumbs,('',current)]
     if re.fullmatch('/pembelian/pembayaran/' + _UUID + '/hapus', path):
         return '/pembelian/tagihan', [('/pembelian/tagihan', 'Tagihan Pembelian'), ('', 'Hapus Pembayaran')]
     if re.fullmatch('/jurnal/' + _UUID, path):
         return '/jurnal-umum', [('/jurnal-umum', 'Jurnal Umum'), ('', 'Detail Jurnal')]
+    matching=re.fullmatch(r'/kas-bank/([^/]+)/rekonsiliasi(?:/(?:bukti/('+_UUID+r')|pilihan|manual|periksa|cocok|batal))?',path)
+    if matching:
+        base='/kas-bank/'+matching[1]+'/rekonsiliasi'
+        crumbs=[('/kas-bank','Kas & Bank')]
+        if path==base:return '/kas-bank',[*crumbs,('','Rekonsiliasi Bank')]
+        return '/kas-bank',[*crumbs,(base,'Rekonsiliasi Bank'),('','Rincian Bukti Bank'if matching[2]else'Periksa Rekonsiliasi')]
     dp=re.fullmatch(r'/penjualan/pemesanan/('+_UUID+r')/dp/(?:('+_UUID+r')(?:/(ubah|hapus|simpan)(?:/pratinjau)?)?|(baru)|status/('+_UUID+r'))',path)
     if dp:
         root='/penjualan/pemesanan';order=root+'/'+dp[1]
@@ -189,7 +231,7 @@ def logical_path():
         return referer
     return path
 
-def breadcrumb(title):
+def page_header(title):
     path, method, referer = _request.get()
     if method != 'GET' and referer:
         # Validation responses retain their original GET location, not a POST action.
@@ -202,8 +244,8 @@ def breadcrumb(title):
     for href, label in crumbs:
         items.append('<li>' + ('<a href="' + escape(href, quote=True) + '">' + escape(label) + '</a>' if href else '<span aria-current="page">' + escape(label) + '</span>') + '</li>')
     parent = next((href for href, _ in reversed(crumbs) if href), '')
-    back = '<a id="page-back" class="page-back" data-nav-back href="' + escape(parent or root or '#main-content', quote=True) + '"' + ('' if parent else ' hidden') + '>' + icon('back') + 'Kembali</a>'
-    return '<div class="page-location" data-navigation-path="' + escape(logical_path(), quote=True) + '">' + back + '<nav aria-label="Breadcrumb"><ol id="page-breadcrumb">' + ''.join(items) + '</ol></nav></div><p id="navigation-pending" class="navigation-pending" role="alert" hidden></p>'
+    back = '<a id="page-back" class="page-back" data-nav-back href="' + escape(parent or root or '#main-content', quote=True) + '" aria-label="Kembali"' + ('' if parent else ' hidden') + '>' + icon('back') + '<span class="page-back-label">Kembali</span></a>'
+    return '<div class="page-location" data-navigation-path="' + escape(logical_path(), quote=True) + '"><nav aria-label="Breadcrumb"><ol id="page-breadcrumb">' + ''.join(items) + '</ol></nav><div class="page-heading-row"><h1>' + escape(title) + '</h1>' + back + '</div></div><p id="navigation-pending" class="navigation-pending" role="alert" hidden></p>'
 
 _ICONS = {
     'biaya': '<path d="M6 3h12v18l-3-2-3 2-3-2-3 2z"/><path d="M9 8h6M9 12h4"/>',
@@ -261,10 +303,10 @@ html body{background:var(--canvas);color:var(--ink)}
 .account-popover{position:absolute;right:0;top:calc(100% + 8px);width:280px;max-width:calc(100vw - 36px);padding:16px;background:var(--surface);border:1px solid var(--line);border-radius:12px;box-shadow:0 12px 32px #0002;z-index:40}
 .mobile-language{display:none}
 .account-popover p{margin:0 0 8px;overflow-wrap:anywhere}.account-email{font-weight:700;color:var(--ink)}.account-company{color:var(--muted);font-size:13px}.account-popover a{width:100%}
-.page-location{display:flex;align-items:center;gap:18px;margin:0 0 22px;min-width:0;flex-wrap:wrap}
-.page-location nav{min-width:0;flex:1}#page-breadcrumb{display:flex;gap:8px;align-items:center;flex-wrap:wrap;list-style:none;padding:0;margin:0;font-size:13px;color:var(--muted)}
-#page-breadcrumb li{display:flex;align-items:center;gap:8px;overflow-wrap:anywhere}#page-breadcrumb li+li:before{content:'›';color:var(--muted)}
-#page-breadcrumb [aria-current]{color:var(--ink);font-weight:650}#page-breadcrumb a{padding:8px 0;color:var(--link);text-underline-offset:3px}
+.page-location{margin:0 0 7px;min-width:0}
+.page-location nav{min-width:0;margin-bottom:10px}.page-heading-row{display:flex;align-items:flex-start;gap:16px;min-width:0}.page-heading-row>h1{min-width:0;flex:1;min-height:44px;display:flex;align-items:center;margin:0;overflow-wrap:anywhere}#page-breadcrumb{display:flex;gap:8px;align-items:center;flex-wrap:wrap;list-style:none;padding:0;margin:0;font-size:13px;line-height:20px;color:var(--muted)}
+#page-breadcrumb li{display:flex;align-items:center;gap:8px;min-height:28px;overflow-wrap:anywhere}#page-breadcrumb li+li:before{content:'›';color:var(--muted)}
+#page-breadcrumb [aria-current]{color:var(--ink);font-weight:650}#page-breadcrumb a{padding:4px 0;color:var(--link);text-underline-offset:3px}
 main .page-back{display:inline-flex;align-items:center;gap:8px;min-height:44px;padding:9px 13px;background:var(--surface);color:var(--link);border:1px solid var(--line);border-radius:9px;font-weight:650;text-decoration:none;flex:none}
 main .page-back[hidden],.navigation-pending[hidden]{display:none}.navigation-pending{border:1px solid var(--alert);border-radius:10px;background:var(--alert-bg);color:var(--alert);padding:14px;scroll-margin-top:100px}
 html[data-theme=dark] main{color:var(--ink)}
@@ -295,7 +337,7 @@ html[data-theme=dark] main :focus-visible{outline-color:var(--focus)!important}
  #app-toolbar .quick-menu:not([open])>nav{display:none}#app-toolbar .quick-menu>nav{position:absolute;top:calc(100% + 8px);left:0;width:240px;max-width:calc(100vw - 36px);display:grid;grid-template-columns:1fr 1fr;gap:5px;padding:10px;border:1px solid var(--line);border-radius:10px;background:var(--surface);box-shadow:0 12px 32px #0002}
  #app-toolbar .header-language{display:none}#app-toolbar #theme-toggle{grid-row:1;grid-column:3;min-width:44px;justify-content:center;padding:9px}#app-toolbar .theme-label{display:none}.mobile-language{display:block;color:var(--muted);font-size:12px}
  .page-location nav{display:none}
- .page-location{gap:12px;margin-bottom:18px;align-items:flex-start}#page-breadcrumb{font-size:12px}.page-location nav{padding-top:5px}main .page-back{font-size:13px;padding:9px 11px}
+ .page-location{margin-bottom:7px}.page-heading-row{gap:10px}main .page-back{width:44px;min-width:44px;justify-content:center;padding:9px;gap:0}.page-back-label{display:none}
 }
 </style>'''
 
@@ -310,9 +352,9 @@ SCRIPT = r'''<script>(()=>{
  for(const d of menus){d.addEventListener('toggle',()=>{if(!d.open){for(const child of d.querySelectorAll('details[open]'))child.open=false;}if(d.open)for(const other of menus)if(other!==d&&!other.contains(d)&&(other!==quick||narrow.matches))other.open=false;});}
  document.addEventListener('click',e=>{for(const d of menus)if(!d.contains(e.target)&&(d!==quick||narrow.matches))d.open=false;});
  document.addEventListener('keydown',e=>{if(e.key==='Escape'){const opened=menus.filter(d=>d.open&&(d!==quick||narrow.matches)&&d.getClientRects().length);const open=opened.find(d=>!opened.some(other=>other!==d&&d.contains(other)));if(open){e.preventDefault();open.open=false;open.querySelector('summary').focus({preventScroll:true});}}});
- const roots=['/biaya-dibayar-di-muka','/jurnal-umum','/jurnal-manual','/draf','/jurnal','/akun','/buku-besar','/kas-bank','/kontak','/produk','/pajak','/manufaktur','/persediaan','/pembelian','/penjualan','/biaya','/biaya-terutang','/laporan/laba-rugi'];
+ const roots=['/aset-tetap','/pembelian-aset','/penawaran-aset','/biaya-dibayar-di-muka','/jurnal-umum','/jurnal-manual','/draf','/jurnal','/akun','/buku-besar','/kas-bank','/kontak','/produk','/pajak','/manufaktur','/persediaan','/pembelian','/penjualan','/biaya','/biaya-terutang','/laporan/laba-rugi'];
  function safe(value){try{const u=new URL(value,location.origin);if(u.origin!==location.origin||u.username||u.password||/%2f|%5c|\\|[\x00-\x1f]/i.test(u.pathname)||!roots.some(r=>u.pathname===r||u.pathname.startsWith(r+'/'))||/\/(?:api|cari|pratinjau|export|ekspor|unduh)(?:\/|$)/.test(u.pathname))return null;
-  const out=new URL(u.pathname,location.origin);for(const[k,v]of u.searchParams){if(k==='company'&&v!==main.dataset.company)return null;if((/^(?:page|per_page|q|cari|status|akun|dari|sampai|tanggal|tanggal_awal|tanggal_akhir|mulai|awal|akhir|gudang|produk|kontak|penerima|urut|jenis|tipe|mode|tampilan|grup|aktif|baru|company|halaman|baris|baris_per_page|rincian|kosong)$/.test(k)||/^[a-z_]{1,30}_page$/.test(k))&&v.length<=200)out.searchParams.append(k,v)}return out.pathname+out.search;
+  const out=new URL(u.pathname,location.origin);for(const[k,v]of u.searchParams){if(k==='company'&&v!==main.dataset.company)return null;if((/^(?:page|per_page|q|cari|status|sisi|akun|dari|sampai|tanggal|tanggal_awal|tanggal_akhir|mulai|awal|akhir|gudang|produk|kontak|penerima|urut|jenis|tipe|mode|tampilan|grup|aktif|baru|company|halaman|baris|baris_per_page|rincian|kosong)$/.test(k)||/^[a-z_]{1,30}_page$/.test(k))&&v.length<=200)out.searchParams.append(k,v)}return out.pathname+out.search;
  }catch(e){return null}}
  const key='lajur.navigation.v1:'+main.dataset.actor+':'+main.dataset.company,now=()=>Date.now(),ttl=30*60*1000;
  let state={links:{},restore:null};

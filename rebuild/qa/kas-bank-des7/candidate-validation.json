@@ -1,0 +1,43 @@
+{
+  "status": "LOCAL_CANDIDATE_SUCCESSOR_VERIFIED_NOT_RELEASE",
+  "parent": "80253cb5e26f57b1601db32335b11c27f8ccd423",
+  "structural_delta": "readiness-delta-result.json",
+  "candidate_contract_sha256": "7c8f135f84f9dc76db67b7b347643b7787cb8530a7aca65a78caa84669d2767c",
+  "frozen_pins_registry_migrations_main_changed": false,
+  "proofs": [
+    "identity-gate-result.json",
+    "candidate-integration-result.json",
+    "candidate-delta-result.json",
+    "restore-result.json",
+    "candidate-browser-result.json",
+    "portable-reproduction-result.json",
+    "portable-demo-seed-result.json"
+  ],
+  "targeted_checks": {
+    "identity": 6,
+    "candidate_composition": 35,
+    "http_delta": 4,
+    "units": 41,
+    "reader_rollback_after_browser": 5
+  },
+  "source_only_reproduction": true,
+  "rollback_reader": true,
+  "full_baseline_reader_compatibility": false,
+  "remaining": [
+    "Reconcile exact next successful baseline after active combined release",
+    "Formal migration number/shared successor integration not assigned",
+    "Manual journal/source document domain readers still have frozen gates; canonical /jurnal/{id} tested",
+    "Kledo deeper settings/partial/cancel observations remain pending"
+  ],
+  "scope_excludes": [
+    "imports",
+    "physical_cash",
+    "bank_feed"
+  ],
+  "push": false,
+  "deploy": false,
+  "hosted_changes": false,
+  "full_ci": "NOT RUN",
+  "cleanup": "cleanup-recovery-result.json",
+  "portable_preview": "preview-manual-bank.html"
+}

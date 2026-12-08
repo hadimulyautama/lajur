@@ -1,0 +1,29 @@
+{
+  "status": "PASS_PHYSICAL_RESTORE_LOGICAL_NOT_USABLE_WITHOUT_OID_RECOVERY",
+  "tables_identical": 148,
+  "sequences_identical": 4,
+  "logical_data_metadata_roles_equal": true,
+  "legacy_trigger_order_difference": {
+    "physical": {
+      "rows": 2109,
+      "sha256": "c6ada9e4cdb2a465021cf71d5df3e5b70902c5ef5dcda85357c8818a5352e279"
+    },
+    "logical": {
+      "rows": 2109,
+      "sha256": "b6d6b5b0896927a382e38e6febb0d16ddd6ee65c8d1609730d3b36d85c7048c0"
+    },
+    "exact_rows_multiset_equal": true
+  },
+  "physical_role_oid_binding_ok": true,
+  "logical_binding_mismatches": 1,
+  "logical_context_failclosed": true,
+  "logical_probe_sqlstate": "P0002",
+  "physical_same_principal_probe_passed": true,
+  "historical_cancelled_receipt_replay": true,
+  "replay_did_not_reactivate": true,
+  "fresh_action_and_retry_rollback_only": true,
+  "physical_snapshot_unchanged_after_probe": true,
+  "historical_oid_rewritten": false,
+  "logical_dump_restored": true,
+  "logical_usable_identity": false
+}

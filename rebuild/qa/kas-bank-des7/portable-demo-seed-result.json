@@ -1,0 +1,16 @@
+{
+  "status": "PASS_EXPLICIT_SYNTHETIC_SOURCE_PREPARATION",
+  "canonical_journals": [
+    {
+      "role": "lajur_pilot_a",
+      "journal": "56340fc2-5133-59b4-bbaa-10005d1b2d0b",
+      "minor": 2000000
+    },
+    {
+      "role": "lajur_pilot_b",
+      "journal": "03073401-de05-5060-a0ce-bf3616fd2333",
+      "minor": 3000000
+    }
+  ],
+  "matching_created_journal": false
+}

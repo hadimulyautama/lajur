@@ -17,6 +17,14 @@ def workflow(name):
 
 
 class CIPolicy(unittest.TestCase):
+    def test_bank61_selects_reader_operator_and_affected_reports_without_full_ci(self):
+        result=policy.plan(['rebuild/migrations/0061_rekonsiliasi_bank_manual.sql'],ROOT)
+        for name in('test_rekonsiliasi_startup61.py','test_rekonsiliasi_wiring61.py','test_rekonsiliasi61_operator.py','test_role_login_gate.py','test_kas_bank.py','test_neraca_saldo.py','test_cetak_biaya_data.py'):
+            self.assertIn('rebuild/tests/'+name,result['tests'])
+        self.assertEqual(result['full_ci'],'NOT RUN')
+        self.assertTrue(result['integration_review_needed'])
+        self.assertFalse(any('_pg' in Path(name).stem for name in result['tests']))
+
     def test_full_suite_has_only_manual_trigger_and_exact_target(self):
         full=workflow('lajur-full.yml')
         self.assertEqual(set(full['on']),{'workflow_dispatch'})
@@ -216,6 +224,18 @@ class CIPolicy(unittest.TestCase):
         for pattern in rules[0]:
             self.assertNotIn(pattern,('*.py','test_*.py','test_biaya*.py'))
         self.assertEqual(selected['full_ci'],'NOT RUN')
+
+    def test_asset_successor_stays_scoped_and_retains_separate_native_gates(self):
+        for path in ('rebuild/app/aset_gate62.py','rebuild/app/aset_susut62_runner.py','rebuild/migrations/0063_otomasi_aset.sql','rebuild/tools/aset63_maintenance.py'):
+            with self.subTest(path=path):
+                selected=policy.plan([path],ROOT)
+                for name in ('test_aset_backend62.py','test_aset_calendar63.py','test_aset_susut62_runner.py','test_aset_reader72.py','test_rekonsiliasi_gate61.py'):
+                    self.assertIn('rebuild/tests/'+name,selected['tests'])
+                self.assertNotIn('rebuild/tests/test_konversi.py',selected['tests'])
+                self.assertNotIn('rebuild/tests/test_produk.py',selected['tests'])
+                self.assertEqual(selected['full_ci'],'NOT RUN')
+                self.assertTrue(selected['integration_review_needed'])
+                self.assertEqual(selected['excluded'],['PostgreSQL','Chromium','migration/restore','full suite'])
 
     def test_expense58_shared_nonce_guards_keep_native_coverage_pending(self):
         selected=policy.plan(['rebuild/migrations/0058_biaya_berulang.sql'],ROOT)

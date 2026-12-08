@@ -1,0 +1,10 @@
+{
+  "check": 39,
+  "missing_acl_functions": [
+    "permintaan_penjualan56(text,jsonb)",
+    "kontrak_penjualan56()"
+  ],
+  "trigger_order_C_plus_official_acl_absence_reproduces_red": true,
+  "actual": "701bd08fa9c6545d55e29d154fa768ca7ce3d65b2ee1c9a22f7a618ec819eeee",
+  "old_red": "701bd08fa9c6545d55e29d154fa768ca7ce3d65b2ee1c9a22f7a618ec819eeee"
+}

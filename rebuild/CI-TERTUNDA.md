@@ -1,5 +1,17 @@
 # CI penuh tertunda — Lajur
 
+## Paket72 — Kas & Bank, header dan Aset Tetap, belum tayang
+
+Checkpoint integrasi lokal `92300579fab6c66648122cbaafb98f3c065ac921` masih memiliki delta backend/UI yang belum dibekukan. **Full CI NOT RUN; belum push, CI terarah remote atau deploy paket72.** Beta tetap paket71 `eeb26af`/0060. Kas & Bank tidak dipromosikan sendiri.
+
+Kas & Bank mempunyai QA aplikasi nyata pada fixture,15kelompok penutupan independen dan backup/restore150tabel/4sequence. Core Aset0062 `0b518db1…140f767a0` mempunyai QA kas/perolehan, DP/alokasi/pelunasan, bank match/cancel dan race, tanpa penyusutan otomatis. Bukti tersebut tidak dinyatakan sebagai kelulusan otomasi atau pemulihan akhir172tabel.
+
+Otomasi0063 mengikuti keputusan pengguna tanggal20bulanberjalan dan agenda Pengaturan, dengan31tes kalender termasukdelta stop serta14transport murni. Readiness/boundary dan navigasi terarah telah diuji; kegagalan mock lama pada footprint successor ditutup tanpa menghapus assertion. Reader saldo formal tidak mendapat SELECT audit privat; validasi audit atomik tetap di writer dan observer QA.
+
+Prototipe0063 terpisah menyimpan temuan sebelum posting: owner fungsi administratif, benturan alias tanggal antrean, identitas yang bergantung DateStyle, serta health identity yang tertahan RLS. Bukti lama tidak ditulis ulang sebagai lulus. Source revisi terkini `ff89734cd36af0c3c6198e923aa8d46c9412b6ad3348bcb4779fd65a0210aee6` dipasang hanya pada fixture V5,172tabel/4sequence/60marker. Pin metadata independen dan readiness aktual55check TLS identity/A/B lulus; health INSERT/UPSERT rollback/direct-table-denial dan identitas dua DateStyle lulus. Seed metadata historis lima tabel/enam baris juga lulus tanpa dispatch/jurnal; bukti V3 lainnya tetap terlingkup pada delta yang tidak berubah.
+
+Gerbang terbuka: proof worker Sistem aktual dua periode setelah aktivasi, pembuat nonaktif, retry/race, nol, periode/stop/koreksi; UI aplikasi desktop/HP dan state gagal; pemulihan/operator final61→62→63 serta kompatibilitas rollback; freeze aplikasi final, targeted exact dan jalur Railway resmi. Tidak ada penulisan data Beta/produksi, Kledo atau integrasi. Catatan lama berikut adalah histori masing-masing pin dan utang suite penuh tetap disimpan.
+
 ## Biaya Dibayar di Muka 56 — 5 Desember 2026, kandidat
 
 Baseline Beta55 `01c70e47ff9f544d8775c5c07da7a2f00822fa5d`, schema0037. Kandidat transaksi/UI `898f765559d902cfdcd3edc26d01f78a416b6a69` dan delta teks arah pembalik, label mesin jurnal serta koordinasi shutdown dua worker. Exact head promosi dicatat di receipt rilis, bukan diasumsikan dari hasil lama.
@@ -1142,3 +1154,29 @@ Native source59 b79f82da…: migrasi/rollback, O4/O1, rounding/HOLD/replay, konf
 ## Penutupan rilis70
 
 PR70 exact `7635d1d2f5673ec767269c6361afdff87936382d` aktif di Beta/schema0059. Runs47751012121/47751012001/47751012171/47751012123 SUCCESS.129file unit lokal+deltaF18regresi, PostgreSQL/browser/migrasi/restore terpisah. **CI penuh tetap NOTRUN** tanpa perintah perrun; bukan kelulusan fullsuite. Gerbang relevan rilis sudah ditutup; WebKit/UI hosted sesudahlogin dan batas lain tetap belumterverifikasi. [Bukti](bukti-biaya70-rilis.json).
+
+## Paket71 — rilis aktif, CI penuh tetap tertunda
+
+PR71 exact `eeb26afecb29498e1ed0118948e0d288a8a1d7ec`, schema0060. FullCI **NOT RUN**, belum ada perintah eksplisit per-run. Workflow penuh428957709 tetap disabled_manually pada readback sebelumpush; tidak ada skip, bypass atau requiredcheck dilemahkan. Tiga run exact47772645819/47772645814/47772646121 SUCCESS, empat job unit/presentasi/PenawaranPG/PemesananPG benar-benar dijalankan.62file unit terpilih lokal dan bukti finansial/PG/browser/restore independen dicatat terpisah.
+
+Gerbang relevan paket ditutup: reader60/flag0 pada59, drain, backup baru/restore quarantine142tabel4sequence, migrasi0060 dan UNFROZEN, aktivasi,219/279hashruntime, flags dan6heartbeatbaru, HTTPS serta Chromeafterlogin baca-saja tiga fitur. [Rilis/batas](PAKET71-RILIS.md). Tetap belum fullsuite, hosted financialPOST, hostedHP/WebKit/printerfisik, skala besar, PITR/lostvolume atau seluruh kemungkinan race. Sumber runtime identik703de89;5127ab3 menambah operator teruji daneeb26af catatanQA. Dokumen pascarilis disimpan pada cabang catatan terpisah dan tidak mengganti pin aplikasi. Riwayat CI tertunda sebelumnya tetap dipertahankan.
+
+## Kas & Bank0061 — integrasi lokal, HOLD promosi
+
+BasisBeta71 eeb26af/schema0060, kandidatTim96734ee diintegrasikan tanpa konflik menjadi46efdc9.35unit terkait PASS, bukan fullCI/PG/browser0061. TigaP1 lifecycle Ubah/Hapus bukti, peninjauan sumbermatched dikoreksi, dan nomor entry otomatis masih terbuka. Successor/readiness/registry/router/flag/restore0060→0061 belum ditutup; golden0059 tidak diadopsi sebagai0060. [Checkpoint](qa/kas-bank-des7/INTEGRASI0061.md). Nomor0061 dicadangkan internal setelah registry57/last0060 dan localrefs tidak bentrok; verifikasi ulang sebelum push. Tidak ada fullCI, push, migrasi/deploy atau transaksi Beta pada fase ini.
+
+## Kas & Bank0061 — kandidat integrasi revisi UX
+
+App ec766296db435208b6c7b77be52647997acef673 sesudah domain084ce3c. FullCI NOT RUN, tidak ada perintah perrun. Legacy428957709 disabled_manually dan full.yml hanya workflow_dispatch pada readback.34file unit terarah d4bd853 +42regresi deltaUXPASS; native operator81ae72…/backup142tables4seq/migrasi150/UNFROZEN, reader60/61 dan startup terarahPASS. Belum push/check GitHub exact, QA aplikasi utama/restore final150 berisi data atau rilisBeta; #71 tetapaktif. [Checkpoint](qa/kas-bank61/INTEGRASI.md). Keberhasilan fixture tidak disebut hosted. Riwayat HOLD lama di atas dipertahankan dan temuan P1 domain sebelumnya sudah ditutup pada kandidat.
+
+
+## Paket72 — kandidat terisolasi, CI penuh tetap tertunda
+
+Kandidat aplikasi sebelum catatan ini:6d8f946d387efe1c048340414b8e183aaad9e502. Satu paket Kas & Bank, perataan judul/Kembali dan Aset Tetap dengan otomasi Sistem tanggal20. FullCI NOT RUN; tidak ada perintah per-run, skip atau bypass. Workflow penuh lama tetap disabled_manually dan workflow penuh baru manual-only pada pemeriksaan baca-saja. Head promosi dan run terarah remote belum diterbitkan pada checkpoint ini.
+
+Bukti lokal digunakan ulang sesuai source:53berkas unit terpilih sebelumnya598tes; delta navigasi21tes dan deltaUI27tes lulus terpisah (jumlah tersebut bertumpang tindih, jangan dijumlahkan sebagai fullsuite). Operator bank61 dan regresi sumber71, QA native kas/aset serta race/nonce/tenant, worker NORMAL/CLOSED/CUTOFF dan pembalik, browser aktivasi/replay3031366/390, serta operator atomik/two-restore150/172×4sequence lulus terlingkup. Kasus0/1/0sen worker Sistem dan restart no-due lulus melalui kelanjutan ordinal2 yang direkonsiliasi, bukan mengulang kejadian pertama. Kegagalan alat uji awal dan provenance kelanjutan tetap disimpan.
+
+Gerbang tersisa pada checkpoint: satu siklus pembelian aset lewat UI tambahan, exacthead/targeted remote, reader63flag0/drain, scope/cadangan/migrasi berurutan61lalu63, restore aktual dan survei empat antrean sebelum aktivasi Beta. Tidak ada klaim72 sudah tayang atau fullCI lulus. WebKit, hosted financialPOST, lost-volume/PITR dan batas fungsi aset yang belum tersedia tetap dinyatakan terpisah. [Kontrak](qa/aset_tetap/formal63/CONTRACT.md).
+
+
+Pembaruan lokal sesudah checkpoint di atas: siklus UI satu aset Tanpa, enam Save metadata, empat pembukuan dan empat pembalik berjejak lulus; setiap hasil Save diketahui303, Batal/DP0 dan exactDP replay lulus dengan batas bukti yang dicatat pada kontrak. Tidak ada transaksi hosted atau pengulangan Save yang hasilnya tidak pasti. Delta fallback POST→GET form pada header ditambah;28tes header/navigasi terarah PASS dan diff-check bersih. Browser delta akhir serta exacthead/remotecheck/promosi tetap belum dinyatakan lulus pada catatan prapush ini.

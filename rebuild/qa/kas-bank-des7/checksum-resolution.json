@@ -1,0 +1,46 @@
+{
+  "status": "RESOLVED_WITHOUT_PIN_CHANGE",
+  "baseline_parent": "9f7ac458d457484f153563862e08ed3bc5b88035",
+  "source70": "7635d1d2f5673ec767269c6361afdff87936382d",
+  "source_files_byte_identical": 61,
+  "postgres": "180007 / Debian18.7-1.pgdg13+5",
+  "golden_source": "authorized synthetic physical58 fixture #70 run4c06f88ce83d",
+  "golden_manifest_sha256": "4176bcacb6344552493b734358d786a55f84a2f1fd6de3b1329d2ecfac420d52",
+  "golden_backup_verified": true,
+  "golden_schema58_checks": 45,
+  "golden_schema59_checks": 47,
+  "fresh_schema59_checks": 47,
+  "before_draft": true,
+  "causes": [
+    {
+      "checks": [
+        4,
+        8,
+        13,
+        16,
+        19,
+        22,
+        28,
+        31,
+        34,
+        37,
+        43,
+        45
+      ],
+      "cause": "C/C.UTF-8 versus golden en_US.utf8 changes trigger JSON text ordering; check16 also index definition text ordering"
+    },
+    {
+      "checks": [
+        39
+      ],
+      "cause": "locale trigger ordering plus raw bootstrap omitted APPROVED_ENTRY_ACL from official migrasi_penjualan_utuh renderer; only two function ACLs differ after locale fix"
+    }
+  ],
+  "fix": "QA bootstrap en_US.utf8 plus imported official APPROVED_ENTRY_ACL after0056",
+  "old_red_preserved": "baseline59-checks.json",
+  "pins_changed": false,
+  "hosted_mutated": false,
+  "reset_old_lab": false,
+  "clean_bootstrap_reproduction": "clean-bootstrap59-result.json",
+  "clean_bootstrap_code_run": true
+}

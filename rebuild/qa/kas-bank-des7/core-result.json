@@ -1,0 +1,42 @@
+{
+  "status": "PASS_CORE_WITH_KNOWN_GAP",
+  "postgres": "PostgreSQL 18.6 (Homebrew) on aarch64-apple-darwin25.6.0, compiled by Apple clang version 21.0.0 (clang-2100.1.1.101), 64-bit",
+  "schema": "0001-0003 only",
+  "baseline": "7635d1d2f5673ec767269c6361afdff87936382d",
+  "checks": [
+    "account_creation_posts_no_journal",
+    "duplicate_code_rejected",
+    "same_code_is_tenant_scoped_no_retry_duplicate",
+    "opening_balanced_exactly_once_with_explicit_equity_date",
+    "transfer_has_two_legs_net_zero",
+    "other_tenant_journal_empty",
+    "cash_expense_draft_retry_no_duplicate",
+    "combined_balance_equals_opening_minus_expense_no_transfer_double_count",
+    "all_canonical_journals_balance",
+    "canonical_cash_balance_matches_oracle",
+    "cash_snapshot_queries_read_only",
+    "posted_rows_not_classified_as_matched",
+    "cash_rows_link_existing_metadata_and_ledger",
+    "outer_transaction_rolls_back_posting_and_audit",
+    "metadata_archive_preserves_all_journal_lines",
+    "used_inactive_account_remains_visible_with_balance",
+    "metadata_change_is_tenant_isolated",
+    "used_account_category_change_rejected",
+    "runtime_cannot_delete_used_account",
+    "runtime_cannot_rewrite_history",
+    "unbalanced_posting_rolls_back",
+    "no_partial_journal_on_error",
+    "locked_period_rejects_posting",
+    "revoked_admin_loses_rls_read_access",
+    "known_gap_reparenting_changes_current_cash_classification"
+  ],
+  "checks_count": 25,
+  "known_gap": "reparenting used cash account can remove it from current hierarchy classification",
+  "not_tested": [
+    "schema59 full integration",
+    "HTTP financial POST",
+    "actual reconciliation engine",
+    "full CI",
+    "Beta writes"
+  ]
+}

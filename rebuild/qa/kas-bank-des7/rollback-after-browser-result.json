@@ -1,0 +1,10 @@
+{
+  "status": "PASS_READER_ROLLBACK_AFTER_BROWSER_MATCH",
+  "checks": {
+    "read_after_match": true,
+    "matched_and_fee_preserved": true,
+    "write_controls_absent": true,
+    "write_denied": true,
+    "journal_still_readable": true
+  }
+}

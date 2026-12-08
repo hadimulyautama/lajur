@@ -1,0 +1,13 @@
+{
+  "status": "PASS_IDENTITY_INSTALLATION_NEGATIVES",
+  "checks": 6,
+  "details": [
+    "baseline_human_system_identity_valid",
+    "missing_b_binding_rejected",
+    "a_b_same_company_rejected",
+    "actual_oid_drift_rejected",
+    "inactive_business_privilege_not_installation_drift",
+    "principals_and_all148_tables_restored_exact"
+  ],
+  "historical_oid_changed": false
+}

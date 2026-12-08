@@ -1,0 +1,33 @@
+{
+  "journal": "0c51aea9-9199-4764-9bf0-dff1126c15e7",
+  "ordinal": 2,
+  "date": "2026-12-07",
+  "account": "1130",
+  "minor": -15000,
+  "parts": [
+    -7500,
+    -7500
+  ],
+  "fee_minor": -500,
+  "rows": [
+    {
+      "id": "8bfcbcfd-2599-4f12-a00b-c31be42b794a",
+      "aksi": "manual",
+      "nomor": "BB-2026-000019",
+      "revisi": 27
+    },
+    {
+      "id": "5ae4ce93-6b6a-464f-8315-136f0330917c",
+      "aksi": "manual",
+      "nomor": "BB-2026-000020",
+      "revisi": 28
+    },
+    {
+      "id": "40f2dc9a-84af-41ee-9379-4fd3443278cf",
+      "aksi": "manual",
+      "nomor": "BB-2026-000021",
+      "revisi": 29
+    }
+  ],
+  "canonical_unchanged": true
+}

@@ -69,6 +69,7 @@ SCRIPT=r"""<script>
    s.items.append(fragment);s.loaded+=acceptedRows.length;
    const keepFocus=document.activeElement===s.button;
    s.footer.innerHTML=fresh.innerHTML;s.footer.dataset.listPage=fresh.dataset.listPage;
+   if(s.previous)s.footer.append(s.previous);
    s.status=s.footer.querySelector('[role=status]');s.status.textContent=s.loaded+' baris ditampilkan';
    s.button=document.createElement('button');s.button.type='button';s.button.className='list-more';s.button.addEventListener('click',()=>load(s));s.footer.append(s.button);
    s.button.textContent=next(s.footer)?'Muat lagi':'Semua baris sudah ditampilkan';s.button.disabled=!next(s.footer);if(keepFocus){const focus=s.button.disabled?s.status:s.button;focus.tabIndex=0;focus.focus({preventScroll:true});}
@@ -82,7 +83,11 @@ SCRIPT=r"""<script>
   const target=items(footer);if(!target)continue;
   const button=document.createElement('button');button.type='button';button.className='list-more';button.textContent=next(footer)?'Muat lagi':'Semua baris sudah ditampilkan';button.disabled=!next(footer);
   for(const row of realRows(target.node)){row.dataset.navigationListPage=footer.dataset.listPage;row.dataset.navigationListKey=footer.dataset.listKey;}
-  const state={footer,items:target.node,kind:target.kind,button,status:footer.querySelector('[role=status]'),loaded:realRows(target.node).length,busy:false,blocked:false,near:false,controller:null};
+  // Keep access to earlier server pages when Back restores a later page.
+  // Only the initial Previous belongs before this accumulated window.
+  const previous=Number(footer.dataset.listPage)>1?[...footer.querySelectorAll('nav a')].find(a=>a.textContent.trim()==='Sebelumnya')?.cloneNode(true):null;
+  if(previous){previous.classList.add('list-previous');footer.append(previous);}
+  const state={footer,items:target.node,kind:target.kind,button,previous,status:footer.querySelector('[role=status]'),loaded:realRows(target.node).length,busy:false,blocked:false,near:false,controller:null};
   button.addEventListener('click',()=>load(state));footer.append(button);footer.dataset.infiniteReady='1';states.add(state);observer?.observe(footer);
  }
 })();</script>"""

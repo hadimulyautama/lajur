@@ -1,0 +1,317 @@
+{
+  "status": "FAIL_BASELINE_CATALOGUE",
+  "postgres": "PostgreSQL 18.7 (Debian 18.7-1.pgdg13+5) on aarch64-unknown-linux-gnu, compiled by gcc (Debian 14.2.0-19) 14.2.0, 64-bit",
+  "registry_count": 56,
+  "checks": [
+    {
+      "check": 0,
+      "ok": true,
+      "expected": true,
+      "actual": true
+    },
+    {
+      "check": 1,
+      "ok": true,
+      "expected": true,
+      "actual": true
+    },
+    {
+      "check": 2,
+      "ok": true,
+      "expected": true,
+      "actual": true
+    },
+    {
+      "check": 3,
+      "ok": true,
+      "expected": "707ee8043eddadb8134e86c90af2797cb0e05a05795de6aae58b802ad417a71f",
+      "actual": "707ee8043eddadb8134e86c90af2797cb0e05a05795de6aae58b802ad417a71f"
+    },
+    {
+      "check": 4,
+      "ok": false,
+      "expected": "3d81b627e1917290b2654dac671ef4c058a5b25ed2e6449550494550c14c8513",
+      "actual": "f7c45f33f1ed0696a9eb074329f26316d27de60d6380109c8073d14bcbcb8a8a"
+    },
+    {
+      "check": 5,
+      "ok": true,
+      "expected": true,
+      "actual": true
+    },
+    {
+      "check": 6,
+      "ok": true,
+      "expected": "b58bfe79030904362a69b453ff91dcf12e7ea4cd361f9a0ca5b4539dde0fa608",
+      "actual": "b58bfe79030904362a69b453ff91dcf12e7ea4cd361f9a0ca5b4539dde0fa608"
+    },
+    {
+      "check": 7,
+      "ok": true,
+      "expected": "710f251e1fccace5c86eb57ec94f16fb2d32ba7ec8f5b241e0a48daf668b386c",
+      "actual": "710f251e1fccace5c86eb57ec94f16fb2d32ba7ec8f5b241e0a48daf668b386c"
+    },
+    {
+      "check": 8,
+      "ok": false,
+      "expected": "bf4af6c18600aa051b65ee5feacf08ba0ef4c5bdf6cf86c9e3db26b9531e9ad3",
+      "actual": "44c45587ba6f61e8454d60547fc953fed6b08c56c24cd49c70f74f2eab54baa5"
+    },
+    {
+      "check": 9,
+      "ok": true,
+      "expected": "c61e2f590da8e3887770a3d71cccf36ca855a89356840f41be21c87b3e5a2bc1",
+      "actual": "c61e2f590da8e3887770a3d71cccf36ca855a89356840f41be21c87b3e5a2bc1"
+    },
+    {
+      "check": 10,
+      "ok": true,
+      "expected": true,
+      "actual": true
+    },
+    {
+      "check": 11,
+      "ok": true,
+      "expected": "dda5ef5faee46859273f2087de08f9586a282149c09be9ed59f55f38b6d3e648",
+      "actual": "dda5ef5faee46859273f2087de08f9586a282149c09be9ed59f55f38b6d3e648"
+    },
+    {
+      "check": 12,
+      "ok": true,
+      "expected": true,
+      "actual": true
+    },
+    {
+      "check": 13,
+      "ok": false,
+      "expected": "be5e9d7b90f760e16fec99e0663114a66a439bb6dc4d4138088708c8433fabb9",
+      "actual": "53974a9779a7261c06265e9d61b94561f29f3630db94be3c7176bc087b92349f"
+    },
+    {
+      "check": 14,
+      "ok": true,
+      "expected": "8aaa0e5b6f2724f175bb134cc37732f7cbbdd8a79fb9373fdbb6d927991a3593",
+      "actual": "8aaa0e5b6f2724f175bb134cc37732f7cbbdd8a79fb9373fdbb6d927991a3593"
+    },
+    {
+      "check": 15,
+      "ok": true,
+      "expected": true,
+      "actual": true
+    },
+    {
+      "check": 16,
+      "ok": false,
+      "expected": "257c30bb28b451cce6c5f9f13c90be6951c2995510c4a0e2a75c5b6e4a24d576",
+      "actual": "cf09389f0d8708668d6e98a13edc40a756c94d84b6e5c70752dda4d5188d7f3d"
+    },
+    {
+      "check": 17,
+      "ok": true,
+      "expected": "92ff72d000f73de60dfa0a592943c6daf217222ad62727b1c06552b4e643965f",
+      "actual": "92ff72d000f73de60dfa0a592943c6daf217222ad62727b1c06552b4e643965f"
+    },
+    {
+      "check": 18,
+      "ok": true,
+      "expected": true,
+      "actual": true
+    },
+    {
+      "check": 19,
+      "ok": false,
+      "expected": "a3a5de1c947e0e0e658b15c0aa6a13bd0451df593de53ab7945cf860726504e0",
+      "actual": "adf3bb760c5d3ac9a52708daed489bba6e60486cdbaedf2bc079f595bbe40ff1"
+    },
+    {
+      "check": 20,
+      "ok": true,
+      "expected": "937934d4a6e8df49960cd79b5346e1d3c94d46d5df54ce8e616a52cd65ba7406",
+      "actual": "937934d4a6e8df49960cd79b5346e1d3c94d46d5df54ce8e616a52cd65ba7406"
+    },
+    {
+      "check": 21,
+      "ok": true,
+      "expected": true,
+      "actual": true
+    },
+    {
+      "check": 22,
+      "ok": false,
+      "expected": "cca06873da73f8f9aabbd2ecd9489b7e4033e610920c9e20c45c4b84610b80e2",
+      "actual": "d12a95c76494da17c2bc5ace8c1b74b3cb93c813175d721834864d59533c9e01"
+    },
+    {
+      "check": 23,
+      "ok": true,
+      "expected": "640a701b541a590b2a621027879dec1648b6515c28e4cdaffad56ef233ee7a91",
+      "actual": "640a701b541a590b2a621027879dec1648b6515c28e4cdaffad56ef233ee7a91"
+    },
+    {
+      "check": 24,
+      "ok": true,
+      "expected": true,
+      "actual": true
+    },
+    {
+      "check": 25,
+      "ok": true,
+      "expected": "fffb81c3cd3ed6430e51e6840ecb999261da79c7ef7131ac2e98871765d1403f",
+      "actual": "fffb81c3cd3ed6430e51e6840ecb999261da79c7ef7131ac2e98871765d1403f"
+    },
+    {
+      "check": 26,
+      "ok": true,
+      "expected": "fbfb04cdfc055da3702ecb5172d1fd16a0ce7f18dceeaa5513ccd251924e5b08",
+      "actual": "fbfb04cdfc055da3702ecb5172d1fd16a0ce7f18dceeaa5513ccd251924e5b08"
+    },
+    {
+      "check": 27,
+      "ok": true,
+      "expected": true,
+      "actual": true
+    },
+    {
+      "check": 28,
+      "ok": false,
+      "expected": "0a4d0212af7ac8c5ce1a2c027f11891d507f72ce99188f05b9864f1dc78c7b7b",
+      "actual": "c8859f4dbf53a6ecd0e0ea4b730058b87b905724b79536fb30059edcaa6fdfa0"
+    },
+    {
+      "check": 29,
+      "ok": true,
+      "expected": "f811ca26743cc793922675a5f8c9dd0ca3ddaa4f1a1d6c6c28a8fb88a08157a0",
+      "actual": "f811ca26743cc793922675a5f8c9dd0ca3ddaa4f1a1d6c6c28a8fb88a08157a0"
+    },
+    {
+      "check": 30,
+      "ok": true,
+      "expected": true,
+      "actual": true
+    },
+    {
+      "check": 31,
+      "ok": false,
+      "expected": "8bf6b4a691d81ae2b24838991d244018cdb7753fe596adf8c64d735268568675",
+      "actual": "a81116cc5564223b5cdb8103c7ee4f39190360c3fa445ea20d8f91721fdc1265"
+    },
+    {
+      "check": 32,
+      "ok": true,
+      "expected": "985bd23bed1010a6c264f6312ee111d464a4c982dd0b0d9ae96db9226e1fd70f",
+      "actual": "985bd23bed1010a6c264f6312ee111d464a4c982dd0b0d9ae96db9226e1fd70f"
+    },
+    {
+      "check": 33,
+      "ok": true,
+      "expected": true,
+      "actual": true
+    },
+    {
+      "check": 34,
+      "ok": false,
+      "expected": "68b38578dd949b1b0f524df07775db25aac8881afcc1363be3fae0d890b3990d",
+      "actual": "a25f65ed548425567bc1ed51a81d5ae602f2be6222f04e8420afc44e277d50c7"
+    },
+    {
+      "check": 35,
+      "ok": true,
+      "expected": "ea7d72053c3628f9bbac3efa5f6005543747c7c2aab3cc6b65a0422213e8a7da",
+      "actual": "ea7d72053c3628f9bbac3efa5f6005543747c7c2aab3cc6b65a0422213e8a7da"
+    },
+    {
+      "check": 36,
+      "ok": true,
+      "expected": true,
+      "actual": true
+    },
+    {
+      "check": 37,
+      "ok": false,
+      "expected": "0f304eeaedeabe6b3b65f062527bc43db7f945a4a9ac7cd8c6b00746d8d83182",
+      "actual": "7cc43a7d007daf88fbf167ac33257dc2915dc31bf1b7fa3074dfe967317fbfdc"
+    },
+    {
+      "check": 38,
+      "ok": true,
+      "expected": "153dd4c07dbb75e576adab07df1e797c527170b8e41cafea9bfdd30162ed74d7",
+      "actual": "153dd4c07dbb75e576adab07df1e797c527170b8e41cafea9bfdd30162ed74d7"
+    },
+    {
+      "check": 39,
+      "ok": false,
+      "expected": "8b7a42fbe3b2140ddf595e1413494ba396a5f75747911886a445e905bdc4cf47",
+      "actual": "701bd08fa9c6545d55e29d154fa768ca7ce3d65b2ee1c9a22f7a618ec819eeee"
+    },
+    {
+      "check": 40,
+      "ok": true,
+      "expected": {
+        "kind": "metadata",
+        "data": {
+          "0047_penjualan_fondasi": "7d03dc005715b0ced60d312ae65c332262db173ff907d864667e85b5c25a0b64",
+          "0048_tagihan_barang": "f1b05082c32dfa52b72a48a5b9529ec2839b1e5ba97e1c9e80a9049217198e48",
+          "0049_penyelesaian_penjualan": "c9dc7eca03a8b6fdb09ab58d75c2e6e260280647d68dcf42eda2b3f466f5754a",
+          "0050_koreksi_retur_penjualan": "679275e2861510fccb99455195c13803a5c8d96a195bc15f86d09b91a9e363e5",
+          "0051_penjualan_kontrak": "f223ff17963a3d807e3cd4bb785de04f0ebf3e8985e34c493409b50ab544be9c",
+          "0052_penjualan_proof": "ba0bc8630d5341a211b01de26253c4831b7e4697c1e45ce9dfdee26ef2da287e",
+          "0053_penjualan_baca": "6e2485334adde95908174dcd0f5f1fceffd1dca4f19137ee87b6837f55b43a8b",
+          "0054_pengiriman_pajak": "f7e9cb975e350b398794038f8c859d3f06a069184b4039b153ab8d9b346394e7",
+          "0055_penjualan_keuangan_proof": "71dd82b70f8537f3abcf7811d00e5605f26ddbdd726a13e0b17aa957484fe8d6",
+          "0056_penjualan_entrypoint": "2c9fcf03e6772fd5eacbc789a7a12889af7931f3e245d84ad0b3435f10edc179"
+        }
+      },
+      "actual": {
+        "data": {
+          "0048_tagihan_barang": "f1b05082c32dfa52b72a48a5b9529ec2839b1e5ba97e1c9e80a9049217198e48",
+          "0053_penjualan_baca": "6e2485334adde95908174dcd0f5f1fceffd1dca4f19137ee87b6837f55b43a8b",
+          "0052_penjualan_proof": "ba0bc8630d5341a211b01de26253c4831b7e4697c1e45ce9dfdee26ef2da287e",
+          "0054_pengiriman_pajak": "f7e9cb975e350b398794038f8c859d3f06a069184b4039b153ab8d9b346394e7",
+          "0047_penjualan_fondasi": "7d03dc005715b0ced60d312ae65c332262db173ff907d864667e85b5c25a0b64",
+          "0051_penjualan_kontrak": "f223ff17963a3d807e3cd4bb785de04f0ebf3e8985e34c493409b50ab544be9c",
+          "0056_penjualan_entrypoint": "2c9fcf03e6772fd5eacbc789a7a12889af7931f3e245d84ad0b3435f10edc179",
+          "0049_penyelesaian_penjualan": "c9dc7eca03a8b6fdb09ab58d75c2e6e260280647d68dcf42eda2b3f466f5754a",
+          "0050_koreksi_retur_penjualan": "679275e2861510fccb99455195c13803a5c8d96a195bc15f86d09b91a9e363e5",
+          "0055_penjualan_keuangan_proof": "71dd82b70f8537f3abcf7811d00e5605f26ddbdd726a13e0b17aa957484fe8d6"
+        },
+        "kind": "metadata"
+      }
+    },
+    {
+      "check": 41,
+      "ok": true,
+      "expected": "08e680973493e6aa398750c347d424614cba5840190f45be66241d0c3e759755",
+      "actual": "08e680973493e6aa398750c347d424614cba5840190f45be66241d0c3e759755"
+    },
+    {
+      "check": 42,
+      "ok": true,
+      "expected": "99262d201def69e4ea532a8e239f344685720f5736520cc9ebe8b5dd31856916",
+      "actual": "99262d201def69e4ea532a8e239f344685720f5736520cc9ebe8b5dd31856916"
+    },
+    {
+      "check": 43,
+      "ok": false,
+      "expected": "f653d52d3ebd2e456f51d9e7e133bf776645b6ada2783f4289337f6ed8b31161",
+      "actual": "76a74ca07cd729c9506a39a616b8b80ffa9d03e753380b7200c302086dd78318"
+    },
+    {
+      "check": 44,
+      "ok": true,
+      "expected": "f278695defeda4bc1709715d104321b901d3baad37381e7090dd340f0ca927fc",
+      "actual": "f278695defeda4bc1709715d104321b901d3baad37381e7090dd340f0ca927fc"
+    },
+    {
+      "check": 45,
+      "ok": false,
+      "expected": "20cb0a1565efd008510a0ef8b4ebd0a82ce380cf100170532d68e2b7eee04239",
+      "actual": "55298d7ff0e6864ccfe3cdc115c325a757e73346e32adcfddb631b0e7292a31e"
+    },
+    {
+      "check": 46,
+      "ok": true,
+      "expected": "b79f82daf246f90f5a7c981d2947f3632b0c323781da0861f57e8526a487d9af",
+      "actual": "b79f82daf246f90f5a7c981d2947f3632b0c323781da0861f57e8526a487d9af"
+    }
+  ]
+}

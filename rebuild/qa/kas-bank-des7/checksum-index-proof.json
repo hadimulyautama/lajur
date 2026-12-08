@@ -1,0 +1,8 @@
+[
+  {
+    "check": 16,
+    "additional_order": "pg_get_indexdef(i.indexrelid)",
+    "site": ",pg_get_indexdef(i.indexrelid))",
+    "reproduces_red": true
+  }
+]

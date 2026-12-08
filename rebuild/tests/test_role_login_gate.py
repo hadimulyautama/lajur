@@ -3,7 +3,7 @@ import sys, unittest
 from pathlib import Path
 from types import SimpleNamespace
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
-from app import role_login_gate as gate
+from app import role_login_gate as gate, rekonsiliasi_bank_gate as successor,pembelian_ppn60_startup as reader60
 
 QUERY = "SELECT table_safe, writer_safe, bool_and(__LOGIN_REQUIREMENT__ AND privilege_safe) FROM roles r"
 PARAMS = ("unchanged-bound-parameter",)
@@ -16,6 +16,7 @@ class Connection:
 
     def execute(self, sql, params=()):
         self.calls.append((sql, params))
+        if sql in(successor.FOOTPRINT,reader60.FOOTPRINT):return SimpleNamespace(fetchone=lambda:(False,))
         if not self.answers:
             raise AssertionError("Unexpected extra catalogue query")
         answer = self.answers.pop(0)
@@ -48,7 +49,7 @@ class LoginReadiness(unittest.TestCase):
     def test_wrong_migration_marker_does_not_relax_logins(self):
         c = Connection([(True, True, False), (True,), (gate.contract.EXPECTED,), ("wrong-marker",)])
         self.assertEqual(gate.catalog_row(c, QUERY, PARAMS), (True, True, False))
-        self.assertEqual(len(c.calls), 4)
+        self.assertEqual(len(c.calls), 6)
 
     def test_exact41_rechecks_all_original_predicates_and_bound_parameters(self):
         for final in [(True, True, True), (True, True, False)]:

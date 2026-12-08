@@ -1,0 +1,24 @@
+{
+  "status": "PASS_NATIVE61_PERIOD_ROLE_ARCHIVE_WITH_METADATA_AUDIT",
+  "checks": [
+    "Archive/rename preserves statement identity and deep read",
+    "Inactive account rejects fresh statement",
+    "Inactive account rejects replacement",
+    "Used archived account cannot move parent",
+    "Rejected move preserves metadata",
+    "Locked original period blocks evidence cancellation",
+    "Exact receipt replay after archive/periodclose preserves original result",
+    "Period rejection/replay changes no row revision receipt or number",
+    "Revoked writer cannot cancel evidence through direct RPC",
+    "Revoked context cannot replay prior authorized write",
+    "Role rejection changes no evidence/counter/receipt",
+    "Restored role and period can cancel historical evidence on inactive account",
+    "Inactive-account cancellation leaves immutable source readable",
+    "Metadata rename preserves canonical GL and journal identity facts",
+    "Metadata rename advances account audit only; other three sequences unchanged"
+  ],
+  "count": 15,
+  "continuation": "First13 functional checks already completed; final assertion separated legitimate account audit sequence movement; no repeated lifecycle writes",
+  "hosted": false,
+  "full_ci": false
+}

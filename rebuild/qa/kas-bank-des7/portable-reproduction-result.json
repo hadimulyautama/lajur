@@ -1,0 +1,10 @@
+{
+  "status": "PASS_SOURCE_ONLY_PORTABLE_REPRODUCTION",
+  "postgres": "18.7",
+  "pre_draft_checks": 47,
+  "candidate_contract_identical": true,
+  "strict_identity_readiness": true,
+  "old142_tables_4sequences_unchanged": true,
+  "golden_data_required": false,
+  "hosted": false
+}

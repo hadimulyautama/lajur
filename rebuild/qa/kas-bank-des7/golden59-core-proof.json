@@ -1,0 +1,7 @@
+{
+  "status": "PASS_GOLDEN59_CORE_AND_47",
+  "core": "0fe37d6d51fc333a25c49cecd8627052c722fb50b5f8d43f05820e45cd7da60f",
+  "checks": 47,
+  "postgres": "180007",
+  "dataset": "verified synthetic #70 physical backup58 plus exact59"
+}

@@ -1,0 +1,21 @@
+{
+  "scope": "synthetic QA only",
+  "proxy18875_stopped": true,
+  "postgres_stopped": [
+    "physical59",
+    "logical59",
+    "golden59",
+    "portable59"
+  ],
+  "container": "lajur-kas-bank-d7-recovery59",
+  "container_idle_preserve_tmpfs": true,
+  "network": "none",
+  "ports": {},
+  "candidate_archive_name": "candidate-after-browser-cold.tar",
+  "archive_bytes": 77352960,
+  "archive_sha256": "be9f31331a91556d95ccbc500840b585b70ec3d238354fa46f462738aa2e1d83",
+  "archive_mode": "0600",
+  "matched_state_retained": true,
+  "primary_lab_unchanged": true,
+  "archive_upload": false
+}

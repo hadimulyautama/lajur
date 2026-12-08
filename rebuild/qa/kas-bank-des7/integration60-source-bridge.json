@@ -1,0 +1,23 @@
+{
+  "status": "PASS_SOURCE_REUSE_AND_FROZEN_BASELINE",
+  "source": "96734ee79a561264e3d3925e668c6d0065540686",
+  "head": "46efdc9e255d0294159af82335d3411f9ac0fe2f",
+  "verbatim": {
+    "rebuild/app/kas_bank_web.py": true,
+    "rebuild/app/rekonsiliasi_bank.py": true,
+    "rebuild/app/rekonsiliasi_bank_api.py": true,
+    "rebuild/app/rekonsiliasi_bank_tampilan.py": true,
+    "rebuild/app/rekonsiliasi_bank_web.py": true,
+    "rebuild/qa/kas-bank-des7/draft_rekonsiliasi.sql": true
+  },
+  "baseline": "eeb26afecb29498e1ed0118948e0d288a8a1d7ec",
+  "untouched": {
+    "rebuild/app/main.py": true,
+    "rebuild/app/web.py": true,
+    "rebuild/app/pembelian_ppn60_startup.py": true,
+    "rebuild/app/pembelian_ppn60_gate.py": true,
+    "rebuild/migrations/0060_ppn_pembelian.sql": true
+  },
+  "no_new_migration": true,
+  "no_new_runtime_registration": true
+}

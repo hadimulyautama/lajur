@@ -1,0 +1,23 @@
+{
+  "status": "PASS_REVIEWED_DELTA_WITH_BASELINE_CATALOGUE_BLOCKER",
+  "checks": [
+    "unchanged_function__kas_bank_periode7",
+    "unchanged_function__kas_bank_mulai7",
+    "unchanged_function__kas_bank_selesai7",
+    "unchanged_function_kas_bank_manual7",
+    "unchanged_function_kas_bank_cocok7",
+    "unchanged_function_kas_bank_batal7",
+    "old_child_activation_under_statement_account_rejected",
+    "child_remains_inactive_and_parent_eligible",
+    "reader_requires_readonly_repeatable_read",
+    "valid_first_pair_reaches_invalid_second_pair",
+    "rollback_all_group_edges_event_receipt_and_revision",
+    "delta_reconciliation_preserves_142_old_tables_and_4_sequences",
+    "audit_endpoints_actor_time_bank",
+    "audit_endpoints_actor_time_jurnal"
+  ],
+  "count": 14,
+  "sql_sha256": "5873186ef3f2c534a3f59366eadeaf0ac33a1d155a7995f8eda2f4fb36436262",
+  "baseline_catalogue": "FAIL separate47check receipt; no expected edits",
+  "api_wiring": "NOT DONE while baseline blocked"
+}

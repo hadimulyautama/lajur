@@ -1,0 +1,10 @@
+{
+  "status": "PASS_POSTREVIEW_HTTP_DELTA",
+  "checks": 4,
+  "details": {
+    "put_matching_refused": true,
+    "deep_prefix_matching_refused": true,
+    "signed_journal_choice_and_ordinal": true,
+    "direct_handler_read_mode_refused": true
+  }
+}
