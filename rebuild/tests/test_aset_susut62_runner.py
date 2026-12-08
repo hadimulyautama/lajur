@@ -30,8 +30,9 @@ def load_adapter():
     tax=ModuleType(name+'.aset_startup66');tax.async_ready=AsyncMock(side_effect=AssertionError('Worker67 must reject predecessor66'));tax.FOOTPRINT='SELECT false';tax.MIGRATION_SHA='b'*64
     metadata=ModuleType(name+'.pengadaan_startup67');metadata.async_ready=AsyncMock(return_value=True)
     metadata.REGISTRY='SELECT lajur.registri_pengadaan67()';metadata.MIGRATION_SHA='a'*64;metadata.prior=tax;metadata.FOOTPRINT='SELECT true'
-    metadata.predecessors=(prior,legacy,dependency,purchasing,tax)
-    replacements={name:package,'psycopg':postgres,db.__name__:db,config.__name__:config,prior.__name__:prior,legacy.__name__:legacy,dependency.__name__:dependency,purchasing.__name__:purchasing,tax.__name__:tax,metadata.__name__:metadata}
+    receiving=ModuleType(name+'.receiving_startup68');receiving.async_ready=AsyncMock(side_effect=AssertionError('Legacy67 fixture must not select receiving68'));receiving.FOOTPRINT='SELECT false';receiving.MIGRATION_SHA='8'*64
+    metadata.predecessors=(prior,legacy,dependency,purchasing,tax,receiving)
+    replacements={name:package,'psycopg':postgres,db.__name__:db,config.__name__:config,prior.__name__:prior,legacy.__name__:legacy,dependency.__name__:dependency,purchasing.__name__:purchasing,tax.__name__:tax,metadata.__name__:metadata,receiving.__name__:receiving}
     with patch.dict(sys.modules,replacements):
         gate=module_at(name+'.aset_gate62',APP/'aset_gate62.py')
         engine=module_at(name+'.jadwal_runner',APP/'jadwal_runner.py')
@@ -60,6 +61,8 @@ class Transport:
             def __init__(self):self.pending=None;self.queue_committed=False;self.selected=False
             async def execute(self,q,p=()):
                 owner.queries.append((role,q,p))
+                if q==owner.metadata.FOOTPRINT:return Cursor([(True,)])
+                if q=='SELECT false':return Cursor([(False,)])
                 if 'FROM lajur.prinsipal'in q:raise AssertionError('No staff discovery or fallback')
                 if 'FROM lajur.eksekutor_perusahaan41'in q:return Cursor([(r,owner.companies[r])for r in owner.roles if r>p[0]])
                 if 'catat_kesehatan_aset62'in q:
@@ -115,7 +118,7 @@ class AssetSystemRunner(unittest.IsolatedAsyncioTestCase):
 
     def test_spec_has_system_principals_exact_registry_and_dedicated_health(self):
         spec=self.runner.spec()
-        self.assertIs(spec.ready,self.metadata.async_ready);self.assertEqual(spec.registry_query,self.metadata.REGISTRY);self.assertEqual(spec.registry_sha,self.metadata.MIGRATION_SHA)
+        self.assertIs(spec.ready,self.runner.gate.async_ready);self.assertEqual(spec.registry_query,self.metadata.REGISTRY);self.assertEqual(spec.registry_sha,self.metadata.MIGRATION_SHA)
         self.assertEqual(spec.registry_query,'SELECT lajur.registri_pengadaan67()');self.assertNotEqual(spec.registry_sha,self.metadata.prior.MIGRATION_SHA)
         self.assertEqual(spec.due_query,'SELECT * FROM lajur.aset_susut_jatuh_tempo62(%s,%s)')
         self.assertEqual(spec.run_query,'SELECT lajur.jalankan_susut_aset62(%s,%s,%s,%s)')

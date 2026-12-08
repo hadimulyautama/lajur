@@ -1230,3 +1230,15 @@ Targeted48029742385 exact6be9cf0 gagal sebelum tes baru berjalan: bootstrap impo
 Baseline78 aplikasi5750b3f/schema0066 tetap aktif. FullCI NOT RUN; tidak ada perintah per-run. Workflowfull tetap manual-only, tanpa skip atau bypass. Kandidat memakai writer65 bersama, tidak memposting pada tahap komersial. Selektor lokal716tes/60berkas mengidentifikasi dua fixture successor lama; keduanya diperbaiki dan delta41tes lulus. Bukti native20kelompok inti dan kalibrasi rollback186tabel/4sequence terpisah dari browser/pemulihan yang masih tertunda. Exact head, targeted remote serta gerbang rilis dicatat setelah kandidat dipromosikan; belum push/deploy pada checkpoint ini. [Bukti dan syarat](qa/pengadaan67/CHECKPOINT.md).
 
 Pembaruan kandidat0067: kode4cb3d3b/manifestfafe1042,113unit67 mandiri, deltafixture41,35kelompok native plus empat fase residual, browser1366/390/NoJS dan operator186→186/4sequence sudah mempunyai bukti terarah. Batas transport readonly desktop, Safari, hostedPOST dan peran ada di [bukti67](qa/pengadaan67/BUKTI.md). FullCI tetapNOT_RUN; targetedremote exact dan rollout belum diklaim oleh catatan prapush ini.
+
+## Penerimaan bertahap0068 + SearchSelect — prapush9Desember
+BaselineBeta83 17e83bb96b2ca244a3b0bfd31a7f6b678396c671/schema0067;
+sumberruntime5c988b381fb35d5f3735ab1fc8866828f28b443a. FullCI NOT RUN,
+legacy428957709 disabled_manually terverifikasi; tidak skip/bypass.
+Selector lokal101berkas: lima PASS digunakan ulang;96dijalankan kelanjutan,
+tiga fixture legacy yang gagal sudah dikoreksi dan88tes delta pada7berkas
+PASS.35Rust,9ReceiptForm,25operator dan bukti PG/browser/migrasi/pemulihan
+terpisah; jumlah bertumpang tindih bukan fullsuite. Requiredrules API403
+privateplan dicatat, bukan diubah/dianggap izin bypass.
+Targetedremote exact dan gerbang Beta masih tertunda. Safari/append-scroll/
+hosted financialPOST belum dibuktikan. Rujukan docs/PENERIMAAN-BARANG-CHECKPOINT.md.

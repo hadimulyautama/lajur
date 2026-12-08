@@ -46,7 +46,7 @@ class Envelope66(unittest.TestCase):
   root=Path(__file__).resolve().parents[1];sys.path.insert(0,str(root/'tools'));import ppn_aset66_source as source
   raw=(root/'migrations'/(metadata.VERSION+'.sql')).read_bytes();self.assertEqual(source.render().encode(),raw);self.assertEqual(hashlib.sha256(raw).hexdigest(),metadata.MIGRATION_SHA);self.assertTrue(metadata.pinned())
  def test_partial66_never_falls_back_to65(self):
-  with patch.object(gate.goods_purchasing,'installed',return_value=False),patch.object(metadata,'installed',return_value=True),patch.object(metadata,'ready',return_value=False),patch.object(gate.purchasing,'ready')as old:
+  with patch.object(gate.receiving,'installed',return_value=False),patch.object(gate.goods_purchasing,'installed',return_value=False),patch.object(metadata,'installed',return_value=True),patch.object(metadata,'ready',return_value=False),patch.object(gate.purchasing,'ready')as old:
    self.assertFalse(gate.ready(object()));old.assert_not_called()
  def test_automation_accepts_exact66_but_not_missing_or_unverified_metadata(self):
   with patch.object(gate,'enabled',return_value=True),patch.object(gate,'contract',return_value=metadata),patch.object(metadata,'installed',return_value=True),patch.object(metadata,'ready',return_value=True):self.assertEqual(automation._available(object()),(True,''))

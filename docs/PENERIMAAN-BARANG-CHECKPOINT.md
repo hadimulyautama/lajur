@@ -102,3 +102,48 @@ diterapkan, tidak ada retrySQL atau anggapan rollback hanya dari registry.
 Build frontend final lulus; native Linux delta4543d81a… binary4a4cb023… lulus.
 Artefak/cache lokal akan dibersihkan sesuai arahan pengguna setelah dependensi
 aktif selesai; bukti, checkpoint, backup relevan dan proyek lain dijaga.
+
+## Penutupan QA9Desember — masih kandidat, belum Beta
+Sumber aplikasi5c988b381fb35d5f3735ab1fc8866828f28b443a tidak berubah oleh delta
+tujuh fixture unit legacy.88tes delta lulus; absence68 eksplisit mempertahankan
+guard metadata/registry dan partial68flag0 menolak fallback reader/worker/health.
+96berkas kelanjutan selector sudah dijalankan; hanya tiga fixture legacy gagal,
+ketiganya kini lulus. Lima berkas sebelum titik berhenti dipakai ulang sesuai
+hash. Bukan fullCI. Review QA independen tidak menemukan assertion dilonggarkan.
+
+Actual Chromium1366/390 melalui Uvicorn→BFF→Rust→PG VerifyFull lulus. HP:
+terima+pengakuan satuSimpan, Ubah recognized dengan pembalik/pengganti,
+BatalHapus tanpa tulis, Hapus berjejak; stok/nilai net kembali baseline.
+DirtyBack ditolak sekali mempertahankan input; kelebihan jumlah409 terlihat,
+Save tidak aktif; filterBack dan riwayat/tautan jurnal lulus. NoJS formulir lama
+memakai native supplier/item; halaman baru memberi pesan pemulihan tanpa aksi
+write palsu. Sesi tenantB menolak detailA. Append/scroll restore lintas halaman
+belum dibuktikan browser ini. WebKit crash/TLSproxy sebelum HTTP aplikasi:
+BELUM DIUJI, bukan kelulusan Safari atau bug aplikasi terkonfirmasi.
+
+Operator formal b3b9ab55cb874966a5043924d30af172 lulus source67/target68,
+186→192tabel,64→65marker,6tabel baru kosong dan empatrawsequence tetap;
+dua backup/restore diverifikasi dan DBrestore dikarantina. Arsip sintetis
+19.865.600byte SHA256c27746f145b07f5c13a15635f05899ee79a2f755c5f0d1fc4030802938220ab6
+disimpan privat di runtime; bukan data untuk repo. Loginrole dipulihkan,
+lease maintenance dilepas. Tidak mengulang migrasi formal ini.
+
+TLS Beta selfsignedCAtrueleaf ditolak SQLx. Model same-key CAfalseleaf,
+CA/trust dan VerifyFull tetap, lulus Python+Rust; hostname/CA salah ditolak;
+rollback sertifikat lama memulihkan klien lama dengan Receiving tetap0.
+Publicleaf baru0b8e8592ce1d45c59831e215567be0ffce2f6a88f50ce56e7c099338c29e3f21
+disiapkan dalam DBBeta memakai key yang tetap, belum dipasang/diaktifkan.
+Tidak mengekspor key, mengubah kredensial, HBA atau data bisnis.
+
+Gerbang promosi masih wajib: exact targetedremote, buildfinalamd64, reader68
+flag0 pada67, inventaris klien/scope+kapasitas, drain, backup/restore Beta,
+migrasi68 dan aktivasi/resmoke exact. Setelah68 kode minimumreader68flag0;
+jangan restore menimpa data aktif atau kembali ke reader83. Kartu platform
+diikuti bila diwajibkan. Tidak ada fullCI atau hostedfinancialPOST.
+
+Inventaris GitHub:0cache,123artefak,491.628.594byte, tidak ada grup duplikat exact.
+Dihapus0. Bukti unik artefak16161725332/run48046474449 diarsipkan privat,
+9.010.116byte SHA256e5f3cf5bb9e838ad89404c32371fcdc168804ca70cad634fc90eccf2bf77c9f8;
+remote tetap dipertahankan. Tidak menghapus log/run/bukti/rollback.
+Dampak WebsiteID/EN: paket hanya Beta akuntansi privat, tidak mengubah materi
+publik PadiFlow/TeraFlow atau kontrak integrasi; tidak ada publikasi website.

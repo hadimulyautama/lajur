@@ -108,10 +108,10 @@ class AsyncReadiness67(unittest.IsolatedAsyncioTestCase):
 class SharedGate67(unittest.TestCase):
  def test_partial67_never_falls_back_to_valid66_even_with_switches_off(self):
   from app import aset_gate62 as gate
-  with patch.object(m,'installed',return_value=True),patch.object(m,'ready',return_value=False),patch.object(gate.tax_purchasing,'ready')as prior:
+  with patch.object(gate.receiving,'installed',return_value=False),patch.object(m,'installed',return_value=True),patch.object(m,'ready',return_value=False),patch.object(gate.tax_purchasing,'ready')as prior:
    c=object();self.assertFalse(gate.ready(c));self.assertFalse(gate.worker_ready(c));self.assertFalse(gate.automatic_ready(c));prior.assert_not_called()
  def test_exact67_system_catalogue_and_health_are_from_the_same_contract(self):
   from app import aset_gate62 as gate
-  with patch.object(gate,'installed',return_value=True),patch.object(m,'installed',return_value=True),patch.object(m,'ready',return_value=True):
+  with patch.object(gate.receiving,'installed',return_value=False),patch.object(gate,'installed',return_value=True),patch.object(m,'installed',return_value=True),patch.object(m,'ready',return_value=True):
    c=object();self.assertEqual(gate.health_readiness(c),(True,True,True));self.assertEqual(gate.system_catalogue(c),m.SYSTEM_AFTER)
 if __name__=='__main__':unittest.main()
