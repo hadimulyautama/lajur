@@ -62,7 +62,7 @@ class Scaffold(unittest.IsolatedAsyncioTestCase):
         with patch.object(ui,'session_for',return_value=active),patch.object(ui.web,'_session',return_value=active),patch.object(ui.web,'_page',return_value=HTMLResponse('<main>LAJUR_PRIVATE_STREAM_CONTENT_7fb92</main>')),patch.object(ui.web,'_principal',side_effect=lambda *args,**kwargs:calls.append('query') or (_ for _ in ()).throw(psycopg.OperationalError('not yet'))):
             r=ui.form_page(request);first=await anext(r.body_iterator)
         self.assertEqual(calls,[])
-        for label in ('Tagihan Pembelian','Simpan Pembelian','Nomor faktur pemasok','Pembayaran: Bayar Nanti','data-loading="1"','aria-current="page"'):self.assertIn(label,first)
+        for label in ('Penawaran','Pemesanan','Tagihan','Simpan Pembelian','Nomor faktur pemasok','Pembayaran: Bayar Nanti','data-loading="1"','aria-current="page"'):self.assertIn(label,first)
 
 
 if __name__=='__main__':unittest.main()

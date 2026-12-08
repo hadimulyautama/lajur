@@ -32,7 +32,7 @@ async def submitted_form(request:Request):
     body=bytearray()
     async for chunk in request.stream():
         if len(body)+len(chunk)>MAX_FORM_BYTES:
-            raise HTTPException(413,'Formulir Pembelian Aset melebihi batas 2 MiB.')
+            raise HTTPException(413,'Formulir Pembelian melebihi batas 2 MiB.')
         body.extend(chunk)
     try:pairs=parse_qsl(body.decode('ascii'),keep_blank_values=True,errors='strict',max_num_fields=MAX_FORM_FIELDS)
     except(ValueError,UnicodeError):raise HTTPException(422,'Formulir tidak valid.')from None
@@ -119,7 +119,7 @@ def detail(request:Request,ident:UUID,tab:str='tagihan'):
     # Resolve existence inside the real tenant before streaming commits HTTP200.
     with web._principal(active,read_snapshot=True)as c:
         verify(c)
-        source=c.execute('SELECT d.jenis,s.pesanan_id FROM lajur.dokumen_pembelian65 d LEFT JOIN lajur.asal_pesanan_pembelian65 s ON(s.perusahaan_id,s.penawaran_id)=(d.perusahaan_id,d.id)WHERE d.id=%s',(ident,)).fetchone()
+        source=c.execute('SELECT d.jenis,s.pesanan_id FROM lajur.dokumen_pembelian65 d LEFT JOIN lajur.asal_pesanan_pembelian65 s ON(s.perusahaan_id,s.penawaran_id)=(d.perusahaan_id,d.id)WHERE d.id=%s AND '+documents.ASSET_PURPOSE,(ident,)).fetchone()
     if source is None:raise HTTPException(404,'Dokumen Pembelian Aset tidak ditemukan.')
     if tab!='penawaran'and source[1]:return redirected(source[1],tab)
     def load():
@@ -234,6 +234,7 @@ def request_status(request:Request,key:UUID):
     with web._principal(active,read_snapshot=True)as c:
         verify(c)
         row=c.execute('SELECT dokumen_id FROM lajur.versi_dokumen_pembelian65 WHERE permintaan_id=%s UNION ALL SELECT dokumen_id FROM lajur.penerimaan_pembelian65 WHERE permintaan_id=%s UNION ALL SELECT dokumen_id FROM lajur.peristiwa_pembelian_aset65 WHERE permintaan_id=%s LIMIT 1',(key,key,key)).fetchone()
+        if row and documents.get(c,row[0])is None:row=None
         target=domain.DETAIL+str(row[0])if row else None
         if target is None:
             payment=c.execute('SELECT p.tagihan_id,t.jenis FROM lajur.pembayaran_pembelian p JOIN lajur.tagihan_pembelian65 t ON(t.perusahaan_id,t.id)=(p.perusahaan_id,p.tagihan_id)WHERE p.permintaan_id=%s',(key,)).fetchone()

@@ -103,19 +103,20 @@ READ='''SELECT d.id,d.jenis,d.nomor,v.id,v.revisi,v.status,v.tanggal,v.total_min
  WHERE(x.perusahaan_id,x.dokumen_id)=(d.perusahaan_id,d.id)ORDER BY revisi DESC LIMIT 1)v ON true
  LEFT JOIN lajur.asal_pesanan_pembelian65 s ON(s.perusahaan_id,s.penawaran_id)=(d.perusahaan_id,d.id)
  LEFT JOIN lajur.asal_pesanan_pembelian65 src ON(src.perusahaan_id,src.pesanan_id)=(d.perusahaan_id,d.id)'''
+ASSET_PURPOSE="EXISTS(SELECT FROM lajur.versi_dokumen_pembelian65 purpose WHERE(purpose.perusahaan_id,purpose.dokumen_id,purpose.revisi)=(d.perusahaan_id,d.id,1)AND NOT(purpose.snapshot?'tujuan'))"
 NAMES=('id','jenis','nomor','versi','revisi','status','tanggal','total_minor','snapshot',
        'pesanan','penawaran','versi_penawaran')
 
 
 def get(conn,doc):
-    row=conn.execute(READ+' WHERE d.id=%s',(doc,)).fetchone()
+    row=conn.execute(READ+' WHERE d.id=%s AND '+ASSET_PURPOSE,(doc,)).fetchone()
     return dict(zip(NAMES,row))if row else None
 
 
 def listing(conn,kind,*,q='',status='semua',page=1,size=20):
     if kind not in BASES or status not in('semua',*STATES)or type(page)is not int or not 1<=page<=100000 or size not in(10,20,50,100)or type(q)is not str or len(q)>160:
         raise Invalid('filter','Filter atau halaman dokumen tidak sah.')
-    where=" WHERE d.jenis=%s AND strpos(lower(d.nomor||' '||coalesce(v.snapshot->'pemasok'->>'nama','')||' '||(v.snapshot->'isian'->'item')::text),lower(%s))>0 AND(%s='semua'OR v.status=%s)"
+    where=" WHERE "+ASSET_PURPOSE+" AND d.jenis=%s AND strpos(lower(d.nomor||' '||coalesce(v.snapshot->'pemasok'->>'nama','')||' '||(v.snapshot->'isian'->'item')::text),lower(%s))>0 AND(%s='semua'OR v.status=%s)"
     rows=conn.execute(READ+where+' ORDER BY v.tanggal DESC,d.id LIMIT %s OFFSET %s',(kind,q,status,status,size+1,(page-1)*size)).fetchall()
     return dict(items=[dict(zip(NAMES,row))for row in rows[:size]],more=len(rows)>size)
 

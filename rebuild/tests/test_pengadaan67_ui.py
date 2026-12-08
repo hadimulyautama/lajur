@@ -1,0 +1,121 @@
+"""Pure rendering/ASGI-form contracts; no database, browser or posting."""
+import unittest
+from copy import deepcopy
+from datetime import date
+from html.parser import HTMLParser
+from uuid import uuid4
+from starlette.datastructures import FormData
+from app import pengadaan67 as domain,pengadaan67_ui as ui,pembelian_navigasi67 as navigation
+
+
+class Fields(HTMLParser):
+    """Successful text/select fields, excluding disabled recovery copies/buttons."""
+    def __init__(self,body):
+        super().__init__();self.disabled=[];self.values=[];self.selection=None;self.area=None;self.buttons=[];self.forms=[];self.feed(body)
+    def handle_starttag(self,tag,attrs):
+        a=dict(attrs)
+        if tag=='form':self.forms.append(a)
+        if tag=='fieldset':self.disabled.append('disabled'in a)
+        enabled=not any(self.disabled)and'disabled'not in a
+        if tag=='input'and enabled and a.get('name'):self.values.append((a['name'],a.get('value','')))
+        if tag=='select':self.selection=dict(name=a.get('name'),enabled=enabled,first=None,selected=None)
+        if tag=='option'and self.selection:
+            if self.selection['first']is None:self.selection['first']=a.get('value','')
+            if'selected'in a:self.selection['selected']=a.get('value','')
+        if tag=='textarea':self.area=dict(name=a.get('name'),enabled=enabled,text='')
+        if tag=='button'and enabled and a.get('name'):self.buttons.append((a['name'],a.get('value','')))
+    def handle_data(self,data):
+        if self.area:self.area['text']+=data
+    def handle_endtag(self,tag):
+        if tag=='fieldset':self.disabled.pop()
+        if tag=='select'and self.selection:
+            item=self.selection
+            if item['enabled']and item['name']:self.values.append((item['name'],item['selected']if item['selected']is not None else item['first']or''))
+            self.selection=None
+        if tag=='textarea'and self.area:
+            if self.area['enabled']and self.area['name']:self.values.append((self.area['name'],self.area['text']))
+            self.area=None
+    def submit(self,action='simpan'):return FormData([*self.values,('aksi',action)])
+
+
+def fixture(count=1,*,kind='penawaran',mode='belum_ditetapkan'):
+    values=domain.initial(uuid4(),'csrf',kind);supplier=str(uuid4());product=str(uuid4());tax=str(uuid4());version=str(uuid4())
+    values['raw'].update(pemasok=supplier,tanggal='2026-12-08',berlaku_sampai='2026-12-31'if kind=='penawaran'else'',referensi='Referensi <contoh>',pesan='Catatan contoh')
+    values['raw']['item']=[]
+    for i in range(count):
+        row=domain.blank_item();row.update(produk=product,produk_revisi='2',nama='Gabah <uji>',jumlah='2',satuan='karung',harga='250000',mode_pajak=mode)
+        if mode in('termasuk','belum_termasuk'):row.update(pajak_id=tax,versi_pajak=version)
+        values['raw']['item'].append(row)
+    options=dict(pemasok=dict(items=[dict(value=supplier,label='Pemasok contoh')],more=False,page=1),produk=dict(items=[dict(value=product,label='GAB · Gabah <uji>',name='Gabah <uji>',revision='2',base='kg',default_price='10000',units=[dict(code='kg',label='Kilogram',rs='1',rd='1'),dict(code='karung',label='Karung',rs='1',rd='25')])],more=True,page=1),pajak=dict(items=[dict(value=tax,label='PPN contoh',version=version,rate='12',method='umum',**{'from':'2026-01-01','until':None})],more=False,page=1))
+    return values,options
+
+
+def snapshot(values):
+    raw=deepcopy(values['raw']);items=[]
+    for row in raw['item']:
+        unknown=row['mode_pajak']=='belum_ditetapkan';taxed=row['mode_pajak']in('termasuk','belum_termasuk')
+        items.append(dict(isian=row,jumlah_minor='50000000',produk_referensi=dict(id=row['produk'],revisi=2,sku='GAB',nama=row['nama'],dasar='kg',satuan='karung',rasio_satuan='1',rasio_dasar='25',jumlah_dasar='50'),komersial=dict(nilai_input='50000000',neto='50000000',ppn=None if unknown else'6000000'if taxed else'0',bruto='56000000'if taxed else'50000000',mode_pajak=row['mode_pajak'],data_pajak=dict(versi=row['versi_pajak'],tarif='12',tanggal='2026-12-08')if taxed else None,belum_ditetapkan=unknown)))
+    return dict(isian=raw,pemasok=dict(nama='Pemasok contoh'),item=items,total_minor='56000000'if taxed else'50000000',estimasi_ppn='6000000'if taxed else'0',belum_ditetapkan=unknown,tujuan='stok',kontrak_komersial=67,kontrak=65)
+
+
+def record(values):
+    return dict(id=uuid4(),nomor='PP-2026-000001',jenis=values['jenis'],status='tercatat',revisi=1,versi=uuid4(),tanggal=date(2026,12,8),snapshot=snapshot(values),pesanan=None,versions=[])
+
+
+class ProcurementUI(unittest.TestCase):
+    def test_editor_roundtrips_40_rows_into_real_parser(self):
+        values,options=fixture(40);ident=uuid4();fields=Fields(ui.editor(ident,values,options));parsed=domain.parse(fields.submit())
+        self.assertEqual(domain.normalize_input(parsed['raw']),domain.normalize_input(values['raw']));self.assertEqual(len(parsed['raw']['item']),40)
+        self.assertEqual(fields.forms[0]['action'],'/pembelian/dokumen/'+str(ident)+'/simpan')
+        self.assertEqual(len(fields.values),len(dict(fields.values)))
+    def test_unknown_tax_and_explicit_no_tax_remain_distinct(self):
+        for mode in('belum_ditetapkan','tanpa_pajak','belum_termasuk','termasuk'):
+            with self.subTest(mode=mode):
+                values,options=fixture(mode=mode);parsed=domain.parse(Fields(ui.editor(uuid4(),values,options)).submit());self.assertEqual(parsed['raw']['item'][0]['mode_pajak'],mode)
+    def test_uncertain_roundtrip_preserves_every_raw_field_and_nonce(self):
+        values,options=fixture(2,mode='termasuk');values.update(fingerprint='a'*64);values['raw']['item'][0]['harga']='salah <angka>'
+        body=ui.editor(uuid4(),values,options,uncertain=True);fields=Fields(body);parsed=domain.parse(fields.submit())
+        self.assertEqual(parsed,values);self.assertEqual(len(fields.values),len(dict(fields.values)))
+        self.assertNotIn('fetch(',body);self.assertIn('/pembelian/status/'+values['permintaan'],body)
+    def test_field_error_preserves_invalid_input_and_marks_control(self):
+        values,options=fixture();values['raw']['item'][0]['jumlah']='jumlah salah';body=ui.editor(uuid4(),values,options,error='Barang 1: periksa jumlah',field='item.0.jumlah')
+        self.assertEqual(domain.parse(Fields(body).submit())['raw']['item'][0]['jumlah'],'jumlah salah')
+        self.assertIn('aria-invalid="true" aria-describedby="document-error"',body);self.assertIn('role="alert"',body)
+    def test_pickers_include_product_revision_units_and_price_without_executable_markup(self):
+        values,options=fixture();body=ui.editor(uuid4(),values,options)
+        for value in('data-kind="produk"','data-kind="pajak"','pilih_produk.0','pilih_pajak.0','data-commercial-unit','data-commercial-price-unit','produk_revisi','versi_pajak'):self.assertIn(value,body)
+        self.assertNotIn('Gabah <uji>',body);self.assertIn('Gabah &lt;uji&gt;',body)
+        self.assertNotIn('name="akun_',body);self.assertNotIn('name="gudang"',body)
+    def test_source_order_locks_physical_fields_but_keeps_price_and_tax(self):
+        values,options=fixture(kind='pesanan');r=record(values);r['snapshot']['asal_penawaran']=dict(id=str(uuid4()),versi=str(uuid4()),revisi=1)
+        body=ui.editor(r['id'],values,options,r);parsed=domain.parse(Fields(body).submit())
+        self.assertEqual(domain.normalize_input(parsed['raw']),domain.normalize_input(values['raw']));self.assertIn('Produk sumber tetap',body);self.assertNotIn('value="pilih_produk.0"',body)
+        self.assertIn('value="tambah_baris" formnovalidate disabled',body)
+    def test_conversion_posts_only_source_and_date_reference(self):
+        original,options=fixture(mode='belum_termasuk');source=record(original);values=domain.initial(uuid4(),'csrf','pesanan');values.update(sumber=str(source['versi']));values['raw']=dict(tujuan='stok',tanggal='09-12-2026',referensi='PO referensi')
+        for uncertain in(False,True):
+            with self.subTest(uncertain=uncertain):
+                fields=Fields(ui.conversion(source,uuid4(),values,uncertain=uncertain));parsed=domain.parse(fields.submit());self.assertEqual(parsed,values);self.assertFalse(any(k.startswith('item.')for k,v in fields.values))
+    def test_action_has_one_reason_and_exact_control_envelope(self):
+        values,options=fixture();r=record(values);values['alasan']='Salah penawaran'
+        for name in('setujui','tolak','hapus','batal'):
+            for uncertain in(False,True):
+                fields=Fields(ui.action(r,name,values,uncertain=uncertain));self.assertEqual(len(fields.values),len(dict(fields.values)));self.assertEqual(dict(fields.values)['alasan'],values['alasan']);self.assertEqual(fields.buttons,[('aksi',name)])
+    def test_detail_shows_frozen_ratios_and_commercial_tax_without_posting_actions(self):
+        values,options=fixture(mode='belum_termasuk');r=record(values);body=ui.detail(r)
+        for value in('50 kg','1 karung = 25 kg','Rp60.000','Rp560.000','Versi pajak tersimpan'):self.assertIn(value,body)
+        for value in('Catat DP','Catat Penerimaan','Daftarkan Aset','name="akun_','/keuangan/'):self.assertNotIn(value,body)
+    def test_detail_unknown_tax_is_not_presented_as_zero_or_final(self):
+        values,options=fixture();body=ui.detail(record(values))
+        self.assertIn('Estimasi PPN belum ditetapkan',body);self.assertIn('Total sementara',body);self.assertIn('belum merupakan jumlah tagihan final',body)
+    def test_order_link_replaces_conversion_when_source_is_used(self):
+        values,options=fixture();r=record(values);r.update(status='disetujui',pesanan=uuid4());body=ui.detail(r)
+        self.assertIn('Buka Pemesanan',body);self.assertNotIn('Buat Pemesanan',body);self.assertNotIn('>Ubah<',body);self.assertNotIn('>Hapus<',body)
+    def test_shared_navigation_keeps_existing_invoice_and_payables_pages(self):
+        for stage in('penawaran','pemesanan','tagihan','utang'):
+            body=navigation.nav(stage)
+            self.assertEqual(body.count('aria-current="page"'),1);self.assertIn('Penawaran',body);self.assertIn('Pemesanan',body);self.assertIn('Tagihan',body);self.assertIn('Utang Pemasok',body)
+        self.assertIn('href="/pembelian/tagihan"',navigation.nav('penawaran'));self.assertIn('href="/pembelian/utang"',navigation.nav('penawaran'))
+
+
+if __name__=='__main__':unittest.main()

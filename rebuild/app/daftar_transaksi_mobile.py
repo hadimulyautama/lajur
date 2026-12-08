@@ -29,7 +29,7 @@ def _url(value):
         try:ident=str(UUID(purchase[1]))
         except ValueError:return''
         return '/pembelian-aset/dokumen/'+ident+('?tab='+purchase[2]if purchase[2]else'')
-    match=re.fullmatch(r'/(biaya/dokumen|biaya/berulang|biaya-terutang|biaya-dibayar-di-muka|penjualan(?:/(?:barang|penawaran|pemesanan|pengiriman))?|pembelian/tagihan|aset-tetap|pembelian-aset|penawaran-aset|persediaan/(?:saldo-awal|transfer|gudang|barang)|manufaktur(?:/konversi)?|produk|kontak|pajak|jurnal|jurnal-umum(?:/berulang)?|jurnal-manual(?:/draf)?)/([^/]+)',value)
+    match=re.fullmatch(r'/(biaya/dokumen|biaya/berulang|biaya-terutang|biaya-dibayar-di-muka|penjualan(?:/(?:barang|penawaran|pemesanan|pengiriman))?|pembelian/(?:tagihan|dokumen)|aset-tetap|pembelian-aset|penawaran-aset|persediaan/(?:saldo-awal|transfer|gudang|barang)|manufaktur(?:/konversi)?|produk|kontak|pajak|jurnal|jurnal-umum(?:/berulang)?|jurnal-manual(?:/draf)?)/([^/]+)',value)
     if not match:return''
     try:ident=str(UUID(match[2]))
     except ValueError:return''

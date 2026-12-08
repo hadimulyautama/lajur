@@ -97,8 +97,17 @@ _UUID = r'[0-9a-fA-F]{8}(?:-[0-9a-fA-F]{4}){3}-[0-9a-fA-F]{12}'
 
 def route(path, title='Halaman'):
     """Return (root, crumbs). Identifiers stay in URLs, never become labels."""
-    aliases = {'/persediaan': '/persediaan/gudang', '/pembelian': '/pembelian/tagihan', '/kas-bank/biaya': '/biaya'}
+    aliases = {'/persediaan': '/persediaan/gudang', '/kas-bank/biaya': '/biaya'}
     path = aliases.get(path, path)
+    goods=re.fullmatch(r'/pembelian/dokumen/('+_UUID+r')(?:/(.*))?',path)
+    if goods:
+        detail='/pembelian/dokumen/'+goods[1];tail=goods[2]or''
+        crumbs=[('/pembelian','Pembelian')]
+        if not tail:return '/pembelian',[*crumbs,('','Detail dokumen')]
+        current={'ubah':'Ubah dokumen','duplikat':'Duplikat dokumen','pesan':'Buat Pemesanan'}.get(tail,'Tindakan dokumen')
+        return '/pembelian',[*crumbs,(detail,'Detail dokumen'),('',current)]
+    if path=='/pembelian':return '/pembelian',[('','Pembelian')]
+    if path=='/pembelian/baru':return '/pembelian',[('/pembelian','Pembelian'),('','Tambah dokumen')]
     purchase=re.fullmatch(r'/pembelian-aset/dokumen/('+_UUID+r')(?:/(.*))?',path)
     if purchase:
         detail='/pembelian-aset/dokumen/'+purchase[1];tail=purchase[2]or''
