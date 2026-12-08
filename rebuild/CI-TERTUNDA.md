@@ -1180,3 +1180,14 @@ Gerbang tersisa pada checkpoint: satu siklus pembelian aset lewat UI tambahan, e
 
 
 Pembaruan lokal sesudah checkpoint di atas: siklus UI satu aset Tanpa, enam Save metadata, empat pembukuan dan empat pembalik berjejak lulus; setiap hasil Save diketahui303, Batal/DP0 dan exactDP replay lulus dengan batas bukti yang dicatat pada kontrak. Tidak ada transaksi hosted atau pengulangan Save yang hasilnya tidak pasti. Delta fallback POST→GET form pada header ditambah;28tes header/navigasi terarah PASS dan diff-check bersih. Browser delta akhir serta exacthead/remotecheck/promosi tetap belum dinyatakan lulus pada catatan prapush ini.
+
+
+## Penutupan72 dan hotfix dependensi Aset64 — 8 Desember2026
+
+Beta72 aktif pada `889c6b005fddc67582b1d9d47486fd36966beddd`, schema0063, deployment`d63cb208-9cbe-46e4-b54a-845e9343d52d`. Exact targeted47963818931/47963818921/47963818988 SUCCESS; bukan fullsuite. Health/readback14flag dan empat engine×dua perusahaan sudah terverifikasi. Smoke Chrome setelah login baca-saja1366/390: Kas & Bank/rekonsiliasi, daftar/form Aset dan Pembelian Aset, serta judul/Kembali sejajar. Daftar aset kosong; detail terisi dan hosted financialPOST tidak dicoba. Ini memperbarui HOLD prapush72 di atas, tanpa menghapus receipt lama.
+
+Hotfix source runtime `cf854b38ce3a9d38963cdae3b3aceb731f0f6f47` sudah lulus selector lokal317tes/27berkas; source guard dan operator identik2689d98. **FullCI NOT RUN**; tidak ada perintah per-run. Legacy428957709 dibaca disabled_manually; full.yml tetap manual-only. Tidak ada skip atau pengurangan required-check. API ruleset repo mengembalikan403 keterbatasan fitur private-plan; tidak diubah/diasumsikan sebagai bukti administrasi.
+
+NativeSQL64 final`64e298c5...`: rollback172tabel/4sequence,12kasus publicTLS/race, after-first1jurnal, actualHTTP normal-login/CSRF/409/Batal/tenantB, dan actualSystemtick64 antrean kosong lulus. Operator612f80fc... PASS/COMPLETED/UNFROZEN dengan dua restore172tabel×4sequence. Aktor/jurnal/fakta lama tetap. Kegagalan observer/harness lama direkonsiliasi dan disimpan; tidak diberi label hijau retroaktif. [Kontrak dan batas](qa/aset_tetap/formal64/CONTRACT.md).
+
+Gerbang promosi yang belum selesai pada catatan ini: push/PR dan exact remote targeted; reader64/flags0 pada63 dan drain, cadangan/pemulihan baru serta migrasi64 melalui operator resmi, aktivasi dan HTTPS/heartbeat/readbackexact. Rollback setelah64 hanya reader64 denganflags0. Tidak ada perubahan Beta dari QA hotfix; WebKit/visual delta dan hosted transaksi tetap belum diuji. Tidak ada perintah fullCI untuk hotfix ini.
