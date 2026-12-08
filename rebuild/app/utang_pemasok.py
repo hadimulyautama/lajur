@@ -9,9 +9,9 @@ SOURCE_LABELS={'biaya_lama':'Biaya terutang lama','biaya':'Biaya multibaris',
 
 
 def asset_sources(conn):
-    from . import aset_startup65 as asset
+    from . import aset_startup65 as asset,aset_gate62 as gate
     if not asset.installed(conn):return False
-    if not asset.ready(conn):raise ValueError('Sumber Utang Pembelian Aset belum terpasang lengkap.')
+    if not gate.ready(conn):raise ValueError('Sumber Utang Pembelian Aset belum terpasang lengkap.')
     return True
 
 

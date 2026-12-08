@@ -6,6 +6,7 @@ on:
       - 'rebuild/app/**'
       - 'rebuild/tests/**'
       - 'rebuild/qa/laba_rugi/**'
+      - 'rebuild/qa/ppn_aset66/**'
       - 'rebuild/qa/penjualan_ux/**'
       - 'rebuild/tools/**'
       - 'rebuild/start.py'

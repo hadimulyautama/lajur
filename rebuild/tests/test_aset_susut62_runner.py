@@ -22,13 +22,15 @@ def load_adapter():
     postgres.AsyncConnection=SimpleNamespace(connect=AsyncMock(side_effect=AssertionError('Native DB forbidden')))
     db=ModuleType(name+'.db');db.system_password=Mock(side_effect=AssertionError('No credentials'));db.role_password=Mock(side_effect=AssertionError('No staff credentials'))
     config=ModuleType(name+'.konfigurasi');config.database=Mock(side_effect=AssertionError('No connection configuration'))
-    prior=ModuleType(name+'.aset_startup62');prior.async_ready=AsyncMock(side_effect=AssertionError('Runner must use successor65 metadata'))
+    prior=ModuleType(name+'.aset_startup62');prior.async_ready=AsyncMock(side_effect=AssertionError('Runner must use successor66 metadata'))
     prior.REGISTRY='SELECT lajur.registri_aset_tetap62()';prior.MIGRATION_SHA='b'*64;prior.FOOTPRINT='SELECT false'
-    legacy=ModuleType(name+'.aset_startup63');legacy.async_ready=AsyncMock(side_effect=AssertionError('Runner must use successor65 metadata'));legacy.FOOTPRINT='SELECT false';legacy.MIGRATION_SHA='b'*64
-    dependency=ModuleType(name+'.aset_startup64');dependency.async_ready=AsyncMock(side_effect=AssertionError('Worker65 must reject predecessor64'));dependency.FOOTPRINT='SELECT false';dependency.MIGRATION_SHA='b'*64
-    metadata=ModuleType(name+'.aset_startup65');metadata.async_ready=AsyncMock(return_value=True)
-    metadata.REGISTRY='SELECT lajur.registri_pembelian_aset65()';metadata.MIGRATION_SHA='a'*64;metadata.prior=dependency;metadata.FOOTPRINT='SELECT true'
-    replacements={name:package,'psycopg':postgres,db.__name__:db,config.__name__:config,prior.__name__:prior,legacy.__name__:legacy,dependency.__name__:dependency,metadata.__name__:metadata}
+    legacy=ModuleType(name+'.aset_startup63');legacy.async_ready=AsyncMock(side_effect=AssertionError('Runner must use successor66 metadata'));legacy.FOOTPRINT='SELECT false';legacy.MIGRATION_SHA='b'*64
+    dependency=ModuleType(name+'.aset_startup64');dependency.async_ready=AsyncMock(side_effect=AssertionError('Worker66 must reject predecessor64'));dependency.FOOTPRINT='SELECT false';dependency.MIGRATION_SHA='b'*64
+    purchasing=ModuleType(name+'.aset_startup65');purchasing.async_ready=AsyncMock(side_effect=AssertionError('Worker66 must reject predecessor65'));purchasing.FOOTPRINT='SELECT false';purchasing.MIGRATION_SHA='b'*64
+    metadata=ModuleType(name+'.aset_startup66');metadata.async_ready=AsyncMock(return_value=True)
+    metadata.REGISTRY='SELECT lajur.registri_ppn_aset66()';metadata.MIGRATION_SHA='a'*64;metadata.prior=purchasing;metadata.FOOTPRINT='SELECT true'
+    metadata.predecessors=(prior,legacy,dependency,purchasing)
+    replacements={name:package,'psycopg':postgres,db.__name__:db,config.__name__:config,prior.__name__:prior,legacy.__name__:legacy,dependency.__name__:dependency,purchasing.__name__:purchasing,metadata.__name__:metadata}
     with patch.dict(sys.modules,replacements):
         gate=module_at(name+'.aset_gate62',APP/'aset_gate62.py')
         engine=module_at(name+'.jadwal_runner',APP/'jadwal_runner.py')
@@ -62,7 +64,7 @@ class Transport:
                 if 'catat_kesehatan_aset62'in q:
                     assert role is None,'Health must use identity'
                     owner.health.append(p);return Cursor([(None,)])
-                if 'registri_pembelian_aset65'in q:return Cursor([(owner.registry,)])
+                if 'registri_ppn_aset66'in q:return Cursor([(owner.registry,)])
                 if 'aset_susut_jatuh_tempo62'in q:
                     self.selected=True
                     return Cursor([(row,)for row in owner.queues[role]if row['akar']not in{str(x)for x in p[1]}][:1])
@@ -93,7 +95,7 @@ class AssetSystemRunner(unittest.IsolatedAsyncioTestCase):
     def no_native_io(self):
         self.db.system_password.assert_not_called();self.db.role_password.assert_not_called()
         self.config.database.assert_not_called();self.postgres.AsyncConnection.connect.assert_not_called()
-        self.metadata.prior.async_ready.assert_not_called()
+        for predecessor in self.metadata.predecessors:predecessor.async_ready.assert_not_called()
 
     async def test_disabled_default_tick_and_serve_do_not_connect_or_inspect_metadata(self):
         connect=AsyncMock()
@@ -113,7 +115,7 @@ class AssetSystemRunner(unittest.IsolatedAsyncioTestCase):
     def test_spec_has_system_principals_exact_registry_and_dedicated_health(self):
         spec=self.runner.spec()
         self.assertIs(spec.ready,self.metadata.async_ready);self.assertEqual(spec.registry_query,self.metadata.REGISTRY);self.assertEqual(spec.registry_sha,self.metadata.MIGRATION_SHA)
-        self.assertEqual(spec.registry_query,'SELECT lajur.registri_pembelian_aset65()');self.assertNotEqual(spec.registry_sha,self.metadata.prior.MIGRATION_SHA)
+        self.assertEqual(spec.registry_query,'SELECT lajur.registri_ppn_aset66()');self.assertNotEqual(spec.registry_sha,self.metadata.prior.MIGRATION_SHA)
         self.assertEqual(spec.due_query,'SELECT * FROM lajur.aset_susut_jatuh_tempo62(%s,%s)')
         self.assertEqual(spec.run_query,'SELECT lajur.jalankan_susut_aset62(%s,%s,%s,%s)')
         self.assertEqual(spec.health_query,'SELECT lajur.catat_kesehatan_aset62(%s,%s,%s,%s)')

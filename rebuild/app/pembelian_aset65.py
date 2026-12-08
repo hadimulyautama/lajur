@@ -136,15 +136,33 @@ def finance_data(values,action):
     if action=='akui':
         if any(x['akun_aset']in(values['akun_dp'],values['akun_utang'])for x in values['items']):
             raise documents.Invalid('akun_aset','Akun aset setiap barang harus berbeda dari akun uang muka dan akun utang. Isian tetap; pilih akun aset yang sesuai.')
-        payload.update(scope_pajak='tanpa_ppn_biaya_bunga',biaya='0',bunga='0',item=[dict(id=str(UUID(x['id'])),harga=x['harga'].replace(',','.'),akun_aset=x['akun_aset'])for x in values['items']])
+        rows=[];has_tax=False
+        for index,x in enumerate(values['items']):
+            mode=x.get('mode_pajak','tanpa_pajak');tax=x.get('pajak_id','');treatment=x.get('kredit_ppn','')
+            if mode=='tanpa_pajak':
+                if tax or treatment:raise documents.Invalid('item.'+str(index)+'.mode_pajak','Barang '+str(index+1)+': item tanpa PPN tidak membawa katalog atau pencatatan pajak. Isian tetap.')
+            elif mode in('termasuk','belum_termasuk'):
+                documents.ident(tax,'item.'+str(index)+'.pajak_id')
+                if treatment not in('masukan','aset'):raise documents.Invalid('item.'+str(index)+'.kredit_ppn','Barang '+str(index+1)+': pilih PPN Masukan atau tambahkan PPN ke nilai aset. Isian tetap.')
+                has_tax=True
+            else:raise documents.Invalid('item.'+str(index)+'.mode_pajak','Pilih mode PPN barang yang tersedia.')
+            rows.append(dict(id=str(UUID(x['id'])),harga=x['harga'].replace(',','.'),akun_aset=x['akun_aset'],mode_pajak=mode,pajak_id=tax,kredit_ppn=treatment))
+        if has_tax:
+            if values.get('konfirmasi_ppn')!='belum_dicatat':raise documents.Invalid('konfirmasi_ppn','Konfirmasikan PPN faktur ini belum dibukukan, termasuk pada DP atau termin sebelumnya. Isian tetap.')
+            if payload['tanggal']!=payload['tanggal_tagihan']:raise documents.Invalid('tanggal_tagihan','Untuk PPN, tanggal faktur dan pengakuan saat ini harus sama. Pertahankan tanggal sebenarnya; transaksi belum disimpan.')
+            payload.update(scope_pajak='ppn_aset66',konfirmasi_ppn='belum_dicatat',biaya='0',bunga='0',item=rows)
+        else:
+            payload.update(scope_pajak='tanpa_ppn_biaya_bunga',biaya='0',bunga='0',item=[{key:x[key]for key in('id','harga','akun_aset')}for x in rows])
     return payload
 
 
 def preview(conn,ident,values,action,payload):
+    check_tax_gate(conn,payload)
     return conn.execute("SELECT s,encode(sha256(convert_to(s::text,'UTF8')),'hex')FROM(SELECT lajur.pratinjau_keuangan_pembelian65(%s,%s,%s,%s,%s)s)x",(ident,UUID(values['event']),action,Jsonb(payload),UUID(values['asal'])if values['asal']else None)).fetchone()
 
 
 def store(conn,ident,values,action,payload):
+    check_tax_gate(conn,payload)
     return conn.execute('SELECT lajur.simpan_keuangan_pembelian65(%s,%s,%s,%s,%s,%s,%s)',(ident,UUID(values['event']),UUID(values['permintaan']),action,Jsonb(payload),UUID(values['asal'])if values['asal']else None,values['fingerprint'])).fetchone()[0]
 
 
@@ -224,3 +242,32 @@ def reversal_source(conn,ident,event):
     if not row:raise documents.Invalid('asal','Kejadian sumber tidak ditemukan pada dokumen ini.')
     action,day,amount,reference=row
     return dict(label={'dp':'DP pemasok','akui':'Pengakuan Tagihan','alokasi':'Alokasi DP','bayar':'Pembayaran','balik':'Pembalik'}.get(action,'Kejadian'),date=day,amount=amount,reference=reference)
+
+
+def finance_envelope(data,action):
+    if action!='akui':return envelope(data,FINANCE_FIELDS[action])
+    from starlette.datastructures import FormData
+    pairs=list(data.multi_items())
+    if not any(k=='konfirmasi_ppn'for k,v in pairs):pairs.append(('konfirmasi_ppn',''))
+    extended=any(k.endswith('.mode_pajak')or k.endswith('.pajak_id')or k.endswith('.kredit_ppn')for k,v in pairs)
+    fields=('id','harga','akun_aset')+(('mode_pajak','pajak_id','kredit_ppn')if extended else())
+    values=envelope(FormData(pairs),(*FINANCE_FIELDS[action],'konfirmasi_ppn'),item_fields=fields)
+    for row in values['items']:
+        for key,value in(('mode_pajak','tanpa_pajak'),('pajak_id',''),('kredit_ppn','')):row.setdefault(key,value)
+    return values
+
+
+def tax_ready(conn):
+    from . import aset_startup66 as current,pembelian_ppn60_gate
+    return pembelian_ppn60_gate.configured()and current.installed(conn)and current.ready(conn)
+
+
+def check_tax_gate(conn,payload):
+    if payload.get('scope_pajak')=='ppn_aset66'and not tax_ready(conn):
+        raise documents.Invalid('pajak','PPN Pembelian Aset belum aktif atau belum siap. Tidak ada transaksi disimpan; isian tetap.')
+
+
+def tax_choices(conn,*,q='',page=1):
+    if type(q)is not str or len(q)>160 or type(page)is not int or not 1<=page<=10000:raise documents.Invalid('pajak','Pencarian pajak tidak sah.')
+    rows=conn.execute("SELECT id,kode,nama FROM lajur.pajak WHERE arah='beli'AND aktif AND(strpos(lower(kode),lower(%s))>0 OR strpos(lower(nama),lower(%s))>0)ORDER BY kode,id LIMIT 21 OFFSET %s",(q,q,(page-1)*20)).fetchall()
+    return dict(items=[dict(value=str(i),label=code+' · '+name)for i,code,name in rows[:20]],more=len(rows)>20,page=page)

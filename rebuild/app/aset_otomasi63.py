@@ -79,7 +79,7 @@ def _day(value):
 def _available(conn):
     if not gate.enabled():return False,'Fitur Aset Tetap belum diaktifkan.'
     selected=gate.contract(conn)
-    if selected not in(gate.automation,gate.dependency,gate.purchasing)or not selected.installed(conn):return False,'Metadata otomasi penyusutan belum tersedia.'
+    if selected not in(gate.automation,gate.dependency,gate.purchasing,gate.tax_purchasing)or not selected.installed(conn):return False,'Metadata otomasi penyusutan belum tersedia.'
     if not selected.ready(conn):return False,'Metadata otomasi penyusutan belum terverifikasi.'
     return True,''
 

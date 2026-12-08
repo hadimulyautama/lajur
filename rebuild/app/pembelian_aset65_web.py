@@ -6,7 +6,7 @@ from uuid import UUID,uuid4
 import psycopg
 from fastapi import APIRouter,Depends,HTTPException,Request
 from fastapi.responses import RedirectResponse,JSONResponse
-from . import web,aset_gate62 as gate,aset_startup65 as spec,aset_ui_web as ui
+from . import web,aset_gate62 as gate,aset_startup65 as spec,aset_startup66 as tax_spec,aset_ui_web as ui
 from . import pembelian_aset65 as domain,pembelian_aset65_ui as view
 from . import pembelian_dokumen as documents,pembelian_dokumen_form as form,pembelian_dokumen_ui as editor
 from urllib.parse import parse_qsl
@@ -45,7 +45,7 @@ def active_session(request):
 
 
 def verify(c):
-    if not spec.ready(c):raise HTTPException(503,'Pembelian Aset belum siap; tidak ada perubahan disimpan.')
+    if not gate.ready(c):raise HTTPException(503,'Pembelian Aset belum siap; tidak ada perubahan disimpan.')
     ui.bind_verified(c)
 
 
@@ -123,8 +123,8 @@ def detail(request:Request,ident:UUID,tab:str='tagihan'):
     if source is None:raise HTTPException(404,'Dokumen Pembelian Aset tidak ditemukan.')
     if tab!='penawaran'and source[1]:return redirected(source[1],tab)
     def load():
-        with web._principal(active,read_snapshot=True)as c:verify(c);record=read_record(c,ident)
-        return '<div class="purchase-workflow">'+view.detail(record,tab,writable=gate.writable())+'</div>'
+        with web._principal(active,read_snapshot=True)as c:verify(c);record=read_record(c,ident);ppn_ready=domain.tax_ready(c)
+        return '<div class="purchase-workflow">'+view.detail(record,tab,writable=gate.writable(),ppn_ready=ppn_ready)+'</div>'
     return web._stream_page('Pembelian Aset',active,request,load,'<p role="status">Memuat dokumen…</p>',fixed=view.STYLE)
 
 
@@ -169,17 +169,17 @@ def financial_values(request,active,record,action,source=''):
     values.update({k:''for k in domain.FINANCE_FIELDS[action]})
     if 'tanggal'in values:values['tanggal']=ui.day(date.today())
     if action=='akui':
-        values['tanggal_tagihan']=ui.day(date.today());values['penerimaan']=record['receipt']['id']if record['receipt']else''
-        values['items']=[dict(id=x['id'],harga=x['harga'],akun_aset='')for x in record['snapshot']['isian']['item']]
+        values['konfirmasi_ppn']='';values['tanggal_tagihan']=ui.day(date.today());values['penerimaan']=record['receipt']['id']if record['receipt']else''
+        values['items']=[dict(id=x['id'],harga=x['harga'],akun_aset='',mode_pajak='tanpa_pajak',pajak_id='',kredit_ppn='')for x in record['snapshot']['isian']['item']]
     return values
 
 
 def finance_form(request,active,record,action,values,*,error='',snapshot=None,uncertain=False,code=200):
     if uncertain:
-        options={key:[]for key in('aset','dp','utang','kas')};options['dp_sumber']=dict(items=[dict(value=values['dp_sumber'],label='Sumber DP semula')]if values.get('dp_sumber')else[],more=False,page=1)
+        options={key:[]for key in('aset','dp','utang','kas')};options['ppn_ready']=any(x.get('mode_pajak','tanpa_pajak')!='tanpa_pajak'for x in values.get('items',[]));options['taxes']=dict(items=[],more=False);options['dp_sumber']=dict(items=[dict(value=values['dp_sumber'],label='Sumber DP semula')]if values.get('dp_sumber')else[],more=False,page=1)
     else:
         with web._principal(active,read_snapshot=True)as c:
-            verify(c);options=domain.accounts(c)
+            verify(c);options=domain.accounts(c);options['ppn_ready']=domain.tax_ready(c);options['taxes']=domain.tax_choices(c)if options['ppn_ready']else dict(items=[],more=False)
             options['dp_sumber']=domain.dp_choices(c,record['id'],selected=values.get('dp_sumber',''))if action=='alokasi'else dict(items=[],more=False,page=1)
             if action=='balik'and values.get('asal'):
                 try:record['reversal_source']=domain.reversal_source(c,record['id'],UUID(values['asal']))
@@ -202,7 +202,7 @@ def save_finance(request:Request,ident:UUID,action:str,data=Depends(submitted_fo
     from starlette.datastructures import FormData
     if data.get('tindakan')not in(None,'simpan','pratinjau'):raise HTTPException(422,'Tindakan tidak tersedia.')
     cleaned=FormData([(k,v)for k,v in data.multi_items()if k!='tindakan'])
-    try:values=domain.envelope(cleaned,domain.FINANCE_FIELDS[action],item_fields=('id','harga','akun_aset')if action=='akui'else())
+    try:values=domain.finance_envelope(cleaned,action)
     except documents.Invalid as exc:raise HTTPException(422,str(exc))from None
     with web._principal(active,read_snapshot=True)as c:
         verify(c);record=read_record(c,ident)
@@ -423,7 +423,7 @@ def preview_finance(request:Request,ident:UUID,action:str,data=Depends(submitted
     active=active_session(request);authorize(request,active,data)
     if action not in domain.FINANCE_FIELDS:raise HTTPException(404,'Tindakan tidak tersedia.')
     try:
-        values=domain.envelope(data,domain.FINANCE_FIELDS[action],item_fields=('id','harga','akun_aset')if action=='akui'else())
+        values=domain.finance_envelope(data,action)
         payload=domain.finance_data(values,action)
         with web._principal(active,read_snapshot=True)as c:verify(c);snapshot,fp=domain.preview(c,ident,values,action,payload)
         return JSONResponse(dict(snapshot=snapshot,fingerprint=fp),headers={'Cache-Control':'no-store'})

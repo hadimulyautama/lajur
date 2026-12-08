@@ -4,6 +4,7 @@ from urllib.parse import urlencode
 from . import pembelian_aset65 as domain,pembelian_dokumen as documents,aset_ui_web as ui
 from .header_navigasi import icon
 from .isian_tanggal import field as date_field,STYLE as DATE_STYLE,SCRIPT as DATE_SCRIPT
+from . import pembelian_ppn_aset66_tampilan as tax_ui
 
 STYLE=ui.STYLE+'''<style>.purchase-workflow button[hidden]{display:none!important}.purchase-workflow{min-width:0}.purchase-tabs{display:flex;gap:6px;overflow-x:auto;border-bottom:1px solid var(--line);margin:0 0 22px;padding:0 0 8px}.purchase-tabs a{display:flex;gap:8px;align-items:center;white-space:nowrap;min-height:44px;padding:9px 14px;border-radius:8px;color:var(--ink);text-decoration:none}.purchase-tabs [aria-current=page]{background:var(--soft);font-weight:700;box-shadow:inset 0 -3px var(--link)}.purchase-workflow .purchase-actions{display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin:18px 0}.purchase-workflow .purchase-actions a{display:inline-flex;gap:7px;align-items:center}.purchase-summary{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:16px;margin:18px 0}.purchase-summary>div{padding:16px;border:1px solid var(--line);border-radius:10px;background:var(--surface)}.purchase-summary dt{color:var(--muted);font-size:13px}.purchase-summary dd{margin:8px 0 0;font-size:20px;font-weight:650;overflow-wrap:anywhere;font-variant-numeric:tabular-nums}.purchase-workflow .purchase-fields{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px}.purchase-workflow label{min-width:0}.purchase-workflow .purchase-line{border:1px solid var(--line);border-radius:10px;margin:16px 0;padding:16px}.purchase-workflow .purchase-line legend{padding:0 6px;font-weight:650}.purchase-workflow .impact{padding:16px;border:1px solid var(--line);border-radius:10px;background:var(--soft);margin:18px 0}.purchase-workflow .impact h2{margin-top:0}.purchase-workflow .muted{color:var(--muted)}.purchase-workflow .purchase-guard{padding:14px;border-left:3px solid var(--line);margin:16px 0}.purchase-workflow .record-id{overflow-wrap:anywhere}.purchase-workflow .secondary{background:var(--surface);color:var(--link);border:1px solid var(--line)}.purchase-workflow .danger{color:var(--alert)}@media(max-width:760px){.purchase-summary,.purchase-workflow .purchase-fields{grid-template-columns:minmax(0,1fr)}.purchase-tabs a{padding:9px 10px}.purchase-workflow .purchase-actions>*{flex:1;min-width:140px}.purchase-workflow input,.purchase-workflow select{font-size:16px}}</style>'''
 
@@ -38,7 +39,7 @@ def goods(record):
     return '<h3>Rincian barang pada dokumen komersial</h3><div class="table-wrap"><table data-record-list><thead><tr><th>Barang</th><th>Jumlah</th><th>Jumlah harga</th></tr></thead><tbody>'+''.join(rows)+'</tbody></table></div>'+ui.mobile.SCRIPT
 
 
-def detail(record,stage,*,writable):
+def detail(record,stage,*,writable,ppn_ready=False):
     root=path(record);kind=record['jenis'];balance=record['balance'];body=nav(stage,record['id'])
     body+='<section class="panel"><p><strong>'+h(record['nomor'])+'</strong> · '+h(documents.STATES[record['status']])+'</p><h2>'+h(record['snapshot']['pemasok']['nama'])+'</h2><p>'+h(ui.day(record['tanggal']))+'</p>'
     source=record['snapshot'].get('asal_penawaran')
@@ -94,7 +95,7 @@ def detail(record,stage,*,writable):
         body+='</section>'
     else:
         body+='<dl class="purchase-summary">'+''.join('<div><dt>'+h(label)+'</dt><dd>'+ui.money(int(balance[key]))+'</dd></div>'for key,label in(('gross','Nilai Tagihan'),('dp','DP belum dialokasikan'),('utang','Sisa Utang')))+'</dl><section class="panel"><h2>Tagihan &amp; Pembayaran</h2>'
-        body+='<p class="muted">Pokok rupiah tanpa komponen PPN, bunga atau biaya tambahan. Komponen tersebut belum didukung di jalur ini. Pencatatan Tagihan tidak mengaktifkan penyusutan.</p><div class="purchase-actions">'
+        body+=tax_ui.STYLE+'<p class="muted">'+('PPN dapat diatur per barang saat Catat Tagihan. Bunga dan biaya tambahan belum didukung.'if ppn_ready else'Pokok rupiah tanpa komponen PPN, bunga atau biaya tambahan. Komponen tersebut belum didukung di jalur ini.')+' Pencatatan Tagihan tidak mengaktifkan penyusutan.</p><div class="purchase-actions">'
         if writable and kind!='penawaran'and record['status']=='disetujui':
             body+=link(root+'/keuangan/dp','Catat DP',secondary=True)
             if not balance['akui_aktif']:
@@ -110,6 +111,7 @@ def detail(record,stage,*,writable):
             body+='<article class="asset-card"data-row-key="event:'+h(event)+'"><strong>'+h(label)+' · '+ui.money(int(amount))+'</strong><p>'+h(ui.day(day))+' · '+h(reference)+'</p>'
             if action=='akui':
                 body+='<details><summary>Rincian Tagihan yang dibukukan</summary><p>Nomor pemasok '+h(snapshot.get('data',{}).get('nomor_tagihan',''))+'</p>'
+                body+=tax_ui.details(snapshot)
                 for item in snapshot.get('data',{}).get('item',[]):
                     source=next((x for x in record['snapshot']['isian']['item']if x['id']==item['id']),None)
                     body+='<p>'+h(source['nama']if source else item['id'])+' · harga satuan Tagihan '+h(item['harga'])+' rupiah · akun '+h(item['akun_aset'])+'</p>'
@@ -155,11 +157,12 @@ def finance_form(record,action,values,options,*,error='',snapshot=None,uncertain
     if action=='balik'and record.get('reversal_source'):
         source=record['reversal_source']
         body+='<div class="asset-readonly"><strong>Koreksi pencatatan: '+h(source['label'])+'</strong><p>'+h(source['reference'])+' · '+h(ui.day(source['date']))+' · '+ui.money(int(source['amount']))+'</p><p>Jurnal sumber tetap tercatat; pembalik memakai tanggal asal. Ini bukan pencatatan refund uang yang benar-benar terjadi pada tanggal lain.</p></div>'
-    body+=DATE_STYLE+ui.form_open(root+'/keuangan/'+action,uncertain).replace('<form ', '<form data-purchase-finance data-action="'+h(action)+'" ',1)
+    body+=DATE_STYLE+tax_ui.STYLE+ui.form_open(root+'/keuangan/'+action,uncertain).replace('<form ', '<form data-purchase-finance data-action="'+h(action)+'" ',1)
     for key in domain.CONTROL:body+=hidden(key,values.get(key,''))
     body+='<fieldset'+(' disabled'if uncertain else'')+'><div class="purchase-fields">'
     names=dict(tanggal='Tanggal kejadian',tanggal_tagihan='Tanggal faktur pemasok',nomor_tagihan='Nomor faktur pemasok',jumlah='Jumlah (Rp)',bukti='Referensi / bukti')
     for key in domain.FINANCE_FIELDS[action]:
+        if key=='konfirmasi_ppn':continue
         value=values.get(key,'')
         if key in('tanggal','tanggal_tagihan'):body+=date_field(key,names[key],value,prefix='purchase-'+key,help_id='purchase-date-help')
         elif key=='penerimaan':body+=hidden(key,value)
@@ -175,11 +178,15 @@ def finance_form(record,action,values,options,*,error='',snapshot=None,uncertain
         body+='<h3>Harga Tagihan dan akun setiap barang</h3><p>Pilih akun aset yang berbeda dari akun uang muka dan utang. Setiap unit yang diakui akan memiliki identitas aset sendiri saat Simpan berhasil. Harga di bawah mengikuti faktur pemasok; rincian komersial asal tetap tersimpan.</p>'
         for n,row in enumerate(record['snapshot']['isian']['item']):
             given=values.get('items',[])[n]if n<len(values.get('items',[]))else dict(id=row['id'],harga=row['harga'],akun_aset='')
-            body+='<fieldset class="purchase-line"><legend>'+h(row['nama'])+' · '+h(row['jumlah']+' '+row['satuan'])+'</legend>'+hidden('item.'+str(n)+'.id',given['id'])+'<div class="purchase-fields">'+field('item.'+str(n)+'.harga','Harga satuan Tagihan (Rp)',given['harga'],attrs='inputmode="decimal"')+select('item.'+str(n)+'.akun_aset','Akun aset tetap',options['aset'],given['akun_aset'])+'</div></fieldset>'
+            body+='<fieldset class="purchase-line"><legend>'+h(row['nama'])+' · '+h(row['jumlah']+' '+row['satuan'])+'</legend>'+hidden('item.'+str(n)+'.id',given['id'])+'<div class="purchase-fields">'+field('item.'+str(n)+'.harga','Harga satuan Tagihan (Rp)',given['harga'],attrs='inputmode="decimal"')+select('item.'+str(n)+'.akun_aset','Akun aset tetap',options['aset'],given['akun_aset'])+'</div>'+tax_ui.item_fields(n,given,options.get('taxes',{}),ready=options.get('ppn_ready',False))+'</fieldset>'
+        if options.get('ppn_ready')or any(x.get('mode_pajak','tanpa_pajak')!='tanpa_pajak'for x in values.get('items',[])):
+            body+=tax_ui.confirmation(values.get('konfirmasi_ppn',''),required=any(x.get('mode_pajak','tanpa_pajak')!='tanpa_pajak'for x in values.get('items',[])))
+        body+='<p class="purchase-guard">Untuk Tagihan ber-PPN, tanggal faktur pemasok harus sama dengan tanggal pengakuan. Penerimaan boleh lebih awal; isi tanggal kejadian sebenarnya. Tagihan tanpa PPN tetap mengikuti aturan yang sudah ada.</p>'
     body+='</fieldset><section class="impact" aria-live="polite"><h2>Dampak sebelum Simpan</h2>'
     if snapshot:
         body+='<p>Jumlah '+ui.money(int(snapshot['jumlah']))+' · '+h(ui.day(snapshot['tanggal']))+'</p>'
-        if action=='bayar'or snapshot.get('akun_utang'):
+        if action=='akui'and tax_ui.has_snapshot(snapshot):body+=tax_ui.details(snapshot)
+        elif action=='bayar'or snapshot.get('akun_utang'):
             body+='<p>Sisa utang '+ui.money(int(snapshot['sisa_sebelum']))+' → '+ui.money(int(snapshot['sisa_sesudah']))+'</p>'
         elif action=='akui':body+='<p>Mendaftarkan '+str(len(snapshot['basis_unit']))+' unit aset. Nilai aset dan utang bertambah '+ui.money(int(snapshot['jumlah']))+'. Kas tidak berubah.</p>'
         elif snapshot.get('debit')and snapshot.get('kredit'):body+='<p>Debit '+h(snapshot['debit'])+' / Kredit '+h(snapshot['kredit'])+'</p>'
@@ -189,7 +196,8 @@ def finance_form(record,action,values,options,*,error='',snapshot=None,uncertain
     if not uncertain:body+='<noscript><button class="secondary"type="submit"name="tindakan"value="pratinjau">Periksa dampak tanpa menyimpan</button></noscript>'
     body+='<div class="purchase-actions"><button type="submit"name="tindakan"value="simpan">'+('Kirim ulang permintaan yang sama'if uncertain else'Simpan')+'</button>'+link(root+'?tab=tagihan','Batal',secondary=True)+'</div>'
     if uncertain:
-        for key in domain.FINANCE_FIELDS[action]:body+=hidden(key,values.get(key,''))
+        keys=tuple(dict.fromkeys((*domain.FINANCE_FIELDS[action],'konfirmasi_ppn')))if action=='akui'else domain.FINANCE_FIELDS[action]
+        for key in keys:body+=hidden(key,values.get(key,''))
         for n,row in enumerate(values.get('items',[])):
             for key,value in row.items():body+=hidden('item.'+str(n)+'.'+key,value)
     return body+'</form></section>'+DATE_SCRIPT+FINANCE_SCRIPT+(ui.LOOKUP_SCRIPT if not uncertain else'')
@@ -231,16 +239,18 @@ FINANCE_SCRIPT=r'''<script>(()=>{for(const form of document.querySelectorAll('[d
    target.replaceChildren(text('h2','Dampak sebelum Simpan'));if(!r.ok){fingerprint.value='';target.append(text('p',data.error||'Periksa isian untuk menampilkan dampak.'));return;}
    const s=data.snapshot;if(typeof data.fingerprint!=='string'||!/^[a-f0-9]{64}$/.test(data.fingerprint))throw Error('shape');fingerprint.value=data.fingerprint;
    target.append(text('p','Jumlah '+money(s.jumlah)));
-   if(s.sisa_sebelum!==undefined)target.append(text('p','Sisa utang '+money(s.sisa_sebelum)+' → '+money(s.sisa_sesudah)));
+   if(form.dataset.action==='akui'&&appendAssetTaxSummary(s)){}
+   else if(s.sisa_sebelum!==undefined)target.append(text('p','Sisa utang '+money(s.sisa_sebelum)+' → '+money(s.sisa_sesudah)));
    else if(form.dataset.action==='akui')target.append(text('p','Mendaftarkan '+s.basis_unit.length+' unit aset. Nilai aset dan utang bertambah '+money(s.jumlah)+'. Kas tidak berubah.'));
    else if(s.debit&&s.kredit)target.append(text('p','Debit '+s.debit+' / Kredit '+s.kredit));
    else target.append(text('p','Membalik kejadian sumber; jurnal asal tetap tercatat.'));
   }catch(e){if(token===version&&!controller.signal.aborted){fingerprint.value='';target.replaceChildren(text('h2','Dampak sebelum Simpan'),text('p','Dampak belum dapat dimuat. Isian tetap; Simpan tetap melakukan validasi lengkap.'));}}
  }
- function schedule(){fingerprint.value='';controller?.abort();clearTimeout(timer);const token=++version;timer=setTimeout(()=>calculate(token),300);}
+ function schedule(event){if(event?.target?.matches('[data-asset-tax-mode]'))syncAssetTax(true);fingerprint.value='';controller?.abort();clearTimeout(timer);const token=++version;target.replaceChildren(text('h2','Dampak sebelum Simpan'),text('p','Menghitung dampak isian terbaru…'));timer=setTimeout(()=>calculate(token),300);}
  form.addEventListener('input',schedule);form.addEventListener('change',schedule);form.addEventListener('submit',()=>{controller?.abort();clearTimeout(timer);version++;});
- addEventListener('pagehide',()=>{controller?.abort();clearTimeout(timer);version++;});schedule();
-}})();</script>'''
+ addEventListener('pagehide',()=>{controller?.abort();clearTimeout(timer);version++;});syncAssetTax();schedule();
+__ASSET_TAX_HELPERS__
+}})();</script>'''.replace('__ASSET_TAX_HELPERS__',tax_ui.JS)
 
 
 TAB_SCRIPT=r'''<script>(()=>{for(const n of document.querySelectorAll('.purchase-tabs')){
