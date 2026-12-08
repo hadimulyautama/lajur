@@ -52,7 +52,10 @@ def render_editor(request,active,ident,values,record=None,*,error='',field='',sn
                 error=error or str(exc);field=field or getattr(exc,'field','')
     body=view.editor(ident,values,options,record,error=error,field=field,snapshot=snapshot,uncertain=uncertain)
     if notice:body=body.replace('</h2>','</h2><p role="note">'+view.h(notice)+'</p>',1)
-    return response(body,active,code)
+    from .header_navigasi import page_context
+    # Repeated native lookup POSTs must not invent a detail for an unsaved UUID.
+    context=domain.DETAIL+str(ident)+'/ubah'if record else domain.BASE+'/baru'
+    with page_context(context):return response(body,active,code)
 
 
 def render_conversion(request,active,ident,values,*,source=None,error='',field='',uncertain=False,code=200):

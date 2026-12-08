@@ -1,10 +1,20 @@
 """Shared presentation context and safe GET ancestors; no business mutations."""
 from contextvars import ContextVar
+from contextlib import contextmanager
 from html import escape
 from urllib.parse import urlsplit
 import re
 
 _request = ContextVar('lajur_header_request', default=('', 'GET', ''))
+
+@contextmanager
+def page_context(path):
+    """Use the server-known GET editor while rendering a nonredirecting form POST."""
+    token = _request.set((path, 'GET', ''))
+    try:
+        yield
+    finally:
+        _request.reset(token)
 
 class HeaderRequestContext:
     def __init__(self, app):

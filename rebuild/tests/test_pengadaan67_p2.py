@@ -64,6 +64,25 @@ class ReadonlyController(unittest.TestCase):
   sent=self.submitted(action='cari');before=d.parse(sent);response=route.save(self.request,self.ident,sent)
   self.assertEqual(response.status_code,422);self.store.assert_not_called();self.known.assert_not_called()
   parsed=d.parse(Fields(response.body.decode()).submit());self.assertEqual(parsed['raw'],before['raw']);self.assertEqual(parsed['lookup'],self.values['lookup'])
+ def test_repeated_native_lookup_uses_known_get_editor_and_resets_header_context(self):
+  from app import header_navigasi as header
+  self.request.query_params=QueryParams('pilihan=produk.0&halaman=berikutnya')
+  captured=[];self.get.return_value=None
+  def render(body,active,code=200):
+   from fastapi.responses import HTMLResponse
+   captured.append(header.logical_path());return HTMLResponse(body,status_code=code)
+  original=('/pembelian/dokumen/'+str(self.ident)+'/simpan','POST','/pembelian/dokumen/'+str(self.ident))
+  token=header._request.set(original)
+  try:
+   with patch.object(route,'response',side_effect=render):
+    route.save(self.request,self.ident,self.submitted(action='cari'))
+    self.assertEqual(captured[-1],'/pembelian/baru')
+    self.get.return_value=self.r
+    route.save(self.request,self.ident,self.submitted(action='cari'))
+    self.assertEqual(captured[-1],'/pembelian/dokumen/'+str(self.ident)+'/ubah')
+   self.assertEqual(header._request.get(),original)
+  finally:header._request.reset(token)
+  self.store.assert_not_called();self.known.assert_not_called()
  def test_source_conversion_cannot_gain_lookup_controls(self):
   value=copy.deepcopy(self.values);value['sumber']=str(uuid4())
   with self.assertRaises(d.Invalid):d.parse(Fields(ui.editor(self.ident,value,self.options)).submit(action='cari'))
