@@ -83,6 +83,16 @@ class ReadonlyController(unittest.TestCase):
    self.assertEqual(header._request.get(),original)
   finally:header._request.reset(token)
   self.store.assert_not_called();self.known.assert_not_called()
+ def test_lookup_transport_failure_preserves_input_without_uncertain_save_recovery(self):
+  import psycopg
+  self.request.query_params=QueryParams('pilihan=produk.0&halaman=cari')
+  self.values['lookup']={'produk.0':{'q':'Gabah','page':'2'}}
+  self.options_api.side_effect=psycopg.OperationalError('catalogue unavailable')
+  sent=self.submitted(action='cari');response=route.save(self.request,self.ident,sent);body=response.body.decode()
+  self.assertEqual(response.status_code,503);self.assertIn('dokumen belum disimpan',body)
+  self.assertNotIn('Hasil simpan belum pasti',body);self.assertNotIn('data-uncertain="1"',body)
+  parsed=d.parse(Fields(body).submit());self.assertEqual(parsed['raw'],d.parse(sent)['raw']);self.assertEqual(parsed['permintaan'],self.values['permintaan'])
+  self.options_api.assert_called_once();self.store.assert_not_called();self.known.assert_not_called()
  def test_source_conversion_cannot_gain_lookup_controls(self):
   value=copy.deepcopy(self.values);value['sumber']=str(uuid4())
   with self.assertRaises(d.Invalid):d.parse(Fields(ui.editor(self.ident,value,self.options)).submit(action='cari'))

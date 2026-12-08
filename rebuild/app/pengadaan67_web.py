@@ -208,6 +208,9 @@ def save(request:Request,ident:UUID,data=Depends(submitted_form)):
     except(domain.Invalid,ValueError)as exc:
         return _render_form(request,active,ident,values,record,source=source,error=str(exc),field=getattr(exc,'field',''),code=422)
     except psycopg.Error as exc:
+        if values['aksi']=='cari':
+            empty={key:dict(items=[],more=False,page=1)for key in('pemasok','produk','pajak')}
+            return render_editor(request,active,ident,values,record,error='Pilihan belum tersedia. Isian tetap dan dokumen belum disimpan; tekan Cari untuk mencoba lagi.',code=503,options=empty)
         uncertain=isinstance(exc,(psycopg.OperationalError,psycopg.InterfaceError))
         return _render_form(request,active,ident,values,record,source=source,error='Hasil simpan belum pasti; periksa atau kirim ulang permintaan yang sama.'if uncertain else'Dokumen ditahan. Periksa versi sumber, produk, tanggal, satuan dan estimasi pajak. Isian tetap; tidak ada perubahan sebagian.',uncertain=uncertain,code=503 if uncertain else 409)
     return redirect(ident)
