@@ -1,5 +1,5 @@
 """Bounded form envelope for new supplier goods; no persistence side effects."""
-import re
+import re,json
 from datetime import date
 from uuid import uuid4
 from . import pembelian_dokumen as domain
@@ -56,3 +56,13 @@ def edit_rows(values,*,record):
     else:raise domain.Invalid('aksi','Tidak ada perubahan baris.')
     result['aksi']='simpan'
     return result
+
+
+def check_storage_size(raw):
+    """Mirror the existing SQL JSONB text bound before calling its writer.
+
+    Whitespace matches JSONB text output; key order cannot change byte length.
+    This is separate from the percent-encoded HTTP body limit.
+    """
+    if len(json.dumps(raw,ensure_ascii=False,separators=(', ',': ')).encode('utf-8'))>262144:
+        raise domain.Invalid('dokumen','Rincian dokumen terlalu panjang. Ringkas spesifikasi atau deskripsi; seluruh isian tetap tersedia.')

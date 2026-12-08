@@ -2,6 +2,9 @@
 from .list_paging import size as list_size,offset as list_offset,sql as list_sql,controls as list_controls
 from . import biaya_terutang as legacy,dokumen_biaya_laporan as multibar
 PAGE_SIZE=50
+SOURCE_LABELS={'biaya_lama':'Biaya terutang lama','biaya':'Biaya multibaris',
+               'pembelian':'Pembelian Barang','aset':'Pembelian Aset',
+               'aset_lama':'Pembelian Aset terdahulu'}
 
 
 
