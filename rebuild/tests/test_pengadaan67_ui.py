@@ -1,5 +1,8 @@
 """Pure rendering/ASGI-form contracts; no database, browser or posting."""
-import unittest
+import unittest,sys
+from pathlib import Path
+ROOT=Path(__file__).resolve().parents[1]
+sys.path[:0]=[str(ROOT),str(ROOT/'tests')]
 from copy import deepcopy
 from datetime import date
 from html.parser import HTMLParser

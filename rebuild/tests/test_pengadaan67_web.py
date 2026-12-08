@@ -1,5 +1,8 @@
 """Controller contracts with scoped API doubles; no SQL, browser or services."""
-import unittest
+import unittest,sys
+from pathlib import Path
+ROOT=Path(__file__).resolve().parents[1]
+sys.path[:0]=[str(ROOT),str(ROOT/'tests')]
 from contextlib import contextmanager,ExitStack
 from copy import deepcopy
 from unittest.mock import Mock,patch
@@ -9,7 +12,7 @@ from fastapi import HTTPException
 from fastapi.responses import HTMLResponse,JSONResponse
 from starlette.datastructures import FormData
 from app import pengadaan67_web as route,pengadaan67 as domain
-from tests.test_pengadaan67_ui import Fields,fixture,record,snapshot
+from test_pengadaan67_ui import Fields,fixture,record,snapshot
 
 
 class ProcurementRoutes(unittest.TestCase):
