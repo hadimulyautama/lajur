@@ -1,0 +1,137 @@
+{
+  "state": "PASS_PUBLIC_TLS_PROTOTYPE_NOT_FORMAL65",
+  "checks": [
+    "two-new-units-no-register-gl-stock-schedule",
+    "identical-retry-one-version",
+    "same-key-different-payload-denied",
+    "order-before-quote-date-denied",
+    "order-after-expiry-denied",
+    "order-carries-exact-lines-no-register-or-posting",
+    "order-replay-one-root-one-version",
+    "second-order-from-same-quote-denied",
+    "delete-linked-quote-denied",
+    "other-company-cannot-append-to-quote",
+    "separate-purchases-repeat-model-without-reusing-asset",
+    "reject-and-cancel-zero-register-gl-depreciation",
+    "half-cent-rounds-up-on-server"
+  ],
+  "intents": [
+    {
+      "label": "create-two-units-no-register",
+      "state": "COMMIT_OBSERVED",
+      "doc": "b95d3ea2-4caf-4551-a5e9-a7a3004f178e",
+      "event": "eeb27359-b1ba-4a84-ad5d-1ffe345ba6bb",
+      "key": "23962c31-9c76-433a-ad11-8cf3eb9cf904"
+    },
+    {
+      "label": "replay-same-create",
+      "state": "COMMIT_OBSERVED",
+      "doc": "b95d3ea2-4caf-4551-a5e9-a7a3004f178e",
+      "event": "eeb27359-b1ba-4a84-ad5d-1ffe345ba6bb",
+      "key": "23962c31-9c76-433a-ad11-8cf3eb9cf904"
+    },
+    {
+      "label": "approve-quote",
+      "state": "COMMIT_OBSERVED",
+      "doc": "b95d3ea2-4caf-4551-a5e9-a7a3004f178e",
+      "event": "4a46ddad-4988-46f3-99ba-ac0c18accb81",
+      "key": "eae41fe6-e653-4e66-94a9-dbd433e1fc2d"
+    },
+    {
+      "label": "create-order-from-approved-version",
+      "state": "COMMIT_OBSERVED",
+      "doc": "4bfdd1e7-8a35-447e-a63f-997e573fde70",
+      "event": "0e74c26d-3e32-4b3d-b6c5-47f57678d93e",
+      "key": "05f465d8-321a-4707-9035-d2389f209026"
+    },
+    {
+      "label": "replay-order-identical",
+      "state": "COMMIT_OBSERVED",
+      "doc": "4bfdd1e7-8a35-447e-a63f-997e573fde70",
+      "event": "0e74c26d-3e32-4b3d-b6c5-47f57678d93e",
+      "key": "05f465d8-321a-4707-9035-d2389f209026"
+    },
+    {
+      "label": "second-offer-same-model",
+      "state": "COMMIT_OBSERVED",
+      "doc": "a62c6071-4888-48b8-961d-39c980b8dd53",
+      "event": "9776a538-48df-489c-ae35-a4be30f306b6",
+      "key": "35302bf0-c423-4601-9e05-878ab3aa813d"
+    },
+    {
+      "label": "reject-second-offer",
+      "state": "COMMIT_OBSERVED",
+      "doc": "a62c6071-4888-48b8-961d-39c980b8dd53",
+      "event": "7c901326-566c-4d8a-b9f4-15e2cb4f7f70",
+      "key": "ee07d003-cebb-4abd-ae42-85c559083b3a"
+    },
+    {
+      "label": "create-cancel-offer",
+      "state": "COMMIT_OBSERVED",
+      "doc": "c638d0f4-583a-4507-814c-170b588f9f82",
+      "event": "0b4c6c44-eaa5-4bc1-a4ff-39294635ea7e",
+      "key": "84f319a8-cc3d-4816-abc9-25f4381c36d4"
+    },
+    {
+      "label": "cancel-offer",
+      "state": "COMMIT_OBSERVED",
+      "doc": "c638d0f4-583a-4507-814c-170b588f9f82",
+      "event": "a5423cdd-a9ca-4bbd-99f6-1eb485332d5b",
+      "key": "18079651-a1be-48fc-9fae-3363ccd644c9"
+    },
+    {
+      "label": "decimal-rounding",
+      "state": "COMMIT_OBSERVED",
+      "doc": "2da977f4-8f9d-42e1-aa5b-a678a2a49b49",
+      "event": "6e6a57d2-6651-40ba-8819-b58d062e9bef",
+      "key": "c122cd6e-a72a-4f6e-8394-d3e37fa9caa4"
+    }
+  ],
+  "protected_before": {
+    "aset_register": [
+      10,
+      "85fc442a02d4dc5a85385a4408b147e1d1a86b53c5e491018c18571cfcaf90b3"
+    ],
+    "audit_aset_register": [
+      21,
+      "2d97d539368c9467f177f61c7d656b32febe716f6cc9dfef86580512e3cbf7c2"
+    ],
+    "jurnal": [
+      30,
+      "1e881a571b1e198a4c2d14c152a9ee50ef401e2efa70b18a551e091b34f5cbf1"
+    ],
+    "baris_jurnal": [
+      66,
+      "b464513b009e5ec5bd36dc85bc79242c073d98f460ae17233980dd928dce13c9"
+    ],
+    "audit_posting": [
+      30,
+      "96d9f64c1e8356938d05ad76c58ea7f00c2c4dfbf1ab925efe78317dfd4df110"
+    ],
+    "perolehan_nonstok_kandidat": [
+      7,
+      "82be1b507e1daadf5a96711fc05f3223ef97af740f477f7e1a72197db671a736"
+    ],
+    "event_nonstok_kandidat": [
+      31,
+      "e66c760705ce481271b9afb438bbdf72d762e7d8426d0da51eba85877c5cf2e2"
+    ],
+    "bukti_penerimaan_aset_kandidat": [
+      6,
+      "e8d49f9c88c4654f2990d74f541f8aaed73506ec7c159a044d9ffb9acb9dc326"
+    ],
+    "entry_susut_kandidat": [
+      0,
+      "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    ],
+    "jadwal_susut63": [
+      3,
+      "3ca4383ed4b4a881df008d79a192015d92da83ef680b0e180689a5993f57532d"
+    ]
+  },
+  "quote": "b95d3ea2-4caf-4551-a5e9-a7a3004f178e",
+  "protected_unchanged": true,
+  "checks_count": 13,
+  "business_calls": 10,
+  "full_ci": false
+}
