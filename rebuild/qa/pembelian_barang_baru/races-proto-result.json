@@ -1,0 +1,65 @@
+{
+  "state": "PASS_PUBLIC_TLS_RACES_PROTOTYPE_NOT_FORMAL65",
+  "intents": [
+    {
+      "label": "create-race-quote",
+      "doc": "c76ea68d-e2c6-4acc-98e8-1c434aa9ce9f",
+      "key": "fe2c017d-e94e-4abd-9472-79174e5ec408"
+    },
+    {
+      "label": "approve-race-quote",
+      "doc": "c76ea68d-e2c6-4acc-98e8-1c434aa9ce9f",
+      "key": "3f09f47f-e2ab-4111-8729-4142a8c7defb"
+    },
+    {
+      "label": "two-orders-same-source",
+      "docs": [
+        "53e55f57-a2ab-477a-b609-a9beb6cf18ce",
+        "01fe189f-3559-414f-970c-edbcacc012ff"
+      ],
+      "keys": [
+        "03d74951-c652-4ee4-a557-8f533991e74a",
+        "813e31ec-6878-431a-b648-0a110a297f0f"
+      ]
+    },
+    {
+      "label": "two-identical-requests",
+      "doc": "3c6810f7-c944-4067-a612-785bebb84f6e",
+      "key": "aa10a31a-fb0f-47aa-8e07-0a29efdd133c"
+    }
+  ],
+  "checks": [
+    {
+      "label": "two-concurrent-orders-one-winner",
+      "results": [
+        {
+          "result": "53e55f57-a2ab-477a-b609-a9beb6cf18ce",
+          "state": "COMMIT_OBSERVED"
+        },
+        {
+          "state": "REJECTED_ROLLED_BACK",
+          "sqlstate": "P0003",
+          "message": "Sumber belum disetujui, sudah berubah atau sudah dipesan"
+        }
+      ]
+    },
+    {
+      "label": "same-request-concurrent-one-version",
+      "results": [
+        {
+          "result": "3c6810f7-c944-4067-a612-785bebb84f6e",
+          "state": "COMMIT_OBSERVED"
+        },
+        {
+          "result": "3c6810f7-c944-4067-a612-785bebb84f6e",
+          "state": "COMMIT_OBSERVED"
+        }
+      ]
+    },
+    {
+      "label": "private-helper-and-table-write-denied"
+    }
+  ],
+  "protected_unchanged": true,
+  "checks_count": 3
+}

@@ -1191,3 +1191,17 @@ Hotfix source runtime `cf854b38ce3a9d38963cdae3b3aceb731f0f6f47` sudah lulus sel
 NativeSQL64 final`64e298c5...`: rollback172tabel/4sequence,12kasus publicTLS/race, after-first1jurnal, actualHTTP normal-login/CSRF/409/Batal/tenantB, dan actualSystemtick64 antrean kosong lulus. Operator612f80fc... PASS/COMPLETED/UNFROZEN dengan dua restore172tabel×4sequence. Aktor/jurnal/fakta lama tetap. Kegagalan observer/harness lama direkonsiliasi dan disimpan; tidak diberi label hijau retroaktif. [Kontrak dan batas](qa/aset_tetap/formal64/CONTRACT.md).
 
 Gerbang promosi yang belum selesai pada catatan ini: push/PR dan exact remote targeted; reader64/flags0 pada63 dan drain, cadangan/pemulihan baru serta migrasi64 melalui operator resmi, aktivasi dan HTTPS/heartbeat/readbackexact. Rollback setelah64 hanya reader64 denganflags0. Tidak ada perubahan Beta dari QA hotfix; WebKit/visual delta dan hosted transaksi tetap belum diuji. Tidak ada perintah fullCI untuk hotfix ini.
+
+
+## Pembelian Aset terpadu65 — 8 Desember2026, prapush
+Aplikasi/operator identik15f746a; head tes026a0bde2469e979a6eeef1283ce471e5f93ae9e. FullCI NOT RUN, belum ada perintah per-run; legacy428957709 tetapdisabled_manually pada readback dan full.yml manual-only. Tidak skip atau bypass checks.
+
+Selector lokal51berkas selesai:10 PASS unchanged digunakan ulang dan41 PASS kelanjutan; perubahan tes hanya bootstrap dan fixture65absen. ActualHTTP quote→PO→receipt→hapus/edit/recat dan sharedsettlement100/80/50/pembalik80juta lulus. HarnessSTOP NameError pada ringkasan setelah transaksi sukses ditutup QA SELECTindependen, tidak replay. Duaunit100jt,6jurnalseimbang; app.utang_pemasok.report terpadu GL=pembantu/selisih0,legacy200jt sekali. Ledgerrequestprivat tetap privat; status UI memakai receiptpublik.
+
+Chromium1366 actualdirect→2receiptunits→2register/2GL→DuplikatBatal PASS; Chromium3904tabs/unitlink/Cancel/keyboard PASS. DeltaUI15f390 PASS: tabaktif terlihat tanpa scrollhalaman,sumber bernomor,nilaibuku perunit25juta dan0jurnalpenyusutan,bannerduplikat. WebKit2336 SIGSEGV sebelumpage: BELUM TERUJI,bukanPASS Safari. ActualSystemworker65 dua perusahaan antreankosong,2healthsiap/0financialpost/semuakoneksi tutup PASS; bukan uji dispatch rencana baru.
+
+Nativeoperator e0ccb1b5e09e4b73929f5500e833b287 PASS/COMPLETED/UNFROZEN,sourcebackup+restore172tabel→migrasi65→targetrestore185tabel,keduanya4rawsequence. Fakta/jurnal/Sistem lama utuh. Dua restoreduplicateQA64 dibersihkan setelah reviewSRE/hash/OID/0sessions/karantina; backup/proof tetap dan snapshot database sumber identik. Dump tetap internal,bukanPITR/lost-volumeproof.
+
+Gerbang promosi:exactremote targeted,reader65flags0 pada64,DBreader,drain,backup/migrasi/restoreBeta,aktivasi14flags/4workers/queues/HTTPS/SHA. Sesudah65 rollbackkode minimumreader65flags0; janganreader64 atau restoreditimpadataaktif. Belum push/deploy pada checkpointini; RailwayaccountingSTAGEDkosong,#73SUCCESS. APIprotection/rules privateplan403 tidak diubah atau dianggapbuktiadministrasi.
+
+Batas:konversi/penerimaanpenuh≤200unit,pokokrupiah. PPN/biaya/bunga aset,sebagian dan koreksiTagihan bersejarahbayar/rencanasusut belumdibuka. Tidak hostedfinancialPOST,transaksinyata,Kledo/Flow atau fullCI.

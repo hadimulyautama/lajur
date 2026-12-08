@@ -9,7 +9,7 @@ def source(n):
  raw=paths[0].read_bytes();assert hashlib.sha256(raw).hexdigest()==PINS[n]
  return raw.decode()
 def definition(src,name):
- rows=list(re.finditer(r"CREATE (?:OR REPLACE )?FUNCTION lajur\."+re.escape(name)+r"\(.*?\$\$;",src,re.S));assert len(rows)==1,name
+ rows=list(re.finditer(r"(?m)^CREATE (?:OR REPLACE )?FUNCTION lajur\."+re.escape(name)+r"\(.*?\$\$;",src,re.S));assert len(rows)==1,name
  return re.sub(r"^CREATE (?:OR REPLACE )?FUNCTION","CREATE OR REPLACE FUNCTION",rows[0][0])
 def once(src,old,new):
  assert src.count(old)==1,old

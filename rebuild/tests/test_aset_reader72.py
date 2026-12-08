@@ -4,11 +4,12 @@ from pathlib import Path
 from types import SimpleNamespace
 from unittest.mock import patch,AsyncMock
 sys.path.insert(0,str(Path(__file__).resolve().parents[1]))
-from app import aset_gate62 as asset,aset_startup62 as cash,aset_startup63 as system,aset_startup64 as dependency
+from app import aset_gate62 as asset,aset_startup62 as cash,aset_startup63 as system,aset_startup64 as dependency,aset_startup65 as purchasing
 from app import rekonsiliasi_bank_gate as bank
 class ReaderBoundary(unittest.TestCase):
  def setUp(self):
-  absent=patch.object(dependency,'installed',return_value=False);absent.start();self.addCleanup(absent.stop)
+  for module in(dependency,purchasing):
+   absent=patch.object(module,'installed',return_value=False);absent.start();self.addCleanup(absent.stop)
  def test_system_footprint_selects_system_even_with_all_flags_off(self):
   c=object()
   with patch.dict(os.environ,{'LAJUR_ASET_TETAP_ENABLED':'0','LAJUR_ASET_TETAP_WRITE_ENABLED':'0'},clear=True),patch.object(system,'installed',return_value=True),patch.object(system,'ready',return_value=False)as current,patch.object(cash,'ready')as old:
@@ -27,7 +28,7 @@ class ReaderBoundary(unittest.TestCase):
   for q in(asset.FOOTPRINT,system.FOOTPRINT,system.CATALOG,system.REGISTRY):self.assertNotIn('lajur.migrasi_modul',q)
 class AsyncBoundary(unittest.IsolatedAsyncioTestCase):
  async def test_async_system_successor_never_falls_back(self):
-  c=SimpleNamespace(execute=AsyncMock(side_effect=[SimpleNamespace(fetchone=AsyncMock(return_value=(False,))),SimpleNamespace(fetchone=AsyncMock(return_value=(True,)))]))
+  c=SimpleNamespace(execute=AsyncMock(side_effect=[SimpleNamespace(fetchone=AsyncMock(return_value=(False,))),SimpleNamespace(fetchone=AsyncMock(return_value=(False,))),SimpleNamespace(fetchone=AsyncMock(return_value=(True,)))]))
   with patch.object(system,'async_ready',new=AsyncMock(return_value=False))as new,patch.object(cash,'async_ready',new=AsyncMock())as old:
    self.assertFalse(await asset.async_ready(c));new.assert_awaited_once_with(c);old.assert_not_awaited()
 
@@ -36,10 +37,10 @@ class HealthBoundary(unittest.TestCase):
   with patch.object(asset,'installed',return_value=False),patch.object(asset,'contract')as chosen:
    self.assertEqual(asset.health_readiness(object()),(False,False,False));chosen.assert_not_called()
  def test_exact_successor_is_read_once_and_drift_never_falls_back(self):
-  for selected in (cash,system,dependency):
+  for selected in (cash,system,dependency,purchasing):
    for valid in (True,False):
     with self.subTest(selected=selected.VERSION,valid=valid),patch.object(asset,'installed',return_value=True),patch.object(asset,'contract',return_value=selected),patch.object(selected,'ready',return_value=valid)as read:
-     c=object();self.assertEqual(asset.health_readiness(c),(True,valid,valid and selected in(system,dependency)));read.assert_called_once_with(c)
+     c=object();self.assertEqual(asset.health_readiness(c),(True,valid,valid and selected in(system,dependency,purchasing)));read.assert_called_once_with(c)
  def test_readiness_is_rechecked_on_the_next_request(self):
   with patch.object(asset,'installed',return_value=True),patch.object(asset,'contract',return_value=system),patch.object(system,'ready',side_effect=(True,False))as read:
    c=object();self.assertEqual(asset.health_readiness(c),(True,True,True));self.assertEqual(asset.health_readiness(c),(True,False,False));self.assertEqual(read.call_count,2)

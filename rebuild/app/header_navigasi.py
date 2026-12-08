@@ -99,6 +99,16 @@ def route(path, title='Halaman'):
     """Return (root, crumbs). Identifiers stay in URLs, never become labels."""
     aliases = {'/persediaan': '/persediaan/gudang', '/pembelian': '/pembelian/tagihan', '/kas-bank/biaya': '/biaya'}
     path = aliases.get(path, path)
+    purchase=re.fullmatch(r'/pembelian-aset/dokumen/('+_UUID+r')(?:/(.*))?',path)
+    if purchase:
+        detail='/pembelian-aset/dokumen/'+purchase[1];tail=purchase[2]or''
+        crumbs=[('/pembelian-aset','Pembelian Aset')]
+        if not tail:return '/pembelian-aset',[*crumbs,('','Detail Pembelian')]
+        action=tail.rsplit('/',1)[-1]
+        current={'ubah':'Ubah Dokumen','duplikat':'Duplikat Dokumen','pesan':'Buat Pemesanan','penerimaan':'Penerimaan',
+         'dp':'Catat DP','akui':'Catat Tagihan','alokasi':'Alokasikan DP','bayar':'Catat Pembayaran','balik':'Balik Kejadian',
+         'hapus':'Hapus Dokumen','setujui':'Setujui Penawaran','tolak':'Tolak Penawaran','batal':'Batalkan Dokumen'}.get(action,'Periksa Tindakan')
+        return '/pembelian-aset',[*crumbs,(detail,'Detail Pembelian'),('',current)]
     asset=re.fullmatch(r'/aset-tetap/('+_UUID+r')/(akun|penyusutan-buku|posting-buku|koreksi-buku)(?:/(.*))?',path)
     if asset:
         detail='/aset-tetap/'+asset[1];section=detail+'/'+asset[2]

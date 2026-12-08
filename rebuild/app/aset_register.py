@@ -37,7 +37,7 @@ def parse(form,action):
             data[key]=data[key].strip()
             if not minimum<=len(data[key])<=limit or any(ord(c)<32 or 127<=ord(c)<=159 for c in data[key]):
                 raise Invalid('Periksa '+key+' aset.')
-        if data['mode'] not in ('dengan','tanpa'):raise Invalid('Pilih Dengan atau Tanpa Penyusutan.')
+        if data['mode'] not in ('dengan','tanpa','belum_ditentukan'):raise Invalid('Pilih status penyusutan yang sah.')
     else:
         try:data['tanggal']=parse_date(data['tanggal']).isoformat()
         except ValueError:raise Invalid('Isi tanggal nyata secara eksplisit.') from None
@@ -89,7 +89,7 @@ def history(conn,ident):
 
 def status(item):
     return ('Belum tiba' if not item['tanggal_tiba'] else 'Belum siap digunakan' if not item['tanggal_siap'] else 'Siap digunakan',
-            'Tanpa Penyusutan' if item['mode']=='tanpa' else 'Belum Dimulai')
+            'Penyusutan belum ditentukan'if item['mode']=='belum_ditentukan'else'Tanpa Penyusutan' if item['mode']=='tanpa' else 'Belum Dimulai')
 
 
 def _journal_matches(alias,debit,credit,machine,leg,source):

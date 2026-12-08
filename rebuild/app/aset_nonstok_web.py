@@ -44,6 +44,7 @@ def load(c,ident):
 @router.get(domain.BASE)
 def listing(request:Request,q:str=''):
     active=session(request);number=ui.list_page();size=ui.list_size()
+    base=domain.BASE+'/riwayat'if request.url.path==domain.BASE+'/riwayat'else domain.BASE
     if len(q)>160:raise HTTPException(422,'Pencarian terlalu panjang.')
     headers=('Aset / dokumen','Pemasok','Tanggal','Jalur pembelian','Pokok diakui','Status')
     def load():
@@ -51,11 +52,12 @@ def listing(request:Request,q:str=''):
         with web._principal(active,read_snapshot=True)as c:
             if not gate.operational_ready(c):raise ValueError('Pembelian aset belum siap.')
             ui.bind_verified(c)
-            from . import aset_adapter62 as release62
+            from . import aset_adapter62 as release62,aset_startup65 as successor
+            exclude=" AND NOT EXISTS(SELECT FROM lajur.identitas_unit_pembelian65 unit WHERE(unit.perusahaan_id,unit.perolehan_id)=(h.perusahaan_id,h.id))"if successor.installed(c)else''
             rows=c.execute(release62.sql(c,"""WITH chosen AS(SELECT h.id,a.nama asset,k.nama supplier,h.jenis,h.referensi,h.nomor_tagihan,coalesce(h.tanggal_tagihan,h.tanggal_pesanan)hari
             FROM lajur.perolehan_nonstok_kandidat h JOIN lajur.aset_register a ON(a.perusahaan_id,a.id)=(h.perusahaan_id,h.aset_id)
             JOIN lajur.kontak k ON(k.perusahaan_id,k.id)=(h.perusahaan_id,h.pemasok_id)
-            WHERE strpos(lower(a.nama||' '||k.nama||' '||h.referensi||' '||coalesce(h.nomor_tagihan,'')),lower(%s))>0
+            WHERE strpos(lower(a.nama||' '||k.nama||' '||h.referensi||' '||coalesce(h.nomor_tagihan,'')),lower(%s))>0"""+exclude+"""
             ORDER BY coalesce(h.tanggal_tagihan,h.tanggal_pesanan)DESC NULLS LAST,h.id LIMIT %s OFFSET %s)
             SELECT chosen.*,lajur.saldo_nonstok_kandidat(id)FROM chosen ORDER BY hari DESC NULLS LAST,id"""),(q,size+1,ui.offset(number))).fetchall()
         more=len(rows)>size;rendered=[];previous_month=None
@@ -67,10 +69,10 @@ def listing(request:Request,q:str=''):
             marker='Pesanan pemasok'if kind=='pesanan'else'Pembelian langsung'
             cells=['<a href="'+target+'">'+escape(asset)+'</a><br>'+escape(invoice or reference),escape(supplier),escape(ui.day(hari)),escape(marker),escape(amount or'Belum ada pengakuan'),escape(state)]
             rendered.append(ui.mobile.row(cells,day=hari,url=target,number=invoice or reference,party=supplier+' · '+asset,amount=amount,status=state,marker=marker,balance='Sisa utang '+money(balance['utang'])if balance['akui_aktif']else'',row_key=str(ident)))
-        return ui.listing(domain.BASE,headers,rendered,number=number,more=more,count=len(rows))
+        return ui.listing(base,headers,rendered,number=number,more=more,count=len(rows))
     filters='<form method="get"><label>Cari aset, pemasok atau referensi<input name="q" maxlength="160" value="'+escape(q,quote=True)+'"></label><input type="hidden" name="per_page" value="'+str(size)+'"><button>Terapkan</button></form>'
     fixed=STYLE+'<p><a class="action" href="'+domain.BASE+'/baru">Tambah pembelian aset</a></p><section class="panel">'+filters+'</section>'
-    return web._stream_page('Pembelian Aset Tetap',active,request,load,ui.listing(domain.BASE,headers,[],number=number,more=False,count=0,loading=True),fixed=fixed)
+    return web._stream_page('Pembelian Aset Tetap',active,request,load,ui.listing(base,headers,[],number=number,more=False,count=0,loading=True),fixed=fixed)
 
 def new_form(request,active,ident,*,v=None,error='',code=200,uncertain=False):
     v=dict(v or{});v.setdefault('permintaan',str(uuid4()));v.setdefault('jenis','');selected_asset=v.get('aset',request.query_params.get('aset',''));selected_supplier=v.get('pemasok',request.query_params.get('pemasok',''))
@@ -135,6 +137,11 @@ def status_request(request:Request,key:UUID):
 def detail(request:Request,ident:UUID):
     active=session(request)
     with web._principal(active,read_snapshot=True)as c:
+        from . import aset_startup65
+        if aset_startup65.installed(c):
+            if not aset_startup65.ready(c):raise HTTPException(503,'Pembelian Aset belum siap.')
+            parent=c.execute('SELECT dokumen_id FROM lajur.identitas_unit_pembelian65 WHERE perolehan_id=%s',(ident,)).fetchone()
+            if parent:return RedirectResponse('/pembelian-aset/dokumen/'+str(parent[0])+'?tab=tagihan',303)
         h=load(c,ident);financial_ok=gate.ready(c)
         from . import aset_susut
         book=aset_susut.display(c,h['aset'])

@@ -1,0 +1,80 @@
+import unittest
+from html.parser import HTMLParser
+from uuid import uuid4
+import sys
+from pathlib import Path
+sys.path.insert(0,str(Path(__file__).resolve().parents[1]))
+from app import pembelian_dokumen_ui as ui,pembelian_dokumen_form as f
+
+
+class Nodes(HTMLParser):
+    def __init__(self,body):
+        super().__init__();self.tags=[];self.level=0;self.bad_close=False;self.feed(body)
+    def handle_starttag(self,tag,attrs):
+        self.tags.append((tag,dict(attrs)))
+        if tag=='fieldset':self.level+=1
+    def handle_endtag(self,tag):
+        if tag=='fieldset':
+            self.level-=1
+            if self.level<0:self.bad_close=True
+
+
+class NewSupplierEditor(unittest.TestCase):
+    def test_no_asset_account_or_depreciation_controls(self):
+        v=f.initial(uuid4(),'csrf');body=ui.editor(uuid4(),v,dict(items=[],more=False),None);parsed=Nodes(body)
+        names={a.get('name')for t,a in parsed.tags if t in('input','select','textarea')}
+        self.assertIn('pemasok',names);self.assertIn('item.0.nama',names);self.assertIn('item.0.jumlah',names)
+        self.assertNotIn('aset',names);self.assertNotIn('mode',names);self.assertNotIn('akun_aset',names)
+        self.assertNotIn('/aset-tetap/baru',body);self.assertEqual(parsed.level,0);self.assertFalse(parsed.bad_close)
+        self.assertIn('Pilihan pemasok berikutnya',body)
+
+    def test_full_conversion_limit_is_visible_and_source_quantities_locked(self):
+        v=f.initial(uuid4(),'csrf');v['raw']['item'][0].update(nama='Mesin baru',jumlah='5',harga='1000000')
+        record=dict(revisi=1,snapshot=dict(pemasok=dict(nama='Pemasok contoh'),isian=v['raw'],asal_penawaran=dict(versi=str(uuid4()))))
+        v=f.initial(uuid4(),'csrf','pesanan',record=record)
+        body=ui.editor(uuid4(),v,dict(items=[],more=False),record);parsed=Nodes(body)
+        self.assertIn('Pemesanan dan penerimaan sebagian belum tersedia',body)
+        for field in('jumlah','satuan'):
+            control=next(a for t,a in parsed.tags if a.get('name')=='item.0.'+field)
+            self.assertIn('readonly',control)
+        self.assertEqual(next(a['value']for t,a in parsed.tags if a.get('name')=='item.0.jumlah'),'5')
+        self.assertTrue(all('disabled'in a for t,a in parsed.tags if t=='button'and(a.get('value','').startswith('hapus_baris.')or a.get('value')=='tambah_baris')))
+
+    def test_error_rerender_uses_current_server_record_after_parse(self):
+        from starlette.datastructures import FormData
+        v=f.initial(uuid4(),'csrf','pesanan');v['raw']['item'][0].update(nama='Mesin',jumlah='5',harga='1000000')
+        pairs=list((k,v[k])for k in f.CONTROL)+[(k,v['raw'][k])for k in f.HEADER]+[(f'item.{i}.{k}',x)for i,row in enumerate(v['raw']['item'])for k,x in row.items()]
+        parsed=f.parse(FormData(pairs));record=dict(snapshot=dict(pemasok=dict(nama='Pemasok contoh'),asal_penawaran=dict(versi=str(uuid4()))))
+        body=ui.editor(uuid4(),parsed,dict(items=[],more=False),record,error='Periksa tanggal')
+        controls=Nodes(body).tags
+        for name in('item.0.jumlah','item.0.satuan'):
+            self.assertIn('readonly',next(a for t,a in controls if a.get('name')==name))
+        self.assertNotIn('source_quantities_locked',parsed)
+
+    def test_totals_render_without_javascript_and_error_opens_correct_group(self):
+        v=f.initial(uuid4(),'csrf');v['raw']['item'][0].update(nama='Mesin',jumlah='2',harga='50000000')
+        body=ui.editor(uuid4(),v,dict(items=[],more=False),None,error='Periksa spesifikasi',field='item.0.spesifikasi')
+        nodes=Nodes(body).tags
+        self.assertTrue(any(t=='details'and'open'in a for t,a in nodes))
+        self.assertIn('Rp100.000.000',body)
+        self.assertIn('aria-invalid="true"',body)
+        self.assertNotIn('maxlength="2000" aria-invalid',body)
+
+    def test_escape_input_and_keep_original_request(self):
+        v=f.initial(uuid4(),'csrf');v['raw']['item'][0]['nama']='<script>alert(1)</script>'
+        body=ui.editor(uuid4(),v,dict(items=[],more=False),None);parsed=Nodes(body)
+        value=next(a['value']for t,a in parsed.tags if t=='input'and a.get('name')=='item.0.nama')
+        self.assertEqual(value,v['raw']['item'][0]['nama']);self.assertNotIn('<script>alert(1)</script>',body)
+        self.assertEqual(next(a['value']for t,a in parsed.tags if a.get('name')=='permintaan'),v['permintaan'])
+
+    def test_uncertain_save_freezes_visible_controls_and_preserves_retry(self):
+        v=f.initial(uuid4(),'csrf');v['raw']['item'][0].update(nama='Mesin baru',harga='50000000')
+        body=ui.editor(uuid4(),v,dict(items=[],more=False),None,uncertain=True);parsed=Nodes(body)
+        wrapper=next(a for t,a in parsed.tags if t=='fieldset'and a.get('class')=='document-fields')
+        self.assertIn('disabled',wrapper)
+        values=[a for t,a in parsed.tags if t=='input'and a.get('name')=='item.0.harga']
+        self.assertEqual(len(values),2);self.assertEqual(values[1]['type'],'hidden');self.assertEqual(values[1]['value'],'50000000')
+        self.assertIn('/status/'+v['permintaan'],body);self.assertEqual(parsed.level,0)
+        self.assertNotIn('data-lookup-next>'+ 'Pilihan',body)
+
+if __name__=='__main__':unittest.main()

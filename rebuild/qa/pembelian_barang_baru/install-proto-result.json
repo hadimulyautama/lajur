@@ -1,0 +1,8 @@
+{
+  "state": "COMMIT_OBSERVED_PROTOTYPE_ONLY_NOT_FORMAL65",
+  "source_sha256": "47f5df5cb364bf487b0960d81e25dad71453cb1ac233dea717424c16ed487781",
+  "business_calls": 0,
+  "tables_added": 5,
+  "functions_added": 4,
+  "registry_unchanged": true
+}

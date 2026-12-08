@@ -1,0 +1,5 @@
+{
+  "state": "PASS_DDL_COMPILES_AND_ROLLS_BACK",
+  "source_sha256": "4272ea7621c5950790d95412674e290367192e0e6fb069a1311d63749d9a7765",
+  "business_calls": 0
+}
