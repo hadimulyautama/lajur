@@ -4,7 +4,7 @@ Normalization is pure. Explicit store calls only the nonposting document RPC.
 No register, journal, stock movement, payment or schedule is created here.
 """
 from decimal import Decimal, ROUND_HALF_UP
-from .penawaran import Invalid, text, ident, number, normalized_number
+from .penawaran import Invalid, text, ident, number as strict_number, normalized_number
 from .isian_tanggal import parse as parse_date
 
 MAX_ITEMS = 40
@@ -13,6 +13,13 @@ HEADER = frozenset(('pemasok', 'tanggal', 'berlaku_sampai', 'nomor_pemasok',
                     'termin', 'referensi', 'pesan', 'item'))
 ITEM = frozenset(('id', 'produk', 'nama', 'jenis', 'merek', 'model',
                   'spesifikasi', 'deskripsi', 'jumlah', 'satuan', 'harga'))
+
+
+def number(value, field, scale, limit, *, positive=False):
+    # Native forms accept Indonesian decimal commas; the DB payload stays canonical.
+    if type(value) is str:
+        value = value.replace(',', '.')
+    return strict_number(value, field, scale, limit, positive=positive)
 
 
 def normalize_input(raw):
@@ -34,7 +41,7 @@ def normalize_input(raw):
     keys = set()
     total = Decimal(0)
     for ordinal, row in enumerate(raw['item'], 1):
-        field = 'item.' + str(ordinal) + '.'
+        field = 'item.' + str(ordinal-1) + '.'
         if type(row) is not dict or set(row) != ITEM:
             raise Invalid(field+'nama', 'Baris '+str(ordinal)+' — kolom barang tidak sesuai.')
         key = ident(row['id'], field+'id')
@@ -72,7 +79,7 @@ def commercial_totals(normalized):
                 dasar='harga_penawaran_bukan_penetapan_pajak_atau_kapitalisasi')
 
 
-BASES={'penawaran':'/penawaran-aset','pesanan':'/pesanan-pembelian'}
+BASES=dict.fromkeys(('penawaran','pesanan','pembelian'),'/pembelian-aset')
 CONVERSION_LIMIT = ('Konversi ke Pesanan saat ini memindahkan seluruh jumlah setiap baris. '
                     'Pemesanan dan penerimaan sebagian belum tersedia; jumlah tidak akan diubah otomatis.')
 

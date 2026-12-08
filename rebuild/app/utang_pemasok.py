@@ -4,9 +4,19 @@ from . import biaya_terutang as legacy,dokumen_biaya_laporan as multibar
 PAGE_SIZE=50
 
 
-def sources(conn,*,payments=None):
+
+def asset_sources(conn):
+    from . import aset_startup65 as asset
+    if not asset.installed(conn):return False
+    if not asset.ready(conn):raise ValueError('Sumber Utang Pembelian Aset belum terpasang lengkap.')
+    return True
+
+
+def sources(conn,*,payments=None,assets=None):
     from . import pembelian_bayar_gate
     if payments is None:payments=pembelian_bayar_gate.installed(conn)
+    if assets is None:assets=asset_sources(conn)
+    asset_sql=" UNION ALL SELECT * FROM lajur.posisi_utang_aset65(%s)"if assets else""
     paid="coalesce((SELECT sum(CASE WHEN p.jenis='bayar' THEN p.jumlah::numeric ELSE -p.jumlah::numeric END) FROM lajur.pembayaran_pembelian p WHERE(p.perusahaan_id,p.tagihan_id)=(h.perusahaan_id,h.id) AND p.tanggal<=%s),0)" if payments else '0::numeric'
     old='WITH '+legacy._POSISI+" SELECT id,pemasok_id,nama_pemasok,tanggal,jatuh_tempo,keterangan,jumlah,dibayar,sisa,akun_utang FROM posisi"
     multi=multibar.posisi_sql(conn,paginated=False)
@@ -24,14 +34,15 @@ def sources(conn,*,payments=None):
  h.nomor,h.total::numeric,pay.paid,h.total::numeric-pay.paid,h.akun_utang
  FROM lajur.pembelian_barang_stok h CROSS JOIN LATERAL(SELECT """+paid+""" AS paid)pay WHERE h.jenis='masuk' AND h.tanggal<=%s
  AND NOT EXISTS(SELECT FROM lajur.pembelian_barang_stok z WHERE(z.perusahaan_id,z.asal_id)=(h.perusahaan_id,h.id) AND z.tanggal<=h.tanggal)
- )"""
+ """+asset_sql+" )"
 
 
 def report(conn,cutoff,page=1):
     if type(page) is not int or not 1<=page<=100000:raise ValueError('Halaman tidak valid.')
     from . import pembelian_bayar_gate
     payments=pembelian_bayar_gate.installed(conn)
-    sql=sources(conn,payments=payments);params=(cutoff,)*(4 if payments else 3)
+    assets=asset_sources(conn)
+    sql=sources(conn,payments=payments,assets=assets);params=(cutoff,)*((4 if payments else 3)+int(assets))
     rows=conn.execute(sql+" SELECT modul,id,item,pemasok_id,nama_pemasok,tanggal,jatuh_tempo,nomor,jumlah,dibayar,sisa,akun_utang FROM posisi WHERE sisa>0 ORDER BY jatuh_tempo NULLS LAST,tanggal,modul,id,item LIMIT %s OFFSET %s",params+(list_size()+1,list_offset(page))).fetchall()
     totals=conn.execute(sql+" SELECT coalesce(sum(sisa),0),coalesce(sum(sisa) FILTER(WHERE jatuh_tempo IS NULL),0),coalesce(sum(sisa) FILTER(WHERE jatuh_tempo<%s),0) FROM posisi WHERE sisa>0",params+(cutoff,)).fetchone()
     suppliers=conn.execute(sql+" SELECT pemasok_id,(array_agg(nama_pemasok ORDER BY tanggal DESC,modul,id,item))[1],sum(sisa) FROM posisi WHERE sisa>0 GROUP BY pemasok_id ORDER BY pemasok_id",params).fetchall()
@@ -55,5 +66,5 @@ def report(conn,cutoff,page=1):
 
 
 def source_url(module,ident):
-    roots={'biaya_lama':'/biaya-terutang/','biaya':'/biaya/dokumen/','pembelian':'/pembelian/tagihan/'}
+    roots={'biaya_lama':'/biaya-terutang/','biaya':'/biaya/dokumen/','pembelian':'/pembelian/tagihan/','aset':'/pembelian-aset/dokumen/','aset_lama':'/pembelian-aset/'}
     return roots[module]+str(ident)

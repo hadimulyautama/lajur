@@ -46,3 +46,13 @@ Oracle lanjutan: Penawaran5 → Pesanan3 → penerimaan1. Sisa Penawaran=5−3=2
 Bukti delta `partial-bound-result.json`: permintaan konversi3dari5ditolak denganP0003 dan penjelasan sebagian belumtersedia; seluruh fakta tabel tetap; source5tetap belummemilikiPesanan setelah penolakan. Konversi penuh5secara eksplisit tetapberhasil, lalu upayaedit5→3ditolak tanpa write; retryfull sama0duplikat. Tidak ada upayapenerimaan1karena fitur itu belumtersedia. `old-facts-parity.json` membandingkan171tabel lama (selainreceiptrequestdokumenbaru) dan4sequence raw dengansourcefixture; termasukstok/register/GL/penyusutan identik.
 
 Dukungan sebagian kelak memerlukan pencatatan alokasi source perbaris, jumlah terpesan dan jumlah diterima terpisah, kontrol konkurensi dan pembatalan. Jangan memperluas kontrak tersebut hanya dengan mengurangi jumlah pada formulir atau mengganti label status.
+
+## Koreksi waktu pendaftaran dan Pembelian langsung, 8 Desember
+
+Arahan terbaru Wahid menggantikan rencana membuat register saat penerimaan saja. Register aktual muncul **hanya saat pengakuan Pembelian yang sah**, otomatis dari dokumen sumber. Sebelumnya boleh ada rincian unit dan bukti penerimaan, tetapi bukan aset terdaftar. Tidak ada langkah wajib Tambah Aset; jalur manual tetap independen untuk saldo awal/aset di luar Pembelian Lajur.
+
+Dua pintu memakai header/baris/mesin yang sama: Pembelian langsung tanpa Penawaran (`jenis=pembelian`) dan Pesanan dari versi Penawaran (`jenis=pesanan`). Tidak ada Cari Aset pada kedua formulir atau langkah penerusnya. Unit rencana memakai ID sendiri, bukan reuse Produk atau register. Pengakuan menghasilkan identitas aktual tepat sekali per unit, dengan sumber dua arah, dalam transaksi yang sama dengan jurnal.
+
+Rancangan reuse yang direview akuntansi: satu invoice induk/asli, beberapa basis/pengakuan unit lewat mesin62. Induk pengakuan hanya orkestrasi/receipt dan tidak menambah GL kedua; total jurnal anak harus tepat total invoice. DP sebelum aset ada, alokasi, dan pembayaran tetap di induk, masing-masing satu jurnal kanonis. Tidak menyalin kas/DP per unit. Constraint kepemilikan invoice grup harus menjaga keunikan terhadap legacy dan grup dengan lock yang sama; jangan membuat suffix nomor invoice.
+
+Saldo utang grup berasal dari pengakuan anak aktif dikurangi settlement induk aktif. Jalur keuangan/pembalik anak mandiri ditahan writer; pembalik grup memeriksa seluruh settlement dan rencana/entry anak, termasuk rencana sebelum jurnal pertama (hotfix64). Penyusutan tetap per unit setelah siap dan aktivasi manual, memakai sumber pengakuan anak yang sah. Belum ada implementasi atau kelulusan bridge ini pada checkpoint47103b9.

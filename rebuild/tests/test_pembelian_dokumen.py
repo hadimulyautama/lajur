@@ -35,15 +35,22 @@ class SupplierDocumentInput(unittest.TestCase):
     def test_duplicate_line_and_invalid_quantity_identify_line(self):
         raw=offer();raw['item'].append(copy.deepcopy(raw['item'][0]))
         with self.assertRaises(d.Invalid)as c:d.normalize_input(raw)
-        self.assertEqual(c.exception.field,'item.2.id')
+        self.assertEqual(c.exception.field,'item.1.id')
         raw=offer();raw['item'][0]['jumlah']='0'
         with self.assertRaises(d.Invalid)as c:d.normalize_input(raw)
-        self.assertEqual(c.exception.field,'item.1.jumlah')
+        self.assertEqual(c.exception.field,'item.0.jumlah')
 
     def test_do_not_mutate_operator_input_on_error(self):
         raw=offer();raw['item'][0]['harga']='1,000.00';before=copy.deepcopy(raw)
         with self.assertRaises(d.Invalid):d.normalize_input(raw)
         self.assertEqual(raw,before)
+
+    def test_decimal_comma_matches_canonical_dot(self):
+        raw=offer();raw['item'][0].update(jumlah='1,5',harga='2,50')
+        normalized=d.normalize_input(raw)
+        self.assertEqual(normalized['item'][0]['jumlah'],'1.5')
+        self.assertEqual(normalized['item'][0]['harga'],'2.5')
+        self.assertEqual(d.commercial_totals(normalized)['total_minor'],375)
 
     def test_past_expiry_and_excess_precision_rejected(self):
         raw=offer();raw['berlaku_sampai']='2026-12-07'

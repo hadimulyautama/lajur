@@ -24,6 +24,11 @@ def heading(day,columns):
 
 def _url(value):
     if type(value)is not str:return''
+    purchase=re.fullmatch(r'/pembelian-aset/dokumen/([^/?#]+)(?:\?tab=(penawaran|pemesanan|penerimaan|tagihan))?',value)
+    if purchase:
+        try:ident=str(UUID(purchase[1]))
+        except ValueError:return''
+        return '/pembelian-aset/dokumen/'+ident+('?tab='+purchase[2]if purchase[2]else'')
     match=re.fullmatch(r'/(biaya/dokumen|biaya/berulang|biaya-terutang|biaya-dibayar-di-muka|penjualan(?:/(?:barang|penawaran|pemesanan|pengiriman))?|pembelian/tagihan|aset-tetap|pembelian-aset|penawaran-aset|persediaan/(?:saldo-awal|transfer|gudang|barang)|manufaktur(?:/konversi)?|produk|kontak|pajak|jurnal|jurnal-umum(?:/berulang)?|jurnal-manual(?:/draf)?)/([^/]+)',value)
     if not match:return''
     try:ident=str(UUID(match[2]))

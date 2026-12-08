@@ -48,3 +48,48 @@ Arahan tambahan hanya regresi, bukan perluasan scope:5ditawarkan→3dipesan→1d
 - Tidak ada CI,push,deploy,migrasi65,Beta/Kledowrite. Hotfix#73tetapaktif. Sisa gerbang fase baru tidakberubah dari daftar diatas.
 
 Review independen backend untukdelta SQL menyatakan tidak ada bypass kuantitas/satuan/baris; satuP2 hilangnya lockUIsetelahparse ditutup denganargumenrecordserver wajib dan2regresibaru. Rute/browser/readiness65 tetapbelumteruji. Tidak ada pekerjaan uji berat atau proseswrite yang masihberjalan pada hasil terakhir.
+
+
+## Koreksi arsitektur: satu mesin Pembelian (8 Desember)
+
+Arahan Wahid terbaru dan review independen dirinci pada `REUSE-PEMBELIAN.md`. Prototipe finansial `group65.sql` belum boleh dipromosikan: cabang settlement perlu disatukan dengan mesin existing27/62 melalui adaptor sumber bertipe. Semua perubahan lokal yang belum commit dipertahankan; tidak ada push/migrasi/Beta write. Editor20unit telah lulus pada putaran sebelumnya, belum browser/rute. Source formal belum siap dan startup65 sengaja failclosed.
+
+Operasi kalibrasi terakhir direkonsiliasi: session5199 EXIT1, syntax42601 sebelum commit, clone `lajur_aset65_formal_v1` OID43118; transaksi DDL rollback,0businesscalls. Penyebab: extractor fungsi mengira literal nama fungsi dalam DOclone sebagai deklarasi. Ekstraksi sekarang dibatasi awal baris deklarasi;2regresi terarah lulus (literal palsu dan fungsi penomoran asli). Ini bukan kelulusan migrasi atau izin memasang prototipe yang sedang direvisi. Tidak menjalankan ulang kalibrasi/receipt/transaksi setelah koreksi arsitektur.
+
+Review tambahan menegaskan saldo legacy anak tidak boleh ditampilkan sebagai kewajiban mandiri sesudah settlement induk. Sisa utang50juta pada contoh invoice100−DP20−bayar30 harus berasal dari satu sumber induk. Belum ditutup melalui runtime; jangan klaim fitur sudah tayang.
+
+
+## Implementasi inti bersama — hasil nyata, masih kandidat (8 Desember)
+
+HEAD tetap47103b9; perubahan fase ini masih lokal/belumcommit/push. Migrasi kandidat0065 dan renderer exact SHA256 `cf84098f304334ad45a5588bc9b7378a89c3ca5a09c5fc8fc07cada0fc8962b8` tersimpan. Tidak ada operasi Railway untuk paket ini. Beta terakhir terverifikasi tetap#73/schema0064.
+
+- `tagihan65.sql` +`pembelian_pembayaran65_source.py` memperluas dua fungsi private payment27 di tempat. Registry bertipe tenant-komposit menjaga FKnyata stok/aset; pembayaran tetap satu tabel `pembayaran_pembelian`, satu receipt/jurnal dan nomorBPB. Payload/snapshot stok lama tetap identik bilaalokasiDP0. Endpointadaptor khususaset memeriksa tipe sebelumdispatch.
+- `uang_muka65.sql` mengekstrak satu kebijakan/writer DP/alokasi dari62; adaptor hanya membedakan sumber/penyimpanan legacy versus dokumen. `group65` tidak lagi memposting jurnal settlement; hanya orkestrasi pengakuan/pembalikunit. Reducer bersama memakai grossinvoice, alokasi dan paidterpisah. Lockbuktibisnis lintasadapter diambil setelahrequest/sebelumdoc; pembaliklegacy tetap pada tanggalasal tanpa batasPO baru. Pembayaran27 tidak masuknamespacelegacy.
+- Proyeksi `posisi_utang_aset65` membaca jurnal kanonis: anakpengakuan dijumlah sekali keinduk, alokasi/pembayaran diinduk, dan asetlegacybelumlunas masuktanpa menyalin jurnal. Jenissumber+IDdipisahpadagrouping agarUUID lintasscope tidakbercampur. `utang_pemasok.py` menambahsumber hanya jikasucc65exactready, tetapfailclosedpadapartial.
+- `aset_startup65.py`57pin checks lulus; katalog185tabel,4rawsequence. Footprinthanyatabelbaru65, bukanpembayaranlama. Selectoraset danstatusotomasi sudahmengenali65; runner diarahkanexact65. Integrasistartup/worker/HTTPbelumdiuji, janganmengartikanpin sebagaiPASSworker.
+- Reviewindependen backend danakuntansi telahdijalankan;3temuanDPditutup: deduplikasilintasjalur, tanggallegacy dannamespacesaldo. Reviewstatis bukanruntime.
+
+Fixture formal khususQA: container044a6f…/DB`lajur_aset65_formal_v1` OID43118. Awalnyaclone64 OID42519, sumberitu tetaputuh. `install-v1.json` PASS_INSTALL_FOR_SYNTHETIC_QA_ONLY:185tabel/registry62, metadata beforeabc7c2c7…→aftere323b017…, deltae43feda4…; tidakmengubahACLobjectlama. Sourcehashexactcf84098…. Dua principalA/Breadiness/proyeksi utangbaca/privatewriterEXECUTEdeniedlulus. Kalibrasiv2syntaxextractor gagalrollback, v3/v4lulusrollback, v5aliasdaygagalrollback, v6/v7lulus; janganulangsemuanya.
+
+`finance-v1.json` PASS_CORE_FINANCE_NOT_BROWSER:9cek,8publicRPCcommitted melaluiroleA TLSverify-full. Dokumen `0d242001-12e1-4706-819e-aad3cca51ff4`: Pembelian2unit→DP20jt0register→penerimaan2rencana0register→pengakuan2register/total100jt/0jurnalpengakuaninduk→alokasi20jt=utang80jt→bayar30jtvia27=utang50jt→retry0duplikat→pembalikpembayaran=utang80jt,asetutuh. Cutoffsebelumalokasi100jt/sesudahalokasi80jt, tenantBtidakmelihat sumber/kewajiban. HasilinibukanbrowserQAatauhosted. JanganulangharnessatauPOSTyangsudahcommit.
+
+Receipt/runner lokal: `lajur-kas-bank61-runtime/dokumen65/{install-v1.json,finance-v1.json,probe65_finance_v1.py}`; diDocket `/tmp/qa-aset65/{install-v1.json,finance-v1.json}`. Kredensialfixturetetapprivate,jangandicetak. Calonasesyangdibuat sintetis, bukantransaksinyata.
+
+Gerbangyangmasihterbuka: UI/workspacePembelianAsetterpadu+jalurlangsung/dariPenawaran, batasUbah/Hapus/Duplikat+recovery/CSRF/tenant; redireksidetailunitkesumberinduktanpasaldoutangganda; legacy/race/rollbackbisnis+regresistok; APdetailkontrolGLindependen; startup/workerHTTP/browserHPdesktop; operatorbackup/restoremigrasi185tabel; targetedchecks/finalreview/push/rolloutBetaresmi. Belumadayangtayangdari0065. QAindependenbaru `qa_pengadaan65_readonly` ditugaskanbaca-sajareceipt/rekonsiliasijurnal;roottetapsolewriter.
+
+
+## Checkpoint workspace + QA nyata (8 Desember, lanjutan)
+
+Beta belum berubah dari #73. Semua delta aplikasi masih lokal di cabang yang sama. Satu owner root; frontend/UX/QA independen baca-saja telah mengembalikan hasilnya sendiri.
+
+Final SQL0065 SHA256 `aeba7ec71962376dd95b37dd13c68182683491e860e54f498ad2a87d77988a01`; source172→target185tabel,4sequence,61→62marker. Clone baru `lajur_aset65_final_v1` OID46352 pada Docker044a6f… (fixture lama43118/42519 tidak diubah). Kalibrasi rollback dan install-v1 PASS; after metadata0b4439c6…, deltaefde41c9…, catalogue65 7709a721…. Appstartup65 dipin dari hasil nyata, bukan None lagi. Publicsaldo_pengadaan65, dua indeks histori dan receipt batal→catat ulang termasuk di final ini.
+
+UI satu workspace sudah tersambung dengan Penawaran/Pemesanan/Penerimaan/Tagihan; CariPemasok dan barangbaru, jalurlangsung,0register sebelumpengakuan,2unit otomatis saatakui. Form recovery/nonce/CSRF, receiptUbah/Hapus, DuplikatBatal, daftarstatusperstage, arsiplegacymengecualikananakgrup, rekeningDPsearchpaged, detailTagihanaktual dan riwayatversi tersedia. Statusrequest membaca receiptpublik, bukan membuka ledgerrequestprivat.
+
+HTTP nyata via login/CSRF/principalTLS: v2 membuktikan quote→edit→approve→PO→unitadd/remove→receipt→hapus→POedit→recat+retry tanparegister/jurnal. V5 menutup 2Saveakui concurrent→2register/0parentjournal; DP20/alloc20/pay30→AP100/80/50. V6 menutup foreign404, arsip, perstage, sourcepaymentreverse→AP80. V6 STOP hanya NameError `units` saat ringkasan setelah seluruh cek/POST sukses; tidak diulang. QA independen SELECTREADONLY mengonfirmasi6jurnalseimbang,2aset100jt,DP0/AP80jt/kasnet20jt, legacy200jt sekali dan app.utang_pemasok.report terpadu selisihGL0. Failedfixture steps tidak dianggapPASS: salahkolomkontak sebelumbusiness; akunasset=DP ditolak; privatelogSELECTditolak tanpaGRANT; csrf sesi lama ditolak tanpawrite. Semua dilanjutkan dari hasil yang terbukti, tidak replay business yang sukses.
+
+Browser nyata `dokumen65/ui65`: Chromium direct1366-r2 PASS oneDirect→2receiptunits→oneAck/2register/2GL→DuplikatBatal. Chromium-read390 PASS4tabs, daftar/status,sourceunit,Cancel,keyboard,0mutasi. R1 berhenti strictselector sebelumPOSTbisnis karena CSSmembuat hiddenbuttonterlihat; NO-BUSINESS-POST proof tersimpan, CSSsudahdiperbaiki. WebKit2336 crashSIGSEGV sebelumpage/login, BELUM TERUJI, bukanFAILfitur/PASSSafari. Review12screenshots independen menutup3deltaUX: tabaktifHPscrollXtanpaY, sumberregisternomordokumen+labeljurnalpenyusutan, bannerDuplikat. Delta ini perlu browserread ulang; writer tidak berubah.
+
+Tests terarah:20editor,5extraction/payment,18workspace/readiness,9dependency64,14worker65 (66unik); workerfixture awal gagal karena fake64takpunyaasync_ready, stubdisesuaikan,14PASS. Belum fullCI dan tidak diizinkanmemicunya.
+
+Berikutnya: browserread delta UI; nativeoperator65 menggunakan frozen4seqengine (aset65_maintenance/bundle), source64coldfixturef5e9… saatini61marker/NOACTIVElease; belum menjalankannya. Tutup backup172/restore185, oldfacts/sequence/ACL dan workeractual65. Kemudian commitfinal/targetedchecks/push/DBreaderflag0/drain/migration/activation/HTTPSreadback lewatRailwayresmi. Tidak ada Beta writes, PadiFlow/Kledo, data nyata atau fullCI.

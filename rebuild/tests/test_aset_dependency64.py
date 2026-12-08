@@ -4,9 +4,11 @@ from pathlib import Path
 from types import SimpleNamespace
 from unittest.mock import patch,AsyncMock
 ROOT=Path(__file__).resolve().parents[1];sys.path.insert(0,str(ROOT))
-from app import aset_gate62 as gate,aset_startup62 as v62,aset_startup63 as v63,aset_startup64 as v64,aset_otomasi63 as status
+from app import aset_gate62 as gate,aset_startup62 as v62,aset_startup63 as v63,aset_startup64 as v64,aset_startup65 as v65,aset_otomasi63 as status
 from app import rekonsiliasi_bank_gate as bank
 class Boundaries(unittest.TestCase):
+ def setUp(self):
+  self.patch65=patch.object(v65,'installed',return_value=False);self.patch65.start();self.addCleanup(self.patch65.stop)
  def test_bare_successor_is_present_even_when_features_off(self):
   class C:
    def execute(self,q,p=None):
@@ -49,6 +51,8 @@ class Boundaries(unittest.TestCase):
 class AsyncBoundary(unittest.IsolatedAsyncioTestCase):
  async def test_partial64_does_not_fallback_to63(self):
   c=SimpleNamespace(execute=AsyncMock(return_value=SimpleNamespace(fetchone=AsyncMock(return_value=(True,)))))
+  async def execute(q,p=None):return SimpleNamespace(fetchone=AsyncMock(return_value=(q!=v65.FOOTPRINT,)))
+  c.execute=execute
   with patch.object(v64,'async_ready',new=AsyncMock(return_value=False))as new,patch.object(v63,'async_ready',new=AsyncMock())as old:
    self.assertFalse(await gate.async_ready(c));new.assert_awaited_once_with(c);old.assert_not_awaited()
 if __name__=='__main__':unittest.main()

@@ -101,6 +101,8 @@ app.include_router(biaya_berulang58_router)
 
 # Release gates inside every asset route reject disabled/partial installations.
 # The old standalone evidence simulator is deliberately not mounted.
+from .pembelian_aset65_web import router as pembelian_aset65_router
+app.include_router(pembelian_aset65_router)
 from .aset_register_web import router as aset_register_router
 from .aset_pengaturan62_web import router as aset_pengaturan_router
 from .aset_nonstok_web import router as aset_nonstok_router

@@ -27,7 +27,7 @@ class NewSupplierEditor(unittest.TestCase):
 
     def test_full_conversion_limit_is_visible_and_source_quantities_locked(self):
         v=f.initial(uuid4(),'csrf');v['raw']['item'][0].update(nama='Mesin baru',jumlah='5',harga='1000000')
-        record=dict(revisi=1,snapshot=dict(isian=v['raw'],asal_penawaran=dict(versi=str(uuid4()))))
+        record=dict(revisi=1,snapshot=dict(pemasok=dict(nama='Pemasok contoh'),isian=v['raw'],asal_penawaran=dict(versi=str(uuid4()))))
         v=f.initial(uuid4(),'csrf','pesanan',record=record)
         body=ui.editor(uuid4(),v,dict(items=[],more=False),record);parsed=Nodes(body)
         self.assertIn('Pemesanan dan penerimaan sebagian belum tersedia',body)
@@ -41,12 +41,21 @@ class NewSupplierEditor(unittest.TestCase):
         from starlette.datastructures import FormData
         v=f.initial(uuid4(),'csrf','pesanan');v['raw']['item'][0].update(nama='Mesin',jumlah='5',harga='1000000')
         pairs=list((k,v[k])for k in f.CONTROL)+[(k,v['raw'][k])for k in f.HEADER]+[(f'item.{i}.{k}',x)for i,row in enumerate(v['raw']['item'])for k,x in row.items()]
-        parsed=f.parse(FormData(pairs));record=dict(snapshot=dict(asal_penawaran=dict(versi=str(uuid4()))))
+        parsed=f.parse(FormData(pairs));record=dict(snapshot=dict(pemasok=dict(nama='Pemasok contoh'),asal_penawaran=dict(versi=str(uuid4()))))
         body=ui.editor(uuid4(),parsed,dict(items=[],more=False),record,error='Periksa tanggal')
         controls=Nodes(body).tags
         for name in('item.0.jumlah','item.0.satuan'):
             self.assertIn('readonly',next(a for t,a in controls if a.get('name')==name))
         self.assertNotIn('source_quantities_locked',parsed)
+
+    def test_totals_render_without_javascript_and_error_opens_correct_group(self):
+        v=f.initial(uuid4(),'csrf');v['raw']['item'][0].update(nama='Mesin',jumlah='2',harga='50000000')
+        body=ui.editor(uuid4(),v,dict(items=[],more=False),None,error='Periksa spesifikasi',field='item.0.spesifikasi')
+        nodes=Nodes(body).tags
+        self.assertTrue(any(t=='details'and'open'in a for t,a in nodes))
+        self.assertIn('Rp100.000.000',body)
+        self.assertIn('aria-invalid="true"',body)
+        self.assertNotIn('maxlength="2000" aria-invalid',body)
 
     def test_escape_input_and_keep_original_request(self):
         v=f.initial(uuid4(),'csrf');v['raw']['item'][0]['nama']='<script>alert(1)</script>'

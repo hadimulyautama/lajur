@@ -49,7 +49,7 @@ def fields(item):
     for key,label,limit in (('nomor','Nomor aset',80),('nama','Nama aset',160),('kategori','Kategori',80),('catatan','Catatan',1000)):
         body+=f'<label>{label}<input name="{key}" maxlength="{limit}" value="{escape(str(item.get(key,"")),quote=True)}"'+(' readonly placeholder="Otomatis saat Simpan"'if key=='nomor'else' required'if key=='nama'else'')+'></label>'
     body+='<fieldset><legend>Pilihan penyusutan</legend>'
-    for value,label in (('dengan','Dengan Penyusutan'),('tanpa','Tanpa Penyusutan')):
+    for value,label in (('belum_ditentukan','Penyusutan belum ditentukan'),('dengan','Dengan Penyusutan'),('tanpa','Tanpa Penyusutan')):
         body+=f'<label><input style="width:auto;min-height:0" type="radio" required name="mode" value="{value}"'+(' checked' if item.get('mode','')==value else '')+f'> {label}</label>'
     return body+'</fieldset><p>'+('Pilihan ini tidak memulai penyusutan. Pilih tanggal mulai lalu Aktifkan; Sistem perusahaan membukukan otomatis pada tanggal 20.'if ui.formal()else'Pilihan ini tidak menetapkan tanggal mulai. Rencana buku melalui tindakan eksplisit terpisah; tidak membuat entri.')+'</p>'
 
@@ -113,7 +113,7 @@ def daftar(request:Request,q:str='',status:str='semua'):
 def baru(request:Request):
     active=session(request);ident=uuid4()
     with web._principal(active,read_snapshot=True):pass
-    return form_html(request,active,dict(id=ident,nomor='',mode=''),'tambah')
+    return form_html(request,active,dict(id=ident,nomor='',mode='belum_ditentukan'),'tambah')
 
 
 @router.get(domain.BASE+'/status/{key}')
@@ -142,6 +142,11 @@ def detail(request:Request,ident:UUID):
         item=domain.get(conn,ident)
         if not item:raise HTTPException(404,'Aset tidak ditemukan.')
         events=domain.history(conn,ident)
+        if ui.formal():domain._book_summaries(conn,[item])
+        purchase_source=None
+        from . import aset_startup65 as purchasing65
+        if purchasing65.installed(conn):
+            purchase_source=conn.execute('SELECT d.id,d.nomor FROM lajur.identitas_unit_pembelian65 u JOIN lajur.dokumen_pembelian65 d ON(d.perusahaan_id,d.id)=(u.perusahaan_id,u.dokumen_id)WHERE u.aset_id=%s',(ident,)).fetchone()
         automation=None
         if ui.formal():
             from . import aset_otomasi63
@@ -150,7 +155,7 @@ def detail(request:Request,ident:UUID):
         if book_ready:
             book_state=aset_susut.facts(conn,ident);book=book_state['plan']
             try:
-                if automation is not None:book_status=automation['label']if item['mode']=='dengan'else'Tanpa Penyusutan'
+                if automation is not None:book_status=automation['label']if item['mode']=='dengan'else'Penyusutan belum ditentukan'if item['mode']=='belum_ditentukan'else'Tanpa Penyusutan'
                 else:
                     estimate=aset_susut.preview(book_state);book_status=estimate['status']if estimate else None
             except aset_susut.Invalid:book_status='Rencana buku ditahan — periksa sumber'
@@ -159,7 +164,7 @@ def detail(request:Request,ident:UUID):
             entry_note='Riwayat penyusutan perlu diverifikasi pada jalur buku.'
             if conn.execute("SELECT has_table_privilege(to_regclass('lajur.entry_susut_kandidat'),'SELECT')").fetchone()[0]:
                 count=conn.execute('SELECT count(*)FROM lajur.entry_susut_kandidat WHERE aset_id=%s',(ident,)).fetchone()[0]
-                entry_note=str(count)+' entri buku tersimpan; lihat riwayat dan rekonsiliasi jurnal.'
+                entry_note=str(count)+' jurnal penyusutan tersimpan; lihat riwayat dan rekonsiliasi penyusutan.'
         acquisition=None
         from . import aset_nonstok_gate
         if aset_nonstok_gate.enabled()and aset_nonstok_gate.operational_ready(conn):
@@ -170,12 +175,20 @@ def detail(request:Request,ident:UUID):
     book_date=escape(ui.day(book['tanggal_mulai']))if book else'Belum ditetapkan'
     def day(d):return tanggal_tampil(d) if d else 'Belum dicatat'
     purchasing='Lihat sumber Pembelian Aset Tetap di bawah'if acquisition else'Belum terhubung ke sumber Pembelian'
-    body='<p><a href="'+domain.BASE+'">Register aset</a></p><section class="panel"><p>'+escape(item['nomor'])+' · '+escape(item['kategori'])+'</p><div class="asset-states"><span>'+receiving+'</span><span>'+dep+'</span></div><dl class="asset-facts"><div><dt>Tanggal tiba</dt><dd>'+day(item['tanggal_tiba'])+'</dd></div><div><dt>Siap digunakan</dt><dd>'+day(item['tanggal_siap'])+'</dd></div><div><dt>Tanggal mulai penyusutan</dt><dd>'+book_date+'</dd></div><div><dt>Utang pembelian</dt><dd>'+purchasing+'</dd></div></dl><p>'+entry_note+'</p><p>'+escape(item['catatan'])+'</p><div class="actions">'
+    source_note=item['catatan']
+    if purchase_source:
+        purchasing='Tagihan bersama '+escape(purchase_source[1])+'; utang dan pembayaran dikelola pada dokumen Pembelian, bukan per unit aset.'
+        if source_note=='Dari Pembelian '+str(purchase_source[0]):source_note='Dari Pembelian '+purchase_source[1]
+    value_card=''
+    if item.get('book_verified'):
+        value_card='<dl class="asset-facts"><div><dt>Nilai perolehan tercatat</dt><dd>'+ui.money(item['recognized_amount'])+'</dd></div><div><dt>Akumulasi penyusutan</dt><dd>'+ui.money(item['depreciated_amount'])+'</dd></div><div><dt>Nilai buku</dt><dd>'+ui.money(item['book_value'])+'</dd></div></dl>'
+    body='<p><a href="'+domain.BASE+'">Register aset</a></p><section class="panel"><p>'+escape(item['nomor'])+' · '+escape(item['kategori'])+'</p><div class="asset-states"><span>'+receiving+'</span><span>'+dep+'</span></div><dl class="asset-facts"><div><dt>Tanggal tiba</dt><dd>'+day(item['tanggal_tiba'])+'</dd></div><div><dt>Siap digunakan</dt><dd>'+day(item['tanggal_siap'])+'</dd></div><div><dt>Tanggal mulai penyusutan</dt><dd>'+book_date+'</dd></div><div><dt>Utang pembelian</dt><dd>'+purchasing+'</dd></div></dl><p>'+entry_note+'</p>'+value_card+'<p>'+escape(source_note)+'</p><div class="actions">'
     for action,label,visible in (('ubah_info','Ubah informasi',True),('catat_tiba','Catat kedatangan',not item['tanggal_tiba']),('catat_siap','Catat kesiapan',bool(item['tanggal_tiba'] and not item['tanggal_siap']))):
         if visible:body+='<a class="action" href="'+link(item)+'/form/'+action+'">'+label+'</a>'
     if book_ready:body+='<a class="action" href="/aset-tetap/'+str(ident)+'/penyusutan-buku">'+('Penyusutan dan otomasi'if ui.formal()else'Rencana dan pratinjau penyusutan buku')+'</a>'
-    if acquisition:body+='<a class="action" href="/pembelian-aset/'+str(acquisition)+'">Buka pembelian aset</a>'
-    elif ui.formal():body+='<a class="action" href="/pembelian-aset/baru?aset='+str(ident)+'">Beli aset ini</a>'
+    if purchase_source:body+='<a class="action" href="/pembelian-aset/dokumen/'+str(purchase_source[0])+'?tab=tagihan">Buka '+escape(purchase_source[1])+'</a>'
+    elif acquisition:body+='<a class="action" href="/pembelian-aset/'+str(acquisition)+'">Buka pembelian aset</a>'
+
     body+='<a class="action" href="/aset-tetap/'+str(ident)+'/akun">Akun aset</a></div><p class="asset-note">'+('Penerimaan dan pembayaran tidak memulai penyusutan. Pilih tanggal mulai lalu Aktifkan; Sistem perusahaan membukukan otomatis setiap tanggal 20.'if ui.formal()else'Penerimaan dan pembayaran tidak memulai penyusutan. Mulai buku dilakukan manual, dengan akun dan perhitungan yang dipilih eksplisit.')+'</p></section><section class="panel asset-history"><h2>Riwayat informasi</h2><ol>'
     labels=dict(tambah='Informasi aset ditambahkan',ubah_info='Informasi diperbarui',catat_tiba='Kedatangan dicatat',catat_siap='Kesiapan dicatat')
     for rev,action,when,actor,before,after in events:body+='<li>'+escape(labels[action])+' · revisi '+str(rev)+' · '+escape(ui.day(when))+'</li>'

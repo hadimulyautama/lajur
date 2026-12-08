@@ -95,7 +95,7 @@ def _page(title, content, session):
     from .persediaan_gate import enabled as persediaan_enabled
     inventory_nav = '<a href="/pembelian">Pembelian</a><a href="/persediaan">Persediaan</a>' if persediaan_enabled() else ''
     from . import aset_gate62
-    if aset_gate62.enabled():inventory_nav+='<a href="/aset-tetap">Aset Tetap</a><a href="/pembelian-aset">Pembelian Aset</a><a href="/penawaran-aset">Penawaran Aset</a>'
+    if aset_gate62.enabled():inventory_nav+='<a href="/aset-tetap">Aset Tetap</a><a href="/pembelian-aset">Pembelian Aset</a>'
     from .pajak import enabled as pajak_enabled
     tax_nav = '<a href="/pajak">Katalog PPN</a>' if pajak_enabled() else ''
     from . import faktur_jasa_web

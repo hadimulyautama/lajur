@@ -1,12 +1,12 @@
 -- Candidate only: additive commercial supplier documents. No register/financial writer.
 -- Not an installer. Requires formal successor65 registry/startup and reviewed rollout.
 CREATE TABLE lajur.nomor_dokumen_pembelian65(
- perusahaan_id uuid NOT NULL REFERENCES lajur.perusahaan(id),jenis text NOT NULL CHECK(jenis IN('penawaran','pesanan')),
+ perusahaan_id uuid NOT NULL REFERENCES lajur.perusahaan(id),jenis text NOT NULL CHECK(jenis IN('penawaran','pesanan','pembelian')),
  tahun integer NOT NULL CHECK(tahun BETWEEN 1 AND 9999),terakhir bigint NOT NULL CHECK(terakhir>0),
  PRIMARY KEY(perusahaan_id,jenis,tahun)
 );
 CREATE TABLE lajur.dokumen_pembelian65(
- perusahaan_id uuid NOT NULL REFERENCES lajur.perusahaan(id),id uuid NOT NULL,jenis text NOT NULL CHECK(jenis IN('penawaran','pesanan')),
+ perusahaan_id uuid NOT NULL REFERENCES lajur.perusahaan(id),id uuid NOT NULL,jenis text NOT NULL CHECK(jenis IN('penawaran','pesanan','pembelian')),
  tahun integer NOT NULL CHECK(tahun BETWEEN 1 AND 9999),urutan bigint NOT NULL CHECK(urutan>0),nomor text NOT NULL,
  PRIMARY KEY(perusahaan_id,id),UNIQUE(perusahaan_id,jenis,tahun,urutan),UNIQUE(perusahaan_id,nomor)
 );
@@ -17,7 +17,7 @@ CREATE TABLE lajur.versi_dokumen_pembelian65(
  status text NOT NULL CHECK(status IN('tercatat','disetujui','ditolak','dibatalkan','dihapus')),pemasok_id uuid NOT NULL,tanggal date NOT NULL,
  total_minor numeric NOT NULL CHECK(total_minor>=0 AND total_minor<=100000000000000 AND scale(total_minor)=0),
  payload jsonb NOT NULL CHECK(jsonb_typeof(payload)='object'),snapshot jsonb NOT NULL CHECK(jsonb_typeof(snapshot)='object'),
- PRIMARY KEY(perusahaan_id,dokumen_id,revisi),UNIQUE(perusahaan_id,id),UNIQUE(perusahaan_id,dokumen_id,id),UNIQUE(perusahaan_id,permintaan_id),
+ PRIMARY KEY(perusahaan_id,dokumen_id,revisi),UNIQUE(perusahaan_id,id),UNIQUE(perusahaan_id,dokumen_id,id),UNIQUE(perusahaan_id,dokumen_id,revisi,id),UNIQUE(perusahaan_id,permintaan_id),
  FOREIGN KEY(perusahaan_id,dokumen_id)REFERENCES lajur.dokumen_pembelian65(perusahaan_id,id),
  FOREIGN KEY(perusahaan_id,asal_id)REFERENCES lajur.versi_dokumen_pembelian65(perusahaan_id,id),
  FOREIGN KEY(perusahaan_id,pemasok_id)REFERENCES lajur.kontak(perusahaan_id,id),
@@ -130,7 +130,7 @@ BEGIN
  PERFORM lajur._kontrak_aset62();PERFORM lajur.awal_manufaktur28();
  SELECT perusahaan_id,pengguna_id INTO STRICT t,a FROM lajur._konteks_nonstok_kandidat();
  IF p_id IS NULL OR p_event IS NULL OR p_key IS NULL OR p_rev IS NULL OR p_rev NOT BETWEEN 0 AND 2147483646
- OR p_id=p_event OR p_id=p_key OR p_event=p_key OR p_jenis IS NULL OR p_jenis NOT IN('penawaran','pesanan')
+ OR p_id=p_event OR p_id=p_key OR p_event=p_key OR p_jenis IS NULL OR p_jenis NOT IN('penawaran','pesanan','pembelian')
  OR p_aksi IS NULL OR p_aksi NOT IN('buat','ubah','setujui','tolak','batal','hapus','pesan')
  OR(p_aksi='pesan')IS DISTINCT FROM(p_sumber IS NOT NULL)OR(p_aksi='pesan'AND p_jenis<>'pesanan')
  OR p_alasan IS NULL OR length(btrim(p_alasan))>500 OR p_alasan~'[[:cntrl:]]'
@@ -185,7 +185,7 @@ BEGIN
     RAISE EXCEPTION USING ERRCODE='P0003',MESSAGE='Status tidak sesuai untuk tindakan ini';END IF;
    snap:=prior.snapshot;state:=CASE p_aksi WHEN'setujui'THEN'disetujui'WHEN'tolak'THEN'ditolak'WHEN'batal'THEN'dibatalkan'ELSE'dihapus'END;
   ELSE
-   snap:=lajur._snapshot_dokumen_pembelian65(t,isi);state:=CASE WHEN p_jenis='pesanan'THEN'disetujui'ELSE'tercatat'END;
+   snap:=lajur._snapshot_dokumen_pembelian65(t,isi);state:=CASE WHEN p_jenis IN('pesanan','pembelian')THEN'disetujui'ELSE'tercatat'END;
    IF prior.snapshot?'asal_penawaran'THEN
     IF isi->>'pemasok'IS DISTINCT FROM prior.snapshot->'asal_penawaran'->'snapshot'->'isian'->>'pemasok'THEN
      RAISE EXCEPTION USING ERRCODE='P0003',MESSAGE='Pemasok Pesanan bersumber harus sama dengan Penawaran yang disetujui';END IF;
@@ -203,7 +203,7 @@ BEGIN
   yr:=extract(year FROM(isi->>'tanggal')::date)::integer;
   INSERT INTO lajur.nomor_dokumen_pembelian65 AS c VALUES(t,p_jenis,yr,1)
    ON CONFLICT(perusahaan_id,jenis,tahun)DO UPDATE SET terakhir=c.terakhir+1 RETURNING terakhir INTO seq;
-  number:=CASE WHEN p_jenis='penawaran'THEN'PP-'ELSE'PB-'END||lpad(yr::text,4,'0')||'-'||lpad(seq::text,greatest(6,length(seq::text)),'0');
+  number:=CASE p_jenis WHEN'penawaran'THEN'PP-'WHEN'pesanan'THEN'PB-'ELSE'PA-'END||lpad(yr::text,4,'0')||'-'||lpad(seq::text,greatest(6,length(seq::text)),'0');
   INSERT INTO lajur.dokumen_pembelian65 VALUES(t,p_id,p_jenis,yr,seq,number);
  END IF;
  INSERT INTO lajur.versi_dokumen_pembelian65(perusahaan_id,dokumen_id,revisi,id,asal_id,permintaan_id,pengguna_id,prinsipal,prinsipal_oid,aksi,status,pemasok_id,tanggal,total_minor,payload,snapshot)
@@ -240,7 +240,7 @@ BEGIN
   SELECT * INTO STRICT prior FROM lajur.versi_dokumen_pembelian65 WHERE(perusahaan_id,dokumen_id,revisi)=(t,NEW.dokumen_id,NEW.revisi-1);
   IF NEW.asal_id IS DISTINCT FROM prior.id OR prior.status IN('dibatalkan','dihapus')THEN RAISE EXCEPTION USING ERRCODE='23514',MESSAGE='Rantai versi dokumen pembelian tidak sesuai';END IF;
  END IF;
- IF root.nomor<>(CASE WHEN root.jenis='penawaran'THEN'PP-'ELSE'PB-'END)||lpad(root.tahun::text,4,'0')||'-'||lpad(root.urutan::text,greatest(6,length(root.urutan::text)),'0')
+ IF root.nomor<>(CASE root.jenis WHEN'penawaran'THEN'PP-'WHEN'pesanan'THEN'PB-'ELSE'PA-'END)||lpad(root.tahun::text,4,'0')||'-'||lpad(root.urutan::text,greatest(6,length(root.urutan::text)),'0')
  OR NOT EXISTS(SELECT FROM lajur.nomor_dokumen_pembelian65 WHERE(perusahaan_id,jenis,tahun)=(t,root.jenis,root.tahun)AND terakhir>=root.urutan)THEN
   RAISE EXCEPTION USING ERRCODE='23514',MESSAGE='Bukti nomor otomatis tidak sesuai';END IF;
  SELECT count(*),coalesce(sum(jumlah_minor),0)INTO n,amount FROM lajur.item_dokumen_pembelian65 WHERE(perusahaan_id,dokumen_id,revisi)=(t,NEW.dokumen_id,NEW.revisi);

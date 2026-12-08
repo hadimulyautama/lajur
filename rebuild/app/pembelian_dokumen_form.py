@@ -13,7 +13,7 @@ def blank_item():
 
 
 def initial(company,csrf,kind='penawaran',record=None):
-    if kind not in ('penawaran','pesanan'):raise domain.Invalid('jenis','Jenis dokumen tidak tersedia.')
+    if kind not in tuple(domain.BASES):raise domain.Invalid('jenis','Jenis dokumen tidak tersedia.')
     raw=record['snapshot']['isian']if record else dict(pemasok='',tanggal=date.today().isoformat(),berlaku_sampai='',nomor_pemasok='',termin='',referensi='',pesan='',item=[blank_item()])
     return dict(csrf=csrf,company=str(company),permintaan=str(uuid4()),event=str(uuid4()),
                 revisi=str(record['revisi']if record else 0),jenis=kind,aksi='simpan',alasan='',raw=raw)
@@ -34,7 +34,7 @@ def parse(data):
     for name in ('company','permintaan','event'):domain.ident(values[name],name)
     if not re.fullmatch(r'0|[1-9][0-9]{0,9}',values['revisi'])or int(values['revisi'])>2147483646:
         raise domain.Invalid('revisi','Revisi dokumen tidak sah.')
-    if values['jenis']not in('penawaran','pesanan')or values['aksi']not in('simpan','tambah_baris')and not re.fullmatch(r'hapus_baris\.(0|[1-9][0-9]?)',values['aksi']):
+    if values['jenis']not in tuple(domain.BASES)or values['aksi']not in('simpan','tambah_baris')and not re.fullmatch(r'hapus_baris\.(0|[1-9][0-9]?)',values['aksi']):
         raise domain.Invalid('aksi','Tindakan formulir tidak tersedia.')
     raw={key:values[key]for key in HEADER};raw['item']=[rows[i]for i in range(len(rows))]
     return {**{key:values[key]for key in CONTROL},'raw':raw}
