@@ -1,5 +1,5 @@
 //! Real Laravel middleware/controller pipeline, no socket or DB connection.
-//! Registry is intentionally uncalibrated: a valid read must fail closed.
+//! The explicit cfg(test) no-connect configuration prevents network/DB use.
 use super::*;
 use base64::{Engine, engine::general_purpose::URL_SAFE_NO_PAD};
 use hmac::{Hmac, Mac};
@@ -16,7 +16,7 @@ const BOOT: &str = "1234567890abcdef1234567890abcdef";
 static NONCE: AtomicU64 = AtomicU64::new(1);
 fn application() -> laravel::Application {
     // This file is deliberately not a CA. No test is permitted to connect;
-    // the uncalibrated registry rejects before connect/credential use.
+    // the cfg(test) no-connect configuration rejects before connect/credential use.
     let config = Database::from_values(
         "lajur-fixture.railway.internal".into(),
         "lajur_http_fixture".into(),
@@ -79,7 +79,7 @@ async fn health_boots_without_db_or_internal_auth_but_api_does_not() {
     assert_eq!(r.header("cache-control"), Some("no-store"));
 }
 #[tokio::test]
-async fn valid_signed_route_reaches_fail_closed_registry_without_connecting() {
+async fn valid_signed_route_reaches_no_connect_test_configuration() {
     let app = application();
     let path = format!("{PREFIX}/orders?q=%2B&page=1");
     let token = signed("GET", &path, b"");
@@ -156,4 +156,19 @@ async fn signed_oversize_body_is_bounded_before_controller() {
         .await;
     r.assert_status(413);
     assert_eq!(r.json()["code"], "validation");
+}
+
+#[test]
+fn business_day_changes_at_wib_midnight_not_utc_midnight() {
+    let date = time::Date::from_calendar_date(2026, time::Month::December, 8).unwrap();
+    let before = date.with_hms(16, 59, 59).unwrap().assume_utc();
+    let after = date.with_hms(17, 0, 0).unwrap().assume_utc();
+    assert_eq!(
+        business_day_at(before),
+        Day::parse("2026-12-08", "today").unwrap()
+    );
+    assert_eq!(
+        business_day_at(after),
+        Day::parse("2026-12-09", "today").unwrap()
+    );
 }

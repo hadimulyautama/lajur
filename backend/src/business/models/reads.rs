@@ -58,6 +58,14 @@ pub struct Order {
     pub summary: OrderSummary,
     pub items: Vec<OrderItem>,
 }
+#[derive(Clone, Debug, PartialEq, Eq)]
+#[cfg_attr(feature = "channel", derive(serde::Serialize, serde::Deserialize))]
+#[cfg_attr(feature = "channel", serde(rename_all = "snake_case"))]
+pub enum ReceiptStatus {
+    PhysicalOnly,
+    Recognized,
+    Deleted,
+}
 #[derive(Clone, Debug)]
 #[cfg_attr(feature = "channel", derive(serde::Serialize, serde::Deserialize))]
 #[cfg_attr(feature = "channel", serde(deny_unknown_fields))]
@@ -72,7 +80,7 @@ pub struct ReceiptSummary {
     pub warehouse: Choice,
     pub received_on: String,
     pub control_on: Option<String>,
-    pub status: String,
+    pub status: ReceiptStatus,
     pub total_minor: Option<String>,
 }
 #[derive(Clone, Debug)]
@@ -163,4 +171,21 @@ pub enum ReadReply {
     Receipt(Receipt),
     History(Page<HistoryEntry>),
     Request(Applied),
+}
+
+
+#[cfg(all(test, feature = "channel"))]
+mod status_tests {
+    use super::ReceiptStatus;
+    #[test]
+    fn receipt_status_is_exact_openapi_enum() {
+        for (raw, expected) in [("physical_only", ReceiptStatus::PhysicalOnly), ("recognized", ReceiptStatus::Recognized), ("deleted", ReceiptStatus::Deleted)] {
+            let encoded = serde_json::to_string(raw).unwrap();
+            assert_eq!(serde_json::from_str::<ReceiptStatus>(&encoded).unwrap(), expected);
+            assert_eq!(serde_json::to_string(&expected).unwrap(), encoded);
+        }
+        for raw in ["fisik", "diakui", "dihapus", "unknown"] {
+            assert!(serde_json::from_value::<ReceiptStatus>(serde_json::json!(raw)).is_err());
+        }
+    }
 }

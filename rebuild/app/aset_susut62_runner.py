@@ -24,7 +24,7 @@ def enabled():
 
 def spec():
     return engine.Spec(
-        metadata.async_ready,metadata.REGISTRY,metadata.MIGRATION_SHA,
+        gate.async_ready,metadata.REGISTRY,metadata.MIGRATION_SHA,
         'SELECT * FROM lajur.aset_susut_jatuh_tempo62(%s,%s)',
         'SELECT lajur.jalankan_susut_aset62(%s,%s,%s,%s)','aset62',
         principals_query=SYSTEM_PRINCIPALS,

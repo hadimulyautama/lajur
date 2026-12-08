@@ -46,10 +46,16 @@ impl Services {
                 .map_err(|_| crate::business::models::Failure::forbidden())
         });
         let repository = Repository::new(Arc::clone(&self.dao), identity, guard);
-        let today = Day::parse(&time::OffsetDateTime::now_utc().date().to_string(), "today")
-            .expect("UTC date is valid");
+        let today = business_day_at(time::OffsetDateTime::now_utc());
         (actor, Receiving::new(repository), today)
     }
+}
+// Existing inventory-cost policy is Asia/Jakarta (WIB, UTC+07:00).
+// Bootstrap, pure validation and canonical SQL must agree without changing
+// any process/server/database timezone configuration.
+fn business_day_at(moment: time::OffsetDateTime) -> Day {
+    let wib = time::UtcOffset::from_hms(7, 0, 0).expect("WIB offset is valid");
+    Day::parse(&moment.to_offset(wib).date().to_string(), "today").expect("WIB date is valid")
 }
 pub fn configure(database: Arc<Database>, verifier: Arc<Verifier>) -> ApplicationBuilder {
     let gate = Gate::new(Arc::clone(&verifier));

@@ -15,7 +15,7 @@ class ReceivingIngress(unittest.TestCase):
   self.actor=UUID('11111111-1111-4111-8111-111111111111');self.company=UUID('22222222-2222-4222-8222-222222222222')
   self.csrf='a'*48;self.active=(self.actor,self.company,hashlib.sha256(self.csrf.encode()).hexdigest())
   self.identity=ServerIdentity(str(self.actor),str(self.company),'lajur_test_actor',12345,int(time.time()*1000)+60000)
-  self.env=patch.dict(os.environ,LAJUR_RECEIVING_ENABLED='1',LAJUR_PUBLIC_HOST='receiving-fixture.up.railway.app',LAJUR_CSRF_SECRET='public-fixture-secret-not-used-for-signing-123456')
+  self.env=patch.dict(os.environ,LAJUR_RECEIVING_ENABLED='1',LAJUR_POSTING_ENABLED='1',LAJUR_PUBLIC_HOST='receiving-fixture.up.railway.app',LAJUR_CSRF_SECRET='public-fixture-secret-not-used-for-signing-123456')
   self.env.start();self.addCleanup(self.env.stop)
   self.auth=patch.object(api.web,'_session',return_value=self.active).start();self.addCleanup(patch.stopall)
   self.resolve=patch.object(api,'resolve',return_value=api.Resolved(self.identity,'Perusahaan contoh','2026-12-08')).start()
@@ -133,5 +133,10 @@ class ReceivingIngress(unittest.TestCase):
    self.assertEqual(set(headers),{'Accept','Authorization','Content-Type'})
    self.assertEqual(connection.call_args.args,('127.0.0.1',9123))
    fake.close.assert_called_once()
+
+ def test_posting_disabled_cannot_dispatch_command(self):
+  with patch.dict(os.environ,LAJUR_POSTING_ENABLED='0'):
+   response=self.client.post(api.PREFIX+'/commands',json=self.command(),headers=self.headers())
+  self.assertEqual(response.status_code,403);self.resolve.assert_not_called();self.transport.assert_not_called()
 
 original_transport=api.transport

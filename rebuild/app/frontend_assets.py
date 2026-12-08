@@ -18,12 +18,13 @@ def configured_root():
     candidates=[base.parents[1]/'frontend'/'dist',base.parents[2]/'frontend'/'dist']
     return next((p for p in candidates if (p/'.vite'/'manifest.json').is_file()),candidates[0])
 
-@lru_cache(maxsize=1)
-def artifact():
+@lru_cache(maxsize=2)
+def artifact(entry_name="src/picker-entry.tsx"):
+    if entry_name not in ("src/picker-entry.tsx","index.html"):return None
     root=configured_root()
     try:
         manifest=json.loads((root/'.vite'/'manifest.json').read_text())
-        entry=manifest['src/picker-entry.tsx']
+        entry=manifest[entry_name]
         seen=set();scripts=set();styles=set()
         def collect(key):
             if key in seen:return
@@ -33,7 +34,7 @@ def artifact():
             scripts.add(row['file'])
             styles.update(row.get('css',[]))
             for name in row.get('imports',[]):collect(name)
-        collect('src/picker-entry.tsx')
+        collect(entry_name)
         paths={}
         for name in scripts|styles:
             if not isinstance(name,str)or not name.startswith('assets/')or Path(name).suffix not in SAFE_SUFFIXES:raise ValueError('Invalid asset name')
@@ -50,9 +51,19 @@ def markup():
     script,styles,_=assets
     return ''.join('<link rel="stylesheet" href="'+escape(PREFIX+name,quote=True)+'">'for name in styles)+'<script type="module" src="'+escape(PREFIX+script,quote=True)+'"></script>'
 
+def receiving_markup():
+    if os.environ.get('LAJUR_RECEIVING_ENABLED')!='1':return ''
+    assets=artifact('index.html')
+    if assets is None:return ''
+    script,styles,_=assets
+    return ''.join('<link rel="stylesheet" href="'+escape(PREFIX+name,quote=True)+'">'for name in styles)+'<script type="module" src="'+escape(PREFIX+script,quote=True)+'"></script>'
+
 @router.get(PREFIX+'{name:path}')
 def asset(name:str):
-    assets=artifact()
-    path=assets[2].get(name)if assets else None
+    paths={}
+    for entry_name in ('src/picker-entry.tsx','index.html'):
+        assets=artifact(entry_name)
+        if assets:paths.update(assets[2])
+    path=paths.get(name)
     if path is None:raise HTTPException(404,'Berkas tidak tersedia.')
     return FileResponse(path,media_type=SAFE_SUFFIXES[path.suffix],headers={'Cache-Control':'public,max-age=31536000,immutable','X-Content-Type-Options':'nosniff'})

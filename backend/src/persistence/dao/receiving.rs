@@ -19,7 +19,7 @@ use tokio::{
 };
 
 /// Filled only from reviewed native migration calibration. No env override.
-pub const REGISTRY_SHA: Option<&str> = None;
+pub const REGISTRY_SHA: Option<&str> = Some("e82f7354c3682c0827bef13caf17af126471082d6ebc89da75ab1542e7b16c84");
 pub type StartGuard = Arc<dyn Fn() -> Result<(), Failure> + Send + Sync>;
 pub struct DbIdentity {
     actor: Id,
@@ -54,10 +54,31 @@ pub fn unavailable() -> Failure {
         message: "Penerimaan Barang belum tersedia; tidak ada perubahan dikonfirmasi.",
     }
 }
+fn known_business_message(message: &str) -> Option<Failure> {
+    let (code,field,text) = match message {
+        "Tanggal harus berada dalam tepat satu periode terbuka; tanggal asli tidak digeser" =>
+            ("period_closed","input.received_on","Tanggal harus berada dalam periode terbuka. Tanggal asli tidak digeser."),
+        "Jumlah diterima melebihi sisa Pesanan" =>
+            ("insufficient_source","input.items","Jumlah tiba melebihi sisa Pemesanan. Periksa jumlah per barang."),
+        "Biaya satuan telah terikat ke basis Pesanan. Koreksi harga basis belum tersedia; nilai lama tidak ditimpa" |
+        "Biaya per satuan harus sama dengan basis pengakuan sebelumnya pada baris Pesanan" =>
+            ("conflict","input.recognition.costs","Biaya per satuan harus mengikuti dasar pengakuan sebelumnya. Koreksi harga dasar belum tersedia."),
+        "Ada pemakaian atau aktivitas stok berikutnya; koreksi berantai belum tersedia" |
+        "Ada pengakuan berikutnya pada basis Pesanan ini; koreksi urutan berikut lebih dahulu" =>
+            ("stock_dependency","","Ada aktivitas stok atau pengakuan berikutnya. Koreksi berantai belum tersedia; transaksi ini belum diubah."),
+        "Akun barang belum ditagih harus terpisah dari persediaan, HPP, kas, pajak dan utang faktur" |
+        "Akun barang diterima belum ditagih harus terpisah dari akun kontrol utang pemasok dan pajak, termasuk historinya" =>
+            ("validation","input.recognition.grni_account","Pilih akun barang diterima belum ditagih yang terpisah dari persediaan, kas, HPP, pajak dan utang tagihan."),
+        _ => return None,
+    };
+    Some(Failure{code,field:field.into(),message:text})
+}
 fn failure(error: &sqlx::Error, writing: bool) -> Failure {
     if let Some(db) = error.as_database_error() {
+        if matches!(db.code().as_deref(),Some("22023"|"P0003")) {if let Some(known)=known_business_message(db.message()){return known;}}
         return match db.code().as_deref() {
             Some("42501") => Failure::forbidden(),
+            Some("P0002") => Failure {code:"not_found",field:String::new(),message:"Dokumen atau status permintaan belum ditemukan."},
             Some("22023" | "22P02" | "22007" | "22008") => {
                 Failure::invalid("input", "Periksa isian, satuan dan kelengkapan dokumen.")
             }
@@ -106,6 +127,8 @@ impl Dao {
                         .all(|b| b.is_ascii_digit() || (b'a'..=b'f').contains(&b))
             })
             .ok_or_else(unavailable)?;
+        #[cfg(test)]
+        if self.config.block_connections_in_unit_tests {return Err(unavailable());}
         let _permit = timeout(Duration::from_secs(2), self.budget.clone().acquire_owned())
             .await
             .map_err(|_| unavailable())?
@@ -186,5 +209,21 @@ impl Dao {
         // Never put an errored/privileged/aborted session into another request.
         let _ = timeout(Duration::from_millis(250), connection.close()).await;
         outcome
+    }
+}
+
+
+#[cfg(test)]
+mod failure_tests {
+    use super::known_business_message;
+    #[test]
+    fn only_explicit_business_messages_are_published() {
+        let period=known_business_message("Tanggal harus berada dalam tepat satu periode terbuka; tanggal asli tidak digeser").unwrap();
+        assert_eq!(period.code,"period_closed");
+        let quantity=known_business_message("Jumlah diterima melebihi sisa Pesanan").unwrap();
+        assert_eq!(quantity.code,"insufficient_source");
+        assert_eq!(quantity.field,"input.items");
+        assert!(known_business_message("private database diagnostic").is_none());
+        assert!(known_business_message("Tanggal harus berada dalam tepat satu periode terbuka; tanggal asli tidak digeser SECRET").is_none());
     }
 }

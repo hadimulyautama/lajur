@@ -6,6 +6,8 @@ use serde::{
 use std::{collections::BTreeMap, env, path::PathBuf, sync::Arc};
 
 pub struct Database {
+    #[cfg(test)]
+    pub(crate) block_connections_in_unit_tests: bool,
     pub host: String,
     pub name: String,
     pub ca: PathBuf,
@@ -105,6 +107,8 @@ impl Database {
             return Err(unavailable());
         }
         Ok(Arc::new(Self {
+            #[cfg(test)]
+            block_connections_in_unit_tests: true,
             host,
             name,
             ca,

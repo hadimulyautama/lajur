@@ -40,6 +40,26 @@ def sources(conn,*,payments=None,assets=None):
  """+asset_sql+" )"
 
 
+
+def control_accounts(conn):
+    # Source68 owns the shared historical AP/tax role spine. Tax remains
+    # excluded from supplier reconciliation. Older schemas retain the exact
+    # former query until the new source is installed by the formal rollout.
+    from . import receiving_startup68 as receiving
+    footprint=conn.execute(receiving.FOOTPRINT).fetchone()
+    if footprint!=(False,):
+        if footprint!=(True,)or not receiving.ready(conn):
+            raise ValueError('Metadata kontrol Penerimaan/Utang Pemasok belum terverifikasi.')
+        return " SELECT kode FROM lajur.akun_kontrol_pemasok68 WHERE peran='utang_pemasok' UNION SELECT akun_utang FROM posisi"
+    from . import rekonsiliasi_bank_gate as legacy
+    if not legacy.ready(conn):raise ValueError('Metadata sumber Utang Pemasok belum terverifikasi.')
+    return """ SELECT kode FROM kelompok UNION SELECT akun_utang FROM posisi
+ UNION SELECT akun_lawan FROM lajur.item_dokumen_biaya WHERE mode_bayar='terutang'
+ UNION SELECT akun_utang FROM lajur.pembelian_barang_stok
+ UNION SELECT akun_utang FROM lajur.biaya_terutang WHERE jurnal_id IS NOT NULL
+ UNION SELECT r.kode FROM lajur.kontak c JOIN lajur.rekening r ON(r.perusahaan_id,r.kode)=(c.perusahaan_id,c.detail->>'akun_utang')
+ WHERE 'pemasok'=ANY(c.tipe) AND r.kategori='liabilitas' AND r.saldo_normal='kredit'"""
+
 def report(conn,cutoff,page=1):
     if type(page) is not int or not 1<=page<=100000:raise ValueError('Halaman tidak valid.')
     from . import pembelian_bayar_gate
@@ -53,12 +73,7 @@ def report(conn,cutoff,page=1):
  SELECT kode FROM lajur.rekening WHERE kode='2100' AND kategori='liabilitas'
  UNION SELECT r.kode FROM lajur.rekening r JOIN kelompok k ON r.induk_kode=k.kode WHERE r.kategori='liabilitas'
  ), kontrol(kode) AS(
- SELECT kode FROM kelompok UNION SELECT akun_utang FROM posisi
- UNION SELECT akun_lawan FROM lajur.item_dokumen_biaya WHERE mode_bayar='terutang'
- UNION SELECT akun_utang FROM lajur.pembelian_barang_stok
- UNION SELECT akun_utang FROM lajur.biaya_terutang WHERE jurnal_id IS NOT NULL
- UNION SELECT r.kode FROM lajur.kontak c JOIN lajur.rekening r ON(r.perusahaan_id,r.kode)=(c.perusahaan_id,c.detail->>'akun_utang')
- WHERE 'pemasok'=ANY(c.tipe) AND r.kategori='liabilitas' AND r.saldo_normal='kredit'
+"""+control_accounts(conn)+"""
  ), buku AS(
  SELECT b.akun,sum(b.kredit::numeric-b.debit::numeric)nilai FROM lajur.baris_jurnal b JOIN lajur.jurnal j ON(j.perusahaan_id,j.id)=(b.perusahaan_id,b.jurnal_id)
  WHERE j.tanggal<=%s GROUP BY b.akun

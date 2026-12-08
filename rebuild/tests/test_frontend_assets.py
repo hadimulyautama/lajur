@@ -34,3 +34,16 @@ class FrontendAssets(unittest.TestCase):
   (self.root/'assets'/'picker-ab.js').write_text('/* synthetic */')
   self.write({'src/picker-entry.tsx':dict(file='assets/picker-ab.js',imports=['missing'])})
   self.assertEqual(assets.markup(),'')
+
+
+ def test_receiving_has_its_own_complete_entry_and_static_allowlist(self):
+  self.ready()
+  (self.root/'assets'/'receiving-new.js').write_text('/* synthetic */')
+  manifest=json.loads((self.root/'.vite/manifest.json').read_text())
+  manifest['index.html']=dict(file='assets/receiving-new.js',imports=['_shared'])
+  self.write(manifest)
+  with patch.dict(os.environ,LAJUR_RECEIVING_ENABLED='0'):self.assertEqual(assets.receiving_markup(),'')
+  with patch.dict(os.environ,LAJUR_RECEIVING_ENABLED='1'):
+   html=assets.receiving_markup();self.assertIn('receiving-new.js',html);self.assertNotIn('picker-ab.js',html)
+   self.assertEqual(assets.asset('assets/receiving-new.js').media_type,'text/javascript')
+  self.assertIsNone(assets.artifact('unlisted-entry'))

@@ -61,6 +61,10 @@ from .transfer_web import router as transfer_router
 app.include_router(transfer_router)
 from .transfer_koreksi_web import router as transfer_koreksi_router
 app.include_router(transfer_koreksi_router)
+from .receiving_web import router as receiving_web_router
+from .receiving_api import router as receiving_api_router
+app.include_router(receiving_web_router)
+app.include_router(receiving_api_router)
 from .pengadaan67_web import router as pengadaan67_router
 app.include_router(pengadaan67_router)
 from .pembelian_web import router as pembelian_router

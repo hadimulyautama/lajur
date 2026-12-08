@@ -90,3 +90,12 @@ statis. Deadline/cancellation/TLS/commit-ACK loss belum diuji dengan database.
 Belum push atau deploy. Pekerjaan penerimaan stok/GRNI, UI lengkap, QA gabungan
 dan gerbang migrasi/pemulihan/runtime tetap harus dikerjakan; tidak ada klaim
 terhalang koneksi Mac atau persetujuan deploy pada checkpoint ini.
+
+
+## Pembaruan8Des — menggantikan status scaffold di atas
+
+Adapter SQL68, typed reader, metadata native dan React Penerimaan kini sudah
+diimplementasi serta dihubungkan di kode(default flag0). Detail bukti dan
+gerbang belum selesai ada pada PENERIMAAN-BARANG-CHECKPOINT.md. Paket tetap
+satu rilis Penerimaan+SearchSelect; belum push/deploy. Native signed HTTP masih
+perlu lab CA+leaf sah; jangan menganggap build/unit sebagai kelulusan Beta.

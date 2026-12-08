@@ -34,7 +34,7 @@ def resolve(request,active):
     if company is None:raise web.HTTPException(403,'Pilih perusahaan terlebih dahulu.')
     with db.identitas()as c:
         row=c.execute("""SELECT p.role_name,r.oid::bigint,c.nama,
-          (extract(epoch FROM s.berakhir_pada)*1000)::bigint,CURRENT_DATE::text
+          (extract(epoch FROM s.berakhir_pada)*1000)::bigint,(CURRENT_TIMESTAMP AT TIME ZONE 'Asia/Jakarta')::date::text
           FROM lajur.sesi s JOIN lajur.pengguna u ON u.id=s.pengguna_id
           JOIN lajur.keanggotaan m ON(m.pengguna_id,m.perusahaan_id)=(s.pengguna_id,s.perusahaan_id)
           JOIN lajur.prinsipal p ON(p.pengguna_id,p.perusahaan_id)=(m.pengguna_id,m.perusahaan_id)
@@ -97,6 +97,7 @@ def _dispatch(request,suffix,body):
         active=web._session(request)
         if os.environ.get('LAJUR_RECEIVING_ENABLED')!='1':
             return error('unavailable','Penerimaan Barang belum diaktifkan.',503)
+        if writing and os.environ.get('LAJUR_POSTING_ENABLED')!='1':return error('forbidden','Pencatatan transaksi sedang dinonaktifkan.',403)
         if active[1]is None:return error('forbidden','Pilih perusahaan terlebih dahulu.',403)
         expected=request.headers.getlist('x-lajur-company')
         if len(expected)!=1 or expected[0]!=str(active[1]):
@@ -156,7 +157,7 @@ def _bootstrap(request):
         if not re.fullmatch('[A-Za-z0-9_-]{40,100}',csrf)or not hmac.compare_digest(hashlib.sha256(csrf.encode()).hexdigest(),active[2]):
             return error('forbidden','Sesi formulir perlu dibuka kembali.',403)
         return JSONResponse(dict(api_version='1',actor_id=resolved.identity.actor,company_id=resolved.identity.company,
-            company_name=resolved.company_name,csrf_token=csrf,today=resolved.today,capabilities=dict(read=True,write=True)),headers=HEADERS)
+            company_name=resolved.company_name,csrf_token=csrf,today=resolved.today,capabilities=dict(read=True,write=os.environ.get('LAJUR_POSTING_ENABLED')=='1')),headers=HEADERS)
     except web.HTTPException as exc:return error('unauthenticated'if exc.status_code==401 else'forbidden','Periksa sesi dan perusahaan sebelum melanjutkan.',exc.status_code)
     except(psycopg.Error,ValueError,TypeError):return error('unavailable','Akses belum dapat diperiksa.',503)
 

@@ -19,7 +19,7 @@ authorize=auth.authorize
 
 
 def verify(conn):
-    if not spec.ready(conn):raise HTTPException(503,'Penawaran/Pemesanan barang belum siap; tidak ada perubahan disimpan.')
+    if not spec.installed(conn)or not gate.ready(conn):raise HTTPException(503,'Penawaran/Pemesanan barang belum siap; tidak ada perubahan disimpan.')
     shared.bind_verified(conn)
 
 
