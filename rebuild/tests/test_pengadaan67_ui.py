@@ -63,6 +63,13 @@ def record(values):
 
 
 class ProcurementUI(unittest.TestCase):
+    def test_validation_names_the_operator_row_and_field_without_losing_control_binding(self):
+        values,options=fixture();values['raw']['item'][0]['jumlah']='0'
+        body=ui.editor(uuid4(),values,options,error='item.0.jumlah harus lebih dari nol.',field='item.0.jumlah')
+        self.assertIn('Barang 1 — Jumlah harus lebih dari nol.',body)
+        self.assertIn('name="item.0.jumlah" value="0" required aria-invalid="true"',body)
+        self.assertEqual(Fields(body).submit()['item.0.jumlah'],'0')
+
     def test_editor_roundtrips_40_rows_into_real_parser(self):
         values,options=fixture(40);ident=uuid4();fields=Fields(ui.editor(ident,values,options));parsed=domain.parse(fields.submit())
         self.assertEqual(domain.normalize_input(parsed['raw']),domain.normalize_input(values['raw']));self.assertEqual(len(parsed['raw']['item']),40)

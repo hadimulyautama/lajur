@@ -1,6 +1,6 @@
 """Commercial purchasing presentation. No stock, tax arithmetic or posting."""
 from html import escape
-import json
+import json,re
 from . import pembelian_dokumen_ui as base,aset_ui_web as ui
 from .pembelian_navigasi67 import nav
 from .isian_tanggal import field as date_field,STYLE as DATE_STYLE,SCRIPT as DATE_SCRIPT
@@ -17,6 +17,11 @@ STYLE=base.STYLE+'''<style>.supplier-goods .goods-main{grid-template-columns:min
 
 
 STYLE+=ui.STYLE
+
+
+def friendly_error(value):
+    labels={'produk':'Produk','produk_revisi':'Versi produk','nama':'Nama produk','jumlah':'Jumlah','satuan':'Satuan','harga':'Harga satuan','mode_pajak':'Estimasi PPN','pajak_id':'Pajak pembelian','versi_pajak':'Versi pajak','deskripsi':'Deskripsi','id':'Identitas barang'}
+    return re.sub(r'\bitem\.(\d+)\.([a-z_]+)',lambda m:'Barang '+str(int(m[1])+1)+' — '+labels.get(m[2],m[2].replace('_',' ').capitalize()),str(value))
 
 
 def h(value):return escape(str(value),quote=True)
@@ -77,7 +82,7 @@ def editor(ident,values,options,record=None,*,error='',field='',snapshot=None,un
     raw=values['raw'];kind=values['jenis'];locked=bool(record and record['snapshot'].get('asal_penawaran'));root=DETAIL+str(ident)
     body=STYLE+nav(stage(kind))+'<section class="panel"><h2>'+('Ubah 'if record else'Tambah ')+title(kind)+'</h2><p>'+NOTICE+'</p>'
     if values.get('duplikat_dari'):body+='<p>Dokumen baru dari '+h(values['duplikat_dari'])+'. Nomor dan status baru diberikan saat Simpan; sumber tetap utuh.</p>'
-    if error:body+='<p role="alert" tabindex="-1" id="document-error">'+h(error)+'</p>'
+    if error:body+='<p role="alert" tabindex="-1" id="document-error">'+h(friendly_error(error))+'</p>'
     if uncertain:body+=ui.recovery(BASE+'/status/'+values['permintaan'])
     body+=ui.form_open(root+'/simpan',uncertain).replace('<form ','<form class="supplier-goods" data-commercial-editor ',1)+_envelope(values)+hidden('tujuan',raw.get('tujuan','stok'))
     body+='<button type="submit" name="aksi" value="simpan" hidden aria-hidden="true" tabindex="-1">Simpan</button>'
@@ -147,7 +152,7 @@ def detail(record,writable=True):
 
 def conversion(source,newid,values,*,error='',field='',snapshot=None,uncertain=False):
     root=DETAIL+str(newid);raw=values['raw'];body=STYLE+nav('pemesanan')+'<section class="panel"><h2>Pemesanan dari '+h(source['nomor'])+'</h2><p>'+FULL+'</p><p>'+NOTICE+'</p>'+_goods(source['snapshot'])
-    if error:body+='<p role="alert" id="document-error">'+h(error)+'</p>'
+    if error:body+='<p role="alert" id="document-error">'+h(friendly_error(error))+'</p>'
     if uncertain:body+=ui.recovery(BASE+'/status/'+values['permintaan'])
     body+=ui.form_open(root+'/simpan',uncertain)+_envelope(values)+hidden('tujuan','stok')+'<fieldset'+(' disabled'if uncertain else'')+'>'+DATE_STYLE+date_field('tanggal','Tanggal Pemesanan',raw.get('tanggal',''),prefix='commercial-order',help_id='commercial-order-help')+control('referensi','Referensi (opsional)',raw.get('referensi',''),attrs='maxlength="160"')+'<p id="commercial-order-help">Versi Penawaran sumber dan seluruh rincian disalin tanpa menghitung ulang harga, rasio atau estimasi PPN.</p></fieldset><div class="document-actions"><button name="aksi" value="simpan">'+('Kirim ulang permintaan yang sama'if uncertain else'Simpan Pemesanan')+'</button>'+link(path(source),'Batal')+'</div>'
     if uncertain:body+=hidden('tanggal',raw.get('tanggal',''))+hidden('referensi',raw.get('referensi',''))
@@ -157,7 +162,7 @@ def conversion(source,newid,values,*,error='',field='',snapshot=None,uncertain=F
 def action(record,action,values,*,error='',field='',snapshot=None,uncertain=False):
     label={'setujui':'Setujui','tolak':'Tolak','hapus':'Hapus','batal':'Batalkan'}[action];root=path(record)
     body=STYLE+nav(stage(record['jenis']))+'<section class="panel"><h2>'+label+' '+h(record['nomor'])+'</h2><p>Dokumen dan audit tetap tercatat. Tindakan ini tidak mengubah jurnal, stok, utang atau kas.</p>'
-    if error:body+='<p role="alert" id="document-error">'+h(error)+'</p>'
+    if error:body+='<p role="alert" id="document-error">'+h(friendly_error(error))+'</p>'
     if uncertain:body+=ui.recovery(BASE+'/status/'+values['permintaan'])
     body+=ui.form_open(root+'/aksi/'+action,uncertain)+''.join(hidden(k,values.get(k,''))for k in CONTROL if k!='alasan')+'<fieldset'+(' disabled'if uncertain else'')+'>'+control('alasan','Alasan / catatan',values.get('alasan',''),required=action!='setujui',attrs='maxlength="500"')+'</fieldset><div class="document-actions"><button name="aksi" value="'+action+'">'+('Kirim ulang permintaan yang sama'if uncertain else label)+'</button>'+link(root,'Batal')+'</div>'
     if uncertain:body+=hidden('alasan',values.get('alasan',''))
