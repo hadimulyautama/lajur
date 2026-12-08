@@ -29,3 +29,5 @@ Full CI **NOT RUN**, menunggu perintah eksplisit. Workflow lama428957709 tetap d
 Batas: fixture bukan Beta. Belum hosted POST, Safari/WebKit, HP fisik atau benchmark skala representatif. TanpaJavaScript, Batal tetap ke tab tepat dan HeaderBack mempunyai GET aman; pemulihan filter/posisi melalui sessionStorage memerlukan JavaScript. Tidak mengklaim semua alur tanpaJS sama dengan JS.
 
 Dampak Website ID/EN: patch internal autentikasi/presentasi Pembelian, tanpa perubahan API publik, konten atau klaim Website; tidak mengubah/deploy aplikasi lain. Fase lama diselesaikan tanpa retrofit arsitektur. Agenda baru Penerimaan dari Pemesanan harus mengikuti standar HMU baru sejak desain dan tetap memakai satu penulis stok/jurnal yang sah.
+
+Remote targeted run48087950354 pada2158ca2 menemukan fixture test_pembelian_web.Scaffold yang belum menyatakan fitur aset aktif tetapi meminta seluruh tab tampil. Fixture diperjelas dengan dua flag aktif; seluruh assertion kerangka sebelum query tetap utuh. Kode aplikasi/manifest tidak berubah, bukti flag0 aktual tetap lulus; run merah tidak dinyatakan lulus dan targeted exact head baru tetap wajib.

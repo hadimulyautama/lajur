@@ -1,5 +1,5 @@
 """Read failures must not be presented as uncertain posting; no external DB."""
-import sys,unittest
+import sys,os,unittest
 from pathlib import Path
 from uuid import uuid4
 from unittest.mock import patch
@@ -59,7 +59,7 @@ class Outcome(unittest.TestCase):
 class Scaffold(unittest.IsolatedAsyncioTestCase):
     async def test_form_controls_and_navigation_precede_any_source_query(self):
         request=SimpleNamespace(url=SimpleNamespace(path=ui.BASE+'/baru'),cookies={'lajur_csrf':'fixture'});active=('actor','company','session');calls=[]
-        with patch.object(ui,'session_for',return_value=active),patch.object(ui.web,'_session',return_value=active),patch.object(ui.web,'_page',return_value=HTMLResponse('<main>LAJUR_PRIVATE_STREAM_CONTENT_7fb92</main>')),patch.object(ui.web,'_principal',side_effect=lambda *args,**kwargs:calls.append('query') or (_ for _ in ()).throw(psycopg.OperationalError('not yet'))):
+        with patch.dict(os.environ,{'LAJUR_ASET_TETAP_ENABLED':'1','LAJUR_POSTING_ENABLED':'1'}),patch.object(ui,'session_for',return_value=active),patch.object(ui.web,'_session',return_value=active),patch.object(ui.web,'_page',return_value=HTMLResponse('<main>LAJUR_PRIVATE_STREAM_CONTENT_7fb92</main>')),patch.object(ui.web,'_principal',side_effect=lambda *args,**kwargs:calls.append('query') or (_ for _ in ()).throw(psycopg.OperationalError('not yet'))):
             r=ui.form_page(request);first=await anext(r.body_iterator)
         self.assertEqual(calls,[])
         for label in ('Penawaran','Pemesanan','Tagihan','Simpan Pembelian','Nomor faktur pemasok','Pembayaran: Bayar Nanti','data-loading="1"','aria-current="page"'):self.assertIn(label,first)
