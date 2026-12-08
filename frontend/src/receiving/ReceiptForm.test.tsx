@@ -2,7 +2,7 @@ import {beforeEach,describe,it,expect,vi} from 'vitest';
 import {render,screen,waitFor} from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import {QueryClient,QueryClientProvider} from '@tanstack/react-query';
-import {MemoryRouter,Route,Routes} from 'react-router-dom';
+import {createMemoryRouter,RouterProvider} from 'react-router-dom';
 import {ReceiptForm} from './ReceiptForm';
 import {COMMANDS,quantity,isZero,priceMinor,rupiah,returnPath,pending,type Schema,type Session} from './api';
 const uuid=(n:number)=>'10000000-0000-4000-8000-'+String(n).padStart(12,'0');
@@ -30,8 +30,9 @@ beforeEach(()=>{
 });
 function setup(){
  const uncertain=vi.fn(),lost=vi.fn();const user=userEvent.setup();const cache=new QueryClient({defaultOptions:{queries:{retry:false,gcTime:0},mutations:{retry:false}}});
- render(<QueryClientProvider client={cache}><MemoryRouter initialEntries={['/new']}><Routes><Route path="/new" element={<ReceiptForm session={session} order={order} onUncertain={uncertain} onAccessLost={lost}/>}/><Route path="/:id" element={<h1>Detail tersimpan</h1>}/></Routes></MemoryRouter></QueryClientProvider>);
- return {user,uncertain,lost};
+ const router=createMemoryRouter([{path:"/new",element:<ReceiptForm session={session} order={order} onUncertain={uncertain} onAccessLost={lost}/>},{path:"/:id",element:<h1>Detail tersimpan</h1>}],{initialEntries:["/previous","/new"],initialIndex:1});
+ render(<QueryClientProvider client={cache}><RouterProvider router={router}/></QueryClientProvider>);
+ return {user,uncertain,lost,router};
 }
 async function fill(user:ReturnType<typeof userEvent.setup>){
  await user.click(screen.getByRole('combobox',{name:/Gudang penerima/}));await user.click(await screen.findByRole('option',{name:'Gudang Utama'}));await user.type(screen.getByRole('textbox',{name:'Jumlah tiba Gabah'}),'60');
@@ -72,6 +73,19 @@ describe('Penerimaan one-save contract',()=>{
  it('cancelled navigation does not write a receipt or create a pending request',async()=>{
   const{user}=setup();await fill(user);await user.click(screen.getByRole('button',{name:'Batal'}));
   expect(screen.getByRole('textbox',{name:'Jumlah tiba Gabah'})).toHaveValue('60');expect(calls.filter(x=>x.path.endsWith(COMMANDS))).toHaveLength(0);expect(pending(session)).toBeNull();
+ });
+ it('guards browser Back on dirty input and never sends a command',async()=>{
+  const{user,router}=setup();await fill(user);
+  await router.navigate(-1);
+  await waitFor(()=>expect(confirm).toHaveBeenCalledTimes(1));
+  expect(screen.getByRole('textbox',{name:'Jumlah tiba Gabah'})).toHaveValue('60');
+  expect(router.state.location.pathname).toBe('/new');
+  expect(calls.filter(x=>x.path.endsWith(COMMANDS))).toHaveLength(0);
+  vi.mocked(confirm).mockReturnValueOnce(true);
+  await router.navigate(-1);
+  await screen.findByRole('heading',{name:'Detail tersimpan'});
+  expect(router.state.location.pathname).toBe('/previous');
+  expect(calls.filter(x=>x.path.endsWith(COMMANDS))).toHaveLength(0);
  });
  it('shows quantity field error before disabled Save can be pressed',async()=>{
   const{user}=setup();await fill(user);const qty=screen.getByRole('textbox',{name:'Jumlah tiba Gabah'});await user.clear(qty);await user.type(qty,'1.1234567');

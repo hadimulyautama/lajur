@@ -1,7 +1,7 @@
 import {useCallback,useEffect,useMemo,useRef,useState} from 'react';
 import {useForm} from 'react-hook-form';
 import {useQueryClient} from '@tanstack/react-query';
-import {useNavigate} from 'react-router-dom';
+import {useBlocker,useNavigate} from 'react-router-dom';
 import {SearchSelect,ChoiceAccessChanged,type Choice} from '../components/SearchSelect';
 import {ApiError,COMMANDS,request,scope,quantity,isZero,priceMinor,priceInput,rupiah,remember,forget,type Schema,type Session} from './api';
 type Values={warehouse_id:string;received_on:string;delivery_number:string;reference:string;verified:boolean;control_on:string;grni_account:string;evidence:string;reason:string;items:{order_item_id:string;quantity:string;price:string}[]};
@@ -16,6 +16,13 @@ export function ReceiptForm({session,order,receipt,action,returnTo='/',onUncerta
  const form=useForm<Values>({defaultValues:defaults,mode:'onChange',reValidateMode:'onChange'});const values=form.watch();const [preview,setPreview]=useState<{key:string;data:Schema['Preview']}|null>(null);
  const [previewError,setPreviewError]=useState('');const[previewAttempt,setPreviewAttempt]=useState(0);const [saveError,setSaveError]=useState('');const [busy,setBusy]=useState(false);const [checking,setChecking]=useState(false);const [uncertain,setUncertain]=useState(false);
  const lock=useRef(false);const completed=useRef(false);const dirty=form.formState.isDirty;
+ const leaving=useRef(false);
+ const blocker=useBlocker(({currentLocation,nextLocation})=>!leaving.current&&!completed.current&&(dirty||busy||uncertain)&&currentLocation.key!==nextLocation.key);
+ useEffect(()=>{
+  if(blocker.state!=='blocked')return;
+  if(busy||uncertain){blocker.reset();return;}
+  if(confirm('Tinggalkan isian yang belum disimpan?')){leaving.current=true;blocker.proceed();}else blocker.reset();
+ },[blocker,busy,uncertain]);
  const deleting=action==='delete';const physicalLocked=action==='recognize';
  const command=useMemo<Schema['Command']|null>(()=>{
   if(deleting)return {...ids,company_id:session.company_id,order_id:order.summary.id,order_revision:order.summary.revision,revision:receipt!.summary.revision,action:'delete',reason:values.reason.trim(),input:null,fingerprint:null};
@@ -37,12 +44,12 @@ export function ReceiptForm({session,order,receipt,action,returnTo='/',onUncerta
   return()=>{clearTimeout(timer);controller.abort();setChecking(false);};
  },[key,uncertain,previewAttempt]);
  useEffect(()=>{
-  const leave=(e:BeforeUnloadEvent)=>{if(dirty||busy||uncertain){e.preventDefault();e.returnValue='';}};
-  const click=(e:MouseEvent)=>{const anchor=(e.target as Element)?.closest('a');if(!anchor||e.defaultPrevented||!anchor.href||anchor.target==='_blank')return;const u=new URL(anchor.href,location.href);if(u.href===location.href)return;if((busy||uncertain)||dirty&&!confirm('Tinggalkan isian yang belum disimpan?')){e.preventDefault();e.stopPropagation();}};
+  const leave=(e:BeforeUnloadEvent)=>{if(!completed.current&&!leaving.current&&(dirty||busy||uncertain)){e.preventDefault();e.returnValue='';}};
+  const click=(e:MouseEvent)=>{const anchor=(e.target as Element)?.closest('a');if(!anchor||e.defaultPrevented||e.button!==0||e.metaKey||e.ctrlKey||e.shiftKey||e.altKey||!anchor.href||anchor.target==='_blank')return;const u=new URL(anchor.href,location.href);if(u.href===location.href||completed.current||leaving.current)return;if(u.origin===location.origin&&(u.pathname==='/pembelian/penerimaan'||u.pathname.startsWith('/pembelian/penerimaan/')))return;if(busy||uncertain){e.preventDefault();e.stopPropagation();return;}if(dirty){if(!confirm('Tinggalkan isian yang belum disimpan?')){e.preventDefault();e.stopPropagation();}else leaving.current=true;}};
   window.addEventListener('beforeunload',leave);document.addEventListener('click',click,true);return()=>{window.removeEventListener('beforeunload',leave);document.removeEventListener('click',click,true);};
  },[dirty,busy,uncertain]);
  const loadChoice=useCallback((kind:'warehouse'|'grni_account')=>async(q:string,page:number,signal:AbortSignal)=>{try{return await request<Schema['ChoicePage']>('/choices?'+new URLSearchParams({kind,q,page:String(page)}),session,signal);}catch(e){if(e instanceof ApiError&&[401,403].includes(e.status))throw new ChoiceAccessChanged();throw e;}},[session]);
- const cancel=()=>{if(busy||uncertain)return;if(!dirty||confirm('Batalkan isian yang belum disimpan?'))navigate(receipt?'/'+receipt.summary.id:returnTo,{state:{returnTo}});};
+ const cancel=()=>{if(busy||uncertain)return;if(!dirty||confirm('Batalkan isian yang belum disimpan?')){leaving.current=true;navigate(receipt?'/'+receipt.summary.id:returnTo,{state:{returnTo}});}};
  const submit=form.handleSubmit(async()=>{
   if(lock.current||!command||!preview||preview.key!==key||uncertain)return;lock.current=true;setBusy(true);setSaveError('');
   let sent=false;try{
@@ -56,7 +63,7 @@ export function ReceiptForm({session,order,receipt,action,returnTo='/',onUncerta
   }finally{if(!completed.current){setBusy(false);lock.current=false;}}
  });
  return <form onSubmit={submit} className="receiving-form" noValidate={false}>
-  <div className="receiving-section"><div><span className="eyebrow">{order.summary.number} · {order.summary.supplier.label}</span><h2>{deleting?'Hapus penerimaan':physicalLocked?'Akui stok penerimaan':receipt?'Ubah penerimaan':'Terima barang'}</h2></div>
+  <div className="receiving-section"><div className="receiving-heading"><div><span className="eyebrow">{order.summary.number} · {order.summary.supplier.label}</span><h2>{deleting?'Hapus penerimaan':physicalLocked?'Akui stok penerimaan':receipt?'Ubah penerimaan':'Terima barang'}</h2></div><button type="button" className="btn btn-outline-secondary back-link" onClick={cancel} disabled={busy||uncertain}><span aria-hidden="true">←</span> Kembali</button></div>
    <p>{deleting?'Penerimaan dihapus dari saldo aktif. Jurnal asal dan riwayat tetap ada; pembalik dibuat bila diperlukan.':physicalLocked?'Barang fisik yang sama akan diakui sebagai persediaan. Tidak menerima barang lagi.':'Isi jumlah yang benar-benar tiba. Sisa pesanan tetap terbuka.'}</p>
   </div>
   <fieldset disabled={busy||uncertain||deleting||physicalLocked} className="receiving-section">
@@ -66,7 +73,7 @@ export function ReceiptForm({session,order,receipt,action,returnTo='/',onUncerta
     <label>Referensi<input maxLength={240} {...form.register('reference')}/></label></div>
    <h3>Barang diterima</h3><div className="receiving-items">{order.items.map((item,index)=><div className="receiving-item" key={item.id}>
     <div><strong>{item.label}</strong><small>Dipesan {item.ordered} {item.source_unit} · Tiba fisik {item.received} · Sisa tiba {item.remaining}</small><small>Masuk stok buku {item.recognized} {item.source_unit}</small><small>1 {item.source_unit} memakai rasio {item.ratio_base}/{item.ratio_source} {item.base_unit} dari pesanan.</small></div>
-    <label>Jumlah tiba ({item.source_unit})<input inputMode="decimal" aria-label={'Jumlah tiba '+item.label} {...form.register(('items.'+index+'.quantity') as `items.${number}.quantity`,{validate:v=>!v||isZero(v)||!!quantity(v)||'Maksimal enam angka desimal.'})}/><span className="field-error">{form.formState.errors.items?.[index]?.quantity?.message}</span></label>
+    <label>Jumlah tiba ({item.source_unit})<input inputMode="decimal" aria-invalid={!!form.formState.errors.items?.[index]?.quantity} aria-describedby={'receiving-quantity-error-'+item.id} aria-label={'Jumlah tiba '+item.label} {...form.register(('items.'+index+'.quantity') as `items.${number}.quantity`,{validate:v=>!v||isZero(v)||!!quantity(v)||'Maksimal enam angka desimal.'})}/><span id={'receiving-quantity-error-'+item.id} className="field-error">{form.formState.errors.items?.[index]?.quantity?.message}</span></label>
    </div>)}</div><p className="muted">Kosongkan atau isi 0 untuk barang yang belum tiba. Harga dan jumlah resmi diperiksa ulang saat Simpan.</p>
   </fieldset>
   {!deleting&&<fieldset className="receiving-section" disabled={busy||uncertain}>
@@ -76,14 +83,14 @@ export function ReceiptForm({session,order,receipt,action,returnTo='/',onUncerta
     <SearchSelect label="Akun barang diterima belum ditagih" required value={grni} load={loadChoice('grni_account')} scope={scope(session).join('|')+'|grni'} onChange={choice=>{setGrni(choice);form.setValue('grni_account',choice?.value??'',{shouldDirty:true});}} onAccessChanged={onAccessLost}/></div>
     <label>Dasar verifikasi<input required maxLength={240} placeholder="Dokumen atau bukti kendali dan biaya" {...form.register('evidence')}/></label>
     <p className="muted">Harga per satuan pesanan, tanpa pemisah ribuan. Contoh: 250000 atau 250000,50. Dasar harga baris yang sudah diakui tetap mengikuti histori.</p>
-    {order.items.map((item,index)=>values.items[index]?.quantity&&!isZero(values.items[index]?.quantity??'')&&<label key={item.id}>Biaya persediaan / {item.source_unit} ({item.ratio_base}/{item.ratio_source} {item.base_unit}) · {item.label}<input required inputMode="decimal" {...form.register(('items.'+index+'.price') as `items.${number}.price`,{validate:v=>!!priceMinor(v)||'Isi harga positif, maksimal dua angka desimal.'})}/><span className="field-error">{form.formState.errors.items?.[index]?.price?.message}</span></label>)}
+    {order.items.map((item,index)=>values.items[index]?.quantity&&!isZero(values.items[index]?.quantity??'')&&<label key={item.id}>Biaya persediaan / {item.source_unit} ({item.ratio_base}/{item.ratio_source} {item.base_unit}) · {item.label}<input required inputMode="decimal" aria-invalid={!!form.formState.errors.items?.[index]?.price} aria-describedby={'receiving-price-error-'+item.id} {...form.register(('items.'+index+'.price') as `items.${number}.price`,{validate:v=>!!priceMinor(v)||'Isi harga positif, maksimal dua angka desimal.'})}/><span id={'receiving-price-error-'+item.id} className="field-error">{form.formState.errors.items?.[index]?.price?.message}</span></label>)}
    </>}
   </fieldset>}
   {action&&<div className="receiving-section"><label>Alasan {deleting?'hapus':'perubahan'}<input required maxLength={240} disabled={busy||uncertain} {...form.register('reason')}/></label></div>}
   <section className="receiving-section receiving-impact" aria-labelledby="impact-title" aria-busy={checking}>
    <h3 id="impact-title">Dampak sebelum Simpan</h3>
    {checking?<p role="status">Menghitung dampak…</p>:preview?.key===key?<><p>{preview.data.message}</p><div className="receiving-items">{preview.data.items.map(item=><div key={item.order_item_id}><strong>{item.label}</strong><span>{item.quantity} {item.source_unit} → {item.base_quantity} {item.base_unit}</span><small>Sisa sesudah ini {item.remaining_after} {item.source_unit} · Nilai {rupiah(item.value_minor)}</small></div>)}</div><strong>Total nilai {rupiah(preview.data.total_minor)}</strong>
-    {preview.data.journal.length>0&&<div className="table-wrap"><table><caption>Jurnal termasuk pembalik bila ada</caption><thead><tr><th>Akun</th><th>Debit</th><th>Kredit</th></tr></thead><tbody>{preview.data.journal.map((line,i)=><tr key={i}><td>{line.account} · {line.label}</td><td>{rupiah(line.debit_minor)}</td><td>{rupiah(line.credit_minor)}</td></tr>)}</tbody></table></div>}
+    {preview.data.journal.length>0&&<div className="table-wrap" role="region" tabIndex={0} aria-label="Rincian dampak jurnal"><table><caption>Jurnal termasuk pembalik bila ada</caption><thead><tr><th>Akun</th><th>Debit</th><th>Kredit</th></tr></thead><tbody>{preview.data.journal.map((line,i)=><tr key={i}><td>{line.account} · {line.label}</td><td>{rupiah(line.debit_minor)}</td><td>{rupiah(line.credit_minor)}</td></tr>)}</tbody></table></div>}
    </>:<p role={previewError?'alert':'status'}>{previewError||(deleting?'Isi alasan Hapus untuk melihat pembalik dan dampaknya.':'Pilih gudang dan isi sedikitnya satu jumlah tiba lebih dari 0. Lengkapi data biaya jika sekaligus mencatat persediaan. Dampak tampil otomatis.')}</p>}
    {previewError&&<button type="button" className="btn btn-outline-secondary" onClick={()=>setPreviewAttempt(n=>n+1)}>Hitung ulang dampak</button>}
   </section>

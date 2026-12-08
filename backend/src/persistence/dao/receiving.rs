@@ -56,6 +56,8 @@ pub fn unavailable() -> Failure {
 }
 fn known_business_message(message: &str) -> Option<Failure> {
     let (code,field,text) = match message {
+        "Pilih Barang aktif berprofil persediaan milik perusahaan" =>
+            ("validation","input.items","Barang pada Pemesanan memerlukan profil persediaan aktif. Lengkapi akun persediaan dan HPP pada Produk, lalu periksa kembali penerimaan."),
         "Tanggal harus berada dalam tepat satu periode terbuka; tanggal asli tidak digeser" =>
             ("period_closed","input.received_on","Tanggal harus berada dalam periode terbuka. Tanggal asli tidak digeser."),
         "Jumlah diterima melebihi sisa Pesanan" =>
@@ -223,6 +225,9 @@ mod failure_tests {
         let quantity=known_business_message("Jumlah diterima melebihi sisa Pesanan").unwrap();
         assert_eq!(quantity.code,"insufficient_source");
         assert_eq!(quantity.field,"input.items");
+        let profile=known_business_message("Pilih Barang aktif berprofil persediaan milik perusahaan").unwrap();
+        assert_eq!(profile.code,"validation");
+        assert_eq!(profile.field,"input.items");
         assert!(known_business_message("private database diagnostic").is_none());
         assert!(known_business_message("Tanggal harus berada dalam tepat satu periode terbuka; tanggal asli tidak digeser SECRET").is_none());
     }

@@ -75,3 +75,30 @@ sebelum resume; dokumen atau role fixture yang sukses tidak dibuat ulang.
 Tidak rollback kode ke #83 setelah schema68. Reader68-compatible flag0 harus
 tersedia; tidak downgrade/hapus data atau memakai forwardregistry sebagai
 bypass readiness. CI penuh hanya atas perintah eksplisit.
+
+## Pembaruan9Desember — kandidat lokal, belum push/deploy
+Lab baru bcdc46355ddf… PG18.7 networknone mempunyai CA terpisah dan leaf
+CA:FALSE/serverAuth yang lolos nama host. Logical restore source67 dan API68
+lulus; ini provisioning fixture baru, bukan klaim disaster recovery. Binding
+OID baru dibuat sebelum baseline; histori tetap dan hanya audit setup Sistem
+bertambah alami. Role manusia NOINHERIT sama dengan sumber, tidak ada GRANT.
+Signed HTTP native A/B, VerifyFull, MAC replay/forgedcompany/invalidpaging
+lulus. Launcher web+Rust UID65532 lulus; SIGTERM menghentikan web dahulu lalu
+Rust dalam0,27s pada fixture idle, bukan uji drain worker aktif22s. Semua worker
+fixture mati. Kesalahan HOME root pada harness diperbaiki ke defaultDockerUID=/.
+Desktop1366 melalui HTTPSproxy tertutup→actualUvicorn→Rust→PG lulus login,
+daftar/form, receive fisik→Ubah→Batal tanpa mutasi→recognize→Hapus.31,25kg/
+Rp312.500 menghasilkan satu jurnal lalu satu pembalik; stok kembali ke sumber.
+Observer stok wajib konteks A/B karena peristiwa_stok adalah view terikat
+konteks, bukan hitung sebagai postgres. Receipt lama yang salah tetap disimpan;
+tiga command sukses tidak diulang. Riwayat DB4versi lulus; render lengkap
+riwayat, HP dan directrecognition/Ubahrecognized belum dibuktikan browser.
+Review QA independen menutup source Backdirty dengan dataRouter/useBlocker,
+state gagal cachedrefetch, fokus dan aria error;9tes form lulus.35tes Rust
+setelah pesan profil lebih jelas lulus. Adaptor operator68 memakai backup4
+beku, bukan mesin baru;25tes guard transisi lulus dan native formal belum
+dijalankan. Reviewer SRE meminta SOURCE67_OBSERVED_HOLD bila ACK gagal; sudah
+diterapkan, tidak ada retrySQL atau anggapan rollback hanya dari registry.
+Build frontend final lulus; native Linux delta4543d81a… binary4a4cb023… lulus.
+Artefak/cache lokal akan dibersihkan sesuai arahan pengguna setelah dependensi
+aktif selesai; bukti, checkpoint, backup relevan dan proyek lain dijaga.
