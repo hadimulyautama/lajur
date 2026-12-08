@@ -160,6 +160,8 @@ BEGIN
  IF EXISTS(SELECT FROM lajur.asal_pesanan_pembelian65 WHERE(perusahaan_id,penawaran_id)=(t,p_id))THEN
   RAISE EXCEPTION USING ERRCODE='P0003',MESSAGE='Pesanan sudah dibuat; sumber Penawaran tetap. Buka Pesanan terkait';END IF;
  IF p_aksi='pesan'THEN
+  IF jsonb_typeof(p_raw)='object'AND p_raw?'item'THEN
+   RAISE EXCEPTION USING ERRCODE='P0003',MESSAGE='Pemesanan sebagian belum tersedia; konversi saat ini hanya seluruh jumlah setiap baris Penawaran';END IF;
   SELECT * INTO STRICT src FROM lajur.versi_dokumen_pembelian65 WHERE(perusahaan_id,id)=(t,p_sumber);
   IF src.status<>'disetujui'OR NOT EXISTS(SELECT FROM lajur.dokumen_pembelian65 WHERE(perusahaan_id,id,jenis)=(t,src.dokumen_id,'penawaran'))
   OR src.revisi<>(SELECT max(revisi)FROM lajur.versi_dokumen_pembelian65 WHERE(perusahaan_id,dokumen_id)=(t,src.dokumen_id))
@@ -187,6 +189,11 @@ BEGIN
    IF prior.snapshot?'asal_penawaran'THEN
     IF isi->>'pemasok'IS DISTINCT FROM prior.snapshot->'asal_penawaran'->'snapshot'->'isian'->>'pemasok'THEN
      RAISE EXCEPTION USING ERRCODE='P0003',MESSAGE='Pemasok Pesanan bersumber harus sama dengan Penawaran yang disetujui';END IF;
+    -- Partial ordering is not supported by this contract. Never let an edit silently
+    -- turn a full conversion into a partial order while retaining a completed source.
+    IF(SELECT jsonb_agg(jsonb_build_array(x->>'id',x->>'jumlah',x->>'satuan')ORDER BY x->>'id')FROM jsonb_array_elements(isi->'item')x)
+    IS DISTINCT FROM(SELECT jsonb_agg(jsonb_build_array(x->>'id',x->>'jumlah',x->>'satuan')ORDER BY x->>'id')FROM jsonb_array_elements(prior.snapshot->'asal_penawaran'->'snapshot'->'isian'->'item')x)THEN
+     RAISE EXCEPTION USING ERRCODE='P0003',MESSAGE='Pesanan dari Penawaran saat ini harus mempertahankan seluruh baris, jumlah dan satuan sumber; pemesanan sebagian belum tersedia';END IF;
     -- Source remains historical even when a permitted order edit changes commercial terms.
     snap:=snap||jsonb_build_object('asal_penawaran',prior.snapshot->'asal_penawaran');
    END IF;

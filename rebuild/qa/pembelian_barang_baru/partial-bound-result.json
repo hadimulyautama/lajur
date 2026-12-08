@@ -1,0 +1,57 @@
+{
+  "state": "PASS_PARTIAL_UNSUPPORTED_BOUNDARY_PROTOTYPE_NOT_FORMAL65",
+  "source_sha256": "f74d49c82af5470897bec75d46b0a9baf3cae5ea590499ec691b5a36e0d8b765",
+  "old_source_sha256": "47f5df5cb364bf487b0960d81e25dad71453cb1ac233dea717424c16ed487781",
+  "checks": [
+    "guard-delta-preserves-function-oid-owner-acl",
+    "partial-conversion-three-of-five-rejected-without-writes",
+    "unsupported-three-never-coerced-to-five-or-marked-complete",
+    "edit-source-order-five-to-three-rejected-without-writes",
+    "supported-full-conversion-retry-does-not-duplicate",
+    "register-journal-stock-depreciation-facts-unchanged"
+  ],
+  "intents": [
+    {
+      "label": "create-five-offered",
+      "doc": "af12b8e7-e105-4cc4-b02a-bf63933e49c1",
+      "event": "0773e6d8-8e19-4db3-9cf8-40dba510aebb",
+      "request": "486a5c0b-0e4e-4ca3-a672-4e2297ff69ff",
+      "state": "COMMIT_OBSERVED"
+    },
+    {
+      "label": "approve-five",
+      "doc": "af12b8e7-e105-4cc4-b02a-bf63933e49c1",
+      "event": "368f9000-a560-4346-9bc8-b945c4f9c94a",
+      "request": "ada30c64-6979-4238-b7e8-f291689d6766",
+      "state": "COMMIT_OBSERVED"
+    },
+    {
+      "label": "explicit-full-five-conversion",
+      "doc": "5ae1e213-cab6-43ff-9d4a-b34c904cc46f",
+      "event": "8c8244e0-2c84-4b10-8e75-3406fc06316a",
+      "request": "e4c95c12-ad1c-4adc-9387-7054d376b486",
+      "state": "COMMIT_OBSERVED"
+    },
+    {
+      "label": "identical-full-order-retry",
+      "doc": "5ae1e213-cab6-43ff-9d4a-b34c904cc46f",
+      "event": "8c8244e0-2c84-4b10-8e75-3406fc06316a",
+      "request": "e4c95c12-ad1c-4adc-9387-7054d376b486",
+      "state": "COMMIT_OBSERVED"
+    }
+  ],
+  "oracle": {
+    "offered": "5",
+    "ordered": "3",
+    "received": "1",
+    "quote_remaining": "2",
+    "order_remaining": "2",
+    "supported": false,
+    "executed_end_to_end": false
+  },
+  "checks_count": 6,
+  "protected_unchanged": true,
+  "full_ci": false,
+  "hosted_writes": 0,
+  "received_one_not_executed": true
+}

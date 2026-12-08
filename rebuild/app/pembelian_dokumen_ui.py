@@ -9,8 +9,11 @@ def h(value):return escape(str(value),quote=True)
 def hidden(name,value):return '<input type="hidden" name="'+h(name)+'" value="'+h(value)+'">'
 
 
-def editor(doc,values,suppliers,*,error='',field='',uncertain=False):
+def editor(doc,values,suppliers,record,*,error='',field='',uncertain=False):
     kind=values['jenis'];base=domain.BASES[kind];raw=values['raw'];body=STYLE+ui.STYLE
+    # Required record argument is the current DB read, including every error/retry render.
+    source_locked=bool(record and record['snapshot'].get('asal_penawaran'))
+    body+='<p class="asset-note" role="note">'+h(domain.CONVERSION_LIMIT)+'</p>'
     if error:body+='<p role="alert" tabindex="-1" id="document-error">'+h(error)+'</p>'
     if uncertain:body+=ui.recovery(base+'/status/'+values['permintaan'])
     body+='<form class="supplier-goods" method="post" action="'+base+'/'+h(doc)+'/simpan"'+(' data-uncertain="1"'if uncertain else'')+'>'
@@ -37,17 +40,17 @@ def editor(doc,values,suppliers,*,error='',field='',uncertain=False):
         for name in('id','produk'):body+=hidden(prefix+name,row.get(name,''))
         body+='<div class="goods-main">'
         for name,label in(('nama','Nama barang baru'),('jumlah','Jumlah'),('satuan','Satuan'),('harga','Harga satuan (Rp)')):
-            body+=control(prefix+name,label,row.get(name,''),required=True,attrs=('inputmode="decimal" data-goods-'+name if name in('jumlah','harga')else'maxlength="160"'))
+            body+=control(prefix+name,label,row.get(name,''),required=True,attrs=('inputmode="decimal" data-goods-'+name if name in('jumlah','harga')else'maxlength="160"')+(' readonly'if source_locked and name in('jumlah','satuan')else''))
         body+='<label>Jumlah harga<output data-goods-subtotal>—</output></label></div><details><summary>Atribut dan deskripsi (opsional)</summary><div class="goods-optional">'
         for name,label in(('jenis','Jenis'),('merek','Merek'),('model','Model'),('spesifikasi','Spesifikasi'),('deskripsi','Deskripsi')):
             body+=control(prefix+name,label,row.get(name,''),multiline=name in('spesifikasi','deskripsi'),attrs='maxlength="80"')
-        body+='</div></details><div class="row-actions"><button class="secondary" type="submit" name="aksi" value="hapus_baris.'+str(index)+'" formnovalidate'+(' disabled'if uncertain or len(raw['item'])==1 else'')+'>Hapus baris '+str(index+1)+'</button></div></fieldset>'
+        body+='</div></details><div class="row-actions"><button class="secondary" type="submit" name="aksi" value="hapus_baris.'+str(index)+'" formnovalidate'+(' disabled'if uncertain or source_locked or len(raw['item'])==1 else'')+'>Hapus baris '+str(index+1)+'</button></div></fieldset>'
     body+=control('pesan','Catatan (opsional)',raw.get('pesan',''),multiline=True)
     body+='<div class="document-total">Total harga: <output data-goods-total aria-live="polite">—</output></div><p>Harga Penawaran belum menetapkan pajak atau nilai kapitalisasi. Menyimpan dokumen ini belum menambah aset, stok, utang atau jurnal.</p>'
     body+='</fieldset><div class="document-footer"><button type="submit" name="aksi" value="simpan">'+('Coba Simpan dengan request yang sama'if uncertain else'Simpan '+('Penawaran'if kind=='penawaran'else'Pesanan'))+'</button>'
     # Close disabled fieldset independently: all original controls must stay frozen during recovery.
     # Input data is supplied as hidden controls only for the exact retry, not replaced by new IDs.
-    body+='<button class="secondary" type="submit" name="aksi" value="tambah_baris" formnovalidate'+(' disabled'if uncertain or len(raw['item'])>=domain.MAX_ITEMS else'')+'>Tambah baris barang</button><a class="action secondary" href="'+base+'">Batal</a></div>'
+    body+='<button class="secondary" type="submit" name="aksi" value="tambah_baris" formnovalidate'+(' disabled'if uncertain or source_locked or len(raw['item'])>=domain.MAX_ITEMS else'')+'>Tambah baris barang</button><a class="action secondary" href="'+base+'">Batal</a></div>'
     if uncertain:
         for name in domain.HEADER-{'item'}:body+=hidden(name,raw.get(name,''))
         for i,row in enumerate(raw['item']):

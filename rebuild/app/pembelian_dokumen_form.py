@@ -40,10 +40,12 @@ def parse(data):
     return {**{key:values[key]for key in CONTROL},'raw':raw}
 
 
-def edit_rows(values):
+def edit_rows(values,*,record):
     """Only mutate this submitted form copy. Never call a writer or allocate numbers."""
     import copy
     result=copy.deepcopy(values);rows=result['raw']['item'];action=result['aksi']
+    if record and record['snapshot'].get('asal_penawaran'):
+        raise domain.Invalid('item', 'Pesanan bersumber saat ini mempertahankan seluruh baris; pemesanan sebagian belum tersedia.')
     if action=='tambah_baris':
         if len(rows)>=domain.MAX_ITEMS:raise domain.Invalid('item','Maksimal40baris barang.')
         rows.append(blank_item())

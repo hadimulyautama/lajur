@@ -73,6 +73,10 @@ def commercial_totals(normalized):
 
 
 BASES={'penawaran':'/penawaran-aset','pesanan':'/pesanan-pembelian'}
+CONVERSION_LIMIT = ('Konversi ke Pesanan saat ini memindahkan seluruh jumlah setiap baris. '
+                    'Pemesanan dan penerimaan sebagian belum tersedia; jumlah tidak akan diubah otomatis.')
+
+
 STATES={'tercatat':'Tercatat','disetujui':'Disetujui','ditolak':'Ditolak',
         'dibatalkan':'Dibatalkan','dihapus':'Dihapus'}
 

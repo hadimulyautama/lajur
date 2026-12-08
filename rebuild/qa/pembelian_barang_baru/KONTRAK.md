@@ -34,3 +34,15 @@ Semua relasi tenant-komposit, FORCE RLS, writer resmi dengan actor saat ini, req
 8. Migrasi/restore exact, predecessor/successor readiness dan worker0064, rollback kode kompatibel; targetedchecks, bukanCIpenuh.
 
 Review independen backend_quote75_contract, accounting_quote75_contract, ux_quote75_contract selesai baca-saja exact77dadc2. Temuan pokok sama: FK awal ke register dan invoice satuaset adalah dependency nyata. Tidak ada runtime kandidat revisi, migrasi, push atau deploy dalam checkpoint ini.
+
+## Kasus regresi pemesanan dan penerimaan sebagian
+
+Referensi terarah yang telah dibaca8Des2026: FAQresmi Kledo https://kledo.com/detail-faq/arti-status-transaksi-penawaran-pembelian/ menerangkan Dipesan Sebagian saat5ditawarkan tetapi3diteruskan kePesanan. Ini verifikasi celah spesifik pada peta existing, bukan pemetaan ulang.
+
+Oracle lanjutan: Penawaran5 → Pesanan3 → penerimaan1. Sisa Penawaran=5−3=2; sisa Pesanan=3−1=2. Nilai yang kebetulan sama harus tetap memakai sumber/relasi perbaris berbeda. Penerimaan tidak boleh mengubah jumlah yang telah dipesan dari Penawaran, dan jumlah dipesan tidak boleh dianggap jumlah diterima. Penawaran sendiri0register/jurnal, retry0duplikat.
+
+**Status kandidat ini: pemesanan/penerimaan sebagian BELUM DIDUKUNG.** Oracle5→3→1 belum dieksekusi ujung-ke-ujung. Konversi saat ini hanya seluruh jumlah setiap baris. UI editor menyatakan batas tersebut; perubahan ID/jumlah/satuan pada Pesanan bersumber ditahan olehwriter. Harga/atribut yang sah tetap bisa dikoreksi berjejak. Input3tidak boleh dibulatkan atau diam-diam disalin sebagai5, dan penolakan tidak boleh menandai sumber selesai.
+
+Bukti delta `partial-bound-result.json`: permintaan konversi3dari5ditolak denganP0003 dan penjelasan sebagian belumtersedia; seluruh fakta tabel tetap; source5tetap belummemilikiPesanan setelah penolakan. Konversi penuh5secara eksplisit tetapberhasil, lalu upayaedit5→3ditolak tanpa write; retryfull sama0duplikat. Tidak ada upayapenerimaan1karena fitur itu belumtersedia. `old-facts-parity.json` membandingkan171tabel lama (selainreceiptrequestdokumenbaru) dan4sequence raw dengansourcefixture; termasukstok/register/GL/penyusutan identik.
+
+Dukungan sebagian kelak memerlukan pencatatan alokasi source perbaris, jumlah terpesan dan jumlah diterima terpisah, kontrol konkurensi dan pembatalan. Jangan memperluas kontrak tersebut hanya dengan mengurangi jumlah pada formulir atau mengganti label status.

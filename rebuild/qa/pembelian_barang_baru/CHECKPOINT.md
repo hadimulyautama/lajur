@@ -34,3 +34,17 @@ container `044a6f4635712734eb8b71d1b921886450883a59c63e724f325d7382e72c28e4` own
 3. Pencatatan unit harus satu identitas perunit, replay/konkurensi tepatsekali, sambungan sumber dan atribut/serial/lokasi. Duaunit dan pembelian kedua harus dibuktikan. Mode/akun yang belum ditentukan tidak boleh ditebak atau memaksa asetdiPenawaran. Belum diimplementasikan.
 4. Jalur finansial multiunit memerlukan satu faktur pemasok/utang/DP plus alokasi basis unit; legacy perolehan unik peraset/invoice tidak dapat dipanggil perunit memakai invoice rekaan atau menyalin kas/DP. Belum ada adaptor; jangan tampilkan aksi keuangan seolah tersedia dan jangan klaim alur end-to-end selesai.
 5. QAexact/migrasi/rollback/pemulihan, targetedCIselector, push dan satu rolloutBeta resmi hanya setelah irisan yang dimaksud lengkap. Tidak fullCI tanpa perintah. Tidak mutasi transaksi nyata/Kledo/Flow/NPz3, layananbaru atau perubahanhak Beta.
+
+## Delta berikutnya — batas sebagian, 8Des2026
+
+Arahan tambahan hanya regresi, bukan perluasan scope:5ditawarkan→3dipesan→1diterima. SisaPenawaran2 dan sisaPesanan2 terpisah. FAQresmi dibaca dan dirujuk KONTRAK.md.
+
+- Implementasi tetap hanya konversi penuh; tidak membangkitkan patch691e259.
+- Celah yang diperbaiki: Pesanan bersumber sebelumnya dapat diedit turun sehingga sumber penuh terlihat sudahdipesan. Writer sekarang menahan perubahan kumpulanID/jumlah/satuan sumber; pemasok tetapterikat, harga/atributsah tetapberjejak. Parameteritem untuk meminta konversisebagian ditolak jelas, bukan diabaikan menjadi seluruhjumlah.
+- Editor menyatakan batas; render dan editbaris wajib menerima recordserver terkini, sehingga jumlah/satuanreadonly serta tambah/hapusbarisnonaktif tetap setelahparse/error/retry. Penanda client tidakdipercaya. Belum ada wiringrute; controller nantinya wajib memuatulangrecord dalamprincipal yangsah dan memasukkannya ke keduaentrypoint. DBguard tetap berlaku walauUIbypass.
+-18unit PASS (15existing+3regresibatasUI/pemulihan). Delta6cekpublicTLS PASS pada clone42536 yangsama; bukan mengulangtransaksilama. SourceSQL baruSHA256 `f74d49c82af5470897bec75d46b0a9baf3cae5ea590499ec691b5a36e0d8b765`. Hanya fungsiwriterprototipe diganti setelahprosrcoldexactcocok; OID/owner/ACLtetap.
+- Tambahanpembacaan171tabelprior+4sequenceraw PASS terhadapsource42519;5tabeldokumenbaru danreceiptrequestexisting adalah perubahan yang disengaja. Stock jugaidentik.
+- `partial-bound-result.json` menyimpanrequestyangsudahcommit. Jangan ulangSave/Setujui/konversifull/retryharness. Alurpartial5→3→1diberistatusBELUMDIDUKUNG, bukanPASSend-to-end; penerimaan1tidakdijalankan.
+- Tidak ada CI,push,deploy,migrasi65,Beta/Kledowrite. Hotfix#73tetapaktif. Sisa gerbang fase baru tidakberubah dari daftar diatas.
+
+Review independen backend untukdelta SQL menyatakan tidak ada bypass kuantitas/satuan/baris; satuP2 hilangnya lockUIsetelahparse ditutup denganargumenrecordserver wajib dan2regresibaru. Rute/browser/readiness65 tetapbelumteruji. Tidak ada pekerjaan uji berat atau proseswrite yang masihberjalan pada hasil terakhir.
