@@ -17,6 +17,16 @@ def workflow(name):
 
 
 class CIPolicy(unittest.TestCase):
+    def test_purchaseVAT66_selects_both_asset_and_stock_engines_without_full_suite(self):
+        for path in ('rebuild/migrations/0066_ppn_pembelian_aset.sql','rebuild/tools/aset66_maintenance.py','rebuild/tools/ppn_aset66_source.py','rebuild/qa/ppn_aset66/shared_tax.sql'):
+            with self.subTest(path=path):
+                selected=policy.plan([path],ROOT)
+                for name in ('test_pembelian_ppn_aset66.py','test_pembelian_ppn_aset66_tampilan.py','test_pembelian_ppn60.py','test_aset66_maintenance.py','test_aset_susut62_runner.py'):
+                    self.assertIn('rebuild/tests/'+name,selected['tests'])
+                self.assertEqual(selected['full_ci'],'NOT RUN')
+                self.assertTrue(selected['integration_review_needed'])
+                self.assertFalse(any('_pg' in Path(name).stem for name in selected['tests']))
+
     def test_dependency64_migration_and_operator_select_asset_checks_without_full_suite(self):
         for path in('rebuild/migrations/0064_dependensi_pengakuan_aset.sql','rebuild/tools/aset64_maintenance.py','rebuild/qa/aset_tetap/formal64/probe_public64.py'):
             with self.subTest(path=path):

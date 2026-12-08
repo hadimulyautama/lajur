@@ -101,7 +101,13 @@ def lookup_options(request:Request,jenis:str,q:str='',page:int=1,tersedia:int=0)
     from fastapi.responses import JSONResponse
     active=session(request)
     if tersedia not in(0,1):raise HTTPException(422,'Pilihan tidak sesuai.')
-    with web._principal(active,read_snapshot=True)as c:choices=ui.lookup_choices(c,jenis,q=q,number=page,available=tersedia==1)
+    with web._principal(active,read_snapshot=True)as c:
+        if jenis=='pajak':
+            from . import pembelian_aset65 as purchasing
+            if not purchasing.tax_ready(c):raise HTTPException(503,'PPN Pembelian Aset belum siap.')
+            try:choices=purchasing.tax_choices(c,q=q,page=page)
+            except purchasing.documents.Invalid as exc:raise HTTPException(422,str(exc))from None
+        else:choices=ui.lookup_choices(c,jenis,q=q,number=page,available=tersedia==1)
     return JSONResponse(choices,headers={'Cache-Control':'no-store'})
 
 @router.get(domain.BASE+'/baru')
@@ -139,7 +145,7 @@ def detail(request:Request,ident:UUID):
     with web._principal(active,read_snapshot=True)as c:
         from . import aset_startup65
         if aset_startup65.installed(c):
-            if not aset_startup65.ready(c):raise HTTPException(503,'Pembelian Aset belum siap.')
+            if not gate.ready(c):raise HTTPException(503,'Pembelian Aset belum siap.')
             parent=c.execute('SELECT dokumen_id FROM lajur.identitas_unit_pembelian65 WHERE perolehan_id=%s',(ident,)).fetchone()
             if parent:return RedirectResponse('/pembelian-aset/dokumen/'+str(parent[0])+'?tab=tagihan',303)
         h=load(c,ident);financial_ok=gate.ready(c)

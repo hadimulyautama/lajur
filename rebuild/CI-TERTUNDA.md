@@ -1,5 +1,12 @@
 # CI penuh tertunda — Lajur
 
+## PPN Pembelian Aset66 — 8 Desember 2026, kandidat
+
+Baseline #77 b05b90a/schema0065. Cabang `fitur/ppn-pembelian-aset-des8`, SQL0066 `80a64a5e09d6597234c2088cc6670d51caf06e67cb75cdfe37f4d4aeef36ebba`. Exact SHA/PR dan targeted remote dicatat di receipt promosi setelah freeze; belum menyatakan tayang pada catatan ini. **Full CI NOT RUN**, workflow428957709 tetap disabled_manually, workflow penuh hanya manual; targeted memilih aset/pembelian/worker sesuai path. Tidak ada bypass required checks.
+
+Bukti dan batas di [QA PPN Aset66](qa/ppn_aset66/BUKTI.md):294 unit terarah,22kasus PG+delta residual, browser aplikasi Chromium1366/390, stock fingerprint parity5mode, worker Sistem kosong, serta native operator source185→target186/4sequence backup–restore. Belum merupakan hosted POST, Safari, skala representatif, metode pajak khusus atau CI penuh. Rollback minimum reader66/flag0 sesudah migrasi; pending full suite tetap menunggu perintah eksplisit pengguna, bukan otomatis saat push/deploy.
+
+
 ## Paket72 — Kas & Bank, header dan Aset Tetap, belum tayang
 
 Checkpoint integrasi lokal `92300579fab6c66648122cbaafb98f3c065ac921` masih memiliki delta backend/UI yang belum dibekukan. **Full CI NOT RUN; belum push, CI terarah remote atau deploy paket72.** Beta tetap paket71 `eeb26af`/0060. Kas & Bank tidak dipromosikan sendiri.

@@ -92,8 +92,28 @@ def status(item):
             'Penyusutan belum ditentukan'if item['mode']=='belum_ditentukan'else'Tanpa Penyusutan' if item['mode']=='tanpa' else 'Belum Dimulai')
 
 
-def _journal_matches(alias,debit,credit,machine,leg,source):
+def _journal_matches(alias,debit,credit,machine,leg,source,*,recognition=False):
     """Static SQL fragments: public canonical source/number, not private audit."""
+    # Only recognition66 may have a separate VAT leg. Depreciation and its
+    # reversals keep the original exact two-line contract.
+    gross=f"{alias}.jumlah";count='2';tax_guard=''
+    if recognition:
+        taxed=f"{alias}.snapshot->>'kontrak_ppn'='66'";unit=f"{alias}.snapshot->'ppn_unit'";vat=f"({unit}->>'ppn_masukan')::bigint"
+        gross=f"CASE WHEN {taxed}THEN({unit}->>'bruto')::bigint ELSE {alias}.jumlah END"
+        count=f"CASE WHEN {taxed}AND {vat}>0 THEN 3 ELSE 2 END"
+        tax_guard=f"""AND({alias}.snapshot->>'kontrak_ppn'IS DISTINCT FROM'66'OR(
+ {vat}>=0 AND({unit}->>'basis')::bigint={alias}.jumlah
+ AND({unit}->>'bruto')::bigint={alias}.jumlah+{vat}
+ AND({unit}->>'bruto')::bigint=({unit}->>'neto')::bigint+({unit}->>'ppn')::bigint
+ AND({unit}->>'akun_aset',{unit}->>'akun_utang')=({debit},{credit})
+ AND EXISTS(SELECT FROM lajur.pengakuan_unit_pembelian65 x JOIN lajur.peristiwa_pembelian_aset65 p
+ ON(p.perusahaan_id,p.id,p.dokumen_id)=(x.perusahaan_id,x.peristiwa_id,x.dokumen_id)
+ WHERE(x.perusahaan_id,x.pengakuan_anak,x.unit_id,x.basis)=({alias}.perusahaan_id,{alias}.id,({unit}->>'unit')::uuid,{alias}.jumlah)
+ AND p.jenis='akui'AND p.snapshot->>'kontrak_ppn'='66'
+ AND EXISTS(SELECT FROM jsonb_array_elements(p.snapshot->'basis_unit')b WHERE b={unit}))
+ AND({vat}=0 OR(({unit}->>'akun_pajak')<>ALL(ARRAY[{debit},{credit},{unit}->>'akun_dp'])
+ AND EXISTS(SELECT FROM lajur.baris_jurnal z WHERE(z.perusahaan_id,z.jurnal_id,z.akun,z.debit,z.kredit)
+ =(j.perusahaan_id,j.id,{unit}->>'akun_pajak',{vat},0))))))"""
     return f"""EXISTS(SELECT FROM lajur.jurnal j JOIN lajur.nomor_jurnal37 number
  ON(number.perusahaan_id,number.jurnal_id)=(j.perusahaan_id,j.id)
  WHERE(j.perusahaan_id,j.id,j.tanggal,j.permintaan_id,j.diposting_oleh,j.draf_id,j.revisi_draf)
@@ -102,14 +122,14 @@ def _journal_matches(alias,debit,credit,machine,leg,source):
  AND number.asal_jurnal IS NOT DISTINCT FROM {source}
  AND number.tahun=extract(year FROM j.tanggal)::integer AND number.urutan>0
  AND number.nomor='LJ-'||number.mesin||'-'||number.tahun::text||'-'||lpad(number.urutan::text,greatest(6,length(number.urutan::text)),'0')
- AND(SELECT count(*)FROM lajur.baris_jurnal z WHERE(z.perusahaan_id,z.jurnal_id)=(j.perusahaan_id,j.id))=2
+ AND(SELECT count(*)FROM lajur.baris_jurnal z WHERE(z.perusahaan_id,z.jurnal_id)=(j.perusahaan_id,j.id))={count}
  AND EXISTS(SELECT FROM lajur.baris_jurnal z WHERE(z.perusahaan_id,z.jurnal_id,z.akun,z.debit,z.kredit)
  =(j.perusahaan_id,j.id,{debit},{alias}.jumlah,0))
  AND EXISTS(SELECT FROM lajur.baris_jurnal z WHERE(z.perusahaan_id,z.jurnal_id,z.akun,z.debit,z.kredit)
- =(j.perusahaan_id,j.id,{credit},0,{alias}.jumlah)))"""
+ =(j.perusahaan_id,j.id,{credit},0,{gross})){tax_guard})"""
 
 
-_RECOGNITION_VALID=_journal_matches('e',"e.snapshot->>'debit'","e.snapshot->>'kredit'",'AT','catat','NULL::uuid')
+_RECOGNITION_VALID=_journal_matches('e',"e.snapshot->>'debit'","e.snapshot->>'kredit'",'AT','catat','NULL::uuid',recognition=True)
 _ENTRY_VALID=_journal_matches('e',"e.snapshot->'binding'->'profil'->>'akun_beban'","e.snapshot->'binding'->'profil'->>'akun_akumulasi'",'SUSUT','catat','NULL::uuid')
 _MIRROR_VALID=_journal_matches('r',"r.snapshot->'entry'->'snapshot'->'binding'->'profil'->>'akun_akumulasi'","r.snapshot->'entry'->'snapshot'->'binding'->'profil'->>'akun_beban'",'SUSUT','balik','r.asal_id')
 BOOK_SUMMARY_SQL='''WITH acquisition AS(
