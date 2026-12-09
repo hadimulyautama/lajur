@@ -1,0 +1,18 @@
+{
+  "target_snapshot_equal": true,
+  "target_quarantine": {
+    "status": "RESTORE_QUARANTINED",
+    "oid": 103953,
+    "operation": "e687642052904f0ebdecc0152975a50a"
+  },
+  "registry_state": "COMMITTED70",
+  "source_target_snapshot_equal": true,
+  "source_restore": "PASS_INTERNAL_BACKUP_RESTORE",
+  "unfreeze": {
+    "operation": "e687642052904f0ebdecc0152975a50a",
+    "status": "UNFROZEN",
+    "prior": [],
+    "restored": "no database-specific override"
+  },
+  "status": "RECOVERED_COMMITTED70_AND_TARGET_RESTORE_CAPACITY_FAILED"
+}

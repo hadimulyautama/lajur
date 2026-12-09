@@ -1,7 +1,8 @@
 import type {components} from '../api/advances.generated';
 import {request,type Session} from '../receiving/api';
-export {ApiError,accessChanged,date,rupiah,scope,priceInput,priceMinor} from '../receiving/api';
+export {ApiError,accessChanged,date,scope,priceInput,priceMinor} from '../receiving/api';
 export type {Session};
+export function rupiah(minor:string|null){if(minor===null)return 'Belum dinilai';const raw=BigInt(minor),v=raw<0n?-raw:raw;return (raw<0n?'−':'')+'Rp'+(v/100n).toString().replace(/\B(?=(\d{3})+(?!\d))/g,'.')+','+(v%100n).toString().padStart(2,'0');}
 export type Schema=components['schemas'];
 export type Kind='advance'|'allocation';
 export const PREFIX='/api/v1/purchasing/advances';

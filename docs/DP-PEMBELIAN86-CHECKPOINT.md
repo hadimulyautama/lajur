@@ -115,3 +115,39 @@ Belum ada push/deploy86/fullCI atau transaksiBeta. Koneksi sempat putus,
   failclosed sampai pemasangan final/pemulihan terbukti. Beta85 tidak diubah.
 - Tidak ada push/deploy86/CI penuh/transaksi hosted. Website ID/EN belum
   terdampak karena kandidat belum tayang; periksa ulang saat promosi.
+
+## Rehearsal pemulihan dan QA final (lanjutan9Desember)
+
+- Kandidat sumber70 tetap06c93a6. Rehearsal pertama pada container akumulasi
+  banyak lab gagal kapasitas: operator keluar137, OOMkill bertambah1. Tidak
+  replay SQL. Rekonsiliasi membuktikan COMMITTED70, snapshot target restore
+  identik, source197/target200/four sequences, target dikarantina dan freeze
+  dilepas dengan token kepemilikan. Receipt kegagalan tetap dipertahankan.
+- Fixture lokal bersih networknone dari backup sintetis69 terverifikasi
+  dibuat untuk kapasitas500MiB/.5CPU, bukan layanan Railway baru. Bootstrap
+  roleOID mengikuti prosedur fixture existing dan audit lama tidak berubah.
+- Operatorfresh92d7caf958474434903c67c451b74027 PASS penuh27,757detik, puncak
+  tersampel377655296byte (interval20ms), OOM0. Source197/target200+4sequence
+  masing-masing restore cocok, semua197tabel lama tidak berubah,67marker,
+  cleanupUNFROZEN. Minimumrollbackreader70flags0, tidak downgrade/overwrite.
+- DAO registry kini dipin exact06c93a6. LinuxARM release API build PASS54,85s.
+  ReactVite/TypeScriptbuild PASS,15tesUI dan3startup70+5startup69+10ingress+
+  6operatorguardPASS. Hanya tes terarah; bukan fullCI.
+- Nativefinal recovery: cancel-before-save, applied→ACK(tanpapembalik),
+  race kedua arah yang benar-benar menunggu lock kanonis, payloadreuse dan
+  tenantasing PASS. Periodetertutup preview/Simpantolak, intentusang dapat
+  ditutup; periode dipulihkan, hashjurnal/baristetap. Seluruhnya fixture.
+- Runtimebrowser terpisah dalam database lajur_dp70_runtime_final (cloneexact
+  primary70) berjalan user65532, supervisor380/rust381/web382, port47269.
+  KombinasiDB+app lokal1280MiB, bukan klaim runtime500MiB atau RailwaySLO.
+  Semua4worker0. Readiness4PASS;startupawal gagal karena dbnamepostgres yang
+  ditolakguard dan uvicornbelumtersalin, bukan transaksi/gate diperlonggar.
+  Dependensilokalexistingdisalin, tidakdownload; bukti percobaantetap.
+- QAindependen browser sedangberjalan390/1366, login303berhasil. Belum
+  klaimselesaiCRUD/unknown/browseratauSafari/hosted. Jangan seedulang.
+- Railwayreadback: Beta85masihweb960b3383/DB9133dc4eSUCCESS, stagedkosong.
+  GitHubfullworkflow428957709disabled_manually, tidakadafullCIbaru.
+
+Masihterbuka: QAindependenUIactual, deltafixjikaditemukan, tesexact+CIterarah,
+push/PR86, reader70onschema69flags0, drain/cadangan/migrasiBeta/restore,
+aktivasi/pulihkanworkersdanSHA/HTTPS/smoke. TidakadafinancialPOSTBeta.

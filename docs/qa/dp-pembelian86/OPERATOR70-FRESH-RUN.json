@@ -1,0 +1,19 @@
+{
+  "status": "PASS_FORMAL_OPERATOR_SOURCE_TARGET_RESTORE",
+  "operation": "92d7caf958474434903c67c451b74027",
+  "container": "541a94ed453200c73b54556293c7288c35b685476b4892c81efc597bab1f9fc5",
+  "source_commit": "69ef40b701c3e9c59f8f8c497165c232743b332b",
+  "config_sha": "8477ce345ac5014776c219600aed879ba4e31e8fef3e8c46d9a1834630d8b6cf",
+  "full_ci": false,
+  "pid": 77961,
+  "exit_code": 0,
+  "stderr_bytes": 0,
+  "result": {
+    "cleanup": "UNFROZEN",
+    "minimum_reader": "0070_uang_muka_pembelian",
+    "operation": "92d7caf958474434903c67c451b74027",
+    "source_restore": "PASS_INTERNAL_BACKUP_RESTORE",
+    "status": "PASS",
+    "target_restore": "PASS_INTERNAL_BACKUP_RESTORE"
+  }
+}

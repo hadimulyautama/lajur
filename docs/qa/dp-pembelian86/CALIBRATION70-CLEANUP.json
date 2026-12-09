@@ -1,0 +1,9 @@
+{
+  "status": "PASS_DROP_VERIFIED_DUPLICATE_CALIBRATION_ONLY",
+  "database": "lajur_dp70_calibration_recovery1",
+  "oid": 93938,
+  "estimated_database_bytes": 30258879,
+  "source_snapshot_equal": true,
+  "source_tables": 197,
+  "financial_source_preserved": true
+}

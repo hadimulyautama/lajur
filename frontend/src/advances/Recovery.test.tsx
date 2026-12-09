@@ -2,7 +2,7 @@ import {afterEach,beforeEach,describe,expect,it,vi} from 'vitest';
 import {cleanup,render,screen,waitFor} from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import {Recovery} from './App';
-import {pending,remember,type Pending,type Schema,type Session} from './api';
+import {pending,remember,rupiah,type Pending,type Schema,type Session} from './api';
 const id=(n:number)=>n.toString(16).padStart(8,'0')+'-1111-4111-8111-111111111111';
 const session:Session={api_version:'1',actor_id:id(1),company_id:id(2),company_name:'Perusahaan Uji',csrf_token:'c'.repeat(43),today:'2026-12-09',capabilities:{read:true,write:true}};
 const command:Schema['MoneyCommand']={company_id:id(2),request_id:id(3),document_id:id(4),event_id:id(5),revision:0,kind:'advance',action:'create',reason:'',fingerprint:'a'.repeat(64),source:{order:{document_id:id(10),version_id:id(11),revision:1},advance:null,invoice:null},input:{date:'2026-12-01',amount_minor:'2000000000',reference:'DP pesanan',cash_account:'1110',advance_account:'P86_DP'}};
@@ -15,6 +15,7 @@ beforeEach(()=>{sessionStorage.clear();value=remember(session,command,display);}
 afterEach(()=>{cleanup();vi.unstubAllGlobals();vi.restoreAllMocks();});
 function mount(){const resolved=vi.fn(),cancelled=vi.fn(),lost=vi.fn();render(<Recovery session={session} value={value} onResolved={resolved} onCancelled={cancelled} onAccessLost={lost}/>);return {resolved,cancelled,lost};}
 describe('Uncertain advance recovery',()=>{
+ it('formats signed cash effects down to the cent without a negative decimal remainder',()=>{expect(rupiah('-125')).toBe('−Rp1,25');expect(rupiah('-1')).toBe('−Rp0,01');expect(rupiah('0')).toBe('Rp0,00');});
  it('retains the full original body on reload and rejects corrupt storage',()=>{expect(pending(session)).toEqual(value);sessionStorage.setItem('lajur-advance-pending:'+session.actor_id+':'+session.company_id,'{"request_id":"'+command.request_id+'"}');expect(pending(session)).toMatchObject({invalid:true,request_id:command.request_id});});
  it('holds malformed display labels and summaries that differ from the exact command',()=>{const key='lajur-advance-pending:'+session.actor_id+':'+session.company_id;for(const display of[{...value.display,cash_label:{}},{...value.display,amount_minor:'1'}]){sessionStorage.setItem(key,JSON.stringify({...value,display}));expect(pending(session)).toMatchObject({invalid:true});}});
  it('fails before dispatch if browser recovery cannot be stored',()=>{vi.spyOn(Storage.prototype,'setItem').mockImplementation(()=>{throw new Error('quota');});expect(()=>remember(session,command,display)).toThrow(/tidak ada pengiriman baru/i);});

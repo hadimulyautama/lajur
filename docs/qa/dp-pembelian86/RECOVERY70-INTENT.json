@@ -1,0 +1,19 @@
+{
+  "status": "BEFORE_NATIVE_SYNTHETIC_RECOVERY_CASES",
+  "container": "541a94ed453200c73b54556293c7288c35b685476b4892c81efc597bab1f9fc5",
+  "runner_sha256": "9879368ac247c76caaa9c3bb8c66555703e3cf155264d1a4d901abbeba955adc",
+  "manifest": {
+    "database": "postgres",
+    "source_sha256": "06c93a6119977f5e0941f8578bbddd45e3ed5fb6a559c69c6ff986b6911012b2",
+    "ids": {
+      "product": "c074bea8-2fc5-4523-95ba-815d48641705",
+      "line": "fe67b42f-0be9-4394-826f-e2a02428e754",
+      "order": "e91d8adc-6686-4975-a288-ba152db4ae48",
+      "order_event": "06d0844a-aa76-4d96-8ee2-def0f681a731",
+      "order_request": "df896aa3-a662-4f90-92d6-49af5685da39",
+      "dp": "3afe119e-0651-40cf-8789-e581905dcdde",
+      "dp_event": "183fca0b-864c-4828-a44c-cbf2b7791877",
+      "dp_request": "f52790fd-ee46-4c71-8d38-d0e6bb88bbb2"
+    }
+  }
+}

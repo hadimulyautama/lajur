@@ -1,0 +1,11 @@
+{
+  "status": "PASS_EXISTING_PINNED_QA_DEPENDENCIES_REUSED",
+  "archive_sha256": "c53b3cb45aed2b00858813af7b9bc839be35b7f89a3d9f39d731d66e92de3534",
+  "bytes": 11100160,
+  "versions": {
+    "uvicorn": "0.34.0",
+    "fastapi": "0.115.6",
+    "psycopg": "3.3.6"
+  },
+  "new_packages_downloaded": false
+}

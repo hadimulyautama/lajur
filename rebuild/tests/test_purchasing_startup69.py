@@ -3,7 +3,7 @@ import sys,unittest
 from pathlib import Path
 from unittest.mock import patch
 sys.path.insert(0,str(Path(__file__).resolve().parents[1]))
-from app import purchasing_startup69 as after,receiving_startup68 as before
+from app import purchasing_startup69 as after,receiving_startup68 as before,advances_startup70 as successor
 
 class Cursor:
  def __init__(self,row):self.row=row
@@ -13,6 +13,7 @@ class PublicConnection:
  def __init__(self,version,*,registry_valid=True):self.version=version;self.registry_valid=registry_valid;self.calls=[]
  async def execute(self,q,p=None):
   self.calls.append(q)
+  if q==successor.FOOTPRINT:return Cursor((False,))
   if 'FROM lajur.migrasi_modul'in q:raise PermissionError('Public reader must not select private migration table')
   if q==after.FOOTPRINT:return Cursor((self.version==69,))
   if q==before.FOOTPRINT:return Cursor((True,))

@@ -1,0 +1,9 @@
+{
+  "status": "PASS_OWNED_FIXTURE_500M_HALF_CPU",
+  "container": "bcdc46355ddf8e00217f743693921426985c7c358b04f174887efdb72be5d42b",
+  "original_memory": 1342177280,
+  "original_nano_cpus": 1000000000,
+  "observed_memory": 398520320,
+  "target_memory": 524288000,
+  "target_cpus": 0.5
+}
