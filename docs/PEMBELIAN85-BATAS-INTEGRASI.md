@@ -124,3 +124,18 @@ GRNI5juta. Stok pada setiap tahap tetap1500kg/Rp15juta. Ini uji SQL resmi di
 fixture, **bukan** bukti HTTP/browser atau Beta. Temuan alias `value` pada
 snapshot baru sudah diperbaiki; metadata sisa setelah Hapus masih perlu
 diperjelas sebelum UI diterima. Seluruh paket belum selesai/push/deploy.
+
+## Checkpoint lanjutan tanpa penerapan patch ditolak
+
+Instruksi lanjut sampai rilis telah diterima. Peninjau otomatis kembali
+menolak patch shared-engine karena instruksi itu belum dianggap persetujuan
+khusus boundary tersebut. Readback: SQL69 tetapSHA20610251c679532be71646d1e656e169955c273db3d2b734f1c28b50a9bacd43;
+return_bridge69 dan dispatcher baru tidak ada. Tidak dilakukan eksekusi
+melalui runner/fixture sebagai pengganti penerapan yang ditolak.
+
+Pekerjaan aman yang selesai: draft OpenAPI bertambah menjadi9path/31schema,
+validasi baca tertutup7tes lulus, tipe frontend memakai DTO terbangkitkan,
+12tes formulir lulus termasuk dua kegagalan storage. ACK server yang sah
+tidak lagi menjadi unknown-write hanya karena removeItem browser gagal.
+Kontrak baca belum terpasang di runtime atau database. TypeScript dan
+diff-check akhir lulus. Tidak ada push, deploy, CI penuh atau transaksi Beta.

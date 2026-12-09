@@ -80,6 +80,17 @@ describe('Purchasing form contract — mocked HTTP, not PostgreSQL proof',()=>{
  it('does not submit when pending status cannot be preserved',async()=>{
   const{user}=setup();await fill(user);const spy=vi.spyOn(Storage.prototype,'setItem').mockImplementation(()=>{throw new DOMException('blocked','SecurityError');});await user.click(screen.getByRole('button',{name:'Simpan tagihan'}));await screen.findByText(/Simpan belum dikirim/);expect(calls.filter(c=>c.path.endsWith('/commands'))).toHaveLength(0);spy.mockRestore();
  });
+ it('storage cleanup failure after a verified ACK still opens the saved detail without repost',async()=>{
+  const{user,uncertain}=setup();await fill(user);
+  const spy=vi.spyOn(Storage.prototype,'removeItem').mockImplementation(()=>{throw new DOMException('blocked','SecurityError');});
+  try{await user.click(screen.getByRole('button',{name:'Simpan tagihan'}));await screen.findByRole('heading',{name:'Detail tersimpan'});expect(uncertain).not.toHaveBeenCalled();expect(calls.filter(c=>c.path.endsWith('/commands'))).toHaveLength(1);}finally{spy.mockRestore();}
+ });
+ it('storage denied for both remember and cleanup keeps input and sends no POST',async()=>{
+  const{user,uncertain}=setup();await fill(user);
+  const fail=()=>{throw new DOMException('blocked','SecurityError');};
+  const set=vi.spyOn(Storage.prototype,'setItem').mockImplementation(fail),remove=vi.spyOn(Storage.prototype,'removeItem').mockImplementation(fail);
+  try{await user.click(screen.getByRole('button',{name:'Simpan tagihan'}));await screen.findByText(/Simpan belum dikirim/);expect(screen.getByRole('textbox',{name:'Jumlah Barang Contoh'})).toHaveValue('40');expect(uncertain).not.toHaveBeenCalled();expect(calls.filter(c=>c.path.endsWith('/commands'))).toHaveLength(0);}finally{set.mockRestore();remove.mockRestore();}
+ });
  it('over-allocation and invalid precision keep Save disabled',async()=>{
   const{user}=setup();await fill(user);const q=screen.getByRole('textbox',{name:'Jumlah Barang Contoh'});for(const v of['61','1.0000001']){await user.clear(q);await user.type(q,v);await waitFor(()=>expect(screen.getByRole('button',{name:'Simpan tagihan'})).toBeDisabled());}expect(calls.filter(c=>c.path.endsWith('/commands'))).toHaveLength(0);
  });

@@ -1,6 +1,6 @@
 {
   "status": "IN_PROGRESS_INVOICE_SQL_PROVEN_RETURN_SHARED_BOUNDARY_APPROVAL_BLOCKED_NOT_RELEASED",
-  "updated_at": "2026-12-09T04:24:48.721286+00:00",
+  "updated_at": "2026-12-09T08:54:39.959407+00:00",
   "owner": "root",
   "baseline": {
     "release": 84,
@@ -69,6 +69,22 @@
       "environment": "disposable PG18.7",
       "hosted": false,
       "browser": false
+    },
+    {
+      "name": "Closed purchasing read query validation",
+      "passed": 7,
+      "postgres": false,
+      "browser": false
+    },
+    {
+      "name": "Purchasing form HTTP mocks including both storage failure paths",
+      "passed": 12,
+      "postgres": false,
+      "browser": false
+    },
+    {
+      "name": "Final TypeScript generated read DTO integration",
+      "status": "PASS"
     }
   ],
   "auto_review": {
@@ -80,7 +96,10 @@
     "second_scope_user_approved": true,
     "third_rejection": "Shared return costing dispatch/view/module constraint/source-proof boundary beyond the previous validator permission",
     "third_patch_applied": false,
-    "remaining_scope": "docs/PEMBELIAN85-BATAS-INTEGRASI.md"
+    "remaining_scope": "docs/PEMBELIAN85-BATAS-INTEGRASI.md",
+    "latest_rejection": "Shared stock/cost patch rejected again: continuation instruction not accepted as specific shared-engine permission",
+    "latest_patch_applied": false,
+    "explicit_remaining_scope_permission_required": true
   },
   "mutations": {
     "local_code": true,
@@ -108,11 +127,18 @@
     "backend/src/business/ports/purchasing.rs": "9c023f69258bf4e4c397f4cf98fc3ba01e369d864c848e10205e6d5e7f373d46",
     "backend/src/business/services/source_allocation.rs": "3fc75165ab826972303ad6ebe628c5e78a5a915aa29e7465e9cca5a781ba47ad",
     "backend/src/business/use_cases/purchasing.rs": "5e36761b238e4ef20b4915ef1e7b985ecd85976255c2cc8ecd9751d5c31e18aa",
-    "contracts/openapi/purchasing-v1.json": "4f3b570901b26eeb43c1713e347ad1ea34f30f4f9cc3d5a87688a31ce4fc7866",
-    "frontend/src/api/purchasing.generated.ts": "8de08dce6846bd3c203f7f0ea6166fda5a0a176313dbe318ebf04a371bd5e1d2",
+    "contracts/openapi/purchasing-v1.json": "d1b6b3bb9e46bb1f9399732f43cccb02dbc6f0a0b8046d6528c3ceaa61eeb914",
+    "frontend/src/api/purchasing.generated.ts": "c72daf00a47bc496807c5885845fd63042178d8d163afc75dcbb5d197eca6773",
     "frontend/src/purchasing/DocumentForm.tsx": "7f34def63ec1f3edab4582c84832d808d6de613d2462a3d7dcdc441a6f971239",
-    "frontend/src/purchasing/DocumentForm.test.tsx": "62a208ea83b433bf92da9c075a3b9ad600f5964776bc3571325505d91e454621",
-    "frontend/src/purchasing/api.ts": "42173c7b58d3ba1e64cfc61f554e887f53ccc84e5a20a1d0eb50d01da9d01bf8",
-    "frontend/src/receiving/api.ts": "b6c0298c5de9a0ce35ce304df733dda8fac570fb6ece267932c4ba1f705ce547"
+    "frontend/src/purchasing/DocumentForm.test.tsx": "df405f240802c49ce44b232b673a6dd436c4e926fdf93e75b79d80506f26f4d0",
+    "frontend/src/purchasing/api.ts": "a68dfe8425816ccc5637ee29cb6ee86bdca77a878bffd4ded48b2b6deca21a59",
+    "frontend/src/receiving/api.ts": "b6c0298c5de9a0ce35ce304df733dda8fac570fb6ece267932c4ba1f705ce547",
+    "backend/src/business/models/purchasing_reads.rs": "40f3b2e30d9c8ec782d4ed9d88b3d7d2320f2318c9df04c077d3d1220e15c8fc"
+  },
+  "read_contract": {
+    "paths": 9,
+    "schemas": 31,
+    "wired": false,
+    "read_rpc_installed": false
   }
 }
