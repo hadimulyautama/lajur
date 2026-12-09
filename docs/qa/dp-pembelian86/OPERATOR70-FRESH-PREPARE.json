@@ -1,0 +1,43 @@
+{
+  "status": "PASS_SEALED_FIXTURE_OPERATOR_READY_NOT_RUN",
+  "container": "541a94ed453200c73b54556293c7288c35b685476b4892c81efc597bab1f9fc5",
+  "operation": "92d7caf958474434903c67c451b74027",
+  "source_commit": "69ef40b701c3e9c59f8f8c497165c232743b332b",
+  "source_preflight": {
+    "bindings": [
+      [
+        "lajur_sistem_831c5c0695954019b496bf1d363050a6",
+        16389,
+        "71c1f55e-814b-55e4-b037-d1f64fd0786b",
+        "831c5c06-9595-4019-b496-bf1d363050a6"
+      ],
+      [
+        "lajur_sistem_e8a9c4cc20cb4bf4b88d1e5abed33884",
+        16390,
+        "56d6fe5b-0c21-5f57-a2ec-220638cbdca8",
+        "e8a9c4cc-20cb-4bf4-b88d-1e5abed33884"
+      ]
+    ],
+    "database_bytes": 29595327,
+    "free_bytes": 987615232
+  },
+  "config_sha": "8477ce345ac5014776c219600aed879ba4e31e8fef3e8c46d9a1834630d8b6cf",
+  "sql_sha": "09072ecc39a6495d7ea07d35536151ac6c617180980495d87b555e6ae30745b8",
+  "dependencies": {
+    "rekonsiliasi61_maintenance.py": "908f5cd709d6f3746c24f5aa7c607d6400afd34e76ef52976649ad589471351d",
+    "pembelian60_maintenance.py": "e5f5154980ad52b95fe2e9463d484bbe92c99d99621da9d98f0855b1057a2930",
+    "biaya69_maintenance.py": "8b928c44bc94eafc86320e6f8792cd52e19de31b2d27275ef4875b0bc770afec",
+    "maintenance_core.py": "50fab6f978d98b6c12dc4ec64fad1d96d81437b45c1cfce302bca71d1e57fb14",
+    "aset63_maintenance.py": "118f79e97e0ba9b9c05aae4f31ba950483832976549188214e65c3b49849d430"
+  },
+  "files": {
+    "advances70_maintenance.py": "a98561e1dec6a805795794a0801a8a620a6aadd38099973127d18e8e3c0b8101",
+    "migration0070.sql": "09072ecc39a6495d7ea07d35536151ac6c617180980495d87b555e6ae30745b8",
+    "config.json": "8477ce345ac5014776c219600aed879ba4e31e8fef3e8c46d9a1834630d8b6cf",
+    "rekonsiliasi61_maintenance.py": "908f5cd709d6f3746c24f5aa7c607d6400afd34e76ef52976649ad589471351d",
+    "pembelian60_maintenance.py": "e5f5154980ad52b95fe2e9463d484bbe92c99d99621da9d98f0855b1057a2930",
+    "biaya69_maintenance.py": "8b928c44bc94eafc86320e6f8792cd52e19de31b2d27275ef4875b0bc770afec",
+    "maintenance_core.py": "50fab6f978d98b6c12dc4ec64fad1d96d81437b45c1cfce302bca71d1e57fb14",
+    "aset63_maintenance.py": "118f79e97e0ba9b9c05aae4f31ba950483832976549188214e65c3b49849d430"
+  }
+}

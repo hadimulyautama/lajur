@@ -1,0 +1,14 @@
+{
+  "database": "lajur_dp70_577685e",
+  "source_sha256": "5e2732f9867d53681c7e02e9e44ac4d6db4e67bbba7733b3d250b25927edea1d",
+  "ids": {
+    "product": "2a90318c-3c12-466a-85ad-4d42049cb08b",
+    "line": "eec6a3ee-e2e1-4200-a4b9-22da02573752",
+    "order": "ba671d73-ad60-4661-921c-8eb3767c0c3a",
+    "order_event": "95488171-02e7-4ae2-a1bb-ecb5d45b559d",
+    "order_request": "ae9e10e3-dad8-42fb-8e86-861d6f696ab3",
+    "dp": "e73cdd98-7152-4f5a-9f26-fcc50f668d31",
+    "dp_event": "007e155f-0464-4adf-94b8-b2b8dd5b853f",
+    "dp_request": "de570dec-e9fc-48f9-a97d-30fe42408483"
+  }
+}

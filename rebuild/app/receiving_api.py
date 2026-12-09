@@ -29,6 +29,7 @@ class EndpointProfile:
 
 RECEIVING=EndpointProfile(PREFIX,'LAJUR_RECEIVING_ENABLED','LAJUR_POSTING_ENABLED','Penerimaan Barang')
 PURCHASING=EndpointProfile('/api/v1/purchasing/settlements','LAJUR_PURCHASING69_ENABLED','LAJUR_PURCHASING69_POSTING','Penyelesaian Pembelian')
+ADVANCES=EndpointProfile('/api/v1/purchasing/advances','LAJUR_PURCHASING70_ENABLED','LAJUR_PURCHASING70_POSTING','DP Pembelian')
 
 def writable(profile):
     return os.environ.get('LAJUR_POSTING_ENABLED')=='1'and os.environ.get(profile.posting_env)=='1'
@@ -104,11 +105,11 @@ def _response_context(request,active,resolved):
     if web._session(request)!=active:raise web.HTTPException(409,'Sesi atau perusahaan berubah.')
 
 def _dispatch(request,suffix,body,profile=RECEIVING):
-    method=request.method;request_id=None;writing=method=='POST'and suffix=='/commands';dispatched=False
+    method=request.method;request_id=None;writing=method=='POST'and(suffix=='/commands'or profile==ADVANCES and suffix=='/cancel-request');dispatched=False
     if not _budget.acquire(blocking=False):return error('unavailable','Penerimaan sedang sibuk. Coba lagi.',503)
     try:
         active=web._session(request)
-        if profile not in(RECEIVING,PURCHASING):return error('forbidden','Kanal transaksi tidak tersedia.',403)
+        if profile not in(RECEIVING,PURCHASING,ADVANCES):return error('forbidden','Kanal transaksi tidak tersedia.',403)
         if os.environ.get(profile.enabled_env)!='1':
             return error('unavailable',profile.label+' belum diaktifkan.',503)
         if writing and not writable(profile):return error('forbidden','Pencatatan transaksi sedang dinonaktifkan.',403)
@@ -166,7 +167,7 @@ async def proxy(request,suffix,profile=RECEIVING):
 def _bootstrap(request,profile=RECEIVING):
     try:
         active=web._session(request)
-        if profile not in(RECEIVING,PURCHASING):return error('forbidden','Kanal transaksi tidak tersedia.',403)
+        if profile not in(RECEIVING,PURCHASING,ADVANCES):return error('forbidden','Kanal transaksi tidak tersedia.',403)
         if os.environ.get(profile.enabled_env)!='1':return error('unavailable',profile.label+' belum diaktifkan.',503)
         resolved=resolve(request,active)
         csrf=request.cookies.get('lajur_csrf','')

@@ -1,5 +1,7 @@
 # Batas integrasi paket85 yang tersisa
 
+**Disposisi akhir9Desember:** izin khusus diterima, QA dan gerbang resmi lulus; paket85 aktif. Isi proposal/penolakan berikut dipertahankan sebagai histori. [Rilis dan batas](PEMBELIAN85-RILIS.md).
+
 9 Desember 2026. Proposal konkret untuk melanjutkan paket yang sama, bukan
 fitur baru atau permintaan deploy rutin. Riwayat penolakan di bawah disimpan;
 disposisi terakhir sudah menyatakan izin khusus diterima dan fixture diterapkan.

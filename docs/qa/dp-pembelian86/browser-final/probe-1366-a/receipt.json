@@ -1,0 +1,155 @@
+{
+  "status": "FAIL_STOP_RECONCILE",
+  "width": 1366,
+  "who": "a",
+  "rpc": [
+    {
+      "method": "GET",
+      "path": "/login",
+      "phase": "HTTP_OBSERVED",
+      "at": 1796829766.7139132,
+      "status": 200
+    },
+    {
+      "method": "POST",
+      "path": "/login",
+      "phase": "HTTP_OBSERVED",
+      "at": 1796829767.330029,
+      "status": 303
+    }
+  ],
+  "events": [],
+  "http": [
+    {
+      "width": 1366,
+      "who": "a",
+      "method": "GET",
+      "path": "/login",
+      "url_sha256": "f8d750563639e939e480f98d9e53912610b7df8ea4e01c0cc73afecd53ddd5d3",
+      "transport_id": "d85209ef3b15643570e8426711e70812",
+      "status": 200,
+      "browser_cookie_present": false,
+      "set_cookie_count": 1,
+      "delivered": true
+    },
+    {
+      "width": 1366,
+      "who": "a",
+      "method": "POST",
+      "path": "/login",
+      "url_sha256": "f8d750563639e939e480f98d9e53912610b7df8ea4e01c0cc73afecd53ddd5d3",
+      "transport_id": "07edf2a8c7751ab32bba2954b0fe6869",
+      "status": 303,
+      "browser_cookie_present": true,
+      "set_cookie_count": 3,
+      "delivered": true
+    }
+  ],
+  "browser_requests": [
+    {
+      "width": 1366,
+      "theme": "default",
+      "method": "GET",
+      "path": "/login",
+      "url_sha256": "f8d750563639e939e480f98d9e53912610b7df8ea4e01c0cc73afecd53ddd5d3",
+      "finished": true,
+      "status": 200,
+      "transport_id": "d85209ef3b15643570e8426711e70812"
+    },
+    {
+      "width": 1366,
+      "theme": "default",
+      "method": "POST",
+      "path": "/login",
+      "url_sha256": "f8d750563639e939e480f98d9e53912610b7df8ea4e01c0cc73afecd53ddd5d3",
+      "finished": true,
+      "status": 303,
+      "transport_id": "07edf2a8c7751ab32bba2954b0fe6869"
+    },
+    {
+      "width": 1366,
+      "theme": "default",
+      "method": "GET",
+      "path": "/draf",
+      "url_sha256": "3c5437d9fdac15a4d84ce79b31e5730079c364be75b1874fc90770370e62574a",
+      "finished": true,
+      "status": 403,
+      "transport_id": null
+    }
+  ],
+  "connects": [
+    {
+      "width": 1366,
+      "who": "a",
+      "target": "kas-bank-fixture.up.railway.app:443"
+    },
+    {
+      "width": 1366,
+      "who": "a",
+      "target": "kas-bank-fixture.up.railway.app:443"
+    },
+    {
+      "width": 1366,
+      "who": "a",
+      "target": "kas-bank-fixture.up.railway.app:443"
+    },
+    {
+      "width": 1366,
+      "who": "a",
+      "target": "kas-bank-fixture.up.railway.app:443"
+    },
+    {
+      "width": 1366,
+      "who": "a",
+      "target": "kas-bank-fixture.up.railway.app:443"
+    },
+    {
+      "width": 1366,
+      "who": "a",
+      "target": "kas-bank-fixture.up.railway.app:443"
+    }
+  ],
+  "proxy_errors": [
+    {
+      "error_type": "SSLError",
+      "reason": "SSLV3_ALERT_CERTIFICATE_UNKNOWN",
+      "phase": "application-context"
+    },
+    {
+      "error_type": "SSLError",
+      "reason": "SSLV3_ALERT_CERTIFICATE_UNKNOWN",
+      "phase": "application-context"
+    },
+    {
+      "error_type": "SSLError",
+      "reason": "SSLV3_ALERT_CERTIFICATE_UNKNOWN",
+      "phase": "application-context"
+    }
+  ],
+  "page_errors": [],
+  "external_requests": [
+    {
+      "layer": "inner-http",
+      "host": "kas-bank-fixture.up.railway.app",
+      "path": "/draf",
+      "method": "GET"
+    }
+  ],
+  "websockets": [],
+  "blocked_requests": [],
+  "transport": {
+    "kind": "strict-loopback-CONNECT-TLS-to-actual-ASGI",
+    "connect_allowlist": [
+      "kas-bank-fixture.up.railway.app:443"
+    ],
+    "certificate": "ephemeral self-signed SAN; browser exception only in this isolated proxy context",
+    "postgres": "network-none internal-loopback127.0.0.1; realPGTLSverify-full+genuineIAB; noRailwayperformanceclaim",
+    "framing": "HTTP1.1 Connection close; buffered ASGI body, no paint/performance claim"
+  },
+  "browser_version": "151.0.7922.34",
+  "error_type": "TimeoutError",
+  "error": "Timeout 30000ms exceeded.\n=========================== logs ===========================\nwaiting for navigation to \"https://kas-bank-fixture.up.railway.app/jurnal-manual\" until 'load'\n============================================================",
+  "url": "https://kas-bank-fixture.up.railway.app/draf",
+  "proxy_closed": true,
+  "all_owned_browser_resources_closed": true
+}

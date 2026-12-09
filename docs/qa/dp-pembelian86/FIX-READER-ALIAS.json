@@ -1,0 +1,7 @@
+{
+  "status": "PASS_FIXTURE_ONLY",
+  "before_source": "3bd42bb4cd5209ac6b0df27fd40fe1117207a2f667ec03ab9aa7993d2efb89c0",
+  "after_source": "c0b25005133930de1ae06b1f728a295f2ad3e04b25feb74c8bcb4b543faba991",
+  "receipt": "BEGIN\nDO\nSET\nCREATE FUNCTION\nSET\nUPDATE 1\nCOMMIT\nc0b25005133930de1ae06b1f728a295f2ad3e04b25feb74c8bcb4b543faba991\n",
+  "error": ""
+}

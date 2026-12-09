@@ -1,0 +1,6 @@
+{
+  "status": "PASS",
+  "exit_code": 0,
+  "stdout": "{\"status\": \"PASS_CLOSED_PERIOD_SAVE_PREVIEW_AND_RECOVERY\", \"completed\": [\"synthetic_period_closed\", \"pratinjau_uang_muka_pembelian70_closed_rejected\", \"simpan_uang_muka_pembelian70_closed_rejected\", \"stale_intent_can_be_closed_without_financial_posting\", \"period_restored_journals_lines_unchanged\"]}\n",
+  "stderr": ""
+}

@@ -1,0 +1,11 @@
+{
+  "status": "FAIL_OPERATOR_RECONCILE_NO_RETRY",
+  "operation": "e687642052904f0ebdecc0152975a50a",
+  "container": "bcdc46355ddf8e00217f743693921426985c7c358b04f174887efdb72be5d42b",
+  "source_commit": "69ef40b701c3e9c59f8f8c497165c232743b332b",
+  "config_sha": "cd6f6dd4da6e21b4b23e86eca7b84b371d0e5153d1293a35ad1d52427d0df819",
+  "full_ci": false,
+  "pid": 76794,
+  "exit_code": 137,
+  "stderr_bytes": 0
+}

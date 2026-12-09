@@ -1,0 +1,53 @@
+{
+  "status": "PASS_FRESH_SYNTHETIC69_READY_FOR70_REHEARSAL",
+  "operation": "eac8f035162945918f8cc8eb61bc6a8a",
+  "owner": "root",
+  "image": "sha256:14599cc880401f83a012e90d203a507c5f5cce8b5f71bfaa5bf6b32fa32f5df8",
+  "source_container": "bcdc46355ddf8e00217f743693921426985c7c358b04f174887efdb72be5d42b",
+  "network": "none",
+  "memory": 500000000,
+  "cpus": 0.5,
+  "full_ci": false,
+  "container": "186805c9d82a5387ff612fc020c3db377ee17908b15aeab8a5dc709dca6a4317",
+  "name": "lajur-dp86-wib-eac8f0351629",
+  "source_archive_sha256": "d427e6eee48b37286a917d4f81106ad8cbfb828da0eebe07c3648e926d02d0e3",
+  "init_script_sha256": "c5cb14ac16c2ff658e072e70978c8ea1ca876fcd465ee2922954f162b246d81e",
+  "initialization": {
+    "status": "PASS_EMPTY_NATIVE68_TLS_FIXTURE",
+    "business_writes": 0,
+    "host": "lajur-fixture68.railway.internal",
+    "tables_restored": false,
+    "phase": "DONE_postgres-start",
+    "server": {
+      "database": "postgres",
+      "user": "postgres",
+      "version": "180007",
+      "checksums": "on",
+      "locale": "en_US.utf8",
+      "tables": 0
+    },
+    "free_bytes": 1032785920,
+    "leaf_ca_false": true,
+    "server_auth": true,
+    "hostname_chain_verified": true,
+    "private_keys_not_exported": true,
+    "public_ca": "/tmp/lajur-native68/public-ca.pem"
+  },
+  "provision_script_sha256": "024599ee04f56dbbe2385bd9f738d075ef5539ada5cfb64fa683756ab90c50d3",
+  "provisioning": {
+    "status": "PASS_NEW_SYNTHETIC_IDENTITIES_PROVISIONED_HISTORY_INTACT",
+    "databases": {
+      "postgres": {
+        "status": "COMMITTED_NEW_FIXTURE_BINDINGS",
+        "changed_tables": [
+          "audit_eksekutor41",
+          "eksekutor_perusahaan41",
+          "prinsipal"
+        ],
+        "natural_system_audits_added": 2,
+        "all_other_tables_identical": true
+      }
+    },
+    "business_writes": 0
+  }
+}

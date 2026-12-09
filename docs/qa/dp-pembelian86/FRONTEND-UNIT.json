@@ -1,0 +1,16 @@
+{
+  "status": "PASS",
+  "suite": "AdvanceForm.test.tsx",
+  "tests": 6,
+  "full_ci": false,
+  "coverage": [
+    "one command on double click",
+    "cancel without write",
+    "known error keeps inputs",
+    "unknown write keeps request",
+    "zero amount field feedback",
+    "late preview discarded"
+  ],
+  "source_sha256": "76ef1984e0cfac9588f79d20c6148fb92b50a10c6e17409e49245e35425ac346",
+  "recorded_utc": "2026-12-09T14:20:25.427995+00:00"
+}

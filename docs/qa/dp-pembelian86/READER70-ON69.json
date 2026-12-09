@@ -1,0 +1,26 @@
+{
+  "status": "PASS",
+  "exit_code": 0,
+  "result": {
+    "status": "PASS_ACTUAL_READER70_ON69_PRINCIPALS_AB",
+    "results": {
+      "lajur_pilot_a": {
+        "ready": true,
+        "query_count": 64,
+        "future_registry_called": false,
+        "private_marker_selects": 0,
+        "ssl_in_use": true
+      },
+      "lajur_pilot_b": {
+        "ready": true,
+        "query_count": 64,
+        "future_registry_called": false,
+        "private_marker_selects": 0,
+        "ssl_in_use": true
+      }
+    },
+    "business_writes": 0
+  },
+  "error": null,
+  "source_manifest_sha256": "e073449fd3e4a12acbf7f256fc0932733f9f599d45185b96eef1ac81bcd31a51"
+}

@@ -1,0 +1,17 @@
+{
+  "before": {
+    "memory.max": "499998720",
+    "memory.events": "low 0\nhigh 0\nmax 0\noom 0\noom_kill 0",
+    "cpu.max": "50000 100000"
+  },
+  "after": {
+    "memory.max": "499998720",
+    "memory.events": "low 0\nhigh 0\nmax 0\noom 0\noom_kill 0",
+    "cpu.max": "50000 100000"
+  },
+  "sampled_peak_bytes": 382005248,
+  "samples": 825,
+  "interval_ms": 20,
+  "elapsed_seconds": 21.222110549919307,
+  "scope": "entire operator invocation, container tmpfs and all databases included; sampled maximum not kernel maximum"
+}

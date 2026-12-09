@@ -1,0 +1,112 @@
+{
+  "status": "PASS_INDEPENDENT_BROWSER_SCOPED",
+  "runtime": {
+    "status": "PASS_SUPERVISED_NONROOT_WEB_AND_RUST_RUNNING",
+    "container": "541a94ed453200c73b54556293c7288c35b685476b4892c81efc597bab1f9fc5",
+    "port": 36119,
+    "database": "lajur_dp70_runtime_final",
+    "source_fingerprint": "8e47a96c2f540ba18ce7e7d17d183bf11dd00841a80c6f9eca014add12069c9a",
+    "binary_sha256": "1ec6b86828cc432eb0db9dfdf78496a7ba6c2efc2192f15a60c89d1d356fed27",
+    "registry_sha256": "fd5d77f539d91c4332cac55b8afa99039f46ef57333808d2b4040e29587700e0",
+    "checkout_head": "d3caaba2c605e9751901d99743b9a68d75a6d738"
+  },
+  "cases": [
+    {
+      "case": "probe-1366-a-5",
+      "result": "PASS_READ_ONLY_DETAIL_PRESET_CANCEL",
+      "receipt": "docs/qa/dp-pembelian86/browser-final/probe-1366-a-5/receipt.json",
+      "sha256": "068b3c0aa156cd076a721effdb7f438947e8fbfeee1747fbd79ea9de186cfc0f",
+      "browser": "151.0.7922.34",
+      "width": 1366,
+      "financial_commands": 0,
+      "page_errors": 0,
+      "external_requests": 0,
+      "owned_resources_closed": true
+    },
+    {
+      "case": "probe-390-a-1",
+      "result": "PASS_READ_ONLY_DETAIL_PRESET_CANCEL",
+      "receipt": "docs/qa/dp-pembelian86/browser-final/probe-390-a-1/receipt.json",
+      "sha256": "05072b6c211d283295e4217e260e7a5a3e94f60e865601f6f7c339d68d0b8c1f",
+      "browser": "151.0.7922.34",
+      "width": 390,
+      "financial_commands": 0,
+      "page_errors": 0,
+      "external_requests": 0,
+      "owned_resources_closed": true
+    },
+    {
+      "case": "allocation-crud-390-2",
+      "result": "PASS_BROWSER_ALLOCATION_CRUD_DOUBLECLICK",
+      "receipt": "docs/qa/dp-pembelian86/browser-final/allocation-crud-390-2/receipt.json",
+      "sha256": "ca3257e2b7a226a2e0c29028e7d0792a73099b5db4294cdb1e42e771388d9621",
+      "browser": "151.0.7922.34",
+      "width": 390,
+      "financial_commands": 3,
+      "page_errors": 0,
+      "external_requests": 0,
+      "owned_resources_closed": true
+    },
+    {
+      "case": "unknown-recovery-1366-1",
+      "result": "PASS_BROWSER_DROP_REQUEST_CANCEL_RESTORE_DROP_ACK_UPDATE_DELETE",
+      "receipt": "docs/qa/dp-pembelian86/browser-final/unknown-recovery-1366-1/receipt.json",
+      "sha256": "fbe4a86faa6ae2e22df91b139600a9caefe7d7115caaa640ca374fc80162b3c1",
+      "browser": "151.0.7922.34",
+      "width": 1366,
+      "financial_commands": 3,
+      "page_errors": 0,
+      "external_requests": 0,
+      "owned_resources_closed": true
+    },
+    {
+      "case": "probe-390-b-1",
+      "result": "PASS_READ_ONLY_TENANT_DENIAL",
+      "receipt": "docs/qa/dp-pembelian86/browser-final/probe-390-b-1/receipt.json",
+      "sha256": "df8e259ccee9846f772d0fa3199203af54994acd0b343f700a5674b79bb8c74f",
+      "browser": "151.0.7922.34",
+      "width": 390,
+      "financial_commands": 0,
+      "page_errors": 0,
+      "external_requests": 0,
+      "owned_resources_closed": true
+    },
+    {
+      "case": "geometry-390-1",
+      "result": "PASS_MOBILE_ZERO_SCROLL_HEADING_FIELD_MENU_GEOMETRY",
+      "receipt": "docs/qa/dp-pembelian86/browser-final/geometry-390-1/receipt.json",
+      "sha256": "30b17e36e1cff42e7cc4e7b8aab54c5e49b52603b2e8fe2851a49be730018a2e",
+      "browser": "151.0.7922.34",
+      "width": 390,
+      "financial_commands": 0,
+      "page_errors": 0,
+      "external_requests": 0,
+      "owned_resources_closed": true
+    }
+  ],
+  "setup": {
+    "receipt": "docs/qa/dp-pembelian86/browser-final/SETUP-INVOICE.json",
+    "status": "PASS_SINGLE_RECEIPT_INVOICE",
+    "receipt_id": "7c77e618-d24a-4577-96bc-9f88202bf30b",
+    "invoice_id": "aadfb464-b472-404a-aaa6-29bfc56f7683",
+    "quantity_kg": "60",
+    "amount_minor": "6000000000"
+  },
+  "financial_documents": {
+    "allocation": "d6a49015-ba06-4c24-91e4-020f8daa2c9e",
+    "advance": "08d6893b-18a4-4678-9498-01a3427404b1",
+    "end_status": "both deleted through application with retained journals"
+  },
+  "limits": [
+    "Chromium only; no WebKit/Safari run",
+    "No hosted Beta, Kledo or real accounts",
+    "Manual resend button verified by root unit/native evidence, not a separate browser click in this scoped run",
+    "No full CI, benchmark, deployment or infrastructure changes",
+    "Native date input rendering follows browser formatter; ISO submission and displayed stored DD-MM-YYYY verified"
+  ],
+  "prior_failures_retained": [
+    "Harness redirect/bootstrap allowlist and logger/read-header assumptions stopped before financial POST",
+    "Real documents reader SQLSTATE42702 resolved by root reader fix before final passes",
+    "Setup preflight pagination.total corrected before any setup financial dispatch"
+  ]
+}

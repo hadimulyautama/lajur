@@ -1,11 +1,23 @@
 # Registri alur akuntansi Lajur
 
-**Keputusan9Desember2026 — paket berikut sesudah #84:** Tagihan dari Penerimaan,
-Retur Pembelian, serta detail/Ubah/Hapus/Duplikat pada alur Pembelian terkait
-digabung menjadi **satu rilis**, bukan tiga promosi. Baseline #84
-`d85051f05f03c22a662712901dec0a950f75dd05`/0068 aktif; paket berikut **belum
-tayang**. [Kontrak, oracle, review independen dan gerbang gabungan](../docs/PEMBELIAN-PAKET85.md).
-Peta existing tetap kanonis, tanpa peta Kledo kedua atau integrasi PadiFlow.
+**Rilis #85 aktif —9Desember2026:** Tagihan dari Penerimaan, Retur dan
+detail/Ubah/Hapus/Duplikat dokumen69 sesuai status sudah tayang sebagai satu
+paket. Aplikasi `7d11883a24ffa166231f2108bb891b34aeca1b99`, web
+`960b3383-2482-4501-9808-ea85194f31aa` SUCCESS, schema0069. Reader DB0d73583.
+Stok tidak digandakan saat tagih; Retur membentuk kredit pemasok terpisah
+dari utang/refund. Retur tagihan langsung legacy dan PPN/variance belum
+dibuka. [Cakupan, aksi per status, QA, rollback dan batas85](../docs/PEMBELIAN85-RILIS.md).
+Peta Kledo existing tetap kanonis; bukan peta kedua atau parity penuh.
+Paragraf baseline/kandidat lama di bawah adalah histori, bukan status live.
+
+**Keputusan agenda berikutnya9Desember2026:** setelah DP Pembelian86
+yang sedang dituntaskan tayang, tiga kemampuan menjadi **satu paket rilis**:
+pengembalian sisaDP pemasok untuk barang dan aset tetap; pembayaran beberapa tagihan sekaligus; dan
+pemilihan batch/lot bahan pada Konversi. QA bersama dan satu promosi Beta
+setelah ketiganya aman. Integrasi PadiFlow tetap di luar paket. Lot fisik,
+biaya pembelian per batch dan valuasi buku FIFO/AVERAGE tetap dibedakan;
+kontrak kebijakan harus direview sebelum memperluas writer. Belum dibangun
+atau tayang oleh keputusan agenda ini. Tidak membuat petaKledo kedua.
 
 **Keputusan produk 5 Desember 2026:** seluruh transaksi dan jadwal milik perusahaan. Eksekusi otomatis harus oleh Sistem, tanpa ketergantungan akun pembuat atau pengalihan per dokumen. Audit manusia dan dasar otomatis tetap jelas. Audit source #58 menemukan ketergantungan pada Prepayment, Transaksi Berulang serta pemeriksaan startup DB; perbaikan ini mendahului Penjualan Barang. [Standar lintas modul dan gerbang review wajib](STANDAR-OTOMASI-DAN-AUDIT.md), [matriks temuan59](AUDIT-KETERGANTUNGAN-PENGGUNA59.md). Rilis58 tetap fakta histori; desain pengalihan pribadinya bukan kriteria penerimaan produk yang diteruskan.
 

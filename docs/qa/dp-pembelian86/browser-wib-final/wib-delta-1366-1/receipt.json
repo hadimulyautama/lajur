@@ -1,0 +1,4664 @@
+{
+  "status": "PASS_WIB_TODAY_TOMORROW_BATAL_DOUBLECLICK_REPLAY_CORRECTION_DELETE",
+  "width": 1366,
+  "who": "a",
+  "rpc": [
+    {
+      "method": "GET",
+      "path": "/login",
+      "phase": "HTTP_OBSERVED",
+      "at": 1796833974.68833,
+      "status": 200
+    },
+    {
+      "method": "POST",
+      "path": "/login",
+      "phase": "HTTP_OBSERVED",
+      "at": 1796833975.232579,
+      "status": 303
+    },
+    {
+      "method": "GET",
+      "path": "/draf",
+      "phase": "HTTP_OBSERVED",
+      "at": 1796833975.508262,
+      "status": 303
+    },
+    {
+      "method": "GET",
+      "path": "/jurnal-manual",
+      "phase": "HTTP_OBSERVED",
+      "at": 1796833975.66827,
+      "status": 200
+    },
+    {
+      "method": "GET",
+      "path": "/static/lajur/assets/SearchSelect-pC1gkfzt.css",
+      "phase": "HTTP_OBSERVED",
+      "at": 1796833976.5583239,
+      "status": 200
+    },
+    {
+      "method": "GET",
+      "path": "/static/lajur/assets/picker-fFHOE6X1.js",
+      "phase": "HTTP_OBSERVED",
+      "at": 1796833976.712663,
+      "status": 200
+    },
+    {
+      "method": "GET",
+      "path": "/static/lajur/assets/SearchSelect-QraERkzA.js",
+      "phase": "HTTP_OBSERVED",
+      "at": 1796833976.8546371,
+      "status": 200
+    },
+    {
+      "method": "GET",
+      "path": "/perusahaan",
+      "phase": "HTTP_OBSERVED",
+      "at": 1796833977.026798,
+      "status": 200
+    },
+    {
+      "method": "POST",
+      "path": "/perusahaan",
+      "phase": "HTTP_OBSERVED",
+      "at": 1796833977.263555,
+      "status": 303
+    },
+    {
+      "method": "GET",
+      "path": "/draf",
+      "phase": "HTTP_OBSERVED",
+      "at": 1796833977.440882,
+      "status": 303
+    },
+    {
+      "method": "GET",
+      "path": "/jurnal-manual",
+      "phase": "HTTP_OBSERVED",
+      "at": 1796833977.594743,
+      "status": 200
+    },
+    {
+      "method": "GET",
+      "path": "/static/lajur/assets/SearchSelect-pC1gkfzt.css",
+      "phase": "HTTP_OBSERVED",
+      "at": 1796833978.4444969,
+      "status": 200
+    },
+    {
+      "method": "GET",
+      "path": "/static/lajur/assets/picker-fFHOE6X1.js",
+      "phase": "HTTP_OBSERVED",
+      "at": 1796833978.590466,
+      "status": 200
+    },
+    {
+      "method": "GET",
+      "path": "/static/lajur/assets/SearchSelect-QraERkzA.js",
+      "phase": "HTTP_OBSERVED",
+      "at": 1796833978.746897,
+      "status": 200
+    },
+    {
+      "method": "GET",
+      "path": "/pembelian/penyelesaian/dp/pesanan/e91d8adc-6686-4975-a288-ba152db4ae48",
+      "phase": "HTTP_OBSERVED",
+      "at": 1796833978.935287,
+      "status": 200
+    },
+    {
+      "method": "GET",
+      "path": "/static/lajur/assets/SearchSelect-pC1gkfzt.css",
+      "phase": "HTTP_OBSERVED",
+      "at": 1796833979.117641,
+      "status": 200
+    },
+    {
+      "method": "GET",
+      "path": "/static/lajur/assets/purchasing-BA03aiap.css",
+      "phase": "HTTP_OBSERVED",
+      "at": 1796833979.2576058,
+      "status": 200
+    },
+    {
+      "method": "GET",
+      "path": "/static/lajur/assets/receiving-LjPYvzz8.css",
+      "phase": "HTTP_OBSERVED",
+      "at": 1796833979.390084,
+      "status": 200
+    },
+    {
+      "method": "GET",
+      "path": "/static/lajur/assets/purchasing-Daliy_0F.js",
+      "phase": "HTTP_OBSERVED",
+      "at": 1796833979.52846,
+      "status": 200
+    },
+    {
+      "method": "GET",
+      "path": "/static/lajur/assets/SearchSelect-QraERkzA.js",
+      "phase": "HTTP_OBSERVED",
+      "at": 1796833979.678244,
+      "status": 200
+    },
+    {
+      "method": "GET",
+      "path": "/static/lajur/assets/receiving-_P6LJePK.js",
+      "phase": "HTTP_OBSERVED",
+      "at": 1796833979.8124511,
+      "status": 200
+    },
+    {
+      "method": "GET",
+      "path": "/api/v1/purchasing/settlements/bootstrap",
+      "phase": "HTTP_OBSERVED",
+      "at": 1796833979.974661,
+      "status": 200
+    },
+    {
+      "method": "GET",
+      "path": "/api/v1/purchasing/advances/bootstrap",
+      "phase": "HTTP_OBSERVED",
+      "at": 1796833980.2497668,
+      "status": 200,
+      "result": {
+        "api_version": "1",
+        "actor_id": "ea293fd9-87bb-41d5-8eaf-4ff7ac0b6247",
+        "company_id": "831c5c06-9595-4019-b496-bf1d363050a6",
+        "company_name": "Perusahaan Contoh A",
+        "today": "2026-12-09",
+        "capabilities": {
+          "read": true,
+          "write": true
+        }
+      }
+    },
+    {
+      "method": "GET",
+      "path": "/api/v1/purchasing/advances/orders/e91d8adc-6686-4975-a288-ba152db4ae48",
+      "phase": "HTTP_OBSERVED",
+      "at": 1796833980.532199,
+      "status": 200,
+      "result": {
+        "source": {
+          "document_id": "e91d8adc-6686-4975-a288-ba152db4ae48",
+          "version_id": "06d0844a-aa76-4d96-8ee2-def0f681a731",
+          "revision": 1
+        },
+        "number": "PB-2026-000007",
+        "supplier": {
+          "value": "ab897c74-f20c-49d2-bb33-dd726747dd7f",
+          "label": "CV Integrasi Bank61"
+        },
+        "date": "2026-11-28",
+        "advance_remaining_minor": "2000000125",
+        "payable_remaining_minor": "6000000000",
+        "detail_path": "/pembelian/dokumen/e91d8adc-6686-4975-a288-ba152db4ae48"
+      }
+    },
+    {
+      "method": "GET",
+      "path": "/api/v1/purchasing/advances/orders/e91d8adc-6686-4975-a288-ba152db4ae48/documents?q=&page=1&per_page=20",
+      "phase": "HTTP_OBSERVED",
+      "at": 1796833980.852062,
+      "status": 200,
+      "result": {
+        "items": [
+          {
+            "document_id": "b741cecd-68b3-4fe9-bec5-4299ff0d625a",
+            "event_id": "7f65e2c0-d50a-4925-be83-f2baf2b52a94",
+            "revision": 3,
+            "number": "UMP-2026-000004",
+            "kind": "advance",
+            "status": "deleted",
+            "date": "2026-12-09",
+            "amount_minor": "123556",
+            "remaining_minor": "0",
+            "reference": "Pembayaran WIB 390",
+            "order_id": "e91d8adc-6686-4975-a288-ba152db4ae48",
+            "order_number": "PB-2026-000007",
+            "invoice_id": null,
+            "invoice_number": null,
+            "detail_path": "/pembelian/penyelesaian/dp/dokumen/b741cecd-68b3-4fe9-bec5-4299ff0d625a"
+          },
+          {
+            "document_id": "d6a49015-ba06-4c24-91e4-020f8daa2c9e",
+            "event_id": "d7251ce9-0dc1-4a77-8a11-2610ca66720d",
+            "revision": 3,
+            "number": "ADP-2026-000001",
+            "kind": "allocation",
+            "status": "deleted",
+            "date": "2026-12-02",
+            "amount_minor": "800000000",
+            "remaining_minor": "0",
+            "reference": "Alokasi tagihan browser QA86",
+            "order_id": "e91d8adc-6686-4975-a288-ba152db4ae48",
+            "order_number": "PB-2026-000007",
+            "invoice_id": "aadfb464-b472-404a-aaa6-29bfc56f7683",
+            "invoice_number": "TP-2026-000001",
+            "detail_path": "/pembelian/penyelesaian/dp/dokumen/d6a49015-ba06-4c24-91e4-020f8daa2c9e"
+          },
+          {
+            "document_id": "08d6893b-18a4-4678-9498-01a3427404b1",
+            "event_id": "09dee77a-2b60-42a3-b981-2ce4ba78be47",
+            "revision": 3,
+            "number": "UMP-2026-000003",
+            "kind": "advance",
+            "status": "deleted",
+            "date": "2026-12-01",
+            "amount_minor": "175000000",
+            "remaining_minor": "0",
+            "reference": "Pemulihan pembayaran browser QA86",
+            "order_id": "e91d8adc-6686-4975-a288-ba152db4ae48",
+            "order_number": "PB-2026-000007",
+            "invoice_id": null,
+            "invoice_number": null,
+            "detail_path": "/pembelian/penyelesaian/dp/dokumen/08d6893b-18a4-4678-9498-01a3427404b1"
+          },
+          {
+            "document_id": "84acf99c-a727-460f-a672-2dbee7e7e724",
+            "event_id": "d0e9f6d3-d145-4529-b853-07c802f857a6",
+            "revision": 1,
+            "number": "UMP-2026-000002",
+            "kind": "advance",
+            "status": "active",
+            "date": "2026-12-01",
+            "amount_minor": "125",
+            "remaining_minor": "125",
+            "reference": "Uji pemulihan DP",
+            "order_id": "e91d8adc-6686-4975-a288-ba152db4ae48",
+            "order_number": "PB-2026-000007",
+            "invoice_id": null,
+            "invoice_number": null,
+            "detail_path": "/pembelian/penyelesaian/dp/dokumen/84acf99c-a727-460f-a672-2dbee7e7e724"
+          },
+          {
+            "document_id": "3afe119e-0651-40cf-8789-e581905dcdde",
+            "event_id": "183fca0b-864c-4828-a44c-cbf2b7791877",
+            "revision": 1,
+            "number": "UMP-2026-000001",
+            "kind": "advance",
+            "status": "active",
+            "date": "2026-11-29",
+            "amount_minor": "2000000000",
+            "remaining_minor": "2000000000",
+            "reference": "DP uji 20 juta",
+            "order_id": "e91d8adc-6686-4975-a288-ba152db4ae48",
+            "order_number": "PB-2026-000007",
+            "invoice_id": null,
+            "invoice_number": null,
+            "detail_path": "/pembelian/penyelesaian/dp/dokumen/3afe119e-0651-40cf-8789-e581905dcdde"
+          }
+        ],
+        "pagination": {
+          "page": 1,
+          "per_page": 20,
+          "more": false,
+          "total": 5
+        }
+      }
+    },
+    {
+      "method": "GET",
+      "path": "/api/v1/purchasing/advances/orders/e91d8adc-6686-4975-a288-ba152db4ae48",
+      "phase": "HTTP_OBSERVED",
+      "at": 1796833981.280062,
+      "status": 200,
+      "result": {
+        "source": {
+          "document_id": "e91d8adc-6686-4975-a288-ba152db4ae48",
+          "version_id": "06d0844a-aa76-4d96-8ee2-def0f681a731",
+          "revision": 1
+        },
+        "number": "PB-2026-000007",
+        "supplier": {
+          "value": "ab897c74-f20c-49d2-bb33-dd726747dd7f",
+          "label": "CV Integrasi Bank61"
+        },
+        "date": "2026-11-28",
+        "advance_remaining_minor": "2000000125",
+        "payable_remaining_minor": "6000000000",
+        "detail_path": "/pembelian/dokumen/e91d8adc-6686-4975-a288-ba152db4ae48"
+      }
+    },
+    {
+      "method": "GET",
+      "path": "/api/v1/purchasing/advances/orders/e91d8adc-6686-4975-a288-ba152db4ae48",
+      "phase": "HTTP_OBSERVED",
+      "at": 1796833982.086625,
+      "status": 200,
+      "result": {
+        "source": {
+          "document_id": "e91d8adc-6686-4975-a288-ba152db4ae48",
+          "version_id": "06d0844a-aa76-4d96-8ee2-def0f681a731",
+          "revision": 1
+        },
+        "number": "PB-2026-000007",
+        "supplier": {
+          "value": "ab897c74-f20c-49d2-bb33-dd726747dd7f",
+          "label": "CV Integrasi Bank61"
+        },
+        "date": "2026-11-28",
+        "advance_remaining_minor": "2000000125",
+        "payable_remaining_minor": "6000000000",
+        "detail_path": "/pembelian/dokumen/e91d8adc-6686-4975-a288-ba152db4ae48"
+      }
+    },
+    {
+      "method": "GET",
+      "path": "/api/v1/purchasing/advances/choices?kind=cash&q=&page=1&per_page=20",
+      "phase": "HTTP_OBSERVED",
+      "at": 1796833982.4175239,
+      "status": 200,
+      "result": {
+        "items": [
+          {
+            "value": "1110",
+            "label": "1110 \u00b7 Kas"
+          },
+          {
+            "value": "1120",
+            "label": "1120 \u00b7 Kas Kecil"
+          },
+          {
+            "value": "1130",
+            "label": "1130 \u00b7 Bank"
+          }
+        ],
+        "pagination": {
+          "page": 1,
+          "per_page": 20,
+          "more": false,
+          "total": 3
+        }
+      }
+    },
+    {
+      "method": "GET",
+      "path": "/api/v1/purchasing/advances/choices?kind=cash&q=1110&page=1&per_page=20",
+      "phase": "HTTP_OBSERVED",
+      "at": 1796833982.7734919,
+      "status": 200,
+      "result": {
+        "items": [
+          {
+            "value": "1110",
+            "label": "1110 \u00b7 Kas"
+          }
+        ],
+        "pagination": {
+          "page": 1,
+          "per_page": 20,
+          "more": false,
+          "total": 1
+        }
+      }
+    },
+    {
+      "method": "GET",
+      "path": "/api/v1/purchasing/advances/choices?kind=advance&q=&page=1&per_page=20",
+      "phase": "HTTP_OBSERVED",
+      "at": 1796833983.4563751,
+      "status": 200,
+      "result": {
+        "items": [
+          {
+            "value": "1200",
+            "label": "1200 \u00b7 Piutang Usaha"
+          },
+          {
+            "value": "1250",
+            "label": "1250 \u00b7 PPN Masukan uji61"
+          },
+          {
+            "value": "1400",
+            "label": "1400 \u00b7 Biaya Dibayar di Muka"
+          },
+          {
+            "value": "1500",
+            "label": "1500 \u00b7 Aset Tetap"
+          },
+          {
+            "value": "P86_DP",
+            "label": "P86_DP \u00b7 Uang muka uji pemasok"
+          },
+          {
+            "value": "Q62-b263acd74754-INV-L",
+            "label": "Q62-b263acd74754-INV-L \u00b7 SQL62-b263acd74754 left"
+          },
+          {
+            "value": "Q62-fe52972c46b3-ADVANCE",
+            "label": "Q62-fe52972c46b3-ADVANCE \u00b7 SQL62-fe52972c46b3 ADVANCE"
+          },
+          {
+            "value": "Q62-fe52972c46b3-ASSET",
+            "label": "Q62-fe52972c46b3-ASSET \u00b7 SQL62-fe52972c46b3 ASSET"
+          }
+        ],
+        "pagination": {
+          "page": 1,
+          "per_page": 20,
+          "more": false,
+          "total": 8
+        }
+      }
+    },
+    {
+      "method": "GET",
+      "path": "/api/v1/purchasing/advances/choices?kind=advance&q=P86_DP&page=1&per_page=20",
+      "phase": "HTTP_OBSERVED",
+      "at": 1796833983.8324218,
+      "status": 200,
+      "result": {
+        "items": [
+          {
+            "value": "P86_DP",
+            "label": "P86_DP \u00b7 Uang muka uji pemasok"
+          }
+        ],
+        "pagination": {
+          "page": 1,
+          "per_page": 20,
+          "more": false,
+          "total": 1
+        }
+      }
+    },
+    {
+      "method": "POST",
+      "path": "/api/v1/purchasing/advances/preview",
+      "phase": "HTTP_OBSERVED",
+      "at": 1796833984.597701,
+      "input": {
+        "request_id": "86263921-fb7c-49a0-9490-c01da74ada26",
+        "event_id": "e5fb3eec-e6e6-4e55-8ef6-8e14fa92c91c",
+        "document_id": "8787c6db-99b8-47e0-8232-65ac86e7eb16",
+        "company_id": "831c5c06-9595-4019-b496-bf1d363050a6",
+        "kind": "advance",
+        "action": "create",
+        "revision": 0,
+        "source": {
+          "order": {
+            "document_id": "e91d8adc-6686-4975-a288-ba152db4ae48",
+            "version_id": "06d0844a-aa76-4d96-8ee2-def0f681a731",
+            "revision": 1
+          },
+          "advance": null,
+          "invoice": null
+        },
+        "reason": "",
+        "input": {
+          "date": "2026-12-09",
+          "amount_minor": "123456",
+          "reference": "Pembayaran WIB 1366",
+          "cash_account": "1110",
+          "advance_account": "P86_DP"
+        }
+      },
+      "status": 200,
+      "result": {
+        "fingerprint": "17c66783bdfd18e01e528f9e5739e97ce79ce48d8412123bc33b8ec32a1f9d3b",
+        "amount_minor": "123456",
+        "advance_before_minor": "2000000125",
+        "advance_after_minor": "2000123581",
+        "payable_before_minor": "6000000000",
+        "payable_after_minor": "6000000000",
+        "invoice_before_minor": null,
+        "invoice_after_minor": null,
+        "cash_change_minor": "-123456",
+        "journal": [
+          {
+            "account": "P86_DP",
+            "debit_minor": "123456",
+            "credit_minor": "0",
+            "leg": "posting"
+          },
+          {
+            "account": "1110",
+            "debit_minor": "0",
+            "credit_minor": "123456",
+            "leg": "posting"
+          }
+        ],
+        "message": "DP menambah aset uang muka dan mengurangi kas/bank; utang tagihan belum berubah."
+      }
+    },
+    {
+      "method": "GET",
+      "path": "/api/v1/purchasing/advances/orders/e91d8adc-6686-4975-a288-ba152db4ae48/documents?q=&page=1&per_page=20",
+      "phase": "HTTP_OBSERVED",
+      "at": 1796833985.1108422,
+      "status": 200,
+      "result": {
+        "items": [
+          {
+            "document_id": "b741cecd-68b3-4fe9-bec5-4299ff0d625a",
+            "event_id": "7f65e2c0-d50a-4925-be83-f2baf2b52a94",
+            "revision": 3,
+            "number": "UMP-2026-000004",
+            "kind": "advance",
+            "status": "deleted",
+            "date": "2026-12-09",
+            "amount_minor": "123556",
+            "remaining_minor": "0",
+            "reference": "Pembayaran WIB 390",
+            "order_id": "e91d8adc-6686-4975-a288-ba152db4ae48",
+            "order_number": "PB-2026-000007",
+            "invoice_id": null,
+            "invoice_number": null,
+            "detail_path": "/pembelian/penyelesaian/dp/dokumen/b741cecd-68b3-4fe9-bec5-4299ff0d625a"
+          },
+          {
+            "document_id": "d6a49015-ba06-4c24-91e4-020f8daa2c9e",
+            "event_id": "d7251ce9-0dc1-4a77-8a11-2610ca66720d",
+            "revision": 3,
+            "number": "ADP-2026-000001",
+            "kind": "allocation",
+            "status": "deleted",
+            "date": "2026-12-02",
+            "amount_minor": "800000000",
+            "remaining_minor": "0",
+            "reference": "Alokasi tagihan browser QA86",
+            "order_id": "e91d8adc-6686-4975-a288-ba152db4ae48",
+            "order_number": "PB-2026-000007",
+            "invoice_id": "aadfb464-b472-404a-aaa6-29bfc56f7683",
+            "invoice_number": "TP-2026-000001",
+            "detail_path": "/pembelian/penyelesaian/dp/dokumen/d6a49015-ba06-4c24-91e4-020f8daa2c9e"
+          },
+          {
+            "document_id": "08d6893b-18a4-4678-9498-01a3427404b1",
+            "event_id": "09dee77a-2b60-42a3-b981-2ce4ba78be47",
+            "revision": 3,
+            "number": "UMP-2026-000003",
+            "kind": "advance",
+            "status": "deleted",
+            "date": "2026-12-01",
+            "amount_minor": "175000000",
+            "remaining_minor": "0",
+            "reference": "Pemulihan pembayaran browser QA86",
+            "order_id": "e91d8adc-6686-4975-a288-ba152db4ae48",
+            "order_number": "PB-2026-000007",
+            "invoice_id": null,
+            "invoice_number": null,
+            "detail_path": "/pembelian/penyelesaian/dp/dokumen/08d6893b-18a4-4678-9498-01a3427404b1"
+          },
+          {
+            "document_id": "84acf99c-a727-460f-a672-2dbee7e7e724",
+            "event_id": "d0e9f6d3-d145-4529-b853-07c802f857a6",
+            "revision": 1,
+            "number": "UMP-2026-000002",
+            "kind": "advance",
+            "status": "active",
+            "date": "2026-12-01",
+            "amount_minor": "125",
+            "remaining_minor": "125",
+            "reference": "Uji pemulihan DP",
+            "order_id": "e91d8adc-6686-4975-a288-ba152db4ae48",
+            "order_number": "PB-2026-000007",
+            "invoice_id": null,
+            "invoice_number": null,
+            "detail_path": "/pembelian/penyelesaian/dp/dokumen/84acf99c-a727-460f-a672-2dbee7e7e724"
+          },
+          {
+            "document_id": "3afe119e-0651-40cf-8789-e581905dcdde",
+            "event_id": "183fca0b-864c-4828-a44c-cbf2b7791877",
+            "revision": 1,
+            "number": "UMP-2026-000001",
+            "kind": "advance",
+            "status": "active",
+            "date": "2026-11-29",
+            "amount_minor": "2000000000",
+            "remaining_minor": "2000000000",
+            "reference": "DP uji 20 juta",
+            "order_id": "e91d8adc-6686-4975-a288-ba152db4ae48",
+            "order_number": "PB-2026-000007",
+            "invoice_id": null,
+            "invoice_number": null,
+            "detail_path": "/pembelian/penyelesaian/dp/dokumen/3afe119e-0651-40cf-8789-e581905dcdde"
+          }
+        ],
+        "pagination": {
+          "page": 1,
+          "per_page": 20,
+          "more": false,
+          "total": 5
+        }
+      }
+    },
+    {
+      "method": "GET",
+      "path": "/api/v1/purchasing/advances/orders/e91d8adc-6686-4975-a288-ba152db4ae48",
+      "phase": "HTTP_OBSERVED",
+      "at": 1796833985.375061,
+      "status": 200,
+      "result": {
+        "source": {
+          "document_id": "e91d8adc-6686-4975-a288-ba152db4ae48",
+          "version_id": "06d0844a-aa76-4d96-8ee2-def0f681a731",
+          "revision": 1
+        },
+        "number": "PB-2026-000007",
+        "supplier": {
+          "value": "ab897c74-f20c-49d2-bb33-dd726747dd7f",
+          "label": "CV Integrasi Bank61"
+        },
+        "date": "2026-11-28",
+        "advance_remaining_minor": "2000000125",
+        "payable_remaining_minor": "6000000000",
+        "detail_path": "/pembelian/dokumen/e91d8adc-6686-4975-a288-ba152db4ae48"
+      }
+    },
+    {
+      "method": "GET",
+      "path": "/api/v1/purchasing/advances/orders/e91d8adc-6686-4975-a288-ba152db4ae48",
+      "phase": "HTTP_OBSERVED",
+      "at": 1796833985.649469,
+      "status": 200,
+      "result": {
+        "source": {
+          "document_id": "e91d8adc-6686-4975-a288-ba152db4ae48",
+          "version_id": "06d0844a-aa76-4d96-8ee2-def0f681a731",
+          "revision": 1
+        },
+        "number": "PB-2026-000007",
+        "supplier": {
+          "value": "ab897c74-f20c-49d2-bb33-dd726747dd7f",
+          "label": "CV Integrasi Bank61"
+        },
+        "date": "2026-11-28",
+        "advance_remaining_minor": "2000000125",
+        "payable_remaining_minor": "6000000000",
+        "detail_path": "/pembelian/dokumen/e91d8adc-6686-4975-a288-ba152db4ae48"
+      }
+    },
+    {
+      "method": "GET",
+      "path": "/api/v1/purchasing/advances/orders/e91d8adc-6686-4975-a288-ba152db4ae48",
+      "phase": "HTTP_OBSERVED",
+      "at": 1796833985.929569,
+      "status": 200,
+      "result": {
+        "source": {
+          "document_id": "e91d8adc-6686-4975-a288-ba152db4ae48",
+          "version_id": "06d0844a-aa76-4d96-8ee2-def0f681a731",
+          "revision": 1
+        },
+        "number": "PB-2026-000007",
+        "supplier": {
+          "value": "ab897c74-f20c-49d2-bb33-dd726747dd7f",
+          "label": "CV Integrasi Bank61"
+        },
+        "date": "2026-11-28",
+        "advance_remaining_minor": "2000000125",
+        "payable_remaining_minor": "6000000000",
+        "detail_path": "/pembelian/dokumen/e91d8adc-6686-4975-a288-ba152db4ae48"
+      }
+    },
+    {
+      "method": "GET",
+      "path": "/api/v1/purchasing/advances/choices?kind=cash&q=&page=1&per_page=20",
+      "phase": "HTTP_OBSERVED",
+      "at": 1796833986.226182,
+      "status": 200,
+      "result": {
+        "items": [
+          {
+            "value": "1110",
+            "label": "1110 \u00b7 Kas"
+          },
+          {
+            "value": "1120",
+            "label": "1120 \u00b7 Kas Kecil"
+          },
+          {
+            "value": "1130",
+            "label": "1130 \u00b7 Bank"
+          }
+        ],
+        "pagination": {
+          "page": 1,
+          "per_page": 20,
+          "more": false,
+          "total": 3
+        }
+      }
+    },
+    {
+      "method": "GET",
+      "path": "/api/v1/purchasing/advances/choices?kind=cash&q=1110&page=1&per_page=20",
+      "phase": "HTTP_OBSERVED",
+      "at": 1796833986.479697,
+      "status": 200,
+      "result": {
+        "items": [
+          {
+            "value": "1110",
+            "label": "1110 \u00b7 Kas"
+          }
+        ],
+        "pagination": {
+          "page": 1,
+          "per_page": 20,
+          "more": false,
+          "total": 1
+        }
+      }
+    },
+    {
+      "method": "GET",
+      "path": "/api/v1/purchasing/advances/choices?kind=advance&q=&page=1&per_page=20",
+      "phase": "HTTP_OBSERVED",
+      "at": 1796833987.044383,
+      "status": 200,
+      "result": {
+        "items": [
+          {
+            "value": "1200",
+            "label": "1200 \u00b7 Piutang Usaha"
+          },
+          {
+            "value": "1250",
+            "label": "1250 \u00b7 PPN Masukan uji61"
+          },
+          {
+            "value": "1400",
+            "label": "1400 \u00b7 Biaya Dibayar di Muka"
+          },
+          {
+            "value": "1500",
+            "label": "1500 \u00b7 Aset Tetap"
+          },
+          {
+            "value": "P86_DP",
+            "label": "P86_DP \u00b7 Uang muka uji pemasok"
+          },
+          {
+            "value": "Q62-b263acd74754-INV-L",
+            "label": "Q62-b263acd74754-INV-L \u00b7 SQL62-b263acd74754 left"
+          },
+          {
+            "value": "Q62-fe52972c46b3-ADVANCE",
+            "label": "Q62-fe52972c46b3-ADVANCE \u00b7 SQL62-fe52972c46b3 ADVANCE"
+          },
+          {
+            "value": "Q62-fe52972c46b3-ASSET",
+            "label": "Q62-fe52972c46b3-ASSET \u00b7 SQL62-fe52972c46b3 ASSET"
+          }
+        ],
+        "pagination": {
+          "page": 1,
+          "per_page": 20,
+          "more": false,
+          "total": 8
+        }
+      }
+    },
+    {
+      "method": "GET",
+      "path": "/api/v1/purchasing/advances/choices?kind=advance&q=P86_DP&page=1&per_page=20",
+      "phase": "HTTP_OBSERVED",
+      "at": 1796833987.425884,
+      "status": 200,
+      "result": {
+        "items": [
+          {
+            "value": "P86_DP",
+            "label": "P86_DP \u00b7 Uang muka uji pemasok"
+          }
+        ],
+        "pagination": {
+          "page": 1,
+          "per_page": 20,
+          "more": false,
+          "total": 1
+        }
+      }
+    },
+    {
+      "method": "POST",
+      "path": "/api/v1/purchasing/advances/preview",
+      "phase": "HTTP_OBSERVED",
+      "at": 1796833988.178802,
+      "input": {
+        "request_id": "8477c7b0-313c-4b45-b134-05be489de1f1",
+        "event_id": "0f6c8f30-a542-4f1c-8f7e-0c3d59a1cba7",
+        "document_id": "9f78aa19-59ba-484a-a1f7-2ec6096f417c",
+        "company_id": "831c5c06-9595-4019-b496-bf1d363050a6",
+        "kind": "advance",
+        "action": "create",
+        "revision": 0,
+        "source": {
+          "order": {
+            "document_id": "e91d8adc-6686-4975-a288-ba152db4ae48",
+            "version_id": "06d0844a-aa76-4d96-8ee2-def0f681a731",
+            "revision": 1
+          },
+          "advance": null,
+          "invoice": null
+        },
+        "reason": "",
+        "input": {
+          "date": "2026-12-10",
+          "amount_minor": "123456",
+          "reference": "Pembayaran WIB 1366",
+          "cash_account": "1110",
+          "advance_account": "P86_DP"
+        }
+      },
+      "status": 422,
+      "result": {
+        "code": "validation",
+        "message": "Tanggal tidak boleh di masa depan.",
+        "fields": [
+          {
+            "field": "input.date",
+            "message": "Tanggal tidak boleh di masa depan."
+          }
+        ],
+        "request_id": "8477c7b0-313c-4b45-b134-05be489de1f1"
+      }
+    },
+    {
+      "method": "POST",
+      "path": "/api/v1/purchasing/advances/preview",
+      "phase": "HTTP_OBSERVED",
+      "at": 1796833989.056691,
+      "input": {
+        "request_id": "8477c7b0-313c-4b45-b134-05be489de1f1",
+        "event_id": "0f6c8f30-a542-4f1c-8f7e-0c3d59a1cba7",
+        "document_id": "9f78aa19-59ba-484a-a1f7-2ec6096f417c",
+        "company_id": "831c5c06-9595-4019-b496-bf1d363050a6",
+        "kind": "advance",
+        "action": "create",
+        "revision": 0,
+        "source": {
+          "order": {
+            "document_id": "e91d8adc-6686-4975-a288-ba152db4ae48",
+            "version_id": "06d0844a-aa76-4d96-8ee2-def0f681a731",
+            "revision": 1
+          },
+          "advance": null,
+          "invoice": null
+        },
+        "reason": "",
+        "input": {
+          "date": "2026-12-09",
+          "amount_minor": "123456",
+          "reference": "Pembayaran WIB 1366",
+          "cash_account": "1110",
+          "advance_account": "P86_DP"
+        }
+      },
+      "status": 200,
+      "result": {
+        "fingerprint": "763917b1cba05d2e8ffd7bf0d8c187384525cecb41db2f27aa5d0a4535fd030f",
+        "amount_minor": "123456",
+        "advance_before_minor": "2000000125",
+        "advance_after_minor": "2000123581",
+        "payable_before_minor": "6000000000",
+        "payable_after_minor": "6000000000",
+        "invoice_before_minor": null,
+        "invoice_after_minor": null,
+        "cash_change_minor": "-123456",
+        "journal": [
+          {
+            "account": "P86_DP",
+            "debit_minor": "123456",
+            "credit_minor": "0",
+            "leg": "posting"
+          },
+          {
+            "account": "1110",
+            "debit_minor": "0",
+            "credit_minor": "123456",
+            "leg": "posting"
+          }
+        ],
+        "message": "DP menambah aset uang muka dan mengurangi kas/bank; utang tagihan belum berubah."
+      }
+    },
+    {
+      "method": "POST",
+      "path": "/api/v1/purchasing/advances/commands",
+      "phase": "HTTP_OBSERVED",
+      "at": 1796833989.653713,
+      "input": {
+        "request_id": "8477c7b0-313c-4b45-b134-05be489de1f1",
+        "event_id": "0f6c8f30-a542-4f1c-8f7e-0c3d59a1cba7",
+        "document_id": "9f78aa19-59ba-484a-a1f7-2ec6096f417c",
+        "company_id": "831c5c06-9595-4019-b496-bf1d363050a6",
+        "kind": "advance",
+        "action": "create",
+        "revision": 0,
+        "source": {
+          "order": {
+            "document_id": "e91d8adc-6686-4975-a288-ba152db4ae48",
+            "version_id": "06d0844a-aa76-4d96-8ee2-def0f681a731",
+            "revision": 1
+          },
+          "advance": null,
+          "invoice": null
+        },
+        "reason": "",
+        "input": {
+          "date": "2026-12-09",
+          "amount_minor": "123456",
+          "reference": "Pembayaran WIB 1366",
+          "cash_account": "1110",
+          "advance_account": "P86_DP"
+        },
+        "fingerprint": "763917b1cba05d2e8ffd7bf0d8c187384525cecb41db2f27aa5d0a4535fd030f"
+      },
+      "status": 201,
+      "result": {
+        "document_id": "9f78aa19-59ba-484a-a1f7-2ec6096f417c",
+        "event_id": "0f6c8f30-a542-4f1c-8f7e-0c3d59a1cba7",
+        "revision": 1,
+        "number": "UMP-2026-000005",
+        "replayed": false
+      }
+    },
+    {
+      "method": "GET",
+      "path": "/api/v1/purchasing/advances/documents/9f78aa19-59ba-484a-a1f7-2ec6096f417c",
+      "phase": "HTTP_OBSERVED",
+      "at": 1796833990.0459,
+      "status": 200,
+      "result": {
+        "summary": {
+          "document_id": "9f78aa19-59ba-484a-a1f7-2ec6096f417c",
+          "event_id": "0f6c8f30-a542-4f1c-8f7e-0c3d59a1cba7",
+          "revision": 1,
+          "number": "UMP-2026-000005",
+          "kind": "advance",
+          "status": "active",
+          "date": "2026-12-09",
+          "amount_minor": "123456",
+          "remaining_minor": "123456",
+          "reference": "Pembayaran WIB 1366",
+          "order_id": "e91d8adc-6686-4975-a288-ba152db4ae48",
+          "order_number": "PB-2026-000007",
+          "invoice_id": null,
+          "invoice_number": null,
+          "detail_path": "/pembelian/penyelesaian/dp/dokumen/9f78aa19-59ba-484a-a1f7-2ec6096f417c"
+        },
+        "command": {
+          "company_id": "831c5c06-9595-4019-b496-bf1d363050a6",
+          "request_id": "8477c7b0-313c-4b45-b134-05be489de1f1",
+          "event_id": "0f6c8f30-a542-4f1c-8f7e-0c3d59a1cba7",
+          "document_id": "9f78aa19-59ba-484a-a1f7-2ec6096f417c",
+          "revision": 0,
+          "kind": "advance",
+          "action": "create",
+          "source": {
+            "order": {
+              "document_id": "e91d8adc-6686-4975-a288-ba152db4ae48",
+              "version_id": "06d0844a-aa76-4d96-8ee2-def0f681a731",
+              "revision": 1
+            },
+            "advance": null,
+            "invoice": null
+          },
+          "reason": "",
+          "fingerprint": null,
+          "input": {
+            "date": "2026-12-09",
+            "amount_minor": "123456",
+            "cash_account": "1110",
+            "advance_account": "P86_DP",
+            "reference": "Pembayaran WIB 1366"
+          }
+        },
+        "actions": {
+          "update": {
+            "allowed": true,
+            "reason": null
+          },
+          "delete": {
+            "allowed": true,
+            "reason": null
+          }
+        }
+      }
+    },
+    {
+      "method": "GET",
+      "path": "/api/v1/purchasing/advances/documents/9f78aa19-59ba-484a-a1f7-2ec6096f417c/history?page=1&per_page=20",
+      "phase": "HTTP_OBSERVED",
+      "at": 1796833990.379797,
+      "status": 200,
+      "result": {
+        "items": [
+          {
+            "event_id": "0f6c8f30-a542-4f1c-8f7e-0c3d59a1cba7",
+            "revision": 1,
+            "action": "create",
+            "recorded_at": "2026-12-09T16:33:09.845842+00:00",
+            "actor_label": "admin-a@contoh.invalid",
+            "reason": "",
+            "journal_ids": [
+              "3df630d7-11b1-f38f-3524-8799b04dcfdf"
+            ]
+          }
+        ],
+        "pagination": {
+          "page": 1,
+          "per_page": 20,
+          "more": false,
+          "total": 1
+        }
+      }
+    },
+    {
+      "method": "GET",
+      "path": "/api/v1/purchasing/advances/bootstrap",
+      "phase": "HTTP_OBSERVED",
+      "at": 1796833991.220472,
+      "status": 200,
+      "result": {
+        "api_version": "1",
+        "actor_id": "ea293fd9-87bb-41d5-8eaf-4ff7ac0b6247",
+        "company_id": "831c5c06-9595-4019-b496-bf1d363050a6",
+        "company_name": "Perusahaan Contoh A",
+        "today": "2026-12-09",
+        "capabilities": {
+          "read": true,
+          "write": true
+        }
+      }
+    },
+    {
+      "method": "POST",
+      "path": "/api/v1/purchasing/advances/commands",
+      "phase": "HTTP_OBSERVED",
+      "at": 1796833991.486911,
+      "input": {
+        "request_id": "8477c7b0-313c-4b45-b134-05be489de1f1",
+        "event_id": "0f6c8f30-a542-4f1c-8f7e-0c3d59a1cba7",
+        "document_id": "9f78aa19-59ba-484a-a1f7-2ec6096f417c",
+        "company_id": "831c5c06-9595-4019-b496-bf1d363050a6",
+        "kind": "advance",
+        "action": "create",
+        "revision": 0,
+        "source": {
+          "order": {
+            "document_id": "e91d8adc-6686-4975-a288-ba152db4ae48",
+            "version_id": "06d0844a-aa76-4d96-8ee2-def0f681a731",
+            "revision": 1
+          },
+          "advance": null,
+          "invoice": null
+        },
+        "reason": "",
+        "input": {
+          "date": "2026-12-09",
+          "amount_minor": "123456",
+          "reference": "Pembayaran WIB 1366",
+          "cash_account": "1110",
+          "advance_account": "P86_DP"
+        },
+        "fingerprint": "763917b1cba05d2e8ffd7bf0d8c187384525cecb41db2f27aa5d0a4535fd030f"
+      },
+      "status": 200,
+      "result": {
+        "document_id": "9f78aa19-59ba-484a-a1f7-2ec6096f417c",
+        "event_id": "0f6c8f30-a542-4f1c-8f7e-0c3d59a1cba7",
+        "revision": 1,
+        "number": "UMP-2026-000005",
+        "replayed": true
+      }
+    },
+    {
+      "method": "GET",
+      "path": "/api/v1/purchasing/advances/documents/9f78aa19-59ba-484a-a1f7-2ec6096f417c",
+      "phase": "HTTP_OBSERVED",
+      "at": 1796833992.092809,
+      "status": 200,
+      "result": {
+        "summary": {
+          "document_id": "9f78aa19-59ba-484a-a1f7-2ec6096f417c",
+          "event_id": "0f6c8f30-a542-4f1c-8f7e-0c3d59a1cba7",
+          "revision": 1,
+          "number": "UMP-2026-000005",
+          "kind": "advance",
+          "status": "active",
+          "date": "2026-12-09",
+          "amount_minor": "123456",
+          "remaining_minor": "123456",
+          "reference": "Pembayaran WIB 1366",
+          "order_id": "e91d8adc-6686-4975-a288-ba152db4ae48",
+          "order_number": "PB-2026-000007",
+          "invoice_id": null,
+          "invoice_number": null,
+          "detail_path": "/pembelian/penyelesaian/dp/dokumen/9f78aa19-59ba-484a-a1f7-2ec6096f417c"
+        },
+        "command": {
+          "company_id": "831c5c06-9595-4019-b496-bf1d363050a6",
+          "request_id": "8477c7b0-313c-4b45-b134-05be489de1f1",
+          "event_id": "0f6c8f30-a542-4f1c-8f7e-0c3d59a1cba7",
+          "document_id": "9f78aa19-59ba-484a-a1f7-2ec6096f417c",
+          "revision": 0,
+          "kind": "advance",
+          "action": "create",
+          "source": {
+            "order": {
+              "document_id": "e91d8adc-6686-4975-a288-ba152db4ae48",
+              "version_id": "06d0844a-aa76-4d96-8ee2-def0f681a731",
+              "revision": 1
+            },
+            "advance": null,
+            "invoice": null
+          },
+          "reason": "",
+          "fingerprint": null,
+          "input": {
+            "date": "2026-12-09",
+            "amount_minor": "123456",
+            "cash_account": "1110",
+            "advance_account": "P86_DP",
+            "reference": "Pembayaran WIB 1366"
+          }
+        },
+        "actions": {
+          "update": {
+            "allowed": true,
+            "reason": null
+          },
+          "delete": {
+            "allowed": true,
+            "reason": null
+          }
+        }
+      }
+    },
+    {
+      "method": "GET",
+      "path": "/api/v1/purchasing/advances/orders/e91d8adc-6686-4975-a288-ba152db4ae48",
+      "phase": "HTTP_OBSERVED",
+      "at": 1796833992.386013,
+      "status": 200,
+      "result": {
+        "source": {
+          "document_id": "e91d8adc-6686-4975-a288-ba152db4ae48",
+          "version_id": "06d0844a-aa76-4d96-8ee2-def0f681a731",
+          "revision": 1
+        },
+        "number": "PB-2026-000007",
+        "supplier": {
+          "value": "ab897c74-f20c-49d2-bb33-dd726747dd7f",
+          "label": "CV Integrasi Bank61"
+        },
+        "date": "2026-11-28",
+        "advance_remaining_minor": "2000123581",
+        "payable_remaining_minor": "6000000000",
+        "detail_path": "/pembelian/dokumen/e91d8adc-6686-4975-a288-ba152db4ae48"
+      }
+    },
+    {
+      "method": "POST",
+      "path": "/api/v1/purchasing/advances/preview",
+      "phase": "HTTP_OBSERVED",
+      "at": 1796833993.185111,
+      "input": {
+        "request_id": "62818fce-3d07-4904-80c3-0c0f5525162a",
+        "event_id": "84843926-9dd3-4b3c-9a04-9feb5473ef3e",
+        "document_id": "9f78aa19-59ba-484a-a1f7-2ec6096f417c",
+        "company_id": "831c5c06-9595-4019-b496-bf1d363050a6",
+        "kind": "advance",
+        "action": "update",
+        "revision": 1,
+        "source": {
+          "order": {
+            "document_id": "e91d8adc-6686-4975-a288-ba152db4ae48",
+            "version_id": "06d0844a-aa76-4d96-8ee2-def0f681a731",
+            "revision": 1
+          },
+          "advance": null,
+          "invoice": null
+        },
+        "reason": "Koreksi uji tanggal WIB",
+        "input": {
+          "date": "2026-12-09",
+          "amount_minor": "123556",
+          "reference": "Pembayaran WIB 1366",
+          "cash_account": "1110",
+          "advance_account": "P86_DP"
+        }
+      },
+      "status": 200,
+      "result": {
+        "fingerprint": "77849b2674be796de6147ecdc13e973173ff0c3c3d15c31bf1a528104aa09097",
+        "amount_minor": "123556",
+        "advance_before_minor": "2000123581",
+        "advance_after_minor": "2000123681",
+        "payable_before_minor": "6000000000",
+        "payable_after_minor": "6000000000",
+        "invoice_before_minor": null,
+        "invoice_after_minor": null,
+        "cash_change_minor": "-100",
+        "journal": [
+          {
+            "account": "1110",
+            "debit_minor": "123456",
+            "credit_minor": "0",
+            "leg": "reversal"
+          },
+          {
+            "account": "P86_DP",
+            "debit_minor": "0",
+            "credit_minor": "123456",
+            "leg": "reversal"
+          },
+          {
+            "account": "P86_DP",
+            "debit_minor": "123556",
+            "credit_minor": "0",
+            "leg": "posting"
+          },
+          {
+            "account": "1110",
+            "debit_minor": "0",
+            "credit_minor": "123556",
+            "leg": "posting"
+          }
+        ],
+        "message": "DP menambah aset uang muka dan mengurangi kas/bank; utang tagihan belum berubah."
+      }
+    },
+    {
+      "method": "POST",
+      "path": "/api/v1/purchasing/advances/commands",
+      "phase": "HTTP_OBSERVED",
+      "at": 1796833993.69712,
+      "input": {
+        "request_id": "62818fce-3d07-4904-80c3-0c0f5525162a",
+        "event_id": "84843926-9dd3-4b3c-9a04-9feb5473ef3e",
+        "document_id": "9f78aa19-59ba-484a-a1f7-2ec6096f417c",
+        "company_id": "831c5c06-9595-4019-b496-bf1d363050a6",
+        "kind": "advance",
+        "action": "update",
+        "revision": 1,
+        "source": {
+          "order": {
+            "document_id": "e91d8adc-6686-4975-a288-ba152db4ae48",
+            "version_id": "06d0844a-aa76-4d96-8ee2-def0f681a731",
+            "revision": 1
+          },
+          "advance": null,
+          "invoice": null
+        },
+        "reason": "Koreksi uji tanggal WIB",
+        "input": {
+          "date": "2026-12-09",
+          "amount_minor": "123556",
+          "reference": "Pembayaran WIB 1366",
+          "cash_account": "1110",
+          "advance_account": "P86_DP"
+        },
+        "fingerprint": "77849b2674be796de6147ecdc13e973173ff0c3c3d15c31bf1a528104aa09097"
+      },
+      "status": 201,
+      "result": {
+        "document_id": "9f78aa19-59ba-484a-a1f7-2ec6096f417c",
+        "event_id": "84843926-9dd3-4b3c-9a04-9feb5473ef3e",
+        "revision": 2,
+        "number": "UMP-2026-000005",
+        "replayed": false
+      }
+    },
+    {
+      "method": "GET",
+      "path": "/api/v1/purchasing/advances/documents/9f78aa19-59ba-484a-a1f7-2ec6096f417c",
+      "phase": "HTTP_OBSERVED",
+      "at": 1796833994.0757608,
+      "status": 200,
+      "result": {
+        "summary": {
+          "document_id": "9f78aa19-59ba-484a-a1f7-2ec6096f417c",
+          "event_id": "84843926-9dd3-4b3c-9a04-9feb5473ef3e",
+          "revision": 2,
+          "number": "UMP-2026-000005",
+          "kind": "advance",
+          "status": "active",
+          "date": "2026-12-09",
+          "amount_minor": "123556",
+          "remaining_minor": "123556",
+          "reference": "Pembayaran WIB 1366",
+          "order_id": "e91d8adc-6686-4975-a288-ba152db4ae48",
+          "order_number": "PB-2026-000007",
+          "invoice_id": null,
+          "invoice_number": null,
+          "detail_path": "/pembelian/penyelesaian/dp/dokumen/9f78aa19-59ba-484a-a1f7-2ec6096f417c"
+        },
+        "command": {
+          "company_id": "831c5c06-9595-4019-b496-bf1d363050a6",
+          "request_id": "62818fce-3d07-4904-80c3-0c0f5525162a",
+          "event_id": "84843926-9dd3-4b3c-9a04-9feb5473ef3e",
+          "document_id": "9f78aa19-59ba-484a-a1f7-2ec6096f417c",
+          "revision": 1,
+          "kind": "advance",
+          "action": "update",
+          "source": {
+            "order": {
+              "document_id": "e91d8adc-6686-4975-a288-ba152db4ae48",
+              "version_id": "06d0844a-aa76-4d96-8ee2-def0f681a731",
+              "revision": 1
+            },
+            "advance": null,
+            "invoice": null
+          },
+          "reason": "Koreksi uji tanggal WIB",
+          "fingerprint": null,
+          "input": {
+            "date": "2026-12-09",
+            "amount_minor": "123556",
+            "cash_account": "1110",
+            "advance_account": "P86_DP",
+            "reference": "Pembayaran WIB 1366"
+          }
+        },
+        "actions": {
+          "update": {
+            "allowed": true,
+            "reason": null
+          },
+          "delete": {
+            "allowed": true,
+            "reason": null
+          }
+        }
+      }
+    },
+    {
+      "method": "GET",
+      "path": "/api/v1/purchasing/advances/documents/9f78aa19-59ba-484a-a1f7-2ec6096f417c/history?page=1&per_page=20",
+      "phase": "HTTP_OBSERVED",
+      "at": 1796833994.4818869,
+      "status": 200,
+      "result": {
+        "items": [
+          {
+            "event_id": "84843926-9dd3-4b3c-9a04-9feb5473ef3e",
+            "revision": 2,
+            "action": "update",
+            "recorded_at": "2026-12-09T16:33:13.876764+00:00",
+            "actor_label": "admin-a@contoh.invalid",
+            "reason": "Koreksi uji tanggal WIB",
+            "journal_ids": [
+              "aa2b70e5-02db-892b-0538-19e28fccc5be",
+              "d663df46-ef34-b62e-2e1c-e1dedbd47104"
+            ]
+          },
+          {
+            "event_id": "0f6c8f30-a542-4f1c-8f7e-0c3d59a1cba7",
+            "revision": 1,
+            "action": "create",
+            "recorded_at": "2026-12-09T16:33:09.845842+00:00",
+            "actor_label": "admin-a@contoh.invalid",
+            "reason": "",
+            "journal_ids": [
+              "3df630d7-11b1-f38f-3524-8799b04dcfdf"
+            ]
+          }
+        ],
+        "pagination": {
+          "page": 1,
+          "per_page": 20,
+          "more": false,
+          "total": 2
+        }
+      }
+    },
+    {
+      "method": "GET",
+      "path": "/api/v1/purchasing/advances/documents/9f78aa19-59ba-484a-a1f7-2ec6096f417c",
+      "phase": "HTTP_OBSERVED",
+      "at": 1796833994.890042,
+      "status": 200,
+      "result": {
+        "summary": {
+          "document_id": "9f78aa19-59ba-484a-a1f7-2ec6096f417c",
+          "event_id": "84843926-9dd3-4b3c-9a04-9feb5473ef3e",
+          "revision": 2,
+          "number": "UMP-2026-000005",
+          "kind": "advance",
+          "status": "active",
+          "date": "2026-12-09",
+          "amount_minor": "123556",
+          "remaining_minor": "123556",
+          "reference": "Pembayaran WIB 1366",
+          "order_id": "e91d8adc-6686-4975-a288-ba152db4ae48",
+          "order_number": "PB-2026-000007",
+          "invoice_id": null,
+          "invoice_number": null,
+          "detail_path": "/pembelian/penyelesaian/dp/dokumen/9f78aa19-59ba-484a-a1f7-2ec6096f417c"
+        },
+        "command": {
+          "company_id": "831c5c06-9595-4019-b496-bf1d363050a6",
+          "request_id": "62818fce-3d07-4904-80c3-0c0f5525162a",
+          "event_id": "84843926-9dd3-4b3c-9a04-9feb5473ef3e",
+          "document_id": "9f78aa19-59ba-484a-a1f7-2ec6096f417c",
+          "revision": 1,
+          "kind": "advance",
+          "action": "update",
+          "source": {
+            "order": {
+              "document_id": "e91d8adc-6686-4975-a288-ba152db4ae48",
+              "version_id": "06d0844a-aa76-4d96-8ee2-def0f681a731",
+              "revision": 1
+            },
+            "advance": null,
+            "invoice": null
+          },
+          "reason": "Koreksi uji tanggal WIB",
+          "fingerprint": null,
+          "input": {
+            "date": "2026-12-09",
+            "amount_minor": "123556",
+            "cash_account": "1110",
+            "advance_account": "P86_DP",
+            "reference": "Pembayaran WIB 1366"
+          }
+        },
+        "actions": {
+          "update": {
+            "allowed": true,
+            "reason": null
+          },
+          "delete": {
+            "allowed": true,
+            "reason": null
+          }
+        }
+      }
+    },
+    {
+      "method": "GET",
+      "path": "/api/v1/purchasing/advances/orders/e91d8adc-6686-4975-a288-ba152db4ae48",
+      "phase": "HTTP_OBSERVED",
+      "at": 1796833995.2017338,
+      "status": 200,
+      "result": {
+        "source": {
+          "document_id": "e91d8adc-6686-4975-a288-ba152db4ae48",
+          "version_id": "06d0844a-aa76-4d96-8ee2-def0f681a731",
+          "revision": 1
+        },
+        "number": "PB-2026-000007",
+        "supplier": {
+          "value": "ab897c74-f20c-49d2-bb33-dd726747dd7f",
+          "label": "CV Integrasi Bank61"
+        },
+        "date": "2026-11-28",
+        "advance_remaining_minor": "2000123681",
+        "payable_remaining_minor": "6000000000",
+        "detail_path": "/pembelian/dokumen/e91d8adc-6686-4975-a288-ba152db4ae48"
+      }
+    },
+    {
+      "method": "POST",
+      "path": "/api/v1/purchasing/advances/preview",
+      "phase": "HTTP_OBSERVED",
+      "at": 1796833995.975306,
+      "input": {
+        "request_id": "88fd732c-a53d-49be-aad2-efafd3cd5f9b",
+        "event_id": "3551b74a-51b0-4824-bd94-f7380cdda6f7",
+        "document_id": "9f78aa19-59ba-484a-a1f7-2ec6096f417c",
+        "company_id": "831c5c06-9595-4019-b496-bf1d363050a6",
+        "kind": "advance",
+        "action": "delete",
+        "revision": 2,
+        "source": {
+          "order": {
+            "document_id": "e91d8adc-6686-4975-a288-ba152db4ae48",
+            "version_id": "06d0844a-aa76-4d96-8ee2-def0f681a731",
+            "revision": 1
+          },
+          "advance": null,
+          "invoice": null
+        },
+        "reason": "Pembatalan data uji tanggal WIB",
+        "input": null
+      },
+      "status": 200,
+      "result": {
+        "fingerprint": "70dc0777407aeacf9ffbad05864b3bef566f1860a3e49aebdfa7fc2dc1120c77",
+        "amount_minor": "123556",
+        "advance_before_minor": "2000123681",
+        "advance_after_minor": "2000000125",
+        "payable_before_minor": "6000000000",
+        "payable_after_minor": "6000000000",
+        "invoice_before_minor": null,
+        "invoice_after_minor": null,
+        "cash_change_minor": "123556",
+        "journal": [
+          {
+            "account": "1110",
+            "debit_minor": "123556",
+            "credit_minor": "0",
+            "leg": "reversal"
+          },
+          {
+            "account": "P86_DP",
+            "debit_minor": "0",
+            "credit_minor": "123556",
+            "leg": "reversal"
+          }
+        ],
+        "message": "DP menambah aset uang muka dan mengurangi kas/bank; utang tagihan belum berubah."
+      }
+    },
+    {
+      "method": "POST",
+      "path": "/api/v1/purchasing/advances/commands",
+      "phase": "HTTP_OBSERVED",
+      "at": 1796833996.5001721,
+      "input": {
+        "request_id": "88fd732c-a53d-49be-aad2-efafd3cd5f9b",
+        "event_id": "3551b74a-51b0-4824-bd94-f7380cdda6f7",
+        "document_id": "9f78aa19-59ba-484a-a1f7-2ec6096f417c",
+        "company_id": "831c5c06-9595-4019-b496-bf1d363050a6",
+        "kind": "advance",
+        "action": "delete",
+        "revision": 2,
+        "source": {
+          "order": {
+            "document_id": "e91d8adc-6686-4975-a288-ba152db4ae48",
+            "version_id": "06d0844a-aa76-4d96-8ee2-def0f681a731",
+            "revision": 1
+          },
+          "advance": null,
+          "invoice": null
+        },
+        "reason": "Pembatalan data uji tanggal WIB",
+        "input": null,
+        "fingerprint": "70dc0777407aeacf9ffbad05864b3bef566f1860a3e49aebdfa7fc2dc1120c77"
+      },
+      "status": 201,
+      "result": {
+        "document_id": "9f78aa19-59ba-484a-a1f7-2ec6096f417c",
+        "event_id": "3551b74a-51b0-4824-bd94-f7380cdda6f7",
+        "revision": 3,
+        "number": "UMP-2026-000005",
+        "replayed": false
+      }
+    },
+    {
+      "method": "GET",
+      "path": "/api/v1/purchasing/advances/documents/9f78aa19-59ba-484a-a1f7-2ec6096f417c",
+      "phase": "HTTP_OBSERVED",
+      "at": 1796833996.921777,
+      "status": 200,
+      "result": {
+        "summary": {
+          "document_id": "9f78aa19-59ba-484a-a1f7-2ec6096f417c",
+          "event_id": "3551b74a-51b0-4824-bd94-f7380cdda6f7",
+          "revision": 3,
+          "number": "UMP-2026-000005",
+          "kind": "advance",
+          "status": "deleted",
+          "date": "2026-12-09",
+          "amount_minor": "123556",
+          "remaining_minor": "0",
+          "reference": "Pembayaran WIB 1366",
+          "order_id": "e91d8adc-6686-4975-a288-ba152db4ae48",
+          "order_number": "PB-2026-000007",
+          "invoice_id": null,
+          "invoice_number": null,
+          "detail_path": "/pembelian/penyelesaian/dp/dokumen/9f78aa19-59ba-484a-a1f7-2ec6096f417c"
+        },
+        "command": {
+          "company_id": "831c5c06-9595-4019-b496-bf1d363050a6",
+          "request_id": "88fd732c-a53d-49be-aad2-efafd3cd5f9b",
+          "event_id": "3551b74a-51b0-4824-bd94-f7380cdda6f7",
+          "document_id": "9f78aa19-59ba-484a-a1f7-2ec6096f417c",
+          "revision": 2,
+          "kind": "advance",
+          "action": "delete",
+          "source": {
+            "order": {
+              "document_id": "e91d8adc-6686-4975-a288-ba152db4ae48",
+              "version_id": "06d0844a-aa76-4d96-8ee2-def0f681a731",
+              "revision": 1
+            },
+            "advance": null,
+            "invoice": null
+          },
+          "reason": "Pembatalan data uji tanggal WIB",
+          "fingerprint": null,
+          "input": null
+        },
+        "actions": {
+          "update": {
+            "allowed": false,
+            "reason": "Dokumen sudah dihapus"
+          },
+          "delete": {
+            "allowed": false,
+            "reason": "Dokumen sudah dihapus"
+          }
+        }
+      }
+    },
+    {
+      "method": "GET",
+      "path": "/api/v1/purchasing/advances/documents/9f78aa19-59ba-484a-a1f7-2ec6096f417c/history?page=1&per_page=20",
+      "phase": "HTTP_OBSERVED",
+      "at": 1796833997.196945,
+      "status": 200,
+      "result": {
+        "items": [
+          {
+            "event_id": "3551b74a-51b0-4824-bd94-f7380cdda6f7",
+            "revision": 3,
+            "action": "delete",
+            "recorded_at": "2026-12-09T16:33:16.710819+00:00",
+            "actor_label": "admin-a@contoh.invalid",
+            "reason": "Pembatalan data uji tanggal WIB",
+            "journal_ids": [
+              "a19033cc-dcbc-ab5d-2bc8-30367460044a"
+            ]
+          },
+          {
+            "event_id": "84843926-9dd3-4b3c-9a04-9feb5473ef3e",
+            "revision": 2,
+            "action": "update",
+            "recorded_at": "2026-12-09T16:33:13.876764+00:00",
+            "actor_label": "admin-a@contoh.invalid",
+            "reason": "Koreksi uji tanggal WIB",
+            "journal_ids": [
+              "aa2b70e5-02db-892b-0538-19e28fccc5be",
+              "d663df46-ef34-b62e-2e1c-e1dedbd47104"
+            ]
+          },
+          {
+            "event_id": "0f6c8f30-a542-4f1c-8f7e-0c3d59a1cba7",
+            "revision": 1,
+            "action": "create",
+            "recorded_at": "2026-12-09T16:33:09.845842+00:00",
+            "actor_label": "admin-a@contoh.invalid",
+            "reason": "",
+            "journal_ids": [
+              "3df630d7-11b1-f38f-3524-8799b04dcfdf"
+            ]
+          }
+        ],
+        "pagination": {
+          "page": 1,
+          "per_page": 20,
+          "more": false,
+          "total": 3
+        }
+      }
+    },
+    {
+      "method": "GET",
+      "path": "/api/v1/purchasing/advances/orders/e91d8adc-6686-4975-a288-ba152db4ae48",
+      "phase": "HTTP_OBSERVED",
+      "at": 1796833997.476782,
+      "status": 200,
+      "result": {
+        "source": {
+          "document_id": "e91d8adc-6686-4975-a288-ba152db4ae48",
+          "version_id": "06d0844a-aa76-4d96-8ee2-def0f681a731",
+          "revision": 1
+        },
+        "number": "PB-2026-000007",
+        "supplier": {
+          "value": "ab897c74-f20c-49d2-bb33-dd726747dd7f",
+          "label": "CV Integrasi Bank61"
+        },
+        "date": "2026-11-28",
+        "advance_remaining_minor": "2000000125",
+        "payable_remaining_minor": "6000000000",
+        "detail_path": "/pembelian/dokumen/e91d8adc-6686-4975-a288-ba152db4ae48"
+      }
+    },
+    {
+      "method": "GET",
+      "path": "/api/v1/purchasing/advances/documents/9f78aa19-59ba-484a-a1f7-2ec6096f417c/history?page=1&per_page=20",
+      "phase": "HTTP_OBSERVED",
+      "at": 1796833998.125947,
+      "status": 200,
+      "result": {
+        "items": [
+          {
+            "event_id": "3551b74a-51b0-4824-bd94-f7380cdda6f7",
+            "revision": 3,
+            "action": "delete",
+            "recorded_at": "2026-12-09T16:33:16.710819+00:00",
+            "actor_label": "admin-a@contoh.invalid",
+            "reason": "Pembatalan data uji tanggal WIB",
+            "journal_ids": [
+              "a19033cc-dcbc-ab5d-2bc8-30367460044a"
+            ]
+          },
+          {
+            "event_id": "84843926-9dd3-4b3c-9a04-9feb5473ef3e",
+            "revision": 2,
+            "action": "update",
+            "recorded_at": "2026-12-09T16:33:13.876764+00:00",
+            "actor_label": "admin-a@contoh.invalid",
+            "reason": "Koreksi uji tanggal WIB",
+            "journal_ids": [
+              "aa2b70e5-02db-892b-0538-19e28fccc5be",
+              "d663df46-ef34-b62e-2e1c-e1dedbd47104"
+            ]
+          },
+          {
+            "event_id": "0f6c8f30-a542-4f1c-8f7e-0c3d59a1cba7",
+            "revision": 1,
+            "action": "create",
+            "recorded_at": "2026-12-09T16:33:09.845842+00:00",
+            "actor_label": "admin-a@contoh.invalid",
+            "reason": "",
+            "journal_ids": [
+              "3df630d7-11b1-f38f-3524-8799b04dcfdf"
+            ]
+          }
+        ],
+        "pagination": {
+          "page": 1,
+          "per_page": 20,
+          "more": false,
+          "total": 3
+        }
+      }
+    }
+  ],
+  "events": [
+    {
+      "name": "NORMAL_LOGIN_AND_COMPANY_PASS"
+    },
+    {
+      "name": "READ_API",
+      "path": "/orders/e91d8adc-6686-4975-a288-ba152db4ae48",
+      "result": {
+        "status": 200,
+        "data": {
+          "source": {
+            "document_id": "e91d8adc-6686-4975-a288-ba152db4ae48",
+            "version_id": "06d0844a-aa76-4d96-8ee2-def0f681a731",
+            "revision": 1
+          },
+          "number": "PB-2026-000007",
+          "supplier": {
+            "value": "ab897c74-f20c-49d2-bb33-dd726747dd7f",
+            "label": "CV Integrasi Bank61"
+          },
+          "date": "2026-11-28",
+          "advance_remaining_minor": "2000000125",
+          "payable_remaining_minor": "6000000000",
+          "detail_path": "/pembelian/dokumen/e91d8adc-6686-4975-a288-ba152db4ae48"
+        }
+      }
+    },
+    {
+      "name": "LEDGER_SNAPSHOT",
+      "label": "before-WIB-delta",
+      "data": {
+        "journals": {
+          "e2e65401-79bb-4bed-b255-dbd1ecfe2aca": "cea1aea874a68cdeb0721b7a464b87f3",
+          "f56f6105-b6b6-4b4d-9b2e-af28a28e4f4f": "a904a5b9ac1164e59de8d8dbf913fc1f",
+          "528a4d4b-afc8-4c5c-a8db-a848d500e9de": "122cbdab8717eff3d18510757e933101",
+          "f5320ea1-f9e6-0242-db15-8af0dd4004a3": "aa7569c37dd223f21f61c5c01884a5a7",
+          "88988ac6-0f46-bc81-345f-3792bc028e65": "772bd76da5adde83c35043ebecf5d4e2",
+          "71313bc2-2383-482a-b521-2534836ffd9d": "e75da7b3e103dad74530a6725ad3368a",
+          "f98211f5-a344-48ee-a05c-4970af79f1cb": "49a9552abfc826d3b3d8a243127688c8",
+          "870485b4-31d6-4ac5-b20f-4e91d641f26d": "60d8824f965203d577ec08de7e3dabf4",
+          "0db630dc-582b-4e25-9ddb-ac38207376d5": "095b06a6ac717ee55bc0e1a8a5d29354",
+          "7b0b35bc-311f-4277-89ab-eb0297059d50": "dd588753c21be133bd0cbfe596d5ed61",
+          "9f99b603-8115-4837-846b-7d127bc9bb21": "e2ea3a784c853bc8e670ea40ec26ea4b",
+          "0e0c77a2-fd5a-4f5d-a9b1-2b4139ecb3a6": "5e25eafa527ac8aca60a35c8964e5a44",
+          "49f0e837-f313-49c6-82ac-c6ee3cd8ac87": "0f16542cf690b2d1b3e64bdbddc5bba6",
+          "69106d4a-019c-41a7-b6e1-0106c464587c": "d291919ab352a9948ef8137d73c9396c",
+          "ff332885-dca4-4fc9-a04e-92478d7b6c6e": "f29415e32c0f91328386dfda0196cefb",
+          "aeae829e-0ba4-43cb-b958-cdf5bc2de413": "3ea6bde39135af162e027fd3a9f48834",
+          "ccfc0535-ba47-45fe-b67b-c5e109a9aa1e": "2c8b8b743b03cd8bba61863f46758acd",
+          "1b1fd3f6-3516-4a93-9cf0-320cd969b456": "4bea6f5f8591ad01c0a6eb18d42af72e",
+          "2c651ab6-5cc4-42b3-9ec9-dabb94318301": "e86ac7c03df1e2d13d9d8a5478809c2a",
+          "ca1219d8-dc7f-48f8-b7eb-10efa2ddb2b6": "c53b74d92c9db57592bc5c1e46b8cf31",
+          "11573f26-6214-456f-8e4b-dfeea0ffb241": "5a6c2848c94090ae80143fafa2b8a60b",
+          "b91776a7-12b1-4590-8c55-f8b5741d29cb": "d7bed22688eb456557425d22459c9306",
+          "4a25afca-566f-48e0-9cc9-13167df8dd9a": "2f0fba1b3687704723ebe19b37671b6c",
+          "8dbb2fc5-2a4e-4df1-a612-f7aa35154993": "3e4fbecb926fc683d8402dd4887286c2",
+          "299a9e4d-3920-478d-bc1e-4532f81bff19": "1bf471ebc7e5d9c79d8c3aca985549ae",
+          "790671fb-a13f-460a-88b4-39ea8291a02a": "717336504fe16e23d203cd2c84632a0d",
+          "3f4baaf0-2114-4276-a627-9f8dbdd42fa4": "d7541df2f3ee7a39f02fd3265279a4d0",
+          "a9786920-7258-432e-a168-7c9e4227e625": "7139beca446f35f33b6dfc65de560c02",
+          "a1559083-7181-4e5f-a7e7-09411c129499": "6455b680bbf1e46ec4563eabb4fe20d6",
+          "f3964db0-f2a6-465e-9beb-33c7e11a22d6": "2684068f3ca64809fd3e27dce8327509",
+          "fc8a4041-e60f-43f5-a0e8-9bb7eecde861": "f8c73fe6d7263d1cd21dfef6edbdde08",
+          "e541c6a8-5401-b6b4-e88a-70835498bc3a": "d5b146da6f565b79b9eb153cb9389d79",
+          "176c3fd0-6653-1bf7-e85f-177a2a10f759": "66cae5ce8c94b9625d4824aa1e36f5b2",
+          "d4f08d1f-9fd3-4450-a0a6-e6f440eda248": "a7799bbb6d364db54c9f0329353ed373",
+          "a0144241-6cd8-40ce-a103-ea5660e25bed": "957cfdcfa8fd13be07d2ab96a48cfa3e",
+          "400b3009-c8a2-4f34-b2ba-889746f1f63f": "6d971accc2f68670b7ea2d9b4bbbc508",
+          "76871f00-d1ff-eca9-bcbc-147f71c5833d": "d0e0341c23299b925738efe8bacd1fac",
+          "b01974dc-6e6e-8e55-cba3-a3bb6a6c183e": "36f9e3b5423774fcf63735fb807dbae5",
+          "0b2f2603-299b-4be1-9f25-bf0414e56791": "4af8fd84dae0b0c576c8f82d1713343d",
+          "4bf87ebd-eb55-6133-3a98-782ffd555440": "2117ada50bd85e0c22d3c4449295b035",
+          "341ce47b-5826-1537-0aba-5413a508664b": "f2875cce2602c969db0c4148031cc27a",
+          "fbfaa7e3-bad7-4cbc-a421-f44863fd0e15": "282c29122b12dbe0cda1ceabdf4c22ab",
+          "b63c8ad2-63f1-4e13-89e4-0bfd87f189cf": "216b2e0147a7036c60371547858083e1",
+          "beeff161-f057-4086-ae33-e154c452bb55": "60df5a54e818251fec72d457574c7c43",
+          "84037c93-705e-09a8-6f30-9cd18b2bba88": "da0b7a48f1e554a5e95b69d46536d37b",
+          "f7df0ed7-fedf-61e2-4a8c-b0ce27f8f2f8": "2b4c335eef6290a5b5b10e74a51ed848",
+          "4fd1a8d8-a836-f7eb-cdf6-9e0712031cb7": "28f61f101271baadac38a459ee88237f",
+          "cdc2a973-969a-a6db-6012-de8b3ad672da": "425750b1e523ad31372103b45427b9ab",
+          "514fddb4-01b3-a56b-c3b3-54d8021bf8b1": "b3a4b992093a2cab3894d342db734f7e",
+          "1e73efef-7465-c388-6f78-1905d4164bb7": "b516a65266dd312f5baf66dc9f0a51f1",
+          "c94eca15-e0f0-7da0-72f7-ef667363f5e6": "113984917052902994d570977894b289",
+          "93a9b281-6f88-270f-5167-4209172b68fd": "2e6d0fc8fbb3ea66b54d58838f6c576c",
+          "dfc6626e-882f-bcb1-e0b3-0bb46b75d455": "00d50effccdf6d9f4d6cb2d453b744d4",
+          "b5954868-266a-722d-003f-874daf71e192": "bbaae83880272a4bd20392b210c18c15",
+          "a1f9dab9-e05b-5ed4-41fb-9930458c0ace": "0c6ae49942a4571fd78fd4d57a0245c4",
+          "1d15133d-711a-e710-c4e5-7c75e77a1128": "73e70abe5ebf04af514d90f6dcc1a30e",
+          "d1d0d3aa-744d-f2a6-6b3b-5e07fe54b8fa": "6cadb289ffae55b752357f4d2dc082cb",
+          "632c3247-7af6-042f-b8e6-bd740c785e19": "18388cf567e610ccaac427f8093d4ff9",
+          "ddbf92a7-2705-1e84-7c61-7c358394ebf2": "d2eefdcfe2adae249f3e75d6a590ad22",
+          "3d9e4dd3-f79e-b20f-735c-f4a175a4a8dc": "5cc4019d6c11bdbabcae415b900bf847",
+          "bdaf5f26-ed3c-8b1e-a93a-20f068ee1621": "29d1753aee8dd852f73845e552c09211",
+          "dacebf8e-0c81-a52a-ee8e-05c2b5289751": "00c3566191c1d76ad83ae6a5ef31de39",
+          "5e910d0a-2814-55c8-5382-b57406d2b802": "fbb12dbbdc55b2f110eb215a63ad74d2",
+          "d6661996-c11b-9bbf-906f-9844e5d5a83b": "dda00e43ee263d4c234974f9438f2c39",
+          "a79799b5-d269-996a-e744-b84661ff2b7f": "81c870d5a9cfe6fbc04b76e5250f3619",
+          "8e7dbb5e-b5a4-3950-eced-512ed97aca92": "f661e18fd63111e0eea95ad106689fd9",
+          "030acc5d-ff64-dd08-fd39-38b2425cbcbf": "9ede01e7ef3d2da79895386a6dc30d9a",
+          "ad1754a3-64d2-ca70-b310-31bcc7363c5d": "68a1612ad399a3c38c16c5437f3fe064",
+          "29dc69a5-be4e-5070-d3df-fc9b550746b7": "01401728c9731e586f04bcd5f12337cd",
+          "533128fb-6e14-5b89-823c-91fb55689d1d": "f5cea16ac14d48a106e9df47e7ce696e",
+          "35642cb9-cdbd-9522-f4c3-abe9d6ecf223": "bdc4e5e3a1ab5b1674ab20db2cc2a827",
+          "5a7914ee-c9a2-b73b-40eb-2ceb12a4665e": "d69f8154349615e0497b7ebad390e44e",
+          "bf0dba15-1460-fc01-6ee0-727e4603338f": "6d18da33f78b5872586656e98bdc224a",
+          "71e6827c-6fd1-bb20-4e0c-370413cddd50": "20edd95a6d8a7b43cbf015511cce1a1f",
+          "7c867324-cfde-d508-721e-edda13dd1a5e": "243d533a978443c01b0c397b246710ca",
+          "e51412fb-f0f9-7591-df09-cc7600db8cc1": "93a9f9930a7a88649eff67d50e6f9be9",
+          "6ba8e146-40ca-0ad5-3146-9b8e9dc7e11e": "4fc09f86c61d8510f4dabe28d4fa1a39",
+          "6ff1d9b0-cc04-f52c-eaaa-fd241bd37df3": "555af3be4d2535ae156cdbb405fb4f85",
+          "8d476677-b718-8c8f-d316-fb62151930b9": "4ae06a60119539a2e0b10f3915ff10ed",
+          "0224098d-6303-f3fd-f9db-7c5b8612d321": "75f2fc91e4fdf69ae80e9014f52ea60c",
+          "4b3d29b2-158e-3090-b1d9-63ea9f558e94": "f1020ffc2b88cae3e867e1d464a76508",
+          "8b7ef1b4-911a-0865-10da-af0fb9051239": "ab2552190c975839eaf9677f9f32dfad",
+          "50fd045f-d179-44a0-6875-70800bf751df": "4b7c4c2201659f4034fa5e8ea9355865",
+          "7be508d6-506d-8dcc-6d36-1b8777a01ed8": "ee8fffdc4b9602f85b15fc1c21c85ddd",
+          "b6a5ce92-4e64-fdb4-1320-3e1f6fa4c091": "d483dee0329ff4f64cc841e9e4e9ea32",
+          "28f80d56-8ba9-9c3c-802d-7db575306088": "62931d68a5f506cdec3111c7c7ec1c2d"
+        },
+        "unbalanced": 0,
+        "balances": {
+          "P86_AP": "-6000000000",
+          "P86_GRNI": "0",
+          "P86_INV": "6000000000",
+          "P86_DP": "2000000125",
+          "1110": "-6000000125"
+        }
+      }
+    },
+    {
+      "name": "READ_API",
+      "path": "/orders/e91d8adc-6686-4975-a288-ba152db4ae48",
+      "result": {
+        "status": 200,
+        "data": {
+          "source": {
+            "document_id": "e91d8adc-6686-4975-a288-ba152db4ae48",
+            "version_id": "06d0844a-aa76-4d96-8ee2-def0f681a731",
+            "revision": 1
+          },
+          "number": "PB-2026-000007",
+          "supplier": {
+            "value": "ab897c74-f20c-49d2-bb33-dd726747dd7f",
+            "label": "CV Integrasi Bank61"
+          },
+          "date": "2026-11-28",
+          "advance_remaining_minor": "2000000125",
+          "payable_remaining_minor": "6000000000",
+          "detail_path": "/pembelian/dokumen/e91d8adc-6686-4975-a288-ba152db4ae48"
+        }
+      }
+    },
+    {
+      "name": "WIB_FILLED_BATAL_NO_WRITE_PASS",
+      "today": "2026-12-09"
+    },
+    {
+      "name": "WIB_TOMORROW_REJECTED_NO_COMMAND",
+      "today": "2026-12-09",
+      "tomorrow": "2026-12-10"
+    },
+    {
+      "name": "LAYOUT_CAPTURE",
+      "capture": "tomorrow-rejected",
+      "size": {
+        "viewport": 1366,
+        "page": 1366
+      }
+    },
+    {
+      "name": "LAYOUT_CAPTURE",
+      "capture": "today-ready",
+      "size": {
+        "viewport": 1366,
+        "page": 1366
+      }
+    },
+    {
+      "name": "INTENT_FINANCIAL_POST",
+      "case": "WIB-create-1366",
+      "impact": "Dampak sebelum Simpan\n\nDP menambah aset uang muka dan mengurangi kas/bank; utang tagihan belum berubah.\n\nSisa DP Pesanan\nRp20.000.001,25 \u2192 Rp20.001.235,81\nSisa utang Pesanan\nRp60.000.000,00 \u2192 Rp60.000.000,00\nPerubahan kas buku (neto)\n\u2212Rp1.234,56\n1110 \u00b7 Kas\nPencatatan baru: berkurang Rp1.234,56\nRincian jurnal"
+    },
+    {
+      "name": "POST_RECEIPT",
+      "case": "WIB-create-1366",
+      "status": 201,
+      "ack": {
+        "document_id": "9f78aa19-59ba-484a-a1f7-2ec6096f417c",
+        "event_id": "0f6c8f30-a542-4f1c-8f7e-0c3d59a1cba7",
+        "revision": 1,
+        "number": "UMP-2026-000005",
+        "replayed": false
+      }
+    },
+    {
+      "name": "LEDGER_SNAPSHOT",
+      "label": "after-WIB-create",
+      "data": {
+        "journals": {
+          "e2e65401-79bb-4bed-b255-dbd1ecfe2aca": "cea1aea874a68cdeb0721b7a464b87f3",
+          "f56f6105-b6b6-4b4d-9b2e-af28a28e4f4f": "a904a5b9ac1164e59de8d8dbf913fc1f",
+          "528a4d4b-afc8-4c5c-a8db-a848d500e9de": "122cbdab8717eff3d18510757e933101",
+          "f5320ea1-f9e6-0242-db15-8af0dd4004a3": "aa7569c37dd223f21f61c5c01884a5a7",
+          "88988ac6-0f46-bc81-345f-3792bc028e65": "772bd76da5adde83c35043ebecf5d4e2",
+          "71313bc2-2383-482a-b521-2534836ffd9d": "e75da7b3e103dad74530a6725ad3368a",
+          "f98211f5-a344-48ee-a05c-4970af79f1cb": "49a9552abfc826d3b3d8a243127688c8",
+          "870485b4-31d6-4ac5-b20f-4e91d641f26d": "60d8824f965203d577ec08de7e3dabf4",
+          "0db630dc-582b-4e25-9ddb-ac38207376d5": "095b06a6ac717ee55bc0e1a8a5d29354",
+          "7b0b35bc-311f-4277-89ab-eb0297059d50": "dd588753c21be133bd0cbfe596d5ed61",
+          "9f99b603-8115-4837-846b-7d127bc9bb21": "e2ea3a784c853bc8e670ea40ec26ea4b",
+          "0e0c77a2-fd5a-4f5d-a9b1-2b4139ecb3a6": "5e25eafa527ac8aca60a35c8964e5a44",
+          "49f0e837-f313-49c6-82ac-c6ee3cd8ac87": "0f16542cf690b2d1b3e64bdbddc5bba6",
+          "69106d4a-019c-41a7-b6e1-0106c464587c": "d291919ab352a9948ef8137d73c9396c",
+          "ff332885-dca4-4fc9-a04e-92478d7b6c6e": "f29415e32c0f91328386dfda0196cefb",
+          "aeae829e-0ba4-43cb-b958-cdf5bc2de413": "3ea6bde39135af162e027fd3a9f48834",
+          "ccfc0535-ba47-45fe-b67b-c5e109a9aa1e": "2c8b8b743b03cd8bba61863f46758acd",
+          "1b1fd3f6-3516-4a93-9cf0-320cd969b456": "4bea6f5f8591ad01c0a6eb18d42af72e",
+          "2c651ab6-5cc4-42b3-9ec9-dabb94318301": "e86ac7c03df1e2d13d9d8a5478809c2a",
+          "ca1219d8-dc7f-48f8-b7eb-10efa2ddb2b6": "c53b74d92c9db57592bc5c1e46b8cf31",
+          "11573f26-6214-456f-8e4b-dfeea0ffb241": "5a6c2848c94090ae80143fafa2b8a60b",
+          "b91776a7-12b1-4590-8c55-f8b5741d29cb": "d7bed22688eb456557425d22459c9306",
+          "4a25afca-566f-48e0-9cc9-13167df8dd9a": "2f0fba1b3687704723ebe19b37671b6c",
+          "8dbb2fc5-2a4e-4df1-a612-f7aa35154993": "3e4fbecb926fc683d8402dd4887286c2",
+          "299a9e4d-3920-478d-bc1e-4532f81bff19": "1bf471ebc7e5d9c79d8c3aca985549ae",
+          "790671fb-a13f-460a-88b4-39ea8291a02a": "717336504fe16e23d203cd2c84632a0d",
+          "3f4baaf0-2114-4276-a627-9f8dbdd42fa4": "d7541df2f3ee7a39f02fd3265279a4d0",
+          "a9786920-7258-432e-a168-7c9e4227e625": "7139beca446f35f33b6dfc65de560c02",
+          "a1559083-7181-4e5f-a7e7-09411c129499": "6455b680bbf1e46ec4563eabb4fe20d6",
+          "f3964db0-f2a6-465e-9beb-33c7e11a22d6": "2684068f3ca64809fd3e27dce8327509",
+          "fc8a4041-e60f-43f5-a0e8-9bb7eecde861": "f8c73fe6d7263d1cd21dfef6edbdde08",
+          "e541c6a8-5401-b6b4-e88a-70835498bc3a": "d5b146da6f565b79b9eb153cb9389d79",
+          "176c3fd0-6653-1bf7-e85f-177a2a10f759": "66cae5ce8c94b9625d4824aa1e36f5b2",
+          "d4f08d1f-9fd3-4450-a0a6-e6f440eda248": "a7799bbb6d364db54c9f0329353ed373",
+          "a0144241-6cd8-40ce-a103-ea5660e25bed": "957cfdcfa8fd13be07d2ab96a48cfa3e",
+          "400b3009-c8a2-4f34-b2ba-889746f1f63f": "6d971accc2f68670b7ea2d9b4bbbc508",
+          "76871f00-d1ff-eca9-bcbc-147f71c5833d": "d0e0341c23299b925738efe8bacd1fac",
+          "b01974dc-6e6e-8e55-cba3-a3bb6a6c183e": "36f9e3b5423774fcf63735fb807dbae5",
+          "0b2f2603-299b-4be1-9f25-bf0414e56791": "4af8fd84dae0b0c576c8f82d1713343d",
+          "4bf87ebd-eb55-6133-3a98-782ffd555440": "2117ada50bd85e0c22d3c4449295b035",
+          "341ce47b-5826-1537-0aba-5413a508664b": "f2875cce2602c969db0c4148031cc27a",
+          "fbfaa7e3-bad7-4cbc-a421-f44863fd0e15": "282c29122b12dbe0cda1ceabdf4c22ab",
+          "b63c8ad2-63f1-4e13-89e4-0bfd87f189cf": "216b2e0147a7036c60371547858083e1",
+          "beeff161-f057-4086-ae33-e154c452bb55": "60df5a54e818251fec72d457574c7c43",
+          "84037c93-705e-09a8-6f30-9cd18b2bba88": "da0b7a48f1e554a5e95b69d46536d37b",
+          "f7df0ed7-fedf-61e2-4a8c-b0ce27f8f2f8": "2b4c335eef6290a5b5b10e74a51ed848",
+          "4fd1a8d8-a836-f7eb-cdf6-9e0712031cb7": "28f61f101271baadac38a459ee88237f",
+          "cdc2a973-969a-a6db-6012-de8b3ad672da": "425750b1e523ad31372103b45427b9ab",
+          "514fddb4-01b3-a56b-c3b3-54d8021bf8b1": "b3a4b992093a2cab3894d342db734f7e",
+          "1e73efef-7465-c388-6f78-1905d4164bb7": "b516a65266dd312f5baf66dc9f0a51f1",
+          "c94eca15-e0f0-7da0-72f7-ef667363f5e6": "113984917052902994d570977894b289",
+          "93a9b281-6f88-270f-5167-4209172b68fd": "2e6d0fc8fbb3ea66b54d58838f6c576c",
+          "dfc6626e-882f-bcb1-e0b3-0bb46b75d455": "00d50effccdf6d9f4d6cb2d453b744d4",
+          "b5954868-266a-722d-003f-874daf71e192": "bbaae83880272a4bd20392b210c18c15",
+          "a1f9dab9-e05b-5ed4-41fb-9930458c0ace": "0c6ae49942a4571fd78fd4d57a0245c4",
+          "1d15133d-711a-e710-c4e5-7c75e77a1128": "73e70abe5ebf04af514d90f6dcc1a30e",
+          "d1d0d3aa-744d-f2a6-6b3b-5e07fe54b8fa": "6cadb289ffae55b752357f4d2dc082cb",
+          "632c3247-7af6-042f-b8e6-bd740c785e19": "18388cf567e610ccaac427f8093d4ff9",
+          "ddbf92a7-2705-1e84-7c61-7c358394ebf2": "d2eefdcfe2adae249f3e75d6a590ad22",
+          "3d9e4dd3-f79e-b20f-735c-f4a175a4a8dc": "5cc4019d6c11bdbabcae415b900bf847",
+          "bdaf5f26-ed3c-8b1e-a93a-20f068ee1621": "29d1753aee8dd852f73845e552c09211",
+          "dacebf8e-0c81-a52a-ee8e-05c2b5289751": "00c3566191c1d76ad83ae6a5ef31de39",
+          "5e910d0a-2814-55c8-5382-b57406d2b802": "fbb12dbbdc55b2f110eb215a63ad74d2",
+          "d6661996-c11b-9bbf-906f-9844e5d5a83b": "dda00e43ee263d4c234974f9438f2c39",
+          "a79799b5-d269-996a-e744-b84661ff2b7f": "81c870d5a9cfe6fbc04b76e5250f3619",
+          "8e7dbb5e-b5a4-3950-eced-512ed97aca92": "f661e18fd63111e0eea95ad106689fd9",
+          "030acc5d-ff64-dd08-fd39-38b2425cbcbf": "9ede01e7ef3d2da79895386a6dc30d9a",
+          "ad1754a3-64d2-ca70-b310-31bcc7363c5d": "68a1612ad399a3c38c16c5437f3fe064",
+          "29dc69a5-be4e-5070-d3df-fc9b550746b7": "01401728c9731e586f04bcd5f12337cd",
+          "533128fb-6e14-5b89-823c-91fb55689d1d": "f5cea16ac14d48a106e9df47e7ce696e",
+          "35642cb9-cdbd-9522-f4c3-abe9d6ecf223": "bdc4e5e3a1ab5b1674ab20db2cc2a827",
+          "5a7914ee-c9a2-b73b-40eb-2ceb12a4665e": "d69f8154349615e0497b7ebad390e44e",
+          "bf0dba15-1460-fc01-6ee0-727e4603338f": "6d18da33f78b5872586656e98bdc224a",
+          "71e6827c-6fd1-bb20-4e0c-370413cddd50": "20edd95a6d8a7b43cbf015511cce1a1f",
+          "7c867324-cfde-d508-721e-edda13dd1a5e": "243d533a978443c01b0c397b246710ca",
+          "e51412fb-f0f9-7591-df09-cc7600db8cc1": "93a9f9930a7a88649eff67d50e6f9be9",
+          "6ba8e146-40ca-0ad5-3146-9b8e9dc7e11e": "4fc09f86c61d8510f4dabe28d4fa1a39",
+          "6ff1d9b0-cc04-f52c-eaaa-fd241bd37df3": "555af3be4d2535ae156cdbb405fb4f85",
+          "8d476677-b718-8c8f-d316-fb62151930b9": "4ae06a60119539a2e0b10f3915ff10ed",
+          "0224098d-6303-f3fd-f9db-7c5b8612d321": "75f2fc91e4fdf69ae80e9014f52ea60c",
+          "4b3d29b2-158e-3090-b1d9-63ea9f558e94": "f1020ffc2b88cae3e867e1d464a76508",
+          "8b7ef1b4-911a-0865-10da-af0fb9051239": "ab2552190c975839eaf9677f9f32dfad",
+          "50fd045f-d179-44a0-6875-70800bf751df": "4b7c4c2201659f4034fa5e8ea9355865",
+          "7be508d6-506d-8dcc-6d36-1b8777a01ed8": "ee8fffdc4b9602f85b15fc1c21c85ddd",
+          "b6a5ce92-4e64-fdb4-1320-3e1f6fa4c091": "d483dee0329ff4f64cc841e9e4e9ea32",
+          "28f80d56-8ba9-9c3c-802d-7db575306088": "62931d68a5f506cdec3111c7c7ec1c2d",
+          "3df630d7-11b1-f38f-3524-8799b04dcfdf": "cee4095ee283ab170aa997ff0b40d96c"
+        },
+        "unbalanced": 0,
+        "balances": {
+          "P86_AP": "-6000000000",
+          "P86_GRNI": "0",
+          "P86_INV": "6000000000",
+          "P86_DP": "2000123581",
+          "1110": "-6000123581"
+        }
+      }
+    },
+    {
+      "name": "INTENT_EXACT_REPLAY_AFTER_ACK",
+      "request_id": "8477c7b0-313c-4b45-b134-05be489de1f1",
+      "document_id": "9f78aa19-59ba-484a-a1f7-2ec6096f417c"
+    },
+    {
+      "name": "EXACT_REPLAY_RECEIPT",
+      "result": {
+        "status": 200,
+        "data": {
+          "document_id": "9f78aa19-59ba-484a-a1f7-2ec6096f417c",
+          "event_id": "0f6c8f30-a542-4f1c-8f7e-0c3d59a1cba7",
+          "revision": 1,
+          "number": "UMP-2026-000005",
+          "replayed": true
+        }
+      }
+    },
+    {
+      "name": "LEDGER_SNAPSHOT",
+      "label": "after-exact-WIB-replay",
+      "data": {
+        "journals": {
+          "e2e65401-79bb-4bed-b255-dbd1ecfe2aca": "cea1aea874a68cdeb0721b7a464b87f3",
+          "f56f6105-b6b6-4b4d-9b2e-af28a28e4f4f": "a904a5b9ac1164e59de8d8dbf913fc1f",
+          "528a4d4b-afc8-4c5c-a8db-a848d500e9de": "122cbdab8717eff3d18510757e933101",
+          "f5320ea1-f9e6-0242-db15-8af0dd4004a3": "aa7569c37dd223f21f61c5c01884a5a7",
+          "88988ac6-0f46-bc81-345f-3792bc028e65": "772bd76da5adde83c35043ebecf5d4e2",
+          "71313bc2-2383-482a-b521-2534836ffd9d": "e75da7b3e103dad74530a6725ad3368a",
+          "f98211f5-a344-48ee-a05c-4970af79f1cb": "49a9552abfc826d3b3d8a243127688c8",
+          "870485b4-31d6-4ac5-b20f-4e91d641f26d": "60d8824f965203d577ec08de7e3dabf4",
+          "0db630dc-582b-4e25-9ddb-ac38207376d5": "095b06a6ac717ee55bc0e1a8a5d29354",
+          "7b0b35bc-311f-4277-89ab-eb0297059d50": "dd588753c21be133bd0cbfe596d5ed61",
+          "9f99b603-8115-4837-846b-7d127bc9bb21": "e2ea3a784c853bc8e670ea40ec26ea4b",
+          "0e0c77a2-fd5a-4f5d-a9b1-2b4139ecb3a6": "5e25eafa527ac8aca60a35c8964e5a44",
+          "49f0e837-f313-49c6-82ac-c6ee3cd8ac87": "0f16542cf690b2d1b3e64bdbddc5bba6",
+          "69106d4a-019c-41a7-b6e1-0106c464587c": "d291919ab352a9948ef8137d73c9396c",
+          "ff332885-dca4-4fc9-a04e-92478d7b6c6e": "f29415e32c0f91328386dfda0196cefb",
+          "aeae829e-0ba4-43cb-b958-cdf5bc2de413": "3ea6bde39135af162e027fd3a9f48834",
+          "ccfc0535-ba47-45fe-b67b-c5e109a9aa1e": "2c8b8b743b03cd8bba61863f46758acd",
+          "1b1fd3f6-3516-4a93-9cf0-320cd969b456": "4bea6f5f8591ad01c0a6eb18d42af72e",
+          "2c651ab6-5cc4-42b3-9ec9-dabb94318301": "e86ac7c03df1e2d13d9d8a5478809c2a",
+          "ca1219d8-dc7f-48f8-b7eb-10efa2ddb2b6": "c53b74d92c9db57592bc5c1e46b8cf31",
+          "11573f26-6214-456f-8e4b-dfeea0ffb241": "5a6c2848c94090ae80143fafa2b8a60b",
+          "b91776a7-12b1-4590-8c55-f8b5741d29cb": "d7bed22688eb456557425d22459c9306",
+          "4a25afca-566f-48e0-9cc9-13167df8dd9a": "2f0fba1b3687704723ebe19b37671b6c",
+          "8dbb2fc5-2a4e-4df1-a612-f7aa35154993": "3e4fbecb926fc683d8402dd4887286c2",
+          "299a9e4d-3920-478d-bc1e-4532f81bff19": "1bf471ebc7e5d9c79d8c3aca985549ae",
+          "790671fb-a13f-460a-88b4-39ea8291a02a": "717336504fe16e23d203cd2c84632a0d",
+          "3f4baaf0-2114-4276-a627-9f8dbdd42fa4": "d7541df2f3ee7a39f02fd3265279a4d0",
+          "a9786920-7258-432e-a168-7c9e4227e625": "7139beca446f35f33b6dfc65de560c02",
+          "a1559083-7181-4e5f-a7e7-09411c129499": "6455b680bbf1e46ec4563eabb4fe20d6",
+          "f3964db0-f2a6-465e-9beb-33c7e11a22d6": "2684068f3ca64809fd3e27dce8327509",
+          "fc8a4041-e60f-43f5-a0e8-9bb7eecde861": "f8c73fe6d7263d1cd21dfef6edbdde08",
+          "e541c6a8-5401-b6b4-e88a-70835498bc3a": "d5b146da6f565b79b9eb153cb9389d79",
+          "176c3fd0-6653-1bf7-e85f-177a2a10f759": "66cae5ce8c94b9625d4824aa1e36f5b2",
+          "d4f08d1f-9fd3-4450-a0a6-e6f440eda248": "a7799bbb6d364db54c9f0329353ed373",
+          "a0144241-6cd8-40ce-a103-ea5660e25bed": "957cfdcfa8fd13be07d2ab96a48cfa3e",
+          "400b3009-c8a2-4f34-b2ba-889746f1f63f": "6d971accc2f68670b7ea2d9b4bbbc508",
+          "76871f00-d1ff-eca9-bcbc-147f71c5833d": "d0e0341c23299b925738efe8bacd1fac",
+          "b01974dc-6e6e-8e55-cba3-a3bb6a6c183e": "36f9e3b5423774fcf63735fb807dbae5",
+          "0b2f2603-299b-4be1-9f25-bf0414e56791": "4af8fd84dae0b0c576c8f82d1713343d",
+          "4bf87ebd-eb55-6133-3a98-782ffd555440": "2117ada50bd85e0c22d3c4449295b035",
+          "341ce47b-5826-1537-0aba-5413a508664b": "f2875cce2602c969db0c4148031cc27a",
+          "fbfaa7e3-bad7-4cbc-a421-f44863fd0e15": "282c29122b12dbe0cda1ceabdf4c22ab",
+          "b63c8ad2-63f1-4e13-89e4-0bfd87f189cf": "216b2e0147a7036c60371547858083e1",
+          "beeff161-f057-4086-ae33-e154c452bb55": "60df5a54e818251fec72d457574c7c43",
+          "84037c93-705e-09a8-6f30-9cd18b2bba88": "da0b7a48f1e554a5e95b69d46536d37b",
+          "f7df0ed7-fedf-61e2-4a8c-b0ce27f8f2f8": "2b4c335eef6290a5b5b10e74a51ed848",
+          "4fd1a8d8-a836-f7eb-cdf6-9e0712031cb7": "28f61f101271baadac38a459ee88237f",
+          "cdc2a973-969a-a6db-6012-de8b3ad672da": "425750b1e523ad31372103b45427b9ab",
+          "514fddb4-01b3-a56b-c3b3-54d8021bf8b1": "b3a4b992093a2cab3894d342db734f7e",
+          "1e73efef-7465-c388-6f78-1905d4164bb7": "b516a65266dd312f5baf66dc9f0a51f1",
+          "c94eca15-e0f0-7da0-72f7-ef667363f5e6": "113984917052902994d570977894b289",
+          "93a9b281-6f88-270f-5167-4209172b68fd": "2e6d0fc8fbb3ea66b54d58838f6c576c",
+          "dfc6626e-882f-bcb1-e0b3-0bb46b75d455": "00d50effccdf6d9f4d6cb2d453b744d4",
+          "b5954868-266a-722d-003f-874daf71e192": "bbaae83880272a4bd20392b210c18c15",
+          "a1f9dab9-e05b-5ed4-41fb-9930458c0ace": "0c6ae49942a4571fd78fd4d57a0245c4",
+          "1d15133d-711a-e710-c4e5-7c75e77a1128": "73e70abe5ebf04af514d90f6dcc1a30e",
+          "d1d0d3aa-744d-f2a6-6b3b-5e07fe54b8fa": "6cadb289ffae55b752357f4d2dc082cb",
+          "632c3247-7af6-042f-b8e6-bd740c785e19": "18388cf567e610ccaac427f8093d4ff9",
+          "ddbf92a7-2705-1e84-7c61-7c358394ebf2": "d2eefdcfe2adae249f3e75d6a590ad22",
+          "3d9e4dd3-f79e-b20f-735c-f4a175a4a8dc": "5cc4019d6c11bdbabcae415b900bf847",
+          "bdaf5f26-ed3c-8b1e-a93a-20f068ee1621": "29d1753aee8dd852f73845e552c09211",
+          "dacebf8e-0c81-a52a-ee8e-05c2b5289751": "00c3566191c1d76ad83ae6a5ef31de39",
+          "5e910d0a-2814-55c8-5382-b57406d2b802": "fbb12dbbdc55b2f110eb215a63ad74d2",
+          "d6661996-c11b-9bbf-906f-9844e5d5a83b": "dda00e43ee263d4c234974f9438f2c39",
+          "a79799b5-d269-996a-e744-b84661ff2b7f": "81c870d5a9cfe6fbc04b76e5250f3619",
+          "8e7dbb5e-b5a4-3950-eced-512ed97aca92": "f661e18fd63111e0eea95ad106689fd9",
+          "030acc5d-ff64-dd08-fd39-38b2425cbcbf": "9ede01e7ef3d2da79895386a6dc30d9a",
+          "ad1754a3-64d2-ca70-b310-31bcc7363c5d": "68a1612ad399a3c38c16c5437f3fe064",
+          "29dc69a5-be4e-5070-d3df-fc9b550746b7": "01401728c9731e586f04bcd5f12337cd",
+          "533128fb-6e14-5b89-823c-91fb55689d1d": "f5cea16ac14d48a106e9df47e7ce696e",
+          "35642cb9-cdbd-9522-f4c3-abe9d6ecf223": "bdc4e5e3a1ab5b1674ab20db2cc2a827",
+          "5a7914ee-c9a2-b73b-40eb-2ceb12a4665e": "d69f8154349615e0497b7ebad390e44e",
+          "bf0dba15-1460-fc01-6ee0-727e4603338f": "6d18da33f78b5872586656e98bdc224a",
+          "71e6827c-6fd1-bb20-4e0c-370413cddd50": "20edd95a6d8a7b43cbf015511cce1a1f",
+          "7c867324-cfde-d508-721e-edda13dd1a5e": "243d533a978443c01b0c397b246710ca",
+          "e51412fb-f0f9-7591-df09-cc7600db8cc1": "93a9f9930a7a88649eff67d50e6f9be9",
+          "6ba8e146-40ca-0ad5-3146-9b8e9dc7e11e": "4fc09f86c61d8510f4dabe28d4fa1a39",
+          "6ff1d9b0-cc04-f52c-eaaa-fd241bd37df3": "555af3be4d2535ae156cdbb405fb4f85",
+          "8d476677-b718-8c8f-d316-fb62151930b9": "4ae06a60119539a2e0b10f3915ff10ed",
+          "0224098d-6303-f3fd-f9db-7c5b8612d321": "75f2fc91e4fdf69ae80e9014f52ea60c",
+          "4b3d29b2-158e-3090-b1d9-63ea9f558e94": "f1020ffc2b88cae3e867e1d464a76508",
+          "8b7ef1b4-911a-0865-10da-af0fb9051239": "ab2552190c975839eaf9677f9f32dfad",
+          "50fd045f-d179-44a0-6875-70800bf751df": "4b7c4c2201659f4034fa5e8ea9355865",
+          "7be508d6-506d-8dcc-6d36-1b8777a01ed8": "ee8fffdc4b9602f85b15fc1c21c85ddd",
+          "b6a5ce92-4e64-fdb4-1320-3e1f6fa4c091": "d483dee0329ff4f64cc841e9e4e9ea32",
+          "28f80d56-8ba9-9c3c-802d-7db575306088": "62931d68a5f506cdec3111c7c7ec1c2d",
+          "3df630d7-11b1-f38f-3524-8799b04dcfdf": "cee4095ee283ab170aa997ff0b40d96c"
+        },
+        "unbalanced": 0,
+        "balances": {
+          "P86_AP": "-6000000000",
+          "P86_GRNI": "0",
+          "P86_INV": "6000000000",
+          "P86_DP": "2000123581",
+          "1110": "-6000123581"
+        }
+      }
+    },
+    {
+      "name": "INTENT_FINANCIAL_POST",
+      "case": "WIB-update-1366",
+      "impact": "Dampak sebelum Simpan\n\nDP menambah aset uang muka dan mengurangi kas/bank; utang tagihan belum berubah.\n\nSisa DP Pesanan\nRp20.001.235,81 \u2192 Rp20.001.236,81\nSisa utang Pesanan\nRp60.000.000,00 \u2192 Rp60.000.000,00\nPerubahan kas buku (neto)\n\u2212Rp1,00\n1110\nPembalik: bertambah Rp1.234,56\n1110\nPencatatan baru: berkurang Rp1.235,56\nRincian jurnal"
+    },
+    {
+      "name": "POST_RECEIPT",
+      "case": "WIB-update-1366",
+      "status": 201,
+      "ack": {
+        "document_id": "9f78aa19-59ba-484a-a1f7-2ec6096f417c",
+        "event_id": "84843926-9dd3-4b3c-9a04-9feb5473ef3e",
+        "revision": 2,
+        "number": "UMP-2026-000005",
+        "replayed": false
+      }
+    },
+    {
+      "name": "INTENT_FINANCIAL_POST",
+      "case": "WIB-delete-1366",
+      "impact": "Dampak sebelum Simpan\n\nDP menambah aset uang muka dan mengurangi kas/bank; utang tagihan belum berubah.\n\nSisa DP Pesanan\nRp20.001.236,81 \u2192 Rp20.000.001,25\nSisa utang Pesanan\nRp60.000.000,00 \u2192 Rp60.000.000,00\nPerubahan kas buku (neto)\nRp1.235,56\n1110\nPembalik: bertambah Rp1.235,56\nRincian jurnal"
+    },
+    {
+      "name": "POST_RECEIPT",
+      "case": "WIB-delete-1366",
+      "status": 201,
+      "ack": {
+        "document_id": "9f78aa19-59ba-484a-a1f7-2ec6096f417c",
+        "event_id": "3551b74a-51b0-4824-bd94-f7380cdda6f7",
+        "revision": 3,
+        "number": "UMP-2026-000005",
+        "replayed": false
+      }
+    },
+    {
+      "name": "READ_API",
+      "path": "/orders/e91d8adc-6686-4975-a288-ba152db4ae48",
+      "result": {
+        "status": 200,
+        "data": {
+          "source": {
+            "document_id": "e91d8adc-6686-4975-a288-ba152db4ae48",
+            "version_id": "06d0844a-aa76-4d96-8ee2-def0f681a731",
+            "revision": 1
+          },
+          "number": "PB-2026-000007",
+          "supplier": {
+            "value": "ab897c74-f20c-49d2-bb33-dd726747dd7f",
+            "label": "CV Integrasi Bank61"
+          },
+          "date": "2026-11-28",
+          "advance_remaining_minor": "2000000125",
+          "payable_remaining_minor": "6000000000",
+          "detail_path": "/pembelian/dokumen/e91d8adc-6686-4975-a288-ba152db4ae48"
+        }
+      }
+    },
+    {
+      "name": "LEDGER_SNAPSHOT",
+      "label": "after-WIB-delete",
+      "data": {
+        "journals": {
+          "e2e65401-79bb-4bed-b255-dbd1ecfe2aca": "cea1aea874a68cdeb0721b7a464b87f3",
+          "f56f6105-b6b6-4b4d-9b2e-af28a28e4f4f": "a904a5b9ac1164e59de8d8dbf913fc1f",
+          "528a4d4b-afc8-4c5c-a8db-a848d500e9de": "122cbdab8717eff3d18510757e933101",
+          "f5320ea1-f9e6-0242-db15-8af0dd4004a3": "aa7569c37dd223f21f61c5c01884a5a7",
+          "88988ac6-0f46-bc81-345f-3792bc028e65": "772bd76da5adde83c35043ebecf5d4e2",
+          "71313bc2-2383-482a-b521-2534836ffd9d": "e75da7b3e103dad74530a6725ad3368a",
+          "f98211f5-a344-48ee-a05c-4970af79f1cb": "49a9552abfc826d3b3d8a243127688c8",
+          "870485b4-31d6-4ac5-b20f-4e91d641f26d": "60d8824f965203d577ec08de7e3dabf4",
+          "0db630dc-582b-4e25-9ddb-ac38207376d5": "095b06a6ac717ee55bc0e1a8a5d29354",
+          "7b0b35bc-311f-4277-89ab-eb0297059d50": "dd588753c21be133bd0cbfe596d5ed61",
+          "9f99b603-8115-4837-846b-7d127bc9bb21": "e2ea3a784c853bc8e670ea40ec26ea4b",
+          "0e0c77a2-fd5a-4f5d-a9b1-2b4139ecb3a6": "5e25eafa527ac8aca60a35c8964e5a44",
+          "49f0e837-f313-49c6-82ac-c6ee3cd8ac87": "0f16542cf690b2d1b3e64bdbddc5bba6",
+          "69106d4a-019c-41a7-b6e1-0106c464587c": "d291919ab352a9948ef8137d73c9396c",
+          "ff332885-dca4-4fc9-a04e-92478d7b6c6e": "f29415e32c0f91328386dfda0196cefb",
+          "aeae829e-0ba4-43cb-b958-cdf5bc2de413": "3ea6bde39135af162e027fd3a9f48834",
+          "ccfc0535-ba47-45fe-b67b-c5e109a9aa1e": "2c8b8b743b03cd8bba61863f46758acd",
+          "1b1fd3f6-3516-4a93-9cf0-320cd969b456": "4bea6f5f8591ad01c0a6eb18d42af72e",
+          "2c651ab6-5cc4-42b3-9ec9-dabb94318301": "e86ac7c03df1e2d13d9d8a5478809c2a",
+          "ca1219d8-dc7f-48f8-b7eb-10efa2ddb2b6": "c53b74d92c9db57592bc5c1e46b8cf31",
+          "11573f26-6214-456f-8e4b-dfeea0ffb241": "5a6c2848c94090ae80143fafa2b8a60b",
+          "b91776a7-12b1-4590-8c55-f8b5741d29cb": "d7bed22688eb456557425d22459c9306",
+          "4a25afca-566f-48e0-9cc9-13167df8dd9a": "2f0fba1b3687704723ebe19b37671b6c",
+          "8dbb2fc5-2a4e-4df1-a612-f7aa35154993": "3e4fbecb926fc683d8402dd4887286c2",
+          "299a9e4d-3920-478d-bc1e-4532f81bff19": "1bf471ebc7e5d9c79d8c3aca985549ae",
+          "790671fb-a13f-460a-88b4-39ea8291a02a": "717336504fe16e23d203cd2c84632a0d",
+          "3f4baaf0-2114-4276-a627-9f8dbdd42fa4": "d7541df2f3ee7a39f02fd3265279a4d0",
+          "a9786920-7258-432e-a168-7c9e4227e625": "7139beca446f35f33b6dfc65de560c02",
+          "a1559083-7181-4e5f-a7e7-09411c129499": "6455b680bbf1e46ec4563eabb4fe20d6",
+          "f3964db0-f2a6-465e-9beb-33c7e11a22d6": "2684068f3ca64809fd3e27dce8327509",
+          "fc8a4041-e60f-43f5-a0e8-9bb7eecde861": "f8c73fe6d7263d1cd21dfef6edbdde08",
+          "e541c6a8-5401-b6b4-e88a-70835498bc3a": "d5b146da6f565b79b9eb153cb9389d79",
+          "176c3fd0-6653-1bf7-e85f-177a2a10f759": "66cae5ce8c94b9625d4824aa1e36f5b2",
+          "d4f08d1f-9fd3-4450-a0a6-e6f440eda248": "a7799bbb6d364db54c9f0329353ed373",
+          "a0144241-6cd8-40ce-a103-ea5660e25bed": "957cfdcfa8fd13be07d2ab96a48cfa3e",
+          "400b3009-c8a2-4f34-b2ba-889746f1f63f": "6d971accc2f68670b7ea2d9b4bbbc508",
+          "76871f00-d1ff-eca9-bcbc-147f71c5833d": "d0e0341c23299b925738efe8bacd1fac",
+          "b01974dc-6e6e-8e55-cba3-a3bb6a6c183e": "36f9e3b5423774fcf63735fb807dbae5",
+          "0b2f2603-299b-4be1-9f25-bf0414e56791": "4af8fd84dae0b0c576c8f82d1713343d",
+          "4bf87ebd-eb55-6133-3a98-782ffd555440": "2117ada50bd85e0c22d3c4449295b035",
+          "341ce47b-5826-1537-0aba-5413a508664b": "f2875cce2602c969db0c4148031cc27a",
+          "fbfaa7e3-bad7-4cbc-a421-f44863fd0e15": "282c29122b12dbe0cda1ceabdf4c22ab",
+          "b63c8ad2-63f1-4e13-89e4-0bfd87f189cf": "216b2e0147a7036c60371547858083e1",
+          "beeff161-f057-4086-ae33-e154c452bb55": "60df5a54e818251fec72d457574c7c43",
+          "84037c93-705e-09a8-6f30-9cd18b2bba88": "da0b7a48f1e554a5e95b69d46536d37b",
+          "f7df0ed7-fedf-61e2-4a8c-b0ce27f8f2f8": "2b4c335eef6290a5b5b10e74a51ed848",
+          "4fd1a8d8-a836-f7eb-cdf6-9e0712031cb7": "28f61f101271baadac38a459ee88237f",
+          "cdc2a973-969a-a6db-6012-de8b3ad672da": "425750b1e523ad31372103b45427b9ab",
+          "514fddb4-01b3-a56b-c3b3-54d8021bf8b1": "b3a4b992093a2cab3894d342db734f7e",
+          "1e73efef-7465-c388-6f78-1905d4164bb7": "b516a65266dd312f5baf66dc9f0a51f1",
+          "c94eca15-e0f0-7da0-72f7-ef667363f5e6": "113984917052902994d570977894b289",
+          "93a9b281-6f88-270f-5167-4209172b68fd": "2e6d0fc8fbb3ea66b54d58838f6c576c",
+          "dfc6626e-882f-bcb1-e0b3-0bb46b75d455": "00d50effccdf6d9f4d6cb2d453b744d4",
+          "b5954868-266a-722d-003f-874daf71e192": "bbaae83880272a4bd20392b210c18c15",
+          "a1f9dab9-e05b-5ed4-41fb-9930458c0ace": "0c6ae49942a4571fd78fd4d57a0245c4",
+          "1d15133d-711a-e710-c4e5-7c75e77a1128": "73e70abe5ebf04af514d90f6dcc1a30e",
+          "d1d0d3aa-744d-f2a6-6b3b-5e07fe54b8fa": "6cadb289ffae55b752357f4d2dc082cb",
+          "632c3247-7af6-042f-b8e6-bd740c785e19": "18388cf567e610ccaac427f8093d4ff9",
+          "ddbf92a7-2705-1e84-7c61-7c358394ebf2": "d2eefdcfe2adae249f3e75d6a590ad22",
+          "3d9e4dd3-f79e-b20f-735c-f4a175a4a8dc": "5cc4019d6c11bdbabcae415b900bf847",
+          "bdaf5f26-ed3c-8b1e-a93a-20f068ee1621": "29d1753aee8dd852f73845e552c09211",
+          "dacebf8e-0c81-a52a-ee8e-05c2b5289751": "00c3566191c1d76ad83ae6a5ef31de39",
+          "5e910d0a-2814-55c8-5382-b57406d2b802": "fbb12dbbdc55b2f110eb215a63ad74d2",
+          "d6661996-c11b-9bbf-906f-9844e5d5a83b": "dda00e43ee263d4c234974f9438f2c39",
+          "a79799b5-d269-996a-e744-b84661ff2b7f": "81c870d5a9cfe6fbc04b76e5250f3619",
+          "8e7dbb5e-b5a4-3950-eced-512ed97aca92": "f661e18fd63111e0eea95ad106689fd9",
+          "030acc5d-ff64-dd08-fd39-38b2425cbcbf": "9ede01e7ef3d2da79895386a6dc30d9a",
+          "ad1754a3-64d2-ca70-b310-31bcc7363c5d": "68a1612ad399a3c38c16c5437f3fe064",
+          "29dc69a5-be4e-5070-d3df-fc9b550746b7": "01401728c9731e586f04bcd5f12337cd",
+          "533128fb-6e14-5b89-823c-91fb55689d1d": "f5cea16ac14d48a106e9df47e7ce696e",
+          "35642cb9-cdbd-9522-f4c3-abe9d6ecf223": "bdc4e5e3a1ab5b1674ab20db2cc2a827",
+          "5a7914ee-c9a2-b73b-40eb-2ceb12a4665e": "d69f8154349615e0497b7ebad390e44e",
+          "bf0dba15-1460-fc01-6ee0-727e4603338f": "6d18da33f78b5872586656e98bdc224a",
+          "71e6827c-6fd1-bb20-4e0c-370413cddd50": "20edd95a6d8a7b43cbf015511cce1a1f",
+          "7c867324-cfde-d508-721e-edda13dd1a5e": "243d533a978443c01b0c397b246710ca",
+          "e51412fb-f0f9-7591-df09-cc7600db8cc1": "93a9f9930a7a88649eff67d50e6f9be9",
+          "6ba8e146-40ca-0ad5-3146-9b8e9dc7e11e": "4fc09f86c61d8510f4dabe28d4fa1a39",
+          "6ff1d9b0-cc04-f52c-eaaa-fd241bd37df3": "555af3be4d2535ae156cdbb405fb4f85",
+          "8d476677-b718-8c8f-d316-fb62151930b9": "4ae06a60119539a2e0b10f3915ff10ed",
+          "0224098d-6303-f3fd-f9db-7c5b8612d321": "75f2fc91e4fdf69ae80e9014f52ea60c",
+          "4b3d29b2-158e-3090-b1d9-63ea9f558e94": "f1020ffc2b88cae3e867e1d464a76508",
+          "8b7ef1b4-911a-0865-10da-af0fb9051239": "ab2552190c975839eaf9677f9f32dfad",
+          "50fd045f-d179-44a0-6875-70800bf751df": "4b7c4c2201659f4034fa5e8ea9355865",
+          "7be508d6-506d-8dcc-6d36-1b8777a01ed8": "ee8fffdc4b9602f85b15fc1c21c85ddd",
+          "b6a5ce92-4e64-fdb4-1320-3e1f6fa4c091": "d483dee0329ff4f64cc841e9e4e9ea32",
+          "28f80d56-8ba9-9c3c-802d-7db575306088": "62931d68a5f506cdec3111c7c7ec1c2d",
+          "3df630d7-11b1-f38f-3524-8799b04dcfdf": "cee4095ee283ab170aa997ff0b40d96c",
+          "aa2b70e5-02db-892b-0538-19e28fccc5be": "26a14eaabe9229fb21cbfeddd476d66c",
+          "d663df46-ef34-b62e-2e1c-e1dedbd47104": "57b88adcb57cf6c997901299679ea874",
+          "a19033cc-dcbc-ab5d-2bc8-30367460044a": "53157af9d8023d29cf2466d7d1f2b058"
+        },
+        "unbalanced": 0,
+        "balances": {
+          "P86_AP": "-6000000000",
+          "P86_GRNI": "0",
+          "P86_INV": "6000000000",
+          "P86_DP": "2000000125",
+          "1110": "-6000000125"
+        }
+      }
+    },
+    {
+      "name": "LAYOUT_CAPTURE",
+      "capture": "deleted-same-date",
+      "size": {
+        "viewport": 1366,
+        "page": 1366
+      }
+    }
+  ],
+  "http": [
+    {
+      "width": 1366,
+      "who": "a",
+      "method": "GET",
+      "path": "/login",
+      "url_sha256": "f8d750563639e939e480f98d9e53912610b7df8ea4e01c0cc73afecd53ddd5d3",
+      "transport_id": "e33ef24f0072c5dfaab79bbf411c7b63",
+      "status": 200,
+      "browser_cookie_present": false,
+      "set_cookie_count": 1,
+      "delivered": true
+    },
+    {
+      "width": 1366,
+      "who": "a",
+      "method": "POST",
+      "path": "/login",
+      "url_sha256": "f8d750563639e939e480f98d9e53912610b7df8ea4e01c0cc73afecd53ddd5d3",
+      "transport_id": "4439524c86e89e40168f97d4f2ffbe13",
+      "status": 303,
+      "browser_cookie_present": true,
+      "set_cookie_count": 3,
+      "delivered": true
+    },
+    {
+      "width": 1366,
+      "who": "a",
+      "method": "GET",
+      "path": "/draf",
+      "url_sha256": "3c5437d9fdac15a4d84ce79b31e5730079c364be75b1874fc90770370e62574a",
+      "transport_id": "8c3293d3faa6a18d98dc755614900a42",
+      "status": 303,
+      "browser_cookie_present": true,
+      "set_cookie_count": 0,
+      "delivered": true
+    },
+    {
+      "width": 1366,
+      "who": "a",
+      "method": "GET",
+      "path": "/jurnal-manual",
+      "url_sha256": "830487792ab4ab9cf691c0d249eaff0028f855dac72309a1b8a003c016b70825",
+      "transport_id": "da1bf4c8cfcb4e80923e93387c2fc8e4",
+      "status": 200,
+      "browser_cookie_present": true,
+      "set_cookie_count": 0,
+      "delivered": true
+    },
+    {
+      "width": 1366,
+      "who": "a",
+      "method": "GET",
+      "path": "/static/lajur/assets/SearchSelect-pC1gkfzt.css",
+      "url_sha256": "d3da0941943be8a9c9992348b9f36c6a3440d8e524fb83334031f40dd2da722f",
+      "transport_id": "8efbad5cf77f8ad10f1a642f46cbf25a",
+      "status": 200,
+      "browser_cookie_present": true,
+      "set_cookie_count": 0,
+      "delivered": true
+    },
+    {
+      "width": 1366,
+      "who": "a",
+      "method": "GET",
+      "path": "/static/lajur/assets/picker-fFHOE6X1.js",
+      "url_sha256": "d8955723d1ab418ebc57f1b33fb8ea7462b9f486b018adc16aff9a3fc9c645ac",
+      "transport_id": "faf32522ade0dbb5b9a78e13cc869c63",
+      "status": 200,
+      "browser_cookie_present": true,
+      "set_cookie_count": 0,
+      "delivered": true
+    },
+    {
+      "width": 1366,
+      "who": "a",
+      "method": "GET",
+      "path": "/static/lajur/assets/SearchSelect-QraERkzA.js",
+      "url_sha256": "557dd9a758f34de0be54c8dad278348c071586549ece1758b370203041320794",
+      "transport_id": "8f13cc0547085c2eece297fb32ea6ba7",
+      "status": 200,
+      "browser_cookie_present": true,
+      "set_cookie_count": 0,
+      "delivered": true
+    },
+    {
+      "width": 1366,
+      "who": "a",
+      "method": "GET",
+      "path": "/perusahaan",
+      "url_sha256": "20da8d4ebc916ed1e82d0bbc72d0d93c401006ceb0a8e3a082c8e5e066ef304c",
+      "transport_id": "b89c01b4526e6156df785b70be90da17",
+      "status": 200,
+      "browser_cookie_present": true,
+      "set_cookie_count": 0,
+      "delivered": true
+    },
+    {
+      "width": 1366,
+      "who": "a",
+      "method": "POST",
+      "path": "/perusahaan",
+      "url_sha256": "20da8d4ebc916ed1e82d0bbc72d0d93c401006ceb0a8e3a082c8e5e066ef304c",
+      "transport_id": "67bb23b909180ccc4d4c4f5372c225c8",
+      "status": 303,
+      "browser_cookie_present": true,
+      "set_cookie_count": 0,
+      "delivered": true
+    },
+    {
+      "width": 1366,
+      "who": "a",
+      "method": "GET",
+      "path": "/draf",
+      "url_sha256": "3c5437d9fdac15a4d84ce79b31e5730079c364be75b1874fc90770370e62574a",
+      "transport_id": "11c7b9c67d9421bf1d8432172d89732f",
+      "status": 303,
+      "browser_cookie_present": true,
+      "set_cookie_count": 0,
+      "delivered": true
+    },
+    {
+      "width": 1366,
+      "who": "a",
+      "method": "GET",
+      "path": "/jurnal-manual",
+      "url_sha256": "830487792ab4ab9cf691c0d249eaff0028f855dac72309a1b8a003c016b70825",
+      "transport_id": "e0ed8751ae76912a3c2c5d876c1421ee",
+      "status": 200,
+      "browser_cookie_present": true,
+      "set_cookie_count": 0,
+      "delivered": true
+    },
+    {
+      "width": 1366,
+      "who": "a",
+      "method": "GET",
+      "path": "/static/lajur/assets/SearchSelect-pC1gkfzt.css",
+      "url_sha256": "d3da0941943be8a9c9992348b9f36c6a3440d8e524fb83334031f40dd2da722f",
+      "transport_id": "ff8d39cf2282b7d62e427ec3dbb49458",
+      "status": 200,
+      "browser_cookie_present": true,
+      "set_cookie_count": 0,
+      "delivered": true
+    },
+    {
+      "width": 1366,
+      "who": "a",
+      "method": "GET",
+      "path": "/static/lajur/assets/picker-fFHOE6X1.js",
+      "url_sha256": "d8955723d1ab418ebc57f1b33fb8ea7462b9f486b018adc16aff9a3fc9c645ac",
+      "transport_id": "5678eea5204f81b50469ee38de7fa6d5",
+      "status": 200,
+      "browser_cookie_present": true,
+      "set_cookie_count": 0,
+      "delivered": true
+    },
+    {
+      "width": 1366,
+      "who": "a",
+      "method": "GET",
+      "path": "/static/lajur/assets/SearchSelect-QraERkzA.js",
+      "url_sha256": "557dd9a758f34de0be54c8dad278348c071586549ece1758b370203041320794",
+      "transport_id": "80d167c9f6e795c9addbacbd7c1b07c8",
+      "status": 200,
+      "browser_cookie_present": true,
+      "set_cookie_count": 0,
+      "delivered": true
+    },
+    {
+      "width": 1366,
+      "who": "a",
+      "method": "GET",
+      "path": "/pembelian/penyelesaian/dp/pesanan/e91d8adc-6686-4975-a288-ba152db4ae48",
+      "url_sha256": "b0a26582fca416bdfc773802500509786140fe4d947428408cfc0f4698d2ed8a",
+      "transport_id": "30a2a1bffabdadd868f1cded423926c8",
+      "status": 200,
+      "browser_cookie_present": true,
+      "set_cookie_count": 0,
+      "delivered": true
+    },
+    {
+      "width": 1366,
+      "who": "a",
+      "method": "GET",
+      "path": "/static/lajur/assets/SearchSelect-pC1gkfzt.css",
+      "url_sha256": "d3da0941943be8a9c9992348b9f36c6a3440d8e524fb83334031f40dd2da722f",
+      "transport_id": "d670f3975d79aadaa3641f586198a49d",
+      "status": 200,
+      "browser_cookie_present": true,
+      "set_cookie_count": 0,
+      "delivered": true
+    },
+    {
+      "width": 1366,
+      "who": "a",
+      "method": "GET",
+      "path": "/static/lajur/assets/purchasing-BA03aiap.css",
+      "url_sha256": "08b7e952fd2e5820856b7914bad5c2c934c16bcba82276debbce06591834eac0",
+      "transport_id": "3a93b4777ebac52c093cb7fb3b7f046a",
+      "status": 200,
+      "browser_cookie_present": true,
+      "set_cookie_count": 0,
+      "delivered": true
+    },
+    {
+      "width": 1366,
+      "who": "a",
+      "method": "GET",
+      "path": "/static/lajur/assets/receiving-LjPYvzz8.css",
+      "url_sha256": "a3e3d7903f4ec76b411bdc5031dc74be46b77d154653ac9fde7955ca68ad6728",
+      "transport_id": "989b37a0eb9cb2f0a6a0c4c58ff105f4",
+      "status": 200,
+      "browser_cookie_present": true,
+      "set_cookie_count": 0,
+      "delivered": true
+    },
+    {
+      "width": 1366,
+      "who": "a",
+      "method": "GET",
+      "path": "/static/lajur/assets/purchasing-Daliy_0F.js",
+      "url_sha256": "0c33a5b7075a10614855eeb26fa5df93954e38a01423fb981919bbb42dd39970",
+      "transport_id": "f8e7252964c69e3b2b22be022d557b88",
+      "status": 200,
+      "browser_cookie_present": true,
+      "set_cookie_count": 0,
+      "delivered": true
+    },
+    {
+      "width": 1366,
+      "who": "a",
+      "method": "GET",
+      "path": "/static/lajur/assets/SearchSelect-QraERkzA.js",
+      "url_sha256": "557dd9a758f34de0be54c8dad278348c071586549ece1758b370203041320794",
+      "transport_id": "43c11cc5a07d18bb410f6dd0b2d14c06",
+      "status": 200,
+      "browser_cookie_present": true,
+      "set_cookie_count": 0,
+      "delivered": true
+    },
+    {
+      "width": 1366,
+      "who": "a",
+      "method": "GET",
+      "path": "/static/lajur/assets/receiving-_P6LJePK.js",
+      "url_sha256": "e5d1eed4003b299dc59d3f2b89fb3fca12d9f3988cec4c8d3509fffe73c216db",
+      "transport_id": "ba90a18ee0d9093c4a5ac7f2a230c86b",
+      "status": 200,
+      "browser_cookie_present": true,
+      "set_cookie_count": 0,
+      "delivered": true
+    },
+    {
+      "width": 1366,
+      "who": "a",
+      "method": "GET",
+      "path": "/api/v1/purchasing/settlements/bootstrap",
+      "url_sha256": "77200560c955462a34b1a9eea8a1986c21a8e05a200f39c9587fd1846454352a",
+      "transport_id": "c2a95cbdc7750c25e52e155ca4ba6108",
+      "status": 200,
+      "browser_cookie_present": true,
+      "set_cookie_count": 0,
+      "delivered": true
+    },
+    {
+      "width": 1366,
+      "who": "a",
+      "method": "GET",
+      "path": "/api/v1/purchasing/advances/bootstrap",
+      "url_sha256": "0f099e0dbf2b229aecddb3ef0fbccfa655ecf8662aa645e8ad185e123821ff5e",
+      "transport_id": "61a5f3b03838dfb3dc12234bf2ce5bed",
+      "status": 200,
+      "browser_cookie_present": true,
+      "set_cookie_count": 0,
+      "delivered": true
+    },
+    {
+      "width": 1366,
+      "who": "a",
+      "method": "GET",
+      "path": "/api/v1/purchasing/advances/orders/e91d8adc-6686-4975-a288-ba152db4ae48",
+      "url_sha256": "81f4c6d18f9b63d49aefa2bc3880008bd26417d63f81687c0bf5b8068c540ef9",
+      "transport_id": "df13995b14d67d78d3778b4194e4e852",
+      "status": 200,
+      "browser_cookie_present": true,
+      "set_cookie_count": 0,
+      "delivered": true
+    },
+    {
+      "width": 1366,
+      "who": "a",
+      "method": "GET",
+      "path": "/api/v1/purchasing/advances/orders/e91d8adc-6686-4975-a288-ba152db4ae48/documents",
+      "url_sha256": "488b0474a349476c4ded1338b8846063d988ce4660ff4f8bdc2b2d86fcc7006b",
+      "transport_id": "5c21396d30b9f8c8948b26847fefb35e",
+      "status": 200,
+      "browser_cookie_present": true,
+      "set_cookie_count": 1,
+      "delivered": true
+    },
+    {
+      "width": 1366,
+      "who": "a",
+      "method": "GET",
+      "path": "/api/v1/purchasing/advances/orders/e91d8adc-6686-4975-a288-ba152db4ae48",
+      "url_sha256": "81f4c6d18f9b63d49aefa2bc3880008bd26417d63f81687c0bf5b8068c540ef9",
+      "transport_id": "53a01506657dcfa6f478122251a730f4",
+      "status": 200,
+      "browser_cookie_present": true,
+      "set_cookie_count": 0,
+      "delivered": true
+    },
+    {
+      "width": 1366,
+      "who": "a",
+      "method": "GET",
+      "path": "/api/v1/purchasing/advances/orders/e91d8adc-6686-4975-a288-ba152db4ae48",
+      "url_sha256": "81f4c6d18f9b63d49aefa2bc3880008bd26417d63f81687c0bf5b8068c540ef9",
+      "transport_id": "044fbf504536448cb7c45f1885c5a256",
+      "status": 200,
+      "browser_cookie_present": true,
+      "set_cookie_count": 0,
+      "delivered": true
+    },
+    {
+      "width": 1366,
+      "who": "a",
+      "method": "GET",
+      "path": "/api/v1/purchasing/advances/choices",
+      "url_sha256": "9c09294332327cd4885edc480045a460c451ce5a913260961b903e82ff6549d2",
+      "transport_id": "e640d19e304ec1ae303e6fffad693462",
+      "status": 200,
+      "browser_cookie_present": true,
+      "set_cookie_count": 1,
+      "delivered": false
+    },
+    {
+      "width": 1366,
+      "who": "a",
+      "method": "GET",
+      "path": "/api/v1/purchasing/advances/choices",
+      "url_sha256": "c8325164eb450ac81831e44e06749578a04e1cc39083cfc0a125def114e61675",
+      "transport_id": "6c4e83b44c30345878a7102c5787f348",
+      "status": 200,
+      "browser_cookie_present": true,
+      "set_cookie_count": 1,
+      "delivered": true
+    },
+    {
+      "width": 1366,
+      "who": "a",
+      "method": "GET",
+      "path": "/api/v1/purchasing/advances/choices",
+      "url_sha256": "f8d1e49c6fa268049166c7d7675c0012a4e066998e26d21844a2bf9af7d559eb",
+      "transport_id": "d9109bf29e8ebf7053e041323338c456",
+      "status": 200,
+      "browser_cookie_present": true,
+      "set_cookie_count": 1,
+      "delivered": true
+    },
+    {
+      "width": 1366,
+      "who": "a",
+      "method": "GET",
+      "path": "/api/v1/purchasing/advances/choices",
+      "url_sha256": "9386df20065a066f7be1e1c6134382038738903bb4b0fcc7cd6e2f7e53b6d5c3",
+      "transport_id": "f05d21e3dac895875a27971ad7a1339e",
+      "status": 200,
+      "browser_cookie_present": true,
+      "set_cookie_count": 1,
+      "delivered": true
+    },
+    {
+      "width": 1366,
+      "who": "a",
+      "method": "POST",
+      "path": "/api/v1/purchasing/advances/preview",
+      "url_sha256": "d4ae33239cb88edff9da25f32179156a658771dd888b87d1c9ade8e4d9a9f66b",
+      "transport_id": "9c7511ca1d562af88737ef87f9316512",
+      "status": 200,
+      "browser_cookie_present": true,
+      "set_cookie_count": 0,
+      "delivered": true
+    },
+    {
+      "width": 1366,
+      "who": "a",
+      "method": "GET",
+      "path": "/api/v1/purchasing/advances/orders/e91d8adc-6686-4975-a288-ba152db4ae48/documents",
+      "url_sha256": "488b0474a349476c4ded1338b8846063d988ce4660ff4f8bdc2b2d86fcc7006b",
+      "transport_id": "a8308837bfcbc5a9561df50a04765864",
+      "status": 200,
+      "browser_cookie_present": true,
+      "set_cookie_count": 1,
+      "delivered": true
+    },
+    {
+      "width": 1366,
+      "who": "a",
+      "method": "GET",
+      "path": "/api/v1/purchasing/advances/orders/e91d8adc-6686-4975-a288-ba152db4ae48",
+      "url_sha256": "81f4c6d18f9b63d49aefa2bc3880008bd26417d63f81687c0bf5b8068c540ef9",
+      "transport_id": "b789bda92931f56f474b3918c40f9dab",
+      "status": 200,
+      "browser_cookie_present": true,
+      "set_cookie_count": 0,
+      "delivered": true
+    },
+    {
+      "width": 1366,
+      "who": "a",
+      "method": "GET",
+      "path": "/api/v1/purchasing/advances/orders/e91d8adc-6686-4975-a288-ba152db4ae48",
+      "url_sha256": "81f4c6d18f9b63d49aefa2bc3880008bd26417d63f81687c0bf5b8068c540ef9",
+      "transport_id": "aaa8f96328d854b00b4865cf745c6869",
+      "status": 200,
+      "browser_cookie_present": true,
+      "set_cookie_count": 0,
+      "delivered": true
+    },
+    {
+      "width": 1366,
+      "who": "a",
+      "method": "GET",
+      "path": "/api/v1/purchasing/advances/orders/e91d8adc-6686-4975-a288-ba152db4ae48",
+      "url_sha256": "81f4c6d18f9b63d49aefa2bc3880008bd26417d63f81687c0bf5b8068c540ef9",
+      "transport_id": "a2f4a0e80b80e784828250f646dfc42a",
+      "status": 200,
+      "browser_cookie_present": true,
+      "set_cookie_count": 0,
+      "delivered": true
+    },
+    {
+      "width": 1366,
+      "who": "a",
+      "method": "GET",
+      "path": "/api/v1/purchasing/advances/choices",
+      "url_sha256": "9c09294332327cd4885edc480045a460c451ce5a913260961b903e82ff6549d2",
+      "transport_id": "5d187683749fdc7a0f5224ec751167f7",
+      "status": 200,
+      "browser_cookie_present": true,
+      "set_cookie_count": 1,
+      "delivered": false
+    },
+    {
+      "width": 1366,
+      "who": "a",
+      "method": "GET",
+      "path": "/api/v1/purchasing/advances/choices",
+      "url_sha256": "c8325164eb450ac81831e44e06749578a04e1cc39083cfc0a125def114e61675",
+      "transport_id": "5fc7ea900941344f91a09855135c1612",
+      "status": 200,
+      "browser_cookie_present": true,
+      "set_cookie_count": 1,
+      "delivered": true
+    },
+    {
+      "width": 1366,
+      "who": "a",
+      "method": "GET",
+      "path": "/api/v1/purchasing/advances/choices",
+      "url_sha256": "f8d1e49c6fa268049166c7d7675c0012a4e066998e26d21844a2bf9af7d559eb",
+      "transport_id": "90a02e79ee447d0784a7b09f51ddcd2d",
+      "status": 200,
+      "browser_cookie_present": true,
+      "set_cookie_count": 1,
+      "delivered": false
+    },
+    {
+      "width": 1366,
+      "who": "a",
+      "method": "GET",
+      "path": "/api/v1/purchasing/advances/choices",
+      "url_sha256": "9386df20065a066f7be1e1c6134382038738903bb4b0fcc7cd6e2f7e53b6d5c3",
+      "transport_id": "bbd615d2db8d83fc100e69d2705a8b53",
+      "status": 200,
+      "browser_cookie_present": true,
+      "set_cookie_count": 1,
+      "delivered": true
+    },
+    {
+      "width": 1366,
+      "who": "a",
+      "method": "POST",
+      "path": "/api/v1/purchasing/advances/preview",
+      "url_sha256": "d4ae33239cb88edff9da25f32179156a658771dd888b87d1c9ade8e4d9a9f66b",
+      "transport_id": "fc91661cca63b44a9823fc2b39277024",
+      "status": 422,
+      "browser_cookie_present": true,
+      "set_cookie_count": 0,
+      "delivered": true
+    },
+    {
+      "width": 1366,
+      "who": "a",
+      "method": "POST",
+      "path": "/api/v1/purchasing/advances/preview",
+      "url_sha256": "d4ae33239cb88edff9da25f32179156a658771dd888b87d1c9ade8e4d9a9f66b",
+      "transport_id": "825c028f68b313e943a407cb7115e5ad",
+      "status": 200,
+      "browser_cookie_present": true,
+      "set_cookie_count": 0,
+      "delivered": true
+    },
+    {
+      "width": 1366,
+      "who": "a",
+      "method": "POST",
+      "path": "/api/v1/purchasing/advances/commands",
+      "url_sha256": "49197c8fa656dc14b8df953e91fc4ed256302f6ef597e7e0c2862a8a49145bbe",
+      "transport_id": "f5d7ea1e360f1e0405c51d705fa26aa8",
+      "status": 201,
+      "browser_cookie_present": true,
+      "set_cookie_count": 0,
+      "delivered": true
+    },
+    {
+      "width": 1366,
+      "who": "a",
+      "method": "GET",
+      "path": "/api/v1/purchasing/advances/documents/9f78aa19-59ba-484a-a1f7-2ec6096f417c",
+      "url_sha256": "a128f5af1471923b215d4554b3a715ce74d409847a59b761690957bfeec673b8",
+      "transport_id": "ba15be782548caa318445cbfd7cf7e9e",
+      "status": 200,
+      "browser_cookie_present": true,
+      "set_cookie_count": 0,
+      "delivered": true
+    },
+    {
+      "width": 1366,
+      "who": "a",
+      "method": "GET",
+      "path": "/api/v1/purchasing/advances/documents/9f78aa19-59ba-484a-a1f7-2ec6096f417c/history",
+      "url_sha256": "39b827903919a8b7657756474534fd63ef769bd1f57f70248b4511000f143fdd",
+      "transport_id": "6ba9d6b7620307899b417321fce89d2f",
+      "status": 200,
+      "browser_cookie_present": true,
+      "set_cookie_count": 1,
+      "delivered": true
+    },
+    {
+      "width": 1366,
+      "who": "a",
+      "method": "GET",
+      "path": "/api/v1/purchasing/advances/bootstrap",
+      "url_sha256": "0f099e0dbf2b229aecddb3ef0fbccfa655ecf8662aa645e8ad185e123821ff5e",
+      "transport_id": "7d2351464d021b24cda71bfbe0b40643",
+      "status": 200,
+      "browser_cookie_present": true,
+      "set_cookie_count": 0,
+      "delivered": true
+    },
+    {
+      "width": 1366,
+      "who": "a",
+      "method": "POST",
+      "path": "/api/v1/purchasing/advances/commands",
+      "url_sha256": "49197c8fa656dc14b8df953e91fc4ed256302f6ef597e7e0c2862a8a49145bbe",
+      "transport_id": "942b970f7971e678ec3007ba4b11ce4b",
+      "status": 200,
+      "browser_cookie_present": true,
+      "set_cookie_count": 0,
+      "delivered": true
+    },
+    {
+      "width": 1366,
+      "who": "a",
+      "method": "GET",
+      "path": "/api/v1/purchasing/advances/documents/9f78aa19-59ba-484a-a1f7-2ec6096f417c",
+      "url_sha256": "a128f5af1471923b215d4554b3a715ce74d409847a59b761690957bfeec673b8",
+      "transport_id": "37ccaa87ff89bceda4fa57e7d74f362a",
+      "status": 200,
+      "browser_cookie_present": true,
+      "set_cookie_count": 0,
+      "delivered": true
+    },
+    {
+      "width": 1366,
+      "who": "a",
+      "method": "GET",
+      "path": "/api/v1/purchasing/advances/orders/e91d8adc-6686-4975-a288-ba152db4ae48",
+      "url_sha256": "81f4c6d18f9b63d49aefa2bc3880008bd26417d63f81687c0bf5b8068c540ef9",
+      "transport_id": "09d7ae43ded0481dd96b2371c076ac08",
+      "status": 200,
+      "browser_cookie_present": true,
+      "set_cookie_count": 0,
+      "delivered": true
+    },
+    {
+      "width": 1366,
+      "who": "a",
+      "method": "POST",
+      "path": "/api/v1/purchasing/advances/preview",
+      "url_sha256": "d4ae33239cb88edff9da25f32179156a658771dd888b87d1c9ade8e4d9a9f66b",
+      "transport_id": "83b86b0e77a00d08849ffc7e32d808c6",
+      "status": 200,
+      "browser_cookie_present": true,
+      "set_cookie_count": 0,
+      "delivered": true
+    },
+    {
+      "width": 1366,
+      "who": "a",
+      "method": "POST",
+      "path": "/api/v1/purchasing/advances/commands",
+      "url_sha256": "49197c8fa656dc14b8df953e91fc4ed256302f6ef597e7e0c2862a8a49145bbe",
+      "transport_id": "de6f757e2d7cfdb403ec97f0cee967cd",
+      "status": 201,
+      "browser_cookie_present": true,
+      "set_cookie_count": 0,
+      "delivered": true
+    },
+    {
+      "width": 1366,
+      "who": "a",
+      "method": "GET",
+      "path": "/api/v1/purchasing/advances/documents/9f78aa19-59ba-484a-a1f7-2ec6096f417c",
+      "url_sha256": "a128f5af1471923b215d4554b3a715ce74d409847a59b761690957bfeec673b8",
+      "transport_id": "7a2dee9a0b49aa262ae0e41f8241c0f7",
+      "status": 200,
+      "browser_cookie_present": true,
+      "set_cookie_count": 0,
+      "delivered": true
+    },
+    {
+      "width": 1366,
+      "who": "a",
+      "method": "GET",
+      "path": "/api/v1/purchasing/advances/documents/9f78aa19-59ba-484a-a1f7-2ec6096f417c/history",
+      "url_sha256": "39b827903919a8b7657756474534fd63ef769bd1f57f70248b4511000f143fdd",
+      "transport_id": "56923078491729a3171c3e09f2550690",
+      "status": 200,
+      "browser_cookie_present": true,
+      "set_cookie_count": 1,
+      "delivered": true
+    },
+    {
+      "width": 1366,
+      "who": "a",
+      "method": "GET",
+      "path": "/api/v1/purchasing/advances/documents/9f78aa19-59ba-484a-a1f7-2ec6096f417c",
+      "url_sha256": "a128f5af1471923b215d4554b3a715ce74d409847a59b761690957bfeec673b8",
+      "transport_id": "4c4a1d1395607edbc1b881e7e5959dd1",
+      "status": 200,
+      "browser_cookie_present": true,
+      "set_cookie_count": 0,
+      "delivered": true
+    },
+    {
+      "width": 1366,
+      "who": "a",
+      "method": "GET",
+      "path": "/api/v1/purchasing/advances/orders/e91d8adc-6686-4975-a288-ba152db4ae48",
+      "url_sha256": "81f4c6d18f9b63d49aefa2bc3880008bd26417d63f81687c0bf5b8068c540ef9",
+      "transport_id": "bec555f033724869386970d16216171d",
+      "status": 200,
+      "browser_cookie_present": true,
+      "set_cookie_count": 0,
+      "delivered": true
+    },
+    {
+      "width": 1366,
+      "who": "a",
+      "method": "POST",
+      "path": "/api/v1/purchasing/advances/preview",
+      "url_sha256": "d4ae33239cb88edff9da25f32179156a658771dd888b87d1c9ade8e4d9a9f66b",
+      "transport_id": "6f7e50200e7aaa1188dc66660755ad37",
+      "status": 200,
+      "browser_cookie_present": true,
+      "set_cookie_count": 0,
+      "delivered": true
+    },
+    {
+      "width": 1366,
+      "who": "a",
+      "method": "POST",
+      "path": "/api/v1/purchasing/advances/commands",
+      "url_sha256": "49197c8fa656dc14b8df953e91fc4ed256302f6ef597e7e0c2862a8a49145bbe",
+      "transport_id": "f7de40ede5b6c15c7b12ca66d18c5928",
+      "status": 201,
+      "browser_cookie_present": true,
+      "set_cookie_count": 0,
+      "delivered": true
+    },
+    {
+      "width": 1366,
+      "who": "a",
+      "method": "GET",
+      "path": "/api/v1/purchasing/advances/documents/9f78aa19-59ba-484a-a1f7-2ec6096f417c",
+      "url_sha256": "a128f5af1471923b215d4554b3a715ce74d409847a59b761690957bfeec673b8",
+      "transport_id": "f3a07c179428c0681657e45503ca0f0a",
+      "status": 200,
+      "browser_cookie_present": true,
+      "set_cookie_count": 0,
+      "delivered": true
+    },
+    {
+      "width": 1366,
+      "who": "a",
+      "method": "GET",
+      "path": "/api/v1/purchasing/advances/documents/9f78aa19-59ba-484a-a1f7-2ec6096f417c/history",
+      "url_sha256": "39b827903919a8b7657756474534fd63ef769bd1f57f70248b4511000f143fdd",
+      "transport_id": "b6106141cedf883ea952a51191f6f616",
+      "status": 200,
+      "browser_cookie_present": true,
+      "set_cookie_count": 1,
+      "delivered": true
+    },
+    {
+      "width": 1366,
+      "who": "a",
+      "method": "GET",
+      "path": "/api/v1/purchasing/advances/orders/e91d8adc-6686-4975-a288-ba152db4ae48",
+      "url_sha256": "81f4c6d18f9b63d49aefa2bc3880008bd26417d63f81687c0bf5b8068c540ef9",
+      "transport_id": "33fa6250406ef887fbf0a6def6e8bbbe",
+      "status": 200,
+      "browser_cookie_present": true,
+      "set_cookie_count": 0,
+      "delivered": true
+    },
+    {
+      "width": 1366,
+      "who": "a",
+      "method": "GET",
+      "path": "/api/v1/purchasing/advances/documents/9f78aa19-59ba-484a-a1f7-2ec6096f417c/history",
+      "url_sha256": "39b827903919a8b7657756474534fd63ef769bd1f57f70248b4511000f143fdd",
+      "transport_id": "5b59d2b35d7d0582a62430ae91ceea43",
+      "status": 200,
+      "browser_cookie_present": true,
+      "set_cookie_count": 1,
+      "delivered": true
+    }
+  ],
+  "browser_requests": [
+    {
+      "width": 1366,
+      "theme": "default",
+      "method": "GET",
+      "path": "/login",
+      "url_sha256": "f8d750563639e939e480f98d9e53912610b7df8ea4e01c0cc73afecd53ddd5d3",
+      "finished": true,
+      "status": 200,
+      "transport_id": "e33ef24f0072c5dfaab79bbf411c7b63"
+    },
+    {
+      "width": 1366,
+      "theme": "default",
+      "method": "POST",
+      "path": "/login",
+      "url_sha256": "f8d750563639e939e480f98d9e53912610b7df8ea4e01c0cc73afecd53ddd5d3",
+      "finished": true,
+      "status": 303,
+      "transport_id": "4439524c86e89e40168f97d4f2ffbe13"
+    },
+    {
+      "width": 1366,
+      "theme": "default",
+      "method": "GET",
+      "path": "/draf",
+      "url_sha256": "3c5437d9fdac15a4d84ce79b31e5730079c364be75b1874fc90770370e62574a",
+      "finished": true,
+      "status": 303,
+      "transport_id": "8c3293d3faa6a18d98dc755614900a42"
+    },
+    {
+      "width": 1366,
+      "theme": "default",
+      "method": "GET",
+      "path": "/jurnal-manual",
+      "url_sha256": "830487792ab4ab9cf691c0d249eaff0028f855dac72309a1b8a003c016b70825",
+      "finished": true,
+      "status": 200,
+      "transport_id": "da1bf4c8cfcb4e80923e93387c2fc8e4"
+    },
+    {
+      "width": 1366,
+      "theme": "default",
+      "method": "GET",
+      "path": "/static/lajur/assets/SearchSelect-pC1gkfzt.css",
+      "url_sha256": "d3da0941943be8a9c9992348b9f36c6a3440d8e524fb83334031f40dd2da722f",
+      "finished": true,
+      "status": 200,
+      "transport_id": "8efbad5cf77f8ad10f1a642f46cbf25a"
+    },
+    {
+      "width": 1366,
+      "theme": "default",
+      "method": "GET",
+      "path": "/static/lajur/assets/picker-fFHOE6X1.js",
+      "url_sha256": "d8955723d1ab418ebc57f1b33fb8ea7462b9f486b018adc16aff9a3fc9c645ac",
+      "finished": true,
+      "status": 200,
+      "transport_id": "faf32522ade0dbb5b9a78e13cc869c63"
+    },
+    {
+      "width": 1366,
+      "theme": "default",
+      "method": "GET",
+      "path": "/static/lajur/assets/SearchSelect-QraERkzA.js",
+      "url_sha256": "557dd9a758f34de0be54c8dad278348c071586549ece1758b370203041320794",
+      "finished": true,
+      "status": 200,
+      "transport_id": "8f13cc0547085c2eece297fb32ea6ba7"
+    },
+    {
+      "width": 1366,
+      "theme": "default",
+      "method": "GET",
+      "path": "/perusahaan",
+      "url_sha256": "20da8d4ebc916ed1e82d0bbc72d0d93c401006ceb0a8e3a082c8e5e066ef304c",
+      "finished": true,
+      "status": 200,
+      "transport_id": "b89c01b4526e6156df785b70be90da17"
+    },
+    {
+      "width": 1366,
+      "theme": "default",
+      "method": "POST",
+      "path": "/perusahaan",
+      "url_sha256": "20da8d4ebc916ed1e82d0bbc72d0d93c401006ceb0a8e3a082c8e5e066ef304c",
+      "finished": true,
+      "status": 303,
+      "transport_id": "67bb23b909180ccc4d4c4f5372c225c8"
+    },
+    {
+      "width": 1366,
+      "theme": "default",
+      "method": "GET",
+      "path": "/draf",
+      "url_sha256": "3c5437d9fdac15a4d84ce79b31e5730079c364be75b1874fc90770370e62574a",
+      "finished": true,
+      "status": 303,
+      "transport_id": "11c7b9c67d9421bf1d8432172d89732f"
+    },
+    {
+      "width": 1366,
+      "theme": "default",
+      "method": "GET",
+      "path": "/jurnal-manual",
+      "url_sha256": "830487792ab4ab9cf691c0d249eaff0028f855dac72309a1b8a003c016b70825",
+      "finished": true,
+      "status": 200,
+      "transport_id": "e0ed8751ae76912a3c2c5d876c1421ee"
+    },
+    {
+      "width": 1366,
+      "theme": "default",
+      "method": "GET",
+      "path": "/static/lajur/assets/SearchSelect-pC1gkfzt.css",
+      "url_sha256": "d3da0941943be8a9c9992348b9f36c6a3440d8e524fb83334031f40dd2da722f",
+      "finished": true,
+      "status": 200,
+      "transport_id": "ff8d39cf2282b7d62e427ec3dbb49458"
+    },
+    {
+      "width": 1366,
+      "theme": "default",
+      "method": "GET",
+      "path": "/static/lajur/assets/picker-fFHOE6X1.js",
+      "url_sha256": "d8955723d1ab418ebc57f1b33fb8ea7462b9f486b018adc16aff9a3fc9c645ac",
+      "finished": true,
+      "status": 200,
+      "transport_id": "5678eea5204f81b50469ee38de7fa6d5"
+    },
+    {
+      "width": 1366,
+      "theme": "default",
+      "method": "GET",
+      "path": "/static/lajur/assets/SearchSelect-QraERkzA.js",
+      "url_sha256": "557dd9a758f34de0be54c8dad278348c071586549ece1758b370203041320794",
+      "finished": true,
+      "status": 200,
+      "transport_id": "80d167c9f6e795c9addbacbd7c1b07c8"
+    },
+    {
+      "width": 1366,
+      "theme": "default",
+      "method": "GET",
+      "path": "/pembelian/penyelesaian/dp/pesanan/e91d8adc-6686-4975-a288-ba152db4ae48",
+      "url_sha256": "b0a26582fca416bdfc773802500509786140fe4d947428408cfc0f4698d2ed8a",
+      "finished": true,
+      "status": 200,
+      "transport_id": "30a2a1bffabdadd868f1cded423926c8"
+    },
+    {
+      "width": 1366,
+      "theme": "default",
+      "method": "GET",
+      "path": "/static/lajur/assets/SearchSelect-pC1gkfzt.css",
+      "url_sha256": "d3da0941943be8a9c9992348b9f36c6a3440d8e524fb83334031f40dd2da722f",
+      "finished": true,
+      "status": 200,
+      "transport_id": "d670f3975d79aadaa3641f586198a49d"
+    },
+    {
+      "width": 1366,
+      "theme": "default",
+      "method": "GET",
+      "path": "/static/lajur/assets/purchasing-BA03aiap.css",
+      "url_sha256": "08b7e952fd2e5820856b7914bad5c2c934c16bcba82276debbce06591834eac0",
+      "finished": true,
+      "status": 200,
+      "transport_id": "3a93b4777ebac52c093cb7fb3b7f046a"
+    },
+    {
+      "width": 1366,
+      "theme": "default",
+      "method": "GET",
+      "path": "/static/lajur/assets/receiving-LjPYvzz8.css",
+      "url_sha256": "a3e3d7903f4ec76b411bdc5031dc74be46b77d154653ac9fde7955ca68ad6728",
+      "finished": true,
+      "status": 200,
+      "transport_id": "989b37a0eb9cb2f0a6a0c4c58ff105f4"
+    },
+    {
+      "width": 1366,
+      "theme": "default",
+      "method": "GET",
+      "path": "/static/lajur/assets/purchasing-Daliy_0F.js",
+      "url_sha256": "0c33a5b7075a10614855eeb26fa5df93954e38a01423fb981919bbb42dd39970",
+      "finished": true,
+      "status": 200,
+      "transport_id": "f8e7252964c69e3b2b22be022d557b88"
+    },
+    {
+      "width": 1366,
+      "theme": "default",
+      "method": "GET",
+      "path": "/static/lajur/assets/SearchSelect-QraERkzA.js",
+      "url_sha256": "557dd9a758f34de0be54c8dad278348c071586549ece1758b370203041320794",
+      "finished": true,
+      "status": 200,
+      "transport_id": "43c11cc5a07d18bb410f6dd0b2d14c06"
+    },
+    {
+      "width": 1366,
+      "theme": "default",
+      "method": "GET",
+      "path": "/static/lajur/assets/receiving-_P6LJePK.js",
+      "url_sha256": "e5d1eed4003b299dc59d3f2b89fb3fca12d9f3988cec4c8d3509fffe73c216db",
+      "finished": true,
+      "status": 200,
+      "transport_id": "ba90a18ee0d9093c4a5ac7f2a230c86b"
+    },
+    {
+      "width": 1366,
+      "theme": "default",
+      "method": "GET",
+      "path": "/api/v1/purchasing/settlements/bootstrap",
+      "url_sha256": "77200560c955462a34b1a9eea8a1986c21a8e05a200f39c9587fd1846454352a",
+      "finished": true,
+      "status": 200,
+      "transport_id": "c2a95cbdc7750c25e52e155ca4ba6108"
+    },
+    {
+      "width": 1366,
+      "theme": "default",
+      "method": "GET",
+      "path": "/api/v1/purchasing/advances/bootstrap",
+      "url_sha256": "0f099e0dbf2b229aecddb3ef0fbccfa655ecf8662aa645e8ad185e123821ff5e",
+      "finished": true,
+      "status": 200,
+      "transport_id": "61a5f3b03838dfb3dc12234bf2ce5bed"
+    },
+    {
+      "width": 1366,
+      "theme": "default",
+      "method": "GET",
+      "path": "/api/v1/purchasing/advances/orders/e91d8adc-6686-4975-a288-ba152db4ae48",
+      "url_sha256": "81f4c6d18f9b63d49aefa2bc3880008bd26417d63f81687c0bf5b8068c540ef9",
+      "finished": true,
+      "status": 200,
+      "transport_id": "df13995b14d67d78d3778b4194e4e852"
+    },
+    {
+      "width": 1366,
+      "theme": "default",
+      "method": "GET",
+      "path": "/api/v1/purchasing/advances/orders/e91d8adc-6686-4975-a288-ba152db4ae48/documents",
+      "url_sha256": "488b0474a349476c4ded1338b8846063d988ce4660ff4f8bdc2b2d86fcc7006b",
+      "finished": true,
+      "status": 200,
+      "transport_id": "5c21396d30b9f8c8948b26847fefb35e"
+    },
+    {
+      "width": 1366,
+      "theme": "default",
+      "method": "GET",
+      "path": "/api/v1/purchasing/advances/orders/e91d8adc-6686-4975-a288-ba152db4ae48",
+      "url_sha256": "81f4c6d18f9b63d49aefa2bc3880008bd26417d63f81687c0bf5b8068c540ef9",
+      "finished": true,
+      "status": 200,
+      "transport_id": "53a01506657dcfa6f478122251a730f4"
+    },
+    {
+      "width": 1366,
+      "theme": "default",
+      "method": "GET",
+      "path": "/api/v1/purchasing/advances/orders/e91d8adc-6686-4975-a288-ba152db4ae48",
+      "url_sha256": "81f4c6d18f9b63d49aefa2bc3880008bd26417d63f81687c0bf5b8068c540ef9",
+      "finished": true,
+      "status": 200,
+      "transport_id": "044fbf504536448cb7c45f1885c5a256"
+    },
+    {
+      "width": 1366,
+      "theme": "default",
+      "method": "GET",
+      "path": "/api/v1/purchasing/advances/choices",
+      "url_sha256": "9c09294332327cd4885edc480045a460c451ce5a913260961b903e82ff6549d2",
+      "finished": false,
+      "failure": "net::ERR_ABORTED"
+    },
+    {
+      "width": 1366,
+      "theme": "default",
+      "method": "GET",
+      "path": "/api/v1/purchasing/advances/choices",
+      "url_sha256": "c8325164eb450ac81831e44e06749578a04e1cc39083cfc0a125def114e61675",
+      "finished": true,
+      "status": 200,
+      "transport_id": "6c4e83b44c30345878a7102c5787f348"
+    },
+    {
+      "width": 1366,
+      "theme": "default",
+      "method": "GET",
+      "path": "/api/v1/purchasing/advances/choices",
+      "url_sha256": "f8d1e49c6fa268049166c7d7675c0012a4e066998e26d21844a2bf9af7d559eb",
+      "finished": false,
+      "failure": "net::ERR_ABORTED"
+    },
+    {
+      "width": 1366,
+      "theme": "default",
+      "method": "GET",
+      "path": "/api/v1/purchasing/advances/choices",
+      "url_sha256": "9386df20065a066f7be1e1c6134382038738903bb4b0fcc7cd6e2f7e53b6d5c3",
+      "finished": true,
+      "status": 200,
+      "transport_id": "f05d21e3dac895875a27971ad7a1339e"
+    },
+    {
+      "width": 1366,
+      "theme": "default",
+      "method": "POST",
+      "path": "/api/v1/purchasing/advances/preview",
+      "url_sha256": "d4ae33239cb88edff9da25f32179156a658771dd888b87d1c9ade8e4d9a9f66b",
+      "finished": true,
+      "status": 200,
+      "transport_id": "9c7511ca1d562af88737ef87f9316512"
+    },
+    {
+      "width": 1366,
+      "theme": "default",
+      "method": "GET",
+      "path": "/api/v1/purchasing/advances/orders/e91d8adc-6686-4975-a288-ba152db4ae48/documents",
+      "url_sha256": "488b0474a349476c4ded1338b8846063d988ce4660ff4f8bdc2b2d86fcc7006b",
+      "finished": true,
+      "status": 200,
+      "transport_id": "a8308837bfcbc5a9561df50a04765864"
+    },
+    {
+      "width": 1366,
+      "theme": "default",
+      "method": "GET",
+      "path": "/api/v1/purchasing/advances/orders/e91d8adc-6686-4975-a288-ba152db4ae48",
+      "url_sha256": "81f4c6d18f9b63d49aefa2bc3880008bd26417d63f81687c0bf5b8068c540ef9",
+      "finished": false,
+      "failure": "net::ERR_ABORTED"
+    },
+    {
+      "width": 1366,
+      "theme": "default",
+      "method": "GET",
+      "path": "/api/v1/purchasing/advances/orders/e91d8adc-6686-4975-a288-ba152db4ae48",
+      "url_sha256": "81f4c6d18f9b63d49aefa2bc3880008bd26417d63f81687c0bf5b8068c540ef9",
+      "finished": true,
+      "status": 200,
+      "transport_id": "b789bda92931f56f474b3918c40f9dab"
+    },
+    {
+      "width": 1366,
+      "theme": "default",
+      "method": "GET",
+      "path": "/api/v1/purchasing/advances/orders/e91d8adc-6686-4975-a288-ba152db4ae48",
+      "url_sha256": "81f4c6d18f9b63d49aefa2bc3880008bd26417d63f81687c0bf5b8068c540ef9",
+      "finished": true,
+      "status": 200,
+      "transport_id": "a2f4a0e80b80e784828250f646dfc42a"
+    },
+    {
+      "width": 1366,
+      "theme": "default",
+      "method": "GET",
+      "path": "/api/v1/purchasing/advances/choices",
+      "url_sha256": "9c09294332327cd4885edc480045a460c451ce5a913260961b903e82ff6549d2",
+      "finished": false,
+      "failure": "net::ERR_ABORTED"
+    },
+    {
+      "width": 1366,
+      "theme": "default",
+      "method": "GET",
+      "path": "/api/v1/purchasing/advances/choices",
+      "url_sha256": "c8325164eb450ac81831e44e06749578a04e1cc39083cfc0a125def114e61675",
+      "finished": true,
+      "status": 200,
+      "transport_id": "5fc7ea900941344f91a09855135c1612"
+    },
+    {
+      "width": 1366,
+      "theme": "default",
+      "method": "GET",
+      "path": "/api/v1/purchasing/advances/choices",
+      "url_sha256": "f8d1e49c6fa268049166c7d7675c0012a4e066998e26d21844a2bf9af7d559eb",
+      "finished": false,
+      "failure": "net::ERR_ABORTED"
+    },
+    {
+      "width": 1366,
+      "theme": "default",
+      "method": "GET",
+      "path": "/api/v1/purchasing/advances/choices",
+      "url_sha256": "9386df20065a066f7be1e1c6134382038738903bb4b0fcc7cd6e2f7e53b6d5c3",
+      "finished": true,
+      "status": 200,
+      "transport_id": "bbd615d2db8d83fc100e69d2705a8b53"
+    },
+    {
+      "width": 1366,
+      "theme": "default",
+      "method": "POST",
+      "path": "/api/v1/purchasing/advances/preview",
+      "url_sha256": "d4ae33239cb88edff9da25f32179156a658771dd888b87d1c9ade8e4d9a9f66b",
+      "finished": true,
+      "status": 422,
+      "transport_id": "fc91661cca63b44a9823fc2b39277024"
+    },
+    {
+      "width": 1366,
+      "theme": "default",
+      "method": "POST",
+      "path": "/api/v1/purchasing/advances/preview",
+      "url_sha256": "d4ae33239cb88edff9da25f32179156a658771dd888b87d1c9ade8e4d9a9f66b",
+      "finished": true,
+      "status": 200,
+      "transport_id": "825c028f68b313e943a407cb7115e5ad"
+    },
+    {
+      "width": 1366,
+      "theme": "default",
+      "method": "POST",
+      "path": "/api/v1/purchasing/advances/commands",
+      "url_sha256": "49197c8fa656dc14b8df953e91fc4ed256302f6ef597e7e0c2862a8a49145bbe",
+      "finished": true,
+      "status": 201,
+      "transport_id": "f5d7ea1e360f1e0405c51d705fa26aa8"
+    },
+    {
+      "width": 1366,
+      "theme": "default",
+      "method": "GET",
+      "path": "/api/v1/purchasing/advances/documents/9f78aa19-59ba-484a-a1f7-2ec6096f417c",
+      "url_sha256": "a128f5af1471923b215d4554b3a715ce74d409847a59b761690957bfeec673b8",
+      "finished": true,
+      "status": 200,
+      "transport_id": "ba15be782548caa318445cbfd7cf7e9e"
+    },
+    {
+      "width": 1366,
+      "theme": "default",
+      "method": "GET",
+      "path": "/api/v1/purchasing/advances/documents/9f78aa19-59ba-484a-a1f7-2ec6096f417c/history",
+      "url_sha256": "39b827903919a8b7657756474534fd63ef769bd1f57f70248b4511000f143fdd",
+      "finished": true,
+      "status": 200,
+      "transport_id": "6ba9d6b7620307899b417321fce89d2f"
+    },
+    {
+      "width": 1366,
+      "theme": "default",
+      "method": "GET",
+      "path": "/api/v1/purchasing/advances/bootstrap",
+      "url_sha256": "0f099e0dbf2b229aecddb3ef0fbccfa655ecf8662aa645e8ad185e123821ff5e",
+      "finished": true,
+      "status": 200,
+      "transport_id": "7d2351464d021b24cda71bfbe0b40643"
+    },
+    {
+      "width": 1366,
+      "theme": "default",
+      "method": "POST",
+      "path": "/api/v1/purchasing/advances/commands",
+      "url_sha256": "49197c8fa656dc14b8df953e91fc4ed256302f6ef597e7e0c2862a8a49145bbe",
+      "finished": true,
+      "status": 200,
+      "transport_id": "942b970f7971e678ec3007ba4b11ce4b"
+    },
+    {
+      "width": 1366,
+      "theme": "default",
+      "method": "GET",
+      "path": "/api/v1/purchasing/advances/documents/9f78aa19-59ba-484a-a1f7-2ec6096f417c",
+      "url_sha256": "a128f5af1471923b215d4554b3a715ce74d409847a59b761690957bfeec673b8",
+      "finished": true,
+      "status": 200,
+      "transport_id": "37ccaa87ff89bceda4fa57e7d74f362a"
+    },
+    {
+      "width": 1366,
+      "theme": "default",
+      "method": "GET",
+      "path": "/api/v1/purchasing/advances/orders/e91d8adc-6686-4975-a288-ba152db4ae48",
+      "url_sha256": "81f4c6d18f9b63d49aefa2bc3880008bd26417d63f81687c0bf5b8068c540ef9",
+      "finished": true,
+      "status": 200,
+      "transport_id": "09d7ae43ded0481dd96b2371c076ac08"
+    },
+    {
+      "width": 1366,
+      "theme": "default",
+      "method": "POST",
+      "path": "/api/v1/purchasing/advances/preview",
+      "url_sha256": "d4ae33239cb88edff9da25f32179156a658771dd888b87d1c9ade8e4d9a9f66b",
+      "finished": true,
+      "status": 200,
+      "transport_id": "83b86b0e77a00d08849ffc7e32d808c6"
+    },
+    {
+      "width": 1366,
+      "theme": "default",
+      "method": "POST",
+      "path": "/api/v1/purchasing/advances/commands",
+      "url_sha256": "49197c8fa656dc14b8df953e91fc4ed256302f6ef597e7e0c2862a8a49145bbe",
+      "finished": true,
+      "status": 201,
+      "transport_id": "de6f757e2d7cfdb403ec97f0cee967cd"
+    },
+    {
+      "width": 1366,
+      "theme": "default",
+      "method": "GET",
+      "path": "/api/v1/purchasing/advances/documents/9f78aa19-59ba-484a-a1f7-2ec6096f417c",
+      "url_sha256": "a128f5af1471923b215d4554b3a715ce74d409847a59b761690957bfeec673b8",
+      "finished": true,
+      "status": 200,
+      "transport_id": "7a2dee9a0b49aa262ae0e41f8241c0f7"
+    },
+    {
+      "width": 1366,
+      "theme": "default",
+      "method": "GET",
+      "path": "/api/v1/purchasing/advances/documents/9f78aa19-59ba-484a-a1f7-2ec6096f417c/history",
+      "url_sha256": "39b827903919a8b7657756474534fd63ef769bd1f57f70248b4511000f143fdd",
+      "finished": true,
+      "status": 200,
+      "transport_id": "56923078491729a3171c3e09f2550690"
+    },
+    {
+      "width": 1366,
+      "theme": "default",
+      "method": "GET",
+      "path": "/api/v1/purchasing/advances/documents/9f78aa19-59ba-484a-a1f7-2ec6096f417c",
+      "url_sha256": "a128f5af1471923b215d4554b3a715ce74d409847a59b761690957bfeec673b8",
+      "finished": true,
+      "status": 200,
+      "transport_id": "4c4a1d1395607edbc1b881e7e5959dd1"
+    },
+    {
+      "width": 1366,
+      "theme": "default",
+      "method": "GET",
+      "path": "/api/v1/purchasing/advances/orders/e91d8adc-6686-4975-a288-ba152db4ae48",
+      "url_sha256": "81f4c6d18f9b63d49aefa2bc3880008bd26417d63f81687c0bf5b8068c540ef9",
+      "finished": true,
+      "status": 200,
+      "transport_id": "bec555f033724869386970d16216171d"
+    },
+    {
+      "width": 1366,
+      "theme": "default",
+      "method": "POST",
+      "path": "/api/v1/purchasing/advances/preview",
+      "url_sha256": "d4ae33239cb88edff9da25f32179156a658771dd888b87d1c9ade8e4d9a9f66b",
+      "finished": true,
+      "status": 200,
+      "transport_id": "6f7e50200e7aaa1188dc66660755ad37"
+    },
+    {
+      "width": 1366,
+      "theme": "default",
+      "method": "POST",
+      "path": "/api/v1/purchasing/advances/commands",
+      "url_sha256": "49197c8fa656dc14b8df953e91fc4ed256302f6ef597e7e0c2862a8a49145bbe",
+      "finished": true,
+      "status": 201,
+      "transport_id": "f7de40ede5b6c15c7b12ca66d18c5928"
+    },
+    {
+      "width": 1366,
+      "theme": "default",
+      "method": "GET",
+      "path": "/api/v1/purchasing/advances/documents/9f78aa19-59ba-484a-a1f7-2ec6096f417c",
+      "url_sha256": "a128f5af1471923b215d4554b3a715ce74d409847a59b761690957bfeec673b8",
+      "finished": true,
+      "status": 200,
+      "transport_id": "f3a07c179428c0681657e45503ca0f0a"
+    },
+    {
+      "width": 1366,
+      "theme": "default",
+      "method": "GET",
+      "path": "/api/v1/purchasing/advances/documents/9f78aa19-59ba-484a-a1f7-2ec6096f417c/history",
+      "url_sha256": "39b827903919a8b7657756474534fd63ef769bd1f57f70248b4511000f143fdd",
+      "finished": true,
+      "status": 200,
+      "transport_id": "b6106141cedf883ea952a51191f6f616"
+    },
+    {
+      "width": 1366,
+      "theme": "default",
+      "method": "GET",
+      "path": "/api/v1/purchasing/advances/orders/e91d8adc-6686-4975-a288-ba152db4ae48",
+      "url_sha256": "81f4c6d18f9b63d49aefa2bc3880008bd26417d63f81687c0bf5b8068c540ef9",
+      "finished": true,
+      "status": 200,
+      "transport_id": "33fa6250406ef887fbf0a6def6e8bbbe"
+    },
+    {
+      "width": 1366,
+      "theme": "default",
+      "method": "GET",
+      "path": "/api/v1/purchasing/advances/documents/9f78aa19-59ba-484a-a1f7-2ec6096f417c/history",
+      "url_sha256": "39b827903919a8b7657756474534fd63ef769bd1f57f70248b4511000f143fdd",
+      "finished": false,
+      "failure": "net::ERR_ABORTED"
+    },
+    {
+      "width": 1366,
+      "theme": "default",
+      "method": "GET",
+      "path": "/api/v1/purchasing/advances/documents/9f78aa19-59ba-484a-a1f7-2ec6096f417c/history",
+      "url_sha256": "39b827903919a8b7657756474534fd63ef769bd1f57f70248b4511000f143fdd",
+      "finished": false
+    }
+  ],
+  "connects": [
+    {
+      "width": 1366,
+      "who": "a",
+      "target": "kas-bank-fixture.up.railway.app:443"
+    },
+    {
+      "width": 1366,
+      "who": "a",
+      "target": "kas-bank-fixture.up.railway.app:443"
+    },
+    {
+      "width": 1366,
+      "who": "a",
+      "target": "kas-bank-fixture.up.railway.app:443"
+    },
+    {
+      "width": 1366,
+      "who": "a",
+      "target": "kas-bank-fixture.up.railway.app:443"
+    },
+    {
+      "width": 1366,
+      "who": "a",
+      "target": "kas-bank-fixture.up.railway.app:443"
+    },
+    {
+      "width": 1366,
+      "who": "a",
+      "target": "kas-bank-fixture.up.railway.app:443"
+    },
+    {
+      "width": 1366,
+      "who": "a",
+      "target": "kas-bank-fixture.up.railway.app:443"
+    },
+    {
+      "width": 1366,
+      "who": "a",
+      "target": "kas-bank-fixture.up.railway.app:443"
+    },
+    {
+      "width": 1366,
+      "who": "a",
+      "target": "kas-bank-fixture.up.railway.app:443"
+    },
+    {
+      "width": 1366,
+      "who": "a",
+      "target": "kas-bank-fixture.up.railway.app:443"
+    },
+    {
+      "width": 1366,
+      "who": "a",
+      "target": "kas-bank-fixture.up.railway.app:443"
+    },
+    {
+      "width": 1366,
+      "who": "a",
+      "target": "kas-bank-fixture.up.railway.app:443"
+    },
+    {
+      "width": 1366,
+      "who": "a",
+      "target": "kas-bank-fixture.up.railway.app:443"
+    },
+    {
+      "width": 1366,
+      "who": "a",
+      "target": "kas-bank-fixture.up.railway.app:443"
+    },
+    {
+      "width": 1366,
+      "who": "a",
+      "target": "kas-bank-fixture.up.railway.app:443"
+    },
+    {
+      "width": 1366,
+      "who": "a",
+      "target": "kas-bank-fixture.up.railway.app:443"
+    },
+    {
+      "width": 1366,
+      "who": "a",
+      "target": "kas-bank-fixture.up.railway.app:443"
+    },
+    {
+      "width": 1366,
+      "who": "a",
+      "target": "kas-bank-fixture.up.railway.app:443"
+    },
+    {
+      "width": 1366,
+      "who": "a",
+      "target": "kas-bank-fixture.up.railway.app:443"
+    },
+    {
+      "width": 1366,
+      "who": "a",
+      "target": "kas-bank-fixture.up.railway.app:443"
+    },
+    {
+      "width": 1366,
+      "who": "a",
+      "target": "kas-bank-fixture.up.railway.app:443"
+    },
+    {
+      "width": 1366,
+      "who": "a",
+      "target": "kas-bank-fixture.up.railway.app:443"
+    },
+    {
+      "width": 1366,
+      "who": "a",
+      "target": "kas-bank-fixture.up.railway.app:443"
+    },
+    {
+      "width": 1366,
+      "who": "a",
+      "target": "kas-bank-fixture.up.railway.app:443"
+    },
+    {
+      "width": 1366,
+      "who": "a",
+      "target": "kas-bank-fixture.up.railway.app:443"
+    },
+    {
+      "width": 1366,
+      "who": "a",
+      "target": "kas-bank-fixture.up.railway.app:443"
+    },
+    {
+      "width": 1366,
+      "who": "a",
+      "target": "kas-bank-fixture.up.railway.app:443"
+    },
+    {
+      "width": 1366,
+      "who": "a",
+      "target": "kas-bank-fixture.up.railway.app:443"
+    },
+    {
+      "width": 1366,
+      "who": "a",
+      "target": "kas-bank-fixture.up.railway.app:443"
+    },
+    {
+      "width": 1366,
+      "who": "a",
+      "target": "kas-bank-fixture.up.railway.app:443"
+    },
+    {
+      "width": 1366,
+      "who": "a",
+      "target": "kas-bank-fixture.up.railway.app:443"
+    },
+    {
+      "width": 1366,
+      "who": "a",
+      "target": "kas-bank-fixture.up.railway.app:443"
+    },
+    {
+      "width": 1366,
+      "who": "a",
+      "target": "kas-bank-fixture.up.railway.app:443"
+    },
+    {
+      "width": 1366,
+      "who": "a",
+      "target": "kas-bank-fixture.up.railway.app:443"
+    },
+    {
+      "width": 1366,
+      "who": "a",
+      "target": "kas-bank-fixture.up.railway.app:443"
+    },
+    {
+      "width": 1366,
+      "who": "a",
+      "target": "kas-bank-fixture.up.railway.app:443"
+    },
+    {
+      "width": 1366,
+      "who": "a",
+      "target": "kas-bank-fixture.up.railway.app:443"
+    },
+    {
+      "width": 1366,
+      "who": "a",
+      "target": "kas-bank-fixture.up.railway.app:443"
+    },
+    {
+      "width": 1366,
+      "who": "a",
+      "target": "kas-bank-fixture.up.railway.app:443"
+    },
+    {
+      "width": 1366,
+      "who": "a",
+      "target": "kas-bank-fixture.up.railway.app:443"
+    },
+    {
+      "width": 1366,
+      "who": "a",
+      "target": "kas-bank-fixture.up.railway.app:443"
+    },
+    {
+      "width": 1366,
+      "who": "a",
+      "target": "kas-bank-fixture.up.railway.app:443"
+    },
+    {
+      "width": 1366,
+      "who": "a",
+      "target": "kas-bank-fixture.up.railway.app:443"
+    },
+    {
+      "width": 1366,
+      "who": "a",
+      "target": "kas-bank-fixture.up.railway.app:443"
+    },
+    {
+      "width": 1366,
+      "who": "a",
+      "target": "kas-bank-fixture.up.railway.app:443"
+    },
+    {
+      "width": 1366,
+      "who": "a",
+      "target": "kas-bank-fixture.up.railway.app:443"
+    },
+    {
+      "width": 1366,
+      "who": "a",
+      "target": "kas-bank-fixture.up.railway.app:443"
+    },
+    {
+      "width": 1366,
+      "who": "a",
+      "target": "kas-bank-fixture.up.railway.app:443"
+    },
+    {
+      "width": 1366,
+      "who": "a",
+      "target": "kas-bank-fixture.up.railway.app:443"
+    },
+    {
+      "width": 1366,
+      "who": "a",
+      "target": "kas-bank-fixture.up.railway.app:443"
+    },
+    {
+      "width": 1366,
+      "who": "a",
+      "target": "kas-bank-fixture.up.railway.app:443"
+    },
+    {
+      "width": 1366,
+      "who": "a",
+      "target": "kas-bank-fixture.up.railway.app:443"
+    },
+    {
+      "width": 1366,
+      "who": "a",
+      "target": "kas-bank-fixture.up.railway.app:443"
+    },
+    {
+      "width": 1366,
+      "who": "a",
+      "target": "kas-bank-fixture.up.railway.app:443"
+    },
+    {
+      "width": 1366,
+      "who": "a",
+      "target": "kas-bank-fixture.up.railway.app:443"
+    },
+    {
+      "width": 1366,
+      "who": "a",
+      "target": "kas-bank-fixture.up.railway.app:443"
+    },
+    {
+      "width": 1366,
+      "who": "a",
+      "target": "kas-bank-fixture.up.railway.app:443"
+    },
+    {
+      "width": 1366,
+      "who": "a",
+      "target": "kas-bank-fixture.up.railway.app:443"
+    },
+    {
+      "width": 1366,
+      "who": "a",
+      "target": "kas-bank-fixture.up.railway.app:443"
+    },
+    {
+      "width": 1366,
+      "who": "a",
+      "target": "kas-bank-fixture.up.railway.app:443"
+    },
+    {
+      "width": 1366,
+      "who": "a",
+      "target": "kas-bank-fixture.up.railway.app:443"
+    },
+    {
+      "width": 1366,
+      "who": "a",
+      "target": "kas-bank-fixture.up.railway.app:443"
+    },
+    {
+      "width": 1366,
+      "who": "a",
+      "target": "kas-bank-fixture.up.railway.app:443"
+    },
+    {
+      "width": 1366,
+      "who": "a",
+      "target": "kas-bank-fixture.up.railway.app:443"
+    },
+    {
+      "width": 1366,
+      "who": "a",
+      "target": "kas-bank-fixture.up.railway.app:443"
+    },
+    {
+      "width": 1366,
+      "who": "a",
+      "target": "kas-bank-fixture.up.railway.app:443"
+    },
+    {
+      "width": 1366,
+      "who": "a",
+      "target": "kas-bank-fixture.up.railway.app:443"
+    },
+    {
+      "width": 1366,
+      "who": "a",
+      "target": "kas-bank-fixture.up.railway.app:443"
+    },
+    {
+      "width": 1366,
+      "who": "a",
+      "target": "kas-bank-fixture.up.railway.app:443"
+    },
+    {
+      "width": 1366,
+      "who": "a",
+      "target": "kas-bank-fixture.up.railway.app:443"
+    },
+    {
+      "width": 1366,
+      "who": "a",
+      "target": "kas-bank-fixture.up.railway.app:443"
+    },
+    {
+      "width": 1366,
+      "who": "a",
+      "target": "kas-bank-fixture.up.railway.app:443"
+    },
+    {
+      "width": 1366,
+      "who": "a",
+      "target": "kas-bank-fixture.up.railway.app:443"
+    },
+    {
+      "width": 1366,
+      "who": "a",
+      "target": "kas-bank-fixture.up.railway.app:443"
+    },
+    {
+      "width": 1366,
+      "who": "a",
+      "target": "kas-bank-fixture.up.railway.app:443"
+    },
+    {
+      "width": 1366,
+      "who": "a",
+      "target": "kas-bank-fixture.up.railway.app:443"
+    },
+    {
+      "width": 1366,
+      "who": "a",
+      "target": "kas-bank-fixture.up.railway.app:443"
+    },
+    {
+      "width": 1366,
+      "who": "a",
+      "target": "kas-bank-fixture.up.railway.app:443"
+    },
+    {
+      "width": 1366,
+      "who": "a",
+      "target": "kas-bank-fixture.up.railway.app:443"
+    },
+    {
+      "width": 1366,
+      "who": "a",
+      "target": "kas-bank-fixture.up.railway.app:443"
+    },
+    {
+      "width": 1366,
+      "who": "a",
+      "target": "kas-bank-fixture.up.railway.app:443"
+    },
+    {
+      "width": 1366,
+      "who": "a",
+      "target": "kas-bank-fixture.up.railway.app:443"
+    },
+    {
+      "width": 1366,
+      "who": "a",
+      "target": "kas-bank-fixture.up.railway.app:443"
+    },
+    {
+      "width": 1366,
+      "who": "a",
+      "target": "kas-bank-fixture.up.railway.app:443"
+    },
+    {
+      "width": 1366,
+      "who": "a",
+      "target": "kas-bank-fixture.up.railway.app:443"
+    },
+    {
+      "width": 1366,
+      "who": "a",
+      "target": "kas-bank-fixture.up.railway.app:443"
+    },
+    {
+      "width": 1366,
+      "who": "a",
+      "target": "kas-bank-fixture.up.railway.app:443"
+    },
+    {
+      "width": 1366,
+      "who": "a",
+      "target": "kas-bank-fixture.up.railway.app:443"
+    },
+    {
+      "width": 1366,
+      "who": "a",
+      "target": "kas-bank-fixture.up.railway.app:443"
+    },
+    {
+      "width": 1366,
+      "who": "a",
+      "target": "kas-bank-fixture.up.railway.app:443"
+    },
+    {
+      "width": 1366,
+      "who": "a",
+      "target": "kas-bank-fixture.up.railway.app:443"
+    },
+    {
+      "width": 1366,
+      "who": "a",
+      "target": "kas-bank-fixture.up.railway.app:443"
+    },
+    {
+      "width": 1366,
+      "who": "a",
+      "target": "kas-bank-fixture.up.railway.app:443"
+    },
+    {
+      "width": 1366,
+      "who": "a",
+      "target": "kas-bank-fixture.up.railway.app:443"
+    },
+    {
+      "width": 1366,
+      "who": "a",
+      "target": "kas-bank-fixture.up.railway.app:443"
+    },
+    {
+      "width": 1366,
+      "who": "a",
+      "target": "kas-bank-fixture.up.railway.app:443"
+    },
+    {
+      "width": 1366,
+      "who": "a",
+      "target": "kas-bank-fixture.up.railway.app:443"
+    },
+    {
+      "width": 1366,
+      "who": "a",
+      "target": "kas-bank-fixture.up.railway.app:443"
+    },
+    {
+      "width": 1366,
+      "who": "a",
+      "target": "kas-bank-fixture.up.railway.app:443"
+    },
+    {
+      "width": 1366,
+      "who": "a",
+      "target": "kas-bank-fixture.up.railway.app:443"
+    },
+    {
+      "width": 1366,
+      "who": "a",
+      "target": "kas-bank-fixture.up.railway.app:443"
+    },
+    {
+      "width": 1366,
+      "who": "a",
+      "target": "kas-bank-fixture.up.railway.app:443"
+    },
+    {
+      "width": 1366,
+      "who": "a",
+      "target": "kas-bank-fixture.up.railway.app:443"
+    },
+    {
+      "width": 1366,
+      "who": "a",
+      "target": "kas-bank-fixture.up.railway.app:443"
+    },
+    {
+      "width": 1366,
+      "who": "a",
+      "target": "kas-bank-fixture.up.railway.app:443"
+    },
+    {
+      "width": 1366,
+      "who": "a",
+      "target": "kas-bank-fixture.up.railway.app:443"
+    },
+    {
+      "width": 1366,
+      "who": "a",
+      "target": "kas-bank-fixture.up.railway.app:443"
+    },
+    {
+      "width": 1366,
+      "who": "a",
+      "target": "kas-bank-fixture.up.railway.app:443"
+    },
+    {
+      "width": 1366,
+      "who": "a",
+      "target": "kas-bank-fixture.up.railway.app:443"
+    },
+    {
+      "width": 1366,
+      "who": "a",
+      "target": "kas-bank-fixture.up.railway.app:443"
+    },
+    {
+      "width": 1366,
+      "who": "a",
+      "target": "kas-bank-fixture.up.railway.app:443"
+    },
+    {
+      "width": 1366,
+      "who": "a",
+      "target": "kas-bank-fixture.up.railway.app:443"
+    },
+    {
+      "width": 1366,
+      "who": "a",
+      "target": "kas-bank-fixture.up.railway.app:443"
+    },
+    {
+      "width": 1366,
+      "who": "a",
+      "target": "kas-bank-fixture.up.railway.app:443"
+    },
+    {
+      "width": 1366,
+      "who": "a",
+      "target": "kas-bank-fixture.up.railway.app:443"
+    },
+    {
+      "width": 1366,
+      "who": "a",
+      "target": "kas-bank-fixture.up.railway.app:443"
+    },
+    {
+      "width": 1366,
+      "who": "a",
+      "target": "kas-bank-fixture.up.railway.app:443"
+    },
+    {
+      "width": 1366,
+      "who": "a",
+      "target": "kas-bank-fixture.up.railway.app:443"
+    },
+    {
+      "width": 1366,
+      "who": "a",
+      "target": "kas-bank-fixture.up.railway.app:443"
+    },
+    {
+      "width": 1366,
+      "who": "a",
+      "target": "kas-bank-fixture.up.railway.app:443"
+    },
+    {
+      "width": 1366,
+      "who": "a",
+      "target": "kas-bank-fixture.up.railway.app:443"
+    },
+    {
+      "width": 1366,
+      "who": "a",
+      "target": "kas-bank-fixture.up.railway.app:443"
+    },
+    {
+      "width": 1366,
+      "who": "a",
+      "target": "kas-bank-fixture.up.railway.app:443"
+    }
+  ],
+  "proxy_errors": [
+    {
+      "error_type": "SSLError",
+      "reason": "SSLV3_ALERT_CERTIFICATE_UNKNOWN",
+      "phase": "application-context"
+    },
+    {
+      "error_type": "SSLError",
+      "reason": "SSLV3_ALERT_CERTIFICATE_UNKNOWN",
+      "phase": "application-context"
+    },
+    {
+      "error_type": "SSLError",
+      "reason": "SSLV3_ALERT_CERTIFICATE_UNKNOWN",
+      "phase": "application-context"
+    },
+    {
+      "error_type": "SSLError",
+      "reason": "SSLV3_ALERT_CERTIFICATE_UNKNOWN",
+      "phase": "application-context"
+    },
+    {
+      "error_type": "SSLError",
+      "reason": "SSLV3_ALERT_CERTIFICATE_UNKNOWN",
+      "phase": "application-context"
+    },
+    {
+      "error_type": "SSLError",
+      "reason": "SSLV3_ALERT_CERTIFICATE_UNKNOWN",
+      "phase": "application-context"
+    },
+    {
+      "error_type": "SSLError",
+      "reason": "SSLV3_ALERT_CERTIFICATE_UNKNOWN",
+      "phase": "application-context"
+    },
+    {
+      "error_type": "SSLError",
+      "reason": "SSLV3_ALERT_CERTIFICATE_UNKNOWN",
+      "phase": "application-context"
+    },
+    {
+      "error_type": "SSLError",
+      "reason": "SSLV3_ALERT_CERTIFICATE_UNKNOWN",
+      "phase": "application-context"
+    },
+    {
+      "error_type": "SSLError",
+      "reason": "SSLV3_ALERT_CERTIFICATE_UNKNOWN",
+      "phase": "application-context"
+    },
+    {
+      "error_type": "SSLError",
+      "reason": "SSLV3_ALERT_CERTIFICATE_UNKNOWN",
+      "phase": "application-context"
+    },
+    {
+      "error_type": "SSLError",
+      "reason": "SSLV3_ALERT_CERTIFICATE_UNKNOWN",
+      "phase": "application-context"
+    },
+    {
+      "error_type": "SSLError",
+      "reason": "SSLV3_ALERT_CERTIFICATE_UNKNOWN",
+      "phase": "application-context"
+    },
+    {
+      "error_type": "SSLError",
+      "reason": "SSLV3_ALERT_CERTIFICATE_UNKNOWN",
+      "phase": "application-context"
+    },
+    {
+      "error_type": "SSLError",
+      "reason": "SSLV3_ALERT_CERTIFICATE_UNKNOWN",
+      "phase": "application-context"
+    },
+    {
+      "error_type": "SSLError",
+      "reason": "SSLV3_ALERT_CERTIFICATE_UNKNOWN",
+      "phase": "application-context"
+    },
+    {
+      "error_type": "SSLError",
+      "reason": "SSLV3_ALERT_CERTIFICATE_UNKNOWN",
+      "phase": "application-context"
+    },
+    {
+      "error_type": "SSLError",
+      "reason": "SSLV3_ALERT_CERTIFICATE_UNKNOWN",
+      "phase": "application-context"
+    },
+    {
+      "error_type": "SSLError",
+      "reason": "SSLV3_ALERT_CERTIFICATE_UNKNOWN",
+      "phase": "application-context"
+    },
+    {
+      "error_type": "SSLError",
+      "reason": "SSLV3_ALERT_CERTIFICATE_UNKNOWN",
+      "phase": "application-context"
+    },
+    {
+      "error_type": "SSLError",
+      "reason": "SSLV3_ALERT_CERTIFICATE_UNKNOWN",
+      "phase": "application-context"
+    },
+    {
+      "error_type": "SSLError",
+      "reason": "SSLV3_ALERT_CERTIFICATE_UNKNOWN",
+      "phase": "application-context"
+    },
+    {
+      "error_type": "SSLError",
+      "reason": "SSLV3_ALERT_CERTIFICATE_UNKNOWN",
+      "phase": "application-context"
+    },
+    {
+      "error_type": "SSLError",
+      "reason": "SSLV3_ALERT_CERTIFICATE_UNKNOWN",
+      "phase": "application-context"
+    },
+    {
+      "error_type": "SSLError",
+      "reason": "SSLV3_ALERT_CERTIFICATE_UNKNOWN",
+      "phase": "application-context"
+    },
+    {
+      "error_type": "SSLError",
+      "reason": "SSLV3_ALERT_CERTIFICATE_UNKNOWN",
+      "phase": "application-context"
+    },
+    {
+      "error_type": "SSLError",
+      "reason": "SSLV3_ALERT_CERTIFICATE_UNKNOWN",
+      "phase": "application-context"
+    },
+    {
+      "error_type": "SSLError",
+      "reason": "SSLV3_ALERT_CERTIFICATE_UNKNOWN",
+      "phase": "application-context"
+    },
+    {
+      "error_type": "SSLError",
+      "reason": "SSLV3_ALERT_CERTIFICATE_UNKNOWN",
+      "phase": "application-context"
+    },
+    {
+      "error_type": "SSLError",
+      "reason": "SSLV3_ALERT_CERTIFICATE_UNKNOWN",
+      "phase": "application-context"
+    },
+    {
+      "error_type": "SSLError",
+      "reason": "SSLV3_ALERT_CERTIFICATE_UNKNOWN",
+      "phase": "application-context"
+    },
+    {
+      "error_type": "SSLError",
+      "reason": "SSLV3_ALERT_CERTIFICATE_UNKNOWN",
+      "phase": "application-context"
+    },
+    {
+      "error_type": "SSLError",
+      "reason": "SSLV3_ALERT_CERTIFICATE_UNKNOWN",
+      "phase": "application-context"
+    },
+    {
+      "error_type": "SSLError",
+      "reason": "SSLV3_ALERT_CERTIFICATE_UNKNOWN",
+      "phase": "application-context"
+    },
+    {
+      "error_type": "SSLError",
+      "reason": "SSLV3_ALERT_CERTIFICATE_UNKNOWN",
+      "phase": "application-context"
+    },
+    {
+      "error_type": "SSLError",
+      "reason": "SSLV3_ALERT_CERTIFICATE_UNKNOWN",
+      "phase": "application-context"
+    },
+    {
+      "error_type": "SSLError",
+      "reason": "SSLV3_ALERT_CERTIFICATE_UNKNOWN",
+      "phase": "application-context"
+    },
+    {
+      "error_type": "SSLError",
+      "reason": "SSLV3_ALERT_CERTIFICATE_UNKNOWN",
+      "phase": "application-context"
+    },
+    {
+      "error_type": "SSLError",
+      "reason": "SSLV3_ALERT_CERTIFICATE_UNKNOWN",
+      "phase": "application-context"
+    },
+    {
+      "error_type": "SSLError",
+      "reason": "SSLV3_ALERT_CERTIFICATE_UNKNOWN",
+      "phase": "application-context"
+    },
+    {
+      "error_type": "SSLError",
+      "reason": "SSLV3_ALERT_CERTIFICATE_UNKNOWN",
+      "phase": "application-context"
+    },
+    {
+      "error_type": "SSLError",
+      "reason": "SSLV3_ALERT_CERTIFICATE_UNKNOWN",
+      "phase": "application-context"
+    },
+    {
+      "error_type": "SSLError",
+      "reason": "SSLV3_ALERT_CERTIFICATE_UNKNOWN",
+      "phase": "application-context"
+    },
+    {
+      "error_type": "SSLError",
+      "reason": "SSLV3_ALERT_CERTIFICATE_UNKNOWN",
+      "phase": "application-context"
+    },
+    {
+      "error_type": "SSLError",
+      "reason": "SSLV3_ALERT_CERTIFICATE_UNKNOWN",
+      "phase": "application-context"
+    },
+    {
+      "error_type": "SSLError",
+      "reason": "SSLV3_ALERT_CERTIFICATE_UNKNOWN",
+      "phase": "application-context"
+    },
+    {
+      "error_type": "SSLError",
+      "reason": "SSLV3_ALERT_CERTIFICATE_UNKNOWN",
+      "phase": "application-context"
+    },
+    {
+      "error_type": "SSLError",
+      "reason": "SSLV3_ALERT_CERTIFICATE_UNKNOWN",
+      "phase": "application-context"
+    },
+    {
+      "error_type": "SSLError",
+      "reason": "SSLV3_ALERT_CERTIFICATE_UNKNOWN",
+      "phase": "application-context"
+    },
+    {
+      "error_type": "SSLError",
+      "reason": "SSLV3_ALERT_CERTIFICATE_UNKNOWN",
+      "phase": "application-context"
+    },
+    {
+      "error_type": "SSLError",
+      "reason": "SSLV3_ALERT_CERTIFICATE_UNKNOWN",
+      "phase": "application-context"
+    },
+    {
+      "error_type": "SSLError",
+      "reason": "SSLV3_ALERT_CERTIFICATE_UNKNOWN",
+      "phase": "application-context"
+    },
+    {
+      "error_type": "SSLError",
+      "reason": "SSLV3_ALERT_CERTIFICATE_UNKNOWN",
+      "phase": "application-context"
+    },
+    {
+      "error_type": "SSLError",
+      "reason": "SSLV3_ALERT_CERTIFICATE_UNKNOWN",
+      "phase": "application-context"
+    },
+    {
+      "error_type": "SSLError",
+      "reason": "SSLV3_ALERT_CERTIFICATE_UNKNOWN",
+      "phase": "application-context"
+    },
+    {
+      "error_type": "SSLError",
+      "reason": "SSLV3_ALERT_CERTIFICATE_UNKNOWN",
+      "phase": "application-context"
+    },
+    {
+      "error_type": "SSLError",
+      "reason": "SSLV3_ALERT_CERTIFICATE_UNKNOWN",
+      "phase": "application-context"
+    },
+    {
+      "error_type": "SSLError",
+      "reason": "SSLV3_ALERT_CERTIFICATE_UNKNOWN",
+      "phase": "application-context"
+    },
+    {
+      "error_type": "SSLError",
+      "reason": "SSLV3_ALERT_CERTIFICATE_UNKNOWN",
+      "phase": "application-context"
+    },
+    {
+      "error_type": "SSLError",
+      "reason": "SSLV3_ALERT_CERTIFICATE_UNKNOWN",
+      "phase": "application-context"
+    },
+    {
+      "error_type": "SSLError",
+      "reason": "SSLV3_ALERT_CERTIFICATE_UNKNOWN",
+      "phase": "application-context"
+    },
+    {
+      "error_type": "SSLError",
+      "reason": "SSLV3_ALERT_CERTIFICATE_UNKNOWN",
+      "phase": "application-context"
+    }
+  ],
+  "page_errors": [],
+  "external_requests": [],
+  "websockets": [],
+  "blocked_requests": [],
+  "runtime": {
+    "status": "PASS_SUPERVISED_NONROOT_WEB_AND_RUST_RUNNING",
+    "container": "541a94ed453200c73b54556293c7288c35b685476b4892c81efc597bab1f9fc5",
+    "port": 35091,
+    "database": "lajur_dp70_runtime_final",
+    "source_fingerprint": "b0daba5e3aa9a7cad41f43ff4b2e0c580e89ec437a99b47d697dc0f118ca8a94",
+    "binary_sha256": "e13bdf250cd6b4f624841a36ae626403bed7845534a290bb27ae417a7545284c",
+    "registry_sha256": "611eb2aec3fb8507c195f94301559b3dcd052b437e4bac1b755385105045872f",
+    "checkout_head": "f50d49bb3517507ba9751f4deef17bc00afd637e"
+  },
+  "transport": {
+    "kind": "strict-loopback-CONNECT-TLS-to-actual-ASGI",
+    "connect_allowlist": [
+      "kas-bank-fixture.up.railway.app:443"
+    ],
+    "certificate": "ephemeral self-signed SAN; browser exception only in this isolated proxy context",
+    "postgres": "network-none internal-loopback127.0.0.1; realPGTLSverify-full+genuineIAB; noRailwayperformanceclaim",
+    "framing": "HTTP1.1 Connection close; buffered ASGI body, no paint/performance claim"
+  },
+  "browser_version": "151.0.7922.34",
+  "proxy_closed": true,
+  "all_owned_browser_resources_closed": true
+}

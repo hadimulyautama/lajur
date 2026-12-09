@@ -1,0 +1,25 @@
+{
+  "status": "PASS_CORRECTION_DELETE_COMMITTED",
+  "completed": [
+    "before",
+    "correct_after_lunas",
+    "delete_allocation2",
+    "delete_allocation1",
+    "delete_dp",
+    "verify"
+  ],
+  "proof": {
+    "original_journal_hash_unchanged": true,
+    "balanced": true,
+    "balances": {
+      "P86_AP": -5000000000,
+      "P86_GRNI": 0,
+      "P86_INV": 10000000000,
+      "P86_DP": 0,
+      "1110": -9000000000
+    },
+    "allocation1_history_versions": 3,
+    "dp_deleted": true
+  },
+  "exit_code": 0
+}

@@ -1,0 +1,8 @@
+{
+  "status": "PASS",
+  "frontend": 14,
+  "rust_runtime_check": "PASS",
+  "typescript": "PASS",
+  "full_ci": false,
+  "scope": "frontend recovery/detail delta; no browser or hosted claim"
+}

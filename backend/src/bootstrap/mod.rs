@@ -55,6 +55,11 @@ impl Services {
             business_day_at(time::OffsetDateTime::now_utc()),
         )
     }
+    pub fn scope_advances(&self,context:Arc<VerifiedContext>)->(Actor,crate::business::use_cases::advances::Advances<crate::persistence::repositories::advances::Repository>,Day){
+        let(actor,identity,guard)=self.context_parts(context);
+        let repository=crate::persistence::repositories::advances::Repository::new(Arc::clone(&self.dao),identity,guard);
+        (actor,crate::business::use_cases::advances::Advances::new(repository),business_day_at(time::OffsetDateTime::now_utc()))
+    }
     fn context_parts(&self, context: Arc<VerifiedContext>) -> (Actor, DbIdentity, StartGuard) {
         let actor = Actor {
             id: context.actor().clone(),
@@ -103,6 +108,7 @@ pub fn configure(database: Arc<Database>, verifier: Arc<Verifier>) -> Applicatio
         .with_routing(|routes, _| {
             routes.api(endpoints::receiving::register);
             routes.api(endpoints::purchasing::register);
+            routes.api(endpoints::advances::register);
             routes.health("/up");
         })
 }

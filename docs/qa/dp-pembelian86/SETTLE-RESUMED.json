@@ -1,0 +1,24 @@
+{
+  "status": "PASS_ORACLE_COMMITTED",
+  "completed": [
+    "receipt1",
+    "invoice1",
+    "allocation1",
+    "receipt2",
+    "invoice2",
+    "allocation2",
+    "payment",
+    "verify"
+  ],
+  "balances": {
+    "P86_AP": -5000000000,
+    "P86_DP": 0,
+    "P86_GRNI": 0,
+    "P86_INV": 10000000000
+  },
+  "remaining": [
+    "2000000000",
+    "3000000000"
+  ],
+  "exit_code": 0
+}

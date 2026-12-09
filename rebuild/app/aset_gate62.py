@@ -34,7 +34,10 @@ def health_readiness(c):
 def system_catalogue(c):
     selected=contract(c)
     if not selected.ready(c):raise ValueError('Metadata aset belum terverifikasi.')
-    return selected.SYSTEM_AFTER
+    # Settlement69 delegates readiness to70 when installed; its System digest
+    # must follow the same verified successor, including after a DB restart.
+    from . import advances_startup70 as advances
+    return advances.SYSTEM_AFTER if selected is settlements and advances.installed(c)else selected.SYSTEM_AFTER
 
 async def async_ready(c):
     for selected in(settlements,receiving,goods_purchasing,tax_purchasing,purchasing,dependency,automation):

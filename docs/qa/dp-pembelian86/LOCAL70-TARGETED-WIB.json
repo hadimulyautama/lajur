@@ -1,0 +1,54 @@
+{
+  "status": "PASS_LOCAL_DELTA_TARGETED_ONLY",
+  "head": "f50d49bb3517507ba9751f4deef17bc00afd637e",
+  "base": "0cc185a21856fa2987cb0451ddc1f25acbc195fc",
+  "plan": {
+    "paths": [
+      "backend/migrations/0070_uang_muka_pembelian_adaptor.sql",
+      "backend/migrations/0070_uang_muka_pembelian_perintah.sql",
+      "backend/src/persistence/dao/advances.rs",
+      "docs/DP-PEMBELIAN86-CHECKPOINT.md",
+      "docs/qa/dp-pembelian86/BUSINESS-DAY70.json",
+      "docs/qa/dp-pembelian86/CALIBRATION70-WIB-SEAL.json",
+      "docs/qa/dp-pembelian86/CALIBRATION70-WIB.json",
+      "rebuild/app/advances_startup70.py",
+      "rebuild/qa/dp86/business_day70.py",
+      "rebuild/qa/dp86/fresh_wib_fixture70.py",
+      "rebuild/qa/dp86/prepare_wib_operator70.py",
+      "rebuild/qa/dp86/run_wib_operator70.py",
+      "rebuild/tools/advances70_maintenance.py"
+    ],
+    "syntax": [
+      "rebuild/app/advances_startup70.py",
+      "rebuild/qa/dp86/business_day70.py",
+      "rebuild/qa/dp86/fresh_wib_fixture70.py",
+      "rebuild/qa/dp86/prepare_wib_operator70.py",
+      "rebuild/qa/dp86/run_wib_operator70.py",
+      "rebuild/tools/advances70_maintenance.py"
+    ],
+    "tests": [
+      "rebuild/tests/test_advances70_maintenance.py",
+      "rebuild/tests/test_advances_ingress.py",
+      "rebuild/tests/test_advances_startup70.py",
+      "rebuild/tests/test_ci_targeted.py",
+      "rebuild/tests/test_purchasing69_maintenance.py",
+      "rebuild/tests/test_purchasing_ingress.py",
+      "rebuild/tests/test_purchasing_startup69.py",
+      "rebuild/tests/test_purchasing_web.py",
+      "rebuild/tests/test_receiving_ingress.py",
+      "rebuild/tests/test_receiving_process.py",
+      "rebuild/tests/test_receiving_startup68.py",
+      "rebuild/tests/test_receiving_web.py"
+    ],
+    "full_ci": "NOT RUN",
+    "integration_review_needed": true,
+    "excluded": [
+      "PostgreSQL",
+      "Chromium",
+      "migration/restore",
+      "full suite"
+    ]
+  },
+  "exit_code": 0,
+  "stderr_tail": "......\n----------------------------------------------------------------------\nRan 6 tests in 0.112s\n\nOK\n..........\n----------------------------------------------------------------------\nRan 10 tests in 0.061s\n\nOK\n...\n----------------------------------------------------------------------\nRan 3 tests in 0.149s\n\nOK\n......................\n----------------------------------------------------------------------\nRan 22 tests in 0.079s\n\nOK\n.............................\n----------------------------------------------------------------------\nRan 29 tests in 0.033s\n\nOK\n.........\n----------------------------------------------------------------------\nRan 9 tests in 0.049s\n\nOK\n.....\n----------------------------------------------------------------------\nRan 5 tests in 0.194s\n\nOK\n.....\n----------------------------------------------------------------------\nRan 5 tests in 0.040s\n\nOK\n"
+}

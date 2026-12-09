@@ -1,0 +1,46 @@
+{
+  "registry_state": "COMMITTED70",
+  "other_clients": [],
+  "snapshot_after_equal": true,
+  "target_restore": [
+    103953,
+    "postgres",
+    true,
+    "lajur-index32-backup:e687642052904f0ebdecc0152975a50a"
+  ],
+  "free_bytes": 1749622784,
+  "dumps": [
+    {
+      "path": "/var/lib/postgresql/lajur-release-advances70/runs/e687642052904f0ebdecc0152975a50a/source-frozen.dump",
+      "bytes": 6491343
+    },
+    {
+      "path": "/var/lib/postgresql/lajur-release-advances70/runs/e687642052904f0ebdecc0152975a50a/target70-restore/source-frozen.dump",
+      "bytes": 6685704
+    },
+    {
+      "path": "/var/lib/postgresql/lajur-release-purchasing69/runs/2987fb5724494d98a042c4c68b7527d3/source-frozen.dump",
+      "bytes": 6203187
+    },
+    {
+      "path": "/var/lib/postgresql/lajur-release-purchasing69/runs/2987fb5724494d98a042c4c68b7527d3/target69-restore/source-frozen.dump",
+      "bytes": 6491343
+    },
+    {
+      "path": "/var/lib/postgresql/lajur-release-purchasing69-second62ff/runs/62ff20567c8e4f57a5df315c867a57a4/source-frozen.dump",
+      "bytes": 6203187
+    },
+    {
+      "path": "/var/lib/postgresql/lajur-release-purchasing69-first80ed/runs/80ed656bbea0454da5d450e5245bc6b4/source-frozen.dump",
+      "bytes": 6203641
+    },
+    {
+      "path": "/var/lib/postgresql/lajur-release-receiving68/runs/b3b9ab55cb874966a5043924d30af172/source-frozen.dump",
+      "bytes": 5914707
+    },
+    {
+      "path": "/var/lib/postgresql/lajur-release-receiving68/runs/b3b9ab55cb874966a5043924d30af172/target68-restore/source-frozen.dump",
+      "bytes": 6203637
+    }
+  ]
+}

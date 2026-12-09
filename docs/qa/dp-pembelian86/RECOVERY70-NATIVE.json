@@ -1,0 +1,6 @@
+{
+  "status": "PASS_NATIVE_RECOVERY_CASES",
+  "exit_code": 0,
+  "stdout": "{\"status\": \"PASS_FINAL_SOURCE_RECOVERY_AND_CANONICAL_RACE\", \"completed\": [\"master\", \"order\", \"dp\", \"cancel_before_save\", \"applied_returns_ack\", \"race_cancel_before_save\", \"race_save_before_cancel\"], \"source\": \"06c93a6119977f5e0941f8578bbddd45e3ed5fb6a559c69c6ff986b6911012b2\"}\n",
+  "stderr": ""
+}

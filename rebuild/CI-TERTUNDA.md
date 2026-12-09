@@ -1276,3 +1276,40 @@ AVERAGE/zero-allocation dan source192/target197restore500MB/CPU0,5PASS.
 Receipt kegagalan awal tetap tersimpan dan sudah direkonsiliasi. FullCI NOT_RUN.
 Source abad88a; hanya catatan QA sesudahnya. TargetedGitHub exact dan Beta
 masih tertunda. Bukti docs/qa/pembelian85/FINAL-LOCAL-QA.json.
+
+## Penutupan paket85 aktif —9Desember2026
+App7d11883, PR85 exact targeted48298124500 dua job SUCCESS, Railway web
+960b3383 SUCCESS, DBreader0d73583/9133dc4e, schema0069. FullCI NOT_RUN;
+tidak ada perintah perrun, skip/bypass atau perubahan workflow. Readerflags0,
+drain, backup source192/restore, migrasi69/target197restore4sequence,
+UNFROZEN dan aktivasi resmi lulus. Empat engine×dua perusahaan fresh/ready;
+jurnal14/baris28 tetap, tidak hostedfinancialPOST. Detail PEMBELIAN85-RILIS.md.
+Cakupan penuh lintasmodul, Safari/WebKit, visualhostedafterlogin, lostvolume/PITR
+belum diuji; tidak disamakan dengan kelulusan fixture. Catatan diterbitkan
+terpisah, tidak mengganti pin aplikasi atau memerlukan deploy kosong.
+
+## DP Pembelian86 — prapromosi9Desember2026
+
+Sourceaplikasid3caaba / registry70fd5d77f. FullCI **NOT_RUN**; tidakada
+perintahperrun, bypass, skipciatauubahworkflow. Selektorlocalexact55berkas
++31ASTPASS,15frontend/12Rustdomain/buildruntime+LinuxARMPASS.
+QAindependen6kasusChromium390/1366(6perintahkeuanganUI), raceSQLdua
+arah/periodetutup/faultinversetertaut, saldoperinvoice/cutoff, RLSdan
+reader70onschema69A/BTLSgenuinelulus.
+
+Finaloperatorbd7ed86ba6b743cdb0e6f4b4e78cddc2 pada499998720byte
+(request500000000, alignkernel)/CPU0,5: source197/target200tables,
+4sequence, dua restorecocok, factsold tetap,21,222detik, maxtersampel
+382005248byte/20ms,0OOM,UNFROZEN. Rehearsalgagalpertamaakumulasilab
+tetapFAILdan sudahdirekonsiliasitanpareplaySQL. Temuan503aliasSQL
+readerditutupdan diujiulangsourcefinal.
+
+TargetedGitHubexact, push/PRdanrolloutBeta reader70flag0/drain/backup/
+migrasi/restore/aktivasi/SHA/HTTPS **MASIHTERTUNDA**. Beta85tidakdiubah.
+Safari/hostedwrite/fullCI/lost-volume/PITR belumdibuktikan. Scope,receipt
+danbatas: docs/qa/dp-pembelian86/FINAL-LOCAL-QA.json dan browser-final/
+QA86-BROWSER-INDEPENDENT.md. Minimumrollbacksetelah70reader70flag0,
+bukandowngradeskemaataurestoredatalamaatastercatatbarusah.
+
+### DP86 revisi WIB setelah healthcheck0cc gagal
+CI penuh tetap TIDAK DIJALANKAN; workflow428957709 disabled_manually terverifikasi. Targeted0cc48341461023 dan readeracb48342013955 historis lulus, bukan kelulusan head revisi. Revisi2guardtanggal sudah lulus12file unit delta, oracle12kasus, QA independen390/1366, serta migrasi/duarestore exact500MB; targetedGitHub headbaru dan promosiBeta masih menunggu. Kegagalan health0cc terjadi sebelum migrasi, sumber69 tetap. Refundbarang/aset adalah paket berikut, bukan86.

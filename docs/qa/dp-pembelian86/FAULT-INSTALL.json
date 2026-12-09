@@ -1,0 +1,6 @@
+{
+  "status": "INSTALLED_OWNED_FIXTURE_ONLY",
+  "target_business": "ump70/4db1c0fa-69d4-434a-b8e6-2a705ebff415/v2/alokasi",
+  "receipt": "BEGIN\nDO\nCREATE FUNCTION\nREVOKE\nCREATE TRIGGER\nCOMMIT\n",
+  "error": ""
+}
