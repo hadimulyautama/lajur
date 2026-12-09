@@ -1,6 +1,6 @@
 //! Settlement SQL dispatch on the same bounded, genuine-principal transport.
 //! This is calibrated from the complete69 installer, never from an env override.
-pub const REGISTRY_SHA: Option<&str> = Some("561aecae22950948c4fecb2d840cc86fe417f3c65c91e96e503c279ca40ca4a0");
+pub const REGISTRY_SHA: Option<&str> = Some("de71c6008c7a9871942a7b24d936aae60c2bdc2a12b24a891c828e8b2a8f59aa");
 pub const PRESENT_SQL: &str =
     "SELECT to_regprocedure('lajur.registri_penyelesaian69()')IS NOT NULL";
 pub const REGISTRY_SQL: &str = "SELECT lajur.registri_penyelesaian69()";

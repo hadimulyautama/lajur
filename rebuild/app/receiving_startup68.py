@@ -57,7 +57,7 @@ def ready(c):
 async def async_ready(c):
  if not pinned():return False
  from . import purchasing_startup69 as successor
- if await(await c.execute(successor.STARTUP_FOOTPRINT)).fetchone()==(True,):return await successor.async_ready(c)
+ if await(await c.execute(successor.FOOTPRINT)).fetchone()==(True,):return await successor.async_ready(c)
  if await(await c.execute(FOOTPRINT)).fetchone()!=(True,):return False
  if await(await c.execute(AVAILABLE)).fetchone()!=(True,):return False
  for q,p,e in catalogue_checks():

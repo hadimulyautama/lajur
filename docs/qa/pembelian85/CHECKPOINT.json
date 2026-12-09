@@ -1,6 +1,6 @@
 {
-  "status": "IN_PROGRESS_READ_API_UI_AND_NATIVE69_CALIBRATION_PROVEN_NOT_RELEASED",
-  "updated_at": "2026-12-09T10:46:14.070155+00:00",
+  "status": "QA_BROWSER_DELTA_PASS_OPERATOR_AND_ZERO_ALLOCATION_PENDING_NOT_RELEASED",
+  "updated_at": "2026-12-09T11:47:16.079759+00:00",
   "owner": "root",
   "baseline": {
     "release": 84,
@@ -219,21 +219,19 @@
     "grants_scope": "Only public preview/save/read RPCs and native metadata registry in owned disposable fixture; internal helpers private"
   },
   "remaining": [
-    "Commit populated fixture registry tail with exact metadata validation; wire/check shared worker/startup and legacy readiness",
-    "Canonical two-method/role/period/fault/replay/concurrency deltas and integrated supplier report proof",
-    "Actual authenticated HTTP and browser end-to-end on final exact candidate at390/1366; WebKit not claimed",
-    "Sealed operator source/target backup+restore, code rollback and capacity",
-    "Exact targeted remote checks, one combined push/release and safe live read smoke"
+    "Independent tenantB zero-derived allocation CRUD proof; average return CRUD already committed and reconciled",
+    "Sealed operator68-to69 source/target backup+restore, capacity, final source fault rollback proof",
+    "Exact local/remote targeted checks; one combined release reader69-on68 flags0, drain, migrate69, activation and safe live readback"
   ],
   "source_sha256": {
-    "backend/migrations/0069_penyelesaian_pembelian.sql": "fdefe9fd0037286b7ef65a3acdb465ce17fc01bfb5b5227a4f66d3cf9e7cf43f",
+    "backend/migrations/0069_penyelesaian_pembelian.sql": "5c069c05b978f9f6c63d0de43cc22b3cf26d18b21dea269ad5898123e9194d64",
     "backend/migrations/0069_penyelesaian_pembelian_baca.sql": "83a972c09724f6ee5900c1f0ff8ca77385cfcc75a76716299feda4a28a3e9dbd",
     "backend/src/bootstrap/mod.rs": "f1b202b67d75420aa0ff6640824f1b0c28cc6d97c21e402de08ddcabf1091edf",
     "backend/src/business/models/purchasing_reads.rs": "5d8ea1368b4f5b2d23f5d4af21bd716f581e3aa1efead0b47119ec691c9d3010",
     "backend/src/business/ports/purchasing.rs": "7a7630ca8e13dea008b08b79c3e824e0c8d4ffd095f493e573f2ef5728620fb1",
     "backend/src/business/use_cases/purchasing.rs": "b1273461f50cc90022e5fb7ab3f5c79556f52ceaf86261b970c80149f518ecb3",
     "backend/src/persistence/dao/mod.rs": "9aa0eac50b3b23369761a827bab8344b73bdb760fda44caa8465cb099e78e881",
-    "backend/src/persistence/dao/purchasing.rs": "9cc2d4494570d69d6c212bc56f8d068736a8c4662095ee87040f4c01ccdd9acd",
+    "backend/src/persistence/dao/purchasing.rs": "ab01de0ee1c5850ce888babb6bba1b6c5f8617a899e72f4be563fdb2d81da51d",
     "backend/src/persistence/dao/receiving.rs": "015c207912b44480181cef065cc2586fe041872547ba984c2e779a8a12d41944",
     "backend/src/persistence/repositories/mod.rs": "9aa0eac50b3b23369761a827bab8344b73bdb760fda44caa8465cb099e78e881",
     "backend/src/persistence/repositories/purchasing.rs": "fb8fdae98393c4430c4328e680b0e28974ab5157a48ffad70baf77ed0a9c742a",
@@ -249,7 +247,7 @@
     "frontend/src/components/PagedTransactions.test.tsx": "d3a2526f52d51f0a0f77cee4de8966a0791f19f3313b5e1a244c6c3d2eb5b5da",
     "frontend/src/components/PagedTransactions.tsx": "b46147859304ce93da3372305b0ff7419bc66c3c6c6ce42c318770128baa4dac",
     "frontend/src/components/paged-transactions.scss": "b5ec71b727bfc4a6dd769df132118a181c47cbf17d2eedb9c15ae2fc5181f45a",
-    "frontend/src/purchasing/App.tsx": "5156bd34d54207c5dfe4f42a32aa1881510a9f54aafa64661263bcf2e8c31996",
+    "frontend/src/purchasing/App.tsx": "41fc2abb8cba3c028b9cb34f8185d86b7f43824c4f9729f6f0475ff139ac311c",
     "frontend/src/purchasing/DocumentForm.test.tsx": "619ac279c408a1c2300494b9029b11a507459b12436ae4e8f0b461d6164fdc07",
     "frontend/src/purchasing/DocumentForm.tsx": "15d33bd62d6a436c8baace80286cd49ac5945eb4f70f3a08013f7ece80b33181",
     "frontend/src/purchasing/api.ts": "e0bb825960cbc046d98722c58a7821a8ea7928828f76d6fe3351c7d1d600dfaa",
@@ -257,7 +255,7 @@
     "frontend/src/receiving/App.tsx": "39e7e8c71f0f4397d1f679a2489a9281a94c1d413f1cbfa313589dca2aad3d29",
     "frontend/src/receiving/api.ts": "647f46da3678c6bc5f734885d774836b661f874ed38324a72ebf9fd87f6e2faa",
     "frontend/vite.config.ts": "7b7141dad6f25f845c3f13d5a1ab1d4b77cb6fcf9addb198b972502343e182ea",
-    "rebuild/app/aset_gate62.py": "8a096a819816e48b6a45de6fd91b599a54a002bacbf050f262a9fa6ffe4db76b",
+    "rebuild/app/aset_gate62.py": "748a9e98391d9d09417c7b3f7976004837c65d83a4dca9b6cabe86c7cb3dc7d6",
     "rebuild/app/frontend_assets.py": "b8302db5ca0b6a5f217bcec01b5723fc95dcb49dfc7a421299b1c80a9bb7a071",
     "rebuild/app/main.py": "04407cba3f4c6d88f14e1ac2356e4612bb00243ff1d09724cf426b10e56f0840",
     "rebuild/app/pembelian_bayar.py": "a88dbbdafb0b3e14b21395b31b9f00c3c0cb02ed216d67e1471528aeeef60061",
@@ -265,10 +263,10 @@
     "rebuild/app/pembelian_navigasi67.py": "76e744bc454f441019c749481d8842f76499b534316c9c97e431876624e2dcc8",
     "rebuild/app/pembelian_web.py": "66654fad60b42b870d60b635ee3a70e6c1cc4b1e968aff0222284b312d65691f",
     "rebuild/app/purchasing_api.py": "512524c12299fc966f2f54258a475ec6a32d202dc60787547fb2a0fd7cddbce8",
-    "rebuild/app/purchasing_startup69.py": "16912ba7cb3e6dc4f86bb3ad7139b3c2d884037338f9c55564b632111edf62c5",
+    "rebuild/app/purchasing_startup69.py": "47570822d9ee870c290cf1e077357c208d18ccb60f367ea2abb27fbbd56154f5",
     "rebuild/app/purchasing_web.py": "8c5e0b45cbf7fbd2d771681a2264a2dfad56f3938a251f1d9b7f947172c712ca",
     "rebuild/app/receiving_api.py": "344ca90bd08e2772194d5c86e73ad6f6b14959d57a21a57b306aeef621809418",
-    "rebuild/app/receiving_startup68.py": "06679e5da0ea88fa45d44f5046148aed558ff4c1828072ca468f326b215d0dda",
+    "rebuild/app/receiving_startup68.py": "e2d665699e9a3131d78bbb17485522d56220277aad6ecaa19573cc118ac4ea52",
     "rebuild/app/receiving_web.py": "866604b85be04e03f26e9b9d2af0353324ec060ba1fbc20ce8f7cc7898a273d9",
     "rebuild/app/utang_pemasok.py": "b3e137df1624d688387b92898a8249b8037c9efb80d8a5bd0e116892f2dd723f",
     "rebuild/tests/test_frontend_assets.py": "ac23dbd6c2b4fd50e31744ffa329f3f6f5564b35c7893f456bd80c7cd79c96d1",
@@ -283,15 +281,67 @@
     "wired": true,
     "read_rpc_installed": true,
     "fixture_only": true,
-    "registry_sha": "561aecae22950948c4fecb2d840cc86fe417f3c65c91e96e503c279ca40ca4a0",
-    "registry_tail_not_yet_committed_to_populated_fixture": true
+    "registry_sha": "de71c6008c7a9871942a7b24d936aae60c2bdc2a12b24a891c828e8b2a8f59aa",
+    "registry_tail_not_yet_committed_to_populated_fixture": false
   },
   "permission_status": "Explicit user approval received and applied fixture-first; no repeat approval needed for the same shared adapters/readers/version scope",
   "builds": {
     "typescript": "PASS",
     "frontend_vite": "PASS",
     "rust_native_runtime_reader_tests": "PASS",
-    "rust_linux_candidate": "NOT_YET_BUILT",
-    "frontend_warning": "Bootstrap Sass dependency deprecation only"
-  }
+    "rust_linux_candidate": "PASS_OFFLINE_NATIVE_ARM64",
+    "frontend_warning": "Bootstrap Sass dependency deprecation only",
+    "rust_linux_binary_sha256": "116a41e4b09f6484046c226e5f9230aa5c50dcbcda0ced3126cac26c540c7042"
+  },
+  "limitations": [
+    "WebKit2203 strict local proxyTLS failed before first applicationHTTP; Safari/WebKit app flow not verified",
+    "No hosted financial writes or fullCI",
+    "Cross-month append tested in unit fixture, not 12-row actual browser fixture",
+    "Actual System login not supplied in fixture; catalog/security readiness verified, not claimed as a worker dispatch test"
+  ],
+  "browser_disposition": {
+    "QA85-01": "Fixed latest-active sibling allocation; independent desktop restore15to20 passed",
+    "QA85-02": "Fixed stale revision cache after ACK; independent immediate mobile create/update/delete passed",
+    "source_fingerprint": "f7b3eab368337c2ab70994086d75c85cb68ca8a778a71b2da5451d946bc15208",
+    "final_A": {
+      "stock_kg": "1225",
+      "stock_minor": "1225000000",
+      "ap_minor": "500000000",
+      "grni_minor": "0",
+      "supplier_credit_minor": "175000000",
+      "cash1110_minor": "-4900000000",
+      "journals": 109
+    },
+    "average_B": "Independent actor reports return create/update/delete committed, stock15kg/value30000minor AP30000 credit0; final manifest pending"
+  },
+  "external_receipts": [
+    {
+      "path": "/Users/wahidnurhani/Documents/Codex/2026-11-25/task/lajur-kas-bank61-runtime/pembelian85/ASYNC69-PUBLIC-READINESS.json",
+      "sha256": "207d6efa8a49ab44a6ec30c77f1c9bd0904ce38ce642ed4a4871dca288f4b516"
+    },
+    {
+      "path": "/Users/wahidnurhani/Documents/Codex/2026-11-25/task/lajur-kas-bank61-runtime/pembelian85/INVOICE69-CONCURRENCY.json",
+      "sha256": "16a06ac12139821bf224780d05540ad3035f417ec922b095592b613e5b66ba66"
+    },
+    {
+      "path": "/Users/wahidnurhani/Documents/Codex/2026-11-25/task/lajur-kas-bank61-runtime/pembelian85/SNAPSHOT69-DELTA-INSTALL.json",
+      "sha256": "4d99826afd2f103a165e1d93b0019143fd0c38c79bd621ac4b1101e4f763a792"
+    },
+    {
+      "path": "/Users/wahidnurhani/Documents/Codex/2026-11-25/task/lajur-kas-bank61-runtime/pembelian85/CALIBRATION69-CATALOGUE2-de71c6008c7a.json",
+      "sha256": "7f9019e8813fd91c4c07c297a050faf2db69f99791552e2c70dded72d0e20be2"
+    },
+    {
+      "path": "/Users/wahidnurhani/Documents/Codex/2026-11-25/task/lajur-kas-bank61-runtime/pembelian85/ui85/QA85-BROWSER-INDEPENDENT.json",
+      "sha256": "955c9b0680628fa63b29b791cf079b288343cf5b1008307a161da51e171596e5"
+    },
+    {
+      "path": "/Users/wahidnurhani/Documents/Codex/2026-11-25/task/lajur-kas-bank61-runtime/pembelian85/ui85/QA85-BROWSER-DELTA3.json",
+      "sha256": "36047147d15e2031b50dce7fe4d03cc2a72bcf25d9c1771499cc07925fa58a0e"
+    },
+    {
+      "path": "/Users/wahidnurhani/Documents/Codex/2026-11-25/task/lajur-kas-bank61-runtime/pembelian85/ACCOUNTING69-ROUNDING-DELTA.json",
+      "sha256": "e420d70d9d76ac7845caadf03d159f0bd5add3c49c647a4e99943f4a8be089bd"
+    }
+  ]
 }

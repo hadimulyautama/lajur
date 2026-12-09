@@ -8,7 +8,7 @@ Keputusan langsung pengguna, 9 Desember 2026: tiga agenda berikut menjadi
 3. Detail, Ubah, Hapus, dan Duplikat pada dokumen Pembelian terkait, sesuai
    status dan dependensi. Bukan audit ulang CRUD seluruh aplikasi.
 
-Status: kontrak/review sumber selesai; implementasi, pengujian runtime,
+Status awal (superseded oleh checkpoint terakhir di bawah): kontrak/review sumber selesai; implementasi, pengujian runtime,
 push dan deployment paket ini **belum selesai**. Paket85 adalah label internal,
 belum nomor PR atau deployment. Tidak ada tanggal rilis yang dijanjikan.
 
@@ -140,3 +140,25 @@ Dokumentasi resmi dibaca seperlunya, bukan inspeksi akun:
 [Retur/debitmemo/refund](https://kledo.com/faq/tag/retur-pembelian/),
 [kontrol penerimaan tertagih](https://kledo.com/faq/kategori/pembelian/6/).
 Tidak menganggap seluruh field/status Kledo sudah diverifikasi.
+
+## Checkpoint terakhir 9Desember — sebelum operator dan promosi
+
+Implementasi API/React dan sambungan canonical reader/writer69 sudah berjalan di
+PostgreSQL18.7 sintetis. Registry final de71c6008c7a...;197tabel/66marker.
+Chromium1366/390 benar-benar melakukan entry/Ubah/Hapus Retur dan Refund,
+Tagihan dan Duplikat/Batal; dua P1 yang ditemukan QA sudah diperbaiki dan
+uji delta independen lulus. Bukti awal yang merah tetap disimpan, bukan
+disebut PASS retroaktif. Konkurensi Tagihan: satu menang, satu ditolak,
+replay tanpa jurnal tambahan, pembalik sah. Katalog startup sinkron/async
+genuine principal A/B pada68/69 lulus tanpa SELECT marker privat.
+
+Operator menggunakan mesin cadangan empat sequence existing, bukan mesin
+baru.27unit operator dan5unit startup lulus; kalibrasi migrasi/rollback
+katalog lengkap lulus. Cadangan/pemulihan aktual serta promosi belum selesai.
+Rata-rata Retur CRUD lulus menurut peninjau independen; uji transaksi alokasi
+nilai nol sedang dituntaskan. Tidak ada push/deploy/CI penuh atau write Beta.
+Rollback kode sesudah69 minimum reader69 flags0; jangan jalankan reader68
+atau restore menimpa fakta baru. Return rilis ini hanya Tagihan dari Penerimaan,
+bukan tagihan langsung lama; variance harga/PPN yang tidak didukung ditahan.
+Safari/WebKit aplikasi belum teruji karena TLS proxy lokal gagal sebelumHTTP.
+Rujukan exact hash, receipt, batas dan gerbang: docs/qa/pembelian85/CHECKPOINT.json.

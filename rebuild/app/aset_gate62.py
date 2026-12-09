@@ -2,7 +2,7 @@
 import os
 from . import aset_startup62 as spec,aset_startup63 as automation,aset_startup64 as dependency,aset_startup65 as purchasing,aset_startup66 as tax_purchasing,pengadaan_startup67 as goods_purchasing,receiving_startup68 as receiving
 from . import purchasing_startup69 as settlements
-FOOTPRINT='SELECT ('+spec.FOOTPRINT[7:]+')OR('+automation.FOOTPRINT[7:]+')OR('+dependency.FOOTPRINT[7:]+')OR('+purchasing.FOOTPRINT[7:]+')OR('+tax_purchasing.FOOTPRINT[7:]+')OR('+goods_purchasing.FOOTPRINT[7:]+')OR('+receiving.FOOTPRINT[7:]+')OR('+settlements.STARTUP_FOOTPRINT[7:]+')'
+FOOTPRINT='SELECT ('+spec.FOOTPRINT[7:]+')OR('+automation.FOOTPRINT[7:]+')OR('+dependency.FOOTPRINT[7:]+')OR('+purchasing.FOOTPRINT[7:]+')OR('+tax_purchasing.FOOTPRINT[7:]+')OR('+goods_purchasing.FOOTPRINT[7:]+')OR('+receiving.FOOTPRINT[7:]+')OR('+settlements.FOOTPRINT[7:]+')'
 
 def configured():return 'LAJUR_ASET_TETAP_ENABLED'in os.environ
 
@@ -38,6 +38,6 @@ def system_catalogue(c):
 
 async def async_ready(c):
     for selected in(settlements,receiving,goods_purchasing,tax_purchasing,purchasing,dependency,automation):
-        row=await c.execute(selected.STARTUP_FOOTPRINT if selected is settlements else selected.FOOTPRINT)
+        row=await c.execute(selected.FOOTPRINT)
         if await row.fetchone()==(True,):return await selected.async_ready(c)
     return await spec.async_ready(c)

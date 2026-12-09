@@ -1260,3 +1260,12 @@ ada di docs/qa/pembelian85/CHECKPOINT.json. SQL fixture/core, form mocks,
 API ingress/session, list paging, Rust DTO dan build lulus sesuai cakupan;
 bukan kelulusan penuh atau browser terpadu. Pengujian akhir HTTP/browser,
 konkurensi, operator/cadangan/pemulihan dan targeted remote exact tertunda.
+
+## Paket85 — delta browser dan successor69 final, prapromosi
+FullCI NOT_RUN; tanpa perintah per-run, tidak skip/bypass. Registry de71c6008c7a...
+menggantikan pin561... pada checkpoint sebelumnya. Dua P1 browser sudah
+diperbaiki dan delta Chromium1366/390 lulus, katalog async68/69 principalA/B
+lulus;27unit operator dan5startup lulus. BuildLinuxARM dan ViteNode22 lulus.
+Operator/cadangan/pemulihan aktual, alokasi0 melalui CRUD, exactremote targeted
+dan rilis masih tertunda. Jangan samakan fixture dengan Beta atau mock dengan
+browser. Rujukan docs/qa/pembelian85/CHECKPOINT.json. Workflow tetap tidak diubah.

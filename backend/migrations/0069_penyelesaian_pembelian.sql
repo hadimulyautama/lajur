@@ -328,7 +328,10 @@ BEGIN
    RAISE EXCEPTION USING ERRCODE='P0003',MESSAGE='Dokumen memiliki riwayat lanjutan; tangani transaksi terkait dahulu';END IF;
   IF kind='invoice'AND EXISTS(SELECT FROM lajur.pembayaran_pembelian WHERE(perusahaan_id,tagihan_id)=(t,doc))THEN
    RAISE EXCEPTION USING ERRCODE='P0003',MESSAGE='Tagihan memiliki riwayat pembayaran; pembayaran tidak dipindahkan atau dihapus otomatis';END IF;
-  IF EXISTS(SELECT FROM lajur.dokumen_penyelesaian69 later WHERE(later.perusahaan_id,later.sumber_id,later.sumber_versi)=(t,d.sumber_id,d.sumber_versi)
+  IF EXISTS(SELECT FROM lajur.dokumen_penyelesaian69 later
+   JOIN LATERAL(SELECT status FROM lajur.versi_penyelesaian69 z
+    WHERE(z.perusahaan_id,z.dokumen_id)=(later.perusahaan_id,later.id)ORDER BY revisi DESC LIMIT 1)latest ON latest.status='aktif'
+   WHERE(later.perusahaan_id,later.sumber_id,later.sumber_versi)=(t,d.sumber_id,d.sumber_versi)
    AND later.urutan_sumber>d.urutan_sumber)AND(p->>'action'='delete'OR(p->'input'->'items')IS DISTINCT FROM(prior.payload->'input'->'items')
    OR(p->'input'->>'amount_minor')IS DISTINCT FROM(prior.payload->'input'->>'amount_minor'))THEN
    RAISE EXCEPTION USING ERRCODE='P0003',MESSAGE='Ada alokasi sumber berikutnya; koreksi urutan berikut lebih dahulu';END IF;
