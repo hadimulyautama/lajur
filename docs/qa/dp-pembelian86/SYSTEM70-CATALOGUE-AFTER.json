@@ -1,0 +1,52 @@
+{
+  "status": "PASS_NATIVE_SYSTEM_CATALOGUE_69_AND70",
+  "source_sha256": "a01d87fea9b7289d5eca17dbbd10144f1946415b7d15b6ed009501207d12efaf",
+  "results": [
+    {
+      "status": "PASS_SYSTEM_CATALOGUE_PUBLIC_PRINCIPALS_AND_STARTUP",
+      "database": "lajur_dp70_calibration_wib",
+      "results": [
+        {
+          "role": "lajur_pilot_a",
+          "system_catalogue": "3e8970110912ce772f1f7f0370c0743e5ea1fb51160a15245c91154df4612d96",
+          "query_count": 67,
+          "private_marker_selects": 0,
+          "tls": true
+        },
+        {
+          "role": "lajur_pilot_b",
+          "system_catalogue": "3e8970110912ce772f1f7f0370c0743e5ea1fb51160a15245c91154df4612d96",
+          "query_count": 67,
+          "private_marker_selects": 0,
+          "tls": true
+        }
+      ],
+      "startup_digest": "3e8970110912ce772f1f7f0370c0743e5ea1fb51160a15245c91154df4612d96",
+      "business_writes": 0
+    },
+    {
+      "status": "PASS_SYSTEM_CATALOGUE_PUBLIC_PRINCIPALS_AND_STARTUP",
+      "database": "lajur_dp70_runtime_final",
+      "results": [
+        {
+          "role": "lajur_pilot_a",
+          "system_catalogue": "8add294bfb6016afb5ff7ea1e0ea48a3861ece4125e52dc1a17c0613e90e206c",
+          "query_count": 68,
+          "private_marker_selects": 0,
+          "tls": true
+        },
+        {
+          "role": "lajur_pilot_b",
+          "system_catalogue": "8add294bfb6016afb5ff7ea1e0ea48a3861ece4125e52dc1a17c0613e90e206c",
+          "query_count": 68,
+          "private_marker_selects": 0,
+          "tls": true
+        }
+      ],
+      "startup_digest": "8add294bfb6016afb5ff7ea1e0ea48a3861ece4125e52dc1a17c0613e90e206c",
+      "business_writes": 0
+    }
+  ],
+  "financial_writes": 0,
+  "role_mutations": 0
+}
