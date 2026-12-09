@@ -1,0 +1,5 @@
+{
+  "status": "REMOVED",
+  "receipt": "BEGIN\nDO\nDROP TRIGGER\nDROP FUNCTION\nCOMMIT\nt\n",
+  "error": ""
+}

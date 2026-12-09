@@ -49,6 +49,9 @@ pub enum Rpc {
     PurchaseRead,
     PurchasePreview,
     PurchaseApply,
+    AdvanceRead,
+    AdvancePreview,
+    AdvanceApply,
 }
 pub fn unavailable() -> Failure {
     Failure {
@@ -90,6 +93,11 @@ fn known_business_message(message: &str) -> Option<Failure> {
             ("insufficient_source","input.amount_minor","Refund melampaui kredit pemasok yang masih tersedia."),
         "Ada aktivitas stok setelah retur asal; koreksi berantai belum tersedia" =>
             ("stock_dependency","","Ada aktivitas stok setelah retur asal. Koreksi berantai belum tersedia; transaksi belum diubah."),
+        "Jumlah melebihi sisa DP sumber" => ("insufficient_source","input.amount_minor","Jumlah melebihi sisa DP sumber. Periksa DP yang dipilih."),
+        "Jumlah melebihi sisa tagihan tujuan" => ("insufficient_source","input.amount_minor","Jumlah melebihi sisa utang tagihan setelah pembayaran dan alokasi lain."),
+        "DP masih terpakai; hapus atau koreksi alokasi dahulu" => ("conflict","","DP masih dialokasikan. Buka riwayat alokasi dan tangani alokasinya dahulu."),
+        "Koreksi memakai tanggal asal; tidak memindahkan periode" => ("conflict","input.date","Koreksi memakai tanggal asal. Tanggal dan periode tidak dipindahkan diam-diam."),
+        "Sumber, saldo atau periode berubah. Periksa dampak terbaru; isian tetap" => ("conflict","","Sumber, saldo atau periode berubah. Periksa dampak terbaru; isian tetap."),
         _ => return None,
     };
     Some(Failure{code,field:field.into(),message:text})
@@ -142,7 +150,8 @@ impl Dao {
         }
         guard()?;
         let purchasing=matches!(rpc,Rpc::PurchaseRead|Rpc::PurchasePreview|Rpc::PurchaseApply);
-        let expected = (if purchasing {super::purchasing::REGISTRY_SHA}else{REGISTRY_SHA})
+        let advances=matches!(rpc,Rpc::AdvanceRead|Rpc::AdvancePreview|Rpc::AdvanceApply);
+        let expected = (if advances {super::advances::REGISTRY_SHA}else if purchasing {super::purchasing::REGISTRY_SHA}else{REGISTRY_SHA})
             .filter(|v| {
                 v.len() == 64
                     && v.bytes()
@@ -169,7 +178,7 @@ impl Dao {
             .map_err(|_| unavailable())?
             .map_err(|_| unavailable())?;
         guard()?;
-        let writing = matches!(rpc, Rpc::Apply|Rpc::PurchaseApply);
+        let writing = matches!(rpc, Rpc::Apply|Rpc::PurchaseApply|Rpc::AdvanceApply);
         // A server-side statement timeout cannot bound network blackholes.
         // Cancellation drops this dedicated session; it is never reused.
         let deadline = Instant::now() + Duration::from_secs(6);
@@ -195,10 +204,10 @@ impl Dao {
                 &&r.try_get::<String,_>("company").ok().as_deref()==Some(identity.company.as_str())
             };
             if !valid {return Err(Failure::forbidden());}
-            let present:bool=sqlx::query_scalar(if purchasing {super::purchasing::PRESENT_SQL}else{"SELECT to_regprocedure('lajur.registri_penerimaan68()')IS NOT NULL"})
+            let present:bool=sqlx::query_scalar(if advances {super::advances::PRESENT_SQL}else if purchasing {super::purchasing::PRESENT_SQL}else{"SELECT to_regprocedure('lajur.registri_penerimaan68()')IS NOT NULL"})
                 .fetch_one(&mut *tx).await.map_err(|_|unavailable())?;
             if !present{return Err(unavailable());}
-            let observed:String=sqlx::query_scalar(if purchasing {super::purchasing::REGISTRY_SQL}else{"SELECT lajur.registri_penerimaan68()"}).fetch_one(&mut *tx).await.map_err(|_|unavailable())?;
+            let observed:String=sqlx::query_scalar(if advances {super::advances::REGISTRY_SQL}else if purchasing {super::purchasing::REGISTRY_SQL}else{"SELECT lajur.registri_penerimaan68()"}).fetch_one(&mut *tx).await.map_err(|_|unavailable())?;
             if observed!=expected{return Err(unavailable());}
             guard()?;
             let result:Json<Value>=match rpc {
@@ -208,6 +217,9 @@ impl Dao {
                 Rpc::PurchaseRead=>sqlx::query_scalar(super::purchasing::READ_SQL).bind(kind.ok_or_else(unavailable)?).bind(Json(payload)).fetch_one(&mut *tx).await,
                 Rpc::PurchasePreview=>sqlx::query_scalar(super::purchasing::PREVIEW_SQL).bind(Json(payload)).fetch_one(&mut *tx).await,
                 Rpc::PurchaseApply=>sqlx::query_scalar(super::purchasing::APPLY_SQL).bind(Json(payload)).fetch_one(&mut *tx).await,
+                Rpc::AdvanceRead=>sqlx::query_scalar(super::advances::READ_SQL).bind(kind.ok_or_else(unavailable)?).bind(Json(payload)).fetch_one(&mut *tx).await,
+                Rpc::AdvancePreview=>sqlx::query_scalar(super::advances::PREVIEW_SQL).bind(Json(payload)).fetch_one(&mut *tx).await,
+                Rpc::AdvanceApply=>sqlx::query_scalar(super::advances::APPLY_SQL).bind(Json(payload)).fetch_one(&mut *tx).await,
             }.map_err(|e|failure(&e,writing))?;
             serde_json::from_value(result.0).map_err(|_|unavailable())
         }.await;

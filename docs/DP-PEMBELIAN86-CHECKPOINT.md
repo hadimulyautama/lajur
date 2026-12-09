@@ -62,3 +62,33 @@ jangan menganggap patch fixture sebagai bukti operator rilis.
 Tidak ada uji berat/benchmark, penulis kedua, integrasi, perubahan RBAC atau
 kredensial global. Container original1280MiB/1CPU, tmpfs2GB, kapasitas preflight
 cukup. OOM counter1 adalah histori lama85, bukan kejadian baru86.
+
+## Lanjutan sesudah Mac pulih (9 Desember)
+
+- Cargo runtime check API PASS, cache incremental0,57s; proses4136 lama sudah
+  exited dan transport output tidak pulih. Receipt baru RUST-RUNTIME-CHECK.json.
+- Domain Rust12 tes terarah PASS, frontend AdvanceForm6 tes PASS.
+- CONTROLS-FIRST.json PASS:8 cutoff, replay/payload reuse, dua tenant/private
+  helpers, tahan HapusDP aktif, pelunasanI1, dan fault setelahinverse rollback.
+- FAULT-REMOVED.json: trigger dan fungsi simulasi benar-benar dihapus.
+- CORRECTION-FIRST.json PASS: I1lunas dikoreksi alokasi10→5 (DP5/AP35),
+  hapus alokasi2→DP15/AP45, hapus alokasi1→DP20/AP50, hapusDP→DP0/AP50.
+  Persediaan100/GRNI0 tetap; kas hanya kembali20 saat membalikDP; hash seluruh
+  jurnal lama utuh. Riwayat alokasi1 punya3versi. Jangan replay runner awal.
+- Receipt container baru `/tmp/lajur-native68/dp86/{controls,correction}.json`.
+- UI/API saat ini sudah ditulis: React dalam workspace Pembelian existing,
+  CatatDP/Riwayat dari PO; AlokasikanDP dari invoice69; form, detail, aksi,
+  paginasi10/20/50/100, pemilih satu kolom, guard Batal/ACK/unknown.
+- OpenAPI3.1 dan tipe TS generated; LaravelRust tiga lapis. DAO70REGISTRY_SHA
+  masih None sehingga tetap failclosed sampai kalibrasi native/restore.
+- Source SQL baru09437aa15a00ad32c7334899e46054e1cc10d97430bffbc70aba18caeb5ba34c
+  menambah dampak saldo server pada preview dan reader invoice langsung,
+  serta membetulkan tautanPO menjadi /pembelian/dokumen/. Native clone tetapc0b2500
+  sampai patch delta/fresh install; bukti finansial lama tidak sama dengan
+  kelulusan runtime API/browser versi final. Jangan langsung mengaktifkan flags.
+
+Tersisa: QA HTTP/browser realBFF→Rust→PG, race, periode, perlindungan akunDP,
+regresi aset/payment, exact source70install/metadata/readiness/restore/operator,
+targetedCI/push, rollout resmi serial dengan worker/reader/backup, dan smoke.
+Belum ada push/deploy86/fullCI atau transaksiBeta. Koneksi sempat putus,
+.claude tidak diubah (pertanyaan pengguna salahchat dan dibatalkan).

@@ -128,7 +128,8 @@ END $$;
 REVOKE ALL ON FUNCTION lajur._snapshot_uang70(jsonb)FROM PUBLIC,lajur_pilot_a,lajur_pilot_b,lajur_pilot_identity,lajur_automation_executor;
 
 CREATE FUNCTION lajur.pratinjau_uang_muka_pembelian70(p jsonb)RETURNS jsonb
-LANGUAGE plpgsql STABLE SECURITY DEFINER SET search_path=pg_catalog AS $$DECLARE s jsonb;lines jsonb:='[]';old jsonb;BEGIN
+LANGUAGE plpgsql STABLE SECURITY DEFINER SET search_path=pg_catalog AS $$DECLARE s jsonb;lines jsonb:='[]';old jsonb;old_amount numeric;new_amount numeric;delta numeric;
+ dp_before numeric;dp_after numeric;ap_before numeric;ap_after numeric;invoice_before numeric;invoice_after numeric;cash_delta numeric:=0;BEGIN
  s:=lajur._snapshot_uang70(p);old:=s->'old_policy';
  IF p->>'action'<>'create'THEN
   lines:=lines||jsonb_build_array(jsonb_build_object('account',old->>'debit','debit_minor',old->>'jumlah','credit_minor','0','leg','reversal'),
@@ -138,7 +139,20 @@ LANGUAGE plpgsql STABLE SECURITY DEFINER SET search_path=pg_catalog AS $$DECLARE
   lines:=lines||jsonb_build_array(jsonb_build_object('account',s->>'debit','debit_minor',s->>'amount_minor','credit_minor','0','leg','posting'),
    jsonb_build_object('account',s->>'credit','debit_minor','0','credit_minor',s->>'amount_minor','leg','posting'));
  END IF;
+ old_amount:=coalesce((old->>'jumlah')::numeric,0);new_amount:=CASE WHEN p->>'action'='delete'THEN 0 ELSE(s->>'amount_minor')::numeric END;
+ delta:=new_amount-old_amount;dp_before:=(s->'balance'->>'dp')::numeric;ap_before:=(s->'balance'->>'utang')::numeric;
+ IF p->>'kind'='advance'THEN dp_after:=dp_before+delta;ap_after:=ap_before;cash_delta:=-delta;
+ ELSE
+  dp_after:=dp_before-delta;ap_after:=ap_before-delta;
+  invoice_before:=coalesce((old->'invoice'->>'remaining_minor')::numeric,(s->'invoice'->>'remaining_minor')::numeric);
+  invoice_after:=invoice_before-delta;
+ END IF;
+ IF dp_after<0 OR ap_after<0 OR invoice_after<0 THEN RAISE EXCEPTION USING ERRCODE='23514',MESSAGE='Pratinjau saldo tidak dapat direkonsiliasi';END IF;
  RETURN jsonb_build_object('fingerprint',encode(sha256(convert_to(s::text,'UTF8')),'hex'),'amount_minor',s->>'amount_minor',
+  'advance_before_minor',trim_scale(dp_before)::text,'advance_after_minor',trim_scale(dp_after)::text,
+  'payable_before_minor',trim_scale(ap_before)::text,'payable_after_minor',trim_scale(ap_after)::text,
+  'invoice_before_minor',trim_scale(invoice_before)::text,'invoice_after_minor',trim_scale(invoice_after)::text,
+  'cash_change_minor',trim_scale(cash_delta)::text,
   'journal',lines,'message',CASE p->>'kind'WHEN'advance'THEN'DP menambah aset uang muka dan mengurangi kas/bank; utang tagihan belum berubah.'
   ELSE'Alokasi mengurangi sisa DP dan utang tagihan; tidak mengubah kas atau stok.'END);
 END $$;

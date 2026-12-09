@@ -19,3 +19,5 @@ pub trait ReceivingRepository: Send + Sync {
         command: &'a ValidatedCommand,
     ) -> Operation<'a, Applied>;
 }
+
+pub mod advances;

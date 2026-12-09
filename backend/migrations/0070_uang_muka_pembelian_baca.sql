@@ -25,7 +25,7 @@ BEGIN
  IF jsonb_typeof(p)IS DISTINCT FROM'object'OR NOT(p?&ARRAY['company_id','id','order_id','document_kind','account_kind','q','page','per_page'])
  OR p-ARRAY['company_id','id','order_id','document_kind','account_kind','q','page','per_page']::text[]<>'{}'::jsonb
  OR jsonb_typeof(p->'company_id')IS DISTINCT FROM'string'OR p->>'company_id'IS DISTINCT FROM t::text
- OR p_kind IS NULL OR p_kind NOT IN('order','documents','detail','history','accounts','invoices','request')THEN
+ OR p_kind IS NULL OR p_kind NOT IN('order','documents','detail','history','accounts','invoices','invoice','request')THEN
   RAISE EXCEPTION USING ERRCODE='22023',MESSAGE='Permintaan baca DP Pembelian tidak sesuai';END IF;
  IF jsonb_typeof(p->'page')IS DISTINCT FROM'number'OR(p->>'page')!~'^[1-9][0-9]{0,5}$'OR(p->>'page')::integer>100000
  OR jsonb_typeof(p->'per_page')IS DISTINCT FROM'number'OR(p->>'per_page')NOT IN('10','20','50','100')
@@ -44,6 +44,8 @@ BEGIN
   IF v.id IS NULL THEN RAISE NO_DATA_FOUND;END IF;
   SELECT *INTO STRICT h FROM lajur.dokumen_uang_muka70 WHERE(perusahaan_id,id)=(t,v.dokumen_id);
   RETURN jsonb_build_object('document_id',h.id,'event_id',v.id,'revision',v.revisi,'number',h.nomor,'replayed',true);
+ ELSIF p_kind='invoice'THEN
+  RETURN lajur._sumber_invoice_uang70(t,doc);
  ELSIF p_kind='order'THEN
   IF po IS NULL THEN RAISE NO_DATA_FOUND;END IF;
   SELECT *INTO STRICT order_version FROM lajur.versi_dokumen_pembelian65 WHERE(perusahaan_id,dokumen_id)=(t,po)ORDER BY revisi DESC LIMIT 1;
@@ -54,7 +56,7 @@ BEGIN
    'number',(SELECT nomor FROM lajur.dokumen_pembelian65 WHERE(perusahaan_id,id)=(t,po)),
    'supplier',jsonb_build_object('value',order_version.pemasok_id,'label',order_version.snapshot->'pemasok'->>'nama'),
    'date',order_version.tanggal,'advance_remaining_minor',facts->>'dp',
-   'payable_remaining_minor',facts->>'utang','detail_path','/pembelian/pengadaan/dokumen/'||po::text);
+   'payable_remaining_minor',facts->>'utang','detail_path','/pembelian/dokumen/'||po::text);
  ELSIF p_kind='detail'THEN
   SELECT *INTO STRICT h FROM lajur.dokumen_uang_muka70 WHERE(perusahaan_id,id)=(t,doc);
   SELECT *INTO STRICT v FROM lajur.versi_uang_muka70 WHERE(perusahaan_id,dokumen_id)=(t,doc)ORDER BY revisi DESC LIMIT 1;

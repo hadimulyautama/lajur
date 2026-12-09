@@ -10,7 +10,8 @@ KIND='(?:invoice|return|refund)'
 @router.get(BASE+'/{rest:path}')
 def page(request:Request,rest:str=''):
     if os.getenv('LAJUR_PURCHASING69_ENABLED')!='1':raise HTTPException(404,'Tidak tersedia.')
-    if not re.fullmatch('(?:|tagihan|retur|refund|sumber/'+KIND+'|baru/'+KIND+'/'+ID+'|dokumen/'+ID+'(?:/(?:ubah|hapus|duplikat))?)',rest):raise HTTPException(404,'Halaman tidak ditemukan.')
+    if not re.fullmatch('(?:|tagihan|retur|refund|sumber/'+KIND+'|baru/'+KIND+'/'+ID+'|dokumen/'+ID+'(?:/(?:ubah|hapus|duplikat))?|dp/pesanan/'+ID+'(?:/baru/(?:advance|allocation))?|dp/dokumen/'+ID+'(?:/(?:ubah|hapus))?)',rest):raise HTTPException(404,'Halaman tidak ditemukan.')
+    if rest.startswith('dp/')and os.getenv('LAJUR_PURCHASING70_ENABLED')!='1':raise HTTPException(404,'Tidak tersedia.')
     active=web._session(request)
     if active[1]is None:raise HTTPException(403,'Pilih perusahaan terlebih dahulu.')
     assets=frontend_assets.purchasing_markup()

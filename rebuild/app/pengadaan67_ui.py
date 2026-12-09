@@ -1,6 +1,6 @@
 """Commercial purchasing presentation. No stock, tax arithmetic or posting."""
 from html import escape
-import json,re
+import json,re,os
 from urllib.parse import urlencode
 from . import pembelian_dokumen_ui as base,aset_ui_web as ui
 from .pembelian_navigasi67 import nav
@@ -154,9 +154,13 @@ def detail(record,writable=True):
         if order:body+=link(DETAIL+str(order),'Buka Pemesanan')
         elif writable and record['status']=='disetujui':body+=link(root+'/pesan','Buat Pemesanan')
         elif writable and record['status']=='tercatat':body+=link(root+'/aksi/setujui','Tandai disetujui')+link(root+'/aksi/tolak','Tolak')
+    if kind=='pesanan'and not closed and os.getenv('LAJUR_PURCHASING70_ENABLED')=='1':
+        dp='/pembelian/penyelesaian/dp/pesanan/'+str(record['id'])
+        if writable:body+=link(dp+'/baru/advance','Catat DP')
+        body+=link(dp,'Riwayat DP & alokasi')
     body+='</div>'
     if order:body+='<p>Penawaran sudah menjadi sumber Pemesanan. Ubah dokumen lanjutan yang diizinkan; sumber tetap tercatat.</p>'
-    if kind=='pesanan':body+='<p>Pemesanan belum dihubungkan ke penerimaan atau Tagihan pada tahap ini. Tagihan langsung tetap tersedia di halaman Tagihan.</p>'
+    if kind=='pesanan':body+='<p>Pesanan sendiri tidak mengubah stok atau utang. Penerimaan dan Tagihan mencatat tahap berikutnya; DP dicatat terpisah lalu dialokasikan ke Tagihan.</p>'if os.getenv('LAJUR_PURCHASING70_ENABLED')=='1'else'<p>Pemesanan belum dihubungkan ke penerimaan atau Tagihan pada tahap ini. Tagihan langsung tetap tersedia di halaman Tagihan.</p>'
     body+='<h3>Riwayat dokumen</h3><div data-list-items data-record-items>'
     for revision,action,status,actor,when,payload in record.get('versions',[]):body+='<article class="asset-card" data-row-key="version:'+h(revision)+'"><strong>Versi '+h(revision)+' · '+h(action)+'</strong><p>'+h(STATES.get(status,status))+' · '+h(when)+' · oleh '+h(actor)+'</p></article>'
     body+='</div>'

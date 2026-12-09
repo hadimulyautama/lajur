@@ -1,0 +1,13 @@
+{
+  "status": "PASS_CONTROLS_FAULT_ROLLBACK",
+  "completed": [
+    "cutoff",
+    "replay",
+    "isolation",
+    "dp_guard",
+    "pay_to_lunas",
+    "fault_correction"
+  ],
+  "journals_unchanged_on_failure": true,
+  "exit_code": 0
+}

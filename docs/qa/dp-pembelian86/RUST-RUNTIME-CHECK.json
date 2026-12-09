@@ -1,0 +1,7 @@
+{
+  "status": "PASS",
+  "full_ci": false,
+  "exit_code": 0,
+  "output": "    Finished `dev` profile [unoptimized + debuginfo] target(s) in 0.57s\n",
+  "recorded_utc": "2026-12-09T13:59:50.000854+00:00"
+}
