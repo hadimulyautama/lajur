@@ -93,6 +93,27 @@ class PaymentContract(unittest.TestCase):
             self.assertFalse(pembelian_gate.ready(Connection()))
 
 class PaymentUI(unittest.TestCase):
+    def test_typed_invoice_links_and_unknown_ack_use_read_only_resolver(self):
+        ident=uuid4();url='/pembelian/penyelesaian/dokumen/'+str(ident)
+        self.assertEqual(d.invoice_url({'detail_url':url},ident),url)
+        self.assertEqual(d.invoice_url({},ident),'/pembelian/pembayaran/tagihan/'+str(ident))
+        self.assertEqual(d.invoice_url({'id':ident},ident),'/pembelian/tagihan/'+str(ident))
+        v=values();v['tagihan']=str(ident)
+        source=dict(id=ident,nomor='TP-TEST',jenis='masuk',pengganti=None,pembalik=None,total=100,snapshot={'pemasok':{'nama':'Contoh'}},detail_url=url)
+        with patch.object(gate,'writable',return_value=True):html=ui.editor(uuid4(),v,invoice=source)
+        self.assertIn('href="'+url+'"',html)
+
+    def test_payment_result_does_not_query_document_after_commit(self):
+        class Conn(Connection):
+            def transaction(self):return nullcontext()
+        for known in (None,uuid4()):
+            v=values();active=(uuid4(),uuid4(),'csrfhash')
+            with patch.object(ui.base,'authorize',return_value=active),patch.object(ui.web,'_principal',return_value=nullcontext(Conn())),patch.object(ui,'available',return_value=True),patch.object(gate,'writable',return_value=True),patch.object(d,'known',return_value=known),patch.object(d,'store')as store,patch.object(d,'invoice_source',side_effect=AssertionError('no lookup after ACK')):
+                response=ui.save(SimpleNamespace(),'bayar',uuid4(),FormData(v))
+            self.assertEqual(response.status_code,303)
+            self.assertEqual(response.headers['location'],'/pembelian/pembayaran/tagihan/'+v['tagihan'])
+            self.assertEqual(store.call_count,0 if known else 1)
+
     def test_uncertain_successful_controls_are_unique(self):
         for mode in ('bayar','hapus'):
             v=values(mode)

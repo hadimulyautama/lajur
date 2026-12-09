@@ -31,8 +31,9 @@ def load_adapter():
     metadata=ModuleType(name+'.pengadaan_startup67');metadata.async_ready=AsyncMock(return_value=True)
     metadata.REGISTRY='SELECT lajur.registri_pengadaan67()';metadata.MIGRATION_SHA='a'*64;metadata.prior=tax;metadata.FOOTPRINT='SELECT true'
     receiving=ModuleType(name+'.receiving_startup68');receiving.async_ready=AsyncMock(side_effect=AssertionError('Legacy67 fixture must not select receiving68'));receiving.FOOTPRINT='SELECT false';receiving.MIGRATION_SHA='8'*64
-    metadata.predecessors=(prior,legacy,dependency,purchasing,tax,receiving)
-    replacements={name:package,'psycopg':postgres,db.__name__:db,config.__name__:config,prior.__name__:prior,legacy.__name__:legacy,dependency.__name__:dependency,purchasing.__name__:purchasing,tax.__name__:tax,metadata.__name__:metadata,receiving.__name__:receiving}
+    settlements=ModuleType(name+'.purchasing_startup69');settlements.async_ready=AsyncMock(side_effect=AssertionError('Legacy67 fixture must not select settlements69'));settlements.FOOTPRINT='SELECT false';settlements.MIGRATION_SHA='9'*64
+    metadata.predecessors=(prior,legacy,dependency,purchasing,tax,receiving,settlements)
+    replacements={name:package,'psycopg':postgres,db.__name__:db,config.__name__:config,prior.__name__:prior,legacy.__name__:legacy,dependency.__name__:dependency,purchasing.__name__:purchasing,tax.__name__:tax,metadata.__name__:metadata,receiving.__name__:receiving,settlements.__name__:settlements}
     with patch.dict(sys.modules,replacements):
         gate=module_at(name+'.aset_gate62',APP/'aset_gate62.py')
         engine=module_at(name+'.jadwal_runner',APP/'jadwal_runner.py')

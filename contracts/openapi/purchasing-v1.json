@@ -1,0 +1,3880 @@
+{
+  "openapi": "3.1.1",
+  "info": {
+    "title": "Lajur Purchase Settlement API",
+    "version": "1.0.0-draft",
+    "description": "IN-PROGRESS combined package; not deployed. Invoice from recognized receipt without duplicate stock. Returns create supplier credit; refund separate. No PadiFlow integration."
+  },
+  "servers": [
+    {
+      "url": "/"
+    }
+  ],
+  "security": [
+    {
+      "StaffSession": []
+    }
+  ],
+  "paths": {
+    "/api/v1/purchasing/settlements/preview": {
+      "post": {
+        "operationId": "purchaseSettlementPreview",
+        "tags": [
+          "PurchaseSettlement"
+        ],
+        "parameters": [
+          {
+            "name": "X-Lajur-Company",
+            "in": "header",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid",
+              "pattern": "^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$"
+            }
+          },
+          {
+            "name": "X-CSRF-Token",
+            "in": "header",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "minLength": 40,
+              "maxLength": 100
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "headers": {
+              "Cache-Control": {
+                "schema": {
+                  "type": "string",
+                  "const": "no-store"
+                }
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PurchasePreview"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Request rejected or unavailable; no sensitive diagnostics.",
+            "headers": {
+              "Cache-Control": {
+                "schema": {
+                  "type": "string",
+                  "const": "no-store"
+                }
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Request rejected or unavailable; no sensitive diagnostics.",
+            "headers": {
+              "Cache-Control": {
+                "schema": {
+                  "type": "string",
+                  "const": "no-store"
+                }
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Request rejected or unavailable; no sensitive diagnostics.",
+            "headers": {
+              "Cache-Control": {
+                "schema": {
+                  "type": "string",
+                  "const": "no-store"
+                }
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "Request rejected or unavailable; no sensitive diagnostics.",
+            "headers": {
+              "Cache-Control": {
+                "schema": {
+                  "type": "string",
+                  "const": "no-store"
+                }
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "413": {
+            "description": "Request rejected or unavailable; no sensitive diagnostics.",
+            "headers": {
+              "Cache-Control": {
+                "schema": {
+                  "type": "string",
+                  "const": "no-store"
+                }
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Request rejected or unavailable; no sensitive diagnostics.",
+            "headers": {
+              "Cache-Control": {
+                "schema": {
+                  "type": "string",
+                  "const": "no-store"
+                }
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "Request rejected or unavailable; no sensitive diagnostics.",
+            "headers": {
+              "Cache-Control": {
+                "schema": {
+                  "type": "string",
+                  "const": "no-store"
+                }
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "415": {
+            "description": "Tipe konten tidak didukung; tidak ada penyimpanan.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          }
+        },
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/PurchaseCommand"
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/purchasing/settlements/commands": {
+      "post": {
+        "operationId": "purchaseSettlementApply",
+        "tags": [
+          "PurchaseSettlement"
+        ],
+        "parameters": [
+          {
+            "name": "X-Lajur-Company",
+            "in": "header",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid",
+              "pattern": "^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$"
+            }
+          },
+          {
+            "name": "X-CSRF-Token",
+            "in": "header",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "minLength": 40,
+              "maxLength": 100
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "headers": {
+              "Cache-Control": {
+                "schema": {
+                  "type": "string",
+                  "const": "no-store"
+                }
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PurchaseApplied"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Request rejected or unavailable; no sensitive diagnostics.",
+            "headers": {
+              "Cache-Control": {
+                "schema": {
+                  "type": "string",
+                  "const": "no-store"
+                }
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Request rejected or unavailable; no sensitive diagnostics.",
+            "headers": {
+              "Cache-Control": {
+                "schema": {
+                  "type": "string",
+                  "const": "no-store"
+                }
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Request rejected or unavailable; no sensitive diagnostics.",
+            "headers": {
+              "Cache-Control": {
+                "schema": {
+                  "type": "string",
+                  "const": "no-store"
+                }
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "Request rejected or unavailable; no sensitive diagnostics.",
+            "headers": {
+              "Cache-Control": {
+                "schema": {
+                  "type": "string",
+                  "const": "no-store"
+                }
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "413": {
+            "description": "Request rejected or unavailable; no sensitive diagnostics.",
+            "headers": {
+              "Cache-Control": {
+                "schema": {
+                  "type": "string",
+                  "const": "no-store"
+                }
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Request rejected or unavailable; no sensitive diagnostics.",
+            "headers": {
+              "Cache-Control": {
+                "schema": {
+                  "type": "string",
+                  "const": "no-store"
+                }
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "Request rejected or unavailable; no sensitive diagnostics.",
+            "headers": {
+              "Cache-Control": {
+                "schema": {
+                  "type": "string",
+                  "const": "no-store"
+                }
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "201": {
+            "description": "First commit; 200 for an exact replay.",
+            "headers": {
+              "Cache-Control": {
+                "schema": {
+                  "type": "string",
+                  "const": "no-store"
+                }
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PurchaseApplied"
+                }
+              }
+            }
+          },
+          "415": {
+            "description": "Tipe konten tidak didukung; tidak ada penyimpanan.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          }
+        },
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/PurchaseApplyCommand"
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/purchasing/settlements/sources": {
+      "get": {
+        "operationId": "purchaseSources",
+        "tags": [
+          "PurchaseSettlement"
+        ],
+        "parameters": [
+          {
+            "name": "X-Lajur-Company",
+            "in": "header",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid",
+              "pattern": "^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$"
+            }
+          },
+          {
+            "name": "kind",
+            "in": "query",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "enum": [
+                "invoice",
+                "return",
+                "refund"
+              ]
+            }
+          },
+          {
+            "name": "q",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "string",
+              "maxLength": 160,
+              "default": ""
+            }
+          },
+          {
+            "name": "page",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 10000,
+              "default": 1
+            }
+          },
+          {
+            "name": "per_page",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "integer",
+              "enum": [
+                10,
+                20,
+                50,
+                100
+              ],
+              "default": 20
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "headers": {
+              "Cache-Control": {
+                "schema": {
+                  "type": "string",
+                  "const": "no-store"
+                }
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PurchaseSourcePage"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Request rejected or unavailable; no sensitive diagnostics.",
+            "headers": {
+              "Cache-Control": {
+                "schema": {
+                  "type": "string",
+                  "const": "no-store"
+                }
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Request rejected or unavailable; no sensitive diagnostics.",
+            "headers": {
+              "Cache-Control": {
+                "schema": {
+                  "type": "string",
+                  "const": "no-store"
+                }
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Not found in the current company; unknown write is not safe to repost.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "Request rejected or unavailable; no sensitive diagnostics.",
+            "headers": {
+              "Cache-Control": {
+                "schema": {
+                  "type": "string",
+                  "const": "no-store"
+                }
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "413": {
+            "description": "Request rejected or unavailable; no sensitive diagnostics.",
+            "headers": {
+              "Cache-Control": {
+                "schema": {
+                  "type": "string",
+                  "const": "no-store"
+                }
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Request rejected or unavailable; no sensitive diagnostics.",
+            "headers": {
+              "Cache-Control": {
+                "schema": {
+                  "type": "string",
+                  "const": "no-store"
+                }
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "Request rejected or unavailable; no sensitive diagnostics.",
+            "headers": {
+              "Cache-Control": {
+                "schema": {
+                  "type": "string",
+                  "const": "no-store"
+                }
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "415": {
+            "description": "Tipe konten tidak didukung; tidak ada penyimpanan.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/purchasing/settlements/sources/{id}": {
+      "get": {
+        "operationId": "purchaseSource",
+        "tags": [
+          "PurchaseSettlement"
+        ],
+        "parameters": [
+          {
+            "name": "X-Lajur-Company",
+            "in": "header",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid",
+              "pattern": "^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$"
+            }
+          },
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "$ref": "#/components/schemas/Id"
+            }
+          },
+          {
+            "name": "kind",
+            "in": "query",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "enum": [
+                "invoice",
+                "return",
+                "refund"
+              ]
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "headers": {
+              "Cache-Control": {
+                "schema": {
+                  "type": "string",
+                  "const": "no-store"
+                }
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PurchaseSource"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Request rejected or unavailable; no sensitive diagnostics.",
+            "headers": {
+              "Cache-Control": {
+                "schema": {
+                  "type": "string",
+                  "const": "no-store"
+                }
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Request rejected or unavailable; no sensitive diagnostics.",
+            "headers": {
+              "Cache-Control": {
+                "schema": {
+                  "type": "string",
+                  "const": "no-store"
+                }
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Not found in the current company; unknown write is not safe to repost.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "Request rejected or unavailable; no sensitive diagnostics.",
+            "headers": {
+              "Cache-Control": {
+                "schema": {
+                  "type": "string",
+                  "const": "no-store"
+                }
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "413": {
+            "description": "Request rejected or unavailable; no sensitive diagnostics.",
+            "headers": {
+              "Cache-Control": {
+                "schema": {
+                  "type": "string",
+                  "const": "no-store"
+                }
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Request rejected or unavailable; no sensitive diagnostics.",
+            "headers": {
+              "Cache-Control": {
+                "schema": {
+                  "type": "string",
+                  "const": "no-store"
+                }
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "Request rejected or unavailable; no sensitive diagnostics.",
+            "headers": {
+              "Cache-Control": {
+                "schema": {
+                  "type": "string",
+                  "const": "no-store"
+                }
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "415": {
+            "description": "Tipe konten tidak didukung; tidak ada penyimpanan.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/purchasing/settlements/choices": {
+      "get": {
+        "operationId": "purchaseChoices",
+        "tags": [
+          "PurchaseSettlement"
+        ],
+        "parameters": [
+          {
+            "name": "X-Lajur-Company",
+            "in": "header",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid",
+              "pattern": "^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$"
+            }
+          },
+          {
+            "name": "kind",
+            "in": "query",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "enum": [
+                "payable_account",
+                "vendor_credit_account",
+                "cash_account"
+              ]
+            }
+          },
+          {
+            "name": "q",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "string",
+              "maxLength": 160,
+              "default": ""
+            }
+          },
+          {
+            "name": "page",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 10000,
+              "default": 1
+            }
+          },
+          {
+            "name": "selected",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "string",
+              "maxLength": 64
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "headers": {
+              "Cache-Control": {
+                "schema": {
+                  "type": "string",
+                  "const": "no-store"
+                }
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ChoicePage"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Request rejected or unavailable; no sensitive diagnostics.",
+            "headers": {
+              "Cache-Control": {
+                "schema": {
+                  "type": "string",
+                  "const": "no-store"
+                }
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Request rejected or unavailable; no sensitive diagnostics.",
+            "headers": {
+              "Cache-Control": {
+                "schema": {
+                  "type": "string",
+                  "const": "no-store"
+                }
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Not found in the current company; unknown write is not safe to repost.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "Request rejected or unavailable; no sensitive diagnostics.",
+            "headers": {
+              "Cache-Control": {
+                "schema": {
+                  "type": "string",
+                  "const": "no-store"
+                }
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "413": {
+            "description": "Request rejected or unavailable; no sensitive diagnostics.",
+            "headers": {
+              "Cache-Control": {
+                "schema": {
+                  "type": "string",
+                  "const": "no-store"
+                }
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Request rejected or unavailable; no sensitive diagnostics.",
+            "headers": {
+              "Cache-Control": {
+                "schema": {
+                  "type": "string",
+                  "const": "no-store"
+                }
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "Request rejected or unavailable; no sensitive diagnostics.",
+            "headers": {
+              "Cache-Control": {
+                "schema": {
+                  "type": "string",
+                  "const": "no-store"
+                }
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "415": {
+            "description": "Tipe konten tidak didukung; tidak ada penyimpanan.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/purchasing/settlements/documents": {
+      "get": {
+        "operationId": "purchaseDocuments",
+        "tags": [
+          "PurchaseSettlement"
+        ],
+        "parameters": [
+          {
+            "name": "X-Lajur-Company",
+            "in": "header",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid",
+              "pattern": "^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$"
+            }
+          },
+          {
+            "name": "kind",
+            "in": "query",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "enum": [
+                "invoice",
+                "return",
+                "refund"
+              ]
+            }
+          },
+          {
+            "name": "q",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "string",
+              "maxLength": 160,
+              "default": ""
+            }
+          },
+          {
+            "name": "page",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 10000,
+              "default": 1
+            }
+          },
+          {
+            "name": "per_page",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "integer",
+              "enum": [
+                10,
+                20,
+                50,
+                100
+              ],
+              "default": 20
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "headers": {
+              "Cache-Control": {
+                "schema": {
+                  "type": "string",
+                  "const": "no-store"
+                }
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PurchaseDocumentPage"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Request rejected or unavailable; no sensitive diagnostics.",
+            "headers": {
+              "Cache-Control": {
+                "schema": {
+                  "type": "string",
+                  "const": "no-store"
+                }
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Request rejected or unavailable; no sensitive diagnostics.",
+            "headers": {
+              "Cache-Control": {
+                "schema": {
+                  "type": "string",
+                  "const": "no-store"
+                }
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Not found in the current company; unknown write is not safe to repost.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "Request rejected or unavailable; no sensitive diagnostics.",
+            "headers": {
+              "Cache-Control": {
+                "schema": {
+                  "type": "string",
+                  "const": "no-store"
+                }
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "413": {
+            "description": "Request rejected or unavailable; no sensitive diagnostics.",
+            "headers": {
+              "Cache-Control": {
+                "schema": {
+                  "type": "string",
+                  "const": "no-store"
+                }
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Request rejected or unavailable; no sensitive diagnostics.",
+            "headers": {
+              "Cache-Control": {
+                "schema": {
+                  "type": "string",
+                  "const": "no-store"
+                }
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "Request rejected or unavailable; no sensitive diagnostics.",
+            "headers": {
+              "Cache-Control": {
+                "schema": {
+                  "type": "string",
+                  "const": "no-store"
+                }
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "415": {
+            "description": "Tipe konten tidak didukung; tidak ada penyimpanan.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/purchasing/settlements/documents/{id}": {
+      "get": {
+        "operationId": "purchaseDocument",
+        "tags": [
+          "PurchaseSettlement"
+        ],
+        "parameters": [
+          {
+            "name": "X-Lajur-Company",
+            "in": "header",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid",
+              "pattern": "^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$"
+            }
+          },
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "$ref": "#/components/schemas/Id"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "headers": {
+              "Cache-Control": {
+                "schema": {
+                  "type": "string",
+                  "const": "no-store"
+                }
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PurchaseDetail"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Request rejected or unavailable; no sensitive diagnostics.",
+            "headers": {
+              "Cache-Control": {
+                "schema": {
+                  "type": "string",
+                  "const": "no-store"
+                }
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Request rejected or unavailable; no sensitive diagnostics.",
+            "headers": {
+              "Cache-Control": {
+                "schema": {
+                  "type": "string",
+                  "const": "no-store"
+                }
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Not found in the current company; unknown write is not safe to repost.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "Request rejected or unavailable; no sensitive diagnostics.",
+            "headers": {
+              "Cache-Control": {
+                "schema": {
+                  "type": "string",
+                  "const": "no-store"
+                }
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "413": {
+            "description": "Request rejected or unavailable; no sensitive diagnostics.",
+            "headers": {
+              "Cache-Control": {
+                "schema": {
+                  "type": "string",
+                  "const": "no-store"
+                }
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Request rejected or unavailable; no sensitive diagnostics.",
+            "headers": {
+              "Cache-Control": {
+                "schema": {
+                  "type": "string",
+                  "const": "no-store"
+                }
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "Request rejected or unavailable; no sensitive diagnostics.",
+            "headers": {
+              "Cache-Control": {
+                "schema": {
+                  "type": "string",
+                  "const": "no-store"
+                }
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "415": {
+            "description": "Tipe konten tidak didukung; tidak ada penyimpanan.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/purchasing/settlements/documents/{id}/history": {
+      "get": {
+        "operationId": "purchaseHistory",
+        "tags": [
+          "PurchaseSettlement"
+        ],
+        "parameters": [
+          {
+            "name": "X-Lajur-Company",
+            "in": "header",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid",
+              "pattern": "^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$"
+            }
+          },
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "$ref": "#/components/schemas/Id"
+            }
+          },
+          {
+            "name": "page",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 10000,
+              "default": 1
+            }
+          },
+          {
+            "name": "per_page",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "integer",
+              "enum": [
+                10,
+                20,
+                50,
+                100
+              ],
+              "default": 20
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "headers": {
+              "Cache-Control": {
+                "schema": {
+                  "type": "string",
+                  "const": "no-store"
+                }
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PurchaseHistoryPage"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Request rejected or unavailable; no sensitive diagnostics.",
+            "headers": {
+              "Cache-Control": {
+                "schema": {
+                  "type": "string",
+                  "const": "no-store"
+                }
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Request rejected or unavailable; no sensitive diagnostics.",
+            "headers": {
+              "Cache-Control": {
+                "schema": {
+                  "type": "string",
+                  "const": "no-store"
+                }
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Not found in the current company; unknown write is not safe to repost.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "Request rejected or unavailable; no sensitive diagnostics.",
+            "headers": {
+              "Cache-Control": {
+                "schema": {
+                  "type": "string",
+                  "const": "no-store"
+                }
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "413": {
+            "description": "Request rejected or unavailable; no sensitive diagnostics.",
+            "headers": {
+              "Cache-Control": {
+                "schema": {
+                  "type": "string",
+                  "const": "no-store"
+                }
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Request rejected or unavailable; no sensitive diagnostics.",
+            "headers": {
+              "Cache-Control": {
+                "schema": {
+                  "type": "string",
+                  "const": "no-store"
+                }
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "Request rejected or unavailable; no sensitive diagnostics.",
+            "headers": {
+              "Cache-Control": {
+                "schema": {
+                  "type": "string",
+                  "const": "no-store"
+                }
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "415": {
+            "description": "Tipe konten tidak didukung; tidak ada penyimpanan.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/purchasing/settlements/requests/{id}": {
+      "get": {
+        "operationId": "purchaseRequestStatus",
+        "tags": [
+          "PurchaseSettlement"
+        ],
+        "parameters": [
+          {
+            "name": "X-Lajur-Company",
+            "in": "header",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid",
+              "pattern": "^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$"
+            }
+          },
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "$ref": "#/components/schemas/Id"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "headers": {
+              "Cache-Control": {
+                "schema": {
+                  "type": "string",
+                  "const": "no-store"
+                }
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PurchaseApplied"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Request rejected or unavailable; no sensitive diagnostics.",
+            "headers": {
+              "Cache-Control": {
+                "schema": {
+                  "type": "string",
+                  "const": "no-store"
+                }
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Request rejected or unavailable; no sensitive diagnostics.",
+            "headers": {
+              "Cache-Control": {
+                "schema": {
+                  "type": "string",
+                  "const": "no-store"
+                }
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Not found in the current company; unknown write is not safe to repost.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "Request rejected or unavailable; no sensitive diagnostics.",
+            "headers": {
+              "Cache-Control": {
+                "schema": {
+                  "type": "string",
+                  "const": "no-store"
+                }
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "413": {
+            "description": "Request rejected or unavailable; no sensitive diagnostics.",
+            "headers": {
+              "Cache-Control": {
+                "schema": {
+                  "type": "string",
+                  "const": "no-store"
+                }
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Request rejected or unavailable; no sensitive diagnostics.",
+            "headers": {
+              "Cache-Control": {
+                "schema": {
+                  "type": "string",
+                  "const": "no-store"
+                }
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "Request rejected or unavailable; no sensitive diagnostics.",
+            "headers": {
+              "Cache-Control": {
+                "schema": {
+                  "type": "string",
+                  "const": "no-store"
+                }
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "415": {
+            "description": "Tipe konten tidak didukung; tidak ada penyimpanan.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/purchasing/settlements/documents/{id}/payments": {
+      "get": {
+        "operationId": "purchasePayments",
+        "tags": [
+          "PurchaseSettlement"
+        ],
+        "parameters": [
+          {
+            "name": "X-Lajur-Company",
+            "in": "header",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid",
+              "pattern": "^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$"
+            }
+          },
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "$ref": "#/components/schemas/Id"
+            }
+          },
+          {
+            "name": "page",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 10000,
+              "default": 1
+            }
+          },
+          {
+            "name": "per_page",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "integer",
+              "enum": [
+                10,
+                20,
+                50,
+                100
+              ],
+              "default": 20
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "headers": {
+              "Cache-Control": {
+                "schema": {
+                  "type": "string",
+                  "const": "no-store"
+                }
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PurchasePaymentPage"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Request rejected or unavailable; no sensitive diagnostics.",
+            "headers": {
+              "Cache-Control": {
+                "schema": {
+                  "type": "string",
+                  "const": "no-store"
+                }
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Request rejected or unavailable; no sensitive diagnostics.",
+            "headers": {
+              "Cache-Control": {
+                "schema": {
+                  "type": "string",
+                  "const": "no-store"
+                }
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Not found in the current company; unknown write is not safe to repost.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "Request rejected or unavailable; no sensitive diagnostics.",
+            "headers": {
+              "Cache-Control": {
+                "schema": {
+                  "type": "string",
+                  "const": "no-store"
+                }
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "413": {
+            "description": "Request rejected or unavailable; no sensitive diagnostics.",
+            "headers": {
+              "Cache-Control": {
+                "schema": {
+                  "type": "string",
+                  "const": "no-store"
+                }
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Request rejected or unavailable; no sensitive diagnostics.",
+            "headers": {
+              "Cache-Control": {
+                "schema": {
+                  "type": "string",
+                  "const": "no-store"
+                }
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "Request rejected or unavailable; no sensitive diagnostics.",
+            "headers": {
+              "Cache-Control": {
+                "schema": {
+                  "type": "string",
+                  "const": "no-store"
+                }
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "415": {
+            "description": "Tipe konten tidak didukung; tidak ada penyimpanan.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          }
+        }
+      }
+    }
+  },
+  "components": {
+    "securitySchemes": {
+      "StaffSession": {
+        "type": "apiKey",
+        "in": "cookie",
+        "name": "lajur_session"
+      }
+    },
+    "schemas": {
+      "Id": {
+        "type": "string",
+        "format": "uuid",
+        "pattern": "^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$"
+      },
+      "Quantity": {
+        "type": "string",
+        "pattern": "^(0|[1-9][0-9]{0,9})([.][0-9]{1,6})?$",
+        "description": "Decimal source/base quantity, maximum 1e9 and six decimals; never JSON floating point."
+      },
+      "Minor": {
+        "type": "string",
+        "pattern": "^(0|[1-9][0-9]{0,14})$",
+        "description": "Integer minor currency units, never floating point. Unit price positive; a derived rounded amount may be zero."
+      },
+      "Fingerprint": {
+        "type": "string",
+        "pattern": "^[0-9a-f]{64}$"
+      },
+      "FieldError": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "field": {
+            "type": "string"
+          },
+          "message": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "field",
+          "message"
+        ]
+      },
+      "Error": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "code": {
+            "type": "string",
+            "enum": [
+              "validation",
+              "unauthenticated",
+              "forbidden",
+              "not_found",
+              "conflict",
+              "period_closed",
+              "stock_dependency",
+              "insufficient_source",
+              "duplicate_request",
+              "expired_preview",
+              "unavailable",
+              "write_unknown"
+            ]
+          },
+          "message": {
+            "type": "string"
+          },
+          "fields": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/FieldError"
+            }
+          },
+          "request_id": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "uuid",
+                "pattern": "^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          }
+        },
+        "required": [
+          "code",
+          "message",
+          "fields",
+          "request_id"
+        ]
+      },
+      "JournalLine": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "account": {
+            "type": "string"
+          },
+          "label": {
+            "type": "string"
+          },
+          "debit_minor": {
+            "$ref": "#/components/schemas/Minor"
+          },
+          "credit_minor": {
+            "$ref": "#/components/schemas/Minor"
+          }
+        },
+        "required": [
+          "account",
+          "label",
+          "debit_minor",
+          "credit_minor"
+        ]
+      },
+      "PurchaseItem": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "order_item_id": {
+            "$ref": "#/components/schemas/Id"
+          },
+          "quantity": {
+            "$ref": "#/components/schemas/Quantity"
+          }
+        },
+        "required": [
+          "order_item_id",
+          "quantity"
+        ]
+      },
+      "InvoiceInput": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "kind": {
+            "const": "invoice"
+          },
+          "invoice_on": {
+            "type": "string",
+            "format": "date",
+            "pattern": "^[0-9]{4}-[0-9]{2}-[0-9]{2}$"
+          },
+          "due_on": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "date",
+                "pattern": "^[0-9]{4}-[0-9]{2}-[0-9]{2}$"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "vendor_number": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 120
+          },
+          "payable_account": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 64
+          },
+          "reference": {
+            "type": "string",
+            "minLength": 0,
+            "maxLength": 240
+          },
+          "items": {
+            "type": "array",
+            "minItems": 1,
+            "maxItems": 40,
+            "items": {
+              "$ref": "#/components/schemas/PurchaseItem"
+            }
+          }
+        },
+        "required": [
+          "kind",
+          "invoice_on",
+          "vendor_number",
+          "payable_account",
+          "reference",
+          "items"
+        ]
+      },
+      "ReturnInput": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "kind": {
+            "const": "return"
+          },
+          "returned_on": {
+            "type": "string",
+            "format": "date",
+            "pattern": "^[0-9]{4}-[0-9]{2}-[0-9]{2}$"
+          },
+          "vendor_credit_account": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 64
+          },
+          "reference": {
+            "type": "string",
+            "minLength": 0,
+            "maxLength": 240
+          },
+          "items": {
+            "type": "array",
+            "minItems": 1,
+            "maxItems": 40,
+            "items": {
+              "$ref": "#/components/schemas/PurchaseItem"
+            }
+          }
+        },
+        "required": [
+          "kind",
+          "returned_on",
+          "vendor_credit_account",
+          "reference",
+          "items"
+        ]
+      },
+      "RefundInput": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "kind": {
+            "const": "refund"
+          },
+          "refunded_on": {
+            "type": "string",
+            "format": "date",
+            "pattern": "^[0-9]{4}-[0-9]{2}-[0-9]{2}$"
+          },
+          "cash_account": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 64
+          },
+          "amount_minor": {
+            "$ref": "#/components/schemas/Minor"
+          },
+          "reference": {
+            "type": "string",
+            "minLength": 0,
+            "maxLength": 240
+          }
+        },
+        "required": [
+          "kind",
+          "refunded_on",
+          "cash_account",
+          "amount_minor",
+          "reference"
+        ]
+      },
+      "PurchaseCommand": {
+        "oneOf": [
+          {
+            "type": "object",
+            "additionalProperties": false,
+            "properties": {
+              "company_id": {
+                "$ref": "#/components/schemas/Id"
+              },
+              "request_id": {
+                "$ref": "#/components/schemas/Id"
+              },
+              "event_id": {
+                "$ref": "#/components/schemas/Id"
+              },
+              "document_id": {
+                "$ref": "#/components/schemas/Id"
+              },
+              "revision": {
+                "type": "integer",
+                "minimum": 0,
+                "maximum": 0
+              },
+              "kind": {
+                "const": "invoice"
+              },
+              "action": {
+                "const": "create"
+              },
+              "source": {
+                "type": "object",
+                "additionalProperties": false,
+                "properties": {
+                  "kind": {
+                    "const": "receipt"
+                  },
+                  "document_id": {
+                    "$ref": "#/components/schemas/Id"
+                  },
+                  "version_id": {
+                    "$ref": "#/components/schemas/Id"
+                  },
+                  "revision": {
+                    "type": "integer",
+                    "minimum": 1,
+                    "maximum": 1000000
+                  }
+                },
+                "required": [
+                  "kind",
+                  "document_id",
+                  "version_id",
+                  "revision"
+                ]
+              },
+              "reason": {
+                "type": "string",
+                "minLength": 0,
+                "maxLength": 240
+              },
+              "fingerprint": {
+                "anyOf": [
+                  {
+                    "$ref": "#/components/schemas/Fingerprint"
+                  },
+                  {
+                    "type": "null"
+                  }
+                ]
+              },
+              "input": {
+                "$ref": "#/components/schemas/InvoiceInput"
+              }
+            },
+            "required": [
+              "company_id",
+              "request_id",
+              "event_id",
+              "document_id",
+              "revision",
+              "kind",
+              "action",
+              "source",
+              "reason",
+              "input"
+            ]
+          },
+          {
+            "type": "object",
+            "additionalProperties": false,
+            "properties": {
+              "company_id": {
+                "$ref": "#/components/schemas/Id"
+              },
+              "request_id": {
+                "$ref": "#/components/schemas/Id"
+              },
+              "event_id": {
+                "$ref": "#/components/schemas/Id"
+              },
+              "document_id": {
+                "$ref": "#/components/schemas/Id"
+              },
+              "revision": {
+                "type": "integer",
+                "minimum": 1,
+                "maximum": 1000000
+              },
+              "kind": {
+                "const": "invoice"
+              },
+              "action": {
+                "const": "update"
+              },
+              "source": {
+                "type": "object",
+                "additionalProperties": false,
+                "properties": {
+                  "kind": {
+                    "const": "receipt"
+                  },
+                  "document_id": {
+                    "$ref": "#/components/schemas/Id"
+                  },
+                  "version_id": {
+                    "$ref": "#/components/schemas/Id"
+                  },
+                  "revision": {
+                    "type": "integer",
+                    "minimum": 1,
+                    "maximum": 1000000
+                  }
+                },
+                "required": [
+                  "kind",
+                  "document_id",
+                  "version_id",
+                  "revision"
+                ]
+              },
+              "reason": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 240
+              },
+              "fingerprint": {
+                "anyOf": [
+                  {
+                    "$ref": "#/components/schemas/Fingerprint"
+                  },
+                  {
+                    "type": "null"
+                  }
+                ]
+              },
+              "input": {
+                "$ref": "#/components/schemas/InvoiceInput"
+              }
+            },
+            "required": [
+              "company_id",
+              "request_id",
+              "event_id",
+              "document_id",
+              "revision",
+              "kind",
+              "action",
+              "source",
+              "reason",
+              "input"
+            ]
+          },
+          {
+            "type": "object",
+            "additionalProperties": false,
+            "properties": {
+              "company_id": {
+                "$ref": "#/components/schemas/Id"
+              },
+              "request_id": {
+                "$ref": "#/components/schemas/Id"
+              },
+              "event_id": {
+                "$ref": "#/components/schemas/Id"
+              },
+              "document_id": {
+                "$ref": "#/components/schemas/Id"
+              },
+              "revision": {
+                "type": "integer",
+                "minimum": 1,
+                "maximum": 1000000
+              },
+              "kind": {
+                "const": "invoice"
+              },
+              "action": {
+                "const": "delete"
+              },
+              "source": {
+                "type": "object",
+                "additionalProperties": false,
+                "properties": {
+                  "kind": {
+                    "const": "receipt"
+                  },
+                  "document_id": {
+                    "$ref": "#/components/schemas/Id"
+                  },
+                  "version_id": {
+                    "$ref": "#/components/schemas/Id"
+                  },
+                  "revision": {
+                    "type": "integer",
+                    "minimum": 1,
+                    "maximum": 1000000
+                  }
+                },
+                "required": [
+                  "kind",
+                  "document_id",
+                  "version_id",
+                  "revision"
+                ]
+              },
+              "reason": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 240
+              },
+              "fingerprint": {
+                "anyOf": [
+                  {
+                    "$ref": "#/components/schemas/Fingerprint"
+                  },
+                  {
+                    "type": "null"
+                  }
+                ]
+              },
+              "input": {
+                "type": "null"
+              }
+            },
+            "required": [
+              "company_id",
+              "request_id",
+              "event_id",
+              "document_id",
+              "revision",
+              "kind",
+              "action",
+              "source",
+              "reason",
+              "input"
+            ]
+          },
+          {
+            "type": "object",
+            "additionalProperties": false,
+            "properties": {
+              "company_id": {
+                "$ref": "#/components/schemas/Id"
+              },
+              "request_id": {
+                "$ref": "#/components/schemas/Id"
+              },
+              "event_id": {
+                "$ref": "#/components/schemas/Id"
+              },
+              "document_id": {
+                "$ref": "#/components/schemas/Id"
+              },
+              "revision": {
+                "type": "integer",
+                "minimum": 0,
+                "maximum": 0
+              },
+              "kind": {
+                "const": "return"
+              },
+              "action": {
+                "const": "create"
+              },
+              "source": {
+                "type": "object",
+                "additionalProperties": false,
+                "properties": {
+                  "kind": {
+                    "const": "invoice"
+                  },
+                  "document_id": {
+                    "$ref": "#/components/schemas/Id"
+                  },
+                  "version_id": {
+                    "$ref": "#/components/schemas/Id"
+                  },
+                  "revision": {
+                    "type": "integer",
+                    "minimum": 1,
+                    "maximum": 1000000
+                  }
+                },
+                "required": [
+                  "kind",
+                  "document_id",
+                  "version_id",
+                  "revision"
+                ]
+              },
+              "reason": {
+                "type": "string",
+                "minLength": 0,
+                "maxLength": 240
+              },
+              "fingerprint": {
+                "anyOf": [
+                  {
+                    "$ref": "#/components/schemas/Fingerprint"
+                  },
+                  {
+                    "type": "null"
+                  }
+                ]
+              },
+              "input": {
+                "$ref": "#/components/schemas/ReturnInput"
+              }
+            },
+            "required": [
+              "company_id",
+              "request_id",
+              "event_id",
+              "document_id",
+              "revision",
+              "kind",
+              "action",
+              "source",
+              "reason",
+              "input"
+            ]
+          },
+          {
+            "type": "object",
+            "additionalProperties": false,
+            "properties": {
+              "company_id": {
+                "$ref": "#/components/schemas/Id"
+              },
+              "request_id": {
+                "$ref": "#/components/schemas/Id"
+              },
+              "event_id": {
+                "$ref": "#/components/schemas/Id"
+              },
+              "document_id": {
+                "$ref": "#/components/schemas/Id"
+              },
+              "revision": {
+                "type": "integer",
+                "minimum": 1,
+                "maximum": 1000000
+              },
+              "kind": {
+                "const": "return"
+              },
+              "action": {
+                "const": "update"
+              },
+              "source": {
+                "type": "object",
+                "additionalProperties": false,
+                "properties": {
+                  "kind": {
+                    "const": "invoice"
+                  },
+                  "document_id": {
+                    "$ref": "#/components/schemas/Id"
+                  },
+                  "version_id": {
+                    "$ref": "#/components/schemas/Id"
+                  },
+                  "revision": {
+                    "type": "integer",
+                    "minimum": 1,
+                    "maximum": 1000000
+                  }
+                },
+                "required": [
+                  "kind",
+                  "document_id",
+                  "version_id",
+                  "revision"
+                ]
+              },
+              "reason": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 240
+              },
+              "fingerprint": {
+                "anyOf": [
+                  {
+                    "$ref": "#/components/schemas/Fingerprint"
+                  },
+                  {
+                    "type": "null"
+                  }
+                ]
+              },
+              "input": {
+                "$ref": "#/components/schemas/ReturnInput"
+              }
+            },
+            "required": [
+              "company_id",
+              "request_id",
+              "event_id",
+              "document_id",
+              "revision",
+              "kind",
+              "action",
+              "source",
+              "reason",
+              "input"
+            ]
+          },
+          {
+            "type": "object",
+            "additionalProperties": false,
+            "properties": {
+              "company_id": {
+                "$ref": "#/components/schemas/Id"
+              },
+              "request_id": {
+                "$ref": "#/components/schemas/Id"
+              },
+              "event_id": {
+                "$ref": "#/components/schemas/Id"
+              },
+              "document_id": {
+                "$ref": "#/components/schemas/Id"
+              },
+              "revision": {
+                "type": "integer",
+                "minimum": 1,
+                "maximum": 1000000
+              },
+              "kind": {
+                "const": "return"
+              },
+              "action": {
+                "const": "delete"
+              },
+              "source": {
+                "type": "object",
+                "additionalProperties": false,
+                "properties": {
+                  "kind": {
+                    "const": "invoice"
+                  },
+                  "document_id": {
+                    "$ref": "#/components/schemas/Id"
+                  },
+                  "version_id": {
+                    "$ref": "#/components/schemas/Id"
+                  },
+                  "revision": {
+                    "type": "integer",
+                    "minimum": 1,
+                    "maximum": 1000000
+                  }
+                },
+                "required": [
+                  "kind",
+                  "document_id",
+                  "version_id",
+                  "revision"
+                ]
+              },
+              "reason": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 240
+              },
+              "fingerprint": {
+                "anyOf": [
+                  {
+                    "$ref": "#/components/schemas/Fingerprint"
+                  },
+                  {
+                    "type": "null"
+                  }
+                ]
+              },
+              "input": {
+                "type": "null"
+              }
+            },
+            "required": [
+              "company_id",
+              "request_id",
+              "event_id",
+              "document_id",
+              "revision",
+              "kind",
+              "action",
+              "source",
+              "reason",
+              "input"
+            ]
+          },
+          {
+            "type": "object",
+            "additionalProperties": false,
+            "properties": {
+              "company_id": {
+                "$ref": "#/components/schemas/Id"
+              },
+              "request_id": {
+                "$ref": "#/components/schemas/Id"
+              },
+              "event_id": {
+                "$ref": "#/components/schemas/Id"
+              },
+              "document_id": {
+                "$ref": "#/components/schemas/Id"
+              },
+              "revision": {
+                "type": "integer",
+                "minimum": 0,
+                "maximum": 0
+              },
+              "kind": {
+                "const": "refund"
+              },
+              "action": {
+                "const": "create"
+              },
+              "source": {
+                "type": "object",
+                "additionalProperties": false,
+                "properties": {
+                  "kind": {
+                    "const": "return"
+                  },
+                  "document_id": {
+                    "$ref": "#/components/schemas/Id"
+                  },
+                  "version_id": {
+                    "$ref": "#/components/schemas/Id"
+                  },
+                  "revision": {
+                    "type": "integer",
+                    "minimum": 1,
+                    "maximum": 1000000
+                  }
+                },
+                "required": [
+                  "kind",
+                  "document_id",
+                  "version_id",
+                  "revision"
+                ]
+              },
+              "reason": {
+                "type": "string",
+                "minLength": 0,
+                "maxLength": 240
+              },
+              "fingerprint": {
+                "anyOf": [
+                  {
+                    "$ref": "#/components/schemas/Fingerprint"
+                  },
+                  {
+                    "type": "null"
+                  }
+                ]
+              },
+              "input": {
+                "$ref": "#/components/schemas/RefundInput"
+              }
+            },
+            "required": [
+              "company_id",
+              "request_id",
+              "event_id",
+              "document_id",
+              "revision",
+              "kind",
+              "action",
+              "source",
+              "reason",
+              "input"
+            ]
+          },
+          {
+            "type": "object",
+            "additionalProperties": false,
+            "properties": {
+              "company_id": {
+                "$ref": "#/components/schemas/Id"
+              },
+              "request_id": {
+                "$ref": "#/components/schemas/Id"
+              },
+              "event_id": {
+                "$ref": "#/components/schemas/Id"
+              },
+              "document_id": {
+                "$ref": "#/components/schemas/Id"
+              },
+              "revision": {
+                "type": "integer",
+                "minimum": 1,
+                "maximum": 1000000
+              },
+              "kind": {
+                "const": "refund"
+              },
+              "action": {
+                "const": "update"
+              },
+              "source": {
+                "type": "object",
+                "additionalProperties": false,
+                "properties": {
+                  "kind": {
+                    "const": "return"
+                  },
+                  "document_id": {
+                    "$ref": "#/components/schemas/Id"
+                  },
+                  "version_id": {
+                    "$ref": "#/components/schemas/Id"
+                  },
+                  "revision": {
+                    "type": "integer",
+                    "minimum": 1,
+                    "maximum": 1000000
+                  }
+                },
+                "required": [
+                  "kind",
+                  "document_id",
+                  "version_id",
+                  "revision"
+                ]
+              },
+              "reason": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 240
+              },
+              "fingerprint": {
+                "anyOf": [
+                  {
+                    "$ref": "#/components/schemas/Fingerprint"
+                  },
+                  {
+                    "type": "null"
+                  }
+                ]
+              },
+              "input": {
+                "$ref": "#/components/schemas/RefundInput"
+              }
+            },
+            "required": [
+              "company_id",
+              "request_id",
+              "event_id",
+              "document_id",
+              "revision",
+              "kind",
+              "action",
+              "source",
+              "reason",
+              "input"
+            ]
+          },
+          {
+            "type": "object",
+            "additionalProperties": false,
+            "properties": {
+              "company_id": {
+                "$ref": "#/components/schemas/Id"
+              },
+              "request_id": {
+                "$ref": "#/components/schemas/Id"
+              },
+              "event_id": {
+                "$ref": "#/components/schemas/Id"
+              },
+              "document_id": {
+                "$ref": "#/components/schemas/Id"
+              },
+              "revision": {
+                "type": "integer",
+                "minimum": 1,
+                "maximum": 1000000
+              },
+              "kind": {
+                "const": "refund"
+              },
+              "action": {
+                "const": "delete"
+              },
+              "source": {
+                "type": "object",
+                "additionalProperties": false,
+                "properties": {
+                  "kind": {
+                    "const": "return"
+                  },
+                  "document_id": {
+                    "$ref": "#/components/schemas/Id"
+                  },
+                  "version_id": {
+                    "$ref": "#/components/schemas/Id"
+                  },
+                  "revision": {
+                    "type": "integer",
+                    "minimum": 1,
+                    "maximum": 1000000
+                  }
+                },
+                "required": [
+                  "kind",
+                  "document_id",
+                  "version_id",
+                  "revision"
+                ]
+              },
+              "reason": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 240
+              },
+              "fingerprint": {
+                "anyOf": [
+                  {
+                    "$ref": "#/components/schemas/Fingerprint"
+                  },
+                  {
+                    "type": "null"
+                  }
+                ]
+              },
+              "input": {
+                "type": "null"
+              }
+            },
+            "required": [
+              "company_id",
+              "request_id",
+              "event_id",
+              "document_id",
+              "revision",
+              "kind",
+              "action",
+              "source",
+              "reason",
+              "input"
+            ]
+          }
+        ],
+        "description": "Intent only. Server resolves immutable source, costs, allocation, journals and dependencies under canonical locks. Preview may omit fingerprint. Variance and tax outside the supported source contract are rejected."
+      },
+      "PurchaseApplyCommand": {
+        "allOf": [
+          {
+            "$ref": "#/components/schemas/PurchaseCommand"
+          },
+          {
+            "type": "object",
+            "required": [
+              "fingerprint"
+            ],
+            "properties": {
+              "fingerprint": {
+                "$ref": "#/components/schemas/Fingerprint"
+              }
+            }
+          }
+        ]
+      },
+      "PurchaseApplied": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "document_id": {
+            "$ref": "#/components/schemas/Id"
+          },
+          "event_id": {
+            "$ref": "#/components/schemas/Id"
+          },
+          "revision": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 1000000
+          },
+          "number": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 64
+          },
+          "replayed": {
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "document_id",
+          "event_id",
+          "revision",
+          "number",
+          "replayed"
+        ]
+      },
+      "PurchasePreviewItem": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "order_item_id": {
+            "$ref": "#/components/schemas/Id"
+          },
+          "label": {
+            "type": "string",
+            "minLength": 0,
+            "maxLength": 240
+          },
+          "unit": {
+            "type": "string",
+            "minLength": 0,
+            "maxLength": 64
+          },
+          "quantity": {
+            "$ref": "#/components/schemas/Quantity"
+          },
+          "base_quantity": {
+            "$ref": "#/components/schemas/Quantity"
+          },
+          "remaining_after": {
+            "$ref": "#/components/schemas/Quantity"
+          },
+          "value_minor": {
+            "$ref": "#/components/schemas/Minor"
+          }
+        },
+        "required": [
+          "order_item_id",
+          "label",
+          "unit",
+          "quantity",
+          "base_quantity",
+          "remaining_after",
+          "value_minor"
+        ]
+      },
+      "PurchasePreview": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "fingerprint": {
+            "$ref": "#/components/schemas/Fingerprint"
+          },
+          "items": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/PurchasePreviewItem"
+            }
+          },
+          "total_minor": {
+            "$ref": "#/components/schemas/Minor"
+          },
+          "journal": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/JournalLine"
+            }
+          },
+          "message": {
+            "type": "string",
+            "minLength": 0,
+            "maxLength": 600
+          }
+        },
+        "required": [
+          "fingerprint",
+          "items",
+          "total_minor",
+          "journal",
+          "message"
+        ]
+      },
+      "Choice": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "value": {
+            "type": "string",
+            "maxLength": 64
+          },
+          "label": {
+            "type": "string",
+            "maxLength": 240
+          }
+        },
+        "required": [
+          "value",
+          "label"
+        ]
+      },
+      "PageInfo": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "page": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 10000
+          },
+          "per_page": {
+            "type": "integer",
+            "enum": [
+              10,
+              20,
+              50,
+              100
+            ]
+          },
+          "more": {
+            "type": "boolean"
+          },
+          "total": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 9007199254740991
+          }
+        },
+        "required": [
+          "page",
+          "per_page",
+          "more",
+          "total"
+        ]
+      },
+      "ChoicePage": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "items": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/Choice"
+            }
+          },
+          "page": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 10000
+          },
+          "more": {
+            "type": "boolean"
+          },
+          "selected_extra": {
+            "oneOf": [
+              {
+                "$ref": "#/components/schemas/Choice"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          }
+        },
+        "required": [
+          "items",
+          "page",
+          "more",
+          "selected_extra"
+        ]
+      },
+      "PurchaseSourceSummary": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "kind": {
+            "type": "string",
+            "enum": [
+              "receipt",
+              "invoice",
+              "return"
+            ]
+          },
+          "document_id": {
+            "$ref": "#/components/schemas/Id"
+          },
+          "version_id": {
+            "$ref": "#/components/schemas/Id"
+          },
+          "revision": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 1000000
+          },
+          "number": {
+            "type": "string",
+            "maxLength": 64
+          },
+          "supplier": {
+            "$ref": "#/components/schemas/Choice"
+          },
+          "source_on": {
+            "type": "string",
+            "format": "date"
+          },
+          "available_minor": {
+            "$ref": "#/components/schemas/Minor"
+          },
+          "can_create": {
+            "type": "boolean"
+          },
+          "hold_reason": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "maxLength": 240
+          }
+        },
+        "required": [
+          "kind",
+          "document_id",
+          "version_id",
+          "revision",
+          "number",
+          "supplier",
+          "source_on",
+          "available_minor",
+          "can_create",
+          "hold_reason"
+        ]
+      },
+      "PurchaseSourceItem": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "order_item_id": {
+            "$ref": "#/components/schemas/Id"
+          },
+          "label": {
+            "type": "string",
+            "maxLength": 240
+          },
+          "unit": {
+            "type": "string",
+            "maxLength": 24
+          },
+          "base_unit": {
+            "type": "string",
+            "maxLength": 24
+          },
+          "quantity": {
+            "$ref": "#/components/schemas/Quantity"
+          },
+          "remaining": {
+            "$ref": "#/components/schemas/Quantity"
+          },
+          "value_minor": {
+            "$ref": "#/components/schemas/Minor"
+          }
+        },
+        "required": [
+          "order_item_id",
+          "label",
+          "unit",
+          "base_unit",
+          "quantity",
+          "remaining",
+          "value_minor"
+        ]
+      },
+      "PurchaseSource": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "kind": {
+            "type": "string",
+            "enum": [
+              "receipt",
+              "invoice",
+              "return"
+            ]
+          },
+          "document_id": {
+            "$ref": "#/components/schemas/Id"
+          },
+          "version_id": {
+            "$ref": "#/components/schemas/Id"
+          },
+          "revision": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 1000000
+          },
+          "number": {
+            "type": "string",
+            "maxLength": 64
+          },
+          "supplier": {
+            "$ref": "#/components/schemas/Choice"
+          },
+          "source_on": {
+            "type": "string",
+            "format": "date"
+          },
+          "available_minor": {
+            "$ref": "#/components/schemas/Minor"
+          },
+          "warehouse": {
+            "$ref": "#/components/schemas/Choice"
+          },
+          "received_on": {
+            "type": "string",
+            "format": "date"
+          },
+          "recognized_on": {
+            "type": "string",
+            "format": "date"
+          },
+          "items": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/PurchaseSourceItem"
+            }
+          },
+          "can_create": {
+            "type": "boolean"
+          },
+          "hold_reason": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "maxLength": 240
+          }
+        },
+        "required": [
+          "kind",
+          "document_id",
+          "version_id",
+          "revision",
+          "number",
+          "supplier",
+          "source_on",
+          "available_minor",
+          "warehouse",
+          "received_on",
+          "recognized_on",
+          "items",
+          "can_create",
+          "hold_reason"
+        ]
+      },
+      "PurchaseStored": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "document_id": {
+            "$ref": "#/components/schemas/Id"
+          },
+          "event_id": {
+            "$ref": "#/components/schemas/Id"
+          },
+          "revision": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 1000000
+          },
+          "number": {
+            "type": "string",
+            "maxLength": 64
+          },
+          "kind": {
+            "type": "string",
+            "enum": [
+              "invoice",
+              "return",
+              "refund"
+            ]
+          },
+          "source": {
+            "$ref": "#/components/schemas/PurchaseSource"
+          },
+          "input": {
+            "oneOf": [
+              {
+                "$ref": "#/components/schemas/InvoiceInput"
+              },
+              {
+                "$ref": "#/components/schemas/ReturnInput"
+              },
+              {
+                "$ref": "#/components/schemas/RefundInput"
+              }
+            ]
+          }
+        },
+        "required": [
+          "document_id",
+          "event_id",
+          "revision",
+          "number",
+          "kind",
+          "source",
+          "input"
+        ]
+      },
+      "PurchaseDocumentSummary": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "document_id": {
+            "$ref": "#/components/schemas/Id"
+          },
+          "event_id": {
+            "$ref": "#/components/schemas/Id"
+          },
+          "revision": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 1000000
+          },
+          "number": {
+            "type": "string",
+            "maxLength": 64
+          },
+          "kind": {
+            "type": "string",
+            "enum": [
+              "invoice",
+              "return",
+              "refund"
+            ]
+          },
+          "status": {
+            "type": "string",
+            "enum": [
+              "active",
+              "deleted",
+              "replaced"
+            ]
+          },
+          "date": {
+            "type": "string",
+            "format": "date"
+          },
+          "supplier": {
+            "$ref": "#/components/schemas/Choice"
+          },
+          "source_number": {
+            "type": "string",
+            "maxLength": 64
+          },
+          "total_minor": {
+            "$ref": "#/components/schemas/Minor"
+          },
+          "remaining_minor": {
+            "$ref": "#/components/schemas/Minor"
+          },
+          "origin": {
+            "type": "string",
+            "enum": [
+              "direct",
+              "receipt"
+            ]
+          },
+          "detail_path": {
+            "type": "string",
+            "pattern": "^/pembelian/(tagihan|penyelesaian/dokumen)/[0-9a-f-]{36}$",
+            "maxLength": 100
+          }
+        },
+        "required": [
+          "document_id",
+          "event_id",
+          "revision",
+          "number",
+          "kind",
+          "status",
+          "date",
+          "supplier",
+          "source_number",
+          "total_minor",
+          "remaining_minor",
+          "origin",
+          "detail_path"
+        ]
+      },
+      "PurchaseAction": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "allowed": {
+            "type": "boolean"
+          },
+          "reason": {
+            "oneOf": [
+              {
+                "type": "string",
+                "maxLength": 240
+              },
+              {
+                "type": "null"
+              }
+            ]
+          }
+        },
+        "required": [
+          "allowed",
+          "reason"
+        ]
+      },
+      "PurchaseActions": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "update": {
+            "$ref": "#/components/schemas/PurchaseAction"
+          },
+          "delete": {
+            "$ref": "#/components/schemas/PurchaseAction"
+          },
+          "duplicate": {
+            "$ref": "#/components/schemas/PurchaseAction"
+          },
+          "create_return": {
+            "$ref": "#/components/schemas/PurchaseAction"
+          },
+          "refund": {
+            "$ref": "#/components/schemas/PurchaseAction"
+          },
+          "pay": {
+            "$ref": "#/components/schemas/PurchaseAction"
+          }
+        },
+        "required": [
+          "update",
+          "delete",
+          "duplicate",
+          "create_return",
+          "refund",
+          "pay"
+        ]
+      },
+      "PurchaseHistoryEntry": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "event_id": {
+            "$ref": "#/components/schemas/Id"
+          },
+          "revision": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 1000000
+          },
+          "action": {
+            "type": "string",
+            "enum": [
+              "create",
+              "update",
+              "delete"
+            ]
+          },
+          "actor_id": {
+            "$ref": "#/components/schemas/Id"
+          },
+          "actor_label": {
+            "type": "string",
+            "maxLength": 240
+          },
+          "recorded_at": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "reason": {
+            "type": "string",
+            "maxLength": 240
+          },
+          "journal_ids": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/Id"
+            }
+          },
+          "stock_document_ids": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/Id"
+            }
+          }
+        },
+        "required": [
+          "event_id",
+          "revision",
+          "action",
+          "actor_id",
+          "actor_label",
+          "recorded_at",
+          "reason",
+          "journal_ids",
+          "stock_document_ids"
+        ]
+      },
+      "PurchaseDetail": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "summary": {
+            "$ref": "#/components/schemas/PurchaseDocumentSummary"
+          },
+          "document": {
+            "$ref": "#/components/schemas/PurchaseStored"
+          },
+          "actions": {
+            "$ref": "#/components/schemas/PurchaseActions"
+          },
+          "history": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/PurchaseHistoryEntry"
+            }
+          },
+          "history_page": {
+            "$ref": "#/components/schemas/PageInfo"
+          }
+        },
+        "required": [
+          "summary",
+          "document",
+          "actions",
+          "history",
+          "history_page"
+        ]
+      },
+      "PurchaseSourcePage": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "items": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/PurchaseSourceSummary"
+            }
+          },
+          "pagination": {
+            "$ref": "#/components/schemas/PageInfo"
+          }
+        },
+        "required": [
+          "items",
+          "pagination"
+        ]
+      },
+      "PurchaseDocumentPage": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "items": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/PurchaseDocumentSummary"
+            }
+          },
+          "pagination": {
+            "$ref": "#/components/schemas/PageInfo"
+          }
+        },
+        "required": [
+          "items",
+          "pagination"
+        ]
+      },
+      "PurchaseHistoryPage": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "items": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/PurchaseHistoryEntry"
+            }
+          },
+          "pagination": {
+            "$ref": "#/components/schemas/PageInfo"
+          }
+        },
+        "required": [
+          "items",
+          "pagination"
+        ]
+      },
+      "PurchasePaymentEntry": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "id": {
+            "$ref": "#/components/schemas/Id"
+          },
+          "source_id": {
+            "oneOf": [
+              {
+                "$ref": "#/components/schemas/Id"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "kind": {
+            "type": "string",
+            "enum": [
+              "payment",
+              "reversal"
+            ]
+          },
+          "date": {
+            "type": "string",
+            "format": "date"
+          },
+          "amount_minor": {
+            "$ref": "#/components/schemas/Minor"
+          },
+          "cash": {
+            "$ref": "#/components/schemas/Choice"
+          },
+          "journal_id": {
+            "$ref": "#/components/schemas/Id"
+          },
+          "reference": {
+            "type": "string",
+            "maxLength": 240
+          },
+          "actor_label": {
+            "type": "string",
+            "maxLength": 240
+          },
+          "can_delete": {
+            "type": "boolean"
+          },
+          "hold_reason": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "maxLength": 240
+          }
+        },
+        "required": [
+          "id",
+          "source_id",
+          "kind",
+          "date",
+          "amount_minor",
+          "cash",
+          "journal_id",
+          "reference",
+          "actor_label",
+          "can_delete",
+          "hold_reason"
+        ]
+      },
+      "PurchasePaymentPage": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "items": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/PurchasePaymentEntry"
+            }
+          },
+          "pagination": {
+            "$ref": "#/components/schemas/PageInfo"
+          }
+        },
+        "required": [
+          "items",
+          "pagination"
+        ]
+      }
+    }
+  }
+}

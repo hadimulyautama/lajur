@@ -1,0 +1,19 @@
+"""Authenticated React workspace; no financial mutation or independent identity."""
+import os,re
+from fastapi import APIRouter,HTTPException,Request
+from . import web,frontend_assets
+router=APIRouter();BASE='/pembelian/penyelesaian'
+ID='[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}'
+KIND='(?:invoice|return|refund)'
+
+@router.get(BASE)
+@router.get(BASE+'/{rest:path}')
+def page(request:Request,rest:str=''):
+    if os.getenv('LAJUR_PURCHASING69_ENABLED')!='1':raise HTTPException(404,'Tidak tersedia.')
+    if not re.fullmatch('(?:|tagihan|retur|refund|sumber/'+KIND+'|baru/'+KIND+'/'+ID+'|dokumen/'+ID+'(?:/(?:ubah|hapus|duplikat))?)',rest):raise HTTPException(404,'Halaman tidak ditemukan.')
+    active=web._session(request)
+    if active[1]is None:raise HTTPException(403,'Pilih perusahaan terlebih dahulu.')
+    assets=frontend_assets.purchasing_markup()
+    if not assets:raise HTTPException(503,'Halaman Pembelian belum tersedia. Tidak ada perubahan disimpan.')
+    body='<div id="lajur-purchasing"><h1>Pembelian</h1><p role="status">Memuat transaksi Pembelian…</p></div><noscript><p>Tagihan dari penerimaan dan Retur membutuhkan JavaScript. Tidak ada transaksi disimpan. Aktifkan JavaScript untuk melanjutkan.</p><p><a href="/pembelian/tagihan?native=1">Buka tagihan langsung tanpa JavaScript</a>. Daftar ini hanya memuat tagihan langsung.</p></noscript>'+assets
+    response=web._page('Pembelian',body,active,frontend_header=True);response.headers['Cache-Control']='no-store';return response

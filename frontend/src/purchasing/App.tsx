@@ -1,0 +1,128 @@
+import {useEffect,useRef,useState} from 'react';
+import {QueryClient,QueryClientProvider,useInfiniteQuery,useQuery} from '@tanstack/react-query';
+import {createBrowserRouter,RouterProvider,Link,Routes,Route,useLocation,useNavigate,useParams} from 'react-router-dom';
+import {PagedTransactions,useMobileList,useAppendObserver,type TransactionRow} from '../components/PagedTransactions';
+import {ChoiceAccessChanged,type LoadChoices} from '../components/SearchSelect';
+import {DocumentForm} from './DocumentForm';
+import {ApiError,accessChanged,call,date,forget,pending,rupiah,scope,type Kind,type Pending,type Schema,type Session,type Stored} from './api';
+import '../receiving/receiving.scss';
+const labels:Record<Kind,string>={invoice:'Tagihan',return:'Retur',refund:'Refund'};
+const routes:Record<Kind,string>={invoice:'/tagihan',return:'/retur',refund:'/refund'};
+const kindOf=(v:unknown):Kind|undefined=>typeof v==='string'&&['invoice','return','refund'].includes(v)?v as Kind:undefined;
+const message=(e:unknown)=>e instanceof Error?e.message:'Data belum dapat dimuat.';
+const client=new QueryClient({defaultOptions:{queries:{retry:false,staleTime:0,gcTime:300000,refetchOnWindowFocus:true},mutations:{retry:false}}});
+function refreshApplied(session:Session,id:string){
+ // An ACK carries the new revision, not a full detail snapshot. Discard the
+ // old detail before navigation so immediate Ubah/Hapus cannot use revision n-1.
+ client.removeQueries({queryKey:['purchasing',...scope(session),'document',id],exact:true});
+ void client.invalidateQueries({queryKey:['purchasing',...scope(session)]});
+ void client.invalidateQueries({queryKey:['purchase-list',...scope(session)]});
+}
+function State({error,retry}:{error?:unknown;retry?:()=>void}){return error?<div role="alert" className="receiving-error">{message(error)}{retry&&<button type="button" className="btn btn-outline-secondary" onClick={retry}>Coba lagi</button>}</div>:<div className="receiving-skeleton" role="status" aria-label="Memuat data"><span/><span/><span/></div>;}
+function returnPath(raw:unknown,fallback='/tagihan'){
+ if(typeof raw!=='string'||raw.length>1400)return fallback;
+ try{const u=new URL(raw,'https://return.invalid');if(u.origin==='https://return.invalid'&&(/^\/(tagihan|retur|refund)$/.test(u.pathname)||/^\/sumber\/(invoice|return|refund)$/.test(u.pathname)||/^\/dokumen\/[0-9a-f-]{36}$/.test(u.pathname))&&[...u.searchParams.keys()].every(k=>['q','page','per_page'].includes(k)))return u.pathname+u.search;}catch{/* untrusted navigation state */}
+ return fallback;
+}
+function Back({to}:{to?:string}){const location=useLocation();return <Link className="btn btn-outline-secondary back-link" to={to??returnPath(location.state?.returnTo)}>← Kembali</Link>;}
+function Recovery({session,value,resolved,onAccessLost}:{session:Session;value:Pending;resolved:(ack:Schema['PurchaseApplied'])=>void;onAccessLost:()=>void}){
+ const[busy,setBusy]=useState(false),[error,setError]=useState('');
+ const check=async()=>{if(busy)return;setBusy(true);setError('');try{const ack=await call<Schema['PurchaseApplied']>('/requests/'+value.request_id,session);if(ack.document_id!==value.document_id||ack.event_id!==value.event_id)throw new Error('Status tidak cocok; jangan membuat ulang transaksi.');forget(session);resolved(ack);}catch(e){if(accessChanged(e))onAccessLost();setError(e instanceof ApiError&&e.status===404?'Belum ditemukan. Ini belum membuktikan Simpan gagal; periksa lagi setelah proses selesai, tanpa membuat transaksi baru.':message(e));}finally{setBusy(false);}};
+ return <section role="alert" className="receiving-error"><h2>Periksa hasil Simpan</h2><p>Permintaan yang sama sedang diperiksa. Meninggalkan halaman tidak membatalkan proses Simpan.</p><button type="button" className="btn btn-primary" disabled={busy} onClick={()=>void check()}>{busy?'Memeriksa…':'Periksa status'}</button>{error&&<p>{error}</p>}</section>;
+}
+function status(row:Schema['PurchaseDocumentSummary']){
+ if(row.status==='deleted')return'Dihapus';if(row.status==='replaced')return'Dikoreksi';
+ if(row.kind==='invoice')return row.remaining_minor==='0'?'Lunas':row.remaining_minor===row.total_minor?'Belum dibayar':'Dibayar sebagian';
+ if(row.kind==='return')return row.remaining_minor==='0'?'Kredit sudah diterima':'Kredit tersedia';return'Dicatat';
+}
+function List({session,kind,onAccessLost}:{session:Session;kind:Kind;onAccessLost:()=>void}){
+ const render=(r:Schema['PurchaseDocumentSummary']):TransactionRow=>({id:r.document_id,date:r.date,name:r.supplier.label,number:r.number,amount:r.total_minor,status:status(r),hint:r.kind==='invoice'?(r.origin==='direct'?'Tagihan langsung':'Dari penerimaan')+' · '+r.source_number:'Sumber '+r.source_number,...r.origin==='direct'?{href:r.detail_path}:{to:'/dokumen/'+r.document_id}});
+ const action=kind==='invoice'?<div className="receiving-actions"><a className="btn btn-outline-secondary" href="/pembelian/tagihan/baru">＋ Tagihan langsung</a><Link className="btn btn-primary" to="/sumber/invoice">Tagih penerimaan</Link></div>:<Link className="btn btn-primary" to={'/sumber/'+kind}>＋ {kind==='return'?'Catat retur':'Terima refund'}</Link>;
+ return <PagedTransactions identity={[...scope(session),'documents',kind]} title={kind==='refund'?'Riwayat refund':labels[kind]+' Pembelian'} description={kind==='invoice'?'Tagihan langsung dan dari penerimaan berada dalam daftar yang sama.':kind==='return'?'Retur dari tagihan penerimaan menghasilkan kredit pemasok; pembayaran asal tetap.':'Uang yang benar-benar diterima dari pemasok, terpisah dari kredit retur.'} action={session.capabilities.write?action:undefined} empty="Belum ada transaksi yang cocok." onAccessLost={onAccessLost}
+  load={(q,page,size,signal)=>call<Schema['PurchaseDocumentPage']>('/documents?'+new URLSearchParams({kind,q,page:String(page),per_page:String(size)}),session,signal)} row={render}/>;
+}
+function Sources({session,onAccessLost}:{session:Session;onAccessLost:()=>void}){
+ const params=useParams();const kind=kindOf(params.kind);if(!kind)return <State error={new Error('Jenis transaksi tidak tersedia.')}/>;
+ return <PagedTransactions identity={[...scope(session),'sources',kind]} title={kind==='invoice'?'Pilih penerimaan diakui':kind==='return'?'Pilih tagihan penerimaan':'Pilih retur'} description={kind==='invoice'?'Barang harus sudah diterima dan diakui. Tagihan tidak menambah stok lagi.':kind==='return'?'Saat ini retur memakai tagihan dari penerimaan. Retur dari tagihan langsung belum termasuk.':'Pilih kredit pemasok yang uangnya sudah diterima.'} action={<Back to={routes[kind]}/>} empty="Belum ada dokumen sumber yang cocok." onAccessLost={onAccessLost}
+  load={(q,page,size,signal)=>call<Schema['PurchaseSourcePage']>('/sources?'+new URLSearchParams({kind,q,page:String(page),per_page:String(size)}),session,signal)}
+  row={r=>({id:r.document_id,date:r.source_on,name:r.supplier.label,number:r.number,amount:r.available_minor,status:r.can_create?'Masih tersedia':'Sudah dialokasikan',...(r.can_create?{to:'/baru/'+kind+'/'+r.document_id}:{disabledReason:r.hold_reason??'Sumber tidak tersedia.'})})}/>;
+}
+function Editor({session,onUncertain,onAccessLost}:{session:Session;onUncertain:()=>void;onAccessLost:()=>void}){
+ const{id,mode,sourceId,kind:rawKind}=useParams();const location=useLocation(),navigate=useNavigate();
+ const detailReady=useRef(false),sourceReady=useRef(false);
+ const detail=useQuery({queryKey:['purchasing',...scope(session),'document',id],queryFn:({signal})=>call<Schema['PurchaseDetail']>('/documents/'+id,session,signal),enabled:!!id,refetchOnWindowFocus:false,refetchOnReconnect:false});
+ if(detail.data&&!detail.isFetching)detailReady.current=true;
+ const kind=id?detail.data?.document.kind:kindOf(rawKind);const duplicate=mode==='duplikat';const editing=!!id&&!duplicate;
+ const parentId=sourceId??detail.data?.document.source.document_id;
+ const source=useQuery({queryKey:['purchasing',...scope(session),'source',kind,parentId],queryFn:({signal})=>call<Schema['PurchaseSource']>('/sources/'+parentId+'?'+new URLSearchParams({kind:kind!}),session,signal),enabled:!!kind&&!!parentId&&!editing,refetchOnWindowFocus:false,refetchOnReconnect:false});
+ if(source.data&&!source.isFetching)sourceReady.current=true;
+ const error=detail.error??source.error;useEffect(()=>{if(accessChanged(error))onAccessLost();},[error]);
+ if(id&&(!detail.data||!detailReady.current))return <State error={detail.error} retry={()=>void detail.refetch()}/>;
+ if(!kind)return <State error={new Error('Jenis transaksi tidak tersedia.')}/>;
+ if(!session.capabilities.write)return <State error={new Error('Akses pencatatan tidak tersedia.')}/>;
+ const action=mode==='hapus'?'delete':mode==='ubah'?'update':undefined;
+ if(id){const key=duplicate?'duplicate':action;if(!key||!detail.data!.actions[key].allowed)return <><State error={new Error(key?detail.data!.actions[key].reason??'Tindakan tidak tersedia.':'Tindakan tidak tersedia.')}/><Back to={'/dokumen/'+id}/></>;}
+ const selected=editing?detail.data!.document.source:source.data;if(!selected||!editing&&!sourceReady.current)return <State error={source.error} retry={()=>void source.refetch()}/>;
+ if(!editing&&!selected.can_create)return <><State error={new Error(selected.hold_reason??'Sumber tidak tersedia.')}/><Back to={'/sumber/'+kind}/></>;
+ let initial:Stored['input']|undefined;
+ if(duplicate){const old=detail.data!.document.input;initial=old.kind==='invoice'?{...old,invoice_on:session.today,due_on:null,vendor_number:''}:old.kind==='return'?{...old,returned_on:session.today}:{...old,refunded_on:session.today};}
+ const loadAccounts:LoadChoices=async(q,page,signal)=>{try{return await call<Schema['ChoicePage']>('/choices?'+new URLSearchParams({kind:kind==='invoice'?'payable_account':kind==='return'?'vendor_credit_account':'cash_account',q,page:String(page)}),session,signal);}catch(e){if(accessChanged(e)){onAccessLost();throw new ChoiceAccessChanged();}throw e;}};
+ return <DocumentForm key={[id,mode,selected.document_id,selected.version_id,detail.data?.document.revision].join(':')} session={session} kind={kind} source={selected} stored={editing?detail.data!.document:undefined} action={action} initial={initial} loadAccounts={loadAccounts} onUncertain={onUncertain} onAccessLost={onAccessLost}
+  onCancel={()=>navigate(id?'/dokumen/'+id:returnPath(location.state?.returnTo,'/sumber/'+kind))} onApplied={ack=>{refreshApplied(session,ack.document_id);navigate('/dokumen/'+ack.document_id,{replace:true,state:location.state});}}/>;
+}
+function History({session,id,onAccessLost}:{session:Session;id:string;onAccessLost:()=>void}){
+ const mobile=useMobileList();const[page,setPage]=useState(1),[size,setSize]=useState(20);
+ const query=useInfiniteQuery({queryKey:['purchasing',...scope(session),'history',id,size,mobile?'append':page],initialPageParam:mobile?1:page,queryFn:({pageParam,signal})=>call<Schema['PurchaseHistoryPage']>('/documents/'+id+'/history?'+new URLSearchParams({page:String(pageParam),per_page:String(size)}),session,signal),getNextPageParam:last=>last.pagination.more?last.pagination.page+1:undefined});
+ useEffect(()=>{if(accessChanged(query.error))onAccessLost();},[query.error]);
+ const entries=[...new Map((query.data?.pages.flatMap(p=>p.items)??[]).map(v=>[v.event_id,v])).values()];const last=query.data?.pages.at(-1)?.pagination;
+ const sentinel=useAppendObserver(mobile,!!query.hasNextPage,query.isFetching,query.isError,()=>void query.fetchNextPage({cancelRefetch:false}));
+ return <section className="receiving-section"><h3>Riwayat perubahan</h3>{!query.data?<State error={query.error} retry={()=>void query.refetch()}/>:<><ol className="receiving-history">{entries.map(h=><li key={h.event_id}><strong>Versi {h.revision} · {{create:'Dibuat',update:'Diubah',delete:'Dihapus'}[h.action]}</strong><span>{h.actor_label} · {new Intl.DateTimeFormat('id-ID',{dateStyle:'short',timeStyle:'short',timeZone:'Asia/Jakarta'}).format(new Date(h.recorded_at))} WIB</span><p>{h.reason||'Pencatatan awal'}</p><div>{h.journal_ids.map(j=><a key={j} href={'/jurnal/'+j}>Buka jurnal</a>)}</div><small>{h.stock_document_ids.length} catatan stok tertaut</small></li>)}</ol><div ref={sentinel} aria-hidden="true"/>{query.isError&&<State error={query.error} retry={()=>void query.refetch()}/>}<div className="receiving-pagination"><label>Tampilkan<select value={size} onChange={e=>{setSize(Number(e.target.value));setPage(1);}}>{[10,20,50,100].map(n=><option key={n}>{n}</option>)}</select></label><span>{last?.total??0} perubahan</span>{mobile?<button className="btn btn-outline-secondary" disabled={!query.hasNextPage||query.isFetching} onClick={()=>void query.fetchNextPage({cancelRefetch:false})}>{query.isFetching?'Memuat…':query.hasNextPage?'Muat berikutnya':'Semua ditampilkan'}</button>:<><button className="btn btn-outline-secondary" disabled={page<=1||query.isFetching} onClick={()=>setPage(p=>p-1)}>Sebelumnya</button><span>Halaman {page}</span><button className="btn btn-outline-secondary" disabled={!last?.more||query.isFetching} onClick={()=>setPage(p=>p+1)}>Berikutnya</button></>}</div></>}</section>;
+}
+function PaymentHistory({session,id,onAccessLost}:{session:Session;id:string;onAccessLost:()=>void}){
+ const mobile=useMobileList();const[page,setPage]=useState(1),[size,setSize]=useState(20);
+ const query=useInfiniteQuery({queryKey:['purchasing',...scope(session),'payments',id,size,mobile?'append':page],initialPageParam:mobile?1:page,queryFn:({pageParam,signal})=>call<Schema['PurchasePaymentPage']>('/documents/'+id+'/payments?'+new URLSearchParams({page:String(pageParam),per_page:String(size)}),session,signal),getNextPageParam:last=>last.pagination.more?last.pagination.page+1:undefined});
+ useEffect(()=>{if(accessChanged(query.error))onAccessLost();},[query.error]);
+ const sentinel=useAppendObserver(mobile,!!query.hasNextPage,query.isFetching,query.isError,()=>void query.fetchNextPage({cancelRefetch:false}));
+ const rows=[...new Map((query.data?.pages.flatMap(p=>p.items)??[]).map(v=>[v.id,v])).values()];const last=query.data?.pages.at(-1)?.pagination;
+ return <section className="receiving-section"><h3>Riwayat pembayaran</h3>{!query.data?<State error={query.error} retry={()=>void query.refetch()}/>:<>
+  {!rows.length?<p>Belum ada pembayaran.</p>:<ol className="receiving-history">{rows.map(p=><li key={p.id}><strong>{p.kind==='payment'?'Pembayaran':'Pembalik pembayaran'} · {rupiah(p.amount_minor)}</strong><span>{date(p.date)} · {p.cash.value} · {p.cash.label}</span><span>{p.actor_label}</span><p>{p.reference||'Tanpa referensi tambahan'}</p><div><a href={'/jurnal/'+p.journal_id}>Buka jurnal</a>{session.capabilities.write&&p.can_delete&&<a href={'/pembelian/pembayaran/'+p.id+'/hapus'}>Hapus pembayaran</a>}</div>{p.hold_reason&&<small>{p.hold_reason}</small>}</li>)}</ol>}
+  {query.isError&&<State error={query.error} retry={()=>void query.refetch()}/>}<div ref={sentinel} aria-hidden="true"/>
+  <div className="receiving-pagination"><label>Tampilkan<select aria-label="Jumlah riwayat pembayaran" value={size} onChange={e=>{setSize(Number(e.target.value));setPage(1);}}>{[10,20,50,100].map(n=><option key={n}>{n}</option>)}</select></label><span>{last?.total??0} kejadian</span>{mobile?<button className="btn btn-outline-secondary" disabled={!query.hasNextPage||query.isFetching} onClick={()=>void query.fetchNextPage({cancelRefetch:false})}>{query.isFetching?'Memuat…':query.hasNextPage?'Muat berikutnya':'Semua ditampilkan'}</button>:<><button className="btn btn-outline-secondary" disabled={page<=1||query.isFetching} onClick={()=>setPage(p=>p-1)}>Sebelumnya</button><span>Halaman {page}</span><button className="btn btn-outline-secondary" disabled={!last?.more||query.isFetching} onClick={()=>setPage(p=>p+1)}>Berikutnya</button></>}</div>
+ </>}</section>;
+}
+function Detail({session,onAccessLost}:{session:Session;onAccessLost:()=>void}){
+ const{id}=useParams();const location=useLocation();const query=useQuery({queryKey:['purchasing',...scope(session),'document',id],queryFn:({signal})=>call<Schema['PurchaseDetail']>('/documents/'+id,session,signal)});
+ useEffect(()=>{if(accessChanged(query.error))onAccessLost();},[query.error]);
+ if(!query.data)return <State error={query.error} retry={()=>void query.refetch()}/>;
+ const d=query.data,s=d.summary,record=d.document,source=record.source;
+ const documentAction=(key:'update'|'delete'|'duplicate',label:string,path:string)=>session.capabilities.write&&(d.actions[key].allowed?<Link className={'btn btn-outline-'+(key==='delete'?'danger':'secondary')} to={'/dokumen/'+id+'/'+path} state={location.state}>{label}</Link>:<span className="receiving-hold">{label}: {d.actions[key].reason}</span>);
+ const sourceURL=source.kind==='receipt'?'/pembelian/penerimaan/'+source.document_id:'/pembelian/penyelesaian/dokumen/'+source.document_id;
+ return <>{query.isError&&<State error={query.error} retry={()=>void query.refetch()}/>}<div className="receiving-heading"><div><span className="eyebrow">{labels[s.kind]} · {s.number}</span><h2>{s.supplier.label}</h2><span className="receiving-badge">{status(s)}</span></div><Back to={returnPath(location.state?.returnTo,routes[s.kind])}/></div>
+  <section className="receiving-section"><dl className="receiving-facts"><div><dt>Tanggal</dt><dd>{date(s.date)}</dd></div><div><dt>Jumlah</dt><dd>{rupiah(s.total_minor)}</dd></div><div><dt>Dokumen sumber</dt><dd><a href={sourceURL}>{source.number}</a> · versi {source.revision}</dd></div><div><dt>Gudang</dt><dd>{source.warehouse.label}</dd></div><div><dt>Referensi</dt><dd>{record.input.reference||'—'}</dd></div>{record.input.kind==='invoice'&&<><div><dt>Nomor faktur pemasok</dt><dd>{record.input.vendor_number}</dd></div><div><dt>Jatuh tempo</dt><dd>{record.input.due_on?date(record.input.due_on):'—'}</dd></div></>}</dl>
+   {record.input.kind!=='refund'&&<div className="receiving-items">{record.input.items.map(i=>{const item=source.items.find(x=>x.order_item_id===i.order_item_id);return <div key={i.order_item_id}><strong>{item?.label??'Barang sumber'}</strong><span>{i.quantity} {item?.unit}</span></div>;})}</div>}
+   <div className="receiving-actions">{documentAction('update','Ubah','ubah')}{documentAction('delete','Hapus','hapus')}{documentAction('duplicate','Duplikat','duplikat')}</div>
+  </section>
+  <section className="receiving-section"><h3>{s.kind==='invoice'?'Pembayaran':s.kind==='return'?'Kredit pemasok & refund':'Uang diterima'}</h3><p>{s.kind==='invoice'?'Sisa utang':s.kind==='return'?'Kredit pemasok yang masih tersedia':'Jumlah refund'} <strong>{rupiah(s.kind==='refund'?s.total_minor:s.remaining_minor)}</strong>.</p><p>{s.kind==='invoice'?'Retur tidak otomatis mengurangi utang atau memindahkan pembayaran.':s.kind==='return'?'Retur tidak otomatis menambah kas. Catat refund hanya ketika uang benar-benar diterima.':'Refund mengurangi kredit pemasok; bukan pendapatan atau pengurangan stok.'}</p>
+   <div className="receiving-actions">{session.capabilities.write&&d.actions.pay.allowed&&<a className="btn btn-primary" href={'/pembelian/tagihan/'+id+'/bayar'}>Catat pembayaran</a>}{session.capabilities.write&&d.actions.create_return.allowed&&<Link className="btn btn-outline-secondary" to={'/baru/return/'+id} state={{returnTo:'/dokumen/'+id}}>Catat retur</Link>}{session.capabilities.write&&d.actions.refund.allowed&&<Link className="btn btn-primary" to={'/baru/refund/'+id} state={{returnTo:'/dokumen/'+id}}>Terima refund</Link>}</div>
+  </section>{s.kind==='invoice'&&<PaymentHistory session={session} id={id!} onAccessLost={onAccessLost}/>}<History session={session} id={id!} onAccessLost={onAccessLost}/>
+ </>;
+}
+function Workspace({session}:{session:Session}){
+ const location=useLocation(),navigate=useNavigate();const[uncertain,setUncertain]=useState(()=>pending(session));const[lost,setLost]=useState(false);
+ const previous=useRef(location.pathname);useEffect(()=>{if(previous.current!==location.pathname){previous.current=location.pathname;document.querySelector<HTMLElement>('#main-content')?.focus({preventScroll:true});}},[location.pathname]);
+ const onAccessLost=()=>setLost(true);const onUncertain=()=>setUncertain(pending(session));
+ return <><header className="receiving-workspace-header"><h1>Pembelian</h1><nav className="receiving-breadcrumb" aria-label="Jejak halaman"><span>Pembelian</span><span aria-hidden="true"> / </span><Link to="/tagihan">Tagihan & Retur</Link>{location.pathname.startsWith('/dokumen/')&&<><span aria-hidden="true"> / </span><span aria-current="page">Dokumen</span></>}</nav><nav aria-label="Tahapan Pembelian"><a href="/pembelian?tab=penawaran">Penawaran</a><a href="/pembelian?tab=pemesanan">Pemesanan</a><a href="/pembelian/penerimaan">Penerimaan</a><Link to="/tagihan" aria-current={location.pathname==='/tagihan'?'page':undefined}>Tagihan</Link><Link to="/retur" aria-current={location.pathname==='/retur'||location.pathname==='/refund'?'page':undefined}>Retur</Link></nav></header>
+  {lost?<State error={new Error('Akses atau perusahaan berubah. Buka kembali halaman pada perusahaan yang benar.')}/>:uncertain?<Recovery session={session} value={uncertain} onAccessLost={onAccessLost} resolved={ack=>{setUncertain(null);refreshApplied(session,ack.document_id);navigate('/dokumen/'+ack.document_id,{replace:true});}}/>:<Routes>
+   <Route path="/" element={<List session={session} kind="invoice" onAccessLost={onAccessLost}/>}/>{(['invoice','return','refund']as const).map(kind=><Route key={kind} path={routes[kind]} element={<List session={session} kind={kind} onAccessLost={onAccessLost}/>}/>)}
+   <Route path="/sumber/:kind" element={<Sources session={session} onAccessLost={onAccessLost}/>}/><Route path="/baru/:kind/:sourceId" element={<Editor key={location.pathname} session={session} onUncertain={onUncertain} onAccessLost={onAccessLost}/>}/><Route path="/dokumen/:id/:mode" element={<Editor key={location.pathname} session={session} onUncertain={onUncertain} onAccessLost={onAccessLost}/>}/><Route path="/dokumen/:id" element={<Detail session={session} onAccessLost={onAccessLost}/>}/><Route path="*" element={<><State error={new Error('Halaman tidak ditemukan.')}/><Back/></>}/>
+  </Routes>}
+ </>;
+}
+export function PurchasingApplication(){
+ const bootstrap=useQuery({queryKey:['purchasing-bootstrap'],queryFn:({signal})=>call<Session>('/bootstrap',null,signal)});const first=useRef<Session|null>(null);if(bootstrap.data&&!first.current)first.current=bootstrap.data;
+ if(!first.current)return <div className="receiving-app"><header><h1>Pembelian</h1></header><State error={bootstrap.error} retry={()=>void bootstrap.refetch()}/></div>;
+ const session=bootstrap.data??first.current;if(session.actor_id!==first.current.actor_id||session.company_id!==first.current.company_id||accessChanged(bootstrap.error))return <div className="receiving-app"><State error={new Error('Sesi atau perusahaan berubah. Muat ulang halaman untuk melanjutkan.')}/><button onClick={()=>location.reload()}>Muat ulang</button></div>;
+ return <div className="receiving-app"><Workspace key={scope(session).join(':')} session={session}/></div>;
+}
+const router=createBrowserRouter([{path:'*',element:<PurchasingApplication/>}],{basename:'/pembelian/penyelesaian'});
+export function PurchasingRoot(){return <QueryClientProvider client={client}><RouterProvider router={router}/></QueryClientProvider>;}

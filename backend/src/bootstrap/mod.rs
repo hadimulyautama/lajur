@@ -28,6 +28,34 @@ impl Services {
         }
     }
     pub fn scope(&self, context: Arc<VerifiedContext>) -> (Actor, Receiving<Repository>, Day) {
+        let (actor, identity, guard) = self.context_parts(context);
+        let repository = Repository::new(Arc::clone(&self.dao), identity, guard);
+        let today = business_day_at(time::OffsetDateTime::now_utc());
+        (actor, Receiving::new(repository), today)
+    }
+    pub fn scope_purchasing(
+        &self,
+        context: Arc<VerifiedContext>,
+    ) -> (
+        Actor,
+        crate::business::use_cases::purchasing::Purchasing<
+            crate::persistence::repositories::purchasing::Repository,
+        >,
+        Day,
+    ) {
+        let (actor, identity, guard) = self.context_parts(context);
+        let repository = crate::persistence::repositories::purchasing::Repository::new(
+            Arc::clone(&self.dao),
+            identity,
+            guard,
+        );
+        (
+            actor,
+            crate::business::use_cases::purchasing::Purchasing::new(repository),
+            business_day_at(time::OffsetDateTime::now_utc()),
+        )
+    }
+    fn context_parts(&self, context: Arc<VerifiedContext>) -> (Actor, DbIdentity, StartGuard) {
         let actor = Actor {
             id: context.actor().clone(),
             company: context.company().clone(),
@@ -45,9 +73,7 @@ impl Services {
                 .check_start(&context)
                 .map_err(|_| crate::business::models::Failure::forbidden())
         });
-        let repository = Repository::new(Arc::clone(&self.dao), identity, guard);
-        let today = business_day_at(time::OffsetDateTime::now_utc());
-        (actor, Receiving::new(repository), today)
+        (actor, identity, guard)
     }
 }
 // Existing inventory-cost policy is Asia/Jakarta (WIB, UTC+07:00).
@@ -76,6 +102,7 @@ pub fn configure(database: Arc<Database>, verifier: Arc<Verifier>) -> Applicatio
         })
         .with_routing(|routes, _| {
             routes.api(endpoints::receiving::register);
+            routes.api(endpoints::purchasing::register);
             routes.health("/up");
         })
 }

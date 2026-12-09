@@ -5,6 +5,7 @@ from .list_paging import size as list_size,offset as list_offset,page as list_pa
 from .list_paging import sql as list_sql,controls as list_controls
 from uuid import UUID,uuid4
 from decimal import Decimal
+import os
 import psycopg
 from fastapi import APIRouter,Request,Depends,HTTPException
 from fastapi.responses import RedirectResponse
@@ -155,6 +156,10 @@ def _listing_table(records):
 def listing(request:Request,page:int=1):
     from . import pembelian_bayar as payments,pembelian_bayar_gate as payment_gate
     active=session_for(request)
+    if os.getenv('LAJUR_PURCHASING69_ENABLED')=='1'and request.query_params.get('native')!='1':
+        from urllib.parse import urlencode
+        values={k:request.query_params[k]for k in('q','per_page')if k in request.query_params};values['page']=str(page)
+        return RedirectResponse('/pembelian/penyelesaian/tagihan?'+urlencode(values),status_code=303)
     if not 1<=page<=100000:raise HTTPException(422,'Halaman tidak valid.')
     scaffold='<div class="inventory purchase-report"><section class="panel">'+_listing_table(None)+'</section></div>'
     fixed=header()+'<div class="inventory purchase-actions"><a class="action" href="'+BASE+'/baru">Tambah Pembelian</a></div>'
@@ -168,7 +173,7 @@ def listing(request:Request,page:int=1):
              WHEN pay.paid=h.total THEN 'Lunas' WHEN pay.paid>0 THEN 'Dibayar sebagian' ELSE 'Belum dibayar' END,pay.paid
              FROM lajur.pembelian_barang_stok h CROSS JOIN LATERAL(SELECT """+paid+""" AS paid)pay WHERE h.jenis='masuk'
              ORDER BY h.tanggal DESC,h.ordinal DESC LIMIT 51 OFFSET %s"""),(list_offset(page),)).fetchall()
-        return '<div class="inventory purchase-report"><section class="panel"><p>'+NOTICE+'</p>'+_listing_table(records)+navigate(BASE,page,len(records)>list_size(),{})+'</section></div>'
+        return '<div class="inventory purchase-report"><section class="panel"><p>'+NOTICE+'</p>'+_listing_table(records)+navigate(BASE,page,len(records)>list_size(),{'native':'1'}if request.query_params.get('native')=='1'else{})+'</section></div>'
     return web._stream_page('Tagihan Pembelian',active,request,load,scaffold,fixed=fixed)
 
 

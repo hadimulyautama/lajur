@@ -40,7 +40,7 @@ class ReceivingStartup68(unittest.TestCase):
  def test_partial68_shared_reader_worker_and_health_never_fall_back_even_flag0(self):
   import os
   from app import aset_gate62 as gate
-  with patch.dict(os.environ,{},clear=True),patch.object(gate,'installed',return_value=True),patch.object(spec,'installed',return_value=True),patch.object(spec,'ready',return_value=False),patch.object(gate.goods_purchasing,'ready')as old:
+  with patch.dict(os.environ,{},clear=True),patch.object(gate.settlements,'installed',return_value=False),patch.object(gate,'installed',return_value=True),patch.object(spec,'installed',return_value=True),patch.object(spec,'ready',return_value=False),patch.object(gate.goods_purchasing,'ready')as old:
    c=object()
    self.assertFalse(gate.ready(c));self.assertFalse(gate.worker_ready(c));self.assertFalse(gate.automatic_ready(c))
    self.assertEqual(gate.health_readiness(c),(True,False,False));old.assert_not_called()

@@ -1,5 +1,6 @@
 use crate::business::models::{Actor, Applied, Failure, Preview, ValidatedCommand};
 use std::{future::Future, pin::Pin};
+pub mod purchasing;
 
 use crate::business::models::reads::{ReadQuery, ReadReply};
 pub type Operation<'a, T> = Pin<Box<dyn Future<Output = Result<T, Failure>> + Send + 'a>>;

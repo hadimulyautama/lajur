@@ -1,0 +1,41 @@
+"""Real HTTP shell routes/feature gates; no business writer or database."""
+import os,sys,unittest
+from pathlib import Path
+from unittest.mock import patch
+from uuid import uuid4
+sys.path.insert(0,str(Path(__file__).resolve().parents[1]))
+from fastapi import FastAPI,HTTPException
+from fastapi.responses import HTMLResponse
+from fastapi.testclient import TestClient
+from app import purchasing_web as shell
+
+class PurchasingShell(unittest.TestCase):
+ def setUp(self):
+  self.patches=[]
+  def start(p):self.patches.append(p);return p.start()
+  start(patch.dict(os.environ,LAJUR_PURCHASING69_ENABLED='1'))
+  self.auth=start(patch.object(shell.web,'_session',return_value=(uuid4(),uuid4(),'synthetic-csrf')))
+  self.assets=start(patch.object(shell.frontend_assets,'purchasing_markup',return_value='<script type="module" src="/static/lajur/assets/purchasing.js"></script>'))
+  self.page=start(patch.object(shell.web,'_page',side_effect=lambda title,body,active,**kw:HTMLResponse(body)))
+  self.addCleanup(lambda:[p.stop()for p in reversed(self.patches)])
+  app=FastAPI();app.include_router(shell.router);self.client=TestClient(app)
+ def test_shell_loads_before_data_and_has_truthful_no_js_fallback(self):
+  r=self.client.get(shell.BASE+'/tagihan');self.assertEqual(r.status_code,200);self.assertIn('id="lajur-purchasing"',r.text);self.assertIn('role="status"',r.text);self.assertIn('/pembelian/tagihan?native=1',r.text);self.assertIn('hanya memuat tagihan langsung',r.text);self.assertEqual(r.headers['cache-control'],'no-store');self.assertTrue(self.page.call_args.kwargs['frontend_header'])
+ def test_lists_sources_create_detail_and_actions_open_directly(self):
+  doc=str(uuid4())
+  for path in ('tagihan','retur','refund','sumber/invoice','sumber/return','sumber/refund','baru/invoice/'+doc,'dokumen/'+doc,'dokumen/'+doc+'/ubah','dokumen/'+doc+'/hapus','dokumen/'+doc+'/duplikat'):
+   with self.subTest(path=path):self.assertEqual(self.client.get(shell.BASE+'/'+path).status_code,200)
+ def test_disabled_or_unknown_path_is_not_an_entrypoint(self):
+  with patch.dict(os.environ,LAJUR_PURCHASING69_ENABLED='0'):
+   self.assertEqual(self.client.get(shell.BASE+'/tagihan').status_code,404)
+  self.auth.assert_not_called()
+  self.assertEqual(self.client.get(shell.BASE+'/arbitrary-write').status_code,404);self.auth.assert_not_called()
+ def test_expired_session_or_no_company_never_publishes_shell(self):
+  self.auth.side_effect=HTTPException(401,'Session ended')
+  self.assertEqual(self.client.get(shell.BASE).status_code,401)
+  self.auth.side_effect=None;self.auth.return_value=(uuid4(),None,'synthetic-csrf')
+  self.assertEqual(self.client.get(shell.BASE).status_code,403);self.page.assert_not_called()
+ def test_missing_build_is_clear_failure_and_no_write(self):
+  self.assets.return_value='';r=self.client.get(shell.BASE);self.assertEqual(r.status_code,503);self.assertIn('Tidak ada perubahan disimpan',r.text);self.page.assert_not_called()
+
+if __name__=='__main__':unittest.main()

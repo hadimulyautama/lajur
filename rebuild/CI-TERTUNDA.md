@@ -1251,3 +1251,28 @@ PASS pada500MB/CPU0,5. Sampel puncak457.068.544byte/20ms, bukan kernelpeak.
 FullCI NOT_RUN; targetedremote exact delta masih wajib sebelum promosi ulang.
 Beta source67 sudah dipulihkan dengan dua fullsnapshot unchanged/UNFROZEN;
 jangan menyatakan percobaan da399... PASS atau mengulang SQL lama.
+
+## Paket85 — checkpoint pembaca/UI/kalibrasi69, 9Desember
+Cabang fitur/pembelian-paket85-des9, penerus6c3054c. FullCI NOT_RUN dan
+belum ada push/deploy. Bukti per kelompok, hash berkas, serta source69
+561aecae22950948c4fecb2d840cc86fe417f3c65c91e96e503c279ca40ca4a0
+ada di docs/qa/pembelian85/CHECKPOINT.json. SQL fixture/core, form mocks,
+API ingress/session, list paging, Rust DTO dan build lulus sesuai cakupan;
+bukan kelulusan penuh atau browser terpadu. Pengujian akhir HTTP/browser,
+konkurensi, operator/cadangan/pemulihan dan targeted remote exact tertunda.
+
+## Paket85 — delta browser dan successor69 final, prapromosi
+FullCI NOT_RUN; tanpa perintah per-run, tidak skip/bypass. Registry de71c6008c7a...
+menggantikan pin561... pada checkpoint sebelumnya. Dua P1 browser sudah
+diperbaiki dan delta Chromium1366/390 lulus, katalog async68/69 principalA/B
+lulus;27unit operator dan5startup lulus. BuildLinuxARM dan ViteNode22 lulus.
+Operator/cadangan/pemulihan aktual, alokasi0 melalui CRUD, exactremote targeted
+dan rilis masih tertunda. Jangan samakan fixture dengan Beta atau mock dengan
+browser. Rujukan docs/qa/pembelian85/CHECKPOINT.json. Workflow tetap tidak diubah.
+
+Pembaruan final lokal85:61berkas unit terpilih (5PASS digunakan ulang,56PASS
+kelanjutan), deltaoperator29PASS, nativePG/Chromium1366/390, race invoice,
+AVERAGE/zero-allocation dan source192/target197restore500MB/CPU0,5PASS.
+Receipt kegagalan awal tetap tersimpan dan sudah direkonsiliasi. FullCI NOT_RUN.
+Source abad88a; hanya catatan QA sesudahnya. TargetedGitHub exact dan Beta
+masih tertunda. Bukti docs/qa/pembelian85/FINAL-LOCAL-QA.json.

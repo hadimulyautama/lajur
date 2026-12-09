@@ -1,0 +1,64 @@
+{
+  "status": "PASS_SYNTHETIC_DELETE_PREVIEW_AND_CANONICAL_BALANCES",
+  "source_sha256": "6ae1c359ce36053b56ebbd3193c2ffd85064adcb7bb1276b25541129be096ebe",
+  "proof": [
+    {
+      "stage": "create20",
+      "revision": 1,
+      "remaining_after": "0",
+      "ledger_minor": {
+        "P69_AP": "-1500000000",
+        "P69_GRNI": "0",
+        "P69_INV": "1500000000"
+      },
+      "stock": [
+        1,
+        "1500",
+        "1500000000"
+      ]
+    },
+    {
+      "stage": "delete",
+      "revision": 2,
+      "remaining_after": "20",
+      "ledger_minor": {
+        "P69_AP": "-1000000000",
+        "P69_GRNI": "-500000000",
+        "P69_INV": "1500000000"
+      },
+      "stock": [
+        1,
+        "1500",
+        "1500000000"
+      ]
+    }
+  ],
+  "ddl": {
+    "status": "PASS_DDL_AND_FUNCTION_DEFINITIONS_ROLLBACK68",
+    "source_sha256": "6ae1c359ce36053b56ebbd3193c2ffd85064adcb7bb1276b25541129be096ebe",
+    "source_before": {
+      "registry": "e82f7354c3682c0827bef13caf17af126471082d6ebc89da75ab1542e7b16c84",
+      "new69": false,
+      "tables": 192,
+      "markers": 65,
+      "definitions": "86a3356b44a02977e34946ad0a25d828"
+    },
+    "beta": false,
+    "financial_writes": 0,
+    "public_grants": 0,
+    "source_after": {
+      "registry": "e82f7354c3682c0827bef13caf17af126471082d6ebc89da75ab1542e7b16c84",
+      "new69": false,
+      "tables": 192,
+      "markers": 65,
+      "definitions": "86a3356b44a02977e34946ad0a25d828"
+    },
+    "exit_code": 0,
+    "finished": "2026-12-09T09:14:37.735125+00:00"
+  },
+  "old_versions_and_journals_unchanged_during_function_fix": true,
+  "shared_cost_patch_applied": false,
+  "beta": false,
+  "hosted": false,
+  "browser": false
+}

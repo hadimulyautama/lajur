@@ -1,0 +1,595 @@
+{
+  "documents_invoice": {
+    "items": [
+      {
+        "date": "2026-12-09",
+        "kind": "invoice",
+        "number": "TP-2026-000001",
+        "origin": "receipt",
+        "status": "active",
+        "event_id": "c89bba54-ff74-4192-a97a-20c40f85e366",
+        "revision": 1,
+        "supplier": {
+          "label": "CV Integrasi Bank61",
+          "value": "ab897c74-f20c-49d2-bb33-dd726747dd7f"
+        },
+        "detail_path": "/pembelian/penyelesaian/dokumen/6d283132-5074-4ae5-b6f0-5b18ffa5fcb0",
+        "document_id": "6d283132-5074-4ae5-b6f0-5b18ffa5fcb0",
+        "total_minor": "1000000000",
+        "source_number": "TRM-2026-000001",
+        "remaining_minor": "0"
+      },
+      {
+        "date": "2026-12-09",
+        "kind": "invoice",
+        "number": "TP-2026-000002",
+        "origin": "receipt",
+        "status": "deleted",
+        "event_id": "ba781a63-d84e-4a64-b892-197cc0810d9c",
+        "revision": 4,
+        "supplier": {
+          "label": "CV Integrasi Bank61",
+          "value": "ab897c74-f20c-49d2-bb33-dd726747dd7f"
+        },
+        "detail_path": "/pembelian/penyelesaian/dokumen/93f1b934-3a66-49e3-825e-44b514d17896",
+        "document_id": "93f1b934-3a66-49e3-825e-44b514d17896",
+        "total_minor": "500000000",
+        "source_number": "TRM-2026-000001",
+        "remaining_minor": "0"
+      },
+      {
+        "date": "2026-12-09",
+        "kind": "invoice",
+        "number": "TP-2026-000003",
+        "origin": "receipt",
+        "status": "deleted",
+        "event_id": "fbc4ed4d-783e-4eee-8537-d345508ccc44",
+        "revision": 2,
+        "supplier": {
+          "label": "CV Integrasi Bank61",
+          "value": "ab897c74-f20c-49d2-bb33-dd726747dd7f"
+        },
+        "detail_path": "/pembelian/penyelesaian/dokumen/cc7cb2e5-0ed7-469b-8de0-749828786406",
+        "document_id": "cc7cb2e5-0ed7-469b-8de0-749828786406",
+        "total_minor": "500000000",
+        "source_number": "TRM-2026-000001",
+        "remaining_minor": "0"
+      },
+      {
+        "date": "2026-12-09",
+        "kind": "invoice",
+        "number": "TP-2026-000004",
+        "origin": "receipt",
+        "status": "active",
+        "event_id": "139e53db-a654-49c7-9e8d-470616096c1c",
+        "revision": 1,
+        "supplier": {
+          "label": "CV Integrasi Bank61",
+          "value": "ab897c74-f20c-49d2-bb33-dd726747dd7f"
+        },
+        "detail_path": "/pembelian/penyelesaian/dokumen/6c66fcb4-d741-42b0-8898-c9740555b539",
+        "document_id": "6c66fcb4-d741-42b0-8898-c9740555b539",
+        "total_minor": "500000000",
+        "source_number": "TRM-2026-000001",
+        "remaining_minor": "500000000"
+      },
+      {
+        "date": "2026-12-07",
+        "kind": "invoice",
+        "number": "PB-2026-1",
+        "origin": "direct",
+        "status": "replaced",
+        "event_id": "528a4d4b-afc8-4c5c-a8db-a848d500e9de",
+        "revision": 1,
+        "supplier": {
+          "label": "CV Integrasi Bank61",
+          "value": "ab897c74-f20c-49d2-bb33-dd726747dd7f"
+        },
+        "detail_path": "/pembelian/tagihan/528a4d4b-afc8-4c5c-a8db-a848d500e9de",
+        "document_id": "528a4d4b-afc8-4c5c-a8db-a848d500e9de",
+        "total_minor": "38300000",
+        "source_number": "PB61-528a4d4b",
+        "remaining_minor": "0"
+      },
+      {
+        "date": "2026-12-07",
+        "kind": "invoice",
+        "number": "PB-2026-1",
+        "origin": "direct",
+        "status": "deleted",
+        "event_id": "88988ac6-0f46-bc81-345f-3792bc028e65",
+        "revision": 2,
+        "supplier": {
+          "label": "CV Integrasi Bank61",
+          "value": "ab897c74-f20c-49d2-bb33-dd726747dd7f"
+        },
+        "detail_path": "/pembelian/tagihan/88988ac6-0f46-bc81-345f-3792bc028e65",
+        "document_id": "88988ac6-0f46-bc81-345f-3792bc028e65",
+        "total_minor": "38300000",
+        "source_number": "PB61-528a4d4b",
+        "remaining_minor": "0"
+      }
+    ],
+    "pagination": {
+      "more": false,
+      "page": 1,
+      "total": 6,
+      "per_page": 20
+    }
+  },
+  "documents_return": {
+    "items": [
+      {
+        "date": "2026-12-09",
+        "kind": "return",
+        "number": "RP-2026-000001",
+        "origin": "receipt",
+        "status": "deleted",
+        "event_id": "b13bdb8d-3bb5-4e0c-a460-164c6829da37",
+        "revision": 3,
+        "supplier": {
+          "label": "CV Integrasi Bank61",
+          "value": "ab897c74-f20c-49d2-bb33-dd726747dd7f"
+        },
+        "detail_path": "/pembelian/penyelesaian/dokumen/780d3473-3432-4fc3-b9c8-6ba1bb59cc89",
+        "document_id": "780d3473-3432-4fc3-b9c8-6ba1bb59cc89",
+        "total_minor": "175000000",
+        "source_number": "TP-2026-000001",
+        "remaining_minor": "0"
+      },
+      {
+        "date": "2026-12-09",
+        "kind": "return",
+        "number": "RP-2026-000002",
+        "origin": "receipt",
+        "status": "active",
+        "event_id": "8c5cd6b5-f0ee-4e2d-9bca-f0f9b9daf64f",
+        "revision": 1,
+        "supplier": {
+          "label": "CV Integrasi Bank61",
+          "value": "ab897c74-f20c-49d2-bb33-dd726747dd7f"
+        },
+        "detail_path": "/pembelian/penyelesaian/dokumen/d0a50f25-2297-4e0b-87ac-40b5fb141bd7",
+        "document_id": "d0a50f25-2297-4e0b-87ac-40b5fb141bd7",
+        "total_minor": "250000000",
+        "source_number": "TP-2026-000001",
+        "remaining_minor": "150000000"
+      }
+    ],
+    "pagination": {
+      "more": false,
+      "page": 1,
+      "total": 2,
+      "per_page": 20
+    }
+  },
+  "documents_refund": {
+    "items": [
+      {
+        "date": "2026-12-09",
+        "kind": "refund",
+        "number": "RFP-2026-000001",
+        "origin": "receipt",
+        "status": "active",
+        "event_id": "5c0b1b96-d3bb-48f9-a8d9-ee23dabd669a",
+        "revision": 1,
+        "supplier": {
+          "label": "CV Integrasi Bank61",
+          "value": "ab897c74-f20c-49d2-bb33-dd726747dd7f"
+        },
+        "detail_path": "/pembelian/penyelesaian/dokumen/791c7382-cb4f-47ae-962e-c0f8a99bd7b4",
+        "document_id": "791c7382-cb4f-47ae-962e-c0f8a99bd7b4",
+        "total_minor": "100000000",
+        "source_number": "RP-2026-000002",
+        "remaining_minor": "100000000"
+      }
+    ],
+    "pagination": {
+      "more": false,
+      "page": 1,
+      "total": 1,
+      "per_page": 20
+    }
+  },
+  "source": {
+    "kind": "receipt",
+    "items": [
+      {
+        "unit": "karung",
+        "label": "Gabah penerimaan paket85",
+        "quantity": "60",
+        "base_unit": "kg",
+        "remaining": "0",
+        "value_minor": "1500000000",
+        "order_item_id": "d3d246a9-423d-4886-b756-0fe12cf631f9"
+      }
+    ],
+    "number": "TRM-2026-000001",
+    "revision": 1,
+    "supplier": {
+      "label": "CV Integrasi Bank61",
+      "value": "ab897c74-f20c-49d2-bb33-dd726747dd7f"
+    },
+    "source_on": "2026-12-09",
+    "warehouse": {
+      "label": "GUDANG61 · Gudang Integrasi61",
+      "value": "39f77301-3a3c-4d31-8172-19023901a794"
+    },
+    "can_create": false,
+    "version_id": "a55f86a3-86d0-471a-bc13-d8b05abbe83f",
+    "document_id": "8310278b-9613-45a0-9256-0884a8f12037",
+    "hold_reason": "Sumber sudah seluruhnya dialokasikan.",
+    "received_on": "2026-12-09",
+    "recognized_on": "2026-12-09",
+    "available_minor": "0"
+  },
+  "paid_invoice": {
+    "actions": {
+      "pay": {
+        "reason": "Tagihan sudah lunas.",
+        "allowed": false
+      },
+      "delete": {
+        "reason": "Dokumen memiliki riwayat lanjutan; tangani transaksi terkait dahulu",
+        "allowed": false
+      },
+      "refund": {
+        "reason": "Tindakan tidak tersedia untuk jenis atau status dokumen ini.",
+        "allowed": false
+      },
+      "update": {
+        "reason": "Dokumen memiliki riwayat lanjutan; tangani transaksi terkait dahulu",
+        "allowed": false
+      },
+      "duplicate": {
+        "reason": "Sumber sudah seluruhnya dialokasikan.",
+        "allowed": false
+      },
+      "create_return": {
+        "reason": null,
+        "allowed": true
+      }
+    },
+    "history": [
+      {
+        "action": "create",
+        "reason": "",
+        "actor_id": "ea293fd9-87bb-41d5-8eaf-4ff7ac0b6247",
+        "event_id": "c89bba54-ff74-4192-a97a-20c40f85e366",
+        "revision": 1,
+        "actor_label": "Operator Contoh",
+        "journal_ids": [
+          "4d1dda59-82b3-f767-18eb-309b8212837f"
+        ],
+        "recorded_at": "2026-12-09T04:18:37.223532Z",
+        "stock_document_ids": []
+      }
+    ],
+    "summary": {
+      "date": "2026-12-09",
+      "kind": "invoice",
+      "number": "TP-2026-000001",
+      "origin": "receipt",
+      "status": "active",
+      "event_id": "c89bba54-ff74-4192-a97a-20c40f85e366",
+      "revision": 1,
+      "supplier": {
+        "label": "CV Integrasi Bank61",
+        "value": "ab897c74-f20c-49d2-bb33-dd726747dd7f"
+      },
+      "detail_path": "/pembelian/penyelesaian/dokumen/6d283132-5074-4ae5-b6f0-5b18ffa5fcb0",
+      "document_id": "6d283132-5074-4ae5-b6f0-5b18ffa5fcb0",
+      "total_minor": "1000000000",
+      "source_number": "TRM-2026-000001",
+      "remaining_minor": "0"
+    },
+    "document": {
+      "kind": "invoice",
+      "input": {
+        "kind": "invoice",
+        "items": [
+          {
+            "quantity": "40",
+            "order_item_id": "d3d246a9-423d-4886-b756-0fe12cf631f9"
+          }
+        ],
+        "due_on": null,
+        "reference": "Tagihan 40 dari 60 karung",
+        "invoice_on": "2026-12-09",
+        "vendor_number": "FAKTUR-P69-01",
+        "payable_account": "P69_AP"
+      },
+      "number": "TP-2026-000001",
+      "source": {
+        "kind": "receipt",
+        "items": [
+          {
+            "unit": "karung",
+            "label": "Gabah penerimaan paket85",
+            "quantity": "60",
+            "base_unit": "kg",
+            "remaining": "40",
+            "value_minor": "1500000000",
+            "order_item_id": "d3d246a9-423d-4886-b756-0fe12cf631f9"
+          }
+        ],
+        "number": "TRM-2026-000001",
+        "revision": 1,
+        "supplier": {
+          "label": "CV Integrasi Bank61",
+          "value": "ab897c74-f20c-49d2-bb33-dd726747dd7f"
+        },
+        "source_on": "2026-12-09",
+        "warehouse": {
+          "label": "GUDANG61 · Gudang Integrasi61",
+          "value": "39f77301-3a3c-4d31-8172-19023901a794"
+        },
+        "can_create": true,
+        "version_id": "a55f86a3-86d0-471a-bc13-d8b05abbe83f",
+        "document_id": "8310278b-9613-45a0-9256-0884a8f12037",
+        "hold_reason": null,
+        "received_on": "2026-12-09",
+        "recognized_on": "2026-12-09",
+        "available_minor": "1000000000"
+      },
+      "event_id": "c89bba54-ff74-4192-a97a-20c40f85e366",
+      "revision": 1,
+      "document_id": "6d283132-5074-4ae5-b6f0-5b18ffa5fcb0"
+    },
+    "history_page": {
+      "more": false,
+      "page": 1,
+      "total": 1,
+      "per_page": 20
+    }
+  },
+  "return": {
+    "actions": {
+      "pay": {
+        "reason": "Tindakan tidak tersedia untuk jenis atau status dokumen ini.",
+        "allowed": false
+      },
+      "delete": {
+        "reason": "Dokumen memiliki riwayat lanjutan; tangani transaksi terkait dahulu",
+        "allowed": false
+      },
+      "refund": {
+        "reason": null,
+        "allowed": true
+      },
+      "update": {
+        "reason": "Dokumen memiliki riwayat lanjutan; tangani transaksi terkait dahulu",
+        "allowed": false
+      },
+      "duplicate": {
+        "reason": null,
+        "allowed": true
+      },
+      "create_return": {
+        "reason": "Tindakan tidak tersedia untuk jenis atau status dokumen ini.",
+        "allowed": false
+      }
+    },
+    "history": [
+      {
+        "action": "create",
+        "reason": "",
+        "actor_id": "ea293fd9-87bb-41d5-8eaf-4ff7ac0b6247",
+        "event_id": "8c5cd6b5-f0ee-4e2d-9bca-f0f9b9daf64f",
+        "revision": 1,
+        "actor_label": "Operator Contoh",
+        "journal_ids": [
+          "29ccfbb6-12df-54d1-8d67-a00d0e2c5b69"
+        ],
+        "recorded_at": "2026-12-09T09:29:21.174596Z",
+        "stock_document_ids": [
+          "29ccfbb6-12df-54d1-8d67-a00d0e2c5b69"
+        ]
+      }
+    ],
+    "summary": {
+      "date": "2026-12-09",
+      "kind": "return",
+      "number": "RP-2026-000002",
+      "origin": "receipt",
+      "status": "active",
+      "event_id": "8c5cd6b5-f0ee-4e2d-9bca-f0f9b9daf64f",
+      "revision": 1,
+      "supplier": {
+        "label": "CV Integrasi Bank61",
+        "value": "ab897c74-f20c-49d2-bb33-dd726747dd7f"
+      },
+      "detail_path": "/pembelian/penyelesaian/dokumen/d0a50f25-2297-4e0b-87ac-40b5fb141bd7",
+      "document_id": "d0a50f25-2297-4e0b-87ac-40b5fb141bd7",
+      "total_minor": "250000000",
+      "source_number": "TP-2026-000001",
+      "remaining_minor": "150000000"
+    },
+    "document": {
+      "kind": "return",
+      "input": {
+        "kind": "return",
+        "items": [
+          {
+            "quantity": "10",
+            "order_item_id": "d3d246a9-423d-4886-b756-0fe12cf631f9"
+          }
+        ],
+        "reference": "Retur setelah faktur dibayar",
+        "returned_on": "2026-12-09",
+        "vendor_credit_account": "P69_CREDIT"
+      },
+      "number": "RP-2026-000002",
+      "source": {
+        "kind": "invoice",
+        "items": [
+          {
+            "unit": "karung",
+            "label": "Gabah penerimaan paket85",
+            "quantity": "40",
+            "base_unit": "kg",
+            "remaining": "40",
+            "value_minor": "1000000000",
+            "order_item_id": "d3d246a9-423d-4886-b756-0fe12cf631f9"
+          }
+        ],
+        "number": "TP-2026-000001",
+        "revision": 1,
+        "supplier": {
+          "label": "CV Integrasi Bank61",
+          "value": "ab897c74-f20c-49d2-bb33-dd726747dd7f"
+        },
+        "source_on": "2026-12-09",
+        "warehouse": {
+          "label": "GUDANG61 · Gudang Integrasi61",
+          "value": "39f77301-3a3c-4d31-8172-19023901a794"
+        },
+        "can_create": true,
+        "version_id": "c89bba54-ff74-4192-a97a-20c40f85e366",
+        "document_id": "6d283132-5074-4ae5-b6f0-5b18ffa5fcb0",
+        "hold_reason": null,
+        "received_on": "2026-12-09",
+        "recognized_on": "2026-12-09",
+        "available_minor": "1000000000"
+      },
+      "event_id": "8c5cd6b5-f0ee-4e2d-9bca-f0f9b9daf64f",
+      "revision": 1,
+      "document_id": "d0a50f25-2297-4e0b-87ac-40b5fb141bd7"
+    },
+    "history_page": {
+      "more": false,
+      "page": 1,
+      "total": 1,
+      "per_page": 20
+    }
+  },
+  "refund": {
+    "actions": {
+      "pay": {
+        "reason": "Tindakan tidak tersedia untuk jenis atau status dokumen ini.",
+        "allowed": false
+      },
+      "delete": {
+        "reason": null,
+        "allowed": true
+      },
+      "refund": {
+        "reason": "Tindakan tidak tersedia untuk jenis atau status dokumen ini.",
+        "allowed": false
+      },
+      "update": {
+        "reason": null,
+        "allowed": true
+      },
+      "duplicate": {
+        "reason": null,
+        "allowed": true
+      },
+      "create_return": {
+        "reason": "Tindakan tidak tersedia untuk jenis atau status dokumen ini.",
+        "allowed": false
+      }
+    },
+    "history": [
+      {
+        "action": "create",
+        "reason": "",
+        "actor_id": "ea293fd9-87bb-41d5-8eaf-4ff7ac0b6247",
+        "event_id": "5c0b1b96-d3bb-48f9-a8d9-ee23dabd669a",
+        "revision": 1,
+        "actor_label": "Operator Contoh",
+        "journal_ids": [
+          "25f62d47-68ed-b4e9-fe59-d22ba6faed8e"
+        ],
+        "recorded_at": "2026-12-09T09:29:30.662795Z",
+        "stock_document_ids": []
+      }
+    ],
+    "summary": {
+      "date": "2026-12-09",
+      "kind": "refund",
+      "number": "RFP-2026-000001",
+      "origin": "receipt",
+      "status": "active",
+      "event_id": "5c0b1b96-d3bb-48f9-a8d9-ee23dabd669a",
+      "revision": 1,
+      "supplier": {
+        "label": "CV Integrasi Bank61",
+        "value": "ab897c74-f20c-49d2-bb33-dd726747dd7f"
+      },
+      "detail_path": "/pembelian/penyelesaian/dokumen/791c7382-cb4f-47ae-962e-c0f8a99bd7b4",
+      "document_id": "791c7382-cb4f-47ae-962e-c0f8a99bd7b4",
+      "total_minor": "100000000",
+      "source_number": "RP-2026-000002",
+      "remaining_minor": "100000000"
+    },
+    "document": {
+      "kind": "refund",
+      "input": {
+        "kind": "refund",
+        "reference": "Uang benar-benar diterima dari pemasok",
+        "refunded_on": "2026-12-09",
+        "amount_minor": "100000000",
+        "cash_account": "1110"
+      },
+      "number": "RFP-2026-000001",
+      "source": {
+        "kind": "return",
+        "items": [],
+        "number": "RP-2026-000002",
+        "revision": 1,
+        "supplier": {
+          "label": "CV Integrasi Bank61",
+          "value": "ab897c74-f20c-49d2-bb33-dd726747dd7f"
+        },
+        "source_on": "2026-12-09",
+        "warehouse": {
+          "label": "GUDANG61 · Gudang Integrasi61",
+          "value": "39f77301-3a3c-4d31-8172-19023901a794"
+        },
+        "can_create": true,
+        "version_id": "8c5cd6b5-f0ee-4e2d-9bca-f0f9b9daf64f",
+        "document_id": "d0a50f25-2297-4e0b-87ac-40b5fb141bd7",
+        "hold_reason": null,
+        "received_on": "2026-12-09",
+        "recognized_on": "2026-12-09",
+        "available_minor": "250000000"
+      },
+      "event_id": "5c0b1b96-d3bb-48f9-a8d9-ee23dabd669a",
+      "revision": 1,
+      "document_id": "791c7382-cb4f-47ae-962e-c0f8a99bd7b4"
+    },
+    "history_page": {
+      "more": false,
+      "page": 1,
+      "total": 1,
+      "per_page": 20
+    }
+  },
+  "payments": {
+    "items": [
+      {
+        "id": "47268952-1ea2-4c31-808c-1d311e959db4",
+        "cash": {
+          "label": "Kas",
+          "value": "1110"
+        },
+        "date": "2026-12-09",
+        "kind": "payment",
+        "reference": "Pembayaran oracle69",
+        "source_id": null,
+        "can_delete": true,
+        "journal_id": "47268952-1ea2-4c31-808c-1d311e959db4",
+        "actor_label": "Operator Contoh",
+        "hold_reason": null,
+        "amount_minor": "1000000000"
+      }
+    ],
+    "pagination": {
+      "more": false,
+      "page": 1,
+      "total": 1,
+      "per_page": 20
+    }
+  }
+}

@@ -1,5 +1,12 @@
 # Registri alur akuntansi Lajur
 
+**Keputusan9Desember2026 — paket berikut sesudah #84:** Tagihan dari Penerimaan,
+Retur Pembelian, serta detail/Ubah/Hapus/Duplikat pada alur Pembelian terkait
+digabung menjadi **satu rilis**, bukan tiga promosi. Baseline #84
+`d85051f05f03c22a662712901dec0a950f75dd05`/0068 aktif; paket berikut **belum
+tayang**. [Kontrak, oracle, review independen dan gerbang gabungan](../docs/PEMBELIAN-PAKET85.md).
+Peta existing tetap kanonis, tanpa peta Kledo kedua atau integrasi PadiFlow.
+
 **Keputusan produk 5 Desember 2026:** seluruh transaksi dan jadwal milik perusahaan. Eksekusi otomatis harus oleh Sistem, tanpa ketergantungan akun pembuat atau pengalihan per dokumen. Audit manusia dan dasar otomatis tetap jelas. Audit source #58 menemukan ketergantungan pada Prepayment, Transaksi Berulang serta pemeriksaan startup DB; perbaikan ini mendahului Penjualan Barang. [Standar lintas modul dan gerbang review wajib](STANDAR-OTOMASI-DAN-AUDIT.md), [matriks temuan59](AUDIT-KETERGANTUNGAN-PENGGUNA59.md). Rilis58 tetap fakta histori; desain pengalihan pribadinya bukan kriteria penerimaan produk yang diteruskan.
 
 **Snapshot sebelum promosi58 — 5 Desember2026:** Beta57 `c9604492a1312e89ac38ac722ad3cdff28f49034`, skema0039, Railway731db56d SUCCESS telah dibaca ulang. Kandidat58 menambah pemulihan penanggung jawab Biaya Dibayar di Muka melalui detail jadwal Akses dijeda, satu Simpan dengan dampak tetap dan audit; tidak membuat jurnal pengalihan. QA lokal/native/UI/restore/operator lulus terlingkup. [Kontrak](BIAYA-DIMUKA40-PEMULIHAN.md), [QA](BIAYA-DIMUKA40-QA.md), [bukti](bukti-pemulihan40.json). Promosi exactPR/Railway dicatat terpisah; snapshot sebelum promosi ini bukan klaim58 sudah tayang. Bagian status di bawah mempertahankan histori pada waktu pencatatannya, bukan indikator runtime saat ini.

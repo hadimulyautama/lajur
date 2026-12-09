@@ -41,7 +41,7 @@ pub fn error_response(error: Failure, request_id: Option<&Id>) -> Response {
         .insert("x-content-type-options", "nosniff".parse().unwrap());
     response
 }
-fn success(value: impl serde::Serialize, status: u16) -> Response {
+pub(super) fn success(value: impl serde::Serialize, status: u16) -> Response {
     let mut response = Response::new(Json(value)).with_status(status);
     response
         .headers_mut()

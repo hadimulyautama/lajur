@@ -1,0 +1,353 @@
+{
+  "status": "LOCAL_QA_AND_SOURCE_TARGET_RESTORE_PASS_NOT_RELEASED",
+  "updated_at": "2026-12-09T12:05:24.775611+00:00",
+  "owner": "root",
+  "baseline": {
+    "release": 84,
+    "app_sha": "d85051f05f03c22a662712901dec0a950f75dd05",
+    "schema": "0068",
+    "web_deployment": "52da2726-63a3-430f-9088-9048da828ca8",
+    "fresh_readback": "SUCCESS online, no pending work"
+  },
+  "branch": "fitur/pembelian-paket85-des9",
+  "scope": [
+    "Tagihan dari Penerimaan",
+    "Retur Pembelian",
+    "Detail/Ubah/Hapus/Duplikat terkait"
+  ],
+  "checks": [
+    {
+      "name": "Rust business targeted",
+      "passed": 31,
+      "new_tests": 16,
+      "regressions": 15,
+      "command": "cargo test --offline --features channel business::"
+    },
+    {
+      "name": "TypeScript",
+      "status": "PASS"
+    },
+    {
+      "name": "DocumentForm+ReceiptForm HTTP mocks",
+      "passed": 19,
+      "new_tests": 10,
+      "regressions": 9,
+      "postgres": false,
+      "browser": false
+    },
+    {
+      "name": "Initial SQL/input rollback",
+      "passed": 21,
+      "source_sha256": "7bfbdf1107a540a0e0679c4c57522051fdf5c0c36e8491eb0ed987d262c30573"
+    },
+    {
+      "name": "Latest candidate DDL and narrow nonce attributes rollback",
+      "status": "PASS",
+      "source_sha256": "6b1975863577d38c62c0cdf52b53911f51a078e79ac5f02a388e5ac78be4ac54",
+      "tables": 192,
+      "markers": 65,
+      "definitions_before_after": "86a3356b44a02977e34946ad0a25d828"
+    },
+    {
+      "name": "Latest SQL69 DDL/rollback after alias fix",
+      "status": "PASS",
+      "source_sha256": "20610251c679532be71646d1e656e169955c273db3d2b734f1c28b50a9bacd43",
+      "source_tables": 192,
+      "source_markers": 65,
+      "definitions_before_after": "86a3356b44a02977e34946ad0a25d828"
+    },
+    {
+      "name": "Genuine principal invoice ledger/replay/two tenant",
+      "passed": 9,
+      "environment": "disposable PG18.7",
+      "hosted": false,
+      "browser": false
+    },
+    {
+      "name": "Invoice create20/update15/update20/delete, canonical balances and one stock event",
+      "passed": 4,
+      "environment": "disposable PG18.7",
+      "hosted": false,
+      "browser": false
+    },
+    {
+      "name": "Closed purchasing read query validation",
+      "passed": 7,
+      "postgres": false,
+      "browser": false
+    },
+    {
+      "name": "Purchasing form HTTP mocks including both storage failure paths",
+      "passed": 12,
+      "postgres": false,
+      "browser": false
+    },
+    {
+      "name": "Final TypeScript generated read DTO integration",
+      "status": "PASS"
+    },
+    {
+      "name": "Delete preview restores remaining source quantity; create/delete balances and stock",
+      "passed": 2,
+      "environment": "PG18.7 disposable, genuine principal",
+      "source_sha256": "6ae1c359ce36053b56ebbd3193c2ffd85064adcb7bb1276b25541129be096ebe"
+    },
+    {
+      "name": "DDL/source68 rollback after metadata fix",
+      "status": "PASS",
+      "source_sha256": "6ae1c359ce36053b56ebbd3193c2ffd85064adcb7bb1276b25541129be096ebe"
+    },
+    {
+      "name": "Return10/update7/delete and invoice-paid return/refund oracle",
+      "status": "PASS",
+      "environment": "PG18.7 fixture public entrypoints, genuine principal",
+      "details": "RETURN-AND-REFUND-PROOF.json"
+    },
+    {
+      "name": "Canonical row-order zero-cost rounding7/2",
+      "status": "PASS",
+      "financial_writes": 0
+    },
+    {
+      "name": "Exact DDL rollback source68 after return alias correction",
+      "status": "PASS",
+      "source_sha256": "fa1aef4c24986a171d21f1b0be9bf01c432640eb9b81c4e017c7670abc69ad05"
+    },
+    {
+      "name": "Payment interop and legacy recovery",
+      "status": "PASS",
+      "passed": 24,
+      "environment": "Python unit",
+      "hosted": false
+    },
+    {
+      "name": "Receiving ingress regression",
+      "status": "PASS",
+      "passed": 19,
+      "environment": "HTTP mocked private hop",
+      "hosted": false
+    },
+    {
+      "name": "Purchasing ingress including stale bootstrap race",
+      "status": "PASS",
+      "passed": 9,
+      "environment": "HTTP mocked private hop",
+      "hosted": false
+    },
+    {
+      "name": "Purchasing form including duplicate fresh identity",
+      "status": "PASS",
+      "passed": 14,
+      "environment": "Vitest mocked HTTP",
+      "hosted": false
+    },
+    {
+      "name": "Server pagination/mobile append/month/Back",
+      "status": "PASS",
+      "passed": 4,
+      "environment": "Vitest mocked HTTP",
+      "hosted": false
+    },
+    {
+      "name": "Closed Rust reader DTO validation from observed PG responses",
+      "status": "PASS",
+      "passed": 9,
+      "environment": "Rust runtime feature",
+      "hosted": false
+    },
+    {
+      "name": "Receiving shell regression",
+      "status": "PASS",
+      "passed": 5,
+      "environment": "HTTP mock session",
+      "hosted": false
+    },
+    {
+      "name": "Purchasing shell",
+      "status": "PASS",
+      "passed": 5,
+      "environment": "HTTP mock session",
+      "hosted": false
+    },
+    {
+      "name": "Legacy purchase UI regression",
+      "status": "PASS",
+      "passed": 6,
+      "environment": "Python unit",
+      "hosted": false
+    },
+    {
+      "name": "Frontend entry/static allowlist",
+      "status": "PASS",
+      "passed": 7,
+      "environment": "Python temp fixture",
+      "hosted": false
+    },
+    {
+      "name": "Receiving readiness regression",
+      "status": "PASS",
+      "passed": 7,
+      "environment": "Python unit",
+      "hosted": false
+    }
+  ],
+  "auto_review": {
+    "first_rejection": "Broad guard/view/nonce rewrite",
+    "resolved_alternative": "Additive source/account constraint triggers, exact pinned nonce transform; separately accepted and rollback tested",
+    "second_rejection": "Final SECURITY DEFINER proof trigger and unique constraint across four new accounting tables",
+    "second_patch_applied": true,
+    "approval_scope": "docs/PEMBELIAN85-PENGAMAN-DAN-IZIN.md",
+    "second_scope_user_approved": true,
+    "third_rejection": "Shared return costing dispatch/view/module constraint/source-proof boundary beyond the previous validator permission",
+    "third_patch_applied": true,
+    "remaining_scope": "docs/PEMBELIAN85-BATAS-INTEGRASI.md",
+    "latest_rejection": "Shared stock/cost patch rejected again: continuation instruction not accepted as specific shared-engine permission",
+    "latest_patch_applied": true,
+    "explicit_remaining_scope_permission_required": false,
+    "shared_boundary_permission_status": "User explicitly approved yes on 9Dec; fixture-first shared adapter/readers/registry scope",
+    "resolved": "Shared cost adapter accepted after explicit permission; fixture install and rollback tested"
+  },
+  "mutations": {
+    "local_code": true,
+    "synthetic_rollback_ddl": true,
+    "beta": false,
+    "financial_fixture_writes": true,
+    "grants": true,
+    "push": false,
+    "deploy": false,
+    "full_ci": false,
+    "grants_scope": "Only public preview/save/read RPCs and native metadata registry in owned disposable fixture; internal helpers private"
+  },
+  "remaining": [
+    "Push and exact remote targeted checks without fullCI",
+    "One official Beta rollout: reader69-on68 flags0, DBreader69/drain/newbackup/migration69/restores, activation and exact readback"
+  ],
+  "source_sha256": {
+    "backend/migrations/0069_penyelesaian_pembelian.sql": "5c069c05b978f9f6c63d0de43cc22b3cf26d18b21dea269ad5898123e9194d64",
+    "backend/migrations/0069_penyelesaian_pembelian_baca.sql": "83a972c09724f6ee5900c1f0ff8ca77385cfcc75a76716299feda4a28a3e9dbd",
+    "backend/src/bootstrap/mod.rs": "f1b202b67d75420aa0ff6640824f1b0c28cc6d97c21e402de08ddcabf1091edf",
+    "backend/src/business/models/purchasing_reads.rs": "5d8ea1368b4f5b2d23f5d4af21bd716f581e3aa1efead0b47119ec691c9d3010",
+    "backend/src/business/ports/purchasing.rs": "7a7630ca8e13dea008b08b79c3e824e0c8d4ffd095f493e573f2ef5728620fb1",
+    "backend/src/business/use_cases/purchasing.rs": "b1273461f50cc90022e5fb7ab3f5c79556f52ceaf86261b970c80149f518ecb3",
+    "backend/src/persistence/dao/mod.rs": "9aa0eac50b3b23369761a827bab8344b73bdb760fda44caa8465cb099e78e881",
+    "backend/src/persistence/dao/purchasing.rs": "ab01de0ee1c5850ce888babb6bba1b6c5f8617a899e72f4be563fdb2d81da51d",
+    "backend/src/persistence/dao/receiving.rs": "015c207912b44480181cef065cc2586fe041872547ba984c2e779a8a12d41944",
+    "backend/src/persistence/repositories/mod.rs": "9aa0eac50b3b23369761a827bab8344b73bdb760fda44caa8465cb099e78e881",
+    "backend/src/persistence/repositories/purchasing.rs": "fb8fdae98393c4430c4328e680b0e28974ab5157a48ffad70baf77ed0a9c742a",
+    "backend/src/presentation/controllers/mod.rs": "9aa0eac50b3b23369761a827bab8344b73bdb760fda44caa8465cb099e78e881",
+    "backend/src/presentation/controllers/purchasing.rs": "090a812de0beb15900585f309017d05c6d6e2720fa054a18b4ba4262d4379482",
+    "backend/src/presentation/controllers/receiving.rs": "b7645c217a7726198e572cc1aaf53537c5f38066e5c8fc90ccf78e172de76562",
+    "backend/src/presentation/endpoints/mod.rs": "9aa0eac50b3b23369761a827bab8344b73bdb760fda44caa8465cb099e78e881",
+    "backend/src/presentation/endpoints/purchasing.rs": "ec4bc302f0fd83a149315cbcb57eede386fc0a1e8a176c5ea07ef0150fa67982",
+    "backend/tests/fixtures/purchasing-read-v1.json": "dd7121a6b94437fc9122863c9461cbfe04fe1764f43e790aa8c573a07d5de7b7",
+    "contracts/openapi/purchasing-v1.json": "4cd60cf1d26931f17b903c628bda2370c1a67ffc62d6fcd821d27d6e21836ec2",
+    "docs/qa/pembelian85/READ-API-AND-CALIBRATION-PROOF.json": "c66ac26c28b47a0820ecec0109be0f2787afe10ff3e23f137f22d03ffb503552",
+    "frontend/src/api/purchasing.generated.ts": "ce1c097c7cfaf51395d03ef6e5ad098a7c03813eb74263c03bf4743a533dfd08",
+    "frontend/src/components/PagedTransactions.test.tsx": "d3a2526f52d51f0a0f77cee4de8966a0791f19f3313b5e1a244c6c3d2eb5b5da",
+    "frontend/src/components/PagedTransactions.tsx": "b46147859304ce93da3372305b0ff7419bc66c3c6c6ce42c318770128baa4dac",
+    "frontend/src/components/paged-transactions.scss": "b5ec71b727bfc4a6dd769df132118a181c47cbf17d2eedb9c15ae2fc5181f45a",
+    "frontend/src/purchasing/App.tsx": "41fc2abb8cba3c028b9cb34f8185d86b7f43824c4f9729f6f0475ff139ac311c",
+    "frontend/src/purchasing/DocumentForm.test.tsx": "619ac279c408a1c2300494b9029b11a507459b12436ae4e8f0b461d6164fdc07",
+    "frontend/src/purchasing/DocumentForm.tsx": "15d33bd62d6a436c8baace80286cd49ac5945eb4f70f3a08013f7ece80b33181",
+    "frontend/src/purchasing/api.ts": "e0bb825960cbc046d98722c58a7821a8ea7928828f76d6fe3351c7d1d600dfaa",
+    "frontend/src/purchasing/main.tsx": "0f740a1d89f051a81e6a460a6cd746b8e3b76900d9244a9df5aefa7af09e766e",
+    "frontend/src/receiving/App.tsx": "39e7e8c71f0f4397d1f679a2489a9281a94c1d413f1cbfa313589dca2aad3d29",
+    "frontend/src/receiving/api.ts": "647f46da3678c6bc5f734885d774836b661f874ed38324a72ebf9fd87f6e2faa",
+    "frontend/vite.config.ts": "7b7141dad6f25f845c3f13d5a1ab1d4b77cb6fcf9addb198b972502343e182ea",
+    "rebuild/app/aset_gate62.py": "748a9e98391d9d09417c7b3f7976004837c65d83a4dca9b6cabe86c7cb3dc7d6",
+    "rebuild/app/frontend_assets.py": "b8302db5ca0b6a5f217bcec01b5723fc95dcb49dfc7a421299b1c80a9bb7a071",
+    "rebuild/app/main.py": "04407cba3f4c6d88f14e1ac2356e4612bb00243ff1d09724cf426b10e56f0840",
+    "rebuild/app/pembelian_bayar.py": "a88dbbdafb0b3e14b21395b31b9f00c3c0cb02ed216d67e1471528aeeef60061",
+    "rebuild/app/pembelian_bayar_web.py": "3c1a49f8653c64fee362584f93ca6e468bbebdccf720a6695a7709bc17548be5",
+    "rebuild/app/pembelian_navigasi67.py": "76e744bc454f441019c749481d8842f76499b534316c9c97e431876624e2dcc8",
+    "rebuild/app/pembelian_web.py": "66654fad60b42b870d60b635ee3a70e6c1cc4b1e968aff0222284b312d65691f",
+    "rebuild/app/purchasing_api.py": "512524c12299fc966f2f54258a475ec6a32d202dc60787547fb2a0fd7cddbce8",
+    "rebuild/app/purchasing_startup69.py": "47570822d9ee870c290cf1e077357c208d18ccb60f367ea2abb27fbbd56154f5",
+    "rebuild/app/purchasing_web.py": "8c5e0b45cbf7fbd2d771681a2264a2dfad56f3938a251f1d9b7f947172c712ca",
+    "rebuild/app/receiving_api.py": "344ca90bd08e2772194d5c86e73ad6f6b14959d57a21a57b306aeef621809418",
+    "rebuild/app/receiving_startup68.py": "e2d665699e9a3131d78bbb17485522d56220277aad6ecaa19573cc118ac4ea52",
+    "rebuild/app/receiving_web.py": "866604b85be04e03f26e9b9d2af0353324ec060ba1fbc20ce8f7cc7898a273d9",
+    "rebuild/app/utang_pemasok.py": "b3e137df1624d688387b92898a8249b8037c9efb80d8a5bd0e116892f2dd723f",
+    "rebuild/tests/test_frontend_assets.py": "ac23dbd6c2b4fd50e31744ffa329f3f6f5564b35c7893f456bd80c7cd79c96d1",
+    "rebuild/tests/test_pembelian_bayar.py": "b3d9fd74ad75f2628ee6d0e6ad09e1159a7922142d75f76125bbbf4d3b0e797c",
+    "rebuild/tests/test_purchasing_ingress.py": "47d46f5576172fdd49438a0df9f48cc6d927062ec9764f958bfbd3c5504ffdc6",
+    "rebuild/tests/test_purchasing_web.py": "6dda2c95f302f3f0c8927e2d519dfb6ba8fe482f97931004e66b170c8f2f49d9",
+    "rebuild/tests/test_receiving_startup68.py": "756dd49913b91e9499ffc2607e526b6af97214589550525eff7ec0e847c32602",
+    "rebuild/tools/purchasing69_source.py": "5e425b8819ad04e1d2f9a1929691a43d1996499c18d836b922844e8f61e64324"
+  },
+  "read_contract": {
+    "paths": 10,
+    "wired": true,
+    "read_rpc_installed": true,
+    "fixture_only": true,
+    "registry_sha": "de71c6008c7a9871942a7b24d936aae60c2bdc2a12b24a891c828e8b2a8f59aa",
+    "registry_tail_not_yet_committed_to_populated_fixture": false
+  },
+  "permission_status": "Explicit user approval received and applied fixture-first; no repeat approval needed for the same shared adapters/readers/version scope",
+  "builds": {
+    "typescript": "PASS",
+    "frontend_vite": "PASS",
+    "rust_native_runtime_reader_tests": "PASS",
+    "rust_linux_candidate": "PASS_OFFLINE_NATIVE_ARM64",
+    "frontend_warning": "Bootstrap Sass dependency deprecation only",
+    "rust_linux_binary_sha256": "116a41e4b09f6484046c226e5f9230aa5c50dcbcda0ced3126cac26c540c7042"
+  },
+  "limitations": [
+    "WebKit2203 strict local proxyTLS failed before first applicationHTTP; Safari/WebKit app flow not verified",
+    "No hosted financial writes or fullCI",
+    "Cross-month append tested in unit fixture, not 12-row actual browser fixture",
+    "Actual System login not supplied in fixture; catalog/security readiness verified, not claimed as a worker dispatch test"
+  ],
+  "browser_disposition": {
+    "QA85-01": "Fixed latest-active sibling allocation; independent desktop restore15to20 passed",
+    "QA85-02": "Fixed stale revision cache after ACK; independent immediate mobile create/update/delete passed",
+    "source_fingerprint": "f7b3eab368337c2ab70994086d75c85cb68ca8a778a71b2da5451d946bc15208",
+    "final_A": {
+      "stock_kg": "1225",
+      "stock_minor": "1225000000",
+      "ap_minor": "500000000",
+      "grni_minor": "0",
+      "supplier_credit_minor": "175000000",
+      "cash1110_minor": "-4900000000",
+      "journals": 109
+    },
+    "average_B": "PASS final manifest: average15kg/30000minor AP30000 credit0; zero7kg/2minor AP2, Aimmutable, tenant isolation and replay; lease released"
+  },
+  "external_receipts": [
+    {
+      "path": "/Users/wahidnurhani/Documents/Codex/2026-11-25/task/lajur-kas-bank61-runtime/pembelian85/ASYNC69-PUBLIC-READINESS.json",
+      "sha256": "207d6efa8a49ab44a6ec30c77f1c9bd0904ce38ce642ed4a4871dca288f4b516"
+    },
+    {
+      "path": "/Users/wahidnurhani/Documents/Codex/2026-11-25/task/lajur-kas-bank61-runtime/pembelian85/INVOICE69-CONCURRENCY.json",
+      "sha256": "16a06ac12139821bf224780d05540ad3035f417ec922b095592b613e5b66ba66"
+    },
+    {
+      "path": "/Users/wahidnurhani/Documents/Codex/2026-11-25/task/lajur-kas-bank61-runtime/pembelian85/SNAPSHOT69-DELTA-INSTALL.json",
+      "sha256": "4d99826afd2f103a165e1d93b0019143fd0c38c79bd621ac4b1101e4f763a792"
+    },
+    {
+      "path": "/Users/wahidnurhani/Documents/Codex/2026-11-25/task/lajur-kas-bank61-runtime/pembelian85/CALIBRATION69-CATALOGUE2-de71c6008c7a.json",
+      "sha256": "7f9019e8813fd91c4c07c297a050faf2db69f99791552e2c70dded72d0e20be2"
+    },
+    {
+      "path": "/Users/wahidnurhani/Documents/Codex/2026-11-25/task/lajur-kas-bank61-runtime/pembelian85/ui85/QA85-BROWSER-INDEPENDENT.json",
+      "sha256": "955c9b0680628fa63b29b791cf079b288343cf5b1008307a161da51e171596e5"
+    },
+    {
+      "path": "/Users/wahidnurhani/Documents/Codex/2026-11-25/task/lajur-kas-bank61-runtime/pembelian85/ui85/QA85-BROWSER-DELTA3.json",
+      "sha256": "36047147d15e2031b50dce7fe4d03cc2a72bcf25d9c1771499cc07925fa58a0e"
+    },
+    {
+      "path": "/Users/wahidnurhani/Documents/Codex/2026-11-25/task/lajur-kas-bank61-runtime/pembelian85/ACCOUNTING69-ROUNDING-DELTA.json",
+      "sha256": "e420d70d9d76ac7845caadf03d159f0bd5add3c49c647a4e99943f4a8be089bd"
+    }
+  ],
+  "operator_disposition": {
+    "status": "PASS_REHEARSAL_500MB_HALF_CPU_22_SECONDS",
+    "proof": "FINAL-LOCAL-QA.json",
+    "initial_nullable_column_failure": "All original invoice values now independently hashed; new reference must beNULL",
+    "capacity_failure": "First500MB attempt included tmpfs duplicates; recovered originalfreeze and quarantined partialrestore. Four verified duplicate restoredDBs removed; archivehashes and all QA transactions preserved. Final500MB run no newOOM.",
+    "original_failed_receipts_preserved": true
+  }
+}

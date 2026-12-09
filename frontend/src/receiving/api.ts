@@ -4,16 +4,17 @@ export type Session = Schema['Bootstrap'];
 export class ApiError extends Error {
   constructor(public detail:Schema['Error'],public status:number){super(detail.message);}
 }
+export function accessChanged(error:unknown){return error instanceof ApiError&&([401,403].includes(error.status)||error.status===409&&error.detail.fields.some(f=>f&&['company_id','context'].includes(f.field)));}
 export const PREFIX='/api/v1/purchasing/receiving';
 const commandPath:keyof paths='/api/v1/purchasing/receiving/commands';
 export const COMMANDS=commandPath.slice(PREFIX.length);
-export async function request<T>(path:string,session:Session|null,signal?:AbortSignal,body?:unknown,writing=false):Promise<T>{
+export async function request<T>(path:string,session:Session|null,signal?:AbortSignal,body?:unknown,writing=false,prefix=PREFIX):Promise<T>{
   const headers:Record<string,string>={'Accept':'application/json'};
   if(session)headers['X-Lajur-Company']=session.company_id;
   if(body!==undefined){headers['Content-Type']='application/json';if(session)headers['X-CSRF-Token']=session.csrf_token;}
   let response:Response;
-  try{response=await fetch(PREFIX+path,{method:body===undefined?'GET':'POST',credentials:'same-origin',cache:'no-store',headers,signal,body:body===undefined?undefined:JSON.stringify(body)});}
-  catch(error){if(signal?.aborted)throw error;throw new ApiError({code:writing?'write_unknown':'unavailable',message:writing?'Hasil Simpan belum pasti. Periksa status permintaan ini; jangan membuat penerimaan baru.':'Data belum dapat dimuat. Isian tetap tersimpan di halaman.',fields:[],request_id:null},503);}
+  try{response=await fetch(prefix+path,{method:body===undefined?'GET':'POST',credentials:'same-origin',cache:'no-store',headers,signal,body:body===undefined?undefined:JSON.stringify(body)});}
+  catch(error){if(signal?.aborted)throw error;throw new ApiError({code:writing?'write_unknown':'unavailable',message:writing?'Hasil Simpan belum pasti. Periksa status permintaan ini; jangan membuat transaksi baru.':'Data belum dapat dimuat. Isian tetap tersimpan di halaman.',fields:[],request_id:null},503);}
   let value:unknown;
   try{value=await response.json();}catch{throw new ApiError({code:writing?'write_unknown':'unavailable',message:'Respons belum dapat dipastikan. Periksa status sebelum mengulangi Simpan.',fields:[],request_id:null},503);}
   if(!response.ok){

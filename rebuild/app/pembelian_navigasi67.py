@@ -14,4 +14,8 @@ def nav(stage):
     if os.getenv('LAJUR_RECEIVING_ENABLED')=='1':
         index=next((i for i,x in enumerate(links)if x[0]=='tagihan'),len(links))
         links=links[:index]+(('penerimaan','/pembelian/penerimaan','Penerimaan'),)+links[index:]
+    if os.getenv('LAJUR_PURCHASING69_ENABLED')=='1':
+        links=tuple((key,'/pembelian/penyelesaian/tagihan'if key=='tagihan'else url,label)for key,url,label in links)
+        index=next((i+1 for i,x in enumerate(links)if x[0]=='tagihan'),len(links))
+        links=links[:index]+(('retur','/pembelian/penyelesaian/retur','Retur'),)+links[index:]
     return halaman('Halaman Pembelian',links,stage)

@@ -47,3 +47,11 @@ class FrontendAssets(unittest.TestCase):
    html=assets.receiving_markup();self.assertIn('receiving-new.js',html);self.assertNotIn('picker-ab.js',html)
    self.assertEqual(assets.asset('assets/receiving-new.js').media_type,'text/javascript')
   self.assertIsNone(assets.artifact('unlisted-entry'))
+
+ def test_purchasing_entry_and_shared_imports_have_separate_feature_gate(self):
+  self.ready();(self.root/'assets'/'purchasing-new.js').write_text('/* synthetic */')
+  manifest=json.loads((self.root/'.vite'/'manifest.json').read_text());manifest['src/purchasing/main.tsx']=dict(file='assets/purchasing-new.js',imports=['_shared'],css=['assets/picker-ef.css']);self.write(manifest)
+  with patch.dict(os.environ,LAJUR_PURCHASING69_ENABLED='0'):self.assertEqual(assets.purchasing_markup(),'')
+  with patch.dict(os.environ,LAJUR_PURCHASING69_ENABLED='1',LAJUR_RECEIVING_ENABLED='0'):
+   html=assets.purchasing_markup();self.assertIn('purchasing-new.js',html);self.assertIn('picker-ef.css',html);self.assertNotIn('picker-ab.js',html)
+   self.assertEqual(assets.asset('assets/purchasing-new.js').media_type,'text/javascript')
