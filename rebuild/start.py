@@ -32,6 +32,9 @@ def main():
         os.environ['LAJUR_DB_CA'] = public_ca(os.environ.get('LAJUR_DB_CA_PEM'))
     except (ValueError, OSError):
         raise SystemExit('CA database belum tersedia.') from None
+    if os.environ.get('LAJUR_RECEIVING_ENABLED')=='1':
+        from app.receiving_process import serve
+        return serve(port)
     os.execvp('uvicorn', ('uvicorn', 'app.main:app', '--host', '0.0.0.0', '--port', port))
 
 

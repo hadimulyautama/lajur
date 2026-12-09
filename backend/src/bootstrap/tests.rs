@@ -1,0 +1,174 @@
+//! Real Laravel middleware/controller pipeline, no socket or DB connection.
+//! The explicit cfg(test) no-connect configuration prevents network/DB use.
+use super::*;
+use base64::{Engine, engine::general_purpose::URL_SAFE_NO_PAD};
+use hmac::{Hmac, Mac};
+use laravel::testing::MakesHttpRequests;
+use serde_json::{Value, json};
+use sha2::{Digest, Sha256};
+use std::{
+    path::PathBuf,
+    sync::atomic::{AtomicU64, Ordering},
+    time::{SystemTime, UNIX_EPOCH},
+};
+const PREFIX: &str = "/api/v1/purchasing/receiving";
+const BOOT: &str = "1234567890abcdef1234567890abcdef";
+static NONCE: AtomicU64 = AtomicU64::new(1);
+fn application() -> laravel::Application {
+    // This file is deliberately not a CA. No test is permitted to connect;
+    // the cfg(test) no-connect configuration rejects before connect/credential use.
+    let config = Database::from_values(
+        "lajur-fixture.railway.internal".into(),
+        "lajur_http_fixture".into(),
+        PathBuf::from(env!("CARGO_MANIFEST_DIR")).join("tests/fixtures/internal-v1.json"),
+        r#"{"lajur_test_actor":"public-test-only"}"#.into(),
+        false,
+    )
+    .unwrap();
+    let verifier = Arc::new(Verifier::new(std::array::from_fn(|i| i as u8), BOOT.into()).unwrap());
+    configure(config, verifier)
+        .replace_env(laravel::config::Env::default())
+        .create()
+}
+fn hash(value: &[u8]) -> String {
+    Sha256::digest(value)
+        .iter()
+        .map(|b| format!("{b:02x}"))
+        .collect()
+}
+fn signed(method: &str, target: &str, body: &[u8]) -> String {
+    let vector: Value =
+        serde_json::from_str(include_str!("../../tests/fixtures/internal-v1.json")).unwrap();
+    let mut c = vector["envelope"].clone();
+    let now = SystemTime::now()
+        .duration_since(UNIX_EPOCH)
+        .unwrap()
+        .as_millis() as i64;
+    c["iat_ms"] = json!(now);
+    c["exp_ms"] = json!(now + 15000);
+    let n = NONCE.fetch_add(1, Ordering::Relaxed) as u128;
+    c["nonce"] = json!(URL_SAFE_NO_PAD.encode(n.to_be_bytes()));
+    c["method"] = json!(method);
+    c["target_sha256"] = json!(hash(target.as_bytes()));
+    c["body_sha256"] = json!(hash(body));
+    c["content_type"] = json!(if method == "POST" {
+        "application/json"
+    } else {
+        ""
+    });
+    let payload = URL_SAFE_NO_PAD.encode(serde_json::to_vec(&c).unwrap());
+    let mut mac =
+        Hmac::<Sha256>::new_from_slice(&std::array::from_fn::<_, 32, _>(|i| i as u8)).unwrap();
+    mac.update(b"lajur-internal/v1.");
+    mac.update(payload.as_bytes());
+    format!(
+        "LajurInternal v1.{payload}.{}",
+        URL_SAFE_NO_PAD.encode(mac.finalize().into_bytes())
+    )
+}
+#[tokio::test]
+async fn health_boots_without_db_or_internal_auth_but_api_does_not() {
+    let app = application();
+    app.get("/up").await.assert_ok();
+    let r = app
+        .get(format!("{PREFIX}/orders"))
+        .header("x-actor", "11111111-1111-4111-8111-111111111111")
+        .await;
+    r.assert_status(403);
+    assert_eq!(r.json()["code"], "forbidden");
+    assert_eq!(r.header("cache-control"), Some("no-store"));
+}
+#[tokio::test]
+async fn valid_signed_route_reaches_no_connect_test_configuration() {
+    let app = application();
+    let path = format!("{PREFIX}/orders?q=%2B&page=1");
+    let token = signed("GET", &path, b"");
+    let r = app.get(&path).header("authorization", token).await;
+    r.assert_status(503);
+    assert_eq!(r.json()["code"], "unavailable");
+    assert_eq!(r.header("cache-control"), Some("no-store"));
+}
+#[tokio::test]
+async fn query_validation_rejects_duplicate_unknown_and_invalid_page_size() {
+    let app = application();
+    for query in ["page=1&page=2", "actor_id=forged", "per_page=15"] {
+        let path = format!("{PREFIX}/orders?{query}");
+        let r = app
+            .get(&path)
+            .header("authorization", signed("GET", &path, b""))
+            .await;
+        r.assert_status(422);
+        assert_eq!(r.json()["code"], "validation");
+    }
+}
+#[tokio::test]
+async fn encoded_target_tampering_is_rejected_before_controller() {
+    let app = application();
+    let signed_path = format!("{PREFIX}/orders?q=%2B");
+    let r = app
+        .get(format!("{PREFIX}/orders?q=+"))
+        .header("authorization", signed("GET", &signed_path, b""))
+        .await;
+    r.assert_status(403);
+    assert_eq!(r.json()["code"], "forbidden");
+}
+#[tokio::test]
+async fn a_valid_internal_nonce_cannot_dispatch_twice() {
+    let app = application();
+    let path = format!("{PREFIX}/orders");
+    let token = signed("GET", &path, b"");
+    app.get(&path)
+        .header("authorization", &token)
+        .await
+        .assert_status(503);
+    app.get(&path)
+        .header("authorization", &token)
+        .await
+        .assert_status(403);
+}
+#[tokio::test]
+async fn bound_body_and_dto_do_not_accept_an_authority_override() {
+    let app = application();
+    let path = format!("{PREFIX}/preview");
+    let body = serde_json::to_vec(
+        &json!({"actor_id":"forged","company_id":"22222222-2222-4222-8222-222222222222"}),
+    )
+    .unwrap();
+    let r = app
+        .post(&path)
+        .header("authorization", signed("POST", &path, &body))
+        .header("content-type", "application/json")
+        .body(body)
+        .await;
+    r.assert_status(422);
+    assert_eq!(r.json()["code"], "validation");
+}
+#[tokio::test]
+async fn signed_oversize_body_is_bounded_before_controller() {
+    let app = application();
+    let path = format!("{PREFIX}/preview");
+    let body = vec![b' '; crate::presentation::middleware::internal::BODY_LIMIT + 1];
+    let r = app
+        .post(&path)
+        .header("authorization", signed("POST", &path, &body))
+        .header("content-type", "application/json")
+        .body(body)
+        .await;
+    r.assert_status(413);
+    assert_eq!(r.json()["code"], "validation");
+}
+
+#[test]
+fn business_day_changes_at_wib_midnight_not_utc_midnight() {
+    let date = time::Date::from_calendar_date(2026, time::Month::December, 8).unwrap();
+    let before = date.with_hms(16, 59, 59).unwrap().assume_utc();
+    let after = date.with_hms(17, 0, 0).unwrap().assume_utc();
+    assert_eq!(
+        business_day_at(before),
+        Day::parse("2026-12-08", "today").unwrap()
+    );
+    assert_eq!(
+        business_day_at(after),
+        Day::parse("2026-12-09", "today").unwrap()
+    );
+}

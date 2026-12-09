@@ -1,7 +1,7 @@
 """Runtime switch and public metadata readiness for formal Aset Tetap62."""
 import os
-from . import aset_startup62 as spec,aset_startup63 as automation,aset_startup64 as dependency,aset_startup65 as purchasing,aset_startup66 as tax_purchasing,pengadaan_startup67 as goods_purchasing
-FOOTPRINT='SELECT ('+spec.FOOTPRINT[7:]+')OR('+automation.FOOTPRINT[7:]+')OR('+dependency.FOOTPRINT[7:]+')OR('+purchasing.FOOTPRINT[7:]+')OR('+tax_purchasing.FOOTPRINT[7:]+')OR('+goods_purchasing.FOOTPRINT[7:]+')'
+from . import aset_startup62 as spec,aset_startup63 as automation,aset_startup64 as dependency,aset_startup65 as purchasing,aset_startup66 as tax_purchasing,pengadaan_startup67 as goods_purchasing,receiving_startup68 as receiving
+FOOTPRINT='SELECT ('+spec.FOOTPRINT[7:]+')OR('+automation.FOOTPRINT[7:]+')OR('+dependency.FOOTPRINT[7:]+')OR('+purchasing.FOOTPRINT[7:]+')OR('+tax_purchasing.FOOTPRINT[7:]+')OR('+goods_purchasing.FOOTPRINT[7:]+')OR('+receiving.FOOTPRINT[7:]+')'
 
 def configured():return 'LAJUR_ASET_TETAP_ENABLED'in os.environ
 
@@ -11,16 +11,16 @@ def writable():return enabled()and os.getenv('LAJUR_ASET_TETAP_WRITE_ENABLED')==
 
 def installed(c):return c.execute(FOOTPRINT).fetchone()==(True,)
 
-def contract(c):return goods_purchasing if goods_purchasing.installed(c)else tax_purchasing if tax_purchasing.installed(c)else purchasing if purchasing.installed(c)else dependency if dependency.installed(c)else automation if automation.installed(c)else spec
+def contract(c):return receiving if receiving.installed(c)else goods_purchasing if goods_purchasing.installed(c)else tax_purchasing if tax_purchasing.installed(c)else purchasing if purchasing.installed(c)else dependency if dependency.installed(c)else automation if automation.installed(c)else spec
 
 def ready(c):return contract(c).ready(c)
 
 def automatic_ready(c):
     selected=contract(c)
-    return selected in(automation,dependency,purchasing,tax_purchasing,goods_purchasing)and selected.ready(c)
+    return selected in(automation,dependency,purchasing,tax_purchasing,goods_purchasing,receiving)and selected.ready(c)
 
 def worker_ready(c):
-    return contract(c)in(dependency,purchasing,tax_purchasing,goods_purchasing)and contract(c).ready(c)
+    return contract(c)in(dependency,purchasing,tax_purchasing,goods_purchasing,receiving)and contract(c).ready(c)
 
 def health_readiness(c):
     """One exact successor check, shared only by this health request."""
@@ -28,7 +28,7 @@ def health_readiness(c):
     if not present:return False,False,False
     selected=contract(c)
     valid=selected.ready(c)
-    return True,valid,valid and selected in(automation,dependency,purchasing,tax_purchasing,goods_purchasing)
+    return True,valid,valid and selected in(automation,dependency,purchasing,tax_purchasing,goods_purchasing,receiving)
 
 def system_catalogue(c):
     selected=contract(c)
@@ -36,7 +36,7 @@ def system_catalogue(c):
     return selected.SYSTEM_AFTER
 
 async def async_ready(c):
-    for selected in(goods_purchasing,tax_purchasing,purchasing,dependency,automation):
+    for selected in(receiving,goods_purchasing,tax_purchasing,purchasing,dependency,automation):
         row=await c.execute(selected.FOOTPRINT)
         if await row.fetchone()==(True,):return await selected.async_ready(c)
     return await spec.async_ready(c)

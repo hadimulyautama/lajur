@@ -4,11 +4,11 @@ from pathlib import Path
 from types import SimpleNamespace
 from unittest.mock import patch,AsyncMock
 ROOT=Path(__file__).resolve().parents[1];sys.path.insert(0,str(ROOT))
-from app import aset_gate62 as gate,aset_startup62 as v62,aset_startup63 as v63,aset_startup64 as v64,aset_startup65 as v65,aset_startup66 as v66,pengadaan_startup67 as v67,aset_otomasi63 as status
+from app import aset_gate62 as gate,aset_startup62 as v62,aset_startup63 as v63,aset_startup64 as v64,aset_startup65 as v65,aset_startup66 as v66,pengadaan_startup67 as v67,receiving_startup68 as v68,aset_otomasi63 as status
 from app import rekonsiliasi_bank_gate as bank
 class Boundaries(unittest.TestCase):
  def setUp(self):
-  for module in(v65,v66,v67):
+  for module in(v65,v66,v67,v68):
    absent=patch.object(module,'installed',return_value=False);absent.start();self.addCleanup(absent.stop)
  def test_bare_successor_is_present_even_when_features_off(self):
   class C:
@@ -53,7 +53,7 @@ class AsyncBoundary(unittest.IsolatedAsyncioTestCase):
  async def test_partial64_does_not_fallback_to63(self):
   c=SimpleNamespace(execute=AsyncMock(return_value=SimpleNamespace(fetchone=AsyncMock(return_value=(True,)))))
   async def execute(q,p=None):
-   present={v67.FOOTPRINT:False,v66.FOOTPRINT:False,v65.FOOTPRINT:False,v64.FOOTPRINT:True}
+   present={v68.FOOTPRINT:False,v67.FOOTPRINT:False,v66.FOOTPRINT:False,v65.FOOTPRINT:False,v64.FOOTPRINT:True}
    if q not in present:raise AssertionError('Unexpected successor query: '+q)
    return SimpleNamespace(fetchone=AsyncMock(return_value=(present[q],)))
   c.execute=execute

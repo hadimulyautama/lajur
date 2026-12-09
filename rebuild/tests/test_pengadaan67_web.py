@@ -25,7 +25,8 @@ class ProcurementRoutes(unittest.TestCase):
         self.stack.enter_context(patch.object(route,'active_session',return_value=self.active))
         self.stack.enter_context(patch.object(route.gate,'enabled',return_value=True))
         self.authorize=self.stack.enter_context(patch.object(route,'authorize'))
-        self.stack.enter_context(patch.object(route.spec,'ready',return_value=True))
+        self.stack.enter_context(patch.object(route.spec,'installed',return_value=True))
+        self.stack.enter_context(patch.object(route.gate,'ready',return_value=True))
         self.stack.enter_context(patch.object(route.shared,'bind_verified'))
         self.stack.enter_context(patch.object(route.web,'_page',side_effect=lambda title,body,active:HTMLResponse(body)))
         self.stack.enter_context(patch.object(route,'checked_json',side_effect=lambda request,active,result,status_code=200:JSONResponse(result,status_code)))
@@ -68,7 +69,7 @@ class ProcurementRoutes(unittest.TestCase):
         parsed=domain.parse(Fields(response.body.decode()).submit());row=parsed['raw']['item'][0]
         self.assertEqual(row['mode_pajak'],'belum_ditetapkan');self.assertEqual(row['pajak_id'],'');self.assertEqual(row['versi_pajak'],'');lookup.assert_not_called();self.store.assert_not_called()
     def test_schema_readiness_fail_closed_before_writer(self):
-        with patch.object(route.spec,'ready',return_value=False):
+        with patch.object(route.gate,'ready',return_value=False):
             with self.assertRaises(HTTPException)as exc:route.save(self.request,self.ident,self.submitted())
         self.assertEqual(exc.exception.status_code,503);self.store.assert_not_called()
     def test_authorization_failure_prevents_all_domain_access(self):

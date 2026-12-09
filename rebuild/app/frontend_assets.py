@@ -1,0 +1,69 @@
+"""Versioned frontend assets; missing/disabled enhancement keeps native forms."""
+from functools import lru_cache
+from html import escape
+import json
+import os
+from pathlib import Path
+from fastapi import APIRouter, HTTPException
+from fastapi.responses import FileResponse
+
+router=APIRouter()
+PREFIX='/static/lajur/'
+SAFE_SUFFIXES={'.js':'text/javascript','.css':'text/css'}
+
+def configured_root():
+    explicit=os.environ.get('LAJUR_FRONTEND_DIST')
+    if explicit:return Path(explicit).resolve()
+    base=Path(__file__).resolve()
+    candidates=[base.parents[1]/'frontend'/'dist',base.parents[2]/'frontend'/'dist']
+    return next((p for p in candidates if (p/'.vite'/'manifest.json').is_file()),candidates[0])
+
+@lru_cache(maxsize=2)
+def artifact(entry_name="src/picker-entry.tsx"):
+    if entry_name not in ("src/picker-entry.tsx","index.html"):return None
+    root=configured_root()
+    try:
+        manifest=json.loads((root/'.vite'/'manifest.json').read_text())
+        entry=manifest[entry_name]
+        seen=set();scripts=set();styles=set()
+        def collect(key):
+            if key in seen:return
+            seen.add(key)
+            row=manifest[key]
+            if not isinstance(row,dict):raise ValueError('Invalid manifest')
+            scripts.add(row['file'])
+            styles.update(row.get('css',[]))
+            for name in row.get('imports',[]):collect(name)
+        collect(entry_name)
+        paths={}
+        for name in scripts|styles:
+            if not isinstance(name,str)or not name.startswith('assets/')or Path(name).suffix not in SAFE_SUFFIXES:raise ValueError('Invalid asset name')
+            resolved=(root/name).resolve()
+            if not resolved.is_relative_to(root)or not resolved.is_file():raise ValueError('Missing asset')
+            paths[name]=resolved
+        return entry['file'],tuple(sorted(styles)),paths
+    except(OSError,ValueError,KeyError,TypeError):return None
+
+def markup():
+    if os.environ.get('LAJUR_SEARCHSELECT_ENABLED')!='1':return ''
+    assets=artifact()
+    if assets is None:return ''
+    script,styles,_=assets
+    return ''.join('<link rel="stylesheet" href="'+escape(PREFIX+name,quote=True)+'">'for name in styles)+'<script type="module" src="'+escape(PREFIX+script,quote=True)+'"></script>'
+
+def receiving_markup():
+    if os.environ.get('LAJUR_RECEIVING_ENABLED')!='1':return ''
+    assets=artifact('index.html')
+    if assets is None:return ''
+    script,styles,_=assets
+    return ''.join('<link rel="stylesheet" href="'+escape(PREFIX+name,quote=True)+'">'for name in styles)+'<script type="module" src="'+escape(PREFIX+script,quote=True)+'"></script>'
+
+@router.get(PREFIX+'{name:path}')
+def asset(name:str):
+    paths={}
+    for entry_name in ('src/picker-entry.tsx','index.html'):
+        assets=artifact(entry_name)
+        if assets:paths.update(assets[2])
+    path=paths.get(name)
+    if path is None:raise HTTPException(404,'Berkas tidak tersedia.')
+    return FileResponse(path,media_type=SAFE_SUFFIXES[path.suffix],headers={'Cache-Control':'public,max-age=31536000,immutable','X-Content-Type-Options':'nosniff'})

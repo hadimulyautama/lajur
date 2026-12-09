@@ -1,0 +1,68 @@
+import { execFileSync } from 'node:child_process';
+import { afterEach,describe,it,expect,vi } from 'vitest';
+import { act,screen,waitFor,within } from '@testing-library/react';
+import userEvent from '@testing-library/user-event';
+import { initializeLegacyChoices } from './bridge';
+const python=process.env.LAJUR_TEST_PYTHON||'python3';
+const data=JSON.parse(execFileSync(python,['-B','-c',`import json,sys
+from uuid import uuid4
+sys.path[:0]=['../rebuild','../rebuild/tests']
+from test_pengadaan67_ui import fixture,snapshot
+from app import pengadaan67_ui as ui
+v,o=fixture(mode='belum_termasuk')
+print(json.dumps(dict(body=ui.editor(uuid4(),v,o),script=ui.SCRIPT,options=o,snapshot=snapshot(v),company=v['company'])))
+`],{encoding:'utf8'}));
+let dispose:(()=>void)|undefined;
+afterEach(()=>{act(()=>dispose?.());dispose=undefined;window.dispatchEvent(new Event('pagehide'));document.body.replaceChildren();vi.unstubAllGlobals();});
+async function setup(){
+ document.body.innerHTML='<main data-company="'+data.company+'" data-actor="qa-user">'+data.body+'</main>';
+ const product={...data.options.produk.items[0],value:'00000000-0000-4000-8000-000000000041',label:'GAB-41 · Gabah baru',name:'Gabah baru',revision:9,default_price:'12000'};
+ const tax={...data.options.pajak.items[0],value:'00000000-0000-4000-8000-000000000042',label:'Pajak baru',version:'00000000-0000-4000-8000-000000000043'};
+ const calls:string[]=[];
+ const fetcher=vi.fn(async(input:string|URL,init?:RequestInit)=>{
+  const url=new URL(String(input),'http://localhost');calls.push((init?.method??'GET')+' '+url.pathname);
+  if(init?.method==='POST'){if(!url.pathname.endsWith('/pratinjau'))throw Error('Unexpected document write');return {ok:true,status:200,json:async()=>({snapshot:data.snapshot,fingerprint:'a'.repeat(64)})};}
+  const kind=url.searchParams.get('jenis');
+  return {ok:true,status:200,json:async()=>({items:kind==='produk'?[product]:kind==='pajak'?[tax]:[{value:'new-supplier',label:'Pemasok Baru'}],page:Number(url.searchParams.get('page')),more:false})};
+ });
+ vi.stubGlobal('fetch',fetcher);
+ new Function(data.script.replace('<script>','').replace('</script>',''))();
+ act(()=>{dispose=initializeLegacyChoices();});
+ return {form:document.querySelector('form')!,product,tax,calls,fetcher,user:userEvent.setup()};
+}
+describe('form Pembelian nyata melalui adaptor',()=>{
+ it('filters and selects the supplier using the existing bounded endpoint and native transaction field',async()=>{
+  const {form,user,calls}=await setup();
+  const box=form.querySelector<HTMLElement>('[data-commercial-picker][data-kind=pemasok]')!;
+  const input=within(box).getByRole('combobox');await user.clear(input);await user.type(input,'Baru');
+  expect((form.elements.namedItem('pemasok') as HTMLSelectElement).value).toBe('');
+  await user.click(await within(box).findByRole('option',{name:'Pemasok Baru'}));
+  expect(new FormData(form).get('pemasok')).toBe('new-supplier');
+  expect(within(box).queryByRole('button',{name:'Cari'})).not.toBeInTheDocument();
+  expect(calls).toContain('GET /pembelian/pilihan');expect(calls.every(x=>!x.includes('/simpan')||x.endsWith('/pratinjau'))).toBe(true);
+ });
+ it('does not let an unfinished tax search block Save after the operator chooses Tanpa PPN',async()=>{
+  const {form,user}=await setup();const box=form.querySelector<HTMLElement>('[data-commercial-picker][data-kind=pajak]')!;
+  const input=within(box).getByRole('combobox');await user.clear(input);await user.type(input,'Belum dipilih');expect(form.checkValidity()).toBe(false);
+  const mode=form.elements.namedItem('item.0.mode_pajak') as HTMLSelectElement;await user.selectOptions(mode,'tanpa_pajak');
+  await waitFor(()=>expect(input).toBeDisabled());expect((form.elements.namedItem('item.0.pajak_id') as HTMLSelectElement).value).toBe('');expect((form.elements.namedItem('item.0.versi_pajak') as HTMLInputElement).value).toBe('');
+  expect(form.checkValidity()).toBe(true);
+ });
+ it('keeps edited unit/price while searching and Escape; explicit product/tax choices apply their metadata',async()=>{
+  const {form,user,product,tax}=await setup();
+  const unit=form.elements.namedItem('item.0.satuan') as HTMLSelectElement,price=form.elements.namedItem('item.0.harga') as HTMLInputElement;
+  const originalUnit=unit.value;price.value='12345';
+  const productBox=form.querySelector<HTMLElement>('[data-commercial-picker][data-kind=produk]')!;
+  const input=within(productBox).getByRole('combobox');await user.clear(input);await user.type(input,'Tidak dipilih');
+  expect(unit.value).toBe(originalUnit);expect(price.value).toBe('12345');
+  await user.keyboard('{Escape}');expect(unit.value).toBe(originalUnit);expect(price.value).toBe('12345');
+  await user.clear(input);await user.type(input,'baru');await user.click(await within(productBox).findByRole('option',{name:product.label}));
+  expect((form.elements.namedItem('item.0.produk_revisi') as HTMLInputElement).value).toBe('9');
+  expect((form.elements.namedItem('item.0.nama') as HTMLInputElement).value).toBe('Gabah baru');expect(unit.value).toBe('kg');
+  const taxBox=form.querySelector<HTMLElement>('[data-commercial-picker][data-kind=pajak]')!;
+  const taxInput=within(taxBox).getByRole('combobox');await user.clear(taxInput);await user.type(taxInput,'baru');await user.click(await within(taxBox).findByRole('option',{name:tax.label}));
+  expect((form.elements.namedItem('item.0.versi_pajak') as HTMLInputElement).value).toBe(tax.version);
+  expect(new FormData(form).getAll('item.0.produk')).toEqual([product.value]);
+  expect(screen.getAllByRole('combobox').filter(x=>x.tagName==='INPUT')).toHaveLength(3);
+ });
+});

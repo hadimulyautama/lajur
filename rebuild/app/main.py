@@ -22,6 +22,8 @@ from .list_paging import ListPreferences
 app.add_middleware(ListPreferences)
 from .header_navigasi import HeaderRequestContext
 app.add_middleware(HeaderRequestContext)
+from .frontend_assets import router as frontend_assets_router
+app.include_router(frontend_assets_router)
 app.add_exception_handler(StarletteHTTPException, pemulihan_web.http_error)
 app.add_exception_handler(RequestValidationError, pemulihan_web.validation_error)
 app.include_router(router)
@@ -59,6 +61,10 @@ from .transfer_web import router as transfer_router
 app.include_router(transfer_router)
 from .transfer_koreksi_web import router as transfer_koreksi_router
 app.include_router(transfer_koreksi_router)
+from .receiving_web import router as receiving_web_router
+from .receiving_api import router as receiving_api_router
+app.include_router(receiving_web_router)
+app.include_router(receiving_api_router)
 from .pengadaan67_web import router as pengadaan67_router
 app.include_router(pengadaan67_router)
 from .pembelian_web import router as pembelian_router

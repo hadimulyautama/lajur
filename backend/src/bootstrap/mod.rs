@@ -1,0 +1,84 @@
+//! The only module that assembles concrete persistence with use cases.
+use crate::{
+    business::{models::Actor, services::input::Day, use_cases::receiving::Receiving},
+    config::Database,
+    persistence::{
+        dao::receiving::{Dao, DbIdentity, StartGuard},
+        repositories::receiving::Repository,
+    },
+    presentation::{
+        endpoints,
+        middleware::{
+            gate::Gate,
+            internal::{VerifiedContext, Verifier},
+        },
+    },
+};
+use laravel::{foundation::ApplicationBuilder, prelude::*};
+use std::sync::Arc;
+pub struct Services {
+    dao: Arc<Dao>,
+    verifier: Arc<Verifier>,
+}
+impl Services {
+    pub fn new(database: Arc<Database>, verifier: Arc<Verifier>) -> Self {
+        Self {
+            dao: Arc::new(Dao::new(database)),
+            verifier,
+        }
+    }
+    pub fn scope(&self, context: Arc<VerifiedContext>) -> (Actor, Receiving<Repository>, Day) {
+        let actor = Actor {
+            id: context.actor().clone(),
+            company: context.company().clone(),
+            company_admin: true,
+        };
+        let identity = DbIdentity::new(
+            context.actor().clone(),
+            context.company().clone(),
+            context.principal().to_owned(),
+            context.principal_oid(),
+        );
+        let verifier = Arc::clone(&self.verifier);
+        let guard: StartGuard = Arc::new(move || {
+            verifier
+                .check_start(&context)
+                .map_err(|_| crate::business::models::Failure::forbidden())
+        });
+        let repository = Repository::new(Arc::clone(&self.dao), identity, guard);
+        let today = business_day_at(time::OffsetDateTime::now_utc());
+        (actor, Receiving::new(repository), today)
+    }
+}
+// Existing inventory-cost policy is Asia/Jakarta (WIB, UTC+07:00).
+// Bootstrap, pure validation and canonical SQL must agree without changing
+// any process/server/database timezone configuration.
+fn business_day_at(moment: time::OffsetDateTime) -> Day {
+    let wib = time::UtcOffset::from_hms(7, 0, 0).expect("WIB offset is valid");
+    Day::parse(&moment.to_offset(wib).date().to_string(), "today").expect("WIB date is valid")
+}
+pub fn configure(database: Arc<Database>, verifier: Arc<Verifier>) -> ApplicationBuilder {
+    let gate = Gate::new(Arc::clone(&verifier));
+    let services = Services::new(database, verifier);
+    Application::configure()
+        .with_services(move |app| {
+            app.instance(services);
+        })
+        .with_middleware(move |middleware, _| {
+            // Private API: no form method spoofing, input rewriting, session or
+            // independent authentication. Existing ingress owns staff auth/CSRF.
+            middleware
+                .remove::<laravel::http::middleware::TrimStrings>()
+                .remove::<laravel::http::middleware::ConvertEmptyStringsToNull>()
+                .remove::<laravel::http::middleware::SpoofMethods>()
+                .trust_hosts(["127.0.0.1", "localhost"])
+                .prepend(gate);
+        })
+        .with_routing(|routes, _| {
+            routes.api(endpoints::receiving::register);
+            routes.health("/up");
+        })
+}
+
+#[cfg(test)]
+mod tests;
