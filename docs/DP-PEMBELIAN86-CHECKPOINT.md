@@ -195,3 +195,11 @@ memilikiattemptrefreshdanQApass; janganklaimP2legacy85selesai.
 ArahanbaruPakWahid: tigaagendasetelah86adalahSATUpaketrilis (refundsisaDP,
 bayarbeberapatagihan,batch/lotKonversi), dicatatdiregistrikanonis. Jangan
 mulairilisberikutatauintegrasiPadiFlowsebelum86terverifikasitayang.
+
+## Pemulihan rollout86 — 9 Desember
+
+Web0cc185a/8d287bb6 gagal HEALTHCHECK (HTTP503), DBreaderacb5312/8b16b630 SUCCESS; schema69 tetap, tidak ada migrasi atau aktivasi70. Staged kosong setelah penerapan patchf8bd. Akar konfigurasi: globalposting0 sedangkan fitur lama1 menuntut globalposting1. Kontrak reader-stage existing85 memakai global1, kedua flag fitur baru0, empat worker0; freeze/drain kanonis tetap wajib dan bukan klaim DBread-only sebelum operator. Health/catalogue/TLS tidak diubah.
+
+Review akuntansi independen juga menutup dua guardtanggal70 CURRENT_DATE yang tidak konsisten dengan tanggal bisnis WIB. Delta memakai CURRENT_TIMESTAMP AT TIME ZONE Asia/Jakarta pada adaptor dan perintah, tanpa mengubah zona global atau tanggal pengguna. Kalibrasi DDLrollback sintetis lulus197→200; 12 oracle batas waktu/3zona sesi dan 9 unit reader/operator lulus. Bukti lama tetap historis; final pin dan uji delta dicatat terpisah sebelum promosi.
+
+Paket sesudah86: refund sisaDP **barang dan aset tetap** memakai mesin bersama; bayar beberapa tagihan; pemilihan batch/lot fisik konversi. Refund nyata tetap belum didukung86 dan berbeda dari koreksi pembalik tanggal asal.

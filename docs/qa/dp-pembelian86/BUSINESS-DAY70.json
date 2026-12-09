@@ -1,0 +1,107 @@
+{
+  "status": "PASS_EXACT_SQL_WIB_BOUNDARIES_AND_SESSION_ZONE_INDEPENDENCE",
+  "cases": [
+    {
+      "zone": "UTC",
+      "instant": "2026-12-09T16:59:59Z",
+      "business_date": "2026-12-09",
+      "today_allowed": true,
+      "tomorrow_rejected": true,
+      "old_session_date": "2026-12-09"
+    },
+    {
+      "zone": "UTC",
+      "instant": "2026-12-09T17:00:00Z",
+      "business_date": "2026-12-10",
+      "today_allowed": true,
+      "tomorrow_rejected": true,
+      "old_session_date": "2026-12-09"
+    },
+    {
+      "zone": "UTC",
+      "instant": "2026-12-09T23:59:59Z",
+      "business_date": "2026-12-10",
+      "today_allowed": true,
+      "tomorrow_rejected": true,
+      "old_session_date": "2026-12-09"
+    },
+    {
+      "zone": "UTC",
+      "instant": "2026-12-10T00:00:00Z",
+      "business_date": "2026-12-10",
+      "today_allowed": true,
+      "tomorrow_rejected": true,
+      "old_session_date": "2026-12-10"
+    },
+    {
+      "zone": "Asia/Jakarta",
+      "instant": "2026-12-09T16:59:59Z",
+      "business_date": "2026-12-09",
+      "today_allowed": true,
+      "tomorrow_rejected": true,
+      "old_session_date": "2026-12-09"
+    },
+    {
+      "zone": "Asia/Jakarta",
+      "instant": "2026-12-09T17:00:00Z",
+      "business_date": "2026-12-10",
+      "today_allowed": true,
+      "tomorrow_rejected": true,
+      "old_session_date": "2026-12-10"
+    },
+    {
+      "zone": "Asia/Jakarta",
+      "instant": "2026-12-09T23:59:59Z",
+      "business_date": "2026-12-10",
+      "today_allowed": true,
+      "tomorrow_rejected": true,
+      "old_session_date": "2026-12-10"
+    },
+    {
+      "zone": "Asia/Jakarta",
+      "instant": "2026-12-10T00:00:00Z",
+      "business_date": "2026-12-10",
+      "today_allowed": true,
+      "tomorrow_rejected": true,
+      "old_session_date": "2026-12-10"
+    },
+    {
+      "zone": "America/New_York",
+      "instant": "2026-12-09T16:59:59Z",
+      "business_date": "2026-12-09",
+      "today_allowed": true,
+      "tomorrow_rejected": true,
+      "old_session_date": "2026-12-09"
+    },
+    {
+      "zone": "America/New_York",
+      "instant": "2026-12-09T17:00:00Z",
+      "business_date": "2026-12-10",
+      "today_allowed": true,
+      "tomorrow_rejected": true,
+      "old_session_date": "2026-12-09"
+    },
+    {
+      "zone": "America/New_York",
+      "instant": "2026-12-09T23:59:59Z",
+      "business_date": "2026-12-10",
+      "today_allowed": true,
+      "tomorrow_rejected": true,
+      "old_session_date": "2026-12-09"
+    },
+    {
+      "zone": "America/New_York",
+      "instant": "2026-12-10T00:00:00Z",
+      "business_date": "2026-12-10",
+      "today_allowed": true,
+      "tomorrow_rejected": true,
+      "old_session_date": "2026-12-09"
+    }
+  ],
+  "business_writes": 0,
+  "sql_functions": 2,
+  "source_paths": [
+    "backend/migrations/0070_uang_muka_pembelian_adaptor.sql",
+    "backend/migrations/0070_uang_muka_pembelian_perintah.sql"
+  ]
+}

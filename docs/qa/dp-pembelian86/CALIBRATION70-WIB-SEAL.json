@@ -1,0 +1,19 @@
+{
+  "status": "SEALED_NATIVE_CALIBRATION",
+  "module": "611eb2aec3fb8507c195f94301559b3dcd052b437e4bac1b755385105045872f",
+  "target_metadata": "76ce619939a8d505da70656ee81f599493ea4b12832e87f02a9f85a85ad9f5b6",
+  "delta_sha256": "1350784b54a6e748a7c45f8e8baa7aee508672f82876ed5e8841d912e848660f",
+  "checks_before_sha256": "4caa2cbb643c3f70d982f52ecc39e115d3ea48649eae2ba5b6af93d12c76b73d",
+  "checks_after_sha256": "30c7fd6a10da9a3fe174329a521f5d2018fcbb9db531df5d23d555166a5b8875",
+  "sql_sha256": "cec6034bfd43b9cf280c34c909259ffa84f83390c95e997ba2fdff1378ef0ce8",
+  "metadata_counts": {
+    "definitions": {
+      "removed": 12,
+      "added": 215
+    },
+    "acl": {
+      "removed": 0,
+      "added": 59
+    }
+  }
+}

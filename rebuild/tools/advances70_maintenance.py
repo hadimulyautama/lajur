@@ -4,16 +4,16 @@ import hashlib,json,os,re,sys,time,signal
 import aset63_maintenance as shared
 CODE=Path('/var/lib/postgresql/lajur-release-advances70/code')
 PARENT_SHA='118f79e97e0ba9b9c05aae4f31ba950483832976549188214e65c3b49849d430'
-MODULE=['0070_uang_muka_pembelian', 'fd5d77f539d91c4332cac55b8afa99039f46ef57333808d2b4040e29587700e0']
+MODULE=['0070_uang_muka_pembelian', '611eb2aec3fb8507c195f94301559b3dcd052b437e4bac1b755385105045872f']
 SOURCE_MODULE=['0069_penyelesaian_pembelian','de71c6008c7a9871942a7b24d936aae60c2bdc2a12b24a891c828e8b2a8f59aa']
 SOURCE_METADATA='5dee90002c60ca13f53f009056869dbea8e8e7225f3b3a8d21065c3f2ed31267'
-TARGET_METADATA='1460f222239e5d101b20533101b5c65ca397758278e805e59354cea1a0a5938a'
-DELTA_SHA='5f0249118045fd604bfadfa643980a1d9a2303c190f7780cada68a00389683c6'
+TARGET_METADATA='76ce619939a8d505da70656ee81f599493ea4b12832e87f02a9f85a85ad9f5b6'
+DELTA_SHA='1350784b54a6e748a7c45f8e8baa7aee508672f82876ed5e8841d912e848660f'
 # New pins stay unassigned until root calibrates native69/70 metadata and SQL.
 # No database may be opened by run() while any pin remains unassigned.
 CHECKS_BEFORE_SHA='4caa2cbb643c3f70d982f52ecc39e115d3ea48649eae2ba5b6af93d12c76b73d'
-CHECKS_AFTER_SHA='7df9cf112005645e755a71b5e1fe55cb8979c048fc7cb44f0a151576fe84243f'
-SQL_RENDER_SHA='9bef1051f534a1f4ca9ca41cfec735f4bf932197eb161bced293a86729f7572f'
+CHECKS_AFTER_SHA='30c7fd6a10da9a3fe174329a521f5d2018fcbb9db531df5d23d555166a5b8875'
+SQL_RENDER_SHA='cec6034bfd43b9cf280c34c909259ffa84f83390c95e997ba2fdff1378ef0ce8'
 require=shared.require
 canonical_sha=shared.canonical_sha
 def dependencies():
