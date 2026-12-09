@@ -139,3 +139,14 @@ validasi baca tertutup7tes lulus, tipe frontend memakai DTO terbangkitkan,
 tidak lagi menjadi unknown-write hanya karena removeItem browser gagal.
 Kontrak baca belum terpasang di runtime atau database. TypeScript dan
 diff-check akhir lulus. Tidak ada push, deploy, CI penuh atau transaksi Beta.
+
+## Perbaikan kendala metadata Hapus
+
+Dua uji baru sourceSQL69 SHA6ae1c359ce36053b56ebbd3193c2ffd85064adcb7bb1276b25541129be096ebe lulus melalui principal sah di
+fixture yang sama: Tagihan baru20 lalu Hapus. Sisa pratinjau Hapus kini20,
+bukan0; AP kembali10juta/GRNI5juta, stok tetap1500kg/Rp15juta. Definisi
+fungsi baru diperbarui dengan pin body lama; ACL/owner/config dan histori
+jurnal/versi tidak berubah oleh patch fungsi. DDL/rollback sumber68 juga
+lulus dengan192tabel/65marker/definisi identik. Bukti tersimpan pada
+DELETE-PREVIEW-PROOF.json. Ini tidak menerapkan sambungan costing bersama;
+izin khusus tersebut tetap belum terverifikasi diterima. Beta tidak berubah.

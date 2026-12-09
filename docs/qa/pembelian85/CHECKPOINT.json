@@ -1,6 +1,6 @@
 {
   "status": "IN_PROGRESS_INVOICE_SQL_PROVEN_RETURN_SHARED_BOUNDARY_APPROVAL_BLOCKED_NOT_RELEASED",
-  "updated_at": "2026-12-09T08:54:39.959407+00:00",
+  "updated_at": "2026-12-09T09:15:14.392342+00:00",
   "owner": "root",
   "baseline": {
     "release": 84,
@@ -85,6 +85,17 @@
     {
       "name": "Final TypeScript generated read DTO integration",
       "status": "PASS"
+    },
+    {
+      "name": "Delete preview restores remaining source quantity; create/delete balances and stock",
+      "passed": 2,
+      "environment": "PG18.7 disposable, genuine principal",
+      "source_sha256": "6ae1c359ce36053b56ebbd3193c2ffd85064adcb7bb1276b25541129be096ebe"
+    },
+    {
+      "name": "DDL/source68 rollback after metadata fix",
+      "status": "PASS",
+      "source_sha256": "6ae1c359ce36053b56ebbd3193c2ffd85064adcb7bb1276b25541129be096ebe"
     }
   ],
   "auto_review": {
@@ -99,7 +110,8 @@
     "remaining_scope": "docs/PEMBELIAN85-BATAS-INTEGRASI.md",
     "latest_rejection": "Shared stock/cost patch rejected again: continuation instruction not accepted as specific shared-engine permission",
     "latest_patch_applied": false,
-    "explicit_remaining_scope_permission_required": true
+    "explicit_remaining_scope_permission_required": true,
+    "shared_boundary_permission_status": "Awaiting explicit permission; no retry of rejected shared-engine patch in this turn"
   },
   "mutations": {
     "local_code": true,
@@ -114,7 +126,6 @@
   },
   "remaining": [
     "Shared stock/cost return adapter approval and canonical dispatch",
-    "Clarify delete preview remaining_after metadata",
     "Cross-source supplier invoice uniqueness and account roles",
     "Rust persistence/presentation, authenticated ingress and read/list/detail/duplicate",
     "Final SQL/HTTP/browser CRUD, races, fault rollback, two tenants",
@@ -122,7 +133,7 @@
     "Exact targeted checks and one combined push/release with safe live smoke"
   ],
   "source_sha256": {
-    "backend/migrations/0069_penyelesaian_pembelian.sql": "20610251c679532be71646d1e656e169955c273db3d2b734f1c28b50a9bacd43",
+    "backend/migrations/0069_penyelesaian_pembelian.sql": "6ae1c359ce36053b56ebbd3193c2ffd85064adcb7bb1276b25541129be096ebe",
     "backend/src/business/models/purchasing.rs": "d8c78306555e74779603258260a661a90aa42232afea75a1679335d32c438327",
     "backend/src/business/ports/purchasing.rs": "9c023f69258bf4e4c397f4cf98fc3ba01e369d864c848e10205e6d5e7f373d46",
     "backend/src/business/services/source_allocation.rs": "3fc75165ab826972303ad6ebe628c5e78a5a915aa29e7465e9cca5a781ba47ad",

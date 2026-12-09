@@ -391,7 +391,7 @@ BEGIN
    base_quantity:=lajur.konversi_jumlah_stok26(quantity,(source_line->>'ratio_source')::numeric,(source_line->>'ratio_base')::numeric);
    rows:=rows||jsonb_build_array(source_line||jsonb_build_object('quantity',trim_scale(quantity)::text,'base_quantity',trim_scale(base_quantity)::text,
     'value_minor',value::text,'allocated_before',used_q::text,'value_before',used_v::text,
-    'remaining_after',trim_scale((source_line->>'quantity')::numeric-used_q-quantity)::text));
+    'remaining_after',trim_scale((source_line->>'quantity')::numeric-used_q-CASE WHEN p->>'action'='delete'THEN 0 ELSE quantity END)::text));
    total:=total+value;
   END LOOP;
   IF kind='invoice'THEN
