@@ -1,0 +1,4 @@
+{
+  "status": "FAIL_READ_ONLY",
+  "error": "record \"r\" is not assigned yet\nDETAIL:  The tuple structure of a not-yet-assigned record is indeterminate.\nCONTEXT:  SQL statement \"SELECT count(*)           FROM lajur.dokumen_penyelesaian69 d JOIN lajur.penerimaan_barang68 r ON(r.perusahaan_id,r.id)=(d.perusahaan_id,d.penerimaan_id)\n   JOIN LATERAL(SELECT z.status FROM lajur.versi_penyelesaian69 z WHERE(z.perusahaan_id,z.dokumen_id)=(d.perusahaan_id,d.id)ORDER BY revisi DESC LIMIT 1)latest ON latest.status='aktif'\n   WHERE(d.perusahaan_id,d.jenis,r.pesanan_id)=(t,'invoice',po)AND(q=''OR strpos(lower(d.nomor),lower(q))>0)\"\nPL/pgSQL function lajur.baca_uang_muka_pembelian70(text,jsonb) line 74 at SQL statement"
+}

@@ -1,0 +1,15 @@
+{
+  "status": "FAIL_STOP_RECONCILE",
+  "completed": [
+    "receipt1",
+    "invoice1",
+    "allocation1",
+    "receipt2",
+    "invoice2",
+    "allocation2"
+  ],
+  "current": "payment",
+  "error": "AmbiguousColumn: column reference \"id\" is ambiguous\nLINE 1: ... lajur.dokumen_penyelesaian69 WHERE(perusahaan_id,id,jenis)=...\n                                                             ^\nDETAIL:  It could refer to either a PL/pgSQL variable or a table column.\nQUERY:  NOT EXISTS(SELECT FROM lajur.dokumen_penyelesaian69 WHERE(perusahaan_id,id,jenis)=(p_t,p_tagihan,'invoice'))\nCONTEXT:  PL/pgSQL function lajur._sumber_tagihan_pembelian65(uuid,uuid) line 3 at IF\nSQL statement \"SELECT *               FROM lajur._sumber_tagihan_pembelian65(t,p_tagihan)\"\nPL/pgSQL function lajur._snapshot_pembayaran27(uuid,uuid,date,text,bigint,text,uuid) line 9 at SQL statement\nSQL function \"snapshot_pembayaran_pembelian\" statement 1",
+  "exit_code": 1,
+  "error_trace": "Traceback (most recent call last):\n  File \"<string>\", line 61, in <module>\n  File \"<string>\", line 19, in step\n  File \"<string>\", line 43, in payment\n  File \"/usr/local/lib/python3.12/dist-packages/psycopg/connection.py\", line 304, in execute\n    raise ex.with_traceback(None)\npsycopg.errors.AmbiguousColumn: column reference \"id\" is ambiguous\nLINE 1: ... lajur.dokumen_penyelesaian69 WHERE(perusahaan_id,id,jenis)=...\n                                                             ^\nDETAIL:  It could refer to either a PL/pgSQL variable or a table column.\nQUERY:  NOT EXISTS(SELECT FROM lajur.dokumen_penyelesaian69 WHERE(perusahaan_id,id,jenis)=(p_t,p_tagihan,'invoice'))\nCONTEXT:  PL/pgSQL function lajur._sumber_tagihan_pembelian65(uuid,uuid) line 3 at IF\nSQL statement \"SELECT *               FROM lajur._sumber_tagihan_pembelian65(t,p_tagihan)\"\nPL/pgSQL function lajur._snapshot_pembayaran27(uuid,uuid,date,text,bigint,text,uuid) line 9 at SQL statement\nSQL function \"snapshot_pembayaran_pembelian\" statement 1\n"
+}

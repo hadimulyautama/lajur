@@ -1,0 +1,26 @@
+{
+  "status": "PASS_DP_COMMITTED",
+  "completed": [
+    "master",
+    "order",
+    "dp"
+  ],
+  "dp": {
+    "date": "2026-11-29",
+    "kind": "advance",
+    "number": "UMP-2026-000001",
+    "status": "active",
+    "event_id": "007e155f-0464-4adf-94b8-b2b8dd5b853f",
+    "order_id": "ba671d73-ad60-4661-921c-8eb3767c0c3a",
+    "revision": 1,
+    "reference": "DP uji 20 juta",
+    "invoice_id": null,
+    "detail_path": "/pembelian/uang-muka/dokumen/e73cdd98-7152-4f5a-9f26-fcc50f668d31",
+    "document_id": "e73cdd98-7152-4f5a-9f26-fcc50f668d31",
+    "amount_minor": "2000000000",
+    "order_number": "PB-2026-000007",
+    "invoice_number": null,
+    "remaining_minor": "2000000000"
+  },
+  "exit_code": 0
+}
