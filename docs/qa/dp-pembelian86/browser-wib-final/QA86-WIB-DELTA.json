@@ -1,0 +1,59 @@
+{
+  "status": "PASS_INDEPENDENT_BROWSER_WIB_DELTA",
+  "review_commit": "f50d49bb3517507ba9751f4deef17bc00afd637e",
+  "cases": [
+    {
+      "case": "wib-delta-390-1",
+      "status": "PASS_WIB_TODAY_TOMORROW_BATAL_DOUBLECLICK_REPLAY_CORRECTION_DELETE",
+      "receipt": "docs/qa/dp-pembelian86/browser-wib-final/wib-delta-390-1/receipt.json",
+      "sha256": "9043fcf36e9f27d2bfd0f09e257678a5fab6d44f376a154fba6eec82e08005ed",
+      "runtime": {
+        "status": "PASS_SUPERVISED_NONROOT_WEB_AND_RUST_RUNNING",
+        "container": "541a94ed453200c73b54556293c7288c35b685476b4892c81efc597bab1f9fc5",
+        "port": 35091,
+        "database": "lajur_dp70_runtime_final",
+        "source_fingerprint": "b0daba5e3aa9a7cad41f43ff4b2e0c580e89ec437a99b47d697dc0f118ca8a94",
+        "binary_sha256": "e13bdf250cd6b4f624841a36ae626403bed7845534a290bb27ae417a7545284c",
+        "registry_sha256": "611eb2aec3fb8507c195f94301559b3dcd052b437e4bac1b755385105045872f",
+        "checkout_head": "f50d49bb3517507ba9751f4deef17bc00afd637e"
+      },
+      "width": 390,
+      "browser": "151.0.7922.34",
+      "financial_http_commands": 4,
+      "new_financial_operations": 3,
+      "exact_replays": 1,
+      "end_net_baseline": true,
+      "resources_closed": true
+    },
+    {
+      "case": "wib-delta-1366-1",
+      "status": "PASS_WIB_TODAY_TOMORROW_BATAL_DOUBLECLICK_REPLAY_CORRECTION_DELETE",
+      "receipt": "docs/qa/dp-pembelian86/browser-wib-final/wib-delta-1366-1/receipt.json",
+      "sha256": "b7faf174c502daddd9089ba9ff819b63febad622f4101e96cd677eaeb7446664",
+      "runtime": {
+        "status": "PASS_SUPERVISED_NONROOT_WEB_AND_RUST_RUNNING",
+        "container": "541a94ed453200c73b54556293c7288c35b685476b4892c81efc597bab1f9fc5",
+        "port": 35091,
+        "database": "lajur_dp70_runtime_final",
+        "source_fingerprint": "b0daba5e3aa9a7cad41f43ff4b2e0c580e89ec437a99b47d697dc0f118ca8a94",
+        "binary_sha256": "e13bdf250cd6b4f624841a36ae626403bed7845534a290bb27ae417a7545284c",
+        "registry_sha256": "611eb2aec3fb8507c195f94301559b3dcd052b437e4bac1b755385105045872f",
+        "checkout_head": "f50d49bb3517507ba9751f4deef17bc00afd637e"
+      },
+      "width": 1366,
+      "browser": "151.0.7922.34",
+      "financial_http_commands": 4,
+      "new_financial_operations": 3,
+      "exact_replays": 1,
+      "end_net_baseline": true,
+      "resources_closed": true
+    }
+  ],
+  "same_prior_six_cases_not_repeated": true,
+  "limits": [
+    "Chromium only; no Safari/WebKit or hosted Beta",
+    "Actual business day tested2026-12-09; fixed-clock midnight/3zone SQL oracle belongs to root evidence, not a browser time-travel test",
+    "No app/SQL edits, CI, benchmark, infrastructure, push or deployment by QA agent",
+    "Exact replay used authenticated official public endpoint in browser memory; no credential persisted"
+  ]
+}

@@ -12,7 +12,7 @@ Paragraf baseline/kandidat lama di bawah adalah histori, bukan status live.
 
 **Keputusan agenda berikutnya9Desember2026:** setelah DP Pembelian86
 yang sedang dituntaskan tayang, tiga kemampuan menjadi **satu paket rilis**:
-pengembalian sisaDP pemasok; pembayaran beberapa tagihan sekaligus; dan
+pengembalian sisaDP pemasok untuk barang dan aset tetap; pembayaran beberapa tagihan sekaligus; dan
 pemilihan batch/lot bahan pada Konversi. QA bersama dan satu promosi Beta
 setelah ketiganya aman. Integrasi PadiFlow tetap di luar paket. Lot fisik,
 biaya pembelian per batch dan valuasi buku FIFO/AVERAGE tetap dibedakan;

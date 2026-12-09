@@ -1310,3 +1310,6 @@ Safari/hostedwrite/fullCI/lost-volume/PITR belumdibuktikan. Scope,receipt
 danbatas: docs/qa/dp-pembelian86/FINAL-LOCAL-QA.json dan browser-final/
 QA86-BROWSER-INDEPENDENT.md. Minimumrollbacksetelah70reader70flag0,
 bukandowngradeskemaataurestoredatalamaatastercatatbarusah.
+
+### DP86 revisi WIB setelah healthcheck0cc gagal
+CI penuh tetap TIDAK DIJALANKAN; workflow428957709 disabled_manually terverifikasi. Targeted0cc48341461023 dan readeracb48342013955 historis lulus, bukan kelulusan head revisi. Revisi2guardtanggal sudah lulus12file unit delta, oracle12kasus, QA independen390/1366, serta migrasi/duarestore exact500MB; targetedGitHub headbaru dan promosiBeta masih menunggu. Kegagalan health0cc terjadi sebelum migrasi, sumber69 tetap. Refundbarang/aset adalah paket berikut, bukan86.
