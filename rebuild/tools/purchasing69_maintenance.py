@@ -33,7 +33,22 @@ def state(c,cfg):
  return mode
 EMPTY_CONTEXTS=frozenset(('konteks_pembelian_anak65','konteks_pajak_anak66'))
 NEW_TABLES=frozenset(('nomor_penyelesaian69','dokumen_penyelesaian69','versi_penyelesaian69','item_penyelesaian69','leg_penyelesaian69'))
-def transition(before,after):
+def legacy_invoice_projection(core,c,deadline):
+ # Only the explicitly reviewed nullable source-reference column is excluded.
+ # Hash every original value in the same PK order/length-prefix algorithm.
+ with c.transaction():
+  c.execute('SET TRANSACTION ISOLATION LEVEL REPEATABLE READ READ ONLY')
+  c.execute("SET LOCAL TimeZone='UTC'")
+  require(c.execute('SELECT count(*) FROM lajur.tagihan_pembelian65 WHERE penerimaan_tagihan_id IS NOT NULL').fetchone()==(0,),'Existing invoice reference must remain NULL at migration')
+  digest=hashlib.sha256();count=0
+  with c.cursor(name='operator69_original_invoice_columns')as cur:
+   cur.itersize=4096
+   cur.execute("SELECT (to_jsonb(t)-'penerimaan_tagihan_id')::text FROM lajur.tagihan_pembelian65 t ORDER BY perusahaan_id,id")
+   for(raw,)in cur:
+    data=raw.encode();digest.update(len(data).to_bytes(8,'big'));digest.update(data);count+=1
+    if count%4096==0:core.check_time(deadline)
+  return dict(count=count,sha256=digest.hexdigest(),order='PK')
+def transition(before,after,legacy_invoice=None):
  require(shared.digest(TARGET_METADATA)and shared.digest(DELTA_SHA),'Unpinned successor transition')
  require(shared.metadata_digest(before)==SOURCE_METADATA and shared.metadata_digest(after)==TARGET_METADATA,'Exact source/target metadata differs')
  require(len(before['tables'])==192 and len(after['tables'])==197 and set(after['tables'])==set(before['tables'])|NEW_TABLES and not set(before['tables'])&NEW_TABLES,'Exact192-to197 table membership differs')
@@ -42,7 +57,9 @@ def transition(before,after):
  for name in EMPTY_CONTEXTS:
   require(before['tables'][name]['count']==after['tables'][name]['count']==0,'Private predecessor context was not empty: '+name)
  for name,value in before['tables'].items():
-  if name!='migrasi_modul':require(after['tables'][name]==value,'Existing facts changed: '+name)
+  if name=='tagihan_pembelian65':
+   require(legacy_invoice==value and after['tables'][name]['count']==value['count'],'Original invoice columns or new NULL reference changed')
+  elif name!='migrasi_modul':require(after['tables'][name]==value,'Existing facts changed: '+name)
  empty=dict(count=0,sha256=hashlib.sha256(b'').hexdigest(),order='PK')
  require(all(after['tables'][name]==empty for name in NEW_TABLES),'Five new settlement tables must start empty')
  require(before['sequences']==after['sequences']and set(after['sequences'])==shared.SEQUENCES,'Four raw sequence states changed')
@@ -100,7 +117,8 @@ def callback(core,backup4,cfg,sql_bytes):
    if observed!='COMMITTED69':raise
   require(observed=='COMMITTED69','Unexpected69 state; hold without SQL retry')
   try:
-   after=core.read_snapshot(c,deadline);delta=transition(before,after)
+   after=core.read_snapshot(c,deadline);legacy_invoice=legacy_invoice_projection(core,c,deadline);delta=transition(before,after,legacy_invoice)
+   core.record(out/'original-invoice-columns69.json',dict(status='PASS_ALL_ORIGINAL_COLUMNS_IDENTICAL_NEW_REFERENCE_NULL',projection=legacy_invoice))
    require(core.system_bindings41(c)==bindings and core.system_security41(c)==security,'Human/System identities or membership changed')
    core.record(out/'snapshot-after.json',after);core.record(out/'metadata-delta69.json',delta)
    target=out/'target69-restore';target.mkdir(mode=0o700,exist_ok=False);core.fsync_dir(out)

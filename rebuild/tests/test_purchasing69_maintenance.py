@@ -12,7 +12,8 @@ TARGET=['0069_penyelesaian_pembelian','8'*64]
 def snapshots():
  tables={'migrasi_modul':dict(count=65,sha256='registry68')}
  tables.update({n:dict(count=0,sha256='empty')for n in op.EMPTY_CONTEXTS})
- tables.update({'fact_'+str(n):dict(count=n,sha256='immutable-'+str(n))for n in range(189)})
+ tables.update({'fact_'+str(n):dict(count=n,sha256='immutable-'+str(n))for n in range(188)})
+ tables['tagihan_pembelian65']=dict(count=19,sha256='oldcolumns',order='PK')
  before=dict(tables=tables,sequences={n:[17,True]for n in op.shared.SEQUENCES},database_locale=['UTF8','C.UTF-8'],data_hash_algorithm='canonical')
  after=copy.deepcopy(before);after['tables']['migrasi_modul']=dict(count=66,sha256='registry69')
  after['tables'].update({n:dict(count=0,sha256=hashlib.sha256(b'').hexdigest(),order='PK')for n in op.NEW_TABLES})
@@ -23,9 +24,18 @@ class TransitionGuards(unittest.TestCase):
  def check(self,before,after,*,change=None,expected_delta=None):
   change=delta()if change is None else change
   with patch.object(op,'TARGET_METADATA','a'*64),patch.object(op,'DELTA_SHA',op.canonical_sha(change)if expected_delta is None else expected_delta),patch.object(op.shared,'metadata_digest',side_effect=[op.SOURCE_METADATA,'a'*64]),patch.object(op.shared,'metadata_delta',return_value=change):
-   return op.transition(before,after)
+   return op.transition(before,after,before['tables'].get('tagihan_pembelian65'))
  def test_exact_successor_preserves_192_and_adds_five_empty_tables(self):
   a,b=snapshots();self.assertEqual(self.check(a,b),delta());self.assertEqual(len(a['tables']),192);self.assertEqual(set(b['tables']),set(a['tables'])|op.NEW_TABLES);self.assertEqual(len(b['tables']),197)
+ def test_nullable_reference_changes_raw_hash_but_all_original_columns_required(self):
+  a,b=snapshots();b['tables']['tagihan_pembelian65']['sha256']='includes-null-new-field'
+  self.assertEqual(self.check(a,b),delta())
+  for projection in(None,dict(count=19,sha256='changed-original',order='PK')):
+   with patch.object(op.shared,'metadata_digest',side_effect=[op.SOURCE_METADATA,op.TARGET_METADATA]):
+    with self.assertRaisesRegex(RuntimeError,'Original invoice columns'):op.transition(a,b,projection)
+ def test_original_invoice_count_may_not_change(self):
+  a,b=snapshots();b['tables']['tagihan_pembelian65']['count']=20
+  with self.assertRaisesRegex(RuntimeError,'Original invoice columns'):self.check(a,b)
  def test_business_fact_changed_rejected(self):
   a,b=snapshots();b['tables']['fact_18']['sha256']='changed'
   with self.assertRaisesRegex(RuntimeError,'Existing facts changed'):self.check(a,b)
