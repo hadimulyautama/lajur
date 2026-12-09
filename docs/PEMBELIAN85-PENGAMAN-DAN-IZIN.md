@@ -1,8 +1,14 @@
 # Pengaman akhir paket Pembelian — proposal untuk ditinjau
 
-Status9Des2026: **belum diterapkan**. Paket tidak boleh dirilis atau diuji
-posting melalui entrypoint baru sebelum pengaman ini lengkap dan lulus.
-Pemilik implementasi/rilis tetap root. Beta #84 tidak berubah.
+Status terkini9Des2026: **izin validator dan dua entrypoint fixture sudah
+diterima dan diterapkan di database sintetis saja**. DDL rollback lulus;
+posting Tagihan, koreksi berulang, Hapus dan pemeriksaan replay/dua tenant
+telah dijalankan melalui entrypoint resmi dengan validator aktif. Paket
+tetap belum siap rilis. Pemilik implementasi/rilis root; Beta #84 tidak berubah.
+
+Isi proposal di bawah dipertahankan sebagai histori permintaan sebelumnya.
+Penolakan baru untuk sambungan costing bersama beserta seluruh dependensi
+yang masih diperlukan dicatat di [Batas integrasi](PEMBELIAN85-BATAS-INTEGRASI.md).
 
 ## Mengapa perlu persetujuan khusus
 

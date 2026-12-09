@@ -82,7 +82,7 @@ CREATE TABLE lajur.leg_penyelesaian69(
  jenis text NOT NULL CHECK(jenis IN('posting','balik')),ordinal_stok bigint,
  tanggal date NOT NULL,jurnal_id uuid,permintaan_id uuid NOT NULL,pengguna_id uuid NOT NULL REFERENCES lajur.pengguna(id),
  total_minor bigint NOT NULL,snapshot jsonb NOT NULL,waktu timestamptz NOT NULL DEFAULT CURRENT_TIMESTAMP,
- PRIMARY KEY(perusahaan_id,id),UNIQUE(perusahaan_id,asal_id),UNIQUE(perusahaan_id,jurnal_id),
+ PRIMARY KEY(perusahaan_id,id),UNIQUE(perusahaan_id,asal_id),UNIQUE(perusahaan_id,jurnal_id),UNIQUE(perusahaan_id,versi_id,jenis),
  UNIQUE(perusahaan_id,permintaan_id),UNIQUE(perusahaan_id,ordinal_stok),
  FOREIGN KEY(perusahaan_id,dokumen_id)REFERENCES lajur.dokumen_penyelesaian69(perusahaan_id,id),
  FOREIGN KEY(perusahaan_id,versi_id)REFERENCES lajur.versi_penyelesaian69(perusahaan_id,id),
@@ -234,7 +234,7 @@ BEGIN
   RETURN jsonb_build_object('receipt_id',h.id,'receipt_version',v.id,'receipt_revision',v.revisi,'receipt_number',h.nomor,
    'order_id',h.pesanan_id,'order_revision',h.revisi_pesanan,'order_version',h.versi_pesanan,
    'source_date',v.tanggal_kendali,'physical_date',v.tanggal_fisik,'supplier',v.snapshot->'supplier',
-   'grni_account',v.akun_grni,'stock_leg',leg.id,'items',items);
+   'grni_account',v.akun_grni,'warehouse',v.snapshot->'warehouse','stock_leg',leg.id,'items',items);
  END IF;
  SELECT * INTO d FROM lajur.dokumen_penyelesaian69 WHERE(perusahaan_id,id)=(t,(src->>'document_id')::uuid);
  SELECT * INTO e FROM lajur.versi_penyelesaian69 WHERE(perusahaan_id,dokumen_id)=(t,d.id)ORDER BY revisi DESC LIMIT 1;
@@ -252,6 +252,57 @@ BEGIN
 END $$;
 REVOKE ALL ON FUNCTION lajur._sumber_penyelesaian69(uuid,jsonb)FROM PUBLIC,lajur_pilot_a,lajur_pilot_b,lajur_pilot_identity,lajur_automation_executor;
 
+CREATE FUNCTION lajur._valuasi_retur69(t uuid,day date,rows jsonb,original uuid DEFAULT NULL)RETURNS jsonb
+LANGUAGE plpgsql STABLE SET search_path=pg_catalog AS $$
+DECLARE old lajur.leg_penyelesaian69%ROWTYPE;k lajur.kebijakan_biaya_stok%ROWTYPE;
+ cost_before bigint;physical_before bigint;state jsonb;r jsonb;prior jsonb;balance jsonb;used jsonb;result jsonb:='[]';
+ g uuid;product uuid;q numeric;pool_q numeric;pool_v numeric;cost numeric;seen text[]:='{}';pair text;
+BEGIN
+ SELECT * INTO k FROM lajur.kebijakan_biaya_stok WHERE perusahaan_id=t;
+ IF k.id IS NULL THEN RAISE EXCEPTION USING ERRCODE='P0003',MESSAGE='Metode biaya persediaan belum aktif; retur tidak menebak nilai stok';END IF;
+ IF original IS NOT NULL THEN
+  SELECT * INTO STRICT old FROM lajur.leg_penyelesaian69 WHERE(perusahaan_id,id,jenis)=(t,original,'posting');
+  IF old.ordinal_stok IS NULL THEN RAISE EXCEPTION USING ERRCODE='23514',MESSAGE='Sumber retur tidak memiliki jejak stok';END IF;
+  PERFORM lajur._batas_biaya29(t,old.tanggal,old.id,'retur_pembelian');
+  SELECT ordinal INTO STRICT cost_before FROM lajur.dokumen_biaya_stok WHERE(perusahaan_id,dokumen_id,modul,leg)=(t,old.id,'retur_pembelian','masuk');
+  physical_before:=old.ordinal_stok;
+  FOR prior IN SELECT i.snapshot FROM lajur.item_penyelesaian69 i JOIN lajur.versi_penyelesaian69 v
+   ON(v.perusahaan_id,v.dokumen_id,v.revisi)=(i.perusahaan_id,i.dokumen_id,i.revisi)
+   WHERE(v.perusahaan_id,v.id)=(t,old.versi_id)LOOP
+   balance:=lajur._saldo_transfer25(t,(prior->>'warehouse_id')::uuid,(prior->>'product_id')::uuid,NULL,NULL);
+   IF(balance->>'ordinal')::bigint IS DISTINCT FROM old.ordinal_stok THEN
+    RAISE EXCEPTION USING ERRCODE='P0003',MESSAGE='Ada aktivitas stok setelah retur asal; koreksi berantai belum tersedia';END IF;
+  END LOOP;
+ END IF;
+ PERFORM lajur._batas_biaya29(t,day,NULL,'retur_pembelian');
+ state:=lajur._state_biaya29(t,cost_before);
+ FOR r IN SELECT value FROM jsonb_array_elements(rows)LOOP
+  g:=(r->>'warehouse_id')::uuid;product:=(r->>'product_id')::uuid;q:=(r->>'base_quantity')::numeric;
+  pair:=g::text||'/'||product::text;
+  SELECT coalesce(sum((x->>'jumlah')::numeric),0),coalesce(sum((x->>'nilai')::numeric),0)
+   INTO pool_q,pool_v FROM jsonb_array_elements(state)x WHERE(x->>'gudang',x->>'produk')=(g::text,product::text);
+  IF NOT pair=ANY(seen)THEN
+   balance:=lajur._saldo_transfer25(t,g,product,NULL,physical_before);
+   IF((balance->>'jumlah')::numeric,(balance->>'nilai')::numeric)IS DISTINCT FROM(pool_q,pool_v)THEN
+    RAISE EXCEPTION USING ERRCODE='23514',MESSAGE='Dasar biaya retur tidak cocok dengan ledger stok';END IF;
+   IF(balance->>'terakhir')::date>day THEN RAISE EXCEPTION USING ERRCODE='P0003',MESSAGE='Tanggal retur mendahului aktivitas stok; tanggal tidak digeser otomatis';END IF;
+   IF original IS NOT NULL AND(lajur._saldo_transfer25(t,g,product,NULL,NULL)->>'ordinal')::bigint>old.ordinal_stok THEN
+    RAISE EXCEPTION USING ERRCODE='P0003',MESSAGE='Barang tambahan memiliki aktivitas stok setelah retur asal';END IF;
+   seen:=array_append(seen,pair);
+  END IF;
+  IF pool_q<q THEN RAISE EXCEPTION USING ERRCODE='P0003',MESSAGE='Stok gudang tidak cukup untuk barang yang diretur';END IF;
+  used:=lajur._pakai_biaya29(state,g,product,q,k.metode);cost:=(used->>'nilai')::numeric;
+  IF cost IS DISTINCT FROM(r->>'value_minor')::bigint THEN
+   RAISE EXCEPTION USING ERRCODE='P0003',MESSAGE='Kredit pemasok berbeda dari biaya stok keluar. Alur selisih biaya belum tersedia; tidak ada perubahan disimpan';END IF;
+  state:=used->'sisa';
+  result:=result||jsonb_build_array(r||jsonb_build_object('cost_allocation',used->'alokasi',
+   'stock_before',jsonb_build_object('quantity',trim_scale(pool_q)::text,'value_minor',pool_v::text),
+   'stock_after',jsonb_build_object('quantity',trim_scale(pool_q-q)::text,'value_minor',(pool_v-cost)::text)));
+ END LOOP;
+ RETURN jsonb_build_object('method',k.metode,'policy_id',k.id,'cost_before',cost_before,'physical_before',physical_before,'items',result);
+END $$;
+REVOKE ALL ON FUNCTION lajur._valuasi_retur69(uuid,date,jsonb,uuid)FROM PUBLIC,lajur_pilot_a,lajur_pilot_b,lajur_pilot_identity,lajur_automation_executor;
+
 CREATE FUNCTION lajur._snapshot_penyelesaian69(p_raw jsonb)RETURNS jsonb
 LANGUAGE plpgsql STABLE SET search_path=pg_catalog AS $$
 DECLARE p jsonb:=lajur._perintah_penyelesaian69(p_raw);t uuid;a uuid;role_id oid;kind text:=p->>'kind';
@@ -259,7 +310,7 @@ DECLARE p jsonb:=lajur._perintah_penyelesaian69(p_raw);t uuid;a uuid;role_id oid
  src jsonb;input jsonb;source_line jsonb;row_input jsonb;rows jsonb:='[]';lines jsonb:='[]';old_lines jsonb:='[]';
  account lajur.rekening%ROWTYPE;day date;due date;account_code text;doc uuid:=(p->>'document_id')::uuid;
  used_q numeric;used_v numeric;quantity numeric;base_quantity numeric;value bigint;total numeric:=0;
- periods jsonb;oldperiods jsonb;line_id uuid;credit numeric;oldleg lajur.leg_penyelesaian69%ROWTYPE;
+ periods jsonb;oldperiods jsonb;line_id uuid;credit numeric;valuation jsonb;oldleg lajur.leg_penyelesaian69%ROWTYPE;
 BEGIN
  SELECT perusahaan_id,pengguna_id,prinsipal_oid INTO STRICT t,a,role_id FROM lajur._konteks_pemesanan44();
  IF t::text IS DISTINCT FROM p->>'company_id'THEN RAISE NO_DATA_FOUND;END IF;
@@ -326,7 +377,7 @@ BEGIN
   lines:=jsonb_build_array(jsonb_build_object('account',account.kode,'debit_minor',total::text,'credit_minor','0'),
    jsonb_build_object('account',src->>'credit_account','debit_minor','0','credit_minor',total::text));
  ELSE
-  FOR row_input IN SELECT value FROM jsonb_array_elements(input->'items')LOOP
+  FOR row_input IN SELECT x.value FROM jsonb_array_elements(input->'items')x LOOP
    line_id:=(row_input->>'order_item_id')::uuid;quantity:=(row_input->>'quantity')::numeric;
    SELECT x.value INTO source_line FROM jsonb_array_elements(src->'items')x WHERE x.value->>'order_item_id'=line_id::text;
    IF source_line IS NULL THEN RAISE EXCEPTION USING ERRCODE='22023',MESSAGE='Baris bukan milik sumber yang dipilih';END IF;
@@ -347,10 +398,11 @@ BEGIN
    lines:=jsonb_build_array(jsonb_build_object('account',src->>'grni_account','debit_minor',total::text,'credit_minor','0'),
     jsonb_build_object('account',account.kode,'debit_minor','0','credit_minor',total::text));
   ELSE
-   -- Return stock/cost verification and movement dispatch are required before
-   -- this candidate can expose any preview/write entry point. Never guess a
-   -- cost or make a credit for a return whose physical valuation is unproven.
-   RAISE EXCEPTION USING ERRCODE='P0003',MESSAGE='Adaptor valuasi retur belum selesai; tidak ada perubahan disimpan';
+   valuation:=lajur._valuasi_retur69(t,day,rows,oldleg.id);rows:=valuation->'items';
+   SELECT coalesce(jsonb_agg(jsonb_build_object('account',account_code,'debit_minor','0','credit_minor',amount::text)ORDER BY account_code),'[]')INTO lines
+    FROM(SELECT x->>'inventory_account'account_code,sum((x->>'value_minor')::bigint)::bigint amount
+    FROM jsonb_array_elements(rows)x GROUP BY x->>'inventory_account'HAVING sum((x->>'value_minor')::bigint)>0)z;
+   IF total>0 THEN lines:=jsonb_build_array(jsonb_build_object('account',account.kode,'debit_minor',total::text,'credit_minor','0'))||lines;END IF;
   END IF;
  END IF;
  IF total>100000000000000 THEN RAISE EXCEPTION USING ERRCODE='22023',MESSAGE='Total transaksi melampaui batas jurnal';END IF;
@@ -363,7 +415,7 @@ BEGIN
   'command',p-'fingerprint','source',src,'input',input,'date',day,'due_on',due,'account',to_jsonb(account),'periods',periods,
   'prior_periods',oldperiods,'prior',CASE WHEN prior.id IS NULL THEN NULL ELSE jsonb_build_object(
    'id',prior.id,'revision',prior.revisi,'date',prior.tanggal,'account',prior.akun,'total_minor',prior.total_minor::text)END,'items',rows,
-  'total_minor',total::text,'journal_new',lines,'journal_inverse',old_lines,
+  'total_minor',total::text,'valuation',valuation-'items','journal_new',lines,'journal_inverse',old_lines,
   'journal',CASE WHEN p->>'action'='delete'THEN old_lines ELSE old_lines||lines END);
 END $$;
 REVOKE ALL ON FUNCTION lajur._snapshot_penyelesaian69(jsonb)FROM PUBLIC,lajur_pilot_a,lajur_pilot_b,lajur_pilot_identity,lajur_automation_executor;
@@ -405,26 +457,51 @@ BEGIN
 END $$;
 REVOKE ALL ON FUNCTION lajur._jurnal_penyelesaian69(uuid,uuid,uuid,uuid,jsonb,uuid)FROM PUBLIC,lajur_pilot_a,lajur_pilot_b,lajur_pilot_identity,lajur_automation_executor;
 
--- One lock tree for receiving edits, billing, returns, refunds and AP payments.
--- Stock-affecting operations must extend this with the canonical warehouse /
--- product pair locks before they may be enabled; no alternate lock path.
+-- Same canonical request -> PO -> document -> master -> stock-pair -> account
+-- order as receiving68. Invoice/refund do not take stock locks or move stock.
 CREATE FUNCTION lajur._kunci_penyelesaian69(t uuid,p jsonb)RETURNS void
 LANGUAGE plpgsql VOLATILE SET search_path=pg_catalog AS $$
-DECLARE src jsonb;po uuid;doc uuid:=(p->>'document_id')::uuid;day date;code text;d uuid;n bigint;
+DECLARE src jsonb;po uuid;doc uuid:=(p->>'document_id')::uuid;event uuid:=(p->>'event_id')::uuid;
+ code text;d uuid;n bigint;pair integer;ids uuid[];warehouses uuid[];products uuid[];
 BEGIN
  src:=lajur._sumber_penyelesaian69(t,p);po:=(src->>'order_id')::uuid;
  PERFORM pg_advisory_xact_lock(hashtextextended('lajur/dokumen-pembelian65/'||t::text||'/'||po::text,0));
  -- Re-read after waiting: the first source read grants no right to write.
  src:=lajur._sumber_penyelesaian69(t,p);
+ ids:=ARRAY[event,lajur._kunci_anak_pembelian65(event,doc,'posting69'),lajur._kunci_anak_pembelian65(event,doc,'pembalik69')];
+ IF p->>'action'='create'THEN ids:=array_prepend(doc,ids);END IF;
+ PERFORM lajur.kunci_dokumen_stok26(t,ids,CASE WHEN p->>'action'='create'THEN ARRAY[]::uuid[]ELSE ARRAY[doc]END);
  FOR d IN SELECT DISTINCT x FROM unnest(ARRAY[doc,(p->>'event_id')::uuid,(p->'source'->>'document_id')::uuid,
   (p->'source'->>'version_id')::uuid,(src->>'receipt_id')::uuid])x WHERE x IS NOT NULL ORDER BY x LOOP
   PERFORM pg_advisory_xact_lock(hashtextextended('lajur/pembelian69/dokumen/'||t::text||'/'||d::text,0));
  END LOOP;
+ IF p->>'kind'='return'THEN
+  SELECT array_agg(DISTINCT(x->>'warehouse_id')::uuid),array_agg(DISTINCT(x->>'product_id')::uuid)
+   INTO warehouses,products FROM jsonb_array_elements(src->'items')x;
+  FOR n IN SELECT DISTINCT k FROM(
+   SELECT hashtextextended(t::text||x::text,22)k FROM unnest(warehouses)x
+   UNION ALL SELECT hashtextextended(t::text||x::text,5)FROM unnest(products)x)v ORDER BY k LOOP
+   PERFORM pg_advisory_xact_lock(n);
+  END LOOP;
+  FOR d IN SELECT unnest(warehouses)ORDER BY 1 LOOP PERFORM 1 FROM lajur.gudang WHERE(perusahaan_id,id)=(t,d)FOR UPDATE;END LOOP;
+  FOR d IN SELECT unnest(products)ORDER BY 1 LOOP
+   PERFORM 1 FROM lajur.produk WHERE(perusahaan_id,id)=(t,d)FOR UPDATE;
+   PERFORM 1 FROM lajur.profil_persediaan WHERE(perusahaan_id,produk_id)=(t,d)FOR UPDATE;
+  END LOOP;
+ END IF;
  PERFORM 1 FROM lajur.kontak WHERE(perusahaan_id,id)=(t,(src->'supplier'->>'id')::uuid)FOR UPDATE;
+ IF p->>'kind'='return'THEN
+  FOR pair IN SELECT DISTINCT hashtext(t::text||'/'||g::text||'/'||z::text)k
+   FROM unnest(warehouses)g CROSS JOIN unnest(products)z ORDER BY k LOOP
+   PERFORM pg_advisory_xact_lock(7146092,pair);
+  END LOOP;
+ END IF;
  FOR code IN SELECT DISTINCT x FROM unnest(ARRAY[src->>'grni_account',src->>'credit_account',
   p->'input'->>'payable_account',p->'input'->>'vendor_credit_account',p->'input'->>'cash_account',
   (SELECT akun FROM lajur.versi_penyelesaian69 WHERE(perusahaan_id,dokumen_id)=(t,doc)ORDER BY revisi DESC LIMIT 1)])x
-  WHERE x IS NOT NULL ORDER BY x LOOP
+  UNION SELECT x->>'inventory_account'FROM jsonb_array_elements(src->'items')x WHERE p->>'kind'='return'
+  ORDER BY 1 LOOP
+  IF code IS NULL THEN CONTINUE;END IF;
   PERFORM 1 FROM lajur.rekening WHERE(perusahaan_id,kode)=(t,code)FOR UPDATE;
  END LOOP;
  PERFORM 1 FROM lajur.periode WHERE perusahaan_id=t AND EXISTS(
@@ -442,8 +519,10 @@ DECLARE p jsonb:=lajur._perintah_penyelesaian69(p_raw);t uuid;a uuid;oid_role oi
  doc uuid:=(p->>'document_id')::uuid;event uuid:=(p->>'event_id')::uuid;key uuid:=(p->>'request_id')::uuid;
  prior lajur.versi_penyelesaian69%ROWTYPE;known lajur.versi_penyelesaian69%ROWTYPE;h lajur.dokumen_penyelesaian69%ROWTYPE;
  oldleg lajur.leg_penyelesaian69%ROWTYPE;inverse uuid;incoming uuid;keys uuid[];j_old uuid;j_new uuid;
- s jsonb;input jsonb;src jsonb;row jsonb;idx integer:=0;year integer;seq bigint;number text;ord bigint;deleted boolean;
+ s jsonb;input jsonb;src jsonb;row jsonb;idx integer:=0;year integer;seq bigint;number text;ord bigint;
+ inverse_stock bigint;incoming_stock bigint;deleted boolean;
 BEGIN
+ PERFORM lajur.awal_manufaktur28();
  PERFORM pg_advisory_xact_lock_shared(714602983771::bigint);
  SELECT perusahaan_id,pengguna_id,prinsipal_oid INTO STRICT t,a,oid_role FROM lajur._konteks_pemesanan44();
  IF t::text<>p->>'company_id'THEN RAISE NO_DATA_FOUND;END IF;
@@ -509,12 +588,22 @@ BEGIN
    (row->>'quantity')::numeric,(row->>'base_quantity')::numeric,(row->>'value_minor')::bigint,row->>'inventory_account',row);
  END LOOP;
  IF prior.id IS NOT NULL THEN
-  INSERT INTO lajur.leg_penyelesaian69(perusahaan_id,id,dokumen_id,versi_id,asal_id,jenis,tanggal,jurnal_id,permintaan_id,pengguna_id,total_minor,snapshot)
-   VALUES(t,inverse,doc,event,oldleg.id,'balik',oldleg.tanggal,j_old,keys[3],a,oldleg.total_minor,to_jsonb(oldleg));
+  IF p->>'kind'='return'THEN
+   INSERT INTO lajur.nomor_transfer_stok AS c VALUES(t,1)ON CONFLICT(perusahaan_id)DO UPDATE SET terakhir=c.terakhir+1 RETURNING terakhir INTO inverse_stock;
+  END IF;
+  INSERT INTO lajur.leg_penyelesaian69(perusahaan_id,id,dokumen_id,versi_id,asal_id,jenis,ordinal_stok,tanggal,jurnal_id,permintaan_id,pengguna_id,total_minor,snapshot)
+   VALUES(t,inverse,doc,event,oldleg.id,'balik',inverse_stock,oldleg.tanggal,j_old,keys[3],a,oldleg.total_minor,to_jsonb(oldleg));
  END IF;
  IF NOT deleted THEN
-  INSERT INTO lajur.leg_penyelesaian69(perusahaan_id,id,dokumen_id,versi_id,jenis,tanggal,jurnal_id,permintaan_id,pengguna_id,total_minor,snapshot)
-   VALUES(t,incoming,doc,event,'posting',(s->>'date')::date,j_new,keys[2],a,(s->>'total_minor')::bigint,s);
+  IF p->>'kind'='return'THEN
+   INSERT INTO lajur.nomor_transfer_stok AS c VALUES(t,1)ON CONFLICT(perusahaan_id)DO UPDATE SET terakhir=c.terakhir+1 RETURNING terakhir INTO incoming_stock;
+  END IF;
+  INSERT INTO lajur.leg_penyelesaian69(perusahaan_id,id,dokumen_id,versi_id,jenis,ordinal_stok,tanggal,jurnal_id,permintaan_id,pengguna_id,total_minor,snapshot)
+   VALUES(t,incoming,doc,event,'posting',incoming_stock,(s->>'date')::date,j_new,keys[2],a,(s->>'total_minor')::bigint,s);
+ END IF;
+ IF p->>'kind'='return'THEN
+  IF prior.id IS NOT NULL THEN PERFORM lajur._catat_biaya29(t,'retur_pembelian',inverse,'balik',oldleg.tanggal,lajur._id_biaya29(oldleg.id,'masuk'));END IF;
+  IF NOT deleted THEN PERFORM lajur._catat_biaya29(t,'retur_pembelian',incoming,'masuk',(s->>'date')::date,NULL);END IF;
  END IF;
  IF p->>'kind'='invoice'AND p->>'action'='create'THEN
   INSERT INTO lajur.tagihan_pembelian65(perusahaan_id,id,jenis,penerimaan_tagihan_id)VALUES(t,doc,'penerimaan',doc);
@@ -709,3 +798,93 @@ BEGIN
  ALTER TABLE lajur.request_aset_kandidat DROP CONSTRAINT request_aset_kandidat_jalur_check;
  EXECUTE 'ALTER TABLE lajur.request_aset_kandidat ADD CONSTRAINT request_aset_kandidat_jalur_check CHECK(('||expr||')OR jalur=''penyelesaian69'')';
 END $nonce_adapter69$;
+
+-- User approval 9Dec: validate the new journal/tenant proof on a disposable
+-- synthetic fixture first. No direct table/helper grant or Beta write here.
+CREATE FUNCTION lajur.jaga_bukti_penyelesaian69()RETURNS trigger
+LANGUAGE plpgsql VOLATILE SECURITY DEFINER SET search_path=pg_catalog AS $$
+DECLARE t uuid;a uuid;role_id oid;event uuid;h lajur.dokumen_penyelesaian69%ROWTYPE;
+ v lajur.versi_penyelesaian69%ROWTYPE;previous lajur.versi_penyelesaian69%ROWTYPE;
+ oldleg lajur.leg_penyelesaian69%ROWTYPE;l lajur.leg_penyelesaian69%ROWTYPE;
+ expected jsonb;actual jsonb;items jsonb;count_post bigint;count_inverse bigint;
+BEGIN
+ SELECT perusahaan_id,pengguna_id,prinsipal_oid INTO STRICT t,a,role_id FROM lajur._konteks_pemesanan44();
+ IF NEW.perusahaan_id IS DISTINCT FROM t THEN RAISE EXCEPTION USING ERRCODE='42501',MESSAGE='Perusahaan bukti tidak sesuai';END IF;
+ IF TG_TABLE_NAME='versi_penyelesaian69'THEN event:=NEW.id;
+ ELSIF TG_TABLE_NAME='leg_penyelesaian69'THEN event:=NEW.versi_id;
+ ELSIF TG_TABLE_NAME='item_penyelesaian69'THEN
+  SELECT id INTO STRICT event FROM lajur.versi_penyelesaian69 WHERE(perusahaan_id,dokumen_id,revisi)=(t,NEW.dokumen_id,NEW.revisi);
+ ELSE
+  SELECT id INTO STRICT event FROM lajur.versi_penyelesaian69 WHERE(perusahaan_id,dokumen_id,revisi)=(t,NEW.id,1);
+ END IF;
+ SELECT * INTO STRICT v FROM lajur.versi_penyelesaian69 WHERE(perusahaan_id,id)=(t,event);
+ SELECT * INTO STRICT h FROM lajur.dokumen_penyelesaian69 WHERE(perusahaan_id,id)=(t,v.dokumen_id);
+ IF(v.pengguna_id,v.prinsipal,v.prinsipal_oid)IS DISTINCT FROM(a,session_user::name,role_id)
+ OR(v.payload->>'company_id',v.payload->>'event_id',v.payload->>'document_id',v.payload->>'kind',v.payload->>'action',v.payload->>'reason')
+  IS DISTINCT FROM(t::text,v.id::text,h.id::text,h.jenis,v.aksi,v.alasan)
+ OR(v.payload->>'revision')::integer+1<>v.revisi
+ OR v.snapshot->'command'IS DISTINCT FROM v.payload-'fingerprint'
+ OR v.payload->>'fingerprint'IS DISTINCT FROM encode(sha256(convert_to(v.snapshot::text,'UTF8')),'hex')
+ OR(v.snapshot->>'company_id',v.snapshot->>'actor_id',v.snapshot->>'principal',(v.snapshot->>'principal_oid')::oid)
+  IS DISTINCT FROM(t::text,a::text,session_user::text,role_id)
+ OR(v.tanggal,v.akun,v.total_minor)IS DISTINCT FROM((v.snapshot->>'date')::date,v.snapshot->'account'->>'kode',(v.snapshot->>'total_minor')::bigint)
+ OR h.pemasok_id IS DISTINCT FROM(v.snapshot->'source'->'supplier'->>'id')::uuid
+ OR(h.sumber_id,h.sumber_versi,h.sumber_revisi)IS DISTINCT FROM
+  ((v.payload->'source'->>'document_id')::uuid,(v.payload->'source'->>'version_id')::uuid,(v.payload->'source'->>'revision')::integer)
+ OR(v.aksi<>'delete'AND v.snapshot->'input'IS DISTINCT FROM v.payload->'input')
+ OR NOT EXISTS(SELECT FROM lajur.request_aset_kandidat r WHERE(r.perusahaan_id,r.permintaan_id,r.pengguna_id,r.jalur,r.payload,r.hasil_id)
+  =(t,v.permintaan_id,a,'penyelesaian69',v.payload,v.id))THEN
+  RAISE EXCEPTION USING ERRCODE='23514',MESSAGE='Bukti perintah Pembelian tidak sesuai pengguna, sumber atau perhitungan';END IF;
+ IF v.revisi>1 THEN
+  SELECT * INTO STRICT previous FROM lajur.versi_penyelesaian69 WHERE(perusahaan_id,dokumen_id,revisi)=(t,h.id,v.revisi-1);
+  IF v.asal_id IS DISTINCT FROM previous.id OR previous.status<>'aktif'OR v.tanggal<>previous.tanggal THEN
+   RAISE EXCEPTION USING ERRCODE='23514',MESSAGE='Hubungan koreksi Pembelian tidak sesuai';END IF;
+  SELECT * INTO STRICT oldleg FROM lajur.leg_penyelesaian69 WHERE(perusahaan_id,versi_id,jenis)=(t,previous.id,'posting');
+ END IF;
+ SELECT coalesce(jsonb_agg(i.snapshot ORDER BY i.urutan),'[]')INTO items FROM lajur.item_penyelesaian69 i
+  WHERE(i.perusahaan_id,i.dokumen_id,i.revisi)=(t,h.id,v.revisi);
+ IF items IS DISTINCT FROM v.snapshot->'items'OR EXISTS(
+  SELECT FROM lajur.item_penyelesaian69 i WHERE(i.perusahaan_id,i.dokumen_id,i.revisi)=(t,h.id,v.revisi)
+  AND(i.baris_pesanan,i.produk_id,i.gudang_id,i.satuan,i.satuan_dasar,i.jumlah,i.jumlah_dasar,i.nilai_minor,i.akun_persediaan)
+  IS DISTINCT FROM((i.snapshot->>'order_item_id')::uuid,(i.snapshot->>'product_id')::uuid,(i.snapshot->>'warehouse_id')::uuid,
+   i.snapshot->>'source_unit',i.snapshot->>'base_unit',(i.snapshot->>'quantity')::numeric,(i.snapshot->>'base_quantity')::numeric,
+   (i.snapshot->>'value_minor')::bigint,i.snapshot->>'inventory_account'))THEN
+  RAISE EXCEPTION USING ERRCODE='23514',MESSAGE='Rincian Pembelian berbeda dari snapshot sumber';END IF;
+ IF h.jenis<>'refund'AND coalesce((SELECT sum(i.nilai_minor)FROM lajur.item_penyelesaian69 i
+  WHERE(i.perusahaan_id,i.dokumen_id,i.revisi)=(t,h.id,v.revisi)),0)<>v.total_minor THEN
+  RAISE EXCEPTION USING ERRCODE='23514',MESSAGE='Jumlah rincian Pembelian tidak sesuai total';END IF;
+ SELECT count(*)FILTER(WHERE jenis='posting'),count(*)FILTER(WHERE jenis='balik')INTO count_post,count_inverse
+  FROM lajur.leg_penyelesaian69 WHERE(perusahaan_id,versi_id)=(t,v.id);
+ IF count_post<>(CASE WHEN v.status='aktif'THEN 1 ELSE 0 END)OR count_inverse<>(CASE WHEN v.revisi>1 THEN 1 ELSE 0 END)THEN
+  RAISE EXCEPTION USING ERRCODE='23514',MESSAGE='Jumlah kaki jurnal Pembelian tidak sesuai tindakan';END IF;
+ FOR l IN SELECT * FROM lajur.leg_penyelesaian69 WHERE(perusahaan_id,versi_id)=(t,v.id)LOOP
+  IF(l.dokumen_id,l.pengguna_id)IS DISTINCT FROM(h.id,a)
+  OR(l.jenis='balik'AND(l.asal_id,l.tanggal,l.total_minor)IS DISTINCT FROM(oldleg.id,oldleg.tanggal,oldleg.total_minor))
+  OR(l.jenis='posting'AND(l.tanggal,l.total_minor)IS DISTINCT FROM(v.tanggal,v.total_minor))
+  OR(l.jenis='posting'AND l.snapshot IS DISTINCT FROM v.snapshot)
+  OR(l.jenis='balik'AND l.snapshot IS DISTINCT FROM to_jsonb(oldleg))
+  OR(h.jenis='return')IS DISTINCT FROM(l.ordinal_stok IS NOT NULL)THEN
+   RAISE EXCEPTION USING ERRCODE='23514',MESSAGE='Kaki jurnal atau stok Pembelian tidak sesuai sumber';END IF;
+  expected:=CASE l.jenis WHEN'posting'THEN v.snapshot->'journal_new'ELSE v.snapshot->'journal_inverse'END;
+  SELECT coalesce(jsonb_agg(jsonb_build_array(x->>'account',(x->>'debit_minor')::bigint,(x->>'credit_minor')::bigint)
+   ORDER BY x->>'account',(x->>'debit_minor')::bigint,(x->>'credit_minor')::bigint),'[]')INTO expected
+   FROM jsonb_array_elements(expected)x WHERE(x->>'debit_minor')::bigint<>0 OR(x->>'credit_minor')::bigint<>0;
+  SELECT coalesce(jsonb_agg(jsonb_build_array(b.akun,b.debit,b.kredit)ORDER BY b.akun,b.debit,b.kredit),'[]')INTO actual
+   FROM lajur.baris_jurnal b WHERE(b.perusahaan_id,b.jurnal_id)=(t,l.jurnal_id);
+  IF actual IS DISTINCT FROM expected OR(l.total_minor>0 AND NOT EXISTS(
+   SELECT FROM lajur.jurnal j JOIN lajur.audit_posting z ON(z.perusahaan_id,z.jurnal_id)=(j.perusahaan_id,j.id)
+   WHERE(j.perusahaan_id,j.id,j.permintaan_id,j.diposting_oleh,j.draf_id,j.revisi_draf,z.pengguna_id)
+    =(t,l.id,l.permintaan_id,a,l.id,1,a)))THEN
+   RAISE EXCEPTION USING ERRCODE='23514',MESSAGE='Jurnal kanonis Pembelian berbeda dari dampak yang dikonfirmasi';END IF;
+ END LOOP;
+ IF h.jenis='invoice'AND NOT EXISTS(SELECT FROM lajur.tagihan_pembelian65
+  WHERE(perusahaan_id,id,jenis,penerimaan_tagihan_id)=(t,h.id,'penerimaan',h.id))THEN
+  RAISE EXCEPTION USING ERRCODE='23514',MESSAGE='Tagihan harus terdaftar tepat sekali pada sumber pembayaran bersama';END IF;
+ RETURN NULL;
+END $$;
+REVOKE ALL ON FUNCTION lajur.jaga_bukti_penyelesaian69()FROM PUBLIC,lajur_pilot_a,lajur_pilot_b,lajur_pilot_identity,lajur_automation_executor;
+DO $proof69$DECLARE n text;BEGIN
+ FOREACH n IN ARRAY ARRAY['dokumen_penyelesaian69','versi_penyelesaian69','item_penyelesaian69','leg_penyelesaian69']LOOP
+  EXECUTE format('CREATE CONSTRAINT TRIGGER bukti_penyelesaian69 AFTER INSERT ON lajur.%I DEFERRABLE INITIALLY DEFERRED FOR EACH ROW EXECUTE FUNCTION lajur.jaga_bukti_penyelesaian69()',n);
+ END LOOP;
+END $proof69$;

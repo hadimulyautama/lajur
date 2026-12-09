@@ -1,0 +1,129 @@
+{
+  "status": "PARTIAL_SQL_PROOF_NOT_RELEASE_READY",
+  "recorded_at": "2026-12-09T04:24:48.721286+00:00",
+  "sql_sha256": "20610251c679532be71646d1e656e169955c273db3d2b734f1c28b50a9bacd43",
+  "postgres": "18.7 native synthetic disposable",
+  "business_entry": "public preview/save, genuine pilot_a/b SCRAM VerifyFull, no SET ROLE",
+  "proof_validator_active": true,
+  "public_grants": "two previously approved entrypoints only; helpers private",
+  "invoice_checks": {
+    "status": "PASS",
+    "checks": [
+      "Canonical balances: INV15m/GRNI5m/AP10m, one stock event1500kg",
+      "Replay returns original event",
+      "Replay creates no journal or stock delta",
+      "Changed body same request rejected",
+      "21 rejected when remaining20",
+      "Private helper still denied",
+      "Tenant B cannot replay tenant A command",
+      "Tenant B cannot use tenant A receipt",
+      "All rejection paths leave balances unchanged"
+    ],
+    "passed": 9,
+    "balances": {
+      "ledger": {
+        "P69_AP": "-1000000000",
+        "P69_GRNI": "-500000000",
+        "P69_INV": "1500000000"
+      },
+      "stock": [
+        1,
+        "1500",
+        "1500000000"
+      ]
+    },
+    "hosted": false,
+    "browser": false
+  },
+  "invoice_crud": [
+    {
+      "stage": "create20",
+      "revision": 1,
+      "ledger_minor": {
+        "P69_AP": "-1500000000",
+        "P69_GRNI": "0",
+        "P69_INV": "1500000000"
+      },
+      "stock": [
+        1,
+        "1500",
+        "1500000000"
+      ]
+    },
+    {
+      "stage": "update15",
+      "revision": 2,
+      "ledger_minor": {
+        "P69_AP": "-1375000000",
+        "P69_GRNI": "-125000000",
+        "P69_INV": "1500000000"
+      },
+      "stock": [
+        1,
+        "1500",
+        "1500000000"
+      ]
+    },
+    {
+      "stage": "update20",
+      "revision": 3,
+      "ledger_minor": {
+        "P69_AP": "-1500000000",
+        "P69_GRNI": "0",
+        "P69_INV": "1500000000"
+      },
+      "stock": [
+        1,
+        "1500",
+        "1500000000"
+      ]
+    },
+    {
+      "stage": "delete",
+      "revision": 4,
+      "ledger_minor": {
+        "P69_AP": "-1000000000",
+        "P69_GRNI": "-500000000",
+        "P69_INV": "1500000000"
+      },
+      "stock": [
+        1,
+        "1500",
+        "1500000000"
+      ]
+    }
+  ],
+  "ddl_rollback": {
+    "status": "PASS_DDL_AND_FUNCTION_DEFINITIONS_ROLLBACK68",
+    "source_sha256": "20610251c679532be71646d1e656e169955c273db3d2b734f1c28b50a9bacd43",
+    "source_before": {
+      "registry": "e82f7354c3682c0827bef13caf17af126471082d6ebc89da75ab1542e7b16c84",
+      "new69": false,
+      "tables": 192,
+      "markers": 65,
+      "definitions": "86a3356b44a02977e34946ad0a25d828"
+    },
+    "beta": false,
+    "financial_writes": 0,
+    "public_grants": 0,
+    "source_after": {
+      "registry": "e82f7354c3682c0827bef13caf17af126471082d6ebc89da75ab1542e7b16c84",
+      "new69": false,
+      "tables": 192,
+      "markers": 65,
+      "definitions": "86a3356b44a02977e34946ad0a25d828"
+    },
+    "exit_code": 0,
+    "finished": "2026-12-09T04:24:02.411350+00:00"
+  },
+  "not_verified": [
+    "Costing/Return dispatch",
+    "Final HTTP and browser workflow",
+    "Fault injection and concurrency",
+    "Successor/startup/worker",
+    "Backup/restore exact final release",
+    "Hosted"
+  ],
+  "beta_mutations": false,
+  "full_ci": false
+}

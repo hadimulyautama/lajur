@@ -1,6 +1,6 @@
 {
-  "status": "IMPLEMENTATION_IN_PROGRESS_FINAL_PROOF_APPROVAL_BLOCKED_NOT_RELEASED",
-  "updated_at": "2026-12-09T03:44:50.411880+00:00",
+  "status": "IN_PROGRESS_INVOICE_SQL_PROVEN_RETURN_SHARED_BOUNDARY_APPROVAL_BLOCKED_NOT_RELEASED",
+  "updated_at": "2026-12-09T04:24:48.721286+00:00",
   "owner": "root",
   "baseline": {
     "release": 84,
@@ -47,36 +47,63 @@
       "tables": 192,
       "markers": 65,
       "definitions_before_after": "86a3356b44a02977e34946ad0a25d828"
+    },
+    {
+      "name": "Latest SQL69 DDL/rollback after alias fix",
+      "status": "PASS",
+      "source_sha256": "20610251c679532be71646d1e656e169955c273db3d2b734f1c28b50a9bacd43",
+      "source_tables": 192,
+      "source_markers": 65,
+      "definitions_before_after": "86a3356b44a02977e34946ad0a25d828"
+    },
+    {
+      "name": "Genuine principal invoice ledger/replay/two tenant",
+      "passed": 9,
+      "environment": "disposable PG18.7",
+      "hosted": false,
+      "browser": false
+    },
+    {
+      "name": "Invoice create20/update15/update20/delete, canonical balances and one stock event",
+      "passed": 4,
+      "environment": "disposable PG18.7",
+      "hosted": false,
+      "browser": false
     }
   ],
   "auto_review": {
     "first_rejection": "Broad guard/view/nonce rewrite",
     "resolved_alternative": "Additive source/account constraint triggers, exact pinned nonce transform; separately accepted and rollback tested",
     "second_rejection": "Final SECURITY DEFINER proof trigger and unique constraint across four new accounting tables",
-    "second_patch_applied": false,
-    "approval_scope": "docs/PEMBELIAN85-PENGAMAN-DAN-IZIN.md"
+    "second_patch_applied": true,
+    "approval_scope": "docs/PEMBELIAN85-PENGAMAN-DAN-IZIN.md",
+    "second_scope_user_approved": true,
+    "third_rejection": "Shared return costing dispatch/view/module constraint/source-proof boundary beyond the previous validator permission",
+    "third_patch_applied": false,
+    "remaining_scope": "docs/PEMBELIAN85-BATAS-INTEGRASI.md"
   },
   "mutations": {
     "local_code": true,
     "synthetic_rollback_ddl": true,
     "beta": false,
-    "financial_fixture_writes": false,
-    "grants": false,
+    "financial_fixture_writes": true,
+    "grants": true,
     "push": false,
     "deploy": false,
-    "full_ci": false
+    "full_ci": false,
+    "grants_scope": "two public preview/save functions to pilot_a/b in disposable fixture only"
   },
   "remaining": [
-    "Approval and final journal/source/actor deferred proof",
-    "Return stock/cost adapter with variance failclosed",
-    "Genuine-principal SQL/HTTP and browser CRUD/races/two tenants",
-    "Rust persistence/presentation and authenticated ingress wiring",
-    "Complete read/list/detail/duplicate workflow and state recovery",
-    "Registry successor/operator backup/restore/rollback and exact targeted gates",
-    "One combined push/release and safe live smoke"
+    "Shared stock/cost return adapter approval and canonical dispatch",
+    "Clarify delete preview remaining_after metadata",
+    "Cross-source supplier invoice uniqueness and account roles",
+    "Rust persistence/presentation, authenticated ingress and read/list/detail/duplicate",
+    "Final SQL/HTTP/browser CRUD, races, fault rollback, two tenants",
+    "Registry successor/operator and backup/source-target restore/code rollback",
+    "Exact targeted checks and one combined push/release with safe live smoke"
   ],
   "source_sha256": {
-    "backend/migrations/0069_penyelesaian_pembelian.sql": "6b1975863577d38c62c0cdf52b53911f51a078e79ac5f02a388e5ac78be4ac54",
+    "backend/migrations/0069_penyelesaian_pembelian.sql": "20610251c679532be71646d1e656e169955c273db3d2b734f1c28b50a9bacd43",
     "backend/src/business/models/purchasing.rs": "d8c78306555e74779603258260a661a90aa42232afea75a1679335d32c438327",
     "backend/src/business/ports/purchasing.rs": "9c023f69258bf4e4c397f4cf98fc3ba01e369d864c848e10205e6d5e7f373d46",
     "backend/src/business/services/source_allocation.rs": "3fc75165ab826972303ad6ebe628c5e78a5a915aa29e7465e9cca5a781ba47ad",

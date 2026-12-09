@@ -16,9 +16,13 @@ Checkpoint implementasi9Des: model/validasi Rust, alokasi minor, draft OpenAPI
 dan tipe TypeScript, formulir Tagihan/Retur/Refund serta kandidat SQL69 sudah
 tersimpan. UI19tes HTTPmock dan TypeScript lulus; DDL/private source adapters
 dan rollbacksource68 lulus, belum QA posting atau browser terpadu.
-Validator akhir empat tabel baru ditolak automatic approval review dan **belum
-diterapkan**. [Scope pengaman, risiko dan izin yang diperlukan](PEMBELIAN85-PENGAMAN-DAN-IZIN.md).
-Tidak ada push, deploy, GRANT, mutasi Beta atau CI penuh dari checkpoint ini.
+Validator akhir empat tabel baru telah disetujui pengguna dan diterapkan di
+fixture; dua entrypoint preview/simpan mendapat EXECUTE pada dua principal
+uji existing saja. Tagihan40+20, Ubah dua kali, Hapus dan9pemeriksaan
+saldo/replay/tenant lulus lewat SQL resmi. Ini belum HTTP/browser terpadu.
+Sambungan costing Retur ditolak peninjau otomatis, belum diterapkan.
+[Batas integrasi yang tersisa](PEMBELIAN85-BATAS-INTEGRASI.md).
+Tidak ada push, deploy, mutasi Beta atau CI penuh dari checkpoint ini.
 
 ## Baseline dan pemilik
 
