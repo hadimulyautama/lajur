@@ -8,7 +8,7 @@ Keputusan langsung pengguna, 9 Desember 2026: tiga agenda berikut menjadi
 3. Detail, Ubah, Hapus, dan Duplikat pada dokumen Pembelian terkait, sesuai
    status dan dependensi. Bukan audit ulang CRUD seluruh aplikasi.
 
-Status awal (superseded oleh checkpoint terakhir di bawah): kontrak/review sumber selesai; implementasi, pengujian runtime,
+Status awal (historis; rilis kini mengikuti PEMBELIAN85-RILIS.md). Status awal (superseded oleh checkpoint terakhir di bawah): kontrak/review sumber selesai; implementasi, pengujian runtime,
 push dan deployment paket ini **belum selesai**. Paket85 adalah label internal,
 belum nomor PR atau deployment. Tidak ada tanggal rilis yang dijanjikan.
 
@@ -182,3 +182,7 @@ QA dipertahankan. Ini bukan p95, Railway, PITR atau bukti lost-volume.
 Bukti akhir docs/qa/pembelian85/FINAL-LOCAL-QA.json. Remotechecks dan rollout
 Beta masih wajib. Dampak WebsiteID/EN nihil: hanya aplikasi privat accounting,
 tidak ada perubahan konten/publicWebsite.
+
+## Penutupan rilis85
+Paket gabungan sudah aktif dan terverifikasi; [cakupan/bukti/batas](PEMBELIAN85-RILIS.md).
+App7d11883, web960b3383, DB0d73583/9133dc4e, schema0069. CI penuh tidak dijalankan.

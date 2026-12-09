@@ -1,5 +1,7 @@
 # Pengaman akhir paket Pembelian — proposal untuk ditinjau
 
+**Disposisi akhir9Desember:** izin khusus diterima, QA dan gerbang resmi lulus; paket85 aktif. Isi proposal/penolakan berikut dipertahankan sebagai histori. [Rilis dan batas](PEMBELIAN85-RILIS.md).
+
 Status terkini9Des2026: **izin validator dan dua entrypoint fixture sudah
 diterima dan diterapkan di database sintetis saja**. DDL rollback lulus;
 posting Tagihan, koreksi berulang, Hapus dan pemeriksaan replay/dua tenant

@@ -1,6 +1,6 @@
 {
-  "status": "LOCAL_QA_AND_SOURCE_TARGET_RESTORE_PASS_NOT_RELEASED",
-  "updated_at": "2026-12-09T12:05:24.775611+00:00",
+  "status": "LIVE_VERIFIED_COMPLETE",
+  "updated_at": "2026-12-09T12:59:11.924678+00:00",
   "owner": "root",
   "baseline": {
     "release": 84,
@@ -210,18 +210,15 @@
   "mutations": {
     "local_code": true,
     "synthetic_rollback_ddl": true,
-    "beta": false,
+    "beta": true,
     "financial_fixture_writes": true,
     "grants": true,
-    "push": false,
-    "deploy": false,
+    "push": true,
+    "deploy": true,
     "full_ci": false,
     "grants_scope": "Only public preview/save/read RPCs and native metadata registry in owned disposable fixture; internal helpers private"
   },
-  "remaining": [
-    "Push and exact remote targeted checks without fullCI",
-    "One official Beta rollout: reader69-on68 flags0, DBreader69/drain/newbackup/migration69/restores, activation and exact readback"
-  ],
+  "remaining": [],
   "source_sha256": {
     "backend/migrations/0069_penyelesaian_pembelian.sql": "5c069c05b978f9f6c63d0de43cc22b3cf26d18b21dea269ad5898123e9194d64",
     "backend/migrations/0069_penyelesaian_pembelian_baca.sql": "83a972c09724f6ee5900c1f0ff8ca77385cfcc75a76716299feda4a28a3e9dbd",
@@ -283,7 +280,7 @@
     "registry_sha": "de71c6008c7a9871942a7b24d936aae60c2bdc2a12b24a891c828e8b2a8f59aa",
     "registry_tail_not_yet_committed_to_populated_fixture": false
   },
-  "permission_status": "Explicit user approval received and applied fixture-first; no repeat approval needed for the same shared adapters/readers/version scope",
+  "permission_status": "Explicit user permission applied; mandatory official platform gates passed, no routine approval repeated",
   "builds": {
     "typescript": "PASS",
     "frontend_vite": "PASS",
@@ -349,5 +346,6 @@
     "initial_nullable_column_failure": "All original invoice values now independently hashed; new reference must beNULL",
     "capacity_failure": "First500MB attempt included tmpfs duplicates; recovered originalfreeze and quarantined partialrestore. Four verified duplicate restoredDBs removed; archivehashes and all QA transactions preserved. Final500MB run no newOOM.",
     "original_failed_receipts_preserved": true
-  }
+  },
+  "live_release": "LIVE-RELEASE.json"
 }

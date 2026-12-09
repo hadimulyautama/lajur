@@ -1276,3 +1276,14 @@ AVERAGE/zero-allocation dan source192/target197restore500MB/CPU0,5PASS.
 Receipt kegagalan awal tetap tersimpan dan sudah direkonsiliasi. FullCI NOT_RUN.
 Source abad88a; hanya catatan QA sesudahnya. TargetedGitHub exact dan Beta
 masih tertunda. Bukti docs/qa/pembelian85/FINAL-LOCAL-QA.json.
+
+## Penutupan paket85 aktif —9Desember2026
+App7d11883, PR85 exact targeted48298124500 dua job SUCCESS, Railway web
+960b3383 SUCCESS, DBreader0d73583/9133dc4e, schema0069. FullCI NOT_RUN;
+tidak ada perintah perrun, skip/bypass atau perubahan workflow. Readerflags0,
+drain, backup source192/restore, migrasi69/target197restore4sequence,
+UNFROZEN dan aktivasi resmi lulus. Empat engine×dua perusahaan fresh/ready;
+jurnal14/baris28 tetap, tidak hostedfinancialPOST. Detail PEMBELIAN85-RILIS.md.
+Cakupan penuh lintasmodul, Safari/WebKit, visualhostedafterlogin, lostvolume/PITR
+belum diuji; tidak disamakan dengan kelulusan fixture. Catatan diterbitkan
+terpisah, tidak mengganti pin aplikasi atau memerlukan deploy kosong.
