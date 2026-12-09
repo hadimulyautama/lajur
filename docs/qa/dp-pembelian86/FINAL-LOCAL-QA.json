@@ -1,0 +1,45 @@
+{
+  "status": "READY_LOCAL_QA_REQUIRED_REMOTE_GATES_PENDING",
+  "application_source_commit": "d3caaba2c605e9751901d99743b9a68d75a6d738",
+  "module": "fd5d77f539d91c4332cac55b8afa99039f46ef57333808d2b4040e29587700e0",
+  "local_unit_entrypoints": 55,
+  "python_syntax_files": 31,
+  "frontend_tests": 15,
+  "rust_domain_tests": 12,
+  "rust_runtime_check": "PASS",
+  "independent_browser_cases": 6,
+  "browser_financial_commands": 6,
+  "readiness69_principals_AB": "PASS",
+  "migration69_70_source_target_restore": "PASS",
+  "capacity": {
+    "before": {
+      "memory.max": "499998720",
+      "memory.events": "low 0\nhigh 0\nmax 0\noom 0\noom_kill 0",
+      "cpu.max": "50000 100000"
+    },
+    "after": {
+      "memory.max": "499998720",
+      "memory.events": "low 0\nhigh 0\nmax 0\noom 0\noom_kill 0",
+      "cpu.max": "50000 100000"
+    },
+    "sampled_peak_bytes": 382005248,
+    "samples": 825,
+    "interval_ms": 20,
+    "elapsed_seconds": 21.222110549919307,
+    "scope": "entire operator invocation, container tmpfs and all databases included; sampled maximum not kernel maximum"
+  },
+  "full_ci": "NOT_RUN_USER_PER_RUN_REQUIRED",
+  "remote_targeted": "PENDING_PUSH",
+  "beta": "85_UNCHANGED",
+  "limits": [
+    "Safari/WebKit and hosted after-login not verified",
+    "Browser exact-body manual retry covered in unit/native, not browser; dropPOST/cancel/restore and dropACK/lookup covered in browser",
+    "PPN DP, cross-PO allocation, real supplier DP refund outside86",
+    "Native combined DB+app UI fixture1280MiB, not Railway latency/SLO",
+    "Source197/target200 same-cluster backup/restore only, not lost-volume/PITR"
+  ],
+  "open_nonblocking": [
+    "P3 correction journal links have identical labels",
+    "P3 DP detail shows new account code, not resolved account name"
+  ]
+}

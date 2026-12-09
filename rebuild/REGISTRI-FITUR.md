@@ -10,6 +10,15 @@ dibuka. [Cakupan, aksi per status, QA, rollback dan batas85](../docs/PEMBELIAN85
 Peta Kledo existing tetap kanonis; bukan peta kedua atau parity penuh.
 Paragraf baseline/kandidat lama di bawah adalah histori, bukan status live.
 
+**Keputusan agenda berikutnya9Desember2026:** setelah DP Pembelian86
+yang sedang dituntaskan tayang, tiga kemampuan menjadi **satu paket rilis**:
+pengembalian sisaDP pemasok; pembayaran beberapa tagihan sekaligus; dan
+pemilihan batch/lot bahan pada Konversi. QA bersama dan satu promosi Beta
+setelah ketiganya aman. Integrasi PadiFlow tetap di luar paket. Lot fisik,
+biaya pembelian per batch dan valuasi buku FIFO/AVERAGE tetap dibedakan;
+kontrak kebijakan harus direview sebelum memperluas writer. Belum dibangun
+atau tayang oleh keputusan agenda ini. Tidak membuat petaKledo kedua.
+
 **Keputusan produk 5 Desember 2026:** seluruh transaksi dan jadwal milik perusahaan. Eksekusi otomatis harus oleh Sistem, tanpa ketergantungan akun pembuat atau pengalihan per dokumen. Audit manusia dan dasar otomatis tetap jelas. Audit source #58 menemukan ketergantungan pada Prepayment, Transaksi Berulang serta pemeriksaan startup DB; perbaikan ini mendahului Penjualan Barang. [Standar lintas modul dan gerbang review wajib](STANDAR-OTOMASI-DAN-AUDIT.md), [matriks temuan59](AUDIT-KETERGANTUNGAN-PENGGUNA59.md). Rilis58 tetap fakta histori; desain pengalihan pribadinya bukan kriteria penerimaan produk yang diteruskan.
 
 **Snapshot sebelum promosi58 — 5 Desember2026:** Beta57 `c9604492a1312e89ac38ac722ad3cdff28f49034`, skema0039, Railway731db56d SUCCESS telah dibaca ulang. Kandidat58 menambah pemulihan penanggung jawab Biaya Dibayar di Muka melalui detail jadwal Akses dijeda, satu Simpan dengan dampak tetap dan audit; tidak membuat jurnal pengalihan. QA lokal/native/UI/restore/operator lulus terlingkup. [Kontrak](BIAYA-DIMUKA40-PEMULIHAN.md), [QA](BIAYA-DIMUKA40-QA.md), [bukti](bukti-pemulihan40.json). Promosi exactPR/Railway dicatat terpisah; snapshot sebelum promosi ini bukan klaim58 sudah tayang. Bagian status di bawah mempertahankan histori pada waktu pencatatannya, bukan indikator runtime saat ini.

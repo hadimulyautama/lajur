@@ -1,0 +1,1210 @@
+{
+  "status": "FAIL_STOP_RECONCILE",
+  "width": 1366,
+  "who": "a",
+  "rpc": [
+    {
+      "method": "GET",
+      "path": "/login",
+      "phase": "HTTP_OBSERVED",
+      "at": 1796830557.929745,
+      "status": 200
+    },
+    {
+      "method": "POST",
+      "path": "/login",
+      "phase": "HTTP_OBSERVED",
+      "at": 1796830559.015164,
+      "status": 303
+    },
+    {
+      "method": "GET",
+      "path": "/draf",
+      "phase": "HTTP_OBSERVED",
+      "at": 1796830559.420506,
+      "status": 303
+    },
+    {
+      "method": "GET",
+      "path": "/jurnal-manual",
+      "phase": "HTTP_OBSERVED",
+      "at": 1796830559.680614,
+      "status": 200
+    },
+    {
+      "method": "GET",
+      "path": "/static/lajur/assets/SearchSelect-pC1gkfzt.css",
+      "phase": "HTTP_OBSERVED",
+      "at": 1796830561.5325692,
+      "status": 200
+    },
+    {
+      "method": "GET",
+      "path": "/static/lajur/assets/picker-fFHOE6X1.js",
+      "phase": "HTTP_OBSERVED",
+      "at": 1796830561.880648,
+      "status": 200
+    },
+    {
+      "method": "GET",
+      "path": "/static/lajur/assets/SearchSelect-QraERkzA.js",
+      "phase": "HTTP_OBSERVED",
+      "at": 1796830562.0845041,
+      "status": 200
+    },
+    {
+      "method": "GET",
+      "path": "/perusahaan",
+      "phase": "HTTP_OBSERVED",
+      "at": 1796830562.440094,
+      "status": 200
+    },
+    {
+      "method": "POST",
+      "path": "/perusahaan",
+      "phase": "HTTP_OBSERVED",
+      "at": 1796830562.7594082,
+      "status": 303
+    },
+    {
+      "method": "GET",
+      "path": "/draf",
+      "phase": "HTTP_OBSERVED",
+      "at": 1796830563.054361,
+      "status": 303
+    },
+    {
+      "method": "GET",
+      "path": "/jurnal-manual",
+      "phase": "HTTP_OBSERVED",
+      "at": 1796830563.281151,
+      "status": 200
+    },
+    {
+      "method": "GET",
+      "path": "/static/lajur/assets/SearchSelect-pC1gkfzt.css",
+      "phase": "HTTP_OBSERVED",
+      "at": 1796830564.682535,
+      "status": 200
+    },
+    {
+      "method": "GET",
+      "path": "/static/lajur/assets/picker-fFHOE6X1.js",
+      "phase": "HTTP_OBSERVED",
+      "at": 1796830564.93777,
+      "status": 200
+    },
+    {
+      "method": "GET",
+      "path": "/static/lajur/assets/SearchSelect-QraERkzA.js",
+      "phase": "HTTP_OBSERVED",
+      "at": 1796830565.1830668,
+      "status": 200
+    },
+    {
+      "method": "GET",
+      "path": "/pembelian/penyelesaian/dp/pesanan/e91d8adc-6686-4975-a288-ba152db4ae48",
+      "phase": "HTTP_OBSERVED",
+      "at": 1796830565.4302132,
+      "status": 200
+    },
+    {
+      "method": "GET",
+      "path": "/static/lajur/assets/purchasing-BA03aiap.css",
+      "phase": "HTTP_OBSERVED",
+      "at": 1796830565.700602,
+      "status": 200
+    },
+    {
+      "method": "GET",
+      "path": "/static/lajur/assets/receiving-LjPYvzz8.css",
+      "phase": "HTTP_OBSERVED",
+      "at": 1796830565.968089,
+      "status": 200
+    },
+    {
+      "method": "GET",
+      "path": "/static/lajur/assets/SearchSelect-pC1gkfzt.css",
+      "phase": "HTTP_OBSERVED",
+      "at": 1796830566.1624498,
+      "status": 200
+    },
+    {
+      "method": "GET",
+      "path": "/static/lajur/assets/purchasing-Daliy_0F.js",
+      "phase": "HTTP_OBSERVED",
+      "at": 1796830566.339788,
+      "status": 200
+    },
+    {
+      "method": "GET",
+      "path": "/static/lajur/assets/SearchSelect-QraERkzA.js",
+      "phase": "HTTP_OBSERVED",
+      "at": 1796830566.5283258,
+      "status": 200
+    },
+    {
+      "method": "GET",
+      "path": "/static/lajur/assets/receiving-_P6LJePK.js",
+      "phase": "HTTP_OBSERVED",
+      "at": 1796830566.802295,
+      "status": 200
+    },
+    {
+      "method": "GET",
+      "path": "/api/v1/purchasing/settlements/bootstrap",
+      "phase": "HTTP_OBSERVED",
+      "at": 1796830567.0876548,
+      "status": 200
+    },
+    {
+      "method": "GET",
+      "path": "/api/v1/purchasing/advances/bootstrap",
+      "phase": "HTTP_OBSERVED",
+      "at": 1796830567.657263,
+      "status": 200,
+      "result": {
+        "api_version": "1",
+        "actor_id": "ea293fd9-87bb-41d5-8eaf-4ff7ac0b6247",
+        "company_id": "831c5c06-9595-4019-b496-bf1d363050a6",
+        "company_name": "Perusahaan Contoh A",
+        "today": "2026-12-09",
+        "capabilities": {
+          "read": true,
+          "write": true
+        }
+      }
+    },
+    {
+      "method": "GET",
+      "path": "/api/v1/purchasing/advances/orders/e91d8adc-6686-4975-a288-ba152db4ae48",
+      "phase": "HTTP_OBSERVED",
+      "at": 1796830568.070272,
+      "status": 200,
+      "result": {
+        "source": {
+          "document_id": "e91d8adc-6686-4975-a288-ba152db4ae48",
+          "version_id": "06d0844a-aa76-4d96-8ee2-def0f681a731",
+          "revision": 1
+        },
+        "number": "PB-2026-000007",
+        "supplier": {
+          "value": "ab897c74-f20c-49d2-bb33-dd726747dd7f",
+          "label": "CV Integrasi Bank61"
+        },
+        "date": "2026-11-28",
+        "advance_remaining_minor": "2000000125",
+        "payable_remaining_minor": "0",
+        "detail_path": "/pembelian/dokumen/e91d8adc-6686-4975-a288-ba152db4ae48"
+      }
+    },
+    {
+      "method": "GET",
+      "path": "/api/v1/purchasing/advances/orders/e91d8adc-6686-4975-a288-ba152db4ae48/documents?q=&page=1&per_page=20",
+      "phase": "HTTP_OBSERVED",
+      "at": 1796830568.577287,
+      "status": 200,
+      "result": {
+        "items": [
+          {
+            "document_id": "84acf99c-a727-460f-a672-2dbee7e7e724",
+            "event_id": "d0e9f6d3-d145-4529-b853-07c802f857a6",
+            "revision": 1,
+            "number": "UMP-2026-000002",
+            "kind": "advance",
+            "status": "active",
+            "date": "2026-12-01",
+            "amount_minor": "125",
+            "remaining_minor": "125",
+            "reference": "Uji pemulihan DP",
+            "order_id": "e91d8adc-6686-4975-a288-ba152db4ae48",
+            "order_number": "PB-2026-000007",
+            "invoice_id": null,
+            "invoice_number": null,
+            "detail_path": "/pembelian/penyelesaian/dp/dokumen/84acf99c-a727-460f-a672-2dbee7e7e724"
+          },
+          {
+            "document_id": "3afe119e-0651-40cf-8789-e581905dcdde",
+            "event_id": "183fca0b-864c-4828-a44c-cbf2b7791877",
+            "revision": 1,
+            "number": "UMP-2026-000001",
+            "kind": "advance",
+            "status": "active",
+            "date": "2026-11-29",
+            "amount_minor": "2000000000",
+            "remaining_minor": "2000000000",
+            "reference": "DP uji 20 juta",
+            "order_id": "e91d8adc-6686-4975-a288-ba152db4ae48",
+            "order_number": "PB-2026-000007",
+            "invoice_id": null,
+            "invoice_number": null,
+            "detail_path": "/pembelian/penyelesaian/dp/dokumen/3afe119e-0651-40cf-8789-e581905dcdde"
+          }
+        ],
+        "pagination": {
+          "page": 1,
+          "per_page": 20,
+          "more": false,
+          "total": 2
+        }
+      }
+    }
+  ],
+  "events": [
+    {
+      "name": "NORMAL_LOGIN_AND_COMPANY_PASS"
+    }
+  ],
+  "http": [
+    {
+      "width": 1366,
+      "who": "a",
+      "method": "GET",
+      "path": "/login",
+      "url_sha256": "f8d750563639e939e480f98d9e53912610b7df8ea4e01c0cc73afecd53ddd5d3",
+      "transport_id": "b48ef26bccc3aef914264d86416fa2c7",
+      "status": 200,
+      "browser_cookie_present": false,
+      "set_cookie_count": 1,
+      "delivered": true
+    },
+    {
+      "width": 1366,
+      "who": "a",
+      "method": "POST",
+      "path": "/login",
+      "url_sha256": "f8d750563639e939e480f98d9e53912610b7df8ea4e01c0cc73afecd53ddd5d3",
+      "transport_id": "28d3b2687ff7c510dab0da751162dced",
+      "status": 303,
+      "browser_cookie_present": true,
+      "set_cookie_count": 3,
+      "delivered": true
+    },
+    {
+      "width": 1366,
+      "who": "a",
+      "method": "GET",
+      "path": "/draf",
+      "url_sha256": "3c5437d9fdac15a4d84ce79b31e5730079c364be75b1874fc90770370e62574a",
+      "transport_id": "c01741178c552d027d234bb062236fb1",
+      "status": 303,
+      "browser_cookie_present": true,
+      "set_cookie_count": 0,
+      "delivered": true
+    },
+    {
+      "width": 1366,
+      "who": "a",
+      "method": "GET",
+      "path": "/jurnal-manual",
+      "url_sha256": "830487792ab4ab9cf691c0d249eaff0028f855dac72309a1b8a003c016b70825",
+      "transport_id": "2ae00d7c51a39e0d8901c1c963595eb2",
+      "status": 200,
+      "browser_cookie_present": true,
+      "set_cookie_count": 0,
+      "delivered": true
+    },
+    {
+      "width": 1366,
+      "who": "a",
+      "method": "GET",
+      "path": "/static/lajur/assets/SearchSelect-pC1gkfzt.css",
+      "url_sha256": "d3da0941943be8a9c9992348b9f36c6a3440d8e524fb83334031f40dd2da722f",
+      "transport_id": "1326a2091fdf1718dfa8a8f6297b28b8",
+      "status": 200,
+      "browser_cookie_present": true,
+      "set_cookie_count": 0,
+      "delivered": true
+    },
+    {
+      "width": 1366,
+      "who": "a",
+      "method": "GET",
+      "path": "/static/lajur/assets/picker-fFHOE6X1.js",
+      "url_sha256": "d8955723d1ab418ebc57f1b33fb8ea7462b9f486b018adc16aff9a3fc9c645ac",
+      "transport_id": "24d9aa6744d06ff73e9a8a54d8fed008",
+      "status": 200,
+      "browser_cookie_present": true,
+      "set_cookie_count": 0,
+      "delivered": true
+    },
+    {
+      "width": 1366,
+      "who": "a",
+      "method": "GET",
+      "path": "/static/lajur/assets/SearchSelect-QraERkzA.js",
+      "url_sha256": "557dd9a758f34de0be54c8dad278348c071586549ece1758b370203041320794",
+      "transport_id": "47cfb2cc04042f2508b3a1102b886176",
+      "status": 200,
+      "browser_cookie_present": true,
+      "set_cookie_count": 0,
+      "delivered": true
+    },
+    {
+      "width": 1366,
+      "who": "a",
+      "method": "GET",
+      "path": "/perusahaan",
+      "url_sha256": "20da8d4ebc916ed1e82d0bbc72d0d93c401006ceb0a8e3a082c8e5e066ef304c",
+      "transport_id": "d4abb3e3c06fa759c75d4d38227712d0",
+      "status": 200,
+      "browser_cookie_present": true,
+      "set_cookie_count": 0,
+      "delivered": true
+    },
+    {
+      "width": 1366,
+      "who": "a",
+      "method": "POST",
+      "path": "/perusahaan",
+      "url_sha256": "20da8d4ebc916ed1e82d0bbc72d0d93c401006ceb0a8e3a082c8e5e066ef304c",
+      "transport_id": "0d809dd6408849e1b4311bb4b47cd4f7",
+      "status": 303,
+      "browser_cookie_present": true,
+      "set_cookie_count": 0,
+      "delivered": true
+    },
+    {
+      "width": 1366,
+      "who": "a",
+      "method": "GET",
+      "path": "/draf",
+      "url_sha256": "3c5437d9fdac15a4d84ce79b31e5730079c364be75b1874fc90770370e62574a",
+      "transport_id": "f835bfc2e27e2c147306707dad09e5c0",
+      "status": 303,
+      "browser_cookie_present": true,
+      "set_cookie_count": 0,
+      "delivered": true
+    },
+    {
+      "width": 1366,
+      "who": "a",
+      "method": "GET",
+      "path": "/jurnal-manual",
+      "url_sha256": "830487792ab4ab9cf691c0d249eaff0028f855dac72309a1b8a003c016b70825",
+      "transport_id": "87cf866039841bea8939ba1746dab230",
+      "status": 200,
+      "browser_cookie_present": true,
+      "set_cookie_count": 0,
+      "delivered": true
+    },
+    {
+      "width": 1366,
+      "who": "a",
+      "method": "GET",
+      "path": "/static/lajur/assets/SearchSelect-pC1gkfzt.css",
+      "url_sha256": "d3da0941943be8a9c9992348b9f36c6a3440d8e524fb83334031f40dd2da722f",
+      "transport_id": "523fbc7d9e9a4779bc69af71d2ac0b39",
+      "status": 200,
+      "browser_cookie_present": true,
+      "set_cookie_count": 0,
+      "delivered": true
+    },
+    {
+      "width": 1366,
+      "who": "a",
+      "method": "GET",
+      "path": "/static/lajur/assets/picker-fFHOE6X1.js",
+      "url_sha256": "d8955723d1ab418ebc57f1b33fb8ea7462b9f486b018adc16aff9a3fc9c645ac",
+      "transport_id": "139ab143d73457b76758b8f401f92b49",
+      "status": 200,
+      "browser_cookie_present": true,
+      "set_cookie_count": 0,
+      "delivered": true
+    },
+    {
+      "width": 1366,
+      "who": "a",
+      "method": "GET",
+      "path": "/static/lajur/assets/SearchSelect-QraERkzA.js",
+      "url_sha256": "557dd9a758f34de0be54c8dad278348c071586549ece1758b370203041320794",
+      "transport_id": "c7012ad919aff97d9bc8fbcbd9319718",
+      "status": 200,
+      "browser_cookie_present": true,
+      "set_cookie_count": 0,
+      "delivered": true
+    },
+    {
+      "width": 1366,
+      "who": "a",
+      "method": "GET",
+      "path": "/pembelian/penyelesaian/dp/pesanan/e91d8adc-6686-4975-a288-ba152db4ae48",
+      "url_sha256": "b0a26582fca416bdfc773802500509786140fe4d947428408cfc0f4698d2ed8a",
+      "transport_id": "ccc541fee9777c334057bec7acbd9b4d",
+      "status": 200,
+      "browser_cookie_present": true,
+      "set_cookie_count": 0,
+      "delivered": true
+    },
+    {
+      "width": 1366,
+      "who": "a",
+      "method": "GET",
+      "path": "/static/lajur/assets/purchasing-BA03aiap.css",
+      "url_sha256": "08b7e952fd2e5820856b7914bad5c2c934c16bcba82276debbce06591834eac0",
+      "transport_id": "04f2ad32ea7f5bba3241e1cfb97cc2a6",
+      "status": 200,
+      "browser_cookie_present": true,
+      "set_cookie_count": 0,
+      "delivered": true
+    },
+    {
+      "width": 1366,
+      "who": "a",
+      "method": "GET",
+      "path": "/static/lajur/assets/receiving-LjPYvzz8.css",
+      "url_sha256": "a3e3d7903f4ec76b411bdc5031dc74be46b77d154653ac9fde7955ca68ad6728",
+      "transport_id": "3219a5662486f7fea3626670324822fe",
+      "status": 200,
+      "browser_cookie_present": true,
+      "set_cookie_count": 0,
+      "delivered": true
+    },
+    {
+      "width": 1366,
+      "who": "a",
+      "method": "GET",
+      "path": "/static/lajur/assets/SearchSelect-pC1gkfzt.css",
+      "url_sha256": "d3da0941943be8a9c9992348b9f36c6a3440d8e524fb83334031f40dd2da722f",
+      "transport_id": "b7a3ecf03465ec52f5e384c314c27f10",
+      "status": 200,
+      "browser_cookie_present": true,
+      "set_cookie_count": 0,
+      "delivered": true
+    },
+    {
+      "width": 1366,
+      "who": "a",
+      "method": "GET",
+      "path": "/static/lajur/assets/purchasing-Daliy_0F.js",
+      "url_sha256": "0c33a5b7075a10614855eeb26fa5df93954e38a01423fb981919bbb42dd39970",
+      "transport_id": "ae23ba63ff164b372ec43ddd29242d42",
+      "status": 200,
+      "browser_cookie_present": true,
+      "set_cookie_count": 0,
+      "delivered": true
+    },
+    {
+      "width": 1366,
+      "who": "a",
+      "method": "GET",
+      "path": "/static/lajur/assets/SearchSelect-QraERkzA.js",
+      "url_sha256": "557dd9a758f34de0be54c8dad278348c071586549ece1758b370203041320794",
+      "transport_id": "b2df369253d0b931d6dd9c53779945a5",
+      "status": 200,
+      "browser_cookie_present": true,
+      "set_cookie_count": 0,
+      "delivered": true
+    },
+    {
+      "width": 1366,
+      "who": "a",
+      "method": "GET",
+      "path": "/static/lajur/assets/receiving-_P6LJePK.js",
+      "url_sha256": "e5d1eed4003b299dc59d3f2b89fb3fca12d9f3988cec4c8d3509fffe73c216db",
+      "transport_id": "8fd82eebef324dfa3e65a50909b48a02",
+      "status": 200,
+      "browser_cookie_present": true,
+      "set_cookie_count": 0,
+      "delivered": true
+    },
+    {
+      "width": 1366,
+      "who": "a",
+      "method": "GET",
+      "path": "/api/v1/purchasing/settlements/bootstrap",
+      "url_sha256": "77200560c955462a34b1a9eea8a1986c21a8e05a200f39c9587fd1846454352a",
+      "transport_id": "42078dd30053267c8812a132f2c5d3b4",
+      "status": 200,
+      "browser_cookie_present": true,
+      "set_cookie_count": 0,
+      "delivered": true
+    },
+    {
+      "width": 1366,
+      "who": "a",
+      "method": "GET",
+      "path": "/api/v1/purchasing/advances/bootstrap",
+      "url_sha256": "0f099e0dbf2b229aecddb3ef0fbccfa655ecf8662aa645e8ad185e123821ff5e",
+      "transport_id": "86b1eed013b3d26bf76409f69412be0c",
+      "status": 200,
+      "browser_cookie_present": true,
+      "set_cookie_count": 0,
+      "delivered": true
+    },
+    {
+      "width": 1366,
+      "who": "a",
+      "method": "GET",
+      "path": "/api/v1/purchasing/advances/orders/e91d8adc-6686-4975-a288-ba152db4ae48",
+      "url_sha256": "81f4c6d18f9b63d49aefa2bc3880008bd26417d63f81687c0bf5b8068c540ef9",
+      "transport_id": "20ec6b4518379b0f7579aa320075be65",
+      "status": 200,
+      "browser_cookie_present": true,
+      "set_cookie_count": 0,
+      "delivered": true
+    },
+    {
+      "width": 1366,
+      "who": "a",
+      "method": "GET",
+      "path": "/api/v1/purchasing/advances/orders/e91d8adc-6686-4975-a288-ba152db4ae48/documents",
+      "url_sha256": "488b0474a349476c4ded1338b8846063d988ce4660ff4f8bdc2b2d86fcc7006b",
+      "transport_id": "7ed8c34d6b33dbbd087b78e369614537",
+      "status": 200,
+      "browser_cookie_present": true,
+      "set_cookie_count": 1,
+      "delivered": true
+    }
+  ],
+  "browser_requests": [
+    {
+      "width": 1366,
+      "theme": "default",
+      "method": "GET",
+      "path": "/login",
+      "url_sha256": "f8d750563639e939e480f98d9e53912610b7df8ea4e01c0cc73afecd53ddd5d3",
+      "finished": true,
+      "status": 200,
+      "transport_id": "b48ef26bccc3aef914264d86416fa2c7"
+    },
+    {
+      "width": 1366,
+      "theme": "default",
+      "method": "POST",
+      "path": "/login",
+      "url_sha256": "f8d750563639e939e480f98d9e53912610b7df8ea4e01c0cc73afecd53ddd5d3",
+      "finished": true,
+      "status": 303,
+      "transport_id": "28d3b2687ff7c510dab0da751162dced"
+    },
+    {
+      "width": 1366,
+      "theme": "default",
+      "method": "GET",
+      "path": "/draf",
+      "url_sha256": "3c5437d9fdac15a4d84ce79b31e5730079c364be75b1874fc90770370e62574a",
+      "finished": true,
+      "status": 303,
+      "transport_id": "c01741178c552d027d234bb062236fb1"
+    },
+    {
+      "width": 1366,
+      "theme": "default",
+      "method": "GET",
+      "path": "/jurnal-manual",
+      "url_sha256": "830487792ab4ab9cf691c0d249eaff0028f855dac72309a1b8a003c016b70825",
+      "finished": true,
+      "status": 200,
+      "transport_id": "2ae00d7c51a39e0d8901c1c963595eb2"
+    },
+    {
+      "width": 1366,
+      "theme": "default",
+      "method": "GET",
+      "path": "/static/lajur/assets/SearchSelect-pC1gkfzt.css",
+      "url_sha256": "d3da0941943be8a9c9992348b9f36c6a3440d8e524fb83334031f40dd2da722f",
+      "finished": true,
+      "status": 200,
+      "transport_id": "1326a2091fdf1718dfa8a8f6297b28b8"
+    },
+    {
+      "width": 1366,
+      "theme": "default",
+      "method": "GET",
+      "path": "/static/lajur/assets/picker-fFHOE6X1.js",
+      "url_sha256": "d8955723d1ab418ebc57f1b33fb8ea7462b9f486b018adc16aff9a3fc9c645ac",
+      "finished": true,
+      "status": 200,
+      "transport_id": "24d9aa6744d06ff73e9a8a54d8fed008"
+    },
+    {
+      "width": 1366,
+      "theme": "default",
+      "method": "GET",
+      "path": "/static/lajur/assets/SearchSelect-QraERkzA.js",
+      "url_sha256": "557dd9a758f34de0be54c8dad278348c071586549ece1758b370203041320794",
+      "finished": true,
+      "status": 200,
+      "transport_id": "47cfb2cc04042f2508b3a1102b886176"
+    },
+    {
+      "width": 1366,
+      "theme": "default",
+      "method": "GET",
+      "path": "/perusahaan",
+      "url_sha256": "20da8d4ebc916ed1e82d0bbc72d0d93c401006ceb0a8e3a082c8e5e066ef304c",
+      "finished": true,
+      "status": 200,
+      "transport_id": "d4abb3e3c06fa759c75d4d38227712d0"
+    },
+    {
+      "width": 1366,
+      "theme": "default",
+      "method": "POST",
+      "path": "/perusahaan",
+      "url_sha256": "20da8d4ebc916ed1e82d0bbc72d0d93c401006ceb0a8e3a082c8e5e066ef304c",
+      "finished": true,
+      "status": 303,
+      "transport_id": "0d809dd6408849e1b4311bb4b47cd4f7"
+    },
+    {
+      "width": 1366,
+      "theme": "default",
+      "method": "GET",
+      "path": "/draf",
+      "url_sha256": "3c5437d9fdac15a4d84ce79b31e5730079c364be75b1874fc90770370e62574a",
+      "finished": true,
+      "status": 303,
+      "transport_id": "f835bfc2e27e2c147306707dad09e5c0"
+    },
+    {
+      "width": 1366,
+      "theme": "default",
+      "method": "GET",
+      "path": "/jurnal-manual",
+      "url_sha256": "830487792ab4ab9cf691c0d249eaff0028f855dac72309a1b8a003c016b70825",
+      "finished": true,
+      "status": 200,
+      "transport_id": "87cf866039841bea8939ba1746dab230"
+    },
+    {
+      "width": 1366,
+      "theme": "default",
+      "method": "GET",
+      "path": "/static/lajur/assets/SearchSelect-pC1gkfzt.css",
+      "url_sha256": "d3da0941943be8a9c9992348b9f36c6a3440d8e524fb83334031f40dd2da722f",
+      "finished": true,
+      "status": 200,
+      "transport_id": "523fbc7d9e9a4779bc69af71d2ac0b39"
+    },
+    {
+      "width": 1366,
+      "theme": "default",
+      "method": "GET",
+      "path": "/static/lajur/assets/picker-fFHOE6X1.js",
+      "url_sha256": "d8955723d1ab418ebc57f1b33fb8ea7462b9f486b018adc16aff9a3fc9c645ac",
+      "finished": true,
+      "status": 200,
+      "transport_id": "139ab143d73457b76758b8f401f92b49"
+    },
+    {
+      "width": 1366,
+      "theme": "default",
+      "method": "GET",
+      "path": "/static/lajur/assets/SearchSelect-QraERkzA.js",
+      "url_sha256": "557dd9a758f34de0be54c8dad278348c071586549ece1758b370203041320794",
+      "finished": true,
+      "status": 200,
+      "transport_id": "c7012ad919aff97d9bc8fbcbd9319718"
+    },
+    {
+      "width": 1366,
+      "theme": "default",
+      "method": "GET",
+      "path": "/pembelian/penyelesaian/dp/pesanan/e91d8adc-6686-4975-a288-ba152db4ae48",
+      "url_sha256": "b0a26582fca416bdfc773802500509786140fe4d947428408cfc0f4698d2ed8a",
+      "finished": true,
+      "status": 200,
+      "transport_id": "ccc541fee9777c334057bec7acbd9b4d"
+    },
+    {
+      "width": 1366,
+      "theme": "default",
+      "method": "GET",
+      "path": "/static/lajur/assets/SearchSelect-pC1gkfzt.css",
+      "url_sha256": "d3da0941943be8a9c9992348b9f36c6a3440d8e524fb83334031f40dd2da722f",
+      "finished": true,
+      "status": 200,
+      "transport_id": "b7a3ecf03465ec52f5e384c314c27f10"
+    },
+    {
+      "width": 1366,
+      "theme": "default",
+      "method": "GET",
+      "path": "/static/lajur/assets/purchasing-BA03aiap.css",
+      "url_sha256": "08b7e952fd2e5820856b7914bad5c2c934c16bcba82276debbce06591834eac0",
+      "finished": true,
+      "status": 200,
+      "transport_id": "04f2ad32ea7f5bba3241e1cfb97cc2a6"
+    },
+    {
+      "width": 1366,
+      "theme": "default",
+      "method": "GET",
+      "path": "/static/lajur/assets/receiving-LjPYvzz8.css",
+      "url_sha256": "a3e3d7903f4ec76b411bdc5031dc74be46b77d154653ac9fde7955ca68ad6728",
+      "finished": true,
+      "status": 200,
+      "transport_id": "3219a5662486f7fea3626670324822fe"
+    },
+    {
+      "width": 1366,
+      "theme": "default",
+      "method": "GET",
+      "path": "/static/lajur/assets/purchasing-Daliy_0F.js",
+      "url_sha256": "0c33a5b7075a10614855eeb26fa5df93954e38a01423fb981919bbb42dd39970",
+      "finished": true,
+      "status": 200,
+      "transport_id": "ae23ba63ff164b372ec43ddd29242d42"
+    },
+    {
+      "width": 1366,
+      "theme": "default",
+      "method": "GET",
+      "path": "/static/lajur/assets/SearchSelect-QraERkzA.js",
+      "url_sha256": "557dd9a758f34de0be54c8dad278348c071586549ece1758b370203041320794",
+      "finished": true,
+      "status": 200,
+      "transport_id": "b2df369253d0b931d6dd9c53779945a5"
+    },
+    {
+      "width": 1366,
+      "theme": "default",
+      "method": "GET",
+      "path": "/static/lajur/assets/receiving-_P6LJePK.js",
+      "url_sha256": "e5d1eed4003b299dc59d3f2b89fb3fca12d9f3988cec4c8d3509fffe73c216db",
+      "finished": true,
+      "status": 200,
+      "transport_id": "8fd82eebef324dfa3e65a50909b48a02"
+    },
+    {
+      "width": 1366,
+      "theme": "default",
+      "method": "GET",
+      "path": "/api/v1/purchasing/settlements/bootstrap",
+      "url_sha256": "77200560c955462a34b1a9eea8a1986c21a8e05a200f39c9587fd1846454352a",
+      "finished": true,
+      "status": 200,
+      "transport_id": "42078dd30053267c8812a132f2c5d3b4"
+    },
+    {
+      "width": 1366,
+      "theme": "default",
+      "method": "GET",
+      "path": "/api/v1/purchasing/advances/bootstrap",
+      "url_sha256": "0f099e0dbf2b229aecddb3ef0fbccfa655ecf8662aa645e8ad185e123821ff5e",
+      "finished": true,
+      "status": 200,
+      "transport_id": "86b1eed013b3d26bf76409f69412be0c"
+    },
+    {
+      "width": 1366,
+      "theme": "default",
+      "method": "GET",
+      "path": "/api/v1/purchasing/advances/orders/e91d8adc-6686-4975-a288-ba152db4ae48",
+      "url_sha256": "81f4c6d18f9b63d49aefa2bc3880008bd26417d63f81687c0bf5b8068c540ef9",
+      "finished": true,
+      "status": 200,
+      "transport_id": "20ec6b4518379b0f7579aa320075be65"
+    },
+    {
+      "width": 1366,
+      "theme": "default",
+      "method": "GET",
+      "path": "/api/v1/purchasing/advances/orders/e91d8adc-6686-4975-a288-ba152db4ae48/documents",
+      "url_sha256": "488b0474a349476c4ded1338b8846063d988ce4660ff4f8bdc2b2d86fcc7006b",
+      "finished": true,
+      "status": 200,
+      "transport_id": "7ed8c34d6b33dbbd087b78e369614537"
+    }
+  ],
+  "connects": [
+    {
+      "width": 1366,
+      "who": "a",
+      "target": "kas-bank-fixture.up.railway.app:443"
+    },
+    {
+      "width": 1366,
+      "who": "a",
+      "target": "kas-bank-fixture.up.railway.app:443"
+    },
+    {
+      "width": 1366,
+      "who": "a",
+      "target": "kas-bank-fixture.up.railway.app:443"
+    },
+    {
+      "width": 1366,
+      "who": "a",
+      "target": "kas-bank-fixture.up.railway.app:443"
+    },
+    {
+      "width": 1366,
+      "who": "a",
+      "target": "kas-bank-fixture.up.railway.app:443"
+    },
+    {
+      "width": 1366,
+      "who": "a",
+      "target": "kas-bank-fixture.up.railway.app:443"
+    },
+    {
+      "width": 1366,
+      "who": "a",
+      "target": "kas-bank-fixture.up.railway.app:443"
+    },
+    {
+      "width": 1366,
+      "who": "a",
+      "target": "kas-bank-fixture.up.railway.app:443"
+    },
+    {
+      "width": 1366,
+      "who": "a",
+      "target": "kas-bank-fixture.up.railway.app:443"
+    },
+    {
+      "width": 1366,
+      "who": "a",
+      "target": "kas-bank-fixture.up.railway.app:443"
+    },
+    {
+      "width": 1366,
+      "who": "a",
+      "target": "kas-bank-fixture.up.railway.app:443"
+    },
+    {
+      "width": 1366,
+      "who": "a",
+      "target": "kas-bank-fixture.up.railway.app:443"
+    },
+    {
+      "width": 1366,
+      "who": "a",
+      "target": "kas-bank-fixture.up.railway.app:443"
+    },
+    {
+      "width": 1366,
+      "who": "a",
+      "target": "kas-bank-fixture.up.railway.app:443"
+    },
+    {
+      "width": 1366,
+      "who": "a",
+      "target": "kas-bank-fixture.up.railway.app:443"
+    },
+    {
+      "width": 1366,
+      "who": "a",
+      "target": "kas-bank-fixture.up.railway.app:443"
+    },
+    {
+      "width": 1366,
+      "who": "a",
+      "target": "kas-bank-fixture.up.railway.app:443"
+    },
+    {
+      "width": 1366,
+      "who": "a",
+      "target": "kas-bank-fixture.up.railway.app:443"
+    },
+    {
+      "width": 1366,
+      "who": "a",
+      "target": "kas-bank-fixture.up.railway.app:443"
+    },
+    {
+      "width": 1366,
+      "who": "a",
+      "target": "kas-bank-fixture.up.railway.app:443"
+    },
+    {
+      "width": 1366,
+      "who": "a",
+      "target": "kas-bank-fixture.up.railway.app:443"
+    },
+    {
+      "width": 1366,
+      "who": "a",
+      "target": "kas-bank-fixture.up.railway.app:443"
+    },
+    {
+      "width": 1366,
+      "who": "a",
+      "target": "kas-bank-fixture.up.railway.app:443"
+    },
+    {
+      "width": 1366,
+      "who": "a",
+      "target": "kas-bank-fixture.up.railway.app:443"
+    },
+    {
+      "width": 1366,
+      "who": "a",
+      "target": "kas-bank-fixture.up.railway.app:443"
+    },
+    {
+      "width": 1366,
+      "who": "a",
+      "target": "kas-bank-fixture.up.railway.app:443"
+    },
+    {
+      "width": 1366,
+      "who": "a",
+      "target": "kas-bank-fixture.up.railway.app:443"
+    },
+    {
+      "width": 1366,
+      "who": "a",
+      "target": "kas-bank-fixture.up.railway.app:443"
+    },
+    {
+      "width": 1366,
+      "who": "a",
+      "target": "kas-bank-fixture.up.railway.app:443"
+    },
+    {
+      "width": 1366,
+      "who": "a",
+      "target": "kas-bank-fixture.up.railway.app:443"
+    },
+    {
+      "width": 1366,
+      "who": "a",
+      "target": "kas-bank-fixture.up.railway.app:443"
+    },
+    {
+      "width": 1366,
+      "who": "a",
+      "target": "kas-bank-fixture.up.railway.app:443"
+    },
+    {
+      "width": 1366,
+      "who": "a",
+      "target": "kas-bank-fixture.up.railway.app:443"
+    },
+    {
+      "width": 1366,
+      "who": "a",
+      "target": "kas-bank-fixture.up.railway.app:443"
+    },
+    {
+      "width": 1366,
+      "who": "a",
+      "target": "kas-bank-fixture.up.railway.app:443"
+    },
+    {
+      "width": 1366,
+      "who": "a",
+      "target": "kas-bank-fixture.up.railway.app:443"
+    },
+    {
+      "width": 1366,
+      "who": "a",
+      "target": "kas-bank-fixture.up.railway.app:443"
+    },
+    {
+      "width": 1366,
+      "who": "a",
+      "target": "kas-bank-fixture.up.railway.app:443"
+    },
+    {
+      "width": 1366,
+      "who": "a",
+      "target": "kas-bank-fixture.up.railway.app:443"
+    },
+    {
+      "width": 1366,
+      "who": "a",
+      "target": "kas-bank-fixture.up.railway.app:443"
+    },
+    {
+      "width": 1366,
+      "who": "a",
+      "target": "kas-bank-fixture.up.railway.app:443"
+    },
+    {
+      "width": 1366,
+      "who": "a",
+      "target": "kas-bank-fixture.up.railway.app:443"
+    },
+    {
+      "width": 1366,
+      "who": "a",
+      "target": "kas-bank-fixture.up.railway.app:443"
+    },
+    {
+      "width": 1366,
+      "who": "a",
+      "target": "kas-bank-fixture.up.railway.app:443"
+    },
+    {
+      "width": 1366,
+      "who": "a",
+      "target": "kas-bank-fixture.up.railway.app:443"
+    },
+    {
+      "width": 1366,
+      "who": "a",
+      "target": "kas-bank-fixture.up.railway.app:443"
+    },
+    {
+      "width": 1366,
+      "who": "a",
+      "target": "kas-bank-fixture.up.railway.app:443"
+    },
+    {
+      "width": 1366,
+      "who": "a",
+      "target": "kas-bank-fixture.up.railway.app:443"
+    },
+    {
+      "width": 1366,
+      "who": "a",
+      "target": "kas-bank-fixture.up.railway.app:443"
+    },
+    {
+      "width": 1366,
+      "who": "a",
+      "target": "kas-bank-fixture.up.railway.app:443"
+    }
+  ],
+  "proxy_errors": [
+    {
+      "error_type": "SSLError",
+      "reason": "SSLV3_ALERT_CERTIFICATE_UNKNOWN",
+      "phase": "application-context"
+    },
+    {
+      "error_type": "SSLError",
+      "reason": "SSLV3_ALERT_CERTIFICATE_UNKNOWN",
+      "phase": "application-context"
+    },
+    {
+      "error_type": "SSLError",
+      "reason": "SSLV3_ALERT_CERTIFICATE_UNKNOWN",
+      "phase": "application-context"
+    },
+    {
+      "error_type": "SSLError",
+      "reason": "SSLV3_ALERT_CERTIFICATE_UNKNOWN",
+      "phase": "application-context"
+    },
+    {
+      "error_type": "SSLError",
+      "reason": "SSLV3_ALERT_CERTIFICATE_UNKNOWN",
+      "phase": "application-context"
+    },
+    {
+      "error_type": "SSLError",
+      "reason": "SSLV3_ALERT_CERTIFICATE_UNKNOWN",
+      "phase": "application-context"
+    },
+    {
+      "error_type": "SSLError",
+      "reason": "SSLV3_ALERT_CERTIFICATE_UNKNOWN",
+      "phase": "application-context"
+    },
+    {
+      "error_type": "SSLError",
+      "reason": "SSLV3_ALERT_CERTIFICATE_UNKNOWN",
+      "phase": "application-context"
+    },
+    {
+      "error_type": "SSLError",
+      "reason": "SSLV3_ALERT_CERTIFICATE_UNKNOWN",
+      "phase": "application-context"
+    },
+    {
+      "error_type": "SSLError",
+      "reason": "SSLV3_ALERT_CERTIFICATE_UNKNOWN",
+      "phase": "application-context"
+    },
+    {
+      "error_type": "SSLError",
+      "reason": "SSLV3_ALERT_CERTIFICATE_UNKNOWN",
+      "phase": "application-context"
+    },
+    {
+      "error_type": "SSLError",
+      "reason": "SSLV3_ALERT_CERTIFICATE_UNKNOWN",
+      "phase": "application-context"
+    },
+    {
+      "error_type": "SSLError",
+      "reason": "SSLV3_ALERT_CERTIFICATE_UNKNOWN",
+      "phase": "application-context"
+    },
+    {
+      "error_type": "SSLError",
+      "reason": "SSLV3_ALERT_CERTIFICATE_UNKNOWN",
+      "phase": "application-context"
+    },
+    {
+      "error_type": "SSLError",
+      "reason": "SSLV3_ALERT_CERTIFICATE_UNKNOWN",
+      "phase": "application-context"
+    },
+    {
+      "error_type": "SSLError",
+      "reason": "SSLV3_ALERT_CERTIFICATE_UNKNOWN",
+      "phase": "application-context"
+    },
+    {
+      "error_type": "SSLError",
+      "reason": "SSLV3_ALERT_CERTIFICATE_UNKNOWN",
+      "phase": "application-context"
+    },
+    {
+      "error_type": "SSLError",
+      "reason": "SSLV3_ALERT_CERTIFICATE_UNKNOWN",
+      "phase": "application-context"
+    },
+    {
+      "error_type": "SSLError",
+      "reason": "SSLV3_ALERT_CERTIFICATE_UNKNOWN",
+      "phase": "application-context"
+    },
+    {
+      "error_type": "SSLError",
+      "reason": "SSLV3_ALERT_CERTIFICATE_UNKNOWN",
+      "phase": "application-context"
+    },
+    {
+      "error_type": "SSLError",
+      "reason": "SSLV3_ALERT_CERTIFICATE_UNKNOWN",
+      "phase": "application-context"
+    },
+    {
+      "error_type": "SSLError",
+      "reason": "SSLV3_ALERT_CERTIFICATE_UNKNOWN",
+      "phase": "application-context"
+    },
+    {
+      "error_type": "SSLError",
+      "reason": "SSLV3_ALERT_CERTIFICATE_UNKNOWN",
+      "phase": "application-context"
+    },
+    {
+      "error_type": "SSLError",
+      "reason": "SSLV3_ALERT_CERTIFICATE_UNKNOWN",
+      "phase": "application-context"
+    },
+    {
+      "error_type": "SSLError",
+      "reason": "SSLV3_ALERT_CERTIFICATE_UNKNOWN",
+      "phase": "application-context"
+    }
+  ],
+  "page_errors": [],
+  "external_requests": [],
+  "websockets": [],
+  "blocked_requests": [],
+  "transport": {
+    "kind": "strict-loopback-CONNECT-TLS-to-actual-ASGI",
+    "connect_allowlist": [
+      "kas-bank-fixture.up.railway.app:443"
+    ],
+    "certificate": "ephemeral self-signed SAN; browser exception only in this isolated proxy context",
+    "postgres": "network-none internal-loopback127.0.0.1; realPGTLSverify-full+genuineIAB; noRailwayperformanceclaim",
+    "framing": "HTTP1.1 Connection close; buffered ASGI body, no paint/performance claim"
+  },
+  "browser_version": "151.0.7922.34",
+  "error_type": "TypeError",
+  "error": "Runtime.event() got multiple values for argument 'name'",
+  "url": "https://kas-bank-fixture.up.railway.app/pembelian/penyelesaian/dp/pesanan/e91d8adc-6686-4975-a288-ba152db4ae48",
+  "proxy_closed": true,
+  "all_owned_browser_resources_closed": true
+}

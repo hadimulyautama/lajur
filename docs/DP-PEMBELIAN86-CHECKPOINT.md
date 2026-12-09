@@ -167,3 +167,31 @@ Berikut: fresh69→final70operatorrehearsal, patchhanya2readerfunctions pada
 fixtureQA denganfullsnapshot/metadataexact, binaryAPIbaru danrestartpasangan
 nonrootsetelahproseslamaexit, kemudianQA melanjutkanID/dataseed yangsama.
 Beta85tetapaktif; tidakpush/deploy/CIpenuh.
+
+## Gerbang lokal final tertutup — kandidat prapush
+
+Readerfinalfd5d77f, sourceappd3caaba. QAindependen selesai6kasus/6financial
+commandsChromium390/1366. Alokasi10→8→Hapus; DPdropPOST→404→reload→
+cancelnonce→restore→dropACK→lookup→Ubah/Hapus; data/GLkembaliawal,
+jurnalasalutuh, tenantBditolak, keyboard/menu/heading/fokussah. Seluruh
+browser/proxymilikQAditutup. TidakadaP1/P2dalamcakupan; P3danbatasada
+diQA86-BROWSER-INDEPENDENT.md. TidakadaSafari/hostedwriteclaim.
+
+55berkasunit/31ASTlocalexactPASS,15UItestsPASS. Reader70padaschema69
+principalA/BTLSsebenarnya64querymetadata/masingmasingPASS,0privatemarker
+select/financialwrite. Operatorfinalexact500000000(request) efektif
+499998720byte,CPU.5: source197/target200/fourseq/tworestorePASS21,222s,
+maxtersampel382005248byte,0OOM,cleanupUNFROZEN. RuntimeUIkombinasiDB+app
+tetap1280MiB, bukanSLOhosted. Tindakanunknownlama/seedtidakdiulang.
+
+Beta85masihaktif; berikutpush/PR/targetedexact, DBreaderprofileterpisah,
+rolloutresmi70flag0/drain/cadangan/restore/migrasi/aktivasi/verifikasi.
+WebsiteID/ENdibacabatas: tidakadakontenLajurpadafilekontenprodukexisting,
+panduanPadiFlow/TeraFlowtidakterdampak; tidakperludeploywebsitekosong.
+TemuanP2PR85legacyditahanterpisah: koreksiheaderinvoiceparsialdengan
+pembulatanlama, danpreviewretryDocumentFormsetelahknownreject. DPform86
+memilikiattemptrefreshdanQApass; janganklaimP2legacy85selesai.
+
+ArahanbaruPakWahid: tigaagendasetelah86adalahSATUpaketrilis (refundsisaDP,
+bayarbeberapatagihan,batch/lotKonversi), dicatatdiregistrikanonis. Jangan
+mulairilisberikutatauintegrasiPadiFlowsebelum86terverifikasitayang.

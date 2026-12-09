@@ -1,0 +1,27 @@
+{
+  "status": "PASS_READER_PATCHED_RUNTIME_STOPPED",
+  "container": "541a94ed453200c73b54556293c7288c35b685476b4892c81efc597bab1f9fc5",
+  "old_module": "06c93a6119977f5e0941f8578bbddd45e3ed5fb6a559c69c6ff986b6911012b2",
+  "new_module": "fd5d77f539d91c4332cac55b8afa99039f46ef57333808d2b4040e29587700e0",
+  "database": "lajur_dp70_runtime_final",
+  "supervisor": 380,
+  "financial_mutations": false,
+  "drain": {
+    "status": "PASS_EXACT_OWNED_RUNTIME_STOPPED",
+    "pids": [
+      380,
+      381,
+      382
+    ]
+  },
+  "result": {
+    "status": "PASS_TWO_READERS_ONLY_FACTS_UNCHANGED",
+    "database": "lajur_dp70_runtime_final",
+    "module": "fd5d77f539d91c4332cac55b8afa99039f46ef57333808d2b4040e29587700e0",
+    "metadata": "1460f222239e5d101b20533101b5c65ca397758278e805e59354cea1a0a5938a",
+    "tables": 200,
+    "four_sequences_unchanged": true,
+    "all_financial_facts_unchanged": true
+  },
+  "error": null
+}

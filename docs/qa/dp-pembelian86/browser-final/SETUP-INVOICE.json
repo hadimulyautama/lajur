@@ -1,0 +1,174 @@
+{
+  "status": "PASS_SINGLE_RECEIPT_INVOICE",
+  "completed": [
+    "receipt",
+    "invoice"
+  ],
+  "manifest": {
+    "database": "lajur_dp70_runtime_final",
+    "ids": {
+      "product": "c074bea8-2fc5-4523-95ba-815d48641705",
+      "line": "fe67b42f-0be9-4394-826f-e2a02428e754",
+      "order": "e91d8adc-6686-4975-a288-ba152db4ae48",
+      "order_event": "06d0844a-aa76-4d96-8ee2-def0f681a731",
+      "order_request": "df896aa3-a662-4f90-92d6-49af5685da39",
+      "dp": "3afe119e-0651-40cf-8789-e581905dcdde",
+      "dp_event": "183fca0b-864c-4828-a44c-cbf2b7791877",
+      "dp_request": "f52790fd-ee46-4c71-8d38-d0e6bb88bbb2",
+      "receipt": "7c77e618-d24a-4577-96bc-9f88202bf30b",
+      "receipt_request": "ff2d2330-6861-4080-8e43-a13635673146",
+      "receipt_event": "b4aa6c03-a8eb-40cf-8932-67e8837e075e",
+      "invoice": "aadfb464-b472-404a-aaa6-29bfc56f7683",
+      "invoice_request": "0117aea1-45f7-4424-8c3c-a028cc0c0cd6",
+      "invoice_event": "ea01780b-8bc1-4f96-a206-ee4fd277946a"
+    },
+    "source_sha256": "fd5d77f539d91c4332cac55b8afa99039f46ef57333808d2b4040e29587700e0"
+  },
+  "receipt": {
+    "command": {
+      "company_id": "831c5c06-9595-4019-b496-bf1d363050a6",
+      "request_id": "ff2d2330-6861-4080-8e43-a13635673146",
+      "event_id": "b4aa6c03-a8eb-40cf-8932-67e8837e075e",
+      "receipt_id": "7c77e618-d24a-4577-96bc-9f88202bf30b",
+      "revision": 0,
+      "order_id": "e91d8adc-6686-4975-a288-ba152db4ae48",
+      "order_revision": 1,
+      "action": "receive",
+      "reason": "",
+      "fingerprint": "04ac01d6456ebd1e2db0f16c1bda4fbf15ce0223b1d2b159dcc72313d936eef9",
+      "input": {
+        "warehouse_id": "39f77301-3a3c-4d31-8172-19023901a794",
+        "received_on": "2026-11-30",
+        "delivery_number": "PENERIMAAN-QA86-60",
+        "reference": "Penerimaan QA browser 60 kg",
+        "items": [
+          {
+            "order_item_id": "fe67b42f-0be9-4394-826f-e2a02428e754",
+            "quantity": "60"
+          }
+        ],
+        "recognition": {
+          "control_on": "2026-11-30",
+          "grni_account": "P86_GRNI",
+          "evidence": "Penerimaan data uji terisolasi",
+          "costs": [
+            {
+              "order_item_id": "fe67b42f-0be9-4394-826f-e2a02428e754",
+              "unit_cost_minor": "100000000"
+            }
+          ]
+        }
+      }
+    },
+    "preview": {
+      "items": [
+        {
+          "label": "Bahan uji uang muka",
+          "quantity": "60",
+          "base_unit": "kg",
+          "product_id": "c074bea8-2fc5-4523-95ba-815d48641705",
+          "source_unit": "kg",
+          "value_minor": "6000000000",
+          "base_quantity": "60",
+          "order_item_id": "fe67b42f-0be9-4394-826f-e2a02428e754",
+          "remaining_after": "40",
+          "recognized_before": "0"
+        }
+      ],
+      "journal": [
+        {
+          "label": "Barang uji belum ditagih",
+          "account": "P86_GRNI",
+          "debit_minor": "0",
+          "credit_minor": "6000000000"
+        },
+        {
+          "label": "Persediaan uji DP",
+          "account": "P86_INV",
+          "debit_minor": "6000000000",
+          "credit_minor": "0"
+        }
+      ],
+      "message": "Penguasaan terverifikasi: tambah persediaan dan barang diterima belum ditagih. Belum membuat tagihan pemasok atau PPN.",
+      "fingerprint": "04ac01d6456ebd1e2db0f16c1bda4fbf15ce0223b1d2b159dcc72313d936eef9",
+      "total_minor": "6000000000"
+    },
+    "ack": {
+      "number": "TRM-2026-000001",
+      "event_id": "b4aa6c03-a8eb-40cf-8932-67e8837e075e",
+      "replayed": false,
+      "revision": 1,
+      "receipt_id": "7c77e618-d24a-4577-96bc-9f88202bf30b"
+    }
+  },
+  "invoice": {
+    "command": {
+      "company_id": "831c5c06-9595-4019-b496-bf1d363050a6",
+      "request_id": "0117aea1-45f7-4424-8c3c-a028cc0c0cd6",
+      "event_id": "ea01780b-8bc1-4f96-a206-ee4fd277946a",
+      "document_id": "aadfb464-b472-404a-aaa6-29bfc56f7683",
+      "revision": 0,
+      "kind": "invoice",
+      "action": "create",
+      "source": {
+        "kind": "receipt",
+        "document_id": "7c77e618-d24a-4577-96bc-9f88202bf30b",
+        "version_id": "b4aa6c03-a8eb-40cf-8932-67e8837e075e",
+        "revision": 1
+      },
+      "reason": "",
+      "fingerprint": "426b3d2800b8fd960fb9d3879ca72b7661ec994736ae6f93a823c950bb7bb38e",
+      "input": {
+        "kind": "invoice",
+        "invoice_on": "2026-12-01",
+        "due_on": null,
+        "vendor_number": "FAKTUR-QA86-60",
+        "payable_account": "P86_AP",
+        "reference": "Tagihan QA browser 60 juta",
+        "items": [
+          {
+            "order_item_id": "fe67b42f-0be9-4394-826f-e2a02428e754",
+            "quantity": "60"
+          }
+        ]
+      }
+    },
+    "preview": {
+      "items": [
+        {
+          "unit": "kg",
+          "label": "Bahan uji uang muka",
+          "quantity": "60",
+          "value_minor": "6000000000",
+          "base_quantity": "60",
+          "order_item_id": "fe67b42f-0be9-4394-826f-e2a02428e754",
+          "remaining_after": "0"
+        }
+      ],
+      "journal": [
+        {
+          "label": "Barang uji belum ditagih",
+          "account": "P86_GRNI",
+          "debit_minor": "6000000000",
+          "credit_minor": "0"
+        },
+        {
+          "label": "Utang uji DP pemasok",
+          "account": "P86_AP",
+          "debit_minor": "0",
+          "credit_minor": "6000000000"
+        }
+      ],
+      "message": "Memindahkan barang belum ditagih menjadi utang pemasok. Stok dan HPP tidak bertambah lagi.",
+      "fingerprint": "426b3d2800b8fd960fb9d3879ca72b7661ec994736ae6f93a823c950bb7bb38e",
+      "total_minor": "6000000000"
+    },
+    "ack": {
+      "number": "TP-2026-000001",
+      "event_id": "ea01780b-8bc1-4f96-a206-ee4fd277946a",
+      "replayed": false,
+      "revision": 1,
+      "document_id": "aadfb464-b472-404a-aaa6-29bfc56f7683"
+    }
+  }
+}
