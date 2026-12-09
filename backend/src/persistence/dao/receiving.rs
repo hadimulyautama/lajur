@@ -46,6 +46,9 @@ pub enum Rpc {
     Read,
     Preview,
     Apply,
+    PurchaseRead,
+    PurchasePreview,
+    PurchaseApply,
 }
 pub fn unavailable() -> Failure {
     Failure {
@@ -71,6 +74,22 @@ fn known_business_message(message: &str) -> Option<Failure> {
         "Akun barang belum ditagih harus terpisah dari persediaan, HPP, kas, pajak dan utang faktur" |
         "Akun barang diterima belum ditagih harus terpisah dari akun kontrol utang pemasok dan pajak, termasuk historinya" =>
             ("validation","input.recognition.grni_account","Pilih akun barang diterima belum ditagih yang terpisah dari persediaan, kas, HPP, pajak dan utang tagihan."),
+        "Jumlah melampaui sisa sumber yang tersedia" =>
+            ("insufficient_source","input.items","Jumlah melampaui sisa sumber. Periksa jumlah per barang dan pratinjau terbaru."),
+        "Metode biaya persediaan belum aktif; retur tidak menebak nilai stok" =>
+            ("stock_dependency","input.items","Metode biaya persediaan belum aktif. Retur belum disimpan; nilai stok tidak ditebak."),
+        "Kredit pemasok berbeda dari biaya stok keluar. Alur selisih biaya belum tersedia; tidak ada perubahan disimpan" =>
+            ("stock_dependency","input.items","Kredit pemasok berbeda dari biaya stok keluar. Penanganan selisih biaya belum tersedia; tidak ada perubahan disimpan."),
+        "Stok gudang tidak cukup untuk barang yang diretur" =>
+            ("insufficient_source","input.items","Stok gudang tidak cukup untuk jumlah yang diretur."),
+        "Tagihan memiliki riwayat pembayaran; pembayaran tidak dipindahkan atau dihapus otomatis" =>
+            ("conflict","","Tagihan memiliki riwayat pembayaran. Tangani pembayaran melalui riwayatnya sebelum mengoreksi tagihan; alokasi tidak dipindahkan otomatis."),
+        "Dokumen memiliki riwayat lanjutan; tangani transaksi terkait dahulu" =>
+            ("conflict","","Dokumen memiliki transaksi lanjutan. Buka riwayat dan tangani transaksi terkait dahulu."),
+        "Refund melampaui kredit pemasok tersedia" =>
+            ("insufficient_source","input.amount_minor","Refund melampaui kredit pemasok yang masih tersedia."),
+        "Ada aktivitas stok setelah retur asal; koreksi berantai belum tersedia" =>
+            ("stock_dependency","","Ada aktivitas stok setelah retur asal. Koreksi berantai belum tersedia; transaksi belum diubah."),
         _ => return None,
     };
     Some(Failure{code,field:field.into(),message:text})
@@ -122,7 +141,8 @@ impl Dao {
             return Err(Failure::forbidden());
         }
         guard()?;
-        let expected = REGISTRY_SHA
+        let purchasing=matches!(rpc,Rpc::PurchaseRead|Rpc::PurchasePreview|Rpc::PurchaseApply);
+        let expected = (if purchasing {super::purchasing::REGISTRY_SHA}else{REGISTRY_SHA})
             .filter(|v| {
                 v.len() == 64
                     && v.bytes()
@@ -149,7 +169,7 @@ impl Dao {
             .map_err(|_| unavailable())?
             .map_err(|_| unavailable())?;
         guard()?;
-        let writing = matches!(rpc, Rpc::Apply);
+        let writing = matches!(rpc, Rpc::Apply|Rpc::PurchaseApply);
         // A server-side statement timeout cannot bound network blackholes.
         // Cancellation drops this dedicated session; it is never reused.
         let deadline = Instant::now() + Duration::from_secs(6);
@@ -175,16 +195,19 @@ impl Dao {
                 &&r.try_get::<String,_>("company").ok().as_deref()==Some(identity.company.as_str())
             };
             if !valid {return Err(Failure::forbidden());}
-            let present:bool=sqlx::query_scalar("SELECT to_regprocedure('lajur.registri_penerimaan68()')IS NOT NULL")
+            let present:bool=sqlx::query_scalar(if purchasing {super::purchasing::PRESENT_SQL}else{"SELECT to_regprocedure('lajur.registri_penerimaan68()')IS NOT NULL"})
                 .fetch_one(&mut *tx).await.map_err(|_|unavailable())?;
             if !present{return Err(unavailable());}
-            let observed:String=sqlx::query_scalar("SELECT lajur.registri_penerimaan68()").fetch_one(&mut *tx).await.map_err(|_|unavailable())?;
+            let observed:String=sqlx::query_scalar(if purchasing {super::purchasing::REGISTRY_SQL}else{"SELECT lajur.registri_penerimaan68()"}).fetch_one(&mut *tx).await.map_err(|_|unavailable())?;
             if observed!=expected{return Err(unavailable());}
             guard()?;
             let result:Json<Value>=match rpc {
                 Rpc::Read=>sqlx::query_scalar("SELECT lajur.baca_penerimaan_barang68($1::text,$2::jsonb)").bind(kind.ok_or_else(unavailable)?).bind(Json(payload)).fetch_one(&mut *tx).await,
                 Rpc::Preview=>sqlx::query_scalar("SELECT lajur.pratinjau_penerimaan_barang68($1::jsonb)").bind(Json(payload)).fetch_one(&mut *tx).await,
                 Rpc::Apply=>sqlx::query_scalar("SELECT lajur.simpan_penerimaan_barang68($1::jsonb)").bind(Json(payload)).fetch_one(&mut *tx).await,
+                Rpc::PurchaseRead=>sqlx::query_scalar(super::purchasing::READ_SQL).bind(kind.ok_or_else(unavailable)?).bind(Json(payload)).fetch_one(&mut *tx).await,
+                Rpc::PurchasePreview=>sqlx::query_scalar(super::purchasing::PREVIEW_SQL).bind(Json(payload)).fetch_one(&mut *tx).await,
+                Rpc::PurchaseApply=>sqlx::query_scalar(super::purchasing::APPLY_SQL).bind(Json(payload)).fetch_one(&mut *tx).await,
             }.map_err(|e|failure(&e,writing))?;
             serde_json::from_value(result.0).map_err(|_|unavailable())
         }.await;
@@ -230,5 +253,12 @@ mod failure_tests {
         assert_eq!(profile.field,"input.items");
         assert!(known_business_message("private database diagnostic").is_none());
         assert!(known_business_message("Tanggal harus berada dalam tepat satu periode terbuka; tanggal asli tidak digeser SECRET").is_none());
+    }
+    #[test]
+    fn purchasing_limits_are_clear_without_publishing_private_diagnostics(){
+        let cost=known_business_message("Metode biaya persediaan belum aktif; retur tidak menebak nilai stok").unwrap();
+        assert_eq!(cost.code,"stock_dependency");
+        let refund=known_business_message("Refund melampaui kredit pemasok tersedia").unwrap();assert_eq!(refund.field,"input.amount_minor");
+        assert!(known_business_message("Refund melampaui kredit pemasok tersedia INTERNAL SECRET").is_none());
     }
 }

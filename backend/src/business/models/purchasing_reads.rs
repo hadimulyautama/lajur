@@ -1,6 +1,10 @@
 //! Closed read intents. No client-supplied tenant/actor, arbitrary RPC name,
 //! SQL filter or pagination outside the agreed 10/20/50/100 contract.
 use super::{Actor, Failure, Id, purchasing::Kind};
+use super::{
+    purchasing::{Applied, Input, KindSource},
+    reads::{Choice, ChoicePage, Page, PageInfo},
+};
 use crate::business::services::input::text;
 
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
@@ -11,6 +15,7 @@ pub enum ReadKind {
     Documents,
     Document,
     History,
+    Payments,
     Request,
 }
 impl ReadKind {
@@ -22,6 +27,7 @@ impl ReadKind {
             Self::Documents => "documents",
             Self::Document => "document",
             Self::History => "history",
+            Self::Payments => "payments",
             Self::Request => "request",
         }
     }
@@ -63,6 +69,101 @@ impl ValidatedRead {
     }
 }
 
+macro_rules! dto {
+    ($name:ident {$($field:ident:$ty:ty),* $(,)?}) => {
+        #[derive(Clone,Debug)]
+        #[cfg_attr(feature="channel",derive(serde::Serialize,serde::Deserialize))]
+        #[cfg_attr(feature="channel",serde(deny_unknown_fields))]
+        pub struct $name { $(pub $field:$ty),* }
+    }
+}
+dto!(SourceSummary {
+    kind:KindSource,document_id:Id,version_id:Id,revision:u32,number:String,
+    supplier:Choice,source_on:String,available_minor:String,can_create:bool,hold_reason:Option<String>
+});
+dto!(SourceItem {
+    order_item_id: Id,
+    label: String,
+    unit: String,
+    base_unit: String,
+    quantity: String,
+    remaining: String,
+    value_minor: String
+});
+dto!(Source {
+    kind:KindSource,document_id:Id,version_id:Id,revision:u32,number:String,supplier:Choice,
+    source_on:String,available_minor:String,can_create:bool,hold_reason:Option<String>,
+    warehouse:Choice,received_on:String,recognized_on:String,items:Vec<SourceItem>
+});
+dto!(Stored {
+    document_id: Id,
+    event_id: Id,
+    revision: u32,
+    number: String,
+    kind: Kind,
+    source: Source,
+    input: Input
+});
+#[derive(Clone, Debug, PartialEq, Eq)]
+#[cfg_attr(feature = "channel", derive(serde::Serialize, serde::Deserialize))]
+#[cfg_attr(feature = "channel", serde(rename_all = "snake_case"))]
+pub enum Status {
+    Active,
+    Deleted,
+    Replaced,
+}
+#[derive(Clone, Debug, PartialEq, Eq)]
+#[cfg_attr(feature = "channel", derive(serde::Serialize, serde::Deserialize))]
+#[cfg_attr(feature = "channel", serde(rename_all = "snake_case"))]
+pub enum Origin {
+    Direct,
+    Receipt,
+}
+dto!(Summary {
+    document_id: Id,
+    event_id: Id,
+    revision: u32,
+    number: String,
+    kind: Kind,
+    status: Status,
+    date: String,
+    supplier: Choice,
+    source_number: String,
+    total_minor: String,
+    remaining_minor: String,
+    origin: Origin,
+    detail_path: String
+});
+dto!(Availability {allowed:bool,reason:Option<String>});
+dto!(Actions {
+    update: Availability,
+    delete: Availability,
+    duplicate: Availability,
+    create_return: Availability,
+    refund: Availability,
+    pay: Availability
+});
+dto!(HistoryEntry {event_id:Id,revision:u32,action:super::purchasing::Action,actor_id:Id,actor_label:String,recorded_at:String,reason:String,journal_ids:Vec<Id>,stock_document_ids:Vec<Id>});
+dto!(Detail {summary:Summary,document:Stored,actions:Actions,history:Vec<HistoryEntry>,history_page:PageInfo});
+#[derive(Clone,Debug,PartialEq,Eq)]
+#[cfg_attr(feature="channel",derive(serde::Serialize,serde::Deserialize))]
+#[cfg_attr(feature="channel",serde(rename_all="snake_case"))]
+pub enum PaymentKind {Payment,Reversal}
+dto!(PaymentEntry {id:Id,source_id:Option<Id>,kind:PaymentKind,date:String,amount_minor:String,cash:Choice,journal_id:Id,reference:String,actor_label:String,can_delete:bool,hold_reason:Option<String>});
+#[derive(Clone, Debug)]
+#[cfg_attr(feature = "channel", derive(serde::Serialize))]
+#[cfg_attr(feature = "channel", serde(untagged))]
+pub enum ReadReply {
+    Sources(Page<SourceSummary>),
+    Source(Source),
+    Choices(ChoicePage),
+    Documents(Page<Summary>),
+    Document(Detail),
+    History(Page<HistoryEntry>),
+    Payments(Page<PaymentEntry>),
+    Request(Applied),
+}
+
 pub fn validate(actor: &Actor, query: ReadQuery) -> Result<ValidatedRead, Failure> {
     if actor.company != query.company || !actor.company_admin {
         return Err(Failure::forbidden());
@@ -76,7 +177,7 @@ pub fn validate(actor: &Actor, query: ReadQuery) -> Result<ValidatedRead, Failur
     text(&query.q, 160, false, "q")?;
     let needs_id = matches!(
         query.kind,
-        ReadKind::Source | ReadKind::Document | ReadKind::History | ReadKind::Request
+        ReadKind::Source | ReadKind::Document | ReadKind::History | ReadKind::Payments | ReadKind::Request
     );
     if needs_id != query.id.is_some() {
         return Err(Failure::invalid(
@@ -135,6 +236,36 @@ pub fn validate(actor: &Actor, query: ReadQuery) -> Result<ValidatedRead, Failur
 #[cfg(test)]
 mod tests {
     use super::*;
+    #[cfg(feature = "channel")]
+    #[test]
+    fn observed_synthetic_sql_responses_match_closed_read_dtos() {
+        let sample: serde_json::Value = serde_json::from_str(include_str!(
+            "../../../tests/fixtures/purchasing-read-v1.json"
+        ))
+        .unwrap();
+        for name in ["documents_invoice", "documents_return", "documents_refund"] {
+            serde_json::from_value::<Page<Summary>>(sample[name].clone()).unwrap();
+        }
+        serde_json::from_value::<Source>(sample["source"].clone()).unwrap();
+        serde_json::from_value::<Page<PaymentEntry>>(sample["payments"].clone()).unwrap();
+        for name in ["paid_invoice", "return", "refund"] {
+            serde_json::from_value::<Detail>(sample[name].clone()).unwrap();
+        }
+    }
+    #[cfg(feature = "channel")]
+    #[test]
+    fn read_dto_rejects_undocumented_columns_instead_of_forwarding_them() {
+        let sample: serde_json::Value = serde_json::from_str(include_str!(
+            "../../../tests/fixtures/purchasing-read-v1.json"
+        ))
+        .unwrap();
+        let mut source = sample["source"].clone();
+        source["internal_actor_oid"] = serde_json::json!(1234);
+        assert!(serde_json::from_value::<Source>(source).is_err());
+        let mut detail = sample["paid_invoice"].clone();
+        detail["document"]["source"]["supplier"]["private_note"] = serde_json::json!("hidden");
+        assert!(serde_json::from_value::<Detail>(detail).is_err());
+    }
     fn id(n: u8) -> Id {
         Id::parse(&format!("00000000-0000-4000-8000-{n:012}"), "id").unwrap()
     }

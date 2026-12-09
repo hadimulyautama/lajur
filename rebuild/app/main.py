@@ -65,6 +65,10 @@ from .receiving_web import router as receiving_web_router
 from .receiving_api import router as receiving_api_router
 app.include_router(receiving_web_router)
 app.include_router(receiving_api_router)
+from .purchasing_web import router as purchasing_web_router
+from .purchasing_api import router as purchasing_api_router
+app.include_router(purchasing_web_router)
+app.include_router(purchasing_api_router)
 from .pengadaan67_web import router as pengadaan67_router
 app.include_router(pengadaan67_router)
 from .pembelian_web import router as pembelian_router

@@ -4,6 +4,7 @@ export type Session = Schema['Bootstrap'];
 export class ApiError extends Error {
   constructor(public detail:Schema['Error'],public status:number){super(detail.message);}
 }
+export function accessChanged(error:unknown){return error instanceof ApiError&&([401,403].includes(error.status)||error.status===409&&error.detail.fields.some(f=>f&&['company_id','context'].includes(f.field)));}
 export const PREFIX='/api/v1/purchasing/receiving';
 const commandPath:keyof paths='/api/v1/purchasing/receiving/commands';
 export const COMMANDS=commandPath.slice(PREFIX.length);

@@ -1,0 +1,17 @@
+.transaction-list {
+ table {width:100%;border-collapse:collapse} caption {text-align:start;font-weight:600;padding:.5rem 0}
+ th,td {padding:.8rem;text-align:start;border-bottom:1px solid var(--receive-border,var(--line,#dbe0e7));vertical-align:top}
+ td:not(:first-child){white-space:normal;text-align:start}
+ a {color:inherit;text-decoration:none} td a,td [aria-disabled] {display:grid;gap:.25rem;min-height:44px}
+ small {display:block;color:var(--muted,#667085)}
+ .transaction-amount {text-align:end;font-variant-numeric:tabular-nums;overflow-wrap:anywhere}
+ ul {list-style:none;padding:0;display:grid;gap:.65rem} li {min-width:0}
+ li>a,li>[aria-disabled] {display:grid;grid-template-columns:minmax(0,1fr) auto;gap:.5rem .8rem;padding:1rem;border:1px solid var(--receive-border,var(--line,#dbe0e7));border-radius:.75rem;background:var(--receive-bg,var(--panel,#fff));min-height:44px}
+ li>a>div,li>[aria-disabled]>div {display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:.4rem;grid-column:1/-1;min-width:0}
+ li>a>div:first-child,li>[aria-disabled]>div:first-child {display:grid;grid-column:1;overflow-wrap:anywhere}
+ li .transaction-amount {grid-column:2;grid-row:1;max-width:48vw;align-self:start}
+ li small {grid-column:1/-1;overflow-wrap:anywhere} [aria-disabled] {opacity:.8}
+ .transaction-month h3 {font-size:1rem;margin:1rem 0 .2rem}
+ a:focus-visible {outline:3px solid var(--focus,#2563eb);outline-offset:3px}
+ @media(max-width:420px){li>a,li>[aria-disabled]{padding:.8rem;gap:.55rem}.transaction-amount{font-size:.95rem}}
+}

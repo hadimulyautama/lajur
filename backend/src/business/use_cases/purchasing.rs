@@ -18,6 +18,17 @@ impl<R: PurchasingRepository> Purchasing<R> {
     pub fn new(repository: R) -> Self {
         Self { repository }
     }
+    pub async fn read(
+        &self,
+        actor: &Actor,
+        query: crate::business::models::purchasing_reads::ReadQuery,
+    ) -> Result<crate::business::models::purchasing_reads::ReadReply, Failure>
+    where
+        R: crate::business::ports::purchasing::PurchasingReader,
+    {
+        let checked = crate::business::models::purchasing_reads::validate(actor, query)?;
+        self.repository.read(actor, &checked).await
+    }
     pub async fn preview(
         &self,
         actor: &Actor,

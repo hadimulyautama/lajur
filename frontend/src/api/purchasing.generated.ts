@@ -148,6 +148,22 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/purchasing/settlements/documents/{id}/payments": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["purchasePayments"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
 }
 export type webhooks = Record<string, never>;
 export interface components {
@@ -445,6 +461,8 @@ export interface components {
             /** Format: date */
             source_on: string;
             available_minor: components["schemas"]["Minor"];
+            can_create: boolean;
+            hold_reason: string | null;
         };
         PurchaseSourceItem: {
             order_item_id: components["schemas"]["Id"];
@@ -472,6 +490,8 @@ export interface components {
             /** Format: date */
             recognized_on: string;
             items: components["schemas"]["PurchaseSourceItem"][];
+            can_create: boolean;
+            hold_reason: string | null;
         };
         PurchaseStored: {
             document_id: components["schemas"]["Id"];
@@ -491,13 +511,16 @@ export interface components {
             /** @enum {string} */
             kind: "invoice" | "return" | "refund";
             /** @enum {string} */
-            status: "active" | "deleted";
+            status: "active" | "deleted" | "replaced";
             /** Format: date */
             date: string;
             supplier: components["schemas"]["Choice"];
             source_number: string;
             total_minor: components["schemas"]["Minor"];
             remaining_minor: components["schemas"]["Minor"];
+            /** @enum {string} */
+            origin: "direct" | "receipt";
+            detail_path: string;
         };
         PurchaseAction: {
             allowed: boolean;
@@ -541,6 +564,25 @@ export interface components {
         };
         PurchaseHistoryPage: {
             items: components["schemas"]["PurchaseHistoryEntry"][];
+            pagination: components["schemas"]["PageInfo"];
+        };
+        PurchasePaymentEntry: {
+            id: components["schemas"]["Id"];
+            source_id: components["schemas"]["Id"] | null;
+            /** @enum {string} */
+            kind: "payment" | "reversal";
+            /** Format: date */
+            date: string;
+            amount_minor: components["schemas"]["Minor"];
+            cash: components["schemas"]["Choice"];
+            journal_id: components["schemas"]["Id"];
+            reference: string;
+            actor_label: string;
+            can_delete: boolean;
+            hold_reason: string | null;
+        };
+        PurchasePaymentPage: {
+            items: components["schemas"]["PurchasePaymentEntry"][];
             pagination: components["schemas"]["PageInfo"];
         };
     };
@@ -1429,6 +1471,112 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["PurchaseApplied"];
+                };
+            };
+            /** @description Request rejected or unavailable; no sensitive diagnostics. */
+            401: {
+                headers: {
+                    "Cache-Control"?: "no-store";
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Error"];
+                };
+            };
+            /** @description Request rejected or unavailable; no sensitive diagnostics. */
+            403: {
+                headers: {
+                    "Cache-Control"?: "no-store";
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Error"];
+                };
+            };
+            /** @description Not found in the current company; unknown write is not safe to repost. */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Error"];
+                };
+            };
+            /** @description Request rejected or unavailable; no sensitive diagnostics. */
+            409: {
+                headers: {
+                    "Cache-Control"?: "no-store";
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Error"];
+                };
+            };
+            /** @description Request rejected or unavailable; no sensitive diagnostics. */
+            413: {
+                headers: {
+                    "Cache-Control"?: "no-store";
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Error"];
+                };
+            };
+            /** @description Tipe konten tidak didukung; tidak ada penyimpanan. */
+            415: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Error"];
+                };
+            };
+            /** @description Request rejected or unavailable; no sensitive diagnostics. */
+            422: {
+                headers: {
+                    "Cache-Control"?: "no-store";
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Error"];
+                };
+            };
+            /** @description Request rejected or unavailable; no sensitive diagnostics. */
+            503: {
+                headers: {
+                    "Cache-Control"?: "no-store";
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Error"];
+                };
+            };
+        };
+    };
+    purchasePayments: {
+        parameters: {
+            query?: {
+                page?: number;
+                per_page?: 10 | 20 | 50 | 100;
+            };
+            header: {
+                "X-Lajur-Company": string;
+            };
+            path: {
+                id: components["schemas"]["Id"];
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    "Cache-Control"?: "no-store";
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["PurchasePaymentPage"];
                 };
             };
             /** @description Request rejected or unavailable; no sensitive diagnostics. */

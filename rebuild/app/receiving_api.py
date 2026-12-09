@@ -20,6 +20,19 @@ RESPONSE_LIMIT=1_048_576
 router=APIRouter()
 _budget=threading.BoundedSemaphore(4)
 
+@dataclass(frozen=True)
+class EndpointProfile:
+    prefix:str
+    enabled_env:str
+    posting_env:str
+    label:str
+
+RECEIVING=EndpointProfile(PREFIX,'LAJUR_RECEIVING_ENABLED','LAJUR_POSTING_ENABLED','Penerimaan Barang')
+PURCHASING=EndpointProfile('/api/v1/purchasing/settlements','LAJUR_PURCHASING69_ENABLED','LAJUR_PURCHASING69_POSTING','Penyelesaian Pembelian')
+
+def writable(profile):
+    return os.environ.get('LAJUR_POSTING_ENABLED')=='1'and os.environ.get(profile.posting_env)=='1'
+
 def error(code,message,status,*,field='',request_id=None):
     return JSONResponse(dict(code=code,message=message,fields=[dict(field=field,message=message)]if field else[],request_id=request_id),status,headers=HEADERS)
 
@@ -90,24 +103,25 @@ def _response_context(request,active,resolved):
     if fresh.identity!=resolved.identity:raise web.HTTPException(409,'Akses berubah.')
     if web._session(request)!=active:raise web.HTTPException(409,'Sesi atau perusahaan berubah.')
 
-def _dispatch(request,suffix,body):
+def _dispatch(request,suffix,body,profile=RECEIVING):
     method=request.method;request_id=None;writing=method=='POST'and suffix=='/commands';dispatched=False
     if not _budget.acquire(blocking=False):return error('unavailable','Penerimaan sedang sibuk. Coba lagi.',503)
     try:
         active=web._session(request)
-        if os.environ.get('LAJUR_RECEIVING_ENABLED')!='1':
-            return error('unavailable','Penerimaan Barang belum diaktifkan.',503)
-        if writing and os.environ.get('LAJUR_POSTING_ENABLED')!='1':return error('forbidden','Pencatatan transaksi sedang dinonaktifkan.',403)
+        if profile not in(RECEIVING,PURCHASING):return error('forbidden','Kanal transaksi tidak tersedia.',403)
+        if os.environ.get(profile.enabled_env)!='1':
+            return error('unavailable',profile.label+' belum diaktifkan.',503)
+        if writing and not writable(profile):return error('forbidden','Pencatatan transaksi sedang dinonaktifkan.',403)
         if active[1]is None:return error('forbidden','Pilih perusahaan terlebih dahulu.',403)
         expected=request.headers.getlist('x-lajur-company')
         if len(expected)!=1 or expected[0]!=str(active[1]):
-            return error('conflict','Perusahaan telah berubah. Buka kembali halaman.',409)
+            return error('conflict','Perusahaan telah berubah. Buka kembali halaman.',409,field='company_id')
         if method=='POST':
             try:payload=json.loads(body)
             except(ValueError,UnicodeError,RecursionError):return error('validation','Format penerimaan tidak sesuai.',422,field='body')
             if type(payload)is not dict:return error('validation','Isian penerimaan harus berupa objek.',422,field='body')
             if payload.get('company_id')!=str(active[1]):
-                return error('conflict','Perusahaan pada formulir tidak sesuai sesi.',409)
+                return error('conflict','Perusahaan pada formulir tidak sesuai sesi.',409,field='company_id')
             try:request_id=ident(payload.get('request_id'))
             except(ValueError,TypeError):return error('validation','Identitas permintaan tidak sah.',422,field='request_id')
             csrf=request.headers.getlist('x-csrf-token')
@@ -118,7 +132,7 @@ def _dispatch(request,suffix,body):
         if len(query)>4096:return error('validation','Filter terlalu panjang.',422,field='filter')
         try:query=query.decode('ascii')
         except UnicodeError:return error('validation','Format filter tidak sesuai.',422,field='filter')
-        target=PREFIX+suffix+('?' + query if query else'')
+        target=profile.prefix+suffix+('?' + query if query else'')
         authorization=producer().sign(resolved.identity,method,target,body,'application/json'if method=='POST'else'',request_id or str(uuid4()))
         dispatched=True
         response=transport(method,target,body,authorization)
@@ -129,7 +143,7 @@ def _dispatch(request,suffix,body):
         code={401:'unauthenticated',403:'forbidden',409:'conflict'}.get(status,'unavailable')
         return error(code,'Masuk kembali untuk melanjutkan.'if status==401 else
             'Akses belum dapat diperiksa. Isian belum dikonfirmasi tersimpan.'if code=='unavailable'else
-            'Periksa sesi, perusahaan dan akses sebelum melanjutkan.',status,request_id=request_id)
+            'Periksa sesi, perusahaan dan akses sebelum melanjutkan.',status,request_id=request_id,field='context'if status==409 else'')
     except psycopg.Error:
         return error('unavailable','Akses belum dapat diperiksa. Isian belum dikonfirmasi tersimpan.',503,request_id=request_id)
     except(OSError,ValueError,TypeError,RecursionError,http.client.HTTPException):
@@ -138,7 +152,7 @@ def _dispatch(request,suffix,body):
             503,request_id=request_id)
     finally:_budget.release()
 
-async def proxy(request,suffix):
+async def proxy(request,suffix,profile=RECEIVING):
     body=b''
     if request.method=='POST':
         if request.headers.get('content-type','').lower()!='application/json':
@@ -146,19 +160,22 @@ async def proxy(request,suffix):
         async for part in request.stream():
             if len(body)+len(part)>BODY_LIMIT:return error('validation','Formulir melebihi batas penerimaan.',413,field='body')
             body+=part
-    return await run_in_threadpool(_dispatch,request,suffix,body)
+    if profile is RECEIVING:return await run_in_threadpool(_dispatch,request,suffix,body)
+    return await run_in_threadpool(_dispatch,request,suffix,body,profile)
 
-def _bootstrap(request):
+def _bootstrap(request,profile=RECEIVING):
     try:
         active=web._session(request)
-        if os.environ.get('LAJUR_RECEIVING_ENABLED')!='1':return error('unavailable','Penerimaan Barang belum diaktifkan.',503)
+        if profile not in(RECEIVING,PURCHASING):return error('forbidden','Kanal transaksi tidak tersedia.',403)
+        if os.environ.get(profile.enabled_env)!='1':return error('unavailable',profile.label+' belum diaktifkan.',503)
         resolved=resolve(request,active)
         csrf=request.cookies.get('lajur_csrf','')
         if not re.fullmatch('[A-Za-z0-9_-]{40,100}',csrf)or not hmac.compare_digest(hashlib.sha256(csrf.encode()).hexdigest(),active[2]):
             return error('forbidden','Sesi formulir perlu dibuka kembali.',403)
+        _response_context(request,active,resolved)
         return JSONResponse(dict(api_version='1',actor_id=resolved.identity.actor,company_id=resolved.identity.company,
-            company_name=resolved.company_name,csrf_token=csrf,today=resolved.today,capabilities=dict(read=True,write=os.environ.get('LAJUR_POSTING_ENABLED')=='1')),headers=HEADERS)
-    except web.HTTPException as exc:return error('unauthenticated'if exc.status_code==401 else'forbidden','Periksa sesi dan perusahaan sebelum melanjutkan.',exc.status_code)
+            company_name=resolved.company_name,csrf_token=csrf,today=resolved.today,capabilities=dict(read=True,write=writable(profile))),headers=HEADERS)
+    except web.HTTPException as exc:return error('unauthenticated'if exc.status_code==401 else'conflict'if exc.status_code==409 else'forbidden','Periksa sesi dan perusahaan sebelum melanjutkan.',exc.status_code,field='context'if exc.status_code==409 else'')
     except(psycopg.Error,ValueError,TypeError):return error('unavailable','Akses belum dapat diperiksa.',503)
 
 @router.get(PREFIX+'/bootstrap')

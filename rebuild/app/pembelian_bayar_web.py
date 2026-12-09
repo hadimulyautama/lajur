@@ -45,12 +45,12 @@ def editor(ident,values,invoice=None,state=None,receipt=None,options=None,*,mode
     deleting=mode=='hapus';state=state or {};options=options or {}
     ids=('csrf','company','permintaan','tagihan','fingerprint')+(('sumber',) if deleting else ())
     hidden=''.join('<input type="hidden" name="'+k+'" value="'+text(values.get(k,''))+'">' for k in ids)
-    context='<p>Konteks tagihan belum dapat dimuat. Isian dan identitas permintaan tetap.</p><p><a href="'+base.BASE+'/'+text(values.get('tagihan',''))+'">Buka tagihan</a></p>'+('<p>Pembayaran yang dipilih: '+text(values.get('sumber',''))+'</p>' if deleting else '')
+    context='<p>Konteks tagihan belum dapat dimuat. Isian dan identitas permintaan tetap.</p>'+('<p><a href="'+text(domain.invoice_url(None,values['tagihan']))+'">Buka tagihan</a></p>' if values.get('tagihan') else '')+('<p>Pembayaran yang dipilih: '+text(values.get('sumber',''))+'</p>' if deleting else '')
     if invoice:
         context='<h2>'+text(invoice['nomor'])+'</h2><p>'+text(invoice['snapshot']['pemasok']['nama'])+'</p>'
         if invoice['jenis']!='masuk' or invoice['pengganti'] or invoice['pembalik']:
             target=invoice['pengganti'] or invoice['asal'] or invoice['id']
-            context+='<p>Tagihan ini merupakan histori yang sudah dikoreksi/dihapus; nilainya bukan sisa utang aktif. Isian dipertahankan tanpa menyimpan.</p><a href="'+base.BASE+'/'+str(target)+'">Buka tagihan terkait</a>'
+            context+='<p>Tagihan ini merupakan histori yang sudah dikoreksi/dihapus; nilainya bukan sisa utang aktif. Isian dipertahankan tanpa menyimpan.</p><a href="'+text(domain.invoice_url(None,target))+'">Buka tagihan terkait</a>'
         else:context+='<p>Sisa seluruh pembayaran tercatat: <strong>'+purchase.money(state.get('remaining',invoice['total']))+'</strong></p>'
     controls=''
     if deleting and receipt:
@@ -66,7 +66,7 @@ def editor(ident,values,invoice=None,state=None,receipt=None,options=None,*,mode
         recovery=''.join('<input type="hidden" name="'+k+'" value="'+text(values.get(k,''))+'">' for k in names)
         recovery+='<p role="status">Isian dikunci. Periksa hasil sebelum mencoba lagi dengan request yang sama.</p><div class="actions"><a href="'+BASE+'/status/'+text(values['permintaan'])+'" target="_blank" rel="noopener">Periksa hasil (tab baru)</a><button type="submit" data-retry>Coba simpan isian yang sama</button></div>'
     enabled=gate.writable() and bool(values.get('fingerprint')) and not(loading or uncertain)
-    cancel=base.BASE+'/'+str(values.get('tagihan') or '')
+    cancel=domain.invoice_url(invoice,values['tagihan']) if values.get('tagihan') else base.BASE
     return STYLE+'<div class="inventory stock-form"><section class="panel">'+alert+paused+'<form method="post" action="'+BASE+'/simpan/'+mode+'/'+str(ident)+'" data-mode="'+mode+'" data-loading="'+('1' if loading else '0')+'" data-uncertain="'+('1' if uncertain else '0')+'" data-writable="'+('1' if gate.writable() else '0')+'">'+hidden+'<script type="application/json" data-choices>'+json_data({k:v.get('items',[]) for k,v in options.items()})+'</script><fieldset'+(' disabled' if loading or uncertain else '')+'>'+context+'<p>Catat pembayaran yang sudah dilakukan. Pembayaran terikat pada tagihan ini.</p>'+controls+'<section class="impact" data-impact aria-live="polite">'+impact(snap,mode)+'</section><noscript><p>Hitung dampak hanya membaca data; Simpan mencatat jurnal.</p></noscript><div class="actions"><button type="submit" class="secondary" name="aksi" value="hitung" data-preview formnovalidate>Hitung dampak</button><button type="submit" data-save'+('' if enabled else ' disabled')+'>'+('Hapus pembayaran' if deleting else 'Simpan pembayaran')+'</button>'+cancel_control(cancel,uncertain=uncertain,deleting=deleting)+'</div></fieldset>'+recovery+'</form>'+SCRIPT+'</section></div>'
 
 
@@ -82,11 +82,11 @@ def form_page(request,invoice_id=None,receipt_id=None):
             if not available(conn):return '<section class="panel"><p>Pembayaran pembelian sedang disiapkan.</p></section>'
             receipt=domain.receipt(conn,receipt_id) if receipt_id else None
             if receipt_id and not receipt:raise HTTPException(404,'Pembayaran tidak tersedia.')
-            invoice=purchase.source(conn,receipt['tagihan'] if receipt else invoice_id)
+            invoice=domain.invoice_source(conn,receipt['tagihan'] if receipt else invoice_id)
             if not invoice:raise HTTPException(404,'Tagihan tidak tersedia.')
             if invoice['jenis']!='masuk' or invoice['pengganti'] or invoice['pembalik']:
                 target=invoice['pengganti'] or invoice['asal'] or invoice['id']
-                return '<section class="panel"><p>Tagihan ini merupakan histori yang sudah dikoreksi/dihapus. Pembayaran baru tidak dapat dicatat pada versi ini.</p><a href="'+base.BASE+'/'+str(target)+'">Buka tagihan terkait</a></section>'
+                return '<section class="panel"><p>Tagihan ini merupakan histori yang sudah dikoreksi/dihapus. Pembayaran baru tidak dapat dicatat pada versi ini.</p><a href="'+text(domain.invoice_url(None,target))+'">Buka tagihan terkait</a></section>'
             current=dict(values,tagihan=str(invoice['id']));st=domain.state(conn,invoice,include_history=False);opts={};snap=None;error=''
             if mode=='bayar':opts={'kas':domain.choices(conn)}
             else:
@@ -98,6 +98,16 @@ def form_page(request,invoice_id=None,receipt_id=None):
 
 @router.get('/pembelian/tagihan/{invoice_id}/bayar')
 def new(request:Request,invoice_id:UUID):return form_page(request,invoice_id=invoice_id)
+
+@router.get(BASE+'/tagihan/{invoice_id}')
+def invoice_detail(request:Request,invoice_id:UUID):
+    active=base.session_for(request)
+    with web._principal(active,read_snapshot=True) as conn:
+        if not available(conn):raise HTTPException(503,'Tagihan belum siap dibaca.')
+        invoice=domain.invoice_source(conn,invoice_id)
+        if not invoice:raise HTTPException(404,'Tagihan tidak tersedia di perusahaan ini.')
+        target=domain.invoice_url(invoice,invoice_id)
+    return RedirectResponse(target,status_code=303)
 
 @router.get(BASE+'/{ident}/hapus')
 def remove(request:Request,ident:UUID):return form_page(request,receipt_id=ident)
@@ -120,7 +130,7 @@ def status(request:Request,key:UUID):
         with web._principal(active,read_snapshot=True) as conn:
             if not available(conn):return '<section class="panel"><p>Hasil pembayaran belum siap dibaca.</p></section>'
             row=conn.execute('SELECT tagihan_id FROM lajur.pembayaran_pembelian WHERE permintaan_id=%s AND pengguna_id=%s',(key,active[0])).fetchone()
-        return '<section class="panel">'+('<p>Permintaan sudah tersimpan. Jangan membuat pembayaran baru.</p><a href="'+base.BASE+'/'+str(row[0])+'">Buka tagihan dan riwayat pembayaran</a>' if row else '<p>Belum ditemukan hasil. Pertahankan isian dan request yang sama sebelum mencoba lagi.</p>')+'</section>'
+        return '<section class="panel">'+('<p>Permintaan sudah tersimpan. Jangan membuat pembayaran baru.</p><a href="'+text(domain.invoice_url(None,row[0]))+'">Buka tagihan dan riwayat pembayaran</a>' if row else '<p>Belum ditemukan hasil. Pertahankan isian dan request yang sama sebelum mencoba lagi.</p>')+'</section>'
     return web._stream_page('Status pembayaran',active,request,load,fixed=base.header())
 
 @router.post(BASE+'/simpan/{mode}/{ident}/pratinjau')
@@ -153,11 +163,11 @@ def save(request:Request,mode:str,ident:UUID,data=Depends(browser_form)):
                 with conn.transaction():snap,fp=domain.preview(conn,ident,values,mode);values['fingerprint']=fp
             else:
                 result=domain.known(conn,active[0],ident,values,mode)
-                if result:return RedirectResponse(base.BASE+'/'+values['tagihan'],status_code=303)
+                if result:return RedirectResponse(domain.invoice_url(None,values['tagihan']),status_code=303)
                 if not gate.writable():raise HTTPException(503,'Penyimpanan pembayaran dijeda. Isian tetap; tidak ada perubahan disimpan.')
                 attempted=True
                 with conn.transaction():domain.store(conn,ident,values,mode)
-                return RedirectResponse(base.BASE+'/'+values['tagihan'],status_code=303)
+                return RedirectResponse(domain.invoice_url(None,values['tagihan']),status_code=303)
     except HTTPException as exc:
         if exc.status_code!=503:raise
         code,error=503,str(exc.detail);uncertain=attempted
@@ -170,7 +180,7 @@ def save(request:Request,mode:str,ident:UUID,data=Depends(browser_form)):
         try:
             with web._principal(active,read_snapshot=True) as conn:
                 if available(conn):
-                    invoice=purchase.source(conn,purchase.stock.uuid(values['tagihan'],'tagihan'))
+                    invoice=domain.invoice_source(conn,purchase.stock.uuid(values['tagihan'],'tagihan'))
                     if invoice:st=domain.state(conn,invoice,include_history=False)
                     if mode=='bayar':opts={'kas':domain.choices(conn,selected=values['akun_kas'] or None)}
                     else:receipt=domain.receipt(conn,purchase.stock.uuid(values['sumber'],'pembayaran'))

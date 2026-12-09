@@ -356,7 +356,12 @@ BEGIN
   IF EXISTS(WITH latest AS(SELECT DISTINCT ON(v.dokumen_id)v.* FROM lajur.versi_penyelesaian69 v WHERE v.perusahaan_id=t ORDER BY v.dokumen_id,v.revisi DESC)
    SELECT FROM latest v JOIN lajur.dokumen_penyelesaian69 h ON(h.perusahaan_id,h.id)=(v.perusahaan_id,v.dokumen_id)
    WHERE h.jenis='invoice'AND h.pemasok_id=(src->'supplier'->>'id')::uuid AND h.id<>doc AND v.status='aktif'
-   AND lower(btrim(v.nomor_vendor))=lower(btrim(input->>'vendor_number')))THEN
+   AND lower(btrim(v.nomor_vendor))=lower(btrim(input->>'vendor_number')))
+   OR EXISTS(SELECT FROM lajur.pembelian_barang_stok legacy
+    WHERE(legacy.perusahaan_id,legacy.pemasok_id,legacy.jenis)=(t,(src->'supplier'->>'id')::uuid,'masuk')
+    AND lower(btrim(legacy.nomor_faktur))=lower(btrim(input->>'vendor_number'))
+    AND NOT EXISTS(SELECT FROM lajur.pembelian_barang_stok inverse
+     WHERE(inverse.perusahaan_id,inverse.asal_id)=(legacy.perusahaan_id,legacy.id)))THEN
    RAISE EXCEPTION USING ERRCODE='P0003',MESSAGE='Nomor faktur pemasok sudah digunakan';END IF;
  ELSIF kind='return'THEN
   IF account.kategori<>'aset'OR account.saldo_normal<>'debit'OR lajur.akun_biaya_terutang_sesuai(t,account.kode,'kas')
@@ -510,6 +515,44 @@ BEGIN
   WHERE x BETWEEN awal AND akhir)ORDER BY id FOR SHARE;
 END $$;
 REVOKE ALL ON FUNCTION lajur._kunci_penyelesaian69(uuid,jsonb)FROM PUBLIC,lajur_pilot_a,lajur_pilot_b,lajur_pilot_identity,lajur_automation_executor;
+
+-- Both official writers already lock the supplier contact FOR UPDATE. This
+-- symmetric deferred guard also covers a legacy direct invoice created after
+-- a receipt-backed invoice, without replacing either accounting writer.
+CREATE FUNCTION lajur.jaga_nomor_vendor69()RETURNS trigger
+LANGUAGE plpgsql VOLATILE SECURITY DEFINER SET search_path=pg_catalog AS $$
+DECLARE t uuid;supplier uuid;vendor_number text;h lajur.dokumen_penyelesaian69%ROWTYPE;v lajur.versi_penyelesaian69%ROWTYPE;
+BEGIN
+ SELECT perusahaan_id INTO STRICT t FROM lajur.konteks();
+ IF NEW.perusahaan_id IS DISTINCT FROM t THEN RAISE EXCEPTION USING ERRCODE='42501',MESSAGE='Perusahaan faktur tidak sesuai';END IF;
+ IF TG_TABLE_NAME='pembelian_barang_stok'THEN
+  IF NEW.jenis<>'masuk'OR EXISTS(SELECT FROM lajur.pembelian_barang_stok z WHERE(z.perusahaan_id,z.asal_id)=(t,NEW.id))THEN RETURN NULL;END IF;
+  supplier:=NEW.pemasok_id;vendor_number:=NEW.nomor_faktur;
+ ELSE
+  SELECT *INTO STRICT h FROM lajur.dokumen_penyelesaian69 WHERE(perusahaan_id,id)=(t,NEW.dokumen_id);
+  IF h.jenis<>'invoice'THEN RETURN NULL;END IF;
+  SELECT *INTO STRICT v FROM lajur.versi_penyelesaian69 WHERE(perusahaan_id,dokumen_id)=(t,h.id)ORDER BY revisi DESC LIMIT 1;
+  IF v.id<>NEW.id OR v.status<>'aktif'THEN RETURN NULL;END IF;
+  supplier:=h.pemasok_id;vendor_number:=v.nomor_vendor;
+ END IF;
+ PERFORM 1 FROM lajur.kontak WHERE(perusahaan_id,id)=(t,supplier)FOR KEY SHARE;
+ IF(SELECT count(*)FROM(
+  SELECT z.id FROM lajur.pembelian_barang_stok z WHERE(z.perusahaan_id,z.pemasok_id,z.jenis)=(t,supplier,'masuk')
+   AND lower(btrim(z.nomor_faktur))=lower(btrim(vendor_number))
+   AND NOT EXISTS(SELECT FROM lajur.pembelian_barang_stok inverse WHERE(inverse.perusahaan_id,inverse.asal_id)=(t,z.id))
+  UNION ALL
+  SELECT latest.dokumen_id FROM(SELECT DISTINCT ON(x.dokumen_id)x.*FROM lajur.versi_penyelesaian69 x WHERE x.perusahaan_id=t ORDER BY x.dokumen_id,x.revisi DESC)latest
+   JOIN lajur.dokumen_penyelesaian69 d ON(d.perusahaan_id,d.id)=(latest.perusahaan_id,latest.dokumen_id)
+   WHERE(d.jenis,d.pemasok_id,latest.status)=('invoice',supplier,'aktif')
+   AND lower(btrim(latest.nomor_vendor))=lower(btrim(vendor_number))
+ )active)>1 THEN RAISE EXCEPTION USING ERRCODE='P0003',MESSAGE='Nomor faktur pemasok sudah digunakan pada tagihan aktif';END IF;
+ RETURN NULL;
+END $$;
+REVOKE ALL ON FUNCTION lajur.jaga_nomor_vendor69()FROM PUBLIC,lajur_pilot_a,lajur_pilot_b,lajur_pilot_identity,lajur_automation_executor;
+CREATE CONSTRAINT TRIGGER nomor_vendor69 AFTER INSERT ON lajur.versi_penyelesaian69
+ DEFERRABLE INITIALLY DEFERRED FOR EACH ROW EXECUTE FUNCTION lajur.jaga_nomor_vendor69();
+CREATE CONSTRAINT TRIGGER nomor_vendor69 AFTER INSERT ON lajur.pembelian_barang_stok
+ DEFERRABLE INITIALLY DEFERRED FOR EACH ROW EXECUTE FUNCTION lajur.jaga_nomor_vendor69();
 
 -- Private candidate writer. Public API grants, canonical adapters and deferred
 -- proofs are intentionally not installed until the COMPLETE package passes.

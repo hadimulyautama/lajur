@@ -9,6 +9,35 @@ FIELDS=('csrf','company','permintaan','tagihan','tanggal','akun_kas','jumlah','r
 DELETE_FIELDS=('csrf','company','permintaan','tagihan','sumber','referensi','fingerprint')
 PAID_SQL="coalesce((SELECT sum(CASE WHEN pp.jenis='bayar' THEN pp.jumlah::numeric ELSE -pp.jumlah::numeric END) FROM lajur.pembayaran_pembelian pp WHERE(pp.perusahaan_id,pp.tagihan_id)=(h.perusahaan_id,h.id)),0)"
 
+def invoice_source(conn,ident):
+    """Typed read adapter only; payment27 remains the only payment writer."""
+    old=purchase.source(conn,ident)
+    if old:return old
+    if conn.execute("SELECT to_regprocedure('lajur.baca_penyelesaian_pembelian69(text,jsonb)')IS NOT NULL").fetchone()!=(True,):return None
+    from psycopg.types.json import Jsonb
+    from datetime import date
+    import psycopg
+    company=conn.execute('SELECT perusahaan_id FROM lajur.konteks()').fetchone()[0]
+    try:
+        with conn.transaction():
+            data=conn.execute('SELECT lajur.baca_penyelesaian_pembelian69(%s,%s)',('document',Jsonb(dict(company_id=str(company),id=str(ident),document_kind=None,account_kind=None,selected=None,q='',page=1,per_page=20,as_of=None)))).fetchone()[0]
+    except psycopg.errors.NoDataFound:return None
+    summary=data['summary'];document=data['document'];values=document['input']
+    if document['kind']!='invoice':return None
+    return dict(id=ident,akar=ident,asal=None,jenis='masuk'if summary['status']=='active'else'balik',versi=document['revision'],
+        nomor=summary['number'],gudang=document['source']['warehouse']['value'],pemasok=summary['supplier']['value'],
+        tanggal=date.fromisoformat(summary['date']),tanggal_faktur=date.fromisoformat(values['invoice_on']),
+        jatuh_tempo=date.fromisoformat(values['due_on'])if values['due_on']else None,nomor_faktur=values['vendor_number'],
+        akun_utang=values['payable_account'],referensi=values['reference'],total=int(summary['total_minor']),
+        snapshot=dict(pemasok=dict(id=summary['supplier']['value'],nama=summary['supplier']['label'])),
+        pembalik=None,pengganti=None,detail_url=summary['detail_path'])
+
+def invoice_url(invoice,identifier):
+    # Unknown ACK recovery must not need a second database lookup after commit.
+    # This read-only resolver routes both legacy and receipt-backed invoices.
+    if not invoice:return '/pembelian/pembayaran/tagihan/'+str(identifier)
+    return invoice.get('detail_url','/pembelian/tagihan/'+str(identifier))
+
 def parse(data,mode='bayar'):
     if mode not in ('bayar','hapus'):raise IsianTidakValid('Tindakan pembayaran tidak tersedia.')
     values=baca_form(data,FIELDS if mode=='bayar' else DELETE_FIELDS,(),0,IsianTidakValid)

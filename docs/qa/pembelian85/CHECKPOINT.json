@@ -1,6 +1,6 @@
 {
-  "status": "IN_PROGRESS_CORE_INVOICE_RETURN_REFUND_SQL_PROVEN_NOT_RELEASED",
-  "updated_at": "2026-12-09T09:31:27.258006+00:00",
+  "status": "IN_PROGRESS_READ_API_UI_AND_NATIVE69_CALIBRATION_PROVEN_NOT_RELEASED",
+  "updated_at": "2026-12-09T10:46:14.070155+00:00",
   "owner": "root",
   "baseline": {
     "release": 84,
@@ -112,6 +112,83 @@
       "name": "Exact DDL rollback source68 after return alias correction",
       "status": "PASS",
       "source_sha256": "fa1aef4c24986a171d21f1b0be9bf01c432640eb9b81c4e017c7670abc69ad05"
+    },
+    {
+      "name": "Payment interop and legacy recovery",
+      "status": "PASS",
+      "passed": 24,
+      "environment": "Python unit",
+      "hosted": false
+    },
+    {
+      "name": "Receiving ingress regression",
+      "status": "PASS",
+      "passed": 19,
+      "environment": "HTTP mocked private hop",
+      "hosted": false
+    },
+    {
+      "name": "Purchasing ingress including stale bootstrap race",
+      "status": "PASS",
+      "passed": 9,
+      "environment": "HTTP mocked private hop",
+      "hosted": false
+    },
+    {
+      "name": "Purchasing form including duplicate fresh identity",
+      "status": "PASS",
+      "passed": 14,
+      "environment": "Vitest mocked HTTP",
+      "hosted": false
+    },
+    {
+      "name": "Server pagination/mobile append/month/Back",
+      "status": "PASS",
+      "passed": 4,
+      "environment": "Vitest mocked HTTP",
+      "hosted": false
+    },
+    {
+      "name": "Closed Rust reader DTO validation from observed PG responses",
+      "status": "PASS",
+      "passed": 9,
+      "environment": "Rust runtime feature",
+      "hosted": false
+    },
+    {
+      "name": "Receiving shell regression",
+      "status": "PASS",
+      "passed": 5,
+      "environment": "HTTP mock session",
+      "hosted": false
+    },
+    {
+      "name": "Purchasing shell",
+      "status": "PASS",
+      "passed": 5,
+      "environment": "HTTP mock session",
+      "hosted": false
+    },
+    {
+      "name": "Legacy purchase UI regression",
+      "status": "PASS",
+      "passed": 6,
+      "environment": "Python unit",
+      "hosted": false
+    },
+    {
+      "name": "Frontend entry/static allowlist",
+      "status": "PASS",
+      "passed": 7,
+      "environment": "Python temp fixture",
+      "hosted": false
+    },
+    {
+      "name": "Receiving readiness regression",
+      "status": "PASS",
+      "passed": 7,
+      "environment": "Python unit",
+      "hosted": false
     }
   ],
   "auto_review": {
@@ -139,33 +216,82 @@
     "push": false,
     "deploy": false,
     "full_ci": false,
-    "grants_scope": "two public preview/save functions to pilot_a/b in disposable fixture only"
+    "grants_scope": "Only public preview/save/read RPCs and native metadata registry in owned disposable fixture; internal helpers private"
   },
   "remaining": [
-    "Cross-source supplier invoice uniqueness and account roles",
-    "Rust persistence/presentation, authenticated ingress and read/list/detail/duplicate",
-    "Final SQL/HTTP/browser CRUD, races, fault rollback, two tenants",
-    "Registry successor/operator and backup/source-target restore/code rollback",
-    "Exact targeted checks and one combined push/release with safe live smoke"
+    "Commit populated fixture registry tail with exact metadata validation; wire/check shared worker/startup and legacy readiness",
+    "Canonical two-method/role/period/fault/replay/concurrency deltas and integrated supplier report proof",
+    "Actual authenticated HTTP and browser end-to-end on final exact candidate at390/1366; WebKit not claimed",
+    "Sealed operator source/target backup+restore, code rollback and capacity",
+    "Exact targeted remote checks, one combined push/release and safe live read smoke"
   ],
   "source_sha256": {
-    "backend/migrations/0069_penyelesaian_pembelian.sql": "fa1aef4c24986a171d21f1b0be9bf01c432640eb9b81c4e017c7670abc69ad05",
-    "backend/src/business/models/purchasing.rs": "d8c78306555e74779603258260a661a90aa42232afea75a1679335d32c438327",
-    "backend/src/business/ports/purchasing.rs": "9c023f69258bf4e4c397f4cf98fc3ba01e369d864c848e10205e6d5e7f373d46",
-    "backend/src/business/services/source_allocation.rs": "3fc75165ab826972303ad6ebe628c5e78a5a915aa29e7465e9cca5a781ba47ad",
-    "backend/src/business/use_cases/purchasing.rs": "5e36761b238e4ef20b4915ef1e7b985ecd85976255c2cc8ecd9751d5c31e18aa",
-    "contracts/openapi/purchasing-v1.json": "d1b6b3bb9e46bb1f9399732f43cccb02dbc6f0a0b8046d6528c3ceaa61eeb914",
-    "frontend/src/api/purchasing.generated.ts": "c72daf00a47bc496807c5885845fd63042178d8d163afc75dcbb5d197eca6773",
-    "frontend/src/purchasing/DocumentForm.tsx": "7f34def63ec1f3edab4582c84832d808d6de613d2462a3d7dcdc441a6f971239",
-    "frontend/src/purchasing/DocumentForm.test.tsx": "df405f240802c49ce44b232b673a6dd436c4e926fdf93e75b79d80506f26f4d0",
-    "frontend/src/purchasing/api.ts": "a68dfe8425816ccc5637ee29cb6ee86bdca77a878bffd4ded48b2b6deca21a59",
-    "frontend/src/receiving/api.ts": "b6c0298c5de9a0ce35ce304df733dda8fac570fb6ece267932c4ba1f705ce547",
-    "backend/src/business/models/purchasing_reads.rs": "40f3b2e30d9c8ec782d4ed9d88b3d7d2320f2318c9df04c077d3d1220e15c8fc"
+    "backend/migrations/0069_penyelesaian_pembelian.sql": "fdefe9fd0037286b7ef65a3acdb465ce17fc01bfb5b5227a4f66d3cf9e7cf43f",
+    "backend/migrations/0069_penyelesaian_pembelian_baca.sql": "83a972c09724f6ee5900c1f0ff8ca77385cfcc75a76716299feda4a28a3e9dbd",
+    "backend/src/bootstrap/mod.rs": "f1b202b67d75420aa0ff6640824f1b0c28cc6d97c21e402de08ddcabf1091edf",
+    "backend/src/business/models/purchasing_reads.rs": "5d8ea1368b4f5b2d23f5d4af21bd716f581e3aa1efead0b47119ec691c9d3010",
+    "backend/src/business/ports/purchasing.rs": "7a7630ca8e13dea008b08b79c3e824e0c8d4ffd095f493e573f2ef5728620fb1",
+    "backend/src/business/use_cases/purchasing.rs": "b1273461f50cc90022e5fb7ab3f5c79556f52ceaf86261b970c80149f518ecb3",
+    "backend/src/persistence/dao/mod.rs": "9aa0eac50b3b23369761a827bab8344b73bdb760fda44caa8465cb099e78e881",
+    "backend/src/persistence/dao/purchasing.rs": "9cc2d4494570d69d6c212bc56f8d068736a8c4662095ee87040f4c01ccdd9acd",
+    "backend/src/persistence/dao/receiving.rs": "015c207912b44480181cef065cc2586fe041872547ba984c2e779a8a12d41944",
+    "backend/src/persistence/repositories/mod.rs": "9aa0eac50b3b23369761a827bab8344b73bdb760fda44caa8465cb099e78e881",
+    "backend/src/persistence/repositories/purchasing.rs": "fb8fdae98393c4430c4328e680b0e28974ab5157a48ffad70baf77ed0a9c742a",
+    "backend/src/presentation/controllers/mod.rs": "9aa0eac50b3b23369761a827bab8344b73bdb760fda44caa8465cb099e78e881",
+    "backend/src/presentation/controllers/purchasing.rs": "090a812de0beb15900585f309017d05c6d6e2720fa054a18b4ba4262d4379482",
+    "backend/src/presentation/controllers/receiving.rs": "b7645c217a7726198e572cc1aaf53537c5f38066e5c8fc90ccf78e172de76562",
+    "backend/src/presentation/endpoints/mod.rs": "9aa0eac50b3b23369761a827bab8344b73bdb760fda44caa8465cb099e78e881",
+    "backend/src/presentation/endpoints/purchasing.rs": "ec4bc302f0fd83a149315cbcb57eede386fc0a1e8a176c5ea07ef0150fa67982",
+    "backend/tests/fixtures/purchasing-read-v1.json": "dd7121a6b94437fc9122863c9461cbfe04fe1764f43e790aa8c573a07d5de7b7",
+    "contracts/openapi/purchasing-v1.json": "4cd60cf1d26931f17b903c628bda2370c1a67ffc62d6fcd821d27d6e21836ec2",
+    "docs/qa/pembelian85/READ-API-AND-CALIBRATION-PROOF.json": "c66ac26c28b47a0820ecec0109be0f2787afe10ff3e23f137f22d03ffb503552",
+    "frontend/src/api/purchasing.generated.ts": "ce1c097c7cfaf51395d03ef6e5ad098a7c03813eb74263c03bf4743a533dfd08",
+    "frontend/src/components/PagedTransactions.test.tsx": "d3a2526f52d51f0a0f77cee4de8966a0791f19f3313b5e1a244c6c3d2eb5b5da",
+    "frontend/src/components/PagedTransactions.tsx": "b46147859304ce93da3372305b0ff7419bc66c3c6c6ce42c318770128baa4dac",
+    "frontend/src/components/paged-transactions.scss": "b5ec71b727bfc4a6dd769df132118a181c47cbf17d2eedb9c15ae2fc5181f45a",
+    "frontend/src/purchasing/App.tsx": "5156bd34d54207c5dfe4f42a32aa1881510a9f54aafa64661263bcf2e8c31996",
+    "frontend/src/purchasing/DocumentForm.test.tsx": "619ac279c408a1c2300494b9029b11a507459b12436ae4e8f0b461d6164fdc07",
+    "frontend/src/purchasing/DocumentForm.tsx": "15d33bd62d6a436c8baace80286cd49ac5945eb4f70f3a08013f7ece80b33181",
+    "frontend/src/purchasing/api.ts": "e0bb825960cbc046d98722c58a7821a8ea7928828f76d6fe3351c7d1d600dfaa",
+    "frontend/src/purchasing/main.tsx": "0f740a1d89f051a81e6a460a6cd746b8e3b76900d9244a9df5aefa7af09e766e",
+    "frontend/src/receiving/App.tsx": "39e7e8c71f0f4397d1f679a2489a9281a94c1d413f1cbfa313589dca2aad3d29",
+    "frontend/src/receiving/api.ts": "647f46da3678c6bc5f734885d774836b661f874ed38324a72ebf9fd87f6e2faa",
+    "frontend/vite.config.ts": "7b7141dad6f25f845c3f13d5a1ab1d4b77cb6fcf9addb198b972502343e182ea",
+    "rebuild/app/aset_gate62.py": "8a096a819816e48b6a45de6fd91b599a54a002bacbf050f262a9fa6ffe4db76b",
+    "rebuild/app/frontend_assets.py": "b8302db5ca0b6a5f217bcec01b5723fc95dcb49dfc7a421299b1c80a9bb7a071",
+    "rebuild/app/main.py": "04407cba3f4c6d88f14e1ac2356e4612bb00243ff1d09724cf426b10e56f0840",
+    "rebuild/app/pembelian_bayar.py": "a88dbbdafb0b3e14b21395b31b9f00c3c0cb02ed216d67e1471528aeeef60061",
+    "rebuild/app/pembelian_bayar_web.py": "3c1a49f8653c64fee362584f93ca6e468bbebdccf720a6695a7709bc17548be5",
+    "rebuild/app/pembelian_navigasi67.py": "76e744bc454f441019c749481d8842f76499b534316c9c97e431876624e2dcc8",
+    "rebuild/app/pembelian_web.py": "66654fad60b42b870d60b635ee3a70e6c1cc4b1e968aff0222284b312d65691f",
+    "rebuild/app/purchasing_api.py": "512524c12299fc966f2f54258a475ec6a32d202dc60787547fb2a0fd7cddbce8",
+    "rebuild/app/purchasing_startup69.py": "16912ba7cb3e6dc4f86bb3ad7139b3c2d884037338f9c55564b632111edf62c5",
+    "rebuild/app/purchasing_web.py": "8c5e0b45cbf7fbd2d771681a2264a2dfad56f3938a251f1d9b7f947172c712ca",
+    "rebuild/app/receiving_api.py": "344ca90bd08e2772194d5c86e73ad6f6b14959d57a21a57b306aeef621809418",
+    "rebuild/app/receiving_startup68.py": "06679e5da0ea88fa45d44f5046148aed558ff4c1828072ca468f326b215d0dda",
+    "rebuild/app/receiving_web.py": "866604b85be04e03f26e9b9d2af0353324ec060ba1fbc20ce8f7cc7898a273d9",
+    "rebuild/app/utang_pemasok.py": "b3e137df1624d688387b92898a8249b8037c9efb80d8a5bd0e116892f2dd723f",
+    "rebuild/tests/test_frontend_assets.py": "ac23dbd6c2b4fd50e31744ffa329f3f6f5564b35c7893f456bd80c7cd79c96d1",
+    "rebuild/tests/test_pembelian_bayar.py": "b3d9fd74ad75f2628ee6d0e6ad09e1159a7922142d75f76125bbbf4d3b0e797c",
+    "rebuild/tests/test_purchasing_ingress.py": "47d46f5576172fdd49438a0df9f48cc6d927062ec9764f958bfbd3c5504ffdc6",
+    "rebuild/tests/test_purchasing_web.py": "6dda2c95f302f3f0c8927e2d519dfb6ba8fe482f97931004e66b170c8f2f49d9",
+    "rebuild/tests/test_receiving_startup68.py": "756dd49913b91e9499ffc2607e526b6af97214589550525eff7ec0e847c32602",
+    "rebuild/tools/purchasing69_source.py": "5e425b8819ad04e1d2f9a1929691a43d1996499c18d836b922844e8f61e64324"
   },
   "read_contract": {
-    "paths": 9,
-    "schemas": 31,
-    "wired": false,
-    "read_rpc_installed": false
+    "paths": 10,
+    "wired": true,
+    "read_rpc_installed": true,
+    "fixture_only": true,
+    "registry_sha": "561aecae22950948c4fecb2d840cc86fe417f3c65c91e96e503c279ca40ca4a0",
+    "registry_tail_not_yet_committed_to_populated_fixture": true
+  },
+  "permission_status": "Explicit user approval received and applied fixture-first; no repeat approval needed for the same shared adapters/readers/version scope",
+  "builds": {
+    "typescript": "PASS",
+    "frontend_vite": "PASS",
+    "rust_native_runtime_reader_tests": "PASS",
+    "rust_linux_candidate": "NOT_YET_BUILT",
+    "frontend_warning": "Bootstrap Sass dependency deprecation only"
   }
 }

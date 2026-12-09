@@ -1,10 +1,10 @@
 import type {components} from '../api/purchasing.generated';
 import {request, type Session} from '../receiving/api';
-export {ApiError, date, isZero, priceMinor, priceInput, quantity, rupiah, scope} from '../receiving/api';
+export {ApiError, accessChanged, date, isZero, priceMinor, priceInput, quantity, rupiah, scope} from '../receiving/api';
 export type {Session};
 export type Schema = components['schemas'];
 export const PREFIX='/api/v1/purchasing/settlements';
-export const call=<T>(path:string,session:Session,signal?:AbortSignal,body?:unknown,writing=false)=>request<T>(path,session,signal,body,writing,PREFIX);
+export const call=<T>(path:string,session:Session|null,signal?:AbortSignal,body?:unknown,writing=false)=>request<T>(path,session,signal,body,writing,PREFIX);
 export type Kind='invoice'|'return'|'refund';
 export type Source=Schema['PurchaseSource'];
 export type Stored=Schema['PurchaseStored'];

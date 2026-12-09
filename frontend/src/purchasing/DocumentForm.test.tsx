@@ -7,7 +7,7 @@ import {DocumentForm} from './DocumentForm';
 import {pending,type Kind,type Schema,type Session,type Source,type Stored} from './api';
 const id=(n:number)=>'20000000-0000-4000-8000-'+String(n).padStart(12,'0');
 const session:Session={api_version:'1',actor_id:id(1),company_id:id(2),company_name:'Perusahaan Contoh',csrf_token:'x'.repeat(48),today:'2027-01-13',capabilities:{read:true,write:true}};
-const receipt:Source={kind:'receipt',document_id:id(3),version_id:id(4),revision:1,number:'TRM-2026-000001',supplier:{value:id(5),label:'Pemasok Contoh'},warehouse:{value:id(6),label:'Gudang Contoh'},received_on:'2026-12-28',recognized_on:'2026-12-28',source_on:'2026-12-28',available_minor:'1500000000',items:[{order_item_id:id(7),label:'Barang Contoh',unit:'karung',base_unit:'kg',quantity:'60',remaining:'60',value_minor:'1500000000'}]};
+const receipt:Source={kind:'receipt',document_id:id(3),version_id:id(4),revision:1,number:'TRM-2026-000001',supplier:{value:id(5),label:'Pemasok Contoh'},warehouse:{value:id(6),label:'Gudang Contoh'},received_on:'2026-12-28',recognized_on:'2026-12-28',source_on:'2026-12-28',available_minor:'1500000000',can_create:true,hold_reason:null,items:[{order_item_id:id(7),label:'Barang Contoh',unit:'karung',base_unit:'kg',quantity:'60',remaining:'60',value_minor:'1500000000'}]};
 let mode='ok';let calls:{path:string;body:Schema['PurchaseCommand'];headers:Record<string,string>}[]=[];
 let oldResolve:((r:Response)=>void)|undefined;
 const response=(body:Schema['PurchaseCommand'])=>({fingerprint:'e'.repeat(64),items:body.input&&body.input.kind!=='refund'?body.input.items.map(i=>({order_item_id:i.order_item_id,label:'Barang Contoh',unit:'karung',quantity:i.quantity,base_quantity:'1000',remaining_after:'20',value_minor:'1000000000'})):[],total_minor:'1000000000',journal:[],message:body.kind==='invoice'?'Stok tidak bertambah lagi.':body.kind==='return'?'Kredit pemasok terpisah; kas dan utang asal tetap.':'Refund mengurangi kredit pemasok; bukan pendapatan.'});
@@ -28,11 +28,11 @@ beforeEach(()=>{
   throw new Error('Unexpected API path '+path);
  }));
 });
-function setup(kind:Kind='invoice',source?:Source,stored?:Stored,action?:'update'|'delete'){
+function setup(kind:Kind='invoice',source?:Source,stored?:Stored,action?:'update'|'delete',initial?:Stored['input']){
  source??={...receipt,kind:kind==='invoice'?'receipt':kind==='return'?'invoice':'return',source_on:kind==='invoice'?receipt.source_on:'2027-01-12'};
  const uncertain=vi.fn(),lost=vi.fn(),cancel=vi.fn(),applied=vi.fn();const user=userEvent.setup();
  const cache=new QueryClient({defaultOptions:{queries:{retry:false,gcTime:0},mutations:{retry:false}}});
- const router=createMemoryRouter([{path:'/new',element:<DocumentForm session={session} kind={kind} source={source} stored={stored} action={action}
+ const router=createMemoryRouter([{path:'/new',element:<DocumentForm session={session} kind={kind} source={source} stored={stored} action={action} initial={initial}
   loadAccounts={async()=>({items:[{value:kind==='invoice'?'2110':kind==='return'?'1190':'1101',label:'Akun Contoh'}],page:1,more:false})}
   onCancel={cancel} onUncertain={uncertain} onAccessLost={lost} onApplied={r=>{applied(r);void router.navigate('/done');}}/>},{path:'/done',element:<h1>Detail tersimpan</h1>},{path:'/previous',element:<h1>Daftar sebelumnya</h1>}],{initialEntries:['/previous','/new'],initialIndex:1});
  render(<QueryClientProvider client={cache}><RouterProvider router={router}/></QueryClientProvider>);
@@ -46,6 +46,19 @@ async function fill(user:ReturnType<typeof userEvent.setup>,kind:Kind='invoice')
  await waitFor(()=>expect(screen.getByRole('button',{name:/^Simpan /})).toBeEnabled(),{timeout:2500});
 }
 describe('Purchasing form contract — mocked HTTP, not PostgreSQL proof',()=>{
+ it('duplicate opens a new unsaved document with copied items; Batal has no write',async()=>{
+  const initial:Schema['InvoiceInput']={kind:'invoice',invoice_on:session.today,due_on:null,vendor_number:'',payable_account:'2110',reference:'Salinan contoh',items:[{order_item_id:id(7),quantity:'12'}]};
+  const{user,cancel}=setup('invoice',undefined,undefined,undefined,initial);
+  expect(screen.getByRole('textbox',{name:'Jumlah Barang Contoh'})).toHaveValue('12');expect(screen.getByRole('textbox',{name:'Nomor faktur pemasok'})).toHaveValue('');
+  expect(calls).toHaveLength(0);await user.click(screen.getByRole('button',{name:'Batal'}));expect(cancel).toHaveBeenCalledOnce();expect(calls).toHaveLength(0);
+ });
+ it('duplicate saves as create revision zero with fresh document/event/request identifiers',async()=>{
+  const initial:Schema['InvoiceInput']={kind:'invoice',invoice_on:session.today,due_on:null,vendor_number:'',payable_account:'2110',reference:'Salinan contoh',items:[{order_item_id:id(7),quantity:'12'}]};
+  const{user}=setup('invoice',undefined,undefined,undefined,initial);await user.type(screen.getByRole('textbox',{name:'Nomor faktur pemasok'}),'INV-BARU');await waitFor(()=>expect(screen.getByRole('button',{name:'Simpan tagihan'})).toBeEnabled(),{timeout:2500});
+  await user.click(screen.getByRole('button',{name:'Simpan tagihan'}));await screen.findByRole('heading',{name:'Detail tersimpan'});
+  const body=calls.find(c=>c.path.endsWith('/commands'))!.body;expect(body).toMatchObject({action:'create',revision:0,input:{vendor_number:'INV-BARU',items:[{quantity:'12'}]}});
+  expect(new Set([body.document_id,body.event_id,body.request_id]).size).toBe(3);expect(body.document_id).not.toBe(receipt.document_id);
+ });
  it('keeps source dates and saves invoice once without client price/stock or tax authority',async()=>{
   const{user}=setup();await fill(user);expect(screen.getAllByText('28-12-2026').length).toBeGreaterThan(0);expect(calls.filter(c=>c.path.endsWith('/commands'))).toHaveLength(0);
   await user.dblClick(screen.getByRole('button',{name:'Simpan tagihan'}));await screen.findByRole('heading',{name:'Detail tersimpan'});

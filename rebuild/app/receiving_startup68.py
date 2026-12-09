@@ -49,16 +49,24 @@ def catalogue_checks():
  yield CATALOG,None,EXPECTED
 
 def ready(c):
- return pinned()and installed(c)and c.execute(AVAILABLE).fetchone()==(True,)and all(c.execute(q,p).fetchone()==(e,)for q,p,e in catalogue_checks())
+ if not pinned():return False
+ from . import purchasing_startup69 as successor
+ if successor.installed(c):return successor.ready(c)
+ return installed(c)and c.execute(AVAILABLE).fetchone()==(True,)and all(c.execute(q,p).fetchone()==(e,)for q,p,e in catalogue_checks())
 
 async def async_ready(c):
- if not pinned()or await(await c.execute(FOOTPRINT)).fetchone()!=(True,):return False
+ if not pinned():return False
+ from . import purchasing_startup69 as successor
+ if await(await c.execute(successor.STARTUP_FOOTPRINT)).fetchone()==(True,):return await successor.async_ready(c)
+ if await(await c.execute(FOOTPRINT)).fetchone()!=(True,):return False
  if await(await c.execute(AVAILABLE)).fetchone()!=(True,):return False
  for q,p,e in catalogue_checks():
   if await(await c.execute(q,p)).fetchone()!=(e,):return False
  return True
 
 def expected_system_catalogue(c):
+ from . import purchasing_startup69 as successor
+ if successor.installed(c):return successor.expected_system_catalogue(c)
  present=c.execute(STARTUP_FOOTPRINT).fetchone()
  if present==(False,):return None
  if present!=(True,)or not ready(c):raise ValueError('Metadata Penerimaan Barang belum terverifikasi.')

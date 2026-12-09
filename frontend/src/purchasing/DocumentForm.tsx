@@ -2,10 +2,11 @@ import {useEffect,useMemo,useRef,useState} from 'react';
 import {useForm} from 'react-hook-form';
 import {useBlocker} from 'react-router-dom';
 import {SearchSelect,type Choice,type LoadChoices} from '../components/SearchSelect';
-import {ApiError,call,date,forget,isZero,priceInput,priceMinor,quantity,remember,rupiah,scope,type Kind,type Schema,type Session,type Source,type Stored} from './api';
+import {ApiError,accessChanged,call,date,forget,isZero,priceInput,priceMinor,quantity,remember,rupiah,scope,type Kind,type Schema,type Session,type Source,type Stored} from './api';
 
 type Values={day:string;due:string;vendor_number:string;account:string;reference:string;reason:string;amount:string;items:{order_item_id:string;quantity:string}[]};
 type Props={session:Session;kind:Kind;source:Source;stored?:Stored;action?:'update'|'delete';
+ initial?:Schema['InvoiceInput']|Schema['ReturnInput']|Schema['RefundInput'];
  loadAccounts:LoadChoices;
  onCancel:()=>void;onApplied:(result:Schema['PurchaseApplied'])=>void;onUncertain:()=>void;onAccessLost:()=>void};
 const names={invoice:'tagihan',return:'retur',refund:'penerimaan refund'};
@@ -14,8 +15,8 @@ const micros=(v:string)=>{const[a,b='']=v.replace(',','.').split('.');return Big
 
 /** One explicit save. Source facts are read-only; no browser valuation or
  * implicit allocation, refund, stock recognition or document save occurs. */
-export function DocumentForm({session,kind,source,stored,action,loadAccounts,onCancel,onApplied,onUncertain,onAccessLost}:Props){
- const original=stored?.input,editing=!!stored,deleting=action==='delete';
+export function DocumentForm({session,kind,source,stored,initial,action,loadAccounts,onCancel,onApplied,onUncertain,onAccessLost}:Props){
+ const original=stored?.input??initial,editing=!!stored,deleting=action==='delete';
  const originalDay=original?(original.kind==='invoice'?original.invoice_on:original.kind==='return'?original.returned_on:original.refunded_on):session.today;
  const originalAccount=original?(original.kind==='invoice'?original.payable_account:original.kind==='return'?original.vendor_credit_account:original.cash_account):'';
  const [account,setAccount]=useState<Choice|null>(originalAccount?{value:originalAccount,label:originalAccount}:null);
@@ -55,7 +56,7 @@ export function DocumentForm({session,kind,source,stored,action,loadAccounts,onC
   setPreview(null);setPreviewError('');
   if(!command||uncertain)return;
   const abort=new AbortController();
-  const timer=setTimeout(()=>{setChecking(true);void call<Schema['PurchasePreview']>('/preview',session,abort.signal,command).then(data=>{if(!abort.signal.aborted)setPreview({key,data});}).catch(error=>{if(abort.signal.aborted)return;setPreviewError(errorText(error));if(error instanceof ApiError&&[401,403].includes(error.status))onAccessLost();}).finally(()=>{if(!abort.signal.aborted)setChecking(false);});},250);
+  const timer=setTimeout(()=>{setChecking(true);void call<Schema['PurchasePreview']>('/preview',session,abort.signal,command).then(data=>{if(!abort.signal.aborted)setPreview({key,data});}).catch(error=>{if(abort.signal.aborted)return;setPreviewError(errorText(error));if(accessChanged(error))onAccessLost();}).finally(()=>{if(!abort.signal.aborted)setChecking(false);});},250);
   return()=>{clearTimeout(timer);abort.abort();setChecking(false);};
  },[key,attempt,uncertain]);
  const blocker=useBlocker(({currentLocation,nextLocation})=>!complete.current&&!leaving.current&&(dirty||busy||uncertain)&&currentLocation.key!==nextLocation.key);
@@ -76,7 +77,7 @@ export function DocumentForm({session,kind,source,stored,action,loadAccounts,onC
    complete.current=true;forget(session);form.reset(values);onApplied(result);
   }catch(error){
    if(sent&&(!(error instanceof ApiError)||error.detail.code==='write_unknown')){setUncertain(true);onUncertain();}
-   else{forget(session);setPreview(null);setSaveError(sent?errorText(error):'Status permintaan tidak dapat disimpan di browser. Simpan belum dikirim.');if(error instanceof ApiError&&[401,403].includes(error.status))onAccessLost();}
+   else{forget(session);setPreview(null);setSaveError(sent?errorText(error):'Status permintaan tidak dapat disimpan di browser. Simpan belum dikirim.');if(accessChanged(error))onAccessLost();}
   }finally{if(!complete.current){lock.current=false;setBusy(false);}}
  });
  if(!sourceMatches)return <div role="alert" className="receiving-error">Jenis sumber tidak sesuai. Buka kembali dari detail transaksi yang benar; tidak ada perubahan disimpan.</div>;

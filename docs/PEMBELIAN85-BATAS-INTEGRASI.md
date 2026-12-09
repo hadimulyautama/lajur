@@ -1,8 +1,9 @@
 # Batas integrasi paket85 yang tersisa
 
 9 Desember 2026. Proposal konkret untuk melanjutkan paket yang sama, bukan
-fitur baru atau permintaan deploy rutin. **Belum diterapkan** untuk bagian
-costing yang ditolak. Beta tetap84. Pemilik kode/skema/rilis: root.
+fitur baru atau permintaan deploy rutin. Riwayat penolakan di bawah disimpan;
+disposisi terakhir sudah menyatakan izin khusus diterima dan fixture diterapkan.
+Beta tetap84. Pemilik kode/skema/rilis: root.
 
 ## Disposisi izin sebelumnya
 

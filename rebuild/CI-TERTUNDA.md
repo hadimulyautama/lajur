@@ -1251,3 +1251,12 @@ PASS pada500MB/CPU0,5. Sampel puncak457.068.544byte/20ms, bukan kernelpeak.
 FullCI NOT_RUN; targetedremote exact delta masih wajib sebelum promosi ulang.
 Beta source67 sudah dipulihkan dengan dua fullsnapshot unchanged/UNFROZEN;
 jangan menyatakan percobaan da399... PASS atau mengulang SQL lama.
+
+## Paket85 — checkpoint pembaca/UI/kalibrasi69, 9Desember
+Cabang fitur/pembelian-paket85-des9, penerus6c3054c. FullCI NOT_RUN dan
+belum ada push/deploy. Bukti per kelompok, hash berkas, serta source69
+561aecae22950948c4fecb2d840cc86fe417f3c65c91e96e503c279ca40ca4a0
+ada di docs/qa/pembelian85/CHECKPOINT.json. SQL fixture/core, form mocks,
+API ingress/session, list paging, Rust DTO dan build lulus sesuai cakupan;
+bukan kelulusan penuh atau browser terpadu. Pengujian akhir HTTP/browser,
+konkurensi, operator/cadangan/pemulihan dan targeted remote exact tertunda.
