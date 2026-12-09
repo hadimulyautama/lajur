@@ -1,0 +1,106 @@
+import {useEffect,useMemo,useRef,useState} from 'react';
+import {useForm} from 'react-hook-form';
+import {useBlocker} from 'react-router-dom';
+import {SearchSelect,type Choice,type LoadChoices} from '../components/SearchSelect';
+import {ApiError,call,date,forget,isZero,priceInput,priceMinor,quantity,remember,rupiah,scope,type Kind,type Schema,type Session,type Source,type Stored} from './api';
+
+type Values={day:string;due:string;vendor_number:string;account:string;reference:string;reason:string;amount:string;items:{order_item_id:string;quantity:string}[]};
+type Props={session:Session;kind:Kind;source:Source;stored?:Stored;action?:'update'|'delete';
+ loadAccounts:LoadChoices;
+ onCancel:()=>void;onApplied:(result:Schema['PurchaseApplied'])=>void;onUncertain:()=>void;onAccessLost:()=>void};
+const names={invoice:'tagihan',return:'retur',refund:'penerimaan refund'};
+const errorText=(error:unknown)=>error instanceof Error?error.message:'Periksa isian dan coba lagi.';
+const micros=(v:string)=>{const[a,b='']=v.replace(',','.').split('.');return BigInt(a||'0')*1000000n+BigInt(b.padEnd(6,'0'));};
+
+/** One explicit save. Source facts are read-only; no browser valuation or
+ * implicit allocation, refund, stock recognition or document save occurs. */
+export function DocumentForm({session,kind,source,stored,action,loadAccounts,onCancel,onApplied,onUncertain,onAccessLost}:Props){
+ const original=stored?.input,editing=!!stored,deleting=action==='delete';
+ const originalDay=original?(original.kind==='invoice'?original.invoice_on:original.kind==='return'?original.returned_on:original.refunded_on):session.today;
+ const originalAccount=original?(original.kind==='invoice'?original.payable_account:original.kind==='return'?original.vendor_credit_account:original.cash_account):'';
+ const [account,setAccount]=useState<Choice|null>(originalAccount?{value:originalAccount,label:originalAccount}:null);
+ const [ids]=useState(()=>({request_id:crypto.randomUUID(),event_id:crypto.randomUUID(),document_id:stored?.document_id??crypto.randomUUID()}));
+ const form=useForm<Values>({defaultValues:{day:originalDay,due:original?.kind==='invoice'?(original.due_on??''):'',vendor_number:original?.kind==='invoice'?original.vendor_number:'',account:originalAccount,reference:original?.reference??'',reason:'',amount:original?.kind==='refund'?priceInput(original.amount_minor):'',items:source.items.map(item=>({order_item_id:item.order_item_id,quantity:original&&original.kind!=='refund'?(original.items.find(x=>x.order_item_id===item.order_item_id)?.quantity??''):kind==='invoice'?item.remaining:''}))},mode:'onChange'});
+ const values=form.watch();
+ const [preview,setPreview]=useState<{key:string;data:Schema['PurchasePreview']}|null>(null);
+ const [checking,setChecking]=useState(false),[previewError,setPreviewError]=useState(''),[attempt,setAttempt]=useState(0);
+ const [busy,setBusy]=useState(false),[uncertain,setUncertain]=useState(false),[saveError,setSaveError]=useState('');
+ const lock=useRef(false),complete=useRef(false),leaving=useRef(false);
+ const dirty=form.formState.isDirty;
+ const expectedSource=kind==='invoice'?'receipt':kind==='return'?'invoice':'return';
+ const sourceMatches=source.kind===expectedSource&&(!stored||stored.kind===kind);
+ const command=useMemo<Schema['PurchaseCommand']|null>(()=>{
+  if(!sourceMatches||editing&&!values.reason.trim())return null;
+  const base={...ids,company_id:session.company_id,source:{kind:expectedSource,document_id:source.document_id,version_id:source.version_id,revision:source.revision},reason:values.reason.trim(),fingerprint:null,kind};
+  if(deleting)return {...base,action:'delete',revision:stored!.revision,input:null} as Schema['PurchaseCommand'];
+  if(!values.day||!values.account)return null;
+  const selected=values.items.filter(x=>x.quantity.trim()&&!isZero(x.quantity));
+  if(kind!=='refund'&&(!selected.length||selected.some(x=>{
+   const q=quantity(x.quantity),item=source.items.find(i=>i.order_item_id===x.order_item_id);
+   return !q||!item||micros(q)>micros(item.remaining);
+  })))return null;
+  const items=selected.map(x=>({order_item_id:x.order_item_id,quantity:quantity(x.quantity)!}));
+  let input:Schema['InvoiceInput']|Schema['ReturnInput']|Schema['RefundInput'];
+  if(kind==='invoice'){
+   if(!values.vendor_number.trim())return null;
+   input={kind,invoice_on:values.day,due_on:values.due||null,vendor_number:values.vendor_number.trim(),payable_account:values.account,reference:values.reference.trim(),items};
+  }else if(kind==='return')input={kind,returned_on:values.day,vendor_credit_account:values.account,reference:values.reference.trim(),items};
+  else{const amount=priceMinor(values.amount);if(!amount||BigInt(amount)>100000000000000n)return null;input={kind,refunded_on:values.day,cash_account:values.account,amount_minor:amount,reference:values.reference.trim()};}
+  // The matched source/kind and input discriminants above correspond to the
+  // generated union. The backend independently verifies that relationship.
+  return {...base,action:editing?'update':'create',revision:stored?.revision??0,input} as Schema['PurchaseCommand'];
+ },[JSON.stringify(values),sourceMatches,editing,deleting,source.document_id,source.version_id,source.revision,expectedSource,kind,ids,session.company_id,stored?.revision]);
+ const key=JSON.stringify(command);
+ useEffect(()=>{
+  setPreview(null);setPreviewError('');
+  if(!command||uncertain)return;
+  const abort=new AbortController();
+  const timer=setTimeout(()=>{setChecking(true);void call<Schema['PurchasePreview']>('/preview',session,abort.signal,command).then(data=>{if(!abort.signal.aborted)setPreview({key,data});}).catch(error=>{if(abort.signal.aborted)return;setPreviewError(errorText(error));if(error instanceof ApiError&&[401,403].includes(error.status))onAccessLost();}).finally(()=>{if(!abort.signal.aborted)setChecking(false);});},250);
+  return()=>{clearTimeout(timer);abort.abort();setChecking(false);};
+ },[key,attempt,uncertain]);
+ const blocker=useBlocker(({currentLocation,nextLocation})=>!complete.current&&!leaving.current&&(dirty||busy||uncertain)&&currentLocation.key!==nextLocation.key);
+ useEffect(()=>{if(blocker.state!=='blocked')return;if(busy||uncertain){blocker.reset();return;}if(confirm('Tinggalkan isian yang belum disimpan?')){leaving.current=true;blocker.proceed();}else blocker.reset();},[blocker,busy,uncertain]);
+ useEffect(()=>{
+  const unload=(e:BeforeUnloadEvent)=>{if(!complete.current&&!leaving.current&&(dirty||busy||uncertain)){e.preventDefault();e.returnValue='';}};
+  const click=(e:MouseEvent)=>{const a=(e.target as Element)?.closest('a');if(!a||e.defaultPrevented||e.button!==0||e.metaKey||e.ctrlKey||e.altKey||e.shiftKey||a.target==='_blank'||a.href===location.href||complete.current||leaving.current)return;if(busy||uncertain){e.preventDefault();e.stopPropagation();}else if(dirty&&!confirm('Tinggalkan isian yang belum disimpan?')){e.preventDefault();e.stopPropagation();}};
+  window.addEventListener('beforeunload',unload);document.addEventListener('click',click,true);return()=>{window.removeEventListener('beforeunload',unload);document.removeEventListener('click',click,true);};
+ },[dirty,busy,uncertain]);
+ const cancel=()=>{if(busy||uncertain)return;if(!dirty||confirm('Batalkan isian yang belum disimpan?')){leaving.current=true;onCancel();}};
+ const submit=form.handleSubmit(async()=>{
+  if(lock.current||uncertain||!command||!preview||preview.key!==key||checking)return;
+  lock.current=true;setBusy(true);setSaveError('');let sent=false;
+  try{
+   remember(session,{...ids,kind});sent=true;
+   const result=await call<Schema['PurchaseApplied']>('/commands',session,undefined,{...command,fingerprint:preview.data.fingerprint},true);
+   if(result.document_id!==ids.document_id||result.event_id!==ids.event_id||result.revision!==(stored?.revision??0)+1)throw new ApiError({code:'write_unknown',message:'Respons Simpan tidak cocok; periksa status permintaan.',fields:[],request_id:ids.request_id},503);
+   complete.current=true;forget(session);form.reset(values);onApplied(result);
+  }catch(error){
+   if(sent&&(!(error instanceof ApiError)||error.detail.code==='write_unknown')){setUncertain(true);onUncertain();}
+   else{forget(session);setPreview(null);setSaveError(sent?errorText(error):'Status permintaan tidak dapat disimpan di browser. Simpan belum dikirim.');if(error instanceof ApiError&&[401,403].includes(error.status))onAccessLost();}
+  }finally{if(!complete.current){lock.current=false;setBusy(false);}}
+ });
+ if(!sourceMatches)return <div role="alert" className="receiving-error">Jenis sumber tidak sesuai. Buka kembali dari detail transaksi yang benar; tidak ada perubahan disimpan.</div>;
+ const accountLabel=kind==='invoice'?'Akun utang pemasok':kind==='return'?'Akun kredit pemasok':'Diterima ke rekening';
+ return <form className="receiving-form" onSubmit={submit}>
+  <section className="receiving-section"><div className="receiving-heading"><div><span className="eyebrow">{source.supplier.label} · {source.number}</span><h2>{deleting?'Hapus ':editing?'Ubah ':'Buat '}{names[kind]}</h2></div><button type="button" className="btn btn-outline-secondary back-link" onClick={cancel} disabled={busy||uncertain}>← Kembali</button></div>
+   <p>{kind==='invoice'?'Tagihan memakai barang yang sudah diterima dan diakui. Stok tidak ditambah lagi.':kind==='return'?'Catat barang yang benar-benar dikembalikan. Kredit pemasok terpisah dari pembayaran dan refund.':'Catat uang yang benar-benar diterima dari pemasok. Retur saja tidak membuat kas bertambah.'}</p>
+   <dl className="purchase-source"><dt>Dokumen sumber</dt><dd>{source.number} · versi {source.revision}</dd><dt>Gudang</dt><dd>{source.warehouse.label}</dd><dt>Barang tiba</dt><dd>{date(source.received_on)}</dd><dt>Pengakuan persediaan</dt><dd>{date(source.recognized_on)}</dd><dt>Tanggal sumber {source.kind==='invoice'?'tagihan':source.kind==='return'?'retur':'penerimaan'}</dt><dd>{date(source.source_on)}</dd></dl>
+   {deleting&&<p>Hapus membalik pencatatan yang salah pada tanggal asal bila status dan periode mengizinkan. Ini tidak menyatakan barang diretur atau uang diterima.</p>}
+  </section>
+  {!deleting&&<fieldset className="receiving-section" disabled={busy||uncertain}>
+   <div className="field-grid"><label>{kind==='invoice'?'Tanggal faktur pemasok':kind==='return'?'Tanggal barang dikembalikan':'Tanggal uang diterima'}<input type="date" required max={session.today} readOnly={editing} {...form.register('day')}/></label>
+    {kind==='invoice'&&<><label>Nomor faktur pemasok<input required maxLength={120} {...form.register('vendor_number')}/></label><label>Jatuh tempo (opsional)<input type="date" min={values.day} {...form.register('due')}/></label></>}
+    <SearchSelect label={accountLabel} value={account} required load={loadAccounts} scope={scope(session).join('|')+'|purchasing|'+kind} onChange={choice=>{setAccount(choice);form.setValue('account',choice?.value??'',{shouldDirty:true});}} onAccessChanged={onAccessLost}/>
+    <label>Referensi<input maxLength={240} {...form.register('reference')}/></label></div>
+   {kind==='refund'?<><p>Kredit pemasok tersedia {rupiah(source.available_minor)}. Tagihan asal tidak dilunasi otomatis.</p><label>Jumlah diterima (Rp)<input required inputMode="decimal" {...form.register('amount',{validate:v=>!!priceMinor(v)||'Isi jumlah positif, maksimal dua desimal.'})}/><span role={form.formState.errors.amount?'alert':undefined}>{form.formState.errors.amount?.message}</span></label></>:<><h3>{kind==='invoice'?'Barang yang ditagih':'Barang yang dikembalikan'}</h3><div className="receiving-items">{source.items.map((item,i)=><div className="receiving-item" key={item.order_item_id}><div><strong>{item.label}</strong><small>Sumber {item.quantity} {item.unit} · Tersedia {item.remaining} {item.unit}</small><small>Nilai sumber {rupiah(item.value_minor)} · satuan historis {item.unit}/{item.base_unit}</small></div><label>Jumlah ({item.unit})<input inputMode="decimal" aria-label={'Jumlah '+item.label} aria-invalid={!!form.formState.errors.items?.[i]?.quantity} aria-describedby={'purchase-item-'+item.order_item_id} {...form.register(('items.'+i+'.quantity')as`items.${number}.quantity`,{validate:v=>!v||isZero(v)||!!quantity(v)&&micros(quantity(v)!)<=micros(item.remaining)||'Isi jumlah sah yang tidak melampaui sisa sumber.'})}/><span id={'purchase-item-'+item.order_item_id} className="field-error">{form.formState.errors.items?.[i]?.quantity?.message}</span></label></div>)}</div><p className="muted">Kosongkan atau isi 0 untuk baris yang tidak dipilih. Harga mengikuti sumber. Selisih harga atau PPN di luar kontrak sumber harus ditangani terpisah; tidak diabaikan.</p></>}
+  </fieldset>}
+  {editing&&<section className="receiving-section"><label>Alasan {deleting?'hapus':'perubahan'}<input required maxLength={240} disabled={busy||uncertain} {...form.register('reason')}/></label></section>}
+  <section className="receiving-section receiving-impact" aria-labelledby="purchase-impact" aria-busy={checking}><h3 id="purchase-impact">Dampak sebelum Simpan</h3>
+   {checking?<p role="status">Menghitung dampak…</p>:preview?.key===key?<><p>{preview.data.message}</p><div className="receiving-items">{preview.data.items.map(item=><div key={item.order_item_id}><strong>{item.label}</strong><span>{item.quantity} {item.unit} · Nilai {rupiah(item.value_minor)}</span><small>Sisa setelah ini {item.remaining_after} {item.unit}</small></div>)}</div><strong>Total {rupiah(preview.data.total_minor)}</strong>{preview.data.journal.length>0&&<div className="table-wrap" role="region" tabIndex={0} aria-label="Dampak jurnal"><table><caption>Termasuk pembalik bila ada</caption><thead><tr><th>Akun</th><th>Debit</th><th>Kredit</th></tr></thead><tbody>{preview.data.journal.map((line,i)=><tr key={i}><td>{line.account} · {line.label}</td><td>{rupiah(line.debit_minor)}</td><td>{rupiah(line.credit_minor)}</td></tr>)}</tbody></table></div>}</>:<p role={previewError?'alert':'status'}>{previewError||(deleting?'Isi alasan Hapus untuk melihat pembalik.':'Lengkapi tanggal, akun dan rincian transaksi. Dampak resmi tampil otomatis.')}</p>}
+   {previewError&&<button type="button" className="btn btn-outline-secondary" onClick={()=>setAttempt(n=>n+1)}>Hitung ulang dampak</button>}
+  </section>
+  {saveError&&<div role="alert" className="receiving-error">{saveError} Isian tetap ada.</div>}
+  {uncertain&&<div role="alert" className="receiving-error">Hasil Simpan belum pasti. Isian dikunci; periksa status permintaan yang sama sebelum melakukan transaksi lain.</div>}
+  <div className="receiving-actions"><button type="button" className="btn btn-outline-secondary" disabled={busy||uncertain} onClick={cancel}>Batal</button><button type="submit" className={'btn '+(deleting?'btn-danger':'btn-primary')} disabled={busy||uncertain||checking||!preview||preview.key!==key||!session.capabilities.write}>{busy?'Menyimpan…':deleting?'Hapus '+names[kind]:'Simpan '+names[kind]}</button></div>
+ </form>;
+}

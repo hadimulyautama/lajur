@@ -12,6 +12,14 @@ Status: kontrak/review sumber selesai; implementasi, pengujian runtime,
 push dan deployment paket ini **belum selesai**. Paket85 adalah label internal,
 belum nomor PR atau deployment. Tidak ada tanggal rilis yang dijanjikan.
 
+Checkpoint implementasi9Des: model/validasi Rust, alokasi minor, draft OpenAPI
+dan tipe TypeScript, formulir Tagihan/Retur/Refund serta kandidat SQL69 sudah
+tersimpan. UI19tes HTTPmock dan TypeScript lulus; DDL/private source adapters
+dan rollbacksource68 lulus, belum QA posting atau browser terpadu.
+Validator akhir empat tabel baru ditolak automatic approval review dan **belum
+diterapkan**. [Scope pengaman, risiko dan izin yang diperlukan](PEMBELIAN85-PENGAMAN-DAN-IZIN.md).
+Tidak ada push, deploy, GRANT, mutasi Beta atau CI penuh dari checkpoint ini.
+
 ## Baseline dan pemilik
 
 Beta #84 `d85051f05f03c22a662712901dec0a950f75dd05`, skema0068,

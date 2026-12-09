@@ -1,0 +1,1592 @@
+{
+  "openapi": "3.1.1",
+  "info": {
+    "title": "Lajur Purchase Settlement API",
+    "version": "1.0.0-draft",
+    "description": "IN-PROGRESS combined package; not deployed. Invoice from recognized receipt without duplicate stock. Returns create supplier credit; refund separate. No PadiFlow integration."
+  },
+  "servers": [
+    {
+      "url": "/"
+    }
+  ],
+  "security": [
+    {
+      "StaffSession": []
+    }
+  ],
+  "paths": {
+    "/api/v1/purchasing/settlements/preview": {
+      "post": {
+        "operationId": "purchaseSettlementPreview",
+        "tags": [
+          "PurchaseSettlement"
+        ],
+        "parameters": [
+          {
+            "name": "X-Lajur-Company",
+            "in": "header",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid",
+              "pattern": "^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$"
+            }
+          },
+          {
+            "name": "X-CSRF-Token",
+            "in": "header",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "minLength": 40,
+              "maxLength": 100
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "headers": {
+              "Cache-Control": {
+                "schema": {
+                  "type": "string",
+                  "const": "no-store"
+                }
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PurchasePreview"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Request rejected or unavailable; no sensitive diagnostics.",
+            "headers": {
+              "Cache-Control": {
+                "schema": {
+                  "type": "string",
+                  "const": "no-store"
+                }
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Request rejected or unavailable; no sensitive diagnostics.",
+            "headers": {
+              "Cache-Control": {
+                "schema": {
+                  "type": "string",
+                  "const": "no-store"
+                }
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Request rejected or unavailable; no sensitive diagnostics.",
+            "headers": {
+              "Cache-Control": {
+                "schema": {
+                  "type": "string",
+                  "const": "no-store"
+                }
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "Request rejected or unavailable; no sensitive diagnostics.",
+            "headers": {
+              "Cache-Control": {
+                "schema": {
+                  "type": "string",
+                  "const": "no-store"
+                }
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "413": {
+            "description": "Request rejected or unavailable; no sensitive diagnostics.",
+            "headers": {
+              "Cache-Control": {
+                "schema": {
+                  "type": "string",
+                  "const": "no-store"
+                }
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Request rejected or unavailable; no sensitive diagnostics.",
+            "headers": {
+              "Cache-Control": {
+                "schema": {
+                  "type": "string",
+                  "const": "no-store"
+                }
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "Request rejected or unavailable; no sensitive diagnostics.",
+            "headers": {
+              "Cache-Control": {
+                "schema": {
+                  "type": "string",
+                  "const": "no-store"
+                }
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "415": {
+            "description": "Tipe konten tidak didukung; tidak ada penyimpanan.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          }
+        },
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/PurchaseCommand"
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/purchasing/settlements/commands": {
+      "post": {
+        "operationId": "purchaseSettlementApply",
+        "tags": [
+          "PurchaseSettlement"
+        ],
+        "parameters": [
+          {
+            "name": "X-Lajur-Company",
+            "in": "header",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid",
+              "pattern": "^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$"
+            }
+          },
+          {
+            "name": "X-CSRF-Token",
+            "in": "header",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "minLength": 40,
+              "maxLength": 100
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "headers": {
+              "Cache-Control": {
+                "schema": {
+                  "type": "string",
+                  "const": "no-store"
+                }
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PurchaseApplied"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Request rejected or unavailable; no sensitive diagnostics.",
+            "headers": {
+              "Cache-Control": {
+                "schema": {
+                  "type": "string",
+                  "const": "no-store"
+                }
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Request rejected or unavailable; no sensitive diagnostics.",
+            "headers": {
+              "Cache-Control": {
+                "schema": {
+                  "type": "string",
+                  "const": "no-store"
+                }
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Request rejected or unavailable; no sensitive diagnostics.",
+            "headers": {
+              "Cache-Control": {
+                "schema": {
+                  "type": "string",
+                  "const": "no-store"
+                }
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "Request rejected or unavailable; no sensitive diagnostics.",
+            "headers": {
+              "Cache-Control": {
+                "schema": {
+                  "type": "string",
+                  "const": "no-store"
+                }
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "413": {
+            "description": "Request rejected or unavailable; no sensitive diagnostics.",
+            "headers": {
+              "Cache-Control": {
+                "schema": {
+                  "type": "string",
+                  "const": "no-store"
+                }
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Request rejected or unavailable; no sensitive diagnostics.",
+            "headers": {
+              "Cache-Control": {
+                "schema": {
+                  "type": "string",
+                  "const": "no-store"
+                }
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "Request rejected or unavailable; no sensitive diagnostics.",
+            "headers": {
+              "Cache-Control": {
+                "schema": {
+                  "type": "string",
+                  "const": "no-store"
+                }
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "201": {
+            "description": "First commit; 200 for an exact replay.",
+            "headers": {
+              "Cache-Control": {
+                "schema": {
+                  "type": "string",
+                  "const": "no-store"
+                }
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PurchaseApplied"
+                }
+              }
+            }
+          },
+          "415": {
+            "description": "Tipe konten tidak didukung; tidak ada penyimpanan.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          }
+        },
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/PurchaseApplyCommand"
+              }
+            }
+          }
+        }
+      }
+    }
+  },
+  "components": {
+    "securitySchemes": {
+      "StaffSession": {
+        "type": "apiKey",
+        "in": "cookie",
+        "name": "lajur_session"
+      }
+    },
+    "schemas": {
+      "Id": {
+        "type": "string",
+        "format": "uuid",
+        "pattern": "^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$"
+      },
+      "Quantity": {
+        "type": "string",
+        "pattern": "^(0|[1-9][0-9]{0,9})([.][0-9]{1,6})?$",
+        "description": "Decimal source/base quantity, maximum 1e9 and six decimals; never JSON floating point."
+      },
+      "Minor": {
+        "type": "string",
+        "pattern": "^(0|[1-9][0-9]{0,14})$",
+        "description": "Integer minor currency units, never floating point. Unit price positive; a derived rounded amount may be zero."
+      },
+      "Fingerprint": {
+        "type": "string",
+        "pattern": "^[0-9a-f]{64}$"
+      },
+      "FieldError": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "field": {
+            "type": "string"
+          },
+          "message": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "field",
+          "message"
+        ]
+      },
+      "Error": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "code": {
+            "type": "string",
+            "enum": [
+              "validation",
+              "unauthenticated",
+              "forbidden",
+              "not_found",
+              "conflict",
+              "period_closed",
+              "stock_dependency",
+              "insufficient_source",
+              "duplicate_request",
+              "expired_preview",
+              "unavailable",
+              "write_unknown"
+            ]
+          },
+          "message": {
+            "type": "string"
+          },
+          "fields": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/FieldError"
+            }
+          },
+          "request_id": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "uuid",
+                "pattern": "^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          }
+        },
+        "required": [
+          "code",
+          "message",
+          "fields",
+          "request_id"
+        ]
+      },
+      "JournalLine": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "account": {
+            "type": "string"
+          },
+          "label": {
+            "type": "string"
+          },
+          "debit_minor": {
+            "$ref": "#/components/schemas/Minor"
+          },
+          "credit_minor": {
+            "$ref": "#/components/schemas/Minor"
+          }
+        },
+        "required": [
+          "account",
+          "label",
+          "debit_minor",
+          "credit_minor"
+        ]
+      },
+      "PurchaseItem": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "order_item_id": {
+            "$ref": "#/components/schemas/Id"
+          },
+          "quantity": {
+            "$ref": "#/components/schemas/Quantity"
+          }
+        },
+        "required": [
+          "order_item_id",
+          "quantity"
+        ]
+      },
+      "InvoiceInput": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "kind": {
+            "const": "invoice"
+          },
+          "invoice_on": {
+            "type": "string",
+            "format": "date",
+            "pattern": "^[0-9]{4}-[0-9]{2}-[0-9]{2}$"
+          },
+          "due_on": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "date",
+                "pattern": "^[0-9]{4}-[0-9]{2}-[0-9]{2}$"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "vendor_number": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 120
+          },
+          "payable_account": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 64
+          },
+          "reference": {
+            "type": "string",
+            "minLength": 0,
+            "maxLength": 240
+          },
+          "items": {
+            "type": "array",
+            "minItems": 1,
+            "maxItems": 40,
+            "items": {
+              "$ref": "#/components/schemas/PurchaseItem"
+            }
+          }
+        },
+        "required": [
+          "kind",
+          "invoice_on",
+          "vendor_number",
+          "payable_account",
+          "reference",
+          "items"
+        ]
+      },
+      "ReturnInput": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "kind": {
+            "const": "return"
+          },
+          "returned_on": {
+            "type": "string",
+            "format": "date",
+            "pattern": "^[0-9]{4}-[0-9]{2}-[0-9]{2}$"
+          },
+          "vendor_credit_account": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 64
+          },
+          "reference": {
+            "type": "string",
+            "minLength": 0,
+            "maxLength": 240
+          },
+          "items": {
+            "type": "array",
+            "minItems": 1,
+            "maxItems": 40,
+            "items": {
+              "$ref": "#/components/schemas/PurchaseItem"
+            }
+          }
+        },
+        "required": [
+          "kind",
+          "returned_on",
+          "vendor_credit_account",
+          "reference",
+          "items"
+        ]
+      },
+      "RefundInput": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "kind": {
+            "const": "refund"
+          },
+          "refunded_on": {
+            "type": "string",
+            "format": "date",
+            "pattern": "^[0-9]{4}-[0-9]{2}-[0-9]{2}$"
+          },
+          "cash_account": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 64
+          },
+          "amount_minor": {
+            "$ref": "#/components/schemas/Minor"
+          },
+          "reference": {
+            "type": "string",
+            "minLength": 0,
+            "maxLength": 240
+          }
+        },
+        "required": [
+          "kind",
+          "refunded_on",
+          "cash_account",
+          "amount_minor",
+          "reference"
+        ]
+      },
+      "PurchaseCommand": {
+        "oneOf": [
+          {
+            "type": "object",
+            "additionalProperties": false,
+            "properties": {
+              "company_id": {
+                "$ref": "#/components/schemas/Id"
+              },
+              "request_id": {
+                "$ref": "#/components/schemas/Id"
+              },
+              "event_id": {
+                "$ref": "#/components/schemas/Id"
+              },
+              "document_id": {
+                "$ref": "#/components/schemas/Id"
+              },
+              "revision": {
+                "type": "integer",
+                "minimum": 0,
+                "maximum": 0
+              },
+              "kind": {
+                "const": "invoice"
+              },
+              "action": {
+                "const": "create"
+              },
+              "source": {
+                "type": "object",
+                "additionalProperties": false,
+                "properties": {
+                  "kind": {
+                    "const": "receipt"
+                  },
+                  "document_id": {
+                    "$ref": "#/components/schemas/Id"
+                  },
+                  "version_id": {
+                    "$ref": "#/components/schemas/Id"
+                  },
+                  "revision": {
+                    "type": "integer",
+                    "minimum": 1,
+                    "maximum": 1000000
+                  }
+                },
+                "required": [
+                  "kind",
+                  "document_id",
+                  "version_id",
+                  "revision"
+                ]
+              },
+              "reason": {
+                "type": "string",
+                "minLength": 0,
+                "maxLength": 240
+              },
+              "fingerprint": {
+                "anyOf": [
+                  {
+                    "$ref": "#/components/schemas/Fingerprint"
+                  },
+                  {
+                    "type": "null"
+                  }
+                ]
+              },
+              "input": {
+                "$ref": "#/components/schemas/InvoiceInput"
+              }
+            },
+            "required": [
+              "company_id",
+              "request_id",
+              "event_id",
+              "document_id",
+              "revision",
+              "kind",
+              "action",
+              "source",
+              "reason",
+              "input"
+            ]
+          },
+          {
+            "type": "object",
+            "additionalProperties": false,
+            "properties": {
+              "company_id": {
+                "$ref": "#/components/schemas/Id"
+              },
+              "request_id": {
+                "$ref": "#/components/schemas/Id"
+              },
+              "event_id": {
+                "$ref": "#/components/schemas/Id"
+              },
+              "document_id": {
+                "$ref": "#/components/schemas/Id"
+              },
+              "revision": {
+                "type": "integer",
+                "minimum": 1,
+                "maximum": 1000000
+              },
+              "kind": {
+                "const": "invoice"
+              },
+              "action": {
+                "const": "update"
+              },
+              "source": {
+                "type": "object",
+                "additionalProperties": false,
+                "properties": {
+                  "kind": {
+                    "const": "receipt"
+                  },
+                  "document_id": {
+                    "$ref": "#/components/schemas/Id"
+                  },
+                  "version_id": {
+                    "$ref": "#/components/schemas/Id"
+                  },
+                  "revision": {
+                    "type": "integer",
+                    "minimum": 1,
+                    "maximum": 1000000
+                  }
+                },
+                "required": [
+                  "kind",
+                  "document_id",
+                  "version_id",
+                  "revision"
+                ]
+              },
+              "reason": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 240
+              },
+              "fingerprint": {
+                "anyOf": [
+                  {
+                    "$ref": "#/components/schemas/Fingerprint"
+                  },
+                  {
+                    "type": "null"
+                  }
+                ]
+              },
+              "input": {
+                "$ref": "#/components/schemas/InvoiceInput"
+              }
+            },
+            "required": [
+              "company_id",
+              "request_id",
+              "event_id",
+              "document_id",
+              "revision",
+              "kind",
+              "action",
+              "source",
+              "reason",
+              "input"
+            ]
+          },
+          {
+            "type": "object",
+            "additionalProperties": false,
+            "properties": {
+              "company_id": {
+                "$ref": "#/components/schemas/Id"
+              },
+              "request_id": {
+                "$ref": "#/components/schemas/Id"
+              },
+              "event_id": {
+                "$ref": "#/components/schemas/Id"
+              },
+              "document_id": {
+                "$ref": "#/components/schemas/Id"
+              },
+              "revision": {
+                "type": "integer",
+                "minimum": 1,
+                "maximum": 1000000
+              },
+              "kind": {
+                "const": "invoice"
+              },
+              "action": {
+                "const": "delete"
+              },
+              "source": {
+                "type": "object",
+                "additionalProperties": false,
+                "properties": {
+                  "kind": {
+                    "const": "receipt"
+                  },
+                  "document_id": {
+                    "$ref": "#/components/schemas/Id"
+                  },
+                  "version_id": {
+                    "$ref": "#/components/schemas/Id"
+                  },
+                  "revision": {
+                    "type": "integer",
+                    "minimum": 1,
+                    "maximum": 1000000
+                  }
+                },
+                "required": [
+                  "kind",
+                  "document_id",
+                  "version_id",
+                  "revision"
+                ]
+              },
+              "reason": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 240
+              },
+              "fingerprint": {
+                "anyOf": [
+                  {
+                    "$ref": "#/components/schemas/Fingerprint"
+                  },
+                  {
+                    "type": "null"
+                  }
+                ]
+              },
+              "input": {
+                "type": "null"
+              }
+            },
+            "required": [
+              "company_id",
+              "request_id",
+              "event_id",
+              "document_id",
+              "revision",
+              "kind",
+              "action",
+              "source",
+              "reason",
+              "input"
+            ]
+          },
+          {
+            "type": "object",
+            "additionalProperties": false,
+            "properties": {
+              "company_id": {
+                "$ref": "#/components/schemas/Id"
+              },
+              "request_id": {
+                "$ref": "#/components/schemas/Id"
+              },
+              "event_id": {
+                "$ref": "#/components/schemas/Id"
+              },
+              "document_id": {
+                "$ref": "#/components/schemas/Id"
+              },
+              "revision": {
+                "type": "integer",
+                "minimum": 0,
+                "maximum": 0
+              },
+              "kind": {
+                "const": "return"
+              },
+              "action": {
+                "const": "create"
+              },
+              "source": {
+                "type": "object",
+                "additionalProperties": false,
+                "properties": {
+                  "kind": {
+                    "const": "invoice"
+                  },
+                  "document_id": {
+                    "$ref": "#/components/schemas/Id"
+                  },
+                  "version_id": {
+                    "$ref": "#/components/schemas/Id"
+                  },
+                  "revision": {
+                    "type": "integer",
+                    "minimum": 1,
+                    "maximum": 1000000
+                  }
+                },
+                "required": [
+                  "kind",
+                  "document_id",
+                  "version_id",
+                  "revision"
+                ]
+              },
+              "reason": {
+                "type": "string",
+                "minLength": 0,
+                "maxLength": 240
+              },
+              "fingerprint": {
+                "anyOf": [
+                  {
+                    "$ref": "#/components/schemas/Fingerprint"
+                  },
+                  {
+                    "type": "null"
+                  }
+                ]
+              },
+              "input": {
+                "$ref": "#/components/schemas/ReturnInput"
+              }
+            },
+            "required": [
+              "company_id",
+              "request_id",
+              "event_id",
+              "document_id",
+              "revision",
+              "kind",
+              "action",
+              "source",
+              "reason",
+              "input"
+            ]
+          },
+          {
+            "type": "object",
+            "additionalProperties": false,
+            "properties": {
+              "company_id": {
+                "$ref": "#/components/schemas/Id"
+              },
+              "request_id": {
+                "$ref": "#/components/schemas/Id"
+              },
+              "event_id": {
+                "$ref": "#/components/schemas/Id"
+              },
+              "document_id": {
+                "$ref": "#/components/schemas/Id"
+              },
+              "revision": {
+                "type": "integer",
+                "minimum": 1,
+                "maximum": 1000000
+              },
+              "kind": {
+                "const": "return"
+              },
+              "action": {
+                "const": "update"
+              },
+              "source": {
+                "type": "object",
+                "additionalProperties": false,
+                "properties": {
+                  "kind": {
+                    "const": "invoice"
+                  },
+                  "document_id": {
+                    "$ref": "#/components/schemas/Id"
+                  },
+                  "version_id": {
+                    "$ref": "#/components/schemas/Id"
+                  },
+                  "revision": {
+                    "type": "integer",
+                    "minimum": 1,
+                    "maximum": 1000000
+                  }
+                },
+                "required": [
+                  "kind",
+                  "document_id",
+                  "version_id",
+                  "revision"
+                ]
+              },
+              "reason": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 240
+              },
+              "fingerprint": {
+                "anyOf": [
+                  {
+                    "$ref": "#/components/schemas/Fingerprint"
+                  },
+                  {
+                    "type": "null"
+                  }
+                ]
+              },
+              "input": {
+                "$ref": "#/components/schemas/ReturnInput"
+              }
+            },
+            "required": [
+              "company_id",
+              "request_id",
+              "event_id",
+              "document_id",
+              "revision",
+              "kind",
+              "action",
+              "source",
+              "reason",
+              "input"
+            ]
+          },
+          {
+            "type": "object",
+            "additionalProperties": false,
+            "properties": {
+              "company_id": {
+                "$ref": "#/components/schemas/Id"
+              },
+              "request_id": {
+                "$ref": "#/components/schemas/Id"
+              },
+              "event_id": {
+                "$ref": "#/components/schemas/Id"
+              },
+              "document_id": {
+                "$ref": "#/components/schemas/Id"
+              },
+              "revision": {
+                "type": "integer",
+                "minimum": 1,
+                "maximum": 1000000
+              },
+              "kind": {
+                "const": "return"
+              },
+              "action": {
+                "const": "delete"
+              },
+              "source": {
+                "type": "object",
+                "additionalProperties": false,
+                "properties": {
+                  "kind": {
+                    "const": "invoice"
+                  },
+                  "document_id": {
+                    "$ref": "#/components/schemas/Id"
+                  },
+                  "version_id": {
+                    "$ref": "#/components/schemas/Id"
+                  },
+                  "revision": {
+                    "type": "integer",
+                    "minimum": 1,
+                    "maximum": 1000000
+                  }
+                },
+                "required": [
+                  "kind",
+                  "document_id",
+                  "version_id",
+                  "revision"
+                ]
+              },
+              "reason": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 240
+              },
+              "fingerprint": {
+                "anyOf": [
+                  {
+                    "$ref": "#/components/schemas/Fingerprint"
+                  },
+                  {
+                    "type": "null"
+                  }
+                ]
+              },
+              "input": {
+                "type": "null"
+              }
+            },
+            "required": [
+              "company_id",
+              "request_id",
+              "event_id",
+              "document_id",
+              "revision",
+              "kind",
+              "action",
+              "source",
+              "reason",
+              "input"
+            ]
+          },
+          {
+            "type": "object",
+            "additionalProperties": false,
+            "properties": {
+              "company_id": {
+                "$ref": "#/components/schemas/Id"
+              },
+              "request_id": {
+                "$ref": "#/components/schemas/Id"
+              },
+              "event_id": {
+                "$ref": "#/components/schemas/Id"
+              },
+              "document_id": {
+                "$ref": "#/components/schemas/Id"
+              },
+              "revision": {
+                "type": "integer",
+                "minimum": 0,
+                "maximum": 0
+              },
+              "kind": {
+                "const": "refund"
+              },
+              "action": {
+                "const": "create"
+              },
+              "source": {
+                "type": "object",
+                "additionalProperties": false,
+                "properties": {
+                  "kind": {
+                    "const": "return"
+                  },
+                  "document_id": {
+                    "$ref": "#/components/schemas/Id"
+                  },
+                  "version_id": {
+                    "$ref": "#/components/schemas/Id"
+                  },
+                  "revision": {
+                    "type": "integer",
+                    "minimum": 1,
+                    "maximum": 1000000
+                  }
+                },
+                "required": [
+                  "kind",
+                  "document_id",
+                  "version_id",
+                  "revision"
+                ]
+              },
+              "reason": {
+                "type": "string",
+                "minLength": 0,
+                "maxLength": 240
+              },
+              "fingerprint": {
+                "anyOf": [
+                  {
+                    "$ref": "#/components/schemas/Fingerprint"
+                  },
+                  {
+                    "type": "null"
+                  }
+                ]
+              },
+              "input": {
+                "$ref": "#/components/schemas/RefundInput"
+              }
+            },
+            "required": [
+              "company_id",
+              "request_id",
+              "event_id",
+              "document_id",
+              "revision",
+              "kind",
+              "action",
+              "source",
+              "reason",
+              "input"
+            ]
+          },
+          {
+            "type": "object",
+            "additionalProperties": false,
+            "properties": {
+              "company_id": {
+                "$ref": "#/components/schemas/Id"
+              },
+              "request_id": {
+                "$ref": "#/components/schemas/Id"
+              },
+              "event_id": {
+                "$ref": "#/components/schemas/Id"
+              },
+              "document_id": {
+                "$ref": "#/components/schemas/Id"
+              },
+              "revision": {
+                "type": "integer",
+                "minimum": 1,
+                "maximum": 1000000
+              },
+              "kind": {
+                "const": "refund"
+              },
+              "action": {
+                "const": "update"
+              },
+              "source": {
+                "type": "object",
+                "additionalProperties": false,
+                "properties": {
+                  "kind": {
+                    "const": "return"
+                  },
+                  "document_id": {
+                    "$ref": "#/components/schemas/Id"
+                  },
+                  "version_id": {
+                    "$ref": "#/components/schemas/Id"
+                  },
+                  "revision": {
+                    "type": "integer",
+                    "minimum": 1,
+                    "maximum": 1000000
+                  }
+                },
+                "required": [
+                  "kind",
+                  "document_id",
+                  "version_id",
+                  "revision"
+                ]
+              },
+              "reason": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 240
+              },
+              "fingerprint": {
+                "anyOf": [
+                  {
+                    "$ref": "#/components/schemas/Fingerprint"
+                  },
+                  {
+                    "type": "null"
+                  }
+                ]
+              },
+              "input": {
+                "$ref": "#/components/schemas/RefundInput"
+              }
+            },
+            "required": [
+              "company_id",
+              "request_id",
+              "event_id",
+              "document_id",
+              "revision",
+              "kind",
+              "action",
+              "source",
+              "reason",
+              "input"
+            ]
+          },
+          {
+            "type": "object",
+            "additionalProperties": false,
+            "properties": {
+              "company_id": {
+                "$ref": "#/components/schemas/Id"
+              },
+              "request_id": {
+                "$ref": "#/components/schemas/Id"
+              },
+              "event_id": {
+                "$ref": "#/components/schemas/Id"
+              },
+              "document_id": {
+                "$ref": "#/components/schemas/Id"
+              },
+              "revision": {
+                "type": "integer",
+                "minimum": 1,
+                "maximum": 1000000
+              },
+              "kind": {
+                "const": "refund"
+              },
+              "action": {
+                "const": "delete"
+              },
+              "source": {
+                "type": "object",
+                "additionalProperties": false,
+                "properties": {
+                  "kind": {
+                    "const": "return"
+                  },
+                  "document_id": {
+                    "$ref": "#/components/schemas/Id"
+                  },
+                  "version_id": {
+                    "$ref": "#/components/schemas/Id"
+                  },
+                  "revision": {
+                    "type": "integer",
+                    "minimum": 1,
+                    "maximum": 1000000
+                  }
+                },
+                "required": [
+                  "kind",
+                  "document_id",
+                  "version_id",
+                  "revision"
+                ]
+              },
+              "reason": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 240
+              },
+              "fingerprint": {
+                "anyOf": [
+                  {
+                    "$ref": "#/components/schemas/Fingerprint"
+                  },
+                  {
+                    "type": "null"
+                  }
+                ]
+              },
+              "input": {
+                "type": "null"
+              }
+            },
+            "required": [
+              "company_id",
+              "request_id",
+              "event_id",
+              "document_id",
+              "revision",
+              "kind",
+              "action",
+              "source",
+              "reason",
+              "input"
+            ]
+          }
+        ],
+        "description": "Intent only. Server resolves immutable source, costs, allocation, journals and dependencies under canonical locks. Preview may omit fingerprint. Variance and tax outside the supported source contract are rejected."
+      },
+      "PurchaseApplyCommand": {
+        "allOf": [
+          {
+            "$ref": "#/components/schemas/PurchaseCommand"
+          },
+          {
+            "type": "object",
+            "required": [
+              "fingerprint"
+            ],
+            "properties": {
+              "fingerprint": {
+                "$ref": "#/components/schemas/Fingerprint"
+              }
+            }
+          }
+        ]
+      },
+      "PurchaseApplied": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "document_id": {
+            "$ref": "#/components/schemas/Id"
+          },
+          "event_id": {
+            "$ref": "#/components/schemas/Id"
+          },
+          "revision": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 1000000
+          },
+          "number": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 64
+          },
+          "replayed": {
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "document_id",
+          "event_id",
+          "revision",
+          "number",
+          "replayed"
+        ]
+      },
+      "PurchasePreviewItem": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "order_item_id": {
+            "$ref": "#/components/schemas/Id"
+          },
+          "label": {
+            "type": "string",
+            "minLength": 0,
+            "maxLength": 240
+          },
+          "unit": {
+            "type": "string",
+            "minLength": 0,
+            "maxLength": 64
+          },
+          "quantity": {
+            "$ref": "#/components/schemas/Quantity"
+          },
+          "base_quantity": {
+            "$ref": "#/components/schemas/Quantity"
+          },
+          "remaining_after": {
+            "$ref": "#/components/schemas/Quantity"
+          },
+          "value_minor": {
+            "$ref": "#/components/schemas/Minor"
+          }
+        },
+        "required": [
+          "order_item_id",
+          "label",
+          "unit",
+          "quantity",
+          "base_quantity",
+          "remaining_after",
+          "value_minor"
+        ]
+      },
+      "PurchasePreview": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "fingerprint": {
+            "$ref": "#/components/schemas/Fingerprint"
+          },
+          "items": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/PurchasePreviewItem"
+            }
+          },
+          "total_minor": {
+            "$ref": "#/components/schemas/Minor"
+          },
+          "journal": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/JournalLine"
+            }
+          },
+          "message": {
+            "type": "string",
+            "minLength": 0,
+            "maxLength": 600
+          }
+        },
+        "required": [
+          "fingerprint",
+          "items",
+          "total_minor",
+          "journal",
+          "message"
+        ]
+      }
+    }
+  }
+}

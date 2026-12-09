@@ -1,0 +1,91 @@
+{
+  "status": "IMPLEMENTATION_IN_PROGRESS_FINAL_PROOF_APPROVAL_BLOCKED_NOT_RELEASED",
+  "updated_at": "2026-12-09T03:44:50.411880+00:00",
+  "owner": "root",
+  "baseline": {
+    "release": 84,
+    "app_sha": "d85051f05f03c22a662712901dec0a950f75dd05",
+    "schema": "0068",
+    "web_deployment": "52da2726-63a3-430f-9088-9048da828ca8",
+    "fresh_readback": "SUCCESS online, no pending work"
+  },
+  "branch": "fitur/pembelian-paket85-des9",
+  "scope": [
+    "Tagihan dari Penerimaan",
+    "Retur Pembelian",
+    "Detail/Ubah/Hapus/Duplikat terkait"
+  ],
+  "checks": [
+    {
+      "name": "Rust business targeted",
+      "passed": 31,
+      "new_tests": 16,
+      "regressions": 15,
+      "command": "cargo test --offline --features channel business::"
+    },
+    {
+      "name": "TypeScript",
+      "status": "PASS"
+    },
+    {
+      "name": "DocumentForm+ReceiptForm HTTP mocks",
+      "passed": 19,
+      "new_tests": 10,
+      "regressions": 9,
+      "postgres": false,
+      "browser": false
+    },
+    {
+      "name": "Initial SQL/input rollback",
+      "passed": 21,
+      "source_sha256": "7bfbdf1107a540a0e0679c4c57522051fdf5c0c36e8491eb0ed987d262c30573"
+    },
+    {
+      "name": "Latest candidate DDL and narrow nonce attributes rollback",
+      "status": "PASS",
+      "source_sha256": "6b1975863577d38c62c0cdf52b53911f51a078e79ac5f02a388e5ac78be4ac54",
+      "tables": 192,
+      "markers": 65,
+      "definitions_before_after": "86a3356b44a02977e34946ad0a25d828"
+    }
+  ],
+  "auto_review": {
+    "first_rejection": "Broad guard/view/nonce rewrite",
+    "resolved_alternative": "Additive source/account constraint triggers, exact pinned nonce transform; separately accepted and rollback tested",
+    "second_rejection": "Final SECURITY DEFINER proof trigger and unique constraint across four new accounting tables",
+    "second_patch_applied": false,
+    "approval_scope": "docs/PEMBELIAN85-PENGAMAN-DAN-IZIN.md"
+  },
+  "mutations": {
+    "local_code": true,
+    "synthetic_rollback_ddl": true,
+    "beta": false,
+    "financial_fixture_writes": false,
+    "grants": false,
+    "push": false,
+    "deploy": false,
+    "full_ci": false
+  },
+  "remaining": [
+    "Approval and final journal/source/actor deferred proof",
+    "Return stock/cost adapter with variance failclosed",
+    "Genuine-principal SQL/HTTP and browser CRUD/races/two tenants",
+    "Rust persistence/presentation and authenticated ingress wiring",
+    "Complete read/list/detail/duplicate workflow and state recovery",
+    "Registry successor/operator backup/restore/rollback and exact targeted gates",
+    "One combined push/release and safe live smoke"
+  ],
+  "source_sha256": {
+    "backend/migrations/0069_penyelesaian_pembelian.sql": "6b1975863577d38c62c0cdf52b53911f51a078e79ac5f02a388e5ac78be4ac54",
+    "backend/src/business/models/purchasing.rs": "d8c78306555e74779603258260a661a90aa42232afea75a1679335d32c438327",
+    "backend/src/business/ports/purchasing.rs": "9c023f69258bf4e4c397f4cf98fc3ba01e369d864c848e10205e6d5e7f373d46",
+    "backend/src/business/services/source_allocation.rs": "3fc75165ab826972303ad6ebe628c5e78a5a915aa29e7465e9cca5a781ba47ad",
+    "backend/src/business/use_cases/purchasing.rs": "5e36761b238e4ef20b4915ef1e7b985ecd85976255c2cc8ecd9751d5c31e18aa",
+    "contracts/openapi/purchasing-v1.json": "4f3b570901b26eeb43c1713e347ad1ea34f30f4f9cc3d5a87688a31ce4fc7866",
+    "frontend/src/api/purchasing.generated.ts": "8de08dce6846bd3c203f7f0ea6166fda5a0a176313dbe318ebf04a371bd5e1d2",
+    "frontend/src/purchasing/DocumentForm.tsx": "7f34def63ec1f3edab4582c84832d808d6de613d2462a3d7dcdc441a6f971239",
+    "frontend/src/purchasing/DocumentForm.test.tsx": "62a208ea83b433bf92da9c075a3b9ad600f5964776bc3571325505d91e454621",
+    "frontend/src/purchasing/api.ts": "42173c7b58d3ba1e64cfc61f554e887f53ccc84e5a20a1d0eb50d01da9d01bf8",
+    "frontend/src/receiving/api.ts": "b6c0298c5de9a0ce35ce304df733dda8fac570fb6ece267932c4ba1f705ce547"
+  }
+}
