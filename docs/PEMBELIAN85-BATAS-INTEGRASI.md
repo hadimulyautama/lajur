@@ -51,7 +51,13 @@ harus dipertahankan; definisi yang tidak cocok menghentikan instalasi.
 Satu RPC baca tertutup yang diusulkan:
 `lajur.baca_penyelesaian_pembelian69(text,jsonb) RETURNS jsonb`.
 Operasi terbatas pada sumber, pilihan, daftar, detail, riwayat, status request,
-saldo kredit pemasok dan riwayatnya. Filter wajib memuat perusahaan sesuai
+saldo kredit pemasok/riwayatnya dan **`payable_position`**. Operasi terakhir
+menghasilkan posisi tagihan dari penerimaan, pembayaran/pembalik tertaut,
+akun kontrol dan total pada cutoff `as_of` yang diminta. Total bukan jumlah
+halaman aktif. `utang_pemasok.py` menggabungkannya dengan sumber legacy
+melalui adaptor baca yang sama sebelum filter agregat/pagination laporan;
+tidak meminta SELECT atau fungsi publik tambahan belakangan.
+Filter wajib memuat perusahaan sesuai
 sesi, jenis dokumen, identitas, pencarian dan paginasi terbatas. Aksi yang sah
 dan alasan blokir berasal dari kontrak server, bukan tebakan frontend.
 
@@ -66,11 +72,18 @@ tidak otomatis dinetkan dengan AP. Tidak perlu mengganti view AP68.
 
 - Successor `registri_penyelesaian69()` memverifikasi footprint lengkap,
   fungsi/ACL/marker exact dan delegasi rantai lama tanpa rekursi69↔68.
+  Fungsi existing yang masuk scope kompatibilitas ialah
+  `registri_penerimaan68()` dan, bila delegasi perlu disesuaikan,
+  `registri_pengadaan67()`. Rantai sebelumnya tetap menghasilkan kontrak
+  yang sama pada footprint68, dan mengenali69 hanya bila lengkap.
   Metadata-only EXECUTE mengikuti role readiness existing: pilot_a, pilot_b,
   pilot_identity dan automation_executor; fungsi bisnis baru tetap manusia.
 - Startup/health, empat worker, katalog Python/Rust serta reader lama harus
   mengenali successor yang benar dan menolak instalasi parsial. Jangan
   menerima marker tambahan hanya dengan melonggarkan hash atau hitungan.
+  Integrasi pin berada pada `rebuild/app/receiving_startup68.py`,
+  `backend/src/persistence/dao/receiving.rs` dan adaptor startup/DAO69 baru;
+  health/worker memakai kontrak successor terverifikasi, bukan akun pegawai.
 - Wiring REST `/api/v1/purchasing/settlements/*` memakai kanal existing,
   genuine principal/OID, HMAC, CSRF, Origin, TLS VerifyFull, timeout/budget
   dan pemulihan unknown-ACK yang sama. Tidak ada listener publik, token,
