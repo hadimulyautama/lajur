@@ -1313,3 +1313,6 @@ bukandowngradeskemaataurestoredatalamaatastercatatbarusah.
 
 ### DP86 revisi WIB setelah healthcheck0cc gagal
 CI penuh tetap TIDAK DIJALANKAN; workflow428957709 disabled_manually terverifikasi. Targeted0cc48341461023 dan readeracb48342013955 historis lulus, bukan kelulusan head revisi. Revisi2guardtanggal sudah lulus12file unit delta, oracle12kasus, QA independen390/1366, serta migrasi/duarestore exact500MB; targetedGitHub headbaru dan promosiBeta masih menunggu. Kegagalan health0cc terjadi sebelum migrasi, sumber69 tetap. Refundbarang/aset adalah paket berikut, bukan86.
+
+### DP86 final aktif —4b96d19/dfc7fa2
+PR86 exact4b96d19, targeted48360330745 SUCCESS; PR87 exactdfc7fa2, targeted48360328366 SUCCESS. QA PostgreSQL/migrasi/pemulihan dan Chromium390/1366 independen beserta delta WIB/Sistem lulus terlingkup. CI penuh tetap BELUM DIJALANKAN dan hanya atas perintah eksplisit per run; tidak disamakan dengan targeted PASS. Beta aktif schema70, deployment8a2aae4d. Safari/hosted setelahlogin belum diuji, health satu sampel7.204s bukan SLO. P2 legacy85 review4856250061/4856250087 tetap backlog terpisah, tidak diklaim diperbaiki86.

@@ -1,3 +1,7 @@
+## Status aktif9Desember — DP Pembelian86
+
+Aktif terverifikasi `4b96d19`, skema0070, Railway `8a2aae4d`: DP barang dari Pesanan, alokasi ke Tagihan dari Penerimaan, detail/Ubah/Hapus berjejak dan pemulihan Simpan. Sharedwriter65 dan jurnal kanonis dipakai kembali. Bukan refundDP. [Catatan rilis dan batas](DP-PEMBELIAN86-RILIS.md), [bukti](bukti-dp-pembelian86-rilis.json). Paket berikut satu agenda: refundDP barang/aset; bayar beberapa tagihan; pilihan lot fisik konversi.
+
 # Registri alur akuntansi Lajur
 
 **Rilis #85 aktif —9Desember2026:** Tagihan dari Penerimaan, Retur dan
