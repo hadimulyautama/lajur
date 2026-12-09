@@ -92,7 +92,7 @@ BEGIN
  input:=CASE WHEN p->>'action'='delete'THEN prior.payload->'input'ELSE p->'input'END;
  day:=(input->>'date')::date;n:=(input->>'amount_minor')::bigint;
  IF p->>'action'<>'create'AND day<>prior.tanggal THEN RAISE EXCEPTION USING ERRCODE='P0003',MESSAGE='Koreksi memakai tanggal asal; tidak memindahkan periode';END IF;
- IF day<po.tanggal OR day>CURRENT_DATE THEN RAISE EXCEPTION USING ERRCODE='22023',MESSAGE='Tanggal DP atau alokasi harus antara Pesanan dan hari ini';END IF;
+ IF day<po.tanggal OR day>(CURRENT_TIMESTAMP AT TIME ZONE 'Asia/Jakarta')::date THEN RAISE EXCEPTION USING ERRCODE='22023',MESSAGE='Tanggal DP atau alokasi harus antara Pesanan dan hari ini';END IF;
  periods:=lajur._periode_penerimaan68(t,day);balance:=lajur._saldo_barang_uang70(t,order_id);
  IF p->>'kind'='advance'THEN
   debit:=input->>'advance_account';credit:=input->>'cash_account';

@@ -79,7 +79,7 @@ BEGIN
     RAISE EXCEPTION USING ERRCODE='P0003',MESSAGE='Akun utang atau uang muka asal tidak aktif';END IF;
   END IF;
  END IF;
- IF n IS NULL OR n NOT BETWEEN 1 AND 100000000000000 OR day IS NULL OR NOT isfinite(day)OR day>CURRENT_DATE OR day<v.tanggal THEN
+ IF n IS NULL OR n NOT BETWEEN 1 AND 100000000000000 OR day IS NULL OR NOT isfinite(day)OR day>(CURRENT_TIMESTAMP AT TIME ZONE 'Asia/Jakarta')::date OR day<v.tanggal THEN
   RAISE EXCEPTION USING ERRCODE='22023',MESSAGE='Tanggal atau nominal pengadaan tidak sah';END IF;
  periods:=lajur._periode_penerimaan68(t,day);
  IF debit IS NULL OR credit IS NULL OR debit=credit THEN RAISE EXCEPTION USING ERRCODE='23514',MESSAGE='Pemetaan jurnal pengadaan tidak sesuai';END IF;
