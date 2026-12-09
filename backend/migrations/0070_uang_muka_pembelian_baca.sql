@@ -11,7 +11,7 @@ DECLARE h lajur.dokumen_uang_muka70%ROWTYPE;v lajur.versi_uang_muka70%ROWTYPE;re
   'status',CASE v.status WHEN'aktif'THEN'active'ELSE'deleted'END,'date',v.tanggal,'amount_minor',v.jumlah::text,'remaining_minor',remaining::text,
   'reference',v.referensi,'order_id',h.pesanan_id,'order_number',(SELECT nomor FROM lajur.dokumen_pembelian65 WHERE(perusahaan_id,id)=(t,h.pesanan_id)),
   'invoice_id',v.tagihan_id,'invoice_number',(SELECT nomor FROM lajur.dokumen_penyelesaian69 WHERE(perusahaan_id,id)=(t,v.tagihan_id)),
-  'detail_path','/pembelian/uang-muka/dokumen/'||doc::text);
+  'detail_path','/pembelian/penyelesaian/dp/dokumen/'||doc::text);
 END $$;
 REVOKE ALL ON FUNCTION lajur._ringkasan_uang70(uuid,uuid)FROM PUBLIC,lajur_pilot_a,lajur_pilot_b,lajur_pilot_identity,lajur_automation_executor;
 
@@ -101,13 +101,13 @@ BEGIN
   IF po IS NULL THEN RAISE NO_DATA_FOUND;END IF;
   PERFORM 1 FROM lajur.versi_dokumen_pembelian65 WHERE(perusahaan_id,dokumen_id)=(t,po);IF NOT FOUND THEN RAISE NO_DATA_FOUND;END IF;
   SELECT count(*)INTO total FROM lajur.dokumen_uang_muka70 d JOIN LATERAL(SELECT *FROM lajur.versi_uang_muka70 z
-   WHERE(z.perusahaan_id,z.dokumen_id)=(d.perusahaan_id,d.id)ORDER BY revisi DESC LIMIT 1)v ON true
+   WHERE(z.perusahaan_id,z.dokumen_id)=(d.perusahaan_id,d.id)ORDER BY revisi DESC LIMIT 1)latest_money ON true
    WHERE(d.perusahaan_id,d.pesanan_id)=(t,po)AND(p->>'document_kind'IS NULL OR d.jenis=p->>'document_kind')
-   AND(q=''OR strpos(lower(d.nomor||' '||v.referensi),lower(q))>0);
+   AND(q=''OR strpos(lower(d.nomor||' '||latest_money.referensi),lower(q))>0);
   FOR r IN SELECT d.id FROM lajur.dokumen_uang_muka70 d JOIN LATERAL(SELECT *FROM lajur.versi_uang_muka70 z
-   WHERE(z.perusahaan_id,z.dokumen_id)=(d.perusahaan_id,d.id)ORDER BY revisi DESC LIMIT 1)v ON true
+   WHERE(z.perusahaan_id,z.dokumen_id)=(d.perusahaan_id,d.id)ORDER BY revisi DESC LIMIT 1)latest_money ON true
    WHERE(d.perusahaan_id,d.pesanan_id)=(t,po)AND(p->>'document_kind'IS NULL OR d.jenis=p->>'document_kind')
-   AND(q=''OR strpos(lower(d.nomor||' '||v.referensi),lower(q))>0)ORDER BY v.tanggal DESC,d.id LIMIT size OFFSET offset_n LOOP
+   AND(q=''OR strpos(lower(d.nomor||' '||latest_money.referensi),lower(q))>0)ORDER BY latest_money.tanggal DESC,d.id LIMIT size OFFSET offset_n LOOP
    rows:=rows||jsonb_build_array(lajur._ringkasan_uang70(t,r.id));
   END LOOP;
  END IF;

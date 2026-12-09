@@ -1,0 +1,707 @@
+{
+  "status": "PASS_DDL_ROLLBACK_CALIBRATED",
+  "database": "lajur_dp70_calibration_readerfix2",
+  "module_sha256": "fd5d77f539d91c4332cac55b8afa99039f46ef57333808d2b4040e29587700e0",
+  "before_metadata": "5dee90002c60ca13f53f009056869dbea8e8e7225f3b3a8d21065c3f2ed31267",
+  "after_metadata": "1460f222239e5d101b20533101b5c65ca397758278e805e59354cea1a0a5938a",
+  "checks": [
+    {
+      "key": "cd2171921f68edab02cf32bd77ed3de2bcc25ddc78831c8c5327f371e2b7c269",
+      "before": true,
+      "after": true,
+      "is_registry": false
+    },
+    {
+      "key": "97a7800f58a3cc9272d76433d863ce8cb2f4e9d663bb0a3e3d8749260e7abb83",
+      "before": true,
+      "after": true,
+      "is_registry": false
+    },
+    {
+      "key": "7f162bb1b9decc8328676631b292fcc0205809829836a1b0ac42e9cedde6ead1",
+      "before": true,
+      "after": true,
+      "is_registry": false
+    },
+    {
+      "key": "85a4ff64be8c87b08363ce385febefbee502cede66a768eda9072a85e3256369",
+      "before": "ada55538219de7925683f8dce374e2c275210d385b6e7508f08fd9c2b5d202f1",
+      "after": "ada55538219de7925683f8dce374e2c275210d385b6e7508f08fd9c2b5d202f1",
+      "is_registry": false
+    },
+    {
+      "key": "7e87677d20f5ba6a698362c0129ab7c8a8ce3598b25481640ebd1cfb84ee29df",
+      "before": "61fd473c1a5250dbcb73de1e48fdc97100ddeae0b19ec0a3c50f4f2f24abcac0",
+      "after": "efc8ce23c2a129ee883a8c4ba35c9174174a9f2c4c66ef344948079502cc1c5b",
+      "is_registry": false
+    },
+    {
+      "key": "b7fcf47e19e1828c071dd9c968315547d56934f5a1c395944a28f537f403f03b",
+      "before": true,
+      "after": true,
+      "is_registry": false
+    },
+    {
+      "key": "e4ad4e1b858cd9e1a5991e4eade5bcd316894bcedaa418c67a62fb4023b4bf79",
+      "before": "b58bfe79030904362a69b453ff91dcf12e7ea4cd361f9a0ca5b4539dde0fa608",
+      "after": "b58bfe79030904362a69b453ff91dcf12e7ea4cd361f9a0ca5b4539dde0fa608",
+      "is_registry": false
+    },
+    {
+      "key": "80e543a63a7da6b46a93a0d37f83de062fb0d28d959b06a616fd2383d4cf79b4",
+      "before": "710f251e1fccace5c86eb57ec94f16fb2d32ba7ec8f5b241e0a48daf668b386c",
+      "after": "710f251e1fccace5c86eb57ec94f16fb2d32ba7ec8f5b241e0a48daf668b386c",
+      "is_registry": false
+    },
+    {
+      "key": "49b2683ee472aade1320e7e0578da94a0190c3e249d682b4512714824e108a90",
+      "before": "bf4af6c18600aa051b65ee5feacf08ba0ef4c5bdf6cf86c9e3db26b9531e9ad3",
+      "after": "bf4af6c18600aa051b65ee5feacf08ba0ef4c5bdf6cf86c9e3db26b9531e9ad3",
+      "is_registry": false
+    },
+    {
+      "key": "c8dd7122ec5b4c97f27fb7618f0f85ec52c73dcf528d6daf8d1904277d81c5d2",
+      "before": "c61e2f590da8e3887770a3d71cccf36ca855a89356840f41be21c87b3e5a2bc1",
+      "after": "c61e2f590da8e3887770a3d71cccf36ca855a89356840f41be21c87b3e5a2bc1",
+      "is_registry": false
+    },
+    {
+      "key": "cae3a0c0c596afd976b5fb2153eb4fa0b4b5e78dc7eb24483da4ef8475ec700c",
+      "before": true,
+      "after": true,
+      "is_registry": false
+    },
+    {
+      "key": "7320be31082b2370c8887120f06fc1470a378417bcac5323538fe204ac506620",
+      "before": "dda5ef5faee46859273f2087de08f9586a282149c09be9ed59f55f38b6d3e648",
+      "after": "dda5ef5faee46859273f2087de08f9586a282149c09be9ed59f55f38b6d3e648",
+      "is_registry": false
+    },
+    {
+      "key": "13451360bace31c487575c00e09f057145a653edc96606a9e0233befa33bcc46",
+      "before": true,
+      "after": true,
+      "is_registry": false
+    },
+    {
+      "key": "7b7c789bd31906557961daab317545cb3753639aeee37b70b9abb1a242a52691",
+      "before": "be5e9d7b90f760e16fec99e0663114a66a439bb6dc4d4138088708c8433fabb9",
+      "after": "be5e9d7b90f760e16fec99e0663114a66a439bb6dc4d4138088708c8433fabb9",
+      "is_registry": false
+    },
+    {
+      "key": "63b2eb3a17cc9009456b6c530c37539e23b80cb745b06636434ae400189a2628",
+      "before": "8aaa0e5b6f2724f175bb134cc37732f7cbbdd8a79fb9373fdbb6d927991a3593",
+      "after": "8aaa0e5b6f2724f175bb134cc37732f7cbbdd8a79fb9373fdbb6d927991a3593",
+      "is_registry": false
+    },
+    {
+      "key": "f782dd7652c3ad5949dc1456f8378120c35c4a1e7cdbfb1deb351e973b7b0c8e",
+      "before": true,
+      "after": true,
+      "is_registry": false
+    },
+    {
+      "key": "20a53670697a03514a77241e04b03100af23835ef6d5876595dee0aff1d739a8",
+      "before": "257c30bb28b451cce6c5f9f13c90be6951c2995510c4a0e2a75c5b6e4a24d576",
+      "after": "257c30bb28b451cce6c5f9f13c90be6951c2995510c4a0e2a75c5b6e4a24d576",
+      "is_registry": false
+    },
+    {
+      "key": "77209a62f7968c89c27312428025a7f6851c4eb59fbf181b6a149a1a08ecdb3e",
+      "before": "92ff72d000f73de60dfa0a592943c6daf217222ad62727b1c06552b4e643965f",
+      "after": "92ff72d000f73de60dfa0a592943c6daf217222ad62727b1c06552b4e643965f",
+      "is_registry": false
+    },
+    {
+      "key": "21b543dcaaeac4ff5d592b1d656eb931ca1ca2a7ad29a92af5cd5cff41d7662e",
+      "before": true,
+      "after": true,
+      "is_registry": false
+    },
+    {
+      "key": "c4d6eafe371a0eeda449a9a44c2ed5fbfc7d111a3ce71b3f1690c7c0c20d417f",
+      "before": "a3a5de1c947e0e0e658b15c0aa6a13bd0451df593de53ab7945cf860726504e0",
+      "after": "a3a5de1c947e0e0e658b15c0aa6a13bd0451df593de53ab7945cf860726504e0",
+      "is_registry": false
+    },
+    {
+      "key": "0a712b66d0535595e2db878a426fec1b98c901295b72302f029ef7b44e49ad69",
+      "before": "937934d4a6e8df49960cd79b5346e1d3c94d46d5df54ce8e616a52cd65ba7406",
+      "after": "937934d4a6e8df49960cd79b5346e1d3c94d46d5df54ce8e616a52cd65ba7406",
+      "is_registry": false
+    },
+    {
+      "key": "b27f144c99f26f6647b7305e578bb75aaec4374e1d80dd0094576db411d0170e",
+      "before": true,
+      "after": true,
+      "is_registry": false
+    },
+    {
+      "key": "8d9fd00593e006f10ac1b71a6304401e895d2d052f5bb3d26f92698c3bc4658f",
+      "before": "3e8970110912ce772f1f7f0370c0743e5ea1fb51160a15245c91154df4612d96",
+      "after": "8add294bfb6016afb5ff7ea1e0ea48a3861ece4125e52dc1a17c0613e90e206c",
+      "is_registry": false
+    },
+    {
+      "key": "bdd3860c91c4850eb13c6598f3ebe1648d2918f5c0fa84b69410ce983296d9a7",
+      "before": "640a701b541a590b2a621027879dec1648b6515c28e4cdaffad56ef233ee7a91",
+      "after": "640a701b541a590b2a621027879dec1648b6515c28e4cdaffad56ef233ee7a91",
+      "is_registry": false
+    },
+    {
+      "key": "15b6e849d2663ab704fc093ff57f7e9022b266934f00861176a56233deb23432",
+      "before": true,
+      "after": true,
+      "is_registry": false
+    },
+    {
+      "key": "ad9b0bba6c2871f1b542ef8510400f51f4bbe27bc01ec70256b7b51e76759017",
+      "before": "fffb81c3cd3ed6430e51e6840ecb999261da79c7ef7131ac2e98871765d1403f",
+      "after": "fffb81c3cd3ed6430e51e6840ecb999261da79c7ef7131ac2e98871765d1403f",
+      "is_registry": false
+    },
+    {
+      "key": "48a9b74e737d0f592fce597485ac454e30123b00d811ef1b19b958c1c0a47484",
+      "before": "fbfb04cdfc055da3702ecb5172d1fd16a0ce7f18dceeaa5513ccd251924e5b08",
+      "after": "fbfb04cdfc055da3702ecb5172d1fd16a0ce7f18dceeaa5513ccd251924e5b08",
+      "is_registry": false
+    },
+    {
+      "key": "1aab6a905c2dea1bf6d20f0f739d536fb5272592bffd74b177beff967dc7e559",
+      "before": true,
+      "after": true,
+      "is_registry": false
+    },
+    {
+      "key": "ee203cb3a8f85cd0f5135492058212761396abc86a7e94537fd81498c57949a3",
+      "before": "0a4d0212af7ac8c5ce1a2c027f11891d507f72ce99188f05b9864f1dc78c7b7b",
+      "after": "0a4d0212af7ac8c5ce1a2c027f11891d507f72ce99188f05b9864f1dc78c7b7b",
+      "is_registry": false
+    },
+    {
+      "key": "4e8e80ac9bf3d14d9634000b15623188124e719ade7403ea697e86bd0658dfec",
+      "before": "f811ca26743cc793922675a5f8c9dd0ca3ddaa4f1a1d6c6c28a8fb88a08157a0",
+      "after": "f811ca26743cc793922675a5f8c9dd0ca3ddaa4f1a1d6c6c28a8fb88a08157a0",
+      "is_registry": false
+    },
+    {
+      "key": "9a054744cc65b20564dba9222cc07c9ac34af00b44803ca4f341b5b581780f37",
+      "before": true,
+      "after": true,
+      "is_registry": false
+    },
+    {
+      "key": "45d215f1b5f3386a45c86647733f9e770f3ad183c689e0b8f2a999c447aadd6a",
+      "before": "8bf6b4a691d81ae2b24838991d244018cdb7753fe596adf8c64d735268568675",
+      "after": "8bf6b4a691d81ae2b24838991d244018cdb7753fe596adf8c64d735268568675",
+      "is_registry": false
+    },
+    {
+      "key": "c34cb96b6bd097f2155b06bb711f7217f88b7fd1184d02481c1d4dae74a992ab",
+      "before": "985bd23bed1010a6c264f6312ee111d464a4c982dd0b0d9ae96db9226e1fd70f",
+      "after": "985bd23bed1010a6c264f6312ee111d464a4c982dd0b0d9ae96db9226e1fd70f",
+      "is_registry": false
+    },
+    {
+      "key": "a6a0dc528af278ed4a94f7b3ae95786fede1f32ce414e65f8f29c6123a5c6054",
+      "before": true,
+      "after": true,
+      "is_registry": false
+    },
+    {
+      "key": "bdef955089debbd211669abca053f593d4a1c621e653a8319f83d1f774d4e432",
+      "before": "68b38578dd949b1b0f524df07775db25aac8881afcc1363be3fae0d890b3990d",
+      "after": "68b38578dd949b1b0f524df07775db25aac8881afcc1363be3fae0d890b3990d",
+      "is_registry": false
+    },
+    {
+      "key": "3545eaad7601f547bdc1a860eb54a7739c95f595a8648dc4e26d9ad9678a8c62",
+      "before": "ea7d72053c3628f9bbac3efa5f6005543747c7c2aab3cc6b65a0422213e8a7da",
+      "after": "ea7d72053c3628f9bbac3efa5f6005543747c7c2aab3cc6b65a0422213e8a7da",
+      "is_registry": false
+    },
+    {
+      "key": "a9e1aa5636e511f6f0a29634b5a3e9c68561833ec5995d98aa8bcb06a03b804b",
+      "before": true,
+      "after": true,
+      "is_registry": false
+    },
+    {
+      "key": "4b7f1f10848b8220e3b3db2d13c61dd14f2762a0705e577a6eac67c97c03e650",
+      "before": "0f304eeaedeabe6b3b65f062527bc43db7f945a4a9ac7cd8c6b00746d8d83182",
+      "after": "0f304eeaedeabe6b3b65f062527bc43db7f945a4a9ac7cd8c6b00746d8d83182",
+      "is_registry": false
+    },
+    {
+      "key": "9572cf9be80465bfdb91131a470fd4bbed3f9cae05826e623abf45f9dddcf910",
+      "before": "153dd4c07dbb75e576adab07df1e797c527170b8e41cafea9bfdd30162ed74d7",
+      "after": "153dd4c07dbb75e576adab07df1e797c527170b8e41cafea9bfdd30162ed74d7",
+      "is_registry": false
+    },
+    {
+      "key": "eb4c23b0c94e319f5988a6056f4c4e14ca7b8f22cbdc25dfa2c2217cb81c8029",
+      "before": "8b7a42fbe3b2140ddf595e1413494ba396a5f75747911886a445e905bdc4cf47",
+      "after": "8b7a42fbe3b2140ddf595e1413494ba396a5f75747911886a445e905bdc4cf47",
+      "is_registry": false
+    },
+    {
+      "key": "6649b9954d12c83dbe9eae3f600d7c883a43f3832de4ef23d625e2f856d43453",
+      "before": {
+        "kind": "metadata",
+        "data": {
+          "0047_penjualan_fondasi": "7d03dc005715b0ced60d312ae65c332262db173ff907d864667e85b5c25a0b64",
+          "0048_tagihan_barang": "f1b05082c32dfa52b72a48a5b9529ec2839b1e5ba97e1c9e80a9049217198e48",
+          "0049_penyelesaian_penjualan": "c9dc7eca03a8b6fdb09ab58d75c2e6e260280647d68dcf42eda2b3f466f5754a",
+          "0050_koreksi_retur_penjualan": "679275e2861510fccb99455195c13803a5c8d96a195bc15f86d09b91a9e363e5",
+          "0051_penjualan_kontrak": "f223ff17963a3d807e3cd4bb785de04f0ebf3e8985e34c493409b50ab544be9c",
+          "0052_penjualan_proof": "ba0bc8630d5341a211b01de26253c4831b7e4697c1e45ce9dfdee26ef2da287e",
+          "0053_penjualan_baca": "6e2485334adde95908174dcd0f5f1fceffd1dca4f19137ee87b6837f55b43a8b",
+          "0054_pengiriman_pajak": "f7e9cb975e350b398794038f8c859d3f06a069184b4039b153ab8d9b346394e7",
+          "0055_penjualan_keuangan_proof": "71dd82b70f8537f3abcf7811d00e5605f26ddbdd726a13e0b17aa957484fe8d6",
+          "0056_penjualan_entrypoint": "2c9fcf03e6772fd5eacbc789a7a12889af7931f3e245d84ad0b3435f10edc179"
+        }
+      },
+      "after": {
+        "data": {
+          "0048_tagihan_barang": "f1b05082c32dfa52b72a48a5b9529ec2839b1e5ba97e1c9e80a9049217198e48",
+          "0053_penjualan_baca": "6e2485334adde95908174dcd0f5f1fceffd1dca4f19137ee87b6837f55b43a8b",
+          "0052_penjualan_proof": "ba0bc8630d5341a211b01de26253c4831b7e4697c1e45ce9dfdee26ef2da287e",
+          "0054_pengiriman_pajak": "f7e9cb975e350b398794038f8c859d3f06a069184b4039b153ab8d9b346394e7",
+          "0047_penjualan_fondasi": "7d03dc005715b0ced60d312ae65c332262db173ff907d864667e85b5c25a0b64",
+          "0051_penjualan_kontrak": "f223ff17963a3d807e3cd4bb785de04f0ebf3e8985e34c493409b50ab544be9c",
+          "0056_penjualan_entrypoint": "2c9fcf03e6772fd5eacbc789a7a12889af7931f3e245d84ad0b3435f10edc179",
+          "0049_penyelesaian_penjualan": "c9dc7eca03a8b6fdb09ab58d75c2e6e260280647d68dcf42eda2b3f466f5754a",
+          "0050_koreksi_retur_penjualan": "679275e2861510fccb99455195c13803a5c8d96a195bc15f86d09b91a9e363e5",
+          "0055_penjualan_keuangan_proof": "71dd82b70f8537f3abcf7811d00e5605f26ddbdd726a13e0b17aa957484fe8d6"
+        },
+        "kind": "metadata"
+      },
+      "is_registry": false
+    },
+    {
+      "key": "897b58075722e18bb584707f1a9743b0651762cbbb719855c6155cc6c8d4d201",
+      "before": "08e680973493e6aa398750c347d424614cba5840190f45be66241d0c3e759755",
+      "after": "08e680973493e6aa398750c347d424614cba5840190f45be66241d0c3e759755",
+      "is_registry": false
+    },
+    {
+      "key": "cf73e6484725ff3ad479acce3d27ce0d71ed147eaca2db570d450d013be5815a",
+      "before": "99262d201def69e4ea532a8e239f344685720f5736520cc9ebe8b5dd31856916",
+      "after": "99262d201def69e4ea532a8e239f344685720f5736520cc9ebe8b5dd31856916",
+      "is_registry": false
+    },
+    {
+      "key": "e3d37efb84e3acabd79672b20badce8a5f414bbf40bf068fcec38bd0e9ff57c1",
+      "before": "025045eaa29365533758bf8e1d487fadd5f0f8db41957696574e95e310180317",
+      "after": "025045eaa29365533758bf8e1d487fadd5f0f8db41957696574e95e310180317",
+      "is_registry": false
+    },
+    {
+      "key": "33be3adf2eac25d49834d59a81d4c838d4f436565c06393a03d844e18f467dab",
+      "before": "f278695defeda4bc1709715d104321b901d3baad37381e7090dd340f0ca927fc",
+      "after": "f278695defeda4bc1709715d104321b901d3baad37381e7090dd340f0ca927fc",
+      "is_registry": false
+    },
+    {
+      "key": "31262a94bd11a283457b8be3db5101a8bdb19d6bf65460fb8b3b73cfe018cb88",
+      "before": "15d23733af19c3aaa7197e29e2be53c166f45a50171714bde5e1799b618d827c",
+      "after": "15d23733af19c3aaa7197e29e2be53c166f45a50171714bde5e1799b618d827c",
+      "is_registry": false
+    },
+    {
+      "key": "7c8c8c23340616cbd4b99fec531330c43e6a323ba129ccc37fe98bcacd429db2",
+      "before": "b79f82daf246f90f5a7c981d2947f3632b0c323781da0861f57e8526a487d9af",
+      "after": "b79f82daf246f90f5a7c981d2947f3632b0c323781da0861f57e8526a487d9af",
+      "is_registry": false
+    },
+    {
+      "key": "f730bf7d1072d07aa35c7d3f340fb8d10870a68f82a87d6290b18c14c2b31514",
+      "before": "099ebea9f9cb6ea91a7ebac2c520f22f8b4ea7858fd3ac3845ce4f5479a55ece",
+      "after": "099ebea9f9cb6ea91a7ebac2c520f22f8b4ea7858fd3ac3845ce4f5479a55ece",
+      "is_registry": false
+    },
+    {
+      "key": "1b464d0a32f155b62436342b1302df271caedbdcbfc07ef277d1197dbe251cc1",
+      "before": "1420b1c54064729cd54fc8878f8e57020ecf833d87664816db60f84704a3e1fb",
+      "after": "1420b1c54064729cd54fc8878f8e57020ecf833d87664816db60f84704a3e1fb",
+      "is_registry": false
+    },
+    {
+      "key": "98ae717bdf586fab3d65faa6dfa45a920654980543f85498660bddc7e02da190",
+      "before": "014587b9fb9062f281422290e43e1920dae48f4289dc9f1a79bbd4b2b521bd58",
+      "after": "014587b9fb9062f281422290e43e1920dae48f4289dc9f1a79bbd4b2b521bd58",
+      "is_registry": false
+    },
+    {
+      "key": "c7ae8bf7be62c6d93201a23a9b92a1cd622a4469123f72aa14b22f245cf41090",
+      "before": true,
+      "after": true,
+      "is_registry": false
+    },
+    {
+      "key": "0641540820b6f3e4d0b1ac36e5a8ac8f3e5cfe4fad296166c9245f8abeab2a53",
+      "before": "de71c6008c7a9871942a7b24d936aae60c2bdc2a12b24a891c828e8b2a8f59aa",
+      "after": "de71c6008c7a9871942a7b24d936aae60c2bdc2a12b24a891c828e8b2a8f59aa",
+      "is_registry": true
+    },
+    {
+      "key": "59af69d6d6522dc84c36cf3b8c8dba97252d9105c65a68a0f87b06436042746e",
+      "before": "44e2e35ed9e796aab7aae951e9de71a84faedd90c4ee27c4e7d337de0f02c1e9",
+      "after": "ce7f86a320b13256e21a5b05ae6cf281b4736e07836f8b221f1188e600ee2356",
+      "is_registry": false
+    },
+    {
+      "key": "eb28d68b99bba3a82b6e01ee546ef42ab9e9e7287d58236aee4029ee6c84e490",
+      "before": true,
+      "after": true,
+      "is_registry": false
+    },
+    {
+      "key": "f3c94979e1f51848d810200740bbd83cac0d764a6befa378dee5a695ab477902",
+      "before": "727dee4dccafabd026c69553aa71252e7cb3a1dc3351b7e750e9e6b21f43a41a",
+      "after": "5fdfa7f235b4e1e5aac8b8d84d1aaa413946d4f4d818c2965d2149cdde6b25ea",
+      "is_registry": false
+    },
+    {
+      "key": "fe778ac15662be7b98d79a3f620279998615e7471af8db104a455e86df990b40",
+      "before": "ce8d052a9222d28abe04c0ad524e7e5b16e10bf3096a8f654a386697212f2d76",
+      "after": "ccf465fde9eeb4644074fe7cafefb67d4d42c847cd570989c7fa9f487cbb2328",
+      "is_registry": false
+    },
+    {
+      "key": "7215a4ed6fff05a5ddb3c431af597cbad87472123c3184c8b835aa5e3bd3967c",
+      "before": "3309e2f11f88586977d681520c081ad1764375709d9aa2aa41e4d16140fddf23",
+      "after": "5e2ea03d040f8ff92fb32d665d6f77808467c7d82eb15c5270680c1be0440099",
+      "is_registry": false
+    },
+    {
+      "key": "6ec5ce3b3b5ff31fb0885ba8e33a7af200e84a4d2c0cb2a1a1a21b8621b59c2c",
+      "before": "3ae4b6a195441cc93cbeb38275ffa73222dc35002b0d08d5335057df3211f54d",
+      "after": "e7c29a6d9e8dc7f95c0007724579607ed7dc0d63f8c16590ee34639e5e3bb437",
+      "is_registry": false
+    },
+    {
+      "key": "d5c605b3b8dee65474ca237867a7239f279dfbe724469486d81b192a3996d5bf",
+      "before": "48bdcf71c5907cfaabea59bce437ff87e822959e72a3ddba54c1e1878d4a8f3f",
+      "after": "a16bd5289933f1ddee5a186be9efad48b6baa4b36f1203d3aab084a9978c1706",
+      "is_registry": false
+    },
+    {
+      "key": "46c9a01fad4792768da3e1b4d80bb86be25a850a1c564961c48391c27f7e585e",
+      "before": "036de39da275ce5293587a56f2888043ebd0e8b8dfefb1bd20e45923dff44fa0",
+      "after": "8984504a41b2d3d64919f358bc556b487e2270ef03ca841678c8b12b6001d5fc",
+      "is_registry": false
+    },
+    {
+      "key": "51701f0bc8b95d0405a6a6a3f4d6188bf4ed94afedd85de237304c7555243477",
+      "before": "f6de5fbb111950f296dca8983128ed288f077790b223de1347daf487e1dc0453",
+      "after": "ab8a4bdeee574f0f5efde90d08a50552901e7c32a1cd1e91f2ffc0f4a116dd55",
+      "is_registry": false
+    }
+  ],
+  "expected": "a0e209d18c81a696786aec4d44079d22e2e101c7c93183482203031f3c053403",
+  "core_after": "d44d965cbaaadc1cf052131df3ec4e1445ee33a317a646f127698a3ece48a587",
+  "table_count_before": 197,
+  "table_count_after": 200,
+  "no_financial_writes": true,
+  "metadata_delta": {
+    "definitions": {
+      "removed": [
+        "('constraint', 'request_aset_kandidat.request_aset_kandidat_jalur_check', ['c', False, False, True, True, False, True, 0, False, \"CHECK ((jalur = ANY (ARRAY['register'::text, 'penawaran'::text, 'perolehan'::text, 'nonstok'::text, 'penerimaan'::text, 'penyusutan'::text, 'posting_susut'::text, 'koreksi_susut'::text, 'profil_akun'::text])) OR jalur = 'penyelesaian69'::text)\"])",
+        "('function', '_kejadian_pengadaan65(p_scope text, p_t uuid, p_root uuid)', ['lajur_pilot_owner', False, ['search_path=pg_catalog'], 'fa7cf39f2114ccb6a61d279be45a8932'])",
+        "('function', '_mulai_request_keuangan_aset62(p_key uuid, p_jalur text, p_payload jsonb, p_hasil uuid)', ['lajur_pilot_owner', True, ['search_path=pg_catalog'], '59eb01552d0daeb14350597d8e7f9825'])",
+        "('function', '_ringkasan_penyelesaian69(t uuid, doc uuid, cutoff date)', ['lajur_pilot_owner', False, ['search_path=pg_catalog'], '2b9f6f0729e33ec8cb8e92d8ab42ba07'])",
+        "('function', '_saldo_pengadaan65(p_scope text, p_t uuid, p_root uuid)', ['lajur_pilot_owner', False, ['search_path=pg_catalog'], '183ec17cc36fd8a60c1decd950c1b014'])",
+        "('function', '_simpan_uang_muka_pengadaan65(p_scope text, p_root uuid, p_event uuid, p_key uuid, p_aksi text, p_data jsonb, p_asal uuid, p_fp text)', ['lajur_pilot_owner', True, ['search_path=pg_catalog'], 'c8c401bdbf548c525b724560f7d089d4'])",
+        "('function', '_snapshot_penyelesaian69(p_raw jsonb)', ['lajur_pilot_owner', False, ['search_path=pg_catalog'], 'b7c2cf5e27f2567886d5b7b42b9a488b'])",
+        "('function', '_snapshot_uang_muka_pengadaan65(p_scope text, p_root uuid, p_event uuid, p_aksi text, p_data jsonb, p_asal uuid)', ['lajur_pilot_owner', False, ['search_path=pg_catalog'], 'f9d0a186624b615dfc686e5fc9fe1fc1'])",
+        "('function', '_sumber_tagihan_pembelian65(p_t uuid, p_tagihan uuid)', ['lajur_pilot_owner', False, ['search_path=pg_catalog'], '206aa688a9188bc3fe90b6f81657fe00'])",
+        "('function', 'cek_identitas_stok26(p_t uuid, p_ids uuid[], p_baru boolean)', ['lajur_pilot_owner', False, ['search_path=pg_catalog'], '560522a50b1813fe83c75dfde31ede7b'])",
+        "('function', 'cek_kunci_transfer(p_tenant uuid, p_keys uuid[])', ['lajur_pilot_owner', False, ['search_path=pg_catalog'], 'a2b3ba383a846cfef77f53c9b8e68673'])",
+        "('function', 'registri_penyelesaian69()', ['lajur_pilot_owner', True, ['search_path=pg_catalog'], '74fb285f9ff992051986f6fa4ec7f31b'])"
+      ],
+      "added": [
+        "('column', 'daftar_uang_muka70.dokumen_id', [3, 'uuid', False, '', '', None])",
+        "('column', 'daftar_uang_muka70.perusahaan_id', [1, 'uuid', False, '', '', None])",
+        "('column', 'daftar_uang_muka70.revisi', [4, 'integer', False, '', '', None])",
+        "('column', 'daftar_uang_muka70.tanggal', [2, 'date', False, '', '', None])",
+        "('column', 'dokumen_uang_muka70.id', [2, 'uuid', True, '', '', None])",
+        "('column', 'dokumen_uang_muka70.jenis', [3, 'text', True, '', '', None])",
+        "('column', 'dokumen_uang_muka70.nomor', [9, 'text', True, '', '', None])",
+        "('column', 'dokumen_uang_muka70.perusahaan_id', [1, 'uuid', True, '', '', None])",
+        "('column', 'dokumen_uang_muka70.pesanan_id', [4, 'uuid', True, '', '', None])",
+        "('column', 'dokumen_uang_muka70.pesanan_revisi', [5, 'integer', True, '', '', None])",
+        "('column', 'dokumen_uang_muka70.pesanan_versi', [6, 'uuid', True, '', '', None])",
+        "('column', 'dokumen_uang_muka70.tahun', [7, 'integer', True, '', '', None])",
+        "('column', 'dokumen_uang_muka70.urutan', [8, 'bigint', True, '', '', None])",
+        "('column', 'dokumen_uang_muka70_perusahaan_id_id_jenis_key.id', [2, 'uuid', False, '', '', None])",
+        "('column', 'dokumen_uang_muka70_perusahaan_id_id_jenis_key.jenis', [3, 'text', False, '', '', None])",
+        "('column', 'dokumen_uang_muka70_perusahaan_id_id_jenis_key.perusahaan_id', [1, 'uuid', False, '', '', None])",
+        "('column', 'dokumen_uang_muka70_perusahaan_id_jenis_tahun_urutan_key.jenis', [2, 'text', False, '', '', None])",
+        "('column', 'dokumen_uang_muka70_perusahaan_id_jenis_tahun_urutan_key.perusahaan_id', [1, 'uuid', False, '', '', None])",
+        "('column', 'dokumen_uang_muka70_perusahaan_id_jenis_tahun_urutan_key.tahun', [3, 'integer', False, '', '', None])",
+        "('column', 'dokumen_uang_muka70_perusahaan_id_jenis_tahun_urutan_key.urutan', [4, 'bigint', False, '', '', None])",
+        "('column', 'dokumen_uang_muka70_perusahaan_id_nomor_key.nomor', [2, 'text', False, '', '', None])",
+        "('column', 'dokumen_uang_muka70_perusahaan_id_nomor_key.perusahaan_id', [1, 'uuid', False, '', '', None])",
+        "('column', 'dokumen_uang_muka70_pkey.id', [2, 'uuid', False, '', '', None])",
+        "('column', 'dokumen_uang_muka70_pkey.perusahaan_id', [1, 'uuid', False, '', '', None])",
+        "('column', 'nomor_uang_muka70.jenis', [2, 'text', True, '', '', None])",
+        "('column', 'nomor_uang_muka70.perusahaan_id', [1, 'uuid', True, '', '', None])",
+        "('column', 'nomor_uang_muka70.tahun', [3, 'integer', True, '', '', None])",
+        "('column', 'nomor_uang_muka70.terakhir', [4, 'bigint', True, '', '', None])",
+        "('column', 'nomor_uang_muka70_pkey.jenis', [2, 'text', False, '', '', None])",
+        "('column', 'nomor_uang_muka70_pkey.perusahaan_id', [1, 'uuid', False, '', '', None])",
+        "('column', 'nomor_uang_muka70_pkey.tahun', [3, 'integer', False, '', '', None])",
+        "('column', 'sumber_uang_muka70.id', [4, 'uuid', False, '', '', None])",
+        "('column', 'sumber_uang_muka70.jenis', [3, 'text', False, '', '', None])",
+        "('column', 'sumber_uang_muka70.perusahaan_id', [1, 'uuid', False, '', '', None])",
+        "('column', 'sumber_uang_muka70.pesanan_id', [2, 'uuid', False, '', '', None])",
+        "('column', 'tagihan_uang_muka70.perusahaan_id', [1, 'uuid', False, '', '', None])",
+        "('column', 'tagihan_uang_muka70.posting_event', [3, 'uuid', False, '', '', None])",
+        "('column', 'tagihan_uang_muka70.tagihan_id', [2, 'uuid', False, '', '', None])",
+        "('column', 'versi_uang_muka70.aksi', [12, 'text', True, '', '', None])",
+        "('column', 'versi_uang_muka70.asal_id', [6, 'uuid', False, '', '', None])",
+        "('column', 'versi_uang_muka70.dokumen_id', [2, 'uuid', True, '', '', None])",
+        "('column', 'versi_uang_muka70.dp_dokumen', [17, 'uuid', False, '', '', None])",
+        "('column', 'versi_uang_muka70.dp_revisi', [18, 'integer', False, '', '', None])",
+        "('column', 'versi_uang_muka70.dp_versi', [19, 'uuid', False, '', '', None])",
+        "('column', 'versi_uang_muka70.id', [5, 'uuid', True, '', '', None])",
+        "('column', 'versi_uang_muka70.jenis', [3, 'text', True, '', '', None])",
+        "('column', 'versi_uang_muka70.jumlah', [15, 'bigint', True, '', '', None])",
+        "('column', 'versi_uang_muka70.payload', [25, 'jsonb', True, '', '', None])",
+        "('column', 'versi_uang_muka70.pembalik_event', [24, 'uuid', False, '', '', None])",
+        "('column', 'versi_uang_muka70.pengguna_id', [8, 'uuid', True, '', '', None])",
+        "('column', 'versi_uang_muka70.permintaan_id', [7, 'uuid', True, '', '', None])",
+        "('column', 'versi_uang_muka70.perusahaan_id', [1, 'uuid', True, '', '', None])",
+        "('column', 'versi_uang_muka70.posting_event', [23, 'uuid', False, '', '', None])",
+        "('column', 'versi_uang_muka70.prinsipal', [9, 'name', True, '', '', None])",
+        "('column', 'versi_uang_muka70.prinsipal_oid', [10, 'oid', True, '', '', None])",
+        "('column', 'versi_uang_muka70.referensi', [16, 'text', True, '', '', None])",
+        "('column', 'versi_uang_muka70.revisi', [4, 'integer', True, '', '', None])",
+        "('column', 'versi_uang_muka70.snapshot', [26, 'jsonb', True, '', '', None])",
+        "('column', 'versi_uang_muka70.status', [13, 'text', True, '', '', None])",
+        "('column', 'versi_uang_muka70.tagihan_id', [20, 'uuid', False, '', '', None])",
+        "('column', 'versi_uang_muka70.tagihan_revisi', [21, 'integer', False, '', '', None])",
+        "('column', 'versi_uang_muka70.tagihan_versi', [22, 'uuid', False, '', '', None])",
+        "('column', 'versi_uang_muka70.tanggal', [14, 'date', True, '', '', None])",
+        "('column', 'versi_uang_muka70.waktu', [11, 'timestamp with time zone', True, '', '', 'CURRENT_TIMESTAMP'])",
+        "('column', 'versi_uang_muka70_perusahaan_id_dokumen_id_revisi_id_key.dokumen_id', [2, 'uuid', False, '', '', None])",
+        "('column', 'versi_uang_muka70_perusahaan_id_dokumen_id_revisi_id_key.id', [4, 'uuid', False, '', '', None])",
+        "('column', 'versi_uang_muka70_perusahaan_id_dokumen_id_revisi_id_key.perusahaan_id', [1, 'uuid', False, '', '', None])",
+        "('column', 'versi_uang_muka70_perusahaan_id_dokumen_id_revisi_id_key.revisi', [3, 'integer', False, '', '', None])",
+        "('column', 'versi_uang_muka70_perusahaan_id_id_key.id', [2, 'uuid', False, '', '', None])",
+        "('column', 'versi_uang_muka70_perusahaan_id_id_key.perusahaan_id', [1, 'uuid', False, '', '', None])",
+        "('column', 'versi_uang_muka70_perusahaan_id_pembalik_event_key.pembalik_event', [2, 'uuid', False, '', '', None])",
+        "('column', 'versi_uang_muka70_perusahaan_id_pembalik_event_key.perusahaan_id', [1, 'uuid', False, '', '', None])",
+        "('column', 'versi_uang_muka70_perusahaan_id_permintaan_id_key.permintaan_id', [2, 'uuid', False, '', '', None])",
+        "('column', 'versi_uang_muka70_perusahaan_id_permintaan_id_key.perusahaan_id', [1, 'uuid', False, '', '', None])",
+        "('column', 'versi_uang_muka70_perusahaan_id_posting_event_key.perusahaan_id', [1, 'uuid', False, '', '', None])",
+        "('column', 'versi_uang_muka70_perusahaan_id_posting_event_key.posting_event', [2, 'uuid', False, '', '', None])",
+        "('column', 'versi_uang_muka70_pkey.dokumen_id', [2, 'uuid', False, '', '', None])",
+        "('column', 'versi_uang_muka70_pkey.perusahaan_id', [1, 'uuid', False, '', '', None])",
+        "('column', 'versi_uang_muka70_pkey.revisi', [3, 'integer', False, '', '', None])",
+        "('constraint', 'dokumen_uang_muka70.dokumen_uang_muka70_id_not_null', ['n', False, False, True, True, False, True, 0, False, 'NOT NULL id'])",
+        "('constraint', 'dokumen_uang_muka70.dokumen_uang_muka70_jenis_check', ['c', False, False, True, True, False, True, 0, False, \"CHECK (jenis = ANY (ARRAY['advance'::text, 'allocation'::text]))\"])",
+        "('constraint', 'dokumen_uang_muka70.dokumen_uang_muka70_jenis_not_null', ['n', False, False, True, True, False, True, 0, False, 'NOT NULL jenis'])",
+        "('constraint', 'dokumen_uang_muka70.dokumen_uang_muka70_nomor_check', ['c', False, False, True, True, False, True, 0, False, \"CHECK (nomor ~ '^(UMP|ADP)-[0-9]{4}-[0-9]{6,}$'::text)\"])",
+        "('constraint', 'dokumen_uang_muka70.dokumen_uang_muka70_nomor_not_null', ['n', False, False, True, True, False, True, 0, False, 'NOT NULL nomor'])",
+        "('constraint', 'dokumen_uang_muka70.dokumen_uang_muka70_perusahaan_id_fkey', ['f', False, False, True, True, True, True, 0, False, 'FOREIGN KEY (perusahaan_id) REFERENCES lajur.perusahaan(id)'])",
+        "('constraint', 'dokumen_uang_muka70.dokumen_uang_muka70_perusahaan_id_id_jenis_key', ['u', False, False, True, True, True, True, 0, False, 'UNIQUE (perusahaan_id, id, jenis)'])",
+        "('constraint', 'dokumen_uang_muka70.dokumen_uang_muka70_perusahaan_id_jenis_tahun_urutan_key', ['u', False, False, True, True, True, True, 0, False, 'UNIQUE (perusahaan_id, jenis, tahun, urutan)'])",
+        "('constraint', 'dokumen_uang_muka70.dokumen_uang_muka70_perusahaan_id_nomor_key', ['u', False, False, True, True, True, True, 0, False, 'UNIQUE (perusahaan_id, nomor)'])",
+        "('constraint', 'dokumen_uang_muka70.dokumen_uang_muka70_perusahaan_id_not_null', ['n', False, False, True, True, False, True, 0, False, 'NOT NULL perusahaan_id'])",
+        "('constraint', 'dokumen_uang_muka70.dokumen_uang_muka70_perusahaan_id_pesanan_id_pesanan_revis_fkey', ['f', False, False, True, True, True, True, 0, False, 'FOREIGN KEY (perusahaan_id, pesanan_id, pesanan_revisi, pesanan_versi) REFERENCES lajur.versi_dokumen_pembelian65(perusahaan_id, dokumen_id, revisi, id)'])",
+        "('constraint', 'dokumen_uang_muka70.dokumen_uang_muka70_pesanan_id_not_null', ['n', False, False, True, True, False, True, 0, False, 'NOT NULL pesanan_id'])",
+        "('constraint', 'dokumen_uang_muka70.dokumen_uang_muka70_pesanan_revisi_check', ['c', False, False, True, True, False, True, 0, False, 'CHECK (pesanan_revisi >= 1 AND pesanan_revisi <= 1000000)'])",
+        "('constraint', 'dokumen_uang_muka70.dokumen_uang_muka70_pesanan_revisi_not_null', ['n', False, False, True, True, False, True, 0, False, 'NOT NULL pesanan_revisi'])",
+        "('constraint', 'dokumen_uang_muka70.dokumen_uang_muka70_pesanan_versi_not_null', ['n', False, False, True, True, False, True, 0, False, 'NOT NULL pesanan_versi'])",
+        "('constraint', 'dokumen_uang_muka70.dokumen_uang_muka70_pkey', ['p', False, False, True, True, True, True, 0, False, 'PRIMARY KEY (perusahaan_id, id)'])",
+        "('constraint', 'dokumen_uang_muka70.dokumen_uang_muka70_tahun_check', ['c', False, False, True, True, False, True, 0, False, 'CHECK (tahun >= 1 AND tahun <= 9999)'])",
+        "('constraint', 'dokumen_uang_muka70.dokumen_uang_muka70_tahun_not_null', ['n', False, False, True, True, False, True, 0, False, 'NOT NULL tahun'])",
+        "('constraint', 'dokumen_uang_muka70.dokumen_uang_muka70_urutan_check', ['c', False, False, True, True, False, True, 0, False, 'CHECK (urutan > 0)'])",
+        "('constraint', 'dokumen_uang_muka70.dokumen_uang_muka70_urutan_not_null', ['n', False, False, True, True, False, True, 0, False, 'NOT NULL urutan'])",
+        "('constraint', 'nomor_uang_muka70.nomor_uang_muka70_jenis_check', ['c', False, False, True, True, False, True, 0, False, \"CHECK (jenis = ANY (ARRAY['advance'::text, 'allocation'::text]))\"])",
+        "('constraint', 'nomor_uang_muka70.nomor_uang_muka70_jenis_not_null', ['n', False, False, True, True, False, True, 0, False, 'NOT NULL jenis'])",
+        "('constraint', 'nomor_uang_muka70.nomor_uang_muka70_perusahaan_id_fkey', ['f', False, False, True, True, True, True, 0, False, 'FOREIGN KEY (perusahaan_id) REFERENCES lajur.perusahaan(id)'])",
+        "('constraint', 'nomor_uang_muka70.nomor_uang_muka70_perusahaan_id_not_null', ['n', False, False, True, True, False, True, 0, False, 'NOT NULL perusahaan_id'])",
+        "('constraint', 'nomor_uang_muka70.nomor_uang_muka70_pkey', ['p', False, False, True, True, True, True, 0, False, 'PRIMARY KEY (perusahaan_id, jenis, tahun)'])",
+        "('constraint', 'nomor_uang_muka70.nomor_uang_muka70_tahun_check', ['c', False, False, True, True, False, True, 0, False, 'CHECK (tahun >= 1 AND tahun <= 9999)'])",
+        "('constraint', 'nomor_uang_muka70.nomor_uang_muka70_tahun_not_null', ['n', False, False, True, True, False, True, 0, False, 'NOT NULL tahun'])",
+        "('constraint', 'nomor_uang_muka70.nomor_uang_muka70_terakhir_check', ['c', False, False, True, True, False, True, 0, False, 'CHECK (terakhir > 0)'])",
+        "('constraint', 'nomor_uang_muka70.nomor_uang_muka70_terakhir_not_null', ['n', False, False, True, True, False, True, 0, False, 'NOT NULL terakhir'])",
+        "('constraint', 'pembayaran_pembelian.bukti_uang70', ['t', True, True, True, True, True, True, 0, False, 'TRIGGER DEFERRABLE INITIALLY DEFERRED'])",
+        "('constraint', 'peristiwa_pembelian_aset65.bukti_uang70', ['t', True, True, True, True, True, True, 0, False, 'TRIGGER DEFERRABLE INITIALLY DEFERRED'])",
+        "('constraint', 'request_aset_kandidat.request_aset_kandidat_jalur_check', ['c', False, False, True, True, False, True, 0, False, \"CHECK ((jalur = ANY (ARRAY['register'::text, 'penawaran'::text, 'perolehan'::text, 'nonstok'::text, 'penerimaan'::text, 'penyusutan'::text, 'posting_susut'::text, 'koreksi_susut'::text, 'profil_akun'::text])) OR jalur = 'penyelesaian69'::text OR (jalur = ANY (ARRAY['uang_muka70'::text, 'uang_muka70_cancel'::text])))\"])",
+        "('constraint', 'versi_penyelesaian69.bukti_uang70', ['t', True, True, True, True, True, True, 0, False, 'TRIGGER DEFERRABLE INITIALLY DEFERRED'])",
+        "('constraint', 'versi_uang_muka70.bukti_uang70', ['t', True, True, True, True, True, True, 0, False, 'TRIGGER DEFERRABLE INITIALLY DEFERRED'])",
+        "('constraint', 'versi_uang_muka70.versi_uang_muka70_aksi_check', ['c', False, False, True, True, False, True, 0, False, \"CHECK (aksi = ANY (ARRAY['create'::text, 'update'::text, 'delete'::text]))\"])",
+        "('constraint', 'versi_uang_muka70.versi_uang_muka70_aksi_not_null', ['n', False, False, True, True, False, True, 0, False, 'NOT NULL aksi'])",
+        "('constraint', 'versi_uang_muka70.versi_uang_muka70_check', ['c', False, False, True, True, False, True, 0, False, \"CHECK ((aksi = 'create'::text) = (revisi = 1))\"])",
+        "('constraint', 'versi_uang_muka70.versi_uang_muka70_check1', ['c', False, False, True, True, False, True, 0, False, 'CHECK ((revisi = 1) = (asal_id IS NULL))'])",
+        "('constraint', 'versi_uang_muka70.versi_uang_muka70_check2', ['c', False, False, True, True, False, True, 0, False, \"CHECK ((aksi = 'delete'::text) = (status = 'dihapus'::text))\"])",
+        "('constraint', 'versi_uang_muka70.versi_uang_muka70_check3', ['c', False, False, True, True, False, True, 0, False, \"CHECK (aksi = 'create'::text AND posting_event IS NOT NULL AND pembalik_event IS NULL OR aksi = 'update'::text AND posting_event IS NOT NULL AND pembalik_event IS NOT NULL OR aksi = 'delete'::text AND posting_event IS NULL AND pembalik_event IS NOT NULL)\"])",
+        "('constraint', 'versi_uang_muka70.versi_uang_muka70_check4', ['c', False, False, True, True, False, True, 0, False, \"CHECK (jenis = 'advance'::text AND num_nonnulls(dp_dokumen, dp_revisi, dp_versi, tagihan_id, tagihan_revisi, tagihan_versi) = 0 OR jenis = 'allocation'::text AND num_nonnulls(dp_dokumen, dp_revisi, dp_versi, tagihan_id, tagihan_revisi, tagihan_versi) = 6)\"])",
+        "('constraint', 'versi_uang_muka70.versi_uang_muka70_check5', ['c', False, False, True, True, False, True, 0, False, \"CHECK (jsonb_typeof(payload) = 'object'::text AND jsonb_typeof(snapshot) = 'object'::text)\"])",
+        "('constraint', 'versi_uang_muka70.versi_uang_muka70_dokumen_id_not_null', ['n', False, False, True, True, False, True, 0, False, 'NOT NULL dokumen_id'])",
+        "('constraint', 'versi_uang_muka70.versi_uang_muka70_id_not_null', ['n', False, False, True, True, False, True, 0, False, 'NOT NULL id'])",
+        "('constraint', 'versi_uang_muka70.versi_uang_muka70_jenis_not_null', ['n', False, False, True, True, False, True, 0, False, 'NOT NULL jenis'])",
+        "('constraint', 'versi_uang_muka70.versi_uang_muka70_jumlah_check', ['c', False, False, True, True, False, True, 0, False, \"CHECK (jumlah >= 1 AND jumlah <= '100000000000000'::bigint)\"])",
+        "('constraint', 'versi_uang_muka70.versi_uang_muka70_jumlah_not_null', ['n', False, False, True, True, False, True, 0, False, 'NOT NULL jumlah'])",
+        "('constraint', 'versi_uang_muka70.versi_uang_muka70_payload_not_null', ['n', False, False, True, True, False, True, 0, False, 'NOT NULL payload'])",
+        "('constraint', 'versi_uang_muka70.versi_uang_muka70_pengguna_id_fkey', ['f', False, False, True, True, True, True, 0, False, 'FOREIGN KEY (pengguna_id) REFERENCES lajur.pengguna(id)'])",
+        "('constraint', 'versi_uang_muka70.versi_uang_muka70_pengguna_id_not_null', ['n', False, False, True, True, False, True, 0, False, 'NOT NULL pengguna_id'])",
+        "('constraint', 'versi_uang_muka70.versi_uang_muka70_permintaan_id_not_null', ['n', False, False, True, True, False, True, 0, False, 'NOT NULL permintaan_id'])",
+        "('constraint', 'versi_uang_muka70.versi_uang_muka70_perusahaan_id_asal_id_fkey', ['f', False, False, True, True, True, True, 0, False, 'FOREIGN KEY (perusahaan_id, asal_id) REFERENCES lajur.versi_uang_muka70(perusahaan_id, id)'])",
+        "('constraint', 'versi_uang_muka70.versi_uang_muka70_perusahaan_id_dokumen_id_jenis_fkey', ['f', False, False, True, True, True, True, 0, False, 'FOREIGN KEY (perusahaan_id, dokumen_id, jenis) REFERENCES lajur.dokumen_uang_muka70(perusahaan_id, id, jenis)'])",
+        "('constraint', 'versi_uang_muka70.versi_uang_muka70_perusahaan_id_dokumen_id_revisi_id_key', ['u', False, False, True, True, True, True, 0, False, 'UNIQUE (perusahaan_id, dokumen_id, revisi, id)'])",
+        "('constraint', 'versi_uang_muka70.versi_uang_muka70_perusahaan_id_dp_dokumen_dp_revisi_dp_ve_fkey', ['f', False, False, True, True, True, True, 0, False, 'FOREIGN KEY (perusahaan_id, dp_dokumen, dp_revisi, dp_versi) REFERENCES lajur.versi_uang_muka70(perusahaan_id, dokumen_id, revisi, id)'])",
+        "('constraint', 'versi_uang_muka70.versi_uang_muka70_perusahaan_id_id_key', ['u', False, False, True, True, True, True, 0, False, 'UNIQUE (perusahaan_id, id)'])",
+        "('constraint', 'versi_uang_muka70.versi_uang_muka70_perusahaan_id_not_null', ['n', False, False, True, True, False, True, 0, False, 'NOT NULL perusahaan_id'])",
+        "('constraint', 'versi_uang_muka70.versi_uang_muka70_perusahaan_id_pembalik_event_fkey', ['f', False, False, True, True, True, True, 0, False, 'FOREIGN KEY (perusahaan_id, pembalik_event) REFERENCES lajur.peristiwa_pembelian_aset65(perusahaan_id, id)'])",
+        "('constraint', 'versi_uang_muka70.versi_uang_muka70_perusahaan_id_pembalik_event_key', ['u', False, False, True, True, True, True, 0, False, 'UNIQUE (perusahaan_id, pembalik_event)'])",
+        "('constraint', 'versi_uang_muka70.versi_uang_muka70_perusahaan_id_permintaan_id_key', ['u', False, False, True, True, True, True, 0, False, 'UNIQUE (perusahaan_id, permintaan_id)'])",
+        "('constraint', 'versi_uang_muka70.versi_uang_muka70_perusahaan_id_posting_event_fkey', ['f', False, False, True, True, True, True, 0, False, 'FOREIGN KEY (perusahaan_id, posting_event) REFERENCES lajur.peristiwa_pembelian_aset65(perusahaan_id, id)'])",
+        "('constraint', 'versi_uang_muka70.versi_uang_muka70_perusahaan_id_posting_event_key', ['u', False, False, True, True, True, True, 0, False, 'UNIQUE (perusahaan_id, posting_event)'])",
+        "('constraint', 'versi_uang_muka70.versi_uang_muka70_perusahaan_id_tagihan_id_tagihan_revisi__fkey', ['f', False, False, True, True, True, True, 0, False, 'FOREIGN KEY (perusahaan_id, tagihan_id, tagihan_revisi, tagihan_versi) REFERENCES lajur.versi_penyelesaian69(perusahaan_id, dokumen_id, revisi, id)'])",
+        "('constraint', 'versi_uang_muka70.versi_uang_muka70_pkey', ['p', False, False, True, True, True, True, 0, False, 'PRIMARY KEY (perusahaan_id, dokumen_id, revisi)'])",
+        "('constraint', 'versi_uang_muka70.versi_uang_muka70_prinsipal_not_null', ['n', False, False, True, True, False, True, 0, False, 'NOT NULL prinsipal'])",
+        "('constraint', 'versi_uang_muka70.versi_uang_muka70_prinsipal_oid_not_null', ['n', False, False, True, True, False, True, 0, False, 'NOT NULL prinsipal_oid'])",
+        "('constraint', 'versi_uang_muka70.versi_uang_muka70_referensi_check', ['c', False, False, True, True, False, True, 0, False, 'CHECK (length(referensi) >= 1 AND length(referensi) <= 240 AND referensi = btrim(referensi))'])",
+        "('constraint', 'versi_uang_muka70.versi_uang_muka70_referensi_not_null', ['n', False, False, True, True, False, True, 0, False, 'NOT NULL referensi'])",
+        "('constraint', 'versi_uang_muka70.versi_uang_muka70_revisi_check', ['c', False, False, True, True, False, True, 0, False, 'CHECK (revisi >= 1 AND revisi <= 1000000)'])",
+        "('constraint', 'versi_uang_muka70.versi_uang_muka70_revisi_not_null', ['n', False, False, True, True, False, True, 0, False, 'NOT NULL revisi'])",
+        "('constraint', 'versi_uang_muka70.versi_uang_muka70_snapshot_not_null', ['n', False, False, True, True, False, True, 0, False, 'NOT NULL snapshot'])",
+        "('constraint', 'versi_uang_muka70.versi_uang_muka70_status_check', ['c', False, False, True, True, False, True, 0, False, \"CHECK (status = ANY (ARRAY['aktif'::text, 'dihapus'::text]))\"])",
+        "('constraint', 'versi_uang_muka70.versi_uang_muka70_status_not_null', ['n', False, False, True, True, False, True, 0, False, 'NOT NULL status'])",
+        "('constraint', 'versi_uang_muka70.versi_uang_muka70_tanggal_not_null', ['n', False, False, True, True, False, True, 0, False, 'NOT NULL tanggal'])",
+        "('constraint', 'versi_uang_muka70.versi_uang_muka70_waktu_not_null', ['n', False, False, True, True, False, True, 0, False, 'NOT NULL waktu'])",
+        "('function', '_alokasi_tagihan70(t uuid, doc uuid, cutoff date, p_kecuali uuid)', ['lajur_pilot_owner', False, ['search_path=pg_catalog'], '1395d487c0b586f2042449862e6ff929'])",
+        "('function', '_batas_alokasi_uang70(jumlah numeric, sisa_dp numeric, sisa_tagihan numeric)', ['lajur_pilot_owner', False, ['search_path=pg_catalog'], 'e8c2534d8ba78a4f9b2089cb18a30922'])",
+        "('function', '_jaga_kontrol_persediaan_uang70()', ['lajur_pilot_owner', True, ['search_path=pg_catalog'], '33f15039fe53e8b13ae4e61289b4a9d6'])",
+        "('function', '_kejadian_pengadaan65(p_scope text, p_t uuid, p_root uuid)', ['lajur_pilot_owner', False, ['search_path=pg_catalog'], '9e27f95681e6a775f5be3f215d56bac0'])",
+        "('function', '_kejadian_pengadaan_inti69_70(p_scope text, p_t uuid, p_root uuid)', ['lajur_pilot_owner', False, ['search_path=pg_catalog'], '1549592b43833411aad6e8135cbc2ca6'])",
+        "('function', '_mulai_request_keuangan_aset62(p_key uuid, p_jalur text, p_payload jsonb, p_hasil uuid)', ['lajur_pilot_owner', True, ['search_path=pg_catalog'], '99042322b695b8e02712574c6528002a'])",
+        "('function', '_perintah_uang70(p jsonb)', ['lajur_pilot_owner', False, ['search_path=pg_catalog'], 'e222776922c753a8131a8402ad790fbd'])",
+        "('function', '_ringkasan_penyelesaian69(t uuid, doc uuid, cutoff date)', ['lajur_pilot_owner', False, ['search_path=pg_catalog'], '57c4812ad81ee72ad35fd5ea9cf3f273'])",
+        "('function', '_ringkasan_penyelesaian_inti69_70(t uuid, doc uuid, cutoff date)', ['lajur_pilot_owner', False, ['search_path=pg_catalog'], 'e00da2ee76286f2d25d98ca23c649812'])",
+        "('function', '_ringkasan_uang70(t uuid, doc uuid)', ['lajur_pilot_owner', False, ['search_path=pg_catalog'], '519f2685871ce6f44a1aef71831d0174'])",
+        "('function', '_saldo_barang_uang70(t uuid, po uuid)', ['lajur_pilot_owner', False, ['search_path=pg_catalog'], 'ac0d1763f294d6ad06e8c3226f50043c'])",
+        "('function', '_saldo_pengadaan65(p_scope text, p_t uuid, p_root uuid)', ['lajur_pilot_owner', False, ['search_path=pg_catalog'], 'a281de25802ad2e7e49c31ae37a45574'])",
+        "('function', '_saldo_pengadaan_inti69_70(p_scope text, p_t uuid, p_root uuid)', ['lajur_pilot_owner', False, ['search_path=pg_catalog'], '9ce66144d8dfe1407a7695e0ec14a397'])",
+        "('function', '_simpan_uang_muka_pengadaan65(p_scope text, p_root uuid, p_event uuid, p_key uuid, p_aksi text, p_data jsonb, p_asal uuid, p_fp text)', ['lajur_pilot_owner', True, ['search_path=pg_catalog'], '74beff930a428cd8232430bd5c13841c'])",
+        "('function', '_sisa_dp_event70(t uuid, dp uuid, p_kecuali uuid)', ['lajur_pilot_owner', False, ['search_path=pg_catalog'], '39ce5e00b61505dc805834b7fbd14344'])",
+        "('function', '_snapshot_penyelesaian69(p_raw jsonb)', ['lajur_pilot_owner', False, ['search_path=pg_catalog'], '8da4f9dae64c9ae61e2ec238ee15dcf1'])",
+        "('function', '_snapshot_penyelesaian_inti69_70(p_raw jsonb)', ['lajur_pilot_owner', False, ['search_path=pg_catalog'], 'fe3835c76853ec55369ae2074ee7d876'])",
+        "('function', '_snapshot_uang70(p_raw jsonb)', ['lajur_pilot_owner', False, ['search_path=pg_catalog'], 'b1172f3e6e4af0bcc89ea31cf9a7152f'])",
+        "('function', '_snapshot_uang_barang70(p_root uuid, p_event uuid, p_aksi text, p_data jsonb, p_asal uuid)', ['lajur_pilot_owner', False, ['search_path=pg_catalog'], '6241054e58157c1807ac80efd7e7cf0a'])",
+        "('function', '_snapshot_uang_muka_inti69_70(p_scope text, p_root uuid, p_event uuid, p_aksi text, p_data jsonb, p_asal uuid)', ['lajur_pilot_owner', False, ['search_path=pg_catalog'], 'a9ba704e184ad5fbbbd1f8c23d30634f'])",
+        "('function', '_snapshot_uang_muka_pengadaan65(p_scope text, p_root uuid, p_event uuid, p_aksi text, p_data jsonb, p_asal uuid)', ['lajur_pilot_owner', False, ['search_path=pg_catalog'], '22246587387a5177b21449665ecb4ec4'])",
+        "('function', '_status_permintaan_uang70(t uuid, a uuid, role_id oid, key uuid, p_expected jsonb)', ['lajur_pilot_owner', False, ['search_path=pg_catalog'], '2d131e9d51011c275fae1257d2caee29'])",
+        "('function', '_sumber_invoice_uang70(t uuid, doc uuid, p_versi uuid, p_kecuali uuid)', ['lajur_pilot_owner', False, ['search_path=pg_catalog'], 'd5f36f84f9324bdf3e7eb1489e62f754'])",
+        "('function', '_sumber_tagihan_inti69_70(p_t uuid, p_tagihan uuid)', ['lajur_pilot_owner', False, ['search_path=pg_catalog'], 'b55863d5be53a6427ed389fe1076b1a8'])",
+        "('function', '_sumber_tagihan_pembelian65(p_t uuid, p_tagihan uuid)', ['lajur_pilot_owner', False, ['search_path=pg_catalog'], 'b556c66ce687e83568f7ea63b635e91c'])",
+        "('function', 'baca_uang_muka_pembelian70(p_kind text, p jsonb)', ['lajur_pilot_owner', True, ['search_path=pg_catalog'], 'dd09d29a124266d44c2a42fddbe6d8aa'])",
+        "('function', 'batalkan_permintaan_uang_muka70(p_raw jsonb)', ['lajur_pilot_owner', True, ['search_path=pg_catalog'], 'df9dfd6c8c795072d0b02a47cff0f28a'])",
+        "('function', 'cek_identitas_stok26(p_t uuid, p_ids uuid[], p_baru boolean)', ['lajur_pilot_owner', False, ['search_path=pg_catalog'], '24bff2a340e1ba7f780fc2bc7ce90b5d'])",
+        "('function', 'cek_kunci_transfer(p_tenant uuid, p_keys uuid[])', ['lajur_pilot_owner', False, ['search_path=pg_catalog'], 'fedfd7fd9323c1048aa60eeb4655231a'])",
+        "('function', 'jaga_bukti_uang70()', ['lajur_pilot_owner', True, ['search_path=pg_catalog'], '207bff2ac9758e2d0a46fe14a3f297ea'])",
+        "('function', 'pratinjau_uang_muka_pembelian70(p jsonb)', ['lajur_pilot_owner', True, ['search_path=pg_catalog'], '7838402cca264c3a2d47053289a9f979'])",
+        "('function', 'registri_penyelesaian69()', ['lajur_pilot_owner', True, ['search_path=pg_catalog'], 'f003fcde9e1200e1f4fa0eb10115da95'])",
+        "('function', 'registri_uang_muka70()', ['lajur_pilot_owner', True, ['search_path=pg_catalog'], '038808c9e0009adfd295da04ca76ccc9'])",
+        "('function', 'simpan_uang_muka_pembelian70(p_raw jsonb)', ['lajur_pilot_owner', True, ['search_path=pg_catalog'], 'ac5b3225885b1057cfcac61aa40d0ce3'])",
+        "('index', 'daftar_uang_muka70', ['CREATE INDEX daftar_uang_muka70 ON lajur.versi_uang_muka70 USING btree (perusahaan_id, tanggal DESC, dokumen_id, revisi DESC)'])",
+        "('index', 'dokumen_uang_muka70_perusahaan_id_id_jenis_key', ['CREATE UNIQUE INDEX dokumen_uang_muka70_perusahaan_id_id_jenis_key ON lajur.dokumen_uang_muka70 USING btree (perusahaan_id, id, jenis)'])",
+        "('index', 'dokumen_uang_muka70_perusahaan_id_jenis_tahun_urutan_key', ['CREATE UNIQUE INDEX dokumen_uang_muka70_perusahaan_id_jenis_tahun_urutan_key ON lajur.dokumen_uang_muka70 USING btree (perusahaan_id, jenis, tahun, urutan)'])",
+        "('index', 'dokumen_uang_muka70_perusahaan_id_nomor_key', ['CREATE UNIQUE INDEX dokumen_uang_muka70_perusahaan_id_nomor_key ON lajur.dokumen_uang_muka70 USING btree (perusahaan_id, nomor)'])",
+        "('index', 'dokumen_uang_muka70_pkey', ['CREATE UNIQUE INDEX dokumen_uang_muka70_pkey ON lajur.dokumen_uang_muka70 USING btree (perusahaan_id, id)'])",
+        "('index', 'nomor_uang_muka70_pkey', ['CREATE UNIQUE INDEX nomor_uang_muka70_pkey ON lajur.nomor_uang_muka70 USING btree (perusahaan_id, jenis, tahun)'])",
+        "('index', 'sumber_uang_muka70', ['CREATE INDEX sumber_uang_muka70 ON lajur.dokumen_uang_muka70 USING btree (perusahaan_id, pesanan_id, jenis, id)'])",
+        "('index', 'tagihan_uang_muka70', ['CREATE INDEX tagihan_uang_muka70 ON lajur.versi_uang_muka70 USING btree (perusahaan_id, tagihan_id, posting_event) WHERE (tagihan_id IS NOT NULL)'])",
+        "('index', 'versi_uang_muka70_perusahaan_id_dokumen_id_revisi_id_key', ['CREATE UNIQUE INDEX versi_uang_muka70_perusahaan_id_dokumen_id_revisi_id_key ON lajur.versi_uang_muka70 USING btree (perusahaan_id, dokumen_id, revisi, id)'])",
+        "('index', 'versi_uang_muka70_perusahaan_id_id_key', ['CREATE UNIQUE INDEX versi_uang_muka70_perusahaan_id_id_key ON lajur.versi_uang_muka70 USING btree (perusahaan_id, id)'])",
+        "('index', 'versi_uang_muka70_perusahaan_id_pembalik_event_key', ['CREATE UNIQUE INDEX versi_uang_muka70_perusahaan_id_pembalik_event_key ON lajur.versi_uang_muka70 USING btree (perusahaan_id, pembalik_event)'])",
+        "('index', 'versi_uang_muka70_perusahaan_id_permintaan_id_key', ['CREATE UNIQUE INDEX versi_uang_muka70_perusahaan_id_permintaan_id_key ON lajur.versi_uang_muka70 USING btree (perusahaan_id, permintaan_id)'])",
+        "('index', 'versi_uang_muka70_perusahaan_id_posting_event_key', ['CREATE UNIQUE INDEX versi_uang_muka70_perusahaan_id_posting_event_key ON lajur.versi_uang_muka70 USING btree (perusahaan_id, posting_event)'])",
+        "('index', 'versi_uang_muka70_pkey', ['CREATE UNIQUE INDEX versi_uang_muka70_pkey ON lajur.versi_uang_muka70 USING btree (perusahaan_id, dokumen_id, revisi)'])",
+        "('policy', 'dokumen_uang_muka70.tenant', ['PERMISSIVE', ['public'], 'ALL', '(perusahaan_id = ( SELECT konteks.perusahaan_id\\n   FROM lajur.konteks() konteks(pengguna_id, perusahaan_id)))', '(perusahaan_id = ( SELECT konteks.perusahaan_id\\n   FROM lajur.konteks() konteks(pengguna_id, perusahaan_id)))'])",
+        "('policy', 'nomor_uang_muka70.tenant', ['PERMISSIVE', ['public'], 'ALL', '(perusahaan_id = ( SELECT konteks.perusahaan_id\\n   FROM lajur.konteks() konteks(pengguna_id, perusahaan_id)))', '(perusahaan_id = ( SELECT konteks.perusahaan_id\\n   FROM lajur.konteks() konteks(pengguna_id, perusahaan_id)))'])",
+        "('policy', 'versi_uang_muka70.tenant', ['PERMISSIVE', ['public'], 'ALL', '(perusahaan_id = ( SELECT konteks.perusahaan_id\\n   FROM lajur.konteks() konteks(pengguna_id, perusahaan_id)))', '(perusahaan_id = ( SELECT konteks.perusahaan_id\\n   FROM lajur.konteks() konteks(pengguna_id, perusahaan_id)))'])",
+        "('table', 'dokumen_uang_muka70', ['lajur_pilot_owner', True, True, None])",
+        "('table', 'nomor_uang_muka70', ['lajur_pilot_owner', True, True, None])",
+        "('table', 'versi_uang_muka70', ['lajur_pilot_owner', True, True, None])",
+        "('trigger', 'dokumen_uang_muka70.bukti_tetap', ['O', 'CREATE TRIGGER bukti_tetap BEFORE DELETE OR UPDATE OR TRUNCATE ON lajur.dokumen_uang_muka70 FOR EACH STATEMENT EXECUTE FUNCTION lajur.larang_ubah_buku()'])",
+        "('trigger', 'pembayaran_pembelian.bukti_uang70', ['O', 'CREATE CONSTRAINT TRIGGER bukti_uang70 AFTER INSERT ON lajur.pembayaran_pembelian DEFERRABLE INITIALLY DEFERRED FOR EACH ROW EXECUTE FUNCTION lajur.jaga_bukti_uang70()'])",
+        "('trigger', 'peristiwa_pembelian_aset65.bukti_uang70', ['O', 'CREATE CONSTRAINT TRIGGER bukti_uang70 AFTER INSERT ON lajur.peristiwa_pembelian_aset65 DEFERRABLE INITIALLY DEFERRED FOR EACH ROW EXECUTE FUNCTION lajur.jaga_bukti_uang70()'])",
+        "('trigger', 'profil_persediaan.jaga_kontrol_uang70', ['O', 'CREATE TRIGGER jaga_kontrol_uang70 BEFORE INSERT OR UPDATE OF akun_persediaan ON lajur.profil_persediaan FOR EACH ROW EXECUTE FUNCTION lajur._jaga_kontrol_persediaan_uang70()'])",
+        "('trigger', 'versi_penyelesaian69.bukti_uang70', ['O', 'CREATE CONSTRAINT TRIGGER bukti_uang70 AFTER INSERT ON lajur.versi_penyelesaian69 DEFERRABLE INITIALLY DEFERRED FOR EACH ROW EXECUTE FUNCTION lajur.jaga_bukti_uang70()'])",
+        "('trigger', 'versi_uang_muka70.bukti_tetap', ['O', 'CREATE TRIGGER bukti_tetap BEFORE DELETE OR UPDATE OR TRUNCATE ON lajur.versi_uang_muka70 FOR EACH STATEMENT EXECUTE FUNCTION lajur.larang_ubah_buku()'])",
+        "('trigger', 'versi_uang_muka70.bukti_uang70', ['O', 'CREATE CONSTRAINT TRIGGER bukti_uang70 AFTER INSERT ON lajur.versi_uang_muka70 DEFERRABLE INITIALLY DEFERRED FOR EACH ROW EXECUTE FUNCTION lajur.jaga_bukti_uang70()'])"
+      ]
+    },
+    "acl": {
+      "removed": [],
+      "added": [
+        "('function', '_alokasi_tagihan70(t uuid, doc uuid, cutoff date, p_kecuali uuid)', 'lajur_pilot_owner', 'lajur_pilot_owner', 'EXECUTE', False)",
+        "('function', '_batas_alokasi_uang70(jumlah numeric, sisa_dp numeric, sisa_tagihan numeric)', 'lajur_pilot_owner', 'lajur_pilot_owner', 'EXECUTE', False)",
+        "('function', '_jaga_kontrol_persediaan_uang70()', 'lajur_pilot_owner', 'lajur_pilot_owner', 'EXECUTE', False)",
+        "('function', '_kejadian_pengadaan_inti69_70(p_scope text, p_t uuid, p_root uuid)', 'lajur_pilot_owner', 'lajur_pilot_owner', 'EXECUTE', False)",
+        "('function', '_perintah_uang70(p jsonb)', 'lajur_pilot_owner', 'lajur_pilot_owner', 'EXECUTE', False)",
+        "('function', '_ringkasan_penyelesaian_inti69_70(t uuid, doc uuid, cutoff date)', 'lajur_pilot_owner', 'lajur_pilot_owner', 'EXECUTE', False)",
+        "('function', '_ringkasan_uang70(t uuid, doc uuid)', 'lajur_pilot_owner', 'lajur_pilot_owner', 'EXECUTE', False)",
+        "('function', '_saldo_barang_uang70(t uuid, po uuid)', 'lajur_pilot_owner', 'lajur_pilot_owner', 'EXECUTE', False)",
+        "('function', '_saldo_pengadaan_inti69_70(p_scope text, p_t uuid, p_root uuid)', 'lajur_pilot_owner', 'lajur_pilot_owner', 'EXECUTE', False)",
+        "('function', '_sisa_dp_event70(t uuid, dp uuid, p_kecuali uuid)', 'lajur_pilot_owner', 'lajur_pilot_owner', 'EXECUTE', False)",
+        "('function', '_snapshot_penyelesaian_inti69_70(p_raw jsonb)', 'lajur_pilot_owner', 'lajur_pilot_owner', 'EXECUTE', False)",
+        "('function', '_snapshot_uang70(p_raw jsonb)', 'lajur_pilot_owner', 'lajur_pilot_owner', 'EXECUTE', False)",
+        "('function', '_snapshot_uang_barang70(p_root uuid, p_event uuid, p_aksi text, p_data jsonb, p_asal uuid)', 'lajur_pilot_owner', 'lajur_pilot_owner', 'EXECUTE', False)",
+        "('function', '_snapshot_uang_muka_inti69_70(p_scope text, p_root uuid, p_event uuid, p_aksi text, p_data jsonb, p_asal uuid)', 'lajur_pilot_owner', 'lajur_pilot_owner', 'EXECUTE', False)",
+        "('function', '_status_permintaan_uang70(t uuid, a uuid, role_id oid, key uuid, p_expected jsonb)', 'lajur_pilot_owner', 'lajur_pilot_owner', 'EXECUTE', False)",
+        "('function', '_sumber_invoice_uang70(t uuid, doc uuid, p_versi uuid, p_kecuali uuid)', 'lajur_pilot_owner', 'lajur_pilot_owner', 'EXECUTE', False)",
+        "('function', '_sumber_tagihan_inti69_70(p_t uuid, p_tagihan uuid)', 'lajur_pilot_owner', 'lajur_pilot_owner', 'EXECUTE', False)",
+        "('function', 'baca_uang_muka_pembelian70(p_kind text, p jsonb)', 'lajur_pilot_a', 'lajur_pilot_owner', 'EXECUTE', False)",
+        "('function', 'baca_uang_muka_pembelian70(p_kind text, p jsonb)', 'lajur_pilot_b', 'lajur_pilot_owner', 'EXECUTE', False)",
+        "('function', 'baca_uang_muka_pembelian70(p_kind text, p jsonb)', 'lajur_pilot_owner', 'lajur_pilot_owner', 'EXECUTE', False)",
+        "('function', 'batalkan_permintaan_uang_muka70(p_raw jsonb)', 'lajur_pilot_a', 'lajur_pilot_owner', 'EXECUTE', False)",
+        "('function', 'batalkan_permintaan_uang_muka70(p_raw jsonb)', 'lajur_pilot_b', 'lajur_pilot_owner', 'EXECUTE', False)",
+        "('function', 'batalkan_permintaan_uang_muka70(p_raw jsonb)', 'lajur_pilot_owner', 'lajur_pilot_owner', 'EXECUTE', False)",
+        "('function', 'jaga_bukti_uang70()', 'lajur_pilot_owner', 'lajur_pilot_owner', 'EXECUTE', False)",
+        "('function', 'pratinjau_uang_muka_pembelian70(p jsonb)', 'lajur_pilot_a', 'lajur_pilot_owner', 'EXECUTE', False)",
+        "('function', 'pratinjau_uang_muka_pembelian70(p jsonb)', 'lajur_pilot_b', 'lajur_pilot_owner', 'EXECUTE', False)",
+        "('function', 'pratinjau_uang_muka_pembelian70(p jsonb)', 'lajur_pilot_owner', 'lajur_pilot_owner', 'EXECUTE', False)",
+        "('function', 'registri_uang_muka70()', 'lajur_automation_executor', 'lajur_pilot_owner', 'EXECUTE', False)",
+        "('function', 'registri_uang_muka70()', 'lajur_pilot_a', 'lajur_pilot_owner', 'EXECUTE', False)",
+        "('function', 'registri_uang_muka70()', 'lajur_pilot_b', 'lajur_pilot_owner', 'EXECUTE', False)",
+        "('function', 'registri_uang_muka70()', 'lajur_pilot_identity', 'lajur_pilot_owner', 'EXECUTE', False)",
+        "('function', 'registri_uang_muka70()', 'lajur_pilot_owner', 'lajur_pilot_owner', 'EXECUTE', False)",
+        "('function', 'simpan_uang_muka_pembelian70(p_raw jsonb)', 'lajur_pilot_a', 'lajur_pilot_owner', 'EXECUTE', False)",
+        "('function', 'simpan_uang_muka_pembelian70(p_raw jsonb)', 'lajur_pilot_b', 'lajur_pilot_owner', 'EXECUTE', False)",
+        "('function', 'simpan_uang_muka_pembelian70(p_raw jsonb)', 'lajur_pilot_owner', 'lajur_pilot_owner', 'EXECUTE', False)",
+        "('relation', 'dokumen_uang_muka70', 'lajur_pilot_owner', 'lajur_pilot_owner', 'DELETE', False)",
+        "('relation', 'dokumen_uang_muka70', 'lajur_pilot_owner', 'lajur_pilot_owner', 'INSERT', False)",
+        "('relation', 'dokumen_uang_muka70', 'lajur_pilot_owner', 'lajur_pilot_owner', 'MAINTAIN', False)",
+        "('relation', 'dokumen_uang_muka70', 'lajur_pilot_owner', 'lajur_pilot_owner', 'REFERENCES', False)",
+        "('relation', 'dokumen_uang_muka70', 'lajur_pilot_owner', 'lajur_pilot_owner', 'SELECT', False)",
+        "('relation', 'dokumen_uang_muka70', 'lajur_pilot_owner', 'lajur_pilot_owner', 'TRIGGER', False)",
+        "('relation', 'dokumen_uang_muka70', 'lajur_pilot_owner', 'lajur_pilot_owner', 'TRUNCATE', False)",
+        "('relation', 'dokumen_uang_muka70', 'lajur_pilot_owner', 'lajur_pilot_owner', 'UPDATE', False)",
+        "('relation', 'nomor_uang_muka70', 'lajur_pilot_owner', 'lajur_pilot_owner', 'DELETE', False)",
+        "('relation', 'nomor_uang_muka70', 'lajur_pilot_owner', 'lajur_pilot_owner', 'INSERT', False)",
+        "('relation', 'nomor_uang_muka70', 'lajur_pilot_owner', 'lajur_pilot_owner', 'MAINTAIN', False)",
+        "('relation', 'nomor_uang_muka70', 'lajur_pilot_owner', 'lajur_pilot_owner', 'REFERENCES', False)",
+        "('relation', 'nomor_uang_muka70', 'lajur_pilot_owner', 'lajur_pilot_owner', 'SELECT', False)",
+        "('relation', 'nomor_uang_muka70', 'lajur_pilot_owner', 'lajur_pilot_owner', 'TRIGGER', False)",
+        "('relation', 'nomor_uang_muka70', 'lajur_pilot_owner', 'lajur_pilot_owner', 'TRUNCATE', False)",
+        "('relation', 'nomor_uang_muka70', 'lajur_pilot_owner', 'lajur_pilot_owner', 'UPDATE', False)",
+        "('relation', 'versi_uang_muka70', 'lajur_pilot_owner', 'lajur_pilot_owner', 'DELETE', False)",
+        "('relation', 'versi_uang_muka70', 'lajur_pilot_owner', 'lajur_pilot_owner', 'INSERT', False)",
+        "('relation', 'versi_uang_muka70', 'lajur_pilot_owner', 'lajur_pilot_owner', 'MAINTAIN', False)",
+        "('relation', 'versi_uang_muka70', 'lajur_pilot_owner', 'lajur_pilot_owner', 'REFERENCES', False)",
+        "('relation', 'versi_uang_muka70', 'lajur_pilot_owner', 'lajur_pilot_owner', 'SELECT', False)",
+        "('relation', 'versi_uang_muka70', 'lajur_pilot_owner', 'lajur_pilot_owner', 'TRIGGER', False)",
+        "('relation', 'versi_uang_muka70', 'lajur_pilot_owner', 'lajur_pilot_owner', 'TRUNCATE', False)",
+        "('relation', 'versi_uang_muka70', 'lajur_pilot_owner', 'lajur_pilot_owner', 'UPDATE', False)"
+      ]
+    }
+  }
+}

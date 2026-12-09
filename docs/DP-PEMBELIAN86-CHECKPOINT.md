@@ -151,3 +151,19 @@ Belum ada push/deploy86/fullCI atau transaksiBeta. Koneksi sempat putus,
 Masihterbuka: QAindependenUIactual, deltafixjikaditemukan, tesexact+CIterarah,
 push/PR86, reader70onschema69flags0, drain/cadangan/migrasiBeta/restore,
 aktivasi/pulihkanworkersdanSHA/HTTPS/smoke. TidakadafinancialPOSTBeta.
+
+## Temuan browser daftarDP dan delta pembaca final
+
+QAindependen menemukan503padaGETdocuments; reproduksiRPCprincipalasli
+SQLSTATE42702membuktikan v.referensi bertabrakan denganvariabelrowtypev.
+AliasSQLdiganti latest_money dan detail_path API dicocokkan routeDPnyata.
+Tidakada perubahan writer/saldo/periode/ACL, dan belum financialPOSTbrowser.
+Sourcefinal `fd5d77f539d91c4332cac55b8afa99039f46ef57333808d2b4040e29587700e0`,
+metadata `1460f222239e5d101b20533101b5c65ca397758278e805e59354cea1a0a5938a`,
+catalog `a0e209d18c81a696786aec4d44079d22e2e101c7c93183482203031f3c053403`.
+DDLrollbackcalibrationfinalPASS. Source06c93sebelumnyamasihberlakudi
+fixture/runtimeyangsudahdibuka; janganubahmarkeratauulangSQLpenuhdisana.
+Berikut: fresh69→final70operatorrehearsal, patchhanya2readerfunctions pada
+fixtureQA denganfullsnapshot/metadataexact, binaryAPIbaru danrestartpasangan
+nonrootsetelahproseslamaexit, kemudianQA melanjutkanID/dataseed yangsama.
+Beta85tetapaktif; tidakpush/deploy/CIpenuh.
