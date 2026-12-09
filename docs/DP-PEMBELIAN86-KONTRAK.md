@@ -109,3 +109,22 @@ CIpenuh hanya perintah eksplisit, targetedexact wajib; jangan bypass gerbang.
 Tidak ada write transaksiBeta/produksi/Kledo/Flow atau perubahan layanan lain.
 Push/deploy satuBeta accounting setelah aman, verifikasiSHA/flags/schema/HTTPS/
 workers, catat dampakWebsiteID/EN. Jangan klaim86tayang sebelumterverifikasi.
+
+## Penajaman review dan jawaban status9Desember
+
+Pemeriksaan source detailPemesanangoods67 memastikan tombolDP belumada.
+DPsales danDPasetsudahada. Sharedguard67 secaraeksplisit menolakscope
+`dokumen` barang padaengineDPaset; jangan menghapus guarditu. Scopebarang
+baru masukhanya melaluiadaptor70 tertutup.
+
+Tidakperlu capDP terhadapPO. Invoice60/alloc10/paid50: deletealokasi
+menjadikanAP10/DP10; updateke5→AP5/DP5; updateke15 rollbacksemua.
+SatuPOdenganbeberapainvoice tidakmemerlukan eventakui65fiktif.
+
+Preview luar mengikat seluruhsaldo/versisumber/periodedanrencana, lalu
+writerdi bawahlock memeriksanyalagi. Orkestrasi koreksi memanggil shared65
+untukinverse danpengganti; fingerprint internal dihitung dari fakta aktual
+setelahinverse pada transaksi yang sama. Jangan menyamarakan fingerprint
+pratinjau sebeluminverse dengan fakta sesudahnya atau mengabaikan mismatch.
+MetadataFK/nomor/versi hanya bukti lineage; saldo berasal dari event65/
+pembayaran27, dibaca bersamauntuksource65, ringkasan69 danlaporanAP.
