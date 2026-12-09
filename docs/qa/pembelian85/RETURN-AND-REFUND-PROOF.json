@@ -1,0 +1,150 @@
+{
+  "status": "PASS_PARTIAL_CORE_SQL_NOT_RELEASE_READY",
+  "source_sha256": "fa1aef4c24986a171d21f1b0be9bf01c432640eb9b81c4e017c7670abc69ad05",
+  "fixture": "PG18.7 disposable",
+  "hosted": false,
+  "browser": false,
+  "bridge": {
+    "status": "PASS_FIXTURE_BRIDGE_INSTALLED",
+    "financial_data_unchanged": true,
+    "canonical_algorithms_unchanged": true,
+    "private_helpers_denied": true,
+    "proof_attributes_preserved": true,
+    "source_sha256": "99f558ff47377984abc9fbd3c8360e488e7c8bb985edf57907807ffd7dc33d90"
+  },
+  "cost_order": {
+    "status": "PASS",
+    "test_sha256": "63f86ef916b3c65dc0ff9cc262524421af6296e016856b7217bae49138624197",
+    "rollback_only": true,
+    "financial_writes": 0,
+    "error": null
+  },
+  "return_corrections": [
+    {
+      "stage": "create10",
+      "revision": 1,
+      "ledger_minor": {
+        "P69_AP": "-1000000000",
+        "P69_CREDIT": "250000000",
+        "P69_GRNI": "-500000000",
+        "P69_INV": "1250000000"
+      },
+      "stock": [
+        2,
+        "1250",
+        "1250000000"
+      ]
+    },
+    {
+      "stage": "update7",
+      "revision": 2,
+      "ledger_minor": {
+        "P69_AP": "-1000000000",
+        "P69_CREDIT": "175000000",
+        "P69_GRNI": "-500000000",
+        "P69_INV": "1325000000"
+      },
+      "stock": [
+        4,
+        "1325",
+        "1325000000"
+      ]
+    },
+    {
+      "stage": "delete",
+      "revision": 3,
+      "ledger_minor": {
+        "P69_AP": "-1000000000",
+        "P69_CREDIT": "0",
+        "P69_GRNI": "-500000000",
+        "P69_INV": "1500000000"
+      },
+      "stock": [
+        5,
+        "1500",
+        "1500000000"
+      ]
+    }
+  ],
+  "oracle": [
+    {
+      "stage": "bill20",
+      "ledger": {
+        "P69_AP": "-1500000000",
+        "P69_CREDIT": "0",
+        "P69_GRNI": "0",
+        "P69_INV": "1500000000"
+      },
+      "stock": [
+        "1500",
+        "1500000000"
+      ],
+      "cash_minor": "-4000000000",
+      "checks": []
+    },
+    {
+      "stage": "pay10m",
+      "ledger": {
+        "P69_AP": "-500000000",
+        "P69_CREDIT": "0",
+        "P69_GRNI": "0",
+        "P69_INV": "1500000000"
+      },
+      "stock": [
+        "1500",
+        "1500000000"
+      ],
+      "cash_minor": "-5000000000",
+      "checks": []
+    },
+    {
+      "stage": "return10",
+      "ledger": {
+        "P69_AP": "-500000000",
+        "P69_CREDIT": "250000000",
+        "P69_GRNI": "0",
+        "P69_INV": "1250000000"
+      },
+      "stock": [
+        "1250",
+        "1250000000"
+      ],
+      "cash_minor": "-5000000000",
+      "checks": []
+    },
+    {
+      "stage": "refund1m",
+      "ledger": {
+        "P69_AP": "-500000000",
+        "P69_CREDIT": "150000000",
+        "P69_GRNI": "0",
+        "P69_INV": "1250000000"
+      },
+      "stock": [
+        "1250",
+        "1250000000"
+      ],
+      "cash_minor": "-4900000000",
+      "checks": []
+    },
+    {
+      "stage": "reject",
+      "ledger": {
+        "P69_AP": "-500000000",
+        "P69_CREDIT": "150000000",
+        "P69_GRNI": "0",
+        "P69_INV": "1250000000"
+      },
+      "stock": [
+        "1250",
+        "1250000000"
+      ],
+      "cash_minor": "-4900000000",
+      "checks": [
+        "Refund above remaining1.5m rejected",
+        "Return with refund history cannot be deleted",
+        "Refund retry returns original event"
+      ]
+    }
+  ]
+}

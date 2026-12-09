@@ -150,3 +150,22 @@ jurnal/versi tidak berubah oleh patch fungsi. DDL/rollback sumber68 juga
 lulus dengan192tabel/65marker/definisi identik. Bukti tersimpan pada
 DELETE-PREVIEW-PROOF.json. Ini tidak menerapkan sambungan costing bersama;
 izin khusus tersebut tetap belum terverifikasi diterima. Beta tidak berubah.
+
+## Disposisi: izin khusus diterima, adaptor fixture teruji
+
+Pengguna menjawab eksplisit “ya mengijinkan” atas scope adaptor bersama,
+pembaca terotorisasi dan pemeriksaan versi. Adaptor diterima tool review,
+diterapkan hanya pada fixture dan lulus DDL/rollback source68. Algoritme,
+ACL/owner/config guard, serta histori/jurnal tidak berubah saat instalasi.
+
+Retur10→Ubah7→Hapus lulus: stok1250→1325→1500kg, nilai/kredit
+menyesuaikan dan AP/kas tetap. Oracle tagihan15juta→bayar10juta→retur2,5juta
+→refund1juta berakhir AP5juta, kredit1,5juta, stok1250kg/Rp12,5juta;
+kelebihan refund dan Hapus retur berhistori refund ditolak, retry tidak ganda.
+Uji kanonis7unit/nilai2 menegaskan urutan baris tidak boleh digabung sebelum
+pembulatan. AppSec independen tidak menemukan P1 baru pada delta; guard
+installer tetap harus menyegel definisi/security view dan CHECK predecessor.
+
+Ini bukti SQL fixture, belum HTTP/browser/rilis. Pembaca, successor/readiness,
+UI, race, dua metode, migrasi/pemulihan dan gerbang gabungan masih dikerjakan.
+Beta tetap84; tidak ada full CI, push atau deploy.

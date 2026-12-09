@@ -399,7 +399,7 @@ BEGIN
     jsonb_build_object('account',account.kode,'debit_minor','0','credit_minor',total::text));
   ELSE
    valuation:=lajur._valuasi_retur69(t,day,rows,oldleg.id);rows:=valuation->'items';
-   SELECT coalesce(jsonb_agg(jsonb_build_object('account',account_code,'debit_minor','0','credit_minor',amount::text)ORDER BY account_code),'[]')INTO lines
+   SELECT coalesce(jsonb_agg(jsonb_build_object('account',z.account_code,'debit_minor','0','credit_minor',z.amount::text)ORDER BY z.account_code),'[]')INTO lines
     FROM(SELECT x->>'inventory_account'account_code,sum((x->>'value_minor')::bigint)::bigint amount
     FROM jsonb_array_elements(rows)x GROUP BY x->>'inventory_account'HAVING sum((x->>'value_minor')::bigint)>0)z;
    IF total>0 THEN lines:=jsonb_build_array(jsonb_build_object('account',account.kode,'debit_minor',total::text,'credit_minor','0'))||lines;END IF;
@@ -888,3 +888,71 @@ DO $proof69$DECLARE n text;BEGIN
   EXECUTE format('CREATE CONSTRAINT TRIGGER bukti_penyelesaian69 AFTER INSERT ON lajur.%I DEFERRABLE INITIALLY DEFERRED FOR EACH ROW EXECUTE FUNCTION lajur.jaga_bukti_penyelesaian69()',n);
  END LOOP;
 END $proof69$;
+
+-- User explicitly approved this shared-engine scope (9 Dec), fixture first.
+-- Add a source adapter only: valuation algorithms and old dispatch stay intact.
+DO $return_bridge69$
+DECLARE src text;def text;anchor text;replacement text;expr text;
+BEGIN
+ IF(SELECT encode(sha256(convert_to(prosrc,'UTF8')),'hex')FROM pg_proc
+  WHERE oid=to_regprocedure('lajur.jaga_dokumen_biaya29()'))
+  IS DISTINCT FROM'01bb811fbc1d9d3e0d719203eeba24e6f0a4c4722078c9d500908c57b5a11c24'
+ OR(SELECT encode(sha256(convert_to(prosrc,'UTF8')),'hex')FROM pg_proc
+  WHERE oid=to_regprocedure('lajur._generasi_biaya29(uuid,text,uuid,text,bigint)'))
+  IS DISTINCT FROM'5742aafa866f566156efc1de08208c246ff28f5106c9fd0a271a74f8467c3e2c'THEN
+  RAISE EXCEPTION 'Exact68 canonical cost dispatch required';END IF;
+ SELECT pg_get_viewdef('lajur.dokumen_fisik_stok'::regclass,true)INTO src;
+ EXECUTE 'CREATE OR REPLACE VIEW lajur.dokumen_fisik_stok WITH(security_barrier=true)AS '||rtrim(src,E';\n ')||$v$
+ UNION ALL SELECT l.perusahaan_id,l.ordinal_stok,'retur_pembelian'::text,l.id,l.tanggal
+ FROM lajur.leg_penyelesaian69 l JOIN lajur.dokumen_penyelesaian69 h
+ ON(h.perusahaan_id,h.id)=(l.perusahaan_id,l.dokumen_id)
+ WHERE h.jenis='return'AND l.perusahaan_id=(SELECT perusahaan_id FROM lajur.konteks())$v$;
+ SELECT pg_get_viewdef('lajur.peristiwa_stok'::regclass,true)INTO src;
+ EXECUTE 'CREATE OR REPLACE VIEW lajur.peristiwa_stok WITH(security_barrier=true)AS '||rtrim(src,E';\n ')||$v$
+ UNION ALL SELECT l.perusahaan_id,i.gudang_id,i.produk_id,l.tanggal,0::integer,l.id,h.id,l.jurnal_id,h.nomor,v.revisi,
+ 'retur_pembelian_'||l.jenis,CASE WHEN l.jenis='balik'THEN i.jumlah_dasar ELSE-i.jumlah_dasar END,
+ CASE WHEN l.jenis='balik'THEN i.nilai_minor::numeric ELSE-i.nilai_minor::numeric END,
+ i.akun_persediaan,i.snapshot,original_version.snapshot->'source'->'warehouse',l.waktu,1::smallint,l.ordinal_stok,'retur_pembelian'::text
+ FROM lajur.leg_penyelesaian69 l JOIN lajur.dokumen_penyelesaian69 h ON(h.perusahaan_id,h.id)=(l.perusahaan_id,l.dokumen_id)
+ JOIN lajur.versi_penyelesaian69 v ON(v.perusahaan_id,v.id)=(l.perusahaan_id,l.versi_id)
+ LEFT JOIN lajur.leg_penyelesaian69 original_leg ON(original_leg.perusahaan_id,original_leg.id)=(l.perusahaan_id,l.asal_id)
+ JOIN lajur.versi_penyelesaian69 original_version ON(original_version.perusahaan_id,original_version.id)=(l.perusahaan_id,coalesce(original_leg.versi_id,l.versi_id))
+ JOIN lajur.item_penyelesaian69 i ON(i.perusahaan_id,i.dokumen_id,i.revisi)=(h.perusahaan_id,h.id,original_version.revisi)
+ WHERE h.jenis='return'AND l.perusahaan_id=(SELECT perusahaan_id FROM lajur.konteks())$v$;
+ SELECT pg_get_expr(conbin,conrelid)INTO STRICT expr FROM pg_constraint
+ WHERE conrelid='lajur.dokumen_biaya_stok'::regclass AND conname='dokumen_biaya_stok_modul_check';
+ ALTER TABLE lajur.dokumen_biaya_stok DROP CONSTRAINT dokumen_biaya_stok_modul_check;
+ EXECUTE 'ALTER TABLE lajur.dokumen_biaya_stok ADD CONSTRAINT dokumen_biaya_stok_modul_check CHECK(('||expr||')OR modul=''retur_pembelian'')';
+ SELECT prosrc,pg_get_functiondef(oid)INTO STRICT src,def FROM pg_proc WHERE oid=to_regprocedure('lajur.jaga_dokumen_biaya29()');
+ anchor:=$a$ IF d.modul='penerimaan' THEN$a$;
+ replacement:=$r$ IF d.modul='retur_pembelian'THEN
+ SELECT l.tanggal,CASE WHEN l.jenis='balik'THEN lajur._id_biaya29(l.asal_id,'masuk')ELSE NULL END,
+ CASE WHEN l.jenis='balik'THEN'balik'ELSE'masuk'END INTO STRICT day,parent,leg
+ FROM lajur.leg_penyelesaian69 l JOIN lajur.dokumen_penyelesaian69 h ON(h.perusahaan_id,h.id)=(l.perusahaan_id,l.dokumen_id)
+ WHERE(l.perusahaan_id,l.id,h.jenis)=(d.perusahaan_id,d.dokumen_id,'return');
+ ELSIF d.modul='penerimaan' THEN$r$;
+ IF(length(src)-length(replace(src,anchor,'')))/length(anchor)<>1 THEN RAISE EXCEPTION 'Cost proof68 anchor differs';END IF;
+ EXECUTE replace(def,anchor,replacement);
+END $return_bridge69$;
+
+ALTER FUNCTION lajur._generasi_biaya29(uuid,text,uuid,text,bigint)RENAME TO _generasi_biaya_inti68_69;
+REVOKE ALL ON FUNCTION lajur._generasi_biaya_inti68_69(uuid,text,uuid,text,bigint)FROM PUBLIC,lajur_pilot_a,lajur_pilot_b,lajur_pilot_identity,lajur_automation_executor;
+CREATE FUNCTION lajur._generasi_biaya29(p_t uuid,p_mod text,p_doc uuid,p_leg text,p_n bigint)
+RETURNS jsonb LANGUAGE plpgsql STABLE SET search_path=pg_catalog AS $$
+DECLARE h lajur.leg_penyelesaian69%ROWTYPE;revision integer;method text;moves jsonb;
+BEGIN
+ IF p_mod<>'retur_pembelian'THEN RETURN lajur._generasi_biaya_inti68_69(p_t,p_mod,p_doc,p_leg,p_n);END IF;
+ SELECT l.*INTO STRICT h FROM lajur.leg_penyelesaian69 l JOIN lajur.dokumen_penyelesaian69 d
+ ON(d.perusahaan_id,d.id)=(l.perusahaan_id,l.dokumen_id)WHERE(l.perusahaan_id,l.id,d.jenis)=(p_t,p_doc,'return');
+ IF p_leg IS DISTINCT FROM(CASE h.jenis WHEN'balik'THEN'balik'ELSE'masuk'END)THEN
+  RAISE EXCEPTION USING ERRCODE='23514',MESSAGE='Kaki biaya Retur tidak sesuai';END IF;
+ IF h.jenis='balik'THEN RETURN lajur._rencana_balik_biaya29(p_t,lajur._id_biaya29(h.asal_id,'masuk'),p_n);END IF;
+ SELECT v.revisi INTO STRICT revision FROM lajur.versi_penyelesaian69 v WHERE(v.perusahaan_id,v.id)=(p_t,h.versi_id);
+ SELECT metode INTO STRICT method FROM lajur.kebijakan_biaya_stok WHERE perusahaan_id=p_t;
+ SELECT jsonb_agg(jsonb_build_object('aksi','pakai','gudang',i.gudang_id,'produk',i.produk_id,
+  'jumlah',trim_scale(i.jumlah_dasar)::text)ORDER BY i.urutan)INTO moves
+ FROM lajur.item_penyelesaian69 i WHERE(i.perusahaan_id,i.dokumen_id,i.revisi)=(p_t,h.dokumen_id,revision);
+ IF moves IS NULL THEN RAISE EXCEPTION USING ERRCODE='23514',MESSAGE='Rincian sumber Retur tidak lengkap';END IF;
+ RETURN lajur._rencana_biaya29(lajur._id_biaya29(p_doc,p_leg),p_n,h.tanggal,method,lajur._state_biaya29(p_t,p_n),moves);
+END $$;
+REVOKE ALL ON FUNCTION lajur._generasi_biaya29(uuid,text,uuid,text,bigint)FROM PUBLIC,lajur_pilot_a,lajur_pilot_b,lajur_pilot_identity,lajur_automation_executor;

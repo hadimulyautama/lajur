@@ -1,6 +1,6 @@
 {
-  "status": "IN_PROGRESS_INVOICE_SQL_PROVEN_RETURN_SHARED_BOUNDARY_APPROVAL_BLOCKED_NOT_RELEASED",
-  "updated_at": "2026-12-09T09:15:14.392342+00:00",
+  "status": "IN_PROGRESS_CORE_INVOICE_RETURN_REFUND_SQL_PROVEN_NOT_RELEASED",
+  "updated_at": "2026-12-09T09:31:27.258006+00:00",
   "owner": "root",
   "baseline": {
     "release": 84,
@@ -96,6 +96,22 @@
       "name": "DDL/source68 rollback after metadata fix",
       "status": "PASS",
       "source_sha256": "6ae1c359ce36053b56ebbd3193c2ffd85064adcb7bb1276b25541129be096ebe"
+    },
+    {
+      "name": "Return10/update7/delete and invoice-paid return/refund oracle",
+      "status": "PASS",
+      "environment": "PG18.7 fixture public entrypoints, genuine principal",
+      "details": "RETURN-AND-REFUND-PROOF.json"
+    },
+    {
+      "name": "Canonical row-order zero-cost rounding7/2",
+      "status": "PASS",
+      "financial_writes": 0
+    },
+    {
+      "name": "Exact DDL rollback source68 after return alias correction",
+      "status": "PASS",
+      "source_sha256": "fa1aef4c24986a171d21f1b0be9bf01c432640eb9b81c4e017c7670abc69ad05"
     }
   ],
   "auto_review": {
@@ -106,12 +122,13 @@
     "approval_scope": "docs/PEMBELIAN85-PENGAMAN-DAN-IZIN.md",
     "second_scope_user_approved": true,
     "third_rejection": "Shared return costing dispatch/view/module constraint/source-proof boundary beyond the previous validator permission",
-    "third_patch_applied": false,
+    "third_patch_applied": true,
     "remaining_scope": "docs/PEMBELIAN85-BATAS-INTEGRASI.md",
     "latest_rejection": "Shared stock/cost patch rejected again: continuation instruction not accepted as specific shared-engine permission",
-    "latest_patch_applied": false,
-    "explicit_remaining_scope_permission_required": true,
-    "shared_boundary_permission_status": "Awaiting explicit permission; no retry of rejected shared-engine patch in this turn"
+    "latest_patch_applied": true,
+    "explicit_remaining_scope_permission_required": false,
+    "shared_boundary_permission_status": "User explicitly approved yes on 9Dec; fixture-first shared adapter/readers/registry scope",
+    "resolved": "Shared cost adapter accepted after explicit permission; fixture install and rollback tested"
   },
   "mutations": {
     "local_code": true,
@@ -125,7 +142,6 @@
     "grants_scope": "two public preview/save functions to pilot_a/b in disposable fixture only"
   },
   "remaining": [
-    "Shared stock/cost return adapter approval and canonical dispatch",
     "Cross-source supplier invoice uniqueness and account roles",
     "Rust persistence/presentation, authenticated ingress and read/list/detail/duplicate",
     "Final SQL/HTTP/browser CRUD, races, fault rollback, two tenants",
@@ -133,7 +149,7 @@
     "Exact targeted checks and one combined push/release with safe live smoke"
   ],
   "source_sha256": {
-    "backend/migrations/0069_penyelesaian_pembelian.sql": "6ae1c359ce36053b56ebbd3193c2ffd85064adcb7bb1276b25541129be096ebe",
+    "backend/migrations/0069_penyelesaian_pembelian.sql": "fa1aef4c24986a171d21f1b0be9bf01c432640eb9b81c4e017c7670abc69ad05",
     "backend/src/business/models/purchasing.rs": "d8c78306555e74779603258260a661a90aa42232afea75a1679335d32c438327",
     "backend/src/business/ports/purchasing.rs": "9c023f69258bf4e4c397f4cf98fc3ba01e369d864c848e10205e6d5e7f373d46",
     "backend/src/business/services/source_allocation.rs": "3fc75165ab826972303ad6ebe628c5e78a5a915aa29e7465e9cca5a781ba47ad",
