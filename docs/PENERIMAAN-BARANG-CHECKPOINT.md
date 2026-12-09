@@ -147,3 +147,46 @@ Dihapus0. Bukti unik artefak16161725332/run48046474449 diarsipkan privat,
 remote tetap dipertahankan. Tidak menghapus log/run/bukti/rollback.
 Dampak WebsiteID/EN: paket hanya Beta akuntansi privat, tidak mengubah materi
 publik PadiFlow/TeraFlow atau kontrak integrasi; tidak ada publikasi website.
+
+## Pemulihan dan delta kapasitas operator — 9Desember
+Web reader8b0e95d/ec0e733d dan DBreadered032b4/7066d2c6 aktif. Publicleaf
+0b8e8592... sudah dibuktikan melalui handshake PostgreSQL VerifyFull, CA dan
+nama host tetap serta localhost/publicHTTPShealth200. Receiving/SearchSelect0
+dan empatworker0. GlobalPOSTING harus1 karena prasyarat feature health existing;
+freeze kooperatif operator/drain, bukan klaim larangan RBAC absolut.
+ReadPID1environ ditolak, tidak dicoba ulang/naik identitas; deployedconfig,
+active replica, health dan heartbeat stabil/koneksi Sistem0 dipakai.
+
+Percobaan operator da399... berhenti di pemeriksaan akhir gabungan OR:
+backend dibunuh signal9, cgroup oom_kill1/peak499.998.720byte. Transaksi
+rollback ke67. Cleanup sempat gagal ketika PG recovery. Dua fullsnapshot
+berikutnya identik snapshot-before:186tabel/4rawsequence/definitions/ACL.
+Ownedcleanup UNFROZEN memakai satu mutex774 dan token/out persis; tidak
+mengklaim hold771/772 pada cleanup tersebut. SQL tidak diulang. Source/target
+metadata pins dan bisnis tidak berubah. Bukti lama dan kegagalan tetap disimpan.
+
+Renderer diperbaiki: registry dan setiap catalogue_checks() mendapat DO sendiri,
+memakai helper shared check_condition, dalam satu BEGIN/lock772+771/COMMIT.
+Seluruh before mendahului DDL; marker dan seluruh after sebelum COMMIT.
+Modul backend e82... tidak berubah; SQLrender baru
+8845fca4d4bf900fcdb33c7f2226c9906bc2019571eebc567b7adca91308eab0.
+27unit dan review independen guard lulus; tidak melemahkan assertions.
+
+Fixture baru cf053906... PG18.7, networknone/noports, ownedvolume, CPU0,5,
+memory.max499.998.720, shared_buffers128MB/max_connections100:
+- latefault di guard after60 lulus: seluruh DDL/marker/fakta/4sequence rollback;
+  sampledpeak256.376.832byte, oom_kill0.
+- wholeoperator647f7230... lulus17,727detik, source186→target192 dan dua restore
+  serta UNFROZEN, sampledpeak457.068.544byte, memory.events max/oom/kill0.
+Kernel fixture tidak menyediakan memory.peak: angka tersebut maksimum sampling
+20ms, bukan puncak kernel atau benchmark Railway. Hardcap tetap sepanjang uji.
+Setup awal OIDcollision dan alat ukur berhenti sebelum transaksi fault diuji;
+receipt dipertahankan, tidak diberi label pengujian kandidat yang lulus.
+Provisi fixture baru hanya current binding sebelumbaseline +audit alami;
+bukan pemulihan data nyata/penulisan ulang histori. Tidak ada GRANT baru.
+
+Syarat berikutnya: exact targetedremote delta, fresh scope/drain/metadata Beta,
+operator baru dengan identitas baru setelah source67 sudah terbukti aman,
+backup/restore sumber–target, aktivasi dan finalreadback. Operasi gagal tidak
+dilanjutkan atau ditimpa. Tidak ada CI penuh, kenaikan budget atau transaksi
+hosted. Catatan ini belum menyatakan fitur sudah rilis.

@@ -6,7 +6,7 @@ import receiving68_maintenance as operator
 from migrasi_kontak import ROOT,core_guard
 from migrasi_penanggung_biaya_dimuka import literal
 from migrasi_indeks_buku_besar import BASE_CATALOG,INDEX_READY
-from biaya69_bundle import bind,checks_sql,registry_mismatch
+from biaya69_bundle import bind,check_condition,registry_mismatch
 def sources():
  import sys;sys.path.insert(0,str(ROOT))
  from app import pengadaan_startup67 as before,receiving_startup68 as after
@@ -17,20 +17,19 @@ def sources():
  return paths,rows,before,after
 def checks(spec):
  return [[bind(q,p),e,spec.VERSION+' '+str(i)]for i,(q,p,e)in enumerate(spec.catalogue_checks())]+[[BASE_CATALOG,spec.CORE_AFTER,'core'],[INDEX_READY,True,'ledger index32']]
+def guard_checks(spec,rows,phase):
+ # Each anonymous block releases its own SPI/planner memory. All blocks remain
+ # inside the same outer transaction and installer locks; no check is omitted.
+ if phase not in('before','after'):raise ValueError('Unknown receiving guard phase')
+ message='Exact67 source differs; reconcile without retry'if phase=='before'else'Successor68 not ready; rollback entire transaction'
+ conditions=[registry_mismatch(rows)]+[check_condition(q,p,e)for q,p,e in spec.catalogue_checks()]
+ return ''.join("DO $receiving68_"+phase+"_"+str(i)+"$ BEGIN\n IF ("+condition+") THEN RAISE EXCEPTION '"+message+" ["+phase+" "+str(i)+"]';END IF;\nEND $receiving68_"+phase+"_"+str(i)+"$;\n"for i,condition in enumerate(conditions))
 def migration():
  paths,rows,before,after=sources()
- return core_guard()+"""SELECT pg_advisory_xact_lock(714602983771::bigint);
-DO $before_receiving68$ BEGIN
- IF (%s)OR %s THEN RAISE EXCEPTION 'Exact67 source differs; reconcile without retry';END IF;
-END $before_receiving68$;
-%s
-INSERT INTO lajur.migrasi_modul VALUES(%s,%s);
-DO $after_receiving68$ BEGIN
- IF (%s)OR %s THEN RAISE EXCEPTION 'Successor68 not ready; rollback entire transaction';END IF;
-END $after_receiving68$;
-COMMIT;
-\\echo LAJUR_RECEIVING_0068_COMMITTED
-"""%(registry_mismatch(rows[:-1]),checks_sql(before),paths[-1].read_text(),literal(after.VERSION),literal(after.MIGRATION_SHA),registry_mismatch(rows),checks_sql(after))
+ return(core_guard()+"SELECT pg_advisory_xact_lock(714602983771::bigint);\n"
+  +guard_checks(before,rows[:-1],'before')+paths[-1].read_text()+"\n"
+  +"INSERT INTO lajur.migrasi_modul VALUES("+literal(after.VERSION)+","+literal(after.MIGRATION_SHA)+");\n"
+  +guard_checks(after,rows,'after')+"COMMIT;\n\\echo LAJUR_RECEIVING_0068_COMMITTED\n")
 def prepare(kind,bindings,*,source_app_sha,source_db_sha,operation=None,fixture_attestation=None,target=None):
  operator.require(kind in('fixture','beta'),'Unknown operator target kind')
  paths,rows,before,after=sources();sql=migration().encode()

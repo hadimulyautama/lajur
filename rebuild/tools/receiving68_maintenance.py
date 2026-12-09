@@ -13,7 +13,7 @@ DELTA_SHA='99297a7a23793125426c5c2cc0ffffe7c18f3217faa43e25176d469a47f7e9ae'
 # No database may be opened by run() while any pin remains unassigned.
 CHECKS_BEFORE_SHA='4ce1fcbf19f406b62aa4b22f62e3c905f84d20be99f71b474c6824fcc188592c'
 CHECKS_AFTER_SHA='d3c8743b0a84dafc8a3405bcda4b75d4bb1cdb066d3fdb509e9852c30516f9b3'
-SQL_RENDER_SHA='33e4e0e76d87223c71d4330280c75eb7409dc5ba4ec658a293a360a613dd29ac'
+SQL_RENDER_SHA='8845fca4d4bf900fcdb33c7f2226c9906bc2019571eebc567b7adca91308eab0'
 require=shared.require
 canonical_sha=shared.canonical_sha
 def dependencies():

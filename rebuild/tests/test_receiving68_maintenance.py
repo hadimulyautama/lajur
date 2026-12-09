@@ -125,11 +125,35 @@ class ManifestGuards(unittest.TestCase):
   with self.assertRaisesRegex(RuntimeError,'System bindings'):self.validate(cfg,raw)
 class BundleGuards(unittest.TestCase):
  def spec(self,version,n):
-  return SimpleNamespace(VERSION=version,CORE_AFTER='corehash',catalogue_checks=lambda:[('SELECT %s',(True,),True)]*n)
+  return SimpleNamespace(VERSION=version,MIGRATION_SHA='8'*64,CORE_AFTER='corehash',catalogue_checks=lambda:[('SELECT %s',(True,),True)]*n)
  def test_catalogue_queries_read_from_spec_without_fixed_count(self):
   for n in(1,3):
    checks=bundle.checks(self.spec('0067_unit',n));self.assertEqual(len(checks),n+2)
    self.assertEqual(checks[-1][2],'ledger index32')
+ def test_guard_blocks_keep_every_shared_condition_and_registry(self):
+  from biaya69_bundle import check_condition,registry_mismatch
+  rows=[['0067_unit','a'*64]]
+  checks=[('SELECT NULL',None,False),('SELECT %s',('fingerprint',),'fingerprint')]
+  spec=SimpleNamespace(catalogue_checks=lambda:checks)
+  for phase in('before','after'):
+   sql=bundle.guard_checks(spec,rows,phase)
+   self.assertEqual(sql.count('DO $receiving68_'+phase+'_'),3)
+   self.assertIn(registry_mismatch(rows),sql)
+   for q,p,e in checks:self.assertIn(check_condition(q,p,e),sql)
+   self.assertNotIn(' OR\n'.join(check_condition(q,p,e)for q,p,e in checks),sql)
+  with self.assertRaisesRegex(ValueError,'guard phase'):bundle.guard_checks(spec,rows,'other')
+ def test_migration_keeps_one_transaction_and_all_guard_phases(self):
+  before=self.spec(op.SOURCE_MODULE[0],1);after=self.spec(TARGET[0],2)
+  path=SimpleNamespace(read_text=lambda:'-- MODULE_START\nSELECT 1;\n-- MODULE_END')
+  rows=[list(op.SOURCE_MODULE),TARGET]
+  with patch.object(bundle,'sources',return_value=([path],rows,before,after)),patch.object(bundle,'core_guard',return_value='BEGIN;\nSELECT pg_advisory_xact_lock(714602983772::bigint);\n'):
+   sql=bundle.migration()
+  self.assertEqual(sql.count('BEGIN;'),1);self.assertEqual(sql.count('COMMIT;'),1);self.assertNotIn(r'\n',sql)
+  self.assertLess(sql.index('714602983772'),sql.index('714602983771'))
+  self.assertLess(sql.index('DO $receiving68_before_1$'),sql.index('-- MODULE_START'))
+  self.assertLess(sql.index('-- MODULE_END'),sql.index('INSERT INTO lajur.migrasi_modul'))
+  self.assertLess(sql.index('INSERT INTO lajur.migrasi_modul'),sql.index('DO $receiving68_after_0$'))
+  self.assertLess(sql.index('DO $receiving68_after_2$'),sql.index('COMMIT;'))
  def test_prepare_beta_is_unsealed_and_gates_false(self):
   before=self.spec(op.SOURCE_MODULE[0],1);after=self.spec(TARGET[0],2)
   with patch.object(bundle,'sources',return_value=([],[list(op.SOURCE_MODULE),TARGET],before,after)),patch.object(bundle,'migration',return_value='NOT-SQL'):

@@ -1242,3 +1242,12 @@ terpisah; jumlah bertumpang tindih bukan fullsuite. Requiredrules API403
 privateplan dicatat, bukan diubah/dianggap izin bypass.
 Targetedremote exact dan gerbang Beta masih tertunda. Safari/append-scroll/
 hosted financialPOST belum dibuktikan. Rujukan docs/PENERIMAAN-BARANG-CHECKPOINT.md.
+
+## Delta operator0068 setelah OOM — 9Desember
+Runtime aplikasi tetap identik8b0e95d; sumber SQLmodul tetap e82... . Perubahan
+hanya renderer guard/checkpoint dan pin render8845fca4...;27unit PASS,
+late-after-fault rollback dan seluruh operator source186/target192+dua restore
+PASS pada500MB/CPU0,5. Sampel puncak457.068.544byte/20ms, bukan kernelpeak.
+FullCI NOT_RUN; targetedremote exact delta masih wajib sebelum promosi ulang.
+Beta source67 sudah dipulihkan dengan dua fullsnapshot unchanged/UNFROZEN;
+jangan menyatakan percobaan da399... PASS atau mengulang SQL lama.
