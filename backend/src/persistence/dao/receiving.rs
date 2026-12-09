@@ -52,6 +52,7 @@ pub enum Rpc {
     AdvanceRead,
     AdvancePreview,
     AdvanceApply,
+    AdvanceCancel,
 }
 pub fn unavailable() -> Failure {
     Failure {
@@ -150,7 +151,7 @@ impl Dao {
         }
         guard()?;
         let purchasing=matches!(rpc,Rpc::PurchaseRead|Rpc::PurchasePreview|Rpc::PurchaseApply);
-        let advances=matches!(rpc,Rpc::AdvanceRead|Rpc::AdvancePreview|Rpc::AdvanceApply);
+        let advances=matches!(rpc,Rpc::AdvanceRead|Rpc::AdvancePreview|Rpc::AdvanceApply|Rpc::AdvanceCancel);
         let expected = (if advances {super::advances::REGISTRY_SHA}else if purchasing {super::purchasing::REGISTRY_SHA}else{REGISTRY_SHA})
             .filter(|v| {
                 v.len() == 64
@@ -178,7 +179,7 @@ impl Dao {
             .map_err(|_| unavailable())?
             .map_err(|_| unavailable())?;
         guard()?;
-        let writing = matches!(rpc, Rpc::Apply|Rpc::PurchaseApply|Rpc::AdvanceApply);
+        let writing = matches!(rpc, Rpc::Apply|Rpc::PurchaseApply|Rpc::AdvanceApply|Rpc::AdvanceCancel);
         // A server-side statement timeout cannot bound network blackholes.
         // Cancellation drops this dedicated session; it is never reused.
         let deadline = Instant::now() + Duration::from_secs(6);
@@ -220,6 +221,7 @@ impl Dao {
                 Rpc::AdvanceRead=>sqlx::query_scalar(super::advances::READ_SQL).bind(kind.ok_or_else(unavailable)?).bind(Json(payload)).fetch_one(&mut *tx).await,
                 Rpc::AdvancePreview=>sqlx::query_scalar(super::advances::PREVIEW_SQL).bind(Json(payload)).fetch_one(&mut *tx).await,
                 Rpc::AdvanceApply=>sqlx::query_scalar(super::advances::APPLY_SQL).bind(Json(payload)).fetch_one(&mut *tx).await,
+                Rpc::AdvanceCancel=>sqlx::query_scalar(super::advances::CANCEL_SQL).bind(Json(payload)).fetch_one(&mut *tx).await,
             }.map_err(|e|failure(&e,writing))?;
             serde_json::from_value(result.0).map_err(|_|unavailable())
         }.await;

@@ -1,0 +1,37 @@
+{
+  "status": "PASS_ONLY_DUPLICATES_REMOVED_ARCHIVES_PRESERVED",
+  "deleted": [
+    {
+      "name": "lajur_restore_indeks32_2987fb5724494d98_source68",
+      "oid": 73728,
+      "estimated_bytes": 29243071
+    },
+    {
+      "name": "lajur_restore_indeks32_2987fb5724494d98_target69",
+      "oid": 83314,
+      "estimated_bytes": 29963967
+    },
+    {
+      "name": "lajur_dp70_calibration_01b3880",
+      "oid": 93539,
+      "estimated_bytes": 30332607
+    }
+  ],
+  "archives_preserved": [
+    {
+      "path": "/var/lib/postgresql/lajur-release-purchasing69/runs/2987fb5724494d98a042c4c68b7527d3/source-frozen.dump",
+      "sha256": "c873e1e3ca53ad219a33eafd9d2f7bd0b0b685466b393c23dd77c48a725c59c5",
+      "tables": 192,
+      "sequences": 4
+    },
+    {
+      "path": "/var/lib/postgresql/lajur-release-purchasing69/runs/2987fb5724494d98a042c4c68b7527d3/target69-restore/source-frozen.dump",
+      "sha256": "8103719185ccd4651c2b859926af61356c2772c2582447387d170f78f461f0cb",
+      "tables": 197,
+      "sequences": 4
+    }
+  ],
+  "estimated_bytes_released": 89539645,
+  "calibration_clone_full_snapshot_identical": true,
+  "current": null
+}

@@ -5,6 +5,7 @@ impl<R:AdvancesRepository> Advances<R>{
  pub fn new(repository:R)->Self{Self{repository}}
  pub async fn preview(&self,actor:&Actor,p:Command,today:Day)->Result<Preview,Failure>{let p=validate(actor,p,today,false)?;self.repository.preview(actor,&p).await}
  pub async fn apply(&self,actor:&Actor,p:Command,today:Day)->Result<Applied,Failure>{let p=validate(actor,p,today,true)?;self.repository.apply(actor,&p).await}
+ pub async fn cancel(&self,actor:&Actor,p:Command,today:Day)->Result<Outcome,Failure>{let p=validate(actor,p,today,true)?;self.repository.cancel(actor,&p).await}
  pub async fn read(&self,actor:&Actor,q:ReadQuery)->Result<ReadReply,Failure>{let q=validate_read(actor,q)?;self.repository.read(actor,&q).await}
 }
 /// Boundary checks only. Repository rechecks source versions, balances, account

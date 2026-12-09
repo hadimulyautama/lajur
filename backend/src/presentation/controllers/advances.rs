@@ -40,3 +40,12 @@ pub async fn apply(s:Inject<Services>,r:Request)->Response{command(s,r,true).awa
  #[test]fn defaults_are_twenty_and_first_page(){let q=query("q=nama%20pemasok",ReadKind::Documents,None,None,company()).unwrap();assert_eq!(q.page,1);assert_eq!(q.per_page,20);assert_eq!(q.q,"nama pemasok");}
  #[test]fn accounts_are_bounded_by_explicit_type(){assert!(query("",ReadKind::Accounts,None,None,company()).is_err());assert_eq!(query("kind=advance",ReadKind::Accounts,None,None,company()).unwrap().account_kind,Some(AccountKind::Advance));}
 }
+
+/// Terminalise only an uncommitted request. Applied transactions are returned
+/// as ACKs; no source transaction is deleted or reversed by this endpoint.
+pub async fn cancel(s:Inject<Services>,r:Request)->Response{
+ let ctx=match context(&r){Ok(v)=>v,Err(e)=>return error_response(e,None)};
+ let p=match r.extension::<VerifiedBody>().and_then(|v|serde_json::from_slice::<Command>(&v.0).ok()){Some(v)=>v,None=>return error_response(Failure::invalid("body","Isian permintaan asli wajib."),None)};
+ let key=p.request_id.clone();let(actor,case,today)=s.scope_advances(ctx);
+ match case.cancel(&actor,p,today).await{Ok(v)=>success(v,200),Err(e)=>error_response(e,Some(&key))}
+}

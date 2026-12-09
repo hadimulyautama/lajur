@@ -6,3 +6,5 @@ pub const REGISTRY_SQL:&str="SELECT lajur.registri_uang_muka70()";
 pub const READ_SQL:&str="SELECT lajur.baca_uang_muka_pembelian70($1::text,$2::jsonb)";
 pub const PREVIEW_SQL:&str="SELECT lajur.pratinjau_uang_muka_pembelian70($1::jsonb)";
 pub const APPLY_SQL:&str="SELECT lajur.simpan_uang_muka_pembelian70($1::jsonb)";
+
+pub const CANCEL_SQL:&str="SELECT lajur.batalkan_permintaan_uang_muka70($1::jsonb)";

@@ -12,4 +12,5 @@ pub fn register(r:&mut Router){
  r.get(&format!("{B}/requests/{{id}}"),c::request_status);
  r.post(&format!("{B}/preview"),c::preview);
  r.post(&format!("{B}/commands"),c::apply);
+ r.post(&format!("{B}/cancel-request"),c::cancel);
 }

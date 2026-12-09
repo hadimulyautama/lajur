@@ -30,3 +30,6 @@ async def request_status(request:Request,value:str):return await identified(requ
 async def preview(request:Request):return await proxy(request,'/preview',ADVANCES)
 @router.post(PREFIX+'/commands')
 async def commands(request:Request):return await proxy(request,'/commands',ADVANCES)
+
+@router.post(PREFIX+'/cancel-request')
+async def cancel(request:Request):return await proxy(request,'/cancel-request',ADVANCES)

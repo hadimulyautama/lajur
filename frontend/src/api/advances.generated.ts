@@ -180,6 +180,23 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/purchasing/advances/cancel-request": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** @description Closes an uncommitted request under its canonical nonce lock, without journal/cash/stock mutation. If already applied, returns the original receipt. Retrying cancellation is idempotent. */
+        post: operations["supplierAdvanceCancelPending"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
 }
 export type webhooks = Record<string, never>;
 export interface components {
@@ -382,6 +399,12 @@ export interface components {
             items: components["schemas"]["Choice"][];
             pagination: components["schemas"]["PageInfo"];
         };
+        MoneyCancelled: {
+            /** @constant */
+            state: "cancelled";
+            request_id: components["schemas"]["Id"];
+        };
+        MoneyOutcome: components["schemas"]["PurchaseApplied"] | components["schemas"]["MoneyCancelled"];
     };
     responses: never;
     parameters: never;
@@ -1089,7 +1112,7 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
-                    "application/json": components["schemas"]["PurchaseApplied"];
+                    "application/json": components["schemas"]["MoneyOutcome"];
                 };
             };
             /** @description Request rejected or unavailable; no sensitive diagnostics. */
@@ -1455,6 +1478,113 @@ export interface operations {
             413: {
                 headers: {
                     "Cache-Control"?: "no-store";
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Error"];
+                };
+            };
+            /** @description Request rejected or unavailable; no sensitive diagnostics. */
+            422: {
+                headers: {
+                    "Cache-Control"?: "no-store";
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Error"];
+                };
+            };
+            /** @description Request rejected or unavailable; no sensitive diagnostics. */
+            503: {
+                headers: {
+                    "Cache-Control"?: "no-store";
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Error"];
+                };
+            };
+        };
+    };
+    supplierAdvanceCancelPending: {
+        parameters: {
+            query?: never;
+            header: {
+                "X-Lajur-Company": string;
+                "X-CSRF-Token": string;
+            };
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["MoneyCommand"];
+            };
+        };
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    "Cache-Control"?: "no-store";
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["MoneyOutcome"];
+                };
+            };
+            /** @description Request rejected or unavailable; no sensitive diagnostics. */
+            401: {
+                headers: {
+                    "Cache-Control"?: "no-store";
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Error"];
+                };
+            };
+            /** @description Request rejected or unavailable; no sensitive diagnostics. */
+            403: {
+                headers: {
+                    "Cache-Control"?: "no-store";
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Error"];
+                };
+            };
+            /** @description Request rejected or unavailable; no sensitive diagnostics. */
+            404: {
+                headers: {
+                    "Cache-Control"?: "no-store";
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Error"];
+                };
+            };
+            /** @description Request rejected or unavailable; no sensitive diagnostics. */
+            409: {
+                headers: {
+                    "Cache-Control"?: "no-store";
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Error"];
+                };
+            };
+            /** @description Request rejected or unavailable; no sensitive diagnostics. */
+            413: {
+                headers: {
+                    "Cache-Control"?: "no-store";
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Error"];
+                };
+            };
+            /** @description Tipe konten tidak didukung; tidak ada penyimpanan. */
+            415: {
+                headers: {
                     [name: string]: unknown;
                 };
                 content: {

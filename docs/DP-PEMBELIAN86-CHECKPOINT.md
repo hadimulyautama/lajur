@@ -92,3 +92,26 @@ regresi aset/payment, exact source70install/metadata/readiness/restore/operator,
 targetedCI/push, rollout resmi serial dengan worker/reader/backup, dan smoke.
 Belum ada push/deploy86/fullCI atau transaksiBeta. Koneksi sempat putus,
 .claude tidak diubah (pertanyaan pengguna salahchat dan dibatalkan).
+
+## Pemulihan hasil Simpan dan kalibrasi final (9 Desember, lanjutan)
+
+- Source70 terbaru `06c93a6119977f5e0941f8578bbddd45e3ed5fb6a559c69c6ff986b6911012b2`.
+  Entry point cancel-intent memakai nonce/lock kanonis yang sama, bukan mesin
+  transaksi baru. Applied mengembalikan ACK lama; belum applied disegel sebagai
+  cancelled, sehingga POST terlambat tertolak. Tidak ada pembalik otomatis.
+- Review independen akuntansi delta pemulihan: tidak ada P1/P2 statis.
+  Runtime race belum dibuktikan. Dua P2 UI reviewer (saldo palsu0 dan storage
+  label rusak) serta guard isian dipulihkan sudah ditutup di sumber.
+- TypeScript PASS; 14 tes AdvanceForm/Recovery PASS; Cargo runtime check PASS.
+  Masih perlu browser independen390/1366 dan kontrak API end-to-end.
+- Kalibrasi DDL segar+ROLLBACK pada clone69 sendiri PASS. Metadata target
+  e30233b5e65b667fb43ff0ffaa5a9cfc0350e765a060051d17771ecd05a343d4,
+  catalogue3aca4c64b56d9749bfec3917f65226274f2f5e3e80fb8344fc7c8cac8f17fefa.
+  Seal SQL09072ecc39a6495d7ea07d35536151ac6c617180980495d87b555e6ae30745b8.
+  197→200tables; tidak menulis fakta finansial; core canonical tetap sama.
+- Pin09437 lama superseded. Native financial fixture masih c0b2500; jangan
+  menganggapnya exact final dan jangan replay transaksi yang sudah tercatat.
+- Operator source/target restore70 belum dijalankan. DAO registry None tetap
+  failclosed sampai pemasangan final/pemulihan terbukti. Beta85 tidak diubah.
+- Tidak ada push/deploy86/CI penuh/transaksi hosted. Website ID/EN belum
+  terdampak karena kandidat belum tayang; periksa ulang saat promosi.

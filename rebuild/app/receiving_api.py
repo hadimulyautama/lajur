@@ -105,7 +105,7 @@ def _response_context(request,active,resolved):
     if web._session(request)!=active:raise web.HTTPException(409,'Sesi atau perusahaan berubah.')
 
 def _dispatch(request,suffix,body,profile=RECEIVING):
-    method=request.method;request_id=None;writing=method=='POST'and suffix=='/commands';dispatched=False
+    method=request.method;request_id=None;writing=method=='POST'and(suffix=='/commands'or profile==ADVANCES and suffix=='/cancel-request');dispatched=False
     if not _budget.acquire(blocking=False):return error('unavailable','Penerimaan sedang sibuk. Coba lagi.',503)
     try:
         active=web._session(request)

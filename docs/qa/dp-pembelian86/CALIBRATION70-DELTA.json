@@ -1,0 +1,16 @@
+{
+  "status": "PASS_DELTA_ROLLBACK",
+  "before_metadata": "5dee90002c60ca13f53f009056869dbea8e8e7225f3b3a8d21065c3f2ed31267",
+  "after_metadata": "2d013987e57160734639a862dc5995acbc30b84da1e211a20b0564df62cf0a6e",
+  "delta_sha256": "7cbe89049c600a0d09a4b000809120bf1e6b75077753c6c14bce8e2d5281703c",
+  "delta_counts": {
+    "definitions": {
+      "removed": 12,
+      "added": 213
+    },
+    "acl": {
+      "removed": 0,
+      "added": 55
+    }
+  }
+}

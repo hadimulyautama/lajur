@@ -3,7 +3,7 @@
 DO $nonce70$DECLARE sig text;before_hash text;after_hash text;anchor text;replacement text;
  src text;def text;attrs jsonb;after_attrs jsonb;observed text;expr text;BEGIN
  FOR sig,before_hash,after_hash,anchor,replacement IN VALUES
-('lajur._mulai_request_keuangan_aset62(uuid,text,jsonb,uuid)','0330f87e4ce32a44a1f4c7fb382f7bd93f6c864e3a999dc0932ca45fc4a015f1','33fd5f3ed0107bbd3eb72b9acd0f47169f9d7954b7ae7c8faa90e7462f508b07',$a$'profil_akun','penyelesaian69')$a$,$r$'profil_akun','penyelesaian69','uang_muka70')$r$),
+('lajur._mulai_request_keuangan_aset62(uuid,text,jsonb,uuid)','0330f87e4ce32a44a1f4c7fb382f7bd93f6c864e3a999dc0932ca45fc4a015f1','5ab709ae33bb1f0e0a37b3331cd028f22b06c7395913801ac91c51a9c4ec33d7',$a$'profil_akun','penyelesaian69')$a$,$r$'profil_akun','penyelesaian69','uang_muka70','uang_muka70_cancel')$r$),
 ('lajur.cek_identitas_stok26(uuid,uuid[],boolean)','fd43502001fdcd10e305648a2f56aac64622a3cbe55253b0bbffa3b62c164205','d397606cb92124d59bb72397abc2d0beba0d8be7667e3869869d929cbeb570ef',$a$   UNION ALL SELECT id FROM lajur.leg_penyelesaian69 WHERE perusahaan_id=p_t$a$,$r$   UNION ALL SELECT id FROM lajur.leg_penyelesaian69 WHERE perusahaan_id=p_t
    UNION ALL SELECT id FROM lajur.dokumen_uang_muka70 WHERE perusahaan_id=p_t
    UNION ALL SELECT id FROM lajur.versi_uang_muka70 WHERE perusahaan_id=p_t$r$),
@@ -24,5 +24,5 @@ DO $nonce70$DECLARE sig text;before_hash text;after_hash text;anchor text;replac
   WHERE conrelid='lajur.request_aset_kandidat'::regclass AND conname='request_aset_kandidat_jalur_check';
  IF encode(sha256(convert_to(expr,'UTF8')),'hex')<>'e096360b21e5bd67b7c1c35eda2bd76305ece429f1672a82614dfba75ce01eea'THEN RAISE EXCEPTION 'Exact69 request constraint differs';END IF;
  ALTER TABLE lajur.request_aset_kandidat DROP CONSTRAINT request_aset_kandidat_jalur_check;
- EXECUTE 'ALTER TABLE lajur.request_aset_kandidat ADD CONSTRAINT request_aset_kandidat_jalur_check CHECK(('||expr||')OR jalur=''uang_muka70'')';
+ EXECUTE 'ALTER TABLE lajur.request_aset_kandidat ADD CONSTRAINT request_aset_kandidat_jalur_check CHECK(('||expr||')OR jalur IN(''uang_muka70'',''uang_muka70_cancel''))';
 END $nonce70$;

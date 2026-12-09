@@ -31,6 +31,15 @@ impl Input {
 dto!(Command {company_id:Id,request_id:Id,event_id:Id,document_id:Id,revision:u32,kind:Kind,action:Action,source:Source,reason:String,fingerprint:Option<String>,input:Option<Input>});
 #[derive(Clone,Debug)]pub struct Validated(pub(crate)Command);
 impl Validated {pub fn command(&self)->&Command{&self.0}}
+#[derive(Clone,Copy,Debug,PartialEq,Eq)]
+#[cfg_attr(feature="channel",derive(serde::Serialize,serde::Deserialize))]
+#[cfg_attr(feature="channel",serde(rename_all="snake_case"))]
+pub enum CancelledState {Cancelled}
+dto!(Cancelled {state:CancelledState,request_id:Id});
+#[derive(Clone,Debug)]
+#[cfg_attr(feature="channel",derive(serde::Serialize,serde::Deserialize))]
+#[cfg_attr(feature="channel",serde(untagged))]
+pub enum Outcome {Applied(Applied),Cancelled(Cancelled)}
 dto!(JournalLine {account:String,debit_minor:String,credit_minor:String,leg:String});
 dto!(Preview {fingerprint:String,amount_minor:String,advance_before_minor:String,advance_after_minor:String,payable_before_minor:String,payable_after_minor:String,invoice_before_minor:Option<String>,invoice_after_minor:Option<String>,cash_change_minor:String,journal:Vec<JournalLine>,message:String});
 dto!(Summary {document_id:Id,event_id:Id,revision:u32,number:String,kind:Kind,status:Status,date:String,amount_minor:String,remaining_minor:String,reference:String,order_id:Id,order_number:String,invoice_id:Option<Id>,invoice_number:Option<String>,detail_path:String});
@@ -49,4 +58,4 @@ impl ValidatedRead{pub fn query(&self)->&ReadQuery{&self.0}}
 #[derive(Clone,Debug)]
 #[cfg_attr(feature="channel",derive(serde::Serialize))]
 #[cfg_attr(feature="channel",serde(untagged))]
-pub enum ReadReply {Order(Order),Documents(Page<Summary>),Detail(Detail),History(Page<History>),Accounts(Page<Choice>),Invoices(Page<Invoice>),Invoice(Invoice),Request(Applied)}
+pub enum ReadReply {Order(Order),Documents(Page<Summary>),Detail(Detail),History(Page<History>),Accounts(Page<Choice>),Invoices(Page<Invoice>),Invoice(Invoice),Request(Outcome)}

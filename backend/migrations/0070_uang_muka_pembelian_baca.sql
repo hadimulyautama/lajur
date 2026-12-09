@@ -39,11 +39,9 @@ BEGIN
  IF p->>'account_kind'IS NOT NULL AND(p->>'account_kind')NOT IN('cash','advance')THEN RAISE EXCEPTION USING ERRCODE='22023',MESSAGE='Jenis akun tidak sesuai';END IF;
  q:=btrim(p->>'q');PERFORM lajur._teks_penerimaan68(q,120,false);page:=(p->>'page')::integer;size:=(p->>'per_page')::integer;offset_n:=(page::bigint-1)*size;
  IF p_kind='request'THEN
-  SELECT *INTO v FROM lajur.versi_uang_muka70 WHERE(perusahaan_id,permintaan_id,pengguna_id)=(t,doc,a)
-   AND prinsipal=session_user::name AND prinsipal_oid=(SELECT oid FROM pg_roles WHERE rolname=session_user);
-  IF v.id IS NULL THEN RAISE NO_DATA_FOUND;END IF;
-  SELECT *INTO STRICT h FROM lajur.dokumen_uang_muka70 WHERE(perusahaan_id,id)=(t,v.dokumen_id);
-  RETURN jsonb_build_object('document_id',h.id,'event_id',v.id,'revision',v.revisi,'number',h.nomor,'replayed',true);
+  facts:=lajur._status_permintaan_uang70(t,a,(SELECT oid FROM pg_roles WHERE rolname=session_user),doc);
+  IF facts IS NULL THEN RAISE NO_DATA_FOUND;END IF;
+  RETURN facts;
  ELSIF p_kind='invoice'THEN
   RETURN lajur._sumber_invoice_uang70(t,doc);
  ELSIF p_kind='order'THEN

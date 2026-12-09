@@ -32,7 +32,7 @@ def registry(rows):
 -- Human RPCs only, matching genuine-principal roles already used by68/69.
 -- No automation principal, private helper, table write or bypass is granted.
 GRANT EXECUTE ON FUNCTION lajur.pratinjau_uang_muka_pembelian70(jsonb),
- lajur.simpan_uang_muka_pembelian70(jsonb),lajur.baca_uang_muka_pembelian70(text,jsonb)
+ lajur.simpan_uang_muka_pembelian70(jsonb),lajur.batalkan_permintaan_uang_muka70(jsonb),lajur.baca_uang_muka_pembelian70(text,jsonb)
  TO lajur_pilot_a,lajur_pilot_b;
 CREATE FUNCTION lajur.registri_uang_muka70()RETURNS text LANGUAGE sql STABLE SECURITY DEFINER SET search_path=pg_catalog AS $$
  SELECT sha256 FROM lajur.migrasi_modul WHERE versi='0070_uang_muka_pembelian'
@@ -53,7 +53,7 @@ def assembled():
     if module!=[prior.VERSION,PRIOR_SHA]:
         raise ValueError('Exact69 sources required')
     root=ROOT.parent/'backend/migrations'
-    names=('0070_uang_muka_pembelian.sql','0070_uang_muka_pembelian_adaptor.sql','0070_uang_muka_pembelian_perintah.sql','0070_uang_muka_pembelian_bukti.sql','0070_uang_muka_pembelian_nonce.sql','0070_uang_muka_pembelian_baca.sql')
+    names=('0070_uang_muka_pembelian.sql','0070_uang_muka_pembelian_adaptor.sql','0070_uang_muka_pembelian_perintah.sql','0070_uang_muka_pembelian_bukti.sql','0070_uang_muka_pembelian_nonce.sql','0070_uang_muka_pembelian_pemulihan.sql','0070_uang_muka_pembelian_baca.sql')
     raw='\n'.join((root/n).read_text()for n in names)+'\n'+shared_writer()+'\n'+registry(rows+[module])
     return raw,[VERSION,hashlib.sha256(raw.encode()).hexdigest()],paths,rows+[module]
 
