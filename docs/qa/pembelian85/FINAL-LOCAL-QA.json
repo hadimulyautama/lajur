@@ -1,0 +1,461 @@
+{
+  "status": "PASS_SCOPED_LOCAL_QA_REMOTE_AND_BETA_PENDING",
+  "app_source_commit": "abad88aef90f2d99822b1a0b95d12fd6b1f1f691",
+  "module69": "de71c6008c7a9871942a7b24d936aae60c2bdc2a12b24a891c828e8b2a8f59aa",
+  "operator": {
+    "status": "PASS",
+    "phase": "COMPLETED",
+    "source_restore": {
+      "status": "PASS_INTERNAL_BACKUP_RESTORE",
+      "sha256": "c873e1e3ca53ad219a33eafd9d2f7bd0b0b685466b393c23dd77c48a725c59c5",
+      "bytes": 6203187,
+      "tables": 192,
+      "sequences": 4,
+      "restore_database": "lajur_restore_indeks32_2987fb5724494d98_source68",
+      "restore_quarantined": true,
+      "scope": "same-cluster; dump/data stay internal; bounded hashes; actual principal bindings checked; not cloud/PITR/lost-volume recovery"
+    },
+    "target_restore": {
+      "status": "PASS_INTERNAL_BACKUP_RESTORE",
+      "sha256": "8103719185ccd4651c2b859926af61356c2772c2582447387d170f78f461f0cb",
+      "bytes": 6491343,
+      "tables": 197,
+      "sequences": 4,
+      "restore_database": "lajur_restore_indeks32_2987fb5724494d98_target69",
+      "restore_quarantined": true,
+      "scope": "same-cluster; dump/data stay internal; bounded hashes; actual principal bindings checked; not cloud/PITR/lost-volume recovery"
+    },
+    "cleanup": {
+      "operation": "2987fb5724494d98a042c4c68b7527d3",
+      "status": "UNFROZEN",
+      "prior": [],
+      "restored": "no database-specific override"
+    },
+    "capacity": {
+      "before": {
+        "memory.max": "499998720",
+        "memory.events": "low 0\nhigh 0\nmax 10344\noom 1\noom_kill 1",
+        "cpu.max": "50000 100000"
+      },
+      "after": {
+        "memory.max": "499998720",
+        "memory.events": "low 0\nhigh 0\nmax 10484\noom 1\noom_kill 1",
+        "cpu.max": "50000 100000"
+      },
+      "sampled_peak_bytes": 499998720,
+      "samples": 828,
+      "interval_ms": 20,
+      "elapsed_seconds": 22.1665683852043,
+      "scope": "entire operator invocation, container tmpfs and all databases included; sampled maximum not kernel maximum"
+    },
+    "original_columns": {
+      "status": "PASS_ALL_ORIGINAL_COLUMNS_IDENTICAL_NEW_REFERENCE_NULL",
+      "projection": {
+        "count": 19,
+        "sha256": "6f688d6f3de0d7b9b16b60cdc4ea0b6e02df6eec090714b1f3e2f7a591a899b0",
+        "order": "PK"
+      }
+    }
+  },
+  "targeted": {
+    "status": "PASS_TARGETED_FILES",
+    "head": "1961a4fdaa0a6906a99e61a935a44bb842399a5d",
+    "full_ci": false,
+    "reused_first_pass_files": [
+      "rebuild/tests/test_aset63_operator.py",
+      "rebuild/tests/test_aset64_operator.py",
+      "rebuild/tests/test_aset66_maintenance.py",
+      "rebuild/tests/test_aset_backend62.py",
+      "rebuild/tests/test_aset_calendar63.py"
+    ],
+    "results": [
+      {
+        "file": "rebuild/tests/test_aset_dependency64.py",
+        "sha256": "997a1579efbe32a6cf8c51eb27bdd2c2910edeeca2d068d687be96db91cb87d7",
+        "exit_code": 0,
+        "status": "PASS"
+      },
+      {
+        "file": "rebuild/tests/test_aset_navigation72.py",
+        "sha256": "16f1ddba25dbf289302fc622059c1f444d9cc3b226fbd8a35c31b25d1fd4f50f",
+        "exit_code": 0,
+        "status": "PASS"
+      },
+      {
+        "file": "rebuild/tests/test_aset_otomasi63.py",
+        "sha256": "b2a14c232f7cafcd489d4a8730d8451c95ac74fca51cf23669a3b0b15f31c61c",
+        "exit_code": 0,
+        "status": "PASS"
+      },
+      {
+        "file": "rebuild/tests/test_aset_public_read63.py",
+        "sha256": "57a679815043ff5f09f3de8c8f158a8d35baaf7f70b3e342312294ea10d2538f",
+        "exit_code": 0,
+        "status": "PASS"
+      },
+      {
+        "file": "rebuild/tests/test_aset_reader72.py",
+        "sha256": "a0bbab134f0799217865f6d81f58f31b926d419c054566addc545bc64c013249",
+        "exit_code": 0,
+        "status": "PASS"
+      },
+      {
+        "file": "rebuild/tests/test_aset_susut62_runner.py",
+        "sha256": "7a6ed0985c1431574a598d9ec8671f81dcf4e0c3fdc30d99600a75f5f636a7d1",
+        "exit_code": 0,
+        "status": "PASS"
+      },
+      {
+        "file": "rebuild/tests/test_aset_ui62.py",
+        "sha256": "6909a67beedaaf268dc68fb04289cf96aafb39e1ea9e5f2db9d39c175aac169c",
+        "exit_code": 0,
+        "status": "PASS"
+      },
+      {
+        "file": "rebuild/tests/test_berulang_perusahaan.py",
+        "sha256": "4d4160e7731daa246da9aa8cd3a95d25728f9f8906375245d1b8938cfd27b245",
+        "exit_code": 0,
+        "status": "PASS"
+      },
+      {
+        "file": "rebuild/tests/test_biaya_berulang58_runner.py",
+        "sha256": "b417e190b4d1325c2ebef99e3d7e38a7caa5cfe1ba585b87ef4080a3ca427f8b",
+        "exit_code": 0,
+        "status": "PASS"
+      },
+      {
+        "file": "rebuild/tests/test_biaya_dimuka_runner.py",
+        "sha256": "160753cb217b15eb1bacd3c4fccc8cf17e80563b251613b7447e3a682d305f4d",
+        "exit_code": 0,
+        "status": "PASS"
+      },
+      {
+        "file": "rebuild/tests/test_ci_targeted.py",
+        "sha256": "5981a02efd60fd13fb415c239092e689e9d20537cc4041efcde7b864ff42f4b5",
+        "exit_code": 0,
+        "status": "PASS"
+      },
+      {
+        "file": "rebuild/tests/test_daftar_transaksi_mobile70.py",
+        "sha256": "235856868bbfd282ffa49aa2db5a6119d92138f20b776d85787d4f9565af67f0",
+        "exit_code": 0,
+        "status": "PASS"
+      },
+      {
+        "file": "rebuild/tests/test_frontend_assets.py",
+        "sha256": "ac23dbd6c2b4fd50e31744ffa329f3f6f5564b35c7893f456bd80c7cd79c96d1",
+        "exit_code": 0,
+        "status": "PASS"
+      },
+      {
+        "file": "rebuild/tests/test_header_context70.py",
+        "sha256": "9f5f6d4bb152f8dc2c812d5957391ab79465c818954a22f03e950e14c0f82278",
+        "exit_code": 0,
+        "status": "PASS"
+      },
+      {
+        "file": "rebuild/tests/test_header_navigasi.py",
+        "sha256": "a9edb9e5490f3359686b18a26a922bc8cdcfe9054e0aae2588fc38e3b1e01054",
+        "exit_code": 0,
+        "status": "PASS"
+      },
+      {
+        "file": "rebuild/tests/test_jurnal_berulang_runner.py",
+        "sha256": "2e667b966b41e398fc06f79f11d452fe49eb697e26658dbdee9be2593e45e515",
+        "exit_code": 0,
+        "status": "PASS"
+      },
+      {
+        "file": "rebuild/tests/test_kas_bank.py",
+        "sha256": "bd445f6a1a81ffb8ad390dae0355caee939ed40cd7d151d7cad61b69db6adc2f",
+        "exit_code": 0,
+        "status": "PASS"
+      },
+      {
+        "file": "rebuild/tests/test_list_paging.py",
+        "sha256": "ea10bb3f539eb9934c51bcf37fed3c5f928aa7d6e0325604a2d8c82d720f8db3",
+        "exit_code": 0,
+        "status": "PASS"
+      },
+      {
+        "file": "rebuild/tests/test_nomor_jurnal.py",
+        "sha256": "4b7fcf13b57727273cce4f206cf1832998e7e755015af917449d36d0da089e83",
+        "exit_code": 0,
+        "status": "PASS"
+      },
+      {
+        "file": "rebuild/tests/test_otomasi_perusahaan.py",
+        "sha256": "949fe356c5b87835d26ff4ad3d2699b1fd1f1493995997b2daedfeff8ac254bd",
+        "exit_code": 0,
+        "status": "PASS"
+      },
+      {
+        "file": "rebuild/tests/test_pembelian60_operator.py",
+        "sha256": "7ff50aee6bbee13fb8b89f17a5d404f4f3d96ad77a843f9295cbb28a557247aa",
+        "exit_code": 0,
+        "status": "PASS"
+      },
+      {
+        "file": "rebuild/tests/test_pembelian_aset65_form_limit.py",
+        "sha256": "150bab10bac973b4c0384471cafcd0868f28cbf021c8e22372a8659ae443dc18",
+        "exit_code": 0,
+        "status": "PASS"
+      },
+      {
+        "file": "rebuild/tests/test_pembelian_aset65_source.py",
+        "sha256": "978244c8ff5b5e1f50d9eefacd3ed3a2db637cb8e0a2b9a3a7880bb2c39ca4f0",
+        "exit_code": 0,
+        "status": "PASS"
+      },
+      {
+        "file": "rebuild/tests/test_pembelian_aset65_workspace.py",
+        "sha256": "365e9efdde2cf43161cca53e557e633e066438efdc56531653d9ef2c92f7e746",
+        "exit_code": 0,
+        "status": "PASS"
+      },
+      {
+        "file": "rebuild/tests/test_pembelian_barang.py",
+        "sha256": "67bddfd99d17e012c6dcb127a24d542a5bb358b422fa5458e867ee0faaf9065b",
+        "exit_code": 0,
+        "status": "PASS"
+      },
+      {
+        "file": "rebuild/tests/test_pembelian_bayar.py",
+        "sha256": "b3d9fd74ad75f2628ee6d0e6ad09e1159a7922142d75f76125bbbf4d3b0e797c",
+        "exit_code": 0,
+        "status": "PASS"
+      },
+      {
+        "file": "rebuild/tests/test_pembelian_dokumen.py",
+        "sha256": "fa59bc8b0d6f5fc6270e6a28b303c31097bb69d1fcfa365b015e56d310226f97",
+        "exit_code": 0,
+        "status": "PASS"
+      },
+      {
+        "file": "rebuild/tests/test_pembelian_dokumen_form.py",
+        "sha256": "641a68524ec206292aa05097024027f33f8e356333eeb0be9cd126b0e5300635",
+        "exit_code": 0,
+        "status": "PASS"
+      },
+      {
+        "file": "rebuild/tests/test_pembelian_dokumen_ui.py",
+        "sha256": "6aa96d7a2f38ef3f65a5c165349a2b3532c7cc3c33c2ace70c80cb9057fdf6ca",
+        "exit_code": 0,
+        "status": "PASS"
+      },
+      {
+        "file": "rebuild/tests/test_pembelian_pembayaran65_source.py",
+        "sha256": "2997c6f9cf1d3bbb55a308d1512d7e209a4c49853639873c0f19a0493bc81369",
+        "exit_code": 0,
+        "status": "PASS"
+      },
+      {
+        "file": "rebuild/tests/test_pembelian_ppn60.py",
+        "sha256": "a68f8f388abc64107aefd983d166561463db5ad35cde724e1665339cb818e174",
+        "exit_code": 0,
+        "status": "PASS"
+      },
+      {
+        "file": "rebuild/tests/test_pembelian_ppn60_startup.py",
+        "sha256": "5dfc7de70c05a1a62716973e380ba4c81103aace171bcdebc60919f42a4d87a3",
+        "exit_code": 0,
+        "status": "PASS"
+      },
+      {
+        "file": "rebuild/tests/test_pembelian_ppn60_web.py",
+        "sha256": "847936f355b2db9316023580cb26b000d7e4b8ceb8ae7730545790a78ff1dac4",
+        "exit_code": 0,
+        "status": "PASS"
+      },
+      {
+        "file": "rebuild/tests/test_pembelian_ppn_aset66.py",
+        "sha256": "2740a546ef60d804d2bc01425be25466983d00fabc73069ea6f4568d93316e23",
+        "exit_code": 0,
+        "status": "PASS"
+      },
+      {
+        "file": "rebuild/tests/test_pembelian_ppn_aset66_tampilan.py",
+        "sha256": "a0920a9193505b2129fd3d76d16e98458249b277d6a43ba2278ce65f07875613",
+        "exit_code": 0,
+        "status": "PASS"
+      },
+      {
+        "file": "rebuild/tests/test_pembelian_web.py",
+        "sha256": "9d5e3cc4aa7875c37a7eaaf4bd219a3f54bbe6aaacc6aa6d4d68ac51c420ce7e",
+        "exit_code": 0,
+        "status": "PASS"
+      },
+      {
+        "file": "rebuild/tests/test_pemulihan.py",
+        "sha256": "5712d1062a38b4d5a50a65f1cb051a5817dfafddca9cbd4f6bedd2770fcf7321",
+        "exit_code": 0,
+        "status": "PASS"
+      },
+      {
+        "file": "rebuild/tests/test_pengadaan67.py",
+        "sha256": "ab77b37de1c9be0fcdb35cb5c4af106f635fef805613997ba9ca3d4d5e7720c4",
+        "exit_code": 0,
+        "status": "PASS"
+      },
+      {
+        "file": "rebuild/tests/test_pengadaan67_maintenance.py",
+        "sha256": "94f4a702661ecf39778fdde3d1a52f29adc589c55f4e145d489655ce3317e2cf",
+        "exit_code": 0,
+        "status": "PASS"
+      },
+      {
+        "file": "rebuild/tests/test_pengadaan67_p2.py",
+        "sha256": "22a07263b28a3a8e4d47c2d5c8650bb3c8c8ecd49b8edb5dec8fdc78839e437c",
+        "exit_code": 0,
+        "status": "PASS"
+      },
+      {
+        "file": "rebuild/tests/test_pengadaan67_source.py",
+        "sha256": "c2a27e69fa2d3340316227f2f447d01c267b1ee3efd663bb3f68fd5271375739",
+        "exit_code": 0,
+        "status": "PASS"
+      },
+      {
+        "file": "rebuild/tests/test_pengadaan67_ui.py",
+        "sha256": "94287bd3c77023727849c88110af063694a9183e8f7af1b19439c4103a2a6f36",
+        "exit_code": 0,
+        "status": "PASS"
+      },
+      {
+        "file": "rebuild/tests/test_pengadaan67_web.py",
+        "sha256": "78e5cbbd54001f40ba40919396e03e49aefdce8b8ab744258ee928a607440bff",
+        "exit_code": 0,
+        "status": "PASS"
+      },
+      {
+        "file": "rebuild/tests/test_pengadaan_startup67.py",
+        "sha256": "9e32f0af2b2f9d4c0b1b8485231486ed6d872c1c87582c19f2ec02ad1eb48f0c",
+        "exit_code": 0,
+        "status": "PASS"
+      },
+      {
+        "file": "rebuild/tests/test_purchasing69_maintenance.py",
+        "sha256": "46f630a13c2a22ae9fa465cde781f25519009e19c7ba2ec3f7704d16e852ef28",
+        "exit_code": 0,
+        "status": "PASS"
+      },
+      {
+        "file": "rebuild/tests/test_purchasing_ingress.py",
+        "sha256": "47d46f5576172fdd49438a0df9f48cc6d927062ec9764f958bfbd3c5504ffdc6",
+        "exit_code": 0,
+        "status": "PASS"
+      },
+      {
+        "file": "rebuild/tests/test_purchasing_startup69.py",
+        "sha256": "ced3920749ff5be4bd785e5b489a231fd12c9a9048bd375f2850c1d58c947df7",
+        "exit_code": 0,
+        "status": "PASS"
+      },
+      {
+        "file": "rebuild/tests/test_purchasing_web.py",
+        "sha256": "6dda2c95f302f3f0c8927e2d519dfb6ba8fe482f97931004e66b170c8f2f49d9",
+        "exit_code": 0,
+        "status": "PASS"
+      },
+      {
+        "file": "rebuild/tests/test_receiving_startup68.py",
+        "sha256": "756dd49913b91e9499ffc2607e526b6af97214589550525eff7ec0e847c32602",
+        "exit_code": 0,
+        "status": "PASS"
+      },
+      {
+        "file": "rebuild/tests/test_rekonsiliasi_gate61.py",
+        "sha256": "db3d608ce1e77c1bc6b17b167105860f8edb1acaba324081ff408e3bafdb3229",
+        "exit_code": 0,
+        "status": "PASS"
+      },
+      {
+        "file": "rebuild/tests/test_rekonsiliasi_startup61.py",
+        "sha256": "958931b87a29fa05f783b69eabfb9ec05507c060b03fd32fcd8bbc351567444c",
+        "exit_code": 0,
+        "status": "PASS"
+      },
+      {
+        "file": "rebuild/tests/test_role_login_gate.py",
+        "sha256": "9dd62d5dd11b574ff8c38f05abf26a41b51d53a2b0c8d09915b2653b5677808c",
+        "exit_code": 0,
+        "status": "PASS"
+      },
+      {
+        "file": "rebuild/tests/test_saldo_awal.py",
+        "sha256": "9d1d3b475bcc25bda856178fdd8a81a0d080f664924a5f027df877acce8fe40f",
+        "exit_code": 0,
+        "status": "PASS"
+      },
+      {
+        "file": "rebuild/tests/test_shell_stream.py",
+        "sha256": "00548955bee31db3803121559894c5a16e651e0c0749a0bcb7715dbb2db5b8b7",
+        "exit_code": 0,
+        "status": "PASS"
+      },
+      {
+        "file": "rebuild/tests/test_sumber_nomor_jurnal.py",
+        "sha256": "b54748577672922fc0472aeafd2e9dee80920a539d7c64c475cd855f5085dce3",
+        "exit_code": 0,
+        "status": "PASS"
+      },
+      {
+        "file": "rebuild/tests/test_transfer.py",
+        "sha256": "384c3128bc0783652ed99e0bf31b082b3356726fe4b765aa87a7db9e8a52b4ae",
+        "exit_code": 0,
+        "status": "PASS"
+      }
+    ]
+  },
+  "operator_delta_units": {
+    "status": "PASS",
+    "tests": 29
+  },
+  "website_impact": "No public WebsiteID/EN code or content changes; private accounting Beta only",
+  "full_ci": "NOT_RUN",
+  "limitations": [
+    "Safari/WebKit application flow unverified because strict local proxyTLS failed beforeHTTP",
+    "No hosted financial writes; no lost-volume/PITR claim",
+    "No PPN/price variance on receipt-invoice69; legacy direct invoice returns outside scope"
+  ],
+  "domain_B": {
+    "status": "PASS",
+    "average_stock": "15kg/30000minor",
+    "average_ap_minor": 30000,
+    "credit_minor": 0,
+    "zero_stock": "7kg/2minor",
+    "zero_ap_minor": 2,
+    "history": "Zero-value versions retained, journal_ids empty, later active sibling blocks prior; deleted siblings do not block",
+    "lease_released": true
+  },
+  "receipts": [
+    {
+      "path": "/Users/wahidnurhani/Documents/Codex/2026-11-25/task/lajur-kas-bank61-runtime/pembelian85/OPERATOR69-FINAL-PROOF.json",
+      "sha256": "33c7d234448fc6b1e5faf9903ac403361c2c228b7f0d2351d55a9596d19b0b5a"
+    },
+    {
+      "path": "/Users/wahidnurhani/Documents/Codex/2026-11-25/task/lajur-kas-bank61-runtime/pembelian85/LATEFAULT69.json",
+      "sha256": "c7ba4c0c32086921dec7d9367a8cc7b7105333ee0248a0dc4cc4f5f50bccfe92"
+    },
+    {
+      "path": "/Users/wahidnurhani/Documents/Codex/2026-11-25/task/lajur-kas-bank61-runtime/pembelian85/OPERATOR69-RECONCILE-CLEAN-SOURCE.json",
+      "sha256": "bad08ef20f1500e251da1c00c02e4bb7051e1f6a21a33d6b9017606377b0bffb"
+    },
+    {
+      "path": "/Users/wahidnurhani/Documents/Codex/2026-11-25/task/lajur-kas-bank61-runtime/pembelian85/OWNED-RESTORE69-CLEANUP.json",
+      "sha256": "723850e8009568cb67252ebb0cf23e89d55a24798addea2627e3787948c291a3"
+    },
+    {
+      "path": "/Users/wahidnurhani/Documents/Codex/2026-11-25/task/lajur-kas-bank61-runtime/pembelian85/LOCAL69-TARGETED-FINAL.json",
+      "sha256": "72f92142cc6a225eaf5452b3c39fa254cd6a5e607a2420d2d76f8509b2c99075"
+    },
+    {
+      "path": "/Users/wahidnurhani/Documents/Codex/2026-11-25/task/lajur-kas-bank61-runtime/pembelian85/average69/MANIFEST-FINAL.json",
+      "sha256": "6484ff52bc9012d01ab13b683a00eb3f8fc953741c750c3c46ce51c2d6fcff1b"
+    },
+    {
+      "path": "/Users/wahidnurhani/Documents/Codex/2026-11-25/task/lajur-kas-bank61-runtime/pembelian85/ui85/QA85-BROWSER-DELTA3.json",
+      "sha256": "36047147d15e2031b50dce7fe4d03cc2a72bcf25d9c1771499cc07925fa58a0e"
+    }
+  ]
+}

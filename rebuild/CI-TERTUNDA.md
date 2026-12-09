@@ -1269,3 +1269,10 @@ lulus;27unit operator dan5startup lulus. BuildLinuxARM dan ViteNode22 lulus.
 Operator/cadangan/pemulihan aktual, alokasi0 melalui CRUD, exactremote targeted
 dan rilis masih tertunda. Jangan samakan fixture dengan Beta atau mock dengan
 browser. Rujukan docs/qa/pembelian85/CHECKPOINT.json. Workflow tetap tidak diubah.
+
+Pembaruan final lokal85:61berkas unit terpilih (5PASS digunakan ulang,56PASS
+kelanjutan), deltaoperator29PASS, nativePG/Chromium1366/390, race invoice,
+AVERAGE/zero-allocation dan source192/target197restore500MB/CPU0,5PASS.
+Receipt kegagalan awal tetap tersimpan dan sudah direkonsiliasi. FullCI NOT_RUN.
+Source abad88a; hanya catatan QA sesudahnya. TargetedGitHub exact dan Beta
+masih tertunda. Bukti docs/qa/pembelian85/FINAL-LOCAL-QA.json.

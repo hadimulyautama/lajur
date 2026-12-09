@@ -1,6 +1,6 @@
 {
-  "status": "QA_BROWSER_DELTA_PASS_OPERATOR_AND_ZERO_ALLOCATION_PENDING_NOT_RELEASED",
-  "updated_at": "2026-12-09T11:47:16.079759+00:00",
+  "status": "LOCAL_QA_AND_SOURCE_TARGET_RESTORE_PASS_NOT_RELEASED",
+  "updated_at": "2026-12-09T12:05:24.775611+00:00",
   "owner": "root",
   "baseline": {
     "release": 84,
@@ -219,9 +219,8 @@
     "grants_scope": "Only public preview/save/read RPCs and native metadata registry in owned disposable fixture; internal helpers private"
   },
   "remaining": [
-    "Independent tenantB zero-derived allocation CRUD proof; average return CRUD already committed and reconciled",
-    "Sealed operator68-to69 source/target backup+restore, capacity, final source fault rollback proof",
-    "Exact local/remote targeted checks; one combined release reader69-on68 flags0, drain, migrate69, activation and safe live readback"
+    "Push and exact remote targeted checks without fullCI",
+    "One official Beta rollout: reader69-on68 flags0, DBreader69/drain/newbackup/migration69/restores, activation and exact readback"
   ],
   "source_sha256": {
     "backend/migrations/0069_penyelesaian_pembelian.sql": "5c069c05b978f9f6c63d0de43cc22b3cf26d18b21dea269ad5898123e9194d64",
@@ -312,7 +311,7 @@
       "cash1110_minor": "-4900000000",
       "journals": 109
     },
-    "average_B": "Independent actor reports return create/update/delete committed, stock15kg/value30000minor AP30000 credit0; final manifest pending"
+    "average_B": "PASS final manifest: average15kg/30000minor AP30000 credit0; zero7kg/2minor AP2, Aimmutable, tenant isolation and replay; lease released"
   },
   "external_receipts": [
     {
@@ -343,5 +342,12 @@
       "path": "/Users/wahidnurhani/Documents/Codex/2026-11-25/task/lajur-kas-bank61-runtime/pembelian85/ACCOUNTING69-ROUNDING-DELTA.json",
       "sha256": "e420d70d9d76ac7845caadf03d159f0bd5add3c49c647a4e99943f4a8be089bd"
     }
-  ]
+  ],
+  "operator_disposition": {
+    "status": "PASS_REHEARSAL_500MB_HALF_CPU_22_SECONDS",
+    "proof": "FINAL-LOCAL-QA.json",
+    "initial_nullable_column_failure": "All original invoice values now independently hashed; new reference must beNULL",
+    "capacity_failure": "First500MB attempt included tmpfs duplicates; recovered originalfreeze and quarantined partialrestore. Four verified duplicate restoredDBs removed; archivehashes and all QA transactions preserved. Final500MB run no newOOM.",
+    "original_failed_receipts_preserved": true
+  }
 }

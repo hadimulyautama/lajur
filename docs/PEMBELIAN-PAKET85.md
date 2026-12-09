@@ -162,3 +162,23 @@ atau restore menimpa fakta baru. Return rilis ini hanya Tagihan dari Penerimaan,
 bukan tagihan langsung lama; variance harga/PPN yang tidak didukung ditahan.
 Safari/WebKit aplikasi belum teruji karena TLS proxy lokal gagal sebelumHTTP.
 Rujukan exact hash, receipt, batas dan gerbang: docs/qa/pembelian85/CHECKPOINT.json.
+
+## Gerbang lokal tuntas, sebelum push #85
+
+Source aplikasi abad88a, modul69 de71c6008c7a..., SQLrender f16599367ee2... .
+61berkas unit terarah:5hasil sah dipakai ulang,56PASS; deltaoperator29tesPASS.
+QA independen AVERAGE dan zero-allocationCRUD/replay/tenant/cutoff PASS.
+Kegagalan awal operator pada hash kolom referensi NULL diperbaiki dengan
+hash semua kolom lama secara eksplisit; bukan pengecualian bebas terhadap fakta.
+
+Rehearsal final pada500MB/CPU0,5:22,17detik, source192/target197tabel dan
+empat sequence masing-masing restore cocok/karantina, cleanupUNFROZEN.
+Sampel20ms menyentuh batas memori499.998.720byte dengan reclaim; tidak ada
+OOM baru pada putaran final. Percobaan500MB sebelumnya gagal karena salinan
+restore di tmpfs; seluruh kegagalan/cleanup disimpan, empat duplikat restore
+yang terkunci dibersihkan setelah hash archive diverifikasi, semua DB finansial
+QA dipertahankan. Ini bukan p95, Railway, PITR atau bukti lost-volume.
+
+Bukti akhir docs/qa/pembelian85/FINAL-LOCAL-QA.json. Remotechecks dan rollout
+Beta masih wajib. Dampak WebsiteID/EN nihil: hanya aplikasi privat accounting,
+tidak ada perubahan konten/publicWebsite.
