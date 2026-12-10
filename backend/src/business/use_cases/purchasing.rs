@@ -66,7 +66,17 @@ pub fn validate(
         &command.source.document_id,
         &command.source.version_id,
     ];
-    if identities.iter().collect::<BTreeSet<_>>().len() != identities.len() {
+    // A native purchase's first immutable row is also its document root.
+    // Only that real source pair may coincide; command identities never may.
+    let native_initial_source = command.source.kind == KindSource::DirectInvoice
+        && command.source.revision == 1
+        && command.source.document_id == command.source.version_id;
+    let distinct = identities.iter().collect::<BTreeSet<_>>().len();
+    let command_ids = &identities[..3];
+    if distinct != identities.len() - usize::from(native_initial_source)
+        || command_ids.iter().collect::<BTreeSet<_>>().len() != command_ids.len()
+        || command_ids.iter().any(|id| **id == command.source.document_id || **id == command.source.version_id)
+    {
         return Err(Failure::invalid(
             "request_id",
             "Identitas permintaan, peristiwa dan sumber harus berbeda.",
@@ -82,12 +92,12 @@ pub fn validate(
             "Revisi atau tindakan tidak sesuai.",
         ));
     }
-    let expected = match command.kind {
-        Kind::Invoice => KindSource::Receipt,
-        Kind::Return => KindSource::Invoice,
-        Kind::Refund => KindSource::Return,
+    let source_matches = match command.kind {
+        Kind::Invoice => command.source.kind == KindSource::Receipt,
+        Kind::Return => matches!(command.source.kind, KindSource::Invoice | KindSource::DirectInvoice),
+        Kind::Refund => command.source.kind == KindSource::Return,
     };
-    if command.source.kind != expected {
+    if !source_matches {
         return Err(Failure::invalid(
             "source",
             "Jenis sumber tidak sesuai dengan transaksi.",
@@ -288,6 +298,55 @@ mod tests {
         let mut c = invoice();
         c.source.kind = KindSource::Invoice;
         assert!(validate(&actor(), c, today(), true).is_err());
+    }
+    fn direct_return() -> Command {
+        let mut command = invoice();
+        command.kind = Kind::Return;
+        command.source.kind = KindSource::DirectInvoice;
+        command.source.version_id = command.source.document_id.clone();
+        command.input = Some(Input::Return {
+            returned_on: "2027-01-05".into(),
+            vendor_credit_account: "1190".into(),
+            reference: "Pengembalian barang dari faktur asal".into(),
+            items: vec![Item { order_item_id: id(8), quantity: "3".into() }],
+        });
+        command
+    }
+    #[test]
+    fn native_return_accepts_the_real_initial_root_and_version() {
+        assert!(validate(&actor(), direct_return(), today(), true).is_ok());
+        let mut command = direct_return();
+        command.source.version_id = id(9);
+        command.source.revision = 2;
+        assert!(validate(&actor(), command, today(), true).is_ok());
+    }
+    #[test]
+    fn native_source_identity_exception_never_covers_command_ids_or_later_versions() {
+        for which in 0..3 {
+            let mut command = direct_return();
+            match which {
+                0 => command.request_id = command.source.document_id.clone(),
+                1 => command.event_id = command.source.version_id.clone(),
+                _ => command.document_id = command.source.document_id.clone(),
+            }
+            assert!(validate(&actor(), command, today(), true).is_err());
+        }
+        let mut command = direct_return();
+        command.source.revision = 2;
+        assert!(validate(&actor(), command, today(), true).is_err());
+        let mut command = invoice();
+        command.source.version_id = command.source.document_id.clone();
+        assert!(validate(&actor(), command, today(), true).is_err());
+    }
+    #[test]
+    fn a_native_invoice_is_only_a_return_source_never_a_receipt_or_refund() {
+        let mut command = invoice();
+        command.source.kind = KindSource::DirectInvoice;
+        assert!(validate(&actor(), command, today(), true).is_err());
+        let mut command = direct_return();
+        command.kind = Kind::Refund;
+        command.input = Some(Input::Refund { refunded_on: "2027-01-05".into(), cash_account: "1110".into(), amount_minor: "100".into(), reference: String::new() });
+        assert!(validate(&actor(), command, today(), true).is_err());
     }
     #[test]
     fn corrections_require_reason_and_a_current_revision() {

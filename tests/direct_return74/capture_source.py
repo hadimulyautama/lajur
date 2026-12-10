@@ -1,0 +1,10 @@
+from pathlib import Path
+import json,subprocess,hashlib
+W=Path(__file__).resolve().parents[2];Q=W/'docs/qa/direct_return74';m=json.loads((Q/'FIXTURE74-SOURCE73.json').read_text());assert m['status']=='PASS_FRESH_SYNTHETIC73_READY_FOR74';out=Q/'SOURCE73-FUNCTIONS.json';assert not out.exists()
+D=['/usr/local/bin/docker','--context','desktop-linux'];cid=m['container'];meta=json.loads(subprocess.check_output(D+['inspect',cid]))[0];assert meta['Config']['Labels']['lajur.owner']=='root'and meta['HostConfig']['NetworkMode']=='none'
+sql="""BEGIN READ ONLY;
+SELECT jsonb_build_object('schema',lajur.registri_koreksi_pembayaran73(),'tables',(SELECT count(*)FROM pg_tables WHERE schemaname='lajur'),'markers',(SELECT count(*)FROM lajur.migrasi_modul),
+ 'functions',(SELECT jsonb_agg(jsonb_build_object('signature',p.oid::regprocedure::text,'body',pg_get_functiondef(p.oid),'source',p.prosrc,'source_md5',md5(p.prosrc),'definition_sha256',encode(sha256(convert_to(pg_get_functiondef(p.oid),'UTF8')),'hex'),'owner',pg_get_userbyid(p.proowner),'definer',p.prosecdef)ORDER BY p.oid::regprocedure::text)FROM pg_proc p JOIN pg_namespace n ON n.oid=p.pronamespace WHERE n.nspname='lajur'AND(p.proname LIKE'%penyelesaian%'OR p.proname IN('_snapshot_balik_pembelian26','_kunci_pembelian26','_pin_sumber_lot72','_semua_sumber_lot72','_kunci_sumber_tagihan_pembelian65'))),
+ 'constraints',(SELECT jsonb_agg(jsonb_build_object('name',conname,'definition',pg_get_constraintdef(oid))ORDER BY conname)FROM pg_constraint WHERE conrelid='lajur.dokumen_penyelesaian69'::regclass));
+ROLLBACK;"""
+x=subprocess.run(D+['exec','-i','-u','postgres',cid,'psql','-X','-qAt','-v','ON_ERROR_STOP=1','-d','postgres'],input=sql,capture_output=True,text=True,check=True,timeout=25);v=json.loads(x.stdout);assert v['schema']=='b2e300d9ed14e26147b02bff8231fc5073c444a301b02aa7a46699b31c6b04cf'and v['tables']==213 and v['markers']==70;out.write_text(json.dumps(v,indent=2)+'\n');print(json.dumps(dict(status='PASS_SOURCE73_READONLY_CAPTURED',functions=len(v['functions']),tables=213,markers=70,sha256=hashlib.sha256(out.read_bytes()).hexdigest())))

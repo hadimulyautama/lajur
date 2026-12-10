@@ -297,8 +297,8 @@ export interface components {
             /** @constant */
             action: "create";
             source: {
-                /** @constant */
-                kind: "invoice";
+                /** @enum {string} */
+                kind: "invoice" | "direct_invoice";
                 document_id: components["schemas"]["Id"];
                 version_id: components["schemas"]["Id"];
                 revision: number;
@@ -317,8 +317,8 @@ export interface components {
             /** @constant */
             action: "update";
             source: {
-                /** @constant */
-                kind: "invoice";
+                /** @enum {string} */
+                kind: "invoice" | "direct_invoice";
                 document_id: components["schemas"]["Id"];
                 version_id: components["schemas"]["Id"];
                 revision: number;
@@ -337,8 +337,8 @@ export interface components {
             /** @constant */
             action: "delete";
             source: {
-                /** @constant */
-                kind: "invoice";
+                /** @enum {string} */
+                kind: "invoice" | "direct_invoice";
                 document_id: components["schemas"]["Id"];
                 version_id: components["schemas"]["Id"];
                 revision: number;
@@ -425,6 +425,8 @@ export interface components {
             base_quantity: components["schemas"]["Quantity"];
             remaining_after: components["schemas"]["Quantity"];
             value_minor: components["schemas"]["Minor"];
+            input_vat_minor?: components["schemas"]["Minor"] | null;
+            credit_minor?: components["schemas"]["Minor"] | null;
         };
         PurchasePreview: {
             fingerprint: components["schemas"]["Fingerprint"];
@@ -432,6 +434,8 @@ export interface components {
             total_minor: components["schemas"]["Minor"];
             journal: components["schemas"]["JournalLine"][];
             message: string;
+            inventory_minor?: components["schemas"]["Minor"] | null;
+            input_vat_minor?: components["schemas"]["Minor"] | null;
         };
         Choice: {
             value: string;
@@ -452,7 +456,7 @@ export interface components {
         };
         PurchaseSourceSummary: {
             /** @enum {string} */
-            kind: "receipt" | "invoice" | "return";
+            kind: "receipt" | "invoice" | "direct_invoice" | "return";
             document_id: components["schemas"]["Id"];
             version_id: components["schemas"]["Id"];
             revision: number;
@@ -472,10 +476,12 @@ export interface components {
             quantity: components["schemas"]["Quantity"];
             remaining: components["schemas"]["Quantity"];
             value_minor: components["schemas"]["Minor"];
+            /** @description Immutable tax snapshot of the original invoice, not a newly issued tax return document. */
+            tax?: components["schemas"]["PurchaseSourceTax"] | null;
         };
         PurchaseSource: {
             /** @enum {string} */
-            kind: "receipt" | "invoice" | "return";
+            kind: "receipt" | "invoice" | "direct_invoice" | "return";
             document_id: components["schemas"]["Id"];
             version_id: components["schemas"]["Id"];
             revision: number;
@@ -602,6 +608,16 @@ export interface components {
             can_update: boolean;
             can_delete: boolean;
             hold_reason: string | null;
+        };
+        PurchaseSourceTax: {
+            /** @enum {string} */
+            treatment: "masukan" | "persediaan";
+            label: string;
+            rate: string;
+            net_minor: components["schemas"]["Minor"];
+            vat_minor: components["schemas"]["Minor"];
+            gross_minor: components["schemas"]["Minor"];
+            reference: string;
         };
     };
     responses: never;

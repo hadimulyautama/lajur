@@ -35,6 +35,8 @@ pub struct Source {
 pub enum KindSource {
     Receipt,
     Invoice,
+    /// Native received-and-invoiced stock purchase26/60. It is not a receipt69.
+    DirectInvoice,
     Return,
 }
 
@@ -119,7 +121,10 @@ pub struct PreviewItem {
     pub quantity: String,
     pub base_quantity: String,
     pub remaining_after: String,
+    /// Inventory carrying value; recoverable input VAT is always separate.
     pub value_minor: String,
+    pub input_vat_minor: Option<String>,
+    pub credit_minor: Option<String>,
 }
 #[derive(Clone, Debug)]
 #[cfg_attr(feature = "channel", derive(serde::Serialize, serde::Deserialize))]
@@ -128,6 +133,8 @@ pub struct Preview {
     pub fingerprint: String,
     pub items: Vec<PreviewItem>,
     pub total_minor: String,
+    pub inventory_minor: Option<String>,
+    pub input_vat_minor: Option<String>,
     pub journal: Vec<JournalLine>,
     pub message: String,
 }

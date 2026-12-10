@@ -2570,7 +2570,11 @@
                 "additionalProperties": false,
                 "properties": {
                   "kind": {
-                    "const": "invoice"
+                    "type": "string",
+                    "enum": [
+                      "invoice",
+                      "direct_invoice"
+                    ]
                   },
                   "document_id": {
                     "$ref": "#/components/schemas/Id"
@@ -2655,7 +2659,11 @@
                 "additionalProperties": false,
                 "properties": {
                   "kind": {
-                    "const": "invoice"
+                    "type": "string",
+                    "enum": [
+                      "invoice",
+                      "direct_invoice"
+                    ]
                   },
                   "document_id": {
                     "$ref": "#/components/schemas/Id"
@@ -2740,7 +2748,11 @@
                 "additionalProperties": false,
                 "properties": {
                   "kind": {
-                    "const": "invoice"
+                    "type": "string",
+                    "enum": [
+                      "invoice",
+                      "direct_invoice"
+                    ]
                   },
                   "document_id": {
                     "$ref": "#/components/schemas/Id"
@@ -3129,6 +3141,26 @@
           },
           "value_minor": {
             "$ref": "#/components/schemas/Minor"
+          },
+          "input_vat_minor": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/Minor"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "credit_minor": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/Minor"
+              },
+              {
+                "type": "null"
+              }
+            ]
           }
         },
         "required": [
@@ -3167,6 +3199,26 @@
             "type": "string",
             "minLength": 0,
             "maxLength": 600
+          },
+          "inventory_minor": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/Minor"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "input_vat_minor": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/Minor"
+              },
+              {
+                "type": "null"
+              }
+            ]
           }
         },
         "required": [
@@ -3274,6 +3326,7 @@
             "enum": [
               "receipt",
               "invoice",
+              "direct_invoice",
               "return"
             ]
           },
@@ -3353,6 +3406,17 @@
           },
           "value_minor": {
             "$ref": "#/components/schemas/Minor"
+          },
+          "tax": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/PurchaseSourceTax"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Immutable tax snapshot of the original invoice, not a newly issued tax return document."
           }
         },
         "required": [
@@ -3374,6 +3438,7 @@
             "enum": [
               "receipt",
               "invoice",
+              "direct_invoice",
               "return"
             ]
           },
@@ -3975,6 +4040,49 @@
           "can_update",
           "can_delete",
           "hold_reason"
+        ]
+      },
+      "PurchaseSourceTax": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "treatment": {
+            "type": "string",
+            "enum": [
+              "masukan",
+              "persediaan"
+            ]
+          },
+          "label": {
+            "type": "string",
+            "maxLength": 240
+          },
+          "rate": {
+            "type": "string",
+            "maxLength": 32
+          },
+          "net_minor": {
+            "$ref": "#/components/schemas/Minor"
+          },
+          "vat_minor": {
+            "$ref": "#/components/schemas/Minor"
+          },
+          "gross_minor": {
+            "$ref": "#/components/schemas/Minor"
+          },
+          "reference": {
+            "type": "string",
+            "maxLength": 240
+          }
+        },
+        "required": [
+          "treatment",
+          "label",
+          "rate",
+          "net_minor",
+          "vat_minor",
+          "gross_minor",
+          "reference"
         ]
       }
     }

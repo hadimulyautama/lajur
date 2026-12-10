@@ -81,6 +81,11 @@ dto!(SourceSummary {
     kind:KindSource,document_id:Id,version_id:Id,revision:u32,number:String,
     supplier:Choice,source_on:String,available_minor:String,can_create:bool,hold_reason:Option<String>
 });
+#[derive(Clone, Debug)]
+#[cfg_attr(feature="channel",derive(serde::Serialize,serde::Deserialize))]
+#[cfg_attr(feature="channel",serde(rename_all="snake_case"))]
+pub enum SourceTaxTreatment { Masukan, Persediaan }
+dto!(SourceTax { treatment:SourceTaxTreatment,label:String,rate:String,net_minor:String,vat_minor:String,gross_minor:String,reference:String });
 dto!(SourceItem {
     order_item_id: Id,
     label: String,
@@ -88,7 +93,8 @@ dto!(SourceItem {
     base_unit: String,
     quantity: String,
     remaining: String,
-    value_minor: String
+    value_minor: String,
+    tax: Option<SourceTax>
 });
 dto!(Source {
     kind:KindSource,document_id:Id,version_id:Id,revision:u32,number:String,supplier:Choice,
