@@ -24,3 +24,5 @@ pub mod advances;
 
 pub mod supplier_money;
 pub mod lot_conversion;
+
+pub mod sales_returns;

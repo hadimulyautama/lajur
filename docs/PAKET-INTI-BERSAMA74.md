@@ -147,3 +147,7 @@ Source/deferred-proof/kuota dan planner/create bersama47/50 sudah diimplementasi
 
 
 Retur unbilled kini juga lulus SQL genuine Ubah4→2→Hapus dan replay, termasuk kegagalan deferred yang membatalkan pembalik/pengganti/stok/lot seluruhnya. Resolver frozen membedakan cutoff event dari basis valuasi. Dua review independen dan peta fixturehistory diperbarui; belum UI/browser, invoiceinteraction/legacyparity/race/cutoff, PPNDPgraph atau segel rilis. Rincian exact dan sequencegap yang dipertahankan tercatat pada QA-RETUR-PENGIRIMAN74-CHECKPOINT.md.
+
+### Checkpoint 10 Desember — sambungan Retur, belum rilis
+
+Lihat `QA-RETUR-PENGIRIMAN74-CHECKPOINT.md` bagian terakhir untuk bukti aktual, bukan status fixture aktif historis. Independent SQL38tahap mencakup invoice setelah retur dan lifecycle legacy invoice-return; lab selesai, bukti diarsip privat dan container dihapus. Adaptor React/API lokal bertambah: daftar/detail/form/riwayat dan pemulihan exact,12tes runtime tanpaDB serta27tes frontend transport sintetis lulus. Pin API masihNone dan shell/ingress belum terbuka; DTO/reader native dan browser→PG belum selesai. Tidak menganggap ini penyatuan pembayaran/PPNDP yang tuntas atau izin rilis parsial. Paket tetap HOLD sampai graph PPNDP, request recovery73, integrasi penuh dan gerbang pemulihan/rollout lulus.

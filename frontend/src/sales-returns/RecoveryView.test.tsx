@@ -1,0 +1,17 @@
+import {beforeEach,afterEach,expect,it,vi} from 'vitest';
+import {render,screen,waitFor,cleanup} from '@testing-library/react';
+import userEvent from '@testing-library/user-event';
+import {createMemoryRouter,RouterProvider} from 'react-router-dom';
+import {SalesReturnRecovery} from './Recovery';
+import {pending,remember,type ApplyCommand,type Session} from './api';
+const id=(n:number)=>'00000000-0000-4000-8000-'+n.toString(16).padStart(12,'0');
+const session={actor_id:id(1),company_id:id(2),csrf_token:'c'.repeat(43)}as Session;
+const command:ApplyCommand={company_id:id(2),request_id:id(3),document_id:id(4),revision:0,action:'create',source:{kind:'unbilled_delivery',document_id:id(5),version_id:id(6),revision:1},reason:'Barang kembali',fingerprint:'a'.repeat(64),input:{returned_on:'2026-12-10',items:[{source_id:id(7),quantity:'4',destination_warehouse_id:id(8)}],fiscal_evidence:null}};
+const ack={request_id:id(3),document_id:id(4),event_id:id(9),revision:1,number:'RT-2026-001'};
+const reply=(v:unknown,status=200)=>new Response(JSON.stringify(v),{status,headers:{'Content-Type':'application/json'}});
+function mount(){const resolved=vi.fn();const value=remember(session,command);render(<RouterProvider router={createMemoryRouter([{path:'/',element:<SalesReturnRecovery session={session} value={value} resolved={resolved}/>}])}/>);return resolved;}
+beforeEach(()=>{sessionStorage.clear();});afterEach(()=>{cleanup();vi.unstubAllGlobals();vi.restoreAllMocks();});
+it('only reads the existing request and resolves an exact server ACK',async()=>{const fetch=vi.fn(async(_input:RequestInfo|URL,_init?:RequestInit)=>reply(ack));vi.stubGlobal('fetch',fetch);const resolved=mount();await waitFor(()=>expect(resolved).toHaveBeenCalledWith(ack));expect(pending(session)).toBeNull();expect(fetch).toHaveBeenCalledTimes(1);expect(fetch.mock.calls[0][1]).toMatchObject({method:'GET'});expect(String(fetch.mock.calls[0][0])).toContain('/requests/'+id(3));});
+it('404 preserves the original request through repeated checks without a POST',async()=>{const fetch=vi.fn(async(_input:RequestInfo|URL,_init?:RequestInit)=>reply({code:'not_found',message:'Belum ada bukti.',fields:[],request_id:id(3)},404));vi.stubGlobal('fetch',fetch);const resolved=mount();expect(await screen.findByText(/Ini belum membuktikan transaksi gagal/)).toBeVisible();await userEvent.setup().click(screen.getByRole('button',{name:'Periksa lagi'}));await waitFor(()=>expect(fetch).toHaveBeenCalledTimes(2));expect(pending(session)?.request_id).toBe(id(3));expect(resolved).not.toHaveBeenCalled();expect(fetch.mock.calls.every(v=>v[1]?.method==='GET')).toBe(true);expect(screen.queryByRole('button',{name:/Kirim ulang|Perbaiki isian|Hapus/})).toBeNull();});
+it('mismatched ACK never releases recovery',async()=>{vi.stubGlobal('fetch',vi.fn(async(_input:RequestInfo|URL,_init?:RequestInit)=>reply({...ack,document_id:id(10)})));const resolved=mount();expect(await screen.findByText(/Status belum cocok/)).toBeVisible();expect(pending(session)).not.toBeNull();expect(resolved).not.toHaveBeenCalled();});
+it('a denied status read cannot clear the pending transaction',async()=>{vi.stubGlobal('fetch',vi.fn(async(_input:RequestInfo|URL,_init?:RequestInit)=>reply({code:'forbidden',message:'Akses berubah.',fields:[],request_id:id(3)},403)));const resolved=mount();expect(await screen.findByText('Akses berubah.')).toBeVisible();expect(pending(session)).not.toBeNull();expect(resolved).not.toHaveBeenCalled();});

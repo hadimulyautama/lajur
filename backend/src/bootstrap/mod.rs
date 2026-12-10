@@ -70,6 +70,11 @@ impl Services {
         let repository=crate::persistence::repositories::lot_conversion::Repository::new(Arc::clone(&self.dao),identity,guard);
         (actor,crate::business::use_cases::lot_conversion::LotConversion::new(repository),business_day_at(time::OffsetDateTime::now_utc()))
     }
+    pub fn scope_sales_returns(&self,context:Arc<VerifiedContext>)->(Actor,crate::business::use_cases::sales_returns::SalesReturns<crate::persistence::repositories::sales_returns::Repository>){
+        let(actor,identity,guard)=self.context_parts(context);
+        let repository=crate::persistence::repositories::sales_returns::Repository::new(Arc::clone(&self.dao),identity,guard);
+        (actor,crate::business::use_cases::sales_returns::SalesReturns::new(repository))
+    }
     fn context_parts(&self, context: Arc<VerifiedContext>) -> (Actor, DbIdentity, StartGuard) {
         let actor = Actor {
             id: context.actor().clone(),
@@ -121,6 +126,7 @@ pub fn configure(database: Arc<Database>, verifier: Arc<Verifier>) -> Applicatio
             routes.api(endpoints::advances::register);
             routes.api(endpoints::supplier_money::register);
             routes.api(endpoints::lot_conversion::register);
+            routes.api(endpoints::sales_returns::register);
             routes.health("/up");
         })
 }

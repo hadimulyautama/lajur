@@ -186,3 +186,34 @@ async fn supplier_money_signed_routes_are_registered_and_fail_closed_before_data
     let reply=app.post(target).json(&json!({})).await;
     reply.assert_status(403);assert_eq!(reply.json()["code"],"forbidden");
 }
+
+#[tokio::test]
+async fn sales_return_route_is_signed_and_stays_closed_without_the_full_package_seal() {
+    let app=application();
+    let path="/api/v1/sales/returns/documents?per_page=20";
+    app.get(path).await.assert_status(403);
+    let r=app.get(path).header("authorization",signed("GET",path,b"")).await;
+    r.assert_status(503);
+    assert_eq!(r.json()["code"],"unavailable");
+    assert!(r.json()["message"].as_str().unwrap().starts_with("Retur Pengiriman"));
+}
+#[tokio::test]
+async fn sales_return_http_rejects_client_money_and_actor_without_database_use() {
+    let app=application();
+    let path="/api/v1/sales/returns/preview";
+    let mut value=json!({
+      "company_id":"11111111-1111-4111-8111-111111111111",
+      "request_id":"33333333-3333-4333-8333-333333333333",
+      "document_id":"44444444-4444-4444-8444-444444444444",
+      "revision":0,"action":"create",
+      "source":{"kind":"unbilled_delivery","document_id":"55555555-5555-4555-8555-555555555555","version_id":"66666666-6666-4666-8666-666666666666","revision":1},
+      "reason":"Barang kembali","input":{"returned_on":"2026-12-10","items":[{"source_id":"77777777-7777-4777-8777-777777777777","quantity":"4","destination_warehouse_id":"88888888-8888-4888-8888-888888888888"}],"fiscal_evidence":null}
+    });
+    for key in ["amount_minor","actor_id","event_id"] {
+        value[key]=json!("arbitrary");
+        let body=serde_json::to_vec(&value).unwrap();
+        let r=app.post(path).header("authorization",signed("POST",path,&body)).header("content-type","application/json").body(body).await;
+        r.assert_status(422);assert_eq!(r.json()["code"],"validation");
+        value.as_object_mut().unwrap().remove(key);
+    }
+}

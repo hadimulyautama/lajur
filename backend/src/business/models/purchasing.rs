@@ -10,14 +10,7 @@ pub enum Kind {
     Return,
     Refund,
 }
-#[derive(Clone, Copy, Debug, PartialEq, Eq)]
-#[cfg_attr(feature = "channel", derive(serde::Serialize, serde::Deserialize))]
-#[cfg_attr(feature = "channel", serde(rename_all = "snake_case"))]
-pub enum Action {
-    Create,
-    Update,
-    Delete,
-}
+pub use super::financial_document::DocumentAction as Action;
 
 #[derive(Clone, Debug, PartialEq, Eq)]
 #[cfg_attr(feature = "channel", derive(serde::Serialize, serde::Deserialize))]
