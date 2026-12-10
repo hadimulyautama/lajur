@@ -1418,3 +1418,41 @@ Hosted setelah login, WebKit, histori besar dan PITR belum diuji.
 Rincian bukti, batas dan rollback exact: `docs/RILIS-88.md`.
 Operator 7c tidak dijalankan. Tidak ada jurnal/transaksi Beta dibuat untuk smoke,
 CI penuh dijalankan, atau perubahan pada repositori lain.
+
+
+### Paket inti pembayaran/retur/PPN–DP — checkpoint aset10Desember2026
+
+Code exact lokal `f6a629d58fb6a734805ba7ba44474b5b15b4b122`, cabang
+`fitur/inti-keuangan-retur-ppn-des10`; belum PR/push/deploy. FullCI **NOT_RUN**,
+tidak ada perintah baru untuk menjalankannya. Tidak menyebut targeted sebagai
+full-suite PASS. Fondasi #92 tetap Beta aktif menurut readback Railway berikut.
+
+Bukti terarah:24Rust purchasing terbaru (102business sebelumnya digunakan hanya
+untuk cakupan unchanged),19frontend mocked-HTTP sebelumnya, build TypeScript/Vite,
+binaryARM64 profil release repo asli;10proyeksi,19backend62,13public-read63,27UI62.
+Delta P2 terakhir22status,7Dispatch dan11metadata PASS. Native fixture74
+sync/async/health/System-selector, dua koneksiSistemTLS genuine, no-due tick dan
+stale-dispatch setelah retur lulus. Bukan bukti dua penyusutan historis atau race.
+
+Chromium390/1366 independen actual: preview+Batal tanpa commands; satu
+create→Ubah→Hapus melalui aplikasi,4jurnal berjejak, jurnal asal/stock utuh,
+GL bersih/ketersediaan sumber kembali, tenantB ditolak. DuaP2copy/status
+lulus ulang baca-saja pada PRESENTATION3 tanpa mengulang lifecycle. Tidak ada
+Safari/WebKit/hosted setelah login untuk kandidat ini.
+
+Seal/installer hanya **fixture**: module74 source
+`6ed39b0bd75b57465d968e931a14598e3aa3bc8c8ddef7a3de5bffaeb8726e98`.
+AssemblyBeta tetap menolak paket belum lengkap. Fragmen sumber pengiriman
+unbilled yang inactive lulus schema/rollback seluruh215tabel/sequence/fungsi,
+namun nol sumber pengiriman aktif pada lab aset: kuota positif/posting belum diuji.
+Writer/proof/reader/UI unbilled, event/cakupan/cancellation/pending PPN–DP,
+penutupan seluruh keluarga pembayaran, historical depreciation/race serta
+backup/restore/rollback final gabungan masih gerbang nyata. Arsip byte tervalidasi
+bukan kelulusan restore. Semua runtime lab aset/compiler selesai sudah dihapus;
+evidence/source helpers dipertahankan.
+
+Readback resmi Railway accounting setelah checkpoint: web
+`c6c469d2-6770-4be8-90e8-789ae4b7f343` SUCCESS exact
+`28b1ab63b6a9a49bb23f8f06c3b7baa6eb0650be`; staged=null,0resource,
+destructive=false. Tidak ada perubahan Railway pada fase ini.
+Rujukan: docs/QA-ASET-RETUR74-CHECKPOINT.md dan docs/PAKET-INTI-BERSAMA74.md.
