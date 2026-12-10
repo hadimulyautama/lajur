@@ -1418,3 +1418,10 @@ Hosted setelah login, WebKit, histori besar dan PITR belum diuji.
 Rincian bukti, batas dan rollback exact: `docs/RILIS-88.md`.
 Operator 7c tidak dijalankan. Tidak ada jurnal/transaksi Beta dibuat untuk smoke,
 CI penuh dijalankan, atau perubahan pada repositori lain.
+
+
+### Koreksi pembayaran #90 aktif — 10 Desember 2026 WIB
+
+Aplikasi7b17705329c9b07f48e9ce42b33daac4699f1bc5, readerDBa5d960608c81bf38af64834c4c439be1662240d5. PR90/91 targeted48517135155/48517277940 SUCCESS. CI penuh NOT RUN; bukan kelulusan suite penuh. Semua gerbang relevan fase73 ditutup tanpa bypass. Web8a1a0ba4-f33b-48a8-8cee-1625dce58f0f dan DBb914e9de-6bf9-428a-8eb5-9caee6d40f53 SUCCESS, schema0073/70marker/213tabel. Operator1f3acf65a63c49059cabde1441b56d57 PASS source212/target213 internal backup/restore empatsequence, UNFROZEN dan fakta lama tetap. Empat worker/two tenant heartbeat baru lulus, HTTPS health/login200 dan protected401. Probe heartbeat awal belum fresh dan timeout HTTPS awal tetap tersimpan; observasi berikutnya lulus. Standalone SSH connection diagnostic tidak mewakili config proses web dan tidak dipakai sebagai bukti readiness.
+
+Chrome resmi menunjukkan halaman meminta masuk; hosted setelah login dan WebKit belum diuji. Tidak menulis transaksi Beta untuk smoke.11container dan6database sintetis selesai dibersihkan, bukti unik privat dipertahankan; bukan menghapus cadangan/restore Beta. Rollback minimum reader73/flags0 atau fix-forward; jangan menimpa aktivitas baru dengan backup72. Rincian RILIS-90.md.

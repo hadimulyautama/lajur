@@ -1,5 +1,5 @@
 {
-  "status": "PASS_LOCAL_QA_FORMAL_OPERATOR_REMOTE_RELEASE_GATES_PENDING",
+  "status": "PASS_RELEASED_BETA_EXACT",
   "baseline": {
     "app": "865d386943936c1f9f9f509e7e0f8defe6579076",
     "db": "be93619a4145be134b2fcfbc198eeed66b53771f",
@@ -71,22 +71,37 @@
         "elapsed_seconds": 21.802152135875076,
         "scope": "Entire owned operator container including tmpfs/PG/source/target restore; sampled max is not kernel peak"
       }
-    }
+    },
+    "beta_restore": "PASS_SOURCE212_TARGET213_FOUR_SEQUENCES_QUARANTINED_INTERNAL",
+    "beta_heartbeat": "PASS_FOUR_SYSTEM_ENGINES_TWO_COMPANIES_FRESH",
+    "https": "PASS_HEALTH_LOGIN200_PROTECTED_ROUTES401"
   },
   "cleanup": {
-    "finished_containers_removed": 9,
-    "finished_databases_removed": 5,
+    "finished_containers_removed": 11,
+    "finished_databases_removed": 6,
     "evidence_archive": "EVIDENCE-ARCHIVE-MANIFEST.json",
-    "current_or_unverified_dependencies": "SKIP until released",
+    "current_or_unverified_dependencies": "Only source/shared or unverified older fixtures retained; completed73 web/Rust runtime drained",
     "operator_archive_verified": true
   },
-  "pending": [
-    "Exact Git/required targeted remote checks",
-    "Official single Beta rollout and SHA/schema/HTTPS/worker readback"
-  ],
+  "pending": [],
   "full_ci": "NOT RUN; no explicit per-run instruction",
-  "hosted_after_login": "NOT VERIFIED; official browser pipe unavailable earlier",
+  "hosted_after_login": "NOT_TESTED_BROWSER_REQUIRES_LOGIN",
   "webkit": "NOT TESTED",
-  "beta_changes": false,
-  "tested_app_commit": "45cdfb85910837aa9b72f273e129e38c46136244"
+  "beta_changes": "Approved reader/flags/schema migration only; no financial transaction test",
+  "tested_app_commit": "45cdfb85910837aa9b72f273e129e38c46136244",
+  "release": {
+    "app": "7b17705329c9b07f48e9ce42b33daac4699f1bc5",
+    "db": "a5d960608c81bf38af64834c4c439be1662240d5",
+    "pr": 90,
+    "reader_pr": 91,
+    "web_deployment": "8a1a0ba4-f33b-48a8-8cee-1625dce58f0f",
+    "db_deployment": "b914e9de-6bf9-428a-8eb5-9caee6d40f53",
+    "schema": "0073",
+    "markers": 70,
+    "tables": 213,
+    "operator": "1f3acf65a63c49059cabde1441b56d57",
+    "official_reader_patch": "0d9254b0-3f6c-4cb7-9353-08ab6ea1aea2",
+    "official_activation_patch": "63ba6429-f23b-4036-9f79-530456ecc555",
+    "pending_patch": null
+  }
 }

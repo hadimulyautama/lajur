@@ -584,7 +584,7 @@
     }
   },
   "scope": "Local synthetic QA evidence, not a Beta dump or release approval",
-  "phase": "Formal operator and local targeted checks passed; remote targeted and Beta release gates pending",
+  "phase": "RELEASE90_ACTIVE_EXACT; CI full and hosted authenticated/WebKit coverage not claimed",
   "supplements": [
     {
       "status": "PASS_BYTE_VERIFIED_FINAL_OPERATOR_AND_TARGETED_PROOF",
@@ -621,6 +621,127 @@
           "bytes": 24464
         }
       }
+    },
+    {
+      "status": "PASS_BYTE_VERIFIED_FINAL_RELEASE_AND_CLEANUP_PROOF",
+      "archive_path": "/Users/wahidnurhani/Documents/Codex/2026-11-25/task/lajur-kas-bank61-runtime/pemasok71-private-archives/payment73-release-proof-20261210T100853Z.tar.gz",
+      "archive_sha256": "2dfce842f9bb8c43d35b252560a420b33d5ab919f6b45342983332ad7adf1441",
+      "archive_bytes": 59234,
+      "files": {
+        "qa/FINAL-RUNTIME-CLEANUP.json": {
+          "sha256": "b98c10646a4ac75ac4f39dff4e46aab54128bd352f0206f4e4a1955790b10018",
+          "bytes": 452
+        },
+        "qa/FINISHED-BUILD-CLEANUP.json": {
+          "sha256": "ce0ebcd161946c371651e69fbd01ef2b3cdf1c4746f8779e3d77de4f2ffd9e6d",
+          "bytes": 1242
+        },
+        "qa/HOSTED-BROWSER73.json": {
+          "sha256": "684d7a7383da7148babb126e2a1590765d2518074f8d31dadc15708f82c3bd72",
+          "bytes": 320
+        },
+        "qa/FINAL-LOCAL-QA.json": {
+          "sha256": "5dcac81f15d06a3c0424030b7882618d24d001cd393cc7ab45055e8aacebfae9",
+          "bytes": 4507
+        },
+        "beta-release/web-baseline.json": {
+          "sha256": "0db8117313634611e84849e65c1e885173a65f338f9ce0d42d1836510b1b844a",
+          "bytes": 682
+        },
+        "beta-release/beta73-upload-part005.json": {
+          "sha256": "f75a875a8d3d88c55132d2244e1186f0b99b602c9edf6ea068a0771bfdae9e5b",
+          "bytes": 140
+        },
+        "beta-release/HTTPS73-PER-ROUTE.json": {
+          "sha256": "4593044a04551360ce223d618080c553d5d22f32549fbe7c736215f53674f0e4",
+          "bytes": 1594
+        },
+        "beta-release/FINAL-WORKER-PROOF.json": {
+          "sha256": "ce7014c80aa50fc599acff5b9593cbd3f6c1d405ddc1acf6712ed2745fc65f5e",
+          "bytes": 1386
+        },
+        "beta-release/beta73-upload-part004.json": {
+          "sha256": "acd1b0ba0009372b027075654a4d07f1761d3fddb33b06e59d43bfcca8efbc2b",
+          "bytes": 140
+        },
+        "beta-release/web-reader73-source72.json": {
+          "sha256": "465047b3907471cc1894ef02f44ebcbce049eaa135f4c7c01cff634ce3414630",
+          "bytes": 730
+        },
+        "beta-release/beta73-upload-part003.json": {
+          "sha256": "bd7098acfeae31d869485770a6141e2a2c23c9e784d3ca722460ad0e3efc1bf9",
+          "bytes": 140
+        },
+        "beta-release/beta73-upload-init.json": {
+          "sha256": "e3a7ca1010dc5cc5da7904941123f22f86a84f35766c10175ff0ce5e3d65e63c",
+          "bytes": 62
+        },
+        "beta-release/web73-worker-diagnostic.json": {
+          "sha256": "635d6faac8a0c4c66c459162a9452d5a28d92fbe6100a2beaf9393b18705a217",
+          "bytes": 740
+        },
+        "beta-release/BETA73-OPERATOR-SEALED.json": {
+          "sha256": "058a3ff2eee73295d335c4893996b94fc8bccf373681818d51d7609382fa77a8",
+          "bytes": 1948
+        },
+        "beta-release/beta73-worker-observation.json": {
+          "sha256": "db8b46f6636bc42974eb092915647be31998ba281a12c4c4312f2acb34b742dc",
+          "bytes": 788
+        },
+        "beta-release/beta73-upload-part002.json": {
+          "sha256": "befd3725143d9b714d38d14e9bb9ca0a87789a3937ec19be30c2250aef5c874c",
+          "bytes": 140
+        },
+        "beta-release/LOCAL-MANIFEST.json": {
+          "sha256": "5fb7c2ff7d9eb220fd781b7fc437c076b7c7624654dc59a0ad306b3f9bddb92c",
+          "bytes": 30754
+        },
+        "beta-release/beta73-upload-part001.json": {
+          "sha256": "e712f4bc6521d828a9b1649b22b10ca05f7ec109ca3db4df5ca26a1e3d50e7a9",
+          "bytes": 140
+        },
+        "beta-release/beta73-upload-finish.json": {
+          "sha256": "eb4d86fe7a6db92a3dfb9655cf253424bad5aef934bbd0c324b6f588a15f1bfc",
+          "bytes": 200
+        },
+        "beta-release/beta73-operator-once.json": {
+          "sha256": "6d109b7eb218176f38abe5900a93196b455ee8a52347b5b186486bde9a134543",
+          "bytes": 257
+        },
+        "beta-release/web-active73.json": {
+          "sha256": "d1d96c54fc704f6f412519ebb9bf45f92c655afa547bf9d8e1aaed32fd8f0a30",
+          "bytes": 732
+        },
+        "beta-release/RELEASE-CHECKPOINT.json": {
+          "sha256": "86a8b81a8304e28d23fa3ec8ed31321d53fc1bdb9a02b470865c291d1743557e",
+          "bytes": 1283
+        },
+        "beta-release/beta73-upload-part000.json": {
+          "sha256": "7dfccbb08fbaa08a082e7040030a057907ec0d900abe0dd87c249ad97df4c3b2",
+          "bytes": 140
+        },
+        "beta-release/beta73-prepare-root.json": {
+          "sha256": "cc9462aa1a938941284956f3604e2a7ce7fcd2b8e533fe542aeda49be4e09a74",
+          "bytes": 120
+        },
+        "beta-release/beta73-after-migration.json": {
+          "sha256": "3226fdeea94fcd8cedd19515b5bc070ba8c89d5b3d675ae30be3ea59e87c12e7",
+          "bytes": 1705
+        },
+        "beta-release/beta73-active-workers.json": {
+          "sha256": "e46b6977f45b7ab255faf87f347a34743190d0c953c3204a4eb9cd3dcc9aec5b",
+          "bytes": 94
+        },
+        "beta-release/db-reader73-source72.json": {
+          "sha256": "3692bb5339386e0109335ca9eaa663ef96ea796a1e65382872b0e515234e61c9",
+          "bytes": 806
+        },
+        "beta-release/operator73-beta-1f3acf65a63c49059cabde1441b56d57/config.json": {
+          "sha256": "8b0dcbf7599d1716b6f41e8ea602fb1795cc1d14fe36a83581d5a4c021230e0d",
+          "bytes": 483086
+        }
+      },
+      "scope": "Synthetic QA and bounded Beta release receipts only; no Beta dump exported"
     }
   ]
 }
