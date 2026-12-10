@@ -116,3 +116,12 @@ susut62/63; bukan pembalikan salah catat atau stok dummy. Pengakuan, penghentian
 jadwal, proyeksi register dan satu jurnal69 harus konsisten. Kredit harga asal
 dapat berbeda dari nilai buku, dengan akun selisih sah. Perubahan harga sumber
 memerlukan komponen nota nyata; jangan menghitung PPN dari nilai buku/tarif kini.
+
+## Antrean setelah paket ini — 10 Desember 2026
+
+Arahan koordinasi terbaru: dua fitur Aset Tetap berikut dijadwalkan pada rilis sesudah paket pembayaran bersama, retur serta PPN/DP. Belum diimplementasikan dan tidak masuk kandidat aktif; tidak ada janji tanggal. Agenda laporan/tutup buku/migrasi yang sudah tercatat tetap di backlog dan diurutkan kembali saat paket aktif selesai.
+
+- Kapitalisasi Renovasi dari Detail Aset → Tindakan: sumber biaya memakai Pembelian/tagihan yang ada, tanpa kas/utang/jurnal ganda; pekerjaan belum siap ditampung sebagai Aset dalam Pembangunan, kemudian penyesuaian nilai dan penyusutan prospektif. Oracle: bangunan Rp1 miliar, 120 bulan, setelah tiga bulan akumulasi Rp25 juta; renovasi siap Rp200 juta memberi nilai buku Rp1,175 miliar dan sisa 117 bulan bila umur tidak berubah.
+- Penggantian dan penyusutan komponen: satu truk tetap satu baris aset, dengan badan dan bak mempunyai nilai/jadwal di detail. Bak baru Rp70 juta tidak menjadi kendaraan kedua. Nilai buku bak lama dikeluarkan berjejak menurut basis yang sah, bukan disamakan dengan harga bak baru. Penyusutan badan yang sudah tercatat tetap utuh.
+
+Keduanya memakai satu mesin penyesuaian aset/jurnal; uji sintetis, review, bukti, cleanup serta gerbang rilis berlaku saat fase dimulai.
