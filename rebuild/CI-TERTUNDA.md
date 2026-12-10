@@ -1376,3 +1376,15 @@ ReadUIindependent PASS_WITH_UNOBSERVED_READ_TAIL; strictdesktopobservability
 FAIL dipertahankan dengan batas GETaborted/pending, bukan diubahjadiPASS.
 Detail/policy/rollback di docs/PAKET-PEMASOK-LOT71-QA-FINAL.md.
 Exactcommit/PR/targetedremote dan Beta rollout masih tertunda saat catatanini.
+
+
+### Paket pemasok/lot72 — review GitHub88 sebelum aktivasi
+
+0851187:887unit terarah lokal dan GitHub48461829359SUCCESS; readerDBf81fb8e
+48462168510SUCCESS. Bukan fullCI. Reader sementara pada70/fitur baru0.
+Dua reviewP2 direvisi: pinrevisi form/submitlate, mirror hasil samping nol.
+Source72 sekarang7c4f1d842da107d8d7db0ef710750b6d88537874742509c9d2bf740f119b7a21;
+metadata A/B, installer rollback, dua public lifecycle hasil nol/campuran dan
+rehearsal500MBsource/targetrestore exact lulus. Frontend tsc/build lulus.
+FullCI tetap TERTUNDA TANPA OTORISASI RUN. Exact targeted kandidat revisi,
+rollout reader baru, source/targetrestore Beta dan aktivasi masih gerbang berikut.

@@ -1,6 +1,6 @@
 import {useState} from 'react';
 import {afterEach,beforeEach,describe,it,expect,vi} from 'vitest';
-import {act,cleanup,render,screen,waitFor,within} from '@testing-library/react';
+import {act,cleanup,fireEvent,render,screen,waitFor,within} from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import {createMemoryRouter,RouterProvider} from 'react-router-dom';
 import {QueryClient,QueryClientProvider} from '@tanstack/react-query';
@@ -17,8 +17,8 @@ let commands:Command[],previews:Command[];
 let post:(c:Command)=>Promise<Response>,makePreview:(c:Command)=>Promise<Response>;
 function mount(kind:Schema['MoneyKind']='advance_refund',stored?:Schema['SupplierMoneyDetail'],action?:'update'|'delete'){
  const applied=vi.fn(),unknown=vi.fn(),lost=vi.fn(),cancel=vi.fn();const client=new QueryClient({defaultOptions:{queries:{retry:false,gcTime:0},mutations:{retry:false}}});
- let changeCompany:()=>void=()=>{};function Host(){const[current,setCurrent]=useState(session);changeCompany=()=>setCurrent({...session,company_id:id(99)});return <SupplierMoneyForm session={current} kind={kind} stored={stored} action={action} onApplied={applied} onUncertain={unknown} onAccessLost={lost} onCancel={cancel}/>;}const router=createMemoryRouter([{path:'/',element:<Host/>}]);
- render(<QueryClientProvider client={client}><RouterProvider router={router}/></QueryClientProvider>);return {applied,unknown,lost,cancel,changeCompany:()=>changeCompany()};
+ let changeCompany:()=>void=()=>{};let refresh:(v:Schema['SupplierMoneyDetail'])=>void=()=>{};function Host(){const[current,setCurrent]=useState(session);const[currentStored,setCurrentStored]=useState(stored);refresh=setCurrentStored;changeCompany=()=>setCurrent({...session,company_id:id(99)});return <SupplierMoneyForm session={current} kind={kind} stored={currentStored} action={action} onApplied={applied} onUncertain={unknown} onAccessLost={lost} onCancel={cancel}/>;}const router=createMemoryRouter([{path:'/',element:<Host/>}]);
+ render(<QueryClientProvider client={client}><RouterProvider router={router}/></QueryClientProvider>);return {applied,unknown,lost,cancel,changeCompany:()=>changeCompany(),refresh:(v:Schema['SupplierMoneyDetail'])=>refresh(v)};
 }
 async function choose(label:string,term:string,option:RegExp){const user=userEvent.setup();await user.click(screen.getByRole('combobox',{name:label}));await user.type(screen.getByRole('combobox',{name:label}),term);await user.click(await screen.findByRole('option',{name:option}));return user;}
 async function fillRefund(){await choose('DP sumber','DP-',/DP-2026-001/);const user=await choose('Rekening penerimaan','1110',/1110 · Bank/);await user.type(screen.getByRole('textbox',{name:'Jumlah yang diterima (Rp)'}),'8000000');return user;}
@@ -35,6 +35,17 @@ beforeEach(()=>{sessionStorage.clear();commands=[];previews=[];vi.stubGlobal('co
  }));});
 afterEach(()=>{cleanup();vi.unstubAllGlobals();vi.restoreAllMocks();});
 describe('Supplier money candidate form',()=>{
+ it.each(['update','delete']as const)('holds %s on a refreshed revision without adopting it or losing fields',async(action)=>{
+  const stored:Schema['SupplierMoneyDetail']={cash_account:{value:'1110',label:'Kas'},sources:[],summary:{document_id:id(50),event_id:id(51),revision:1,number:'RDP-2026-000001',kind:'advance_refund',status:'active',date:'2026-12-01',supplier:dp.supplier,amount_minor:'800000000',reference:'Refund',detail_path:'/pembelian/uangsupplier/dokumen/'+id(50)},input:{source:dp.source,date:'2026-12-01',amount_minor:'800000000',cash_account:'1110',reference:'Refund'},actions:{update:{allowed:true,reason:null},delete:{allowed:true,reason:null}}};
+  const{refresh}=mount('advance_refund',stored,action);const user=userEvent.setup();await user.type(screen.getByRole('textbox',{name:action==='delete'?'Alasan hapus':'Alasan koreksi'}),'Perbaikan sah');
+  const save=screen.getByRole('button',{name:action==='delete'?'Hapus':'Simpan Perubahan'});await waitFor(()=>expect(save).toBeEnabled());expect(previews.at(-1)?.revision).toBe(1);
+  const refreshed={...stored,summary:{...stored.summary,revision:2,amount_minor:'700000000'},input:{...stored.input,amount_minor:'700000000'}};
+  act(()=>{fireEvent.submit(save.closest('form')!);refresh(refreshed);});await act(async()=>{});expect(await screen.findByText(/Dokumen sudah berubah sejak/)).toBeVisible();expect(save).toBeDisabled();
+  if(action==='update')expect(screen.getByRole('textbox',{name:'Jumlah yang diterima (Rp)'})).toHaveValue('8000000,00');
+  await user.click(save);expect(commands).toHaveLength(0);expect(previews.every(v=>v.revision===1)).toBe(true);expect(pending(session)).toBeNull();
+  act(()=>refresh(stored));expect(save).toBeDisabled();expect(screen.getByText(/Dokumen sudah berubah sejak/)).toBeVisible();
+ });
+
  it('refund sends one exact request on double click and shows server impact',async()=>{const{applied}=mount();const user=await fillRefund();const save=screen.getByRole('button',{name:'Simpan Refund'});await waitFor(()=>expect(save).toBeEnabled());expect(screen.getByText('Dampak resmi dari server.')).toBeVisible();await user.dblClick(save);await waitFor(()=>expect(applied).toHaveBeenCalledTimes(1));expect(commands).toHaveLength(1);expect(commands[0].input).toMatchObject({source:dp.source,amount_minor:'800000000',cash_account:'1110'});expect(commands[0]).not.toHaveProperty('actor_id');expect(pending(session)).toBeNull();});
  it('Batal preserves no financial write or implicit draft',async()=>{const{cancel}=mount();const user=await fillRefund();await user.click(screen.getByRole('button',{name:'Batal'}));expect(cancel).toHaveBeenCalledOnce();expect(commands).toHaveLength(0);expect(pending(session)).toBeNull();});
  it('holds the existing form immediately when the company changes',async()=>{const{changeCompany,lost}=mount();const user=await fillRefund();const save=screen.getByRole('button',{name:'Simpan Refund'});await waitFor(()=>expect(save).toBeEnabled());act(()=>changeCompany());expect(await screen.findByText(/Akses atau perusahaan berubah/)).toBeVisible();expect(save).toBeDisabled();await user.click(save);expect(commands).toHaveLength(0);expect(lost).toHaveBeenCalledOnce();});

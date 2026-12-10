@@ -1,6 +1,6 @@
 {
   "status": "PASS_REVIEWED_SYNTHETIC_CATALOGUES",
-  "source_input_sha256": "3e6a675468a90d1a3d3c5298f8c46f3a3b3ae8e3af088024a1c597e72181a438",
+  "source_input_sha256": "3132c28d823d6f2bd631df81c8edaa4866918f335574261dbd0fb236abfabde8",
   "database": "lajur_supplier71_460e6f5e06f524ad",
   "before": {
     "stock": "d751713988987e9331980363e24189ce",
@@ -12,7 +12,7 @@
   "beta_changes": false,
   "pins": {
     "sale": "5b1363dc832705b8feaaa536d057475683001e5ff79920712851f3b87a1ff216",
-    "_shared": "b717160953c361dc92a185aa2de53e33ac9c840bbdf5a94cab9ff3af2ab29a6d",
+    "_shared": "438b688a5116c366f20afda3e943805c89f30128e2fd72dc20994486db5a4baf",
     "opening": "bcd02b05df85782458411b87db0ea4482e17e790598f3a6e79a09c2800e5f692",
     "purchase": "100276371a7660d4d19bb88818b094641b99c703fecb689a808faaa0be0b4668",
     "shipment": "9f4d75582029d9bf94977ae8a56397c1c192401ecdb4d964cb0e200846ee9a20",
@@ -25,7 +25,7 @@
   "proof": {
     "pins": {
       "sale": "5b1363dc832705b8feaaa536d057475683001e5ff79920712851f3b87a1ff216",
-      "_shared": "b717160953c361dc92a185aa2de53e33ac9c840bbdf5a94cab9ff3af2ab29a6d",
+      "_shared": "438b688a5116c366f20afda3e943805c89f30128e2fd72dc20994486db5a4baf",
       "opening": "bcd02b05df85782458411b87db0ea4482e17e790598f3a6e79a09c2800e5f692",
       "purchase": "100276371a7660d4d19bb88818b094641b99c703fecb689a808faaa0be0b4668",
       "shipment": "9f4d75582029d9bf94977ae8a56397c1c192401ecdb4d964cb0e200846ee9a20",
