@@ -15,7 +15,10 @@ export function ReturnForm({session,source,stored,preset,action,onCancel,onAcces
  const[warehouse,setWarehouse]=useState<Choice|null>(stored?.destination_warehouse??preset?.destination_warehouse??source.warehouse);
  const[choiceDirty,setChoiceDirty]=useState(false),[busy,setBusy]=useState(false),[uncertain,setUncertain]=useState(false),[saveError,setSaveError]=useState('');
  const[preview,setPreview]=useState<{key:string;value:Schema['SalesReturnPreview']}|null>(null),[previewError,setPreviewError]=useState(''),[checking,setChecking]=useState(false),[attempt,setAttempt]=useState(0);
- const lock=useRef(false),completed=useRef(false);const guard=useDocumentGuard(form.formState.isDirty||choiceDirty,busy,uncertain);
+ const lock=useRef(false),completed=useRef(false),mounted=useRef(true),currentScope=useRef('');
+ currentScope.current=scope(session).join(':');
+ useEffect(()=>{mounted.current=true;return()=>{mounted.current=false;};},[]);
+ const guard=useDocumentGuard(form.formState.isDirty||choiceDirty,busy,uncertain);
  const command=useMemo<Command|null>(()=>{
   const amount=quantity(values.quantity);const reason=values.reason.trim();
   if(!warehouse||!amount||!reason||!values.returned_on||(!source.summary.can_create&&!stored))return null;
@@ -36,12 +39,14 @@ export function ReturnForm({session,source,stored,preset,action,onCancel,onAcces
  const cancel=()=>{if(guard.cancel())onCancel();};
  const submit=form.handleSubmit(async()=>{
   if(lock.current||completed.current||!command||!preview||preview.key!==key||uncertain||!session.capabilities.write)return;
+  const submittingScope=scope(session).join(':');const current=()=>mounted.current&&currentScope.current===submittingScope;
   lock.current=true;setBusy(true);setSaveError('');let sent=false;let saved:Pending|undefined;let ack:Schema['SalesReturnApplied']|undefined;
   try{
    const exact={...command,fingerprint:preview.value.fingerprint};saved=remember(session,exact);
    sent=true;const response=await call<Schema['SalesReturnApplied']>('/commands',session,undefined,exact,true);
    ack=acknowledge(session,saved,response);
   }catch(e){
+   if(!current())return; // Keep unknown intent in its original scope; no stale UI callbacks.
    // Any sent response without a matching ACK is held. In particular, a 404,
    // timeout or generic 5xx never proves that the transaction was not committed.
    const definitive=sent&&e instanceof ApiError&&e.status>=400&&e.status<500&&['invalid','conflict','forbidden','validation'].includes(e.detail.code)&&e.detail.request_id===saved?.request_id;
@@ -51,11 +56,11 @@ export function ReturnForm({session,source,stored,preset,action,onCancel,onAcces
     setPreview(null);setAttempt(v=>v+1);lock.current=false;setBusy(false);
    }else{setUncertain(true);onUncertain(saved!);}
   }
-  if(ack){completed.current=true;guard.release();onApplied(ack);}
+  if(ack&&current()){completed.current=true;guard.release();onApplied(ack);}
  });
  return <form className="receiving-section" onSubmit={submit} aria-busy={busy}>
+   <div className="receiving-heading"><div><h2>{deleting?'Hapus':action?'Ubah':'Tambah'} Retur Pengiriman</h2><p>{stored?.summary.number&&<>{stored.summary.number} · </>}{source.summary.number} · {source.summary.customer.label}</p></div><button type="button" className="btn btn-outline-secondary" disabled={busy||uncertain} onClick={cancel}>← Kembali</button></div>
   <fieldset disabled={busy||uncertain||!session.capabilities.write} style={{border:0,padding:0,minWidth:0}}>
-   <div className="receiving-heading"><div><h2>{deleting?'Hapus':action?'Ubah':'Tambah'} Retur Pengiriman</h2><p>{stored?.summary.number&&<>{stored.summary.number} · </>}{source.summary.number} · {source.summary.customer.label}</p></div><button type="button" className="btn btn-outline-secondary" onClick={cancel}>← Kembali</button></div>
    {saveError&&<p role="alert" className="receiving-error">{saveError}</p>}
    {!source.summary.can_create&&!stored&&<p role="alert">{source.summary.hold_reason??'Pengiriman ini belum dapat diretur.'}</p>}
    <dl className="receiving-facts"><div><dt>Barang</dt><dd>{source.item.label}</dd></div><div><dt>Jumlah dikirim</dt><dd>{source.item.delivered_quantity} {source.item.unit}</dd></div><div><dt>Dapat diretur</dt><dd>{source.item.quantity_available} {source.item.unit}</dd></div></dl>
@@ -68,7 +73,7 @@ export function ReturnForm({session,source,stored,preset,action,onCancel,onAcces
    {source.fiscal_evidence_required&&!deleting&&<fieldset className="receiving-section"><legend>Dokumen retur pajak</legend><div className="field-grid"><label>Referensi dokumen<input {...form.register('fiscal_reference',{required:true,maxLength:160})}/></label><label>Tanggal dokumen<input type="date" {...form.register('fiscal_on',{required:true})}/></label></div><label><input type="checkbox" {...form.register('fiscal_confirmed',{required:true})}/> Dokumen retur pajak telah diperiksa</label></fieldset>}
    <label>Alasan {deleting?'hapus':action?'koreksi':'retur'}<textarea rows={3} {...form.register('reason',{required:true,validate:v=>Array.from(v.trim()).length<=1000||'Maksimal 1.000 karakter.'})} aria-invalid={!!form.formState.errors.reason}/>{form.formState.errors.reason&&<span role="alert">{form.formState.errors.reason.message}</span>}</label>
    <div aria-live="polite">{checking?<p role="status">Menghitung dampak…</p>:previewError?<><p role="alert">{previewError}</p><button type="button" className="btn btn-outline-secondary" onClick={()=>setAttempt(v=>v+1)}>Hitung lagi</button></>:preview?.key===key?<SalesReturnImpact value={preview.value}/>:<p>Lengkapi isian untuk melihat dampak sebelum Simpan.</p>}</div>
-   <div className="receiving-actions"><button className={'btn btn-'+(deleting?'danger':'primary')} disabled={completed.current||busy||uncertain||checking||!command||!preview||preview.key!==key}>{completed.current?'Sudah disimpan':uncertain?'Hasil Simpan belum pasti':busy?'Menyimpan…':deleting?'Hapus Retur':action?'Simpan Perubahan':'Simpan Retur'}</button><button type="button" className="btn btn-outline-secondary" onClick={cancel}>Batal</button></div>
   </fieldset>
+   <div className="receiving-actions"><button className={'btn btn-'+(deleting?'danger':'primary')} disabled={!session.capabilities.write||completed.current||busy||uncertain||checking||!command||!preview||preview.key!==key}>{completed.current?'Sudah disimpan':uncertain?'Hasil Simpan belum pasti':busy?'Menyimpan…':deleting?'Hapus Retur':action?'Simpan Perubahan':'Simpan Retur'}</button><button type="button" className="btn btn-outline-secondary" disabled={busy||uncertain} onClick={cancel}>Batal</button></div>
  </form>;
 }
