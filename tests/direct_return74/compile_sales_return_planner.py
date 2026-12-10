@@ -22,7 +22,7 @@ legacy=s[a:b]
 s=s[:a]+""" raw:=lajur._isian_retur50(p_raw);
  IF p_kind='invoice'THEN
 """+legacy[legacy.index('base:='):]+""" ELSE
-  base:=lajur._dasar_retur_pengiriman74(t,p_doc,raw,p_event_before,p_kecuali,p_abaikan_akar);
+  base:=lajur._dasar_retur_pengiriman74(t,p_doc,raw,p_event_before,p_kecuali,p_abaikan_akar,p_stock_before);
   IF(raw->>'tanggal')::date<(base->>'tanggal')::date THEN
    RAISE EXCEPTION USING ERRCODE='22023',MESSAGE='Tanggal retur tidak boleh mendahului Pengiriman sumber';END IF;
  END IF;
@@ -32,6 +32,7 @@ b=s.index("  IF source->>'satuan'",a)
 legacy=s[a:b]
 s=s[:a]+"  IF p_kind='invoice'THEN\n"+legacy+"""  ELSE item:=base->'item'->0;END IF;
 """+s[b:]
+sub("  source:=lajur._penyerahan_retur47(t,(r->>'sumber')::uuid,p_doc);", "  source:=CASE WHEN p_kind='invoice'THEN lajur._penyerahan_retur47(t,(r->>'sumber')::uuid,p_doc)ELSE lajur._penyerahan_retur_fisik74(t,(r->>'sumber')::uuid,p_doc,CASE WHEN p_event_before IS NOT NULL THEN p_stock_before END)END;")
 a="  invoiced:=lajur._jumlah_retur_sumber50(t,(r->>'sumber')::uuid,(base->>'sasaran_id')::uuid,(item->>'id')::uuid,p_event_before,p_kecuali,p_abaikan_akar);"
 sub(a,"""  IF p_kind='invoice'THEN
 """+a+"""

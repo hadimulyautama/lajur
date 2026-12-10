@@ -1,5 +1,5 @@
 """Extend the closed native56 dispatcher; preserve identity, ACL and SQL shape.
-The complete fragment binds typed create and preview; correction is held.
+The complete fragment binds typed create and preview; correction and deletion remain within the same closed dispatcher.
 """
 from pathlib import Path
 import hashlib,json
@@ -20,6 +20,16 @@ b=""" WHEN 'simpan_retur_sumber74' THEN allowed:=ARRAY['source','akar','key','ra
 assert s.count(a)==1;s=s.replace(a,b)
 a=" WHEN 'simpan_retur47' THEN event_id:="
 b=""" WHEN 'simpan_retur_sumber74' THEN event_id:=lajur.simpan_retur_sumber74(p_payload->'source',(p_payload->>'akar')::uuid,(p_payload->>'key')::uuid,p_payload->'raw',p_payload->>'fp');result:=to_jsonb(event_id::text);
+"""+a
+assert s.count(a)==1;s=s.replace(a,b)
+a=" WHEN 'pratinjau_koreksi_retur47' THEN allowed:="
+b=""" WHEN 'pratinjau_koreksi_retur_sumber74' THEN allowed:=ARRAY['source','akar','revisi','aksi','raw']::text[];required:=ARRAY['source','akar','revisi','aksi','raw']::text[];nullable:=ARRAY[]::text[];types:='{"source":"raw","akar":"uuid","revisi":"positive_int","aksi":"action","raw":"raw"}'::jsonb;result_kind:='preview';
+ WHEN 'simpan_koreksi_retur_sumber74' THEN allowed:=ARRAY['source','akar','revisi','key','aksi','raw','fp']::text[];required:=ARRAY['source','akar','revisi','key','aksi','raw','fp']::text[];nullable:=ARRAY[]::text[];types:='{"source":"raw","akar":"uuid","revisi":"positive_int","key":"uuid","aksi":"action","raw":"raw","fp":"fp"}'::jsonb;result_kind:='event';
+"""+a
+assert s.count(a)==1;s=s.replace(a,b)
+a=" WHEN 'pratinjau_koreksi_retur47' THEN result:="
+b=""" WHEN 'pratinjau_koreksi_retur_sumber74' THEN result:=lajur.pratinjau_koreksi_retur_sumber74(p_payload->'source',(p_payload->>'akar')::uuid,(p_payload->>'revisi')::integer,p_payload->>'aksi',p_payload->'raw');
+ WHEN 'simpan_koreksi_retur_sumber74' THEN event_id:=lajur.simpan_koreksi_retur_sumber74(p_payload->'source',(p_payload->>'akar')::uuid,(p_payload->>'revisi')::integer,(p_payload->>'key')::uuid,p_payload->>'aksi',p_payload->'raw',p_payload->>'fp');result:=to_jsonb(event_id::text);
 """+a
 assert s.count(a)==1;s=s.replace(a,b)
 c=dict(signature=r['signature'],old=r['body'],new=s,old_sha256=r['body_sha256'],semantic_attributes=r['semantic_attributes'],owner=r['owner'],language=r['language'],result=r['result'])

@@ -15,7 +15,7 @@ base:=lajur._saldo_piutang49(t,p_doc,(raw->>'tanggal')::date,p_kecuali,p_event_b
  IF base->>'aksi'IN('hapus','balik')THEN RAISE EXCEPTION USING ERRCODE='P0003',MESSAGE='Tagihan yang dihapus tidak menerima retur';END IF;
  IF(raw->>'tanggal')::date<(base->>'tanggal')::date THEN RAISE EXCEPTION USING ERRCODE='22023',MESSAGE='Retur dari tagihan ini tidak boleh mendahului tanggal tagihan; retur sebelum penagihan memakai alur sumber penyerahan tersendiri';END IF;
  ELSE
-  base:=lajur._dasar_retur_pengiriman74(t,p_doc,raw,p_event_before,p_kecuali,p_abaikan_akar);
+  base:=lajur._dasar_retur_pengiriman74(t,p_doc,raw,p_event_before,p_kecuali,p_abaikan_akar,p_stock_before);
   IF(raw->>'tanggal')::date<(base->>'tanggal')::date THEN
    RAISE EXCEPTION USING ERRCODE='22023',MESSAGE='Tanggal retur tidak boleh mendahului Pengiriman sumber';END IF;
  END IF;
@@ -27,7 +27,7 @@ base:=lajur._saldo_piutang49(t,p_doc,(raw->>'tanggal')::date,p_kecuali,p_event_b
  IF NOT FOUND THEN RAISE EXCEPTION USING ERRCODE='P0003',MESSAGE='Dasar biaya persediaan perusahaan belum siap';END IF;
  PERFORM lajur._batas_biaya29(t,(raw->>'tanggal')::date,NULL,'retur47');
  FOR r IN SELECT value FROM jsonb_array_elements(raw->'item')LOOP
-  source:=lajur._penyerahan_retur47(t,(r->>'sumber')::uuid,p_doc);
+  source:=CASE WHEN p_kind='invoice'THEN lajur._penyerahan_retur47(t,(r->>'sumber')::uuid,p_doc)ELSE lajur._penyerahan_retur_fisik74(t,(r->>'sumber')::uuid,p_doc,CASE WHEN p_event_before IS NOT NULL THEN p_stock_before END)END;
   IF EXISTS(SELECT FROM lajur.item_retur_penjualan47 i JOIN lajur.peristiwa_penjualan47 e ON(e.perusahaan_id,e.id)=(i.perusahaan_id,i.peristiwa_id)
    WHERE(i.perusahaan_id,i.sumber_penyerahan_id)=(t,(r->>'sumber')::uuid)AND e.tanggal>(raw->>'tanggal')::date AND e.aksi NOT IN('hapus','balik')
    AND e.id IS DISTINCT FROM p_kecuali AND(p_event_before IS NULL OR e.ordinal<p_event_before)AND(p_abaikan_akar IS NULL OR e.akar_id<>p_abaikan_akar)

@@ -1,8 +1,7 @@
 """Extract the native47 create orchestration and bind typed proof52.
 
-Inactive source. No second event/journal/stock writer or helper grant. Correction
-and deletion of unbilled sources remain fail-closed until their common planner
-is adapted; legacy paths retain payloads and native lock/replay order.
+Inactive source. No second event/journal/stock writer or helper grant. Correction and deletion share the typed planner; legacy paths retain payloads
+and native lock/replay order. Final composition is still not a release approval.
 """
 from pathlib import Path
 import hashlib,json
@@ -82,8 +81,20 @@ b="""   IF e.payload?'source'THEN
 s=sub(s,a,b)
 a="  ELSIF e.aksi IN('ubah','hapus')THEN\n   SELECT * INTO m FROM lajur.gerakan_penjualan47 WHERE(perusahaan_id,peristiwa_id,kaki)=(t,p_event,'retur_balik');"
 b="""  ELSIF e.aksi IN('ubah','hapus')THEN
-   IF e.payload?'source'THEN RAISE EXCEPTION USING ERRCODE='55000',MESSAGE='Koreksi retur sumber belum mempunyai kontrak terverifikasi';END IF;
    SELECT * INTO m FROM lajur.gerakan_penjualan47 WHERE(perusahaan_id,peristiwa_id,kaki)=(t,p_event,'retur_balik');"""
+s=sub(s,a,b)
+a="   expected:=lajur._snapshot_koreksi_retur50(t,(e.payload->>'tagihan')::uuid,e.akar_id,e.basis_revisi,e.aksi,e.payload->'isian',e.id,e.ordinal,m.ordinal,c.ordinal);"
+b="""   IF e.payload?'source'THEN
+    target:=lajur._source_ref_retur_pengiriman74(t,e.payload->'source');
+    expected:=lajur._snapshot_koreksi_retur_inti74(t,target,e.akar_id,e.basis_revisi,e.aksi,e.payload->'isian',e.id,e.ordinal,m.ordinal,c.ordinal,'unbilled_delivery');
+   ELSE
+"""+a+"\n   END IF;"
+s=sub(s,a,b)
+a="   body:=jsonb_build_object('tagihan',e.payload->>'tagihan','akar',e.akar_id,'basis_revisi',e.basis_revisi,'aksi',e.aksi,'isian',expected->'isian','fingerprint',e.fingerprint);"
+b="""   IF e.payload?'source'THEN
+    body:=jsonb_build_object('source',e.payload->'source','akar',e.akar_id,'basis_revisi',e.basis_revisi,'aksi',e.aksi,'isian',expected->'isian','fingerprint',e.fingerprint);
+   ELSE
+"""+a+"\n   END IF;"
 s=sub(s,a,b);change(r,s)
 a,_,b=(W/'backend/migrations/0074_purchase_return_bridge.sql').read_text().split('$payload_return74$');b=b[:b.index('CREATE CONSTRAINT TRIGGER bukti_penyelesaian74')];a=a[a.index('DO $bridge_return74$'):]
 new+=a+'$payload_return74$'+json.dumps(changes,ensure_ascii=False)+'$payload_return74$'+b

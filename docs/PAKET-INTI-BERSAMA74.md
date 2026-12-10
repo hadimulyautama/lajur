@@ -144,3 +144,6 @@ Titik lanjut: bangun adaptor orchestration/proof/reader kuota retur unbilled ke 
 ## Checkpoint retur Pengiriman sebelum Tagihan — lokal saja
 
 Source/deferred-proof/kuota dan planner/create bersama47/50 sudah diimplementasikan sebagai fragmen belumassembler. Satu create melalui dispatcher56 genuineA/TLS lulus pada fixture setelah perluasan katalog lot direview dan dipasang statis khususfixture. Retur4/10 memulihkan nilai stok52.000minor dan mengurangi belumditagih80.000minor; reader tagihan tersisa6, replay tanpa jurnal baru. Tidak ada invoice/AR/kredit fiktif. Ubah/Hapus, frozen-source historis, UI React/API Rust, race/cutoff, graphPPN/DP dan segel/operator paket final masih gerbang. Detail dan kegagalan yang dipertahankan: QA-RETUR-PENGIRIMAN74-CHECKPOINT.md. Belum push/deploy atau CI penuh; Beta fondasi92 tidak diubah.
+
+
+Retur unbilled kini juga lulus SQL genuine Ubah4→2→Hapus dan replay, termasuk kegagalan deferred yang membatalkan pembalik/pengganti/stok/lot seluruhnya. Resolver frozen membedakan cutoff event dari basis valuasi. Dua review independen dan peta fixturehistory diperbarui; belum UI/browser, invoiceinteraction/legacyparity/race/cutoff, PPNDPgraph atau segel rilis. Rincian exact dan sequencegap yang dipertahankan tercatat pada QA-RETUR-PENGIRIMAN74-CHECKPOINT.md.
