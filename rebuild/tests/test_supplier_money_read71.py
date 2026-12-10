@@ -5,17 +5,18 @@ from unittest.mock import patch
 from datetime import date,datetime,timezone
 from uuid import UUID
 sys.path.insert(0,str(Path(__file__).resolve().parents[1]))
-from app import supplier_money_read71 as m,supplier_money_startup71 as gate,pembelian_aset65 as assets,utang_pemasok as ap
+from app import supplier_money_read71 as m,supplier_money_startup71 as gate,lot_startup72 as lot,pembelian_aset65 as assets,utang_pemasok as ap
 I='11111111-1111-4111-8111-111111111111';J='22222222-2222-4222-8222-222222222222'
 class Result:
  def __init__(self,one=None,rows=()):self.one=one;self.rows=rows
  def fetchone(self):return self.one
  def fetchall(self):return list(self.rows)
 class Fake:
- def __init__(self,data=None,footprint=False):self.data=data;self.footprint=footprint;self.calls=[]
+ def __init__(self,data=None,footprint=False,lot_footprint=False):self.data=data;self.footprint=footprint;self.lot_footprint=lot_footprint;self.calls=[]
  def execute(self,sql,params=None):
   self.calls.append((sql,params))
   if sql==gate.FOOTPRINT:return Result((self.footprint,))
+  if sql==lot.FOOTPRINT:return Result((self.lot_footprint,))
   if sql=='SELECT perusahaan_id FROM lajur.konteks()':return Result((UUID(I),))
   if sql.startswith('SELECT lajur.baca_penyelesaian_pembelian69'):return Result((self.data,))
   if 'saldo_pengadaan65'in sql:return Result(({'dp':0,'utang':0},))
@@ -24,7 +25,15 @@ class Fake:
 class Reads71(unittest.TestCase):
  def test_partial_install_never_falls_back_to_raw_legacy_data(self):
   self.assertFalse(gate.installed(Fake(footprint=False)))
-  with self.assertRaisesRegex(ValueError,'belum terverifikasi'):gate.installed(Fake(footprint=True))
+  c=Fake(footprint=True)
+  with self.assertRaisesRegex(ValueError,'pemasok belum terverifikasi'):gate.installed(c)
+  self.assertIn((lot.FOOTPRINT,None),c.calls)
+  self.assertNotIn((lot.REGISTRY,None),c.calls)
+ def test_partial_lot_successor_never_uses_legacy_money_catalogue(self):
+  c=Fake(footprint=True,lot_footprint=True)
+  with self.assertRaisesRegex(ValueError,'konversi lot belum'):gate.installed(c)
+  self.assertIn((lot.AVAILABLE,None),c.calls)
+  self.assertNotIn((gate.AVAILABLE,None),c.calls)
  def test_report_materializes_authorized_position_once_and_preserves_bind_count(self):
   with patch.object(ap.multibar,'posisi_sql',return_value='SELECT 1'):
    old=ap.sources(None,payments=True,assets=False,settlements=False,money=False)

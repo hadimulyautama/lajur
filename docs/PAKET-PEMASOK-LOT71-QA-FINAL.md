@@ -82,3 +82,20 @@ Pembersihan ruang:13.895.266byte artefak kalibrasi9980 yang sudah selesai
 lebih dulu diarsipkan privat, seluruh byte diverifikasi, baru salinan exact
 volume fixture dihapus. Tidak menghapus DB sumber, run/log GitHub, bukti unik
 atau cache secara massal. SHA arsip/daftar IDfile ada pada receipt cleanup.
+
+## Penutupan commit kandidat
+
+Commit aplikasi awal `e0e0dbce147c9b2dc9667809032e35fb235d6d72`.
+Pembersihan satu baris kosong akhir `lot_conversion.rs` tidak mengubah logika.
+Build Linux final source9c4d menghasilkan binary
+`07ff8ceca8afc38bc60dd100a3ba2f8d1bff8601d90ebbb8128097773631b5f2`.
+Perbandingan ELF terhadap binary UI1c50: hanya `.note.gnu.build-id`, `.strtab`,
+`.symtab` berbeda; seluruh section lain, termasuk `.text`, `.rodata`, `.data`
+dan `.eh_frame`, identik. Tidak mengklaim SHA binary sama. Unit lot Rust
+source final15PASS; bukti UI dan finansial tetap berlaku untuk delta whitespace.
+
+Targeted lokal pertama menemukan fixture fake Connection lama tidak mematok
+ketiadaan successor71/72; perbaikan dibatasi8file tes, tanpa perubahan runtime,
+SQL atau ACL. Reviewer QA independen menuntaskan64tes pada6fixture aset;
+39tes startup terkait dan8tes reader71/partial72 lulus. Targeted selector
+exact commit berikut tetap harus lulus sebelum push. FullCI tetap NOT RUN.
