@@ -60,3 +60,4 @@ docs/qa/direct_return74/**/*.jsonl
 
 # Raw exact predecessor captures remain in private QA evidence.
 docs/qa/direct_return74/*.sql
+docs/qa/direct_return74/browser/

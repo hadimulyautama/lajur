@@ -125,3 +125,17 @@ Arahan koordinasi terbaru: dua fitur Aset Tetap berikut dijadwalkan pada rilis s
 - Penggantian dan penyusutan komponen: satu truk tetap satu baris aset, dengan badan dan bak mempunyai nilai/jadwal di detail. Bak baru Rp70 juta tidak menjadi kendaraan kedua. Nilai buku bak lama dikeluarkan berjejak menurut basis yang sah, bukan disamakan dengan harga bak baru. Penyusutan badan yang sudah tercatat tetap utuh.
 
 Keduanya memakai satu mesin penyesuaian aset/jurnal; uji sintetis, review, bukti, cleanup serta gerbang rilis berlaku saat fase dimulai.
+
+
+## Checkpoint lanjutan aset dan Sistem — belum rilis
+
+Kontrak API/UI dan proyeksi register berada pada checkpoint lokal c43e3d9. Delta berikut menyegel komposisi aset hanya untuk fixture, memasang pada cluster sintetis baru dan menutup startup/sync/async/health/System-selector, transport Sistem genuine dan stale-dispatch setelah retur. Rincian exact dan batas bukti di QA-ASET-RETUR74-CHECKPOINT.md. Tidak ada push/deploy, CI penuh atau transaksi Beta. Paket tetap HOLD sampai semua tiga bagian lengkap dan QA lintas modul selesai; segel fixture bukan gerbang promosi Beta.
+
+Sumber Retur Pengiriman belum ditagih telah direview PostgreSQL: gunakan mapper fisik _penyerahan_retur47 dan orchestration retur47/50, akun belum ditagih, FK versi46 dan satu lock Pesanan bersama tagihan48. Kuota invoice/reader53/_belum_tagih_pesanan54 harus mengurangi hanya retur efektif sebelum tagihan, bukan menyamar sebagai jumlah tertagih. Jangan membuka DP/PPN pengiriman tanpa kontrak coverage yang benar. Ini hasil review, belum implementasi.
+
+
+## QA aset ditutup, paket tetap HOLD
+
+Chromium390/1366 aktual menutup Simpan/Ubah/Hapus serta Batal dan isolasi, dengan4jurnal berjejak tanpa perubahan stok/jurnal asal; duaP2copy/statusotomasi ditutup oleh delta baca-saja. Semua lab runtime aset/compiler yang selesai telah diarsipkan dan dihapus sesuai manifest; protected source helpers tetap. Fragmen sumber unbilled74 sudah compile/rollback dengan215tabel/sequence/fungsi tetap, tetapi tidak memiliki kasus kapasitas positif pada fixture aset dan BELUM menjadi alur posting. Rincian/bukti/batas di QA-ASET-RETUR74-CHECKPOINT.md.
+
+Titik lanjut: bangun adaptor orchestration/proof/reader kuota retur unbilled ke mesin47/50 dan invoice48/53/54, dengan fixture Pengiriman yang sah; kemudian event/coverage/cancellation/pending PPN–DP dan penutupan matriks pembayaran bersama. Tidak ada rilis parsial, fullCI atau transaksi Beta. Historical unit65 yang sudah disusutkan dan race masih gerbang nyata, bukan dianggap lulus dari fixture zero-depreciation.

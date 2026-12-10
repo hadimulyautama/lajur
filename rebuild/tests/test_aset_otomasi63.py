@@ -38,6 +38,17 @@ class StatusDTO(unittest.TestCase):
         self.installed=patch.object(view.metadata,'installed',return_value=True);self.present=self.installed.start();self.addCleanup(self.installed.stop)
         self.ready_patch=patch.object(view.metadata,'ready',return_value=True);self.ready=self.ready_patch.start();self.addCleanup(self.ready_patch.stop)
 
+    def test_status_reader_accepts_every_verified_automation_successor(self):
+        for selected in view.gate.AUTOMATION_CONTRACTS:
+            with self.subTest(contract=selected.__name__),patch.object(view.gate,'contract',return_value=selected),patch.object(selected,'installed',return_value=True),patch.object(selected,'ready',return_value=True):
+                asset=uuid4();c=Connection(payload(asset,'dihentikan'));result=view.status(c,asset)
+                self.assertTrue(result['available']);self.assertEqual(result['status'],'dihentikan');self.assertEqual(len(c.calls),1)
+
+    def test_successor_drift_never_claims_an_automation_status(self):
+        selected=view.gate.financial
+        with patch.object(view.gate,'contract',return_value=selected),patch.object(selected,'installed',return_value=True),patch.object(selected,'ready',return_value=False):
+            c=Connection();result=view.status(c,uuid4());self.assertFalse(result['available']);self.assertEqual(c.calls,[])
+
     def test_missing_or_plain_plan_never_becomes_active(self):
         asset=uuid4()
         for raw in(None,{},dict(jadwal={'id':str(uuid4())}),dict(status={'aktif':True}),dict(status='paused')):

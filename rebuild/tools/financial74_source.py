@@ -10,7 +10,12 @@ VERSION='0074_inti_keuangan_retur_ppn'
 PRIOR_SHA='b2e300d9ed14e26147b02bff8231fc5073c444a301b02aa7a46699b31c6b04cf'
 FRAGMENTS=('0074_financial_replay_core.sql','0074_financial_replay_bridge.sql',
  '0074_tax_components.sql','0074_purchase_return_sources.sql',
- '0074_purchase_return_stock.sql','0074_purchase_return_bridge.sql')
+ '0074_purchase_return_stock.sql','0074_purchase_return_bridge.sql',
+ '0074_purchase_return_assets.sql','0074_purchase_return_asset_plan.sql',
+ '0074_purchase_return_asset_read.sql','0074_purchase_return_asset_preview.sql',
+ '0074_purchase_return_asset_effect.sql','0074_purchase_return_asset_apply.sql',
+ '0074_purchase_return_asset_guards.sql','0074_purchase_return_asset_read_model.sql',
+ '0074_purchase_return_asset_read_extensions.sql')
 MODULES=('opening','purchase','receiving','transfer','conversion','sale','shipment','sales_return','purchase_return')
 PIN_PATH=ROOT/'docs/qa/direct_return74/PIN-SEALED74.json'
 

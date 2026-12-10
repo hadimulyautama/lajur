@@ -3,6 +3,8 @@ import os
 from . import aset_startup62 as spec,aset_startup63 as automation,aset_startup64 as dependency,aset_startup65 as purchasing,aset_startup66 as tax_purchasing,pengadaan_startup67 as goods_purchasing,receiving_startup68 as receiving
 from . import purchasing_startup69 as settlements
 from . import lot_startup72 as lot, payment_correction_startup73 as correction,financial_startup74 as financial
+AUTOMATION_CONTRACTS=(automation,dependency,purchasing,tax_purchasing,goods_purchasing,receiving,settlements,lot,correction,financial)
+WORKER_CONTRACTS=tuple(selected for selected in AUTOMATION_CONTRACTS if selected is not automation)
 FOOTPRINT='SELECT ('+spec.FOOTPRINT[7:]+')OR('+automation.FOOTPRINT[7:]+')OR('+dependency.FOOTPRINT[7:]+')OR('+purchasing.FOOTPRINT[7:]+')OR('+tax_purchasing.FOOTPRINT[7:]+')OR('+goods_purchasing.FOOTPRINT[7:]+')OR('+receiving.FOOTPRINT[7:]+')OR('+settlements.FOOTPRINT[7:]+')OR('+lot.FOOTPRINT[7:]+')OR('+correction.FOOTPRINT[7:]+')OR('+financial.FOOTPRINT[7:]+')'
 
 def configured():return 'LAJUR_ASET_TETAP_ENABLED'in os.environ
@@ -19,11 +21,11 @@ def ready(c):return contract(c).ready(c)
 
 def automatic_ready(c):
     selected=contract(c)
-    return selected in(automation,dependency,purchasing,tax_purchasing,goods_purchasing,receiving,settlements,lot,correction,financial)and selected.ready(c)
+    return selected in AUTOMATION_CONTRACTS and selected.ready(c)
 
 def worker_ready(c):
     selected=contract(c)
-    return selected in(dependency,purchasing,tax_purchasing,goods_purchasing,receiving,settlements,lot,correction,financial)and selected.ready(c)
+    return selected in WORKER_CONTRACTS and selected.ready(c)
 
 def health_readiness(c):
     """One exact successor check, shared only by this health request."""
@@ -31,7 +33,7 @@ def health_readiness(c):
     if not present:return False,False,False
     selected=contract(c)
     valid=selected.ready(c)
-    return True,valid,valid and selected in(automation,dependency,purchasing,tax_purchasing,goods_purchasing,receiving,settlements,lot,correction,financial)
+    return True,valid,valid and selected in AUTOMATION_CONTRACTS
 
 def system_catalogue(c):
     selected=contract(c)

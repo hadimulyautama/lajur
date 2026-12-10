@@ -2,8 +2,8 @@
 Archives and exact-role bootstrap remain private inside local containers.
 """
 from pathlib import Path
-import io,json,subprocess,sys,tarfile,hashlib,uuid,argparse,re
-parser=argparse.ArgumentParser();parser.add_argument('--manifest-name',default='FIXTURE74-SOURCE73.json');args=parser.parse_args()
+import io,json,subprocess,sys,tarfile,hashlib,uuid,argparse,re,secrets
+parser=argparse.ArgumentParser();parser.add_argument('--manifest-name',default='FIXTURE74-SOURCE73.json');parser.add_argument('--system-test-auth',action='store_true');args=parser.parse_args()
 assert re.fullmatch(r'FIXTURE74-SOURCE73(?:-[a-z0-9-]+)?\.json',args.manifest_name),'Only a local manifest basename is accepted'
 W=Path(__file__).resolve().parents[2];R=W/'docs/qa/direct_return74';O=R/args.manifest_name;assert not O.exists(),'Read existing receipt; no create retry'
 D=['/usr/local/bin/docker','--context','desktop-linux'];source='541a94ed453200c73b54556293c7288c35b685476b4892c81efc597bab1f9fc5'
@@ -39,6 +39,14 @@ try:
  roles=roles.replace(b'CREATE ROLE postgres;\n',b'')
  assert b'PASSWORD 'not in roles
  auth=run(['exec','bcdc46355ddf','cat','/tmp/lajur-native68/runtime/auth.private.json'])
+ if args.system_test_auth:
+  # Test secrets belong only to the NEW cluster bootstrapped below. Never
+  # reset a source/existing role password or copy production System secrets.
+  systems=run(['exec','-u','postgres',source,'psql','-X','-qAt','-v','ON_ERROR_STOP=1','-d',source_db,'-c',"SELECT role_name::text FROM lajur.eksekutor_perusahaan41 ORDER BY role_name;"]).decode().splitlines()
+  assert len(systems)==2 and len(set(systems))==2 and all(re.fullmatch('lajur_sistem_[a-z0-9_]+',name)for name in systems)
+  decoded=json.loads(auth);assert not any(k.startswith('lajur_sistem_')for k in decoded['db_passwords'])
+  for name in systems:decoded['db_passwords'][name]=secrets.token_urlsafe(36)
+  auth=json.dumps(decoded).encode();r['system_test_auth']=dict(generated_for_fresh_cluster_only=True,roles=systems,credentials_printed=False);save()
  name='lajur-direct-return74-'+operation[:12]
  cid=run(['create','--name',name,'--network','none','--memory','500000000','--memory-swap','500000000','--cpus','.5','--shm-size','64m','--tmpfs','/var/lib/postgresql:rw,nosuid,nodev,size=1073741824,mode=0700,uid=999,gid=999','--label','lajur.fixture=synthetic','--label','lajur.owner=root','--label','lajur.operation='+operation,'--entrypoint','/bin/sleep',image,'infinity']).decode().strip()
  r.update(status='CONTAINER_CREATED',container=cid,name=name,source_archive_sha256=pin);save();run(['start',cid])
@@ -76,7 +84,7 @@ print(json.dumps(dict(restored={'postgres':dict(facts=facts)})))
  payload=run(['exec','-i',cid,'gosu','postgres','/usr/local/bin/python','-B','-c',bootstrap],timeout=90)
  r.update(status='SOURCE73_RESTORED_NEW_SYNTHETIC_ONLY');save()
  provision=(P/'provision-native68-child2.py').read_bytes();r['provision_script_sha256']=hashlib.sha256(provision).hexdigest();save()
- identity_probe="import sys,json;sys.path.insert(0,'/tmp/qa-deps');import psycopg;\nwith psycopg.connect(host='/var/run/postgresql',user='postgres',dbname='postgres')as c:\n c.execute('SET TRANSACTION READ ONLY');row=c.execute(\"SELECT count(*)>0 AND bool_and(r.oid=e.role_oid)FROM lajur.eksekutor_perusahaan41 e LEFT JOIN pg_roles r ON r.rolname=e.role_name\").fetchone();print(json.dumps(dict(bindings_match=row[0])))"
+ identity_probe="import sys,json;sys.path.insert(0,'/tmp/qa-deps');import psycopg;\nwith psycopg.connect(host='/var/run/postgresql',user='postgres',dbname='postgres')as c:\n c.execute('SET TRANSACTION READ ONLY');row=c.execute(\"SELECT count(*)=4 AND bool_and(r.oid=e.role_oid)FROM(SELECT role_name,role_oid FROM lajur.eksekutor_perusahaan41 UNION ALL SELECT role_name,role_oid FROM lajur.prinsipal)e LEFT JOIN pg_roles r ON r.rolname=e.role_name\").fetchone();print(json.dumps(dict(bindings_match=row[0])))"
  matched=json.loads(run(['exec',cid,'gosu','postgres','/usr/local/bin/python','-B','-c',identity_probe]))
  if matched['bindings_match']is True:
   provisioned=dict(status='PASS_FRESH_SYNTHETIC_IDENTITIES_ALREADY_EXACT',bindings_remapped=False)

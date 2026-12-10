@@ -2,13 +2,13 @@
 System impersonation or direct table write. Current dates come from PostgreSQL.
 """
 from pathlib import Path
-import json,subprocess
-W=Path(__file__).resolve().parents[2];Q=W/'docs/qa/direct_return74';m=json.loads((Q/'FIXTURE74-SOURCE73-asset1.json').read_text());assert m['status']=='ACTIVE_INACTIVE_ASSET74_EFFECT_SQL_QA_ONLY';o=Q/'ASSET74-STOP-SCENARIO1.json';assert not o.exists();seed=json.loads((Q/'ASSET74-PLAN-SETUP-READONLY-v2.json').read_text());assert seed['status']=='PASS_GENUINE_NATIVE_REGISTER_AND_COA_READ';d=['/usr/local/bin/docker','--context','desktop-linux'];meta=json.loads(subprocess.check_output(d+['inspect',m['container']]))[0];assert meta['Config']['Labels']['lajur.operation']==m['operation']and meta['HostConfig']['NetworkMode']=='none'
+import argparse,json,subprocess,re
+W=Path(__file__).resolve().parents[2];Q=W/'docs/qa/direct_return74';parser=argparse.ArgumentParser();parser.add_argument('--manifest-name',default='FIXTURE74-SOURCE73-asset1.json');parser.add_argument('--receipt-prefix',default='ASSET74-STOP-SCENARIO1');args=parser.parse_args();assert re.fullmatch(r'FIXTURE74-SOURCE73(?:-[a-z0-9-]+)?\.json',args.manifest_name)and re.fullmatch(r'ASSET74-[A-Z0-9-]+',args.receipt_prefix);m=json.loads((Q/args.manifest_name).read_text());assert m['status']in('ACTIVE_INACTIVE_ASSET74_EFFECT_SQL_QA_ONLY','ACTIVE_CANDIDATE74_SYNTHETIC_INTEGRATION');o=Q/(args.receipt_prefix+'.json');assert not o.exists();child_name=args.receipt_prefix.lower()+'.json';seed=json.loads((Q/'ASSET74-PLAN-SETUP-READONLY-v2.json').read_text());assert seed['status']=='PASS_GENUINE_NATIVE_REGISTER_AND_COA_READ';d=['/usr/local/bin/docker','--context','desktop-linux'];meta=json.loads(subprocess.check_output(d+['inspect',m['container']]))[0];assert meta['Config']['Labels']['lajur.operation']==m['operation']and meta['HostConfig']['NetworkMode']=='none'
 child=r'''from pathlib import Path
 import json,sys,uuid
 sys.path.insert(0,'/tmp/qa-deps');import psycopg
 from psycopg.types.json import Jsonb
-seed=json.loads(sys.argv[1]);auth=json.loads(Path('/var/lib/postgresql/return74-bootstrap/auth.private.json').read_text());receipt=Path('/var/lib/postgresql/return74-bootstrap/asset-stop-scenario1.json');assert not receipt.exists();r=dict(status='RUNNING_PUBLIC_ASSET_STOP_SCENARIO',steps=[],results={},intents={},full_ci=False,beta_touched=False,real_browser_tested=False)
+seed=json.loads(sys.argv[1]);auth=json.loads(Path('/var/lib/postgresql/return74-bootstrap/auth.private.json').read_text());receipt=Path('/var/lib/postgresql/return74-bootstrap')/sys.argv[2];assert not receipt.exists();r=dict(status='RUNNING_PUBLIC_ASSET_STOP_SCENARIO',steps=[],results={},intents={},full_ci=False,beta_touched=False,real_browser_tested=False)
 def save():receipt.write_text(json.dumps(r,indent=2,default=str)+'\n')
 c=psycopg.connect(host='lajur-fixture68.railway.internal',hostaddr='127.0.0.1',dbname='postgres',user='lajur_pilot_a',password=auth['db_passwords']['lajur_pilot_a'],sslmode='verify-full',sslrootcert='/tmp/lajur-native68/public-ca.pem',autocommit=True)
 def call(name,sql,args=(),write=False,error=None):
@@ -41,11 +41,11 @@ try:
  detail=read('return_detail',t,'document',query(t,applied['document_id']));assert detail['actions']['update']['allowed']is False and detail['actions']['delete']['allowed']is False
  call('new_activation_after_return_denied','SELECT lajur.simpan_rencana_susut62(%s,%s,%s,%s,%s)',(asset,keys['late_activation_event'],keys['late_activation_key'],'mulai',Jsonb(plan)),True,['P0003'])
  call('human_worker_invocation_denied','SELECT lajur.jalankan_susut_aset62(%s,%s,%s,%s)',(asset,1,1,str(uuid.uuid4())),True,['42501'])
- final=ledger('final');assert final['journals']==before['journals']+1 and final['stock_ordinal']==before['stock_ordinal'];r.update(status='PASS_PUBLIC_ASSET_RETURN_ATOMIC_STOP_REPLAY_AND_ACTIVATION_GUARD',final=final,limitations=['No genuine company System credential in this fixture auth map; actual System dispatch not tested','No prior depreciation journals on this source','No UI/browser or final installer proof']);save()
+ final=ledger('final');assert final['journals']==before['journals']+1 and final['stock_ordinal']==before['stock_ordinal'];r.update(status='PASS_PUBLIC_ASSET_RETURN_ATOMIC_STOP_REPLAY_AND_ACTIVATION_GUARD',final=final,limitations=['Actual System dispatch not tested by this scenario','No prior depreciation journals on this source','No UI/browser proof']);save()
 except BaseException as e:r.update(status='FAIL_STOP_RECONCILE_ASSET_STOP_SCENARIO',error_type=type(e).__name__,error=str(e)[:2000]);save();raise
 finally:c.close();print(json.dumps(r,default=str),flush=True)
 '''
-o.write_text(json.dumps(dict(status='INTENT_TRACKED_PUBLIC_ASSET_STOP_SCENARIO',operation=m['operation']),indent=2)+'\n');x=subprocess.run(d+['exec','-i','-u','postgres',m['container'],'/usr/local/bin/python','-B','-c',child,json.dumps(seed)],text=True,capture_output=True,timeout=100);o.with_suffix('.stdout.log').write_text(x.stdout);o.with_suffix('.stderr.log').write_text(x.stderr);b=subprocess.run(d+['exec','-u','postgres',m['container'],'cat','/var/lib/postgresql/return74-bootstrap/asset-stop-scenario1.json'],text=True,capture_output=True,timeout=15)
+o.write_text(json.dumps(dict(status='INTENT_TRACKED_PUBLIC_ASSET_STOP_SCENARIO',operation=m['operation']),indent=2)+'\n');x=subprocess.run(d+['exec','-i','-u','postgres',m['container'],'/usr/local/bin/python','-B','-c',child,json.dumps(seed),child_name],text=True,capture_output=True,timeout=100);o.with_suffix('.stdout.log').write_text(x.stdout);o.with_suffix('.stderr.log').write_text(x.stderr);b=subprocess.run(d+['exec','-u','postgres',m['container'],'cat','/var/lib/postgresql/return74-bootstrap/'+child_name],text=True,capture_output=True,timeout=15)
 if b.returncode==0:r=json.loads(b.stdout);o.write_text(json.dumps(r,indent=2)+'\n');print(json.dumps(dict(status=r['status'],steps=r['steps'],error=r.get('error'),exit=x.returncode)))
 else:print('UNKNOWN_STOP_READBACK_UNAVAILABLE')
 raise SystemExit(x.returncode)

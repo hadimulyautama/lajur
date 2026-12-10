@@ -8,15 +8,16 @@ import financial74_source as source
 from biaya69_bundle import bind
 from migrasi_indeks_buku_besar import BASE_CATALOG
 from app import payment_correction_startup73 as before
-m=json.loads((Q/'FIXTURE74-SOURCE73-catalogue1.json').read_text());assert m['status']=='PASS_FRESH_SYNTHETIC73_READY_FOR74';parser=argparse.ArgumentParser();parser.add_argument('--attempt',default='1');parser.add_argument('--sealed-fixture',action='store_true');args=parser.parse_args();assert args.attempt.isdigit();suffix=''if args.attempt=='1'else'-v'+args.attempt;prefix='CATALOGUE74-SEALED-FIXTURE'if args.sealed_fixture else'CATALOGUE74-DRAFT';o=Q/(prefix+suffix+'.json');assert not o.exists()
+parser=argparse.ArgumentParser();parser.add_argument('--attempt',default='1');parser.add_argument('--sealed-fixture',action='store_true');parser.add_argument('--manifest-name',default='FIXTURE74-SOURCE73-catalogue1.json');args=parser.parse_args();assert __import__('re').fullmatch(r'FIXTURE74-SOURCE73(?:-[a-z0-9-]+)?\.json',args.manifest_name);m=json.loads((Q/args.manifest_name).read_text());assert m['status']=='PASS_FRESH_SYNTHETIC73_READY_FOR74';assert args.attempt.isdigit();suffix=''if args.attempt=='1'else'-v'+args.attempt;prefix='CATALOGUE74-SEALED-FIXTURE'if args.sealed_fixture else'CATALOGUE74-DRAFT';o=Q/(prefix+suffix+'.json');assert not o.exists()
 d=['/usr/local/bin/docker','--context','desktop-linux'];meta=json.loads(subprocess.check_output(d+['inspect',m['container']]))[0];assert meta['Config']['Labels']['lajur.operation']==m['operation']and meta['HostConfig']['NetworkMode']=='none'
 raw,sha,_,modules=source.probe_source();probe_sha=sha
 if args.sealed_fixture:
  raw,module,_,modules=source.assembled(purpose='fixture');sha=module[1]
 assert len(modules)==70
 checks=list(before.catalogue_checks());assert len({hashlib.sha256(x[0].encode()).hexdigest()for x in checks})==len(checks)
-new_functions=tuple(dict.fromkeys(before.FUNCTIONS+('_replay_pelunasan74','_komponen_pajak74','_anggaran_pajak_dp74','_id_baris_retur74','_header_penyelesaian74','_sumber_retur_stok74','registri_inti_keuangan74','bayar_item_biaya','balik_pembayaran_item_biaya','_simpan_pembayaran27','terima_faktur_jasa','koreksi_penerimaan_jasa','simpan_penerimaan47','_snapshot_balik_pembelian26')))
-new_tables=tuple(dict.fromkeys(before.TABLES+('asal_baris_retur74',)))
+from app import financial_startup74 as draft
+new_functions=draft.FUNCTIONS
+new_tables=draft.TABLES
 import re
 catalog,n=re.subn(r'c.relname IN\([^)]*\)',"c.relname IN("+','.join("'"+x+"'"for x in sorted(new_tables))+")",before.CATALOG,count=1);assert n==1
 catalog,n=re.subn(r'p.proname IN\([^)]*\)',"p.proname IN("+','.join("'"+x+"'"for x in sorted(new_functions))+")",catalog,count=1);assert n==1
