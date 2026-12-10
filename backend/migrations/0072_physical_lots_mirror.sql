@@ -90,7 +90,7 @@ LANGUAGE plpgsql VOLATILE SET search_path=pg_catalog AS $$
 DECLARE policy lajur.kebijakan_lot72%ROWTYPE;book lajur.kebijakan_biaya_stok%ROWTYPE;known lajur.peristiwa_lot72%ROWTYPE;original lajur.peristiwa_lot72%ROWTYPE;
  s jsonb;old_source jsonb;mirror_kind text;historical boolean:=false;return_unknown boolean;eid uuid;request_id uuid;a uuid;principal_oid oid;payload jsonb;fp text;original_id uuid;pair jsonb;pairs jsonb;lock_key bigint;
  raw record;r record;v_mirror_balance72 jsonb;v_mirror_item72 jsonb;selected jsonb;basis jsonb:='[]';state jsonb:='{}';server_rows jsonb:='[]';requested_rows jsonb:='[]';plan jsonb;
- planned jsonb:='[]';newlots jsonb:='[]';links jsonb:='[]';outputs jsonb:='[]';result_outputs jsonb;output jsonb;conversion_snapshot jsonb;v_mirror_output_quantity72 numeric;
+ planned jsonb:='[]';newlots jsonb:='[]';links jsonb:='[]';outputs jsonb:='[]';result_outputs jsonb;output jsonb;conversion_snapshot jsonb;conversion_payload jsonb;conversion_outputs jsonb;v_mirror_output_quantity72 numeric;
  v_mirror_warehouse72 uuid;v_mirror_product72 uuid;lot uuid;source_index integer;material_index integer:=0;row_index integer:=0;positive_index integer;
  needed numeric;v_mirror_take72 numeric;available numeric;cost bigint;part bigint;material_total numeric:=0;material_known boolean:=true;process bigint;
  cache_key text;direction text;counter integer:=0;source_key text;outgoing_event uuid;outgoing_module text;outgoing_key text;outgoing_source integer;remaining jsonb;
@@ -246,12 +246,24 @@ BEGIN
      'quantity_change',(-(v_mirror_item72->>'quantity_change')::numeric)::text,'cost_change',(-(v_mirror_item72->>'cost_change')::bigint)::text));
    END LOOP;
   ELSIF m='conversion'THEN
-   SELECT snapshot,(snapshot->>'total_biaya')::bigint INTO STRICT conversion_snapshot,process
-    FROM lajur.konversi_produk WHERE(perusahaan_id,id)=(t,event);
+   SELECT k72.snapshot,k72.payload,(k72.snapshot->>'total_biaya')::bigint INTO STRICT conversion_snapshot,conversion_payload,process
+    FROM lajur.konversi_produk k72 WHERE(k72.perusahaan_id,k72.id)=(t,event);
+   IF conversion_snapshot?'semua_hasil'THEN
+    conversion_outputs:=conversion_snapshot->'semua_hasil';
+   ELSE
+    -- The still-public single-output29 writer retains its canonical `hasil`
+    -- snapshot. Do not confuse a missing/malformed multi-output set with it.
+    IF conversion_payload?'kontrak'OR conversion_snapshot?'hasil_samping'
+    OR jsonb_typeof(conversion_snapshot->'hasil')IS DISTINCT FROM'object'THEN
+     RAISE EXCEPTION USING ERRCODE='23514',MESSAGE='Daftar hasil konversi kanonis tidak lengkap';END IF;
+    conversion_outputs:=jsonb_build_array((conversion_snapshot->'hasil')||jsonb_build_object('urutan_hasil',0));
+   END IF;
+   IF jsonb_typeof(conversion_outputs)IS DISTINCT FROM'array'OR jsonb_array_length(conversion_outputs)NOT BETWEEN 1 AND 21 THEN
+    RAISE EXCEPTION USING ERRCODE='23514',MESSAGE='Daftar hasil konversi kanonis tidak sesuai';END IF;
    -- The canonical snapshot retains explicit zero/zero byproducts, while stock
    -- items intentionally omit them. Validate the same complete output set as
    -- preview; a zero output has no canonical source row or physical lot row.
-   FOR raw IN SELECT value x,ordinality::integer i FROM jsonb_array_elements(conversion_snapshot->'semua_hasil')WITH ORDINALITY LOOP
+   FOR raw IN SELECT value x,ordinality::integer i FROM jsonb_array_elements(conversion_outputs)WITH ORDINALITY LOOP
     v_mirror_output_quantity72:=lajur._jumlah_lot72(raw.x->>'jumlah_dasar',true);
     IF(raw.x->>'urutan_hasil')::integer IS DISTINCT FROM raw.i-1 THEN
      RAISE EXCEPTION USING ERRCODE='23514',MESSAGE='Urutan hasil konversi tidak cocok dengan snapshot kanonis';END IF;
