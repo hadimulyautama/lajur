@@ -48,6 +48,10 @@ from .neraca_saldo_web import router as neraca_saldo_router
 app.include_router(neraca_saldo_router)
 app.include_router(kontak_router)
 app.include_router(produk_router)
+# Upgrade only the conversion workspace; old document/form URLs remain valid.
+if os.getenv('LAJUR_PHYSICAL_LOTS72_ENABLED')=='1':
+    from .lot_conversion_web import router as lot_conversion_web_router
+    app.include_router(lot_conversion_web_router)
 from .konversi_koreksi_web import router as konversi_koreksi_router
 app.include_router(konversi_koreksi_router)
 from .konversi_web import router as konversi_router
@@ -71,6 +75,10 @@ app.include_router(purchasing_web_router)
 app.include_router(purchasing_api_router)
 from .advances_api import router as advances_api_router
 app.include_router(advances_api_router)
+from .supplier_money_api import router as supplier_money_api_router
+app.include_router(supplier_money_api_router)
+from .lot_conversion_api import router as lot_conversion_api_router
+app.include_router(lot_conversion_api_router)
 from .pengadaan67_web import router as pengadaan67_router
 app.include_router(pengadaan67_router)
 from .pembelian_web import router as pembelian_router

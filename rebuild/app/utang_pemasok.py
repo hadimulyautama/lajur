@@ -35,17 +35,23 @@ def asset_sources(conn):
     return True
 
 
-def sources(conn,*,payments=None,assets=None,settlements=None):
+def sources(conn,*,payments=None,assets=None,settlements=None,money=None):
     from . import pembelian_bayar_gate
     if payments is None:payments=pembelian_bayar_gate.installed(conn)
     if assets is None:assets=asset_sources(conn)
     if settlements is None:settlements=settlement_sources(conn)
+    from . import supplier_money_read71 as supplier_money
+    if money is None:money=payments and supplier_money.installed(conn)
     asset_sql=" UNION ALL SELECT * FROM lajur.posisi_utang_aset65(%s)"if assets else""
     settlement_sql=" UNION ALL SELECT 'pembelian_penerimaan',x.id,0,x.pemasok_id,x.nama_pemasok,x.tanggal,x.jatuh_tempo,x.nomor,x.jumlah,x.dibayar,x.sisa,x.akun_utang FROM("+settlement_position_sql('payable_position')+")x"if settlements else""
     paid="coalesce((SELECT sum(CASE WHEN p.jenis='bayar' THEN p.jumlah::numeric ELSE -p.jumlah::numeric END) FROM lajur.pembayaran_pembelian p WHERE(p.perusahaan_id,p.tagihan_id)=(h.perusahaan_id,h.id) AND p.tanggal<=%s),0)" if payments else '0::numeric'
+    prefix='WITH '
+    if money:
+        prefix+='payment_position71 AS MATERIALIZED('+supplier_money.REPORT_POSITION_SQL+'), '
+        paid='coalesce((SELECT p.paid FROM payment_position71 p WHERE p.document_id=h.id),0)'
     old='WITH '+legacy._POSISI+" SELECT id,pemasok_id,nama_pemasok,tanggal,jatuh_tempo,keterangan,jumlah,dibayar,sisa,akun_utang FROM posisi"
     multi=multibar.posisi_sql(conn,paginated=False)
-    return """WITH posisi AS(
+    return prefix+"""posisi AS(
  SELECT 'biaya_lama'::text modul,x.id,0::integer item,x.pemasok_id,x.nama_pemasok,x.tanggal,x.jatuh_tempo,
  x.keterangan nomor,x.jumlah::numeric jumlah,x.dibayar::numeric dibayar,x.sisa::numeric sisa,x.akun_utang
  FROM("""+old+""")x

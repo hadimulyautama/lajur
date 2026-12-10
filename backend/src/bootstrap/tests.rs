@@ -172,3 +172,17 @@ fn business_day_changes_at_wib_midnight_not_utc_midnight() {
         Day::parse("2026-12-09", "today").unwrap()
     );
 }
+
+#[tokio::test]
+async fn supplier_money_signed_routes_are_registered_and_fail_closed_before_database() {
+    let app=application();
+    let prefix="/api/v1/purchasing/supplier-money";
+    for suffix in ["/accounts","/suppliers","/documents"] {
+        let target=format!("{prefix}{suffix}");let token=signed("GET",&target,b"");
+        let reply=app.get(target).header("authorization",token).await;
+        reply.assert_status(503);assert_eq!(reply.json()["code"],"unavailable");
+    }
+    let target=format!("{prefix}/commands");
+    let reply=app.post(target).json(&json!({})).await;
+    reply.assert_status(403);assert_eq!(reply.json()["code"],"forbidden");
+}

@@ -580,10 +580,17 @@ export interface components {
             actor_label: string;
             can_delete: boolean;
             hold_reason: string | null;
+            parent?: components["schemas"]["PurchasePaymentParent"] | null;
+            recorded_at?: string | null;
         };
         PurchasePaymentPage: {
             items: components["schemas"]["PurchasePaymentEntry"][];
             pagination: components["schemas"]["PageInfo"];
+        };
+        PurchasePaymentParent: {
+            document_id: components["schemas"]["Id"];
+            number: string;
+            detail_path: string;
         };
     };
     responses: never;

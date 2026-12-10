@@ -45,15 +45,31 @@ def get(conn,ident,*,full_units=False):
      LEFT JOIN lajur.aset_register a ON(a.perusahaan_id,a.id)=(i.perusahaan_id,i.aset_id)
      WHERE u.dokumen_id=%s AND u.revisi=%s ORDER BY u.urutan LIMIT %s OFFSET %s''',(ident,item['receipt']['revisi']if item['receipt']else 0,201 if full_units else limit+1,0 if full_units else(unit_page-1)*limit)).fetchall()
     item['events']=conn.execute('SELECT id,jenis,asal_id,dp_id,tanggal,jumlah,bisnis,jurnal_id,snapshot FROM lajur.peristiwa_pembelian_aset65 WHERE dokumen_id=%s ORDER BY waktu,id LIMIT %s OFFSET %s',(ident,limit+1,(event_page-1)*limit)).fetchall()
-    item['payments']=conn.execute('SELECT id,jenis,asal_id,tanggal,jumlah,referensi,jurnal_id,snapshot FROM lajur.pembayaran_pembelian WHERE tagihan_id=%s ORDER BY waktu,id LIMIT %s OFFSET %s',(ident,limit+1,(pay_page-1)*limit)).fetchall()
+    from . import supplier_money_read71 as supplier_money
+    money=supplier_money.installed(conn)
+    payment_page=None;payment_position=None
+    if money:
+        from .pembelian_barang import today
+        payment_position=supplier_money.position(conn,ident,cutoff=today())
+        payment_page=supplier_money.history(conn,ident,page=pay_page,size=limit)if payment_position['history_count']else dict(rows=[],groups={},actions={},more=False,total=0)
+        item['payments']=[(r[0],r[2],r[1],r[3],r[4],r[8],r[7],dict(akun_kas=dict(kode=r[5],nama=r[6])))for r in payment_page['rows']]
+        item['payment_groups']=payment_page['groups'];item['payment_actions']=payment_page['actions']
+    else:
+        item['payments']=conn.execute('SELECT id,jenis,asal_id,tanggal,jumlah,referensi,jurnal_id,snapshot FROM lajur.pembayaran_pembelian WHERE tagihan_id=%s ORDER BY waktu,id LIMIT %s OFFSET %s',(ident,limit+1,(pay_page-1)*limit)).fetchall()
     item['balance']=conn.execute("SELECT lajur.saldo_pengadaan65('dokumen',%s)",(ident,)).fetchone()[0]
     item['paging']={key:dict(page=n,more=len(item[field])>limit,count=min(limit,len(item[field])))for key,field,n in(('unit_page','units',unit_page),('event_page','events',event_page),('pay_page','payments',pay_page),('version_page','versions',page('version_page')))}
-    for field in('events','payments','versions'):item[field]=item[field][:limit]
+    if money:
+        item['paging']['pay_page']=dict(page=pay_page,more=payment_page['more'],count=min(limit,max(0,payment_page['total']-(pay_page-1)*limit)))
+    for field in('events','versions')if money else('events','payments','versions'):item[field]=item[field][:limit]
     if not full_units:item['units']=item['units'][:limit]
     ids=[x[0]for x in item['events']+item['payments']]
     item['reversed_ids']={str(x[0])for x in conn.execute('SELECT asal_id FROM lajur.peristiwa_pembelian_aset65 WHERE asal_id=ANY(%s::uuid[])UNION ALL SELECT asal_id FROM lajur.pembayaran_pembelian WHERE asal_id=ANY(%s::uuid[])',(ids,ids)).fetchall()}
     item['has_finance'],item['has_plan'],item['settlement_history']=conn.execute('''SELECT EXISTS(SELECT FROM lajur.peristiwa_pembelian_aset65 WHERE dokumen_id=%s)OR EXISTS(SELECT FROM lajur.pembayaran_pembelian WHERE tagihan_id=%s),EXISTS(SELECT FROM lajur.identitas_unit_pembelian65 u JOIN lajur.rencana_susut_aset_kandidat p ON(p.perusahaan_id,p.aset_id)=(u.perusahaan_id,u.aset_id)WHERE u.dokumen_id=%s),
      EXISTS(SELECT FROM lajur.pembayaran_pembelian WHERE tagihan_id=%s)OR EXISTS(SELECT FROM lajur.peristiwa_pembelian_aset65 WHERE dokumen_id=%s AND jenis='alokasi')''',(ident,ident,ident,ident,ident)).fetchone()
+    if money:
+        item['reversed_ids'].update(str(r[1])for r in payment_page['rows']if r[2]=='balik'and r[1]is not None)
+        item['has_finance']=item['has_finance']or payment_position['history_count']>0
+        item['settlement_history']=item['settlement_history']or payment_position['history_count']>0
     return item
 
 

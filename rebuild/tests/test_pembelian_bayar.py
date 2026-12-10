@@ -37,7 +37,13 @@ class Cursor:
 
 class Connection:
     def __init__(self,row=None,rows=None):self.row=row;self.rows=rows or [];self.calls=[]
-    def execute(self,sql,args=None):self.calls.append((sql,args));return Cursor(self.row,self.rows)
+    def execute(self,sql,args=None):
+        self.calls.append((sql,args))
+        # This legacy27 fixture has no supplier-money71 footprint. Do not use
+        # a payment aggregate tuple as a metadata boolean response.
+        from app.supplier_money_startup71 import FOOTPRINT
+        if sql==FOOTPRINT:return Cursor((False,))
+        return Cursor(self.row,self.rows)
 
 class PaymentContract(unittest.TestCase):
     def test_amount_is_minor_integer_and_date_is_explicit(self):

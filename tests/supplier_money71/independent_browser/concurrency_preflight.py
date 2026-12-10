@@ -1,0 +1,10 @@
+import json,hashlib
+from pathlib import Path
+from read_only import snapshot,public
+from browser_runtime import FOLDER,ROOT
+out=FOLDER/'browser/qa-independent-financial-http-concurrency-preflight.json';assert not out.exists()
+runtime=json.loads((FOLDER/'HTTP-RUNTIME-START.json').read_text());assert runtime['source_sha256']=='2ff657b498813897559031665e320dc70fb3a8c68cc7b6b411facf5e5fea5e86'and runtime['module'][1]=='e0730539108175fe710e7637b6ec7f7b1f762c85bd356f5cfe0540bd1c8c38a6'
+transport=ROOT/'tests/supplier_money71/strict_origin71.py';text=transport.read_text();lines=text.splitlines();line=next(i+1 for i,x in enumerate(lines)if 'with fixture.lock:'in x);snippet='\n'.join(lines[line-1:line+4]);assert 'fixture.client.request('in snippet
+before=snapshot();dp=next(x for x in public('advances')['items']if x['source']['advance_event_id']=='7a1e0f76-98e3-46b8-a599-6b4cd4d68cf9');assert before['journals']==97 and dp['remaining_minor']=='20000000';assert snapshot()==before
+r=dict(status='NOT_TESTED_HTTP_RACE_SERIALIZED_BY_FIXTURE_PROXY',runtime_source_sha256=runtime['source_sha256'],financial_schema=runtime['module'][1],database=runtime['database'],transport_file=str(transport.relative_to(ROOT)),transport_sha256=hashlib.sha256(transport.read_bytes()).hexdigest(),global_mutex_line=line,evidence_snippet=snippet,limitation='Threading proxy accepts parallel sockets but holds a shared mutex across each complete application HTTP request. Simultaneous requests through the same Browser proxy cannot prove concurrent application processing.',financial_commands=0,created_documents=[],request_status_queries='No command/request IDs created; nothing to retry',journals_before=97,journals_after=97,source=dp,financial_balances_unchanged=True,browser_started=False,required_prerequisite='A formally authorized parallel application HTTP transport with separate sockets and normal session/CSRF authentication, without modifying/removing the existing proxy mutex or changing application authorization.')
+out.write_text(json.dumps(r,indent=2)+'\n');print(json.dumps(dict(status=r['status'],mutex_line=line,journals=97,remaining_minor=dp['remaining_minor'])))

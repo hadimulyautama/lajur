@@ -149,7 +149,8 @@ dto!(Detail {summary:Summary,document:Stored,actions:Actions,history:Vec<History
 #[cfg_attr(feature="channel",derive(serde::Serialize,serde::Deserialize))]
 #[cfg_attr(feature="channel",serde(rename_all="snake_case"))]
 pub enum PaymentKind {Payment,Reversal}
-dto!(PaymentEntry {id:Id,source_id:Option<Id>,kind:PaymentKind,date:String,amount_minor:String,cash:Choice,journal_id:Id,reference:String,actor_label:String,can_delete:bool,hold_reason:Option<String>});
+dto!(PaymentParent {document_id:Id,number:String,detail_path:String});
+dto!(PaymentEntry {id:Id,source_id:Option<Id>,kind:PaymentKind,date:String,amount_minor:String,cash:Choice,journal_id:Id,reference:String,actor_label:String,can_delete:bool,hold_reason:Option<String>,parent:Option<PaymentParent>,recorded_at:Option<String>});
 #[derive(Clone, Debug)]
 #[cfg_attr(feature = "channel", derive(serde::Serialize))]
 #[cfg_attr(feature = "channel", serde(untagged))]

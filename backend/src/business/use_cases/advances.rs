@@ -1,5 +1,5 @@
 use crate::business::{models::{Actor,Failure,advances::*,purchasing::{Action,Applied}},ports::advances::AdvancesRepository,services::input::{Day,minor,text}};
-use std::collections::BTreeSet;
+use crate::business::services::financial_envelope::{self,Identity};
 pub struct Advances<R>{repository:R}
 impl<R:AdvancesRepository> Advances<R>{
  pub fn new(repository:R)->Self{Self{repository}}
@@ -11,11 +11,8 @@ impl<R:AdvancesRepository> Advances<R>{
 /// Boundary checks only. Repository rechecks source versions, balances, account
 /// roles, periods and journal/bridge consistency under canonical locks.
 pub fn validate(actor:&Actor,p:Command,today:Day,writing:bool)->Result<Validated,Failure>{
- if !actor.company_admin||actor.company!=p.company_id{return Err(Failure::forbidden())}
- if p.revision>1_000_000||(p.action==Action::Create)!=(p.revision==0){return Err(Failure::invalid("revision","Versi dokumen tidak sesuai."))}
+ financial_envelope::validate_identity(actor,Identity{company:&p.company_id,request:&p.request_id,event:&p.event_id,document:&p.document_id,revision:p.revision,action:p.action,reason:&p.reason})?;
  let ids=[&p.request_id,&p.event_id,&p.document_id];
- if ids.into_iter().collect::<BTreeSet<_>>().len()!=3{return Err(Failure::invalid("request_id","Identitas permintaan dan dokumen harus berbeda."))}
- text(&p.reason,240,p.action!=Action::Create,"reason")?;
  let sources=[Some(&p.source.order),p.source.advance.as_ref(),p.source.invoice.as_ref()];
  for r in sources.into_iter().flatten(){
   if r.revision==0||r.revision>1_000_000||ids.contains(&&r.document_id)||ids.contains(&&r.version_id){return Err(Failure::invalid("source","Versi sumber tidak sesuai."))}
@@ -24,8 +21,7 @@ pub fn validate(actor:&Actor,p:Command,today:Day,writing:bool)->Result<Validated
  ||(p.kind==Kind::Allocation)&&(p.source.advance.is_none()||p.source.invoice.is_none()){
   return Err(Failure::invalid("source","Pilih sumber DP dan tagihan dari Pesanan yang sama."))
  }
- if let Some(fp)=p.fingerprint.as_ref(){if fp.len()!=64||!fp.bytes().all(|v|v.is_ascii_digit()||(b'a'..=b'f').contains(&v)){return Err(Failure::invalid("fingerprint","Periksa dampak terbaru."))}}
- if writing&&p.fingerprint.is_none(){return Err(Failure::invalid("fingerprint","Periksa dampak terbaru sebelum Simpan."))}
+ financial_envelope::validate_fingerprint(p.fingerprint.as_deref(),writing)?;
  if p.action==Action::Delete{
   if p.input.is_some(){return Err(Failure::invalid("input","Hapus memakai catatan yang tersimpan."))}
  }else{

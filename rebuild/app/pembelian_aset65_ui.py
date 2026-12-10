@@ -128,8 +128,11 @@ def detail(record,stage,*,writable,ppn_ready=False):
             body+=controls(root,state['page'],state['more'],count=state['count'],label='Kejadian keuangan',page_key='event_page')
         body+='<h3>Pembayaran</h3><div data-list-items data-record-items>'
         for event,action,source,day,amount,reference,journal,snapshot in record['payments']:
+            group=record.get('payment_groups',{}).get(str(event));payment_action=record.get('payment_actions',{}).get(str(event))
             body+='<article class="asset-card"data-row-key="payment:'+h(event)+'"><strong>'+('Pembayaran'if action=='bayar'else'Pembalik pembayaran')+' · '+ui.money(int(amount))+'</strong><p>'+h(ui.day(day))+' · '+h(reference)+'</p>'
-            if writable and action=='bayar'and str(event)not in inverses:body+=link(root+'/keuangan/balik?asal='+str(event),'Balik pembayaran',secondary=True)
+            if group:body+=link(group['detail_path'],group['number']+' · Pembayaran gabungan',secondary=True)
+            if writable and not group and action=='bayar'and str(event)not in inverses and(payment_action is None or payment_action['can_delete']):body+=link(root+'/keuangan/balik?asal='+str(event),'Balik pembayaran',secondary=True)
+            if payment_action and not payment_action['can_delete']and payment_action.get('hold_reason'):body+='<p>'+h(payment_action['hold_reason'])+'</p>'
             body+='</article>'
         body+='</div>'
         state=record.get('paging',{}).get('pay_page')

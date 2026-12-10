@@ -1,0 +1,16 @@
+import {beforeEach,afterEach,describe,it,expect,vi} from 'vitest';
+import {remember,pending,forget,type Session,type WriteCommand} from './api';
+const id=(n:number)=>n.toString(16).padStart(8,'0')+'-1111-4111-8111-111111111111';
+const session:Session={api_version:'1',actor_id:id(1),company_id:id(2),company_name:'Perusahaan Uji',csrf_token:'c'.repeat(43),today:'2026-12-10',capabilities:{read:true,write:true}};
+const command:WriteCommand={company_id:id(2),request_id:id(3),document_id:id(4),event_id:id(5),revision:0,kind:'advance_refund',action:'create',reason:'',fingerprint:'a'.repeat(64),input:{source:{scope:'asset_purchase',owner_document_id:id(10),advance_event_id:id(11)},date:'2026-12-10',amount_minor:'800000000',reference:'Pengembalian sisa uang muka',cash_account:'1110'}};
+const display={label:'DP pemasok',date:'2026-12-10',amount_minor:'800000000',reference:'Pengembalian sisa uang muka'};
+const key=(s= session)=>'lajur-supplier-money-pending:'+s.actor_id+':'+s.company_id;
+beforeEach(()=>sessionStorage.clear());afterEach(()=>vi.restoreAllMocks());
+describe('Supplier financial exact recovery',()=>{
+ it('retains the exact refund body on reload without making a request',()=>{const fetch=vi.spyOn(globalThis,'fetch');const v=remember(session,command,display);expect(pending(session)).toEqual(v);expect(fetch).not.toHaveBeenCalled();expect(JSON.parse(sessionStorage.getItem(key())!)).toEqual(v);});
+ it('keeps both legacy invoice version and each batch allocation unchanged',()=>{const p:WriteCommand={...command,kind:'batch_payment',input:{supplier_id:id(20),date:display.date,amount_minor:'800000000',reference:display.reference,cash_account:'1110',allocations:[{source:{scope:'direct_goods',document_id:id(21),version_id:id(21),revision:1},amount_minor:'300000000'},{source:{scope:'asset_purchase',document_id:id(22),version_id:id(23),revision:2},amount_minor:'500000000'}]}};const v=remember(session,p,display);expect(pending(session)).toEqual(v);expect(v.command).toEqual(p);});
+ it('holds an inconsistent or corrupt record rather than silently clearing it',()=>{const v=remember(session,command,display);for(const value of [{...v,display:{...display,amount_minor:'1'}},{...v,command:{...command,company_id:id(99)}},{request_id:command.request_id}]){const raw=JSON.stringify(value);sessionStorage.setItem(key(),raw);expect(pending(session)).toMatchObject({invalid:true});expect(sessionStorage.getItem(key())).toBe(raw);}});
+ it('isolates actors and companies while preserving their pending records',()=>{const v=remember(session,command,display);expect(pending({...session,company_id:id(99)})).toBeNull();expect(pending({...session,actor_id:id(99)})).toBeNull();expect(pending(session)).toEqual(v);});
+ it('does not dispatch or claim recovery if storage fails',()=>{vi.spyOn(Storage.prototype,'setItem').mockImplementation(()=>{throw Error('quota');});expect(()=>remember(session,command,display)).toThrow(/tidak ada pengiriman baru/i);});
+ it('keeps delete audit summary separate from its empty command input',()=>{const p:WriteCommand={...command,action:'delete',revision:1,reason:'Salah catat',input:null};expect(pending(session)).toBeNull();remember(session,p,display);expect(pending(session)).toMatchObject({command:{action:'delete',input:null},display});expect(forget(session)).toBe(true);expect(pending(session)).toBeNull();});
+});

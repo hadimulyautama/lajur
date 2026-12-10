@@ -25,6 +25,15 @@ class PurchasingShell(unittest.TestCase):
   doc=str(uuid4())
   for path in ('tagihan','retur','refund','sumber/invoice','sumber/return','sumber/refund','baru/invoice/'+doc,'dokumen/'+doc,'dokumen/'+doc+'/ubah','dokumen/'+doc+'/hapus','dokumen/'+doc+'/duplikat'):
    with self.subTest(path=path):self.assertEqual(self.client.get(shell.BASE+'/'+path).status_code,200)
+ def test_supplier_money_routes_are_closed_and_feature_gated(self):
+  doc=str(uuid4());paths=('uangsupplier','uangsupplier/baru/advance_refund','uangsupplier/baru/batch_payment','uangsupplier/dokumen/'+doc,'uangsupplier/dokumen/'+doc+'/ubah','uangsupplier/dokumen/'+doc+'/hapus')
+  with patch.dict(os.environ,LAJUR_SUPPLIER_MONEY71_ENABLED='0'):
+   for path in paths:self.assertEqual(self.client.get(shell.BASE+'/'+path).status_code,404)
+  self.auth.assert_not_called()
+  with patch.dict(os.environ,LAJUR_SUPPLIER_MONEY71_ENABLED='1'):
+   for path in paths:self.assertEqual(self.client.get(shell.BASE+'/'+path).status_code,200)
+   for path in ('uangsupplier/baru/arbitrary','uangsupplier/dokumen/'+doc+'/duplikat','uangsupplier/dokumen/not-an-id'):
+    self.assertEqual(self.client.get(shell.BASE+'/'+path).status_code,404)
  def test_disabled_or_unknown_path_is_not_an_entrypoint(self):
   with patch.dict(os.environ,LAJUR_PURCHASING69_ENABLED='0'):
    self.assertEqual(self.client.get(shell.BASE+'/tagihan').status_code,404)

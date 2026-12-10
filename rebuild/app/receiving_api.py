@@ -30,6 +30,8 @@ class EndpointProfile:
 RECEIVING=EndpointProfile(PREFIX,'LAJUR_RECEIVING_ENABLED','LAJUR_POSTING_ENABLED','Penerimaan Barang')
 PURCHASING=EndpointProfile('/api/v1/purchasing/settlements','LAJUR_PURCHASING69_ENABLED','LAJUR_PURCHASING69_POSTING','Penyelesaian Pembelian')
 ADVANCES=EndpointProfile('/api/v1/purchasing/advances','LAJUR_PURCHASING70_ENABLED','LAJUR_PURCHASING70_POSTING','DP Pembelian')
+SUPPLIER_MONEY=EndpointProfile('/api/v1/purchasing/supplier-money','LAJUR_SUPPLIER_MONEY71_ENABLED','LAJUR_SUPPLIER_MONEY71_POSTING','Pembayaran & pengembalian DP pemasok')
+LOT_CONVERSION=EndpointProfile('/api/v1/inventory/lot-conversions','LAJUR_PHYSICAL_LOTS72_ENABLED','LAJUR_PHYSICAL_LOTS72_POSTING','Konversi Produk per Lot')
 
 def writable(profile):
     return os.environ.get('LAJUR_POSTING_ENABLED')=='1'and os.environ.get(profile.posting_env)=='1'
@@ -105,11 +107,11 @@ def _response_context(request,active,resolved):
     if web._session(request)!=active:raise web.HTTPException(409,'Sesi atau perusahaan berubah.')
 
 def _dispatch(request,suffix,body,profile=RECEIVING):
-    method=request.method;request_id=None;writing=method=='POST'and(suffix=='/commands'or profile==ADVANCES and suffix=='/cancel-request');dispatched=False
+    method=request.method;request_id=None;writing=method=='POST'and(suffix=='/commands'or profile in(ADVANCES,SUPPLIER_MONEY)and suffix=='/cancel-request'or profile is LOT_CONVERSION and suffix in('/apply','/cancel'));dispatched=False
     if not _budget.acquire(blocking=False):return error('unavailable','Penerimaan sedang sibuk. Coba lagi.',503)
     try:
         active=web._session(request)
-        if profile not in(RECEIVING,PURCHASING,ADVANCES):return error('forbidden','Kanal transaksi tidak tersedia.',403)
+        if profile not in(RECEIVING,PURCHASING,ADVANCES,SUPPLIER_MONEY,LOT_CONVERSION):return error('forbidden','Kanal transaksi tidak tersedia.',403)
         if os.environ.get(profile.enabled_env)!='1':
             return error('unavailable',profile.label+' belum diaktifkan.',503)
         if writing and not writable(profile):return error('forbidden','Pencatatan transaksi sedang dinonaktifkan.',403)
@@ -167,8 +169,9 @@ async def proxy(request,suffix,profile=RECEIVING):
 def _bootstrap(request,profile=RECEIVING):
     try:
         active=web._session(request)
-        if profile not in(RECEIVING,PURCHASING,ADVANCES):return error('forbidden','Kanal transaksi tidak tersedia.',403)
+        if profile not in(RECEIVING,PURCHASING,ADVANCES,SUPPLIER_MONEY,LOT_CONVERSION):return error('forbidden','Kanal transaksi tidak tersedia.',403)
         if os.environ.get(profile.enabled_env)!='1':return error('unavailable',profile.label+' belum diaktifkan.',503)
+        if profile is LOT_CONVERSION and request.headers.getlist('x-lajur-company')!=[str(active[1])]:return error('conflict','Perusahaan telah berubah. Buka kembali halaman.',409,field='company_id')
         resolved=resolve(request,active)
         csrf=request.cookies.get('lajur_csrf','')
         if not re.fullmatch('[A-Za-z0-9_-]{40,100}',csrf)or not hmac.compare_digest(hashlib.sha256(csrf.encode()).hexdigest(),active[2]):

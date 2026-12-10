@@ -11,3 +11,16 @@ __pycache__/
 frontend/node_modules/
 frontend/dist/
 backend/target/
+
+# Raw supplier/lot QA remains local + byte-verified private archive.
+/docs/qa/paket-pemasok-lot71/**/*.json
+/docs/qa/paket-pemasok-lot71/**/*.jsonl
+/docs/qa/paket-pemasok-lot71/**/*.log
+/docs/qa/paket-pemasok-lot71/**/*.diff
+/docs/qa/paket-pemasok-lot71/**/*.png
+!/docs/qa/paket-pemasok-lot71/LOT72-PINS-SEALED.json
+!/docs/qa/paket-pemasok-lot71/EVIDENCE-ARCHIVE-MANIFEST.json
+!/docs/qa/paket-pemasok-lot71/FINAL-LOCAL-QA.json
+!/docs/qa/paket-pemasok-lot71/browser/qa-final-lot72-readonly-5a-reconnect-390/deleted-detail.png
+!/docs/qa/paket-pemasok-lot71/browser/qa-final-lot72-readonly-5a-reconnect-1366/deleted-detail.png
+/docs/qa/paket-pemasok-lot71/**/*.private

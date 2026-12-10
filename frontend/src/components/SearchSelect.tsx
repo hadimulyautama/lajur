@@ -18,14 +18,14 @@ type Props = {
 export function SearchSelect({label,value,onChange,load,scope,required=false,disabled=false,onAccessChanged,id}: Props) {
   const generated=useId(); const inputId=id ?? 'choice-'+generated; const listId=inputId+'-list'; const noteId=inputId+'-note';
   const input=useRef<HTMLInputElement>(null); const root=useRef<HTMLDivElement>(null);
-  const committed=useRef<Choice|null>(value); const previousScope=useRef(scope);
+  const committed=useRef<Choice|null>(value); const [previousScope,setPreviousScope]=useState(scope);
   const [text,setText]=useState(value?.label ?? ''); const [editing,setEditing]=useState(false);
   const [query,setQuery]=useState(''); const [open,setOpen]=useState(false); const [activeId,setActiveId]=useState<string|null>(null);
   const [accessLost,setAccessLost]=useState(false); const [composing,setComposing]=useState(false); const cache=useQueryClient();
-  const scopeChanged=previousScope.current!==scope;
+  const scopeChanged=previousScope!==scope;
   useEffect(()=>{ if(!editing){setText(value?.label ?? '');committed.current=value;} },[value,editing]);
   useEffect(()=>{if(composing)return;const timer=setTimeout(()=>setQuery(editing ? text.trim() : ''),200);return()=>clearTimeout(timer);},[text,editing,composing]);
-  useEffect(()=>{if(previousScope.current!==scope){const old=previousScope.current;previousScope.current=scope;void cache.cancelQueries({queryKey:['lajur-choice',old]});cache.removeQueries({queryKey:['lajur-choice',old]});committed.current=null;setText('');setEditing(false);setQuery('');setOpen(false);setAccessLost(false);onChange(null,'scope');}},[scope,cache,onChange]);
+  useEffect(()=>{if(previousScope!==scope){const old=previousScope;setPreviousScope(scope);void cache.cancelQueries({queryKey:['lajur-choice',old]});cache.removeQueries({queryKey:['lajur-choice',old]});committed.current=null;setText('');setEditing(false);setQuery('');setOpen(false);setAccessLost(false);onChange(null,'scope');}},[scope,previousScope,cache,onChange]);
   const result=useInfiniteQuery({queryKey:['lajur-choice',scope,query],initialPageParam:1,
     queryFn:async({pageParam,signal})=>{const page=await load(query,pageParam,signal);if(page.page!==pageParam||!Array.isArray(page.items)||page.items.length>20||page.items.some(x=>typeof x.value!=='string'||typeof x.label!=='string'))throw new Error('Kontrak pilihan tidak sesuai.');return page;},
     getNextPageParam:last=>last.more ? last.page+1 : undefined,enabled:open&&!disabled&&!accessLost&&!scopeChanged,retry:false,staleTime:0,gcTime:0});
@@ -48,7 +48,7 @@ export function SearchSelect({label,value,onChange,load,scope,required=false,dis
         autoComplete="off" maxLength={160} aria-autocomplete="list" aria-expanded={open} aria-controls={listId}
         aria-activedescendant={open&&active>=0 ? listId+'-'+active : undefined} aria-describedby={noteId} aria-invalid={editing||accessLost ? true : undefined}
         placeholder={'Ketik atau pilih '+label.toLowerCase()}
-        onCompositionStart={()=>setComposing(true)} onCompositionEnd={()=>setComposing(false)} onFocus={()=>{if(!accessLost)setOpen(true);}} onChange={event=>{if(accessLost)return;if(!editing)committed.current=value;setEditing(true);setText(event.target.value);setOpen(true);setActiveId(null);onChange(null,'edit');}}
+        onCompositionStart={()=>setComposing(true)} onCompositionEnd={()=>setComposing(false)} onFocus={()=>{if(!accessLost)setOpen(true);}} onClick={()=>{if(!accessLost)setOpen(true);}} onChange={event=>{if(accessLost)return;if(!editing)committed.current=value;setEditing(true);setText(event.target.value);setOpen(true);setActiveId(null);onChange(null,'edit');}}
         onBlur={event=>{if(!root.current?.contains(event.relatedTarget as Node))setOpen(false);}}
         onKeyDown={event=>{if(accessLost){if(event.key==='Enter')event.preventDefault();return;}if(event.nativeEvent.isComposing)return;
           if(event.key==='ArrowDown'||event.key==='ArrowUp'){event.preventDefault();setOpen(true);const next=rows.length ? Math.max(0,Math.min(rows.length-1,active+(event.key==='ArrowDown'?1:-1))) : -1;setActiveId(next>=0?rows[next].value:null);}

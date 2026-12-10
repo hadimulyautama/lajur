@@ -2,3 +2,6 @@ pub mod receiving;
 pub mod purchasing;
 
 pub mod advances;
+
+pub mod supplier_money;
+pub mod lot_conversion;

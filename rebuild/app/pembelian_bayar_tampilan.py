@@ -8,8 +8,8 @@ PAYMENT_BASE="/pembelian/pembayaran"
 STYLE='<style>.payment-summary{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px;margin:16px 0}.payment-summary p{margin:0;padding:14px;border:1px solid #b4ccbb;border-radius:10px;min-width:0;overflow-wrap:anywhere}.payment-summary strong{display:block;font-size:1.25rem;font-variant-numeric:tabular-nums;white-space:nowrap}.payment-summary .remaining{background:#eef6ef;border-color:#2e633c}.payment-card{padding:16px;border:1px solid #cad7ce;border-radius:10px;margin:12px 0;overflow-wrap:anywhere}.payment-card .amount{font-weight:700;white-space:nowrap;font-variant-numeric:tabular-nums}.payment-fields{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px}.payment-fields>*{min-width:0;overflow-wrap:anywhere}@media(max-width:1050px){.payment-summary,.payment-fields{grid-template-columns:minmax(0,1fr)}}</style>'
 
 def summary_html(invoice,state):
-    status='Dikoreksi' if invoice['pengganti'] else 'Dihapus' if invoice['pembalik'] else domain.status(state['paid'],invoice['total'])
-    cards=''.join('<p'+(' class="remaining"' if label=='Sisa utang' else '')+'>'+label+'<strong>'+purchase.money(value)+'</strong></p>' for label,value in [('Nilai tagihan',invoice['total']),('Dibayar',state['paid']),('Sisa utang',state['remaining'])])
+    status='Dikoreksi' if invoice['pengganti'] else 'Dihapus' if invoice['pembalik'] else domain.status(state.get('settled',state['paid']),invoice['total'])
+    cards=''.join('<p'+(' class="remaining"' if label=='Sisa utang' else '')+'>'+label+'<strong>'+purchase.money(value)+'</strong></p>' for label,value in [('Nilai tagihan',invoice['total']),('Pembayaran dan alokasi DP'if state.get('allocated',0)else'Dibayar',state.get('settled',state['paid'])),('Sisa utang',state['remaining'])])
     # Historical invoice totals are never presented as a current payable.
     if invoice['pengganti'] or invoice['pembalik']:return '<p>Status dokumen: '+status+' · nilai versi ini merupakan histori; utangnya telah dibalik.</p>'
     return '<p>Status pembayaran: <strong>'+status+'</strong> · seluruh pembayaran tercatat.</p><div class="payment-summary">'+cards+'</div>'
@@ -28,9 +28,13 @@ def section(conn,invoice,page=1):
     for rid,source,kind,when,amount,cash,name,journal,ref,created in st['history']:
         if kind!='bayar':continue
         rev=reversals.get(rid)
+        group=st.get('groups',{}).get(str(rid));action=st.get('payment_actions',{}).get(str(rid))
         out+='<article class="payment-card" data-row-key="payment:'+str(rid)+'"><p><strong>'+tanggal_tampil(when)+'</strong> · '+('Dihapus' if rev else 'Tercatat')+'</p><p>'+text(cash)+' · '+text(name)+'</p><p class="amount">'+purchase.money(amount)+'</p><p>'+text(ref or 'Tanpa referensi')+'</p><p><a href="/jurnal/'+str(journal)+'">'+text(numbers.get(journal,'Jurnal pembayaran'))+'</a></p>'
+        if group:out+='<p><a href="'+text(group['detail_path'])+'">'+text(group['number'])+' · Pembayaran gabungan</a></p>'
         if rev:out+='<p>Pembalik '+tanggal_tampil(rev[3])+' · <a href="/jurnal/'+str(rev[7])+'">'+text(numbers.get(rev[7],'Buka jurnal pembalik'))+'</a></p>'
-        elif gate.writable():out+='<p><a href="'+PAYMENT_BASE+'/'+str(rid)+'/hapus">Hapus pembayaran</a></p>'
+        elif not group and gate.writable()and(action is None or action['can_delete']):out+='<p><a href="'+PAYMENT_BASE+'/'+str(rid)+'/hapus">Hapus pembayaran</a></p>'
+        if not rev and action and not action['can_delete']and action.get('hold_reason'):out+='<p>'+text(action['hold_reason'])+'</p>'
         out+='<p>Dicatat '+waktu_tampil(created)+'.</p></article>'
     out+='</div>'+history_controls([r for r in st['history'] if r[2]=='bayar']+([None] if st['more'] else []),'bayar_page','Pembayaran per halaman')
-    return out+'<p>Ubah pembayaran belum tersedia. Salah catat dapat dihapus per pembayaran jika periode asal terbuka, lalu dicatat ulang. Tagihan yang memiliki riwayat pembayaran belum dapat diubah/dihapus pada tahap ini; alokasi tidak dipindahkan.</p>'
+    if st.get('groups'):out+='<p>Riwayat ini memuat pembayaran kas/bank. Pembayaran gabungan dikelola sebagai satu dokumen melalui tautannya; alokasi DP ditampilkan pada ringkasan.</p>'
+    return out+'<p>Ubah pembayaran tunggal belum tersedia. Salah catat dapat dihapus per pembayaran jika periode asal terbuka, lalu dicatat ulang. Tagihan yang memiliki riwayat pembayaran belum dapat diubah/dihapus pada tahap ini; alokasi tidak dipindahkan.</p>'

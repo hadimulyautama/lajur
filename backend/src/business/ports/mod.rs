@@ -21,3 +21,6 @@ pub trait ReceivingRepository: Send + Sync {
 }
 
 pub mod advances;
+
+pub mod supplier_money;
+pub mod lot_conversion;

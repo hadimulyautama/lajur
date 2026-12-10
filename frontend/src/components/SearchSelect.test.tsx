@@ -5,7 +5,7 @@ import userEvent from '@testing-library/user-event';
 import { QueryClient,QueryClientProvider } from '@tanstack/react-query';
 import { SearchSelect,ChoiceAccessChanged,type Choice,type LoadChoices } from './SearchSelect';
 const old={value:'old-id',label:'Pemasok Lama'};
-function Harness({load,scope='actor-a:company-a:pemasok',initial=old,onSave=vi.fn()}:{load:LoadChoices;scope?:string;initial?:Choice;onSave?:()=>void}){
+function Harness({load,scope='actor-a:company-a:pemasok',initial=old,onSave=vi.fn()}:{load:LoadChoices;scope?:string;initial?:Choice|null;onSave?:()=>void}){
  const [value,setValue]=useState<Choice|null>(initial);
  return <form onSubmit={e=>{e.preventDefault();onSave();}}><SearchSelect label="Pemasok" value={value} onChange={setValue} load={load} scope={scope} required/><input type="hidden" name="pemasok" value={value?.value??''}/><button type="submit">Simpan</button><output aria-label="ID terpilih">{value?.value??''}</output></form>;
 }
@@ -80,5 +80,20 @@ describe('SearchSelect satu field',()=>{
  });
  it('clears choices and requires reload when server reports a changed company/access',async()=>{
   const save=vi.fn();const{user,container}=setup(async()=>{throw new ChoiceAccessChanged('changed');},{onSave:save});await user.click(screen.getByRole('combobox'));await waitFor(()=>expect(screen.getByRole('combobox')).toHaveAttribute('aria-disabled','true'));expect(container.querySelector('input[name=pemasok]')).toHaveValue('');expect(screen.getByText('Akses atau perusahaan berubah. Buka kembali halaman.')).toBeInTheDocument();await user.click(screen.getByRole('button',{name:'Simpan'}));expect(save).not.toHaveBeenCalled();expect(screen.getByRole('combobox')).toBeInvalid();
+ });
+});
+
+describe('SearchSelect scope and repeated use regressions',()=>{
+ it('keeps an empty chooser enabled after a scope change with no other state change',async()=>{
+  const load=vi.fn(async(_q:string,n:number)=>({items:[{value:'new-company-item',label:'Pilihan perusahaan baru'}],page:n,more:false}));
+  const {user,client,rerender}=setup(load,{initial:null});
+  rerender(<QueryClientProvider client={client}><Harness load={load} initial={null} scope="actor-a:company-b:empty"/></QueryClientProvider>);
+  await waitFor(()=>expect(screen.getByRole('combobox')).toBeEnabled());await user.click(screen.getByRole('combobox'));
+  expect(await screen.findByRole('option',{name:'Pilihan perusahaan baru'})).toBeInTheDocument();
+ });
+ it('reopens a selected focused chooser on click without requiring a blur or typing',async()=>{
+  const {user}=setup(async(q,n)=>page(q,n));const input=screen.getByRole('combobox');
+  await user.click(input);await user.click(await screen.findByRole('option',{name:'Pilihan Awal'}));expect(input).toHaveFocus();expect(input).toHaveAttribute('aria-expanded','false');
+  await user.click(input);expect(input).toHaveAttribute('aria-expanded','true');expect(await screen.findByRole('option',{name:/Pilihan Awal/})).toBeInTheDocument();
  });
 });
