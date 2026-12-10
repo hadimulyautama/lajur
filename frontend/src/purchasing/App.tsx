@@ -1,3 +1,4 @@
+import {RecoveryHold,missingRecovery} from '../components/RecoveryHold';
 import {SupplierMoneyApplication} from '../supplier-money/App';
 import {AdvancesApplication,InvoiceAdvanceAction} from '../advances/App';
 import {useEffect,useRef,useState} from 'react';
@@ -6,7 +7,7 @@ import {createBrowserRouter,RouterProvider,Link,Routes,Route,useLocation,useNavi
 import {PagedTransactions,useMobileList,useAppendObserver,type TransactionRow} from '../components/PagedTransactions';
 import {ChoiceAccessChanged,type LoadChoices} from '../components/SearchSelect';
 import {DocumentForm} from './DocumentForm';
-import {ApiError,accessChanged,call,date,forget,pending,rupiah,scope,type Kind,type Pending,type Schema,type Session,type Stored} from './api';
+import {ApiError,accessChanged,call,date,forget,pending,rupiah,scope,type Kind,type Pending,type InvalidPending,type Schema,type Session,type Stored} from './api';
 import '../receiving/receiving.scss';
 const labels:Record<Kind,string>={invoice:'Tagihan',return:'Retur',refund:'Refund'};
 const routes:Record<Kind,string>={invoice:'/tagihan',return:'/retur',refund:'/refund'};
@@ -27,9 +28,10 @@ function returnPath(raw:unknown,fallback='/tagihan'){
  return fallback;
 }
 function Back({to}:{to?:string}){const location=useLocation();return <Link className="btn btn-outline-secondary back-link" to={to??returnPath(location.state?.returnTo)}>← Kembali</Link>;}
-function Recovery({session,value,resolved,onAccessLost}:{session:Session;value:Pending;resolved:(ack:Schema['PurchaseApplied'])=>void;onAccessLost:()=>void}){
+export function Recovery({session,value,resolved,onAccessLost}:{session:Session;value:Pending|InvalidPending;resolved:(ack:Schema['PurchaseApplied'])=>void;onAccessLost:()=>void}){
  const[busy,setBusy]=useState(false),[error,setError]=useState('');
- const check=async()=>{if(busy)return;setBusy(true);setError('');try{const ack=await call<Schema['PurchaseApplied']>('/requests/'+value.request_id,session);if(ack.document_id!==value.document_id||ack.event_id!==value.event_id)throw new Error('Status tidak cocok; jangan membuat ulang transaksi.');forget(session);resolved(ack);}catch(e){if(accessChanged(e))onAccessLost();setError(e instanceof ApiError&&e.status===404?'Belum ditemukan. Ini belum membuktikan Simpan gagal; periksa lagi setelah proses selesai, tanpa membuat transaksi baru.':message(e));}finally{setBusy(false);}};
+ const check=async()=>{if(busy||'invalid'in value)return;setBusy(true);setError('');try{const ack=await call<Schema['PurchaseApplied']>('/requests/'+value.request_id,session);if(ack.document_id!==value.document_id||ack.event_id!==value.event_id)throw new Error('Status tidak cocok; jangan membuat ulang transaksi.');forget(session);resolved(ack);}catch(e){if(accessChanged(e))onAccessLost();setError(e instanceof ApiError&&e.status===404?'Belum ditemukan. Ini belum membuktikan Simpan gagal; periksa lagi setelah proses selesai, tanpa membuat transaksi baru.':message(e));}finally{setBusy(false);}};
+ if('invalid'in value)return <RecoveryHold value={value}/>;
  return <section role="alert" className="receiving-error"><h2>Periksa hasil Simpan</h2><p>Permintaan yang sama sedang diperiksa. Meninggalkan halaman tidak membatalkan proses Simpan.</p><button type="button" className="btn btn-primary" disabled={busy} onClick={()=>void check()}>{busy?'Memeriksa…':'Periksa status'}</button>{error&&<p>{error}</p>}</section>;
 }
 function status(row:Schema['PurchaseDocumentSummary']){
@@ -119,7 +121,7 @@ function Detail({session,onAccessLost}:{session:Session;onAccessLost:()=>void}){
 function Workspace({session}:{session:Session}){
  const location=useLocation(),navigate=useNavigate();const[uncertain,setUncertain]=useState(()=>pending(session));const[lost,setLost]=useState(false);
  const previous=useRef(location.pathname);useEffect(()=>{if(previous.current!==location.pathname){previous.current=location.pathname;document.querySelector<HTMLElement>('#main-content')?.focus({preventScroll:true});}},[location.pathname]);
- const onAccessLost=()=>setLost(true);const onUncertain=()=>setUncertain(pending(session));
+ const onAccessLost=()=>setLost(true);const onUncertain=()=>setUncertain(pending(session)??missingRecovery());
  return <><header className="receiving-workspace-header"><h1>Pembelian</h1><nav className="receiving-breadcrumb" aria-label="Jejak halaman"><span>Pembelian</span><span aria-hidden="true"> / </span>{location.pathname.startsWith('/dp/')?<span>Uang muka pemasok</span>:<Link to="/tagihan">Tagihan & Retur</Link>}{location.pathname.startsWith('/dokumen/')&&<><span aria-hidden="true"> / </span><span aria-current="page">Dokumen</span></>}</nav><nav aria-label="Tahapan Pembelian"><a href="/pembelian?tab=penawaran">Penawaran</a><a href="/pembelian?tab=pemesanan">Pemesanan</a><a href="/pembelian/penerimaan">Penerimaan</a><Link to="/tagihan" aria-current={location.pathname==='/tagihan'?'page':undefined}>Tagihan</Link><Link to="/uangsupplier" aria-current={location.pathname.startsWith('/uangsupplier')?'page':undefined}>Pembayaran & DP</Link><Link to="/retur" aria-current={location.pathname==='/retur'||location.pathname==='/refund'?'page':undefined}>Retur</Link></nav></header>
   {lost?<State error={new Error('Akses atau perusahaan berubah. Buka kembali halaman pada perusahaan yang benar.')}/>:uncertain?<Recovery session={session} value={uncertain} onAccessLost={onAccessLost} resolved={ack=>{setUncertain(null);refreshApplied(session,ack.document_id);navigate('/dokumen/'+ack.document_id,{replace:true});}}/>:<Routes>
    <Route path="/" element={<List session={session} kind="invoice" onAccessLost={onAccessLost}/>}/>{(['invoice','return','refund']as const).map(kind=><Route key={kind} path={routes[kind]} element={<List session={session} kind={kind} onAccessLost={onAccessLost}/>}/>)}

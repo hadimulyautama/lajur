@@ -37,3 +37,9 @@ backend/target/
 !/docs/qa/payment_correction73/PIN-SEALED.json
 !/docs/qa/payment_correction73/EVIDENCE-ARCHIVE-MANIFEST.json
 !/docs/qa/payment_correction73/FINAL-LOCAL-QA.json
+
+# Runtime QA/evidence remains private; release summary is tracked.
+/docs/qa/shared_recovery92/*.json
+/docs/qa/shared_recovery92/*.log
+/docs/qa/shared_recovery92/*.png
+/docs/qa/shared_recovery92/browser/

@@ -1,7 +1,8 @@
+import {RecoveryHold,missingRecovery} from '../components/RecoveryHold';
 import {Fragment,useEffect,useLayoutEffect,useRef,useState} from 'react';
 import {QueryClient,QueryClientProvider,useInfiniteQuery,useQuery} from '@tanstack/react-query';
 import {createBrowserRouter,RouterProvider,Link,Route,Routes,useNavigate,useParams,useSearchParams,useLocation} from 'react-router-dom';
-import {ApiError,request,scope,pending,pendingKey,forget,date,rupiah,returnPath,type Schema,type Session,type Pending} from './api';
+import {ApiError,request,scope,pending,pendingKey,forget,date,rupiah,returnPath,type Schema,type Session,type Pending,type InvalidPending} from './api';
 import {ReceiptForm} from './ReceiptForm';
 import {call as settlementRead,type Schema as SettlementSchema} from '../purchasing/api';
 import './receiving.scss';
@@ -10,13 +11,14 @@ const labels={physical_only:'Tiba fisik — belum masuk stok buku',recognized:'S
 function errorText(e:unknown){return e instanceof Error?e.message:'Data belum dapat dimuat.';}
 function State({error,retry}:{error?:unknown;retry?:()=>void}){return error?<div className="receiving-error" role="alert">{errorText(error)}{retry&&<button type="button" className="btn btn-outline-secondary" onClick={retry}>Coba lagi</button>}</div>:<div className="receiving-skeleton" aria-label="Memuat data" role="status"><span/><span/><span/></div>;}
 function Back({to,children='Kembali'}:{to?:string;children?:string}){const location=useLocation();return <Link to={to??returnPath(location.state?.returnTo)} className="btn btn-outline-secondary back-link"><span aria-hidden="true">←</span> {children}</Link>;}
-function Recovery({session,value,onResolved}:{session:Session;value:Pending;onResolved:(ack:Schema['Applied'])=>void}){
+export function Recovery({session,value,onResolved}:{session:Session;value:Pending|InvalidPending;onResolved:(ack:Schema['Applied'])=>void}){
  const [error,setError]=useState('');const [checking,setChecking]=useState(false);
- const check=async()=>{if(checking)return;setChecking(true);setError('');try{
+ const check=async()=>{if(checking||'invalid'in value)return;setChecking(true);setError('');try{
   const ack=await request<Schema['Applied']>('/requests/'+value.request_id,session);
   if(ack.receipt_id!==value.receipt_id||ack.event_id!==value.event_id)throw new Error('Status tidak cocok. Jangan membuat ulang transaksi.');
   forget(session);onResolved(ack);
  }catch(e){setError(e instanceof ApiError&&e.status===404?'Belum ditemukan. Ini belum membuktikan Simpan gagal; jangan membuat penerimaan baru. Periksa lagi setelah proses selesai.':errorText(e));}finally{setChecking(false);}};
+ if('invalid'in value)return <RecoveryHold value={value}/>;
  return <section className="receiving-error" role="alert"><h2>Periksa hasil Simpan</h2><p>Permintaan {value.request_id}. Meninggalkan halaman tidak membatalkan proses Simpan. Formulir dikunci agar tidak tercatat dua kali.</p><button type="button" className="btn btn-primary" disabled={checking} onClick={()=>void check()}>{checking?'Memeriksa…':'Periksa status'}</button>{error&&<p>{error}</p>}</section>;
 }
 function List({session,orders=false}:{session:Session;orders?:boolean}){
@@ -89,12 +91,12 @@ function Detail({session}:{session:Session}){
  </>;
 }
 function Workspace({session}:{session:Session}){
- const navigate=useNavigate();const location=useLocation();const previousPath=useRef(location.pathname);useEffect(()=>{if(previousPath.current!==location.pathname){previousPath.current=location.pathname;document.querySelector<HTMLElement>('#main-content')?.focus({preventScroll:true});}},[location.pathname]);const[pendingValue,setPendingValue]=useState<Pending|null>(()=>pending(session));const[accessLost,setAccessLost]=useState(false);
+ const navigate=useNavigate();const location=useLocation();const previousPath=useRef(location.pathname);useEffect(()=>{if(previousPath.current!==location.pathname){previousPath.current=location.pathname;document.querySelector<HTMLElement>('#main-content')?.focus({preventScroll:true});}},[location.pathname]);const[pendingValue,setPendingValue]=useState<Pending|InvalidPending|null>(()=>pending(session));const[accessLost,setAccessLost]=useState(false);
  return <><header className="receiving-workspace-header"><h1>Pembelian</h1><nav className="receiving-breadcrumb" aria-label="Jejak halaman"><span>Pembelian</span><span aria-hidden="true"> / </span>{location.pathname==='/'?<span aria-current="page">Penerimaan</span>:<><Link to="/">Penerimaan</Link><span aria-hidden="true"> / </span><span>{location.pathname.startsWith('/new/')?'Terima barang':location.pathname==='/orders'?'Pilih Pemesanan':location.pathname.endsWith('/edit')?'Ubah penerimaan':'Detail penerimaan'}</span></>}</nav><nav aria-label="Tahapan Pembelian"><a href="/pembelian?tab=penawaran">Penawaran</a><a href="/pembelian?tab=pemesanan">Pemesanan</a><Link to="/" aria-current="page">Penerimaan</Link><a href="/pembelian/tagihan">Tagihan</a><a href="/pembelian/utang">Utang Pemasok</a></nav></header>
   {accessLost?<div role="alert" className="receiving-error">Akses atau perusahaan berubah. Pencatatan dihentikan. Buka kembali halaman pada perusahaan yang benar.<button type="button" className="btn btn-outline-secondary" onClick={()=>window.location.reload()}>Muat ulang</button></div>:pendingValue?<Recovery session={session} value={pendingValue} onResolved={ack=>{setPendingValue(null);void client.invalidateQueries({queryKey:['receiving',...scope(session)]});navigate('/'+ack.receipt_id,{replace:true});}}/>:<Routes>
    <Route path="/" element={<List session={session}/>}/><Route path="/orders" element={<List session={session} orders/>}/>
-   <Route path="/new/:orderId" element={<Editor session={session} onUncertain={()=>setPendingValue(pending(session))} onAccessLost={()=>setAccessLost(true)}/>}/>
-   <Route path="/:id/edit" element={<Editor session={session} onUncertain={()=>setPendingValue(pending(session))} onAccessLost={()=>setAccessLost(true)}/>}/>
+   <Route path="/new/:orderId" element={<Editor session={session} onUncertain={()=>setPendingValue(pending(session)??missingRecovery())} onAccessLost={()=>setAccessLost(true)}/>}/>
+   <Route path="/:id/edit" element={<Editor session={session} onUncertain={()=>setPendingValue(pending(session)??missingRecovery())} onAccessLost={()=>setAccessLost(true)}/>}/>
    <Route path="/:id" element={<Detail session={session}/>}/><Route path="*" element={<div>Halaman tidak ditemukan.<Back/></div>}/>
   </Routes>}
  </>;

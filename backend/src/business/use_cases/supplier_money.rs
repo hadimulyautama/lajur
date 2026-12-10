@@ -36,9 +36,7 @@ impl<R: SupplierMoneyRepository> SupplierMoney<R> {
     }
 }
 pub fn validate_read(actor: &Actor, q: ReadQuery) -> Result<ValidatedRead, Failure> {
-    if !actor.company_admin || actor.company != q.company {
-        return Err(Failure::forbidden());
-    }
+    crate::business::services::authority::require_company_admin(actor, &q.company)?;
     if q.page == 0 || q.page > 100_000 || ![10, 20, 50, 100].contains(&q.per_page) {
         return Err(Failure::invalid(
             "page",

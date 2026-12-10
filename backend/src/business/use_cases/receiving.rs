@@ -14,9 +14,7 @@ impl<R: ReceivingRepository> Receiving<R> {
         Self { repository }
     }
     pub async fn read(&self, actor: &Actor, query: ReadQuery) -> Result<ReadReply, Failure> {
-        if !actor.company_admin || actor.company != query.company {
-            return Err(Failure::forbidden());
-        }
+        crate::business::services::authority::require_company_admin(actor, &query.company)?;
         text(&query.q, 160, false, "q")?;
         if query.page == 0 || query.page > 10000 || ![10, 20, 50, 100].contains(&query.per_page) {
             return Err(Failure::invalid(
@@ -70,9 +68,7 @@ fn validate(
     today: Day,
     writing: bool,
 ) -> Result<ValidatedCommand, Failure> {
-    if !actor.company_admin || actor.company != command.company {
-        return Err(Failure::forbidden());
-    }
+    crate::business::services::authority::require_company_admin(actor, &command.company)?;
     let identities = [
         &command.request,
         &command.event,
@@ -95,17 +91,12 @@ fn validate(
             "Revisi atau tindakan tidak sesuai.",
         ));
     }
-    let valid_fingerprint = command.fingerprint.as_ref().is_some_and(|v| {
-        v.len() == 64
-            && v.bytes()
-                .all(|b| b.is_ascii_digit() || (b'a'..=b'f').contains(&b))
-    });
-    if writing && !valid_fingerprint || command.fingerprint.is_some() && !valid_fingerprint {
-        return Err(Failure::invalid(
-            "fingerprint",
-            "Pratinjau perlu diperbarui sebelum Simpan.",
-        ));
-    }
+    crate::business::services::financial_envelope::validate_fingerprint(
+        command.fingerprint.as_deref(), writing,
+    ).map_err(|mut error| {
+        error.message = "Pratinjau perlu diperbarui sebelum Simpan.";
+        error
+    })?;
     text(
         &command.reason,
         240,
