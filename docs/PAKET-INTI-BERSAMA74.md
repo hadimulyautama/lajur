@@ -63,3 +63,56 @@ helper rollback, dan arsip privat diverifikasi. SHA arsip:
 
 Belum ada SQL74 di Beta. Metadata/readiness, migrasi formal, posting aplikasi,
 konkurensi, adaptor retur dan PPN/DP masih harus dituntaskan dalam paket yang sama.
+
+
+## Checkpoint calon integrasi74 — 10 Desember, belum rilis
+
+Satu paket tetap mencakup inti pembayaran, retur, serta PPN/DP. Tidak ada push
+atau deploy paket ini. Fondasi #92 adalah rilis sebelumnya; jangan menyamakannya
+dengan penyelesaian paket gabungan.
+
+Adaptor retur pembelian langsung kini memakai parser, sumber, lock, snapshot,
+writer, nomor, jurnal dan pembaca69 yang sama. Identitas sumber melalui registry65
+mempunyai FK ke versi fisik26 dan provenance ke item26. Kredit pemasok terpisah
+dari nilai stok serta PPN Masukan. Refund tetap anak retur69. Tidak ada PO,
+penerimaan, invoice internal, produk atau gudang palsu.
+
+Skenario PostgreSQL sintetis dengan sesi aplikasi asli berhasil: pembelian3unit,
+biaya101 dan PPN11 dalam satuan minor; tiga retur menghasilkan biaya34/34/33,
+PPN4/4/3, kredit38/38/36. Replay eksplisit tidak menambah posting. Refund15 dari
+kredit38 menyisakan23; dua refund20 serentak hanya menerima satu dan menyisakan3.
+Payload berbeda dan perusahaan lain ditolak. Riwayat menahan Ubah/Hapus retur
+yang sudah mempunyai refund. Enam jurnal terkait seimbang; GL akhir: persediaan0,
+PPN0, kas35, kredit pemasok77, utang−112. Jurnal baseline tetap sama. Ini SQL
+kanonis, bukan bukti browser/HTTP atau transaksi Beta.
+
+Enam fungsi replay lama memakai helper privat bersama; sumber saldo/lock/writer
+asal tetap. Belum ada bukti posting native positif untuk seluruh keluarga Biaya,
+Jasa dan Penjualan pada calon ini. Jangan menyebut seluruh pembayaran selesai.
+Komponen pajak dan anggaran DP telah diuji terhadap oracle Finance, termasuk
+kapitalisasi dan pending pajak. Parameter separate_vat berasal dari komponen
+pajak yang benar-benar dipisahkan. Pending harus dihitung dari event yang tertaut;
+helper scalar belum menggantikan writer, atribusi atau jurnal DP.
+
+Segel pin dan metadata diperiksa PostgreSQL serta QA independen untuk integrasi
+sintetis. Perakit `financial74_source.assembled(purpose='beta')` sengaja menolak:
+paket belum lengkap. Sumber integrasi40d029ac59853a36a3f9063beb27c6ce7e6e69f6984ab14481f51f60f74581dc.
+Readiness sinkron/asinkron dua perusahaan, pemilih health dan Sistem lulus native.
+Sebelas tes kontrak74 dan sebelas regresi73 lulus setelah tujuh mock legacy diberi
+ketiadaan74 secara eksplisit; tidak melemahkan assertion. Form retur16tes dan
+TypeScript lulus. Belum Safari/WebKit atau browser terhubung ke PostgreSQL.
+
+Fixture source-probe32ac2e41 dan integrasi099eca99 sudah dihapus sesudah arsip,
+sesi0 dan prepared0. Bukti final tersimpan privat; SHA arsip integrasi:
+fe0f2b969844a1757eed35e1e6ec7cd2085997000701a7ab6e037849fdeeb33f.
+
+Masih harus dituntaskan sebelum satu rilis: adaptor aset dan pengiriman belum
+ditagih; integrasi writer serta peristiwa pajak/DP; regresi pembayaran per item,
+konkurensi/koreksi/cutoff lebih lengkap; browser HP/desktop lewat aplikasi;
+operator Beta, backup/restore dan rollback final. Tidak ada CI penuh.
+
+Retur aset menggunakan identitas unit dan pengakuan65, nilai buku serta histori
+susut62/63; bukan pembalikan salah catat atau stok dummy. Pengakuan, penghentian
+jadwal, proyeksi register dan satu jurnal69 harus konsisten. Kredit harga asal
+dapat berbeda dari nilai buku, dengan akun selisih sah. Perubahan harga sumber
+memerlukan komponen nota nyata; jangan menghitung PPN dari nilai buku/tarif kini.

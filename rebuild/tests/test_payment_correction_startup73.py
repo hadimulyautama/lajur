@@ -3,7 +3,7 @@ import hashlib,sys,unittest
 from pathlib import Path
 from unittest.mock import patch
 sys.path.insert(0,str(Path(__file__).resolve().parents[1]))
-from app import payment_correction_startup73 as gate,lot_startup72 as prior,aset_gate62 as assets
+from app import payment_correction_startup73 as gate,lot_startup72 as prior,aset_gate62 as assets,financial_startup74 as successor74
 class Cursor:
  def __init__(self,row):self.row=row
  def fetchone(self):return self.row
@@ -12,6 +12,7 @@ class Connection:
  def execute(self,q,p=None):
   self.calls.append((q,p))
   if q in self.overrides:return Cursor(self.overrides[q])
+  if q==successor74.FOOTPRINT:return Cursor((False,))
   if q==gate.FOOTPRINT:return Cursor((self.present,))
   if q in(prior.FOOTPRINT,prior.AVAILABLE,gate.AVAILABLE,assets.FOOTPRINT):return Cursor((True,))
   checks=gate.catalogue_checks()if self.present else prior.catalogue_checks()

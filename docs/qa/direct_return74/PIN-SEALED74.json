@@ -1,0 +1,26 @@
+{
+  "status": "PASS_INDEPENDENT_REVIEWED_ROLLBACK_CATALOGUE74",
+  "scope": "synthetic_integration_only",
+  "source_input_sha256": "ce72afec2875bf9c9a65e1a3d601491ee0df1aa73ee8d5a469b0b22e1bd92998",
+  "pins": {
+    "sale": "5b1363dc832705b8feaaa536d057475683001e5ff79920712851f3b87a1ff216",
+    "_shared": "b481990961aba97423fe896b7171ee575f09378865cd8473731a3f98bff110bb",
+    "opening": "bcd02b05df85782458411b87db0ea4482e17e790598f3a6e79a09c2800e5f692",
+    "purchase": "100276371a7660d4d19bb88818b094641b99c703fecb689a808faaa0be0b4668",
+    "shipment": "9f4d75582029d9bf94977ae8a56397c1c192401ecdb4d964cb0e200846ee9a20",
+    "transfer": "695d3fc5ec8f95f63838a1a47882cc0475ef2d3042db13f4938ae6185a5eb01a",
+    "receiving": "111ed7efbc72ab7d4d6f1e8a6c36f7cfda4057e9d15a9118aee7104d6bb5055a",
+    "conversion": "8bb59c143e7bceacb967f071f5663200a1809d5ae6f949f705b2de1494cc193e",
+    "sales_return": "ba3fba19c48b9322059a3ddd3366d48fa5bd1de71c92009f045986c88abf0d83",
+    "purchase_return": "70ace4402d329005c1382c0a864bbc9f5222dd772182926fde6f17cb1fe10dc1"
+  },
+  "reviewer": "postgres_direct_return74",
+  "review": "Delta v2 independent read-only review; eight typed pins and shared unchanged, purchase_return proof delta approved for fixture only",
+  "draft_receipt_sha256": "8ab4b3c58c2b91503989ade7b411cea4ddd21f40642264fe74ccb4ab0552941b",
+  "release_approved": false,
+  "limits": [
+    "Full catalogue must be remeasured with actual pin map",
+    "Not financial posting, browser or whole package QA",
+    "Asset/shipment adapters and VAT/DP writer integration pending"
+  ]
+}

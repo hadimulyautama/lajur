@@ -1,0 +1,59 @@
+"""Source-only assembly for the combined package, never a runtime observer.
+Unsealed catalogue probes are restricted to an isolated rollback rehearsal.
+"""
+from pathlib import Path
+import hashlib,json
+import payment_correction73_source as prior
+from migrasi_penanggung_biaya_dimuka import literal
+ROOT=Path(__file__).resolve().parents[2]
+VERSION='0074_inti_keuangan_retur_ppn'
+PRIOR_SHA='b2e300d9ed14e26147b02bff8231fc5073c444a301b02aa7a46699b31c6b04cf'
+FRAGMENTS=('0074_financial_replay_core.sql','0074_financial_replay_bridge.sql',
+ '0074_tax_components.sql','0074_purchase_return_sources.sql',
+ '0074_purchase_return_stock.sql','0074_purchase_return_bridge.sql')
+MODULES=('opening','purchase','receiving','transfer','conversion','sale','shipment','sales_return','purchase_return')
+PIN_PATH=ROOT/'docs/qa/direct_return74/PIN-SEALED74.json'
+
+def base():
+ _,module,paths,before=prior.assembled()
+ if module!=[prior.VERSION,PRIOR_SHA] or len(before)!=69:
+  raise ValueError('Exact reviewed schema73 source required')
+ raw='\n'.join((ROOT/'backend/migrations'/n).read_text()for n in FRAGMENTS)
+ return raw,paths,before+[module]
+
+def registry(before,pins):
+ if len(before)!=70 or set(pins)!=set(MODULES)|{'_shared'}:
+  raise ValueError('Closed source registry and complete lot pin map required')
+ if any(type(v)is not str or len(v)!=64 or any(c not in'0123456789abcdef'for c in v)for v in pins.values()):
+  raise ValueError('Invalid lot source catalogue hash')
+ values=','.join('('+literal(v)+','+literal(h)+')'for v,h in before)
+ return """
+SET LOCAL ROLE lajur_pilot_owner;
+CREATE FUNCTION lajur.registri_inti_keuangan74()RETURNS text LANGUAGE sql STABLE SECURITY DEFINER SET search_path=pg_catalog AS $$
+ SELECT sha256 FROM lajur.migrasi_modul WHERE versi='0074_inti_keuangan_retur_ppn'AND(SELECT count(*)FROM lajur.migrasi_modul)=71
+ AND NOT EXISTS(WITH expected(versi,sha256)AS(VALUES """+values+"""),
+ observed AS(SELECT versi,sha256 FROM lajur.migrasi_modul WHERE versi<>'0074_inti_keuangan_retur_ppn')
+ SELECT FROM((TABLE expected EXCEPT TABLE observed)UNION ALL(TABLE observed EXCEPT TABLE expected))x)
+$$;
+REVOKE ALL ON FUNCTION lajur.registri_inti_keuangan74()FROM PUBLIC;
+GRANT EXECUTE ON FUNCTION lajur.registri_inti_keuangan74()TO lajur_pilot_a,lajur_pilot_b,lajur_pilot_identity,lajur_automation_executor;
+CREATE OR REPLACE FUNCTION lajur.registri_koreksi_pembayaran73()RETURNS text LANGUAGE sql STABLE SECURITY DEFINER SET search_path=pg_catalog AS $$
+ SELECT CASE WHEN lajur.registri_inti_keuangan74()~'^[0-9a-f]{64}$'THEN '"""+PRIOR_SHA+"""'::text END
+$$;
+-- A composition-time sealed map; never measured or accepted from a request.
+CREATE OR REPLACE FUNCTION lajur._pin_instalasi_lot72()RETURNS jsonb LANGUAGE sql IMMUTABLE SET search_path=pg_catalog AS $$
+ SELECT """+literal(json.dumps(pins,sort_keys=True,separators=(',',':')))+"""::jsonb
+$$;
+"""
+
+def probe_source():
+ raw,paths,before=base();source=raw+'\n'+registry(before,{k:'0'*64 for k in MODULES+('_shared',)})
+ return source,hashlib.sha256(source.encode()).hexdigest(),paths,before
+
+def assembled(*,purpose):
+ if purpose!='fixture':raise ValueError('Combined package release is incomplete; Beta assembly is blocked')
+ _,input_sha,paths,before=probe_source();receipt=json.loads(PIN_PATH.read_text())
+ if receipt.get('status')!='PASS_INDEPENDENT_REVIEWED_ROLLBACK_CATALOGUE74' or receipt.get('scope')!='synthetic_integration_only' or receipt.get('source_input_sha256')!=input_sha:
+  raise ValueError('Missing or stale independently reviewed catalogue74; no promotion')
+ raw,paths,before=base();source=raw+'\n'+registry(before,receipt['pins'])
+ return source,[VERSION,hashlib.sha256(source.encode()).hexdigest()],paths,before
