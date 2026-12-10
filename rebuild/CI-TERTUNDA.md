@@ -1456,3 +1456,35 @@ Readback resmi Railway accounting setelah checkpoint: web
 `28b1ab63b6a9a49bb23f8f06c3b7baa6eb0650be`; staged=null,0resource,
 destructive=false. Tidak ada perubahan Railway pada fase ini.
 Rujukan: docs/QA-ASET-RETUR74-CHECKPOINT.md dan docs/PAKET-INTI-BERSAMA74.md.
+
+### Paket inti bersama74 — checkpoint UI/API Retur10Desember2026
+
+Kandidat exact lokal `db30e7f441fb08ea99565b070e5778f6847a2986`, di atas
+`d26a3f077cae73f86ad56144717d6a39be40dfb7`; belum push/PR/deploy. FullCI
+**NOT_RUN**, tidak ada otorisasi run baru. Ini checkpoint komposisi yang belum
+lengkap, bukan kandidat promosi mandiri.
+
+Bukti SQL native sebelumnya digunakan kembali sesuai source/config/cakupan:
+create/Ubah/Hapus typed pengiriman dan38tahap QA independen interaksi invoice serta
+legacy invoice-return. Fixture selesai diarsip privat, container sudah dihapus.
+Batas akun AR=belumditagih1200 pada kasus invoice masih eksplisit; belum menjadi
+bukti reklasifikasi dua akun berbeda.
+
+Delta UI/API:12tes filter `sales_return` fitur Rust **runtime** PASS, source-set
+`248e02829f325c9f02b910ea8bb6378add5f2f6290ca8a380cd54746734b6108`.
+Tes Laravel middleware/controller memakai konfigurasi tanpa koneksi DB, bukan
+HTTP→PostgreSQL.29tes frontend pada5berkas PASS, source-set
+`ebfd018ab1c365ad7ed6777be4a4bfc6fabe55d586ada1fd73f2f144030008f1`,
+log `9f365c6cf4a446d51a806ba104c98a9506bc076dc0bf383cd0f0585337b7d82e`;
+respons transport sintetis, bukan Chromium/WebKit/hosted. TypeScript noEmit PASS.
+Reviewer independen menutup tigaP2 statis: Batal/filter sumber, callback ACK lama
+sesudah pindah perusahaan, dan navigasi role baca. Compiler dan cache run selesai
+sudah dibersihkan; tidak ada fixture runtime/POST yang menggantung dari putaran ini.
+
+Gerbang terbuka: DTO/reader ke dispatcher kanonis, shell/ingress/Vite, request
+recovery/cancel73, graph PPNDP tertaut, kasus aset historis/worker dan race/cutoff,
+formal assembly/seal/readiness74 serta backup/restore/rollback gabungan dan required
+checks exact. Registry API Retur masihNone dan assemblerBeta fail closed. Tidak
+mengaktifkan rute atau menyebut UI komponen sebagai fitur live. Readback Beta
+terakhir tetap foundation92 `28b1ab63...`, deployment `c6c469d2...`, staged kosong;
+tidak ada perubahan Railway dalam pekerjaan ini.
