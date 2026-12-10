@@ -1,3 +1,4 @@
+import {recoveryStore,uuid,type InvalidPending} from '../components/exactRecovery';
 import type {components,paths} from '../api/generated';
 export type Schema = components['schemas'];
 export type Session = Schema['Bootstrap'];
@@ -27,13 +28,17 @@ export async function request<T>(path:string,session:Session|null,signal?:AbortS
 export function scope(s:Session){return [s.actor_id,s.company_id];}
 export const pendingKey=(s:Session)=>'lajur-receiving-pending:'+s.actor_id+':'+s.company_id;
 export type Pending=Pick<Schema['Command'],'request_id'|'receipt_id'|'event_id'>;
-export function pending(s:Session):Pending|null{
-  try{const p=JSON.parse(sessionStorage.getItem(pendingKey(s))??'null');return p&&[p.request_id,p.receipt_id,p.event_id].every(x=>typeof x==='string'&&/^[0-9a-f-]{36}$/.test(x))?p:null;}catch{return null;}
-}
-export function remember(s:Session,c:Pending){sessionStorage.setItem(pendingKey(s),JSON.stringify({request_id:c.request_id,receipt_id:c.receipt_id,event_id:c.event_id}));}
-export function forget(s:Session){sessionStorage.removeItem(pendingKey(s));}
+const store=recoveryStore<Pending>('lajur-receiving-pending',(value,_scope):value is Pending=>{
+ if(!value||typeof value!=='object')return false;
+ const p=value as Partial<Pending>;
+ return [p.request_id,p.receipt_id,p.event_id].every(uuid)&&new Set([p.request_id,p.receipt_id,p.event_id]).size===3;
+});
+export const pending=store.pending;
+export function remember(s:Session,c:Pending){return store.remember(s,{request_id:c.request_id,receipt_id:c.receipt_id,event_id:c.event_id});}
+export const forget=store.forget;
+export type {InvalidPending};
 export function date(value:string){const [y,m,d]=value.split('-');return d&&m&&y?d+'-'+m+'-'+y:value;}
-export function rupiah(minor:string|null){if(minor===null)return 'Belum dinilai';const v=BigInt(minor);return 'Rp'+(v/100n).toString().replace(/\B(?=(\d{3})+(?!\d))/g,'.')+','+(v%100n).toString().padStart(2,'0');}
+export {rupiah} from '../components/money';
 export function quantity(raw:string):string|null{
  const value=raw.trim().replace(',','.');
  if(!/^(0|[1-9][0-9]{0,9})(\.[0-9]{1,6})?$/.test(value))return null;

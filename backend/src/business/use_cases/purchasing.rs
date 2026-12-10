@@ -58,9 +58,7 @@ pub fn validate(
     today: Day,
     writing: bool,
 ) -> Result<Validated, Failure> {
-    if !actor.company_admin || actor.company != command.company_id {
-        return Err(Failure::forbidden());
-    }
+    crate::business::services::authority::require_company_admin(actor, &command.company_id)?;
     let identities = [
         &command.request_id,
         &command.event_id,
@@ -101,17 +99,12 @@ pub fn validate(
         command.action != Action::Create,
         "reason",
     )?;
-    let fingerprint_ok = command.fingerprint.as_ref().is_some_and(|v| {
-        v.len() == 64
-            && v.bytes()
-                .all(|b| b.is_ascii_digit() || (b'a'..=b'f').contains(&b))
-    });
-    if writing && !fingerprint_ok || command.fingerprint.is_some() && !fingerprint_ok {
-        return Err(Failure::invalid(
-            "fingerprint",
-            "Perbarui ringkasan dampak sebelum Simpan.",
-        ));
-    }
+    crate::business::services::financial_envelope::validate_fingerprint(
+        command.fingerprint.as_deref(), writing,
+    ).map_err(|mut error| {
+        error.message = "Perbarui ringkasan dampak sebelum Simpan.";
+        error
+    })?;
     if command.action == Action::Delete {
         if command.input.is_some() {
             return Err(Failure::invalid(

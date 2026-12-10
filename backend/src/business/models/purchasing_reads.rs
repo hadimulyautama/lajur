@@ -166,9 +166,7 @@ pub enum ReadReply {
 }
 
 pub fn validate(actor: &Actor, query: ReadQuery) -> Result<ValidatedRead, Failure> {
-    if actor.company != query.company || !actor.company_admin {
-        return Err(Failure::forbidden());
-    }
+    crate::business::services::authority::require_company_admin(actor, &query.company)?;
     if query.page == 0 || query.page > 10_000 || ![10, 20, 50, 100].contains(&query.per_page) {
         return Err(Failure::invalid(
             "page",

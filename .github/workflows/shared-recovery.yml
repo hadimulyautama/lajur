@@ -1,0 +1,48 @@
+name: Lajur — validasi dan recovery terarah
+on:
+  pull_request:
+    types: [opened, synchronize, reopened]
+    paths:
+      - 'backend/src/business/**'
+      - 'frontend/src/components/exactRecovery.ts'
+      - 'frontend/src/components/RecoveryHold.tsx'
+      - 'frontend/src/components/legacyRecovery.test.tsx'
+      - 'frontend/src/components/money*'
+      - 'frontend/src/receiving/**'
+      - 'frontend/src/purchasing/**'
+      - '.github/workflows/shared-recovery.yml'
+permissions:
+  contents: read
+jobs:
+  business-boundary:
+    name: boundary-business (terarah, bukan CI penuh)
+    runs-on: ubuntu-24.04
+    timeout-minutes: 8
+    container: docker.io/library/rust@sha256:b36c246742b4d323472588f789601be34eb4af053255e2af53969078ee8dcec7
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          ref: ${{ github.event.pull_request.head.sha }}
+          persist-credentials: false
+      - name: Business boundary only; no runtime, database or deployment
+        working-directory: backend
+        run: cargo test --locked --features channel --lib business::
+  financial-recovery:
+    name: receiving-purchasing-recovery (terarah)
+    runs-on: ubuntu-24.04
+    timeout-minutes: 8
+    container: docker.io/library/node@sha256:43aeff40f4afc22e83f7589a2f37e111cff5ca84529571f1c8415bcc5fcc21b2
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          ref: ${{ github.event.pull_request.head.sha }}
+          persist-credentials: false
+      - name: Install exact locked frontend tools
+        working-directory: frontend
+        run: npm ci --ignore-scripts
+      - name: Four affected files only; mocked HTTP, no hosted data
+        working-directory: frontend
+        run: node node_modules/vitest/vitest.mjs run src/components/legacyRecovery.test.tsx src/components/money.test.ts src/receiving/ReceiptForm.test.tsx src/purchasing/DocumentForm.test.tsx --maxWorkers=1
+      - name: Compile independent frontend and generated baseline contract
+        working-directory: frontend
+        run: npm run build
