@@ -132,3 +132,25 @@ Website: inventaris materi ID/EN `website/content/teknologi.json`,
 `rilis-aplikasi.json` dan pencarian situs tidak memuat Lajur; paket internal ini
 belum mengubah klaim/panduan/contoh publik. Tidak menerbitkan perubahan website
 atau klaim integrasi Flow. Status fitur tetap belum aktif sampai readback rilis.
+
+## Kompatibilitas final12 (supersede7c sebelum migrasi)
+
+Satu regresi tambahan terkonfirmasi melalui public29 dengan SET CONSTRAINTS
+ALL IMMEDIATE di dalam BEGIN/ROLLBACK: snapshot hasil tunggal lama tidak punya
+semua_hasil. Mirror kini menerima bentuk legacy yang sah secara eksplisit dari
+hasil, sedangkan multioutput malformed tetap ditolak; source positif tetap
+cocok produk/jumlah/nilai kanonis. Query snapshot/payload memakai alias kolom
+untuk menghindari shadow PL/pgSQL. Review independen tidak menemukanP1/P2baru.
+
+Final source12cb15cffbc9618109742d7a35491b84011f7e48bbb08a735bb84839a73aa0fc;
+9typed-source/core/System/14predecessor delta tetap. Public29 forcedrollback
+PASS; dua public72 zero/mixed forcedrollback baru PASS dengan ACK tersimpan,
+78jurnal/stock/lines identik dan dokumen rollback memang no_data_found.
+Receipt QA gagal tidak diedit menjadiPASS; receipt fresh baru dipakai.
+A/B260read metadata dan fullinstaller rollback exactPASS. Rehearsal baruP3
+source200/target212/4sequence exactPASS, cleanupUNFROZEN, tanpaOOM pada500MB/.5CPU.
+Paket7c sempat diunggah privat diBeta tetapi TIDAK dijalankan; schema70 dan
+fiturbaru0 dipertahankan. Helperinvoke7c diblokir oleh checkpointHOLD lokal.
+Namespace lama harus diarsipkan setelah verifikasi runs kosong sebelum paket
+final disiapkan; jangan overwrite atau mengeksekusi operator superseded.
+FullCI tetap tidak dijalankan; tesfrontend98 dan build unchanged sejak0c304f5.
