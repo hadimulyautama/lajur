@@ -2,8 +2,10 @@
 Archives and exact-role bootstrap remain private inside local containers.
 """
 from pathlib import Path
-import io,json,subprocess,sys,tarfile,hashlib,uuid
-W=Path(__file__).resolve().parents[2];R=W/'docs/qa/direct_return74';O=R/'FIXTURE74-SOURCE73.json';assert not O.exists(),'Read existing receipt; no create retry'
+import io,json,subprocess,sys,tarfile,hashlib,uuid,argparse,re
+parser=argparse.ArgumentParser();parser.add_argument('--manifest-name',default='FIXTURE74-SOURCE73.json');args=parser.parse_args()
+assert re.fullmatch(r'FIXTURE74-SOURCE73(?:-[a-z0-9-]+)?\.json',args.manifest_name),'Only a local manifest basename is accepted'
+W=Path(__file__).resolve().parents[2];R=W/'docs/qa/direct_return74';O=R/args.manifest_name;assert not O.exists(),'Read existing receipt; no create retry'
 D=['/usr/local/bin/docker','--context','desktop-linux'];source='541a94ed453200c73b54556293c7288c35b685476b4892c81efc597bab1f9fc5'
 source_db='lajur_lot72_3a1cf21d19ea145f'
 P=Path('/Users/wahidnurhani/Documents/Codex/2026-11-25/task/lajur-kas-bank61-runtime/penerimaan-po')
