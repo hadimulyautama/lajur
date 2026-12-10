@@ -166,7 +166,7 @@ def listing(request:Request,page:int=1):
     def load():
         with web._principal(active,read_snapshot=True) as conn:
             if not available(conn):return waiting()
-            paid=payments.PAID_SQL if payment_gate.installed(conn) else '0::numeric'
+            paid=payments.paid_sql(conn) if payment_gate.installed(conn) else '0::numeric'
             records=conn.execute(list_sql("""SELECT h.id,h.nomor,h.versi,h.tanggal,h.nomor_faktur,h.snapshot->'pemasok'->>'nama',h.snapshot->'gudang'->>'nama',h.total,
              CASE WHEN EXISTS(SELECT FROM lajur.koreksi_pembelian_barang_stok k WHERE(k.perusahaan_id,k.asal_id)=(h.perusahaan_id,h.id)) THEN 'Dikoreksi'
              WHEN EXISTS(SELECT FROM lajur.pembelian_barang_stok z WHERE(z.perusahaan_id,z.asal_id)=(h.perusahaan_id,h.id)) THEN 'Dihapus'

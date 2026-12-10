@@ -60,6 +60,16 @@ impl Services {
         let repository=crate::persistence::repositories::advances::Repository::new(Arc::clone(&self.dao),identity,guard);
         (actor,crate::business::use_cases::advances::Advances::new(repository),business_day_at(time::OffsetDateTime::now_utc()))
     }
+    pub fn scope_supplier_money(&self,context:Arc<VerifiedContext>)->(Actor,crate::business::use_cases::supplier_money::SupplierMoney<crate::persistence::repositories::supplier_money::Repository>,Day) {
+        let(actor,identity,guard)=self.context_parts(context);
+        let repository=crate::persistence::repositories::supplier_money::Repository::new(Arc::clone(&self.dao),identity,guard);
+        (actor,crate::business::use_cases::supplier_money::SupplierMoney::new(repository),business_day_at(time::OffsetDateTime::now_utc()))
+    }
+    pub fn scope_lot_conversion(&self,context:Arc<VerifiedContext>)->(Actor,crate::business::use_cases::lot_conversion::LotConversion<crate::persistence::repositories::lot_conversion::Repository>,Day) {
+        let(actor,identity,guard)=self.context_parts(context);
+        let repository=crate::persistence::repositories::lot_conversion::Repository::new(Arc::clone(&self.dao),identity,guard);
+        (actor,crate::business::use_cases::lot_conversion::LotConversion::new(repository),business_day_at(time::OffsetDateTime::now_utc()))
+    }
     fn context_parts(&self, context: Arc<VerifiedContext>) -> (Actor, DbIdentity, StartGuard) {
         let actor = Actor {
             id: context.actor().clone(),
@@ -109,6 +119,8 @@ pub fn configure(database: Arc<Database>, verifier: Arc<Verifier>) -> Applicatio
             routes.api(endpoints::receiving::register);
             routes.api(endpoints::purchasing::register);
             routes.api(endpoints::advances::register);
+            routes.api(endpoints::supplier_money::register);
+            routes.api(endpoints::lot_conversion::register);
             routes.health("/up");
         })
 }

@@ -55,9 +55,13 @@ def catalogue_checks():
  yield CATALOG,None,EXPECTED
 
 def ready(c):
+ from . import supplier_money_startup71 as successor
+ if successor.present(c):return successor.ready(c)
  return pinned()and installed(c)and c.execute(AVAILABLE).fetchone()==(True,)and all(c.execute(q,p).fetchone()==(e,)for q,p,e in catalogue_checks())
 
 async def async_ready(c):
+ from . import supplier_money_startup71 as successor
+ if await(await c.execute(successor.FOOTPRINT)).fetchone()==(True,):return await successor.async_ready(c)
  if not pinned()or await(await c.execute(FOOTPRINT)).fetchone()!=(True,):return False
  if await(await c.execute(AVAILABLE)).fetchone()!=(True,):return False
  for q,p,e in catalogue_checks():
@@ -65,6 +69,8 @@ async def async_ready(c):
  return True
 
 def expected_system_catalogue(c):
+ from . import supplier_money_startup71 as successor
+ if successor.present(c):return successor.expected_system_catalogue(c)
  present=c.execute(STARTUP_FOOTPRINT).fetchone()
  if present==(False,):return None
  if present!=(True,)or not ready(c):raise ValueError('Metadata DP Pembelian belum terverifikasi.')

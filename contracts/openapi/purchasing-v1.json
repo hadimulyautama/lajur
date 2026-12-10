@@ -3840,6 +3840,27 @@
               "null"
             ],
             "maxLength": 240
+          },
+          "parent": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/PurchasePaymentParent"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "recorded_at": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "date-time"
+              },
+              {
+                "type": "null"
+              }
+            ]
           }
         },
         "required": [
@@ -3873,6 +3894,30 @@
         "required": [
           "items",
           "pagination"
+        ]
+      },
+      "PurchasePaymentParent": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "document_id": {
+            "$ref": "#/components/schemas/Id"
+          },
+          "number": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 64
+          },
+          "detail_path": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 600
+          }
+        },
+        "required": [
+          "document_id",
+          "number",
+          "detail_path"
         ]
       }
     }

@@ -17,6 +17,20 @@ def workflow(name):
 
 
 class CIPolicy(unittest.TestCase):
+    def test_supplier_lots_package_keeps_targeted_boundary(self):
+        for path,expected in (
+            ('rebuild/app/supplier_money_api.py',('test_supplier_money_ingress.py','test_supplier_money_read71.py','test_pembelian_bayar.py')),
+            ('backend/migrations/0072_physical_lots_mirror.sql',('test_lot_startup72.py','test_lot_conversion_ingress.py','test_package72_tools.py')),
+        ):
+            with self.subTest(path=path):
+                selected=policy.plan([path],ROOT)
+                for name in expected:
+                    self.assertIn('rebuild/tests/'+name,selected['tests'])
+                self.assertEqual(selected['full_ci'],'NOT RUN')
+                self.assertFalse(any('_pg' in Path(name).stem for name in selected['tests']))
+                self.assertIn('migration/restore',selected['excluded'])
+                self.assertTrue(selected['integration_review_needed'])
+
     def test_goods67_selects_adapter_shared_asset_stock_and_ui_without_full_suite(self):
         for path in ('rebuild/app/pengadaan67.py','rebuild/migrations/0067_pengadaan_barang_komersial.sql','rebuild/tools/pengadaan67_source.py','rebuild/qa/pengadaan67/barang_helpers.sql'):
             with self.subTest(path=path):

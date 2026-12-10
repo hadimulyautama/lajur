@@ -1,0 +1,2185 @@
+{
+  "status": "PASS_ALL_UNIQUE_QA_ARCHIVED_BYTE_VERIFIED",
+  "archive_path": "/Users/wahidnurhani/Documents/Codex/2026-11-25/task/lajur-kas-bank61-runtime/pemasok71-private-archives/paket-pemasok-lot71-72-qa-final5a.tar.gz",
+  "archive_sha256": "04e66b81d07e8fccacf9a9aa20eddefc8fb8d7002ff2d19644f3d09f74390b72",
+  "archive_bytes": 11936020,
+  "files": [
+    {
+      "path": "docs/qa/paket-pemasok-lot71/ASSET-DP-WIB-NATIVE-DELTA.json",
+      "bytes": 2171,
+      "sha256": "e1f02203195b2b27de446b394de6e1a52746a277aec853b730e8d1936cc53b9b",
+      "status": "PASS_REVIEWED_SYNTHETIC_SOURCE_DELTA"
+    },
+    {
+      "path": "docs/qa/paket-pemasok-lot71/ASSET-DP-WIB-SOURCE-DELTA.json",
+      "bytes": 9253,
+      "sha256": "e4886e8575b858bc400318fddb1c91137ca8b3b91553501f90dc5e8522b05f4a",
+      "status": "CANDIDATE_SOURCE_ONLY"
+    },
+    {
+      "path": "docs/qa/paket-pemasok-lot71/ASSET-REFUND-SOURCE-RESUME.json",
+      "bytes": 14593,
+      "sha256": "581017f86bd0d3f750a686a80fe29ec04c60c483b61469e8c3a6b80141671c76",
+      "status": "PASS_NEW_SYNTHETIC_ASSET_DP_SOURCE"
+    },
+    {
+      "path": "docs/qa/paket-pemasok-lot71/ASSET-REFUND-SOURCE-SEED.json",
+      "bytes": 4748,
+      "sha256": "e6e029f19caf13e5514bebc4b9aaa9f53b890a685c63b4fd86df52c0abbb9732",
+      "status": "FAIL_STOP_RECONCILE"
+    },
+    {
+      "path": "docs/qa/paket-pemasok-lot71/CALIBRATION9980-PRIVATE-ARCHIVE-CLEANUP.json",
+      "bytes": 3263,
+      "sha256": "3d20fdd19c39ebd87c171b3a45155c775927b88dffb354576d95d0ffc4f3a82b",
+      "status": "PASS_ARCHIVED_VERIFIED_EXACT_CALIBRATION_FILES_REMOVED"
+    },
+    {
+      "path": "docs/qa/paket-pemasok-lot71/CATALOGUE-CALIBRATION-4b6b294a76b5.json",
+      "bytes": 37222,
+      "sha256": "eaaf221878f4cb71c62d75e13340e31d419d7cb81e5dddcc38b2cbaddbf035cd",
+      "status": "PASS_READ_ONLY_CATALOGUE_CALIBRATION"
+    },
+    {
+      "path": "docs/qa/paket-pemasok-lot71/CATALOGUE-CALIBRATION-73c47717c1ba.json",
+      "bytes": 37222,
+      "sha256": "6451e159a0362c97987300d86a3507874f9ddaa4e3211d6f1144fea3179a74ca",
+      "status": "PASS_READ_ONLY_CATALOGUE_CALIBRATION"
+    },
+    {
+      "path": "docs/qa/paket-pemasok-lot71/CONTROLLER-RUNTIME-LOCAL.json",
+      "bytes": 6168,
+      "sha256": "5015085079efafb78fa19e156a01785e3b90c10213e87158360e90e62564206f",
+      "status": "PASS_TARGETED_CONTROLLER_RUNTIME_COMPILE"
+    },
+    {
+      "path": "docs/qa/paket-pemasok-lot71/DOMAIN-BOUNDARY-LOCAL.json",
+      "bytes": 5020,
+      "sha256": "6ec77d503ec1e57a0eae0cf1d35a4b8cf00db83252210baa3889997b2c19f78b",
+      "status": "PASS_LOCAL_DOMAIN_BOUNDARIES_ONLY"
+    },
+    {
+      "path": "docs/qa/paket-pemasok-lot71/DOMAIN-PORT-LOCAL.json",
+      "bytes": 6258,
+      "sha256": "c00727c291068aef51a88cfd3d3d7a9fdcf96c3d2781d978da6b14be7c416206",
+      "status": "PASS_LOCAL_USECASE_PORT_ONLY"
+    },
+    {
+      "path": "docs/qa/paket-pemasok-lot71/DOMAIN-WIRE-DELTA2.json",
+      "bytes": 6202,
+      "sha256": "c628815f2004800fb015d2cecf5c8008779af0f029dfe872a67ba34da78cd315",
+      "status": "PASS_LOCAL_DOMAIN_WIRE_DELTA_ONLY"
+    },
+    {
+      "path": "docs/qa/paket-pemasok-lot71/DOMAIN-WIRE-LOCAL.json",
+      "bytes": 6490,
+      "sha256": "06a9bcb69935f6f9af42f7a5c1c249f5ef58c22c7ca798be9036ed16dfdafe62",
+      "status": "PASS_LOCAL_DOMAIN_AND_WIRE_BOUNDARIES_ONLY"
+    },
+    {
+      "path": "docs/qa/paket-pemasok-lot71/DP-LABEL-NATIVE-DELTA.json",
+      "bytes": 2396,
+      "sha256": "e23aa78c0309d1064035bbca0620d93b378811aca0a37d1700dc913676025391",
+      "status": "PASS_REVIEWED_SYNTHETIC_SOURCE_DELTA"
+    },
+    {
+      "path": "docs/qa/paket-pemasok-lot71/DP-LABEL-SOURCE-DELTA.json",
+      "bytes": 16059,
+      "sha256": "b114430e2b557958241f975793bd32bfbdc5aab2a10a4d3c49beea3a62e39f25",
+      "status": "CANDIDATE_SOURCE_ONLY"
+    },
+    {
+      "path": "docs/qa/paket-pemasok-lot71/FINANCIAL-SCHEMA-SEAL-ab8a506330ab.json",
+      "bytes": 13435,
+      "sha256": "be2ca324cd0ca18a5c29b9a32cf332f5a1d6df53c1f74bdb321a65c0cddcf9d1",
+      "status": "PASS_FRESH_SOURCE_EQUALS_KNOWN_DELTA_FIXTURE"
+    },
+    {
+      "path": "docs/qa/paket-pemasok-lot71/FINANCIAL-SCHEMA-SEAL-bcf0c53f266d.json",
+      "bytes": 13435,
+      "sha256": "1e6dc0ffef81f5f4ee0563ae26f87889d2fb212f774e3394a3e487a497b1907a",
+      "status": "PASS_FRESH_SOURCE_EQUALS_KNOWN_DELTA_FIXTURE"
+    },
+    {
+      "path": "docs/qa/paket-pemasok-lot71/FINANCIAL-SCHEMA-SEAL-e07305391081.json",
+      "bytes": 13435,
+      "sha256": "5de8307fddffb737e0f462b67f55c3af904ff101c7120ac0a52f9c97d0b240a2",
+      "status": "PASS_FRESH_SOURCE_EQUALS_KNOWN_DELTA_FIXTURE"
+    },
+    {
+      "path": "docs/qa/paket-pemasok-lot71/FIXTURE-CAPACITY-RECONCILE.json",
+      "bytes": 1688,
+      "sha256": "76c4153de60fd3171c8f02cc407177b0b7227ad95db50593d9cbdd170c224a6b",
+      "status": "PASS_TWO_DUPLICATE_CLONES_ARCHIVED_AND_REMOVED"
+    },
+    {
+      "path": "docs/qa/paket-pemasok-lot71/GOODS-DP70-OOM-RESOLUTION.json",
+      "bytes": 710,
+      "sha256": "908b6cddea5d3a5d53d1d2b362d43d09827c5c34bf87a2073fc23ab1a576b372",
+      "status": "CANONICAL_RESOLUTION_OBSERVED"
+    },
+    {
+      "path": "docs/qa/paket-pemasok-lot71/GOODS-DP70-OOM-STATUS.json",
+      "bytes": 310,
+      "sha256": "bef1dec85f57b8144ee50f5fc2c5f7dc8f3ab02736ec8187103d23d036fcdb10",
+      "status": "STATUS_UNRESOLVED_NO_REPLAY"
+    },
+    {
+      "path": "docs/qa/paket-pemasok-lot71/GOODS-GUARD-SOURCE-DELTA.json",
+      "bytes": 420,
+      "sha256": "fdb901f34f6cf18b16aed78e11ecf484de50fa392ae7703ac020d745272ca95c",
+      "status": "CANDIDATE_NOT_RELEASED"
+    },
+    {
+      "path": "docs/qa/paket-pemasok-lot71/GRNI71-MASTER-SEED.json",
+      "bytes": 2251,
+      "sha256": "d6528dc72298385e3aae98661b876067ce1757a8ff15288a37b19ac4d9a33b31",
+      "status": "PASS_ONE_SYNTHETIC_GRNI_MASTER_NO_FINANCIAL_DELTA"
+    },
+    {
+      "path": "docs/qa/paket-pemasok-lot71/HTTP-FIXTURE-CURRENT-HISTORY-9f5cd4519dab78ef.json",
+      "bytes": 708,
+      "sha256": "9f5cd4519dab78ef589dd15d875c50f901b1dcb4e1319f4414da57468eee0f69",
+      "status": "PASS_FUNCTIONAL_FIXTURE_SCHEMA_EXACT"
+    },
+    {
+      "path": "docs/qa/paket-pemasok-lot71/HTTP-FIXTURE-CURRENT.json",
+      "bytes": 708,
+      "sha256": "7aa2f28ff53e867dce59df1e3eb744ee3bd4badb419a11815d0815c87496a5c6",
+      "status": "PASS_FUNCTIONAL_FIXTURE_SCHEMA_EXACT"
+    },
+    {
+      "path": "docs/qa/paket-pemasok-lot71/HTTP-FIXTURE-RESTORE.json",
+      "bytes": 1513,
+      "sha256": "52670d8cb1f7535c5e095c39e80bdde4e8a22afa9d8623623c73f5bf5da01d77",
+      "status": "PASS_SYNTHETIC_BACKUP_RESTORE_EXACT_JOURNALS"
+    },
+    {
+      "path": "docs/qa/paket-pemasok-lot71/HTTP-FIXTURE-WIB-SEAL.json",
+      "bytes": 708,
+      "sha256": "7aa2f28ff53e867dce59df1e3eb744ee3bd4badb419a11815d0815c87496a5c6",
+      "status": "PASS_FUNCTIONAL_FIXTURE_SCHEMA_EXACT"
+    },
+    {
+      "path": "docs/qa/paket-pemasok-lot71/HTTP-LOT72-RECONNECT-RESTART.json",
+      "bytes": 31862,
+      "sha256": "09852b875460b4231d3ab8dc9de778e8ff495c8ed7ae90b8a0175ddd2f836ebf",
+      "status": "PASS_SUPERVISED_NONROOT_WEB_AND_RUST_RUNNING"
+    },
+    {
+      "path": "docs/qa/paket-pemasok-lot71/HTTP-LOT72-STOP-FINAL.json",
+      "bytes": 407,
+      "sha256": "fc49b7008ce22c40155d76bf1e3f69babc8dce175114af6f0d9de1fb7ff020ee",
+      "status": "PASS_EXACT_OWNED_LOT72_STOP"
+    },
+    {
+      "path": "docs/qa/paket-pemasok-lot71/HTTP-LOT72-STOP-NUMERIC_FIX.json",
+      "bytes": 407,
+      "sha256": "8d20cd553a96164e5a5625a91d056a9066068c726bef4dc16582fb62089bb284",
+      "status": "PASS_EXACT_OWNED_LOT72_STOP"
+    },
+    {
+      "path": "docs/qa/paket-pemasok-lot71/HTTP-LOT72-STOP-READ_FIX.json",
+      "bytes": 407,
+      "sha256": "3c11c3891a58cc77433c35a71e7d9950c945f3a8a1e0ca1e89ec0f74c6a4047c",
+      "status": "PASS_EXACT_OWNED_LOT72_STOP"
+    },
+    {
+      "path": "docs/qa/paket-pemasok-lot71/HTTP-LOT72-STOP-RESUME_CLOCK.json",
+      "bytes": 407,
+      "sha256": "4256ef8a83993c270cdffa5f07a0b814ce4df9d924ef67d90ceb13ed80754fc3",
+      "status": "PASS_EXACT_OWNED_LOT72_STOP"
+    },
+    {
+      "path": "docs/qa/paket-pemasok-lot71/HTTP-RUNTIME-LABEL-RESTART.json",
+      "bytes": 31149,
+      "sha256": "c453edea0abf1bb7a90d7ed2d4ffa5288ff958617ebb678945b036e19979b139",
+      "status": "PASS_SUPERVISED_NONROOT_WEB_AND_RUST_RUNNING"
+    },
+    {
+      "path": "docs/qa/paket-pemasok-lot71/HTTP-RUNTIME-LOT72-ATOMIC-REFRESH.json",
+      "bytes": 31935,
+      "sha256": "cdb0598dc0e60765ef2f2bc7ecb0ff6ede1d15a0aa7818d08d6c150cabddd6ca",
+      "status": "PASS_SUPERVISED_NONROOT_WEB_AND_RUST_RUNNING"
+    },
+    {
+      "path": "docs/qa/paket-pemasok-lot71/HTTP-RUNTIME-LOT72-BOOTSTRAP-REFRESH.json",
+      "bytes": 32061,
+      "sha256": "d3a444db0fdb8cd7ce8e011af96c843a1ff24178108e21a98e5616d81f43b415",
+      "status": "PASS_SUPERVISED_NONROOT_WEB_AND_RUST_RUNNING"
+    },
+    {
+      "path": "docs/qa/paket-pemasok-lot71/HTTP-RUNTIME-LOT72-HISTORY-3cd9e24b2479404c.json",
+      "bytes": 31935,
+      "sha256": "3cd9e24b2479404c3a793536f7e5b570e69856fa841d855e9071be6ffcd0fbc7",
+      "status": "PASS_SUPERVISED_NONROOT_WEB_AND_RUST_RUNNING"
+    },
+    {
+      "path": "docs/qa/paket-pemasok-lot71/HTTP-RUNTIME-LOT72-HISTORY-842e463e571a9421.json",
+      "bytes": 31793,
+      "sha256": "842e463e571a9421fc04ca80a9edc274b8bc5a66377a82423b3b876f6aaf5ca7",
+      "status": "PASS_SUPERVISED_NONROOT_WEB_AND_RUST_RUNNING"
+    },
+    {
+      "path": "docs/qa/paket-pemasok-lot71/HTTP-RUNTIME-LOT72-HISTORY-cdb0598dc0e60765.json",
+      "bytes": 31935,
+      "sha256": "cdb0598dc0e60765ef2f2bc7ecb0ff6ede1d15a0aa7818d08d6c150cabddd6ca",
+      "status": "PASS_SUPERVISED_NONROOT_WEB_AND_RUST_RUNNING"
+    },
+    {
+      "path": "docs/qa/paket-pemasok-lot71/HTTP-RUNTIME-LOT72-HISTORY-d3a444db0fdb8cd7.json",
+      "bytes": 32061,
+      "sha256": "d3a444db0fdb8cd7ce8e011af96c843a1ff24178108e21a98e5616d81f43b415",
+      "status": "PASS_SUPERVISED_NONROOT_WEB_AND_RUST_RUNNING"
+    },
+    {
+      "path": "docs/qa/paket-pemasok-lot71/HTTP-RUNTIME-LOT72-NUMERIC5A-REFRESH.json",
+      "bytes": 31935,
+      "sha256": "3cd9e24b2479404c3a793536f7e5b570e69856fa841d855e9071be6ffcd0fbc7",
+      "status": "PASS_SUPERVISED_NONROOT_WEB_AND_RUST_RUNNING"
+    },
+    {
+      "path": "docs/qa/paket-pemasok-lot71/HTTP-RUNTIME-LOT72-START.json",
+      "bytes": 31862,
+      "sha256": "09852b875460b4231d3ab8dc9de778e8ff495c8ed7ae90b8a0175ddd2f836ebf",
+      "status": "PASS_SUPERVISED_NONROOT_WEB_AND_RUST_RUNNING"
+    },
+    {
+      "path": "docs/qa/paket-pemasok-lot71/HTTP-RUNTIME-PACKAGE72-RESTART.json",
+      "bytes": 31945,
+      "sha256": "0f69002a596aab378e06bdca5109bde9789dffd272567b3b4ebec803ece8b559",
+      "status": "PASS_SUPERVISED_NONROOT_WEB_AND_RUST_RUNNING"
+    },
+    {
+      "path": "docs/qa/paket-pemasok-lot71/HTTP-RUNTIME-START-HISTORY-0b6a72fc63a1f6e4.json",
+      "bytes": 31223,
+      "sha256": "0b6a72fc63a1f6e41d4499daffd4e0aa076c5533d1fc6e7df286ba54743d2db0",
+      "status": "PASS_SUPERVISED_NONROOT_WEB_AND_RUST_RUNNING"
+    },
+    {
+      "path": "docs/qa/paket-pemasok-lot71/HTTP-RUNTIME-START-HISTORY-c453edea0abf1bb7.json",
+      "bytes": 31149,
+      "sha256": "c453edea0abf1bb7a90d7ed2d4ffa5288ff958617ebb678945b036e19979b139",
+      "status": "PASS_SUPERVISED_NONROOT_WEB_AND_RUST_RUNNING"
+    },
+    {
+      "path": "docs/qa/paket-pemasok-lot71/HTTP-RUNTIME-START-HISTORY-f995028d288e7162.json",
+      "bytes": 31149,
+      "sha256": "f995028d288e71623a35096efd630da93650826230610964ba2f7c03ed59eeaf",
+      "status": "PASS_SUPERVISED_NONROOT_WEB_AND_RUST_RUNNING"
+    },
+    {
+      "path": "docs/qa/paket-pemasok-lot71/HTTP-RUNTIME-START.json",
+      "bytes": 31945,
+      "sha256": "0f69002a596aab378e06bdca5109bde9789dffd272567b3b4ebec803ece8b559",
+      "status": "PASS_SUPERVISED_NONROOT_WEB_AND_RUST_RUNNING"
+    },
+    {
+      "path": "docs/qa/paket-pemasok-lot71/HTTP-RUNTIME-STOP-FINAL.json",
+      "bytes": 426,
+      "sha256": "b6705c38726d3adf779a727697827a06071b165a92336822dfee5331a8c89567",
+      "status": "PASS_OWNED_FIXTURE_STOPPED"
+    },
+    {
+      "path": "docs/qa/paket-pemasok-lot71/HTTP-RUNTIME-STOP-LABEL.json",
+      "bytes": 399,
+      "sha256": "9b178fe5d18434bda0ad115acf335c8912c6ebad5500d5a8aabbf1b74c0e33bc",
+      "status": "PASS_OWNED_FIXTURE_STOPPED"
+    },
+    {
+      "path": "docs/qa/paket-pemasok-lot71/HTTP-RUNTIME-STOP-LOT72.json",
+      "bytes": 426,
+      "sha256": "b016c9b56b76b58f28a586829e9df962f33d83a4c93ac2618a790584563b1c11",
+      "status": "PASS_OWNED_FIXTURE_STOPPED"
+    },
+    {
+      "path": "docs/qa/paket-pemasok-lot71/HTTP-RUNTIME-STOP-WIB.json",
+      "bytes": 424,
+      "sha256": "f34ed062c33ed36b770e2c3a1e6f69b2e89b048214fd8584bf81a7168bf79652",
+      "status": "PASS_OWNED_FIXTURE_STOPPED"
+    },
+    {
+      "path": "docs/qa/paket-pemasok-lot71/HTTP-RUNTIME-WIB-RESTART.json",
+      "bytes": 31149,
+      "sha256": "f995028d288e71623a35096efd630da93650826230610964ba2f7c03ed59eeaf",
+      "status": "PASS_SUPERVISED_NONROOT_WEB_AND_RUST_RUNNING"
+    },
+    {
+      "path": "docs/qa/paket-pemasok-lot71/LOT72-ACCOUNTING-REVIEW-6c41cdbdb4f3.md",
+      "bytes": 6406,
+      "sha256": "02763d98c205292c106f988a141ae1bd6f097d2fb23f493766f47f20206fa31f"
+    },
+    {
+      "path": "docs/qa/paket-pemasok-lot71/LOT72-ACTIVATION-COMPILE-ROLLBACK-1977224626ab.json",
+      "bytes": 1684,
+      "sha256": "4cc347afa04ba5d44b3fadcea4b8c3ef8055c1d7746d10ec003457ee03dfcd1d",
+      "status": "PASS_PRIVATE_ACTIVATION_COMPILED_ROLLED_BACK"
+    },
+    {
+      "path": "docs/qa/paket-pemasok-lot71/LOT72-ACTIVATION-COMPILE-ROLLBACK-4415d210b424.json",
+      "bytes": 751,
+      "sha256": "5088fc5910816c836b99c435033f2bb625fcc96d6a9c5c727b15a23016cef0be",
+      "status": "FAIL_ROLLED_BACK_CHECK_RECEIPT"
+    },
+    {
+      "path": "docs/qa/paket-pemasok-lot71/LOT72-AVG-CLOSED-6c41cdbdb4f3.json",
+      "bytes": 681,
+      "sha256": "c18cb0d1af245cceb7394f74ff4f77fdbd3d8b444034416626eb382ca4754676",
+      "status": "PASS_AVG_QA_CLOSED_CONNECTIONS"
+    },
+    {
+      "path": "docs/qa/paket-pemasok-lot71/LOT72-AVG-FIXTURE-6c41cdbdb4f3.json",
+      "bytes": 3514,
+      "sha256": "e79dd333399908aaf9c53ca435af0899d0ea07628a3bc236cd5e1e01a6072de1",
+      "status": "PASS_SYNTHETIC72_BACKUP_RESTORE_INSTALL"
+    },
+    {
+      "path": "docs/qa/paket-pemasok-lot71/LOT72-AVG-ORACLE-6c41cdbdb4f3-v2.json",
+      "bytes": 18633,
+      "sha256": "027434a35a4abcac57548f4f53b02397d97930664e11cb8c53929d42d6f23fee",
+      "status": "STOP_READBACK_BEFORE_ANY_RETRY"
+    },
+    {
+      "path": "docs/qa/paket-pemasok-lot71/LOT72-AVG-ORACLE-6c41cdbdb4f3-v3.json",
+      "bytes": 25721,
+      "sha256": "31a7ffa96ad71bb54dc1acdebf015f2fda08eb4f0043ad59fa31e65850ee0d80",
+      "status": "PASS_REAL_PG_AVERAGE_BOOK_PHYSICAL_B_CREATE_REPLAY_DELETE"
+    },
+    {
+      "path": "docs/qa/paket-pemasok-lot71/LOT72-AVG-ORACLE-6c41cdbdb4f3.json",
+      "bytes": 2240,
+      "sha256": "d20b5874f98eaadcba08a5821ea5c04ef2380b31d5a2e4ebaab0fb167aa001ab",
+      "status": "STOP_READBACK_BEFORE_ANY_RETRY"
+    },
+    {
+      "path": "docs/qa/paket-pemasok-lot71/LOT72-CANCEL-ROLLBACK-6c41cdbdb4f3-resume.json",
+      "bytes": 7637,
+      "sha256": "d91bbe7d8278f5544d07a22cb3543ea4a5da656e8fdf0dc792e95168a80b0718",
+      "status": "PASS_CANCEL_FOUR_ALIASES_AND_LATE_DEFERRED_ROLLBACK"
+    },
+    {
+      "path": "docs/qa/paket-pemasok-lot71/LOT72-CANCEL-ROLLBACK-6c41cdbdb4f3.json",
+      "bytes": 2471,
+      "sha256": "597b3b59397392dd6ebae03b368bbcf5cf0845599c3d1796458cfe5fadbeee48",
+      "status": "STOP_RECONCILE_NO_RETRY"
+    },
+    {
+      "path": "docs/qa/paket-pemasok-lot71/LOT72-CATALOGUE-CALIBRATION-16b6f5fe6e82.json",
+      "bytes": 503334,
+      "sha256": "693e4a8e6fe0dff1d53b6cb3946d7df85c9dc9c7ae78e8575ba6c2af9e1a94ab",
+      "status": "PASS_NATIVE_READONLY_CALIBRATION_REVIEW_REQUIRED"
+    },
+    {
+      "path": "docs/qa/paket-pemasok-lot71/LOT72-CATALOGUE-CALIBRATION-5a6ad0adafa0.json",
+      "bytes": 503385,
+      "sha256": "9543f3a35c25d7aa79e689918960633e5438110b3e212223537b705670863800",
+      "status": "PASS_NATIVE_READONLY_CALIBRATION_REVIEW_REQUIRED"
+    },
+    {
+      "path": "docs/qa/paket-pemasok-lot71/LOT72-CATALOGUE-CALIBRATION-6c41cdbdb4f3.json",
+      "bytes": 503334,
+      "sha256": "79145d17994e9717b5b9fe32c5c4b0977c06b6938a0e78848f91d7ed335766af",
+      "status": "PASS_NATIVE_READONLY_CALIBRATION_REVIEW_REQUIRED"
+    },
+    {
+      "path": "docs/qa/paket-pemasok-lot71/LOT72-CATALOGUE-CALIBRATION-9980befa641a-official-install.json",
+      "bytes": 503331,
+      "sha256": "33a9de7b0c661e8b23c9bb77ba649bd2b08d282a5b5af07f82be4326cfe7cae1",
+      "status": "PASS_NATIVE_READONLY_CALIBRATION_REVIEW_REQUIRED"
+    },
+    {
+      "path": "docs/qa/paket-pemasok-lot71/LOT72-CATALOGUE-CALIBRATION-9980befa641a.json",
+      "bytes": 503331,
+      "sha256": "ed52226d69fc2838f9ac24236b02ee4d6438477c00697977568fc2ec6976e6f3",
+      "status": "PASS_NATIVE_READONLY_CALIBRATION_REVIEW_REQUIRED"
+    },
+    {
+      "path": "docs/qa/paket-pemasok-lot71/LOT72-CATALOGUE-PROBE-3db31586b7c1.json",
+      "bytes": 2784,
+      "sha256": "239d1a55946888a68a34dc6340f3306eae1bf99bf1edf64b397c2c0b6733a52d",
+      "status": "PASS_REVIEWED_SYNTHETIC_CATALOGUES"
+    },
+    {
+      "path": "docs/qa/paket-pemasok-lot71/LOT72-CATALOGUE-PROBE-3e6a675468a9.json",
+      "bytes": 2784,
+      "sha256": "0876099628a21935482bcdc210c52b7069bee1d5c0f0335bda8d1a492dfc9672",
+      "status": "PASS_REVIEWED_SYNTHETIC_CATALOGUES"
+    },
+    {
+      "path": "docs/qa/paket-pemasok-lot71/LOT72-CATALOGUE-PROBE-48e78e6f0987.json",
+      "bytes": 2784,
+      "sha256": "540c7fdab866116405e812be259b7d41b11f8aa60194318422d751f301a4a0da",
+      "status": "PASS_REVIEWED_SYNTHETIC_CATALOGUES"
+    },
+    {
+      "path": "docs/qa/paket-pemasok-lot71/LOT72-CATALOGUE-PROBE-56eaae3229f7.json",
+      "bytes": 2784,
+      "sha256": "be3ae03dfc0eb9e0b9187fd1f06d73b48832058c5269d44b39fa0e595a5e6e7f",
+      "status": "PASS_REVIEWED_SYNTHETIC_CATALOGUES"
+    },
+    {
+      "path": "docs/qa/paket-pemasok-lot71/LOT72-CATALOGUE-PROBE-6ef855de6fa2.json",
+      "bytes": 1042,
+      "sha256": "f2e2f304f78e29c4edf272f96ccfe08b27ffcb63adeb321cef00558ac4900d47",
+      "status": "FAIL_PROBE_ROLLED_BACK"
+    },
+    {
+      "path": "docs/qa/paket-pemasok-lot71/LOT72-CATALOGUE-PROBE-bdc0d038ce90.json",
+      "bytes": 693,
+      "sha256": "0439a4d0c6c6d7ea3cd77d729622313e12e624723097e3ec815f39cbd8cf8b18",
+      "status": "FAIL_PROBE_ROLLED_BACK"
+    },
+    {
+      "path": "docs/qa/paket-pemasok-lot71/LOT72-CATALOGUE-PROBE-e7126101ca16.json",
+      "bytes": 2784,
+      "sha256": "e7e1b13e57c386770b517223b537a8d1aa00791c65d10a8ca3cf049d673dcc80",
+      "status": "PASS_REVIEWED_SYNTHETIC_CATALOGUES"
+    },
+    {
+      "path": "docs/qa/paket-pemasok-lot71/LOT72-CLOSED-CLONE-CAPACITY-CORRECTION.json",
+      "bytes": 755,
+      "sha256": "fec49c7f6b9f71a56011523b305d0705ed0d253d2e4ccbbe963b491b1ec6d6b1",
+      "status": "PLAN_ONLY_REQUIRES_FRESH_PREFLIGHT_AND_ROOT_GO"
+    },
+    {
+      "path": "docs/qa/paket-pemasok-lot71/LOT72-CLOSED-CLONE-PLAN.json",
+      "bytes": 1666,
+      "sha256": "05e79610d231dafaedaf6a9711fc50935d8cbf1f964e473209a4150eeccbc366",
+      "status": "HOLD_PLAN_ONLY_CAPACITY_GATE_FAIL"
+    },
+    {
+      "path": "docs/qa/paket-pemasok-lot71/LOT72-CLOSED-CLONE-PLAN.md",
+      "bytes": 5001,
+      "sha256": "edebb73043db9089ccec1c8bf95313f47d096cc324cae10d27e99862d9ec57d4"
+    },
+    {
+      "path": "docs/qa/paket-pemasok-lot71/LOT72-CLOSED-FIXTURE-FINAL-5a.json",
+      "bytes": 2859,
+      "sha256": "c990f82074c2fff969ba7ba40cb88bd4d7ae8f1eecc8912f1b2a39db67d6f95c",
+      "status": "PASS_SYNTHETIC72_BACKUP_RESTORE_INSTALL"
+    },
+    {
+      "path": "docs/qa/paket-pemasok-lot71/LOT72-CLOSED-PERIOD-FINAL-5a-resume.json",
+      "bytes": 3231173,
+      "sha256": "8076d703e9c83fae6b78289599fb1cca036ed27e92641127f8ad9e6261958cb4",
+      "status": "PASS_ACTUAL_CLOSED_PERIOD_PUBLIC_PREVIEW_APPLY_TWO_NEGATIVES"
+    },
+    {
+      "path": "docs/qa/paket-pemasok-lot71/LOT72-CLOSED-PERIOD-FINAL-5a.json",
+      "bytes": 528,
+      "sha256": "0e3b6410301ad9176d623a01379093fe26ff21b92d2b8a3d7c87a432ac1ad463",
+      "status": "STOP_RECONCILE_CLOSED_FIXTURE_NO_RETRY"
+    },
+    {
+      "path": "docs/qa/paket-pemasok-lot71/LOT72-CORE-ROLLBACK-55c2b923650c-v2.json",
+      "bytes": 1364,
+      "sha256": "a998c13a39e98c35835a0c43d9ee930eb2e789c59eb009d6548b13a6f2e9734e",
+      "status": "PASS_PRIVATE_LOT_FOUNDATION_ROLLED_BACK"
+    },
+    {
+      "path": "docs/qa/paket-pemasok-lot71/LOT72-CORE-ROLLBACK-55c2b923650c.json",
+      "bytes": 690,
+      "sha256": "644451ded3e3ba32d5d565bbf4ecf22ea7b29240ce3ca8994012aa057327a0c3",
+      "status": "FAIL_HARNESS_ASSERTION_NOT_FEATURE_PROOF"
+    },
+    {
+      "path": "docs/qa/paket-pemasok-lot71/LOT72-CORRECTION-6c41cdbdb4f3.json",
+      "bytes": 27196,
+      "sha256": "e522a8331ae44795d55f4d1b77f86e3b4412e5447f5da862c9ab917e82387f7f",
+      "status": "PASS_REAL_PG_LOT_ONLY_CORRECTION_DELETE_OWNER_GUARD_REPLAY"
+    },
+    {
+      "path": "docs/qa/paket-pemasok-lot71/LOT72-CREATE-6c41cdbdb4f3-v2.json",
+      "bytes": 17194,
+      "sha256": "39685dcd770b51fc28a740e14353a02831bf268ee89a05c44b07e14df8778391",
+      "status": "PASS_REAL_PG_BATCH_B_FIFO_BOOK_CREATE_REPLAY"
+    },
+    {
+      "path": "docs/qa/paket-pemasok-lot71/LOT72-CREATE-6c41cdbdb4f3.json",
+      "bytes": 1600,
+      "sha256": "afa5f555736710d263348638d77753f5571eb34a8d402d5dac5dda39083ef86e",
+      "status": "STOP_READBACK_BEFORE_ANY_RETRY"
+    },
+    {
+      "path": "docs/qa/paket-pemasok-lot71/LOT72-DOMAIN-TARGETED.json",
+      "bytes": 4177,
+      "sha256": "c53e76970ac762b195a9a7634a897bad2a1afd5615b84b791b1f1c9128dd073d",
+      "status": "PASS_TARGETED_LOT_CONVERSION_DOMAIN_WIRE"
+    },
+    {
+      "path": "docs/qa/paket-pemasok-lot71/LOT72-EDGE-CLOSED-6c41cdbdb4f3.json",
+      "bytes": 1167,
+      "sha256": "b0051ca8431e7e10f34c831daee267b12d7deda17a41c1a3a86c8a932c80ad3f",
+      "status": "PASS_EDGE72_CHAIN_RECONCILIATION_CONNECTIONS_CLOSED"
+    },
+    {
+      "path": "docs/qa/paket-pemasok-lot71/LOT72-EDITOR-INPUT-DELTA.json",
+      "bytes": 5414,
+      "sha256": "14ddf8c026c1a93ae94b2a9c592adfa16a2cd2e0951d5dc3a373ea0200161ff3",
+      "status": "PASS_TARGETED_EDITOR_CONTRACT_DELTA_SQL_NOT_EXECUTED"
+    },
+    {
+      "path": "docs/qa/paket-pemasok-lot71/LOT72-FIXTURE-3a1cf21d19ea.json",
+      "bytes": 2697,
+      "sha256": "1dc81dfe3dae00e9bd73f7609e9bad64a6536e51cbfcb450b20b3c07cc815adf",
+      "status": "PASS_SYNTHETIC72_BACKUP_RESTORE_INSTALL"
+    },
+    {
+      "path": "docs/qa/paket-pemasok-lot71/LOT72-FIXTURE-CURRENT.json",
+      "bytes": 2791,
+      "sha256": "a80f7ff2268fab4efb4745399b12d8d1fd20631dd4e0b730ef97215f1610fb11",
+      "status": "PASS_SYNTHETIC72_BACKUP_RESTORE_INSTALL"
+    },
+    {
+      "path": "docs/qa/paket-pemasok-lot71/LOT72-FIXTURE-HISTORY-1dc81dfe3dae00e9.json",
+      "bytes": 2697,
+      "sha256": "1dc81dfe3dae00e9bd73f7609e9bad64a6536e51cbfcb450b20b3c07cc815adf",
+      "status": "PASS_SYNTHETIC72_BACKUP_RESTORE_INSTALL"
+    },
+    {
+      "path": "docs/qa/paket-pemasok-lot71/LOT72-FIXTURE-HISTORY-1e8b5e86571a1cf4.json",
+      "bytes": 2791,
+      "sha256": "1e8b5e86571a1cf4e708a3299b3022fd99abf8bfa75fe4df8129c6fbcd043212",
+      "status": "PASS_SYNTHETIC72_BACKUP_RESTORE_INSTALL"
+    },
+    {
+      "path": "docs/qa/paket-pemasok-lot71/LOT72-FIXTURE-HISTORY-538bb4b2a19202fe.json",
+      "bytes": 2791,
+      "sha256": "538bb4b2a19202fe9366beb1ec4fc2f25ecb506449f30b96b141db353f759669",
+      "status": "PASS_SYNTHETIC72_BACKUP_RESTORE_INSTALL"
+    },
+    {
+      "path": "docs/qa/paket-pemasok-lot71/LOT72-FIXTURE-HISTORY-6b6f5b9932a2e585.json",
+      "bytes": 2805,
+      "sha256": "6b6f5b9932a2e585c0b1ed4858980df7d0fa863b576d429e663f9553a73a6212",
+      "status": "PASS_SYNTHETIC72_BACKUP_RESTORE_INSTALL"
+    },
+    {
+      "path": "docs/qa/paket-pemasok-lot71/LOT72-FIXTURE-SOURCE-DELTA-16b6f5fe6e82-acl-preserved.json",
+      "bytes": 907,
+      "sha256": "e9b8f0e9a6186983e65c33a2bf3200b4faf6fb3d5967b952592b8504b582e555",
+      "status": "PASS_REVIEWED_SYNTHETIC72_SOURCE_DELTA"
+    },
+    {
+      "path": "docs/qa/paket-pemasok-lot71/LOT72-FIXTURE-SOURCE-DELTA-16b6f5fe6e82.json",
+      "bytes": 800,
+      "sha256": "98f5a18e4e854dbf9506f81be40684f2398a26041910c47928f82fe18292bb95",
+      "status": "STOP_RECONCILE_SYNTHETIC_SOURCE_DELTA"
+    },
+    {
+      "path": "docs/qa/paket-pemasok-lot71/LOT72-FIXTURE-SOURCE-DELTA-5a6ad0adafa0.json",
+      "bytes": 907,
+      "sha256": "b28a050868ca0402dbd83ca9d5c35090a48a3ade925c66d71d483a1ffefa0eee",
+      "status": "PASS_REVIEWED_SYNTHETIC72_SOURCE_DELTA"
+    },
+    {
+      "path": "docs/qa/paket-pemasok-lot71/LOT72-FIXTURE-SOURCE-DELTA-6c41cdbdb4f3.json",
+      "bytes": 907,
+      "sha256": "a7efc69563944f330237bd0c0188239d495f6822987f46c40d5ef24642cdb2f1",
+      "status": "PASS_REVIEWED_SYNTHETIC72_SOURCE_DELTA"
+    },
+    {
+      "path": "docs/qa/paket-pemasok-lot71/LOT72-FIXTURE-SOURCE-DELTA-9980befa641a.json",
+      "bytes": 907,
+      "sha256": "8989258782a9f5dfee70deacada1bbb94b35252ed16b4dad1ee987f6849d441b",
+      "status": "PASS_REVIEWED_SYNTHETIC72_SOURCE_DELTA"
+    },
+    {
+      "path": "docs/qa/paket-pemasok-lot71/LOT72-GETTER-BODY-COMPARISON-9980.json",
+      "bytes": 3293,
+      "sha256": "05d9b773e6291b440f5ea447d9b380576d4b90f845a435246c82ba6d90392916",
+      "status": "READONLY_GETTER_SOURCE_COMPARISON"
+    },
+    {
+      "path": "docs/qa/paket-pemasok-lot71/LOT72-GETTER-OFFICIAL-BYTES-9980befa641a.json",
+      "bytes": 791,
+      "sha256": "a74ef7f69fdd86628c17f89dde85e3088545f3befe6286cacc75d29e43b863a2",
+      "status": "PASS_FIXTURE_OFFICIAL_GETTER_BYTES"
+    },
+    {
+      "path": "docs/qa/paket-pemasok-lot71/LOT72-HTTP-TARGETED.json",
+      "bytes": 6377,
+      "sha256": "7a6bddbec674bd38a7be02410c7bdbf032f50256c91e7943238d8b85010caa5e",
+      "status": "PASS_TARGETED_LOT_CONVERSION_DOMAIN_HTTP"
+    },
+    {
+      "path": "docs/qa/paket-pemasok-lot71/LOT72-INDEPENDENT-HOTPAIR-PG.json",
+      "bytes": 3035804,
+      "sha256": "3fd30efc7434e15304802f006dd9df19291424f55e14c97bc6f94a70b7751b60",
+      "status": "PASS_GENUINE_PG_HOTPAIR_ONE_COMMIT_ONE_STALE_WITH_LOCK_GRAPH"
+    },
+    {
+      "path": "docs/qa/paket-pemasok-lot71/LOT72-INDEPENDENT-OLD-NEW-LOCK-PG.json",
+      "bytes": 46909,
+      "sha256": "8350f81cc877cbd8c80d128b4fa49b67b2e794025c49f499b8cdac896e30b6a3",
+      "status": "STOP_OLD_NEW_RECONCILE_NO_RETRY"
+    },
+    {
+      "path": "docs/qa/paket-pemasok-lot71/LOT72-INDEPENDENT-OLD-NEW-LOCK-RESUME-PG.json",
+      "bytes": 6579288,
+      "sha256": "c50e1af51d313a93ee21ef204c5b170763a05725e1ffca7ff54fcfcfad053fda",
+      "status": "PASS_RESUMED_DISJOINT_OLD30_NEW72_BOTH_ORDERS_AUXILIARY_GRAPH"
+    },
+    {
+      "path": "docs/qa/paket-pemasok-lot71/LOT72-INDEPENDENT-TEMPORAL-NEGATIVE-PG.json",
+      "bytes": 28292,
+      "sha256": "3ee6c93484863c9bb5aa3b9e509e6666f12420ae2f0cefa6a2b0ba935db18a0d",
+      "status": "PASS_PUBLIC72_TEMPORAL_AND_ALLOCATION_NEGATIVES_ROLLED_BACK"
+    },
+    {
+      "path": "docs/qa/paket-pemasok-lot71/LOT72-INGRESS-TARGETED.json",
+      "bytes": 910,
+      "sha256": "56200af18341d01e9fb715909f8b3eb9856a041ab4b9b743a30120478c5ca541",
+      "status": "PASS_MOCK_HOP_HTTP_CONTRACT"
+    },
+    {
+      "path": "docs/qa/paket-pemasok-lot71/LOT72-INVERSE-BATCH-READONLY-9980befa641a.json",
+      "bytes": 1125,
+      "sha256": "a5c7e008ac7fbcdee35c0de701cd2861c5ccc727497ff5bd52f6b211f6151d83",
+      "status": "PASS_READONLY_FOUR_INVERSE_BATCHES_NO_CREATED_LOTS"
+    },
+    {
+      "path": "docs/qa/paket-pemasok-lot71/LOT72-MICRO-ORACLE-6c41cdbdb4f3.json",
+      "bytes": 43000,
+      "sha256": "2e0b1c200c6ebb6619e45f5e36131a77e142d6826928e16fac4a93ccd2bb4a94",
+      "status": "PASS_PUBLIC72_MICRO_REMAINDER_0_1_0_KNOWN_ZERO"
+    },
+    {
+      "path": "docs/qa/paket-pemasok-lot71/LOT72-MIRROR-COMPILE-ROLLBACK-dd3ab4852572.json",
+      "bytes": 1717,
+      "sha256": "f9b3a60d884c96ee77477c70f13c6fb71f98e04b7690a5a7a9c9a5dd673a9ef7",
+      "status": "PASS_PRIVATE_MIRROR_COMPILED_ROLLED_BACK"
+    },
+    {
+      "path": "docs/qa/paket-pemasok-lot71/LOT72-MULTI-ZERO-6c41cdbdb4f3-resume.json",
+      "bytes": 28903,
+      "sha256": "84cc917d88fd31e937199410b3dbab54e0328789601797380749f9851eef6105",
+      "status": "PASS_REAL_PG_MULTI_OUTPUT_ZERO_LOT_TRANSFER_INVERSE"
+    },
+    {
+      "path": "docs/qa/paket-pemasok-lot71/LOT72-MULTI-ZERO-6c41cdbdb4f3.json",
+      "bytes": 11262,
+      "sha256": "3d45cb4406a73c52e0af023e052897b3c702aa57f2ed8f02b89a3ccb0530f64a",
+      "status": "STOP_READBACK_BEFORE_ANY_RETRY"
+    },
+    {
+      "path": "docs/qa/paket-pemasok-lot71/LOT72-NATIVE-READINESS-16b6f5fe6e82.json",
+      "bytes": 20819,
+      "sha256": "4cf1331e757ed10960e5cf7d57d20302e54d92dc9e2e54701dfa3b6b36141250",
+      "status": "PASS_NATIVE72_METADATA_AND_CONSUMER_REPLAY"
+    },
+    {
+      "path": "docs/qa/paket-pemasok-lot71/LOT72-NATIVE-READINESS-5a6ad0adafa0.json",
+      "bytes": 20818,
+      "sha256": "af674db38cb7d104c432ec7b0c9e18505a37077ebeda5fa2ed6d1c083f0aa065",
+      "status": "PASS_NATIVE72_METADATA_AND_CONSUMER_REPLAY"
+    },
+    {
+      "path": "docs/qa/paket-pemasok-lot71/LOT72-NATIVE-READINESS-6c41cdbdb4f3.json",
+      "bytes": 20819,
+      "sha256": "b91bc8b3fda6a46f8231d096b66327d9727e5d4877d63fb9d2fa91fc777dab30",
+      "status": "PASS_NATIVE72_METADATA_AND_CONSUMER_REPLAY"
+    },
+    {
+      "path": "docs/qa/paket-pemasok-lot71/LOT72-NATIVE-READINESS-9980befa641a-official-install.json",
+      "bytes": 20820,
+      "sha256": "06def701cf414458049168370ca0ba600a2f6342fc7e79adc8bca3ce21af839d",
+      "status": "PASS_NATIVE72_METADATA_AND_CONSUMER_REPLAY"
+    },
+    {
+      "path": "docs/qa/paket-pemasok-lot71/LOT72-NATIVE-READINESS-9980befa641a.json",
+      "bytes": 20819,
+      "sha256": "b5fded42d1f73ca93768687f3d56c84ead4c09b1943b88deb4e19a21f028d37d",
+      "status": "PASS_NATIVE72_METADATA_AND_CONSUMER_REPLAY"
+    },
+    {
+      "path": "docs/qa/paket-pemasok-lot71/LOT72-NUMERIC-SCALE-ORACLE-5a6ad0adafa0.json",
+      "bytes": 835,
+      "sha256": "6dd9017a41598e2264badfc79c9b8ac3f0ef2e9adec71a3fa98406f56382461b",
+      "status": "PASS_PURE_COMPARATOR_ORACLE"
+    },
+    {
+      "path": "docs/qa/paket-pemasok-lot71/LOT72-OLD-NEW-LOCK-PREPARED.md",
+      "bytes": 2860,
+      "sha256": "ed8a88e498705c2c76ca88d8a7a71072a1d427d9b9beaf4c12f7319d30d3c250"
+    },
+    {
+      "path": "docs/qa/paket-pemasok-lot71/LOT72-ORACLE-CURRENT.json",
+      "bytes": 8630,
+      "sha256": "6a24d764138fcc99c0d126348f79d87ed39082303959caf5067f6e775ab6c03b",
+      "status": "PASS_PUBLIC_LOT72_A_B_SEED"
+    },
+    {
+      "path": "docs/qa/paket-pemasok-lot71/LOT72-PIN-REVIEW-16b6f5fe6e82.json",
+      "bytes": 1186,
+      "sha256": "03139c20da25627f3d8ff04b03a7dde94e1daf2244085b0982b40cc90b7f7b5a",
+      "status": "PASS_AUTHORIZED_READONLY_ALIAS_DELTA_PIN_UPDATE"
+    },
+    {
+      "path": "docs/qa/paket-pemasok-lot71/LOT72-PIN-REVIEW-9980befa641a.json",
+      "bytes": 415,
+      "sha256": "2ae0afebbf20af70773da65119c5c4de340446b60ceb49d5ac4ac489e7b0de56",
+      "status": "PASS_NATIVE_REVIEW_ONLY_NEW_REGISTRY_CATALOGUE"
+    },
+    {
+      "path": "docs/qa/paket-pemasok-lot71/LOT72-PINS-HISTORY-239d1a55946888a6.json",
+      "bytes": 2784,
+      "sha256": "239d1a55946888a68a34dc6340f3306eae1bf99bf1edf64b397c2c0b6733a52d",
+      "status": "PASS_REVIEWED_SYNTHETIC_CATALOGUES"
+    },
+    {
+      "path": "docs/qa/paket-pemasok-lot71/LOT72-PINS-HISTORY-540c7fdab8661164.json",
+      "bytes": 2784,
+      "sha256": "540c7fdab866116405e812be259b7d41b11f8aa60194318422d751f301a4a0da",
+      "status": "PASS_REVIEWED_SYNTHETIC_CATALOGUES"
+    },
+    {
+      "path": "docs/qa/paket-pemasok-lot71/LOT72-PINS-HISTORY-be3ae03dfc0eb9e0.json",
+      "bytes": 2784,
+      "sha256": "be3ae03dfc0eb9e0b9187fd1f06d73b48832058c5269d44b39fa0e595a5e6e7f",
+      "status": "PASS_REVIEWED_SYNTHETIC_CATALOGUES"
+    },
+    {
+      "path": "docs/qa/paket-pemasok-lot71/LOT72-PINS-HISTORY-e7e1b13e57c38677.json",
+      "bytes": 2784,
+      "sha256": "e7e1b13e57c386770b517223b537a8d1aa00791c65d10a8ca3cf049d673dcc80",
+      "status": "PASS_REVIEWED_SYNTHETIC_CATALOGUES"
+    },
+    {
+      "path": "docs/qa/paket-pemasok-lot71/LOT72-PINS-SEALED.json",
+      "bytes": 2784,
+      "sha256": "0876099628a21935482bcdc210c52b7069bee1d5c0f0335bda8d1a492dfc9672",
+      "status": "PASS_REVIEWED_SYNTHETIC_CATALOGUES"
+    },
+    {
+      "path": "docs/qa/paket-pemasok-lot71/LOT72-PLAN-ROLLBACK-2534d8d8ee39.json",
+      "bytes": 1571,
+      "sha256": "c343c03916fd732fee0b32cb8ed1f8ab97f8559ae15b6a3f21d50aadf44eec47",
+      "status": "PASS_PRIVATE_LOT_PLANNER_ROLLED_BACK"
+    },
+    {
+      "path": "docs/qa/paket-pemasok-lot71/LOT72-PRIVATE-CONTRACT-ROLLBACK-2da67279a68a.json",
+      "bytes": 1436,
+      "sha256": "38530c51116d3a398f25f34895b64745b1cd995fd9ed75bf83be850a26ea8bee",
+      "status": "FAIL_ROLLED_BACK_CHECK_RECEIPT"
+    },
+    {
+      "path": "docs/qa/paket-pemasok-lot71/LOT72-PRIVATE-CONTRACT-ROLLBACK-56f92fedff3f.json",
+      "bytes": 2360,
+      "sha256": "ab61fb0aa6b7398527d8a0989ac8d664ab4ba7d1c17f1ad19de2e6177e12917b",
+      "status": "PASS_PRIVATE_LOT_CONTRACT_ROLLED_BACK"
+    },
+    {
+      "path": "docs/qa/paket-pemasok-lot71/LOT72-PRIVATE-CONTRACT-ROLLBACK-800248958b9e.json",
+      "bytes": 2568,
+      "sha256": "e7c8bb2400e2a28298f0844c66fbade8b44fcafc0ed1d31f692cdbdbfc30a9a4",
+      "status": "PASS_PRIVATE_LOT_CONTRACT_ROLLED_BACK"
+    },
+    {
+      "path": "docs/qa/paket-pemasok-lot71/LOT72-PRIVATE-CONTRACT-ROLLBACK-ad050973efe7.json",
+      "bytes": 2360,
+      "sha256": "0bf5e3839ddbdfa52e3148179fe07c2368058c56149243595f7cff4489122fcb",
+      "status": "PASS_PRIVATE_LOT_CONTRACT_ROLLED_BACK"
+    },
+    {
+      "path": "docs/qa/paket-pemasok-lot71/LOT72-PRIVATE-CONTRACT-ROLLBACK-c943f19b9b9b.json",
+      "bytes": 2568,
+      "sha256": "732adfaf024570a64b5987e703c92ab81db24e83caaec14f5c90154477e789a5",
+      "status": "PASS_PRIVATE_LOT_CONTRACT_ROLLED_BACK"
+    },
+    {
+      "path": "docs/qa/paket-pemasok-lot71/LOT72-PRIVATE-CONTRACT-ROLLBACK-ef384c40dbbf.json",
+      "bytes": 1432,
+      "sha256": "1ca23e076a7fee0e7c0dfd30936fb144c7f880f3d608652d9d7c745976bd0b94",
+      "status": "FAIL_ROLLED_BACK_CHECK_RECEIPT"
+    },
+    {
+      "path": "docs/qa/paket-pemasok-lot71/LOT72-PRIVATE-CONTRACT-ROLLBACK-f1b1f6769367.json",
+      "bytes": 2254,
+      "sha256": "9ce424f34aad92b830b16f6eeccb0e56237ef5b23fb80e1d151931afca384458",
+      "status": "PASS_PRIVATE_LOT_CONTRACT_ROLLED_BACK"
+    },
+    {
+      "path": "docs/qa/paket-pemasok-lot71/LOT72-PRIVATE-CONTRACT-ROLLBACK-fdaa95ba4842.json",
+      "bytes": 1991,
+      "sha256": "0e6e0a0a0e9e53fa2efaceed922d59d003f47ef9a1ae8b72120a492ce666ca35",
+      "status": "PASS_PRIVATE_LOT_CONTRACT_ROLLED_BACK"
+    },
+    {
+      "path": "docs/qa/paket-pemasok-lot71/LOT72-SELF-ORACLE-6c41cdbdb4f3.json",
+      "bytes": 22279,
+      "sha256": "2702b53b051baf92839efc0348d06c443ab03d0ba79b7aa0ec41e8b2ec6b9631",
+      "status": "PASS_PUBLIC72_SELF_RECIPE_OLD_LOT_CHAIN_OWN_OUTPUT_DENIED"
+    },
+    {
+      "path": "docs/qa/paket-pemasok-lot71/LOT72-SOURCE-CATALOGUE-ROLLBACK-56eade856143.json",
+      "bytes": 1640,
+      "sha256": "ac89c2cf99d9d5687052b6599a89d27f24a3a3edeed0893f704900a7bc2e94b5",
+      "status": "PASS_PRIVATE_SOURCE_CATALOGUE_ROLLED_BACK"
+    },
+    {
+      "path": "docs/qa/paket-pemasok-lot71/LOT72-SOURCE-RESUME-6c41cdbdb4f3.json",
+      "bytes": 8630,
+      "sha256": "6a24d764138fcc99c0d126348f79d87ed39082303959caf5067f6e775ab6c03b",
+      "status": "PASS_PUBLIC_LOT72_A_B_SEED"
+    },
+    {
+      "path": "docs/qa/paket-pemasok-lot71/LOT72-SOURCE-SEED-V2.json",
+      "bytes": 2078,
+      "sha256": "9d96eb7f66d59b68437565929fae28688251d051ae8ef9c1392d184553943a82",
+      "status": "STOP_READBACK_BEFORE_ANY_RETRY"
+    },
+    {
+      "path": "docs/qa/paket-pemasok-lot71/LOT72-SOURCE-SEED-V3.json",
+      "bytes": 7017,
+      "sha256": "66f386d63b819db69ca624eb38e9bb34e3b916d39adfd1fda870ebfb7fc16979",
+      "status": "STOP_READBACK_BEFORE_ANY_RETRY"
+    },
+    {
+      "path": "docs/qa/paket-pemasok-lot71/LOT72-SOURCE-SEED.json",
+      "bytes": 34368,
+      "sha256": "8d194c005f3666446ba4ed4a370a4d2a85a3a90aea0c38dd8a7ffa5f827e023f",
+      "status": "STOP_READBACK_BEFORE_ANY_RETRY"
+    },
+    {
+      "path": "docs/qa/paket-pemasok-lot71/LOT72-SOURCES-EXACT-HISTORICAL-6c41cdbdb4f3.json",
+      "bytes": 2324279,
+      "sha256": "15d238c36f3f376671c318a9623795ffdbee282bcb5ebc1f32c311958e12c5a8",
+      "status": "PASS_PUBLIC_SOURCE_CASE"
+    },
+    {
+      "path": "docs/qa/paket-pemasok-lot71/LOT72-SOURCES-NEGATIVE-CONTROLS-6c41cdbdb4f3.json",
+      "bytes": 948510,
+      "sha256": "306e12db3533b01071289666c3de3e925100205c387a39a23ff8dfdc98bf9ed0",
+      "status": "PASS_PUBLIC_SOURCE_CASE"
+    },
+    {
+      "path": "docs/qa/paket-pemasok-lot71/LOT72-SOURCES-OPENING-SALE-6c41cdbdb4f3.json",
+      "bytes": 236392,
+      "sha256": "9bb3f8a866ba87000729fa8edf66b2aacdb285eb982c0e10ac8cf103412cf04b",
+      "status": "PASS_PUBLIC_SOURCE_CASE"
+    },
+    {
+      "path": "docs/qa/paket-pemasok-lot71/LOT72-SOURCES-PHYSICAL-RETURN-6c41cdbdb4f3.json",
+      "bytes": 2655563,
+      "sha256": "d9a234041b4308c2991f259c648b18af2e36ec2e054c5a1cd4ef09df54fed0ad",
+      "status": "PASS_PUBLIC_SOURCE_CASE"
+    },
+    {
+      "path": "docs/qa/paket-pemasok-lot71/LOT72-SOURCES-PREPARE-6c41cdbdb4f3.json",
+      "bytes": 12868,
+      "sha256": "5bcc1214a506d6acce0d2e9b57466414c25188a429a9a64512dc131ef3c1c6f1",
+      "status": "PASS_SEPARATE_SOURCE_PREPARE"
+    },
+    {
+      "path": "docs/qa/paket-pemasok-lot71/LOT72-SOURCES-RECEIVING-RETURN-6c41cdbdb4f3.json",
+      "bytes": 984241,
+      "sha256": "d4a2a04327d5b79c738c6ac29d7b9af46de52b837a2440562f3840470e56e567",
+      "status": "PASS_PUBLIC_SOURCE_CASE"
+    },
+    {
+      "path": "docs/qa/paket-pemasok-lot71/LOT72-SOURCES-SETUP-6c41cdbdb4f3.json",
+      "bytes": 1199,
+      "sha256": "7de2f4173a06083c71d46b8ef3ad29150e3b51d5bd7bae12e4a16c773fdd7e04",
+      "status": "PASS_SEPARATE_SOURCE_FIXTURE"
+    },
+    {
+      "path": "docs/qa/paket-pemasok-lot71/LOT72-SOURCES-SHIPMENT-6c41cdbdb4f3.json",
+      "bytes": 1276831,
+      "sha256": "b74400408c4a0b330a9c325091edb44abe75ba3467ae20d7f38e8fac7eec6839",
+      "status": "PASS_PUBLIC_SOURCE_CASE"
+    },
+    {
+      "path": "docs/qa/paket-pemasok-lot71/LOT72-SOURCES-SUMMARY-6c41cdbdb4f3.md",
+      "bytes": 5146,
+      "sha256": "6cf5972231132d1fa1bfe27b6e4f3db853256a97ab6ed21f6eef3bf665a190b9"
+    },
+    {
+      "path": "docs/qa/paket-pemasok-lot71/LOT72-TEMPORAL-CLOSED-PLAN.md",
+      "bytes": 3597,
+      "sha256": "6d11ca3dff1cd96620eb5550d169573f74d3ede0c713f8b74590a99cc640a64d"
+    },
+    {
+      "path": "docs/qa/paket-pemasok-lot71/LOT72-TEMPORAL-PERIOD-PREFLIGHT-READONLY.json",
+      "bytes": 1200,
+      "sha256": "ffc613eb9b4b0b667ac2e98faffcbe3085cf1c5070992d3c65bf6ce1e85b5537",
+      "status": "READONLY_PLAN_PREFLIGHT_NO_WRITES"
+    },
+    {
+      "path": "docs/qa/paket-pemasok-lot71/LOT72-UPDATE409-PG-ROLLBACK-DIAGNOSIS-v2.json",
+      "bytes": 19997,
+      "sha256": "eafecd3986da0d4595c38e1ad82c843f290cf74e0edbeb79792974dc9c275e49",
+      "status": "PASS_PG409_DIAGNOSTIC_ROLLBACK_FACTS_UNCHANGED"
+    },
+    {
+      "path": "docs/qa/paket-pemasok-lot71/LOT72-UPDATE409-PG-ROLLBACK-DIAGNOSIS.json",
+      "bytes": 2276,
+      "sha256": "5e06e1f9f9cbc040d54670c349ee2238521e6a22434ae11651fff3fc21089908",
+      "status": "INTENT_ONE_EXPLICIT_ROLLBACK_DIAGNOSTIC"
+    },
+    {
+      "path": "docs/qa/paket-pemasok-lot71/LOT72-UPDATE409-SCALE-READONLY-EVIDENCE.json",
+      "bytes": 1128,
+      "sha256": "5c0f73f09b249d8f544a61dc99d76df578f158a648246e28b26d4ad07ff0db91",
+      "status": "PASS_READONLY_HYPOTHETICAL_NUMERIC_SCALE_EVIDENCE"
+    },
+    {
+      "path": "docs/qa/paket-pemasok-lot71/MIXED-SOURCES-SEED-PLAN.md",
+      "bytes": 3112,
+      "sha256": "36fa767cefdab90ab06e10937462b7ca6c1468d161216c4861ef9a881b22b636"
+    },
+    {
+      "path": "docs/qa/paket-pemasok-lot71/MIXED-SOURCES-SEED-V2-PLAN.md",
+      "bytes": 1977,
+      "sha256": "286de0960f8a2d4f51635f994aab2869e170ec94a4a46945fac3318169316521"
+    },
+    {
+      "path": "docs/qa/paket-pemasok-lot71/MIXED-SOURCES-SEED-V2-PREPARED.json",
+      "bytes": 856,
+      "sha256": "51fad99b2c1a7975ff7f61fa023ad79eb01993ad9ae183c60f23bc876cdb8731",
+      "status": "PREPARED_STATIC_ONLY_NOT_EXECUTED"
+    },
+    {
+      "path": "docs/qa/paket-pemasok-lot71/MIXED-SOURCES-SEED-V2.json",
+      "bytes": 24014,
+      "sha256": "3128960e8b4729dd48d6bba7fce31deed55d69308bfadacdb6a72fb04b4ab50e",
+      "status": "STOP_PREREQUISITE_OR_RECONCILE_NO_RETRY"
+    },
+    {
+      "path": "docs/qa/paket-pemasok-lot71/MIXED-SOURCES-SEED-V3-DELTA.diff",
+      "bytes": 4821,
+      "sha256": "371d69fbc1b24a8c74cd9fd15a75202c5607edcc4e7f2a7a43fc3747f12c859e"
+    },
+    {
+      "path": "docs/qa/paket-pemasok-lot71/MIXED-SOURCES-SEED-V3-PREFLIGHT.json",
+      "bytes": 581,
+      "sha256": "c5d2ed9ced4c38ca9949ff15cccd4cd850d7bd335d4fdddb0708aaae275f9c05",
+      "status": "PASS_V3_AST_AND_ISOLATED_HELPER_NAMESPACE_ONLY"
+    },
+    {
+      "path": "docs/qa/paket-pemasok-lot71/MIXED-SOURCES-SEED-V3.json",
+      "bytes": 25494,
+      "sha256": "5fff7a1cc599cb0984f556e5b2b512983cfffb930d78a9a803904c5de002c3e7",
+      "status": "STOP_PREREQUISITE_OR_RECONCILE_NO_RETRY"
+    },
+    {
+      "path": "docs/qa/paket-pemasok-lot71/MIXED-SOURCES-SEED-V4-DELTA.diff",
+      "bytes": 4571,
+      "sha256": "19b1287e97b3231d4ec3c159524f7c05ebeb5e18d60bef306e491a666aeb93d8"
+    },
+    {
+      "path": "docs/qa/paket-pemasok-lot71/MIXED-SOURCES-SEED-V4-PREFLIGHT.json",
+      "bytes": 345,
+      "sha256": "aa86f7ac4ca618d0063365bde390b02867c5cafb8ae780b234e1cb6e8ecb5833",
+      "status": "PASS_V4_AST_PREREAD_NAMESPACE_AND_APPROVED_MASTER_ONLY"
+    },
+    {
+      "path": "docs/qa/paket-pemasok-lot71/MIXED-SOURCES-SEED-V4.json",
+      "bytes": 70113,
+      "sha256": "1436c220c64d1fd2561707df758ae13d15ebe0d7e871771bd393851acf5b9047",
+      "status": "PASS_APPEND_TWO_MIXED_SOURCE_INVOICES"
+    },
+    {
+      "path": "docs/qa/paket-pemasok-lot71/MIXED-SOURCES-SEED.json",
+      "bytes": 23921,
+      "sha256": "e7c24f27bc1ca59e3d147cbfadde503200a0083c15cb42e890ceb592975dcf32",
+      "status": "STOP_PREREQUISITE_OR_RECONCILE_NO_RETRY"
+    },
+    {
+      "path": "docs/qa/paket-pemasok-lot71/NATIVE-BULK-18d4b18394c5.json",
+      "bytes": 19805,
+      "sha256": "cb11cd18d455f462bfbc2ab66be3f7fc7ebf175fbdd1515745ee7e432792d4f1",
+      "status": "FAIL_STOP_RECONCILE"
+    },
+    {
+      "path": "docs/qa/paket-pemasok-lot71/NATIVE-BULK-4b6b294a76b5.json",
+      "bytes": 34327,
+      "sha256": "03e13eac0072e990a795364a740fedee37a00df2d5a7e469159294530f824d49",
+      "status": "PASS_NATIVE_TWO_INVOICE_BULK_LIFECYCLE"
+    },
+    {
+      "path": "docs/qa/paket-pemasok-lot71/NATIVE-BULK-RECONCILE-18d4b18394c5.json",
+      "bytes": 351,
+      "sha256": "8036d307fc6418e514a63c94649101ece0ac34525e286062f10fa1537ebea128",
+      "status": "PASS_FAILED_BATCH_ROLLED_BACK_NO_RECEIPT"
+    },
+    {
+      "path": "docs/qa/paket-pemasok-lot71/NATIVE-BULK-ee13a8cf4ef9.json",
+      "bytes": 33253,
+      "sha256": "a42e58d132b801c4365900537a1ad1ad41fd34b284c6547f9449ec7000450e98",
+      "status": "PASS_NATIVE_TWO_INVOICE_BULK_LIFECYCLE"
+    },
+    {
+      "path": "docs/qa/paket-pemasok-lot71/NATIVE-FIXTURE-SETUP-18d4b18394c5.json",
+      "bytes": 521,
+      "sha256": "4896ef7b4b11b5a3958df905c1fc43a0fe3722ca8da17f78278299808de2bef5",
+      "status": "PASS_SYNTHETIC_SETUP_ONLY"
+    },
+    {
+      "path": "docs/qa/paket-pemasok-lot71/NATIVE-FIXTURE-SETUP-HISTORY-175c37b29f9da218.json",
+      "bytes": 599,
+      "sha256": "175c37b29f9da218cdac3489894fa398114ea7cec8b9bd29f71477ce0c384491",
+      "status": "FAIL_INSTALL_ROLLED_BACK"
+    },
+    {
+      "path": "docs/qa/paket-pemasok-lot71/NATIVE-FIXTURE-SETUP-HISTORY-2eaf835d1fea5291.json",
+      "bytes": 521,
+      "sha256": "2eaf835d1fea529123562a9957fb64bf3aef29e225d1a4ef27f9d4f5a2900c25",
+      "status": "PASS_SYNTHETIC_SETUP_ONLY"
+    },
+    {
+      "path": "docs/qa/paket-pemasok-lot71/NATIVE-FIXTURE-SETUP-HISTORY-37ef8b89c395f608.json",
+      "bytes": 701,
+      "sha256": "37ef8b89c395f60805f16a2ed9b49c8d48ea5a0a4bf55f5f502511fb49a14c8d",
+      "status": "PASS_SYNTHETIC_SETUP_ONLY"
+    },
+    {
+      "path": "docs/qa/paket-pemasok-lot71/NATIVE-FIXTURE-SETUP-HISTORY-770834a9e1bab288.json",
+      "bytes": 521,
+      "sha256": "770834a9e1bab288388208a1f963e8b10c9629f7290b2b9bb35727c51a5564f6",
+      "status": "PASS_SYNTHETIC_SETUP_ONLY"
+    },
+    {
+      "path": "docs/qa/paket-pemasok-lot71/NATIVE-FIXTURE-SETUP-HISTORY-b74e5512abe6fd5c.json",
+      "bytes": 521,
+      "sha256": "b74e5512abe6fd5cc31b7aad6ac53b6450ea121d898ee99297b7c6c918785293",
+      "status": "PASS_SYNTHETIC_SETUP_ONLY"
+    },
+    {
+      "path": "docs/qa/paket-pemasok-lot71/NATIVE-FIXTURE-SETUP-HISTORY-c30877af47e12568.json",
+      "bytes": 521,
+      "sha256": "c30877af47e125683c93c1b47d54c45627d512f7c8b7131ee78a176fb57f348e",
+      "status": "PASS_SYNTHETIC_SETUP_ONLY"
+    },
+    {
+      "path": "docs/qa/paket-pemasok-lot71/NATIVE-FIXTURE-SETUP-HISTORY-eba1b64d99994abf.json",
+      "bytes": 701,
+      "sha256": "eba1b64d99994abf5eba4fafb30006150d8c85506ecd1b5c2ee52c5aa12b1bfb",
+      "status": "PASS_SYNTHETIC_SETUP_ONLY"
+    },
+    {
+      "path": "docs/qa/paket-pemasok-lot71/NATIVE-FIXTURE-SETUP.json",
+      "bytes": 701,
+      "sha256": "9f29fa3d4be4da4caaec1763159b910906edd4e92b4b34ee530e62e57755e54f",
+      "status": "PASS_SYNTHETIC_SETUP_ONLY"
+    },
+    {
+      "path": "docs/qa/paket-pemasok-lot71/NATIVE-GOODS-GUARD-DELTA.json",
+      "bytes": 756,
+      "sha256": "91daf7f76cae2b14ac114991582d4790c7703ecd94e01a0d05805a20c5701864",
+      "status": "PASS_EXACT_SOURCE_GUARD_DELTA_NO_FINANCIAL_WRITE"
+    },
+    {
+      "path": "docs/qa/paket-pemasok-lot71/NATIVE-GOODS-GUARD-FINISH.json",
+      "bytes": 696,
+      "sha256": "aadb22756710124d405261221fc95cd6536c44ddd025073d48e3e9686dd0f917",
+      "status": "PASS_NATIVE_GOODS_REFUND_GUARD_DELTA"
+    },
+    {
+      "path": "docs/qa/paket-pemasok-lot71/NATIVE-GOODS-REFUND-460e6f5e06f5-BEFORE-RESOLUTION.json",
+      "bytes": 6767,
+      "sha256": "ddb04a3fc6c1dc0d44c3a6089f8fdf390b9941232c85ef0b501a7a76114bd971",
+      "status": "FAIL_STOP_RECONCILE"
+    },
+    {
+      "path": "docs/qa/paket-pemasok-lot71/NATIVE-GOODS-REFUND-460e6f5e06f5.json",
+      "bytes": 24223,
+      "sha256": "9fee72462795642e71e84f2c063cb7bb9e1f96b8f8be43eb5beacf8faf889ce4",
+      "status": "FAIL_STOP_RECONCILE"
+    },
+    {
+      "path": "docs/qa/paket-pemasok-lot71/NATIVE-INVOICE-PROBE-18d4b18394c5.json",
+      "bytes": 10868,
+      "sha256": "54e07cde5bd5b8f1bb93b655a00afd0bdbd7a80d0c1486c66992a3e9bc90ee88",
+      "status": "PASS_READ_ONLY"
+    },
+    {
+      "path": "docs/qa/paket-pemasok-lot71/NATIVE-LATE-ERROR-ROLLBACK-READBACK.json",
+      "bytes": 657,
+      "sha256": "c1f8b5375690c86a4fd9c268abe56a61e6b43268b9ea9bda7491460c0994c5c9",
+      "status": "PASS_LATE_SQL_FAILURE_ROLLED_BACK_CORRECTION"
+    },
+    {
+      "path": "docs/qa/paket-pemasok-lot71/NATIVE-LATE-ERROR-ROLLBACK.json",
+      "bytes": 15110,
+      "sha256": "2dcae4416236df5cff16cda2bed32ef9e5f13e0218ce7e23544a68caef3b810f",
+      "status": "INTENT_LATE_ERROR_ROLLBACK"
+    },
+    {
+      "path": "docs/qa/paket-pemasok-lot71/NATIVE-READ-GUARDS-4b6b294a76b5.json",
+      "bytes": 2077,
+      "sha256": "ea8cd85ff995d13fd52e0955c38aff5f6869ef453199c1b9c56d241727e3b5c8",
+      "status": "PASS_NATIVE_TWO_TENANT_READ_GUARDS"
+    },
+    {
+      "path": "docs/qa/paket-pemasok-lot71/NATIVE-READINESS-4b6b294a76b5.json",
+      "bytes": 12648,
+      "sha256": "da8b74cda52a88adad087d51d7105709c7a72a6414afd84e1be8bc6c2d5bab32",
+      "status": "PASS_NATIVE_METADATA_AND_GATE_CONSUMERS"
+    },
+    {
+      "path": "docs/qa/paket-pemasok-lot71/NATIVE-READINESS-bcf0c53f266d.json",
+      "bytes": 12648,
+      "sha256": "b9d67673f136c632cf22180fc45fdad22f693758f19451e5bbee8ad75891b0e2",
+      "status": "PASS_NATIVE_METADATA_AND_GATE_CONSUMERS"
+    },
+    {
+      "path": "docs/qa/paket-pemasok-lot71/NATIVE-REFUND-18d4b18394c5.json",
+      "bytes": 19071,
+      "sha256": "8a21c09270d1f535c187332cded2b5c72dd8df24b80caf86d215c5e89b72ff2e",
+      "status": "PASS_NATIVE_LEGACY_REFUND_LIFECYCLE"
+    },
+    {
+      "path": "docs/qa/paket-pemasok-lot71/NATIVE-REFUND-4b6b294a76b5.json",
+      "bytes": 19805,
+      "sha256": "4fea46d73fa19cc73446bd975f251b3c5c29c7c0393f5851c499a8d7df74e9f0",
+      "status": "PASS_NATIVE_LEGACY_REFUND_LIFECYCLE"
+    },
+    {
+      "path": "docs/qa/paket-pemasok-lot71/NATIVE-REFUND-GL-4b6b294a76b5.json",
+      "bytes": 1553,
+      "sha256": "9f51e3e99da03fca5c56cca2ae93d58e96b1dd7ed0e5507fdca5d7efd6ae5078",
+      "status": "PASS_NATIVE_REFUND_EXACT_GL_LEGS_READ_ONLY"
+    },
+    {
+      "path": "docs/qa/paket-pemasok-lot71/NATIVE-SOURCE-PROBE-18d4b18394c5.json",
+      "bytes": 7393,
+      "sha256": "8ea78a0ecbd5289befccf9bc785d8840c29e05cdf21c350d7cb784cce49da1ee",
+      "status": "PASS_GENUINE_PRINCIPAL_SOURCE_READ_ONLY"
+    },
+    {
+      "path": "docs/qa/paket-pemasok-lot71/PACKAGE72-9980-GUARD65-ROLLBACK-READBACK.json",
+      "bytes": 1265,
+      "sha256": "af2b7f3e41279a89adc9a2a3f4153ed1fccee04124d36e768920942485024fcc",
+      "status": "PASS_FAILED_PACKAGE_ROLLBACK_SOURCE70_IDENTICAL"
+    },
+    {
+      "path": "docs/qa/paket-pemasok-lot71/PACKAGE72-EXACT500-CAPACITY-FINAL.json",
+      "bytes": 1287,
+      "sha256": "1dad67e4502f643d06f39469ec82892b4dcec435a64e9d081a857bafa42a9eba",
+      "status": "PASS_EXACT500_OPERATOR_BOTH_RESTORES_UNFROZEN_NO_OOM"
+    },
+    {
+      "path": "docs/qa/paket-pemasok-lot71/PACKAGE72-EXACT500-NAMESPACE.json",
+      "bytes": 239,
+      "sha256": "5e74155d41cfc72eb9e3c78b222dc7b7e40631a08874fa01e22d3c57d00da0ed",
+      "status": "PASS_NEW_PRIVATE_OWNED_FIXTURE_SCOPE"
+    },
+    {
+      "path": "docs/qa/paket-pemasok-lot71/PACKAGE72-EXACT500-RUN-5a6ad0adafa0.json",
+      "bytes": 740,
+      "sha256": "6db96301bcf2f35d3e1b66f53ad614d747396cefaec0ee73032631efa319f01e",
+      "status": "PASS_FORMAL_OPERATOR_SOURCE_TARGET_RESTORE"
+    },
+    {
+      "path": "docs/qa/paket-pemasok-lot71/PACKAGE72-EXACT500-SOURCE70-FIXTURE.json",
+      "bytes": 1501,
+      "sha256": "205e6949087c8ed9aea4779e088f06864321b0df8a2baaabdfc61e3be4d81505",
+      "status": "FAIL_STOP_RECONCILE_FRESH_FIXTURE"
+    },
+    {
+      "path": "docs/qa/paket-pemasok-lot71/PACKAGE72-EXACT500-SOURCE70-RECONCILED.json",
+      "bytes": 7167278,
+      "sha256": "656a836c10dcf3da4be713b83de29aba973cb788de1384e1d00ce4f41bd2019b",
+      "status": "PASS_EXACT500_SYNTHETIC70_RESTORE_IDENTICAL_NO_REMAP"
+    },
+    {
+      "path": "docs/qa/paket-pemasok-lot71/PACKAGE72-EXACT500-STAGED-5a6ad0adafa0.json",
+      "bytes": 2954,
+      "sha256": "d885071056984e4dc486646167d6cb5816701635e2879da01e3005e824358870",
+      "status": "PASS_PRIVATE_STAGE_ONLY_NO_OPERATION"
+    },
+    {
+      "path": "docs/qa/paket-pemasok-lot71/PACKAGE72-EXACT500-stderr.private",
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "path": "docs/qa/paket-pemasok-lot71/PACKAGE72-EXACT500-stdout.private",
+      "bytes": 227,
+      "sha256": "a3d2b3da0ce44936980670a74eb45b07bb2a0fcb3646610ffa3d91ab55ee2317"
+    },
+    {
+      "path": "docs/qa/paket-pemasok-lot71/PACKAGE72-OFFICIAL-PIN-REVIEW-9980.json",
+      "bytes": 2038,
+      "sha256": "ae667418efcb6858dbdde40af7a0db244193525b42f9bae72b330cc8a70c85b8",
+      "status": "PASS_REVIEWED_FULL_METADATA_AND_OPERATOR_PINS"
+    },
+    {
+      "path": "docs/qa/paket-pemasok-lot71/PACKAGE72-PIN-PROPOSAL-REVIEW-5a6ad0adafa0.json",
+      "bytes": 3183,
+      "sha256": "f2c64b3604e74f98c8a7e5e8e2da201e1fafa3101aefc180b68df19b585533f2",
+      "status": "PASS_REVIEWED_PROPOSED_METADATA_OPERATOR_PINS_UNSEALED"
+    },
+    {
+      "path": "docs/qa/paket-pemasok-lot71/PACKAGE72-PINS-SEALED-WRAPPER13-5a6ad0adafa0.json",
+      "bytes": 2515,
+      "sha256": "e398e0e9de81d02655a002da1cdd68290c77f43653797783b8cca23e358e0b32",
+      "status": "PASS_SEALED_FIVE_OPERATOR_PINS_TARGETED_WRAPPER13"
+    },
+    {
+      "path": "docs/qa/paket-pemasok-lot71/PACKAGE72-ROLLBACK-CALIBRATION-16b6f5fe6e82.json",
+      "bytes": 1157,
+      "sha256": "0839eb8b0a74044c89de7d65966a96104b3ad6d78fa3d7b22640ecaacef1c2a6",
+      "status": "STOP_RECONCILE_PACKAGE72_CALIBRATION"
+    },
+    {
+      "path": "docs/qa/paket-pemasok-lot71/PACKAGE72-ROLLBACK-CALIBRATION-5a6ad0adafa0.json",
+      "bytes": 7120633,
+      "sha256": "685b0ecf6373b13b59f6834d0eb0fcd8fbb0278c9778ca24f7fa7dd5640e1922",
+      "status": "PASS_FULL_METADATA70_TO72_ROLLBACK_CALIBRATION"
+    },
+    {
+      "path": "docs/qa/paket-pemasok-lot71/PACKAGE72-ROLLBACK-CALIBRATION-9980befa641a-official-install.json",
+      "bytes": 7119046,
+      "sha256": "6d03f376298fcf6f3c694c06d0d2f69054ff5f16b6a7f0cde605c89781440ff2",
+      "status": "PASS_FULL_METADATA70_TO72_ROLLBACK_CALIBRATION"
+    },
+    {
+      "path": "docs/qa/paket-pemasok-lot71/PACKAGE72-ROLLBACK-CALIBRATION-9980befa641a.json",
+      "bytes": 1328,
+      "sha256": "d86b8d5f1fcb453ace335171b40d24b34acb3e92697548611eb215e8c9f5a265",
+      "status": "STOP_RECONCILE_PACKAGE72_CALIBRATION"
+    },
+    {
+      "path": "docs/qa/paket-pemasok-lot71/PACKAGE72-SOURCE70-MISMATCH-16b6f5fe6e82.json",
+      "bytes": 1710,
+      "sha256": "fb34f954e0ef6b7ffa60783fd67bc5aeaaadb79a033c1468896137fef457cd4b",
+      "status": "HOLD_PREREGISTERED70_SOURCE_MISMATCH_BEFORE_DDL"
+    },
+    {
+      "path": "docs/qa/paket-pemasok-lot71/PACKAGE72-STAGE-PLAN-9980befa641a.json",
+      "bytes": 1765,
+      "sha256": "04d56f755366fe7425fae1c2af312c702c2bc8a1df1f7cbb055e50ce6f23f5e8",
+      "status": "PASS_READONLY_REHEARSAL_STAGE_PLAN"
+    },
+    {
+      "path": "docs/qa/paket-pemasok-lot71/PACKAGE72-STAGED-9980befa641a.json",
+      "bytes": 2955,
+      "sha256": "fd417c6a84df63330414a5def8edf928483d606baf22060f91c490e7d6c223f7",
+      "status": "PASS_PRIVATE_STAGE_ONLY_NO_OPERATION"
+    },
+    {
+      "path": "docs/qa/paket-pemasok-lot71/PYTHON-LEGACY-MOCK-FAIL.json",
+      "bytes": 5303,
+      "sha256": "72e71918ea6b6a144431c7254f921d48c6aecc45e8e0f7c7626ff8212aaf6051",
+      "status": "FAIL_TARGETED_LEGACY_READER_REGRESSION"
+    },
+    {
+      "path": "docs/qa/paket-pemasok-lot71/PYTHON-LEGACY-REGRESSION.json",
+      "bytes": 6797,
+      "sha256": "a6c911fcdfeb4abcdfaca2b8c4eee598ccae89245e7316cec91ff5d2ca272d6a",
+      "status": "PASS_TARGETED_LEGACY_READER_REGRESSION"
+    },
+    {
+      "path": "docs/qa/paket-pemasok-lot71/PYTHON-READERS-SYNTAX.json",
+      "bytes": 1276,
+      "sha256": "ad303e4396574c36394c69fcbf8dd7a36069414840f1f9f3ca269c5c2e1631e8",
+      "status": "PASS_PYTHON_SYNTAX_ONLY"
+    },
+    {
+      "path": "docs/qa/paket-pemasok-lot71/PYTHON-READERS-UNIT.json",
+      "bytes": 1512,
+      "sha256": "77633db22064f4cbb1f79877d2fcd3ad6a788bda9944cf1eb0237c42252c6c83",
+      "status": "PASS_TARGETED_PYTHON_READER_UNIT"
+    },
+    {
+      "path": "docs/qa/paket-pemasok-lot71/QA-READONLY-POSTLUDE-REVIEW.md",
+      "bytes": 3977,
+      "sha256": "8a72d47519105043622e6a0493584211d2cdf185f09e23314d59d2e2145446e9"
+    },
+    {
+      "path": "docs/qa/paket-pemasok-lot71/RECOVERY-IMPACT-LOCAL.json",
+      "bytes": 1122,
+      "sha256": "6dc61c9041d23e67090409782fd5f42324182cac6624c1801f713d55c4446b8e",
+      "status": "PASS_TARGETED_FRONTEND_ONLY"
+    },
+    {
+      "path": "docs/qa/paket-pemasok-lot71/RUNTIME-WIRING-DELTA.json",
+      "bytes": 761,
+      "sha256": "125c0a621a3cd017089f7eac6794087fca4e43d04a868a9f0970a270c51d47f6",
+      "status": "PASS"
+    },
+    {
+      "path": "docs/qa/paket-pemasok-lot71/RUNTIME-WIRING-DELTA.log",
+      "bytes": 3168,
+      "sha256": "c7dd8a5afe1566f62319ee8fd08cdb5f9564204dc1849da5eb371561bd0a9697"
+    },
+    {
+      "path": "docs/qa/paket-pemasok-lot71/RUST71-CACHED-0a7ba3a39409.json",
+      "bytes": 7361,
+      "sha256": "2178ec9c1096728bbaf3be33633794c2fc47278dfefe82a57fd78fffb4b93d52",
+      "status": "PASS_CACHED_LINUX_ARM_BUILD"
+    },
+    {
+      "path": "docs/qa/paket-pemasok-lot71/RUST71-CACHED-0a7ba3a39409.log",
+      "bytes": 110,
+      "sha256": "1a666ef3fbdbf2eb363101db69b6b8794ab9f2340ef19ebfaaccb445a64ceb05"
+    },
+    {
+      "path": "docs/qa/paket-pemasok-lot71/RUST71-CACHED-37853b8e0192.json",
+      "bytes": 6487,
+      "sha256": "88aebda50b2f1af84b0ca95a9b4b947201729b153f87d04dc70b2bfb8684bead",
+      "status": "PASS_CACHED_LINUX_ARM_BUILD"
+    },
+    {
+      "path": "docs/qa/paket-pemasok-lot71/RUST71-CACHED-37853b8e0192.log",
+      "bytes": 110,
+      "sha256": "17bf134c35be5aad81767df0a67f9a7e912dee6a50f554d48a110cc8987f08f4"
+    },
+    {
+      "path": "docs/qa/paket-pemasok-lot71/RUST71-CACHED-7eb18a11b301.json",
+      "bytes": 6852,
+      "sha256": "1c02abded6d6f6cd3d8ef237eba199c557485e3d0d15b2c05ac6477dec7aa52d",
+      "status": "PASS_CACHED_LINUX_ARM_BUILD"
+    },
+    {
+      "path": "docs/qa/paket-pemasok-lot71/RUST71-CACHED-7eb18a11b301.log",
+      "bytes": 110,
+      "sha256": "33c81e5d6e7e0bb1952b4481e0733ffb0b968940d371bb013890deca37d90079"
+    },
+    {
+      "path": "docs/qa/paket-pemasok-lot71/RUST71-CACHED-c1d1dad6a72d.json",
+      "bytes": 6487,
+      "sha256": "18ba17b777abd3faa4790aadd0adc801c9b7ec72a521f06360b9bc017182d13b",
+      "status": "PASS_CACHED_LINUX_ARM_BUILD"
+    },
+    {
+      "path": "docs/qa/paket-pemasok-lot71/RUST71-CACHED-c1d1dad6a72d.log",
+      "bytes": 110,
+      "sha256": "0a208ac58aa9f7cf86e73e3c7af93b0b5a164c25cc74589ad27fe65d4d6168f0"
+    },
+    {
+      "path": "docs/qa/paket-pemasok-lot71/RUST71-CACHED-ca6642f8b44b.json",
+      "bytes": 7361,
+      "sha256": "b40d0025d3be67f2be3c377f859cfc37687c89dad9bafe5c55394e81a6c1b6de",
+      "status": "PASS_CACHED_LINUX_ARM_BUILD"
+    },
+    {
+      "path": "docs/qa/paket-pemasok-lot71/RUST71-CACHED-ca6642f8b44b.log",
+      "bytes": 110,
+      "sha256": "bb0981f1ba11509ab4e5fae2a1ab16e3c26f4126bdbdeff853af2c5f550b4e82"
+    },
+    {
+      "path": "docs/qa/paket-pemasok-lot71/RUST71-CACHED-cf86e1233daa.json",
+      "bytes": 7361,
+      "sha256": "69192d2c1664b5b66965b989b04e05f089927d4fc9fab47d1598fbec5c6b6f1a",
+      "status": "PASS_CACHED_LINUX_ARM_BUILD"
+    },
+    {
+      "path": "docs/qa/paket-pemasok-lot71/RUST71-CACHED-cf86e1233daa.log",
+      "bytes": 110,
+      "sha256": "8bd6a01d86930dbcd9f26f14318b00095f8dd6126284cc660dedfc0f0d07071a"
+    },
+    {
+      "path": "docs/qa/paket-pemasok-lot71/SOURCE70-DEFAULTS-READONLY-DIAGNOSIS.json",
+      "bytes": 6647480,
+      "sha256": "c0a8aa6e37f30ef4a0579ff5789efbe9724a329edfaa2fbf213f53adbed1cde1",
+      "status": "PASS_READONLY_SOURCE70_PROVENANCE_DIAGNOSIS"
+    },
+    {
+      "path": "docs/qa/paket-pemasok-lot71/SOURCE70-FOUR-FUNCTION-DRYRUN-PARSER-READBACK.json",
+      "bytes": 763,
+      "sha256": "0248a17522601e37ea967b722e640e2a1a7ae04f8bd5557c33d9dc7b8ac18162",
+      "status": "PASS_FAILED_DRYRUN_SOURCE_UNCHANGED"
+    },
+    {
+      "path": "docs/qa/paket-pemasok-lot71/SOURCE70-OFFICIAL-FOUR-FUNCTION-REFRESH-v2.json",
+      "bytes": 3289,
+      "sha256": "546bf5c94f096e1618cce4f2cbbcba68967cd5d710498b47864c434bb02f484f",
+      "status": "PASS_FIXTURE70_OFFICIAL_FOUR_FUNCTION_REFRESH"
+    },
+    {
+      "path": "docs/qa/paket-pemasok-lot71/SOURCE70-OFFICIAL-FOUR-FUNCTION-REFRESH.json",
+      "bytes": 2151,
+      "sha256": "e088a6ecec9a4473deb1927f976483c76522399ca2e147a156e9ce3c53d85c85",
+      "status": "STOP_RECONCILE_FIXTURE70_REFRESH"
+    },
+    {
+      "path": "docs/qa/paket-pemasok-lot71/SQL-DDL-FAIL-READER-ca08586d.json",
+      "bytes": 1537,
+      "sha256": "f81f202aff60f5ec0361342c770c561b7adaf9f8e7044b8704c13992082f3648",
+      "status": "FAIL_DDL_OR_ROLLBACK"
+    },
+    {
+      "path": "docs/qa/paket-pemasok-lot71/SQL-DDL-ROLLBACK-DELTA.json",
+      "bytes": 1762,
+      "sha256": "03478319a9d1e3828ef9e052f24b00dddd7d4b0cde69adf0656211d81f64fa29",
+      "status": "PASS_DDL_PRIVATE_ROLLBACK_ONLY"
+    },
+    {
+      "path": "docs/qa/paket-pemasok-lot71/SQL-DDL-ROLLBACK-LOCAL.json",
+      "bytes": 1356,
+      "sha256": "2d78966ccd9208e7ccba7afc4feedb8b2ce90d26dc6635b8e3264df4e63ceaf0",
+      "status": "PASS_DDL_ROLLBACK_ONLY"
+    },
+    {
+      "path": "docs/qa/paket-pemasok-lot71/UI-INGRESS-DELTA.json",
+      "bytes": 1722,
+      "sha256": "3911c40429276b1d0b395959022f8f4934d855c497a4101b84efb8f5598b4316",
+      "status": "PASS_TARGETED_BOUNDARY_AND_COMPONENTS"
+    },
+    {
+      "path": "docs/qa/paket-pemasok-lot71/browser/qa-final-lot72-readonly-5a-390/failure.png",
+      "bytes": 28560,
+      "sha256": "4c0fce449599acc5ccb0bfcccf2731eb2fafd73e3fa00596bff295c0679a59d4"
+    },
+    {
+      "path": "docs/qa/paket-pemasok-lot71/browser/qa-final-lot72-readonly-5a-390/receipt.json",
+      "bytes": 31360,
+      "sha256": "76fe976ef2c4e5a54cce15c76074c20192ecb4cada56020f52d92950890d11bf",
+      "status": "FAIL_STOP_RECONCILE"
+    },
+    {
+      "path": "docs/qa/paket-pemasok-lot71/browser/qa-final-lot72-readonly-5a-390/rpc.jsonl",
+      "bytes": 6580,
+      "sha256": "403c4497e14cabf7e8f6e25392ef8c2f88b2d6054a3aef5dcd46c3b3878e4df4"
+    },
+    {
+      "path": "docs/qa/paket-pemasok-lot71/browser/qa-final-lot72-readonly-5a-reconnect-1366/deleted-detail.png",
+      "bytes": 222016,
+      "sha256": "b7fac75037e7fa91cdccd661db6e1059be17a78c9be852bf2a901a7839a650d3"
+    },
+    {
+      "path": "docs/qa/paket-pemasok-lot71/browser/qa-final-lot72-readonly-5a-reconnect-1366/failure.png",
+      "bytes": 222016,
+      "sha256": "b7fac75037e7fa91cdccd661db6e1059be17a78c9be852bf2a901a7839a650d3"
+    },
+    {
+      "path": "docs/qa/paket-pemasok-lot71/browser/qa-final-lot72-readonly-5a-reconnect-1366/receipt.json",
+      "bytes": 34620,
+      "sha256": "553fbad0713992b3d35a0ef15535ee972f27d94d6e818db3884a9b93fba44b85",
+      "status": "FAIL_STOP_RECONCILE"
+    },
+    {
+      "path": "docs/qa/paket-pemasok-lot71/browser/qa-final-lot72-readonly-5a-reconnect-1366/rpc.jsonl",
+      "bytes": 7384,
+      "sha256": "c6c9a6db449a2fc09d506f35e7d04e325f3d864ecf4bcfcccceb4819244db215"
+    },
+    {
+      "path": "docs/qa/paket-pemasok-lot71/browser/qa-final-lot72-readonly-5a-reconnect-390/deleted-detail.png",
+      "bytes": 183004,
+      "sha256": "f71517677410f5f9fc70368ae8fee1765039ab51ecb2d10433371c03f6eeed39"
+    },
+    {
+      "path": "docs/qa/paket-pemasok-lot71/browser/qa-final-lot72-readonly-5a-reconnect-390/receipt.json",
+      "bytes": 32756,
+      "sha256": "4ffc2fa2c4dfa1737a6b8eabd04fec6c1909c2d57b67eb926f622e3e26e0a10b",
+      "status": "PASS_FINAL_READONLY_DELETED_DETAIL_HISTORY"
+    },
+    {
+      "path": "docs/qa/paket-pemasok-lot71/browser/qa-final-lot72-readonly-5a-reconnect-390/rpc.jsonl",
+      "bytes": 6989,
+      "sha256": "1e323d75c044e42038cfd4da455fb70e4ba414d54b1de1a4c8595aeda904c5aa"
+    },
+    {
+      "path": "docs/qa/paket-pemasok-lot71/browser/qa-final-lot72-readonly-5a-reconnect-summary.json",
+      "bytes": 3251,
+      "sha256": "617cbeebbea0a81018f58662af3b7cfae597fa9c9d92fbb83ddabe16e7a958e9",
+      "status": "STARTED_FINAL_READONLY_UI"
+    },
+    {
+      "path": "docs/qa/paket-pemasok-lot71/browser/qa-final-lot72-readonly-5a-summary.json",
+      "bytes": 1491,
+      "sha256": "e2ee6ad9d3f812a13a1caba35d2a3996b89d68ed745c0a2f842e3904dc10134f",
+      "status": "STARTED_FINAL_READONLY_UI"
+    },
+    {
+      "path": "docs/qa/paket-pemasok-lot71/browser/qa-independent-asset-refund-1366/asset-refund-create-doubleclick-before.png",
+      "bytes": 130103,
+      "sha256": "dd14ceff6e7ad1f3923c9a80dc8a2837bbe467966b75ac377dbdaf2aa75905f6"
+    },
+    {
+      "path": "docs/qa/paket-pemasok-lot71/browser/qa-independent-asset-refund-1366/asset-refund-update-before.png",
+      "bytes": 136536,
+      "sha256": "af3b20dc2023cb50857efc986aa745d9db3c7dbe529dc238c9ca56f8d8cfd277"
+    },
+    {
+      "path": "docs/qa/paket-pemasok-lot71/browser/qa-independent-asset-refund-1366/delete-RDP-2026-000004-before.png",
+      "bytes": 118180,
+      "sha256": "87431bee7a0678ccc2311d788303ce5cb2fd8c7e2fe170236b2003d02433fa20"
+    },
+    {
+      "path": "docs/qa/paket-pemasok-lot71/browser/qa-independent-asset-refund-1366/receipt.json",
+      "bytes": 78974,
+      "sha256": "7539b1307fa92ed0c8a3221d4909f14ec4ed8f1cf9a299ec52fbc8b4e2aa69a5",
+      "status": "PASS_BROWSER_ASSET_REFUND_LIFECYCLE_DOUBLECLICK"
+    },
+    {
+      "path": "docs/qa/paket-pemasok-lot71/browser/qa-independent-asset-refund-1366/rpc.jsonl",
+      "bytes": 27252,
+      "sha256": "840bef131832634f8d46cfe6e0c175af3a806ed89992c7412e421519202c3388"
+    },
+    {
+      "path": "docs/qa/paket-pemasok-lot71/browser/qa-independent-asset-refund-availability.json",
+      "bytes": 2108,
+      "sha256": "0f761d76bc75fd0e4e76aab50aaa41d1d273657232a2cc6fe764f6c58226b8e7",
+      "status": "NOT_TESTED_NO_UNALLOCATED_ASSET_DP_SOURCE"
+    },
+    {
+      "path": "docs/qa/paket-pemasok-lot71/browser/qa-independent-baseline.json",
+      "bytes": 15800,
+      "sha256": "e7bfd67a2700f1c60c2e3ae7ceec121d28c4ddaaa0d515cfc95e4f5defd2e38d",
+      "status": "NO_STATUS_FIELD"
+    },
+    {
+      "path": "docs/qa/paket-pemasok-lot71/browser/qa-independent-bulk-1366/bulk-alloc-update-before.png",
+      "bytes": 188318,
+      "sha256": "9a69945d34974a484849ebf7b91cd0c3fab027a3a2bbf9852f24a5cb0a8678ac"
+    },
+    {
+      "path": "docs/qa/paket-pemasok-lot71/browser/qa-independent-bulk-1366/bulk-bank-update-before.png",
+      "bytes": 194421,
+      "sha256": "956e2b2ccb016fda7e8d32ffc44b7c6b69a4e5051439984f05d8af0484ade155"
+    },
+    {
+      "path": "docs/qa/paket-pemasok-lot71/browser/qa-independent-bulk-1366/bulk-create-before.png",
+      "bytes": 192658,
+      "sha256": "fff9be5f60f5ed20bc0be264a2812a7486d1dbf39caac59e4fbbeb4cd7ad00a3"
+    },
+    {
+      "path": "docs/qa/paket-pemasok-lot71/browser/qa-independent-bulk-1366/delete-PGP-2026-000001-before.png",
+      "bytes": 139699,
+      "sha256": "92a701af58e82e7a921e1efc5b030bea34c08c3b61f99855ada89f66fcc66e7b"
+    },
+    {
+      "path": "docs/qa/paket-pemasok-lot71/browser/qa-independent-bulk-1366/receipt.json",
+      "bytes": 71916,
+      "sha256": "4ee945201a3fb8229f26471c5743e4d2a0ec9757b623e985d5ddee9b70a790c9",
+      "status": "PASS_BROWSER_BULK_LIFECYCLE"
+    },
+    {
+      "path": "docs/qa/paket-pemasok-lot71/browser/qa-independent-bulk-1366/rpc.jsonl",
+      "bytes": 36008,
+      "sha256": "9b0ae67b909894b360958ae50bb1d6d45948c5bf5acb5eef277fec2d79064050"
+    },
+    {
+      "path": "docs/qa/paket-pemasok-lot71/browser/qa-independent-fallback-asset-readonly/receipt.json",
+      "bytes": 17547,
+      "sha256": "5e47278dccbebdd193ea5d088501ac13f32a280be30509d5dc8859a2f0fc0390",
+      "status": "PASS_ASSET_FALLBACK_PARENT_READONLY"
+    },
+    {
+      "path": "docs/qa/paket-pemasok-lot71/browser/qa-independent-fallback-asset-readonly/rpc.jsonl",
+      "bytes": 5466,
+      "sha256": "d0c5f98222d0a3aa03832777672390c00ae8f1392d06d1628041f7a679d4054c"
+    },
+    {
+      "path": "docs/qa/paket-pemasok-lot71/browser/qa-independent-financial-1366/failure.png",
+      "bytes": 59363,
+      "sha256": "91d38c247dbda4bacb0d3ba8077d0374dd421ee8b72010c6e77c54e95da5743d"
+    },
+    {
+      "path": "docs/qa/paket-pemasok-lot71/browser/qa-independent-financial-1366/receipt.json",
+      "bytes": 31754,
+      "sha256": "46ad524b16f7170f002ab225903ca1d40a9955610a76b8a87beb8b41c3906559",
+      "status": "FAIL_STOP_RECONCILE"
+    },
+    {
+      "path": "docs/qa/paket-pemasok-lot71/browser/qa-independent-financial-1366/refund-create-before.png",
+      "bytes": 127993,
+      "sha256": "18e1c1f26b131482e029ad2588c5ac6984584aa792b4c8265fcaaef3ab0f8a61"
+    },
+    {
+      "path": "docs/qa/paket-pemasok-lot71/browser/qa-independent-financial-1366/rpc.jsonl",
+      "bytes": 15913,
+      "sha256": "4cbecf55d93a5c940dfd101fbccd85282bb95a0dbd4653b09ffce90ddbd7bb07"
+    },
+    {
+      "path": "docs/qa/paket-pemasok-lot71/browser/qa-independent-financial-1366-resume1/delete-RDP-2026-000002-before.png",
+      "bytes": 117855,
+      "sha256": "c26078bf60d6be8fdb289bdf9711392902cc56bf6cbd6a1f32a6e47d8df2e995"
+    },
+    {
+      "path": "docs/qa/paket-pemasok-lot71/browser/qa-independent-financial-1366-resume1/failure.png",
+      "bytes": 152786,
+      "sha256": "be285c11081fddfcd55b4bf767cb9668c2d344c392c0121eb2bce8a11a669b4c"
+    },
+    {
+      "path": "docs/qa/paket-pemasok-lot71/browser/qa-independent-financial-1366-resume1/receipt.json",
+      "bytes": 47965,
+      "sha256": "517b154acf852be3def101dcb9063ff74cd655a11b0d32551b71237a9017a5b4",
+      "status": "FAIL_STOP_RECONCILE"
+    },
+    {
+      "path": "docs/qa/paket-pemasok-lot71/browser/qa-independent-financial-1366-resume1/refund-update-before.png",
+      "bytes": 136689,
+      "sha256": "0979cf4fbee936fce73f2f420345abf117eb1106c8f999fd398556ff7e450b45"
+    },
+    {
+      "path": "docs/qa/paket-pemasok-lot71/browser/qa-independent-financial-1366-resume1/rpc.jsonl",
+      "bytes": 20339,
+      "sha256": "05fba7d917b4f7234bd90912238adc6415980a33092767b7de817da8e1328487"
+    },
+    {
+      "path": "docs/qa/paket-pemasok-lot71/browser/qa-independent-financial-390/bulk-alloc-update-before.png",
+      "bytes": 133260,
+      "sha256": "ae806ba9e855472eb9bca533584a8cb10e0096a5981cead3d2c02854375abe5f"
+    },
+    {
+      "path": "docs/qa/paket-pemasok-lot71/browser/qa-independent-financial-390/bulk-bank-update-before.png",
+      "bytes": 136880,
+      "sha256": "1e47976fe0191db15ecb8f065600da92c5ca6a00944aa4075ab04bf9ddade49e"
+    },
+    {
+      "path": "docs/qa/paket-pemasok-lot71/browser/qa-independent-financial-390/bulk-create-before.png",
+      "bytes": 137601,
+      "sha256": "0166a3339b27585ede36fe94f047e19281092b54f91e2540bb521c7db9caf670"
+    },
+    {
+      "path": "docs/qa/paket-pemasok-lot71/browser/qa-independent-financial-390/delete-PGP-2026-000002-before.png",
+      "bytes": 93934,
+      "sha256": "d5c56d9424fd6228ba21e8ba052309456f94319165fd7cd99a9a09047948eadd"
+    },
+    {
+      "path": "docs/qa/paket-pemasok-lot71/browser/qa-independent-financial-390/delete-RDP-2026-000003-before.png",
+      "bytes": 73584,
+      "sha256": "6e729c3edc511f63e57491f0cc6e388ba2d6012575a6c4199049e21bfc4c359a"
+    },
+    {
+      "path": "docs/qa/paket-pemasok-lot71/browser/qa-independent-financial-390/receipt.json",
+      "bytes": 111736,
+      "sha256": "1cb9cbe7dc2b98872cb05698e4cd010df1b15ff7580b8860552b85d2109c4a14",
+      "status": "PASS_BROWSER_FINANCIAL_LIFECYCLE"
+    },
+    {
+      "path": "docs/qa/paket-pemasok-lot71/browser/qa-independent-financial-390/refund-create-before.png",
+      "bytes": 83379,
+      "sha256": "e08bf98db5470819f60b26d0459d1e1164d6f347d3580ac43a2d7703a302edf2"
+    },
+    {
+      "path": "docs/qa/paket-pemasok-lot71/browser/qa-independent-financial-390/refund-update-before.png",
+      "bytes": 87656,
+      "sha256": "f63702cabb927833fa455768e74e53bd7198ee4eb91bafc69535c00604d87256"
+    },
+    {
+      "path": "docs/qa/paket-pemasok-lot71/browser/qa-independent-financial-390/rpc.jsonl",
+      "bytes": 59994,
+      "sha256": "0dbd752a41b6d13a6611ea38fd6f6f26f68c3a0fc77de7484774e35070320dda"
+    },
+    {
+      "path": "docs/qa/paket-pemasok-lot71/browser/qa-independent-financial-final.json",
+      "bytes": 9280,
+      "sha256": "55beb2fbd0f1dcb3d473b9a85e1b9f0323ff7f3d1faf6913ac76f4b12dc99148",
+      "status": "PASS_INDEPENDENT_BROWSER_FINANCIAL_TARGETED"
+    },
+    {
+      "path": "docs/qa/paket-pemasok-lot71/browser/qa-independent-financial-http-concurrency-preflight.json",
+      "bytes": 2270,
+      "sha256": "62eb6e255157dfc63453df8eff6c268a0cd457e6e43e9911bc2b5074abd92dcf",
+      "status": "NOT_TESTED_HTTP_RACE_SERIALIZED_BY_FIXTURE_PROXY"
+    },
+    {
+      "path": "docs/qa/paket-pemasok-lot71/browser/qa-independent-financial-report.md",
+      "bytes": 2762,
+      "sha256": "7e11bfd1c40f9d1f558472858dd98cf5dc5c8eae2b92b27213c36b17ad379573"
+    },
+    {
+      "path": "docs/qa/paket-pemasok-lot71/browser/qa-independent-http-race-a/planned-create-command.json",
+      "bytes": 732,
+      "sha256": "f3c806572b79c6270186d563b355e2417665548031f889a9f88e7d904f704ec4",
+      "status": "NO_STATUS_FIELD"
+    },
+    {
+      "path": "docs/qa/paket-pemasok-lot71/browser/qa-independent-http-race-a/receipt.json",
+      "bytes": 28787,
+      "sha256": "18b4d59928c30e683e19cc5c948f3d60c56ef0596a8b335500f35c3526509d9d",
+      "status": "PASS_HTTP_RACE_CASE_CLEANED"
+    },
+    {
+      "path": "docs/qa/paket-pemasok-lot71/browser/qa-independent-http-race-a/rpc.jsonl",
+      "bytes": 13974,
+      "sha256": "6e0632c9ffd084667c917fc3243c0c6653cbdeca031ecab2fb746e4290ca0a29"
+    },
+    {
+      "path": "docs/qa/paket-pemasok-lot71/browser/qa-independent-http-race-b/delete-RDP-2026-000005-before.png",
+      "bytes": 118026,
+      "sha256": "a703dccf04ca0345f31776bfaf25061897e146e678cf3c3ab77b2badeeb21d49"
+    },
+    {
+      "path": "docs/qa/paket-pemasok-lot71/browser/qa-independent-http-race-b/planned-create-command.json",
+      "bytes": 732,
+      "sha256": "ed42ae62a46914f7ea17997165e8c96fc77e6e11a0290874ad57007f83414871",
+      "status": "NO_STATUS_FIELD"
+    },
+    {
+      "path": "docs/qa/paket-pemasok-lot71/browser/qa-independent-http-race-b/receipt.json",
+      "bytes": 43988,
+      "sha256": "107f2d52c7f3778a7dd41e02915d7b71b0aa122fe9b5d13e291200424036e155",
+      "status": "PASS_HTTP_RACE_CASE_CLEANED"
+    },
+    {
+      "path": "docs/qa/paket-pemasok-lot71/browser/qa-independent-http-race-b/rpc.jsonl",
+      "bytes": 20353,
+      "sha256": "0e922aa071be9ce5354eab8552b42f36679d5c83eca95893a7341703be2c70de"
+    },
+    {
+      "path": "docs/qa/paket-pemasok-lot71/browser/qa-independent-http-race-final.json",
+      "bytes": 11523,
+      "sha256": "ae6cfc6417a976b7e76cd2cf14ecf69f1130cedf2bdb51c34bb2f495788e61e6",
+      "status": "PASS_BOUNDED_TWO_PROXY_ACTUAL_HTTP_CONCURRENT_REFUND"
+    },
+    {
+      "path": "docs/qa/paket-pemasok-lot71/browser/qa-independent-initial-read/failure.png",
+      "bytes": 115020,
+      "sha256": "69d9d7f39953544db5807071640ded278fd52cf4cb93e7e9b8b23d575081dad6"
+    },
+    {
+      "path": "docs/qa/paket-pemasok-lot71/browser/qa-independent-initial-read/receipt.json",
+      "bytes": 21292,
+      "sha256": "6a8c5418ae24eba4087752f1666a45df50e8d1b140c3bf2f1351aafa35bf93d4",
+      "status": "FAIL_STOP_RECONCILE"
+    },
+    {
+      "path": "docs/qa/paket-pemasok-lot71/browser/qa-independent-initial-read/rpc.jsonl",
+      "bytes": 6275,
+      "sha256": "8693a5df73d73e6feb7be3bb617def87f61601cdc179c5d0fe4a0feae10f2b9d"
+    },
+    {
+      "path": "docs/qa/paket-pemasok-lot71/browser/qa-independent-label-delta-1366/dp70-detail.png",
+      "bytes": 107635,
+      "sha256": "727b5661cb1a74d4670effccb8c1d8686ed96dcc19399996587d4f45b3054604"
+    },
+    {
+      "path": "docs/qa/paket-pemasok-lot71/browser/qa-independent-label-delta-1366/preview-number.png",
+      "bytes": 127097,
+      "sha256": "1f92942636f84e32f36375e630048ddb12480bf478ad10d8c194b914f089389e"
+    },
+    {
+      "path": "docs/qa/paket-pemasok-lot71/browser/qa-independent-label-delta-1366/receipt.json",
+      "bytes": 32069,
+      "sha256": "0bb8015cb559e6f938eda68aae656a1a1fd8d92e7698bc238dd42b64f768ca34",
+      "status": "PASS_DP_SOURCE_NUMBER_AND_LINK_DELTA_READ_PREVIEW_ONLY"
+    },
+    {
+      "path": "docs/qa/paket-pemasok-lot71/browser/qa-independent-label-delta-1366/rpc.jsonl",
+      "bytes": 13205,
+      "sha256": "408be36e4fa686064f7b66d13b1bec666fd59cd92fe4aaf37a5b5f72a34fb1c9"
+    },
+    {
+      "path": "docs/qa/paket-pemasok-lot71/browser/qa-independent-label-delta-390/dp70-detail.png",
+      "bytes": 79276,
+      "sha256": "323fba7992e0bdf949ebb0200417782e904f88a3e38b7089ae582dee6cee07cc"
+    },
+    {
+      "path": "docs/qa/paket-pemasok-lot71/browser/qa-independent-label-delta-390/preview-number.png",
+      "bytes": 83914,
+      "sha256": "3df1c4bb03d9f7fade6e9c080d4678e77fbb5d2ef8dce573fdd0d900f5e138cc"
+    },
+    {
+      "path": "docs/qa/paket-pemasok-lot71/browser/qa-independent-label-delta-390/receipt.json",
+      "bytes": 31944,
+      "sha256": "ab03d10b8757cce3b630c917e86cf4c8735d6331394ea3d41a6e10461e81b243",
+      "status": "PASS_DP_SOURCE_NUMBER_AND_LINK_DELTA_READ_PREVIEW_ONLY"
+    },
+    {
+      "path": "docs/qa/paket-pemasok-lot71/browser/qa-independent-label-delta-390/rpc.jsonl",
+      "bytes": 13203,
+      "sha256": "f525f24c6a309ea067c82b1b93fc4e50bb3e7aa22693b33dcd52be238517e7ea"
+    },
+    {
+      "path": "docs/qa/paket-pemasok-lot71/browser/qa-independent-label-delta-final.json",
+      "bytes": 4650,
+      "sha256": "65ae01767cf87e152e49913b22f1e1ed24dd575a2522fd95d88fc351238613ba",
+      "status": "PASS_INDEPENDENT_DP_LABEL_PATH_DELTA"
+    },
+    {
+      "path": "docs/qa/paket-pemasok-lot71/browser/qa-independent-layout-readonly-1366/detail.png",
+      "bytes": 105507,
+      "sha256": "a419c21a1edec6b659af1adae8aabd2459a19f923af5b6a122dde8f9fcaa5247"
+    },
+    {
+      "path": "docs/qa/paket-pemasok-lot71/browser/qa-independent-layout-readonly-1366/list.png",
+      "bytes": 179590,
+      "sha256": "28386fe10d9f45fea98845be27333ad66b5e20f7efe237dc7c14fbd9f68ace38"
+    },
+    {
+      "path": "docs/qa/paket-pemasok-lot71/browser/qa-independent-layout-readonly-1366/receipt.json",
+      "bytes": 26899,
+      "sha256": "9fce0fe7dd4ba99bbf980c314367e22c94f7e4644982a6f672349f32f7cdcf1e",
+      "status": "PASS_READ_ONLY_DESKTOP_LIST_DETAIL"
+    },
+    {
+      "path": "docs/qa/paket-pemasok-lot71/browser/qa-independent-layout-readonly-1366/rpc.jsonl",
+      "bytes": 9201,
+      "sha256": "d62d1e6a17b11b252d45c2f75fc2112cd557033bd6cdae6b99dc91379c1e193d"
+    },
+    {
+      "path": "docs/qa/paket-pemasok-lot71/browser/qa-independent-layout-readonly-390/detail.png",
+      "bytes": 64655,
+      "sha256": "0bffde75d04722241fed205d7abdf50a46ec45319eb458830d2ba42b58c97584"
+    },
+    {
+      "path": "docs/qa/paket-pemasok-lot71/browser/qa-independent-layout-readonly-390/list.png",
+      "bytes": 125924,
+      "sha256": "2be8d7f90a41107aad278f2a199eebddcacea4c190d0c0b6f6ba26f9c0291539"
+    },
+    {
+      "path": "docs/qa/paket-pemasok-lot71/browser/qa-independent-layout-readonly-390/receipt.json",
+      "bytes": 26788,
+      "sha256": "4c197a479619a16d4e1369b4844ba2bd6bcd58eed47a464dd737352080f9985d",
+      "status": "PASS_READ_ONLY_MOBILE_LIST_DETAIL"
+    },
+    {
+      "path": "docs/qa/paket-pemasok-lot71/browser/qa-independent-layout-readonly-390/rpc.jsonl",
+      "bytes": 9203,
+      "sha256": "86006811c463ccc8572da61645973cf0ec92bf0599dd6c426dff17d311242f61"
+    },
+    {
+      "path": "docs/qa/paket-pemasok-lot71/browser/qa-independent-lot72-existing-parent-delta5a/delete-desktop-preview-1366.png",
+      "bytes": 90436,
+      "sha256": "1df66ba54c8b2c9549b2e6999e584c3a43ac9e4c01268bcfb9e29523545e89a2"
+    },
+    {
+      "path": "docs/qa/paket-pemasok-lot71/browser/qa-independent-lot72-existing-parent-delta5a/delete-ready-preview-1366.png",
+      "bytes": 169931,
+      "sha256": "456f6c2cbc304a2c1ef1074be5bb1c186e270a162f635be04b7959196405b320"
+    },
+    {
+      "path": "docs/qa/paket-pemasok-lot71/browser/qa-independent-lot72-existing-parent-delta5a/existing-parent-mobile-detail-390.png",
+      "bytes": 146160,
+      "sha256": "0c5700b8b1e81e1bfe9b26b83a5a101c928924562c37dfbbc951e8267bb5fd2a"
+    },
+    {
+      "path": "docs/qa/paket-pemasok-lot71/browser/qa-independent-lot72-existing-parent-delta5a/failure.png",
+      "bytes": 222016,
+      "sha256": "b7fac75037e7fa91cdccd661db6e1059be17a78c9be852bf2a901a7839a650d3"
+    },
+    {
+      "path": "docs/qa/paket-pemasok-lot71/browser/qa-independent-lot72-existing-parent-delta5a/receipt.json",
+      "bytes": 151824,
+      "sha256": "d0e835a44ac2be8663d7b131e1317b250845a7e1afa3834bc620bf9f2ddcfa8e",
+      "status": "FAIL_STOP_RECONCILE"
+    },
+    {
+      "path": "docs/qa/paket-pemasok-lot71/browser/qa-independent-lot72-existing-parent-delta5a/rpc.jsonl",
+      "bytes": 26246,
+      "sha256": "3ca3845021acd3a5614a9629a861d8e64d91c2a46f3c8384aa2202a71f048d41"
+    },
+    {
+      "path": "docs/qa/paket-pemasok-lot71/browser/qa-independent-lot72-existing-parent-delta5a/update-mobile-preview-390.png",
+      "bytes": 292170,
+      "sha256": "6e68fad325eeeaa11afac38343a9cc8f941c869ee0805a7eb5ff541ceae7d4ec"
+    },
+    {
+      "path": "docs/qa/paket-pemasok-lot71/browser/qa-independent-lot72-existing-parent-delta5a/update-ready-preview-390.png",
+      "bytes": 375860,
+      "sha256": "9abb9913409127691717fc876ca863a73ac152b3abf987a9e563b1b44818b2c1"
+    },
+    {
+      "path": "docs/qa/paket-pemasok-lot71/browser/qa-independent-lot72-existing-parent-delta5a/updated-mobile-detail-390.png",
+      "bytes": 155646,
+      "sha256": "724a192ed1deb7fdd133dd133ae299c0d90fb2566cb793a3f005d1094e84f38c"
+    },
+    {
+      "path": "docs/qa/paket-pemasok-lot71/browser/qa-independent-lot72-existing-parent-delta5a-reconciliation-readonly.json",
+      "bytes": 19000,
+      "sha256": "031dccd6efa3340c805d93919dcdaf015cbea579477715fc5df0ade71e4bb250",
+      "status": "PASS_BUSINESS_RECONCILIATION_STRICT_TRANSPORT_HOLD"
+    },
+    {
+      "path": "docs/qa/paket-pemasok-lot71/browser/qa-independent-lot72-existing-parent-delta5a-summary.json",
+      "bytes": 21295,
+      "sha256": "6c806d2d34b96f4854e284a00293b9a902dbd81bb3722925fc2f437aa5365a8f",
+      "status": "STOP_EXISTING_PARENT_RECONCILE_NO_RETRY"
+    },
+    {
+      "path": "docs/qa/paket-pemasok-lot71/browser/qa-independent-lot72-one-parent-final-9980/failure.png",
+      "bytes": 161666,
+      "sha256": "84a4564133f7974258db6c37c055b4ef87f9962f25a14326e9923134b25a39f8"
+    },
+    {
+      "path": "docs/qa/paket-pemasok-lot71/browser/qa-independent-lot72-one-parent-final-9980/receipt.json",
+      "bytes": 91474,
+      "sha256": "f90674214898fb2bd20f255b2d56e48fede390179532e57641dbd3244c8a7dff",
+      "status": "FAIL_STOP_RECONCILE"
+    },
+    {
+      "path": "docs/qa/paket-pemasok-lot71/browser/qa-independent-lot72-one-parent-final-9980/rpc.jsonl",
+      "bytes": 20774,
+      "sha256": "0b7d6883bd7339c2fa0bc3480cc72f49a79307b14089d2b1c45f9eb23dee1522"
+    },
+    {
+      "path": "docs/qa/paket-pemasok-lot71/browser/qa-independent-lot72-one-parent-final-9980-recovery-readonly.json",
+      "bytes": 6260,
+      "sha256": "5d51750944b88b5fb7330ea182966c6bb066a2f6bc761dd0b77e92759241c529",
+      "status": "PASS_RECOVERY_ZERO_APPLY_BASELINE78_EXACT"
+    },
+    {
+      "path": "docs/qa/paket-pemasok-lot71/browser/qa-independent-lot72-one-parent-final-9980-summary.json",
+      "bytes": 8202,
+      "sha256": "4f327e4bda2b6ca2426f90181777e51d648bde1093573214b5b74c4c2f8f1650",
+      "status": "STOP_RECONCILE_RECEIPTS_NO_POST_RETRY"
+    },
+    {
+      "path": "docs/qa/paket-pemasok-lot71/browser/qa-independent-lot72-one-parent-resume-9980/create-preview-1366.png",
+      "bytes": 370588,
+      "sha256": "ff9cd350507bb0acda819688cab1945d6f4439fce6ef3c34b7dd2ae20f5370c4"
+    },
+    {
+      "path": "docs/qa/paket-pemasok-lot71/browser/qa-independent-lot72-one-parent-resume-9980/create-ready-preview-1366.png",
+      "bytes": 455179,
+      "sha256": "98a0e5cc2ff9361ce840fd06d068a514ceaa21acbb700533d0fd76da0ea42089"
+    },
+    {
+      "path": "docs/qa/paket-pemasok-lot71/browser/qa-independent-lot72-one-parent-resume-9980/created-detail-1366.png",
+      "bytes": 186992,
+      "sha256": "85038741bc45a137f8bf52f8e2ab3fc196a6512eb9b5b0573d0cea7f5beb91e5"
+    },
+    {
+      "path": "docs/qa/paket-pemasok-lot71/browser/qa-independent-lot72-one-parent-resume-9980/failure.png",
+      "bytes": 298703,
+      "sha256": "0eac2742943b69b8137e617bb8bbd3caf314a60b598b61f99298e4565492ad81"
+    },
+    {
+      "path": "docs/qa/paket-pemasok-lot71/browser/qa-independent-lot72-one-parent-resume-9980/receipt.json",
+      "bytes": 135053,
+      "sha256": "3ace8e7b9ab28f095a1ee8eb70e6eaba1ad22c645764eabb172d9da18c9398bc",
+      "status": "FAIL_STOP_RECONCILE"
+    },
+    {
+      "path": "docs/qa/paket-pemasok-lot71/browser/qa-independent-lot72-one-parent-resume-9980/rpc.jsonl",
+      "bytes": 31283,
+      "sha256": "5a9a95739a5566da4b73e831625b8718999774419c85d9cde73fcd92558cd4de"
+    },
+    {
+      "path": "docs/qa/paket-pemasok-lot71/browser/qa-independent-lot72-one-parent-resume-9980/update-mobile-preview-390.png",
+      "bytes": 292210,
+      "sha256": "3d207b1179af749948cfff8b7f3afc2ce4eaecdb21da8d93b030a029f3863945"
+    },
+    {
+      "path": "docs/qa/paket-pemasok-lot71/browser/qa-independent-lot72-one-parent-resume-9980/update-ready-preview-390.png",
+      "bytes": 375896,
+      "sha256": "c36c0395d143dbcd35590005e28463f68b8c894eec017fa29de738b1bb781f46"
+    },
+    {
+      "path": "docs/qa/paket-pemasok-lot71/browser/qa-independent-lot72-one-parent-resume-9980-summary.json",
+      "bytes": 14539,
+      "sha256": "f68f0a55e92221278d9d98e25c921883677ce665872483837b51914f57a21dc3",
+      "status": "STOP_RECONCILE_RECEIPTS_NO_POST_RETRY"
+    },
+    {
+      "path": "docs/qa/paket-pemasok-lot71/browser/qa-independent-lot72-one-parent-resume-9980-update409-readonly.json",
+      "bytes": 12253,
+      "sha256": "8de4c57119eae1a758ba353236c252b241817f06cb12b6715e05b7a8950d8f32",
+      "status": "PASS_RECONCILE_CREATE_ONLY_UPDATE409_NO_WRITE"
+    },
+    {
+      "path": "docs/qa/paket-pemasok-lot71/browser/qa-independent-lot72-picker-cancel-diagnostic-9980/receipt.json",
+      "bytes": 38057,
+      "sha256": "480d511910b57363ea3466ad7439117d657319c8c6ce096c1ce93261719c8ce3",
+      "status": "PASS_READONLY_PICKER_DIAGNOSTIC_NO_WRITE"
+    },
+    {
+      "path": "docs/qa/paket-pemasok-lot71/browser/qa-independent-lot72-picker-cancel-diagnostic-9980/rpc.jsonl",
+      "bytes": 8368,
+      "sha256": "3d7e03288a6a72c293ad1bf0bd66f53e3907e319d6a7d5bf646a944be5238a9a"
+    },
+    {
+      "path": "docs/qa/paket-pemasok-lot71/browser/qa-independent-lot72-picker-cancel-diagnostic-9980/second-empty-query.png",
+      "bytes": 188009,
+      "sha256": "05ec53b5775ec8a47da649ceb8e2d2949e9898fab3cf8dd1f8fa6e10e980bdc2"
+    },
+    {
+      "path": "docs/qa/paket-pemasok-lot71/browser/qa-independent-lot72-picker-cancel-diagnostic-9980-summary.json",
+      "bytes": 7995,
+      "sha256": "2f351b45e7482ee610a3e52f5551dcb7de48fe056ff7979c6163a5dbcb93cada",
+      "status": "READONLY_DIAGNOSTIC_COMPLETE"
+    },
+    {
+      "path": "docs/qa/paket-pemasok-lot71/browser/qa-independent-lot72-read-preview-1366/failure.png",
+      "bytes": 55547,
+      "sha256": "8ff0391b019e1d51632415b1a80091b3e4922fdf532b8e01e8eeadf8688c582d"
+    },
+    {
+      "path": "docs/qa/paket-pemasok-lot71/browser/qa-independent-lot72-read-preview-1366/receipt.json",
+      "bytes": 19323,
+      "sha256": "c522996b3bcb0a9e749893722a185ca6dafb04b99bcad6ee53f050f4ba792ee6",
+      "status": "FAIL_STOP_RECONCILE"
+    },
+    {
+      "path": "docs/qa/paket-pemasok-lot71/browser/qa-independent-lot72-read-preview-1366/rpc.jsonl",
+      "bytes": 5884,
+      "sha256": "aa57d598b2ec97947dd9304b085270978d094e42aa690f6830199ef5c0db5a5a"
+    },
+    {
+      "path": "docs/qa/paket-pemasok-lot71/browser/qa-independent-lot72-read-preview-bootstrapfix-1366/failure.png",
+      "bytes": 77010,
+      "sha256": "68372d1b0e0e96ccb5644bf60689ff8eb491db252ef08c06cc0a9fc9dab0a728"
+    },
+    {
+      "path": "docs/qa/paket-pemasok-lot71/browser/qa-independent-lot72-read-preview-bootstrapfix-1366/receipt.json",
+      "bytes": 21625,
+      "sha256": "9bcd1e8b35119e3711da43ce809ba23b7c872b78003ecdc81802ff9e2d425ee1",
+      "status": "FAIL_STOP_RECONCILE"
+    },
+    {
+      "path": "docs/qa/paket-pemasok-lot71/browser/qa-independent-lot72-read-preview-bootstrapfix-1366/rpc.jsonl",
+      "bytes": 6468,
+      "sha256": "1f46c9b8c72d1e9432879c7720d7ae51414a079c0e37a0fb8f71d74d505bb9b5"
+    },
+    {
+      "path": "docs/qa/paket-pemasok-lot71/browser/qa-independent-lot72-read-preview-bootstrapfix-final.json",
+      "bytes": 3056,
+      "sha256": "5268f3d9293579c5f3a3fb905ce5a716b7c93405c559d0cb61c87de67be13648",
+      "status": "STOP_LOT72_READ_PREVIEW_NO_APPLY"
+    },
+    {
+      "path": "docs/qa/paket-pemasok-lot71/browser/qa-independent-lot72-read-preview-final.json",
+      "bytes": 2992,
+      "sha256": "49e56461073317d3b4a8c92f206432df21aaa22e74ffe48648cdd581ca5187d7",
+      "status": "STOP_LOT72_READ_PREVIEW_NO_APPLY"
+    },
+    {
+      "path": "docs/qa/paket-pemasok-lot71/browser/qa-independent-mixed-allocation-390/allocation-before.png",
+      "bytes": 154217,
+      "sha256": "ec0763366b705f121b4c111f766e7c2dc2661173bd243e669a2b3e603cb45bde"
+    },
+    {
+      "path": "docs/qa/paket-pemasok-lot71/browser/qa-independent-mixed-allocation-390/allocation-detail.png",
+      "bytes": 87436,
+      "sha256": "1a6a48b9b75fac72aa107462db1a6579372411ffc60ad6babdd30bf0eda1415a"
+    },
+    {
+      "path": "docs/qa/paket-pemasok-lot71/browser/qa-independent-mixed-allocation-390/receipt.json",
+      "bytes": 34853,
+      "sha256": "a1c119df4d70e98dc44b802ad5fe8a9af652807e845da04ddb2903e168cadb48",
+      "status": "PASS_MIXED_BROWSER_PHASE_ALLOCATION"
+    },
+    {
+      "path": "docs/qa/paket-pemasok-lot71/browser/qa-independent-mixed-allocation-390/rpc.jsonl",
+      "bytes": 16146,
+      "sha256": "b82f6fc7acf8dd201d813649730d1af11404ddcc7e4f3675bfa7447ae69f3536"
+    },
+    {
+      "path": "docs/qa/paket-pemasok-lot71/browser/qa-independent-mixed-bank-1366/bank-before.png",
+      "bytes": 218899,
+      "sha256": "66e02ea62f90202ca2795b83c3cf8d857a0e32512c78e43002c630e256cbb1b9"
+    },
+    {
+      "path": "docs/qa/paket-pemasok-lot71/browser/qa-independent-mixed-bank-1366/bank-detail.png",
+      "bytes": 157869,
+      "sha256": "bb8cd1d2222e0bd7f2ae8a9036195d2f39681842c3fe4a75abc2b60a3258ca7b"
+    },
+    {
+      "path": "docs/qa/paket-pemasok-lot71/browser/qa-independent-mixed-bank-1366/receipt.json",
+      "bytes": 39028,
+      "sha256": "b18e639656cbb4a237bf656250401e35633c033f0bd78eda25c540472ad27ab1",
+      "status": "PASS_MIXED_BROWSER_PHASE_BANK"
+    },
+    {
+      "path": "docs/qa/paket-pemasok-lot71/browser/qa-independent-mixed-bank-1366/rpc.jsonl",
+      "bytes": 17637,
+      "sha256": "04eed19101fe5fa55e367d9c5a580bb872bf1d8c3ff64c25461d53934eb1ee40"
+    },
+    {
+      "path": "docs/qa/paket-pemasok-lot71/browser/qa-independent-mixed-bulk-oracle.json",
+      "bytes": 5271,
+      "sha256": "3bfc161c22ac8f1f6364c55c091e3dd4d7cad5c80be9bcb7b7c02c88f4f4926d",
+      "status": "PREPARED_MIXED_QA_ORACLE_NOT_EXECUTED"
+    },
+    {
+      "path": "docs/qa/paket-pemasok-lot71/browser/qa-independent-mixed-create-1366/create-before.png",
+      "bytes": 219911,
+      "sha256": "87831f32dda023162a2cb1ece6c439af5afdd64be91c0dc589ccb2b1d7f98a6b"
+    },
+    {
+      "path": "docs/qa/paket-pemasok-lot71/browser/qa-independent-mixed-create-1366/create-detail.png",
+      "bytes": 123781,
+      "sha256": "d05ed1ecd16e0181929bb8772e73c5c3b18df1fc0d5c83c2d86372b19414d8e9"
+    },
+    {
+      "path": "docs/qa/paket-pemasok-lot71/browser/qa-independent-mixed-create-1366/receipt.json",
+      "bytes": 40145,
+      "sha256": "fed7bf71456ee95f651aeded0d5c1bb2a887ee7c0f205e3a84aff3eb265ba05c",
+      "status": "PASS_MIXED_BROWSER_PHASE_CREATE"
+    },
+    {
+      "path": "docs/qa/paket-pemasok-lot71/browser/qa-independent-mixed-create-1366/rpc.jsonl",
+      "bytes": 19301,
+      "sha256": "556ec5e81c199fbf35222d63dd01ab948b58e5c166c2b51dfa7e8cbe59ca5fec"
+    },
+    {
+      "path": "docs/qa/paket-pemasok-lot71/browser/qa-independent-mixed-delete-390/delete-before.png",
+      "bytes": 104232,
+      "sha256": "cc86fa243a6a821c9e31c6fca6dd63bacf8370bdc099a85f18c310fa12c12175"
+    },
+    {
+      "path": "docs/qa/paket-pemasok-lot71/browser/qa-independent-mixed-delete-390/delete-detail.png",
+      "bytes": 126029,
+      "sha256": "b5ea59cdcaa2a4cb5c925b438b4ffab75559054d8837f8cf3d99e5e8b88fb1e4"
+    },
+    {
+      "path": "docs/qa/paket-pemasok-lot71/browser/qa-independent-mixed-delete-390/receipt.json",
+      "bytes": 34789,
+      "sha256": "2d8f16d27971d9009050e06662bd7a2fdb045a3212b993b93d69cfa16edf093b",
+      "status": "PASS_MIXED_BROWSER_PHASE_DELETE"
+    },
+    {
+      "path": "docs/qa/paket-pemasok-lot71/browser/qa-independent-mixed-delete-390/rpc.jsonl",
+      "bytes": 12906,
+      "sha256": "281ab12b681c56478085afa95d8fcb3fe23b951f2ff9458c73b99dcb40c7883b"
+    },
+    {
+      "path": "docs/qa/paket-pemasok-lot71/browser/qa-independent-mixed-final.json",
+      "bytes": 27215,
+      "sha256": "af8dd16a82cefacc4ae5e39c1d13547f2dc13545b398768ba50fa1658a688987",
+      "status": "PASS_ONE_PARENT_THREE_INVOICE_SCOPES_BROWSER"
+    },
+    {
+      "path": "docs/qa/paket-pemasok-lot71/browser/qa-independent-mixed-invoice-inventory.json",
+      "bytes": 43524,
+      "sha256": "529bf2599b18d89f508140026b82accfc05fb7e682920b7ec41f477493a9a4f8",
+      "status": "NOT_TESTED_MIXED_INVOICE_MISSING_REQUIRED_SOURCES"
+    },
+    {
+      "path": "docs/qa/paket-pemasok-lot71/browser/qa-independent-tenant-b-390/receipt.json",
+      "bytes": 33809,
+      "sha256": "b347194ce4ee499a806af4cc7a808a0e1747053ce6390ddd316740d0d60a5824",
+      "status": "PASS_BROWSER_TENANT_B_ISOLATION_READ_ONLY"
+    },
+    {
+      "path": "docs/qa/paket-pemasok-lot71/browser/qa-independent-tenant-b-390/rpc.jsonl",
+      "bytes": 11664,
+      "sha256": "1743995778527b80010e7f67f7d4f3cccf50e5720b020b3fe1191f6ea1c30f15"
+    },
+    {
+      "path": "docs/qa/paket-pemasok-lot71/browser/smoke-1366-initial/failure.png",
+      "bytes": 21150,
+      "sha256": "64e35764abd2f9bbd143ee45bc6c68f872bfc28a430c61e91dc82e526a9f66a9"
+    },
+    {
+      "path": "docs/qa/paket-pemasok-lot71/browser/smoke-1366-initial/receipt.json",
+      "bytes": 3062,
+      "sha256": "71c5f3ec10f765dc8c54efa5f0be85a50c2645a0c87f4550594d906b30e94d5d",
+      "status": "FAIL_STOP_RECONCILE"
+    },
+    {
+      "path": "docs/qa/paket-pemasok-lot71/browser/smoke-1366-initial/rpc.jsonl",
+      "bytes": 390,
+      "sha256": "89c2b9bd67a4737ed5bfbb951360fd8e273047bbeaf1bda8ee124884c03b8c05"
+    },
+    {
+      "path": "docs/qa/paket-pemasok-lot71/browser/smoke-1366-redirect-fix/receipt.json",
+      "bytes": 18480,
+      "sha256": "7195ca5f51cc0e60d479ee82da89e14bbde35642dacec212b49a01df0e588589",
+      "status": "PASS_ACTUAL_LOGIN_AND_WORKSPACE_READ_ONLY"
+    },
+    {
+      "path": "docs/qa/paket-pemasok-lot71/browser/smoke-1366-redirect-fix/rpc.jsonl",
+      "bytes": 5956,
+      "sha256": "f4393e4ac39d6d0484ec379b829fac03429374aa6fe8307cb78cc3ae7b76dca5"
+    },
+    {
+      "path": "docs/qa/paket-pemasok-lot71/browser/smoke-1366-redirect-fix/workspace.png",
+      "bytes": 117179,
+      "sha256": "0aaa96f14dfa1d56ca3264bccfda3d7c3a3af66d8df6f093a907ec1e918c9903"
+    }
+  ],
+  "originals_retained": true,
+  "beta_changes": false,
+  "notes": [
+    "Full original evidence stays in this workspace and private archive; no failed receipt rewritten",
+    "Only condensed summaries/source seals/screenshots selected for commit; not a hosted or full-CI pass"
+  ]
+}

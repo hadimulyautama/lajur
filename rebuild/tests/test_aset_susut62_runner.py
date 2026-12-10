@@ -32,8 +32,18 @@ def load_adapter():
     metadata.REGISTRY='SELECT lajur.registri_pengadaan67()';metadata.MIGRATION_SHA='a'*64;metadata.prior=tax;metadata.FOOTPRINT='SELECT true'
     receiving=ModuleType(name+'.receiving_startup68');receiving.async_ready=AsyncMock(side_effect=AssertionError('Legacy67 fixture must not select receiving68'));receiving.FOOTPRINT='SELECT false';receiving.MIGRATION_SHA='8'*64
     settlements=ModuleType(name+'.purchasing_startup69');settlements.async_ready=AsyncMock(side_effect=AssertionError('Legacy67 fixture must not select settlements69'));settlements.FOOTPRINT='SELECT false';settlements.MIGRATION_SHA='9'*64
-    metadata.predecessors=(prior,legacy,dependency,purchasing,tax,receiving,settlements)
-    replacements={name:package,'psycopg':postgres,db.__name__:db,config.__name__:config,prior.__name__:prior,legacy.__name__:legacy,dependency.__name__:dependency,purchasing.__name__:purchasing,tax.__name__:tax,metadata.__name__:metadata,receiving.__name__:receiving,settlements.__name__:settlements}
+    # This transport fixture deliberately represents exact67. New module
+    # imports must stay synthetic and explicitly absent, never load real newer
+    # catalogue code against the intentionally minimal predecessor stubs.
+    advances=ModuleType(name+'.advances_startup70');advances.async_ready=AsyncMock(side_effect=AssertionError('Legacy67 fixture must not select advances70'));advances.FOOTPRINT='SELECT false';advances.MIGRATION_SHA='7'*64
+    money=ModuleType(name+'.supplier_money_startup71');money.async_ready=AsyncMock(side_effect=AssertionError('Legacy67 fixture must not select supplier money71'));money.FOOTPRINT='SELECT false';money.MIGRATION_SHA='6'*64
+    lot=ModuleType(name+'.lot_startup72');lot.async_ready=AsyncMock(side_effect=AssertionError('Legacy67 fixture must not select lot72'));lot.FOOTPRINT='SELECT false';lot.MIGRATION_SHA='5'*64
+    def presence(row):
+        if type(row)is not tuple or len(row)!=1 or type(row[0])is not bool:raise ValueError('Invalid synthetic successor presence')
+        return row[0]
+    lot._presence=presence
+    metadata.predecessors=(prior,legacy,dependency,purchasing,tax,receiving,settlements,advances,money,lot)
+    replacements={name:package,'psycopg':postgres,db.__name__:db,config.__name__:config,prior.__name__:prior,legacy.__name__:legacy,dependency.__name__:dependency,purchasing.__name__:purchasing,tax.__name__:tax,metadata.__name__:metadata,receiving.__name__:receiving,settlements.__name__:settlements,advances.__name__:advances,money.__name__:money,lot.__name__:lot}
     with patch.dict(sys.modules,replacements):
         gate=module_at(name+'.aset_gate62',APP/'aset_gate62.py')
         engine=module_at(name+'.jadwal_runner',APP/'jadwal_runner.py')

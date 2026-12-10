@@ -10,6 +10,8 @@ import subprocess
 import sys
 
 RULES=(
+    (('rebuild/app/supplier_money*.py','rebuild/tools/purchasing71_source.py','backend/migrations/0071_*.sql'),('test_supplier_money*.py','test_advances_startup70.py','test_pembelian_bayar.py','test_purchasing_web.py','test_receiving_ingress.py')),
+    (('rebuild/app/lot_*.py','rebuild/tools/physical72_source.py','rebuild/tools/package72*.py','backend/migrations/0072_*.sql'),('test_lot_*.py','test_lot72*.py','test_package72_tools.py','test_konversi*.py','test_dasar_biaya.py','test_manufaktur*.py','test_purchasing_web.py','test_receiving_ingress.py')),
     (('rebuild/app/advances*.py','rebuild/app/purchasing*.py','rebuild/tools/advances70*.py','rebuild/tools/purchasing70_source.py','backend/migrations/0070_*.sql','rebuild/qa/dp86/*'),('test_advances*.py','test_purchasing*.py','test_receiving_ingress.py','test_receiving_startup68.py','test_receiving_web.py','test_receiving_process.py')),
     (('rebuild/app/pengadaan*.py','rebuild/app/pembelian_navigasi67.py','rebuild/migrations/0067_*.sql','rebuild/tools/pengadaan67*.py','rebuild/qa/pengadaan67/*'),('test_pengadaan*.py','test_aset*.py','test_pembelian*.py','test_role_login_gate.py','test_header_navigasi.py','test_header_context70.py','test_daftar_transaksi_mobile70.py','test_list_paging.py','test_shell_stream.py')),
     (('rebuild/migrations/0066_*.sql','rebuild/tools/aset66_*.py','rebuild/tools/ppn_aset66_source.py','rebuild/qa/ppn_aset66/*'),('test_aset*.py','test_pembelian*.py','test_role_login_gate.py','test_otomasi_perusahaan.py','test_berulang_perusahaan.py','test_shell_stream.py')),
@@ -79,7 +81,7 @@ def plan(paths,root):
         tests.update(p.relative_to(root).as_posix() for p in (root/'rebuild/tests').glob(pattern) if '_pg' not in p.stem)
     tests.update(p for p in paths if p.startswith('rebuild/tests/test_') and p.endswith('.py') and '_pg' not in Path(p).stem and (root/p).is_file())
     # This note cannot authorize or start a full run. A manual user command is still required.
-    integration_risk=any(p.startswith(('rebuild/app/','rebuild/migrations/','rebuild/tools/','.github/workflows/','rebuild/qa/aset_tetap/formal64/','rebuild/qa/ppn_aset66/','rebuild/qa/pengadaan67/'))
+    integration_risk=any(p.startswith(('backend/migrations/','backend/src/','frontend/src/','contracts/openapi/','rebuild/app/','rebuild/migrations/','rebuild/tools/','.github/workflows/','rebuild/qa/aset_tetap/formal64/','rebuild/qa/ppn_aset66/','rebuild/qa/pengadaan67/'))
                          or any(fnmatch(p,g) for g in ('rebuild/start.py','rebuild/pg-start.sh','rebuild/Dockerfile*','railway*.json','rebuild/railway*.json','rebuild/requirements.txt'))
                          or (p.startswith('rebuild/tests/') and (not Path(p).name.startswith('test_') or '_pg' in Path(p).stem)) for p in paths)
     syntax=[p for p in paths if p.startswith('rebuild/') and p.endswith('.py') and (root/p).is_file()]

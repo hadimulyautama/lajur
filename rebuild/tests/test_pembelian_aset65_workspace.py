@@ -51,7 +51,7 @@ class Recovery(unittest.TestCase):
 class Readiness65(unittest.TestCase):
  def test_partial65_never_falls_back_to_valid64(self):
   from app import aset_gate62 as gate,aset_startup65 as current,aset_startup64 as prior,aset_startup66 as newest
-  with patch.object(gate.settlements,'installed',return_value=False),patch.object(gate.receiving,'installed',return_value=False),patch.object(gate.goods_purchasing,'installed',return_value=False),patch.object(newest,'installed',return_value=False),patch.object(current,'installed',return_value=True),patch.object(current,'ready',return_value=False),patch.object(prior,'ready')as old:
+  with patch.object(gate.lot,'installed',return_value=False),patch.object(gate.settlements,'installed',return_value=False),patch.object(gate.receiving,'installed',return_value=False),patch.object(gate.goods_purchasing,'installed',return_value=False),patch.object(newest,'installed',return_value=False),patch.object(current,'installed',return_value=True),patch.object(current,'ready',return_value=False),patch.object(prior,'ready')as old:
    self.assertFalse(gate.ready(object()));self.assertFalse(gate.worker_ready(object()));old.assert_not_called()
  def test_exact_source_pin_matches_deterministic_renderer(self):
   from pathlib import Path

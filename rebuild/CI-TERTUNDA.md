@@ -1,5 +1,33 @@
 # CI penuh tertunda — Lajur
 
+## Paket pemasok dan lot — 10 Desember 2026 WIB, lokal belum rilis
+
+Checkout `fitur/paket-pemasok-lot-des9`, HEAD dokumen `08690166a796b22946014d24deb728d8dbc9b8fe`;
+implementasi masih belum di-commit. Baseline Beta #86 `4b96d192b0b01e72f44275832d25aae81e69a10e`,
+skema0070. Pin finansial71 `e0730539108175fe710e7637b6ec7f7b1f762c85bd356f5cfe0540bd1c8c38a6`;
+lot72 masih privat, belum memiliki marker atau registry aktif. Ini satu paket
+refund sisa DP barang/aset, pembayaran beberapa tagihan dan pemilihan lot konversi.
+
+**CI penuh NOT RUN; tidak diminta atau dipicu.** Status workflow penuh terakhir
+terbaca disabled_manually; wajib baca ulang sebelum push, bukan menganggap state
+GitHub permanen. Belum ada push, remote targeted check atau deploy untuk paket ini.
+
+Bukti sintetis terpisah: financial core/domain/HTTP, PostgreSQL lifecycle refund
+barang/aset/legacy dan bulk dua aset; browser Chromium1366/390; delta label sumber;
+refund aset klik ganda; race HTTP dua transport normal (1berhasil/1ditolak), seluruh
+saldo kembali baseline melalui pembalik dokumen QA. Lot72:24tes domain/controller,
+20tes komponen,15tes parent HTTP-mock (delta Ubah/Hapus masih berjalan),19oracle PG
+planner ROLLBACK dan kompilasi katalog sumber/mirror privat. Angka tidak dijumlahkan
+menjadi satu suite exact; masing-masing receipt memuat source pins dan batas.
+
+Belum diuji penuh: posting+mirror lot terpadu, compatibility inverse/retur lama,
+aksi UI lot final, mixedinvoice tiga sumber, atomic failure/locked period yang
+relevan, pemulihan exact paket final dan jalur rilis. Tidak ada Safari atau hosted
+post untuk paket ini. Rincian: `docs/PAKET-PEMASOK-LOT71-KONTRAK.md` dan receipt
+`docs/qa/paket-pemasok-lot71/`. Tidak mengubah required checks atau menandai bagian
+tertunda sebagai lulus.
+
+
 ## Patch akses Pembelian/katalog P2 —8Desember2026
 
 Kode exact `4f6627096942fc0bee5afb3971059d7b0e74b004`, cabang `perbaikan/pembelian-katalog-nojs-des8`, manifest275 `0a9eefa6e728884ba246cdff929880d178a3d097689e2e2a5abbd0dc16f81a61`; baseline live#82/schema0067.108 tes Pembelian dan20 tes header terarah lulus, QA HTTP satu Penawaran nonposting dan enam fase browser sintetis lulus. Delta Enter JS390 juga lulus (tepat satu GET, nol Cari/Simpan POST); remote targeted exact serta rollout masih harus dikonfirmasi pada receipt promosi. Lihat [bukti dan batas](qa/pengadaan67/P2-KATALOG.md). Head child dokumentasi tidak mengubah manifest aplikasi yang diuji.
@@ -1313,3 +1341,50 @@ bukandowngradeskemaataurestoredatalamaatastercatatbarusah.
 
 ### DP86 revisi WIB setelah healthcheck0cc gagal
 CI penuh tetap TIDAK DIJALANKAN; workflow428957709 disabled_manually terverifikasi. Targeted0cc48341461023 dan readeracb48342013955 historis lulus, bukan kelulusan head revisi. Revisi2guardtanggal sudah lulus12file unit delta, oracle12kasus, QA independen390/1366, serta migrasi/duarestore exact500MB; targetedGitHub headbaru dan promosiBeta masih menunggu. Kegagalan health0cc terjadi sebelum migrasi, sumber69 tetap. Refundbarang/aset adalah paket berikut, bukan86.
+
+### DP86 final aktif —4b96d19/dfc7fa2
+PR86 exact4b96d19, targeted48360330745 SUCCESS; PR87 exactdfc7fa2, targeted48360328366 SUCCESS. QA PostgreSQL/migrasi/pemulihan dan Chromium390/1366 independen beserta delta WIB/Sistem lulus terlingkup. CI penuh tetap BELUM DIJALANKAN dan hanya atas perintah eksplisit per run; tidak disamakan dengan targeted PASS. Beta aktif schema70, deployment8a2aae4d. Safari/hosted setelahlogin belum diuji, health satu sampel7.204s bukan SLO. P2 legacy85 review4856250061/4856250087 tetap backlog terpisah, tidak diklaim diperbaiki86.
+
+
+### Paket pemasok/lot — sumber72 9980befa, belum promosi
+
+CI penuh NOT_RUN; tidak ada perintah per-run. Workflow penuh428957709 masih
+nonaktif saat preflight; trigger tidak diubah, skip/bypass tidak dipakai.
+Satu paket refund DP barang/aset + pembayaran beberapa tagihan + pemilihan
+lot konversi tetap lokal berbasis0869016/#86. SQL71 e0730539/SQL72 9980befa.
+Pemetaan targeted-unit modul baru ditambahkan tanpa mengubah workflow;
+23 tes kebijakan selektor lulus. Delta startup/wrapper44 unit lulus sebelum
+penyegelan operator akhir; native65 checks A/B resmi lulus, build Linux ARM
+terkunci/offline lulus. Race lama/baru4commit serta4inverse,8negative rollback,
+source adapter dan oracle FIFO/AVERAGE tersimpan pada folder paket QA.
+Lifecycle browser lot, periode tertutup dan operator backup/pemulihan akhir
+masih gerbang tersendiri; angka unit/fixture bukan kelulusan CI penuh atau
+Beta. Exact commit/PR/targeted remote masih menunggu kandidat terintegrasi.
+Lihat docs/PAKET-PEMASOK-LOT71-KONTRAK.md untuk batas bukti dan status terbaru.
+
+
+### Paket pemasok/lot final lokal —5a6ad0a
+
+FullCI NOT_RUN, hanya atas perintah perrun. Revisi numeric comparator5a
+menutup P1 browser koreksi pecahan; seluruh nominal/provenance tetap. Source71
+e073,source72 5a6ad0a;65checksA/B,14oraclecomparator,13operatorunit,
+fullDDLrollback dan operator500MB/0.5CPU source200/target212restore lulus.
+Actualclosedperiod publicpreview/apply rejected22023 tanpa efek pada clone
+sah; sourcefullsnapshot utuh. Browser parentexistingUbah390/Hapus1366 lulus,
+J78/stock/GL/assets kembali baseline; create9980 reused sesuai delta.
+ReadUIindependent PASS_WITH_UNOBSERVED_READ_TAIL; strictdesktopobservability
+FAIL dipertahankan dengan batas GETaborted/pending, bukan diubahjadiPASS.
+Detail/policy/rollback di docs/PAKET-PEMASOK-LOT71-QA-FINAL.md.
+Exactcommit/PR/targetedremote dan Beta rollout masih tertunda saat catatanini.
+
+
+### Paket pemasok/lot72 — review GitHub88 sebelum aktivasi
+
+0851187:887unit terarah lokal dan GitHub48461829359SUCCESS; readerDBf81fb8e
+48462168510SUCCESS. Bukan fullCI. Reader sementara pada70/fitur baru0.
+Dua reviewP2 direvisi: pinrevisi form/submitlate, mirror hasil samping nol.
+Source72 sekarang7c4f1d842da107d8d7db0ef710750b6d88537874742509c9d2bf740f119b7a21;
+metadata A/B, installer rollback, dua public lifecycle hasil nol/campuran dan
+rehearsal500MBsource/targetrestore exact lulus. Frontend tsc/build lulus.
+FullCI tetap TERTUNDA TANPA OTORISASI RUN. Exact targeted kandidat revisi,
+rollout reader baru, source/targetrestore Beta dan aktivasi masih gerbang berikut.

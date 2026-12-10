@@ -9,6 +9,10 @@ FIELDS=('csrf','company','permintaan','tagihan','tanggal','akun_kas','jumlah','r
 DELETE_FIELDS=('csrf','company','permintaan','tagihan','sumber','referensi','fingerprint')
 PAID_SQL="coalesce((SELECT sum(CASE WHEN pp.jenis='bayar' THEN pp.jumlah::numeric ELSE -pp.jumlah::numeric END) FROM lajur.pembayaran_pembelian pp WHERE(pp.perusahaan_id,pp.tagihan_id)=(h.perusahaan_id,h.id)),0)"
 
+def paid_sql(conn):
+    from . import supplier_money_read71 as supplier_money
+    return supplier_money.INVOICE_PAID_SQL if supplier_money.installed(conn)else PAID_SQL
+
 def invoice_source(conn,ident):
     """Typed read adapter only; payment27 remains the only payment writer."""
     old=purchase.source(conn,ident)
@@ -30,7 +34,7 @@ def invoice_source(conn,ident):
         jatuh_tempo=date.fromisoformat(values['due_on'])if values['due_on']else None,nomor_faktur=values['vendor_number'],
         akun_utang=values['payable_account'],referensi=values['reference'],total=int(summary['total_minor']),
         snapshot=dict(pemasok=dict(id=summary['supplier']['value'],nama=summary['supplier']['label'])),
-        pembalik=None,pengganti=None,detail_url=summary['detail_path'])
+        pembalik=None,pengganti=None,detail_url=summary['detail_path'],remaining_at_read=int(summary['remaining_minor']))
 
 def invoice_url(invoice,identifier):
     # Unknown ACK recovery must not need a second database lookup after commit.
@@ -91,6 +95,8 @@ def receipt(conn,ident):
 def state(conn,invoice,page=1,*,include_history=True):
     if type(page) is not int or not 1<=page<=100000:raise IsianTidakValid('Halaman riwayat pembayaran tidak valid.')
     if not gate.installed(conn):return dict(paid=0,remaining=invoice['total'],history=[],has_history=False,installed=False,page=page,more=False)
+    from . import supplier_money_read71 as supplier_money
+    if supplier_money.installed(conn):return supplier_money.state(conn,invoice,page=page,size=list_size(),include_history=include_history)
     paid,count,originals=conn.execute("""SELECT coalesce(sum(CASE WHEN jenis='bayar' THEN jumlah::numeric ELSE -jumlah::numeric END),0),
       count(*),count(*) FILTER(WHERE jenis='bayar') FROM lajur.pembayaran_pembelian WHERE tagihan_id=%s""",(invoice['id'],)).fetchone()
     rows=[]

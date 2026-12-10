@@ -53,6 +53,14 @@ pub enum Rpc {
     AdvancePreview,
     AdvanceApply,
     AdvanceCancel,
+    SupplierMoneyRead,
+    SupplierMoneyPreview,
+    SupplierMoneyApply,
+    SupplierMoneyCancel,
+    LotConversionRead,
+    LotConversionPreview,
+    LotConversionApply,
+    LotConversionCancel,
 }
 pub fn unavailable() -> Failure {
     Failure {
@@ -61,8 +69,21 @@ pub fn unavailable() -> Failure {
         message: "Penerimaan Barang belum tersedia; tidak ada perubahan dikonfirmasi.",
     }
 }
+fn unavailable_for(rpc: Rpc) -> Failure {
+    match rpc {
+        Rpc::LotConversionRead | Rpc::LotConversionPreview | Rpc::LotConversionApply | Rpc::LotConversionCancel => Failure { code: "unavailable", field: String::new(), message: "Konversi per lot belum tersedia; tidak ada perubahan dikonfirmasi." },
+        Rpc::SupplierMoneyRead | Rpc::SupplierMoneyPreview | Rpc::SupplierMoneyApply | Rpc::SupplierMoneyCancel => Failure { code: "unavailable", field: String::new(), message: "Transaksi pemasok belum tersedia; tidak ada perubahan dikonfirmasi." },
+        _ => unavailable(),
+    }
+}
 fn known_business_message(message: &str) -> Option<Failure> {
     let (code,field,text) = match message {
+        "Refund melebihi sisa DP sumber" => ("insufficient_source","input.amount_minor","Refund melebihi sisa DP sumber."),
+        "Alokasi melebihi sisa salah satu tagihan" => ("insufficient_source","input.allocations","Salah satu alokasi melebihi sisa tagihan; periksa rincian tagihan."),
+        "Koreksi refund tetap memakai DP asal" => ("conflict","input.source","Koreksi refund tetap memakai DP asal."),
+        "Koreksi tidak memindahkan pemasok" => ("conflict","input.supplier_id","Koreksi tidak memindahkan pemasok."),
+        "DP mempunyai refund aktif; koreksi atau hapus refund terlebih dahulu" => ("conflict","source","DP mempunyai refund aktif; koreksi atau hapus refund terlebih dahulu."),
+        "Satu pembayaran maksimal 49 akun utang berbeda" => ("validation","input.allocations","Satu pembayaran maksimal 49 akun utang berbeda."),
         "Pilih Barang aktif berprofil persediaan milik perusahaan" =>
             ("validation","input.items","Barang pada Pemesanan memerlukan profil persediaan aktif. Lengkapi akun persediaan dan HPP pada Produk, lalu periksa kembali penerimaan."),
         "Tanggal harus berada dalam tepat satu periode terbuka; tanggal asli tidak digeser" =>
@@ -152,7 +173,10 @@ impl Dao {
         guard()?;
         let purchasing=matches!(rpc,Rpc::PurchaseRead|Rpc::PurchasePreview|Rpc::PurchaseApply);
         let advances=matches!(rpc,Rpc::AdvanceRead|Rpc::AdvancePreview|Rpc::AdvanceApply|Rpc::AdvanceCancel);
-        let expected = (if advances {super::advances::REGISTRY_SHA}else if purchasing {super::purchasing::REGISTRY_SHA}else{REGISTRY_SHA})
+        let supplier_money=matches!(rpc,Rpc::SupplierMoneyRead|Rpc::SupplierMoneyPreview|Rpc::SupplierMoneyApply|Rpc::SupplierMoneyCancel);
+        let lot_conversion=matches!(rpc,Rpc::LotConversionRead|Rpc::LotConversionPreview|Rpc::LotConversionApply|Rpc::LotConversionCancel);
+        let unavailable=||unavailable_for(rpc);
+        let expected = (if lot_conversion {super::lot_conversion::REGISTRY_SHA}else if supplier_money {super::supplier_money::REGISTRY_SHA}else if advances {super::advances::REGISTRY_SHA}else if purchasing {super::purchasing::REGISTRY_SHA}else{REGISTRY_SHA})
             .filter(|v| {
                 v.len() == 64
                     && v.bytes()
@@ -179,7 +203,7 @@ impl Dao {
             .map_err(|_| unavailable())?
             .map_err(|_| unavailable())?;
         guard()?;
-        let writing = matches!(rpc, Rpc::Apply|Rpc::PurchaseApply|Rpc::AdvanceApply|Rpc::AdvanceCancel);
+        let writing = matches!(rpc, Rpc::Apply|Rpc::PurchaseApply|Rpc::AdvanceApply|Rpc::AdvanceCancel|Rpc::SupplierMoneyApply|Rpc::SupplierMoneyCancel|Rpc::LotConversionApply|Rpc::LotConversionCancel);
         // A server-side statement timeout cannot bound network blackholes.
         // Cancellation drops this dedicated session; it is never reused.
         let deadline = Instant::now() + Duration::from_secs(6);
@@ -205,10 +229,10 @@ impl Dao {
                 &&r.try_get::<String,_>("company").ok().as_deref()==Some(identity.company.as_str())
             };
             if !valid {return Err(Failure::forbidden());}
-            let present:bool=sqlx::query_scalar(if advances {super::advances::PRESENT_SQL}else if purchasing {super::purchasing::PRESENT_SQL}else{"SELECT to_regprocedure('lajur.registri_penerimaan68()')IS NOT NULL"})
+            let present:bool=sqlx::query_scalar(if lot_conversion {super::lot_conversion::PRESENT_SQL}else if supplier_money {super::supplier_money::PRESENT_SQL}else if advances {super::advances::PRESENT_SQL}else if purchasing {super::purchasing::PRESENT_SQL}else{"SELECT to_regprocedure('lajur.registri_penerimaan68()')IS NOT NULL"})
                 .fetch_one(&mut *tx).await.map_err(|_|unavailable())?;
             if !present{return Err(unavailable());}
-            let observed:String=sqlx::query_scalar(if advances {super::advances::REGISTRY_SQL}else if purchasing {super::purchasing::REGISTRY_SQL}else{"SELECT lajur.registri_penerimaan68()"}).fetch_one(&mut *tx).await.map_err(|_|unavailable())?;
+            let observed:String=sqlx::query_scalar(if lot_conversion {super::lot_conversion::REGISTRY_SQL}else if supplier_money {super::supplier_money::REGISTRY_SQL}else if advances {super::advances::REGISTRY_SQL}else if purchasing {super::purchasing::REGISTRY_SQL}else{"SELECT lajur.registri_penerimaan68()"}).fetch_one(&mut *tx).await.map_err(|_|unavailable())?;
             if observed!=expected{return Err(unavailable());}
             guard()?;
             let result:Json<Value>=match rpc {
@@ -222,6 +246,14 @@ impl Dao {
                 Rpc::AdvancePreview=>sqlx::query_scalar(super::advances::PREVIEW_SQL).bind(Json(payload)).fetch_one(&mut *tx).await,
                 Rpc::AdvanceApply=>sqlx::query_scalar(super::advances::APPLY_SQL).bind(Json(payload)).fetch_one(&mut *tx).await,
                 Rpc::AdvanceCancel=>sqlx::query_scalar(super::advances::CANCEL_SQL).bind(Json(payload)).fetch_one(&mut *tx).await,
+                Rpc::SupplierMoneyRead=>sqlx::query_scalar(super::supplier_money::READ_SQL).bind(kind.ok_or_else(unavailable)?).bind(Json(payload)).fetch_one(&mut *tx).await,
+                Rpc::SupplierMoneyPreview=>sqlx::query_scalar(super::supplier_money::PREVIEW_SQL).bind(Json(payload)).fetch_one(&mut *tx).await,
+                Rpc::SupplierMoneyApply=>sqlx::query_scalar(super::supplier_money::APPLY_SQL).bind(Json(payload)).fetch_one(&mut *tx).await,
+                Rpc::SupplierMoneyCancel=>sqlx::query_scalar(super::supplier_money::CANCEL_SQL).bind(Json(payload)).fetch_one(&mut *tx).await,
+                Rpc::LotConversionRead=>sqlx::query_scalar(super::lot_conversion::READ_SQL).bind(kind.ok_or_else(unavailable)?).bind(Json(payload)).fetch_one(&mut *tx).await,
+                Rpc::LotConversionPreview=>sqlx::query_scalar(super::lot_conversion::PREVIEW_SQL).bind(Json(payload)).fetch_one(&mut *tx).await,
+                Rpc::LotConversionApply=>sqlx::query_scalar(super::lot_conversion::APPLY_SQL).bind(Json(payload)).fetch_one(&mut *tx).await,
+                Rpc::LotConversionCancel=>sqlx::query_scalar(super::lot_conversion::CANCEL_SQL).bind(Json(payload)).fetch_one(&mut *tx).await,
             }.map_err(|e|failure(&e,writing))?;
             serde_json::from_value(result.0).map_err(|_|unavailable())
         }.await;
@@ -247,7 +279,7 @@ impl Dao {
         };
         // Never put an errored/privileged/aborted session into another request.
         let _ = timeout(Duration::from_millis(250), connection.close()).await;
-        outcome
+        outcome.map_err(|error| if error.code=="unavailable" { unavailable() } else { error })
     }
 }
 
@@ -255,6 +287,13 @@ impl Dao {
 #[cfg(test)]
 mod failure_tests {
     use super::known_business_message;
+    #[test]
+    fn unavailable_message_uses_the_requested_module() {
+        use super::{unavailable_for,Rpc};
+        assert!(unavailable_for(Rpc::LotConversionRead).message.starts_with("Konversi per lot"));
+        assert!(unavailable_for(Rpc::SupplierMoneyApply).message.starts_with("Transaksi pemasok"));
+        assert!(unavailable_for(Rpc::Read).message.starts_with("Penerimaan Barang"));
+    }
     #[test]
     fn only_explicit_business_messages_are_published() {
         let period=known_business_message("Tanggal harus berada dalam tepat satu periode terbuka; tanggal asli tidak digeser").unwrap();

@@ -219,3 +219,5 @@ pub mod purchasing;
 pub mod purchasing_reads;
 
 pub mod advances;
+pub mod supplier_money;
+pub mod lot_conversion;

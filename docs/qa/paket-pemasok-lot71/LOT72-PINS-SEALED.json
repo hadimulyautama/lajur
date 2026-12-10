@@ -1,0 +1,57 @@
+{
+  "status": "PASS_REVIEWED_SYNTHETIC_CATALOGUES",
+  "source_input_sha256": "ded988e6964f563da1aecd648bdea3c9f628ebfed5840e61cd61dc86d4c95e14",
+  "database": "lajur_supplier71_460e6f5e06f524ad",
+  "before": {
+    "stock": "d751713988987e9331980363e24189ce",
+    "module": "e0730539108175fe710e7637b6ec7f7b1f762c85bd356f5cfe0540bd1c8c38a6",
+    "tables": 205,
+    "journals": 72
+  },
+  "financial_writes": false,
+  "beta_changes": false,
+  "pins": {
+    "sale": "5b1363dc832705b8feaaa536d057475683001e5ff79920712851f3b87a1ff216",
+    "_shared": "259522c97634b13e16ab5f769479c4993d53a95d37c6654b0ca821f614af4995",
+    "opening": "bcd02b05df85782458411b87db0ea4482e17e790598f3a6e79a09c2800e5f692",
+    "purchase": "100276371a7660d4d19bb88818b094641b99c703fecb689a808faaa0be0b4668",
+    "shipment": "9f4d75582029d9bf94977ae8a56397c1c192401ecdb4d964cb0e200846ee9a20",
+    "transfer": "695d3fc5ec8f95f63838a1a47882cc0475ef2d3042db13f4938ae6185a5eb01a",
+    "receiving": "111ed7efbc72ab7d4d6f1e8a6c36f7cfda4057e9d15a9118aee7104d6bb5055a",
+    "conversion": "8bb59c143e7bceacb967f071f5663200a1809d5ae6f949f705b2de1494cc193e",
+    "sales_return": "ba3fba19c48b9322059a3ddd3366d48fa5bd1de71c92009f045986c88abf0d83",
+    "purchase_return": "93b31bb0ae1d5d4426c9468dc56d0732cac5a9bbfe6be2311dffdb670aa3fe19"
+  },
+  "proof": {
+    "pins": {
+      "sale": "5b1363dc832705b8feaaa536d057475683001e5ff79920712851f3b87a1ff216",
+      "_shared": "259522c97634b13e16ab5f769479c4993d53a95d37c6654b0ca821f614af4995",
+      "opening": "bcd02b05df85782458411b87db0ea4482e17e790598f3a6e79a09c2800e5f692",
+      "purchase": "100276371a7660d4d19bb88818b094641b99c703fecb689a808faaa0be0b4668",
+      "shipment": "9f4d75582029d9bf94977ae8a56397c1c192401ecdb4d964cb0e200846ee9a20",
+      "transfer": "695d3fc5ec8f95f63838a1a47882cc0475ef2d3042db13f4938ae6185a5eb01a",
+      "receiving": "111ed7efbc72ab7d4d6f1e8a6c36f7cfda4057e9d15a9118aee7104d6bb5055a",
+      "conversion": "8bb59c143e7bceacb967f071f5663200a1809d5ae6f949f705b2de1494cc193e",
+      "sales_return": "ba3fba19c48b9322059a3ddd3366d48fa5bd1de71c92009f045986c88abf0d83",
+      "purchase_return": "93b31bb0ae1d5d4426c9468dc56d0732cac5a9bbfe6be2311dffdb670aa3fe19"
+    },
+    "queue_empty": true,
+    "public_facades": true,
+    "lot_tables_denied": true,
+    "unsealed_registry": true,
+    "all_other_lot_helpers_denied": true,
+    "canonical_owner_guard_private": true
+  },
+  "after": {
+    "stock": "d751713988987e9331980363e24189ce",
+    "module": "e0730539108175fe710e7637b6ec7f7b1f762c85bd356f5cfe0540bd1c8c38a6",
+    "tables": 205,
+    "journals": 72
+  },
+  "invalid_parser_cases": 32,
+  "limits": [
+    "Catalogue/SQL contract only",
+    "No application commands/source mirror committed",
+    "Not release approval or hosted verification"
+  ]
+}

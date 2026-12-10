@@ -1,0 +1,241 @@
+{
+  "status": "RELEASE86_ACTIVE_VERIFIED",
+  "app_sha": "4b96d192b0b01e72f44275832d25aae81e69a10e",
+  "web_deployment": "8a2aae4d-d265-41e0-904d-2b5d50b12f8d",
+  "db_sha": "dfc7fa233125bd69cb4e0fab58e3391b33d70acd",
+  "db_deployment": "53c72374-dd44-4158-9347-97c9b514bc6d",
+  "schema": "0070",
+  "registry": "611eb2aec3fb8507c195f94301559b3dcd052b437e4bac1b755385105045872f",
+  "metadata": "76ce619939a8d505da70656ee81f599493ea4b12832e87f02a9f85a85ad9f5b6",
+  "targeted_runs": {
+    "PR86": 48360330745,
+    "PR87": 48360328366
+  },
+  "full_ci": "NOT RUN; explicit per-run user command required",
+  "financial_test_writes_hosted": 0,
+  "ui_fixture": "Chromium 390/1366; independent base + WIB delta reports",
+  "limits": [
+    "Safari/WebKit not tested",
+    "Hosted UI after login not verified: official browser pipe unavailable",
+    "Public HTTPS readback is not a p95/SLO benchmark",
+    "Refund DP barang/aset, bulk payment and physical lot selection belong to next combined package"
+  ],
+  "evidence": {
+    "BETA70R-WEB-READER-ON69": {
+      "status": "PASS_BETA_READER70_ON69_WEB_FLAGS0",
+      "app_sha": "4b96d192b0b01e72f44275832d25aae81e69a10e",
+      "deployment": "f17418a8-c6c2-44af-a693-7f7ff7522827",
+      "flags": {
+        "LAJUR_PURCHASING70_ENABLED": "0",
+        "LAJUR_PURCHASING70_POSTING": "0",
+        "LAJUR_POSTING_ENABLED": "1",
+        "LAJUR_BIAYA_DIMUKA_RUNNER_ENABLED": "0",
+        "LAJUR_BIAYA_BERULANG_RUNNER_ENABLED": "0",
+        "LAJUR_JURNAL_BERULANG_RUNNER_ENABLED": "0",
+        "LAJUR_ASET_SUSUT_RUNNER_ENABLED": "0"
+      },
+      "health": 200,
+      "python_hashes": 286,
+      "binary_sha256": "29b990d0ed4916fac5a9692be9f56eddeff807b13c9ca46d9d2b8fb873407be7",
+      "architecture": "x86_64",
+      "business_writes": 0
+    },
+    "BETA70R-SOURCE69-PREFLIGHT": {
+      "status": "PASS_BETA_READER70_SOURCE69_PREFLIGHT",
+      "tables": 197,
+      "markers": 66,
+      "database_bytes": 26662591,
+      "free_bytes": 3429613568,
+      "memory_max": "499998720",
+      "business_writes": 0,
+      "source_metadata": "5dee90002c60ca13f53f009056869dbea8e8e7225f3b3a8d21065c3f2ed31267",
+      "successor_not_installed": true
+    },
+    "BETA70R-SOURCE69-DRAIN": {
+      "status": "PASS_BETA_READER70_SOURCE69_DRAINED",
+      "tables": 197,
+      "markers": 66,
+      "database_bytes": 26662591,
+      "free_bytes": 3429449728,
+      "memory_max": "499998720",
+      "business_writes": 0,
+      "source_metadata": "5dee90002c60ca13f53f009056869dbea8e8e7225f3b3a8d21065c3f2ed31267",
+      "successor_not_installed": true,
+      "old_client_connections": 0
+    },
+    "BETA70R-OPERATOR-ONCE": {
+      "status": "PASS_BETA_OPERATOR70R",
+      "operation": "ae37bad763254d87b401c333ff2e3b88",
+      "exit_code": 0,
+      "config_sha256": "892705e8ccc078c6382f28e0ac66de2eb748a0212092218b046a9ba135ba8182",
+      "elapsed_seconds": 27.359,
+      "memory_before": {
+        "memory.max": "499998720",
+        "memory.current": "99684352",
+        "memory.peak": "167755776",
+        "memory.events": "low 0\nhigh 0\nmax 0\noom 0\noom_kill 0\noom_group_kill 0",
+        "cpu.max": "50000 100000"
+      },
+      "memory_after": {
+        "memory.max": "499998720",
+        "memory.current": "308551680",
+        "memory.peak": "416706560",
+        "memory.events": "low 0\nhigh 0\nmax 0\noom 0\noom_kill 0\noom_group_kill 0",
+        "cpu.max": "50000 100000"
+      },
+      "sampled_peak_bytes": 416174080,
+      "sample_interval_ms": 20,
+      "oom_kill_delta": 0,
+      "operator_result": {
+        "cleanup": "UNFROZEN",
+        "minimum_reader": "0070_uang_muka_pembelian",
+        "operation": "ae37bad763254d87b401c333ff2e3b88",
+        "source_restore": "PASS_INTERNAL_BACKUP_RESTORE",
+        "status": "PASS",
+        "target_restore": "PASS_INTERNAL_BACKUP_RESTORE"
+      }
+    },
+    "BETA70R-AFTER-MIGRATION": {
+      "status": "PASS_BETA_SCHEMA70_READY_BEFORE_ACTIVATION",
+      "schema": "0070",
+      "markers": 67,
+      "tables": 200,
+      "metadata": "76ce619939a8d505da70656ee81f599493ea4b12832e87f02a9f85a85ad9f5b6",
+      "registry": "611eb2aec3fb8507c195f94301559b3dcd052b437e4bac1b755385105045872f",
+      "financial_counts": {
+        "journals": 14,
+        "journal_lines": 28
+      },
+      "new_tables": {
+        "dokumen_uang_muka70": 0,
+        "nomor_uang_muka70": 0,
+        "versi_uang_muka70": 0
+      },
+      "source_schedule_counts": {
+        "biaya_dimuka": 0,
+        "jurnal_berulang": 0,
+        "jadwal_biaya_berulang58": 0,
+        "jadwal_susut63": 0
+      },
+      "system_bindings_intact": true,
+      "maintenance_inactive": true,
+      "checked_at": "2026-12-09T17:33:06.659357+00:00",
+      "business_writes": 0
+    },
+    "BETA70R-AUTOMATION-QUEUES": {
+      "status": "PASS_BETA_SCHEMA70_NO_LEGACY_AUTOMATION_QUEUE",
+      "schema": "0070",
+      "markers": 67,
+      "tables": 200,
+      "metadata": "76ce619939a8d505da70656ee81f599493ea4b12832e87f02a9f85a85ad9f5b6",
+      "registry": "611eb2aec3fb8507c195f94301559b3dcd052b437e4bac1b755385105045872f",
+      "financial_counts": {
+        "journals": 14,
+        "journal_lines": 28
+      },
+      "new_tables": {
+        "dokumen_uang_muka70": 0,
+        "nomor_uang_muka70": 0,
+        "versi_uang_muka70": 0
+      },
+      "source_schedule_counts": {
+        "biaya_dimuka": 0,
+        "jurnal_berulang": 0,
+        "jadwal_biaya_berulang58": 0,
+        "jadwal_susut63": 0
+      },
+      "system_bindings_intact": true,
+      "maintenance_inactive": true,
+      "checked_at": "2026-12-09T17:33:06.745488+00:00",
+      "business_writes": 0
+    },
+    "BETA70R-ACTIVE-WEB2": {
+      "status": "PASS_ACTIVE_DP86_WEB70_ALL_FLAGS1",
+      "app_sha": "4b96d192b0b01e72f44275832d25aae81e69a10e",
+      "deployment": "8a2aae4d-d265-41e0-904d-2b5d50b12f8d",
+      "flags": {
+        "LAJUR_PURCHASING70_ENABLED": "1",
+        "LAJUR_PURCHASING70_POSTING": "1",
+        "LAJUR_POSTING_ENABLED": "1",
+        "LAJUR_BIAYA_DIMUKA_RUNNER_ENABLED": "1",
+        "LAJUR_BIAYA_BERULANG_RUNNER_ENABLED": "1",
+        "LAJUR_JURNAL_BERULANG_RUNNER_ENABLED": "1",
+        "LAJUR_ASET_SUSUT_RUNNER_ENABLED": "1"
+      },
+      "health": 200,
+      "python_hashes": 286,
+      "binary_sha256": "29b990d0ed4916fac5a9692be9f56eddeff807b13c9ca46d9d2b8fb873407be7",
+      "architecture": "x86_64",
+      "business_writes": 0
+    },
+    "BETA70R-ACTIVE-WORKERS": {
+      "status": "PASS_ACTIVE_DP86_FOUR_SYSTEM_ENGINES",
+      "schema": "0070",
+      "db_sha": "dfc7fa233125bd69cb4e0fab58e3391b33d70acd",
+      "deployment": "53c72374-dd44-4158-9347-97c9b514bc6d",
+      "rows": [
+        {
+          "engine": "aset62",
+          "expected": 2,
+          "ready_since_activation": 2,
+          "max_age_seconds": 45.803359
+        },
+        {
+          "engine": "biaya58",
+          "expected": 2,
+          "ready_since_activation": 2,
+          "max_age_seconds": 45.159562
+        },
+        {
+          "engine": "prepaid41",
+          "expected": 2,
+          "ready_since_activation": 2,
+          "max_age_seconds": 45.059287
+        },
+        {
+          "engine": "recurring41",
+          "expected": 2,
+          "ready_since_activation": 2,
+          "max_age_seconds": 45.881211
+        }
+      ],
+      "since": "2026-12-09T18:01:41.797Z",
+      "business_writes": 0
+    },
+    "BETA70R-HTTPS-SMOKE2": {
+      "status": "PASS_DP86_PUBLIC_HTTPS_SIGNED_OUT_SMOKE",
+      "app_sha": "4b96d192b0b01e72f44275832d25aae81e69a10e",
+      "deployment": "8a2aae4d-d265-41e0-904d-2b5d50b12f8d",
+      "tls_verification": true,
+      "rows": [
+        {
+          "path": "/health",
+          "status": 200,
+          "seconds": 7.204,
+          "bytes": 2,
+          "body_sha256": "2689367b205c16ce32ed4200942b8b8b1e262dfc70d9bc9fbc77c49699a4f1df"
+        },
+        {
+          "path": "/login",
+          "status": 200,
+          "seconds": 0.288,
+          "bytes": 4144,
+          "body_sha256": "6ddf4da0d36b1616d758b7ed9dd905de9b1d41e114a03ae1e880fb9464f6168f"
+        },
+        {
+          "path": "/pembelian/penyelesaian",
+          "status": 401,
+          "seconds": 0.46,
+          "bytes": 27,
+          "body_sha256": "8b53bfdce1f8109fead454ee0909957a41904491d2f8840a101ea4eb8d5b8a94"
+        }
+      ],
+      "financial_operations": 0,
+      "checked_at": "2026-12-09T18:06:59.410123+00:00",
+      "limits": "single readback, not p95 or performance SLO"
+    }
+  },
+  "website_impact": "No Lajur references in website/content/rilis-aplikasi.json or teknologi.json (ID/EN); Flow/Tera guides unaffected; no website edit/deploy",
+  "cleanup": "GitHub artefact/cache deletion count0; active release/QA/recovery evidence preserved",
+  "recorded_at": "2026-12-09T18:10:36.677927+00:00"
+}
