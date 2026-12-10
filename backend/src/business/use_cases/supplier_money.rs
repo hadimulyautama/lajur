@@ -77,7 +77,7 @@ pub fn validate_read(actor: &Actor, q: ReadQuery) -> Result<ValidatedRead, Failu
             "Filter pemasok tidak tersedia pada operasi ini.",
         ));
     }
-    if q.document_kind.is_some() && q.kind != ReadKind::Documents {
+    if q.document_kind == Some(Kind::SinglePayment) || q.document_kind.is_some() && q.kind != ReadKind::Documents {
         return Err(Failure::invalid(
             "kind",
             "Filter jenis hanya untuk daftar transaksi.",
@@ -131,6 +131,9 @@ pub fn validate(
         },
     )?;
     financial_envelope::validate_fingerprint(p.fingerprint.as_deref(), writing)?;
+    if p.kind == Kind::SinglePayment && p.action == Action::Create {
+        return Err(Failure::invalid("action", "Koreksi memerlukan pembayaran tunggal yang tersimpan."));
+    }
     if p.action == Action::Delete {
         if p.input.is_some() {
             return Err(Failure::invalid(
@@ -146,7 +149,7 @@ pub fn validate(
         .ok_or_else(|| Failure::invalid("input", "Lengkapi isian transaksi."))?;
     if matches!(
         (p.kind, input),
-        (Kind::AdvanceRefund, Input::Payment(_)) | (Kind::BatchPayment, Input::Refund(_))
+        (Kind::AdvanceRefund, Input::Payment(_)) | (Kind::BatchPayment | Kind::SinglePayment, Input::Refund(_))
     ) {
         return Err(Failure::invalid(
             "input",
@@ -161,7 +164,7 @@ pub fn validate(
     }
     let total = amount(input.amount(), "input.amount_minor")?;
     text(input.cash(), 240, true, "input.cash_account")?;
-    text(input.reference(), 240, true, "input.reference")?;
+    text(input.reference(), 240, p.kind != Kind::SinglePayment, "input.reference")?;
     let owned = [&p.request_id, &p.event_id, &p.document_id];
     match input {
         Input::Refund(v) => {
@@ -183,6 +186,9 @@ pub fn validate(
             }
         }
         Input::Payment(v) => {
+            if p.kind == Kind::SinglePayment && v.allocations.len() != 1 {
+                return Err(Failure::invalid("input.allocations", "Koreksi tetap pada satu tagihan asal."));
+            }
             source_id(&v.supplier_id, owned, "input.supplier_id")?;
             if v.allocations.is_empty() || v.allocations.len() > MAX_ALLOCATIONS {
                 return Err(Failure::invalid(
@@ -723,4 +729,44 @@ mod tests {
         raw["input"]["allocations"][0]["balance_minor"] = serde_json::json!("99999");
         assert!(serde_json::from_value::<Command>(raw).is_err())
     }
+    fn single() -> Command {
+        let mut p = payment(); p.kind = Kind::SinglePayment;
+        p.action = Action::Update; p.revision = 1; p.reason = "Nominal salah".into();
+        if let Some(Input::Payment(v)) = &mut p.input {
+            v.allocations.truncate(1); v.amount_minor = v.allocations[0].amount_minor.clone();
+        }
+        p
+    }
+    #[test]
+    fn single_payment_is_correction_only_and_keeps_one_invoice() {
+        let p = single(); assert!(validate(&actor(), p.clone(), today(), false).is_ok());
+        let mut create = p.clone(); create.action = Action::Create; create.revision = 0;
+        assert_eq!(validate(&actor(), create, today(), false).unwrap_err().field, "action");
+        let mut multiple = p.clone();
+        if let Some(Input::Payment(v)) = &mut multiple.input {
+            let mut second = v.allocations[0].clone(); second.source.document_id = id(90);
+            second.source.version_id = id(91); v.allocations.push(second);
+        }
+        assert_eq!(validate(&actor(), multiple, today(), false).unwrap_err().field, "input.allocations");
+    }
+    #[test]
+    fn single_empty_legacy_reference_is_valid_but_type_tenant_and_nonce_are_strict() {
+        let mut p = single(); if let Some(Input::Payment(v)) = &mut p.input { v.reference.clear(); }
+        assert!(validate(&actor(), p.clone(), today(), false).is_ok());
+        let mut other_company = p.clone(); other_company.company_id = id(99);
+        assert_eq!(validate(&actor(), other_company, today(), false).unwrap_err().code,"forbidden");
+        let mut wrong = refund(); wrong.kind = Kind::SinglePayment; wrong.action=Action::Update; wrong.revision=1; wrong.reason="Salah".into();
+        assert_eq!(validate(&actor(), wrong, today(), false).unwrap_err().field,"input");
+        let mut nonce = p.clone(); nonce.request_id = nonce.document_id.clone();
+        assert_eq!(validate(&actor(), nonce, today(), false).unwrap_err().field,"request_id");
+        assert_eq!(validate(&actor(), p.clone(), today(), true).unwrap_err().field,"fingerprint");
+        p.fingerprint=Some("a".repeat(64)); assert!(validate(&actor(),p,today(),true).is_ok());
+    }
+    #[test]
+    fn single_delete_never_accepts_new_payment_fields() {
+        let mut p=single();p.action=Action::Delete;
+        assert_eq!(validate(&actor(),p.clone(),today(),false).unwrap_err().field,"input");
+        p.input=None;assert!(validate(&actor(),p,today(),false).is_ok());
+    }
+
 }

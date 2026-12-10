@@ -167,6 +167,11 @@ def catalogue_checks():
 
 
 def ready(connection):
+    if not pinned():
+        return False
+    from . import payment_correction_startup73 as successor
+    if successor.present(connection):
+        return successor.ready(connection)
     if not pinned() or not present(connection):
         return False
     if not _presence(connection.execute(AVAILABLE).fetchone()):
@@ -186,6 +191,11 @@ def installed(connection):
 async def async_ready(connection):
     if not pinned():
         return False
+    from . import payment_correction_startup73 as successor
+    if successor._presence(await (await connection.execute(successor.FOOTPRINT)).fetchone()):
+        return await successor.async_ready(connection)
+    if not pinned():
+        return False
     if not _presence(await (await connection.execute(FOOTPRINT)).fetchone()):
         return False
     if not _presence(await (await connection.execute(AVAILABLE)).fetchone()):
@@ -197,6 +207,9 @@ async def async_ready(connection):
 
 
 def expected_system_catalogue(connection):
+    from . import payment_correction_startup73 as successor
+    if successor.present(connection):
+        return successor.expected_system_catalogue(connection)
     if not present(connection):
         return None
     if not ready(connection):

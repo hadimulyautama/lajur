@@ -53,7 +53,7 @@ def get(conn,ident,*,full_units=False):
         payment_position=supplier_money.position(conn,ident,cutoff=today())
         payment_page=supplier_money.history(conn,ident,page=pay_page,size=limit)if payment_position['history_count']else dict(rows=[],groups={},actions={},more=False,total=0)
         item['payments']=[(r[0],r[2],r[1],r[3],r[4],r[8],r[7],dict(akun_kas=dict(kode=r[5],nama=r[6])))for r in payment_page['rows']]
-        item['payment_groups']=payment_page['groups'];item['payment_actions']=payment_page['actions']
+        item['payment_groups']=payment_page['groups'];item['payment_actions']=payment_page['actions'];item['payment_singles']=payment_page.get('singles',{})
     else:
         item['payments']=conn.execute('SELECT id,jenis,asal_id,tanggal,jumlah,referensi,jurnal_id,snapshot FROM lajur.pembayaran_pembelian WHERE tagihan_id=%s ORDER BY waktu,id LIMIT %s OFFSET %s',(ident,limit+1,(pay_page-1)*limit)).fetchall()
     item['balance']=conn.execute("SELECT lajur.saldo_pengadaan65('dokumen',%s)",(ident,)).fetchone()[0]

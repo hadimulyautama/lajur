@@ -1,5 +1,13 @@
 # CI penuh tertunda — Lajur
 
+## Koreksi pembayaran tunggal73 — 10 Desember 2026 WIB, kandidat lokal
+
+Cabang `fitur/koreksi-pembayaran-tunggal-des10` berbasis `d39fc67a621236e966b2bf487da8e95dc0f28626`. Baseline Beta#88 aplikasi865d386/skema0072. Sumber73 final `b2e300d9ed14e26147b02bff8231fc5073c444a301b02aa7a46699b31c6b04cf`; commit aplikasi teruji `45cdfb85910837aa9b72f273e129e38c46136244`; commit bukti berikutnya hanya dokumentasi/cleanup sintetis.
+
+**CI penuh NOT RUN dan tidak diotorisasi.** Bukti terarah dipisahkan: Rust25usecase, RTL34existing+9navigasi/return, readiness73/kompatibilitas72, native67checks perA/B, lifecycle/koreksi/Hapus/replay, bankrace dan negatif, final12guardrekening/periode, UI Chromium1366/390, frontend build, default Rust production build dan production-binary preview/Batal. Run tumpang tindih tidak dijumlahkan atau disebut full CI. Lihat kontrak `docs/KOREKSI-PEMBAYARAN-TUNGGAL73-KONTRAK.md` dan raw evidence privat.
+
+Rehearsal formal operator500MB/0,5CPU lulus source212/target213 tabel/4sequence;21,802detik/puncak tersampel409767936byte/tanpa OOM. Local changed-path selector exact45cdfb8 lulus. Terbuka: targeted check exact remote/required gates, reader/deploy/aktivasi/readback Beta. Hosted after-login dan WebKit belum dibuktikan. Belum push/deploy fase73. Tiga fixture capacity72, lima container lama, satu operator73, dan lima database fixture selesai telah dibersihkan; cleanup tidak memicu CI/deploy. Jangan mengulang run atau posting yang hasilnya belum pasti.
+
 ## Paket pemasok dan lot — 10 Desember 2026 WIB, lokal belum rilis
 
 Checkout `fitur/paket-pemasok-lot-des9`, HEAD dokumen `08690166a796b22946014d24deb728d8dbc9b8fe`;
@@ -1388,3 +1396,25 @@ metadata A/B, installer rollback, dua public lifecycle hasil nol/campuran dan
 rehearsal500MBsource/targetrestore exact lulus. Frontend tsc/build lulus.
 FullCI tetap TERTUNDA TANPA OTORISASI RUN. Exact targeted kandidat revisi,
 rollout reader baru, source/targetrestore Beta dan aktivasi masih gerbang berikut.
+
+
+### Paket #88 aktif — 10 Desember 2026
+
+Aplikasi `865d386943936c1f9f9f509e7e0f8defe6579076`; reader DB
+`be93619a4145be134b2fcfbc198eeed66b53771f`. Skema 0072, source
+`12cb15cffbc9618109742d7a35491b84011f7e48bbb08a735bb84839a73aa0fc`.
+GitHub terarah 48471050036 dan 48471089793 SUCCESS; 887 unit lokal, 98 tes
+frontend, PostgreSQL/browser fixture dan pemulihan sumber/target relevan lulus.
+CI penuh tetap TERTUNDA TANPA OTORISASI RUN; hasil terarah bukan full-suite PASS.
+
+Railway web `956da479-8d90-4c41-976f-cd317079f6f1` SUCCESS;
+DB `53945eea-71a9-4abb-bbc9-9948f89e5baf` SUCCESS. Operator Beta
+`785a2113a0aa409d987542f77f211533` PASS: sumber 200 tabel, target 212 tabel,
+empat sequence, UNFROZEN. Fakta dan identitas lama utuh; tabel baru kosong
+sebelum aktivasi, antrean jadwal lama nol. Flag fitur dan empat worker aktif;
+heartbeat baru empat engine, health/login HTTPS 200, UI/API baru 401 signed-out.
+
+Hosted setelah login, WebKit, histori besar dan PITR belum diuji.
+Rincian bukti, batas dan rollback exact: `docs/RILIS-88.md`.
+Operator 7c tidak dijalankan. Tidak ada jurnal/transaksi Beta dibuat untuk smoke,
+CI penuh dijalankan, atau perubahan pada repositori lain.

@@ -582,6 +582,7 @@ export interface components {
             hold_reason: string | null;
             parent?: components["schemas"]["PurchasePaymentParent"] | null;
             recorded_at?: string | null;
+            single?: components["schemas"]["SinglePaymentActions"] | null;
         };
         PurchasePaymentPage: {
             items: components["schemas"]["PurchasePaymentEntry"][];
@@ -591,6 +592,16 @@ export interface components {
             document_id: components["schemas"]["Id"];
             number: string;
             detail_path: string;
+        };
+        SinglePaymentActions: {
+            document_id: components["schemas"]["Id"];
+            revision: number;
+            detail_path: string;
+            /** @enum {string} */
+            status: "active" | "corrected" | "deleted";
+            can_update: boolean;
+            can_delete: boolean;
+            hold_reason: string | null;
         };
     };
     responses: never;

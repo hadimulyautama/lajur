@@ -2790,7 +2790,8 @@
         "type": "string",
         "enum": [
           "advance_refund",
-          "batch_payment"
+          "batch_payment",
+          "single_payment"
         ]
       },
       "PositiveMoney": {
@@ -2954,12 +2955,15 @@
         ]
       },
       "MoneyInput": {
-        "oneOf": [
+        "anyOf": [
           {
             "$ref": "#/components/schemas/RefundInput"
           },
           {
             "$ref": "#/components/schemas/PaymentInput"
+          },
+          {
+            "$ref": "#/components/schemas/SinglePaymentInput"
           }
         ]
       },
@@ -3185,7 +3189,8 @@
             "type": "string",
             "enum": [
               "advance_refund",
-              "batch_payment"
+              "batch_payment",
+              "single_payment"
             ]
           },
           "action": {
@@ -3217,6 +3222,9 @@
           },
           {
             "$ref": "#/components/schemas/DeleteMoneyCommand"
+          },
+          {
+            "$ref": "#/components/schemas/SinglePaymentCommand"
           }
         ]
       },
@@ -3354,11 +3362,7 @@
             "$ref": "#/components/schemas/Fingerprint"
           },
           "kind": {
-            "type": "string",
-            "enum": [
-              "advance_refund",
-              "batch_payment"
-            ]
+            "$ref": "#/components/schemas/MoneyKind"
           },
           "date": {
             "type": "string",
@@ -3573,11 +3577,7 @@
             "maxLength": 64
           },
           "kind": {
-            "type": "string",
-            "enum": [
-              "advance_refund",
-              "batch_payment"
-            ]
+            "$ref": "#/components/schemas/MoneyKind"
           },
           "status": {
             "type": "string",
@@ -3895,6 +3895,108 @@
           "number",
           "source_path",
           "amount_minor"
+        ]
+      },
+      "SinglePaymentInput": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "supplier_id": {
+            "$ref": "#/components/schemas/Id"
+          },
+          "date": {
+            "type": "string",
+            "format": "date"
+          },
+          "amount_minor": {
+            "$ref": "#/components/schemas/PositiveMoney"
+          },
+          "cash_account": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 240
+          },
+          "reference": {
+            "type": "string",
+            "minLength": 0,
+            "maxLength": 240
+          },
+          "allocations": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/PaymentAllocation"
+            },
+            "minItems": 1,
+            "maxItems": 1
+          }
+        },
+        "required": [
+          "supplier_id",
+          "date",
+          "amount_minor",
+          "cash_account",
+          "reference",
+          "allocations"
+        ]
+      },
+      "SinglePaymentCommand": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "company_id": {
+            "$ref": "#/components/schemas/Id"
+          },
+          "request_id": {
+            "$ref": "#/components/schemas/Id"
+          },
+          "event_id": {
+            "$ref": "#/components/schemas/Id"
+          },
+          "document_id": {
+            "$ref": "#/components/schemas/Id"
+          },
+          "revision": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 1000000
+          },
+          "reason": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 240
+          },
+          "fingerprint": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/Fingerprint"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "kind": {
+            "type": "string",
+            "const": "single_payment"
+          },
+          "action": {
+            "type": "string",
+            "const": "update"
+          },
+          "input": {
+            "$ref": "#/components/schemas/SinglePaymentInput"
+          }
+        },
+        "required": [
+          "company_id",
+          "request_id",
+          "event_id",
+          "document_id",
+          "revision",
+          "reason",
+          "kind",
+          "action",
+          "input"
         ]
       }
     }

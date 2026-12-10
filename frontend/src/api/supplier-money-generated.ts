@@ -255,7 +255,7 @@ export interface components {
             };
         };
         /** @enum {string} */
-        MoneyKind: "advance_refund" | "batch_payment";
+        MoneyKind: "advance_refund" | "batch_payment" | "single_payment";
         /** @description Positive integer minor units; at most 100000000000000. Never floating point. */
         PositiveMoney: string;
         SignedMoney: string;
@@ -294,7 +294,7 @@ export interface components {
             reference: string;
             allocations: components["schemas"]["PaymentAllocation"][];
         };
-        MoneyInput: components["schemas"]["RefundInput"] | components["schemas"]["PaymentInput"];
+        MoneyInput: components["schemas"]["RefundInput"] | components["schemas"]["PaymentInput"] | components["schemas"]["SinglePaymentInput"];
         RefundCommand: {
             company_id: components["schemas"]["Id"];
             request_id: components["schemas"]["Id"];
@@ -332,12 +332,12 @@ export interface components {
             reason: string;
             fingerprint?: components["schemas"]["Fingerprint"] | null;
             /** @enum {string} */
-            kind: "advance_refund" | "batch_payment";
+            kind: "advance_refund" | "batch_payment" | "single_payment";
             /** @constant */
             action: "delete";
             input?: null;
         };
-        SupplierMoneyCommand: components["schemas"]["RefundCommand"] | components["schemas"]["PaymentCommand"] | components["schemas"]["DeleteMoneyCommand"];
+        SupplierMoneyCommand: components["schemas"]["RefundCommand"] | components["schemas"]["PaymentCommand"] | components["schemas"]["DeleteMoneyCommand"] | components["schemas"]["SinglePaymentCommand"];
         WriteSupplierMoneyCommand: components["schemas"]["SupplierMoneyCommand"] & {
             fingerprint: components["schemas"]["Fingerprint"];
         };
@@ -368,8 +368,7 @@ export interface components {
         };
         SupplierMoneyPreview: {
             fingerprint: components["schemas"]["Fingerprint"];
-            /** @enum {string} */
-            kind: "advance_refund" | "batch_payment";
+            kind: components["schemas"]["MoneyKind"];
             /** Format: date */
             date: string;
             supplier: components["schemas"]["Choice"];
@@ -418,8 +417,7 @@ export interface components {
             event_id: components["schemas"]["Id"];
             revision: number;
             number: string;
-            /** @enum {string} */
-            kind: "advance_refund" | "batch_payment";
+            kind: components["schemas"]["MoneyKind"];
             /** @enum {string} */
             status: "active" | "deleted" | "replaced";
             /** Format: date */
@@ -481,6 +479,29 @@ export interface components {
             number: string;
             source_path: string;
             amount_minor: components["schemas"]["Minor"];
+        };
+        SinglePaymentInput: {
+            supplier_id: components["schemas"]["Id"];
+            /** Format: date */
+            date: string;
+            amount_minor: components["schemas"]["PositiveMoney"];
+            cash_account: string;
+            reference: string;
+            allocations: components["schemas"]["PaymentAllocation"][];
+        };
+        SinglePaymentCommand: {
+            company_id: components["schemas"]["Id"];
+            request_id: components["schemas"]["Id"];
+            event_id: components["schemas"]["Id"];
+            document_id: components["schemas"]["Id"];
+            revision: number;
+            reason: string;
+            fingerprint?: components["schemas"]["Fingerprint"] | null;
+            /** @constant */
+            kind: "single_payment";
+            /** @constant */
+            action: "update";
+            input: components["schemas"]["SinglePaymentInput"];
         };
     };
     responses: never;

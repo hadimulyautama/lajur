@@ -4,11 +4,11 @@ from pathlib import Path
 from types import SimpleNamespace
 from unittest.mock import patch,AsyncMock
 sys.path.insert(0,str(Path(__file__).resolve().parents[1]))
-from app import aset_gate62 as asset,aset_startup62 as cash,aset_startup63 as system,aset_startup64 as dependency,aset_startup65 as purchasing,aset_startup66 as tax_purchasing,pengadaan_startup67 as goods_purchasing,receiving_startup68 as receiving,purchasing_startup69 as settlements,lot_startup72 as lot
+from app import aset_gate62 as asset,aset_startup62 as cash,aset_startup63 as system,aset_startup64 as dependency,aset_startup65 as purchasing,aset_startup66 as tax_purchasing,pengadaan_startup67 as goods_purchasing,receiving_startup68 as receiving,purchasing_startup69 as settlements,lot_startup72 as lot,payment_correction_startup73 as correction
 from app import rekonsiliasi_bank_gate as bank
 class ReaderBoundary(unittest.TestCase):
  def setUp(self):
-  for module in(dependency,purchasing,tax_purchasing,goods_purchasing,receiving,settlements,lot):
+  for module in(dependency,purchasing,tax_purchasing,goods_purchasing,receiving,settlements,lot,correction):
    absent=patch.object(module,'installed',return_value=False);absent.start();self.addCleanup(absent.stop)
  def test_system_footprint_selects_system_even_with_all_flags_off(self):
   c=object()
@@ -29,7 +29,7 @@ class ReaderBoundary(unittest.TestCase):
 class AsyncBoundary(unittest.IsolatedAsyncioTestCase):
  async def test_async_system_successor_never_falls_back(self):
   async def execute(query,params=None):
-   present={lot.FOOTPRINT:False,settlements.FOOTPRINT:False,receiving.FOOTPRINT:False,goods_purchasing.FOOTPRINT:False,tax_purchasing.FOOTPRINT:False,purchasing.FOOTPRINT:False,dependency.FOOTPRINT:False,system.FOOTPRINT:True}
+   present={correction.FOOTPRINT:False,lot.FOOTPRINT:False,settlements.FOOTPRINT:False,receiving.FOOTPRINT:False,goods_purchasing.FOOTPRINT:False,tax_purchasing.FOOTPRINT:False,purchasing.FOOTPRINT:False,dependency.FOOTPRINT:False,system.FOOTPRINT:True}
    if query not in present:raise AssertionError('Unexpected successor query: '+query)
    return SimpleNamespace(fetchone=AsyncMock(return_value=(present[query],)))
   c=SimpleNamespace(execute=AsyncMock(side_effect=execute))

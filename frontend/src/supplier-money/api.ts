@@ -17,13 +17,14 @@ const invoice=(v:Schema['InvoiceSource'])=>v&&['direct_goods','receipt_invoice',
 function valid(p:unknown,s:RecoveryScope):p is Pending {
  if(!p||typeof p!=='object')return false;const v=p as Pending,c=v.command;
  if(v.version!==1||v.actor_id!==s.actor_id||v.company_id!==s.company_id||![v.request_id,v.event_id,v.document_id].every(uuid)||!c||c.company_id!==s.company_id||c.request_id!==v.request_id||c.event_id!==v.event_id||c.document_id!==v.document_id)return false;
- if(!['advance_refund','batch_payment'].includes(c.kind)||!['create','update','delete'].includes(c.action)||!Number.isInteger(c.revision)||c.revision<0||c.revision>1000000||(c.action==='create')!==(c.revision===0)||typeof c.reason!=='string'||typeof c.fingerprint!=='string'||!/^[0-9a-f]{64}$/.test(c.fingerprint))return false;
+ if(!['advance_refund','batch_payment','single_payment'].includes(c.kind)||!['create','update','delete'].includes(c.action)||!Number.isInteger(c.revision)||c.revision<0||c.revision>1000000||(c.action==='create')!==(c.revision===0)||typeof c.reason!=='string'||typeof c.fingerprint!=='string'||!/^[0-9a-f]{64}$/.test(c.fingerprint))return false;
  if(new Set([c.request_id,c.event_id,c.document_id]).size!==3)return false;
+ if(c.kind==='single_payment'&&String(c.action)==='create')return false;
  if(c.action==='delete'){if(c.input!==null&&c.input!==undefined)return false;}
  else {
-  const i=c.input;if(!i||typeof i.date!=='string'||!/^\d{4}-\d{2}-\d{2}$/.test(i.date)||!positive(i.amount_minor)||typeof i.reference!=='string'||!i.reference.trim()||typeof i.cash_account!=='string'||!i.cash_account)return false;
+  const i=c.input;if(!i||typeof i.date!=='string'||!/^\d{4}-\d{2}-\d{2}$/.test(i.date)||!positive(i.amount_minor)||typeof i.reference!=='string'||c.kind!=='single_payment'&&!i.reference.trim()||typeof i.cash_account!=='string'||!i.cash_account)return false;
   if(c.kind==='advance_refund') {const a=c.input.source;if(!a||!['goods_order','asset_purchase','legacy_acquisition'].includes(a.scope)||!uuid(a.owner_document_id)||!uuid(a.advance_event_id))return false;}
-  else {const i=c.input;if(!uuid(i.supplier_id)||!Array.isArray(i.allocations)||!i.allocations.length||i.allocations.length>100||i.allocations.some(a=>!invoice(a.source)||!positive(a.amount_minor))||new Set(i.allocations.map(a=>a.source.document_id)).size!==i.allocations.length||i.allocations.reduce((n,a)=>n+BigInt(a.amount_minor),0n)!==BigInt(i.amount_minor))return false;}
+  else {const i=c.input;if(!uuid(i.supplier_id)||!Array.isArray(i.allocations)||!i.allocations.length||i.allocations.length>100||c.kind==='single_payment'&&i.allocations.length!==1||i.allocations.some(a=>!invoice(a.source)||!positive(a.amount_minor))||new Set(i.allocations.map(a=>a.source.document_id)).size!==i.allocations.length||i.allocations.reduce((n,a)=>n+BigInt(a.amount_minor),0n)!==BigInt(i.amount_minor))return false;}
  }
  const d=v.display;
  if(!d||typeof d.label!=='string'||typeof d.date!=='string'||!/^\d{4}-\d{2}-\d{2}$/.test(d.date)||!positive(d.amount_minor)||typeof d.reference!=='string')return false;

@@ -24,3 +24,16 @@ backend/target/
 !/docs/qa/paket-pemasok-lot71/browser/qa-final-lot72-readonly-5a-reconnect-390/deleted-detail.png
 !/docs/qa/paket-pemasok-lot71/browser/qa-final-lot72-readonly-5a-reconnect-1366/deleted-detail.png
 /docs/qa/paket-pemasok-lot71/**/*.private
+
+# Raw correction73 QA stays local with a byte-verified private evidence archive.
+/docs/qa/payment_correction73/**/*.json
+/docs/qa/payment_correction73/**/*.jsonl
+/docs/qa/payment_correction73/**/*.log
+/docs/qa/payment_correction73/**/*.txt
+/docs/qa/payment_correction73/**/*.png
+/docs/qa/payment_correction73/**/*.stdout
+/docs/qa/payment_correction73/**/*.stderr
+/docs/qa/payment_correction73/**/*.private
+!/docs/qa/payment_correction73/PIN-SEALED.json
+!/docs/qa/payment_correction73/EVIDENCE-ARCHIVE-MANIFEST.json
+!/docs/qa/payment_correction73/FINAL-LOCAL-QA.json

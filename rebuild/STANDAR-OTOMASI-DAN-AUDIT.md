@@ -63,3 +63,9 @@ Arahan tetap Pak Wahid, 5 Desember 2026: fase yang mengubah aplikasi belum seles
 Atasi hambatan yang dapat dipulihkan dalam wewenang yang sudah diberikan tanpa konfirmasi rutin. Persetujuan wajib platform, gerbang rilis, isolasi dan batas data tetap berlaku. CI penuh hanya dengan perintah eksplisit untuk run tersebut; tes terarah mengikuti risiko perubahan.
 
 Saat eksekusi terputus, simpan checkpoint dan status proses/permintaan yang belum pasti. Lanjutkan dari receipt ketika sambungan pulih; jangan mengulang posting, migrasi atau deploy yang hasilnya belum jelas. Kerjakan bagian aman yang independen saat satu gerbang tertahan. Tidak memindahkan sumber privat atau membuka infrastruktur baru sebagai jalan pintas tanpa wewenang.
+
+## Pembersihan fixture setelah pengujian
+
+Arahan Pak Wahid, 10 Desember 2026: fixture pengujian yang selesai langsung dihapus. Setelah seluruh pemakai suatu fixture selesai, hentikan proses milik pengujian, hapus database/container/data sementara yang dibuat untuknya, dan verifikasi tidak ada koneksi atau resource tertinggal. Jangan menumpuk fixture selesai sebagai cadangan kerja.
+
+Simpan laporan hasil, log yang diperlukan, hash versi, serta bukti QA/audit yang unik. Salinan penuh data sintetis, arsip fisik duplikat dan cache yang dapat dibangun ulang tidak perlu dipertahankan setelah kegunaannya selesai. Ini tidak menghapus backup/rollback rilis yang masih wajib atau data usaha. Fixture yang masih dipakai QA, menjadi dependensi uji aktif, atau menyimpan hasil operasi yang belum pasti baru dibersihkan setelah kondisinya direkonsiliasi. Catat pemilik, resource/ID spesifik, hasil pembersihan dan pengecualian aktif; jangan menghapus resource proyek lain atau memakai perintah massal tanpa inventaris.

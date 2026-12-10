@@ -14,3 +14,9 @@ describe('Supplier financial exact recovery',()=>{
  it('does not dispatch or claim recovery if storage fails',()=>{vi.spyOn(Storage.prototype,'setItem').mockImplementation(()=>{throw Error('quota');});expect(()=>remember(session,command,display)).toThrow(/tidak ada pengiriman baru/i);});
  it('keeps delete audit summary separate from its empty command input',()=>{const p:WriteCommand={...command,action:'delete',revision:1,reason:'Salah catat',input:null};expect(pending(session)).toBeNull();remember(session,p,display);expect(pending(session)).toMatchObject({command:{action:'delete',input:null},display});expect(forget(session)).toBe(true);expect(pending(session)).toBeNull();});
 });
+
+it('retains an exact single correction and holds forged create or multi-invoice recovery',()=>{
+ const p:WriteCommand={company_id:session.company_id,request_id:id(3),event_id:id(5),document_id:id(4),revision:1,kind:'single_payment',action:'update',reason:'Nominal salah',fingerprint:'a'.repeat(64),input:{supplier_id:id(20),date:display.date,amount_minor:display.amount_minor,reference:display.reference,cash_account:'1110',allocations:[{source:{scope:'direct_goods',document_id:id(21),version_id:id(21),revision:1},amount_minor:display.amount_minor}]}};
+ const fetch=vi.spyOn(globalThis,'fetch');const v=remember(session,p,display);expect(pending(session)).toEqual(v);expect(v.command).toEqual(p);expect(fetch).not.toHaveBeenCalled();
+ for(const bad of [{...p,action:'create',revision:0},{...p,input:{...p.input,allocations:[...p.input!.allocations,{source:{scope:'asset_purchase',document_id:id(22),version_id:id(23),revision:1},amount_minor:'1'}]}}]){const raw=JSON.stringify({...v,command:bad});sessionStorage.setItem(key(),raw);expect(pending(session)).toMatchObject({invalid:true});expect(sessionStorage.getItem(key())).toBe(raw);expect(fetch).not.toHaveBeenCalled();}
+});
