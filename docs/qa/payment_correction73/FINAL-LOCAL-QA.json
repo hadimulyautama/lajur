@@ -1,5 +1,5 @@
 {
-  "status": "CHECKPOINT_QA_PASSED_RELEASE_GATES_PENDING",
+  "status": "PASS_LOCAL_QA_FORMAL_OPERATOR_REMOTE_RELEASE_GATES_PENDING",
   "baseline": {
     "app": "865d386943936c1f9f9f509e7e0f8defe6579076",
     "db": "be93619a4145be134b2fcfbc198eeed66b53771f",
@@ -23,21 +23,70 @@
     "stock_journal_tenant_invariants": "PASS scoped receipts",
     "frontend_build": "PASS",
     "production_rust_build": "PASS",
-    "independent_reviews": "accounting/database, UX, browser QA and operator source review completed"
+    "independent_reviews": "accounting/database, UX, browser QA and operator source review completed",
+    "targeted_local_units": "PASS_TARGETED_LOCAL_UNITS exact45cdfb8; full_ci=false",
+    "formal_operator": {
+      "status": "PASS",
+      "phase": "COMPLETED",
+      "source_restore": {
+        "status": "PASS_INTERNAL_BACKUP_RESTORE",
+        "sha256": "c6d512ae01ac9b3aaa9258b6bb17097659c82be76835e82d1ac4687c2e4c923a",
+        "bytes": 7589899,
+        "tables": 212,
+        "sequences": 4,
+        "restore_database": "lajur_restore_indeks32_491650ac5912477a_source72",
+        "restore_quarantined": true,
+        "scope": "same-cluster; dump/data stay internal; bounded hashes; actual principal bindings checked; not cloud/PITR/lost-volume recovery"
+      },
+      "target_restore": {
+        "status": "PASS_INTERNAL_BACKUP_RESTORE",
+        "sha256": "cb5e3ad3b36cd1e7c54599d2f45b487643df7edb4e207abe428dac22f5ac737b",
+        "bytes": 7715913,
+        "tables": 213,
+        "sequences": 4,
+        "restore_database": "lajur_restore_indeks32_491650ac5912477a_target73",
+        "restore_quarantined": true,
+        "scope": "same-cluster; dump/data stay internal; bounded hashes; actual principal bindings checked; not cloud/PITR/lost-volume recovery"
+      },
+      "cleanup": {
+        "operation": "491650ac5912477a8a97ac98edd2413f",
+        "status": "UNFROZEN",
+        "prior": [],
+        "restored": "no database-specific override"
+      },
+      "capacity": {
+        "before": {
+          "memory.max": "499998720",
+          "memory.events": "low 0\nhigh 0\nmax 0\noom 0\noom_kill 0",
+          "cpu.max": "50000 100000"
+        },
+        "after": {
+          "memory.max": "499998720",
+          "memory.events": "low 0\nhigh 0\nmax 0\noom 0\noom_kill 0",
+          "cpu.max": "50000 100000"
+        },
+        "sampled_peak_bytes": 409767936,
+        "samples": 851,
+        "interval_ms": 20,
+        "elapsed_seconds": 21.802152135875076,
+        "scope": "Entire owned operator container including tmpfs/PG/source/target restore; sampled max is not kernel peak"
+      }
+    }
   },
   "cleanup": {
-    "finished_containers_removed": 8,
+    "finished_containers_removed": 9,
     "finished_databases_removed": 5,
     "evidence_archive": "EVIDENCE-ARCHIVE-MANIFEST.json",
-    "current_or_unverified_dependencies": "SKIP until released"
+    "current_or_unverified_dependencies": "SKIP until released",
+    "operator_archive_verified": true
   },
   "pending": [
-    "Formal 500MB/0.5CPU operator rehearsal running; check OPERATOR73-RUN.json before any repeat",
     "Exact Git/required targeted remote checks",
     "Official single Beta rollout and SHA/schema/HTTPS/worker readback"
   ],
   "full_ci": "NOT RUN; no explicit per-run instruction",
   "hosted_after_login": "NOT VERIFIED; official browser pipe unavailable earlier",
   "webkit": "NOT TESTED",
-  "beta_changes": false
+  "beta_changes": false,
+  "tested_app_commit": "45cdfb85910837aa9b72f273e129e38c46136244"
 }

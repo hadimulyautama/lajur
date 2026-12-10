@@ -584,5 +584,43 @@
     }
   },
   "scope": "Local synthetic QA evidence, not a Beta dump or release approval",
-  "phase": "Operator rehearsal/release gates still pending"
+  "phase": "Formal operator and local targeted checks passed; remote targeted and Beta release gates pending",
+  "supplements": [
+    {
+      "status": "PASS_BYTE_VERIFIED_FINAL_OPERATOR_AND_TARGETED_PROOF",
+      "archive_path": "/Users/wahidnurhani/Documents/Codex/2026-11-25/task/lajur-kas-bank61-runtime/pemasok71-private-archives/payment73-final-evidence-20261210T094049Z.tar.gz",
+      "archive_sha256": "8d341a311db19e3a652a7c2c474f5e9148e73cdbe94e5eee142c237c3dd0fbad",
+      "archive_bytes": 6507,
+      "files": {
+        "FINAL-LOCAL-QA.json": {
+          "sha256": "73446666f0c4dc47a1b152c859138d508121ad633168028087e3db497603a6bb",
+          "bytes": 3762
+        },
+        "OPERATOR73-CLEANUP.json": {
+          "sha256": "456f9fe17345af089bacee043e34b20795c9a08f6d3f4a24754b51f7f246a70a",
+          "bytes": 843
+        },
+        "OPERATOR73-FINAL-PROOF.json": {
+          "sha256": "74a500c9ed83b39a982dbdc34cfabc2e7a26a4f9855ee519c50c3cd879da8a09",
+          "bytes": 1714
+        },
+        "OPERATOR73-RUN.json": {
+          "sha256": "fcbe33750d1516acd047fdfb9717edd5c7d4d00330cc77e6bb4e26db97a45ffa",
+          "bytes": 969
+        },
+        "OPERATOR73-STAGED.json": {
+          "sha256": "bb800f0069023f960cc0fcf3125b37d6f3b9b459336f865d28eee69f183167da",
+          "bytes": 1794
+        },
+        "TARGETED-LOCAL-45cdfb859108.json": {
+          "sha256": "61e199181aa2e42e943160f7a78d3e3d1f0fdf2f9d694427c514ed09bbfc612c",
+          "bytes": 284
+        },
+        "TARGETED-LOCAL-45cdfb859108.log": {
+          "sha256": "a901d5be3768a465f18ae93cc8a122c6ffcdb4f71a8f02337a9742ff5e01b0fb",
+          "bytes": 24464
+        }
+      }
+    }
+  ]
 }

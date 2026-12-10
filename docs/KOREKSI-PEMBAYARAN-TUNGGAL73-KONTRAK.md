@@ -30,10 +30,10 @@ Bukti lokal tersimpan pada `docs/qa/payment_correction73/`; raw evidence diarsip
 
 ## Gerbang yang masih terbuka
 
-1. Rehearsal formal operator213 tabel pada fixture berlimit500MB/0,5CPU, source/target backup-restore, kapasitas dan rollback minimum reader73. Kalibrasi full-fact delta sudah lulus ROLLBACK: metadata source `8b020488cc7583ac14342232dddf8044d1e6c3938fb47d68b0c090711469a61a`, target `7d4d9ff2db61e14fd881a3b7f73f189b8a364c2f86b78256fd5ee4b51ea68adb`, delta `059bd3247d03cee377c6b2e8fd6b3af3676709c1e7f8adf1d28a48d130c6b54b`. Ini belum kelulusan operator.
+1. Rehearsal formal operator LULUS: operation491650ac5912477a8a97ac98edd2413f, sumber212/target213 tabel, empat sequence, internal backup/restore keduanya lulus dan UNFROZEN. Batas500MB/0,5CPU;21,802detik, puncak tersampel409767936byte, memory.events OOM/max0. Bukan PITR atau metrik Railway. Arsip privat memuat dump sumber/target yang hash-nya diverifikasi; fixture telah dihapus.
 2. Exact candidate/required targeted checks, reader web/DB, drain/flags/workers, backup internal dan rollout resmi satu Beta, lalu readback SHA/schema/deployment/HTTPS/heartbeat. Tidak ada CI penuh tanpa perintah; tidak ada transaksi Beta atau data asli.
 3. Smoke hosted setelah login bila kontrol browser resmi tersedia. Native pipe sebelumnya tidak tersedia; fixture bukan pengganti klaim hosted.
 
 ## Pembersihan
 
-Arahan10 Desember: fixture selesai langsung dihapus, termasuk sisa run lama yang terbukti aman. Sampai checkpoint ini8 container selesai dan5 database fase lama telah dihapus, dengan bukti QA unik dipertahankan. `OLD-FIXTURE-CLEANUP-FINAL.json` memuat5 container lama; `COMPLETED-CAPACITY-REMOVED.json` memuat3 lainnya. Fixture sumber/helper yang masih menjadi dependensi dan runtime/operator aktif dilindungi sampai selesai. Resource yang statusnya belum jelas dicatat SKIP, bukan dihapus massal. Standar tetap dicatat di `rebuild/STANDAR-OTOMASI-DAN-AUDIT.md`.
+Arahan10 Desember: fixture selesai langsung dihapus, termasuk sisa run lama yang terbukti aman. Sampai checkpoint ini9 container selesai dan5 database fase lama telah dihapus, dengan bukti QA unik dipertahankan. `OLD-FIXTURE-CLEANUP-FINAL.json` memuat5 container lama; `COMPLETED-CAPACITY-REMOVED.json` memuat3 lainnya. Fixture sumber/helper yang masih menjadi dependensi dan runtime yang masih aktif dilindungi sampai selesai. Resource yang statusnya belum jelas dicatat SKIP, bukan dihapus massal. Standar tetap dicatat di `rebuild/STANDAR-OTOMASI-DAN-AUDIT.md`.

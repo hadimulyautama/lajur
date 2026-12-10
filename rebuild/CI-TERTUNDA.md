@@ -2,11 +2,11 @@
 
 ## Koreksi pembayaran tunggal73 — 10 Desember 2026 WIB, kandidat lokal
 
-Cabang `fitur/koreksi-pembayaran-tunggal-des10` berbasis `d39fc67a621236e966b2bf487da8e95dc0f28626`. Baseline Beta#88 aplikasi865d386/skema0072. Sumber73 final `b2e300d9ed14e26147b02bff8231fc5073c444a301b02aa7a46699b31c6b04cf`; commit kandidat dicatat pada checkpoint Git berikutnya.
+Cabang `fitur/koreksi-pembayaran-tunggal-des10` berbasis `d39fc67a621236e966b2bf487da8e95dc0f28626`. Baseline Beta#88 aplikasi865d386/skema0072. Sumber73 final `b2e300d9ed14e26147b02bff8231fc5073c444a301b02aa7a46699b31c6b04cf`; commit aplikasi teruji `45cdfb85910837aa9b72f273e129e38c46136244`; commit bukti berikutnya hanya dokumentasi/cleanup sintetis.
 
 **CI penuh NOT RUN dan tidak diotorisasi.** Bukti terarah dipisahkan: Rust25usecase, RTL34existing+9navigasi/return, readiness73/kompatibilitas72, native67checks perA/B, lifecycle/koreksi/Hapus/replay, bankrace dan negatif, final12guardrekening/periode, UI Chromium1366/390, frontend build, default Rust production build dan production-binary preview/Batal. Run tumpang tindih tidak dijumlahkan atau disebut full CI. Lihat kontrak `docs/KOREKSI-PEMBAYARAN-TUNGGAL73-KONTRAK.md` dan raw evidence privat.
 
-Terbuka: rehearsal formal operator500MB/0,5CPU, source/target internal backup/restore dan rollback, targeted check exact remote/required gates, reader/deploy/aktivasi/readback Beta. Hosted after-login dan WebKit belum dibuktikan. Belum push/deploy fase73. Tiga fixture capacity72, lima container lama, dan lima database fixture selesai telah dibersihkan; cleanup tidak memicu CI/deploy. Jangan mengulang run atau posting yang hasilnya belum pasti.
+Rehearsal formal operator500MB/0,5CPU lulus source212/target213 tabel/4sequence;21,802detik/puncak tersampel409767936byte/tanpa OOM. Local changed-path selector exact45cdfb8 lulus. Terbuka: targeted check exact remote/required gates, reader/deploy/aktivasi/readback Beta. Hosted after-login dan WebKit belum dibuktikan. Belum push/deploy fase73. Tiga fixture capacity72, lima container lama, satu operator73, dan lima database fixture selesai telah dibersihkan; cleanup tidak memicu CI/deploy. Jangan mengulang run atau posting yang hasilnya belum pasti.
 
 ## Paket pemasok dan lot — 10 Desember 2026 WIB, lokal belum rilis
 
