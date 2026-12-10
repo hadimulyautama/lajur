@@ -1,0 +1,50 @@
+# Retur Pengiriman sebelum Tagihan — checkpoint lokal, belum rilis
+
+Paket aktif tetap satu rilis: pembayaran bersama, celah retur, serta PPN/DP. Beta masih fondasi92 `28b1ab63b6a9a49bb23f8f06c3b7baa6eb0650be`; tidak ada push, deploy, CI penuh atau transaksi Beta pada pekerjaan ini. QA aset terdahulu tetap berlaku pada cakupannya dan tidak diulang.
+
+## Sumber dan desain
+
+Source capture14 `UNBILLED74-NATIVE-PREDECESSORS.json` SHA256 `668099cdf1b2dde0f27e3b3417f24feef9620db51b7ba4cb92b012ff29c64ebb`, ditambah capture3 frontier/proof55 `808962481c2f95813285d059b1238973dafe1c88ee05f7836d853ab95b28b6b7`, dan capture4 dispatcher/guard `ed44ef97309daafa283c6b9d0d5b3dc37eddb595ee86f98fca9d6967bde21e37`. Dua capture tambahan hanya membaca fixture baru pada schema73 yang sama.
+
+Mapper fisik47, request/event/jurnal/stock/cost47/50/29/72 dipakai ulang. Tidak ada invoice, sasaran piutang, kredit pelanggan, gudang, atau produk palsu untuk menyamarkan pengiriman. Sumber baru bertipe `unbilled_delivery`, mengikat root/version/revision46 nyata. Satu retur awal bersumber satu versi pengiriman. Pendapatan/PPN dan biaya mengikuti sumber, bukan harga master terkini. DP/refund tidak berubah otomatis.
+
+UI baru dirancang sebagai satu island React/TypeScript Sales Returns, API REST/OpenAPI3.1, Rust presentation endpoint/controller → use case/service/port → repository/DAO → dispatcher56 existing. SSR lama tetap untuk legacy; hanya shell/link baru ke island, tanpa menambah SSR form baru atau rewrite Penjualan. UI/API baru ini BELUM diimplementasikan.
+
+## Delta sumber yang sudah disimpan, belum masuk assembler74
+
+- `0074_sales_unbilled_return_sources.sql`: kolom typed native header/item, FK tuple ke versi46 dan registry fisik yang sama, constraint/proof jumlah native, konsumsi retur efektif dan kuota terpisah dari fakta invoice.
+- `0074_sales_return_capacity.sql`: tiga hook invoice48/reader53/unbilled54; frontier54 dan discovery/current aggregate55. Batas ordinal finansial berbeda dari batas stok dan tanggal laporan. Tidak mengubah `_tertagih_sumber48`, pemenuhan pesanan, DP, kredit atau cash bound.
+- `0074_sales_return_details.sql`: native writer detail50 dan expected proof52 mengisi kolom typed; legacy mendapat0/NULL eksplisit tanpa key JSON baru. Ini menutup masalah DEFAULT0 dibanding `jsonb_populate_record` NULL.
+- `0074_sales_return_source_adapter.sql` dan `0074_sales_return_planner.sql`: satu planner hasil ekstraksi50. Finansial unbilled = sumber dikurangi invoice dan retur unbilled; HPP fisik tetap dikurangi seluruh retur sumber. Wrapper invoice mempertahankan hasil lama untuk keadaan yang sama; parity positif DB masih gerbang.
+- `0074_sales_return_preview_entry.sql` dan `0074_sales_return_entry.sql`: typed source/preview dan kandidat create lewat dispatcher56 yang sudah sah. Semua helper baru private; tidak ada GRANT baru. Source Save sudah lulus satu posting SQL melalui dispatcher pada fixture dengan segel terbatas; belum QA lengkap atau UI.
+- `0074_sales_return_write.sql`: satu orchestration create dari47, legacy wrapper invoice, source typed baru, proof52 typed. Sesudah review, before-lock hanya mengambil SJ→pesanan/root immutable; current eligibility setelah nonce/root-lock dan replay ulang. Akun, periode, stok, fingerprint, event/jurnal/fisik/reservasi tetap mesin lama. Koreksi/Hapus typed masih ditahan55000 sampai selesai.
+- `0074_sales_return_lot_pin.sql`: calon perluasan katalog kanonis lot untuk adaptor baru. Final mengikuti pin purchase74; versi native73 terpisah hanya artefak fixture. Checker tidak diubah. Peta native73 sudah direview dan dipasang terbatas fixture; artefak full-package berbeda dan memerlukan segel final baru.
+
+## Bukti aktual
+
+Fixture baru: operation `15cb4712898f4c779f108700f5ffe64e`, container `63e654b0065c5fa0da5776ac89ab597a589f8f5a4f3a479e642216010abf0576`, PostgreSQL18.7 native, network none,0,5CPU/500MB, sumber archive73 `cb5e3ad3b36cd1e7c54599d2f45b487643df7edb4e207abe428dac22f5ac737b`. Dilabeli milik root dan terisolasi; bukan Beta. Status terakhir ada dalam manifest `FIXTURE74-SOURCE73-unbilled1.json`.
+
+1. Rehearsal tiga fragmen schema/detail/capacity lulus pada dua tenant; seluruh213tabel, sequence, fungsi dan registry sama setelah rollback. Upaya pertama harness memanggil helper54 dengan dua argumen padahal kontraknya lima; diperbaiki pada harness, bukan SQL.
+2. Sumber nyata sintetis dibuat lewat writer publik dengan `session_user=current_user=lajur_pilot_a` dan TLS verify-full: kontak/barang/gudang/saldo awal → pesanan → pengiriman10kg. Nilai200.000 minor (Rp2.000), HPP130.000 minor (Rp1.300). Stock sumber setelah kirim0. Setup sempat ditolak karena memilih induk rekening yang sudah punya jurnal, lalu akun baru di luar kelompok1200; dua penolakan diketahui pasti. Saldo awal/pesanan yang sudah ber-ACK tidak diulang. Pengiriman memakai akun1200 yang sah. Receipt `UNBILLED74-SOURCE-JOURNEY-v3.json` menyimpan urutan dan ACK; field error lama di receipt merupakan riwayat setup, bukan status kegagalan pengiriman akhir.
+3. Probe planner sebagai owner tanpa sesi manusia yang benar ditolak RLS (`P0002`). Tidak ada GRANT, SET SESSION AUTHORIZATION, atau pemalsuan konteks untuk melewatinya. Receipt rehearsal-v3 dipertahankan sebagai percobaan salah jalur, bukan bukti cacat sumber.
+4. Tujuh fragmen diuji compile/rollback exact, lalu dipasang HANYA di fixture untuk menguji dispatcher resmi. Genuine akunA preview4/10kg → nilai80.000 minor/HPP52.000 minor; Drpendapatan80.000/Drpersediaan52.000/Crbelum ditagih80.000/CrHPP52.000. AR/kredit0, targetNULL dan tidak ada invoice palsu. Jumlah11, source kind tidak sah, helper private langsung, dan tenantB ditolak. Seluruh213tabel/empat sequence/registry tidak berubah oleh preview. Receipt `UNBILLED74-GENUINE-PREVIEW.json`; QA independen mengonfirmasi cakupan preview terbatas, bukan rilis.
+5. Create/proof/dispatcher delta lulus rehearsal rollback, lalu dipasang HANYA fixture. Satu Simpan native dicoba dengan key `1e675c9c-9ed2-4eaf-ac1b-65f5ffb90671`, calon akar `85233732-040d-4984-9672-8d65659f1d28`. Deferred lot proof menolak karena katalog sumber belum disegel untuk perubahan schema/proof. Tidak ada ACK. `UNBILLED74-FAILED-CREATE-READBACK.json` membuktikan seluruh213tabel sama dan event/request/root tidak tersimpan. Dua sequence nontransactional maju (`audit_draf`119→120, ordinal PenjualanNULL→1); tidak direset/disamarkan. Jangan menyebut posting lulus atau mengulang tanpa menutup segel.
+6. `UNBILLED74-LOT-CATALOGUE-DRAFT.json`: perluasan daftar sumber/func lot diuji dalam rollback,10pin terukur, semua fakta/sequence/fungsi tetap. Ini DRAFT belum diterima/dipasang, bukan izin rilis. Reviewer QA diminta menilai peta statis khusus fixture. Tidak ada penonaktifan checker atau pin dinamis dari request.
+
+## Review dan gerbang tersisa
+
+PostgreSQL independen menutup review6+2 fungsi capacity/detail tanpa P1 baru. Architecture menutup pemisahan budget dan reuse, serta menemukan seam replay yang sudah diperbaiki pada sumber sebelum percobaan create. Seluruh klaim financial create, historis, koreksi/Hapus, concurrency, cutoff dan UI tetap harus dibuktikan aktual.
+
+Historical-source resolver belum terpisah dari current eligibility: sumber yang dipin harus dapat dibuktikan ulang setelah perubahan sah berikutnya, termasuk sesudah Hapus retur. Jangan menganggap guard existing cukup tanpa bukti. Koreksi/Hapus harus mempertahankan typed identity, tombstone0/empty dan jurnal/fisik berjejak. PPN/DP coverage masih fail-closed; graph coverage/cancellation/pending/resolution belum selesai. Reader/detail/AR sampai tanggal dan link sumber baru harus direkonsiliasi, termasuk sisa yang tak boleh ditagih lagi.
+
+Belum HTTP/browser unbilled, Safari/WebKit, race, locked period, membership revocation, full-package metadata/seal/operator/backup/restore/rollback. `financial74_source.assembled(purpose='beta')` tetap menolak paket belum lengkap. Tidak ada promosi parsial.
+
+Fixture ini masih dipakai tahap baru, jadi belum dianggap selesai/layak dihapus. Setelah QA run selesai, simpan bukti unik lalu cleanup exact manifest. Lab aset/compiler sebelumnya sudah ditutup dan tidak dibuat ulang. Protected source helpers tidak disentuh.
+
+## Lanjutan aktual: segel terbatas dan Simpan native lulus
+
+QA independen menerima delta native-fixture `c347deb9...` untuk operation15cb4712 saja:6relasi/24fungsi pada cabang sales_return, tidak mengubah checker/kontrak/GRANT. Dari10pin, hanya sales_return dan_shared berubah. Artefak full-package `2b6a6afc...` berbeda dan belum disegel. Predecessor body `_pin_instalasi_lot72` `782df7a8378cd0a9425a80aa170a636e6e7202698ad347d12b1d7496b38bebe1` diverifikasi; konstanta baru `1feb0d80f2f11d58630e1b187fa03505257cb02e2eb7717b6892bb3cc27a16bc` dipasang setelah rehearsal rollback exact. ACL/atribut, semua tabel dan sequence tetap. Receipt `UNBILLED74-FIXTURE-LOT-SEAL.json`; ini BUKAN peta rilis Beta.
+
+Setelah readback pasti bahwa attempt terdahulu ditolak tanpa event, satu key yang sama dilanjutkan melalui dispatcher56 dengan FP pratinjau yang masih sama. Receipt `UNBILLED74-NATIVE-CREATE-SEALED-RESUME.json` PASS_SQL_ONLY: event `d2013e1e-d9bb-4101-aff2-6663c705d327`, akar `85233732-040d-4984-9672-8d65659f1d28`. Satu jurnal baru4baris seimbang; seluruh jurnal sumber lama tetap. Stok menjadi4kg/nilai52.000 minor; reader sumber tagihan menunjukkan6kg/neto120.000 minor tersisa. Header tidak mempunyai sasaran piutang, pengurangan AR/kredit0, pengurangan belum ditagih80.000 minor. Replay ber-ACK kembali ke event sama tanpa jurnal kedua; payload lain/key sama, key bertabrakan rootSJ dan tenantB ditolak. Ini belum Ubah/Hapus, HTTP/browser, konkurensi/cutoff atau PPN/DP graph.
+
+Manifest terakhir `ACTIVE_UNBILLED74_NATIVE_CREATE_QA`. Belum cleanup karena fixture yang sama masih diperlukan untuk koreksi/Hapus dan invoice legacy parity; tidak boleh seed ulang atau mengulang create yang sudah ACK. Tidak ada sesi CLI/browser yang berjalan setelah probe; PostgreSQL fixture tetap aktif untuk fase ini.
