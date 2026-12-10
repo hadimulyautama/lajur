@@ -1,3 +1,4 @@
+import {sourceReturn} from './navigation';
 import {useEffect,useRef,useState} from 'react';
 import {useInfiniteQuery,useQuery,useQueryClient} from '@tanstack/react-query';
 import {Link,Route,Routes,useLocation,useNavigate,useParams,useSearchParams} from 'react-router-dom';
@@ -5,12 +6,13 @@ import {PagedTransactions,useAppendObserver,useMobileList,type TransactionRow} f
 import {SupplierMoneyForm} from './SupplierMoneyForm';
 import {accessChanged,call,date,forget,pending,rupiah,scope,type Schema,type Session,type Pending,type InvalidPending} from './api';
 const base='/uangsupplier';
-const labels={advance_refund:'Pengembalian sisa DP',batch_payment:'Pembayaran beberapa tagihan'};
+const labels={advance_refund:'Pengembalian sisa DP',batch_payment:'Pembayaran beberapa tagihan',single_payment:'Pembayaran tagihan'};
 const kindOf=(v:unknown):Schema['MoneyKind']|undefined=>v==='advance_refund'||v==='batch_payment'?v:undefined;
 export const queryPrefix=(s:Session)=>['supplier-money',...scope(s)];
 function State({error,retry}:{error?:unknown;retry?:()=>void}){return <section className="receiving-section"><p role={error?'alert':'status'}>{error instanceof Error?error.message:error?'Data belum dapat dimuat.':'Memuat data…'}</p>{!!error&&retry&&<button className="btn btn-outline-secondary" onClick={retry}>Coba lagi</button>}</section>;}
-function backPath(raw:unknown){if(typeof raw!=='string'||raw.length>1400)return base;try{const u=new URL(raw,'https://return.invalid');if(u.origin==='https://return.invalid'&&u.pathname===base&&[...u.searchParams.keys()].every(k=>['q','page','per_page','kind'].includes(k)))return u.pathname+u.search;}catch{/* untrusted navigation state */}return base;}
-function Back({to=base}:{to?:string}){return <Link className="btn btn-outline-secondary" to={to}>← Kembali</Link>;}
+function backPath(raw:unknown,fallback?:unknown){return sourceReturn(raw,fallback).path;}
+function leave(navigate:ReturnType<typeof useNavigate>,to:string,replace=false){const target=sourceReturn(to);if(target.outsideWorkspace)window.location.assign(target.path);else navigate(target.path,{replace});}
+function Back({to=base}:{to?:string}){const target=sourceReturn(to);return target.outsideWorkspace?<a className="btn btn-outline-secondary" href={target.path}>← Kembali</a>:<Link className="btn btn-outline-secondary" to={target.path}>← Kembali</Link>;}
 function List({session,access}:{session:Session;access:()=>void}){
  const[params,setParams]=useSearchParams();const kind=kindOf(params.get('kind'));
  return <><section className="receiving-section"><label>Jenis transaksi<select value={kind??''} onChange={e=>{const p=new URLSearchParams(params);if(e.target.value)p.set('kind',e.target.value);else p.delete('kind');p.delete('page');setParams(p);}}><option value="">Semua</option><option value="advance_refund">Pengembalian sisa DP</option><option value="batch_payment">Pembayaran beberapa tagihan</option></select></label></section>
@@ -31,10 +33,11 @@ function Detail({session,access}:{session:Session;access:()=>void}){
  useEffect(()=>{if(accessChanged(q.error))access();},[q.error]);
  if(!q.data)return <State error={q.error} retry={()=>void q.refetch()}/>;
  const d=q.data,s=d.summary;
- return <><div className="receiving-heading"><div><span className="eyebrow">{labels[s.kind]}</span><h2>{s.number}</h2><p>{s.supplier.label} · {s.status==='deleted'?'Dihapus':s.status==='replaced'?'Diganti':'Aktif'}</p></div><Back to={backPath(location.state?.returnTo)}/></div>{q.isError&&<State error={q.error} retry={()=>void q.refetch()}/>}
+ const returnTo=backPath(location.state?.returnTo??new URLSearchParams(location.search).get('from'),s.kind==='single_payment'?d.sources[0]?.source_path:undefined);
+ return <><div className="receiving-heading"><div><span className="eyebrow">{labels[s.kind]}</span><h2>{s.number}</h2><p>{s.supplier.label} · {s.status==='deleted'?'Dihapus':s.status==='replaced'?'Diganti':'Aktif'}</p></div><Back to={backPath(location.state?.returnTo??new URLSearchParams(location.search).get('from'),s.kind==='single_payment'?d.sources[0]?.source_path:undefined)}/></div>{q.isError&&<State error={q.error} retry={()=>void q.refetch()}/>}
  <section className="receiving-section"><dl className="receiving-facts"><div><dt>Tanggal</dt><dd>{date(d.input.date)}</dd></div><div><dt>Jumlah</dt><dd>{rupiah(d.input.amount_minor)}</dd></div><div><dt>Rekening {s.kind==='advance_refund'?'penerimaan':'pembayaran'}</dt><dd>{d.cash_account.label} · {d.cash_account.value}</dd></div><div><dt>Referensi</dt><dd>{d.input.reference}</dd></div></dl>
  <h3>{s.kind==='advance_refund'?'DP sumber':'Alokasi tagihan'}</h3><ul className="receiving-history">{d.sources.map((source,i)=><li key={source.source_path+':'+i}><a href={source.source_path}>{source.number}</a><strong>{rupiah(source.amount_minor)}</strong></li>)}</ul>
- <div className="receiving-actions">{(['update','delete']as const).map(key=>session.capabilities.write&&(d.actions[key].allowed?<Link key={key} className={'btn btn-outline-'+(key==='delete'?'danger':'secondary')} to={base+'/dokumen/'+id+'/'+(key==='delete'?'hapus':'ubah')} state={location.state}>{key==='delete'?'Hapus':'Ubah'}</Link>:<span key={key} className="receiving-hold">{key==='delete'?'Hapus':'Ubah'}: {d.actions[key].reason}</span>))}</div></section><History session={session} id={id!} access={access}/></>;
+ <div className="receiving-actions">{(['update','delete']as const).map(key=>session.capabilities.write&&(d.actions[key].allowed?<Link key={key} className={'btn btn-outline-'+(key==='delete'?'danger':'secondary')} to={base+'/dokumen/'+id+'/'+(key==='delete'?'hapus':'ubah')} state={{...location.state,returnTo}}>{key==='delete'?'Hapus':'Ubah'}</Link>:<span key={key} className="receiving-hold">{key==='delete'?'Hapus':'Ubah'}: {d.actions[key].reason}</span>))}</div></section><History session={session} id={id!} access={access}/></>;
 }
 function Editor({session,access,uncertain,applied,draft}:{session:Session;access:()=>void;uncertain:(v:Pending)=>void;applied:(v:Schema['PurchaseApplied'])=>void;draft?:Pending}){
  const{id,kind:rawKind,mode}=useParams();const navigate=useNavigate(),location=useLocation();
@@ -43,7 +46,7 @@ function Editor({session,access,uncertain,applied,draft}:{session:Session;access
  if(id&&!q.data)return <State error={q.error} retry={()=>void q.refetch()}/>;
  const kind=q.data?.summary.kind??kindOf(rawKind);const action=id?(mode==='ubah'?'update':mode==='hapus'?'delete':undefined):undefined;
  if(!kind||id&&!action)return <State error={new Error('Tindakan tidak tersedia.')}/>;
- return <SupplierMoneyForm session={session} kind={kind} stored={q.data} action={action} draft={draft} onAccessLost={access} onUncertain={uncertain} onApplied={applied} onCancel={()=>navigate(id?base+'/dokumen/'+id:base,{state:location.state})}/>;
+ return <SupplierMoneyForm session={session} kind={kind} stored={q.data} action={action} draft={draft} onAccessLost={access} onUncertain={uncertain} onApplied={applied} onCancel={()=>kind==='single_payment'?leave(navigate,backPath(location.state?.returnTo??new URLSearchParams(location.search).get('from'),q.data?.sources[0]?.source_path)):navigate(id?base+'/dokumen/'+id:base,{state:location.state})}/>;
 }
 export function SupplierMoneyRecovery({session,value,resolved,cancelled,access}:{session:Session;value:Pending;resolved:(v:Schema['PurchaseApplied'])=>void;cancelled:(v:Pending)=>void;access:()=>void}){
  const[busy,setBusy]=useState(false),[error,setError]=useState('');const lock=useRef(false),done=useRef(false),mounted=useRef(false);
@@ -62,8 +65,8 @@ function Workspace({session}:{session:Session}){
  const location=useLocation(),navigate=useNavigate(),cache=useQueryClient();const[lost,setLost]=useState(false),[held,setHeld]=useState<Pending|InvalidPending|null>(()=>pending(session)),[draft,setDraft]=useState<Pending>();
  useEffect(()=>{if(location.pathname===base)setDraft(undefined);},[location.pathname]);
  const access=()=>setLost(true);
- const applied=(v:Schema['PurchaseApplied'])=>{if(!forget(session)){setHeld({invalid:true,message:'Transaksi sudah tercatat, tetapi catatan browser belum dapat dibersihkan. Jangan buat pengganti.'});return;}setHeld(null);setDraft(undefined);cache.removeQueries({queryKey:queryPrefix(session)});void cache.invalidateQueries({queryKey:['purchasing',...scope(session)]});void cache.invalidateQueries({queryKey:['purchase-list',...scope(session)]});navigate(base+'/dokumen/'+v.document_id,{replace:true,state:location.state});};
- const cancelled=(v:Pending)=>{if(!forget(session)){setHeld({invalid:true,message:'Permintaan sudah ditutup, tetapi catatan browser belum dapat dibersihkan. Pengiriman baru ditahan.'});return;}setHeld(null);setDraft(v);navigate(v.command.action==='create'?base+'/baru/'+v.command.kind:base+'/dokumen/'+v.document_id+'/'+(v.command.action==='delete'?'hapus':'ubah'),{replace:true,state:location.state});};
+ const applied=(v:Schema['PurchaseApplied'])=>{const known=cache.getQueryData<Schema['SupplierMoneyDetail']>([...queryPrefix(session),'document',v.document_id]);const single=known?.summary.kind==='single_payment'||!!held&&!('invalid'in held)&&held.command.kind==='single_payment';const target=backPath(location.state?.returnTo??new URLSearchParams(location.search).get('from'),known?.sources[0]?.source_path??base+'/dokumen/'+v.document_id);if(!forget(session)){setHeld({invalid:true,message:'Transaksi sudah tercatat, tetapi catatan browser belum dapat dibersihkan. Jangan buat pengganti.'});return;}setHeld(null);setDraft(undefined);cache.removeQueries({queryKey:queryPrefix(session)});void cache.invalidateQueries({queryKey:['purchasing',...scope(session)]});void cache.invalidateQueries({queryKey:['purchase-list',...scope(session)]});if(single)leave(navigate,target,true);else navigate(base+'/dokumen/'+v.document_id,{replace:true,state:location.state});};
+ const cancelled=(v:Pending)=>{const returnTo=backPath(location.state?.returnTo??new URLSearchParams(location.search).get('from'));if(!forget(session)){setHeld({invalid:true,message:'Permintaan sudah ditutup, tetapi catatan browser belum dapat dibersihkan. Pengiriman baru ditahan.'});return;}setHeld(null);setDraft(v);navigate(v.command.action==='create'?base+'/baru/'+v.command.kind:base+'/dokumen/'+v.document_id+'/'+(v.command.action==='delete'?'hapus':'ubah'),{replace:true,state:{...location.state,returnTo}});};
  if(lost)return <State error={new Error('Akses atau perusahaan berubah. Buka kembali halaman pada perusahaan yang benar.')}/>;
  if(held)return 'invalid'in held?<section className="receiving-section"><h2>Pemulihan perlu diperiksa</h2><p role="alert">{held.message}</p>{held.request_id&&<p>Permintaan: {held.request_id}</p>}<p>Jangan membuat transaksi pengganti sebelum hasil lama dipastikan.</p></section>:<SupplierMoneyRecovery session={session} value={held} resolved={applied} cancelled={cancelled} access={access}/>;
  const editor=<Editor key={location.pathname+(draft?.request_id??'')} session={session} access={access} uncertain={setHeld} applied={applied} draft={draft}/>;

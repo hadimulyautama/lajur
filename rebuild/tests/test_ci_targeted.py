@@ -17,6 +17,15 @@ def workflow(name):
 
 
 class CIPolicy(unittest.TestCase):
+    def test_single_payment73_is_bounded_and_keeps_affected_readers(self):
+        for path in ('backend/migrations/0073_payment_correction_core.sql','rebuild/app/payment_correction_startup73.py','rebuild/tools/payment_correction73_source.py'):
+            selected=policy.plan([path],ROOT)
+            for name in ('test_payment_correction_startup73.py','test_supplier_money_read71.py','test_aset_reader72.py','test_pembelian_bayar.py'):
+                self.assertIn('rebuild/tests/'+name,selected['tests'])
+            self.assertEqual(selected['full_ci'],'NOT RUN')
+            self.assertTrue(selected['integration_review_needed'])
+            self.assertFalse(any('_pg' in Path(name).stem for name in selected['tests']))
+
     def test_supplier_lots_package_keeps_targeted_boundary(self):
         for path,expected in (
             ('rebuild/app/supplier_money_api.py',('test_supplier_money_ingress.py','test_supplier_money_read71.py','test_pembelian_bayar.py')),

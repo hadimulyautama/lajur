@@ -1,0 +1,7 @@
+{
+  "status": "PASS_REVIEWED_ROLLBACK_CATALOGUE73",
+  "source_input_sha256": "7cb2f0f1d8452facbf06d756abb1573487f54f4bd8f01bd9501bbda67802f438",
+  "shared72_after": "7a30ddd4451846e09efe864bf33aa87a5b62992fdad212db2cefc36903b22a24",
+  "receipt": "docs/qa/payment_correction73/CATALOGUE-PROBE-7cb2f0f1d845.json",
+  "review_scope": "Root exact72 metadata compile and rollback; actual A/B check remains mandatory"
+}

@@ -126,12 +126,20 @@ def detail(record,stage,*,writable,ppn_ready=False):
         if state:
             from .list_paging import controls
             body+=controls(root,state['page'],state['more'],count=state['count'],label='Kejadian keuangan',page_key='event_page')
-        body+='<h3>Pembayaran</h3><div data-list-items data-record-items>'
+        body+='<h3 id="riwayat-pembayaran">Pembayaran</h3><div data-list-items data-record-items>'
         for event,action,source,day,amount,reference,journal,snapshot in record['payments']:
-            group=record.get('payment_groups',{}).get(str(event));payment_action=record.get('payment_actions',{}).get(str(event))
+            group=record.get('payment_groups',{}).get(str(event));payment_action=record.get('payment_actions',{}).get(str(event));single=record.get('payment_singles',{}).get(str(event))
             body+='<article class="asset-card"data-row-key="payment:'+h(event)+'"><strong>'+('Pembayaran'if action=='bayar'else'Pembalik pembayaran')+' · '+ui.money(int(amount))+'</strong><p>'+h(ui.day(day))+' · '+h(reference)+'</p>'
             if group:body+=link(group['detail_path'],group['number']+' · Pembayaran gabungan',secondary=True)
-            if writable and not group and action=='bayar'and str(event)not in inverses and(payment_action is None or payment_action['can_delete']):body+=link(root+'/keuangan/balik?asal='+str(event),'Balik pembayaran',secondary=True)
+            if single:
+                from .list_paging import size as list_size
+                pay_page=record.get('paging',{}).get('pay_page',{}).get('page',1)
+                suffix='?'+urlencode({'from':root+'?'+urlencode(dict(pay_page=pay_page,per_page=list_size()))+'#riwayat-pembayaran'})
+                body+=link(single['detail_path']+suffix,'Buka pembayaran',secondary=True)
+                if single['status']=='corrected':body+='<p>Dikoreksi · histori dan jurnal asal tetap.</p>'
+                if writable and single['can_update']:body+=link(single['detail_path']+'/ubah'+suffix,'Ubah pembayaran',secondary=True)
+                if writable and single['can_delete']:body+=link(single['detail_path']+'/hapus'+suffix,'Hapus pembayaran',secondary=True)
+            if writable and not single and not group and action=='bayar'and str(event)not in inverses and(payment_action is None or payment_action['can_delete']):body+=link(root+'/keuangan/balik?asal='+str(event),'Balik pembayaran',secondary=True)
             if payment_action and not payment_action['can_delete']and payment_action.get('hold_reason'):body+='<p>'+h(payment_action['hold_reason'])+'</p>'
             body+='</article>'
         body+='</div>'

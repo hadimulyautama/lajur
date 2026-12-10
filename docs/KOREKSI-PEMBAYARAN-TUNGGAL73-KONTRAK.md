@@ -1,0 +1,39 @@
+# Koreksi pembayaran tunggal — kandidat, belum tayang
+
+Baseline Beta #88: aplikasi `865d386943936c1f9f9f509e7e0f8defe6579076`, skema0072, deployment `956da479-8d90-4c41-976f-cd317079f6f1`. Satu pemilik implementasi/rilis root; cabang terisolasi `fitur/koreksi-pembayaran-tunggal-des10`, dibuat dari `d39fc67a621236e966b2bf487da8e95dc0f28626`. Tidak mengulang rilis #88.
+
+## Cakupan dan mesin bersama
+
+Riwayat pembayaran Tagihan Pembelian barang langsung, penerimaan69, dan aset65 memakai receipt27 yang asli. Ubah nominal/rekening/referensi, lihat dampak inline, satu Simpan. Pemasok, tagihan/versi dan tanggal asal tetap. Child pembayaran gabungan71 hanya dapat diubah melalui parent71. Tidak memperluas stok, PPN, DP/refund, invoice, penyusutan, Pengaturan atau integrasi.
+
+Gunakan kembali editor React, pilihan kas, dampak, exact recovery dan empat façade supplier-money71 melalui Rust tiga lapis/OpenAPI3.1. `single_payment` adalah jenis eksplisit, bukan batch palsu. Audit73 mengikat root, leaf, pembalik/pengganti, actor/principal, alasan, revisi dan request. Kedua leg memanggil core27/mesin jurnal yang sama dalam satu transaksi. Jurnal/fakta asal tidak diubah.
+
+Komposisi naif Hapus27 kemudian Bayar27 ditolak guard request/lock dan tidak cukup untuk proof snapshot deferred. Adaptor73 memakai kemampuan current transaction yang sempit, argumen leg exact, serta proof pembalik yang mengecualikan hanya pengganti pada koreksi sama. Pembaca saldo normal tetap memakai seluruh fakta kanonis. Jalur Hapus legacy tidak dapat melewati kepemilikan73. Posting key hanya berlaku untuk update, bukan delete. Idempotensi terikat actor dan payload, bukan GUC klien.
+
+Koreksi dan pencocokan bank memakai mutex rekening yang sama; tindakan yang selesai dahulu membuat tindakan stale ditolak. Akun kas asal, utang asal dan kas pengganti memakai validasi core27 yang sama. Periode asal harus terbuka; tanggal tidak digeser. Hanya leaf aktif dapat diubah/dihapus, histori tetap tertaut dan bernomor BPB.
+
+## Oracle dan bukti yang tersedia
+
+Oracle independen: tagihan Rp1.000.000, DP teralokasi Rp200.000, A Rp300.000 dari X, B Rp100.000 dari Y menyisakan Rp400.000. A menjadi Rp250.000 dari Z menghasilkan sisa Rp450.000, X +Rp300.000/Z −Rp250.000; B, DP, stok dan pajak tetap. Ubah rekening saja tidak mengubah utang.
+
+Bukti lokal tersimpan pada `docs/qa/payment_correction73/`; raw evidence diarsipkan privat seperti paket71/72. Jangan menjumlahkan run yang tumpang tindih menjadi satu full suite.
+
+- Final sumber73 `b2e300d9ed14e26147b02bff8231fc5073c444a301b02aa7a46699b31c6b04cf`; predecessor exact72/source12. Pin sebelumnya121667e tetap memiliki riwayat dan tidak dianggap final.
+- Instalasi/backup/restore v4: 213 tabel,70 marker, sembilan pin stock writer tetap.67 pemeriksaan native per akun A/B dan consumer replay lulus; bukan bukti hosted.
+- Dua koreksi/Hapus/replay/nomor jurnal serta larangan jalur legacy lulus. QA independen v2 membuktikan kedua urutan race bank, memakai SQL finansial yang tidak berubah pada delta final.
+- QA negatif v3:15 langkah, termasuk tenant lain, tanggal/sumber/versi/pemasok terlarang, nominal berlebih, fingerprint/revisi stale, rollback setelah pasangan jurnal/forced constraints. Delta final hanya menambahkan pemeriksaan rekening asal.
+- Final v4: rekening kas/utang asal diarsipkan dan periode tertutup menghasilkan12 penolakan preview/apply konsisten dengan detail/history; tanpa perubahan finansial. Setup rekening melalui façade Ubah Rekening resmi. Percobaan harness owner/table-UPDATE yang ditolak tetap tercatat; tidak memberi GRANT atau SET ROLE kepada pengguna bisnis.
+- QA browser independen1366/390: native invoice→Ubah/Batal, koreksi B100000→90000→80000minor, Hapus berjejak, tiga ACK unik tanpa retry. Tambahan5 jurnal seimbang; stok, tenantB dan A tetap; sisa tagihan Rp30.000. Peringatan sertifikat proxy awal tetap dilaporkan.
+- Default production-profile Rust build lulus setelah fixture lama selesai dibersihkan, tanpa mengubah Cargo/Dockerfile/profil produksi. Binary SHA `76cd977c60977a91966c281cf63aa03b1c7bf8b69b2267314dfeb10415b3a244`.
+- Delta browser binary produksi1366/390: pratinjau SinglePayment benar, Batal tanpa command/write, return query+anchor utuh, nol proxy/page/egress errors. Proxy disposable memakai SPKI ephemeral exact; trust pengguna tidak diubah dan DB tetap verify-full.
+- Build frontend dan tes komponen/use-case terarah lulus. Chromium sintetis; tidak mengklaim WebKit/Safari atau hosted setelah login.
+
+## Gerbang yang masih terbuka
+
+1. Rehearsal formal operator213 tabel pada fixture berlimit500MB/0,5CPU, source/target backup-restore, kapasitas dan rollback minimum reader73. Kalibrasi full-fact delta sudah lulus ROLLBACK: metadata source `8b020488cc7583ac14342232dddf8044d1e6c3938fb47d68b0c090711469a61a`, target `7d4d9ff2db61e14fd881a3b7f73f189b8a364c2f86b78256fd5ee4b51ea68adb`, delta `059bd3247d03cee377c6b2e8fd6b3af3676709c1e7f8adf1d28a48d130c6b54b`. Ini belum kelulusan operator.
+2. Exact candidate/required targeted checks, reader web/DB, drain/flags/workers, backup internal dan rollout resmi satu Beta, lalu readback SHA/schema/deployment/HTTPS/heartbeat. Tidak ada CI penuh tanpa perintah; tidak ada transaksi Beta atau data asli.
+3. Smoke hosted setelah login bila kontrol browser resmi tersedia. Native pipe sebelumnya tidak tersedia; fixture bukan pengganti klaim hosted.
+
+## Pembersihan
+
+Arahan10 Desember: fixture selesai langsung dihapus, termasuk sisa run lama yang terbukti aman. Sampai checkpoint ini8 container selesai dan5 database fase lama telah dihapus, dengan bukti QA unik dipertahankan. `OLD-FIXTURE-CLEANUP-FINAL.json` memuat5 container lama; `COMPLETED-CAPACITY-REMOVED.json` memuat3 lainnya. Fixture sumber/helper yang masih menjadi dependensi dan runtime/operator aktif dilindungi sampai selesai. Resource yang statusnya belum jelas dicatat SKIP, bukan dihapus massal. Standar tetap dicatat di `rebuild/STANDAR-OTOMASI-DAN-AUDIT.md`.

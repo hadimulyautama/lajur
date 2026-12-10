@@ -3861,6 +3861,16 @@
                 "type": "null"
               }
             ]
+          },
+          "single": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/SinglePaymentActions"
+              },
+              {
+                "type": "null"
+              }
+            ]
           }
         },
         "required": [
@@ -3918,6 +3928,53 @@
           "document_id",
           "number",
           "detail_path"
+        ]
+      },
+      "SinglePaymentActions": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "document_id": {
+            "$ref": "#/components/schemas/Id"
+          },
+          "revision": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 1000000
+          },
+          "detail_path": {
+            "type": "string",
+            "pattern": "^/pembelian/penyelesaian/uangsupplier/dokumen/[0-9a-f-]{36}$"
+          },
+          "status": {
+            "type": "string",
+            "enum": [
+              "active",
+              "corrected",
+              "deleted"
+            ]
+          },
+          "can_update": {
+            "type": "boolean"
+          },
+          "can_delete": {
+            "type": "boolean"
+          },
+          "hold_reason": {
+            "type": [
+              "string",
+              "null"
+            ]
+          }
+        },
+        "required": [
+          "document_id",
+          "revision",
+          "detail_path",
+          "status",
+          "can_update",
+          "can_delete",
+          "hold_reason"
         ]
       }
     }

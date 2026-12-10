@@ -19,7 +19,7 @@ const sourceKey=(source:Schema['InvoiceSource'])=>source.document_id;
 export function SupplierMoneyForm({session,kind,stored:latestStored,action,draft,onApplied,onUncertain,onAccessLost,onCancel}:Props){
  const [stored]=useState(()=>latestStored);
  const [staleDocument,setStaleDocument]=useState(false);
- const deleting=action==='delete',editing=!!action;
+ const deleting=action==='delete',editing=!!action,single=kind==='single_payment';
  const actionBlocked=action&&latestStored&&!latestStored.actions[action].allowed;
  const restored=draft&&draft.command.kind===kind&&draft.command.action===(action??'create')&&draft.command.document_id===(stored?.summary.document_id??draft.command.document_id)?draft:undefined;
  const versionChanged=editing&&(!stored||!latestStored||stored.summary.document_id!==latestStored.summary.document_id||stored.summary.revision!==latestStored.summary.revision||stored.summary.status!==latestStored.summary.status||stored.summary.kind!==latestStored.summary.kind||!!restored&&restored.command.revision!==stored.summary.revision);
@@ -41,7 +41,7 @@ export function SupplierMoneyForm({session,kind,stored:latestStored,action,draft
  const committedSupplier=useRef(oldPayment?.supplier_id??null);
  const [advance,setAdvance]=useState<Choice|null>(oldRefund?{value:oldRefund.source.scope+':'+oldRefund.source.advance_event_id,label:'DP sumber tersimpan',data:{source:oldRefund.source}}:null);
  const [invoicePick,setInvoicePick]=useState<Choice|null>(null);
- const [allocations,setAllocations]=useState<Allocation[]>(()=>oldPayment?.allocations.map((v,i)=>({source:v.source,number:'Tagihan tersimpan '+(i+1),amount:priceInput(v.amount_minor)}))??[]);
+ const [allocations,setAllocations]=useState<Allocation[]>(()=>oldPayment?.allocations.map((v,i)=>({source:v.source,number:single?stored?.sources[i]?.number??'Tagihan tersimpan '+(i+1):'Tagihan tersimpan '+(i+1),amount:priceInput(v.amount_minor)}))??[]);
  const [pickerError,setPickerError]=useState('');
  useEffect(()=>{if(!invoicePick)return;const invoice=invoicePick.data as Schema['Invoice']|undefined;
   if(invoice){if(allocations.some(v=>sourceKey(v.source)===sourceKey(invoice.source)))setPickerError('Tagihan ini sudah dipilih. Ubah jumlah pada baris yang ada.');else if(allocations.length>=100)setPickerError('Maksimal 100 tagihan dalam satu pembayaran.');else{setPickerError('');setChoiceDirty(true);setAllocations([...allocations,{source:invoice.source,number:invoice.number,amount:priceInput(invoice.remaining_minor),availableMinor:invoice.remaining_minor}]);}}
@@ -56,7 +56,7 @@ export function SupplierMoneyForm({session,kind,stored:latestStored,action,draft
   if(accessHold||changedScope||documentChanged||uncertain||actionBlocked||stored&&stored.summary.kind!==kind||editing&&!stored||editing&&!values.reason.trim())return null;
   const base={...ids,company_id:session.company_id,revision:stored?.summary.revision??0,reason:values.reason.trim()};
   if(deleting)return {...base,kind,action:'delete',input:null};
-  if(!cash||!values.date||!values.reference.trim())return null;
+  if(!cash||!values.date||!single&&!values.reference.trim())return null;
   const common={date:values.date,cash_account:cash.value,reference:values.reference.trim()};
   if(kind==='advance_refund'){
    const source=(advance?.data as {source?:Schema['AdvanceSource']}|undefined)?.source;const amount=minor(values.amount);
@@ -65,6 +65,7 @@ export function SupplierMoneyForm({session,kind,stored:latestStored,action,draft
   }
   if(!supplier||!total||allocations.length>100||new Set(allocations.map(v=>sourceKey(v.source))).size!==allocations.length)return null;
   if(allocations.some(v=>v.availableMinor!==undefined&&BigInt(minor(v.amount)??'0')>BigInt(v.availableMinor)))return null;
+  if(single){if(action!=='update'||allocations.length!==1)return null;return {...base,kind:'single_payment',action:'update',input:{...common,supplier_id:supplier.value,amount_minor:total,allocations:allocations.map(v=>({source:v.source,amount_minor:minor(v.amount)!}))}};}
   return {...base,kind:'batch_payment',action:action??'create',input:{...common,supplier_id:supplier.value,amount_minor:total,allocations:allocations.map(v=>({source:v.source,amount_minor:minor(v.amount)!}))}};
  },[JSON.stringify(values),allocations,total,cash,supplier,advance,ids,session.company_id,stored,kind,action,deleting,editing,accessHold,changedScope,documentChanged,uncertain,actionBlocked]);
  const key=JSON.stringify(command);
@@ -102,7 +103,7 @@ export function SupplierMoneyForm({session,kind,stored:latestStored,action,draft
  const amountError=values.amount&&!minor(values.amount)?'Masukkan jumlah lebih dari nol, tanpa pemisah ribuan.':'';
  return <form onSubmit={submit} className="receiving-section supplier-money-form" aria-busy={busy}>
   <fieldset disabled={held} style={{border:0,padding:0,margin:0,minWidth:0}}>
-   <div className="receiving-heading"><div><h2>{deleting?'Hapus':editing?'Ubah':'Catat'} {kind==='advance_refund'?'pengembalian sisa DP':'pembayaran beberapa tagihan'}</h2><p>{stored?.summary.number??(kind==='advance_refund'?'Uang benar-benar diterima kembali dari pemasok.':'Satu pemasok, satu rekening, satu pembayaran.')}</p></div></div>
+   <div className="receiving-heading"><div><h2>{deleting?'Hapus':editing?'Ubah':'Catat'} {kind==='advance_refund'?'pengembalian sisa DP':single?'pembayaran tagihan':'pembayaran beberapa tagihan'}</h2><p>{stored?.summary.number??(kind==='advance_refund'?'Uang benar-benar diterima kembali dari pemasok.':'Satu pemasok, satu rekening, satu pembayaran.')}</p></div></div>
    {(accessHold||changedScope)&&<p className="receiving-error" role="alert">Akses atau perusahaan berubah. Buka kembali halaman sebelum melanjutkan.</p>}
    {documentChanged&&<p className="receiving-error" role="alert">Dokumen sudah berubah sejak formulir dibuka. Isian Anda tetap tersimpan di layar, tetapi Simpan ditahan. Batal lalu buka versi terbaru sebelum mengoreksi.</p>}
    {!session.capabilities.write&&<p role="status">Akun ini tidak dapat menyimpan transaksi.</p>}
@@ -110,10 +111,12 @@ export function SupplierMoneyForm({session,kind,stored:latestStored,action,draft
    {error&&<p className="receiving-error" role="alert">{error}</p>}
    {deleting?<p>Hapus membalik catatan ini pada tanggal asal. Transaksi dan jurnal lama tetap tercatat. Jumlah asal: <strong>{stored?rupiah(stored.input.amount_minor):'Belum dimuat'}</strong>.</p>:<>
     {kind==='advance_refund'?<SearchSelect label="DP sumber" scope={scope(session).join(':')+':refund-dp'} value={advance} load={load('advances')} onChange={change(setAdvance)} required disabled={editing||held} onAccessChanged={onAccessLost}/>:<>
+     {single?<p>Pemasok: <strong>{supplier?.label}</strong> · tagihan dan tanggal asal tetap.</p>:<>
      <SearchSelect label="Pemasok" scope={scope(session).join(':')+':bulk-supplier'} value={supplier} load={load('suppliers')} onChange={changeSupplier} required disabled={editing||held} onAccessChanged={onAccessLost}/>
      <SearchSelect label="Tambahkan tagihan" scope={scope(session).join(':')+':bulk-invoice:'+supplier?.value} value={invoicePick} load={load('invoices')} onChange={setInvoicePick} disabled={!supplier||held||allocations.length>=100} onAccessChanged={onAccessLost}/>
+     </>}
      {pickerError&&<p role="alert">{pickerError}</p>}
-     <ul className="receiving-history" aria-label="Tagihan yang dipilih">{allocations.map((row,index)=><li key={sourceKey(row.source)}><strong>{row.number}</strong>{row.availableMinor!==undefined&&<span>Sisa saat dipilih: {rupiah(row.availableMinor)}</span>}<label>Jumlah untuk {row.number}<input inputMode="decimal" autoComplete="off" value={row.amount} aria-invalid={!minor(row.amount)||!!rowError(index)} onChange={e=>{setAllocations(rows=>rows.map((v,i)=>i===index?{...v,amount:e.target.value}:v));setChoiceDirty(true);}}/></label>{!minor(row.amount)&&<span role="alert">Masukkan jumlah lebih dari nol, tanpa pemisah ribuan.</span>}{row.availableMinor!==undefined&&minor(row.amount)&&BigInt(minor(row.amount)!)>BigInt(row.availableMinor)&&<span role="alert">Jumlah melebihi sisa tagihan ini.</span>}{rowError(index)&&<span role="alert">{rowError(index)}</span>}<button className="btn btn-outline-secondary" type="button" onClick={()=>{setAllocations(rows=>rows.filter((_,i)=>i!==index));setChoiceDirty(true);}}>Keluarkan {row.number}</button></li>)}</ul>
+     <ul className="receiving-history" aria-label="Tagihan yang dipilih">{allocations.map((row,index)=><li key={sourceKey(row.source)}><strong>{row.number}</strong>{row.availableMinor!==undefined&&<span>Sisa saat dipilih: {rupiah(row.availableMinor)}</span>}<label>Jumlah untuk {row.number}<input inputMode="decimal" autoComplete="off" value={row.amount} aria-invalid={!minor(row.amount)||!!rowError(index)} onChange={e=>{setAllocations(rows=>rows.map((v,i)=>i===index?{...v,amount:e.target.value}:v));setChoiceDirty(true);}}/></label>{!minor(row.amount)&&<span role="alert">Masukkan jumlah lebih dari nol, tanpa pemisah ribuan.</span>}{row.availableMinor!==undefined&&minor(row.amount)&&BigInt(minor(row.amount)!)>BigInt(row.availableMinor)&&<span role="alert">Jumlah melebihi sisa tagihan ini.</span>}{rowError(index)&&<span role="alert">{rowError(index)}</span>}{!single&&<button className="btn btn-outline-secondary" type="button" onClick={()=>{setAllocations(rows=>rows.filter((_,i)=>i!==index));setChoiceDirty(true);}}>Keluarkan {row.number}</button>}</li>)}</ul>
      {!allocations.length&&<p role="status">Belum ada tagihan dipilih. Pilihan tetap tersimpan saat mencari tagihan berikutnya.</p>}
      <p>Total pembayaran: <strong>{total?rupiah(total):'Lengkapi jumlah per tagihan'}</strong></p>
     </>}
@@ -121,7 +124,7 @@ export function SupplierMoneyForm({session,kind,stored:latestStored,action,draft
      <label>Tanggal{editing?' asal':''}<input type="date" max={session.today} readOnly={editing} {...form.register('date',{required:true})}/></label>
      {kind==='advance_refund'&&<label>Jumlah yang diterima (Rp)<input inputMode="decimal" autoComplete="off" placeholder="Contoh: 8000000" {...form.register('amount',{required:true,validate:v=>!!minor(v)||'Masukkan jumlah lebih dari nol, tanpa pemisah ribuan.'})} aria-invalid={!!amountError}/>{amountError&&<span role="alert">{amountError}</span>}</label>}
      <SearchSelect label={kind==='advance_refund'?'Rekening penerimaan':'Rekening pembayaran'} scope={scope(session).join(':')+':supplier-money-cash'} value={cash} load={load('accounts')} onChange={change(setCash)} required disabled={held} onAccessChanged={onAccessLost}/>
-     <label>Referensi<input maxLength={240} {...form.register('reference',{required:true,maxLength:240})}/></label>
+     <label>Referensi<input maxLength={240} {...form.register('reference',{required:!single,maxLength:240})}/></label>
     </div>
    </>}
    {editing&&<label>Alasan {deleting?'hapus':'koreksi'}<textarea maxLength={240} {...form.register('reason',{required:true,maxLength:240})}/></label>}

@@ -42,8 +42,9 @@ def load_adapter():
         if type(row)is not tuple or len(row)!=1 or type(row[0])is not bool:raise ValueError('Invalid synthetic successor presence')
         return row[0]
     lot._presence=presence
-    metadata.predecessors=(prior,legacy,dependency,purchasing,tax,receiving,settlements,advances,money,lot)
-    replacements={name:package,'psycopg':postgres,db.__name__:db,config.__name__:config,prior.__name__:prior,legacy.__name__:legacy,dependency.__name__:dependency,purchasing.__name__:purchasing,tax.__name__:tax,metadata.__name__:metadata,receiving.__name__:receiving,settlements.__name__:settlements,advances.__name__:advances,money.__name__:money,lot.__name__:lot}
+    correction=ModuleType(name+'.payment_correction_startup73');correction.FOOTPRINT='SELECT false';correction._presence=presence;correction.async_ready=AsyncMock(side_effect=AssertionError('Legacy67 fixture must not select correction73'))
+    metadata.predecessors=(prior,legacy,dependency,purchasing,tax,receiving,settlements,advances,money,lot,correction)
+    replacements={name:package,'psycopg':postgres,db.__name__:db,config.__name__:config,prior.__name__:prior,legacy.__name__:legacy,dependency.__name__:dependency,purchasing.__name__:purchasing,tax.__name__:tax,metadata.__name__:metadata,receiving.__name__:receiving,settlements.__name__:settlements,advances.__name__:advances,money.__name__:money,lot.__name__:lot,correction.__name__:correction}
     with patch.dict(sys.modules,replacements):
         gate=module_at(name+'.aset_gate62',APP/'aset_gate62.py')
         engine=module_at(name+'.jadwal_runner',APP/'jadwal_runner.py')

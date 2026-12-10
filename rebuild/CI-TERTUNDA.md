@@ -1,5 +1,13 @@
 # CI penuh tertunda — Lajur
 
+## Koreksi pembayaran tunggal73 — 10 Desember 2026 WIB, kandidat lokal
+
+Cabang `fitur/koreksi-pembayaran-tunggal-des10` berbasis `d39fc67a621236e966b2bf487da8e95dc0f28626`. Baseline Beta#88 aplikasi865d386/skema0072. Sumber73 final `b2e300d9ed14e26147b02bff8231fc5073c444a301b02aa7a46699b31c6b04cf`; commit kandidat dicatat pada checkpoint Git berikutnya.
+
+**CI penuh NOT RUN dan tidak diotorisasi.** Bukti terarah dipisahkan: Rust25usecase, RTL34existing+9navigasi/return, readiness73/kompatibilitas72, native67checks perA/B, lifecycle/koreksi/Hapus/replay, bankrace dan negatif, final12guardrekening/periode, UI Chromium1366/390, frontend build, default Rust production build dan production-binary preview/Batal. Run tumpang tindih tidak dijumlahkan atau disebut full CI. Lihat kontrak `docs/KOREKSI-PEMBAYARAN-TUNGGAL73-KONTRAK.md` dan raw evidence privat.
+
+Terbuka: rehearsal formal operator500MB/0,5CPU, source/target internal backup/restore dan rollback, targeted check exact remote/required gates, reader/deploy/aktivasi/readback Beta. Hosted after-login dan WebKit belum dibuktikan. Belum push/deploy fase73. Tiga fixture capacity72, lima container lama, dan lima database fixture selesai telah dibersihkan; cleanup tidak memicu CI/deploy. Jangan mengulang run atau posting yang hasilnya belum pasti.
+
 ## Paket pemasok dan lot — 10 Desember 2026 WIB, lokal belum rilis
 
 Checkout `fitur/paket-pemasok-lot-des9`, HEAD dokumen `08690166a796b22946014d24deb728d8dbc9b8fe`;

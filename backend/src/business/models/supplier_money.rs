@@ -12,6 +12,8 @@ macro_rules! dto {($name:ident {$($field:ident:$ty:ty),*$(,)?}) => {
 pub enum Kind {
     AdvanceRefund,
     BatchPayment,
+    /// Existing receipt27 only: no create and exactly one original invoice.
+    SinglePayment,
 }
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 #[cfg_attr(feature = "channel", derive(serde::Serialize, serde::Deserialize))]

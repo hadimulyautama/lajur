@@ -1,4 +1,5 @@
 """Payment presentation shared by routers; no dependency on either router."""
+from urllib.parse import urlencode
 from .list_paging import size as list_size,offset as list_offset,page as list_page,history_sql,history_controls,window as list_window
 from . import pembelian_bayar as domain,pembelian_barang as purchase,pembelian_bayar_gate as gate
 from .produk_web import text
@@ -28,13 +29,21 @@ def section(conn,invoice,page=1):
     for rid,source,kind,when,amount,cash,name,journal,ref,created in st['history']:
         if kind!='bayar':continue
         rev=reversals.get(rid)
-        group=st.get('groups',{}).get(str(rid));action=st.get('payment_actions',{}).get(str(rid))
-        out+='<article class="payment-card" data-row-key="payment:'+str(rid)+'"><p><strong>'+tanggal_tampil(when)+'</strong> · '+('Dihapus' if rev else 'Tercatat')+'</p><p>'+text(cash)+' · '+text(name)+'</p><p class="amount">'+purchase.money(amount)+'</p><p>'+text(ref or 'Tanpa referensi')+'</p><p><a href="/jurnal/'+str(journal)+'">'+text(numbers.get(journal,'Jurnal pembayaran'))+'</a></p>'
+        group=st.get('groups',{}).get(str(rid));action=st.get('payment_actions',{}).get(str(rid));single=st.get('singles',{}).get(str(rid))
+        out+='<article class="payment-card" data-row-key="payment:'+str(rid)+'"><p><strong>'+tanggal_tampil(when)+'</strong> · '+('Dikoreksi'if single and single['status']=='corrected'else'Dihapus' if rev else 'Tercatat')+'</p><p>'+text(cash)+' · '+text(name)+'</p><p class="amount">'+purchase.money(amount)+'</p><p>'+text(ref or 'Tanpa referensi')+'</p><p><a href="/jurnal/'+str(journal)+'">'+text(numbers.get(journal,'Jurnal pembayaran'))+'</a></p>'
         if group:out+='<p><a href="'+text(group['detail_path'])+'">'+text(group['number'])+' · Pembayaran gabungan</a></p>'
+        if single:
+            return_to=domain.invoice_url(invoice,invoice['id'])+'?'+urlencode(dict(bayar_page=page,per_page=list_size()))+'#riwayat-pembayaran'
+            suffix='?'+urlencode({'from':return_to})
+            out+='<p><a href="'+text(single['detail_path']+suffix)+'">Buka pembayaran</a>'
+            if gate.writable()and single['can_update']:out+=' · <a href="'+text(single['detail_path']+'/ubah'+suffix)+'">Ubah</a>'
+            if gate.writable()and single['can_delete']:out+=' · <a href="'+text(single['detail_path']+'/hapus'+suffix)+'">Hapus pembayaran</a>'
+            out+='</p>'
         if rev:out+='<p>Pembalik '+tanggal_tampil(rev[3])+' · <a href="/jurnal/'+str(rev[7])+'">'+text(numbers.get(rev[7],'Buka jurnal pembalik'))+'</a></p>'
-        elif not group and gate.writable()and(action is None or action['can_delete']):out+='<p><a href="'+PAYMENT_BASE+'/'+str(rid)+'/hapus">Hapus pembayaran</a></p>'
+        elif not group and not single and gate.writable()and(action is None or action['can_delete']):out+='<p><a href="'+PAYMENT_BASE+'/'+str(rid)+'/hapus">Hapus pembayaran</a></p>'
         if not rev and action and not action['can_delete']and action.get('hold_reason'):out+='<p>'+text(action['hold_reason'])+'</p>'
         out+='<p>Dicatat '+waktu_tampil(created)+'.</p></article>'
     out+='</div>'+history_controls([r for r in st['history'] if r[2]=='bayar']+([None] if st['more'] else []),'bayar_page','Pembayaran per halaman')
     if st.get('groups'):out+='<p>Riwayat ini memuat pembayaran kas/bank. Pembayaran gabungan dikelola sebagai satu dokumen melalui tautannya; alokasi DP ditampilkan pada ringkasan.</p>'
+    if st.get('singles'):return out+'<p>Ubah/Hapus dikelola per pembayaran dan menjaga jurnal asal. Versi historis tetap dapat dibuka melalui riwayat.</p>'
     return out+'<p>Ubah pembayaran tunggal belum tersedia. Salah catat dapat dihapus per pembayaran jika periode asal terbuka, lalu dicatat ulang. Tagihan yang memiliki riwayat pembayaran belum dapat diubah/dihapus pada tahap ini; alokasi tidak dipindahkan.</p>'

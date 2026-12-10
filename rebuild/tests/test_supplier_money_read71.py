@@ -14,6 +14,8 @@ class Result:
 class Fake:
  def __init__(self,data=None,footprint=False,lot_footprint=False):self.data=data;self.footprint=footprint;self.lot_footprint=lot_footprint;self.calls=[]
  def execute(self,sql,params=None):
+  from app import payment_correction_startup73 as correction
+  if sql==correction.FOOTPRINT:return Result((False,))
   self.calls.append((sql,params))
   if sql==gate.FOOTPRINT:return Result((self.footprint,))
   if sql==lot.FOOTPRINT:return Result((self.lot_footprint,))
@@ -60,6 +62,18 @@ class Reads71(unittest.TestCase):
   result=m.history(Fake(data),J);self.assertEqual(result['groups'][I]['document_id'],J)
   row['can_delete']=True
   with self.assertRaisesRegex(ValueError,'tidak boleh dihapus'):m.history(Fake(data),J)
+ def test_single_owner_history_and_validated_source_actions(self):
+  single=dict(document_id=I,detail_path=m.ROOT+I,revision=2,status='active',can_update=True,can_delete=True,hold_reason=None)
+  row=dict(id=J,source_id=None,kind='payment',date='2026-12-10',amount_minor='50',cash={'value':'1130','label':'Bank'},journal_id=J,reference='',actor_label='Penguji',can_delete=False,hold_reason=None,recorded_at='2026-12-10T00:00:00Z',single=single)
+  data={'items':[row],'pagination':dict(page=1,per_page=20,more=False,total=1)}
+  result=m.history(Fake(data),I);self.assertEqual(result['singles'][J],single);self.assertEqual(result['groups'],{})
+  row['parent']={'document_id':I,'number':'PGP-2026-1','detail_path':m.ROOT+I}
+  with self.assertRaisesRegex(ValueError,'dua pemilik'):m.history(Fake(data),I)
+ def test_single_historical_rows_and_paths_cannot_grant_actions(self):
+  single=dict(document_id=I,detail_path=m.ROOT+I,revision=2,status='corrected',can_update=False,can_delete=False,hold_reason='Buka versi aktif')
+  self.assertEqual(m._single(single),single)
+  for patching in [dict(can_update=True),dict(can_delete=True),dict(detail_path='//bad.invalid/'+I),dict(revision=True),dict(status='replaced'),dict(hold_reason='x\n')]:
+   with self.assertRaises((ValueError,TypeError)):m._single(single|patching)
  def test_asset_detail_uses_the_real_business_clock_when71_is_installed(self):
   # This previously raised AttributeError: pembelian_dokumen has no today().
   with patch.object(assets.documents,'get',return_value={'id':UUID(I)}),patch.object(assets.documents,'history',return_value=[]),patch.object(m,'installed',return_value=True),patch.object(m,'position',return_value=dict(paid=0,history_count=0,original_count=0))as position,patch('app.pembelian_barang.today',return_value=date(2026,12,10)):
