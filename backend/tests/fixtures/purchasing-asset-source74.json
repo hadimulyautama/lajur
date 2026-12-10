@@ -1,0 +1,666 @@
+{
+  "source_initial": {
+    "kind": "asset_invoice",
+    "items": [
+      {
+        "tax": {
+          "rate": "12",
+          "label": "PPN contoh66 12%",
+          "net_minor": "5000000000",
+          "reference": "PPN66-6aff64c8",
+          "treatment": "masukan",
+          "vat_minor": "600000000",
+          "gross_minor": "5600000000"
+        },
+        "unit": "unit aset",
+        "label": "Mesin pengujian66",
+        "quantity": "1",
+        "base_unit": "unit aset",
+        "remaining": "1",
+        "value_minor": "5000000000",
+        "order_item_id": "227a20e4-ddca-4f8c-9d4b-fff01a08df88"
+      },
+      {
+        "tax": {
+          "rate": "12",
+          "label": "PPN contoh66 12%",
+          "net_minor": "5000000000",
+          "reference": "PPN66-6aff64c8",
+          "treatment": "masukan",
+          "vat_minor": "600000000",
+          "gross_minor": "5600000000"
+        },
+        "unit": "unit aset",
+        "label": "Mesin pengujian66",
+        "quantity": "1",
+        "base_unit": "unit aset",
+        "remaining": "1",
+        "value_minor": "5000000000",
+        "order_item_id": "509e3ba0-9a24-4ad6-a04a-476fc34bfea3"
+      }
+    ],
+    "number": "PA-2026-000002",
+    "revision": 1,
+    "supplier": {
+      "label": "CV Integrasi Bank61",
+      "value": "ab897c74-f20c-49d2-bb33-dd726747dd7f"
+    },
+    "source_on": "2026-12-08",
+    "warehouse": null,
+    "can_create": true,
+    "version_id": "62f7372e-6fd3-4131-a6ef-c897544f995b",
+    "document_id": "6aff64c8-c7c2-4238-8c3c-ff3659f0134d",
+    "hold_reason": null,
+    "received_on": null,
+    "recognized_on": "2026-12-08",
+    "available_minor": "11200000000"
+  },
+  "return_a_preview": {
+    "items": [
+      {
+        "unit": "unit aset",
+        "label": "Mesin pengujian66",
+        "quantity": "1",
+        "gain_minor": "0",
+        "value_minor": "5000000000",
+        "credit_minor": "5600000000",
+        "base_quantity": "1",
+        "order_item_id": "227a20e4-ddca-4f8c-9d4b-fff01a08df88",
+        "carrying_minor": "5000000000",
+        "input_vat_minor": "600000000",
+        "remaining_after": "0",
+        "accumulated_minor": "0"
+      }
+    ],
+    "journal": [
+      {
+        "label": "PPN Masukan uji61",
+        "account": "1250",
+        "debit_minor": "0",
+        "credit_minor": "600000000"
+      },
+      {
+        "label": "Biaya Dibayar di Muka",
+        "account": "1400",
+        "debit_minor": "5600000000",
+        "credit_minor": "0"
+      },
+      {
+        "label": "SQL62-fe52972c46b3 ASSET",
+        "account": "Q62-fe52972c46b3-ASSET",
+        "debit_minor": "0",
+        "credit_minor": "5000000000"
+      }
+    ],
+    "message": "Barang keluar dan kredit pemasok tercatat. Faktur, pembayaran dan kas tidak berubah otomatis.",
+    "gain_minor": "0",
+    "effect_kind": "asset",
+    "fingerprint": "a0c3b6b87317ef47d8837217839a73392f1305891415bb2bc9768300f7d9e3c7",
+    "total_minor": "5600000000",
+    "carrying_minor": "5000000000",
+    "input_vat_minor": "600000000",
+    "inventory_minor": null,
+    "asset_cost_minor": "5000000000",
+    "accumulated_minor": "0"
+  },
+  "return_a_detail": {
+    "actions": {
+      "pay": {
+        "reason": "Tindakan tidak tersedia untuk jenis atau status dokumen ini.",
+        "allowed": false
+      },
+      "delete": {
+        "reason": "Ada alokasi sumber berikutnya; koreksi urutan berikut lebih dahulu",
+        "allowed": false
+      },
+      "refund": {
+        "reason": null,
+        "allowed": true
+      },
+      "update": {
+        "reason": null,
+        "allowed": true
+      },
+      "duplicate": {
+        "reason": "Sumber sudah seluruhnya dialokasikan.",
+        "allowed": false
+      },
+      "create_return": {
+        "reason": "Tindakan tidak tersedia untuk jenis atau status dokumen ini.",
+        "allowed": false
+      }
+    },
+    "history": [
+      {
+        "action": "create",
+        "reason": "",
+        "actor_id": "ea293fd9-87bb-41d5-8eaf-4ff7ac0b6247",
+        "event_id": "fa4dd630-32f2-40c4-a57c-1aae02f5e3a3",
+        "revision": 1,
+        "actor_label": "admin-a@contoh.invalid",
+        "journal_ids": [
+          "95c4f6de-37cf-d3f3-deb9-e41041b347e7"
+        ],
+        "recorded_at": "2026-12-10T15:35:25.014749Z",
+        "stock_document_ids": []
+      }
+    ],
+    "summary": {
+      "date": "2026-12-10",
+      "kind": "return",
+      "number": "RP-2026-000001",
+      "origin": "receipt",
+      "status": "active",
+      "event_id": "fa4dd630-32f2-40c4-a57c-1aae02f5e3a3",
+      "revision": 1,
+      "supplier": {
+        "label": "CV Integrasi Bank61",
+        "value": "ab897c74-f20c-49d2-bb33-dd726747dd7f"
+      },
+      "detail_path": "/pembelian/penyelesaian/dokumen/5f9e4c31-d484-46fa-9132-76c47d187f78",
+      "document_id": "5f9e4c31-d484-46fa-9132-76c47d187f78",
+      "total_minor": "5600000000",
+      "source_number": "PA-2026-000002",
+      "remaining_minor": "5600000000"
+    },
+    "document": {
+      "kind": "return",
+      "input": {
+        "kind": "return",
+        "items": [
+          {
+            "quantity": "1",
+            "order_item_id": "227a20e4-ddca-4f8c-9d4b-fff01a08df88"
+          }
+        ],
+        "reference": "Bukti retur aset sintetis 0",
+        "returned_on": "2026-12-10",
+        "gain_account": "",
+        "credit_confirmed": "sesuai_nilai_unit",
+        "vendor_credit_account": "1400"
+      },
+      "number": "RP-2026-000001",
+      "source": {
+        "kind": "asset_invoice",
+        "items": [
+          {
+            "tax": {
+              "rate": "12",
+              "label": "PPN contoh66 12%",
+              "net_minor": "5000000000",
+              "reference": "PPN66-6aff64c8",
+              "treatment": "masukan",
+              "vat_minor": "600000000",
+              "gross_minor": "5600000000"
+            },
+            "unit": "unit aset",
+            "label": "Mesin pengujian66",
+            "quantity": "1",
+            "base_unit": "unit aset",
+            "remaining": "1",
+            "value_minor": "5000000000",
+            "order_item_id": "227a20e4-ddca-4f8c-9d4b-fff01a08df88"
+          },
+          {
+            "tax": {
+              "rate": "12",
+              "label": "PPN contoh66 12%",
+              "net_minor": "5000000000",
+              "reference": "PPN66-6aff64c8",
+              "treatment": "masukan",
+              "vat_minor": "600000000",
+              "gross_minor": "5600000000"
+            },
+            "unit": "unit aset",
+            "label": "Mesin pengujian66",
+            "quantity": "1",
+            "base_unit": "unit aset",
+            "remaining": "0",
+            "value_minor": "5000000000",
+            "order_item_id": "509e3ba0-9a24-4ad6-a04a-476fc34bfea3"
+          }
+        ],
+        "number": "PA-2026-000002",
+        "revision": 1,
+        "supplier": {
+          "label": "CV Integrasi Bank61",
+          "value": "ab897c74-f20c-49d2-bb33-dd726747dd7f"
+        },
+        "source_on": "2026-12-08",
+        "warehouse": null,
+        "can_create": true,
+        "version_id": "62f7372e-6fd3-4131-a6ef-c897544f995b",
+        "document_id": "6aff64c8-c7c2-4238-8c3c-ff3659f0134d",
+        "hold_reason": null,
+        "received_on": null,
+        "recognized_on": "2026-12-08",
+        "available_minor": "5600000000"
+      },
+      "event_id": "fa4dd630-32f2-40c4-a57c-1aae02f5e3a3",
+      "revision": 1,
+      "document_id": "5f9e4c31-d484-46fa-9132-76c47d187f78"
+    },
+    "history_page": {
+      "more": false,
+      "page": 1,
+      "total": 1,
+      "per_page": 20
+    }
+  },
+  "refund_a_preview": {
+    "items": [],
+    "journal": [
+      {
+        "label": "Kas",
+        "account": "1110",
+        "debit_minor": "1400000000",
+        "credit_minor": "0"
+      },
+      {
+        "label": "Biaya Dibayar di Muka",
+        "account": "1400",
+        "debit_minor": "0",
+        "credit_minor": "1400000000"
+      }
+    ],
+    "message": "Catat uang yang benar-benar diterima dari pemasok. Mengurangi kredit pemasok, bukan pendapatan atau pelunasan tagihan otomatis.",
+    "gain_minor": null,
+    "effect_kind": "inventory",
+    "fingerprint": "e67a4e2c980a796eed5b5f318bf3f428ec247624b1b7c999d5bf928ad6d12e7a",
+    "total_minor": "1400000000",
+    "carrying_minor": null,
+    "input_vat_minor": null,
+    "inventory_minor": null,
+    "asset_cost_minor": null,
+    "accumulated_minor": null
+  },
+  "return_b_correction_preview": {
+    "items": [
+      {
+        "unit": "unit aset",
+        "label": "Mesin pengujian66",
+        "quantity": "1",
+        "gain_minor": "0",
+        "value_minor": "5000000000",
+        "credit_minor": "5600000000",
+        "base_quantity": "1",
+        "order_item_id": "509e3ba0-9a24-4ad6-a04a-476fc34bfea3",
+        "carrying_minor": "5000000000",
+        "input_vat_minor": "600000000",
+        "remaining_after": "0",
+        "accumulated_minor": "0"
+      }
+    ],
+    "journal": [
+      {
+        "label": "PPN Masukan uji61",
+        "account": "1250",
+        "debit_minor": "600000000",
+        "credit_minor": "0"
+      },
+      {
+        "label": "Biaya Dibayar di Muka",
+        "account": "1400",
+        "debit_minor": "0",
+        "credit_minor": "5600000000"
+      },
+      {
+        "label": "SQL62-fe52972c46b3 ASSET",
+        "account": "Q62-fe52972c46b3-ASSET",
+        "debit_minor": "5000000000",
+        "credit_minor": "0"
+      },
+      {
+        "label": "PPN Masukan uji61",
+        "account": "1250",
+        "debit_minor": "0",
+        "credit_minor": "600000000"
+      },
+      {
+        "label": "Biaya Dibayar di Muka",
+        "account": "1400",
+        "debit_minor": "5600000000",
+        "credit_minor": "0"
+      },
+      {
+        "label": "SQL62-fe52972c46b3 ASSET",
+        "account": "Q62-fe52972c46b3-ASSET",
+        "debit_minor": "0",
+        "credit_minor": "5000000000"
+      }
+    ],
+    "message": "Barang keluar dan kredit pemasok tercatat. Faktur, pembayaran dan kas tidak berubah otomatis.",
+    "gain_minor": "0",
+    "effect_kind": "asset",
+    "fingerprint": "ae682da47a8344d83758fdaf1ec866f0ae0901e3f38ae26ccbef4d664544e913",
+    "total_minor": "5600000000",
+    "carrying_minor": "5000000000",
+    "input_vat_minor": "600000000",
+    "inventory_minor": null,
+    "asset_cost_minor": "5000000000",
+    "accumulated_minor": "0"
+  },
+  "deleted_return_detail": {
+    "actions": {
+      "pay": {
+        "reason": "Tindakan tidak tersedia untuk jenis atau status dokumen ini.",
+        "allowed": false
+      },
+      "delete": {
+        "reason": "Dokumen sudah dihapus; riwayat tetap tersedia.",
+        "allowed": false
+      },
+      "refund": {
+        "reason": "Tindakan tidak tersedia untuk jenis atau status dokumen ini.",
+        "allowed": false
+      },
+      "update": {
+        "reason": "Dokumen sudah dihapus; riwayat tetap tersedia.",
+        "allowed": false
+      },
+      "duplicate": {
+        "reason": null,
+        "allowed": true
+      },
+      "create_return": {
+        "reason": "Tindakan tidak tersedia untuk jenis atau status dokumen ini.",
+        "allowed": false
+      }
+    },
+    "history": [
+      {
+        "action": "delete",
+        "reason": "Koreksi sintetis berjejak",
+        "actor_id": "ea293fd9-87bb-41d5-8eaf-4ff7ac0b6247",
+        "event_id": "42994a3c-0aa1-4589-9952-d4d33deecf9b",
+        "revision": 3,
+        "actor_label": "admin-a@contoh.invalid",
+        "journal_ids": [
+          "f461c397-b0fa-7eed-adf8-acf552521d3c"
+        ],
+        "recorded_at": "2026-12-10T15:35:25.870462Z",
+        "stock_document_ids": []
+      },
+      {
+        "action": "update",
+        "reason": "Koreksi sintetis berjejak",
+        "actor_id": "ea293fd9-87bb-41d5-8eaf-4ff7ac0b6247",
+        "event_id": "894c1ddc-3be8-4383-a181-11f02bef8d34",
+        "revision": 2,
+        "actor_label": "admin-a@contoh.invalid",
+        "journal_ids": [
+          "0aed127e-60cb-6a07-4c39-02ec5d9f0775",
+          "12427410-a6b8-0280-71cd-554196e631fd"
+        ],
+        "recorded_at": "2026-12-10T15:35:25.676924Z",
+        "stock_document_ids": []
+      },
+      {
+        "action": "create",
+        "reason": "",
+        "actor_id": "ea293fd9-87bb-41d5-8eaf-4ff7ac0b6247",
+        "event_id": "f896b075-63ad-413e-815f-cd70b5702ba8",
+        "revision": 1,
+        "actor_label": "admin-a@contoh.invalid",
+        "journal_ids": [
+          "4f7cdb99-9752-dece-25c9-69960d94355a"
+        ],
+        "recorded_at": "2026-12-10T15:35:25.394652Z",
+        "stock_document_ids": []
+      }
+    ],
+    "summary": {
+      "date": "2026-12-10",
+      "kind": "return",
+      "number": "RP-2026-000002",
+      "origin": "receipt",
+      "status": "deleted",
+      "event_id": "42994a3c-0aa1-4589-9952-d4d33deecf9b",
+      "revision": 3,
+      "supplier": {
+        "label": "CV Integrasi Bank61",
+        "value": "ab897c74-f20c-49d2-bb33-dd726747dd7f"
+      },
+      "detail_path": "/pembelian/penyelesaian/dokumen/6cbda2c2-4e71-4adf-bbe2-895de4572162",
+      "document_id": "6cbda2c2-4e71-4adf-bbe2-895de4572162",
+      "total_minor": "5600000000",
+      "source_number": "PA-2026-000002",
+      "remaining_minor": "0"
+    },
+    "document": {
+      "kind": "return",
+      "input": {
+        "kind": "return",
+        "items": [
+          {
+            "quantity": "1",
+            "order_item_id": "509e3ba0-9a24-4ad6-a04a-476fc34bfea3"
+          }
+        ],
+        "reference": "Bukti retur aset diperbaiki",
+        "returned_on": "2026-12-10",
+        "gain_account": "",
+        "credit_confirmed": "sesuai_nilai_unit",
+        "vendor_credit_account": "1400"
+      },
+      "number": "RP-2026-000002",
+      "source": {
+        "kind": "asset_invoice",
+        "items": [
+          {
+            "tax": {
+              "rate": "12",
+              "label": "PPN contoh66 12%",
+              "net_minor": "5000000000",
+              "reference": "PPN66-6aff64c8",
+              "treatment": "masukan",
+              "vat_minor": "600000000",
+              "gross_minor": "5600000000"
+            },
+            "unit": "unit aset",
+            "label": "Mesin pengujian66",
+            "quantity": "1",
+            "base_unit": "unit aset",
+            "remaining": "0",
+            "value_minor": "5000000000",
+            "order_item_id": "227a20e4-ddca-4f8c-9d4b-fff01a08df88"
+          },
+          {
+            "tax": {
+              "rate": "12",
+              "label": "PPN contoh66 12%",
+              "net_minor": "5000000000",
+              "reference": "PPN66-6aff64c8",
+              "treatment": "masukan",
+              "vat_minor": "600000000",
+              "gross_minor": "5600000000"
+            },
+            "unit": "unit aset",
+            "label": "Mesin pengujian66",
+            "quantity": "1",
+            "base_unit": "unit aset",
+            "remaining": "1",
+            "value_minor": "5000000000",
+            "order_item_id": "509e3ba0-9a24-4ad6-a04a-476fc34bfea3"
+          }
+        ],
+        "number": "PA-2026-000002",
+        "revision": 1,
+        "supplier": {
+          "label": "CV Integrasi Bank61",
+          "value": "ab897c74-f20c-49d2-bb33-dd726747dd7f"
+        },
+        "source_on": "2026-12-08",
+        "warehouse": null,
+        "can_create": true,
+        "version_id": "62f7372e-6fd3-4131-a6ef-c897544f995b",
+        "document_id": "6aff64c8-c7c2-4238-8c3c-ff3659f0134d",
+        "hold_reason": null,
+        "received_on": null,
+        "recognized_on": "2026-12-08",
+        "available_minor": "5600000000"
+      },
+      "event_id": "42994a3c-0aa1-4589-9952-d4d33deecf9b",
+      "revision": 3,
+      "document_id": "6cbda2c2-4e71-4adf-bbe2-895de4572162"
+    },
+    "history_page": {
+      "more": false,
+      "page": 1,
+      "total": 3,
+      "per_page": 20
+    }
+  },
+  "mixed_tax_source": {
+    "kind": "asset_invoice",
+    "items": [
+      {
+        "tax": {
+          "rate": "12",
+          "label": "PPN contoh66 12%",
+          "net_minor": "5000000000",
+          "reference": "ACK-f362c744f63c42d283590c2a64c8d8d5",
+          "treatment": "masukan",
+          "vat_minor": "600000000",
+          "gross_minor": "5600000000"
+        },
+        "unit": "unit aset",
+        "label": "mixed 1",
+        "quantity": "1",
+        "base_unit": "unit aset",
+        "remaining": "1",
+        "value_minor": "5000000000",
+        "order_item_id": "11f0c339-f2ba-4c4a-bfb9-7a9c038413ed"
+      },
+      {
+        "tax": {
+          "rate": "12",
+          "label": "PPN contoh66 12%",
+          "net_minor": "5000000000",
+          "reference": "ACK-f362c744f63c42d283590c2a64c8d8d5",
+          "treatment": "masukan",
+          "vat_minor": "600000000",
+          "gross_minor": "5600000000"
+        },
+        "unit": "unit aset",
+        "label": "mixed 1",
+        "quantity": "1",
+        "base_unit": "unit aset",
+        "remaining": "1",
+        "value_minor": "5000000000",
+        "order_item_id": "f6b62105-3a40-43ec-bc0b-cb5475c3a7ae"
+      },
+      {
+        "tax": {
+          "rate": "12",
+          "label": "PPN contoh66 12%",
+          "net_minor": "5000000000",
+          "reference": "ACK-f362c744f63c42d283590c2a64c8d8d5",
+          "treatment": "aset",
+          "vat_minor": "600000000",
+          "gross_minor": "5600000000"
+        },
+        "unit": "unit aset",
+        "label": "mixed 2",
+        "quantity": "1",
+        "base_unit": "unit aset",
+        "remaining": "1",
+        "value_minor": "5600000000",
+        "order_item_id": "3b31e78f-0c7a-40bd-a68f-d3fc7ac88fbc"
+      },
+      {
+        "tax": null,
+        "unit": "unit aset",
+        "label": "mixed 3",
+        "quantity": "1",
+        "base_unit": "unit aset",
+        "remaining": "1",
+        "value_minor": "2000000000",
+        "order_item_id": "e04d3a6f-6468-4e70-bbe6-c8474d2dcc7d"
+      }
+    ],
+    "number": "PA-2026-000005",
+    "revision": 1,
+    "supplier": {
+      "label": "CV Integrasi Bank61",
+      "value": "ab897c74-f20c-49d2-bb33-dd726747dd7f"
+    },
+    "source_on": "2026-12-08",
+    "warehouse": null,
+    "can_create": true,
+    "version_id": "43e971a4-4304-419c-8ad2-1dbcea417611",
+    "document_id": "f362c744-f63c-42d2-8359-0c2a64c8d8d5",
+    "hold_reason": null,
+    "received_on": null,
+    "recognized_on": "2026-12-08",
+    "available_minor": "18800000000"
+  },
+  "source_with_asset_identity": {
+    "kind": "asset_invoice",
+    "items": [
+      {
+        "tax": {
+          "rate": "12",
+          "label": "PPN contoh66 12%",
+          "net_minor": "5000000000",
+          "reference": "PPN66-6aff64c8",
+          "treatment": "masukan",
+          "vat_minor": "600000000",
+          "gross_minor": "5600000000"
+        },
+        "unit": "unit aset",
+        "asset": {
+          "serial": "M66-0",
+          "ordinal": 1,
+          "asset_id": "b881d292-1362-810a-3ffe-2f51b4a1d6eb",
+          "location": "Ruang pengujian"
+        },
+        "label": "Mesin pengujian66",
+        "quantity": "1",
+        "base_unit": "unit aset",
+        "remaining": "0",
+        "value_minor": "5000000000",
+        "order_item_id": "227a20e4-ddca-4f8c-9d4b-fff01a08df88"
+      },
+      {
+        "tax": {
+          "rate": "12",
+          "label": "PPN contoh66 12%",
+          "net_minor": "5000000000",
+          "reference": "PPN66-6aff64c8",
+          "treatment": "masukan",
+          "vat_minor": "600000000",
+          "gross_minor": "5600000000"
+        },
+        "unit": "unit aset",
+        "asset": {
+          "serial": "M66-1",
+          "ordinal": 2,
+          "asset_id": "d5b3b4af-3627-e725-1442-c04e3f7ccce8",
+          "location": "Ruang pengujian"
+        },
+        "label": "Mesin pengujian66",
+        "quantity": "1",
+        "base_unit": "unit aset",
+        "remaining": "1",
+        "value_minor": "5000000000",
+        "order_item_id": "509e3ba0-9a24-4ad6-a04a-476fc34bfea3"
+      }
+    ],
+    "number": "PA-2026-000002",
+    "revision": 1,
+    "supplier": {
+      "label": "CV Integrasi Bank61",
+      "value": "ab897c74-f20c-49d2-bb33-dd726747dd7f"
+    },
+    "source_on": "2026-12-08",
+    "warehouse": null,
+    "can_create": true,
+    "version_id": "62f7372e-6fd3-4131-a6ef-c897544f995b",
+    "document_id": "6aff64c8-c7c2-4238-8c3c-ff3659f0134d",
+    "hold_reason": null,
+    "received_on": null,
+    "recognized_on": "2026-12-08",
+    "available_minor": "5600000000"
+  }
+}

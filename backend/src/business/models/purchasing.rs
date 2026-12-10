@@ -37,6 +37,8 @@ pub enum KindSource {
     Invoice,
     /// Native received-and-invoiced stock purchase26/60. It is not a receipt69.
     DirectInvoice,
+    /// Registered invoice65 with immutable unit identities, no inventory effect.
+    AssetInvoice,
     Return,
 }
 
@@ -67,6 +69,10 @@ pub enum Input {
     Return {
         returned_on: String,
         vendor_credit_account: String,
+        #[cfg_attr(feature="channel",serde(skip_serializing_if="Option::is_none"))]
+        gain_account: Option<String>,
+        #[cfg_attr(feature="channel",serde(skip_serializing_if="Option::is_none"))]
+        credit_confirmed: Option<String>,
         reference: String,
         items: Vec<Item>,
     },
@@ -125,6 +131,9 @@ pub struct PreviewItem {
     pub value_minor: String,
     pub input_vat_minor: Option<String>,
     pub credit_minor: Option<String>,
+    pub carrying_minor: Option<String>,
+    pub accumulated_minor: Option<String>,
+    pub gain_minor: Option<String>,
 }
 #[derive(Clone, Debug)]
 #[cfg_attr(feature = "channel", derive(serde::Serialize, serde::Deserialize))]
@@ -134,6 +143,11 @@ pub struct Preview {
     pub items: Vec<PreviewItem>,
     pub total_minor: String,
     pub inventory_minor: Option<String>,
+    pub effect_kind: Option<String>,
+    pub asset_cost_minor: Option<String>,
+    pub accumulated_minor: Option<String>,
+    pub carrying_minor: Option<String>,
+    pub gain_minor: Option<String>,
     pub input_vat_minor: Option<String>,
     pub journal: Vec<JournalLine>,
     pub message: String,

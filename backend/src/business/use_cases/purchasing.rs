@@ -94,7 +94,7 @@ pub fn validate(
     }
     let source_matches = match command.kind {
         Kind::Invoice => command.source.kind == KindSource::Receipt,
-        Kind::Return => matches!(command.source.kind, KindSource::Invoice | KindSource::DirectInvoice),
+        Kind::Return => matches!(command.source.kind, KindSource::Invoice | KindSource::DirectInvoice | KindSource::AssetInvoice),
         Kind::Refund => command.source.kind == KindSource::Return,
     };
     if !source_matches {
@@ -158,14 +158,25 @@ pub fn validate(
         Input::Return {
             returned_on,
             vendor_credit_account,
+            gain_account,
+            credit_confirmed,
             reference,
             items,
-        } => (
-            Day::parse(returned_on, "input.returned_on")?,
-            reference,
-            vendor_credit_account,
-            Some(items),
-        ),
+        } => {
+            if command.source.kind == KindSource::AssetInvoice {
+                if credit_confirmed.as_deref() != Some("sesuai_nilai_unit") || gain_account.is_none() {
+                    return Err(Failure::invalid("input.credit_confirmed", "Cocokkan kredit pemasok dengan nilai unit sumber."));
+                }
+                text(gain_account.as_deref().unwrap_or(""),64,false,"input.gain_account")?;
+                text(reference,240,true,"input.reference")?;
+                if items.iter().any(|item| item.quantity != "1") {
+                    return Err(Failure::invalid("input.items", "Pilih identitas unit utuh, jumlah harus 1."));
+                }
+            } else if gain_account.is_some() || credit_confirmed.is_some() {
+                return Err(Failure::invalid("input", "Rincian pelepasan aset hanya tersedia untuk sumber aset."));
+            }
+            (Day::parse(returned_on, "input.returned_on")?, reference, vendor_credit_account, Some(items))
+        },
         Input::Refund {
             refunded_on,
             cash_account,
@@ -307,10 +318,24 @@ mod tests {
         command.input = Some(Input::Return {
             returned_on: "2027-01-05".into(),
             vendor_credit_account: "1190".into(),
+            gain_account: None,
+            credit_confirmed: None,
             reference: "Pengembalian barang dari faktur asal".into(),
             items: vec![Item { order_item_id: id(8), quantity: "3".into() }],
         });
         command
+    }
+    #[test]
+    fn asset_return_requires_real_distinct_source_unit_and_credit_confirmation() {
+        let mut command = direct_return();
+        command.source.kind = KindSource::AssetInvoice;
+        command.source.version_id = id(9);
+        command.input = Some(Input::Return { returned_on: "2027-01-05".into(), vendor_credit_account: "1190".into(), gain_account: Some(String::new()), credit_confirmed: Some("sesuai_nilai_unit".into()), reference: "Bukti kredit unit".into(), items: vec![Item { order_item_id: id(8), quantity: "1".into() }] });
+        assert!(validate(&actor(), command.clone(), today(), true).is_ok());
+        let mut wrong = command.clone(); wrong.source.version_id = wrong.source.document_id.clone();
+        assert!(validate(&actor(), wrong, today(), true).is_err());
+        if let Some(Input::Return {credit_confirmed,..}) = &mut command.input { *credit_confirmed = None; }
+        assert!(validate(&actor(), command, today(), true).is_err());
     }
     #[test]
     fn native_return_accepts_the_real_initial_root_and_version() {
@@ -408,6 +433,8 @@ mod tests {
         c.input = Some(Input::Return {
             returned_on: "2027-01-12".into(),
             vendor_credit_account: "1190".into(),
+            gain_account: None,
+            credit_confirmed: None,
             reference: String::new(),
             items: vec![Item {
                 order_item_id: id(8),

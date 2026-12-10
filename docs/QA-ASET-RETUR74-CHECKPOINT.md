@@ -1,33 +1,38 @@
 # Checkpoint adaptor retur aset — 10 Desember 2026
 
-Status: kandidat lokal, bagian paket gabungan pembayaran bersama, retur, dan PPN/DP. Tidak ada push/deploy parsial atau CI penuh. Baseline Beta tetap fondasi #92; tidak ada perubahan Beta pada fase ini.
+Status: **kandidat lokal, belum push atau deploy**. Ini bagian dari satu paket pembayaran bersama, retur, dan PPN/DP; tidak ada promosi parsial. Baseline Beta tetap fondasi #92 pada 28b1ab6/schema0073. CI penuh tidak dijalankan.
 
-## Bukti yang sudah ada
+## Izin dan pemulihan alias telah selesai
 
-- Pembaca sumber melalui façade resmi dan login tenant asli: 14 tagihan aset positif (tanpa PPN, PPN Masukan, dan kapitalisasi), 15 akses lintas tenant ditolak; helper privat tetap ditolak. Satu sumber yang dibalik memang tertahan. Jurnal tidak berubah.
-- Planner privat dalam rehearsal rollback: 28 unit positif, 16 dengan PPN terpisah, satu kapitalisasi, dan 84 penolakan; bukan bukti posting/API/browser. Penambahan pengaman jatuh tempo tidak mengganti histori penyusutan.
-- Empat pratinjau melalui façade resmi lulus, delapan input tidak sah ditolak. Writer masih ditahan pada tahap bukti itu; tidak ada jurnal baru.
-- Hook stop63, writer69, proof unit, guard mutasi dan view stok lulus kompilasi/rollback pada ASSET74-APPLY-REHEARSAL-v2. Helper dan view masih privat. Ini bukan bukti versi paling baru atau posting berhasil.
-- SQL QA pada fixture yang sama menemukan lock profil penyusutan salah mengacu aset_id. Profil itu per perusahaan. Delta lock terpasang hanya di fixture dan jurnal tetap utuh.
-- Simpan berikutnya ditolak deferred proof karena alias value ambigu. Semua penolakan memiliki SQLSTATE server dan transaksi dibatalkan, tidak ada ACK finansial. Receipt tetap disimpan, tidak dibuat sumber baru untuk menghindari kegagalan.
+Koreksi alias privat `_bukti_retur_aset74` sebelumnya ditolak review otomatis. Setelah pengguna menyatakan “saya ijinkan”, operator resmi berhasil menerapkan tepat koreksi `SELECT x.value FROM jsonb_array_elements(items)x` pada fixture sintetis milik run. Receipt ASSET74-HELPER-ALIAS-APPLY menyatakan PASS; hash body berubah dari 9a67bb930da549a24961848079af30647afea43c8889b7522fa8a86a1163a160 menjadi d84d241d515647ef09e7912d47832131b0a24b793eb1ede050da08789002641f. Tidak ada GRANT, perubahan identitas atau transaksi finansial dari pemasangan helper tersebut. Gerbang izin alias bukan lagi hambatan.
 
-## Gerbang aktual yang terbuka
+## Bukti aktual yang tersedia
 
-Koreksi kode proof hanya mengubah `SELECT value FROM jsonb_array_elements(items)` menjadi `SELECT x.value FROM jsonb_array_elements(items)x`.
+- Façade SQL resmi dengan login tenant asli: retur satu unit lalu seluruh unit, replay, refund sebagian, Ubah referensi dan Hapus retur yang tidak mempunyai dependensi lulus. Retur dengan refund menahan Ubah/Hapus. Enam jurnal baru seimbang; jumlah/ordinal stok tidak berubah. ACK dan penolakan terdahulu tetap disimpan, tidak diulang untuk memperoleh bukti baru.
+- Aktivasi jadwal melalui API SQL resmi, lalu retur atomik: jadwal dihentikan dalam transaksi yang sama, replay tidak menambah jurnal, aktivasi baru ditolak. Skenario ini belum memiliki jurnal penyusutan historis. Pemanggilan worker oleh manusia memang ditolak, **bukan bukti worker Sistem**.
+- View baca publik `retur_aset_efektif74` dibatasi perusahaan dan SELECT A/B saja. Dua tenant asli melalui TLS verify-full lulus: A melihat dua retur efektif; B tidak melihatnya; sumber asing ditolak dan helper/tabel unit privat tetap ditolak. Tambahan sumber aset, pemilih akun laba dan metadata identitas unit lewat reader resmi lulus tanpa perubahan jurnal.
+- DTO Rust, OpenAPI dan tipe TypeScript kini mengakui sumber asset_invoice, treatment kapitalisasi, gudang/tanggal penerimaan nullable dan identitas unit. Tidak mengisi gudang palsu. Form memakai unit utuh, konfirmasi kredit sesuai nilai unit, referensi dan akun laba yang sah bila diperlukan. Server tetap otoritas biaya/nilai buku.
+- Tes frontend terarah 19 PASS (mocked HTTP, bukan browser/PG); TypeScript noEmit PASS. Tes Rust delta purchasing terbaru 24 PASS, 88 tidak dijalankan; 102 business tests sebelumnya dipakai hanya untuk bagian yang tetap cocok. Kontainer compiler selesai d55f49a2c9d649fb2fcdd67f5a559c1b43c3b1a5d6555a320a94ebc293c5016e telah dihapus setelah hash log diverifikasi; bukti tetap disimpan.
+- Proyeksi register mempertahankan nilai perolehan dan akumulasi historis; nilai buku aktif nol hanya jika sumber/biaya/akumulasi/nilai buku pelepasan cocok. Duplikasi atau ketidakcocokan menahan nilai. Label netral “Diretur”, filter Siap digunakan mengecualikan aset diretur tanpa mengubah tanggal historis, dan detail menautkan dokumen retur.
+- Proyeksi: 10 tes delta PASS; 19 regresi backend62, 13 pembaca publik63 dan 27 UI62 PASS. Pembaca lama menggunakan mock kontrak skema lama, bukan melemahkan gate produksi. Probe genuine SQL + komponen proyeksi dua tenant PASS: A memilih 20 ID termasuk dua aset diretur, B dua ID tanpa retur; jumlah/filter dan jurnal tidak berubah. Ini belum membuktikan formal gate/HTTP/browser. Probe pertama memakai jendela 20 ID yang tidak memuat semua target; assertion target diperbaiki, bukti gagal tetap disimpan.
+- Review QA independen belum menemukan P1 pada delta yang dibaca, tetapi belum menyetujui rilis. P2 harness ditutup: assertion privasi berjalan sebelum COMMIT; receipt PASS baru ditulis setelah semua assertion. SQL assertion baru juga lulus lewat login tenant asli dalam transaksi baca-saja.
 
-- Body lama SHA256: 9a67bb930da549a24961848079af30647afea43c8889b7522fa8a86a1163a160.
-- Body baru SHA256: d84d241d515647ef09e7912d47832131b0a24b793eb1ede050da08789002641f.
-- Rehearsal ASSET74-HELPER-ALIAS-ROLLBACK PASS; definisi lama tetap sama setelah rollback, jurnal hash d0445a7590bd3b2e25e4aab6ad092d61 dan jumlah retur 0.
-- Penerapan persisten memakai peran pemilik pada fixture network-none/tmpfs milik root, operasi 8da542d3ee934669b805ab263425e65c; container 989a93bb01de7edfc9aeb99281eb2003da4375450f6d24b98bb4e0156f24b817. Tidak ada port, koneksi Beta, GRANT atau perubahan identitas.
-- Review otomatis menolak COMMIT koreksi helper privat dua kali; penolakan kedua secara eksplisit mensyaratkan persetujuan pengguna baru. Operator asset_helper_apply.py belum dijalankan. Jangan mengulang atau menjalankannya melalui jalur lain tanpa persetujuan tersebut.
+## Batas yang sengaja tetap jelas
 
-## Titik lanjut setelah gerbang terpenuhi
+Retur aset saat ini hanya identitas unit nyata dari tagihan Pembelian Aset65, satu unit penuh dan kredit bruto sesuai snapshot sumber. Repricing, kredit komersial berbeda, atau pemulihan jadwal yang sudah dihentikan permanen belum didukung. Penghentian efektif/refund menjadi dependensi yang ditampilkan. Status dokumen fiskal operator bukan verifikasi DJP.
 
-1. Verifikasi receipt/operator dan scope fixture; jangan menganggap pemasangan telah terjadi.
-2. Terapkan hanya koreksi alias yang disetujui, baca balik hash/atribut dan jurnal.
-3. Lanjut skenario yang sama dengan --resume; jangan ulang langkah ACK atau hasil tak pasti. Belum ada ACK finansial pada skenario aset ini.
-4. Tutup source/detail/refund, Ubah/Hapus pada status yang didukung, kasus penyusutan/stop/worker/race, dan proyeksi buku aset. Akun laba wajib bila ada selisih sah; jangan membuka repricing atau mengubah basis unit.
-5. Integrasikan DTO/OpenAPI/UI serta sumber yang belum ditagih dan kontrak PPN/DP sebagai paket yang sama; kalibrasi ulang segel metadata final. Source assembler tetap menolak promosi selain fixture.
-6. Simpan bukti, bersihkan hanya fixture selesai yang terbukti milik run ini; fixture aset sekarang masih aktif untuk QA, bukan run selesai. Helpers sumber yang dilindungi tidak dihapus.
+Fixture aktif mempunyai 30 unit aset pembelian dan tidak ada yang memiliki penyusutan historis. Auth map fixture hanya manusia A/B/identity, tanpa credential Sistem. Jangan menebak/reset password, mengubah clock, memanggil fungsi privat untuk melewati aktivasi, atau menganggap penolakan manusia membuktikan worker. Wrapper aktivasi63 memang menolak jadwal dengan jatuh tempo pertama sebelum hari aktivasi. Cari fixture historis sah atau gunakan bootstrap Sistem baru pada cluster sintetis baru lewat kontrak resmi; jangan mengubah fixture aktif/Beta untuk mengejar PASS.
 
-Review independen akuntansi, Finance, PostgreSQL, arsitektur dan QA dipakai sebagai review kontrak, bukan diklaim menjalankan posting/browser. QA meminta assertion privasi, bukan hanya mencetak boolean; kode harness sudah diperketat. SELECT view A/B layak secara desain tetapi belum diberi izin atau diuji sebagai permukaan baca publik.
+## Gerbang paket yang masih terbuka
+
+1. Proof aset dengan penyusutan historis/akumulasi positif dan nol nilai buku melalui data sah; genuine Sistem, race dengan retur, batas periode dan pencabutan keanggotaan.
+2. HTTP/browser desktop dan HP melalui entry point sebenarnya, termasuk status/navigasi/register; tes komponen tidak menggantikannya.
+3. Installer dan seal final74: wajib mencakup tabel unit, view/definisi/ACL serta seluruh helper/guard baru pada sync/async/health/System. Kehadiran inti74 saja bukan proof view exact. Missing view sekarang fail closed, bukan fallback nilai lama.
+4. Retur Pengiriman belum ditagih, serta event/atribusi/coverage/cancellation/pending PPN–DP masih harus dituntaskan sebagai paket yang sama. Helper scalar pajak bukan implementasi event graph atau writer.
+5. Integrasi exact, migrasi/rollback/cadangan-pemulihan, QA lintas modul dan gerbang resmi sebelum push/deploy satu Beta. Full CI hanya atas perintah eksplisit.
+
+## Fixture dan kelanjutan
+
+Run aktif operasi 8da542d3ee934669b805ab263425e65c, container 989a93bb01de7edfc9aeb99281eb2003da4375450f6d24b98bb4e0156f24b817, network-none/tmpfs/500MB/0,5CPU, masih dipakai QA. Status terakhir 85 jurnal, ordinal stok35. Tidak ada operasi finansial tak pasti. Jangan ulang ACK lama atau menghapus run aktif. Setelah tahap selesai, arsipkan bukti lalu bersihkan hanya runtime milik run; source fixture/protected helpers tidak dihapus.
+
+Sambungan Mac sempat putus pada operasi baca-saja, kemudian pulih; HEAD/diff dibaca ulang sebelum melanjutkan. Tidak ada deployment, transaksi Beta atau Kledo pada giliran ini.

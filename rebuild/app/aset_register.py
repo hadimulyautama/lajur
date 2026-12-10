@@ -72,10 +72,10 @@ def get(conn,ident):
 
 
 def listing(conn,*,q='',status='semua',page=1,size=20):
-    if type(page)is not int or not 1<=page<=100000 or size not in (10,20,50,100) or len(q)>160 or status not in ('semua','belum_tiba','belum_siap','siap'):
+    if type(page)is not int or not 1<=page<=100000 or size not in (10,20,50,100) or len(q)>160 or status not in ('semua','belum_tiba','belum_siap','siap','diretur'):
         raise Invalid('Filter register tidak sah.')
-    where=" WHERE strpos(lower(nomor||' '||nama||' '||kategori),lower(%s))>0 AND(%s='semua' OR(%s='belum_tiba' AND tanggal_tiba IS NULL) OR(%s='belum_siap' AND tanggal_tiba IS NOT NULL AND tanggal_siap IS NULL) OR(%s='siap' AND tanggal_siap IS NOT NULL))"
-    args=(q,status,status,status,status)
+    with_returns=release62.formal(conn)and _return_projection_available(conn)
+    where,args=_listing_filter(q,status,with_returns)
     total=conn.execute('SELECT count(*) FROM lajur.aset_register'+where,args).fetchone()[0]
     rows=conn.execute(SELECT+where+' ORDER BY lower(nama),id LIMIT %s OFFSET %s',(*args,size+1,(page-1)*size)).fetchall()
     items=[dict(zip(NAMES,r))for r in rows[:size]]
@@ -83,11 +83,18 @@ def listing(conn,*,q='',status='semua',page=1,size=20):
     return dict(items=items,more=len(rows)>size,total=total)
 
 
+def _listing_filter(q,status,with_returns):
+    returned="EXISTS(SELECT FROM lajur.retur_aset_efektif74 disposed WHERE disposed.aset_id=lajur.aset_register.id)"if with_returns else"FALSE"
+    where=" WHERE strpos(lower(nomor||' '||nama||' '||kategori),lower(%s))>0 AND(%s='semua' OR(%s='belum_tiba' AND tanggal_tiba IS NULL) OR(%s='belum_siap' AND tanggal_tiba IS NOT NULL AND tanggal_siap IS NULL) OR(%s='siap' AND tanggal_siap IS NOT NULL) OR(%s='diretur'AND "+returned+"))AND(%s IN('semua','diretur')OR NOT("+returned+"))"
+    return where,(q,status,status,status,status,status,status)
+
+
 def history(conn,ident):
     return conn.execute('SELECT revisi,aksi,waktu,pengguna_id,sebelum,sesudah FROM lajur.audit_aset_register WHERE aset_id=%s ORDER BY revisi',(ident,)).fetchall()
 
 
 def status(item):
+    if item.get('disposed_return'):return ('Diretur','Aset telah diretur')
     return ('Belum tiba' if not item['tanggal_tiba'] else 'Belum siap digunakan' if not item['tanggal_siap'] else 'Siap digunakan',
             'Penyusutan belum ditentukan'if item['mode']=='belum_ditentukan'else'Tanpa Penyusutan' if item['mode']=='tanpa' else 'Belum Dimulai')
 
@@ -161,7 +168,7 @@ def _book_summaries(conn,items):
     """One bounded request: only IDs already selected in the server page window."""
     for item in items:
         item.update(acquisition_id=None,capitalized=None,recognized_amount=None,
-                    depreciated_amount=None,book_value=None,book_verified=False)
+                    depreciated_amount=None,book_value=None,book_verified=False,disposed_return=None)
     if not items or not release62.formal(conn):return
     ids=[item['id']for item in items];by_id={item['id']:item for item in items}
     for ident,acquisition,count,recognized,depreciated,valid in conn.execute(BOOK_SUMMARY_SQL,(ids,ids,ids)):
@@ -173,3 +180,43 @@ def _book_summaries(conn,items):
                     book_value=recognized-depreciated if clean else None,book_verified=clean)
     for item in items:
         if item['acquisition_id']is None:item['capitalized']=False
+
+    if _return_projection_available(conn):_returned_book_values(conn,items)
+
+
+def _return_projection_available(conn):
+    # The caller has already verified the formal catalogue. Do not let a
+    # partially installed successor silently fall back to the old book value.
+    from . import financial_startup74
+    if not financial_startup74.present(conn):return False
+    row=conn.execute("SELECT to_regclass('lajur.retur_aset_efektif74')IS NOT NULL").fetchone()
+    if row!=(True,):raise ValueError('Proyeksi retur aset belum terpasang lengkap; nilai buku ditahan.')
+    return True
+
+
+RETURN_SUMMARY_SQL='''SELECT aset_id,perolehan_id,retur_id,nomor_retur,versi_retur,
+ revisi,tanggal,biaya_perolehan,akumulasi_dilepas,nilai_buku_dilepas,laba,ppn_dikembalikan
+ FROM lajur.retur_aset_efektif74 WHERE aset_id=ANY(%s)'''
+
+
+def _returned_book_values(conn,items):
+    """A second bounded public projection; never a new balance or journal writer."""
+    grouped={}
+    for row in conn.execute(RETURN_SUMMARY_SQL,([item['id']for item in items],)):
+        grouped.setdefault(row[0],[]).append(row)
+    for item in items:
+        rows=grouped.get(item['id'],[])
+        if not rows:continue
+        row=rows[0]
+        _,acquisition,ident,number,version,revision,day,cost,accum,carrying,gain,vat=row
+        clean=(len(rows)==1 and item.get('book_verified')is True
+            and acquisition==item['acquisition_id'] and cost==item['recognized_amount']
+            and accum==item['depreciated_amount'] and carrying==cost-accum
+            and 0<=accum<=cost and gain>=0 and vat>=0)
+        if not clean:
+            item.update(book_value=None,book_verified=False,
+                book_hold='Retur aset dan jurnal sumber belum cocok; nilai buku ditahan.')
+            continue
+        item.update(book_value=0,disposed_return=dict(id=ident,number=number,
+            version=version,revision=revision,date=day,cost=cost,
+            accumulated=accum,carrying=carrying,gain=gain,vat=vat))

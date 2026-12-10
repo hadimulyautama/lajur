@@ -42,7 +42,7 @@ class ReadConnection:
 
 class PublicSourceReads(unittest.TestCase):
     def reconcile(self,c,asset,state,*,formal=True,amount=3333):
-        with patch.object(posting.release62,'formal',return_value=formal),patch.object(posting.book,'facts',return_value=state),patch.object(posting.book,'preview',return_value={'baris':[{'periode':'2026-02','jumlah':amount}]}):
+        with patch.object(register,'_return_projection_available',return_value=False),patch.object(posting.release62,'formal',return_value=formal),patch.object(posting.book,'facts',return_value=state),patch.object(posting.book,'preview',return_value={'baris':[{'periode':'2026-02','jumlah':amount}]}):
             return posting.reconciliation(c,asset)
 
     def test_formal_header_system_actor_and_number_prove_source_without_private_audit(self):
@@ -83,7 +83,7 @@ class PublicSourceReads(unittest.TestCase):
             self.assertFalse(posting._number_matches(incomplete,e,'SUSUT','catat'))
 
     def preplan(self,c,asset,state):
-        with patch.object(posting.release62,'formal',return_value=True),patch.object(posting.book,'facts',return_value=state),patch.object(posting.book,'preview',return_value=None):
+        with patch.object(register,'_return_projection_available',return_value=False),patch.object(posting.release62,'formal',return_value=True),patch.object(posting.book,'facts',return_value=state),patch.object(posting.book,'preview',return_value=None):
             return posting.reconciliation(c,asset)
 
     def test_preplan_zero_entries_uses_verified_public_recognition_amount(self):
@@ -160,7 +160,7 @@ class PublicSourceReads(unittest.TestCase):
             def assert_public(self,q):
                 if 'lajur.audit_posting'in q:raise AssertionError('Private audit not allowed')
         c=SummaryConnection()
-        with patch.object(register.release62,'formal',return_value=True):register._book_summaries(c,items)
+        with patch.object(register.release62,'formal',return_value=True),patch.object(register,'_return_projection_available',return_value=False):register._book_summaries(c,items)
         self.assertEqual(c.calls[0][1],([asset],[asset],[asset]));self.assertEqual(c.calls[0][0].count('%s'),3)
         self.assertEqual(items[0]['book_value'],6667);self.assertTrue(items[0]['book_verified'])
 

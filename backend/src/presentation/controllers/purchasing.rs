@@ -55,6 +55,7 @@ fn query(raw: &str, kind: ReadKind, id: Option<String>, company: Id) -> Result<R
         Some(match values.get("kind").map(|v| v.as_str()) {
             Some("payable_account") => AccountKind::Payable,
             Some("vendor_credit_account") => AccountKind::VendorCredit,
+            Some("asset_gain_account") => AccountKind::AssetGain,
             Some("cash_account") => AccountKind::Cash,
             _ => {
                 return Err(Failure::invalid(

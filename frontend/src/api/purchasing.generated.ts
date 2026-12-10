@@ -406,6 +406,66 @@ export interface components {
             reason: string;
             fingerprint?: components["schemas"]["Fingerprint"] | null;
             input: null;
+        } | {
+            company_id: components["schemas"]["Id"];
+            request_id: components["schemas"]["Id"];
+            event_id: components["schemas"]["Id"];
+            document_id: components["schemas"]["Id"];
+            revision: number;
+            /** @constant */
+            kind: "return";
+            /** @constant */
+            action: "create";
+            source: {
+                /** @constant */
+                kind: "asset_invoice";
+                document_id: components["schemas"]["Id"];
+                version_id: components["schemas"]["Id"];
+                revision: number;
+            };
+            reason: string;
+            fingerprint?: components["schemas"]["Fingerprint"] | null;
+            input: components["schemas"]["AssetReturnInput"];
+        } | {
+            company_id: components["schemas"]["Id"];
+            request_id: components["schemas"]["Id"];
+            event_id: components["schemas"]["Id"];
+            document_id: components["schemas"]["Id"];
+            revision: number;
+            /** @constant */
+            kind: "return";
+            /** @constant */
+            action: "update";
+            source: {
+                /** @constant */
+                kind: "asset_invoice";
+                document_id: components["schemas"]["Id"];
+                version_id: components["schemas"]["Id"];
+                revision: number;
+            };
+            reason: string;
+            fingerprint?: components["schemas"]["Fingerprint"] | null;
+            input: components["schemas"]["AssetReturnInput"];
+        } | {
+            company_id: components["schemas"]["Id"];
+            request_id: components["schemas"]["Id"];
+            event_id: components["schemas"]["Id"];
+            document_id: components["schemas"]["Id"];
+            revision: number;
+            /** @constant */
+            kind: "return";
+            /** @constant */
+            action: "delete";
+            source: {
+                /** @constant */
+                kind: "asset_invoice";
+                document_id: components["schemas"]["Id"];
+                version_id: components["schemas"]["Id"];
+                revision: number;
+            };
+            reason: string;
+            fingerprint?: components["schemas"]["Fingerprint"] | null;
+            input: null;
         };
         PurchaseApplyCommand: components["schemas"]["PurchaseCommand"] & {
             fingerprint: components["schemas"]["Fingerprint"];
@@ -427,6 +487,9 @@ export interface components {
             value_minor: components["schemas"]["Minor"];
             input_vat_minor?: components["schemas"]["Minor"] | null;
             credit_minor?: components["schemas"]["Minor"] | null;
+            accumulated_minor?: components["schemas"]["Minor"] | null;
+            carrying_minor?: components["schemas"]["Minor"] | null;
+            gain_minor?: components["schemas"]["Minor"] | null;
         };
         PurchasePreview: {
             fingerprint: components["schemas"]["Fingerprint"];
@@ -436,6 +499,12 @@ export interface components {
             message: string;
             inventory_minor?: components["schemas"]["Minor"] | null;
             input_vat_minor?: components["schemas"]["Minor"] | null;
+            asset_cost_minor?: components["schemas"]["Minor"] | null;
+            accumulated_minor?: components["schemas"]["Minor"] | null;
+            carrying_minor?: components["schemas"]["Minor"] | null;
+            gain_minor?: components["schemas"]["Minor"] | null;
+            /** @enum {string|null} */
+            effect_kind?: "inventory" | "asset" | "none" | null;
         };
         Choice: {
             value: string;
@@ -456,7 +525,7 @@ export interface components {
         };
         PurchaseSourceSummary: {
             /** @enum {string} */
-            kind: "receipt" | "invoice" | "direct_invoice" | "return";
+            kind: "receipt" | "invoice" | "direct_invoice" | "return" | "asset_invoice";
             document_id: components["schemas"]["Id"];
             version_id: components["schemas"]["Id"];
             revision: number;
@@ -478,10 +547,11 @@ export interface components {
             value_minor: components["schemas"]["Minor"];
             /** @description Immutable tax snapshot of the original invoice, not a newly issued tax return document. */
             tax?: components["schemas"]["PurchaseSourceTax"] | null;
+            asset?: components["schemas"]["PurchaseSourceAsset"] | null;
         };
         PurchaseSource: {
             /** @enum {string} */
-            kind: "receipt" | "invoice" | "direct_invoice" | "return";
+            kind: "receipt" | "invoice" | "direct_invoice" | "return" | "asset_invoice";
             document_id: components["schemas"]["Id"];
             version_id: components["schemas"]["Id"];
             revision: number;
@@ -490,9 +560,10 @@ export interface components {
             /** Format: date */
             source_on: string;
             available_minor: components["schemas"]["Minor"];
-            warehouse: components["schemas"]["Choice"];
+            /** @description NULL pada sumber aset; tidak dibuat gudang fiktif. */
+            warehouse: components["schemas"]["Choice"] | null;
             /** Format: date */
-            received_on: string;
+            received_on: string | null;
             /** Format: date */
             recognized_on: string;
             items: components["schemas"]["PurchaseSourceItem"][];
@@ -507,7 +578,7 @@ export interface components {
             /** @enum {string} */
             kind: "invoice" | "return" | "refund";
             source: components["schemas"]["PurchaseSource"];
-            input: components["schemas"]["InvoiceInput"] | components["schemas"]["ReturnInput"] | components["schemas"]["RefundInput"];
+            input: components["schemas"]["InvoiceInput"] | components["schemas"]["ReturnInput"] | components["schemas"]["RefundInput"] | components["schemas"]["AssetReturnInput"];
         };
         PurchaseDocumentSummary: {
             document_id: components["schemas"]["Id"];
@@ -525,7 +596,7 @@ export interface components {
             total_minor: components["schemas"]["Minor"];
             remaining_minor: components["schemas"]["Minor"];
             /** @enum {string} */
-            origin: "direct" | "receipt";
+            origin: "direct" | "receipt" | "asset";
             detail_path: string;
         };
         PurchaseAction: {
@@ -611,13 +682,32 @@ export interface components {
         };
         PurchaseSourceTax: {
             /** @enum {string} */
-            treatment: "masukan" | "persediaan";
+            treatment: "masukan" | "persediaan" | "aset";
             label: string;
             rate: string;
             net_minor: components["schemas"]["Minor"];
             vat_minor: components["schemas"]["Minor"];
             gross_minor: components["schemas"]["Minor"];
             reference: string;
+        };
+        AssetReturnInput: {
+            /** @constant */
+            kind: "return";
+            /** Format: date */
+            returned_on: string;
+            vendor_credit_account: string;
+            reference: string;
+            items: components["schemas"]["PurchaseItem"][];
+            /** @description Akun laba pelepasan yang dipilih pengguna; wajib berisi akun sah hanya jika laba bukan nol. */
+            gain_account: string;
+            /** @constant */
+            credit_confirmed: "sesuai_nilai_unit";
+        };
+        PurchaseSourceAsset: {
+            asset_id: components["schemas"]["Id"];
+            ordinal: number;
+            serial: string | null;
+            location: string | null;
         };
     };
     responses: never;
@@ -1066,7 +1156,7 @@ export interface operations {
     purchaseChoices: {
         parameters: {
             query: {
-                kind: "payable_account" | "vendor_credit_account" | "cash_account";
+                kind: "payable_account" | "vendor_credit_account" | "cash_account" | "asset_gain_account";
                 q?: string;
                 page?: number;
                 selected?: string;

@@ -19,3 +19,5 @@ CREATE VIEW lajur.retur_aset_efektif74 WITH(security_barrier=true)AS
  WHERE i.perusahaan_id=(SELECT perusahaan_id FROM lajur.konteks())AND h.jenis='return'
   AND leaf.payload->'source'->>'kind'='asset_invoice';
 REVOKE ALL ON lajur.retur_aset_efektif74 FROM PUBLIC;
+-- Public, tenant-filtered READ projection only; private tables/helpers unchanged.
+GRANT SELECT ON lajur.retur_aset_efektif74 TO lajur_pilot_a,lajur_pilot_b;

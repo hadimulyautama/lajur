@@ -36,6 +36,7 @@ impl ReadKind {
 pub enum AccountKind {
     Payable,
     VendorCredit,
+    AssetGain,
     Cash,
 }
 impl AccountKind {
@@ -43,6 +44,7 @@ impl AccountKind {
         match self {
             Self::Payable => "payable_account",
             Self::VendorCredit => "vendor_credit_account",
+            Self::AssetGain => "asset_gain_account",
             Self::Cash => "cash_account",
         }
     }
@@ -84,8 +86,9 @@ dto!(SourceSummary {
 #[derive(Clone, Debug)]
 #[cfg_attr(feature="channel",derive(serde::Serialize,serde::Deserialize))]
 #[cfg_attr(feature="channel",serde(rename_all="snake_case"))]
-pub enum SourceTaxTreatment { Masukan, Persediaan }
+pub enum SourceTaxTreatment { Masukan, Persediaan, Aset }
 dto!(SourceTax { treatment:SourceTaxTreatment,label:String,rate:String,net_minor:String,vat_minor:String,gross_minor:String,reference:String });
+dto!(SourceAsset {asset_id:Id,ordinal:u32,serial:Option<String>,location:Option<String>});
 dto!(SourceItem {
     order_item_id: Id,
     label: String,
@@ -94,12 +97,13 @@ dto!(SourceItem {
     quantity: String,
     remaining: String,
     value_minor: String,
-    tax: Option<SourceTax>
+    tax: Option<SourceTax>,
+    asset: Option<SourceAsset>
 });
 dto!(Source {
     kind:KindSource,document_id:Id,version_id:Id,revision:u32,number:String,supplier:Choice,
     source_on:String,available_minor:String,can_create:bool,hold_reason:Option<String>,
-    warehouse:Choice,received_on:String,recognized_on:String,items:Vec<SourceItem>
+    warehouse:Option<Choice>,received_on:Option<String>,recognized_on:String,items:Vec<SourceItem>
 });
 dto!(Stored {
     document_id: Id,
@@ -124,6 +128,7 @@ pub enum Status {
 pub enum Origin {
     Direct,
     Receipt,
+    Asset,
 }
 dto!(Summary {
     document_id: Id,
@@ -270,6 +275,20 @@ mod tests {
         let mut detail = sample["paid_invoice"].clone();
         detail["document"]["source"]["supplier"]["private_note"] = serde_json::json!("hidden");
         assert!(serde_json::from_value::<Detail>(detail).is_err());
+    }
+    #[cfg(feature="channel")]
+    #[test]
+    fn observed_asset_facade_decodes_without_fictitious_warehouse_or_arrival() {
+        let sample: serde_json::Value = serde_json::from_str(include_str!("../../../tests/fixtures/purchasing-asset-source74.json")).unwrap();
+        let source: Source = serde_json::from_value(sample["source_initial"].clone()).unwrap();
+        assert!(matches!(source.kind, KindSource::AssetInvoice));
+        assert!(source.warehouse.is_none() && source.received_on.is_none());
+        let mixed: Source = serde_json::from_value(sample["mixed_tax_source"].clone()).unwrap();
+        assert!(mixed.items.iter().any(|item| item.tax.as_ref().is_some_and(|tax| matches!(tax.treatment, SourceTaxTreatment::Aset))));
+        let identified: Source = serde_json::from_value(sample["source_with_asset_identity"].clone()).unwrap();
+        assert!(identified.items.iter().all(|item| item.asset.as_ref().is_some_and(|asset| asset.ordinal > 0)));
+        for name in ["return_a_preview","refund_a_preview","return_b_correction_preview"] { serde_json::from_value::<super::super::purchasing::Preview>(sample[name].clone()).unwrap(); }
+        for name in ["return_a_detail","deleted_return_detail"] { serde_json::from_value::<Detail>(sample[name].clone()).unwrap(); }
     }
     fn id(n: u8) -> Id {
         Id::parse(&format!("00000000-0000-4000-8000-{n:012}"), "id").unwrap()
