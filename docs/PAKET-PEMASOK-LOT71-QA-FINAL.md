@@ -99,3 +99,36 @@ ketiadaan successor71/72; perbaikan dibatasi8file tes, tanpa perubahan runtime,
 SQL atau ACL. Reviewer QA independen menuntaskan64tes pada6fixture aset;
 39tes startup terkait dan8tes reader71/partial72 lulus. Targeted selector
 exact commit berikut tetap harus lulus sebelum push. FullCI tetap NOT RUN.
+
+## Review GitHub88: revisi final sebelum migrasi Beta
+
+0851187 sempat dipasang sebagai reader saja pada schema70/flags fitur baru0;
+fullCI tidak berjalan, migrasi/aktivasi belum dilakukan. Review exact menemukan
+dua P2; keduanya ditutup pada kandidat yang sama sebelum rilis fitur:
+
+1. Form supplier-money mematok dokumen/revisi awal. Refetch yang mengubah
+   dokumen menahan Simpan dan tidak mengganti isian; latch tidak lepas ketika
+   cache kembali ke revisi lama. Guard ref terkini juga diperiksa sesudah RHF
+   async validation, sebelum remember/POST.14tesform (update/delete, submit
+   dimulai lalu refetch,0command/pendingnull) dan tinjauan QA independen lulus.
+2. Mirror memvalidasi semua snapshot.semua_hasil dalam urutan asli, termasuk
+   hasil samping nol; hanya hasil positif membuat lot/baris stok. Tiap hasil
+   positif harus cocok dengan produk/jumlah/nilai sumber kanonis. Public PG
+   genuineA verify-full: kasus nol dan campuran nol+positif, preview→apply,
+   replay yang hasilnya sudah diketahui, inverse, tanpa lot kosong; saldo/GL
+   dan78jurnal kembali. Dua koreksi harness sebelum kasus campuran (signature
+   master dan kontrak barang internal) ditolak/rollback, dibaca ulang; tidak
+   mengulang apply/replay/inverse kasus nol yang sudah selesai.
+
+Source72 final7c4f1d842da107d8d7db0ef710750b6d88537874742509c9d2bf740f119b7a21.
+Hanya pin_shared berubah;9pin typed-source, core,System dan14delta predecessor
+sama dengan5a. A/B260observasi metadata read-only lulus. Fullinstaller rollback
+ke source70 identik lulus. Rehearsal baru exact7c,500MB/0.5CPU: source200/target212
+serta4sequence restorePASS, UNFROZEN,noOOM;20.394detik dan sampledpeak404709376byte.
+Bukti lama5a tetap sah untuk bagian tidak berubah; bukan klaim seluruh lifecycle
+lama telah diulang pada7c. Tidak ada transaksi Beta, Kledo atau integrasi.
+
+Website: inventaris materi ID/EN `website/content/teknologi.json`,
+`rilis-aplikasi.json` dan pencarian situs tidak memuat Lajur; paket internal ini
+belum mengubah klaim/panduan/contoh publik. Tidak menerbitkan perubahan website
+atau klaim integrasi Flow. Status fitur tetap belum aktif sampai readback rilis.

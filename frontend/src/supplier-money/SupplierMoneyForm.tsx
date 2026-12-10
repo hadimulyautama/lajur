@@ -16,10 +16,15 @@ const sourceKey=(source:Schema['InvoiceSource'])=>source.document_id;
 
 /** Candidate form. All posted source balances and account effects come from the
  * server preview and are rechecked by the canonical writer under locks. */
-export function SupplierMoneyForm({session,kind,stored,action,draft,onApplied,onUncertain,onAccessLost,onCancel}:Props){
+export function SupplierMoneyForm({session,kind,stored:latestStored,action,draft,onApplied,onUncertain,onAccessLost,onCancel}:Props){
+ const [stored]=useState(()=>latestStored);
+ const [staleDocument,setStaleDocument]=useState(false);
  const deleting=action==='delete',editing=!!action;
- const actionBlocked=action&&stored&&!stored.actions[action].allowed;
+ const actionBlocked=action&&latestStored&&!latestStored.actions[action].allowed;
  const restored=draft&&draft.command.kind===kind&&draft.command.action===(action??'create')&&draft.command.document_id===(stored?.summary.document_id??draft.command.document_id)?draft:undefined;
+ const versionChanged=editing&&(!stored||!latestStored||stored.summary.document_id!==latestStored.summary.document_id||stored.summary.revision!==latestStored.summary.revision||stored.summary.status!==latestStored.summary.status||stored.summary.kind!==latestStored.summary.kind||!!restored&&restored.command.revision!==stored.summary.revision);
+ const documentChanged=staleDocument||versionChanged;
+ useEffect(()=>{if(versionChanged)setStaleDocument(true);},[versionChanged]);
  const old=restored?.command.input??stored?.input,oldRefund=inputRefund(old),oldPayment=inputPayment(old);
  const [ids]=useState(()=>({request_id:crypto.randomUUID(),event_id:crypto.randomUUID(),document_id:stored?.summary.document_id??crypto.randomUUID()}));
  const initialScope=useRef(scope(session).join(':'));const changedScope=initialScope.current!==scope(session).join(':');
@@ -48,7 +53,7 @@ export function SupplierMoneyForm({session,kind,stored,action,draft,onApplied,on
  useEffect(()=>{if(initialPending&&!('invalid'in initialPending))onUncertain(initialPending);},[]);
  const total=useMemo(()=>{if(!allocations.length)return null;let n=0n;for(const row of allocations){const a=minor(row.amount);if(!a||BigInt(a)<=0n)return null;n+=BigInt(a);if(n>maximum)return null;}return n.toString();},[allocations]);
  const command=useMemo<Command|null>(()=>{
-  if(accessHold||changedScope||uncertain||actionBlocked||stored&&stored.summary.kind!==kind||editing&&!stored||editing&&!values.reason.trim())return null;
+  if(accessHold||changedScope||documentChanged||uncertain||actionBlocked||stored&&stored.summary.kind!==kind||editing&&!stored||editing&&!values.reason.trim())return null;
   const base={...ids,company_id:session.company_id,revision:stored?.summary.revision??0,reason:values.reason.trim()};
   if(deleting)return {...base,kind,action:'delete',input:null};
   if(!cash||!values.date||!values.reference.trim())return null;
@@ -61,8 +66,10 @@ export function SupplierMoneyForm({session,kind,stored,action,draft,onApplied,on
   if(!supplier||!total||allocations.length>100||new Set(allocations.map(v=>sourceKey(v.source))).size!==allocations.length)return null;
   if(allocations.some(v=>v.availableMinor!==undefined&&BigInt(minor(v.amount)??'0')>BigInt(v.availableMinor)))return null;
   return {...base,kind:'batch_payment',action:action??'create',input:{...common,supplier_id:supplier.value,amount_minor:total,allocations:allocations.map(v=>({source:v.source,amount_minor:minor(v.amount)!}))}};
- },[JSON.stringify(values),allocations,total,cash,supplier,advance,ids,session.company_id,stored,kind,action,deleting,editing,accessHold,changedScope,uncertain,actionBlocked]);
+ },[JSON.stringify(values),allocations,total,cash,supplier,advance,ids,session.company_id,stored,kind,action,deleting,editing,accessHold,changedScope,documentChanged,uncertain,actionBlocked]);
  const key=JSON.stringify(command);
+ const dispatchGuard=useRef({key,scope:scope(session).join(':'),allowed:false,fingerprint:preview?.value.fingerprint});
+ dispatchGuard.current={key,scope:scope(session).join(':'),allowed:!documentChanged&&!changedScope&&!accessHold&&!actionBlocked&&!uncertain&&!checking&&session.capabilities.write,fingerprint:preview?.value.fingerprint};
  useEffect(()=>{setPreview(null);setPreviewError('');setFields([]);if(!command||!session.capabilities.write)return;
   const abort=new AbortController();const timer=setTimeout(()=>{setChecking(true);void call<Schema['SupplierMoneyPreview']>('/preview',session,abort.signal,command).then(value=>{if(!abort.signal.aborted){if(value.kind!==command.kind||value.action!==command.action||typeof value.fingerprint!=='string'||!/^([0-9a-f]{64})$/.test(value.fingerprint)||!Array.isArray(value.invoice_effects)||!Array.isArray(value.advance_effects))throw new Error('Respons dampak tidak sesuai. Tidak ada pengiriman baru.');setPreview({key,value});if(value.invoice_effects.length)setAllocations(rows=>rows.map(row=>{const effect=value.invoice_effects.find(v=>v.source.document_id===row.source.document_id);return effect&&effect.number!==row.number?{...row,number:effect.number}:row;}));if(value.advance_effects.length)setAdvance(current=>{if(!current)return current;const source=(current.data as {source?:Schema['AdvanceSource']}|undefined)?.source;const effect=value.advance_effects.find(v=>v.source.advance_event_id===source?.advance_event_id&&v.source.scope===source?.scope);return effect&&effect.number!==current.label?{...current,label:effect.number}:current;});}}).catch(e=>{if(abort.signal.aborted)return;setPreview(null);if(accessChanged(e)){setAccessHold(true);onAccessLost();}else{setPreviewError(e instanceof Error?e.message:'Dampak belum dapat dihitung.');if(e instanceof ApiError)setFields(e.detail.fields);}}).finally(()=>{if(!abort.signal.aborted)setChecking(false);});},300);
   return()=>{clearTimeout(timer);abort.abort();setChecking(false);};
@@ -78,7 +85,8 @@ export function SupplierMoneyForm({session,kind,stored,action,draft,onApplied,on
  const changeSupplier=(v:Choice|null)=>{setSupplier(v);setChoiceDirty(true);if(v&&v.value!==committedSupplier.current){committedSupplier.current=v.value;setAllocations([]);setInvoicePick(null);setPickerError('');}};
  const cancel=()=>{if(guard.cancel())onCancel();};
  const submit=form.handleSubmit(async()=>{
-  if(lock.current||completed.current||!command||!preview||preview.key!==key||checking||uncertain||changedScope||accessHold||!session.capabilities.write)return;
+  const latest=dispatchGuard.current;if(!latest.allowed||latest.key!==key||latest.scope!==scope(session).join(':')||latest.fingerprint!==preview?.value.fingerprint)return;
+  if(lock.current||completed.current||!command||!preview||preview.key!==key||checking||uncertain||changedScope||accessHold||documentChanged||!session.capabilities.write)return;
   lock.current=true;setBusy(true);setError('');setFields([]);let sent=false,unknown=false,saved:Pending|undefined,ack:Schema['PurchaseApplied']|undefined;
   try{const exact={...command,fingerprint:preview.value.fingerprint} as WriteCommand;
    saved=remember(session,exact,{label:stored?.summary.number??preview.value.supplier.label,date:exact.input?.date??stored!.input.date,amount_minor:exact.input?.amount_minor??stored!.input.amount_minor,reference:exact.input?.reference??stored!.input.reference});
@@ -96,6 +104,7 @@ export function SupplierMoneyForm({session,kind,stored,action,draft,onApplied,on
   <fieldset disabled={held} style={{border:0,padding:0,margin:0,minWidth:0}}>
    <div className="receiving-heading"><div><h2>{deleting?'Hapus':editing?'Ubah':'Catat'} {kind==='advance_refund'?'pengembalian sisa DP':'pembayaran beberapa tagihan'}</h2><p>{stored?.summary.number??(kind==='advance_refund'?'Uang benar-benar diterima kembali dari pemasok.':'Satu pemasok, satu rekening, satu pembayaran.')}</p></div></div>
    {(accessHold||changedScope)&&<p className="receiving-error" role="alert">Akses atau perusahaan berubah. Buka kembali halaman sebelum melanjutkan.</p>}
+   {documentChanged&&<p className="receiving-error" role="alert">Dokumen sudah berubah sejak formulir dibuka. Isian Anda tetap tersimpan di layar, tetapi Simpan ditahan. Batal lalu buka versi terbaru sebelum mengoreksi.</p>}
    {!session.capabilities.write&&<p role="status">Akun ini tidak dapat menyimpan transaksi.</p>}
    {actionBlocked&&<p role="alert">{stored?.actions[action!].reason??'Tindakan tidak tersedia pada status dokumen ini.'}</p>}
    {error&&<p className="receiving-error" role="alert">{error}</p>}

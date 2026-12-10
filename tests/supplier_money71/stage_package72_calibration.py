@@ -7,8 +7,8 @@ import package72_bundle as bundle
 import package72_maintenance as operator
 
 TARGET='541a94ed453200c73b54556293c7288c35b685476b4892c81efc597bab1f9fc5'
-FINAL='5a6ad0adafa0355823a802d53e5cf75ccb94affc5e1c3fed6cfd5d9caf48e0e1'
-CODE='/var/lib/postgresql/lajur-package72-calibration5a6a/code'
+FINAL='7c4f1d842da107d8d7db0ef710750b6d88537874742509c9d2bf740f119b7a21'
+CODE='/var/lib/postgresql/lajur-package72-calibration7c4f/code'
 F=ROOT/'docs/qa/paket-pemasok-lot71'
 
 
@@ -19,7 +19,7 @@ def run(args,body=None,timeout=55):
 
 
 def main():
-    receipt=F/'PACKAGE72-ROLLBACK-CALIBRATION-5a6ad0adafa0.json'
+    receipt=F/'PACKAGE72-ROLLBACK-CALIBRATION-7c4f1d842da1.json'
     if receipt.exists():raise RuntimeError('Read existing stage/result receipt before repeating')
     sources=bundle.sources();assert sources[-1].MIGRATION_SHA==FINAL and not operator.pinned()
     if run(['inspect','--format','{{.HostConfig.NetworkMode}}',TARGET]).strip()!=b'none':raise RuntimeError('Isolated fixture required')

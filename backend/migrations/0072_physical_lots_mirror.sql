@@ -90,7 +90,7 @@ LANGUAGE plpgsql VOLATILE SET search_path=pg_catalog AS $$
 DECLARE policy lajur.kebijakan_lot72%ROWTYPE;book lajur.kebijakan_biaya_stok%ROWTYPE;known lajur.peristiwa_lot72%ROWTYPE;original lajur.peristiwa_lot72%ROWTYPE;
  s jsonb;old_source jsonb;mirror_kind text;historical boolean:=false;return_unknown boolean;eid uuid;request_id uuid;a uuid;principal_oid oid;payload jsonb;fp text;original_id uuid;pair jsonb;pairs jsonb;lock_key bigint;
  raw record;r record;v_mirror_balance72 jsonb;v_mirror_item72 jsonb;selected jsonb;basis jsonb:='[]';state jsonb:='{}';server_rows jsonb:='[]';requested_rows jsonb:='[]';plan jsonb;
- planned jsonb:='[]';newlots jsonb:='[]';links jsonb:='[]';outputs jsonb:='[]';result_outputs jsonb;output jsonb;
+ planned jsonb:='[]';newlots jsonb:='[]';links jsonb:='[]';outputs jsonb:='[]';result_outputs jsonb;output jsonb;conversion_snapshot jsonb;v_mirror_output_quantity72 numeric;
  v_mirror_warehouse72 uuid;v_mirror_product72 uuid;lot uuid;source_index integer;material_index integer:=0;row_index integer:=0;positive_index integer;
  needed numeric;v_mirror_take72 numeric;available numeric;cost bigint;part bigint;material_total numeric:=0;material_known boolean:=true;process bigint;
  cache_key text;direction text;counter integer:=0;source_key text;outgoing_event uuid;outgoing_module text;outgoing_key text;outgoing_source integer;remaining jsonb;
@@ -246,13 +246,35 @@ BEGIN
      'quantity_change',(-(v_mirror_item72->>'quantity_change')::numeric)::text,'cost_change',(-(v_mirror_item72->>'cost_change')::bigint)::text));
    END LOOP;
   ELSIF m='conversion'THEN
-   FOR raw IN SELECT value x,ordinality::integer i FROM jsonb_array_elements(s->'items')WITH ORDINALITY WHERE value->>'direction'='in' LOOP
-    outputs:=outputs||jsonb_build_array(jsonb_build_object('source_ordinal',raw.i,'source_item_key',raw.x->>'source_item_key','product_id',raw.x->>'product_id','warehouse_id',raw.x->>'warehouse_id','quantity_base',raw.x->>'quantity_base',
-     'book_minor',raw.x->>'book_minor','role',CASE WHEN(raw.x->'origin'->>'canonical_item_ordinal')::integer=21 THEN'main'ELSE'byproduct'END));
+   SELECT snapshot,(snapshot->>'total_biaya')::bigint INTO STRICT conversion_snapshot,process
+    FROM lajur.konversi_produk WHERE(perusahaan_id,id)=(t,event);
+   -- The canonical snapshot retains explicit zero/zero byproducts, while stock
+   -- items intentionally omit them. Validate the same complete output set as
+   -- preview; a zero output has no canonical source row or physical lot row.
+   FOR raw IN SELECT value x,ordinality::integer i FROM jsonb_array_elements(conversion_snapshot->'semua_hasil')WITH ORDINALITY LOOP
+    v_mirror_output_quantity72:=lajur._jumlah_lot72(raw.x->>'jumlah_dasar',true);
+    IF(raw.x->>'urutan_hasil')::integer IS DISTINCT FROM raw.i-1 THEN
+     RAISE EXCEPTION USING ERRCODE='23514',MESSAGE='Urutan hasil konversi tidak cocok dengan snapshot kanonis';END IF;
+    SELECT value||jsonb_build_object('source_ordinal',ordinality::integer)INTO output
+     FROM jsonb_array_elements(s->'items')WITH ORDINALITY
+     WHERE value->>'direction'='in'AND(value->'origin'->>'canonical_item_ordinal')::integer=20+raw.i;
+    IF v_mirror_output_quantity72=0 THEN
+     IF raw.i=1 OR(raw.x->>'nilai')::bigint IS DISTINCT FROM 0 OR output IS NOT NULL THEN
+      RAISE EXCEPTION USING ERRCODE='23514',MESSAGE='Hasil nol harus tanpa nilai atau baris stok kanonis';END IF;
+     output:=jsonb_build_object('source_ordinal',NULL,'source_item_key','output:'||(20+raw.i),
+      'product_id',raw.x->>'produk','warehouse_id',s->'items'->0->>'warehouse_id','quantity_base','0','book_minor','0');
+    ELSE
+     IF output IS NULL OR output->>'product_id'IS DISTINCT FROM raw.x->>'produk'
+     OR(output->>'quantity_base')::numeric IS DISTINCT FROM v_mirror_output_quantity72
+     OR(output->>'book_minor')::bigint IS DISTINCT FROM(raw.x->>'nilai')::bigint THEN
+      RAISE EXCEPTION USING ERRCODE='23514',MESSAGE='Hasil positif tidak cocok dengan baris stok kanonis';END IF;
+     output:=jsonb_build_object('source_ordinal',output->'source_ordinal','source_item_key',output->>'source_item_key',
+      'product_id',output->>'product_id','warehouse_id',output->>'warehouse_id','quantity_base',output->>'quantity_base','book_minor',output->>'book_minor');
+    END IF;
+    outputs:=outputs||jsonb_build_array(output||jsonb_build_object('role',CASE raw.i WHEN 1 THEN'main'ELSE'byproduct'END));
    END LOOP;
-   SELECT(snapshot->>'total_biaya')::bigint INTO STRICT process FROM lajur.konversi_produk WHERE(perusahaan_id,id)=(t,event);
    result_outputs:=lajur._rencana_hasil_lot72(outputs,CASE WHEN material_known THEN material_total::bigint END,process,p_output_costs);
-   FOR output IN SELECT value FROM jsonb_array_elements(result_outputs->'outputs')LOOP
+   FOR output IN SELECT value FROM jsonb_array_elements(result_outputs->'outputs')WHERE(value->>'quantity_base')::numeric>0 LOOP
     lot:=md5('lajur/lot72/lot/'||eid::text||'/'||(output->>'source_item_key'))::uuid;
     newlots:=newlots||jsonb_build_array(jsonb_build_object('id',lot,'product_id',output->>'product_id','kind','conversion','quantity_base',output->>'quantity_base','book_minor',output->>'book_minor','operational_cost_minor',output->>'operational_cost_minor'));
     planned:=planned||jsonb_build_array(jsonb_build_object('source_ordinal',(output->>'source_ordinal')::integer,'lot_id',lot,'product_id',output->>'product_id','warehouse_id',output->>'warehouse_id',
