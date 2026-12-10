@@ -100,16 +100,16 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
-    "/api/v1/sales/returns/requests/{id}": {
+    "/api/v1/sales/returns/requests/status": {
         parameters: {
             query?: never;
             header?: never;
             path?: never;
             cookie?: never;
         };
-        get: operations["salesReturnRequestStatus"];
+        get?: never;
         put?: never;
-        post?: never;
+        post: operations["salesReturnRequestStatus"];
         delete?: never;
         options?: never;
         head?: never;
@@ -297,16 +297,30 @@ export interface components {
             can_create: boolean;
             hold_reason: string | null;
         };
+        SalesReturnSourceIdentity: {
+            source: components["schemas"]["SalesReturnSourceRef"];
+            number: string;
+            /** Format: date */
+            date: string;
+            customer: components["schemas"]["Choice"];
+            unit: string;
+        };
+        SalesReturnCurrentCapacity: {
+            quantity_available: components["schemas"]["Quantity"];
+            available_minor: components["schemas"]["Minor"];
+            can_create: boolean;
+        };
         SalesReturnSourceItem: {
             source_id: components["schemas"]["Id"];
             label: string;
             unit: string;
             base_unit: string;
             delivered_quantity: components["schemas"]["Quantity"];
-            quantity_available: components["schemas"]["Quantity"];
         };
         SalesReturnSource: {
-            summary: components["schemas"]["SalesReturnSourceSummary"];
+            summary: components["schemas"]["SalesReturnSourceIdentity"];
+            current_capacity: components["schemas"]["SalesReturnCurrentCapacity"] | null;
+            hold_reason: string | null;
             warehouse: components["schemas"]["Choice"];
             item: components["schemas"]["SalesReturnSourceItem"];
             vat_minor: components["schemas"]["Minor"];
@@ -861,13 +875,16 @@ export interface operations {
             query?: never;
             header: {
                 "X-Lajur-Company": components["schemas"]["Id"];
+                "X-CSRF-Token": string;
             };
-            path: {
-                id: components["schemas"]["Id"];
-            };
+            path?: never;
             cookie?: never;
         };
-        requestBody?: never;
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["SalesReturnApplyCommand"];
+            };
+        };
         responses: {
             /** @description Success */
             200: {

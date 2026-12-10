@@ -1,7 +1,7 @@
 import {useEffect,useRef,useState} from 'react';
 import {useDocumentGuard} from '../components/useDocumentGuard';
 import {ApiError,acknowledge,call,date,type ApplyCommand,type Pending,type Schema,type Session} from './api';
-/** A missing receipt does not prove rollback. This screen only reads status;
+/** A missing receipt does not prove rollback. This screen only requests a read-only status proof with the saved intent;
  * retry/cancel must await the canonical durable-request contract, not a 404. */
 export function SalesReturnRecovery({session,value,resolved}:{session:Session;value:Pending;resolved:(ack:Schema['SalesReturnApplied'])=>void}){
  const[busy,setBusy]=useState(false),[error,setError]=useState('');
@@ -11,7 +11,7 @@ export function SalesReturnRecovery({session,value,resolved}:{session:Session;va
  const check=async(signal?:AbortSignal)=>{
   if(lock.current||done.current)return;lock.current=true;setBusy(true);setError('');
   try{
-   const ack=await call<Schema['SalesReturnApplied']>('/requests/'+value.request_id,session,signal);
+   const ack=await call<Schema['SalesReturnApplied']>('/requests/status',session,signal,command,false);
    if(signal?.aborted||!mounted.current)return;
    acknowledge(session,value,ack);done.current=true;guard.release();resolved(ack);
   }catch(e){

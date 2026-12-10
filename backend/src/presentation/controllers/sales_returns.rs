@@ -30,20 +30,21 @@ pub async fn sources(s:Inject<Services>,r:Request)->Response{read(s,r,ReadKind::
 pub async fn source(s:Inject<Services>,Params(id):Params<String>,r:Request)->Response{read(s,r,ReadKind::Source,Some(id)).await}
 pub async fn choices(s:Inject<Services>,r:Request)->Response{read(s,r,ReadKind::Choices,None).await}
 pub async fn history(s:Inject<Services>,Params(id):Params<String>,r:Request)->Response{read(s,r,ReadKind::History,Some(id)).await}
-pub async fn request_status(s:Inject<Services>,Params(id):Params<String>,r:Request)->Response{read(s,r,ReadKind::Request,Some(id)).await}
-async fn command(s:Inject<Services>,r:Request,writing:bool)->Response{
+pub async fn request_status(s:Inject<Services>,r:Request)->Response{command(s,r,2).await}
+async fn command(s:Inject<Services>,r:Request,operation:u8)->Response{
  let ctx=match context(&r){Ok(v)=>v,Err(e)=>return error_response(e,None)};
  let c=match r.extension::<VerifiedBody>().and_then(|v|serde_json::from_slice::<Command>(&v.0).ok()){Some(v)=>v,None=>return error_response(Failure::invalid("body","Format atau kolom retur tidak sesuai."),None)};
  let request=c.request_id.clone();let(actor,case)=s.scope_sales_returns(ctx);
- if writing{match case.apply(&actor,c).await{Ok(v)=>success(v,200),Err(e)=>error_response(e,Some(&request))}}
+ if operation==1{match case.apply(&actor,c).await{Ok(v)=>success(v,200),Err(e)=>error_response(e,Some(&request))}}
+ else if operation==2{match case.status(&actor,c).await{Ok(v)=>success(v,200),Err(e)=>error_response(e,Some(&request))}}
  else{match case.preview(&actor,c).await{Ok(v)=>success(v,200),Err(e)=>error_response(e,Some(&request))}}
 }
-pub async fn preview(s:Inject<Services>,r:Request)->Response{command(s,r,false).await}
-pub async fn apply(s:Inject<Services>,r:Request)->Response{command(s,r,true).await}
+pub async fn preview(s:Inject<Services>,r:Request)->Response{command(s,r,0).await}
+pub async fn apply(s:Inject<Services>,r:Request)->Response{command(s,r,1).await}
 #[cfg(test)]mod tests{
  use super::*;
  fn company()->Id{Id::parse("11111111-1111-4111-8111-111111111111","company").unwrap()}
  #[test]fn no_authority_or_sql_can_be_inserted_as_a_selector(){for raw in["actor_id=x","company_id=x","q=x&q=y","order_by=sql","per_page=all","excluding_document=x"]{assert!(query(raw,ReadKind::Documents,None,company()).is_err());}}
- #[test]fn defaults_and_status_contract_are_explicit(){let q=query("q=beras+contoh",ReadKind::Documents,None,company()).unwrap();assert_eq!((q.page,q.per_page),(1,20));assert_eq!(q.q,"beras contoh");assert!(query("status=paid",ReadKind::Documents,None,company()).is_err());assert!(query("q=x",ReadKind::Request,Some(company().to_string()),company()).is_err());}
+ #[test]fn defaults_and_status_contract_are_explicit(){let q=query("q=beras+contoh",ReadKind::Documents,None,company()).unwrap();assert_eq!((q.page,q.per_page),(1,20));assert_eq!(q.q,"beras contoh");assert!(query("status=paid",ReadKind::Documents,None,company()).is_err());assert!(query("q=x",ReadKind::Source,Some(company().to_string()),company()).is_err());}
  #[test]fn correction_exclusion_is_only_a_typed_source_context(){assert!(query("excluding_document=11111111-1111-4111-8111-111111111111",ReadKind::Source,Some(company().to_string()),company()).unwrap().excluding_document.is_some());assert!(query("excluding_document=x",ReadKind::Source,Some(company().to_string()),company()).is_err());}
 }

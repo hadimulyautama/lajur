@@ -146,6 +146,26 @@ pub struct SourceSummary {
     pub can_create: bool,
     pub hold_reason: Option<String>,
 }
+/// Immutable source identity for historical detail. Current capacity is a
+/// separate optional read: an invalidated current version is not zero stock.
+#[derive(Clone, Debug)]
+#[cfg_attr(feature="channel",derive(serde::Serialize,serde::Deserialize))]
+#[cfg_attr(feature="channel",serde(deny_unknown_fields))]
+pub struct SourceIdentity {
+    pub source: SourceRef,
+    pub number: String,
+    pub date: String,
+    pub customer: Choice,
+    pub unit: String,
+}
+#[derive(Clone, Debug)]
+#[cfg_attr(feature="channel",derive(serde::Serialize,serde::Deserialize))]
+#[cfg_attr(feature="channel",serde(deny_unknown_fields))]
+pub struct CurrentCapacity {
+    pub quantity_available: String,
+    pub available_minor: String,
+    pub can_create: bool,
+}
 #[derive(Clone, Debug)]
 #[cfg_attr(feature="channel",derive(serde::Serialize,serde::Deserialize))]
 #[cfg_attr(feature="channel",serde(deny_unknown_fields))]
@@ -155,13 +175,14 @@ pub struct SourceItem {
     pub unit: String,
     pub base_unit: String,
     pub delivered_quantity: String,
-    pub quantity_available: String,
 }
 #[derive(Clone, Debug)]
 #[cfg_attr(feature="channel",derive(serde::Serialize,serde::Deserialize))]
 #[cfg_attr(feature="channel",serde(deny_unknown_fields))]
 pub struct Source {
-    pub summary: SourceSummary,
+    pub summary: SourceIdentity,
+    pub current_capacity: Option<CurrentCapacity>,
+    pub hold_reason: Option<String>,
     pub warehouse: Choice,
     pub item: SourceItem,
     pub vat_minor: String,
@@ -207,7 +228,7 @@ pub struct History {
     pub journal: Vec<JournalRef>,
 }
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
-pub enum ReadKind { Documents, Sources, Source, Document, History, Choices, Request }
+pub enum ReadKind { Documents, Sources, Source, Document, History, Choices }
 #[derive(Clone, Debug)]
 pub struct ReadQuery {
     pub company: Id,
@@ -228,5 +249,5 @@ impl ValidatedRead { pub fn query(&self)->&ReadQuery { &self.0 } }
 #[cfg_attr(feature="channel",serde(untagged))]
 pub enum ReadReply {
     Documents(Page<Summary>), Sources(Page<SourceSummary>), Source(Source),
-    Document(Detail), History(Page<History>), Choices(Page<Choice>), Request(Applied),
+    Document(Detail), History(Page<History>), Choices(Page<Choice>),
 }

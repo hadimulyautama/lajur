@@ -21,7 +21,7 @@ export function ReturnForm({session,source,stored,preset,action,onCancel,onAcces
  const guard=useDocumentGuard(form.formState.isDirty||choiceDirty,busy,uncertain);
  const command=useMemo<Command|null>(()=>{
   const amount=quantity(values.quantity);const reason=values.reason.trim();
-  if(!warehouse||!amount||!reason||!values.returned_on||(!source.summary.can_create&&!stored))return null;
+  if(!warehouse||!amount||!reason||!values.returned_on||!source.current_capacity?.can_create)return null;
   const input=deleting?old!:{returned_on:values.returned_on,items:[{source_id:source.item.source_id,quantity:amount,destination_warehouse_id:warehouse.value}],fiscal_evidence:source.fiscal_evidence_required?{reference:values.fiscal_reference.trim(),document_on:values.fiscal_on,confirmed:values.fiscal_confirmed}:null};
   if(!deleting&&source.fiscal_evidence_required&&(!values.fiscal_confirmed||!values.fiscal_reference.trim()||!values.fiscal_on))return null;
   return {...ids,company_id:session.company_id,revision:stored?.summary.revision??0,action:action??'create',source:stored?.source??source.summary.source,reason,input};
@@ -62,8 +62,8 @@ export function ReturnForm({session,source,stored,preset,action,onCancel,onAcces
    <div className="receiving-heading"><div><h2>{deleting?'Hapus':action?'Ubah':'Tambah'} Retur Pengiriman</h2><p>{stored?.summary.number&&<>{stored.summary.number} · </>}{source.summary.number} · {source.summary.customer.label}</p></div><button type="button" className="btn btn-outline-secondary" disabled={busy||uncertain} onClick={cancel}>← Kembali</button></div>
   <fieldset disabled={busy||uncertain||!session.capabilities.write} style={{border:0,padding:0,minWidth:0}}>
    {saveError&&<p role="alert" className="receiving-error">{saveError}</p>}
-   {!source.summary.can_create&&!stored&&<p role="alert">{source.summary.hold_reason??'Pengiriman ini belum dapat diretur.'}</p>}
-   <dl className="receiving-facts"><div><dt>Barang</dt><dd>{source.item.label}</dd></div><div><dt>Jumlah dikirim</dt><dd>{source.item.delivered_quantity} {source.item.unit}</dd></div><div><dt>Dapat diretur</dt><dd>{source.item.quantity_available} {source.item.unit}</dd></div></dl>
+   {!source.current_capacity?.can_create&&<p role="alert">{source.hold_reason??'Pengiriman ini belum dapat diretur.'}</p>}
+   <dl className="receiving-facts"><div><dt>Barang</dt><dd>{source.item.label}</dd></div><div><dt>Jumlah dikirim</dt><dd>{source.item.delivered_quantity} {source.item.unit}</dd></div><div><dt>Dapat diretur</dt><dd>{source.current_capacity?source.current_capacity.quantity_available+' '+source.item.unit:'Belum dapat ditentukan'}</dd></div></dl>
    <p className="receiving-note">Kondisi barang: <strong>layak jual</strong>. Barang akan kembali ke persediaan gudang tujuan. Barang rusak atau karantina belum didukung pada alur ini.</p>
    {deleting?<p>Hapus membalik catatan retur pada tanggal asal. Pengiriman dan jurnal asal tetap tersimpan; tidak ada refund kas.</p>:<div className="field-grid">
     <label>Tanggal retur{action?' asal':''}<input type="date" min={source.summary.date} max={session.today} readOnly={!!action} {...form.register('returned_on',{required:true})}/></label>

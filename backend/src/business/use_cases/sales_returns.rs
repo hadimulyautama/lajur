@@ -14,6 +14,9 @@ impl<R:SalesReturnsRepository> SalesReturns<R>{
     pub async fn apply(&self,actor:&Actor,command:Command)->Result<Applied,Failure>{
         let checked=validate(actor,command,true)?;self.repository.apply(actor,&checked).await
     }
+    pub async fn status(&self,actor:&Actor,command:Command)->Result<Applied,Failure>{
+        let checked=validate(actor,command,true)?;self.repository.status(actor,&checked).await
+    }
     pub async fn read(&self,actor:&Actor,query:ReadQuery)->Result<ReadReply,Failure>{
         let checked=validate_read(actor,query)?;self.repository.read(actor,&checked).await
     }
@@ -57,7 +60,7 @@ pub fn validate_read(actor:&Actor,q:ReadQuery)->Result<ValidatedRead,Failure>{
     if q.page==0||q.page>100_000||![10,20,50,100].contains(&q.per_page){
         return Err(Failure::invalid("page","Pilih halaman dan jumlah 10, 20, 50 atau 100 yang sah."));
     }
-    let requires_id=matches!(q.kind,ReadKind::Source|ReadKind::Document|ReadKind::History|ReadKind::Request);
+    let requires_id=matches!(q.kind,ReadKind::Source|ReadKind::Document|ReadKind::History);
     if requires_id!=q.id.is_some(){return Err(Failure::invalid("id","Identitas tidak sesuai jenis pembacaan."));}
     if q.excluding_document.is_some()&&q.kind!=ReadKind::Source{
         return Err(Failure::invalid("excluding_document","Konteks koreksi hanya tersedia pada sumber yang dipilih."));

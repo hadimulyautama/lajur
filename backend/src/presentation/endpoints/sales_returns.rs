@@ -9,7 +9,7 @@ pub fn register(r:&mut Router){
  r.get(&format!("{B}/sources"),c::sources);
  r.get(&format!("{B}/sources/{{id}}"),c::source);
  r.get(&format!("{B}/choices"),c::choices);
- r.get(&format!("{B}/requests/{{id}}"),c::request_status);
+ r.post(&format!("{B}/requests/status"),c::request_status);
  r.post(&format!("{B}/preview"),c::preview);
  r.post(&format!("{B}/commands"),c::apply);
 }

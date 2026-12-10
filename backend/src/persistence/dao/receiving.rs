@@ -64,6 +64,7 @@ pub enum Rpc {
     SalesReturnRead,
     SalesReturnPreview,
     SalesReturnApply,
+    SalesReturnStatus,
 }
 impl Rpc {
     fn writing(self)->bool {matches!(self,Self::Apply|Self::PurchaseApply|Self::AdvanceApply|Self::AdvanceCancel|Self::SupplierMoneyApply|Self::SupplierMoneyCancel|Self::LotConversionApply|Self::LotConversionCancel|Self::SalesReturnApply)}
@@ -77,7 +78,7 @@ pub fn unavailable() -> Failure {
 }
 fn unavailable_for(rpc: Rpc) -> Failure {
     match rpc {
-        Rpc::SalesReturnRead|Rpc::SalesReturnPreview|Rpc::SalesReturnApply => Failure {code:"unavailable",field:String::new(),message:"Retur Pengiriman belum tersedia; tidak ada perubahan dikonfirmasi."},
+        Rpc::SalesReturnRead|Rpc::SalesReturnPreview|Rpc::SalesReturnApply|Rpc::SalesReturnStatus => Failure {code:"unavailable",field:String::new(),message:"Retur Pengiriman belum tersedia; tidak ada perubahan dikonfirmasi."},
         Rpc::LotConversionRead | Rpc::LotConversionPreview | Rpc::LotConversionApply | Rpc::LotConversionCancel => Failure { code: "unavailable", field: String::new(), message: "Konversi per lot belum tersedia; tidak ada perubahan dikonfirmasi." },
         Rpc::SupplierMoneyRead | Rpc::SupplierMoneyPreview | Rpc::SupplierMoneyApply | Rpc::SupplierMoneyCancel => Failure { code: "unavailable", field: String::new(), message: "Transaksi pemasok belum tersedia; tidak ada perubahan dikonfirmasi." },
         _ => unavailable(),
@@ -182,7 +183,7 @@ impl Dao {
         let advances=matches!(rpc,Rpc::AdvanceRead|Rpc::AdvancePreview|Rpc::AdvanceApply|Rpc::AdvanceCancel);
         let supplier_money=matches!(rpc,Rpc::SupplierMoneyRead|Rpc::SupplierMoneyPreview|Rpc::SupplierMoneyApply|Rpc::SupplierMoneyCancel);
         let lot_conversion=matches!(rpc,Rpc::LotConversionRead|Rpc::LotConversionPreview|Rpc::LotConversionApply|Rpc::LotConversionCancel);
-        let sales_return=matches!(rpc,Rpc::SalesReturnRead|Rpc::SalesReturnPreview|Rpc::SalesReturnApply);
+        let sales_return=matches!(rpc,Rpc::SalesReturnRead|Rpc::SalesReturnPreview|Rpc::SalesReturnApply|Rpc::SalesReturnStatus);
         let unavailable=||unavailable_for(rpc);
         let expected = (if sales_return {super::sales_returns::REGISTRY_SHA}else if lot_conversion {super::lot_conversion::REGISTRY_SHA}else if supplier_money {super::supplier_money::REGISTRY_SHA}else if advances {super::advances::REGISTRY_SHA}else if purchasing {super::purchasing::REGISTRY_SHA}else{REGISTRY_SHA})
             .filter(|v| {
@@ -260,6 +261,7 @@ impl Dao {
                 Rpc::SupplierMoneyCancel=>sqlx::query_scalar(super::supplier_money::CANCEL_SQL).bind(Json(payload)).fetch_one(&mut *tx).await,
                 Rpc::SalesReturnRead=>sqlx::query_scalar(super::sales_returns::READ_SQL).bind(kind.ok_or_else(unavailable)?).bind(Json(payload)).fetch_one(&mut *tx).await,
                 Rpc::SalesReturnPreview=>sqlx::query_scalar(super::sales_returns::PREVIEW_SQL).bind(Json(payload)).fetch_one(&mut *tx).await,
+                Rpc::SalesReturnStatus=>sqlx::query_scalar(super::sales_returns::STATUS_SQL).bind(Json(payload)).fetch_one(&mut *tx).await,
                 Rpc::SalesReturnApply=>sqlx::query_scalar(super::sales_returns::APPLY_SQL).bind(Json(payload)).fetch_one(&mut *tx).await,
                 Rpc::LotConversionRead=>sqlx::query_scalar(super::lot_conversion::READ_SQL).bind(kind.ok_or_else(unavailable)?).bind(Json(payload)).fetch_one(&mut *tx).await,
                 Rpc::LotConversionPreview=>sqlx::query_scalar(super::lot_conversion::PREVIEW_SQL).bind(Json(payload)).fetch_one(&mut *tx).await,
@@ -304,6 +306,7 @@ mod failure_tests {
         assert!(Rpc::SalesReturnApply.writing());
         assert!(!Rpc::SalesReturnRead.writing());
         assert!(!Rpc::SalesReturnPreview.writing());
+        assert!(!Rpc::SalesReturnStatus.writing());
         assert!(super::unavailable_for(Rpc::SalesReturnApply).message.starts_with("Retur Pengiriman"));
         assert!(crate::persistence::dao::sales_returns::REGISTRY_SHA.is_none());
     }

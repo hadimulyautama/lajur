@@ -171,14 +171,6 @@
             "schema": {
               "$ref": "#/components/schemas/Id"
             }
-          },
-          {
-            "name": "X-Lajur-Company",
-            "in": "header",
-            "required": true,
-            "schema": {
-              "$ref": "#/components/schemas/Id"
-            }
           }
         ],
         "responses": {
@@ -753,40 +745,24 @@
         }
       }
     },
-    "/api/v1/sales/returns/requests/{id}": {
-      "get": {
+    "/api/v1/sales/returns/requests/status": {
+      "post": {
         "operationId": "salesReturnRequestStatus",
         "security": [
           {
             "session": []
           }
         ],
-        "parameters": [
-          {
-            "name": "id",
-            "in": "path",
-            "required": true,
-            "schema": {
-              "$ref": "#/components/schemas/Id"
-            }
-          },
-          {
-            "name": "X-Lajur-Company",
-            "in": "header",
-            "required": true,
-            "schema": {
-              "$ref": "#/components/schemas/Id"
-            }
-          },
-          {
-            "name": "X-Lajur-Company",
-            "in": "header",
-            "required": true,
-            "schema": {
-              "$ref": "#/components/schemas/Id"
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/SalesReturnApplyCommand"
+              }
             }
           }
-        ],
+        },
         "responses": {
           "200": {
             "description": "Success",
@@ -858,7 +834,26 @@
               }
             }
           }
-        }
+        },
+        "parameters": [
+          {
+            "name": "X-Lajur-Company",
+            "in": "header",
+            "required": true,
+            "schema": {
+              "$ref": "#/components/schemas/Id"
+            }
+          },
+          {
+            "name": "X-CSRF-Token",
+            "in": "header",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "minLength": 1
+            }
+          }
+        ]
       }
     },
     "/api/v1/sales/returns/preview": {
@@ -1722,6 +1717,55 @@
           "hold_reason"
         ]
       },
+      "SalesReturnSourceIdentity": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "source": {
+            "$ref": "#/components/schemas/SalesReturnSourceRef"
+          },
+          "number": {
+            "type": "string"
+          },
+          "date": {
+            "type": "string",
+            "format": "date"
+          },
+          "customer": {
+            "$ref": "#/components/schemas/Choice"
+          },
+          "unit": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "source",
+          "number",
+          "date",
+          "customer",
+          "unit"
+        ]
+      },
+      "SalesReturnCurrentCapacity": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "quantity_available": {
+            "$ref": "#/components/schemas/Quantity"
+          },
+          "available_minor": {
+            "$ref": "#/components/schemas/Minor"
+          },
+          "can_create": {
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "quantity_available",
+          "available_minor",
+          "can_create"
+        ]
+      },
       "SalesReturnSourceItem": {
         "type": "object",
         "additionalProperties": false,
@@ -1740,9 +1784,6 @@
           },
           "delivered_quantity": {
             "$ref": "#/components/schemas/Quantity"
-          },
-          "quantity_available": {
-            "$ref": "#/components/schemas/Quantity"
           }
         },
         "required": [
@@ -1750,8 +1791,7 @@
           "label",
           "unit",
           "base_unit",
-          "delivered_quantity",
-          "quantity_available"
+          "delivered_quantity"
         ]
       },
       "SalesReturnSource": {
@@ -1759,7 +1799,27 @@
         "additionalProperties": false,
         "properties": {
           "summary": {
-            "$ref": "#/components/schemas/SalesReturnSourceSummary"
+            "$ref": "#/components/schemas/SalesReturnSourceIdentity"
+          },
+          "current_capacity": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/SalesReturnCurrentCapacity"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "hold_reason": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ]
           },
           "warehouse": {
             "$ref": "#/components/schemas/Choice"
@@ -1776,6 +1836,8 @@
         },
         "required": [
           "summary",
+          "current_capacity",
+          "hold_reason",
           "warehouse",
           "item",
           "vat_minor",

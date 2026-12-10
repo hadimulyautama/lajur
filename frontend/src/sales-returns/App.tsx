@@ -45,6 +45,7 @@ function Editor({session,access,uncertain,applied}:{session:Session;access:()=>v
  const guard=id?(mode==='duplikat'?d.data!.actions.duplicate:action?d.data!.actions[action]:undefined):undefined;
  if(id&&(!guard||!guard.allowed))return <State error={new Error(guard?.reason??'Tindakan tidak tersedia.')}/>;
  if(!s.data)return <State error={s.error} retry={()=>void s.refetch()}/>;
+ if(action&&d.data&&JSON.stringify(s.data.summary.source)!==JSON.stringify(d.data.document.source))return <State error={new Error('Pengiriman sumber telah dikoreksi. Riwayat retur tetap tersedia; tindakan ini belum dapat dilanjutkan.')}/>;
  return <ReturnForm session={session} source={s.data} stored={action?d.data?.document:undefined} preset={mode==='duplikat'?d.data?.document:undefined} action={action} onAccessLost={access} onUncertain={uncertain} onApplied={applied} onCancel={()=>navigate(id?'/dokumen/'+id:listReturn(location.state?.returnTo,'/sumber'),{state:location.state})}/>;
 }
 /** Parent supplies the authenticated company context. Scope change remounts the
