@@ -1,0 +1,6 @@
+{
+  "memory.events": "low 0\nhigh 0\nmax 35\noom 0\noom_kill 4\noom_group_kill 0\n",
+  "memory.current": "53940224\n",
+  "memory.peak": "499998720\n",
+  "memory.max": "499998720\n"
+}

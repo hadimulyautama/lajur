@@ -1,0 +1,9 @@
+{
+  "status": "VERIFIED_FINISHED_OWNED_FIXTURE_REMOVED",
+  "container": "37382c029746932fcee505179a01173b46d3eeb9041feaca442d8753a5509ccf",
+  "operation": "5282a1aedd9f4104aac9dee7e0284e9a",
+  "open_test_clients_before_cleanup": 0,
+  "removed": 1,
+  "beta_touched": false,
+  "evidence_preserved": true
+}

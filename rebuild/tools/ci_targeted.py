@@ -10,7 +10,7 @@ import subprocess
 import sys
 
 RULES=(
-    (('rebuild/app/catalogue_batch95.py','rebuild/app/financial_startup74.py'),('test_catalogue_batch95.py','test_financial_startup74.py','test_readiness_dedup94.py','test_payment_correction_startup73.py','test_lot_startup72.py','test_health_catalogue.py')),
+    (('rebuild/app/read_snapshot95.py',),('test_read_snapshot95.py','test_financial_startup74.py','test_readiness_dedup94.py','test_health_catalogue.py','test_aset_ui62.py')),
     (('rebuild/app/payment_correction*.py','rebuild/tools/payment_correction73*.py','backend/migrations/0073_*.sql','rebuild/tests/test_payment_correction*.py'),('test_payment_correction*.py','test_supplier_money*.py','test_lot_startup72*.py','test_aset_system_successor70.py','test_aset_reader72.py','test_pembelian_bayar.py','test_rekonsiliasi_wiring61.py')),
     (('rebuild/app/supplier_money*.py','rebuild/tools/purchasing71_source.py','backend/migrations/0071_*.sql'),('test_supplier_money*.py','test_advances_startup70.py','test_pembelian_bayar.py','test_purchasing_web.py','test_receiving_ingress.py')),
     (('rebuild/app/lot_*.py','rebuild/tools/physical72_source.py','rebuild/tools/package72*.py','backend/migrations/0072_*.sql'),('test_lot_*.py','test_lot72*.py','test_package72_tools.py','test_konversi*.py','test_dasar_biaya.py','test_manufaktur*.py','test_purchasing_web.py','test_receiving_ingress.py')),

@@ -1,29 +1,24 @@
-# Checkpoint optimasi katalog 95
+# Optimasi metadata #95 — revisi snapshot
 
-Baseline Beta: #94, 3aacba514d5daec688f157c925e06a3ee86ba300, skema 0074. Kandidat lokal perf/katalog-sql-des11, belum dirilis saat checkpoint disusun. Satu pemilik implementasi/rilis.
+## Status
 
-## PERF95-01 — P1 — pembentukan katalog berulang
+Kandidat batch awal 6e94fcc ditarik setelah smoke hosted gagal dan OOM PostgreSQL. Beta sudah dipulihkan ke #94 3aacba5, deployment 76d6c7f8-a498-4595-af12-bc6863fd4cd1; health, empat worker dan integritas agregat terverifikasi. Lihat phase95/INCIDENT95-SUMMARY.md. Revisi ini belum diklaim tayang sebelum exact runtime diverifikasi.
 
-`financial_startup74.ready/async_ready` menjalankan 69 predicate, termasuk 31 katalog dengan format identik dan lingkup berbeda. Tiap katalog membangun ulang metadata JSON, ACL, RLS, constraint, trigger, indeks dan badan fungsi. Metadata lingkup terbaru menghasilkan JSON teks 1.390.689 byte pada fixture ini. Pembentukan JSON p50 200,027 ms dan JSON + hash p50 204,307 ms (8 sampel per varian); sampel kecil/berisik tidak membuktikan biaya hashing dominan. Tidak ada perubahan JIT global.
+## PERF95-02 — P1 — validasi metadata berulang dalam satu snapshot
 
-Solusi: `rebuild/app/catalogue_batch95.py` membentuk atom metadata sekali dalam satu pernyataan SQL, lalu tetap menghitung dan mencocokkan SELURUH 31 hash asal secara terpisah. 38 predicate lain tetap diperiksa dalam urutan dan tipe yang sama. Tidak memakai hash gabungan sebagai pengganti kontrak. Tidak ada cache hasil lintas request/koneksi; cache proses hanya menyimpan SQL yang dikompilasi dari konstanta kode. Template yang tidak dikenal memakai validasi lama.
+Readiness dan pembaca aset berulang kali menanyakan metadata yang sama dalam transaksi baca RR yang sama. Solusi final memakai `read_snapshot95.ReadSnapshot`, turunan mesin `HealthCatalogue` yang sudah ada. Hanya hasil query metadata yang persis ada pada manifest boleh dipakai ulang, pada satu koneksi tenant milik satu scope. Query data biasa tetap dijalankan dan tidak di-cache. Semua SQL dan hash/ACL/RLS/predicate finansial asli dipertahankan, termasuk async; tidak ada query batch. Penulisan dan preview tulis tidak dibungkus. Exit, commit, rollback, cursor/transaction escape, kontrol sesi/transaksi atau error membuang/menonaktifkan cache. Tidak ada TTL atau cache hasil lintas request/tenant.
 
-`HealthCatalogue.read_catalogues` mempertahankan reuse hanya pada satu instance request dan snapshot RR/read-only yang sudah ada. Query disusun internal dari predicate asli; pemanggil tidak bisa memasangkan SQL sembarang dengan key cache. Jalur worker async memakai pemeriksaan yang sama.
+## Bukti dan batas
 
-## Bukti
+- 40 tes unit delta lulus (13 snapshot/lifecycle/wiring, 27 UI Aset); kontrak finansial dan health kembali byte-identik #94 sehingga bukti lama digunakan kembali. Exact targeted CI tetap gerbang berikutnya. CI penuh tidak dijalankan.
+- Native PG18.7, dua tenant, TLS verify-full, 0,5 CPU/500 MB, ABBA 20 sampel/varian. Untuk DUA validasi berurutan dalam satu snapshot: query 144 → 71; p50 3.503,324 → 1.887,494 ms; p95 3.627,704 → 1.994,110 ms; p99/maksimum 3.680,758 → 2.011,524 ms. Ini komponen berpasangan, bukan satu panggilan readiness, HTTP, atau skala besar. Perubahan terakhir hanya penanganan query data di luar whitelist; jalur whitelist yang diukur tetap sama.
+- Lima pembaca bersamaan, tanpa error atau OOM. Pembanding awal identik: CPU container 23,44 → 12,62 detik dan puncak memori tersampel 409,8 → 362,9 MB. Klien uji berada dalam container PG yang sama. Setelah runtime HTTP/dependensi dihangatkan, uji final lima pembaca tetap tanpa OOM/error, peak 417,8 MB dari batas 500 MB; angka ini bukan pembanding resource setara dengan baseline awal.
+- ASGI app asli pada kode final, login/pilih perusahaan normal. Aset Tetap 200 dengan 223 hit metadata dari 367 pemanggilan (query data tetap ke server); Pembelian Aset 200, Pembelian 200, Jurnal Umum 200 dan health 200. Respons lengkap satu sampel masing-masing sekitar 4,00 / 2,01 / 2,10 / 2,11 / 4,57 detik. Bukan p95 hosted/browser. Masih di atas sasaran, diterima sebagai tahap awal sesuai ralat Pak Wahid, dengan audit lanjutan tetap terbuka.
+- Native sync/async dua tenant lulus; foreign journal count nol. 213 tabel bisnis identik sebelum/sesudah, nol jurnal tidak seimbang atau baris lintas tenant. POST hanya autentikasi/pilih perusahaan pada fixture. Tidak ada uji tulis Beta.
+- Fixture selesai dibersihkan sesudah proof disimpan; sumber dan bukti tidak dihapus. Tidak ada migrasi, writer, perubahan jurnal/stok/utang/DP/PPN, RBAC, flag atau sumber database.
 
-- 94 unit terarah lulus, termasuk oracle negatif tiap 69 predicate, tipe, error, short-circuit, kontrak lama, async dan cache health. Lihat phase95/FINAL-TEST-SUMMARY.json. Ini bukan CI penuh.
-- Native PostgreSQL 18.7, dua tenant, TLS verify-full, 0,5 CPU / 500 MB, satu ABBA, 20 sampel per varian, fresh TLS tiap sampel. Query komponen 72 → 42. Readiness p50 1.802,834 → 1.102,530 ms; p95 1.899,637 → 1.282,111 ms (32,5% lebih rendah); p99/maksimum 1.922,717 → 1.299,109 ms. P99 sama maksimum pada n=20. Ini komponen, bukan latency HTTP/Railway atau skala 100 ribu–10 juta.
-- Tambahan setelah ABBA hanya cabang HealthCatalogue; AST jalur Trace tak berubah dibuktikan dalam ABBA-DELTA-APPLICABILITY.json. Jalur health baru diuji terpisah pada exact kode final.
-- ASGI app asli, login/pilih perusahaan normal, GET Aset Tetap, Pembelian Aset, Pembelian, Jurnal Umum dan health semuanya 200 tanpa kegagalan loader. Respons lengkap satu sampel 1,41–5,78 detik; health 3,03 detik. Bukan angka p95 atau browser/render. Aset Tetap masih menjadi kandidat profiling berikutnya.
-- Native sync dan async dua tenant lulus; foreign journal count nol. 213 tabel bisnis identik sebelum/sesudah, nol jurnal tidak seimbang dan nol baris jurnal lintas tenant. Auth POST hanya login/pilih perusahaan pada fixture. Tidak ada POST bisnis.
-- Percobaan lookup fungsi trigger tidak menunjukkan manfaat yang jelas dan tidak diterapkan. Prototipe hash gabungan tidak dipakai. Kegagalan HTTP awal berasal dari assertion QA yang menghitung alert navigasi tersembunyi; oracle diperbaiki dan QA final lulus, bukan perubahan UI.
-- FastAPI 0.115.6, psycopg 3.3.6, httpx 0.28.1. Resource CPU/RAM PostgreSQL dan I/O end-to-end belum diukur sebagai before/after; jangan mengklaim penurunan resource dari penurunan query saja.
+## Promosi dan rollback
 
-## Status dan promosi
+Push revisi ke PR #95 yang sama, base #94. Tunggu targeted checks exact dan review scope resmi Railway. Hanya pin sumber web dipindahkan ke revisi exact, mengganti pin batch yang ditolak. Database tetap 40907c8/skema 0074. Rollback kode memakai build #94, tidak menimpa database. Verifikasi runtime, HTTPS, empat heartbeat, smoke baca-saja dan tidak ada kenaikan OOM/recovery setelah aktivasi sebelum menyatakan RELEASED.
 
-Sasaran 250 ms interaktif / p95 200 ms daftar belum tercapai. Sesuai ralat Pak Wahid, ini sasaran engineering, bukan penghalang mutlak rilis awal setelah optimasi wajar serta gerbang fungsi/integritas aman.
-
-Kandidat hanya kode pembaca/validasi dan tes; tidak ada migrasi, writer, jurnal, stok, utang, DP, PPN, RBAC atau flag yang diubah. Rollback kode ke exact #94 3aacba5 pada skema 0074; tidak restore database. Push cabang privat, PR berbasis #94, tunggu checks terarah exact, review patch Railway hanya dua field sumber web, deploy resmi, lalu verifikasi runtime/HTTPS/health dan smoke baca-saja bila sesi tersedia. Tidak mengubah sumber DB 40907c8 atau mengulang migrasi.
-
-Audit P0/P1 keseluruhan masih terbuka: skala 100 ribu/1 juta/10 juta, konkurensi 1–100, profil cold/warm, CPU/RAM/I/O/pool/lock, seluruh modul serta latency klik-ke-data belum dituntaskan. P0 bukti di atas tidak disamakan dengan audit seluruh alur bisnis.
+Audit keseluruhan belum selesai: skala 100 ribu/1 juta/10 juta dan 1–100 pengguna, seluruh modul, p95 HTTP, SQL/pool/lock/I/O serta UI harus dituntaskan bertahap. Sasaran 250 ms dan p95 daftar 200 ms tetap sasaran optimasi, bukan syarat mutlak rilis awal; integritas dan hak tetap wajib.

@@ -3,7 +3,6 @@ import hashlib,sys,unittest
 from pathlib import Path
 from unittest.mock import patch
 sys.path.insert(0,str(Path(__file__).resolve().parents[1]))
-from app import catalogue_batch95
 from app import financial_startup74 as gate,payment_correction_startup73 as prior,lot_startup72 as lot,aset_gate62 as assets
 class Cursor:
  def __init__(self,row):self.row=row
@@ -13,13 +12,6 @@ class Connection:
  def execute(self,q,p=None):
   self.calls.append((q,p))
   if q in self.overrides:return Cursor(self.overrides[q])
-  if self.schema>=74:
-   checks=tuple(gate.catalogue_checks());plan=catalogue_batch95._plan(checks)
-   if plan is not None and (q,p)==plan[0]:
-    catalogues=catalogue_batch95._catalogues(checks)
-    rows=[self.overrides.get(sql,(e,)) for sql,params,e in catalogues]
-    if any(type(row)is not tuple or len(row)!=1 for row in rows):return Cursor(None)
-    return Cursor(tuple(row[0]for row in rows))
   if q in(gate.FOOTPRINT,gate.AVAILABLE):return Cursor((self.schema>=74,))
   if q in(prior.FOOTPRINT,prior.AVAILABLE):return Cursor((self.schema>=73,))
   if q in(lot.FOOTPRINT,lot.AVAILABLE,assets.FOOTPRINT):return Cursor((True,))

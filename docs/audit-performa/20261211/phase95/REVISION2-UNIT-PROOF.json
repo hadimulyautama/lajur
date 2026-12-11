@@ -1,0 +1,8 @@
+{
+  "status": "PASS_DELTA_UNITS",
+  "read_snapshot95": 13,
+  "aset_ui62": 27,
+  "total": 40,
+  "reused_evidence": "Unchanged financial_startup74 and health_catalogue exact #94; prior evidence retained. Exact targeted CI still required on revision head.",
+  "full_ci": false
+}
