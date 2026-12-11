@@ -1,6 +1,6 @@
 //! Exact reviewed combined74 fixture contract; no environment pin override.
 //! Beta assembly remains blocked until end-to-end and release gates pass.
-pub const REGISTRY_SHA:Option<&str>=Some("3e51b41a26c652db0e6ebb906d1d6e1eab29841a7dfbff2dc92e2110ebdfd30a");
+pub const REGISTRY_SHA:Option<&str>=Some("71f8d9ca93e8342b93edfa37a6495a0daa0c8c4342048846c54d7e67d58db206");
 pub const PRESENT_SQL:&str="SELECT to_regprocedure('lajur.registri_inti_keuangan74()')IS NOT NULL";
 pub const REGISTRY_SQL:&str="SELECT lajur.registri_inti_keuangan74()";
 // Keep the existing dispatcher envelope. Materialize one invocation so even the

@@ -1,0 +1,8 @@
+"""Reuse the reviewed owned-runtime drain; all financial/browser work finished."""
+from pathlib import Path
+import ast,json,subprocess
+W=Path(__file__).resolve().parents[2];Q=W/'docs/qa/direct_return74';r=json.loads((Q/'HTTP74-INTEGRATED2-PRESENTATION.json').read_text());m=json.loads((Q/'FIXTURE74-SOURCE73-integrated2.json').read_text());qa=json.loads((Q/'browser/RETUR74-INTEGRATED2-HISTORY.json').read_text());assert qa['status']=='PASS_ACTUAL_HISTORY_COMPLETION_READ_ONLY'and qa['current']is None and r['container']==m['container'];o=Q/'HTTP74-INTEGRATED2-DRAIN.json';assert not o.exists()
+s=ast.parse((W/'tests/direct_return74/stop_owned_runtime.py').read_text());child=next(x.value.value for x in s.body if isinstance(x,ast.Assign)and any(isinstance(t,ast.Name)and t.id=='child'for t in x.targets));d=['/usr/local/bin/docker','--context','desktop-linux'];meta=json.loads(subprocess.check_output(d+['inspect',m['container']]))[0];assert meta['Config']['Labels']['lajur.operation']==m['operation']and meta['HostConfig']['NetworkMode']=='none'
+o.write_text(json.dumps(dict(status='INTENT_DRAIN_EXACT_OWNED_RUNTIME',container=r['container'],operation=m['operation'],pid=r['pid']),indent=2)+'\n');x=subprocess.run(d+['exec','-i',r['container'],'/usr/local/bin/python','-B','-c',child],input=json.dumps(r).encode(),capture_output=True,timeout=60)
+if x.returncode:o.with_suffix('.stderr.log').write_bytes(x.stderr);raise RuntimeError('Drain outcome must be read back, never repeated blindly')
+v=json.loads(x.stdout);v['operation']=m['operation'];o.write_text(json.dumps(v,indent=2)+'\n');print(json.dumps(v))

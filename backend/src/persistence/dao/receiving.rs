@@ -308,7 +308,7 @@ mod failure_tests {
         assert!(!Rpc::SalesReturnPreview.writing());
         assert!(!Rpc::SalesReturnStatus.writing());
         assert!(super::unavailable_for(Rpc::SalesReturnApply).message.starts_with("Retur Pengiriman"));
-        assert_eq!(crate::persistence::dao::sales_returns::REGISTRY_SHA,Some("3e51b41a26c652db0e6ebb906d1d6e1eab29841a7dfbff2dc92e2110ebdfd30a"));
+        assert_eq!(crate::persistence::dao::sales_returns::REGISTRY_SHA,Some("71f8d9ca93e8342b93edfa37a6495a0daa0c8c4342048846c54d7e67d58db206"));
     }
     #[test]
     fn unavailable_message_uses_the_requested_module() {

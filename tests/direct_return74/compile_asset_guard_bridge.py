@@ -17,7 +17,7 @@ for r in data['functions']:
   b=a+"\n IF lajur._aset_diretur74(t,p.perolehan_id)THEN RAISE EXCEPTION USING ERRCODE='P0003',MESSAGE='Nilai buku sudah dipakai oleh retur aset aktif; perubahan penyusutan ditahan';END IF;"
  elif name=='simpan_nonstok_kandidat':
   a=' IF NOT FOUND THEN RAISE NO_DATA_FOUND;END IF;\n -- Lock the same source/master/account/period objects'
-  b=" IF NOT FOUND THEN RAISE NO_DATA_FOUND;END IF;\n IF p_aksi='balik'AND lajur._aset_diretur74(t,p_id)AND EXISTS(SELECT FROM lajur.event_nonstok_kandidat src WHERE(src.perusahaan_id,src.perolehan_id,src.id,src.jenis)=(t,p_id,p_asal,'akui'))THEN RAISE EXCEPTION USING ERRCODE='P0003',MESSAGE='Pengakuan aset mempunyai retur aktif; jurnal asal tetap utuh';END IF;\n -- Lock the same source/master/account/period objects"
+  b=" IF NOT FOUND THEN RAISE NO_DATA_FOUND;END IF;\n IF p_aksi='balik'AND lajur._aset_diretur74(t,p_id)AND EXISTS(SELECT FROM lajur.event_nonstok_kandidat return_source74 WHERE(return_source74.perusahaan_id,return_source74.perolehan_id,return_source74.id,return_source74.jenis)=(t,p_id,p_asal,'akui'))THEN RAISE EXCEPTION USING ERRCODE='P0003',MESSAGE='Pengakuan aset mempunyai retur aktif; jurnal asal tetap utuh';END IF;\n -- Lock the same source/master/account/period objects"
  elif name=='jalankan_susut_aset62':
   a=" ELSE\n  SELECT coalesce(max(x.ordinal),0)+1 INTO n FROM lajur.pelaksanaan_susut63"
   b=" ELSE\n  IF lajur._aset_diretur74(t,p.perolehan_id)THEN RETURN jsonb_build_object('jenis','dihentikan','jurnal',NULL,'alasan','Unit aset sudah diretur');END IF;\n  SELECT coalesce(max(x.ordinal),0)+1 INTO n FROM lajur.pelaksanaan_susut63"

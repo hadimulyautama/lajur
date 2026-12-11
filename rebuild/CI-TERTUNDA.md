@@ -1498,3 +1498,7 @@ FullCI NOT_RUN; belum push/PR/deploy. Reuse31frontend dan12runtime terbatas sesu
 ### Integrasi74 11Desember — module3e51b41 (fixture only)
 
 Komposisi31fragmen, pin/metadata baru,22tesgate74/73 dan native readiness A/B TLS lulus. 7ingress+4shell+4bootstrap+3presentasidelta, TypeScript/Vite dan buildruntime e72b499 lulus;31UI/12runtime lama reused terbatas pada cakupan unchanged. ActualChromium1366/390 menutup Batal, satucreate, DuplikatBatal, Ubah/Hapus, tenantdenied dan riwayat3versi/4jurnal; create200 sesuaiOpenAPI tidakdirepost sesudah kesalahanharness201. Compiler/cache selesai dibersihkan; fixturePG masihaktif untuk delta tersisa. FullCI NOT_RUN, belumpush/PR/deploy. DPbudgetbridge c59 source-only belumassembler; nativeDP/replay/race/historicalasset65/requestrecovery/finalrestore+operator/requiredchecks masihgerbang. Detail receipts/hash/limitations ada di QA-RETUR-PENGIRIMAN74-CHECKPOINT.md.
+
+
+### 11 Desember — paket74 komposisi final32, masih lokal
+Pin final71f8d9ca/catalog4fe185ba; delta alias pengakuan65 dan dua budgetDP.11 tes metadata terarah, full73→32 rollback/install, TLS readiness, genuine65, tiga jurnal worker, dua urutan race dan restore215tabel lulus; rujuk docs/QA-RETUR-PENGIRIMAN74-CHECKPOINT.md dan raw INTEGRATED74-FINAL32-CHECKPOINT.json. Build runtime89ea6f1aa67a lulus; bukti unchanged digunakan ulang. CI penuh NOT_RUN, push/deploy belum, requiredchecks belum diputuskan. Native six-payment-bridge dan coupledtax/DP serta finaloperator/recovery masih HOLD. Fixture aktif untuk sisa QA, compiler selesai sudah dihapus.
