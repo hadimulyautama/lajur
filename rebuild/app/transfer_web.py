@@ -220,7 +220,7 @@ def choices(request:Request,jenis:str,company:UUID,q:str='',selected:str='',page
         exact=domain.opening.uuid(selected,'data') if selected else None
         with web._principal(active,read_snapshot=True) as conn:
             if not available(conn):raise HTTPException(503,'Pilihan transfer belum siap.')
-            result=domain.opening.choices(conn,jenis,q,[exact] if exact and jenis=='barang' else exact,page)
+            result=domain.opening.choices(conn,jenis,q,[exact] if exact and jenis=='barang' else exact,page,bounded=True)
     except domain.IsianTidakValid as exc:return checked_json(request,active,dict(error=str(exc)),422)
     return checked_json(request,active,result)
 

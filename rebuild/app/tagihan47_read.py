@@ -3,6 +3,7 @@
 A selected page is bounded before loading its item balances. Opening a document
 never adopts it, allocates money, issues a number or creates an audit event.
 """
+from .choice_paging import choice_page
 from copy import deepcopy
 from uuid import UUID
 from .penjualan_kontrak47 import BASE, Invalid
@@ -126,24 +127,23 @@ def journals(conn, ident, page=1):
                  url='/jurnal/'+str(row[0])) for row in rows]
 
 
-def choices(conn, kind, query='', selected=(), page=1):
+def choices(conn, kind, query='', selected=(), page=1, *, bounded=False):
     _page(page)
     if type(query) is not str or len(query) > 160 or len(selected) > 40:
         raise Invalid('pilihan', 'Pencarian tidak sah.')
     if kind in ('produk', 'pelanggan', 'ppn'):
-        return penawaran_read.choices(conn, kind, query, selected, page)
+        return penawaran_read.choices(conn, kind, query, selected, page, bounded=bounded)
     if kind in ('gudang', 'piutang', 'pendapatan'):
         # Legacy lookup already mirrors canonical account classification. Fetch
         # each selected value only when redisplaying an existing limited form.
         if len(selected) > 1 and kind != 'pendapatan':
             raise Invalid('pilihan', 'Pilih satu nilai.')
-        result = legacy.choices(conn, kind, query, selected[0] if selected else None, page)
+        result = legacy.choices(conn, kind, query, selected[0] if selected else None, page, bounded=bounded)
         if kind == 'pendapatan' and len(selected) > 1:
-            known = {row['value']: row for row in result['items']}
             rows = conn.execute('SELECT kode,nama,aktif FROM lajur.rekening WHERE kode=ANY(%s::text[])',
                                 (list(selected),)).fetchall()
-            known.update({row[0]: dict(value=row[0], label=row[0]+' · '+row[1]+(' · Diarsipkan' if not row[2] else '')) for row in rows})
-            result['items'] = list(known.values())
+            retained = [dict(value=row[0], label=row[0]+' · '+row[1]+(' · Diarsipkan' if not row[2] else '')) for row in rows]
+            result = choice_page(result['items'], retained, page=page, more=result['more'], bounded=bounded)
         return result
     raise Invalid('pilihan', 'Jenis pilihan belum tersedia.')
 

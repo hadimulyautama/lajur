@@ -1,4 +1,5 @@
 """Bounded company quote reads; canonical snapshots stay in PostgreSQL."""
+from .choice_paging import PAGE_SIZE as CHOICE_SIZE,choice_page
 from uuid import UUID
 from . import penawaran as domain
 from .list_paging import size,offset
@@ -42,13 +43,13 @@ def receipt(conn,key,actor):
     row=conn.execute('SELECT akar_id,id,revisi,payload FROM lajur.versi_penawaran43 WHERE permintaan_id=%s AND pengguna_id=%s',(key,actor)).fetchone()
     return dict(zip(('id','event','revisi','payload'),row,strict=True))if row else None
 
-def choices(conn,kind,query='',selected=(),page=1):
+def choices(conn,kind,query='',selected=(),page=1,*,bounded=False):
     if len(query)>160 or not 1<=page<=100000 or len(selected)>40:
         raise domain.Invalid('pilihan','Pencarian tidak sah.')
     ids=[UUID(str(x))for x in selected if x]
     if kind=='pelanggan':
         statement="SELECT id,nama,aktif FROM lajur.kontak WHERE 'pelanggan'=ANY(tipe) AND "
-        rows=conn.execute(statement+"aktif AND strpos(lower(nama),lower(%s))>0 ORDER BY lower(nama),id LIMIT 41 OFFSET %s",(query,(page-1)*40)).fetchall()
+        rows=conn.execute(statement+"aktif AND strpos(lower(nama),lower(%s))>0 ORDER BY lower(nama),id LIMIT 21 OFFSET %s",(query,(page-1)*CHOICE_SIZE)).fetchall()
         exact=conn.execute(statement+'id=ANY(%s::uuid[])',(ids,)).fetchall()if ids else []
         def display(r):return dict(value=str(r[0]),label=r[1]+(' · Diarsipkan'if not r[2]else''))
     elif kind=='produk':
@@ -56,17 +57,17 @@ def choices(conn,kind,query='',selected=(),page=1):
          (SELECT jsonb_agg(jsonb_build_object('value',s.kode,'label',s.nama)ORDER BY s.kode) FROM lajur.satuan s
          WHERE s.perusahaan_id=p.perusahaan_id AND(s.kode=p.dasar OR EXISTS(SELECT FROM lajur.konversi_satuan k WHERE(k.perusahaan_id,k.produk_id,k.satuan)=(p.perusahaan_id,p.id,s.kode))))
          FROM lajur.produk p WHERE p.dijual AND """
-        rows=conn.execute(statement+"p.aktif AND(strpos(lower(p.nama),lower(%s))>0 OR strpos(lower(p.sku),lower(%s))>0)ORDER BY lower(p.nama),p.id LIMIT 41 OFFSET %s",(query,query,(page-1)*40)).fetchall()
+        rows=conn.execute(statement+"p.aktif AND(strpos(lower(p.nama),lower(%s))>0 OR strpos(lower(p.sku),lower(%s))>0)ORDER BY lower(p.nama),p.id LIMIT 21 OFFSET %s",(query,query,(page-1)*CHOICE_SIZE)).fetchall()
         exact=conn.execute(statement+'p.id=ANY(%s::uuid[])',(ids,)).fetchall()if ids else []
         def display(r):return dict(value=str(r[0]),label=r[1]+' · '+r[2]+(' · Diarsipkan'if not r[7]else''),data=dict(id=str(r[0]),revisi=str(r[3]),dasar=r[4],jual=str(r[5])if r[5]is not None else'',deskripsi=r[6],satuan=r[8]or[]))
     elif kind=='ppn':
         statement="""SELECT v.id,p.kode,p.nama,v.tarif,v.mulai,v.sampai,p.aktif,v.perlakuan FROM lajur.versi_pajak v JOIN lajur.pajak p ON(p.perusahaan_id,p.id)=(v.perusahaan_id,v.pajak_id) WHERE p.arah='jual' AND v.perlakuan IN('terutang','nol') AND v.metode IN('umum','nilai_lain') AND """
-        rows=conn.execute(statement+"p.aktif AND(strpos(lower(p.nama),lower(%s))>0 OR strpos(lower(p.kode),lower(%s))>0)ORDER BY p.kode,v.mulai DESC,v.id LIMIT 41 OFFSET %s",(query,query,(page-1)*40)).fetchall()
+        rows=conn.execute(statement+"p.aktif AND(strpos(lower(p.nama),lower(%s))>0 OR strpos(lower(p.kode),lower(%s))>0)ORDER BY p.kode,v.mulai DESC,v.id LIMIT 21 OFFSET %s",(query,query,(page-1)*CHOICE_SIZE)).fetchall()
         exact=conn.execute(statement+'v.id=ANY(%s::uuid[])',(ids,)).fetchall()if ids else []
         def display(r):return dict(value=str(r[0]),label=r[1]+' · '+r[2]+' · '+(str(r[3])+'%'if r[3]is not None else r[7])+' · '+tanggal_tampil(r[4])+(' · Diarsipkan'if not r[6]else''))
     else:raise domain.Invalid('pilihan','Jenis pilihan tidak tersedia.')
-    items={str(r[0]):display(r)for r in[*rows[:40],*exact]}
-    return dict(items=list(items.values()),more=len(rows)>40,page=page)
+    return choice_page([display(r) for r in rows[:CHOICE_SIZE]],[display(r) for r in exact],
+                       page=page,more=len(rows)>CHOICE_SIZE,bounded=bounded)
 
 def options(conn,values):
     raw=values['raw'];items=raw.get('item',[])

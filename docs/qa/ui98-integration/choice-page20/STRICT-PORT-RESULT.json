@@ -1,0 +1,32 @@
+{
+  "status": "PASS",
+  "actual_function": "frontend/src/legacy/ports.ts:pageFromPort",
+  "actual_ts_sha256": "780ced055a4a0cb6b051a3e5a69f3fe17dda93642828bdd03680681d4bca796d",
+  "pages": [
+    {
+      "page": 1,
+      "count": 20,
+      "more": true,
+      "selected_unchanged": true,
+      "selected_extra": "00000000-0000-0000-0000-000000000063"
+    },
+    {
+      "page": 2,
+      "count": 20,
+      "more": true,
+      "selected_unchanged": true,
+      "selected_extra": "00000000-0000-0000-0000-000000000063"
+    },
+    {
+      "page": 3,
+      "count": 1,
+      "more": false,
+      "selected_unchanged": true,
+      "selected_extra": "00000000-0000-0000-0000-000000000063"
+    }
+  ],
+  "main_total": 41,
+  "unique_main_total": 41,
+  "db_used": false,
+  "frontend_source_modified": false
+}

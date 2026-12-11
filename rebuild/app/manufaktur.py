@@ -1,4 +1,5 @@
 """Standalone product/formula contracts. Master changes never post stock or books."""
+from .choice_paging import PAGE_SIZE as CHOICE_SIZE,choice_page
 from decimal import Decimal
 import re
 from uuid import UUID
@@ -82,35 +83,39 @@ def formula_values(payload):
         biaya=[dict(akun=r['akun'],nilai=format(Decimal(r['nilai'])/100,'f')) for r in raw['biaya']])
 
 
-def goods(conn,q='',page=1,selected=()):
+def goods(conn,q='',page=1,selected=(),*,bounded=False):
     records=conn.execute("""SELECT p.id,p.sku,p.nama,p.dasar,p.aktif,m.revisi FROM lajur.produk p
         LEFT JOIN lajur.produk_manufaktur m ON(m.perusahaan_id,m.produk_id)=(p.perusahaan_id,p.id)
         WHERE p.jenis='barang' AND p.aktif AND(strpos(lower(p.nama),lower(%s))>0 OR strpos(lower(p.sku),lower(%s))>0)
-        ORDER BY lower(p.nama),p.id LIMIT 41 OFFSET %s""",(q,q,(page-1)*40)).fetchall()
-    more=len(records)>40;records=records[:40]
+        ORDER BY lower(p.nama),p.id LIMIT 21 OFFSET %s""",(q,q,(page-1)*CHOICE_SIZE)).fetchall()
+    more=len(records)>CHOICE_SIZE;records=records[:CHOICE_SIZE]
+    extra=[]
     ids=list(dict.fromkeys(UUID(str(x)) for x in selected if x))[:40]
     if ids:
         extra=conn.execute("""SELECT p.id,p.sku,p.nama,p.dasar,p.aktif,m.revisi FROM lajur.produk p
             LEFT JOIN lajur.produk_manufaktur m ON(m.perusahaan_id,m.produk_id)=(p.perusahaan_id,p.id)
             WHERE p.jenis='barang' AND p.id=ANY(%s::uuid[]) ORDER BY lower(p.nama),p.id""",(ids,)).fetchall()
-        present={r[0] for r in records};records=[r for r in extra if r[0] not in present]+records
     units_by_product={}
-    if records:
-        units=conn.execute('SELECT produk_id,satuan FROM lajur.konversi_satuan WHERE produk_id=ANY(%s::uuid[]) ORDER BY produk_id,satuan',([r[0] for r in records],)).fetchall()
+    if records or extra:
+        units=conn.execute('SELECT produk_id,satuan FROM lajur.konversi_satuan WHERE produk_id=ANY(%s::uuid[]) ORDER BY produk_id,satuan',([r[0] for r in [*records,*extra]],)).fetchall()
         for ident,unit in units:units_by_product.setdefault(ident,[]).append(unit)
-    items=[]
-    for ident,sku,name,base,active,version in records:
-        items.append(dict(value=str(ident),label=f'{sku} · {name}'+(' · Manufaktur' if version else '')+(' · Arsip' if not active else ''),
-            base=base,units=[dict(code=u,label=u) for u in [base,*units_by_product.get(ident,[])]]))
-    return dict(items=items,page=page,more=more)
+    def display(record):
+        ident,sku,name,base,active,version=record
+        return dict(value=str(ident),label=f'{sku} · {name}'+(' · Manufaktur' if version else '')+(' · Arsip' if not active else ''),
+            base=base,units=[dict(code=u,label=u) for u in [base,*units_by_product.get(ident,[])]])
+    return choice_page([display(r) for r in records],[display(r) for r in extra],
+                       page=page,more=more,bounded=bounded,prepend=True)
 
 
-def accounts(conn,q='',page=1,selected=()):
+def accounts(conn,q='',page=1,selected=(),*,bounded=False):
     rows=conn.execute("""SELECT r.kode,r.nama FROM lajur.rekening r WHERE r.kategori='beban' AND r.saldo_normal='debit'
         AND r.aktif AND NOT EXISTS(SELECT FROM lajur.rekening c WHERE(c.perusahaan_id,c.induk_kode)=(r.perusahaan_id,r.kode) AND c.aktif)
-        AND(strpos(lower(r.kode),lower(%s))>0 OR strpos(lower(r.nama),lower(%s))>0) ORDER BY r.kode LIMIT 41 OFFSET %s""",(q,q,(page-1)*40)).fetchall()
-    more=len(rows)>40;rows=rows[:40]
+        AND(strpos(lower(r.kode),lower(%s))>0 OR strpos(lower(r.nama),lower(%s))>0) ORDER BY r.kode LIMIT 21 OFFSET %s""",(q,q,(page-1)*CHOICE_SIZE)).fetchall()
+    more=len(rows)>CHOICE_SIZE;rows=rows[:CHOICE_SIZE]
+    extra=[]
     if selected:
         extra=conn.execute("SELECT kode,nama FROM lajur.rekening WHERE kode=ANY(%s::text[]) AND kategori='beban' AND saldo_normal='debit' ORDER BY kode",(list(selected)[:20],)).fetchall()
-        present={r[0] for r in rows};rows=[r for r in extra if r[0] not in present]+rows
-    return dict(items=[dict(value=c,label=c+' · '+n) for c,n in rows],page=page,more=more)
+    def display(row):
+        c,n=row;return dict(value=c,label=c+' · '+n)
+    return choice_page([display(r) for r in rows],[display(r) for r in extra],
+                       page=page,more=more,bounded=bounded,prepend=True)

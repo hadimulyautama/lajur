@@ -1,4 +1,5 @@
 """STANDARD conversion adapter. Database remains authoritative for quantity and cost."""
+from .choice_paging import PAGE_SIZE as CHOICE_SIZE,choice_page
 from decimal import Decimal
 import re
 from uuid import UUID
@@ -139,7 +140,7 @@ def store_settings(conn,ident,values):
     return conn.execute('SELECT lajur.simpan_kebijakan_biaya29(%s,%s,%s,%s,%s)',(ident,key,fp,method,when)).fetchone()[0]
 
 
-def choices(conn,kind,q='',page=1,selected=''):
+def choices(conn,kind,q='',page=1,selected='',*,bounded=False):
     if len(q)>160 or not 1<=page<=100000:raise Invalid('Pencarian tidak valid.')
     if kind=='formula':
         from . import konversi_samping_gate
@@ -147,19 +148,22 @@ def choices(conn,kind,q='',page=1,selected=''):
         records=conn.execute("""SELECT p.id,p.sku,p.nama,m.revisi,m.snapshot FROM lajur.produk_manufaktur m
             JOIN lajur.produk p ON(p.perusahaan_id,p.id)=(m.perusahaan_id,m.produk_id)
             WHERE p.aktif AND (strpos(lower(p.sku),lower(%s))>0 OR strpos(lower(p.nama),lower(%s))>0)
-            ORDER BY lower(p.nama),p.id LIMIT 41 OFFSET %s""",(q,q,(page-1)*40)).fetchall()
+            ORDER BY lower(p.nama),p.id LIMIT 21 OFFSET %s""",(q,q,(page-1)*CHOICE_SIZE)).fetchall()
         exact=[]
         if selected:
             exact=conn.execute("""SELECT p.id,p.sku,p.nama,m.revisi,m.snapshot FROM lajur.produk_manufaktur m
                 JOIN lajur.produk p ON(p.perusahaan_id,p.id)=(m.perusahaan_id,m.produk_id) WHERE p.id=%s""",(stock.uuid(selected,'produk manufaktur'),)).fetchall()
-        chosen={str(r[0]):r for r in [*records[:40],*exact]}
-        return dict(items=[dict(value=str(i),label=sku+' · '+name+' · Formula v'+str(rev),version=rev,
-            blocked=bool(s.get('hasil_samping',[])) and not multi) for i,sku,name,rev,s in chosen.values()],more=len(records)>40,page=page)
-    if kind=='akun':return manufaktur.accounts(conn,q,page,[selected] if selected else [])
-    if kind=='barang':return manufaktur.goods(conn,q,page,[selected] if selected else [])
+        def display(row):
+            i,sku,name,rev,snapshot=row
+            return dict(value=str(i),label=sku+' · '+name+' · Formula v'+str(rev),version=rev,
+                        blocked=bool(snapshot.get('hasil_samping',[])) and not multi)
+        return choice_page([display(r) for r in records[:CHOICE_SIZE]],[display(r) for r in exact],
+                           page=page,more=len(records)>CHOICE_SIZE,bounded=bounded)
+    if kind=='akun':return manufaktur.accounts(conn,q,page,[selected] if selected else [],bounded=bounded)
+    if kind=='barang':return manufaktur.goods(conn,q,page,[selected] if selected else [],bounded=bounded)
     if kind!='gudang':raise Invalid('Jenis pilihan tidak tersedia.')
     exact=stock.uuid(selected,'pilihan') if selected else None
-    return stock.choices(conn,kind,q,[exact] if exact and kind=='barang' else exact,page)
+    return stock.choices(conn,kind,q,[exact] if exact and kind=='barang' else exact,page,bounded=bounded)
 
 
 def options(conn,values):

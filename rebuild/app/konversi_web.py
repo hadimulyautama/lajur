@@ -116,7 +116,7 @@ def choices(request:Request,company:UUID,jenis:str,q:str='',page:int=1,selected:
     try:
         with web._principal(active,read_snapshot=True) as conn:
             if not available(conn):raise HTTPException(503,'Pilihan konversi belum siap.')
-            result=domain.choices(conn,jenis,q,page,selected)
+            result=domain.choices(conn,jenis,q,page,selected,bounded=True)
     except (domain.Invalid,psycopg.Error) as exc:
         code,error=problem(exc);return checked_json(request,active,dict(error=error),code)
     return checked_json(request,active,result)

@@ -91,7 +91,7 @@ def choices(request:Request,company:UUID,jenis:str,q:str='',selected:str='',page
     try:
         selected_ids=[UUID(v)for v in selected.split(',')if v]
         with web._principal(active,read_snapshot=True)as conn:
-            available(conn);result=reads.choices(conn,jenis,q,selected_ids,page)
+            available(conn);result=reads.choices(conn,jenis,q,selected_ids,page,bounded=True)
         return checked_json(request,active,result)
     except(ValueError,domain.Invalid,psycopg.Error)as exc:
         code,error=problem(exc);return checked_json(request,active,dict(error=error),code)

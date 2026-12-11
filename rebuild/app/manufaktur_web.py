@@ -119,7 +119,7 @@ def lookup(request:Request,company:UUID,jenis:str,q:str='',page:int=1,selected:s
         try:UUID(selected)
         except ValueError:raise HTTPException(422,'Pilihan barang tidak valid.') from None
     with web._principal(active,read_snapshot=True) as conn:
-        result=(domain.goods if jenis=='barang' else domain.accounts)(conn,q,page,[selected] if selected else [])
+        result=(domain.goods if jenis=='barang' else domain.accounts)(conn,q,page,[selected] if selected else [],bounded=True)
     return checked_json(request,active,dict(result,company=str(company),jenis=jenis))
 
 
