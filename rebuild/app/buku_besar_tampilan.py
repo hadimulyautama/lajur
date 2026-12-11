@@ -40,6 +40,7 @@ STYLE='''<style>
 }
 @media screen and (max-width:760px){.ledger-report .ledger-compact>caption{display:block;width:100%;box-sizing:border-box;max-width:100%;text-align:left;white-space:normal}}
 .ledger-line-more{display:none}@media(max-width:760px){[data-ledger-line-ready] nav{display:none}.ledger-line-more{display:inline-flex}}
+@media(max-width:480px){.ledger-filter .form-grid{grid-template-columns:minmax(0,1fr)}}
 </style>'''
 
 def filters(values,selected,company,errors=None):

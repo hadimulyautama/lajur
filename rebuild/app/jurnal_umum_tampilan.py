@@ -14,10 +14,10 @@ STYLE="""<style>
 .journal-form{min-width:0}.journal-form fieldset{min-width:0}.journal-line{border:1px solid #ccd9cf;border-radius:12px;padding:16px;margin:16px 0;background:#fbfdfb}
 .journal-line legend{font-weight:700;padding:0 6px}.journal-fields{display:grid;grid-template-columns:minmax(160px,1.2fr) minmax(180px,1.5fr) repeat(2,minmax(130px,1fr));gap:12px;align-items:end}.journal-fields>*{min-width:0}
 .journal-fields input{width:100%}.journal-form .journal-impact{padding:18px;border:1px solid #aac3b0;background:#f1f7f2;border-radius:12px;margin:18px 0}
-.journal-actions{display:flex;gap:14px;align-items:center;flex-wrap:wrap}.journal-form .secondary{background:#edf3ee;color:#23503d;border:1px solid #92aa9a}.journal-error{padding:14px;background:#fff0ed;border-left:4px solid #a32e23}
+.journal-actions{display:flex;gap:14px;align-items:center;flex-wrap:wrap}.journal-form .secondary{background:#edf3ee;color:#23503d;border:1px solid #92aa9a}.journal-error{padding:14px;background:#fff0ed;border-left:4px solid #a32e23}.journal-error:focus{outline:3px solid var(--focus,#28754e);outline-offset:3px}
 .journal-summary{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:16px}.journal-summary>*{min-width:0;overflow-wrap:anywhere}.journal-table{min-width:650px}.journal-list td{vertical-align:top}.journal-list td:nth-child(2){min-width:170px;max-width:480px;overflow-wrap:anywhere}.journal-status{display:block;width:fit-content;margin-top:6px;padding:2px 8px;border:1px solid #c2d4c8;border-radius:20px;background:#f1f7f2;font-size:.85rem;color:#264f3b}.journal-table .number{white-space:nowrap;text-align:right;font-variant-numeric:tabular-nums}
 @media(max-width:900px){.journal-fields{grid-template-columns:repeat(2,minmax(0,1fr))}}
-@media(max-width:580px){.journal-fields,.journal-summary{grid-template-columns:minmax(0,1fr)}.journal-line{padding:12px}.journal-actions>button{width:100%}}
+@media(max-width:580px){.journal-fields{grid-template-columns:repeat(2,minmax(0,1fr))}.journal-fields>label:nth-child(-n+2){grid-column:1/-1}.journal-summary{grid-template-columns:minmax(0,1fr)}.journal-line{padding:12px}.journal-actions>button{width:100%}}
 </style>"""
 CLIENT=r"""<script>(()=>{
 const f=document.querySelector('[data-journal-form]');if(!f)return;
@@ -46,6 +46,7 @@ f.addEventListener('click',ev=>{const b=ev.target.closest('[data-remove]');if(!b
 f.addEventListener('input',update);f.addEventListener('submit',ev=>{if(ev.submitter?.name==='aksi'&&ev.submitter.value!=='simpan')return;if(f.dataset.sent){ev.preventDefault();return;}f.dataset.sent='1';transport.hidden=false;try{const u=new URL(f.action,location.origin);sessionStorage.setItem(pendingKey,JSON.stringify({base,company,actor,root:u.pathname.split('/').at(-2),kind,key:f.elements.permintaan.value}));}catch{}displayPending(null);save.disabled=true;save.textContent='Menyimpan…';});
 update();
 })();</script>"""
+ERROR_FOCUS='<script>(()=>{const alert=document.querySelector("main .journal-error[role=alert]");if(alert){alert.tabIndex=-1;alert.focus();}})();</script>'
 def hidden(name,value):return '<input type="hidden" name="'+e(name)+'" value="'+e(value)+'">'
 def recovery(root,values,kind,error=''):
     body=STYLE+'<section class="panel"><h2>Periksa hasil Simpan</h2><div class="journal-error" role="alert">'+e(error or 'Hasil Simpan belum dapat dipastikan.')+'</div><p>Isian dan identitas permintaan tetap disimpan pada halaman ini. Periksa hasil terlebih dahulu; pemeriksaan tidak membuat jurnal.</p>'
@@ -55,11 +56,11 @@ def recovery(root,values,kind,error=''):
     for name in ('csrf','company','permintaan','revisi','tanggal','nomor','referensi'):body+=hidden(name,values[name])
     for row in values['baris']:
         for name in ('akun','deskripsi','debit','kredit'):body+=hidden(name,row[name])
-    return body+'<button>Periksa hasil Simpan</button></form><p>Pemeriksaan tidak membatalkan permintaan yang sudah dikirim. Tidak ada pengiriman ulang otomatis.</p></section>'
+    return body+'<button>Periksa hasil Simpan</button></form><p>Pemeriksaan tidak membatalkan permintaan yang sudah dikirim. Tidak ada pengiriman ulang otomatis.</p></section>'+ERROR_FOCUS
 
 def editor(root,values,accounts,*,kind='buat',error='',uncertain=False,before=None):
     title={'buat':'Tambah Jurnal Manual','ubah':'Ubah Jurnal Manual','hapus':'Hapus Jurnal Manual'}[kind]
-    head=STYLE+isian_tanggal.STYLE+'<section class="panel"><h2>'+title+'</h2>'
+    head=STYLE+isian_tanggal.STYLE+'<section class="panel"><h2>'+('Konfirmasi Hapus Jurnal' if kind=='hapus' else 'Rincian jurnal')+'</h2>'
     if error:head+='<div class="journal-error" role="alert" tabindex="-1">'+e(error)+'</div>'
     if uncertain:return recovery(root,values,kind,error)
     fields=''.join(hidden(k,values[k]) for k in ('csrf','company','permintaan','revisi'))
@@ -80,7 +81,7 @@ def editor(root,values,accounts,*,kind='buat',error='',uncertain=False,before=No
         for old in before['baris']:body+='<tr><td>'+e(old['akun'])+'</td><td>'+e(old['deskripsi'])+'</td><td>'+money(old['debit'])+'</td><td>'+money(old['kredit'])+'</td></tr>'
         body+='</tbody></table></div></details>'
     body+='<section class="journal-impact"><h3>Dampak sebelum Simpan</h3><p data-journal-total aria-live="polite">Debit dan kredit harus seimbang. Seluruh baris dibukukan sekaligus setelah Simpan berhasil.</p><noscript><p>Keseimbangan diperiksa saat Simpan; jika tidak valid, isian tetap dan tidak ada jurnal sebagian.</p></noscript></section><div class="journal-actions"><button name="aksi" value="simpan" data-journal-save>Simpan'+(' Perubahan' if kind=='ubah' else '')+'</button><a href="'+(BASE+'/'+str(root) if kind=='ubah' else BASE)+'">Batal</a></div></form></section>'
-    return head+body+isian_tanggal.SCRIPT+CLIENT
+    return head+body+isian_tanggal.SCRIPT+CLIENT+(ERROR_FOCUS if error else '')
 LIST_HEAD='<thead><tr><th scope="col">Nomor</th><th scope="col">Referensi</th><th scope="col">Tanggal</th><th scope="col">Jumlah</th></tr></thead>'
 def list_actions():
     from .jurnal_berulang_gate import configured as recurring_enabled
@@ -102,7 +103,7 @@ def listing(rows,page,*,loading=False,general=False):
         cells=[first,e(r['referensi'] or '—'),e(tanggal_tampil(r['tanggal']) if r['tanggal'] else 'Belum ditentukan'),(money(total) if total is not None else 'Periksa isian',{'class':'number'})]
         extra=('Jurnal '+str(r['nomor_jurnal'])if r.get('nomor_jurnal')and r['nomor_jurnal']!=r.get('nomor')else'')
         body+=mobile.row(cells,day=r['tanggal'],url=path,number=label,party=r['referensi']or'Jurnal tanpa referensi',amount=money(total)if total is not None else'Periksa isian',status=status,status_kind='warning'if draft else'danger'if r['aksi']=='hapus'else'neutral',marker='Total debit jurnal',balance=extra)
-    if not rows:body+='<tr><td colspan="4">'+('Memuat jurnal…' if loading else 'Belum ada jurnal.')+'</td></tr>'
+    if not rows and not loading:body+='<tr><td colspan="4">Belum ada jurnal.</td></tr>'
     return body+'</tbody></table></div>'+mobile.SCRIPT+list_controls(listing_base,page,len(rows)>list_size(),count=len(rows),loading=loading)+'</section>'
 
 

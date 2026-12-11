@@ -30,6 +30,7 @@ STYLE="""<style>
 .lr-table caption{text-align:left;font-size:13px;color:#53665b;padding-bottom:10px}
 .lr-detail .table-wrap:focus-visible,.lr-status summary:focus-visible{outline:3px solid #28754e;outline-offset:3px}
 @media(max-width:760px){.lr-filter .form-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}.lr-summary{display:block}.lr-summary>div{padding:12px 19px}.lr-summary>div+div{border-left:0;border-top:1px solid #e0e9e1}.lr-summary dd{font-size:22px;margin-top:4px}.lr-table th,.lr-table td{padding:12px 7px}.lr-filter .lr-submit button{width:100%}}
+@media(max-width:480px){.lr-filter .form-grid{grid-template-columns:minmax(0,1fr)}}
 </style>"""
 
 def filters(values,session,errors=None):

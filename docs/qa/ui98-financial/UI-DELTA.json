@@ -1,0 +1,714 @@
+{
+  "status": "PASS_UI_DELTA",
+  "scope": "real WebKit of exact server renderers; no database/auth/POST proof from this delta",
+  "source_before": "7f4e75239d14161f34670e819d56ca878eb80178",
+  "cases": [
+    {
+      "screen": "ledger",
+      "viewport": 320,
+      "samples": {
+        "before": {
+          "dates": [
+            {
+              "value": "01-12-2026",
+              "width": 114,
+              "usable": 57,
+              "text": 50.46995544433594
+            },
+            {
+              "value": "11-12-2026",
+              "width": 114,
+              "usable": 57,
+              "text": 47.309967041015625
+            }
+          ],
+          "layout": {
+            "width": 320,
+            "scroll": 320,
+            "height": 932
+          },
+          "h1": [
+            "Buku Besar"
+          ],
+          "h2": [
+            "Menu Lajur"
+          ]
+        },
+        "after": {
+          "dates": [
+            {
+              "value": "01-12-2026",
+              "width": 242,
+              "usable": 185,
+              "text": 50.46995544433594
+            },
+            {
+              "value": "11-12-2026",
+              "width": 242,
+              "usable": 185,
+              "text": 47.309967041015625
+            }
+          ],
+          "layout": {
+            "width": 320,
+            "scroll": 320,
+            "height": 1030
+          },
+          "h1": [
+            "Buku Besar"
+          ],
+          "h2": [
+            "Menu Lajur"
+          ]
+        }
+      }
+    },
+    {
+      "screen": "trial",
+      "viewport": 320,
+      "samples": {
+        "before": {
+          "dates": [
+            {
+              "value": "01-12-2026",
+              "width": 114,
+              "usable": 57,
+              "text": 50.46995544433594
+            },
+            {
+              "value": "11-12-2026",
+              "width": 114,
+              "usable": 57,
+              "text": 47.309967041015625
+            }
+          ],
+          "layout": {
+            "width": 320,
+            "scroll": 320,
+            "height": 844
+          },
+          "h1": [
+            "Neraca Saldo"
+          ],
+          "h2": [
+            "Menu Lajur"
+          ]
+        },
+        "after": {
+          "dates": [
+            {
+              "value": "01-12-2026",
+              "width": 242,
+              "usable": 185,
+              "text": 50.46995544433594
+            },
+            {
+              "value": "11-12-2026",
+              "width": 242,
+              "usable": 185,
+              "text": 47.309967041015625
+            }
+          ],
+          "layout": {
+            "width": 320,
+            "scroll": 320,
+            "height": 844
+          },
+          "h1": [
+            "Neraca Saldo"
+          ],
+          "h2": [
+            "Menu Lajur"
+          ]
+        }
+      }
+    },
+    {
+      "screen": "profit",
+      "viewport": 320,
+      "samples": {
+        "before": {
+          "dates": [
+            {
+              "value": "01-12-2026",
+              "width": 114,
+              "usable": 57,
+              "text": 50.46995544433594
+            },
+            {
+              "value": "11-12-2026",
+              "width": 114,
+              "usable": 57,
+              "text": 47.309967041015625
+            }
+          ],
+          "layout": {
+            "width": 320,
+            "scroll": 320,
+            "height": 844
+          },
+          "h1": [
+            "Laba Rugi"
+          ],
+          "h2": [
+            "Menu Lajur"
+          ]
+        },
+        "after": {
+          "dates": [
+            {
+              "value": "01-12-2026",
+              "width": 242,
+              "usable": 185,
+              "text": 50.46995544433594
+            },
+            {
+              "value": "11-12-2026",
+              "width": 242,
+              "usable": 185,
+              "text": 47.309967041015625
+            }
+          ],
+          "layout": {
+            "width": 320,
+            "scroll": 320,
+            "height": 844
+          },
+          "h1": [
+            "Laba Rugi"
+          ],
+          "h2": [
+            "Menu Lajur"
+          ]
+        }
+      }
+    },
+    {
+      "screen": "journal",
+      "viewport": 320,
+      "samples": {
+        "before": {
+          "dates": [
+            {
+              "value": "11-12-2026",
+              "width": 242,
+              "usable": 185,
+              "text": 47.309967041015625
+            }
+          ],
+          "layout": {
+            "width": 320,
+            "scroll": 320,
+            "height": 2241,
+            "debitTop": 1001.625,
+            "creditTop": 1099.765625
+          },
+          "h1": [
+            "Tambah Jurnal Manual"
+          ],
+          "h2": [
+            "Menu Lajur",
+            "Tambah Jurnal Manual"
+          ]
+        },
+        "after": {
+          "dates": [
+            {
+              "value": "11-12-2026",
+              "width": 242,
+              "usable": 185,
+              "text": 47.309967041015625
+            }
+          ],
+          "layout": {
+            "width": 320,
+            "scroll": 320,
+            "height": 2045,
+            "debitTop": 1001.625,
+            "creditTop": 1001.625
+          },
+          "h1": [
+            "Tambah Jurnal Manual"
+          ],
+          "h2": [
+            "Menu Lajur",
+            "Rincian jurnal"
+          ]
+        }
+      }
+    },
+    {
+      "screen": "ledger",
+      "viewport": 390,
+      "samples": {
+        "before": {
+          "dates": [
+            {
+              "value": "01-12-2026",
+              "width": 149,
+              "usable": 92,
+              "text": 50.46995544433594
+            },
+            {
+              "value": "11-12-2026",
+              "width": 149,
+              "usable": 92,
+              "text": 47.309967041015625
+            }
+          ],
+          "layout": {
+            "width": 390,
+            "scroll": 390,
+            "height": 844
+          },
+          "h1": [
+            "Buku Besar"
+          ],
+          "h2": [
+            "Menu Lajur"
+          ]
+        },
+        "after": {
+          "dates": [
+            {
+              "value": "01-12-2026",
+              "width": 312,
+              "usable": 255,
+              "text": 50.46995544433594
+            },
+            {
+              "value": "11-12-2026",
+              "width": 312,
+              "usable": 255,
+              "text": 47.309967041015625
+            }
+          ],
+          "layout": {
+            "width": 390,
+            "scroll": 390,
+            "height": 844
+          },
+          "h1": [
+            "Buku Besar"
+          ],
+          "h2": [
+            "Menu Lajur"
+          ]
+        }
+      }
+    },
+    {
+      "screen": "trial",
+      "viewport": 390,
+      "samples": {
+        "before": {
+          "dates": [
+            {
+              "value": "01-12-2026",
+              "width": 149,
+              "usable": 92,
+              "text": 50.46995544433594
+            },
+            {
+              "value": "11-12-2026",
+              "width": 149,
+              "usable": 92,
+              "text": 47.309967041015625
+            }
+          ],
+          "layout": {
+            "width": 390,
+            "scroll": 390,
+            "height": 844
+          },
+          "h1": [
+            "Neraca Saldo"
+          ],
+          "h2": [
+            "Menu Lajur"
+          ]
+        },
+        "after": {
+          "dates": [
+            {
+              "value": "01-12-2026",
+              "width": 312,
+              "usable": 255,
+              "text": 50.46995544433594
+            },
+            {
+              "value": "11-12-2026",
+              "width": 312,
+              "usable": 255,
+              "text": 47.309967041015625
+            }
+          ],
+          "layout": {
+            "width": 390,
+            "scroll": 390,
+            "height": 844
+          },
+          "h1": [
+            "Neraca Saldo"
+          ],
+          "h2": [
+            "Menu Lajur"
+          ]
+        }
+      }
+    },
+    {
+      "screen": "profit",
+      "viewport": 390,
+      "samples": {
+        "before": {
+          "dates": [
+            {
+              "value": "01-12-2026",
+              "width": 149,
+              "usable": 92,
+              "text": 50.46995544433594
+            },
+            {
+              "value": "11-12-2026",
+              "width": 149,
+              "usable": 92,
+              "text": 47.309967041015625
+            }
+          ],
+          "layout": {
+            "width": 390,
+            "scroll": 390,
+            "height": 844
+          },
+          "h1": [
+            "Laba Rugi"
+          ],
+          "h2": [
+            "Menu Lajur"
+          ]
+        },
+        "after": {
+          "dates": [
+            {
+              "value": "01-12-2026",
+              "width": 312,
+              "usable": 255,
+              "text": 50.46995544433594
+            },
+            {
+              "value": "11-12-2026",
+              "width": 312,
+              "usable": 255,
+              "text": 47.309967041015625
+            }
+          ],
+          "layout": {
+            "width": 390,
+            "scroll": 390,
+            "height": 844
+          },
+          "h1": [
+            "Laba Rugi"
+          ],
+          "h2": [
+            "Menu Lajur"
+          ]
+        }
+      }
+    },
+    {
+      "screen": "journal",
+      "viewport": 390,
+      "samples": {
+        "before": {
+          "dates": [
+            {
+              "value": "11-12-2026",
+              "width": 312,
+              "usable": 255,
+              "text": 47.309967041015625
+            }
+          ],
+          "layout": {
+            "width": 390,
+            "scroll": 390,
+            "height": 2009,
+            "debitTop": 820.1875,
+            "creditTop": 918.328125
+          },
+          "h1": [
+            "Tambah Jurnal Manual"
+          ],
+          "h2": [
+            "Menu Lajur",
+            "Tambah Jurnal Manual"
+          ]
+        },
+        "after": {
+          "dates": [
+            {
+              "value": "11-12-2026",
+              "width": 312,
+              "usable": 255,
+              "text": 47.309967041015625
+            }
+          ],
+          "layout": {
+            "width": 390,
+            "scroll": 390,
+            "height": 1813,
+            "debitTop": 820.1875,
+            "creditTop": 820.1875
+          },
+          "h1": [
+            "Tambah Jurnal Manual"
+          ],
+          "h2": [
+            "Menu Lajur",
+            "Rincian jurnal"
+          ]
+        }
+      }
+    },
+    {
+      "screen": "ledger",
+      "viewport": 1366,
+      "samples": {
+        "before": {
+          "dates": [
+            {
+              "value": "01-12-2026",
+              "width": 491,
+              "usable": 434,
+              "text": 50.46995544433594
+            },
+            {
+              "value": "11-12-2026",
+              "width": 491,
+              "usable": 434,
+              "text": 47.309967041015625
+            }
+          ],
+          "layout": {
+            "width": 1366,
+            "scroll": 1366,
+            "height": 844
+          },
+          "h1": [
+            "Buku Besar"
+          ],
+          "h2": [
+            "Menu Lajur"
+          ]
+        },
+        "after": {
+          "dates": [
+            {
+              "value": "01-12-2026",
+              "width": 491,
+              "usable": 434,
+              "text": 50.46995544433594
+            },
+            {
+              "value": "11-12-2026",
+              "width": 491,
+              "usable": 434,
+              "text": 47.309967041015625
+            }
+          ],
+          "layout": {
+            "width": 1366,
+            "scroll": 1366,
+            "height": 844
+          },
+          "h1": [
+            "Buku Besar"
+          ],
+          "h2": [
+            "Menu Lajur"
+          ]
+        }
+      }
+    },
+    {
+      "screen": "trial",
+      "viewport": 1366,
+      "samples": {
+        "before": {
+          "dates": [
+            {
+              "value": "01-12-2026",
+              "width": 491,
+              "usable": 434,
+              "text": 50.46995544433594
+            },
+            {
+              "value": "11-12-2026",
+              "width": 491,
+              "usable": 434,
+              "text": 47.309967041015625
+            }
+          ],
+          "layout": {
+            "width": 1366,
+            "scroll": 1366,
+            "height": 844
+          },
+          "h1": [
+            "Neraca Saldo"
+          ],
+          "h2": [
+            "Menu Lajur"
+          ]
+        },
+        "after": {
+          "dates": [
+            {
+              "value": "01-12-2026",
+              "width": 491,
+              "usable": 434,
+              "text": 50.46995544433594
+            },
+            {
+              "value": "11-12-2026",
+              "width": 491,
+              "usable": 434,
+              "text": 47.309967041015625
+            }
+          ],
+          "layout": {
+            "width": 1366,
+            "scroll": 1366,
+            "height": 844
+          },
+          "h1": [
+            "Neraca Saldo"
+          ],
+          "h2": [
+            "Menu Lajur"
+          ]
+        }
+      }
+    },
+    {
+      "screen": "profit",
+      "viewport": 1366,
+      "samples": {
+        "before": {
+          "dates": [
+            {
+              "value": "01-12-2026",
+              "width": 491,
+              "usable": 434,
+              "text": 50.46995544433594
+            },
+            {
+              "value": "11-12-2026",
+              "width": 491,
+              "usable": 434,
+              "text": 47.309967041015625
+            }
+          ],
+          "layout": {
+            "width": 1366,
+            "scroll": 1366,
+            "height": 844
+          },
+          "h1": [
+            "Laba Rugi"
+          ],
+          "h2": [
+            "Menu Lajur"
+          ]
+        },
+        "after": {
+          "dates": [
+            {
+              "value": "01-12-2026",
+              "width": 491,
+              "usable": 434,
+              "text": 50.46995544433594
+            },
+            {
+              "value": "11-12-2026",
+              "width": 491,
+              "usable": 434,
+              "text": 47.309967041015625
+            }
+          ],
+          "layout": {
+            "width": 1366,
+            "scroll": 1366,
+            "height": 844
+          },
+          "h1": [
+            "Laba Rugi"
+          ],
+          "h2": [
+            "Menu Lajur"
+          ]
+        }
+      }
+    },
+    {
+      "screen": "journal",
+      "viewport": 1366,
+      "samples": {
+        "before": {
+          "dates": [
+            {
+              "value": "11-12-2026",
+              "width": 491,
+              "usable": 434,
+              "text": 47.309967041015625
+            }
+          ],
+          "layout": {
+            "width": 1366,
+            "scroll": 1366,
+            "height": 1347,
+            "debitTop": 574.265625,
+            "creditTop": 574.265625
+          },
+          "h1": [
+            "Tambah Jurnal Manual"
+          ],
+          "h2": [
+            "Menu Lajur",
+            "Tambah Jurnal Manual"
+          ]
+        },
+        "after": {
+          "dates": [
+            {
+              "value": "11-12-2026",
+              "width": 491,
+              "usable": 434,
+              "text": 47.309967041015625
+            }
+          ],
+          "layout": {
+            "width": 1366,
+            "scroll": 1366,
+            "height": 1347,
+            "debitTop": 574.265625,
+            "creditTop": 574.265625
+          },
+          "h1": [
+            "Tambah Jurnal Manual"
+          ],
+          "h2": [
+            "Menu Lajur",
+            "Rincian jurnal"
+          ]
+        }
+      }
+    }
+  ],
+  "failures": [],
+  "profiles_cleaned": true,
+  "beta_touched": false,
+  "full_ci": false,
+  "prior_native_route_checks_reused": 54
+}

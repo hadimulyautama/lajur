@@ -1,0 +1,1263 @@
+{
+  "status": "BROWSER_AUDIT_COMPLETE_FINDINGS",
+  "scope": "Tim Satu existing finance/journals/session UI only",
+  "source": "7f4e75239d14161f34670e819d56ca878eb80178",
+  "browser": "WebKit26.5",
+  "desktop": 1366,
+  "mobile": 390,
+  "beta_touched": false,
+  "workers_started": false,
+  "fixture_origin_limit": "Read-only screen audit on unprivileged48666; production Host/Origin validation unchanged; business POST not exercised by this audit",
+  "browser_tls_note": "owned synthetic certificate only; ignoreHTTPSErrors in fixture context; DB verify-full retained",
+  "checks": [
+    {
+      "viewport": 1366,
+      "path": "/login",
+      "http": 200,
+      "heading": [
+        "Masuk"
+      ],
+      "issues": [],
+      "alerts": [],
+      "unlabelled": [],
+      "pageerrors": [],
+      "overflow": {
+        "viewport": 1366,
+        "scroll": 1366,
+        "body": 1366
+      },
+      "elapsed_smoke_ms": 788.02
+    },
+    {
+      "viewport": 1366,
+      "path": "/perusahaan",
+      "http": 200,
+      "heading": [
+        "Pilih perusahaan"
+      ],
+      "issues": [],
+      "alerts": [],
+      "unlabelled": [],
+      "pageerrors": [],
+      "overflow": {
+        "viewport": 1366,
+        "scroll": 1366,
+        "body": 1366
+      },
+      "elapsed_smoke_ms": 720.06
+    },
+    {
+      "viewport": 1366,
+      "path": "/keluar",
+      "http": 200,
+      "heading": [
+        "Keluar dari Lajur?"
+      ],
+      "issues": [
+        "ALERT_PRESENT_REVIEW"
+      ],
+      "alerts": [
+        "Sesi ini akan berakhir. Perubahan yang belum disimpan tidak ikut tersimpan."
+      ],
+      "unlabelled": [],
+      "pageerrors": [],
+      "overflow": {
+        "viewport": 1366,
+        "scroll": 1366,
+        "body": 1366
+      },
+      "elapsed_smoke_ms": 695.11
+    },
+    {
+      "viewport": 1366,
+      "path": "/akun",
+      "http": 200,
+      "heading": [
+        "Daftar Akun"
+      ],
+      "issues": [
+        "ALERT_PRESENT_REVIEW"
+      ],
+      "alerts": [
+        ""
+      ],
+      "unlabelled": [],
+      "pageerrors": [],
+      "overflow": {
+        "viewport": 1366,
+        "scroll": 1366,
+        "body": 1366
+      },
+      "elapsed_smoke_ms": 1026.87
+    },
+    {
+      "viewport": 1366,
+      "path": "/akun/baru",
+      "http": 200,
+      "heading": [
+        "Tambah Akun"
+      ],
+      "issues": [
+        "ALERT_PRESENT_REVIEW"
+      ],
+      "alerts": [
+        ""
+      ],
+      "unlabelled": [],
+      "pageerrors": [],
+      "overflow": {
+        "viewport": 1366,
+        "scroll": 1366,
+        "body": 1366
+      },
+      "elapsed_smoke_ms": 719.03
+    },
+    {
+      "viewport": 1366,
+      "path": "/akun/1110/ubah",
+      "http": 200,
+      "heading": [
+        "Ubah Akun"
+      ],
+      "issues": [
+        "ALERT_PRESENT_REVIEW"
+      ],
+      "alerts": [
+        ""
+      ],
+      "unlabelled": [],
+      "pageerrors": [],
+      "overflow": {
+        "viewport": 1366,
+        "scroll": 1366,
+        "body": 1366
+      },
+      "elapsed_smoke_ms": 765.18
+    },
+    {
+      "viewport": 1366,
+      "path": "/jurnal-manual",
+      "http": 200,
+      "heading": [
+        "Jurnal Manual"
+      ],
+      "issues": [
+        "ALERT_PRESENT_REVIEW"
+      ],
+      "alerts": [
+        ""
+      ],
+      "unlabelled": [],
+      "pageerrors": [],
+      "overflow": {
+        "viewport": 1366,
+        "scroll": 1366,
+        "body": 1366
+      },
+      "elapsed_smoke_ms": 2587.51
+    },
+    {
+      "viewport": 1366,
+      "path": "/jurnal-umum",
+      "http": 200,
+      "heading": [
+        "Jurnal Umum"
+      ],
+      "issues": [
+        "ALERT_PRESENT_REVIEW"
+      ],
+      "alerts": [
+        ""
+      ],
+      "unlabelled": [],
+      "pageerrors": [],
+      "overflow": {
+        "viewport": 1366,
+        "scroll": 1366,
+        "body": 1366
+      },
+      "elapsed_smoke_ms": 2197.52
+    },
+    {
+      "viewport": 1366,
+      "path": "/jurnal-manual/baru",
+      "http": 200,
+      "heading": [
+        "Tambah Jurnal Manual"
+      ],
+      "issues": [
+        "ALERT_PRESENT_REVIEW",
+        "UNLABELLED_FIELDS"
+      ],
+      "alerts": [
+        ""
+      ],
+      "unlabelled": [
+        ""
+      ],
+      "pageerrors": [],
+      "overflow": {
+        "viewport": 1366,
+        "scroll": 1366,
+        "body": 1366
+      },
+      "elapsed_smoke_ms": 2062.46
+    },
+    {
+      "viewport": 1366,
+      "path": "/jurnal-manual/eef856d5-b6a5-4f73-949f-60581295852d",
+      "http": 200,
+      "heading": [
+        "Detail Jurnal Manual"
+      ],
+      "issues": [
+        "ALERT_PRESENT_REVIEW"
+      ],
+      "alerts": [
+        ""
+      ],
+      "unlabelled": [],
+      "pageerrors": [],
+      "overflow": {
+        "viewport": 1366,
+        "scroll": 1366,
+        "body": 1366
+      },
+      "elapsed_smoke_ms": 2076.72
+    },
+    {
+      "viewport": 1366,
+      "path": "/jurnal-manual/eef856d5-b6a5-4f73-949f-60581295852d/ubah",
+      "http": 200,
+      "heading": [
+        "Ubah Jurnal Manual"
+      ],
+      "issues": [
+        "ALERT_PRESENT_REVIEW",
+        "UNLABELLED_FIELDS"
+      ],
+      "alerts": [
+        ""
+      ],
+      "unlabelled": [
+        ""
+      ],
+      "pageerrors": [],
+      "overflow": {
+        "viewport": 1366,
+        "scroll": 1366,
+        "body": 1366
+      },
+      "elapsed_smoke_ms": 2714.19
+    },
+    {
+      "viewport": 1366,
+      "path": "/jurnal-manual/eef856d5-b6a5-4f73-949f-60581295852d/hapus",
+      "http": 200,
+      "heading": [
+        "Hapus Jurnal Manual"
+      ],
+      "issues": [
+        "ALERT_PRESENT_REVIEW"
+      ],
+      "alerts": [
+        ""
+      ],
+      "unlabelled": [],
+      "pageerrors": [],
+      "overflow": {
+        "viewport": 1366,
+        "scroll": 1366,
+        "body": 1366
+      },
+      "elapsed_smoke_ms": 2522.38
+    },
+    {
+      "viewport": 1366,
+      "path": "/jurnal-manual/status/812a9ee8-3899-476f-aebf-ba91a40f7620",
+      "http": 200,
+      "heading": [
+        "Hasil Simpan Jurnal"
+      ],
+      "issues": [
+        "ALERT_PRESENT_REVIEW"
+      ],
+      "alerts": [
+        ""
+      ],
+      "unlabelled": [],
+      "pageerrors": [],
+      "overflow": {
+        "viewport": 1366,
+        "scroll": 1366,
+        "body": 1366
+      },
+      "elapsed_smoke_ms": 2287.72
+    },
+    {
+      "viewport": 1366,
+      "path": "/jurnal-manual/draf/68514ae0-5b8c-4b6f-a6c8-3817a2319234",
+      "http": 200,
+      "heading": [
+        "Detail Jurnal Manual"
+      ],
+      "issues": [
+        "ALERT_PRESENT_REVIEW",
+        "UNLABELLED_FIELDS"
+      ],
+      "alerts": [
+        ""
+      ],
+      "unlabelled": [
+        ""
+      ],
+      "pageerrors": [],
+      "overflow": {
+        "viewport": 1366,
+        "scroll": 1366,
+        "body": 1366
+      },
+      "elapsed_smoke_ms": 2254.56
+    },
+    {
+      "viewport": 1366,
+      "path": "/draf/68514ae0-5b8c-4b6f-a6c8-3817a2319234",
+      "http": 200,
+      "heading": [
+        "Detail Jurnal Manual"
+      ],
+      "issues": [
+        "ALERT_PRESENT_REVIEW",
+        "UNLABELLED_FIELDS"
+      ],
+      "alerts": [
+        ""
+      ],
+      "unlabelled": [
+        ""
+      ],
+      "pageerrors": [],
+      "overflow": {
+        "viewport": 1366,
+        "scroll": 1366,
+        "body": 1366
+      },
+      "elapsed_smoke_ms": 2230.2
+    },
+    {
+      "viewport": 1366,
+      "path": "/jurnal/eef856d5-b6a5-4f73-949f-60581295852d",
+      "http": 200,
+      "heading": [
+        "Detail Jurnal"
+      ],
+      "issues": [
+        "ALERT_PRESENT_REVIEW"
+      ],
+      "alerts": [
+        ""
+      ],
+      "unlabelled": [],
+      "pageerrors": [],
+      "overflow": {
+        "viewport": 1366,
+        "scroll": 1366,
+        "body": 1366
+      },
+      "elapsed_smoke_ms": 759.43
+    },
+    {
+      "viewport": 1366,
+      "path": "/jurnal-umum/berulang",
+      "http": 200,
+      "heading": [
+        "Transaksi Berulang"
+      ],
+      "issues": [
+        "ALERT_PRESENT_REVIEW"
+      ],
+      "alerts": [
+        ""
+      ],
+      "unlabelled": [],
+      "pageerrors": [],
+      "overflow": {
+        "viewport": 1366,
+        "scroll": 1366,
+        "body": 1366
+      },
+      "elapsed_smoke_ms": 2479.89
+    },
+    {
+      "viewport": 1366,
+      "path": "/jurnal-umum/berulang/baru",
+      "http": 200,
+      "heading": [
+        "Tambah Transaksi Berulang"
+      ],
+      "issues": [
+        "ALERT_PRESENT_REVIEW",
+        "UNLABELLED_FIELDS"
+      ],
+      "alerts": [
+        ""
+      ],
+      "unlabelled": [
+        "",
+        ""
+      ],
+      "pageerrors": [],
+      "overflow": {
+        "viewport": 1366,
+        "scroll": 1366,
+        "body": 1366
+      },
+      "elapsed_smoke_ms": 2309.06
+    },
+    {
+      "viewport": 1366,
+      "path": "/jurnal-umum/berulang/9bba8853-a75b-431a-a958-b06f6260169d",
+      "http": 200,
+      "heading": [
+        "Detail Transaksi Berulang"
+      ],
+      "issues": [
+        "ALERT_PRESENT_REVIEW"
+      ],
+      "alerts": [
+        "",
+        "Sistem perusahaan belum siap. Jadwal tetap tersimpan; pemulihan konfigurasi diperlukan tanpa pengalihan pegawai."
+      ],
+      "unlabelled": [],
+      "pageerrors": [],
+      "overflow": {
+        "viewport": 1366,
+        "scroll": 1366,
+        "body": 1366
+      },
+      "elapsed_smoke_ms": 2383.25
+    },
+    {
+      "viewport": 1366,
+      "path": "/jurnal-umum/berulang/9bba8853-a75b-431a-a958-b06f6260169d/ubah",
+      "http": 200,
+      "heading": [
+        "Ubah Transaksi Berulang"
+      ],
+      "issues": [
+        "ALERT_PRESENT_REVIEW",
+        "UNLABELLED_FIELDS"
+      ],
+      "alerts": [
+        ""
+      ],
+      "unlabelled": [
+        "",
+        ""
+      ],
+      "pageerrors": [],
+      "overflow": {
+        "viewport": 1366,
+        "scroll": 1366,
+        "body": 1366
+      },
+      "elapsed_smoke_ms": 2178.94
+    },
+    {
+      "viewport": 1366,
+      "path": "/jurnal-umum/berulang/9bba8853-a75b-431a-a958-b06f6260169d/hapus",
+      "http": 200,
+      "heading": [
+        "Hapus Transaksi Berulang"
+      ],
+      "issues": [
+        "ALERT_PRESENT_REVIEW"
+      ],
+      "alerts": [
+        ""
+      ],
+      "unlabelled": [],
+      "pageerrors": [],
+      "overflow": {
+        "viewport": 1366,
+        "scroll": 1366,
+        "body": 1366
+      },
+      "elapsed_smoke_ms": 2200.5
+    },
+    {
+      "viewport": 1366,
+      "path": "/buku-besar",
+      "http": 200,
+      "heading": [
+        "Buku Besar"
+      ],
+      "issues": [
+        "ALERT_PRESENT_REVIEW",
+        "UNLABELLED_FIELDS"
+      ],
+      "alerts": [
+        ""
+      ],
+      "unlabelled": [
+        "",
+        ""
+      ],
+      "pageerrors": [],
+      "overflow": {
+        "viewport": 1366,
+        "scroll": 1366,
+        "body": 1366
+      },
+      "elapsed_smoke_ms": 2229.4
+    },
+    {
+      "viewport": 1366,
+      "path": "/buku-besar?mode=expanded&akun=1110",
+      "http": 200,
+      "heading": [
+        "Buku Besar"
+      ],
+      "issues": [
+        "ALERT_PRESENT_REVIEW",
+        "UNLABELLED_FIELDS"
+      ],
+      "alerts": [
+        ""
+      ],
+      "unlabelled": [
+        "",
+        ""
+      ],
+      "pageerrors": [],
+      "overflow": {
+        "viewport": 1366,
+        "scroll": 1366,
+        "body": 1366
+      },
+      "elapsed_smoke_ms": 2190.59
+    },
+    {
+      "viewport": 1366,
+      "path": "/laporan/neraca-saldo",
+      "http": 200,
+      "heading": [
+        "Neraca Saldo"
+      ],
+      "issues": [
+        "ALERT_PRESENT_REVIEW",
+        "UNLABELLED_FIELDS"
+      ],
+      "alerts": [
+        ""
+      ],
+      "unlabelled": [
+        "",
+        ""
+      ],
+      "pageerrors": [],
+      "overflow": {
+        "viewport": 1366,
+        "scroll": 1366,
+        "body": 1366
+      },
+      "elapsed_smoke_ms": 807.54
+    },
+    {
+      "viewport": 1366,
+      "path": "/laporan/laba-rugi",
+      "http": 200,
+      "heading": [
+        "Laba Rugi"
+      ],
+      "issues": [
+        "ALERT_PRESENT_REVIEW",
+        "UNLABELLED_FIELDS"
+      ],
+      "alerts": [
+        ""
+      ],
+      "unlabelled": [
+        "",
+        ""
+      ],
+      "pageerrors": [],
+      "overflow": {
+        "viewport": 1366,
+        "scroll": 1366,
+        "body": 1366
+      },
+      "elapsed_smoke_ms": 763.41
+    },
+    {
+      "viewport": 1366,
+      "path": "/pajak",
+      "http": 200,
+      "heading": [
+        "Katalog PPN"
+      ],
+      "issues": [
+        "ALERT_PRESENT_REVIEW"
+      ],
+      "alerts": [
+        ""
+      ],
+      "unlabelled": [],
+      "pageerrors": [],
+      "overflow": {
+        "viewport": 1366,
+        "scroll": 1366,
+        "body": 1366
+      },
+      "elapsed_smoke_ms": 755.11
+    },
+    {
+      "viewport": 1366,
+      "path": "/pajak/baru",
+      "http": 200,
+      "heading": [
+        "Tambah pajak PPN"
+      ],
+      "issues": [
+        "ALERT_PRESENT_REVIEW"
+      ],
+      "alerts": [
+        ""
+      ],
+      "unlabelled": [],
+      "pageerrors": [],
+      "overflow": {
+        "viewport": 1366,
+        "scroll": 1366,
+        "body": 1366
+      },
+      "elapsed_smoke_ms": 768.01
+    },
+    {
+      "viewport": 390,
+      "path": "/login",
+      "http": 200,
+      "heading": [
+        "Masuk"
+      ],
+      "issues": [],
+      "alerts": [],
+      "unlabelled": [],
+      "pageerrors": [],
+      "overflow": {
+        "viewport": 390,
+        "scroll": 390,
+        "body": 390
+      },
+      "elapsed_smoke_ms": 707.53
+    },
+    {
+      "viewport": 390,
+      "path": "/perusahaan",
+      "http": 200,
+      "heading": [
+        "Pilih perusahaan"
+      ],
+      "issues": [],
+      "alerts": [],
+      "unlabelled": [],
+      "pageerrors": [],
+      "overflow": {
+        "viewport": 390,
+        "scroll": 390,
+        "body": 390
+      },
+      "elapsed_smoke_ms": 632.4
+    },
+    {
+      "viewport": 390,
+      "path": "/keluar",
+      "http": 200,
+      "heading": [
+        "Keluar dari Lajur?"
+      ],
+      "issues": [
+        "ALERT_PRESENT_REVIEW"
+      ],
+      "alerts": [
+        "Sesi ini akan berakhir. Perubahan yang belum disimpan tidak ikut tersimpan."
+      ],
+      "unlabelled": [],
+      "pageerrors": [],
+      "overflow": {
+        "viewport": 390,
+        "scroll": 390,
+        "body": 390
+      },
+      "elapsed_smoke_ms": 707.05
+    },
+    {
+      "viewport": 390,
+      "path": "/akun",
+      "http": 200,
+      "heading": [
+        "Daftar Akun"
+      ],
+      "issues": [
+        "ALERT_PRESENT_REVIEW"
+      ],
+      "alerts": [
+        ""
+      ],
+      "unlabelled": [],
+      "pageerrors": [],
+      "overflow": {
+        "viewport": 390,
+        "scroll": 390,
+        "body": 390
+      },
+      "elapsed_smoke_ms": 812.92
+    },
+    {
+      "viewport": 390,
+      "path": "/akun/baru",
+      "http": 200,
+      "heading": [
+        "Tambah Akun"
+      ],
+      "issues": [
+        "ALERT_PRESENT_REVIEW"
+      ],
+      "alerts": [
+        ""
+      ],
+      "unlabelled": [],
+      "pageerrors": [],
+      "overflow": {
+        "viewport": 390,
+        "scroll": 390,
+        "body": 390
+      },
+      "elapsed_smoke_ms": 677.0
+    },
+    {
+      "viewport": 390,
+      "path": "/akun/1110/ubah",
+      "http": 200,
+      "heading": [
+        "Ubah Akun"
+      ],
+      "issues": [
+        "ALERT_PRESENT_REVIEW"
+      ],
+      "alerts": [
+        ""
+      ],
+      "unlabelled": [],
+      "pageerrors": [],
+      "overflow": {
+        "viewport": 390,
+        "scroll": 390,
+        "body": 390
+      },
+      "elapsed_smoke_ms": 716.38
+    },
+    {
+      "viewport": 390,
+      "path": "/jurnal-manual",
+      "http": 200,
+      "heading": [
+        "Jurnal Manual"
+      ],
+      "issues": [
+        "ALERT_PRESENT_REVIEW"
+      ],
+      "alerts": [
+        ""
+      ],
+      "unlabelled": [],
+      "pageerrors": [],
+      "overflow": {
+        "viewport": 390,
+        "scroll": 390,
+        "body": 390
+      },
+      "elapsed_smoke_ms": 2119.95
+    },
+    {
+      "viewport": 390,
+      "path": "/jurnal-umum",
+      "http": 200,
+      "heading": [
+        "Jurnal Umum"
+      ],
+      "issues": [
+        "ALERT_PRESENT_REVIEW"
+      ],
+      "alerts": [
+        ""
+      ],
+      "unlabelled": [],
+      "pageerrors": [],
+      "overflow": {
+        "viewport": 390,
+        "scroll": 390,
+        "body": 390
+      },
+      "elapsed_smoke_ms": 2109.33
+    },
+    {
+      "viewport": 390,
+      "path": "/jurnal-manual/baru",
+      "http": 200,
+      "heading": [
+        "Tambah Jurnal Manual"
+      ],
+      "issues": [
+        "ALERT_PRESENT_REVIEW",
+        "UNLABELLED_FIELDS"
+      ],
+      "alerts": [
+        ""
+      ],
+      "unlabelled": [
+        ""
+      ],
+      "pageerrors": [],
+      "overflow": {
+        "viewport": 390,
+        "scroll": 390,
+        "body": 390
+      },
+      "elapsed_smoke_ms": 2263.11
+    },
+    {
+      "viewport": 390,
+      "path": "/jurnal-manual/eef856d5-b6a5-4f73-949f-60581295852d",
+      "http": 200,
+      "heading": [
+        "Detail Jurnal Manual"
+      ],
+      "issues": [
+        "ALERT_PRESENT_REVIEW"
+      ],
+      "alerts": [
+        ""
+      ],
+      "unlabelled": [],
+      "pageerrors": [],
+      "overflow": {
+        "viewport": 390,
+        "scroll": 390,
+        "body": 390
+      },
+      "elapsed_smoke_ms": 2283.73
+    },
+    {
+      "viewport": 390,
+      "path": "/jurnal-manual/eef856d5-b6a5-4f73-949f-60581295852d/ubah",
+      "http": 200,
+      "heading": [
+        "Ubah Jurnal Manual"
+      ],
+      "issues": [
+        "ALERT_PRESENT_REVIEW",
+        "UNLABELLED_FIELDS"
+      ],
+      "alerts": [
+        ""
+      ],
+      "unlabelled": [
+        ""
+      ],
+      "pageerrors": [],
+      "overflow": {
+        "viewport": 390,
+        "scroll": 390,
+        "body": 390
+      },
+      "elapsed_smoke_ms": 2273.42
+    },
+    {
+      "viewport": 390,
+      "path": "/jurnal-manual/eef856d5-b6a5-4f73-949f-60581295852d/hapus",
+      "http": 200,
+      "heading": [
+        "Hapus Jurnal Manual"
+      ],
+      "issues": [
+        "ALERT_PRESENT_REVIEW"
+      ],
+      "alerts": [
+        ""
+      ],
+      "unlabelled": [],
+      "pageerrors": [],
+      "overflow": {
+        "viewport": 390,
+        "scroll": 390,
+        "body": 390
+      },
+      "elapsed_smoke_ms": 2230.33
+    },
+    {
+      "viewport": 390,
+      "path": "/jurnal-manual/status/3a4a1d87-938f-4540-b0a5-df80001d87ea",
+      "http": 200,
+      "heading": [
+        "Hasil Simpan Jurnal"
+      ],
+      "issues": [
+        "ALERT_PRESENT_REVIEW"
+      ],
+      "alerts": [
+        ""
+      ],
+      "unlabelled": [],
+      "pageerrors": [],
+      "overflow": {
+        "viewport": 390,
+        "scroll": 390,
+        "body": 390
+      },
+      "elapsed_smoke_ms": 2295.42
+    },
+    {
+      "viewport": 390,
+      "path": "/jurnal-manual/draf/68514ae0-5b8c-4b6f-a6c8-3817a2319234",
+      "http": 200,
+      "heading": [
+        "Detail Jurnal Manual"
+      ],
+      "issues": [
+        "ALERT_PRESENT_REVIEW",
+        "UNLABELLED_FIELDS"
+      ],
+      "alerts": [
+        ""
+      ],
+      "unlabelled": [
+        ""
+      ],
+      "pageerrors": [],
+      "overflow": {
+        "viewport": 390,
+        "scroll": 390,
+        "body": 390
+      },
+      "elapsed_smoke_ms": 2216.74
+    },
+    {
+      "viewport": 390,
+      "path": "/draf/68514ae0-5b8c-4b6f-a6c8-3817a2319234",
+      "http": 200,
+      "heading": [
+        "Detail Jurnal Manual"
+      ],
+      "issues": [
+        "ALERT_PRESENT_REVIEW",
+        "UNLABELLED_FIELDS"
+      ],
+      "alerts": [
+        ""
+      ],
+      "unlabelled": [
+        ""
+      ],
+      "pageerrors": [],
+      "overflow": {
+        "viewport": 390,
+        "scroll": 390,
+        "body": 390
+      },
+      "elapsed_smoke_ms": 2205.73
+    },
+    {
+      "viewport": 390,
+      "path": "/jurnal/eef856d5-b6a5-4f73-949f-60581295852d",
+      "http": 200,
+      "heading": [
+        "Detail Jurnal"
+      ],
+      "issues": [
+        "ALERT_PRESENT_REVIEW"
+      ],
+      "alerts": [
+        ""
+      ],
+      "unlabelled": [],
+      "pageerrors": [],
+      "overflow": {
+        "viewport": 390,
+        "scroll": 390,
+        "body": 390
+      },
+      "elapsed_smoke_ms": 768.47
+    },
+    {
+      "viewport": 390,
+      "path": "/jurnal-umum/berulang",
+      "http": 200,
+      "heading": [
+        "Transaksi Berulang"
+      ],
+      "issues": [
+        "ALERT_PRESENT_REVIEW"
+      ],
+      "alerts": [
+        ""
+      ],
+      "unlabelled": [],
+      "pageerrors": [],
+      "overflow": {
+        "viewport": 390,
+        "scroll": 390,
+        "body": 390
+      },
+      "elapsed_smoke_ms": 2181.76
+    },
+    {
+      "viewport": 390,
+      "path": "/jurnal-umum/berulang/baru",
+      "http": 200,
+      "heading": [
+        "Tambah Transaksi Berulang"
+      ],
+      "issues": [
+        "ALERT_PRESENT_REVIEW",
+        "UNLABELLED_FIELDS"
+      ],
+      "alerts": [
+        ""
+      ],
+      "unlabelled": [
+        "",
+        ""
+      ],
+      "pageerrors": [],
+      "overflow": {
+        "viewport": 390,
+        "scroll": 390,
+        "body": 390
+      },
+      "elapsed_smoke_ms": 2098.15
+    },
+    {
+      "viewport": 390,
+      "path": "/jurnal-umum/berulang/9bba8853-a75b-431a-a958-b06f6260169d",
+      "http": 200,
+      "heading": [
+        "Detail Transaksi Berulang"
+      ],
+      "issues": [
+        "ALERT_PRESENT_REVIEW"
+      ],
+      "alerts": [
+        "",
+        "Sistem perusahaan belum siap. Jadwal tetap tersimpan; pemulihan konfigurasi diperlukan tanpa pengalihan pegawai."
+      ],
+      "unlabelled": [],
+      "pageerrors": [],
+      "overflow": {
+        "viewport": 390,
+        "scroll": 390,
+        "body": 390
+      },
+      "elapsed_smoke_ms": 2330.04
+    },
+    {
+      "viewport": 390,
+      "path": "/jurnal-umum/berulang/9bba8853-a75b-431a-a958-b06f6260169d/ubah",
+      "http": 200,
+      "heading": [
+        "Ubah Transaksi Berulang"
+      ],
+      "issues": [
+        "ALERT_PRESENT_REVIEW",
+        "UNLABELLED_FIELDS"
+      ],
+      "alerts": [
+        ""
+      ],
+      "unlabelled": [
+        "",
+        ""
+      ],
+      "pageerrors": [],
+      "overflow": {
+        "viewport": 390,
+        "scroll": 390,
+        "body": 390
+      },
+      "elapsed_smoke_ms": 2279.27
+    },
+    {
+      "viewport": 390,
+      "path": "/jurnal-umum/berulang/9bba8853-a75b-431a-a958-b06f6260169d/hapus",
+      "http": 200,
+      "heading": [
+        "Hapus Transaksi Berulang"
+      ],
+      "issues": [
+        "ALERT_PRESENT_REVIEW"
+      ],
+      "alerts": [
+        ""
+      ],
+      "unlabelled": [],
+      "pageerrors": [],
+      "overflow": {
+        "viewport": 390,
+        "scroll": 390,
+        "body": 390
+      },
+      "elapsed_smoke_ms": 2036.4
+    },
+    {
+      "viewport": 390,
+      "path": "/buku-besar",
+      "http": 200,
+      "heading": [
+        "Buku Besar"
+      ],
+      "issues": [
+        "ALERT_PRESENT_REVIEW",
+        "UNLABELLED_FIELDS"
+      ],
+      "alerts": [
+        ""
+      ],
+      "unlabelled": [
+        "",
+        ""
+      ],
+      "pageerrors": [],
+      "overflow": {
+        "viewport": 390,
+        "scroll": 390,
+        "body": 390
+      },
+      "elapsed_smoke_ms": 2147.47
+    },
+    {
+      "viewport": 390,
+      "path": "/buku-besar?mode=expanded&akun=1110",
+      "http": 200,
+      "heading": [
+        "Buku Besar"
+      ],
+      "issues": [
+        "ALERT_PRESENT_REVIEW",
+        "UNLABELLED_FIELDS"
+      ],
+      "alerts": [
+        ""
+      ],
+      "unlabelled": [
+        "",
+        ""
+      ],
+      "pageerrors": [],
+      "overflow": {
+        "viewport": 390,
+        "scroll": 390,
+        "body": 390
+      },
+      "elapsed_smoke_ms": 2329.01
+    },
+    {
+      "viewport": 390,
+      "path": "/laporan/neraca-saldo",
+      "http": 200,
+      "heading": [
+        "Neraca Saldo"
+      ],
+      "issues": [
+        "ALERT_PRESENT_REVIEW",
+        "UNLABELLED_FIELDS"
+      ],
+      "alerts": [
+        ""
+      ],
+      "unlabelled": [
+        "",
+        ""
+      ],
+      "pageerrors": [],
+      "overflow": {
+        "viewport": 390,
+        "scroll": 390,
+        "body": 390
+      },
+      "elapsed_smoke_ms": 789.4
+    },
+    {
+      "viewport": 390,
+      "path": "/laporan/laba-rugi",
+      "http": 200,
+      "heading": [
+        "Laba Rugi"
+      ],
+      "issues": [
+        "ALERT_PRESENT_REVIEW",
+        "UNLABELLED_FIELDS"
+      ],
+      "alerts": [
+        ""
+      ],
+      "unlabelled": [
+        "",
+        ""
+      ],
+      "pageerrors": [],
+      "overflow": {
+        "viewport": 390,
+        "scroll": 390,
+        "body": 390
+      },
+      "elapsed_smoke_ms": 774.34
+    },
+    {
+      "viewport": 390,
+      "path": "/pajak",
+      "http": 200,
+      "heading": [
+        "Katalog PPN"
+      ],
+      "issues": [
+        "ALERT_PRESENT_REVIEW"
+      ],
+      "alerts": [
+        ""
+      ],
+      "unlabelled": [],
+      "pageerrors": [],
+      "overflow": {
+        "viewport": 390,
+        "scroll": 390,
+        "body": 390
+      },
+      "elapsed_smoke_ms": 771.67
+    },
+    {
+      "viewport": 390,
+      "path": "/pajak/baru",
+      "http": 200,
+      "heading": [
+        "Tambah pajak PPN"
+      ],
+      "issues": [
+        "ALERT_PRESENT_REVIEW"
+      ],
+      "alerts": [
+        ""
+      ],
+      "unlabelled": [],
+      "pageerrors": [],
+      "overflow": {
+        "viewport": 390,
+        "scroll": 390,
+        "body": 390
+      },
+      "elapsed_smoke_ms": 758.59
+    }
+  ],
+  "processes_stopped": true,
+  "fixture_removed_bytes": 124895261,
+  "fixture_cleaned": true
+}

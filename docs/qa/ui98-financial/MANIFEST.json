@@ -1,0 +1,79 @@
+{
+  "status": "TIM_SATU_CANDIDATE_VERIFIED_IN_SCOPE_NOT_RELEASE_GO",
+  "basis": "7f4e75239d14161f34670e819d56ca878eb80178",
+  "product_files": [
+    {
+      "file": "rebuild/app/buku_besar_tampilan.py",
+      "sha256": "a3a462855d142fb513ec7c9ba66bb880c62f66b69cbc5ff8a7669c48d6aaeed8",
+      "changed_functions": []
+    },
+    {
+      "file": "rebuild/app/neraca_saldo_web.py",
+      "sha256": "9ce8a5bb959e9d122cad7e88f199596bd707c2b54133374de7e79ec9c5676d83",
+      "changed_functions": []
+    },
+    {
+      "file": "rebuild/app/laba_rugi_web.py",
+      "sha256": "ed30663597a99b81f486c4c6a42f678b21d2b4a663c997312f4f8eaf80a55dd1",
+      "changed_functions": []
+    },
+    {
+      "file": "rebuild/app/jurnal_umum_tampilan.py",
+      "sha256": "bb8be5a45e16fd8f200dc99bb1de0d19e5b0f5f97d1ae3a2421a87beb02105f9",
+      "changed_functions": [
+        "recovery",
+        "editor",
+        "listing"
+      ]
+    },
+    {
+      "file": "rebuild/app/jurnal_berulang_tampilan.py",
+      "sha256": "e53babffe9b4c7de1fcef1dab1a4ada94d5148e7dcd2b9e58ab2873904b84a58",
+      "changed_functions": [
+        "recovery",
+        "editor"
+      ]
+    }
+  ],
+  "proofs": [
+    {
+      "path": "WEBKIT-RECEIPT.json",
+      "sha256": "bf6b3b5fc0c6be32273fb696b65c821246b83acd57d86887d6b7486f00f0e052"
+    },
+    {
+      "path": "NATIVE-GAPS.json",
+      "sha256": "696431d54320ea47720e2d85a6fee0217fc5672fd0c87fd1ef26995659248261"
+    },
+    {
+      "path": "UI-DELTA.json",
+      "sha256": "89d393b652a364fce59c4662d24734bc2c35f08d00c2559c0afefdfe79403b28"
+    },
+    {
+      "path": "DATE-METRICS-CORRECTED.json",
+      "sha256": "d4a33a2b5c1d63e907cbf5c6c74c6f5f4a679281fc2c86c1d0bc469cdb5b823f"
+    },
+    {
+      "path": "ERROR-FOCUS.json",
+      "sha256": "49f79ff0e2d798f0443e18f48b7252f912f8d3e73a5ecf9758ad405f35af4554"
+    },
+    {
+      "path": "ALIAS-HTTP.json",
+      "sha256": "d35e8d04c28744d723423377709bfb64180ade840204007a79293678863107a0"
+    },
+    {
+      "path": "FINDINGS.json",
+      "sha256": "e2d7d314f05c1baeb09ff772e81cff558e6121d75159072fee0dbda102433d1d"
+    }
+  ],
+  "scope_limits": [
+    "28canonical screen entries initially rendered, not every state/flow",
+    "CSS/error-focus deltas tested via real WebKit renderers; do not claim database from renderer-only probes",
+    "native happy-path journal/tax action proof predates error-focus helper; helper delta covered separately with no changes to payload/submit/writer",
+    "Root redirects login; no existing standalone Beranda/Pengaturan screens invented",
+    "Shared default list50 remains for TimTiga coordination; no per-page override",
+    "TeamsTwo/Three handoffs and final combined browser regression still pending"
+  ],
+  "sql_rust_business_rules_permissions_changed": false,
+  "full_ci": false,
+  "push_deploy": "HOLD_FULL_UI98_SCOPE"
+}
