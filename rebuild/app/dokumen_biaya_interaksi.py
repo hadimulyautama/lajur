@@ -1,6 +1,8 @@
 """Progressive enhancement: ephemeral payment defaults and read-only live preview."""
 FORM_BEHAVIOR = r'''<style>
 .biaya-editor [hidden]{display:none!important}.biaya-editor .form-grid>*{min-width:0}
+/* Native fallback choices keep their full value and a six-pixel focus allowance. */
+.biaya-editor .biaya-field{overflow:hidden;padding:6px;margin:-6px}
 .biaya-js-only input[type=checkbox]{width:auto;min-height:20px;margin-right:10px}
 .biaya-editor .biaya-layout{display:grid;grid-template-columns:minmax(0,1fr) 320px;gap:22px;align-items:start}
 .biaya-editor .biaya-summary{position:sticky;top:20px;min-width:0}
