@@ -73,7 +73,13 @@ def listing(q,status,page,records=None):
     for ident,sku,name,active,revision,unit in (records or [])[:list_size()]:
         cells=['<a href="/manufaktur/'+str(ident)+'">'+text(name)+'</a><small>'+text(sku)+'</small>',text(unit),'Versi '+str(revision),'Aktif' if active else 'Diarsipkan']
         rows+=mobile.row(cells,day=None,url='/manufaktur/'+str(ident),number=sku,party=name,amount='',status='Aktif' if active else 'Diarsipkan',status_kind='success' if active else 'neutral',marker='Formula versi '+str(revision),balance='Satuan hasil: '+str(unit))
-    if records==[]:rows='<tr><td colspan="4">Belum ada produk manufaktur yang cocok. Tambahkan produk beserta formulanya.</td></tr>'
+    if records==[]:
+        message = ('Tidak ada produk manufaktur yang cocok dengan filter. Ubah pencarian atau status.'
+                   if q or status != 'aktif' else
+                   'Tidak ada baris pada halaman ini. Kembali ke halaman sebelumnya atau periksa filter.'
+                   if page > 1 else
+                   'Belum ada produk manufaktur. Tambahkan produk beserta formulanya.')
+        rows='<tr><td colspan="4">'+message+'</td></tr>'
     elif records is None:rows='<tr><td colspan="4" role="status">Memuat produk manufaktur…</td></tr>'
     return catalog.STYLES+'<div class="catalog"><section class="panel">'+catalog.master_table('Produk manufaktur',('Produk / SKU','Satuan hasil','Formula','Status'),rows)+catalog.navigate('/manufaktur',page,bool(records and len(records)>list_size()),dict(q=q,status=status))+'</section></div>'
 

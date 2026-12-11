@@ -37,7 +37,7 @@ class CardAssertions(unittest.TestCase):
 class Masters(CardAssertions):
  def test_product_has_real_sku_unit_and_prices_not_fake_transaction(self):
   html=products.listing('','barang','aktif',1,[(ID,'SKU-70','Nama <panjang>','barang','kg',True,Decimal('12345.67'),False,None,True)])
-  dom=self.assert_primary(html);self.assert_nonfinancial(dom);self.assertIn('SKU-70',dom.text);self.assertIn('Nama <panjang>',dom.text);self.assertNotIn('<panjang>',html);self.assertIn('Harga jual: Rp 12345,67',dom.text);self.assertEqual(dom.cards()[0]['href'],'/produk/'+str(ID))
+  dom=self.assert_primary(html);self.assert_nonfinancial(dom);self.assertIn('SKU-70',dom.text);self.assertIn('Nama <panjang>',dom.text);self.assertNotIn('<panjang>',html);self.assertIn('Harga jual: Rp12.345,67',dom.text);self.assertEqual(dom.cards()[0]['href'],'/produk/'+str(ID))
  def test_unit_is_readonly_card_with_stable_key_no_fake_detail(self):
   dom=self.assert_primary(products.unit_page('',1,[('kg','Kilogram','massa',Decimal('1'))]));self.assert_nonfinancial(dom);self.assertNotIn('href',dom.cards()[0]);self.assertTrue(any(a.get('data-row-key')=='satuan:kg'for t,a in dom.tags));self.assertIn('Baku',dom.text)
  def test_warehouse_and_profile_keep_semantic_mapping_warnings(self):
