@@ -24,6 +24,8 @@ def edit(name, fn):
     r, = [r for r in rows if r['name'] == name]
     assert hashlib.sha256(r['body'].encode()).hexdigest() == r['body_sha256']
     new = fn(r['body'])
+    assert new.count("left(raw->>'alasan',240)")==1
+    new = new.replace("left(raw->>'alasan',240)","lajur._referensi_retur74(raw->>'alasan')")
     assert new != r['body']
     changes.append(dict(signature=r['signature'], old=r['body'], new=new,
                         old_sha256=r['body_sha256'], semantic_attributes=r['semantic_attributes'],
