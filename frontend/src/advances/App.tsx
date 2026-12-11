@@ -1,3 +1,4 @@
+import {usePurchaseShellGuard} from '../purchasing/usePurchaseShellGuard';
 import {LoadingStatus} from '../components/LoadingStatus';
 import {useEffect,useRef,useState} from 'react';
 import {useInfiniteQuery,useQuery,useQueryClient} from '@tanstack/react-query';
@@ -84,6 +85,7 @@ function Workspace({session}:{session:Session}){
  const location=useLocation(),navigate=useNavigate(),cache=useQueryClient();const[lost,setLost]=useState(false),[uncertain,setUncertain]=useState<Pending|InvalidPending|null>(()=>pending(session)),[draft,setDraft]=useState<Pending>();
  const access=()=>setLost(true);const applied=(ack:Schema['PurchaseApplied'])=>{forget(session);setUncertain(null);setDraft(undefined);cache.removeQueries({queryKey:moneyPrefix(session)});cache.removeQueries({queryKey:['purchasing',...scope(session)]});cache.removeQueries({queryKey:['purchase-list',...scope(session)]});navigate('/dp/dokumen/'+ack.document_id,{replace:true});};
  const cancelled=(v:Pending)=>{if(!forget(session)){setUncertain({invalid:true,message:'Permintaan lama sudah ditutup, tetapi catatan browser belum dapat dibersihkan. Pengiriman baru ditahan.'});return;}setDraft(v);setUncertain(null);const c=v.command;navigate(c.action==='create'?path(c.source.order.document_id)+'/baru/'+c.kind:'/dp/dokumen/'+c.document_id+'/'+(c.action==='delete'?'hapus':'ubah'),{replace:true});};
+ usePurchaseShellGuard(lost||!!uncertain);
  if(lost)return <State error={new Error('Akses atau perusahaan berubah. Buka kembali halaman pada perusahaan yang benar.')}/>;
  if(uncertain)return 'invalid'in uncertain?<section className="receiving-section"><h2>Pemulihan perlu diperiksa</h2><p role="alert">{uncertain.message}</p>{uncertain.request_id&&<p>Permintaan: {uncertain.request_id}</p>}<p>Jangan membuat catatan pengganti sebelum hasil permintaan lama dipastikan.</p></section>:<Recovery session={session} value={uncertain} onResolved={applied} onCancelled={cancelled} onAccessLost={access}/>;
  const editor=<Editor key={location.pathname+location.search} session={session} draft={draft} onDraftConsumed={()=>setDraft(undefined)} onAccessLost={access} onUncertain={setUncertain} onApplied={applied}/>;
@@ -91,6 +93,7 @@ function Workspace({session}:{session:Session}){
 }
 export function AdvancesApplication({parent}:{parent:Session}){
  const bootstrap=useQuery({queryKey:['advances-bootstrap',...scope(parent)],queryFn:({signal})=>call<Session>('/bootstrap',parent,signal)});
+ usePurchaseShellGuard(accessChanged(bootstrap.error)||!bootstrap.data&&!!pending(parent)||!!bootstrap.data&&(bootstrap.data.actor_id!==parent.actor_id||bootstrap.data.company_id!==parent.company_id));
  if(!bootstrap.data)return <State error={bootstrap.error} retry={()=>void bootstrap.refetch()}/>;
  const s=bootstrap.data;if(s.actor_id!==parent.actor_id||s.company_id!==parent.company_id||accessChanged(bootstrap.error))return <State error={new Error('Perusahaan atau akses berubah. Buka kembali halaman.')}/>;
  return <Workspace key={scope(s).join(':')} session={s}/>;

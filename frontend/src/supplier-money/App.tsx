@@ -1,3 +1,4 @@
+import {usePurchaseShellGuard} from '../purchasing/usePurchaseShellGuard';
 import {LoadingStatus} from '../components/LoadingStatus';
 import {sourceReturn} from './navigation';
 import {useEffect,useRef,useState} from 'react';
@@ -68,6 +69,7 @@ function Workspace({session}:{session:Session}){
  const access=()=>setLost(true);
  const applied=(v:Schema['PurchaseApplied'])=>{const known=cache.getQueryData<Schema['SupplierMoneyDetail']>([...queryPrefix(session),'document',v.document_id]);const single=known?.summary.kind==='single_payment'||!!held&&!('invalid'in held)&&held.command.kind==='single_payment';const target=backPath(location.state?.returnTo??new URLSearchParams(location.search).get('from'),known?.sources[0]?.source_path??base+'/dokumen/'+v.document_id);if(!forget(session)){setHeld({invalid:true,message:'Transaksi sudah tercatat, tetapi catatan browser belum dapat dibersihkan. Jangan buat pengganti.'});return;}setHeld(null);setDraft(undefined);cache.removeQueries({queryKey:queryPrefix(session)});void cache.invalidateQueries({queryKey:['purchasing',...scope(session)]});void cache.invalidateQueries({queryKey:['purchase-list',...scope(session)]});if(single)leave(navigate,target,true);else navigate(base+'/dokumen/'+v.document_id,{replace:true,state:location.state});};
  const cancelled=(v:Pending)=>{const returnTo=backPath(location.state?.returnTo??new URLSearchParams(location.search).get('from'));if(!forget(session)){setHeld({invalid:true,message:'Permintaan sudah ditutup, tetapi catatan browser belum dapat dibersihkan. Pengiriman baru ditahan.'});return;}setHeld(null);setDraft(v);navigate(v.command.action==='create'?base+'/baru/'+v.command.kind:base+'/dokumen/'+v.document_id+'/'+(v.command.action==='delete'?'hapus':'ubah'),{replace:true,state:{...location.state,returnTo}});};
+ usePurchaseShellGuard(lost||!!held);
  if(lost)return <State error={new Error('Akses atau perusahaan berubah. Buka kembali halaman pada perusahaan yang benar.')}/>;
  if(held)return 'invalid'in held?<section className="receiving-section"><h2>Pemulihan perlu diperiksa</h2><p role="alert">{held.message}</p>{held.request_id&&<p>Permintaan: {held.request_id}</p>}<p>Jangan membuat transaksi pengganti sebelum hasil lama dipastikan.</p></section>:<SupplierMoneyRecovery session={session} value={held} resolved={applied} cancelled={cancelled} access={access}/>;
  const editor=<Editor key={location.pathname+(draft?.request_id??'')} session={session} access={access} uncertain={setHeld} applied={applied} draft={draft}/>;
@@ -75,6 +77,7 @@ function Workspace({session}:{session:Session}){
 }
 export function SupplierMoneyApplication({parent}:{parent:Session}){
  const q=useQuery({queryKey:['supplier-money-bootstrap',...scope(parent)],queryFn:({signal})=>call<Session>('/bootstrap',parent,signal)});
+ usePurchaseShellGuard(accessChanged(q.error)||!q.data&&!!pending(parent)||!!q.data&&(q.data.actor_id!==parent.actor_id||q.data.company_id!==parent.company_id));
  if(!q.data)return <State error={q.error} retry={()=>void q.refetch()}/>;
  if(q.data.actor_id!==parent.actor_id||q.data.company_id!==parent.company_id||accessChanged(q.error))return <State error={new Error('Perusahaan atau akses berubah. Buka kembali halaman.')}/>;
  return <Workspace key={scope(q.data).join(':')} session={q.data}/>;

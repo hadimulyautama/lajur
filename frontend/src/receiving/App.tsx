@@ -1,3 +1,5 @@
+import {usePurchaseShellGuard} from '../purchasing/usePurchaseShellGuard';
+import {usePurchaseNavigation} from '../purchasing/usePurchaseNavigation';
 import {LoadingStatus} from '../components/LoadingStatus';
 import {RecoveryHold,missingRecovery} from '../components/RecoveryHold';
 import {Fragment,useEffect,useLayoutEffect,useRef,useState} from 'react';
@@ -93,7 +95,8 @@ function Detail({session}:{session:Session}){
 }
 function Workspace({session}:{session:Session}){
  const navigate=useNavigate();const location=useLocation();const previousPath=useRef(location.pathname);useEffect(()=>{if(previousPath.current!==location.pathname){previousPath.current=location.pathname;document.querySelector<HTMLElement>('#main-content')?.focus({preventScroll:true});}},[location.pathname]);const[pendingValue,setPendingValue]=useState<Pending|InvalidPending|null>(()=>pending(session));const[accessLost,setAccessLost]=useState(false);
- return <><header className="receiving-workspace-header"><h1>Pembelian</h1><nav className="receiving-breadcrumb" aria-label="Jejak halaman"><span>Pembelian</span><span aria-hidden="true"> / </span>{location.pathname==='/'?<span aria-current="page">Penerimaan</span>:<><Link to="/">Penerimaan</Link><span aria-hidden="true"> / </span><span>{location.pathname.startsWith('/new/')?'Terima barang':location.pathname==='/orders'?'Pilih Pemesanan':location.pathname.endsWith('/edit')?'Ubah penerimaan':'Detail penerimaan'}</span></>}</nav><nav aria-label="Tahapan Pembelian"><a href="/pembelian?tab=penawaran">Penawaran</a><a href="/pembelian?tab=pemesanan">Pemesanan</a><Link to="/" aria-current="page">Penerimaan</Link><a href="/pembelian/tagihan">Tagihan</a><a href="/pembelian/utang">Utang Pemasok</a></nav></header>
+ usePurchaseNavigation({family:'receiving',pathname:location.pathname,identity:session,back:location.pathname==='/'?'/pembelian':'/pembelian/penerimaan'+returnPath(location.state?.returnTo,location.pathname.endsWith('/edit')?location.pathname.slice(0,-5):'/'),blocked:accessLost||!!pendingValue});
+ return <>
   {accessLost?<div role="alert" className="receiving-error">Akses atau perusahaan berubah. Pencatatan dihentikan. Buka kembali halaman pada perusahaan yang benar.<button type="button" className="btn btn-outline-secondary" onClick={()=>window.location.reload()}>Muat ulang</button></div>:pendingValue?<Recovery session={session} value={pendingValue} onResolved={ack=>{setPendingValue(null);void client.invalidateQueries({queryKey:['receiving',...scope(session)]});navigate('/'+ack.receipt_id,{replace:true});}}/>:<Routes>
    <Route path="/" element={<List session={session}/>}/><Route path="/orders" element={<List session={session} orders/>}/>
    <Route path="/new/:orderId" element={<Editor session={session} onUncertain={()=>setPendingValue(pending(session)??missingRecovery())} onAccessLost={()=>setAccessLost(true)}/>}/>
@@ -105,10 +108,11 @@ function Workspace({session}:{session:Session}){
 export function Application(){
  const bootstrap=useQuery({queryKey:['receiving-bootstrap'],queryFn:({signal})=>request<Session>('/bootstrap',null,signal)});
  const first=useRef<Session|null>(null);if(bootstrap.data&&!first.current)first.current=bootstrap.data;
- if(!first.current)return <div className="receiving-app"><header><h1>Penerimaan Barang</h1></header><State error={bootstrap.error} retry={()=>void bootstrap.refetch()}/></div>;
+ usePurchaseShellGuard(bootstrap.error instanceof ApiError&&[401,403].includes(bootstrap.error.status)||!!first.current&&!!bootstrap.data&&(bootstrap.data.actor_id!==first.current.actor_id||bootstrap.data.company_id!==first.current.company_id));
+ if(!first.current)return <div className="receiving-app"><State error={bootstrap.error} retry={()=>void bootstrap.refetch()}/></div>;
  const session=first.current;
  const changed=bootstrap.data&&(bootstrap.data.actor_id!==session.actor_id||bootstrap.data.company_id!==session.company_id);
- if(changed||bootstrap.error instanceof ApiError&&[401,403].includes(bootstrap.error.status))return <div className="receiving-app"><h1>Penerimaan Barang</h1><div role="alert">Sesi atau perusahaan berubah. Buka kembali halaman.<button type="button" onClick={()=>window.location.reload()}>Muat ulang</button></div></div>;
+ if(changed||bootstrap.error instanceof ApiError&&[401,403].includes(bootstrap.error.status))return <div className="receiving-app"><div role="alert">Sesi atau perusahaan berubah. Buka kembali halaman.<button type="button" onClick={()=>window.location.reload()}>Muat ulang</button></div></div>;
  return <div className="receiving-app"><Workspace key={pendingKey(session)} session={session}/></div>;
 }
 const router=createBrowserRouter([{path:"*",element:<Application/>}],{basename:"/pembelian/penerimaan"});

@@ -1,7 +1,7 @@
 """Authenticated React workspace; no financial mutation or independent identity."""
 import os,re
 from fastapi import APIRouter,HTTPException,Request
-from . import web,frontend_assets
+from . import web,frontend_assets,pembelian_navigasi67
 router=APIRouter();BASE='/pembelian/penyelesaian'
 ID='[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}'
 KIND='(?:invoice|return|refund)'
@@ -17,5 +17,6 @@ def page(request:Request,rest:str=''):
     if active[1]is None:raise HTTPException(403,'Pilih perusahaan terlebih dahulu.')
     assets=frontend_assets.purchasing_markup()
     if not assets:raise HTTPException(503,'Halaman Pembelian belum tersedia. Tidak ada perubahan disimpan.')
-    body='<div id="lajur-purchasing"><h1>Pembelian</h1>'+frontend_assets.loading_status()+'</div><noscript><p>Tagihan dari penerimaan dan Retur membutuhkan JavaScript. Tidak ada transaksi disimpan. Aktifkan JavaScript untuk melanjutkan.</p><p><a href="/pembelian/tagihan?native=1">Buka tagihan langsung tanpa JavaScript</a>. Daftar ini hanya memuat tagihan langsung.</p></noscript>'+assets
+    stage='tagihan' if rest in ('','tagihan') or rest.startswith(('sumber/invoice','baru/invoice/')) else 'retur' if rest in ('retur','refund') or rest.startswith(('sumber/return','sumber/refund','baru/return/','baru/refund/')) else 'pembayaran' if rest.startswith('uangsupplier') else ('pembayaran' if os.getenv('LAJUR_SUPPLIER_MONEY71_ENABLED')=='1' else 'pemesanan') if rest.startswith('dp/') else ''
+    body=pembelian_navigasi67.shell(stage,'Uang muka pemasok' if rest.startswith('dp/') else None)+'<div id="lajur-purchasing">'+frontend_assets.loading_status()+'</div><noscript><p>Tagihan dari penerimaan dan Retur membutuhkan JavaScript. Tidak ada transaksi disimpan. Aktifkan JavaScript untuk melanjutkan.</p><p><a href="/pembelian/tagihan?native=1">Buka tagihan langsung tanpa JavaScript</a>. Daftar ini hanya memuat tagihan langsung.</p></noscript>'+assets
     response=web._page('Pembelian',body,active,frontend_header=True);response.headers['Cache-Control']='no-store';return response

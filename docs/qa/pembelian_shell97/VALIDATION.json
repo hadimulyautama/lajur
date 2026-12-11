@@ -1,0 +1,83 @@
+{
+  "baseline": "454436269070c737bed5bf39b75b901f2fd14df6",
+  "status": "READY_FOR_INTEGRATOR_REVIEW_NOT_RELEASE_ACCEPTANCE",
+  "production_modified": [
+    "rebuild/app/pembelian_navigasi67.py",
+    "rebuild/app/receiving_web.py",
+    "rebuild/app/purchasing_web.py",
+    "frontend/src/receiving/App.tsx",
+    "frontend/src/purchasing/App.tsx",
+    "frontend/src/advances/App.tsx",
+    "frontend/src/supplier-money/App.tsx"
+  ],
+  "production_added": [
+    "frontend/src/purchasing/purchase-stage.ts",
+    "frontend/src/purchasing/usePurchaseNavigation.ts",
+    "frontend/src/purchasing/usePurchaseDocumentEvidence.ts",
+    "frontend/src/purchasing/usePurchaseShellGuard.ts"
+  ],
+  "tests": {
+    "vitest": {
+      "suites": 6,
+      "cases": 39,
+      "status": "PASS",
+      "cases_include": {
+        "navigation_bridge": 11,
+        "real_app_shell": 7,
+        "remaining_related_regressions": 21
+      },
+      "composition": "5 suites32 PASS; new real-app suite7 PASS; expanded PaymentReturn1 PASS reused within same39"
+    },
+    "node_routes": {
+      "cases": 10,
+      "status": "PASS"
+    },
+    "python_registry_shell": {
+      "cases": 11,
+      "status": "PASS"
+    },
+    "unique_cases_total": 60
+  },
+  "checks": {
+    "full_frontend_typecheck": "PASS after final test-only correction",
+    "vite_build": "PASS; production source unchanged thereafter",
+    "fixture_renderer_sync": "PASS",
+    "synthetic_http": "PASS seven shell paths plus two built entry assets, two-company markup,403/404/405 fixtures",
+    "independent_source_review": "no concrete blocker for commit handoff; no test/browser rerun by reviewer"
+  },
+  "limits": [
+    "real browser desktop/mobile candidate not run",
+    "no representative latency measurements",
+    "no PostgreSQL18.7/Rust HTTP\u2013database/RLS/production auth proof",
+    "no deploy/push/full CI"
+  ],
+  "cleanup": {
+    "database_fixture_created": false,
+    "business_writes": 0,
+    "listener_started": false,
+    "react_storage_and_dom": "cleared afterEach",
+    "http_context": "closed",
+    "shared_checkout": "clean readback"
+  },
+  "corrected_test_attempts": [
+    "jsdom rewrote import.meta URL; changed fixture adapter to filesystem path",
+    "accessible action includes + and recovery uses existing heading Periksa hasil penyimpanan",
+    "existing PaymentReturn document variable shadowed DOM global; test now uses globalThis.document"
+  ],
+  "source_authority": "official exact #97 plus Jimmy ownership/implementation authorization",
+  "recorded_at_utc": "2026-12-11T15:44:22.900150+00:00",
+  "production_sha256": {
+    "rebuild/app/pembelian_navigasi67.py": "34d594e794f2859ce0fc62a35ba49a555d578a53290688f7ab65a45e95b7f464",
+    "rebuild/app/receiving_web.py": "448d49de11ae8f266b5034b93fff497705889870afe07de80dec52ff6ba25a81",
+    "rebuild/app/purchasing_web.py": "04b9fa07125505207455f164f3e65386cafbb2c5166c8c3987fa5536ea1ceb29",
+    "frontend/src/receiving/App.tsx": "3d50ad025c38372ae698f8368faf69f223a76df3101c6145d4135120191a936a",
+    "frontend/src/purchasing/App.tsx": "577d5662afa4c2a0779e95e282a0b5c3e35709d11425db905c523325778d98d3",
+    "frontend/src/advances/App.tsx": "29e4c793bbd182fe4f3ba45fccea917bb688eeb8eb578f32610e44d8e9ecc82b",
+    "frontend/src/supplier-money/App.tsx": "4ab491d513e5aa942ab47069e50445e937a9573ee6848726b81661600221cbdc",
+    "frontend/src/purchasing/purchase-stage.ts": "e06b1ad9fc77e1b6d48d480388450ab11f224e68f2ca47fee88c1ee65a2665dd",
+    "frontend/src/purchasing/usePurchaseNavigation.ts": "816d2a53ae6deeeaabc90d27d478ab79c04d30c1b30e42ad887a142a3e6a24a7",
+    "frontend/src/purchasing/usePurchaseDocumentEvidence.ts": "04f77874e87685a1706b90bde335cae5d448a4b46bbec0db7f3fc0f08a731bcb",
+    "frontend/src/purchasing/usePurchaseShellGuard.ts": "651887174186982679f5f04606e50b3f4111a6e112f777b5998c195cbf14449f"
+  },
+  "built_manifest_sha256": "c737616b45e9e536ab443051c62887d9f2cc342125b1b74988e538031a53262a"
+}
