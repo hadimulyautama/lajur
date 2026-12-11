@@ -327,7 +327,8 @@ def delete_confirmation(request:Request,slug:str,root:UUID):
             if isinstance(exc,Invalid):code=409
             if code>=500:
                 code=503;error=dict(message='Konfirmasi belum dapat dimuat. Buka kembali detail dan coba lagi. Tidak ada perubahan disimpan.')
-            raise HTTPException(code,error['message']) from None
+            body='<section class="panel"><h2>Hapus '+text(read.LABEL[kind])+'</h2><p role="alert">'+text(error['message'])+'</p><a href="'+path(kind,root)+'">Batal dan kembali ke detail</a></section>'
+            return response_page('Konfirmasi Hapus',common._header()+body,active,code,request=request)
     controls=''.join(hidden(key,values[key])for key in('csrf','company','permintaan','revisi','fingerprint'))+hidden('aksi','simpan')
     impact=(view.receipt_impact if kind=='penerimaan'else view.advance_impact if kind=='uang_muka'else view.allocation_impact if kind=='alokasi'else view.return_impact if kind=='retur'else view.refund_impact)(snapshot)
     body='<section class="panel"><h2>Hapus '+text(read.LABEL[kind])+'</h2><p>Gunakan untuk transaksi yang salah dicatat. Efek asal dibalik berjejak; dokumen, pelaku dan jurnal lama tetap tersimpan. Pengembalian uang nyata dicatat melalui Refund.</p>'+impact+'<form method="post" action="'+path(kind,root)+'/hapus">'+controls+'<button'+(' disabled'if not common._gate().configured()else'')+'>Hapus Transaksi</button><a href="'+path(kind,root)+'">Batal</a></form></section>'

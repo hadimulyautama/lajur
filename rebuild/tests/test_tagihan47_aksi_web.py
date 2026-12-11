@@ -116,6 +116,8 @@ class SettlementHTTP(unittest.TestCase):
                 self.assertEqual(response.status_code,409)
                 self.assertIn('DP sudah dialokasikan',response.text)
                 self.assertNotIn('Hapus Transaksi',response.text)
+                self.assertIn('href="'+routes.path(kind,ROOT)+'"',response.text)
+                self.assertIn('Batal dan kembali ke detail',response.text)
         response=self.client.get(routes.ORDER+'/'+str(PARENT)+'/dp/'+str(ROOT)+'/hapus')
         self.assertEqual(response.status_code,409)
         self.assertIn('DP sudah dialokasikan',response.text)
