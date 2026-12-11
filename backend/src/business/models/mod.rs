@@ -221,3 +221,6 @@ pub mod purchasing_reads;
 pub mod advances;
 pub mod supplier_money;
 pub mod lot_conversion;
+
+pub mod financial_document;
+pub mod sales_returns;

@@ -20,7 +20,7 @@ def configured_root():
 
 @lru_cache(maxsize=3)
 def artifact(entry_name="src/picker-entry.tsx"):
-    if entry_name not in ("src/picker-entry.tsx","index.html","src/purchasing/main.tsx","src/lot-conversion/main.tsx"):return None
+    if entry_name not in ("src/picker-entry.tsx","index.html","src/purchasing/main.tsx","src/lot-conversion/main.tsx","src/sales-returns/main.tsx"):return None
     root=configured_root()
     try:
         manifest=json.loads((root/'.vite'/'manifest.json').read_text())
@@ -72,10 +72,17 @@ def lot_conversion_markup():
     script,styles,_=assets
     return ''.join('<link rel="stylesheet" href="'+escape(PREFIX+name,quote=True)+'">'for name in styles)+'<script type="module" src="'+escape(PREFIX+script,quote=True)+'"></script>'
 
+def sales_returns_markup():
+    if os.environ.get('LAJUR_SALES_RETURN74_ENABLED')!='1':return ''
+    assets=artifact('src/sales-returns/main.tsx')
+    if assets is None:return ''
+    script,styles,_=assets
+    return ''.join('<link rel="stylesheet" href="'+escape(PREFIX+name,quote=True)+'">'for name in styles)+'<script type="module" src="'+escape(PREFIX+script,quote=True)+'"></script>'
+
 @router.get(PREFIX+'{name:path}')
 def asset(name:str):
     paths={}
-    for entry_name in ('src/picker-entry.tsx','index.html','src/purchasing/main.tsx','src/lot-conversion/main.tsx'):
+    for entry_name in ('src/picker-entry.tsx','index.html','src/purchasing/main.tsx','src/lot-conversion/main.tsx','src/sales-returns/main.tsx'):
         assets=artifact(entry_name)
         if assets:paths.update(assets[2])
     path=paths.get(name)

@@ -43,3 +43,21 @@ backend/target/
 /docs/qa/shared_recovery92/*.log
 /docs/qa/shared_recovery92/*.png
 /docs/qa/shared_recovery92/browser/
+
+# Raw synthetic/rollout evidence remains private; retain sealed summaries only.
+docs/qa/direct_return74/*.json
+docs/qa/direct_return74/**/*.json
+docs/qa/direct_return74/*.log
+docs/qa/direct_return74/**/*.log
+docs/qa/direct_return74/*.private
+docs/qa/direct_return74/**/*.private
+docs/qa/direct_return74/**/*.png
+docs/qa/direct_return74/**/*.txt
+docs/qa/direct_return74/**/*.jsonl
+!docs/qa/direct_return74/PIN-SEALED.json
+!docs/qa/direct_return74/FINAL-LOCAL-QA.json
+!docs/qa/direct_return74/EVIDENCE-ARCHIVE-MANIFEST.json
+
+# Raw exact predecessor captures remain in private QA evidence.
+docs/qa/direct_return74/*.sql
+docs/qa/direct_return74/browser/

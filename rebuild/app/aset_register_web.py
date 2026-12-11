@@ -80,9 +80,9 @@ def form_html(request,active,item,action,*,values=None,error='',uncertain=False)
 @router.get(domain.BASE)
 def daftar(request:Request,q:str='',status:str='semua'):
     active=session(request);number=ui.list_page();size=ui.list_size()
-    if len(q)>160 or status not in('semua','belum_tiba','belum_siap','siap'):raise HTTPException(422,'Filter register tidak sesuai.')
-    filters='<form method="get"><label>Cari nama, nomor atau kategori<input name="q" maxlength="160" value="'+escape(q,quote=True)+'"></label><label>Status penerimaan<select name="status">'
-    for value,label in(('semua','Semua'),('belum_tiba','Belum tiba'),('belum_siap','Belum siap'),('siap','Siap digunakan')):filters+='<option value="'+value+'"'+(' selected'if status==value else'')+'>'+label+'</option>'
+    if len(q)>160 or status not in('semua','belum_tiba','belum_siap','siap','diretur'):raise HTTPException(422,'Filter register tidak sesuai.')
+    filters='<form method="get"><label>Cari nama, nomor atau kategori<input name="q" maxlength="160" value="'+escape(q,quote=True)+'"></label><label>Status aset<select name="status">'
+    for value,label in(('semua','Semua'),('belum_tiba','Belum tiba'),('belum_siap','Belum siap'),('siap','Siap digunakan'),('diretur','Diretur')):filters+='<option value="'+value+'"'+(' selected'if status==value else'')+'>'+label+'</option>'
     filters+='</select></label><input type="hidden" name="per_page" value="'+str(size)+'"><button>Terapkan</button></form>'
     headers=('Aset','Kategori','Penerimaan','Penyusutan','Perolehan dan nilai buku')
     def load():
@@ -97,7 +97,7 @@ def daftar(request:Request,q:str='',status:str='semua'):
         rows=[]
         for item in state['items']:
             receiving,dep=domain.status(item)
-            if formal and item['mode']=='dengan':dep=automations[item['id']]['label']
+            if formal and item['mode']=='dengan'and not item.get('disposed_return'):dep=automations[item['id']]['label']
             capital=item.get('capitalized');recognized=item.get('recognized_amount')
             source_status=('Perolehan diakui '+ui.money(recognized)if recognized is not None else'Perolehan diakui')if capital is True else'Belum diakui'if capital is False else'Sumber perolehan perlu diperiksa'
             nbv=ui.money(item['book_value'])if item.get('book_verified')and item.get('book_value')is not None else'Belum ada saldo buku'if capital is False else'Perlu rekonsiliasi buku'
@@ -171,7 +171,7 @@ def detail(request:Request,ident:UUID):
             r=conn.execute('SELECT id FROM lajur.perolehan_nonstok_kandidat WHERE aset_id=%s',(ident,)).fetchone()
             acquisition=r[0]if r else None
     receiving,dep=domain.status(item)
-    if book_status:dep=book_status
+    if book_status and not item.get('disposed_return'):dep=book_status
     book_date=escape(ui.day(book['tanggal_mulai']))if book else'Belum ditetapkan'
     def day(d):return tanggal_tampil(d) if d else 'Belum dicatat'
     purchasing='Lihat sumber Pembelian Aset Tetap di bawah'if acquisition else'Belum terhubung ke sumber Pembelian'
@@ -182,6 +182,9 @@ def detail(request:Request,ident:UUID):
     value_card=''
     if item.get('book_verified'):
         value_card='<dl class="asset-facts"><div><dt>Nilai perolehan tercatat</dt><dd>'+ui.money(item['recognized_amount'])+'</dd></div><div><dt>Akumulasi penyusutan</dt><dd>'+ui.money(item['depreciated_amount'])+'</dd></div><div><dt>Nilai buku</dt><dd>'+ui.money(item['book_value'])+'</dd></div></dl>'
+    if item.get('disposed_return'):
+        returned=item['disposed_return']
+        value_card+='<p class="asset-note">Aset telah diretur pada '+escape(ui.day(returned['date']))+'. Nilai buku yang dilepas '+ui.money(returned['carrying'])+'. <a href="/pembelian/penyelesaian/dokumen/'+str(returned['id'])+'">Buka '+escape(returned['number'])+'</a>. Pengakuan dan jurnal penyusutan sebelumnya tetap tersimpan.</p>'
     body='<p><a href="'+domain.BASE+'">Register aset</a></p><section class="panel"><p>'+escape(item['nomor'])+' · '+escape(item['kategori'])+'</p><div class="asset-states"><span>'+receiving+'</span><span>'+dep+'</span></div><dl class="asset-facts"><div><dt>Tanggal tiba</dt><dd>'+day(item['tanggal_tiba'])+'</dd></div><div><dt>Siap digunakan</dt><dd>'+day(item['tanggal_siap'])+'</dd></div><div><dt>Tanggal mulai penyusutan</dt><dd>'+book_date+'</dd></div><div><dt>Utang pembelian</dt><dd>'+purchasing+'</dd></div></dl><p>'+entry_note+'</p>'+value_card+'<p>'+escape(source_note)+'</p><div class="actions">'
     for action,label,visible in (('ubah_info','Ubah informasi',True),('catat_tiba','Catat kedatangan',not item['tanggal_tiba']),('catat_siap','Catat kesiapan',bool(item['tanggal_tiba'] and not item['tanggal_siap']))):
         if visible:body+='<a class="action" href="'+link(item)+'/form/'+action+'">'+label+'</a>'

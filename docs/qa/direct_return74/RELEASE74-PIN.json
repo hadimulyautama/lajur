@@ -1,0 +1,115 @@
+{
+  "status": "SEALED_DUMMY_BETA_AFTER_TARGETED_QA",
+  "policy": "dummy_beta_until_app_complete_20261211",
+  "authorization": "Pak Wahid 11 Desember: lanjutkan tanpa rehearsal/pengaman migrasi tambahan karena data masih dummy; berlaku sampai app selesai; boleh hapus data dummy bila perlu.",
+  "module": [
+    "0074_inti_keuangan_retur_ppn",
+    "71f8d9ca93e8342b93edfa37a6495a0daa0c8c4342048846c54d7e67d58db206"
+  ],
+  "source_input_sha256": "2166479def4af861c6740d5f197b7eb895454a39b96320bb4205d8dfe9c46f8d",
+  "catalogue_sha256": "4fe185ba07ffce79d51cb12cd0fc58de78969155ad33566388b57e897f51de5a",
+  "target": {
+    "project": "5518c07b-e1c9-4876-ae5c-89ac304ca476",
+    "environment": "d88245f4-e0cc-4040-83ea-4ea6406ff50b",
+    "web": "f5691230-a590-4b31-aa3a-374a4d10633c",
+    "database": "83038144-9a2f-47f7-9644-7346cea62ea6"
+  },
+  "migration_fragments": {
+    "0074_financial_replay_core.sql": "6769ccf5db473a9aeb534e8f0e975e4e861dc3a8bea06502811617114f7871b4",
+    "0074_financial_replay_bridge.sql": "c43cd6161a2989022f52fd8f851fe09726c8a63ee01533339b2cf1840db104b4",
+    "0074_tax_components.sql": "0f00477895ff956b84de2b7aa9b4ba91e5b65d551c97c7c2a362e5594becf622",
+    "0074_dp_budget_bridge.sql": "c59a0859f41e2cdb582b8548f44bfb93542379dc6936aee6228bf18658d0492c",
+    "0074_purchase_return_sources.sql": "d410117e4735b52f0216a7a73e384cc7164d7d5e46876cf73fc3b915efd5ac9c",
+    "0074_purchase_return_stock.sql": "22839241f6fb3eaf319e3a7b2eaf60d0b0d302c893af04e29d918698aade9d05",
+    "0074_purchase_return_bridge.sql": "5158244695a26808cce4ae8677ef230e02a22b0819d217bbcd54592252aa739a",
+    "0074_purchase_return_assets.sql": "a4b5c41205fcdb76568c1044932a2f8a02c622f6a36ecde98d66509568f26fa6",
+    "0074_purchase_return_asset_plan.sql": "5e028f8f3f31f7dcd997b2a684dffebedb006226d9f411a4f5d6c6f59d8783df",
+    "0074_purchase_return_asset_read.sql": "18f960837f7f885a2c63f4e84167b18b6be8ed7df2a359e85d04ffef2c274ad5",
+    "0074_purchase_return_asset_preview.sql": "b81319d0e7d380ec1c8947ca2b9b75d6034c25ed08989c08a445d410439940dc",
+    "0074_purchase_return_asset_effect.sql": "2c00fd7977341ac94cd1d8dc07eee4dd966e29dfb12d1279c121d3de49d7b566",
+    "0074_purchase_return_asset_apply.sql": "988f335406d4de73b5ba1e83d50210776ac7ef2f53824a06fbfddf5b15f105fa",
+    "0074_purchase_return_asset_guards.sql": "3f37a6a3f9834a0c3a7ff11e6f9b8e2d65b79507a0dce182337731fa43b26d9a",
+    "0074_purchase_return_asset_read_model.sql": "9c87537139267fb53af60491d12604e3bc083b7db26d5687faaa691e92f99dfe",
+    "0074_purchase_return_asset_read_extensions.sql": "9c66dabaf7952a45cd21c78901a6194de5248fd1c46248c46dc8716d7ca2c6f0",
+    "0074_sales_unbilled_return_sources.sql": "d4ce6ef097d8a133d2d4dbafb5b0d53b58c5cdb4f25cd633e67cf81c49fb2450",
+    "0074_sales_return_reference.sql": "80f96be3dc464576ec32aeeff6b0cb3606d42239c6ea41d9397551f585101c5c",
+    "0074_sales_return_details.sql": "cb9eb92350e5685e0eec1ecf2ac0c8bbd89a48a3a3120ff0a4402a3783c7f10d",
+    "0074_sales_return_capacity.sql": "79d823fe59f3e422cea437f01b1618478d324833fe068a9c66c086151578213c",
+    "0074_sales_return_history.sql": "229cad9aa0b3117d5b530520a071a1204280c3e01241ab189e135d0043818874",
+    "0074_sales_return_source_adapter.sql": "0bcae2eca7254364564e9503845fb59ea4dbd086a348ab12bebe680373ca3fca",
+    "0074_sales_return_planner.sql": "8fd9d4b4a68b65250dd593f6fc5cbfa557cbecbf8826764e863f39d163d7fad7",
+    "0074_sales_return_preview_entry.sql": "f8be6b53a535cab746a6915d3b03bc575f7b92af30e05e5f9a398a956b9cf9bd",
+    "0074_sales_return_write.sql": "95d3e3a53ad880006f54d44f110375c2c1af65e511927466f795d381909021c6",
+    "0074_sales_return_correction.sql": "2062125bc118b95809ef4362e96229e0a921da415c5ed48da79440b5d248d9a9",
+    "0074_sales_return_api_intent.sql": "bb9576d9f8b20d0695c964bf87d019b73cec4e67667f31223c7b7323b05bf252",
+    "0074_sales_return_api_source.sql": "a0f8a926ddcacb35bb11129e7b346593bbbcba21cfddab4cd22a517a164dbd46",
+    "0074_sales_return_api_read.sql": "45a9a3fe0e847c8bcb2369b0273b32bb44903b3010438ba78d44e6408482d3ac",
+    "0074_sales_return_api_preview.sql": "734dd1f351edc15458ce6ceb517a74e11ad04f4a7f343bede86abaedfb23e35e",
+    "0074_sales_return_entry.sql": "6937930d869054aa7905635ef057b1674d10afe63dbb7bbb7e39ef62bc26404b",
+    "0074_sales_return_lot_pin.sql": "bec496a35edf2d35dba4fb5b9d15a5e9af0ee235e5c031000f38d49c3dbc7304"
+  },
+  "proofs": {
+    "schema_install": {
+      "receipt": "CANDIDATE74-FINAL32-CLEAN-INSTALL.json",
+      "sha256": "4d333bd421695f72a2dad01e989d779804469fad27462587f0e31162337e8a0a",
+      "status": "PASS_EXACT_CANDIDATE74_FIXTURE_INSTALL_ONLY"
+    },
+    "native_payments_expense": {
+      "receipt": "PAYMENT74-NATIVE-BIAYA-v2.json",
+      "sha256": "6bea7994c778214a685807cdb52885aecc8b352075ef058b1fe0868a3f4607a6",
+      "status": "PASS_NATIVE_EXPENSE_PAY_REVERSE_OVERLAP_REPLAY_COLLISIONS"
+    },
+    "native_payments_purchase": {
+      "receipt": "PAYMENT74-NATIVE-PURCHASE-final32.json",
+      "sha256": "642671d2fba61521bf9bb1d503f8fa9b208737860d781fd2cabe89befe16ea49",
+      "status": "PASS_NATIVE_PURCHASE_PAY_REVERSE_OVERLAP_REPLAY_COLLISIONS"
+    },
+    "native_payments_service": {
+      "receipt": "PAYMENT74-NATIVE-SERVICE-v2.json",
+      "sha256": "b0478ad2fcb5380579e8a696866bba48407952fca1c7ca88db385b574320b775",
+      "status": "PASS_NATIVE_SERVICE_RECEIVE_CORRECT_OVERLAP_REPLAY"
+    },
+    "native_payments_sales": {
+      "receipt": "PAYMENT74-NATIVE-SALES.json",
+      "sha256": "e8d426818bd07fc3630dcced21252a89fd41283b036f7835228c7cae07b1100e",
+      "status": "PASS_DISTINCT_UNBILLED_AR_INVOICE_AND_SALES_RECEIVE_NATIVE_BRIDGE"
+    },
+    "dp_budget": {
+      "receipt": "NATIVE74-DP-BUDGET-DELTA-final32-modern.json",
+      "sha256": "f71ae27eebc7694e77ff6ee21e5da13fc31a5b3bbafbb74c142bd2fa20cec435",
+      "status": "PASS_NATIVE_COUPLED_DP_SOURCE_AND_UNCOVERED_HOLD_DELTA"
+    },
+    "asset_return_worker": {
+      "receipt": "ASSET74-RETURN-WORKER-RACE-v4.json",
+      "sha256": "5ea68c71034f260f4b0606bfe577242f6472fd7178962c92167de4f77b18f11d",
+      "status": "PASS_DEPRECIATED_ASSET_RETURN_AND_BOTH_REAL_WORKER_RACE_ORDERS"
+    },
+    "sales_return_race_period": {
+      "receipt": "UNBILLED74-FINAL32-RACE-CUTOFF.json",
+      "sha256": "dc8bbb434b0bb0802d29ca278ac8cfbfca5fb6e88bfe1cc9eba109eb97312dcd",
+      "status": "PASS_UNBILLED_REAL_COMPETING_RETURNS_AND_CLOSED_PERIOD_NO_HALF_WRITE"
+    },
+    "browser": {
+      "receipt": "browser/RETUR74-FINAL32-SMOKE.json",
+      "sha256": "b4637212612c7471d2c5449c1fdc42deb0a1e3a843aa0931464e3d38dd850f5b",
+      "status": "PASS_FINAL32_EXACT_RUNTIME_BROWSER_SMOKE_NO_COMMAND"
+    }
+  },
+  "runtime_source_sha256": "f49ed57bb5e5525308b6f1d52f1bc212a968ee12fcc09649101f7e342d1e880f",
+  "binary_sha256": "f09793815c40eb49865ba4dce8601bc7790ea7db43f65485b11605dfd6716cd9",
+  "full_ci": "NOT_RUN_WITHOUT_EXPLICIT_ORDER",
+  "migration_policy": {
+    "atomic_sql": true,
+    "exact_schema_check": true,
+    "extra_historical_rehearsal_required": false,
+    "full_backup_restore_required": false,
+    "dummy_reset_allowed_if_needed": true,
+    "reset_performed": false
+  },
+  "limitations": [
+    "Chromium390/1366, not Safari/WebKit",
+    "Return status404 remains HOLD; no new durable request cancel",
+    "External tax cancellation and damaged goods quarantine remain unsupported",
+    "Correction/delete of returned depreciated assets remain explicitly held"
+  ]
+}

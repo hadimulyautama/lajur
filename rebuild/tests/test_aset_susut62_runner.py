@@ -43,8 +43,9 @@ def load_adapter():
         return row[0]
     lot._presence=presence
     correction=ModuleType(name+'.payment_correction_startup73');correction.FOOTPRINT='SELECT false';correction._presence=presence;correction.async_ready=AsyncMock(side_effect=AssertionError('Legacy67 fixture must not select correction73'))
-    metadata.predecessors=(prior,legacy,dependency,purchasing,tax,receiving,settlements,advances,money,lot,correction)
-    replacements={name:package,'psycopg':postgres,db.__name__:db,config.__name__:config,prior.__name__:prior,legacy.__name__:legacy,dependency.__name__:dependency,purchasing.__name__:purchasing,tax.__name__:tax,metadata.__name__:metadata,receiving.__name__:receiving,settlements.__name__:settlements,advances.__name__:advances,money.__name__:money,lot.__name__:lot,correction.__name__:correction}
+    financial=ModuleType(name+'.financial_startup74');financial.FOOTPRINT='SELECT false';financial._presence=presence;financial.async_ready=AsyncMock(side_effect=AssertionError('Legacy67 fixture must not select financial74'))
+    metadata.predecessors=(prior,legacy,dependency,purchasing,tax,receiving,settlements,advances,money,lot,correction,financial)
+    replacements={name:package,'psycopg':postgres,db.__name__:db,config.__name__:config,prior.__name__:prior,legacy.__name__:legacy,dependency.__name__:dependency,purchasing.__name__:purchasing,tax.__name__:tax,metadata.__name__:metadata,receiving.__name__:receiving,settlements.__name__:settlements,advances.__name__:advances,money.__name__:money,lot.__name__:lot,correction.__name__:correction,financial.__name__:financial}
     with patch.dict(sys.modules,replacements):
         gate=module_at(name+'.aset_gate62',APP/'aset_gate62.py')
         engine=module_at(name+'.jadwal_runner',APP/'jadwal_runner.py')

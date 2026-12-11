@@ -32,6 +32,7 @@ PURCHASING=EndpointProfile('/api/v1/purchasing/settlements','LAJUR_PURCHASING69_
 ADVANCES=EndpointProfile('/api/v1/purchasing/advances','LAJUR_PURCHASING70_ENABLED','LAJUR_PURCHASING70_POSTING','DP Pembelian')
 SUPPLIER_MONEY=EndpointProfile('/api/v1/purchasing/supplier-money','LAJUR_SUPPLIER_MONEY71_ENABLED','LAJUR_SUPPLIER_MONEY71_POSTING','Pembayaran & pengembalian DP pemasok')
 LOT_CONVERSION=EndpointProfile('/api/v1/inventory/lot-conversions','LAJUR_PHYSICAL_LOTS72_ENABLED','LAJUR_PHYSICAL_LOTS72_POSTING','Konversi Produk per Lot')
+SALES_RETURN=EndpointProfile('/api/v1/sales/returns','LAJUR_SALES_RETURN74_ENABLED','LAJUR_SALES_RETURN74_POSTING','Retur Penjualan')
 
 def writable(profile):
     return os.environ.get('LAJUR_POSTING_ENABLED')=='1'and os.environ.get(profile.posting_env)=='1'
@@ -111,7 +112,7 @@ def _dispatch(request,suffix,body,profile=RECEIVING):
     if not _budget.acquire(blocking=False):return error('unavailable','Penerimaan sedang sibuk. Coba lagi.',503)
     try:
         active=web._session(request)
-        if profile not in(RECEIVING,PURCHASING,ADVANCES,SUPPLIER_MONEY,LOT_CONVERSION):return error('forbidden','Kanal transaksi tidak tersedia.',403)
+        if profile not in(RECEIVING,PURCHASING,ADVANCES,SUPPLIER_MONEY,LOT_CONVERSION,SALES_RETURN):return error('forbidden','Kanal transaksi tidak tersedia.',403)
         if os.environ.get(profile.enabled_env)!='1':
             return error('unavailable',profile.label+' belum diaktifkan.',503)
         if writing and not writable(profile):return error('forbidden','Pencatatan transaksi sedang dinonaktifkan.',403)
@@ -169,7 +170,7 @@ async def proxy(request,suffix,profile=RECEIVING):
 def _bootstrap(request,profile=RECEIVING):
     try:
         active=web._session(request)
-        if profile not in(RECEIVING,PURCHASING,ADVANCES,SUPPLIER_MONEY,LOT_CONVERSION):return error('forbidden','Kanal transaksi tidak tersedia.',403)
+        if profile not in(RECEIVING,PURCHASING,ADVANCES,SUPPLIER_MONEY,LOT_CONVERSION,SALES_RETURN):return error('forbidden','Kanal transaksi tidak tersedia.',403)
         if os.environ.get(profile.enabled_env)!='1':return error('unavailable',profile.label+' belum diaktifkan.',503)
         if profile is LOT_CONVERSION and request.headers.getlist('x-lajur-company')!=[str(active[1])]:return error('conflict','Perusahaan telah berubah. Buka kembali halaman.',409,field='company_id')
         resolved=resolve(request,active)

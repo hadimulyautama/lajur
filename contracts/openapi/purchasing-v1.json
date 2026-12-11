@@ -858,7 +858,8 @@
               "enum": [
                 "payable_account",
                 "vendor_credit_account",
-                "cash_account"
+                "cash_account",
+                "asset_gain_account"
               ]
             }
           },
@@ -2570,7 +2571,11 @@
                 "additionalProperties": false,
                 "properties": {
                   "kind": {
-                    "const": "invoice"
+                    "type": "string",
+                    "enum": [
+                      "invoice",
+                      "direct_invoice"
+                    ]
                   },
                   "document_id": {
                     "$ref": "#/components/schemas/Id"
@@ -2655,7 +2660,11 @@
                 "additionalProperties": false,
                 "properties": {
                   "kind": {
-                    "const": "invoice"
+                    "type": "string",
+                    "enum": [
+                      "invoice",
+                      "direct_invoice"
+                    ]
                   },
                   "document_id": {
                     "$ref": "#/components/schemas/Id"
@@ -2740,7 +2749,11 @@
                 "additionalProperties": false,
                 "properties": {
                   "kind": {
-                    "const": "invoice"
+                    "type": "string",
+                    "enum": [
+                      "invoice",
+                      "direct_invoice"
+                    ]
                   },
                   "document_id": {
                     "$ref": "#/components/schemas/Id"
@@ -3047,6 +3060,261 @@
               "reason",
               "input"
             ]
+          },
+          {
+            "type": "object",
+            "additionalProperties": false,
+            "properties": {
+              "company_id": {
+                "$ref": "#/components/schemas/Id"
+              },
+              "request_id": {
+                "$ref": "#/components/schemas/Id"
+              },
+              "event_id": {
+                "$ref": "#/components/schemas/Id"
+              },
+              "document_id": {
+                "$ref": "#/components/schemas/Id"
+              },
+              "revision": {
+                "type": "integer",
+                "minimum": 0,
+                "maximum": 0
+              },
+              "kind": {
+                "const": "return"
+              },
+              "action": {
+                "const": "create"
+              },
+              "source": {
+                "type": "object",
+                "additionalProperties": false,
+                "properties": {
+                  "kind": {
+                    "const": "asset_invoice"
+                  },
+                  "document_id": {
+                    "$ref": "#/components/schemas/Id"
+                  },
+                  "version_id": {
+                    "$ref": "#/components/schemas/Id"
+                  },
+                  "revision": {
+                    "type": "integer",
+                    "minimum": 1,
+                    "maximum": 1000000
+                  }
+                },
+                "required": [
+                  "kind",
+                  "document_id",
+                  "version_id",
+                  "revision"
+                ]
+              },
+              "reason": {
+                "type": "string",
+                "minLength": 0,
+                "maxLength": 240
+              },
+              "fingerprint": {
+                "anyOf": [
+                  {
+                    "$ref": "#/components/schemas/Fingerprint"
+                  },
+                  {
+                    "type": "null"
+                  }
+                ]
+              },
+              "input": {
+                "$ref": "#/components/schemas/AssetReturnInput"
+              }
+            },
+            "required": [
+              "company_id",
+              "request_id",
+              "event_id",
+              "document_id",
+              "revision",
+              "kind",
+              "action",
+              "source",
+              "reason",
+              "input"
+            ]
+          },
+          {
+            "type": "object",
+            "additionalProperties": false,
+            "properties": {
+              "company_id": {
+                "$ref": "#/components/schemas/Id"
+              },
+              "request_id": {
+                "$ref": "#/components/schemas/Id"
+              },
+              "event_id": {
+                "$ref": "#/components/schemas/Id"
+              },
+              "document_id": {
+                "$ref": "#/components/schemas/Id"
+              },
+              "revision": {
+                "type": "integer",
+                "minimum": 1,
+                "maximum": 1000000
+              },
+              "kind": {
+                "const": "return"
+              },
+              "action": {
+                "const": "update"
+              },
+              "source": {
+                "type": "object",
+                "additionalProperties": false,
+                "properties": {
+                  "kind": {
+                    "const": "asset_invoice"
+                  },
+                  "document_id": {
+                    "$ref": "#/components/schemas/Id"
+                  },
+                  "version_id": {
+                    "$ref": "#/components/schemas/Id"
+                  },
+                  "revision": {
+                    "type": "integer",
+                    "minimum": 1,
+                    "maximum": 1000000
+                  }
+                },
+                "required": [
+                  "kind",
+                  "document_id",
+                  "version_id",
+                  "revision"
+                ]
+              },
+              "reason": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 240
+              },
+              "fingerprint": {
+                "anyOf": [
+                  {
+                    "$ref": "#/components/schemas/Fingerprint"
+                  },
+                  {
+                    "type": "null"
+                  }
+                ]
+              },
+              "input": {
+                "$ref": "#/components/schemas/AssetReturnInput"
+              }
+            },
+            "required": [
+              "company_id",
+              "request_id",
+              "event_id",
+              "document_id",
+              "revision",
+              "kind",
+              "action",
+              "source",
+              "reason",
+              "input"
+            ]
+          },
+          {
+            "type": "object",
+            "additionalProperties": false,
+            "properties": {
+              "company_id": {
+                "$ref": "#/components/schemas/Id"
+              },
+              "request_id": {
+                "$ref": "#/components/schemas/Id"
+              },
+              "event_id": {
+                "$ref": "#/components/schemas/Id"
+              },
+              "document_id": {
+                "$ref": "#/components/schemas/Id"
+              },
+              "revision": {
+                "type": "integer",
+                "minimum": 1,
+                "maximum": 1000000
+              },
+              "kind": {
+                "const": "return"
+              },
+              "action": {
+                "const": "delete"
+              },
+              "source": {
+                "type": "object",
+                "additionalProperties": false,
+                "properties": {
+                  "kind": {
+                    "const": "asset_invoice"
+                  },
+                  "document_id": {
+                    "$ref": "#/components/schemas/Id"
+                  },
+                  "version_id": {
+                    "$ref": "#/components/schemas/Id"
+                  },
+                  "revision": {
+                    "type": "integer",
+                    "minimum": 1,
+                    "maximum": 1000000
+                  }
+                },
+                "required": [
+                  "kind",
+                  "document_id",
+                  "version_id",
+                  "revision"
+                ]
+              },
+              "reason": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 240
+              },
+              "fingerprint": {
+                "anyOf": [
+                  {
+                    "$ref": "#/components/schemas/Fingerprint"
+                  },
+                  {
+                    "type": "null"
+                  }
+                ]
+              },
+              "input": {
+                "type": "null"
+              }
+            },
+            "required": [
+              "company_id",
+              "request_id",
+              "event_id",
+              "document_id",
+              "revision",
+              "kind",
+              "action",
+              "source",
+              "reason",
+              "input"
+            ]
           }
         ],
         "description": "Intent only. Server resolves immutable source, costs, allocation, journals and dependencies under canonical locks. Preview may omit fingerprint. Variance and tax outside the supported source contract are rejected."
@@ -3129,6 +3397,56 @@
           },
           "value_minor": {
             "$ref": "#/components/schemas/Minor"
+          },
+          "input_vat_minor": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/Minor"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "credit_minor": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/Minor"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "accumulated_minor": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/Minor"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "carrying_minor": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/Minor"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "gain_minor": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/Minor"
+              },
+              {
+                "type": "null"
+              }
+            ]
           }
         },
         "required": [
@@ -3167,6 +3485,78 @@
             "type": "string",
             "minLength": 0,
             "maxLength": 600
+          },
+          "inventory_minor": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/Minor"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "input_vat_minor": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/Minor"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "asset_cost_minor": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/Minor"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "accumulated_minor": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/Minor"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "carrying_minor": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/Minor"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "gain_minor": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/Minor"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "effect_kind": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "enum": [
+              "inventory",
+              "asset",
+              "none",
+              null
+            ]
           }
         },
         "required": [
@@ -3274,7 +3664,9 @@
             "enum": [
               "receipt",
               "invoice",
-              "return"
+              "direct_invoice",
+              "return",
+              "asset_invoice"
             ]
           },
           "document_id": {
@@ -3353,6 +3745,27 @@
           },
           "value_minor": {
             "$ref": "#/components/schemas/Minor"
+          },
+          "tax": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/PurchaseSourceTax"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Immutable tax snapshot of the original invoice, not a newly issued tax return document."
+          },
+          "asset": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/PurchaseSourceAsset"
+              },
+              {
+                "type": "null"
+              }
+            ]
           }
         },
         "required": [
@@ -3374,7 +3787,9 @@
             "enum": [
               "receipt",
               "invoice",
-              "return"
+              "direct_invoice",
+              "return",
+              "asset_invoice"
             ]
           },
           "document_id": {
@@ -3403,10 +3818,21 @@
             "$ref": "#/components/schemas/Minor"
           },
           "warehouse": {
-            "$ref": "#/components/schemas/Choice"
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/Choice"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "NULL pada sumber aset; tidak dibuat gudang fiktif."
           },
           "received_on": {
-            "type": "string",
+            "type": [
+              "string",
+              "null"
+            ],
             "format": "date"
           },
           "recognized_on": {
@@ -3487,6 +3913,9 @@
               },
               {
                 "$ref": "#/components/schemas/RefundInput"
+              },
+              {
+                "$ref": "#/components/schemas/AssetReturnInput"
               }
             ]
           }
@@ -3557,7 +3986,8 @@
             "type": "string",
             "enum": [
               "direct",
-              "receipt"
+              "receipt",
+              "asset"
             ]
           },
           "detail_path": {
@@ -3975,6 +4405,133 @@
           "can_update",
           "can_delete",
           "hold_reason"
+        ]
+      },
+      "PurchaseSourceTax": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "treatment": {
+            "type": "string",
+            "enum": [
+              "masukan",
+              "persediaan",
+              "aset"
+            ]
+          },
+          "label": {
+            "type": "string",
+            "maxLength": 240
+          },
+          "rate": {
+            "type": "string",
+            "maxLength": 32
+          },
+          "net_minor": {
+            "$ref": "#/components/schemas/Minor"
+          },
+          "vat_minor": {
+            "$ref": "#/components/schemas/Minor"
+          },
+          "gross_minor": {
+            "$ref": "#/components/schemas/Minor"
+          },
+          "reference": {
+            "type": "string",
+            "maxLength": 240
+          }
+        },
+        "required": [
+          "treatment",
+          "label",
+          "rate",
+          "net_minor",
+          "vat_minor",
+          "gross_minor",
+          "reference"
+        ]
+      },
+      "AssetReturnInput": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "kind": {
+            "const": "return"
+          },
+          "returned_on": {
+            "type": "string",
+            "format": "date",
+            "pattern": "^[0-9]{4}-[0-9]{2}-[0-9]{2}$"
+          },
+          "vendor_credit_account": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 64
+          },
+          "reference": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 240
+          },
+          "items": {
+            "type": "array",
+            "minItems": 1,
+            "maxItems": 40,
+            "items": {
+              "$ref": "#/components/schemas/PurchaseItem"
+            }
+          },
+          "gain_account": {
+            "type": "string",
+            "maxLength": 64,
+            "description": "Akun laba pelepasan yang dipilih pengguna; wajib berisi akun sah hanya jika laba bukan nol."
+          },
+          "credit_confirmed": {
+            "const": "sesuai_nilai_unit"
+          }
+        },
+        "required": [
+          "kind",
+          "returned_on",
+          "vendor_credit_account",
+          "reference",
+          "items",
+          "gain_account",
+          "credit_confirmed"
+        ]
+      },
+      "PurchaseSourceAsset": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "asset_id": {
+            "$ref": "#/components/schemas/Id"
+          },
+          "ordinal": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 200
+          },
+          "serial": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "maxLength": 240
+          },
+          "location": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "maxLength": 240
+          }
+        },
+        "required": [
+          "asset_id",
+          "ordinal",
+          "serial",
+          "location"
         ]
       }
     }

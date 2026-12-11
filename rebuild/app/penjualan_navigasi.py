@@ -1,5 +1,6 @@
 """Sales presentation shared by existing routes; no queries, writes or tab semantics."""
 from html import escape
+import os
 from .navigasi_halaman import halaman
 
 STYLE = '''<style>
@@ -23,14 +24,16 @@ def txt(value):
 def header(current, *, action=None, deleted=False):
     from . import penawaran,pemesanan,pengiriman
     primary=''
-    if penawaran.enabled():
+    if penawaran.enabled()or os.getenv('LAJUR_SALES_RETURN74_ENABLED')=='1':
         from .faktur_jasa_web import enabled as invoices_enabled
-        groups=[('penawaran',penawaran.BASE,'Penawaran')]
+        groups=[]
+        if penawaran.enabled():groups.append(('penawaran',penawaran.BASE,'Penawaran'))
         if pemesanan.enabled():groups.append(('pemesanan',pemesanan.BASE,'Pemesanan'))
         if pengiriman.enabled():groups.append(('pengiriman',pengiriman.BASE,'Pengiriman'))
         if invoices_enabled():groups.append(('tagihan','/penjualan','Tagihan'))
-        primary=halaman('Penjualan',groups,current if current in ('penawaran','pemesanan','pengiriman') else 'tagihan')
-    if current in ('penawaran','pemesanan','pengiriman'):
+        if os.getenv('LAJUR_SALES_RETURN74_ENABLED')=='1':groups.append(('retur','/penjualan/retur','Retur'))
+        primary=halaman('Penjualan',groups,current if current in ('penawaran','pemesanan','pengiriman','retur') else 'tagihan')
+    if current in ('penawaran','pemesanan','pengiriman','retur'):
         controls='<a class="action" href="'+txt(action[0])+'">'+PLUS+txt(action[1])+'</a>' if action else ''
         return STYLE+'<div class="sales-tools">'+primary+('<div class="sales-actions">'+controls+'</div>' if controls else '')+'</div>'
     # Invoice types remain visible as sibling page choices in either collection.

@@ -1,6 +1,6 @@
 //! Shared request boundary, not an accounting writer or a client-side balance check.
 use super::input::text;
-use crate::business::models::{Actor, Failure, Id, purchasing::Action};
+use crate::business::models::{Actor, Failure, Id, financial_document::DocumentAction as Action};
 use std::collections::BTreeSet;
 
 pub struct Identity<'a> {
@@ -13,12 +13,8 @@ pub struct Identity<'a> {
     pub reason: &'a str,
 }
 pub fn validate_identity(actor: &Actor, identity: Identity<'_>) -> Result<(), Failure> {
-    crate::business::services::authority::require_company_admin(actor, identity.company)?;
-    if identity.revision > 1_000_000
-        || (identity.action == Action::Create) != (identity.revision == 0)
-    {
-        return Err(Failure::invalid("revision", "Versi dokumen tidak sesuai."));
-    }
+    validate_document_identity(actor, identity.company, identity.request, identity.document,
+                               identity.revision, identity.action)?;
     if [identity.request, identity.event, identity.document]
         .into_iter()
         .collect::<BTreeSet<_>>()
@@ -37,6 +33,22 @@ pub fn validate_identity(actor: &Actor, identity: Identity<'_>) -> Result<(), Fa
         "reason",
     )
 }
+/// Common request/document boundary for canonical writers assigning their own
+/// event ID. No event ID is fabricated to reuse a client-assigned-event shape.
+pub fn validate_document_identity(
+    actor: &Actor, company: &Id, request: &Id, document: &Id,
+    revision: u32, action: Action,
+) -> Result<(), Failure> {
+    crate::business::services::authority::require_company_admin(actor, company)?;
+    if revision > 1_000_000 || (action == Action::Create) != (revision == 0) {
+        return Err(Failure::invalid("revision", "Versi dokumen tidak sesuai."));
+    }
+    if request == document {
+        return Err(Failure::invalid("request_id", "Identitas permintaan dan dokumen harus berbeda."));
+    }
+    Ok(())
+}
+
 pub fn validate_fingerprint(fingerprint: Option<&str>, writing: bool) -> Result<(), Failure> {
     if let Some(value) = fingerprint {
         if value.len() != 64

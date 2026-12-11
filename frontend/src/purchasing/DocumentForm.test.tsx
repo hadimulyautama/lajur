@@ -71,6 +71,17 @@ describe('Purchasing form contract — mocked HTTP, not PostgreSQL proof',()=>{
   const{user}=setup('return');await fill(user,'return');expect(screen.getByText('Kredit pemasok terpisah; kas dan utang asal tetap.')).toBeVisible();await user.click(screen.getByRole('button',{name:'Simpan retur'}));await screen.findByRole('heading',{name:'Detail tersimpan'});
   const saves=calls.filter(c=>c.path.endsWith('/commands'));expect(saves).toHaveLength(1);expect(saves[0].body.kind).toBe('return');expect(saves[0].body.input).not.toHaveProperty('cash_account');
  });
+ it('uses the actual direct invoice identity and displays frozen source VAT without sending client tax',async()=>{
+  const source:Source={...receipt,kind:'direct_invoice',document_id:id(3),version_id:id(3),items:[{...receipt.items[0],tax:{treatment:'masukan',label:'PPN sumber',rate:'11',net_minor:'10000000',vat_minor:'1100000',gross_minor:'11100000',reference:'Bukti sumber'}}]};
+  const{user}=setup('return',source);expect(screen.getByText(/Snapshot PPN faktur asal/)).toHaveTextContent('PPN Masukan terpisah');
+  await fill(user,'return');await user.click(screen.getByRole('button',{name:'Simpan retur'}));await screen.findByRole('heading',{name:'Detail tersimpan'});
+  const saves=calls.filter(c=>c.path.endsWith('/commands'));expect(saves).toHaveLength(1);
+  expect(saves[0].body.source).toEqual({kind:'direct_invoice',document_id:id(3),version_id:id(3),revision:1});
+  expect(saves[0].body.input).not.toHaveProperty('tax');expect(saves[0].body.input).not.toHaveProperty('price');
+ });
+ it('cannot use a direct invoice as a receipt or a refund credit source',()=>{
+  setup('refund',{...receipt,kind:'direct_invoice'});expect(screen.getByRole('alert')).toHaveTextContent('Jenis sumber tidak sesuai');expect(calls).toHaveLength(0);
+ });
  it('refund explicitly records money received and has no stock item payload',async()=>{
   const{user}=setup('refund');await fill(user,'refund');await user.click(screen.getByRole('button',{name:'Simpan penerimaan refund'}));await screen.findByRole('heading',{name:'Detail tersimpan'});
   const body=calls.find(c=>c.path.endsWith('/commands'))!.body;expect(body.kind).toBe('refund');expect(body.input).toMatchObject({amount_minor:'100000000',cash_account:'1101'});expect(body.input).not.toHaveProperty('items');

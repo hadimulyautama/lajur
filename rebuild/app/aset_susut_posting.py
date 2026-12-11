@@ -108,7 +108,27 @@ def reconciliation(c,asset):
             and 0<=depreciated<=recognized and depreciated==result['actual']['total'])
         result['clean']=result['clean']and source_ok
         result['gl_total']=result['actual']['total']if result['clean']else None
-        result['nilai_buku_aktual']=recognized-depreciated if result['clean']else None
+        result['nilai_buku_aktual']=summary['book_value']if result['clean']else None
+        result['disposed_return']=summary.get('disposed_return')
         if not source_ok and not result['held']:
             result['held']='Pengakuan aset atau saldo jurnal belum terverifikasi; nilai buku ditahan.'
+    if formal and state['plan']:
+        from . import aset_register
+        if aset_register._return_projection_available(c):
+            summary={'id':asset};aset_register._book_summaries(c,[summary])
+            _reconcile_return_book(result,summary)
     return result
+
+
+def _reconcile_return_book(result,summary):
+    # Preserve the original depreciation and its mirrors; disposition is a
+    # separate canonical journal effect, not extra depreciation.
+    same=(summary.get('book_verified')is True
+        and summary.get('recognized_amount')==result['state']['plan']['basis']
+        and summary.get('depreciated_amount')==result['actual']['total'])
+    result['clean']=result['clean']and same
+    result['nilai_buku_aktual']=summary.get('book_value')if result['clean']else None
+    result['disposed_return']=summary.get('disposed_return')if same else None
+    if not same:
+        result['gl_total']=None
+        result['held']=result.get('held')or'Retur aset dan jurnal sumber belum cocok; nilai buku ditahan.'

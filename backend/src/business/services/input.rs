@@ -58,9 +58,15 @@ pub fn minor(raw: &str, field: &str) -> Result<u64, Failure> {
     scaled_decimal(raw, 0, MAX_UNIT_COST_MINOR, field)
 }
 pub fn text(raw: &str, max: usize, required: bool, field: &str) -> Result<(), Failure> {
+    bounded_text(raw, max, required, field, false)
+}
+pub fn text_lines(raw: &str, max: usize, required: bool, field: &str) -> Result<(), Failure> {
+    bounded_text(raw, max, required, field, true)
+}
+fn bounded_text(raw: &str, max: usize, required: bool, field: &str, lines: bool) -> Result<(), Failure> {
     if raw != raw.trim()
         || raw.chars().count() > max
-        || raw.chars().any(char::is_control)
+        || raw.chars().any(|c| c.is_control() && !(lines && matches!(c, '\n' | '\r' | '\t')))
         || (required && raw.is_empty())
     {
         return Err(Failure::invalid(

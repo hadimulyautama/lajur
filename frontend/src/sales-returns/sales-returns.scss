@@ -1,0 +1,6 @@
+.receiving-app .sales-return-form {
+ textarea {display:block;width:100%;min-height:7rem;padding:.625rem .75rem;border:1px solid var(--receive-border);border-radius:.5rem;background:var(--receive-bg);color:var(--receive-text);font:inherit;line-height:1.5;resize:vertical;scroll-margin:6rem;}
+ textarea:focus-visible {outline:3px solid #619fe6;outline-offset:3px;}
+ textarea[aria-invalid=true] {border-color:#b13030;}
+ .lajur-search-select label {display:block;}
+}

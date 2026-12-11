@@ -1,0 +1,25 @@
+{
+  "status": "PASS_INDEPENDENT_REVIEWED_ROLLBACK_CATALOGUE74",
+  "scope": "synthetic_integration_only",
+  "reviewer": "review74_composition",
+  "source_input_sha256": "2166479def4af861c6740d5f197b7eb895454a39b96320bb4205d8dfe9c46f8d",
+  "draft_receipt": "INTEGRATED74-FINAL-PROBE.json",
+  "draft_receipt_sha256": "e4751a8048ee0adf368db3bb88e0af0a15927824753f75e92a584cf4695c83c7",
+  "pins": {
+    "opening": "bcd02b05df85782458411b87db0ea4482e17e790598f3a6e79a09c2800e5f692",
+    "purchase": "100276371a7660d4d19bb88818b094641b99c703fecb689a808faaa0be0b4668",
+    "receiving": "111ed7efbc72ab7d4d6f1e8a6c36f7cfda4057e9d15a9118aee7104d6bb5055a",
+    "transfer": "695d3fc5ec8f95f63838a1a47882cc0475ef2d3042db13f4938ae6185a5eb01a",
+    "conversion": "8bb59c143e7bceacb967f071f5663200a1809d5ae6f949f705b2de1494cc193e",
+    "sale": "5b1363dc832705b8feaaa536d057475683001e5ff79920712851f3b87a1ff216",
+    "shipment": "9f4d75582029d9bf94977ae8a56397c1c192401ecdb4d964cb0e200846ee9a20",
+    "sales_return": "d4077a4bfb76602fee8be3c9f5e0669624352cb957fc4649df25da1ea2336400",
+    "purchase_return": "6d05e5c020eb4778e5fcec937b07bb9a90d3b40b3e0c88bf8919ebb5f315b028",
+    "_shared": "b427d2cb01de1a448c3b1cc5e667b3dc67b162d95fcad58864c9e59daab38017"
+  },
+  "limitations": [
+    "Fixture-only constant map review",
+    "Final sealed metadata and full73-to32 rehearsal are separate gates",
+    "No Beta promotion"
+  ]
+}

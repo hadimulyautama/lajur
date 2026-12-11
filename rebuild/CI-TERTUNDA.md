@@ -1418,3 +1418,91 @@ Hosted setelah login, WebKit, histori besar dan PITR belum diuji.
 Rincian bukti, batas dan rollback exact: `docs/RILIS-88.md`.
 Operator 7c tidak dijalankan. Tidak ada jurnal/transaksi Beta dibuat untuk smoke,
 CI penuh dijalankan, atau perubahan pada repositori lain.
+
+
+### Paket inti pembayaran/retur/PPN–DP — checkpoint aset10Desember2026
+
+Code exact lokal `f6a629d58fb6a734805ba7ba44474b5b15b4b122`, cabang
+`fitur/inti-keuangan-retur-ppn-des10`; belum PR/push/deploy. FullCI **NOT_RUN**,
+tidak ada perintah baru untuk menjalankannya. Tidak menyebut targeted sebagai
+full-suite PASS. Fondasi #92 tetap Beta aktif menurut readback Railway berikut.
+
+Bukti terarah:24Rust purchasing terbaru (102business sebelumnya digunakan hanya
+untuk cakupan unchanged),19frontend mocked-HTTP sebelumnya, build TypeScript/Vite,
+binaryARM64 profil release repo asli;10proyeksi,19backend62,13public-read63,27UI62.
+Delta P2 terakhir22status,7Dispatch dan11metadata PASS. Native fixture74
+sync/async/health/System-selector, dua koneksiSistemTLS genuine, no-due tick dan
+stale-dispatch setelah retur lulus. Bukan bukti dua penyusutan historis atau race.
+
+Chromium390/1366 independen actual: preview+Batal tanpa commands; satu
+create→Ubah→Hapus melalui aplikasi,4jurnal berjejak, jurnal asal/stock utuh,
+GL bersih/ketersediaan sumber kembali, tenantB ditolak. DuaP2copy/status
+lulus ulang baca-saja pada PRESENTATION3 tanpa mengulang lifecycle. Tidak ada
+Safari/WebKit/hosted setelah login untuk kandidat ini.
+
+Seal/installer hanya **fixture**: module74 source
+`6ed39b0bd75b57465d968e931a14598e3aa3bc8c8ddef7a3de5bffaeb8726e98`.
+AssemblyBeta tetap menolak paket belum lengkap. Fragmen sumber pengiriman
+unbilled yang inactive lulus schema/rollback seluruh215tabel/sequence/fungsi,
+namun nol sumber pengiriman aktif pada lab aset: kuota positif/posting belum diuji.
+Writer/proof/reader/UI unbilled, event/cakupan/cancellation/pending PPN–DP,
+penutupan seluruh keluarga pembayaran, historical depreciation/race serta
+backup/restore/rollback final gabungan masih gerbang nyata. Arsip byte tervalidasi
+bukan kelulusan restore. Semua runtime lab aset/compiler selesai sudah dihapus;
+evidence/source helpers dipertahankan.
+
+Readback resmi Railway accounting setelah checkpoint: web
+`c6c469d2-6770-4be8-90e8-789ae4b7f343` SUCCESS exact
+`28b1ab63b6a9a49bb23f8f06c3b7baa6eb0650be`; staged=null,0resource,
+destructive=false. Tidak ada perubahan Railway pada fase ini.
+Rujukan: docs/QA-ASET-RETUR74-CHECKPOINT.md dan docs/PAKET-INTI-BERSAMA74.md.
+
+### Paket inti bersama74 — checkpoint UI/API Retur10Desember2026
+
+Kandidat exact lokal `db30e7f441fb08ea99565b070e5778f6847a2986`, di atas
+`d26a3f077cae73f86ad56144717d6a39be40dfb7`; belum push/PR/deploy. FullCI
+**NOT_RUN**, tidak ada otorisasi run baru. Ini checkpoint komposisi yang belum
+lengkap, bukan kandidat promosi mandiri.
+
+Bukti SQL native sebelumnya digunakan kembali sesuai source/config/cakupan:
+create/Ubah/Hapus typed pengiriman dan38tahap QA independen interaksi invoice serta
+legacy invoice-return. Fixture selesai diarsip privat, container sudah dihapus.
+Batas akun AR=belumditagih1200 pada kasus invoice masih eksplisit; belum menjadi
+bukti reklasifikasi dua akun berbeda.
+
+Delta UI/API:12tes filter `sales_return` fitur Rust **runtime** PASS, source-set
+`248e02829f325c9f02b910ea8bb6378add5f2f6290ca8a380cd54746734b6108`.
+Tes Laravel middleware/controller memakai konfigurasi tanpa koneksi DB, bukan
+HTTP→PostgreSQL.29tes frontend pada5berkas PASS, source-set
+`ebfd018ab1c365ad7ed6777be4a4bfc6fabe55d586ada1fd73f2f144030008f1`,
+log `9f365c6cf4a446d51a806ba104c98a9506bc076dc0bf383cd0f0585337b7d82e`;
+respons transport sintetis, bukan Chromium/WebKit/hosted. TypeScript noEmit PASS.
+Reviewer independen menutup tigaP2 statis: Batal/filter sumber, callback ACK lama
+sesudah pindah perusahaan, dan navigasi role baca. Compiler dan cache run selesai
+sudah dibersihkan; tidak ada fixture runtime/POST yang menggantung dari putaran ini.
+
+Gerbang terbuka: DTO/reader ke dispatcher kanonis, shell/ingress/Vite, request
+recovery/cancel73, graph PPNDP tertaut, kasus aset historis/worker dan race/cutoff,
+formal assembly/seal/readiness74 serta backup/restore/rollback gabungan dan required
+checks exact. Registry API Retur masihNone dan assemblerBeta fail closed. Tidak
+mengaktifkan rute atau menyebut UI komponen sebagai fitur live. Readback Beta
+terakhir tetap foundation92 `28b1ab63...`, deployment `c6c469d2...`, staged kosong;
+tidak ada perubahan Railway dalam pekerjaan ini.
+
+
+### Paket74 — 11 Desember, exact61c3a06
+
+FullCI NOT_RUN; belum push/PR/deploy. Reuse31frontend dan12runtime terbatas sesuai sumber/config, bukan fullsuite/HTTP→PG. SQL API1 genuine/TLS lulus DDL rollback, reader tenant, lifecycle/replay/status dan delta legacy formatter multiline;98jurnal seimbang dan semua jurnal awal utuh. Run selesai diarsip privat dan container dihapus. Rincian hash dan satu kegagalan native yang sudah diperbaiki ada di QA-RETUR-PENGIRIMAN74-CHECKPOINT.md. RegistryAPI None; finalassembly/readiness/seal, HTTP/browser, recovery73, graphPPNDP, race/cutoff, aset historis/worker dan backup/restore/rollback gabungan tetap gerbang. Beta terakhir foundation92; tidak ada mutasi Railway.
+
+
+### Integrasi74 11Desember — module3e51b41 (fixture only)
+
+Komposisi31fragmen, pin/metadata baru,22tesgate74/73 dan native readiness A/B TLS lulus. 7ingress+4shell+4bootstrap+3presentasidelta, TypeScript/Vite dan buildruntime e72b499 lulus;31UI/12runtime lama reused terbatas pada cakupan unchanged. ActualChromium1366/390 menutup Batal, satucreate, DuplikatBatal, Ubah/Hapus, tenantdenied dan riwayat3versi/4jurnal; create200 sesuaiOpenAPI tidakdirepost sesudah kesalahanharness201. Compiler/cache selesai dibersihkan; fixturePG masihaktif untuk delta tersisa. FullCI NOT_RUN, belumpush/PR/deploy. DPbudgetbridge c59 source-only belumassembler; nativeDP/replay/race/historicalasset65/requestrecovery/finalrestore+operator/requiredchecks masihgerbang. Detail receipts/hash/limitations ada di QA-RETUR-PENGIRIMAN74-CHECKPOINT.md.
+
+
+### 11 Desember — paket74 komposisi final32, masih lokal
+Pin final71f8d9ca/catalog4fe185ba; delta alias pengakuan65 dan dua budgetDP.11 tes metadata terarah, full73→32 rollback/install, TLS readiness, genuine65, tiga jurnal worker, dua urutan race dan restore215tabel lulus; rujuk docs/QA-RETUR-PENGIRIMAN74-CHECKPOINT.md dan raw INTEGRATED74-FINAL32-CHECKPOINT.json. Build runtime89ea6f1aa67a lulus; bukti unchanged digunakan ulang. CI penuh NOT_RUN, push/deploy belum, requiredchecks belum diputuskan. Native six-payment-bridge dan coupledtax/DP serta finaloperator/recovery masih HOLD. Fixture aktif untuk sisa QA, compiler selesai sudah dihapus.
+
+
+### Paket74 — QA native ditutup, promosi dummyBeta
+PAYMENT74-NATIVE-BIAYA-v2/PURCHASE-final32/SERVICE-v2/SALES semuanyaPASS untuk6bridge; DPcoupled+hold, oldassetworker/bothrace, unbilledcompetingreturns/closedperiod dan finalbrowser1366/390 lulus. Dua tes perubahanpromosi/rendersQL lulus; buktiunchanged dipakaiulang. User11Desember mencabut rehearsalhistori/fullbackup perfitur selama dummy; aturanrebuild/ATURAN-PENGEMBANGAN.md. CI penuh tetapNOT_RUN, targetedexact setelahpush belum; rollout/aktivasi belum. RELEASE74-PIN.json menyegelmodule71f8d9ca dan9receipt scopes, bukanpembenaranbypassrequiredchecks.

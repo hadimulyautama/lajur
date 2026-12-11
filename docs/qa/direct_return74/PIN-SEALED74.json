@@ -1,0 +1,20 @@
+{
+  "status": "PASS_INDEPENDENT_REVIEWED_ROLLBACK_CATALOGUE74",
+  "scope": "synthetic_integration_only",
+  "source_input_sha256": "c59809a10a30fb023f66c4a0be61e01b51a4de6f70561aa289da5256757fb1f4",
+  "pins": {
+    "sale": "5b1363dc832705b8feaaa536d057475683001e5ff79920712851f3b87a1ff216",
+    "_shared": "b481990961aba97423fe896b7171ee575f09378865cd8473731a3f98bff110bb",
+    "opening": "bcd02b05df85782458411b87db0ea4482e17e790598f3a6e79a09c2800e5f692",
+    "purchase": "100276371a7660d4d19bb88818b094641b99c703fecb689a808faaa0be0b4668",
+    "shipment": "9f4d75582029d9bf94977ae8a56397c1c192401ecdb4d964cb0e200846ee9a20",
+    "transfer": "695d3fc5ec8f95f63838a1a47882cc0475ef2d3042db13f4938ae6185a5eb01a",
+    "receiving": "111ed7efbc72ab7d4d6f1e8a6c36f7cfda4057e9d15a9118aee7104d6bb5055a",
+    "conversion": "8bb59c143e7bceacb967f071f5663200a1809d5ae6f949f705b2de1494cc193e",
+    "sales_return": "ba3fba19c48b9322059a3ddd3366d48fa5bd1de71c92009f045986c88abf0d83",
+    "purchase_return": "6d05e5c020eb4778e5fcec937b07bb9a90d3b40b3e0c88bf8919ebb5f315b028"
+  },
+  "reviewer": "qa_foundation92",
+  "review_scope": "source order, predecessor body/attributes, 67 metadata rollback checks, journal hash, public view definition/ACL; not release or whole business facts",
+  "release_approved": false
+}
