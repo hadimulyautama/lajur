@@ -1,0 +1,4909 @@
+{
+  "schema": {
+    "environment": {
+      "id": "d88245f4-e0cc-4040-83ea-4ea6406ff50b",
+      "name": "accounting"
+    },
+    "metrics": [
+      {
+        "name": "railway.cpu.time",
+        "kind": "Counter",
+        "unit": "s",
+        "description": "CPU time consumed. `| rate` gives cores.",
+        "labels": [
+          "service",
+          "deployment",
+          "replica",
+          "region",
+          "host_type"
+        ],
+        "retentionDays": 90
+      },
+      {
+        "name": "railway.cpu.limit",
+        "kind": "Gauge",
+        "unit": "{cores}",
+        "description": "The vCPU limit configured for the workload.",
+        "labels": [
+          "service",
+          "deployment",
+          "replica",
+          "region",
+          "host_type"
+        ],
+        "retentionDays": 90
+      },
+      {
+        "name": "railway.memory.usage",
+        "kind": "UpDownCounter",
+        "unit": "By",
+        "description": "Memory in use.",
+        "labels": [
+          "service",
+          "deployment",
+          "replica",
+          "region",
+          "host_type"
+        ],
+        "retentionDays": 90
+      },
+      {
+        "name": "railway.memory.limit",
+        "kind": "Gauge",
+        "unit": "By",
+        "description": "The memory limit configured for the workload.",
+        "labels": [
+          "service",
+          "deployment",
+          "replica",
+          "region",
+          "host_type"
+        ],
+        "retentionDays": 90
+      },
+      {
+        "name": "railway.memory.byte_seconds",
+        "kind": "Counter",
+        "unit": "By.s",
+        "description": "Memory usage integrated over time, as billed.",
+        "labels": [
+          "service",
+          "deployment",
+          "replica",
+          "region",
+          "host_type"
+        ],
+        "retentionDays": 90
+      },
+      {
+        "name": "railway.network.tx",
+        "kind": "Counter",
+        "unit": "By",
+        "description": "Bytes sent over the public network.",
+        "labels": [
+          "service",
+          "deployment",
+          "replica",
+          "region",
+          "host_type"
+        ],
+        "retentionDays": 90
+      },
+      {
+        "name": "railway.network.rx",
+        "kind": "Counter",
+        "unit": "By",
+        "description": "Bytes received over the public network.",
+        "labels": [
+          "service",
+          "deployment",
+          "replica",
+          "region",
+          "host_type"
+        ],
+        "retentionDays": 90
+      },
+      {
+        "name": "railway.network.private.tx",
+        "kind": "Counter",
+        "unit": "By",
+        "description": "Bytes sent over the private network.",
+        "labels": [
+          "service",
+          "deployment",
+          "replica",
+          "region",
+          "host_type"
+        ],
+        "retentionDays": 90
+      },
+      {
+        "name": "railway.network.private.rx",
+        "kind": "Counter",
+        "unit": "By",
+        "description": "Bytes received over the private network.",
+        "labels": [
+          "service",
+          "deployment",
+          "replica",
+          "region",
+          "host_type"
+        ],
+        "retentionDays": 90
+      },
+      {
+        "name": "railway.volume.usage",
+        "kind": "UpDownCounter",
+        "unit": "By",
+        "description": "Bytes stored on the volume.",
+        "labels": [
+          "service",
+          "volume",
+          "volume_instance",
+          "region"
+        ],
+        "retentionDays": 90
+      },
+      {
+        "name": "railway.volume.backup",
+        "kind": "UpDownCounter",
+        "unit": "By",
+        "description": "Bytes held by the volume's backups.",
+        "labels": [
+          "service",
+          "volume",
+          "volume_instance",
+          "region"
+        ],
+        "retentionDays": 90
+      },
+      {
+        "name": "railway.volume.size",
+        "kind": "Gauge",
+        "unit": "By",
+        "description": "The provisioned size of the volume.",
+        "labels": [
+          "service",
+          "volume",
+          "volume_instance",
+          "region"
+        ],
+        "retentionDays": 90
+      }
+    ],
+    "metricsNotListed": 0,
+    "events": [
+      {
+        "source": "logs",
+        "description": "Runtime logs of every replica.",
+        "countUnit": "{logs}",
+        "labels": [
+          {
+            "name": "service",
+            "description": "The service, by name or id.",
+            "isId": true
+          },
+          {
+            "name": "deployment",
+            "description": "The deployment id.",
+            "isId": true
+          },
+          {
+            "name": "replica",
+            "description": "The replica (deployment instance) id.",
+            "isId": true
+          },
+          {
+            "name": "level",
+            "description": "The severity: debug, info, warn or error.",
+            "isId": false
+          }
+        ],
+        "filterOnly": [],
+        "fields": [
+          {
+            "name": "message",
+            "type": "text",
+            "unit": "1",
+            "description": "The log line."
+          }
+        ],
+        "attributes": "object",
+        "hasMessage": true,
+        "retentionDays": 30
+      },
+      {
+        "source": "build_logs",
+        "description": "Build logs of every deployment.",
+        "countUnit": "{logs}",
+        "labels": [
+          {
+            "name": "service",
+            "description": "The service, by name or id.",
+            "isId": true
+          },
+          {
+            "name": "deployment",
+            "description": "The deployment id.",
+            "isId": true
+          },
+          {
+            "name": "snapshot",
+            "description": "The build snapshot id.",
+            "isId": true
+          },
+          {
+            "name": "level",
+            "description": "The severity: debug, info, warn or error.",
+            "isId": false
+          }
+        ],
+        "filterOnly": [],
+        "fields": [
+          {
+            "name": "message",
+            "type": "text",
+            "unit": "1",
+            "description": "The log line."
+          }
+        ],
+        "attributes": "object",
+        "hasMessage": true,
+        "retentionDays": 30
+      },
+      {
+        "source": "http",
+        "description": "HTTP requests served through Railway's edge.",
+        "countUnit": "{requests}",
+        "labels": [
+          {
+            "name": "service",
+            "description": "The service, by name or id.",
+            "isId": true
+          },
+          {
+            "name": "deployment",
+            "description": "The deployment id.",
+            "isId": true
+          },
+          {
+            "name": "replica",
+            "description": "The replica (deployment instance) id.",
+            "isId": true
+          },
+          {
+            "name": "method",
+            "description": "The request method.",
+            "isId": false
+          },
+          {
+            "name": "host",
+            "description": "The request host.",
+            "isId": false
+          },
+          {
+            "name": "path",
+            "description": "The request path.",
+            "isId": false
+          },
+          {
+            "name": "http_status",
+            "description": "The response status code.",
+            "isId": false
+          },
+          {
+            "name": "http_status_class",
+            "description": "The response status class: 2xx, 3xx, 4xx or 5xx.",
+            "isId": false
+          },
+          {
+            "name": "edge_region",
+            "description": "The region whose edge served the request, by airport code: ams, iad, pdx, sfo or sin.",
+            "isId": false
+          },
+          {
+            "name": "upstream_proto",
+            "description": "The protocol between edge and replica.",
+            "isId": false
+          },
+          {
+            "name": "downstream_proto",
+            "description": "The protocol between client and edge.",
+            "isId": false
+          },
+          {
+            "name": "request_id",
+            "description": "The request id, as the http log view shows it.",
+            "isId": false
+          },
+          {
+            "name": "response_details",
+            "description": "How the edge resolved the response.",
+            "isId": false
+          },
+          {
+            "name": "upstream_address",
+            "description": "The replica address the request went to.",
+            "isId": false
+          },
+          {
+            "name": "client_ua",
+            "description": "The client's User-Agent.",
+            "isId": false
+          },
+          {
+            "name": "upstream_errors",
+            "description": "Errors talking to the replica.",
+            "isId": false
+          },
+          {
+            "name": "src_ip",
+            "description": "The client's IP address.",
+            "isId": false
+          },
+          {
+            "name": "region",
+            "description": "Resolved through another label.",
+            "isId": false
+          }
+        ],
+        "filterOnly": [],
+        "fields": [
+          {
+            "name": "http_status",
+            "type": "number",
+            "unit": "1",
+            "description": "The response status code."
+          },
+          {
+            "name": "total_duration",
+            "type": "number",
+            "unit": "ms",
+            "description": "Time from request to last byte."
+          },
+          {
+            "name": "upstream_req_duration",
+            "type": "number",
+            "unit": "ms",
+            "description": "Time the replica took."
+          },
+          {
+            "name": "tx_bytes",
+            "type": "number",
+            "unit": "By",
+            "description": "Bytes sent to the client."
+          },
+          {
+            "name": "rx_bytes",
+            "type": "number",
+            "unit": "By",
+            "description": "Bytes received from the client."
+          }
+        ],
+        "attributes": "none",
+        "hasMessage": false,
+        "retentionDays": 30
+      },
+      {
+        "source": "dns",
+        "description": "DNS queries made by replicas.",
+        "countUnit": "{queries}",
+        "labels": [
+          {
+            "name": "service",
+            "description": "The service, by name or id.",
+            "isId": true
+          },
+          {
+            "name": "deployment",
+            "description": "The deployment id.",
+            "isId": true
+          },
+          {
+            "name": "replica",
+            "description": "The replica (deployment instance) id.",
+            "isId": true
+          },
+          {
+            "name": "qtype",
+            "description": "The query type: A, AAAA, SRV, ...",
+            "isId": false
+          },
+          {
+            "name": "rcode",
+            "description": "The response code.",
+            "isId": false
+          },
+          {
+            "name": "qname",
+            "description": "The queried name.",
+            "isId": false
+          },
+          {
+            "name": "zone",
+            "description": "The zone the name belongs to.",
+            "isId": false
+          },
+          {
+            "name": "domain",
+            "description": "The registrable domain.",
+            "isId": false
+          },
+          {
+            "name": "status",
+            "description": "Whether the query resolved.",
+            "isId": false
+          },
+          {
+            "name": "region",
+            "description": "Resolved through another label.",
+            "isId": false
+          }
+        ],
+        "filterOnly": [],
+        "fields": [],
+        "attributes": "none",
+        "hasMessage": false,
+        "retentionDays": 7
+      },
+      {
+        "source": "flows",
+        "description": "Network flows observed on replicas.",
+        "countUnit": "{flows}",
+        "labels": [
+          {
+            "name": "service",
+            "description": "The service, by name or id.",
+            "isId": true
+          },
+          {
+            "name": "deployment",
+            "description": "The deployment id.",
+            "isId": true
+          },
+          {
+            "name": "replica",
+            "description": "The replica (deployment instance) id.",
+            "isId": true
+          },
+          {
+            "name": "protocol",
+            "description": "tcp or udp.",
+            "isId": false
+          },
+          {
+            "name": "direction",
+            "description": "ingress or egress.",
+            "isId": false
+          },
+          {
+            "name": "peer_kind",
+            "description": "What the peer is: service, public, ...",
+            "isId": false
+          },
+          {
+            "name": "peer",
+            "description": "The peer service, by id.",
+            "isId": true
+          },
+          {
+            "name": "flow_state",
+            "description": "The flow state.",
+            "isId": false
+          },
+          {
+            "name": "drop_cause",
+            "description": "Why the flow was dropped, if it was.",
+            "isId": false
+          },
+          {
+            "name": "dropped",
+            "description": "true when the flow was dropped.",
+            "isId": false
+          },
+          {
+            "name": "status",
+            "description": "ok or dropped.",
+            "isId": false
+          },
+          {
+            "name": "src_port",
+            "description": "The source port.",
+            "isId": false
+          },
+          {
+            "name": "dst_port",
+            "description": "The destination port.",
+            "isId": false
+          },
+          {
+            "name": "src_addr",
+            "description": "The source address.",
+            "isId": false
+          },
+          {
+            "name": "dst_addr",
+            "description": "The destination address.",
+            "isId": false
+          },
+          {
+            "name": "region",
+            "description": "Resolved through another label.",
+            "isId": false
+          }
+        ],
+        "filterOnly": [],
+        "fields": [
+          {
+            "name": "byte_count",
+            "type": "number",
+            "unit": "By",
+            "description": "Bytes in the flow."
+          },
+          {
+            "name": "packet_count",
+            "type": "number",
+            "unit": "{packets}",
+            "description": "Packets in the flow."
+          },
+          {
+            "name": "l4_latency_ms",
+            "type": "number",
+            "unit": "ms",
+            "description": "Transport-level latency."
+          }
+        ],
+        "attributes": "none",
+        "hasMessage": false,
+        "retentionDays": 7
+      },
+      {
+        "source": "spans",
+        "description": "Trace spans exported by services.",
+        "countUnit": "{spans}",
+        "labels": [
+          {
+            "name": "service",
+            "description": "The service, by name or id.",
+            "isId": true
+          },
+          {
+            "name": "deployment",
+            "description": "The deployment id.",
+            "isId": true
+          },
+          {
+            "name": "replica",
+            "description": "The replica (deployment instance) id.",
+            "isId": true
+          },
+          {
+            "name": "name",
+            "description": "The span name.",
+            "isId": false
+          },
+          {
+            "name": "component",
+            "description": "The hop that exported the span: edge (Railway's edge), proxy (the origin proxy) or service (the service's own spans).",
+            "isId": false
+          },
+          {
+            "name": "kind",
+            "description": "server, client, producer, consumer or internal.",
+            "isId": false
+          },
+          {
+            "name": "status",
+            "description": "ok, error or unset.",
+            "isId": false
+          },
+          {
+            "name": "trace_id",
+            "description": "The trace the span belongs to.",
+            "isId": false
+          },
+          {
+            "name": "span_id",
+            "description": "The span's own id.",
+            "isId": false
+          },
+          {
+            "name": "region",
+            "description": "Resolved through another label.",
+            "isId": false
+          }
+        ],
+        "filterOnly": [],
+        "fields": [
+          {
+            "name": "duration",
+            "type": "number",
+            "unit": "ms",
+            "description": "How long the span took."
+          }
+        ],
+        "attributes": "map",
+        "hasMessage": false,
+        "retentionDays": 30
+      },
+      {
+        "source": "traces",
+        "description": "Traces, one row per trace, aggregated from its spans. The filter is a spans filter: a trace is in when one of its spans matches.",
+        "countUnit": "{traces}",
+        "labels": [
+          {
+            "name": "trace_id",
+            "description": "The trace id.",
+            "isId": false
+          },
+          {
+            "name": "root_service",
+            "description": "The service of the trace's root span.",
+            "isId": true
+          },
+          {
+            "name": "root_name",
+            "description": "The name of the trace's root span.",
+            "isId": false
+          },
+          {
+            "name": "root_component",
+            "description": "The component of the trace's root span.",
+            "isId": false
+          },
+          {
+            "name": "root_host",
+            "description": "The host the trace's root span served (its server.address), empty when it has none.",
+            "isId": false
+          },
+          {
+            "name": "root_path",
+            "description": "The path the trace's root span served (its url.path), empty when it has none.",
+            "isId": false
+          },
+          {
+            "name": "status",
+            "description": "ERROR when any span of the trace failed, else OK.",
+            "isId": false
+          }
+        ],
+        "filterOnly": [],
+        "fields": [
+          {
+            "name": "duration",
+            "type": "number",
+            "unit": "ms",
+            "description": "From the first span's start to the last span's end."
+          },
+          {
+            "name": "span_count",
+            "type": "number",
+            "unit": "{spans}",
+            "description": "Spans in the trace."
+          },
+          {
+            "name": "error_count",
+            "type": "number",
+            "unit": "{spans}",
+            "description": "Spans in the trace whose status is ERROR."
+          }
+        ],
+        "attributes": "none",
+        "hasMessage": false,
+        "retentionDays": 30
+      }
+    ]
+  },
+  "windows": {
+    "prior": {
+      "start": "2026-11-27T00:00:00Z",
+      "end": "2026-12-04T00:00:00Z"
+    },
+    "recent": {
+      "start": "2026-12-04T00:00:00Z",
+      "end": "2026-12-11T00:00:00Z"
+    }
+  },
+  "read_only": true,
+  "results": {
+    "prior_all_get": {
+      "environment": {
+        "id": "d88245f4-e0cc-4040-83ea-4ea6406ff50b",
+        "name": "accounting"
+      },
+      "range": {
+        "start": "2026-11-27T00:00:00.000Z",
+        "end": "2026-12-04T00:00:00.000Z"
+      },
+      "resultType": "series",
+      "warnings": [],
+      "series": {
+        "kind": "Counter",
+        "unit": "{requests}",
+        "stepSeconds": 604800,
+        "windowSeconds": null,
+        "timestamps": [
+          1795737600
+        ],
+        "series": [
+          {
+            "labels": {},
+            "names": {},
+            "values": [
+              881
+            ]
+          }
+        ]
+      }
+    },
+    "prior_success_count": {
+      "environment": {
+        "id": "d88245f4-e0cc-4040-83ea-4ea6406ff50b",
+        "name": "accounting"
+      },
+      "range": {
+        "start": "2026-11-27T00:00:00.000Z",
+        "end": "2026-12-04T00:00:00.000Z"
+      },
+      "resultType": "series",
+      "warnings": [],
+      "series": {
+        "kind": "Counter",
+        "unit": "{requests}",
+        "stepSeconds": 604800,
+        "windowSeconds": null,
+        "timestamps": [
+          1795737600
+        ],
+        "series": [
+          {
+            "labels": {},
+            "names": {},
+            "values": [
+              303
+            ]
+          }
+        ]
+      }
+    },
+    "prior_p50": {
+      "environment": {
+        "id": "d88245f4-e0cc-4040-83ea-4ea6406ff50b",
+        "name": "accounting"
+      },
+      "range": {
+        "start": "2026-11-27T00:00:00.000Z",
+        "end": "2026-12-04T00:00:00.000Z"
+      },
+      "resultType": "series",
+      "warnings": [],
+      "series": {
+        "kind": "Gauge",
+        "unit": "ms",
+        "stepSeconds": 604800,
+        "windowSeconds": null,
+        "timestamps": [
+          1795737600
+        ],
+        "series": [
+          {
+            "labels": {},
+            "names": {},
+            "values": [
+              215.03646252113884
+            ]
+          }
+        ]
+      }
+    },
+    "prior_p95": {
+      "environment": {
+        "id": "d88245f4-e0cc-4040-83ea-4ea6406ff50b",
+        "name": "accounting"
+      },
+      "range": {
+        "start": "2026-11-27T00:00:00.000Z",
+        "end": "2026-12-04T00:00:00.000Z"
+      },
+      "resultType": "series",
+      "warnings": [],
+      "series": {
+        "kind": "Gauge",
+        "unit": "ms",
+        "stepSeconds": 604800,
+        "windowSeconds": null,
+        "timestamps": [
+          1795737600
+        ],
+        "series": [
+          {
+            "labels": {},
+            "names": {},
+            "values": [
+              642.7549475966418
+            ]
+          }
+        ]
+      }
+    },
+    "prior_p99": {
+      "environment": {
+        "id": "d88245f4-e0cc-4040-83ea-4ea6406ff50b",
+        "name": "accounting"
+      },
+      "range": {
+        "start": "2026-11-27T00:00:00.000Z",
+        "end": "2026-12-04T00:00:00.000Z"
+      },
+      "resultType": "series",
+      "warnings": [],
+      "series": {
+        "kind": "Gauge",
+        "unit": "ms",
+        "stepSeconds": 604800,
+        "windowSeconds": null,
+        "timestamps": [
+          1795737600
+        ],
+        "series": [
+          {
+            "labels": {},
+            "names": {},
+            "values": [
+              854.883093918197
+            ]
+          }
+        ]
+      }
+    },
+    "prior_by_path": {
+      "error_code": "INVALID_ARGUMENT"
+    },
+    "prior_slow_by_path": {
+      "environment": {
+        "id": "d88245f4-e0cc-4040-83ea-4ea6406ff50b",
+        "name": "accounting"
+      },
+      "range": {
+        "start": "2026-11-27T00:00:00.000Z",
+        "end": "2026-12-04T00:00:00.000Z"
+      },
+      "resultType": "series",
+      "warnings": [],
+      "series": {
+        "kind": "Counter",
+        "unit": "{requests}",
+        "stepSeconds": 604800,
+        "windowSeconds": null,
+        "timestamps": [
+          1795737600
+        ],
+        "series": []
+      }
+    },
+    "prior_nonhealth_count": {
+      "environment": {
+        "id": "d88245f4-e0cc-4040-83ea-4ea6406ff50b",
+        "name": "accounting"
+      },
+      "range": {
+        "start": "2026-11-27T00:00:00.000Z",
+        "end": "2026-12-04T00:00:00.000Z"
+      },
+      "resultType": "series",
+      "warnings": [],
+      "series": {
+        "kind": "Counter",
+        "unit": "{requests}",
+        "stepSeconds": 604800,
+        "windowSeconds": null,
+        "timestamps": [
+          1795737600
+        ],
+        "series": [
+          {
+            "labels": {},
+            "names": {},
+            "values": [
+              280
+            ]
+          }
+        ]
+      }
+    },
+    "prior_nonhealth_p50": {
+      "environment": {
+        "id": "d88245f4-e0cc-4040-83ea-4ea6406ff50b",
+        "name": "accounting"
+      },
+      "range": {
+        "start": "2026-11-27T00:00:00.000Z",
+        "end": "2026-12-04T00:00:00.000Z"
+      },
+      "resultType": "series",
+      "warnings": [],
+      "series": {
+        "kind": "Gauge",
+        "unit": "ms",
+        "stepSeconds": 604800,
+        "windowSeconds": null,
+        "timestamps": [
+          1795737600
+        ],
+        "series": [
+          {
+            "labels": {},
+            "names": {},
+            "values": [
+              209.97336147204751
+            ]
+          }
+        ]
+      }
+    },
+    "prior_nonhealth_p95": {
+      "environment": {
+        "id": "d88245f4-e0cc-4040-83ea-4ea6406ff50b",
+        "name": "accounting"
+      },
+      "range": {
+        "start": "2026-11-27T00:00:00.000Z",
+        "end": "2026-12-04T00:00:00.000Z"
+      },
+      "resultType": "series",
+      "warnings": [],
+      "series": {
+        "kind": "Gauge",
+        "unit": "ms",
+        "stepSeconds": 604800,
+        "windowSeconds": null,
+        "timestamps": [
+          1795737600
+        ],
+        "series": [
+          {
+            "labels": {},
+            "names": {},
+            "values": [
+              365.4152053352559
+            ]
+          }
+        ]
+      }
+    },
+    "prior_nonhealth_p99": {
+      "environment": {
+        "id": "d88245f4-e0cc-4040-83ea-4ea6406ff50b",
+        "name": "accounting"
+      },
+      "range": {
+        "start": "2026-11-27T00:00:00.000Z",
+        "end": "2026-12-04T00:00:00.000Z"
+      },
+      "resultType": "series",
+      "warnings": [],
+      "series": {
+        "kind": "Gauge",
+        "unit": "ms",
+        "stepSeconds": 604800,
+        "windowSeconds": null,
+        "timestamps": [
+          1795737600
+        ],
+        "series": [
+          {
+            "labels": {},
+            "names": {},
+            "values": [
+              444.7574618300688
+            ]
+          }
+        ]
+      }
+    },
+    "prior_app_cpu": {
+      "environment": {
+        "id": "d88245f4-e0cc-4040-83ea-4ea6406ff50b",
+        "name": "accounting"
+      },
+      "range": {
+        "start": "2026-11-27T00:00:00.000Z",
+        "end": "2026-12-04T00:00:00.000Z"
+      },
+      "resultType": "series",
+      "warnings": [],
+      "series": {
+        "kind": "UpDownCounter",
+        "unit": "1",
+        "stepSeconds": 3600,
+        "windowSeconds": null,
+        "timestamps": [
+          1795737600,
+          1795741200,
+          1795744800,
+          1795748400,
+          1795752000,
+          1795755600,
+          1795759200,
+          1795762800,
+          1795766400,
+          1795770000,
+          1795773600,
+          1795777200,
+          1795780800,
+          1795784400,
+          1795788000,
+          1795791600,
+          1795795200,
+          1795798800,
+          1795802400,
+          1795806000,
+          1795809600,
+          1795813200,
+          1795816800,
+          1795820400,
+          1795824000,
+          1795827600,
+          1795831200,
+          1795834800,
+          1795838400,
+          1795842000,
+          1795845600,
+          1795849200,
+          1795852800,
+          1795856400,
+          1795860000,
+          1795863600,
+          1795867200,
+          1795870800,
+          1795874400,
+          1795878000,
+          1795881600,
+          1795885200,
+          1795888800,
+          1795892400,
+          1795896000,
+          1795899600,
+          1795903200,
+          1795906800,
+          1795910400,
+          1795914000,
+          1795917600,
+          1795921200,
+          1795924800,
+          1795928400,
+          1795932000,
+          1795935600,
+          1795939200,
+          1795942800,
+          1795946400,
+          1795950000,
+          1795953600,
+          1795957200,
+          1795960800,
+          1795964400,
+          1795968000,
+          1795971600,
+          1795975200,
+          1795978800,
+          1795982400,
+          1795986000,
+          1795989600,
+          1795993200,
+          1795996800,
+          1796000400,
+          1796004000,
+          1796007600,
+          1796011200,
+          1796014800,
+          1796018400,
+          1796022000,
+          1796025600,
+          1796029200,
+          1796032800,
+          1796036400,
+          1796040000,
+          1796043600,
+          1796047200,
+          1796050800,
+          1796054400,
+          1796058000,
+          1796061600,
+          1796065200,
+          1796068800,
+          1796072400,
+          1796076000,
+          1796079600,
+          1796083200,
+          1796086800,
+          1796090400,
+          1796094000,
+          1796097600,
+          1796101200,
+          1796104800,
+          1796108400,
+          1796112000,
+          1796115600,
+          1796119200,
+          1796122800,
+          1796126400,
+          1796130000,
+          1796133600,
+          1796137200,
+          1796140800,
+          1796144400,
+          1796148000,
+          1796151600,
+          1796155200,
+          1796158800,
+          1796162400,
+          1796166000,
+          1796169600,
+          1796173200,
+          1796176800,
+          1796180400,
+          1796184000,
+          1796187600,
+          1796191200,
+          1796194800,
+          1796198400,
+          1796202000,
+          1796205600,
+          1796209200,
+          1796212800,
+          1796216400,
+          1796220000,
+          1796223600,
+          1796227200,
+          1796230800,
+          1796234400,
+          1796238000,
+          1796241600,
+          1796245200,
+          1796248800,
+          1796252400,
+          1796256000,
+          1796259600,
+          1796263200,
+          1796266800,
+          1796270400,
+          1796274000,
+          1796277600,
+          1796281200,
+          1796284800,
+          1796288400,
+          1796292000,
+          1796295600,
+          1796299200,
+          1796302800,
+          1796306400,
+          1796310000,
+          1796313600,
+          1796317200,
+          1796320800,
+          1796324400,
+          1796328000,
+          1796331600,
+          1796335200,
+          1796338800
+        ],
+        "series": [
+          {
+            "labels": {},
+            "names": {},
+            "values": [
+              0.0015885580555555557,
+              0.001589954722222222,
+              0.002114449444444445,
+              0.002304549722222222,
+              0.0017525091666666668,
+              0.001757508611111111,
+              0.0017165525,
+              0.001769665277777778,
+              0.0017854330555555555,
+              0.0017503980555555556,
+              0.0017589255555555555,
+              0.0017481644444444443,
+              0.0017790224999999998,
+              0.0017575791666666666,
+              0.0017742816666666665,
+              0.0017701366666666668,
+              0.0017431966666666668,
+              0.001756402777777778,
+              0.001725331111111111,
+              0.0017569838888888889,
+              0.0018047666666666667,
+              0.0017576508333333335,
+              0.0017414777777777777,
+              0.0017393638888888888,
+              0.0017374422222222222,
+              0.0017898666666666667,
+              0.001726848888888889,
+              0.0017410497222222223,
+              0.001747378611111111,
+              0.0017586608333333333,
+              0.0017232477777777777,
+              0.0017111480555555556,
+              0.0017217880555555555,
+              0.0017370933333333335,
+              0.0017573777777777778,
+              0.0016971655555555556,
+              0.0017059605555555556,
+              0.0017144525000000002,
+              0.0017244988888888888,
+              0.001731861111111111,
+              0.0017263588888888888,
+              0.0017074366666666669,
+              0.0017291441666666665,
+              0.0017173408333333333,
+              0.0017439416666666667,
+              0.0017529941666666667,
+              0.0020000413888888887,
+              0.0019403177777777777,
+              0.0018663775,
+              0.0017445775,
+              0.0017930544444444447,
+              0.001766978888888889,
+              0.001783831388888889,
+              0.0017771483333333333,
+              0.001767258611111111,
+              0.0017448055555555554,
+              0.0024475697222222223,
+              0.0016177333333333333,
+              0.0016063866666666668,
+              0.0032084019444444446,
+              0.0017172613888888888,
+              0.0015954316666666666,
+              0.0021222219444444446,
+              0.0028314919444444443,
+              0.0016330816666666667,
+              0.0030691891666666665,
+              0.0021527616666666667,
+              0.002236349166666667,
+              0.002359253333333333,
+              0.0023247091666666665,
+              0.002216072777777778,
+              0.0022069425,
+              0.0023472355555555556,
+              0.002749435,
+              0.0018740077777777777,
+              0.002571931388888889,
+              0.0016391622222222224,
+              0.0021869138888888887,
+              0.002263973888888889,
+              0.0016818291666666667,
+              0.001941026388888889,
+              0.0017650805555555556,
+              0.0016465213888888887,
+              0.0016483825,
+              0.002354978888888889,
+              0.0021086616666666667,
+              0.002123435,
+              0.001992242777777778,
+              0.0020697419444444445,
+              0.0020409202777777777,
+              0.001954708888888889,
+              0.0019259586111111111,
+              0.0019219958333333332,
+              0.001952817222222222,
+              0.0019785616666666665,
+              0.0018991147222222223,
+              0.0018612700000000002,
+              0.0019761327777777777,
+              0.0018853494444444443,
+              0.0018906702777777779,
+              0.0018064194444444447,
+              0.001781642777777778,
+              0.0018728708333333333,
+              0.0017674372222222221,
+              0.0017857425,
+              0.0017847605555555554,
+              0.0018126675,
+              0.0018885369444444446,
+              0.001928168888888889,
+              0.0019424533333333334,
+              0.0023844625,
+              0.0017211894444444445,
+              0.0017677425,
+              0.0017270752777777778,
+              0.0017393047222222222,
+              0.0017576130555555555,
+              0.0017640611111111111,
+              0.0017790841666666666,
+              0.001802503888888889,
+              0.0017939002777777777,
+              0.001757731388888889,
+              0.0020242794444444443,
+              0.0018501075,
+              0.0019232263888888889,
+              0.0014737169444444444,
+              0.0015637072222222223,
+              0.0015278027777777777,
+              0.0014999191666666665,
+              0.0015238966666666666,
+              0.001529716388888889,
+              0.0015155919444444445,
+              0.0016740422222222221,
+              0.001503488611111111,
+              0.0022845811111111116,
+              0.0015863208333333333,
+              0.0015695922222222223,
+              0.0016015994444444443,
+              0.0016410925,
+              0.0016452719444444443,
+              0.0015336463888888888,
+              0.0015158694444444446,
+              0.0015127425,
+              0.0014999183333333334,
+              0.0014964483333333334,
+              0.0014709158333333333,
+              0.0014807486111111112,
+              0.0014955186111111113,
+              0.0014634402777777779,
+              0.0014745238888888889,
+              0.0014708505555555554,
+              0.0014752397222222223,
+              0.0014568644444444443,
+              0.0014826663888888889,
+              0.0014725077777777776,
+              0.002179544444444444,
+              0.0018020541666666668,
+              0.0019630480555555556,
+              0.001901645,
+              0.0019332394444444444,
+              0.0019794177777777778,
+              0.0036943547222222225,
+              0.0027325469444444443,
+              0.0022021875,
+              0.0021870513888888887,
+              0.002049893611111111,
+              0.0019987444444444446,
+              0.00201259,
+              0.002082059166666667
+            ]
+          }
+        ]
+      }
+    },
+    "prior_app_memory": {
+      "environment": {
+        "id": "d88245f4-e0cc-4040-83ea-4ea6406ff50b",
+        "name": "accounting"
+      },
+      "range": {
+        "start": "2026-11-27T00:00:00.000Z",
+        "end": "2026-12-04T00:00:00.000Z"
+      },
+      "resultType": "series",
+      "warnings": [],
+      "series": {
+        "kind": "UpDownCounter",
+        "unit": "By",
+        "stepSeconds": 3600,
+        "windowSeconds": null,
+        "timestamps": [
+          1795737600,
+          1795741200,
+          1795744800,
+          1795748400,
+          1795752000,
+          1795755600,
+          1795759200,
+          1795762800,
+          1795766400,
+          1795770000,
+          1795773600,
+          1795777200,
+          1795780800,
+          1795784400,
+          1795788000,
+          1795791600,
+          1795795200,
+          1795798800,
+          1795802400,
+          1795806000,
+          1795809600,
+          1795813200,
+          1795816800,
+          1795820400,
+          1795824000,
+          1795827600,
+          1795831200,
+          1795834800,
+          1795838400,
+          1795842000,
+          1795845600,
+          1795849200,
+          1795852800,
+          1795856400,
+          1795860000,
+          1795863600,
+          1795867200,
+          1795870800,
+          1795874400,
+          1795878000,
+          1795881600,
+          1795885200,
+          1795888800,
+          1795892400,
+          1795896000,
+          1795899600,
+          1795903200,
+          1795906800,
+          1795910400,
+          1795914000,
+          1795917600,
+          1795921200,
+          1795924800,
+          1795928400,
+          1795932000,
+          1795935600,
+          1795939200,
+          1795942800,
+          1795946400,
+          1795950000,
+          1795953600,
+          1795957200,
+          1795960800,
+          1795964400,
+          1795968000,
+          1795971600,
+          1795975200,
+          1795978800,
+          1795982400,
+          1795986000,
+          1795989600,
+          1795993200,
+          1795996800,
+          1796000400,
+          1796004000,
+          1796007600,
+          1796011200,
+          1796014800,
+          1796018400,
+          1796022000,
+          1796025600,
+          1796029200,
+          1796032800,
+          1796036400,
+          1796040000,
+          1796043600,
+          1796047200,
+          1796050800,
+          1796054400,
+          1796058000,
+          1796061600,
+          1796065200,
+          1796068800,
+          1796072400,
+          1796076000,
+          1796079600,
+          1796083200,
+          1796086800,
+          1796090400,
+          1796094000,
+          1796097600,
+          1796101200,
+          1796104800,
+          1796108400,
+          1796112000,
+          1796115600,
+          1796119200,
+          1796122800,
+          1796126400,
+          1796130000,
+          1796133600,
+          1796137200,
+          1796140800,
+          1796144400,
+          1796148000,
+          1796151600,
+          1796155200,
+          1796158800,
+          1796162400,
+          1796166000,
+          1796169600,
+          1796173200,
+          1796176800,
+          1796180400,
+          1796184000,
+          1796187600,
+          1796191200,
+          1796194800,
+          1796198400,
+          1796202000,
+          1796205600,
+          1796209200,
+          1796212800,
+          1796216400,
+          1796220000,
+          1796223600,
+          1796227200,
+          1796230800,
+          1796234400,
+          1796238000,
+          1796241600,
+          1796245200,
+          1796248800,
+          1796252400,
+          1796256000,
+          1796259600,
+          1796263200,
+          1796266800,
+          1796270400,
+          1796274000,
+          1796277600,
+          1796281200,
+          1796284800,
+          1796288400,
+          1796292000,
+          1796295600,
+          1796299200,
+          1796302800,
+          1796306400,
+          1796310000,
+          1796313600,
+          1796317200,
+          1796320800,
+          1796324400,
+          1796328000,
+          1796331600,
+          1796335200,
+          1796338800
+        ],
+        "series": [
+          {
+            "labels": {},
+            "names": {},
+            "values": [
+              51679232,
+              51679232,
+              100709214.31578948,
+              106825908.70588236,
+              57536512,
+              55663130.94736842,
+              54837248,
+              54837248,
+              54837248,
+              54837248,
+              54837248,
+              53921748.42553192,
+              52199424,
+              52199424,
+              52199424,
+              52199424,
+              52380773.27472527,
+              47263744,
+              47100215.652173914,
+              47022080,
+              47022080,
+              47022080,
+              47022080,
+              47009225.5319149,
+              47001600,
+              47001600,
+              50400971.69892473,
+              51003392,
+              51003392,
+              51003392,
+              51003392,
+              51003392,
+              51003392,
+              51003392,
+              51003392,
+              51003392,
+              51003392,
+              51003392,
+              51003392,
+              51003392,
+              51003392,
+              51003392,
+              51003392,
+              51003392,
+              51003392,
+              51003392,
+              51003392,
+              51003392,
+              51003392,
+              51003392,
+              51003392,
+              51003392,
+              51003392,
+              51003392,
+              51003392,
+              51003392,
+              147286698.66666666,
+              48048064.65979382,
+              48046080,
+              151302431.4385965,
+              58494599.8367347,
+              58242554.828282826,
+              63415985.63265306,
+              168103636.58479533,
+              52526017.30612245,
+              156360385.42222223,
+              51466240,
+              51466240,
+              51466240,
+              51466240,
+              51466240,
+              51466240,
+              51367980.52173913,
+              155770207.08571428,
+              52961280,
+              160825772.6511628,
+              57690822.530612245,
+              108455643.42857143,
+              106294790.32098764,
+              61823630.51546392,
+              121831775.08571428,
+              66116001.95918367,
+              65978368,
+              67084288,
+              136356611.71014494,
+              69602877.8901099,
+              69603328,
+              69603328,
+              69603328,
+              66678288.87912088,
+              67407872,
+              67407872,
+              67407872,
+              67407872,
+              67407872,
+              67275359.64835165,
+              66883584,
+              67096393.95555556,
+              71671808,
+              71290384.87912089,
+              70758400,
+              70758400,
+              68731414.26086956,
+              66318336,
+              66318336,
+              66318336,
+              66318336,
+              65373034.426966295,
+              64700416,
+              63224945.777777776,
+              114504557.71428572,
+              52912128,
+              52912128,
+              52912128,
+              52912128,
+              52912128,
+              52912128,
+              52900641.39130435,
+              52887552,
+              52887552,
+              52887552,
+              106733568,
+              67806890.66666667,
+              120077810.87179488,
+              52996096,
+              53600298.666666664,
+              54372804.715789475,
+              54198272,
+              54198272,
+              54159926.4680851,
+              53824810.666666664,
+              57389361.02127659,
+              60439210.666666664,
+              165041107.66106755,
+              51852056.77419355,
+              51761152,
+              51640533.333333336,
+              51568640,
+              51513866.89361702,
+              51497240.25263158,
+              51511296,
+              51374630.53763441,
+              50704384,
+              50698022.127659574,
+              50654967.741935484,
+              50642944,
+              50635392,
+              50619675.234042555,
+              50600576,
+              50597888,
+              50597888,
+              50597888,
+              50760448,
+              52854261.10638298,
+              121622266.55319148,
+              58378477.1368421,
+              58816878.48421053,
+              58537057.010526314,
+              57173735.74736842,
+              59781415.587628864,
+              69934017.30612245,
+              123529073.80520731,
+              54467049.73913044,
+              54890184.347826086,
+              56750080,
+              56750080,
+              51449107.2688172,
+              50933760
+            ]
+          }
+        ]
+      }
+    },
+    "prior_db_cpu": {
+      "environment": {
+        "id": "d88245f4-e0cc-4040-83ea-4ea6406ff50b",
+        "name": "accounting"
+      },
+      "range": {
+        "start": "2026-11-27T00:00:00.000Z",
+        "end": "2026-12-04T00:00:00.000Z"
+      },
+      "resultType": "series",
+      "warnings": [],
+      "series": {
+        "kind": "UpDownCounter",
+        "unit": "1",
+        "stepSeconds": 3600,
+        "windowSeconds": null,
+        "timestamps": [
+          1795737600,
+          1795741200,
+          1795744800,
+          1795748400,
+          1795752000,
+          1795755600,
+          1795759200,
+          1795762800,
+          1795766400,
+          1795770000,
+          1795773600,
+          1795777200,
+          1795780800,
+          1795784400,
+          1795788000,
+          1795791600,
+          1795795200,
+          1795798800,
+          1795802400,
+          1795806000,
+          1795809600,
+          1795813200,
+          1795816800,
+          1795820400,
+          1795824000,
+          1795827600,
+          1795831200,
+          1795834800,
+          1795838400,
+          1795842000,
+          1795845600,
+          1795849200,
+          1795852800,
+          1795856400,
+          1795860000,
+          1795863600,
+          1795867200,
+          1795870800,
+          1795874400,
+          1795878000,
+          1795881600,
+          1795885200,
+          1795888800,
+          1795892400,
+          1795896000,
+          1795899600,
+          1795903200,
+          1795906800,
+          1795910400,
+          1795914000,
+          1795917600,
+          1795921200,
+          1795924800,
+          1795928400,
+          1795932000,
+          1795935600,
+          1795939200,
+          1795942800,
+          1795946400,
+          1795950000,
+          1795953600,
+          1795957200,
+          1795960800,
+          1795964400,
+          1795968000,
+          1795971600,
+          1795975200,
+          1795978800,
+          1795982400,
+          1795986000,
+          1795989600,
+          1795993200,
+          1795996800,
+          1796000400,
+          1796004000,
+          1796007600,
+          1796011200,
+          1796014800,
+          1796018400,
+          1796022000,
+          1796025600,
+          1796029200,
+          1796032800,
+          1796036400,
+          1796040000,
+          1796043600,
+          1796047200,
+          1796050800,
+          1796054400,
+          1796058000,
+          1796061600,
+          1796065200,
+          1796068800,
+          1796072400,
+          1796076000,
+          1796079600,
+          1796083200,
+          1796086800,
+          1796090400,
+          1796094000,
+          1796097600,
+          1796101200,
+          1796104800,
+          1796108400,
+          1796112000,
+          1796115600,
+          1796119200,
+          1796122800,
+          1796126400,
+          1796130000,
+          1796133600,
+          1796137200,
+          1796140800,
+          1796144400,
+          1796148000,
+          1796151600,
+          1796155200,
+          1796158800,
+          1796162400,
+          1796166000,
+          1796169600,
+          1796173200,
+          1796176800,
+          1796180400,
+          1796184000,
+          1796187600,
+          1796191200,
+          1796194800,
+          1796198400,
+          1796202000,
+          1796205600,
+          1796209200,
+          1796212800,
+          1796216400,
+          1796220000,
+          1796223600,
+          1796227200,
+          1796230800,
+          1796234400,
+          1796238000,
+          1796241600,
+          1796245200,
+          1796248800,
+          1796252400,
+          1796256000,
+          1796259600,
+          1796263200,
+          1796266800,
+          1796270400,
+          1796274000,
+          1796277600,
+          1796281200,
+          1796284800,
+          1796288400,
+          1796292000,
+          1796295600,
+          1796299200,
+          1796302800,
+          1796306400,
+          1796310000,
+          1796313600,
+          1796317200,
+          1796320800,
+          1796324400,
+          1796328000,
+          1796331600,
+          1796335200,
+          1796338800
+        ],
+        "series": [
+          {
+            "labels": {},
+            "names": {},
+            "values": [
+              0.0009909597222222222,
+              0.00096806,
+              0.001894226111111111,
+              0.0011252525,
+              0.0010454875,
+              0.0010742319444444445,
+              0.0010992675,
+              0.0011028525,
+              0.0010793730555555556,
+              0.0010414744444444445,
+              0.001064418611111111,
+              0.0010620666666666667,
+              0.001103383611111111,
+              0.001091871111111111,
+              0.0010874041666666667,
+              0.0011086647222222222,
+              0.0010858172222222222,
+              0.0011012144444444445,
+              0.0011007419444444444,
+              0.0010797530555555555,
+              0.001101446111111111,
+              0.0011080263888888888,
+              0.0011076680555555556,
+              0.0010585686111111111,
+              0.0010373725000000001,
+              0.0010364488888888889,
+              0.0010511516666666667,
+              0.0010804175,
+              0.001068187777777778,
+              0.0010891427777777777,
+              0.0010310927777777777,
+              0.0010924508333333333,
+              0.0010601347222222223,
+              0.0010848297222222222,
+              0.001120681111111111,
+              0.0011258144444444445,
+              0.0011301850000000001,
+              0.001106048611111111,
+              0.0011121816666666666,
+              0.00114183,
+              0.0011537230555555555,
+              0.0011585033333333333,
+              0.0012073102777777778,
+              0.0012111236111111113,
+              0.0012079963888888888,
+              0.0011628302777777777,
+              0.0012257988888888889,
+              0.0011327480555555556,
+              0.0011123602777777777,
+              0.0011286991666666665,
+              0.0011335955555555554,
+              0.0011400713888888889,
+              0.0011561136111111112,
+              0.0012150827777777777,
+              0.001163928611111111,
+              0.0011840625,
+              0.0022451944444444446,
+              0.0013225716666666666,
+              0.0012780902777777777,
+              0.0034598266666666664,
+              0.0015810688888888889,
+              0.001304171388888889,
+              0.0024719066666666666,
+              0.003715566388888889,
+              0.0014095013888888888,
+              0.0034941475,
+              0.0015408755555555555,
+              0.0015410905555555557,
+              0.0014418302777777778,
+              0.0014349005555555556,
+              0.0015889169444444444,
+              0.0015903472222222222,
+              0.0015020477777777776,
+              0.0032390052777777774,
+              0.0016432711111111112,
+              0.0037946877777777777,
+              0.0017566944444444444,
+              0.001942853888888889,
+              0.003985123611111111,
+              0.0021272958333333333,
+              0.0022724836111111114,
+              0.002116797777777778,
+              0.0020781072222222224,
+              0.0019237094444444444,
+              0.00208426,
+              0.0021107755555555556,
+              0.0020400255555555556,
+              0.002027957777777778,
+              0.0020535558333333336,
+              0.0020332774999999997,
+              0.0020094630555555553,
+              0.00206686,
+              0.0021161475,
+              0.002037601388888889,
+              0.002068203611111111,
+              0.002071159722222222,
+              0.002050572222222222,
+              0.0021188055555555556,
+              0.002032548611111111,
+              0.0019625086111111113,
+              0.0020078227777777778,
+              0.0020385475,
+              0.0020048755555555557,
+              0.0019777761111111113,
+              0.0019381369444444446,
+              0.0019201844444444445,
+              0.0019461961111111113,
+              0.0019343669444444444,
+              0.0019917577777777778,
+              0.001942276111111111,
+              0.0032224866666666664,
+              0.002165711111111111,
+              0.0022593416666666665,
+              0.00213359,
+              0.0021348672222222223,
+              0.0021638213888888888,
+              0.0022527791666666665,
+              0.002077623611111111,
+              0.0021049055555555553,
+              0.0020743016666666665,
+              0.002043759722222222,
+              0.0021900425000000003,
+              0.0025241977777777777,
+              0.0023927038888888886,
+              0.0019423719444444443,
+              0.0020345802777777776,
+              0.002066973611111111,
+              0.0021300675,
+              0.0019172347222222222,
+              0.0019396775,
+              0.0018914641666666666,
+              0.0024015144444444448,
+              0.0018973908333333332,
+              0.0034155519444444447,
+              0.0022471452777777776,
+              0.0021148508333333335,
+              0.002117926388888889,
+              0.0020892280555555556,
+              0.0020700111111111113,
+              0.0021513419444444443,
+              0.0020898611111111113,
+              0.0021458247222222223,
+              0.002035941111111111,
+              0.0021227441666666668,
+              0.002155103611111111,
+              0.0020710691666666666,
+              0.002108994166666667,
+              0.002049102222222222,
+              0.002098413611111111,
+              0.0021478658333333334,
+              0.002078287777777778,
+              0.0020214625,
+              0.002026318333333333,
+              0.001983283611111111,
+              0.0022456269444444442,
+              0.0020961958333333332,
+              0.0022591883333333332,
+              0.00214107,
+              0.0021639725000000003,
+              0.0024306647222222225,
+              0.006465314722222222,
+              0.0026982283333333336,
+              0.0023292524999999997,
+              0.0022228330555555554,
+              0.0022003705555555557,
+              0.0021104477777777776,
+              0.002222516111111111,
+              0.002194419722222222
+            ]
+          }
+        ]
+      }
+    },
+    "prior_db_memory": {
+      "environment": {
+        "id": "d88245f4-e0cc-4040-83ea-4ea6406ff50b",
+        "name": "accounting"
+      },
+      "range": {
+        "start": "2026-11-27T00:00:00.000Z",
+        "end": "2026-12-04T00:00:00.000Z"
+      },
+      "resultType": "series",
+      "warnings": [],
+      "series": {
+        "kind": "UpDownCounter",
+        "unit": "By",
+        "stepSeconds": 3600,
+        "windowSeconds": null,
+        "timestamps": [
+          1795737600,
+          1795741200,
+          1795744800,
+          1795748400,
+          1795752000,
+          1795755600,
+          1795759200,
+          1795762800,
+          1795766400,
+          1795770000,
+          1795773600,
+          1795777200,
+          1795780800,
+          1795784400,
+          1795788000,
+          1795791600,
+          1795795200,
+          1795798800,
+          1795802400,
+          1795806000,
+          1795809600,
+          1795813200,
+          1795816800,
+          1795820400,
+          1795824000,
+          1795827600,
+          1795831200,
+          1795834800,
+          1795838400,
+          1795842000,
+          1795845600,
+          1795849200,
+          1795852800,
+          1795856400,
+          1795860000,
+          1795863600,
+          1795867200,
+          1795870800,
+          1795874400,
+          1795878000,
+          1795881600,
+          1795885200,
+          1795888800,
+          1795892400,
+          1795896000,
+          1795899600,
+          1795903200,
+          1795906800,
+          1795910400,
+          1795914000,
+          1795917600,
+          1795921200,
+          1795924800,
+          1795928400,
+          1795932000,
+          1795935600,
+          1795939200,
+          1795942800,
+          1795946400,
+          1795950000,
+          1795953600,
+          1795957200,
+          1795960800,
+          1795964400,
+          1795968000,
+          1795971600,
+          1795975200,
+          1795978800,
+          1795982400,
+          1795986000,
+          1795989600,
+          1795993200,
+          1795996800,
+          1796000400,
+          1796004000,
+          1796007600,
+          1796011200,
+          1796014800,
+          1796018400,
+          1796022000,
+          1796025600,
+          1796029200,
+          1796032800,
+          1796036400,
+          1796040000,
+          1796043600,
+          1796047200,
+          1796050800,
+          1796054400,
+          1796058000,
+          1796061600,
+          1796065200,
+          1796068800,
+          1796072400,
+          1796076000,
+          1796079600,
+          1796083200,
+          1796086800,
+          1796090400,
+          1796094000,
+          1796097600,
+          1796101200,
+          1796104800,
+          1796108400,
+          1796112000,
+          1796115600,
+          1796119200,
+          1796122800,
+          1796126400,
+          1796130000,
+          1796133600,
+          1796137200,
+          1796140800,
+          1796144400,
+          1796148000,
+          1796151600,
+          1796155200,
+          1796158800,
+          1796162400,
+          1796166000,
+          1796169600,
+          1796173200,
+          1796176800,
+          1796180400,
+          1796184000,
+          1796187600,
+          1796191200,
+          1796194800,
+          1796198400,
+          1796202000,
+          1796205600,
+          1796209200,
+          1796212800,
+          1796216400,
+          1796220000,
+          1796223600,
+          1796227200,
+          1796230800,
+          1796234400,
+          1796238000,
+          1796241600,
+          1796245200,
+          1796248800,
+          1796252400,
+          1796256000,
+          1796259600,
+          1796263200,
+          1796266800,
+          1796270400,
+          1796274000,
+          1796277600,
+          1796281200,
+          1796284800,
+          1796288400,
+          1796292000,
+          1796295600,
+          1796299200,
+          1796302800,
+          1796306400,
+          1796310000,
+          1796313600,
+          1796317200,
+          1796320800,
+          1796324400,
+          1796328000,
+          1796331600,
+          1796335200,
+          1796338800
+        ],
+        "series": [
+          {
+            "labels": {},
+            "names": {},
+            "values": [
+              213431448.07920793,
+              213436375.84313726,
+              219286619.24752474,
+              253445839.84158415,
+              253486489.6,
+              253475184.64,
+              253471362.50980392,
+              253460971.52,
+              253517012.9108911,
+              253618708.48,
+              253598579.4509804,
+              253614612.48,
+              253613598.11764705,
+              253611951.6862745,
+              253691055.83838382,
+              253715957.96078432,
+              253753202.05940595,
+              253814743.04,
+              253830676.48,
+              232816189.44,
+              210541888.64646465,
+              210518712.32,
+              210498068.48,
+              210513592.32,
+              210508963.84,
+              210513674.24,
+              210512140.92929292,
+              210501507.87878788,
+              210519449.6,
+              210511644.44444445,
+              210510684.16,
+              210520883.2,
+              210564915.2,
+              210638807.04,
+              210641640.72727272,
+              210643543.91919193,
+              210638110.72,
+              210639011.84,
+              210694474.98989898,
+              210760572.1980198,
+              210780241.1089109,
+              210873871.5151515,
+              210859704.32,
+              210854297.6,
+              210848674.9090909,
+              210848522.24,
+              210858311.68,
+              210851512.32,
+              210855075.84,
+              210865514.020202,
+              210859473.45454547,
+              210855936,
+              210851529.6969697,
+              210867220.89795917,
+              210851943.43434343,
+              210851881.79591838,
+              213675866.5050505,
+              253758536.4040404,
+              253728499.07070708,
+              266911123.3939394,
+              286960528.4752475,
+              274202461.7821782,
+              223700030.69387755,
+              235829847.91919193,
+              260823982.08,
+              269629480.96,
+              290921103.36,
+              290897340.7676768,
+              290872688.64,
+              290866585.6,
+              290847948.8,
+              290848358.4,
+              290840410.5050505,
+              308652094.06060606,
+              324639186.37623763,
+              327227924.48,
+              303443140.5252525,
+              292493598.72,
+              287285537.61616164,
+              241956181.33333334,
+              241618901.77319586,
+              241632235.10204083,
+              241626349.8989899,
+              241616283.71134022,
+              241600593.92,
+              241692465.13131315,
+              240081879.04,
+              238777147.47474748,
+              238833622.20408162,
+              239057690.12244898,
+              206853916.44444445,
+              198299854.86868685,
+              198063759.36,
+              197878246.65346536,
+              195447921.7777778,
+              195234764.28282827,
+              195240181.76,
+              195974922.24,
+              206247362.56,
+              205902204.04123712,
+              205972573.0909091,
+              205949751.4226804,
+              205476008.9072165,
+              203675077.93814433,
+              199082736.3265306,
+              199322903.27272728,
+              199448389.8181818,
+              197826994.42424244,
+              197014047.3469388,
+              197143656.48979592,
+              227799370.98989898,
+              287215943.68,
+              287399513.73195875,
+              287497288.4040404,
+              287595233.28,
+              287610716.16,
+              287628165.12,
+              287611172.5714286,
+              287602543.1919192,
+              287618513.45454544,
+              286674352.82474226,
+              249454972.04123712,
+              249073374.3838384,
+              248739635.2,
+              248755044.84848484,
+              248760175.19191918,
+              253493454.86868685,
+              253633986.56,
+              253655433.05050504,
+              253671505.92,
+              253636318.3838384,
+              253771527.75757575,
+              253894614.62626263,
+              273668643.4851485,
+              279075526.53061223,
+              233249873.92,
+              218149741.7142857,
+              218235535.36,
+              218359745.93939394,
+              218367080.48979592,
+              218381012.04040405,
+              218373488.64,
+              218379026.1010101,
+              218373172.78350514,
+              218376252.83168316,
+              218363138.58585858,
+              218370503.1111111,
+              218363494.4,
+              218374060.40816328,
+              218378407.18367347,
+              218371072,
+              217731154.74747476,
+              217636657.13131315,
+              217656557.8989899,
+              214747860.04040405,
+              209123059.07070708,
+              203410835.3939394,
+              201677648.16161618,
+              201795751.18367347,
+              203506284.6060606,
+              223986284.6060606,
+              224564896.32323232,
+              224688022.4329897,
+              221892064.6530612,
+              217815332.57142857,
+              217831614.02061856,
+              217827328,
+              217821817.40206185
+            ]
+          }
+        ]
+      }
+    },
+    "recent_all_get": {
+      "environment": {
+        "id": "d88245f4-e0cc-4040-83ea-4ea6406ff50b",
+        "name": "accounting"
+      },
+      "range": {
+        "start": "2026-12-04T00:00:00.000Z",
+        "end": "2026-12-11T00:00:00.000Z"
+      },
+      "resultType": "series",
+      "warnings": [],
+      "series": {
+        "kind": "Counter",
+        "unit": "{requests}",
+        "stepSeconds": 604800,
+        "windowSeconds": null,
+        "timestamps": [
+          1796342400
+        ],
+        "series": [
+          {
+            "labels": {},
+            "names": {},
+            "values": [
+              1386
+            ]
+          }
+        ]
+      }
+    },
+    "recent_success_count": {
+      "environment": {
+        "id": "d88245f4-e0cc-4040-83ea-4ea6406ff50b",
+        "name": "accounting"
+      },
+      "range": {
+        "start": "2026-12-04T00:00:00.000Z",
+        "end": "2026-12-11T00:00:00.000Z"
+      },
+      "resultType": "series",
+      "warnings": [],
+      "series": {
+        "kind": "Counter",
+        "unit": "{requests}",
+        "stepSeconds": 604800,
+        "windowSeconds": null,
+        "timestamps": [
+          1796342400
+        ],
+        "series": [
+          {
+            "labels": {},
+            "names": {},
+            "values": [
+              1076
+            ]
+          }
+        ]
+      }
+    },
+    "recent_p50": {
+      "environment": {
+        "id": "d88245f4-e0cc-4040-83ea-4ea6406ff50b",
+        "name": "accounting"
+      },
+      "range": {
+        "start": "2026-12-04T00:00:00.000Z",
+        "end": "2026-12-11T00:00:00.000Z"
+      },
+      "resultType": "series",
+      "warnings": [],
+      "series": {
+        "kind": "Gauge",
+        "unit": "ms",
+        "stepSeconds": 604800,
+        "windowSeconds": null,
+        "timestamps": [
+          1796342400
+        ],
+        "series": [
+          {
+            "labels": {},
+            "names": {},
+            "values": [
+              405.2027064314127
+            ]
+          }
+        ]
+      }
+    },
+    "recent_p95": {
+      "environment": {
+        "id": "d88245f4-e0cc-4040-83ea-4ea6406ff50b",
+        "name": "accounting"
+      },
+      "range": {
+        "start": "2026-12-04T00:00:00.000Z",
+        "end": "2026-12-11T00:00:00.000Z"
+      },
+      "resultType": "series",
+      "warnings": [],
+      "series": {
+        "kind": "Gauge",
+        "unit": "ms",
+        "stepSeconds": 604800,
+        "windowSeconds": null,
+        "timestamps": [
+          1796342400
+        ],
+        "series": [
+          {
+            "labels": {},
+            "names": {},
+            "values": [
+              2152.974302626105
+            ]
+          }
+        ]
+      }
+    },
+    "recent_p99": {
+      "environment": {
+        "id": "d88245f4-e0cc-4040-83ea-4ea6406ff50b",
+        "name": "accounting"
+      },
+      "range": {
+        "start": "2026-12-04T00:00:00.000Z",
+        "end": "2026-12-11T00:00:00.000Z"
+      },
+      "resultType": "series",
+      "warnings": [],
+      "series": {
+        "kind": "Gauge",
+        "unit": "ms",
+        "stepSeconds": 604800,
+        "windowSeconds": null,
+        "timestamps": [
+          1796342400
+        ],
+        "series": [
+          {
+            "labels": {},
+            "names": {},
+            "values": [
+              6385.68202337418
+            ]
+          }
+        ]
+      }
+    },
+    "recent_by_path": {
+      "error_code": "INVALID_ARGUMENT"
+    },
+    "recent_slow_by_path": {
+      "environment": {
+        "id": "d88245f4-e0cc-4040-83ea-4ea6406ff50b",
+        "name": "accounting"
+      },
+      "range": {
+        "start": "2026-12-04T00:00:00.000Z",
+        "end": "2026-12-11T00:00:00.000Z"
+      },
+      "resultType": "series",
+      "warnings": [],
+      "series": {
+        "kind": "Counter",
+        "unit": "{requests}",
+        "stepSeconds": 604800,
+        "windowSeconds": null,
+        "timestamps": [
+          1796342400
+        ],
+        "series": [
+          {
+            "labels": {
+              "path": "/aset-tetap"
+            },
+            "names": {},
+            "values": [
+              16
+            ]
+          },
+          {
+            "labels": {
+              "path": "/aset-tetap/baru"
+            },
+            "names": {},
+            "values": [
+              2
+            ]
+          },
+          {
+            "labels": {
+              "path": "/biaya"
+            },
+            "names": {},
+            "values": [
+              9
+            ]
+          },
+          {
+            "labels": {
+              "path": "/biaya-dibayar-di-muka"
+            },
+            "names": {},
+            "values": [
+              6
+            ]
+          },
+          {
+            "labels": {
+              "path": "/biaya/dokumen/06b4a329-c7c7-40ba-be65-48e610e216f4"
+            },
+            "names": {},
+            "values": [
+              1
+            ]
+          },
+          {
+            "labels": {
+              "path": "/biaya/dokumen/06b4a329-c7c7-40ba-be65-48e610e216f4/cetak"
+            },
+            "names": {},
+            "values": [
+              1
+            ]
+          },
+          {
+            "labels": {
+              "path": "/buku-besar"
+            },
+            "names": {},
+            "values": [
+              3
+            ]
+          },
+          {
+            "labels": {
+              "path": "/health"
+            },
+            "names": {},
+            "values": [
+              48
+            ]
+          },
+          {
+            "labels": {
+              "path": "/jurnal-manual"
+            },
+            "names": {},
+            "values": [
+              18
+            ]
+          },
+          {
+            "labels": {
+              "path": "/jurnal-umum"
+            },
+            "names": {},
+            "values": [
+              8
+            ]
+          },
+          {
+            "labels": {
+              "path": "/kas-bank"
+            },
+            "names": {},
+            "values": [
+              3
+            ]
+          },
+          {
+            "labels": {
+              "path": "/kas-bank/1110/rekonsiliasi"
+            },
+            "names": {},
+            "values": [
+              4
+            ]
+          },
+          {
+            "labels": {
+              "path": "/kas-bank/1130/rekonsiliasi"
+            },
+            "names": {},
+            "values": [
+              3
+            ]
+          },
+          {
+            "labels": {
+              "path": "/manufaktur/55b74435-4665-4fba-bc46-b14f18ebc69f"
+            },
+            "names": {},
+            "values": [
+              1
+            ]
+          },
+          {
+            "labels": {
+              "path": "/manufaktur/konversi"
+            },
+            "names": {},
+            "values": [
+              1
+            ]
+          },
+          {
+            "labels": {
+              "path": "/pembelian"
+            },
+            "names": {},
+            "values": [
+              22
+            ]
+          },
+          {
+            "labels": {
+              "path": "/pembelian-aset"
+            },
+            "names": {},
+            "values": [
+              22
+            ]
+          },
+          {
+            "labels": {
+              "path": "/pembelian-aset/baru"
+            },
+            "names": {},
+            "values": [
+              1
+            ]
+          },
+          {
+            "labels": {
+              "path": "/pembelian/baru"
+            },
+            "names": {},
+            "values": [
+              11
+            ]
+          },
+          {
+            "labels": {
+              "path": "/pembelian/pilihan"
+            },
+            "names": {},
+            "values": [
+              1
+            ]
+          },
+          {
+            "labels": {
+              "path": "/pembelian/tagihan"
+            },
+            "names": {},
+            "values": [
+              9
+            ]
+          },
+          {
+            "labels": {
+              "path": "/pembelian/tagihan/baru"
+            },
+            "names": {},
+            "values": [
+              3
+            ]
+          },
+          {
+            "labels": {
+              "path": "/pembelian/utang"
+            },
+            "names": {},
+            "values": [
+              4
+            ]
+          },
+          {
+            "labels": {
+              "path": "/penawaran-aset"
+            },
+            "names": {},
+            "values": [
+              5
+            ]
+          },
+          {
+            "labels": {
+              "path": "/penawaran-aset/baru"
+            },
+            "names": {},
+            "values": [
+              1
+            ]
+          },
+          {
+            "labels": {
+              "path": "/penjualan"
+            },
+            "names": {},
+            "values": [
+              1
+            ]
+          },
+          {
+            "labels": {
+              "path": "/penjualan/barang"
+            },
+            "names": {},
+            "values": [
+              8
+            ]
+          },
+          {
+            "labels": {
+              "path": "/penjualan/barang/baru"
+            },
+            "names": {},
+            "values": [
+              1
+            ]
+          },
+          {
+            "labels": {
+              "path": "/penjualan/pemesanan/30b48c82-0dc2-45b1-92ba-943b8bd91576"
+            },
+            "names": {},
+            "values": [
+              1
+            ]
+          },
+          {
+            "labels": {
+              "path": "/penjualan/penawaran"
+            },
+            "names": {},
+            "values": [
+              3
+            ]
+          },
+          {
+            "labels": {
+              "path": "/penjualan/pengiriman"
+            },
+            "names": {},
+            "values": [
+              2
+            ]
+          },
+          {
+            "labels": {
+              "path": "/persediaan/kartu-stok"
+            },
+            "names": {},
+            "values": [
+              1
+            ]
+          },
+          {
+            "labels": {
+              "path": "/persediaan/saldo-awal"
+            },
+            "names": {},
+            "values": [
+              1
+            ]
+          },
+          {
+            "labels": {
+              "path": "/persediaan/transfer"
+            },
+            "names": {},
+            "values": [
+              1
+            ]
+          }
+        ]
+      }
+    },
+    "recent_top_paths": {
+      "environment": {
+        "id": "d88245f4-e0cc-4040-83ea-4ea6406ff50b",
+        "name": "accounting"
+      },
+      "range": {
+        "start": "2026-12-04T00:00:00.000Z",
+        "end": "2026-12-11T00:00:00.000Z"
+      },
+      "resultType": "series",
+      "warnings": [],
+      "series": {
+        "kind": "Counter",
+        "unit": "{requests}",
+        "stepSeconds": 604800,
+        "windowSeconds": null,
+        "timestamps": [
+          1796342400
+        ],
+        "series": [
+          {
+            "labels": {
+              "path": "/penjualan"
+            },
+            "names": {},
+            "values": [
+              103
+            ]
+          },
+          {
+            "labels": {
+              "path": "/biaya"
+            },
+            "names": {},
+            "values": [
+              86
+            ]
+          },
+          {
+            "labels": {
+              "path": "/login"
+            },
+            "names": {},
+            "values": [
+              85
+            ]
+          },
+          {
+            "labels": {
+              "path": "/jurnal-manual"
+            },
+            "names": {},
+            "values": [
+              70
+            ]
+          },
+          {
+            "labels": {
+              "path": "/jurnal-umum"
+            },
+            "names": {},
+            "values": [
+              58
+            ]
+          },
+          {
+            "labels": {
+              "path": "/health"
+            },
+            "names": {},
+            "values": [
+              53
+            ]
+          },
+          {
+            "labels": {
+              "path": "/buku-besar"
+            },
+            "names": {},
+            "values": [
+              46
+            ]
+          },
+          {
+            "labels": {
+              "path": "/kas-bank"
+            },
+            "names": {},
+            "values": [
+              33
+            ]
+          },
+          {
+            "labels": {
+              "path": "/biaya-dibayar-di-muka"
+            },
+            "names": {},
+            "values": [
+              32
+            ]
+          },
+          {
+            "labels": {
+              "path": "/penjualan/barang"
+            },
+            "names": {},
+            "values": [
+              29
+            ]
+          },
+          {
+            "labels": {
+              "path": "/buku-besar/rincian"
+            },
+            "names": {},
+            "values": [
+              27
+            ]
+          },
+          {
+            "labels": {
+              "path": "/pembelian/tagihan"
+            },
+            "names": {},
+            "values": [
+              24
+            ]
+          },
+          {
+            "labels": {
+              "path": "/pembelian"
+            },
+            "names": {},
+            "values": [
+              22
+            ]
+          },
+          {
+            "labels": {
+              "path": "/pembelian-aset"
+            },
+            "names": {},
+            "values": [
+              22
+            ]
+          },
+          {
+            "labels": {
+              "path": "/penjualan/penawaran"
+            },
+            "names": {},
+            "values": [
+              22
+            ]
+          },
+          {
+            "labels": {
+              "path": "/akun"
+            },
+            "names": {},
+            "values": [
+              21
+            ]
+          },
+          {
+            "labels": {
+              "path": "/laporan/neraca-saldo"
+            },
+            "names": {},
+            "values": [
+              17
+            ]
+          },
+          {
+            "labels": {
+              "path": "/aset-tetap"
+            },
+            "names": {},
+            "values": [
+              16
+            ]
+          },
+          {
+            "labels": {
+              "path": "/penjualan/pemesanan"
+            },
+            "names": {},
+            "values": [
+              16
+            ]
+          },
+          {
+            "labels": {
+              "path": "/manufaktur"
+            },
+            "names": {},
+            "values": [
+              13
+            ]
+          },
+          {
+            "labels": {
+              "path": "/produk"
+            },
+            "names": {},
+            "values": [
+              13
+            ]
+          },
+          {
+            "labels": {
+              "path": "/draf"
+            },
+            "names": {},
+            "values": [
+              11
+            ]
+          },
+          {
+            "labels": {
+              "path": "/kontak"
+            },
+            "names": {},
+            "values": [
+              11
+            ]
+          },
+          {
+            "labels": {
+              "path": "/pembelian/baru"
+            },
+            "names": {},
+            "values": [
+              11
+            ]
+          },
+          {
+            "labels": {
+              "path": "/penjualan/pengiriman"
+            },
+            "names": {},
+            "values": [
+              11
+            ]
+          },
+          {
+            "labels": {
+              "path": "/persediaan/gudang"
+            },
+            "names": {},
+            "values": [
+              11
+            ]
+          },
+          {
+            "labels": {
+              "path": "/persediaan/barang"
+            },
+            "names": {},
+            "values": [
+              8
+            ]
+          },
+          {
+            "labels": {
+              "path": "/aset-tetap/baru"
+            },
+            "names": {},
+            "values": [
+              7
+            ]
+          },
+          {
+            "labels": {
+              "path": "/biaya-terutang"
+            },
+            "names": {},
+            "values": [
+              7
+            ]
+          },
+          {
+            "labels": {
+              "path": "/pembelian-aset/baru"
+            },
+            "names": {},
+            "values": [
+              7
+            ]
+          },
+          {
+            "labels": {
+              "path": "/penjualan/pemesanan/30b48c82-0dc2-45b1-92ba-943b8bd91576"
+            },
+            "names": {},
+            "values": [
+              7
+            ]
+          },
+          {
+            "labels": {
+              "path": "/penjualan/piutang"
+            },
+            "names": {},
+            "values": [
+              7
+            ]
+          },
+          {
+            "labels": {
+              "path": "/biaya-dibayar-di-muka/baru"
+            },
+            "names": {},
+            "values": [
+              6
+            ]
+          },
+          {
+            "labels": {
+              "path": "/biaya/dokumen/06b4a329-c7c7-40ba-be65-48e610e216f4"
+            },
+            "names": {},
+            "values": [
+              6
+            ]
+          },
+          {
+            "labels": {
+              "path": "/kas-bank/1110/rekonsiliasi"
+            },
+            "names": {},
+            "values": [
+              6
+            ]
+          },
+          {
+            "labels": {
+              "path": "/manufaktur/konversi"
+            },
+            "names": {},
+            "values": [
+              6
+            ]
+          },
+          {
+            "labels": {
+              "path": "/biaya/dokumen/laporan"
+            },
+            "names": {},
+            "values": [
+              5
+            ]
+          },
+          {
+            "labels": {
+              "path": "/jurnal-umum/berulang"
+            },
+            "names": {},
+            "values": [
+              5
+            ]
+          },
+          {
+            "labels": {
+              "path": "/laporan/laba-rugi"
+            },
+            "names": {},
+            "values": [
+              5
+            ]
+          },
+          {
+            "labels": {
+              "path": "/pembelian/utang"
+            },
+            "names": {},
+            "values": [
+              5
+            ]
+          },
+          {
+            "labels": {},
+            "names": {},
+            "values": [
+              126
+            ]
+          }
+        ]
+      }
+    },
+    "recent_nonhealth_count": {
+      "environment": {
+        "id": "d88245f4-e0cc-4040-83ea-4ea6406ff50b",
+        "name": "accounting"
+      },
+      "range": {
+        "start": "2026-12-04T00:00:00.000Z",
+        "end": "2026-12-11T00:00:00.000Z"
+      },
+      "resultType": "series",
+      "warnings": [],
+      "series": {
+        "kind": "Counter",
+        "unit": "{requests}",
+        "stepSeconds": 604800,
+        "windowSeconds": null,
+        "timestamps": [
+          1796342400
+        ],
+        "series": [
+          {
+            "labels": {},
+            "names": {},
+            "values": [
+              1023
+            ]
+          }
+        ]
+      }
+    },
+    "recent_nonhealth_p50": {
+      "environment": {
+        "id": "d88245f4-e0cc-4040-83ea-4ea6406ff50b",
+        "name": "accounting"
+      },
+      "range": {
+        "start": "2026-12-04T00:00:00.000Z",
+        "end": "2026-12-11T00:00:00.000Z"
+      },
+      "resultType": "series",
+      "warnings": [],
+      "series": {
+        "kind": "Gauge",
+        "unit": "ms",
+        "stepSeconds": 604800,
+        "windowSeconds": null,
+        "timestamps": [
+          1796342400
+        ],
+        "series": [
+          {
+            "labels": {},
+            "names": {},
+            "values": [
+              382.05896814043524
+            ]
+          }
+        ]
+      }
+    },
+    "recent_nonhealth_p95": {
+      "environment": {
+        "id": "d88245f4-e0cc-4040-83ea-4ea6406ff50b",
+        "name": "accounting"
+      },
+      "range": {
+        "start": "2026-12-04T00:00:00.000Z",
+        "end": "2026-12-11T00:00:00.000Z"
+      },
+      "resultType": "series",
+      "warnings": [],
+      "series": {
+        "kind": "Gauge",
+        "unit": "ms",
+        "stepSeconds": 604800,
+        "windowSeconds": null,
+        "timestamps": [
+          1796342400
+        ],
+        "series": [
+          {
+            "labels": {},
+            "names": {},
+            "values": [
+              1667.100079981924
+            ]
+          }
+        ]
+      }
+    },
+    "recent_nonhealth_p99": {
+      "environment": {
+        "id": "d88245f4-e0cc-4040-83ea-4ea6406ff50b",
+        "name": "accounting"
+      },
+      "range": {
+        "start": "2026-12-04T00:00:00.000Z",
+        "end": "2026-12-11T00:00:00.000Z"
+      },
+      "resultType": "series",
+      "warnings": [],
+      "series": {
+        "kind": "Gauge",
+        "unit": "ms",
+        "stepSeconds": 604800,
+        "windowSeconds": null,
+        "timestamps": [
+          1796342400
+        ],
+        "series": [
+          {
+            "labels": {},
+            "names": {},
+            "values": [
+              3298.2841998320723
+            ]
+          }
+        ]
+      }
+    },
+    "recent_app_cpu": {
+      "environment": {
+        "id": "d88245f4-e0cc-4040-83ea-4ea6406ff50b",
+        "name": "accounting"
+      },
+      "range": {
+        "start": "2026-12-04T00:00:00.000Z",
+        "end": "2026-12-11T00:00:00.000Z"
+      },
+      "resultType": "series",
+      "warnings": [],
+      "series": {
+        "kind": "UpDownCounter",
+        "unit": "1",
+        "stepSeconds": 3600,
+        "windowSeconds": null,
+        "timestamps": [
+          1796342400,
+          1796346000,
+          1796349600,
+          1796353200,
+          1796356800,
+          1796360400,
+          1796364000,
+          1796367600,
+          1796371200,
+          1796374800,
+          1796378400,
+          1796382000,
+          1796385600,
+          1796389200,
+          1796392800,
+          1796396400,
+          1796400000,
+          1796403600,
+          1796407200,
+          1796410800,
+          1796414400,
+          1796418000,
+          1796421600,
+          1796425200,
+          1796428800,
+          1796432400,
+          1796436000,
+          1796439600,
+          1796443200,
+          1796446800,
+          1796450400,
+          1796454000,
+          1796457600,
+          1796461200,
+          1796464800,
+          1796468400,
+          1796472000,
+          1796475600,
+          1796479200,
+          1796482800,
+          1796486400,
+          1796490000,
+          1796493600,
+          1796497200,
+          1796500800,
+          1796504400,
+          1796508000,
+          1796511600,
+          1796515200,
+          1796518800,
+          1796522400,
+          1796526000,
+          1796529600,
+          1796533200,
+          1796536800,
+          1796540400,
+          1796544000,
+          1796547600,
+          1796551200,
+          1796554800,
+          1796558400,
+          1796562000,
+          1796565600,
+          1796569200,
+          1796572800,
+          1796576400,
+          1796580000,
+          1796583600,
+          1796587200,
+          1796590800,
+          1796594400,
+          1796598000,
+          1796601600,
+          1796605200,
+          1796608800,
+          1796612400,
+          1796616000,
+          1796619600,
+          1796623200,
+          1796626800,
+          1796630400,
+          1796634000,
+          1796637600,
+          1796641200,
+          1796644800,
+          1796648400,
+          1796652000,
+          1796655600,
+          1796659200,
+          1796662800,
+          1796666400,
+          1796670000,
+          1796673600,
+          1796677200,
+          1796680800,
+          1796684400,
+          1796688000,
+          1796691600,
+          1796695200,
+          1796698800,
+          1796702400,
+          1796706000,
+          1796709600,
+          1796713200,
+          1796716800,
+          1796720400,
+          1796724000,
+          1796727600,
+          1796731200,
+          1796734800,
+          1796738400,
+          1796742000,
+          1796745600,
+          1796749200,
+          1796752800,
+          1796756400,
+          1796760000,
+          1796763600,
+          1796767200,
+          1796770800,
+          1796774400,
+          1796778000,
+          1796781600,
+          1796785200,
+          1796788800,
+          1796792400,
+          1796796000,
+          1796799600,
+          1796803200,
+          1796806800,
+          1796810400,
+          1796814000,
+          1796817600,
+          1796821200,
+          1796824800,
+          1796828400,
+          1796832000,
+          1796835600,
+          1796839200,
+          1796842800,
+          1796846400,
+          1796850000,
+          1796853600,
+          1796857200,
+          1796860800,
+          1796864400,
+          1796868000,
+          1796871600,
+          1796875200,
+          1796878800,
+          1796882400,
+          1796886000,
+          1796889600,
+          1796893200,
+          1796896800,
+          1796900400,
+          1796904000,
+          1796907600,
+          1796911200,
+          1796914800,
+          1796918400,
+          1796922000,
+          1796925600,
+          1796929200,
+          1796932800,
+          1796936400,
+          1796940000,
+          1796943600
+        ],
+        "series": [
+          {
+            "labels": {},
+            "names": {},
+            "values": [
+              0.001987105833333333,
+              0.002014331111111111,
+              0.0022115683333333333,
+              0.001994556666666667,
+              0.0019656169444444444,
+              0.0028912302777777776,
+              0.001796293611111111,
+              0.002083286111111111,
+              0.0028749866666666667,
+              0.0020651105555555553,
+              0.0022725988888888885,
+              0.003911726666666667,
+              0.0026740119444444445,
+              0.002392385555555556,
+              0.0034654027777777778,
+              0.003316128611111111,
+              0.002987564722222222,
+              0.0017462008333333334,
+              0.0017198644444444446,
+              0.0017556269444444445,
+              0.0017311255555555556,
+              0.001651946388888889,
+              0.0016727566666666668,
+              0.0016291758333333334,
+              0.0019911297222222225,
+              0.002086106111111111,
+              0.004423443333333333,
+              0.0030720694444444445,
+              0.003676980555555556,
+              0.0027978908333333333,
+              0.0026571052777777777,
+              0.0031318305555555555,
+              null,
+              0.0054950005555555554,
+              0.0022336447222222225,
+              0.0035897586111111116,
+              0.0032051191666666668,
+              0.0031504047222222224,
+              0.003983277222222222,
+              0.0035587655555555553,
+              0.0025001405555555556,
+              0.0061416475,
+              0.004566300000000001,
+              0.004911054722222223,
+              0.0032695005555555554,
+              0.003363955555555555,
+              0.0036772677777777776,
+              0.0032410975000000002,
+              0.0031709825000000003,
+              0.0032331649999999997,
+              0.0061560619444444445,
+              0.0034901658333333333,
+              0.005996550000000001,
+              0.0037121358333333334,
+              0.005041710833333333,
+              0.0037157397222222226,
+              0.006160391944444444,
+              0.003380746111111111,
+              0.0031551669444444446,
+              0.0032378194444444446,
+              0.0031133036111111114,
+              0.0031383661111111113,
+              0.0031957008333333334,
+              0.003228282777777778,
+              0.003541910833333334,
+              0.004284235833333334,
+              0.0032898183333333335,
+              0.0035373558333333336,
+              0.0033144330555555557,
+              0.0033966772222222223,
+              0.003293405277777778,
+              0.0033168055555555555,
+              0.0033039869444444446,
+              0.004527746388888888,
+              0.0058856724999999995,
+              0.004252281111111111,
+              0.0054541308333333335,
+              0.0057432333333333335,
+              0.004981441944444445,
+              0.0060152408333333345,
+              0.0035435416666666666,
+              0.005031331666666667,
+              0.003940501666666666,
+              0.00403344,
+              0.004160662222222222,
+              0.004009130277777778,
+              0.004116593888888889,
+              0.004009578333333333,
+              0.004130317777777778,
+              0.006913596944444445,
+              0.0030034677777777776,
+              0.002762543611111111,
+              0.0024792455555555553,
+              0.002412983888888889,
+              0.002348516666666667,
+              0.0022709647222222224,
+              0.0022848891666666666,
+              0.009459632499999999,
+              0.005830065555555555,
+              0.007072621111111111,
+              0.0070346697222222225,
+              0.006594692777777778,
+              0.006538045555555556,
+              0.00553867388888889,
+              0.0028380788888888887,
+              0.008096440833333335,
+              0.0057635875,
+              0.007080612500000001,
+              0.0058853075,
+              0.007185124722222222,
+              0.011215064722222223,
+              0.010019963888888888,
+              0.00804059,
+              0.0078007077777777776,
+              0.007933950833333333,
+              0.0077788269444444445,
+              0.008163539166666666,
+              0.007897848611111112,
+              0.007662969722222222,
+              0.007912779166666667,
+              0.005467067777777778,
+              0.004816806944444444,
+              0.008214630277777779,
+              0.007994172777777779,
+              0.008037024166666667,
+              0.00803677,
+              0.007938347222222223,
+              0.00809962,
+              0.008207217777777777,
+              0.008339781388888889,
+              0.008877287222222223,
+              0.008251319444444445,
+              0.009492146666666668,
+              0.006208698333333333,
+              0.006230109722222221,
+              0.006480114166666666,
+              0.00901593861111111,
+              0.005897053055555555,
+              0.015024379444444446,
+              0.012904758333333334,
+              0.011283306944444444,
+              0.01047135138888889,
+              0.010569173888888889,
+              0.010612204444444445,
+              0.010183599444444445,
+              0.010430763333333332,
+              0.010360371388888888,
+              0.007271506666666667,
+              0.005218417222222222,
+              0.009086436666666666,
+              0.007926654444444445,
+              0.007898540555555555,
+              0.008726672500000001,
+              0.00978027888888889,
+              0.011930376944444444,
+              0.010318382777777777,
+              0.006696602222222222,
+              0.006643205833333334,
+              0.006809955833333334,
+              0.006791924166666667,
+              0.0066529169444444446,
+              0.006481165555555555,
+              0.006581569444444445,
+              0.006589520277777778,
+              0.006427237222222222,
+              0.006507356944444444,
+              0.006405562222222222,
+              0.006461700555555556
+            ]
+          }
+        ]
+      }
+    },
+    "recent_app_memory": {
+      "environment": {
+        "id": "d88245f4-e0cc-4040-83ea-4ea6406ff50b",
+        "name": "accounting"
+      },
+      "range": {
+        "start": "2026-12-04T00:00:00.000Z",
+        "end": "2026-12-11T00:00:00.000Z"
+      },
+      "resultType": "series",
+      "warnings": [],
+      "series": {
+        "kind": "UpDownCounter",
+        "unit": "By",
+        "stepSeconds": 3600,
+        "windowSeconds": null,
+        "timestamps": [
+          1796342400,
+          1796346000,
+          1796349600,
+          1796353200,
+          1796356800,
+          1796360400,
+          1796364000,
+          1796367600,
+          1796371200,
+          1796374800,
+          1796378400,
+          1796382000,
+          1796385600,
+          1796389200,
+          1796392800,
+          1796396400,
+          1796400000,
+          1796403600,
+          1796407200,
+          1796410800,
+          1796414400,
+          1796418000,
+          1796421600,
+          1796425200,
+          1796428800,
+          1796432400,
+          1796436000,
+          1796439600,
+          1796443200,
+          1796446800,
+          1796450400,
+          1796454000,
+          1796457600,
+          1796461200,
+          1796464800,
+          1796468400,
+          1796472000,
+          1796475600,
+          1796479200,
+          1796482800,
+          1796486400,
+          1796490000,
+          1796493600,
+          1796497200,
+          1796500800,
+          1796504400,
+          1796508000,
+          1796511600,
+          1796515200,
+          1796518800,
+          1796522400,
+          1796526000,
+          1796529600,
+          1796533200,
+          1796536800,
+          1796540400,
+          1796544000,
+          1796547600,
+          1796551200,
+          1796554800,
+          1796558400,
+          1796562000,
+          1796565600,
+          1796569200,
+          1796572800,
+          1796576400,
+          1796580000,
+          1796583600,
+          1796587200,
+          1796590800,
+          1796594400,
+          1796598000,
+          1796601600,
+          1796605200,
+          1796608800,
+          1796612400,
+          1796616000,
+          1796619600,
+          1796623200,
+          1796626800,
+          1796630400,
+          1796634000,
+          1796637600,
+          1796641200,
+          1796644800,
+          1796648400,
+          1796652000,
+          1796655600,
+          1796659200,
+          1796662800,
+          1796666400,
+          1796670000,
+          1796673600,
+          1796677200,
+          1796680800,
+          1796684400,
+          1796688000,
+          1796691600,
+          1796695200,
+          1796698800,
+          1796702400,
+          1796706000,
+          1796709600,
+          1796713200,
+          1796716800,
+          1796720400,
+          1796724000,
+          1796727600,
+          1796731200,
+          1796734800,
+          1796738400,
+          1796742000,
+          1796745600,
+          1796749200,
+          1796752800,
+          1796756400,
+          1796760000,
+          1796763600,
+          1796767200,
+          1796770800,
+          1796774400,
+          1796778000,
+          1796781600,
+          1796785200,
+          1796788800,
+          1796792400,
+          1796796000,
+          1796799600,
+          1796803200,
+          1796806800,
+          1796810400,
+          1796814000,
+          1796817600,
+          1796821200,
+          1796824800,
+          1796828400,
+          1796832000,
+          1796835600,
+          1796839200,
+          1796842800,
+          1796846400,
+          1796850000,
+          1796853600,
+          1796857200,
+          1796860800,
+          1796864400,
+          1796868000,
+          1796871600,
+          1796875200,
+          1796878800,
+          1796882400,
+          1796886000,
+          1796889600,
+          1796893200,
+          1796896800,
+          1796900400,
+          1796904000,
+          1796907600,
+          1796911200,
+          1796914800,
+          1796918400,
+          1796922000,
+          1796925600,
+          1796929200,
+          1796932800,
+          1796936400,
+          1796940000,
+          1796943600
+        ],
+        "series": [
+          {
+            "labels": {},
+            "names": {},
+            "values": [
+              50933760,
+              50933760,
+              51053406.315789476,
+              51567158.4680851,
+              59136154.15053763,
+              187309640.95838588,
+              68649606.73684211,
+              128594169.83627608,
+              110718613.06329113,
+              54198272,
+              110628927.60248446,
+              165844157.6296296,
+              112550998.36144578,
+              54488919.0927835,
+              117001245.25714286,
+              117857785.8313253,
+              178296375.78692493,
+              59090048,
+              58646266.55319149,
+              58692618.77894737,
+              58828088.58947369,
+              59568386.694736846,
+              59585158.7368421,
+              59568768,
+              117065363.41098902,
+              62890199.578947365,
+              194851875.96136963,
+              75182254.29787233,
+              187617764.69333333,
+              56879414.303030305,
+              62162013.09090909,
+              120151022.26839827,
+              null,
+              58499849.721518986,
+              58700486.530612245,
+              173981546.98507464,
+              58404951.14893617,
+              58476373.333333336,
+              113357813.98661864,
+              126795604.9140049,
+              71755008,
+              185461012.07843137,
+              58551879.56989247,
+              177533380.76862746,
+              60538964.453608245,
+              64928161.95918367,
+              68235010.63917525,
+              88133005.06122449,
+              71595196.08163266,
+              70832085.77319588,
+              185508354.62564102,
+              57087894.432989694,
+              175453344.1163636,
+              57389393.814432986,
+              168628205.73919505,
+              56178667.31313131,
+              182540029.6727273,
+              60012871.68,
+              59853068.92929293,
+              59882527.03030303,
+              59874955.63636363,
+              59873159.52941176,
+              61895524.84848485,
+              62120604.73469388,
+              136506962.1728395,
+              155470158.36734694,
+              77464618.66666667,
+              86346086.92783505,
+              85558251.10204081,
+              76473882.39175257,
+              73399818.44897959,
+              72993520.3265306,
+              72927148.40816326,
+              143155076.96620777,
+              201264844.5835095,
+              69984170.66666667,
+              131518321.77777778,
+              119677085.53846154,
+              62274330.12244898,
+              124718851.3055954,
+              142514932.86956522,
+              83444798.69387755,
+              79072857.73195876,
+              78915876.57142857,
+              78021325.85567011,
+              77961774.54545455,
+              78124679.8367347,
+              78294047.03030303,
+              77422508.40816326,
+              144401573.30444205,
+              66306048,
+              66312484.571428575,
+              66314240,
+              66314240,
+              66314240,
+              66314240,
+              66314240,
+              217696890.47843137,
+              74376698.82828283,
+              205836108.3508772,
+              67900996.61855671,
+              70778077.69072165,
+              70821655.75257732,
+              139509953.91362125,
+              62593168.80808081,
+              190552101.23636362,
+              66121432.412371136,
+              221283145.01247773,
+              83711916.40816326,
+              219011411.61232495,
+              146948534.85714287,
+              139345487.79220778,
+              73162450.18947369,
+              73192556.9361702,
+              72806917.38947369,
+              72754164.9892473,
+              72751082.44210526,
+              72750037.33333333,
+              73184999.74736843,
+              81040213.33333333,
+              145807414.4060721,
+              146676822.23157895,
+              83549406.60869566,
+              83623187.2688172,
+              83612122.2736842,
+              83780847.65957446,
+              84008219.23404256,
+              84215613.97894737,
+              84270058.21276596,
+              84544671.28888889,
+              84519783.4893617,
+              84515939.09677419,
+              262284187.59862226,
+              104351268.2020202,
+              114594795.92156863,
+              99105980.08163266,
+              188040491.95959598,
+              256478995.6923077,
+              184591685.8181818,
+              103939784.3478261,
+              104027314.08695652,
+              104450371.36842105,
+              104375143.4893617,
+              102833348.08510639,
+              102836246.02150537,
+              103253289.29032259,
+              99017357.61702128,
+              273918288.968457,
+              248268994.20689654,
+              84448653.06122449,
+              84520067.8019802,
+              86323655.1111111,
+              86511036.76767677,
+              170683302.95652175,
+              173055530.6666667,
+              177070843.56346604,
+              85790053.20930232,
+              85779748.57142857,
+              85596350.51162791,
+              85623016.72727273,
+              85517945.90476191,
+              85580411.5862069,
+              85479180.1904762,
+              85381168.1882353,
+              85456596.29268293,
+              85527970.9090909,
+              85814613.33333333,
+              86981771.63636364
+            ]
+          }
+        ]
+      }
+    },
+    "recent_db_cpu": {
+      "environment": {
+        "id": "d88245f4-e0cc-4040-83ea-4ea6406ff50b",
+        "name": "accounting"
+      },
+      "range": {
+        "start": "2026-12-04T00:00:00.000Z",
+        "end": "2026-12-11T00:00:00.000Z"
+      },
+      "resultType": "series",
+      "warnings": [],
+      "series": {
+        "kind": "UpDownCounter",
+        "unit": "1",
+        "stepSeconds": 3600,
+        "windowSeconds": null,
+        "timestamps": [
+          1796342400,
+          1796346000,
+          1796349600,
+          1796353200,
+          1796356800,
+          1796360400,
+          1796364000,
+          1796367600,
+          1796371200,
+          1796374800,
+          1796378400,
+          1796382000,
+          1796385600,
+          1796389200,
+          1796392800,
+          1796396400,
+          1796400000,
+          1796403600,
+          1796407200,
+          1796410800,
+          1796414400,
+          1796418000,
+          1796421600,
+          1796425200,
+          1796428800,
+          1796432400,
+          1796436000,
+          1796439600,
+          1796443200,
+          1796446800,
+          1796450400,
+          1796454000,
+          1796457600,
+          1796461200,
+          1796464800,
+          1796468400,
+          1796472000,
+          1796475600,
+          1796479200,
+          1796482800,
+          1796486400,
+          1796490000,
+          1796493600,
+          1796497200,
+          1796500800,
+          1796504400,
+          1796508000,
+          1796511600,
+          1796515200,
+          1796518800,
+          1796522400,
+          1796526000,
+          1796529600,
+          1796533200,
+          1796536800,
+          1796540400,
+          1796544000,
+          1796547600,
+          1796551200,
+          1796554800,
+          1796558400,
+          1796562000,
+          1796565600,
+          1796569200,
+          1796572800,
+          1796576400,
+          1796580000,
+          1796583600,
+          1796587200,
+          1796590800,
+          1796594400,
+          1796598000,
+          1796601600,
+          1796605200,
+          1796608800,
+          1796612400,
+          1796616000,
+          1796619600,
+          1796623200,
+          1796626800,
+          1796630400,
+          1796634000,
+          1796637600,
+          1796641200,
+          1796644800,
+          1796648400,
+          1796652000,
+          1796655600,
+          1796659200,
+          1796662800,
+          1796666400,
+          1796670000,
+          1796673600,
+          1796677200,
+          1796680800,
+          1796684400,
+          1796688000,
+          1796691600,
+          1796695200,
+          1796698800,
+          1796702400,
+          1796706000,
+          1796709600,
+          1796713200,
+          1796716800,
+          1796720400,
+          1796724000,
+          1796727600,
+          1796731200,
+          1796734800,
+          1796738400,
+          1796742000,
+          1796745600,
+          1796749200,
+          1796752800,
+          1796756400,
+          1796760000,
+          1796763600,
+          1796767200,
+          1796770800,
+          1796774400,
+          1796778000,
+          1796781600,
+          1796785200,
+          1796788800,
+          1796792400,
+          1796796000,
+          1796799600,
+          1796803200,
+          1796806800,
+          1796810400,
+          1796814000,
+          1796817600,
+          1796821200,
+          1796824800,
+          1796828400,
+          1796832000,
+          1796835600,
+          1796839200,
+          1796842800,
+          1796846400,
+          1796850000,
+          1796853600,
+          1796857200,
+          1796860800,
+          1796864400,
+          1796868000,
+          1796871600,
+          1796875200,
+          1796878800,
+          1796882400,
+          1796886000,
+          1796889600,
+          1796893200,
+          1796896800,
+          1796900400,
+          1796904000,
+          1796907600,
+          1796911200,
+          1796914800,
+          1796918400,
+          1796922000,
+          1796925600,
+          1796929200,
+          1796932800,
+          1796936400,
+          1796940000,
+          1796943600
+        ],
+        "series": [
+          {
+            "labels": {},
+            "names": {},
+            "values": [
+              0.0021584380555555553,
+              0.0021182375,
+              0.0021867969444444445,
+              0.0020414680555555557,
+              0.0020853525,
+              0.004398688055555555,
+              0.002315116944444445,
+              0.0036037280555555554,
+              0.0029828447222222223,
+              0.0023806094444444445,
+              0.003449418611111111,
+              0.0050692425,
+              0.005393296666666667,
+              0.004482413333333333,
+              0.004998177777777777,
+              0.006682664444444444,
+              0.008051767222222223,
+              0.005090453055555556,
+              0.005087444444444445,
+              0.005164163888888889,
+              0.005147171666666666,
+              0.004844668055555556,
+              0.005022085,
+              0.005069048888888889,
+              0.005476639444444444,
+              0.005414514722222223,
+              0.007290918611111111,
+              0.004919471388888889,
+              0.008639610555555555,
+              0.007913951111111112,
+              0.006797413055555556,
+              0.009363653055555555,
+              0.009480003611111112,
+              0.007352728611111112,
+              0.007115195277777778,
+              0.0104599025,
+              0.007990515833333333,
+              0.007586738055555555,
+              0.009708673333333334,
+              0.010113066944444445,
+              0.008849360555555555,
+              0.01671963972222222,
+              0.01031933361111111,
+              0.014438723611111112,
+              0.009933632222222223,
+              0.009527130833333333,
+              0.010253963611111111,
+              0.009579930277777779,
+              0.009463004722222222,
+              0.009325643055555556,
+              0.01290625361111111,
+              0.011428045000000001,
+              0.013872569444444444,
+              0.011337683888888889,
+              0.015643735555555555,
+              0.011743629444444443,
+              0.018360437222222224,
+              0.012156241666666666,
+              0.011413180277777778,
+              0.012182691944444445,
+              0.011648898055555556,
+              0.011595586944444444,
+              0.011470499722222222,
+              0.011381180555555556,
+              0.01391687388888889,
+              0.017481736944444444,
+              0.013660662222222222,
+              0.014868336388888887,
+              0.0149140175,
+              0.013991640833333333,
+              0.014268303055555554,
+              0.014655039722222221,
+              0.014335489444444445,
+              0.027308856388888886,
+              0.027012221388888886,
+              0.02016458083333333,
+              0.020041243055555557,
+              0.028432393055555557,
+              0.02376084388888889,
+              0.022640711944444444,
+              0.012906267777777779,
+              0.02865253833333333,
+              0.023248205,
+              0.024208484444444442,
+              0.022566013611111112,
+              0.021542399722222223,
+              0.022140509444444442,
+              0.020968651944444444,
+              0.021544466666666668,
+              0.027084986111111112,
+              0.00888296611111111,
+              0.008378926111111112,
+              0.0049429880555555555,
+              0.004750743611111111,
+              0.004980795555555555,
+              0.004868718888888888,
+              0.0048255438888888886,
+              0.03617974222222222,
+              0.035157047777777777,
+              0.03443490277777778,
+              0.03689481611111111,
+              0.03662547638888889,
+              0.034790956944444444,
+              0.0228786,
+              0.0107553225,
+              0.03864684361111111,
+              0.04302141583333333,
+              0.043520861388888894,
+              0.04548562166666666,
+              0.04309985055555556,
+              0.04920597972222222,
+              0.05336536027777778,
+              0.042535120555555556,
+              0.04558437833333333,
+              0.04608088055555555,
+              0.04631665194444445,
+              0.046414598333333335,
+              0.04401997,
+              0.04559469055555555,
+              0.04570788083333333,
+              0.02446385027777778,
+              0.018436739444444447,
+              0.04528204583333333,
+              0.04669431166666667,
+              0.044549566944444445,
+              0.04769975916666667,
+              0.04474143722222222,
+              0.04543792638888889,
+              0.04505542333333333,
+              0.04428064555555555,
+              0.04415019194444444,
+              0.04272421027777777,
+              0.046412916666666665,
+              0.049403969444444445,
+              0.04858339277777778,
+              0.0500926025,
+              0.05444504055555556,
+              0.029314688333333335,
+              0.0625162838888889,
+              0.05635953027777778,
+              0.05748830888888889,
+              0.057717585555555555,
+              0.057799370555555556,
+              0.05794861472222222,
+              0.05747978333333333,
+              0.06038632555555556,
+              0.05589062444444444,
+              0.03208968222222222,
+              0.017515285,
+              0.06815804138888888,
+              0.06729767833333333,
+              0.06824545222222222,
+              0.06869518722222222,
+              0.06891937305555555,
+              0.07984810916666667,
+              0.08222740777777778,
+              0.074553005,
+              0.08307872305555555,
+              0.08546255277777777,
+              0.08188993388888889,
+              0.08323900333333334,
+              0.08147272861111111,
+              0.07998216138888889,
+              0.08040720138888889,
+              0.08068738222222223,
+              0.08313488166666666,
+              0.085772255,
+              0.08435779638888889
+            ]
+          }
+        ]
+      }
+    },
+    "recent_db_memory": {
+      "environment": {
+        "id": "d88245f4-e0cc-4040-83ea-4ea6406ff50b",
+        "name": "accounting"
+      },
+      "range": {
+        "start": "2026-12-04T00:00:00.000Z",
+        "end": "2026-12-11T00:00:00.000Z"
+      },
+      "resultType": "series",
+      "warnings": [],
+      "series": {
+        "kind": "UpDownCounter",
+        "unit": "By",
+        "stepSeconds": 3600,
+        "windowSeconds": null,
+        "timestamps": [
+          1796342400,
+          1796346000,
+          1796349600,
+          1796353200,
+          1796356800,
+          1796360400,
+          1796364000,
+          1796367600,
+          1796371200,
+          1796374800,
+          1796378400,
+          1796382000,
+          1796385600,
+          1796389200,
+          1796392800,
+          1796396400,
+          1796400000,
+          1796403600,
+          1796407200,
+          1796410800,
+          1796414400,
+          1796418000,
+          1796421600,
+          1796425200,
+          1796428800,
+          1796432400,
+          1796436000,
+          1796439600,
+          1796443200,
+          1796446800,
+          1796450400,
+          1796454000,
+          1796457600,
+          1796461200,
+          1796464800,
+          1796468400,
+          1796472000,
+          1796475600,
+          1796479200,
+          1796482800,
+          1796486400,
+          1796490000,
+          1796493600,
+          1796497200,
+          1796500800,
+          1796504400,
+          1796508000,
+          1796511600,
+          1796515200,
+          1796518800,
+          1796522400,
+          1796526000,
+          1796529600,
+          1796533200,
+          1796536800,
+          1796540400,
+          1796544000,
+          1796547600,
+          1796551200,
+          1796554800,
+          1796558400,
+          1796562000,
+          1796565600,
+          1796569200,
+          1796572800,
+          1796576400,
+          1796580000,
+          1796583600,
+          1796587200,
+          1796590800,
+          1796594400,
+          1796598000,
+          1796601600,
+          1796605200,
+          1796608800,
+          1796612400,
+          1796616000,
+          1796619600,
+          1796623200,
+          1796626800,
+          1796630400,
+          1796634000,
+          1796637600,
+          1796641200,
+          1796644800,
+          1796648400,
+          1796652000,
+          1796655600,
+          1796659200,
+          1796662800,
+          1796666400,
+          1796670000,
+          1796673600,
+          1796677200,
+          1796680800,
+          1796684400,
+          1796688000,
+          1796691600,
+          1796695200,
+          1796698800,
+          1796702400,
+          1796706000,
+          1796709600,
+          1796713200,
+          1796716800,
+          1796720400,
+          1796724000,
+          1796727600,
+          1796731200,
+          1796734800,
+          1796738400,
+          1796742000,
+          1796745600,
+          1796749200,
+          1796752800,
+          1796756400,
+          1796760000,
+          1796763600,
+          1796767200,
+          1796770800,
+          1796774400,
+          1796778000,
+          1796781600,
+          1796785200,
+          1796788800,
+          1796792400,
+          1796796000,
+          1796799600,
+          1796803200,
+          1796806800,
+          1796810400,
+          1796814000,
+          1796817600,
+          1796821200,
+          1796824800,
+          1796828400,
+          1796832000,
+          1796835600,
+          1796839200,
+          1796842800,
+          1796846400,
+          1796850000,
+          1796853600,
+          1796857200,
+          1796860800,
+          1796864400,
+          1796868000,
+          1796871600,
+          1796875200,
+          1796878800,
+          1796882400,
+          1796886000,
+          1796889600,
+          1796893200,
+          1796896800,
+          1796900400,
+          1796904000,
+          1796907600,
+          1796911200,
+          1796914800,
+          1796918400,
+          1796922000,
+          1796925600,
+          1796929200,
+          1796932800,
+          1796936400,
+          1796940000,
+          1796943600
+        ],
+        "series": [
+          {
+            "labels": {},
+            "names": {},
+            "values": [
+              217815100.83168316,
+              217810609.63265306,
+              205756519.43434343,
+              204749730.9090909,
+              204805419.95959595,
+              254030785.30612245,
+              273509048.742268,
+              304612256.9896907,
+              308973735.18367344,
+              247968884.12371135,
+              243813212.16,
+              284507653.27835053,
+              284652021.5510204,
+              264010856.48979592,
+              242823614.0990099,
+              243222672.80808082,
+              271148638.0408163,
+              283032944.64,
+              283513972.12371135,
+              283561942.20408165,
+              277134440.4897959,
+              248491321.46938777,
+              222397822.7070707,
+              221166529.30612245,
+              221325911.91919193,
+              221344281.85858586,
+              221560956.12121212,
+              224922895.6734694,
+              271254047.3469388,
+              280688096.6530612,
+              280682371.8787879,
+              293699834.7755102,
+              387946889.05050504,
+              388161159.8367347,
+              388338367.35353535,
+              386943410.42424244,
+              391716372.48,
+              391740198.7878788,
+              533197722.21686745,
+              218928525.0612245,
+              213013608.48979592,
+              242059723.75510204,
+              251542269.41414142,
+              252199895.04,
+              252207981.7142857,
+              252379261.3877551,
+              252370776.81632653,
+              252553968.3265306,
+              252803698.9387755,
+              253138757.8181818,
+              359662507.7748918,
+              163145564.16,
+              322279797.84126985,
+              162687410.42424244,
+              352389086.53971833,
+              253398336.64646465,
+              465361524.8276473,
+              265281411.87878788,
+              265565664.6530612,
+              195514616.24242425,
+              157770145.95918366,
+              154619527.83673468,
+              138442752,
+              132839833.6,
+              251508616.34157303,
+              225879646.04081634,
+              226116301.8556701,
+              226390553.85858586,
+              226768337.45454547,
+              226894237.73737374,
+              225425909.5510204,
+              190202691.91836736,
+              170452516.2020202,
+              418101569.7806874,
+              297525205.77319586,
+              264803752.08080807,
+              428352986.9879518,
+              230467040.6530612,
+              169348367.6734694,
+              171118467.87878788,
+              396831375.32582396,
+              229752747.54639176,
+              187539624.9072165,
+              180202320.16161618,
+              164506937.46938777,
+              154684989.44,
+              150489047.04,
+              148191887.36,
+              148469186.56,
+              342852637.2571429,
+              281228058.122449,
+              220161477.93814433,
+              220138071.91919193,
+              220212710.14141414,
+              220149216.6530612,
+              220154265.6,
+              220177285.12,
+              224881362.82352942,
+              227724856.8888889,
+              511392509.8017174,
+              202936956.27184466,
+              184303616,
+              185654902.15384614,
+              185586708.07843137,
+              406818835.9480519,
+              268202586.3529412,
+              269421780.9108911,
+              500440074.5025641,
+              199974661.2244898,
+              480137235.5047619,
+              309992301.71428573,
+              256877076.48,
+              224986931.2,
+              206794214.14141414,
+              207186850.9090909,
+              207383210.66666666,
+              210312962.63917527,
+              210324221.41414142,
+              210073725.3877551,
+              214039614.69387755,
+              451066951.91973245,
+              274514698.24,
+              369879834.122449,
+              370403555.5555556,
+              369827333.27835053,
+              342242645.3333333,
+              264252729.46938777,
+              263993385.79591838,
+              264269410.26262626,
+              264880378.7755102,
+              260492608.64646465,
+              257322718.3838384,
+              434786061.1541502,
+              298197033.3737374,
+              296668364.8,
+              256054722.56,
+              299008616.60215056,
+              435852228.3576702,
+              305974067.2,
+              273316108.9292929,
+              218874429.44,
+              193106250.98989898,
+              181068528.3265306,
+              171067099.42857143,
+              164619201.30612245,
+              164033863.25773194,
+              162802207.3469388,
+              300958850.3272727,
+              266785745.3697632,
+              205235293.0909091,
+              155176918.20408162,
+              154324164.52525252,
+              155855851.10204083,
+              335754417.49333334,
+              306111508.8979592,
+              291521013.5510204,
+              259442524.16,
+              213844133.4949495,
+              188877151.67676768,
+              186281816.81632653,
+              187278398.69387755,
+              178994113.30612245,
+              165679396.57142857,
+              165873643.3131313,
+              166229085.0909091,
+              169269100.20618558,
+              157746656.6530612,
+              158428677.2783505
+            ]
+          }
+        ]
+      }
+    }
+  }
+}

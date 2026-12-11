@@ -1,0 +1,245 @@
+{
+  "88": {
+    "baseRefName": "fitur/dp-pembelian-des9",
+    "headRefOid": "865d386943936c1f9f9f509e7e0f8defe6579076",
+    "mergeStateStatus": "CLEAN",
+    "mergedAt": null,
+    "number": 88,
+    "state": "OPEN",
+    "statusCheckRollup": [
+      {
+        "__typename": "CheckRun",
+        "completedAt": "2026-12-10T04:20:03Z",
+        "conclusion": "SUCCESS",
+        "detailsUrl": "https://github.com/hadimulyautama/lajur/actions/runs/48471050036/job/148895051634",
+        "name": "targeted-units (bukan CI penuh)",
+        "startedAt": "2026-12-10T04:19:13Z",
+        "status": "COMPLETED",
+        "workflowName": "Lajur \u2014 tes terarah"
+      },
+      {
+        "__typename": "CheckRun",
+        "completedAt": "2026-12-10T04:19:26Z",
+        "conclusion": "SUCCESS",
+        "detailsUrl": "https://github.com/hadimulyautama/lajur/actions/runs/48471050036/job/148895051351",
+        "name": "sales-ui (terarah, fixture tampilan)",
+        "startedAt": "2026-12-10T04:19:13Z",
+        "status": "COMPLETED",
+        "workflowName": "Lajur \u2014 tes terarah"
+      },
+      {
+        "__typename": "StatusContext",
+        "context": "penggilingan-beras - lajur-beta",
+        "startedAt": "2026-12-10T04:56:19Z",
+        "state": "SUCCESS",
+        "targetUrl": "https://railway.com/project/5518c07b-e1c9-4876-ae5c-89ac304ca476/service/f5691230-a590-4b31-aa3a-374a4d10633c?id=956da479-8d90-4c41-976f-cd317079f6f1&environmentId=d88245f4-e0cc-4040-83ea-4ea6406ff50b"
+      }
+    ]
+  },
+  "90": {
+    "baseRefName": "fitur/paket-pemasok-lot-des9",
+    "headRefOid": "7b17705329c9b07f48e9ce42b33daac4699f1bc5",
+    "mergeStateStatus": "CLEAN",
+    "mergedAt": null,
+    "number": 90,
+    "state": "OPEN",
+    "statusCheckRollup": [
+      {
+        "__typename": "CheckRun",
+        "completedAt": "2026-12-10T09:42:23Z",
+        "conclusion": "SUCCESS",
+        "detailsUrl": "https://github.com/hadimulyautama/lajur/actions/runs/48517135155/job/149050037961",
+        "name": "targeted-units (bukan CI penuh)",
+        "startedAt": "2026-12-10T09:41:29Z",
+        "status": "COMPLETED",
+        "workflowName": "Lajur \u2014 tes terarah"
+      },
+      {
+        "__typename": "CheckRun",
+        "completedAt": "2026-12-10T09:41:34Z",
+        "conclusion": "SUCCESS",
+        "detailsUrl": "https://github.com/hadimulyautama/lajur/actions/runs/48517135155/job/149050038459",
+        "name": "sales-ui (terarah, fixture tampilan)",
+        "startedAt": "2026-12-10T09:41:28Z",
+        "status": "COMPLETED",
+        "workflowName": "Lajur \u2014 tes terarah"
+      },
+      {
+        "__typename": "StatusContext",
+        "context": "penggilingan-beras - lajur-beta",
+        "startedAt": "2026-12-10T10:01:39Z",
+        "state": "SUCCESS",
+        "targetUrl": "https://railway.com/project/5518c07b-e1c9-4876-ae5c-89ac304ca476/service/f5691230-a590-4b31-aa3a-374a4d10633c?id=8a1a0ba4-f33b-48a8-8cee-1625dce58f0f&environmentId=d88245f4-e0cc-4040-83ea-4ea6406ff50b"
+      }
+    ]
+  },
+  "91": {
+    "baseRefName": "fitur/koreksi-pembayaran-tunggal-des10",
+    "headRefOid": "a5d960608c81bf38af64834c4c439be1662240d5",
+    "mergeStateStatus": "CLEAN",
+    "mergedAt": null,
+    "number": 91,
+    "state": "OPEN",
+    "statusCheckRollup": [
+      {
+        "__typename": "CheckRun",
+        "completedAt": "2026-12-10T09:42:31Z",
+        "conclusion": "SUCCESS",
+        "detailsUrl": "https://github.com/hadimulyautama/lajur/actions/runs/48517277940/job/149050528872",
+        "name": "targeted-units (bukan CI penuh)",
+        "startedAt": "2026-12-10T09:42:17Z",
+        "status": "COMPLETED",
+        "workflowName": "Lajur \u2014 tes terarah"
+      },
+      {
+        "__typename": "CheckRun",
+        "completedAt": "2026-12-10T09:42:25Z",
+        "conclusion": "SUCCESS",
+        "detailsUrl": "https://github.com/hadimulyautama/lajur/actions/runs/48517277940/job/149050528349",
+        "name": "sales-ui (terarah, fixture tampilan)",
+        "startedAt": "2026-12-10T09:42:18Z",
+        "status": "COMPLETED",
+        "workflowName": "Lajur \u2014 tes terarah"
+      },
+      {
+        "__typename": "StatusContext",
+        "context": "penggilingan-beras - lajur-postgres-beta",
+        "startedAt": "2026-12-10T09:45:15Z",
+        "state": "SUCCESS",
+        "targetUrl": "https://railway.com/project/5518c07b-e1c9-4876-ae5c-89ac304ca476/service/83038144-9a2f-47f7-9644-7346cea62ea6?id=b914e9de-6bf9-428a-8eb5-9caee6d40f53&environmentId=d88245f4-e0cc-4040-83ea-4ea6406ff50b"
+      }
+    ]
+  },
+  "92": {
+    "baseRefName": "fitur/koreksi-pembayaran-tunggal-des10",
+    "headRefOid": "28b1ab63b6a9a49bb23f8f06c3b7baa6eb0650be",
+    "mergeStateStatus": "CLEAN",
+    "mergedAt": null,
+    "number": 92,
+    "state": "OPEN",
+    "statusCheckRollup": [
+      {
+        "__typename": "CheckRun",
+        "completedAt": "2026-12-10T11:24:52Z",
+        "conclusion": "SUCCESS",
+        "detailsUrl": "https://github.com/hadimulyautama/lajur/actions/runs/48534997162/job/149111892551",
+        "name": "boundary-business (terarah, bukan CI penuh)",
+        "startedAt": "2026-12-10T11:24:09Z",
+        "status": "COMPLETED",
+        "workflowName": ".github/workflows/shared-recovery.yml"
+      },
+      {
+        "__typename": "CheckRun",
+        "completedAt": "2026-12-10T11:24:50Z",
+        "conclusion": "SUCCESS",
+        "detailsUrl": "https://github.com/hadimulyautama/lajur/actions/runs/48534997162/job/149111892162",
+        "name": "receiving-purchasing-recovery (terarah)",
+        "startedAt": "2026-12-10T11:24:09Z",
+        "status": "COMPLETED",
+        "workflowName": ".github/workflows/shared-recovery.yml"
+      },
+      {
+        "__typename": "StatusContext",
+        "context": "penggilingan-beras - lajur-beta",
+        "startedAt": "2026-12-10T11:37:04Z",
+        "state": "SUCCESS",
+        "targetUrl": "https://railway.com/project/5518c07b-e1c9-4876-ae5c-89ac304ca476/service/f5691230-a590-4b31-aa3a-374a4d10633c?id=c6c469d2-6770-4be8-90e8-789ae4b7f343&environmentId=d88245f4-e0cc-4040-83ea-4ea6406ff50b"
+      }
+    ]
+  },
+  "93": {
+    "baseRefName": "fix/validasi-recovery-bersama-des10",
+    "headRefOid": "3a80a5ceeec5ebca3498ccea5cdae4e8e245a903",
+    "mergeStateStatus": "UNSTABLE",
+    "mergedAt": null,
+    "number": 93,
+    "state": "OPEN",
+    "statusCheckRollup": [
+      {
+        "__typename": "CheckRun",
+        "completedAt": "2026-12-11T05:19:12Z",
+        "conclusion": "SUCCESS",
+        "detailsUrl": "https://github.com/hadimulyautama/lajur/actions/runs/48719684405/job/149762755154",
+        "name": "targeted-units (bukan CI penuh)",
+        "startedAt": "2026-12-11T05:18:32Z",
+        "status": "COMPLETED",
+        "workflowName": "Lajur \u2014 tes terarah"
+      },
+      {
+        "__typename": "CheckRun",
+        "completedAt": "2026-12-11T05:19:18Z",
+        "conclusion": "SUCCESS",
+        "detailsUrl": "https://github.com/hadimulyautama/lajur/actions/runs/48719684315/job/149762754503",
+        "name": "boundary-business (terarah, bukan CI penuh)",
+        "startedAt": "2026-12-11T05:18:32Z",
+        "status": "COMPLETED",
+        "workflowName": ".github/workflows/shared-recovery.yml"
+      },
+      {
+        "__typename": "CheckRun",
+        "completedAt": "2026-12-11T05:19:27Z",
+        "conclusion": "SUCCESS",
+        "detailsUrl": "https://github.com/hadimulyautama/lajur/actions/runs/48719684405/job/149762755594",
+        "name": "sales-ui (terarah, fixture tampilan)",
+        "startedAt": "2026-12-11T05:18:33Z",
+        "status": "COMPLETED",
+        "workflowName": "Lajur \u2014 tes terarah"
+      },
+      {
+        "__typename": "CheckRun",
+        "completedAt": "2026-12-11T05:19:11Z",
+        "conclusion": "SUCCESS",
+        "detailsUrl": "https://github.com/hadimulyautama/lajur/actions/runs/48719684315/job/149762753738",
+        "name": "receiving-purchasing-recovery (terarah)",
+        "startedAt": "2026-12-11T05:18:32Z",
+        "status": "COMPLETED",
+        "workflowName": ".github/workflows/shared-recovery.yml"
+      },
+      {
+        "__typename": "StatusContext",
+        "context": "penggilingan-beras - lajur-postgres-beta",
+        "startedAt": "2026-12-11T05:27:37Z",
+        "state": "ERROR",
+        "targetUrl": "https://railway.com/project/5518c07b-e1c9-4876-ae5c-89ac304ca476/service/83038144-9a2f-47f7-9644-7346cea62ea6?id=043d10fa-d82c-4272-bfcd-4cd3370c864f&environmentId=d88245f4-e0cc-4040-83ea-4ea6406ff50b"
+      },
+      {
+        "__typename": "StatusContext",
+        "context": "penggilingan-beras - lajur-beta",
+        "startedAt": "2026-12-11T05:38:04Z",
+        "state": "SUCCESS",
+        "targetUrl": "https://railway.com/project/5518c07b-e1c9-4876-ae5c-89ac304ca476/service/f5691230-a590-4b31-aa3a-374a4d10633c?id=16c27a77-9a22-435e-914f-507a083ca5b2&environmentId=d88245f4-e0cc-4040-83ea-4ea6406ff50b"
+      }
+    ]
+  },
+  "run_48534997162": {
+    "conclusion": "success",
+    "createdAt": "2026-12-10T11:24:06Z",
+    "databaseId": 48534997162,
+    "event": "pull_request",
+    "headSha": "28b1ab63b6a9a49bb23f8f06c3b7baa6eb0650be",
+    "status": "completed",
+    "updatedAt": "2026-12-10T11:24:53Z",
+    "workflowName": ".github/workflows/shared-recovery.yml"
+  },
+  "run_48517277940": {
+    "conclusion": "success",
+    "createdAt": "2026-12-10T09:42:15Z",
+    "databaseId": 48517277940,
+    "event": "pull_request",
+    "headSha": "a5d960608c81bf38af64834c4c439be1662240d5",
+    "status": "completed",
+    "updatedAt": "2026-12-10T09:42:32Z",
+    "workflowName": "Lajur \u2014 tes terarah"
+  },
+  "run_48341461023": {
+    "conclusion": "success",
+    "createdAt": "2026-12-09T15:50:47Z",
+    "databaseId": 48341461023,
+    "event": "pull_request",
+    "headSha": "0cc185a21856fa2987cb0451ddc1f25acbc195fc",
+    "status": "completed",
+    "updatedAt": "2026-12-09T15:51:27Z",
+    "workflowName": "Lajur \u2014 tes terarah"
+  },
+  "main_sha": "eb1f446b5c3e448acd6f360a2774b1bcd944be49"
+}

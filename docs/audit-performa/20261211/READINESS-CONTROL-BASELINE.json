@@ -1,0 +1,9 @@
+{
+  "scope": "synthetic_control_flow_only_not_SQL_latency",
+  "contract": "schema74",
+  "queries": 143,
+  "unique_sql": 71,
+  "duplicates": 72,
+  "manifest_queries": 69,
+  "max_repetition": 3
+}
