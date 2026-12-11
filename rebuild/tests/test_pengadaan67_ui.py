@@ -42,6 +42,19 @@ class Fields(HTMLParser):
     def submit(self,action='simpan'):return FormData([*self.values,('aksi',action)])
 
 
+class Navigation(HTMLParser):
+    """Inspect current destinations inside nav elements, never CSS/text matches."""
+    def __init__(self,body):
+        super().__init__();self.navs=[];self.stack=[];self.feed(body)
+    def handle_starttag(self,tag,attrs):
+        attrs=dict(attrs)
+        if tag=='nav':
+            node=dict(attrs=attrs,current=[]);self.navs.append(node);self.stack.append(node)
+        if attrs.get('aria-current')=='page'and self.stack:self.stack[-1]['current'].append((tag,attrs))
+    def handle_endtag(self,tag):
+        if tag=='nav':self.stack.pop()
+
+
 def fixture(count=1,*,kind='penawaran',mode='belum_ditetapkan'):
     values=domain.initial(uuid4(),'csrf',kind);supplier=str(uuid4());product=str(uuid4());tax=str(uuid4());version=str(uuid4())
     values['raw'].update(pemasok=supplier,tanggal='2026-12-08',berlaku_sampai='2026-12-31'if kind=='penawaran'else'',referensi='Referensi <contoh>',pesan='Catatan contoh')
@@ -123,11 +136,20 @@ class ProcurementUI(unittest.TestCase):
         values,options=fixture();r=record(values);r.update(status='disetujui',pesanan=uuid4());body=ui.detail(r)
         self.assertIn('Buka Pemesanan',body);self.assertNotIn('Buat Pemesanan',body);self.assertNotIn('>Ubah<',body);self.assertNotIn('>Hapus<',body)
     def test_shared_navigation_keeps_existing_invoice_and_payables_pages(self):
-        with patch('app.aset_gate62.enabled',return_value=True):
-            for stage in('penawaran','pemesanan','tagihan','utang'):
-                body=navigation.nav(stage)
-                self.assertEqual(body.count('aria-current="page"'),1);self.assertIn('Penawaran',body);self.assertIn('Pemesanan',body);self.assertIn('Tagihan',body);self.assertIn('Utang Pemasok',body)
-        self.assertIn('href="/pembelian/tagihan"',navigation.nav('penawaran'));self.assertIn('href="/pembelian/utang"',navigation.nav('penawaran'))
+        flags={'LAJUR_RECEIVING_ENABLED':'0','LAJUR_PURCHASING69_ENABLED':'0','LAJUR_SUPPLIER_MONEY71_ENABLED':'0'}
+        targets={'penawaran':'/pembelian?tab=penawaran','pemesanan':'/pembelian?tab=pemesanan','tagihan':'/pembelian/tagihan','utang':'/pembelian/utang'}
+        with patch('app.aset_gate62.enabled',return_value=True),patch.dict(navigation.os.environ,flags):
+            for stage,target in targets.items():
+                with self.subTest(stage=stage):
+                    body=navigation.nav(stage);parsed=Navigation(body)
+                    self.assertTrue(parsed.navs)
+                    for nav in parsed.navs:self.assertEqual(len(nav['current']),1)
+                    purchase=[nav for nav in parsed.navs if nav['attrs'].get('aria-label')=='Halaman Pembelian']
+                    self.assertEqual(len(purchase),1)
+                    tag,current=purchase[0]['current'][0]
+                    self.assertEqual(tag,'a');self.assertEqual(current['data-purchase-stage'],stage);self.assertEqual(current['href'],target)
+                    self.assertIn('Penawaran',body);self.assertIn('Pemesanan',body);self.assertIn('Tagihan',body);self.assertIn('Utang Pemasok',body)
+            self.assertIn('href="/pembelian/tagihan"',navigation.nav('penawaran'));self.assertIn('href="/pembelian/utang"',navigation.nav('penawaran'))
 
 
 if __name__=='__main__':unittest.main()
