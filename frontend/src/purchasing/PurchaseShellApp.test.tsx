@@ -8,7 +8,7 @@ import {PurchasingApplication} from './App';
 import {Application as ReceivingApplication} from '../receiving/App';
 import {remember as rememberAdvance,type Schema as AdvanceSchema} from '../advances/api';
 import {remember as rememberMoney,type WriteCommand} from '../supplier-money/api';
-import type {Session} from './api';
+import type {Session,Schema} from './api';
 
 const shells=JSON.parse(readFileSync('src/purchasing/fixtures/server-shell.json','utf8')) as Record<string,string>;
 const id=(n:number)=>n.toString(16).padStart(8,'0')+'-1111-4111-8111-111111111111';
@@ -82,4 +82,35 @@ it.each(['advance','money']as const)('real nested %s recovery blocks shell befor
  const event=new MouseEvent('click',{bubbles:true,cancelable:true});document.querySelector('[data-purchase-stage="utang"]')!.dispatchEvent(event);
  expect(event.defaultPrevented).toBe(true);expect(document.activeElement).toBe(document.getElementById('navigation-pending'));expect(document.getElementById('navigation-pending')).toHaveTextContent('Kembali tidak membatalkan transaksi');
  expect(Object.fromEntries(Object.keys(sessionStorage).map(k=>[k,sessionStorage.getItem(k)]))).toEqual(before);expect(calls.every(c=>c.method==='GET')).toBe(true);
+});
+
+// A real editor round trip must preserve the caller's list, search and paging.
+it.each([['ubah','Ubah',false],['hapus','Hapus',false],['duplikat','Duplikat',false],['ubah','Ubah',true],['hapus','Hapus',true],['duplikat','Duplikat',true]]as const)('Retur %s (%s) cancel retains list context (mobile=%s)',async(mode,label,mobile)=>{
+ vi.stubGlobal('matchMedia',vi.fn(()=>({matches:mobile,addEventListener:vi.fn(),removeEventListener:vi.fn()})));
+ vi.stubGlobal('confirm',vi.fn(()=>true));
+ const supplier={value:id(20),label:'Pemasok sintetis'};
+ const source:Schema['PurchaseSource']={kind:'invoice',document_id:id(21),version_id:id(22),revision:1,number:'SRC-SYN',supplier,source_on:'2026-12-01',available_minor:'10000',warehouse:null,received_on:'2026-12-01',recognized_on:'2026-12-01',items:[{order_item_id:id(23),label:'Barang sintetis',unit:'kg',base_unit:'kg',quantity:'10',remaining:'10',value_minor:'10000'}],can_create:true,hold_reason:null};
+ const allowed={allowed:true,reason:null};
+ const detail:Schema['PurchaseDetail']={summary:{document_id:id(24),event_id:id(25),revision:1,number:'RET-SYN',kind:'return',status:'active',date:'2026-12-01',supplier,source_number:'SRC-SYN',total_minor:'10000',remaining_minor:'10000',origin:'receipt',detail_path:'/pembelian/penyelesaian/dokumen/'+id(24)},document:{document_id:id(24),event_id:id(25),revision:1,number:'RET-SYN',kind:'return',source,input:{kind:'return',returned_on:'2026-12-01',vendor_credit_account:'1200',reference:'Retur sintetis',items:[{order_item_id:id(23),quantity:'10'}]}},actions:{update:allowed,delete:allowed,duplicate:allowed,create_return:allowed,refund:allowed,pay:allowed},history:[],history_page:{page:1,per_page:20,more:false,total:0}};
+ const originalFetch=globalThis.fetch;
+ vi.stubGlobal('fetch',vi.fn(async(input:RequestInfo|URL,init?:RequestInit)=>{
+  const path=String(input),u=new URL(path,'http://fixture');
+  if(u.pathname.endsWith('/documents/'+id(24))){calls.push({path,method:init?.method??'GET'});return reply(detail);}
+  if(u.pathname.endsWith('/sources/'+id(21))){calls.push({path,method:init?.method??'GET'});return reply(source);}
+  if(u.pathname.endsWith('/choices')){calls.push({path,method:init?.method??'GET'});return reply({items:[],pagination:{page:1,per_page:20,more:false,total:0}});}
+  return originalFetch(input,init);
+ }));
+ const origin='/retur?q=fixture&page=2&per_page=50';
+ const {shell,heading,router}=mount('purchasing','/retur');
+ await screen.findByText('Belum ada transaksi yang cocok.');
+ await act(async()=>{await router.navigate('/dokumen/'+id(24),{state:{returnTo:origin}});});
+ await userEvent.click(await screen.findByRole('link',{name:label,exact:true}));
+ await screen.findByRole('button',{name:'Batal',exact:true});
+ expect(router.state.location.pathname).toBe('/dokumen/'+id(24)+'/'+mode);
+ await userEvent.click(screen.getByRole('button',{name:'Batal',exact:true}));
+ await screen.findByRole('link',{name:'Ubah',exact:true});
+ await waitFor(()=>expect(document.querySelector('#page-back')).toHaveAttribute('href','/pembelian/penyelesaian'+origin));
+ expect(router.state.location.state).toMatchObject({returnTo:origin});
+ await act(async()=>{await router.navigate(router.state.location.state!.returnTo);});
+ await screen.findByText('Belum ada transaksi yang cocok.');expect(router.state.location.pathname+router.state.location.search).toBe(origin);stable(shell,heading);expect(calls.every(c=>c.method==='GET')).toBe(true);
 });
