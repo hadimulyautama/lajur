@@ -176,3 +176,18 @@ Metadata historis sintetis mengikuti precedent formal63 yang direview: hanya12 b
 Build final offline `89ea6f1aa67a` lulus, binary SHA `f09793815c40eb49865ba4dce8601bc7790ea7db43f65485b11605dfd6716cd9`. Compiler selesai diarsip privat lalu dihapus. Receipt agregat: `qa/direct_return74/INTEGRATED74-FINAL32-CHECKPOINT.json`. Runtime aplikasi lama sudah drained; dua fixture DB masih diperlukan QA, bukan sisa run selesai.
 
 Status: **HOLD paket gabungan**, belum push/deploy/CI penuh. Six-writer native payments, coupled DP/PPN, invoice-transfer akun berbeda, delta runtime/recovery dan operator/rilis resmi masih gerbang. Bukti scalar/helper lama tidak disebut native positive. Safari/WebKit belum diuji. Koreksi/Hapus retur aset yang telah menghentikan penyusutan tetap tertahan secara eksplisit, bukan diklaim didukung.
+
+
+### 11 Desember — gerbang QA paket ditutup; aturan dummy mengganti rehearsal tambahan
+
+Enam bridge pembayaran lulus native: Biaya bayar/pembalik; Pembelian27 bayar/pembalik; Jasa terima/koreksi; PenerimaanPenjualan47. Setiap firstpositive memakai overlap lock dua koneksi genuine, dua ACK sama, satu jurnal per kejadian, explicitreplay dan benturan payload/perusahaan tanpa mutasi. Jasa A400+B100→A300 menyisakan600; sumber/pendapatan/PPN9910 dan B tetap. PembelianPB-2026-3 kembali ke saldoAPawal; stok/pajak/sumber tidak berubah. Rujuk PAYMENT74-NATIVE-{BIAYA-v2,PURCHASE-final32,SERVICE-v2,SALES}.json.
+
+Invoice dariPengiriman kini terbukti memindahkan120.000minor dari12002 ke12001 setelah retur4/10, tanpa stok/HPP/pendapatan kedua. Penerimaan40000 menyisakanAR80000. Sourcehash tetap99f29fe6958bc7747d08db4589a638c2. Uji dua retur6 berebut sumber10 membuktikan satuACK dan satuP0003 di bawah lock sebenarnya; metadata periode pada DBrestore sintetis kemudian ditutup dan preview/writer ditolak tanpa jurnal setengah. Ini bukan bukti khusus pasangan retur-vs-invoice konkuren.
+
+DPbudgetguard terhubung pada reader pemasok dan graphSales existing: native supplier20jt−refund8jt=sisa12jt minor; modern DP333minor menghasilkan net300/PPN33, jurnal kas/UM/PPN tepat dan stok tetap. Uncovered taxable refundpreviewP0003; external tax cancellation tetapunsupported. Receipt NATIVE74-DP-BUDGET-DELTA-final32-modern.json memakai ulang supplierproof yang lulus, tidak mengulangnya.
+
+Runtimefinal binaryf097938.../sourcesf49ed57... actualChromium1366/390 masuk normal dan membaca3versi/4jurnal,0commands finansial. BuktiCRUD31 reused karena SQL/UI sama. Nativeasetworker+duaorderrace dan restore215tables tetapvalidterlingkup, bukan diklaimbackupfinalBeta.
+
+Pak Wahid menetapkan bahwa sampai app selesai, migrasi rutin data dummy tidak perlu rehearsalhistori/fullbackup tambahan; boleh menghapus data dummy jika diperlukan. Keputusan dicatat di rebuild/ATURAN-PENGEMBANGAN.md. Operatorheavy financial74_maintenance dan fixture histori73 yang belum tuntas **tidak menjadi jalur rilis ini**. Payload SQL yang sudah teruji tetap atomic dan memeriksa skema; ditambah mutexcanonical selama pemasangan. Beta preflightb914e9de menunjukkan213tabel/schema73 tepat, prepared0, tiga tabelhistori terkait0; reset belum diperlukan.
+
+Promosi menunggu targeted requiredchecks dan rolloutofficialweb+DBreader, lalu activation+runtimeversionreadback. FullCI NOT_RUN. Sesudah rilis terverifikasi, berhenti sesuai instruksiPakWahid dan analisis penyebab durasi; tidak membuka fitur berikutnya.

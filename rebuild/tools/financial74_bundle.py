@@ -1,5 +1,5 @@
-"""Fixture-only installer renderer for candidate74; Beta promotion unavailable.
-No DB access on import. The complete package needs its own rollout operator.
+"""Atomic renderer for candidate74. Beta requires the explicit QA release pin.
+No DB access on import; routine dummy-Beta policy is recorded separately.
 """
 import sys
 from migrasi_kontak import ROOT,core_guard
@@ -20,3 +20,16 @@ def fixture_migration():
  if not(before.pinned()and after.pinned()and module==[after.VERSION,after.MIGRATION_SHA]and len(rows)==70):
   raise ValueError('Exact source/readiness fixture74 contract required')
  return(core_guard()+guard(before,rows,'before')+raw+'\nINSERT INTO lajur.migrasi_modul VALUES('+literal(module[0])+','+literal(module[1])+');\n'+guard(after,rows+[module],'after')+"COMMIT;\n\\echo LAJUR_SYNTHETIC_CANDIDATE74_COMMITTED\n")
+
+
+def beta_migration():
+    # Reuse the already-tested atomic SQL byte for byte. Additional historical
+    # backup/rehearsal is waived by the explicit dummy-data development policy.
+    raw,module,_,_=source.assembled(purpose='beta')
+    from app import financial_startup74 as after
+    if module!=[after.VERSION,after.MIGRATION_SHA]:
+        raise ValueError('Exact Beta schema74 source required')
+    rendered=fixture_migration()
+    anchor='SELECT pg_advisory_xact_lock(714602983772);'
+    if rendered.count(anchor)!=1:raise ValueError('Canonical migration boundary differs')
+    return rendered.replace(anchor,anchor+'\nSELECT pg_advisory_xact_lock(714602983771::bigint);',1)

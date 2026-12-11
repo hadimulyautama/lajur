@@ -35,6 +35,7 @@ FRAGMENTS=('0074_financial_replay_core.sql','0074_financial_replay_bridge.sql',
 MODULES=('opening','purchase','receiving','transfer','conversion','sale','shipment','sales_return','purchase_return')
 # Old asset-only evidence remains immutable; this full composition needs its own review.
 PIN_PATH=ROOT/'docs/qa/direct_return74/PIN-INTEGRATED74-FINAL.json'
+RELEASE_PIN_PATH=ROOT/'docs/qa/direct_return74/RELEASE74-PIN.json'
 
 def base():
  _,module,paths,before=prior.assembled()
@@ -73,9 +74,20 @@ def probe_source():
  return source,hashlib.sha256(source.encode()).hexdigest(),paths,before
 
 def assembled(*,purpose):
- if purpose!='fixture':raise ValueError('Combined package release is incomplete; Beta assembly is blocked')
+ if purpose not in('fixture','beta'):raise ValueError('Explicit fixture or Beta purpose required')
  _,input_sha,paths,before=probe_source();receipt=json.loads(PIN_PATH.read_text())
  if receipt.get('status')!='PASS_INDEPENDENT_REVIEWED_ROLLBACK_CATALOGUE74' or receipt.get('scope')!='synthetic_integration_only' or receipt.get('source_input_sha256')!=input_sha:
   raise ValueError('Missing or stale independently reviewed catalogue74; no promotion')
  raw,paths,before=base();source=raw+'\n'+registry(before,receipt['pins'])
- return source,[VERSION,hashlib.sha256(source.encode()).hexdigest()],paths,before
+ module=[VERSION,hashlib.sha256(source.encode()).hexdigest()]
+ if purpose=='beta':
+  release=json.loads(RELEASE_PIN_PATH.read_text())
+  expected={'schema_install','native_payments_expense','native_payments_purchase','native_payments_service','native_payments_sales','dp_budget','asset_return_worker','sales_return_race_period','browser'}
+  artifacts={n:hashlib.sha256((ROOT/'backend/migrations'/n).read_bytes()).hexdigest()for n in FRAGMENTS}
+  if(release.get('status')!='SEALED_DUMMY_BETA_AFTER_TARGETED_QA'
+   or release.get('policy')!='dummy_beta_until_app_complete_20261211'
+   or release.get('module')!=module or release.get('source_input_sha256')!=input_sha
+   or release.get('migration_fragments')!=artifacts or set(release.get('proofs',{}))!=expected
+   or any(not(v.get('status','').startswith('PASS_')and len(v.get('sha256',''))==64)for v in release['proofs'].values())):
+   raise ValueError('Missing or stale targeted QA release receipt')
+ return source,module,paths,before

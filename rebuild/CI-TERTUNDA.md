@@ -1502,3 +1502,7 @@ Komposisi31fragmen, pin/metadata baru,22tesgate74/73 dan native readiness A/B TL
 
 ### 11 Desember — paket74 komposisi final32, masih lokal
 Pin final71f8d9ca/catalog4fe185ba; delta alias pengakuan65 dan dua budgetDP.11 tes metadata terarah, full73→32 rollback/install, TLS readiness, genuine65, tiga jurnal worker, dua urutan race dan restore215tabel lulus; rujuk docs/QA-RETUR-PENGIRIMAN74-CHECKPOINT.md dan raw INTEGRATED74-FINAL32-CHECKPOINT.json. Build runtime89ea6f1aa67a lulus; bukti unchanged digunakan ulang. CI penuh NOT_RUN, push/deploy belum, requiredchecks belum diputuskan. Native six-payment-bridge dan coupledtax/DP serta finaloperator/recovery masih HOLD. Fixture aktif untuk sisa QA, compiler selesai sudah dihapus.
+
+
+### Paket74 — QA native ditutup, promosi dummyBeta
+PAYMENT74-NATIVE-BIAYA-v2/PURCHASE-final32/SERVICE-v2/SALES semuanyaPASS untuk6bridge; DPcoupled+hold, oldassetworker/bothrace, unbilledcompetingreturns/closedperiod dan finalbrowser1366/390 lulus. Dua tes perubahanpromosi/rendersQL lulus; buktiunchanged dipakaiulang. User11Desember mencabut rehearsalhistori/fullbackup perfitur selama dummy; aturanrebuild/ATURAN-PENGEMBANGAN.md. CI penuh tetapNOT_RUN, targetedexact setelahpush belum; rollout/aktivasi belum. RELEASE74-PIN.json menyegelmodule71f8d9ca dan9receipt scopes, bukanpembenaranbypassrequiredchecks.

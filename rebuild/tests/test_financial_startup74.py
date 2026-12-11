@@ -29,7 +29,20 @@ class Contract(unittest.TestCase):
   import financial74_source as source
   _,module,_,rows=source.assembled(purpose='fixture')
   self.assertEqual(module,[gate.VERSION,gate.MIGRATION_SHA]);self.assertEqual(len(rows),70);self.assertTrue(gate.pinned())
-  with self.assertRaises(ValueError):source.assembled(purpose='beta')
+  import tempfile
+  with tempfile.TemporaryDirectory()as folder,patch.object(source,'RELEASE_PIN_PATH',Path(folder)/'missing.json'):
+   with self.assertRaises((ValueError,OSError)):source.assembled(purpose='beta')
+ def test_beta_requires_exact_release_payload_and_preserves_atomic_sql(self):
+  sys.path.insert(0,str(Path(__file__).resolve().parents[1]/'tools'))
+  import financial74_source as source,financial74_bundle as bundle,json,tempfile
+  release=json.loads(source.RELEASE_PIN_PATH.read_text())
+  self.assertEqual(source.assembled(purpose='beta')[1],[gate.VERSION,gate.MIGRATION_SHA])
+  sql=bundle.beta_migration()
+  self.assertEqual(sql.replace('\nSELECT pg_advisory_xact_lock(714602983771::bigint);','',1),bundle.fixture_migration())
+  with tempfile.TemporaryDirectory()as folder:
+   pin=Path(folder)/'stale.json';release['migration_fragments'][source.FRAGMENTS[0]]='0'*64;pin.write_text(json.dumps(release))
+   with patch.object(source,'RELEASE_PIN_PATH',pin):
+    with self.assertRaises(ValueError):source.assembled(purpose='beta')
  def test_metadata_contains_changed_writers_and_private_helpers(self):
   for name in('bayar_item_biaya','balik_pembayaran_item_biaya','_simpan_pembayaran27','terima_faktur_jasa','koreksi_penerimaan_jasa','simpan_penerimaan47','_snapshot_balik_pembelian26','_replay_pelunasan74','_komponen_pajak74'):
    self.assertIn(name,gate.FUNCTIONS)
