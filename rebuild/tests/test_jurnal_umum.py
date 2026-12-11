@@ -96,8 +96,23 @@ class UnifiedList(unittest.TestCase):
  def test_invalid_legacy_amount_does_not_break_list(self):
   for lines in [[],[None],[dict(debit='100',kredit=0)],[dict(debit=True,kredit=0)],[dict(debit=-1,kredit=0)]]:self.assertIsNone(d.display_total(lines))
  def test_empty_and_loading_keep_four_columns(self):
+  from html.parser import HTMLParser
+  class Columns(HTMLParser):
+   def __init__(self):super().__init__();self.header=False;self.names=[];self.cells=[]
+   def handle_starttag(self,tag,attrs):
+    if tag=='th':self.header=True
+    if tag=='td':self.cells.append(dict(attrs))
+   def handle_data(self,value):
+    if self.header:self.names.append(value)
+   def handle_endtag(self,tag):
+    if tag=='th':self.header=False
   for loading in [False,True]:
-   body=v.listing([],1,loading=loading);self.assertIn('colspan="4"',body);self.assertNotIn('<th>Status',body)
+   with self.subTest(loading=loading):
+    body=v.listing([],1,loading=loading);columns=Columns();columns.feed(body)
+    self.assertEqual(columns.names,['Nomor','Referensi','Tanggal','Jumlah'])
+    self.assertNotIn('<th>Status',body)
+    if loading:self.assertEqual(columns.cells,[]) # Loading is not a fake transaction row.
+    else:self.assertEqual([cell.get('colspan')for cell in columns.cells],['4'])
  def test_legacy_posted_cannot_manually_edit_or_repost(self):
   root=uuid4();row=dict(id=root,referensi='Biaya',tanggal=date(2026,12,4),baris=[dict(akun='A',debit=100,kredit=0)],revisi=1,jurnal_id=root,sumber=('Biaya','/biaya/dokumen/'+str(root)))
   body=v.legacy_detail(row,csrf='token',company=uuid4(),posting_enabled=True)
