@@ -1,5 +1,5 @@
 {
-  "status": "INDEPENDENT_REVIEW_READBACK_PENDING",
+  "status": "PASS_IN_SCOPE_AFTER_P2_FIX",
   "reviewer": "/root/ui98_financial_independent_review",
   "findings": [
     {
@@ -9,7 +9,7 @@
         "rebuild/app/jurnal_berulang_tampilan.py"
       ],
       "issue": "Hapus error branch skipped focus helper",
-      "disposition": "fixed;4newprofiles PASS; final source readback requested"
+      "disposition": "Fixed;4newprofiles PASS; independent final source/hash readback PASS"
     },
     {
       "severity": "EVIDENCE_QUALIFICATION",
@@ -20,5 +20,7 @@
   "no_other_P0_P1_found_in_review_scope": true,
   "visual_review": "after-ledger390 and after-journal390 consistent; full Back/shared shell remains integration gate",
   "scope": "five TimSatu renderers only, not allUI98",
-  "rerun_valid_tests": false
+  "rerun_valid_tests": false,
+  "reviewed_sha": "e112404ce6a4b5e7c2c4b259a84fc815f0f4fa7e",
+  "no_blocker_remaining_in_five_renderer_scope": true
 }

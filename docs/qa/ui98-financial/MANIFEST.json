@@ -62,7 +62,7 @@
     },
     {
       "path": "FINDINGS.json",
-      "sha256": "10de661a0d336c25f1d308a0f521e7df0c248857eec8f98445a853b53e9dd673"
+      "sha256": "34c8fccd45183e6fe169d2cbc07d1d843365ec20485a2ae73d8d0e54b6522376"
     },
     {
       "path": "DELETE-ERROR-FOCUS.json",
@@ -70,7 +70,7 @@
     },
     {
       "path": "INDEPENDENT-REVIEW.json",
-      "sha256": "17f0410ee0254fdcc48af29278effb98d1802e5154dec364261a8f63427a78f4"
+      "sha256": "9532c537d7b10cbbfa459068f073da0768a20df60d7022a65d7464c7573ee20d"
     }
   ],
   "scope_limits": [
@@ -78,7 +78,7 @@
     "CSS/error-focus deltas tested via real WebKit renderers; do not claim database from renderer-only probes",
     "native happy-path journal/tax action proof predates error-focus helper; helper delta covered separately with no changes to payload/submit/writer",
     "Root redirects login; no existing standalone Beranda/Pengaturan screens invented",
-    "Shared default list50 remains for TimTiga coordination; no per-page override",
+    "Shared default20 resolved by integrator after TimTiga handoff, documented separately; no per-page override",
     "TeamsTwo/Three handoffs and final combined browser regression still pending",
     "Native action receipt original-journal-preservation flag was not a measured assertion; explicitly qualified after independent review."
   ],

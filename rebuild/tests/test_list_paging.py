@@ -72,7 +72,7 @@ class RequestIsolation(unittest.IsolatedAsyncioTestCase):
         sizes=[10,20,50,100]*4
         result=await asyncio.gather(*(self.client.get('/stream?per_page='+str(n)) for n in sizes))
         self.assertEqual([r.text for r in result],[str(n)+'|'+str(n) for n in sizes])
-        self.assertEqual(p.size(),50)
+        self.assertEqual(p.size(),20)
         responses=await asyncio.gather(*(self.client.get('/produk?per_page='+str(n)+'&page=2') for n in sizes))
         self.assertEqual([r.json()['offset'] for r in responses],sizes)
     async def test_cookie_and_invalid_parameters_before_stream(self):
@@ -81,10 +81,19 @@ class RequestIsolation(unittest.IsolatedAsyncioTestCase):
         for query in ('per_page=0','per_page=15','per_page=200','per_page=20&per_page=50','page=0','versi_page=-1','page=1&page=2','page=100001'):
             r=await self.client.get('/stream?'+query);self.assertEqual(r.status_code,422,query)
         self.assertEqual((await self.client.get('/jurnal-umum?page=10001')).status_code,422)
+    async def test_fresh_default20_preserves_saved_size_and_explicit_override(self):
+        self.assertEqual((await self.client.get('/produk')).json()['size'],20)
+        self.assertEqual((await self.client.get('/jurnal-umum')).json()['size'],20)
+        saved=await self.client.get('/produk?page=2',headers={'Cookie':p.COOKIE+'=50'})
+        self.assertEqual((saved.json()['size'],saved.json()['offset']),(50,50))
+        explicit=await self.client.get('/produk?per_page=10&page=2',headers={'Cookie':p.COOKIE+'=50'})
+        self.assertEqual((explicit.json()['size'],explicit.json()['offset']),(10,10))
+        self.assertIn(p.COOKIE+'=10',explicit.headers['set-cookie'])
+
     async def test_all_sizes_offsets_and_no_silent_broadening(self):
         for n in (10,20,50,100):
             r=await self.client.get('/produk?per_page='+str(n)+'&page=3');self.assertEqual(r.json()['offset'],n*2)
         self.client.cookies.set(p.COOKIE,'bad')
-        self.assertEqual((await self.client.get('/produk')).json()['size'],50)
+        self.assertEqual((await self.client.get('/produk')).json()['size'],20)
 
 if __name__=='__main__':unittest.main()

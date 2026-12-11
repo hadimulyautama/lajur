@@ -41,7 +41,7 @@
   },
   {
     "id": "UI98-SHARED-001",
-    "owner": "Tim Tiga",
+    "owner": "Tim Satu integrator after handoff",
     "priority": "P1",
     "screens": [
       "shared list preference",
@@ -49,8 +49,8 @@
     ],
     "problem": "Source list_paging.Preferences.size=50 and book Selection fallback50; required default20",
     "evidence": "actual390ledger screenshot selected50; source#97 list_paging.py and buku_besar.py",
-    "status": "OPEN_COORDINATION_SHARED_OWNER",
-    "fix": "One shared-owner change; do not add per-page overrides"
+    "status": "VERIFIED_SHARED_DELTA",
+    "fix": "One DEFAULT_SIZE20 shared by helper/ledger fallback; valid saved preference retained;24targeted cases across3runs"
   },
   {
     "id": "UI98-FIXTURE-NOTE-001",
@@ -77,7 +77,7 @@
     "priority": "P2",
     "problem": "Early return on Hapus confirmation bypassed error focus suffix in both editors",
     "fix": "Append same helper on error to two Hapus branches; no change to form payload, button, request or writer",
-    "status": "VERIFIED_DELTA_PENDING_REVIEW_READBACK",
+    "status": "VERIFIED_INDEPENDENT_READBACK",
     "evidence": "DELETE-ERROR-FOCUS.json:4 before/after profiles manual/recurring1366/390,0business requests"
   }
 ]

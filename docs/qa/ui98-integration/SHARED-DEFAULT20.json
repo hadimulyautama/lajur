@@ -1,0 +1,39 @@
+{
+  "status": "PASS_SHARED_DEFAULT20_DELTA",
+  "implementation_owner": "Tim Satu integrator after final TimTiga handoff",
+  "standard": "User default20, choices10/20/50/100",
+  "behavior": "Fresh or invalid preference defaults20; valid saved size retained; explicit query overrides cookie; same helper controls displayed and SQL window size",
+  "runs": [
+    {
+      "file": "paging-delta.log",
+      "tests": 8,
+      "result": "PASS"
+    },
+    {
+      "file": "ledger-paging-delta.log",
+      "tests": 15,
+      "result": "PASS"
+    },
+    {
+      "file": "paging-new-case.log",
+      "tests": 1,
+      "result": "PASS_NEW_CASE_ONLY"
+    }
+  ],
+  "full_ci": false,
+  "schema_writer_permissions_changed": false,
+  "files": [
+    {
+      "path": "rebuild/app/list_paging.py",
+      "sha256": "fdbce6479666f04376b515bec3b6457537ff897c6e6898e9eb0cf88ca3e721c9"
+    },
+    {
+      "path": "rebuild/app/buku_besar.py",
+      "sha256": "7bb36e1ebc98e22ae765d141485ad8dc751637329cbff1a45dd31728951cfc3a"
+    },
+    {
+      "path": "rebuild/tests/test_list_paging.py",
+      "sha256": "aabbbe3887b2b0633551c4c2b48fee0cc6b3e32e3ac6471f6030bf2e351203e1"
+    }
+  ]
+}

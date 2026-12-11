@@ -3,9 +3,9 @@ from dataclasses import dataclass
 from datetime import date
 from .laba_rugi import Period,period,minor,InvalidRange
 from .sumber_nomor_jurnal import resolve
-from .list_paging import size as preferred_size,SIZES
+from .list_paging import size as preferred_size,SIZES,DEFAULT_SIZE
 
-LINE_PAGE=50
+LINE_PAGE=DEFAULT_SIZE
 
 class Invalid(ValueError):
     def __init__(self,message,field='form'):
@@ -20,8 +20,8 @@ class Selection:
     page:int=1
     detail:str=''
     line_page:int=1
-    page_size:int=50
-    line_size:int=50
+    page_size:int=DEFAULT_SIZE
+    line_size:int=DEFAULT_SIZE
     @property
     def limit(self):return self.page_size
 

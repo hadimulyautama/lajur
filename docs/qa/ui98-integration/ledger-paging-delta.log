@@ -1,0 +1,20 @@
+test_account_fanout_rejected_and_one_account_bound (test_buku_besar.Contract.test_account_fanout_rejected_and_one_account_bound) ... ok
+test_compact_headers_nojs_fallback_and_read_only_actions (test_buku_besar.Contract.test_compact_headers_nojs_fallback_and_read_only_actions) ... ok
+test_default_period_and_compact (test_buku_besar.Contract.test_default_period_and_compact) ... ok
+test_detail_eight_columns_balances_reference_and_empty_controls (test_buku_besar.Contract.test_detail_eight_columns_balances_reference_and_empty_controls) ... ok
+test_empty_and_overflow (test_buku_besar.Contract.test_empty_and_overflow) ... ok
+test_expanded_lazily_loads_without_heavy_initial_detail (test_buku_besar.Contract.test_expanded_lazily_loads_without_heavy_initial_detail) ... ok
+test_filter_preserves_independent_transaction_size (test_buku_besar.Contract.test_filter_preserves_independent_transaction_size) ... ok
+test_invalid_date_form_preserves_cookie_page_size (test_buku_besar.Contract.test_invalid_date_form_preserves_cookie_page_size) ... ok
+test_invalid_filters_and_period (test_buku_besar.Contract.test_invalid_filters_and_period) ... ok
+test_repeated_same_account_lines_are_not_collapsed (test_buku_besar.Contract.test_repeated_same_account_lines_are_not_collapsed) ... ok
+test_second_page_carry_is_server_derived (test_buku_besar.Contract.test_second_page_carry_is_server_derived) ... ok
+test_sizes_and_independent_line_window (test_buku_besar.Contract.test_sizes_and_independent_line_window) ... ok
+test_source_reference_escapes_and_carry_label (test_buku_besar.Contract.test_source_reference_escapes_and_carry_label) ... ok
+test_sql_period_order_rows_and_hide_zero_contract (test_buku_besar.Contract.test_sql_period_order_rows_and_hide_zero_contract) ... ok
+test_summary_keeps_exact_large_numeric_and_credit_sign (test_buku_besar.Contract.test_summary_keeps_exact_large_numeric_and_credit_sign) ... ok
+
+----------------------------------------------------------------------
+Ran 15 tests in 0.004s
+
+OK
