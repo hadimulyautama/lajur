@@ -1,0 +1,39 @@
+{
+  "original_head": "54053eebc3322c6bf709d4f31eb0cc6e366cc46a",
+  "tested_product_source": "39bd4b4242ec1be395344ae49a39484cfdac6da6",
+  "status": "TEST_FIXTURES_UPDATED_PRODUCT_UNCHANGED",
+  "changed_files": [
+    "rebuild/tests/test_jurnal_umum.py",
+    "rebuild/tests/test_master_cards70.py",
+    "rebuild/tests/test_pembelian_aset65_workspace.py",
+    "rebuild/tests/test_pembelian_bayar.py",
+    "rebuild/tests/test_pembelian_ppn_aset66.py",
+    "rebuild/tests/test_pengadaan67_ui.py",
+    "rebuild/tests/test_pengadaan_startup67.py",
+    "rebuild/tests/test_shell_stream.py"
+  ],
+  "original_ci": {
+    "targeted": "48868576389 failed old loading-row assertion",
+    "quote": "48868576148 SUCCESS",
+    "order": "48868576247 SUCCESS",
+    "recovery": "48868576440 SUCCESS"
+  },
+  "remaining_selected_files": 97,
+  "remaining_failures_resolved": [
+    "tax8to14 projection and unknown/stored rate evidence",
+    "gate65/66/67 explicit absence of successors74/73/72 in synthetic profiles",
+    "current nav actualDOM not CSSstringcount and explicit legacy flagprofile",
+    "paymenthistory default20 plus10/20/50/100, globalbalance unchanged",
+    "failed stream hides stale scaffold withretry",
+    "journalthead4 columns, no fake loading transactionrow"
+  ],
+  "local_results": {
+    "journal_shell_payment": "55PASS",
+    "asset_gate_fixtures": "48PASS",
+    "master_and_navigation": "25PASS",
+    "ci_policy_yaml": "1PASS using existing SDK PyYAML6.0.3 (same CIpin)"
+  },
+  "full_ci": "NOT_RUN",
+  "browser_and_build": "Reused exactly; no product or frontend change",
+  "runtime_changes": false
+}
