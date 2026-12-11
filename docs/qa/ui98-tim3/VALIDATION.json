@@ -1,0 +1,41 @@
+{
+  "base": "7f4e75239d14161f34670e819d56ca878eb80178",
+  "status": "PRIVATE_DELTA_READY_FOR_INTEGRATOR_REVIEW_BROWSER_GATES_OPEN",
+  "checks": {
+    "header_actual_script_dom": 24,
+    "python_delta": 12,
+    "header_asset_regressions": 25,
+    "total_unique_cases": 61,
+    "frontend_tsc": "PASS",
+    "production_frontend": "unchanged from98 basis; no identical build repeat",
+    "api_schema_acl_writers": "unchanged",
+    "full_ci": false
+  },
+  "browser": {
+    "live": "read-only97 viewport1363; masked receipt",
+    "candidate_after_delta": "not run by Tim Tiga",
+    "phone": "not run by Tim Tiga",
+    "integrator_previous_evidence": "separate referenced receipts; delta recheck required"
+  },
+  "review": "independent source review; TTL gap closed; no remaining concrete blocker for patch handoff",
+  "cleanup": {
+    "db_fixture_created": false,
+    "records_written": 0,
+    "workers_started": false,
+    "listeners_started": false,
+    "browser_tab_closed": true,
+    "dom_storage": "cleaned afterEach"
+  },
+  "coordination": "latest explicit ownership + integrator COORDINATION-UI98.md; notify_parent404 not delivered",
+  "excluded_future_features": [
+    "Tutup Buku",
+    "Neraca",
+    "Arus Kas"
+  ],
+  "production_sha256": {
+    "rebuild/app/header_navigasi.py": "59cf7d6274a7b5b6c9fc39f1611efb098fa0015f60fda6beae008410f038b13d",
+    "rebuild/app/pembelian_aset65_ui.py": "bc60a4bd4b0eaf08969c369050437233ff60c48a90745f6a6b10c9b30ac5daf7",
+    "rebuild/app/pembelian_aset65_web.py": "4dfeaa6e9c4b21f1fcbe37244c5fbd44674f1d834763317c19fb5ac03f2c6ceb",
+    "rebuild/app/pembelian_bayar_web.py": "27e8a040db47bb21881dcb8d661b639ec41fdaa183e9b5b04c60a9037d2280a2"
+  }
+}

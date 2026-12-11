@@ -155,6 +155,10 @@ def route(path, title='Halaman'):
             crumbs.append((collection+'/'+doc[1],'Detail Serah Terima'))
             current={'terima':'Terima','review':'Ubah Bukti Penguasaan','tolak':'Tolak','cabut':'Cabut'}.get(doc[2],'Periksa')+' Serah Terima'
         return '/pembelian-aset',[*crumbs,('',current)]
+    asset_journal=re.fullmatch(r'/pembelian-aset/('+_UUID+r')/jurnal/('+_UUID+r')',path)
+    if asset_journal:
+        detail='/pembelian-aset/'+asset_journal[1]
+        return '/pembelian-aset',[('/pembelian-aset','Pembelian Aset'),(detail,'Detail Pembelian'),('','Detail Jurnal')]
     if re.fullmatch('/pembelian/pembayaran/' + _UUID + '/hapus', path):
         return '/pembelian/tagihan', [('/pembelian/tagihan', 'Tagihan Pembelian'), ('', 'Hapus Pembayaran')]
     if re.fullmatch('/jurnal/' + _UUID, path):
@@ -381,39 +385,57 @@ SCRIPT = r'''<script>(()=>{
  for(const d of menus){d.addEventListener('toggle',()=>{if(!d.open){for(const child of d.querySelectorAll('details[open]'))child.open=false;}if(d.open)for(const other of menus)if(other!==d&&!other.contains(d)&&(other!==quick||narrow.matches))other.open=false;});}
  document.addEventListener('click',e=>{for(const d of menus)if(!d.contains(e.target)&&(d!==quick||narrow.matches))d.open=false;});
  document.addEventListener('keydown',e=>{if(e.key==='Escape'){const opened=menus.filter(d=>d.open&&(d!==quick||narrow.matches)&&d.getClientRects().length);const open=opened.find(d=>!opened.some(other=>other!==d&&d.contains(other)));if(open){e.preventDefault();open.open=false;open.querySelector('summary').focus({preventScroll:true});}}});
- const roots=['/aset-tetap','/pembelian-aset','/penawaran-aset','/biaya-dibayar-di-muka','/jurnal-umum','/jurnal-manual','/draf','/jurnal','/akun','/buku-besar','/kas-bank','/kontak','/produk','/pajak','/manufaktur','/persediaan','/pembelian','/penjualan','/biaya','/biaya-terutang','/laporan/laba-rugi'];
+ const roots=['/aset-tetap','/pembelian-aset','/penawaran-aset','/biaya-dibayar-di-muka','/jurnal-umum','/jurnal-manual','/draf','/jurnal','/akun','/buku-besar','/kas-bank','/kontak','/produk','/pajak','/manufaktur','/persediaan','/pembelian','/penjualan','/biaya','/biaya-terutang','/laporan/laba-rugi','/laporan/neraca-saldo'];
+ const contextId='[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}',contextUUID=new RegExp('^'+contextId+'$');
+ const reversalContext=new RegExp('^/pembelian-aset/(?:'+contextId+'/form/balik|dokumen/'+contextId+'/keuangan/balik)$');
  function safe(value){try{const u=new URL(value,location.origin);if(u.origin!==location.origin||u.username||u.password||/%2f|%5c|\\|[\x00-\x1f]/i.test(u.pathname)||!roots.some(r=>u.pathname===r||u.pathname.startsWith(r+'/'))||/\/(?:api|cari|pratinjau|export|ekspor|unduh)(?:\/|$)/.test(u.pathname))return null;
-  const out=new URL(u.pathname,location.origin);for(const[k,v]of u.searchParams){if(k==='company'&&v!==main.dataset.company)return null;if((/^(?:page|per_page|tab|q|cari|status|sisi|akun|dari|sampai|tanggal|tanggal_awal|tanggal_akhir|mulai|awal|akhir|gudang|produk|kontak|penerima|urut|jenis|tipe|mode|tampilan|grup|aktif|baru|company|halaman|baris|baris_per_page|rincian|kosong)$/.test(k)||/^[a-z_]{1,30}_page$/.test(k))&&v.length<=200)out.searchParams.append(k,v)}return out.pathname+out.search;
+  const out=new URL(u.pathname,location.origin);for(const[k,v]of u.searchParams){if(k==='company'&&v!==main.dataset.company)return null;
+   const context=u.pathname==='/persediaan/kartu-stok'&&(k==='barang'&&contextUUID.test(v)||['qg','qb'].includes(k)&&v.length<=160&&!/[\x00-\x1f\x7f]/.test(v))||k==='asal'&&reversalContext.test(u.pathname)&&contextUUID.test(v)||u.pathname==='/laporan/neraca-saldo'&&k==='nol'&&['','1'].includes(v);
+   if((context||/^(?:page|per_page|tab|q|cari|status|sisi|akun|dari|sampai|tanggal|tanggal_awal|tanggal_akhir|mulai|awal|akhir|gudang|produk|kontak|penerima|urut|jenis|tipe|mode|tampilan|grup|aktif|baru|company|halaman|baris|baris_per_page|rincian|kosong)$/.test(k)||/^[a-z_]{1,30}_page$/.test(k))&&v.length<=200)out.searchParams.append(k,v)}return out.pathname+out.search;
  }catch(e){return null}}
  const key='lajur.navigation.v1:'+main.dataset.actor+':'+main.dataset.company,now=()=>Date.now(),ttl=30*60*1000;
+ function fresh(at,age=ttl){return typeof at==='number'&&Number.isFinite(at)&&at>now()-age;}
+ function entryURL(entry){return entry&&fresh(entry.at)&&typeof entry.url==='string'?safe(entry.url):null;}
  let state={links:{},restore:null};
- try{const raw=JSON.parse(sessionStorage.getItem(key)||'null');if(raw&&raw.at>now()-ttl&&raw.links&&typeof raw.links==='object')state=raw}catch(e){}
- function save(){try{state.at=now();const entries=Object.entries(state.links).filter(([p,v])=>safe(p)&&v&&safe(v.url)&&v.at>now()-ttl).sort((a,b)=>b[1].at-a[1].at).slice(0,40);state.links=Object.fromEntries(entries);sessionStorage.setItem(key,JSON.stringify(state));}catch(e){}}
+ try{const raw=JSON.parse(sessionStorage.getItem(key)||'null');if(raw&&fresh(raw.at)&&raw.links&&typeof raw.links==='object')state=raw}catch(e){}
+ function save(){try{state.at=now();const entries=Object.entries(state.links).filter(([p,v])=>safe(p)&&entryURL(v)).sort((a,b)=>b[1].at-a[1].at).slice(0,40);state.links=Object.fromEntries(entries);if(state.restore&&!entryURL(state.restore))state.restore=null;sessionStorage.setItem(key,JSON.stringify(state));}catch(e){}}
  const current=document.querySelector('.page-location')?.dataset.navigationPath||location.pathname;
- if(state.arrival&&state.arrival.at>now()-60000&&state.arrival.requested==='/biaya/dokumen/baru'&&/^\/biaya\/dokumen\/[0-9a-f-]{36}$/.test(current)&&new URLSearchParams(location.search).get('baru')==='1'){state.links[current]=state.arrival.entry;state.arrival=null;save();}
+ if(state.arrival&&fresh(state.arrival.at,60000)&&entryURL(state.arrival.entry)&&state.arrival.requested==='/biaya/dokumen/baru'&&/^\/biaya\/dokumen\/[0-9a-f-]{36}$/.test(current)&&new URLSearchParams(location.search).get('baru')==='1'){state.links[current]=state.arrival.entry;state.arrival=null;save();}
  const back=document.getElementById('page-back'),fallback=back?.getAttribute('href'),initiallyHidden=back?.hidden;
- function applyBack(){const entry=state.links[current];if(entry&&entry.at>now()-ttl&&safe(entry.url)&&new URL(entry.url,location.origin).pathname!==current){back.href=safe(entry.url);back.hidden=false;}else if(back){back.href=fallback;back.hidden=initiallyHidden;}}if(back)applyBack();
+ function resolvedParent(){
+  if(!new RegExp('^/pembelian/pembayaran/'+contextId+'/hapus$').test(current))return null;
+  const value=main.querySelector('[data-navigation-parent]')?.getAttribute('data-navigation-parent'),target=value&&safe(value);
+  return target&&new RegExp('^/pembelian/(?:tagihan/|penyelesaian/dokumen/|pembayaran/tagihan/)'+contextId+'$').test(new URL(target,location.origin).pathname)?target:null;
+ }
+ function applyBack(){if(!back)return;const target=entryURL(state.links[current]),parent=resolvedParent();if(target&&new URL(target,location.origin).pathname!==current){back.href=target;back.hidden=false;}else{back.href=parent||fallback;back.hidden=parent?false:initiallyHidden;}}if(back){applyBack();new MutationObserver(()=>applyBack()).observe(main,{childList:true,subtree:true});}
  const pending=()=>[...main.querySelectorAll('form')].some(f=>f.dataset.headerSubmitted==='1'||f.dataset.uncertain==='1'||f.dataset.sent==='1'||f.querySelector('[data-engine-transport],[data-engine-submitted-status]'));
  function checkLink(){return main.querySelector('[data-journal-transport-check] a[href], [data-engine-recovery] a[href]')}
  function warn(){if(document.getElementById('navigation-dialog')?.open)document.getElementById('menu-close')?.click();const alert=document.getElementById('navigation-pending');alert.replaceChildren(document.createTextNode('Simpan sedang diproses atau hasilnya belum diketahui. Periksa hasil sebelum meninggalkan halaman; kembali tidak membatalkan transaksi. '));const check=checkLink();if(check&&safe(check.href)){const link=check.cloneNode(true);link.textContent='Periksa hasil';link.dataset.navOutcome='1';alert.append(link);}alert.hidden=false;alert.tabIndex=-1;alert.focus();}
  document.addEventListener('submit',e=>{const f=e.target;if(e.defaultPrevented||f.method.toLowerCase()!=='post'||!main.contains(f))return;const action=e.submitter?.value||'';if(['lihat','cari','tambah','hitung','pratinjau','hapus_item','periksa'].includes(action)||/^(salin|hapus|hapusbaris):[0-9]{1,2}$/.test(action))return;f.dataset.headerSubmitted='1';});
  document.addEventListener('click',e=>{
   const a=e.target.closest('a[href]');if(!a||e.button!==0||e.metaKey||e.ctrlKey||e.shiftKey||e.altKey||a.target==='_blank'||a.hasAttribute('download'))return;
+  if(a.hasAttribute('data-nav-back'))applyBack();
   const target=safe(a.href);const outcome=a.hasAttribute('data-nav-outcome')||a.closest('[data-journal-transport-check],[data-engine-recovery]');
   if(pending()&&!outcome&&!(a.getAttribute('href')||'').startsWith('#')){e.preventDefault();e.stopImmediatePropagation();warn();return;}
   if(!target||!safe(location.href)||a.closest('#main-navigation')||a.closest('.account-menu'))return;
   const dest=new URL(target,location.origin).pathname;
-  if(a.hasAttribute('data-nav-back')||a.closest('#page-breadcrumb')||state.links[current]&&new URL(state.links[current].url,location.origin).pathname===dest){
-   const entry=state.links[current];if(entry&&safe(entry.url)&&new URL(entry.url,location.origin).pathname===dest){a.href=safe(entry.url);state.restore={...entry,path:dest};save();}return;
-  }
   if(dest===current)return;
+  const backControl=a.hasAttribute('data-nav-back')||a.closest('#page-breadcrumb'),parent=resolvedParent()||fallback;
+  if(backControl||parent&&new URL(parent,location.origin).pathname===dest){
+   const entry=state.links[current],returnURL=entryURL(entry),sameParent=returnURL&&new URL(returnURL,location.origin).pathname===dest;
+   // Explicit links keep their own query. Only an unqualified breadcrumb/Back
+   // may recover its prior filter; a canonical cancel never creates a reverse origin.
+   if(backControl&&sameParent&&!new URL(target,location.origin).search)a.href=returnURL;
+   const actual=safe(a.href);state.restore=sameParent&&actual===returnURL?{...entry,path:dest}:null;
+   const reverse=entryURL(state.links[dest]);if(reverse&&new URL(reverse,location.origin).pathname===current)delete state.links[dest];save();return;
+  }
   let url=safe(current===location.pathname?location.href:current),y=scrollY,anchor='';
   const row=a.closest('[data-navigation-list-page]');
   if(row){const u=new URL(url,location.origin);u.searchParams.set(row.dataset.navigationListKey||'page',row.dataset.navigationListPage);url=safe(u.href);anchor=target;if(u.search!==location.search)y=0;}
   state.links[dest]={url,y,anchor,at:now()};state.arrival={requested:dest,entry:state.links[dest],at:now()};save();
  },true);
- function restore(){const r=state.restore;if(!r||r.path!==location.pathname||!safe(r.url))return;let attempts=0;
-  const run=()=>{const loading=document.getElementById('loading-state');if(loading&&getComputedStyle(loading).display!=='none'){if(++attempts<100)setTimeout(run,100);return;}
+ function restore(){const r=state.restore;if(!r||r.path!==location.pathname)return;if(!entryURL(r)){state.restore=null;save();return;}let attempts=0;
+  const run=()=>{if(!entryURL(r)){state.restore=null;save();return;}const loading=document.getElementById('loading-state');if(loading&&getComputedStyle(loading).display!=='none'){if(++attempts<100)setTimeout(run,100);return;}
    state.restore=null;save();let anchor=null;if(r.anchor)anchor=[...main.querySelectorAll('a[href]')].find(a=>safe(a.href)===r.anchor&&!a.closest('#page-scaffold')&&a.getClientRects().length);
    if(anchor){anchor.focus({preventScroll:true});anchor.scrollIntoView({block:'center'});}else scrollTo(0,Math.max(0,Math.min(Number(r.y)||0,1000000)));
   };run();}
