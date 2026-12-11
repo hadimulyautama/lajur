@@ -166,6 +166,22 @@ def _ui(request, session, ident, revision, key, values, choices=None, *, focus=N
             + (f'<p><a href="{URL}/{ident}/posting">Periksa dan posting draf tersimpan</a></p>' if enabled and revision else '') + FORM_BEHAVIOR+ui69.STYLES+'</div>')
 
 
+@router.get(URL + '/pilihan-penerima')
+def pilihan_penerima(request: Request, company: UUID, q: str = '', page: int = 1, selected: str = ''):
+    from . import dokumen_biaya_gate as feature, dokumen_biaya_penerima as recipients
+    from .persediaan_forms import checked_json
+    session=_ref(request)
+    if not feature.enabled():raise HTTPException(404,'Biaya sedang disiapkan.')
+    web._check_company(session,company)
+    try:
+        with web._principal(session,read_snapshot=True)as conn:
+            if not feature.ready(conn):raise HTTPException(503,'Pilihan penerima belum siap. Isian tetap.')
+            result=recipients.page(conn,session[1],q,page,selected)
+    except ValueError as exc:return checked_json(request,session,dict(error=str(exc)),422)
+    except psycopg.Error:return checked_json(request,session,dict(error='Pilihan penerima belum dapat dimuat. Isian tetap; coba lagi.'),503)
+    return checked_json(request,session,result)
+
+
 @router.get(URL + '/baru')
 def baru(request: Request):
     _ref(request)

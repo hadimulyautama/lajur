@@ -2,7 +2,7 @@
 FORM_BEHAVIOR = r'''<style>
 .biaya-editor [hidden]{display:none!important}.biaya-editor .form-grid>*{min-width:0}
 /* Native fallback choices keep their full value and a six-pixel focus allowance. */
-.biaya-editor .biaya-field{overflow:hidden;padding:6px;margin:-6px}
+.biaya-editor .biaya-field:not(:has(>[data-lajur-choice-root])){overflow:hidden;padding:6px;margin:-6px}
 .biaya-js-only input[type=checkbox]{width:auto;min-height:20px;margin-right:10px}
 .biaya-editor .biaya-layout{display:grid;grid-template-columns:minmax(0,1fr) 320px;gap:22px;align-items:start}
 .biaya-editor .biaya-summary{position:sticky;top:20px;min-width:0}
@@ -78,6 +78,33 @@ FORM_BEHAVIOR = r'''<style>
   });
   later.addEventListener('change',()=>{ui.later=later.checked;rows.forEach((row,i)=>{if(!ui.rows[i].custom)row._switchPayment(ui.later?'terutang':'langsung');});write();});
   const company=form.elements.namedItem('company').value;
+  const recipientBoxes=[...form.querySelectorAll('[data-expense-recipient]')];
+  const contactFallback=form.querySelector('.biaya-contact-search');
+  const recipientMounts=()=>{
+   if(contactFallback)contactFallback.hidden=recipientBoxes.length>0&&recipientBoxes.every(box=>
+    box.querySelector(':scope > [data-lajur-choice-root] [role="combobox"]')&&box.querySelector(':scope > select.lajur-native-choice'));
+  };
+  const recipientObserver=new MutationObserver(recipientMounts);
+  recipientObserver.observe(form,{childList:true,subtree:true});
+  for(const box of recipientBoxes){
+   const select=box.querySelector('select'),cache=new Map([...select.options].filter(option=>option.value).map(option=>[option.value,{value:option.value,label:option.textContent}]));
+   box.lajurChoicePort={
+    load:async(q,page,signal)=>{
+     const params=new URLSearchParams({company,q,page:String(page)});if(select.value)params.set('selected',select.value);
+     const response=await fetch('/biaya/dokumen/pilihan-penerima?'+params,{credentials:'same-origin',cache:'no-store',redirect:'error',signal});
+     const data=await response.json();if(!response.ok)throw Object.assign(new Error(data.error||data.detail||'Pilihan penerima belum dapat dimuat.'),{status:response.status});
+     if(signal.aborted||!form.isConnected)throw new DOMException('Lookup cancelled','AbortError');
+     if(data.selected_extra)cache.set(data.selected_extra.value,data.selected_extra);
+     for(const item of data.items||[])cache.set(item.value,item);
+     return data;
+    },
+    selected:()=>select.value?(cache.get(select.value)||{value:select.value,label:select.selectedOptions[0]?.textContent||select.value}):null,
+    commit:item=>{if(item){cache.set(item.value,item);if(![...select.options].some(option=>option.value===item.value))select.append(new Option(item.label,item.value));}select.value=item?.value||'';},
+    context:()=>company
+   };
+   box.dataset.lajurChoiceReady='1';
+  }
+  recipientMounts();
   const requestTimeout=15000;
   async function preview(){
    if(!form.isConnected||submitting)return;
@@ -190,7 +217,7 @@ FORM_BEHAVIOR = r'''<style>
   const restore=event=>{if(event.persisted&&form.isConnected){submitting=false;pendingButtons?.forEach(([button,disabled])=>button.disabled=disabled);pendingButtons=null;form.closest('.biaya-editor-region').removeAttribute('aria-busy');form.closest('.biaya-editor-region').querySelector('[data-form-action-status]').hidden=true;form.querySelectorAll('[aria-disabled]').forEach(e=>e.removeAttribute('aria-disabled'));invalidate(true);}};
   form.closest('.biaya-editor-region').addEventListener('click',event=>{const link=event.target.closest('a[href]');if(link&&!event.ctrlKey&&!event.metaKey&&!event.shiftKey&&event.button===0&&link.target!=='_blank')leave();});
   window.addEventListener('pagehide',leave);window.addEventListener('pageshow',restore);
-  form._biayaDispose=()=>{leave();window.removeEventListener('pagehide',leave);window.removeEventListener('pageshow',restore);};
+  form._biayaDispose=()=>{leave();recipientObserver.disconnect();window.removeEventListener('pagehide',leave);window.removeEventListener('pageshow',restore);};
   invalidate(true);
  }
  document.querySelectorAll('.biaya-editor').forEach(init);
