@@ -3,7 +3,7 @@ import {useForm} from 'react-hook-form';
 import {SearchSelect,ChoiceAccessChanged,type Choice,type LoadChoices} from '../components/SearchSelect';
 import {useDocumentGuard} from '../components/useDocumentGuard';
 import {quantity} from '../receiving/api';
-import {ApiError,accessChanged,call,remember,forget,acknowledge,scope,type Command,type Pending,type Schema,type Session} from './api';
+import {ApiError,accessChanged,call,date,remember,forget,acknowledge,scope,type Command,type Pending,type Schema,type Session} from './api';
 import {SalesReturnImpact} from './Impact';
 type Values={returned_on:string;quantity:string;reason:string;fiscal_reference:string;fiscal_on:string;fiscal_confirmed:boolean};
 type Props={session:Session;source:Schema['SalesReturnSource'];stored?:Schema['SalesReturnStored'];preset?:Schema['SalesReturnStored'];action?:'update'|'delete';onCancel:()=>void;onAccessLost:()=>void;onUncertain:(pending:Pending)=>void;onApplied:(ack:Schema['SalesReturnApplied'])=>void};
@@ -58,14 +58,14 @@ export function ReturnForm({session,source,stored,preset,action,onCancel,onAcces
   }
   if(ack&&current()){completed.current=true;guard.release();onApplied(ack);}
  });
- return <form className="receiving-section" onSubmit={submit} aria-busy={busy}>
+ return <form className="receiving-section sales-return-form" onSubmit={submit} aria-busy={busy}>
    <div className="receiving-heading"><div><h2>{deleting?'Hapus':action?'Ubah':'Tambah'} Retur Pengiriman</h2><p>{stored?.summary.number&&<>{stored.summary.number} · </>}{source.summary.number} · {source.summary.customer.label}</p></div><button type="button" className="btn btn-outline-secondary" disabled={busy||uncertain} onClick={cancel}>← Kembali</button></div>
   <fieldset disabled={busy||uncertain||!session.capabilities.write} style={{border:0,padding:0,minWidth:0}}>
    {saveError&&<p role="alert" className="receiving-error">{saveError}</p>}
    {!source.current_capacity?.can_create&&<p role="alert">{source.hold_reason??'Pengiriman ini belum dapat diretur.'}</p>}
    <dl className="receiving-facts"><div><dt>Barang</dt><dd>{source.item.label}</dd></div><div><dt>Jumlah dikirim</dt><dd>{source.item.delivered_quantity} {source.item.unit}</dd></div><div><dt>Dapat diretur</dt><dd>{source.current_capacity?source.current_capacity.quantity_available+' '+source.item.unit:'Belum dapat ditentukan'}</dd></div></dl>
-   <p className="receiving-note">Kondisi barang: <strong>layak jual</strong>. Barang akan kembali ke persediaan gudang tujuan. Barang rusak atau karantina belum didukung pada alur ini.</p>
-   {deleting?<p>Hapus membalik catatan retur pada tanggal asal. Pengiriman dan jurnal asal tetap tersimpan; tidak ada refund kas.</p>:<div className="field-grid">
+   <p className="receiving-note">{deleting?'Hapus membalik gerakan retur pada tanggal asal. Pengurangan stok ditunjukkan pada pratinjau.':<>Kondisi barang: <strong>layak jual</strong>. {action?'Jumlah lama diganti dengan jumlah koreksi; perubahan stok mengikuti selisih pada pratinjau.':'Barang akan kembali ke persediaan gudang tujuan.'} Barang rusak atau karantina belum didukung pada alur ini.</>}</p>
+   {deleting?<p>Tanggal retur asal: <strong>{date(old?.returned_on??values.returned_on)}</strong>. Pengiriman dan jurnal asal tetap tersimpan; tidak ada refund kas.</p>:<div className="field-grid">
     <label>Tanggal retur{action?' asal':''}<input type="date" min={source.summary.date} max={session.today} readOnly={!!action} {...form.register('returned_on',{required:true})}/></label>
     <label>Jumlah kembali ({source.item.unit})<input inputMode="decimal" autoComplete="off" {...form.register('quantity',{required:true,validate:v=>!!quantity(v)||'Masukkan jumlah lebih dari nol, maksimal enam desimal.'})} aria-invalid={!!form.formState.errors.quantity} aria-describedby="return-quantity-error"/>{form.formState.errors.quantity&&<span role="alert" id="return-quantity-error">{form.formState.errors.quantity.message}</span>}</label>
     <SearchSelect label="Gudang tujuan" value={warehouse} onChange={v=>{setWarehouse(v);setChoiceDirty(true);}} load={loadWarehouses} scope={scope(session).join(':')+':return-warehouse'} required onAccessChanged={onAccessLost}/>

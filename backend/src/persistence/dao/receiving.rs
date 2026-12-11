@@ -301,14 +301,14 @@ impl Dao {
 mod failure_tests {
     use super::known_business_message;
     #[test]
-    fn sales_return_command_requires_the_write_transaction_and_unsealed_read_does_not() {
+    fn sales_return_command_requires_the_write_transaction_and_status_does_not() {
         use super::Rpc;
         assert!(Rpc::SalesReturnApply.writing());
         assert!(!Rpc::SalesReturnRead.writing());
         assert!(!Rpc::SalesReturnPreview.writing());
         assert!(!Rpc::SalesReturnStatus.writing());
         assert!(super::unavailable_for(Rpc::SalesReturnApply).message.starts_with("Retur Pengiriman"));
-        assert!(crate::persistence::dao::sales_returns::REGISTRY_SHA.is_none());
+        assert_eq!(crate::persistence::dao::sales_returns::REGISTRY_SHA,Some("3e51b41a26c652db0e6ebb906d1d6e1eab29841a7dfbff2dc92e2110ebdfd30a"));
     }
     #[test]
     fn unavailable_message_uses_the_requested_module() {

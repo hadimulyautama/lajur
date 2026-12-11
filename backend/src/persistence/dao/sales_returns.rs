@@ -1,8 +1,8 @@
-//! Unsealed until the full74 composition, DTO façade and independent pins pass.
-//! None is deliberate: no env override can enable a partial financial writer.
-pub const REGISTRY_SHA:Option<&str>=None;
-pub const PRESENT_SQL:&str="SELECT to_regprocedure('lajur.registri_retur_penjualan74()')IS NOT NULL";
-pub const REGISTRY_SQL:&str="SELECT lajur.registri_retur_penjualan74()";
+//! Exact reviewed combined74 fixture contract; no environment pin override.
+//! Beta assembly remains blocked until end-to-end and release gates pass.
+pub const REGISTRY_SHA:Option<&str>=Some("3e51b41a26c652db0e6ebb906d1d6e1eab29841a7dfbff2dc92e2110ebdfd30a");
+pub const PRESENT_SQL:&str="SELECT to_regprocedure('lajur.registri_inti_keuangan74()')IS NOT NULL";
+pub const REGISTRY_SQL:&str="SELECT lajur.registri_inti_keuangan74()";
 // Keep the existing dispatcher envelope. Materialize one invocation so even the
 // writing branch cannot be evaluated twice while checking its result kind.
 // A mismatched envelope becomes NULL: typed deserialization fails before COMMIT.

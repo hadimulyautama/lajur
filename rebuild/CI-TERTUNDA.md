@@ -1488,3 +1488,13 @@ checks exact. Registry API Retur masihNone dan assemblerBeta fail closed. Tidak
 mengaktifkan rute atau menyebut UI komponen sebagai fitur live. Readback Beta
 terakhir tetap foundation92 `28b1ab63...`, deployment `c6c469d2...`, staged kosong;
 tidak ada perubahan Railway dalam pekerjaan ini.
+
+
+### Paket74 — 11 Desember, exact61c3a06
+
+FullCI NOT_RUN; belum push/PR/deploy. Reuse31frontend dan12runtime terbatas sesuai sumber/config, bukan fullsuite/HTTP→PG. SQL API1 genuine/TLS lulus DDL rollback, reader tenant, lifecycle/replay/status dan delta legacy formatter multiline;98jurnal seimbang dan semua jurnal awal utuh. Run selesai diarsip privat dan container dihapus. Rincian hash dan satu kegagalan native yang sudah diperbaiki ada di QA-RETUR-PENGIRIMAN74-CHECKPOINT.md. RegistryAPI None; finalassembly/readiness/seal, HTTP/browser, recovery73, graphPPNDP, race/cutoff, aset historis/worker dan backup/restore/rollback gabungan tetap gerbang. Beta terakhir foundation92; tidak ada mutasi Railway.
+
+
+### Integrasi74 11Desember — module3e51b41 (fixture only)
+
+Komposisi31fragmen, pin/metadata baru,22tesgate74/73 dan native readiness A/B TLS lulus. 7ingress+4shell+4bootstrap+3presentasidelta, TypeScript/Vite dan buildruntime e72b499 lulus;31UI/12runtime lama reused terbatas pada cakupan unchanged. ActualChromium1366/390 menutup Batal, satucreate, DuplikatBatal, Ubah/Hapus, tenantdenied dan riwayat3versi/4jurnal; create200 sesuaiOpenAPI tidakdirepost sesudah kesalahanharness201. Compiler/cache selesai dibersihkan; fixturePG masihaktif untuk delta tersisa. FullCI NOT_RUN, belumpush/PR/deploy. DPbudgetbridge c59 source-only belumassembler; nativeDP/replay/race/historicalasset65/requestrecovery/finalrestore+operator/requiredchecks masihgerbang. Detail receipts/hash/limitations ada di QA-RETUR-PENGIRIMAN74-CHECKPOINT.md.

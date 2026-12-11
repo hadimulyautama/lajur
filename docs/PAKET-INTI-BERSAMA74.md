@@ -151,3 +151,15 @@ Retur unbilled kini juga lulus SQL genuine Ubah4→2→Hapus dan replay, termasu
 ### Checkpoint 10 Desember — sambungan Retur, belum rilis
 
 Lihat `QA-RETUR-PENGIRIMAN74-CHECKPOINT.md` bagian terakhir untuk bukti aktual, bukan status fixture aktif historis. Independent SQL38tahap mencakup invoice setelah retur dan lifecycle legacy invoice-return; lab selesai, bukti diarsip privat dan container dihapus. Adaptor React/API lokal bertambah: daftar/detail/form/riwayat dan pemulihan exact,12tes runtime tanpaDB serta27tes frontend transport sintetis lulus. Pin API masihNone dan shell/ingress belum terbuka; DTO/reader native dan browser→PG belum selesai. Tidak menganggap ini penyatuan pembayaran/PPNDP yang tuntas atau izin rilis parsial. Paket tetap HOLD sampai graph PPNDP, request recovery73, integrasi penuh dan gerbang pemulihan/rollout lulus.
+
+
+### Checkpoint11Desember — kontrak PPN/DP dan API
+
+Sumber61c3a06; adaptor SQL API Retur telah diuji genuine-role/TLS, alasan multiline diperbaiki pada writer/proof bersama. Lab API1 selesai/diarsip/dihapus. Rujuk QA-RETUR-PENGIRIMAN74-CHECKPOINT.md untuk bukti exact dan batas; paket tetap HOLD, tidak ada rilis parsial.
+
+Review pajak independen65/66/70/71: DP pemasok adalah nominal utuh kas/uang muka, bukan hanya neto dan tidak mencatat PPN DP terpisah. Alokasi Drutang/CrDP; refund Drkas/CrDP, tanpa stok atau PPN. Sisa mengurangi alokasi dan refund tepat sekali. PPN tagihan aset66 memakai komponen sumber bersama60; konfirmasi belum_dicatat tetap diperlukan. Kasus PPN DP yang sudah dicatat tidak otomatis didukung. Anggaran74 masih helper scalar tanpa callsite bisnis; tidak boleh disebut graph tertaut selesai. Penjualan49 sudah mempunyai coverage/attribution/use/refund; refundDP kena pajak yang memerlukan pembatalan eksternal tetap ditahan. Integrasi harus memperoleh fakta efektif di bawah lock, bukan kapasitas dari cutoff laporan atau angka klien. Jangan membuat kebijakan pajak baru diam-diam.
+
+
+### Checkpoint integrasi31 dan UI aktual
+
+Lihat bagian terbaru QA-RETUR-PENGIRIMAN74-CHECKPOINT.md. Komposisi31 module3e51b41 dan metadatafixture disegel/direview; shell/API/ReactRetur lulusactualChromium desktop/HP lewat login dan alur staf, denganstok/jurnal/isolasi, tanpa mengulangcreateberACK. EmpatP2UI/UX ditutup lewatdelta baca-saja, bukan lifecycleulang. PaketbelumBeta; DPbudgetbridgec59 source-only, dan matrikspembayaran/race/asethistoris65/recovery/restoreoperator masihharusditutup. Satu rilis gabungan tetapberlaku.

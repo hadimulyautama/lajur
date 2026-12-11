@@ -79,6 +79,10 @@ from .supplier_money_api import router as supplier_money_api_router
 app.include_router(supplier_money_api_router)
 from .lot_conversion_api import router as lot_conversion_api_router
 app.include_router(lot_conversion_api_router)
+from .sales_returns_api import router as sales_returns_api_router
+from .sales_returns_web import router as sales_returns_web_router
+app.include_router(sales_returns_api_router)
+app.include_router(sales_returns_web_router)
 from .pengadaan67_web import router as pengadaan67_router
 app.include_router(pengadaan67_router)
 from .pembelian_web import router as pembelian_router

@@ -15,9 +15,26 @@ FRAGMENTS=('0074_financial_replay_core.sql','0074_financial_replay_bridge.sql',
  '0074_purchase_return_asset_read.sql','0074_purchase_return_asset_preview.sql',
  '0074_purchase_return_asset_effect.sql','0074_purchase_return_asset_apply.sql',
  '0074_purchase_return_asset_guards.sql','0074_purchase_return_asset_read_model.sql',
- '0074_purchase_return_asset_read_extensions.sql')
+ '0074_purchase_return_asset_read_extensions.sql',
+ '0074_sales_unbilled_return_sources.sql',
+ '0074_sales_return_reference.sql',
+ '0074_sales_return_details.sql',
+ '0074_sales_return_capacity.sql',
+ '0074_sales_return_history.sql',
+ '0074_sales_return_source_adapter.sql',
+ '0074_sales_return_planner.sql',
+ '0074_sales_return_preview_entry.sql',
+ '0074_sales_return_write.sql',
+ '0074_sales_return_correction.sql',
+ '0074_sales_return_api_intent.sql',
+ '0074_sales_return_api_source.sql',
+ '0074_sales_return_api_read.sql',
+ '0074_sales_return_api_preview.sql',
+ '0074_sales_return_entry.sql',
+ '0074_sales_return_lot_pin.sql')
 MODULES=('opening','purchase','receiving','transfer','conversion','sale','shipment','sales_return','purchase_return')
-PIN_PATH=ROOT/'docs/qa/direct_return74/PIN-SEALED74.json'
+# Old asset-only evidence remains immutable; this full composition needs its own review.
+PIN_PATH=ROOT/'docs/qa/direct_return74/PIN-INTEGRATED74.json'
 
 def base():
  _,module,paths,before=prior.assembled()
