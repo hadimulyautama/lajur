@@ -2,7 +2,7 @@
 import hashlib,sys,unittest
 from pathlib import Path
 sys.path.insert(0,str(Path(__file__).resolve().parents[1]))
-from app import aset_gate62 as asset,financial_startup74 as financial
+from app import aset_gate62 as asset,financial_startup74 as financial,catalogue_batch95
 sys.path.insert(0,str(Path(__file__).resolve().parent))
 from test_financial_startup74 import Connection
 
@@ -11,7 +11,10 @@ class ReadinessDedup(unittest.TestCase):
   for fn in (asset.ready,asset.worker_ready,asset.automatic_ready,asset.health_readiness,asset.system_catalogue):
    with self.subTest(fn=fn.__name__):
     c=Connection();result=fn(c);self.assertTrue(result)
-    for q,p,e in financial.catalogue_checks():self.assertEqual(c.calls.count((q,p)),1,hashlib.sha256(q.encode()).hexdigest())
+    plan=catalogue_batch95._plan(tuple(financial.catalogue_checks()))
+    self.assertEqual(c.calls.count(plan[0]),1)
+    for q,p,e in financial.catalogue_checks():
+     self.assertEqual(c.calls.count((q,p)),0 if q in plan[1]else 1,hashlib.sha256(q.encode()).hexdigest())
  def test_each_drift_predicate_still_rejects_without_legacy_fallback(self):
   for q,p,e in financial.catalogue_checks():
    with self.subTest(query=hashlib.sha256(q.encode()).hexdigest()):

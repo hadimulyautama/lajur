@@ -34,3 +34,25 @@ class HealthCatalogue:
             if row is None:return _Row(None)
             self.rows[key]=row
         return _Row(self.rows[key])
+
+    def read_catalogues(self, checks):
+        """Batch only pinned metadata, with the same request/snapshot boundary.
+
+        SQL is generated from the supplied original predicates internally; the
+        caller cannot associate an arbitrary query with cached predicate keys.
+        Unknown predicates are read but never added to the request cache.
+        """
+        from .catalogue_batch95 import compile_batch
+        checks=tuple(checks)
+        keys=[_key(query,params)for query,params,_ in checks]
+        eligible=all(key is not None and key in self.allowed for key in keys)
+        if eligible and all(key in self.rows for key in keys):
+            rows=[self.rows[key]for key in keys]
+            if all(type(row)is tuple and len(row)==1 for row in rows):
+                return tuple(row[0]for row in rows)
+        query,params=compile_batch(checks)
+        row=self.connection.execute(query,params).fetchone()
+        if eligible and type(row)is tuple and len(row)==len(keys):
+            for key,value in zip(keys,row):
+                self.rows.setdefault(key,(value,))
+        return row

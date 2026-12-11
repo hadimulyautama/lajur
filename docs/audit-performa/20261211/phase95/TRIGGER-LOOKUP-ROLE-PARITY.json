@@ -1,0 +1,93 @@
+{
+  "prototype_only": true,
+  "runtime_changed": false,
+  "default_jit_preserved": true,
+  "exit": 0,
+  "rows": [
+    {
+      "role": "lajur_pilot_a",
+      "results": {
+        "baseline": {
+          "status": "PASS",
+          "mismatch": [],
+          "checks": 69,
+          "ms": 1790.8072089776397
+        },
+        "batch": {
+          "status": "PASS",
+          "mismatch": [],
+          "checks": 69,
+          "ms": 1812.030334956944
+        }
+      }
+    },
+    {
+      "role": "lajur_pilot_b",
+      "results": {
+        "baseline": {
+          "status": "PASS",
+          "mismatch": [],
+          "checks": 69,
+          "ms": 1730.0343760289252
+        },
+        "batch": {
+          "status": "PASS",
+          "mismatch": [],
+          "checks": 69,
+          "ms": 1700.7739169057459
+        }
+      }
+    },
+    {
+      "role": "lajur_pilot_identity",
+      "results": {
+        "baseline": {
+          "status": "PASS",
+          "mismatch": [],
+          "checks": 69,
+          "ms": 1792.9385418538004
+        },
+        "batch": {
+          "status": "PASS",
+          "mismatch": [],
+          "checks": 69,
+          "ms": 1787.938917055726
+        }
+      }
+    },
+    {
+      "role": "lajur_sistem_831c5c0695954019b496bf1d363050a6",
+      "results": {
+        "baseline": {
+          "status": "SQL_ERROR",
+          "sqlstate": "42501",
+          "error_class": "InsufficientPrivilege",
+          "ms": 120.01533410511911
+        },
+        "batch": {
+          "status": "SQL_ERROR",
+          "sqlstate": "42501",
+          "error_class": "InsufficientPrivilege",
+          "ms": 127.7654159348458
+        }
+      }
+    },
+    {
+      "role": "lajur_sistem_e8a9c4cc20cb4bf4b88d1e5abed33884",
+      "results": {
+        "baseline": {
+          "status": "SQL_ERROR",
+          "sqlstate": "42501",
+          "error_class": "InsufficientPrivilege",
+          "ms": 103.35137485526502
+        },
+        "batch": {
+          "status": "SQL_ERROR",
+          "sqlstate": "42501",
+          "error_class": "InsufficientPrivilege",
+          "ms": 120.15195889398456
+        }
+      }
+    }
+  ]
+}

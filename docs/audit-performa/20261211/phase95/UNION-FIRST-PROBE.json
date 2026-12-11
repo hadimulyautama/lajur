@@ -1,0 +1,73 @@
+{
+  "prototype_only": true,
+  "runtime_changed": false,
+  "default_jit_preserved": true,
+  "exit": 0,
+  "rows": [
+    {
+      "role": "lajur_pilot_a",
+      "results": {
+        "union": {
+          "status": "OBSERVED",
+          "values": [
+            "bdaeefdc191d1c8fd9efb894b7b1699e0962f5f088978a6123f2160e7bdc35c2"
+          ],
+          "checks": 1,
+          "ms": 516.9015838764608
+        }
+      }
+    },
+    {
+      "role": "lajur_pilot_b",
+      "results": {
+        "union": {
+          "status": "OBSERVED",
+          "values": [
+            "bdaeefdc191d1c8fd9efb894b7b1699e0962f5f088978a6123f2160e7bdc35c2"
+          ],
+          "checks": 1,
+          "ms": 345.88845795951784
+        }
+      }
+    },
+    {
+      "role": "lajur_pilot_identity",
+      "results": {
+        "union": {
+          "status": "OBSERVED",
+          "values": [
+            "bdaeefdc191d1c8fd9efb894b7b1699e0962f5f088978a6123f2160e7bdc35c2"
+          ],
+          "checks": 1,
+          "ms": 405.02266702242196
+        }
+      }
+    },
+    {
+      "role": "lajur_sistem_831c5c0695954019b496bf1d363050a6",
+      "results": {
+        "union": {
+          "status": "OBSERVED",
+          "values": [
+            "bdaeefdc191d1c8fd9efb894b7b1699e0962f5f088978a6123f2160e7bdc35c2"
+          ],
+          "checks": 1,
+          "ms": 393.3599160518497
+        }
+      }
+    },
+    {
+      "role": "lajur_sistem_e8a9c4cc20cb4bf4b88d1e5abed33884",
+      "results": {
+        "union": {
+          "status": "OBSERVED",
+          "values": [
+            "bdaeefdc191d1c8fd9efb894b7b1699e0962f5f088978a6123f2160e7bdc35c2"
+          ],
+          "checks": 1,
+          "ms": 396.77525009028614
+        }
+      }
+    }
+  ]
+}

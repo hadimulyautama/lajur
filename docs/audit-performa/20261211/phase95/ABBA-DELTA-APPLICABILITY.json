@@ -1,0 +1,8 @@
+{
+  "status": "VERIFIED_UNWRAPPED_TRACE_PATH_IDENTICAL",
+  "old_sha256": "b519eaea3d22c4cb9b69e930160c489f9d8230ec5c21d4500d05be42edb9d6e7",
+  "new_sha256": "d5cb1105720eeab2525345d462c4b12215f12db61141c9a01cd32dc5ba74a75d",
+  "reason": "Only HealthCatalogue branch added; Trace/psycopg unwrapped execution has identical AST after resolving isinstance=False",
+  "http_delta": "Covered separately by HTTP-INTEGRITY95-FINAL.json",
+  "repeat_abba_required": false
+}

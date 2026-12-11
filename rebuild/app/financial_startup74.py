@@ -1,6 +1,7 @@
 """Candidate successor74 contract. No activation or schema installation here."""
 import hashlib,re
 from . import payment_correction_startup73 as prior
+from . import catalogue_batch95
 VERSION='0074_inti_keuangan_retur_ppn'
 PRIOR_MIGRATION_SHA=prior.MIGRATION_SHA
 MIGRATION_SHA='71f8d9ca93e8342b93edfa37a6495a0daa0c8c4342048846c54d7e67d58db206'
@@ -58,7 +59,7 @@ def present(connection):return _presence(connection.execute(FOOTPRINT).fetchone(
 def ready(connection):
     if not pinned()or not present(connection):return False
     if not _presence(connection.execute(AVAILABLE).fetchone()):return False
-    return all(_matches(connection.execute(q,p).fetchone(),e)for q,p,e in catalogue_checks())
+    return catalogue_batch95.matches(connection,catalogue_checks())
 
 def installed(connection):
     if not present(connection):return False
@@ -69,9 +70,7 @@ async def async_ready(connection):
     if not pinned():return False
     if not _presence(await(await connection.execute(FOOTPRINT)).fetchone()):return False
     if not _presence(await(await connection.execute(AVAILABLE)).fetchone()):return False
-    for q,p,e in catalogue_checks():
-        if not _matches(await(await connection.execute(q,p)).fetchone(),e):return False
-    return True
+    return await catalogue_batch95.async_matches(connection,catalogue_checks())
 
 def expected_system_catalogue(connection):
     if not present(connection):return None

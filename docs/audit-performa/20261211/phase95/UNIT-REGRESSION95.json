@@ -1,0 +1,36 @@
+{
+  "status": "PASS",
+  "rows": [
+    {
+      "pattern": "test_financial_startup74.py",
+      "exit": 0,
+      "seconds": 7.648252667160705,
+      "summary": "..Executing <Task finished name='Task-12' coro=<AsyncContract.test_same74_contract_for_async_consumers() done, defined at /Users/wahidnurhani/Documents/Codex/2026-11-25/task/lajur-katalog-performa-des11/rebuild/tests/test_financial_startup74.py:80> result=None created at /opt/homebrew/Cellar/python@3.11/3.11.5/Frameworks/Python.framework/Versions/3.11/lib/python3.11/asyncio/runners.py:100> took 0.508 seconds\n..........\n----------------------------------------------------------------------\nRan 12 tests in 7.524s\n\nOK\n"
+    },
+    {
+      "pattern": "test_readiness_dedup94.py",
+      "exit": 0,
+      "seconds": 6.255764083005488,
+      "summary": ".....\n----------------------------------------------------------------------\nRan 5 tests in 6.153s\n\nOK\n"
+    },
+    {
+      "pattern": "test_payment_correction_startup73.py",
+      "exit": 0,
+      "seconds": 4.135485333856195,
+      "summary": "Executing <Task finished name='Task-2' coro=<AsyncContract.test_absent73_uses72() done, defined at /Users/wahidnurhani/Documents/Codex/2026-11-25/task/lajur-katalog-performa-des11/rebuild/tests/test_payment_correction_startup73.py:64> result=None created at /opt/homebrew/Cellar/python@3.11/3.11.5/Frameworks/Python.framework/Versions/3.11/lib/python3.11/asyncio/runners.py:100> took 0.151 seconds\n.Executing <Task finished name='Task-7' coro=<AsyncContract.test_complete73_sync_async_same_contract() done, defined at /Users/wahidnurhani/Documents/Codex/2026-11-25/task/lajur-katalog-performa-des11/rebuild/tests/test_payment_correction_startup73.py:61> result=None created at /opt/homebrew/Cellar/python@3.11/3.11.5/Frameworks/Python.framework/Versions/3.11/lib/python3.11/asyncio/runners.py:100> took 0.235 seconds\n..........\n----------------------------------------------------------------------\nRan 11 tests in 4.036s\n\nOK\n"
+    },
+    {
+      "pattern": "test_lot_startup72.py",
+      "exit": 0,
+      "seconds": 1.3991602079477161,
+      "summary": "Executing <Task finished name='Task-2' coro=<AsyncReadiness.test_async_checks_same_registry_catalogue_and_delegation() done, defined at /Users/wahidnurhani/Documents/Codex/2026-11-25/task/lajur-katalog-performa-des11/rebuild/tests/test_lot_startup72.py:188> result=None created at /opt/homebrew/Cellar/python@3.11/3.11.5/Frameworks/Python.framework/Versions/3.11/lib/python3.11/asyncio/runners.py:100> took 0.375 seconds\n...................\n----------------------------------------------------------------------\nRan 19 tests in 1.294s\n\nOK\n"
+    },
+    {
+      "pattern": "test_health_catalogue.py",
+      "exit": 0,
+      "seconds": 0.07754520792514086,
+      "summary": ".......\n----------------------------------------------------------------------\nRan 7 tests in 0.006s\n\nOK\n"
+    }
+  ],
+  "full_ci": false
+}
