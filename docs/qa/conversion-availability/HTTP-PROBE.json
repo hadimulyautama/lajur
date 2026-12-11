@@ -1,0 +1,212 @@
+{
+  "status": "VERIFIED_HTTP_GENUINE_TENANT_CHOICES",
+  "cases": [
+    {
+      "role": "b",
+      "normal_login": true,
+      "company_selected": true,
+      "shell": 200,
+      "bootstrap": 200,
+      "choices": {
+        "warehouses": 1,
+        "formulas": 1,
+        "products": 2,
+        "accounts": 6,
+        "documents": 1
+      },
+      "cross_tenant_header": 409,
+      "missing_company": 409
+    }
+  ],
+  "requests": [
+    {
+      "method": "GET",
+      "path": "/login",
+      "status": 200
+    },
+    {
+      "method": "POST",
+      "path": "/login",
+      "status": 303
+    },
+    {
+      "method": "GET",
+      "path": "/perusahaan",
+      "status": 200
+    },
+    {
+      "method": "POST",
+      "path": "/perusahaan",
+      "status": 303
+    },
+    {
+      "method": "GET",
+      "path": "/manufaktur/konversi/baru",
+      "status": 200
+    },
+    {
+      "method": "GET",
+      "path": "/api/v1/inventory/lot-conversions/bootstrap",
+      "status": 200
+    },
+    {
+      "method": "GET",
+      "path": "/api/v1/inventory/lot-conversions/warehouses?q=&page=1&per_page=20",
+      "status": 200
+    },
+    {
+      "method": "GET",
+      "path": "/api/v1/inventory/lot-conversions/formulas?q=&page=1&per_page=20",
+      "status": 200
+    },
+    {
+      "method": "GET",
+      "path": "/api/v1/inventory/lot-conversions/formulas/10e6a06e-de16-4326-9d9b-0ded948d754d",
+      "status": 200
+    },
+    {
+      "method": "GET",
+      "path": "/api/v1/inventory/lot-conversions/products?q=&page=1&per_page=20",
+      "status": 200
+    },
+    {
+      "method": "GET",
+      "path": "/api/v1/inventory/lot-conversions/accounts?q=&page=1&per_page=20",
+      "status": 200
+    },
+    {
+      "method": "GET",
+      "path": "/api/v1/inventory/lot-conversions/documents?q=&page=1&per_page=20",
+      "status": 200
+    },
+    {
+      "method": "GET",
+      "path": "/api/v1/inventory/lot-conversions/warehouses",
+      "status": 409
+    },
+    {
+      "method": "GET",
+      "path": "/api/v1/inventory/lot-conversions/warehouses",
+      "status": 409
+    },
+    {
+      "method": "GET",
+      "path": "/api/v1/inventory/lot-conversions/availability?warehouse_id=15688833-8f51-46a8-8cb8-ddb810eb9a64&date=2026-12-11&manufactured_product_id=10e6a06e-de16-4326-9d9b-0ded948d754d&formula_revision=1",
+      "status": 200
+    },
+    {
+      "method": "GET",
+      "path": "/api/v1/inventory/lot-conversions/availability?warehouse_id=15688833-8f51-46a8-8cb8-ddb810eb9a64&date=2026-12-11&manufactured_product_id=10e6a06e-de16-4326-9d9b-0ded948d754d&formula_revision=1",
+      "status": 200
+    },
+    {
+      "method": "GET",
+      "path": "/api/v1/inventory/lot-conversions/availability?warehouse_id=15688833-8f51-46a8-8cb8-ddb810eb9a64&date=2026-12-11&manufactured_product_id=10e6a06e-de16-4326-9d9b-0ded948d754d&formula_revision=1",
+      "status": 200
+    },
+    {
+      "method": "GET",
+      "path": "/api/v1/inventory/lot-conversions/availability?warehouse_id=15688833-8f51-46a8-8cb8-ddb810eb9a64&date=2026-12-11&manufactured_product_id=10e6a06e-de16-4326-9d9b-0ded948d754d&formula_revision=1",
+      "status": 200
+    },
+    {
+      "method": "GET",
+      "path": "/api/v1/inventory/lot-conversions/availability?warehouse_id=15688833-8f51-46a8-8cb8-ddb810eb9a64&date=2026-12-11&manufactured_product_id=10e6a06e-de16-4326-9d9b-0ded948d754d&formula_revision=1",
+      "status": 200
+    },
+    {
+      "method": "GET",
+      "path": "/api/v1/inventory/lot-conversions/availability?warehouse_id=15688833-8f51-46a8-8cb8-ddb810eb9a64&date=2026-12-11&manufactured_product_id=10e6a06e-de16-4326-9d9b-0ded948d754d&formula_revision=1",
+      "status": 200
+    },
+    {
+      "method": "GET",
+      "path": "/api/v1/inventory/lot-conversions/availability?warehouse_id=15688833-8f51-46a8-8cb8-ddb810eb9a64&date=2026-12-11&manufactured_product_id=10e6a06e-de16-4326-9d9b-0ded948d754d&formula_revision=1",
+      "status": 200
+    },
+    {
+      "method": "GET",
+      "path": "/api/v1/inventory/lot-conversions/availability?warehouse_id=15688833-8f51-46a8-8cb8-ddb810eb9a64&date=2026-12-11&manufactured_product_id=10e6a06e-de16-4326-9d9b-0ded948d754d&formula_revision=1",
+      "status": 200
+    },
+    {
+      "method": "GET",
+      "path": "/api/v1/inventory/lot-conversions/availability?warehouse_id=15688833-8f51-46a8-8cb8-ddb810eb9a64&date=2026-12-11&manufactured_product_id=10e6a06e-de16-4326-9d9b-0ded948d754d&formula_revision=1",
+      "status": 200
+    },
+    {
+      "method": "GET",
+      "path": "/api/v1/inventory/lot-conversions/availability?warehouse_id=15688833-8f51-46a8-8cb8-ddb810eb9a64&date=2026-12-11&manufactured_product_id=10e6a06e-de16-4326-9d9b-0ded948d754d&formula_revision=1",
+      "status": 200
+    },
+    {
+      "method": "GET",
+      "path": "/api/v1/inventory/lot-conversions/availability?warehouse_id=15688833-8f51-46a8-8cb8-ddb810eb9a64&date=2026-12-11&manufactured_product_id=10e6a06e-de16-4326-9d9b-0ded948d754d&formula_revision=1",
+      "status": 200
+    },
+    {
+      "method": "GET",
+      "path": "/api/v1/inventory/lot-conversions/availability?warehouse_id=15688833-8f51-46a8-8cb8-ddb810eb9a64&date=2026-12-11&manufactured_product_id=10e6a06e-de16-4326-9d9b-0ded948d754d&formula_revision=1",
+      "status": 200
+    },
+    {
+      "method": "GET",
+      "path": "/api/v1/inventory/lot-conversions/available-lots?warehouse_id=15688833-8f51-46a8-8cb8-ddb810eb9a64&date=2026-12-11&manufactured_product_id=10e6a06e-de16-4326-9d9b-0ded948d754d&formula_revision=1&product_id=26a78a4b-7a23-491c-b923-036109fef6e9&page=1&per_page=20",
+      "status": 200
+    },
+    {
+      "method": "GET",
+      "path": "/api/v1/inventory/lot-conversions/available-lots?warehouse_id=15688833-8f51-46a8-8cb8-ddb810eb9a64&date=2026-12-11&manufactured_product_id=10e6a06e-de16-4326-9d9b-0ded948d754d&formula_revision=1&product_id=26a78a4b-7a23-491c-b923-036109fef6e9&page=2&per_page=20",
+      "status": 200
+    },
+    {
+      "method": "GET",
+      "path": "/api/v1/inventory/lot-conversions/availability?warehouse_id=15688833-8f51-46a8-8cb8-ddb810eb9a64&date=2026-12-11&manufactured_product_id=10e6a06e-de16-4326-9d9b-0ded948d754d&formula_revision=1&company_id=e8a9c4cc-20cb-4bf4-b88d-1e5abed33884",
+      "status": 422
+    },
+    {
+      "method": "GET",
+      "path": "/api/v1/inventory/lot-conversions/availability?warehouse_id=15688833-8f51-46a8-8cb8-ddb810eb9a64&date=2026-12-11&manufactured_product_id=10e6a06e-de16-4326-9d9b-0ded948d754d&formula_revision=1&page=2",
+      "status": 422
+    },
+    {
+      "method": "GET",
+      "path": "/api/v1/inventory/lot-conversions/availability?warehouse_id=15688833-8f51-46a8-8cb8-ddb810eb9a64&date=2026-12-11&date=2026-12-10&manufactured_product_id=10e6a06e-de16-4326-9d9b-0ded948d754d&formula_revision=1",
+      "status": 422
+    }
+  ],
+  "business_tables_unchanged": 213,
+  "business_fingerprint": "57e66442b36f33cc3ff47e0b0aee2dccc5ab296ad2c578a23daa348dec25f2f5",
+  "registry": "12cb15cffbc9618109742d7a35491b84011f7e48bbb08a735bb84839a73aa0fc",
+  "unbalanced_journals": 0,
+  "api_timing": {
+    "samples_ms": [
+      402.139,
+      407.651,
+      417.029,
+      479.7,
+      400.918,
+      394.743,
+      403.463,
+      400.422,
+      396.071,
+      412.338,
+      392.669,
+      399.764
+    ],
+    "first_ms": 402.139,
+    "warm_p50_ms": 400.918,
+    "warm_p95_ms": 479.7,
+    "warm_p99_ms": 479.7,
+    "maximum_ms": 479.7,
+    "profile": "Debug runtime/native PG18.7 0.5CPU fixture, direct in-cluster HTTP, 12 samples only; not Railway or representative load",
+    "sql_query_count": "not measured"
+  },
+  "dated_lot_pages": 2,
+  "unique_lots": 26,
+  "business_posts": 0,
+  "workers_enabled": false,
+  "full_ci": false,
+  "beta_touched": false,
+  "source_sha256": "5d35e28cf1e9595a4cc81d4a2c99e96c7d50e3d3d148af3a56e227090ef7784a"
+}

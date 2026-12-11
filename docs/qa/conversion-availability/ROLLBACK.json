@@ -1,0 +1,8 @@
+{
+  "status": "PASS_ADDITIVE_READER_ROLLBACK_REHEARSAL",
+  "canonical_registries_unchanged": true,
+  "read_extension_restored": true,
+  "business_writes": 0,
+  "beta_touched": false,
+  "operation": "609419b537364ed296eb19ee46c17237"
+}

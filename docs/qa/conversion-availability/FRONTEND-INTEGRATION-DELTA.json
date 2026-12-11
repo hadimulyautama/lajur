@@ -1,0 +1,13 @@
+{
+  "status": "PASS_THREE_AFFECTED_FRONTEND_CASES",
+  "tool_session": 23819,
+  "tests": 3,
+  "other_cases_not_rerun": 30,
+  "cases": [
+    "exact create body with no browser lot prices",
+    "known validation rejection preserves input",
+    "uncertain apply requires explicit exact replay"
+  ],
+  "source_sha256": "909bb6942753b6cdf67c0fad00ad989ad4614c80d27a9de8a7d6e1360d66c930",
+  "full_ci": false
+}

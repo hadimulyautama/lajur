@@ -13,6 +13,8 @@ import { quantityFromMicros, quantityMicros } from './quantity';
 import { ApiError, accessChanged, call, date, forget, matchApplied, moneyInput, moneyMinor, pending, readBootstrap, remember, scope, unknownWrite, validCommand, validCompanyHint, validMinor, validQuantity, validSession, type Command, type EditorSnapshot, type InvalidPending, type Pending, type Schema, type Session } from './api';
 import '../receiving/receiving.scss';
 import './application.scss';
+import { StockReadiness } from './StockReadiness';
+import { availabilityKey, availabilityParams, matchesAvailability, sharedUsage, toBase, type Availability, type AvailabilityContext } from './availability';
 
 const prefix = (s: Session) => ['lot-conversions', ...scope(s)];
 const BASE = '/manufaktur/konversi';
@@ -33,13 +35,8 @@ function ratioSnapshot(value: Schema['FormulaMaterial']): RatioSnapshot | null {
     ? { base_unit: v.base_unit, ratio_source: v.ratio_source, ratio_base: v.ratio_base } : null;
 }
 /** Quantity conversion only. Remainders are rejected instead of rounded. */
-export function baseQuantity(quantity: string, ratio: RatioSnapshot | null): string | null {
-  if (!ratio || !validQuantity(quantity)) return null;
-  const q = quantityMicros(quantity)!, from = quantityMicros(ratio.ratio_source)!, to = quantityMicros(ratio.ratio_base)!;
-  if ((q * to) % from !== 0n) return null;
-  const result = quantityFromMicros(q * to / from);
-  return validQuantity(result) ? result : null;
-}
+export const baseQuantity = toBase;
+
 function State({ error, retry }: { error?: unknown; retry?: () => void }) {
   if(!error)return <LoadingStatus/>;return <section className="receiving-section"><p role={error ? 'alert' : 'status'}>{error instanceof Error ? error.message : 'Data belum dapat dimuat.'}</p>{!!error && retry && <button className="btn btn-outline-secondary" type="button" onClick={retry}>Coba lagi</button>}</section>;
 }
@@ -127,9 +124,9 @@ export function LotConversionForm({ session, draft, contextHeld = false, stored,
   }, [session.actor_id, session.company_id, lost]);
   const lotLoad: LotLoader = useCallback(async (q, page, signal, context) => {
     if (context.actor_id !== session.actor_id || context.company_id !== session.company_id) throw new ChoiceAccessChanged();
-    try { const params = new URLSearchParams({ q, page: String(page), per_page: '20', warehouse_id: context.warehouse_id, product_id: context.product_id }); if (editing && stored) params.set('document_revision', String(stored.summary.revision)); const path = editing && stored ? '/documents/' + stored.summary.document_id + '/lots' : '/lots'; const result = await call<Schema['LotPage']>(path + '?' + params, session, signal); return { items: result.items, page: result.pagination.page, more: result.pagination.more }; }
+    try { const params = new URLSearchParams({ q, page: String(page), per_page: '20', warehouse_id: context.warehouse_id, product_id: context.product_id }); if (editing && stored) params.set('document_revision', String(stored.summary.revision)); if (!editing) { if (!context.date || !formula) throw new Error('Pilih tanggal dan formula sebelum memilih lot.'); params.set('date', context.date); params.set('manufactured_product_id', formula.product.value); params.set('formula_revision', String(formula.revision)); } const path = editing && stored ? '/documents/' + stored.summary.document_id + '/lots' : '/available-lots'; const result = await call<Schema['LotPage']>(path + '?' + params, session, signal); return { items: result.items, page: result.pagination.page, more: result.pagination.more }; }
     catch (e) { if (accessChanged(e)) { lost(); throw new ChoiceAccessChanged(); } throw e; }
-  }, [session.actor_id, session.company_id, lost, editing, stored?.summary.document_id, stored?.summary.revision]);
+  }, [session.actor_id, session.company_id, lost, editing, stored?.summary.document_id, stored?.summary.revision, formula?.product.value, formula?.revision]);
   const selectedFormula = useQuery({ queryKey: [...prefix(session), 'formula', formulaChoice?.value], queryFn: ({ signal }) => call<Schema['Formula']>('/formulas/' + encodeURIComponent(formulaChoice!.value), session, signal), enabled: !!formulaChoice && !held && !editing, retry: false });
   useEffect(() => { if (accessChanged(selectedFormula.error)) lost(); }, [selectedFormula.error, lost]);
   const staleFormula = !formula || !formulaChoice || formula.product.value !== formulaChoice.value || !editing && selectedFormula.data && selectedFormula.data.revision !== formula.revision;
@@ -147,6 +144,21 @@ export function LotConversionForm({ session, draft, contextHeld = false, stored,
     setFormula(next); setRows(next.materials.map(m => ({ id: crypto.randomUUID(), formula: m, quantity: m.quantity ?? '', allocations: [] }))); setSides(next.byproducts.map(b => ({ id: crypto.randomUUID(), product: b.product, unit: b.unit, quantity: '', book: '', operational: '' }))); setDirtyChoices(true);
     if (!form.getValues('output') && next.output.quantity !== null) form.setValue('output', next.output.quantity, { shouldDirty: true });
   };
+  const stockContext: AvailabilityContext | null = !editing && !held && !staleFormula && warehouse && formula && /^\d{4}-\d{2}-\d{2}$/.test(values.date) && values.date <= session.today
+    ? { company_id: session.company_id, warehouse_id: warehouse.value, date: values.date, manufactured_product_id: formula.product.value, formula_revision: formula.revision } : null;
+  const stockKey = stockContext ? availabilityKey(stockContext) : null;
+  const stock = useQuery({ queryKey: [...prefix(session), 'availability', stockKey], enabled: !!stockContext, retry: false, refetchOnWindowFocus: false,
+    queryFn: async ({ signal }) => {
+      const context = stockContext!, materialSnapshot = formula!.materials;
+      const value = await call<Availability>('/availability?' + availabilityParams(context), session, signal);
+      if (signal.aborted) throw new DOMException('Permintaan dibatalkan', 'AbortError');
+      if (!matchesAvailability(value, context, materialSnapshot)) throw new Error('Respons stok atau satuan tidak sesuai isian. Pilih kembali formula terbaru sebelum melanjutkan.');
+      return value;
+    } });
+  useEffect(() => { if (accessChanged(stock.error)) lost(); }, [stock.error, lost]);
+  const currentStock = stockContext && stock.data && matchesAvailability(stock.data, stockContext, formula!.materials) ? stock.data : undefined;
+  const usage = sharedUsage(rows);
+  const refreshStock = () => { setPreview(null); setAttempt(n => n + 1); void stock.refetch(); };
   const command = useMemo<Command | null>(() => {
     if (held || completed.current || !session.capabilities.write || actionBlocked || missingEditor || editing && !values.reason.trim() || restored && stored && restored.command.revision !== stored.summary.revision) return null;
     if (deleting) return { ...ids, company_id: session.company_id, action: 'delete', revision: stored!.summary.revision, reason: values.reason.trim(), fingerprint: null, input: null };
@@ -156,7 +168,7 @@ export function LotConversionForm({ session, draft, contextHeld = false, stored,
       const ratio = ratioSnapshot(row.formula), required = baseQuantity(row.quantity, ratio);
       if (required === null || !ratio) return null;
       if (quantityMicros(required) === 0n) { if (row.allocations.length) return null; }
-      else if (!allocationValidity(row.allocations, lotContextKey({ actor_id: session.actor_id, company_id: session.company_id, product_id: row.formula.product.value, warehouse_id: warehouse.value }), required, ratio.base_unit).valid) return null;
+      else if (!allocationValidity(row.allocations, lotContextKey({ actor_id: session.actor_id, company_id: session.company_id, product_id: row.formula.product.value, warehouse_id: warehouse.value, ...(!editing ? { date: values.date } : {}) }), required, ratio.base_unit).valid) return null;
       materials.push({ product_id: row.formula.product.value, unit: row.formula.unit, quantity: row.quantity, lots: row.allocations.map(({ lot_id, revision, quantity_base }) => ({ lot_id, revision, quantity_base })) });
     }
     const process_costs: Schema['ProcessCost'][] = [];
@@ -223,13 +235,14 @@ export function LotConversionForm({ session, draft, contextHeld = false, stored,
       {formulaChoice && !editing && <section aria-label="Versi formula"><p>{selectedFormula.isFetching ? 'Memuat versi formula…' : selectedFormula.data ? `Versi formula ${selectedFormula.data.revision}` : 'Versi formula belum tersedia.'}</p>{selectedFormula.isError && <State error={selectedFormula.error} retry={() => void selectedFormula.refetch()} />}{selectedFormula.data && staleFormula && <button type="button" className="btn btn-outline-primary" onClick={applyFormula}>Gunakan formula ini</button>}</section>}
       {formula && <p className="receiving-hold">Formula yang digunakan: {formula.product.label} · versi {formula.revision}{staleFormula ? '. Pilihan berubah; gunakan formula yang dipilih untuk melanjutkan. Isian sebelumnya tetap ditampilkan.' : ''}</p>}
       <div className="field-grid"><label>Tanggal konversi<input type="date" max={session.today} readOnly={editing} {...form.register('date', { required: true })} /></label><label>Referensi<input maxLength={240} {...form.register('reference', { maxLength: 240 })} /></label><label>Hasil utama aktual{formula ? ` (${formula.output.unit})` : ''}<input type="text" inputMode="decimal" autoComplete="off" {...form.register('output', { required: true, validate: value => validQuantity(value, true) })} aria-invalid={!!values.output && !validQuantity(values.output, true)} />{!!values.output && !validQuantity(values.output, true) && <span className="field-error">Isi jumlah positif, maksimal enam desimal tanpa pemisah ribuan.</span>}</label></div>
-      <h3>Bahan aktual</h3>{!rows.length && <p role="status">Pilih dan gunakan formula untuk menampilkan bahan.</p>}
+      <h3>Bahan aktual</h3>{!editing && stockContext && <button type="button" className="btn btn-link" disabled={stock.isFetching} onClick={refreshStock}>Periksa stok terbaru</button>}{!rows.length && <p role="status">Pilih dan gunakan formula untuk menampilkan bahan.</p>}
       {rows.map((row, index) => {
         const ratio = ratioSnapshot(row.formula), required = baseQuantity(row.quantity, ratio), zero = required !== null && quantityMicros(required) === 0n;
         return <section key={row.id} className="receiving-section"><h3>{index + 1}. {row.formula.product.label}</h3><label>Jumlah bahan {index + 1} ({row.formula.unit})<input type="text" inputMode="decimal" autoComplete="off" value={row.quantity} aria-invalid={required === null} onChange={event => updateRow(row.id, { quantity: event.target.value })} /></label>
           {ratio ? <p className="muted">Snapshot satuan: {ratio.ratio_source} {row.formula.unit} = {ratio.ratio_base} {ratio.base_unit}. Kebutuhan dasar: {required ?? 'Isian belum sah'} {ratio.base_unit}.</p> : <p role="alert">Snapshot satuan bahan belum tersedia dari server. Pratinjau dan Simpan ditahan; isian tidak diubah.</p>}
           {ratio && required === null && <p className="field-error">Jumlah atau konversi satuan belum sah, atau memerlukan lebih dari enam desimal. Tidak ada pembulatan diam-diam.</p>}
-          {zero && !row.allocations.length ? <p>Bahan nol tidak menggunakan lot.</p> : <LotAllocationEditor scope={{ actor_id: session.actor_id, company_id: session.company_id }} source={warehouse ? { product_id: row.formula.product.value, warehouse_id: warehouse.value, label: row.formula.product.label + ' · ' + warehouse.label } : null} requiredQuantityBase={required ?? ''} baseUnit={ratio?.base_unit ?? row.formula.unit} value={row.allocations} load={lotLoad} readScope={editing && stored ? 'correction:' + stored.summary.document_id + ':' + stored.summary.revision : 'create'} readOnly={held || !session.capabilities.write || !ratio} onChange={allocations => updateRow(row.id, { allocations })} />}
+          {!editing && <StockReadiness day={values.date} selected={!!stockContext} material={currentStock?.materials[index]} used={usage.get(row.formula.product.value) ?? null} repeated={rows.filter(r => r.formula.product.value === row.formula.product.value).length > 1} pending={!!stockContext && stock.isFetching} error={stockContext && stock.isError ? (stock.error instanceof Error ? stock.error.message : 'Stok belum dapat diperiksa.') : undefined} retry={refreshStock} />}
+          {zero && !row.allocations.length ? <p>Bahan nol tidak menggunakan lot.</p> : <LotAllocationEditor scope={{ actor_id: session.actor_id, company_id: session.company_id }} source={warehouse ? { product_id: row.formula.product.value, warehouse_id: warehouse.value, label: row.formula.product.label + ' · ' + warehouse.label, ...(!editing ? { date: values.date } : {}) } : null} requiredQuantityBase={required ?? ''} baseUnit={ratio?.base_unit ?? row.formula.unit} value={row.allocations} load={lotLoad} readScope={editing && stored ? 'correction:' + stored.summary.document_id + ':' + stored.summary.revision : 'create:' + values.date + ':' + (currentStock?.fingerprint ?? 'unchecked')} readOnly={held || !session.capabilities.write || !ratio} onChange={allocations => updateRow(row.id, { allocations })} />}
         </section>;
       })}
       <section className="receiving-section"><h3>Biaya proses</h3><p className="muted">Tambahan biaya proses memakai akun yang sah dan diperiksa pada pratinjau server. Harga atau biaya lot tidak dapat diubah dari formulir ini.</p>

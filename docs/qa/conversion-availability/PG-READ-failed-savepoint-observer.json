@@ -1,0 +1,11 @@
+{
+  "status": "FAIL_STOP_RECONCILE",
+  "container": "ec4019b38772c1754c22c5c328fba9db82b00ccb127ff9e89c310440eaf75f38",
+  "operation": "609419b537364ed296eb19ee46c17237",
+  "sql_sha256": "140e57aba9f7748af247a8efff1c8f653aa846000e86e27a3d2cb5543df1c8a4",
+  "beta_touched": false,
+  "full_ci": false,
+  "exit": 1,
+  "error": "Traceback (most recent call last):\n  File \"<string>\", line 41, in <module>\n  File \"/usr/lib/python3.12/contextlib.py\", line 144, in __exit__\n    next(self.gen)\n  File \"/usr/local/lib/python3.12/dist-packages/psycopg/connection.py\", line 369, in transaction\n    with tx:\n  File \"/usr/local/lib/python3.12/dist-packages/psycopg/transaction.py\", line 271, in __exit__\n    return self._conn.wait(self._exit_gen(exc_type, exc_val, exc_tb))\n           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"/usr/local/lib/python3.12/dist-packages/psycopg/connection.py\", line 495, in wait\n    return waiting.wait(\n           ^^^^^^^^^^^^^\n  File \"psycopg_binary/_psycopg/waiting.pyx\", line 255, in psycopg_binary._psycopg.wait_c\n  File \"/usr/local/lib/python3.12/dist-packages/psycopg/transaction.py\", line 115, in _exit_gen\n    yield from self._commit_gen()\n  File \"/usr/local/lib/python3.12/dist-packages/psycopg/transaction.py\", line 140, in _commit_gen\n    yield from self._conn._exec_command(command)\n  File \"/usr/local/lib/python3.12/dist-packages/psycopg/_connection_base.py\", line 487, in _exec_command\n    raise e.error_from_result(result, encoding=self.pgconn._encoding)\npsycopg.errors.InFailedSqlTransaction: current transaction is aborted, commands ignored until end of transaction block\n",
+  "reconciliation": "Draft DDL committed with unchanged table fingerprints and registries. Read fixture failure is a caught expected 42501 inside psycopg savepoint; move catch outside transaction context. No business POST was issued."
+}

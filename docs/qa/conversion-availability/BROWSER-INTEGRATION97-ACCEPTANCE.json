@@ -1,0 +1,36 @@
+{
+  "status": "PASS_COMBINED_PRODUCTION_RUNTIME_CHROMIUM_1366_390",
+  "runtime_source_sha256": "2add22e8977b6f3788b303ed7958a315b569903af130d72e7c01b1ca24605ed6",
+  "cases": [
+    {
+      "width": 1366,
+      "inventory_evidence": "BROWSER-INTEGRATION97-COMPLETE.json up to tax-header selector",
+      "inventory_filtered_product": true,
+      "canonical_stock": "10000.025",
+      "same_sku_usage_combined": true,
+      "six_decimal_remainder": "0.024999",
+      "dated_lot_count": 26,
+      "ppn_effective_12_times_11_div_12": "11%",
+      "tax_defaults_not_fabricated": true,
+      "cancel_no_post": true,
+      "horizontal_overflow": false
+    },
+    {
+      "width": 390,
+      "inventory_evidence": "current run",
+      "inventory_filtered_product": true,
+      "canonical_stock": "10000.025",
+      "same_sku_usage_combined": true,
+      "six_decimal_remainder": "0.024999",
+      "dated_lot_count": 26,
+      "ppn_effective_12_times_11_div_12": "11%",
+      "tax_defaults_not_fabricated": true,
+      "cancel_no_post": true,
+      "horizontal_overflow": false
+    }
+  ],
+  "business_posts": 0,
+  "beta_touched": false,
+  "full_ci": false,
+  "business_tables_unchanged": 213
+}

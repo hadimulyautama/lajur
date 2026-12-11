@@ -9,7 +9,7 @@ from fastapi import APIRouter, Depends, HTTPException, Request
 from fastapi.responses import RedirectResponse
 from starlette.datastructures import FormData
 
-from . import pajak, web
+from . import pajak, web, pajak_tampilan as view
 from . import daftar_transaksi_mobile as mobile
 from .produk_web import master_table
 from .produk_web import field, navigate, select, table, text
@@ -24,7 +24,7 @@ router = APIRouter(dependencies=[Depends(require_enabled)])
 PAGE_SIZE = 40
 STATUS = (('aktif', 'Aktif'), ('arsip', 'Diarsipkan'), ('semua', 'Semua status'))
 FIELDS = pajak.KOLOM
-STYLES = """<style>
+STYLES = view.STYLE + """<style>
 .ppn{min-width:0}.ppn .action-row{display:flex;align-items:center;flex-wrap:wrap;gap:16px;margin:16px 0}
 .ppn fieldset{border:0;margin:0;padding:0;min-width:0}.ppn legend{font-size:17px;font-weight:700;color:#213d31;padding:0}
 .ppn input:not([type=hidden]),.ppn select{font-size:16px;max-width:100%}
@@ -93,31 +93,35 @@ def revision_from(data):
 
 
 def filters(q, arah, status):
-    return (STYLES + '<div class="ppn"><div class="action-row"><a class="action" href="/pajak/baru">Tambah aturan PPN</a></div>'
-            '<p class="hint">Katalog ini menyimpan aturan dan versi PPN per perusahaan. Dukungan perhitungan mengikuti jenis transaksi dan metode pajak yang tersedia; hak pengkreditan diperiksa terhadap bukti.</p>'
+    return (STYLES + '<div class="ppn"><div class="action-row"><a class="action" href="/pajak/baru">Tambah pajak PPN</a></div>'
+            '<p class="hint">Siapkan pilihan PPN untuk penjualan atau pembelian. Transaksi memakai versi yang sesuai tanggal dokumen; akun dan bukti tetap diperiksa saat posting.</p>'
             '<section class="panel"><form method="get" action="/pajak"><div class="form-grid">'
             + field('q', 'Cari kode atau nama aturan', {'q': q}, 'type="search" maxlength="100"')
-            + select('arah', 'Arah transaksi', [('', 'Semua arah'), *pajak.ARAH.items()], arah)
+            + select('arah', 'Digunakan untuk', [('', 'Semua transaksi'), *pajak.ARAH.items()], arah)
             + select('status', 'Status katalog', STATUS, status)
             + '</div><div class="action-row"><button type="submit">Terapkan filter</button></div></form></section></div>')
 
 
 def listing(q, arah, status, page, records=None):
-    rows = []
-    for ident, kode, nama, direction, active, mulai, treatment, method in (records or [])[:list_size()]:
-        applicability = '<small>Belum dapat diterapkan</small>' if method in ('khusus', 'belum_ditetapkan') else ''
-        cells=[(f'<a href="/pajak/{ident}">{text(nama)}</a><small>{text(kode)}</small>',{'class':'wrap'}),text(pajak.ARAH[direction]),text(pajak.PERLAKUAN[treatment])+f'<small>Mulai {text(tanggal_tampil(mulai))}</small>'+applicability,'Aktif' if active else 'Diarsipkan']
-        note=pajak.PERLAKUAN[treatment]+' · Mulai '+tanggal_tampil(mulai)+(' · Belum dapat diterapkan' if applicability else '')
-        rows.append(mobile.row(cells,day=None,url='/pajak/'+str(ident),number=kode,party=nama,amount='',status='Aktif' if active else 'Diarsipkan',status_kind='success' if active else 'neutral',marker=pajak.ARAH[direction],balance=note))
-    if records == []:
-        msg = ('Belum ada aturan PPN aktif.' if not q and not arah and status == 'aktif' and page == 1
-               else 'Tidak ada aturan yang cocok dengan filter.')
-        rows.append(f'<tr><td class="empty" colspan="4">{msg}</td></tr>')
-    elif records is None:rows.append('<tr><td colspan="4" role="status">Memuat aturan PPN…</td></tr>')
-    return ('<div class="ppn"><section class="panel">'
-            + master_table('Daftar aturan PPN', ('Aturan / kode', 'Arah', 'Versi terbaru', 'Status katalog'), ''.join(rows))
-            + navigate('/pajak', page, bool(records and len(records) > list_size()), dict(q=q, arah=arah, status=status))
-            + '</section></div>')
+    rows=[]
+    for ident,kode,nama,direction,active,mulai,treatment,method,rate,num,den,account,end,account_name in (records or [])[:list_size()]:
+        percentage=view.effective(rate,method,num,den)
+        available=method in ('umum','nilai_lain') and treatment in ('terutang','nol') and bool(account)
+        readiness='Periksa tanggal dan transaksi' if available else 'Periksa dukungan transaksi'
+        if method in ('umum','nilai_lain')and treatment in ('terutang','nol')and not account:readiness='Akun PPN belum dipetakan'
+        if available and direction=='beli' and method=='nilai_lain':readiness='Belum didukung Biaya / Tagihan Pembelian'
+        account_label=(account+' · '+account_name if account_name else account) if account else 'Belum dipetakan'
+        cells=[(f'<a href="/pajak/{ident}">{text(nama)}</a><small>{text(kode)}</small>',{'class':'wrap'}),text(view.purpose(direction)),
+               '<span class="tax-number">'+text(percentage)+'</span>',text(account_label),
+               text(tanggal_tampil(mulai))+'<small>'+text(pajak.PERLAKUAN[treatment])+'</small>',('Aktif'if active else'Diarsipkan')+'<small>'+readiness+'</small>']
+        card_note=' · '+readiness if not available or (direction=='beli'and method=='nilai_lain') else ''
+        rows.append(mobile.row(cells,day=None,url='/pajak/'+str(ident),number=kode,party=nama,amount=percentage,status='Aktif'if active else'Diarsipkan',status_kind='success'if active else'neutral',marker=view.purpose(direction),balance='Akun '+account_label+' · Versi terbaru mulai '+tanggal_tampil(mulai)+card_note))
+    if records==[]:
+        msg='Belum ada aturan PPN aktif.'if not q and not arah and status=='aktif'and page==1 else'Tidak ada aturan yang cocok dengan filter.'
+        rows.append('<tr><td class="empty" colspan="6">'+msg+'</td></tr>')
+    elif records is None:rows.append('<tr><td colspan="6" role="status">Memuat pajak PPN…</td></tr>')
+    return ('<div class="ppn"><section class="panel">'+master_table('Daftar pajak PPN',('Nama pajak','Digunakan untuk','Persentase efektif','Akun pajak','Versi terbaru mulai','Status'),''.join(rows))
+            +navigate('/pajak',page,bool(records and len(records)>list_size()),dict(q=q,arah=arah,status=status))+'</section></div>')
 
 
 @router.get('/pajak')
@@ -128,11 +132,12 @@ def daftar(request: Request, q: str = '', arah: str = '', status: str = 'aktif',
 
     def load():
         with web._principal(session, read_snapshot=True) as conn:
-            records = conn.execute("""SELECT p.id,p.kode,p.nama,p.arah,p.aktif,v.mulai,v.perlakuan,v.metode
+            records = conn.execute("""SELECT p.id,p.kode,p.nama,p.arah,p.aktif,v.mulai,v.perlakuan,v.metode,v.tarif,v.pembilang,v.penyebut,v.akun,v.sampai,coalesce(r.nama,'')
                 FROM lajur.pajak p JOIN LATERAL (
-                    SELECT mulai,perlakuan,metode FROM lajur.versi_pajak v
+                    SELECT mulai,perlakuan,metode,tarif,pembilang,penyebut,akun,sampai FROM lajur.versi_pajak v
                     WHERE (v.perusahaan_id,v.pajak_id)=(p.perusahaan_id,p.id) ORDER BY mulai DESC LIMIT 1
                 ) v ON true
+                LEFT JOIN lajur.rekening r ON (r.perusahaan_id,r.kode)=(p.perusahaan_id,v.akun)
                 WHERE (%s='semua' OR p.aktif=%s) AND (%s='' OR p.arah=%s)
                   AND (strpos(lower(p.kode),lower(%s))>0 OR strpos(lower(p.nama),lower(%s))>0)
                 ORDER BY lower(p.nama),p.id LIMIT %s OFFSET %s""",
@@ -164,9 +169,9 @@ def version_editor(session, csrf, ident, version_id, revision, values, *, accoun
     list_id = 'akun-pajak-memuat' if loading else 'akun-pajak'
     disabled = ' disabled' if loading else ''
     if new:
-        identity = (field('kode', 'Kode aturan', values, 'maxlength="40" required')
-                    + field('nama', 'Nama aturan', values, 'maxlength="100" required')
-                    + select('arah', 'Arah transaksi', [('', 'Pilih arah'), *pajak.ARAH.items()],
+        identity = (field('kode', 'Kode pajak', values, 'maxlength="40" required')
+                    + field('nama', 'Nama pajak', values, 'maxlength="100" required')
+                    + select('arah', 'Digunakan untuk', [('', 'Pilih transaksi'), ('jual','Penjualan · PPN Keluaran'),('beli','Pembelian · PPN Masukan')],
                              values.get('arah', ''), 'required'))
     else:
         identity = ''.join(f'<input type="hidden" name="{key}" value="{text(values.get(key))}">'
@@ -188,27 +193,29 @@ def version_editor(session, csrf, ident, version_id, revision, values, *, accoun
                        + 'Gantikan versi terbuka' + previous + '. Masa berlakunya berakhir sehari sebelum tanggal mulai baru.</label>'
                          '<p class="hint">Gunakan tanggal mulai yang akan datang untuk penggantian ini.</p>')
     return ('<div class="ppn">' + (f'<p class="alert" role="alert" tabindex="-1" autofocus>{text(error)}</p>' if error else '')
-            + f'<form method="post" action="/pajak/{ident}/versi">' + web._hidden(csrf) + web._company_hidden(session)
+            + f'<form data-ppn-editor method="post" action="/pajak/{ident}/versi">' + web._hidden(csrf) + web._company_hidden(session)
             + f'<input type="hidden" name="versi_id" value="{version_id}"><input type="hidden" name="revisi" value="{revision}">'
-            + '<p class="hint">Versi ini tersimpan sebagai referensi. Transaksi belum menghitung PPN dari katalog ini.</p>'
-            + '<section class="panel"><fieldset' + disabled + '><legend>' + ('Identitas dan masa berlaku' if new else 'Tambah versi')
+            + '<p class="hint">Pilih penggunaan dan akun pajak, lalu lengkapi perhitungannya. Simpan hanya mencatat versi pajak; jurnal dibuat oleh transaksi yang menggunakannya.</p>'
+            + '<section class="panel"><fieldset' + disabled + '><legend>' + ('Identitas dan masa berlaku' if new else 'Versi baru untuk perubahan ke depan')
             + '</legend><div class="form-grid">' + identity + date_fields + '</div>' + replacement + '</fieldset></section>'
-            + '<section class="panel"><fieldset' + disabled + '><legend>Perlakuan dan dasar pengenaan pajak</legend>'
+            + '<section class="panel"><fieldset' + disabled + '><legend>Persentase dan perhitungan PPN</legend>'
             + '<div class="form-grid">' + treatment
-            + field('tarif', 'Tarif nominal (%)', values, 'inputmode="decimal" maxlength="12"') + method + '</div>'
+            + field('tarif', 'Persentase dasar (%)', values, 'inputmode="decimal" maxlength="12"') + method + '</div>'
+            + '<div class="tax-preview" role="status"><span>Persentase efektif</span><strong data-effective>Lengkapi perhitungan</strong><p class="hint" data-tax-formula>Isi persentase dasar dan faktor DPP sesuai rujukan.</p></div>'
             + '<p class="hint">Tarif nol ditulis 0. Kosongkan tarif untuk fasilitas, bukan objek, atau perlakuan yang belum ditetapkan.</p>'
-            + '<div class="form-grid">' + field('pembilang', 'Pembilang faktor DPP', values, 'inputmode="numeric" maxlength="10"')
+            + '<details class="tax-reference"'+(' open'if error or values.get('metode')=='nilai_lain'else'')+'><summary>Rincian faktor DPP</summary><div class="form-grid">' + field('pembilang', 'Pembilang faktor DPP', values, 'inputmode="numeric" maxlength="10"')
             + field('penyebut', 'Penyebut faktor DPP', values, 'inputmode="numeric" maxlength="10"') + '</div>'
             + '<p class="hint">Untuk DPP umum, isi 1 dan 1. Untuk nilai lain, masukkan rasio persis dari rujukan. '
-              'Untuk metode lainnya, kosongkan keduanya.</p></fieldset></section>'
-            + '<section class="panel"><fieldset' + disabled + '><legend>Akun dan rujukan</legend><div class="form-grid">'
-            + field('akun', 'Kode akun PPN (opsional)', values, f'list="{list_id}" maxlength="40" autocomplete="off"') + account_list
-            + field('pasal', 'Pasal atau bagian aturan', values, 'maxlength="240"')
-            + field('referensi', 'Tautan dokumen JDIH Kementerian Keuangan', values, 'type="url" maxlength="512"') + '</div>'
+              'Untuk metode lainnya, kosongkan keduanya. Angka asli tetap digunakan untuk perhitungan transaksi.</p><p class="hint">Biaya multi-item dan Tagihan Pembelian saat ini menerima DPP umum. DPP nilai lain tersedia pada Faktur Jasa; dukungan diperiksa kembali di transaksi.</p></details></fieldset></section>'
+            + '<section class="panel"><fieldset' + disabled + '><legend>Akun pajak dan rujukan</legend><div class="form-grid">'
+            + field('akun', 'Akun pajak (kode akun)', values, f'list="{list_id}" maxlength="40" autocomplete="off"') + account_list
+            + '<p class="hint" data-account-label>Belum dipetakan</p>'
+            + '</div><details class="tax-reference"'+(' open'if error else'')+'><summary>Rujukan aturan dan pasal</summary><div class="form-grid">'+field('pasal', 'Pasal atau bagian aturan', values, 'maxlength="240"')
+            + field('referensi', 'Tautan dokumen JDIH Kementerian Keuangan', values, 'type="url" maxlength="512"') + '</div></details>'
               '<p class="hint">Gunakan akun liabilitas untuk penjualan atau aset untuk pembelian. Cantumkan sumber resmi '
-              'dan pasalnya untuk perlakuan yang sudah ditetapkan.</p></fieldset></section>'
+              'dan pasalnya untuk perlakuan yang sudah ditetapkan.</p><div class="tax-account-help"><p><strong>Pembelian:</strong> gunakan akun PPN Masukan yang sesuai. <strong>Penjualan:</strong> gunakan akun PPN Keluaran yang sesuai.</p><a href="/akun" target="_blank" rel="noopener">Periksa daftar akun di tab baru</a> · <a href="/akun/baru" target="_blank" rel="noopener">Siapkan akun melalui master akun</a><p class="hint">Jangan membuat akun ganda. Lengkapi akun yang belum ada melalui master; setelah tersimpan, masukkan kode akun di kolom ini. Isian pajak tetap ada.</p></div></fieldset></section>'
               '<div class="action-row"><button type="submit"' + disabled + '>Simpan versi</button>'
-              '<a href="/pajak">Batal</a></div></form></div>')
+              '<a href="/pajak">Batal</a></div></form></div>'+view.SCRIPT)
 
 
 @router.get('/pajak/baru')
@@ -223,7 +230,7 @@ def baru(request: Request):
             accounts = account_choices(conn)
         return version_editor(*args, accounts=accounts)
 
-    return web._stream_page('Tambah aturan PPN', session, request, load, version_editor(*args, loading=True), fixed=STYLES)
+    return web._stream_page('Tambah pajak PPN', session, request, load, version_editor(*args, loading=True), fixed=STYLES)
 
 
 def history(session, csrf, ident, revision, values, active, page, rows=None):
@@ -240,7 +247,7 @@ def history(session, csrf, ident, revision, values, active, page, rows=None):
         nominal = '—' if rate is None else text(format(rate.normalize(), 'f').replace('.', ',')) + '%'
         source_line = ('<p>Sumber<br><span class="wrap">' + text(source) + '</span></p><p>Bagian<br>' + text(article) + '</p>'
                        if source else '<p>Rujukan belum ditetapkan.</p>')
-        cells=[dates,text(pajak.PERLAKUAN[treatment]),nominal,dpp,'<details class="row-details"><summary>Akun dan rujukan</summary><p>Akun PPN<br>'+ (text(account)if account else'Belum dipetakan')+'</p>'+source_line+'</details>']
+        cells=[dates,text(pajak.PERLAKUAN[treatment]),nominal,dpp+'<small>Efektif '+text(view.effective(rate,method,num,den))+'</small>','<details class="row-details"><summary>Akun dan rujukan</summary><p>Akun PPN<br>'+ (text(account)if account else'Belum dipetakan')+'</p>'+source_line+'</details>']
         # (tenant, pajak_id, mulai) is an immutable UNIQUE version key in SQL006.
         entries.append(mobile.record_row(cells,labels=('Masa berlaku','Perlakuan','Tarif nominal','Metode / faktor DPP','Rincian'),row_key='versi-pajak:'+str(ident)+':mulai:'+str(mulai)))
     if rows is None:entries.append('<tr><td colspan="5" role="status">Memuat riwayat versi PPN…</td></tr>')
@@ -254,7 +261,7 @@ def history(session, csrf, ident, revision, values, active, page, rows=None):
                    + '<button class="subtle" type="submit"' + (' disabled' if rows is None else '') + '>'
                    + ('Arsipkan aturan' if active else 'Aktifkan kembali') + '</button></form>')
     return (mobile.STYLE+'<div class="ppn"><section class="panel">' + identity + '<div class="action-row"><span class="badge-status">'
-            + 'Status katalog · ' + status + '</span>' + status_form + '</div>'
+            + 'Status katalog · ' + status + '</span>' + status_form + '</div><p class="hint">Ubah perhitungan atau akun dengan menambah versi baru. Transaksi lama tetap menyimpan versi dan jurnal asalnya.</p>'
             + table('Riwayat versi PPN', ('Masa berlaku', 'Perlakuan', 'Tarif nominal', 'Metode / faktor DPP', 'Rincian'),
                     ''.join(entries)).replace('<table>','<table data-record-list data-list-primary>',1)
             + navigate(f'/pajak/{ident}', page, bool(rows and len(rows) > list_size()), {})

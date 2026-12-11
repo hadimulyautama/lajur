@@ -1,0 +1,11 @@
+{
+  "status": "FAIL_STOP_RECONCILE",
+  "container": "ec4019b38772c1754c22c5c328fba9db82b00ccb127ff9e89c310440eaf75f38",
+  "operation": "609419b537364ed296eb19ee46c17237",
+  "sql_sha256": "140e57aba9f7748af247a8efff1c8f653aa846000e86e27a3d2cb5543df1c8a4",
+  "beta_touched": false,
+  "full_ci": false,
+  "exit": 1,
+  "error": "Traceback (most recent call last):\n  File \"<string>\", line 16, in <module>\nAssertionError\n",
+  "reconciliation": "Draft absent; lot72 and financial74 registries unchanged. DDL ran SET LOCAL ROLE owner; post-DDL fixture fingerprints were read under RLS owner instead of original postgres. Transaction rolled back."
+}

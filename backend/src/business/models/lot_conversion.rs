@@ -86,3 +86,22 @@ pub enum ReadReply {Lots(Page<Lot>),Warehouses(Page<Choice>),Products(Page<Choic
     Formula(Formula),Documents(Page<Summary>),Detail(Detail),History(Page<HistoryEntry>),Request(Outcome)}
 // Applied remains the shared canonical receipt shape; no separate lot-side commit.
 pub type AppliedConversion = Applied;
+
+// Add-only dated read. No command capacity, cost or unit ratio supplied by client.
+#[derive(Clone,Debug)]
+pub struct AvailabilityQuery {pub company:Id,pub warehouse:Id,pub date:String,
+    pub formula:Id,pub formula_revision:u32,pub product:Option<Id>,pub q:String,pub page:u32,pub per_page:u32}
+#[derive(Clone,Debug)]pub struct ValidatedAvailability(pub(crate) AvailabilityQuery);
+impl ValidatedAvailability {pub fn query(&self)->&AvailabilityQuery{&self.0}}
+dto!(AvailabilityContext {company_id:Id,warehouse_id:Id,date:String,manufactured_product_id:Id,formula_revision:u32});
+#[derive(Clone,Copy,Debug,PartialEq,Eq)]
+#[cfg_attr(feature="channel",derive(serde::Serialize,serde::Deserialize))]
+#[cfg_attr(feature="channel",serde(rename_all="snake_case"))]
+pub enum MaterialReadiness {Ready,Blocked}
+dto!(MaterialAvailability {ordinal:u32,product_id:Id,unit:String,base_unit:String,
+    ratio_source:String,ratio_base:String,available_quantity_base:Option<String>,state:MaterialReadiness,reason:Option<String>});
+dto!(AvailabilitySnapshot {context:AvailabilityContext,checked_at:String,fingerprint:String,materials:Vec<MaterialAvailability>});
+#[derive(Clone,Debug)]
+#[cfg_attr(feature="channel",derive(serde::Serialize))]
+#[cfg_attr(feature="channel",serde(untagged))]
+pub enum AvailabilityReply {Summary(AvailabilitySnapshot),Lots(Page<Lot>)}

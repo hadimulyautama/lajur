@@ -1,0 +1,416 @@
+{
+  "status": "FAIL_STOP_RECONCILE",
+  "width": 1366,
+  "who": "b",
+  "module": "supplier71",
+  "events": [
+    {
+      "name": "Genuine normal login and company selection"
+    }
+  ],
+  "http": [
+    {
+      "width": 1366,
+      "who": "b",
+      "method": "GET",
+      "path": "/login",
+      "url_sha256": "f8d750563639e939e480f98d9e53912610b7df8ea4e01c0cc73afecd53ddd5d3",
+      "transport_id": "5bc328ddc63adcba9e808bc7f9bb5355",
+      "status": 200,
+      "browser_cookie_present": false,
+      "set_cookie_count": 1,
+      "delivered": true
+    },
+    {
+      "width": 1366,
+      "who": "b",
+      "method": "POST",
+      "path": "/login",
+      "url_sha256": "f8d750563639e939e480f98d9e53912610b7df8ea4e01c0cc73afecd53ddd5d3",
+      "transport_id": "91448590826ad1c06716b7d0bcdc9e87",
+      "status": 303,
+      "browser_cookie_present": true,
+      "set_cookie_count": 3,
+      "delivered": true
+    },
+    {
+      "width": 1366,
+      "who": "b",
+      "method": "GET",
+      "path": "/draf",
+      "url_sha256": "3c5437d9fdac15a4d84ce79b31e5730079c364be75b1874fc90770370e62574a",
+      "transport_id": "4f04ffd343879604b420c6cfad8eae71",
+      "status": 303,
+      "browser_cookie_present": true,
+      "set_cookie_count": 0,
+      "delivered": true
+    },
+    {
+      "width": 1366,
+      "who": "b",
+      "method": "GET",
+      "path": "/jurnal-manual",
+      "url_sha256": "830487792ab4ab9cf691c0d249eaff0028f855dac72309a1b8a003c016b70825",
+      "transport_id": "80970cbe7877c703134182913d92b7fa",
+      "status": 200,
+      "browser_cookie_present": true,
+      "set_cookie_count": 0,
+      "delivered": true
+    },
+    {
+      "width": 1366,
+      "who": "b",
+      "method": "GET",
+      "path": "/static/lajur/assets/SearchSelect-pC1gkfzt.css",
+      "url_sha256": "d3da0941943be8a9c9992348b9f36c6a3440d8e524fb83334031f40dd2da722f",
+      "transport_id": "a17ce7af3ded6cb5b8d0bcdef7de9cdd",
+      "status": 200,
+      "browser_cookie_present": true,
+      "set_cookie_count": 0,
+      "delivered": true
+    },
+    {
+      "width": 1366,
+      "who": "b",
+      "method": "GET",
+      "path": "/static/lajur/assets/picker-B3l62h1h.js",
+      "url_sha256": "d2223f3b5b9ff2462146633ab9750f46830e6e3706b232f77326c92e8f1cbd12",
+      "transport_id": "dd0d29a647790cc8f466f6a1826798ee",
+      "status": 200,
+      "browser_cookie_present": true,
+      "set_cookie_count": 0,
+      "delivered": true
+    },
+    {
+      "width": 1366,
+      "who": "b",
+      "method": "GET",
+      "path": "/static/lajur/assets/SearchSelect-BEbXX4At.js",
+      "url_sha256": "a9632ad5f7c85e59f3f26b1ac145c323a32ca5cd7fdf52261aaf1fd22abbf234",
+      "transport_id": "e71621ab035886384a94615ff2b5ce5b",
+      "status": 200,
+      "browser_cookie_present": true,
+      "set_cookie_count": 0,
+      "delivered": true
+    },
+    {
+      "width": 1366,
+      "who": "b",
+      "method": "GET",
+      "path": "/perusahaan",
+      "url_sha256": "20da8d4ebc916ed1e82d0bbc72d0d93c401006ceb0a8e3a082c8e5e066ef304c",
+      "transport_id": "3f09bc047ea141ce022664c118d73706",
+      "status": 200,
+      "browser_cookie_present": true,
+      "set_cookie_count": 0,
+      "delivered": true
+    },
+    {
+      "width": 1366,
+      "who": "b",
+      "method": "POST",
+      "path": "/perusahaan",
+      "url_sha256": "20da8d4ebc916ed1e82d0bbc72d0d93c401006ceb0a8e3a082c8e5e066ef304c",
+      "transport_id": "68667865e1dfbb360ef4dc757a3408e7",
+      "status": 303,
+      "browser_cookie_present": true,
+      "set_cookie_count": 0,
+      "delivered": true
+    },
+    {
+      "width": 1366,
+      "who": "b",
+      "method": "GET",
+      "path": "/draf",
+      "url_sha256": "3c5437d9fdac15a4d84ce79b31e5730079c364be75b1874fc90770370e62574a",
+      "transport_id": "5fc312c11a3e0bc5dfd5ec337cb1cd52",
+      "status": 303,
+      "browser_cookie_present": true,
+      "set_cookie_count": 0,
+      "delivered": true
+    },
+    {
+      "width": 1366,
+      "who": "b",
+      "method": "GET",
+      "path": "/jurnal-manual",
+      "url_sha256": "830487792ab4ab9cf691c0d249eaff0028f855dac72309a1b8a003c016b70825",
+      "transport_id": "bf274f30225a15256ed44f3e5835a9f0",
+      "status": 200,
+      "browser_cookie_present": true,
+      "set_cookie_count": 0,
+      "delivered": true
+    },
+    {
+      "width": 1366,
+      "who": "b",
+      "method": "GET",
+      "path": "/static/lajur/assets/SearchSelect-pC1gkfzt.css",
+      "url_sha256": "d3da0941943be8a9c9992348b9f36c6a3440d8e524fb83334031f40dd2da722f",
+      "transport_id": "c41f0b39841afcc67ac1abcbbc46eaa4",
+      "status": 200,
+      "browser_cookie_present": true,
+      "set_cookie_count": 0,
+      "delivered": true
+    },
+    {
+      "width": 1366,
+      "who": "b",
+      "method": "GET",
+      "path": "/static/lajur/assets/picker-B3l62h1h.js",
+      "url_sha256": "d2223f3b5b9ff2462146633ab9750f46830e6e3706b232f77326c92e8f1cbd12",
+      "transport_id": "432b8826427044d32567fbf0440cb632",
+      "status": 200,
+      "browser_cookie_present": true,
+      "set_cookie_count": 0,
+      "delivered": true
+    },
+    {
+      "width": 1366,
+      "who": "b",
+      "method": "GET",
+      "path": "/static/lajur/assets/SearchSelect-BEbXX4At.js",
+      "url_sha256": "a9632ad5f7c85e59f3f26b1ac145c323a32ca5cd7fdf52261aaf1fd22abbf234",
+      "transport_id": "a0707ccf7d696d51b426f19a78aacb24",
+      "status": 200,
+      "browser_cookie_present": true,
+      "set_cookie_count": 0,
+      "delivered": true
+    },
+    {
+      "width": 1366,
+      "who": "b",
+      "method": "GET",
+      "path": "/persediaan/barang",
+      "url_sha256": "f42a9a154f4d8ec6dd166c988655a434786a8ccd3777185b21038c8034841bb6",
+      "transport_id": "1534bcd50acada4fa85cbe0bf1c5c96e",
+      "status": 200,
+      "browser_cookie_present": true,
+      "set_cookie_count": 0,
+      "delivered": true
+    },
+    {
+      "width": 1366,
+      "who": "b",
+      "method": "GET",
+      "path": "/static/lajur/assets/SearchSelect-pC1gkfzt.css",
+      "url_sha256": "d3da0941943be8a9c9992348b9f36c6a3440d8e524fb83334031f40dd2da722f",
+      "transport_id": "2cbd5c6900bf07bf987869da714fef6f",
+      "status": 200,
+      "browser_cookie_present": true,
+      "set_cookie_count": 0,
+      "delivered": true
+    },
+    {
+      "width": 1366,
+      "who": "b",
+      "method": "GET",
+      "path": "/static/lajur/assets/picker-B3l62h1h.js",
+      "url_sha256": "d2223f3b5b9ff2462146633ab9750f46830e6e3706b232f77326c92e8f1cbd12",
+      "transport_id": "5dcee85e38cad7b1b2eb957466a1b578",
+      "status": 200,
+      "browser_cookie_present": true,
+      "set_cookie_count": 0,
+      "delivered": true
+    },
+    {
+      "width": 1366,
+      "who": "b",
+      "method": "GET",
+      "path": "/static/lajur/assets/SearchSelect-BEbXX4At.js",
+      "url_sha256": "a9632ad5f7c85e59f3f26b1ac145c323a32ca5cd7fdf52261aaf1fd22abbf234",
+      "transport_id": "781245ca50fefb612891d393eb5926a2",
+      "status": 200,
+      "browser_cookie_present": true,
+      "set_cookie_count": 0,
+      "delivered": true
+    },
+    {
+      "width": 1366,
+      "who": "b",
+      "method": "GET",
+      "path": "/persediaan/kartu-stok",
+      "url_sha256": "9cd9718d964848ed98f134e41fd2e687faa68c83d67f1b9707930723dbfa7fec",
+      "transport_id": "de906fad779aa13102b431487a1c1b19",
+      "status": 200,
+      "browser_cookie_present": true,
+      "set_cookie_count": 0,
+      "delivered": true
+    },
+    {
+      "width": 1366,
+      "who": "b",
+      "method": "GET",
+      "path": "/static/lajur/assets/SearchSelect-pC1gkfzt.css",
+      "url_sha256": "d3da0941943be8a9c9992348b9f36c6a3440d8e524fb83334031f40dd2da722f",
+      "transport_id": "554c424cce7a1789fdc105248bc97109",
+      "status": 200,
+      "browser_cookie_present": true,
+      "set_cookie_count": 0,
+      "delivered": true
+    },
+    {
+      "width": 1366,
+      "who": "b",
+      "method": "GET",
+      "path": "/static/lajur/assets/picker-B3l62h1h.js",
+      "url_sha256": "d2223f3b5b9ff2462146633ab9750f46830e6e3706b232f77326c92e8f1cbd12",
+      "transport_id": "1f3ccd0daa21cd98784b29534cf75017",
+      "status": 200,
+      "browser_cookie_present": true,
+      "set_cookie_count": 0,
+      "delivered": true
+    },
+    {
+      "width": 1366,
+      "who": "b",
+      "method": "GET",
+      "path": "/static/lajur/assets/SearchSelect-BEbXX4At.js",
+      "url_sha256": "a9632ad5f7c85e59f3f26b1ac145c323a32ca5cd7fdf52261aaf1fd22abbf234",
+      "transport_id": "614e6fb1b2d2e190a5e652f6a9215116",
+      "status": 200,
+      "browser_cookie_present": true,
+      "set_cookie_count": 0,
+      "delivered": true
+    }
+  ],
+  "browser_requests": [],
+  "connects": [
+    {
+      "width": 1366,
+      "who": "b",
+      "target": "kas-bank-fixture.up.railway.app:443"
+    },
+    {
+      "width": 1366,
+      "who": "b",
+      "target": "kas-bank-fixture.up.railway.app:443"
+    },
+    {
+      "width": 1366,
+      "who": "b",
+      "target": "kas-bank-fixture.up.railway.app:443"
+    },
+    {
+      "width": 1366,
+      "who": "b",
+      "target": "kas-bank-fixture.up.railway.app:443"
+    },
+    {
+      "width": 1366,
+      "who": "b",
+      "target": "kas-bank-fixture.up.railway.app:443"
+    },
+    {
+      "width": 1366,
+      "who": "b",
+      "target": "kas-bank-fixture.up.railway.app:443"
+    },
+    {
+      "width": 1366,
+      "who": "b",
+      "target": "kas-bank-fixture.up.railway.app:443"
+    },
+    {
+      "width": 1366,
+      "who": "b",
+      "target": "kas-bank-fixture.up.railway.app:443"
+    },
+    {
+      "width": 1366,
+      "who": "b",
+      "target": "kas-bank-fixture.up.railway.app:443"
+    },
+    {
+      "width": 1366,
+      "who": "b",
+      "target": "kas-bank-fixture.up.railway.app:443"
+    },
+    {
+      "width": 1366,
+      "who": "b",
+      "target": "kas-bank-fixture.up.railway.app:443"
+    },
+    {
+      "width": 1366,
+      "who": "b",
+      "target": "kas-bank-fixture.up.railway.app:443"
+    },
+    {
+      "width": 1366,
+      "who": "b",
+      "target": "kas-bank-fixture.up.railway.app:443"
+    },
+    {
+      "width": 1366,
+      "who": "b",
+      "target": "kas-bank-fixture.up.railway.app:443"
+    },
+    {
+      "width": 1366,
+      "who": "b",
+      "target": "kas-bank-fixture.up.railway.app:443"
+    },
+    {
+      "width": 1366,
+      "who": "b",
+      "target": "kas-bank-fixture.up.railway.app:443"
+    },
+    {
+      "width": 1366,
+      "who": "b",
+      "target": "kas-bank-fixture.up.railway.app:443"
+    },
+    {
+      "width": 1366,
+      "who": "b",
+      "target": "kas-bank-fixture.up.railway.app:443"
+    },
+    {
+      "width": 1366,
+      "who": "b",
+      "target": "kas-bank-fixture.up.railway.app:443"
+    },
+    {
+      "width": 1366,
+      "who": "b",
+      "target": "kas-bank-fixture.up.railway.app:443"
+    },
+    {
+      "width": 1366,
+      "who": "b",
+      "target": "kas-bank-fixture.up.railway.app:443"
+    },
+    {
+      "width": 1366,
+      "who": "b",
+      "target": "kas-bank-fixture.up.railway.app:443"
+    }
+  ],
+  "proxy_errors": [],
+  "page_errors": [],
+  "external_requests": [],
+  "websockets": [],
+  "blocked_requests": [],
+  "intents": [],
+  "transport": {
+    "kind": "strict-loopback-CONNECT-TLS-to-actual-ASGI",
+    "connect_allowlist": [
+      "kas-bank-fixture.up.railway.app:443"
+    ],
+    "certificate": "ephemeral self-signed SAN; browser exception only in this isolated proxy context",
+    "postgres": "network-none internal-loopback127.0.0.1; realPGTLSverify-full+genuineIAB; noRailwayperformanceclaim",
+    "framing": "HTTP1.1 Connection close; buffered ASGI body, no paint/performance claim"
+  },
+  "fixture_certificate_trust": {
+    "method": "Exact ephemeral proxy SPKI, disposable browser only",
+    "spki_sha256_base64": "dDg8DAk/aiSwy6Oa5gWfKBimEjsgkPXE49//RY3CLVM=",
+    "global_trust_changed": false,
+    "db_tls": "verify-full unchanged"
+  },
+  "error_type": "AssertionError",
+  "error": "Locator expected to have Value '26a78a4b-7a23-491c-b923-036109fef6e9'\nActual value: None\nError: strict mode violation: locator(\"select[name=\\\"barang\\\"]\") resolved to 2 elements:\n    1) <select name=\"barang\">\u2026</select> aka get_by_label(\"BarangMemuat pilihan barang\u2026\")\n    2) <select name=\"barang\">\u2026</select> aka get_by_label(\"BarangSemua barangQA-SIAP-PK\")\n \nCall log:\n  - Expect \"to_have_value\" with timeout 5000ms\n  - waiting for locator(\"select[name=\\\"barang\\\"]\")\n",
+  "url": "https://kas-bank-fixture.up.railway.app/persediaan/kartu-stok?barang=26a78a4b-7a23-491c-b923-036109fef6e9",
+  "proxy_closed": true,
+  "all_owned_browser_resources_closed": true
+}

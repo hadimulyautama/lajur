@@ -63,9 +63,9 @@ class PajakStream(unittest.IsolatedAsyncioTestCase):
         self.assertTrue(first.find('form', method='get', action='/pajak'))
         self.assertTrue(first.find('thead'))
         self.assertTrue(first.find('th', scope='col'))
-        for label in ('Aturan / kode', 'Arah', 'Versi terbaru', 'Status katalog'):
+        for label in ('Nama pajak', 'Digunakan untuk', 'Persentase efektif', 'Akun pajak', 'Versi terbaru mulai', 'Status'):
             self.assertIn(f'<th scope="col">{label}</th>', chunk)
-        self.assertTrue(first.find('div', role='status'))
+        self.assertTrue(first.find('span', role='status'))
         if 'q' in filters:
             self.assertTrue(first.find('input', name='q', value=filters['q']))
         return response

@@ -3,6 +3,7 @@ use crate::presentation::controllers::lot_conversion as c;
 use laravel::routing::Router;
 pub fn register(r:&mut Router) {
     const B:&str="/v1/inventory/lot-conversions";
+    r.get(&format!("{B}/availability"),c::availability);r.get(&format!("{B}/available-lots"),c::available_lots);
     r.get(&format!("{B}/lots"),c::lots);r.get(&format!("{B}/warehouses"),c::warehouses);
     r.get(&format!("{B}/products"),c::products);r.get(&format!("{B}/accounts"),c::accounts);
     r.get(&format!("{B}/formulas"),c::formulas);r.get(&format!("{B}/formulas/{{id}}"),c::formula);

@@ -1,0 +1,30 @@
+{
+  "status": "PASS_ACTUAL_HTTP_RUST_POSTGRES_CHROMIUM_1366_390",
+  "runtime_source_sha256": "dd816fc7755ddd83f9aae0100363ee9be237ff92e640c9c836449a8c11ecb804",
+  "profile": "debug functional fixture only; no production latency claim",
+  "cases": [
+    {
+      "width": 1366,
+      "formula_click_to_readiness_ms": 2123.6,
+      "timing_includes_disposable_https_docker_bridge": true,
+      "duplicate_sku_shared_usage": true,
+      "historical_guard": true,
+      "cancel_no_business_write": true,
+      "horizontal_overflow": false,
+      "browser": "Chromium"
+    },
+    {
+      "width": 390,
+      "formula_click_to_readiness_ms": 2620.8,
+      "timing_includes_disposable_https_docker_bridge": true,
+      "duplicate_sku_shared_usage": true,
+      "historical_guard": true,
+      "cancel_no_business_write": true,
+      "horizontal_overflow": false,
+      "browser": "Chromium"
+    }
+  ],
+  "full_ci": false,
+  "beta_touched": false,
+  "business_posts_allowed": false
+}

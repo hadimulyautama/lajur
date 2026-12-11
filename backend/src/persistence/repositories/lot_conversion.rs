@@ -21,4 +21,11 @@ impl LotConversionRepository for Repository {
         macro_rules! read {($ty:ty,$variant:ident)=>{ReadReply::$variant(self.dao.call::<$ty>(&self.identity,&self.guard,actor,Rpc::LotConversionRead,Some(q.kind.as_str()),payload).await?)}}
         Ok(match q.kind {ReadKind::Lots=>read!(Page<Lot>,Lots),ReadKind::Warehouses=>read!(Page<Choice>,Warehouses),ReadKind::Products=>read!(Page<Choice>,Products),ReadKind::Accounts=>read!(Page<Choice>,Accounts),ReadKind::Formulas=>read!(Page<Choice>,Formulas),ReadKind::Formula=>read!(Formula,Formula),ReadKind::Documents=>read!(Page<Summary>,Documents),ReadKind::Detail=>read!(Detail,Detail),ReadKind::History=>read!(Page<HistoryEntry>,History),ReadKind::Request=>read!(Outcome,Request)})
     })}
+    fn availability<'a>(&'a self,actor:&'a Actor,q:&'a ValidatedAvailability)->Operation<'a,AvailabilityReply>{Box::pin(async move{
+        let q=q.query();let payload=json!({"company_id":q.company,"warehouse_id":q.warehouse,"date":q.date,
+            "manufactured_product_id":q.formula,"formula_revision":q.formula_revision,"product_id":q.product,"q":q.q,"page":q.page,"per_page":q.per_page});
+        if q.product.is_some(){Ok(AvailabilityReply::Lots(self.dao.call::<Page<Lot>>(&self.identity,&self.guard,actor,Rpc::ConversionAvailabilityRead,Some("lots"),payload).await?))}
+        else{Ok(AvailabilityReply::Summary(self.dao.call::<AvailabilitySnapshot>(&self.identity,&self.guard,actor,Rpc::ConversionAvailabilityRead,Some("summary"),payload).await?))}
+    })}
+
 }

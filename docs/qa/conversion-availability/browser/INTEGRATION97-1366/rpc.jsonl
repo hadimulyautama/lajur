@@ -1,0 +1,44 @@
+{"method": "GET", "path": "/login", "phase": "BEFORE_ONE_HTTP", "time": 1796995517.467496}
+{"method": "GET", "path": "/login", "phase": "HTTP_OBSERVED", "time": 1796995517.467496, "status": 200}
+{"method": "POST", "path": "/login", "phase": "BEFORE_ONE_HTTP", "time": 1796995517.9815328}
+{"method": "POST", "path": "/login", "phase": "HTTP_OBSERVED", "time": 1796995517.9815328, "status": 303}
+{"method": "GET", "path": "/draf", "phase": "BEFORE_ONE_HTTP", "time": 1796995518.38609}
+{"method": "GET", "path": "/draf", "phase": "HTTP_OBSERVED", "time": 1796995518.38609, "status": 303}
+{"method": "GET", "path": "/jurnal-manual", "phase": "BEFORE_ONE_HTTP", "time": 1796995518.59032}
+{"method": "GET", "path": "/jurnal-manual", "phase": "HTTP_OBSERVED", "time": 1796995518.59032, "status": 200}
+{"method": "GET", "path": "/static/lajur/assets/SearchSelect-pC1gkfzt.css", "phase": "BEFORE_ONE_HTTP", "time": 1796995521.110153}
+{"method": "GET", "path": "/static/lajur/assets/SearchSelect-pC1gkfzt.css", "phase": "HTTP_OBSERVED", "time": 1796995521.110153, "status": 200}
+{"method": "GET", "path": "/static/lajur/assets/picker-B3l62h1h.js", "phase": "BEFORE_ONE_HTTP", "time": 1796995521.290387}
+{"method": "GET", "path": "/static/lajur/assets/picker-B3l62h1h.js", "phase": "HTTP_OBSERVED", "time": 1796995521.290387, "status": 200}
+{"method": "GET", "path": "/static/lajur/assets/SearchSelect-BEbXX4At.js", "phase": "BEFORE_ONE_HTTP", "time": 1796995521.417569}
+{"method": "GET", "path": "/static/lajur/assets/SearchSelect-BEbXX4At.js", "phase": "HTTP_OBSERVED", "time": 1796995521.417569, "status": 200}
+{"method": "GET", "path": "/perusahaan", "phase": "BEFORE_ONE_HTTP", "time": 1796995521.564996}
+{"method": "GET", "path": "/perusahaan", "phase": "HTTP_OBSERVED", "time": 1796995521.564996, "status": 200}
+{"method": "POST", "path": "/perusahaan", "phase": "BEFORE_ONE_HTTP", "time": 1796995521.760465}
+{"method": "POST", "path": "/perusahaan", "phase": "HTTP_OBSERVED", "time": 1796995521.760465, "status": 303}
+{"method": "GET", "path": "/draf", "phase": "BEFORE_ONE_HTTP", "time": 1796995521.985249}
+{"method": "GET", "path": "/draf", "phase": "HTTP_OBSERVED", "time": 1796995521.985249, "status": 303}
+{"method": "GET", "path": "/jurnal-manual", "phase": "BEFORE_ONE_HTTP", "time": 1796995522.180223}
+{"method": "GET", "path": "/jurnal-manual", "phase": "HTTP_OBSERVED", "time": 1796995522.180223, "status": 200}
+{"method": "GET", "path": "/static/lajur/assets/SearchSelect-pC1gkfzt.css", "phase": "BEFORE_ONE_HTTP", "time": 1796995524.4931562}
+{"method": "GET", "path": "/static/lajur/assets/SearchSelect-pC1gkfzt.css", "phase": "HTTP_OBSERVED", "time": 1796995524.4931562, "status": 200}
+{"method": "GET", "path": "/static/lajur/assets/picker-B3l62h1h.js", "phase": "BEFORE_ONE_HTTP", "time": 1796995524.622934}
+{"method": "GET", "path": "/static/lajur/assets/picker-B3l62h1h.js", "phase": "HTTP_OBSERVED", "time": 1796995524.622934, "status": 200}
+{"method": "GET", "path": "/static/lajur/assets/SearchSelect-BEbXX4At.js", "phase": "BEFORE_ONE_HTTP", "time": 1796995524.749846}
+{"method": "GET", "path": "/static/lajur/assets/SearchSelect-BEbXX4At.js", "phase": "HTTP_OBSERVED", "time": 1796995524.749846, "status": 200}
+{"method": "GET", "path": "/persediaan/barang", "phase": "BEFORE_ONE_HTTP", "time": 1796995524.908473}
+{"method": "GET", "path": "/persediaan/barang", "phase": "HTTP_OBSERVED", "time": 1796995524.908473, "status": 200}
+{"method": "GET", "path": "/static/lajur/assets/SearchSelect-pC1gkfzt.css", "phase": "BEFORE_ONE_HTTP", "time": 1796995525.313897}
+{"method": "GET", "path": "/static/lajur/assets/SearchSelect-pC1gkfzt.css", "phase": "HTTP_OBSERVED", "time": 1796995525.313897, "status": 200}
+{"method": "GET", "path": "/static/lajur/assets/picker-B3l62h1h.js", "phase": "BEFORE_ONE_HTTP", "time": 1796995525.4366982}
+{"method": "GET", "path": "/static/lajur/assets/picker-B3l62h1h.js", "phase": "HTTP_OBSERVED", "time": 1796995525.4366982, "status": 200}
+{"method": "GET", "path": "/static/lajur/assets/SearchSelect-BEbXX4At.js", "phase": "BEFORE_ONE_HTTP", "time": 1796995525.56142}
+{"method": "GET", "path": "/static/lajur/assets/SearchSelect-BEbXX4At.js", "phase": "HTTP_OBSERVED", "time": 1796995525.56142, "status": 200}
+{"method": "GET", "path": "/persediaan/kartu-stok?barang=26a78a4b-7a23-491c-b923-036109fef6e9", "phase": "BEFORE_ONE_HTTP", "time": 1796995525.736385}
+{"method": "GET", "path": "/persediaan/kartu-stok?barang=26a78a4b-7a23-491c-b923-036109fef6e9", "phase": "HTTP_OBSERVED", "time": 1796995525.736385, "status": 200}
+{"method": "GET", "path": "/static/lajur/assets/SearchSelect-pC1gkfzt.css", "phase": "BEFORE_ONE_HTTP", "time": 1796995528.018317}
+{"method": "GET", "path": "/static/lajur/assets/SearchSelect-pC1gkfzt.css", "phase": "HTTP_OBSERVED", "time": 1796995528.018317, "status": 200}
+{"method": "GET", "path": "/static/lajur/assets/picker-B3l62h1h.js", "phase": "BEFORE_ONE_HTTP", "time": 1796995528.153864}
+{"method": "GET", "path": "/static/lajur/assets/picker-B3l62h1h.js", "phase": "HTTP_OBSERVED", "time": 1796995528.153864, "status": 200}
+{"method": "GET", "path": "/static/lajur/assets/SearchSelect-BEbXX4At.js", "phase": "BEFORE_ONE_HTTP", "time": 1796995528.276024}
+{"method": "GET", "path": "/static/lajur/assets/SearchSelect-BEbXX4At.js", "phase": "HTTP_OBSERVED", "time": 1796995528.276024, "status": 200}

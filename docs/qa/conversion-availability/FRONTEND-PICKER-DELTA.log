@@ -1,0 +1,12 @@
+
+ RUN  v5.1.2 /Users/wahidnurhani/Documents/Codex/2026-11-25/task/lajur-stok-siap-konversi-des11/frontend
+
+
+ Test Files  2 passed (2)
+      Tests  24 passed (24)
+   Start at  16:48:23
+   Duration  2.10s (tests 47%, environment 35%, setup 9%, import 6%, transform 3%)
+
+    Isolate  2 workers spawned · ~413ms startup each (spawn + environment, per file)
+             at least ~413ms faster with isolate: false — reuses workers across files instead of one per file
+

@@ -16,7 +16,7 @@ router=APIRouter()
 STYLES='''<style>
 .inventory{min-width:0}.inventory a{display:inline-flex;align-items:center;min-height:44px;min-width:44px}.inventory .actions{display:flex;gap:12px;align-items:center;flex-wrap:wrap;margin:16px 0}
 .inventory .actions a,.inventory td a{display:inline-flex;align-items:center;min-height:44px;min-width:44px;padding:8px 8px}
-.inventory .actions a.action{padding:10px 16px}.inventory .audit-date{white-space:nowrap}
+.inventory .stock-shortcut{background:transparent;color:#245f47;text-decoration:underline;text-underline-offset:4px;padding:8px;font-weight:600}.inventory .actions a.action{padding:10px 16px}.inventory .audit-date{white-space:nowrap}
 .inventory .note{color:#455d50;font-size:14px}.inventory .notice{padding:14px 18px;border-left:4px solid #64826e;background:#edf3ee;margin:16px 0}
 .inventory .form-panel{max-width:760px}.inventory .form-grid{grid-template-columns:repeat(2,minmax(0,1fr))}
 .inventory .form-grid>*{min-width:0}.inventory input,.inventory select{font-size:16px}
@@ -52,7 +52,7 @@ def session_for(request):
 
 
 def header(tab,owner=None):
-    tabs=halaman('Halaman Persediaan',[(slug,'/persediaan/'+slug,label) for slug,label in (('gudang','Gudang'),('barang','Barang Persediaan'),('saldo-awal','Saldo Awal'),('transfer','Transfer Gudang'),('kartu-stok','Kartu Stok')) if slug!='gudang' or tab=='gudang'],tab)
+    tabs=halaman('Halaman Persediaan',[(slug,'/persediaan/'+slug,label) for slug,label in (('gudang','Gudang'),('barang','Barang Persediaan'),('saldo-awal','Saldo Awal'),('transfer','Transfer Gudang'),('kartu-stok','Kartu Stok'))],tab)
     owner_text=text(owner) if owner else 'sesuai perusahaan aktif yang tercantum di atas'
     return (STYLES+'<div class="inventory"><p class="owner">Pemilik persediaan: <strong>'+owner_text+'</strong></p>'
             +tabs+'<p><a href="/pembelian/tagihan/baru">Catat pembelian barang</a></p><p class="notice">Persediaan hanya untuk barang milik perusahaan aktif. Lokasi fisik tidak menentukan kepemilikan; barang pelanggan jasa giling tidak termasuk.</p></div>')
@@ -82,16 +82,18 @@ def listing(tab,q,status,page,records=None):
             alert='' if valid else '<small class="flag warning">Pemetaan akun perlu diperiksa</small>'
             identity=f'<a href="/persediaan/barang/{ident}">{text(name)}</a><small>{text(sku)} · {text(unit)}</small>'+('' if product_active else '<small>Produk katalog diarsipkan</small>')
             mapping=f'Aset: {text(asset)} · {text(asset_name)}<small>HPP: {text(hpp)} · {text(hpp_name)}</small>{alert}'
-            cells=[identity,mapping,badge(active)]
+            # A native GET retains the explicit product even when header history restores a prior stock-card link.
+            stock_link=f'<form method="get" action="/persediaan/kartu-stok"><input type="hidden" name="barang" value="{ident}"><button class="stock-shortcut" type="submit" aria-label="Lihat Stok: {text(name)}">Lihat Stok</button></form>'
+            cells=[identity,mapping,badge(active),(stock_link,{'data-mobile-actions':'1'})]
             note='Aset '+str(asset)+' · HPP '+str(hpp)+(' · Pemetaan akun perlu diperiksa' if not valid else '')+(' · Produk katalog diarsipkan' if not product_active else '')
             rows+=mobile.row(cells,day=None,url='/persediaan/barang/'+str(ident),number=sku,party=name,amount='',status='Aktif' if active else 'Diarsipkan',status_kind='warning' if not valid else 'success' if active else 'neutral',marker=unit,balance=note)
     if records==[]:
         msg=('Tidak ada hasil yang cocok. Ubah pencarian atau tampilkan semua status.' if q or status!='aktif' or page!=1 else
              'Belum ada gudang. Tambahkan gudang untuk menyiapkan persediaan perusahaan ini.' if tab=='gudang' else
              'Belum ada barang persediaan. Pilih barang milik perusahaan dari Produk dan Satuan.')
-        rows=f'<tr><td colspan="3">{msg}</td></tr>'
-    elif records is None:rows='<tr><td colspan="3" role="status">Memuat daftar persediaan…</td></tr>'
-    columns=('Gudang / kode','Lokasi fisik','Status') if tab=='gudang' else ('Barang / SKU / satuan dasar','Pemetaan akun','Status profil')
+        rows=f'<tr><td colspan="{3 if tab=="gudang" else 4}">{msg}</td></tr>'
+    elif records is None:rows=f'<tr><td colspan="{3 if tab=="gudang" else 4}" role="status">Memuat daftar persediaan…</td></tr>'
+    columns=('Gudang / kode','Lokasi fisik','Status') if tab=='gudang' else ('Barang / SKU / satuan dasar','Pemetaan akun','Status profil','Stok')
     return '<div class="inventory"><section class="panel master-list">'+master_table('Daftar '+('gudang' if tab=='gudang' else 'barang persediaan'),columns,rows)+navigate('/persediaan/'+tab,page,bool(records and len(records)>list_size()),dict(q=q,status=status))+'</section></div>'
 
 

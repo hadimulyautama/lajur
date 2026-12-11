@@ -1,0 +1,93 @@
+{
+  "status": "PASS_RESPONSIVE_DELTA_390_1366",
+  "source_sha256": "5d35e28cf1e9595a4cc81d4a2c99e96c7d50e3d3d148af3a56e227090ef7784a",
+  "cases": [
+    {
+      "width": 390,
+      "metrics": [
+        {
+          "text": "10.000,025 kg",
+          "height": 23.3125,
+          "font": 15.04,
+          "whiteSpace": "nowrap"
+        },
+        {
+          "text": "10.000,000001 kg",
+          "height": 23.3125,
+          "font": 15.04,
+          "whiteSpace": "nowrap"
+        },
+        {
+          "text": "0,024999 kg",
+          "height": 23.3125,
+          "font": 15.04,
+          "whiteSpace": "nowrap"
+        },
+        {
+          "text": "10.000,025 kg",
+          "height": 23.3125,
+          "font": 15.04,
+          "whiteSpace": "nowrap"
+        },
+        {
+          "text": "10.000,000001 kg",
+          "height": 23.3125,
+          "font": 15.04,
+          "whiteSpace": "nowrap"
+        },
+        {
+          "text": "0,024999 kg",
+          "height": 23.3125,
+          "font": 15.04,
+          "whiteSpace": "nowrap"
+        }
+      ],
+      "numbers_single_line": true,
+      "horizontal_overflow": false
+    },
+    {
+      "width": 1366,
+      "metrics": [
+        {
+          "text": "10.000,025 kg",
+          "height": 23.25,
+          "font": 15,
+          "whiteSpace": "normal"
+        },
+        {
+          "text": "10.000,000001 kg",
+          "height": 23.25,
+          "font": 15,
+          "whiteSpace": "normal"
+        },
+        {
+          "text": "0,024999 kg",
+          "height": 23.25,
+          "font": 15,
+          "whiteSpace": "normal"
+        },
+        {
+          "text": "10.000,025 kg",
+          "height": 23.25,
+          "font": 15,
+          "whiteSpace": "normal"
+        },
+        {
+          "text": "10.000,000001 kg",
+          "height": 23.25,
+          "font": 15,
+          "whiteSpace": "normal"
+        },
+        {
+          "text": "0,024999 kg",
+          "height": 23.25,
+          "font": 15,
+          "whiteSpace": "normal"
+        }
+      ],
+      "numbers_single_line": true,
+      "horizontal_overflow": false
+    }
+  ],
+  "backend_retested": false
+}

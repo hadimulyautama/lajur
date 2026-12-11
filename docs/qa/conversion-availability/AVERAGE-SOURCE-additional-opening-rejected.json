@@ -1,0 +1,6 @@
+{
+  "status": "STOP_READBACK_NO_RETRY",
+  "exit": 1,
+  "error": "Traceback (most recent call last):\n  File \"<string>\", line 49, in <module>\n  File \"<string>\", line 40, in opening\n  File \"<string>\", line 17, in call\n  File \"/usr/local/lib/python3.12/dist-packages/psycopg/connection.py\", line 304, in execute\n    raise ex.with_traceback(None)\npsycopg.errors.TooManyRows: Sudah ada aktivitas fisik stok pada barang/gudang ini; saldo awal tidak dapat ditambah atau dikoreksi\nCONTEXT:  PL/pgSQL function lajur.snapshot_saldo_awal(uuid,uuid,uuid,date,text,text,jsonb) line 16 at RAISE\n",
+  "operation": "609419b537364ed296eb19ee46c17237"
+}

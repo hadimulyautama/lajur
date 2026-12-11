@@ -1,0 +1,261 @@
+{
+  "status": "PASS_HISTORICAL_AVERAGE_MICRO_STALE_APPLY_CLOSED_PERIOD",
+  "cases": {
+    "historical": {
+      "context": {
+        "date": "2026-12-10",
+        "company_id": "e8a9c4cc-20cb-4bf4-b88d-1e5abed33884",
+        "warehouse_id": "15688833-8f51-46a8-8cb8-ddb810eb9a64",
+        "formula_revision": 1,
+        "manufactured_product_id": "10e6a06e-de16-4326-9d9b-0ded948d754d"
+      },
+      "materials": [
+        {
+          "unit": "kg",
+          "state": "blocked",
+          "reason": "Tanggal mendahului aktivasi biaya persediaan.",
+          "ordinal": 1,
+          "base_unit": "kg",
+          "product_id": "26a78a4b-7a23-491c-b923-036109fef6e9",
+          "ratio_base": "1",
+          "ratio_source": "1",
+          "available_quantity_base": null
+        },
+        {
+          "unit": "g",
+          "state": "blocked",
+          "reason": "Tanggal mendahului aktivasi biaya persediaan.",
+          "ordinal": 2,
+          "base_unit": "kg",
+          "product_id": "26a78a4b-7a23-491c-b923-036109fef6e9",
+          "ratio_base": "1",
+          "ratio_source": "1000",
+          "available_quantity_base": null
+        }
+      ],
+      "checked_at": "2026-12-11T09:30:22.346837+00:00",
+      "fingerprint": "a8de00921bb2b791672466774509db18166c2a73aee642f8edb9965d62f68259"
+    },
+    "six_decimal_preview": {
+      "date": "2026-12-11",
+      "action": "create",
+      "policy": {
+        "id": "d2db081a-248d-4e34-b9f2-5304a24997c2",
+        "method": "AVERAGE",
+        "revision": 1
+      },
+      "journal": [],
+      "message": "Satu Simpan mencatat konversi. Biaya buku mengikuti metode perusahaan; biaya batch operasional ditampilkan terpisah dan biaya yang belum diketahui tetap kosong.",
+      "outputs": [
+        {
+          "unit": "kg",
+          "product": {
+            "label": "QA-SIAP-PK \u00b7 Beras PK pembanding stok siap",
+            "value": "10e6a06e-de16-4326-9d9b-0ded948d754d"
+          },
+          "quantity": "6700",
+          "base_unit": "kg",
+          "quantity_base": "6700",
+          "book_value_minor": "6000000001",
+          "operational_cost_minor": "6000000001"
+        }
+      ],
+      "blockers": [],
+      "materials": [
+        {
+          "lots": [
+            {
+              "label": "Lot e3d24ff1 \u00b7 e092f29d",
+              "lot_id": "e092f29d-2c15-0d24-021e-e42ba5c7f91e",
+              "revision": 2,
+              "quantity_base": "10000",
+              "operational_cost_minor": "6000000000",
+              "available_after_quantity_base": "0",
+              "available_before_quantity_base": "10000"
+            }
+          ],
+          "unit": "kg",
+          "ordinal": 1,
+          "product": {
+            "label": "QA-SIAP-GABAH \u00b7 Gabah pembanding stok siap",
+            "value": "26a78a4b-7a23-491c-b923-036109fef6e9"
+          },
+          "quantity": "10000",
+          "base_unit": "kg",
+          "ratio_base": "1",
+          "ratio_source": "1",
+          "quantity_base": "10000",
+          "book_value_minor": null,
+          "operational_cost_minor": "6000000000"
+        },
+        {
+          "lots": [
+            {
+              "label": "Lot 5366a3a9 \u00b7 be161300",
+              "lot_id": "be161300-4bcf-9b6b-b9c7-39a577fc56cd",
+              "revision": 1,
+              "quantity_base": "0.000001",
+              "operational_cost_minor": "1",
+              "available_after_quantity_base": "0.000999",
+              "available_before_quantity_base": "0.001"
+            }
+          ],
+          "unit": "g",
+          "ordinal": 2,
+          "product": {
+            "label": "QA-SIAP-GABAH \u00b7 Gabah pembanding stok siap",
+            "value": "26a78a4b-7a23-491c-b923-036109fef6e9"
+          },
+          "quantity": "0.001",
+          "base_unit": "kg",
+          "ratio_base": "1",
+          "ratio_source": "1000",
+          "quantity_base": "0.000001",
+          "book_value_minor": null,
+          "operational_cost_minor": "1"
+        }
+      ],
+      "warehouse": {
+        "label": "QA-SIAP \u00b7 Gudang stok siap",
+        "value": "15688833-8f51-46a8-8cb8-ddb810eb9a64"
+      },
+      "fingerprint": "91579a66df41369c69f31d110ab3c498ed493d52e0c0ef195b251f272171c4af",
+      "book_total_minor": "6000000001",
+      "difference_minor": "0",
+      "reversal_journal": [],
+      "process_cost_minor": "0",
+      "operational_cost_minor": "6000000001",
+      "material_book_value_minor": "6000000001"
+    },
+    "late_receipt_ack": "55ca0ca2-d9b8-41c6-b438-ad1e81e634eb",
+    "stale_apply": "Verified SQLSTATE P0003 (TooManyRows), no recorded request; no retry performed",
+    "after_concurrent_change": {
+      "context": {
+        "date": "2026-12-11",
+        "company_id": "e8a9c4cc-20cb-4bf4-b88d-1e5abed33884",
+        "warehouse_id": "15688833-8f51-46a8-8cb8-ddb810eb9a64",
+        "formula_revision": 1,
+        "manufactured_product_id": "10e6a06e-de16-4326-9d9b-0ded948d754d"
+      },
+      "materials": [
+        {
+          "unit": "kg",
+          "state": "ready",
+          "reason": null,
+          "ordinal": 1,
+          "base_unit": "kg",
+          "product_id": "26a78a4b-7a23-491c-b923-036109fef6e9",
+          "ratio_base": "1",
+          "ratio_source": "1",
+          "available_quantity_base": "10000.025"
+        },
+        {
+          "unit": "g",
+          "state": "ready",
+          "reason": null,
+          "ordinal": 2,
+          "base_unit": "kg",
+          "product_id": "26a78a4b-7a23-491c-b923-036109fef6e9",
+          "ratio_base": "1",
+          "ratio_source": "1000",
+          "available_quantity_base": "10000.025"
+        }
+      ],
+      "checked_at": "2026-12-11T09:32:49.911315+00:00",
+      "fingerprint": "0a32543494b8a53ef5cf4301185913aa773634614f23e4d794b24bcdae45ca37"
+    },
+    "closed_period": {
+      "context": {
+        "date": "2026-12-11",
+        "company_id": "e8a9c4cc-20cb-4bf4-b88d-1e5abed33884",
+        "warehouse_id": "15688833-8f51-46a8-8cb8-ddb810eb9a64",
+        "formula_revision": 1,
+        "manufactured_product_id": "10e6a06e-de16-4326-9d9b-0ded948d754d"
+      },
+      "materials": [
+        {
+          "unit": "kg",
+          "state": "blocked",
+          "reason": "Tanggal konversi harus dalam tepat satu periode terbuka.",
+          "ordinal": 1,
+          "base_unit": "kg",
+          "product_id": "26a78a4b-7a23-491c-b923-036109fef6e9",
+          "ratio_base": "1",
+          "ratio_source": "1",
+          "available_quantity_base": null
+        },
+        {
+          "unit": "g",
+          "state": "blocked",
+          "reason": "Tanggal konversi harus dalam tepat satu periode terbuka.",
+          "ordinal": 2,
+          "base_unit": "kg",
+          "product_id": "26a78a4b-7a23-491c-b923-036109fef6e9",
+          "ratio_base": "1",
+          "ratio_source": "1000",
+          "available_quantity_base": null
+        }
+      ],
+      "checked_at": "2026-12-11T09:32:50.206484+00:00",
+      "fingerprint": "4a805685aaf59b26c3e01e5879b21d4366addb935672edee56b0c9c59221600d"
+    }
+  },
+  "current": null,
+  "full_ci": false,
+  "beta_touched": false,
+  "command": {
+    "company_id": "e8a9c4cc-20cb-4bf4-b88d-1e5abed33884",
+    "request_id": "f2428f1e-88af-42a3-802d-b17758e679fd",
+    "event_id": "21e8a33e-013f-4242-af73-7a2887c7e057",
+    "document_id": "9d5c590e-eca5-421a-9a6e-d7a7303c1591",
+    "revision": 0,
+    "action": "create",
+    "reason": "",
+    "fingerprint": "91579a66df41369c69f31d110ab3c498ed493d52e0c0ef195b251f272171c4af",
+    "input": {
+      "warehouse_id": "15688833-8f51-46a8-8cb8-ddb810eb9a64",
+      "date": "2026-12-11",
+      "manufactured_product_id": "10e6a06e-de16-4326-9d9b-0ded948d754d",
+      "formula_revision": 1,
+      "reference": "QA snapshot stok berubah",
+      "output": {
+        "quantity": "6700",
+        "unit": "kg"
+      },
+      "materials": [
+        {
+          "product_id": "26a78a4b-7a23-491c-b923-036109fef6e9",
+          "unit": "kg",
+          "quantity": "10000",
+          "lots": [
+            {
+              "lot_id": "e092f29d-2c15-0d24-021e-e42ba5c7f91e",
+              "revision": 2,
+              "quantity_base": "10000"
+            }
+          ]
+        },
+        {
+          "product_id": "26a78a4b-7a23-491c-b923-036109fef6e9",
+          "unit": "g",
+          "quantity": "0.001",
+          "lots": [
+            {
+              "lot_id": "be161300-4bcf-9b6b-b9c7-39a577fc56cd",
+              "revision": 1,
+              "quantity_base": "0.000001"
+            }
+          ]
+        }
+      ],
+      "process_costs": [],
+      "byproducts": [],
+      "book_allocation_basis": "",
+      "operational_allocation": null
+    }
+  },
+  "receipt_id": "55ca0ca2-d9b8-41c6-b438-ad1e81e634eb",
+  "period_fixture_restored": true,
+  "financial_facts_unchanged_by_reads": true,
+  "operation": "609419b537364ed296eb19ee46c17237"
+}

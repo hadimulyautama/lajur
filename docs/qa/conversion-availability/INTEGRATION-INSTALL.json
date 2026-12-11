@@ -1,0 +1,17 @@
+{
+  "status": "PASS_FORMAL_READ_INSTALL_COMPATIBILITY",
+  "operation": "609419b537364ed296eb19ee46c17237",
+  "schema": "0074",
+  "extension": "conversion-availability-read-v1",
+  "business_writes": 0,
+  "beta_touched": false,
+  "cases": [
+    "idempotent_install_1",
+    "idempotent_install_2",
+    "clean_install_then_rollback_preserves_schema74",
+    "partial_footprint_rejected_and_rolled_back"
+  ],
+  "tables_unchanged": 215,
+  "registries_unchanged": true,
+  "canonical_module_count": 71
+}

@@ -1,0 +1,10 @@
+{
+  "status": "FAIL_STOP_READBACK",
+  "runtime_source_sha256": "2add22e8977b6f3788b303ed7958a315b569903af130d72e7c01b1ca24605ed6",
+  "cases": [],
+  "business_posts": 0,
+  "beta_touched": false,
+  "full_ci": false,
+  "error_type": "AssertionError",
+  "error": "Locator expected to have Value '26a78a4b-7a23-491c-b923-036109fef6e9'\nActual value: None\nError: strict mode violation: locator(\"select[name=\\\"barang\\\"]\") resolved to 2 elements:\n    1) <select name=\"barang\">\u2026</select> aka get_by_label(\"BarangMemuat pilihan barang\u2026\")\n    2) <select name=\"barang\">\u2026</select> aka get_by_label(\"BarangSemua barangQA-SIAP-PK\")\n \nCall log:\n  - Expect \"to_have_value\" with timeout 5000ms\n  - waiting for locator(\"select[name=\\\"barang\\\"]\")\n"
+}

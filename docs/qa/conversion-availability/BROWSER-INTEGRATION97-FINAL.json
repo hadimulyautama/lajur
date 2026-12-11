@@ -1,0 +1,10 @@
+{
+  "status": "FAIL_STOP_READBACK",
+  "runtime_source_sha256": "2add22e8977b6f3788b303ed7958a315b569903af130d72e7c01b1ca24605ed6",
+  "cases": [],
+  "business_posts": 0,
+  "beta_touched": false,
+  "full_ci": false,
+  "error_type": "AssertionError",
+  "error": "Locator expected to have count '5'\nActual value: 4 \nCall log:\n  - Expect \"to_have_count\" with timeout 5000ms\n  - waiting for get_by_role(\"navigation\", name=\"Halaman Persediaan\").locator(\"a\")\n    14 \u00d7 locator resolved to 4 elements\n       - unexpected value \"4\"\n"
+}
