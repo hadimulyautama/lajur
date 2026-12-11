@@ -147,7 +147,7 @@
       "status": "PASS",
       "journals_added": 4,
       "ledger_difference": "0",
-      "source_journal_preserved": true
+      "source_journal_history_check": "NOT_ASSERTED_IN_THIS_RUN"
     },
     {
       "viewport": 1366,
@@ -329,5 +329,6 @@
   ],
   "processes_stopped": true,
   "fixture_removed_bytes": 124852931,
-  "fixture_cleaned": true
+  "fixture_cleaned": true,
+  "evidence_amendment": "Independent review: original emitted source_journal_preserved=true was inferred, not asserted. It is removed. Counts+4 and Dr-Cr0 were asserted. No new history-snapshot proof is claimed."
 }

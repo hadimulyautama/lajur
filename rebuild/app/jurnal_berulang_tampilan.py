@@ -36,7 +36,7 @@ def editor(root,values,accounts,*,kind='buat',error='',uncertain=False,before=No
     if kind=='hapus':
         out+=fields(values)+'<section class="journal-impact"><h3>Dampak Hapus jadwal</h3><p>Pelaksanaan berikutnya dihentikan. Jurnal yang sudah terbentuk tetap tercatat beserta riwayatnya; tidak ada saldo yang dibalik oleh tindakan ini.</p>'
         if state:out+='<p>Sudah dibukukan '+str(state['jumlah_berhasil'])+' kejadian. Berikutnya: '+e(tanggal_tampil(state['berikutnya']) if state['berikutnya'] else 'Tidak ada')+'.</p>'
-        return out+'</section><div class="journal-actions"><button name="aksi" value="simpan">Hapus Jadwal</button><a href="'+BASE+'/'+str(root)+'">Batal</a></div></form></section>'
+        return out+'</section><div class="journal-actions"><button name="aksi" value="simpan">Hapus Jadwal</button><a href="'+BASE+'/'+str(root)+'">Batal</a></div></form></section>'+(ERROR_FOCUS if error else '')
     out+=''.join(hidden(k,values[k]) for k in ('csrf','company','permintaan','revisi'))
     locked=bool(state and state['pernah_dicoba'])
     date_field=isian_tanggal.field('mulai','Tanggal mulai',values['mulai'],prefix='repeat',help_id='repeat-note')

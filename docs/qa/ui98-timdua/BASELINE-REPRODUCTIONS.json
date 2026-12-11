@@ -1,0 +1,44 @@
+{
+  "basis": "7f4e75239d14161f34670e819d56ca878eb80178",
+  "checks": {
+    "price_before_ungrouped": true,
+    "price_after_grouped": true,
+    "filtered_empty_before_suggests_create": true,
+    "filtered_empty_after_suggests_filter": true,
+    "independent_enabled_nav_before_absent": true,
+    "independent_enabled_nav_after_present": true,
+    "return_before_heading_inside_react_mount": true,
+    "return_after_heading_precedes_nav": true
+  },
+  "integrity": {
+    "produk_web": {
+      "changed_functions": [
+        "detail",
+        "listing",
+        "price_label"
+      ],
+      "all_execute_calls_unchanged": true
+    },
+    "manufaktur_web": {
+      "changed_functions": [
+        "listing"
+      ],
+      "all_execute_calls_unchanged": true
+    },
+    "penjualan_navigasi": {
+      "changed_functions": [
+        "header"
+      ],
+      "all_execute_calls_unchanged": true
+    },
+    "sales_returns_web": {
+      "changed_functions": [
+        "page"
+      ],
+      "all_execute_calls_unchanged": true
+    }
+  },
+  "no_database_or_business_post": true,
+  "product_identity_portal": "Reproduced on read-only Beta; synthetic HTTP test covers escaped name/SKU/unit and unchanged destination.",
+  "limits": "No live candidate browser layout, real roles, native database posting or online latency proved here."
+}

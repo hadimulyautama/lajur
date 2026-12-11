@@ -70,5 +70,14 @@
     "fix": "One presentation focus helper reused by manual and recurring views; input and request identities unchanged",
     "status": "VERIFIED",
     "evidence": "ERROR-FOCUS.json:8 before/after pairs,1366/390,500-character retained reference,0business requests"
+  },
+  {
+    "id": "UI98-T1-QA-P2-001",
+    "reviewer": "/root/ui98_financial_independent_review",
+    "priority": "P2",
+    "problem": "Early return on Hapus confirmation bypassed error focus suffix in both editors",
+    "fix": "Append same helper on error to two Hapus branches; no change to form payload, button, request or writer",
+    "status": "VERIFIED_DELTA_PENDING_REVIEW_READBACK",
+    "evidence": "DELETE-ERROR-FOCUS.json:4 before/after profiles manual/recurring1366/390,0business requests"
   }
 ]

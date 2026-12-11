@@ -1,0 +1,20 @@
+{
+  "sha": "a62139faf591a3b6a93241258e1ba9b819739f21",
+  "basis": "7f4e75239d14161f34670e819d56ca878eb80178",
+  "branch": "fitur/ui-timdua98-lengkap",
+  "files": [
+    "frontend/src/sales-returns/ShellHeading.delta.test.tsx",
+    "frontend/src/sales-returns/main.tsx",
+    "rebuild/app/manufaktur_web.py",
+    "rebuild/app/penjualan_navigasi.py",
+    "rebuild/app/produk_web.py",
+    "rebuild/app/sales_returns_web.py",
+    "rebuild/tests/test_master_cards70.py",
+    "rebuild/tests/test_ui_timdua98_delta.py"
+  ],
+  "status": "READY_FOR_CODE_REVIEW_NOT_RELEASE_GO",
+  "worktree_clean": true,
+  "no_push_or_deploy": true,
+  "rollback": "git revert a62139faf591a3b6a93241258e1ba9b819739f21",
+  "integration": "Integrator cherry-pick only after checking current candidate and shared Return shell ownership; run related delta after integration."
+}

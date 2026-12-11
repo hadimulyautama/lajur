@@ -19,7 +19,7 @@
     },
     {
       "file": "rebuild/app/jurnal_umum_tampilan.py",
-      "sha256": "bb8be5a45e16fd8f200dc99bb1de0d19e5b0f5f97d1ae3a2421a87beb02105f9",
+      "sha256": "5bc27f85c594f9cb8e35ee5379ffb0929a65f1e06c7565ad70eedd744a679459",
       "changed_functions": [
         "recovery",
         "editor",
@@ -28,7 +28,7 @@
     },
     {
       "file": "rebuild/app/jurnal_berulang_tampilan.py",
-      "sha256": "e53babffe9b4c7de1fcef1dab1a4ada94d5148e7dcd2b9e58ab2873904b84a58",
+      "sha256": "7e982ee8c0218a253ec542bd1942acdcce09cc190717b76f28a7a73aa530d6b2",
       "changed_functions": [
         "recovery",
         "editor"
@@ -42,7 +42,7 @@
     },
     {
       "path": "NATIVE-GAPS.json",
-      "sha256": "696431d54320ea47720e2d85a6fee0217fc5672fd0c87fd1ef26995659248261"
+      "sha256": "757e8ab76c834e59cad71967a82c7249a904f3ee10ab87996f2748abb8e93dbe"
     },
     {
       "path": "UI-DELTA.json",
@@ -62,7 +62,15 @@
     },
     {
       "path": "FINDINGS.json",
-      "sha256": "e2d7d314f05c1baeb09ff772e81cff558e6121d75159072fee0dbda102433d1d"
+      "sha256": "10de661a0d336c25f1d308a0f521e7df0c248857eec8f98445a853b53e9dd673"
+    },
+    {
+      "path": "DELETE-ERROR-FOCUS.json",
+      "sha256": "f9831c178506c5e577120d50fde9c8de6fbc2bb1b351c9c844f7353d7cf74b08"
+    },
+    {
+      "path": "INDEPENDENT-REVIEW.json",
+      "sha256": "17f0410ee0254fdcc48af29278effb98d1802e5154dec364261a8f63427a78f4"
     }
   ],
   "scope_limits": [
@@ -71,7 +79,8 @@
     "native happy-path journal/tax action proof predates error-focus helper; helper delta covered separately with no changes to payload/submit/writer",
     "Root redirects login; no existing standalone Beranda/Pengaturan screens invented",
     "Shared default list50 remains for TimTiga coordination; no per-page override",
-    "TeamsTwo/Three handoffs and final combined browser regression still pending"
+    "TeamsTwo/Three handoffs and final combined browser regression still pending",
+    "Native action receipt original-journal-preservation flag was not a measured assertion; explicitly qualified after independent review."
   ],
   "sql_rust_business_rules_permissions_changed": false,
   "full_ci": false,

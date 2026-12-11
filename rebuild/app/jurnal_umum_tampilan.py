@@ -72,7 +72,7 @@ def editor(root,values,accounts,*,kind='buat',error='',uncertain=False,before=No
         try:total=sum(r['debit'] for r in (before['baris'] if before else domain.payload(values)['baris']))
         except (domain.Invalid,ValueError,TypeError,KeyError):total=None
         body+='<p>Hapus '+e(values['nomor'])+' akan membalik jurnal sebesar '+(money(total) if total is not None else 'yang belum dapat dihitung; buka ulang konfirmasi dari detail')+'. Transaksi asal dan riwayat audit tetap tersimpan; efek saldo menjadi nol.</p><p>Tanggal pembalik: '+e(tanggal_tampil(values['tanggal']))+'.</p><div class="journal-actions"><button name="aksi" value="simpan"'+(' disabled' if total is None else '')+'>Hapus Jurnal</button><a href="'+BASE+'/'+str(root)+'">Batal</a></div></form></section>'
-        return head+body
+        return head+body+(ERROR_FOCUS if error else '')
     body+='<div class="form-grid">'+isian_tanggal.field('tanggal','Tanggal Transaksi',values['tanggal'],prefix='journal',help_id='journal-date-note')+'<div><label>Nomor<input name="nomor" maxlength="80" value="'+e(values['nomor'])+'" placeholder="Otomatis saat Simpan"'+(' required' if kind=='ubah' else '')+'></label></div><div class="wide"><label>Referensi<input name="referensi" maxlength="500" value="'+e(values['referensi'])+'"></label></div></div><p id="journal-date-note">Tanggal-bulan-tahun. Nominal rupiah tanpa pemisah ribuan; gunakan titik untuk desimal.</p>'
     body+=line_controls(values['baris'],accounts)
     if before:

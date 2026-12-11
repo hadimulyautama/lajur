@@ -19,3 +19,5 @@ Runner memakai WebKit 26.5 dan Playwright 1.62.0 resmi yang sudah tersedia. Brow
 Flag awal pada alert kosong tersembunyi dan input kalender `aria-hidden` bukan bug pengguna. Peringatan Sistem belum siap pada jadwal sintetis berasal dari fixture tanpa executor, bukan bukti insiden Beta.
 
 Yang masih terbuka: default daftar bersama 50 dibanding standar 20, integrasi shell/header/tab/Kembali dari tim lain, serta kelengkapan seluruh keadaan kosong, memuat, gagal, dan keyboard pada matriks gabungan. Default bersama diserahkan kepada Tim Tiga; tidak ditutupi dengan override per laporan. Tidak ada push atau deploy parsial. Rollback cukup membalik commit UI dan membangun ulang; tidak ada migrasi atau rollback data.
+
+QA independen menemukan satu celah P2 pada fokus error konfirmasi Hapus. Dua early return sudah memakai helper yang sama; empat profil tambahan lulus. Peninjauan source akhir masih diminta. QA juga mengoreksi flag inferensi pada bukti tindakan native: run itu mengassert jumlah jurnal dan total debit-kredit, tetapi tidak memeriksa hash/ID jurnal asal. Flag tersebut dihapus dan runner diperbaiki; jangan menyebutnya pemeriksaan histori baru.
