@@ -1,0 +1,417 @@
+{
+  "date": "2026-12-11",
+  "base": "92f07444a5463cfc00d613507aeb13663aebf90c",
+  "source": "Official Browser control, local Chrome 2, synthetic ASGI fixture",
+  "workload": "Alternate Barang Persediaan and Kartu Stok, 20 completed full GET navigations per version/profile; warm browser, sequential load, no throttling, no DB/network service",
+  "method": "Capture click/GET submit monotonic timestamp in sessionStorage; observe first animation frame after nav scaffold/data markup; wait for actual navigation load and data marker. Raw samples rounded to 0.1ms. Percentiles nearest-rank over rounded data.",
+  "limitations": [
+    "Not a Beta or PostgreSQL measurement; no list API latency claim",
+    "No Simpan/commit in this read-only navigation slice",
+    "Initial exploratory samples discarded for viewport mismatch/early document sampling; only verified equal-profile runs retained",
+    "Synthetic stock engine adapter, not stock calculation/RLS acceptance"
+  ],
+  "summary": [
+    {
+      "profile": "desktop1456x845",
+      "version": "baseline",
+      "n": 20,
+      "click_to_frame_ms": {
+        "p50": 23.1,
+        "p95": 26.6,
+        "p99": 29.6,
+        "max": 29.6
+      },
+      "click_to_data_ms": {
+        "p50": 23.1,
+        "p95": 26.6,
+        "p99": 29.6,
+        "max": 29.6
+      }
+    },
+    {
+      "profile": "desktop1456x845",
+      "version": "candidate",
+      "n": 20,
+      "click_to_frame_ms": {
+        "p50": 23.5,
+        "p95": 25.2,
+        "p99": 28.9,
+        "max": 28.9
+      },
+      "click_to_data_ms": {
+        "p50": 23.5,
+        "p95": 25.3,
+        "p99": 28.9,
+        "max": 28.9
+      }
+    },
+    {
+      "profile": "mobile390x844",
+      "version": "baseline",
+      "n": 20,
+      "click_to_frame_ms": {
+        "p50": 23.9,
+        "p95": 27.7,
+        "p99": 28.6,
+        "max": 28.6
+      },
+      "click_to_data_ms": {
+        "p50": 23.9,
+        "p95": 27.7,
+        "p99": 28.6,
+        "max": 28.6
+      }
+    },
+    {
+      "profile": "mobile390x844",
+      "version": "candidate",
+      "n": 20,
+      "click_to_frame_ms": {
+        "p50": 27.8,
+        "p95": 30.8,
+        "p99": 31,
+        "max": 31
+      },
+      "click_to_data_ms": {
+        "p50": 27.8,
+        "p95": 30.8,
+        "p99": 31.1,
+        "max": 31.1
+      }
+    }
+  ],
+  "raw_pairs_frame_data_ms": {
+    "desktop1456x845": {
+      "baseline": [
+        [
+          29.6,
+          29.6
+        ],
+        [
+          21.3,
+          21.3
+        ],
+        [
+          23.3,
+          23.4
+        ],
+        [
+          23.4,
+          23.4
+        ],
+        [
+          23,
+          23
+        ],
+        [
+          22,
+          22.1
+        ],
+        [
+          24.9,
+          24.9
+        ],
+        [
+          24.2,
+          24.2
+        ],
+        [
+          23,
+          23
+        ],
+        [
+          21.2,
+          21.2
+        ],
+        [
+          21.6,
+          21.6
+        ],
+        [
+          23.4,
+          23.4
+        ],
+        [
+          26.6,
+          26.6
+        ],
+        [
+          21.1,
+          21.1
+        ],
+        [
+          23.1,
+          23.1
+        ],
+        [
+          23.4,
+          23.4
+        ],
+        [
+          23.3,
+          23.3
+        ],
+        [
+          21.8,
+          21.8
+        ],
+        [
+          24.7,
+          24.7
+        ],
+        [
+          21.2,
+          21.2
+        ]
+      ],
+      "candidate": [
+        [
+          24.9,
+          24.9
+        ],
+        [
+          21.7,
+          21.9
+        ],
+        [
+          23.5,
+          23.5
+        ],
+        [
+          24.5,
+          24.5
+        ],
+        [
+          25.1,
+          25.2
+        ],
+        [
+          22.9,
+          22.9
+        ],
+        [
+          22,
+          22.1
+        ],
+        [
+          22.3,
+          22.4
+        ],
+        [
+          24.4,
+          24.4
+        ],
+        [
+          24.1,
+          24.1
+        ],
+        [
+          24.2,
+          24.2
+        ],
+        [
+          20.7,
+          20.8
+        ],
+        [
+          22.1,
+          22.1
+        ],
+        [
+          28.9,
+          28.9
+        ],
+        [
+          23.5,
+          23.5
+        ],
+        [
+          23.4,
+          23.4
+        ],
+        [
+          24.1,
+          24.1
+        ],
+        [
+          23.1,
+          23.1
+        ],
+        [
+          25.2,
+          25.3
+        ],
+        [
+          23.8,
+          23.9
+        ]
+      ]
+    },
+    "mobile390x844": {
+      "baseline": [
+        [
+          27.7,
+          27.7
+        ],
+        [
+          28.6,
+          28.6
+        ],
+        [
+          22.6,
+          22.6
+        ],
+        [
+          20.6,
+          20.6
+        ],
+        [
+          24.3,
+          24.3
+        ],
+        [
+          24.9,
+          24.9
+        ],
+        [
+          23.9,
+          23.9
+        ],
+        [
+          24.1,
+          24.2
+        ],
+        [
+          26.2,
+          26.2
+        ],
+        [
+          21.1,
+          21.1
+        ],
+        [
+          27.1,
+          27.1
+        ],
+        [
+          22.7,
+          22.8
+        ],
+        [
+          24.1,
+          24.2
+        ],
+        [
+          20.2,
+          20.2
+        ],
+        [
+          23.7,
+          23.8
+        ],
+        [
+          20,
+          20
+        ],
+        [
+          24.4,
+          24.4
+        ],
+        [
+          24.4,
+          24.4
+        ],
+        [
+          23,
+          23
+        ],
+        [
+          22.1,
+          22.2
+        ]
+      ],
+      "candidate": [
+        [
+          30.2,
+          30.3
+        ],
+        [
+          25,
+          25
+        ],
+        [
+          28.6,
+          28.6
+        ],
+        [
+          26.9,
+          27.4
+        ],
+        [
+          27.2,
+          27.2
+        ],
+        [
+          27,
+          27
+        ],
+        [
+          27.6,
+          27.6
+        ],
+        [
+          27.8,
+          27.8
+        ],
+        [
+          27.6,
+          27.6
+        ],
+        [
+          23.8,
+          23.8
+        ],
+        [
+          29.9,
+          29.9
+        ],
+        [
+          24.6,
+          24.6
+        ],
+        [
+          30.3,
+          30.3
+        ],
+        [
+          23.9,
+          23.9
+        ],
+        [
+          27.8,
+          27.9
+        ],
+        [
+          29,
+          29
+        ],
+        [
+          31,
+          31.1
+        ],
+        [
+          28.9,
+          28.9
+        ],
+        [
+          28.1,
+          28.2
+        ],
+        [
+          30.8,
+          30.8
+        ]
+      ]
+    }
+  }
+}
