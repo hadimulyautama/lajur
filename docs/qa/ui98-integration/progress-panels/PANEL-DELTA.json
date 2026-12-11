@@ -1,0 +1,57 @@
+{
+  "status": "PASS_SHARED_BROWSER",
+  "head": "e1d9efddaf796ece68bdf49c372fde2a5db5908f",
+  "source_hashes": {
+    "rebuild/app/header_navigasi.py": "59cf7d6274a7b5b6c9fc39f1611efb098fa0015f60fda6beae008410f038b13d",
+    "rebuild/app/web.py": "1256c9d3762ee0419dd0a3ee63a5fc0196403d532a7ce04b8aaa9a9555153362",
+    "rebuild/app/pembelian_aset65_web.py": "4dfeaa6e9c4b21f1fcbe37244c5fbd44674f1d834763317c19fb5ac03f2c6ceb",
+    "rebuild/app/pembelian_aset65_ui.py": "bc60a4bd4b0eaf08969c369050437233ff60c48a90745f6a6b10c9b30ac5daf7",
+    "rebuild/app/pembelian_bayar_web.py": "27e8a040db47bb21881dcb8d661b639ec41fdaa183e9b5b04c60a9037d2280a2",
+    "rebuild/app/list_paging.py": "fdbce6479666f04376b515bec3b6457537ff897c6e6898e9eb0cf88ca3e721c9"
+  },
+  "checks": [
+    {
+      "viewport": 1366,
+      "case": "progress-only bare panel absent before real data; nav/H1 stable",
+      "status": "PASS"
+    },
+    {
+      "viewport": 1366,
+      "case": "progress-only paragraph panel absent before real data; nav/H1 stable",
+      "status": "PASS"
+    },
+    {
+      "viewport": 1366,
+      "case": "progress-only detail panel absent before real data; nav/H1 stable",
+      "status": "PASS"
+    },
+    {
+      "viewport": 1366,
+      "case": "progress-only busy panel absent before real data; nav/H1 stable",
+      "status": "PASS"
+    },
+    {
+      "viewport": 390,
+      "case": "progress-only bare panel absent before real data; nav/H1 stable",
+      "status": "PASS"
+    },
+    {
+      "viewport": 390,
+      "case": "progress-only paragraph panel absent before real data; nav/H1 stable",
+      "status": "PASS"
+    },
+    {
+      "viewport": 390,
+      "case": "progress-only detail panel absent before real data; nav/H1 stable",
+      "status": "PASS"
+    },
+    {
+      "viewport": 390,
+      "case": "progress-only busy panel absent before real data; nav/H1 stable",
+      "status": "PASS"
+    }
+  ],
+  "findings": [],
+  "scope": "real WebKit; actual stream/header/list/assets-detail renderers with read-only identity/data boundary adapters; not native DB/auth/business proof",
+  "beta_touched": false
+}

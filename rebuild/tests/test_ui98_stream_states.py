@@ -28,6 +28,20 @@ class StreamStates(unittest.TestCase):
   self.assertIn('role="status"',first) # clipped accessibility status is retained
   self.assertIn('<div id="page-scaffold"></div>',first)
   self.assertIn('Data siap',rest)
+ def test_progress_only_panels_do_not_add_visible_loading_blocks(self):
+  panels=['<section class="panel">Memuat ringkasan tindakan…</section>',
+   '<section class="panel"><p>Memuat rincian transfer…</p></section>',
+   '<section class="panel"><h2>Faktur Barang</h2><p>Memuat rincian…</p></section>',
+   '<section class="panel" aria-busy="true"><h2>Faktur Barang</h2><p role="status">Memuat daftar…</p></section>']
+  for panel in panels:
+   with self.subTest(panel=panel):
+    first,rest=self.render(panel)
+    self.assertNotIn(panel,first);self.assertIn('<div id="page-scaffold"></div>',first)
+    self.assertIn('role="status"',first);self.assertIn('Data siap',rest)
+ def test_panel_with_real_disabled_controls_is_not_plain_progress(self):
+  panel='<section class="panel"><h2>Ubah</h2><p>Memuat transaksi…</p><fieldset disabled><button>Simpan</button></fieldset></section>'
+  first,rest=self.render(panel)
+  self.assertIn(panel,first);self.assertIn('Data siap',rest)
  def test_real_form_framework_is_retained_until_read_finishes(self):
   form='<section class="panel"><label>Nama<input disabled></label></section>'
   first,rest=self.render(form)

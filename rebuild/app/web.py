@@ -144,7 +144,8 @@ def _page(title, content, session, *, frontend_header=False):
 def _stream_page(title, session, request, loader, scaffold='', *, fixed='', retry_query=None):
     # A plain progress paragraph is not a page framework; the clipped live
     # status below already announces loading without adding a visible block.
-    if re.fullmatch(r'\s*<p role="status">\s*Memuat[^<]*</p>\s*', scaffold):
+    progress = r'(?:<p(?: role="status")?>\s*Memuat[^<]*</p>|<section class="panel"(?: aria-busy="true")?>\s*(?:<h2>[^<]*</h2>\s*)?(?:<p(?: role="status")?>\s*Memuat[^<]*</p>|Memuat[^<]*)\s*</section>)'
+    if re.fullmatch(r'\s*'+progress+r'\s*', scaffold):
         scaffold = ''
     from .list_paging import LIST_PATHS
     if request.url.path in LIST_PATHS and 'data-list-paging' not in scaffold:
