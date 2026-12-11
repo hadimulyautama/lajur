@@ -119,7 +119,7 @@ function LotPicker({ context, load, value, onAdd, onAccessLost, disabled, id, re
       if (!choice || selectedIds.has(choice.value)) return;
       onAdd(choice.data as LotOption); setChoice(null); setPickerVersion(version => version + 1);
     }}><span aria-hidden="true">＋</span> Tambah lot</Button>
-    <p className="lot-help">Cari label lot, nomor dokumen asal, atau batch pemasok. Pilih hasil, tekan Tambah lot, lalu isi jumlah yang benar-benar dipakai.</p>
+    <p className="lot-help">Cari label lot. Nomor dokumen asal dan batch pemasok ditampilkan pada hasil yang tersedia. Pilih hasil, tekan Tambah lot, lalu isi jumlah yang benar-benar dipakai.</p>
     {!accessLost && readResult?.empty && <p role="status">{readResult.query ? 'Tidak ada lot yang cocok dengan pencarian ini. Kosongkan pencarian untuk melihat semua lot.' : 'Belum ada lot yang tersedia pada konteks ini. Periksa gudang, tanggal dan stok terbaru; saldo belum dapat disimpulkan dari daftar kosong.'}{readResult.query && <Button type="button" variant="link" onClick={() => { setChoice(null); setReadResult(null); setPickerVersion(version => version + 1); }}>Kosongkan pencarian lot</Button>}</p>}
     {!accessLost && readResult?.failed && <p role="status">Daftar lot belum dapat diperiksa. Gunakan Coba lagi pada pilihan lot; isian bahan dan alokasi sebelumnya tetap.</p>}
     {accessLost && <p role="alert">Akses atau perusahaan berubah. Pilihan lama tetap terlihat; buka kembali halaman untuk melanjutkan.</p>}
@@ -166,7 +166,7 @@ export function LotAllocationEditor({ source, scope, requiredQuantityBase, baseU
       if (value.some(item => item.lot_id === lot.lot_id)) return;
       onChange([...value, { lot_id: lot.lot_id, revision: lot.revision, quantity_base: '', source: { ...lot, context_key: contextKey! } }]);
     }} />}
-    {!value.length && !zero && needed !== null && !noStock && !sourceHeld && <p className="lot-empty" role="status">Belum ada lot dipilih.{readOnly ? '' : ' Cari label, nomor dokumen asal, atau batch pemasok pada pilihan di atas.'}</p>}
+    {!value.length && !zero && needed !== null && !noStock && !sourceHeld && <p className="lot-empty" role="status">Belum ada lot dipilih.{readOnly ? '' : ' Cari label lot pada pilihan di atas.'}</p>}
     <ul className="lot-allocations">
       {value.map((allocation, index) => {
         const rowId = editorId + '-row-' + encodeURIComponent(allocation.lot_id);

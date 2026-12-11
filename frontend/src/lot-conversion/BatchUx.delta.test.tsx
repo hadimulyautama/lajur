@@ -64,3 +64,5 @@ it('formulir Konversi asli: bahan nol lalu isi1kg membedakan stok positif dan no
  await user.click(screen.getByRole('combobox',{name:'Lot bahan'}));expect(await screen.findByRole('option',{name:/Saldo sebelum pencatatan lot/})).toBeInTheDocument();
  expect(fetcher.mock.calls.every(([,init]:any)=>(init?.method??'GET')==='GET')).toBe(true);
 });
+
+ it("petunjuk pencarian sesuai pembaca label tanpa menjanjikan pencarian nomor",()=>{mount(<Editor/>);expect(screen.getByText(/Cari label lot\. Nomor dokumen asal dan batch pemasok ditampilkan/)).toBeInTheDocument();expect(screen.queryByText(/Cari label lot, nomor dokumen asal/)).not.toBeInTheDocument();});
