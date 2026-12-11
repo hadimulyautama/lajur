@@ -17,27 +17,36 @@ def installed(c):return c.execute(FOOTPRINT).fetchone()==(True,)
 
 def contract(c):return financial if financial.installed(c)else correction if correction.installed(c)else lot if lot.installed(c)else settlements if settlements.installed(c)else receiving if receiving.installed(c)else goods_purchasing if goods_purchasing.installed(c)else tax_purchasing if tax_purchasing.installed(c)else purchasing if purchasing.installed(c)else dependency if dependency.installed(c)else automation if automation.installed(c)else spec
 
-def ready(c):return contract(c).ready(c)
+def _ready_after_selection(c,selected):
+    # financial.installed() already performs all strict pinned74 checks and
+    # raises on any partial/drifted installation. Repeating ready() immediately
+    # on the same connection replays the identical catalogue. Legacy selectors may only establish presence, so their existing
+    # validation remains required.
+    return selected is financial or selected.ready(c)
+
+def ready(c):
+    selected=contract(c)
+    return _ready_after_selection(c,selected)
 
 def automatic_ready(c):
     selected=contract(c)
-    return selected in AUTOMATION_CONTRACTS and selected.ready(c)
+    return selected in AUTOMATION_CONTRACTS and _ready_after_selection(c,selected)
 
 def worker_ready(c):
     selected=contract(c)
-    return selected in WORKER_CONTRACTS and selected.ready(c)
+    return selected in WORKER_CONTRACTS and _ready_after_selection(c,selected)
 
 def health_readiness(c):
     """One exact successor check, shared only by this health request."""
     present=installed(c)
     if not present:return False,False,False
     selected=contract(c)
-    valid=selected.ready(c)
+    valid=_ready_after_selection(c,selected)
     return True,valid,valid and selected in AUTOMATION_CONTRACTS
 
 def system_catalogue(c):
     selected=contract(c)
-    if not selected.ready(c):raise ValueError('Metadata aset belum terverifikasi.')
+    if not _ready_after_selection(c,selected):raise ValueError('Metadata aset belum terverifikasi.')
     # Settlement69 delegates readiness to70 when installed; its System digest
     # must follow the same verified successor, including after a DB restart.
     from . import advances_startup70 as advances

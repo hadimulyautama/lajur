@@ -1,0 +1,242 @@
+[
+  {
+    "path": "/penjualan",
+    "success_get": 103,
+    "slow_gt1s": 1,
+    "slow_pct": 0.9708737864077669
+  },
+  {
+    "path": "/biaya",
+    "success_get": 86,
+    "slow_gt1s": 9,
+    "slow_pct": 10.465116279069768
+  },
+  {
+    "path": "/login",
+    "success_get": 85,
+    "slow_gt1s": 0,
+    "slow_pct": 0.0
+  },
+  {
+    "path": "/jurnal-manual",
+    "success_get": 70,
+    "slow_gt1s": 18,
+    "slow_pct": 25.71428571428571
+  },
+  {
+    "path": "/jurnal-umum",
+    "success_get": 58,
+    "slow_gt1s": 8,
+    "slow_pct": 13.793103448275861
+  },
+  {
+    "path": "/health",
+    "success_get": 53,
+    "slow_gt1s": 48,
+    "slow_pct": 90.56603773584906
+  },
+  {
+    "path": "/buku-besar",
+    "success_get": 46,
+    "slow_gt1s": 3,
+    "slow_pct": 6.521739130434782
+  },
+  {
+    "path": "/kas-bank",
+    "success_get": 33,
+    "slow_gt1s": 3,
+    "slow_pct": 9.090909090909092
+  },
+  {
+    "path": "/biaya-dibayar-di-muka",
+    "success_get": 32,
+    "slow_gt1s": 6,
+    "slow_pct": 18.75
+  },
+  {
+    "path": "/penjualan/barang",
+    "success_get": 29,
+    "slow_gt1s": 8,
+    "slow_pct": 27.586206896551722
+  },
+  {
+    "path": "/buku-besar/rincian",
+    "success_get": 27,
+    "slow_gt1s": 0,
+    "slow_pct": 0.0
+  },
+  {
+    "path": "/pembelian/tagihan",
+    "success_get": 24,
+    "slow_gt1s": 9,
+    "slow_pct": 37.5
+  },
+  {
+    "path": "/pembelian",
+    "success_get": 22,
+    "slow_gt1s": 22,
+    "slow_pct": 100.0
+  },
+  {
+    "path": "/pembelian-aset",
+    "success_get": 22,
+    "slow_gt1s": 22,
+    "slow_pct": 100.0
+  },
+  {
+    "path": "/penjualan/penawaran",
+    "success_get": 22,
+    "slow_gt1s": 3,
+    "slow_pct": 13.636363636363635
+  },
+  {
+    "path": "/akun",
+    "success_get": 21,
+    "slow_gt1s": 0,
+    "slow_pct": 0.0
+  },
+  {
+    "path": "/laporan/neraca-saldo",
+    "success_get": 17,
+    "slow_gt1s": 0,
+    "slow_pct": 0.0
+  },
+  {
+    "path": "/aset-tetap",
+    "success_get": 16,
+    "slow_gt1s": 16,
+    "slow_pct": 100.0
+  },
+  {
+    "path": "/penjualan/pemesanan",
+    "success_get": 16,
+    "slow_gt1s": 0,
+    "slow_pct": 0.0
+  },
+  {
+    "path": "/manufaktur",
+    "success_get": 13,
+    "slow_gt1s": 0,
+    "slow_pct": 0.0
+  },
+  {
+    "path": "/produk",
+    "success_get": 13,
+    "slow_gt1s": 0,
+    "slow_pct": 0.0
+  },
+  {
+    "path": "/draf",
+    "success_get": 11,
+    "slow_gt1s": 0,
+    "slow_pct": 0.0
+  },
+  {
+    "path": "/kontak",
+    "success_get": 11,
+    "slow_gt1s": 0,
+    "slow_pct": 0.0
+  },
+  {
+    "path": "/pembelian/baru",
+    "success_get": 11,
+    "slow_gt1s": 11,
+    "slow_pct": 100.0
+  },
+  {
+    "path": "/penjualan/pengiriman",
+    "success_get": 11,
+    "slow_gt1s": 2,
+    "slow_pct": 18.181818181818183
+  },
+  {
+    "path": "/persediaan/gudang",
+    "success_get": 11,
+    "slow_gt1s": 0,
+    "slow_pct": 0.0
+  },
+  {
+    "path": "/persediaan/barang",
+    "success_get": 8,
+    "slow_gt1s": 0,
+    "slow_pct": 0.0
+  },
+  {
+    "path": "/aset-tetap/baru",
+    "success_get": 7,
+    "slow_gt1s": 2,
+    "slow_pct": 28.57142857142857
+  },
+  {
+    "path": "/biaya-terutang",
+    "success_get": 7,
+    "slow_gt1s": 0,
+    "slow_pct": 0.0
+  },
+  {
+    "path": "/pembelian-aset/baru",
+    "success_get": 7,
+    "slow_gt1s": 1,
+    "slow_pct": 14.285714285714285
+  },
+  {
+    "path": "/penjualan/pemesanan/30b48c82-0dc2-45b1-92ba-943b8bd91576",
+    "success_get": 7,
+    "slow_gt1s": 1,
+    "slow_pct": 14.285714285714285
+  },
+  {
+    "path": "/penjualan/piutang",
+    "success_get": 7,
+    "slow_gt1s": 0,
+    "slow_pct": 0.0
+  },
+  {
+    "path": "/biaya-dibayar-di-muka/baru",
+    "success_get": 6,
+    "slow_gt1s": 0,
+    "slow_pct": 0.0
+  },
+  {
+    "path": "/biaya/dokumen/06b4a329-c7c7-40ba-be65-48e610e216f4",
+    "success_get": 6,
+    "slow_gt1s": 1,
+    "slow_pct": 16.666666666666664
+  },
+  {
+    "path": "/kas-bank/1110/rekonsiliasi",
+    "success_get": 6,
+    "slow_gt1s": 4,
+    "slow_pct": 66.66666666666666
+  },
+  {
+    "path": "/manufaktur/konversi",
+    "success_get": 6,
+    "slow_gt1s": 1,
+    "slow_pct": 16.666666666666664
+  },
+  {
+    "path": "/biaya/dokumen/laporan",
+    "success_get": 5,
+    "slow_gt1s": 0,
+    "slow_pct": 0.0
+  },
+  {
+    "path": "/jurnal-umum/berulang",
+    "success_get": 5,
+    "slow_gt1s": 0,
+    "slow_pct": 0.0
+  },
+  {
+    "path": "/laporan/laba-rugi",
+    "success_get": 5,
+    "slow_gt1s": 0,
+    "slow_pct": 0.0
+  },
+  {
+    "path": "/pembelian/utang",
+    "success_get": 5,
+    "slow_gt1s": 4,
+    "slow_pct": 80.0
+  }
+]

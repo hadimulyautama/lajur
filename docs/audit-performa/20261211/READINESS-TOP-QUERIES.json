@@ -1,0 +1,135 @@
+[
+  {
+    "sha256": "15e49e4d7dbab44f98ddc286534c2c00a590cdb63a788250b117634604f25bdc",
+    "mean_ms": 194.90279169986024,
+    "calls": 40,
+    "owners": [
+      "app.financial_startup74.CATALOG"
+    ],
+    "sql_head": "WITH rels AS(SELECT c.* FROM pg_class c JOIN pg_namespace n ON n.oid=c.relnamespace WHERE n.nspname='laju",
+    "bytes": 16599,
+    "deparse_calls": 0
+  },
+  {
+    "sha256": "99f071cd4b7517921606fb0cc0086b3081e85d8c43330b91731f8a7cbe306586",
+    "mean_ms": 188.6082832585089,
+    "calls": 40,
+    "owners": [
+      "app.lot_startup72.CATALOG"
+    ],
+    "sql_head": "WITH rels AS(SELECT c.* FROM pg_class c JOIN pg_namespace n ON n.oid=c.relnamespace WHERE n.nspname='laju",
+    "bytes": 14233,
+    "deparse_calls": 0
+  },
+  {
+    "sha256": "d1b58c1a07a5e53f59781b53bfde2682251abc9a35f343861ba0053a11065d7e",
+    "mean_ms": 180.64670222229324,
+    "calls": 40,
+    "owners": [
+      "app.payment_correction_startup73.CATALOG"
+    ],
+    "sql_head": "WITH rels AS(SELECT c.* FROM pg_class c JOIN pg_namespace n ON n.oid=c.relnamespace WHERE n.nspname='laju",
+    "bytes": 14844,
+    "deparse_calls": 0
+  },
+  {
+    "sha256": "4f34011ebbf2298e91ef175945c24b9f13066b9d7df88dfa92701360eccf389e",
+    "mean_ms": 132.07970121875405,
+    "calls": 40,
+    "owners": [
+      "app.supplier_money_startup71.CATALOG"
+    ],
+    "sql_head": "WITH rels AS(SELECT c.* FROM pg_class c JOIN pg_namespace n ON n.oid=c.relnamespace WHERE n.nspname='laju",
+    "bytes": 11245,
+    "deparse_calls": 0
+  },
+  {
+    "sha256": "51701f0bc8b95d0405a6a6a3f4d6188bf4ed94afedd85de237304c7555243477",
+    "mean_ms": 113.10779167106375,
+    "calls": 40,
+    "owners": [
+      "app.purchasing_startup69.CATALOG"
+    ],
+    "sql_head": "WITH rels AS(SELECT c.* FROM pg_class c JOIN pg_namespace n ON n.oid=c.relnamespace WHERE n.nspname='laju",
+    "bytes": 9704,
+    "deparse_calls": 0
+  },
+  {
+    "sha256": "7bc91294e3be9d771efd3434d7a588958bafd031fed2721aa37a4d17f2bc025a",
+    "mean_ms": 109.16688136057928,
+    "calls": 40,
+    "owners": [
+      "app.advances_startup70.CATALOG"
+    ],
+    "sql_head": "WITH rels AS(SELECT c.* FROM pg_class c JOIN pg_namespace n ON n.oid=c.relnamespace WHERE n.nspname='laju",
+    "bytes": 10383,
+    "deparse_calls": 0
+  },
+  {
+    "sha256": "46c9a01fad4792768da3e1b4d80bb86be25a850a1c564961c48391c27f7e585e",
+    "mean_ms": 85.77215428231284,
+    "calls": 40,
+    "owners": [
+      "app.receiving_startup68.CATALOG"
+    ],
+    "sql_head": "WITH rels AS(SELECT c.* FROM pg_class c JOIN pg_namespace n ON n.oid=c.relnamespace WHERE n.nspname='laju",
+    "bytes": 8835,
+    "deparse_calls": 0
+  },
+  {
+    "sha256": "7e87677d20f5ba6a698362c0129ab7c8a8ce3598b25481640ebd1cfb84ee29df",
+    "mean_ms": 75.92280302196741,
+    "calls": 40,
+    "owners": [
+      "app.formula_opsional_gate.CATALOG"
+    ],
+    "sql_head": "WITH rels AS(SELECT c.* FROM pg_class c JOIN pg_namespace n ON n.oid=c.relnamespace WHERE n.nspname='laju",
+    "bytes": 8265,
+    "deparse_calls": 0
+  },
+  {
+    "sha256": "eb4c23b0c94e319f5988a6056f4c4e14ca7b8f22cbdc25dfa2c2217cb81c8029",
+    "mean_ms": 66.68368021491915,
+    "calls": 40,
+    "owners": [
+      "app.penjualan47_startup.CATALOG",
+      "app.penjualan47_gate.CATALOG"
+    ],
+    "sql_head": "WITH rels AS(SELECT c.* FROM pg_class c JOIN pg_namespace n ON n.oid=c.relnamespace WHERE n.nspname='laju",
+    "bytes": 8439,
+    "deparse_calls": 0
+  },
+  {
+    "sha256": "d5c605b3b8dee65474ca237867a7239f279dfbe724469486d81b192a3996d5bf",
+    "mean_ms": 60.369579249527305,
+    "calls": 40,
+    "owners": [
+      "app.pengadaan_startup67.CATALOG"
+    ],
+    "sql_head": "WITH rels AS(SELECT c.* FROM pg_class c JOIN pg_namespace n ON n.oid=c.relnamespace WHERE n.nspname='laju",
+    "bytes": 7965,
+    "deparse_calls": 0
+  },
+  {
+    "sha256": "7215a4ed6fff05a5ddb3c431af597cbad87472123c3184c8b835aa5e3bd3967c",
+    "mean_ms": 59.68335943762213,
+    "calls": 40,
+    "owners": [
+      "app.aset_startup65.CATALOG"
+    ],
+    "sql_head": "WITH rels AS(SELECT c.* FROM pg_class c JOIN pg_namespace n ON n.oid=c.relnamespace WHERE n.nspname='laju",
+    "bytes": 7683,
+    "deparse_calls": 0
+  },
+  {
+    "sha256": "6ec5ce3b3b5ff31fb0885ba8e33a7af200e84a4d2c0cb2a1a1a21b8621b59c2c",
+    "mean_ms": 53.99537293124013,
+    "calls": 40,
+    "owners": [
+      "app.aset_startup66.CATALOG"
+    ],
+    "sql_head": "WITH rels AS(SELECT c.* FROM pg_class c JOIN pg_namespace n ON n.oid=c.relnamespace WHERE n.nspname='laju",
+    "bytes": 7778,
+    "deparse_calls": 0
+  }
+]
