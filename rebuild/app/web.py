@@ -213,6 +213,9 @@ def _principal(session, *, read_snapshot=False, preview_snapshot=False):
             connection.execute('SET TRANSACTION ISOLATION LEVEL REPEATABLE READ, READ WRITE')
         bound = connection.execute('SELECT pengguna_id,perusahaan_id FROM lajur.konteks()').fetchone()
         if bound != (actor, company): raise HTTPException(403, 'Akses draf tidak tersedia.')
+        if read_snapshot:
+            from .read_snapshot95 import ReadSnapshot
+            return ReadSnapshot(connection)
         return connection
     except BaseException:
         connection.close()

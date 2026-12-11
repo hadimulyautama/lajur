@@ -1,0 +1,350 @@
+{
+  "connections": [
+    {
+      "role": "lajur_pilot_a",
+      "connect_ms": 19.074124982580543,
+      "tls": true,
+      "metadata_json_text_bytes": 1390689
+    },
+    {
+      "role": "lajur_pilot_b",
+      "connect_ms": 76.90012501552701,
+      "tls": true,
+      "metadata_json_text_bytes": 1390689
+    }
+  ],
+  "rows": [
+    {
+      "role": "lajur_pilot_a",
+      "tenant": "831c5c06-9595-4019-b496-bf1d363050a6",
+      "block": 0,
+      "mode": "json",
+      "planning_ms": 4.729,
+      "execution_ms": 272.853,
+      "shared_hits": 51139,
+      "temp_read_blocks": 0,
+      "temp_written_blocks": 0,
+      "jit": null
+    },
+    {
+      "role": "lajur_pilot_a",
+      "tenant": "831c5c06-9595-4019-b496-bf1d363050a6",
+      "block": 0,
+      "mode": "text",
+      "planning_ms": 2.724,
+      "execution_ms": 191.327,
+      "shared_hits": 36776,
+      "temp_read_blocks": 0,
+      "temp_written_blocks": 0,
+      "jit": null
+    },
+    {
+      "role": "lajur_pilot_a",
+      "tenant": "831c5c06-9595-4019-b496-bf1d363050a6",
+      "block": 0,
+      "mode": "hash",
+      "planning_ms": 2.665,
+      "execution_ms": 204.487,
+      "shared_hits": 36776,
+      "temp_read_blocks": 0,
+      "temp_written_blocks": 0,
+      "jit": null
+    },
+    {
+      "role": "lajur_pilot_a",
+      "tenant": "831c5c06-9595-4019-b496-bf1d363050a6",
+      "block": 1,
+      "mode": "hash",
+      "planning_ms": 2.533,
+      "execution_ms": 196.281,
+      "shared_hits": 36776,
+      "temp_read_blocks": 0,
+      "temp_written_blocks": 0,
+      "jit": null
+    },
+    {
+      "role": "lajur_pilot_a",
+      "tenant": "831c5c06-9595-4019-b496-bf1d363050a6",
+      "block": 1,
+      "mode": "text",
+      "planning_ms": 3.485,
+      "execution_ms": 202.488,
+      "shared_hits": 36776,
+      "temp_read_blocks": 0,
+      "temp_written_blocks": 0,
+      "jit": null
+    },
+    {
+      "role": "lajur_pilot_a",
+      "tenant": "831c5c06-9595-4019-b496-bf1d363050a6",
+      "block": 1,
+      "mode": "json",
+      "planning_ms": 2.854,
+      "execution_ms": 207.837,
+      "shared_hits": 36776,
+      "temp_read_blocks": 0,
+      "temp_written_blocks": 0,
+      "jit": null
+    },
+    {
+      "role": "lajur_pilot_a",
+      "tenant": "831c5c06-9595-4019-b496-bf1d363050a6",
+      "block": 2,
+      "mode": "hash",
+      "planning_ms": 2.655,
+      "execution_ms": 248.771,
+      "shared_hits": 36776,
+      "temp_read_blocks": 0,
+      "temp_written_blocks": 0,
+      "jit": null
+    },
+    {
+      "role": "lajur_pilot_a",
+      "tenant": "831c5c06-9595-4019-b496-bf1d363050a6",
+      "block": 2,
+      "mode": "text",
+      "planning_ms": 2.696,
+      "execution_ms": 208.149,
+      "shared_hits": 36776,
+      "temp_read_blocks": 0,
+      "temp_written_blocks": 0,
+      "jit": null
+    },
+    {
+      "role": "lajur_pilot_a",
+      "tenant": "831c5c06-9595-4019-b496-bf1d363050a6",
+      "block": 2,
+      "mode": "json",
+      "planning_ms": 2.61,
+      "execution_ms": 202.43,
+      "shared_hits": 36776,
+      "temp_read_blocks": 0,
+      "temp_written_blocks": 0,
+      "jit": null
+    },
+    {
+      "role": "lajur_pilot_a",
+      "tenant": "831c5c06-9595-4019-b496-bf1d363050a6",
+      "block": 3,
+      "mode": "json",
+      "planning_ms": 2.721,
+      "execution_ms": 191.945,
+      "shared_hits": 36776,
+      "temp_read_blocks": 0,
+      "temp_written_blocks": 0,
+      "jit": null
+    },
+    {
+      "role": "lajur_pilot_a",
+      "tenant": "831c5c06-9595-4019-b496-bf1d363050a6",
+      "block": 3,
+      "mode": "text",
+      "planning_ms": 2.482,
+      "execution_ms": 209.63,
+      "shared_hits": 36776,
+      "temp_read_blocks": 0,
+      "temp_written_blocks": 0,
+      "jit": null
+    },
+    {
+      "role": "lajur_pilot_a",
+      "tenant": "831c5c06-9595-4019-b496-bf1d363050a6",
+      "block": 3,
+      "mode": "hash",
+      "planning_ms": 2.427,
+      "execution_ms": 198.217,
+      "shared_hits": 36776,
+      "temp_read_blocks": 0,
+      "temp_written_blocks": 0,
+      "jit": null
+    },
+    {
+      "role": "lajur_pilot_b",
+      "tenant": "e8a9c4cc-20cb-4bf4-b88d-1e5abed33884",
+      "block": 0,
+      "mode": "json",
+      "planning_ms": 5.007,
+      "execution_ms": 264.566,
+      "shared_hits": 51120,
+      "temp_read_blocks": 0,
+      "temp_written_blocks": 0,
+      "jit": null
+    },
+    {
+      "role": "lajur_pilot_b",
+      "tenant": "e8a9c4cc-20cb-4bf4-b88d-1e5abed33884",
+      "block": 0,
+      "mode": "text",
+      "planning_ms": 3.105,
+      "execution_ms": 206.074,
+      "shared_hits": 36776,
+      "temp_read_blocks": 0,
+      "temp_written_blocks": 0,
+      "jit": null
+    },
+    {
+      "role": "lajur_pilot_b",
+      "tenant": "e8a9c4cc-20cb-4bf4-b88d-1e5abed33884",
+      "block": 0,
+      "mode": "hash",
+      "planning_ms": 2.817,
+      "execution_ms": 207.868,
+      "shared_hits": 36776,
+      "temp_read_blocks": 0,
+      "temp_written_blocks": 0,
+      "jit": null
+    },
+    {
+      "role": "lajur_pilot_b",
+      "tenant": "e8a9c4cc-20cb-4bf4-b88d-1e5abed33884",
+      "block": 1,
+      "mode": "hash",
+      "planning_ms": 2.736,
+      "execution_ms": 203.623,
+      "shared_hits": 36776,
+      "temp_read_blocks": 0,
+      "temp_written_blocks": 0,
+      "jit": null
+    },
+    {
+      "role": "lajur_pilot_b",
+      "tenant": "e8a9c4cc-20cb-4bf4-b88d-1e5abed33884",
+      "block": 1,
+      "mode": "text",
+      "planning_ms": 3.169,
+      "execution_ms": 198.47,
+      "shared_hits": 36776,
+      "temp_read_blocks": 0,
+      "temp_written_blocks": 0,
+      "jit": null
+    },
+    {
+      "role": "lajur_pilot_b",
+      "tenant": "e8a9c4cc-20cb-4bf4-b88d-1e5abed33884",
+      "block": 1,
+      "mode": "json",
+      "planning_ms": 2.588,
+      "execution_ms": 191.842,
+      "shared_hits": 36776,
+      "temp_read_blocks": 0,
+      "temp_written_blocks": 0,
+      "jit": null
+    },
+    {
+      "role": "lajur_pilot_b",
+      "tenant": "e8a9c4cc-20cb-4bf4-b88d-1e5abed33884",
+      "block": 2,
+      "mode": "hash",
+      "planning_ms": 2.513,
+      "execution_ms": 204.126,
+      "shared_hits": 36776,
+      "temp_read_blocks": 0,
+      "temp_written_blocks": 0,
+      "jit": null
+    },
+    {
+      "role": "lajur_pilot_b",
+      "tenant": "e8a9c4cc-20cb-4bf4-b88d-1e5abed33884",
+      "block": 2,
+      "mode": "text",
+      "planning_ms": 3.087,
+      "execution_ms": 209.937,
+      "shared_hits": 36776,
+      "temp_read_blocks": 0,
+      "temp_written_blocks": 0,
+      "jit": null
+    },
+    {
+      "role": "lajur_pilot_b",
+      "tenant": "e8a9c4cc-20cb-4bf4-b88d-1e5abed33884",
+      "block": 2,
+      "mode": "json",
+      "planning_ms": 2.92,
+      "execution_ms": 197.624,
+      "shared_hits": 36776,
+      "temp_read_blocks": 0,
+      "temp_written_blocks": 0,
+      "jit": null
+    },
+    {
+      "role": "lajur_pilot_b",
+      "tenant": "e8a9c4cc-20cb-4bf4-b88d-1e5abed33884",
+      "block": 3,
+      "mode": "json",
+      "planning_ms": 2.953,
+      "execution_ms": 197.612,
+      "shared_hits": 36776,
+      "temp_read_blocks": 0,
+      "temp_written_blocks": 0,
+      "jit": null
+    },
+    {
+      "role": "lajur_pilot_b",
+      "tenant": "e8a9c4cc-20cb-4bf4-b88d-1e5abed33884",
+      "block": 3,
+      "mode": "text",
+      "planning_ms": 2.646,
+      "execution_ms": 192.945,
+      "shared_hits": 36776,
+      "temp_read_blocks": 0,
+      "temp_written_blocks": 0,
+      "jit": null
+    },
+    {
+      "role": "lajur_pilot_b",
+      "tenant": "e8a9c4cc-20cb-4bf4-b88d-1e5abed33884",
+      "block": 3,
+      "mode": "hash",
+      "planning_ms": 2.451,
+      "execution_ms": 208.113,
+      "shared_hits": 36776,
+      "temp_read_blocks": 0,
+      "temp_written_blocks": 0,
+      "jit": null
+    }
+  ],
+  "expected_catalogue_equal": true,
+  "status": "VERIFIED_BOUNDED_COMPONENT_ONLY",
+  "baseline": "3aacba514d5daec688f157c925e06a3ee86ba300",
+  "query_sha256": "15e49e4d7dbab44f98ddc286534c2c00a590cdb63a788250b117634604f25bdc",
+  "schema": 74,
+  "cold_cache": false,
+  "jit_default_preserved": true,
+  "beta_touched": false,
+  "samples_per_mode": 8,
+  "limits": {
+    "cpus": 0.5,
+    "memory": 500000000
+  },
+  "not_http": true,
+  "summary_execution_ms": {
+    "json": {
+      "n": 8,
+      "p50": 200.027,
+      "p95": 272.853,
+      "p99": 272.853,
+      "max": 272.853,
+      "min": 191.842,
+      "mean": 215.838625
+    },
+    "text": {
+      "n": 8,
+      "p50": 204.281,
+      "p95": 209.937,
+      "p99": 209.937,
+      "max": 209.937,
+      "min": 191.327,
+      "mean": 202.3775
+    },
+    "hash": {
+      "n": 8,
+      "p50": 204.3065,
+      "p95": 248.771,
+      "p99": 248.771,
+      "max": 248.771,
+      "min": 196.281,
+      "mean": 208.93574999999998
+    }
+  },
+  "percentile_method": "nearest rank; only 8 samples per variant, p95/p99 equal max"
+}

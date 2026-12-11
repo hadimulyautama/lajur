@@ -1,0 +1,14 @@
+{
+  "status": "VERIFIED_REMOVED_ONE_FINISHED_SYNTHETIC_CONTAINER",
+  "container": "bdc0bf66f3ac3c19576a0a5b9d99f4042a263ff77094c59c29eeec3e5d6a17f4",
+  "operation": "b6f49aaa67dd41c38cfbfb8f4f7186c9",
+  "removed": 1,
+  "evidence_preserved": {
+    "BATCH-ROLE-PARITY-PROBE.json": "ab98acf9dbbdf6214b81ad1ce40f650aa478217d9f34e055f4a3dc778fa026a2",
+    "BATCH-FIRST-PLAN.json": "3e5cdb3f89d4d8dd437e4d64aae2b1cf5b89f9d740dda40d3506cfbcb332de5b",
+    "UNION-FIRST-PROBE.json": "70d4b5c91135c314822dc716f518d5ebec0dfa68a0ba2b0bdef00a53457a3dc6",
+    "BATCH-FIRST-PROBE.json": "8390bf325b55ca50df20667e2278dd5ebb6c522b27b2e71f947aeb0cd588333d"
+  },
+  "beta_touched": false,
+  "source_fixture_removed": false
+}

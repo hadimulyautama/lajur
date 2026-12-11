@@ -1,0 +1,5 @@
+Traceback (most recent call last):
+  File "<string>", line 14, in <module>
+  File "/usr/local/lib/python3.12/dist-packages/psycopg/connection.py", line 304, in execute
+    raise ex.with_traceback(None)
+psycopg.errors.InsufficientPrivilege: permission denied for function registri_formula34

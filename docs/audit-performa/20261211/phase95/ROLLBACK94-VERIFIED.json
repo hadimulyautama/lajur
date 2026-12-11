@@ -1,0 +1,81 @@
+{
+  "status": "ROLLBACK94_RUNTIME_HEALTH_INTEGRITY_VERIFIED",
+  "web": {
+    "runtime": {
+      "RAILWAY_PROJECT_ID": "5518c07b-e1c9-4876-ae5c-89ac304ca476",
+      "RAILWAY_ENVIRONMENT_ID": "d88245f4-e0cc-4040-83ea-4ea6406ff50b",
+      "RAILWAY_SERVICE_ID": "f5691230-a590-4b31-aa3a-374a4d10633c",
+      "RAILWAY_GIT_COMMIT_SHA": "3aacba514d5daec688f157c925e06a3ee86ba300",
+      "RAILWAY_DEPLOYMENT_ID": "76d6c7f8-a498-4595-af12-bc6863fd4cd1"
+    },
+    "source_file_sha256": {
+      "financial_startup74.py": "a462c97bd545195e9970be430fd4d4fc7e8bb28992c018f6de8cea22d07f3b5a",
+      "health_catalogue.py": "10e833ede54316c38f867eb9f56c588bd1909e6d419269375bbfbcc24964cdf7",
+      "web.py": "e28da0d95054d3225f21c76b10b259179f56b104a1125b57795c2e9d5d619993"
+    },
+    "flags": {
+      "LAJUR_POSTING_ENABLED": "1",
+      "LAJUR_BIAYA_DIMUKA_RUNNER_ENABLED": "1",
+      "LAJUR_BIAYA_BERULANG_RUNNER_ENABLED": "1",
+      "LAJUR_JURNAL_BERULANG_RUNNER_ENABLED": "1",
+      "LAJUR_ASET_SUSUT_RUNNER_ENABLED": "1",
+      "LAJUR_SALES_RETURN74_ENABLED": "1",
+      "LAJUR_SALES_RETURN74_POSTING": "1"
+    }
+  },
+  "database": {
+    "schema74": "71f8d9ca93e8342b93edfa37a6495a0daa0c8c4342048846c54d7e67d58db206",
+    "unbalanced_journals": 0,
+    "cross_tenant_lines": 0,
+    "workers": [
+      {
+        "mesin": "asset63",
+        "companies": 2,
+        "ready": true,
+        "oldest_heartbeat": "2026-12-11T07:23:01.696275+00:00",
+        "max_age_seconds": 46.70837
+      },
+      {
+        "mesin": "expense58",
+        "companies": 2,
+        "ready": true,
+        "oldest_heartbeat": "2026-12-11T07:22:52.883981+00:00",
+        "max_age_seconds": 55.520753
+      },
+      {
+        "mesin": "prepaid41",
+        "companies": 2,
+        "ready": true,
+        "oldest_heartbeat": "2026-12-11T07:23:38.298411+00:00",
+        "max_age_seconds": 10.106326
+      },
+      {
+        "mesin": "recurring41",
+        "companies": 2,
+        "ready": true,
+        "oldest_heartbeat": "2026-12-11T07:23:02.064971+00:00",
+        "max_age_seconds": 46.339767
+      }
+    ]
+  },
+  "https": [
+    {
+      "path": "/health",
+      "status": 200,
+      "seconds": 8.68677879194729,
+      "tls_verified": true,
+      "samples": 1
+    },
+    {
+      "path": "/login",
+      "status": 200,
+      "seconds": 0.3604338748846203,
+      "tls_verified": true,
+      "samples": 1
+    }
+  ],
+  "business_writes": 0,
+  "full_ci": false,
+  "hosted_after_login": "Pending authorized browser read-only smoke",
+  "rollback_code": "3aacba514d5daec688f157c925e06a3ee86ba300"
+}

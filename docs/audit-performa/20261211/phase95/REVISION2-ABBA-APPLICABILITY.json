@@ -1,0 +1,9 @@
+{
+  "status": "VERIFIED_KNOWN_METADATA_PATH_IDENTICAL",
+  "benchmarked_source_sha256": "b3ab899ab665024dc9c7bccc243d2fc89ae8d5cd0efdea179ec55e506dd506b1",
+  "final_source_sha256": "4095ea778f775f0052a8ad5bcc4367e6504dc2f6b5af95e0a2472c585eca8684",
+  "reconstructed_old_source_hash_matches_original_pin": true,
+  "all_candidate_measured_sql_in_whitelist": true,
+  "delta": "Only non-whitelisted data-read branch/import/doc changed; final branch covered by native HTTP and final concurrent5 test",
+  "repeat_abba_required": false
+}

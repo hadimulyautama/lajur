@@ -1,0 +1,36 @@
+{
+  "status": "RELEASED_VERIFIED",
+  "commit": "3aacba514d5daec688f157c925e06a3ee86ba300",
+  "patch": "46905c21-1a54-40f1-bb8e-282251cee1b4",
+  "ci": 48726479203,
+  "schema": 74,
+  "database_changed": false,
+  "flags_changed": false,
+  "full_ci": false,
+  "runtime": {
+    "RAILWAY_GIT_COMMIT_SHA": "3aacba514d5daec688f157c925e06a3ee86ba300",
+    "RAILWAY_DEPLOYMENT_ID": "31af1c0d-94bc-4f4f-abc7-d4003071b4cf",
+    "LAJUR_POSTING_ENABLED": "1",
+    "LAJUR_ASET_SUSUT_RUNNER_ENABLED": "1",
+    "LAJUR_BIAYA_DIMUKA_RUNNER_ENABLED": "1",
+    "LAJUR_BIAYA_BERULANG_RUNNER_ENABLED": "1",
+    "LAJUR_JURNAL_BERULANG_RUNNER_ENABLED": "1",
+    "LAJUR_SALES_RETURN74_ENABLED": "1"
+  },
+  "health": 200,
+  "single_health_seconds": 16.04036400001496,
+  "browser": {
+    "engine": "Chrome",
+    "scope": "read-only authenticated example company",
+    "pages": [
+      "Aset Tetap finished loading empty list",
+      "Pembelian Aset finished loading empty list",
+      "Pembelian goods finished loading empty list"
+    ],
+    "business_writes": 0,
+    "restored_original_page": "Utang Pemasok",
+    "mobile_not_repeated": "unchanged presentation; prior93 fixture evidence reused"
+  },
+  "staged_changes": 0,
+  "audit_overall": "OPEN"
+}

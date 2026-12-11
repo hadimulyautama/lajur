@@ -1,0 +1,19 @@
+{
+  "status": "VERIFIED_TARGETED_NOT_FULL_CI",
+  "unit_tests": 94,
+  "unit_groups": {
+    "catalogue_batch95": 16,
+    "financial_startup74": 12,
+    "readiness_dedup94": 5,
+    "payment_correction_startup73": 11,
+    "lot_startup72": 19,
+    "health_catalogue": 7,
+    "ci_targeted": 24
+  },
+  "native": "READINESS95-NATIVE-ABBA.json",
+  "http_and_integrity": "HTTP-INTEGRITY95-FINAL.json",
+  "negative_oracle": "Each of original 69 predicates independently rejected on drift, sync and async",
+  "full_ci": "NOT RUN; user instruction required",
+  "business_writers_changed": false,
+  "schema_changed": false
+}

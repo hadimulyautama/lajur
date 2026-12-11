@@ -1,0 +1,98 @@
+{
+  "status": "PASS_FIVE_CONCURRENT_READERS_NO_OOM",
+  "blocks": [
+    {
+      "variant": "baseline",
+      "concurrency": 5,
+      "success": 5,
+      "errors": [],
+      "rows": [
+        {
+          "role": "lajur_pilot_a",
+          "company": "831c5c06-9595-4019-b496-bf1d363050a6",
+          "ms": 46889.47897893377,
+          "foreign_journals": 0
+        },
+        {
+          "role": "lajur_pilot_b",
+          "company": "e8a9c4cc-20cb-4bf4-b88d-1e5abed33884",
+          "ms": 44971.03343694471,
+          "foreign_journals": 0
+        },
+        {
+          "role": "lajur_pilot_a",
+          "company": "831c5c06-9595-4019-b496-bf1d363050a6",
+          "ms": 46474.27302110009,
+          "foreign_journals": 0
+        },
+        {
+          "role": "lajur_pilot_b",
+          "company": "e8a9c4cc-20cb-4bf4-b88d-1e5abed33884",
+          "ms": 41066.46476802416,
+          "foreign_journals": 0
+        },
+        {
+          "role": "lajur_pilot_a",
+          "company": "831c5c06-9595-4019-b496-bf1d363050a6",
+          "ms": 46380.78585383482,
+          "foreign_journals": 0
+        }
+      ],
+      "wall_ms": 46892.96427113004,
+      "memory_current_sampled_peak_bytes": 409812992,
+      "memory_samples": 486,
+      "oom_kill_delta": 0,
+      "cpu_usage_usec": 23438728,
+      "memory_limit_bytes": 499998720,
+      "client_in_same_container": true
+    },
+    {
+      "variant": "candidate",
+      "concurrency": 5,
+      "success": 5,
+      "errors": [],
+      "rows": [
+        {
+          "role": "lajur_pilot_a",
+          "company": "831c5c06-9595-4019-b496-bf1d363050a6",
+          "ms": 24484.482761006802,
+          "foreign_journals": 0
+        },
+        {
+          "role": "lajur_pilot_b",
+          "company": "e8a9c4cc-20cb-4bf4-b88d-1e5abed33884",
+          "ms": 22875.21805195138,
+          "foreign_journals": 0
+        },
+        {
+          "role": "lajur_pilot_a",
+          "company": "831c5c06-9595-4019-b496-bf1d363050a6",
+          "ms": 24788.50092808716,
+          "foreign_journals": 0
+        },
+        {
+          "role": "lajur_pilot_b",
+          "company": "e8a9c4cc-20cb-4bf4-b88d-1e5abed33884",
+          "ms": 25215.375636005774,
+          "foreign_journals": 0
+        },
+        {
+          "role": "lajur_pilot_a",
+          "company": "831c5c06-9595-4019-b496-bf1d363050a6",
+          "ms": 24386.63655309938,
+          "foreign_journals": 0
+        }
+      ],
+      "wall_ms": 25276.3503449969,
+      "memory_current_sampled_peak_bytes": 362860544,
+      "memory_samples": 270,
+      "oom_kill_delta": 0,
+      "cpu_usage_usec": 12619697,
+      "memory_limit_bytes": 499998720,
+      "client_in_same_container": true
+    }
+  ],
+  "scope": "5 concurrent read-only synthetic clients; not a scale/production benchmark",
+  "beta_touched": false,
+  "full_ci": false
+}

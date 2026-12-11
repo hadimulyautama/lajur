@@ -1,0 +1,94 @@
+{
+  "databaseEvents": [
+    {
+      "timestamp": "2026-12-11 07:10:52.515",
+      "message": "2026-12-11 07:10:52.509 UTC [3667] LOG:  checkpoint starting: end-of-recovery immediate wait"
+    },
+    {
+      "timestamp": "2026-12-11 07:10:52.444",
+      "message": "2026-12-11 07:10:52.415 UTC [3666] LOG:  database system was not properly shut down; automatic recovery in progress"
+    },
+    {
+      "timestamp": "2026-12-11 07:10:39.067",
+      "message": "2026-12-11 07:10:32.340 UTC [1] LOG:  all server processes terminated; reinitializing"
+    },
+    {
+      "timestamp": "2026-12-11 07:10:39.067",
+      "message": "2026-12-11 07:10:32.281 UTC [1] LOG:  client backend (PID 3659) was terminated by signal 9: Killed"
+    },
+    {
+      "timestamp": "2026-12-11 07:09:49.038",
+      "message": "2026-12-11 07:09:48.659 UTC [3621] LOG:  checkpoint starting: end-of-recovery immediate wait"
+    },
+    {
+      "timestamp": "2026-12-11 07:09:49.038",
+      "message": "2026-12-11 07:09:48.517 UTC [3620] LOG:  database system was not properly shut down; automatic recovery in progress"
+    },
+    {
+      "timestamp": "2026-12-11 07:09:48.312",
+      "message": "2026-12-11 07:09:39.000 UTC [3640] FATAL:  the database system is in recovery mode"
+    },
+    {
+      "timestamp": "2026-12-11 07:09:28.497",
+      "message": "2026-12-11 07:09:28.341 UTC [1] LOG:  all server processes terminated; reinitializing"
+    },
+    {
+      "timestamp": "2026-12-11 07:09:27.682",
+      "message": "2026-12-11 07:09:23.249 UTC [1] LOG:  client backend (PID 3608) was terminated by signal 9: Killed"
+    },
+    {
+      "timestamp": "2026-12-11 07:08:37.591",
+      "message": "2026-12-11 07:08:37.201 UTC [3575] LOG:  checkpoint starting: end-of-recovery immediate wait"
+    },
+    {
+      "timestamp": "2026-12-11 07:08:37.591",
+      "message": "2026-12-11 07:08:37.040 UTC [3574] LOG:  database system was not properly shut down; automatic recovery in progress"
+    },
+    {
+      "timestamp": "2026-12-11 07:08:17.562",
+      "message": "2026-12-11 07:08:16.755 UTC [1] LOG:  all server processes terminated; reinitializing"
+    },
+    {
+      "timestamp": "2026-12-11 07:08:17.562",
+      "message": "2026-12-11 07:08:16.689 UTC [1] LOG:  client backend (PID 3566) was terminated by signal 9: Killed"
+    },
+    {
+      "timestamp": "2026-12-11 07:07:16.815",
+      "message": "2026-12-11 07:07:13.581 UTC [3504] ERROR:  canceling statement due to statement timeout"
+    },
+    {
+      "timestamp": "2026-12-11 07:07:15.953",
+      "message": "2026-12-11 07:07:13.540 UTC [3505] ERROR:  canceling statement due to statement timeout"
+    },
+    {
+      "timestamp": "2026-12-11 07:07:15.797",
+      "message": "2026-12-11 07:07:13.491 UTC [3503] ERROR:  canceling statement due to statement timeout"
+    },
+    {
+      "timestamp": "2026-12-11 07:07:15.637",
+      "message": "2026-12-11 07:07:13.188 UTC [3506] ERROR:  canceling statement due to statement timeout"
+    }
+  ],
+  "failedQueries": [
+    {
+      "timestamp": "2026-12-11 07:12:43.117",
+      "candidateBatch": true,
+      "prefix": "2026-12-11 07:12:42.750 UTC [1] DETAIL:  Failed process was running: WITH __p95_rels AS MATERIALIZED(SELECT c.* FROM pg_class c JOIN pg_namespace n ON n.oid=c.relnamespace WHERE n.nspname='lajur'AND c.relname IN('__no_ne"
+    },
+    {
+      "timestamp": "2026-12-11 07:10:39.067",
+      "candidateBatch": true,
+      "prefix": "2026-12-11 07:10:32.281 UTC [1] DETAIL:  Failed process was running: WITH __p95_rels AS MATERIALIZED(SELECT c.* FROM pg_class c JOIN pg_namespace n ON n.oid=c.relnamespace WHERE n.nspname='lajur'AND c.relname IN('__no_ne"
+    },
+    {
+      "timestamp": "2026-12-11 07:09:27.682",
+      "candidateBatch": true,
+      "prefix": "2026-12-11 07:09:23.249 UTC [1] DETAIL:  Failed process was running: WITH __p95_rels AS MATERIALIZED(SELECT c.* FROM pg_class c JOIN pg_namespace n ON n.oid=c.relnamespace WHERE n.nspname='lajur'AND c.relname IN('__no_ne"
+    },
+    {
+      "timestamp": "2026-12-11 07:08:17.562",
+      "candidateBatch": true,
+      "prefix": "2026-12-11 07:08:16.689 UTC [1] DETAIL:  Failed process was running: WITH __p95_rels AS MATERIALIZED(SELECT c.* FROM pg_class c JOIN pg_namespace n ON n.oid=c.relnamespace WHERE n.nspname='lajur'AND c.relname IN('__no_ne"
+    }
+  ]
+}
