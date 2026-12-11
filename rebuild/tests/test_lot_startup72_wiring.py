@@ -21,8 +21,8 @@ class Connection:
         self.calls = []
 
     def execute(self, query, params=None):
-        from app import payment_correction_startup73 as successor
-        if query == successor.FOOTPRINT: return Cursor((False,))
+        from app import payment_correction_startup73 as successor,financial_startup74 as financial
+        if query in (successor.FOOTPRINT,financial.FOOTPRINT): return Cursor((False,))
         self.calls.append((query, params))
         if query == lot.FOOTPRINT: return Cursor((self.successor,))
         if query in (money.FOOTPRINT, money.STARTUP_FOOTPRINT, money.AVAILABLE, lot.AVAILABLE, assets.FOOTPRINT):
