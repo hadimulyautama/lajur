@@ -1,0 +1,196 @@
+{
+  "status": "PASS_SCOPED_NOT_ALL_UI_GO",
+  "initial_source": "c41239856600f22ad9ebe4acb6ec78c1f8dc3fd6",
+  "final_source": "b001aa708ff65fe6fff9f220d24c75f2d1446a6c",
+  "actual_application": "app.main.app with original router registration order; lifespan disabled",
+  "raw_openings": 54,
+  "accepted_openings": 44,
+  "templates_with_subset": 16,
+  "accepted_flows": [
+    {
+      "kind": "service-filter-list-detail-back",
+      "viewport": 1366,
+      "issues": [],
+      "status": "PASS",
+      "retained_query": {
+        "q": [
+          "FJ"
+        ],
+        "per_page": [
+          "10"
+        ],
+        "page": [
+          "1"
+        ]
+      },
+      "receipt": "SALES2-RECEIPT.json",
+      "index": 0
+    },
+    {
+      "kind": "goods-filter-list-detail-back",
+      "viewport": 1366,
+      "issues": [],
+      "status": "PASS",
+      "retained_query": {
+        "q": [
+          "FB"
+        ],
+        "status": [
+          "belum_dibayar"
+        ],
+        "per_page": [
+          "10"
+        ]
+      },
+      "receipt": "SALES2-RECEIPT.json",
+      "index": 1
+    },
+    {
+      "kind": "service-filter-list-detail-back",
+      "viewport": 390,
+      "issues": [],
+      "status": "PASS",
+      "retained_query": {
+        "q": [
+          "FJ"
+        ],
+        "per_page": [
+          "10"
+        ],
+        "page": [
+          "1"
+        ]
+      },
+      "receipt": "SALES3-RECEIPT.json",
+      "index": 0
+    },
+    {
+      "kind": "goods-filter-list-detail-back",
+      "viewport": 390,
+      "issues": [],
+      "status": "PASS",
+      "retained_query": {
+        "q": [
+          "FB"
+        ],
+        "status": [
+          "belum_dibayar"
+        ],
+        "per_page": [
+          "10"
+        ]
+      },
+      "receipt": "SALES3-RECEIPT.json",
+      "index": 1
+    }
+  ],
+  "errata": [
+    {
+      "receipt": "SALES1",
+      "index": 1,
+      "reason": "Superseded: source fixture cash account WITH query whitespace mismatch. Generic stream alert not accepted."
+    },
+    {
+      "receipt": "SALES1",
+      "index": 2,
+      "reason": "Superseded: source fixture cash account WITH query whitespace mismatch. Generic stream alert not accepted."
+    },
+    {
+      "receipt": "SALES1",
+      "index": 3,
+      "reason": "Superseded: source fixture cash account WITH query whitespace mismatch. Generic stream alert not accepted."
+    },
+    {
+      "receipt": "SALES1",
+      "index": 21,
+      "reason": "Superseded:500 then generic409; final local409 reason verified by SALES3."
+    },
+    {
+      "receipt": "SALES1",
+      "index": 23,
+      "reason": "Superseded: source fixture cash account WITH query whitespace mismatch. Generic stream alert not accepted."
+    },
+    {
+      "receipt": "SALES1",
+      "index": 24,
+      "reason": "Superseded: source fixture cash account WITH query whitespace mismatch. Generic stream alert not accepted."
+    },
+    {
+      "receipt": "SALES1",
+      "index": 25,
+      "reason": "Superseded: source fixture cash account WITH query whitespace mismatch. Generic stream alert not accepted."
+    },
+    {
+      "receipt": "SALES1",
+      "index": 43,
+      "reason": "Superseded:500 then generic409; final local409 reason verified by SALES3."
+    },
+    {
+      "receipt": "SALES2",
+      "index": 3,
+      "reason": "Superseded:500 then generic409; final local409 reason verified by SALES3."
+    },
+    {
+      "receipt": "SALES2",
+      "index": 7,
+      "reason": "Superseded:500 then generic409; final local409 reason verified by SALES3."
+    }
+  ],
+  "unresolved_ui_defects_in_tested_subset": [],
+  "reused_business_qa": "No old business test rerun. Existing unit/native proof remains independent and integrator-owned.",
+  "remaining": [
+    "Eligible FJ correction has no single complete posted+editable fixture; only partial-receipt rejection route tested.",
+    "FJ posted and duplicate fixtures separate; no complete source lifecycle or business preview/Save asserted.",
+    "No real DB/RLS/RBAC, stock/GL/DP balances or posting/worker proof.",
+    "Batal links appear in actual confirmations; final DP Batal destination reviewed in source, no final click-flow assertion.",
+    "No Safari device or performance SLA measurement."
+  ],
+  "source_changes": [
+    "rebuild/app/tagihan47_aksi_web.py"
+  ],
+  "root_fix_verified": "Allocated-DP delete stale/deep link: 500->409 local page with visible escaped reason and zero Hapus controls; no global error-handler weakening.",
+  "cleanup": {
+    "SALES1": {
+      "server_stopped": true,
+      "port_closed": true,
+      "profile_removed": true,
+      "database_created": false
+    },
+    "SALES2": {
+      "server_stopped": true,
+      "port_closed": true,
+      "profile_removed": true,
+      "database_created": false
+    },
+    "SALES3": {
+      "server_stopped": true,
+      "port_closed": true,
+      "profile_removed": true,
+      "database_created": false
+    }
+  },
+  "nonGET_attempts": [
+    {
+      "run": "SALES1",
+      "paths": [
+        "/penjualan/barang/simpan/65d45e32-11ca-4deb-a3cc-edd4a7326e5f/pratinjau",
+        "/penjualan/barang/simpan/74868c37-daf0-4b25-b1ed-2f5efd92b083/pratinjau"
+      ]
+    },
+    {
+      "run": "SALES2",
+      "paths": []
+    },
+    {
+      "run": "SALES3",
+      "paths": []
+    }
+  ],
+  "boundary": "All nonGET rejected before handler. No DB/production/Beta/CI/deploy/source edits by QA agent.",
+  "normalized_runtime_path_templates": 14,
+  "alias_shadowed_rows": [
+    "UI-ae09ded23c",
+    "UI-fbea15f39a",
+    "UI-03bba70687"
+  ]
+}

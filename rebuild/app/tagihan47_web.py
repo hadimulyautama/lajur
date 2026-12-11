@@ -174,7 +174,7 @@ def choices(request: Request, company: UUID, jenis: str, q: str='', selected: st
         chosen = tuple(selected.split(',')) if selected else ()
         with web._principal(active, read_snapshot=True) as conn:
             if not _installed(conn): raise HTTPException(503, 'Pilihan belum siap.')
-            result = read.choices(conn, jenis, q, chosen, page)
+            result = read.choices(conn, jenis, q, chosen, page, bounded=True)
         return checked_json(request, active, result)
     except (Invalid, psycopg.Error) as exc:
         code,error = _problem(exc); return checked_json(request, active, dict(error=error['message']), code)

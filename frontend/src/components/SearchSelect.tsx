@@ -12,10 +12,10 @@ export class ChoiceAccessChanged extends Error {}
 type Props = {
   label: string; value: Choice | null; onChange: (value: Choice | null, reason: ChoiceReason) => void;
   load: LoadChoices; scope: string; required?: boolean; disabled?: boolean;
-  onAccessChanged?: () => void; id?: string;
+  onAccessChanged?: () => void; id?: string; hint?: string;
 };
 
-export function SearchSelect({label,value,onChange,load,scope,required=false,disabled=false,onAccessChanged,id}: Props) {
+export function SearchSelect({label,value,onChange,load,scope,required=false,disabled=false,onAccessChanged,id,hint='Ketik nama atau kode untuk mencari.'}: Props) {
   const generated=useId(); const inputId=id ?? 'choice-'+generated; const listId=inputId+'-list'; const noteId=inputId+'-note';
   const input=useRef<HTMLInputElement>(null); const root=useRef<HTMLDivElement>(null);
   const committed=useRef<Choice|null>(value); const [previousScope,setPreviousScope]=useState(scope);
@@ -56,7 +56,7 @@ export function SearchSelect({label,value,onChange,load,scope,required=false,dis
           else if(event.key==='Escape'){event.preventDefault();restore();}}}/>
       {(text||value)&&!disabled&&!accessLost&&<Button type="button" variant="link" className="lajur-choice-clear" aria-label={'Kosongkan '+label.toLowerCase()} onMouseDown={e=>e.preventDefault()} onClick={()=>{committed.current=null;setText('');setEditing(false);setQuery('');onChange(null,'clear');input.current?.focus();}}>×</Button>}
     </div>
-    <div id={noteId} className="lajur-choice-note" role="status">{accessLost ? 'Akses atau perusahaan berubah. Buka kembali halaman.' : editing ? 'Pilih hasil untuk menetapkan pilihan.' : value ? '' : 'Ketik nama atau kode untuk mencari.'}</div>
+    <div id={noteId} className="lajur-choice-note" role="status">{accessLost ? 'Akses atau perusahaan berubah. Buka kembali halaman.' : editing ? 'Pilih hasil untuk menetapkan pilihan.' : value ? '' : hint}</div>
     {open&&!disabled&&!accessLost&&<div className="lajur-choice-popup">
       {result.isError&&!result.data ? <div role="alert">Pilihan belum dapat dimuat. Isian lain tetap.<Button type="button" variant="link" onMouseDown={e=>e.preventDefault()} onClick={()=>void result.refetch()}>Coba lagi</Button></div>
       : <><ul id={listId} role="listbox" aria-label={label} aria-busy={result.isFetching||searchPending}>

@@ -1,4 +1,5 @@
 import {afterEach,beforeEach,describe,expect,it,vi} from 'vitest';
+import {readFileSync} from 'node:fs';
 import {render,screen,waitFor} from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import {QueryClient,QueryClientProvider} from '@tanstack/react-query';
@@ -23,6 +24,8 @@ const reply=(value:unknown,status=200)=>new Response(JSON.stringify(value),{stat
 let calls:{path:string;method:string}[];
 beforeEach(()=>{
  sessionStorage.clear();calls=[];
+ const shells=JSON.parse(readFileSync('src/purchasing/fixtures/server-shell.json','utf8')) as {purchasing:string};
+ globalThis.document.body.innerHTML='<main id="main-content" tabindex="-1">'+shells.purchasing+'<div id="lajur-purchasing"></div></main>';
  vi.stubGlobal('confirm',vi.fn(()=>true));
  vi.stubGlobal('matchMedia',vi.fn(()=>({matches:false,addEventListener:vi.fn(),removeEventListener:vi.fn()})));
  vi.stubGlobal('fetch',vi.fn(async(input:RequestInfo|URL,init?:RequestInit)=>{
@@ -38,20 +41,21 @@ beforeEach(()=>{
   throw new Error('Unexpected '+(init?.method??'GET')+' '+path);
  }));
 });
-afterEach(()=>{vi.unstubAllGlobals();vi.restoreAllMocks();});
+afterEach(()=>{globalThis.document.body.replaceChildren();vi.unstubAllGlobals();vi.restoreAllMocks();});
 
 describe('receipt invoice payment source return — synthetic UI only',()=>{
  it('returns from Ubah to receipt payment page2/50 and its history anchor without a write',async()=>{
   const path='/dokumen/'+id(30)+'?pay_page=2&pay_per_page=50';
   const cache=new QueryClient({defaultOptions:{queries:{retry:false,gcTime:0},mutations:{retry:false}}});
   const router=createMemoryRouter([{path:'*',element:<PurchasingApplication/>}],{initialEntries:[path]});
-  render(<QueryClientProvider client={cache}><RouterProvider router={router}/></QueryClientProvider>);
+  render(<QueryClientProvider client={cache}><RouterProvider router={router}/></QueryClientProvider>,{container:globalThis.document.getElementById('lajur-purchasing')!});
   const action=await screen.findByRole('link',{name:'Ubah pembayaran'});
   expect(screen.getByRole('combobox',{name:'Jumlah riwayat pembayaran'})).toHaveValue('50');
   expect(calls.find(v=>v.path.includes('/payments?'))?.path).toContain('page=2&per_page=50');
   await userEvent.click(action);
   expect(router.state.location.pathname).toBe('/uangsupplier/dokumen/'+id(50)+'/ubah');
   expect(router.state.location.state).toMatchObject({returnTo:path+'#riwayat-pembayaran'});
+  await waitFor(()=>expect(globalThis.document.getElementById('page-back')).toHaveAttribute('href','/pembelian/penyelesaian'+path+'#riwayat-pembayaran'));
   await userEvent.click(await screen.findByRole('button',{name:'Batal'}));
   await waitFor(()=>expect(router.state.location.pathname+router.state.location.search+router.state.location.hash).toBe(path+'#riwayat-pembayaran'));
   await screen.findByRole('link',{name:'Ubah pembayaran'});

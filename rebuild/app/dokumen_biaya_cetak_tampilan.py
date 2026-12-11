@@ -123,14 +123,14 @@ def _toolbar(ident, ready):
 
 def scaffold(ident):
     return ('<div class="expense-print">'+_toolbar(ident,False)
-            +'<section class="expense-print-pending" role="status"><h2>Bukti biaya belum siap</h2>'
+            +'<section class="expense-print-pending" role="status"><h1>Bukti biaya belum siap</h1>'
             +'<p>Rincian sedang dimuat. Tunggu sampai dokumen lengkap sebelum mencetak.</p></section></div>')
 
 
 def unavailable(ident,message):
     """A safe failure page remains printable as an explicit incomplete notice."""
     return ('<div class="expense-print">'+_toolbar(ident,False)
-            +'<section class="expense-print-pending" role="alert"><h2>Bukti biaya belum tersedia</h2>'
+            +'<section class="expense-print-pending" role="alert"><h1>Bukti biaya belum tersedia</h1>'
             +'<p>'+_text(message)+'</p></section></div>')
 
 

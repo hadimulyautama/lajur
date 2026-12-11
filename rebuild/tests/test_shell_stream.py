@@ -75,7 +75,7 @@ class StreamTests(unittest.IsolatedAsyncioTestCase):
                 self.assertIn(empty_text, second)
                 self.assertTrue(calls)
 
-    async def test_failed_load_keeps_disabled_scaffold(self):
+    async def test_failed_load_replaces_disabled_scaffold_with_retry(self):
         request = SimpleNamespace(url=SimpleNamespace(path='/draf'))
         def fail(): raise RuntimeError('internal fixture error')
         with patch.object(web, '_page', return_value=HTMLResponse('<main>LAJUR_PRIVATE_STREAM_CONTENT_7fb92</main>')), \
@@ -87,7 +87,9 @@ class StreamTests(unittest.IsolatedAsyncioTestCase):
             self.assertIn('<th>Keterangan</th>', first)
             self.assertIn('disabled', first)
             self.assertIn('Coba lagi', second)
-            self.assertNotIn('#page-scaffold{display:none}', second)
+            self.assertIn('#loading-state,#page-scaffold{display:none}', second)
+            self.assertIn('role="alert"', second)
+            self.assertIn('href="/draf"', second)
             self.assertNotIn('internal fixture error', second)
 
     async def test_load_failure_offers_retry_without_error_detail(self):

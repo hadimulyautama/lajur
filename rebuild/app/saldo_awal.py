@@ -1,4 +1,5 @@
 """Exact opening inputs and stock readers. No cost formula or inferred valuation."""
+from .choice_paging import PAGE_SIZE as CHOICE_SIZE,choice_page
 from .list_paging import size as list_size,offset as list_offset,page as list_page,history_sql,history_controls,window as list_window
 from .list_paging import sql as list_sql,controls as list_controls
 from datetime import date,datetime
@@ -108,19 +109,19 @@ def source_values(row,request_key,company,csrf):
                     nilai=format(Decimal(i['nilai'])/100,'f').replace('.',',')) for i in snap['item']])
 
 
-def choices(conn,kind,q='',selected=None,page=1,*,include_archived=False,for_sale=False):
+def choices(conn,kind,q='',selected=None,page=1,*,include_archived=False,for_sale=False,bounded=False):
     if kind not in ('gudang','barang','ekuitas') or len(q)>160 or not 1<=page<=100000:raise IsianTidakValid('Pencarian tidak valid.')
-    offset=(page-1)*40
+    offset=(page-1)*CHOICE_SIZE
     if kind=='gudang':
         rows=conn.execute('''SELECT id,kode,nama,lokasi_fisik,aktif FROM lajur.gudang
           WHERE (%s OR aktif) AND(strpos(lower(kode),lower(%s))>0 OR strpos(lower(nama),lower(%s))>0 OR strpos(lower(lokasi_fisik),lower(%s))>0)
-          ORDER BY lower(nama),id LIMIT 41 OFFSET %s''',(include_archived,q,q,q,offset)).fetchall()
+          ORDER BY lower(nama),id LIMIT 21 OFFSET %s''',(include_archived,q,q,q,offset)).fetchall()
         exact=conn.execute('SELECT id,kode,nama,lokasi_fisik,aktif FROM lajur.gudang WHERE id=%s',(selected,)).fetchall() if selected else []
         def display(r):return dict(value=str(r[0]),label=r[1]+' · '+r[2]+(' · Diarsipkan' if not r[4] else ''),location=r[3])
     elif kind=='ekuitas':
         rows=conn.execute('''SELECT r.kode,r.nama,r.aktif FROM lajur.rekening r WHERE r.aktif AND r.kategori='ekuitas' AND r.saldo_normal='kredit'
           AND NOT EXISTS(SELECT FROM lajur.rekening c WHERE c.perusahaan_id=r.perusahaan_id AND c.induk_kode=r.kode AND c.aktif)
-          AND(strpos(lower(r.kode),lower(%s))>0 OR strpos(lower(r.nama),lower(%s))>0) ORDER BY r.kode LIMIT 41 OFFSET %s''',(q,q,offset)).fetchall()
+          AND(strpos(lower(r.kode),lower(%s))>0 OR strpos(lower(r.nama),lower(%s))>0) ORDER BY r.kode LIMIT 21 OFFSET %s''',(q,q,offset)).fetchall()
         exact=conn.execute('SELECT kode,nama,aktif FROM lajur.rekening WHERE kode=%s',(selected,)).fetchall() if selected else []
         def display(r):return dict(value=r[0],label=r[0]+' · '+r[1]+(' · Diarsipkan' if not r[2] else ''))
     else:
@@ -129,22 +130,22 @@ def choices(conn,kind,q='',selected=None,page=1,*,include_archived=False,for_sal
           JOIN lajur.rekening a ON(a.perusahaan_id,a.kode)=(s.perusahaan_id,s.akun_persediaan)'''
         rows=conn.execute(base+''' WHERE (%s OR(p.aktif AND s.aktif)) AND p.jenis='barang' AND(NOT %s OR p.dijual)
           AND(strpos(lower(p.sku),lower(%s))>0 OR strpos(lower(p.nama),lower(%s))>0)
-          ORDER BY lower(p.nama),p.id LIMIT 41 OFFSET %s''',(include_archived,for_sale,q,q,offset)).fetchall()
+          ORDER BY lower(p.nama),p.id LIMIT 21 OFFSET %s''',(include_archived,for_sale,q,q,offset)).fetchall()
         selected_ids=list(selected) if isinstance(selected,(list,tuple)) else [selected] if selected else []
         exact=conn.execute(base+' WHERE p.id=ANY(%s::uuid[])',(selected_ids,)).fetchall() if selected_ids else []
         units={}
         for pid,code,name,rs,rd in conn.execute('''SELECT k.produk_id,k.satuan,u.nama,k.qty_satuan,k.qty_dasar FROM lajur.konversi_satuan k
           JOIN lajur.satuan u ON(u.perusahaan_id,u.kode)=(k.perusahaan_id,k.satuan) WHERE k.produk_id=ANY(%s::uuid[]) ORDER BY k.produk_id,k.satuan''',
-          ([r[0] for r in [*rows[:40],*exact]],)).fetchall():
+          ([r[0] for r in [*rows[:CHOICE_SIZE],*exact]],)).fetchall():
             units.setdefault(pid,[]).append((code,name,rs,rd))
         def display(r):
             ratios=units.get(r[0],[])
             return dict(value=str(r[0]),label=r[1]+' · '+r[2]+' · '+r[3]+(' · Diarsipkan' if not(r[4] and r[5]) else ''),
                 base=r[3],asset=r[6]+' · '+r[7],units=[dict(code=r[3],label=r[3],rs='1',rd='1'),
                  *(dict(code=c,label=c+' · '+n,rs=str(rs),rd=str(rd)) for c,n,rs,rd in ratios)])
-    more=len(rows)>40
-    chosen={str(r[0]):r for r in [*rows[:40],*exact]}
-    return dict(items=[display(r) for r in chosen.values()],more=more,page=page)
+    more=len(rows)>CHOICE_SIZE
+    return choice_page([display(r) for r in rows[:CHOICE_SIZE]],[display(r) for r in exact],
+                       page=page,more=more,bounded=bounded)
 
 
 def preview(conn,ident,values):

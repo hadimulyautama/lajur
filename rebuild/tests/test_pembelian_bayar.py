@@ -171,14 +171,22 @@ class PaymentUI(unittest.TestCase):
         self.assertIn('histori',html);self.assertNotIn('Sisa seluruh pembayaran tercatat:',html)
 
     def test_history_balance_is_global_while_cards_are_bounded(self):
-        conn=Connection(row=(6500000,106,105),rows=[])
-        with patch.object(gate,'installed',return_value=True):
-            result=d.state(conn,dict(id=uuid4(),total=6500000),page=2)
-        self.assertEqual((result['paid'],result['remaining'],result['has_history'],result['more']),(6500000,0,True,True))
-        sql,args=conn.calls[-1];self.assertIn('LIMIT 50 OFFSET',sql);self.assertEqual(args[-1],50)
-        self.assertIn('p.asal_id IN',sql)
-        with patch.object(gate,'installed',return_value=True):
-            with self.assertRaises(d.IsianTidakValid):d.state(conn,dict(id=uuid4(),total=6500000),page=0)
+        from app import list_paging as paging
+        self.assertEqual(paging.DEFAULT_SIZE,20)
+        for count in paging.SIZES:
+            with self.subTest(per_page=count):
+                token=paging._current.set(paging.Preferences(size=count))
+                try:
+                    conn=Connection(row=(6500000,106,105),rows=[])
+                    with patch.object(gate,'installed',return_value=True):
+                        result=d.state(conn,dict(id=uuid4(),total=6500000),page=2)
+                    self.assertEqual((result['paid'],result['remaining'],result['has_history']),(6500000,0,True))
+                    self.assertEqual(result['more'],count<100) # 105 payment roots: page2 at100 is the last page.
+                    sql,args=conn.calls[-1];self.assertIn('LIMIT '+str(count)+' OFFSET',sql);self.assertEqual(args[-1],count)
+                    self.assertIn('p.asal_id IN',sql)
+                    with patch.object(gate,'installed',return_value=True):
+                        with self.assertRaises(d.IsianTidakValid):d.state(conn,dict(id=uuid4(),total=6500000),page=0)
+                finally:paging._current.reset(token)
 
     def test_historical_invoice_is_not_current_payable(self):
         invoice=dict(total=6500000,pengganti=uuid4(),pembalik=uuid4())

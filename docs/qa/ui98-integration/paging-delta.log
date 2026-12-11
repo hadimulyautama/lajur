@@ -1,0 +1,13 @@
+test_empty_loading_last_page_and_escaping (test_list_paging.Contract.test_empty_loading_last_page_and_escaping) ... ok
+test_filters_retained_and_size_change_starts_at_one (test_list_paging.Contract.test_filters_retained_and_size_change_starts_at_one) ... ok
+test_foreign_sql_rejected (test_list_paging.Contract.test_foreign_sql_rejected) ... ok
+test_lookups_are_not_list_pagination (test_list_paging.Contract.test_lookups_are_not_list_pagination) ... ok
+test_real_server_window_and_sentinel_not_rendered (test_list_paging.Contract.test_real_server_window_and_sentinel_not_rendered) ... ok
+test_all_sizes_offsets_and_no_silent_broadening (test_list_paging.RequestIsolation.test_all_sizes_offsets_and_no_silent_broadening) ... ok
+test_concurrent_requests_and_threaded_streams_stay_scoped (test_list_paging.RequestIsolation.test_concurrent_requests_and_threaded_streams_stay_scoped) ... ok
+test_cookie_and_invalid_parameters_before_stream (test_list_paging.RequestIsolation.test_cookie_and_invalid_parameters_before_stream) ... ok
+
+----------------------------------------------------------------------
+Ran 8 tests in 0.154s
+
+OK

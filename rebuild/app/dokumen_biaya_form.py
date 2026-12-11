@@ -126,7 +126,8 @@ def _select(name, label, value, options, *, scope='form'):
     if value and str(value) not in {str(key) for key, _ in options}:
         options.append((value, str(value) + ' · pilihan tersimpan, perlu diperiksa'))
     ident = 'biaya-' + scope + '-' + re.sub(r'[^a-zA-Z0-9_-]', '-', name)
-    return (f'<div class="biaya-field"><label for="{_text(ident)}">{label}</label>'
+    recipient = ' data-picker data-expense-recipient data-kind="penerima" data-lajur-choice-hint="Ketik nama penerima untuk mencari."' if name.endswith('[penerima]') else ''
+    return (f'<div class="biaya-field"{recipient}><label for="{_text(ident)}">{label}</label>'
             f'<select id="{_text(ident)}" name="{_text(name)}">' + ''.join(
         f'<option value="{_text(key)}"' + (' selected' if str(key) == str(value) else '') +
         f'>{_text(title)}</option>' for key, title in options) + '</select></div>')

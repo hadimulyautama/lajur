@@ -108,6 +108,32 @@ class SettlementHTTP(unittest.TestCase):
                 self.assertEqual(routes.dispatch.preview_action.call_args.args[4],'hapus')
         self.assertEqual(self.write_count,0);routes.dispatch.save_action.assert_not_called()
 
+    def test_delete_confirmation_rejected_preview_is_clear_and_never_writes(self):
+        routes.dispatch.preview_action.side_effect=routes.Invalid('sumber_dana','DP sudah dialokasikan; buka alokasi sumber terlebih dahulu.')
+        for kind in reads.KINDS:
+            with self.subTest(kind=kind):
+                response=self.client.get(routes.path(kind,ROOT)+'/hapus')
+                self.assertEqual(response.status_code,409)
+                self.assertIn('DP sudah dialokasikan',response.text)
+                self.assertNotIn('Hapus Transaksi',response.text)
+                self.assertIn('href="'+routes.path(kind,ROOT)+'"',response.text)
+                self.assertIn('Batal dan kembali ke detail',response.text)
+        response=self.client.get(routes.ORDER+'/'+str(PARENT)+'/dp/'+str(ROOT)+'/hapus')
+        self.assertEqual(response.status_code,409)
+        self.assertIn('DP sudah dialokasikan',response.text)
+        self.assertEqual(self.write_count,0);self.assertFalse(self.committed)
+        routes.dispatch.save_action.assert_not_called()
+
+    def test_delete_confirmation_unavailable_read_is_not_an_unknown_write(self):
+        from psycopg import OperationalError
+        routes.dispatch.preview_action.side_effect=OperationalError('private socket credential text')
+        response=self.client.get(routes.path('uang_muka',ROOT)+'/hapus')
+        self.assertEqual(response.status_code,503)
+        self.assertIn('Tidak ada perubahan disimpan.',response.text)
+        self.assertNotIn('private socket credential text',response.text)
+        self.assertNotIn('Hapus Transaksi',response.text)
+        self.assertEqual(self.write_count,0);routes.dispatch.save_action.assert_not_called()
+
     def test_pause_unknown_keeps_key_and_does_not_write(self):
         self.gate.configured.return_value=False
         response=self.post(self.create_url('penerimaan'),payload('penerimaan'))

@@ -1,0 +1,83 @@
+[
+  {
+    "id": "UI98-T1-001",
+    "priority": "P1",
+    "screens": [
+      "/buku-besar",
+      "/laporan/neraca-saldo",
+      "/laporan/laba-rugi"
+    ],
+    "problem": "Tanggal10karakter terpotong pada filter2kolom390px dengan tombol kalender",
+    "evidence_before": "qa-financial/finding-390-21.png; actual native route and measured renderer baseline",
+    "fix": "Scoped single-column date filters at <=480px in3 renderer styles",
+    "status": "VERIFIED",
+    "evidence_after": "qa-financial/UI-DELTA.json,12pairedcases320/390/1366; full date fits"
+  },
+  {
+    "id": "UI98-T1-002",
+    "priority": "P2",
+    "screens": [
+      "/jurnal-manual/baru",
+      "/jurnal-manual/{root}/ubah",
+      "/jurnal-umum/berulang/baru",
+      "/jurnal-umum/berulang/{root}/ubah"
+    ],
+    "problem": "Form HP menumpuk debit/kredit dan mengulang judul utama pada panel manual",
+    "fix": "Scoped paired debit/credit grid; full-width account/description retained; panel named Rincian jurnal",
+    "status": "VERIFIED",
+    "evidence_after": "qa-financial/UI-DELTA.json; actual browser manual Save/Edit/Delete in gaps receipt"
+  },
+  {
+    "id": "UI98-T1-003",
+    "priority": "P2",
+    "screens": [
+      "/jurnal-manual",
+      "/jurnal-umum"
+    ],
+    "problem": "Scaffold jurnal merender baris teks Memuat jurnal meskipun pengguna meminta indikator tanpa blok teks",
+    "fix": "Do not render loading data row; empty state rendered only after completed empty result",
+    "status": "IMPLEMENTED_SOURCE_VERIFIED",
+    "limits": "Loading-state visual delta still pending combined shell timing; no whole UI completion claim"
+  },
+  {
+    "id": "UI98-SHARED-001",
+    "owner": "Tim Satu integrator after handoff",
+    "priority": "P1",
+    "screens": [
+      "shared list preference",
+      "Buku Besar fallback"
+    ],
+    "problem": "Source list_paging.Preferences.size=50 and book Selection fallback50; required default20",
+    "evidence": "actual390ledger screenshot selected50; source#97 list_paging.py and buku_besar.py",
+    "status": "VERIFIED_SHARED_DELTA",
+    "fix": "One DEFAULT_SIZE20 shared by helper/ledger fallback; valid saved preference retained;24targeted cases across3runs"
+  },
+  {
+    "id": "UI98-FIXTURE-NOTE-001",
+    "priority": "NOTE",
+    "problem": "Synthetic recurring schedule displays System company not ready",
+    "status": "EXPECTED_FIXTURE_STATE",
+    "limits": "Fixture has no system executor provisioned; not evidence of Beta incident or missed posting; automation audit remains separate after release"
+  },
+  {
+    "id": "UI98-T1-004",
+    "priority": "P2",
+    "screens": [
+      "manual error/recovery",
+      "recurring error/recovery"
+    ],
+    "problem": "Pesan gagal atau hasil belum pasti memiliki role alert tetapi tidak mendapat fokus setelah halaman dimuat",
+    "fix": "One presentation focus helper reused by manual and recurring views; input and request identities unchanged",
+    "status": "VERIFIED",
+    "evidence": "ERROR-FOCUS.json:8 before/after pairs,1366/390,500-character retained reference,0business requests"
+  },
+  {
+    "id": "UI98-T1-QA-P2-001",
+    "reviewer": "/root/ui98_financial_independent_review",
+    "priority": "P2",
+    "problem": "Early return on Hapus confirmation bypassed error focus suffix in both editors",
+    "fix": "Append same helper on error to two Hapus branches; no change to form payload, button, request or writer",
+    "status": "VERIFIED_INDEPENDENT_READBACK",
+    "evidence": "DELETE-ERROR-FOCUS.json:4 before/after profiles manual/recurring1366/390,0business requests"
+  }
+]

@@ -87,7 +87,7 @@ def choices(request:Request,company:UUID,jenis:str,q:str='',selected:str='',page
         if exact and jenis=='barang':exact=[exact]
         with web._principal(active,read_snapshot=True) as conn:
             if not available(conn):raise HTTPException(503,'Pilihan belum siap.')
-            result=domain.choices(conn,jenis,q,exact,page)
+            result=domain.choices(conn,jenis,q,exact,page,bounded=True)
     except (domain.IsianTidakValid,psycopg.Error) as exc:
         code,error=problem(exc);return checked_json(request,active,dict(error=error),code)
     return checked_json(request,active,result)

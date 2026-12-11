@@ -1,0 +1,243 @@
+{
+  "status": "PASS_SHIPPING_RECOVERY_PRESENTATION",
+  "source": "b001aa708ff65fe6fff9f220d24c75f2d1446a6c",
+  "scope": "Actual shipping GET routes with official test_pengiriman_tampilan factories; synthetic identity/read boundaries only. Historical FIFO figures are frozen presentation data, not new costing policy or GL proof.",
+  "checks": [
+    {
+      "case": "edit",
+      "viewport": 1366,
+      "path": "/penjualan/pengiriman/e2085f39-a2c0-4fdf-9cf6-1fe3870a4b7c/ubah",
+      "status": "PASS",
+      "overflow": {
+        "width": 1366,
+        "scroll": 1366
+      },
+      "non_get_requests": 1,
+      "readonly_previews_mocked_before_server": 1,
+      "pageerrors": [],
+      "proof_type": "presentation-and-recovery"
+    },
+    {
+      "case": "delete",
+      "viewport": 1366,
+      "path": "/penjualan/pengiriman/e2085f39-a2c0-4fdf-9cf6-1fe3870a4b7c/hapus",
+      "status": "PASS",
+      "overflow": {
+        "width": 1366,
+        "scroll": 1366
+      },
+      "non_get_requests": 0,
+      "readonly_previews_mocked_before_server": 0,
+      "pageerrors": [],
+      "proof_type": "presentation-and-recovery"
+    },
+    {
+      "case": "delete-blocked",
+      "viewport": 1366,
+      "path": "/penjualan/pengiriman/e2085f39-a2c0-4fdf-9cf6-1fe3870a4b7c/hapus",
+      "status": "PASS",
+      "overflow": {
+        "width": 1366,
+        "scroll": 1366
+      },
+      "non_get_requests": 0,
+      "readonly_previews_mocked_before_server": 0,
+      "pageerrors": [],
+      "proof_type": "presentation-and-recovery"
+    },
+    {
+      "case": "request-unknown",
+      "viewport": 1366,
+      "path": "/penjualan/pengiriman/status/00000000-0000-4000-8000-0000000000ff?pesanan=5d972838-0419-413e-8ec1-bcf184fcd21c",
+      "status": "PASS",
+      "overflow": {
+        "width": 1366,
+        "scroll": 1366
+      },
+      "non_get_requests": 0,
+      "readonly_previews_mocked_before_server": 0,
+      "pageerrors": [],
+      "proof_type": "presentation-and-recovery"
+    },
+    {
+      "case": "quote-request-unknown",
+      "viewport": 1366,
+      "path": "/penjualan/penawaran/status/00000000-0000-4000-8000-0000000000ff",
+      "status": "PASS",
+      "overflow": {
+        "width": 1366,
+        "scroll": 1366
+      },
+      "non_get_requests": 0,
+      "readonly_previews_mocked_before_server": 0,
+      "pageerrors": [],
+      "proof_type": "presentation-and-recovery"
+    },
+    {
+      "case": "order-request-unknown",
+      "viewport": 1366,
+      "path": "/penjualan/pemesanan/status/00000000-0000-4000-8000-0000000000ff",
+      "status": "PASS",
+      "overflow": {
+        "width": 1366,
+        "scroll": 1366
+      },
+      "non_get_requests": 0,
+      "readonly_previews_mocked_before_server": 0,
+      "pageerrors": [],
+      "proof_type": "presentation-and-recovery"
+    },
+    {
+      "case": "new",
+      "viewport": 390,
+      "path": "/penjualan/pengiriman/baru?pesanan=5d972838-0419-413e-8ec1-bcf184fcd21c",
+      "status": "PASS",
+      "overflow": {
+        "width": 390,
+        "scroll": 390
+      },
+      "non_get_requests": 0,
+      "readonly_previews_mocked_before_server": 0,
+      "pageerrors": [],
+      "proof_type": "presentation-and-recovery"
+    },
+    {
+      "case": "detail",
+      "viewport": 390,
+      "path": "/penjualan/pengiriman/e2085f39-a2c0-4fdf-9cf6-1fe3870a4b7c",
+      "status": "PASS",
+      "overflow": {
+        "width": 390,
+        "scroll": 390
+      },
+      "non_get_requests": 0,
+      "readonly_previews_mocked_before_server": 0,
+      "pageerrors": [],
+      "proof_type": "presentation-and-recovery"
+    },
+    {
+      "case": "edit",
+      "viewport": 390,
+      "path": "/penjualan/pengiriman/e2085f39-a2c0-4fdf-9cf6-1fe3870a4b7c/ubah",
+      "status": "PASS",
+      "overflow": {
+        "width": 390,
+        "scroll": 390
+      },
+      "non_get_requests": 1,
+      "readonly_previews_mocked_before_server": 1,
+      "pageerrors": [],
+      "proof_type": "presentation-and-recovery"
+    },
+    {
+      "case": "delete",
+      "viewport": 390,
+      "path": "/penjualan/pengiriman/e2085f39-a2c0-4fdf-9cf6-1fe3870a4b7c/hapus",
+      "status": "PASS",
+      "overflow": {
+        "width": 390,
+        "scroll": 390
+      },
+      "non_get_requests": 0,
+      "readonly_previews_mocked_before_server": 0,
+      "pageerrors": [],
+      "proof_type": "presentation-and-recovery"
+    },
+    {
+      "case": "delete-blocked",
+      "viewport": 390,
+      "path": "/penjualan/pengiriman/e2085f39-a2c0-4fdf-9cf6-1fe3870a4b7c/hapus",
+      "status": "PASS",
+      "overflow": {
+        "width": 390,
+        "scroll": 390
+      },
+      "non_get_requests": 0,
+      "readonly_previews_mocked_before_server": 0,
+      "pageerrors": [],
+      "proof_type": "presentation-and-recovery"
+    },
+    {
+      "case": "request-unknown",
+      "viewport": 390,
+      "path": "/penjualan/pengiriman/status/00000000-0000-4000-8000-0000000000ff?pesanan=5d972838-0419-413e-8ec1-bcf184fcd21c",
+      "status": "PASS",
+      "overflow": {
+        "width": 390,
+        "scroll": 390
+      },
+      "non_get_requests": 0,
+      "readonly_previews_mocked_before_server": 0,
+      "pageerrors": [],
+      "proof_type": "presentation-and-recovery"
+    },
+    {
+      "case": "quote-request-unknown",
+      "viewport": 390,
+      "path": "/penjualan/penawaran/status/00000000-0000-4000-8000-0000000000ff",
+      "status": "PASS",
+      "overflow": {
+        "width": 390,
+        "scroll": 390
+      },
+      "non_get_requests": 0,
+      "readonly_previews_mocked_before_server": 0,
+      "pageerrors": [],
+      "proof_type": "presentation-and-recovery"
+    },
+    {
+      "case": "order-request-unknown",
+      "viewport": 390,
+      "path": "/penjualan/pemesanan/status/00000000-0000-4000-8000-0000000000ff",
+      "status": "PASS",
+      "overflow": {
+        "width": 390,
+        "scroll": 390
+      },
+      "non_get_requests": 0,
+      "readonly_previews_mocked_before_server": 0,
+      "pageerrors": [],
+      "proof_type": "presentation-and-recovery"
+    }
+  ],
+  "beta_touched": false,
+  "full_ci": false,
+  "reused_checks": [
+    {
+      "case": "new",
+      "viewport": 1366,
+      "path": "/penjualan/pengiriman/baru?pesanan=206eb9a0-51be-435b-bf8a-a2acec7022ba",
+      "status": "PASS",
+      "overflow": {
+        "width": 1366,
+        "scroll": 1366
+      },
+      "non_get_requests": 0,
+      "pageerrors": [],
+      "proof_type": "presentation-and-recovery"
+    },
+    {
+      "case": "detail",
+      "viewport": 1366,
+      "path": "/penjualan/pengiriman/a9027ffd-5f10-4178-b7e7-db64087d7e04",
+      "status": "PASS",
+      "overflow": {
+        "width": 1366,
+        "scroll": 1366
+      },
+      "non_get_requests": 0,
+      "pageerrors": [],
+      "proof_type": "presentation-and-recovery"
+    }
+  ],
+  "boundary": {
+    "read_count": 28,
+    "unexpected_reads": [],
+    "blocked_writes": []
+  },
+  "cleanup": {
+    "server_stopped": true,
+    "profile_removed": true,
+    "database_created": false
+  }
+}

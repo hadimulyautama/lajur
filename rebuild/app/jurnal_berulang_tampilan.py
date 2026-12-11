@@ -3,7 +3,7 @@ from .list_paging import history_controls
 from .list_paging import size as list_size,offset as list_offset,sql as list_sql,controls as list_controls
 from . import jurnal_berulang as domain,isian_tanggal
 from . import daftar_transaksi_mobile as mobile
-from .jurnal_umum_tampilan import e,money,hidden,STYLE,CLIENT,clear_pending
+from .jurnal_umum_tampilan import e,money,hidden,STYLE,CLIENT,ERROR_FOCUS,clear_pending
 from .baris_jurnal_ui import controls
 from .tampilan_tanggal import tanggal_tampil,waktu_tampil
 from datetime import datetime,timezone
@@ -26,7 +26,7 @@ def recovery(root,values,kind,error=''):
     out+='<dl><dt>Mulai</dt><dd>'+e(values['mulai'])+'</dd><dt>Ulang setiap</dt><dd>'+e(values['interval_bulan'])+' bulan</dd><dt>Selesai</dt><dd>'+e('Tanpa tanggal selesai' if values['tanpa_akhir']=='1' else values['selesai'])+'</dd><dt>Nomor</dt><dd>'+e(values['nomor'] or 'Otomatis')+'</dd><dt>Referensi</dt><dd>'+e(values['referensi'])+'</dd></dl>'
     out+='<div class="table-wrap"><table><thead><tr><th>Akun</th><th>Deskripsi</th><th>Debit</th><th>Kredit</th></tr></thead><tbody>'
     for row in values['baris']:out+='<tr>'+''.join('<td>'+e(row[k])+'</td>' for k in ('akun','deskripsi','debit','kredit'))+'</tr>'
-    return out+'</tbody></table></div><form method="post" action="'+BASE+'/'+str(root)+'/'+kind+'/periksa">'+fields(values)+'<button>Periksa hasil Simpan</button></form></section>'
+    return out+'</tbody></table></div><form method="post" action="'+BASE+'/'+str(root)+'/'+kind+'/periksa">'+fields(values)+'<button>Periksa hasil Simpan</button></form></section>'+ERROR_FOCUS
 def editor(root,values,accounts,*,kind='buat',error='',uncertain=False,before=None,state=None,operator='Akun admin yang sedang masuk'):
     if uncertain:return recovery(root,values,kind,error)
     title={'buat':'Tambah Transaksi Berulang','ubah':'Ubah Transaksi Berulang','hapus':'Hapus Transaksi Berulang'}[kind]
@@ -36,7 +36,7 @@ def editor(root,values,accounts,*,kind='buat',error='',uncertain=False,before=No
     if kind=='hapus':
         out+=fields(values)+'<section class="journal-impact"><h3>Dampak Hapus jadwal</h3><p>Pelaksanaan berikutnya dihentikan. Jurnal yang sudah terbentuk tetap tercatat beserta riwayatnya; tidak ada saldo yang dibalik oleh tindakan ini.</p>'
         if state:out+='<p>Sudah dibukukan '+str(state['jumlah_berhasil'])+' kejadian. Berikutnya: '+e(tanggal_tampil(state['berikutnya']) if state['berikutnya'] else 'Tidak ada')+'.</p>'
-        return out+'</section><div class="journal-actions"><button name="aksi" value="simpan">Hapus Jadwal</button><a href="'+BASE+'/'+str(root)+'">Batal</a></div></form></section>'
+        return out+'</section><div class="journal-actions"><button name="aksi" value="simpan">Hapus Jadwal</button><a href="'+BASE+'/'+str(root)+'">Batal</a></div></form></section>'+(ERROR_FOCUS if error else '')
     out+=''.join(hidden(k,values[k]) for k in ('csrf','company','permintaan','revisi'))
     locked=bool(state and state['pernah_dicoba'])
     date_field=isian_tanggal.field('mulai','Tanggal mulai',values['mulai'],prefix='repeat',help_id='repeat-note')
@@ -54,7 +54,7 @@ def editor(root,values,accounts,*,kind='buat',error='',uncertain=False,before=No
         out+='<details><summary>Template sebelum perubahan</summary><p>'+e(before['nomor'])+' · '+e(before['referensi'])+' · '+money(sum(r['debit'] for r in before['baris']))+' per kejadian.</p><p>Mulai '+e(tanggal_tampil(before['mulai']))+' · setiap '+str(before['interval_bulan'])+' bulan · selesai '+e(tanggal_tampil(before['selesai']) if before['selesai'] else 'Tanpa akhir')+' · berikutnya sebelum perubahan '+e(tanggal_tampil(state['berikutnya']) if state and state['berikutnya'] else 'Tidak ada')+'.</p>'+lines(before['baris'])+'</details>'
     out+='<section class="journal-impact"><h3>Dampak sebelum Simpan</h3><p data-journal-total aria-live="polite">Debit dan kredit setiap kejadian harus seimbang.</p><p data-repeat-preview data-repeat-first="'+str(state['ordinal_berikutnya'] if locked else 1)+'" aria-live="polite">Isi tanggal mulai, interval, dan pilihan akhir untuk melihat jadwal.</p><p>Jadwal milik perusahaan. Sistem membuat jurnal saat jatuh tempo meskipun pembuat atau pengubah jadwal tidak lagi aktif. Pelaku dan dasar setiap jurnal tetap tercatat.</p>'
     if before:out+='<p>Perubahan oleh '+e(operator)+'. Perubahan hanya memengaruhi kejadian yang belum dibukukan, termasuk kejadian tertunda. Pelaksana tetap Sistem perusahaan; jurnal lama tidak diubah.</p>'
-    return out+'</section><div class="journal-actions"><button name="aksi" value="simpan" data-journal-save>Simpan Jadwal</button><a href="'+(BASE+'/'+str(root) if before else BASE)+'">Batal</a></div></form></section>'+isian_tanggal.SCRIPT+CLIENT+SCHEDULE_CLIENT
+    return out+'</section><div class="journal-actions"><button name="aksi" value="simpan" data-journal-save>Simpan Jadwal</button><a href="'+(BASE+'/'+str(root) if before else BASE)+'">Batal</a></div></form></section>'+isian_tanggal.SCRIPT+CLIENT+SCHEDULE_CLIENT+(ERROR_FOCUS if error else '')
 SCHEDULE_CLIENT=r"""<script>(()=>{
 const f=document.querySelector('[data-journal-form]');if(!f)return;
 const start=f.elements.mulai,end=f.elements.selesai,unlimited=f.elements.tanpa_akhir,out=f.querySelector('[data-repeat-preview]');

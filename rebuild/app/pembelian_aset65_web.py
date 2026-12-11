@@ -124,8 +124,9 @@ def detail(request:Request,ident:UUID,tab:str='tagihan'):
     if tab!='penawaran'and source[1]:return redirected(source[1],tab)
     def load():
         with web._principal(active,read_snapshot=True)as c:verify(c);record=read_record(c,ident);ppn_ready=domain.tax_ready(c)
-        return '<div class="purchase-workflow">'+view.detail(record,tab,writable=gate.writable(),ppn_ready=ppn_ready)+'</div>'
-    return web._stream_page('Pembelian Aset',active,request,load,'<p role="status">Memuat dokumen…</p>',fixed=view.STYLE)
+        return '<div class="purchase-workflow">'+view.detail(record,tab,writable=gate.writable(),ppn_ready=ppn_ready,include_nav=False)+'</div>'
+    fixed=view.STYLE+'<div class="purchase-workflow">'+view.nav(tab,ident)+'</div>'
+    return web._stream_page('Pembelian Aset',active,request,load,'<p role="status">Memuat dokumen…</p>',fixed=fixed)
 
 
 @router.get(domain.DETAIL+'{ident}/ubah')

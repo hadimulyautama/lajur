@@ -1,0 +1,44 @@
+{
+  "status": "PASS_ALIAS_HTTP_CONTRACT",
+  "scope": "redirect/routing only, identity adapter; not actual auth/database/browser proof",
+  "checks": [
+    {
+      "path": "/jurnal-umum/baru",
+      "status": 303,
+      "location": "/jurnal-manual/baru"
+    },
+    {
+      "path": "/jurnal-umum/dokumen/00000000-0000-0000-0000-000000000004",
+      "status": 303,
+      "location": "/jurnal-manual/draf/00000000-0000-0000-0000-000000000004"
+    },
+    {
+      "path": "/jurnal-umum/00000000-0000-0000-0000-000000000004",
+      "status": 303,
+      "location": "/jurnal-manual/00000000-0000-0000-0000-000000000004"
+    },
+    {
+      "path": "/jurnal-umum/00000000-0000-0000-0000-000000000004/ubah",
+      "status": 303,
+      "location": "/jurnal-manual/00000000-0000-0000-0000-000000000004/ubah"
+    },
+    {
+      "path": "/jurnal-umum/00000000-0000-0000-0000-000000000004/hapus",
+      "status": 303,
+      "location": "/jurnal-manual/00000000-0000-0000-0000-000000000004/hapus"
+    },
+    {
+      "path": "/draf",
+      "status": 303,
+      "location": "/jurnal-manual"
+    },
+    {
+      "path": "/jurnal-umum/status/{key}",
+      "status": 200,
+      "delegate": "canonical status unchanged UUID"
+    }
+  ],
+  "denial_retained_for_redirects": true,
+  "business_writes": 0,
+  "fixture_closed": true
+}

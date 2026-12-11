@@ -1,0 +1,15 @@
+{
+  "status": "PASS_DELTA",
+  "source_sha256": {
+    "rebuild/app/web.py": "1256c9d3762ee0419dd0a3ee63a5fc0196403d532a7ce04b8aaa9a9555153362",
+    "rebuild/tests/test_ui98_stream_states.py": "39e7fbafea9057acf8410c5d58bbacad592fac756716c97ad474e35abaded79e"
+  },
+  "checks": {
+    "new_progress_panels_and_real_controls_unit_methods": 3,
+    "new_webkit_profiles": 8
+  },
+  "scope": "Only progress-only empty wrappers; retains navigation, H1, clipped accessibility status and real disabled controls. No data loader, authorization or posting changed.",
+  "frontend_rebuild_required": false,
+  "beta_touched": false,
+  "full_ci": false
+}

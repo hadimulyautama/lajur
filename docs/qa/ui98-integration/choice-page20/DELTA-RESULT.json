@@ -1,0 +1,36 @@
+{
+  "status": "PASS_TARGETED_DELTA",
+  "baseline": "09810e1fc40c1db7f30c7dd3ff4d07751e53e523",
+  "unit_command": "/workspace/scratch/5fd41163748f/lajur-cloud-runtime/python312/bin/python -B -m unittest discover -s rebuild/tests -p test_choice_paging20.py -v",
+  "unit_methods_passed": 9,
+  "unit_elapsed_seconds": 0.629,
+  "coverage": [
+    "11 reader branches at20/21/40/41 results and page2 offset20",
+    "selected in/out of page; all allowed retained form choices and units/revision/tax metadata",
+    "8 GET lookup callers bounded=True and existing company guard invocation",
+    "strict unchanged TS pageFromPort20/20/1 \u219241 unique main results; selected cache unchanged"
+  ],
+  "db_used": false,
+  "full_ci": false,
+  "browser_repeated": false,
+  "frontend_modified": false,
+  "writer_or_schema_or_authorization_changed": false,
+  "source_hashes": {
+    "rebuild/app/konversi_produk.py": "34ef349f22d8f00d813fa51db4f00137bb5af31c173e1ca614b8c478a1679f08",
+    "rebuild/app/konversi_web.py": "05af9718ce4d3a8d8acc0d6eae3fccf917ef92e747530ef67f2ceb95628ae46c",
+    "rebuild/app/manufaktur.py": "52f66250185ce850fe094fd69ce38cec54a4a6b7946e65eda0a579bc822a4bfd",
+    "rebuild/app/manufaktur_web.py": "3d8c0dff75485d8ac30033ec4e3328fafcd32343e4de8f894e9b4fc56121854b",
+    "rebuild/app/pemesanan_web.py": "ade1c5885eccb1b22b8350895dd344d6c42e9e159a0cfb7e1e771f53b437d222",
+    "rebuild/app/penawaran_read.py": "a8c4526730bf1b7576e1f2952a95a56737f55e3978faab280062e6ac21fc5c11",
+    "rebuild/app/penawaran_web.py": "5d26215e719657113256b5c24f406ffa9c409b4db8dffaa7e50675f93f26ec0d",
+    "rebuild/app/penjualan_barang.py": "55203f8d66ced704a1d08a3e836778e915121f45abdd2cbd8118bd9ace9540d8",
+    "rebuild/app/penjualan_barang_web.py": "ce90a73c85bbae4d221d79dc5f3ef12cca245abefced9d3cbe766cd4c4d198c9",
+    "rebuild/app/saldo_awal.py": "d4999eb0b82a2f38ebef61c4102fc0b42602d2c31e8cae58cbe6004e44dc2733",
+    "rebuild/app/saldo_awal_web.py": "a222ffcfb92e67470526c0fc99de3362c669e65be41ddeb9e08f7e265b13e1ab",
+    "rebuild/app/tagihan47_read.py": "212bbb35e7e19e18ade1b7fc2a549771c29970be3b993fa855bd8d2cb46d5112",
+    "rebuild/app/tagihan47_web.py": "374f23e99dcf157db2e7752ff9ce40c31d7d1faf6bc9b44300f9fb92ac2e8004",
+    "rebuild/app/transfer_web.py": "b7b2dd595de1972193c02ae18002c53eef008be75aa635d604d5b16b47a3029d",
+    "rebuild/app/choice_paging.py": "dd3105a443bc82cd0613efb68f59a7547efa2bea6054fe3fcc0f4a0b71be93b4",
+    "rebuild/tests/test_choice_paging20.py": "5d37430541856bd7fd9e34c11d8ef0bb02a12f630edea348a95310c64386522f"
+  }
+}

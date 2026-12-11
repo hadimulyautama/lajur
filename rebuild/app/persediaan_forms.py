@@ -68,6 +68,8 @@ STYLES='''<style>
 .stock-form{min-width:0}.stock-form fieldset{border:0;padding:0;margin:0;min-width:0}.stock-form .item{border:1px solid #c1d2c5;border-radius:12px;padding:18px;margin:18px 0;background:#fbfdfb}
 .stock-form .item legend{font-weight:750;color:#254b36;padding:0 8px}.stock-form .item-grid{display:grid;grid-template-columns:minmax(240px,2fr) repeat(2,minmax(130px,1fr));gap:12px;min-width:0}
 .stock-form button.secondary{background:#edf3ee;color:#23503d;border:1px solid #8fa99a}.stock-form .item-grid>*{min-width:0}.stock-form .picker{min-width:0}.stock-form .picker-search{display:flex;gap:8px;align-items:end;flex-wrap:wrap}.stock-form .picker-search label{flex:1;min-width:140px}
+/* Contain native selected-label overflow without clipping its focus outline. */
+.stock-form .picker>label{overflow:hidden;padding:6px;margin:-6px}
 .stock-form .picker small,.stock-form .note{overflow-wrap:anywhere}.stock-form .pick-pages{display:flex;gap:12px;align-items:center;flex-wrap:wrap;margin:8px 0}.stock-form .pick-pages button{background:#edf3ee;color:#23503d}
 .stock-form .impact{border:1px solid #9ab6a1;background:#f2f8f2;border-radius:12px;padding:20px;margin:22px 0}.stock-form .impact p{overflow-wrap:anywhere}.stock-form .impact caption{text-align:left;font-weight:700}
 .stock-form .impact td:not(:first-child){text-align:right;white-space:nowrap;font-variant-numeric:tabular-nums}.stock-form .impact table{min-width:440px}

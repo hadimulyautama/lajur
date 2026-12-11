@@ -1,0 +1,38 @@
+{
+  "status": "PASS_SCOPED",
+  "candidate": "c41239856600f22ad9ebe4acb6ec78c1f8dc3fd6",
+  "templates": 18,
+  "counts": {
+    "PASS_SYNTHETIC_GET_SUBSET": 18
+  },
+  "openings": 66,
+  "route_mode_cases": 33,
+  "source_files_unchanged": true,
+  "changed": [],
+  "unexpected_reads": [],
+  "blocked_nonGET": [
+    "/pembelian/dokumen/2011015e-357f-43f5-8988-567eab411ed0/pratinjau",
+    "/pembelian/dokumen/9b106b78-ef90-4dbe-b928-66a4d3d51c1f/pratinjau",
+    "/pembelian/dokumen/d6cdba28-6ea2-434e-bf31-53dd1f07136a/pratinjau",
+    "/pembelian/dokumen/00000000-0000-4000-8000-00000000000a/pratinjau",
+    "/pembelian/tagihan/simpan/baru/60c92732-0f3d-4042-803c-0a5ff7d24e8e/pratinjau",
+    "/pembelian/tagihan/simpan/baru/e8c6d3fb-6c3e-4f0a-94bb-8aadd5cecb37/pratinjau",
+    "/pembelian/tagihan/simpan/ubah/47f4b6af-1adb-4f46-9301-7534e649c839/pratinjau",
+    "/pembelian/dokumen/f1aa67e9-f364-49cc-9bbd-cea5b37da189/pratinjau",
+    "/pembelian/dokumen/491b51ca-8dbd-431b-b71d-ac0c6237c888/pratinjau",
+    "/pembelian/dokumen/2bb6bdc2-0220-4883-9507-0cf158d9fe77/pratinjau",
+    "/pembelian/dokumen/00000000-0000-4000-8000-00000000000a/pratinjau",
+    "/pembelian/tagihan/simpan/baru/bc3abf3d-605b-4ac2-9f93-48f8cc987cbe/pratinjau",
+    "/pembelian/tagihan/simpan/baru/353a75ed-d6ed-44de-910e-8c87315d0f77/pratinjau",
+    "/pembelian/tagihan/simpan/ubah/a72cc5de-9489-4fd3-aee5-4c24d875ed05/pratinjau"
+  ],
+  "cleanup": {
+    "server_stopped": true,
+    "port_closed": true,
+    "profile_removed": true,
+    "database_created": false
+  },
+  "browser": "26.5",
+  "sdk": "1.62.0",
+  "limits": "No PostgreSQL/RBAC/RLS/GL/worker test; actual source renderer and source-shaped synthetic read state only. No SLA measured. No product edits, no CI, no Beta. Existing business test evidence is reused by integrator, not replaced by these observations."
+}

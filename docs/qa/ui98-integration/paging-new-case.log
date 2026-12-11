@@ -1,0 +1,6 @@
+test_fresh_default20_preserves_saved_size_and_explicit_override (test_list_paging.RequestIsolation.test_fresh_default20_preserves_saved_size_and_explicit_override) ... ok
+
+----------------------------------------------------------------------
+Ran 1 test in 0.011s
+
+OK

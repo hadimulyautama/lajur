@@ -47,6 +47,7 @@ STYLE = """<style>
 .ns-result td[data-label]:before{content:attr(data-label);display:block;font-size:11px;color:var(--muted,#53665b);font-weight:500}
 .ns-result tfoot tr{display:grid;grid-template-columns:repeat(2,minmax(0,1fr))}.ns-result tfoot th{grid-column:1/-1}.ns-result tfoot td{white-space:normal;overflow-wrap:anywhere;font-size:13px}
 }
+@media(max-width:480px){.ns-filter .form-grid{grid-template-columns:minmax(0,1fr)}}
 </style>"""
 
 

@@ -1,0 +1,23 @@
+{
+  "source": "e1d9efddaf796ece68bdf49c372fde2a5db5908f",
+  "status": "REPRODUCED_PRESENTATION_ONLY",
+  "checks": [
+    {
+      "case": "bare-panel",
+      "visible_progress_panel_in_initial": true,
+      "ready_data_present": true
+    },
+    {
+      "case": "detail-panel",
+      "visible_progress_panel_in_initial": true,
+      "ready_data_present": true
+    },
+    {
+      "case": "busy-panel",
+      "visible_progress_panel_in_initial": true,
+      "ready_data_present": true
+    }
+  ],
+  "beta_touched": false,
+  "business_changed": false
+}

@@ -1,0 +1,46 @@
+{
+  "status": "PASS_CONTACT_IMPORT_PRESENTATION_DELTA",
+  "source": "c41239856600f22ad9ebe4acb6ec78c1f8dc3fd6",
+  "scope": "Actual Kontak import route/template and Batal; typed synthetic read/identity boundaries; no import upload or native authorization proof",
+  "checks": [
+    {
+      "case": "contact-import",
+      "viewport": 1366,
+      "path": "/kontak/impor",
+      "status": "PASS",
+      "overflow": {
+        "width": 1366,
+        "scroll": 1366
+      },
+      "non_get_requests": 0,
+      "pageerrors": [],
+      "cancel_checked": true
+    },
+    {
+      "case": "contact-import",
+      "viewport": 390,
+      "path": "/kontak/impor",
+      "status": "PASS",
+      "overflow": {
+        "width": 390,
+        "scroll": 390
+      },
+      "non_get_requests": 0,
+      "pageerrors": [],
+      "cancel_checked": true
+    }
+  ],
+  "beta_touched": false,
+  "full_ci": false,
+  "source_changes": false,
+  "boundary": {
+    "read_count": 10,
+    "unexpected_reads": [],
+    "blocked_writes": []
+  },
+  "cleanup": {
+    "server_stopped": true,
+    "profile_removed": true,
+    "database_created": false
+  }
+}

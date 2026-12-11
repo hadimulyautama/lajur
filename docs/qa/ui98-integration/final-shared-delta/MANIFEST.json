@@ -1,0 +1,33 @@
+{
+  "status": "PASS_DELTA",
+  "scope": "presentation only; no SQL/schema/writer/auth changes",
+  "source_sha256": {
+    "rebuild/app/web.py": "9f1275f5052aafba694cd45042c820ea5276103323a00b9fd7cad72a072a0b3f",
+    "frontend/src/components/SearchSelect.tsx": "6b18481e3641ff417f7542d52a8d734f662f4a1904126bb16fbb4f1e70b8f229",
+    "frontend/src/lot-conversion/LotAllocationEditor.tsx": "5f80919ec6e49f15095b2a120eefc081d1686c6562eef992806f73f91a55be29",
+    "frontend/src/lot-conversion/BatchUx.delta.test.tsx": "b0e49bbf0ae8e043f805aad55783d46b3dea22e7e366b43f3fe45c974c3e39fa",
+    "rebuild/tests/test_ui98_stream_states.py": "a4a5e2ad4155b0629e0bd752971c024150bc4c287443225e738e1b5acb7f0121"
+  },
+  "assets_sha256": {
+    "frontend/dist/.vite/manifest.json": "1f1622042d67bdf0cf812c38fe937d9a901d6294dee5969671b21026173438df",
+    "frontend/dist/assets/RecoveryHold-BrHesiuX.js": "1f2e2f6a18f91ccb0068d9e53b91698bac714ab7b1432b1fc8b9afb51ed9f3d5",
+    "frontend/dist/assets/SearchSelect-CFBWAkKa.js": "a5aacd593f3889a8e5d42f630b16fc00ca279660fb6629498fe10820ff28b950",
+    "frontend/dist/assets/SearchSelect-pC1gkfzt.css": "efcdfece8794097c6e2049d4b426144d4795645a184e29ea6443dc4475b4a4be",
+    "frontend/dist/assets/api-BRp_DbR5.js": "6990eb068d7d343382b2350fee2b400c13775b8135187f4f811b4fcecd4d5efd",
+    "frontend/dist/assets/lotConversion-BbXT_2Nm.js": "62cd7e4407fe89408b60f2d028f94ee88264eafa727981b3a91dd68c49d2308f",
+    "frontend/dist/assets/lotConversion-CNsQs1ag.css": "c9b5af25627b38c959d9b73d9b36653f473e665a70f9c02f28c74e6c25975d1c",
+    "frontend/dist/assets/picker-DXqn1h-E.js": "343fb4a77ab5dfc96a647458726901f492ef316cae533b9086512eef7f5bd01a",
+    "frontend/dist/assets/purchasing-DEbnDnK_.js": "43d980413705989963efdeff7f8a2f08fff705fc4c89bcfc28c96cb5c56f3075",
+    "frontend/dist/assets/receiving-6TeEkTAz.css": "97462d926b4bb4ab7519a20c1560116d17dff2be54a9f852ceed14d0cfab4e5b",
+    "frontend/dist/assets/receiving-Bc3lJSkS.js": "5a35b13b84c3cae9fa7c94945871e1b42971fd253fc308b6a9643e18e0acc298",
+    "frontend/dist/assets/receiving-cEYpYZpd.js": "4dba30471aed1d1d6a768f10fd2dfa59c21dd8c1d2fadf0475503242ba8f8638",
+    "frontend/dist/assets/salesReturns-QWV338fy.js": "14e03f7f3fb37884eb1cc169f772325ff566fe8ca48ff5424be44723f8adc96c",
+    "frontend/dist/assets/salesReturns-SfCoE8CD.css": "293d66da86a7469cc7a111c05820fc0db638ebe9da65db0c5b5d275fb6866c4d",
+    "frontend/dist/assets/useDocumentGuard-BA03aiap.css": "b9bb1ec2d6f5fb3568aaea4cc21726bc1cf4add834177d1691f34a73d659e1db",
+    "frontend/dist/assets/useDocumentGuard-CprADQpZ.js": "3f34001f1d30cd7ba3b4b8db410c77c3c975ae1e3926d59254328c8b99e7672d",
+    "frontend/dist/index.html": "c1de00a5a18436d24445fbd5b2bcdad943fb498371e672c0984050c7c956905e"
+  },
+  "proof": "4 stream contracts, 6 WebKit stream profiles, 1 lot hint test, TypeScript and production build PASS",
+  "full_ci": false,
+  "limitations": "Read adapters prove UI only, not database identity or business posting. Whole UI98 remains HOLD pending coverage and combined gates."
+}

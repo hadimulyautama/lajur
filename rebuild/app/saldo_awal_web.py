@@ -192,7 +192,7 @@ def choices(request:Request,jenis:str,company:UUID,q:str='',selected:str='',page
         exact=domain.uuid(selected,'data') if selected and jenis!='ekuitas' else selected or None
         with web._principal(active,read_snapshot=True) as conn:
             if not available(conn):raise HTTPException(503,'Pilihan belum siap.')
-            result=domain.choices(conn,jenis,q,exact,page)
+            result=domain.choices(conn,jenis,q,exact,page,bounded=True)
     except domain.IsianTidakValid as exc:return checked_json(request,active,dict(error=str(exc)),422)
     return checked_json(request,active,result)
 

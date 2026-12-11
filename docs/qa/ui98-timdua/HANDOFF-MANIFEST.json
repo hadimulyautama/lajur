@@ -1,0 +1,43 @@
+{
+  "original_commit": "a62139faf591a3b6a93241258e1ba9b819739f21",
+  "integrated_commit": "e52d3508bae7c0e4fea2001123b7fd85eb69b19c",
+  "status": "REVIEWED_HANDOFF_NOT_FULL_UI_GO",
+  "files": [
+    {
+      "path": "Handoff-Tim-Dua-UI98.md",
+      "sha256": "a4ff49092d6e8afe13e396b4dc5f51925a7ab1c268a060d6fc9c0646599baf51"
+    },
+    {
+      "path": "CANDIDATE.json",
+      "sha256": "0a9d2db97885c527263bf7feef8ec1b5b6b61849df99334b32f5a7873ec1a89b"
+    },
+    {
+      "path": "ROUTE-COVERAGE.csv",
+      "sha256": "5ef7d5377dd5b9d3dd8a02e453735acc3a64c88b7bc4f7d9dc59108696270444"
+    },
+    {
+      "path": "DELTA-RESULT-LEDGER.json",
+      "sha256": "b76f3581cf79ee1900d63e6cbb5b7254fd105c8bdbb3fb4aac525990663e1645"
+    },
+    {
+      "path": "OWNED-FLOW-TESTS.json",
+      "sha256": "a7cda2fe0e9f11a2a1595d4b44c8c8a5ac3fa9e1e114635584cb9409ed7e680c"
+    },
+    {
+      "path": "RETURN-HEADING-TESTS.json",
+      "sha256": "cc74071be2e04c3cbfcb58c8b827b726ebd1b2452bd6c383eb31d9d4232e094c"
+    },
+    {
+      "path": "BASELINE-REPRODUCTIONS.json",
+      "sha256": "08f773adfed8e69a3ea47f646dba90f2d6bbc3e70a21fb7b7176cc9bb3d6effe"
+    },
+    {
+      "path": "COVERAGE-SUMMARY.json",
+      "sha256": "151089e131e958a3196207efcf9be91d1120a1947126adda58488abcdcf5847c"
+    },
+    {
+      "path": "CLEANUP.json",
+      "sha256": "13766c70e511513cb9af73889a05d01617b28ea9faeed62ffbf4a92547abc1ef"
+    }
+  ]
+}

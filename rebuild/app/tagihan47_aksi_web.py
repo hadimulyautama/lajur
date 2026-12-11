@@ -319,7 +319,16 @@ def delete_confirmation(request:Request,slug:str,root:UUID):
         model=_model_existing(conn,kind,root);old=model['old']
         if old['aksi']in('hapus','balik'):raise HTTPException(409,'Transaksi sudah dihapus.')
         values=read.initial(active,request,kind,model['context'],model['record'],old=old)
-        snapshot,values['fingerprint']=dispatch.preview_action(conn,kind,root,values['revisi'],'hapus',values['raw'],_context(model,values))
+        try:
+            with conn.transaction():
+                snapshot,values['fingerprint']=dispatch.preview_action(conn,kind,root,values['revisi'],'hapus',values['raw'],_context(model,values))
+        except (Invalid,psycopg.Error) as exc:
+            code,error=common._problem(exc)
+            if isinstance(exc,Invalid):code=409
+            if code>=500:
+                code=503;error=dict(message='Konfirmasi belum dapat dimuat. Buka kembali detail dan coba lagi. Tidak ada perubahan disimpan.')
+            body='<section class="panel"><h2>Hapus '+text(read.LABEL[kind])+'</h2><p role="alert">'+text(error['message'])+'</p><a href="'+path(kind,root)+'">Batal dan kembali ke detail</a></section>'
+            return response_page('Konfirmasi Hapus',common._header()+body,active,code,request=request)
     controls=''.join(hidden(key,values[key])for key in('csrf','company','permintaan','revisi','fingerprint'))+hidden('aksi','simpan')
     impact=(view.receipt_impact if kind=='penerimaan'else view.advance_impact if kind=='uang_muka'else view.allocation_impact if kind=='alokasi'else view.return_impact if kind=='retur'else view.refund_impact)(snapshot)
     body='<section class="panel"><h2>Hapus '+text(read.LABEL[kind])+'</h2><p>Gunakan untuk transaksi yang salah dicatat. Efek asal dibalik berjejak; dokumen, pelaku dan jurnal lama tetap tersimpan. Pengembalian uang nyata dicatat melalui Refund.</p>'+impact+'<form method="post" action="'+path(kind,root)+'/hapus">'+controls+'<button'+(' disabled'if not common._gate().configured()else'')+'>Hapus Transaksi</button><a href="'+path(kind,root)+'">Batal</a></form></section>'

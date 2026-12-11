@@ -1,0 +1,19 @@
+{
+  "status": "PASS",
+  "checks": [
+    {
+      "check": "lot_hint_delta",
+      "exit": 0
+    },
+    {
+      "check": "combined_typecheck",
+      "exit": 0
+    },
+    {
+      "check": "combined_production_build",
+      "exit": 0
+    }
+  ],
+  "full_ci": false,
+  "prior_valid_checks_reused": true
+}

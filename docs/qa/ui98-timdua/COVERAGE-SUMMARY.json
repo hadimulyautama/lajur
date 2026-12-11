@@ -1,0 +1,38 @@
+{
+  "source_index_basis": "454436269070c737bed5bf39b75b901f2fd14df6",
+  "candidate_basis": "7f4e75239d14161f34670e819d56ca878eb80178",
+  "native_get_declarations": 119,
+  "distinct_path_patterns": 108,
+  "counts_by_module": {
+    "dp_pemesanan_web.py": 5,
+    "faktur_hapus_web.py": 3,
+    "faktur_jasa_web.py": 6,
+    "faktur_koreksi_web.py": 1,
+    "kontak_web.py": 7,
+    "konversi_koreksi_web.py": 3,
+    "konversi_web.py": 9,
+    "lot_conversion_web.py": 7,
+    "manufaktur_web.py": 6,
+    "pemesanan_web.py": 7,
+    "penawaran_web.py": 7,
+    "penerimaan_koreksi_web.py": 1,
+    "pengiriman_web.py": 6,
+    "penjualan_barang_web.py": 5,
+    "persediaan_web.py": 7,
+    "produk_web.py": 4,
+    "saldo_awal_web.py": 7,
+    "sales_returns_web.py": 2,
+    "tagihan47_aksi_web.py": 12,
+    "tagihan47_web.py": 8,
+    "transfer_koreksi_web.py": 1,
+    "transfer_web.py": 5
+  },
+  "not_screen_count": true,
+  "all_candidate_desktop_phone_visual_gates": "OPEN",
+  "notes": [
+    "Includes aliases, support choice/status endpoints, legacy duplicate declarations and SPA wildcard.",
+    "Module test references do not claim all route/state GETs were executed.",
+    "Exact route precedence for Sales uses selected MountedSalesRoutes; no general assumption that last declaration wins.",
+    "Source index reused from #97; changed owned source delta inspected against exact integrator 7f4e752."
+  ]
+}

@@ -1,0 +1,31 @@
+{
+  "status": "INTEGRATED_UI_VERIFIED",
+  "commit": "e003d80dcfc169cfa8da1437e7072adff4b6da4f",
+  "base": "c41239856600f22ad9ebe4acb6ec78c1f8dc3fd6",
+  "unit_tests": 7,
+  "unit_status": "PASS",
+  "unit_evidence": "Observed terminal unittest result on exact source; no rerun solely for metadata",
+  "browser_records": 32,
+  "distinct_case_profiles": 30,
+  "reused_native_helper_sha256": "76a333c85ae5e2fe0c5c6e24b4b7b583432ac06becd5f8988d3ed14e63b6f2c9",
+  "native_fixture_removed": true,
+  "browser_profiles_remaining": 0,
+  "source_hashes": {
+    "rebuild/app/dokumen_biaya_penerima.py": "76a333c85ae5e2fe0c5c6e24b4b7b583432ac06becd5f8988d3ed14e63b6f2c9",
+    "rebuild/app/dokumen_biaya_form.py": "2efb9f768e81a77c6026ffe44965fba9a0bdd7b6e1744f7dc9eca5f552b76218",
+    "rebuild/app/dokumen_biaya_interaksi.py": "2556d77d9cc1b91b0c9e05b00274028ce743d13d8a0f0b8fbce952f466efbb61",
+    "rebuild/app/dokumen_biaya_draf_web.py": "3ba1f879cf7a85156c048cad75d1ed5481f8c4bc99da69d896080aa418b106a4"
+  },
+  "pending": "No remaining hint gate for this slice; overall release decision belongs to root integrator.",
+  "evidence_hashes": {
+    "RECEIPT.json": "908b194b91264dcc1ffddc98156513188425e16ef9074134156410fdb19a2624",
+    "MAIN-PASS.json": "09a27a376c8f6aacaee8055d75dcac28fc5bdf011731a79c944f9ec5df79f555",
+    "INTERRUPTED-RECEIPT.json": "0a2a44524b8adc55d6169376a3cfcb63d7ef4a39bcd29f742e77e2785f31887d",
+    "NATIVE-SMOKE.json": "c4c2111b162b7e66d1be939797fc3ae845ade135a5e3b9c97e27babb86f621d0",
+    "INTERRUPTION-CLEANUP.json": "37c26b8be30f10279e0501237afc4a42b70aca27e72403c93ad36440c9340c8f",
+    "RECOVERY-PREFLIGHT-FAILED.json": "54f3fc9a7f7381724679337eeea419736277125e9b2143b2e609f37f4793097c"
+  },
+  "integration_verification_commit": "39bd4b4242ec1be395344ae49a39484cfdac6da6",
+  "final_hint_evidence": "FINAL-HINT.json",
+  "final_hint_sha256": "4c9d12b536a87d640199e6134103e47e07732c705a11440bc6f56ed15cd0341a"
+}

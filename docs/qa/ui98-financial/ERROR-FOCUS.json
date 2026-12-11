@@ -1,0 +1,89 @@
+{
+  "status": "PASS_ERROR_FOCUS_DELTA",
+  "cases": [
+    {
+      "viewport": 1366,
+      "kind": "manual-error",
+      "focused": {
+        "before": false,
+        "after": true
+      },
+      "input_preserved": true,
+      "overflow": false
+    },
+    {
+      "viewport": 1366,
+      "kind": "manual-recovery",
+      "focused": {
+        "before": false,
+        "after": true
+      },
+      "input_preserved": true,
+      "overflow": false
+    },
+    {
+      "viewport": 1366,
+      "kind": "recurring-error",
+      "focused": {
+        "before": false,
+        "after": true
+      },
+      "input_preserved": true,
+      "overflow": false
+    },
+    {
+      "viewport": 1366,
+      "kind": "recurring-recovery",
+      "focused": {
+        "before": false,
+        "after": true
+      },
+      "input_preserved": true,
+      "overflow": false
+    },
+    {
+      "viewport": 390,
+      "kind": "manual-error",
+      "focused": {
+        "before": false,
+        "after": true
+      },
+      "input_preserved": true,
+      "overflow": false
+    },
+    {
+      "viewport": 390,
+      "kind": "manual-recovery",
+      "focused": {
+        "before": false,
+        "after": true
+      },
+      "input_preserved": true,
+      "overflow": false
+    },
+    {
+      "viewport": 390,
+      "kind": "recurring-error",
+      "focused": {
+        "before": false,
+        "after": true
+      },
+      "input_preserved": true,
+      "overflow": false
+    },
+    {
+      "viewport": 390,
+      "kind": "recurring-recovery",
+      "focused": {
+        "before": false,
+        "after": true
+      },
+      "input_preserved": true,
+      "overflow": false
+    }
+  ],
+  "requests_written": 0,
+  "profiles_cleaned": true,
+  "scope": "real WebKit render of exact error/recovery views; no business submission re-run",
+  "error_text_from_existing_validator": "Total debit dan kredit harus sama."
+}

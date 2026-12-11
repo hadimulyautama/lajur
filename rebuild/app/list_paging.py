@@ -13,10 +13,11 @@ from starlette.requests import Request
 from starlette.responses import PlainTextResponse
 
 SIZES=(10,20,50,100)
+DEFAULT_SIZE=20
 COOKIE='lajur_list_size'
 @dataclass(frozen=True)
 class Preferences:
-    size:int=50
+    size:int=DEFAULT_SIZE
     path:str=''
     query:tuple=()
 _current=ContextVar('lajur_list_preferences',default=Preferences())
@@ -83,8 +84,8 @@ class ListPreferences:
         values=[v for k,v in pairs if k=='per_page']
         if len(values)>1 or (values and values[0] not in tuple(map(str,SIZES))):
             return await PlainTextResponse('Pilih 10, 20, 50, atau 100 baris per halaman.',422)(scope,receive,send)
-        saved=request.cookies.get(COOKIE,'20' if scope['path'] in ('/aset-tetap','/pembelian-aset','/penawaran-aset') else '50')
-        selected=int(values[0] if values else saved if saved in tuple(map(str,SIZES)) else '50')
+        saved=request.cookies.get(COOKIE,str(DEFAULT_SIZE))
+        selected=int(values[0] if values else saved if saved in tuple(map(str,SIZES)) else str(DEFAULT_SIZE))
         token=_current.set(Preferences(selected,scope['path'],pairs))
         async def reply(message):
             if values and message['type']=='http.response.start' and message['status']<400:

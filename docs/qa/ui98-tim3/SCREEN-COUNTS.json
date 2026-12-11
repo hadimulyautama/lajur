@@ -1,0 +1,21 @@
+{
+  "source_base": "454436269070c737bed5bf39b75b901f2fd14df6",
+  "candidate_base": "7f4e75239d14161f34670e819d56ca878eb80178",
+  "route_registrations_reused": 479,
+  "route_decorators_verified_unchanged": true,
+  "screen_template_or_tab_rows": 249,
+  "by_kind": {
+    "page_template": 188,
+    "HTML_recovery": 27,
+    "SPA_leaf": 25,
+    "print_view": 1,
+    "page_tab_variant": 8
+  },
+  "by_owner": {
+    "Tim Dua": 93,
+    "Tim Satu": 34,
+    "Tim Tiga": 122
+  },
+  "excluded_endpoint_registrations": 248,
+  "no_claim": "Rows are user-route templates/tab variants, not all parameter values, permission states, dialogs or screens browser-tested. Unknown/error/recovery variants still require operator/browser matrix. HTTP APIs and exports are excluded."
+}

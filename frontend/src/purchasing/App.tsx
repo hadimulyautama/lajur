@@ -1,3 +1,8 @@
+import {usePurchaseNavigation} from './usePurchaseNavigation';
+import {purchaseParent} from './purchase-stage';
+import {sourceReturn} from '../supplier-money/navigation';
+import {usePurchaseShellGuard} from './usePurchaseShellGuard';
+import {usePurchaseDocumentEvidence} from './usePurchaseDocumentEvidence';
 import {LoadingStatus} from '../components/LoadingStatus';
 import {RecoveryHold,missingRecovery} from '../components/RecoveryHold';
 import {SupplierMoneyApplication} from '../supplier-money/App';
@@ -74,7 +79,7 @@ function Editor({session,onUncertain,onAccessLost}:{session:Session;onUncertain:
  const loadAccounts:LoadChoices=async(q,page,signal)=>{try{return await call<Schema['ChoicePage']>('/choices?'+new URLSearchParams({kind:kind==='invoice'?'payable_account':kind==='return'?'vendor_credit_account':'cash_account',q,page:String(page)}),session,signal);}catch(e){if(accessChanged(e)){onAccessLost();throw new ChoiceAccessChanged();}throw e;}};
  const loadGainAccounts:LoadChoices=async(q,page,signal)=>{try{return await call<Schema['ChoicePage']>('/choices?'+new URLSearchParams({kind:'asset_gain_account',q,page:String(page)}),session,signal);}catch(e){if(accessChanged(e)){onAccessLost();throw new ChoiceAccessChanged();}throw e;}};
  return <DocumentForm key={[id,mode,selected.document_id,selected.version_id,detail.data?.document.revision].join(':')} session={session} kind={kind} source={selected} stored={editing?detail.data!.document:undefined} action={action} initial={initial} loadAccounts={loadAccounts} loadGainAccounts={loadGainAccounts} onUncertain={onUncertain} onAccessLost={onAccessLost}
-  onCancel={()=>navigate(id?'/dokumen/'+id:returnPath(location.state?.returnTo,'/sumber/'+kind))} onApplied={ack=>{refreshApplied(session,ack.document_id);navigate('/dokumen/'+ack.document_id,{replace:true,state:location.state});}}/>;
+  onCancel={()=>navigate(id?'/dokumen/'+id:returnPath(location.state?.returnTo,'/sumber/'+kind),{state:location.state})} onApplied={ack=>{refreshApplied(session,ack.document_id);navigate('/dokumen/'+ack.document_id,{replace:true,state:location.state});}}/>;
 }
 function History({session,id,onAccessLost}:{session:Session;id:string;onAccessLost:()=>void}){
  const mobile=useMobileList();const[page,setPage]=useState(1),[size,setSize]=useState(20);
@@ -124,7 +129,15 @@ function Workspace({session}:{session:Session}){
  const location=useLocation(),navigate=useNavigate();const[uncertain,setUncertain]=useState(()=>pending(session));const[lost,setLost]=useState(false);
  const previous=useRef(location.pathname);useEffect(()=>{if(previous.current!==location.pathname){previous.current=location.pathname;document.querySelector<HTMLElement>('#main-content')?.focus({preventScroll:true});}},[location.pathname]);
  const onAccessLost=()=>setLost(true);const onUncertain=()=>setUncertain(pending(session)??missingRecovery());
- return <><header className="receiving-workspace-header"><h1>Pembelian</h1><nav className="receiving-breadcrumb" aria-label="Jejak halaman"><span>Pembelian</span><span aria-hidden="true"> / </span>{location.pathname.startsWith('/dp/')?<span>Uang muka pemasok</span>:<Link to="/tagihan">Tagihan & Retur</Link>}{location.pathname.startsWith('/dokumen/')&&<><span aria-hidden="true"> / </span><span aria-current="page">Dokumen</span></>}</nav><nav aria-label="Tahapan Pembelian"><a href="/pembelian?tab=penawaran">Penawaran</a><a href="/pembelian?tab=pemesanan">Pemesanan</a><a href="/pembelian/penerimaan">Penerimaan</a><Link to="/tagihan" aria-current={location.pathname==='/tagihan'?'page':undefined}>Tagihan</Link><Link to="/uangsupplier" aria-current={location.pathname.startsWith('/uangsupplier')?'page':undefined}>Pembayaran & DP</Link><Link to="/retur" aria-current={location.pathname==='/retur'||location.pathname==='/refund'?'page':undefined}>Retur</Link></nav></header>
+ // Subscribe only to the existing exact detail query; this observer never fetches.
+ const documentId=/^\/dokumen\/([0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12})(?:\/(?:ubah|hapus|duplikat))?$/.exec(location.pathname)?.[1];
+ const evidence=usePurchaseDocumentEvidence(session,documentId,['purchasing',...scope(session),'document',documentId]);
+ const fallback=purchaseParent(location.pathname,evidence?.kind);
+ const origin=location.state?.returnTo;
+ const moneyReturn=location.pathname.startsWith('/uangsupplier/')?sourceReturn(origin??new URLSearchParams(location.search).get('from'),fallback.replace('/pembelian/penyelesaian','')):undefined;
+ const back=moneyReturn?(moneyReturn.outsideWorkspace?moneyReturn.path:'/pembelian/penyelesaian'+moneyReturn.path):typeof origin==='string'&&returnPath(origin,'')?'/pembelian/penyelesaian'+returnPath(origin,''):fallback;
+ usePurchaseNavigation({family:'purchasing',pathname:location.pathname,identity:session,evidence,back,blocked:lost||!!uncertain});
+ return <>
   {lost?<State error={new Error('Akses atau perusahaan berubah. Buka kembali halaman pada perusahaan yang benar.')}/>:uncertain?<Recovery session={session} value={uncertain} onAccessLost={onAccessLost} resolved={ack=>{setUncertain(null);refreshApplied(session,ack.document_id);navigate('/dokumen/'+ack.document_id,{replace:true});}}/>:<Routes>
    <Route path="/" element={<List session={session} kind="invoice" onAccessLost={onAccessLost}/>}/>{(['invoice','return','refund']as const).map(kind=><Route key={kind} path={routes[kind]} element={<List session={session} kind={kind} onAccessLost={onAccessLost}/>}/>)}
    <Route path="/uangsupplier/*" element={<SupplierMoneyApplication parent={session}/>}/><Route path="/dp/*" element={<AdvancesApplication parent={session}/>}/><Route path="/sumber/:kind" element={<Sources session={session} onAccessLost={onAccessLost}/>}/><Route path="/baru/:kind/:sourceId" element={<Editor key={location.pathname} session={session} onUncertain={onUncertain} onAccessLost={onAccessLost}/>}/><Route path="/dokumen/:id/:mode" element={<Editor key={location.pathname} session={session} onUncertain={onUncertain} onAccessLost={onAccessLost}/>}/><Route path="/dokumen/:id" element={<Detail session={session} onAccessLost={onAccessLost}/>}/><Route path="*" element={<><State error={new Error('Halaman tidak ditemukan.')}/><Back/></>}/>
@@ -133,7 +146,8 @@ function Workspace({session}:{session:Session}){
 }
 export function PurchasingApplication(){
  const bootstrap=useQuery({queryKey:['purchasing-bootstrap'],queryFn:({signal})=>call<Session>('/bootstrap',null,signal)});const first=useRef<Session|null>(null);if(bootstrap.data&&!first.current)first.current=bootstrap.data;
- if(!first.current)return <div className="receiving-app"><header><h1>Pembelian</h1></header><State error={bootstrap.error} retry={()=>void bootstrap.refetch()}/></div>;
+ usePurchaseShellGuard(accessChanged(bootstrap.error)||!!first.current&&!!bootstrap.data&&(bootstrap.data.actor_id!==first.current.actor_id||bootstrap.data.company_id!==first.current.company_id));
+ if(!first.current)return <div className="receiving-app"><State error={bootstrap.error} retry={()=>void bootstrap.refetch()}/></div>;
  const session=bootstrap.data??first.current;if(session.actor_id!==first.current.actor_id||session.company_id!==first.current.company_id||accessChanged(bootstrap.error))return <div className="receiving-app"><State error={new Error('Sesi atau perusahaan berubah. Muat ulang halaman untuk melanjutkan.')}/><button onClick={()=>location.reload()}>Muat ulang</button></div>;
  return <div className="receiving-app"><Workspace key={scope(session).join(':')} session={session}/></div>;
 }

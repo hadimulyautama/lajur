@@ -1,5 +1,6 @@
 """Authenticated handoff endpoints, no financial side effects."""
 import hmac,json
+from html import escape
 from uuid import UUID,uuid4
 import psycopg
 from fastapi import APIRouter,Depends,HTTPException,Request
@@ -49,7 +50,11 @@ def edit(request:Request,root:UUID):
     initial=dict(csrf=request.cookies.get('lajur_csrf',''),company=str(active[1]),permintaan=str(uuid4()),revisi='',basis_penugasan='',basis_pengakuan='[]',target='',alasan='',fingerprint='')
     def load():
         with web._principal(active,read_snapshot=True)as c:
-            available(c);row=prepaid.source(c,root)
+            try:available(c)
+            except HTTPException as exc:
+                if exc.status_code!=404:raise
+                return '<section class="panel"><p>'+escape(str(exc.detail))+'</p><a href="'+BASE+'/'+str(root)+'">Kembali ke detail</a></section>'
+            row=prepaid.source(c,root)
             if not row:return '<section class="panel"><p>Dokumen tidak tersedia di perusahaan ini.</p></section>'
             state=prepaid.status(c,root)
             if state['status']!='akses_dijeda'or not state['berikutnya']:return '<section class="panel"><p>Jadwal ini tidak memerlukan pemulihan penanggung jawab.</p><a href="'+BASE+'/'+str(root)+'">Kembali ke detail</a></section>'

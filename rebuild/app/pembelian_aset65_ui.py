@@ -39,8 +39,8 @@ def goods(record):
     return '<h3>Rincian barang pada dokumen komersial</h3><div class="table-wrap"><table data-record-list><thead><tr><th>Barang</th><th>Jumlah</th><th>Jumlah harga</th></tr></thead><tbody>'+''.join(rows)+'</tbody></table></div>'+ui.mobile.SCRIPT
 
 
-def detail(record,stage,*,writable,ppn_ready=False):
-    root=path(record);kind=record['jenis'];balance=record['balance'];body=nav(stage,record['id'])
+def detail(record,stage,*,writable,ppn_ready=False,include_nav=True):
+    root=path(record);kind=record['jenis'];balance=record['balance'];body=nav(stage,record['id'])if include_nav else''
     body+='<section class="panel"><p><strong>'+h(record['nomor'])+'</strong> · '+h(documents.STATES[record['status']])+'</p><h2>'+h(record['snapshot']['pemasok']['nama'])+'</h2><p>'+h(ui.day(record['tanggal']))+'</p>'
     source=record['snapshot'].get('asal_penawaran')
     if source:body+='<p>Pesanan dari '+link(domain.DETAIL+source['id']+'?tab=penawaran','Penawaran sumber',secondary=True)+'. Data sumber tetap tercatat.</p>'

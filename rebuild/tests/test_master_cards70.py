@@ -37,14 +37,25 @@ class CardAssertions(unittest.TestCase):
 class Masters(CardAssertions):
  def test_product_has_real_sku_unit_and_prices_not_fake_transaction(self):
   html=products.listing('','barang','aktif',1,[(ID,'SKU-70','Nama <panjang>','barang','kg',True,Decimal('12345.67'),False,None,True)])
-  dom=self.assert_primary(html);self.assert_nonfinancial(dom);self.assertIn('SKU-70',dom.text);self.assertIn('Nama <panjang>',dom.text);self.assertNotIn('<panjang>',html);self.assertIn('Harga jual: Rp 12345,67',dom.text);self.assertEqual(dom.cards()[0]['href'],'/produk/'+str(ID))
+  dom=self.assert_primary(html);self.assert_nonfinancial(dom);self.assertIn('SKU-70',dom.text);self.assertIn('Nama <panjang>',dom.text);self.assertNotIn('<panjang>',html);self.assertIn('Harga jual: Rp12.345,67',dom.text);self.assertEqual(dom.cards()[0]['href'],'/produk/'+str(ID))
  def test_unit_is_readonly_card_with_stable_key_no_fake_detail(self):
   dom=self.assert_primary(products.unit_page('',1,[('kg','Kilogram','massa',Decimal('1'))]));self.assert_nonfinancial(dom);self.assertNotIn('href',dom.cards()[0]);self.assertTrue(any(a.get('data-row-key')=='satuan:kg'for t,a in dom.tags));self.assertIn('Baku',dom.text)
  def test_warehouse_and_profile_keep_semantic_mapping_warnings(self):
   wh=self.assert_primary(inventory.listing('gudang','','aktif',1,[(ID,'G70','Gudang contoh','Lokasi panjang',True)]));self.assert_nonfinancial(wh);self.assertIn('Lokasi: Lokasi panjang',wh.text)
   profile=self.assert_primary(inventory.listing('barang','','aktif',1,[(ID,'SKU70','Gabah','kg','1300','Persediaan','5100','HPP',True,False,False)]));self.assert_nonfinancial(profile);self.assertIn('Pemetaan akun perlu diperiksa',profile.text);self.assertIn('Produk katalog diarsipkan',profile.text);self.assertIn('Aset 1300 · HPP 5100',profile.text)
  def test_tax_and_formula_cards_do_not_invent_rates_or_money(self):
-  dom=self.assert_primary(tax.listing('','beli','aktif',1,[(ID,'PPN70','Katalog sintetis','beli',True,date(2027,1,1),'terutang','umum')]));self.assert_nonfinancial(dom);self.assertIn('Mulai 01-01-2027',dom.text);self.assertIn('Pembelian',dom.text)
+  # Exact 14-column listing projection: an effective percentage is not money.
+  for treatment,method,rate,num,den,account,expected in (
+      ('belum_ditetapkan','belum_ditetapkan',None,None,None,None,'Belum dapat dihitung'),
+      ('terutang','umum',Decimal('12'),1,1,'1400','12%')):
+   with self.subTest(treatment=treatment):
+    row=(ID,'PPN70','Katalog sintetis','beli',True,date(2027,1,1),treatment,method,rate,num,den,account,None,'PPN Masukan'if account else'')
+    dom=self.assert_primary(tax.listing('','beli','aktif',1,[row]));self.assertIn(expected,dom.text)
+    self.assertIn('Versi terbaru mulai 01-01-2027',dom.text);self.assertIn('Pembelian',dom.text)
+    self.assertNotIn('Rp',dom.text);self.assertNotIn('Tanggal belum tersedia',dom.text)
+    self.assertFalse(any('transaction-date'in a.get('class','')for t,a in dom.tags))
+    self.assertEqual(dom.cards()[0]['href'],'/pajak/'+str(ID))
+    if rate is None:self.assertNotRegex(dom.text,r'\d+(?:[,.]\d+)?%')
   dom=self.assert_primary(manufacture.listing('','aktif',1,[(ID,'PK70','Beras PK',True,3,'kg')]));self.assert_nonfinancial(dom);self.assertIn('Formula versi 3',dom.text);self.assertEqual(dom.cards()[0]['href'],'/manufaktur/'+str(ID))
  def test_contacts_keep_one_real_bulk_checkbox_outside_link(self):
   session=(uuid4(),uuid4(),'hash');html=contacts.listing(session,'token','','','aktif',1,[(ID,4,['pemasok'],'Pemasok <contoh>','Organisasi','Grup','qa@contoh.invalid','081200000',True)])

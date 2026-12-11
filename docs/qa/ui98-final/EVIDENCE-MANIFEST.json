@@ -1,0 +1,138 @@
+[
+  {
+    "path": "CANDIDATE-GATES.json",
+    "sha256": "699bfb4a9d69f5c2ef7e53c977f228651d7957b467d20730edba31d855206376"
+  },
+  {
+    "path": "README.md",
+    "sha256": "ce2516df17ae71e89c0364df0bcc6ae6c61d1d39ccc4c660a89e4b3ec1932369"
+  },
+  {
+    "path": "evidence/EXACT-TARGETED-PLAN.json",
+    "sha256": "7d898aae94bdc7129b650822b052b53a138e262a6ffd0f81168913ca9267f3d6"
+  },
+  {
+    "path": "evidence/FINAL-BUILD98.log",
+    "sha256": "f869667b35800187ddcf292bae2c6d29af6fa7281a60b92ab271d1dfca65db1d"
+  },
+  {
+    "path": "evidence/FINAL-FRONTEND-DELTA.log",
+    "sha256": "3bc83520c17a5f4ab59ff451d78f182c30dc802fc5b625ae95ad38c7975ff5da"
+  },
+  {
+    "path": "evidence/FINAL-SOURCE-BOUNDARY.json",
+    "sha256": "6687d3359a6c1cea65878c74db6eb18fe1d456ee61486d82d33cd16e5a3a8d42"
+  },
+  {
+    "path": "evidence/LOCAL-ASSETS-STATUS.json",
+    "sha256": "223259426016b25401b0790589d49e93b4e9db0af566400dc742fbc6c4f7ba39"
+  },
+  {
+    "path": "evidence/RELEASE-GATE-READBACK.json",
+    "sha256": "79ec207878adedca040756828f71d4b836c8c8881c156f8e87289f82e259477c"
+  },
+  {
+    "path": "evidence/TIM3-FINAL-INTEGRATION.json",
+    "sha256": "3fda4b5a34991fe50d53b76bee429685fb37c1107aafdca3fd77e9131d9019c7"
+  },
+  {
+    "path": "evidence/UI98-COVERAGE-SUMMARY.json",
+    "sha256": "1dceed8a6af32bb2cba35e3face495c8c3dcef7c12c0bd9312c5addf1e383a88"
+  },
+  {
+    "path": "evidence/UI98-SCREEN-MATRIX249.csv",
+    "sha256": "965a4aa788ae5be47ba82731a6feb60ebc6c0f2a27c65c1b67f1bed9e2f8b9ae"
+  },
+  {
+    "path": "evidence/qa-assets/ACCEPTANCE.json",
+    "sha256": "a48bcb59e31c455ecca0e146cc940e1d6591705b84aacf5bd5678b6b39690700"
+  },
+  {
+    "path": "evidence/qa-assets/ACCEPTED-SCREEN-MATRIX47.csv",
+    "sha256": "432b7909171d9c48c37a4b794d3df723fd93a86f2383b249785b29ac1fcb7b35"
+  },
+  {
+    "path": "evidence/qa-assets/FINAL-STATIC-REVIEW-39bd4b4.md",
+    "sha256": "aa6a4d1907dab171777ae0e42111e9dd8ee28e8ad31634bc83efb71a3f3a0c36"
+  },
+  {
+    "path": "evidence/qa-assets/NATIVE-ACCEPTANCE.json",
+    "sha256": "b31f9b7201f0f464981fdd57aab3cbb0f603ee9be3bb8d2b45d03baee3825b90"
+  },
+  {
+    "path": "evidence/qa-assets/NATIVE-ACCEPTED-SCREEN-MATRIX18.csv",
+    "sha256": "0766d524bb728f1c9724448e55f835be37f709f4d97dfd19554a4e661421e408"
+  },
+  {
+    "path": "evidence/qa-assets/SALES-ACCEPTANCE.json",
+    "sha256": "b93b96a91c89c0a7f76f9a0ac4c5adb2e32f2684724c6c175fd9ea2e9d139e1d"
+  },
+  {
+    "path": "evidence/qa-assets/SALES-ACCEPTED-SCREEN-MATRIX.csv",
+    "sha256": "b906a9dd0febb6ce154f3dd48e8c67bd27fe69835bc6ae35165ea29c3cae6f37"
+  },
+  {
+    "path": "evidence/qa-assets/SALES-ELIGIBLE-PROVENANCE.json",
+    "sha256": "b7e6bca7142b0d138f6e481d0c951036f2c08555f0a4029254278e016c80fb41"
+  },
+  {
+    "path": "evidence/qa-assets/SALES-FINAL-SOURCE.json",
+    "sha256": "a955b92e0f062ec692daadd0389c727084772f38565a8c692830b425c20c17e0"
+  },
+  {
+    "path": "evidence/qa-assets/SALES-REMAINING-ACCEPTANCE.json",
+    "sha256": "e8fa5fedcfaa6cc37d7fdc0dfa2f9355d4dac155c511dd9abaeb98d9dc13348b"
+  },
+  {
+    "path": "evidence/qa-assets/SALES-REMAINING-MATRIX.csv",
+    "sha256": "562e5b17553aff612bada3dced3864569f4ef7c42ff9677f251d63aebab49c8a"
+  },
+  {
+    "path": "evidence/qa-choice-page20/EXISTING-TARGETED-MODULES.json",
+    "sha256": "f6313f02c6c75ab89ff2066a97cd0af95fc7bc4bd2a2e09ae5645238e16d1016"
+  },
+  {
+    "path": "evidence/qa-contact-import/RECEIPT.json",
+    "sha256": "da8b8afb52ed8cff5b06bdd549f835df97e9ffcba73414610bd95ff0fa1bcf9c"
+  },
+  {
+    "path": "evidence/qa-expense-choice/CANDIDATE.json",
+    "sha256": "726c86d6ecdf355b126ccfd86f037f1a884d11d92277a312ab6f3c1e03c05344"
+  },
+  {
+    "path": "evidence/qa-expense-choice/FINAL-HINT.json",
+    "sha256": "4c9d12b536a87d640199e6134103e47e07732c705a11440bc6f56ed15cd0341a"
+  },
+  {
+    "path": "evidence/qa-expense-choice/RECEIPT.json",
+    "sha256": "908b194b91264dcc1ffddc98156513188425e16ef9074134156410fdb19a2624"
+  },
+  {
+    "path": "evidence/qa-inventory-g06/ACCEPTANCE.json",
+    "sha256": "5e3bd0de0cfabdc932c60a4796a6a86a124e6acaf02e4f510b497559c4a2ec0c"
+  },
+  {
+    "path": "evidence/qa-manufacturing-recovery/RECEIPT.json",
+    "sha256": "a728f3f7740330d2f82eae53eaef8be2c01666c967148e75dd2184bc0fb24fc9"
+  },
+  {
+    "path": "evidence/qa-purchase-spa/FILTER-RETURN-DELTA.json",
+    "sha256": "acd840241f47bea7c1e85e3b7faa2c7c755f9205dc6a6fbda3a5521c98e16383"
+  },
+  {
+    "path": "evidence/qa-purchase-spa/lot-touch-delta/MULTI-LOT-DELTA.json",
+    "sha256": "53d54d5684a9048394be53ac4cbd50858c6f1eeb544a1fc77435c818cb1ff9f4"
+  },
+  {
+    "path": "evidence/qa-purchase-spa/lot-touch-delta/RECEIPT.json",
+    "sha256": "3da29d045766c1b26c674f54dcb379f359c4a1374fb1110a980735f9e8e41476"
+  },
+  {
+    "path": "evidence/qa-shipping-recovery/RECEIPT.json",
+    "sha256": "c6f2c4a67ba02b57b5730f375992ae8162ca7be114957ce171258ae7d843f9ed"
+  },
+  {
+    "path": "evidence/qa-stock-conversion/RECEIPT.json",
+    "sha256": "4504620e2fc8e4ebbb24b2b78ce6bf7564457f3bf7faef67196c318dc73cd228"
+  }
+]

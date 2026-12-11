@@ -1,0 +1,33 @@
+{
+  "source": "39bd4b4242ec1be395344ae49a39484cfdac6da6",
+  "canonical_templates_and_variants": 249,
+  "owner_counts": {
+    "Tim Dua": 98,
+    "Tim Satu": 29,
+    "Tim Tiga": 122
+  },
+  "both_viewports_have_subset_evidence": 249,
+  "no_browser_evidence": 0,
+  "status_counts": {
+    "VERIFIED_SUBSET_PROVIDER": 32,
+    "VERIFIED_COMBINED_SUBSET": 35,
+    "VERIFIED_SALES_SUBSET": 13,
+    "VERIFIED_SALES_REMAINING_SUBSET": 15,
+    "VERIFIED_PATH_ALIAS_MODERN_HANDLER": 3,
+    "VERIFIED_NATIVE_SUBSET": 28,
+    "ROUTING_ONLY_ALIAS_NOT_VISUAL": 1,
+    "VERIFIED_FINAL_PROVIDER_SUBSET": 116,
+    "CURRENT_PROFILE_GUARD": 4,
+    "CURRENT_PROFILE_ALIAS": 2
+  },
+  "all_states_complete": false,
+  "release_status": "READY_LOCAL_QA_PENDING_TARGETED_CI_AND_RUNTIME",
+  "inventory_source": "docs/qa/ui98-tim3/SCREEN-COVERAGE.csv preserved;5manufacturing rows reallocated toTim2 per current mandate",
+  "count_limit": "This paired evidence count includes explicitly labelled routing aliases and profile guards; it is NOT a count of unique fully tested visual screens. Profiles/checks never counted as distinct templates; aliases/non-UI remain separate route registration ledger. Subset evidence does not close all lifecycle or authorization states.",
+  "matrix_sha256": "965a4aa788ae5be47ba82731a6feb60ebc6c0f2a27c65c1b67f1bed9e2f8b9ae",
+  "paired_profile_guards": 4,
+  "routing_alias_entries": 6,
+  "paired_visual_template_variant_subsets": 239,
+  "new_touch_regression": "PASS11 single/initial-balance +3 mixed-lot, mobile WebKit only; no iPhone OS-keyboard proof",
+  "final_navigation_delta": "PASS2 filtered Purchasing Batal/Back"
+}

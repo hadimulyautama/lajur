@@ -65,6 +65,15 @@ def number(value):
     return str(value).replace('.', ',')
 
 
+def price_label(value):
+    """Display a master price exactly; keep input serialization in number()."""
+    amount = Decimal(str(value))
+    raw = format(amount.copy_abs(), 'f')
+    whole, _, fraction = raw.partition('.')
+    grouped = format(int(whole), ',').replace(',', '.')
+    return ('−' if amount < 0 else '') + 'Rp' + grouped + ',' + fraction.ljust(2, '0')
+
+
 def options(items, selected):
     return ''.join(f'<option value="{text(code)}"' + (' selected' if code == selected else '')
                    + f'>{text(label)}</option>' for code, label in items)
@@ -147,12 +156,12 @@ def listing(q,jenis,status,page,records=None):
     for ident,sku,nama,kind,unit,sell,price,buy,cost,active in (records or [])[:list_size()]:
         def price_cell(enabled, amount):
             if not enabled:return '—'
-            return 'Belum diisi' if amount is None else 'Rp '+text(number(amount))
+            return 'Belum diisi' if amount is None else text(price_label(amount))
         badge = '<span class="flag">Aktif</span>' if active else '<span class="flag archived">Diarsipkan</span>'
         cells=[(f'<a href="/produk/{ident}">{text(nama)}</a><small>{text(sku)}</small>',{'class':'clip'}),text(produk.JENIS[kind]),text(unit),(price_cell(sell,price),{'class':'number'}),(price_cell(buy,cost),{'class':'number'}),badge]
         prices=[]
-        if sell:prices.append('Harga jual: '+('belum diisi' if price is None else 'Rp '+number(price)))
-        if buy:prices.append('Harga beli: '+('belum diisi' if cost is None else 'Rp '+number(cost)))
+        if sell:prices.append('Harga jual: '+('belum diisi' if price is None else price_label(price)))
+        if buy:prices.append('Harga beli: '+('belum diisi' if cost is None else price_label(cost)))
         rows+=mobile.row(cells,day=None,url='/produk/'+str(ident),number=sku,party=nama,amount='',status='Aktif' if active else 'Diarsipkan',status_kind='success' if active else 'neutral',marker=produk.JENIS[kind]+' · '+str(unit),balance=' · '.join(prices))
     if records == []:
         msg = 'Belum ada produk aktif.' if not q and not jenis and status=='aktif' and page==1 else 'Tidak ada produk yang cocok dengan filter.'
@@ -384,7 +393,12 @@ def detail(request: Request, ident: UUID):
             if stored is None:
                 return '<section class="panel"><p>Produk tidak tersedia di perusahaan ini.</p></section>'
             if manufaktur_available() and conn.execute("SELECT to_regclass('lajur.produk_manufaktur') IS NOT NULL").fetchone()==(True,) and conn.execute('SELECT EXISTS(SELECT FROM lajur.produk_manufaktur WHERE produk_id=%s)',(ident,)).fetchone()==(True,):
-                return '<section class="panel"><p>Produk ini mempunyai formula manufaktur.</p><a class="action" href="/manufaktur/'+str(ident)+'">Buka produk manufaktur</a></section>'
+                revision, values = stored
+                return ('<section class="panel"><h2>'+text(values.get('nama') or 'Produk')+'</h2>'
+                        +'<dl><div><dt>SKU</dt><dd>'+text(values.get('sku') or 'Belum diisi')+'</dd></div>'
+                        +'<div><dt>Satuan dasar</dt><dd>'+text(values.get('dasar') or 'Belum tersedia')+'</dd></div></dl>'
+                        +'<p>Produk ini mempunyai formula manufaktur. Identitas, satuan dan formula dikelola bersama pada halaman Manufaktur.</p>'
+                        +'<a class="action" href="/manufaktur/'+str(ident)+'">Buka produk manufaktur</a></section>')
             revision,values = stored
             units,accounts = choices(conn)
             inventory_locked=persediaan.profile_exists(conn,ident)

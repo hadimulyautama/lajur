@@ -1,0 +1,334 @@
+{
+  "status": "PASS_NATIVE_UI_GAPS_AND_ACTIONS",
+  "scope": "Tim Satu existing finance/journals/session UI only",
+  "source": "7f4e75239d14161f34670e819d56ca878eb80178",
+  "browser": "WebKit26.5",
+  "desktop": 1366,
+  "mobile": 390,
+  "beta_touched": false,
+  "workers_started": false,
+  "fixture_origin_limit": "Fixture-only transport settings return exact HTTPS127.0.0.1:48666; original configured-host validator checked first. All session/CSRF/role/tenant checks and canonical writers real; production settings unchanged",
+  "browser_tls_note": "owned synthetic certificate only; ignoreHTTPSErrors in fixture context; DB verify-full retained",
+  "checks": [
+    {
+      "viewport": 1366,
+      "path": "/pajak/3e5be540-237e-4367-8fe7-8cc9e30e3126",
+      "expected_http": 200,
+      "http": 200,
+      "h1": [
+        "Detail aturan PPN"
+      ],
+      "alerts": [],
+      "overflow": {
+        "viewport": 1366,
+        "scroll": 1366
+      },
+      "elapsed_smoke_ms": 1014.06
+    },
+    {
+      "viewport": 1366,
+      "path": "/jurnal-umum/berulang/status/c847944d-a351-4bb4-80bf-0079f453c7b2",
+      "expected_http": 200,
+      "http": 200,
+      "h1": [
+        "Hasil Simpan Jadwal"
+      ],
+      "alerts": [],
+      "overflow": {
+        "viewport": 1366,
+        "scroll": 1366
+      },
+      "elapsed_smoke_ms": 2465.3
+    },
+    {
+      "viewport": 1366,
+      "path": "/buku-besar?awal=31-02-2026&akhir=11-12-2026",
+      "expected_http": 422,
+      "http": 422,
+      "h1": [
+        "Buku Besar"
+      ],
+      "alerts": [
+        "Isi tanggal yang sah (DD-MM-YYYY)."
+      ],
+      "overflow": {
+        "viewport": 1366,
+        "scroll": 1366
+      },
+      "elapsed_smoke_ms": 648.49
+    },
+    {
+      "viewport": 1366,
+      "path": "/laporan/neraca-saldo?awal=31-02-2026&akhir=11-12-2026",
+      "expected_http": 422,
+      "http": 422,
+      "h1": [
+        "Neraca Saldo"
+      ],
+      "alerts": [
+        "Periksa tanggal laporan yang ditandai di bawah."
+      ],
+      "overflow": {
+        "viewport": 1366,
+        "scroll": 1366
+      },
+      "elapsed_smoke_ms": 624.9
+    },
+    {
+      "viewport": 1366,
+      "path": "/laporan/laba-rugi?awal=31-02-2026&akhir=11-12-2026",
+      "expected_http": 422,
+      "http": 422,
+      "h1": [
+        "Laba Rugi"
+      ],
+      "alerts": [
+        "Periksa tanggal yang ditandai."
+      ],
+      "overflow": {
+        "viewport": 1366,
+        "scroll": 1366
+      },
+      "elapsed_smoke_ms": 674.42
+    },
+    {
+      "viewport": 1366,
+      "path": "/jurnal-manual/3fa18730-f058-4293-9a19-a54954db9732",
+      "expected_http": 200,
+      "http": 200,
+      "h1": [
+        "Detail Jurnal Manual"
+      ],
+      "alerts": [],
+      "overflow": {
+        "viewport": 1366,
+        "scroll": 1366
+      },
+      "elapsed_smoke_ms": 2460.68
+    },
+    {
+      "viewport": 1366,
+      "path": "/jurnal-manual/baru",
+      "expected_http": 200,
+      "http": 200,
+      "h1": [
+        "Tambah Jurnal Manual"
+      ],
+      "alerts": [],
+      "overflow": {
+        "viewport": 1366,
+        "scroll": 1366
+      },
+      "elapsed_smoke_ms": 2291.06
+    },
+    {
+      "viewport": 1366,
+      "case": "Batal manual without posting",
+      "status": "PASS"
+    },
+    {
+      "viewport": 1366,
+      "path": "/jurnal-manual/baru",
+      "expected_http": 200,
+      "http": 200,
+      "h1": [
+        "Tambah Jurnal Manual"
+      ],
+      "alerts": [],
+      "overflow": {
+        "viewport": 1366,
+        "scroll": 1366
+      },
+      "elapsed_smoke_ms": 2126.42
+    },
+    {
+      "viewport": 1366,
+      "case": "actual browser manual Save\u2192Edit\u2192Delete",
+      "status": "PASS",
+      "journals_added": 4,
+      "ledger_difference": "0",
+      "source_journal_history_check": "NOT_ASSERTED_IN_THIS_RUN"
+    },
+    {
+      "viewport": 1366,
+      "path": "/pajak/3e5be540-237e-4367-8fe7-8cc9e30e3126",
+      "expected_http": 200,
+      "http": 200,
+      "h1": [
+        "Detail aturan PPN"
+      ],
+      "alerts": [],
+      "overflow": {
+        "viewport": 1366,
+        "scroll": 1366
+      },
+      "elapsed_smoke_ms": 745.71
+    },
+    {
+      "viewport": 1366,
+      "case": "tax archive/reactivate actual browser",
+      "status": "PASS",
+      "journals_unchanged": true
+    },
+    {
+      "viewport": 1366,
+      "path": "/login",
+      "expected_http": 200,
+      "http": 200,
+      "h1": [
+        "Masuk"
+      ],
+      "alerts": [],
+      "overflow": {
+        "viewport": 1366,
+        "scroll": 1366
+      },
+      "elapsed_smoke_ms": 623.54
+    },
+    {
+      "viewport": 1366,
+      "case": "login keyboard email\u2192password",
+      "status": "PASS"
+    },
+    {
+      "viewport": 390,
+      "path": "/pajak/3e5be540-237e-4367-8fe7-8cc9e30e3126",
+      "expected_http": 200,
+      "http": 200,
+      "h1": [
+        "Detail aturan PPN"
+      ],
+      "alerts": [],
+      "overflow": {
+        "viewport": 390,
+        "scroll": 390
+      },
+      "elapsed_smoke_ms": 922.92
+    },
+    {
+      "viewport": 390,
+      "path": "/jurnal-umum/berulang/status/b77e15d8-b1b3-4cd2-8013-a43f8ec65db6",
+      "expected_http": 200,
+      "http": 200,
+      "h1": [
+        "Hasil Simpan Jadwal"
+      ],
+      "alerts": [],
+      "overflow": {
+        "viewport": 390,
+        "scroll": 390
+      },
+      "elapsed_smoke_ms": 2360.24
+    },
+    {
+      "viewport": 390,
+      "path": "/buku-besar?awal=31-02-2026&akhir=11-12-2026",
+      "expected_http": 422,
+      "http": 422,
+      "h1": [
+        "Buku Besar"
+      ],
+      "alerts": [
+        "Isi tanggal yang sah (DD-MM-YYYY)."
+      ],
+      "overflow": {
+        "viewport": 390,
+        "scroll": 390
+      },
+      "elapsed_smoke_ms": 743.11
+    },
+    {
+      "viewport": 390,
+      "path": "/laporan/neraca-saldo?awal=31-02-2026&akhir=11-12-2026",
+      "expected_http": 422,
+      "http": 422,
+      "h1": [
+        "Neraca Saldo"
+      ],
+      "alerts": [
+        "Periksa tanggal laporan yang ditandai di bawah."
+      ],
+      "overflow": {
+        "viewport": 390,
+        "scroll": 390
+      },
+      "elapsed_smoke_ms": 654.37
+    },
+    {
+      "viewport": 390,
+      "path": "/laporan/laba-rugi?awal=31-02-2026&akhir=11-12-2026",
+      "expected_http": 422,
+      "http": 422,
+      "h1": [
+        "Laba Rugi"
+      ],
+      "alerts": [
+        "Periksa tanggal yang ditandai."
+      ],
+      "overflow": {
+        "viewport": 390,
+        "scroll": 390
+      },
+      "elapsed_smoke_ms": 679.98
+    },
+    {
+      "viewport": 390,
+      "path": "/jurnal-manual/3fa18730-f058-4293-9a19-a54954db9732",
+      "expected_http": 200,
+      "http": 200,
+      "h1": [
+        "Detail Jurnal Manual"
+      ],
+      "alerts": [],
+      "overflow": {
+        "viewport": 390,
+        "scroll": 390
+      },
+      "elapsed_smoke_ms": 2742.68
+    },
+    {
+      "viewport": 390,
+      "path": "/jurnal-manual/baru",
+      "expected_http": 200,
+      "http": 200,
+      "h1": [
+        "Tambah Jurnal Manual"
+      ],
+      "alerts": [],
+      "overflow": {
+        "viewport": 390,
+        "scroll": 390
+      },
+      "elapsed_smoke_ms": 3072.43
+    },
+    {
+      "viewport": 390,
+      "case": "Batal manual without posting",
+      "status": "PASS"
+    },
+    {
+      "viewport": 390,
+      "path": "/login",
+      "expected_http": 200,
+      "http": 200,
+      "h1": [
+        "Masuk"
+      ],
+      "alerts": [],
+      "overflow": {
+        "viewport": 390,
+        "scroll": 390
+      },
+      "elapsed_smoke_ms": 598.28
+    },
+    {
+      "viewport": 390,
+      "case": "login keyboard email\u2192password",
+      "status": "PASS"
+    }
+  ],
+  "processes_stopped": true,
+  "fixture_removed_bytes": 124852931,
+  "fixture_cleaned": true,
+  "evidence_amendment": "Independent review: original emitted source_journal_preserved=true was inferred, not asserted. It is removed. Counts+4 and Dr-Cr0 were asserted. No new history-snapshot proof is claimed."
+}

@@ -1,0 +1,181 @@
+{
+  "status": "PASS_FILTER_RETURN_DELTA",
+  "source": "39bd4b4242ec1be395344ae49a39484cfdac6da6",
+  "scope": "Two actual Purchasing SPA filtered-list/detail/edit/Batal/Back profiles only; official typed read adapters, not GL/RLS/native DB proof",
+  "checks": [
+    {
+      "viewport": 1366,
+      "status": "PASS",
+      "filtered_list": "/pembelian/penyelesaian/refund?q=Bank61&page=1&per_page=50",
+      "detail": "/pembelian/penyelesaian/dokumen/791c7382-cb4f-47ae-962e-c0f8a99bd7b4",
+      "edit": "/pembelian/penyelesaian/dokumen/791c7382-cb4f-47ae-962e-c0f8a99bd7b4/ubah",
+      "back_href": "/pembelian/penyelesaian/refund?q=Bank61&page=1&per_page=50",
+      "actual_return": "/pembelian/penyelesaian/refund?q=Bank61&page=1&per_page=50",
+      "geometry": {
+        "width": 1366,
+        "scroll": 1366
+      },
+      "pageerrors": [],
+      "non_get": 0
+    },
+    {
+      "viewport": 390,
+      "status": "PASS",
+      "filtered_list": "/pembelian/penyelesaian/refund?q=Bank61&page=1&per_page=50",
+      "detail": "/pembelian/penyelesaian/dokumen/791c7382-cb4f-47ae-962e-c0f8a99bd7b4",
+      "edit": "/pembelian/penyelesaian/dokumen/791c7382-cb4f-47ae-962e-c0f8a99bd7b4/ubah",
+      "back_href": "/pembelian/penyelesaian/refund?q=Bank61&page=1&per_page=50",
+      "actual_return": "/pembelian/penyelesaian/refund?q=Bank61&page=1&per_page=50",
+      "geometry": {
+        "width": 390,
+        "scroll": 390
+      },
+      "pageerrors": [],
+      "non_get": 0
+    }
+  ],
+  "assets": {
+    "index.html": "c1de00a5a18436d24445fbd5b2bcdad943fb498371e672c0984050c7c956905e",
+    "assets/salesReturns-QWV338fy.js": "14e03f7f3fb37884eb1cc169f772325ff566fe8ca48ff5424be44723f8adc96c",
+    "assets/lotConversion-BbXT_2Nm.js": "62cd7e4407fe89408b60f2d028f94ee88264eafa727981b3a91dd68c49d2308f",
+    "assets/api-BRp_DbR5.js": "6990eb068d7d343382b2350fee2b400c13775b8135187f4f811b4fcecd4d5efd",
+    "assets/useDocumentGuard-CprADQpZ.js": "3f34001f1d30cd7ba3b4b8db410c77c3c975ae1e3926d59254328c8b99e7672d",
+    "assets/receiving-cEYpYZpd.js": "4dba30471aed1d1d6a768f10fd2dfa59c21dd8c1d2fadf0475503242ba8f8638",
+    "assets/picker-yCxUD43V.js": "4ddcb2961769c97f1e4f1da3ebe3be5406aeb191b195e10363140286e3038f6d",
+    "assets/SearchSelect-pC1gkfzt.css": "efcdfece8794097c6e2049d4b426144d4795645a184e29ea6443dc4475b4a4be",
+    "assets/SearchSelect-CFBWAkKa.js": "a5aacd593f3889a8e5d42f630b16fc00ca279660fb6629498fe10820ff28b950",
+    "assets/salesReturns-SfCoE8CD.css": "293d66da86a7469cc7a111c05820fc0db638ebe9da65db0c5b5d275fb6866c4d",
+    "assets/receiving-Bc3lJSkS.js": "5a35b13b84c3cae9fa7c94945871e1b42971fd253fc308b6a9643e18e0acc298",
+    "assets/RecoveryHold-BrHesiuX.js": "1f2e2f6a18f91ccb0068d9e53b91698bac714ab7b1432b1fc8b9afb51ed9f3d5",
+    "assets/useDocumentGuard-BA03aiap.css": "b9bb1ec2d6f5fb3568aaea4cc21726bc1cf4add834177d1691f34a73d659e1db",
+    "assets/receiving-6TeEkTAz.css": "97462d926b4bb4ab7519a20c1560116d17dff2be54a9f852ceed14d0cfab4e5b",
+    "assets/purchasing-fwGsjF2B.js": "f1cc1c8cc9e7d104a8ed9d0d2ae8dd7389506310204be4e9fcf59fe15d742e69",
+    "assets/lotConversion-CNsQs1ag.css": "c9b5af25627b38c959d9b73d9b36653f473e665a70f9c02f28c74e6c25975d1c",
+    ".vite/manifest.json": "d262c6bb9a49519567a37fbb278a0e2b94b262058a03048d06e9e65401a959be"
+  },
+  "boundary": {
+    "calls": [
+      {
+        "path": "/api/v1/purchasing/settlements/bootstrap",
+        "query": {},
+        "mode": "normal"
+      },
+      {
+        "path": "/api/v1/purchasing/settlements/documents",
+        "query": {
+          "kind": "refund",
+          "q": "Bank61",
+          "page": "1",
+          "per_page": "50"
+        },
+        "mode": "normal"
+      },
+      {
+        "path": "/api/v1/purchasing/settlements/documents/791c7382-cb4f-47ae-962e-c0f8a99bd7b4",
+        "query": {},
+        "mode": "normal"
+      },
+      {
+        "path": "/api/v1/purchasing/settlements/documents/791c7382-cb4f-47ae-962e-c0f8a99bd7b4/history",
+        "query": {
+          "page": "1",
+          "per_page": "20"
+        },
+        "mode": "normal"
+      },
+      {
+        "path": "/api/v1/purchasing/settlements/documents/791c7382-cb4f-47ae-962e-c0f8a99bd7b4",
+        "query": {},
+        "mode": "normal"
+      },
+      {
+        "path": "/api/v1/purchasing/settlements/documents/791c7382-cb4f-47ae-962e-c0f8a99bd7b4/history",
+        "query": {
+          "page": "1",
+          "per_page": "20"
+        },
+        "mode": "normal"
+      },
+      {
+        "path": "/api/v1/purchasing/settlements/documents/791c7382-cb4f-47ae-962e-c0f8a99bd7b4",
+        "query": {},
+        "mode": "normal"
+      },
+      {
+        "path": "/api/v1/purchasing/settlements/documents",
+        "query": {
+          "kind": "refund",
+          "q": "Bank61",
+          "page": "1",
+          "per_page": "50"
+        },
+        "mode": "normal"
+      },
+      {
+        "path": "/api/v1/purchasing/settlements/bootstrap",
+        "query": {},
+        "mode": "normal"
+      },
+      {
+        "path": "/api/v1/purchasing/settlements/documents",
+        "query": {
+          "kind": "refund",
+          "q": "Bank61",
+          "page": "1",
+          "per_page": "50"
+        },
+        "mode": "normal"
+      },
+      {
+        "path": "/api/v1/purchasing/settlements/documents/791c7382-cb4f-47ae-962e-c0f8a99bd7b4",
+        "query": {},
+        "mode": "normal"
+      },
+      {
+        "path": "/api/v1/purchasing/settlements/documents/791c7382-cb4f-47ae-962e-c0f8a99bd7b4/history",
+        "query": {
+          "page": "1",
+          "per_page": "20"
+        },
+        "mode": "normal"
+      },
+      {
+        "path": "/api/v1/purchasing/settlements/documents/791c7382-cb4f-47ae-962e-c0f8a99bd7b4",
+        "query": {},
+        "mode": "normal"
+      },
+      {
+        "path": "/api/v1/purchasing/settlements/documents/791c7382-cb4f-47ae-962e-c0f8a99bd7b4/history",
+        "query": {
+          "page": "1",
+          "per_page": "20"
+        },
+        "mode": "normal"
+      },
+      {
+        "path": "/api/v1/purchasing/settlements/documents/791c7382-cb4f-47ae-962e-c0f8a99bd7b4",
+        "query": {},
+        "mode": "normal"
+      },
+      {
+        "path": "/api/v1/purchasing/settlements/documents",
+        "query": {
+          "kind": "refund",
+          "q": "Bank61",
+          "page": "1",
+          "per_page": "50"
+        },
+        "mode": "normal"
+      }
+    ],
+    "non_get": [],
+    "unknown": [],
+    "db_used": false
+  },
+  "cleanup": {
+    "server_stopped": true,
+    "profile_removed": true,
+    "database_created": false
+  },
+  "source_unchanged": true
+}

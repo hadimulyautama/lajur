@@ -1,0 +1,49 @@
+{
+  "status": "PASS_DELETE_ERROR_FOCUS_DELTA",
+  "cases": [
+    {
+      "viewport": 1366,
+      "kind": "manual-delete",
+      "focused": {
+        "before": false,
+        "after": true
+      },
+      "input_preserved": true,
+      "overflow": false
+    },
+    {
+      "viewport": 1366,
+      "kind": "recurring-delete",
+      "focused": {
+        "before": false,
+        "after": true
+      },
+      "input_preserved": true,
+      "overflow": false
+    },
+    {
+      "viewport": 390,
+      "kind": "manual-delete",
+      "focused": {
+        "before": false,
+        "after": true
+      },
+      "input_preserved": true,
+      "overflow": false
+    },
+    {
+      "viewport": 390,
+      "kind": "recurring-delete",
+      "focused": {
+        "before": false,
+        "after": true
+      },
+      "input_preserved": true,
+      "overflow": false
+    }
+  ],
+  "requests_written": 0,
+  "profiles_cleaned": true,
+  "scope": "real WebKit render of exact error/recovery views; no business submission re-run",
+  "error_text_from_existing_validator": "Periksa akun aktif dan periode tanggal jurnal asal serta tanggal pengganti. Tidak ada perubahan disimpan."
+}

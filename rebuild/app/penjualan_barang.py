@@ -1,4 +1,5 @@
 """Goods invoice input/adapter. PostgreSQL owns posting, stock and source cost."""
+from .choice_paging import PAGE_SIZE as CHOICE_SIZE,choice_page
 from fractions import Fraction
 from psycopg.types.json import Jsonb
 import re
@@ -135,12 +136,12 @@ def source(conn,ident):
     return dict(zip(('id','nomor','gudang','pelanggan','tanggal','jatuh_tempo','akun_piutang','referensi','total','total_hpp','jurnal','snapshot','waktu'),row,strict=True)) if row else None
 
 
-def choices(conn,kind,q='',selected=None,page=1):
+def choices(conn,kind,q='',selected=None,page=1,*,bounded=False):
     if len(q)>160 or not 1<=page<=100000:raise IsianTidakValid('Pencarian tidak valid.')
-    if kind in ('gudang','barang'):return stock.choices(conn,kind,q,selected,page,for_sale=kind=='barang')
+    if kind in ('gudang','barang'):return stock.choices(conn,kind,q,selected,page,for_sale=kind=='barang',bounded=bounded)
     if kind=='pelanggan':
         rows=conn.execute("""SELECT id,nama,aktif FROM lajur.kontak WHERE aktif AND 'pelanggan'=ANY(tipe)
-          AND strpos(lower(nama),lower(%s))>0 ORDER BY lower(nama),id LIMIT 41 OFFSET %s""",(q,(page-1)*40)).fetchall()
+          AND strpos(lower(nama),lower(%s))>0 ORDER BY lower(nama),id LIMIT 21 OFFSET %s""",(q,(page-1)*CHOICE_SIZE)).fetchall()
         exact=conn.execute("SELECT id,nama,aktif FROM lajur.kontak WHERE id=%s AND 'pelanggan'=ANY(tipe)",(selected,)).fetchall() if selected else []
     elif kind in ('piutang','pendapatan'):
         # This mirrors the existing account classification for lookup only. The
@@ -152,12 +153,12 @@ def choices(conn,kind,q='',selected=None,page=1):
         rule="""r.kategori='pendapatan' AND r.saldo_normal='kredit'""" if kind=='pendapatan' else """r.kategori='aset' AND r.saldo_normal='debit' AND r.kode IN(SELECT kode FROM family)
           AND NOT EXISTS(SELECT FROM lajur.profil_persediaan s WHERE s.akun_persediaan=r.kode)
           AND NOT EXISTS(SELECT FROM lajur.peristiwa_stok e WHERE e.akun_persediaan=r.kode)"""
-        rows=conn.execute(base+rule+" AND(strpos(lower(r.kode),lower(%s))>0 OR strpos(lower(r.nama),lower(%s))>0) ORDER BY r.kode LIMIT 41 OFFSET %s",(q,q,(page-1)*40)).fetchall()
+        rows=conn.execute(base+rule+" AND(strpos(lower(r.kode),lower(%s))>0 OR strpos(lower(r.nama),lower(%s))>0) ORDER BY r.kode LIMIT 21 OFFSET %s",(q,q,(page-1)*CHOICE_SIZE)).fetchall()
         exact=conn.execute('SELECT kode,nama,aktif FROM lajur.rekening WHERE kode=%s',(selected,)).fetchall() if selected else []
     else:raise IsianTidakValid('Jenis pilihan tidak tersedia.')
     def display(r):return dict(value=str(r[0]),label=(str(r[0])+' · ' if kind!='pelanggan' else '')+r[1]+(' · Diarsipkan' if not r[2] else ''))
-    chosen={str(r[0]):display(r) for r in [*rows[:40],*exact]}
-    return dict(items=list(chosen.values()),more=len(rows)>40,page=page)
+    return choice_page([display(r) for r in rows[:CHOICE_SIZE]],[display(r) for r in exact],
+                       page=page,more=len(rows)>CHOICE_SIZE,bounded=bounded)
 
 
 def options(conn,values):

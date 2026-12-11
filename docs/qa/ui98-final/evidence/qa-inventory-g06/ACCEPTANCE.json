@@ -1,0 +1,383 @@
+{
+  "status": "PASS_SCOPED_UI_WITH_REUSE",
+  "cases": 24,
+  "templates_note": "12path/state profiles at2viewports; historical version shares a template. Not24screens.",
+  "source": "09810e1fc40c1db7f30c7dd3ff4d07751e53e523",
+  "checks": [
+    {
+      "case": "opening-list",
+      "viewport": 1366,
+      "path": "/persediaan/saldo-awal",
+      "status": "PASS",
+      "overflow": {
+        "width": 1366,
+        "scroll": 1366
+      },
+      "non_get_requests": 0,
+      "pageerrors": [],
+      "cancel_checked": false,
+      "evidence": "RAW1-RECEIPT.json",
+      "source": "09810e1fc40c1db7f30c7dd3ff4d07751e53e523"
+    },
+    {
+      "case": "opening-new",
+      "viewport": 1366,
+      "path": "/persediaan/saldo-awal/baru",
+      "status": "PASS",
+      "overflow": {
+        "width": 1366,
+        "scroll": 1366
+      },
+      "non_get_requests": 1,
+      "pageerrors": [],
+      "cancel_checked": false,
+      "evidence": "RAW1-RECEIPT.json",
+      "source": "09810e1fc40c1db7f30c7dd3ff4d07751e53e523"
+    },
+    {
+      "case": "opening-status",
+      "viewport": 1366,
+      "path": "/persediaan/saldo-awal/status/00000000-0000-4000-8000-0000000000cc",
+      "status": "PASS",
+      "overflow": {
+        "width": 1366,
+        "scroll": 1366
+      },
+      "non_get_requests": 0,
+      "pageerrors": [],
+      "cancel_checked": false,
+      "evidence": "RAW1-RECEIPT.json",
+      "source": "09810e1fc40c1db7f30c7dd3ff4d07751e53e523"
+    },
+    {
+      "case": "opening-detail",
+      "viewport": 1366,
+      "path": "/persediaan/saldo-awal/00000000-0000-4000-8000-0000000000c8",
+      "status": "PASS",
+      "overflow": {
+        "width": 1366,
+        "scroll": 1366
+      },
+      "non_get_requests": 0,
+      "pageerrors": [],
+      "cancel_checked": false,
+      "evidence": "RAW1-RECEIPT.json",
+      "source": "09810e1fc40c1db7f30c7dd3ff4d07751e53e523"
+    },
+    {
+      "case": "opening-correct",
+      "viewport": 1366,
+      "path": "/persediaan/saldo-awal/00000000-0000-4000-8000-0000000000c8/koreksi",
+      "status": "PASS",
+      "overflow": {
+        "width": 1366,
+        "scroll": 1366
+      },
+      "non_get_requests": 1,
+      "pageerrors": [],
+      "cancel_checked": false,
+      "evidence": "RAW3-RECEIPT.json",
+      "source": "09810e1fc40c1db7f30c7dd3ff4d07751e53e523"
+    },
+    {
+      "case": "opening-history",
+      "viewport": 1366,
+      "path": "/persediaan/saldo-awal/00000000-0000-4000-8000-0000000000c9",
+      "status": "PASS",
+      "overflow": {
+        "width": 1366,
+        "scroll": 1366
+      },
+      "non_get_requests": 0,
+      "pageerrors": [],
+      "cancel_checked": false,
+      "evidence": "RAW3-RECEIPT.json",
+      "source": "09810e1fc40c1db7f30c7dd3ff4d07751e53e523"
+    },
+    {
+      "case": "transfer-list",
+      "viewport": 1366,
+      "path": "/persediaan/transfer",
+      "status": "PASS",
+      "overflow": {
+        "width": 1366,
+        "scroll": 1366
+      },
+      "non_get_requests": 0,
+      "pageerrors": [],
+      "cancel_checked": false,
+      "evidence": "RAW3-RECEIPT.json",
+      "source": "09810e1fc40c1db7f30c7dd3ff4d07751e53e523"
+    },
+    {
+      "case": "transfer-new",
+      "viewport": 1366,
+      "path": "/persediaan/transfer/baru",
+      "status": "PASS",
+      "overflow": {
+        "width": 1366,
+        "scroll": 1366
+      },
+      "non_get_requests": 0,
+      "pageerrors": [],
+      "cancel_checked": false,
+      "evidence": "RAW3-RECEIPT.json",
+      "source": "09810e1fc40c1db7f30c7dd3ff4d07751e53e523"
+    },
+    {
+      "case": "transfer-status",
+      "viewport": 1366,
+      "path": "/persediaan/transfer/status/00000000-0000-4000-8000-0000000000cc",
+      "status": "PASS",
+      "overflow": {
+        "width": 1366,
+        "scroll": 1366
+      },
+      "non_get_requests": 0,
+      "pageerrors": [],
+      "cancel_checked": false,
+      "evidence": "RAW3-RECEIPT.json",
+      "source": "09810e1fc40c1db7f30c7dd3ff4d07751e53e523"
+    },
+    {
+      "case": "transfer-detail",
+      "viewport": 1366,
+      "path": "/persediaan/transfer/00000000-0000-4000-8000-0000000000ca",
+      "status": "PASS",
+      "overflow": {
+        "width": 1366,
+        "scroll": 1366
+      },
+      "non_get_requests": 0,
+      "pageerrors": [],
+      "cancel_checked": false,
+      "evidence": "RAW3-RECEIPT.json",
+      "source": "09810e1fc40c1db7f30c7dd3ff4d07751e53e523"
+    },
+    {
+      "case": "transfer-correct",
+      "viewport": 1366,
+      "path": "/persediaan/transfer/00000000-0000-4000-8000-0000000000ca/koreksi",
+      "status": "PASS",
+      "overflow": {
+        "width": 1366,
+        "scroll": 1366
+      },
+      "non_get_requests": 0,
+      "pageerrors": [],
+      "cancel_checked": false,
+      "evidence": "RAW3-RECEIPT.json",
+      "source": "09810e1fc40c1db7f30c7dd3ff4d07751e53e523"
+    },
+    {
+      "case": "stock-card",
+      "viewport": 1366,
+      "path": "/persediaan/kartu-stok?gudang=00000000-0000-4000-8000-00000000000d&barang=33333333-3333-4333-8333-333333333333&tanggal=11-12-2026",
+      "status": "PASS",
+      "overflow": {
+        "width": 1366,
+        "scroll": 1366
+      },
+      "non_get_requests": 0,
+      "pageerrors": [],
+      "cancel_checked": false,
+      "evidence": "RAW4-RECEIPT.json",
+      "source": "09810e1fc40c1db7f30c7dd3ff4d07751e53e523"
+    },
+    {
+      "case": "opening-list",
+      "viewport": 390,
+      "path": "/persediaan/saldo-awal",
+      "status": "PASS",
+      "overflow": {
+        "width": 390,
+        "scroll": 390
+      },
+      "non_get_requests": 0,
+      "pageerrors": [],
+      "cancel_checked": false,
+      "evidence": "RECEIPT.json",
+      "source": "09810e1fc40c1db7f30c7dd3ff4d07751e53e523"
+    },
+    {
+      "case": "opening-new",
+      "viewport": 390,
+      "path": "/persediaan/saldo-awal/baru",
+      "status": "PASS",
+      "overflow": {
+        "width": 390,
+        "scroll": 390
+      },
+      "non_get_requests": 1,
+      "pageerrors": [],
+      "cancel_checked": false,
+      "evidence": "RECEIPT.json",
+      "source": "09810e1fc40c1db7f30c7dd3ff4d07751e53e523"
+    },
+    {
+      "case": "opening-status",
+      "viewport": 390,
+      "path": "/persediaan/saldo-awal/status/00000000-0000-4000-8000-0000000000cc",
+      "status": "PASS",
+      "overflow": {
+        "width": 390,
+        "scroll": 390
+      },
+      "non_get_requests": 0,
+      "pageerrors": [],
+      "cancel_checked": false,
+      "evidence": "RECEIPT.json",
+      "source": "09810e1fc40c1db7f30c7dd3ff4d07751e53e523"
+    },
+    {
+      "case": "opening-detail",
+      "viewport": 390,
+      "path": "/persediaan/saldo-awal/00000000-0000-4000-8000-0000000000c8",
+      "status": "PASS",
+      "overflow": {
+        "width": 390,
+        "scroll": 390
+      },
+      "non_get_requests": 0,
+      "pageerrors": [],
+      "cancel_checked": false,
+      "evidence": "RECEIPT.json",
+      "source": "09810e1fc40c1db7f30c7dd3ff4d07751e53e523"
+    },
+    {
+      "case": "opening-correct",
+      "viewport": 390,
+      "path": "/persediaan/saldo-awal/00000000-0000-4000-8000-0000000000c8/koreksi",
+      "status": "PASS",
+      "overflow": {
+        "width": 390,
+        "scroll": 390
+      },
+      "non_get_requests": 1,
+      "pageerrors": [],
+      "cancel_checked": false,
+      "evidence": "RECEIPT.json",
+      "source": "09810e1fc40c1db7f30c7dd3ff4d07751e53e523"
+    },
+    {
+      "case": "opening-history",
+      "viewport": 390,
+      "path": "/persediaan/saldo-awal/00000000-0000-4000-8000-0000000000c9",
+      "status": "PASS",
+      "overflow": {
+        "width": 390,
+        "scroll": 390
+      },
+      "non_get_requests": 0,
+      "pageerrors": [],
+      "cancel_checked": false,
+      "evidence": "RECEIPT.json",
+      "source": "09810e1fc40c1db7f30c7dd3ff4d07751e53e523"
+    },
+    {
+      "case": "transfer-list",
+      "viewport": 390,
+      "path": "/persediaan/transfer",
+      "status": "PASS",
+      "overflow": {
+        "width": 390,
+        "scroll": 390
+      },
+      "non_get_requests": 0,
+      "pageerrors": [],
+      "cancel_checked": false,
+      "evidence": "RECEIPT.json",
+      "source": "09810e1fc40c1db7f30c7dd3ff4d07751e53e523"
+    },
+    {
+      "case": "transfer-new",
+      "viewport": 390,
+      "path": "/persediaan/transfer/baru",
+      "status": "PASS",
+      "overflow": {
+        "width": 390,
+        "scroll": 390
+      },
+      "non_get_requests": 0,
+      "pageerrors": [],
+      "cancel_checked": false,
+      "evidence": "RECEIPT.json",
+      "source": "09810e1fc40c1db7f30c7dd3ff4d07751e53e523"
+    },
+    {
+      "case": "transfer-status",
+      "viewport": 390,
+      "path": "/persediaan/transfer/status/00000000-0000-4000-8000-0000000000cc",
+      "status": "PASS",
+      "overflow": {
+        "width": 390,
+        "scroll": 390
+      },
+      "non_get_requests": 0,
+      "pageerrors": [],
+      "cancel_checked": false,
+      "evidence": "RECEIPT.json",
+      "source": "09810e1fc40c1db7f30c7dd3ff4d07751e53e523"
+    },
+    {
+      "case": "transfer-detail",
+      "viewport": 390,
+      "path": "/persediaan/transfer/00000000-0000-4000-8000-0000000000ca",
+      "status": "PASS",
+      "overflow": {
+        "width": 390,
+        "scroll": 390
+      },
+      "non_get_requests": 0,
+      "pageerrors": [],
+      "cancel_checked": false,
+      "evidence": "RECEIPT.json",
+      "source": "09810e1fc40c1db7f30c7dd3ff4d07751e53e523"
+    },
+    {
+      "case": "transfer-correct",
+      "viewport": 390,
+      "path": "/persediaan/transfer/00000000-0000-4000-8000-0000000000ca/koreksi",
+      "status": "PASS",
+      "overflow": {
+        "width": 390,
+        "scroll": 390
+      },
+      "non_get_requests": 0,
+      "pageerrors": [],
+      "cancel_checked": false,
+      "evidence": "RECEIPT.json",
+      "source": "09810e1fc40c1db7f30c7dd3ff4d07751e53e523"
+    },
+    {
+      "case": "stock-card",
+      "viewport": 390,
+      "path": "/persediaan/kartu-stok?gudang=00000000-0000-4000-8000-00000000000d&barang=33333333-3333-4333-8333-333333333333&tanggal=11-12-2026",
+      "status": "PASS",
+      "overflow": {
+        "width": 390,
+        "scroll": 390
+      },
+      "non_get_requests": 0,
+      "pageerrors": [],
+      "cancel_checked": false,
+      "evidence": "RECEIPT.json",
+      "source": "09810e1fc40c1db7f30c7dd3ff4d07751e53e523"
+    }
+  ],
+  "fixture": "Actual app/router/header/renderers, read/identity adapters; normalized official opening input plus source-shaped display-only snapshot. Positive six-decimal Rp0 transfer case. No DB, costing, balance, tenant/RBAC or writer proof.",
+  "scope_states": "Opening current/historical/correction/new/list/request-unknown; Transfer pausedwrite/read/correction/list/new/request-unknown; stockcard date/warehouse/product filtered example.",
+  "diagnostic_errata": [
+    "Initialfixture referenced nonexistent request_result before server startup; corrected to actual SQL status reader.",
+    "Original correction snapshot omitted account label metadata required by item_row; added labels, no source or business change.",
+    "Hidden scaffolds/native desktop table duplicates required visible-control/card locators; successful profiles were preserved rather than repeated."
+  ],
+  "source_verification": "Final13profiles and prior7profiles include source/assets before-afterhashes; first4 retained within same immutable098 source pin and unchanged values used by those renderers. No complete historical source-journal preservation assertion.",
+  "cleanup": {
+    "owned_profiles_removed": true,
+    "servers_stopped": true,
+    "database_created": false
+  },
+  "full_ci": false,
+  "beta_touched": false
+}

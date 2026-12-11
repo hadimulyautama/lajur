@@ -1,0 +1,20 @@
+{
+  "basis": "7f4e75239d14161f34670e819d56ca878eb80178",
+  "unique_python_delta_and_reused_local_web_tests": 21,
+  "valid_results": "19 unchanged successful cases reused; corrected manufacturing portal fixture case passed; changed exact Decimal formatting case rerun and passed. No claim of one fresh final 21-case invocation.",
+  "earlier_fixture_failures": [
+    "Navigation assertion used only a sole current Retur stage, intentionally suppressed by shared helper; fixture enabled sibling invoice.",
+    "Portal assertion saw hidden loading scaffold form; narrowed to final visible streamed chunk.",
+    "Standalone baseline evidence initially returned str instead of HTMLResponse; corrected to include headers.",
+    "Baseline return heading check corrected to describe existing H1 inside React mount."
+  ],
+  "new_backend_delta_tests": 12,
+  "existing_local_web_tests": 9,
+  "extended_selected_tests": 53,
+  "extended_result_file": "OWNED-FLOW-TESTS.json",
+  "frontend_tests": 7,
+  "frontend_result_file": "RETURN-HEADING-TESTS.json",
+  "typescript_vite_build": "PASS npm run build (tsc --noEmit + Vite); existing Bootstrap Sass deprecation warnings only",
+  "database": "No database created or used by current presentation slice. All HTTP principals/writers synthetic/mocked. No Beta/production business POST.",
+  "full_ci": false
+}

@@ -1,0 +1,47 @@
+{
+  "status": "PASS_SHARED_BROWSER",
+  "head": "3775100651a50d358844f750bcedf67fac95ffc8",
+  "source_hashes": {
+    "rebuild/app/header_navigasi.py": "59cf7d6274a7b5b6c9fc39f1611efb098fa0015f60fda6beae008410f038b13d",
+    "rebuild/app/web.py": "9f1275f5052aafba694cd45042c820ea5276103323a00b9fd7cad72a072a0b3f",
+    "rebuild/app/pembelian_aset65_web.py": "4dfeaa6e9c4b21f1fcbe37244c5fbd44674f1d834763317c19fb5ac03f2c6ceb",
+    "rebuild/app/pembelian_aset65_ui.py": "bc60a4bd4b0eaf08969c369050437233ff60c48a90745f6a6b10c9b30ac5daf7",
+    "rebuild/app/pembelian_bayar_web.py": "27e8a040db47bb21881dcb8d661b639ec41fdaa183e9b5b04c60a9037d2280a2",
+    "rebuild/app/list_paging.py": "fdbce6479666f04376b515bec3b6457537ff897c6e6898e9eb0cf88ca3e721c9"
+  },
+  "checks": [
+    {
+      "viewport": 1366,
+      "case": "plain progress removed; initial4tabs and h1 stable across read",
+      "status": "PASS"
+    },
+    {
+      "viewport": 1366,
+      "case": "asset failure replaces scaffold with error/retry and keepsnav",
+      "status": "PASS"
+    },
+    {
+      "viewport": 1366,
+      "case": "failed form framework hidden; retry context retained",
+      "status": "PASS"
+    },
+    {
+      "viewport": 390,
+      "case": "plain progress removed; initial4tabs and h1 stable across read",
+      "status": "PASS"
+    },
+    {
+      "viewport": 390,
+      "case": "asset failure replaces scaffold with error/retry and keepsnav",
+      "status": "PASS"
+    },
+    {
+      "viewport": 390,
+      "case": "failed form framework hidden; retry context retained",
+      "status": "PASS"
+    }
+  ],
+  "findings": [],
+  "scope": "real WebKit; actual stream/header/list/assets-detail renderers with read-only identity/data boundary adapters; not native DB/auth/business proof",
+  "beta_touched": false
+}
