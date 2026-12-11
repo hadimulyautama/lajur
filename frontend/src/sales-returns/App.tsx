@@ -1,3 +1,4 @@
+import {LoadingStatus} from '../components/LoadingStatus';
 import {useEffect,useState} from 'react';
 import {useInfiniteQuery,useQuery,useQueryClient} from '@tanstack/react-query';
 import {Link,Route,Routes,useLocation,useNavigate,useParams} from 'react-router-dom';
@@ -7,7 +8,7 @@ import {ReturnForm} from './ReturnForm';
 import {SalesReturnRecovery} from './Recovery';
 import {accessChanged,call,date,pending,rupiah,scope,type Pending,type InvalidPending,type Schema,type Session} from './api';
 const key=(s:Session)=>['sales-returns',...scope(s)];
-function State({error,retry}:{error?:unknown;retry?:()=>void}){return <section className="receiving-section"><p role={error?'alert':'status'}>{error instanceof Error?error.message:error?'Data belum dapat dimuat.':'Memuat data…'}</p>{!!error&&retry&&<button type="button" className="btn btn-outline-secondary" onClick={retry}>Coba lagi</button>}</section>;}
+function State({error,retry}:{error?:unknown;retry?:()=>void}){if(!error)return <LoadingStatus/>;return <section className="receiving-section"><p role={error?'alert':'status'}>{error instanceof Error?error.message:'Data belum dapat dimuat.'}</p>{!!error&&retry&&<button type="button" className="btn btn-outline-secondary" onClick={retry}>Coba lagi</button>}</section>;}
 function Lists({session,access,sources=false}:{session:Session;access:()=>void;sources?:boolean}){
  if(sources)return <PagedTransactions<Schema['SalesReturnSourceSummary']> identity={[...scope(session),'sales-return-sources']} title="Pilih Pengiriman" description="Retur barang yang sudah dikirim dan belum seluruhnya ditagih. Satu retur memakai satu Pengiriman sumber." empty="Tidak ada Pengiriman yang cocok." searchLabel="Cari nomor atau pelanggan" partyLabel="Pelanggan / nomor" onAccessLost={access}
   load={(q,page,size,signal)=>call<Schema['SalesReturnSourcePage']>('/sources?'+new URLSearchParams({q,page:String(page),per_page:String(size)}),session,signal)}

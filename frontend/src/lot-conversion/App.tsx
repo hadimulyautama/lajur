@@ -1,3 +1,4 @@
+import {LoadingStatus} from '../components/LoadingStatus';
 import { Fragment, useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { useInfiniteQuery, useQuery, useQueryClient } from '@tanstack/react-query';
 import { useForm } from 'react-hook-form';
@@ -40,7 +41,7 @@ export function baseQuantity(quantity: string, ratio: RatioSnapshot | null): str
   return validQuantity(result) ? result : null;
 }
 function State({ error, retry }: { error?: unknown; retry?: () => void }) {
-  return <section className="receiving-section"><p role={error ? 'alert' : 'status'}>{error instanceof Error ? error.message : error ? 'Data belum dapat dimuat.' : 'Memuat data…'}</p>{!!error && retry && <button className="btn btn-outline-secondary" type="button" onClick={retry}>Coba lagi</button>}</section>;
+  if(!error)return <LoadingStatus/>;return <section className="receiving-section"><p role={error ? 'alert' : 'status'}>{error instanceof Error ? error.message : 'Data belum dapat dimuat.'}</p>{!!error && retry && <button className="btn btn-outline-secondary" type="button" onClick={retry}>Coba lagi</button>}</section>;
 }
 function fieldLabel(field: string): string {
   const material = field.match(/^input\.materials\.(\d+)/), side = field.match(/^input\.byproducts\.(\d+)/), process = field.match(/^input\.process_costs\.(\d+)/);

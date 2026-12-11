@@ -17,5 +17,5 @@ def page(request:Request,rest:str=''):
     if active[1]is None:raise HTTPException(403,'Pilih perusahaan terlebih dahulu.')
     assets=frontend_assets.purchasing_markup()
     if not assets:raise HTTPException(503,'Halaman Pembelian belum tersedia. Tidak ada perubahan disimpan.')
-    body='<div id="lajur-purchasing"><h1>Pembelian</h1><p role="status">Memuat transaksi Pembelian…</p></div><noscript><p>Tagihan dari penerimaan dan Retur membutuhkan JavaScript. Tidak ada transaksi disimpan. Aktifkan JavaScript untuk melanjutkan.</p><p><a href="/pembelian/tagihan?native=1">Buka tagihan langsung tanpa JavaScript</a>. Daftar ini hanya memuat tagihan langsung.</p></noscript>'+assets
+    body='<div id="lajur-purchasing"><h1>Pembelian</h1>'+frontend_assets.loading_status()+'</div><noscript><p>Tagihan dari penerimaan dan Retur membutuhkan JavaScript. Tidak ada transaksi disimpan. Aktifkan JavaScript untuk melanjutkan.</p><p><a href="/pembelian/tagihan?native=1">Buka tagihan langsung tanpa JavaScript</a>. Daftar ini hanya memuat tagihan langsung.</p></noscript>'+assets
     response=web._page('Pembelian',body,active,frontend_header=True);response.headers['Cache-Control']='no-store';return response

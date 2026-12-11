@@ -1,3 +1,4 @@
+import {LoadingStatus} from '../components/LoadingStatus';
 import {sourceReturn} from './navigation';
 import {useEffect,useRef,useState} from 'react';
 import {useInfiniteQuery,useQuery,useQueryClient} from '@tanstack/react-query';
@@ -9,7 +10,7 @@ const base='/uangsupplier';
 const labels={advance_refund:'Pengembalian sisa DP',batch_payment:'Pembayaran beberapa tagihan',single_payment:'Pembayaran tagihan'};
 const kindOf=(v:unknown):Schema['MoneyKind']|undefined=>v==='advance_refund'||v==='batch_payment'?v:undefined;
 export const queryPrefix=(s:Session)=>['supplier-money',...scope(s)];
-function State({error,retry}:{error?:unknown;retry?:()=>void}){return <section className="receiving-section"><p role={error?'alert':'status'}>{error instanceof Error?error.message:error?'Data belum dapat dimuat.':'Memuat data…'}</p>{!!error&&retry&&<button className="btn btn-outline-secondary" onClick={retry}>Coba lagi</button>}</section>;}
+function State({error,retry}:{error?:unknown;retry?:()=>void}){if(!error)return <LoadingStatus/>;return <section className="receiving-section"><p role={error?'alert':'status'}>{error instanceof Error?error.message:'Data belum dapat dimuat.'}</p>{!!error&&retry&&<button className="btn btn-outline-secondary" onClick={retry}>Coba lagi</button>}</section>;}
 function backPath(raw:unknown,fallback?:unknown){return sourceReturn(raw,fallback).path;}
 function leave(navigate:ReturnType<typeof useNavigate>,to:string,replace=false){const target=sourceReturn(to);if(target.outsideWorkspace)window.location.assign(target.path);else navigate(target.path,{replace});}
 function Back({to=base}:{to?:string}){const target=sourceReturn(to);return target.outsideWorkspace?<a className="btn btn-outline-secondary" href={target.path}>← Kembali</a>:<Link className="btn btn-outline-secondary" to={target.path}>← Kembali</Link>;}

@@ -161,7 +161,7 @@ def edit(request:Request,ident:UUID):
             if not record['can_edit']:raise HTTPException(409,record['blocked_reason'])
             reads.decorate_order(conn,source);values=forms.initial(active,request,source,record);values['id']=ident;opts=reads.options(conn,source,values)
         return view.editor(source,ident,values,opts)
-    return web._stream_page('Ubah Pengiriman',active,request,load,'<section class="panel"><h2>Ubah Pengiriman</h2><p>Memuat data…</p></section>',fixed=view.header())
+    return web._stream_page('Ubah Pengiriman',active,request,load,'',fixed=view.header())
 
 @router.get(BASE+'/{ident}/hapus')
 def delete_confirmation(request:Request,ident:UUID):

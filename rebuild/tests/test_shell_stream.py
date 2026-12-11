@@ -21,6 +21,13 @@ class StreamTests(unittest.IsolatedAsyncioTestCase):
             response = web._stream_page('Draf', ('actor','company','csrf'), request, lambda: calls.append(1) or '<p>data</p>')
             first = await anext(response.body_iterator)
             self.assertIn('Memuat', first)
+            # Pending status remains detectable by Back restoration, with no
+            # visible panel or vertical space ahead of the usable scaffold.
+            self.assertIn('id="loading-state" role="status"', first)
+            self.assertIn('position:absolute;width:1px;height:1px', first)
+            self.assertIn('clip-path:inset(50%)', first)
+            self.assertNotIn('class="panel state"', first)
+
             self.assertEqual(calls, [])
             second = await anext(response.body_iterator)
             self.assertIn('<p>data</p>', second)

@@ -1,0 +1,184 @@
+{
+  "status": "VERIFIED_HTTP_GENUINE_TENANT_CHOICES",
+  "cases": [
+    {
+      "role": "a",
+      "normal_login": true,
+      "company_selected": true,
+      "shell": 200,
+      "bootstrap": 200,
+      "choices": {
+        "warehouses": 6,
+        "formulas": 7,
+        "products": 17,
+        "accounts": 7,
+        "documents": 10
+      },
+      "cross_tenant_header": 409,
+      "missing_company": 409
+    },
+    {
+      "role": "b",
+      "normal_login": true,
+      "company_selected": true,
+      "shell": 200,
+      "bootstrap": 200,
+      "choices": {
+        "warehouses": 0,
+        "formulas": 0,
+        "products": 0,
+        "accounts": 0,
+        "documents": 0
+      },
+      "cross_tenant_header": 409,
+      "missing_company": 409
+    }
+  ],
+  "requests": [
+    {
+      "method": "GET",
+      "path": "/login",
+      "status": 200
+    },
+    {
+      "method": "POST",
+      "path": "/login",
+      "status": 303
+    },
+    {
+      "method": "GET",
+      "path": "/perusahaan",
+      "status": 200
+    },
+    {
+      "method": "POST",
+      "path": "/perusahaan",
+      "status": 303
+    },
+    {
+      "method": "GET",
+      "path": "/manufaktur/konversi/baru",
+      "status": 200
+    },
+    {
+      "method": "GET",
+      "path": "/api/v1/inventory/lot-conversions/bootstrap",
+      "status": 200
+    },
+    {
+      "method": "GET",
+      "path": "/api/v1/inventory/lot-conversions/warehouses?q=&page=1&per_page=20",
+      "status": 200
+    },
+    {
+      "method": "GET",
+      "path": "/api/v1/inventory/lot-conversions/formulas?q=&page=1&per_page=20",
+      "status": 200
+    },
+    {
+      "method": "GET",
+      "path": "/api/v1/inventory/lot-conversions/formulas/25e63b33-f6c5-41c4-a8e5-0c989d4528f9",
+      "status": 200
+    },
+    {
+      "method": "GET",
+      "path": "/api/v1/inventory/lot-conversions/products?q=&page=1&per_page=20",
+      "status": 200
+    },
+    {
+      "method": "GET",
+      "path": "/api/v1/inventory/lot-conversions/accounts?q=&page=1&per_page=20",
+      "status": 200
+    },
+    {
+      "method": "GET",
+      "path": "/api/v1/inventory/lot-conversions/documents?q=&page=1&per_page=20",
+      "status": 200
+    },
+    {
+      "method": "GET",
+      "path": "/api/v1/inventory/lot-conversions/warehouses",
+      "status": 409
+    },
+    {
+      "method": "GET",
+      "path": "/api/v1/inventory/lot-conversions/warehouses",
+      "status": 409
+    },
+    {
+      "method": "GET",
+      "path": "/login",
+      "status": 200
+    },
+    {
+      "method": "POST",
+      "path": "/login",
+      "status": 303
+    },
+    {
+      "method": "GET",
+      "path": "/perusahaan",
+      "status": 200
+    },
+    {
+      "method": "POST",
+      "path": "/perusahaan",
+      "status": 303
+    },
+    {
+      "method": "GET",
+      "path": "/manufaktur/konversi/baru",
+      "status": 200
+    },
+    {
+      "method": "GET",
+      "path": "/api/v1/inventory/lot-conversions/bootstrap",
+      "status": 200
+    },
+    {
+      "method": "GET",
+      "path": "/api/v1/inventory/lot-conversions/warehouses?q=&page=1&per_page=20",
+      "status": 200
+    },
+    {
+      "method": "GET",
+      "path": "/api/v1/inventory/lot-conversions/formulas?q=&page=1&per_page=20",
+      "status": 200
+    },
+    {
+      "method": "GET",
+      "path": "/api/v1/inventory/lot-conversions/products?q=&page=1&per_page=20",
+      "status": 200
+    },
+    {
+      "method": "GET",
+      "path": "/api/v1/inventory/lot-conversions/accounts?q=&page=1&per_page=20",
+      "status": 200
+    },
+    {
+      "method": "GET",
+      "path": "/api/v1/inventory/lot-conversions/documents?q=&page=1&per_page=20",
+      "status": 200
+    },
+    {
+      "method": "GET",
+      "path": "/api/v1/inventory/lot-conversions/warehouses",
+      "status": 409
+    },
+    {
+      "method": "GET",
+      "path": "/api/v1/inventory/lot-conversions/warehouses",
+      "status": 409
+    }
+  ],
+  "business_tables_unchanged": 213,
+  "business_fingerprint": "f3f0a875aabd08f100915d1ccb09f961df6a0b4357f7a0384d39ade5436927a5",
+  "registry": "12cb15cffbc9618109742d7a35491b84011f7e48bbb08a735bb84839a73aa0fc",
+  "unbalanced_journals": 0,
+  "business_posts": 0,
+  "workers_enabled": false,
+  "full_ci": false,
+  "beta_touched": false,
+  "operation": "cf2bb1e0fc46446fae469c864cf5d8fa",
+  "source_sha256": "9063446139080d8953ad43140770e8956972d3088b342e36b6442c2f19dc1755"
+}

@@ -15,7 +15,7 @@ def page(request:Request,rest:str=''):
     if active[1]is None:raise HTTPException(403,'Pilih perusahaan terlebih dahulu.')
     assets=frontend_assets.receiving_markup()
     if not assets:raise HTTPException(503,'Halaman Penerimaan belum tersedia. Tidak ada perubahan disimpan.')
-    body='<div id="lajur-receiving" data-settlements="'+('1'if os.getenv('LAJUR_PURCHASING69_ENABLED')=='1'else'0')+'"><h1>Pembelian</h1><p role="status">Memuat Penerimaan Barang…</p></div><noscript><p>Penerimaan Barang membutuhkan JavaScript. Tidak ada transaksi disimpan. Aktifkan JavaScript untuk melanjutkan.</p></noscript>'+assets
+    body='<div id="lajur-receiving" data-settlements="'+('1'if os.getenv('LAJUR_PURCHASING69_ENABLED')=='1'else'0')+'"><h1>Pembelian</h1>'+frontend_assets.loading_status()+'</div><noscript><p>Penerimaan Barang membutuhkan JavaScript. Tidak ada transaksi disimpan. Aktifkan JavaScript untuk melanjutkan.</p></noscript>'+assets
     response=web._page('Pembelian',body,active,frontend_header=True)
     response.headers['Cache-Control']='no-store'
     return response

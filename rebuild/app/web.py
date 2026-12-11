@@ -151,7 +151,7 @@ def _stream_page(title, session, request, loader, scaffold='', *, fixed='', retr
     query = getattr(request.url, 'query', '') if retry_query is None else retry_query
     retry_path = request.url.path + ('?' + query if query else '')
     def generate():
-        yield prefix + fixed + '<div id="loading-state" class="panel state" role="status">Memuat data…</div><div id="page-scaffold">'+scaffold+'</div>'
+        yield prefix + fixed + frontend_assets.loading_status('loading-state')+'<div id="page-scaffold">'+scaffold+'</div>'
         try:
             if _session(request)[:2] != session[:2]: raise ValueError('company changed')
             content = loader()

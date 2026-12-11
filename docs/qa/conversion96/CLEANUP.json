@@ -1,0 +1,12 @@
+{
+  "status": "VERIFIED_COMPLETED_FIXTURE_CLEANUP",
+  "containers": [
+    "0066dc8f39d78039043dce96d0f1a6543e368e38ed1513d583a6f7a693f2e01a",
+    "e7cf2a96c356ffdde42bb48aa492aad33c2851569166b9b00df1f274795fa50d"
+  ],
+  "operation": "cf2bb1e0fc46446fae469c864cf5d8fa",
+  "proof": "HTTP-READONLY.json",
+  "source_fixtures_untouched": true,
+  "beta_touched": false,
+  "removed_containers": 2
+}
