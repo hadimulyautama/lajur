@@ -1,0 +1,7 @@
+{
+  "status": "STOP_READBACK_NO_RETRY",
+  "exit": 1,
+  "error": "Traceback (most recent call last):\n  File \"<string>\", line 20, in <module>\nAssertionError\n",
+  "operation": "609419b537364ed296eb19ee46c17237",
+  "reconciliation": "Identity read acknowledged, zero write intents. Tenant B already contains two unrelated synthetic products without profiles; new random IDs are disjoint. No need to require an entirely empty product catalog."
+}

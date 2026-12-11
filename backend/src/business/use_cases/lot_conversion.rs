@@ -12,6 +12,7 @@ impl<R:LotConversionRepository> LotConversion<R>{
     pub async fn preview(&self,actor:&Actor,p:Command,today:Day)->Result<Preview,Failure>{let p=validate(actor,p,today,false)?;self.repository.preview(actor,&p).await}
     pub async fn apply(&self,actor:&Actor,p:Command,today:Day)->Result<Applied,Failure>{let p=validate(actor,p,today,true)?;self.repository.apply(actor,&p).await}
     pub async fn cancel(&self,actor:&Actor,p:Command,today:Day)->Result<Outcome,Failure>{let p=validate(actor,p,today,true)?;self.repository.cancel(actor,&p).await}
+    pub async fn availability(&self,actor:&Actor,q:AvailabilityQuery,today:Day)->Result<AvailabilityReply,Failure>{let q=validate_availability(actor,q,today)?;self.repository.availability(actor,&q).await}
     pub async fn read(&self,actor:&Actor,q:ReadQuery)->Result<ReadReply,Failure>{let q=validate_read(actor,q)?;self.repository.read(actor,&q).await}
 }
 fn amount(raw:&str,field:&str)->Result<u64,Failure>{let n=minor(raw,field)?;if n>MAX_AMOUNT_MINOR{return Err(Failure::invalid(field,"Nilai melampaui batas jurnal."))}Ok(n)}
@@ -211,5 +212,38 @@ mod tests {
         assert_eq!(serde_json::to_value(BookMethod::Fifo).unwrap(),"FIFO");assert!(serde_json::from_str::<BookMethod>("\"SELECTED_LOT\"").is_err());
         let lot=Lot{lot_id:id(20),revision:1,product:crate::business::models::reads::Choice{value:id(12).to_string(),label:"Gabah".into()},warehouse:crate::business::models::reads::Choice{value:id(10).to_string(),label:"Gudang".into()},label:"Lot belum teridentifikasi".into(),base_unit:"kg".into(),available_quantity_base:"10000".into(),operational_cost_minor:None,origin:LotOrigin{kind:OriginKind::Unidentified,document_id:None,number:None,document_date:None,stock_recognized_on:None,detail_path:None,supplier_batch:None},origin_quantity_base:"10000".into(),origin_operational_cost_minor:None};
         let wire=serde_json::to_value(&lot).unwrap();assert!(wire["operational_cost_minor"].is_null());assert!(wire["origin"]["document_id"].is_null());let mut zero=lot;zero.operational_cost_minor=Some("0".into());assert_eq!(serde_json::to_value(zero).unwrap()["operational_cost_minor"],"0");
+    }
+}
+
+/// One closed date/formula/warehouse context. SQL resolves all material ratios.
+pub fn validate_availability(actor:&Actor,q:AvailabilityQuery,today:Day)->Result<ValidatedAvailability,Failure>{
+    crate::business::services::authority::require_company_admin(actor,&q.company)?;
+    if Day::parse(&q.date,"date")?>today{return Err(Failure::invalid("date","Tanggal tidak boleh di masa depan."))}
+    if q.formula_revision==0||q.formula_revision>1_000_000{return Err(Failure::invalid("formula_revision","Versi formula tidak sah."))}
+    if q.page==0||q.page>100_000||![10,20,50,100].contains(&q.per_page){return Err(Failure::invalid("page","Halaman tidak sah."))}
+    text(&q.q,120,false,"q")?;
+    if q.product.is_none()&&(!q.q.is_empty()||q.page!=1||q.per_page!=20){return Err(Failure::invalid("filter","Ringkasan tidak dipaginasi."))}
+    Ok(ValidatedAvailability(q))
+}
+
+#[cfg(test)]mod availability_tests {
+    use super::*;
+    fn id(n:u32)->Id{Id::parse(&format!("{n:08x}-1111-4111-8111-111111111111"),"id").unwrap()}
+    fn actor()->Actor{Actor{id:id(1),company:id(2),company_admin:true}}
+    fn query()->AvailabilityQuery{AvailabilityQuery{company:id(2),warehouse:id(3),date:"2026-12-10".into(),formula:id(4),formula_revision:1,product:None,q:String::new(),page:1,per_page:20}}
+    fn today()->Day{Day::parse("2026-12-11","today").unwrap()}
+    #[test]fn date_is_real_not_future_and_never_replaced_by_today(){
+        let p=validate_availability(&actor(),query(),today()).unwrap();assert_eq!(p.query().date,"2026-12-10");
+        for raw in ["2026-02-29","2026-12-12","today",""]{let mut q=query();q.date=raw.into();assert!(validate_availability(&actor(),q,today()).is_err())}
+    }
+    #[test]fn authority_remains_current_actor_and_company(){
+        let mut a=actor();a.company_admin=false;assert_eq!(validate_availability(&a,query(),today()).unwrap_err().code,"forbidden");
+        let mut q=query();q.company=id(99);assert_eq!(validate_availability(&actor(),q,today()).unwrap_err().code,"forbidden");
+    }
+    #[test]fn summary_has_no_pagination_and_lot_read_is_bounded(){
+        let mut q=query();q.page=2;assert!(validate_availability(&actor(),q.clone(),today()).is_err());
+        q.product=Some(id(5));assert!(validate_availability(&actor(),q.clone(),today()).is_ok());
+        for size in [0,15,200]{q.per_page=size;assert!(validate_availability(&actor(),q.clone(),today()).is_err())}
+        q.per_page=20;q.formula_revision=0;assert!(validate_availability(&actor(),q,today()).is_err());
     }
 }

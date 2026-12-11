@@ -1,0 +1,7 @@
+{
+  "status": "STOP_READBACK_NO_RETRY",
+  "exit": 1,
+  "error": "Traceback (most recent call last):\n  File \"<string>\", line 14, in <module>\n  File \"<string>\", line 12, in facts\n  File \"<string>\", line 11, in query\n  File \"/usr/local/lib/python3.12/dist-packages/psycopg/connection.py\", line 304, in execute\n    raise ex.with_traceback(None)\npsycopg.errors.InsufficientPrivilege: permission denied for table versi_konversi_lot72\n",
+  "operation": "609419b537364ed296eb19ee46c17237",
+  "reconciliation": "Observer requested a private version table; app role correctly denied. No writes attempted. Count documents using the authorized public read facade instead; no GRANT or role switch."
+}

@@ -1,5 +1,5 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
-import { act, render, screen, waitFor } from '@testing-library/react';
+import { act, fireEvent, render, screen, waitFor, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
 import { createMemoryRouter, RouterProvider } from 'react-router-dom';
@@ -11,7 +11,7 @@ const id = (n: number) => n.toString(16).padStart(8, '0') + '-1111-4111-8111-111
 const session: Session = { api_version: '1', actor_id: id(1), company_id: id(2), company_name: 'Perusahaan QA', csrf_token: 'qa-csrf', today: '2026-12-09', capabilities: { read: true, write: true } };
 const warehouse = { value: id(10), label: 'Gudang contoh' }, product = { value: id(11), label: 'Beras QA' }, materialProduct = { value: id(12), label: 'Gabah QA' };
 const formula: Schema['Formula'] = { product, revision: 2, output: { quantity: '6.7', unit: 'kg' }, materials: [{ product: materialProduct, quantity: '10', unit: 'kg', base_unit: 'kg', ratio_source: '1', ratio_base: '1' }], byproducts: [] };
-const lot: LotDisplaySource = { lot_id: id(20), revision: 3, product: materialProduct, warehouse, label: 'LOT-QA', base_unit: 'kg', available_quantity_base: '100', operational_cost_minor: null, origin_quantity_base: '100', origin_operational_cost_minor: null, origin: { kind: 'unidentified', document_id: null, number: null, document_date: null, stock_recognized_on: null, detail_path: null, supplier_batch: null }, context_key: lotContextKey({ actor_id: session.actor_id, company_id: session.company_id, product_id: materialProduct.value, warehouse_id: warehouse.value }) };
+const lot: LotDisplaySource = { lot_id: id(20), revision: 3, product: materialProduct, warehouse, label: 'LOT-QA', base_unit: 'kg', available_quantity_base: '100', operational_cost_minor: null, origin_quantity_base: '100', origin_operational_cost_minor: null, origin: { kind: 'unidentified', document_id: null, number: null, document_date: null, stock_recognized_on: null, detail_path: null, supplier_batch: null }, context_key: lotContextKey({ actor_id: session.actor_id, company_id: session.company_id, product_id: materialProduct.value, warehouse_id: warehouse.value, date: session.today }) };
 const input: Schema['Input'] = { warehouse_id: warehouse.value, date: session.today, manufactured_product_id: product.value, formula_revision: 2, reference: 'QA konversi', output: { quantity: '6.7', unit: 'kg' }, materials: [{ product_id: materialProduct.value, unit: 'kg', quantity: '10', lots: [{ lot_id: lot.lot_id, revision: lot.revision, quantity_base: '10' }] }], process_costs: [], byproducts: [], book_allocation_basis: '', operational_allocation: null };
 const exact: Pending['command'] = { company_id: session.company_id, request_id: id(3), event_id: id(4), document_id: id(5), revision: 0, action: 'create', reason: '', fingerprint: 'a'.repeat(64), input };
 const draft: Pending = { version: 1, actor_id: session.actor_id, company_id: session.company_id, request_id: exact.request_id, event_id: exact.event_id, document_id: exact.document_id, command: exact, display: { label: product.label, date: input.date, reference: input.reference }, editor: { warehouse, formula, lots: [[lot]] } };
@@ -34,6 +34,7 @@ function mockHttp(handler?: (request: RequestRecord) => Response | Promise<Respo
     if (request.path === '/documents/' + exact.document_id) return response(original);
     if (request.path.startsWith('/documents/' + exact.document_id + '/lots?')) return response({ items: [{ ...lot, lot_id: id(21), label: 'LOT-KOREKSI', revision: 2 }], pagination: { page: 1, per_page: 20, more: false, total: 1 } });
     if (request.path.startsWith('/documents/' + exact.document_id + '/history?')) return response({ items: [], pagination: { page: 1, per_page: 20, more: false, total: 0 } });
+    if (request.path.startsWith('/availability?')) { const params = new URLSearchParams(request.path.split('?')[1]); return response({ context: { company_id: session.company_id, warehouse_id: params.get('warehouse_id'), date: params.get('date'), manufactured_product_id: params.get('manufactured_product_id'), formula_revision: Number(params.get('formula_revision')) }, checked_at: '2026-12-09T00:00:00Z', fingerprint: 'c'.repeat(64), materials: formula.materials.map((m, i) => ({ ordinal: i + 1, product_id: m.product.value, unit: m.unit, base_unit: m.base_unit, ratio_source: m.ratio_source, ratio_base: m.ratio_base, available_quantity_base: '100', state: 'ready', reason: null })) }); }
     throw new Error('Unexpected HTTP fixture ' + request.path);
   }));
   return calls;
@@ -289,5 +290,31 @@ describe('Navigasi dan penolakan aman (HTTP mock)', () => {
     const calls = mockHttp(); formSetup({ stored: newer, action: 'update', editor: editorFromDetail(newer, session), draft: saved });
     expect(screen.getByLabelText('Referensi')).toHaveValue('Usulan operator lama'); expect(screen.getByText(/Isian pemulihan berasal dari versi dokumen sebelumnya/)).toBeInTheDocument();
     expect(screen.getByRole('button', { name: 'Simpan Perubahan' })).toBeDisabled(); expect(calls.some(c => c.path === '/preview' || c.path === '/apply')).toBe(false);
+  });
+});
+
+describe('Dated stock readiness delta through the form', () => {
+  const availability = (path: string, qty: string) => { const p = new URLSearchParams(path.split('?')[1]); return { context: { company_id: session.company_id, warehouse_id: p.get('warehouse_id'), date: p.get('date'), manufactured_product_id: p.get('manufactured_product_id'), formula_revision: Number(p.get('formula_revision')) }, checked_at: '2026-12-09T00:00:00Z', fingerprint: 'd'.repeat(64), materials: formula.materials.map((m, i) => ({ ordinal: i + 1, product_id: m.product.value, unit: m.unit, base_unit: m.base_unit, ratio_source: m.ratio_source, ratio_base: m.ratio_base, available_quantity_base: qty, state: 'ready', reason: null })) }; };
+  it('ignores an old date response arriving after the new date and invalidates old lot selections', async () => {
+    const reads: { path: string; finish: (r: Response) => void }[] = [];
+    const calls = mockHttp(r => r.path.startsWith('/availability?') ? new Promise<Response>(finish => reads.push({ path: r.path, finish })) : undefined);
+    const { container } = formSetup(); await waitFor(() => expect(reads).toHaveLength(1));
+    fireEvent.change(screen.getByLabelText('Tanggal konversi'), { target: { value: '2026-12-08' } }); await waitFor(() => expect(reads).toHaveLength(2));
+    await act(async () => reads[1].finish(response(availability(reads[1].path, '0'))));
+    const summary = container.querySelector('.conversion-stock-readiness')!;
+    await waitFor(() => expect(within(summary as HTMLElement).getByText('0 kg')).toBeInTheDocument());
+    await act(async () => reads[0].finish(response(availability(reads[0].path, '99999'))));
+    expect(within(summary as HTMLElement).queryByText('99.999 kg')).not.toBeInTheDocument();
+    expect(screen.getByLabelText('Referensi')).toHaveValue(input.reference);
+    expect(screen.getByRole('textbox', { name: 'Jumlah dari lot LOT-QA (kg)' })).toHaveValue('10');
+    expect(screen.getByRole('button', { name: 'Simpan Konversi' })).toBeDisabled(); expect(calls.filter(r => r.path === '/apply')).toHaveLength(0);
+  });
+  it('failed stock read stays unknown, keeps all input, and Batal sends no business write', async () => {
+    const calls = mockHttp(r => r.path.startsWith('/availability?') ? response({ code: 'unavailable', message: 'Stok belum dapat diperiksa.', fields: [], request_id: null }, 503) : undefined);
+    const { user, container, cancelled } = formSetup(); await screen.findByText(/Stok belum dapat diperiksa/);
+    const summary = container.querySelector('.conversion-stock-readiness')!;
+    expect(within(summary as HTMLElement).queryByText('0 kg')).not.toBeInTheDocument(); expect(within(summary as HTMLElement).getByRole('button', { name: 'Coba lagi' })).toBeEnabled();
+    expect(screen.getByLabelText('Jumlah bahan 1 (kg)')).toHaveValue('10');
+    await user.click(screen.getByRole('button', { name: 'Batal' })); expect(cancelled).toHaveBeenCalledOnce(); expect(calls.filter(r => r.path === '/apply')).toHaveLength(0);
   });
 });

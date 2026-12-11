@@ -1,0 +1,6 @@
+{
+  "status": "STOP_READBACK_NO_RETRY",
+  "exit": 1,
+  "error": "Traceback (most recent call last):\n  File \"<string>\", line 30, in <module>\n  File \"<string>\", line 17, in call\n  File \"/usr/local/lib/python3.12/dist-packages/psycopg/connection.py\", line 304, in execute\n    raise ex.with_traceback(None)\npsycopg.errors.InvalidParameterValue: Satuan bukan milik barang ini\nCONTEXT:  PL/pgSQL function lajur.baris_manufaktur28(uuid,uuid,text,text,uuid,integer,boolean) line 10 at RAISE\nPL/pgSQL function lajur.snapshot_formula_manufaktur28(uuid,uuid,integer,jsonb) line 19 at assignment\nPL/pgSQL function lajur.simpan_produk_manufaktur(uuid,uuid,integer,integer,jsonb,jsonb) line 37 at assignment\n",
+  "operation": "609419b537364ed296eb19ee46c17237"
+}

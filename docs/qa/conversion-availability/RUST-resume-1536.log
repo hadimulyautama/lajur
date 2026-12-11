@@ -1,0 +1,13 @@
+   Compiling lajur-api v0.1.0 (/build/backend)
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 18.25s
+     Running unittests src/lib.rs (target/debug/deps/app-7321e7f9c735bab4)
+
+running 5 tests
+test business::use_cases::lot_conversion::availability_tests::authority_remains_current_actor_and_company ... ok
+test business::use_cases::lot_conversion::availability_tests::date_is_real_not_future_and_never_replaced_by_today ... ok
+test business::use_cases::lot_conversion::availability_tests::summary_has_no_pagination_and_lot_read_is_bounded ... ok
+test persistence::dao::receiving::conversion_availability_tests::stock_read_cannot_open_write_transaction ... ok
+test presentation::controllers::lot_conversion::availability_http_tests::read_context_cannot_override_identity_or_supply_capacity ... ok
+
+test result: ok. 5 passed; 0 failed; 0 ignored; 0 measured; 155 filtered out; finished in 0.05s
+

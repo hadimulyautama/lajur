@@ -1,0 +1,11 @@
+   Compiling lajur-api v0.1.0 (/build/backend)
+warning: unused import: `financial_document::DocumentAction`
+ --> src/business/use_cases/sales_returns.rs:2:28
+  |
+2 |     models::{Actor,Failure,financial_document::DocumentAction,sales_returns::{Applied,Command,Preview,ReadKind,ReadQuery,ReadReply,Va...
+  |                            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  |
+  = note: `#[warn(unused_imports)]` (part of `#[warn(unused)]`) on by default
+
+warning: `lajur-api` (lib) generated 1 warning (run `cargo fix --lib -p lajur-api` to apply 1 suggestion)
+    Finished `dev` profile [unoptimized + debuginfo] target(s) in 34.49s

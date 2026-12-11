@@ -1,0 +1,20 @@
+{
+  "status": "PASS_SCOPED_RUST_RESUMED_SAME_CACHE",
+  "source_sha256": "feb301e292bdb268d1294b807de2a2817449fe961dfa834f8b0802686fc5806b",
+  "container_name": "lajur-availability-rust-feb301e292bd",
+  "network": "none",
+  "full_ci": false,
+  "filter": "availability",
+  "feature": "runtime",
+  "container": "f046f1840a233fc14a01d3189838b525a046db1a38ea3ea52dd109022042d348",
+  "create_exit": 0,
+  "pid": 62222,
+  "exit": 101,
+  "log_sha256": "ace351c88d5d55690f6739c05c4adbfa9dfb28bc0bdf916b14ff2fe934e289f6",
+  "tests_passed": 5,
+  "previous_exit": 101,
+  "previous_oom_confirmed": true,
+  "resume_exit": 0,
+  "memory": 1610612736,
+  "source_pins_unchanged": true
+}

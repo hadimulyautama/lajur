@@ -89,3 +89,41 @@ pub async fn cancel(s:Inject<Services>,r:Request)->Response {command(s,r,Operati
         }
     }
 }
+
+fn availability_query(raw:&str,lots:bool,company:Id)->Result<AvailabilityQuery,Failure>{
+    let mut fields=BTreeMap::new();
+    for(k,v)in url::form_urlencoded::parse(raw.as_bytes()){
+        let allowed=matches!(k.as_ref(),"warehouse_id"|"date"|"manufactured_product_id"|"formula_revision")
+            ||lots&&matches!(k.as_ref(),"product_id"|"q"|"page"|"per_page");
+        if !allowed||fields.insert(k.into_owned(),v.into_owned()).is_some(){return Err(Failure::invalid("filter","Filter berulang atau tidak tersedia."))}
+    }
+    let required=|key:&str|fields.get(key).cloned().ok_or_else(||Failure::invalid(key,"Lengkapi konteks konversi."));
+    let number=|key:&str,default:u32|fields.get(key).map(|v|v.parse::<u32>().map_err(|_|Failure::invalid(key,"Bilangan tidak sah."))).unwrap_or(Ok(default));
+    Ok(AvailabilityQuery{company,warehouse:Id::parse(&required("warehouse_id")?,"warehouse_id")?,
+        date:required("date")?,formula:Id::parse(&required("manufactured_product_id")?,"manufactured_product_id")?,
+        formula_revision:required("formula_revision")?.parse().map_err(|_|Failure::invalid("formula_revision","Revisi tidak sah."))?,
+        product:if lots{Some(Id::parse(&required("product_id")?,"product_id")?)}else{None},
+        q:fields.get("q").cloned().unwrap_or_default(),page:number("page",1)?,per_page:number("per_page",20)?})
+}
+async fn read_availability(s:Inject<Services>,r:Request,lots:bool)->Response{
+    let ctx=match context(&r){Ok(v)=>v,Err(e)=>return error_response(e,None)};
+    let q=match availability_query(r.uri().query().unwrap_or(""),lots,ctx.company().clone()){Ok(v)=>v,Err(e)=>return error_response(e,None)};
+    let(actor,case,today)=s.scope_lot_conversion(ctx);
+    match case.availability(&actor,q,today).await{Ok(v)=>success(v,200),Err(e)=>error_response(e,None)}
+}
+pub async fn availability(s:Inject<Services>,r:Request)->Response{read_availability(s,r,false).await}
+pub async fn available_lots(s:Inject<Services>,r:Request)->Response{read_availability(s,r,true).await}
+
+#[cfg(test)]mod availability_http_tests {
+    use super::*;
+    fn company()->Id{Id::parse("22222222-1111-4111-8111-111111111111","company").unwrap()}
+    const Q:&str="warehouse_id=33333333-1111-4111-8111-111111111111&date=2026-12-10&manufactured_product_id=44444444-1111-4111-8111-111111111111&formula_revision=1";
+    #[test]fn read_context_cannot_override_identity_or_supply_capacity(){
+        assert!(availability_query(Q,false,company()).is_ok());
+        for extra in ["company_id=x","actor_id=x","quantity=10000","available_quantity_base=10000","unit_ratio=25","date=2026-12-09","q=lot"]{
+            assert!(availability_query(&format!("{Q}&{extra}"),false,company()).is_err(),"{extra}");
+        }
+        assert!(availability_query(Q,true,company()).is_err());
+        let q=availability_query(&format!("{Q}&product_id=55555555-1111-4111-8111-111111111111&page=2"),true,company()).unwrap();assert_eq!(q.page,2);assert_eq!(q.per_page,20);
+    }
+}

@@ -1,0 +1,442 @@
+{
+  "openapi": "3.1.0",
+  "info": {
+    "title": "Lajur dated conversion availability",
+    "version": "1.0.0"
+  },
+  "paths": {
+    "/api/v1/inventory/lot-conversions/availability": {
+      "get": {
+        "parameters": [
+          {
+            "name": "warehouse_id",
+            "in": "query",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          },
+          {
+            "name": "date",
+            "in": "query",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "date"
+            }
+          },
+          {
+            "name": "manufactured_product_id",
+            "in": "query",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          },
+          {
+            "name": "formula_revision",
+            "in": "query",
+            "required": true,
+            "schema": {
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 1000000
+            }
+          },
+          {
+            "name": "X-Lajur-Company",
+            "in": "header",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Read-only snapshot; not a reservation or posting permission",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Availability"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Company or actor not authorized",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "./lot-conversion-v1.json#/components/schemas/Failure"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "Source changed",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "./lot-conversion-v1.json#/components/schemas/Failure"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Invalid closed query",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "./lot-conversion-v1.json#/components/schemas/Failure"
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "Reader unavailable; quantity is unknown, never zero",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "./lot-conversion-v1.json#/components/schemas/Failure"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Normal staff login required",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "./lot-conversion-v1.json#/components/schemas/Failure"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Source not available in active company",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "./lot-conversion-v1.json#/components/schemas/Failure"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/inventory/lot-conversions/available-lots": {
+      "get": {
+        "parameters": [
+          {
+            "name": "warehouse_id",
+            "in": "query",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          },
+          {
+            "name": "date",
+            "in": "query",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "date"
+            }
+          },
+          {
+            "name": "manufactured_product_id",
+            "in": "query",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          },
+          {
+            "name": "formula_revision",
+            "in": "query",
+            "required": true,
+            "schema": {
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 1000000
+            }
+          },
+          {
+            "name": "X-Lajur-Company",
+            "in": "header",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          },
+          {
+            "name": "product_id",
+            "in": "query",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          },
+          {
+            "name": "q",
+            "in": "query",
+            "schema": {
+              "type": "string",
+              "maxLength": 120
+            }
+          },
+          {
+            "name": "page",
+            "in": "query",
+            "schema": {
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 100000
+            }
+          },
+          {
+            "name": "per_page",
+            "in": "query",
+            "schema": {
+              "type": "integer",
+              "enum": [
+                10,
+                20,
+                50,
+                100
+              ],
+              "default": 20
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Read-only snapshot; not a reservation or posting permission",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "./lot-conversion-v1.json#/components/schemas/LotPage"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Company or actor not authorized",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "./lot-conversion-v1.json#/components/schemas/Failure"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "Source changed",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "./lot-conversion-v1.json#/components/schemas/Failure"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Invalid closed query",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "./lot-conversion-v1.json#/components/schemas/Failure"
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "Reader unavailable; quantity is unknown, never zero",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "./lot-conversion-v1.json#/components/schemas/Failure"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Normal staff login required",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "./lot-conversion-v1.json#/components/schemas/Failure"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Source not available in active company",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "./lot-conversion-v1.json#/components/schemas/Failure"
+                }
+              }
+            }
+          }
+        }
+      }
+    }
+  },
+  "components": {
+    "schemas": {
+      "Context": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "company_id",
+          "warehouse_id",
+          "date",
+          "manufactured_product_id",
+          "formula_revision"
+        ],
+        "properties": {
+          "company_id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "warehouse_id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "date": {
+            "type": "string",
+            "format": "date"
+          },
+          "manufactured_product_id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "formula_revision": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 1000000
+          }
+        }
+      },
+      "MaterialAvailability": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "ordinal",
+          "product_id",
+          "unit",
+          "base_unit",
+          "ratio_source",
+          "ratio_base",
+          "available_quantity_base",
+          "state",
+          "reason"
+        ],
+        "properties": {
+          "ordinal": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 20
+          },
+          "product_id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "unit": {
+            "type": "string"
+          },
+          "base_unit": {
+            "type": "string"
+          },
+          "ratio_source": {
+            "type": "string",
+            "pattern": "^(0|[1-9][0-9]*)(\\.[0-9]{1,6})?$"
+          },
+          "ratio_base": {
+            "type": "string",
+            "pattern": "^(0|[1-9][0-9]*)(\\.[0-9]{1,6})?$"
+          },
+          "available_quantity_base": {
+            "anyOf": [
+              {
+                "type": "string",
+                "pattern": "^(0|[1-9][0-9]*)(\\.[0-9]{1,6})?$"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "state": {
+            "type": "string",
+            "enum": [
+              "ready",
+              "blocked"
+            ]
+          },
+          "reason": {
+            "type": [
+              "string",
+              "null"
+            ]
+          }
+        }
+      },
+      "Availability": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "context",
+          "checked_at",
+          "fingerprint",
+          "materials"
+        ],
+        "properties": {
+          "context": {
+            "$ref": "#/components/schemas/Context"
+          },
+          "checked_at": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "fingerprint": {
+            "type": "string",
+            "pattern": "^[0-9a-f]{64}$"
+          },
+          "materials": {
+            "type": "array",
+            "minItems": 1,
+            "maxItems": 20,
+            "items": {
+              "$ref": "#/components/schemas/MaterialAvailability"
+            }
+          }
+        }
+      }
+    },
+    "securitySchemes": {
+      "StaffSession": {
+        "type": "apiKey",
+        "in": "cookie",
+        "name": "lajur_session"
+      }
+    }
+  },
+  "security": [
+    {
+      "StaffSession": []
+    }
+  ]
+}

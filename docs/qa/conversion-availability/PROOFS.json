@@ -1,0 +1,38 @@
+{
+  "status": "VERIFIED_SLICE_PENDING_COMBINED_INTEGRATION",
+  "baseline": "92f07444a5463cfc00d613507aeb13663aebf90c",
+  "proofs": {
+    "PG-READ.json": {
+      "status": "PASS_DATED_READ_DRAFT_NATIVE_ONLY",
+      "sha256": "8939496a6ed45e48d79ef55a125a624ee5301a12f5ed20a8e21719846b7fffe4"
+    },
+    "AVERAGE-SOURCE.json": {
+      "status": "PASS_FRESH_AVERAGE_25_LOTS_DUPLICATE_SKU",
+      "sha256": "c78fcf1f6d73f2466a774f86370a601436c67f3d577f4e02e714d64b4ed9265b"
+    },
+    "PG-DELTA-RESUME.json": {
+      "status": "PASS_HISTORICAL_AVERAGE_MICRO_STALE_APPLY_CLOSED_PERIOD",
+      "sha256": "53639e68d9d7ae06e9ca72ff5ed493d0dd74dd6626bde723e99d690bf5227503"
+    },
+    "ROLLBACK.json": {
+      "status": "PASS_ADDITIVE_READER_ROLLBACK_REHEARSAL",
+      "sha256": "8301f20d324f046606de2ca0ab26a808ce6015d0d0da1292501c6322c6ea30d2"
+    },
+    "HTTP-PROBE.json": {
+      "status": "VERIFIED_HTTP_GENUINE_TENANT_CHOICES",
+      "sha256": "54e7ba0603b35d82f0722462093f4e37b3ea5d12d52dbccb243de6e581c28b56"
+    },
+    "BROWSER-CANDIDATE-FINAL.json": {
+      "status": "PASS_RESPONSIVE_DELTA_390_1366",
+      "sha256": "f7cefd2d5a87fac5f66fbe31d9c22d8d772a87f33cf4aba13121a16ee1daf91a"
+    },
+    "RUST-RESUMED-PASS.json": {
+      "status": "PASS_SCOPED_RUST_RESUMED_SAME_CACHE",
+      "sha256": "e78b8e70b2d4d97dc2e072c3df3ec707a3ccec488393318ca5c72726058dcd23"
+    }
+  },
+  "full_ci": false,
+  "beta_touched": false,
+  "independent_integrator_review": "pending",
+  "formal_migration_number": "integrator assigns; no Beta installation"
+}

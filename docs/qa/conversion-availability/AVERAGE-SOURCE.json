@@ -1,0 +1,1916 @@
+{
+  "status": "PASS_FRESH_AVERAGE_25_LOTS_DUPLICATE_SKU",
+  "ids": {
+    "warehouse": "15688833-8f51-46a8-8cb8-ddb810eb9a64",
+    "raw": "26a78a4b-7a23-491c-b923-036109fef6e9",
+    "output": "10e6a06e-de16-4326-9d9b-0ded948d754d",
+    "formula_key": "3ce6d908-300b-4dde-84bf-17823a7f74e2",
+    "policy": "d2db081a-248d-4e34-b9f2-5304a24997c2",
+    "policy_key": "8f2081b3-78ec-40f9-994e-3bafb5eda0ec"
+  },
+  "steps": {
+    "identity": {
+      "day": "2026-12-11",
+      "actor": "441b5d33-8301-42b9-956c-42613a0158d6",
+      "policy": null,
+      "company": "e8a9c4cc-20cb-4bf4-b88d-1e5abed33884",
+      "accounts": 0,
+      "raw_count": 2
+    },
+    "chart": 25,
+    "warehouse": "",
+    "raw": "",
+    "raw_units": "",
+    "formula": "10e6a06e-de16-4326-9d9b-0ded948d754d",
+    "raw_profile_read": null,
+    "raw_profile": "",
+    "output_profile_read": null,
+    "output_profile": "",
+    "policy_preview": {
+      "fingerprint": "d2a563547d609241a8e36a039debab562d602d88d7210237d3a5fc2fb392cc04"
+    },
+    "policy": "d2db081a-248d-4e34-b9f2-5304a24997c2",
+    "QA-SIAP-FIRST_preview": {
+      "fingerprint": "e8c090b87726b37d840bac1d96b018e0ebbe31c27519a4d8dea9402b07da3621"
+    },
+    "QA-SIAP-FIRST": "a64b4bd3-8901-4f22-9eb4-e1342f0aea25",
+    "initial_lot": {
+      "items": [
+        {
+          "label": "Lot e3d24ff1 \u00b7 e092f29d",
+          "lot_id": "e092f29d-2c15-0d24-021e-e42ba5c7f91e",
+          "origin": {
+            "kind": "incoming",
+            "number": "SA-2026-1",
+            "detail_path": "/persediaan/saldo-awal/a64b4bd3-8901-4f22-9eb4-e1342f0aea25",
+            "document_id": "a64b4bd3-8901-4f22-9eb4-e1342f0aea25",
+            "document_date": "2026-12-11",
+            "supplier_batch": null,
+            "stock_recognized_on": "2026-12-11"
+          },
+          "product": {
+            "label": "QA-SIAP-GABAH \u00b7 Gabah pembanding stok siap",
+            "value": "26a78a4b-7a23-491c-b923-036109fef6e9"
+          },
+          "revision": 1,
+          "base_unit": "kg",
+          "warehouse": {
+            "label": "QA-SIAP \u00b7 Gudang stok siap",
+            "value": "15688833-8f51-46a8-8cb8-ddb810eb9a64"
+          },
+          "origin_quantity_base": "10001",
+          "operational_cost_minor": "6000600000",
+          "available_quantity_base": "10001",
+          "origin_operational_cost_minor": "6000600000"
+        }
+      ],
+      "pagination": {
+        "more": false,
+        "page": 1,
+        "total": 1,
+        "per_page": 20
+      }
+    },
+    "conversion_preview": {
+      "date": "2026-12-11",
+      "action": "create",
+      "policy": {
+        "id": "d2db081a-248d-4e34-b9f2-5304a24997c2",
+        "method": "AVERAGE",
+        "revision": 1
+      },
+      "journal": [],
+      "message": "Satu Simpan mencatat konversi. Biaya buku mengikuti metode perusahaan; biaya batch operasional ditampilkan terpisah dan biaya yang belum diketahui tetap kosong.",
+      "outputs": [
+        {
+          "unit": "kg",
+          "product": {
+            "label": "QA-SIAP-PK \u00b7 Beras PK pembanding stok siap",
+            "value": "10e6a06e-de16-4326-9d9b-0ded948d754d"
+          },
+          "quantity": "0.67",
+          "base_unit": "kg",
+          "quantity_base": "0.67",
+          "book_value_minor": "600000",
+          "operational_cost_minor": "600000"
+        }
+      ],
+      "blockers": [],
+      "materials": [
+        {
+          "lots": [
+            {
+              "label": "Lot e3d24ff1 \u00b7 e092f29d",
+              "lot_id": "e092f29d-2c15-0d24-021e-e42ba5c7f91e",
+              "revision": 1,
+              "quantity_base": "1",
+              "operational_cost_minor": "600000",
+              "available_after_quantity_base": "10000",
+              "available_before_quantity_base": "10001"
+            }
+          ],
+          "unit": "kg",
+          "ordinal": 1,
+          "product": {
+            "label": "QA-SIAP-GABAH \u00b7 Gabah pembanding stok siap",
+            "value": "26a78a4b-7a23-491c-b923-036109fef6e9"
+          },
+          "quantity": "1",
+          "base_unit": "kg",
+          "ratio_base": "1",
+          "ratio_source": "1",
+          "quantity_base": "1",
+          "book_value_minor": "600000",
+          "operational_cost_minor": "600000"
+        },
+        {
+          "lots": [],
+          "unit": "g",
+          "ordinal": 2,
+          "product": {
+            "label": "QA-SIAP-GABAH \u00b7 Gabah pembanding stok siap",
+            "value": "26a78a4b-7a23-491c-b923-036109fef6e9"
+          },
+          "quantity": "0",
+          "base_unit": "kg",
+          "ratio_base": "1",
+          "ratio_source": "1000",
+          "quantity_base": "0",
+          "book_value_minor": "0",
+          "operational_cost_minor": "0"
+        }
+      ],
+      "warehouse": {
+        "label": "QA-SIAP \u00b7 Gudang stok siap",
+        "value": "15688833-8f51-46a8-8cb8-ddb810eb9a64"
+      },
+      "fingerprint": "b7843d3421118c5020ae6db0f6c61866a7671a72e23a47e8b149f3205665d86a",
+      "book_total_minor": "600000",
+      "difference_minor": "0",
+      "reversal_journal": [],
+      "process_cost_minor": "0",
+      "operational_cost_minor": "600000",
+      "material_book_value_minor": "600000"
+    },
+    "conversion": {
+      "number": "KP-2026-1",
+      "event_id": "ce51ca4b-f8c3-43ce-ad6e-186de0262f49",
+      "replayed": false,
+      "revision": 1,
+      "document_id": "8e5b0527-8707-42fc-9f8d-d7af77aeddba"
+    },
+    "supplier": "",
+    "QA-SIAP-RECEIPT-1_preview": {
+      "fingerprint": "6dc6d29b6f2df8ce181df907f9f0246ca6796c9359736f160df75de047fadaae"
+    },
+    "QA-SIAP-RECEIPT-1": "9392a3d0-70f8-477e-8fcf-7adc5dca604e",
+    "QA-SIAP-RECEIPT-2_preview": {
+      "fingerprint": "196394470dfd48cda50a035a8104ce83a325714fd0c2b45534e8f9511e26c692"
+    },
+    "QA-SIAP-RECEIPT-2": "8ed25355-d5ef-4321-bce2-289b7a0b900c",
+    "QA-SIAP-RECEIPT-3_preview": {
+      "fingerprint": "e4fed2ae98cc24cf0950bf87ebc3623a227b9c031775b25fe803338dc98eef9d"
+    },
+    "QA-SIAP-RECEIPT-3": "81bb5b56-f64e-4340-bbe5-6c2690b47488",
+    "QA-SIAP-RECEIPT-4_preview": {
+      "fingerprint": "17ce15ac47467a8574dcc4bb3b6a5a08a567eb110c08f433eaed6c0f320d3671"
+    },
+    "QA-SIAP-RECEIPT-4": "1adfc0c4-ed0e-4876-885c-1c0e9b03f68f",
+    "QA-SIAP-RECEIPT-5_preview": {
+      "fingerprint": "4b068ac5ebcb7702572ef4358b74649b129559d0688086a892a100b62df137fa"
+    },
+    "QA-SIAP-RECEIPT-5": "b0d83aad-35e6-4cef-8cfe-9a9a7d06e178",
+    "QA-SIAP-RECEIPT-6_preview": {
+      "fingerprint": "f46461e832cee92c00648a0fdf0401b18a0edfbf5751b3e66c062dc973ff0502"
+    },
+    "QA-SIAP-RECEIPT-6": "823edaa3-8adc-4b11-bab4-f07d6a2787d1",
+    "QA-SIAP-RECEIPT-7_preview": {
+      "fingerprint": "5f75c5a373e9c3a736a991c10135bbb00acf7af76cf0f1aae07ec65283c836be"
+    },
+    "QA-SIAP-RECEIPT-7": "118a166c-b53d-45c0-8796-4b1245555e69",
+    "QA-SIAP-RECEIPT-8_preview": {
+      "fingerprint": "ca8cbb2cd0339501db31fcb1c6f9fd725d4ab2a7e4c974ec1a9c445c3df580e1"
+    },
+    "QA-SIAP-RECEIPT-8": "443a1cbf-d440-428d-9a2f-bd83bfad4cf7",
+    "QA-SIAP-RECEIPT-9_preview": {
+      "fingerprint": "496289217695f95e5117271ee2793bba0d0659def55c5d1ab575292a98348128"
+    },
+    "QA-SIAP-RECEIPT-9": "3ece43a1-507b-4978-a74e-f3b4e4e08e2e",
+    "QA-SIAP-RECEIPT-10_preview": {
+      "fingerprint": "04299049d6c78d8699df9a92297003b133ca66dd31e5f2560eed1ffc5740a68d"
+    },
+    "QA-SIAP-RECEIPT-10": "6aa56551-8bbd-449a-bba4-e9386fe294d2",
+    "QA-SIAP-RECEIPT-11_preview": {
+      "fingerprint": "c8bdecd2616a81bafa635125b412794d759ff2dded7dab86726250195d81c29a"
+    },
+    "QA-SIAP-RECEIPT-11": "876054fc-c762-46fb-974f-2eb0b0049025",
+    "QA-SIAP-RECEIPT-12_preview": {
+      "fingerprint": "1cc4402b50b290871f2a633dccf2a22437d9d5e59af6892ab0134f1990367c9e"
+    },
+    "QA-SIAP-RECEIPT-12": "d62e758e-5014-45fc-92d9-db959b76b125",
+    "QA-SIAP-RECEIPT-13_preview": {
+      "fingerprint": "c24048c0bedf55188da2181179b0de7cce4ec72465ec8aebe23debd1c977640e"
+    },
+    "QA-SIAP-RECEIPT-13": "bcf4e620-b47a-495c-8871-5698b546fc55",
+    "QA-SIAP-RECEIPT-14_preview": {
+      "fingerprint": "3092ef7ac75ef2aa219d51bf9506aba1caf8215f8131026eb1736368a4c72d72"
+    },
+    "QA-SIAP-RECEIPT-14": "c48f4638-1cd9-428f-bfe4-8490e4da4528",
+    "QA-SIAP-RECEIPT-15_preview": {
+      "fingerprint": "0858cc1cb260dbd52b598473f582d2823293fac5f73369da9edbbffa6bab134e"
+    },
+    "QA-SIAP-RECEIPT-15": "cd07f614-3c93-4bc2-9acc-40553f01b502",
+    "QA-SIAP-RECEIPT-16_preview": {
+      "fingerprint": "869e1ebcd5a93764305df7ac1f8007ffe46295e6ab27808c76f221ee159f3c92"
+    },
+    "QA-SIAP-RECEIPT-16": "6cabb7cd-dd47-4875-993b-3c289fbe4837",
+    "QA-SIAP-RECEIPT-17_preview": {
+      "fingerprint": "5ffc802a4acbed43d11ba61357e0f233c80cf4c6f469a872bd6727a7d64164c6"
+    },
+    "QA-SIAP-RECEIPT-17": "712b0653-7f4b-41b6-93c8-8fc28b7f1789",
+    "QA-SIAP-RECEIPT-18_preview": {
+      "fingerprint": "a8585f72fe5cb04e0d696e94f2f16d4569b088619f67c3ff89ba267d36178d98"
+    },
+    "QA-SIAP-RECEIPT-18": "28284723-298d-4950-9c15-938eb65099b5",
+    "QA-SIAP-RECEIPT-19_preview": {
+      "fingerprint": "d2754087931f16a100b092516dff81973113c06c06e433caf666cd80009dd611"
+    },
+    "QA-SIAP-RECEIPT-19": "c87b180a-b64d-4cd4-9f0d-ffaaac161a79",
+    "QA-SIAP-RECEIPT-20_preview": {
+      "fingerprint": "aa748ef92cf9deaf339a9bf2869fe2fa4da96614c5cf47a78ab71ba9edf05d86"
+    },
+    "QA-SIAP-RECEIPT-20": "89a5721e-0c14-4acd-acbe-17538282d534",
+    "QA-SIAP-RECEIPT-21_preview": {
+      "fingerprint": "088411af5dc9713c0e6aee1bd9fa0b7e2823de4baf8e72b4ef886c50daf85d6b"
+    },
+    "QA-SIAP-RECEIPT-21": "10d32408-4881-49ca-ab79-1e8a84028ed6",
+    "QA-SIAP-RECEIPT-22_preview": {
+      "fingerprint": "6a9b3abb95f0ceff5e2c08410f17015de4f8be0cf9806bff21aa4006ba485b89"
+    },
+    "QA-SIAP-RECEIPT-22": "b72f16c5-2927-410b-9dea-6e080041f2c5",
+    "QA-SIAP-RECEIPT-23_preview": {
+      "fingerprint": "7633a46d90cce2a254bc21c64238af390517c16dab85700184bbf11c6c35f809"
+    },
+    "QA-SIAP-RECEIPT-23": "127104de-6c2e-4200-9cbd-874cfd78957d",
+    "QA-SIAP-RECEIPT-24_preview": {
+      "fingerprint": "f3ff3f2ec7fca11706cf47d3142f79e29d4802b4212586d4b046ed0326f4f221"
+    },
+    "QA-SIAP-RECEIPT-24": "e25ca46f-317a-4bdf-9433-e8dfa4d434fc",
+    "readiness": {
+      "context": {
+        "date": "2026-12-11",
+        "company_id": "e8a9c4cc-20cb-4bf4-b88d-1e5abed33884",
+        "warehouse_id": "15688833-8f51-46a8-8cb8-ddb810eb9a64",
+        "formula_revision": 1,
+        "manufactured_product_id": "10e6a06e-de16-4326-9d9b-0ded948d754d"
+      },
+      "materials": [
+        {
+          "unit": "kg",
+          "state": "ready",
+          "reason": null,
+          "ordinal": 1,
+          "base_unit": "kg",
+          "product_id": "26a78a4b-7a23-491c-b923-036109fef6e9",
+          "ratio_base": "1",
+          "ratio_source": "1",
+          "available_quantity_base": "10000.024"
+        },
+        {
+          "unit": "g",
+          "state": "ready",
+          "reason": null,
+          "ordinal": 2,
+          "base_unit": "kg",
+          "product_id": "26a78a4b-7a23-491c-b923-036109fef6e9",
+          "ratio_base": "1",
+          "ratio_source": "1000",
+          "available_quantity_base": "10000.024"
+        }
+      ],
+      "checked_at": "2026-12-11T09:25:41.529881+00:00",
+      "fingerprint": "217715db792303da0f4c80c8e944b98675ca8023103a51d3157729232539bcd0"
+    },
+    "page1": {
+      "items": [
+        {
+          "label": "Lot e3d24ff1 \u00b7 e092f29d",
+          "lot_id": "e092f29d-2c15-0d24-021e-e42ba5c7f91e",
+          "origin": {
+            "kind": "incoming",
+            "number": "SA-2026-1",
+            "detail_path": "/persediaan/saldo-awal/a64b4bd3-8901-4f22-9eb4-e1342f0aea25",
+            "document_id": "a64b4bd3-8901-4f22-9eb4-e1342f0aea25",
+            "document_date": "2026-12-11",
+            "supplier_batch": null,
+            "stock_recognized_on": "2026-12-11"
+          },
+          "product": {
+            "label": "QA-SIAP-GABAH \u00b7 Gabah pembanding stok siap",
+            "value": "26a78a4b-7a23-491c-b923-036109fef6e9"
+          },
+          "revision": 2,
+          "base_unit": "kg",
+          "warehouse": {
+            "label": "QA-SIAP \u00b7 Gudang stok siap",
+            "value": "15688833-8f51-46a8-8cb8-ddb810eb9a64"
+          },
+          "origin_quantity_base": "10001",
+          "operational_cost_minor": "6000000000",
+          "available_quantity_base": "10000",
+          "origin_operational_cost_minor": "6000600000"
+        },
+        {
+          "label": "Lot 5366a3a9 \u00b7 be161300",
+          "lot_id": "be161300-4bcf-9b6b-b9c7-39a577fc56cd",
+          "origin": {
+            "kind": "incoming",
+            "number": "PB-2026-1",
+            "detail_path": "/pembelian/tagihan/9392a3d0-70f8-477e-8fcf-7adc5dca604e",
+            "document_id": "9392a3d0-70f8-477e-8fcf-7adc5dca604e",
+            "document_date": "2026-12-11",
+            "supplier_batch": null,
+            "stock_recognized_on": "2026-12-11"
+          },
+          "product": {
+            "label": "QA-SIAP-GABAH \u00b7 Gabah pembanding stok siap",
+            "value": "26a78a4b-7a23-491c-b923-036109fef6e9"
+          },
+          "revision": 1,
+          "base_unit": "kg",
+          "warehouse": {
+            "label": "QA-SIAP \u00b7 Gudang stok siap",
+            "value": "15688833-8f51-46a8-8cb8-ddb810eb9a64"
+          },
+          "origin_quantity_base": "0.001",
+          "operational_cost_minor": "600",
+          "available_quantity_base": "0.001",
+          "origin_operational_cost_minor": "600"
+        },
+        {
+          "label": "Lot 1f691c52 \u00b7 ff6d1e29",
+          "lot_id": "ff6d1e29-8b55-6021-af6c-30f2784705bf",
+          "origin": {
+            "kind": "incoming",
+            "number": "PB-2026-2",
+            "detail_path": "/pembelian/tagihan/8ed25355-d5ef-4321-bce2-289b7a0b900c",
+            "document_id": "8ed25355-d5ef-4321-bce2-289b7a0b900c",
+            "document_date": "2026-12-11",
+            "supplier_batch": null,
+            "stock_recognized_on": "2026-12-11"
+          },
+          "product": {
+            "label": "QA-SIAP-GABAH \u00b7 Gabah pembanding stok siap",
+            "value": "26a78a4b-7a23-491c-b923-036109fef6e9"
+          },
+          "revision": 1,
+          "base_unit": "kg",
+          "warehouse": {
+            "label": "QA-SIAP \u00b7 Gudang stok siap",
+            "value": "15688833-8f51-46a8-8cb8-ddb810eb9a64"
+          },
+          "origin_quantity_base": "0.001",
+          "operational_cost_minor": "600",
+          "available_quantity_base": "0.001",
+          "origin_operational_cost_minor": "600"
+        },
+        {
+          "label": "Lot 4712ce63 \u00b7 f9814324",
+          "lot_id": "f9814324-1b8f-61d7-3b5d-548b9185946a",
+          "origin": {
+            "kind": "incoming",
+            "number": "PB-2026-3",
+            "detail_path": "/pembelian/tagihan/81bb5b56-f64e-4340-bbe5-6c2690b47488",
+            "document_id": "81bb5b56-f64e-4340-bbe5-6c2690b47488",
+            "document_date": "2026-12-11",
+            "supplier_batch": null,
+            "stock_recognized_on": "2026-12-11"
+          },
+          "product": {
+            "label": "QA-SIAP-GABAH \u00b7 Gabah pembanding stok siap",
+            "value": "26a78a4b-7a23-491c-b923-036109fef6e9"
+          },
+          "revision": 1,
+          "base_unit": "kg",
+          "warehouse": {
+            "label": "QA-SIAP \u00b7 Gudang stok siap",
+            "value": "15688833-8f51-46a8-8cb8-ddb810eb9a64"
+          },
+          "origin_quantity_base": "0.001",
+          "operational_cost_minor": "600",
+          "available_quantity_base": "0.001",
+          "origin_operational_cost_minor": "600"
+        },
+        {
+          "label": "Lot a80716be \u00b7 6b6d7c06",
+          "lot_id": "6b6d7c06-6d17-8f93-c384-4d2215f25b82",
+          "origin": {
+            "kind": "incoming",
+            "number": "PB-2026-4",
+            "detail_path": "/pembelian/tagihan/1adfc0c4-ed0e-4876-885c-1c0e9b03f68f",
+            "document_id": "1adfc0c4-ed0e-4876-885c-1c0e9b03f68f",
+            "document_date": "2026-12-11",
+            "supplier_batch": null,
+            "stock_recognized_on": "2026-12-11"
+          },
+          "product": {
+            "label": "QA-SIAP-GABAH \u00b7 Gabah pembanding stok siap",
+            "value": "26a78a4b-7a23-491c-b923-036109fef6e9"
+          },
+          "revision": 1,
+          "base_unit": "kg",
+          "warehouse": {
+            "label": "QA-SIAP \u00b7 Gudang stok siap",
+            "value": "15688833-8f51-46a8-8cb8-ddb810eb9a64"
+          },
+          "origin_quantity_base": "0.001",
+          "operational_cost_minor": "600",
+          "available_quantity_base": "0.001",
+          "origin_operational_cost_minor": "600"
+        },
+        {
+          "label": "Lot b220f6ec \u00b7 0085b636",
+          "lot_id": "0085b636-c680-da87-237e-60fb167bec15",
+          "origin": {
+            "kind": "incoming",
+            "number": "PB-2026-5",
+            "detail_path": "/pembelian/tagihan/b0d83aad-35e6-4cef-8cfe-9a9a7d06e178",
+            "document_id": "b0d83aad-35e6-4cef-8cfe-9a9a7d06e178",
+            "document_date": "2026-12-11",
+            "supplier_batch": null,
+            "stock_recognized_on": "2026-12-11"
+          },
+          "product": {
+            "label": "QA-SIAP-GABAH \u00b7 Gabah pembanding stok siap",
+            "value": "26a78a4b-7a23-491c-b923-036109fef6e9"
+          },
+          "revision": 1,
+          "base_unit": "kg",
+          "warehouse": {
+            "label": "QA-SIAP \u00b7 Gudang stok siap",
+            "value": "15688833-8f51-46a8-8cb8-ddb810eb9a64"
+          },
+          "origin_quantity_base": "0.001",
+          "operational_cost_minor": "600",
+          "available_quantity_base": "0.001",
+          "origin_operational_cost_minor": "600"
+        },
+        {
+          "label": "Lot 4daef78d \u00b7 c74d0573",
+          "lot_id": "c74d0573-9eb5-54b8-9073-9cd3cb861371",
+          "origin": {
+            "kind": "incoming",
+            "number": "PB-2026-6",
+            "detail_path": "/pembelian/tagihan/823edaa3-8adc-4b11-bab4-f07d6a2787d1",
+            "document_id": "823edaa3-8adc-4b11-bab4-f07d6a2787d1",
+            "document_date": "2026-12-11",
+            "supplier_batch": null,
+            "stock_recognized_on": "2026-12-11"
+          },
+          "product": {
+            "label": "QA-SIAP-GABAH \u00b7 Gabah pembanding stok siap",
+            "value": "26a78a4b-7a23-491c-b923-036109fef6e9"
+          },
+          "revision": 1,
+          "base_unit": "kg",
+          "warehouse": {
+            "label": "QA-SIAP \u00b7 Gudang stok siap",
+            "value": "15688833-8f51-46a8-8cb8-ddb810eb9a64"
+          },
+          "origin_quantity_base": "0.001",
+          "operational_cost_minor": "600",
+          "available_quantity_base": "0.001",
+          "origin_operational_cost_minor": "600"
+        },
+        {
+          "label": "Lot c4707727 \u00b7 ecdc9815",
+          "lot_id": "ecdc9815-3899-6a95-f6d8-86da44c0e2d8",
+          "origin": {
+            "kind": "incoming",
+            "number": "PB-2026-7",
+            "detail_path": "/pembelian/tagihan/118a166c-b53d-45c0-8796-4b1245555e69",
+            "document_id": "118a166c-b53d-45c0-8796-4b1245555e69",
+            "document_date": "2026-12-11",
+            "supplier_batch": null,
+            "stock_recognized_on": "2026-12-11"
+          },
+          "product": {
+            "label": "QA-SIAP-GABAH \u00b7 Gabah pembanding stok siap",
+            "value": "26a78a4b-7a23-491c-b923-036109fef6e9"
+          },
+          "revision": 1,
+          "base_unit": "kg",
+          "warehouse": {
+            "label": "QA-SIAP \u00b7 Gudang stok siap",
+            "value": "15688833-8f51-46a8-8cb8-ddb810eb9a64"
+          },
+          "origin_quantity_base": "0.001",
+          "operational_cost_minor": "600",
+          "available_quantity_base": "0.001",
+          "origin_operational_cost_minor": "600"
+        },
+        {
+          "label": "Lot 5eeb8493 \u00b7 6ea850fc",
+          "lot_id": "6ea850fc-b085-5811-94aa-fdc780eb8949",
+          "origin": {
+            "kind": "incoming",
+            "number": "PB-2026-8",
+            "detail_path": "/pembelian/tagihan/443a1cbf-d440-428d-9a2f-bd83bfad4cf7",
+            "document_id": "443a1cbf-d440-428d-9a2f-bd83bfad4cf7",
+            "document_date": "2026-12-11",
+            "supplier_batch": null,
+            "stock_recognized_on": "2026-12-11"
+          },
+          "product": {
+            "label": "QA-SIAP-GABAH \u00b7 Gabah pembanding stok siap",
+            "value": "26a78a4b-7a23-491c-b923-036109fef6e9"
+          },
+          "revision": 1,
+          "base_unit": "kg",
+          "warehouse": {
+            "label": "QA-SIAP \u00b7 Gudang stok siap",
+            "value": "15688833-8f51-46a8-8cb8-ddb810eb9a64"
+          },
+          "origin_quantity_base": "0.001",
+          "operational_cost_minor": "600",
+          "available_quantity_base": "0.001",
+          "origin_operational_cost_minor": "600"
+        },
+        {
+          "label": "Lot ad9a25f5 \u00b7 43f1c457",
+          "lot_id": "43f1c457-2a4a-0853-82d8-bb118f2b92ab",
+          "origin": {
+            "kind": "incoming",
+            "number": "PB-2026-9",
+            "detail_path": "/pembelian/tagihan/3ece43a1-507b-4978-a74e-f3b4e4e08e2e",
+            "document_id": "3ece43a1-507b-4978-a74e-f3b4e4e08e2e",
+            "document_date": "2026-12-11",
+            "supplier_batch": null,
+            "stock_recognized_on": "2026-12-11"
+          },
+          "product": {
+            "label": "QA-SIAP-GABAH \u00b7 Gabah pembanding stok siap",
+            "value": "26a78a4b-7a23-491c-b923-036109fef6e9"
+          },
+          "revision": 1,
+          "base_unit": "kg",
+          "warehouse": {
+            "label": "QA-SIAP \u00b7 Gudang stok siap",
+            "value": "15688833-8f51-46a8-8cb8-ddb810eb9a64"
+          },
+          "origin_quantity_base": "0.001",
+          "operational_cost_minor": "600",
+          "available_quantity_base": "0.001",
+          "origin_operational_cost_minor": "600"
+        },
+        {
+          "label": "Lot cd6bd353 \u00b7 72e0aefa",
+          "lot_id": "72e0aefa-3722-3569-c18a-2109cdfafb27",
+          "origin": {
+            "kind": "incoming",
+            "number": "PB-2026-10",
+            "detail_path": "/pembelian/tagihan/6aa56551-8bbd-449a-bba4-e9386fe294d2",
+            "document_id": "6aa56551-8bbd-449a-bba4-e9386fe294d2",
+            "document_date": "2026-12-11",
+            "supplier_batch": null,
+            "stock_recognized_on": "2026-12-11"
+          },
+          "product": {
+            "label": "QA-SIAP-GABAH \u00b7 Gabah pembanding stok siap",
+            "value": "26a78a4b-7a23-491c-b923-036109fef6e9"
+          },
+          "revision": 1,
+          "base_unit": "kg",
+          "warehouse": {
+            "label": "QA-SIAP \u00b7 Gudang stok siap",
+            "value": "15688833-8f51-46a8-8cb8-ddb810eb9a64"
+          },
+          "origin_quantity_base": "0.001",
+          "operational_cost_minor": "600",
+          "available_quantity_base": "0.001",
+          "origin_operational_cost_minor": "600"
+        },
+        {
+          "label": "Lot 06579f5f \u00b7 4b90f659",
+          "lot_id": "4b90f659-30e6-4362-f0b8-e01c8c826629",
+          "origin": {
+            "kind": "incoming",
+            "number": "PB-2026-11",
+            "detail_path": "/pembelian/tagihan/876054fc-c762-46fb-974f-2eb0b0049025",
+            "document_id": "876054fc-c762-46fb-974f-2eb0b0049025",
+            "document_date": "2026-12-11",
+            "supplier_batch": null,
+            "stock_recognized_on": "2026-12-11"
+          },
+          "product": {
+            "label": "QA-SIAP-GABAH \u00b7 Gabah pembanding stok siap",
+            "value": "26a78a4b-7a23-491c-b923-036109fef6e9"
+          },
+          "revision": 1,
+          "base_unit": "kg",
+          "warehouse": {
+            "label": "QA-SIAP \u00b7 Gudang stok siap",
+            "value": "15688833-8f51-46a8-8cb8-ddb810eb9a64"
+          },
+          "origin_quantity_base": "0.001",
+          "operational_cost_minor": "600",
+          "available_quantity_base": "0.001",
+          "origin_operational_cost_minor": "600"
+        },
+        {
+          "label": "Lot d7e8479c \u00b7 cd572324",
+          "lot_id": "cd572324-1a00-d406-4989-228e216d2a32",
+          "origin": {
+            "kind": "incoming",
+            "number": "PB-2026-12",
+            "detail_path": "/pembelian/tagihan/d62e758e-5014-45fc-92d9-db959b76b125",
+            "document_id": "d62e758e-5014-45fc-92d9-db959b76b125",
+            "document_date": "2026-12-11",
+            "supplier_batch": null,
+            "stock_recognized_on": "2026-12-11"
+          },
+          "product": {
+            "label": "QA-SIAP-GABAH \u00b7 Gabah pembanding stok siap",
+            "value": "26a78a4b-7a23-491c-b923-036109fef6e9"
+          },
+          "revision": 1,
+          "base_unit": "kg",
+          "warehouse": {
+            "label": "QA-SIAP \u00b7 Gudang stok siap",
+            "value": "15688833-8f51-46a8-8cb8-ddb810eb9a64"
+          },
+          "origin_quantity_base": "0.001",
+          "operational_cost_minor": "600",
+          "available_quantity_base": "0.001",
+          "origin_operational_cost_minor": "600"
+        },
+        {
+          "label": "Lot ccf7e861 \u00b7 c1dd90c9",
+          "lot_id": "c1dd90c9-5108-112c-8a14-5f8ccbefe34b",
+          "origin": {
+            "kind": "incoming",
+            "number": "PB-2026-13",
+            "detail_path": "/pembelian/tagihan/bcf4e620-b47a-495c-8871-5698b546fc55",
+            "document_id": "bcf4e620-b47a-495c-8871-5698b546fc55",
+            "document_date": "2026-12-11",
+            "supplier_batch": null,
+            "stock_recognized_on": "2026-12-11"
+          },
+          "product": {
+            "label": "QA-SIAP-GABAH \u00b7 Gabah pembanding stok siap",
+            "value": "26a78a4b-7a23-491c-b923-036109fef6e9"
+          },
+          "revision": 1,
+          "base_unit": "kg",
+          "warehouse": {
+            "label": "QA-SIAP \u00b7 Gudang stok siap",
+            "value": "15688833-8f51-46a8-8cb8-ddb810eb9a64"
+          },
+          "origin_quantity_base": "0.001",
+          "operational_cost_minor": "600",
+          "available_quantity_base": "0.001",
+          "origin_operational_cost_minor": "600"
+        },
+        {
+          "label": "Lot b76dd2b3 \u00b7 5b32c18a",
+          "lot_id": "5b32c18a-9f13-3e65-3263-eff28bf3fcb4",
+          "origin": {
+            "kind": "incoming",
+            "number": "PB-2026-14",
+            "detail_path": "/pembelian/tagihan/c48f4638-1cd9-428f-bfe4-8490e4da4528",
+            "document_id": "c48f4638-1cd9-428f-bfe4-8490e4da4528",
+            "document_date": "2026-12-11",
+            "supplier_batch": null,
+            "stock_recognized_on": "2026-12-11"
+          },
+          "product": {
+            "label": "QA-SIAP-GABAH \u00b7 Gabah pembanding stok siap",
+            "value": "26a78a4b-7a23-491c-b923-036109fef6e9"
+          },
+          "revision": 1,
+          "base_unit": "kg",
+          "warehouse": {
+            "label": "QA-SIAP \u00b7 Gudang stok siap",
+            "value": "15688833-8f51-46a8-8cb8-ddb810eb9a64"
+          },
+          "origin_quantity_base": "0.001",
+          "operational_cost_minor": "600",
+          "available_quantity_base": "0.001",
+          "origin_operational_cost_minor": "600"
+        },
+        {
+          "label": "Lot 032a1411 \u00b7 5f05c71f",
+          "lot_id": "5f05c71f-6d18-459e-a250-38ced4860e9b",
+          "origin": {
+            "kind": "incoming",
+            "number": "PB-2026-15",
+            "detail_path": "/pembelian/tagihan/cd07f614-3c93-4bc2-9acc-40553f01b502",
+            "document_id": "cd07f614-3c93-4bc2-9acc-40553f01b502",
+            "document_date": "2026-12-11",
+            "supplier_batch": null,
+            "stock_recognized_on": "2026-12-11"
+          },
+          "product": {
+            "label": "QA-SIAP-GABAH \u00b7 Gabah pembanding stok siap",
+            "value": "26a78a4b-7a23-491c-b923-036109fef6e9"
+          },
+          "revision": 1,
+          "base_unit": "kg",
+          "warehouse": {
+            "label": "QA-SIAP \u00b7 Gudang stok siap",
+            "value": "15688833-8f51-46a8-8cb8-ddb810eb9a64"
+          },
+          "origin_quantity_base": "0.001",
+          "operational_cost_minor": "600",
+          "available_quantity_base": "0.001",
+          "origin_operational_cost_minor": "600"
+        },
+        {
+          "label": "Lot cb15c28d \u00b7 a3490e52",
+          "lot_id": "a3490e52-bda8-476f-4da9-a71c95e592f8",
+          "origin": {
+            "kind": "incoming",
+            "number": "PB-2026-16",
+            "detail_path": "/pembelian/tagihan/6cabb7cd-dd47-4875-993b-3c289fbe4837",
+            "document_id": "6cabb7cd-dd47-4875-993b-3c289fbe4837",
+            "document_date": "2026-12-11",
+            "supplier_batch": null,
+            "stock_recognized_on": "2026-12-11"
+          },
+          "product": {
+            "label": "QA-SIAP-GABAH \u00b7 Gabah pembanding stok siap",
+            "value": "26a78a4b-7a23-491c-b923-036109fef6e9"
+          },
+          "revision": 1,
+          "base_unit": "kg",
+          "warehouse": {
+            "label": "QA-SIAP \u00b7 Gudang stok siap",
+            "value": "15688833-8f51-46a8-8cb8-ddb810eb9a64"
+          },
+          "origin_quantity_base": "0.001",
+          "operational_cost_minor": "600",
+          "available_quantity_base": "0.001",
+          "origin_operational_cost_minor": "600"
+        },
+        {
+          "label": "Lot 78121882 \u00b7 faec3494",
+          "lot_id": "faec3494-3095-170f-86c8-ad37371091ad",
+          "origin": {
+            "kind": "incoming",
+            "number": "PB-2026-17",
+            "detail_path": "/pembelian/tagihan/712b0653-7f4b-41b6-93c8-8fc28b7f1789",
+            "document_id": "712b0653-7f4b-41b6-93c8-8fc28b7f1789",
+            "document_date": "2026-12-11",
+            "supplier_batch": null,
+            "stock_recognized_on": "2026-12-11"
+          },
+          "product": {
+            "label": "QA-SIAP-GABAH \u00b7 Gabah pembanding stok siap",
+            "value": "26a78a4b-7a23-491c-b923-036109fef6e9"
+          },
+          "revision": 1,
+          "base_unit": "kg",
+          "warehouse": {
+            "label": "QA-SIAP \u00b7 Gudang stok siap",
+            "value": "15688833-8f51-46a8-8cb8-ddb810eb9a64"
+          },
+          "origin_quantity_base": "0.001",
+          "operational_cost_minor": "600",
+          "available_quantity_base": "0.001",
+          "origin_operational_cost_minor": "600"
+        },
+        {
+          "label": "Lot 6519a13a \u00b7 7dd3151f",
+          "lot_id": "7dd3151f-eb28-5e71-d9ac-128b573aa210",
+          "origin": {
+            "kind": "incoming",
+            "number": "PB-2026-18",
+            "detail_path": "/pembelian/tagihan/28284723-298d-4950-9c15-938eb65099b5",
+            "document_id": "28284723-298d-4950-9c15-938eb65099b5",
+            "document_date": "2026-12-11",
+            "supplier_batch": null,
+            "stock_recognized_on": "2026-12-11"
+          },
+          "product": {
+            "label": "QA-SIAP-GABAH \u00b7 Gabah pembanding stok siap",
+            "value": "26a78a4b-7a23-491c-b923-036109fef6e9"
+          },
+          "revision": 1,
+          "base_unit": "kg",
+          "warehouse": {
+            "label": "QA-SIAP \u00b7 Gudang stok siap",
+            "value": "15688833-8f51-46a8-8cb8-ddb810eb9a64"
+          },
+          "origin_quantity_base": "0.001",
+          "operational_cost_minor": "600",
+          "available_quantity_base": "0.001",
+          "origin_operational_cost_minor": "600"
+        },
+        {
+          "label": "Lot 86a00017 \u00b7 c552efbe",
+          "lot_id": "c552efbe-7b26-9219-4bb0-549113a385a2",
+          "origin": {
+            "kind": "incoming",
+            "number": "PB-2026-19",
+            "detail_path": "/pembelian/tagihan/c87b180a-b64d-4cd4-9f0d-ffaaac161a79",
+            "document_id": "c87b180a-b64d-4cd4-9f0d-ffaaac161a79",
+            "document_date": "2026-12-11",
+            "supplier_batch": null,
+            "stock_recognized_on": "2026-12-11"
+          },
+          "product": {
+            "label": "QA-SIAP-GABAH \u00b7 Gabah pembanding stok siap",
+            "value": "26a78a4b-7a23-491c-b923-036109fef6e9"
+          },
+          "revision": 1,
+          "base_unit": "kg",
+          "warehouse": {
+            "label": "QA-SIAP \u00b7 Gudang stok siap",
+            "value": "15688833-8f51-46a8-8cb8-ddb810eb9a64"
+          },
+          "origin_quantity_base": "0.001",
+          "operational_cost_minor": "600",
+          "available_quantity_base": "0.001",
+          "origin_operational_cost_minor": "600"
+        }
+      ],
+      "pagination": {
+        "more": true,
+        "page": 1,
+        "total": 25,
+        "per_page": 20
+      }
+    },
+    "page2": {
+      "items": [
+        {
+          "label": "Lot cfd93641 \u00b7 79f5b250",
+          "lot_id": "79f5b250-d166-141a-0280-648471d764ac",
+          "origin": {
+            "kind": "incoming",
+            "number": "PB-2026-20",
+            "detail_path": "/pembelian/tagihan/89a5721e-0c14-4acd-acbe-17538282d534",
+            "document_id": "89a5721e-0c14-4acd-acbe-17538282d534",
+            "document_date": "2026-12-11",
+            "supplier_batch": null,
+            "stock_recognized_on": "2026-12-11"
+          },
+          "product": {
+            "label": "QA-SIAP-GABAH \u00b7 Gabah pembanding stok siap",
+            "value": "26a78a4b-7a23-491c-b923-036109fef6e9"
+          },
+          "revision": 1,
+          "base_unit": "kg",
+          "warehouse": {
+            "label": "QA-SIAP \u00b7 Gudang stok siap",
+            "value": "15688833-8f51-46a8-8cb8-ddb810eb9a64"
+          },
+          "origin_quantity_base": "0.001",
+          "operational_cost_minor": "600",
+          "available_quantity_base": "0.001",
+          "origin_operational_cost_minor": "600"
+        },
+        {
+          "label": "Lot 154e4293 \u00b7 e8c95312",
+          "lot_id": "e8c95312-1e0d-a2f2-7252-e031afa2de5d",
+          "origin": {
+            "kind": "incoming",
+            "number": "PB-2026-21",
+            "detail_path": "/pembelian/tagihan/10d32408-4881-49ca-ab79-1e8a84028ed6",
+            "document_id": "10d32408-4881-49ca-ab79-1e8a84028ed6",
+            "document_date": "2026-12-11",
+            "supplier_batch": null,
+            "stock_recognized_on": "2026-12-11"
+          },
+          "product": {
+            "label": "QA-SIAP-GABAH \u00b7 Gabah pembanding stok siap",
+            "value": "26a78a4b-7a23-491c-b923-036109fef6e9"
+          },
+          "revision": 1,
+          "base_unit": "kg",
+          "warehouse": {
+            "label": "QA-SIAP \u00b7 Gudang stok siap",
+            "value": "15688833-8f51-46a8-8cb8-ddb810eb9a64"
+          },
+          "origin_quantity_base": "0.001",
+          "operational_cost_minor": "600",
+          "available_quantity_base": "0.001",
+          "origin_operational_cost_minor": "600"
+        },
+        {
+          "label": "Lot 53e1ea2e \u00b7 40757ad2",
+          "lot_id": "40757ad2-ecdf-6e06-cce0-c74ac6744f00",
+          "origin": {
+            "kind": "incoming",
+            "number": "PB-2026-22",
+            "detail_path": "/pembelian/tagihan/b72f16c5-2927-410b-9dea-6e080041f2c5",
+            "document_id": "b72f16c5-2927-410b-9dea-6e080041f2c5",
+            "document_date": "2026-12-11",
+            "supplier_batch": null,
+            "stock_recognized_on": "2026-12-11"
+          },
+          "product": {
+            "label": "QA-SIAP-GABAH \u00b7 Gabah pembanding stok siap",
+            "value": "26a78a4b-7a23-491c-b923-036109fef6e9"
+          },
+          "revision": 1,
+          "base_unit": "kg",
+          "warehouse": {
+            "label": "QA-SIAP \u00b7 Gudang stok siap",
+            "value": "15688833-8f51-46a8-8cb8-ddb810eb9a64"
+          },
+          "origin_quantity_base": "0.001",
+          "operational_cost_minor": "600",
+          "available_quantity_base": "0.001",
+          "origin_operational_cost_minor": "600"
+        },
+        {
+          "label": "Lot 4f9fb1d8 \u00b7 2e6ebe51",
+          "lot_id": "2e6ebe51-d7ae-ad8d-5a18-45b3b6e7c92f",
+          "origin": {
+            "kind": "incoming",
+            "number": "PB-2026-23",
+            "detail_path": "/pembelian/tagihan/127104de-6c2e-4200-9cbd-874cfd78957d",
+            "document_id": "127104de-6c2e-4200-9cbd-874cfd78957d",
+            "document_date": "2026-12-11",
+            "supplier_batch": null,
+            "stock_recognized_on": "2026-12-11"
+          },
+          "product": {
+            "label": "QA-SIAP-GABAH \u00b7 Gabah pembanding stok siap",
+            "value": "26a78a4b-7a23-491c-b923-036109fef6e9"
+          },
+          "revision": 1,
+          "base_unit": "kg",
+          "warehouse": {
+            "label": "QA-SIAP \u00b7 Gudang stok siap",
+            "value": "15688833-8f51-46a8-8cb8-ddb810eb9a64"
+          },
+          "origin_quantity_base": "0.001",
+          "operational_cost_minor": "600",
+          "available_quantity_base": "0.001",
+          "origin_operational_cost_minor": "600"
+        },
+        {
+          "label": "Lot e7558f72 \u00b7 e7045060",
+          "lot_id": "e7045060-d0cf-6c54-bf2f-8529abab0cb4",
+          "origin": {
+            "kind": "incoming",
+            "number": "PB-2026-24",
+            "detail_path": "/pembelian/tagihan/e25ca46f-317a-4bdf-9433-e8dfa4d434fc",
+            "document_id": "e25ca46f-317a-4bdf-9433-e8dfa4d434fc",
+            "document_date": "2026-12-11",
+            "supplier_batch": null,
+            "stock_recognized_on": "2026-12-11"
+          },
+          "product": {
+            "label": "QA-SIAP-GABAH \u00b7 Gabah pembanding stok siap",
+            "value": "26a78a4b-7a23-491c-b923-036109fef6e9"
+          },
+          "revision": 1,
+          "base_unit": "kg",
+          "warehouse": {
+            "label": "QA-SIAP \u00b7 Gudang stok siap",
+            "value": "15688833-8f51-46a8-8cb8-ddb810eb9a64"
+          },
+          "origin_quantity_base": "0.001",
+          "operational_cost_minor": "600",
+          "available_quantity_base": "0.001",
+          "origin_operational_cost_minor": "600"
+        }
+      ],
+      "pagination": {
+        "more": false,
+        "page": 2,
+        "total": 25,
+        "per_page": 20
+      }
+    }
+  },
+  "current": null,
+  "intents": [
+    {
+      "name": "chart",
+      "query": "SELECT lajur.siapkan_akun_awal()",
+      "args": [],
+      "status": "COMMIT_ACK_OBSERVED"
+    },
+    {
+      "name": "warehouse",
+      "query": "SELECT to_jsonb(lajur.simpan_gudang(%s,%s,%s,%s,%s,%s,%s))",
+      "args": [
+        "15688833-8f51-46a8-8cb8-ddb810eb9a64",
+        0,
+        "QA-SIAP",
+        "Gudang stok siap",
+        "Lokasi sintetis",
+        "",
+        true
+      ],
+      "status": "COMMIT_ACK_OBSERVED"
+    },
+    {
+      "name": "raw",
+      "query": "SELECT to_jsonb(lajur.simpan_produk(%s,%s,%s,%s,%s,%s,%s,%s,%s,%s,%s,%s,%s,%s,%s,%s))",
+      "args": [
+        "26a78a4b-7a23-491c-b923-036109fef6e9",
+        0,
+        "QA-SIAP-GABAH",
+        "Gabah pembanding stok siap",
+        "barang",
+        "Bahan baku",
+        "",
+        "kg",
+        false,
+        true,
+        null,
+        null,
+        null,
+        null,
+        true,
+        []
+      ],
+      "status": "COMMIT_ACK_OBSERVED"
+    },
+    {
+      "name": "formula",
+      "query": "SELECT to_jsonb(lajur.simpan_produk_manufaktur(%s,%s,0,0,%s,%s))",
+      "args": [
+        "10e6a06e-de16-4326-9d9b-0ded948d754d",
+        "8cd0ae43-3966-4e27-92ea-0df2164442ee",
+        {
+          "sku": "QA-SIAP-PK",
+          "nama": "Beras PK pembanding stok siap",
+          "kategori": "Hasil produksi",
+          "deskripsi": "Fixture stok siap",
+          "dasar": "kg",
+          "dijual": false,
+          "dibeli": false,
+          "jual": null,
+          "beli": null,
+          "akun_jual": null,
+          "akun_beli": null,
+          "aktif": true,
+          "konversi": []
+        },
+        {
+          "jumlah_hasil": null,
+          "satuan_hasil": "kg",
+          "bahan": [
+            {
+              "produk": "26a78a4b-7a23-491c-b923-036109fef6e9",
+              "satuan": "kg",
+              "jumlah": null
+            },
+            {
+              "produk": "26a78a4b-7a23-491c-b923-036109fef6e9",
+              "satuan": "g",
+              "jumlah": null
+            }
+          ],
+          "hasil_samping": [],
+          "biaya": [],
+          "catatan": "SKU berulang dengan satuan berbeda; aktual"
+        }
+      ],
+      "status": "REJECTED_ROLLBACK_OBSERVED_NO_OUTPUT_MASTER"
+    },
+    {
+      "name": "raw_units",
+      "query": "SELECT to_jsonb(lajur.simpan_produk(%s,%s,%s,%s,%s,%s,%s,%s,%s,%s,%s,%s,%s,%s,%s,%s))",
+      "args": [
+        "26a78a4b-7a23-491c-b923-036109fef6e9",
+        1,
+        "QA-SIAP-GABAH",
+        "Gabah pembanding stok siap",
+        "barang",
+        "Bahan baku",
+        "",
+        "kg",
+        false,
+        true,
+        null,
+        null,
+        null,
+        null,
+        true,
+        [
+          {
+            "satuan": "g",
+            "qty_satuan": 1000,
+            "qty_dasar": 1
+          }
+        ]
+      ],
+      "status": "COMMIT_ACK_OBSERVED"
+    },
+    {
+      "name": "formula",
+      "query": "SELECT to_jsonb(lajur.simpan_produk_manufaktur(%s,%s,0,0,%s,%s))",
+      "args": [
+        "10e6a06e-de16-4326-9d9b-0ded948d754d",
+        "3ce6d908-300b-4dde-84bf-17823a7f74e2",
+        {
+          "sku": "QA-SIAP-PK",
+          "nama": "Beras PK pembanding stok siap",
+          "kategori": "Hasil produksi",
+          "deskripsi": "Fixture stok siap",
+          "dasar": "kg",
+          "dijual": false,
+          "dibeli": false,
+          "jual": null,
+          "beli": null,
+          "akun_jual": null,
+          "akun_beli": null,
+          "aktif": true,
+          "konversi": []
+        },
+        {
+          "jumlah_hasil": null,
+          "satuan_hasil": "kg",
+          "bahan": [
+            {
+              "produk": "26a78a4b-7a23-491c-b923-036109fef6e9",
+              "satuan": "kg",
+              "jumlah": null
+            },
+            {
+              "produk": "26a78a4b-7a23-491c-b923-036109fef6e9",
+              "satuan": "g",
+              "jumlah": null
+            }
+          ],
+          "hasil_samping": [],
+          "biaya": [],
+          "catatan": "SKU berulang dengan satuan berbeda; aktual"
+        }
+      ],
+      "status": "COMMIT_ACK_OBSERVED"
+    },
+    {
+      "name": "raw_profile",
+      "query": "SELECT to_jsonb(lajur.simpan_profil_persediaan(%s,0,'1300','5100',true))",
+      "args": [
+        "26a78a4b-7a23-491c-b923-036109fef6e9"
+      ],
+      "status": "COMMIT_ACK_OBSERVED"
+    },
+    {
+      "name": "output_profile",
+      "query": "SELECT to_jsonb(lajur.simpan_profil_persediaan(%s,0,'1300','5100',true))",
+      "args": [
+        "10e6a06e-de16-4326-9d9b-0ded948d754d"
+      ],
+      "status": "COMMIT_ACK_OBSERVED"
+    },
+    {
+      "name": "policy",
+      "query": "SELECT to_jsonb(lajur.simpan_kebijakan_biaya29(%s,%s,%s,'AVERAGE',%s))",
+      "args": [
+        "d2db081a-248d-4e34-b9f2-5304a24997c2",
+        "8f2081b3-78ec-40f9-994e-3bafb5eda0ec",
+        "d2a563547d609241a8e36a039debab562d602d88d7210237d3a5fc2fb392cc04",
+        "2026-12-11"
+      ],
+      "status": "COMMIT_ACK_OBSERVED"
+    },
+    {
+      "name": "QA-SIAP-FIRST",
+      "query": "SELECT to_jsonb(lajur.simpan_saldo_awal(%s,%s,%s,%s,%s,%s,%s,%s,%s))",
+      "args": [
+        "a64b4bd3-8901-4f22-9eb4-e1342f0aea25",
+        null,
+        "edde4aa0-d666-48d8-beb1-dbc0898a40ac",
+        "e8c090b87726b37d840bac1d96b018e0ebbe31c27519a4d8dea9402b07da3621",
+        "15688833-8f51-46a8-8cb8-ddb810eb9a64",
+        "2026-12-11",
+        "3200",
+        "QA-SIAP-FIRST",
+        [
+          {
+            "produk": "26a78a4b-7a23-491c-b923-036109fef6e9",
+            "satuan": "kg",
+            "jumlah": "10001",
+            "nilai": 6000600000
+          }
+        ]
+      ],
+      "status": "COMMIT_ACK_OBSERVED"
+    },
+    {
+      "name": "conversion",
+      "query": "SELECT lajur.simpan_konversi_lot72(%s)",
+      "args": [
+        {
+          "company_id": "e8a9c4cc-20cb-4bf4-b88d-1e5abed33884",
+          "request_id": "e9855e81-5cc8-413f-8b37-792f743d2d70",
+          "event_id": "ce51ca4b-f8c3-43ce-ad6e-186de0262f49",
+          "document_id": "8e5b0527-8707-42fc-9f8d-d7af77aeddba",
+          "revision": 0,
+          "action": "create",
+          "reason": "",
+          "fingerprint": "b7843d3421118c5020ae6db0f6c61866a7671a72e23a47e8b149f3205665d86a",
+          "input": {
+            "warehouse_id": "15688833-8f51-46a8-8cb8-ddb810eb9a64",
+            "date": "2026-12-11",
+            "manufactured_product_id": "10e6a06e-de16-4326-9d9b-0ded948d754d",
+            "formula_revision": 1,
+            "reference": "QA aktifkan cermin melalui konversi standar",
+            "output": {
+              "quantity": "0.67",
+              "unit": "kg"
+            },
+            "materials": [
+              {
+                "product_id": "26a78a4b-7a23-491c-b923-036109fef6e9",
+                "unit": "kg",
+                "quantity": "1",
+                "lots": [
+                  {
+                    "lot_id": "e092f29d-2c15-0d24-021e-e42ba5c7f91e",
+                    "revision": 1,
+                    "quantity_base": "1"
+                  }
+                ]
+              },
+              {
+                "product_id": "26a78a4b-7a23-491c-b923-036109fef6e9",
+                "unit": "g",
+                "quantity": "0",
+                "lots": []
+              }
+            ],
+            "process_costs": [],
+            "byproducts": [],
+            "book_allocation_basis": "",
+            "operational_allocation": null
+          }
+        }
+      ],
+      "status": "COMMIT_ACK_OBSERVED"
+    },
+    {
+      "name": "supplier",
+      "query": "SELECT to_jsonb(lajur.simpan_kontak(%s,%s,%s,%s,%s,%s,%s,%s,%s,%s,%s))",
+      "args": [
+        "dc91e15e-d5e9-4bd2-87ac-80cf6847777c",
+        0,
+        [
+          "pemasok"
+        ],
+        "Pemasok pembanding stok siap",
+        "Perusahaan sintetis",
+        "stok-siap@fixture.invalid",
+        "",
+        "Alamat sintetis",
+        {},
+        "",
+        true
+      ],
+      "status": "COMMIT_ACK_OBSERVED"
+    },
+    {
+      "name": "QA-SIAP-RECEIPT-1",
+      "query": "SELECT to_jsonb(lajur.simpan_pembelian_barang(%s,%s,%s,%s,%s,%s,%s,%s,%s,%s,%s,%s))",
+      "args": [
+        "9392a3d0-70f8-477e-8fcf-7adc5dca604e",
+        "0a8b7746-1549-4a2a-a507-64b7b5a5a98e",
+        "6dc6d29b6f2df8ce181df907f9f0246ca6796c9359736f160df75de047fadaae",
+        "15688833-8f51-46a8-8cb8-ddb810eb9a64",
+        "dc91e15e-d5e9-4bd2-87ac-80cf6847777c",
+        "2026-12-11",
+        "2026-12-11",
+        null,
+        "QA-SIAP-RECEIPT-1",
+        "2100",
+        "QA-SIAP-RECEIPT-1",
+        [
+          {
+            "produk": "26a78a4b-7a23-491c-b923-036109fef6e9",
+            "satuan": "kg",
+            "jumlah": "0.001",
+            "nilai": 600
+          }
+        ]
+      ],
+      "status": "COMMIT_ACK_OBSERVED"
+    },
+    {
+      "name": "QA-SIAP-RECEIPT-2",
+      "query": "SELECT to_jsonb(lajur.simpan_pembelian_barang(%s,%s,%s,%s,%s,%s,%s,%s,%s,%s,%s,%s))",
+      "args": [
+        "8ed25355-d5ef-4321-bce2-289b7a0b900c",
+        "fa7faeb4-3145-48fe-ac4e-04ddd8c69e8c",
+        "196394470dfd48cda50a035a8104ce83a325714fd0c2b45534e8f9511e26c692",
+        "15688833-8f51-46a8-8cb8-ddb810eb9a64",
+        "dc91e15e-d5e9-4bd2-87ac-80cf6847777c",
+        "2026-12-11",
+        "2026-12-11",
+        null,
+        "QA-SIAP-RECEIPT-2",
+        "2100",
+        "QA-SIAP-RECEIPT-2",
+        [
+          {
+            "produk": "26a78a4b-7a23-491c-b923-036109fef6e9",
+            "satuan": "kg",
+            "jumlah": "0.001",
+            "nilai": 600
+          }
+        ]
+      ],
+      "status": "COMMIT_ACK_OBSERVED"
+    },
+    {
+      "name": "QA-SIAP-RECEIPT-3",
+      "query": "SELECT to_jsonb(lajur.simpan_pembelian_barang(%s,%s,%s,%s,%s,%s,%s,%s,%s,%s,%s,%s))",
+      "args": [
+        "81bb5b56-f64e-4340-bbe5-6c2690b47488",
+        "8294ce4b-d588-4da9-b824-284ea89578c3",
+        "e4fed2ae98cc24cf0950bf87ebc3623a227b9c031775b25fe803338dc98eef9d",
+        "15688833-8f51-46a8-8cb8-ddb810eb9a64",
+        "dc91e15e-d5e9-4bd2-87ac-80cf6847777c",
+        "2026-12-11",
+        "2026-12-11",
+        null,
+        "QA-SIAP-RECEIPT-3",
+        "2100",
+        "QA-SIAP-RECEIPT-3",
+        [
+          {
+            "produk": "26a78a4b-7a23-491c-b923-036109fef6e9",
+            "satuan": "kg",
+            "jumlah": "0.001",
+            "nilai": 600
+          }
+        ]
+      ],
+      "status": "COMMIT_ACK_OBSERVED"
+    },
+    {
+      "name": "QA-SIAP-RECEIPT-4",
+      "query": "SELECT to_jsonb(lajur.simpan_pembelian_barang(%s,%s,%s,%s,%s,%s,%s,%s,%s,%s,%s,%s))",
+      "args": [
+        "1adfc0c4-ed0e-4876-885c-1c0e9b03f68f",
+        "29d84db9-a2b0-4c2a-abdf-64e53a17f1e5",
+        "17ce15ac47467a8574dcc4bb3b6a5a08a567eb110c08f433eaed6c0f320d3671",
+        "15688833-8f51-46a8-8cb8-ddb810eb9a64",
+        "dc91e15e-d5e9-4bd2-87ac-80cf6847777c",
+        "2026-12-11",
+        "2026-12-11",
+        null,
+        "QA-SIAP-RECEIPT-4",
+        "2100",
+        "QA-SIAP-RECEIPT-4",
+        [
+          {
+            "produk": "26a78a4b-7a23-491c-b923-036109fef6e9",
+            "satuan": "kg",
+            "jumlah": "0.001",
+            "nilai": 600
+          }
+        ]
+      ],
+      "status": "COMMIT_ACK_OBSERVED"
+    },
+    {
+      "name": "QA-SIAP-RECEIPT-5",
+      "query": "SELECT to_jsonb(lajur.simpan_pembelian_barang(%s,%s,%s,%s,%s,%s,%s,%s,%s,%s,%s,%s))",
+      "args": [
+        "b0d83aad-35e6-4cef-8cfe-9a9a7d06e178",
+        "c0789e60-3afe-4441-bf9b-24ad63c616b1",
+        "4b068ac5ebcb7702572ef4358b74649b129559d0688086a892a100b62df137fa",
+        "15688833-8f51-46a8-8cb8-ddb810eb9a64",
+        "dc91e15e-d5e9-4bd2-87ac-80cf6847777c",
+        "2026-12-11",
+        "2026-12-11",
+        null,
+        "QA-SIAP-RECEIPT-5",
+        "2100",
+        "QA-SIAP-RECEIPT-5",
+        [
+          {
+            "produk": "26a78a4b-7a23-491c-b923-036109fef6e9",
+            "satuan": "kg",
+            "jumlah": "0.001",
+            "nilai": 600
+          }
+        ]
+      ],
+      "status": "COMMIT_ACK_OBSERVED"
+    },
+    {
+      "name": "QA-SIAP-RECEIPT-6",
+      "query": "SELECT to_jsonb(lajur.simpan_pembelian_barang(%s,%s,%s,%s,%s,%s,%s,%s,%s,%s,%s,%s))",
+      "args": [
+        "823edaa3-8adc-4b11-bab4-f07d6a2787d1",
+        "47c8b196-903d-4489-8809-923b0bb86aba",
+        "f46461e832cee92c00648a0fdf0401b18a0edfbf5751b3e66c062dc973ff0502",
+        "15688833-8f51-46a8-8cb8-ddb810eb9a64",
+        "dc91e15e-d5e9-4bd2-87ac-80cf6847777c",
+        "2026-12-11",
+        "2026-12-11",
+        null,
+        "QA-SIAP-RECEIPT-6",
+        "2100",
+        "QA-SIAP-RECEIPT-6",
+        [
+          {
+            "produk": "26a78a4b-7a23-491c-b923-036109fef6e9",
+            "satuan": "kg",
+            "jumlah": "0.001",
+            "nilai": 600
+          }
+        ]
+      ],
+      "status": "COMMIT_ACK_OBSERVED"
+    },
+    {
+      "name": "QA-SIAP-RECEIPT-7",
+      "query": "SELECT to_jsonb(lajur.simpan_pembelian_barang(%s,%s,%s,%s,%s,%s,%s,%s,%s,%s,%s,%s))",
+      "args": [
+        "118a166c-b53d-45c0-8796-4b1245555e69",
+        "fc9b61ca-b1f3-48de-919d-e4767d23edd0",
+        "5f75c5a373e9c3a736a991c10135bbb00acf7af76cf0f1aae07ec65283c836be",
+        "15688833-8f51-46a8-8cb8-ddb810eb9a64",
+        "dc91e15e-d5e9-4bd2-87ac-80cf6847777c",
+        "2026-12-11",
+        "2026-12-11",
+        null,
+        "QA-SIAP-RECEIPT-7",
+        "2100",
+        "QA-SIAP-RECEIPT-7",
+        [
+          {
+            "produk": "26a78a4b-7a23-491c-b923-036109fef6e9",
+            "satuan": "kg",
+            "jumlah": "0.001",
+            "nilai": 600
+          }
+        ]
+      ],
+      "status": "COMMIT_ACK_OBSERVED"
+    },
+    {
+      "name": "QA-SIAP-RECEIPT-8",
+      "query": "SELECT to_jsonb(lajur.simpan_pembelian_barang(%s,%s,%s,%s,%s,%s,%s,%s,%s,%s,%s,%s))",
+      "args": [
+        "443a1cbf-d440-428d-9a2f-bd83bfad4cf7",
+        "400e47fa-db23-458b-a2ae-d3956bb3f3cf",
+        "ca8cbb2cd0339501db31fcb1c6f9fd725d4ab2a7e4c974ec1a9c445c3df580e1",
+        "15688833-8f51-46a8-8cb8-ddb810eb9a64",
+        "dc91e15e-d5e9-4bd2-87ac-80cf6847777c",
+        "2026-12-11",
+        "2026-12-11",
+        null,
+        "QA-SIAP-RECEIPT-8",
+        "2100",
+        "QA-SIAP-RECEIPT-8",
+        [
+          {
+            "produk": "26a78a4b-7a23-491c-b923-036109fef6e9",
+            "satuan": "kg",
+            "jumlah": "0.001",
+            "nilai": 600
+          }
+        ]
+      ],
+      "status": "COMMIT_ACK_OBSERVED"
+    },
+    {
+      "name": "QA-SIAP-RECEIPT-9",
+      "query": "SELECT to_jsonb(lajur.simpan_pembelian_barang(%s,%s,%s,%s,%s,%s,%s,%s,%s,%s,%s,%s))",
+      "args": [
+        "3ece43a1-507b-4978-a74e-f3b4e4e08e2e",
+        "fdfc3887-996a-4418-8d8b-f35c51779d66",
+        "496289217695f95e5117271ee2793bba0d0659def55c5d1ab575292a98348128",
+        "15688833-8f51-46a8-8cb8-ddb810eb9a64",
+        "dc91e15e-d5e9-4bd2-87ac-80cf6847777c",
+        "2026-12-11",
+        "2026-12-11",
+        null,
+        "QA-SIAP-RECEIPT-9",
+        "2100",
+        "QA-SIAP-RECEIPT-9",
+        [
+          {
+            "produk": "26a78a4b-7a23-491c-b923-036109fef6e9",
+            "satuan": "kg",
+            "jumlah": "0.001",
+            "nilai": 600
+          }
+        ]
+      ],
+      "status": "COMMIT_ACK_OBSERVED"
+    },
+    {
+      "name": "QA-SIAP-RECEIPT-10",
+      "query": "SELECT to_jsonb(lajur.simpan_pembelian_barang(%s,%s,%s,%s,%s,%s,%s,%s,%s,%s,%s,%s))",
+      "args": [
+        "6aa56551-8bbd-449a-bba4-e9386fe294d2",
+        "285f3d28-d1f7-4050-aaa7-72aae971a0b9",
+        "04299049d6c78d8699df9a92297003b133ca66dd31e5f2560eed1ffc5740a68d",
+        "15688833-8f51-46a8-8cb8-ddb810eb9a64",
+        "dc91e15e-d5e9-4bd2-87ac-80cf6847777c",
+        "2026-12-11",
+        "2026-12-11",
+        null,
+        "QA-SIAP-RECEIPT-10",
+        "2100",
+        "QA-SIAP-RECEIPT-10",
+        [
+          {
+            "produk": "26a78a4b-7a23-491c-b923-036109fef6e9",
+            "satuan": "kg",
+            "jumlah": "0.001",
+            "nilai": 600
+          }
+        ]
+      ],
+      "status": "COMMIT_ACK_OBSERVED"
+    },
+    {
+      "name": "QA-SIAP-RECEIPT-11",
+      "query": "SELECT to_jsonb(lajur.simpan_pembelian_barang(%s,%s,%s,%s,%s,%s,%s,%s,%s,%s,%s,%s))",
+      "args": [
+        "876054fc-c762-46fb-974f-2eb0b0049025",
+        "a2b86d56-00b4-4a08-9dcc-a6dff28799ff",
+        "c8bdecd2616a81bafa635125b412794d759ff2dded7dab86726250195d81c29a",
+        "15688833-8f51-46a8-8cb8-ddb810eb9a64",
+        "dc91e15e-d5e9-4bd2-87ac-80cf6847777c",
+        "2026-12-11",
+        "2026-12-11",
+        null,
+        "QA-SIAP-RECEIPT-11",
+        "2100",
+        "QA-SIAP-RECEIPT-11",
+        [
+          {
+            "produk": "26a78a4b-7a23-491c-b923-036109fef6e9",
+            "satuan": "kg",
+            "jumlah": "0.001",
+            "nilai": 600
+          }
+        ]
+      ],
+      "status": "COMMIT_ACK_OBSERVED"
+    },
+    {
+      "name": "QA-SIAP-RECEIPT-12",
+      "query": "SELECT to_jsonb(lajur.simpan_pembelian_barang(%s,%s,%s,%s,%s,%s,%s,%s,%s,%s,%s,%s))",
+      "args": [
+        "d62e758e-5014-45fc-92d9-db959b76b125",
+        "7ea4c839-ba06-444f-9b51-b05b4524ea73",
+        "1cc4402b50b290871f2a633dccf2a22437d9d5e59af6892ab0134f1990367c9e",
+        "15688833-8f51-46a8-8cb8-ddb810eb9a64",
+        "dc91e15e-d5e9-4bd2-87ac-80cf6847777c",
+        "2026-12-11",
+        "2026-12-11",
+        null,
+        "QA-SIAP-RECEIPT-12",
+        "2100",
+        "QA-SIAP-RECEIPT-12",
+        [
+          {
+            "produk": "26a78a4b-7a23-491c-b923-036109fef6e9",
+            "satuan": "kg",
+            "jumlah": "0.001",
+            "nilai": 600
+          }
+        ]
+      ],
+      "status": "COMMIT_ACK_OBSERVED"
+    },
+    {
+      "name": "QA-SIAP-RECEIPT-13",
+      "query": "SELECT to_jsonb(lajur.simpan_pembelian_barang(%s,%s,%s,%s,%s,%s,%s,%s,%s,%s,%s,%s))",
+      "args": [
+        "bcf4e620-b47a-495c-8871-5698b546fc55",
+        "a8527397-1d6d-4cff-b5d8-114cb0be593b",
+        "c24048c0bedf55188da2181179b0de7cce4ec72465ec8aebe23debd1c977640e",
+        "15688833-8f51-46a8-8cb8-ddb810eb9a64",
+        "dc91e15e-d5e9-4bd2-87ac-80cf6847777c",
+        "2026-12-11",
+        "2026-12-11",
+        null,
+        "QA-SIAP-RECEIPT-13",
+        "2100",
+        "QA-SIAP-RECEIPT-13",
+        [
+          {
+            "produk": "26a78a4b-7a23-491c-b923-036109fef6e9",
+            "satuan": "kg",
+            "jumlah": "0.001",
+            "nilai": 600
+          }
+        ]
+      ],
+      "status": "COMMIT_ACK_OBSERVED"
+    },
+    {
+      "name": "QA-SIAP-RECEIPT-14",
+      "query": "SELECT to_jsonb(lajur.simpan_pembelian_barang(%s,%s,%s,%s,%s,%s,%s,%s,%s,%s,%s,%s))",
+      "args": [
+        "c48f4638-1cd9-428f-bfe4-8490e4da4528",
+        "41305e6d-d4ec-4c35-ad8b-ea93c430d04c",
+        "3092ef7ac75ef2aa219d51bf9506aba1caf8215f8131026eb1736368a4c72d72",
+        "15688833-8f51-46a8-8cb8-ddb810eb9a64",
+        "dc91e15e-d5e9-4bd2-87ac-80cf6847777c",
+        "2026-12-11",
+        "2026-12-11",
+        null,
+        "QA-SIAP-RECEIPT-14",
+        "2100",
+        "QA-SIAP-RECEIPT-14",
+        [
+          {
+            "produk": "26a78a4b-7a23-491c-b923-036109fef6e9",
+            "satuan": "kg",
+            "jumlah": "0.001",
+            "nilai": 600
+          }
+        ]
+      ],
+      "status": "COMMIT_ACK_OBSERVED"
+    },
+    {
+      "name": "QA-SIAP-RECEIPT-15",
+      "query": "SELECT to_jsonb(lajur.simpan_pembelian_barang(%s,%s,%s,%s,%s,%s,%s,%s,%s,%s,%s,%s))",
+      "args": [
+        "cd07f614-3c93-4bc2-9acc-40553f01b502",
+        "ffbb94f1-ec92-48a8-8441-cdf4e3d6dda7",
+        "0858cc1cb260dbd52b598473f582d2823293fac5f73369da9edbbffa6bab134e",
+        "15688833-8f51-46a8-8cb8-ddb810eb9a64",
+        "dc91e15e-d5e9-4bd2-87ac-80cf6847777c",
+        "2026-12-11",
+        "2026-12-11",
+        null,
+        "QA-SIAP-RECEIPT-15",
+        "2100",
+        "QA-SIAP-RECEIPT-15",
+        [
+          {
+            "produk": "26a78a4b-7a23-491c-b923-036109fef6e9",
+            "satuan": "kg",
+            "jumlah": "0.001",
+            "nilai": 600
+          }
+        ]
+      ],
+      "status": "COMMIT_ACK_OBSERVED"
+    },
+    {
+      "name": "QA-SIAP-RECEIPT-16",
+      "query": "SELECT to_jsonb(lajur.simpan_pembelian_barang(%s,%s,%s,%s,%s,%s,%s,%s,%s,%s,%s,%s))",
+      "args": [
+        "6cabb7cd-dd47-4875-993b-3c289fbe4837",
+        "dcc10134-8de5-4c5c-a1d4-de5c1f47345b",
+        "869e1ebcd5a93764305df7ac1f8007ffe46295e6ab27808c76f221ee159f3c92",
+        "15688833-8f51-46a8-8cb8-ddb810eb9a64",
+        "dc91e15e-d5e9-4bd2-87ac-80cf6847777c",
+        "2026-12-11",
+        "2026-12-11",
+        null,
+        "QA-SIAP-RECEIPT-16",
+        "2100",
+        "QA-SIAP-RECEIPT-16",
+        [
+          {
+            "produk": "26a78a4b-7a23-491c-b923-036109fef6e9",
+            "satuan": "kg",
+            "jumlah": "0.001",
+            "nilai": 600
+          }
+        ]
+      ],
+      "status": "COMMIT_ACK_OBSERVED"
+    },
+    {
+      "name": "QA-SIAP-RECEIPT-17",
+      "query": "SELECT to_jsonb(lajur.simpan_pembelian_barang(%s,%s,%s,%s,%s,%s,%s,%s,%s,%s,%s,%s))",
+      "args": [
+        "712b0653-7f4b-41b6-93c8-8fc28b7f1789",
+        "c39a8ef1-22a0-4f37-8bcf-10950cd132f0",
+        "5ffc802a4acbed43d11ba61357e0f233c80cf4c6f469a872bd6727a7d64164c6",
+        "15688833-8f51-46a8-8cb8-ddb810eb9a64",
+        "dc91e15e-d5e9-4bd2-87ac-80cf6847777c",
+        "2026-12-11",
+        "2026-12-11",
+        null,
+        "QA-SIAP-RECEIPT-17",
+        "2100",
+        "QA-SIAP-RECEIPT-17",
+        [
+          {
+            "produk": "26a78a4b-7a23-491c-b923-036109fef6e9",
+            "satuan": "kg",
+            "jumlah": "0.001",
+            "nilai": 600
+          }
+        ]
+      ],
+      "status": "COMMIT_ACK_OBSERVED"
+    },
+    {
+      "name": "QA-SIAP-RECEIPT-18",
+      "query": "SELECT to_jsonb(lajur.simpan_pembelian_barang(%s,%s,%s,%s,%s,%s,%s,%s,%s,%s,%s,%s))",
+      "args": [
+        "28284723-298d-4950-9c15-938eb65099b5",
+        "dbcc032e-56db-4842-b754-2066ae5dade6",
+        "a8585f72fe5cb04e0d696e94f2f16d4569b088619f67c3ff89ba267d36178d98",
+        "15688833-8f51-46a8-8cb8-ddb810eb9a64",
+        "dc91e15e-d5e9-4bd2-87ac-80cf6847777c",
+        "2026-12-11",
+        "2026-12-11",
+        null,
+        "QA-SIAP-RECEIPT-18",
+        "2100",
+        "QA-SIAP-RECEIPT-18",
+        [
+          {
+            "produk": "26a78a4b-7a23-491c-b923-036109fef6e9",
+            "satuan": "kg",
+            "jumlah": "0.001",
+            "nilai": 600
+          }
+        ]
+      ],
+      "status": "COMMIT_ACK_OBSERVED"
+    },
+    {
+      "name": "QA-SIAP-RECEIPT-19",
+      "query": "SELECT to_jsonb(lajur.simpan_pembelian_barang(%s,%s,%s,%s,%s,%s,%s,%s,%s,%s,%s,%s))",
+      "args": [
+        "c87b180a-b64d-4cd4-9f0d-ffaaac161a79",
+        "5073d274-dec2-414d-b7b0-1b8bb7a6efbb",
+        "d2754087931f16a100b092516dff81973113c06c06e433caf666cd80009dd611",
+        "15688833-8f51-46a8-8cb8-ddb810eb9a64",
+        "dc91e15e-d5e9-4bd2-87ac-80cf6847777c",
+        "2026-12-11",
+        "2026-12-11",
+        null,
+        "QA-SIAP-RECEIPT-19",
+        "2100",
+        "QA-SIAP-RECEIPT-19",
+        [
+          {
+            "produk": "26a78a4b-7a23-491c-b923-036109fef6e9",
+            "satuan": "kg",
+            "jumlah": "0.001",
+            "nilai": 600
+          }
+        ]
+      ],
+      "status": "COMMIT_ACK_OBSERVED"
+    },
+    {
+      "name": "QA-SIAP-RECEIPT-20",
+      "query": "SELECT to_jsonb(lajur.simpan_pembelian_barang(%s,%s,%s,%s,%s,%s,%s,%s,%s,%s,%s,%s))",
+      "args": [
+        "89a5721e-0c14-4acd-acbe-17538282d534",
+        "38478527-6c54-405b-9979-70fdd1b8310e",
+        "aa748ef92cf9deaf339a9bf2869fe2fa4da96614c5cf47a78ab71ba9edf05d86",
+        "15688833-8f51-46a8-8cb8-ddb810eb9a64",
+        "dc91e15e-d5e9-4bd2-87ac-80cf6847777c",
+        "2026-12-11",
+        "2026-12-11",
+        null,
+        "QA-SIAP-RECEIPT-20",
+        "2100",
+        "QA-SIAP-RECEIPT-20",
+        [
+          {
+            "produk": "26a78a4b-7a23-491c-b923-036109fef6e9",
+            "satuan": "kg",
+            "jumlah": "0.001",
+            "nilai": 600
+          }
+        ]
+      ],
+      "status": "COMMIT_ACK_OBSERVED"
+    },
+    {
+      "name": "QA-SIAP-RECEIPT-21",
+      "query": "SELECT to_jsonb(lajur.simpan_pembelian_barang(%s,%s,%s,%s,%s,%s,%s,%s,%s,%s,%s,%s))",
+      "args": [
+        "10d32408-4881-49ca-ab79-1e8a84028ed6",
+        "39c9c84d-f491-4cb5-bd37-6589de4b883c",
+        "088411af5dc9713c0e6aee1bd9fa0b7e2823de4baf8e72b4ef886c50daf85d6b",
+        "15688833-8f51-46a8-8cb8-ddb810eb9a64",
+        "dc91e15e-d5e9-4bd2-87ac-80cf6847777c",
+        "2026-12-11",
+        "2026-12-11",
+        null,
+        "QA-SIAP-RECEIPT-21",
+        "2100",
+        "QA-SIAP-RECEIPT-21",
+        [
+          {
+            "produk": "26a78a4b-7a23-491c-b923-036109fef6e9",
+            "satuan": "kg",
+            "jumlah": "0.001",
+            "nilai": 600
+          }
+        ]
+      ],
+      "status": "COMMIT_ACK_OBSERVED"
+    },
+    {
+      "name": "QA-SIAP-RECEIPT-22",
+      "query": "SELECT to_jsonb(lajur.simpan_pembelian_barang(%s,%s,%s,%s,%s,%s,%s,%s,%s,%s,%s,%s))",
+      "args": [
+        "b72f16c5-2927-410b-9dea-6e080041f2c5",
+        "64bd4bc5-0afc-4164-aa39-ede126ef8548",
+        "6a9b3abb95f0ceff5e2c08410f17015de4f8be0cf9806bff21aa4006ba485b89",
+        "15688833-8f51-46a8-8cb8-ddb810eb9a64",
+        "dc91e15e-d5e9-4bd2-87ac-80cf6847777c",
+        "2026-12-11",
+        "2026-12-11",
+        null,
+        "QA-SIAP-RECEIPT-22",
+        "2100",
+        "QA-SIAP-RECEIPT-22",
+        [
+          {
+            "produk": "26a78a4b-7a23-491c-b923-036109fef6e9",
+            "satuan": "kg",
+            "jumlah": "0.001",
+            "nilai": 600
+          }
+        ]
+      ],
+      "status": "COMMIT_ACK_OBSERVED"
+    },
+    {
+      "name": "QA-SIAP-RECEIPT-23",
+      "query": "SELECT to_jsonb(lajur.simpan_pembelian_barang(%s,%s,%s,%s,%s,%s,%s,%s,%s,%s,%s,%s))",
+      "args": [
+        "127104de-6c2e-4200-9cbd-874cfd78957d",
+        "dfc5cb14-7095-4553-8e89-e860eab768da",
+        "7633a46d90cce2a254bc21c64238af390517c16dab85700184bbf11c6c35f809",
+        "15688833-8f51-46a8-8cb8-ddb810eb9a64",
+        "dc91e15e-d5e9-4bd2-87ac-80cf6847777c",
+        "2026-12-11",
+        "2026-12-11",
+        null,
+        "QA-SIAP-RECEIPT-23",
+        "2100",
+        "QA-SIAP-RECEIPT-23",
+        [
+          {
+            "produk": "26a78a4b-7a23-491c-b923-036109fef6e9",
+            "satuan": "kg",
+            "jumlah": "0.001",
+            "nilai": 600
+          }
+        ]
+      ],
+      "status": "COMMIT_ACK_OBSERVED"
+    },
+    {
+      "name": "QA-SIAP-RECEIPT-24",
+      "query": "SELECT to_jsonb(lajur.simpan_pembelian_barang(%s,%s,%s,%s,%s,%s,%s,%s,%s,%s,%s,%s))",
+      "args": [
+        "e25ca46f-317a-4bdf-9433-e8dfa4d434fc",
+        "447047e6-feda-4e2d-9d56-99898c21e4ad",
+        "f3ff3f2ec7fca11706cf47d3142f79e29d4802b4212586d4b046ed0326f4f221",
+        "15688833-8f51-46a8-8cb8-ddb810eb9a64",
+        "dc91e15e-d5e9-4bd2-87ac-80cf6847777c",
+        "2026-12-11",
+        "2026-12-11",
+        null,
+        "QA-SIAP-RECEIPT-24",
+        "2100",
+        "QA-SIAP-RECEIPT-24",
+        [
+          {
+            "produk": "26a78a4b-7a23-491c-b923-036109fef6e9",
+            "satuan": "kg",
+            "jumlah": "0.001",
+            "nilai": 600
+          }
+        ]
+      ],
+      "status": "COMMIT_ACK_OBSERVED"
+    }
+  ],
+  "beta_touched": false,
+  "company": "e8a9c4cc-20cb-4bf4-b88d-1e5abed33884",
+  "day": "2026-12-11",
+  "read_rejection": "Saldo awal tambahan ditolak oleh writer, tanpa perubahan stok; lot berikut memakai penerimaan pembelian resmi.",
+  "context": {
+    "company_id": "e8a9c4cc-20cb-4bf4-b88d-1e5abed33884",
+    "warehouse_id": "15688833-8f51-46a8-8cb8-ddb810eb9a64",
+    "date": "2026-12-11",
+    "manufactured_product_id": "10e6a06e-de16-4326-9d9b-0ded948d754d",
+    "formula_revision": 1,
+    "product_id": null,
+    "q": "",
+    "page": 1,
+    "per_page": 20
+  },
+  "quantity_base": "10000.024",
+  "material_rows": 2,
+  "physical_lots": 25,
+  "operation": "609419b537364ed296eb19ee46c17237"
+}
