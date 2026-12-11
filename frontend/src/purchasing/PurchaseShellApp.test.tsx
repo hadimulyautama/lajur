@@ -104,11 +104,11 @@ it.each([['ubah','Ubah',false],['hapus','Hapus',false],['duplikat','Duplikat',fa
  const {shell,heading,router}=mount('purchasing','/retur');
  await screen.findByText('Belum ada transaksi yang cocok.');
  await act(async()=>{await router.navigate('/dokumen/'+id(24),{state:{returnTo:origin}});});
- await userEvent.click(await screen.findByRole('link',{name:label,exact:true}));
- await screen.findByRole('button',{name:'Batal',exact:true});
+ await userEvent.click(await screen.findByRole('link',{name:label}));
+ await screen.findByRole('button',{name:'Batal'});
  expect(router.state.location.pathname).toBe('/dokumen/'+id(24)+'/'+mode);
- await userEvent.click(screen.getByRole('button',{name:'Batal',exact:true}));
- await screen.findByRole('link',{name:'Ubah',exact:true});
+ await userEvent.click(screen.getByRole('button',{name:'Batal'}));
+ await screen.findByRole('link',{name:'Ubah'});
  await waitFor(()=>expect(document.querySelector('#page-back')).toHaveAttribute('href','/pembelian/penyelesaian'+origin));
  expect(router.state.location.state).toMatchObject({returnTo:origin});
  await act(async()=>{await router.navigate(router.state.location.state!.returnTo);});
