@@ -1,0 +1,9 @@
+test_failed_read_removes_old_framework_and_keeps_retry_context (test_ui98_stream_states.StreamStates.test_failed_read_removes_old_framework_and_keeps_retry_context) ... ok
+test_nested_controls_are_never_removed_as_plain_progress (test_ui98_stream_states.StreamStates.test_nested_controls_are_never_removed_as_plain_progress) ... ok
+test_plain_progress_is_not_a_visible_framework (test_ui98_stream_states.StreamStates.test_plain_progress_is_not_a_visible_framework) ... ok
+test_real_form_framework_is_retained_until_read_finishes (test_ui98_stream_states.StreamStates.test_real_form_framework_is_retained_until_read_finishes) ... ok
+
+----------------------------------------------------------------------
+Ran 4 tests in 0.032s
+
+OK

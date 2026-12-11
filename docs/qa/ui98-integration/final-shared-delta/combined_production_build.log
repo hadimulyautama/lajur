@@ -1,0 +1,94 @@
+(node:83) [UNDICI-EHPA] Warning: EnvHttpProxyAgent is experimental, expect them to change at any time.
+(Use `node --trace-warnings ...` to show where the warning was created)
+vite v8.4.2 building client environment for production...
+transforming...
+DEPRECATION WARNING [if-function]: The Sass if() syntax is deprecated in favor of the modern CSS syntax.
+
+Suggestion: if(sass($arg == "$value"): $value; else: $arg)
+
+More info: https://sass-lang.com/d/if-function
+
+   ╷
+58 │       $_args: append($_args, if($arg == "$key", $key, if($arg == "$value", $value, $arg)));
+   │                                                       ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+   ╵
+    ../../lajur-cloud-4544362/frontend/node_modules/bootstrap/scss/_functions.scss 58:55  @use
+    src/components/search-select.scss 1:1                                                 root stylesheet
+
+DEPRECATION WARNING [if-function]: The Sass if() syntax is deprecated in favor of the modern CSS syntax.
+
+Suggestion: if(sass($arg == "$key"): $key; else: if($arg == "$value", $value, $arg))
+
+More info: https://sass-lang.com/d/if-function
+
+   ╷
+58 │       $_args: append($_args, if($arg == "$key", $key, if($arg == "$value", $value, $arg)));
+   │                              ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+   ╵
+    ../../lajur-cloud-4544362/frontend/node_modules/bootstrap/scss/_functions.scss 58:30  @use
+    src/components/search-select.scss 1:1                                                 root stylesheet
+
+DEPRECATION WARNING [if-function]: The Sass if() syntax is deprecated in favor of the modern CSS syntax.
+
+Suggestion: if(sass($l1 > $l2): divide($l1 + 0.05, $l2 + 0.05); else: divide($l2 + 0.05, $l1 + 0.05))
+
+More info: https://sass-lang.com/d/if-function
+
+    ╷
+177 │   @return if($l1 > $l2, divide($l1 + .05, $l2 + .05), divide($l2 + .05, $l1 + .05));
+    │           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+    ╵
+    ../../lajur-cloud-4544362/frontend/node_modules/bootstrap/scss/_functions.scss 177:11  @use
+    src/components/search-select.scss 1:1                                                  root stylesheet
+
+DEPRECATION WARNING [if-function]: The Sass if() syntax is deprecated in favor of the modern CSS syntax.
+
+Suggestion: if(sass(divide($value, 255) < 0.04045): divide(divide($value, 255), 12.92); else: nth($_luminance-list, $value + 1))
+
+More info: https://sass-lang.com/d/if-function
+
+    ╷
+191 │     $value: if(divide($value, 255) < .04045, divide(divide($value, 255), 12.92), nth($_luminance-list, $value + 1));
+    │             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+    ╵
+    ../../lajur-cloud-4544362/frontend/node_modules/bootstrap/scss/_functions.scss 191:13  @use
+    src/components/search-select.scss 1:1                                                  root stylesheet
+
+DEPRECATION WARNING [if-function]: The Sass if() syntax is deprecated in favor of the modern CSS syntax.
+
+Suggestion: if(sass($weight > 0): shade-color($color, $weight); else: tint-color($color, -$weight))
+
+More info: https://sass-lang.com/d/if-function
+
+    ╷
+217 │   @return if($weight > 0, shade-color($color, $weight), tint-color($color, -$weight));
+    │           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+    ╵
+    ../../lajur-cloud-4544362/frontend/node_modules/bootstrap/scss/_functions.scss 217:11  @use
+    src/components/search-select.scss 1:1                                                  root stylesheet
+
+WARNING: 3 repetitive deprecation warnings omitted.
+Run in verbose mode to see all warnings.
+
+✓ 142 modules transformed.
+rendering chunks...
+computing gzip size...
+dist/index.html                              0.86 kB │ gzip:  0.37 kB
+dist/.vite/manifest.json                     3.02 kB │ gzip:  0.56 kB
+dist/assets/salesReturns-SfCoE8CD.css        0.54 kB │ gzip:  0.30 kB
+dist/assets/useDocumentGuard-BA03aiap.css    1.94 kB │ gzip:  0.71 kB
+dist/assets/SearchSelect-pC1gkfzt.css        2.16 kB │ gzip:  0.83 kB
+dist/assets/lotConversion-CNsQs1ag.css       6.90 kB │ gzip:  1.58 kB
+dist/assets/receiving-6TeEkTAz.css           8.81 kB │ gzip:  1.97 kB
+dist/assets/RecoveryHold-BrHesiuX.js         0.64 kB │ gzip:  0.39 kB
+dist/assets/api-BRp_DbR5.js                  4.77 kB │ gzip:  1.95 kB
+dist/assets/picker-DXqn1h-E.js               5.74 kB │ gzip:  2.35 kB
+dist/assets/useDocumentGuard-CprADQpZ.js     7.97 kB │ gzip:  2.98 kB
+dist/assets/salesReturns-QWV338fy.js        26.74 kB │ gzip:  8.34 kB
+dist/assets/receiving-cEYpYZpd.js           31.09 kB │ gzip:  9.44 kB
+dist/assets/lotConversion-BbXT_2Nm.js       71.16 kB │ gzip: 19.99 kB
+dist/assets/purchasing-DEbnDnK_.js         101.67 kB │ gzip: 24.21 kB
+dist/assets/receiving-Bc3lJSkS.js          134.02 kB │ gzip: 44.93 kB
+dist/assets/SearchSelect-CFBWAkKa.js       267.28 kB │ gzip: 83.18 kB
+
+✓ built in 784ms

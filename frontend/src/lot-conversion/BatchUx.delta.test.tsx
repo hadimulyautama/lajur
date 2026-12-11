@@ -66,3 +66,5 @@ it('formulir Konversi asli: bahan nol lalu isi1kg membedakan stok positif dan no
 });
 
  it("petunjuk pencarian sesuai pembaca label tanpa menjanjikan pencarian nomor",()=>{mount(<Editor/>);expect(screen.getByText(/Cari label lot\. Nomor dokumen asal dan batch pemasok ditampilkan/)).toBeInTheDocument();expect(screen.queryByText(/Cari label lot, nomor dokumen asal/)).not.toBeInTheDocument();});
+
+it("lot hint does not promise unsupported code search",()=>{mount(<Editor/>);expect(screen.getByText("Ketik label lot untuk mencari.")).toBeInTheDocument();expect(screen.queryByText("Ketik nama atau kode untuk mencari.")).not.toBeInTheDocument();});

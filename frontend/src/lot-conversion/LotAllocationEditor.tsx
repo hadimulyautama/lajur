@@ -112,7 +112,7 @@ function LotPicker({ context, load, value, onAdd, onAccessLost, disabled, id, re
     }
   }, [load, contextKey, selectedIds]);
   return <div className="lot-picker">
-    <SearchSelect key={pickerVersion} id={id} label="Lot bahan" value={choice} onChange={(next, reason) => { setChoice(next); if (reason === 'edit' || reason === 'clear') setReadResult(null); }}
+    <SearchSelect hint="Ketik label lot untuk mencari." key={pickerVersion} id={id} label="Lot bahan" value={choice} onChange={(next, reason) => { setChoice(next); if (reason === 'edit' || reason === 'clear') setReadResult(null); }}
       scope={'conversion-lots:' + contextKey + ':' + readScope} load={loadChoices} disabled={disabled || accessLost}
       onAccessChanged={() => { setAccessLost(true); onAccessLost(); }} />
     <Button type="button" variant="outline-primary" disabled={disabled || accessLost || !choice || selectedIds.has(choice.value)} onClick={() => {

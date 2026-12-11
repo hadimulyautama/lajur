@@ -142,6 +142,10 @@ def _page(title, content, session, *, frontend_header=False):
 
 
 def _stream_page(title, session, request, loader, scaffold='', *, fixed='', retry_query=None):
+    # A plain progress paragraph is not a page framework; the clipped live
+    # status below already announces loading without adding a visible block.
+    if re.fullmatch(r'\s*<p role="status">\s*Memuat[^<]*</p>\s*', scaffold):
+        scaffold = ''
     from .list_paging import LIST_PATHS
     if request.url.path in LIST_PATHS and 'data-list-paging' not in scaffold:
         scaffold+=list_controls(request.url.path,list_page(),False,loading=True)
@@ -159,7 +163,7 @@ def _stream_page(title, session, request, loader, scaffold='', *, fixed='', retr
                 pass
             if _session(request)[:2] != session[:2]: raise ValueError('company changed')
         except Exception:
-            yield '<style>#loading-state{display:none}</style><section class="panel state" role="alert"><p>Data belum dapat ditampilkan. Periksa perusahaan dan coba lagi.</p><a href="'+escape(retry_path,quote=True)+'">Coba lagi</a></section>'+suffix
+            yield '<style>#loading-state,#page-scaffold{display:none}</style><section class="panel state" role="alert"><p>Data belum dapat ditampilkan. Periksa perusahaan dan coba lagi.</p><a href="'+escape(retry_path,quote=True)+'">Coba lagi</a></section>'+suffix
             return
         yield '<style>#loading-state,#page-scaffold{display:none}</style>'+content+suffix
     return StreamingResponse(generate(), media_type='text/html; charset=utf-8',
