@@ -1,3 +1,4 @@
+import {LoadingStatus} from '../components/LoadingStatus';
 import {RecoveryHold,missingRecovery} from '../components/RecoveryHold';
 import {Fragment,useEffect,useLayoutEffect,useRef,useState} from 'react';
 import {QueryClient,QueryClientProvider,useInfiniteQuery,useQuery} from '@tanstack/react-query';
@@ -9,7 +10,7 @@ import './receiving.scss';
 export const client=new QueryClient({defaultOptions:{queries:{retry:false,staleTime:0,gcTime:300000,refetchOnWindowFocus:true},mutations:{retry:false}}});
 const labels={physical_only:'Tiba fisik — belum masuk stok buku',recognized:'Sudah dicatat sebagai persediaan',deleted:'Dihapus'};
 function errorText(e:unknown){return e instanceof Error?e.message:'Data belum dapat dimuat.';}
-function State({error,retry}:{error?:unknown;retry?:()=>void}){return error?<div className="receiving-error" role="alert">{errorText(error)}{retry&&<button type="button" className="btn btn-outline-secondary" onClick={retry}>Coba lagi</button>}</div>:<div className="receiving-skeleton" aria-label="Memuat data" role="status"><span/><span/><span/></div>;}
+function State({error,retry}:{error?:unknown;retry?:()=>void}){return error?<div className="receiving-error" role="alert">{errorText(error)}{retry&&<button type="button" className="btn btn-outline-secondary" onClick={retry}>Coba lagi</button>}</div>:<LoadingStatus/>;}
 function Back({to,children='Kembali'}:{to?:string;children?:string}){const location=useLocation();return <Link to={to??returnPath(location.state?.returnTo)} className="btn btn-outline-secondary back-link"><span aria-hidden="true">←</span> {children}</Link>;}
 export function Recovery({session,value,onResolved}:{session:Session;value:Pending|InvalidPending;onResolved:(ack:Schema['Applied'])=>void}){
  const [error,setError]=useState('');const [checking,setChecking]=useState(false);

@@ -15,7 +15,7 @@ def shell(request):
     if active[1]is None:raise HTTPException(403,'Pilih perusahaan terlebih dahulu.')
     assets=frontend_assets.lot_conversion_markup()
     if not assets:raise HTTPException(503,'Konversi per lot belum tersedia. Tidak ada perubahan disimpan.')
-    body='<div id="lajur-lot-conversion" data-company-id="'+escape(str(active[1]),quote=True)+'"><h1>Konversi Produk</h1><p role="status">Memuat konversi dan pilihan bahan…</p></div><noscript><p>Pemilihan lot membutuhkan JavaScript. Tidak ada transaksi disimpan.</p><p><a href="'+BASE+'?native=1">Buka riwayat dan formulir standar tanpa JavaScript</a>. Formulir standar memakai alokasi fisik otomatis; pilihan batch manual tersedia setelah JavaScript aktif.</p></noscript>'+assets
+    body='<div id="lajur-lot-conversion" data-company-id="'+escape(str(active[1]),quote=True)+'"><h1>Konversi Produk</h1>'+frontend_assets.loading_status()+'</div><noscript><p>Pemilihan lot membutuhkan JavaScript. Tidak ada transaksi disimpan.</p><p><a href="'+BASE+'?native=1">Buka riwayat dan formulir standar tanpa JavaScript</a>. Formulir standar memakai alokasi fisik otomatis; pilihan batch manual tersedia setelah JavaScript aktif.</p></noscript>'+assets
     response=web._page('Konversi Produk',body,active,frontend_header=True);response.headers['Cache-Control']='no-store';return response
 @router.get(BASE)
 def listing(request:Request,page:int=1,status:str='tercatat',native:str=''):

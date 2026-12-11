@@ -74,6 +74,16 @@ def synthetic_seal():
 
 
 class Pins(unittest.TestCase):
+    def test_rust_api_registry_matches_reviewed_final_migration(self):
+        # A stale API seal blocked every picker despite healthy Python startup.
+        import re
+        root=Path(__file__).resolve().parents[2]
+        rust=(root/'backend/src/persistence/dao/lot_conversion.rs').read_text()
+        expected=re.search(r'REGISTRY_SHA: Option<&str> = Some\("([0-9a-f]{64})"\)',rust)
+        self.assertIsNotNone(expected)
+        self.assertEqual(expected.group(1),gate.MIGRATION_SHA)
+        self.assertTrue(gate.pinned())
+
     def test_missing_source_seal_stays_closed_and_environment_cannot_supply_metadata(self):
         with patch.object(gate, 'MIGRATION_SHA', None):
             self.assertFalse(gate.pinned())

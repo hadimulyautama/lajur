@@ -1506,3 +1506,7 @@ Pin final71f8d9ca/catalog4fe185ba; delta alias pengakuan65 dan dua budgetDP.11 t
 
 ### Paket74 — QA native ditutup, promosi dummyBeta
 PAYMENT74-NATIVE-BIAYA-v2/PURCHASE-final32/SERVICE-v2/SALES semuanyaPASS untuk6bridge; DPcoupled+hold, oldassetworker/bothrace, unbilledcompetingreturns/closedperiod dan finalbrowser1366/390 lulus. Dua tes perubahanpromosi/rendersQL lulus; buktiunchanged dipakaiulang. User11Desember mencabut rehearsalhistori/fullbackup perfitur selama dummy; aturanrebuild/ATURAN-PENGEMBANGAN.md. CI penuh tetapNOT_RUN, targetedexact setelahpush belum; rollout/aktivasi belum. RELEASE74-PIN.json menyegelmodule71f8d9ca dan9receipt scopes, bukanpembenaranbypassrequiredchecks.
+
+## Kandidat Konversi/loading — 11 Desember 2026 (sesudah #95)
+
+CI penuh tetap NOT RUN, tanpa perintah baru. Perubahan: pin registry API konversi final72 dan lapisan loading bersama. Bukti terarah: `docs/qa/conversion96/RESULT.md`, HTTP dua perusahaan/Rust/PG18.7/TLS, 213 tabel bisnis utuh, frontend build dan unit terarah. Required/targeted checks pada exact PR dan readback runtime dicatat saat promosi. Tidak ada migrasi atau writer baru; tidak ada bukti baru untuk posting konversi hosted, Safari atau skala besar.

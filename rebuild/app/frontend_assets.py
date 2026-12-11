@@ -7,6 +7,12 @@ from pathlib import Path
 from fastapi import APIRouter, HTTPException
 from fastapi.responses import FileResponse
 
+def loading_status(marker=''):
+    # Clipped rather than display:none: assistive technology still receives the
+    # status and legacy Back/scroll restoration waits until the data is ready.
+    identity=(' id="'+escape(marker,quote=True)+'"')if marker else''
+    return '<span'+identity+' role="status" style="position:absolute;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap;border:0">Memuat data…</span>'
+
 router=APIRouter()
 PREFIX='/static/lajur/'
 SAFE_SUFFIXES={'.js':'text/javascript','.css':'text/css'}

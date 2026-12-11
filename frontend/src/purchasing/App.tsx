@@ -1,3 +1,4 @@
+import {LoadingStatus} from '../components/LoadingStatus';
 import {RecoveryHold,missingRecovery} from '../components/RecoveryHold';
 import {SupplierMoneyApplication} from '../supplier-money/App';
 import {AdvancesApplication,InvoiceAdvanceAction} from '../advances/App';
@@ -21,7 +22,7 @@ function refreshApplied(session:Session,id:string){
  void client.invalidateQueries({queryKey:['purchasing',...scope(session)]});
  void client.invalidateQueries({queryKey:['purchase-list',...scope(session)]});
 }
-function State({error,retry}:{error?:unknown;retry?:()=>void}){return error?<div role="alert" className="receiving-error">{message(error)}{retry&&<button type="button" className="btn btn-outline-secondary" onClick={retry}>Coba lagi</button>}</div>:<div className="receiving-skeleton" role="status" aria-label="Memuat data"><span/><span/><span/></div>;}
+function State({error,retry}:{error?:unknown;retry?:()=>void}){return error?<div role="alert" className="receiving-error">{message(error)}{retry&&<button type="button" className="btn btn-outline-secondary" onClick={retry}>Coba lagi</button>}</div>:<LoadingStatus/>;}
 function returnPath(raw:unknown,fallback='/tagihan'){
  if(typeof raw!=='string'||raw.length>1400)return fallback;
  try{const u=new URL(raw,'https://return.invalid');if(u.origin==='https://return.invalid'&&(/^\/(tagihan|retur|refund)$/.test(u.pathname)||/^\/sumber\/(invoice|return|refund)$/.test(u.pathname)||/^\/dokumen\/[0-9a-f-]{36}$/.test(u.pathname))&&[...u.searchParams.keys()].every(k=>['q','page','per_page'].includes(k)))return u.pathname+u.search;}catch{/* untrusted navigation state */}
