@@ -1,0 +1,8 @@
+{
+  "status": "PREPARATION_ONLY_NO_PUSH",
+  "full_workflow": "workflow_dispatch only, unchanged from97; no invocation",
+  "automatic_on_PR": "targeted tests/path-specific recovery workflows only, same definitions as97",
+  "rulesets_api": "HTTP403: private repository plan does not expose feature; no rules were changed",
+  "classic_main_protection_api": "HTTP403 same plan limitation; not evidence that checks are absent",
+  "decision": "No bypass. After UI candidate is complete, create authorized PR and inspect returned check/review/merge status; required checks must be met. Current package remains HOLD for UI QA."
+}

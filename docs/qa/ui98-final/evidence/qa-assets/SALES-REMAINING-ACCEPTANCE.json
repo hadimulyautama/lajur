@@ -1,0 +1,63 @@
+{
+  "status": "PASS_SCOPED_ACTUAL_ROUTE_UI_NOT_ALL_STATES_OR_BUSINESS_GO",
+  "source": "39bd4b4242ec1be395344ae49a39484cfdac6da6",
+  "new_runtime_states": 36,
+  "matrix_rows": 15,
+  "normalized_templates": 15,
+  "accepted_observations": 78,
+  "css_initial_probe": "SALES10 candidate proof; product source SALES11 verifies390/1366, counts2/3/3/2, values/focus stable",
+  "remaining": "UI is synthetic read-boundary proof. No native database/RLS/RBAC, real role/status enumeration, canonical balance, ledger, stock, business preview/save, worker or Safari device proof.",
+  "cleanup": {
+    "SALES4": {
+      "server_stopped": true,
+      "port_closed": true,
+      "profile_removed": true,
+      "database_created": false
+    },
+    "SALES5": {
+      "server_stopped": true,
+      "port_closed": true,
+      "profile_removed": true,
+      "database_created": false
+    },
+    "SALES6": {
+      "server_stopped": true,
+      "port_closed": true,
+      "profile_removed": true,
+      "database_created": false
+    },
+    "SALES8": {
+      "server_stopped": true,
+      "port_closed": true,
+      "profile_removed": true,
+      "database_created": false
+    },
+    "SALES9": {
+      "server_stopped": true,
+      "port_closed": true,
+      "profile_removed": true,
+      "database_created": false
+    },
+    "SALES10": {
+      "server_stopped": true,
+      "port_closed": true,
+      "profile_removed": true,
+      "database_created": false
+    },
+    "SALES11": {
+      "server_stopped": true,
+      "port_closed": true,
+      "profile_removed": true,
+      "database_created": false
+    },
+    "SALES12": {
+      "server_stopped": true,
+      "port_closed": true,
+      "profile_removed": true,
+      "database_created": false
+    }
+  },
+  "classification": "Guard/error/empty are explicitly distinct from eligible UI. No real Safari, DB/ACL/GL/performance claim.",
+  "baseline_raw_route_openings": 72,
+  "total_raw_browser_observations_including_diagnostics": 93
+}

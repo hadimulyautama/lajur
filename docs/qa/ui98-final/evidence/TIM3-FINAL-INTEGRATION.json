@@ -1,0 +1,14 @@
+{
+  "status": "INTEGRATED_LOCAL_NOT_RELEASED",
+  "source_commits": [
+    "58d94ef20cc414c83897995190b92060ad462dc8",
+    "5a476866a476fa5abc45d8aaa6bd98975332fe12",
+    "ee5b9ac111d5c636fa5e947ea727f1d655b6394f"
+  ],
+  "candidate": "09810e1fc40c1db7f30c7dd3ff4d07751e53e523",
+  "archive_sha256": "52667272d03b6afe29bbf55db94401640677dfdbd544007cd36e99028d6d8b09",
+  "patch_check": true,
+  "bundle_verified": true,
+  "prior_dp_guard": "6c056bb",
+  "next": "Only affected browser DP guard and3finalTim3source deltas; no fullCI"
+}

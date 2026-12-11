@@ -1,0 +1,452 @@
+{
+  "status": "PASS",
+  "source_base": "c41239856600f22ad9ebe4acb6ec78c1f8dc3fd6",
+  "source_hashes": {
+    "rebuild/app/dokumen_biaya_penerima.py": "76a333c85ae5e2fe0c5c6e24b4b7b583432ac06becd5f8988d3ed14e63b6f2c9",
+    "rebuild/app/dokumen_biaya_form.py": "2efb9f768e81a77c6026ffe44965fba9a0bdd7b6e1744f7dc9eca5f552b76218",
+    "rebuild/app/dokumen_biaya_interaksi.py": "2556d77d9cc1b91b0c9e05b00274028ce743d13d8a0f0b8fbce952f466efbb61",
+    "rebuild/app/dokumen_biaya_draf_web.py": "3ba1f879cf7a85156c048cad75d1ed5481f8c4bc99da69d896080aa418b106a4"
+  },
+  "scope": "Native query/RLS and first3 checks reused from interrupted exact helper. Remaining realReact/WebKit UI uses deterministic read DTO adapter, no DB or full authorization/posting claim.",
+  "checks": [
+    {
+      "case": "nativePG schema74,20+20 unique,selected_extra,outside80,anycontacttypes,inactive retained,2tenant RLS",
+      "status": "PASS",
+      "rows_a": 89,
+      "rows_b": 24,
+      "postgres": "18.7",
+      "schema": "0074",
+      "evidence": "RECURRING-FALLBACK-PASS.json"
+    },
+    {
+      "case": "realReact single recipient+popup+nativepayload",
+      "status": "PASS",
+      "viewport": 1366,
+      "form": "normal",
+      "fields": 20,
+      "lookup_count": 2,
+      "evidence": "RECURRING-FALLBACK-PASS.json"
+    },
+    {
+      "case": "20 per fetch+append+retained no duplicate",
+      "status": "PASS",
+      "viewport": 1366,
+      "options": 55,
+      "evidence": "RECURRING-FALLBACK-PASS.json"
+    },
+    {
+      "case": "empty Escape restore+failure retry preserved other fields",
+      "status": "PASS",
+      "viewport": 1366,
+      "evidence": "UI-READONLY-DESKTOP-PARTIAL.json"
+    },
+    {
+      "case": "actual readonly Add Copy Remove preserves rows+remounts",
+      "status": "PASS",
+      "viewport": 1366,
+      "evidence": "UI-READONLY-DESKTOP-PARTIAL.json"
+    },
+    {
+      "case": "Batal through actual link no businesswrite",
+      "status": "PASS",
+      "viewport": 1366,
+      "form": "normal",
+      "evidence": "UI-READONLY-DESKTOP-PARTIAL.json"
+    },
+    {
+      "case": "realReact single recipient+popup+nativepayload",
+      "status": "PASS",
+      "viewport": 1366,
+      "form": "recurring",
+      "fields": 22,
+      "lookup_count": 2,
+      "evidence": "RECURRING-FALLBACK-PASS.json"
+    },
+    {
+      "case": "Batal through actual link no businesswrite",
+      "status": "PASS",
+      "viewport": 1366,
+      "form": "recurring",
+      "evidence": "RECURRING-FALLBACK-PASS.json"
+    },
+    {
+      "case": "native fallback search+form retained",
+      "status": "PASS",
+      "mode": "no-js",
+      "viewport": 390,
+      "evidence": "RECURRING-FALLBACK-PASS.json"
+    },
+    {
+      "case": "native fallback search+form retained",
+      "status": "PASS",
+      "mode": "bundle-failure",
+      "viewport": 390,
+      "evidence": "RECURRING-FALLBACK-PASS.json"
+    },
+    {
+      "case": "no business POST allowed; new UI delta uses read DTO adapter",
+      "status": "PASS",
+      "allowed_actions": [
+        "cari",
+        "periksa"
+      ],
+      "evidence": "RECURRING-FALLBACK-PASS.json"
+    },
+    {
+      "case": "realReact single recipient+popup+nativepayload",
+      "status": "PASS",
+      "viewport": 1366,
+      "form": "correction",
+      "fields": 43,
+      "lookup_count": 2
+    },
+    {
+      "case": "Batal through actual link no businesswrite",
+      "status": "PASS",
+      "viewport": 1366,
+      "form": "correction"
+    },
+    {
+      "case": "realReact single recipient+popup+nativepayload",
+      "status": "PASS",
+      "viewport": 1366,
+      "form": "duplicate",
+      "fields": 43,
+      "lookup_count": 2
+    },
+    {
+      "case": "Batal through actual link no businesswrite",
+      "status": "PASS",
+      "viewport": 1366,
+      "form": "duplicate"
+    },
+    {
+      "case": "realReact single recipient+popup+nativepayload",
+      "status": "PASS",
+      "viewport": 390,
+      "form": "normal",
+      "fields": 20,
+      "lookup_count": 2
+    },
+    {
+      "case": "20 per fetch+append+retained no duplicate",
+      "status": "PASS",
+      "viewport": 390,
+      "options": 41
+    },
+    {
+      "case": "empty Escape restore+failure retry preserved other fields",
+      "status": "PASS",
+      "viewport": 390
+    },
+    {
+      "case": "actual readonly Add Copy Remove preserves rows+remounts",
+      "status": "PASS",
+      "viewport": 390
+    },
+    {
+      "case": "actual422 readonly review preserves request key,rowvalues and chooser remount",
+      "status": "PASS",
+      "viewport": 390
+    },
+    {
+      "case": "Batal through actual link no businesswrite",
+      "status": "PASS",
+      "viewport": 390,
+      "form": "normal"
+    },
+    {
+      "case": "realReact single recipient+popup+nativepayload",
+      "status": "PASS",
+      "viewport": 390,
+      "form": "recurring",
+      "fields": 22,
+      "lookup_count": 2
+    },
+    {
+      "case": "Batal through actual link no businesswrite",
+      "status": "PASS",
+      "viewport": 390,
+      "form": "recurring"
+    },
+    {
+      "case": "realReact single recipient+popup+nativepayload",
+      "status": "PASS",
+      "viewport": 390,
+      "form": "correction",
+      "fields": 43,
+      "lookup_count": 2
+    },
+    {
+      "case": "Batal through actual link no businesswrite",
+      "status": "PASS",
+      "viewport": 390,
+      "form": "correction"
+    },
+    {
+      "case": "realReact single recipient+popup+nativepayload",
+      "status": "PASS",
+      "viewport": 390,
+      "form": "duplicate",
+      "fields": 43,
+      "lookup_count": 2
+    },
+    {
+      "case": "Batal through actual link no businesswrite",
+      "status": "PASS",
+      "viewport": 390,
+      "form": "duplicate"
+    },
+    {
+      "case": "no business POST allowed; new UI delta uses read DTO adapter",
+      "status": "PASS",
+      "allowed_actions": [
+        "hapus:2",
+        "periksa",
+        "salin:1",
+        "tambah"
+      ]
+    },
+    {
+      "case": "partial mount retains fallback and unenhanced native recipient",
+      "status": "PASS",
+      "viewport": 390
+    },
+    {
+      "case": "stale aborted lookup cannot replace current recipient",
+      "status": "PASS",
+      "viewport": 390
+    },
+    {
+      "case": "company mismatch409 clears old ID and holds chooser",
+      "status": "PASS",
+      "viewport": 390
+    },
+    {
+      "case": "no business POST allowed; new UI delta uses read DTO adapter",
+      "status": "PASS",
+      "allowed_actions": [
+        "hapus:2",
+        "periksa",
+        "salin:1",
+        "tambah"
+      ]
+    }
+  ],
+  "findings": [],
+  "beta_touched": false,
+  "workers": false,
+  "full_ci": false,
+  "blocked_non_get": [],
+  "allowed_readonly_post": [
+    {
+      "path": "/biaya/dokumen/00000000-0000-4000-8000-00000000000a/ubah/pratinjau",
+      "action": "periksa"
+    },
+    {
+      "path": "/biaya/dokumen/00000000-0000-4000-8000-00000000000a/ubah/pratinjau",
+      "action": "periksa"
+    },
+    {
+      "path": "/biaya/dokumen/f676d9ef-a9ff-4cc8-9600-ca2614effe84/pratinjau",
+      "action": "periksa"
+    },
+    {
+      "path": "/biaya/dokumen/f676d9ef-a9ff-4cc8-9600-ca2614effe84/pratinjau",
+      "action": "periksa"
+    },
+    {
+      "path": "/biaya/dokumen/589cb04c-4728-43bf-88f2-5414e4e20c34/pratinjau",
+      "action": "periksa"
+    },
+    {
+      "path": "/biaya/dokumen/589cb04c-4728-43bf-88f2-5414e4e20c34/pratinjau",
+      "action": "periksa"
+    },
+    {
+      "path": "/biaya/dokumen/589cb04c-4728-43bf-88f2-5414e4e20c34/pratinjau",
+      "action": "periksa"
+    },
+    {
+      "path": "/biaya/dokumen/589cb04c-4728-43bf-88f2-5414e4e20c34/pratinjau",
+      "action": "periksa"
+    },
+    {
+      "path": "/biaya/dokumen/589cb04c-4728-43bf-88f2-5414e4e20c34",
+      "action": "tambah"
+    },
+    {
+      "path": "/biaya/dokumen/589cb04c-4728-43bf-88f2-5414e4e20c34",
+      "action": "salin:1"
+    },
+    {
+      "path": "/biaya/dokumen/589cb04c-4728-43bf-88f2-5414e4e20c34",
+      "action": "hapus:2"
+    },
+    {
+      "path": "/biaya/dokumen/589cb04c-4728-43bf-88f2-5414e4e20c34",
+      "action": "periksa"
+    },
+    {
+      "path": "/biaya/berulang/00000000-0000-4000-8000-0000000016a9/pratinjau",
+      "action": "periksa"
+    },
+    {
+      "path": "/biaya/berulang/00000000-0000-4000-8000-0000000016a9/pratinjau",
+      "action": "periksa"
+    },
+    {
+      "path": "/biaya/dokumen/00000000-0000-4000-8000-00000000000a/ubah/pratinjau",
+      "action": "periksa"
+    },
+    {
+      "path": "/biaya/dokumen/00000000-0000-4000-8000-00000000000a/ubah/pratinjau",
+      "action": "periksa"
+    },
+    {
+      "path": "/biaya/dokumen/7f64d790-df88-4c07-a07c-c88f1be757c2/pratinjau",
+      "action": "periksa"
+    },
+    {
+      "path": "/biaya/dokumen/7f64d790-df88-4c07-a07c-c88f1be757c2/pratinjau",
+      "action": "periksa"
+    },
+    {
+      "path": "/biaya/dokumen/19feb878-3a00-482c-bd5e-bc5d37b55ca5/pratinjau",
+      "action": "periksa"
+    },
+    {
+      "path": "/biaya/dokumen/400bd1dc-a17e-4fd3-86b8-3b00c3c99b47/pratinjau",
+      "action": "periksa"
+    },
+    {
+      "path": "/biaya/dokumen/400bd1dc-a17e-4fd3-86b8-3b00c3c99b47/pratinjau",
+      "action": "periksa"
+    }
+  ],
+  "lookup_requests": [
+    {
+      "q": "",
+      "page": "1",
+      "company": "00000000-0000-0000-0000-000000000002"
+    },
+    {
+      "q": "Penerima A 085",
+      "page": "1",
+      "company": "00000000-0000-0000-0000-000000000002"
+    },
+    {
+      "q": "",
+      "page": "1",
+      "company": "00000000-0000-0000-0000-000000000002"
+    },
+    {
+      "q": "Penerima A 085",
+      "page": "1",
+      "company": "00000000-0000-0000-0000-000000000002"
+    },
+    {
+      "q": "",
+      "page": "1",
+      "company": "00000000-0000-0000-0000-000000000002"
+    },
+    {
+      "q": "Penerima A 085",
+      "page": "1",
+      "company": "00000000-0000-0000-0000-000000000002"
+    },
+    {
+      "q": "",
+      "page": "1",
+      "company": "00000000-0000-0000-0000-000000000002"
+    },
+    {
+      "q": "",
+      "page": "2",
+      "company": "00000000-0000-0000-0000-000000000002"
+    },
+    {
+      "q": "Tidak ada kontak seperti ini",
+      "page": "1",
+      "company": "00000000-0000-0000-0000-000000000002"
+    },
+    {
+      "q": "",
+      "page": "1",
+      "company": "00000000-0000-0000-0000-000000000002"
+    },
+    {
+      "q": "",
+      "page": "1",
+      "company": "00000000-0000-0000-0000-000000000002"
+    },
+    {
+      "q": "085",
+      "page": "1",
+      "company": "00000000-0000-0000-0000-000000000002"
+    },
+    {
+      "q": "",
+      "page": "1",
+      "company": "00000000-0000-0000-0000-000000000002"
+    },
+    {
+      "q": "Penerima A 085",
+      "page": "1",
+      "company": "00000000-0000-0000-0000-000000000002"
+    },
+    {
+      "q": "",
+      "page": "1",
+      "company": "00000000-0000-0000-0000-000000000002"
+    },
+    {
+      "q": "Penerima A 085",
+      "page": "1",
+      "company": "00000000-0000-0000-0000-000000000002"
+    },
+    {
+      "q": "",
+      "page": "1",
+      "company": "00000000-0000-0000-0000-000000000002"
+    },
+    {
+      "q": "Penerima A 085",
+      "page": "1",
+      "company": "00000000-0000-0000-0000-000000000002"
+    },
+    {
+      "q": "",
+      "page": "1",
+      "company": "00000000-0000-0000-0000-000000000002"
+    },
+    {
+      "q": "Penerima A 08",
+      "page": "1",
+      "company": "00000000-0000-0000-0000-000000000002"
+    },
+    {
+      "q": "Penerima A 085",
+      "page": "1",
+      "company": "00000000-0000-0000-0000-000000000002"
+    },
+    {
+      "q": "",
+      "page": "1",
+      "company": "00000000-0000-0000-0000-000000000002"
+    }
+  ],
+  "cleanup": {
+    "browser_runtime_removed": true,
+    "native_fixture_removed": true,
+    "server_stopped": true
+  },
+  "prior_source_hashes": {
+    "rebuild/app/dokumen_biaya_penerima.py": "76a333c85ae5e2fe0c5c6e24b4b7b583432ac06becd5f8988d3ed14e63b6f2c9",
+    "rebuild/app/dokumen_biaya_form.py": "2efb9f768e81a77c6026ffe44965fba9a0bdd7b6e1744f7dc9eca5f552b76218",
+    "rebuild/app/dokumen_biaya_interaksi.py": "2556d77d9cc1b91b0c9e05b00274028ce743d13d8a0f0b8fbce952f466efbb61",
+    "rebuild/app/dokumen_biaya_draf_web.py": "3ba1f879cf7a85156c048cad75d1ed5481f8c4bc99da69d896080aa418b106a4"
+  },
+  "reused_checks": 3,
+  "source_delta_since_interruption": "HTML hint metadata + hint assertion only, lookup/port/business unchanged"
+}

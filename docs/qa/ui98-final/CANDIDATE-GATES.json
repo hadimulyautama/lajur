@@ -1,0 +1,19 @@
+{
+  "tested_code_commit": "39bd4b4242ec1be395344ae49a39484cfdac6da6",
+  "status": "LOCAL_QA_PASS_AWAIT_TARGETED_CI_AND_SINGLE_DEPLOY",
+  "build": "PASS Node22/tsc/Vite",
+  "frontend_delta": "53PASS",
+  "helper_delta": "9new+159existingPASS; exact handed-off source reused",
+  "recipient": "7contract PASS +32acceptedrecords/30distinctprofiles +1finalhintPASS",
+  "navigation": "2filteredreturnPASS",
+  "mobile_touch": "11initialbalance+3mixedlotPASS",
+  "static_review": "No new P0/P1 in scope; canonical writers/schema/backend/contracts/workflows unchanged",
+  "required_ci": "NOT_STARTED; will use automatic path-scoped PR checks only",
+  "full_ci": "NOT_RUN_NOT_AUTHORIZED",
+  "beta": "Still #97 exact4544362; no #98 deployment yet",
+  "business_writes_beta": 0,
+  "migrations_required": false,
+  "postrelease_verification": "PENDING",
+  "physical_iphone_keyboard": "NOT_TESTED",
+  "scope_limit": "Evidence is subset presentation; not all states/roles or complete accounting-audit closure"
+}

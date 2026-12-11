@@ -1,0 +1,253 @@
+{
+  "status": "PASS_MANUFACTURING_RECOVERY_PRESENTATION",
+  "source": "09810e1fc40c1db7f30c7dd3ff4d07751e53e523",
+  "scope": "Actual GET routes/renderers with official test_konversi_sumber.recorded Average historical snapshot; read/identity adapters only. No method changes, writes, DB/auth/GL claims.",
+  "checks": [
+    {
+      "case": "settings-active",
+      "viewport": 1366,
+      "path": "/manufaktur/konversi/pengaturan",
+      "status": "PASS",
+      "overflow": {
+        "width": 1366,
+        "scroll": 1366
+      },
+      "non_get_requests": 0,
+      "pageerrors": [],
+      "proof_type": "profile-or-recovery-state"
+    },
+    {
+      "case": "settings-unconfigured",
+      "viewport": 1366,
+      "path": "/manufaktur/konversi/pengaturan",
+      "status": "PASS",
+      "overflow": {
+        "width": 1366,
+        "scroll": 1366
+      },
+      "non_get_requests": 0,
+      "pageerrors": [],
+      "proof_type": "profile-or-recovery-state"
+    },
+    {
+      "case": "settings-request-unknown",
+      "viewport": 1366,
+      "path": "/manufaktur/konversi/pengaturan/status/00000000-0000-4000-8000-0000000000ff",
+      "status": "PASS",
+      "overflow": {
+        "width": 1366,
+        "scroll": 1366
+      },
+      "non_get_requests": 0,
+      "pageerrors": [],
+      "proof_type": "profile-or-recovery-state"
+    },
+    {
+      "case": "save-request-unknown",
+      "viewport": 1366,
+      "path": "/manufaktur/konversi/status/00000000-0000-4000-8000-0000000000ff",
+      "status": "PASS",
+      "overflow": {
+        "width": 1366,
+        "scroll": 1366
+      },
+      "non_get_requests": 0,
+      "pageerrors": [],
+      "proof_type": "profile-or-recovery-state"
+    },
+    {
+      "case": "correction-request-unknown",
+      "viewport": 1366,
+      "path": "/manufaktur/konversi/aksi/status/00000000-0000-4000-8000-0000000000ff",
+      "status": "PASS",
+      "overflow": {
+        "width": 1366,
+        "scroll": 1366
+      },
+      "non_get_requests": 0,
+      "pageerrors": [],
+      "proof_type": "profile-or-recovery-state"
+    },
+    {
+      "case": "formula-request-unknown",
+      "viewport": 1366,
+      "path": "/manufaktur/hasil/00000000-0000-4000-8000-0000000000ff",
+      "status": "PASS",
+      "overflow": {
+        "width": 1366,
+        "scroll": 1366
+      },
+      "non_get_requests": 0,
+      "pageerrors": [],
+      "proof_type": "profile-or-recovery-state"
+    },
+    {
+      "case": "standard-new-policy-held",
+      "viewport": 1366,
+      "path": "/manufaktur/konversi/baru?native=1",
+      "status": "PASS",
+      "overflow": {
+        "width": 1366,
+        "scroll": 1366
+      },
+      "non_get_requests": 0,
+      "pageerrors": [],
+      "proof_type": "profile-or-recovery-state"
+    },
+    {
+      "case": "legacy-recorded-detail",
+      "viewport": 1366,
+      "path": "/manufaktur/konversi/00000000-0000-4000-8000-0000000000ca",
+      "status": "PASS",
+      "overflow": {
+        "width": 1366,
+        "scroll": 1366
+      },
+      "non_get_requests": 0,
+      "pageerrors": [],
+      "proof_type": "historical-read"
+    },
+    {
+      "case": "legacy-source-page2",
+      "viewport": 1366,
+      "path": "/manufaktur/konversi/00000000-0000-4000-8000-0000000000ca/sumber?bahan=1&page=2",
+      "status": "PASS",
+      "overflow": {
+        "width": 1366,
+        "scroll": 1366
+      },
+      "non_get_requests": 0,
+      "pageerrors": [],
+      "proof_type": "historical-read"
+    },
+    {
+      "case": "settings-active",
+      "viewport": 390,
+      "path": "/manufaktur/konversi/pengaturan",
+      "status": "PASS",
+      "overflow": {
+        "width": 390,
+        "scroll": 390
+      },
+      "non_get_requests": 0,
+      "pageerrors": [],
+      "proof_type": "profile-or-recovery-state"
+    },
+    {
+      "case": "settings-unconfigured",
+      "viewport": 390,
+      "path": "/manufaktur/konversi/pengaturan",
+      "status": "PASS",
+      "overflow": {
+        "width": 390,
+        "scroll": 390
+      },
+      "non_get_requests": 0,
+      "pageerrors": [],
+      "proof_type": "profile-or-recovery-state"
+    },
+    {
+      "case": "settings-request-unknown",
+      "viewport": 390,
+      "path": "/manufaktur/konversi/pengaturan/status/00000000-0000-4000-8000-0000000000ff",
+      "status": "PASS",
+      "overflow": {
+        "width": 390,
+        "scroll": 390
+      },
+      "non_get_requests": 0,
+      "pageerrors": [],
+      "proof_type": "profile-or-recovery-state"
+    },
+    {
+      "case": "save-request-unknown",
+      "viewport": 390,
+      "path": "/manufaktur/konversi/status/00000000-0000-4000-8000-0000000000ff",
+      "status": "PASS",
+      "overflow": {
+        "width": 390,
+        "scroll": 390
+      },
+      "non_get_requests": 0,
+      "pageerrors": [],
+      "proof_type": "profile-or-recovery-state"
+    },
+    {
+      "case": "correction-request-unknown",
+      "viewport": 390,
+      "path": "/manufaktur/konversi/aksi/status/00000000-0000-4000-8000-0000000000ff",
+      "status": "PASS",
+      "overflow": {
+        "width": 390,
+        "scroll": 390
+      },
+      "non_get_requests": 0,
+      "pageerrors": [],
+      "proof_type": "profile-or-recovery-state"
+    },
+    {
+      "case": "formula-request-unknown",
+      "viewport": 390,
+      "path": "/manufaktur/hasil/00000000-0000-4000-8000-0000000000ff",
+      "status": "PASS",
+      "overflow": {
+        "width": 390,
+        "scroll": 390
+      },
+      "non_get_requests": 0,
+      "pageerrors": [],
+      "proof_type": "profile-or-recovery-state"
+    },
+    {
+      "case": "standard-new-policy-held",
+      "viewport": 390,
+      "path": "/manufaktur/konversi/baru?native=1",
+      "status": "PASS",
+      "overflow": {
+        "width": 390,
+        "scroll": 390
+      },
+      "non_get_requests": 0,
+      "pageerrors": [],
+      "proof_type": "profile-or-recovery-state"
+    },
+    {
+      "case": "legacy-recorded-detail",
+      "viewport": 390,
+      "path": "/manufaktur/konversi/00000000-0000-4000-8000-0000000000ca",
+      "status": "PASS",
+      "overflow": {
+        "width": 390,
+        "scroll": 390
+      },
+      "non_get_requests": 0,
+      "pageerrors": [],
+      "proof_type": "historical-read"
+    },
+    {
+      "case": "legacy-source-page2",
+      "viewport": 390,
+      "path": "/manufaktur/konversi/00000000-0000-4000-8000-0000000000ca/sumber?bahan=1&page=2",
+      "status": "PASS",
+      "overflow": {
+        "width": 390,
+        "scroll": 390
+      },
+      "non_get_requests": 0,
+      "pageerrors": [],
+      "proof_type": "historical-read"
+    }
+  ],
+  "beta_touched": false,
+  "full_ci": false,
+  "boundary": {
+    "read_count": 40,
+    "unexpected_reads": [],
+    "blocked_writes": []
+  },
+  "cleanup": {
+    "server_stopped": true,
+    "profile_removed": true,
+    "database_created": false
+  }
+}

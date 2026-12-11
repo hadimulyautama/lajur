@@ -1,0 +1,23 @@
+{
+  "source": "39bd4b4242ec1be395344ae49a39484cfdac6da6",
+  "draft": {
+    "tuple13": "test_faktur_preview.ReviewGate.review row",
+    "input": "test_faktur_preview.item()",
+    "dates": "test_faktur_preview.DAY",
+    "amounts": "actual pure estimate(); no tax catalogue query in tanpa mode",
+    "limit": "GET review, no master/period/write eligibility or journal claim"
+  },
+  "receipt_editor": {
+    "finance_and_accounts": "test_penerimaan_koreksi.ReceiptReview.setUp.data copied without changing jumlah40000000,total100000000,paid50000000,accounts1130/1120",
+    "date_and_peristiwa_fields": "snapshot_koreksi_penerimaan SQL contract 0019; dates2026-07-01/02 from existing penerimaan_koreksi_pg seed",
+    "other_receipt_amount": "paid minus selected amount, from same official fixture, only read display",
+    "row": "official POST_ROW display projection; nonfinancial identity/date fields aligned to receipt fixture",
+    "limit": "source-shaped read snapshot; no native reconciliation, correction or posting proof"
+  },
+  "deleted_history": {
+    "fields": "faktur_hapus.receipt source reader id/source/mirror/note/when/number/snapshot.versi",
+    "metadata": "synthetic identity + official render_fixtures deleted-list date/note/number and version1 from existing confirmation fixture",
+    "source_row": "official POST_ROW, read only",
+    "limit": "eligible audit display projected; no actual deletion, journal existence or authorization proof"
+  }
+}

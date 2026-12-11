@@ -1,0 +1,47 @@
+{
+  "source": "39bd4b4242ec1be395344ae49a39484cfdac6da6",
+  "baseline": "454436269070c737bed5bf39b75b901f2fd14df6",
+  "critical_tree_changes": [],
+  "helper_function_deltas": [
+    {
+      "path": "rebuild/app/konversi_produk.py",
+      "changed_functions": [
+        "choices"
+      ]
+    },
+    {
+      "path": "rebuild/app/saldo_awal.py",
+      "changed_functions": [
+        "choices"
+      ]
+    },
+    {
+      "path": "rebuild/app/manufaktur.py",
+      "changed_functions": [
+        "accounts",
+        "goods"
+      ]
+    },
+    {
+      "path": "rebuild/app/penjualan_barang.py",
+      "changed_functions": [
+        "choices"
+      ]
+    },
+    {
+      "path": "rebuild/app/penawaran_read.py",
+      "changed_functions": [
+        "choices"
+      ]
+    },
+    {
+      "path": "rebuild/app/tagihan47_read.py",
+      "changed_functions": [
+        "choices"
+      ]
+    }
+  ],
+  "scope": "Static source boundary proof, not runtime balance/RLS proof. New recipient read helper explicitly company scoped; existing authorization/principal modules unchanged.",
+  "schema_migration_required": false,
+  "rollback": "Source pin back to #97 through official Railway staged source config; no database restore or data rewrite."
+}

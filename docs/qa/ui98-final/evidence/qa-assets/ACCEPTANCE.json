@@ -1,0 +1,36 @@
+{
+  "status": "PASS_SCOPED_NOT_RELEASE_GO",
+  "source_sha_tested": "ffccf90551b3cab505bc70f21e8f8c31aabcb359",
+  "delta_sha_tested": "e1d9efddaf796ece68bdf49c372fde2a5db5908f",
+  "source_after_unchanged_asset_shell_frontend": true,
+  "templates": 47,
+  "counts": {
+    "PASS_SYNTHETIC_GET_SUBSET": 44,
+    "PASS_EXPECTED_FORMAL_404": 2,
+    "SOURCE_ONLY_ALIAS_NOT_BROWSER_CHECKED": 1
+  },
+  "opening_count_new": 120,
+  "unique_route_mode_cases_new": 59,
+  "additional_keyboard_parent_profiles": 6,
+  "source_provider_openings_not_rerun": true,
+  "new_receipt_reuse": "RUN1 118 observations; 2 failed new-proof observations superseded by RUN2; 2 expected legacy recognition guards accepted by source review; RUN2 2 observations plus6 profiles",
+  "browser": "Official WebKit26.5/Playwright1.62.0 same-exec",
+  "cleanup": [
+    {
+      "server_stopped": true,
+      "port_closed": true,
+      "profile_removed": true,
+      "database_created": false
+    },
+    {
+      "server_stopped": true,
+      "port_closed": true,
+      "profile_removed": true,
+      "database_created": false
+    }
+  ],
+  "remaining_templates": [
+    "/penawaran-aset/baru"
+  ],
+  "limitations": "No real Safari device, DB, ACL, worker or ledger acceptance. NonGET denied. All status pages/UI actions are observations of synthetic source-shaped read contracts. No fresh performance SLA benchmark."
+}
