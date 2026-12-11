@@ -1,0 +1,17 @@
+{
+  "status": "IMPLEMENTED_UNIT_VERIFIED_BROWSER_PENDING",
+  "source_files": [
+    "rebuild/app/tagihan47_aksi_web.py",
+    "rebuild/tests/test_tagihan47_aksi_web.py"
+  ],
+  "checks": {
+    "unit_methods": 3,
+    "scope": "Rejected readonly delete preview across5kinds and DP alias; unavailable read redacted; successful readonly confirmation remains guarded"
+  },
+  "business_writer_changed": false,
+  "description": "Deep link/stale DP allocation returns409; unavailable preview returns503 without secret or write ambiguity.",
+  "source_sha256": {
+    "rebuild/app/tagihan47_aksi_web.py": "732fc27d851daf42bc0f0d4a6bc9eaf6ac94e22df4b0a3a1beb2cd0e2de4ee55",
+    "rebuild/tests/test_tagihan47_aksi_web.py": "b1a83f44e6756e916809e11941d8539147fc4fbb468aec6beaf61098eed8be5f"
+  }
+}
