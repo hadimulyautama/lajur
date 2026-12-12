@@ -130,8 +130,11 @@ def main():
                                 if mode=='normal':
                                     page.screenshot(path=str(out/f'{width}-light.png'),full_page=True)
                                     page.locator('#theme-toggle').click();expect(page.locator('html')).to_have_attribute('data-theme','dark')
-                                    page.locator('#closing-period').focus();page.keyboard.press('Tab')
-                                    check(f'{width}/normal/keyboard-focus',page.evaluate("document.activeElement?.tagName==='BUTTON'"))
+                                    check(f'{width}/normal/theme-switch',page.locator('#theme-toggle').get_attribute('aria-checked')=='true')
+                                    # Native month controls contain multiple Tab segments; test the actual next filter.
+                                    page.get_by_role('button',name='Lihat pratinjau',exact=True).focus();page.keyboard.press('Tab')
+                                    expect(page.locator('#closing-size')).to_be_focused();page.keyboard.press('Shift+Tab')
+                                    check(f'{width}/normal/keyboard-focus',page.get_by_role('button',name='Lihat pratinjau',exact=True).evaluate('(e)=>document.activeElement===e'))
                                     page.screenshot(path=str(out/f'{width}-dark.png'),full_page=True)
                             elif mode=='paging':
                                 if width>760:
@@ -151,7 +154,12 @@ def main():
                         check(f'{width}/{mode}/no-document-overflow',geometry['document']<=geometry['viewport']+1,geometry=geometry)
                         check(f'{width}/{mode}/no-js-error',not errors)
                         report['profiles'].append(dict(width=width,mode=mode,status='PASS',api_calls=len(state['calls']),native_auth=False))
+                    except Exception as e:
+                        report['profiles'].append(dict(width=width,mode=mode,status='FAIL',failure_type=type(e).__name__,message=str(e)[:1000]))
+                        page.screenshot(path=str(out/f'{width}-{mode}-failed.png'),full_page=True)
+                        traceback.print_exc()
                     finally:context.close()
+            assert all(p['status']=='PASS'for p in report['profiles']),'Some browser profiles failed; inspect per-profile evidence'
             check('no-external-application-requests',not report['blocked_external'])
             browser.close();browser=None
         report['status']='VERIFIED_BROWSER_FIXTURE_ONLY'
