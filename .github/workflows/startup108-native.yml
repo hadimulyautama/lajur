@@ -1,0 +1,56 @@
+name: Lajur — startup108 native ownership delta
+on:
+  pull_request:
+    types: [opened, synchronize, reopened]
+    paths:
+      - '.github/workflows/startup108-native.yml'
+      - 'rebuild/qa/startup108/**'
+permissions:
+  contents: read
+jobs:
+  native-ownership:
+    if: github.event.pull_request.base.sha == '482896a9ec8345ca91ff3f3d967c764c474cb334' && github.event.pull_request.head.repo.full_name == 'hadimulyautama/lajur' && github.event.pull_request.head.repo.private
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          ref: ${{ github.event.pull_request.head.sha }}
+          persist-credentials: false
+      - name: Verify immutable maintenance source before fixture allocation
+        run: |
+          python3 - <<'PY'
+          import hashlib,os,subprocess
+          from pathlib import Path
+          assert subprocess.check_output(['git','rev-parse','HEAD'],text=True).strip()==os.environ['HEAD_SHA']
+          assert hashlib.sha256(Path('rebuild/tools/maintenance_core.py').read_bytes()).hexdigest()=='50fab6f978d98b6c12dc4ec64fad1d96d81437b45c1cfce302bca71d1e57fb14'
+          PY
+        env:
+          HEAD_SHA: ${{ github.event.pull_request.head.sha }}
+      - name: Build existing pinned PostgreSQL/Python image; no Rust or broad suite
+        run: docker build -f rebuild/Dockerfile.pg-runtime -t "lajur-owned108:$GITHUB_RUN_ID" .
+      - name: Start one owned PG18.7 fixture with Unix peer auth and no network
+        run: |
+          docker run -d --name "lajur-owned108-$GITHUB_RUN_ID" --label "lajur.qa.run=$GITHUB_RUN_ID" --network none --cpus .5 --memory 500000000 --memory-swap 500000000 -e PGDATA=/var/lib/postgresql/18/docker -e "POSTGRES_PASSWORD=owned108-$GITHUB_RUN_ID-$GITHUB_RUN_ATTEMPT" -e 'POSTGRES_INITDB_ARGS=--auth-local=peer --auth-host=scram-sha-256' --entrypoint /usr/local/bin/docker-entrypoint.sh "lajur-owned108:$GITHUB_RUN_ID" postgres -c listen_addresses= -c unix_socket_permissions=0770
+          for i in $(seq 1 60); do
+            if docker exec -u postgres "lajur-owned108-$GITHUB_RUN_ID" pg_isready -q -U postgres -d postgres; then exit 0; fi
+            sleep 1
+          done
+          exit 1
+      - name: Original ownership functions on two real local connections
+        run: |
+          docker exec "lajur-owned108-$GITHUB_RUN_ID" mkdir -m 755 /qa108
+          docker cp rebuild/tools/maintenance_core.py "lajur-owned108-$GITHUB_RUN_ID:/qa108/maintenance_core.py"
+          docker cp rebuild/qa/startup108/native_ownership.py "lajur-owned108-$GITHUB_RUN_ID:/qa108/native_ownership.py"
+          timeout 150 docker exec -u postgres -e LAJUR_NATIVE_SCOPE=OWNED_ACTIONS_SOCKET_ONLY -e "GITHUB_RUN_ID=$GITHUB_RUN_ID" "lajur-owned108-$GITHUB_RUN_ID" /usr/local/bin/python -B /qa108/native_ownership.py --core /qa108/maintenance_core.py
+      - name: Always remove only this owned fixture container and its volumes
+        if: always()
+        run: |
+          name="lajur-owned108-$GITHUB_RUN_ID"
+          if docker container inspect "$name" >/dev/null 2>&1; then
+            test "$(docker inspect -f '{{index .Config.Labels "lajur.qa.run"}}' "$name")" = "$GITHUB_RUN_ID"
+            docker rm -f -v "$name"
+          fi
+          if docker container inspect "$name" >/dev/null 2>&1; then exit 1; fi
+          if docker image inspect "lajur-owned108:$GITHUB_RUN_ID" >/dev/null 2>&1; then docker image rm "lajur-owned108:$GITHUB_RUN_ID"; fi
+          printf 'CLEANUP: owned container and attached fixture volumes removed; no hosted access, cache or artifact upload.\n'
