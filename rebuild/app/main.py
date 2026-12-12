@@ -402,3 +402,7 @@ def health():
         except Exception:
             return PlainTextResponse('Belum siap', status_code=503, headers={'Cache-Control': 'no-store'})
     return PlainTextResponse('ok', headers={'Cache-Control': 'no-store'})
+
+# Private read-only preview; no /laporan host, sidebar or closing writer.
+from .closing_preview_web import router as closing_preview_router
+app.include_router(closing_preview_router)
