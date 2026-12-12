@@ -53,6 +53,12 @@ jobs:
           docker cp rebuild/app "lajur-owned108-$GITHUB_RUN_ID:/qa108/src/rebuild/app"
           docker cp rebuild/migrations "lajur-owned108-$GITHUB_RUN_ID:/qa108/src/rebuild/migrations"
           docker cp backend/migrations "lajur-owned108-$GITHUB_RUN_ID:/qa108/src/backend/migrations"
+          docker exec "lajur-owned108-$GITHUB_RUN_ID" mkdir -p /qa108/src/docs/qa/direct_return74
+          docker cp docs/qa/direct_return74/PIN-INTEGRATED74-FINAL.json "lajur-owned108-$GITHUB_RUN_ID:/qa108/src/docs/qa/direct_return74/PIN-INTEGRATED74-FINAL.json"
+          docker exec "lajur-owned108-$GITHUB_RUN_ID" mkdir -p /qa108/src/docs/qa/paket-pemasok-lot71
+          docker cp docs/qa/paket-pemasok-lot71/LOT72-PINS-SEALED.json "lajur-owned108-$GITHUB_RUN_ID:/qa108/src/docs/qa/paket-pemasok-lot71/LOT72-PINS-SEALED.json"
+          docker exec "lajur-owned108-$GITHUB_RUN_ID" mkdir -p /qa108/src/docs/qa/payment_correction73
+          docker cp docs/qa/payment_correction73/PIN-SEALED.json "lajur-owned108-$GITHUB_RUN_ID:/qa108/src/docs/qa/payment_correction73/PIN-SEALED.json"
           docker cp rebuild/qa/startup108/native_startup75.py "lajur-owned108-$GITHUB_RUN_ID:/qa108/native_startup75.py"
           timeout 300 docker exec -u postgres -e LAJUR_NATIVE_SCOPE=OWNED_ACTIONS_SOCKET_ONLY -e "GITHUB_RUN_ID=$GITHUB_RUN_ID" -e "CANDIDATE_SHA=$CANDIDATE_SHA" "lajur-owned108-$GITHUB_RUN_ID" /usr/local/bin/python -B /qa108/native_startup75.py
       - name: Always remove only this owned fixture container and its volumes

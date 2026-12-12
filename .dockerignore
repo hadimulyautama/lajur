@@ -16,6 +16,14 @@
 !backend/src/**
 !backend/migrations/
 !backend/migrations/**
+!docs/
+!docs/qa/
+!docs/qa/direct_return74/
+!docs/qa/direct_return74/PIN-INTEGRATED74-FINAL.json
+!docs/qa/paket-pemasok-lot71/
+!docs/qa/paket-pemasok-lot71/LOT72-PINS-SEALED.json
+!docs/qa/payment_correction73/
+!docs/qa/payment_correction73/PIN-SEALED.json
 !frontend/
 !frontend/package.json
 !frontend/package-lock.json

@@ -7,6 +7,9 @@ COPY rebuild/tools/ /src/rebuild/tools/
 COPY rebuild/app/ /src/rebuild/app/
 COPY rebuild/migrations/ /src/rebuild/migrations/
 COPY backend/migrations/ /src/backend/migrations/
+COPY docs/qa/direct_return74/PIN-INTEGRATED74-FINAL.json /src/docs/qa/direct_return74/PIN-INTEGRATED74-FINAL.json
+COPY docs/qa/paket-pemasok-lot71/LOT72-PINS-SEALED.json /src/docs/qa/paket-pemasok-lot71/LOT72-PINS-SEALED.json
+COPY docs/qa/payment_correction73/PIN-SEALED.json /src/docs/qa/payment_correction73/PIN-SEALED.json
 RUN cd /src && PYTHONPATH=/src/rebuild:/src/rebuild/tools python -B rebuild/tools/build_startup75_artifact.py --out /approved75
 FROM --platform=linux/amd64 postgres:18.7-bookworm@sha256:1cb81a9168d2cbd336f29a4a363d121929e32d5d448dd5cab596bf6253372e86
 COPY --from=python_deps /usr/local/ /usr/local/
