@@ -23,7 +23,8 @@ def seed():
  migrations=Path('/qa108/src/rebuild/migrations')
  roles=['lajur_pilot_identity','lajur_pilot_a','lajur_pilot_b','web_login_a','web_login_b']
  with admin()as c:
-  install(c,[secrets.token_urlsafe(36)for _ in roles],*[(migrations/n).read_bytes()for n in ['0001_draf.sql','0002_sesi_rekening.sql','0003_jurnal.sql']])
+  core.physical(c) # genuine local admin socket, unchanged source guard
+  install(c,[secrets.token_urlsafe(36)for _ in roles],*[(migrations/n).read_bytes()for n in ['0001_draf.sql','0002_sesi_rekening.sql','0003_jurnal.sql']],local_socket=True)
   c.execute('CREATE ROLE lajur_automation_executor NOLOGIN NOINHERIT NOSUPERUSER NOCREATEDB NOCREATEROLE NOREPLICATION NOBYPASSRLS')
   with c.transaction():
    c.execute('SET LOCAL ROLE lajur_pilot_owner');c.execute('CREATE TABLE lajur.migrasi_modul(versi text PRIMARY KEY,sha256 text NOT NULL)')
