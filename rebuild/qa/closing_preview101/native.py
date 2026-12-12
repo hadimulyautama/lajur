@@ -24,6 +24,35 @@ def load_foundation():
     q.ROOT=ROOT/'rebuild' # only source locator; exact installer/business SQL and pins unchanged
     return q
 q=load_foundation()
+def fixture_tls(cid,private):
+    # The old metadata-only fixture used one CA:TRUE cert as server+root.
+    # Native Rust/WebPKI requires a separate CA and CA:FALSE server leaf.
+    run=q.fixture.command;ca=private/'ca.pem';root_key=private/'ca.key'
+    key=private/'server.key';csr=private/'server.csr';leaf=private/'server.pem';ext=private/'server.ext'
+    run(['openssl','req','-x509','-newkey','rsa:2048','-nodes','-days','1','-sha256','-subj','/CN=ClosingPreview synthetic root','-addext','basicConstraints=critical,CA:TRUE','-addext','keyUsage=critical,keyCertSign,cRLSign','-keyout',str(root_key),'-out',str(ca)])
+    run(['openssl','req','-new','-newkey','rsa:2048','-nodes','-sha256','-subj','/CN='+q.fixture.HOST,'-keyout',str(key),'-out',str(csr)])
+    ext.write_text('basicConstraints=critical,CA:FALSE\nkeyUsage=critical,digitalSignature,keyEncipherment\nextendedKeyUsage=serverAuth\nsubjectAltName=DNS:'+q.fixture.HOST+'\nsubjectKeyIdentifier=hash\nauthorityKeyIdentifier=keyid,issuer\n')
+    run(['openssl','x509','-req','-in',str(csr),'-CA',str(ca),'-CAkey',str(root_key),'-CAcreateserial','-days','1','-sha256','-extfile',str(ext),'-out',str(leaf)])
+    run(['openssl','verify','-CAfile',str(ca),'-verify_hostname',q.fixture.HOST,str(leaf)])
+    leaf_info=run(['openssl','x509','-in',str(leaf),'-noout','-text'])
+    assert 'CA:FALSE'in leaf_info and 'DNS:'+q.fixture.HOST in leaf_info
+    run(['docker','cp',str(leaf),cid+':/tmp/closing-preview-server.crt'])
+    run(['docker','cp',str(key),cid+':/tmp/closing-preview-server.key'])
+    run(['docker','exec','--user','0',cid,'sh','-ec','chown postgres:postgres /tmp/closing-preview-server.key /tmp/closing-preview-server.crt; chmod 600 /tmp/closing-preview-server.key'])
+    with psycopg.connect(host='127.0.0.1',port=5432,user='postgres',dbname='postgres',password=os.environ['FIXTURE_ADMIN_PASSWORD'],autocommit=True)as c:
+        c.execute("ALTER SYSTEM SET ssl_cert_file='/tmp/closing-preview-server.crt'")
+        c.execute("ALTER SYSTEM SET ssl_key_file='/tmp/closing-preview-server.key'")
+        c.execute('ALTER SYSTEM SET ssl=on');c.execute('SELECT pg_reload_conf()')
+    for attempt in range(12):
+        try:
+            with psycopg.connect(**q.fixture.parameters(ca,'postgres',os.environ['FIXTURE_ADMIN_PASSWORD']))as c:assert c.pgconn.ssl_in_use
+            break
+        except psycopg.OperationalError:
+            if attempt==11:raise
+            time.sleep(.25)
+    report['fixture_tls_profile']={'distinct_ca_and_server_leaf':True,'leaf_ca':False,'hostname_verified':True,'tls_verification_disabled':False,'production_changed':False,'cause_reference':48945829809}
+    return ca
+
 def clone_connect(role='postgres'):
     args=q.fixture.parameters(q.ca,role,q.passwords[role]);args['dbname']=DB
     c=psycopg.connect(**args,autocommit=True);assert c.pgconn.ssl_in_use;return c
@@ -46,7 +75,7 @@ def main():
     cid,out=q.scope();out.mkdir();private=Path(tempfile.mkdtemp(prefix='closing-preview101-'));process=None
     report['head']=subprocess.check_output(['git','rev-parse','HEAD'],cwd=ROOT,text=True).strip();report['fixture_db']=DB;report['positive_due_asset']='NOT VERIFIED on guard74; valid nol contract is covered by Rust use-case tests only'
     try:
-        q.passwords['postgres']=os.environ['FIXTURE_ADMIN_PASSWORD'];q.ca=q.fixture.fixture_tls(cid,private);q.install();q.prepare_worker_periods()
+        q.passwords['postgres']=os.environ['FIXTURE_ADMIN_PASSWORD'];q.ca=fixture_tls(cid,private);q.install();q.prepare_worker_periods()
         assert q.today.year==2026 and q.today.month==12,'Acceptance fixture requires real December, no clock override'
         held=future=settled=None
         with q.connect('lajur_pilot_a')as c:
