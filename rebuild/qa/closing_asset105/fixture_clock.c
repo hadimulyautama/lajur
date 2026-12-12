@@ -17,9 +17,11 @@ static long offset(void){
  if(!flag||strcmp(flag,"OWNED_SYNTHETIC_PG_ONLY")||!path||path[0]!='/')fail();
  int fd=open(path,O_RDONLY|O_CLOEXEC|O_NOFOLLOW);if(fd<0)fail();
  char buf[64];ssize_t n=read(fd,buf,sizeof(buf)-1);close(fd);if(n<=0||n>32)fail();buf[n]=0;
- char *end;errno=0;long x=strtol(buf,&end,10);
- if(errno||end==buf||(*end!='\n'&&*end!=0)||(*end=='\n'&&end[1]!=0)||x<0||x>90L*86400)fail();
- return x;
+ /* Manual bounded decimal parser also avoids newer-host glibc strtol ABI. */
+ long x=0;ssize_t i=0;for(;i<n&&buf[i]>='0'&&buf[i]<='9';i++){
+  x=x*10+(buf[i]-'0');if(x>90L*86400)fail();
+ }
+ if(i==0||!(i==n||(i==n-1&&buf[i]=='\n')))fail();return x;
 }
 int clock_gettime(clockid_t id,struct timespec *out){
  static int(*real_fn)(clockid_t,struct timespec*);if(!real_fn){real_fn=dlsym(RTLD_NEXT,"clock_gettime");if(!real_fn)fail();}
