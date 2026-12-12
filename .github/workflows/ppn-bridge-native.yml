@@ -48,13 +48,13 @@ jobs:
       - name: Map only the owned synthetic PostgreSQL hostname
         run: |
           printf '127.0.0.1 worker100.railway.internal # ppn75-owned-%s\n' "$GITHUB_RUN_ID" | sudo tee -a /etc/hosts >/dev/null
-      - name: One owned synthetic bridge calibration; no previous suite rerun
+      - name: Final75 reader delta; reuse passed native System and Rust proof
         env:
           PPN_NATIVE_SCOPE: OWNED_SYNTHETIC_BRIDGE_ONLY
           PPN_NATIVE_OUT: ${{ runner.temp }}/ppn-bridge-public
           FIXTURE_CONTAINER: ${{ job.services.postgres.id }}
           FIXTURE_ADMIN_PASSWORD: ppn-ci-${{ github.run_id }}-${{ github.run_attempt }}
-        run: '"$RUNNER_TEMP/ppn-bridge-python/bin/python" -B rebuild/qa/pajak_pasangan101/native_bridge.py'
+        run: '"$RUNNER_TEMP/ppn-bridge-python/bin/python" -B rebuild/qa/pajak_pasangan101/release_tail.py'
       - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
         if: always()
         with:

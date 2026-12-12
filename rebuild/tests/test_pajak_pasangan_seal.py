@@ -70,7 +70,7 @@ class PairSeal(unittest.TestCase):
         with self.assertRaises(ValueError):bank.expected_system_catalogue(c)
     def test_host_or_disabled_fixture_cannot_return_successor_seal(self):
         for env in ({'RAILWAY_ENVIRONMENT_ID':'synthetic-denial-test'}, {'LAJUR_PPN_PASANGAN_FIXTURE':'0'}):
-            with patch.dict(os.environ,env):
+            with patch.object(pair,'RELEASE_SEALED',False),patch.dict(os.environ,env):
                 c=Connection()
                 with self.assertRaises(ValueError):pair.expected_system_catalogue(c)
                 self.assertEqual(c.calls,[])

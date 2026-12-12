@@ -30,7 +30,7 @@ FOOTPRINT="SELECT to_regclass('lajur.pajak_pasangan')IS NOT NULL OR to_regclass(
 # Canonical SECURITY DEFINER registry rejects any unknown entry; staff has no raw registry SELECT.
 REGISTRY="SELECT lajur.registri_inti_keuangan74()='71f8d9ca93e8342b93edfa37a6495a0daa0c8c4342048846c54d7e67d58db206'"
 
-RELEASE_SEALED=False # replaced only from independently reviewed native proof
+RELEASE_SEALED=True # native75 run48981545473; exact source/reader gate remains mandatory
 def fixture_enabled():
     # Compatibility name: UI/writer enable is separate from schema readiness.
     return ((RELEASE_SEALED and os.environ.get('LAJUR_PPN_PASANGAN_ENABLED')=='1')
@@ -69,9 +69,9 @@ def feature_ready(conn):
 
 
 def expected_system_catalogue(conn):
-    """Private fixture seal only after complete pinned successor validation.
+    """Pinned successor System seal after complete metadata validation.
 
-    This is not a hosted seal or a substitute for an official System41 profile.
+    The release flag controls catalogue editing, independently of schema acceptance.
     """
     if not ready(conn):raise ValueError('Metadata pasangan PPN belum terverifikasi lengkap.')
     return SYSTEM_AFTER
