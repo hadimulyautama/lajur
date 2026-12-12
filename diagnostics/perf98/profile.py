@@ -114,7 +114,7 @@ pg_ctl -D "$PGDATA" reload >/dev/null
     from purchasing69_source import predecessor
     passwords=[secrets.token_urlsafe(28) for _ in range(5)]
     with admin(private) as c:
-        need(c.execute("SELECT current_database(),current_setting('server_version_num'),current_setting('lc_collate')").fetchone()==('postgres','180007','en_US.utf8'),'database_version_locale')
+        need(c.execute("SELECT current_database(),current_setting('server_version_num'),datcollate FROM pg_database WHERE datname=current_database()").fetchone()==('postgres','180007','en_US.utf8'),'database_version_locale')
         paths=src/'rebuild/migrations'
         install(c,passwords,*[(paths/n).read_bytes() for n in ['0001_draf.sql','0002_sesi_rekening.sql','0003_jurnal.sql']])
         c.execute('CREATE ROLE lajur_automation_executor NOLOGIN NOINHERIT NOSUPERUSER NOCREATEDB NOCREATEROLE NOREPLICATION NOBYPASSRLS')
@@ -415,7 +415,11 @@ def cleanup(args):
         return
     d=state(private);cid=owned_container()
     # Only the verified ephemeral Actions service is stopped. No host service or arbitrary process.
-    docker('exec','--user','postgres',cid,'sh','-ec','pg_ctl -D "$PGDATA" -m fast -w stop >/dev/null')
+    # Stopping PID1 can terminate docker-exec before it reports success.
+    # A nonzero stop is accepted only after the exact owned container is stopped.
+    stopped=subprocess.run(['docker','exec','--user','postgres',cid,'sh','-ec','pg_ctl -D "$PGDATA" -m fast -w stop >/dev/null'],capture_output=True,text=True,timeout=60)
+    meta=json.loads(docker('inspect',cid))[0]
+    need(meta['Id']==cid and meta['Config']['Image']==IMAGE and meta['State']['Running'] is False,'cleanup_failed')
     shutil.rmtree(private);need(not private.exists(),'cleanup_failed')
     publish(out,'cleanup.json',dict(status='cleaned',private_absent=True,database_stopped=True))
 def validate_output(args):
@@ -507,17 +511,26 @@ def self_test(args):
                 root=Path(n);private=root/'lajur-perf98-private';out=root/'lajur-perf98-public';private.mkdir();out.mkdir()
                 keep=root/'unrelated';keep.write_text('keep')
                 cid='a'*64;save_private(private,dict(container=cid,operation='b'*32))
-                with patch.dict(os.environ,{'PG_CONTAINER':cid}),patch(__name__+'.scope',return_value=(private,out)),patch(__name__+'.owned_container',return_value=cid),patch(__name__+'.docker') as cmd:
+                with patch.dict(os.environ,{'PG_CONTAINER':cid}),patch(__name__+'.scope',return_value=(private,out)),patch(__name__+'.owned_container',return_value=cid),patch(__name__+'.docker',return_value=json.dumps([dict(Id=cid,Config=dict(Image=IMAGE),State=dict(Running=False))])) as cmd,patch(__name__+'.subprocess.run') as stop:
                     cleanup(None)
                     self.assertEqual(cmd.call_count,1)
                 self.assertFalse(private.exists());self.assertEqual(keep.read_text(),'keep')
                 self.assertTrue(json.loads((out/'cleanup.json').read_text())['private_absent'])
+        def test_cleanup_refuses_running_container(self):
+            from unittest.mock import patch
+            with tempfile.TemporaryDirectory(prefix='lajur-perf98-clean-') as n:
+                root=Path(n);private=root/'lajur-perf98-private';out=root/'lajur-perf98-public';private.mkdir();out.mkdir()
+                cid='a'*64;save_private(private,dict(container=cid,operation='b'*32))
+                with patch.dict(os.environ,{'PG_CONTAINER':cid}),patch(__name__+'.scope',return_value=(private,out)),patch(__name__+'.owned_container',return_value=cid),patch(__name__+'.docker',return_value=json.dumps([dict(Id=cid,Config=dict(Image=IMAGE),State=dict(Running=True))])),patch(__name__+'.subprocess.run'):
+                    with self.assertRaises(Held):cleanup(None)
+                self.assertTrue(private.exists());self.assertFalse((out/'cleanup.json').exists())
         def test_symlink_private_path_rejected(self):
             with tempfile.TemporaryDirectory(prefix='lajur-perf98-link-') as n:
                 root=Path(n);(root/'target').mkdir();(root/'lajur-perf98-private').symlink_to(root/'target',target_is_directory=True)
                 e=dict(GITHUB_ACTIONS='true',GITHUB_REPOSITORY='hadimulyautama/lajur',GITHUB_EVENT_NAME='pull_request',RUNNER_OS='Linux',PROFILE_SCOPE='LAJUR_SYNTHETIC_READ97_98',PG_CONTAINER='a'*64,RUNNER_TEMP=n,PROFILE_PRIVATE=n+'/lajur-perf98-private',PROFILE_OUT=n+'/lajur-perf98-public',BASE97=P97,BASE98=P98)
                 with self.assertRaises(Held):scope(e)
-    result=unittest.TextTestRunner(stream=sys.stderr,verbosity=1).run(unittest.defaultTestLoader.loadTestsFromTestCase(Guards))
+    suite=unittest.TestSuite(Guards(name)for name in ['test_cleanup_owned_paths_only_mock_container','test_cleanup_refuses_running_container']) if args.command=='self-test-cleanup' else unittest.defaultTestLoader.loadTestsFromTestCase(Guards)
+    result=unittest.TextTestRunner(stream=sys.stderr,verbosity=1).run(suite)
     need(result.wasSuccessful(),'guard_tests')
     print(json.dumps(dict(status='pass',count=result.testsRun)))
 def self_test_storage(args):
@@ -550,8 +563,8 @@ def main():
     a=s.add_parser('run');a.add_argument('--source97',required=True);a.add_argument('--source98',required=True);a.add_argument('--page-sizes',required=True);a.add_argument('--block-order',required=True);a.add_argument('--primary-samples-per-block',required=True,type=int);a.add_argument('--budget-seconds',required=True,type=int)
     a=s.add_parser('child');a.add_argument('--source',required=True);a.add_argument('--variant',choices=[97,98],type=int,required=True);a.add_argument('--block',choices=range(4),type=int,required=True);a.add_argument('--samples',choices=[5],type=int,required=True)
     a=s.add_parser('explain');a.add_argument('--source',required=True)
-    for name in ('cleanup','validate-output','self-test','self-test-storage'):s.add_parser(name)
-    args=p.parse_args();fn={'prepare':prepare,'run':run,'child':child,'explain':explain,'cleanup':cleanup,'validate-output':validate_output,'self-test':self_test,'self-test-storage':self_test_storage}[args.command]
+    for name in ('cleanup','validate-output','self-test','self-test-storage','self-test-cleanup'):s.add_parser(name)
+    args=p.parse_args();fn={'prepare':prepare,'run':run,'child':child,'explain':explain,'cleanup':cleanup,'validate-output':validate_output,'self-test':self_test,'self-test-storage':self_test_storage,'self-test-cleanup':self_test}[args.command]
     try:fn(args)
     except Exception as error:
         reason=str(error) if isinstance(error,Held) and re.fullmatch('[a-z0-9_]+',str(error)) else 'driver_error'
