@@ -1,0 +1,103 @@
+{
+  "base": "4e35d6c340e2165635ea23835446ce10a630555e",
+  "scope": "Synthetic temporal PG74 genuine human/System only",
+  "full_ci": false,
+  "checks": [
+    {
+      "name": "clock invalid offset fails closed invalid",
+      "status": "PASS"
+    },
+    {
+      "name": "clock invalid offset fails closed -1",
+      "status": "PASS"
+    },
+    {
+      "name": "clock invalid offset fails closed 999999999",
+      "status": "PASS"
+    },
+    {
+      "name": "clock missing offset fails closed",
+      "status": "PASS"
+    },
+    {
+      "name": "only child realtime changes, parent and monotonic unchanged",
+      "status": "PASS"
+    },
+    {
+      "name": "owned pinned PG container scope",
+      "status": "PASS"
+    },
+    {
+      "name": "PG sees controlled date, runner date not changed",
+      "status": "PASS"
+    },
+    {
+      "name": "manual activation lajur_pilot_a is metadata only",
+      "status": "PASS"
+    },
+    {
+      "name": "manual activation lajur_pilot_b is metadata only",
+      "status": "PASS"
+    },
+    {
+      "name": "native unsigned read rejected",
+      "status": "PASS"
+    },
+    {
+      "name": "asset preview isolates due A from February-only B",
+      "status": "PASS"
+    },
+    {
+      "name": "both native preview reads leave canonical facts intact",
+      "status": "PASS"
+    },
+    {
+      "name": "foreign System dispatch rejected",
+      "status": "PASS",
+      "sqlstate": "P0002"
+    },
+    {
+      "name": "new retrospective activation still rejected",
+      "status": "PASS"
+    }
+  ],
+  "browser_reused": 48952291341,
+  "beta_writes": false,
+  "head": "79227ce851e026a85de751fd430d3c278dc625d9",
+  "status": "FAILED",
+  "clock_shim": {
+    "source_sha256": "c08d74ff71f629d2c6bc365ad51f6c2c3fa4787a4cd9f28e7f09f958cdb5cd96",
+    "binary_sha256": "9da1483a0e3f879646527abe7c9590fff37997af068279bbe0a40dfc95364503",
+    "compiler": "cc (Ubuntu 13.3.0-6ubuntu2~24.04.1) 13.3.0"
+  },
+  "temporal_steps": [
+    {
+      "target_utc": "2026-12-15T03:00:00+00:00",
+      "offset_seconds": 235908
+    },
+    {
+      "target_utc": "2026-12-20T03:00:00+00:00",
+      "offset_seconds": 667884
+    },
+    {
+      "target_utc": "2027-01-20T03:00:00+00:00",
+      "offset_seconds": 3346284
+    }
+  ],
+  "reused_positive": {
+    "run": 48956649372,
+    "passed_checks": 27,
+    "whole_workflow": "FAILED at optional observer, not represented as green",
+    "source": "0b34591f49272223423334537e2f653cfdb3e348",
+    "artifact_sha256": "d409a3b85c13f7a495c57cfbd065f5e215dd754045582892a75a8ac2655ccf87",
+    "two_due_journals_replayed_in_this_run": false
+  },
+  "failure_type": "AssertionError",
+  "failure_message": "correct observer uses canonical number table on source fixture",
+  "cleanup": {
+    "owned_container_and_anonymous_volume_removed": true,
+    "rust_stopped": true,
+    "run_private_directory_removed": true,
+    "real_clock_changed": false
+  }
+}

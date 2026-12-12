@@ -1,0 +1,154 @@
+{
+  "base": "4e35d6c340e2165635ea23835446ce10a630555e",
+  "scope": "Synthetic temporal PG74 genuine human/System only",
+  "full_ci": false,
+  "checks": [
+    {
+      "name": "clock invalid offset fails closed invalid",
+      "status": "PASS"
+    },
+    {
+      "name": "clock invalid offset fails closed -1",
+      "status": "PASS"
+    },
+    {
+      "name": "clock invalid offset fails closed 999999999",
+      "status": "PASS"
+    },
+    {
+      "name": "clock missing offset fails closed",
+      "status": "PASS"
+    },
+    {
+      "name": "only child realtime changes, parent and monotonic unchanged",
+      "status": "PASS"
+    },
+    {
+      "name": "owned pinned PG container scope",
+      "status": "PASS"
+    },
+    {
+      "name": "PG sees controlled date, runner date not changed",
+      "status": "PASS"
+    },
+    {
+      "name": "manual activation lajur_pilot_a is metadata only",
+      "status": "PASS"
+    },
+    {
+      "name": "manual activation lajur_pilot_b is metadata only",
+      "status": "PASS"
+    },
+    {
+      "name": "native unsigned read rejected",
+      "status": "PASS"
+    },
+    {
+      "name": "before Jakarta20th no depreciation",
+      "status": "PASS"
+    },
+    {
+      "name": "native preview 1 outstanding None",
+      "status": "PASS"
+    },
+    {
+      "name": "closed December holds real due System event",
+      "status": "PASS"
+    },
+    {
+      "name": "native preview 1 outstanding gagal",
+      "status": "PASS"
+    },
+    {
+      "name": "failed cooldown queue empty is not completion",
+      "status": "PASS"
+    },
+    {
+      "name": "first automatic positive System posting succeeds",
+      "status": "PASS"
+    },
+    {
+      "name": "native preview 0 outstanding None",
+      "status": "PASS"
+    },
+    {
+      "name": "first book date and System actor exact",
+      "status": "PASS"
+    },
+    {
+      "name": "receipt replay and two worker ticks do not duplicate",
+      "status": "PASS"
+    },
+    {
+      "name": "second positive System posting with creator inactive",
+      "status": "PASS"
+    },
+    {
+      "name": "second monthly replay stable",
+      "status": "PASS"
+    },
+    {
+      "name": "two exact balanced monthly journals and immutable System provenance",
+      "status": "PASS"
+    },
+    {
+      "name": "accumulated2million netbook98million",
+      "status": "PASS"
+    },
+    {
+      "name": "all canonical journals balanced",
+      "status": "PASS"
+    },
+    {
+      "name": "depreciation never changes cash payable or stock accounts",
+      "status": "PASS"
+    },
+    {
+      "name": "schema74 seal unchanged",
+      "status": "PASS"
+    },
+    {
+      "name": "netbook reconciles to actual canonical GL",
+      "status": "PASS"
+    }
+  ],
+  "browser_reused": 48952291341,
+  "beta_writes": false,
+  "head": "0b34591f49272223423334537e2f653cfdb3e348",
+  "status": "FAILED",
+  "clock_shim": {
+    "source_sha256": "c08d74ff71f629d2c6bc365ad51f6c2c3fa4787a4cd9f28e7f09f958cdb5cd96",
+    "binary_sha256": "9da1483a0e3f879646527abe7c9590fff37997af068279bbe0a40dfc95364503",
+    "compiler": "cc (Ubuntu 13.3.0-6ubuntu2~24.04.1) 13.3.0"
+  },
+  "temporal_steps": [
+    {
+      "target_utc": "2026-12-15T03:00:00+00:00",
+      "offset_seconds": 236472
+    },
+    {
+      "target_utc": "2026-12-19T16:59:00+00:00",
+      "offset_seconds": 632393
+    },
+    {
+      "target_utc": "2026-12-20T03:00:00+00:00",
+      "offset_seconds": 668450
+    },
+    {
+      "target_utc": "2026-12-20T03:06:00+00:00",
+      "offset_seconds": 668807
+    },
+    {
+      "target_utc": "2027-01-20T03:00:00+00:00",
+      "offset_seconds": 3346834
+    }
+  ],
+  "failure_type": "UndefinedColumn",
+  "failure_message": "column \"nomor\" does not exist\nLINE 1: SELECT count(DISTINCT nomor)FROM lajur.jurnal WHERE id=ANY($...\n                              ^",
+  "cleanup": {
+    "owned_container_and_anonymous_volume_removed": true,
+    "rust_stopped": true,
+    "run_private_directory_removed": true,
+    "real_clock_changed": false
+  }
+}
