@@ -13,7 +13,7 @@ BASE='4e35d6c340e2165635ea23835446ce10a630555e'
 FOUNDATION='07600ba7bf51844e28fda54996436843305de028'
 IMAGE='postgres:18.7-bookworm@sha256:1cb81a9168d2cbd336f29a4a363d121929e32d5d448dd5cab596bf6253372e86'
 DB='lajur_asset105_fixture'
-PATHS={'.github/workflows/closing-asset105.yml','rebuild/qa/closing_asset105/native.py','rebuild/qa/closing_asset105/fixture_clock.c','rebuild/qa/closing_asset105/REVIEW.md'}
+PATHS={'.github/workflows/closing-asset105.yml','rebuild/qa/closing_asset105/native.py','rebuild/qa/closing_asset105/fixture_clock.c','rebuild/qa/closing_asset105/REVIEW.md','rebuild/qa/closing_asset105/REUSED-POSITIVE.json'}
 report={'base':BASE,'scope':'Synthetic temporal PG74 genuine human/System only','full_ci':False,'checks':[],'browser_reused':48952291341,'beta_writes':False}
 q=None;private=None;cid=None;process=None;name=None;offset_path=None;last_target=0
 
@@ -152,8 +152,36 @@ def preview(port,auth,expected,kind=None):
  check('native preview '+str(expected)+' outstanding '+str(kind),status==200 and len(rows)==expected and body['snapshot']['total_outstanding']==expected and not body['closing_available']and(kind is None or rows[0]['last_kind']==kind))
  return body
 
+def isolation_checks(port,auth,main_asset,other_asset,other_source):
+ before=fingerprint();before_b=fingerprint(q.companies['lajur_pilot_b'])
+ clock_to('2026-12-20T03:00:00+00:00')
+ target='/api/v1/accounting/closing-preview/snapshot?period=2026-12'
+ status,a=request(port,target,auth('lajur_pilot_a',target));status_b,b=request(port,target,auth('lajur_pilot_b',target))
+ check('asset preview isolates due A from February-only B',status==200 and status_b==200 and a['snapshot']['total_outstanding']==1 and a['snapshot']['outstanding'][0]['document_id']==str(main_asset)and b['snapshot']['total_outstanding']==0 and b['snapshot']['company_id']==str(q.companies['lajur_pilot_b'])and b['snapshot']['journal_count']==1)
+ check('both native preview reads leave canonical facts intact',fingerprint()==before)
+ try:
+  with connect(q.systems['lajur_pilot_b']['role'])as c:c.execute('SELECT lajur.jalankan_susut_aset62(%s,1,1,%s)',(main_asset,uuid4()))
+ except psycopg.Error as e:check('foreign System dispatch rejected',e.sqlstate in('42501','P0002','P0003','P0001')and fingerprint()==before,sqlstate=e.sqlstate)
+ else:raise AssertionError('Cross-company dispatch accepted')
+ clock_to('2027-01-20T03:00:00+00:00')
+ try:
+  with connect('lajur_pilot_b')as c:
+   data=dict(pengakuan_id=str(other_source),mulai='2026-12-15',metode='garis_lurus',umur_bulan='96',residu='400000000',prorata='bulan_penuh',kebijakan='buku_eksplisit',alasan='Negative retrospective activation test')
+   c.execute("SELECT lajur.simpan_rencana_susut62(%s,%s,%s,'mulai',%s)",(other_asset,uuid4(),uuid4(),Jsonb(data)))
+ except psycopg.Error as e:check('new retrospective activation still rejected',e.sqlstate=='P0003'and 'Aktivasi mencakup' in str(e)and fingerprint()==before)
+ else:raise AssertionError('New retrospective activation accepted')
+ with connect()as c:
+  ids=[r[0]for r in c.execute('SELECT id FROM lajur.jurnal').fetchall()]
+  check('correct observer uses canonical number table on source fixture',len(ids)==2 and c.execute('SELECT count(*)FROM lajur.audit_posting WHERE jurnal_id=ANY(%s)',(ids,)).fetchone()==(2,)and c.execute('SELECT count(DISTINCT nomor)FROM lajur.nomor_jurnal37 WHERE jurnal_id=ANY(%s)',(ids,)).fetchone()==(2,))
+  check('tail setup has no depreciation posting',c.execute('SELECT count(*)FROM lajur.entry_susut_kandidat').fetchone()==(0,))
+  c.execute('UPDATE lajur.pengguna SET aktif=false WHERE id=%s',(q.actors['lajur_pilot_a'],))
+ target='/api/v1/accounting/closing-preview/snapshot?period=2027-01';status,_=request(port,target,auth('lajur_pilot_a',target));check('inactive creator cannot read native preview',status==403)
+ check('tail leaves tenantB financial facts unchanged',fingerprint(q.companies['lajur_pilot_b'])==before_b and fingerprint()==before)
+
 def main():
  global private,cid,q
+ assert sys.argv[1:]in([],['--isolation-only'])
+ isolation_only=bool(sys.argv[1:])
  out=scope();out.mkdir();private=Path(tempfile.mkdtemp(prefix='asset105-',dir=os.environ['RUNNER_TEMP']));os.chmod(private,0o755)
  report['head']=command(['git','rev-parse','HEAD']).strip();report['status']='RUNNING'
  try:
@@ -173,6 +201,14 @@ def main():
    c.execute(sql.SQL('REVOKE CONNECT ON DATABASE {} FROM PUBLIC').format(sql.Identifier(DB)))
    for role in ['lajur_pilot_identity','lajur_pilot_a','lajur_pilot_b',*(v['role']for v in q.systems.values())]:c.execute(sql.SQL('GRANT CONNECT ON DATABASE {} TO {}').format(sql.Identifier(DB),sql.Identifier(role)))
   before_b=fingerprint(q.companies['lajur_pilot_b']);port,auth=start_rust()
+  if isolation_only:
+   previous=ROOT/'rebuild/qa/closing_asset105/REUSED-POSITIVE.json';raw=previous.read_bytes();assert hashlib.sha256(raw).hexdigest()=='54315d8439e50896df8f57c6a604bb13bfbabad05444ccbe38ff83a10c6eecb6'
+   evidence=json.loads(raw);assert evidence['head']=='0b34591f49272223423334537e2f653cfdb3e348'and evidence['status']=='FAILED'and evidence['failure_type']=='UndefinedColumn'
+   assert len(evidence['checks'])==27 and all(c['status']=='PASS'for c in evidence['checks'])and evidence['cleanup']['owned_container_and_anonymous_volume_removed']
+   assert report['clock_shim']==evidence['clock_shim']
+   report['reused_positive']={'run':48956649372,'passed_checks':27,'whole_workflow':'FAILED at optional observer, not represented as green','source':evidence['head'],'artifact_sha256':'d409a3b85c13f7a495c57cfbd065f5e215dd754045582892a75a8ac2655ccf87','two_due_journals_replayed_in_this_run':False}
+   isolation_checks(port,auth,main_asset,other_asset,other_source)
+   report['status']='VERIFIED_REUSED_POSITIVE_PLUS_NATIVE_ISOLATION_DELTA';return
   clock_to('2026-12-19T16:59:00+00:00');before=fingerprint();tick=asyncio.run(q.worker('aset_susut62_runner'));check('before Jakarta20th no depreciation',tick['selected']==0 and fingerprint()==before)
   clock_to('2026-12-20T03:00:00+00:00')
   with connect()as c:c.execute('UPDATE lajur.periode SET terbuka=false WHERE perusahaan_id=%s AND awal=%s',(q.companies['lajur_pilot_a'],date(2026,12,1)))
@@ -207,7 +243,7 @@ def main():
   with connect()as c:
    amounts=dict(c.execute("SELECT akun,sum(debit-kredit)FROM lajur.baris_jurnal WHERE perusahaan_id=%s AND akun IN('1500','1590')GROUP BY akun",(q.companies['lajur_pilot_a'],)).fetchall())
    check('netbook reconciles to actual canonical GL',amounts=={'1500':10000000000,'1590':-200000000}and sum(amounts.values())==9800000000)
-   check('one audit and unique number per depreciation journal',c.execute('SELECT count(*)FROM lajur.audit_posting WHERE jurnal_id=ANY(%s)',(ids,)).fetchone()==(2,)and c.execute('SELECT count(DISTINCT nomor)FROM lajur.jurnal WHERE id=ANY(%s)',(ids,)).fetchone()==(2,))
+   check('one audit and unique number per depreciation journal',c.execute('SELECT count(*)FROM lajur.audit_posting WHERE jurnal_id=ANY(%s)',(ids,)).fetchone()==(2,)and c.execute('SELECT count(DISTINCT nomor)FROM lajur.nomor_jurnal37 WHERE jurnal_id=ANY(%s)',(ids,)).fetchone()==(2,))
   before=fingerprint()
   try:
    with connect('lajur_pilot_b')as c:

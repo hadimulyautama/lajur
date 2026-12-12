@@ -28,13 +28,21 @@ jobs:
       - name: Review exact QA-only scope; no product or browser rerun
         run: |
           python3 - <<'PY'
-          import ast,subprocess
+          import ast,subprocess,hashlib,json
           from pathlib import Path
           base='4e35d6c340e2165635ea23835446ce10a630555e'
-          assert set(subprocess.check_output(['git','diff','--name-only',base,'HEAD'],text=True).splitlines())=={'.github/workflows/closing-asset105.yml','rebuild/qa/closing_asset105/native.py','rebuild/qa/closing_asset105/fixture_clock.c','rebuild/qa/closing_asset105/REVIEW.md'}
+          assert set(subprocess.check_output(['git','diff','--name-only',base,'HEAD'],text=True).splitlines())=={'.github/workflows/closing-asset105.yml','rebuild/qa/closing_asset105/native.py','rebuild/qa/closing_asset105/fixture_clock.c','rebuild/qa/closing_asset105/REVIEW.md','rebuild/qa/closing_asset105/REUSED-POSITIVE.json'}
           assert subprocess.check_output(['git','diff',base,'HEAD','--','backend','frontend','rebuild/app','rebuild/migrations','rebuild/tools'],text=True)==''
           ast.parse(Path('rebuild/qa/closing_asset105/native.py').read_text())
           assert 'ASSET105-TEMPORAL-v1' in Path('rebuild/qa/closing_asset105/REVIEW.md').read_text()
+          proof=Path('rebuild/qa/closing_asset105/REUSED-POSITIVE.json').read_bytes()
+          assert hashlib.sha256(proof).hexdigest()=='54315d8439e50896df8f57c6a604bb13bfbabad05444ccbe38ff83a10c6eecb6'
+          assert json.loads(proof)['clock_shim']['source_sha256']==hashlib.sha256(Path('rebuild/qa/closing_asset105/fixture_clock.c').read_bytes()).hexdigest()
+          old=ast.parse(subprocess.check_output(['git','show','0b34591f49272223423334537e2f653cfdb3e348:rebuild/qa/closing_asset105/native.py'],text=True))
+          current=ast.parse(Path('rebuild/qa/closing_asset105/native.py').read_text())
+          def functions(module):return {n.name:ast.dump(n,include_attributes=False)for n in module.body if isinstance(n,(ast.FunctionDef,ast.AsyncFunctionDef))}
+          a,b=functions(old),functions(current)
+          for name in ['command','clock_to','compile_review_clock','load_helpers','start_pg','connect','fingerprint','asset','request','start_rust','preview']:assert a[name]==b[name],name
           print('Private temporal harness reviewed: unchanged application/guards/SQL, no browser or full CI.')
           PY
       - name: Compile reviewed clock shim before any runtime build or database
@@ -56,7 +64,7 @@ jobs:
         run: |
           # Same synthetic TLS name mapping already used by native #104; never hosted DNS.
           printf '127.0.0.1 worker100.railway.internal # asset105-owned-%s\n' "$GITHUB_RUN_ID" | sudo tee -a /etc/hosts >/dev/null
-          "$RUNNER_TEMP/asset105-python/bin/python" -B rebuild/qa/closing_asset105/native.py
+          "$RUNNER_TEMP/asset105-python/bin/python" -B rebuild/qa/closing_asset105/native.py --isolation-only
       - name: Final owned fixture cleanup verification
         if: always()
         run: |
