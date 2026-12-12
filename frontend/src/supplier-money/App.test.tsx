@@ -27,3 +27,18 @@ describe('supplier money workspace and recovery',()=>{
  it('only a matching cancellation tombstone releases correction',async()=>{handler=async(path,init)=>init?.method==='POST'?response({state:'cancelled',request_id:command.request_id}):err();const value=saved();const ui=mount('/uangsupplier',value);await screen.findByRole('alert');await userEvent.click(screen.getByRole('button',{name:'Perbaiki isian'}));await waitFor(()=>expect(ui.cancelled).toHaveBeenCalledWith(value));expect(calls.at(-1)?.path).toMatch(/cancel-request$/);expect(calls.at(-1)?.body).toEqual(command);expect(ui.resolved).not.toHaveBeenCalled();});
  it('mismatched ACK keeps the request held instead of resolving it',async()=>{handler=async()=>response({...receipt,event_id:id(99)});const value=saved();const ui=mount('/uangsupplier',value);expect(await screen.findByRole('alert')).toHaveTextContent('Bukti transaksi tidak sesuai');expect(ui.resolved).not.toHaveBeenCalled();expect(ui.cancelled).not.toHaveBeenCalled();expect(pending(s)).toEqual(value);});
 });
+
+it('keeps server filters and page size while changing transaction kind, then resets only page',async()=>{
+ const ui=mount('/uangsupplier?q=Pemasok&page=2&per_page=10');await screen.findByRole('link',{name:/Pemasok Contoh/});
+ await userEvent.selectOptions(screen.getByRole('combobox',{name:'Jenis transaksi'}),'advance_refund');
+ await waitFor(()=>expect(new URLSearchParams(ui.router.state.location.search).get('kind')).toBe('advance_refund'));
+ const params=new URLSearchParams(ui.router.state.location.search);expect(params.get('q')).toBe('Pemasok');expect(params.get('per_page')).toBe('10');expect(params.has('page')).toBe(false);
+ await waitFor(()=>expect(calls.filter(v=>v.path.includes('/documents?')).at(-1)?.path).toContain('kind=advance_refund'));
+ expect(calls.every(v=>v.method==='GET')).toBe(true);
+});
+it('does not expose create actions to a read-only bootstrap',async()=>{
+ const original=handler;handler=async(path,init)=>path.endsWith('/bootstrap')?response({...s,capabilities:{read:true,write:false}}):original(path,init);
+ mount();await screen.findByRole('link',{name:/Pemasok Contoh/});
+ expect(screen.queryByRole('link',{name:/Bayar beberapa tagihan/})).not.toBeInTheDocument();expect(screen.queryByRole('link',{name:'Terima sisa DP'})).not.toBeInTheDocument();
+ expect(document.querySelector('.transaction-heading-actions')).toBeNull();expect(screen.getByRole('combobox',{name:'Jenis transaksi'})).toBeEnabled();expect(calls.every(v=>v.method==='GET')).toBe(true);
+});

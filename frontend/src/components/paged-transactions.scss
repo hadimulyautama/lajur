@@ -1,3 +1,30 @@
+.transaction-workspace {
+ min-width:0;
+ >.receiving-heading {align-items:start;flex-wrap:wrap;gap:.8rem;margin-bottom:1rem}
+ >.receiving-heading>div:first-child {flex:1 1 20rem;min-width:0}
+ .transaction-heading-actions {margin-inline-start:auto;min-width:0;max-width:100%}
+ .transaction-heading-actions .receiving-actions {margin:0}
+ .transaction-heading-actions .btn {white-space:normal;overflow-wrap:anywhere;text-align:center}
+ .transaction-filters {display:flex;flex-wrap:wrap;gap:.75rem;margin-bottom:1rem}
+ .transaction-filters>label {flex:1 1 16rem;max-width:32rem}
+ .receiving-filter {flex-wrap:wrap;gap:.75rem}
+ .receiving-filter label {flex:1 1 16rem;max-width:32rem}
+ input,select {font-size:1rem;min-height:46px;border-radius:.5rem}
+ .btn {min-height:44px;border-radius:.5rem}
+ :is(a,button,input,select):focus-visible {outline:3px solid var(--focus,#2563eb);outline-offset:3px}
+ .receiving-pagination {gap:.75rem}
+ .receiving-pagination label {gap:.5rem}
+ .receiving-pagination select {min-width:5rem}
+ @media screen {
+  .transaction-page-title {position:absolute;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap;border:0}
+ }
+ @media(max-width:760px) {
+  .transaction-heading-actions {width:100%;margin-inline-start:0}
+  .transaction-heading-actions>.btn {width:100%}
+  .transaction-heading-actions .receiving-actions {display:grid;grid-template-columns:minmax(0,1fr)}
+  .transaction-filters>label,.receiving-filter label {max-width:none}
+  .receiving-pagination .btn {white-space:normal}
+ }
 .transaction-list {
  table {width:100%;border-collapse:collapse} caption {text-align:start;font-weight:600;padding:.5rem 0}
  th,td {padding:.8rem;text-align:start;border-bottom:1px solid var(--receive-border,var(--line,#dbe0e7));vertical-align:top}
@@ -6,12 +33,14 @@
  small {display:block;color:var(--muted,#667085)}
  .transaction-amount {text-align:end;font-variant-numeric:tabular-nums;overflow-wrap:anywhere}
  ul {list-style:none;padding:0;display:grid;gap:.65rem} li {min-width:0}
- li>a,li>[aria-disabled] {display:grid;grid-template-columns:minmax(0,1fr) auto;gap:.5rem .8rem;padding:1rem;border:1px solid var(--receive-border,var(--line,#dbe0e7));border-radius:.75rem;background:var(--receive-bg,var(--panel,#fff));min-height:44px}
+ li>a,li>[aria-disabled] {display:grid;grid-template-columns:minmax(0,1fr);gap:.5rem .8rem;padding:1rem;border:1px solid var(--receive-border,var(--line,#dbe0e7));border-radius:.75rem;background:var(--receive-bg,var(--panel,#fff));min-height:44px}
  li>a>div,li>[aria-disabled]>div {display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:.4rem;grid-column:1/-1;min-width:0}
  li>a>div:first-child,li>[aria-disabled]>div:first-child {display:grid;grid-column:1;overflow-wrap:anywhere}
- li .transaction-amount {grid-column:2;grid-row:1;max-width:48vw;align-self:start}
+ li .transaction-amount {grid-column:1;max-width:100%;text-align:start}
  li small {grid-column:1/-1;overflow-wrap:anywhere} [aria-disabled] {opacity:.8}
  .transaction-month h3 {font-size:1rem;margin:1rem 0 .2rem}
  a:focus-visible {outline:3px solid var(--focus,#2563eb);outline-offset:3px}
  @media(max-width:420px){li>a,li>[aria-disabled]{padding:.8rem;gap:.55rem}.transaction-amount{font-size:.95rem}}
+}
+
 }
