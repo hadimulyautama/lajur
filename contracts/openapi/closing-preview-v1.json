@@ -1,0 +1,502 @@
+{
+  "openapi": "3.1.0",
+  "info": {
+    "title": "Lajur Closing Preview \u2014 read only",
+    "version": "1.0.0"
+  },
+  "paths": {
+    "/api/v1/accounting/closing-preview/snapshot": {
+      "get": {
+        "operationId": "closingPreviewSnapshot",
+        "parameters": [
+          {
+            "name": "period",
+            "in": "query",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "pattern": "^[0-9]{4}-(0[1-9]|1[0-2])$"
+            }
+          },
+          {
+            "name": "page",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 1000000,
+              "default": 1
+            }
+          },
+          {
+            "name": "account_page",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 1000000,
+              "default": 1
+            }
+          },
+          {
+            "name": "per_page",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "integer",
+              "enum": [
+                10,
+                20,
+                50,
+                100
+              ],
+              "default": 20
+            }
+          },
+          {
+            "name": "X-Lajur-Company",
+            "in": "header",
+            "required": true,
+            "description": "Must match current session company; never selects an arbitrary tenant.",
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Canonical read-only preview; no close permission implied",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ClosingPreview"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Current company/admin access required"
+          },
+          "422": {
+            "description": "Unknown/duplicate/invalid filters"
+          },
+          "503": {
+            "description": "Cannot verify complete canonical snapshot"
+          },
+          "401": {
+            "description": "Staff session required"
+          },
+          "409": {
+            "description": "Session/company context changed"
+          }
+        }
+      }
+    },
+    "/api/v1/accounting/closing-preview/bootstrap": {
+      "get": {
+        "operationId": "closingPreviewBootstrap",
+        "responses": {
+          "200": {
+            "description": "Current authorized company, database business date, read-only capabilities",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ClosingBootstrap"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Staff session required"
+          },
+          "403": {
+            "description": "Company/admin required"
+          },
+          "409": {
+            "description": "Context changed"
+          },
+          "503": {
+            "description": "Feature disabled or unavailable"
+          }
+        }
+      }
+    }
+  },
+  "components": {
+    "schemas": {
+      "ClosingAccount": {
+        "type": "object",
+        "properties": {
+          "code": {
+            "type": "string"
+          },
+          "name": {
+            "type": "string"
+          },
+          "category": {
+            "type": "string"
+          },
+          "opening_minor": {
+            "type": "string"
+          },
+          "debit_minor": {
+            "type": "string"
+          },
+          "credit_minor": {
+            "type": "string"
+          },
+          "ending_minor": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "code",
+          "name",
+          "category",
+          "opening_minor",
+          "debit_minor",
+          "credit_minor",
+          "ending_minor"
+        ],
+        "additionalProperties": false
+      },
+      "ClosingObligation": {
+        "type": "object",
+        "properties": {
+          "company_id": {
+            "type": "string"
+          },
+          "module": {
+            "type": "string",
+            "enum": [
+              "prepaid41",
+              "biaya58",
+              "aset62"
+            ]
+          },
+          "document_id": {
+            "type": "string"
+          },
+          "version": {
+            "type": "integer",
+            "minimum": 1
+          },
+          "ordinal": {
+            "type": "integer",
+            "minimum": 1
+          },
+          "book_date": {
+            "type": "string"
+          },
+          "label": {
+            "type": "string"
+          },
+          "last_kind": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "reason": {
+            "type": "string"
+          },
+          "journal_id": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "journal_valid": {
+            "type": "boolean"
+          },
+          "amount_minor": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "expected_minor": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "attempted_at": {
+            "type": [
+              "string",
+              "null"
+            ]
+          }
+        },
+        "required": [
+          "company_id",
+          "module",
+          "document_id",
+          "version",
+          "ordinal",
+          "book_date",
+          "label",
+          "last_kind",
+          "reason",
+          "journal_id",
+          "journal_valid",
+          "amount_minor",
+          "expected_minor",
+          "attempted_at"
+        ],
+        "additionalProperties": false
+      },
+      "ClosingSnapshot": {
+        "type": "object",
+        "properties": {
+          "company_id": {
+            "type": "string"
+          },
+          "from": {
+            "type": "string"
+          },
+          "to": {
+            "type": "string"
+          },
+          "cutoff": {
+            "type": "string"
+          },
+          "server_business_day": {
+            "type": "string"
+          },
+          "opening_minor": {
+            "type": "string"
+          },
+          "debit_minor": {
+            "type": "string"
+          },
+          "credit_minor": {
+            "type": "string"
+          },
+          "ending_minor": {
+            "type": "string"
+          },
+          "snapshot_fingerprint": {
+            "type": "string"
+          },
+          "page": {
+            "type": "integer",
+            "minimum": 1
+          },
+          "account_page": {
+            "type": "integer",
+            "minimum": 1
+          },
+          "per_page": {
+            "type": "integer",
+            "minimum": 1
+          },
+          "journal_count": {
+            "type": "integer",
+            "minimum": 0
+          },
+          "invalid_journal_count": {
+            "type": "integer",
+            "minimum": 0
+          },
+          "total_accounts": {
+            "type": "integer",
+            "minimum": 0
+          },
+          "total_outstanding": {
+            "type": "integer",
+            "minimum": 0
+          },
+          "inactive_plan_count": {
+            "type": "integer",
+            "minimum": 0
+          },
+          "accounts": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/ClosingAccount"
+            }
+          },
+          "outstanding": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/ClosingObligation"
+            }
+          }
+        },
+        "required": [
+          "company_id",
+          "from",
+          "to",
+          "cutoff",
+          "server_business_day",
+          "opening_minor",
+          "debit_minor",
+          "credit_minor",
+          "ending_minor",
+          "snapshot_fingerprint",
+          "page",
+          "account_page",
+          "per_page",
+          "journal_count",
+          "invalid_journal_count",
+          "total_accounts",
+          "total_outstanding",
+          "inactive_plan_count",
+          "accounts",
+          "outstanding"
+        ],
+        "additionalProperties": false
+      },
+      "ClosingClassification": {
+        "type": "object",
+        "properties": {
+          "operational_verified": {
+            "type": "integer",
+            "minimum": 0
+          },
+          "structural_verified": {
+            "type": "integer",
+            "minimum": 0
+          },
+          "unresolved": {
+            "type": "integer",
+            "minimum": 0
+          },
+          "revision": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "state": {
+            "type": "string",
+            "enum": [
+              "UNRESOLVED"
+            ]
+          }
+        },
+        "required": [
+          "operational_verified",
+          "structural_verified",
+          "unresolved",
+          "revision",
+          "state"
+        ],
+        "additionalProperties": false
+      },
+      "ClosingPreview": {
+        "type": "object",
+        "properties": {
+          "snapshot": {
+            "$ref": "#/components/schemas/ClosingSnapshot"
+          },
+          "classification": {
+            "$ref": "#/components/schemas/ClosingClassification"
+          },
+          "closing_available": {
+            "type": "boolean",
+            "const": false
+          },
+          "assessment": {
+            "type": "string",
+            "const": "preview_only"
+          },
+          "timezone": {
+            "type": "string",
+            "const": "Asia/Jakarta"
+          },
+          "limitations": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          }
+        },
+        "required": [
+          "snapshot",
+          "classification",
+          "closing_available",
+          "assessment",
+          "timezone",
+          "limitations"
+        ],
+        "additionalProperties": false
+      },
+      "ClosingBootstrap": {
+        "type": "object",
+        "properties": {
+          "company_id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "company_name": {
+            "type": "string"
+          },
+          "today": {
+            "type": "string",
+            "format": "date"
+          },
+          "capabilities": {
+            "type": "object",
+            "properties": {
+              "read": {
+                "type": "boolean",
+                "const": true
+              },
+              "write": {
+                "type": "boolean",
+                "const": false
+              }
+            },
+            "required": [
+              "read",
+              "write"
+            ],
+            "additionalProperties": false
+          },
+          "api_version": {
+            "type": "string",
+            "const": "1",
+            "readOnly": true
+          },
+          "actor_id": {
+            "type": "string",
+            "format": "uuid",
+            "readOnly": true
+          },
+          "csrf_token": {
+            "type": "string",
+            "minLength": 40,
+            "maxLength": 100,
+            "readOnly": true,
+            "description": "Optional compatibility field from existing staff bootstrap; preview has no write operation."
+          }
+        },
+        "required": [
+          "company_id",
+          "company_name",
+          "today",
+          "capabilities"
+        ],
+        "additionalProperties": false
+      }
+    },
+    "securitySchemes": {
+      "staffSession": {
+        "type": "apiKey",
+        "in": "cookie",
+        "name": "lajur_session",
+        "description": "Existing staff session; company/admin resolved and rechecked by server."
+      }
+    }
+  },
+  "security": [
+    {
+      "staffSession": []
+    }
+  ]
+}

@@ -13,10 +13,12 @@ SCRIPT=script(JS_HELPERS+r'''
    impact.append(node('p',i.sku+' · '+i.nama+': '+quantity(q)+' → '+quantity(i.sesudah_jumlah)+' '+i.dasar+'; nilai '+money(v)+' → '+money(i.sesudah_nilai)));if(i.data_pajak)impact.append(node('p',purchaseTaxDescription(i),{class:'purchase-tax-snapshot'}));
   }
   for(const i of old.filter(x=>!s.item.some(y=>y.produk===x.produk)))impact.append(node('p',i.sku+' · '+i.nama+' (dihapus dari pengganti): '+quantity(i.saldo.jumlah)+' → '+quantity(i.sesudah_jumlah)+' '+i.dasar+'; nilai '+money(i.saldo.nilai)+' → '+money(i.sesudah_nilai)));
+  for(const [index,item]of s.item.entries()){if(item.data_pajak){const select=area?.querySelectorAll('select[name=pajak_id]')[index],option=select?.selectedOptions[0];if(option&&select.value===item.data_pajak.pajak_id)option.textContent=item.data_pajak.nama+' '+String(item.data_pajak.tarif).replace('.',',')+'%';}}
   appendPurchaseTaxSummary(impact,s);impact.append(node('p','Akun utang: '+s.akun_utang.kode+' · '+s.akun_utang.nama),node('p','Tidak mencatat pembayaran, HPP atau pendapatan.'));
   if(data.before)impact.append(node('p','Jurnal asal tetap tercatat. Koreksi/Hapus memakai pembalik pada tanggal asal.'));
  }
  const engine=initializeStockForm({statusURL:key=>'/pembelian/tagihan/status/'+encodeURIComponent(key),lookupURL:'/pembelian/tagihan/pilihan',message:'Lengkapi informasi dan item untuk menghitung dampak.',render,
+  lookupParams:(params,picker)=>{if(picker.dataset.kind==='pajak')params.set('tanggal',form.elements.namedItem('tanggal_faktur')?.value||'');},
   onPick:(picker,data)=>{const row=picker.closest('[data-row]');if(!row||!data?.units)return;const unit=row.querySelector('select[name=satuan]');if(unit)unit.replaceChildren(...data.units.map(u=>new Option(u.label,u.code,false,u.code===data.base)));}
  });
  if(!engine||engine.uncertain)return;

@@ -46,6 +46,9 @@ def health_readiness(c):
 
 def system_catalogue(c):
     selected=contract(c)
+    # Never read the legacy74 constant after a verified additive successor.
+    # The getter validates that same successor before returning its System seal.
+    if selected is financial:return financial.expected_system_catalogue(c)
     if not _ready_after_selection(c,selected):raise ValueError('Metadata aset belum terverifikasi.')
     # Settlement69 delegates readiness to70 when installed; its System digest
     # must follow the same verified successor, including after a DB restart.

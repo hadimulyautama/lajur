@@ -178,7 +178,7 @@ def listing(request:Request,page:int=1):
 
 
 @router.get(BASE+'/pilihan')
-def choices(request:Request,jenis:str,company:UUID,q:str='',selected:str='',page:int=1):
+def choices(request:Request,jenis:str,company:UUID,q:str='',selected:str='',page:int=1,tanggal:str=''):
     active=session_for(request);web._check_company(active,company)
     try:
         if jenis not in ('gudang','barang','pemasok','utang','pajak'):raise domain.IsianTidakValid('Jenis pilihan tidak tersedia.')
@@ -186,7 +186,7 @@ def choices(request:Request,jenis:str,company:UUID,q:str='',selected:str='',page
         if exact and jenis=='barang':exact=[exact]
         with web._principal(active,read_snapshot=True) as conn:
             if not available(conn):raise HTTPException(503,'Pilihan belum siap.')
-            result=domain.choices(conn,jenis,q,exact,page)
+            result=domain.choices(conn,jenis,q,exact,page,tax_day=tanggal)
     except (domain.IsianTidakValid,psycopg.Error) as exc:
         code,error=problem(exc);return checked_json(request,active,dict(error=error),code)
     return checked_json(request,active,result)
