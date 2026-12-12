@@ -1,0 +1,95 @@
+name: Lajur — closing preview delta (targeted)
+on:
+  pull_request:
+    types: [opened, synchronize, reopened]
+    paths:
+      - '.github/workflows/closing-preview101.yml'
+      - 'backend/src/**/closing_preview*'
+      - 'rebuild/qa/closing_preview101/**'
+      - 'frontend/src/closing-preview/**'
+permissions:
+  contents: read
+jobs:
+  canonical-preview:
+    if: github.event.pull_request.base.sha == '7c6724f9d69ab37637db5e92a1d8c8fa7583ba48' && github.event.pull_request.head.repo.full_name == 'hadimulyautama/lajur'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    services:
+      postgres:
+        image: postgres:18.7-bookworm@sha256:1cb81a9168d2cbd336f29a4a363d121929e32d5d448dd5cab596bf6253372e86
+        env:
+          POSTGRES_USER: postgres
+          POSTGRES_DB: postgres
+          POSTGRES_PASSWORD: closing-ci-${{ github.run_id }}-${{ github.run_attempt }}
+        ports: ['127.0.0.1:5432:5432']
+        options: >-
+          --cpus 0.5 --memory 500000000 --memory-swap 500000000
+          --volume /tmp/lajur-period101-socket:/var/run/postgresql
+          --health-cmd "pg_isready -U postgres -d template1"
+          --health-interval 5s --health-timeout 5s --health-retries 12
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          ref: ${{ github.event.pull_request.head.sha }}
+          persist-credentials: false
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          ref: '07600ba7bf51844e28fda54996436843305de028'
+          path: qa-foundation
+          sparse-checkout: rebuild/qa/period101/period_automation.py
+          sparse-checkout-cone-mode: false
+          persist-credentials: false
+      - name: Exact source, read-only preview paths and no migration
+        env:
+          EXPECTED: ${{ github.event.pull_request.head.sha }}
+        run: |
+          test "$(git rev-parse HEAD)" = "$EXPECTED"
+          test "$(git -C qa-foundation rev-parse HEAD)" = 07600ba7bf51844e28fda54996436843305de028
+          test -f backend/src/persistence/dao/closing_preview.sql
+      - name: Pinned Node22 contract, delta and standalone build
+        run: |
+          docker run --rm -v "$PWD:/work" -w /work/frontend docker.io/library/node@sha256:43aeff40f4afc22e83f7589a2f37e111cff5ca84529571f1c8415bcc5fcc21b2 sh -ec '
+            node --version
+            npm ci --ignore-scripts --no-audit
+            node node_modules/openapi-typescript/bin/cli.js ../contracts/openapi/closing-preview-v1.json -o /tmp/closing-types.ts
+            cmp /tmp/closing-types.ts src/api/closing-preview.generated.ts
+            node node_modules/vitest/vitest.mjs run src/closing-preview/App.test.tsx --maxWorkers=1
+            npm run build
+          '
+      - name: Runtime closing-preview tests and native binary only
+        run: |
+          docker run --rm -v "$PWD/backend:/work" -w /work -e CARGO_BUILD_JOBS=2 docker.io/library/rust@sha256:b36c246742b4d323472588f789601be34eb4af053255e2af53969078ee8dcec7 sh -ec '
+            rustc --version
+            cargo test --locked --features runtime --lib closing_preview
+            cargo build --locked --features runtime --bin lajur-api
+          '
+      - name: Existing pinned Python requirements and HTTP test client
+        run: |
+          python3 -m venv "$RUNNER_TEMP/closing-preview-python"
+          "$RUNNER_TEMP/closing-preview-python/bin/pip" install -r rebuild/requirements.txt httpx==0.28.1
+          "$RUNNER_TEMP/closing-preview-python/bin/python" -B rebuild/tests/test_closing_preview_ingress.py
+      - name: Genuine PG18.7 System cooldown versus canonical read-only Rust API
+        env:
+          PERIOD_QA_SCOPE: SYNTHETIC_PERIOD_ONLY
+          PG_CONTAINER: ${{ job.services.postgres.id }}
+          FIXTURE_ADMIN_PASSWORD: closing-ci-${{ github.run_id }}-${{ github.run_attempt }}
+          PERIOD_OUT: ${{ runner.temp }}/period101-public
+        run: |
+          printf '127.0.0.1 worker100.railway.internal\n' | sudo tee -a /etc/hosts >/dev/null
+          "$RUNNER_TEMP/closing-preview-python/bin/python" -B rebuild/qa/closing_preview101/native.py
+      - name: Remove owned fixture service, socket and native processes
+        if: always()
+        env:
+          PG_CONTAINER: ${{ job.services.postgres.id }}
+        run: |
+          test -n "$PG_CONTAINER"
+          docker stop "$PG_CONTAINER"
+          test -d /tmp/lajur-period101-socket
+          sudo rmdir /tmp/lajur-period101-socket
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        if: always()
+        with:
+          name: closing-preview101-delta
+          path: ${{ runner.temp }}/period101-public/closing-preview.json
+          if-no-files-found: warn
+          retention-days: 1

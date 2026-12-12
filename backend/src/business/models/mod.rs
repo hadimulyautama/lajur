@@ -224,3 +224,5 @@ pub mod lot_conversion;
 
 pub mod financial_document;
 pub mod sales_returns;
+
+pub mod closing_preview;
