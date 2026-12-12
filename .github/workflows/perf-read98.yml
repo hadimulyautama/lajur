@@ -1,0 +1,131 @@
+# Scoped diagnostic candidate: review and targeted-run approval required.
+# No product change, hosted connection, release or full CI.
+name: Lajur diagnostic reads 97 98
+on:
+  pull_request:
+    types: [opened, synchronize, reopened]
+    branches: ['rilis/batch-pembelian-cloud98']
+    paths:
+      - '.github/workflows/perf-read98.yml'
+      - 'diagnostics/perf98/**'
+permissions:
+  contents: read
+concurrency:
+  group: lajur-perf98-diagnostic
+  cancel-in-progress: false
+jobs:
+  profile:
+    if: >-
+      github.repository == 'hadimulyautama/lajur' &&
+      github.event.pull_request.head.repo.full_name == github.repository &&
+      github.event.pull_request.base.sha == '4144747401a51265cdb3278f77aafaf88276eff0'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    services:
+      postgres:
+        image: postgres:18.7-bookworm@sha256:1cb81a9168d2cbd336f29a4a363d121929e32d5d448dd5cab596bf6253372e86
+        env:
+          POSTGRES_USER: postgres
+          POSTGRES_PASSWORD: synthetic-${{ github.run_id }}-${{ github.run_attempt }}
+          POSTGRES_DB: postgres
+          LANG: en_US.utf8
+        ports: ['127.0.0.1:5432:5432']
+        options: >-
+          --cpus 0.5 --memory 500000000 --memory-swap 500000000
+          --health-cmd "pg_isready -U postgres -d template1"
+          --health-interval 5s --health-timeout 5s --health-retries 12
+    env:
+      PYTHONDONTWRITEBYTECODE: '1'
+      PROFILE_SCOPE: LAJUR_SYNTHETIC_READ97_98
+      PG_CONTAINER: ${{ job.services.postgres.id }}
+      PROFILE_PRIVATE: ${{ runner.temp }}/lajur-perf98-private
+      PROFILE_OUT: ${{ runner.temp }}/lajur-perf98-public
+      PROFILE_ADMIN_PASSWORD: synthetic-${{ github.run_id }}-${{ github.run_attempt }}
+      BASE97: '454436269070c737bed5bf39b75b901f2fd14df6'
+      BASE98: '4144747401a51265cdb3278f77aafaf88276eff0'
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          ref: ${{ github.event.pull_request.head.sha }}
+          path: tooling
+          fetch-depth: 0
+          persist-credentials: false
+      - name: Reject unexpected files and preserve exact application sources
+        env:
+          EXPECTED_HEAD: ${{ github.event.pull_request.head.sha }}
+        run: |
+          python3 - <<'PY'
+          import os,subprocess
+          from pathlib import PurePosixPath
+          def git(*args):
+              return subprocess.check_output(['git','-C','tooling',*args],text=True).strip()
+          assert git('rev-parse','HEAD') == os.environ['EXPECTED_HEAD']
+          base = os.environ['BASE98']
+          paths = git('diff','--name-only',base,'HEAD').splitlines()
+          allowed={'.github/workflows/perf-read98.yml','diagnostics/perf98/profile.py'}
+          assert set(paths)==allowed, 'Only the two reviewed diagnostic files are permitted'
+          for name in paths:
+              assert '..' not in PurePosixPath(name).parts
+          PY
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          ref: '454436269070c737bed5bf39b75b901f2fd14df6'
+          path: exact97
+          persist-credentials: false
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          ref: '4144747401a51265cdb3278f77aafaf88276eff0'
+          path: exact98
+          persist-credentials: false
+      - name: Verify immutable application pins and dependency equality
+        run: |
+          python3 - <<'PY'
+          import os,subprocess
+          from pathlib import Path
+          for path,expected in [('exact97',os.environ['BASE97']),('exact98',os.environ['BASE98'])]:
+              got=subprocess.check_output(['git','-C',path,'rev-parse','HEAD'],text=True).strip()
+              assert got==expected
+              assert not subprocess.check_output(['git','-C',path,'status','--porcelain'],text=True).strip()
+          assert Path('exact97/rebuild/requirements.txt').read_bytes()==Path('exact98/rebuild/requirements.txt').read_bytes()
+          PY
+      - name: Install only the application profile dependencies
+        run: |
+          python3 -m venv "$RUNNER_TEMP/lajur-perf98-python"
+          "$RUNNER_TEMP/lajur-perf98-python/bin/pip" install -r exact98/rebuild/requirements.txt httpx==0.28.1
+      - name: Check only the new aggregate and storage-budget delta
+        run: |
+          "$RUNNER_TEMP/lajur-perf98-python/bin/python" -B tooling/diagnostics/perf98/profile.py self-test-storage
+      - name: Prepare one owned schema74 synthetic TLS fixture
+        timeout-minutes: 6
+        run: |
+          "$RUNNER_TEMP/lajur-perf98-python/bin/python" -B tooling/diagnostics/perf98/profile.py prepare --schema-source "$GITHUB_WORKSPACE/exact98" --tls-host fixture-perf98.railway.internal --hostaddr 127.0.0.1 --port 5432
+      - name: Profile exact sources in bounded ABBA blocks
+        timeout-minutes: 11
+        run: |
+          "$RUNNER_TEMP/lajur-perf98-python/bin/python" -B tooling/diagnostics/perf98/profile.py run --source97 "$GITHUB_WORKSPACE/exact97" --source98 "$GITHUB_WORKSPACE/exact98" --page-sizes 10,20,50 --block-order 97,98,98,97 --primary-samples-per-block 5 --budget-seconds 600
+      - name: Always clean owned private fixture material
+        if: always()
+        timeout-minutes: 1
+        run: |
+          if test -x "$RUNNER_TEMP/lajur-perf98-python/bin/python"; then
+            "$RUNNER_TEMP/lajur-perf98-python/bin/python" -B tooling/diagnostics/perf98/profile.py cleanup
+          fi
+      - name: Validate metrics-only outputs
+        id: metrics
+        if: always()
+        run: |
+          "$RUNNER_TEMP/lajur-perf98-python/bin/python" -B tooling/diagnostics/perf98/profile.py validate-output
+          printf 'safe=true\n' >> "$GITHUB_OUTPUT"
+      - name: Retain validated metrics only
+        if: always() && steps.metrics.outputs.safe == 'true'
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        with:
+          name: perf98-${{ github.run_id }}-${{ github.run_attempt }}
+          path: |
+            ${{ runner.temp }}/lajur-perf98-public/metrics.json
+            ${{ runner.temp }}/lajur-perf98-public/query-metrics.json
+            ${{ runner.temp }}/lajur-perf98-public/integrity.json
+            ${{ runner.temp }}/lajur-perf98-public/cleanup.json
+          retention-days: 1
+          if-no-files-found: ignore
+          include-hidden-files: false
