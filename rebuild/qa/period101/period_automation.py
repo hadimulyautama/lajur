@@ -185,6 +185,9 @@ def prepaid_checks():
     with connect()as c:c.execute('UPDATE lajur.pengguna SET aktif=false WHERE id=%s',(actors['lajur_pilot_a'],))
     before=fingerprint();denied('P06 revoked human cannot post',lambda:human_post(manual_draft))
     out=asyncio.run(worker('biaya_dimuka_runner'))
+    # Production transport selects at most one occurrence per root per tick;
+    # serve continues after progress. Test the next genuine tick, not a bypass.
+    continued=asyncio.run(worker('biaya_dimuka_runner'))
     with connect()as c:
         blocked=c.execute("SELECT ordinal,jenis,alasan FROM lajur.pengakuan_biaya_dimuka WHERE akar_id=%s ORDER BY waktu",(held,)).fetchall()
         success=c.execute("SELECT ordinal,nilai,pengguna_id,jurnal_id,permintaan_id FROM lajur.pengakuan_biaya_dimuka WHERE akar_id=%s AND jenis='berhasil' ORDER BY ordinal",(active,)).fetchall()
@@ -199,7 +202,7 @@ def prepaid_checks():
         c.execute('SELECT lajur.jalankan_pengakuan41(%s,1,1,%s)',(active,key))
     check('P01 worker exact receipt replay no duplicate',fingerprint()==count)
     denied('P05 SystemB cannot dispatch companyA schedule',lambda:foreign_dispatch(active))
-    check('W04 real worker selected and committed, not heartbeat only',out['committed']==2 and out['failed']==1 and out['health_updates']==2,selected=out['selected'],committed=out['committed'],failed=out['failed'])
+    check('W04 real worker selected and committed, not heartbeat only',out['committed']==1 and continued['committed']==1 and out['failed']==1 and out['health_updates']==2,selected=out['selected']+continued['selected'],committed=out['committed']+continued['committed'],failed=out['failed']+continued['failed'])
     with connect()as c:c.execute('UPDATE lajur.pengguna SET aktif=true WHERE id=%s',(actors['lajur_pilot_a'],))
 def human_post(d):
     with connect('lajur_pilot_a')as c:c.execute(POST,(d,today,uuid4()))
