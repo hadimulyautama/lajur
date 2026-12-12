@@ -1,0 +1,72 @@
+name: Lajur — linked reversal readiness delta only
+on:
+  pull_request:
+    types: [opened, synchronize, reopened]
+    paths:
+      - '.github/workflows/closing-reversal107.yml'
+      - 'rebuild/qa/closing_reversal107/**'
+permissions:
+  contents: read
+jobs:
+  reversal-readiness:
+    if: github.event.pull_request.base.sha == '4f4368f51e3e1c15f5ef887fa7c9d765996fb612' && github.event.pull_request.head.repo.full_name == 'hadimulyautama/lajur'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          ref: ${{ github.event.pull_request.head.sha }}
+          fetch-depth: 16
+          persist-credentials: false
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          repository: hadimulyautama/lajur
+          ref: 07600ba7bf51844e28fda54996436843305de028
+          path: qa-foundation
+          fetch-depth: 1
+          persist-credentials: false
+      - name: Review four QA-only files and exact prior helper; no old suite rerun
+        run: |
+          python3 - <<'PYREVIEW'
+          import ast,hashlib,subprocess
+          from pathlib import Path
+          base='4f4368f51e3e1c15f5ef887fa7c9d765996fb612'
+          assert set(subprocess.check_output(['git','diff','--name-only',base,'HEAD'],text=True).splitlines())=={'.github/workflows/closing-reversal107.yml','rebuild/qa/closing_reversal107/regression.py','rebuild/qa/closing_reversal107/candidate.sql','rebuild/qa/closing_reversal107/CONTRACT.md'}
+          assert subprocess.check_output(['git','diff',base,'HEAD','--','backend','frontend','rebuild/app','rebuild/migrations','rebuild/tools'],text=True)==''
+          ast.parse(Path('rebuild/qa/closing_reversal107/regression.py').read_text())
+          assert hashlib.sha256(Path('rebuild/qa/closing_asset105/native.py').read_bytes()).hexdigest()=='061c44755805570e3b481e85ce1221af25423b30088621db315429800f6ea195'
+          print('One negative reversal case; no writer/ACL/asset policy or full-CI changes.')
+          PYREVIEW
+      - name: Existing pinned application Python driver
+        run: |
+          python3 -m venv "$RUNNER_TEMP/reversal107-python"
+          "$RUNNER_TEMP/reversal107-python/bin/pip" install -r rebuild/requirements.txt
+      - name: Prove causal gap then native candidate on same owned synthetic fixture
+        env:
+          REV107_QA_SCOPE: OWNED_SYNTHETIC_PG_ONLY
+          REV107_OUT: ${{ runner.temp }}/reversal107-public
+        run: |
+          # Same isolated TLS name used by approved native104/105. Never hosted DNS.
+          printf '127.0.0.1 worker100.railway.internal # reversal107-owned-%s\n' "$GITHUB_RUN_ID" | sudo tee -a /etc/hosts >/dev/null
+          "$RUNNER_TEMP/reversal107-python/bin/python" -B rebuild/qa/closing_reversal107/regression.py
+      - name: Final owned fixture cleanup verification
+        if: always()
+        run: |
+          python3 - <<'PYCLEAN'
+          import json,os,subprocess
+          name='lajur-asset105-'+os.environ['GITHUB_RUN_ID']+'-'+os.environ['GITHUB_RUN_ATTEMPT']
+          ids=subprocess.check_output(['docker','ps','-aq','--filter','label=lajur.qa=asset105','--filter','name=^/'+name+'$'],text=True).split()
+          for cid in ids:
+              x=json.loads(subprocess.check_output(['docker','inspect',cid],text=True))[0]
+              assert x['Config']['Labels']['lajur.run']==os.environ['GITHUB_RUN_ID']and x['Name']=='/'+name
+              subprocess.run(['docker','rm','-f','-v',cid],check=True,capture_output=True)
+          assert not subprocess.check_output(['docker','ps','-aq','--filter','name=^/'+name+'$'],text=True).strip()
+          print('Owned PG fixture and anonymous volume removed; no shared runtime touched.')
+          PYCLEAN
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        if: always()
+        with:
+          name: reversal107-causal-native-proof
+          path: ${{ runner.temp }}/reversal107-public/reversal107.json
+          if-no-files-found: warn
+          retention-days: 1
