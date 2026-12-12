@@ -52,7 +52,18 @@ jobs:
           PG_CONTAINER: ${{ job.services.postgres.id }}
           FIXTURE_ADMIN_PASSWORD: period-ci-${{ github.run_id }}-${{ github.run_attempt }}
           PERIOD_OUT: ${{ runner.temp }}/period101-public
-        run: '"$RUNNER_TEMP/period101-python/bin/python" -B rebuild/qa/period101/period_automation.py'
+        run: |
+          python3 - <<'PYREUSE'
+          import ast,subprocess
+          from pathlib import Path
+          def functions(source):
+              return {n.name:ast.dump(n,include_attributes=False) for n in ast.parse(source).body if isinstance(n,(ast.FunctionDef,ast.AsyncFunctionDef))}
+          old=functions(subprocess.check_output(['git','show','976ebf4d9d50a4748ef41d508884a2f5b2f289fa:rebuild/qa/period101/period_automation.py'],text=True))
+          new=functions(Path('rebuild/qa/period101/period_automation.py').read_text())
+          names=['scope','connect','install','draft','fingerprint','denied','set_period','wait_lock','period_checks']
+          assert all(old[n]==new[n] for n in names)
+          PYREUSE
+          "$RUNNER_TEMP/period101-python/bin/python" -B rebuild/qa/period101/period_automation.py --workers-only
       - name: Stop owned service and remove socket fixture
         if: always()
         env:

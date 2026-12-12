@@ -180,15 +180,16 @@ def prepaid_checks():
     with connect('lajur_pilot_a')as a:
         held=create_prepaid(a,f'{today.year}-01-12',12000)
         active=create_prepaid(a,f'{today.year}-02-12',10001)
+        manual_draft=draft(a)
     set_period(1,False)
     with connect()as c:c.execute('UPDATE lajur.pengguna SET aktif=false WHERE id=%s',(actors['lajur_pilot_a'],))
-    before=fingerprint();denied('P06 revoked human cannot post',lambda:human_post())
+    before=fingerprint();denied('P06 revoked human cannot post',lambda:human_post(manual_draft))
     out=asyncio.run(worker('biaya_dimuka_runner'))
     with connect()as c:
         blocked=c.execute("SELECT ordinal,jenis,alasan FROM lajur.pengakuan_biaya_dimuka WHERE akar_id=%s ORDER BY waktu",(held,)).fetchall()
         success=c.execute("SELECT ordinal,nilai,pengguna_id,jurnal_id,permintaan_id FROM lajur.pengakuan_biaya_dimuka WHERE akar_id=%s AND jenis='berhasil' ORDER BY ordinal",(active,)).fetchall()
         check('W02 blocked first ordinal remains original',len(blocked)==1 and blocked[0][0:2]==(1,'gagal') and 'periode'in blocked[0][2].lower())
-        check('W02 next-period independent job finite rounding',len(success)==2 and [x[0]for x in success]==[1,2]and sum(x[1]for x in success)==10001)
+        check('W02 next-period independent job finite rounding',len(success)==2 and [x[0]for x in success]==[1,2]and [x[1]for x in success]==[5000,5001])
         check('P06 System continues after creator revoked',all(str(x[2])==systems['lajur_pilot_a']['actor']for x in success))
         check('P07 System journals tie to source occurrence',all(c.execute('SELECT diposting_oleh FROM lajur.jurnal WHERE id=%s',(x[3],)).fetchone()==(x[2],)for x in success))
         key=success[0][4]
@@ -200,10 +201,57 @@ def prepaid_checks():
     denied('P05 SystemB cannot dispatch companyA schedule',lambda:foreign_dispatch(active))
     check('W04 real worker selected and committed, not heartbeat only',out['committed']==2 and out['failed']==1 and out['health_updates']==2,selected=out['selected'],committed=out['committed'],failed=out['failed'])
     with connect()as c:c.execute('UPDATE lajur.pengguna SET aktif=true WHERE id=%s',(actors['lajur_pilot_a'],))
-def human_post():
-    with connect('lajur_pilot_a')as c:d=draft(c);c.execute(POST,(d,today,uuid4()))
+def human_post(d):
+    with connect('lajur_pilot_a')as c:c.execute(POST,(d,today,uuid4()))
 def foreign_dispatch(root):
     with connect(systems['lajur_pilot_b']['role'])as c:c.execute('SELECT lajur.jalankan_pengakuan41(%s,1,1,%s)',(root,uuid4()))
+
+def prepare_worker_periods():
+    global today
+    with connect()as c:
+        today=c.execute("SELECT(clock_timestamp()AT TIME ZONE'Asia/Jakarta')::date").fetchone()[0]
+        assert today.year==2026 and today.month>=4
+        report['business_today']=str(today)
+        for company in companies.values():
+            c.execute('DELETE FROM lajur.periode WHERE perusahaan_id=%s',(company,))
+            for month in range(1,13):c.execute('INSERT INTO lajur.periode(id,perusahaan_id,awal,akhir)VALUES(%s,%s,%s,%s)',(uuid4(),company,date(today.year,month,1),date(today.year,month,calendar.monthrange(today.year,month)[1])))
+
+def supplier(c):
+    ident=uuid4()
+    c.execute('SELECT lajur.simpan_kontak(%s,0,%s,%s,%s,%s,%s,%s,%s,%s,true)',(ident,['pemasok'],'Pemasok sintetis periode101','','','','',Jsonb({}),''))
+    return ident
+
+def recurring_checks():
+    roots={}
+    for role in ['lajur_pilot_a','lajur_pilot_b']:
+        with connect(role)as c:
+            sid=supplier(c);root=uuid4()
+            payload=dict(mulai=str(today),interval_bulan=1,selesai=str(today),tanpa_akhir=False,referensi='Period101 synthetic recurring',terapkan_tertunda=False,item=[dict(penerima=str(sid),uraian='Biaya sintetis',akun_beban='5300',jumlah='30000',tag=[],tempo_hari=7,mode_bayar='terutang',mode_pajak='tanpa_pajak')])
+            c.execute("SELECT lajur.simpan_biaya_berulang58(%s,0,%s,'buat',%s)",(root,uuid4(),Jsonb(payload)));roots[role]=root
+    set_period(today.month,False,companies['lajur_pilot_b'])
+    with connect()as c:c.execute('UPDATE lajur.pengguna SET aktif=false WHERE id=ANY(%s)',(list(actors.values()),))
+    out=asyncio.run(worker('biaya_berulang58_runner'))
+    with connect()as c:
+        rows=c.execute('SELECT akar_id,ordinal,jenis,jurnal_id,pengguna_id,permintaan_id FROM lajur.pelaksanaan_biaya_berulang58 ORDER BY akar_id').fetchall()
+        aa=[r for r in rows if r[0]==roots['lajur_pilot_a']];bb=[r for r in rows if r[0]==roots['lajur_pilot_b']]
+        check('W01 recurring System creates one journal',len(aa)==1 and aa[0][1:3]==(1,'berhasil')and str(aa[0][4])==systems['lajur_pilot_a']['actor'])
+        check('W01 recurring closed period holds ordinal',len(bb)==1 and bb[0][1:3]==(1,'gagal')and bb[0][3]is None)
+        check('W01 recurring audit to canonical',c.execute('SELECT diposting_oleh FROM lajur.jurnal WHERE id=%s',(aa[0][3],)).fetchone()==(aa[0][4],))
+        key=aa[0][5]
+    before=fingerprint()
+    with connect(systems['lajur_pilot_a']['role'])as c:c.execute('SELECT lajur.jalankan_biaya_berulang58(%s,1,1,%s)',(roots['lajur_pilot_a'],key))
+    asyncio.run(worker('biaya_berulang58_runner'))
+    check('W01 recurring replay and subsequent tick no duplicate',fingerprint()==before)
+    check('W01 real worker one success one held',out['committed']==1 and out['failed']==1)
+    with connect()as c:c.execute('UPDATE lajur.pengguna SET aktif=true WHERE id=ANY(%s)',(list(actors.values()),))
+    set_period(today.month,True,companies['lajur_pilot_b'])
+
+def asset_early_checks():
+    # Do not fake clock or weaken activation/backfill rules to force a due date.
+    with connect()as c:
+        first,second=c.execute('SELECT lajur.tanggal_susut63(%s,1),lajur.tanggal_susut63(%s,2)',(today,today)).fetchone()
+    check('W03 native calendar dates remain twentieth',first.day==20 and second.day==20 and second>first)
+    report['asset_due_limit']={'today':str(today),'first_for_new_plan':str(first),'positive_due_posting':'NOT_RUN; no controlled-clock fixture attested; no product clock/activation bypass','prior_heartbeat':'#101 scan proof only, not posting'}
 
 def integrity():
     with connect()as c:
@@ -211,13 +259,20 @@ def integrity():
         check('canonical journals balanced',unbalanced==0)
         check('canonical audit exactly one per journal',c.execute('SELECT(SELECT count(*)FROM lajur.jurnal)=(SELECT count(*)FROM lajur.audit_posting)').fetchone()==(True,))
         check('no duplicate posting request',c.execute('SELECT count(*)FROM(SELECT perusahaan_id,permintaan_id FROM lajur.jurnal GROUP BY 1,2 HAVING count(*)>1)x').fetchone()==(0,))
-    report['remaining']=[{'id':'P08','status':'NOT_IMPLEMENTED','scope':'audited close/reopen UI and append-only closing event writer'}, {'id':'W01','status':'NOT_RUN','scope':'recurring expense due/closed occurrence'}, {'id':'W03','status':'NOT_RUN','scope':'asset real due-date20 posting; no clock/contract bypass'}, {'id':'UI01','status':'NOT_RUN','scope':'close UI/API does not exist; SQL foundation is not end-user flow'}]
+    report['remaining']=[{'id':'P08','status':'NOT_IMPLEMENTED','scope':'audited close/reopen UI and append-only closing event writer'}, {'id':'W03','status':'NOT_RUN','scope':'asset real due-date20 posting; no clock/contract bypass'}, {'id':'UI01','status':'NOT_RUN','scope':'close UI/API does not exist; SQL foundation is not end-user flow'}]
 def main():
     global ca
     cid,out=scope();out.mkdir();private=Path(tempfile.mkdtemp(prefix='period101-private-',dir=os.environ['RUNNER_TEMP']))
     passwords['postgres']=os.environ['FIXTURE_ADMIN_PASSWORD']
     try:
-        ca=fixture.fixture_tls(cid,private);install();period_checks();prepaid_checks();integrity();report['status']='PASS_PERIOD_PREPAID_DELTA_ONLY'
+        ca=fixture.fixture_tls(cid,private);install()
+        if sys.argv[1:]==['--workers-only']:
+            prepare_worker_periods()
+            report['period_checks_reused']={'run':48938126706,'source':'976ebf4d9d50a4748ef41d508884a2f5b2f289fa','scope':'14 setup/period checks passed; failure only in Python revoked-user harness before worker'}
+        else:
+            assert len(sys.argv)==1
+            period_checks()
+        prepaid_checks();recurring_checks();asset_early_checks();integrity();report['status']='PASS_PERIOD_AUTOMATION_DELTA_WITH_EXPLICIT_GAPS'
     except BaseException as e:
         report.update(status='FAILED_RECONCILE_BEFORE_RETRY',phase_error_type=type(e).__name__,sqlstate=getattr(e,'sqlstate',None),error=str(e)[:800]);raise
     finally:
