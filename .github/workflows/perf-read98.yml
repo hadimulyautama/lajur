@@ -37,9 +37,6 @@ jobs:
     env:
       PYTHONDONTWRITEBYTECODE: '1'
       PROFILE_SCOPE: LAJUR_SYNTHETIC_READ97_98
-      PG_CONTAINER: ${{ job.services.postgres.id }}
-      PROFILE_PRIVATE: ${{ runner.temp }}/lajur-perf98-private
-      PROFILE_OUT: ${{ runner.temp }}/lajur-perf98-public
       PROFILE_ADMIN_PASSWORD: synthetic-${{ github.run_id }}-${{ github.run_attempt }}
       BASE97: '454436269070c737bed5bf39b75b901f2fd14df6'
       BASE98: '4144747401a51265cdb3278f77aafaf88276eff0'
@@ -50,6 +47,11 @@ jobs:
           path: tooling
           fetch-depth: 0
           persist-credentials: false
+      - name: Bind only the owned service and runner-local paths
+        env:
+          OWNED_PG_CONTAINER: ${{ job.services.postgres.id }}
+        run: |
+          printf 'PG_CONTAINER=%s\nPROFILE_PRIVATE=%s/lajur-perf98-private\nPROFILE_OUT=%s/lajur-perf98-public\n' "$OWNED_PG_CONTAINER" "$RUNNER_TEMP" "$RUNNER_TEMP" >> "$GITHUB_ENV"
       - name: Reject unexpected files and preserve exact application sources
         env:
           EXPECTED_HEAD: ${{ github.event.pull_request.head.sha }}
