@@ -16,14 +16,14 @@ jobs:
       - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
         with:
           ref: ${{ github.event.pull_request.head.sha }}
-          fetch-depth: 2
+          fetch-depth: 8
           persist-credentials: false
-      - name: Verify QA-only delta from frozen preview104
+      - name: Verify bounded header and QA delta from frozen preview104
         run: |
           python3 - <<'PY'
           import subprocess
           changed=set(subprocess.check_output(['git','diff','--name-only','bdec949afa284abf0ef1252e6ca4910fc0de30f1','HEAD'],text=True).splitlines())
-          assert changed=={'.github/workflows/closing-preview-browser104.yml','rebuild/qa/closing_preview104/browser.py'}
+          assert changed=={'.github/workflows/closing-preview-browser104.yml','rebuild/qa/closing_preview104/browser.py','rebuild/app/closing_preview_web.py','rebuild/tests/test_closing_preview_ingress.py'}
           PY
       - name: Build exact standalone frontend with pinned Node22
         run: |
@@ -33,6 +33,9 @@ jobs:
           python3 -m venv "$RUNNER_TEMP/closing104-browser-python"
           "$RUNNER_TEMP/closing104-browser-python/bin/pip" install -r rebuild/requirements.txt playwright==1.62.0
           command -v google-chrome
+      - name: Header composition regression only
+        run: |
+          "$RUNNER_TEMP/closing104-browser-python/bin/python" -B -m unittest rebuild.tests.test_closing_preview_ingress.ClosingIngress.test_preview_initializes_shared_header_once_without_second_heading
       - name: HP and desktop actual Chromium with owned loopback-only fixture
         env:
           BROWSER_QA_SCOPE: LOOPBACK_SYNTHETIC_PREVIEW_ONLY

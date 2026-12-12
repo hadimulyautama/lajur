@@ -19,6 +19,14 @@ class ClosingIngress(unittest.TestCase):
   app=FastAPI();app.include_router(closing_preview_web.router)
   with patch.dict(os.environ,{'LAJUR_CLOSING_PREVIEW_ENABLED':'1'}),patch.object(closing_preview_web.web,'_session',side_effect=HTTPException(401,'Required')),patch.object(frontend_assets,'closing_preview_markup')as assets:
    self.assertEqual(TestClient(app).get('/tutup-buku/pratinjau').status_code,401);assets.assert_not_called()
+ def test_preview_initializes_shared_header_once_without_second_heading(self):
+  from starlette.responses import HTMLResponse
+  from starlette.requests import Request
+  active=('actor','company','synthetic')
+  with patch.dict(os.environ,{'LAJUR_CLOSING_PREVIEW_ENABLED':'1'}),patch.object(closing_preview_web.web,'_session',return_value=active),patch.object(receiving_api,'resolve'),patch.object(frontend_assets,'closing_preview_markup',return_value='<script src="/static/preview.js"></script>'),patch.object(closing_preview_web.web,'_page',side_effect=lambda title,content,session,**kwargs:HTMLResponse(content))as render:
+   response=closing_preview_web.page(Request({'type':'http','method':'GET','path':'/tutup-buku/pratinjau','headers':[]}))
+   html=response.body.decode();self.assertEqual(html.count(closing_preview_web.header_navigasi.SCRIPT),1);self.assertEqual(html.count('id="lajur-closing-preview"'),1)
+   self.assertIn('/static/preview.js',html);self.assertNotIn('<h1>',html);self.assertTrue(render.call_args.kwargs['frontend_header']);self.assertEqual(response.headers['Cache-Control'],'no-store')
  def test_new_entry_and_its_assets_are_registered(self):
   with tempfile.TemporaryDirectory(prefix='closing-assets-')as tmp:
    root=Path(tmp);(root/'.vite').mkdir();(root/'assets').mkdir();(root/'assets/closing.js').write_text('/* synthetic */');(root/'assets/closing.css').write_text('.closing-preview{}')

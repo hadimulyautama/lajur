@@ -25,7 +25,7 @@ def scope():
     assert event['base']['sha']==BASE and event['head']['repo']['full_name']=='hadimulyautama/lajur'
     assert subprocess.check_output(['git','rev-parse','HEAD'],cwd=ROOT,text=True).strip()==event['head']['sha']
     changed=set(subprocess.check_output(['git','diff','--name-only',BASE,'HEAD'],cwd=ROOT,text=True).splitlines())
-    assert changed=={'.github/workflows/closing-preview-browser104.yml','rebuild/qa/closing_preview104/browser.py'}
+    assert changed=={'.github/workflows/closing-preview-browser104.yml','rebuild/qa/closing_preview104/browser.py','rebuild/app/closing_preview_web.py','rebuild/tests/test_closing_preview_ingress.py'}
     out=Path(os.environ['BROWSER_OUT']).resolve();assert out.parent==Path(os.environ['RUNNER_TEMP']).resolve()and out.name=='closing-preview104-browser'and not out.exists()
     chrome=Path(os.environ['CHROME_BIN']).resolve();assert chrome.is_file()and os.access(chrome,os.X_OK)
     assert(ROOT/'frontend/dist/.vite/manifest.json').is_file()
@@ -41,11 +41,14 @@ class ShellConnection:
         if query.startswith('SELECT count(*) FROM lajur.keanggotaan'):return Cursor((1,))
         raise AssertionError('Unexpected fixture shell query')
 def page_html():
-    from app import web,frontend_assets
+    from app import web,frontend_assets,closing_preview_web,receiving_api
+    from starlette.requests import Request
     frontend_assets.artifact.cache_clear()
-    with patch.dict(os.environ,{'LAJUR_CLOSING_PREVIEW_ENABLED':'1','LAJUR_FRONTEND_DIST':str(ROOT/'frontend/dist')}),patch.object(web.db,'identitas',return_value=ShellConnection()):
-        markup=frontend_assets.closing_preview_markup();assert markup
-        response=web._page('Pratinjau Tutup Buku','<div id="lajur-closing-preview"></div>'+markup,(ACTOR,COMPANY,'synthetic'),frontend_header=True)
+    active=(ACTOR,COMPANY,'synthetic')
+    with patch.dict(os.environ,{'LAJUR_CLOSING_PREVIEW_ENABLED':'1','LAJUR_FRONTEND_DIST':str(ROOT/'frontend/dist')}),patch.object(web.db,'identitas',return_value=ShellConnection()),patch.object(web,'_session',return_value=active),patch.object(receiving_api,'resolve'):
+        # Execute the actual page composition. Auth and DB are separate native proofs.
+        response=closing_preview_web.page(Request({'type':'http','method':'GET','path':PAGE,'headers':[]}))
+        assert response.headers['Cache-Control']=='no-store'
         return response.body
 class FixtureHandler(BaseHTTPRequestHandler):
     html=b'';requests=[]
