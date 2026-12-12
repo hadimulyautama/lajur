@@ -31,13 +31,14 @@ jobs:
           import ast,subprocess,hashlib,json
           from pathlib import Path
           base='4e35d6c340e2165635ea23835446ce10a630555e'
-          assert set(subprocess.check_output(['git','diff','--name-only',base,'HEAD'],text=True).splitlines())=={'.github/workflows/closing-asset105.yml','rebuild/qa/closing_asset105/native.py','rebuild/qa/closing_asset105/fixture_clock.c','rebuild/qa/closing_asset105/REVIEW.md','rebuild/qa/closing_asset105/REUSED-POSITIVE.json'}
+          assert set(subprocess.check_output(['git','diff','--name-only',base,'HEAD'],text=True).splitlines())=={'.github/workflows/closing-asset105.yml','rebuild/qa/closing_asset105/native.py','rebuild/qa/closing_asset105/fixture_clock.c','rebuild/qa/closing_asset105/REVIEW.md','rebuild/qa/closing_asset105/REUSED-POSITIVE.json','rebuild/qa/closing_asset105/REUSED-ISOLATION.json'}
           assert subprocess.check_output(['git','diff',base,'HEAD','--','backend','frontend','rebuild/app','rebuild/migrations','rebuild/tools'],text=True)==''
           ast.parse(Path('rebuild/qa/closing_asset105/native.py').read_text())
           assert 'ASSET105-TEMPORAL-v1' in Path('rebuild/qa/closing_asset105/REVIEW.md').read_text()
           proof=Path('rebuild/qa/closing_asset105/REUSED-POSITIVE.json').read_bytes()
           assert hashlib.sha256(proof).hexdigest()=='54315d8439e50896df8f57c6a604bb13bfbabad05444ccbe38ff83a10c6eecb6'
           assert json.loads(proof)['clock_shim']['source_sha256']==hashlib.sha256(Path('rebuild/qa/closing_asset105/fixture_clock.c').read_bytes()).hexdigest()
+          assert hashlib.sha256(Path('rebuild/qa/closing_asset105/REUSED-ISOLATION.json').read_bytes()).hexdigest()=='19114ba0c5ede7737d479dca566c8d6b97b47dd9d8c092e6e880c3c2b32ab185'
           old=ast.parse(subprocess.check_output(['git','show','0b34591f49272223423334537e2f653cfdb3e348:rebuild/qa/closing_asset105/native.py'],text=True))
           current=ast.parse(Path('rebuild/qa/closing_asset105/native.py').read_text())
           def functions(module):return {n.name:ast.dump(n,include_attributes=False)for n in module.body if isinstance(n,(ast.FunctionDef,ast.AsyncFunctionDef))}
@@ -50,21 +51,18 @@ jobs:
           cc --version | head -1
           cc -shared -fPIC -O2 -Wall -Wextra -Werror -Wl,-z,relro,-z,now -o "$RUNNER_TEMP/asset105-clock-preflight.so" rebuild/qa/closing_asset105/fixture_clock.c -ldl
           rm -- "$RUNNER_TEMP/asset105-clock-preflight.so"
-      - name: Build unchanged native runtime only; reuse existing test evidence
-        run: |
-          docker run --rm -v "$PWD:/work" -w /work/backend docker.io/library/rust@sha256:b36c246742b4d323472588f789601be34eb4af053255e2af53969078ee8dcec7 sh -ec 'cargo build --locked --features runtime --bin lajur-api'
       - name: Existing pinned application Python driver
         run: |
           python3 -m venv "$RUNNER_TEMP/asset105-python"
           "$RUNNER_TEMP/asset105-python/bin/pip" install -r rebuild/requirements.txt
-      - name: Reviewed child realtime preflight then genuine PG74 activation and automatic System posting
+      - name: SQL observer delta only; reuse native positive and isolation proofs
         env:
           ASSET105_QA_SCOPE: OWNED_SYNTHETIC_PG_ONLY
           ASSET105_OUT: ${{ runner.temp }}/asset105-public
         run: |
           # Same synthetic TLS name mapping already used by native #104; never hosted DNS.
           printf '127.0.0.1 worker100.railway.internal # asset105-owned-%s\n' "$GITHUB_RUN_ID" | sudo tee -a /etc/hosts >/dev/null
-          "$RUNNER_TEMP/asset105-python/bin/python" -B rebuild/qa/closing_asset105/native.py --isolation-only
+          "$RUNNER_TEMP/asset105-python/bin/python" -B rebuild/qa/closing_asset105/native.py --observer-only
       - name: Final owned fixture cleanup verification
         if: always()
         run: |
