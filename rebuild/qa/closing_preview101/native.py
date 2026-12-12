@@ -61,7 +61,8 @@ def main():
             queue=c.execute('SELECT * FROM lajur.biaya_dimuka_jatuh_tempo41(%s,%s)',(5,[])).fetchall()
         with q.connect('lajur_pilot_a')as observer:
             receipt=observer.execute('SELECT jenis,tanggal,waktu FROM lajur.pengakuan_biaya_dimuka WHERE akar_id=%s',(held,)).fetchone()
-            check('fresh cooldown with empty executable queue',not queue and receipt[0]=='gagal'and receipt[1]==q.today)
+            age=observer.execute('SELECT extract(epoch FROM(clock_timestamp()-%s))',(receipt[2],)).fetchone()[0]
+            check('fresh cooldown with empty executable queue',not queue and receipt[0]=='gagal'and receipt[1]==q.today and 0<=age<300)
         # Rust requires a genuine dedicated fixture DB name, never fake Railway IDs.
         with q.connect()as c:c.execute(sql.SQL('CREATE DATABASE {} TEMPLATE postgres').format(sql.Identifier(DB)))
         with clone_connect()as c:
@@ -76,6 +77,8 @@ def main():
         with clone_connect('lajur_pilot_a')as c:
             count=query.count('$1');projected=c.execute(query.replace('$1','%s'),tuple(Jsonb(params)for _ in range(count))).fetchone()[0]
             check('canonical SQL identifies held December, excludes future January',projected['total_outstanding']==1 and projected['outstanding'][0]['document_id']==str(held))
+            report['canonical_projection_diagnostic']={k:projected[k]for k in ['from','to','cutoff','server_business_day','opening_minor','debit_minor','credit_minor','ending_minor','invalid_journal_count']}
+            report['canonical_projection_diagnostic']['registry_matches']=c.execute("SELECT lajur.registri_inti_keuangan74()='71f8d9ca93e8342b93edfa37a6495a0daa0c8c4342048846c54d7e67d58db206'").fetchone()[0]
         from app.internal_channel import Producer,ServerIdentity,encode
         key=secrets.token_bytes(32);boot=secrets.token_hex(16);port=18632
         env={k:v for k,v in os.environ.items()if not k.startswith(('PG','LAJUR_','RAILWAY_'))}
@@ -97,6 +100,13 @@ def main():
                 time.sleep(.1);continue
             check('unsigned native entry point denied',status==403);break
         before=fingerprint();status,body,cache=request(port,target,auth('lajur_pilot_a',target))
+        report['native_response_diagnostic']={'status':status,'code':body.get('code'),'message':body.get('message'),'fields':body.get('fields'),'cache':cache}
+        print('NATIVE RESPONSE '+json.dumps(report['native_response_diagnostic']),flush=True)
+        if status!=200:
+            existing='/api/v1/purchasing/receiving/orders'
+            other_status,other_body,_=request(port,existing,auth('lajur_pilot_a',existing))
+            report['existing_read_diagnostic']={'status':other_status,'code':other_body.get('code'),'message':other_body.get('message')}
+            print('EXISTING READ '+json.dumps(report['existing_read_diagnostic']),flush=True)
         check('AC CLOSE READY COOLDOWN through native Rust API',status==200 and body['snapshot']['total_outstanding']==1 and body['snapshot']['outstanding'][0]['document_id']==str(held) and not body['closing_available']and cache=='no-store',http=status)
         check('posted ledger and unresolved classification remain explicit',body['snapshot']['debit_minor']==body['snapshot']['credit_minor']and body['snapshot']['ending_minor']=='0'and body['classification']['unresolved']==body['snapshot']['journal_count'])
         status,b,_=request(port,target,auth('lajur_pilot_b',target))

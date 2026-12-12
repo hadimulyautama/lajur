@@ -58,8 +58,8 @@ jobs:
           paths=['frontend/src/closing-preview/App.test.tsx','rebuild/tests/test_closing_preview_ingress.py','rebuild/app/closing_preview_web.py','rebuild/app/receiving_api.py','rebuild/app/frontend_assets.py','rebuild/app/main.py']
           for path in paths:assert prior(path)==Path(path).read_text(),path
           path='frontend/src/closing-preview/App.tsx'
-          assert prior(path).replace("type Bootstrap={company_id:string;company_name:string;today:string;capabilities:{read:boolean;write:boolean}};","type Bootstrap=components['schemas']['ClosingBootstrap'];")==Path(path).read_text()
-          print('Reuse run48943889466: Rust15, React5, ingress5 passed. Only bootstrap type/OpenAPI metadata and QA observer changed.')
+          assert prior(path).replace("type Bootstrap={company_id:string;company_name:string;today:string;capabilities:{read:boolean;write:boolean}};","type Bootstrap=components['schemas']['ClosingBootstrap'];").replace('className="closing-preview" aria-busy','className="receiving-app closing-preview" aria-busy')==Path(path).read_text()
+          print('Reuse run48943889466: Rust15, React5, ingress5 passed. Only bootstrap type/OpenAPI metadata, scoped style/root class and QA diagnostics changed; behavior tests reused.')
           PYREUSE
       - name: Pinned Node22 updated contract and standalone build
         run: |

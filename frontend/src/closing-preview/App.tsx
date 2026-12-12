@@ -52,7 +52,7 @@ export function Workspace({session}:{session:Bootstrap}){
  const sentinel=useAppendObserver(mobile,!!query.hasNextPage,query.isFetching,query.isError||changed,more);
  const retry=()=>{setEpoch(e=>e+1);};
  if(lost)return <Alert variant="warning" role="alert">Sesi atau perusahaan berubah. Buka kembali halaman sebelum membaca data.</Alert>;
- return <article className="closing-preview" aria-busy={query.isFetching}>
+ return <article className="receiving-app closing-preview" aria-busy={query.isFetching}>
   <header><h1>Pratinjau Tutup Buku</h1><p>Periksa jurnal dan kewajiban otomatis. Halaman ini tidak mengubah atau mengunci buku.</p><small>{session.company_name}</small></header>
   <Form className="closing-filters" onSubmit={form.handleSubmit(v=>update({period:v.period}))}>
    <Form.Group><Form.Label htmlFor="closing-period">Periode</Form.Label><Form.Control id="closing-period" type="month" {...form.register('period',{required:true,pattern:/^\d{4}-\d{2}$/})}/></Form.Group>
