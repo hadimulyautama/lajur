@@ -1,0 +1,52 @@
+name: Lajur — private closing preview browser gap only
+on:
+  pull_request:
+    types: [opened, synchronize, reopened]
+    paths:
+      - '.github/workflows/closing-preview-browser104.yml'
+      - 'rebuild/qa/closing_preview104/**'
+permissions:
+  contents: read
+jobs:
+  browser-gap:
+    if: github.event.pull_request.base.sha == 'bdec949afa284abf0ef1252e6ca4910fc0de30f1' && github.event.pull_request.head.repo.full_name == 'hadimulyautama/lajur'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 8
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          ref: ${{ github.event.pull_request.head.sha }}
+          fetch-depth: 8
+          persist-credentials: false
+      - name: Verify bounded header and QA delta from frozen preview104
+        run: |
+          python3 - <<'PY'
+          import subprocess
+          changed=set(subprocess.check_output(['git','diff','--name-only','bdec949afa284abf0ef1252e6ca4910fc0de30f1','HEAD'],text=True).splitlines())
+          assert changed=={'.github/workflows/closing-preview-browser104.yml','rebuild/qa/closing_preview104/browser.py','rebuild/app/closing_preview_web.py','rebuild/tests/test_closing_preview_ingress.py'}
+          PY
+      - name: Build exact standalone frontend with pinned Node22
+        run: |
+          docker run --rm -v "$PWD:/work" -w /work/frontend docker.io/library/node@sha256:43aeff40f4afc22e83f7589a2f37e111cff5ca84529571f1c8415bcc5fcc21b2 sh -ec 'npm ci --ignore-scripts --no-audit; npm run build'
+      - name: Existing Chrome and pinned browser driver; no browser download
+        run: |
+          python3 -m venv "$RUNNER_TEMP/closing104-browser-python"
+          "$RUNNER_TEMP/closing104-browser-python/bin/pip" install -r rebuild/requirements.txt playwright==1.62.0 httpx==0.28.1
+          command -v google-chrome
+      - name: Header composition regression only
+        run: |
+          "$RUNNER_TEMP/closing104-browser-python/bin/python" -B -m unittest rebuild.tests.test_closing_preview_ingress.ClosingIngress.test_preview_initializes_shared_header_once_without_second_heading
+      - name: HP and desktop actual Chromium with owned loopback-only fixture
+        env:
+          BROWSER_QA_SCOPE: LOOPBACK_SYNTHETIC_PREVIEW_ONLY
+          BROWSER_OUT: ${{ runner.temp }}/closing-preview104-browser
+        run: |
+          export CHROME_BIN="$(command -v google-chrome)"
+          "$RUNNER_TEMP/closing104-browser-python/bin/python" -B rebuild/qa/closing_preview104/browser.py
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        if: always()
+        with:
+          name: closing-preview104-browser-only
+          path: ${{ runner.temp }}/closing-preview104-browser
+          if-no-files-found: warn
+          retention-days: 1
