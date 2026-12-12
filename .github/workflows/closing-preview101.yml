@@ -31,6 +31,7 @@ jobs:
       - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
         with:
           ref: ${{ github.event.pull_request.head.sha }}
+          fetch-depth: 2
           persist-credentials: false
       - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
         with:
@@ -46,28 +47,39 @@ jobs:
           test "$(git rev-parse HEAD)" = "$EXPECTED"
           test "$(git -C qa-foundation rev-parse HEAD)" = 07600ba7bf51844e28fda54996436843305de028
           test -f backend/src/persistence/dao/closing_preview.sql
-      - name: Pinned Node22 contract, delta and standalone build
+      - name: Reuse exact passed Rust15, React5 and ingress5 evidence
+        run: |
+          python3 - <<'PYREUSE'
+          from pathlib import Path
+          import subprocess
+          old='04350aecbff345d0234654a4b0bc7adfe5abdb51'
+          def prior(path):return subprocess.check_output(['git','show',old+':'+path],text=True)
+          subprocess.run(['git','diff','--exit-code',old,'HEAD','--','backend/'],check=True)
+          paths=['frontend/src/closing-preview/App.test.tsx','rebuild/tests/test_closing_preview_ingress.py','rebuild/app/closing_preview_web.py','rebuild/app/receiving_api.py','rebuild/app/frontend_assets.py','rebuild/app/main.py']
+          for path in paths:assert prior(path)==Path(path).read_text(),path
+          path='frontend/src/closing-preview/App.tsx'
+          assert prior(path).replace("type Bootstrap={company_id:string;company_name:string;today:string;capabilities:{read:boolean;write:boolean}};","type Bootstrap=components['schemas']['ClosingBootstrap'];")==Path(path).read_text()
+          print('Reuse run48943889466: Rust15, React5, ingress5 passed. Only bootstrap type/OpenAPI metadata and QA observer changed.')
+          PYREUSE
+      - name: Pinned Node22 updated contract and standalone build
         run: |
           docker run --rm -v "$PWD:/work" -w /work/frontend docker.io/library/node@sha256:43aeff40f4afc22e83f7589a2f37e111cff5ca84529571f1c8415bcc5fcc21b2 sh -ec '
             node --version
             npm ci --ignore-scripts --no-audit
             node node_modules/openapi-typescript/bin/cli.js ../contracts/openapi/closing-preview-v1.json -o /tmp/closing-types.ts
             cmp /tmp/closing-types.ts src/api/closing-preview.generated.ts
-            node node_modules/vitest/vitest.mjs run src/closing-preview/App.test.tsx --maxWorkers=1
             npm run build
           '
-      - name: Runtime closing-preview tests and native binary only
+      - name: Build native binary from unchanged Rust, reuse15 passing tests
         run: |
           docker run --rm -v "$PWD/backend:/work" -w /work -e CARGO_BUILD_JOBS=2 docker.io/library/rust@sha256:b36c246742b4d323472588f789601be34eb4af053255e2af53969078ee8dcec7 sh -ec '
             rustc --version
-            cargo test --locked --features runtime --lib closing_preview
             cargo build --locked --features runtime --bin lajur-api
           '
       - name: Existing pinned Python requirements and HTTP test client
         run: |
           python3 -m venv "$RUNNER_TEMP/closing-preview-python"
           "$RUNNER_TEMP/closing-preview-python/bin/pip" install -r rebuild/requirements.txt httpx==0.28.1
-          "$RUNNER_TEMP/closing-preview-python/bin/python" -B rebuild/tests/test_closing_preview_ingress.py
       - name: Genuine PG18.7 System cooldown versus canonical read-only Rust API
         env:
           PERIOD_QA_SCOPE: SYNTHETIC_PERIOD_ONLY

@@ -14,7 +14,8 @@
             "in": "query",
             "required": true,
             "schema": {
-              "type": "string"
+              "type": "string",
+              "pattern": "^[0-9]{4}-(0[1-9]|1[0-2])$"
             }
           },
           {
@@ -23,7 +24,9 @@
             "required": false,
             "schema": {
               "type": "integer",
-              "minimum": 0
+              "minimum": 1,
+              "maximum": 1000000,
+              "default": 1
             }
           },
           {
@@ -32,7 +35,9 @@
             "required": false,
             "schema": {
               "type": "integer",
-              "minimum": 0
+              "minimum": 1,
+              "maximum": 1000000,
+              "default": 1
             }
           },
           {
@@ -41,7 +46,23 @@
             "required": false,
             "schema": {
               "type": "integer",
-              "minimum": 0
+              "enum": [
+                10,
+                20,
+                50,
+                100
+              ],
+              "default": 20
+            }
+          },
+          {
+            "name": "X-Lajur-Company",
+            "in": "header",
+            "required": true,
+            "description": "Must match current session company; never selects an arbitrary tenant.",
+            "schema": {
+              "type": "string",
+              "format": "uuid"
             }
           }
         ],
@@ -64,6 +85,41 @@
           },
           "503": {
             "description": "Cannot verify complete canonical snapshot"
+          },
+          "401": {
+            "description": "Staff session required"
+          },
+          "409": {
+            "description": "Session/company context changed"
+          }
+        }
+      }
+    },
+    "/api/v1/accounting/closing-preview/bootstrap": {
+      "get": {
+        "operationId": "closingPreviewBootstrap",
+        "responses": {
+          "200": {
+            "description": "Current authorized company, database business date, read-only capabilities",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ClosingBootstrap"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Staff session required"
+          },
+          "403": {
+            "description": "Company/admin required"
+          },
+          "409": {
+            "description": "Context changed"
+          },
+          "503": {
+            "description": "Feature disabled or unavailable"
           }
         }
       }
@@ -126,11 +182,11 @@
           },
           "version": {
             "type": "integer",
-            "minimum": 0
+            "minimum": 1
           },
           "ordinal": {
             "type": "integer",
-            "minimum": 0
+            "minimum": 1
           },
           "book_date": {
             "type": "string"
@@ -228,15 +284,15 @@
           },
           "page": {
             "type": "integer",
-            "minimum": 0
+            "minimum": 1
           },
           "account_page": {
             "type": "integer",
-            "minimum": 0
+            "minimum": 1
           },
           "per_page": {
             "type": "integer",
-            "minimum": 0
+            "minimum": 1
           },
           "journal_count": {
             "type": "integer",
@@ -369,7 +425,61 @@
           "limitations"
         ],
         "additionalProperties": false
+      },
+      "ClosingBootstrap": {
+        "type": "object",
+        "properties": {
+          "company_id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "company_name": {
+            "type": "string"
+          },
+          "today": {
+            "type": "string",
+            "format": "date"
+          },
+          "capabilities": {
+            "type": "object",
+            "properties": {
+              "read": {
+                "type": "boolean",
+                "const": true
+              },
+              "write": {
+                "type": "boolean",
+                "const": false
+              }
+            },
+            "required": [
+              "read",
+              "write"
+            ],
+            "additionalProperties": false
+          }
+        },
+        "required": [
+          "company_id",
+          "company_name",
+          "today",
+          "capabilities"
+        ],
+        "additionalProperties": false
+      }
+    },
+    "securitySchemes": {
+      "staffSession": {
+        "type": "apiKey",
+        "in": "cookie",
+        "name": "lajur_session",
+        "description": "Existing staff session; company/admin resolved and rechecked by server."
       }
     }
-  }
+  },
+  "security": [
+    {
+      "staffSession": []
+    }
+  ]
 }

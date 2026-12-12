@@ -20,6 +20,22 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/accounting/closing-preview/bootstrap": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["closingPreviewBootstrap"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
 }
 export type webhooks = Record<string, never>;
 export interface components {
@@ -91,6 +107,19 @@ export interface components {
             timezone: "Asia/Jakarta";
             limitations: string[];
         };
+        ClosingBootstrap: {
+            /** Format: uuid */
+            company_id: string;
+            company_name: string;
+            /** Format: date */
+            today: string;
+            capabilities: {
+                /** @constant */
+                read: true;
+                /** @constant */
+                write: false;
+            };
+        };
     };
     responses: never;
     parameters: never;
@@ -106,9 +135,12 @@ export interface operations {
                 period: string;
                 page?: number;
                 account_page?: number;
-                per_page?: number;
+                per_page?: 10 | 20 | 50 | 100;
             };
-            header?: never;
+            header: {
+                /** @description Must match current session company; never selects an arbitrary tenant. */
+                "X-Lajur-Company": string;
+            };
             path?: never;
             cookie?: never;
         };
@@ -123,8 +155,22 @@ export interface operations {
                     "application/json": components["schemas"]["ClosingPreview"];
                 };
             };
+            /** @description Staff session required */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
             /** @description Current company/admin access required */
             403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Session/company context changed */
+            409: {
                 headers: {
                     [name: string]: unknown;
                 };
@@ -138,6 +184,54 @@ export interface operations {
                 content?: never;
             };
             /** @description Cannot verify complete canonical snapshot */
+            503: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    closingPreviewBootstrap: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Current authorized company, database business date, read-only capabilities */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ClosingBootstrap"];
+                };
+            };
+            /** @description Staff session required */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Company/admin required */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Context changed */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Feature disabled or unavailable */
             503: {
                 headers: {
                     [name: string]: unknown;

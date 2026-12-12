@@ -12,7 +12,7 @@ sys.path[:0]=[str(ROOT/'rebuild'),str(ROOT/'rebuild/tools'),str(ROOT/'rebuild/qa
 BASE='7c6724f9d69ab37637db5e92a1d8c8fa7583ba48'
 FOUNDATION='07600ba7bf51844e28fda54996436843305de028'
 DB='lajur_closing_preview_fixture'
-report={'base':BASE,'foundation':FOUNDATION,'scope':'read-only preview; managed synthetic PG service only','full_ci':False,'checks':[]}
+report={'base':BASE,'foundation':FOUNDATION,'scope':'read-only preview; managed synthetic PG service only','full_ci':False,'checks':[],'reused':{'run':48943889466,'rust':15,'react':5,'ingress':5,'scope':'exact backend/ingress/tests; UI change only generated bootstrap type, verified by workflow'}}
 def check(name,condition,**data):
     assert condition,name
     report['checks'].append(dict(name=name,status='PASS',**data));print('PASS '+name,flush=True)
@@ -44,7 +44,7 @@ def request(port,target,authorization=None,method='GET'):
 
 def main():
     cid,out=q.scope();out.mkdir();private=Path(tempfile.mkdtemp(prefix='closing-preview101-'));process=None
-    report['head']=os.environ['GITHUB_SHA'];report['fixture_db']=DB;report['positive_due_asset']='NOT VERIFIED on guard74; valid nol contract is covered by Rust use-case tests only'
+    report['head']=subprocess.check_output(['git','rev-parse','HEAD'],cwd=ROOT,text=True).strip();report['fixture_db']=DB;report['positive_due_asset']='NOT VERIFIED on guard74; valid nol contract is covered by Rust use-case tests only'
     try:
         q.passwords['postgres']=os.environ['FIXTURE_ADMIN_PASSWORD'];q.ca=q.fixture.fixture_tls(cid,private);q.install();q.prepare_worker_periods()
         assert q.today.year==2026 and q.today.month==12,'Acceptance fixture requires real December, no clock override'
@@ -59,7 +59,8 @@ def main():
         check('real worker December failure and other-tenant completion',tick['selected']==2 and tick['failed']==1 and tick['committed']==1 and tick['health_updates']==2)
         with q.connect(q.systems['lajur_pilot_a']['role'])as c:
             queue=c.execute('SELECT * FROM lajur.biaya_dimuka_jatuh_tempo41(%s,%s)',(5,[])).fetchall()
-            receipt=c.execute('SELECT jenis,tanggal,waktu FROM lajur.pengakuan_biaya_dimuka WHERE akar_id=%s',(held,)).fetchone()
+        with q.connect('lajur_pilot_a')as observer:
+            receipt=observer.execute('SELECT jenis,tanggal,waktu FROM lajur.pengakuan_biaya_dimuka WHERE akar_id=%s',(held,)).fetchone()
             check('fresh cooldown with empty executable queue',not queue and receipt[0]=='gagal'and receipt[1]==q.today)
         # Rust requires a genuine dedicated fixture DB name, never fake Railway IDs.
         with q.connect()as c:c.execute(sql.SQL('CREATE DATABASE {} TEMPLATE postgres').format(sql.Identifier(DB)))

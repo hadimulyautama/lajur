@@ -10,7 +10,7 @@ import type {components} from '../api/closing-preview.generated';
 import '../receiving/receiving.scss';
 import './closing-preview.scss';
 type Preview=components['schemas']['ClosingPreview'];
-type Bootstrap={company_id:string;company_name:string;today:string;capabilities:{read:boolean;write:boolean}};
+type Bootstrap=components['schemas']['ClosingBootstrap'];
 const API='/api/v1/accounting/closing-preview';
 class AccessError extends Error{}
 async function read<T>(path:string,signal:AbortSignal,company?:string):Promise<T>{
