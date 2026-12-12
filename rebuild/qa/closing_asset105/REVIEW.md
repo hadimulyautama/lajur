@@ -29,3 +29,9 @@ The final --observer-only job does not build/run Rust, call the native API, disp
 Run48958317922 proves the corrected observer: two source journals/two audits/two number rows/two company-number pairs, but only one distinct number text across companies (valid). The next test wrongly expected konteks() to raise: the canonical SQL returns zero rows for an inactive human, and Rust rejects rows.len()!=1 as forbidden. No application/RBAC change is needed.
 
 Final --context-only initializes only the empty official schema/identity fixture. It does NOT create assets, acquisitions, plans or journals, build/run Rust, or repeat native API/worker/number tests. It checks genuine active A/B contexts, zero-row inactive A, unaffected B and company SystemA, and zero asset/financial facts. The three failed-run receipts retain their precise passed-check scope and failures; they are not relabeled as successful full workflows. All substantive source helpers/clock and business source remain exact.
+
+## No retry of the System getter denial
+
+Run48958745366 proves active humans and zero-row inactive human context, then the harness improperly asks System to call a getter it cannot EXECUTE. SQL permission denial is correct. No GRANT, identity substitution, retry of that getter or alternate getter is permitted/needed. Actual authorized System behavior is already proved by two monthly worker journals with creator inactive. The call is removed from runnable harness paths.
+
+Final --revocation-tail-only reuses all passed evidence and checks only the unexecuted B-context preservation and zero financial/asset facts on a fresh identity-only fixture. It does not rerun inactive-A reads, number tests, asset creation/activation, API tests, System dispatch or positive posting. This avoids treating an intended ACL denial as an application defect or weakening permissions to make a test pass.
