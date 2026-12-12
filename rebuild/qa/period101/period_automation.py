@@ -256,6 +256,43 @@ def asset_early_checks():
     check('W03 native calendar dates remain twentieth',first.day==20 and second.day==20 and second>first)
     report['asset_due_limit']={'today':str(today),'first_for_new_plan':str(first),'positive_due_posting':'NOT_RUN; no controlled-clock fixture attested; no product clock/activation bypass','prior_heartbeat':'#101 scan proof only, not posting'}
 
+def close_worker_checks():
+    role=systems['lajur_pilot_a']['role']
+    run='SELECT lajur.jalankan_pengakuan41(%s,1,1,%s)'
+    with connect('lajur_pilot_a')as c:first=create_prepaid(c,str(today),10000)
+    # Real System writer commits before close; exclusive period trigger waits.
+    with connect(role,autocommit=False)as system,connect(autocommit=False)as admin,ThreadPoolExecutor(max_workers=1)as pool:
+        result=system.execute(run,(first,uuid4())).fetchone()[0]
+        assert result['jenis']=='berhasil'
+        future=pool.submit(lambda:(admin.execute('UPDATE lajur.periode SET terbuka=false WHERE perusahaan_id=%s AND awal=%s',(companies['lajur_pilot_a'],today.replace(day=1))),admin.commit()))
+        wait_lock(admin.info.backend_pid);system.commit();future.result(timeout=5)
+        check('C01 System posting first then close serializes',True)
+    with connect()as c:
+        first_rows=c.execute("SELECT ordinal,jenis,jurnal_id FROM lajur.pengakuan_biaya_dimuka WHERE akar_id=%s",(first,)).fetchall()
+        check('C01 committed worker source and journal retained',len(first_rows)==1 and first_rows[0][0:2]==(1,'berhasil')and first_rows[0][2]is not None)
+    set_period(today.month,True)
+    with connect('lajur_pilot_a')as c:second=create_prepaid(c,str(today),10002)
+    # Fresh worker tick: metadata, due selection and dispatch remain real. The
+    # admin observer releases its exclusive close barrier only after dispatch waits.
+    with connect(autocommit=False)as admin,ThreadPoolExecutor(max_workers=1)as pool:
+        admin.execute('UPDATE lajur.periode SET terbuka=false WHERE perusahaan_id=%s AND awal=%s',(companies['lajur_pilot_a'],today.replace(day=1)))
+        before=fingerprint();future=pool.submit(lambda:asyncio.run(worker('biaya_dimuka_runner')))
+        until=time.monotonic()+10;waiting=False
+        while time.monotonic()<until:
+            with connect()as observer:
+                waiting=observer.execute("SELECT EXISTS(SELECT FROM pg_stat_activity WHERE usename=%s AND wait_event_type='Lock' AND wait_event='advisory' AND query LIKE 'SELECT lajur.jalankan_pengakuan41%%')",(role,)).fetchone()[0]
+            if waiting:break
+            if future.done():raise AssertionError('Worker ended before dispatch barrier observed')
+            time.sleep(.03)
+        assert waiting,'Real worker dispatch advisory wait not observed'
+        admin.commit();result=future.result(timeout=8)
+        check('C02 close first real worker denies posting',result['failed']==1 and result['committed']==0 and fingerprint()==before)
+    with connect()as c:
+        rows=c.execute('SELECT ordinal,jenis,tanggal,alasan FROM lajur.pengakuan_biaya_dimuka WHERE akar_id=%s',(second,)).fetchall()
+        check('C02 held worker keeps ordinal and book date',len(rows)==1 and rows[0][0:3]==(1,'gagal',today)and 'periode'in rows[0][3].lower())
+        check('C03 tenantB remains open during companyA close',c.execute('SELECT terbuka FROM lajur.periode WHERE perusahaan_id=%s AND awal=%s',(companies['lajur_pilot_b'],today.replace(day=1))).fetchone()==(True,))
+    report['closing_scope']='Fixture admin period mutation versus canonical System dispatch; not close/reopen UI or a new product writer'
+
 def integrity():
     with connect()as c:
         unbalanced=c.execute('SELECT count(*)FROM(SELECT jurnal_id FROM lajur.baris_jurnal GROUP BY jurnal_id HAVING sum(debit)<>sum(kredit))x').fetchone()[0]
@@ -269,13 +306,18 @@ def main():
     passwords['postgres']=os.environ['FIXTURE_ADMIN_PASSWORD']
     try:
         ca=fixture.fixture_tls(cid,private);install()
-        if sys.argv[1:]==['--workers-only']:
+        if sys.argv[1:]==['--close-worker-only']:
             prepare_worker_periods()
-            report['period_checks_reused']={'run':48938126706,'source':'976ebf4d9d50a4748ef41d508884a2f5b2f289fa','scope':'14 setup/period checks passed; failure only in Python revoked-user harness before worker'}
+            report['prior_evidence_reused']={'period_run':48938126706,'worker_run':48938735712,'worker_source':'ef39fe5cda4b6aeb1cae7df6ce2d2a4787c79c32','scope':'Only new close-vs-real-worker delta; no previous business suite rerun'}
+            close_worker_checks();integrity();report['status']='PASS_CLOSE_VS_REAL_WORKER_DELTA'
         else:
-            assert len(sys.argv)==1
-            period_checks()
-        prepaid_checks();recurring_checks();asset_early_checks();integrity();report['status']='PASS_PERIOD_AUTOMATION_DELTA_WITH_EXPLICIT_GAPS'
+            if sys.argv[1:]==['--workers-only']:
+                prepare_worker_periods()
+                report['period_checks_reused']={'run':48938126706,'source':'976ebf4d9d50a4748ef41d508884a2f5b2f289fa','scope':'14 setup/period checks passed; failure only in Python revoked-user harness before worker'}
+            else:
+                assert len(sys.argv)==1
+                period_checks()
+            prepaid_checks();recurring_checks();asset_early_checks();integrity();report['status']='PASS_PERIOD_AUTOMATION_DELTA_WITH_EXPLICIT_GAPS'
     except BaseException as e:
         report.update(status='FAILED_RECONCILE_BEFORE_RETRY',phase_error_type=type(e).__name__,sqlstate=getattr(e,'sqlstate',None),error=str(e)[:800]);raise
     finally:

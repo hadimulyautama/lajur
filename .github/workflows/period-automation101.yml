@@ -63,7 +63,7 @@ jobs:
           names=['scope','connect','install','draft','fingerprint','denied','set_period','wait_lock','period_checks']
           assert all(old[n]==new[n] for n in names)
           PYREUSE
-          "$RUNNER_TEMP/period101-python/bin/python" -B rebuild/qa/period101/period_automation.py --workers-only
+          "$RUNNER_TEMP/period101-python/bin/python" -B rebuild/qa/period101/period_automation.py --close-worker-only
       - name: Stop owned service and remove socket fixture
         if: always()
         env:
