@@ -5,6 +5,9 @@ on:
     paths:
       - '.github/workflows/worker-profile100.yml'
       - 'rebuild/qa/worker100/**'
+      - 'rebuild/app/jadwal_runner.py'
+      - 'rebuild/app/worker_metadata.py'
+      - 'rebuild/tests/test_worker_preflight.py'
 permissions:
   contents: read
 jobs:
@@ -30,7 +33,7 @@ jobs:
           ref: ${{ github.event.pull_request.head.sha }}
           fetch-depth: 0
           persist-credentials: false
-      - name: Verify two diagnostic paths only
+      - name: Verify five scoped worker paths only
         env:
           BASE: ${{ github.event.pull_request.base.sha }}
           HEAD: ${{ github.event.pull_request.head.sha }}
@@ -38,14 +41,14 @@ jobs:
           python3 - <<'PY'
           import os,subprocess
           names=subprocess.check_output(['git','diff','--name-only',os.environ['BASE'],os.environ['HEAD']],text=True).splitlines()
-          assert set(names)=={'.github/workflows/worker-profile100.yml','rebuild/qa/worker100/profile_worker.py'}
+          assert set(names)=={'.github/workflows/worker-profile100.yml','rebuild/qa/worker100/profile_worker.py','rebuild/app/jadwal_runner.py','rebuild/app/worker_metadata.py','rebuild/tests/test_worker_preflight.py'}
           assert subprocess.check_output(['git','rev-parse','HEAD'],text=True).strip()==os.environ['HEAD']
           PY
       - name: Install pinned existing application driver
         run: |
           python3 -m venv "$RUNNER_TEMP/worker100-python"
           "$RUNNER_TEMP/worker100-python/bin/pip" install -r rebuild/requirements.txt
-      - name: Native PostgreSQL service metadata-only profile
+      - name: Native worker snapshot comparison and fail-closed checks
         env:
           WORKER_PROFILE_SCOPE: SYNTHETIC_METADATA_ONLY
           PG_CONTAINER: ${{ job.services.postgres.id }}

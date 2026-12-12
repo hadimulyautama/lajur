@@ -118,6 +118,8 @@ def install(ca):
 class Cursor:
     def __init__(self, raw, row):
         self.raw, self.row = raw, row
+    async def fetchall(self):
+        return await self.raw.fetchall()
     async def fetchone(self):
         start = time.perf_counter()
         try:
@@ -128,6 +130,8 @@ class Cursor:
 class Connection:
     def __init__(self, raw, rows):
         self.raw, self.rows = raw, rows
+    def __getattr__(self, name):
+        return getattr(self.raw, name)
     async def execute(self, query, params=None):
         row = {"sql_sha256":digest(query), "bytes":len(query), "execute_ms":None}
         self.rows.append(row)
@@ -170,13 +174,54 @@ async def one(ca, password, module, mode):
         result["query_count"] = len(rows)
     return result
 
+async def shared_cohort(ca, password, *, full_tick=False):
+    import psycopg
+    from app import jadwal_runner as engine
+    rows = [];opened=[]
+    modules = ["biaya_berulang58_runner", "biaya_dimuka_runner", "aset_susut62_runner", "jurnal_berulang_runner"]
+    async def connect(role=None):
+        if role is not None:
+            raise ValueError("Fixture has no provisioned System transport; never use a staff fallback")
+        cfg=parameters(ca,"lajur_pilot_identity",password)
+        cfg["options"]="-c statement_timeout=4000 -c lock_timeout=1000 -c idle_in_transaction_session_timeout=5000"
+        started=time.perf_counter();c=await psycopg.AsyncConnection.connect(**cfg)
+        assert c.pgconn.ssl_in_use
+        opened.append(round((time.perf_counter()-started)*1000,3))
+        return Connection(c,rows)
+    async def check(module):
+        started=time.perf_counter();spec=importlib.import_module("app."+module).spec()
+        if full_tick:
+            value=await engine.tick(engine.State(),asyncio.Event(),spec,connect=connect)
+            return {"worker":module,"tick":value,"status":"READY" if not(value["timed_out"] or value["errors"] or value["failed"] or value.get("not_ready") or value.get("health_errors")) else "TICK_FAILED","total_ms":round((time.perf_counter()-started)*1000,3)}
+        value=await asyncio.wait_for(engine.metadata_ready(spec.ready,connect),20)
+        return {"worker":module,"status":"READY" if value else "CONTRACT_MISMATCH","total_ms":round((time.perf_counter()-started)*1000,3)}
+    workers=await asyncio.gather(*(check(module) for module in modules))
+    return {"mode":"full_tick" if full_tick else "shared_snapshot","workers":workers,"physical_queries":rows,"physical_query_count":len(rows),"connection_ms":opened,"connection_count":len(opened)}
+
 async def cohorts(ca, password):
     modules = ["biaya_berulang58_runner", "biaya_dimuka_runner", "aset_susut62_runner", "jurnal_berulang_runner"]
-    out = []
-    for index, mode in enumerate(["default", "local_jit_off", "local_jit_off", "default"]):
-        rows = await asyncio.gather(*(one(ca, password, module, mode) for module in modules))
-        out.append({"block":index + 1, "mode":mode, "workers":rows})
+    out=[]
+    for index,mode in enumerate(["default","shared_snapshot","shared_snapshot","default"]):
+        if mode=="default":
+            values=await asyncio.gather(*(one(ca,password,module,mode) for module in modules))
+            block={"mode":mode,"workers":values,"physical_query_count":sum(v["query_count"] for v in values)}
+        else:
+            block=await shared_cohort(ca,password)
+            assert block["connection_count"]==1
+            assert all(v["status"]=="READY" for v in block["workers"])
+        block["block"]=index+1;out.append(block)
     return out
+
+async def negative_catalogue(ca,password):
+    import psycopg
+    from psycopg import sql
+    from app import financial_startup74 as schema
+    table=re.search(r"c.relname IN\('([a-z_0-9]+)'",schema.CATALOG).group(1)
+    with psycopg.connect(**parameters(ca,"postgres",os.environ["FIXTURE_ADMIN_PASSWORD"]),autocommit=True) as c:
+        c.execute(sql.SQL("ALTER TABLE lajur.{} ADD COLUMN worker100_guard_probe integer").format(sql.Identifier(table)))
+    block=await shared_cohort(ca,password)
+    assert all(v["status"]=="CONTRACT_MISMATCH" for v in block["workers"])
+    return {"changed_fixture_catalogue_rejected_by_all_four":True,"result":block,"fixture_ddl_only":True}
 
 def explain(ca, password, cohorts):
     import psycopg
@@ -214,7 +259,10 @@ def main():
         password, config = install(ca)
         report["configuration"] = config
         report["cohorts"] = asyncio.run(cohorts(ca, password))
-        report["explain"] = explain(ca, password, report["cohorts"])
+        report["full_tick_smoke"] = asyncio.run(shared_cohort(ca,password,full_tick=True))
+        assert all(v["status"]=="READY" for v in report["full_tick_smoke"]["workers"])
+        report["negative_catalogue"] = asyncio.run(negative_catalogue(ca,password))
+        report["prior_explain"] = "Reuse initial JIT investigation run48933222725: JIT off did not help; no JIT change in candidate"
         report["status"] = "PROFILE_COMPLETE"
         import psycopg
         with psycopg.connect(**parameters(ca, "postgres", os.environ["FIXTURE_ADMIN_PASSWORD"])) as c:
