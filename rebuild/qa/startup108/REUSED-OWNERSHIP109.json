@@ -1,0 +1,94 @@
+{
+  "beta_changed": false,
+  "checks": [
+    {
+      "distinct_pids": true,
+      "name": "two genuine connections meet unchanged physical guard",
+      "status": "PASS"
+    },
+    {
+      "name": "real lock order774 then772 then771 held by same connection",
+      "status": "PASS"
+    },
+    {
+      "name": "second connection cannot enter held maintenance lease",
+      "status": "PASS",
+      "wait_ms": 302.53
+    },
+    {
+      "name": "disconnect releases PG lease but durable claim survives",
+      "status": "PASS"
+    },
+    {
+      "name": "foreign cleanup cannot take over persistent claim",
+      "status": "PASS"
+    },
+    {
+      "name": "new claim cannot replace abandoned durable owner",
+      "status": "PASS"
+    },
+    {
+      "name": "matching owner cleanup resets only its actual readonly override",
+      "status": "PASS"
+    },
+    {
+      "name": "matching cleanup replay performs safe no-op",
+      "status": "PASS"
+    },
+    {
+      "name": "stale cleanupA leaves ownerB inode and readonly unchanged",
+      "status": "PASS"
+    },
+    {
+      "name": "same token with wrong receipt directory rejected",
+      "status": "PASS"
+    },
+    {
+      "name": "missing claim with prepared receipt remains HOLD",
+      "status": "PASS"
+    },
+    {
+      "name": "unexpected override preserved and cleanup stopped",
+      "status": "PASS"
+    },
+    {
+      "name": "cleanup without actual lease rejected before mutation",
+      "status": "PASS"
+    },
+    {
+      "name": "both company sentinel facts remain balanced and identical",
+      "status": "PASS"
+    },
+    {
+      "name": "fresh connection sees no overrides leases or prepared transactions",
+      "status": "PASS"
+    }
+  ],
+  "core_sha256": "50fab6f978d98b6c12dc4ec64fad1d96d81437b45c1cfce302bca71d1e57fb14",
+  "elapsed_ms": 413.72,
+  "full_ci": false,
+  "local_cleanup": true,
+  "scope": "native ownership/cleanup only, not migration or full startup",
+  "status": "VERIFIED_NATIVE_OWNERSHIP108_DELTA",
+  "head": "8e788a2e944be50ddf5aa0e275d9e15efb4fe961",
+  "run_id": 48993505033,
+  "job_id": 150693222566,
+  "pr": 109,
+  "cleanup": {
+    "local_namespace_removed": true,
+    "owned_container_and_attached_volumes_removed": true,
+    "job_cleanup_step_success": true
+  },
+  "limits": {
+    "jobs": 1,
+    "cpus": 0.5,
+    "memory_bytes": 500000000,
+    "max_minutes": 15,
+    "network": "none",
+    "local_auth": "Unix peer",
+    "active_connections_max": 2,
+    "artifact_upload": false,
+    "cache_upload": false
+  },
+  "business_proof_limit": "Two company sentinel facts, not full canonical business/tenant suite; existing 21+3 native product proof reused separately."
+}

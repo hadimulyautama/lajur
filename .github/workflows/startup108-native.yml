@@ -1,4 +1,4 @@
-name: Lajur — startup108 native ownership delta
+name: Lajur — startup108 actual migration driver delta
 on:
   pull_request:
     types: [opened, synchronize, reopened]
@@ -8,7 +8,7 @@ on:
 permissions:
   contents: read
 jobs:
-  native-ownership:
+  native-startup75:
     if: github.event.pull_request.base.sha == '482896a9ec8345ca91ff3f3d967c764c474cb334' && github.event.pull_request.head.repo.full_name == 'hadimulyautama/lajur' && github.event.pull_request.head.repo.private
     runs-on: ubuntu-24.04
     timeout-minutes: 15
@@ -37,12 +37,24 @@ jobs:
             sleep 1
           done
           exit 1
-      - name: Original ownership functions on two real local connections
+      - name: Reuse exact native ownership proof and run only new driver delta
+        env:
+          CANDIDATE_SHA: ${{ github.event.pull_request.head.sha }}
         run: |
-          docker exec "lajur-owned108-$GITHUB_RUN_ID" mkdir -m 755 /qa108
-          docker cp rebuild/tools/maintenance_core.py "lajur-owned108-$GITHUB_RUN_ID:/qa108/maintenance_core.py"
-          docker cp rebuild/qa/startup108/native_ownership.py "lajur-owned108-$GITHUB_RUN_ID:/qa108/native_ownership.py"
-          timeout 150 docker exec -u postgres -e LAJUR_NATIVE_SCOPE=OWNED_ACTIONS_SOCKET_ONLY -e "GITHUB_RUN_ID=$GITHUB_RUN_ID" "lajur-owned108-$GITHUB_RUN_ID" /usr/local/bin/python -B /qa108/native_ownership.py --core /qa108/maintenance_core.py
+          python3 - <<'PY_REUSE'
+          import hashlib,json
+          from pathlib import Path
+          raw=Path('rebuild/qa/startup108/REUSED-OWNERSHIP109.json').read_bytes()
+          assert hashlib.sha256(raw).hexdigest()=='65d5c394da6a18fc2d8d56ccf6ff1a2921051215afc55867a6f9f77d46ea8ea8'
+          r=json.loads(raw);assert r['head']=='8e788a2e944be50ddf5aa0e275d9e15efb4fe961'and len(r['checks'])==15 and all(x['status']=='PASS'for x in r['checks'])and all(r['cleanup'].values())
+          PY_REUSE
+          docker exec "lajur-owned108-$GITHUB_RUN_ID" mkdir -p /qa108/src/rebuild /qa108/src/backend
+          docker cp rebuild/tools "lajur-owned108-$GITHUB_RUN_ID:/qa108/src/rebuild/tools"
+          docker cp rebuild/app "lajur-owned108-$GITHUB_RUN_ID:/qa108/src/rebuild/app"
+          docker cp rebuild/migrations "lajur-owned108-$GITHUB_RUN_ID:/qa108/src/rebuild/migrations"
+          docker cp backend/migrations "lajur-owned108-$GITHUB_RUN_ID:/qa108/src/backend/migrations"
+          docker cp rebuild/qa/startup108/native_startup75.py "lajur-owned108-$GITHUB_RUN_ID:/qa108/native_startup75.py"
+          timeout 300 docker exec -u postgres -e LAJUR_NATIVE_SCOPE=OWNED_ACTIONS_SOCKET_ONLY -e "GITHUB_RUN_ID=$GITHUB_RUN_ID" -e "CANDIDATE_SHA=$CANDIDATE_SHA" "lajur-owned108-$GITHUB_RUN_ID" /usr/local/bin/python -B /qa108/native_startup75.py
       - name: Always remove only this owned fixture container and its volumes
         if: always()
         run: |

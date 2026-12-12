@@ -2,10 +2,18 @@ FROM --platform=linux/amd64 docker.io/library/python@sha256:f06d01d4ba3f8ad5af45
 ENV PIP_NO_CACHE_DIR=1
 COPY rebuild/requirements.txt /requirements.txt
 RUN pip install --no-cache-dir -r /requirements.txt
+FROM python_deps AS approved75
+COPY rebuild/tools/ /src/rebuild/tools/
+COPY rebuild/app/ /src/rebuild/app/
+COPY rebuild/migrations/ /src/rebuild/migrations/
+COPY backend/migrations/ /src/backend/migrations/
+RUN cd /src && PYTHONPATH=/src/rebuild:/src/rebuild/tools python -B rebuild/tools/build_startup75_artifact.py --out /approved75
 FROM --platform=linux/amd64 postgres:18.7-bookworm@sha256:1cb81a9168d2cbd336f29a4a363d121929e32d5d448dd5cab596bf6253372e86
 COPY --from=python_deps /usr/local/ /usr/local/
 COPY rebuild/app/ /app/app/
 COPY rebuild/migrations/ /app/migrations/
+COPY rebuild/tools/maintenance_core.py /app/app/migration_ownership_core.py
+COPY --from=approved75 /approved75/ /app/approved75/
 COPY rebuild/pg-start.sh /usr/local/bin/lajur-pg-start
 RUN chmod 755 /usr/local/bin/lajur-pg-start && sh -n /usr/local/bin/lajur-pg-start
 ENTRYPOINT ["/usr/local/bin/lajur-pg-start"]
