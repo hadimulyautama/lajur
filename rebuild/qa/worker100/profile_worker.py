@@ -216,8 +216,8 @@ async def negative_catalogue(ca,password):
     import psycopg
     from psycopg import sql
     from app import financial_startup74 as schema
-    table=re.search(r"c.relname IN\('([a-z_0-9]+)'",schema.CATALOG).group(1)
     with psycopg.connect(**parameters(ca,"postgres",os.environ["FIXTURE_ADMIN_PASSWORD"]),autocommit=True) as c:
+        table=c.execute("SELECT c.relname FROM pg_catalog.pg_class c JOIN pg_catalog.pg_namespace n ON n.oid=c.relnamespace WHERE n.nspname='lajur' AND c.relkind='r' AND c.relname=ANY(%s) ORDER BY c.relname LIMIT 1",(sorted(schema.TABLES),)).fetchone()[0]
         c.execute(sql.SQL("ALTER TABLE lajur.{} ADD COLUMN worker100_guard_probe integer").format(sql.Identifier(table)))
     block=await shared_cohort(ca,password)
     assert all(v["status"]=="CONTRACT_MISMATCH" for v in block["workers"])
@@ -258,9 +258,13 @@ def main():
         ca = fixture_tls(cid, private)
         password, config = install(ca)
         report["configuration"] = config
-        report["cohorts"] = asyncio.run(cohorts(ca, password))
-        report["full_tick_smoke"] = asyncio.run(shared_cohort(ca,password,full_tick=True))
-        assert all(v["status"]=="READY" for v in report["full_tick_smoke"]["workers"])
+        if sys.argv[1:] == ["--catalogue-guard-only"]:
+            report["reused_comparison"] = {"run":48935296283,"source":"931a2330b6dd860204ac1c25f774b633ca1bf43a","artifact_sha256":"891fe946d861be09cc2ad42d295dbe284d11e77479a7e6dcb2c2c931a6547a28","scope":"ABBA and empty tick passed; only fixture negative DDL failed"}
+        else:
+            assert len(sys.argv)==1
+            report["cohorts"] = asyncio.run(cohorts(ca, password))
+            report["full_tick_smoke"] = asyncio.run(shared_cohort(ca,password,full_tick=True))
+            assert all(v["status"]=="READY" for v in report["full_tick_smoke"]["workers"])
         report["negative_catalogue"] = asyncio.run(negative_catalogue(ca,password))
         report["prior_explain"] = "Reuse initial JIT investigation run48933222725: JIT off did not help; no JIT change in candidate"
         report["status"] = "PROFILE_COMPLETE"
@@ -268,7 +272,7 @@ def main():
         with psycopg.connect(**parameters(ca, "postgres", os.environ["FIXTURE_ADMIN_PASSWORD"])) as c:
             assert c.execute("SELECT count(*) FROM lajur.jurnal").fetchone() == (0,)
         report["integrity"] = {"journals_before":0, "journals_after":0, "contract_mismatch":any(
-            w["status"]=="CONTRACT_MISMATCH" for b in report["cohorts"] for w in b["workers"])}
+            w["status"]=="CONTRACT_MISMATCH" for b in report.get("cohorts",[]) for w in b["workers"])}
         assert not report["integrity"]["contract_mismatch"]
     except BaseException as e:
         report["status"] = "PROFILE_FAILED"

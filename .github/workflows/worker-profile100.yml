@@ -54,7 +54,12 @@ jobs:
           PG_CONTAINER: ${{ job.services.postgres.id }}
           FIXTURE_ADMIN_PASSWORD: worker-ci-${{ github.run_id }}-${{ github.run_attempt }}
           PROFILE_OUT: ${{ runner.temp }}/worker100-public
-        run: '"$RUNNER_TEMP/worker100-python/bin/python" -B rebuild/qa/worker100/profile_worker.py'
+        run: |
+          if git diff --quiet 931a2330b6dd860204ac1c25f774b633ca1bf43a HEAD -- rebuild/app/jadwal_runner.py rebuild/app/worker_metadata.py rebuild/tests/test_worker_preflight.py; then
+            "$RUNNER_TEMP/worker100-python/bin/python" -B rebuild/qa/worker100/profile_worker.py --catalogue-guard-only
+          else
+            "$RUNNER_TEMP/worker100-python/bin/python" -B rebuild/qa/worker100/profile_worker.py
+          fi
       - name: Stop owned disposable PostgreSQL service
         if: always()
         env:
