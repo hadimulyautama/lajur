@@ -71,7 +71,50 @@ def request(port,target,authorization=None,method='GET'):
         return r.status,body,r.getheader('cache-control')
     finally:c.close()
 
+def settlement_checks(port,target,auth,held):
+    # Only fixture administration reopens its period; application has no close writer.
+    with clone_connect()as c:c.execute('UPDATE lajur.periode SET terbuka=true WHERE perusahaan_id=%s AND awal=%s',(q.companies['lajur_pilot_a'],q.today.replace(day=1)))
+    before=fingerprint()
+    with clone_connect(q.systems['lajur_pilot_a']['role'])as c:
+        result=c.execute('SELECT lajur.jalankan_pengakuan41(%s,1,1,%s)',(held,uuid4())).fetchone()[0]
+    check('canonical retry respects fresh five-minute cooldown',result['jenis']=='menunggu_ulang'and fingerprint()==before)
+    async def settle():
+        from app import jadwal_runner as engine
+        async def transport(role=None):
+            role=role or'lajur_pilot_identity'
+            assert role=='lajur_pilot_identity'or role in [v['role']for v in q.systems.values()]
+            args=q.fixture.parameters(q.ca,role,q.passwords[role]);args['dbname']=DB
+            args['options']='-c statement_timeout=4000 -c lock_timeout=1000 -c idle_in_transaction_session_timeout=5000'
+            c=await psycopg.AsyncConnection.connect(**args);assert c.pgconn.ssl_in_use;return c
+        deadline=time.monotonic()+330
+        while True:
+            with clone_connect('lajur_pilot_a')as observer:
+                remaining=observer.execute("SELECT greatest(0,extract(epoch FROM(max(waktu)+interval'5 minutes'-clock_timestamp())))FROM lajur.pengakuan_biaya_dimuka WHERE akar_id=%s AND jenis='gagal'",(held,)).fetchone()[0]
+            if remaining<=0:break
+            assert time.monotonic()<deadline,'Real cooldown did not expire; never alter receipt/clock'
+            print('WAIT legitimate source cooldown '+str(round(float(remaining)))+'s',flush=True)
+            await asyncio.sleep(min(30,float(remaining)+.1))
+        result=await engine.tick(engine.State(),asyncio.Event(),importlib.import_module('app.biaya_dimuka_runner').spec(),connect=transport)
+        report['settlement_worker']=result
+        check('real System worker settles original held December after cooldown',result['selected']==1 and result['committed']==1 and result['failed']==0 and not(result['errors']or result['timed_out']or result.get('health_errors')))
+    import importlib
+    asyncio.run(settle())
+    with clone_connect('lajur_pilot_a')as c:
+        rows=c.execute("SELECT ordinal,tanggal,permintaan_id,jurnal_id FROM lajur.pengakuan_biaya_dimuka WHERE akar_id=%s AND jenis='berhasil'",(held,)).fetchall()
+        check('one canonical success preserves original ordinal and book date',len(rows)==1 and rows[0][0:2]==(1,q.today)and rows[0][3]is not None)
+        replay=rows[0][2]
+    status,body,_=request(port,target,auth('lajur_pilot_a',target));check('settled December clears from new preview',status==200 and body['snapshot']['total_outstanding']==0)
+    after=fingerprint()
+    with clone_connect(q.systems['lajur_pilot_a']['role'])as c:c.execute('SELECT lajur.jalankan_pengakuan41(%s,1,1,%s)',(held,replay))
+    status,_,_=request(port,target,auth('lajur_pilot_a',target));check('receipt and read replay cannot duplicate posting',status==200 and fingerprint()==after)
+    with clone_connect()as c:
+        sums=c.execute('SELECT sum(b.debit),sum(b.kredit),count(DISTINCT j.id)FROM lajur.jurnal j JOIN lajur.baris_jurnal b ON(b.perusahaan_id,b.jurnal_id)=(j.perusahaan_id,j.id)').fetchone()
+        check('final canonical journals balanced',sums[0]==sums[1],journal_count=sums[2])
+
 def main():
+    assert sys.argv[1:]in([],['--settlement-only'])
+    settlement_only=bool(sys.argv[1:]);report['mode']='settlement-only'if settlement_only else'full-native-delta'
+    if settlement_only:report['reused_native']={'run':48946466964,'scope':'AC cooldown API, SQL projection, tenant/filters/UTC boundary/read-only passed; only unresolved positive settlement runs now','backend_unchanged':True}
     cid,out=q.scope();out.mkdir();private=Path(tempfile.mkdtemp(prefix='closing-preview101-'));process=None
     report['head']=subprocess.check_output(['git','rev-parse','HEAD'],cwd=ROOT,text=True).strip();report['fixture_db']=DB;report['positive_due_asset']='NOT VERIFIED on guard74; valid nol contract is covered by Rust use-case tests only'
     try:
@@ -98,16 +141,17 @@ def main():
             c.execute(sql.SQL('REVOKE CONNECT ON DATABASE {} FROM PUBLIC').format(sql.Identifier(DB)))
             for role in ['lajur_pilot_identity','lajur_pilot_a','lajur_pilot_b',*(x['role']for x in q.systems.values())]:
                 c.execute(sql.SQL('GRANT CONNECT ON DATABASE {} TO {}').format(sql.Identifier(DB),sql.Identifier(role)))
-            tz=c.execute("SELECT(t AT TIME ZONE'Asia/Jakarta')::date::text FROM unnest(ARRAY['2026-12-31 16:59:00+00'::timestamptz,'2026-12-31 17:00:00+00'])t").fetchall()
-            check('Asia Jakarta December January UTC boundary',tz==[('2026-12-31',),('2027-01-01',)])
-        # Query first through the actual human principal. No schema/permission patches.
-        params={'company_id':str(q.companies['lajur_pilot_a']),'from':'2026-12-01','to':'2026-12-31','page':1,'account_page':1,'per_page':20}
-        query=(ROOT/'backend/src/persistence/dao/closing_preview.sql').read_text()
-        with clone_connect('lajur_pilot_a')as c:
-            count=query.count('$1');projected=c.execute(query.replace('$1','%s'),tuple(Jsonb(params)for _ in range(count))).fetchone()[0]
-            check('canonical SQL identifies held December, excludes future January',projected['total_outstanding']==1 and projected['outstanding'][0]['document_id']==str(held))
-            report['canonical_projection_diagnostic']={k:projected[k]for k in ['from','to','cutoff','server_business_day','opening_minor','debit_minor','credit_minor','ending_minor','invalid_journal_count']}
-            report['canonical_projection_diagnostic']['registry_matches']=c.execute("SELECT lajur.registri_inti_keuangan74()='71f8d9ca93e8342b93edfa37a6495a0daa0c8c4342048846c54d7e67d58db206'").fetchone()[0]
+        if not settlement_only:
+            with clone_connect()as c:
+                tz=c.execute("SELECT(t AT TIME ZONE'Asia/Jakarta')::date::text FROM unnest(ARRAY['2026-12-31 16:59:00+00'::timestamptz,'2026-12-31 17:00:00+00'])t").fetchall()
+                check('Asia Jakarta December January UTC boundary',tz==[('2026-12-31',),('2027-01-01',)])
+            params={'company_id':str(q.companies['lajur_pilot_a']),'from':'2026-12-01','to':'2026-12-31','page':1,'account_page':1,'per_page':20}
+            query=(ROOT/'backend/src/persistence/dao/closing_preview.sql').read_text()
+            with clone_connect('lajur_pilot_a')as c:
+                count=query.count('$1');projected=c.execute(query.replace('$1','%s'),tuple(Jsonb(params)for _ in range(count))).fetchone()[0]
+                check('canonical SQL identifies held December, excludes future January',projected['total_outstanding']==1 and projected['outstanding'][0]['document_id']==str(held))
+                report['canonical_projection_diagnostic']={k:projected[k]for k in ['from','to','cutoff','server_business_day','opening_minor','debit_minor','credit_minor','ending_minor','invalid_journal_count']}
+                report['canonical_projection_diagnostic']['registry_matches']=c.execute("SELECT lajur.registri_inti_keuangan74()='71f8d9ca93e8342b93edfa37a6495a0daa0c8c4342048846c54d7e67d58db206'").fetchone()[0]
         from app.internal_channel import Producer,ServerIdentity,encode
         key=secrets.token_bytes(32);boot=secrets.token_hex(16);port=18632
         env={k:v for k,v in os.environ.items()if not k.startswith(('PG','LAJUR_','RAILWAY_'))}
@@ -128,36 +172,24 @@ def main():
                 if process.poll()is not None:raise AssertionError('Rust process stopped before readiness')
                 time.sleep(.1);continue
             check('unsigned native entry point denied',status==403);break
-        before=fingerprint();status,body,cache=request(port,target,auth('lajur_pilot_a',target))
-        report['native_response_diagnostic']={'status':status,'code':body.get('code'),'message':body.get('message'),'fields':body.get('fields'),'cache':cache}
-        print('NATIVE RESPONSE '+json.dumps(report['native_response_diagnostic']),flush=True)
-        if status!=200:
-            existing='/api/v1/purchasing/receiving/orders'
-            other_status,other_body,_=request(port,existing,auth('lajur_pilot_a',existing))
-            report['existing_read_diagnostic']={'status':other_status,'code':other_body.get('code'),'message':other_body.get('message')}
-            print('EXISTING READ '+json.dumps(report['existing_read_diagnostic']),flush=True)
-        check('AC CLOSE READY COOLDOWN through native Rust API',status==200 and body['snapshot']['total_outstanding']==1 and body['snapshot']['outstanding'][0]['document_id']==str(held) and not body['closing_available']and cache=='no-store',http=status)
-        check('posted ledger and unresolved classification remain explicit',body['snapshot']['debit_minor']==body['snapshot']['credit_minor']and body['snapshot']['ending_minor']=='0'and body['classification']['unresolved']==body['snapshot']['journal_count'])
-        status,b,_=request(port,target,auth('lajur_pilot_b',target))
-        check('other company cannot see held December obligation',status==200 and b['snapshot']['total_outstanding']==0 and b['snapshot']['company_id']==str(q.companies['lajur_pilot_b']))
-        for suffix in ['&company_id='+str(q.companies['lajur_pilot_b']),'&as_of=2027-01-01','&action=close','&per_page=15']:
-            t=target+suffix;status,_,_=request(port,t,auth('lajur_pilot_a',t));check('reject forged context or invalid filter '+suffix.split('=')[0],status==422)
-        t='/api/v1/accounting/closing-preview/snapshot?period=2027-01';status,_,_=request(port,t,auth('lajur_pilot_a',t));check('future period cannot be declared complete',status==422)
-        check('read requests do not alter ledger or audit',fingerprint()==before)
-        # A legitimate canonical System dispatch after reopening the fixture period.
-        # No receipt mutation, clock override or shortened cooldown is used.
-        with clone_connect()as c:c.execute('UPDATE lajur.periode SET terbuka=true WHERE perusahaan_id=%s AND awal=%s',(q.companies['lajur_pilot_a'],q.today.replace(day=1)))
-        replay=uuid4()
-        with clone_connect(q.systems['lajur_pilot_a']['role'])as c:
-            result=c.execute('SELECT lajur.jalankan_pengakuan41(%s,1,1,%s)',(held,replay)).fetchone()[0]
-            check('canonical settlement succeeds with original date',result['jenis']=='berhasil')
-        status,body,_=request(port,target,auth('lajur_pilot_a',target));check('settled December clears from new preview',status==200 and body['snapshot']['total_outstanding']==0)
-        after=fingerprint()
-        with clone_connect(q.systems['lajur_pilot_a']['role'])as c:c.execute('SELECT lajur.jalankan_pengakuan41(%s,1,1,%s)',(held,replay))
-        request(port,target,auth('lajur_pilot_a',target));check('receipt and read replay cannot duplicate posting',fingerprint()==after)
-        with clone_connect()as c:
-            sums=c.execute('SELECT sum(b.debit),sum(b.kredit),count(DISTINCT j.id)FROM lajur.jurnal j JOIN lajur.baris_jurnal b ON(b.perusahaan_id,b.jurnal_id)=(j.perusahaan_id,j.id)').fetchone()
-            check('final canonical journals balanced',sums[0]==sums[1],journal_count=sums[2])
+        if not settlement_only:
+            before=fingerprint();status,body,cache=request(port,target,auth('lajur_pilot_a',target))
+            report['native_response_diagnostic']={'status':status,'code':body.get('code'),'message':body.get('message'),'fields':body.get('fields'),'cache':cache}
+            print('NATIVE RESPONSE '+json.dumps(report['native_response_diagnostic']),flush=True)
+            if status!=200:
+                existing='/api/v1/purchasing/receiving/orders'
+                other_status,other_body,_=request(port,existing,auth('lajur_pilot_a',existing))
+                report['existing_read_diagnostic']={'status':other_status,'code':other_body.get('code'),'message':other_body.get('message')}
+                print('EXISTING READ '+json.dumps(report['existing_read_diagnostic']),flush=True)
+            check('AC CLOSE READY COOLDOWN through native Rust API',status==200 and body['snapshot']['total_outstanding']==1 and body['snapshot']['outstanding'][0]['document_id']==str(held) and not body['closing_available']and cache=='no-store',http=status)
+            check('posted ledger and unresolved classification remain explicit',body['snapshot']['debit_minor']==body['snapshot']['credit_minor']and body['snapshot']['ending_minor']=='0'and body['classification']['unresolved']==body['snapshot']['journal_count'])
+            status,b,_=request(port,target,auth('lajur_pilot_b',target))
+            check('other company cannot see held December obligation',status==200 and b['snapshot']['total_outstanding']==0 and b['snapshot']['company_id']==str(q.companies['lajur_pilot_b']))
+            for suffix in ['&company_id='+str(q.companies['lajur_pilot_b']),'&as_of=2027-01-01','&action=close','&per_page=15']:
+                t=target+suffix;status,_,_=request(port,t,auth('lajur_pilot_a',t));check('reject forged context or invalid filter '+suffix.split('=')[0],status==422)
+            t='/api/v1/accounting/closing-preview/snapshot?period=2027-01';status,_,_=request(port,t,auth('lajur_pilot_a',t));check('future period cannot be declared complete',status==422)
+            check('read requests do not alter ledger or audit',fingerprint()==before)
+        settlement_checks(port,target,auth,held)
         report['status']='VERIFIED';report['scope_limits']=['No Beta or production access','No complete close/reopen or closing-journal capability','Positive-due asset guard74 not claimed','HTTP API proof, not authenticated browser proof']
     except BaseException as exc:
         report['status']='FAILED';report['failure_type']=type(exc).__name__

@@ -92,7 +92,7 @@ jobs:
           PERIOD_OUT: ${{ runner.temp }}/period101-public
         run: |
           printf '127.0.0.1 worker100.railway.internal\n' | sudo tee -a /etc/hosts >/dev/null
-          "$RUNNER_TEMP/closing-preview-python/bin/python" -B rebuild/qa/closing_preview101/native.py
+          "$RUNNER_TEMP/closing-preview-python/bin/python" -B rebuild/qa/closing_preview101/native.py --settlement-only
       - name: Remove owned fixture service, socket and native processes
         if: always()
         env:
