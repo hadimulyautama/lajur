@@ -13,7 +13,7 @@ BASE='7c6724f9d69ab37637db5e92a1d8c8fa7583ba48'
 FOUNDATION='07600ba7bf51844e28fda54996436843305de028'
 PROOF='224224736f42fa77d57d51c61f6622e4428017e0'
 sys.path[:0]=[str(ROOT/'rebuild'),str(ROOT/'rebuild/tools'),str(ROOT/'rebuild/qa/worker100'),str(Path(__file__).parent)]
-import bridge_source as b
+import pajak_pasangan75_source as b
 from app import financial_startup74 as prior,pajak_pasangan_startup as extension,pajak_pasangan as pair
 report={'scope':'native bridge calibration, not a hosted seal','status':'RUNNING','checks':[],'full_ci':False,'beta_writes':False}
 q=None
@@ -78,7 +78,7 @@ def main():
   with q.connect()as c:before=read_checks(c)
   check('exact predecessor all canonical checks',all(v['actual']==v['expected']for v in before.values()),count=len(before))
   baseline=canonical_digest()
-  plan=b.compose_bridge('draft_ppn_integrasi101',b.base.authorized_map());b.verify(plan)
+  plan=b.compose_bridge(b.VERSION,b.authorized_map());b.verify(plan)
   report['source']={k:getattr(plan,k)for k in ['version','contract_sha256','rendered_sha256','convention','registry_body_md5']}
   with q.connect()as c:
    with c.transaction():
@@ -107,7 +107,7 @@ def main():
     c.execute("SELECT lajur.buat_rekening('2291','PPN Keluaran sintetis','liabilitas','kredit','2000')")
   ids=[uuid4()for _ in range(6)]
   with q.connect('lajur_pilot_a')as c:
-   params=(*ids,0,'PPN-SYNTHETIC','PPN sintetis',date(2026,1,1),None,12,'1291','2291','Synthetic source','QA scope',False)
+   params=(*ids,0,'PPN-SYNTHETIC','PPN sintetis',date(2026,1,1),None,12,'1291','2291','https://jdih.kemenkeu.go.id/dok/uu-7-tahun-2021','Synthetic QA scope',False)
    saved=pair.save(c,params);replay=pair.save(c,params)
    check('paired canonical versions atomic and replay once',saved['replayed']is False and replay['replayed']is True and c.execute('SELECT count(*)FROM lajur.versi_pajak_pasangan').fetchone()==(1,)and c.execute('SELECT count(*)FROM lajur.versi_pajak').fetchone()==(2,))
    check('purchase and sale mapping are explicit and separate',c.execute('SELECT arah,akun FROM lajur.versi_pajak ORDER BY arah').fetchall()==[('beli','1291'),('jual','2291')])

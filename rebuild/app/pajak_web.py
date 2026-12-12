@@ -152,7 +152,7 @@ def daftar(request: Request, q: str = '', arah: str = '', status: str = 'aktif',
         return (pair_view.card(paired) if shown else '')+'<details><summary>Aturan lain dan pengaturan lanjutan</summary>'+legacy+'</details>'
 
     return web._stream_page('Katalog PPN', session, request, load, listing(q, arah, status, page),
-                            fixed=filters(q, arah, status))
+                            fixed=filters(q, arah, status), keep_scaffold_on_error=True)
 
 
 def account_choices(conn, direction=''):
