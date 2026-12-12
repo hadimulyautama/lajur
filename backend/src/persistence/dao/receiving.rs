@@ -66,6 +66,7 @@ pub enum Rpc {
     SalesReturnPreview,
     SalesReturnApply,
     SalesReturnStatus,
+    ClosingPreviewRead,
 }
 impl Rpc {
     fn writing(self)->bool {matches!(self,Self::Apply|Self::PurchaseApply|Self::AdvanceApply|Self::AdvanceCancel|Self::SupplierMoneyApply|Self::SupplierMoneyCancel|Self::LotConversionApply|Self::LotConversionCancel|Self::SalesReturnApply)}
@@ -79,6 +80,7 @@ pub fn unavailable() -> Failure {
 }
 fn unavailable_for(rpc: Rpc) -> Failure {
     match rpc {
+        Rpc::ClosingPreviewRead => Failure {code:"unavailable",field:String::new(),message:"Pratinjau Tutup Buku belum dapat dibaca. Tidak ada perubahan buku."},
         Rpc::SalesReturnRead|Rpc::SalesReturnPreview|Rpc::SalesReturnApply|Rpc::SalesReturnStatus => Failure {code:"unavailable",field:String::new(),message:"Retur Pengiriman belum tersedia; tidak ada perubahan dikonfirmasi."},
         Rpc::ConversionAvailabilityRead => Failure {code:"unavailable",field:String::new(),message:"Stok siap belum dapat diperiksa. Jumlah belum diketahui; coba lagi."},
         Rpc::LotConversionRead | Rpc::LotConversionPreview | Rpc::LotConversionApply | Rpc::LotConversionCancel => Failure { code: "unavailable", field: String::new(), message: "Konversi per lot belum tersedia; tidak ada perubahan dikonfirmasi." },
@@ -181,6 +183,7 @@ impl Dao {
             return Err(Failure::forbidden());
         }
         guard()?;
+        let closing=matches!(rpc,Rpc::ClosingPreviewRead);
         let purchasing=matches!(rpc,Rpc::PurchaseRead|Rpc::PurchasePreview|Rpc::PurchaseApply);
         let advances=matches!(rpc,Rpc::AdvanceRead|Rpc::AdvancePreview|Rpc::AdvanceApply|Rpc::AdvanceCancel);
         let supplier_money=matches!(rpc,Rpc::SupplierMoneyRead|Rpc::SupplierMoneyPreview|Rpc::SupplierMoneyApply|Rpc::SupplierMoneyCancel);
@@ -188,7 +191,7 @@ impl Dao {
         let conversion_availability=matches!(rpc,Rpc::ConversionAvailabilityRead);
         let sales_return=matches!(rpc,Rpc::SalesReturnRead|Rpc::SalesReturnPreview|Rpc::SalesReturnApply|Rpc::SalesReturnStatus);
         let unavailable=||unavailable_for(rpc);
-        let expected = (if conversion_availability {super::conversion_availability::REGISTRY_SHA}else if sales_return {super::sales_returns::REGISTRY_SHA}else if lot_conversion {super::lot_conversion::REGISTRY_SHA}else if supplier_money {super::supplier_money::REGISTRY_SHA}else if advances {super::advances::REGISTRY_SHA}else if purchasing {super::purchasing::REGISTRY_SHA}else{REGISTRY_SHA})
+        let expected = (if closing {super::closing_preview::REGISTRY_SHA}else if conversion_availability {super::conversion_availability::REGISTRY_SHA}else if sales_return {super::sales_returns::REGISTRY_SHA}else if lot_conversion {super::lot_conversion::REGISTRY_SHA}else if supplier_money {super::supplier_money::REGISTRY_SHA}else if advances {super::advances::REGISTRY_SHA}else if purchasing {super::purchasing::REGISTRY_SHA}else{REGISTRY_SHA})
             .filter(|v| {
                 v.len() == 64
                     && v.bytes()
@@ -241,13 +244,14 @@ impl Dao {
                 &&r.try_get::<String,_>("company").ok().as_deref()==Some(identity.company.as_str())
             };
             if !valid {return Err(Failure::forbidden());}
-            let present:bool=sqlx::query_scalar(if conversion_availability {super::conversion_availability::PRESENT_SQL}else if sales_return {super::sales_returns::PRESENT_SQL}else if lot_conversion {super::lot_conversion::PRESENT_SQL}else if supplier_money {super::supplier_money::PRESENT_SQL}else if advances {super::advances::PRESENT_SQL}else if purchasing {super::purchasing::PRESENT_SQL}else{"SELECT to_regprocedure('lajur.registri_penerimaan68()')IS NOT NULL"})
+            let present:bool=sqlx::query_scalar(if closing {super::closing_preview::PRESENT_SQL}else if conversion_availability {super::conversion_availability::PRESENT_SQL}else if sales_return {super::sales_returns::PRESENT_SQL}else if lot_conversion {super::lot_conversion::PRESENT_SQL}else if supplier_money {super::supplier_money::PRESENT_SQL}else if advances {super::advances::PRESENT_SQL}else if purchasing {super::purchasing::PRESENT_SQL}else{"SELECT to_regprocedure('lajur.registri_penerimaan68()')IS NOT NULL"})
                 .fetch_one(&mut *tx).await.map_err(|_|unavailable())?;
             if !present{return Err(unavailable());}
-            let observed:String=sqlx::query_scalar(if conversion_availability {super::conversion_availability::REGISTRY_SQL}else if sales_return {super::sales_returns::REGISTRY_SQL}else if lot_conversion {super::lot_conversion::REGISTRY_SQL}else if supplier_money {super::supplier_money::REGISTRY_SQL}else if advances {super::advances::REGISTRY_SQL}else if purchasing {super::purchasing::REGISTRY_SQL}else{"SELECT lajur.registri_penerimaan68()"}).fetch_one(&mut *tx).await.map_err(|_|unavailable())?;
+            let observed:String=sqlx::query_scalar(if closing {super::closing_preview::REGISTRY_SQL}else if conversion_availability {super::conversion_availability::REGISTRY_SQL}else if sales_return {super::sales_returns::REGISTRY_SQL}else if lot_conversion {super::lot_conversion::REGISTRY_SQL}else if supplier_money {super::supplier_money::REGISTRY_SQL}else if advances {super::advances::REGISTRY_SQL}else if purchasing {super::purchasing::REGISTRY_SQL}else{"SELECT lajur.registri_penerimaan68()"}).fetch_one(&mut *tx).await.map_err(|_|unavailable())?;
             if observed!=expected{return Err(unavailable());}
             guard()?;
             let result:Json<Value>=match rpc {
+                Rpc::ClosingPreviewRead=>sqlx::query_scalar(super::closing_preview::SNAPSHOT_SQL).bind(Json(payload)).fetch_one(&mut *tx).await,
                 Rpc::Read=>sqlx::query_scalar("SELECT lajur.baca_penerimaan_barang68($1::text,$2::jsonb)").bind(kind.ok_or_else(unavailable)?).bind(Json(payload)).fetch_one(&mut *tx).await,
                 Rpc::Preview=>sqlx::query_scalar("SELECT lajur.pratinjau_penerimaan_barang68($1::jsonb)").bind(Json(payload)).fetch_one(&mut *tx).await,
                 Rpc::Apply=>sqlx::query_scalar("SELECT lajur.simpan_penerimaan_barang68($1::jsonb)").bind(Json(payload)).fetch_one(&mut *tx).await,
@@ -346,3 +350,5 @@ mod failure_tests {
 #[cfg(test)]mod conversion_availability_tests {
     #[test]fn stock_read_cannot_open_write_transaction(){assert!(!super::Rpc::ConversionAvailabilityRead.writing());}
 }
+
+#[cfg(test)]mod closing_preview_tests {#[test]fn closing_preview_rpc_is_never_a_writer(){assert!(!super::Rpc::ClosingPreviewRead.writing());}}

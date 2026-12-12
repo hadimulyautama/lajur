@@ -1,0 +1,61 @@
+name: Lajur — PPN successor bridge native delta
+on:
+  pull_request:
+    types: [opened, synchronize, reopened]
+    paths:
+      - '.github/workflows/ppn-bridge-native.yml'
+      - 'rebuild/qa/pajak_pasangan101/**'
+permissions:
+  contents: read
+jobs:
+  native-bridge:
+    if: github.event.pull_request.base.sha == '7c6724f9d69ab37637db5e92a1d8c8fa7583ba48' && github.event.pull_request.head.repo.full_name == 'hadimulyautama/lajur'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    services:
+      postgres:
+        image: postgres:18.7-bookworm@sha256:1cb81a9168d2cbd336f29a4a363d121929e32d5d448dd5cab596bf6253372e86
+        env:
+          POSTGRES_USER: postgres
+          POSTGRES_DB: postgres
+          POSTGRES_PASSWORD: ppn-ci-${{ github.run_id }}-${{ github.run_attempt }}
+        ports: ['127.0.0.1:5432:5432']
+        volumes: ['/tmp/lajur-period101-socket:/var/run/postgresql']
+        options: >-
+          --cpus 0.5 --memory 500000000 --memory-swap 500000000
+          --health-cmd "pg_isready -U postgres -d template1"
+          --health-interval 5s --health-timeout 5s --health-retries 12
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          ref: ${{ github.event.pull_request.head.sha }}
+          fetch-depth: 0
+          persist-credentials: false
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          ref: 07600ba7bf51844e28fda54996436843305de028
+          path: qa-foundation
+          persist-credentials: false
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          ref: 224224736f42fa77d57d51c61f6622e4428017e0
+          path: qa-proofs
+          persist-credentials: false
+      - name: Install pinned existing application driver
+        run: |
+          python3 -m venv "$RUNNER_TEMP/ppn-bridge-python"
+          "$RUNNER_TEMP/ppn-bridge-python/bin/pip" install -r rebuild/requirements.txt
+      - name: One owned synthetic bridge calibration; no previous suite rerun
+        env:
+          PPN_NATIVE_SCOPE: OWNED_SYNTHETIC_BRIDGE_ONLY
+          PPN_NATIVE_OUT: ${{ runner.temp }}/ppn-bridge-public
+          FIXTURE_CONTAINER: ${{ job.services.postgres.id }}
+          FIXTURE_ADMIN_PASSWORD: ppn-ci-${{ github.run_id }}-${{ github.run_attempt }}
+        run: '"$RUNNER_TEMP/ppn-bridge-python/bin/python" -B rebuild/qa/pajak_pasangan101/native_bridge.py'
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        if: always()
+        with:
+          name: ppn-bridge-native-${{ github.event.pull_request.head.sha }}
+          path: ${{ runner.temp }}/ppn-bridge-public
+          if-no-files-found: error
+          retention-days: 3

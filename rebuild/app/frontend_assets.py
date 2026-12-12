@@ -24,9 +24,9 @@ def configured_root():
     candidates=[base.parents[1]/'frontend'/'dist',base.parents[2]/'frontend'/'dist']
     return next((p for p in candidates if (p/'.vite'/'manifest.json').is_file()),candidates[0])
 
-@lru_cache(maxsize=3)
+@lru_cache(maxsize=8)
 def artifact(entry_name="src/picker-entry.tsx"):
-    if entry_name not in ("src/picker-entry.tsx","index.html","src/purchasing/main.tsx","src/lot-conversion/main.tsx","src/sales-returns/main.tsx"):return None
+    if entry_name not in ("src/picker-entry.tsx","index.html","src/purchasing/main.tsx","src/lot-conversion/main.tsx","src/sales-returns/main.tsx","src/closing-preview/main.tsx"):return None
     root=configured_root()
     try:
         manifest=json.loads((root/'.vite'/'manifest.json').read_text())
@@ -85,10 +85,17 @@ def sales_returns_markup():
     script,styles,_=assets
     return ''.join('<link rel="stylesheet" href="'+escape(PREFIX+name,quote=True)+'">'for name in styles)+'<script type="module" src="'+escape(PREFIX+script,quote=True)+'"></script>'
 
+def closing_preview_markup():
+    if os.getenv('LAJUR_CLOSING_PREVIEW_ENABLED')!='1':return ''
+    assets=artifact('src/closing-preview/main.tsx')
+    if assets is None:return ''
+    script,styles,_=assets
+    return ''.join('<link rel="stylesheet" href="'+escape(PREFIX+name,quote=True)+'">'for name in styles)+'<script type="module" src="'+escape(PREFIX+script,quote=True)+'"></script>'
+
 @router.get(PREFIX+'{name:path}')
 def asset(name:str):
     paths={}
-    for entry_name in ('src/picker-entry.tsx','index.html','src/purchasing/main.tsx','src/lot-conversion/main.tsx','src/sales-returns/main.tsx'):
+    for entry_name in ('src/picker-entry.tsx','index.html','src/purchasing/main.tsx','src/lot-conversion/main.tsx','src/sales-returns/main.tsx','src/closing-preview/main.tsx'):
         assets=artifact(entry_name)
         if assets:paths.update(assets[2])
     path=paths.get(name)
