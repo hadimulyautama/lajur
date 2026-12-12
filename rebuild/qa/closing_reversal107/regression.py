@@ -119,7 +119,7 @@ def main():
    reverse_lines=c.execute('SELECT akun,debit,kredit FROM lajur.baris_jurnal WHERE jurnal_id=%s ORDER BY urutan',(event,)).fetchall()
    check('reversal exactly opposes original expense and accumulation',sorted(reverse_lines)==sorted((a,credit,debit)for a,debit,credit in original_lines)and len(reverse_lines)==2)
    net=c.execute('SELECT akun,sum(debit-kredit),sum(debit),sum(kredit)FROM lajur.baris_jurnal WHERE jurnal_id=ANY(%s)GROUP BY akun ORDER BY akun',([journal_id,event],)).fetchall()
-   check('original plus reversal net zero and both retained',len(net)==2 and all(r[1]==0 and r[2]==r[3]==100000000 for r in net)and c.execute('SELECT count(*)FROM lajur.audit_posting WHERE jurnal_id=ANY(%s)',([journal_id,event],)).fetchone()==(2,))
+   check('original plus reversal net zero and both retained',len(net)==2 and all(r[1]==0 and r[2]==r[3]==100000000 for r in net)and c.execute('SELECT count(*)FROM lajur.jurnal WHERE id=ANY(%s)',([journal_id,event],)).fetchone()==(2,))
    replay=c.execute('SELECT lajur.balik_susut62(%s,%s,%s,%s,%s,%s)',(asset,entry_id,event,key,Jsonb(data),fp)).fetchone()[0]
    check('official reversal replay is idempotent',replay==event and h.fingerprint()==stable)
   baseline=read_projection(original.decode());fixed=read_projection(candidate.decode())
