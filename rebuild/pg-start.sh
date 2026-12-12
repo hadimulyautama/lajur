@@ -17,7 +17,7 @@ echo 'STAGE scope_ready' >&2
 mode=${LAJUR_PG_MODE:-socket}
 action=${LAJUR_PILOT_ACTION:-}
 case "$mode" in socket|private-tls) ;; *) fail ;; esac
-case "$action" in ''|install-synthetic|verify-existing) ;; *) fail ;; esac
+case "$action" in ''|install-synthetic|verify-existing|apply-reviewed75) ;; *) fail ;; esac
 if [ "$mode" = private-tls ]; then
     domain=${RAILWAY_PRIVATE_DOMAIN:-}
     case "$domain" in ''|*[!a-z0-9.-]*|.*|*..*) fail ;; *.railway.internal) ;; *) fail ;; esac
@@ -49,7 +49,7 @@ HBA
     chmod 600 "$tlsdir/server.key"
 fi
 unset LAJUR_PG_CERT_PEM LAJUR_PG_KEY_PEM LAJUR_PG_CA_PEM
-if [ "$action" = install-synthetic ] || [ "$action" = verify-existing ]; then
+if [ "$action" = install-synthetic ] || [ "$action" = verify-existing ] || [ "$action" = apply-reviewed75 ]; then
     /usr/local/bin/docker-entrypoint.sh postgres -c listen_addresses= -c unix_socket_permissions=0770 &
     child=$!
     trap 'kill -TERM "$child" 2>/dev/null || :; wait "$child" 2>/dev/null || :; exit 143' TERM INT
@@ -65,6 +65,8 @@ if [ "$action" = install-synthetic ] || [ "$action" = verify-existing ]; then
     echo 'STAGE socket_ready' >&2
     if [ "$action" = install-synthetic ]; then
         module=app.pasang_pilot
+    elif [ "$action" = apply-reviewed75 ]; then
+        module=app.startup75
     else
         module=app.verify_pilot
     fi
@@ -73,6 +75,15 @@ if [ "$action" = install-synthetic ] || [ "$action" = verify-existing ]; then
         wait "$child" 2>/dev/null || :
         fail
     fi
+    if [ "$action" = apply-reviewed75 ]; then
+        # Validate the minimum compatible reader through its original read-only mode.
+        if ! gosu postgres /usr/bin/env LAJUR_PILOT_ACTION=verify-existing PYTHONPATH=/app /usr/local/bin/python -B -m app.verify_pilot; then
+            kill -TERM "$child" 2>/dev/null || :
+            wait "$child" 2>/dev/null || :
+            fail
+        fi
+        echo 'STAGE approved75_and_reader_verified' >&2
+    fi
     echo 'STAGE installation_complete' >&2
     kill -TERM "$child" 2>/dev/null || fail
     wait "$child" || fail
@@ -80,6 +91,7 @@ if [ "$action" = install-synthetic ] || [ "$action" = verify-existing ]; then
 fi
 unset LAJUR_PILOT_IDENTITY_PASSWORD LAJUR_PILOT_A_ROLE_PASSWORD LAJUR_PILOT_B_ROLE_PASSWORD
 unset LAJUR_PILOT_A_LOGIN_PASSWORD LAJUR_PILOT_B_LOGIN_PASSWORD LAJUR_PILOT_ACTION
+unset LAJUR_MIGRATION75_EXPECTED_SHA LAJUR_MIGRATION75_OPERATION
 if [ "$mode" = socket ]; then
     exec /usr/local/bin/docker-entrypoint.sh postgres -c listen_addresses= -c unix_socket_permissions=0770
 fi
