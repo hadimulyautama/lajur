@@ -3,7 +3,7 @@ Runs only in the official Actions owned PG18.7 service; no hosted database.
 Existing closing/positive-due suites are reused and never invoked here.
 """
 from __future__ import annotations
-import ast,hashlib,importlib.util,json,os,re,secrets,shutil,subprocess,sys,tempfile,time,traceback
+import asyncio,ast,hashlib,importlib.util,json,os,re,secrets,shutil,subprocess,sys,tempfile,time,traceback
 from datetime import date
 from pathlib import Path
 from uuid import uuid4
