@@ -119,6 +119,12 @@ export interface components {
                 /** @constant */
                 write: false;
             };
+            /** @constant */
+            readonly api_version?: "1";
+            /** Format: uuid */
+            readonly actor_id?: string;
+            /** @description Optional compatibility field from existing staff bootstrap; preview has no write operation. */
+            readonly csrf_token?: string;
         };
     };
     responses: never;

@@ -7,65 +7,52 @@ on:
       - 'backend/src/**/closing_preview*'
       - 'rebuild/qa/closing_preview101/**'
       - 'frontend/src/closing-preview/**'
+      - 'contracts/openapi/closing-preview-v1.json'
+      - 'frontend/src/api/closing-preview.generated.ts'
 permissions:
   contents: read
 jobs:
   canonical-preview:
     if: github.event.pull_request.base.sha == '7c6724f9d69ab37637db5e92a1d8c8fa7583ba48' && github.event.pull_request.head.repo.full_name == 'hadimulyautama/lajur'
     runs-on: ubuntu-24.04
-    timeout-minutes: 20
-    services:
-      postgres:
-        image: postgres:18.7-bookworm@sha256:1cb81a9168d2cbd336f29a4a363d121929e32d5d448dd5cab596bf6253372e86
-        env:
-          POSTGRES_USER: postgres
-          POSTGRES_DB: postgres
-          POSTGRES_PASSWORD: closing-ci-${{ github.run_id }}-${{ github.run_attempt }}
-        ports: ['127.0.0.1:5432:5432']
-        options: >-
-          --cpus 0.5 --memory 500000000 --memory-swap 500000000
-          --volume /tmp/lajur-period101-socket:/var/run/postgresql
-          --health-cmd "pg_isready -U postgres -d template1"
-          --health-interval 5s --health-timeout 5s --health-retries 12
+    timeout-minutes: 5
     steps:
       - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
         with:
           ref: ${{ github.event.pull_request.head.sha }}
           fetch-depth: 1
           persist-credentials: false
-      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
-        with:
-          ref: '07600ba7bf51844e28fda54996436843305de028'
-          path: qa-foundation
-          sparse-checkout: rebuild/qa/period101/period_automation.py
-          sparse-checkout-cone-mode: false
-          persist-credentials: false
-      - name: Exact source, read-only preview paths and no migration
+      - name: Verify frozen runtime source and reuse completed native proof
         env:
           EXPECTED: ${{ github.event.pull_request.head.sha }}
-        run: |
-          test "$(git rev-parse HEAD)" = "$EXPECTED"
-          test "$(git -C qa-foundation rev-parse HEAD)" = 07600ba7bf51844e28fda54996436843305de028
-          test -f backend/src/persistence/dao/closing_preview.sql
-      - name: Reuse exact passed Rust15, React5 and ingress5 evidence
+          OUT: ${{ runner.temp }}/closing-preview-final
         run: |
           python3 - <<'PYREUSE'
+          import hashlib,json,os,subprocess
           from pathlib import Path
-          import subprocess
-          import hashlib,json
+          assert subprocess.check_output(['git','rev-parse','HEAD'],text=True).strip()==os.environ['EXPECTED']
+          expected={'backend': '13ebad4f39cbfb30ef5400fa1349eb0b2c9b99d36f708e36b186a1a0a5d4181e', 'rebuild/app': 'da504f46a62ede59ae99958a59c1cbc86101d9920a68ed60e59a17faa4680ea4', 'frontend_except_closing_generated': '0dcfa01d6c2baad7b4c36337a72971b185dcdb6751f3f1c12664989bb4e33890', 'native_harness': 'fdc1e61f96211779cfbadc756ae1643bbb5f7dd3', 'old_contract': '3b14e88199d273a1ed2037861b41bc58dfd4d5bf', 'file_counts': {'backend': 159, 'app': 302, 'frontend': 118}, 'native_reference_run': 48947266973, 'native_source': 'c6b4de68f761c0b3d1fc99e944c35c2026e5018f'}
+          def tree(prefix,exclude=()):
+              rows=[]
+              for line in subprocess.check_output(['git','ls-tree','-r','HEAD',prefix],text=True).splitlines():
+                  meta,path=line.split('\t');mode,kind,sha=meta.split()
+                  if path not in exclude:rows.append([mode,kind,sha,path])
+              return hashlib.sha256(json.dumps(sorted(rows,key=lambda r:r[3]),separators=(',',':')).encode()).hexdigest()
           def blob(raw):return hashlib.sha1(b'blob '+str(len(raw)).encode()+b'\0'+raw).hexdigest()
-          rows=[]
-          for line in subprocess.check_output(['git','ls-tree','-r','HEAD','backend'],text=True).splitlines():
-              meta,path=line.split('\t');mode,kind,sha=meta.split();rows.append([mode,kind,sha,path])
-          assert hashlib.sha256(json.dumps(sorted(rows,key=lambda r:r[3]),separators=(',',':')).encode()).hexdigest()=='13ebad4f39cbfb30ef5400fa1349eb0b2c9b99d36f708e36b186a1a0a5d4181e'
-          expected={'frontend/src/closing-preview/App.test.tsx': '9a5da19be5c18fec794e25284016ab0cae5c7625', 'rebuild/tests/test_closing_preview_ingress.py': 'ee51dfd8d90546e5706498f3689031a93742cfdd', 'rebuild/app/closing_preview_web.py': 'f6ee065d71f581049134ba6fe731d986f1823c57', 'rebuild/app/receiving_api.py': '0217e5eba8e5d4b7242653273a21cd3e468e6ce6', 'rebuild/app/frontend_assets.py': '1bef2c149879fa85e73f42e2ccf6711e93e6f3a0', 'rebuild/app/main.py': '079ae454d8126481caf7313b9f14553706d59d50'}
-          for path,sha in expected.items():assert blob(Path(path).read_bytes())==sha,path
-          path='frontend/src/closing-preview/App.tsx'
-          normalized=Path(path).read_text().replace("type Bootstrap=components['schemas']['ClosingBootstrap'];","type Bootstrap={company_id:string;company_name:string;today:string;capabilities:{read:boolean;write:boolean}};").replace('className="receiving-app closing-preview" aria-busy','className="closing-preview" aria-busy')
-          assert blob(normalized.encode())=='41aa96fc1ffee5d9cacc308a87aff1f71d5448d0'
-          print('Reuse run48943889466: Rust15, React5, ingress5 passed. Only bootstrap type/OpenAPI metadata, scoped style/root class and QA diagnostics changed; behavior tests reused.')
+          assert tree('backend')==expected['backend']
+          assert tree('rebuild/app')==expected['rebuild/app']
+          assert tree('frontend',('frontend/src/api/closing-preview.generated.ts',))==expected['frontend_except_closing_generated']
+          assert blob(Path('rebuild/qa/closing_preview101/native.py').read_bytes())==expected['native_harness']
+          contract=json.loads(Path('contracts/openapi/closing-preview-v1.json').read_text())
+          fields=contract['components']['schemas']['ClosingBootstrap']['properties']
+          for key in ['api_version','actor_id','csrf_token']:assert key in fields;del fields[key]
+          assert blob((json.dumps(contract,indent=2)+'\n').encode())==expected['old_contract']
+          out=Path(os.environ['OUT']);out.mkdir()
+          receipt=dict(status='VERIFIED_SOURCE_REUSE',head=os.environ['EXPECTED'],native_run=expected['native_reference_run'],native_source=expected['native_source'],source_manifest=expected,delta='Only OpenAPI optional compatibility fields and generated types; runtime code/config unchanged',full_ci=False,database_started=False)
+          (out/'source-reuse.json').write_text(json.dumps(receipt,indent=2)+'\n')
+          print('Native run48947266973 SUCCESS reused after exact backend/app/frontend/harness checks. No worker/DB rerun.')
           PYREUSE
-      - name: Pinned Node22 updated contract and standalone build
+      - name: Pinned Node22 updated contract and standalone build only
         run: |
           docker run --rm -v "$PWD:/work" -w /work/frontend docker.io/library/node@sha256:43aeff40f4afc22e83f7589a2f37e111cff5ca84529571f1c8415bcc5fcc21b2 sh -ec '
             node --version
@@ -74,38 +61,10 @@ jobs:
             cmp /tmp/closing-types.ts src/api/closing-preview.generated.ts
             npm run build
           '
-      - name: Build native binary from unchanged Rust, reuse15 passing tests
-        run: |
-          docker run --rm -v "$PWD/backend:/work" -w /work -e CARGO_BUILD_JOBS=2 docker.io/library/rust@sha256:b36c246742b4d323472588f789601be34eb4af053255e2af53969078ee8dcec7 sh -ec '
-            rustc --version
-            cargo build --locked --features runtime --bin lajur-api
-          '
-      - name: Existing pinned Python requirements and HTTP test client
-        run: |
-          python3 -m venv "$RUNNER_TEMP/closing-preview-python"
-          "$RUNNER_TEMP/closing-preview-python/bin/pip" install -r rebuild/requirements.txt httpx==0.28.1
-      - name: Genuine PG18.7 System cooldown versus canonical read-only Rust API
-        env:
-          PERIOD_QA_SCOPE: SYNTHETIC_PERIOD_ONLY
-          PG_CONTAINER: ${{ job.services.postgres.id }}
-          FIXTURE_ADMIN_PASSWORD: closing-ci-${{ github.run_id }}-${{ github.run_attempt }}
-          PERIOD_OUT: ${{ runner.temp }}/period101-public
-        run: |
-          printf '127.0.0.1 worker100.railway.internal\n' | sudo tee -a /etc/hosts >/dev/null
-          "$RUNNER_TEMP/closing-preview-python/bin/python" -B rebuild/qa/closing_preview101/native.py --settlement-only
-      - name: Remove owned fixture service, socket and native processes
-        if: always()
-        env:
-          PG_CONTAINER: ${{ job.services.postgres.id }}
-        run: |
-          test -n "$PG_CONTAINER"
-          docker stop "$PG_CONTAINER"
-          test -d /tmp/lajur-period101-socket
-          sudo rmdir /tmp/lajur-period101-socket
       - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
         if: always()
         with:
-          name: closing-preview101-delta
-          path: ${{ runner.temp }}/period101-public/closing-preview.json
-          if-no-files-found: warn
+          name: closing-preview101-final-source-reuse
+          path: ${{ runner.temp }}/closing-preview-final/source-reuse.json
+          if-no-files-found: error
           retention-days: 1

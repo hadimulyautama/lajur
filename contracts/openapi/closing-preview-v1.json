@@ -457,6 +457,23 @@
               "write"
             ],
             "additionalProperties": false
+          },
+          "api_version": {
+            "type": "string",
+            "const": "1",
+            "readOnly": true
+          },
+          "actor_id": {
+            "type": "string",
+            "format": "uuid",
+            "readOnly": true
+          },
+          "csrf_token": {
+            "type": "string",
+            "minLength": 40,
+            "maxLength": 100,
+            "readOnly": true,
+            "description": "Optional compatibility field from existing staff bootstrap; preview has no write operation."
           }
         },
         "required": [
