@@ -1,4 +1,4 @@
-name: Lajur — startup108 actual migration driver delta
+name: Lajur — startup108 actual entrypoint delta
 on:
   pull_request:
     types: [opened, synchronize, reopened]
@@ -8,7 +8,7 @@ on:
 permissions:
   contents: read
 jobs:
-  native-startup75:
+  native-wrapper75:
     if: github.event.pull_request.base.sha == '482896a9ec8345ca91ff3f3d967c764c474cb334' && github.event.pull_request.head.repo.full_name == 'hadimulyautama/lajur' && github.event.pull_request.head.repo.private
     runs-on: ubuntu-24.04
     timeout-minutes: 15
@@ -31,13 +31,14 @@ jobs:
         run: docker build -f rebuild/Dockerfile.pg-runtime -t "lajur-owned108:$GITHUB_RUN_ID" .
       - name: Start one owned PG18.7 fixture with Unix peer auth and no network
         run: |
-          docker run -d --name "lajur-owned108-$GITHUB_RUN_ID" --label "lajur.qa.run=$GITHUB_RUN_ID" --network none --cpus .5 --memory 500000000 --memory-swap 500000000 -e PGDATA=/var/lib/postgresql/18/docker -e "POSTGRES_PASSWORD=owned108-$GITHUB_RUN_ID-$GITHUB_RUN_ATTEMPT" -e 'POSTGRES_INITDB_ARGS=--auth-local=peer --auth-host=scram-sha-256' --entrypoint /usr/local/bin/docker-entrypoint.sh "lajur-owned108:$GITHUB_RUN_ID" postgres -c listen_addresses= -c unix_socket_permissions=0770
+          docker run -d --name "lajur-owned108-$GITHUB_RUN_ID" --label "lajur.qa.run=$GITHUB_RUN_ID" --network none --init --cpus .5 --memory 500000000 --memory-swap 500000000 -e PGDATA=/var/lib/postgresql/18/docker -e "POSTGRES_PASSWORD=owned108-$GITHUB_RUN_ID-$GITHUB_RUN_ATTEMPT" -e 'POSTGRES_INITDB_ARGS=--auth-local=peer --auth-host=scram-sha-256' --entrypoint /bin/sh "lajur-owned108:$GITHUB_RUN_ID" -c 'exec sleep infinity'
+          docker exec -d "lajur-owned108-$GITHUB_RUN_ID" /usr/local/bin/docker-entrypoint.sh postgres -c listen_addresses= -c unix_socket_permissions=0770
           for i in $(seq 1 60); do
             if docker exec -u postgres "lajur-owned108-$GITHUB_RUN_ID" pg_isready -q -U postgres -d postgres; then exit 0; fi
             sleep 1
           done
           exit 1
-      - name: Reuse exact native ownership proof and run only new driver delta
+      - name: Reuse exact ownership/driver proofs and run only actual startup wrapper delta
         env:
           CANDIDATE_SHA: ${{ github.event.pull_request.head.sha }}
         run: |
@@ -47,6 +48,8 @@ jobs:
           raw=Path('rebuild/qa/startup108/REUSED-OWNERSHIP109.json').read_bytes()
           assert hashlib.sha256(raw).hexdigest()=='65d5c394da6a18fc2d8d56ccf6ff1a2921051215afc55867a6f9f77d46ea8ea8'
           r=json.loads(raw);assert r['head']=='8e788a2e944be50ddf5aa0e275d9e15efb4fe961'and len(r['checks'])==15 and all(x['status']=='PASS'for x in r['checks'])and all(r['cleanup'].values())
+          raw=Path('rebuild/qa/startup108/REUSED-DRIVER75.json').read_bytes();assert hashlib.sha256(raw).hexdigest()=='02091eebcf8d095c018077ff838efba355c3490c4c2396eb81e1a0c654e776a6'
+          r=json.loads(raw);assert r['head']=='13451c82c69dcaee8796ddae4b2dd5416f51ad0d'and len(r['checks'])==11 and all(x['status']=='PASS'for x in r['checks'])and all(r['cleanup'].values())
           PY_REUSE
           docker exec "lajur-owned108-$GITHUB_RUN_ID" mkdir -p /qa108/src/rebuild /qa108/src/backend
           docker cp rebuild/tools "lajur-owned108-$GITHUB_RUN_ID:/qa108/src/rebuild/tools"
@@ -60,7 +63,7 @@ jobs:
           docker exec "lajur-owned108-$GITHUB_RUN_ID" mkdir -p /qa108/src/docs/qa/payment_correction73
           docker cp docs/qa/payment_correction73/PIN-SEALED.json "lajur-owned108-$GITHUB_RUN_ID:/qa108/src/docs/qa/payment_correction73/PIN-SEALED.json"
           docker cp rebuild/qa/startup108/native_startup75.py "lajur-owned108-$GITHUB_RUN_ID:/qa108/native_startup75.py"
-          timeout 300 docker exec -u postgres -e LAJUR_NATIVE_SCOPE=OWNED_ACTIONS_SOCKET_ONLY -e "GITHUB_RUN_ID=$GITHUB_RUN_ID" -e "CANDIDATE_SHA=$CANDIDATE_SHA" "lajur-owned108-$GITHUB_RUN_ID" /usr/local/bin/python -B /qa108/native_startup75.py
+          timeout 300 python3 -B rebuild/qa/startup108/native_wrapper.py
       - name: Always remove only this owned fixture container and its volumes
         if: always()
         run: |

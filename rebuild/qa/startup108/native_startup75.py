@@ -22,9 +22,10 @@ def seed():
  from purchasing69_source import predecessor
  migrations=Path('/qa108/src/rebuild/migrations')
  roles=['lajur_pilot_identity','lajur_pilot_a','lajur_pilot_b','web_login_a','web_login_b']
+ auth=dict(zip(roles,[secrets.token_urlsafe(36)for _ in roles]));
  with admin()as c:
   core.physical(c) # genuine local admin socket, unchanged source guard
-  install(c,[secrets.token_urlsafe(36)for _ in roles],*[(migrations/n).read_bytes()for n in ['0001_draf.sql','0002_sesi_rekening.sql','0003_jurnal.sql']],local_socket=True)
+  install(c,[auth[r]for r in roles],*[(migrations/n).read_bytes()for n in ['0001_draf.sql','0002_sesi_rekening.sql','0003_jurnal.sql']],local_socket=True)
   c.execute('CREATE ROLE lajur_automation_executor NOLOGIN NOINHERIT NOSUPERUSER NOCREATEDB NOCREATEROLE NOREPLICATION NOBYPASSRLS')
   with c.transaction():
    c.execute('SET LOCAL ROLE lajur_pilot_owner');c.execute('CREATE TABLE lajur.migrasi_modul(versi text PRIMARY KEY,sha256 text NOT NULL)')
@@ -50,9 +51,11 @@ def seed():
    d=uuid4();amount=1000 if role.endswith('_a')else 2000
    c.execute('INSERT INTO lajur.draf(id,perusahaan_id,dibuat_oleh,keterangan,baris)VALUES(%s,%s,%s,%s,%s)',(d,company,actor,'startup75 synthetic',Jsonb([dict(akun='1110',debit=amount,kredit=0),dict(akun='3100',debit=0,kredit=amount)])))
    c.execute('SELECT lajur.posting_draf(%s,1,%s,%s)',(d,today,uuid4()))
-  with admin()as c:provision(c,company,secrets.token_urlsafe(40),enable=True)
+  with admin()as c:
+   secret=secrets.token_urlsafe(40);binding=provision(c,company,secret,enable=True);auth[binding['role']]=secret
  with admin()as c:
   check('canonical74 seeded with real posted journals and System identities for two tenants',c.execute('SELECT count(DISTINCT perusahaan_id),count(*)FROM lajur.jurnal').fetchone()==(2,2)and c.execute('SELECT count(*)FROM lajur.eksekutor_perusahaan41').fetchone()==(2,))
+ return auth
 def main():
  assert os.environ.get('LAJUR_NATIVE_SCOPE')=='OWNED_ACTIONS_SOCKET_ONLY'and os.environ.get('GITHUB_RUN_ID','').isdigit()
  assert os.geteuid()!=0 and not any(k.startswith('RAILWAY_')for k in os.environ)
