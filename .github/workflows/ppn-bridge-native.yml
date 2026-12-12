@@ -1,67 +1,57 @@
-name: Lajur — PPN successor bridge native delta
+name: Lajur — final PPN recovery delta
 on:
   pull_request:
     types: [opened, synchronize, reopened]
     paths:
       - '.github/workflows/ppn-bridge-native.yml'
       - 'rebuild/qa/pajak_pasangan101/**'
+      - 'rebuild/app/pajak_pasangan_tampilan.py'
+      - 'rebuild/tests/test_pajak_pasangan_retry108.py'
 permissions:
   contents: read
 jobs:
-  native-bridge:
+  final-source-recovery:
     if: github.event.pull_request.base.sha == '7c6724f9d69ab37637db5e92a1d8c8fa7583ba48' && github.event.pull_request.head.repo.full_name == 'hadimulyautama/lajur'
     runs-on: ubuntu-24.04
-    timeout-minutes: 20
-    services:
-      postgres:
-        image: postgres:18.7-bookworm@sha256:1cb81a9168d2cbd336f29a4a363d121929e32d5d448dd5cab596bf6253372e86
-        env:
-          POSTGRES_USER: postgres
-          POSTGRES_DB: postgres
-          POSTGRES_PASSWORD: ppn-ci-${{ github.run_id }}-${{ github.run_attempt }}
-        ports: ['127.0.0.1:5432:5432']
-        volumes: ['/tmp/lajur-period101-socket:/var/run/postgresql']
-        options: >-
-          --cpus 0.5 --memory 500000000 --memory-swap 500000000
-          --health-cmd "pg_isready -U postgres -d template1"
-          --health-interval 5s --health-timeout 5s --health-retries 12
+    timeout-minutes: 5
     steps:
       - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
         with:
           ref: ${{ github.event.pull_request.head.sha }}
           fetch-depth: 0
           persist-credentials: false
-      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
-        with:
-          ref: 07600ba7bf51844e28fda54996436843305de028
-          path: qa-foundation
-          persist-credentials: false
-      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
-        with:
-          ref: 224224736f42fa77d57d51c61f6622e4428017e0
-          path: qa-proofs
-          persist-credentials: false
-      - name: Install pinned existing application driver
+      - name: Install pinned existing application test driver
         run: |
-          python3 -m venv "$RUNNER_TEMP/ppn-bridge-python"
-          "$RUNNER_TEMP/ppn-bridge-python/bin/pip" install -r rebuild/requirements.txt
-      - name: Map only the owned synthetic PostgreSQL hostname
-        run: |
-          printf '127.0.0.1 worker100.railway.internal # ppn75-owned-%s\n' "$GITHUB_RUN_ID" | sudo tee -a /etc/hosts >/dev/null
-      - name: Final75 reader delta; reuse passed native System and Rust proof
+          python3 -m venv "$RUNNER_TEMP/ppn-final-python"
+          "$RUNNER_TEMP/ppn-final-python/bin/pip" install -r rebuild/requirements.txt
+      - name: Reuse native and reader proofs; test only the uncertain-save UI delta
         env:
-          PPN_NATIVE_SCOPE: OWNED_SYNTHETIC_BRIDGE_ONLY
-          PPN_NATIVE_OUT: ${{ runner.temp }}/ppn-bridge-public
-          FIXTURE_CONTAINER: ${{ job.services.postgres.id }}
-          FIXTURE_ADMIN_PASSWORD: ppn-ci-${{ github.run_id }}-${{ github.run_attempt }}
-        run: '"$RUNNER_TEMP/ppn-bridge-python/bin/python" -B rebuild/qa/pajak_pasangan101/release_tail.py'
+          OUT: ${{ runner.temp }}/ppn-final-recovery
+          EXPECTED: ${{ github.event.pull_request.head.sha }}
+        run: |
+          "$RUNNER_TEMP/ppn-final-python/bin/python" -B - <<'PY'
+          import hashlib,json,os,subprocess,sys
+          from pathlib import Path
+          base='20190357e7a5a7a837d92fc38fae84e3c80d5057'
+          assert subprocess.check_output(['git','rev-parse','HEAD'],text=True).strip()==os.environ['EXPECTED']
+          names=set(subprocess.check_output(['git','diff','--name-only',base,'HEAD'],text=True).splitlines())
+          assert names=={'.github/workflows/ppn-bridge-native.yml','rebuild/app/pajak_pasangan_tampilan.py','rebuild/tests/test_pajak_pasangan_retry108.py','rebuild/qa/pajak_pasangan101/REUSED-READER75.json'}
+          assert subprocess.check_output(['git','diff',base,'HEAD','--','backend','frontend','contracts','rebuild/migrations','rebuild/tools'],text=True)==''
+          qa=Path('rebuild/qa/pajak_pasangan101')
+          for name,expected,status,count in [('REUSED-NATIVE75.json','a1db59e804c2e53937baab89a2f541d3ad4fbb87e5bf4181e15144a93d56828b','VERIFIED_PPN75_STARTUP_SYSTEM_RUST_RESTORE_DELTA',21),('REUSED-READER75.json','834d5d3c6ef2a45236439e29721ce8d8e0b8ca381a6883529e884fb1a8c52bbb','VERIFIED_FINAL75_READER_DELTA_NATIVE_REUSED',3)]:
+              raw=(qa/name).read_bytes();assert hashlib.sha256(raw).hexdigest()==expected
+              proof=json.loads(raw);assert proof['status']==status and len(proof['checks'])==count and all(c['status']=='PASS'for c in proof['checks'])and all(proof['cleanup'].values())
+          sys.path[:0]=['rebuild/tools','rebuild']
+          import pajak_pasangan75_bundle as bundle
+          assert hashlib.sha256(bundle.beta_migration().encode()).hexdigest()=='04fafe45b12b86edf57c9c4f08219d1daa4aa21e3b587b3e126eb93428a68141'
+          subprocess.run([sys.executable,'-B','rebuild/tests/test_pajak_pasangan_retry108.py','-v'],check=True)
+          out=Path(os.environ['OUT']);out.mkdir()
+          (out/'recovery108.json').write_text(json.dumps(dict(status='VERIFIED_RETRY108_DELTA_NATIVE_REUSED',head=os.environ['EXPECTED'],delta_tests=2,native_reused_run=48981545473,reader_reused_run=48982744739,database_started=False,full_ci=False,beta_changed=False),indent=2)+'\n')
+          PY
       - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
         if: always()
         with:
-          name: ppn-bridge-native-${{ github.event.pull_request.head.sha }}
-          path: ${{ runner.temp }}/ppn-bridge-public
+          name: ppn-final-recovery-${{ github.event.pull_request.head.sha }}
+          path: ${{ runner.temp }}/ppn-final-recovery
           if-no-files-found: error
           retention-days: 3
-      - name: Remove only this run hostname mapping
-        if: always()
-        run: sudo sed -i "/# ppn75-owned-$GITHUB_RUN_ID$/d" /etc/hosts

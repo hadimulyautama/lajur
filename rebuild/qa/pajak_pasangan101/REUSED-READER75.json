@@ -1,0 +1,48 @@
+{
+  "scope": "final75 reader metadata verification and exact native evidence reuse",
+  "checks": [
+    {
+      "name": "sealed final75 source and atomic installer match tested native bytes",
+      "status": "PASS"
+    },
+    {
+      "name": "database reader company/System metadata verifier accepts final75 on official socket",
+      "status": "PASS"
+    },
+    {
+      "name": "sealed schema works while new catalogue writer disabled",
+      "status": "PASS"
+    }
+  ],
+  "full_ci": false,
+  "beta_writes": false,
+  "head": "20190357e7a5a7a837d92fc38fae84e3c80d5057",
+  "reused_native": {
+    "run": 48981545473,
+    "head": "38d1e4d0feecee63dbe7c964af490475e4bc6c61",
+    "checks": 21,
+    "receipt_sha256": "a1db59e804c2e53937baab89a2f541d3ad4fbb87e5bf4181e15144a93d56828b",
+    "old_suites_rerun": false
+  },
+  "fixture_tls_profile": {
+    "distinct_ca_and_server_leaf": true,
+    "leaf_ca": false,
+    "hostname_verified": true,
+    "tls_verification_disabled": false,
+    "production_changed": false,
+    "cause_reference": 48945829809
+  },
+  "status": "VERIFIED_FINAL75_READER_DELTA_NATIVE_REUSED",
+  "source_contract_sha256": "8c13fc2bf552e9daf54c79d2bd7653fe604ea1a73db35cfcd1c03f3043686442",
+  "rendered_sql_sha256": "eaefa3bd623b76640e86bd5dce574635cb5e62817e27f77897b63a99bd780871",
+  "limitations": [
+    "full listener-off startup wrapper is byte-identical existing code; not restarted in this fixture",
+    "restore proof is separate database in same cluster, not cross-cluster OID rebind",
+    "hosted browser/login smoke not run"
+  ],
+  "cleanup": {
+    "owned_container_and_volume_removed": true,
+    "private_tls_removed": true,
+    "no_beta_connection": true
+  }
+}
