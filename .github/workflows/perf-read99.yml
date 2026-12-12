@@ -1,0 +1,145 @@
+# Scoped diagnostic candidate: review and targeted-run approval required.
+# No product change, hosted connection, release or full CI.
+name: Lajur metadata read candidate99
+on:
+  pull_request:
+    types: [opened, synchronize, reopened]
+    branches: ['rilis/tampilan-ui99']
+    paths:
+      - '.github/workflows/perf-read99.yml'
+      - 'diagnostics/perf99/**'
+permissions:
+  contents: read
+concurrency:
+  group: lajur-perf99-diagnostic
+  cancel-in-progress: false
+jobs:
+  profile:
+    if: >-
+      github.repository == 'hadimulyautama/lajur' &&
+      github.event.pull_request.head.repo.full_name == github.repository &&
+      github.event.pull_request.base.sha == '4a68bf6886c7cce4097dd91e615b50ed23d32c46'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    services:
+      postgres:
+        image: postgres:18.7-bookworm@sha256:1cb81a9168d2cbd336f29a4a363d121929e32d5d448dd5cab596bf6253372e86
+        env:
+          POSTGRES_USER: postgres
+          POSTGRES_PASSWORD: synthetic-${{ github.run_id }}-${{ github.run_attempt }}
+          POSTGRES_DB: postgres
+          LANG: en_US.utf8
+        ports: ['127.0.0.1:5432:5432']
+        options: >-
+          --cpus 0.5 --memory 500000000 --memory-swap 500000000
+          --health-cmd "pg_isready -U postgres -d template1"
+          --health-interval 5s --health-timeout 5s --health-retries 12
+    env:
+      PYTHONDONTWRITEBYTECODE: '1'
+      PROFILE_SCOPE: LAJUR_SYNTHETIC_READ99_CANDIDATE
+      PROFILE_ADMIN_PASSWORD: synthetic-${{ github.run_id }}-${{ github.run_attempt }}
+      BASE97: '4a68bf6886c7cce4097dd91e615b50ed23d32c46'
+      BASE98: '4a68bf6886c7cce4097dd91e615b50ed23d32c46'
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          ref: ${{ github.event.pull_request.head.sha }}
+          path: tooling
+          fetch-depth: 0
+          persist-credentials: false
+      - name: Bind only the owned service and runner-local paths
+        env:
+          OWNED_PG_CONTAINER: ${{ job.services.postgres.id }}
+        run: |
+          printf 'PG_CONTAINER=%s\nPROFILE_PRIVATE=%s/lajur-perf98-private\nPROFILE_OUT=%s/lajur-perf98-public\n' "$OWNED_PG_CONTAINER" "$RUNNER_TEMP" "$RUNNER_TEMP" >> "$GITHUB_ENV"
+          printf 'PERF_REUSED_HELPER=%s/profiler/diagnostics/perf98/profile.py\nPERF_BASELINE=%s/baseline99\nPERF_CANDIDATE=%s/candidate99\n' "$GITHUB_WORKSPACE" "$GITHUB_WORKSPACE" "$GITHUB_WORKSPACE" >> "$GITHUB_ENV"
+      - name: Reject unexpected files and preserve exact application sources
+        env:
+          EXPECTED_HEAD: ${{ github.event.pull_request.head.sha }}
+        run: |
+          python3 - <<'PY'
+          import os,subprocess
+          from pathlib import PurePosixPath
+          def git(*args):
+              return subprocess.check_output(['git','-C','tooling',*args],text=True).strip()
+          assert git('rev-parse','HEAD') == os.environ['EXPECTED_HEAD']
+          base = os.environ['BASE98']
+          paths = git('diff','--name-only',base,'HEAD').splitlines()
+          allowed={'.github/workflows/perf-read99.yml','diagnostics/perf99/compare.py'}
+          assert set(paths)==allowed, 'Only the two reviewed diagnostic files are permitted'
+          for name in paths:
+              assert '..' not in PurePosixPath(name).parts
+          PY
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          ref: '4a68bf6886c7cce4097dd91e615b50ed23d32c46'
+          path: baseline99
+          persist-credentials: false
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          ref: '4a68bf6886c7cce4097dd91e615b50ed23d32c46'
+          path: candidate99
+          persist-credentials: false
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          ref: 'ff801103cf7a54b3fa4366561ee7605c3b2ff361'
+          path: profiler
+          persist-credentials: false
+      - name: Verify immutable application pins and dependency equality
+        run: |
+          python3 - <<'PY'
+          import os,subprocess
+          from pathlib import Path
+          for path,expected in [('baseline99',os.environ['BASE97']),('candidate99',os.environ['BASE98'])]:
+              got=subprocess.check_output(['git','-C',path,'rev-parse','HEAD'],text=True).strip()
+              assert got==expected
+              assert not subprocess.check_output(['git','-C',path,'status','--porcelain'],text=True).strip()
+          assert Path('baseline99/rebuild/requirements.txt').read_bytes()==Path('candidate99/rebuild/requirements.txt').read_bytes()
+          PY
+      - name: Install only the application profile dependencies
+        run: |
+          python3 -m venv "$RUNNER_TEMP/lajur-perf98-python"
+          "$RUNNER_TEMP/lajur-perf98-python/bin/pip" install -r candidate99/rebuild/requirements.txt httpx==0.28.1
+      - name: Apply exact candidate; reuse completed 23 plus 4 delta tests
+        run: |
+          "$RUNNER_TEMP/lajur-perf98-python/bin/python" -B tooling/diagnostics/perf99/compare.py apply
+      - name: Prepare one owned schema74 synthetic TLS fixture
+        timeout-minutes: 6
+        run: |
+          "$RUNNER_TEMP/lajur-perf98-python/bin/python" -B tooling/diagnostics/perf99/compare.py prepare --schema-source "$GITHUB_WORKSPACE/baseline99" --tls-host fixture-perf98.railway.internal --hostaddr 127.0.0.1 --port 5432
+      - name: Verify native catalogue equality isolation and fresh drift rejection
+        timeout-minutes: 3
+        run: |
+          "$RUNNER_TEMP/lajur-perf98-python/bin/python" -B tooling/diagnostics/perf99/compare.py contract
+      - name: Profile exact sources in bounded ABBA blocks
+        timeout-minutes: 11
+        run: |
+          "$RUNNER_TEMP/lajur-perf98-python/bin/python" -B tooling/diagnostics/perf99/compare.py run --source97 "$GITHUB_WORKSPACE/baseline99" --source98 "$GITHUB_WORKSPACE/candidate99" --page-sizes 10,20,50 --block-order 97,98,98,97 --primary-samples-per-block 5 --budget-seconds 600
+      - name: Always clean owned private fixture material
+        if: always()
+        timeout-minutes: 1
+        run: |
+          if test -x "$RUNNER_TEMP/lajur-perf98-python/bin/python"; then
+            "$RUNNER_TEMP/lajur-perf98-python/bin/python" -B tooling/diagnostics/perf99/compare.py cleanup
+          fi
+      - name: Validate metrics-only outputs
+        id: metrics
+        if: always()
+        run: |
+          "$RUNNER_TEMP/lajur-perf98-python/bin/python" -B tooling/diagnostics/perf99/compare.py validate-output
+          printf 'safe=true\n' >> "$GITHUB_OUTPUT"
+      - name: Emit validated aggregate metrics without artifact upload
+        if: always() && steps.metrics.outputs.safe == 'true'
+        run: |
+          python3 - <<'PY'
+          import json,os
+          from pathlib import Path
+          root=Path(os.environ['PROFILE_OUT'])
+          names=('metrics.json','query-metrics.json','integrity.json','cleanup.json')
+          files={p.name:p.read_bytes()for p in root.iterdir()if p.is_file()}
+          assert set(files)==set(names)
+          assert sum(map(len,files.values()))<=512*1024
+          print('PERF99_VALIDATED_METRICS_BEGIN')
+          print(json.dumps({n:json.loads(files[n])for n in names},separators=(',',':'),sort_keys=True))
+          print('PERF99_VALIDATED_METRICS_END')
+          PY
