@@ -11,7 +11,7 @@
 #include <sys/time.h>
 #include <time.h>
 #include <unistd.h>
-static void fail(void){const char msg[]="asset105 fixture clock invalid\n";write(2,msg,sizeof(msg)-1);_exit(78);}
+static void fail(void){const char msg[]="asset105 fixture clock invalid\n";ssize_t written=write(2,msg,sizeof(msg)-1);(void)written;_exit(78);}
 static long offset(void){
  const char *flag=getenv("ASSET105_FIXTURE_CLOCK"),*path=getenv("ASSET105_CLOCK_FILE");
  if(!flag||strcmp(flag,"OWNED_SYNTHETIC_PG_ONLY")||!path||path[0]!='/')fail();
