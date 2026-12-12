@@ -1,4 +1,4 @@
-name: Lajur — startup108 actual entrypoint delta
+name: Lajur — startup108 baseline74 reader delta
 on:
   pull_request:
     types: [opened, synchronize, reopened]
@@ -8,7 +8,7 @@ on:
 permissions:
   contents: read
 jobs:
-  native-wrapper75:
+  native-baseline74:
     if: github.event.pull_request.base.sha == '482896a9ec8345ca91ff3f3d967c764c474cb334' && github.event.pull_request.head.repo.full_name == 'hadimulyautama/lajur' && github.event.pull_request.head.repo.private
     runs-on: ubuntu-24.04
     timeout-minutes: 15
@@ -50,6 +50,8 @@ jobs:
           r=json.loads(raw);assert r['head']=='8e788a2e944be50ddf5aa0e275d9e15efb4fe961'and len(r['checks'])==15 and all(x['status']=='PASS'for x in r['checks'])and all(r['cleanup'].values())
           raw=Path('rebuild/qa/startup108/REUSED-DRIVER75.json').read_bytes();assert hashlib.sha256(raw).hexdigest()=='02091eebcf8d095c018077ff838efba355c3490c4c2396eb81e1a0c654e776a6'
           r=json.loads(raw);assert r['head']=='13451c82c69dcaee8796ddae4b2dd5416f51ad0d'and len(r['checks'])==11 and all(x['status']=='PASS'for x in r['checks'])and all(r['cleanup'].values())
+          raw=Path('rebuild/qa/startup108/REUSED-WRAPPER75.json').read_bytes();assert hashlib.sha256(raw).hexdigest()=='bb8852a9cc44d0b3a66600a6947f01a8b9b97dbb079a6f98873376915683edbd'
+          r=json.loads(raw);assert r['head']=='667b29a2d6e220134cac330bbeffec350e886e40'and len(r['checks'])==8 and all(x['status']=='PASS'for x in r['checks'])and all(r['cleanup'].values())
           PY_REUSE
           docker exec "lajur-owned108-$GITHUB_RUN_ID" mkdir -p /qa108/src/rebuild /qa108/src/backend
           docker cp rebuild/tools "lajur-owned108-$GITHUB_RUN_ID:/qa108/src/rebuild/tools"
@@ -63,7 +65,7 @@ jobs:
           docker exec "lajur-owned108-$GITHUB_RUN_ID" mkdir -p /qa108/src/docs/qa/payment_correction73
           docker cp docs/qa/payment_correction73/PIN-SEALED.json "lajur-owned108-$GITHUB_RUN_ID:/qa108/src/docs/qa/payment_correction73/PIN-SEALED.json"
           docker cp rebuild/qa/startup108/native_startup75.py "lajur-owned108-$GITHUB_RUN_ID:/qa108/native_startup75.py"
-          timeout 300 python3 -B rebuild/qa/startup108/native_wrapper.py
+          timeout 300 python3 -B rebuild/qa/startup108/native_wrapper.py --baseline-only
       - name: Always remove only this owned fixture container and its volumes
         if: always()
         run: |

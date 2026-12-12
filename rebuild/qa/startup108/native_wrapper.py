@@ -95,6 +95,13 @@ def main():
   assert pg(['/usr/local/bin/python','-B','-c',code],timeout=120).strip()=='SEEDED_CANONICAL74'
   check('canonical74 fixture ready with two balanced journals',read('SELECT count(DISTINCT perusahaan_id),count(*)FROM lajur.jurnal')=='2|2')
   certs();stop_db()
+  if sys.argv[1:]==['--baseline-only']:
+   proc,f,log=launch(platform_env('verify-existing'),'baseline74-reader');processes.append((proc,f));wait_ready(proc,log)
+   check('actual compatible-reader startup accepts74 without invoking migration','STAGE existing_installation_verified'in log.read_text()and 'COMMITTED_VERIFIED'not in log.read_text()and read("SELECT count(*)FROM lajur.migrasi_modul WHERE versi='0075_ppn_pasangan'")=='0')
+   check('baseline74 TLS runtime roles and tenant isolation remain valid',tls_checks())
+   check('baseline74 reader leaves two journals and no maintenance claim',read('SELECT count(*)FROM lajur.jurnal')=='2'and pg(['/usr/local/bin/python','-c',"from pathlib import Path;assert not Path('/var/lib/postgresql/lajur-maintenance/owner.json').exists();print('ok')"]).strip()=='ok')
+   stop_db();proc.wait(timeout=15);f.close();report['status']='VERIFIED_BASELINE74_READER_STARTUP_DELTA';return
+  assert not sys.argv[1:],'Unknown QA mode'
   proc,f,log=launch(platform_env('apply-reviewed75','0'*40),'wrong-sha');processes.append((proc,f))
   proc.wait(timeout=30);f.close()
   check('actual wrapper rejects unapproved candidate before migration',proc.returncode!=0 and 'Unapproved image SHA'in log.read_text())
