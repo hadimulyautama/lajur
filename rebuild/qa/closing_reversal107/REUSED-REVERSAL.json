@@ -1,0 +1,214 @@
+{
+  "scope": "REV107 synthetic official reversal and read-only readiness delta",
+  "full_ci": false,
+  "beta_writes": false,
+  "checks": [
+    {
+      "name": "clock invalid offset fails closed invalid",
+      "status": "PASS"
+    },
+    {
+      "name": "clock invalid offset fails closed -1",
+      "status": "PASS"
+    },
+    {
+      "name": "clock invalid offset fails closed 999999999",
+      "status": "PASS"
+    },
+    {
+      "name": "clock missing offset fails closed",
+      "status": "PASS"
+    },
+    {
+      "name": "only child realtime changes, parent and monotonic unchanged",
+      "status": "PASS"
+    },
+    {
+      "name": "owned pinned PG container scope",
+      "status": "PASS"
+    },
+    {
+      "name": "PG sees controlled date, runner date not changed",
+      "status": "PASS"
+    },
+    {
+      "name": "manual activation lajur_pilot_a is metadata only",
+      "status": "PASS"
+    },
+    {
+      "name": "one December posting prerequisite, not repeated positive suite",
+      "status": "PASS"
+    },
+    {
+      "name": "genuine December entry Rp1million exists once",
+      "status": "PASS"
+    },
+    {
+      "name": "official reversal returns its canonical event",
+      "status": "PASS"
+    },
+    {
+      "name": "typed correction links original entry and dated reversal",
+      "status": "PASS"
+    },
+    {
+      "name": "original header and legs immutable",
+      "status": "PASS"
+    },
+    {
+      "name": "reversal exactly opposes original expense and accumulation",
+      "status": "PASS"
+    },
+    {
+      "name": "original plus reversal net zero and both retained",
+      "status": "PASS"
+    },
+    {
+      "name": "official reversal replay is idempotent",
+      "status": "PASS"
+    },
+    {
+      "name": "proven baseline incorrectly treats reversed receipt as completed",
+      "status": "PASS"
+    },
+    {
+      "name": "candidate retains exactly corrected December obligation",
+      "status": "PASS"
+    },
+    {
+      "name": "unstarted assets are not due on either tenant",
+      "status": "PASS"
+    },
+    {
+      "name": "candidate ledger equals frozen baseline without financial writes",
+      "status": "PASS"
+    },
+    {
+      "name": "System never reposts corrected December",
+      "status": "PASS"
+    },
+    {
+      "name": "next month System does not silently restart corrected plan",
+      "status": "PASS"
+    },
+    {
+      "name": "tenantB facts unchanged",
+      "status": "PASS"
+    },
+    {
+      "name": "temporary native build changes only the reviewed DAO projection",
+      "status": "PASS"
+    },
+    {
+      "name": "native unsigned read rejected",
+      "status": "PASS"
+    },
+    {
+      "name": "native signed read preserves correction and isolates lajur_pilot_a",
+      "status": "PASS"
+    },
+    {
+      "name": "native signed read preserves correction and isolates lajur_pilot_b",
+      "status": "PASS"
+    },
+    {
+      "name": "native reads and worker replay leave all canonical facts unchanged",
+      "status": "PASS"
+    },
+    {
+      "name": "exact schema74 seal unchanged",
+      "status": "PASS"
+    }
+  ],
+  "base": "4f4368f51e3e1c15f5ef887fa7c9d765996fb612",
+  "reused_browser_run": 48952291341,
+  "reused_positive_final_run": 48959269377,
+  "head": "1397138c0713a809001e1c98f278521852da5fe4",
+  "status": "VERIFIED_CAUSAL_REVERSAL_AND_NATIVE_READ_DELTA",
+  "clock_shim": {
+    "source_sha256": "c08d74ff71f629d2c6bc365ad51f6c2c3fa4787a4cd9f28e7f09f958cdb5cd96",
+    "binary_sha256": "9da1483a0e3f879646527abe7c9590fff37997af068279bbe0a40dfc95364503",
+    "compiler": "cc (Ubuntu 13.3.0-6ubuntu2~24.04.1) 13.3.0"
+  },
+  "temporal_steps": [
+    {
+      "target_utc": "2026-12-15T03:00:00+00:00",
+      "offset_seconds": 232830
+    },
+    {
+      "target_utc": "2026-12-20T03:00:00+00:00",
+      "offset_seconds": 664809
+    },
+    {
+      "target_utc": "2027-01-20T03:00:00+00:00",
+      "offset_seconds": 3343206
+    }
+  ],
+  "baseline_after_reversal": {
+    "outstanding": 0,
+    "journal_count": 4,
+    "fingerprint": "345eb2d560746320f16baaf24b547a4cdbc0a87b0eba804508b1faad42366f45"
+  },
+  "candidate_query_sha256": "2840dda06de4a94f3d3d2584bfd821dccb609405ce38f02513dd77010407bdc6",
+  "candidate_backend_manifest": "f6138ff72fd06125642e94e407dd8e77e08c00b4ef19f64e74abb0afd90b1a11",
+  "worker_results": [
+    {
+      "module": "aset_susut62_runner",
+      "result": {
+        "selected": 1,
+        "committed": 1,
+        "failed": 0,
+        "conflicts": 0,
+        "errors": 0,
+        "timed_out": false,
+        "phase": "complete",
+        "metadata_ms": 1471.22,
+        "eligible_roles": 2,
+        "scanned_roles": 4,
+        "health_updates": 2,
+        "health_errors": 0
+      }
+    },
+    {
+      "module": "aset_susut62_runner",
+      "result": {
+        "selected": 0,
+        "committed": 0,
+        "failed": 0,
+        "conflicts": 0,
+        "errors": 0,
+        "timed_out": false,
+        "phase": "complete",
+        "metadata_ms": 1506.586,
+        "eligible_roles": 2,
+        "scanned_roles": 2,
+        "health_updates": 2,
+        "health_errors": 0
+      }
+    },
+    {
+      "module": "aset_susut62_runner",
+      "result": {
+        "selected": 0,
+        "committed": 0,
+        "failed": 0,
+        "conflicts": 0,
+        "errors": 0,
+        "timed_out": false,
+        "phase": "complete",
+        "metadata_ms": 1495.075,
+        "eligible_roles": 2,
+        "scanned_roles": 2,
+        "health_updates": 2,
+        "health_errors": 0
+      }
+    }
+  ],
+  "cleanup": {
+    "owned_container_and_anonymous_volume_removed": true,
+    "rust_stopped": true,
+    "run_private_directory_removed": true,
+    "source_query_restored": true,
+    "real_clock_changed": false
+  }
+}
