@@ -31,7 +31,7 @@ jobs:
       - name: Existing Chrome and pinned browser driver; no browser download
         run: |
           python3 -m venv "$RUNNER_TEMP/closing104-browser-python"
-          "$RUNNER_TEMP/closing104-browser-python/bin/pip" install -r rebuild/requirements.txt playwright==1.62.0
+          "$RUNNER_TEMP/closing104-browser-python/bin/pip" install -r rebuild/requirements.txt playwright==1.62.0 httpx==0.28.1
           command -v google-chrome
       - name: Header composition regression only
         run: |
