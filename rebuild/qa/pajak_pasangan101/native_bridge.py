@@ -54,7 +54,7 @@ def tls(cid,private):
  frozen=run(['git','-C',str(ROOT/'qa-proofs'),'show',PROOF+':rebuild/qa/closing_preview101/native.py'])
  assert path.read_text()==frozen
  tree=ast.parse(frozen);fn=next(n for n in tree.body if isinstance(n,ast.FunctionDef)and n.name=='fixture_tls')
- ns=dict(q=q,psycopg=psycopg,time=time,report=report)
+ ns=dict(q=q,psycopg=psycopg,time=time,os=os,report=report)
  exec(compile(ast.Module(body=[fn],type_ignores=[]),'<reviewed fixture_tls>','exec'),ns)
  return ns['fixture_tls'](cid,private)
 def canonical_digest():
