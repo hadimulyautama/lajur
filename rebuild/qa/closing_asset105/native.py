@@ -22,7 +22,7 @@ def check(name,ok,**data):
  report['checks'].append(dict(name=name,status='PASS',**data));print('PASS '+name,flush=True)
 def command(args,timeout=60,env=None):
  p=subprocess.run(args,text=True,capture_output=True,timeout=timeout,env=env)
- if p.returncode:raise RuntimeError('Scoped fixture command failed: '+args[0])
+ if p.returncode:raise RuntimeError('Scoped fixture command failed: '+args[0]+(' '+p.stderr[:2500]if args[0]=='cc'else''))
  return p.stdout
 
 def scope():

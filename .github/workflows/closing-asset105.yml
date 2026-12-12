@@ -37,6 +37,11 @@ jobs:
           assert 'ASSET105-TEMPORAL-v1' in Path('rebuild/qa/closing_asset105/REVIEW.md').read_text()
           print('Private temporal harness reviewed: unchanged application/guards/SQL, no browser or full CI.')
           PY
+      - name: Compile reviewed clock shim before any runtime build or database
+        run: |
+          cc --version | head -1
+          cc -shared -fPIC -O2 -Wall -Wextra -Werror -Wl,-z,relro,-z,now -o "$RUNNER_TEMP/asset105-clock-preflight.so" rebuild/qa/closing_asset105/fixture_clock.c -ldl
+          rm -- "$RUNNER_TEMP/asset105-clock-preflight.so"
       - name: Build unchanged native runtime only; reuse existing test evidence
         run: |
           docker run --rm -v "$PWD:/work" -w /work/backend docker.io/library/rust@sha256:b36c246742b4d323472588f789601be34eb4af053255e2af53969078ee8dcec7 sh -ec 'cargo build --locked --features runtime --bin lajur-api'
@@ -49,6 +54,8 @@ jobs:
           ASSET105_QA_SCOPE: OWNED_SYNTHETIC_PG_ONLY
           ASSET105_OUT: ${{ runner.temp }}/asset105-public
         run: |
+          # Same synthetic TLS name mapping already used by native #104; never hosted DNS.
+          printf '127.0.0.1 worker100.railway.internal # asset105-owned-%s\n' "$GITHUB_RUN_ID" | sudo tee -a /etc/hosts >/dev/null
           "$RUNNER_TEMP/asset105-python/bin/python" -B rebuild/qa/closing_asset105/native.py
       - name: Final owned fixture cleanup verification
         if: always()
