@@ -1,0 +1,74 @@
+name: Lajur — asset105 positive-due temporal delta only
+on:
+  pull_request:
+    types: [opened, synchronize, reopened]
+    paths:
+      - '.github/workflows/closing-asset105.yml'
+      - 'rebuild/qa/closing_asset105/**'
+permissions:
+  contents: read
+jobs:
+  asset-positive-due:
+    if: github.event.pull_request.base.sha == '4e35d6c340e2165635ea23835446ce10a630555e' && github.event.pull_request.head.repo.full_name == 'hadimulyautama/lajur'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          ref: ${{ github.event.pull_request.head.sha }}
+          fetch-depth: 8
+          persist-credentials: false
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          repository: hadimulyautama/lajur
+          ref: 07600ba7bf51844e28fda54996436843305de028
+          path: qa-foundation
+          fetch-depth: 1
+          persist-credentials: false
+      - name: Review exact QA-only scope; no product or browser rerun
+        run: |
+          python3 - <<'PY'
+          import ast,subprocess
+          from pathlib import Path
+          base='4e35d6c340e2165635ea23835446ce10a630555e'
+          assert set(subprocess.check_output(['git','diff','--name-only',base,'HEAD'],text=True).splitlines())=={'.github/workflows/closing-asset105.yml','rebuild/qa/closing_asset105/native.py','rebuild/qa/closing_asset105/fixture_clock.c','rebuild/qa/closing_asset105/REVIEW.md'}
+          assert subprocess.check_output(['git','diff',base,'HEAD','--','backend','frontend','rebuild/app','rebuild/migrations','rebuild/tools'],text=True)==''
+          ast.parse(Path('rebuild/qa/closing_asset105/native.py').read_text())
+          assert 'ASSET105-TEMPORAL-v1' in Path('rebuild/qa/closing_asset105/REVIEW.md').read_text()
+          print('Private temporal harness reviewed: unchanged application/guards/SQL, no browser or full CI.')
+          PY
+      - name: Build unchanged native runtime only; reuse existing test evidence
+        run: |
+          docker run --rm -v "$PWD:/work" -w /work/backend docker.io/library/rust@sha256:b36c246742b4d323472588f789601be34eb4af053255e2af53969078ee8dcec7 sh -ec 'cargo build --locked --features runtime --bin lajur-api'
+      - name: Existing pinned application Python driver
+        run: |
+          python3 -m venv "$RUNNER_TEMP/asset105-python"
+          "$RUNNER_TEMP/asset105-python/bin/pip" install -r rebuild/requirements.txt
+      - name: Reviewed child realtime preflight then genuine PG74 activation and automatic System posting
+        env:
+          ASSET105_QA_SCOPE: OWNED_SYNTHETIC_PG_ONLY
+          ASSET105_OUT: ${{ runner.temp }}/asset105-public
+        run: |
+          "$RUNNER_TEMP/asset105-python/bin/python" -B rebuild/qa/closing_asset105/native.py
+      - name: Final owned fixture cleanup verification
+        if: always()
+        run: |
+          python3 - <<'PY'
+          import json,os,subprocess
+          from pathlib import Path
+          name='lajur-asset105-'+os.environ['GITHUB_RUN_ID']+'-'+os.environ['GITHUB_RUN_ATTEMPT']
+          ids=subprocess.check_output(['docker','ps','-aq','--filter','label=lajur.qa=asset105','--filter','name=^/'+name+'$'],text=True).split()
+          for cid in ids:
+              x=json.loads(subprocess.check_output(['docker','inspect',cid],text=True))[0]
+              assert x['Config']['Labels']['lajur.run']==os.environ['GITHUB_RUN_ID']and x['Name']=='/'+name
+              subprocess.run(['docker','rm','-f','-v',cid],check=True,capture_output=True)
+          assert not subprocess.check_output(['docker','ps','-aq','--filter','name=^/'+name+'$'],text=True).strip()
+          print('No owned PG fixture container remains.')
+          PY
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        if: always()
+        with:
+          name: asset105-native-temporal-proof
+          path: ${{ runner.temp }}/asset105-public/asset105.json
+          if-no-files-found: warn
+          retention-days: 1
