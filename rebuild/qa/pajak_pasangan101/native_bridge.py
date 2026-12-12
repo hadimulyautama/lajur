@@ -3,7 +3,7 @@ Runs only in the official Actions owned PG18.7 service; no hosted database.
 Existing closing/positive-due suites are reused and never invoked here.
 """
 from __future__ import annotations
-import asyncio,ast,hashlib,importlib.util,json,os,re,secrets,shutil,subprocess,sys,tempfile,time,traceback
+import asyncio,ast,hashlib,socket,importlib.util,json,os,re,secrets,shutil,subprocess,sys,tempfile,time,traceback
 from datetime import date
 from pathlib import Path
 from uuid import uuid4
@@ -33,6 +33,7 @@ def scope():
  assert pr['base']['sha']==BASE and pr['head']['repo']['private']and pr['head']['repo']['full_name']=='hadimulyautama/lajur'
  assert run(['git','rev-parse','HEAD']).strip()==pr['head']['sha']
  cid=os.environ['FIXTURE_CONTAINER'];assert re.fullmatch('[0-9a-f]{64}',cid)
+ assert {x[4][0]for x in socket.getaddrinfo('worker100.railway.internal',5432,type=socket.SOCK_STREAM)}=={'127.0.0.1'},'Owned native fixture hostname must resolve only to loopback'
  info=json.loads(run(['docker','inspect',cid]))[0]
  assert info['Config']['Image']=='postgres:18.7-bookworm@sha256:1cb81a9168d2cbd336f29a4a363d121929e32d5d448dd5cab596bf6253372e86'
  assert info['HostConfig']['NanoCpus']==500000000 and info['HostConfig']['Memory']==500000000
@@ -108,6 +109,7 @@ def start_rust():
 def native_read(port,auth,target):
  for role in ['lajur_pilot_a','lajur_pilot_b']:
   status,body=http(port,target,auth(role,target));snapshot=body.get('snapshot',{})
+  report.setdefault('native_responses',[]).append(dict(role=role,status=status,code=body.get('code'),message=body.get('message'),has_snapshot=bool(snapshot)))
   check('native actual Rust reads successor for '+role,status==200 and snapshot.get('company_id')==str(q.companies[role])and body.get('closing_available')is False)
 def new_native_tail(cid,private,baseline,plan):
  global DB
@@ -147,6 +149,12 @@ def new_native_tail(cid,private,baseline,plan):
  for role in ['lajur_pilot_identity',*(v['role']for v in q.systems.values())]:
   with q.connect(role)as c:check('no new pair write privilege for '+role,c.execute("SELECT has_function_privilege(current_user,%s,'EXECUTE')",(pair.SIGNATURE,)).fetchone()==(False,))
  check('pair configuration leaves all canonical facts unchanged',canonical_digest()==baseline)
+ # Exercise the released enable path explicitly, not the fixture flag.
+ extension.RELEASE_SEALED=True
+ os.environ['LAJUR_PPN_PASANGAN_FIXTURE']='0';os.environ['LAJUR_PPN_PASANGAN_ENABLED']='1'
+ with q.connect('lajur_pilot_a')as c:
+  check('released enable path reads real paired metadata without fixture mode',pair.ready(c)and pair.family(c)['current']['akun_masukan']=='1291'and pair.family(c)['current']['akun_keluaran']=='2291')
+
  q.prepare_worker_periods()
  with q.connect()as c:c.execute(psycopg.sql.SQL('CREATE DATABASE {} TEMPLATE postgres').format(psycopg.sql.Identifier(DB)))
  original=q.fixture.parameters
@@ -200,9 +208,13 @@ def main():
   report['head']=run(['git','rev-parse','HEAD']).strip()
   baseline=canonical_digest();plan=b.compose_bridge(b.VERSION,b.authorized_map());b.verify(plan)
   report['source']={k:getattr(plan,k)for k in ['version','contract_sha256','rendered_sha256','convention','registry_body_md5']}
-  with q.connect()as c:
-   with c.transaction():
-    c.execute(plan.rendered_sql);c.execute('INSERT INTO lajur.migrasi_modul VALUES(%s,%s)',(plan.version,plan.contract_sha256))
+  import pajak_pasangan75_bundle as bundle
+  atomic=bundle.fixture_migration().encode()
+  report['atomic_installer_sha256']=hashlib.sha256(atomic).hexdigest()
+  for attempt in range(2):
+   result=subprocess.run(['docker','exec','-i','--user','postgres',cid,'psql','-X','-qAtw','-v','ON_ERROR_STOP=1','-h','/var/run/postgresql','-U','postgres','-d','postgres'],input=atomic,capture_output=True,timeout=90)
+   if result.returncode:raise RuntimeError('Atomic75 installer failed: '+result.stderr.decode()[-1200:])
+   check('atomic75 installer '+('initial'if attempt==0 else'idempotent replay'),canonical_digest()==baseline)
   new_native_tail(cid,private,baseline,plan)
  except BaseException as e:
   report.update(status='FAILED',error_type=type(e).__name__,error=str(e)[:600]);traceback.print_exc();raise

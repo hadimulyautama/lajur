@@ -45,6 +45,9 @@ jobs:
         run: |
           python3 -m venv "$RUNNER_TEMP/ppn-bridge-python"
           "$RUNNER_TEMP/ppn-bridge-python/bin/pip" install -r rebuild/requirements.txt
+      - name: Map only the owned synthetic PostgreSQL hostname
+        run: |
+          printf '127.0.0.1 worker100.railway.internal # ppn75-owned-%s\n' "$GITHUB_RUN_ID" | sudo tee -a /etc/hosts >/dev/null
       - name: One owned synthetic bridge calibration; no previous suite rerun
         env:
           PPN_NATIVE_SCOPE: OWNED_SYNTHETIC_BRIDGE_ONLY
@@ -59,3 +62,6 @@ jobs:
           path: ${{ runner.temp }}/ppn-bridge-public
           if-no-files-found: error
           retention-days: 3
+      - name: Remove only this run hostname mapping
+        if: always()
+        run: sudo sed -i "/# ppn75-owned-$GITHUB_RUN_ID$/d" /etc/hosts

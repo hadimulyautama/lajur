@@ -63,7 +63,9 @@ async def async_ready(conn):
 
 
 def feature_ready(conn):
-    return fixture_enabled()and ready(conn)
+    # Keep the reviewed narrow feature check; complete schema checks belong to
+    # startup/health/worker preflight, not every caption/account request.
+    return fixture_enabled()and pinned()and present(conn)and conn.execute(REGISTRY).fetchone()==(True,)and conn.execute(CATALOG).fetchone()==(EXPECTED,)
 
 
 def expected_system_catalogue(conn):
