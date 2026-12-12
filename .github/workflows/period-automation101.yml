@@ -1,0 +1,71 @@
+name: Lajur — period and automation delta (targeted)
+on:
+  pull_request:
+    types: [opened, synchronize, reopened]
+    paths:
+      - '.github/workflows/period-automation101.yml'
+      - 'rebuild/qa/period101/**'
+permissions:
+  contents: read
+jobs:
+  period-prepaid:
+    if: github.event.pull_request.base.sha == '7c6724f9d69ab37637db5e92a1d8c8fa7583ba48' && github.event.pull_request.head.repo.full_name == 'hadimulyautama/lajur'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    services:
+      postgres:
+        image: postgres:18.7-bookworm@sha256:1cb81a9168d2cbd336f29a4a363d121929e32d5d448dd5cab596bf6253372e86
+        env:
+          POSTGRES_USER: postgres
+          POSTGRES_DB: postgres
+          POSTGRES_PASSWORD: period-ci-${{ github.run_id }}-${{ github.run_attempt }}
+        ports: ['127.0.0.1:5432:5432']
+        options: >-
+          --cpus 0.5 --memory 500000000 --memory-swap 500000000
+          --volume /tmp/lajur-period101-socket:/var/run/postgresql
+          --health-cmd "pg_isready -U postgres -d template1"
+          --health-interval 5s --health-timeout 5s --health-retries 12
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          ref: ${{ github.event.pull_request.head.sha }}
+          fetch-depth: 0
+          persist-credentials: false
+      - name: Assert two QA paths only, no application/schema changes
+        env:
+          BASE: ${{ github.event.pull_request.base.sha }}
+          HEAD: ${{ github.event.pull_request.head.sha }}
+        run: |
+          python3 - <<'PY'
+          import subprocess,os
+          names=subprocess.check_output(['git','diff','--name-only',os.environ['BASE'],os.environ['HEAD']],text=True).splitlines()
+          assert set(names)=={'.github/workflows/period-automation101.yml','rebuild/qa/period101/period_automation.py'}
+          assert subprocess.check_output(['git','rev-parse','HEAD'],text=True).strip()==os.environ['HEAD']
+          PY
+      - name: Install existing pinned Python requirements
+        run: |
+          python3 -m venv "$RUNNER_TEMP/period101-python"
+          "$RUNNER_TEMP/period101-python/bin/pip" install -r rebuild/requirements.txt
+      - name: Real canonical period and System prepaid delta only
+        env:
+          PERIOD_QA_SCOPE: SYNTHETIC_PERIOD_ONLY
+          PG_CONTAINER: ${{ job.services.postgres.id }}
+          FIXTURE_ADMIN_PASSWORD: period-ci-${{ github.run_id }}-${{ github.run_attempt }}
+          PERIOD_OUT: ${{ runner.temp }}/period101-public
+        run: '"$RUNNER_TEMP/period101-python/bin/python" -B rebuild/qa/period101/period_automation.py'
+      - name: Stop owned service and remove socket fixture
+        if: always()
+        env:
+          PG_CONTAINER: ${{ job.services.postgres.id }}
+        run: |
+          test -n "$PG_CONTAINER"
+          docker stop "$PG_CONTAINER"
+          test -d /tmp/lajur-period101-socket
+          sudo rmdir /tmp/lajur-period101-socket
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        if: always()
+        with:
+          name: period101-native-delta
+          path: ${{ runner.temp }}/period101-public/period.json
+          if-no-files-found: error
+          retention-days: 1
