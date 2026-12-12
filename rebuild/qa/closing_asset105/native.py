@@ -13,7 +13,7 @@ BASE='4e35d6c340e2165635ea23835446ce10a630555e'
 FOUNDATION='07600ba7bf51844e28fda54996436843305de028'
 IMAGE='postgres:18.7-bookworm@sha256:1cb81a9168d2cbd336f29a4a363d121929e32d5d448dd5cab596bf6253372e86'
 DB='lajur_asset105_fixture'
-PATHS={'.github/workflows/closing-asset105.yml','rebuild/qa/closing_asset105/native.py','rebuild/qa/closing_asset105/fixture_clock.c','rebuild/qa/closing_asset105/REVIEW.md','rebuild/qa/closing_asset105/REUSED-POSITIVE.json','rebuild/qa/closing_asset105/REUSED-ISOLATION.json'}
+PATHS={'.github/workflows/closing-asset105.yml','rebuild/qa/closing_asset105/native.py','rebuild/qa/closing_asset105/fixture_clock.c','rebuild/qa/closing_asset105/REVIEW.md','rebuild/qa/closing_asset105/REUSED-POSITIVE.json','rebuild/qa/closing_asset105/REUSED-ISOLATION.json','rebuild/qa/closing_asset105/REUSED-OBSERVER.json'}
 report={'base':BASE,'scope':'Synthetic temporal PG74 genuine human/System only','full_ci':False,'checks':[],'browser_reused':48952291341,'beta_writes':False}
 q=None;private=None;cid=None;process=None;name=None;offset_path=None;last_target=0
 
@@ -189,30 +189,45 @@ def observer_checks():
   check('canonical source numbers unique per company, not globally',len(ids)==audit==number[0]==number[1]==2)
   check('observer fixture has no depreciation posting',c.execute('SELECT count(*)FROM lajur.entry_susut_kandidat').fetchone()==(0,))
   c.execute('UPDATE lajur.pengguna SET aktif=false WHERE id=%s',(q.actors['lajur_pilot_a'],))
- try:
-  with connect('lajur_pilot_a')as c:c.execute('SELECT * FROM lajur.konteks()').fetchall()
- except psycopg.Error as e:check('inactive human canonical context denied',e.sqlstate=='42501',sqlstate=e.sqlstate)
- else:raise AssertionError('Inactive human context accepted')
+ with connect('lajur_pilot_a')as c:inactive=c.execute('SELECT * FROM lajur.konteks()').fetchall()
+ check('inactive human canonical context empty',inactive==[])
  check('observer leaves both companies financial facts unchanged',fingerprint()==before and fingerprint(q.companies['lajur_pilot_b'])==before_b)
 
 def reuse_proofs():
  records=[]
- for name,digest,head,count,kind in [('REUSED-POSITIVE.json','54315d8439e50896df8f57c6a604bb13bfbabad05444ccbe38ff83a10c6eecb6','0b34591f49272223423334537e2f653cfdb3e348',27,'UndefinedColumn'),('REUSED-ISOLATION.json','19114ba0c5ede7737d479dca566c8d6b97b47dd9d8c092e6e880c3c2b32ab185','79227ce851e026a85de751fd430d3c278dc625d9',14,'AssertionError')]:
+ for name,digest,head,count,kind in [('REUSED-POSITIVE.json','54315d8439e50896df8f57c6a604bb13bfbabad05444ccbe38ff83a10c6eecb6','0b34591f49272223423334537e2f653cfdb3e348',27,'UndefinedColumn'),('REUSED-ISOLATION.json','19114ba0c5ede7737d479dca566c8d6b97b47dd9d8c092e6e880c3c2b32ab185','79227ce851e026a85de751fd430d3c278dc625d9',14,'AssertionError'),('REUSED-OBSERVER.json','101061ab0fb47676da7e58c7249569ef66c00dd0549423b56a00ece39cd55449','b4682937f077496e594ac6d9ef418d596435c1be',11,'AssertionError')]:
   raw=(ROOT/'rebuild/qa/closing_asset105'/name).read_bytes();assert hashlib.sha256(raw).hexdigest()==digest
   e=json.loads(raw);assert e['head']==head and e['status']=='FAILED'and e['failure_type']==kind and len(e['checks'])==count and all(c['status']=='PASS'for c in e['checks'])
   assert e['cleanup']['owned_container_and_anonymous_volume_removed']and e['cleanup']['run_private_directory_removed']and e['clock_shim']==report['clock_shim']
   records.append(dict(file=name,head=head,passed_checks=count,whole_workflow='FAILED; only explicitly passed checks reused'))
- report['reused_native']={'records':records,'runs':[48956649372,48957531094],'positive_depreciation_or_native_API_tests_rerun':False}
+ report['reused_native']={'records':records,'runs':[48956649372,48957531094,48958317922],'positive_depreciation_or_native_API_tests_rerun':False}
+
+def context_checks():
+ before=fingerprint()
+ with connect('lajur_pilot_a')as c:a=c.execute('SELECT * FROM lajur.konteks()').fetchall()
+ with connect('lajur_pilot_b')as c:b=c.execute('SELECT * FROM lajur.konteks()').fetchall()
+ check('genuine active human contexts scoped',a==[(q.actors['lajur_pilot_a'],q.companies['lajur_pilot_a'])]and b==[(q.actors['lajur_pilot_b'],q.companies['lajur_pilot_b'])])
+ with connect()as c:c.execute('UPDATE lajur.pengguna SET aktif=false WHERE id=%s',(q.actors['lajur_pilot_a'],))
+ with connect('lajur_pilot_a')as c:inactive=c.execute('SELECT * FROM lajur.konteks()').fetchall()
+ check('inactive human canonical context empty',inactive==[])
+ with connect('lajur_pilot_b')as c:other=c.execute('SELECT * FROM lajur.konteks()').fetchall()
+ with connect(q.systems['lajur_pilot_a']['role'])as c:system=c.execute('SELECT * FROM lajur.konteks()').fetchall()
+ check('other tenant and company System context survive creator revocation',other==b and len(system)==1 and str(system[0][0])==q.systems['lajur_pilot_a']['actor']and system[0][1]==q.companies['lajur_pilot_a'])
+ with connect()as c:counts=c.execute('SELECT(SELECT count(*)FROM lajur.jurnal),(SELECT count(*)FROM lajur.aset_register),(SELECT count(*)FROM lajur.entry_susut_kandidat)').fetchone()
+ check('context-only fixture no assets or postings and facts unchanged',counts==(0,0,0)and fingerprint()==before)
 
 def main():
  global private,cid,q
- assert sys.argv[1:]in([],['--isolation-only'],['--observer-only'])
- isolation_only=sys.argv[1:]==['--isolation-only'];observer_only=sys.argv[1:]==['--observer-only']
+ assert sys.argv[1:]in([],['--isolation-only'],['--observer-only'],['--context-only'])
+ isolation_only=sys.argv[1:]==['--isolation-only'];observer_only=sys.argv[1:]==['--observer-only'];context_only=sys.argv[1:]==['--context-only']
  out=scope();out.mkdir();private=Path(tempfile.mkdtemp(prefix='asset105-',dir=os.environ['RUNNER_TEMP']));os.chmod(private,0o755)
  report['head']=command(['git','rev-parse','HEAD']).strip();report['status']='RUNNING'
  try:
   clock_dir=compile_review_clock();old=load_helpers();start_pg(clock_dir)
   q.ca=old.fixture_tls(cid,private);q.install();q.prepare_worker_periods()
+  if context_only:
+   reuse_proofs();context_checks()
+   report['status']='VERIFIED_CONTEXT_DELTA_PLUS_REUSED_NATIVE_AND_OBSERVER';return
   with connect()as c:
    for company in q.companies.values():
     for m in [1,2]:c.execute('INSERT INTO lajur.periode(id,perusahaan_id,awal,akhir)VALUES(%s,%s,%s,%s)',(uuid4(),company,date(2027,m,1),date(2027,m,calendar.monthrange(2027,m)[1])))

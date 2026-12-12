@@ -1,0 +1,102 @@
+{
+  "base": "4e35d6c340e2165635ea23835446ce10a630555e",
+  "scope": "Synthetic temporal PG74 genuine human/System only",
+  "full_ci": false,
+  "checks": [
+    {
+      "name": "clock invalid offset fails closed invalid",
+      "status": "PASS"
+    },
+    {
+      "name": "clock invalid offset fails closed -1",
+      "status": "PASS"
+    },
+    {
+      "name": "clock invalid offset fails closed 999999999",
+      "status": "PASS"
+    },
+    {
+      "name": "clock missing offset fails closed",
+      "status": "PASS"
+    },
+    {
+      "name": "only child realtime changes, parent and monotonic unchanged",
+      "status": "PASS"
+    },
+    {
+      "name": "owned pinned PG container scope",
+      "status": "PASS"
+    },
+    {
+      "name": "PG sees controlled date, runner date not changed",
+      "status": "PASS"
+    },
+    {
+      "name": "manual activation lajur_pilot_a is metadata only",
+      "status": "PASS"
+    },
+    {
+      "name": "manual activation lajur_pilot_b is metadata only",
+      "status": "PASS"
+    },
+    {
+      "name": "canonical source numbers unique per company, not globally",
+      "status": "PASS"
+    },
+    {
+      "name": "observer fixture has no depreciation posting",
+      "status": "PASS"
+    }
+  ],
+  "browser_reused": 48952291341,
+  "beta_writes": false,
+  "head": "b4682937f077496e594ac6d9ef418d596435c1be",
+  "status": "FAILED",
+  "clock_shim": {
+    "source_sha256": "c08d74ff71f629d2c6bc365ad51f6c2c3fa4787a4cd9f28e7f09f958cdb5cd96",
+    "binary_sha256": "9da1483a0e3f879646527abe7c9590fff37997af068279bbe0a40dfc95364503",
+    "compiler": "cc (Ubuntu 13.3.0-6ubuntu2~24.04.1) 13.3.0"
+  },
+  "temporal_steps": [
+    {
+      "target_utc": "2026-12-15T03:00:00+00:00",
+      "offset_seconds": 235578
+    }
+  ],
+  "reused_native": {
+    "records": [
+      {
+        "file": "REUSED-POSITIVE.json",
+        "head": "0b34591f49272223423334537e2f653cfdb3e348",
+        "passed_checks": 27,
+        "whole_workflow": "FAILED; only explicitly passed checks reused"
+      },
+      {
+        "file": "REUSED-ISOLATION.json",
+        "head": "79227ce851e026a85de751fd430d3c278dc625d9",
+        "passed_checks": 14,
+        "whole_workflow": "FAILED; only explicitly passed checks reused"
+      }
+    ],
+    "runs": [
+      48956649372,
+      48957531094
+    ],
+    "positive_depreciation_or_native_API_tests_rerun": false
+  },
+  "observer_counts": {
+    "source_journals": 2,
+    "source_audits": 2,
+    "number_rows": 2,
+    "unique_company_number_pairs": 2,
+    "unique_texts_across_companies": 1
+  },
+  "failure_type": "AssertionError",
+  "failure_message": "Inactive human context accepted",
+  "cleanup": {
+    "owned_container_and_anonymous_volume_removed": true,
+    "rust_stopped": true,
+    "run_private_directory_removed": true,
+    "real_clock_changed": false
+  }
+}
