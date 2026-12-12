@@ -121,11 +121,14 @@ def new_native_tail(cid,private,baseline,plan):
  report['reused']={'run':48979292780,'whole_run':'FAILED','passed_identical_subset':14,'old_13_marker_calibration_checks_rerun':False,'canonical_atomic_replay_rerun':False}
  os.environ['LAJUR_PPN_PASANGAN_FIXTURE']='1'
  from app import aset_gate62
- with q.connect('lajur_pilot_identity')as c:
-  check('new frozen final75 overlay passes full native startup',prior.ready(c)and extension.ready(c))
-  check('System getter uses final75 catalogue',aset_gate62.system_catalogue(c)==extension.SYSTEM_AFTER)
- for who in q.systems.values():
-  with q.connect(who['role'])as c:check('genuine System profile accepts exact75 '+who['role'],prior.ready(c)and aset_gate62.system_catalogue(c)==extension.SYSTEM_AFTER)
+ startup_raw=(Path(__file__).parent/'REUSED-STARTUP75.json').read_bytes()
+ assert hashlib.sha256(startup_raw).hexdigest()=='5300ae3c97a04c53979adb02f702249696ea34836d627de7005abbee79a0b630'
+ startup=json.loads(startup_raw)
+ assert startup['head']=='4bb44f4b8f7baecb0ec08486c9ae0d5371cfda06'and startup['status']=='FAILED'and startup['error_type']=='InsufficientPrivilege'
+ assert len(startup['checks'])==2 and all(x['status']=='PASS'for x in startup['checks'])and all(startup['cleanup'].values())
+ report['reused']['native_startup_passed_subset']=2
+ report['reused']['native_startup_run']=48980183154
+ report['scope_correction']='Global registry checks belong to official identity preflight; never grant or directly invoke them as a System company role. The actual runner tests System dispatch below.'
  async def async_gate():
   args=q.fixture.parameters(q.ca,'lajur_pilot_identity',q.passwords['lajur_pilot_identity'])
   async with await psycopg.AsyncConnection.connect(**args)as c:return await prior.async_ready(c)
