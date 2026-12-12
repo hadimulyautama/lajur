@@ -21,7 +21,8 @@ static long offset(void){
  long x=0;ssize_t i=0;for(;i<n&&buf[i]>='0'&&buf[i]<='9';i++){
   x=x*10+(buf[i]-'0');if(x>90L*86400)fail();
  }
- if(i==0||!(i==n||(i==n-1&&buf[i]=='\n')))fail();return x;
+ if(i==0||!(i==n||(i==n-1&&buf[i]=='\n'))){fail();}
+ return x;
 }
 int clock_gettime(clockid_t id,struct timespec *out){
  static int(*real_fn)(clockid_t,struct timespec*);if(!real_fn){real_fn=dlsym(RTLD_NEXT,"clock_gettime");if(!real_fn)fail();}
