@@ -1,0 +1,90 @@
+{
+  "allowed_changes": [
+    ".dockerignore",
+    ".github/workflows/ppn-bridge-native.yml",
+    ".github/workflows/startup108-native.yml",
+    "rebuild/Dockerfile.pg-runtime",
+    "rebuild/app/startup75.py",
+    "rebuild/pg-start.sh",
+    "rebuild/qa/startup108/FINAL-SOURCE.json",
+    "rebuild/qa/startup108/NEXT-ADAPTER-CONTRACT.md",
+    "rebuild/qa/startup108/REUSED-BASELINE74.json",
+    "rebuild/qa/startup108/REUSED-DRIVER75.json",
+    "rebuild/qa/startup108/REUSED-OWNERSHIP109.json",
+    "rebuild/qa/startup108/REUSED-WRAPPER75.json",
+    "rebuild/qa/startup108/final_source.py",
+    "rebuild/qa/startup108/native_ownership.py",
+    "rebuild/qa/startup108/native_startup75.py",
+    "rebuild/qa/startup108/native_wrapper.py",
+    "rebuild/qa/startup108/test_startup75.py",
+    "rebuild/tools/build_startup75_artifact.py"
+  ],
+  "base": "482896a9ec8345ca91ff3f3d967c764c474cb334",
+  "limits": "Source proof reuse only; simulated platform fixture is not actual Railway deployment or hosted session smoke.",
+  "product_review": "https://github.com/hadimulyautama/lajur/pull/109#issuecomment-7655479313",
+  "proofs": [
+    [
+      "rebuild/qa/pajak_pasangan101/REUSED-NATIVE75.json",
+      "a1db59e804c2e53937baab89a2f541d3ad4fbb87e5bf4181e15144a93d56828b",
+      21,
+      48981545473,
+      "38d1e4d0feecee63dbe7c964af490475e4bc6c61"
+    ],
+    [
+      "rebuild/qa/pajak_pasangan101/REUSED-READER75.json",
+      "834d5d3c6ef2a45236439e29721ce8d8e0b8ca381a6883529e884fb1a8c52bbb",
+      3,
+      48982744739,
+      "20190357e7a5a7a837d92fc38fae84e3c80d5057"
+    ],
+    [
+      "rebuild/qa/startup108/REUSED-OWNERSHIP109.json",
+      "65d5c394da6a18fc2d8d56ccf6ff1a2921051215afc55867a6f9f77d46ea8ea8",
+      15,
+      48993505033,
+      "8e788a2e944be50ddf5aa0e275d9e15efb4fe961"
+    ],
+    [
+      "rebuild/qa/startup108/REUSED-DRIVER75.json",
+      "02091eebcf8d095c018077ff838efba355c3490c4c2396eb81e1a0c654e776a6",
+      11,
+      48995550765,
+      "13451c82c69dcaee8796ddae4b2dd5416f51ad0d"
+    ],
+    [
+      "rebuild/qa/startup108/REUSED-WRAPPER75.json",
+      "bb8852a9cc44d0b3a66600a6947f01a8b9b97dbb079a6f98873376915683edbd",
+      8,
+      48996548733,
+      "667b29a2d6e220134cac330bbeffec350e886e40"
+    ],
+    [
+      "rebuild/qa/startup108/REUSED-BASELINE74.json",
+      "670b51f7114046635c25fe12ce2d5ed95ae4089ac48277b9d6f248ab0470ca5a",
+      4,
+      48997262359,
+      "a222b18483cb21e0e35528bb81eaaa181648dea4"
+    ]
+  ],
+  "sha256": {
+    ".dockerignore": "7d06c7cd1e190d17a3fbaa9774d02e969c1bc7e70c862183d6aaf71a32f7ca58",
+    "rebuild/Dockerfile.pg-runtime": "4fa82234c5e0a984f90e047368bec2cf5d181515db130f61525030d5c182fff9",
+    "rebuild/app/pajak_pasangan_tampilan.py": "b4d65a478aa0ee376086dbeab3f2817a710d60f60c7ea08fe62d5b737c175915",
+    "rebuild/app/startup75.py": "3621d9f00e3be77a96d03e71fdbd216f474cefc39edabb2dcc8d4928610997f3",
+    "rebuild/app/verify_pilot.py": "05dbbdce7ce22fab0b8423b19c6927beb41f4aac7f4203279255186c920388a2",
+    "rebuild/pg-start.sh": "6215339b3e13d7b953c8dba617828110e40effef7b44c9b64f8e886156091241",
+    "rebuild/qa/startup108/NEXT-ADAPTER-CONTRACT.md": "519059475443468654d0005bfef513f8fc6d078ce41519dabaf45f48880eaa9a",
+    "rebuild/qa/startup108/REUSED-BASELINE74.json": "670b51f7114046635c25fe12ce2d5ed95ae4089ac48277b9d6f248ab0470ca5a",
+    "rebuild/qa/startup108/REUSED-DRIVER75.json": "02091eebcf8d095c018077ff838efba355c3490c4c2396eb81e1a0c654e776a6",
+    "rebuild/qa/startup108/REUSED-OWNERSHIP109.json": "65d5c394da6a18fc2d8d56ccf6ff1a2921051215afc55867a6f9f77d46ea8ea8",
+    "rebuild/qa/startup108/REUSED-WRAPPER75.json": "bb8852a9cc44d0b3a66600a6947f01a8b9b97dbb079a6f98873376915683edbd",
+    "rebuild/qa/startup108/final_source.py": "b982963acb7160cdbd9983606ece275d3d7fed4f097843f630e9693715c72537",
+    "rebuild/qa/startup108/native_ownership.py": "057720ff9110811d3df455658ec3c8115da0981890166a05845d3e1e8f510cdc",
+    "rebuild/qa/startup108/native_startup75.py": "71cf8139fd45f96ad26a555a6d2dc93eee75f895883cc012182b3af4035e68e8",
+    "rebuild/qa/startup108/native_wrapper.py": "0444b6734d2b22bab190a38bc0968aa2c47f75ed4118cef5ad1eae4a31a73a3f",
+    "rebuild/qa/startup108/test_startup75.py": "f9a1a3b0f33fccdcb8c75106586fc85773eda96d34d232ab47766624119dfa52",
+    "rebuild/tests/test_pajak_pasangan_retry108.py": "e45a1a53bce834fbc95921d706bd0214b988bb729d29ba5d2391b054ea596b86",
+    "rebuild/tools/build_startup75_artifact.py": "8697897c63fbf7fafea040b6930da31a1be63568665be8c43b101015dcc8381f",
+    "rebuild/tools/maintenance_core.py": "50fab6f978d98b6c12dc4ec64fad1d96d81437b45c1cfce302bca71d1e57fb14"
+  }
+}

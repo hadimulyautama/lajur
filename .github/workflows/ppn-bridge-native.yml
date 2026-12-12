@@ -4,6 +4,8 @@ on:
     types: [opened, synchronize, reopened]
     paths:
       - '.github/workflows/ppn-bridge-native.yml'
+      - '.github/workflows/startup108-native.yml'
+      - 'rebuild/qa/startup108/**'
       - 'rebuild/qa/pajak_pasangan101/**'
       - 'rebuild/app/pajak_pasangan_tampilan.py'
       - 'rebuild/tests/test_pajak_pasangan_retry108.py'
@@ -11,7 +13,7 @@ permissions:
   contents: read
 jobs:
   final-source-recovery:
-    if: github.event.pull_request.base.sha == '7c6724f9d69ab37637db5e92a1d8c8fa7583ba48' && github.event.pull_request.head.repo.full_name == 'hadimulyautama/lajur'
+    if: (github.event.pull_request.base.sha == '482896a9ec8345ca91ff3f3d967c764c474cb334' || github.event.pull_request.base.sha == '7c6724f9d69ab37637db5e92a1d8c8fa7583ba48') && github.event.pull_request.head.repo.full_name == 'hadimulyautama/lajur' && github.event.pull_request.head.repo.private
     runs-on: ubuntu-24.04
     timeout-minutes: 5
     steps:
@@ -20,38 +22,7 @@ jobs:
           ref: ${{ github.event.pull_request.head.sha }}
           fetch-depth: 0
           persist-credentials: false
-      - name: Install pinned existing application test driver
-        run: |
-          python3 -m venv "$RUNNER_TEMP/ppn-final-python"
-          "$RUNNER_TEMP/ppn-final-python/bin/pip" install -r rebuild/requirements.txt
-      - name: Reuse native and reader proofs; test only the uncertain-save UI delta
+      - name: Verify exact source composition and reuse completed native proofs
         env:
-          OUT: ${{ runner.temp }}/ppn-final-recovery
           EXPECTED: ${{ github.event.pull_request.head.sha }}
-        run: |
-          "$RUNNER_TEMP/ppn-final-python/bin/python" -B - <<'PY'
-          import hashlib,json,os,subprocess,sys
-          from pathlib import Path
-          base='20190357e7a5a7a837d92fc38fae84e3c80d5057'
-          assert subprocess.check_output(['git','rev-parse','HEAD'],text=True).strip()==os.environ['EXPECTED']
-          names=set(subprocess.check_output(['git','diff','--name-only',base,'HEAD'],text=True).splitlines())
-          assert names=={'.github/workflows/ppn-bridge-native.yml','rebuild/app/pajak_pasangan_tampilan.py','rebuild/tests/test_pajak_pasangan_retry108.py','rebuild/qa/pajak_pasangan101/REUSED-READER75.json'}
-          assert subprocess.check_output(['git','diff',base,'HEAD','--','backend','frontend','contracts','rebuild/migrations','rebuild/tools'],text=True)==''
-          qa=Path('rebuild/qa/pajak_pasangan101')
-          for name,expected,status,count in [('REUSED-NATIVE75.json','a1db59e804c2e53937baab89a2f541d3ad4fbb87e5bf4181e15144a93d56828b','VERIFIED_PPN75_STARTUP_SYSTEM_RUST_RESTORE_DELTA',21),('REUSED-READER75.json','834d5d3c6ef2a45236439e29721ce8d8e0b8ca381a6883529e884fb1a8c52bbb','VERIFIED_FINAL75_READER_DELTA_NATIVE_REUSED',3)]:
-              raw=(qa/name).read_bytes();assert hashlib.sha256(raw).hexdigest()==expected
-              proof=json.loads(raw);assert proof['status']==status and len(proof['checks'])==count and all(c['status']=='PASS'for c in proof['checks'])and all(proof['cleanup'].values())
-          sys.path[:0]=['rebuild/tools','rebuild']
-          import pajak_pasangan75_bundle as bundle
-          assert hashlib.sha256(bundle.beta_migration().encode()).hexdigest()=='04fafe45b12b86edf57c9c4f08219d1daa4aa21e3b587b3e126eb93428a68141'
-          subprocess.run([sys.executable,'-B','rebuild/tests/test_pajak_pasangan_retry108.py','-v'],check=True)
-          out=Path(os.environ['OUT']);out.mkdir()
-          (out/'recovery108.json').write_text(json.dumps(dict(status='VERIFIED_RETRY108_DELTA_NATIVE_REUSED',head=os.environ['EXPECTED'],delta_tests=2,native_reused_run=48981545473,reader_reused_run=48982744739,database_started=False,full_ci=False,beta_changed=False),indent=2)+'\n')
-          PY
-      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
-        if: always()
-        with:
-          name: ppn-final-recovery-${{ github.event.pull_request.head.sha }}
-          path: ${{ runner.temp }}/ppn-final-recovery
-          if-no-files-found: error
-          retention-days: 3
+        run: python3 -B rebuild/qa/startup108/final_source.py
