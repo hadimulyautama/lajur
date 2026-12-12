@@ -109,8 +109,8 @@ def asset(role,start):
   c.execute("SELECT lajur.simpan_aset_register62(%s,1,%s,'catat_tiba',%s)",(a,uuid4(),Jsonb(dict(tanggal=day))))
   data=dict(jenis='bast',nomor='BAST-'+proof.hex,digest=hashlib.sha256(proof.bytes).hexdigest(),tanggal_serah_terima=day,tanggal_diterima=day,referensi='Synthetic ownership proof',mengganti='')
   c.execute("SELECT lajur.simpan_penerimaan_aset62(%s,%s,%s,%s,0,'catat',%s)",(h,proof,uuid4(),uuid4(),Jsonb(data)))
-  c.execute("SELECT lajur.simpan_penerimaan_aset62(%s,%s,%s,%s,1,'terima',%s)",(h,proof,uuid4(),uuid4(),Jsonb(dict(penguasaan='terverifikasi_skenario',tanggal_penguasaan=day,referensi_review='Explicit synthetic factual control'))))
-  event=uuid4();key=uuid4();data=dict(tanggal=day,jumlah='10000000000',nomor_tagihan='INV-'+h.hex,tanggal_tagihan=day,bukti='Ownership',scope_pajak='fixture_pokok_terpisah',bunga='0',biaya='0',penerimaan_id=str(proof))
+  c.execute("SELECT lajur.simpan_penerimaan_aset62(%s,%s,%s,%s,1,'terima',%s)",(h,proof,uuid4(),uuid4(),Jsonb(dict(penguasaan='terverifikasi',tanggal_penguasaan=day,referensi_review='Explicit synthetic factual control'))))
+  event=uuid4();key=uuid4();data=dict(tanggal=day,jumlah='10000000000',nomor_tagihan='INV-'+h.hex,tanggal_tagihan=day,bukti='Ownership',scope_pajak='tanpa_ppn_biaya_bunga',bunga='0',biaya='0',penerimaan_id=str(proof))
   fp=c.execute("SELECT encode(sha256(convert_to(lajur.snapshot_perolehan_aset62(%s,%s,'akui',%s,NULL)::text,'UTF8')),'hex')",(h,event,Jsonb(data))).fetchone()[0]
   c.execute("SELECT lajur.simpan_perolehan_aset62(%s,%s,%s,'akui',%s,NULL,%s)",(h,event,key,Jsonb(data),fp))
   rev=c.execute('SELECT revisi FROM lajur.aset_register WHERE id=%s',(a,)).fetchone()[0]
