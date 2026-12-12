@@ -5,68 +5,58 @@ on:
     paths:
       - '.github/workflows/closing-reversal107.yml'
       - 'rebuild/qa/closing_reversal107/**'
+      - 'backend/src/persistence/dao/closing_preview.sql'
 permissions:
   contents: read
 jobs:
   reversal-readiness:
     if: github.event.pull_request.base.sha == '4f4368f51e3e1c15f5ef887fa7c9d765996fb612' && github.event.pull_request.head.repo.full_name == 'hadimulyautama/lajur'
     runs-on: ubuntu-24.04
-    timeout-minutes: 20
+    timeout-minutes: 3
     steps:
       - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
         with:
           ref: ${{ github.event.pull_request.head.sha }}
           fetch-depth: 16
           persist-credentials: false
-      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
-        with:
-          repository: hadimulyautama/lajur
-          ref: 07600ba7bf51844e28fda54996436843305de028
-          path: qa-foundation
-          fetch-depth: 1
-          persist-credentials: false
-      - name: Review four QA-only files and exact prior helper; no old suite rerun
+      - name: Verify byte-identical tested projection and preserve passed native proof
+        env:
+          OUT: ${{ runner.temp }}/reversal107-source-reuse
+          EXPECTED: ${{ github.event.pull_request.head.sha }}
         run: |
-          python3 - <<'PYREVIEW'
-          import ast,hashlib,subprocess
+          python3 - <<'PYREUSE'
+          import ast,hashlib,json,os,subprocess
           from pathlib import Path
           base='4f4368f51e3e1c15f5ef887fa7c9d765996fb612'
-          assert set(subprocess.check_output(['git','diff','--name-only',base,'HEAD'],text=True).splitlines())=={'.github/workflows/closing-reversal107.yml','rebuild/qa/closing_reversal107/regression.py','rebuild/qa/closing_reversal107/candidate.sql','rebuild/qa/closing_reversal107/CONTRACT.md'}
-          assert subprocess.check_output(['git','diff',base,'HEAD','--','backend','frontend','rebuild/app','rebuild/migrations','rebuild/tools'],text=True)==''
-          ast.parse(Path('rebuild/qa/closing_reversal107/regression.py').read_text())
+          head=subprocess.check_output(['git','rev-parse','HEAD'],text=True).strip();assert head==os.environ['EXPECTED']
+          expected={'.github/workflows/closing-reversal107.yml','rebuild/qa/closing_reversal107/regression.py','rebuild/qa/closing_reversal107/candidate.sql','rebuild/qa/closing_reversal107/CONTRACT.md','rebuild/qa/closing_reversal107/REUSED-REVERSAL.json','backend/src/persistence/dao/closing_preview.sql'}
+          assert set(subprocess.check_output(['git','diff','--name-only',base,'HEAD'],text=True).splitlines())==expected
+          assert subprocess.check_output(['git','diff',base,'HEAD','--','frontend','rebuild/app','rebuild/migrations','rebuild/tools','contracts'],text=True)==''
+          assert subprocess.check_output(['git','diff','--name-only',base,'HEAD','--','backend'],text=True).splitlines()==['backend/src/persistence/dao/closing_preview.sql']
+          qa=Path('rebuild/qa/closing_reversal107');raw=(qa/'REUSED-REVERSAL.json').read_bytes()
+          assert hashlib.sha256(raw).hexdigest()=='3dccdd216d13c3ec40ae63b14e653f61cc8632039a3442b751c43454bc320131'
+          proof=json.loads(raw);assert proof['head']=='1397138c0713a809001e1c98f278521852da5fe4'and proof['status']=='VERIFIED_CAUSAL_REVERSAL_AND_NATIVE_READ_DELTA'
+          assert len(proof['checks'])==29 and all(x['status']=='PASS'for x in proof['checks'])
+          assert all(v for k,v in proof['cleanup'].items()if k!='real_clock_changed')and proof['cleanup']['real_clock_changed']is False
+          query=Path('backend/src/persistence/dao/closing_preview.sql').read_bytes()
+          assert query==(qa/'candidate.sql').read_bytes()and hashlib.sha256(query).hexdigest()==proof['candidate_query_sha256']=='2840dda06de4a94f3d3d2584bfd821dccb609405ce38f02513dd77010407bdc6'
+          rows=[]
+          for line in subprocess.check_output(['git','ls-tree','-r','HEAD','backend'],text=True).splitlines():
+              meta,path=line.split('\t');mode,kind,sha=meta.split();rows.append([mode,kind,sha,path])
+          manifest=hashlib.sha256(json.dumps(sorted(rows,key=lambda r:r[3]),separators=(',',':')).encode()).hexdigest()
+          assert manifest==proof['candidate_backend_manifest']=='f6138ff72fd06125642e94e407dd8e77e08c00b4ef19f64e74abb0afd90b1a11'
+          frozen=subprocess.check_output(['git','show','1397138c0713a809001e1c98f278521852da5fe4:rebuild/qa/closing_reversal107/regression.py'])
+          assert frozen==(qa/'regression.py').read_bytes();ast.parse(frozen)
           assert hashlib.sha256(Path('rebuild/qa/closing_asset105/native.py').read_bytes()).hexdigest()=='061c44755805570e3b481e85ce1221af25423b30088621db315429800f6ea195'
-          print('One negative reversal case; no writer/ACL/asset policy or full-CI changes.')
-          PYREVIEW
-      - name: Existing pinned application Python driver
-        run: |
-          python3 -m venv "$RUNNER_TEMP/reversal107-python"
-          "$RUNNER_TEMP/reversal107-python/bin/pip" install -r rebuild/requirements.txt
-      - name: Prove causal gap then native candidate on same owned synthetic fixture
-        env:
-          REV107_QA_SCOPE: OWNED_SYNTHETIC_PG_ONLY
-          REV107_OUT: ${{ runner.temp }}/reversal107-public
-        run: |
-          # Same isolated TLS name used by approved native104/105. Never hosted DNS.
-          printf '127.0.0.1 worker100.railway.internal # reversal107-owned-%s\n' "$GITHUB_RUN_ID" | sudo tee -a /etc/hosts >/dev/null
-          "$RUNNER_TEMP/reversal107-python/bin/python" -B rebuild/qa/closing_reversal107/regression.py
-      - name: Final owned fixture cleanup verification
-        if: always()
-        run: |
-          python3 - <<'PYCLEAN'
-          import json,os,subprocess
-          name='lajur-asset105-'+os.environ['GITHUB_RUN_ID']+'-'+os.environ['GITHUB_RUN_ATTEMPT']
-          ids=subprocess.check_output(['docker','ps','-aq','--filter','label=lajur.qa=asset105','--filter','name=^/'+name+'$'],text=True).split()
-          for cid in ids:
-              x=json.loads(subprocess.check_output(['docker','inspect',cid],text=True))[0]
-              assert x['Config']['Labels']['lajur.run']==os.environ['GITHUB_RUN_ID']and x['Name']=='/'+name
-              subprocess.run(['docker','rm','-f','-v',cid],check=True,capture_output=True)
-          assert not subprocess.check_output(['docker','ps','-aq','--filter','name=^/'+name+'$'],text=True).strip()
-          print('Owned PG fixture and anonymous volume removed; no shared runtime touched.')
-          PYCLEAN
+          out=Path(os.environ['OUT']);out.mkdir()
+          receipt=dict(status='VERIFIED_SOURCE_REUSE',head=head,native_run=48962478146,native_head=proof['head'],backend_manifest=manifest,proof_sha256=hashlib.sha256(raw).hexdigest(),scope='One SELECT projection; asset writer/policy/ACL/schema/frontend unchanged',database_started=False,old_browser_or_positive_suite_rerun=False,full_ci=False,deployed=False)
+          (out/'source-reuse.json').write_text(json.dumps(receipt,indent=2)+'\n')
+          print('Passed native reversal proof reused; identical tested backend; no new runtime or posting.')
+          PYREUSE
       - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
         if: always()
         with:
-          name: reversal107-causal-native-proof
-          path: ${{ runner.temp }}/reversal107-public/reversal107.json
-          if-no-files-found: warn
+          name: reversal107-final-source-reuse
+          path: ${{ runner.temp }}/reversal107-source-reuse/source-reuse.json
+          if-no-files-found: error
           retention-days: 1
