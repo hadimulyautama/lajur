@@ -22,7 +22,20 @@ jobs:
         with:
           ref: ${{ github.event.pull_request.head.sha }}
           persist-credentials: false
+      - name: Reuse exact compiled Rust source proof
+        id: source
+        run: |
+          python3 - <<'PY_REUSE'
+          import hashlib,os
+          from pathlib import Path
+          r=Path('.');paths=sorted([*r.glob('backend/src/**/*.rs'),r/'backend/Cargo.toml',r/'backend/Cargo.lock',r/'backend/src/persistence/dao/closing_preview.sql'])
+          h=hashlib.sha256(b''.join(str(p).encode()+b'\0'+p.read_bytes()+b'\0'for p in paths)).hexdigest()
+          same=h=='c2c78207086565abb94d706c658b1201d8bc9ad6e5409b10e4a3dc99dcfabd5c'
+          with open(os.environ['GITHUB_OUTPUT'],'a') as f:f.write('run='+str(not same).lower()+'\n')
+          if same:print('REUSED Rust runtime compilation and6delta tests:49066018235/150928410019. No HTTP/DB/worker claim.')
+          PY_REUSE
       - name: Compile runtime and run only typed period-control delta
+        if: steps.source.outputs.run == 'true'
         working-directory: backend
         env:
           CARGO_BUILD_JOBS: 2

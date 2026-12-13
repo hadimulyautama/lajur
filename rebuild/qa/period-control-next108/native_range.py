@@ -100,7 +100,7 @@ def inside():
  finally:tmp.cleanup()
 
 def host(inside_script="native_range.py"):
- assert inside_script in("native_range.py","control_native.py")
+ assert inside_script in("native_range.py","control_native.py","cash_native.py")
  assert os.environ.get('GITHUB_ACTIONS')=='true'and os.environ.get('RUNNER_ENVIRONMENT')=='github-hosted'
  assert os.environ.get('GITHUB_REPOSITORY')=='hadimulyautama/lajur'and os.environ.get('GITHUB_EVENT_NAME')=='pull_request'
  assert not any(k.startswith(('RAILWAY_','PG','LAJUR_'))for k in os.environ)

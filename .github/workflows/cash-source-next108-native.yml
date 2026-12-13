@@ -1,0 +1,51 @@
+name: Lajur — schema75 historical cash source delta
+on:
+  pull_request:
+    types: [opened, synchronize, reopened]
+    paths:
+      - '.github/workflows/cash-source-next108-native.yml'
+      - 'backend/migrations/pending_cash_projection.sql'
+      - 'rebuild/app/cash_historical_projection.py'
+      - 'rebuild/app/arus_kas*.py'
+      - 'rebuild/app/neraca.py'
+      - 'rebuild/qa/period-control-next108/cash_native.py'
+permissions:
+  contents: read
+jobs:
+  cash-source-native:
+    if: github.event.pull_request.base.sha == '1308f6f714f8dc7afa482610ac80d4ef99113ece' && github.event.pull_request.head.repo.full_name == 'hadimulyautama/lajur' && github.event.pull_request.head.repo.private
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          ref: ${{ github.event.pull_request.head.sha }}
+          persist-credentials: false
+      - name: Verify private source syntax and no access expansion
+        run: |
+          python3 - <<'PY_SCOPE'
+          import ast
+          from pathlib import Path
+          for n in ['rebuild/app/cash_historical_projection.py','rebuild/qa/period-control-next108/cash_native.py']:ast.parse(Path(n).read_text())
+          s=Path('backend/migrations/pending_cash_projection.sql').read_text()
+          assert 'GRANT 'not in s and 'INSERT INTO'not in s and 'UPDATE lajur'not in s
+          assert 'SET ROLE'not in Path('rebuild/app/cash_historical_projection.py').read_text()
+          PY_SCOPE
+      - name: Build unchanged sealed PG18.7 fixture image
+        env:
+          IMAGE: lajur-period-qa:${{ github.run_id }}-${{ github.run_attempt }}
+        run: docker build --platform linux/amd64 -f rebuild/Dockerfile.pg-runtime -t "$IMAGE" .
+      - name: Execute cash producer and source-owned receipt delta
+        env:
+          CANDIDATE_SHA: ${{ github.event.pull_request.head.sha }}
+          PERIOD_QA_IMAGE: lajur-period-qa:${{ github.run_id }}-${{ github.run_attempt }}
+        run: python3 -B rebuild/qa/period-control-next108/cash_native.py
+      - name: Verify only owned fixture cleanup after success or failure
+        if: always()
+        run: python3 -B rebuild/qa/period-control-next108/native_range.py --cleanup
+      - name: Remove only this run image tag
+        if: always()
+        env:
+          IMAGE: lajur-period-qa:${{ github.run_id }}-${{ github.run_attempt }}
+        run: |
+          if docker image inspect "$IMAGE" >/dev/null 2>&1; then docker image rm "$IMAGE"; fi

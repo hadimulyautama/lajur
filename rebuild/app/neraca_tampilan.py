@@ -1,0 +1,15 @@
+"""Standalone private preview only; no host, sidebar, app route or actions."""
+from html import escape
+from .neraca import Report
+
+
+def money(minor):
+    sign='−'if minor<0 else'';whole,cents=divmod(abs(minor),100)
+    return sign+'Rp'+format(whole,',').replace(',','.')+(','+str(cents).zfill(2)if cents else'')
+
+
+def render(report):
+    if type(report)is not Report:raise ValueError('Laporan tidak sah.')
+    def e(value):return escape(str(value),quote=True)
+    rows=''.join('<tr><th scope="row">'+e(r.code)+' · '+e(r.name)+'</th><td>'+e(r.category)+'</td><td>'+money(r.amount)+'</td></tr>'for r in report.rows)
+    return '<!doctype html><html lang="id"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta http-equiv="Content-Security-Policy" content="default-src \'none\'; style-src \'unsafe-inline\'; form-action \'none\'"><title>Prototipe Neraca</title><style>body{font:16px/1.6 system-ui;color:#1b3027;background:#f5f7f4;margin:0}main{max-width:1050px;margin:auto;padding:24px}section{padding:20px;background:white;border:1px solid #d4dfd7;border-radius:12px;margin:16px 0}.totals{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:16px}strong{display:block;font-size:22px}.note{border-left:4px solid #a86f28}table{width:100%;border-collapse:collapse}th,td{text-align:left;padding:10px;border-bottom:1px solid #d4dfd7;overflow-wrap:anywhere}td:last-child{text-align:right}small{display:block;overflow-wrap:anywhere}@media(max-width:650px){main{padding:16px}.totals{grid-template-columns:1fr}table,tbody,tr,th,td{display:block}thead{display:none}tr{padding:10px 0}td:last-child{text-align:left}}</style><main><p>Prototipe privat Neraca · per '+e(report.cutoff.day)+' · tanggal buku Asia/Jakarta</p><section class="note"><b>Klasifikasi penutupan belum terverifikasi</b><p>Angka mencakup seluruh jurnal posted kanonis sampai cutoff. Saldo akun hasil bukan laba operasional yang sudah diverifikasi. Tidak ada jurnal penutup, reopen atau perubahan saldo yang dibuat oleh laporan ini.</p></section><div class="totals"><section>Aset<strong>'+money(report.assets)+'</strong></section><section>Liabilitas<strong>'+money(report.liabilities)+'</strong></section><section>Total ekuitas + saldo akun hasil<strong>'+money(report.equity)+'</strong></section></div><section><p>Ekuitas akun kanonis: '+money(report.canonical_equity)+'</p><p>Saldo kumulatif akun pendapatan/beban: '+money(report.canonical_result_balance)+'</p><p>Kontrol A − L − E: '+money(report.difference)+'</p></section><section><table><caption>Saldo langsung akun; induk dan anak tidak dihitung ulang</caption><thead><tr><th>Akun</th><th>Kategori eksplisit</th><th>Saldo</th></tr></thead><tbody>'+rows+'</tbody></table><small>Fingerprint ledger: '+e(report.ledger_fingerprint)+'</small><small>Fingerprint klasifikasi akun: '+e(report.chart_fingerprint)+'</small><small>Snapshot ini menggunakan kategori akun eksplisit dalam chart yang dibaca, bukan tebakan kode atau memo.</small></section></main></html>'
