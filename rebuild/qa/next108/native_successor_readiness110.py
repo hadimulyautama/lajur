@@ -26,6 +26,16 @@ def inside():
   try:
    setup.seed();driver.execute75(core,Path('/app/approved75'),private/'receipt',str(uuid4()),os.environ['CANDIDATE_SHA'])
    plan=source.compose()
+   # Only the changed startup selector needs fresh evidence for old75 business
+   # receipts. All old SQL/ACL/source inputs remain independently hash-checked.
+   for label,role in [('staff_A','lajur_pilot_a'),('staff_B','lajur_pilot_b'),('identity','lajur_pilot_identity')]:
+    with setup.admin()as c:
+     c.execute(sql.SQL('SET SESSION AUTHORIZATION {}').format(sql.Identifier(role)))
+     c.execute('BEGIN ISOLATION LEVEL REPEATABLE READ READ ONLY')
+     valid=not candidate.present(c)and old.ready(c)
+     if label=='identity':valid=valid and old.expected_system_catalogue(c)==old.SYSTEM_AFTER
+     check(label+' intact75 startup preserves original ready and System contract before successor install',valid)
+     c.execute('ROLLBACK')
    with setup.admin()as c:
     assert old.ready(c)and not candidate.present(c)
     before=driver.facts(core,c,time.monotonic()+90)
