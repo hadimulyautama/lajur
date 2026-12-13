@@ -4,7 +4,7 @@
   "pins": {
     "backend/migrations/pending_purchasing_improvement_source.sql": "39cda73f8c52ce6017e81889248f2d5721d0b8edcd3a17508e51214b2aba87cf",
     "backend/migrations/pending_asset_source_identity_bridge.sql": "2197542c8092fe6384a64668a7058cf92cd350a754f6c5abc34f2bf6b1ae3bd3",
-    "backend/migrations/pending_purchasing_improvement_owner.sql": "86a65760a6f2fce7a3f662c5f06505664efb3f44f1896e0e28e3a3d966c5b7f2",
+    "backend/migrations/pending_purchasing_improvement_owner.sql": "ed5023672db5bff991b6a3d64ed121d2e7d52e097b9bd0febb95db1bd58a3fb1",
     "backend/migrations/pending_purchasing_improvement_source37.sql": "2ef7926c22dfa986bfc80633f55776bd8b897b499545bac1d9f6bbbdcc9bf9cc"
   },
   "implemented": [
@@ -32,7 +32,8 @@
     "new_native": false,
     "new_fixture_created": false,
     "full_ci": false,
-    "beta_changed": false
+    "beta_changed": false,
+    "static_review": "Cloned pg_get_functiondef is explicitly semicolon-terminated before appended SQL; no native/source-writer proof claimed"
   },
   "notes": [
     "New source producer is PRIVATE and not connected to the public writer yet; no source recording feature is claimed active",
