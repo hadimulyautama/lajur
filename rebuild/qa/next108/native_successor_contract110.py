@@ -41,9 +41,11 @@ def inside():
     c.execute('BEGIN');apply(c,plan);actual=metadata(c)
     check('independent source reapplication matches rolled-back reference without deleting objects',actual==expected and not set(before)-set(actual))
     check('all existing function and relation ACL remain unchanged',all(actual[k]['acl']==v['acl']for k,v in before.items()))
+    c.execute('COMMIT')
+    # Snapshot helper opens its own RR/RO transaction. DDL atomic rollback was
+    # already checked above; never change isolation mid-DDL to take a snapshot.
     driver.same_facts(facts,driver.facts(core,c,time.monotonic()+90))
     check('canonical records sequences and System authority survive combined source installation',True)
-    c.execute('COMMIT')
     check('closed registry accepts exact76 and preserves public74 and75 results',c.execute('SELECT lajur.registri_inti_keuangan74(),lajur.registri_ppn_pasangan75(),lajur.kontrak_penyesuaian_aset()').fetchone()==('71f8d9ca93e8342b93edfa37a6495a0daa0c8c4342048846c54d7e67d58db206','8c13fc2bf552e9daf54c79d2bd7653fe604ea1a73db35cfcd1c03f3043686442','asset-adjustment/prospective-components/v1'))
     c.execute('BEGIN')
     c.execute("UPDATE lajur.migrasi_modul SET sha256=repeat('0',64)WHERE versi=%s",(plan.module,))
