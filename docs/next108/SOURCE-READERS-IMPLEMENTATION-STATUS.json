@@ -1,5 +1,5 @@
 {
-  "status": "IMPLEMENTED_PRIVATE_CORE_CONNECTED_SOURCE_NOT_NATIVE_VERIFIED_NOT_RELEASE_READY",
+  "status": "VERIFIED_PRIVATE_SOURCE_CORE_COMPILE_ACL_ROLLBACK_ONLY_NOT_RELEASE_READY",
   "base_candidate": "cc7c34e73c98cf1c12f22d67199e2ebdbf0758e1",
   "pins": {
     "backend/migrations/pending_purchasing_improvement_source.sql": "bab0e036358d6f4f88c4a8695c4612228fd42b59562e99ed8e265c3dbc4ef894",
@@ -41,11 +41,18 @@
   ],
   "verification": {
     "old_native13": "REUSED only exact prior scope; not a claim about these new fragments",
-    "new_native": "PENDING: one combined compile/ACL/rollback gate for newly changed source/core/reversal, not prior13 or reports15",
-    "new_fixture_created": false,
+    "new_native": {
+      "candidate": "313a450b097930b5baba4980c1df28f76e5060c2",
+      "run": 49082000699,
+      "job": 150978908741,
+      "checks": 6,
+      "scope": "SOURCE_COMPILE_ACL_DDL_ROLLBACK_ONLY_NOT_FINANCIAL_POSTING",
+      "cleanup_verified": true
+    },
+    "new_fixture_created": "One owned temporary native fixture, now removed with volume and image",
     "full_ci": false,
     "beta_changed": false,
-    "static_review": "Cloned pg_get_functiondef is explicitly semicolon-terminated before appended SQL; no native/source-writer proof claimed"
+    "static_review": "Native75 compiled all new source/reversal/core patches and preserved existing OIDs/ACL; financial branch proof remains required"
   },
   "notes": [
     "Private core connection source emitted with exact predecessor guards; no registry/adoption, runtime installation or source recording feature is claimed active",

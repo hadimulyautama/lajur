@@ -1,5 +1,5 @@
 {
-  "status": "PRIVATE_UNVERIFIED_NOT_RELEASE_READY",
+  "status": "VERIFIED_NATIVE_CORE_BINDING_COMPILE_ONLY_NOT_BUSINESS_OR_RELEASE_PROOF",
   "patches": [
     {
       "signature": "lajur.simpan_dokumen_pembelian65(uuid,uuid,uuid,integer,text,text,jsonb,uuid,text)",
@@ -27,5 +27,10 @@
     "Native typed source reversal/dependency proof and return-route fence",
     "Readiness action and closing pending-source wiring",
     "Combined registry/worker fence and compatible rollback"
-  ]
+  ],
+  "native_compile": {
+    "candidate": "313a450b097930b5baba4980c1df28f76e5060c2",
+    "run": 49082000699,
+    "job": 150978908741
+  }
 }

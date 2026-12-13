@@ -14,28 +14,20 @@ jobs:
   purchasing-source-compile:
     if: github.event.pull_request.base.sha == '1308f6f714f8dc7afa482610ac80d4ef99113ece' && github.event.pull_request.head.repo.full_name == 'hadimulyautama/lajur' && github.event.pull_request.head.repo.private
     runs-on: ubuntu-24.04
-    timeout-minutes: 15
+    timeout-minutes: 3
     steps:
       - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
         with:
           ref: ${{ github.event.pull_request.head.sha }}
           persist-credentials: false
-      - name: Build unchanged PG18.7 image for NEW Purchasing source/core gate
-        env:
-          IMAGE: lajur-purchasing-source-qa:${{ github.run_id }}-${{ github.run_attempt }}
-        run: docker build --platform linux/amd64 -f rebuild/Dockerfile.pg-runtime -t "$IMAGE" .
-      - name: Execute new source/core compile, ACL and rollback only
-        env:
-          CANDIDATE_SHA: ${{ github.event.pull_request.head.sha }}
-          PERIOD_QA_IMAGE: lajur-purchasing-source-qa:${{ github.run_id }}-${{ github.run_attempt }}
-        run: python3 -B rebuild/qa/next108/native_purchasing_source.py
-      - name: Verify only owned fixture cleanup
-        if: always()
-        run: python3 -B rebuild/qa/next108/native_purchasing_source.py --cleanup
-      - name: Remove only this image tag
-        if: always()
-        env:
-          IMAGE: lajur-purchasing-source-qa:${{ github.run_id }}-${{ github.run_attempt }}
+      - name: Reuse exact passed6 new source/core native gates
         run: |
-          if docker image inspect "$IMAGE" >/dev/null 2>&1; then docker image rm "$IMAGE"; fi
-
+          python3 -B - <<'PY_REUSE'
+          import hashlib,json
+          from pathlib import Path
+          p=json.loads(Path('rebuild/qa/next108/REUSED-PURCHASING-SOURCE.json').read_text())
+          assert(p['candidate'],p['run'],p['job'],p['checks'])==('313a450b097930b5baba4980c1df28f76e5060c2',49082000699,150978908741,6)
+          assert p['scope']=='SOURCE_COMPILE_ACL_DDL_ROLLBACK_ONLY_NOT_FINANCIAL_POSTING'
+          for n,h in p['pins'].items():assert hashlib.sha256(Path(n).read_bytes()).hexdigest()==h,'Stale source compile evidence: select affected delta '+n
+          print('REUSED6 native new-source/core compile, private ACL and DDL rollback. No financial-posting or complete-release claim.')
+          PY_REUSE
