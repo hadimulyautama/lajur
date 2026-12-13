@@ -31,6 +31,8 @@ def run(ctx):
   assert changed and all(v.get('owner')=='lajur_pilot_owner'for v in changed.values())
   for name,v in changed.items():
    if name in before:assert v.get('acl')==before[name].get('acl'),'Unexpected public access delta: '+name
+  c.execute('RESET ROLE') # Compare financial facts with the SAME authenticated fixture admin; FORCE RLS owner scope is not this baseline.
+  assert c.execute('SELECT current_user,session_user').fetchone()==('postgres','postgres')
   check('cash owner/source adapter retains existing public ACL and canonical data',c.execute('SELECT count(*),(SELECT coalesce(sum(debit-kredit),0)FROM lajur.baris_jurnal)FROM lajur.jurnal').fetchone()==before_ledger and c.execute('SELECT versi,sha256 FROM lajur.migrasi_modul ORDER BY versi').fetchall()==baseline_rows)
   c.execute('COMMIT')
   # These are the SAME static metadata query/parameter inputs used by the
