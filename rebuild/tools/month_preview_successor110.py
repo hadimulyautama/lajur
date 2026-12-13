@@ -46,5 +46,9 @@ def compose():
  # committed76 installation. Parent marker is inserted then finalized before
  # COMMIT, so no client can observe an intermediate descriptor or mixed source.
  final="DO $month_finalize76$BEGIN IF(SELECT count(*)FROM lajur.migrasi_modul WHERE versi='"+old.module+"'AND sha256='"+old.registry_sha256+"')<>1 THEN RAISE EXCEPTION 'Not a fresh candidate76 composition';END IF;UPDATE lajur.migrasi_modul SET sha256='"+contract+"'WHERE versi='"+old.module+"'AND sha256='"+old.registry_sha256+"';END $month_finalize76$;\n"
- raw=old.source_sql+'\n'+read_bridge+'\n'+guard.decode()+'\n'+registry+'\n'+final
+ # pg_get_functiondef returns the verified guard without a trailing SQL
+ # terminator. Keep its bytes/hash intact and terminate only the composition.
+ guard_statement=guard.decode().rstrip()
+ if not guard_statement.endswith('$function$'):raise ValueError('Unexpected reference guard terminator')
+ raw=old.source_sql+'\n'+read_bridge+'\n'+guard_statement+';\n'+registry+'\n'+final
  return Plan(old.module,contract,raw,sha(raw.encode()),descriptor,registry,new_md5)
