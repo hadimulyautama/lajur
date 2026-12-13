@@ -1,0 +1,48 @@
+name: Lajur — same-parent Purchasing adoption native delta
+on:
+  pull_request:
+    types: [opened, synchronize, reopened]
+    paths:
+      - '.github/workflows/asset-financial-next108-native.yml'
+      - 'backend/migrations/pending_asset_attempt_store.sql'
+      - 'backend/migrations/pending_asset_catalogue_reader.sql'
+      - 'backend/migrations/pending_asset_entry_bridge.sql'
+      - 'backend/migrations/pending_asset_legacy_fence.sql'
+      - 'backend/migrations/pending_asset_retry_bridge.sql'
+      - 'backend/migrations/pending_closing_readiness_bridge.sql'
+      - 'backend/migrations/pending_purchasing_improvement_ready.sql'
+      - 'rebuild/tools/next108_asset_catalogue.py'
+      - 'rebuild/tools/next108_asset_entry_source.py'
+      - 'rebuild/tools/next108_closing_source.py'
+      - 'rebuild/tools/next108_worker_source.py'
+      - 'rebuild/qa/next108/native_asset_financial.py'
+permissions:
+  contents: read
+jobs:
+  official-purchasing-adoption:
+    if: github.event.pull_request.base.sha == '1308f6f714f8dc7afa482610ac80d4ef99113ece' && github.event.pull_request.head.repo.full_name == 'hadimulyautama/lajur' && github.event.pull_request.head.repo.private
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          ref: ${{ github.event.pull_request.head.sha }}
+          persist-credentials: false
+      - name: Build unchanged PG18.7 owned fixture image
+        env:
+          IMAGE: lajur-asset-financial-qa:${{ github.run_id }}-${{ github.run_attempt }}
+        run: docker build --platform linux/amd64 -f rebuild/Dockerfile.pg-runtime -t "$IMAGE" .
+      - name: New financial delta through official existing public RPCs
+        env:
+          CANDIDATE_SHA: ${{ github.event.pull_request.head.sha }}
+          PERIOD_QA_IMAGE: lajur-asset-financial-qa:${{ github.run_id }}-${{ github.run_attempt }}
+        run: python3 -B rebuild/qa/next108/native_asset_financial.py
+      - name: Verify only owned fixture cleanup
+        if: always()
+        run: python3 -B rebuild/qa/next108/native_asset_financial.py --cleanup
+      - name: Remove only this image tag
+        if: always()
+        env:
+          IMAGE: lajur-asset-financial-qa:${{ github.run_id }}-${{ github.run_attempt }}
+        run: |
+          if docker image inspect "$IMAGE" >/dev/null 2>&1; then docker image rm "$IMAGE"; fi
