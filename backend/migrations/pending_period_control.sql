@@ -41,7 +41,11 @@ CREATE FUNCTION lajur._status_periode_buku(t uuid,p_id uuid)RETURNS jsonb
 LANGUAGE plpgsql STABLE SECURITY DEFINER SET search_path=pg_catalog AS $$
 DECLARE p lajur.periode%ROWTYPE;e lajur.peristiwa_periode_buku%ROWTYPE;tenant uuid;
 BEGIN
+ BEGIN
  SELECT perusahaan_id INTO STRICT tenant FROM lajur.konteks();
+ EXCEPTION WHEN NO_DATA_FOUND OR TOO_MANY_ROWS THEN
+  RAISE EXCEPTION USING ERRCODE='42501',MESSAGE='Periode tidak tersedia';
+ END;
  IF tenant IS DISTINCT FROM t THEN RAISE EXCEPTION USING ERRCODE='42501',MESSAGE='Periode tidak tersedia';END IF;
  SELECT *INTO p FROM lajur.periode WHERE(perusahaan_id,id)=(t,p_id);
  IF p.id IS NULL THEN RAISE EXCEPTION USING ERRCODE='42501',MESSAGE='Periode tidak tersedia';END IF;
@@ -51,8 +55,6 @@ BEGIN
  RETURN jsonb_build_object('period_id',p.id,'company_id',t,'start',p.awal,'end',p.akhir,'open',p.terbuka,
   'revision',coalesce(e.revisi,0),'closed_event_id',CASE WHEN e.id IS NOT NULL THEN e.tutup_aktif_id WHEN NOT p.terbuka THEN lajur._baseline_periode_buku(t,p)END,
   'legacy_observation',e.id IS NULL,'timezone','Asia/Jakarta');
-EXCEPTION WHEN NO_DATA_FOUND OR TOO_MANY_ROWS THEN
- RAISE EXCEPTION USING ERRCODE='42501',MESSAGE='Periode tidak tersedia';
 END $$;
 REVOKE ALL ON FUNCTION lajur._status_periode_buku(uuid,uuid)FROM PUBLIC,lajur_pilot_a,lajur_pilot_b,lajur_pilot_identity,lajur_automation_executor;
 
@@ -75,7 +77,11 @@ CREATE FUNCTION lajur.baca_kontrol_periode_buku(p_kind text,p_filter jsonb)RETUR
 LANGUAGE plpgsql VOLATILE SECURITY DEFINER SET search_path=pg_catalog AS $$
 DECLARE t uuid;a uuid;period_id uuid;page integer;size integer;total bigint;rows jsonb;
 BEGIN
+ BEGIN
  SELECT perusahaan_id,pengguna_id INTO STRICT t,a FROM lajur.konteks();
+ EXCEPTION WHEN NO_DATA_FOUND OR TOO_MANY_ROWS THEN
+  RAISE EXCEPTION USING ERRCODE='42501',MESSAGE='Periode tidak tersedia';
+ END;
  IF p_kind IS NULL OR p_kind NOT IN('state','history','list','preview')OR jsonb_typeof(p_filter)IS DISTINCT FROM'object'
  OR p_filter-ARRAY['period_id','page','per_page']::text[]<>'{}'THEN
   RAISE EXCEPTION USING ERRCODE='22023',MESSAGE='Filter periode tidak sah';END IF;
@@ -105,8 +111,6 @@ BEGIN
    FROM(SELECT id,akhir FROM lajur.periode WHERE perusahaan_id=t ORDER BY akhir DESC,id LIMIT size OFFSET(page-1)::bigint*size)x;
  END IF;
  RETURN jsonb_build_object('page',page,'per_page',size,'total',total,'rows',rows);
-EXCEPTION WHEN NO_DATA_FOUND OR TOO_MANY_ROWS THEN
- RAISE EXCEPTION USING ERRCODE='42501',MESSAGE='Periode tidak tersedia';
 END $$;
 REVOKE ALL ON FUNCTION lajur.baca_kontrol_periode_buku(text,jsonb)FROM PUBLIC,lajur_pilot_a,lajur_pilot_b,lajur_pilot_identity,lajur_automation_executor;
 
@@ -124,7 +128,11 @@ BEGIN
   RAISE EXCEPTION USING ERRCODE='22023',MESSAGE='Kontrol periode memerlukan permintaan baru sebelum kunci lain';END IF;
  PERFORM pg_advisory_xact_lock(714602983771::bigint);
  -- VOLATILE / READ COMMITTED: these reads occur after waiting for authority.
+ BEGIN
  SELECT k.perusahaan_id,k.pengguna_id,pr.oid INTO STRICT t,a,role_oid FROM lajur.konteks()k JOIN pg_roles pr ON pr.rolname=session_user;
+ EXCEPTION WHEN NO_DATA_FOUND OR TOO_MANY_ROWS THEN
+  RAISE EXCEPTION USING ERRCODE='42501',MESSAGE='Periode tidak tersedia';
+ END;
  fresh_time:=clock_timestamp();today:=(fresh_time AT TIME ZONE'Asia/Jakarta')::date;
  IF jsonb_typeof(p)IS DISTINCT FROM'object'OR NOT(p?&ARRAY['company_id','period_id','request_id','action','expected_revision','reason'])
  OR p-ARRAY['company_id','period_id','request_id','action','expected_revision','reason','closed_event_id']::text[]<>'{}'
@@ -185,8 +193,6 @@ BEGIN
  UPDATE lajur.periode SET terbuka=act='reopen'WHERE(perusahaan_id,id)=(t,period_id);
  state:=lajur._status_periode_buku(t,period_id);
  RETURN jsonb_build_object('receipt',to_jsonb(event),'current',state,'replayed',false);
-EXCEPTION WHEN NO_DATA_FOUND OR TOO_MANY_ROWS THEN
- RAISE EXCEPTION USING ERRCODE='42501',MESSAGE='Periode tidak tersedia';
 END $$;
 REVOKE ALL ON FUNCTION lajur.simpan_kontrol_periode_buku(jsonb)FROM PUBLIC,lajur_pilot_a,lajur_pilot_b,lajur_pilot_identity,lajur_automation_executor;
 -- The final reviewed migration grants ONLY these public facades to existing staff.
