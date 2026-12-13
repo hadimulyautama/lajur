@@ -364,10 +364,14 @@ def stock_filter_form(action,display_date,gudang='',barang='',qg='',qb='',option
     options=options or {}
     goods=options.get('barang',{}).get('items',[])
     warehouses=options.get('gudang',{}).get('items',[])
+    # Preserve selected IDs in the non-querying shell; never claim all stock
+    # while a specific warehouse/product context is still loading.
+    if loading and barang:goods=[dict(value=barang,label='Barang terpilih')]
+    if loading and gudang:warehouses=[dict(value=gudang,label='Gudang terpilih')]
     # The native control remains usable when JS is unavailable. The existing
     # React bridge replaces this ONE control with one searchable field.
-    product='<div data-picker data-kind="barang" data-lajur-choice-hint="Cari nama atau SKU. Pilihan menyaring stok barang tersebut di semua halaman.">'+select('barang','Cari barang',[('','Semua barang'),*((i['value'],i['label'])for i in goods)],barang)+'</div>'
-    fields=product+select('gudang','Gudang',[('','Semua gudang'),*((i['value'],i['label'])for i in warehouses)],gudang)
+    product='<div data-picker data-kind="barang" data-lajur-choice-hint="Cari nama atau SKU. Pilihan menyaring stok barang tersebut di semua halaman.">'+select('barang','Cari barang',([('', 'Semua barang')]if not(loading and barang)else[])+[(i['value'],i['label'])for i in goods],barang)+'</div>'
+    fields=product+select('gudang','Gudang',([('', 'Semua gudang')]if not(loading and gudang)else[])+[(i['value'],i['label'])for i in warehouses],gudang)
     fields+=field('tanggal','Sampai tanggal (DD-MM-YYYY)',dict(tanggal=display_date),'maxlength="10" required')
     form=('<form method="get" action="'+action+'" data-stock-filter data-ready="'+('0'if loading else'1')+'">'
         +'<input type="hidden" name="page" value="1"><input type="hidden" name="per_page" value="'+str(list_size())+'">'

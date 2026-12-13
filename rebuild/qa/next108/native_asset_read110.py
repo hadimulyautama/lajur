@@ -3,7 +3,7 @@ Genuine GitHub-hosted Docker/socket-only PG18.7, real System identities and
 independent source catalogue. No local forged Actions environment, clock,
 private GRANT, network database, host Reports edit or release claim.
 """
-import json,os,sys,time
+import json,os,sys,time,subprocess
 from pathlib import Path
 ROOT=Path(__file__).resolve().parents[3]
 BASE='1308f6f714f8dc7afa482610ac80d4ef99113ece'
