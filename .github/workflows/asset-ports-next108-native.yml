@@ -1,0 +1,38 @@
+name: Lajur — canonical asset ports native delta
+on:
+  pull_request:
+    types: [opened, synchronize, reopened]
+    paths:
+      - '.github/workflows/asset-ports-next108-native.yml'
+      - 'backend/migrations/pending_asset_request_ports.sql'
+      - 'rebuild/qa/next108/native_asset_ports.py'
+permissions:
+  contents: read
+jobs:
+  canonical-ports-compile:
+    if: github.event.pull_request.base.sha == '1308f6f714f8dc7afa482610ac80d4ef99113ece' && github.event.pull_request.head.repo.full_name == 'hadimulyautama/lajur' && github.event.pull_request.head.repo.private
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          ref: ${{ github.event.pull_request.head.sha }}
+          persist-credentials: false
+      - name: Build unchanged PG18.7 image for NEW canonical port gates
+        env:
+          IMAGE: lajur-asset-ports-qa:${{ github.run_id }}-${{ github.run_attempt }}
+        run: docker build --platform linux/amd64 -f rebuild/Dockerfile.pg-runtime -t "$IMAGE" .
+      - name: Execute new private canonical-port compile and rollback delta
+        env:
+          CANDIDATE_SHA: ${{ github.event.pull_request.head.sha }}
+          PERIOD_QA_IMAGE: lajur-asset-ports-qa:${{ github.run_id }}-${{ github.run_attempt }}
+        run: python3 -B rebuild/qa/next108/native_asset_ports.py
+      - name: Verify only owned fixture cleanup
+        if: always()
+        run: python3 -B rebuild/qa/next108/native_asset_ports.py --cleanup
+      - name: Remove only this image tag
+        if: always()
+        env:
+          IMAGE: lajur-asset-ports-qa:${{ github.run_id }}-${{ github.run_attempt }}
+        run: |
+          if docker image inspect "$IMAGE" >/dev/null 2>&1; then docker image rm "$IMAGE"; fi
