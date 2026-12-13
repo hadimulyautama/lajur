@@ -14,7 +14,7 @@ class PeriodControlIngress(unittest.TestCase):
   app=FastAPI();app.include_router(routes.router);return TestClient(app)
  def test_flags_never_activate_unsealed_contract_or_touch_session_transport(self):
   c=self.client()
-  with patch.dict(os.environ,{'LAJUR_PERIOD_CONTROL_ENABLED':'1','LAJUR_PERIOD_CONTROL_POSTING':'1','LAJUR_POSTING_ENABLED':'1'}),patch.object(api,'proxy',new_callable=AsyncMock)as proxy,patch.object(api,'_bootstrap')as bootstrap:
+  with patch.object(gate,'MODULE',None),patch.dict(os.environ,{'LAJUR_PERIOD_CONTROL_ENABLED':'1','LAJUR_PERIOD_CONTROL_POSTING':'1','LAJUR_POSTING_ENABLED':'1'}),patch.object(api,'proxy',new_callable=AsyncMock)as proxy,patch.object(api,'_bootstrap')as bootstrap:
    for suffix,method in[('/bootstrap','get'),('/periods','get'),('/periods/'+PERIOD,'get'),('/periods/'+PERIOD+'/preview','get'),('/periods/'+PERIOD+'/history','get'),('/commands','post')]:
     r=getattr(c,method)(PREFIX+suffix)
     self.assertEqual(r.status_code,503);self.assertEqual(r.json()['code'],'unavailable');self.assertEqual(r.headers['cache-control'],'no-store')

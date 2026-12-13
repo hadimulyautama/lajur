@@ -52,7 +52,8 @@ class Projection(unittest.TestCase):
    self.assertTrue(all(i['book_value']==60_000_000 for i in items))
  def test_unallocated_pin_does_not_probe_or_activate_and_selected_window_is_bounded(self):
   c=Connection([])
-  self.assertFalse(projection.present(c));self.assertEqual(c.calls,[])
+  with patch.object(projection.successor,'MODULE',None):
+   self.assertFalse(projection.present(c));self.assertEqual(c.calls,[])
   for items in [[item()]*2,[item(n)for n in range(10,111)]]:
    with self.assertRaises(projection.ProjectionUnavailable):projection.project(c,items)
   self.assertEqual(c.calls,[])

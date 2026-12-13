@@ -1,6 +1,7 @@
-"""Unallocated combined contract. Flags never substitute for a reviewed code pin."""
-MODULE=None
-REGISTRY_SHA=None
+"""Compiled candidate source76 contract. No feature activation or release waiver."""
+MODULE='0076_laporan_periode_aset'
+REGISTRY_SHA='c292fa0ece2dc0d593ad3df25fba728e57874787b2736984e554094a9fa2ae2a'
 
 def compiled_contract():
-    return type(MODULE)is str and MODULE[:4].isdigit()and int(MODULE[:4])>75 and MODULE[4:5]=='_'and type(REGISTRY_SHA)is str and len(REGISTRY_SHA)==64 and all(c in'0123456789abcdef'for c in REGISTRY_SHA)
+    from . import next110_startup as reference
+    return MODULE==reference.MODULE and REGISTRY_SHA==reference.REGISTRY_SHA and reference.pinned()

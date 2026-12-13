@@ -1,8 +1,6 @@
 //! Existing public62 only. No private RPC grant, raw SELECT or second writer.
-//! The final successor seal remains deliberately unallocated until combined QA.
-pub const REGISTRY_SHA:Option<&str>=None;
-pub const PRESENT_SQL:&str="SELECT false";
-pub const REGISTRY_SQL:&str="SELECT NULL::text";
+//! The compiled candidate seal still requires live metadata verification and final combined QA.
+pub use super::combined76::{REGISTRY_SHA,PRESENT_SQL,REGISTRY_SQL};
 pub const READ_SQL:&str="SELECT lajur.snapshot_perolehan_aset62(($2::jsonb->>'acquisition_id')::uuid,NULL::uuid,$1::text,coalesce($2::jsonb->'input','{}'::jsonb),NULL::uuid)";
 // Command targets the asset identity returned by the canonical read. The writer
 // checks tenant, locked financial fingerprint and global nonce. Do not invoke
