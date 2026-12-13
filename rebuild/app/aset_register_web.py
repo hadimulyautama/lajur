@@ -9,7 +9,7 @@ from uuid import UUID,uuid4
 import psycopg
 from fastapi import APIRouter,Depends,HTTPException,Request
 from fastapi.responses import HTMLResponse,RedirectResponse
-from . import aset_register as domain,aset_register_gate as gate,web
+from . import aset_register as domain,aset_register_gate as gate,web,aset_projection110
 from .produk_web import browser_form
 from .isian_tanggal import field as date_field,STYLE as DATE_STYLE,SCRIPT as DATE_SCRIPT
 from .tampilan_tanggal import tanggal_tampil
@@ -93,11 +93,14 @@ def daftar(request:Request,q:str='',status:str='semua'):
             automations={}
             if formal:
                 from . import aset_otomasi63
-                automations=aset_otomasi63.statuses(conn,[item['id']for item in state['items']])
+                legacy_ids=[item['id']for item in state['items']if not aset_projection110.label(item)]
+                automations=aset_otomasi63.statuses(conn,legacy_ids)if legacy_ids else {}
         rows=[]
         for item in state['items']:
             receiving,dep=domain.status(item)
-            if formal and item['mode']=='dengan'and not item.get('disposed_return'):dep=automations[item['id']]['label']
+            projected_label=aset_projection110.label(item)
+            if projected_label:dep=projected_label
+            elif formal and item['mode']=='dengan'and not item.get('disposed_return'):dep=automations[item['id']]['label']
             capital=item.get('capitalized');recognized=item.get('recognized_amount')
             source_status=('Perolehan diakui '+ui.money(recognized)if recognized is not None else'Perolehan diakui')if capital is True else'Belum diakui'if capital is False else'Sumber perolehan perlu diperiksa'
             nbv=ui.money(item['book_value'])if item.get('book_verified')and item.get('book_value')is not None else'Belum ada saldo buku'if capital is False else'Perlu rekonsiliasi buku'
@@ -148,11 +151,11 @@ def detail(request:Request,ident:UUID):
         if purchasing65.installed(conn):
             purchase_source=conn.execute('SELECT d.id,d.nomor FROM lajur.identitas_unit_pembelian65 u JOIN lajur.dokumen_pembelian65 d ON(d.perusahaan_id,d.id)=(u.perusahaan_id,u.dokumen_id)WHERE u.aset_id=%s',(ident,)).fetchone()
         automation=None
-        if ui.formal():
+        if ui.formal()and not aset_projection110.label(item):
             from . import aset_otomasi63
             automation=aset_otomasi63.status(conn,ident)
         book=None;book_status=None;book_ready=aset_susut_gate.enabled()and aset_susut_gate.ready(conn)
-        if book_ready:
+        if book_ready and not aset_projection110.label(item):
             book_state=aset_susut.facts(conn,ident);book=book_state['plan']
             try:
                 if automation is not None:book_status=automation['label']if item['mode']=='dengan'else'Penyusutan belum ditentukan'if item['mode']=='belum_ditentukan'else'Tanpa Penyusutan'
@@ -160,7 +163,8 @@ def detail(request:Request,ident:UUID):
                     estimate=aset_susut.preview(book_state);book_status=estimate['status']if estimate else None
             except aset_susut.Invalid:book_status='Rencana buku ditahan — periksa sumber'
         entry_note='Belum ada entri penyusutan.'
-        if conn.execute("SELECT to_regclass('lajur.entry_susut_kandidat')IS NOT NULL").fetchone()[0]:
+        if aset_projection110.label(item):entry_note='Riwayat jurnal komponen mengikuti penyesuaian; jurnal lama tetap tersimpan.'
+        elif conn.execute("SELECT to_regclass('lajur.entry_susut_kandidat')IS NOT NULL").fetchone()[0]:
             entry_note='Riwayat penyusutan perlu diverifikasi pada jalur buku.'
             if conn.execute("SELECT has_table_privilege(to_regclass('lajur.entry_susut_kandidat'),'SELECT')").fetchone()[0]:
                 count=conn.execute('SELECT count(*)FROM lajur.entry_susut_kandidat WHERE aset_id=%s',(ident,)).fetchone()[0]
@@ -172,7 +176,8 @@ def detail(request:Request,ident:UUID):
             acquisition=r[0]if r else None
     receiving,dep=domain.status(item)
     if book_status and not item.get('disposed_return'):dep=book_status
-    book_date=escape(ui.day(book['tanggal_mulai']))if book else'Belum ditetapkan'
+    if aset_projection110.label(item):dep=aset_projection110.label(item)
+    book_date='Per komponen; lihat rincian penyesuaian'if item.get('adjustment_revision',0)>0 else escape(ui.day(book['tanggal_mulai']))if book else'Belum ditetapkan'
     def day(d):return tanggal_tampil(d) if d else 'Belum dicatat'
     purchasing='Lihat sumber Pembelian Aset Tetap di bawah'if acquisition else'Belum terhubung ke sumber Pembelian'
     source_note=item['catatan']

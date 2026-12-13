@@ -176,6 +176,17 @@ def reconciliation(conn,cutoff):
       LEFT JOIN stock s ON(s.perusahaan_id,s.kode)=(a.perusahaan_id,a.kode) LEFT JOIN gl g ON(g.perusahaan_id,g.kode)=(a.perusahaan_id,a.kode) ORDER BY a.kode''',(cutoff,cutoff)).fetchall()
 
 
+def stock_summary(conn,cutoff,warehouse=None,product=None,*,page=None):
+    number=list_page('saldo_page')if page is None else page
+    if type(number)is not int or not 1<=number<=100000:raise IsianTidakValid('Halaman stok tidak valid.')
+    return conn.execute(history_sql('''SELECT e.gudang_id,g.kode,g.nama,e.produk_id,p.sku,p.nama,p.dasar,sum(e.perubahan_jumlah),sum(e.perubahan_nilai)
+      FROM lajur.peristiwa_stok e JOIN lajur.gudang g ON(g.perusahaan_id,g.id)=(e.perusahaan_id,e.gudang_id)
+      JOIN lajur.produk p ON(p.perusahaan_id,p.id)=(e.perusahaan_id,e.produk_id)
+      WHERE e.tanggal<=%s AND(%s::uuid IS NULL OR e.gudang_id=%s) AND(%s::uuid IS NULL OR e.produk_id=%s)
+      GROUP BY e.gudang_id,g.kode,g.nama,e.produk_id,p.sku,p.nama,p.dasar ORDER BY lower(g.nama),lower(p.nama),e.gudang_id,e.produk_id
+      LIMIT 201''','saldo_page'),(cutoff,warehouse,warehouse,product,product,list_offset(number))).fetchall()
+
+
 def card(conn,cutoff,warehouse=None,product=None,page=1):
     # The caller holds one read-only RR snapshot for rows, balances and controls.
     physical=conn.execute("SELECT to_regclass('lajur.transfer_stok') IS NOT NULL").fetchone()==(True,)
@@ -186,12 +197,7 @@ def card(conn,cutoff,warehouse=None,product=None,page=1):
     purchases=pembelian_gate.installed(conn)
     if purchases:link="CASE WHEN modul_fisik='pembelian' THEN dokumen_id WHEN kelas_urutan=1 THEN akar_id ELSE dokumen_id END"
     event_key="jsonb_build_array("+("modul_fisik" if purchases else "''::text")+",dokumen_id,produk_id,gudang_id,jenis,urutan_efektif,"+("kelas_urutan,ordinal_fisik" if physical else "0::smallint,0::bigint")+")::text"
-    summary=conn.execute(history_sql('''SELECT e.gudang_id,g.kode,g.nama,e.produk_id,p.sku,p.nama,p.dasar,sum(e.perubahan_jumlah),sum(e.perubahan_nilai)
-      FROM lajur.peristiwa_stok e JOIN lajur.gudang g ON(g.perusahaan_id,g.id)=(e.perusahaan_id,e.gudang_id)
-      JOIN lajur.produk p ON(p.perusahaan_id,p.id)=(e.perusahaan_id,e.produk_id)
-      WHERE e.tanggal<=%s AND(%s::uuid IS NULL OR e.gudang_id=%s) AND(%s::uuid IS NULL OR e.produk_id=%s)
-      GROUP BY e.gudang_id,g.kode,g.nama,e.produk_id,p.sku,p.nama,p.dasar ORDER BY lower(g.nama),lower(p.nama),e.gudang_id,e.produk_id
-      LIMIT 201''','saldo_page'),(cutoff,warehouse,warehouse,product,product,list_offset(list_page('saldo_page')))).fetchall()
+    summary=stock_summary(conn,cutoff,warehouse,product)
     events=conn.execute(list_sql(f'''WITH e AS(SELECT *,sum(perubahan_jumlah) OVER(PARTITION BY gudang_id,produk_id ORDER BY {order} ROWS UNBOUNDED PRECEDING) saldo_jumlah,
       sum(perubahan_nilai) OVER(PARTITION BY gudang_id,produk_id ORDER BY {order} ROWS UNBOUNDED PRECEDING) saldo_nilai
       FROM lajur.peristiwa_stok WHERE tanggal<=%s AND(%s::uuid IS NULL OR gudang_id=%s) AND(%s::uuid IS NULL OR produk_id=%s))
