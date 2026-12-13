@@ -125,8 +125,8 @@ END $function$;
 REVOKE ALL ON FUNCTION lajur._selesai_request_aset_sebelum_perbaikan65(uuid,text,jsonb,uuid)FROM PUBLIC,lajur_pilot_a,lajur_pilot_b,lajur_pilot_identity,lajur_automation_executor;
 CREATE OR REPLACE FUNCTION lajur._selesai_request_keuangan_aset62(p_key uuid,p_jalur text,p_payload jsonb,p_hasil uuid)RETURNS void
 LANGUAGE plpgsql VOLATILE SECURITY DEFINER SET search_path=pg_catalog AS $$
-DECLARE t uuid;a uuid;h integer;source lajur.alokasi_perbaikan_pembelian%ROWTYPE;valid boolean;BEGIN
- IF p_jalur IS DISTINCT FROM'nonstok'OR p_payload->>'module'IS DISTINCT FROM'purchasing65/improvement'THEN
+DECLARE t uuid;a uuid;h integer;source lajur.alokasi_perbaikan_pembelian%ROWTYPE;reversed record;valid boolean;BEGIN
+ IF p_jalur IS DISTINCT FROM'nonstok'OR coalesce(p_payload->>'module','')NOT IN('purchasing65/improvement','purchasing65/improvement-reversal')THEN
   PERFORM lajur._selesai_request_aset_sebelum_perbaikan65(p_key,p_jalur,p_payload,p_hasil);RETURN;
  END IF;
  PERFORM lajur._jaga_penyesuaian_aset();
@@ -135,6 +135,23 @@ DECLARE t uuid;a uuid;h integer;source lajur.alokasi_perbaikan_pembelian%ROWTYPE
  IF NOT EXISTS(SELECT FROM pg_locks WHERE pid=pg_backend_pid()AND locktype='advisory'AND granted AND objsubid=2
  AND classid=7146071 AND objid=((h::bigint+4294967296)%4294967296)::oid AND mode='ExclusiveLock')THEN
  RAISE EXCEPTION USING ERRCODE='P0003',MESSAGE='Kunci request sumber perbaikan tidak dimiliki';END IF;
+ IF p_payload->>'module'='purchasing65/improvement-reversal'THEN
+  SELECT r.*,src.jumlah_modal,src.bruto,src.ppn_masukan,src.akun_modal,src.akun_utang,src.akun_pajak,src.dokumen_id INTO STRICT reversed
+  FROM lajur.pembalik_perbaikan_pembelian r JOIN lajur.alokasi_perbaikan_pembelian src ON(src.perusahaan_id,src.id)=(r.perusahaan_id,r.alokasi_id)
+  WHERE(r.perusahaan_id,r.id,r.permintaan_id,r.pengguna_id,r.payload)=(t,p_hasil,p_key,a,p_payload);
+  IF(reversed.dokumen_id::text,reversed.alokasi_id::text,reversed.peristiwa_id::text)IS DISTINCT FROM(p_payload->>'document',p_payload->>'source',p_payload->>'owner_event')THEN
+   RAISE EXCEPTION USING ERRCODE='P0003',MESSAGE='Receipt pembalik bukan sumber Pembelian yang sama';END IF;
+  SELECT EXISTS(SELECT FROM lajur.jurnal j JOIN lajur.audit_posting ap ON(ap.perusahaan_id,ap.jurnal_id)=(j.perusahaan_id,j.id)
+   WHERE(j.perusahaan_id,j.id,j.permintaan_id,j.diposting_oleh,j.draf_id,j.revisi_draf,j.tanggal,ap.pengguna_id)=(t,p_hasil,p_key,a,p_hasil,1,reversed.tanggal,a)
+   AND(SELECT count(*)=CASE WHEN reversed.ppn_masukan=0 THEN 2 ELSE 3 END AND sum(b.debit)=reversed.bruto AND sum(b.kredit)=reversed.bruto
+    AND count(*)FILTER(WHERE(b.akun,b.debit,b.kredit)=(reversed.akun_modal,0,reversed.jumlah_modal))=1
+    AND count(*)FILTER(WHERE(b.akun,b.debit,b.kredit)=(reversed.akun_utang,reversed.bruto,0))=1
+    AND(reversed.ppn_masukan=0 OR count(*)FILTER(WHERE(b.akun,b.debit,b.kredit)=(reversed.akun_pajak,0,reversed.ppn_masukan))=1)
+    FROM lajur.baris_jurnal b WHERE(b.perusahaan_id,b.jurnal_id)=(t,p_hasil)))INTO valid;
+  IF valid IS DISTINCT FROM true THEN RAISE EXCEPTION USING ERRCODE='P0003',MESSAGE='Pembalik tanpa jurnal dan audit kanonis sah';END IF;
+  INSERT INTO lajur.request_aset_kandidat(perusahaan_id,permintaan_id,pengguna_id,jalur,payload,hasil_id)VALUES(t,p_key,a,p_jalur,p_payload,p_hasil);
+  RETURN;
+ END IF;
  SELECT *INTO STRICT source FROM lajur.alokasi_perbaikan_pembelian x WHERE(x.perusahaan_id,x.id,x.permintaan_id,x.pengguna_id)=(t,p_hasil,p_key,a);
  IF(source.dokumen_id::text,source.peristiwa_id::text,source.baris_penerimaan::text,source.basis_produsen)
  IS DISTINCT FROM(p_payload->>'document',p_payload->>'owner_event',p_payload->>'receipt_row',p_payload->'basis')THEN

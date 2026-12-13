@@ -1,0 +1,41 @@
+name: Lajur — Purchasing source/core native delta
+on:
+  pull_request:
+    types: [opened, synchronize, reopened]
+    paths:
+      - '.github/workflows/purchasing-source-next108-native.yml'
+      - 'backend/migrations/pending_purchasing_improvement_*.sql'
+      - 'backend/migrations/pending_asset_source_identity_bridge.sql'
+      - 'rebuild/tools/purchasing_improvement_source.py'
+      - 'rebuild/qa/next108/native_purchasing_source.py'
+permissions:
+  contents: read
+jobs:
+  purchasing-source-compile:
+    if: github.event.pull_request.base.sha == '1308f6f714f8dc7afa482610ac80d4ef99113ece' && github.event.pull_request.head.repo.full_name == 'hadimulyautama/lajur' && github.event.pull_request.head.repo.private
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          ref: ${{ github.event.pull_request.head.sha }}
+          persist-credentials: false
+      - name: Build unchanged PG18.7 image for NEW Purchasing source/core gate
+        env:
+          IMAGE: lajur-purchasing-source-qa:${{ github.run_id }}-${{ github.run_attempt }}
+        run: docker build --platform linux/amd64 -f rebuild/Dockerfile.pg-runtime -t "$IMAGE" .
+      - name: Execute new source/core compile, ACL and rollback only
+        env:
+          CANDIDATE_SHA: ${{ github.event.pull_request.head.sha }}
+          PERIOD_QA_IMAGE: lajur-purchasing-source-qa:${{ github.run_id }}-${{ github.run_attempt }}
+        run: python3 -B rebuild/qa/next108/native_purchasing_source.py
+      - name: Verify only owned fixture cleanup
+        if: always()
+        run: python3 -B rebuild/qa/next108/native_purchasing_source.py --cleanup
+      - name: Remove only this image tag
+        if: always()
+        env:
+          IMAGE: lajur-purchasing-source-qa:${{ github.run_id }}-${{ github.run_attempt }}
+        run: |
+          if docker image inspect "$IMAGE" >/dev/null 2>&1; then docker image rm "$IMAGE"; fi
+

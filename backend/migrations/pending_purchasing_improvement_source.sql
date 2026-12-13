@@ -58,7 +58,7 @@ DO $source_tables$DECLARE n text;BEGIN
  END LOOP;
 END $source_tables$;
 
-CREATE FUNCTION lajur._fakta_perbaikan_pembelian(t uuid,p_asset uuid,p_journal uuid DEFAULT NULL,p_line integer DEFAULT NULL,p_event uuid DEFAULT NULL)RETURNS SETOF jsonb
+CREATE FUNCTION lajur._fakta_perbaikan_pembelian(t uuid,p_asset uuid,p_journal uuid DEFAULT NULL,p_line integer DEFAULT NULL,p_event uuid DEFAULT NULL,p_allocations uuid[] DEFAULT NULL)RETURNS SETOF jsonb
 LANGUAGE sql STABLE SET search_path=pg_catalog AS $$
  WITH candidates AS(
  SELECT a.*,e.jenis owner_kind,e.dokumen_id owner_doc,e.pengguna_id owner_actor,e.snapshot,
@@ -90,7 +90,7 @@ LANGUAGE sql STABLE SET search_path=pg_catalog AS $$
  LEFT JOIN lajur.nomor_jurnal37 n ON(n.perusahaan_id,n.jurnal_id)=(a.perusahaan_id,a.jurnal_id)
  LEFT JOIN lajur.kesiapan_perbaikan_pembelian ready ON(ready.perusahaan_id,ready.alokasi_id)=(a.perusahaan_id,a.id)
  WHERE a.perusahaan_id=t AND(p_asset IS NULL OR a.aset_id=p_asset)
- AND(p_journal IS NULL OR a.jurnal_id=p_journal)AND(p_line IS NULL OR a.baris_jurnal=p_line)AND(p_event IS NULL OR a.peristiwa_id=p_event)
+ AND(p_journal IS NULL OR a.jurnal_id=p_journal)AND(p_line IS NULL OR a.baris_jurnal=p_line)AND(p_event IS NULL OR a.peristiwa_id=p_event)AND(p_allocations IS NULL OR a.id=ANY(p_allocations))
  AND t=(SELECT k.perusahaan_id FROM lajur._konteks_susut63(NULL)k)
  ), verified AS(
  SELECT x.*,coalesce(owner_kind='akui'AND owner_doc=dokumen_id AND owner_actor=pengguna_id
@@ -153,12 +153,13 @@ END $$;
 
 CREATE FUNCTION lajur._validasi_sumber_penyesuaian_aset(p_asset uuid,p_bindings jsonb)RETURNS boolean
 LANGUAGE plpgsql STABLE SECURITY DEFINER SET search_path=pg_catalog AS $$
-DECLARE t uuid;n integer;valid integer;BEGIN
+DECLARE t uuid;n integer;valid integer;ids uuid[];BEGIN
  SELECT k.perusahaan_id INTO STRICT t FROM lajur._konteks_susut63(NULL)k;
  IF p_asset IS NULL OR jsonb_typeof(p_bindings)IS DISTINCT FROM'array'OR jsonb_array_length(p_bindings)NOT BETWEEN 1 AND 50 OR pg_column_size(p_bindings)>1048576 THEN RETURN false;END IF;
  n:=jsonb_array_length(p_bindings);
+ SELECT array_agg(DISTINCT lajur._uuid_penyesuaian_aset(x->'source_identity'->>'allocation_id'))INTO ids FROM jsonb_array_elements(p_bindings)x;
  IF(SELECT count(DISTINCT jsonb_build_array(x->'source_identity'->>'allocation_id',x->>'claim_revision'))FROM jsonb_array_elements(p_bindings)x)<>n THEN RETURN false;END IF;
- WITH facts AS MATERIALIZED(SELECT x FROM lajur._fakta_perbaikan_pembelian(t,p_asset,NULL,NULL)x),supplied AS(SELECT b FROM jsonb_array_elements(p_bindings)b)
+ WITH facts AS MATERIALIZED(SELECT x FROM lajur._fakta_perbaikan_pembelian(t,p_asset,NULL,NULL,NULL,ids)x),supplied AS(SELECT b FROM jsonb_array_elements(p_bindings)b)
  SELECT count(*)INTO valid FROM supplied s WHERE EXISTS(SELECT FROM facts f
  WHERE f.x->'financial_valid'='true'::jsonb AND f.x->'active'='true'::jsonb AND(f.x->>'used_minor')::numeric<=(f.x->>'ceiling_minor')::numeric
  AND f.x->'source_identity'=s.b->'source_identity'AND f.x->>'proof'=s.b->>'proof'
@@ -186,7 +187,7 @@ BEGIN
  WHERE(x->>'date')::date<=least(p_end,p_today)AND(x->'active'='true'::jsonb OR(x->>'used_minor')::numeric>0)
 ;
 END $$;
-REVOKE ALL ON FUNCTION lajur._fakta_perbaikan_pembelian(uuid,uuid,uuid,integer,uuid),
+REVOKE ALL ON FUNCTION lajur._fakta_perbaikan_pembelian(uuid,uuid,uuid,integer,uuid,uuid[]),
 lajur._sumber_buku_penyesuaian_aset(uuid,uuid,integer),lajur._pilihan_buku_penyesuaian_aset(uuid),
 lajur._validasi_sumber_penyesuaian_aset(uuid,jsonb),lajur._kewajiban_sumber_perbaikan(uuid,date,date,date)
 FROM PUBLIC,lajur_pilot_a,lajur_pilot_b,lajur_pilot_identity,lajur_automation_executor;
