@@ -47,26 +47,31 @@ def run(ctx):
   for k,v in dict(id=str(ident),nama='Komponen '+str(i+1),biaya='60000000.00',akumulasi='0',residu='0',umur='60',mulai='').items():p[f'c{i}_{k}']=v
  apply(p)
  check('partition120million keeps one parent and no journal or automatic start',ledger()==before and book()['cost']==12_000_000_000 and all(x['start']is None for x in book()['components']))
- # Genuine engine/Spec due, run, registry and heartbeat; only the fixture metadata
- # port checks its independently source-compiled actual guard as setup owner.
- # Never a returnTrue stub or claim of final production startup/identity ACL.
- async def ready(c):return await(await c.execute("SELECT lajur.kontrak_penyesuaian_aset(),current_setting('server_version_num')")).fetchone()==('asset-adjustment/prospective-components/v1','180007')
+ # Genuine engine/Spec due, run, registry and heartbeat. The fixture identity
+ # validates the SAME independent112-object catalogue through pg_catalog, not
+ # an owner-only RPC or returnTrue stub. No EXECUTE/raw data grant is added.
+ metadata=Path('/qa108/src/backend/migrations/pending_asset_catalogue_reader.sql').read_text().split('AS $$',1)[1].split('$$;',1)[0]
+ names='ARRAY['+','.join("'"+n.replace("'","''")+"'"for n in sorted(ctx['reference']['objects']))+']::text[]'
+ metadata=metadata.replace('p_objects',names)
+ ready_sql="SELECT CASE WHEN encode(sha256(convert_to(observed::text,'UTF8')),'hex')='07b14090b4fabbbf90bcc29494e668eb41d743456195dbbf2b8ecfa864015c56'AND lajur.registri_inti_keuangan74()='71f8d9ca93e8342b93edfa37a6495a0daa0c8c4342048846c54d7e67d58db206'THEN'asset-adjustment/prospective-components/v1'END,current_setting('server_version_num')FROM("+metadata+")x(observed)"
+ async def ready(c):return await(await c.execute(ready_sql)).fetchone()==('asset-adjustment/prospective-components/v1','180007')
  spec=replace(runner.spec(),ready=ready)
+ observed_errors=[]
  async def connect(who=None):
   c=await psycopg.AsyncConnection.connect(host='/var/run/postgresql',user='postgres',dbname='postgres',connect_timeout=3)
-  if who:
-   await c.execute(sql.SQL('SET SESSION AUTHORIZATION {}').format(sql.Identifier(who)));await c.commit()
+  await c.execute(sql.SQL('SET SESSION AUTHORIZATION {}').format(sql.Identifier(who or'lajur_pilot_identity')));await c.commit()
   class Observed:
    def __getattr__(self,name):return getattr(c,name)
    async def execute(self,*args,**kwargs):
     try:return await c.execute(*args,**kwargs)
     except psycopg.Error as exc:
-     print('NEXT110_COMPONENT_SQLSTATE='+json.dumps(dict(sqlstate=exc.sqlstate,system_connection=who is not None)),flush=True)
+     event=dict(sqlstate=exc.sqlstate,system_connection=who is not None);observed_errors.append(event)
+     print('NEXT110_COMPONENT_SQLSTATE='+json.dumps(event),flush=True)
      raise
   return Observed()
  async def one():return await engine.tick(engine.State(),asyncio.Event(),spec,connect=connect)
  def tick():return asyncio.run(one())
- def valid(x):return not x.get('not_ready')and not x['errors']and not x['timed_out']
+ def valid(x):return not x.get('not_ready')and not x['errors']and not x['failed']and not x['health_errors']and not x['timed_out']
  x=tick();check('actual worker does not select or post unstarted components',valid(x)and x['selected']==x['committed']==0 and ledger()==before)
  apply(dict(versi=str(book()['version']),jenis='mulai_komponen',efektif=str(today),alasan='Mulai manual komponen pertama',referensi='Aktivasi QA eksplisit',komponen=str(ids[0]),mulai=str(today)))
  check('manual start leaves GL unchanged and other component unstarted',ledger()==before and sum(x['start']is not None for x in book()['components'])==1)
@@ -83,12 +88,18 @@ def run(ctx):
  opening=facts();offsets=[advance(first)]
  with setup.admin()as c:assert c.execute("SELECT(clock_timestamp()AT TIME ZONE'Asia/Jakarta')::date").fetchone()==(first,)
  async def race():return await asyncio.gather(one(),one())
- raced=asyncio.run(race());rows,a,b=facts()
- print('NEXT110_COMPONENT_RACE='+json.dumps(dict(workers=raced,entries=len(rows),ordinals=[x[0]for x in rows]),default=str),flush=True)
- check('concurrent actual System workers post first twentieth once after creator disabled',all(map(valid,raced))and len(rows)==1 and rows[0][:3]==(1,first,100_000_000)and rows[0][3]is not None and rows[0][4]==system_actor)
+ error_start=len(observed_errors);raced=asyncio.run(race());rows,a,b=facts();race_errors=observed_errors[error_start:]
+ print('NEXT110_COMPONENT_RACE='+json.dumps(dict(workers=raced,entries=len(rows),ordinals=[x[0]for x in rows],sqlstates=race_errors),default=str),flush=True)
+ # A bounded lock wait may refuse one concurrent attempt. Only explicit
+ # System55P03/P0003 is accepted; never a grant failure, timeout, failed posting,
+ # lost ordinal or a claim that a refused dispatch committed successfully.
+ safe_race=all(not x.get('not_ready')and not x['failed']and not x['health_errors']and not x['timed_out']for x in raced)
+ safe_race=safe_race and all(x['system_connection']and x['sqlstate']in('55P03','P0003')for x in race_errors)
+ safe_race=safe_race and sum(x['errors']for x in raced)==sum(x['sqlstate']=='55P03'for x in race_errors)and sum(x['committed']for x in raced)==1
+ check('concurrent System workers post exactly once or safely refuse bounded contention after creator disabled',safe_race and len(rows)==1 and rows[0][:3]==(1,first,100_000_000)and rows[0][3]is not None and rows[0][4]==system_actor)
  old=ledger();write(system_role,'SELECT lajur.jalankan_susut_aset62(%s,%s,1,%s)',(root,version,uuid4()))
  check('public System dispatcher replay cannot duplicate first journal',ledger()==old and facts()[0]==rows)
- x=tick();check('same-date worker retry cannot consume next ordinal',valid(x)and x['committed']==0 and facts()[0]==rows)
+ x=tick();check('same-date actual retry after contention is healthy and cannot consume next ordinal',valid(x)and x['committed']==0 and facts()[0]==rows)
  offsets.append(advance(second));x=tick();rows,a,b=facts()
  check('next month actual worker posts second twentieth without manual posting',valid(x)and x['committed']==1 and len(rows)==2 and rows[1][:3]==(2,second,100_000_000)and rows[1][4]==system_actor)
  check('independent GL oracle cost120 accumulated2 book118million with AP/cash unchanged',a==(12_000_000_000,200_000_000,12_000_000_000,opening[1][3],0)and a[0]-a[1]==11_800_000_000)
@@ -100,4 +111,4 @@ def run(ctx):
  x=tick();check('final actual worker scan is idempotent',valid(x)and x['selected']==x['committed']==0 and facts()[0]==rows)
  with setup.admin()as c:n=c.execute("SELECT count(*)FROM pg_stat_activity WHERE datname='postgres'AND backend_type='client backend'AND pid<>pg_backend_pid()").fetchone()[0]
  check('worker releases all fixture DB connections',n==0)
- return dict(scope='DISPOSABLE_DB_TIME_ACTUAL_ENGINE_PUBLIC_WRITER_NOT_FINAL_STARTUP',initial_db_day=str(today),first_due=str(first),second_due=str(second),real_utc=datetime.now(timezone.utc).isoformat(),clock_offsets=offsets,parent=str(parent),company=str(company),journals=[str(x[3])for x in rows],cost_minor=a[0],accumulated_minor=a[1],book_minor=a[0]-a[1],checks=len(ctx['checks']))
+ return dict(scope='DISPOSABLE_DB_TIME_ACTUAL_ENGINE_PUBLIC_WRITER_NOT_FINAL_STARTUP',initial_db_day=str(today),first_due=str(first),second_due=str(second),real_utc=datetime.now(timezone.utc).isoformat(),clock_offsets=offsets,first_due_race=dict(workers=raced,sqlstates=race_errors),parent=str(parent),company=str(company),journals=[str(x[3])for x in rows],cost_minor=a[0],accumulated_minor=a[1],book_minor=a[0]-a[1],checks=len(ctx['checks']))
