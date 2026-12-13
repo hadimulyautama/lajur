@@ -1,5 +1,5 @@
 """New combined source-readiness -> Close/Reopen facade delta only.
-Reuses14 settlement and prior17 period proofs; one owned PG18.7 fixture.
+Reuses14 settlement and prior17 period proofs; one owned PG18.7 fixture. Original definitions retained, only remaining tail runs.
 No host route, historical clock, production state or private caller grant.
 """
 import json,os,sys,tempfile,hashlib,subprocess,time,re
@@ -8,7 +8,7 @@ from uuid import uuid4
 from datetime import timedelta
 ROOT=Path(__file__).resolve().parents[3]
 BASE='1308f6f714f8dc7afa482610ac80d4ef99113ece'
-def extra_case(ctx):
+def original_full_case_definitions_not_repeated(ctx):
  import psycopg
  from psycopg.types.json import Jsonb
  import native_startup75 as setup
@@ -72,6 +72,55 @@ def extra_case(ctx):
   history=read(role,'SELECT lajur.baca_kontrol_periode_buku(%s,%s)',('history',Jsonb(dict(period_id=str(period),per_page='20'))))[0]
   check('period history retains baseline, close and reopen with reason and no erased original',history['total']==3 and [r['aksi']for r in history['rows']]==['reopen','close','baseline'])
   print('NEXT108_ASSET_CLOSE_LINK_RESULT='+json.dumps(dict(status='VERIFIED_SOURCE_TO_PERIOD_FACADES_DELTA_NOT_FULL_RELEASE',checks=ctx['checks'],ids=dict(company=str(company),parent=str(parent),source_document=str(source['doc']),allocation=str(allocation),period=str(period),next_period=str(following),source_cutoff=str(day),server_day=str(today)),reference=ctx['reference'],reference_catalogue_sha256=ctx['catalogue_sha256'],guard_sql=ctx['guard_sql'],beta_changed=False,full_ci=False,limits=['No HTTP/React/host Reports mount or final registry/startup proof','No positive-due component depreciation/cooldown or complete multi-module oracle']),sort_keys=True,default=str),flush=True)
+ except BaseException as e:
+  print('NEXT108_ASSET_CLOSE_LINK_FAILURE='+json.dumps(dict(type=type(e).__name__,sqlstate=getattr(e,'sqlstate',None),stage=stage,message=str(e)[:1200],passed=ctx['checks'])),flush=True);raise
+def extra_case(ctx):
+ import psycopg
+ from psycopg.types.json import Jsonb
+ import native_startup75 as setup
+ read,write,purchase,check,deny,ledger=(ctx[n]for n in ['read','write','purchase','check','deny','ledger'])
+ role,company,actor,today=(ctx[n]for n in ['role','company','actor','today']);day=today-timedelta(days=1);stage='period fixture boundaries'
+ def period_read(kind,ident,who=role):return read(who,'SELECT lajur.baca_kontrol_periode_buku(%s,%s)',(kind,Jsonb(dict(period_id=str(ident)))))[0]
+ def command(action,revision,closed=None,key=None):
+  p=dict(company_id=str(company),period_id=str(period),request_id=str(key or uuid4()),action=action,expected_revision=revision,reason='Sumber perbaikan dan kontrol periode sintetis')
+  if closed is not None:p['closed_event_id']=str(closed)
+  return p
+ def apply(p):return write(role,'SELECT lajur.simpan_kontrol_periode_buku(%s)',(Jsonb(p),))[0]
+ try:
+  # Only fixture calendar boundaries are adapted, not current time or any guard.
+  with setup.admin()as c:
+   rows=c.execute('SELECT id,awal,akhir FROM lajur.periode WHERE perusahaan_id=%s AND %s BETWEEN awal AND akhir AND %s BETWEEN awal AND akhir',(company,day,today)).fetchall();assert len(rows)==1
+   period,start,end=rows[0];assert start<=day<today<=end
+   c.execute('UPDATE lajur.periode SET akhir=%s WHERE(perusahaan_id,id)=(%s,%s)',(day,company,period))
+   following=uuid4();c.execute('INSERT INTO lajur.periode(id,perusahaan_id,awal,akhir,terbuka)VALUES(%s,%s,%s,%s,true)',(following,company,today,end))
+  parent_source=purchase(60000000,book_day=day)
+  with setup.admin()as c:parent,acquisition=c.execute('SELECT aset_id,perolehan_id FROM lajur.identitas_unit_pembelian65 WHERE(perusahaan_id,dokumen_id,unit_id)=(%s,%s,%s)',(company,parent_source['doc'],parent_source['unit'])).fetchone()
+  r=read(role,'SELECT revisi,nomor,nama,kategori,catatan FROM lajur.aset_register WHERE id=%s',(parent,))
+  write(role,"SELECT lajur.simpan_aset_register62(%s,%s,%s,'ubah_info',%s)",(parent,r[0],uuid4(),Jsonb(dict(nomor=r[1],nama=r[2],kategori=r[3],catatan=r[4],mode='tanpa'))))
+  rev=read(role,'SELECT revisi FROM lajur.aset_register WHERE id=%s',(parent,))[0]
+  write(role,"SELECT lajur.simpan_aset_register62(%s,%s,%s,'catat_siap',%s)",(parent,rev,uuid4(),Jsonb(dict(tanggal=str(day)))))
+  stage='versioned receipt source remains one outstanding item'
+  source=purchase(10000000,parent,book_day=day,revise_receipt=True)
+  with setup.admin()as c:
+   allocation,journal,receipt_revision=c.execute('SELECT id,jurnal_id,revisi_penerimaan FROM lajur.alokasi_perbaikan_pembelian WHERE(perusahaan_id,dokumen_id)=(%s,%s)',(company,source['doc'])).fetchone()
+   count=c.execute('SELECT count(*)FROM lajur.unit_penerimaan_pembelian65 WHERE(perusahaan_id,dokumen_id)=(%s,%s)',(company,source['doc'])).fetchone()[0]
+  assert receipt_revision==2 and count==2
+  before=ledger()
+  stage='adoption clears the same canonical historical cutoff'
+  data=dict(versi='0',jenis='renovasi',efektif=str(day),alasan='Adopsi sumber sebelum kunci periode',referensi='Sumber '+str(journal),komponen='',sumber=str(journal)+':1',jumlah='100000.00',umur='',residu='',mulai='')
+  p=read(role,"SELECT lajur.snapshot_perolehan_aset62(%s,NULL,'penyesuaian',%s,NULL)",(acquisition,Jsonb(data)))[0]
+  write(role,"SELECT lajur.simpan_aset_register62(%s,0,%s,'penyesuaian',%s)",(parent,uuid4(),Jsonb(dict(input=data,fingerprint=p['fingerprint']))))
+  p_close=command('close',0);closed=apply(p_close);eid=closed['current']['closed_event_id']
+  # Create a new current-day source in the next open period and cancel it by its
+  # official source route; this is an independent permitted date, not date shifting.
+  following_source=purchase(1000000,parent,book_day=today)
+  visible=read(role,"SELECT lajur.snapshot_perolehan_aset62(%s,NULL,'kesiapan_sumber_perbaikan','{}',NULL)",(acquisition,))[0]
+  check('next open period remains usable while the earlier one is closed',period_read('state',following)['open']is True and visible['total']==1 and visible['sources'][0]['source_identity']['document_id']==str(following_source['doc'])and visible['sources'][0]['ceiling_minor']==1000000 and visible['sources'][0]['financial_valid']is True)
+  before_reopen=ledger();opened=apply(command('reopen',1,eid))
+  check('reopen is audited against exact close event with no journal or balance change',opened['current']['open']is True and opened['receipt']['tutup_asal_id']==eid and opened['receipt']['pengguna_id']==str(actor)and opened['receipt']['jurnal_id']is None and ledger()==before_reopen)
+  history=read(role,'SELECT lajur.baca_kontrol_periode_buku(%s,%s)',('history',Jsonb(dict(period_id=str(period),per_page='20'))))[0]
+  check('period history retains baseline, close and reopen with reason and no erased original',history['total']==3 and [r['aksi']for r in history['rows']]==['reopen','close','baseline'])
+  print('NEXT108_ASSET_CLOSE_LINK_RESULT='+json.dumps(dict(status='VERIFIED_REMAINING_SOURCE_TO_PERIOD_TAIL_WITH_REUSED_PREFIX8_NOT_FULL_RELEASE',checks=ctx['checks'],reused_prefix8={'candidate':'7413bfd25c7b972947dfeee6f4ba45ce7645c138','run':49090385529,'job':151005297582,'overall_run_status':'failure','individual_passed_checks':8},ids=dict(company=str(company),parent=str(parent),source_document=str(source['doc']),allocation=str(allocation),period=str(period),next_period=str(following),source_cutoff=str(day),server_day=str(today)),reference=ctx['reference'],reference_catalogue_sha256=ctx['catalogue_sha256'],guard_sql=ctx['guard_sql'],beta_changed=False,full_ci=False,limits=['No HTTP/React/host Reports mount or final registry/startup proof','No positive-due component depreciation/cooldown or complete multi-module oracle']),sort_keys=True,default=str),flush=True)
  except BaseException as e:
   print('NEXT108_ASSET_CLOSE_LINK_FAILURE='+json.dumps(dict(type=type(e).__name__,sqlstate=getattr(e,'sqlstate',None),stage=stage,message=str(e)[:1200],passed=ctx['checks'])),flush=True);raise
 

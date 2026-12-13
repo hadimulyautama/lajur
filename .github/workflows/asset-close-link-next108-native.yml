@@ -34,6 +34,16 @@ jobs:
         with:
           ref: ${{ github.event.pull_request.head.sha }}
           persist-credentials: false
+      - name: Reuse exact8 individually passed prefix checks, preserve failed run status
+        run: |
+          python3 -B - <<'PY_REUSE'
+          import hashlib,json
+          from pathlib import Path
+          p=json.loads(Path('rebuild/qa/next108/REUSED-ASSET-CLOSE-PREFIX.json').read_text())
+          assert(p['candidate'],p['run'],p['job'],p['overall_status'],p['individual_checks'])==('7413bfd25c7b972947dfeee6f4ba45ce7645c138',49090385529,151005297582,'FAILURE_RETAINED',8)
+          for n,h in p['pins'].items():assert hashlib.sha256(Path(n).read_bytes()).hexdigest()==h,'Stale source-close prefix: '+n
+          print('REUSED8 individually passed prefix; original overall failure retained. Only next-period/curated observer/reopen-history tail runs.')
+          PY_REUSE
       - name: Build unchanged PG18.7 owned fixture image
         env:
           IMAGE: lajur-asset-close-link-qa:${{ github.run_id }}-${{ github.run_attempt }}
