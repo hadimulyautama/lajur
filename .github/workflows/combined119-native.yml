@@ -1,0 +1,34 @@
+name: Lajur — only new combined119 ledger stock asset period proof
+on:
+  push:
+    branches: ['diag/combined119-native']
+permissions:
+  contents: read
+jobs:
+  official-combined119-native:
+    if: github.event_name == 'push' && github.ref == 'refs/heads/diag/combined119-native' && github.repository == 'hadimulyautama/lajur' && github.event.repository.private
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          ref: ${{ github.sha }}
+          persist-credentials: false
+      - name: Build same revised119 PG18.7 immutable fixture image only
+        env:
+          IMAGE: lajur-combined119-qa:${{ github.run_id }}-${{ github.run_attempt }}
+        run: docker build --platform linux/amd64 -f rebuild/Dockerfile.pg-runtime76 -t "$IMAGE" .
+      - name: Only new combined public writer report stock asset and lock reopen scenario
+        env:
+          CANDIDATE_SHA: ${{ github.sha }}
+          PERIOD_QA_IMAGE: lajur-combined119-qa:${{ github.run_id }}-${{ github.run_attempt }}
+        run: python3 -B rebuild/qa/next108/native_combined119.py
+      - name: Verify exact fixture cleanup
+        if: always()
+        run: python3 -B rebuild/qa/next108/native_combined119.py --cleanup
+      - name: Remove only this job-owned image tag
+        if: always()
+        env:
+          IMAGE: lajur-combined119-qa:${{ github.run_id }}-${{ github.run_attempt }}
+        run: |
+          if docker image inspect "$IMAGE" >/dev/null 2>&1; then docker image rm "$IMAGE"; fi
