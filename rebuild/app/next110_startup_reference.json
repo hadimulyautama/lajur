@@ -1,0 +1,948 @@
+{
+  "catalogue_sha256": "0d4cc64e291d3873d66b6ca605ced061e1f54b2526154e2c07ca95ff85903594",
+  "controlled_names": [
+    "function:lajur._akui_perbaikan_pembelian65(uuid,uuid,uuid,uuid,uuid,jsonb,jsonb)",
+    "function:lajur._angka_penyesuaian_aset(text,integer,integer)",
+    "function:lajur._antre_bukti_perbaikan65()",
+    "function:lajur._asal_buku_penyesuaian_aset(uuid)",
+    "function:lajur._asal_penyesuaian_valid(jsonb,uuid,uuid)",
+    "function:lajur._aset_susut_lama_berlaku(uuid,uuid,date)",
+    "function:lajur._aset_susut_penyesuaian_jatuh_tempo(uuid,integer,uuid[])",
+    "function:lajur._baca_status_sumber_perbaikan108(uuid,uuid,jsonb)",
+    "function:lajur._balik_perbaikan_pembelian65(uuid,uuid,uuid,uuid,uuid,jsonb)",
+    "function:lajur._baseline_periode_buku(uuid,lajur.periode)",
+    "function:lajur._batas_baca_penyesuaian_aset()",
+    "function:lajur._bukti_jurnal_penyesuaian_aset(uuid,uuid,uuid,uuid,date,jsonb,text)",
+    "function:lajur._bukti_pembalik_perbaikan65(uuid,uuid,boolean)",
+    "function:lajur._cash_supplier71_projection(uuid,jsonb)",
+    "function:lajur._fakta_perbaikan_pembelian(uuid,uuid,uuid,integer,uuid,uuid[])",
+    "function:lajur._fence_aset_lama108(uuid,uuid,text,date)",
+    "function:lajur._hitung_penyesuaian_aset(uuid,jsonb)",
+    "function:lajur._identitas_sumber_penyesuaian_valid(jsonb,uuid,uuid,uuid,integer)",
+    "function:lajur._jaga_fakta_aset_lama108()",
+    "function:lajur._jaga_penyesuaian_aset()",
+    "function:lajur._jalankan_susut_penyesuaian(uuid,uuid,integer,integer,uuid)",
+    "function:lajur._kewajiban_sumber_perbaikan(uuid,date,date,date)",
+    "function:lajur._kewajiban_susut_penyesuaian(uuid,date,date,date)",
+    "function:lajur._komponen_penyesuaian_valid(jsonb,text,date,date,boolean)",
+    "function:lajur._konteks_hook_penyesuaian(uuid,text)",
+    "function:lajur._kontrak_shared_penyesuaian_aset()",
+    "function:lajur._kunci_shared_penyesuaian_aset(uuid,uuid,jsonb,text)",
+    "function:lajur._metadata_penyesuaian108(text[])",
+    "function:lajur._otorisasi_henti_penyesuaian_aset(uuid,uuid,date,text,text)",
+    "function:lajur._otorisasi_rencana_penyesuaian_aset(uuid,jsonb,text,text)",
+    "function:lajur._payload_penyesuaian_valid(jsonb)",
+    "function:lajur._peristiwa_jurnal_penyesuaian(uuid,uuid)",
+    "function:lajur._pilihan_buku_penyesuaian_aset(uuid)",
+    "function:lajur._posting_shared_penyesuaian_aset(uuid,uuid,uuid,date,jsonb,jsonb,text)",
+    "function:lajur._posting_susut_komponen_kandidat(uuid,uuid,uuid,integer,uuid)",
+    "function:lajur._readiness_kontrol_periode(uuid,uuid,date)",
+    "function:lajur._receipt_penyesuaian_aset(uuid,uuid,uuid,uuid,jsonb,text)",
+    "function:lajur._selesai_pembalik_perbaikan65()",
+    "function:lajur._selesai_request_aset_sebelum_perbaikan65(uuid,text,jsonb,uuid)",
+    "function:lajur._selesai_request_keuangan_aset62(uuid,text,jsonb,uuid)",
+    "function:lajur._selesai_shared_penyesuaian_aset(uuid,uuid,jsonb,jsonb,text)",
+    "function:lajur._selesai_sumber_perbaikan65()",
+    "function:lajur._siap_perbaikan_pembelian65(uuid,uuid,jsonb)",
+    "function:lajur._simpan_tujuan_perbaikan65(uuid,uuid,integer,uuid,uuid,text,jsonb,uuid,uuid)",
+    "function:lajur._snapshot_keuangan_pembelian65(uuid,uuid,text,jsonb,uuid)",
+    "function:lajur._snapshot_kontrol_periode(uuid,date,date,date)",
+    "function:lajur._snapshot_penyesuaian_aset(uuid)",
+    "function:lajur._status_periode_buku(uuid,uuid)",
+    "function:lajur._status_sumber_perbaikan108(uuid,uuid,date)",
+    "function:lajur._sumber_buku_penyesuaian_aset(uuid,uuid,integer)",
+    "function:lajur._sumber_induk_penyesuaian_valid(uuid,uuid)",
+    "function:lajur._sumber_jurnal_aset_sebelum_perbaikan65(uuid,uuid)",
+    "function:lajur._sumber_jurnal_penyesuaian(uuid,uuid)",
+    "function:lajur._sumber_jurnal_perbaikan_pembelian(uuid,uuid)",
+    "function:lajur._sumber_nomor_jurnal37(uuid,uuid)",
+    "function:lajur._sumber_nomor_jurnal_sebelum_next108(uuid,uuid)",
+    "function:lajur._sumber_tagihan_inti68_69(uuid,uuid)",
+    "function:lajur._sumber_tersedia_penyesuaian_aset(uuid,uuid,integer)",
+    "function:lajur._tanggal_penyesuaian_aset(text,boolean)",
+    "function:lajur._uang_penyesuaian_aset(text)",
+    "function:lajur._uuid_penyesuaian_aset(text)",
+    "function:lajur._validasi_sumber_penyesuaian_aset(uuid,jsonb)",
+    "function:lajur.aset_susut_jatuh_tempo62(integer,uuid[])",
+    "function:lajur.baca_kontrol_periode_buku(text,jsonb)",
+    "function:lajur.baca_uang_pemasok71(text,jsonb)",
+    "function:lajur.jalankan_susut_aset62(uuid,integer,integer,uuid)",
+    "function:lajur.kontrak_penyesuaian_aset()",
+    "function:lajur.nilai_buku_penyesuaian_aset(uuid[])",
+    "function:lajur.pilihan_sumber_penyesuaian_aset(uuid)",
+    "function:lajur.pratinjau_penyesuaian_aset(uuid,jsonb)",
+    "function:lajur.registri_inti_keuangan74()",
+    "function:lajur.registri_ppn_pasangan75()",
+    "function:lajur.simpan_aset_register62(uuid,integer,uuid,text,jsonb)",
+    "function:lajur.simpan_dokumen_pembelian65(uuid,uuid,uuid,integer,text,text,jsonb,uuid,text)",
+    "function:lajur.simpan_keuangan_pembelian65(uuid,uuid,uuid,text,jsonb,uuid,text)",
+    "function:lajur.simpan_kontrol_periode_buku(jsonb)",
+    "function:lajur.simpan_penerimaan_pembelian65(uuid,uuid,uuid,integer,integer,text,jsonb)",
+    "function:lajur.simpan_penyesuaian_aset(uuid,uuid,jsonb,text)",
+    "function:lajur.snapshot_penyesuaian_aset(uuid)",
+    "function:lajur.snapshot_perolehan_aset62(uuid,uuid,text,jsonb,uuid)",
+    "function:lajur.status_penyesuaian_aset(uuid,uuid)",
+    "relation:lajur.alokasi_perbaikan_pembelian",
+    "relation:lajur.antrean_bukti_perbaikan65",
+    "relation:lajur.aset_register",
+    "relation:lajur.audit_rencana_susut_kandidat",
+    "relation:lajur.baris_jurnal",
+    "relation:lajur.batas_jadwal_asal_penyesuaian_aset",
+    "relation:lajur.entry_susut_kandidat",
+    "relation:lajur.event_nonstok_kandidat",
+    "relation:lajur.item_dokumen_pembelian65",
+    "relation:lajur.item_retur_aset74",
+    "relation:lajur.jadwal_komponen_penyesuaian_aset",
+    "relation:lajur.jurnal",
+    "relation:lajur.kesiapan_perbaikan_pembelian",
+    "relation:lajur.klaim_sumber_penyesuaian_aset_kandidat",
+    "relation:lajur.komponen_penyesuaian_aset_kandidat",
+    "relation:lajur.koreksi_susut_kandidat",
+    "relation:lajur.pelaksanaan_komponen_aset_kandidat",
+    "relation:lajur.pembalik_perbaikan_pembelian",
+    "relation:lajur.pengguna",
+    "relation:lajur.percobaan_komponen_penyesuaian108",
+    "relation:lajur.periode",
+    "relation:lajur.peristiwa_pembelian_aset65",
+    "relation:lajur.peristiwa_periode_buku",
+    "relation:lajur.profil_akun_aset62",
+    "relation:lajur.receipt_komponen_penyesuaian_aset",
+    "relation:lajur.receipt_penyesuaian_aset_kandidat",
+    "relation:lajur.rekening",
+    "relation:lajur.rencana_komponen_aset_kandidat",
+    "relation:lajur.rencana_susut_aset_kandidat",
+    "relation:lajur.request_aset_kandidat",
+    "relation:lajur.review_susut_posting_kandidat",
+    "relation:lajur.revisi_penyesuaian_aset_kandidat",
+    "relation:lajur.ruang_revisi_aset_kandidat",
+    "relation:lajur.tujuan_perbaikan_pembelian",
+    "relation:lajur.unit_penerimaan_pembelian65",
+    "relation:lajur.versi_dokumen_pembelian65"
+  ],
+  "descriptor": {
+    "base": "1308f6f714f8dc7afa482610ac80d4ef99113ece",
+    "builder_sha256": "ca07c221b92b1a2a40b840714569e2966d53767a485acf1a4f6bb9788d941f34",
+    "convention": "closed-source-descriptor-sha256-v1",
+    "guard_sha256": "f63c2f7b708c9cadb1589f30ecebad0169b18275acb400d777bc6db114e7c4db",
+    "module": "0076_laporan_periode_aset",
+    "original_bridge_sha256": "8e8158847b6a8bfa97afb391a65900da5c68e1219900b246827b7c284a4de2bb",
+    "reference_sha256": "52639dc0d9ff55370e222742ad8ad60b4b744393ab661ab8c905e021299f138c",
+    "registry75_template_sha256": "41d4c30a141344bac1f2752f06f67fa52dea2398a5ecea79296e60d2e5c6a302",
+    "source_inputs": {
+      "backend/migrations/pending_asset_attempt_store.sql": "08b4f9f14ba0cc52ac2ebc88153f39b86b0156e8a474a57a3150e345937a1f9f",
+      "backend/migrations/pending_asset_authority_ports.sql": "889e5f36482caf4376ba3c24ea936e3d0bdc292710b2642c3e3711a2e0dbf43b",
+      "backend/migrations/pending_asset_catalogue_reader.sql": "a7dfdf2542fbd08d997b28bac61cbf22bede931b061545bcb55168893d2b2a80",
+      "backend/migrations/pending_asset_due_adapter.sql": "8424db8384a064a29d132c5d09873d02e3124a7678b60ead60cbe3b9fa11796a",
+      "backend/migrations/pending_asset_entry_bridge.sql": "fafc13135fc644d46d239efbcdfbb420ec31212f21b5b61a52e48759de1ac648",
+      "backend/migrations/pending_asset_event_adapter.sql": "5182b560ab62ea9e0fcfa4c6eb9ab44f2679e300f577cfce19cb637ce9bd2c0f",
+      "backend/migrations/pending_asset_legacy_fence.sql": "5da1e56c48701432d02bd44f2c9c75cd2b396834d7d3336531ebb386a958013b",
+      "backend/migrations/pending_asset_post_visibility.sql": "827f16d1a3c3f9f93e23fb268a09c6631893d061b19bd89772414e6eccab1d7b",
+      "backend/migrations/pending_asset_request_ports.sql": "8a9979eb63c47af7d4e3548329c1ad90cfa8a1fac6178dc187a81feb2cab747c",
+      "backend/migrations/pending_asset_retry_bridge.sql": "f8cecd183ab1f1af655a3cc12a55873b6e934b9222d20d3c625fe0709f8ec185",
+      "backend/migrations/pending_asset_source_identity_bridge.sql": "2197542c8092fe6384a64668a7058cf92cd350a754f6c5abc34f2bf6b1ae3bd3",
+      "backend/migrations/pending_asset_source_readiness.sql": "588410db7e821e8e658f9e9c617a742f061fd799d8fa8d496d7c9b62c7214d29",
+      "backend/migrations/pending_asset_source_readiness_bridge.sql": "4e6626ad19e1713cdd1e0c8ae857c733d688e98affaffeb04588ab755c7ac629",
+      "backend/migrations/pending_asset_worker_bridge.sql": "c865cb3a7f14e87cdcf8599822eb407f63448511190e75ed98570cc81f5b64e6",
+      "backend/migrations/pending_cash_projection.sql": "b32c06254e475a6fdb1498995b413a972cb40b8cf703a50045c163bdcdffea71",
+      "backend/migrations/pending_closing_readiness_bridge.sql": "04ac7a4b378986ea3dc217c857b77ff3c97eaa60eaa27f19b76e3788caf62323",
+      "backend/migrations/pending_journal_source_bridge.sql": "5c76168f122fb121d0738a3935f0c27d5158b57a635b1af13c80faaef825fc29",
+      "backend/migrations/pending_period_control.sql": "7a24b1287df16d6428452cc25cc50d8966a0f8b9c96f0d838e164c4a896dce66",
+      "backend/migrations/pending_period_public_facades.sql": "d589ea0f2888dd39ec62ab392bf2033e1e32b9705f302076ed6d3b42a2021ab4",
+      "backend/migrations/pending_purchasing_improvement_core.sql": "7bb279041e27e96b552debb46ea994a5c172f82dc7446cae7cda996b0e6b85db",
+      "backend/migrations/pending_purchasing_improvement_owner.sql": "326bd7c80c1c98afb8bc7984559fb46f9de3cd823ab28b8cc160843c33b69e0c",
+      "backend/migrations/pending_purchasing_improvement_ready.sql": "10d9015241e0669cf4d4d59fb456d08b544ed652fdc93efe8c8dfe36b34edb0c",
+      "backend/migrations/pending_purchasing_improvement_reversal.sql": "8697f4f9ff3b9f1a5e426fd38c781e9abb2d6e5d24d923ce51f0f7d071ba1ef0",
+      "backend/migrations/pending_purchasing_improvement_source.sql": "bab0e036358d6f4f88c4a8695c4612228fd42b59562e99ed8e265c3dbc4ef894",
+      "backend/migrations/pending_purchasing_improvement_source37.sql": "2ef7926c22dfa986bfc80633f55776bd8b897b499545bac1d9f6bbbdcc9bf9cc",
+      "backend/migrations/pending_purchasing_improvement_target.sql": "cd753a761daa021c6c4e5ef382332280b996a02384ba9ef9311d2de21dd8f6b1",
+      "backend/src/persistence/dao/closing_preview.sql": "6901426a0bfcd6a95c358a1b88c57f25f942dedcb5941c7b7cef9841a96621ec",
+      "rebuild/qa/aset_tetap/adjustment108/native/00_store.sql": "3dc1885db6eebfbc6d7d8ca3e34274198d2de79976040df49c6a88dbc4503c69",
+      "rebuild/qa/aset_tetap/adjustment108/native/01_helpers.sql": "e13e09a16c1cf2699c69403ae90022688f0d78df811349ff44a4514063633dec",
+      "rebuild/qa/aset_tetap/adjustment108/native/02_book.sql": "f1ecc74347707dd4de9ab64e8feb619057624dff5cf5480eb1c54839446d0405",
+      "rebuild/qa/aset_tetap/adjustment108/native/03_compute.sql": "00c56368c2b8025ffd7bfca3db4f42ff6f718d8ed904317a500295cf988bdd3d",
+      "rebuild/qa/aset_tetap/adjustment108/native/04_operations.sql": "2f8d67d5f2f1d9da356caaaca515455c1e379b986000d3ee4be5eb70ff6492bc",
+      "rebuild/qa/aset_tetap/adjustment108/native/05_component_posting.sql": "41a05200924bb794e89adef5b60e62b7b2445104033367f45910794c658c2159",
+      "rebuild/qa/aset_tetap/adjustment108/native/06_register_projection.sql": "9ebae7bebd8bdab23353e5578d67524c8762d556fc79aa3ff6acb07d06b346ef",
+      "rebuild/qa/aset_tetap/adjustment108/native/07_closing_inputs.sql": "117914fb0f4d567039bf67a1e81d29125259fef9f4ac70e72f685c35726d3793",
+      "rebuild/qa/aset_tetap/adjustment108/native/08_legacy_book_input.sql": "2904f4dfa0a307e7cbc302853fadeeb25b984950944ca52806fddbff8fc7152f",
+      "rebuild/qa/aset_tetap/adjustment108/native/09_integrator_hooks.sql": "4927168a50f440ea9ec3fffaffa0577b074caa785fbc090d114b006c6f7f9ed8",
+      "rebuild/qa/aset_tetap/adjustment108/native/10_journal_events.sql": "3ea93dc3b757316fce2ee489a3414d2c1b12ce417c586c35f6b7c6e223a468b4",
+      "rebuild/tools/period_control_source.py": "61ded7be190bd578fe761f8bdb55b71678e3c026c84a8a6452446518431eb319"
+    },
+    "source_registry_rows": [
+      [
+        "0004_kontak",
+        "615b95504c9a629af69b2881ea84756686838a58037bc33745c37c6dd7d872d4"
+      ],
+      [
+        "0005_produk",
+        "b8b2dec1afcf7e064dfd929aef3dbde0956c1a4c641ddb2826ba1e7d61092448"
+      ],
+      [
+        "0006_pajak",
+        "42f9ad176542865b3cd1f3afc2adb9a8c8e79ced7d6bb1a268528aba5395a4b4"
+      ],
+      [
+        "0007_biaya_terutang",
+        "501d9168382eddd31ba1c37ab73b3417c733252d7f6a848095baa4d4686452ed"
+      ],
+      [
+        "0008_draf_dokumen_biaya",
+        "9c28d05181536fd05f88702153e6397705211367a144bf30d3494ff79dc6fd65"
+      ],
+      [
+        "0009_posting_dokumen_biaya",
+        "5a477fbc72bbac3e5a1822e49720b926c6c60fdb410828445bdd96601fa983fb"
+      ],
+      [
+        "0010_pelunasan_item_biaya",
+        "e2b901d31bd51f8d98855b1fb71ec2f353301c4f580d13e77eeace95c98228b5"
+      ],
+      [
+        "0011_koreksi_pembayaran_item",
+        "74367f96d224104867abbfdd36f1036424db0be14492a179e569a923b9865aaa"
+      ],
+      [
+        "0012_faktur_jasa",
+        "b240860c1ce5016142cff62d05fd7cad15468d26a41f293b4c03cbe4774e5f59"
+      ],
+      [
+        "0013_ppn_faktur_jasa",
+        "e6518ce7d97cddfe91987eee3cd6604db3309cd7589704034350e4d54702c74f"
+      ],
+      [
+        "0014_koreksi_dokumen_biaya",
+        "14626396dc5c847e8a52e8c5e0ef9eeb804220ca629802ef83446ed41070e797"
+      ],
+      [
+        "0015_koreksi_biaya_campuran",
+        "83e39e9c7c9dca37942429215740dcde98d9c04d38a05f46a5ba54fae741885e"
+      ],
+      [
+        "0016_koreksi_biaya_parsial",
+        "627f9d3f1f08b1166cc142de689b832a63acbe4fd757208585af0bff475791c8"
+      ],
+      [
+        "0017_koreksi_biaya_langsung",
+        "b698ff14e7d3aed183894637ee6e40d3b5d69efd3c53c3c1ef358711189da319"
+      ],
+      [
+        "0018_hapus_biaya",
+        "0ea44d0a67ac99ac16095aad9a13e7ce0749dc2564ab9042b33e77fa3ce3e69f"
+      ],
+      [
+        "0019_koreksi_penerimaan_jasa",
+        "eb04f2c85a21970f38e31c1c88feda3efd14082e8ffbf5c72c293708b31f6b40"
+      ],
+      [
+        "0020_koreksi_faktur_jasa",
+        "5b05ba89c8d4e07073c625ee2dab0989748e42087e647399fe3a7d5af4b9f4cb"
+      ],
+      [
+        "0021_hapus_faktur_jasa",
+        "f6e968123c09e6b4fc119a5041c0c1e746c90f64c50d8ef929c9ae4885f22229"
+      ],
+      [
+        "0022_gudang_profil_persediaan",
+        "6c178d6499bc50892b8af60d29aefa910b419109206fcf024f1aab86734686e1"
+      ],
+      [
+        "0023_saldo_awal_stok",
+        "5354fc67feb81ef76d58fb59a7581944d15cf307e21c39bb6ddbefb3fa6e31e6"
+      ],
+      [
+        "0024_transfer_stok",
+        "ac77a90563e7596f267d6edefb185a24b9fa5a737b0da2499f8d4da4885a9ad7"
+      ],
+      [
+        "0025_transfer_sebagian",
+        "c8277d922fb9a6e5bb27253e8c5282fbae516ffd16333aeb7194129b78e6b5fd"
+      ],
+      [
+        "0026_pembelian_barang",
+        "9514af351354e8976effd9a8e2acc8960605ed81f4f8c07a62b6fd39f7bd6ed9"
+      ],
+      [
+        "0027_pembayaran_pembelian",
+        "7532e091a8d9d538182e9a7dec02134aa461b39b62885a465d10bc8403cc2988"
+      ],
+      [
+        "0028_produk_manufaktur",
+        "d0a480e95c81e7d1ee626c985dcfdff5f231b4f0344ff891b0e105a9ae978b29"
+      ],
+      [
+        "0029_konversi_produk",
+        "7c6315cc52932230a8108d9493815c2814be37104cb7bae31bf84fb3474f0abb"
+      ],
+      [
+        "0030_konversi_hasil_samping",
+        "d4af212b038bcd945fb0d585c8bf6b6e6631ecd88be0b24670df3cf66dd24751"
+      ],
+      [
+        "0031_faktur_barang",
+        "ea565b209c12e652eb56c111bd6dd596c24d10acc1d26580d71f2ef1e01fdb08"
+      ],
+      [
+        "0032_indeks_buku_besar",
+        "5ac80c472aa45c2f45f82c892e464bf174401a1893efac629216f56a030be9da"
+      ],
+      [
+        "0033_koreksi_konversi",
+        "622d659b732a6e038ef306c7f593a989034defc5153a5d029bdb6cb1df13484e"
+      ],
+      [
+        "0034_formula_opsional",
+        "6b145f166530ec1fb8b9877d5ef2d17afd7fc38edbe4f5974e5f4f635f5c9f76"
+      ],
+      [
+        "0035_jurnal_manual",
+        "710f251e1fccace5c86eb57ec94f16fb2d32ba7ec8f5b241e0a48daf668b386c"
+      ],
+      [
+        "0036_jurnal_berulang",
+        "c61e2f590da8e3887770a3d71cccf36ca855a89356840f41be21c87b3e5a2bc1"
+      ],
+      [
+        "0037_nomor_jurnal",
+        "dda5ef5faee46859273f2087de08f9586a282149c09be9ed59f55f38b6d3e648"
+      ],
+      [
+        "0038_biaya_dimuka",
+        "8aaa0e5b6f2724f175bb134cc37732f7cbbdd8a79fb9373fdbb6d927991a3593"
+      ],
+      [
+        "0039_koreksi_biaya_dimuka",
+        "92ff72d000f73de60dfa0a592943c6daf217222ad62727b1c06552b4e643965f"
+      ],
+      [
+        "0040_penanggung_biaya_dimuka",
+        "937934d4a6e8df49960cd79b5346e1d3c94d46d5df54ce8e616a52cd65ba7406"
+      ],
+      [
+        "0041_otomasi_perusahaan",
+        "640a701b541a590b2a621027879dec1648b6515c28e4cdaffad56ef233ee7a91"
+      ],
+      [
+        "0042_berulang_perusahaan",
+        "fbfb04cdfc055da3702ecb5172d1fd16a0ce7f18dceeaa5513ccd251924e5b08"
+      ],
+      [
+        "0043_penawaran",
+        "f811ca26743cc793922675a5f8c9dd0ca3ddaa4f1a1d6c6c28a8fb88a08157a0"
+      ],
+      [
+        "0044_pemesanan",
+        "985bd23bed1010a6c264f6312ee111d464a4c982dd0b0d9ae96db9226e1fd70f"
+      ],
+      [
+        "0045_dp_pemesanan",
+        "ea7d72053c3628f9bbac3efa5f6005543747c7c2aab3cc6b65a0422213e8a7da"
+      ],
+      [
+        "0046_pengiriman",
+        "153dd4c07dbb75e576adab07df1e797c527170b8e41cafea9bfdd30162ed74d7"
+      ],
+      [
+        "0047_penjualan_fondasi",
+        "7d03dc005715b0ced60d312ae65c332262db173ff907d864667e85b5c25a0b64"
+      ],
+      [
+        "0048_tagihan_barang",
+        "f1b05082c32dfa52b72a48a5b9529ec2839b1e5ba97e1c9e80a9049217198e48"
+      ],
+      [
+        "0049_penyelesaian_penjualan",
+        "c9dc7eca03a8b6fdb09ab58d75c2e6e260280647d68dcf42eda2b3f466f5754a"
+      ],
+      [
+        "0050_koreksi_retur_penjualan",
+        "679275e2861510fccb99455195c13803a5c8d96a195bc15f86d09b91a9e363e5"
+      ],
+      [
+        "0051_penjualan_kontrak",
+        "f223ff17963a3d807e3cd4bb785de04f0ebf3e8985e34c493409b50ab544be9c"
+      ],
+      [
+        "0052_penjualan_proof",
+        "ba0bc8630d5341a211b01de26253c4831b7e4697c1e45ce9dfdee26ef2da287e"
+      ],
+      [
+        "0053_penjualan_baca",
+        "6e2485334adde95908174dcd0f5f1fceffd1dca4f19137ee87b6837f55b43a8b"
+      ],
+      [
+        "0054_pengiriman_pajak",
+        "f7e9cb975e350b398794038f8c859d3f06a069184b4039b153ab8d9b346394e7"
+      ],
+      [
+        "0055_penjualan_keuangan_proof",
+        "71dd82b70f8537f3abcf7811d00e5605f26ddbdd726a13e0b17aa957484fe8d6"
+      ],
+      [
+        "0056_penjualan_entrypoint",
+        "2c9fcf03e6772fd5eacbc789a7a12889af7931f3e245d84ad0b3435f10edc179"
+      ],
+      [
+        "0057_biaya_lunas",
+        "99262d201def69e4ea532a8e239f344685720f5736520cc9ebe8b5dd31856916"
+      ],
+      [
+        "0058_biaya_berulang",
+        "f278695defeda4bc1709715d104321b901d3baad37381e7090dd340f0ca927fc"
+      ],
+      [
+        "0059_biaya_berulang_ppn",
+        "b79f82daf246f90f5a7c981d2947f3632b0c323781da0861f57e8526a487d9af"
+      ],
+      [
+        "0060_ppn_pembelian",
+        "1420b1c54064729cd54fc8878f8e57020ecf833d87664816db60f84704a3e1fb"
+      ],
+      [
+        "0061_rekonsiliasi_bank_manual",
+        "bae445211c261105015615ede952592bbf7348a3522bb4080f3aef661fbe3a53"
+      ],
+      [
+        "0062_aset_tetap",
+        "0b518db1cb23dbb0c3914c212b1d2cacf7f7c9854b388d44d408863140f767a0"
+      ],
+      [
+        "0063_otomasi_aset",
+        "ff89734cd36af0c3c6198e923aa8d46c9412b6ad3348bcb4779fd65a0210aee6"
+      ],
+      [
+        "0064_dependensi_pengakuan_aset",
+        "64e298c5e9221dc8a862d9dbe93df42cf9938b48c1ec1cea0125a17864e8c874"
+      ],
+      [
+        "0065_pembelian_aset_berunit",
+        "aeba7ec71962376dd95b37dd13c68182683491e860e54f498ad2a87d77988a01"
+      ],
+      [
+        "0066_ppn_pembelian_aset",
+        "80a64a5e09d6597234c2088cc6670d51caf06e67cb75cdfe37f4d4aeef36ebba"
+      ],
+      [
+        "0067_pengadaan_barang_komersial",
+        "7cd342ac6a1b841d76ab4f4663e04669e3c94696ca168d943ce047929455e103"
+      ],
+      [
+        "0068_penerimaan_barang",
+        "e82f7354c3682c0827bef13caf17af126471082d6ebc89da75ab1542e7b16c84"
+      ],
+      [
+        "0069_penyelesaian_pembelian",
+        "de71c6008c7a9871942a7b24d936aae60c2bdc2a12b24a891c828e8b2a8f59aa"
+      ],
+      [
+        "0070_uang_muka_pembelian",
+        "611eb2aec3fb8507c195f94301559b3dcd052b437e4bac1b755385105045872f"
+      ],
+      [
+        "0071_uang_pemasok",
+        "e0730539108175fe710e7637b6ec7f7b1f762c85bd356f5cfe0540bd1c8c38a6"
+      ],
+      [
+        "0072_lot_fisik",
+        "12cb15cffbc9618109742d7a35491b84011f7e48bbb08a735bb84839a73aa0fc"
+      ],
+      [
+        "0073_koreksi_pembayaran_tunggal",
+        "b2e300d9ed14e26147b02bff8231fc5073c444a301b02aa7a46699b31c6b04cf"
+      ],
+      [
+        "0074_inti_keuangan_retur_ppn",
+        "71f8d9ca93e8342b93edfa37a6495a0daa0c8c4342048846c54d7e67d58db206"
+      ],
+      [
+        "0075_ppn_pasangan",
+        "8c13fc2bf552e9daf54c79d2bd7653fe604ea1a73db35cfcd1c03f3043686442"
+      ]
+    ]
+  },
+  "module": "0076_laporan_periode_aset",
+  "old75_query_expectations": [
+    {
+      "baseline_expected": true,
+      "params": null,
+      "query_sha256": "cd2171921f68edab02cf32bd77ed3de2bcc25ddc78831c8c5327f371e2b7c269",
+      "successor_expected": true
+    },
+    {
+      "baseline_expected": true,
+      "params": null,
+      "query_sha256": "97a7800f58a3cc9272d76433d863ce8cb2f4e9d663bb0a3e3d8749260e7abb83",
+      "successor_expected": true
+    },
+    {
+      "baseline_expected": true,
+      "params": null,
+      "query_sha256": "7f162bb1b9decc8328676631b292fcc0205809829836a1b0ac42e9cedde6ead1",
+      "successor_expected": true
+    },
+    {
+      "baseline_expected": "dd60f3254fcbcca2f44ca1181389c5944bf7a7c0795dbc3ff2f1078df4404977",
+      "params": null,
+      "query_sha256": "85a4ff64be8c87b08363ce385febefbee502cede66a768eda9072a85e3256369",
+      "successor_expected": "6b97e74d5ced54bada214d4330b5ae787c093edd3a01c0ffa041304d20a83cb9"
+    },
+    {
+      "baseline_expected": "f2bdead9246a7d329ee6ab5dd96ffdb7171d2db4898b901d63786cce2972d240",
+      "params": null,
+      "query_sha256": "7e87677d20f5ba6a698362c0129ab7c8a8ce3598b25481640ebd1cfb84ee29df",
+      "successor_expected": "f2bdead9246a7d329ee6ab5dd96ffdb7171d2db4898b901d63786cce2972d240"
+    },
+    {
+      "baseline_expected": true,
+      "params": null,
+      "query_sha256": "b7fcf47e19e1828c071dd9c968315547d56934f5a1c395944a28f537f403f03b",
+      "successor_expected": true
+    },
+    {
+      "baseline_expected": "b58bfe79030904362a69b453ff91dcf12e7ea4cd361f9a0ca5b4539dde0fa608",
+      "params": null,
+      "query_sha256": "e4ad4e1b858cd9e1a5991e4eade5bcd316894bcedaa418c67a62fb4023b4bf79",
+      "successor_expected": "b58bfe79030904362a69b453ff91dcf12e7ea4cd361f9a0ca5b4539dde0fa608"
+    },
+    {
+      "baseline_expected": "710f251e1fccace5c86eb57ec94f16fb2d32ba7ec8f5b241e0a48daf668b386c",
+      "params": null,
+      "query_sha256": "80e543a63a7da6b46a93a0d37f83de062fb0d28d959b06a616fd2383d4cf79b4",
+      "successor_expected": "710f251e1fccace5c86eb57ec94f16fb2d32ba7ec8f5b241e0a48daf668b386c"
+    },
+    {
+      "baseline_expected": "bf4af6c18600aa051b65ee5feacf08ba0ef4c5bdf6cf86c9e3db26b9531e9ad3",
+      "params": null,
+      "query_sha256": "49b2683ee472aade1320e7e0578da94a0190c3e249d682b4512714824e108a90",
+      "successor_expected": "bf4af6c18600aa051b65ee5feacf08ba0ef4c5bdf6cf86c9e3db26b9531e9ad3"
+    },
+    {
+      "baseline_expected": "c61e2f590da8e3887770a3d71cccf36ca855a89356840f41be21c87b3e5a2bc1",
+      "params": null,
+      "query_sha256": "c8dd7122ec5b4c97f27fb7618f0f85ec52c73dcf528d6daf8d1904277d81c5d2",
+      "successor_expected": "c61e2f590da8e3887770a3d71cccf36ca855a89356840f41be21c87b3e5a2bc1"
+    },
+    {
+      "baseline_expected": true,
+      "params": [
+        [
+          "lajur.jangkar_item_biaya",
+          "lajur.konteks_pembayaran_biaya"
+        ],
+        [
+          "lajur.item_biaya_terbaca",
+          "lajur.pembayaran_biaya_terbaca"
+        ],
+        [
+          "lajur.cek_request_baru_biaya(uuid,uuid)",
+          "lajur.akar_biaya(uuid,uuid)",
+          "lajur.kunci_request_biaya(uuid,uuid[])",
+          "lajur.kunci_akar_biaya(uuid,uuid,uuid[])",
+          "lajur.puncak_bayar_biaya(uuid,smallint,date,bigint)",
+          "lajur.jaga_konteks_bayar_biaya()",
+          "lajur.simpan_draf_biaya_dasar(uuid,integer,uuid,text,date,text,jsonb)",
+          "lajur.posting_biaya_dasar(uuid,integer,uuid)"
+        ]
+      ],
+      "query_sha256": "cae3a0c0c596afd976b5fb2153eb4fa0b4b5e78dc7eb24483da4ef8475ec700c",
+      "successor_expected": true
+    },
+    {
+      "baseline_expected": "dda5ef5faee46859273f2087de08f9586a282149c09be9ed59f55f38b6d3e648",
+      "params": null,
+      "query_sha256": "7320be31082b2370c8887120f06fc1470a378417bcac5323538fe204ac506620",
+      "successor_expected": "dda5ef5faee46859273f2087de08f9586a282149c09be9ed59f55f38b6d3e648"
+    },
+    {
+      "baseline_expected": true,
+      "params": null,
+      "query_sha256": "13451360bace31c487575c00e09f057145a653edc96606a9e0233befa33bcc46",
+      "successor_expected": true
+    },
+    {
+      "baseline_expected": "be5e9d7b90f760e16fec99e0663114a66a439bb6dc4d4138088708c8433fabb9",
+      "params": null,
+      "query_sha256": "7b7c789bd31906557961daab317545cb3753639aeee37b70b9abb1a242a52691",
+      "successor_expected": "be5e9d7b90f760e16fec99e0663114a66a439bb6dc4d4138088708c8433fabb9"
+    },
+    {
+      "baseline_expected": "8aaa0e5b6f2724f175bb134cc37732f7cbbdd8a79fb9373fdbb6d927991a3593",
+      "params": null,
+      "query_sha256": "63b2eb3a17cc9009456b6c530c37539e23b80cb745b06636434ae400189a2628",
+      "successor_expected": "8aaa0e5b6f2724f175bb134cc37732f7cbbdd8a79fb9373fdbb6d927991a3593"
+    },
+    {
+      "baseline_expected": true,
+      "params": null,
+      "query_sha256": "f782dd7652c3ad5949dc1456f8378120c35c4a1e7cdbfb1deb351e973b7b0c8e",
+      "successor_expected": true
+    },
+    {
+      "baseline_expected": "257c30bb28b451cce6c5f9f13c90be6951c2995510c4a0e2a75c5b6e4a24d576",
+      "params": null,
+      "query_sha256": "20a53670697a03514a77241e04b03100af23835ef6d5876595dee0aff1d739a8",
+      "successor_expected": "257c30bb28b451cce6c5f9f13c90be6951c2995510c4a0e2a75c5b6e4a24d576"
+    },
+    {
+      "baseline_expected": "92ff72d000f73de60dfa0a592943c6daf217222ad62727b1c06552b4e643965f",
+      "params": null,
+      "query_sha256": "77209a62f7968c89c27312428025a7f6851c4eb59fbf181b6a149a1a08ecdb3e",
+      "successor_expected": "92ff72d000f73de60dfa0a592943c6daf217222ad62727b1c06552b4e643965f"
+    },
+    {
+      "baseline_expected": true,
+      "params": null,
+      "query_sha256": "21b543dcaaeac4ff5d592b1d656eb931ca1ca2a7ad29a92af5cd5cff41d7662e",
+      "successor_expected": true
+    },
+    {
+      "baseline_expected": "a3a5de1c947e0e0e658b15c0aa6a13bd0451df593de53ab7945cf860726504e0",
+      "params": null,
+      "query_sha256": "c4d6eafe371a0eeda449a9a44c2ed5fbfc7d111a3ce71b3f1690c7c0c20d417f",
+      "successor_expected": "a3a5de1c947e0e0e658b15c0aa6a13bd0451df593de53ab7945cf860726504e0"
+    },
+    {
+      "baseline_expected": "937934d4a6e8df49960cd79b5346e1d3c94d46d5df54ce8e616a52cd65ba7406",
+      "params": null,
+      "query_sha256": "0a712b66d0535595e2db878a426fec1b98c901295b72302f029ef7b44e49ad69",
+      "successor_expected": "937934d4a6e8df49960cd79b5346e1d3c94d46d5df54ce8e616a52cd65ba7406"
+    },
+    {
+      "baseline_expected": true,
+      "params": null,
+      "query_sha256": "b27f144c99f26f6647b7305e578bb75aaec4374e1d80dd0094576db411d0170e",
+      "successor_expected": true
+    },
+    {
+      "baseline_expected": "61bb9c076ddd924f53b2c4fe0e95e640a7d6858353344dc4d7241913197060fe",
+      "params": null,
+      "query_sha256": "8d9fd00593e006f10ac1b71a6304401e895d2d052f5bb3d26f92698c3bc4658f",
+      "successor_expected": "29ca6b2b1dfd838a76fc36bc0f34d1f0eea92a4c18fecc8f4cd96a82161a19fd"
+    },
+    {
+      "baseline_expected": "640a701b541a590b2a621027879dec1648b6515c28e4cdaffad56ef233ee7a91",
+      "params": null,
+      "query_sha256": "bdd3860c91c4850eb13c6598f3ebe1648d2918f5c0fa84b69410ce983296d9a7",
+      "successor_expected": "640a701b541a590b2a621027879dec1648b6515c28e4cdaffad56ef233ee7a91"
+    },
+    {
+      "baseline_expected": true,
+      "params": null,
+      "query_sha256": "15b6e849d2663ab704fc093ff57f7e9022b266934f00861176a56233deb23432",
+      "successor_expected": true
+    },
+    {
+      "baseline_expected": "fffb81c3cd3ed6430e51e6840ecb999261da79c7ef7131ac2e98871765d1403f",
+      "params": null,
+      "query_sha256": "ad9b0bba6c2871f1b542ef8510400f51f4bbe27bc01ec70256b7b51e76759017",
+      "successor_expected": "fffb81c3cd3ed6430e51e6840ecb999261da79c7ef7131ac2e98871765d1403f"
+    },
+    {
+      "baseline_expected": "fbfb04cdfc055da3702ecb5172d1fd16a0ce7f18dceeaa5513ccd251924e5b08",
+      "params": null,
+      "query_sha256": "48a9b74e737d0f592fce597485ac454e30123b00d811ef1b19b958c1c0a47484",
+      "successor_expected": "fbfb04cdfc055da3702ecb5172d1fd16a0ce7f18dceeaa5513ccd251924e5b08"
+    },
+    {
+      "baseline_expected": true,
+      "params": null,
+      "query_sha256": "1aab6a905c2dea1bf6d20f0f739d536fb5272592bffd74b177beff967dc7e559",
+      "successor_expected": true
+    },
+    {
+      "baseline_expected": "0a4d0212af7ac8c5ce1a2c027f11891d507f72ce99188f05b9864f1dc78c7b7b",
+      "params": null,
+      "query_sha256": "ee203cb3a8f85cd0f5135492058212761396abc86a7e94537fd81498c57949a3",
+      "successor_expected": "0a4d0212af7ac8c5ce1a2c027f11891d507f72ce99188f05b9864f1dc78c7b7b"
+    },
+    {
+      "baseline_expected": "f811ca26743cc793922675a5f8c9dd0ca3ddaa4f1a1d6c6c28a8fb88a08157a0",
+      "params": null,
+      "query_sha256": "4e8e80ac9bf3d14d9634000b15623188124e719ade7403ea697e86bd0658dfec",
+      "successor_expected": "f811ca26743cc793922675a5f8c9dd0ca3ddaa4f1a1d6c6c28a8fb88a08157a0"
+    },
+    {
+      "baseline_expected": true,
+      "params": null,
+      "query_sha256": "9a054744cc65b20564dba9222cc07c9ac34af00b44803ca4f341b5b581780f37",
+      "successor_expected": true
+    },
+    {
+      "baseline_expected": "8bf6b4a691d81ae2b24838991d244018cdb7753fe596adf8c64d735268568675",
+      "params": null,
+      "query_sha256": "45d215f1b5f3386a45c86647733f9e770f3ad183c689e0b8f2a999c447aadd6a",
+      "successor_expected": "8bf6b4a691d81ae2b24838991d244018cdb7753fe596adf8c64d735268568675"
+    },
+    {
+      "baseline_expected": "985bd23bed1010a6c264f6312ee111d464a4c982dd0b0d9ae96db9226e1fd70f",
+      "params": null,
+      "query_sha256": "c34cb96b6bd097f2155b06bb711f7217f88b7fd1184d02481c1d4dae74a992ab",
+      "successor_expected": "985bd23bed1010a6c264f6312ee111d464a4c982dd0b0d9ae96db9226e1fd70f"
+    },
+    {
+      "baseline_expected": true,
+      "params": null,
+      "query_sha256": "a6a0dc528af278ed4a94f7b3ae95786fede1f32ce414e65f8f29c6123a5c6054",
+      "successor_expected": true
+    },
+    {
+      "baseline_expected": "68b38578dd949b1b0f524df07775db25aac8881afcc1363be3fae0d890b3990d",
+      "params": null,
+      "query_sha256": "bdef955089debbd211669abca053f593d4a1c621e653a8319f83d1f774d4e432",
+      "successor_expected": "68b38578dd949b1b0f524df07775db25aac8881afcc1363be3fae0d890b3990d"
+    },
+    {
+      "baseline_expected": "ea7d72053c3628f9bbac3efa5f6005543747c7c2aab3cc6b65a0422213e8a7da",
+      "params": null,
+      "query_sha256": "3545eaad7601f547bdc1a860eb54a7739c95f595a8648dc4e26d9ad9678a8c62",
+      "successor_expected": "ea7d72053c3628f9bbac3efa5f6005543747c7c2aab3cc6b65a0422213e8a7da"
+    },
+    {
+      "baseline_expected": true,
+      "params": null,
+      "query_sha256": "a9e1aa5636e511f6f0a29634b5a3e9c68561833ec5995d98aa8bcb06a03b804b",
+      "successor_expected": true
+    },
+    {
+      "baseline_expected": "87e192a797fd36aeef81223211f15c32304bfd508ae445c3cf0ecf98b921ab7b",
+      "params": null,
+      "query_sha256": "4b7f1f10848b8220e3b3db2d13c61dd14f2762a0705e577a6eac67c97c03e650",
+      "successor_expected": "87e192a797fd36aeef81223211f15c32304bfd508ae445c3cf0ecf98b921ab7b"
+    },
+    {
+      "baseline_expected": "153dd4c07dbb75e576adab07df1e797c527170b8e41cafea9bfdd30162ed74d7",
+      "params": null,
+      "query_sha256": "9572cf9be80465bfdb91131a470fd4bbed3f9cae05826e623abf45f9dddcf910",
+      "successor_expected": "153dd4c07dbb75e576adab07df1e797c527170b8e41cafea9bfdd30162ed74d7"
+    },
+    {
+      "baseline_expected": "dcced91dff0b34eb8a48b5cc4883c829e5665868cba0c5719776896ca5b7890a",
+      "params": null,
+      "query_sha256": "eb4c23b0c94e319f5988a6056f4c4e14ca7b8f22cbdc25dfa2c2217cb81c8029",
+      "successor_expected": "dcced91dff0b34eb8a48b5cc4883c829e5665868cba0c5719776896ca5b7890a"
+    },
+    {
+      "baseline_expected": {
+        "data": {
+          "0047_penjualan_fondasi": "7d03dc005715b0ced60d312ae65c332262db173ff907d864667e85b5c25a0b64",
+          "0048_tagihan_barang": "f1b05082c32dfa52b72a48a5b9529ec2839b1e5ba97e1c9e80a9049217198e48",
+          "0049_penyelesaian_penjualan": "c9dc7eca03a8b6fdb09ab58d75c2e6e260280647d68dcf42eda2b3f466f5754a",
+          "0050_koreksi_retur_penjualan": "679275e2861510fccb99455195c13803a5c8d96a195bc15f86d09b91a9e363e5",
+          "0051_penjualan_kontrak": "f223ff17963a3d807e3cd4bb785de04f0ebf3e8985e34c493409b50ab544be9c",
+          "0052_penjualan_proof": "ba0bc8630d5341a211b01de26253c4831b7e4697c1e45ce9dfdee26ef2da287e",
+          "0053_penjualan_baca": "6e2485334adde95908174dcd0f5f1fceffd1dca4f19137ee87b6837f55b43a8b",
+          "0054_pengiriman_pajak": "f7e9cb975e350b398794038f8c859d3f06a069184b4039b153ab8d9b346394e7",
+          "0055_penjualan_keuangan_proof": "71dd82b70f8537f3abcf7811d00e5605f26ddbdd726a13e0b17aa957484fe8d6",
+          "0056_penjualan_entrypoint": "2c9fcf03e6772fd5eacbc789a7a12889af7931f3e245d84ad0b3435f10edc179"
+        },
+        "kind": "metadata"
+      },
+      "params": null,
+      "query_sha256": "6649b9954d12c83dbe9eae3f600d7c883a43f3832de4ef23d625e2f856d43453",
+      "successor_expected": {
+        "data": {
+          "0047_penjualan_fondasi": "7d03dc005715b0ced60d312ae65c332262db173ff907d864667e85b5c25a0b64",
+          "0048_tagihan_barang": "f1b05082c32dfa52b72a48a5b9529ec2839b1e5ba97e1c9e80a9049217198e48",
+          "0049_penyelesaian_penjualan": "c9dc7eca03a8b6fdb09ab58d75c2e6e260280647d68dcf42eda2b3f466f5754a",
+          "0050_koreksi_retur_penjualan": "679275e2861510fccb99455195c13803a5c8d96a195bc15f86d09b91a9e363e5",
+          "0051_penjualan_kontrak": "f223ff17963a3d807e3cd4bb785de04f0ebf3e8985e34c493409b50ab544be9c",
+          "0052_penjualan_proof": "ba0bc8630d5341a211b01de26253c4831b7e4697c1e45ce9dfdee26ef2da287e",
+          "0053_penjualan_baca": "6e2485334adde95908174dcd0f5f1fceffd1dca4f19137ee87b6837f55b43a8b",
+          "0054_pengiriman_pajak": "f7e9cb975e350b398794038f8c859d3f06a069184b4039b153ab8d9b346394e7",
+          "0055_penjualan_keuangan_proof": "71dd82b70f8537f3abcf7811d00e5605f26ddbdd726a13e0b17aa957484fe8d6",
+          "0056_penjualan_entrypoint": "2c9fcf03e6772fd5eacbc789a7a12889af7931f3e245d84ad0b3435f10edc179"
+        },
+        "kind": "metadata"
+      }
+    },
+    {
+      "baseline_expected": "08e680973493e6aa398750c347d424614cba5840190f45be66241d0c3e759755",
+      "params": null,
+      "query_sha256": "897b58075722e18bb584707f1a9743b0651762cbbb719855c6155cc6c8d4d201",
+      "successor_expected": "08e680973493e6aa398750c347d424614cba5840190f45be66241d0c3e759755"
+    },
+    {
+      "baseline_expected": "99262d201def69e4ea532a8e239f344685720f5736520cc9ebe8b5dd31856916",
+      "params": null,
+      "query_sha256": "cf73e6484725ff3ad479acce3d27ce0d71ed147eaca2db570d450d013be5815a",
+      "successor_expected": "99262d201def69e4ea532a8e239f344685720f5736520cc9ebe8b5dd31856916"
+    },
+    {
+      "baseline_expected": "025045eaa29365533758bf8e1d487fadd5f0f8db41957696574e95e310180317",
+      "params": null,
+      "query_sha256": "e3d37efb84e3acabd79672b20badce8a5f414bbf40bf068fcec38bd0e9ff57c1",
+      "successor_expected": "025045eaa29365533758bf8e1d487fadd5f0f8db41957696574e95e310180317"
+    },
+    {
+      "baseline_expected": "f278695defeda4bc1709715d104321b901d3baad37381e7090dd340f0ca927fc",
+      "params": null,
+      "query_sha256": "33be3adf2eac25d49834d59a81d4c838d4f436565c06393a03d844e18f467dab",
+      "successor_expected": "f278695defeda4bc1709715d104321b901d3baad37381e7090dd340f0ca927fc"
+    },
+    {
+      "baseline_expected": "15d23733af19c3aaa7197e29e2be53c166f45a50171714bde5e1799b618d827c",
+      "params": null,
+      "query_sha256": "31262a94bd11a283457b8be3db5101a8bdb19d6bf65460fb8b3b73cfe018cb88",
+      "successor_expected": "15d23733af19c3aaa7197e29e2be53c166f45a50171714bde5e1799b618d827c"
+    },
+    {
+      "baseline_expected": "b79f82daf246f90f5a7c981d2947f3632b0c323781da0861f57e8526a487d9af",
+      "params": null,
+      "query_sha256": "7c8c8c23340616cbd4b99fec531330c43e6a323ba129ccc37fe98bcacd429db2",
+      "successor_expected": "b79f82daf246f90f5a7c981d2947f3632b0c323781da0861f57e8526a487d9af"
+    },
+    {
+      "baseline_expected": "099ebea9f9cb6ea91a7ebac2c520f22f8b4ea7858fd3ac3845ce4f5479a55ece",
+      "params": null,
+      "query_sha256": "f730bf7d1072d07aa35c7d3f340fb8d10870a68f82a87d6290b18c14c2b31514",
+      "successor_expected": "099ebea9f9cb6ea91a7ebac2c520f22f8b4ea7858fd3ac3845ce4f5479a55ece"
+    },
+    {
+      "baseline_expected": "1420b1c54064729cd54fc8878f8e57020ecf833d87664816db60f84704a3e1fb",
+      "params": null,
+      "query_sha256": "1b464d0a32f155b62436342b1302df271caedbdcbfc07ef277d1197dbe251cc1",
+      "successor_expected": "1420b1c54064729cd54fc8878f8e57020ecf833d87664816db60f84704a3e1fb"
+    },
+    {
+      "baseline_expected": "1adac2856c13e57f4988e40ea0fb4e15edb3b34436654fd866b8bf2ab8913c38",
+      "params": null,
+      "query_sha256": "98ae717bdf586fab3d65faa6dfa45a920654980543f85498660bddc7e02da190",
+      "successor_expected": "1adac2856c13e57f4988e40ea0fb4e15edb3b34436654fd866b8bf2ab8913c38"
+    },
+    {
+      "baseline_expected": true,
+      "params": null,
+      "query_sha256": "c7ae8bf7be62c6d93201a23a9b92a1cd622a4469123f72aa14b22f245cf41090",
+      "successor_expected": true
+    },
+    {
+      "baseline_expected": "71f8d9ca93e8342b93edfa37a6495a0daa0c8c4342048846c54d7e67d58db206",
+      "params": null,
+      "query_sha256": "4f1f3d4a046d470adbb69ca39a7ddc4d5c06a78d7659d4724cb9111ccc8aee6a",
+      "successor_expected": "71f8d9ca93e8342b93edfa37a6495a0daa0c8c4342048846c54d7e67d58db206"
+    },
+    {
+      "baseline_expected": "fc0595aa3579bb59c4d51a8567b5a0bfad2e9621e2c707d7eb8cd338c7abad6b",
+      "params": null,
+      "query_sha256": "59af69d6d6522dc84c36cf3b8c8dba97252d9105c65a68a0f87b06436042746e",
+      "successor_expected": "6563d33a59a8d0b5907ffbef469fa9c53133915ae17dbaac6ac83ddc2e728a74"
+    },
+    {
+      "baseline_expected": true,
+      "params": null,
+      "query_sha256": "eb28d68b99bba3a82b6e01ee546ef42ab9e9e7287d58236aee4029ee6c84e490",
+      "successor_expected": true
+    },
+    {
+      "baseline_expected": "f12176189e4bec2969ff3f828658388a580701f430f2f22380097b9dd8e7df42",
+      "params": null,
+      "query_sha256": "f3c94979e1f51848d810200740bbd83cac0d764a6befa378dee5a695ab477902",
+      "successor_expected": "8736910be750d189c139539cb502f404bdff7eca33e32646e70923a762bd60fd"
+    },
+    {
+      "baseline_expected": "78ef794efabe34d4dbfae1d0337117e52b1e60597278502bc9d6d487f2219448",
+      "params": null,
+      "query_sha256": "fe778ac15662be7b98d79a3f620279998615e7471af8db104a455e86df990b40",
+      "successor_expected": "12a12f73cbd6380c16b0bfddcde1d2024799bdbdc1a636dfb8de29d6388447fe"
+    },
+    {
+      "baseline_expected": "a4767ecff2f22efee3e584130c7bdf5d69d3a0e7116b488a1e3ddf1ee931c61a",
+      "params": null,
+      "query_sha256": "7215a4ed6fff05a5ddb3c431af597cbad87472123c3184c8b835aa5e3bd3967c",
+      "successor_expected": "d3f0cc438527d1a2bba09e16ba110e2b9c21cadbced0a387bf0a2a4fa60aedaf"
+    },
+    {
+      "baseline_expected": "539d59ced90495280cab1a4a3f5a4e76290fb858207a4a9027ed64d7e098e07b",
+      "params": null,
+      "query_sha256": "6ec5ce3b3b5ff31fb0885ba8e33a7af200e84a4d2c0cb2a1a1a21b8621b59c2c",
+      "successor_expected": "6e40b9386fc266abcaf34db6f736b42f0379fcd02a1e9fc523d2393fef5cc188"
+    },
+    {
+      "baseline_expected": "66ef2444c72ed9f55407397756f2506836e90666a3870941d4b9c372a09da81a",
+      "params": null,
+      "query_sha256": "d5c605b3b8dee65474ca237867a7239f279dfbe724469486d81b192a3996d5bf",
+      "successor_expected": "fa984b4c34b755bc99a6c55954c41f4ceda66c8d8bee431234544342326d9d78"
+    },
+    {
+      "baseline_expected": "10e3812e9e9c98e9af411a49b55eaacfbf28873c65113fc2a1fb8bb03ad35d51",
+      "params": null,
+      "query_sha256": "46c9a01fad4792768da3e1b4d80bb86be25a850a1c564961c48391c27f7e585e",
+      "successor_expected": "68abd604e905c0bcc0d25d9afd7d84f84c32aae79c4a90143bc978e5b6de7f51"
+    },
+    {
+      "baseline_expected": "179e0dc2b6c24b27fa8a19633464d62a716ed94cae9f8b4c232d163b54e17a06",
+      "params": null,
+      "query_sha256": "51701f0bc8b95d0405a6a6a3f4d6188bf4ed94afedd85de237304c7555243477",
+      "successor_expected": "a06c9a5c851ad7d6d2331f69130dddee047b87470e9e510cda9997957eb72424"
+    },
+    {
+      "baseline_expected": "52dd49d7b7a6dc2877b6ac6acfa7922c4816a2b9bb122728825fa1aee73efa6d",
+      "params": null,
+      "query_sha256": "7bc91294e3be9d771efd3434d7a588958bafd031fed2721aa37a4d17f2bc025a",
+      "successor_expected": "827c04674ff211ef4ddd9496968c9e5c275b9982df70582fb0edd3b71e32d64a"
+    },
+    {
+      "baseline_expected": "312bd3be8c1af8e0a42a0bfd36efeee2d05c80a64153d4a0fd21588b0211751d",
+      "params": null,
+      "query_sha256": "4f34011ebbf2298e91ef175945c24b9f13066b9d7df88dfa92701360eccf389e",
+      "successor_expected": "5044eee5b02f5ffa08ff3e6bbe729de081d8fc8ffc596f5df02ebd43e5458f36"
+    },
+    {
+      "baseline_expected": "e0730539108175fe710e7637b6ec7f7b1f762c85bd356f5cfe0540bd1c8c38a6",
+      "params": null,
+      "query_sha256": "6cc0dbcbac2440d5b5078530e043150fb1388c59af4dbfa125f17567ac6858ba",
+      "successor_expected": "e0730539108175fe710e7637b6ec7f7b1f762c85bd356f5cfe0540bd1c8c38a6"
+    },
+    {
+      "baseline_expected": "6dccaff5dbb907f666a0ea87566a19d45e64595437a099aae69c60c8a7b22911",
+      "params": null,
+      "query_sha256": "99f071cd4b7517921606fb0cc0086b3081e85d8c43330b91731f8a7cbe306586",
+      "successor_expected": "cea3cc2ea78e00547747ba6884cbec2ae6e7f187247c788600ee7d93376b7504"
+    },
+    {
+      "baseline_expected": "12cb15cffbc9618109742d7a35491b84011f7e48bbb08a735bb84839a73aa0fc",
+      "params": null,
+      "query_sha256": "d0936bae737e3972afe0a6b28089b7c31ca7bb4e5ea49ae7f1bca4dd3f82c8ae",
+      "successor_expected": "12cb15cffbc9618109742d7a35491b84011f7e48bbb08a735bb84839a73aa0fc"
+    },
+    {
+      "baseline_expected": "a557cfbc92ef36051c7fdc0921da9df92f3523d21c3f6938d456738dad394c8c",
+      "params": null,
+      "query_sha256": "d1b58c1a07a5e53f59781b53bfde2682251abc9a35f343861ba0053a11065d7e",
+      "successor_expected": "3500245fb8d9ae85cd084ee09f24e757e7ce0ca138fa35ab5c80ae2af97b2b1a"
+    },
+    {
+      "baseline_expected": "b2e300d9ed14e26147b02bff8231fc5073c444a301b02aa7a46699b31c6b04cf",
+      "params": null,
+      "query_sha256": "8e3e1923c09b13d819486dce3681808b8282c27db8f901231f6480180a9280e7",
+      "successor_expected": "b2e300d9ed14e26147b02bff8231fc5073c444a301b02aa7a46699b31c6b04cf"
+    },
+    {
+      "baseline_expected": "21c03172647e17fecad6a2d79f36bb5cb6c33d0d69fb3fdcbbf543ea64b660c2",
+      "params": null,
+      "query_sha256": "15e49e4d7dbab44f98ddc286534c2c00a590cdb63a788250b117634604f25bdc",
+      "successor_expected": "aa5437c7da751d7b763c07c972ac21180ec0bfb99a1190efab3927fbb24ed933"
+    },
+    {
+      "baseline_expected": true,
+      "params": null,
+      "query_sha256": "b3e8c0fc82695af314221297e97738ac31b26303b2e71550bd97cb4d716cad42",
+      "successor_expected": true
+    },
+    {
+      "baseline_expected": "13240bb86ab8bc9f78aa0cfdc9b72ad29f79fa5486f62346c962b00ea3e09473",
+      "params": null,
+      "query_sha256": "e5c7bc718d126eacf7f81874a298761c31d2fe21b5a7de93424203e8ad5c9df6",
+      "successor_expected": "13240bb86ab8bc9f78aa0cfdc9b72ad29f79fa5486f62346c962b00ea3e09473"
+    }
+  ],
+  "proof": {
+    "candidate": "47c770d2b5fe4bc02ea65ed4905bf9ffa767fbd6",
+    "job": 151132336556,
+    "run": 49130539150
+  },
+  "registry_sha256": "c292fa0ece2dc0d593ad3df25fba728e57874787b2736984e554094a9fa2ae2a",
+  "rendered_sha256": "024f603b29a56f253db83e2782bf5005ed473d83a77d9639060eff110a22ef75",
+  "status": "VERIFIED_SOURCE_REFERENCE_NOT_RELEASE_ACTIVATION",
+  "version": 1
+}
