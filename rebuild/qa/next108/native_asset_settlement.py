@@ -27,7 +27,7 @@ def extra_case(ctx):
   write(role,"SELECT lajur.simpan_aset_register62(%s,%s,%s,'ubah_info',%s)",(parent,r[0],uuid4(),Jsonb(dict(nomor=r[1],nama=r[2],kategori=r[3],catatan=r[4],mode='tanpa'))))
   rev=read(role,'SELECT revisi FROM lajur.aset_register WHERE id=%s',(parent,))[0]
   write(role,"SELECT lajur.simpan_aset_register62(%s,%s,%s,'catat_siap',%s)",(parent,rev,uuid4(),Jsonb(dict(tanggal=str(today)))))
-  d,key=uuid4(),uuid4();write(role,'INSERT INTO lajur.draf(id,perusahaan_id,dibuat_oleh,keterangan,baris)VALUES(%s,%s,%s,%s,%s)',(d,company,actor,'Synthetic opening funding',Jsonb([dict(akun='1110',debit=100000000,kredit=0),dict(akun='3100',debit=0,kredit=100000000)])));write(role,'SELECT lajur.posting_draf(%s,1,%s,%s)',(d,today,key))
+  d,key=uuid4(),uuid4();write(role,'INSERT INTO lajur.draf(id,perusahaan_id,dibuat_oleh,keterangan,baris)VALUES(%s,%s,%s,%s,%s)RETURNING id',(d,company,actor,'Synthetic opening funding',Jsonb([dict(akun='1110',debit=100000000,kredit=0),dict(akun='3100',debit=0,kredit=100000000)])));write(role,'SELECT lajur.posting_draf(%s,1,%s,%s)',(d,today,key))
   cash_before=read(role,"SELECT coalesce(sum(debit-kredit),0)FROM lajur.baris_jurnal WHERE akun='1110'")[0]
   def advance(doc):return money(doc,'dp',dict(tanggal=str(today),jumlah='2000000',akun_dp='1420',akun_kas='1110',bukti='DP uji '+str(doc)))[0]
   stage='two-unit CIP invoice and DP allocation'
