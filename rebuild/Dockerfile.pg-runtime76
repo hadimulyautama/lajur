@@ -17,9 +17,9 @@ COPY rebuild/contracts/next110_source_reference.json /src/rebuild/contracts/next
 COPY rebuild/qa/next108/ASSET-SOURCE-PIN.json /src/rebuild/qa/next108/ASSET-SOURCE-PIN.json
 COPY rebuild/qa/aset_tetap/adjustment108/native/ /src/rebuild/qa/aset_tetap/adjustment108/native/
 COPY backend/src/persistence/dao/closing_preview.sql /src/backend/src/persistence/dao/closing_preview.sql
-RUN cd /src && PYTHONPATH=/src/rebuild:/src/rebuild/tools python -B rebuild/tools/next110_successor_bundle.py --out /approved76 \
- && echo '9a6f436b003f157093f65206e10a6dd56c694a32dd71017ba1b249c96b86aeaa  /approved76/manifest.json' | sha256sum -c - \
- && echo 'f0c1fedaa6599f5975a86e9b404427c10e30771015adad9aa14505018a8c841b  /approved76/approved76.psql' | sha256sum -c -
+RUN cd /src && PYTHONPATH=/src/rebuild:/src/rebuild/tools python -B rebuild/tools/next110_month_bundle.py --out /approved76 \
+ && echo '4399c643312a6f77a0445732950f685173edc4bb66c6901b0381fdd46b9e6ca8  /approved76/manifest.json' | sha256sum -c - \
+ && echo '94f3dbb969cff4702a4e89e9d47edd3dc064af461b88538de1aef5e0fb9d8b53  /approved76/approved76.psql' | sha256sum -c -
 
 FROM --platform=linux/amd64 postgres:18.7-bookworm@sha256:1cb81a9168d2cbd336f29a4a363d121929e32d5d448dd5cab596bf6253372e86
 COPY --from=python_deps /usr/local/ /usr/local/

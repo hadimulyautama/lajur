@@ -9,8 +9,8 @@ from __future__ import annotations
 import hashlib,json,os,re,stat,subprocess,time
 from pathlib import Path
 from uuid import UUID
-MANIFEST_SHA='9a6f436b003f157093f65206e10a6dd56c694a32dd71017ba1b249c96b86aeaa'
-SQL_SHA='f0c1fedaa6599f5975a86e9b404427c10e30771015adad9aa14505018a8c841b'
+MANIFEST_SHA='4399c643312a6f77a0445732950f685173edc4bb66c6901b0381fdd46b9e6ca8'
+SQL_SHA='94f3dbb969cff4702a4e89e9d47edd3dc064af461b88538de1aef5e0fb9d8b53'
 CORE_SHA='50fab6f978d98b6c12dc4ec64fad1d96d81437b45c1cfce302bca71d1e57fb14'
 TARGET={'RAILWAY_PROJECT_ID':'5518c07b-e1c9-4876-ae5c-89ac304ca476','RAILWAY_ENVIRONMENT_ID':'d88245f4-e0cc-4040-83ea-4ea6406ff50b','RAILWAY_SERVICE_ID':'83038144-9a2f-47f7-9644-7346cea62ea6','RAILWAY_VOLUME_NAME':'lajur-postgres-beta-volume','RAILWAY_VOLUME_MOUNT_PATH':'/var/lib/postgresql'}
 class StartupHeld(RuntimeError):pass

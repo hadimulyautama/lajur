@@ -369,4 +369,4 @@ mod failure_tests {
 
 #[cfg(test)]mod closing_preview_tests {#[test]fn closing_preview_rpc_is_never_a_writer(){assert!(!super::Rpc::ClosingPreviewRead.writing());}}
 
-#[cfg(test)]mod period_control_tests{#[test]fn period_control_transaction_mode_and_verified_candidate_gate(){assert!(super::Rpc::PeriodControlApply.writing());assert!(!super::Rpc::PeriodControlRead.writing());assert_eq!(super::super::period_control::REGISTRY_SHA,Some("c292fa0ece2dc0d593ad3df25fba728e57874787b2736984e554094a9fa2ae2a"));}}
+#[cfg(test)]mod period_control_tests{#[test]fn period_control_transaction_mode_and_verified_candidate_gate(){assert!(super::Rpc::PeriodControlApply.writing());assert!(!super::Rpc::PeriodControlRead.writing());assert_eq!(super::super::period_control::REGISTRY_SHA,Some("1e341390d08de1c94a4ba12dd664d3ccfdc8c34ef846631fc643f45b653e6bc5"));}}
