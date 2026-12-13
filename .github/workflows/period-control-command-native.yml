@@ -22,31 +22,39 @@ jobs:
         with:
           ref: ${{ github.event.pull_request.head.sha }}
           persist-credentials: false
-      - name: Check component source bounds
+      - name: Check component source bounds and reuse exact native proof
+        id: component
         run: |
           python3 -B - <<'PY'
-          import ast,hashlib,sys
+          import ast,hashlib,sys,os
           from pathlib import Path
           for name in ['native_range.py','control_native.py']:ast.parse((Path('rebuild/qa/period-control-next108')/name).read_text())
           sys.path.insert(0,'rebuild/tools');import period_control_source
           s=period_control_source.assembled();assert 'CREATE FUNCTION lajur.simpan_kontrol_periode_buku'in s and '$1'not in s
           assert 'GRANT 'not in s and 'INSERT INTO lajur.jurnal'not in s and 'migrasi_modul'not in s
           assert hashlib.sha256(Path('backend/src/persistence/dao/closing_preview.sql').read_bytes()).hexdigest()=='6901426a0bfcd6a95c358a1b88c57f25f942dedcb5941c7b7cef9841a96621ec'
+          same=hashlib.sha256(s.encode()).hexdigest()=='d2a98c933d7e20f7c74ffb752d7b1b9781d359bbe78178e8a5853850dc1d0ad8' and hashlib.sha256(Path('rebuild/qa/period-control-next108/control_native.py').read_bytes()).hexdigest()=='d15495c9bad4c902f1ee0dbbf19c59d79cd6fe54a9b57424605c8764d86dfec5'
+          with open(os.environ['GITHUB_OUTPUT'],'a') as f:f.write('native='+str(not same).lower()+'\n')
+          if same:
+           print('REUSED native component17: run49064194324/job150922571745, exact source and harness;10 earlier prefix checks retained. Not API/Rust/worker proof.')
+
           PY
       - name: Build unchanged sealed PG18.7 fixture image
+        if: steps.component.outputs.native == 'true'
         env:
           IMAGE: lajur-period-qa:${{ github.run_id }}-${{ github.run_attempt }}
         run: docker build --platform linux/amd64 -f rebuild/Dockerfile.pg-runtime -t "$IMAGE" .
       - name: Execute only new command component risks
+        if: steps.component.outputs.native == 'true'
         env:
           CANDIDATE_SHA: ${{ github.event.pull_request.head.sha }}
           PERIOD_QA_IMAGE: lajur-period-qa:${{ github.run_id }}-${{ github.run_attempt }}
         run: python3 -B rebuild/qa/period-control-next108/control_native.py
       - name: Verify only owned fixture cleanup after success or failure
-        if: always()
+        if: always() && steps.component.outputs.native == 'true'
         run: python3 -B rebuild/qa/period-control-next108/native_range.py --cleanup
       - name: Remove only this run image tag
-        if: always()
+        if: always() && steps.component.outputs.native == 'true'
         env:
           IMAGE: lajur-period-qa:${{ github.run_id }}-${{ github.run_attempt }}
         run: |

@@ -26,4 +26,5 @@ jobs:
         working-directory: backend
         env:
           CARGO_BUILD_JOBS: 2
-        run: cargo test --locked --features runtime period_control:: -- --nocapture
+        run: |
+          cargo test --locked --features runtime period_control:: -- --nocapture
