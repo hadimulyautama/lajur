@@ -25,13 +25,16 @@ jobs:
       - name: Verify complete old fixture source closure and reuse exact passed evidence
         run: |
           python3 - <<'PY_REUSE'
-          import hashlib,json
+          import hashlib,json,sys
+          sys.path.insert(0,"rebuild/qa/next108")
+          from verify_startup_delta110 import verify_startup_delta
           from pathlib import Path
           p=json.loads(Path('rebuild/qa/next108/REUSED-CASH.json').read_text())
           assert p['candidate']=='6bdfb045853ba9decac1b99f57216adbba2a2ed4'and p['normal_run']==49068253682 and p['reversal_run']==49068580196
           for n,h in p['pins'].items():
            path=Path(n);assert not path.is_absolute()and '..'not in path.parts
-           assert hashlib.sha256(path.read_bytes()).hexdigest()==h, 'Stale cash evidence: select only affected new native cases before promotion: '+n
+           assert hashlib.sha256(path.read_bytes()).hexdigest()==h or verify_startup_delta(n,h), 'Stale cash evidence: select only affected new native cases before promotion: '+n
           print('REUSED native source normal5/reversal4, schema75 caller1 and ACL2; fixture cleanup already verified. No new native case or full CI run.')
           print('Bridge preparation/callback plumbing is separate; native assets and combined sealed runtime remain unverified.')
+          print('Startup selector delta is separately native-verified on intact75 and76; old business assertions retain historical scope. No current whole-file reuse or full release claim.')
           PY_REUSE

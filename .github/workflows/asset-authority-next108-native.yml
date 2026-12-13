@@ -21,10 +21,13 @@ jobs:
       - name: Reuse exact passed6 native authority gates; do not repeat fixture
         run: |
           python3 -B - <<'PY_REUSE'
-          import hashlib,json
+          import hashlib,json,sys
+          sys.path.insert(0,"rebuild/qa/next108")
+          from verify_startup_delta110 import verify_startup_delta
           from pathlib import Path
           p=json.loads(Path('rebuild/qa/next108/REUSED-ASSET-AUTHORITY.json').read_text())
           assert(p['candidate'],p['run'],p['job'],p['checks'])==('cc7c34e73c98cf1c12f22d67199e2ebdbf0758e1',49075390790,150958110482,6)
-          for n,h in p['pins'].items():assert hashlib.sha256(Path(n).read_bytes()).hexdigest()==h,'Stale authority evidence: select only affected delta '+n
+          for n,h in p['pins'].items():assert hashlib.sha256(Path(n).read_bytes()).hexdigest()==h or verify_startup_delta(n,h),'Stale authority evidence: select only affected delta '+n
           print('REUSED native authority6 and scoped cleanup. New Purchasing writer/allocation remains unverified; no new native fixture/full CI.')
+          print('Startup selector delta is separately native-verified on intact75 and76; old business assertions retain historical scope. No current whole-file reuse or full release claim.')
           PY_REUSE

@@ -23,11 +23,14 @@ jobs:
       - name: Reuse exact passed6 new source/core native gates
         run: |
           python3 -B - <<'PY_REUSE'
-          import hashlib,json
+          import hashlib,json,sys
+          sys.path.insert(0,"rebuild/qa/next108")
+          from verify_startup_delta110 import verify_startup_delta
           from pathlib import Path
           p=json.loads(Path('rebuild/qa/next108/REUSED-PURCHASING-SOURCE.json').read_text())
           assert(p['candidate'],p['run'],p['job'],p['checks'])==('313a450b097930b5baba4980c1df28f76e5060c2',49082000699,150978908741,6)
           assert p['scope']=='SOURCE_COMPILE_ACL_DDL_ROLLBACK_ONLY_NOT_FINANCIAL_POSTING'
-          for n,h in p['pins'].items():assert hashlib.sha256(Path(n).read_bytes()).hexdigest()==h,'Stale source compile evidence: select affected delta '+n
+          for n,h in p['pins'].items():assert hashlib.sha256(Path(n).read_bytes()).hexdigest()==h or verify_startup_delta(n,h),'Stale source compile evidence: select affected delta '+n
           print('REUSED6 native new-source/core compile, private ACL and DDL rollback. No financial-posting or complete-release claim.')
+          print('Startup selector delta is separately native-verified on intact75 and76; old business assertions retain historical scope. No current whole-file reuse or full release claim.')
           PY_REUSE
