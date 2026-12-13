@@ -1,6 +1,6 @@
 """Compiled candidate source76 contract. No feature activation or release waiver."""
 MODULE='0076_laporan_periode_aset'
-REGISTRY_SHA='1e341390d08de1c94a4ba12dd664d3ccfdc8c34ef846631fc643f45b653e6bc5'
+REGISTRY_SHA='7819e3f47cb87bbea4f5ff5c17376f0b49ab243682d81d961afc5becedaf1a4a'
 
 def compiled_contract():
     from . import next110_startup as reference

@@ -6,9 +6,9 @@ import hashlib,json
 from pathlib import Path
 from . import pajak_pasangan_startup as prior
 MODULE='0076_laporan_periode_aset'
-REGISTRY_SHA='1e341390d08de1c94a4ba12dd664d3ccfdc8c34ef846631fc643f45b653e6bc5'
-REFERENCE_SHA='e31caba401421d578580ec0bc24187ec3c339c57ea4b957950b3a1dedc84d59d'
-REGISTRY_SQL_SHA='d4ba9031a1c5a43ea11c8c7e24ee3872bcf982fd885d5ac1c044a79a14816561'
+REGISTRY_SHA='7819e3f47cb87bbea4f5ff5c17376f0b49ab243682d81d961afc5becedaf1a4a'
+REFERENCE_SHA='df9217cf857ab3ae3970e74f3f1e49259154861b71641a9ce9783ed926bb001a'
+REGISTRY_SQL_SHA='1a6fdbb5b84aba51e4a6a311d560a4142b35756fb81c3f130f6a6c4a41bb06f3'
 REF_PATH=Path(__file__).with_name('next110_startup_reference.json')
 SQL_PATH=Path(__file__).with_name('next110_registry.sql')
 REGISTRY_SQL=SQL_PATH.read_text()
@@ -21,7 +21,7 @@ def pinned():
  try:
   ref=reference()
   if not prior.pinned()or hashlib.sha256(SQL_PATH.read_bytes()).hexdigest()!=REGISTRY_SQL_SHA:return False
-  if ref['module']!=MODULE or ref['registry_sha256']!=REGISTRY_SHA or len(ref['controlled_names'])!=119:return False
+  if ref['module']!=MODULE or ref['registry_sha256']!=REGISTRY_SHA or len(ref['controlled_names'])!=120:return False
   checks=list(prior.catalogue_checks())
   if len(checks)!=len(ref['old75_query_expectations']):return False
   for(q,p,e),x in zip(checks,ref['old75_query_expectations']):

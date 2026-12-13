@@ -1,4 +1,4 @@
-"""Only new combined ledger/report-stock-asset-period composition on exact119.
+"""Only new combined ledger/report-stock-asset-period composition on exact120.
 Same approved owned socket factory; not native RustHTTP/TLS or full1080 oracle.
 """
 import json,os,sys,time,subprocess,tempfile,hashlib
@@ -38,6 +38,13 @@ def inside(extra_case=None):
   root=Path(tmp);root.chmod(0o700);core.GLOBAL_OWNER=root/'owner.json'
   try:
    setup.seed();old.execute75(core,Path('/app/approved75'),root/'old',str(uuid4()),os.environ['CANDIDATE_SHA']);installer.execute76(core,Path('/app/approved76'),root/'new',str(uuid4()),os.environ['CANDIDATE_SHA'])
+   replay=installer.execute76(core,Path('/app/approved76'),root/'new',str(uuid4()),os.environ['CANDIDATE_SHA'])
+   with setup.admin()as c:systems=[x[0]for x in c.execute('SELECT role_name::text FROM lajur.eksekutor_perusahaan41 ORDER BY perusahaan_id')]
+   assert len(systems)==2
+   for who in['lajur_pilot_a','lajur_pilot_b','lajur_pilot_identity']+systems:
+    with connect(who)as c:
+     c.execute('BEGIN ISOLATION LEVEL REPEATABLE READ READ ONLY');assert(ready.feature_ready(c)if who in systems else ready.ready(c))and c.execute("SELECT has_table_privilege(current_user,'lajur.migrasi_modul','SELECT'),has_function_privilege(current_user,'lajur._metadata_penyesuaian108(text[])','EXECUTE')").fetchone()==(False,False);c.execute('ROLLBACK')
+   check('actual120 immutable artifact replay and five real principals retain curated readiness without raw grants',replay==dict(status='VERIFIED_TARGET_NOOP',sql_invoked=False))
    role='lajur_pilot_a';actor,company=read(role,'SELECT *FROM lajur.konteks()');other_actor,other=read('lajur_pilot_b','SELECT *FROM lajur.konteks()')
    server,wib=read(role,"SELECT CURRENT_DATE,(clock_timestamp()AT TIME ZONE'Asia/Jakarta')::date");end=min(server,wib).replace(day=1)-timedelta(days=1);start=end.replace(day=1);opening=start-timedelta(days=1)
    with setup.admin()as c:
@@ -115,8 +122,17 @@ def inside(extra_case=None):
    with connect(role)as c:
     c.execute('BEGIN ISOLATION LEVEL REPEATABLE READ READ ONLY');after=report(c,company);book_after=c.execute("SELECT lajur.snapshot_perolehan_aset62(%s,NULL,'buku_penyesuaian','{}',NULL)",(acquisition,)).fetchone()[0];stock_after=saldo_awal.stock_summary(c,end,wh,product,page=1);ap_after=utang_pemasok.report(c,end);c.execute('ROLLBACK')
    check('source reversal after reopen and its retry reconcile cash1030 AP900 assets1930 without reversing stock or capital twice',facts()==after_inverse and int(after['cash']['closing_minor'])==1030*M and int(after['balance']['assets_minor'])==1930*M and int(after['balance']['liabilities_minor'])==900*M and int(after['balance']['equity_accounts_minor'])==1030*M and group(after,'operating')==0 and group(after,'unmapped')==30*M and ap_after['total']==900*M and all(x[-1]==0 for x in ap_after['control'])and book_after['cost']==book_after['book_value']==700*M and stock_after==stock)
-   with setup.admin()as c:check('current119 seal other tenant periods and zero leaked connections remain intact',ready.ready(c)and c.execute('SELECT id,awal,akhir,terbuka FROM lajur.periode WHERE perusahaan_id=%s ORDER BY id',(other,)).fetchall()==other_periods and c.execute("SELECT count(*)FROM pg_stat_activity WHERE datname='postgres'AND backend_type='client backend'AND pid<>pg_backend_pid()").fetchone()[0]==0)
-   print('NEXT110_COMBINED119_RESULT='+json.dumps(dict(status='VERIFIED_NATIVE_COMBINED_REPORT_STOCK_ASSET_CLOSE_REOPEN_NOT_HTTP_TLS',checks=checks,unit='IDR thousands',cutoff=str(end),server_business_day=str(wib),before=dict(cash=910,stock=200,asset=700,assets=1810,liabilities=780,equity=1030,operating=-120,unknown=30),after_source_reversal=dict(cash=1030,stock=200,asset=700,assets=1930,liabilities=900,equity=1030,operating=0,unknown=30),registry_sha256=ready.REGISTRY_SHA,host_clock_changed=False,beta_changed=False,full_ci=False,limits=['Approved local-peer principal seam, not native RustHTTP/privateTLS or container startup','Distinct combined receipt, not full1080/depreciation oracle','No depreciation activated; unchanged due-positive proof reused separately','Required artifact upload and binding review remain unchanged']),sort_keys=True),flush=True)
+   with setup.admin()as c:check('current120 seal other tenant periods and zero leaked connections remain intact',ready.ready(c)and c.execute('SELECT id,awal,akhir,terbuka FROM lajur.periode WHERE perusahaan_id=%s ORDER BY id',(other,)).fetchall()==other_periods and c.execute("SELECT count(*)FROM pg_stat_activity WHERE datname='postgres'AND backend_type='client backend'AND pid<>pg_backend_pid()").fetchone()[0]==0)
+   import asyncio
+   from app import jadwal_runner as engine,aset_susut62_runner as asset_runner
+   async def worker_connect(role=None):
+    c=await psycopg.AsyncConnection.connect(host='/var/run/postgresql',dbname='postgres',user='postgres',autocommit=False);await c.execute(sql.SQL('SET SESSION AUTHORIZATION {}').format(sql.Identifier(role or'lajur_pilot_identity')));await c.commit();return c
+   last_facts=facts()
+   async def scan():return await engine.tick(engine.State(),asyncio.Event(),asset_runner.spec(),connect=worker_connect)
+   worker=asyncio.run(scan())
+   with setup.admin()as c:worker_connections=c.execute("SELECT count(*)FROM pg_stat_activity WHERE datname='postgres'AND backend_type='client backend'AND pid<>pg_backend_pid()").fetchone()[0]
+   check('actual worker accepts120 System metadata and scans without posting inactive depreciation or changing the reconciled ledger',not worker.get('not_ready')and not worker['timed_out']and worker['errors']==worker['failed']==worker['selected']==worker['committed']==0 and worker['scanned_roles']==2 and worker['health_updates']==2 and worker['health_errors']==0 and facts()==last_facts and worker_connections==0)
+   print('NEXT110_COMBINED119_RESULT='+json.dumps(dict(status='VERIFIED_NATIVE_COMBINED_REPORT_STOCK_ASSET_CLOSE_REOPEN_NOT_HTTP_TLS',checks=checks,worker_scan=worker,unit='IDR thousands',cutoff=str(end),server_business_day=str(wib),before=dict(cash=910,stock=200,asset=700,assets=1810,liabilities=780,equity=1030,operating=-120,unknown=30),after_source_reversal=dict(cash=1030,stock=200,asset=700,assets=1930,liabilities=900,equity=1030,operating=0,unknown=30),registry_sha256=ready.REGISTRY_SHA,host_clock_changed=False,beta_changed=False,full_ci=False,limits=['Approved local-peer principal seam, not native RustHTTP/privateTLS or container startup','Distinct combined receipt, not full1080/depreciation oracle','No depreciation activated; unchanged due-positive proof reused separately','Required artifact upload and binding review remain unchanged']),sort_keys=True),flush=True)
   except BaseException as e:print('NEXT110_COMBINED119_FAILURE='+json.dumps(dict(type=type(e).__name__,sqlstate=getattr(e,'sqlstate',None),message=str(e)[:1800],passed=checks,observed=observed)),flush=True);raise
 
 def run(args,timeout=120):
