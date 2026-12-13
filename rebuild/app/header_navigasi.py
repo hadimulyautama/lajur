@@ -109,6 +109,9 @@ def route(path, title='Halaman'):
     """Return (root, crumbs). Identifiers stay in URLs, never become labels."""
     aliases = {'/persediaan': '/persediaan/gudang', '/kas-bank/biaya': '/biaya'}
     path = aliases.get(path, path)
+    if path=='/laporan':return '/laporan',[('', 'Laporan')]
+    report_labels={'/laporan/laba-rugi':'Laba Rugi','/laporan/neraca-saldo':'Neraca Saldo'}
+    if path in report_labels:return path,[('/laporan','Laporan'),('',report_labels[path])]
     goods=re.fullmatch(r'/pembelian/dokumen/('+_UUID+r')(?:/(.*))?',path)
     if goods:
         detail='/pembelian/dokumen/'+goods[1];tail=goods[2]or''
@@ -388,9 +391,10 @@ SCRIPT = r'''<script>(()=>{
  const roots=['/aset-tetap','/pembelian-aset','/penawaran-aset','/biaya-dibayar-di-muka','/jurnal-umum','/jurnal-manual','/draf','/jurnal','/akun','/buku-besar','/kas-bank','/kontak','/produk','/pajak','/manufaktur','/persediaan','/pembelian','/penjualan','/biaya','/biaya-terutang','/laporan/laba-rugi','/laporan/neraca-saldo'];
  const contextId='[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}',contextUUID=new RegExp('^'+contextId+'$');
  const reversalContext=new RegExp('^/pembelian-aset/(?:'+contextId+'/form/balik|dokumen/'+contextId+'/keuangan/balik)$');
- function safe(value){try{const u=new URL(value,location.origin);if(u.origin!==location.origin||u.username||u.password||/%2f|%5c|\\|[\x00-\x1f]/i.test(u.pathname)||!roots.some(r=>u.pathname===r||u.pathname.startsWith(r+'/'))||/\/(?:api|cari|pratinjau|export|ekspor|unduh)(?:\/|$)/.test(u.pathname))return null;
+ function safe(value){try{const u=new URL(value,location.origin);if(u.origin!==location.origin||u.username||u.password||/%2f|%5c|\\|[\x00-\x1f]/i.test(u.pathname)||!(u.pathname==='/laporan'||roots.some(r=>u.pathname===r||u.pathname.startsWith(r+'/')))||/\/(?:api|cari|pratinjau|export|ekspor|unduh)(?:\/|$)/.test(u.pathname))return null;
   const out=new URL(u.pathname,location.origin);for(const[k,v]of u.searchParams){if(k==='company'&&v!==main.dataset.company)return null;
-   const context=u.pathname==='/persediaan/kartu-stok'&&(k==='barang'&&contextUUID.test(v)||['qg','qb'].includes(k)&&v.length<=160&&!/[\x00-\x1f\x7f]/.test(v))||k==='asal'&&reversalContext.test(u.pathname)&&contextUUID.test(v)||u.pathname==='/laporan/neraca-saldo'&&k==='nol'&&['','1'].includes(v);
+   if(u.pathname==='/laporan'&&(!['q','kategori','company'].includes(k)||k==='kategori'&&!['Semua','Keuangan','Akuntansi','Kas & Bank','Penjualan','Pembelian','Biaya','Persediaan'].includes(v)||k==='q'&&(v.length>160||/[\x00-\x1f\x7f-\x9f]/.test(v))))return null;
+   const context=u.pathname==='/laporan'&&k==='kategori'||u.pathname==='/persediaan/kartu-stok'&&(k==='barang'&&contextUUID.test(v)||['qg','qb'].includes(k)&&v.length<=160&&!/[\x00-\x1f\x7f]/.test(v))||k==='asal'&&reversalContext.test(u.pathname)&&contextUUID.test(v)||u.pathname==='/laporan/neraca-saldo'&&k==='nol'&&['','1'].includes(v);
    if((context||/^(?:page|per_page|tab|q|cari|status|sisi|akun|dari|sampai|tanggal|tanggal_awal|tanggal_akhir|mulai|awal|akhir|gudang|produk|kontak|penerima|urut|jenis|tipe|mode|tampilan|grup|aktif|baru|company|halaman|baris|baris_per_page|rincian|kosong)$/.test(k)||/^[a-z_]{1,30}_page$/.test(k))&&v.length<=200)out.searchParams.append(k,v)}return out.pathname+out.search;
  }catch(e){return null}}
  const key='lajur.navigation.v1:'+main.dataset.actor+':'+main.dataset.company,now=()=>Date.now(),ttl=30*60*1000;

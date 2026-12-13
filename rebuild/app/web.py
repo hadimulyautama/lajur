@@ -106,7 +106,7 @@ def _page(title, content, session, *, frontend_header=False):
     from . import penawaran
     sales_nav = '<a href="'+('/penjualan' if faktur_jasa_web.enabled() else penawaran.BASE)+'">Penjualan</a>' if faktur_jasa_web.enabled() or penawaran.enabled() else ''
     ledger_nav = '<a href="/akun">Daftar Akun</a><a href="/buku-besar">Buku Besar</a><a href="/kas-bank">Kas &amp; Bank</a>' if _posting_enabled() else '<span class="unavailable">Daftar Akun · belum aktif</span><span class="unavailable">Buku Besar · belum aktif</span>'
-    report_nav = '<span class="nav-title">Laporan</span><a href="/laporan/laba-rugi">Laba Rugi</a><a href="/laporan/neraca-saldo">Neraca Saldo</a>' if _posting_enabled() else ''
+    report_nav = '<span class="nav-title">Laporan</span><a href="/laporan">Semua Laporan</a>' if _posting_enabled() else ''
     from . import pembelian_gate, penjualan_barang_gate, dokumen_biaya_gate
     quick = []
     if _posting_enabled():

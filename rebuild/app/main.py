@@ -46,6 +46,8 @@ from .laba_rugi_web import router as laba_rugi_router
 app.include_router(laba_rugi_router)
 from .neraca_saldo_web import router as neraca_saldo_router
 app.include_router(neraca_saldo_router)
+from .report_catalog_web import router as report_catalog_router
+app.include_router(report_catalog_router)
 app.include_router(kontak_router)
 app.include_router(produk_router)
 # Upgrade only the conversion workspace; old document/form URLs remain valid.
