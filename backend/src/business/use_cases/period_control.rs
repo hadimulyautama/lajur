@@ -83,3 +83,13 @@ impl<R:PeriodRepository> PeriodControl<R>{
  #[test]fn new_module_cannot_hide_foreign_tenant_or_unknown_source(){for module in["sumber_perbaikan","aset_penyesuaian"]{let mut s=snapshot(module,"2026-11-30");s.outstanding[0].company_id=id(9);assert_eq!(verify(&mut s).unwrap_err().code,"forbidden");}let mut s=snapshot("unknown","2026-12-12");assert!(verify(&mut s).is_err());}
  #[test]fn period_readiness_enforces_cutoff_balanced_ledger_and_paging(){for n in 0..4{let mut s=snapshot("sumber_perbaikan","2026-12-12");match n{0=>s.credit_minor="1".into(),1=>s.cutoff="2026-12-31".into(),2=>s.company_id=id(9),_=>s.per_page=100}assert!(verify(&mut s).is_err());}}
 }
+
+// Existing scoped runtime gate also compiles these new public62 boundary deltas.
+// No workflow or required-check filtering is changed.
+#[cfg(test)]mod asset_entry_delta_tests{
+ #[test]fn asset_company_and_authority(){super::super::asset_adjustment::tests::command_requires_current_company_and_admin();}
+ #[cfg(feature="runtime")]#[test]fn asset_curated_mapping(){crate::persistence::repositories::asset_adjustment::assert_curated_mapping();}
+ #[test]fn asset_exact_native_fields(){super::super::asset_adjustment::tests::only_native_fields_and_explicit_reason_are_accepted();}
+ #[test]fn asset_partition_is_bounded(){super::super::asset_adjustment::tests::partition_is_bounded_and_complete();}
+ #[test]fn asset_preview_balance(){super::super::asset_adjustment::tests::preview_must_have_complete_balanced_values();}
+}

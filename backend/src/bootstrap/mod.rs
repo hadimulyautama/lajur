@@ -83,6 +83,10 @@ impl Services {
         let(actor,identity,guard)=self.context_parts(context);
         (actor,crate::business::use_cases::period_control::PeriodControl(crate::persistence::repositories::period_control::Repository::new(Arc::clone(&self.dao),identity,guard)))
     }
+    pub fn scope_asset_adjustment(&self,context:Arc<VerifiedContext>)->(Actor,crate::business::use_cases::asset_adjustment::AssetAdjustment<crate::persistence::repositories::asset_adjustment::Repository>){
+        let(actor,identity,guard)=self.context_parts(context);
+        (actor,crate::business::use_cases::asset_adjustment::AssetAdjustment(crate::persistence::repositories::asset_adjustment::Repository::new(Arc::clone(&self.dao),identity,guard)))
+    }
     fn context_parts(&self, context: Arc<VerifiedContext>) -> (Actor, DbIdentity, StartGuard) {
         let actor = Actor {
             id: context.actor().clone(),

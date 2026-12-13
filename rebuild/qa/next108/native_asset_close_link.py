@@ -109,7 +109,25 @@ def extra_case(ctx):
   stage='adoption clears the same canonical historical cutoff'
   data=dict(versi='0',jenis='renovasi',efektif=str(day),alasan='Adopsi sumber sebelum kunci periode',referensi='Sumber '+str(journal),komponen='',sumber=str(journal)+':1',jumlah='100000.00',umur='',residu='',mulai='')
   p=read(role,"SELECT lajur.snapshot_perolehan_aset62(%s,NULL,'penyesuaian',%s,NULL)",(acquisition,Jsonb(data)))[0]
-  write(role,"SELECT lajur.simpan_aset_register62(%s,0,%s,'penyesuaian',%s)",(parent,uuid4(),Jsonb(dict(input=data,fingerprint=p['fingerprint']))))
+  # Exact DAO statements, without a second SQL writer or grant. Public book and
+  # preview remain RR/RO; only public62 save runs in the RC transaction.
+  dao=(ROOT/'backend/src/persistence/dao/asset_adjustment.rs').read_text()
+  read_sql=re.search(r'READ_SQL:&str=("[^\n]+?");',dao).group(1)
+  import ast
+  read_sql=ast.literal_eval(read_sql).replace('$1','%(kind)s').replace('$2','%(payload)s')
+  save_sql=re.search(r'APPLY_SQL:&str=r#"(.*?)"#;',dao,re.S).group(1).replace('$1','%(payload)s')
+  api_book=read(role,read_sql,dict(kind='buku_penyesuaian',payload=Jsonb(dict(acquisition_id=str(acquisition),input={}))))[0]
+  check('asset API public book binds parent and tenant without a private RPC grant',api_book['asset']==str(parent)and api_book['company']==str(company))
+  api_preview=read(role,read_sql,dict(kind='penyesuaian',payload=Jsonb(dict(acquisition_id=str(acquisition),input=data))))[0]
+  check('asset API public preview matches the canonical locked command input',api_preview['fingerprint']==p['fingerprint'])
+  api_command=dict(company_id=str(company),asset_id=str(parent),request_id=str(uuid4()),input=data,fingerprint=api_preview['fingerprint'])
+  api_result=write(role,save_sql,dict(payload=Jsonb(api_command)))[0]
+  check('asset API existing public62 writer commits the same parent once',api_result['asset_id']==str(parent)and api_result['company_id']==str(company)and api_result['request_id']==api_command['request_id']and bool(api_result['receipt_id'])and ledger()==before)
+  after_api=ledger();replayed=write(role,save_sql,dict(payload=Jsonb(api_command)))[0]
+  check('asset API exact-body replay returns the same receipt without another journal',replayed==api_result and ledger()==after_api)
+  other_role='lajur_pilot_b'if role=='lajur_pilot_a'else'lajur_pilot_a'
+  deny('asset API cannot target another company through the public writer',other_role,save_sql,dict(payload=Jsonb({**api_command,'request_id':str(uuid4())})))
+  deny('asset API does not grant direct access to private adjustment writer',role,'SELECT lajur.simpan_penyesuaian_aset(%s,%s,%s,%s)',(parent,uuid4(),Jsonb(data),p['fingerprint']))
   p_close=command('close',0);closed=apply(p_close);eid=closed['current']['closed_event_id']
   # Create a new current-day source in the next open period and cancel it by its
   # official source route; this is an independent permitted date, not date shifting.

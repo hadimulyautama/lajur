@@ -10,3 +10,5 @@ pub mod sales_returns;
 pub mod closing_preview;
 
 pub mod period_control;
+
+pub mod asset_adjustment;
