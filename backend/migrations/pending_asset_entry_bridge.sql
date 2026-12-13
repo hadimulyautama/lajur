@@ -1,5 +1,5 @@
 -- PRIVATE, same public signatures/OID/ACL. No GRANT, raw read or new role.
-DO $asset_entry108$DECLARE c jsonb;f oid;s text;d text;a jsonb;after_attrs jsonb;BEGIN
+DO $asset_entry_adapter108$DECLARE c jsonb;f oid;s text;d text;a jsonb;after_attrs jsonb;BEGIN
  IF current_user<>'lajur_pilot_owner'OR NOT EXISTS(SELECT FROM pg_locks WHERE pid=pg_backend_pid()AND locktype='advisory'AND granted AND mode='ExclusiveLock'
  AND classid=(714602983771::bigint>>32)::oid AND objid=(714602983771::bigint&4294967295)::oid AND objsubid=1)THEN
   RAISE EXCEPTION USING ERRCODE='25001',MESSAGE='Adaptor RPC aset memerlukan installer kanonis';END IF;
@@ -14,4 +14,4 @@ DO $asset_entry108$DECLARE c jsonb;f oid;s text;d text;a jsonb;after_attrs jsonb
   IF a IS DISTINCT FROM after_attrs OR(SELECT encode(sha256(convert_to(prosrc,'UTF8')),'hex')FROM pg_proc WHERE oid=f)IS DISTINCT FROM c->>'after_sha256'THEN
    RAISE EXCEPTION USING ERRCODE='P0003',MESSAGE='Atribut atau hak RPC aset berubah';END IF;
  END LOOP;
-END $asset_entry108$;
+END $asset_entry_adapter108$;

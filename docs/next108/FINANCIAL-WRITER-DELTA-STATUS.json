@@ -4,14 +4,14 @@
   "pins": {
     "backend/migrations/pending_asset_attempt_store.sql": "08b4f9f14ba0cc52ac2ebc88153f39b86b0156e8a474a57a3150e345937a1f9f",
     "backend/migrations/pending_asset_catalogue_reader.sql": "a7dfdf2542fbd08d997b28bac61cbf22bede931b061545bcb55168893d2b2a80",
-    "backend/migrations/pending_asset_entry_bridge.sql": "c7ab6e1fac018971aefee7801b1536b3bba0853024b775a81c9dfed2686a0c04",
+    "backend/migrations/pending_asset_entry_bridge.sql": "96f0a002ce3009713c5ff174bf2400341463330f6ae0ffbe8128216225408643",
     "backend/migrations/pending_asset_legacy_fence.sql": "5da1e56c48701432d02bd44f2c9c75cd2b396834d7d3336531ebb386a958013b",
     "backend/migrations/pending_asset_retry_bridge.sql": "f8cecd183ab1f1af655a3cc12a55873b6e934b9222d20d3c625fe0709f8ec185",
     "backend/migrations/pending_closing_readiness_bridge.sql": "ea35d8d1861b910b00572f2089ad75e9c70defea744ee2cea6b35e509c6219b8",
     "backend/migrations/pending_purchasing_improvement_ready.sql": "10d9015241e0669cf4d4d59fb456d08b544ed652fdc93efe8c8dfe36b34edb0c",
     "rebuild/qa/next108/native_asset_financial.py": "bd78e7ba451b2233a6ed508448d272afc6e324a427775b699e5f5464d8f21260",
     "rebuild/tools/next108_asset_catalogue.py": "04f37567eace575c22dc79e67bcf34e69f400f67b6831d090c7f5c4fce6479db",
-    "rebuild/tools/next108_asset_entry_source.py": "1e473157f5e595fc9732250132dce35547c802a4a041150c79a33b2f5618f4d2",
+    "rebuild/tools/next108_asset_entry_source.py": "9e8fd578aa7f61f5ef4d848c1c35e858a59fc090bfe0f99e3a961e571dc5fb26",
     "rebuild/tools/next108_closing_source.py": "4aca44f6bbfc9265e0d3e14e9c6531551d26483baabfde602fe626c12111931a",
     "rebuild/tools/next108_worker_source.py": "29bc0921c81a890ef5f942622b1306a2fe5a86a4f0074a5dbfa99eb92f5c3335",
     ".github/workflows/asset-financial-next108-native.yml": "9bd7d12a0307141e999ebba07385099074889498ecf07e55b9bb979fd78763b0"
@@ -37,5 +37,17 @@
   ],
   "beta_changed": false,
   "full_ci": false,
-  "release_ready": false
+  "release_ready": false,
+  "qa_incident": {
+    "run": 49085517928,
+    "job": 150989945799,
+    "candidate": "984d8eda24cc3dcae822d2ffbfd9617b131ac03c",
+    "stage": "pending_asset_entry_bridge.sql",
+    "sqlstate": "42601",
+    "cause": "Outer DO and inner JSON used the same dollar delimiter",
+    "fix": "Distinct outer asset_entry_adapter108 delimiter; unchanged inner JSON/body",
+    "business_checks_started": false,
+    "cleanup_verified": true,
+    "retry": "only affected new combined gate; no prior6/13/15 replay"
+  }
 }
