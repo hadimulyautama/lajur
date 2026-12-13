@@ -39,17 +39,21 @@ def inside():
      c.execute(sql.SQL('SET SESSION AUTHORIZATION {}').format(sql.Identifier(role)))
      c.execute('BEGIN ISOLATION LEVEL REPEATABLE READ READ ONLY')
      if label.startswith('System'):
-      expected=next(x['successor_expected']for x in candidate.reference()['old75_query_expectations']if x['query_sha256']==old.SYSTEM_QUERY_SHA)
-      valid=candidate.expected_system_catalogue(c)==expected
+      # Real runner preflight uses identity; System only uses its curated registry.
+      valid=candidate.feature_ready(c)
      else:valid=candidate.ready(c)
+     if label=='identity':
+      expected=next(x['successor_expected']for x in candidate.reference()['old75_query_expectations']if x['query_sha256']==old.SYSTEM_QUERY_SHA)
+      valid=valid and candidate.expected_system_catalogue(c)==expected
      check(label+' can validate combined startup and curated registry without raw registry or private RPC access',valid and candidate.feature_ready(c)and c.execute("SELECT has_table_privilege(current_user,'lajur.migrasi_modul','SELECT'),has_function_privilege(current_user,'lajur._metadata_penyesuaian108(text[])','EXECUTE')").fetchone()==(False,False))
      c.execute('ROLLBACK')
    async def async_read(role):
     async with await psycopg.AsyncConnection.connect(host='/var/run/postgresql',dbname='postgres',user='postgres',autocommit=True)as c:
      await c.execute(sql.SQL('SET SESSION AUTHORIZATION {}').format(sql.Identifier(role)))
      await c.execute('BEGIN ISOLATION LEVEL REPEATABLE READ READ ONLY')
-     valid=await candidate.async_ready(c);await c.execute('ROLLBACK');return valid
-   check('actual async staff and System connections validate the same frozen successor',asyncio.run(async_read('lajur_pilot_a'))and asyncio.run(async_read(system[0])))
+     valid=(await(await c.execute(candidate.REGISTRY_SQL)).fetchone()==(candidate.REGISTRY_SHA,))if role in system else await candidate.async_ready(c)
+     await c.execute('ROLLBACK');return valid
+   check('actual async staff preflight and System registry validate the same frozen successor',asyncio.run(async_read('lajur_pilot_a'))and asyncio.run(async_read(system[0])))
    with setup.admin()as c:
     c.execute('BEGIN');c.execute("UPDATE lajur.migrasi_modul SET sha256=repeat('0',64)WHERE versi=%s",(plan.module,))
     check('new startup and feature readers refuse wrong76 marker',not candidate.ready(c)and not candidate.feature_ready(c))
@@ -59,7 +63,11 @@ def inside():
     check('all metadata-only principal checks preserve canonical records and System authority',True)
     connections=c.execute("SELECT count(*)FROM pg_stat_activity WHERE datname='postgres'AND backend_type='client backend'AND pid<>pg_backend_pid()").fetchone()[0]
     check('all principal and asynchronous fixture connections released',connections==0)
-   print('NEXT110_SUCCESSOR_READINESS_RESULT='+json.dumps(dict(status='VERIFIED_NATIVE_COMPILED_CANDIDATE_READINESS_NOT_MOUNTED_OR_RELEASED',checks=checks,module=plan.module,registry_sha256=plan.registry_sha256,reference_sha256=candidate.REFERENCE_SHA,registry_sql_sha256=candidate.REGISTRY_SQL_SHA,full_ci=False,beta_changed=False,release_ready=False,limits=['Not mounted into existing startup selection or final immutable installer','Not Rust HTTP, normal-recovery-forward image or full Reports oracle']),sort_keys=True),flush=True)
+   from migrasi_indeks_buku_besar import BASE_CATALOG,INDEX_READY
+   with setup.admin()as c:
+    base_core=c.execute(BASE_CATALOG).fetchone()[0];index_ready=c.execute(INDEX_READY).fetchone()[0]
+   assert len(base_core)==64 and index_ready is True
+   print('NEXT110_SUCCESSOR_READINESS_RESULT='+json.dumps(dict(base_core_sha256=base_core,index_ready=index_ready,status='VERIFIED_NATIVE_COMPILED_CANDIDATE_READINESS_NOT_MOUNTED_OR_RELEASED',checks=checks,module=plan.module,registry_sha256=plan.registry_sha256,reference_sha256=candidate.REFERENCE_SHA,registry_sql_sha256=candidate.REGISTRY_SQL_SHA,full_ci=False,beta_changed=False,release_ready=False,limits=['Not mounted into existing startup selection or final immutable installer','Not Rust HTTP, normal-recovery-forward image or full Reports oracle']),sort_keys=True),flush=True)
   except BaseException as e:
    print('NEXT110_SUCCESSOR_READINESS_FAILURE='+json.dumps(dict(type=type(e).__name__,sqlstate=getattr(e,'sqlstate',None),message=str(e)[:1400],passed=checks)),flush=True);raise
 
