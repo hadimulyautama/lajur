@@ -1,0 +1,14 @@
+{
+  "status": "REUSED_NOT_RERUN",
+  "run": 49060878324,
+  "job": 150911923301,
+  "head": "536706438672fa05eff4d303fc5573b81d5cf29f",
+  "checks": 11,
+  "file_sha256": {
+    "backend/src/persistence/dao/closing_preview.sql": "6901426a0bfcd6a95c358a1b88c57f25f942dedcb5941c7b7cef9841a96621ec",
+    "rebuild/qa/period-control-next108/cases.json": "5a908592763621b85aaeb3b1e2348a9b5a8077d82b1060a54ce2e94e177c8d17",
+    "rebuild/qa/period-control-next108/baseline108.sql": "2840dda06de4a94f3d3d2584bfd821dccb609405ce38f02513dd77010407bdc6"
+  },
+  "native_inside_ast_sha256": "f4ba67e381161113fb7b47adcdc0e7671ff2f03a219994f8f5567f38f671adfe",
+  "scope": "Range CTE8; two empty-plan monthly staff snapshots; seeded ledger balance, schema75 before new component DDL. Not full new schema/worker/HTTP proof."
+}

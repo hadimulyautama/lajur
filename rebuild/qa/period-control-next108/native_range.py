@@ -99,7 +99,8 @@ def inside():
   raise
  finally:tmp.cleanup()
 
-def host():
+def host(inside_script="native_range.py"):
+ assert inside_script in("native_range.py","control_native.py")
  assert os.environ.get('GITHUB_ACTIONS')=='true'and os.environ.get('RUNNER_ENVIRONMENT')=='github-hosted'
  assert os.environ.get('GITHUB_REPOSITORY')=='hadimulyautama/lajur'and os.environ.get('GITHUB_EVENT_NAME')=='pull_request'
  assert not any(k.startswith(('RAILWAY_','PG','LAJUR_'))for k in os.environ)
@@ -125,7 +126,7 @@ def host():
   run(['docker','exec',name,'mkdir','-p','/qa108/src'])
   for part in ['rebuild','backend','docs']:run(['docker','cp',str(ROOT/part),name+':/qa108/src/'+part])
   out=run(['docker','exec','--user','postgres','-e','LAJUR_NATIVE_SCOPE=OWNED_ACTIONS_SOCKET_ONLY','-e','GITHUB_RUN_ID='+run_id,
-   '-e','CANDIDATE_SHA='+os.environ['CANDIDATE_SHA'],name,'/usr/local/bin/python','-B','/qa108/src/rebuild/qa/period-control-next108/native_range.py','--inside'],timeout=240)
+   '-e','CANDIDATE_SHA='+os.environ['CANDIDATE_SHA'],name,'/usr/local/bin/python','-B','/qa108/src/rebuild/qa/period-control-next108/'+inside_script,'--inside'],timeout=240)
   lines=[x for x in out.splitlines()if x.startswith('PERIOD_RANGE_RESULT=')];assert len(lines)==1
   print(lines[0],flush=True)
  finally:

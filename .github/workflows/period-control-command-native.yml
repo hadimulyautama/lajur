@@ -1,0 +1,53 @@
+name: Lajur — audited period control component delta
+on:
+  pull_request:
+    types: [opened, synchronize, reopened]
+    paths:
+      - '.github/workflows/period-control-command-native.yml'
+      - 'backend/migrations/pending_period_control.sql'
+      - 'rebuild/tools/period_control_source.py'
+      - 'rebuild/qa/period-control-next108/**'
+permissions:
+  contents: read
+concurrency:
+  group: lajur-period-command-${{ github.event.pull_request.number }}
+  cancel-in-progress: false
+jobs:
+  native-control:
+    if: github.event.pull_request.base.sha == '1308f6f714f8dc7afa482610ac80d4ef99113ece' && github.event.pull_request.head.repo.full_name == 'hadimulyautama/lajur' && github.event.pull_request.head.repo.private
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          ref: ${{ github.event.pull_request.head.sha }}
+          persist-credentials: false
+      - name: Check component source bounds
+        run: |
+          python3 -B - <<'PY'
+          import ast,hashlib,sys
+          from pathlib import Path
+          for name in ['native_range.py','control_native.py']:ast.parse((Path('rebuild/qa/period-control-next108')/name).read_text())
+          sys.path.insert(0,'rebuild/tools');import period_control_source
+          s=period_control_source.assembled();assert 'CREATE FUNCTION lajur.simpan_kontrol_periode_buku'in s and '$1'not in s
+          assert 'GRANT 'not in s and 'INSERT INTO lajur.jurnal'not in s and 'migrasi_modul'not in s
+          assert hashlib.sha256(Path('backend/src/persistence/dao/closing_preview.sql').read_bytes()).hexdigest()=='6901426a0bfcd6a95c358a1b88c57f25f942dedcb5941c7b7cef9841a96621ec'
+          PY
+      - name: Build unchanged sealed PG18.7 fixture image
+        env:
+          IMAGE: lajur-period-qa:${{ github.run_id }}-${{ github.run_attempt }}
+        run: docker build --platform linux/amd64 -f rebuild/Dockerfile.pg-runtime -t "$IMAGE" .
+      - name: Execute only new command component risks
+        env:
+          CANDIDATE_SHA: ${{ github.event.pull_request.head.sha }}
+          PERIOD_QA_IMAGE: lajur-period-qa:${{ github.run_id }}-${{ github.run_attempt }}
+        run: python3 -B rebuild/qa/period-control-next108/control_native.py
+      - name: Verify only owned fixture cleanup after success or failure
+        if: always()
+        run: python3 -B rebuild/qa/period-control-next108/native_range.py --cleanup
+      - name: Remove only this run image tag
+        if: always()
+        env:
+          IMAGE: lajur-period-qa:${{ github.run_id }}-${{ github.run_attempt }}
+        run: |
+          if docker image inspect "$IMAGE" >/dev/null 2>&1; then docker image rm "$IMAGE"; fi
