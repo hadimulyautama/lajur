@@ -13,18 +13,26 @@ jobs:
       - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
         with:
           ref: ${{ github.sha }}
-          fetch-depth: 2
+          fetch-depth: 3
           persist-credentials: false
       - name: Reuse exact passed Rust1 and native5 without relabeling original browser failure
         run: |
           python3 - <<'PY_REUSE'
-          import os,subprocess
+          import os,subprocess,ast,hashlib
           base='855acbf2549f74333de0748493cd718f2f6896d5'
           assert subprocess.check_output(['git','rev-parse','HEAD'],text=True).strip()==os.environ['GITHUB_SHA']
-          assert subprocess.check_output(['git','show','-s','--format=%P','HEAD'],text=True).strip()==base
+          assert subprocess.check_output(['git','show','-s','--format=%P','HEAD'],text=True).strip()=='64ed9e50b7340e2d033c2a26cede623fe29297e7'
           changed=set(filter(None,subprocess.check_output(['git','diff','--name-only','-z',base,'HEAD']).decode().split('\0')))
           assert changed=={'rebuild/qa/next108/browser_reports119.py','.github/workflows/reports119-browser-delta.yml'}
-          print('REUSED Rust1 + native5 from run49152942489/job151203780522 SUCCESS steps; overall browser FAILURE retained. No product, config, SQL, frontend or old-workflow changes. Only browser harness correction runs.')
+          from pathlib import Path
+          s=Path('rebuild/qa/next108/browser_reports119.py').read_text();tree=ast.parse(s)
+          response=ast.get_source_segment(s,next(x for x in tree.body if isinstance(x,ast.FunctionDef)and x.name=='response'))
+          a=s.index("        assert await page.get_by_role('button',name='Simpan'");b=s.index("        if kind=='cash'and width==390 and theme=='dark':",a)
+          c=s.index(" dist=Path(os.environ['BROWSER_DIST'])");d=s.index(' async def verify():',c)
+          sha=lambda x:hashlib.sha256(x.encode()).hexdigest()
+          assert (sha(response),sha(s[a:b]),sha(s[c:d]))==('7fde944804214ff8ff5f1203a183736f53a2f9b5a89877f822896e7777198536','ce6b466c7944f902de3bd6f809c944eae283358e591b3820b127adff999dfc9f','8dca8e1a7df17a12ae0506c741261d8331a4010fe60bc3cdca06b9aa0fafd0a9')
+          assert os.environ.get('ImageVersion')=='20261129.29.1'
+          print('REUSED Rust1 + native5 from run49152942489/job151203780522 SUCCESS steps; overall browser FAILURE retained. Browser8 prefix reached the final negative branch in run49153848773/job151206674832, same immutable runner image and three exact scope hashes. Metric values were not captured. Only the two unpassed negative cases run; no old required gate is replaced.')
           PY_REUSE
       - name: Build identical compiled React artifact needed by browser only
         env:
@@ -39,12 +47,13 @@ jobs:
       - name: Use preinstalled official runner Chrome; no browser download
         run: |
           python3 -m venv "$RUNNER_TEMP/reports119-browser"
-          "$RUNNER_TEMP/reports119-browser/bin/pip" install -r rebuild/requirements.txt playwright==1.56.0
+          "$RUNNER_TEMP/reports119-browser/bin/pip" install -r rebuild/requirements.txt playwright==1.56.0 greenlet==3.5.6 pyee==13.0.1 typing_extensions==4.16.0
           test -x "$(command -v google-chrome)"
       - name: Retry only failed new Reports browser scope
         env:
           CANDIDATE_SHA: ${{ github.sha }}
           BROWSER_DIST: ${{ runner.temp }}/reports119-dist
+          REPORTS119_NEGATIVE_ONLY: '1'
         run: |
           export CHROME_BIN="$(command -v google-chrome)"
           "$RUNNER_TEMP/reports119-browser/bin/python" -B rebuild/qa/next108/browser_reports119.py

@@ -45,13 +45,25 @@ def main():
  server=ThreadingHTTPServer(('127.0.0.1',0),Handler);thread=threading.Thread(target=server.serve_forever,daemon=True);thread.start();origin='http://127.0.0.1:'+str(server.server_port)
  async def verify():
   from playwright.async_api import async_playwright
-  checks=[];errors=[];requests=[];external=[]
+  checks=[];errors=[];requests=[];external=[];negative_only=os.getenv('REPORTS119_NEGATIVE_ONLY')=='1'
+  if negative_only:
+   assert os.getenv('GITHUB_REF')=='refs/heads/diag/reports119-browser-native'and os.getenv('ImageVersion')=='20261129.29.1'
+   assert all(importlib.metadata.version(k)==v for k,v in{'playwright':'1.56.0','greenlet':'3.5.6','pyee':'13.0.1','typing_extensions':'4.16.0'}.items())
+  async def negative_checks(page,state):
+   state['foreign']=True
+   async with page.expect_response(lambda r:urlsplit(r.url).path=='/api/v1/accounting/reports/snapshot'and parse_qs(urlsplit(r.url).query).get('q')==['JRN'])as pending:
+    await page.get_by_label('Cari nomor jurnal',exact=True).fill('JRN');await page.get_by_role('button',name='Tampilkan',exact=True).click()
+   reply=await(await pending.value).json();assert reply['snapshot']['company_id']!=COMPANY
+   await page.get_by_role('alert').filter(has_text='Konteks laporan berubah. Buka kembali halaman.').wait_for();assert await page.get_by_role('heading',name='Saldo akhir',exact=True).count()==0
+   checks.append(dict(name='foreign report never publishes totals',status='PASS'))
+   state['foreign']=False;state['fail']=True;await page.get_by_role('button',name='Coba lagi',exact=True).click();await page.get_by_role('alert').filter(has_text='Uji gagal muat').wait_for();state['fail']=False;await page.get_by_role('button',name='Coba lagi',exact=True).click();await page.get_by_role('heading',name='Saldo akhir',exact=True).wait_for();checks.append(dict(name='failed read can retry without any write',status='PASS'))
   async with async_playwright()as p:
    browser=await p.chromium.launch(headless=True,executable_path=str(binary))
    try:
     for width in(1366,390):
      for theme in('light','dark'):
       for kind,path in[('balance','/laporan/neraca'),('cash','/laporan/arus-kas')]:
+       if negative_only and(kind,width,theme)!=('cash',390,'dark'):continue
        state=dict(foreign=False,fail=False);context=await browser.new_context(viewport=dict(width=width,height=900),service_workers='block')
        async def guard(route,request):
         u=urlsplit(request.url)
@@ -68,6 +80,7 @@ def main():
        try:
         await page.goto(origin+path+'?from=2025-12-01&to=2025-12-31&theme='+theme)
         await page.get_by_role('heading',name='Saldo akhir'if kind=='cash'else'Aset',exact=True).wait_for()
+        if negative_only:await negative_checks(page,state);continue
         assert await page.get_by_role('button',name='Simpan',exact=True).count()==0
         if kind=='cash':assert '1 jurnal belum mempunyai klasifikasi sumber'in await page.locator('article').inner_text()
         async with page.expect_response(lambda r:urlsplit(r.url).path=='/api/v1/accounting/reports/snapshot'and parse_qs(urlsplit(r.url).query).get('per_page')==['10']):
@@ -86,12 +99,13 @@ def main():
         assert await page.get_by_label('Tampilkan',exact=True).input_value()=='10'
         checks.append(dict(name=kind+' '+str(width)+' '+theme+' real compiled React bounds paging and honest unknown',status='PASS',metrics=metrics))
         if kind=='cash'and width==390 and theme=='dark':
-         state['foreign']=True;await page.get_by_label('Cari nomor jurnal',exact=True).fill('JRN');await page.get_by_role('button',name='Tampilkan',exact=True).click();await page.get_by_text('Konteks laporan berubah. Buka kembali halaman.',exact=True).wait_for();assert await page.get_by_role('heading',name='Saldo akhir',exact=True).count()==0
-         checks.append(dict(name='foreign report never publishes totals',status='PASS'))
-         state['foreign']=False;state['fail']=True;await page.get_by_role('button',name='Coba lagi',exact=True).click();await page.get_by_text('Uji gagal muat',exact=True).wait_for();state['fail']=False;await page.get_by_role('button',name='Coba lagi',exact=True).click();await page.get_by_role('heading',name='Saldo akhir',exact=True).wait_for();checks.append(dict(name='failed read can retry without any write',status='PASS'))
+         await negative_checks(page,state)
        finally:await context.close()
     assert not errors and not external
-    print('NEXT110_REPORTS_BROWSER_RESULT='+json.dumps(dict(status='VERIFIED_REAL_CHROME_COMPILED_REACT_SYNTHETIC_API_NOT_HOST_TLS',checks=checks,browser=browser.version,compiled_manifest_sha256=hashlib.sha256((dist/'.vite/manifest.json').read_bytes()).hexdigest(),request_count=len(requests),snapshot_page_sizes=sorted(set(int(x['per_page'])for x in requests)),console_errors=errors,external_or_write_requests=external,screenshots_uploaded=False,beta_changed=False,full_ci=False,limits=['API responses are explicit synthetic fixtures, not native RustHTTP/auth/DB','Shell theme styles real; full host/sidebar/manual visual review not claimed','Existing mandatory sales-ui artifact upload gate remains unchanged']),sort_keys=True),flush=True)
+    reuse=dict(run=49153848773,job=151206674832,candidate='64ed9e50b7340e2d033c2a26cede623fe29297e7',passed_profiles=8,proof='Ordered control flow reached negative branch only after all8 profile assertions; whole failed status retained',per_profile_metric_values='NOT_CAPTURED',runner_image='20261129.29.1')if negative_only else None
+    print('NEXT110_REPORTS_BROWSER_RESULT='+json.dumps(dict(status='VERIFIED_REAL_CHROME_COMPILED_REACT_SYNTHETIC_API_NOT_HOST_TLS',checks=checks,reused_browser_profiles=reuse,browser=browser.version,runner_image=os.getenv('ImageVersion'),compiled_manifest_sha256=hashlib.sha256((dist/'.vite/manifest.json').read_bytes()).hexdigest(),request_count=len(requests),snapshot_page_sizes=sorted(set(int(x['per_page'])for x in requests)),console_errors=errors,external_or_write_requests=external,screenshots_uploaded=False,beta_changed=False,full_ci=False,limits=['API responses are explicit synthetic fixtures, not native RustHTTP/auth/DB','Shell theme styles real; full host/sidebar/manual visual review not claimed','Existing mandatory sales-ui artifact upload gate remains unchanged']),sort_keys=True),flush=True)
+   except BaseException as e:
+    print('NEXT110_REPORTS_BROWSER_PROGRESS='+json.dumps(dict(passed=checks,message=str(e)[:1400],request_count=len(requests),errors=errors,external=external)),flush=True);raise
    finally:await browser.close()
  try:asyncio.run(verify())
  finally:server.shutdown();server.server_close();thread.join(timeout=5);assert not thread.is_alive();print('OWNED_REPORTS119_BROWSER_CONTEXTS_AND_LISTENER_CLOSED',flush=True)
