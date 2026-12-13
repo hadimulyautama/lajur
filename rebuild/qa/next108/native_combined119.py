@@ -85,7 +85,9 @@ def inside(extra_case=None):
    blocked_invoice=uuid4();blocked_args=goods_args(blocked_invoice,'1',20*M);blocked_fp=read(role,snapshot_sql,blocked_args)[0];blocked_call=(blocked_invoice,uuid4(),blocked_fp,*blocked_args[1:]);draft=uuid4()
    with connect(role)as c:c.execute('INSERT INTO lajur.draf(id,perusahaan_id,dibuat_oleh,keterangan,baris)VALUES(%s,%s,%s,%s,%s)',(draft,company,actor,'Prepared but unposted before close',Jsonb([dict(akun='1110',debit=1,kredit=0),dict(akun='3100',debit=0,kredit=1)])))
    def payload(owner):return dict(company_id=str(owner),kind='cash',**{'from':str(start),'to':str(end)},page=1,per_page=100,q='')
-   def report(c,owner):return c.execute(query,dict(payload=Jsonb(payload(owner)))).fetchone()[0]
+   def report(c,owner):
+    row=c.execute(query,dict(payload=Jsonb(payload(owner)))).fetchone()
+    return row[0]if row else None
    def group(r,kind):return sum(int(x['debit_minor'])-int(x['credit_minor'])for x in r['cash']['groups']if x['category']==kind)
    with connect(role)as c:
     c.execute('BEGIN ISOLATION LEVEL REPEATABLE READ READ ONLY');assert ready.ready(c)
