@@ -58,7 +58,7 @@ REVOKE ALL ON FUNCTION lajur._cash_supplier71_projection(uuid,jsonb)FROM PUBLIC,
 
 -- Extend only the existing authorized read entrypoint; no replacement OID/ACL.
 DO $projection_bridge$
-DECLARE body text;anchor text:='SELECT k.perusahaan_id,k.pengguna_id,k.prinsipal_oid INTO STRICT t,a,role_id FROM lajur._konteks_pemesanan44()k;';
+DECLARE body text;anchor text:='SELECT perusahaan_id INTO STRICT t FROM lajur._konteks_pemesanan44();';
 BEGIN
  body:=pg_get_functiondef('lajur.baca_uang_pemasok71(text,jsonb)'::regprocedure);
  IF strpos(body,'_cash_supplier71_projection')>0 OR(length(body)-length(replace(body,anchor,'')))/length(anchor)<>1 THEN

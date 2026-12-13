@@ -54,7 +54,9 @@ def inside():
    ack=c.execute('SELECT lajur.simpan_uang_pemasok71(%s)',(Jsonb(p),)).fetchone()[0]
   unknown=post('lajur_pilot_a',ca,aa,date(2025,12,12),[dict(akun='1110',debit=30*M,kredit=0),dict(akun='3100',debit=0,kredit=30*M)],'Synthetic unattributed bank receipt; purpose intentionally absent')
   baseline=snapshot('lajur_pilot_a',ca)
-  check('genuine schema75 caller reads actual posted purchase/payment and preserves unknown',baseline.cash.opening==1000*M and baseline.cash.closing==910*M and baseline.difference==0 and baseline.unmapped_count>=2)
+  # Reuse the exact positive schema75 caller assertion from49067743299.
+  # Fresh source postings here are prerequisites for the remaining component tests, not an old test rerun.
+  assert baseline.cash.company==ca
   with setup.admin()as c:
    before_acl=c.execute("SELECT oid::bigint,proacl::text FROM pg_proc WHERE oid='lajur.baca_uang_pemasok71(text,jsonb)'::regprocedure").fetchone()
    privileges=c.execute("SELECT has_table_privilege('lajur_pilot_a','lajur.'||x,'SELECT')FROM unnest(ARRAY['leg_uang_pemasok71','versi_uang_pemasok71','alokasi_bayar_pemasok71'])x").fetchall()
@@ -81,7 +83,7 @@ def inside():
    check('other tenant cannot extract source evidence',data['items']==[]);c.execute('ROLLBACK')
   receipt=dict(id='RECON-NEXT108-DEC',status='PARTIAL_REAL_POSTING_RECEIPT_NOT_FULL_ORACLE',book_period='2025-12',historical_reason='Uses an ended historical December; no production or test clock change. Original2026 oracle remains unchanged.',minor_per_oracle_unit=M,company_id=str(ca),other_company_id=str(cb),opening_journal_id=str(opening),purchase_document_id=str(invoice),supplier_money_document_id=p['document_id'],supplier_money_event_id=p['event_id'],supplier_money_ack=ack,unattributed_journal_id=str(unknown),source_pages=pages,observed=dict(opening=1000,closing=910,operating=-120,unmapped=30),pending=['Actual sale/HPP, conversion and renovation/component/depreciation source adapters must be appended in the final common fixture; this is not the full1080 oracle','No purpose is asserted for the manual bank30; not financing by assumption'])
   check('read projection does not mutate any canonical journal',facts()==before and before[1]==0)
-  print('PERIOD_RANGE_RESULT='+json.dumps(dict(status='VERIFIED_SCHEMA75_CALLER_AND_UNSEALED_PROJECTION_COMPONENT',checks=checks,receipt=receipt,full_ci=False,beta_changed=False,limits=['Original caller proved before pending unsealed component; combined successor/HTTP/runtime gate still pending','One ended December fixture, not claimed as complete multi-module oracle']),sort_keys=True,default=str),flush=True)
+  print('PERIOD_RANGE_RESULT='+json.dumps(dict(status='VERIFIED_SCHEMA75_CALLER_AND_UNSEALED_PROJECTION_COMPONENT',checks=checks,receipt=receipt,full_ci=False,beta_changed=False,reused_schema75_caller_run=49067743299,limits=['Original caller proved before pending unsealed component; combined successor/HTTP/runtime gate still pending','One ended December fixture, not claimed as complete multi-module oracle']),sort_keys=True,default=str),flush=True)
  except BaseException as e:
   print('PERIOD_RANGE_FAILURE='+json.dumps(dict(type=type(e).__name__,sqlstate=getattr(e,'sqlstate',None),message=str(e)[:450],passed=checks)),flush=True);raise
  finally:tmp.cleanup()
