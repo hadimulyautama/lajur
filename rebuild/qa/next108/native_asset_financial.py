@@ -84,7 +84,7 @@ def inside(extra_case=None):
    write(role,"SELECT lajur.simpan_penerimaan_pembelian65(%s,%s,%s,1,0,'catat',%s)",(doc,receipt,uuid4(),Jsonb(received)))
    if revise_receipt:
     receipt=uuid4();received['referensi']='Versi penerimaan kedua sintetis'
-    write(role,"SELECT lajur.simpan_penerimaan_pembelian65(%s,%s,%s,1,1,'catat',%s)",(doc,receipt,uuid4(),Jsonb(received)))
+    write(role,"SELECT lajur.simpan_penerimaan_pembelian65(%s,%s,%s,1,1,'ubah',%s)",(doc,receipt,uuid4(),Jsonb(received)))
    before=before_recognition(doc)if before_recognition is not None else None
    data=dict(tanggal=str(day),tanggal_tagihan=str(day),nomor_tagihan='INV-'+str(doc),penerimaan=str(receipt),scope_pajak='tanpa_ppn_biaya_bunga',biaya='0',bunga='0',akun_utang='2100',akun_dp='1420',item=[dict(id=str(item),harga=f'{unit_price//100}.{unit_price%100:02d}',akun_aset='1510'if kind=='reklas_dari_pengerjaan'else'1500')],bukti='Pengakuan uji '+str(event))
    snap=read(role,"SELECT s,encode(sha256(convert_to(s::text,'UTF8')),'hex')FROM(SELECT lajur.pratinjau_keuangan_pembelian65(%s,%s,'akui',%s,NULL)s)x",(doc,event,Jsonb(data)))
