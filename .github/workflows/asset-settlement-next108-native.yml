@@ -18,6 +18,8 @@ on:
       - 'rebuild/qa/next108/native_asset_financial.py'
       - 'rebuild/qa/next108/native_asset_settlement.py'
       - 'rebuild/tools/next108_source_readiness.py'
+      - 'rebuild/tools/next108_post_visibility.py'
+      - 'backend/migrations/pending_asset_post_visibility.sql'
       - 'backend/migrations/pending_asset_source_readiness*.sql'
 permissions:
   contents: read
