@@ -53,9 +53,14 @@ def catalogue_checks():
     yield REGISTRY,None,True
     yield CATALOG,None,EXPECTED
 
-def ready(conn):return schema_enabled()and pinned()and present(conn)and all(prior._matches(conn.execute(q,p).fetchone(),e)for q,p,e in catalogue_checks())
+def ready(conn):
+    from . import next110_startup as successor
+    if successor.present(conn):return successor.ready(conn)
+    return schema_enabled()and pinned()and present(conn)and all(prior._matches(conn.execute(q,p).fetchone(),e)for q,p,e in catalogue_checks())
 async def async_present(conn):return prior._presence(await(await conn.execute(FOOTPRINT)).fetchone())
 async def async_ready(conn):
+    from . import next110_startup as successor
+    if await successor.async_present(conn):return await successor.async_ready(conn)
     if not schema_enabled()or not pinned()or not await async_present(conn):return False
     for q,p,e in catalogue_checks():
         if not prior._matches(await(await conn.execute(q,p)).fetchone(),e):return False
@@ -65,6 +70,8 @@ async def async_ready(conn):
 def feature_ready(conn):
     # Keep the reviewed narrow feature check; complete schema checks belong to
     # startup/health/worker preflight, not every caption/account request.
+    from . import next110_startup as successor
+    if successor.present(conn):return fixture_enabled()and successor.feature_ready(conn)
     return fixture_enabled()and pinned()and present(conn)and conn.execute(REGISTRY).fetchone()==(True,)and conn.execute(CATALOG).fetchone()==(EXPECTED,)
 
 
@@ -73,5 +80,7 @@ def expected_system_catalogue(conn):
 
     The release flag controls catalogue editing, independently of schema acceptance.
     """
+    from . import next110_startup as successor
+    if successor.present(conn):return successor.expected_system_catalogue(conn)
     if not ready(conn):raise ValueError('Metadata pasangan PPN belum terverifikasi lengkap.')
     return SYSTEM_AFTER

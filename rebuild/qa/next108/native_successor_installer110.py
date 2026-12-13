@@ -43,6 +43,9 @@ def inside():
    check('clean retry after competing operators verifies target without SQL',another(None)==dict(status='VERIFIED_TARGET_NOOP',sql_invoked=False))
    with setup.admin()as c:
     check('candidate startup validates state left by real psql installer',readiness.ready(c))
+    from app import aset_gate62 as actual_asset_gate
+    expected=next(x['successor_expected']for x in readiness.reference()['old75_query_expectations']if x['query_sha256']=='8d9fd00593e006f10ac1b71a6304401e895d2d052f5bb3d26f92698c3bc4658f')
+    check('existing asset readiness and System catalogue consumers select verified76 through legacy75 bridge',actual_asset_gate.worker_ready(c)and actual_asset_gate.system_catalogue(c)==expected)
     committed_facts=candidate.facts(core,c,time.monotonic()+90)
    raw=(artifact/'approved76.psql').read_bytes();(artifact/'approved76.psql').write_bytes(raw+b'\n-- corrupt candidate test\n')
    try:candidate.load_artifact(artifact)
@@ -56,7 +59,23 @@ def inside():
     check('closed target registry and canonical facts remain intact after replay and negative cases',rows==bundle.rows()+[[bundle.after.MODULE,bundle.after.REGISTRY_SHA]]and readiness.ready(c))
     count=c.execute("SELECT count(*)FROM pg_stat_activity WHERE datname='postgres'AND backend_type='client backend'AND pid<>pg_backend_pid()").fetchone()[0]
     check('all owned installer and replay connections released',count==0)
-   print('NEXT110_SUCCESSOR_INSTALLER_RESULT='+json.dumps(dict(status='VERIFIED_NATIVE_IMMUTABLE_OPERATOR76_NOT_ACTIVATED',checks=checks,artifact=built,operator_sha256=hashlib.sha256(Path(candidate.__file__).read_bytes()).hexdigest(),full_ci=False,beta_changed=False,release_ready=False,limits=['Not wired into real database startup or Railway activation','Not normal recovery forward images, RustHTTP or full Reports oracle']),sort_keys=True),flush=True)
+   # Use the actual shared worker Spec/engine, with only the official local
+   # fixture connection seam. No stub ready function or production TLS override.
+   import asyncio,psycopg
+   from psycopg import sql
+   from app import jadwal_runner as engine,aset_susut62_runner as actual_runner
+   async def connect(role=None):
+    c=await psycopg.AsyncConnection.connect(host='/var/run/postgresql',dbname='postgres',user='postgres',autocommit=False)
+    await c.execute(sql.SQL('SET SESSION AUTHORIZATION {}').format(sql.Identifier(role or'lajur_pilot_identity')))
+    await c.commit();return c
+   with setup.admin()as c:ledger_before=c.execute('SELECT count(*),(SELECT coalesce(sum(debit-kredit),0)FROM lajur.baris_jurnal)FROM lajur.jurnal').fetchone()
+   async def scan():return await engine.tick(engine.State(),asyncio.Event(),actual_runner.spec(),connect=connect)
+   scan_result=asyncio.run(scan())
+   with setup.admin()as c:
+    ledger_after=c.execute('SELECT count(*),(SELECT coalesce(sum(debit-kredit),0)FROM lajur.baris_jurnal)FROM lajur.jurnal').fetchone()
+    connections=c.execute("SELECT count(*)FROM pg_stat_activity WHERE datname='postgres'AND backend_type='client backend'AND pid<>pg_backend_pid()").fetchone()[0]
+   check('actual shared worker scans two company System roles with full identity preflight and no posting on empty due queue',not scan_result.get('not_ready')and not scan_result['timed_out']and scan_result['errors']==scan_result['failed']==scan_result['selected']==scan_result['committed']==0 and scan_result['scanned_roles']==2 and scan_result['health_updates']==2 and scan_result['health_errors']==0 and ledger_after==ledger_before and connections==0)
+   print('NEXT110_SUCCESSOR_INSTALLER_RESULT='+json.dumps(dict(worker_scan=scan_result,status='VERIFIED_NATIVE_IMMUTABLE_OPERATOR76_NOT_ACTIVATED',checks=checks,artifact=built,operator_sha256=hashlib.sha256(Path(candidate.__file__).read_bytes()).hexdigest(),full_ci=False,beta_changed=False,release_ready=False,limits=['Not wired into real database startup or Railway activation','Not normal recovery forward images, RustHTTP or full Reports oracle']),sort_keys=True),flush=True)
   except BaseException as e:
    print('NEXT110_SUCCESSOR_INSTALLER_FAILURE='+json.dumps(dict(type=type(e).__name__,sqlstate=getattr(e,'sqlstate',None),message=str(e)[:1600],passed=checks)),flush=True);raise
 
