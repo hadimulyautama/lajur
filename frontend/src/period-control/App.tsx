@@ -27,11 +27,13 @@ export function PeriodWorkspace({session}:{session:Session}){
  },getNextPageParam:d=>d.page*d.per_page<d.total?d.page+1:undefined,retry:false});
  useEffect(()=>{if(accessChanged(list.error)){setLost(true);void client.cancelQueries({queryKey:key});}},[list.error]);
  const rows=[...new Map((list.data?.pages??[]).flatMap(p=>p.rows).map(r=>[r.period_id,r])).values()],total=list.data?.pages[0]?.total??0;
+ const saved=pending(session);
  const next=()=>void list.fetchNextPage({cancelRefetch:false});const sentinel=useAppendObserver(mobile,!!list.hasNextPage,list.isFetching,list.isError,next);
  const change=(values:Record<string,string>)=>{const p=new URLSearchParams(params);for(const[k,v]of Object.entries(values))p.set(k,v);setParams(p);};
  if(lost)return <Alert variant="warning" role="alert">Sesi atau perusahaan berubah. Buka kembali halaman.</Alert>;
  return <section className="closing-preview period-control">
   <header><h1>Tutup Buku</h1><p>Kunci atau buka kembali periode dengan alasan dan riwayat. Tindakan ini tidak membuat jurnal penutup atau memindahkan laba.</p></header>
+  {saved&&!('invalid'in saved)&&selected!==saved.period_id&&<Alert variant="warning" role="alert">Ada permintaan periode yang belum selesai diperiksa. <Button onClick={()=>change({period_id:saved.period_id})}>Buka periode permintaan</Button></Alert>}
   <Form.Group className="closing-filters"><Form.Label htmlFor="period-list-size">Tampilkan</Form.Label><Form.Select id="period-list-size" value={size} onChange={e=>change({control_size:e.target.value,control_page:'1'})}>{[10,20,50,100].map(n=><option key={n} value={n}>{n}</option>)}</Form.Select></Form.Group>
   {list.error&&<Alert variant="warning" role="alert">{list.error.message}<Button onClick={()=>setEpoch(x=>x+1)}>Coba lagi</Button></Alert>}
   {!list.data&&!list.error&&<LoadingStatus/>}

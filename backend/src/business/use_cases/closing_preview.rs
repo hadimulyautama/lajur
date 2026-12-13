@@ -12,7 +12,7 @@ pub fn month(period:&str)->Result<(String,String),Failure>{
 pub fn valid_completion(row:&Obligation)->bool {
  match row.last_kind.as_deref(){
  Some("berhasil")=>["prepaid41","biaya58","aset62","aset_penyesuaian"].contains(&row.module.as_str()) && row.journal_valid && row.journal_id.is_some() && (row.module=="biaya58" || row.amount_minor.as_deref()==row.expected_minor.as_deref()&&row.amount_minor.is_some()),
- Some("nol")=>["aset62","aset_penyesuaian"].contains(&row.module.as_str())&&row.journal_id.is_none()&&row.amount_minor.as_deref()==Some("0")&&row.expected_minor.as_deref()==Some("0"),
+ Some("nol")=>(row.module=="aset62"||row.module=="aset_penyesuaian"&&row.journal_valid)&&row.journal_id.is_none()&&row.amount_minor.as_deref()==Some("0")&&row.expected_minor.as_deref()==Some("0"),
  _=>false}
 }
 fn number(s:&str)->Result<i128,Failure>{if s.is_empty()||s.len()>39||!s.bytes().enumerate().all(|(i,c)|c.is_ascii_digit()||(i==0&&c==b'-')){return Err(integrity())}s.parse().map_err(|_|integrity())}
