@@ -42,7 +42,7 @@ def host():
   print('NEXT110_COMPONENT_CLOCK='+json.dumps(dict(source_sha256=hashlib.sha256(source.read_bytes()).hexdigest(),library_sha256=hashlib.sha256(lib.read_bytes()).hexdigest(),scope='OWNED_DISPOSABLE_POSTMASTER_CHILD_ONLY')),flush=True)
   launcher="printf '0\\n' > /qa-clock-state/offset; chown postgres:postgres /qa-clock-state /qa-clock-state/offset; chmod 600 /qa-clock-state/offset; exec env LD_PRELOAD=/qa-clock/libfixture_clock.so ASSET105_FIXTURE_CLOCK=OWNED_SYNTHETIC_PG_ONLY ASSET105_CLOCK_FILE=/qa-clock-state/offset /usr/local/bin/docker-entrypoint.sh postgres -c listen_addresses= -c unix_socket_permissions=0770"
   run(['docker','run','-d','--name',name,'--label','lajur.qa.run='+run_id,'--network','none','--cpus','.5','--memory','500000000','--memory-swap','500000000',
-   '--mount','type=bind,source='+str(directory)+',target=/qa-clock,readonly','--tmpfs','/qa-clock-state:rw,noexec,nosuid,nodev,size=4096,mode=0700',
+   '--mount','type=bind,source='+str(directory)+',target=/qa-clock,readonly','--tmpfs','/qa-clock-state:rw,noexec,nosuid,nodev,size=65536,mode=0700',
    '-e','POSTGRES_PASSWORD='+secrets.token_urlsafe(32),'-e','POSTGRES_INITDB_ARGS=--auth-local=peer',
    '--entrypoint','/bin/sh',image,'-ec',launcher])
   started=True
