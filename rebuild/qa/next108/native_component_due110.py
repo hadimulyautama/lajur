@@ -17,6 +17,8 @@ def inside():
 def run(args,timeout=120):
  import subprocess
  r=subprocess.run(args,text=True,capture_output=True,timeout=timeout)
+ for line in r.stdout.splitlines():
+  if line.startswith(('NEXT110_COMPONENT_SQLSTATE=','NEXT110_COMPONENT_RACE=')):print(line,flush=True)
  if r.returncode:
   detail=next((x for x in r.stdout.splitlines()if x.startswith(('NEXT110_COMPONENT_DUE_FAILURE=','NEXT108_ASSET_SETTLEMENT_FAILURE='))),None)
   if detail:print(detail,flush=True)

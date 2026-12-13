@@ -56,7 +56,14 @@ def run(ctx):
   c=await psycopg.AsyncConnection.connect(host='/var/run/postgresql',user='postgres',dbname='postgres',connect_timeout=3)
   if who:
    await c.execute(sql.SQL('SET SESSION AUTHORIZATION {}').format(sql.Identifier(who)));await c.commit()
-  return c
+  class Observed:
+   def __getattr__(self,name):return getattr(c,name)
+   async def execute(self,*args,**kwargs):
+    try:return await c.execute(*args,**kwargs)
+    except psycopg.Error as exc:
+     print('NEXT110_COMPONENT_SQLSTATE='+json.dumps(dict(sqlstate=exc.sqlstate,system_connection=who is not None)),flush=True)
+     raise
+  return Observed()
  async def one():return await engine.tick(engine.State(),asyncio.Event(),spec,connect=connect)
  def tick():return asyncio.run(one())
  def valid(x):return not x.get('not_ready')and not x['errors']and not x['timed_out']
@@ -77,6 +84,7 @@ def run(ctx):
  with setup.admin()as c:assert c.execute("SELECT(clock_timestamp()AT TIME ZONE'Asia/Jakarta')::date").fetchone()==(first,)
  async def race():return await asyncio.gather(one(),one())
  raced=asyncio.run(race());rows,a,b=facts()
+ print('NEXT110_COMPONENT_RACE='+json.dumps(dict(workers=raced,entries=len(rows),ordinals=[x[0]for x in rows]),default=str),flush=True)
  check('concurrent actual System workers post first twentieth once after creator disabled',all(map(valid,raced))and len(rows)==1 and rows[0][:3]==(1,first,100_000_000)and rows[0][3]is not None and rows[0][4]==system_actor)
  old=ledger();write(system_role,'SELECT lajur.jalankan_susut_aset62(%s,%s,1,%s)',(root,version,uuid4()))
  check('public System dispatcher replay cannot duplicate first journal',ledger()==old and facts()[0]==rows)
