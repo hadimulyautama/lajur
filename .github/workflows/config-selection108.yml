@@ -1,0 +1,44 @@
+name: Lajur — config108 database image selection only
+on:
+  push:
+    branches: ['diag/config-selection108']
+    paths:
+      - '.github/workflows/config-selection108.yml'
+      - 'rebuild/qa/config108/**'
+permissions:
+  contents: read
+jobs:
+  database-image-selection:
+    if: github.repository == 'hadimulyautama/lajur' && github.ref == 'refs/heads/diag/config-selection108'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          ref: ${{ github.sha }}
+          fetch-depth: 0
+          persist-credentials: false
+      - name: Verify scope and reject web config for database before any build
+        run: |
+          python3 -B - <<'PY'
+          import subprocess
+          base='1308f6f714f8dc7afa482610ac80d4ef99113ece'
+          names=set(subprocess.check_output(['git','diff','--name-only',base,'HEAD'],text=True).splitlines())
+          assert names=={'.github/workflows/config-selection108.yml','rebuild/qa/config108/verify_config108.py','rebuild/qa/config108/Proposed-DB-Config-Selection108.json'}
+          PY
+          python3 -B rebuild/qa/config108/verify_config108.py . rebuild/qa/config108/Proposed-DB-Config-Selection108.json
+      - name: Build only the Dockerfile named by the approved dedicated config
+        run: |
+          selected=$(python3 -c 'import json;print(json.load(open("rebuild/railway-pg.json"))["build"]["dockerfilePath"])')
+          test "$selected" = rebuild/Dockerfile.pg-runtime
+          docker build --progress plain -f "$selected" -t "lajur-config108:$GITHUB_RUN_ID" .
+      - name: Verify built image is PostgreSQL18.7 with sealed75 resources, no database started
+        run: |
+          test "$(docker image inspect -f '{{json .Config.Entrypoint}}' "lajur-config108:$GITHUB_RUN_ID")" = '["/usr/local/bin/lajur-pg-start"]'
+          docker run --rm --network none --entrypoint /usr/lib/postgresql/18/bin/postgres "lajur-config108:$GITHUB_RUN_ID" --version
+          docker run --rm --network none --entrypoint /usr/local/bin/python "lajur-config108:$GITHUB_RUN_ID" -B -c 'import hashlib,json;from pathlib import Path;assert hashlib.sha256(Path("/app/approved75/approved75.psql").read_bytes()).hexdigest()=="04fafe45b12b86edf57c9c4f08219d1daa4aa21e3b587b3e126eb93428a68141";assert hashlib.sha256(Path("/app/approved75/manifest.json").read_bytes()).hexdigest()=="4bb5ee332267538d1891c1411768e1274310d76bf281827d54a36be4f33a5dbb";assert Path("/app/app/startup75.py").is_file();assert Path("/usr/local/bin/lajur-pg-start").is_file();print(json.dumps(dict(status="VERIFIED_DATABASE_IMAGE_FROM_SELECTED_CONFIG",hosted_changes=False,database_started=False,provider_resolver_verified=False,full_ci=False)))'
+      - name: Remove only this job image
+        if: always()
+        run: |
+          if docker image inspect "lajur-config108:$GITHUB_RUN_ID" >/dev/null 2>&1; then docker image rm "lajur-config108:$GITHUB_RUN_ID"; fi
+          printf 'CLEANUP: job-only image removed; no database or hosted fixture allocated.\n'

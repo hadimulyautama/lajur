@@ -1,0 +1,34 @@
+{
+  "project": "5518c07b-e1c9-4876-ae5c-89ac304ca476",
+  "environment": "d88245f4-e0cc-4040-83ea-4ea6406ff50b",
+  "service": "83038144-9a2f-47f7-9644-7346cea62ea6",
+  "source_sha": "1308f6f714f8dc7afa482610ac80d4ef99113ece",
+  "selected_config": "/rebuild/railway-pg.json",
+  "proposed_tool": "railway.update_service",
+  "proposed_arguments": {
+    "projectId": "5518c07b-e1c9-4876-ae5c-89ac304ca476",
+    "environmentId": "d88245f4-e0cc-4040-83ea-4ea6406ff50b",
+    "serviceId": "83038144-9a2f-47f7-9644-7346cea62ea6",
+    "railwayConfigFile": "/rebuild/railway-pg.json",
+    "staged": true
+  },
+  "expected": {
+    "dockerfile": "rebuild/Dockerfile.pg-runtime",
+    "start": "/usr/local/bin/lajur-pg-start",
+    "replicas": 1,
+    "restart": "NEVER"
+  },
+  "rollout_hold": "Do not execute staged update or deploy in this incident-response turn.",
+  "provider_gate": "Future build must explicitly show load build definition from rebuild/Dockerfile.pg-runtime; inspect effective deployment config, not dashboard alone. Wrong path => abort candidate before activation.",
+  "rollback": "Keep active b3624bcb database and9295ebee web untouched. Before75 retain74; after75 only compatible75 reader, schema/history preserved.",
+  "native_reuse": {
+    "wrapper75_run": 48996548733,
+    "baseline74_run": 48997262359,
+    "sql_unchanged": "04fafe45b12b86edf57c9c4f08219d1daa4aa21e3b587b3e126eb93428a68141"
+  },
+  "evidence_limits": [
+    "Private gate is not provider resolver proof.",
+    "Docker/Podman unavailable locally; new image-selection build remains pending.",
+    "No new deployment or schema operation in this candidate."
+  ]
+}
