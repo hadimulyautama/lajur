@@ -1,0 +1,5 @@
+{
+  "frontend/src/asset-adjustment/Recovery.tsx": "a7584c0153d65cd4b09d76af96e891bf6165a05b6a9230215d4175fbd4d8706a",
+  "frontend/src/asset-adjustment/main.tsx": "33a00dc93ebc235f551907abe4fd357a95f201d368eb50f63703236f9ba92e33",
+  "backend/src/presentation/endpoints/asset_adjustment.rs": "2ba1e1e874c9d8dffaed801d52f2e05893c2f14d6eabbb8aa0b80dad408256d6"
+}

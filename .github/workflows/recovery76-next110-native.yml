@@ -1,0 +1,46 @@
+name: Lajur — image recovery forward application read delta
+on:
+  push:
+    branches: ['diag/recovery110-native']
+permissions:
+  contents: read
+jobs:
+  official-recovery76-application-read:
+    if: github.event_name == 'push' && github.ref == 'refs/heads/diag/recovery110-native' && github.repository == 'hadimulyautama/lajur' && github.event.repository.private
+    runs-on: ubuntu-24.04
+    timeout-minutes: 35
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          ref: ${{ github.sha }}
+          persist-credentials: false
+      - name: Build original web recipe and exact three-file recovery overlay
+        env:
+          CANDIDATE_SHA: ${{ github.sha }}
+          RECOVERY_BUILD_PROOF: ${{ runner.temp }}/lajur-recovery76-build.json
+        run: python3 -B rebuild/qa/next108/recovery76/build_profiles.py
+      - name: Build unchanged pinned owned source76 database fixture
+        env:
+          IMAGE: lajur-recovery-app110-qa:${{ github.run_id }}-${{ github.run_attempt }}
+        run: docker build --platform linux/amd64 -f rebuild/Dockerfile.pg-runtime76 -t "$IMAGE" .
+      - name: Native normal recovery forward normal application read only
+        env:
+          CANDIDATE_SHA: ${{ github.sha }}
+          PERIOD_QA_IMAGE: lajur-recovery-app110-qa:${{ github.run_id }}-${{ github.run_attempt }}
+          RECOVERY_NORMAL_IMAGE: lajur-recovery76-normal:${{ github.run_id }}-${{ github.run_attempt }}
+          RECOVERY_RECOVERY_IMAGE: lajur-recovery76-recovery:${{ github.run_id }}-${{ github.run_attempt }}
+          RECOVERY_BUILD_PROOF: ${{ runner.temp }}/lajur-recovery76-build.json
+        run: python3 -B rebuild/qa/next108/native_recovery_app110.py
+      - name: Verify exact owned fixture cleanup
+        if: always()
+        run: python3 -B rebuild/qa/next108/native_recovery_app110.py --cleanup
+      - name: Remove only three job-owned image tags
+        if: always()
+        env:
+          PG_IMAGE: lajur-recovery-app110-qa:${{ github.run_id }}-${{ github.run_attempt }}
+          NORMAL_IMAGE: lajur-recovery76-normal:${{ github.run_id }}-${{ github.run_attempt }}
+          RECOVERY_IMAGE: lajur-recovery76-recovery:${{ github.run_id }}-${{ github.run_attempt }}
+        run: |
+          for image in "$PG_IMAGE" "$NORMAL_IMAGE" "$RECOVERY_IMAGE"; do
+            if docker image inspect "$image" >/dev/null 2>&1; then docker image rm "$image"; fi
+          done
