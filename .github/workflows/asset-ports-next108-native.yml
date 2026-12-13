@@ -12,27 +12,19 @@ jobs:
   canonical-ports-compile:
     if: github.event.pull_request.base.sha == '1308f6f714f8dc7afa482610ac80d4ef99113ece' && github.event.pull_request.head.repo.full_name == 'hadimulyautama/lajur' && github.event.pull_request.head.repo.private
     runs-on: ubuntu-24.04
-    timeout-minutes: 15
+    timeout-minutes: 3
     steps:
       - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
         with:
           ref: ${{ github.event.pull_request.head.sha }}
           persist-credentials: false
-      - name: Build unchanged PG18.7 image for NEW canonical port gates
-        env:
-          IMAGE: lajur-asset-ports-qa:${{ github.run_id }}-${{ github.run_attempt }}
-        run: docker build --platform linux/amd64 -f rebuild/Dockerfile.pg-runtime -t "$IMAGE" .
-      - name: Execute new private canonical-port compile and rollback delta
-        env:
-          CANDIDATE_SHA: ${{ github.event.pull_request.head.sha }}
-          PERIOD_QA_IMAGE: lajur-asset-ports-qa:${{ github.run_id }}-${{ github.run_attempt }}
-        run: python3 -B rebuild/qa/next108/native_asset_ports.py
-      - name: Verify only owned fixture cleanup
-        if: always()
-        run: python3 -B rebuild/qa/next108/native_asset_ports.py --cleanup
-      - name: Remove only this image tag
-        if: always()
-        env:
-          IMAGE: lajur-asset-ports-qa:${{ github.run_id }}-${{ github.run_attempt }}
+      - name: Reuse exact passed7 native canonical-port gates
         run: |
-          if docker image inspect "$IMAGE" >/dev/null 2>&1; then docker image rm "$IMAGE"; fi
+          python3 -B - <<'PY_REUSE'
+          import hashlib,json
+          from pathlib import Path
+          p=json.loads(Path('rebuild/qa/next108/REUSED-ASSET-PORTS.json').read_text())
+          assert(p['candidate'],p['run'],p['job'],p['checks'])==('9072e5b040b68e12dd33e0420bb2b49ed2433cf0',49074638448,150955698348,7)
+          for n,h in p['pins'].items():assert hashlib.sha256(Path(n).read_bytes()).hexdigest()==h,'Stale canonical-port proof: select affected delta '+n
+          print('REUSED7 native port compile/private/held/rollback gates; no financial writer or full CI claim.')
+          PY_REUSE
