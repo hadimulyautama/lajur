@@ -14,6 +14,8 @@ def inside():
  from app import startup75 as driver,migration_ownership_core as core
  from shared_fixture import capture_bridge_metadata
  checks=[]
+ reused=json.loads(Path('/qa108/src/rebuild/qa/next108/REUSED-ASSET-COMPILE.json').read_text());reused_prefix=set(reused['checks'])
+ for name,h in reused['pins'].items():assert hashlib.sha256(Path('/qa108/src',name).read_bytes()).hexdigest()==h,name
  def check(name,value):
   assert value,name;checks.append(dict(name=name,status='PASS'))
  def connect(role):
@@ -22,6 +24,7 @@ def inside():
  try:
   setup.seed();driver.execute75(core,Path('/app/approved75'),private/'receipt',str(uuid4()),os.environ['CANDIDATE_SHA'])
   with setup.admin()as c:
+   before_context=c.execute('SELECT current_user,session_user').fetchone()
    before=c.execute('SELECT count(*),(SELECT sum(debit-kredit)FROM lajur.baris_jurnal)FROM lajur.jurnal').fetchone()
    functions=['lajur._kunci_request_aset62(uuid,uuid[])','lajur.kunci_request_biaya(uuid,uuid[])','lajur.cek_request_baru_biaya(uuid,uuid)','lajur._mulai_request_keuangan_aset62(uuid,text,jsonb,uuid)','lajur._selesai_request_keuangan_aset62(uuid,text,jsonb,uuid)','lajur.posting_draf(uuid,integer,date,uuid)','lajur._konteks_susut63(text)']
    ports={}
@@ -46,11 +49,15 @@ def inside():
    new_helpers=['_sumber_jurnal_penyesuaian(uuid,uuid)','_aset_susut_penyesuaian_jatuh_tempo(uuid,integer,uuid[])','_jalankan_susut_penyesuaian(uuid,uuid,integer,integer,uuid)','_aset_susut_lama_berlaku(uuid,uuid,date)','_kewajiban_susut_penyesuaian(uuid,date,date,date)','_peristiwa_jurnal_penyesuaian(uuid,uuid)']
    for role in ['lajur_pilot_a','lajur_pilot_b','lajur_pilot_identity','lajur_automation_executor']:
     check(role+' cannot directly invoke any of the six private helpers',not any(c.execute("SELECT has_function_privilege(%s,%s,'EXECUTE')",(role,'lajur.'+sig)).fetchone()[0]for sig in new_helpers))
+   # DDL owner is RLS-scoped; compare facts using the SAME original fixture
+   # admin context on both sides. No runtime principal/permission is changed.
+   c.execute('RESET ROLE')
+   assert before_context==c.execute('SELECT current_user,session_user').fetchone()
    check('new definitions do not write any journal or change canonical total',before==c.execute('SELECT count(*),(SELECT sum(debit-kredit)FROM lajur.baris_jurnal)FROM lajur.jurnal').fetchone())
    c.execute('ROLLBACK')
    after=c.execute("SELECT p.oid::bigint,p.proacl::text,pg_get_functiondef(p.oid)FROM pg_proc p WHERE p.oid=ANY(ARRAY['lajur.jalankan_susut_aset62(uuid,integer,integer,uuid)'::regprocedure,'lajur.aset_susut_jatuh_tempo62(integer,uuid[])'::regprocedure,'lajur._sumber_nomor_jurnal37(uuid,uuid)'::regprocedure])ORDER BY p.oid").fetchall()
    check('rollback restores exact definitions/OIDs/ACL and removes new source/store',old==after and c.execute("SELECT to_regclass('lajur.revisi_penyesuaian_aset_kandidat'),to_regprocedure('lajur._sumber_jurnal_penyesuaian(uuid,uuid)')").fetchone()==(None,None))
-  print('NEXT108_ASSET_RESULT='+json.dumps(dict(status='VERIFIED_SOURCE_COMPILE_ACL_ROLLBACK_NOT_ASSET_POSTING',checks=checks,ports_metadata=dict(base_sha=BASE,functions=ports,request_constraints=constraints),limits=['No domain event posted; canonical ports and typed Purchasing allocation remain incomplete','No schema marker, combined startup, final worker/cooldown, HTTP, business tenant or full financial rollback proof'],full_ci=False,beta_changed=False),sort_keys=True,default=str),flush=True)
+  print('NEXT108_ASSET_RESULT='+json.dumps(dict(status='VERIFIED_SOURCE_COMPILE_ACL_ROLLBACK_NOT_ASSET_POSTING',checks=checks,reused_prefix_count=len(reused_prefix),reused_prefix_run=reused['run'],ports_metadata=dict(base_sha=BASE,functions=ports,request_constraints=constraints),limits=['No domain event posted; canonical ports and typed Purchasing allocation remain incomplete','No schema marker, combined startup, final worker/cooldown, HTTP, business tenant or full financial rollback proof'],full_ci=False,beta_changed=False),sort_keys=True,default=str),flush=True)
  except BaseException as e:
   print('NEXT108_ASSET_FAILURE='+json.dumps(dict(type=type(e).__name__,sqlstate=getattr(e,'sqlstate',None),message=str(e)[:450],passed=checks)),flush=True);raise
  finally:tmp.cleanup()
