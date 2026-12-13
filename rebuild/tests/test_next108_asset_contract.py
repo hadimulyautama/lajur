@@ -5,10 +5,14 @@ ROOT=Path(__file__).resolve().parents[2]
 sys.path.insert(0,str(ROOT/'rebuild/tools'))
 import next108_bridge_source as bridge
 class AssetContract(unittest.TestCase):
- def test_imported_asset_source_is_exact_handoff_and_not_registry(self):
+ def test_imported_asset_source_binds_handoff_and_explicit_integrator_delta(self):
   pin=json.loads((ROOT/'rebuild/qa/next108/ASSET-SOURCE-PIN.json').read_text())
   self.assertEqual(pin['source_commit'],'8cd3664dd20e387bf71b02b117eef4ac574f2e63');self.assertEqual(len(pin['pins']),11)
   for name,h in pin['pins'].items():self.assertEqual(hashlib.sha256((ROOT/name).read_bytes()).hexdigest(),h,name)
+  self.assertEqual(set(pin['integration_deltas']),{'rebuild/qa/aset_tetap/adjustment108/native/01_helpers.sql'})
+  for name,h in pin['handoff_pins'].items():
+   if name not in pin['integration_deltas']:self.assertEqual(h,pin['pins'][name])
+  self.assertIn("IS DISTINCT FROM(CASE",(ROOT/'rebuild/qa/aset_tetap/adjustment108/native/01_helpers.sql').read_text())
  def test_existing_numbering_engine_matches_source_owned_evidence(self):
   self.assertEqual(bridge.ENGINE_CODES,('AT','SUSUT'))
   adapter=(ROOT/'backend/migrations/pending_asset_event_adapter.sql').read_text()

@@ -132,7 +132,7 @@ DECLARE q jsonb;k text;u uuid;n integer;BEGIN
  OR(q->>'company_id',q->>'parent_id',q->>'journal_id',q->>'line')IS DISTINCT FROM(t::text,p_parent::text,p_journal::text,p_line::text)
  OR jsonb_typeof(q->'line')IS DISTINCT FROM'number'
  OR jsonb_typeof(q->'source_module')IS DISTINCT FROM'string'OR length(btrim(q->>'source_module'))NOT BETWEEN 1 AND 80
- OR q->>'scope'IS DISTINCT FROM CASE s->>'kind'WHEN'kapitalisasi_sumber'THEN'asset_capitalization'WHEN'reklas_dari_pengerjaan'THEN'approved_capital_reclass'END THEN
+ OR q->>'scope'IS DISTINCT FROM(CASE s->>'kind'WHEN'kapitalisasi_sumber'THEN'asset_capitalization'WHEN'reklas_dari_pengerjaan'THEN'approved_capital_reclass'END)THEN
  RAISE EXCEPTION USING ERRCODE='P0003',MESSAGE='Alokasi sumber ke aset induk belum bertipe atau belum sah';END IF;
  FOREACH k IN ARRAY ARRAY['document_id','event_id','unit_id','allocation_id']LOOP
   IF jsonb_typeof(q->k)IS DISTINCT FROM'string'THEN RAISE EXCEPTION USING ERRCODE='P0003',MESSAGE='Identitas dokumen/unit/alokasi sumber wajib';END IF;
