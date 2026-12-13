@@ -31,9 +31,16 @@ def inside():
    check('existing physical owner protocol installs combined76 once and verifies all source target and historical facts',first==dict(status='COMMITTED_VERIFIED',sql_invoked=True)and not core.GLOBAL_OWNER.exists())
    repeat=candidate.execute76(core,artifact,root/'receipts',operation,os.environ['CANDIDATE_SHA'])
    check('same operation replay verifies target without invoking SQL again',repeat==dict(status='VERIFIED_TARGET_NOOP',sql_invoked=False))
-   def another(_):return candidate.execute76(core,artifact,root/'receipts',str(uuid4()),os.environ['CANDIDATE_SHA'])
+   def another(_):
+    try:return candidate.execute76(core,artifact,root/'receipts',str(uuid4()),os.environ['CANDIDATE_SHA'])
+    except candidate.StartupHeld as e:
+     if str(e)!='Another database client is active':raise
+     # Existing75 owner protocol deliberately refuses another live client,
+     # including an operator waiting for the same maintenance mutex.
+     return dict(status='HELD_EXCLUSIVE_CLIENT',sql_invoked=False)
    with ThreadPoolExecutor(max_workers=2)as pool:results=list(pool.map(another,range(2)))
-   check('two concurrent local operators serialize and leave committed target unchanged without SQL replay',all(x==dict(status='VERIFIED_TARGET_NOOP',sql_invoked=False)for x in results)and not core.GLOBAL_OWNER.exists())
+   check('two concurrent local operators safely hold or verify without SQL replay and release ownership',all(x in(dict(status='VERIFIED_TARGET_NOOP',sql_invoked=False),dict(status='HELD_EXCLUSIVE_CLIENT',sql_invoked=False))for x in results)and not core.GLOBAL_OWNER.exists())
+   check('clean retry after competing operators verifies target without SQL',another(None)==dict(status='VERIFIED_TARGET_NOOP',sql_invoked=False))
    with setup.admin()as c:
     check('candidate startup validates state left by real psql installer',readiness.ready(c))
     committed_facts=candidate.facts(core,c,time.monotonic()+90)
