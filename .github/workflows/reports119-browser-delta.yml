@@ -1,0 +1,69 @@
+name: Lajur — Reports119 failed browser delta only
+on:
+  push:
+    branches: ['diag/reports119-browser-native']
+permissions:
+  contents: read
+jobs:
+  official-reports119-browser-only:
+    if: github.event_name == 'push' && github.ref == 'refs/heads/diag/reports119-browser-native' && github.repository == 'hadimulyautama/lajur' && github.event.repository.private
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          ref: ${{ github.sha }}
+          fetch-depth: 2
+          persist-credentials: false
+      - name: Reuse exact passed Rust1 and native5 without relabeling original browser failure
+        run: |
+          python3 - <<'PY_REUSE'
+          import os,subprocess
+          base='855acbf2549f74333de0748493cd718f2f6896d5'
+          assert subprocess.check_output(['git','rev-parse','HEAD'],text=True).strip()==os.environ['GITHUB_SHA']
+          assert subprocess.check_output(['git','show','-s','--format=%P','HEAD'],text=True).strip()==base
+          changed=set(filter(None,subprocess.check_output(['git','diff','--name-only','-z',base,'HEAD']).decode().split('\0')))
+          assert changed=={'rebuild/qa/next108/browser_reports119.py','.github/workflows/reports119-browser-delta.yml'}
+          print('REUSED Rust1 + native5 from run49152942489/job151203780522 SUCCESS steps; overall browser FAILURE retained. No product, config, SQL, frontend or old-workflow changes. Only browser harness correction runs.')
+          PY_REUSE
+      - name: Build identical compiled React artifact needed by browser only
+        env:
+          NODE_NAME: lajur-reports119-browser-node-${{ github.run_id }}-${{ github.run_attempt }}
+        run: |
+          mkdir "$RUNNER_TEMP/reports119-dist"
+          docker run --rm --name "$NODE_NAME" --label "lajur.qa.run=$GITHUB_RUN_ID" --cpus 2 --memory 4g --user "$(id -u):$(id -g)" \
+            --mount "type=bind,source=$GITHUB_WORKSPACE,target=/src,readonly" \
+            --mount "type=bind,source=$RUNNER_TEMP/reports119-dist,target=/out" \
+            docker.io/library/node@sha256:43aeff40f4afc22e83f7589a2f37e111cff5ca84529571f1c8415bcc5fcc21b2 \
+            sh -ec 'cp -a /src/frontend /tmp/frontend; cd /tmp/frontend; npm ci --ignore-scripts --cache /tmp/lajur-browser119-npm-cache; npm run build; cp -a dist/. /out/'
+      - name: Use preinstalled official runner Chrome; no browser download
+        run: |
+          python3 -m venv "$RUNNER_TEMP/reports119-browser"
+          "$RUNNER_TEMP/reports119-browser/bin/pip" install -r rebuild/requirements.txt playwright==1.56.0
+          test -x "$(command -v google-chrome)"
+      - name: Retry only failed new Reports browser scope
+        env:
+          CANDIDATE_SHA: ${{ github.sha }}
+          BROWSER_DIST: ${{ runner.temp }}/reports119-dist
+        run: |
+          export CHROME_BIN="$(command -v google-chrome)"
+          "$RUNNER_TEMP/reports119-browser/bin/python" -B rebuild/qa/next108/browser_reports119.py
+      - name: Remove only this job-owned container and temporary browser build
+        if: always()
+        env:
+          NODE_NAME: lajur-reports119-browser-node-${{ github.run_id }}-${{ github.run_attempt }}
+        run: |
+          if docker container inspect "$NODE_NAME" >/dev/null 2>&1; then
+            test "$(docker inspect --format '{{index .Config.Labels "lajur.qa.run"}}' "$NODE_NAME")" = "$GITHUB_RUN_ID"
+            docker rm -f -v "$NODE_NAME"
+          fi
+          python3 - <<'PY_CLEAN'
+          import os,shutil
+          from pathlib import Path
+          root=Path(os.environ['RUNNER_TEMP']).resolve()
+          for name in ('reports119-dist','reports119-browser'):
+            p=root/name
+            assert not p.is_symlink() and p.parent==root
+            if p.is_dir():shutil.rmtree(p)
+          print('OWNED_REPORTS119_BUILD_AND_BROWSER_ENV_REMOVED')
+          PY_CLEAN

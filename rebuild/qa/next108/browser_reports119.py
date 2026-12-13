@@ -18,7 +18,9 @@ def response(q,foreign=False):
  start=(page-1)*size
  return dict(snapshot=dict(company_id=ident(999)if foreign else COMPANY,**{'from':q['from'][0]},requested_to=q['to'][0],cutoff=q['to'][0],server_business_day='2026-12-13',timezone='Asia/Jakarta',kind=kind,q=search,page=page,per_page=size,journal_count=25,invalid_journal_count=0,cash_root_present=True,balance=dict(assets_minor='111000',liabilities_minor='8000',equity_accounts_minor='103000',result_accounts_minor='0',debit_minor='142000',credit_minor='142000',line_count=50,total=len(accounts),rows=accounts[start:start+size]),cash=dict(opening_minor='100000',closing_minor='91000',observed_debit_minor='10000',observed_credit_minor='19000',groups=[dict(category='operating',debit_minor='0',credit_minor='12000'),dict(category='unmapped',debit_minor='3000',credit_minor='0'),dict(category='internal',debit_minor='7000',credit_minor='7000')],total=len(rows),unmapped_journals=1,rows=rows[start:start+size]),snapshot_fingerprint='a'*64),equity_total_minor='103000',balance_difference_minor='0',cash_difference_minor='0',cash_classification_complete=False,limitations=['Sumber belum terbukti tetap belum terklasifikasi.'])
 def main():
- assert os.getenv('GITHUB_ACTIONS')=='true'and os.getenv('RUNNER_ENVIRONMENT')=='github-hosted'and os.getenv('GITHUB_REF')=='refs/heads/diag/month-runtime110-native'
+ assert os.getenv('GITHUB_ACTIONS')=='true'and os.getenv('RUNNER_ENVIRONMENT')=='github-hosted'and os.getenv('GITHUB_REF')in('refs/heads/diag/month-runtime110-native','refs/heads/diag/reports119-browser-native')
+ assert os.environ.get('GITHUB_REPOSITORY')=='hadimulyautama/lajur'and os.environ.get('GITHUB_EVENT_NAME')=='push'
+ event=json.loads(Path(os.environ['GITHUB_EVENT_PATH']).read_text());assert event['repository']['private']and event['repository']['full_name']=='hadimulyautama/lajur'and event['ref']==os.environ['GITHUB_REF']and event['after']==os.environ['GITHUB_SHA']
  assert importlib.metadata.version('playwright')=='1.56.0'and os.environ['CANDIDATE_SHA']==os.environ['GITHUB_SHA']
  binary=Path(os.environ['CHROME_BIN']);assert binary.is_file()and os.access(binary,os.X_OK)
  dist=Path(os.environ['BROWSER_DIST']).resolve();assert dist.is_relative_to(Path(os.environ['RUNNER_TEMP']).resolve())and dist.name=='reports119-dist'
@@ -68,7 +70,9 @@ def main():
         await page.get_by_role('heading',name='Saldo akhir'if kind=='cash'else'Aset',exact=True).wait_for()
         assert await page.get_by_role('button',name='Simpan',exact=True).count()==0
         if kind=='cash':assert '1 jurnal belum mempunyai klasifikasi sumber'in await page.locator('article').inner_text()
-        await page.get_by_label('Tampilkan',exact=True).select_option('10');await page.wait_for_function("document.querySelector('#report-size')?.value==='10'")
+        async with page.expect_response(lambda r:urlsplit(r.url).path=='/api/v1/accounting/reports/snapshot'and parse_qs(urlsplit(r.url).query).get('per_page')==['10']):
+         await page.get_by_label('Tampilkan',exact=True).select_option('10')
+        await page.wait_for_function("document.querySelector('#report-size')?.value==='10'&&document.querySelector('.report-totals')&&document.querySelector('article.canonical-reports')?.getAttribute('aria-busy')==='false'")
         if kind=='cash'and width==390:
          for _ in range(4):
           if await page.locator('.report-mobile [data-row-key]').count()==23:break
