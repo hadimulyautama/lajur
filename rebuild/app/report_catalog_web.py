@@ -10,6 +10,8 @@ CATEGORIES=('Keuangan','Akuntansi','Kas & Bank','Penjualan','Pembelian','Biaya',
 # Existing exact GET routes only. New Neraca/Arus Kas require their own real
 # caller/seal and are deliberately not advertised by a placeholder link.
 DESCRIPTORS=(
+ ('neraca','Neraca','Keuangan','Posisi aset, liabilitas dan ekuitas dari jurnal terposting.','/laporan/neraca','canonical_reports'),
+ ('arus-kas','Arus Kas','Keuangan','Mutasi kas bersumber, transfer internal dan rincian belum terklasifikasi.','/laporan/arus-kas','canonical_reports'),
  ('laba-rugi','Laba Rugi','Keuangan','Pendapatan dan beban dari jurnal terposting.','/laporan/laba-rugi','posting'),
  ('neraca-saldo','Neraca Saldo','Akuntansi','Saldo awal, mutasi dan saldo akhir akun.','/laporan/neraca-saldo','posting'),
  ('buku-besar','Buku Besar','Akuntansi','Rincian jurnal dan saldo per akun.','/buku-besar','posting'),
@@ -23,8 +25,8 @@ DESCRIPTORS=(
 )
 
 def reports(request):
- from . import jurnal_umum_gate
- flags=dict(posting=web._posting_enabled(),journal=web._posting_enabled()and jurnal_umum_gate.configured(),sales=faktur_jasa_web.enabled(),inventory=persediaan_gate.enabled(),expense=dokumen_biaya_gate.enabled(),legacy_expense=biaya_terutang.enabled())
+ from . import jurnal_umum_gate,canonical_reports_web
+ flags=dict(canonical_reports=web._posting_enabled()and canonical_reports_web.available(),posting=web._posting_enabled(),journal=web._posting_enabled()and jurnal_umum_gate.configured(),sales=faktur_jasa_web.enabled(),inventory=persediaan_gate.enabled(),expense=dokumen_biaya_gate.enabled(),legacy_expense=biaya_terutang.enabled())
  def mounted(path):
   return any('GET'in getattr(route,'methods',())and getattr(route,'path','')==path for route in request.app.routes)
  return [dict(id=i,title=t,category=c,description=d,href=h)for i,t,c,d,h,f in DESCRIPTORS if flags[f]and mounted(h)]

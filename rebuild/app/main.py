@@ -412,3 +412,5 @@ from .period_control_web import router as period_control_router
 from .asset_adjustment_web import router as asset_adjustment_router
 app.include_router(period_control_router)
 app.include_router(asset_adjustment_router)
+from .canonical_reports_web import router as canonical_reports_router
+app.include_router(canonical_reports_router)
