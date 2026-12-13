@@ -11,28 +11,37 @@ pub fn month(period:&str)->Result<(String,String),Failure>{
 }
 pub fn valid_completion(row:&Obligation)->bool {
  match row.last_kind.as_deref(){
- Some("berhasil")=>row.journal_valid && row.journal_id.is_some() && (row.module=="biaya58" || row.amount_minor.as_deref()==row.expected_minor.as_deref()&&row.amount_minor.is_some()),
- Some("nol")=>row.module=="aset62"&&row.journal_id.is_none()&&row.amount_minor.as_deref()==Some("0")&&row.expected_minor.as_deref()==Some("0"),
+ Some("berhasil")=>["prepaid41","biaya58","aset62","aset_penyesuaian"].contains(&row.module.as_str()) && row.journal_valid && row.journal_id.is_some() && (row.module=="biaya58" || row.amount_minor.as_deref()==row.expected_minor.as_deref()&&row.amount_minor.is_some()),
+ Some("nol")=>["aset62","aset_penyesuaian"].contains(&row.module.as_str())&&row.journal_id.is_none()&&row.amount_minor.as_deref()==Some("0")&&row.expected_minor.as_deref()==Some("0"),
  _=>false}
 }
 fn number(s:&str)->Result<i128,Failure>{if s.is_empty()||s.len()>39||!s.bytes().enumerate().all(|(i,c)|c.is_ascii_digit()||(i==0&&c==b'-')){return Err(integrity())}s.parse().map_err(|_|integrity())}
+/// Shared accounting-response boundary for monthly preview and stored period readiness.
+/// Recognized-but-unadopted sources may originate before the selected period;
+/// they remain outstanding until their canonical cutoff evidence clears them.
+pub(crate) fn validate_snapshot(actor:&Actor,s:&mut Snapshot,from:&str,to:&str,page:u32,account_page:u32,per_page:u32)->Result<(),Failure>{
+ Day::parse(from,"from").map_err(|_|integrity())?;Day::parse(to,"to").map_err(|_|integrity())?;
+ if from>to||page==0||account_page==0||![10,20,50,100].contains(&per_page){return Err(integrity())}
+  if s.company_id!=actor.company||s.from!=from||s.to!=to||s.page!=page||s.account_page!=account_page||s.per_page!=per_page{return Err(Failure::forbidden())}
+  Day::parse(&s.cutoff,"cutoff").map_err(|_|integrity())?;Day::parse(&s.server_business_day,"today").map_err(|_|integrity())?;
+  if s.server_business_day.as_str()<from{return Err(Failure::invalid("period","Periode belum dimulai."))}
+  if s.cutoff!=std::cmp::min(to.to_owned(),s.server_business_day.clone())||s.invalid_journal_count!=0||s.accounts.len()>per_page as usize||s.outstanding.len()>per_page as usize{return Err(integrity())}
+  let opening=number(&s.opening_minor)?;let ending=number(&s.ending_minor)?;let debit=number(&s.debit_minor)?;let credit=number(&s.credit_minor)?;
+  if opening!=0||ending!=0||debit<0||debit!=credit{return Err(integrity())}
+  for a in &s.accounts {if number(&a.opening_minor)?.checked_add(number(&a.debit_minor)?).and_then(|x|x.checked_sub(number(&a.credit_minor).ok()?))!=Some(number(&a.ending_minor)?)||number(&a.debit_minor)?<0||number(&a.credit_minor)?<0{return Err(integrity())}}
+  if s.snapshot_fingerprint.len()!=64||!s.snapshot_fingerprint.bytes().all(|c|c.is_ascii_hexdigit()&&!c.is_ascii_uppercase()){return Err(integrity())}
+  for row in &s.outstanding {if row.company_id!=actor.company{return Err(Failure::forbidden())}Day::parse(&row.book_date,"date").map_err(|_|integrity())?;if !["prepaid41","biaya58","aset62","aset_penyesuaian","sumber_perbaikan"].contains(&row.module.as_str())||row.ordinal==0||row.version==0{return Err(integrity())}}
+  s.outstanding.retain(|row|(row.module=="sumber_perbaikan"||row.book_date.as_str()>=from)&&row.book_date<=s.cutoff&&!valid_completion(row));
+  if s.outstanding.len()as u64>s.total_outstanding{return Err(integrity())}
+ Ok(())
+}
 pub struct ClosingPreview<R>(pub R);
 impl<R:ClosingRepository> ClosingPreview<R>{
  pub async fn read(&self,actor:&Actor,q:Query)->Result<Preview,Failure>{
   if actor.company!=q.company||!actor.company_admin{return Err(Failure::forbidden())}
   if q.page==0||q.account_page==0||q.page>1000000||q.account_page>1000000||![10,20,50,100].contains(&q.per_page){return Err(Failure::invalid("page","Pilih halaman dan jumlah10,20,50 atau100."))}
   let(from,to)=month(&q.period)?;let mut s=self.0.snapshot(actor,&q,&from,&to).await?;
-  if s.company_id!=actor.company||s.from!=from||s.to!=to||s.page!=q.page||s.account_page!=q.account_page||s.per_page!=q.per_page{return Err(Failure::forbidden())}
-  Day::parse(&s.cutoff,"cutoff").map_err(|_|integrity())?;Day::parse(&s.server_business_day,"today").map_err(|_|integrity())?;
-  if s.server_business_day<from{return Err(Failure::invalid("period","Periode belum dimulai."))}
-  if s.cutoff!=std::cmp::min(to.clone(),s.server_business_day.clone())||s.invalid_journal_count!=0||s.accounts.len()>q.per_page as usize||s.outstanding.len()>q.per_page as usize{return Err(integrity())}
-  let opening=number(&s.opening_minor)?;let ending=number(&s.ending_minor)?;let debit=number(&s.debit_minor)?;let credit=number(&s.credit_minor)?;
-  if opening!=0||ending!=0||debit<0||debit!=credit{return Err(integrity())}
-  for a in &s.accounts {if number(&a.opening_minor)?.checked_add(number(&a.debit_minor)?).and_then(|x|x.checked_sub(number(&a.credit_minor).ok()?))!=Some(number(&a.ending_minor)?)||number(&a.debit_minor)?<0||number(&a.credit_minor)?<0{return Err(integrity())}}
-  if s.snapshot_fingerprint.len()!=64||!s.snapshot_fingerprint.bytes().all(|c|c.is_ascii_hexdigit()&&!c.is_ascii_uppercase()){return Err(integrity())}
-  for row in &s.outstanding {if row.company_id!=actor.company{return Err(Failure::forbidden())}Day::parse(&row.book_date,"date").map_err(|_|integrity())?;if !["prepaid41","biaya58","aset62"].contains(&row.module.as_str())||row.ordinal==0||row.version==0{return Err(integrity())}}
-  s.outstanding.retain(|row|row.book_date>=from&&row.book_date<=s.cutoff&&!valid_completion(row));
-  if s.outstanding.len()as u64>s.total_outstanding{return Err(integrity())}
+  validate_snapshot(actor,&mut s,&from,&to,q.page,q.account_page,q.per_page)?;
   let classification=Classification{operational_verified:0,structural_verified:0,unresolved:s.journal_count,revision:None,state:"UNRESOLVED"};
   let mut limitations=vec!["Skema74 belum mempunyai penanda universal jurnal operasional/penutup. Jurnal yang belum terbukti tetap belum terklasifikasi.","Pratinjau baca-saja; tidak mengunci periode, membuka ulang, membuat jurnal penutup atau memindahkan laba.","Kelengkapan mencakup rencana aktif prepaid, Biaya Berulang dan penyusutan pada tanggal buku dalam periode; bukan heartbeat/antrean eksekusi."];
   if s.inactive_plan_count>0{limitations.push("Ada jadwal Biaya Berulang nonaktif. Riwayat perubahan rencana tetap perlu ditinjau; pratinjau tidak menyatakan seluruh periode lengkap.")}

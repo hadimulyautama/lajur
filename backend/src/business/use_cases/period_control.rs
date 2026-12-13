@@ -29,7 +29,12 @@ impl<R:PeriodRepository> PeriodControl<R>{
  pub async fn state(&self,a:&Actor,id:Id)->Result<State,Failure>{admin(a)?;let v=self.0.state(a,&id).await?;state(a,&v)?;if v.period_id!=id{return Err(bad())}Ok(v)}
  pub async fn list(&self,a:&Actor,p:u32,s:u32)->Result<Page<State>,Failure>{admin(a)?;paging(p,s)?;let v=self.0.list(a,p,s).await?;page(&v,p,s)?;for r in &v.rows{state(a,r)?}Ok(v)}
  pub async fn history(&self,a:&Actor,id:Id,p:u32,s:u32)->Result<Page<Event>,Failure>{admin(a)?;paging(p,s)?;let v=self.0.history(a,&id,p,s).await?;page(&v,p,s)?;let mut previous=None;for r in &v.rows{event(r)?;if r.period_id!=id||previous.is_some_and(|n|n<=r.revision){return Err(bad())}previous=Some(r.revision)}Ok(v)}
- pub async fn preview(&self,a:&Actor,id:Id)->Result<Readiness,Failure>{admin(a)?;let v=self.0.preview(a,&id).await?;state(a,&v.current)?;if v.current.period_id!=id||v.snapshot.company_id!=a.company||v.snapshot.from!=v.current.start||v.snapshot.to!=v.current.end{return Err(bad())}Ok(v)}
+ pub async fn preview(&self,a:&Actor,id:Id)->Result<Readiness,Failure>{
+  admin(a)?;let mut v=self.0.preview(a,&id).await?;state(a,&v.current)?;
+  if v.current.period_id!=id{return Err(bad())}
+  super::closing_preview::validate_snapshot(a,&mut v.snapshot,&v.current.start,&v.current.end,1,1,20)?;
+  Ok(v)
+ }
  pub async fn apply(&self,a:&Actor,c:Command)->Result<Applied,Failure>{
   let p=validate(a,c)?;let v=self.0.apply(a,&p).await?;state(a,&v.current)?;event(&v.receipt)?;let c=p.command();let e=&v.receipt;
   if e.request_id.as_ref()!=Some(&c.request_id)||e.period_id!=c.period_id||v.current.period_id!=c.period_id||e.observed_actor_id!=a.id||e.reason!=c.reason||e.revision!=c.expected_revision+1
@@ -64,4 +69,17 @@ impl<R:PeriodRepository> PeriodControl<R>{
  }
  #[tokio::test]async fn old_close_replay_returns_current_reopened_state(){let mut r=result();r.replayed=true;r.current.open=true;r.current.revision=2;r.current.closed_event_id=None;let v=PeriodControl(Repo(r)).apply(&actor(),command()).await.unwrap();assert!(!v.receipt.after_open);assert!(v.current.open);assert!(v.replayed);}
  #[tokio::test]async fn wrong_request_actor_or_current_revision_is_not_a_success(){for n in 0..4{let mut r=result();match n{0=>r.receipt.request_id=Some(id(9)),1=>r.receipt.observed_actor_id=id(9),2=>r.current.revision=0,_=>r.current.company_id=id(9)}assert!(PeriodControl(Repo(r)).apply(&actor(),command()).await.is_err())}}
+}
+
+#[cfg(all(test,feature="runtime"))]mod readiness_delta_tests{
+ use super::*;use crate::business::models::closing_preview::{Snapshot,Obligation};
+ fn id(n:u32)->Id{Id::parse(&format!("{n:08x}-1111-4111-8111-111111111111"),"id").unwrap()}
+ fn actor()->Actor{Actor{id:id(1),company:id(2),company_admin:true}}
+ fn snapshot(module:&str,day:&str)->Snapshot{Snapshot{company_id:id(2),from:"2026-12-01".into(),to:"2026-12-31".into(),cutoff:"2026-12-13".into(),server_business_day:"2026-12-13".into(),page:1,account_page:1,per_page:20,journal_count:2,invalid_journal_count:0,total_accounts:0,total_outstanding:1,inactive_plan_count:0,opening_minor:"0".into(),debit_minor:"70000000".into(),credit_minor:"70000000".into(),ending_minor:"0".into(),accounts:vec![],outstanding:vec![Obligation{company_id:id(2),module:module.into(),document_id:id(3),version:1,ordinal:1,book_date:day.into(),label:"Sumber kanonis".into(),last_kind:Some("perlu_tinjau".into()),reason:"Sumber belum diadopsi".into(),journal_id:Some(id(4)),journal_valid:false,amount_minor:Some("10000000".into()),expected_minor:Some("10000000".into()),attempted_at:None}],snapshot_fingerprint:"a".repeat(64)}}
+ fn verify(s:&mut Snapshot)->Result<(),Failure>{super::super::closing_preview::validate_snapshot(&actor(),s,"2026-12-01","2026-12-31",1,1,20)}
+ #[test]fn prior_period_source_is_carried_and_future_source_is_not(){let mut s=snapshot("sumber_perbaikan","2026-11-30");verify(&mut s).unwrap();assert_eq!(s.outstanding.len(),1);s.outstanding[0].book_date="2026-12-14".into();verify(&mut s).unwrap();assert!(s.outstanding.is_empty());}
+ #[test]fn source_capitalization_journal_is_not_completion_of_adoption(){let mut s=snapshot("sumber_perbaikan","2026-12-12");s.outstanding[0].last_kind=Some("berhasil".into());s.outstanding[0].journal_valid=true;verify(&mut s).unwrap();assert_eq!(s.outstanding.len(),1);}
+ #[test]fn component_zero_is_valid_but_failed_cooldown_remains_due(){let mut s=snapshot("aset_penyesuaian","2026-12-12");let r=&mut s.outstanding[0];r.last_kind=Some("nol".into());r.journal_id=None;r.amount_minor=Some("0".into());r.expected_minor=Some("0".into());s.total_outstanding=0;verify(&mut s).unwrap();assert!(s.outstanding.is_empty());let mut s=snapshot("aset_penyesuaian","2026-12-12");s.outstanding[0].last_kind=Some("gagal".into());verify(&mut s).unwrap();assert_eq!(s.outstanding.len(),1);}
+ #[test]fn new_module_cannot_hide_foreign_tenant_or_unknown_source(){for module in["sumber_perbaikan","aset_penyesuaian"]{let mut s=snapshot(module,"2026-11-30");s.outstanding[0].company_id=id(9);assert_eq!(verify(&mut s).unwrap_err().code,"forbidden");}let mut s=snapshot("unknown","2026-12-12");assert!(verify(&mut s).is_err());}
+ #[test]fn period_readiness_enforces_cutoff_balanced_ledger_and_paging(){for n in 0..4{let mut s=snapshot("sumber_perbaikan","2026-12-12");match n{0=>s.credit_minor="1".into(),1=>s.cutoff="2026-12-31".into(),2=>s.company_id=id(9),_=>s.per_page=100}assert!(verify(&mut s).is_err());}}
 }

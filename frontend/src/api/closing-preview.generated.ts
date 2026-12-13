@@ -52,10 +52,11 @@ export interface components {
         ClosingObligation: {
             company_id: string;
             /** @enum {string} */
-            module: "prepaid41" | "biaya58" | "aset62";
+            module: "prepaid41" | "biaya58" | "aset62" | "aset_penyesuaian" | "sumber_perbaikan";
             document_id: string;
             version: number;
             ordinal: number;
+            /** @description Actual canonical date; an unresolved recognized improvement source may precede the selected period. It must not be hidden or shifted. */
             book_date: string;
             label: string;
             last_kind: string | null;

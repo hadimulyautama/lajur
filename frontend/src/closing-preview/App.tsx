@@ -9,6 +9,7 @@ import {rupiah} from '../components/money';
 import type {components} from '../api/closing-preview.generated';
 import '../receiving/receiving.scss';
 import './closing-preview.scss';
+import {PeriodControlApp} from '../period-control/App';
 type Preview=components['schemas']['ClosingPreview'];
 type Bootstrap=components['schemas']['ClosingBootstrap'];
 const API='/api/v1/accounting/closing-preview';
@@ -20,13 +21,15 @@ async function read<T>(path:string,signal:AbortSignal,company?:string):Promise<T
  return response.json() as Promise<T>;
 }
 export const displayedDate=(day:string)=>{const p=day.split('-');return `${p[2]}-${p[1]}-${p[0]}`;};
-const labels:Record<string,string>={prepaid41:'Biaya Dibayar di Muka',biaya58:'Biaya Berulang',aset62:'Penyusutan'};
+const labels:Record<string,string>={prepaid41:'Biaya Dibayar di Muka',biaya58:'Biaya Berulang',aset62:'Penyusutan',aset_penyesuaian:'Penyusutan komponen',sumber_perbaikan:'Sumber perbaikan aset'};
 const source:Record<string,string>={prepaid41:'/biaya-dibayar-di-muka/',biaya58:'/biaya/berulang/',aset62:'/aset-tetap/'};
 export function ClosingApp(){
+ const [modeParams,setModeParams]=useSearchParams();
  const bootstrap=useQuery({queryKey:['closing-preview-bootstrap'],queryFn:({signal})=>read<Bootstrap>('/bootstrap',signal),retry:false});
  if(bootstrap.isError)return <Alert variant="warning" role="alert">{bootstrap.error.message}<Button onClick={()=>void bootstrap.refetch()}>Coba lagi</Button></Alert>;
  if(!bootstrap.data)return <><h1>Pratinjau Tutup Buku</h1><LoadingStatus/></>;
- return <Workspace key={bootstrap.data.company_id} session={bootstrap.data}/>;
+ const control=modeParams.get('mode')==='periods';
+ return <><Nav variant="tabs" role="tablist" aria-label="Tutup Buku" activeKey={control?'periods':'preview'} onSelect={mode=>{const p=new URLSearchParams(modeParams);p.set('mode',mode==='periods'?'periods':'preview');setModeParams(p);}}><Nav.Item><Nav.Link id="closing-mode-preview" eventKey="preview" role="tab" aria-selected={!control} aria-controls="closing-mode-panel">Pratinjau</Nav.Link></Nav.Item><Nav.Item><Nav.Link id="closing-mode-periods" eventKey="periods" role="tab" aria-selected={control} aria-controls="closing-mode-panel">Kunci dan buka periode</Nav.Link></Nav.Item></Nav><section id="closing-mode-panel" role="tabpanel" aria-labelledby={control?'closing-mode-periods':'closing-mode-preview'}>{control?<PeriodControlApp expectedCompany={bootstrap.data.company_id}/>:<Workspace key={bootstrap.data.company_id} session={bootstrap.data}/>}</section></>;
 }
 export function Workspace({session}:{session:Bootstrap}){
  const[params,setParams]=useSearchParams(),client=useQueryClient(),mobile=useMobileList();
@@ -70,7 +73,7 @@ export function Workspace({session}:{session:Bootstrap}){
    <section id="closing-panel" role="tabpanel" aria-labelledby={view==='automation'?'closing-tab-automation':'closing-tab-accounts'} aria-label={view==='automation'?'Kejadian yang belum selesai':'Saldo akun'}>
    {total===0?<p className="closing-empty">{view==='automation'?'Tidak ada kejadian belum selesai dalam cakupan rencana aktif pada cutoff ini. Ini bukan konfirmasi periode boleh ditutup.':'Belum ada saldo atau mutasi jurnal kanonis dalam cakupan.'}</p>:view==='automation'?<>
     <p>{total} kejadian belum selesai. Antrean kosong atau heartbeat siap tidak digunakan sebagai bukti selesai.</p>
-    <ol className="closing-obligations">{outstanding.map(row=><li key={`${row.module}/${row.document_id}/${row.version}/${row.ordinal}`}><a href={source[row.module]+row.document_id}><div><strong>{row.label}</strong><span>{labels[row.module]} · Kejadian {row.ordinal}</span></div><time dateTime={row.book_date}>{displayedDate(row.book_date)}</time><span className="badge text-bg-warning">{row.last_kind==='gagal'?'Tertahan':'Belum ada hasil sah'}</span><p>{row.reason||'Belum ada hasil sah yang sesuai rencana dan jurnal.'}</p></a></li>)}</ol>
+    <ol className="closing-obligations">{outstanding.map(row=>{const href=source[row.module]?source[row.module]+row.document_id:null;const content=<><div><strong>{row.label}</strong><span>{labels[row.module]} · Kejadian {row.ordinal}</span></div><time dateTime={row.book_date}>{displayedDate(row.book_date)}</time><span className="badge text-bg-warning">{row.last_kind==='gagal'?'Tertahan':'Belum ada hasil sah'}</span><p>{row.reason||'Belum ada hasil sah yang sesuai rencana dan jurnal.'}</p></>;return <li key={`${row.module}/${row.document_id}/${row.version}/${row.ordinal}`}>{href?<a href={href}>{content}</a>:<div>{content}</div>}</li>;})}</ol>
    </>:<><div className="closing-account-table"><table className="table"><thead><tr><th>Akun</th><th>Saldo awal</th><th>Debit</th><th>Kredit</th><th>Saldo akhir</th></tr></thead><tbody>{accounts.map(a=><tr key={a.code}><th>{a.code} · {a.name}</th><td>{rupiah(a.opening_minor)}</td><td>{rupiah(a.debit_minor)}</td><td>{rupiah(a.credit_minor)}</td><td>{rupiah(a.ending_minor)}</td></tr>)}</tbody></table></div><ol className="closing-account-cards">{accounts.map(a=><li key={a.code}><strong>{a.code} · {a.name}</strong><dl><div><dt>Awal</dt><dd>{rupiah(a.opening_minor)}</dd></div><div><dt>Debit</dt><dd>{rupiah(a.debit_minor)}</dd></div><div><dt>Kredit</dt><dd>{rupiah(a.credit_minor)}</dd></div><div><dt>Akhir</dt><dd>{rupiah(a.ending_minor)}</dd></div></dl></li>)}</ol></>}
    <div ref={sentinel} aria-hidden="true"/>
    <nav aria-label="Halaman data pratinjau" className="closing-pagination">{mobile?query.hasNextPage&&<Button disabled={query.isFetching} onClick={more}>Muat berikutnya</Button>:<><Button disabled={page===1||query.isFetching} onClick={()=>{const p=new URLSearchParams(params);p.set('page',String(page-1));setParams(p);}}>Sebelumnya</Button><span>Halaman {view==='automation'?last?.page:last?.account_page} · {total} hasil</span><Button disabled={page*size>=total||query.isFetching} onClick={()=>{const p=new URLSearchParams(params);p.set('page',String(page+1));setParams(p);}}>Berikutnya</Button></>}</nav>

@@ -1,7 +1,7 @@
 {
   "openapi": "3.1.0",
   "info": {
-    "title": "Lajur Period Control — private contract draft",
+    "title": "Lajur Period Control \u2014 private contract draft",
     "version": "1.0.0-draft",
     "description": "Private typed period control, unregistered and fail-closed until the combined successor/ingress review. SQL component verified; runtime/API integration pending. Lock/reopen never posts a journal."
   },
@@ -298,6 +298,44 @@
         "x-required-role": "active company admin",
         "x-reject-unknown-query": true
       }
+    },
+    "/api/v1/accounting/period-control/bootstrap": {
+      "get": {
+        "operationId": "periodControlBootstrap",
+        "summary": "Genuine current-company staff context and capabilities",
+        "responses": {
+          "200": {
+            "description": "Existing staff bootstrap, no permission expansion",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Bootstrap"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Active company/staff required",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "Final compiled successor gate not ready",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          }
+        }
+      }
     }
   },
   "components": {
@@ -543,27 +581,49 @@
         "additionalProperties": false,
         "properties": {
           "code": {
+            "type": "string",
             "enum": [
               "validation",
+              "unauthenticated",
               "forbidden",
               "not_found",
               "conflict",
-              "not_ready",
+              "period_closed",
+              "stock_dependency",
+              "insufficient_source",
+              "duplicate_request",
+              "expired_preview",
               "unavailable",
               "write_unknown"
             ]
           },
-          "field": {
-            "type": "string"
-          },
           "message": {
             "type": "string"
+          },
+          "fields": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/FieldError"
+            }
+          },
+          "request_id": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "uuid",
+                "pattern": "^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$"
+              },
+              {
+                "type": "null"
+              }
+            ]
           }
         },
         "required": [
           "code",
-          "field",
-          "message"
+          "message",
+          "fields",
+          "request_id"
         ]
       },
       "PeriodPage": {
@@ -648,6 +708,79 @@
         "required": [
           "current",
           "snapshot"
+        ]
+      },
+      "Bootstrap": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "api_version": {
+            "type": "string",
+            "const": "1"
+          },
+          "actor_id": {
+            "type": "string",
+            "format": "uuid",
+            "pattern": "^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$"
+          },
+          "company_id": {
+            "type": "string",
+            "format": "uuid",
+            "pattern": "^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$"
+          },
+          "company_name": {
+            "type": "string"
+          },
+          "csrf_token": {
+            "type": "string",
+            "minLength": 40,
+            "maxLength": 100
+          },
+          "today": {
+            "type": "string",
+            "format": "date"
+          },
+          "capabilities": {
+            "type": "object",
+            "additionalProperties": false,
+            "properties": {
+              "read": {
+                "type": "boolean"
+              },
+              "write": {
+                "type": "boolean"
+              }
+            },
+            "required": [
+              "read",
+              "write"
+            ]
+          }
+        },
+        "required": [
+          "api_version",
+          "actor_id",
+          "company_id",
+          "company_name",
+          "csrf_token",
+          "today",
+          "capabilities"
+        ]
+      },
+      "FieldError": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "field": {
+            "type": "string"
+          },
+          "message": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "field",
+          "message"
         ]
       }
     }

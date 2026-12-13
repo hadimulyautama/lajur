@@ -1,0 +1,58 @@
+{
+  "status": "PRIVATE_TYPESCRIPT_REACT_VERIFIED_RUST_PENDING_NOT_RELEASE_READY",
+  "source_parent": "3f6c577cf05f19b7927c9f41de4720f8e3d5f6ae",
+  "pins": {
+    "backend/src/business/use_cases/closing_preview.rs": "2df7057a37231aa7b2ea9813326b7ff6670207782d631f9cc6693e44ac2cbd63",
+    "backend/src/business/use_cases/period_control.rs": "7fdea6334ae7c9fd5f766a9aa9f637fac58c14ff42c8174aa54e87923b0d7587",
+    "contracts/openapi/closing-preview-v1.json": "89c91a9e6e6d0e8a657a34b9594c2e8b0c59901a44fb67bf2bc12cce2cf1a563",
+    "contracts/openapi/period-control-v1.json": "b2408bce3da6f4bb9812eef0d29978c2e8ca8be1468ed246453a54572dc77348",
+    "frontend/src/closing-preview/App.tsx": "16a8ca29bf26ebddbf8fea7ee54ddc265ad8839022b6fb294ed27439f1515e35",
+    "frontend/src/period-control/App.tsx": "245ec97c55bf32d4c64dacaf7285a3a6fd26e54bbf83b4394463ecda81c2a02e",
+    "frontend/src/period-control/api.ts": "32988735c34c1f72f715a83723998a98d1ef64c218c8ea91cbf6da142745555b",
+    "frontend/src/period-control/App.test.tsx": "6fd9da220ec35d164dfeba3f38e998bf483ca26ae5414be8d6bc7eedb162833a",
+    "frontend/src/period-control/api.test.ts": "2b99b818658e28efc2e424bf7df04b58cc45fe35f6f7c13eb5ea87e56a2df97e",
+    "frontend/src/period-control/ClosingIntegration.test.tsx": "cc398332f613d67489cd139b9e47b4ca4157c7654b48abfb19792906707a300c",
+    "frontend/src/api/closing-preview.generated.ts": "ec4b9b7213a4a8438619a38df8150a85e1ba863a594127d21445b09491a46f69",
+    "frontend/src/api/period-control.generated.ts": "4d28d0e7bb4684bfda8eb66598fe65f60785450164296b58b2dc6ce40560238e",
+    "frontend/src/period-control/period-control.scss": "549d7939052a5ee15d2495428acc8ac411fa063941507b8cc3aee2ef5b656655"
+  },
+  "frontend": {
+    "node": "22.22.2",
+    "node_archive_sha256": "88fd1ce767091fd8d4a99fdb2356e98c819f93f3b1f8663853a2dee9b438068a",
+    "npm_used": "10.9.7 bundled with verified Node22",
+    "lockfile": "unchanged",
+    "openapi_typescript": "7.13.0",
+    "typecheck": "PASS",
+    "api_and_command_ui_tests": 9,
+    "closing_tab_integration_tests": 2,
+    "build": "PASS Vite8.4.2",
+    "closing_js_bytes": 42122,
+    "closing_js_gzip_kb": 13.38,
+    "bundle_scope": "Raw entry size from build manifest/file stat; gzip13.38kB is rounded Vite output, not HTTP latency or total shared JS transfer."
+  },
+  "scope": [
+    "One shared Rust ledger/cutoff/tenant readiness validator for monthly and stored-period preview",
+    "Current source/component modules accepted, historical pending sources carried without silent drop, source GL not treated as adoption completion",
+    "Period public JSON envelope/Bootstrap/Error bound to actual existing ingress; generated TypeScript",
+    "Private same-page React tab for lists/readiness/Close/Reopen/history, server pagination10/20/50/100 and mobile append",
+    "Full scoped command recovery, same nonce on unknown ACK, immediate duplicate submit gate, only matching confirmed rollback permits explicit edit",
+    "No fabricated component-root/parent link"
+  ],
+  "unverified": [
+    "Rust compilation/5 new readiness delta tests via existing unchanged required job",
+    "Native-to-Rust HTTP/real browser desktop/mobile",
+    "Positive-due component worker/cooldown without changing clock/guard",
+    "Component parent source-link identity not yet present in current native output; rendered as plain text",
+    "Final registry/seal/compatible rollback and combined source-owned receipt",
+    "Host Reports review denied; unchanged"
+  ],
+  "workflow_preserved": {
+    "path": ".github/workflows/asset-close-link-next108-native.yml",
+    "sha256": "925856e6d4084aa6369f4c10db78dd35b8133f665d3282274e194a4b3514d0b9",
+    "all_existing_reuse_manifest_inputs_match": true,
+    "native_tail_not_removed": true
+  },
+  "beta_changed": false,
+  "full_ci": false,
+  "fixture_cleanup": "JSdom cleanup after each new case, no DB/container/listener in these local tests"
+}
