@@ -1,0 +1,163 @@
+{
+  "status": "EIGHT_NATIVE_CASES_PREPARED_NOT_EXECUTED",
+  "reference_calendar_oracle_verified": true,
+  "baseline_sql_sha256": "2840dda06de4a94f3d3d2584bfd821dccb609405ce38f02513dd77010407bdc6",
+  "candidate_sql_sha256": "6901426a0bfcd6a95c358a1b88c57f25f942dedcb5941c7b7cef9841a96621ec",
+  "cases": [
+    {
+      "id": "annual-month-end",
+      "plan_start": "2026-01-31",
+      "occurrence_count": 12,
+      "interval_months": 1,
+      "from": "2026-01-01",
+      "to": "2026-12-31",
+      "server_business_day": "2026-12-31",
+      "expected_dates": [
+        "2026-01-31",
+        "2026-02-28",
+        "2026-03-31",
+        "2026-04-30",
+        "2026-05-31",
+        "2026-06-30",
+        "2026-07-31",
+        "2026-08-31",
+        "2026-09-30",
+        "2026-10-31",
+        "2026-11-30",
+        "2026-12-31"
+      ],
+      "expected_ordinals": [
+        1,
+        2,
+        3,
+        4,
+        5,
+        6,
+        7,
+        8,
+        9,
+        10,
+        11,
+        12
+      ]
+    },
+    {
+      "id": "monthly-parity",
+      "plan_start": "2026-01-20",
+      "occurrence_count": 12,
+      "interval_months": 1,
+      "from": "2026-12-01",
+      "to": "2026-12-31",
+      "server_business_day": "2026-12-31",
+      "expected_dates": [
+        "2026-12-20"
+      ],
+      "expected_ordinals": [
+        12
+      ]
+    },
+    {
+      "id": "future-january-excluded",
+      "plan_start": "2027-01-20",
+      "occurrence_count": 12,
+      "interval_months": 1,
+      "from": "2026-01-01",
+      "to": "2026-12-31",
+      "server_business_day": "2026-12-31",
+      "expected_dates": [],
+      "expected_ordinals": []
+    },
+    {
+      "id": "partial-month-bounds",
+      "plan_start": "2026-01-31",
+      "occurrence_count": 12,
+      "interval_months": 1,
+      "from": "2026-02-15",
+      "to": "2026-03-15",
+      "server_business_day": "2026-03-15",
+      "expected_dates": [
+        "2026-02-28"
+      ],
+      "expected_ordinals": [
+        2
+      ]
+    },
+    {
+      "id": "quarterly-interval",
+      "plan_start": "2026-01-31",
+      "occurrence_count": 4,
+      "interval_months": 3,
+      "from": "2026-01-01",
+      "to": "2026-12-31",
+      "server_business_day": "2026-12-31",
+      "expected_dates": [
+        "2026-01-31",
+        "2026-04-30",
+        "2026-07-31",
+        "2026-10-31"
+      ],
+      "expected_ordinals": [
+        1,
+        2,
+        3,
+        4
+      ]
+    },
+    {
+      "id": "prior-year-plan",
+      "plan_start": "2025-11-30",
+      "occurrence_count": 6,
+      "interval_months": 1,
+      "from": "2026-01-01",
+      "to": "2026-12-31",
+      "server_business_day": "2026-12-31",
+      "expected_dates": [
+        "2026-01-30",
+        "2026-02-28",
+        "2026-03-30",
+        "2026-04-30"
+      ],
+      "expected_ordinals": [
+        3,
+        4,
+        5,
+        6
+      ]
+    },
+    {
+      "id": "leap-year",
+      "plan_start": "2028-01-31",
+      "occurrence_count": 3,
+      "interval_months": 1,
+      "from": "2028-01-01",
+      "to": "2028-03-31",
+      "server_business_day": "2028-03-31",
+      "expected_dates": [
+        "2028-01-31",
+        "2028-02-29",
+        "2028-03-31"
+      ],
+      "expected_ordinals": [
+        1,
+        2,
+        3
+      ]
+    },
+    {
+      "id": "actual-day-cutoff",
+      "plan_start": "2026-01-31",
+      "occurrence_count": 12,
+      "interval_months": 1,
+      "from": "2026-01-01",
+      "to": "2026-12-31",
+      "server_business_day": "2026-02-10",
+      "expected_dates": [
+        "2026-01-31"
+      ],
+      "expected_ordinals": [
+        1
+      ]
+    }
+  ],
+  "limits": "Calendar oracle verifies expected fixture dates only. Native SQL, plan-version history, receipt/reversal, role/tenant and locking still require tests."
+}

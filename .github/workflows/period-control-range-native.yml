@@ -1,0 +1,52 @@
+name: Lajur — period range native delta only
+on:
+  pull_request:
+    types: [opened, synchronize, reopened]
+    paths:
+      - '.github/workflows/period-control-range-native.yml'
+      - 'rebuild/qa/period-control-next108/**'
+      - 'backend/src/persistence/dao/closing_preview.sql'
+permissions:
+  contents: read
+concurrency:
+  group: lajur-period-range-${{ github.event.pull_request.number }}
+  cancel-in-progress: false
+jobs:
+  native-range:
+    if: github.event.pull_request.base.sha == '1308f6f714f8dc7afa482610ac80d4ef99113ece' && github.event.pull_request.head.repo.full_name == 'hadimulyautama/lajur' && github.event.pull_request.head.repo.private
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          ref: ${{ github.event.pull_request.head.sha }}
+          persist-credentials: false
+      - name: Check source bounds
+        run: |
+          python3 -B - <<'PY'
+          import ast,hashlib,json
+          from pathlib import Path
+          root=Path('rebuild/qa/period-control-next108')
+          ast.parse((root/'native_range.py').read_text())
+          assert hashlib.sha256((root/'baseline108.sql').read_bytes()).hexdigest()=='2840dda06de4a94f3d3d2584bfd821dccb609405ce38f02513dd77010407bdc6'
+          assert hashlib.sha256(Path('backend/src/persistence/dao/closing_preview.sql').read_bytes()).hexdigest()=='6901426a0bfcd6a95c358a1b88c57f25f942dedcb5941c7b7cef9841a96621ec'
+          assert len(json.loads((root/'cases.json').read_text())['cases'])==8
+          PY
+      - name: Build existing sealed PG18.7 fixture image
+        env:
+          IMAGE: lajur-period-qa:${{ github.run_id }}-${{ github.run_attempt }}
+        run: docker build --platform linux/amd64 -f rebuild/Dockerfile.pg-runtime -t "$IMAGE" .
+      - name: Execute only range delta and capture final lock catalogue
+        env:
+          CANDIDATE_SHA: ${{ github.event.pull_request.head.sha }}
+          PERIOD_QA_IMAGE: lajur-period-qa:${{ github.run_id }}-${{ github.run_attempt }}
+        run: python3 -B rebuild/qa/period-control-next108/native_range.py
+      - name: Verify owned fixture cleanup even after failure
+        if: always()
+        run: python3 -B rebuild/qa/period-control-next108/native_range.py --cleanup
+      - name: Remove only this run image tag
+        if: always()
+        env:
+          IMAGE: lajur-period-qa:${{ github.run_id }}-${{ github.run_attempt }}
+        run: |
+          if docker image inspect "$IMAGE" >/dev/null 2>&1; then docker image rm "$IMAGE"; fi
