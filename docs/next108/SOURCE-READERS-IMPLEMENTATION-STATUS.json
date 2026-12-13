@@ -1,0 +1,42 @@
+{
+  "status": "IMPLEMENTED_PRIVATE_SOURCE_READER_ADAPTERS_NOT_NATIVE_VERIFIED_NOT_RELEASE_READY",
+  "base_candidate": "cc7c34e73c98cf1c12f22d67199e2ebdbf0758e1",
+  "pins": {
+    "backend/migrations/pending_purchasing_improvement_source.sql": "39cda73f8c52ce6017e81889248f2d5721d0b8edcd3a17508e51214b2aba87cf",
+    "backend/migrations/pending_asset_source_identity_bridge.sql": "2197542c8092fe6384a64668a7058cf92cd350a754f6c5abc34f2bf6b1ae3bd3",
+    "backend/migrations/pending_purchasing_improvement_owner.sql": "86a65760a6f2fce7a3f662c5f06505664efb3f44f1896e0e28e3a3d966c5b7f2",
+    "backend/migrations/pending_purchasing_improvement_source37.sql": "2ef7926c22dfa986bfc80633f55776bd8b897b499545bac1d9f6bbbdcc9bf9cc"
+  },
+  "implemented": [
+    "Purchasing-owned immutable target/allocation/readiness stores with real document/version/event/line/receipt/ledger foreign keys and tenant RLS",
+    "Curated source/options/validation plus pending-source reconciliation/close facts; no creator-active dependency",
+    "Explicit improvement unit_id=null with real owner version/line/allocation; original domain inputs preserved",
+    "Immutable allocation ceiling; own claims deducted exactly once per allocation+parent, overclaims independently held",
+    "Adoption date cannot precede real source/readiness, even with no depreciation selected",
+    "Private producer body reuses Purchasing PPN snapshot/canonical draft+poster/generic request finalizer; creates no register/acquisition/stock",
+    "Canonical finalizer extension/deferrable source integrity and same source37 AT provenance prepared",
+    "Purchasing source finalizer is bound to the exact7-port schema75 definition; existing OID/ACL retained, no private GRANT",
+    "Deferred invoice-level source queue checks exact old/new receipt coverage and actual GL/AP against one invoice total once per owner event; queue is removed on success/rollback",
+    "Source-number-independent witness lets the SAME canonical source37 assign AT without circular proof; no generic manual-journal inference"
+  ],
+  "not_implemented": [
+    "Core Purchasing65 document/finance/supplier-balance writer connection is not yet emitted/applied: target persistence/carry, recognition dispatch, source-total and reversal adapters",
+    "Standalone readiness action wiring and correction/return producer behavior",
+    "Cooldown/fence/readiness kernel integration",
+    "Combined signed registry/adoption proof and compatible old-reader/worker rollback",
+    "Full native financial writer/tenant/retry/race and source-owned receipt; no clock/guard bypass for historical40",
+    "Host Reports review/API/browser gates"
+  ],
+  "verification": {
+    "old_native13": "REUSED only exact prior scope; not a claim about these new fragments",
+    "new_native": false,
+    "new_fixture_created": false,
+    "full_ci": false,
+    "beta_changed": false
+  },
+  "notes": [
+    "New source producer is PRIVATE and not connected to the public writer yet; no source recording feature is claimed active",
+    "Unknown30 and normal/reversed910/1030 actual receipt remain unchanged",
+    "One combined targeted financial fixture is intended after source/writer/seal integration; no standalone assertion-only job added"
+  ]
+}
