@@ -58,7 +58,7 @@ def inside():
    write(role,'SELECT lajur.simpan_produk(%s,0,%s,%s,%s,%s,%s,%s,true,true,%s,%s,%s,%s,true,%s)',(product,'QA-JOINT-RAW','Bahan Gabungan Uji','barang','Uji','','kg',50000,20000,'4100','5100',Jsonb([])))
    revision=read(role,'SELECT revisi FROM lajur.profil_persediaan WHERE produk_id=%s',(product,))
    write(role,'SELECT lajur.simpan_profil_persediaan(%s,%s,%s,%s,true)',(product,revision[0]if revision else 0,'1300','5100'))
-   def goods_args(doc,quantity='10',amount=200*M):return(doc,wh,supplier,start+timedelta(days=1),start+timedelta(days=1),end,'QA-JOINT-INVOICE','2100','Combined source goods',Jsonb([dict(produk=str(product),satuan='kg',jumlah=quantity,nilai=amount)]))
+   def goods_args(doc,quantity='10',amount=200*M):return(doc,wh,supplier,start+timedelta(days=1),start+timedelta(days=1),end,'QA-JOINT-'+str(doc),'2100','Combined source goods',Jsonb([dict(produk=str(product),satuan='kg',jumlah=quantity,nilai=amount)]))
    snapshot_sql="SELECT encode(sha256(convert_to(lajur.snapshot_pembelian_barang(%s,%s,%s,%s,%s,%s,%s,%s,%s,%s)::text,'UTF8')),'hex')"
    goods_sql='SELECT lajur.simpan_pembelian_barang(%s,%s,%s,%s,%s,%s,%s,%s,%s,%s,%s,%s)'
    args=goods_args(invoice);fp=read(role,snapshot_sql,args)[0];write(role,goods_sql,(invoice,uuid4(),fp,*args[1:]))
@@ -82,7 +82,7 @@ def inside():
    def group(r,kind):return sum(int(x['debit_minor'])-int(x['credit_minor'])for x in r['cash']['groups']if x['category']==kind)
    with connect(role)as c:
     c.execute('BEGIN ISOLATION LEVEL REPEATABLE READ READ ONLY');assert ready.ready(c)
-    before=report(c,company);monthly=c.execute("SELECT lajur.baca_kontrol_periode_buku('month_preview',%s)",(Jsonb(dict(company_id=str(company),**{'from':str(start),'to':str(end)},page=1,account_page=1,per_page=100)),)).fetchone()[0]
+    before=report(c,company);monthly=c.execute("SELECT lajur.baca_kontrol_periode_buku('month_preview',%s)",(Jsonb(dict(company_id=str(company),**{'from':str(start),'to':str(end)},page=1,account_page=1,per_page=20)),)).fetchone()[0]
     period_preview=c.execute("SELECT lajur.baca_kontrol_periode_buku('preview',%s)",(Jsonb(dict(period_id=str(period))),)).fetchone()[0]['snapshot']
     book=c.execute("SELECT lajur.snapshot_perolehan_aset62(%s,NULL,'buku_penyesuaian','{}',NULL)",(acquisition,)).fetchone()[0]
     stock=saldo_awal.stock_summary(c,end,wh,product,page=1);stock_control=saldo_awal.reconciliation(c,end);ap=utang_pemasok.report(c,end)
