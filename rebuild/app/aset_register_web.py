@@ -193,6 +193,9 @@ def detail(request:Request,ident:UUID):
     body='<p><a href="'+domain.BASE+'">Register aset</a></p><section class="panel"><p>'+escape(item['nomor'])+' · '+escape(item['kategori'])+'</p><div class="asset-states"><span>'+receiving+'</span><span>'+dep+'</span></div><dl class="asset-facts"><div><dt>Tanggal tiba</dt><dd>'+day(item['tanggal_tiba'])+'</dd></div><div><dt>Siap digunakan</dt><dd>'+day(item['tanggal_siap'])+'</dd></div><div><dt>Tanggal mulai penyusutan</dt><dd>'+book_date+'</dd></div><div><dt>Utang pembelian</dt><dd>'+purchasing+'</dd></div></dl><p>'+entry_note+'</p>'+value_card+'<p>'+escape(source_note)+'</p><div class="actions">'
     for action,label,visible in (('ubah_info','Ubah informasi',True),('catat_tiba','Catat kedatangan',not item['tanggal_tiba']),('catat_siap','Catat kesiapan',bool(item['tanggal_tiba'] and not item['tanggal_siap']))):
         if visible:body+='<a class="action" href="'+link(item)+'/form/'+action+'">'+label+'</a>'
+    from . import period_control_startup
+    if acquisition and not item.get('disposed_return') and os.getenv('LAJUR_ASSET_ADJUSTMENT76_ENABLED')=='1' and period_control_startup.compiled_contract():
+        body+='<a class="action" href="/aset-tetap/'+str(ident)+'/penyesuaian">Penyesuaian aset dan komponen</a>'
     if book_ready:body+='<a class="action" href="/aset-tetap/'+str(ident)+'/penyusutan-buku">'+('Penyusutan dan otomasi'if ui.formal()else'Rencana dan pratinjau penyusutan buku')+'</a>'
     if purchase_source:body+='<a class="action" href="/pembelian-aset/dokumen/'+str(purchase_source[0])+'?tab=tagihan">Buka '+escape(purchase_source[1])+'</a>'
     elif acquisition:body+='<a class="action" href="/pembelian-aset/'+str(acquisition)+'">Buka pembelian aset</a>'

@@ -408,3 +408,7 @@ def health():
 # Private read-only preview; no /laporan host, sidebar or closing writer.
 from .closing_preview_web import router as closing_preview_router
 app.include_router(closing_preview_router)
+from .period_control_web import router as period_control_router
+from .asset_adjustment_web import router as asset_adjustment_router
+app.include_router(period_control_router)
+app.include_router(asset_adjustment_router)

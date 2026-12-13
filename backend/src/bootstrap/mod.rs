@@ -140,6 +140,8 @@ pub fn configure(database: Arc<Database>, verifier: Arc<Verifier>) -> Applicatio
             routes.api(endpoints::lot_conversion::register);
             routes.api(endpoints::sales_returns::register);
             routes.api(endpoints::closing_preview::register);
+            routes.api(endpoints::period_control::register);
+            routes.api(endpoints::asset_adjustment::register);
             routes.health("/up");
         })
 }
