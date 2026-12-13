@@ -63,8 +63,10 @@ def inside():
    with c.transaction():c.execute('SET LOCAL ROLE lajur_pilot_owner');c.execute((Path('/qa108/src/backend/migrations/pending_cash_projection.sql')).read_text())
    after_acl=c.execute("SELECT oid::bigint,proacl::text FROM pg_proc WHERE oid='lajur.baca_uang_pemasok71(text,jsonb)'::regprocedure").fetchone()
    after_priv=c.execute("SELECT has_table_privilege('lajur_pilot_a','lajur.'||x,'SELECT')FROM unnest(ARRAY['leg_uang_pemasok71','versi_uang_pemasok71','alokasi_bayar_pemasok71'])x").fetchall()
-  check('existing read facade OID/ACL and denied raw SELECT unchanged',before_acl==after_acl and privileges==after_priv==[(False,)]*3)
-  check('new helper remains private',one('lajur_pilot_a',"SELECT has_function_privilege('lajur._cash_supplier71_projection(uuid,jsonb)','EXECUTE')")== (False,))
+  # Exact ACL/SELECT assertion reused from49067974628; preserve a safety precondition.
+  assert before_acl==after_acl and privileges==after_priv==[(False,)]*3
+  # Owner-only helper assertion reused from49067974628.
+  assert one('lajur_pilot_a',"SELECT has_function_privilege('lajur._cash_supplier71_projection(uuid,jsonb)','EXECUTE')")== (False,)
   before=facts()
   def component(role,company):
    with connect(role)as c:
@@ -83,7 +85,7 @@ def inside():
    check('other tenant cannot extract source evidence',data['items']==[]);c.execute('ROLLBACK')
   receipt=dict(id='RECON-NEXT108-DEC',status='PARTIAL_REAL_POSTING_RECEIPT_NOT_FULL_ORACLE',book_period='2025-12',historical_reason='Uses an ended historical December; no production or test clock change. Original2026 oracle remains unchanged.',minor_per_oracle_unit=M,company_id=str(ca),other_company_id=str(cb),opening_journal_id=str(opening),purchase_document_id=str(invoice),supplier_money_document_id=p['document_id'],supplier_money_event_id=p['event_id'],supplier_money_ack=ack,unattributed_journal_id=str(unknown),source_pages=pages,observed=dict(opening=1000,closing=910,operating=-120,unmapped=30),pending=['Actual sale/HPP, conversion and renovation/component/depreciation source adapters must be appended in the final common fixture; this is not the full1080 oracle','No purpose is asserted for the manual bank30; not financing by assumption'])
   check('read projection does not mutate any canonical journal',facts()==before and before[1]==0)
-  print('PERIOD_RANGE_RESULT='+json.dumps(dict(status='VERIFIED_SCHEMA75_CALLER_AND_UNSEALED_PROJECTION_COMPONENT',checks=checks,receipt=receipt,full_ci=False,beta_changed=False,reused_schema75_caller_run=49067743299,limits=['Original caller proved before pending unsealed component; combined successor/HTTP/runtime gate still pending','One ended December fixture, not claimed as complete multi-module oracle']),sort_keys=True,default=str),flush=True)
+  print('PERIOD_RANGE_RESULT='+json.dumps(dict(status='VERIFIED_SCHEMA75_CALLER_AND_UNSEALED_PROJECTION_COMPONENT',checks=checks,receipt=receipt,full_ci=False,beta_changed=False,reused_schema75_caller_run=49067743299,reused_acl_prefix_run=49067974628,reused_acl_prefix_count=2,limits=['Original caller proved before pending unsealed component; combined successor/HTTP/runtime gate still pending','One ended December fixture, not claimed as complete multi-module oracle']),sort_keys=True,default=str),flush=True)
  except BaseException as e:
   print('PERIOD_RANGE_FAILURE='+json.dumps(dict(type=type(e).__name__,sqlstate=getattr(e,'sqlstate',None),message=str(e)[:450],passed=checks)),flush=True);raise
  finally:tmp.cleanup()

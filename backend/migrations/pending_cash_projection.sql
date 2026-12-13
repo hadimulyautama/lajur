@@ -44,7 +44,7 @@ BEGIN
   LEFT JOIN LATERAL(SELECT sum(b.debit::numeric)debit,sum(b.kredit::numeric)credit FROM lajur.baris_jurnal b
    WHERE(b.perusahaan_id,b.jurnal_id,b.akun)=(t,q.jurnal_id,q.akun_kas))b ON true
  )SELECT coalesce(jsonb_agg(CASE WHEN jenis<>'batch_payment'OR allocated<>jumlah OR debit<>expected_debit OR credit<>expected_credit
-  THEN jsonb_build_object('state','unavailable','company_id',t,'journal_id',jurnal_id,'reason','Bukti alokasi historis belum lengkap atau belum didukung')
+  THEN jsonb_build_object('state','unavailable','company_id',t,'journal_id',jurnal_id,'reason','missing_history')
   ELSE jsonb_build_object('state','available','company_id',t,'journal_id',jurnal_id,'journal_on',tanggal,
    'cash_leg_id',id,'source_module','supplier71','source_kind',jenis,'owner_document_id',dokumen_id,'owner_event_id',versi_id,'owner_revision',revisi,
    'cash_account',akun_kas,'cash_debit_minor',debit::text,'cash_credit_minor',credit::text,'allocations',allocations,

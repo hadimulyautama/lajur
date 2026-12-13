@@ -45,7 +45,7 @@ def _produce(connection,baseline):
         items=[]
         for jid in req.journal_ids:
             row=by_journal.get(str(jid))
-            items.append(_record(row,by_leg)if row else dict(state='unavailable',company_id=str(c.company),journal_id=str(jid),reason='Tujuan atau alokasi historis belum dapat dibuktikan oleh sumber yang tersedia.'))
+            items.append(_record(row,by_leg)if row else dict(state='unavailable',company_id=str(c.company),journal_id=str(jid),reason='not_supported'))
         if set(by_journal)-set(map(str,req.journal_ids)):raise ValueError('Sumber di luar batch ditolak.')
         pages.append(dict(contract=boundary.CONTRACT,company_id=str(c.company),**{'from':str(c.period.start),'cutoff':str(c.period.cutoff)},ledger_fingerprint=c.ledger_fingerprint,cash_codes_fingerprint=c.cash_codes_fingerprint,baseline_fingerprint=baseline.fingerprint,index=req.index,total=req.total,request_fingerprint=req.fingerprint,coverage='complete',items=items))
     return tuple(pages)
