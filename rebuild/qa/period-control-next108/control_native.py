@@ -155,7 +155,7 @@ def inside():
    limits=['No new migration marker or metadata seal.','Stock/payment/asset and System worker entrypoints require final shared fixture/native integration.','No active API/UI, lock/reopen release or ledger closing journal.'])
   print('PERIOD_RANGE_RESULT='+json.dumps(report,sort_keys=True),flush=True)
  except BaseException as exc:
-  print('PERIOD_RANGE_FAILURE='+json.dumps({'type':type(exc).__name__,'assertion':str(exc)[:160]if isinstance(exc,AssertionError)else None}),flush=True);raise
+  print('PERIOD_RANGE_FAILURE='+json.dumps({'type':type(exc).__name__,'sqlstate':getattr(exc,'sqlstate',None),'primary':getattr(getattr(exc,'diag',None),'message_primary',None),'position':getattr(getattr(exc,'diag',None),'statement_position',None),'last_check':checks[-1]['name']if checks else None,'assertion':str(exc)[:160]if isinstance(exc,AssertionError)else None}),flush=True);raise
  finally:tmp.cleanup()
 if __name__=='__main__':
  if sys.argv[1:]==['--inside']:inside()
