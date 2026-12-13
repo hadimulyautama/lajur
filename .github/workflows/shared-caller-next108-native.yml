@@ -1,0 +1,48 @@
+name: Lajur — shared schema75 Reports callback delta
+on:
+  pull_request:
+    types: [opened, synchronize, reopened]
+    paths:
+      - '.github/workflows/shared-caller-next108-native.yml'
+      - 'rebuild/qa/next108/**'
+      - 'rebuild/qa/reports108/shared_fixture_caller.py'
+permissions:
+  contents: read
+jobs:
+  shared-native-callers:
+    if: github.event.pull_request.base.sha == '1308f6f714f8dc7afa482610ac80d4ef99113ece' && github.event.pull_request.head.repo.full_name == 'hadimulyautama/lajur' && github.event.pull_request.head.repo.private
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          ref: ${{ github.event.pull_request.head.sha }}
+          persist-credentials: false
+      - name: Verify reviewed callback pin and isolated harness syntax
+        run: |
+          python3 - <<'PY_SCOPE'
+          import ast,hashlib,json
+          from pathlib import Path
+          p=json.loads(Path('rebuild/qa/next108/CALLBACK-PIN.json').read_text())
+          assert p['source_commit']=='2a27d2e6bf5099c61b44c7be15791e7d8c35344e'and p['contract_candidate']=='6bdfb045853ba9decac1b99f57216adbba2a2ed4'
+          assert hashlib.sha256(Path(p['path']).read_bytes()).hexdigest()==p['sha256']
+          for n in ['native_shared_cash.py','shared_fixture.py']:ast.parse((Path('rebuild/qa/next108')/n).read_text())
+          PY_SCOPE
+      - name: Build unchanged sealed PG18.7 image
+        env:
+          IMAGE: lajur-shared-qa:${{ github.run_id }}-${{ github.run_attempt }}
+        run: docker build --platform linux/amd64 -f rebuild/Dockerfile.pg-runtime -t "$IMAGE" .
+      - name: Run new callbacks in ONE owned fixture and capture source metadata
+        env:
+          CANDIDATE_SHA: ${{ github.event.pull_request.head.sha }}
+          PERIOD_QA_IMAGE: lajur-shared-qa:${{ github.run_id }}-${{ github.run_attempt }}
+        run: python3 -B rebuild/qa/next108/native_shared_cash.py
+      - name: Verify owned fixture cleanup after success or failure
+        if: always()
+        run: python3 -B rebuild/qa/next108/native_shared_cash.py --cleanup
+      - name: Remove only this job image tag
+        if: always()
+        env:
+          IMAGE: lajur-shared-qa:${{ github.run_id }}-${{ github.run_attempt }}
+        run: |
+          if docker image inspect "$IMAGE" >/dev/null 2>&1; then docker image rm "$IMAGE"; fi
