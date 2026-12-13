@@ -22,10 +22,7 @@ def inside(extra_case=None):
  def check(name,value):
   assert value,name;checks.append(dict(name=name,status='PASS'))
  def connect(role):
-  c=setup.admin();c.execute(sql.SQL('SET SESSION AUTHORIZATION {}').format(sql.Identifier(role)))
-  # Match the real business calendar explicitly; this changes only this owned
-  # fixture connection's timezone, never clock time or a production date guard.
-  c.execute("SET TIME ZONE 'Asia/Jakarta'");return c
+  c=setup.admin();c.execute(sql.SQL('SET SESSION AUTHORIZATION {}').format(sql.Identifier(role)));return c
  def read(role,q,args=()):
   with connect(role)as c:
    c.execute('BEGIN ISOLATION LEVEL REPEATABLE READ READ ONLY');r=c.execute(q,args).fetchone();c.execute('ROLLBACK');return r
@@ -71,8 +68,12 @@ def inside(extra_case=None):
    if extra_case is None:check('real source/schema/worker/period checking guard accepts this exact candidate',guard_matches)
    c.execute('COMMIT')
   role='lajur_pilot_a';actor,company=read(role,'SELECT *FROM lajur.konteks()');other_actor,other_company=read('lajur_pilot_b','SELECT *FROM lajur.konteks()')
-  today,current_date=read(role,"SELECT(clock_timestamp()AT TIME ZONE'Asia/Jakarta')::date,CURRENT_DATE")
-  assert today==current_date,'Fixture writer and cutoff must use the same business day'
+  # Existing Purchasing65 validates CURRENT_DATE while the orchestration uses
+  # WIB. Use a legitimate book date accepted by BOTH actual server calendars;
+  # preserve the same default session timezone as human/System app connections.
+  # Do not change clocks, timestamp serialization, guards or operational data.
+  server_date,business_day=read(role,"SELECT CURRENT_DATE,(clock_timestamp()AT TIME ZONE'Asia/Jakarta')::date")
+  today=min(server_date,business_day)
   supplier=uuid4();write(role,'SELECT lajur.simpan_kontak(%s,0,%s,%s,%s,%s,%s,%s,%s,%s,true)',(supplier,['pemasok'],'Pemasok Perbaikan Uji','','','','',Jsonb({}),''))
   write(role,"SELECT lajur.buat_rekening('1420','Uang Muka Pemasok Uji','aset','debit','1000')")
   write(role,"SELECT lajur.buat_rekening('1510','Aset Dalam Pengerjaan Uji','aset','debit','1000')")
