@@ -37,7 +37,7 @@ BEGIN
     WHEN i.jenis='stok'AND x.sumber->>'scope'='receipt_invoice'THEN'penerimaan'END,
    'economic_type',CASE WHEN i.jenis='aset'AND x.sumber->>'scope'='asset_purchase'THEN'fixed_asset'
     WHEN i.jenis='stok'AND x.sumber->>'scope'IN('direct_goods','receipt_invoice')THEN'goods'ELSE'unknown'END,
-   'amount_minor',x.jumlah::text,'source_fingerprint',encode(sha256(convert_to(jsonb_build_array(x.id,x.tagihan_id,x.sumber,x.akun_utang,x.jumlah)::text,'UTF8')),'hex'),
+   'amount_minor',x.jumlah::text,'source_fingerprint',encode(sha256(convert_to(jsonb_build_array(coalesce(x.asal_id,x.id),x.tagihan_id,x.sumber,x.akun_utang,x.jumlah)::text,'UTF8')),'hex'),
    'origin_allocation_id',x.asal_id)ORDER BY x.tagihan_id,x.id)allocations
    FROM lajur.alokasi_bayar_pemasok71 x LEFT JOIN lajur.tagihan_pembelian65 i ON(i.perusahaan_id,i.id)=(x.perusahaan_id,x.tagihan_id)
    WHERE(x.perusahaan_id,x.leg_id)=(t,q.id))a ON true

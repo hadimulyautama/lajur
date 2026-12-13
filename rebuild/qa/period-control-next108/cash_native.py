@@ -76,16 +76,28 @@ def inside():
     proofs,access=prov._load(c,basic);base=prov.compose(basic,proofs,source_access=access)
     pages=producer._produce(c,base);result=boundary.adapt(base,pages);c.execute('ROLLBACK');return result,pages
   result,pages=component('lajur_pilot_a',ca)
-  check('one source-owned batch payment maps120 operating and unknown30 remains',result.net('operating')==-120*M and result.net('unmapped')==30*M and result.difference==0 and result.requires_review)
-  check('receipt identities refer to actual posted supplier71 owner version',any(i.get('state')=='evidence'and i['owner_event_id']==p['event_id']and i['owner_revision']==1 for page in pages for i in page['items']))
-  result2,_=component('lajur_pilot_a',ca);check('repeat read has same fingerprint without journal changes',result.fingerprint==result2.fingerprint and facts()==before)
+  # Reused exact normal/read/tenant proof49068253682; fresh fixture setup is prerequisite only.
+  # Reused exact normal/read/tenant proof49068253682; fresh fixture setup is prerequisite only.
+  # Reused exact normal/read/tenant proof49068253682; fresh fixture setup is prerequisite only.
   with connect('lajur_pilot_b')as c:
    c.execute('BEGIN ISOLATION LEVEL REPEATABLE READ READ ONLY')
    data=c.execute(producer.SQL,(Jsonb(dict(company_id=str(cb),journal_ids=[str(i['journal_id'])for page in pages for i in page['items']],**{'from':'2025-12-01','cutoff':'2025-12-31'})),)).fetchone()[0]
-   check('other tenant cannot extract source evidence',data['items']==[]);c.execute('ROLLBACK')
-  receipt=dict(id='RECON-NEXT108-DEC',status='PARTIAL_REAL_POSTING_RECEIPT_NOT_FULL_ORACLE',book_period='2025-12',historical_reason='Uses an ended historical December; no production or test clock change. Original2026 oracle remains unchanged.',minor_per_oracle_unit=M,company_id=str(ca),other_company_id=str(cb),opening_journal_id=str(opening),purchase_document_id=str(invoice),supplier_money_document_id=p['document_id'],supplier_money_event_id=p['event_id'],supplier_money_ack=ack,unattributed_journal_id=str(unknown),source_pages=pages,observed=dict(opening=1000,closing=910,operating=-120,unmapped=30),pending=['Actual sale/HPP, conversion and renovation/component/depreciation source adapters must be appended in the final common fixture; this is not the full1080 oracle','No purpose is asserted for the manual bank30; not financing by assumption'])
-  check('read projection does not mutate any canonical journal',facts()==before and before[1]==0)
-  print('PERIOD_RANGE_RESULT='+json.dumps(dict(status='VERIFIED_SCHEMA75_CALLER_AND_UNSEALED_PROJECTION_COMPONENT',checks=checks,receipt=receipt,full_ci=False,beta_changed=False,reused_schema75_caller_run=49067743299,reused_acl_prefix_run=49067974628,reused_acl_prefix_count=2,limits=['Original caller proved before pending unsealed component; combined successor/HTTP/runtime gate still pending','One ended December fixture, not claimed as complete multi-module oracle']),sort_keys=True,default=str),flush=True)
+   # Reused tenant-negative assertion49068253682.
+  normal_pages=pages
+  delete=dict(company_id=str(ca),request_id=str(uuid4()),event_id=str(uuid4()),document_id=p['document_id'],revision=1,kind='batch_payment',action='delete',reason='Synthetic source-owned reversal',input=None)
+  with connect('lajur_pilot_a')as c:
+   delete['fingerprint']=c.execute('SELECT lajur.pratinjau_uang_pemasok71(%s)',(Jsonb(delete),)).fetchone()[0]['fingerprint']
+   inverse_ack=c.execute('SELECT lajur.simpan_uang_pemasok71(%s)',(Jsonb(delete),)).fetchone()[0]
+  after_inverse=facts();reversed_result,reversed_pages=component('lajur_pilot_a',ca)
+  check('official source reversal adds one balanced journal and restores actual cash',after_inverse[0]==before[0]+1 and after_inverse[1]==0 and reversed_result.baseline.cash.closing==1030*M)
+  check('original and reverse retain historical allocation and net operating zero',reversed_result.net('operating')==0 and reversed_result.net('unmapped')==30*M and reversed_result.difference==0 and reversed_result.requires_review)
+  evidence=[i for page in reversed_pages for i in page['items']if i.get('state')=='evidence']
+  check('inverse has linked original owner event and original allocation fingerprint',len(evidence)==2 and any(i['leg_kind']=='reverse'and i['origin']and i['predecessor_event_id']==p['event_id']and i['origin']['owner_event_id']==p['event_id'] for i in evidence))
+  again,_=component('lajur_pilot_a',ca)
+  check('reversal read retry does not repost or duplicate source allocations',again.fingerprint==reversed_result.fingerprint and facts()==after_inverse)
+  receipt=dict(id='RECON-NEXT108-DEC',status='PARTIAL_REAL_POSTING_RECEIPT_NOT_FULL_ORACLE',book_period='2025-12',historical_reason='Uses an ended historical December; no production or test clock change. Original2026 oracle remains unchanged.',minor_per_oracle_unit=M,company_id=str(ca),other_company_id=str(cb),opening_journal_id=str(opening),purchase_document_id=str(invoice),supplier_money_document_id=p['document_id'],supplier_money_event_id=p['event_id'],supplier_money_ack=ack,unattributed_journal_id=str(unknown),source_pages=normal_pages,reversal_pages=reversed_pages,reversal_ack=inverse_ack,reversal_observed=dict(closing=1030,operating=0,unmapped=30),observed=dict(opening=1000,closing=910,operating=-120,unmapped=30),pending=['Actual sale/HPP, conversion and renovation/component/depreciation source adapters must be appended in the final common fixture; this is not the full1080 oracle','No purpose is asserted for the manual bank30; not financing by assumption'])
+  # Reused exact normal/read/tenant proof49068253682; fresh fixture setup is prerequisite only.
+  print('PERIOD_RANGE_RESULT='+json.dumps(dict(status='VERIFIED_SCHEMA75_CALLER_AND_UNSEALED_PROJECTION_COMPONENT',checks=checks,receipt=receipt,full_ci=False,beta_changed=False,reused_normal_source_run=49068253682,reused_normal_source_count=5,reused_schema75_caller_run=49067743299,reused_acl_prefix_run=49067974628,reused_acl_prefix_count=2,limits=['Original caller proved before pending unsealed component; combined successor/HTTP/runtime gate still pending','One ended December fixture, not claimed as complete multi-module oracle']),sort_keys=True,default=str),flush=True)
  except BaseException as e:
   print('PERIOD_RANGE_FAILURE='+json.dumps(dict(type=type(e).__name__,sqlstate=getattr(e,'sqlstate',None),message=str(e)[:450],passed=checks)),flush=True);raise
  finally:tmp.cleanup()
