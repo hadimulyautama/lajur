@@ -28,12 +28,13 @@ def patches():
  END IF;""")
  newreader=once(reader,'BEGIN\n PERFORM lajur._kontrak_aset62();','DECLARE t uuid;parent uuid;BEGIN\n PERFORM lajur._kontrak_aset62();')
  anchor=' RETURN lajur.snapshot_nonstok_kandidat($1,$2,$3,$4,$5);'
- newreader=once(newreader,anchor,""" IF $3 IN('penyesuaian','sumber_penyesuaian','buku_penyesuaian')THEN
+ newreader=once(newreader,anchor,""" IF $3 IN('penyesuaian','sumber_penyesuaian','buku_penyesuaian','kesiapan_sumber_perbaikan')THEN
   PERFORM lajur._batas_baca_penyesuaian_aset();
   SELECT k.perusahaan_id INTO STRICT t FROM lajur._konteks_susut63('manusia')k;
   IF $5 IS NOT NULL THEN RAISE EXCEPTION USING ERRCODE='22023',MESSAGE='Pembaca penyesuaian tidak menerima asal pembalik';END IF;
   SELECT h.aset_id INTO STRICT parent FROM lajur.perolehan_nonstok_kandidat h WHERE(h.perusahaan_id,h.id)=(t,$1);
   IF $3='penyesuaian'THEN RETURN lajur.pratinjau_penyesuaian_aset(parent,$4);END IF;
+  IF $3='kesiapan_sumber_perbaikan'THEN RETURN lajur._baca_status_sumber_perbaikan108(t,parent,$4);END IF;
   IF $4 IS DISTINCT FROM'{}'::jsonb THEN RAISE EXCEPTION USING ERRCODE='22023',MESSAGE='Pembaca sumber tidak menerima filter tersembunyi';END IF;
   IF $3='sumber_penyesuaian'THEN RETURN lajur.pilihan_sumber_penyesuaian_aset(parent);END IF;
   RETURN lajur.snapshot_penyesuaian_aset(parent);

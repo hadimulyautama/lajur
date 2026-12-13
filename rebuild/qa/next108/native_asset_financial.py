@@ -8,7 +8,7 @@ from datetime import date
 ROOT=Path(__file__).resolve().parents[3]
 BASE='1308f6f714f8dc7afa482610ac80d4ef99113ece'
 
-def inside():
+def inside(extra_case=None):
  assert os.getenv('LAJUR_NATIVE_SCOPE')=='OWNED_ACTIONS_SOCKET_ONLY'and os.getenv('GITHUB_RUN_ID','').isdigit()
  assert os.geteuid()!=0 and not any(k.startswith('RAILWAY_')for k in os.environ)
  sys.path[:0]=['/app','/qa108/src/rebuild/tools','/qa108/src/rebuild','/qa108/src/rebuild/qa/startup108']
@@ -62,25 +62,33 @@ def inside():
    expected=c.execute("SELECT encode(sha256(convert_to(%s::jsonb::text,'UTF8')),'hex')",(Jsonb(reference['objects']),)).fetchone()[0]
    guard_sql=cat.guard(reference,catalogue_sha256=expected)
    c.execute('BEGIN');apply(c)
-   actual=meta(c);check('controlled source reference equals actual independently reapplied code/schema/ACL, before business posting',{k:actual.get(k)for k in reference['objects']}==reference['objects'])
-   c.execute(guard_sql);check('real source/schema/worker/period checking guard accepts this exact candidate',c.execute('SELECT lajur.kontrak_penyesuaian_aset()').fetchone()==(cat.TOKEN,))
+   actual=meta(c);same_reference={k:actual.get(k)for k in reference['objects']}==reference['objects'];assert same_reference
+   if extra_case is None:check('controlled source reference equals actual independently reapplied code/schema/ACL, before business posting',same_reference)
+   c.execute(guard_sql);guard_matches=c.execute('SELECT lajur.kontrak_penyesuaian_aset()').fetchone()==(cat.TOKEN,);assert guard_matches
+   if extra_case is None:check('real source/schema/worker/period checking guard accepts this exact candidate',guard_matches)
    c.execute('COMMIT')
   role='lajur_pilot_a';actor,company=read(role,'SELECT *FROM lajur.konteks()');other_actor,other_company=read('lajur_pilot_b','SELECT *FROM lajur.konteks()')
   today=read(role,"SELECT(clock_timestamp()AT TIME ZONE'Asia/Jakarta')::date")[0]
   supplier=uuid4();write(role,'SELECT lajur.simpan_kontak(%s,0,%s,%s,%s,%s,%s,%s,%s,%s,true)',(supplier,['pemasok'],'Pemasok Perbaikan Uji','','','','',Jsonb({}),''))
   write(role,"SELECT lajur.buat_rekening('1420','Uang Muka Pemasok Uji','aset','debit','1000')")
   write(role,"SELECT lajur.buat_rekening('1510','Aset Dalam Pengerjaan Uji','aset','debit','1000')")
-  def purchase(amount,parent=None,kind='kapitalisasi_sumber',ready=True):
+  def purchase(amount,parent=None,kind='kapitalisasi_sumber',ready=True,units=1,doc_kind='pembelian',before_recognition=None,book_day=None):
    doc,item,unit,version,receipt,event,key=[uuid4()for _ in range(7)]
-   raw=dict(pemasok=str(supplier),tanggal=str(today),berlaku_sampai='',nomor_pemasok='',termin='',referensi='Uji sumber '+str(doc),pesan='',item=[dict(id=str(item),produk='',nama='Barang atau pekerjaan uji',jenis='Peralatan',merek='',model='',spesifikasi='',deskripsi='',jumlah='1',satuan='unit',harga=f'{amount//100}.{amount%100:02d}')])
-   if parent:raw['tujuan_perbaikan']=[dict(item_id=str(item),asset_id=str(parent),kind=kind,policy_reference='Kebijakan buku sintetis eksplisit',ready_on=str(today)if ready else None)]
-   write(role,"SELECT lajur.simpan_dokumen_pembelian65(%s,%s,%s,0,'buat','pembelian',%s,NULL,'')",(doc,version,uuid4(),Jsonb(raw)))
-   received=dict(tanggal=str(today),tanggal_penguasaan=str(today),nomor_bukti='QA-'+str(doc),referensi='Bukti uji',penguasaan='terverifikasi',unit=[dict(id=str(unit),item=str(item),jumlah='1',serial='',lokasi='Lokasi uji')])
+   day=book_day or today
+   assert units in(1,2)and amount%units==0
+   unit_price=amount//units
+   raw=dict(pemasok=str(supplier),tanggal=str(day),berlaku_sampai='',nomor_pemasok='',termin='',referensi='Uji sumber '+str(doc),pesan='',item=[dict(id=str(item),produk='',nama='Barang atau pekerjaan uji',jenis='Peralatan',merek='',model='',spesifikasi='',deskripsi='',jumlah=str(units),satuan='unit',harga=f'{unit_price//100}.{unit_price%100:02d}')])
+   if parent:raw['tujuan_perbaikan']=[dict(item_id=str(item),asset_id=str(parent),kind=kind,policy_reference='Kebijakan buku sintetis eksplisit',ready_on=str(day)if ready else None)]
+   write(role,"SELECT lajur.simpan_dokumen_pembelian65(%s,%s,%s,0,'buat',%s,%s,NULL,'')",(doc,version,uuid4(),doc_kind,Jsonb(raw)))
+   received=dict(tanggal=str(day),tanggal_penguasaan=str(day),nomor_bukti='QA-'+str(doc),referensi='Bukti uji',penguasaan='terverifikasi',unit=[dict(id=str(u),item=str(item),jumlah='1',serial='',lokasi='Lokasi uji')for u in [unit]+[uuid4()for _ in range(units-1)]])
    write(role,"SELECT lajur.simpan_penerimaan_pembelian65(%s,%s,%s,1,0,'catat',%s)",(doc,receipt,uuid4(),Jsonb(received)))
-   data=dict(tanggal=str(today),tanggal_tagihan=str(today),nomor_tagihan='INV-'+str(doc),penerimaan=str(receipt),scope_pajak='tanpa_ppn_biaya_bunga',biaya='0',bunga='0',akun_utang='2100',akun_dp='1420',item=[dict(id=str(item),harga=f'{amount//100}.{amount%100:02d}',akun_aset='1510'if kind=='reklas_dari_pengerjaan'else'1500')],bukti='Pengakuan uji '+str(event))
+   before=before_recognition(doc)if before_recognition is not None else None
+   data=dict(tanggal=str(day),tanggal_tagihan=str(day),nomor_tagihan='INV-'+str(doc),penerimaan=str(receipt),scope_pajak='tanpa_ppn_biaya_bunga',biaya='0',bunga='0',akun_utang='2100',akun_dp='1420',item=[dict(id=str(item),harga=f'{unit_price//100}.{unit_price%100:02d}',akun_aset='1510'if kind=='reklas_dari_pengerjaan'else'1500')],bukti='Pengakuan uji '+str(event))
    snap=read(role,"SELECT s,encode(sha256(convert_to(s::text,'UTF8')),'hex')FROM(SELECT lajur.pratinjau_keuangan_pembelian65(%s,%s,'akui',%s,NULL)s)x",(doc,event,Jsonb(data)))
    call=(doc,event,key,'akui',Jsonb(data),None,snap[1]);write(role,'SELECT lajur.simpan_keuangan_pembelian65(%s,%s,%s,%s,%s,%s,%s)',call)
-   return dict(doc=doc,item=item,unit=unit,version=version,receipt=receipt,event=event,key=key,input=data,call=call,amount=amount)
+   return dict(doc=doc,item=item,unit=unit,version=version,receipt=receipt,event=event,key=key,input=data,call=call,amount=amount,before_recognition=before)
+  if extra_case is not None:
+   return extra_case(dict(connect=connect,read=read,write=write,deny=deny,ledger=ledger,check=check,checks=checks,company=company,actor=actor,other_company=other_company,other_actor=other_actor,role=role,today=today,supplier=supplier,purchase=purchase,reference=reference,guard_sql=guard_sql,catalogue_sha256=expected))
   stage='parent purchase recognition'
   parent_source=purchase(60000000)
   with setup.admin()as c:parent,acquisition=c.execute('SELECT aset_id,perolehan_id FROM lajur.identitas_unit_pembelian65 WHERE(perusahaan_id,dokumen_id,unit_id)=(%s,%s,%s)',(company,parent_source['doc'],parent_source['unit'])).fetchone()
@@ -116,7 +124,7 @@ def inside():
   ids=dict(company=str(company),other_company=str(other_company),parent=str(parent),acquisition=str(acquisition),parent_document=str(parent_source['doc']),improvement_document=str(improvement['doc']),improvement_allocation=str(allocation),source_journal=str(journal),adoptions=[str(event),str(event2),str(event3)],server_day=str(today))
   print('NEXT108_ASSET_FINANCIAL_RESULT='+json.dumps(dict(status='VERIFIED_CURRENT_DAY_PURCHASING_ADOPTION_DELTA_NOT_FULL_RELEASE',checks=checks,ids=ids,reference=reference,reference_catalogue_sha256=expected,guard_sql=guard_sql,reused_native_source6=True,reused_ports13=True,reused_reports15=True,full_ci=False,beta_changed=False,limits=['Not historical December40 or complete shared910/1030/1080 oracle','CIP readiness/reversal/return, concurrency, cooldown/fences and successor rollout still need delta proof','No registry allocation, host Reports change or release-ready claim']),sort_keys=True,default=str),flush=True)
  except BaseException as e:
-  print('NEXT108_ASSET_FINANCIAL_FAILURE='+json.dumps(dict(type=type(e).__name__,sqlstate=getattr(e,'sqlstate',None),stage=stage,position=getattr(getattr(e,'diag',None),'statement_position',None),message=str(e)[:1100],passed=checks)),flush=True);raise
+  print(('NEXT108_ASSET_FINANCIAL_FAILURE='if extra_case is None else'NEXT108_ASSET_SETTLEMENT_FAILURE=')+json.dumps(dict(type=type(e).__name__,sqlstate=getattr(e,'sqlstate',None),stage=stage,position=getattr(getattr(e,'diag',None),'statement_position',None),message=str(e)[:1100],passed=checks)),flush=True);raise
  finally:tmp.cleanup()
 
 def run(args,timeout=120):
