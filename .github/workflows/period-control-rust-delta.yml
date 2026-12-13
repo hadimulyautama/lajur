@@ -1,0 +1,29 @@
+name: Lajur — typed period control Rust delta
+on:
+  pull_request:
+    types: [opened, synchronize, reopened]
+    paths:
+      - '.github/workflows/period-control-rust-delta.yml'
+      - 'backend/src/**/period_control.rs'
+      - 'backend/src/persistence/dao/receiving.rs'
+      - 'backend/src/**/mod.rs'
+permissions:
+  contents: read
+jobs:
+  rust-period-delta:
+    if: github.event.pull_request.base.sha == '1308f6f714f8dc7afa482610ac80d4ef99113ece' && github.event.pull_request.head.repo.full_name == 'hadimulyautama/lajur' && github.event.pull_request.head.repo.private
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    container:
+      image: docker.io/library/rust@sha256:b36c246742b4d323472588f789601be34eb4af053255e2af53969078ee8dcec7
+      options: --cpus 2 --memory 4g
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          ref: ${{ github.event.pull_request.head.sha }}
+          persist-credentials: false
+      - name: Compile runtime and run only typed period-control delta
+        working-directory: backend
+        env:
+          CARGO_BUILD_JOBS: 2
+        run: cargo test --locked --features runtime period_control:: -- --nocapture
