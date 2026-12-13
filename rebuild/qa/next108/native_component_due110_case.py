@@ -89,7 +89,11 @@ def run(ctx):
  with setup.admin()as c:assert c.execute("SELECT(clock_timestamp()AT TIME ZONE'Asia/Jakarta')::date").fetchone()==(first,)
  async def race():return await asyncio.gather(one(),one())
  error_start=len(observed_errors);raced=asyncio.run(race());rows,a,b=facts();race_errors=observed_errors[error_start:]
- print('NEXT110_COMPONENT_RACE='+json.dumps(dict(workers=raced,entries=len(rows),ordinals=[x[0]for x in rows],sqlstates=race_errors),default=str),flush=True)
+ with setup.admin()as c:
+  # Synthetic failure reasons only, no identities or business payload. A caught
+  # canonical P0003 is not visible through an execute exception observer.
+  reasons=[x[0]for x in c.execute('SELECT alasan FROM lajur.percobaan_komponen_penyesuaian108 WHERE(perusahaan_id,aset_id)=(%s,%s)ORDER BY waktu',(company,parent))]
+ print('NEXT110_COMPONENT_RACE='+json.dumps(dict(workers=raced,entries=len(rows),ordinals=[x[0]for x in rows],sqlstates=race_errors,canonical_failure_reasons=reasons),default=str),flush=True)
  # A bounded lock wait may refuse one concurrent attempt. Only explicit
  # System55P03/P0003 is accepted; never a grant failure, timeout, failed posting,
  # lost ordinal or a claim that a refused dispatch committed successfully.
