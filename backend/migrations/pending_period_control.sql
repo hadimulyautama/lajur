@@ -152,14 +152,14 @@ BEGIN
   SELECT FROM lajur.periode x WHERE x.perusahaan_id=t AND x.id<>r.id AND x.awal<=r.akhir AND x.akhir>=r.awal)THEN
   RAISE EXCEPTION USING ERRCODE='P0003',MESSAGE='Rentang periode tidak tunggal';END IF;
  IF act='close'THEN
-  IF NOT r.terbuka OR r.akhir>=today OR p->>'closed_event_id'IS NOT NULLTHEN
+  IF NOT r.terbuka OR r.akhir>=today OR p->>'closed_event_id'IS NOT NULL THEN
    RAISE EXCEPTION USING ERRCODE='P0003',MESSAGE='Pilih periode terbuka yang telah berakhir';END IF;
   snapshot:=lajur._readiness_kontrol_periode(t,period_id,today);
   IF snapshot IS NULL OR jsonb_typeof(snapshot)IS DISTINCT FROM'object'OR(snapshot->>'company_id')::uuid IS DISTINCT FROM t OR(snapshot->>'from')::date IS DISTINCT FROM r.awal
    OR(snapshot->>'to')::date IS DISTINCT FROM r.akhir OR(snapshot->>'cutoff')::date IS DISTINCT FROM r.akhir
-   ORcoalesce((snapshot->>'total_outstanding')::bigint,-1)<>0 ORcoalesce((snapshot->>'inactive_plan_count')::bigint,-1)<>0
-   ORcoalesce((snapshot->>'invalid_journal_count')::bigint,-1)<>0 ORcoalesce((snapshot->>'opening_minor')::numeric,-1)<>0
-   ORcoalesce((snapshot->>'ending_minor')::numeric,-1)<>0 OR(snapshot->>'debit_minor')::numeric IS DISTINCT FROM(snapshot->>'credit_minor')::numeric OR snapshot->>'debit_minor'IS NULL THEN
+   OR coalesce((snapshot->>'total_outstanding')::bigint,-1)<>0 OR coalesce((snapshot->>'inactive_plan_count')::bigint,-1)<>0
+   OR coalesce((snapshot->>'invalid_journal_count')::bigint,-1)<>0 OR coalesce((snapshot->>'opening_minor')::numeric,-1)<>0
+   OR coalesce((snapshot->>'ending_minor')::numeric,-1)<>0 OR(snapshot->>'debit_minor')::numeric IS DISTINCT FROM(snapshot->>'credit_minor')::numeric OR snapshot->>'debit_minor'IS NULL THEN
    RAISE EXCEPTION USING ERRCODE='P0003',MESSAGE='Periode belum siap; periksa rekonsiliasi dan kewajiban otomatis';END IF;
   fingerprint:=snapshot->>'snapshot_fingerprint';
  ELSE
