@@ -5,7 +5,7 @@ import json,os,sys,time,subprocess,tempfile,hashlib
 from pathlib import Path
 ROOT=Path(__file__).resolve().parents[3]
 BRANCH='refs/heads/diag/combined119-native'
-def inside():
+def inside(extra_case=None):
  assert os.getenv('LAJUR_NATIVE_SCOPE')=='OWNED_ACTIONS_SOCKET_ONLY'and os.getenv('GITHUB_RUN_ID','').isdigit()and os.geteuid()!=0
  assert not any(k.startswith('RAILWAY_')for k in os.environ)
  sys.path[:0]=['/app','/qa108/src/rebuild/tools','/qa108/src/rebuild','/qa108/src/rebuild/qa/startup108','/qa108/src/rebuild/qa/next108']
@@ -90,6 +90,10 @@ def inside():
    b=before['balance'];cash=before['cash'];accounts={x['code']:x for x in monthly['accounts']}
    observed=dict(cutoff=str(end),report={k:b[k]for k in('assets_minor','liabilities_minor','equity_accounts_minor','result_accounts_minor','debit_minor','credit_minor')},cash={k:cash[k]for k in('opening_minor','closing_minor')},invalid=before['invalid_journal_count'],book={k:book[k]for k in('cost','book_value','accumulated','book_verified')},stock=[dict(quantity=str(x[7]),minor=str(x[8]))for x in stock],stock_control=[dict(account=x[0],stock=str(x[2]),ledger=str(x[3]),difference=str(x[4]))for x in stock_control],ap_total=str(ap['total']),ap_control=[dict(account=x[0],ledger=str(x[2]),subledger=str(x[3]),difference=str(x[4]))for x in ap['control']],ledger=balances)
    print('NEXT110_COMBINED119_OBSERVED='+json.dumps(observed,sort_keys=True),flush=True)
+   # Same reviewed fixture-callback pattern as native_asset_financial. A
+   # separate explicitly named diagnostic may inspect a new read delta; it
+   # never emits this full combined suite's success or replaces its failure.
+   if extra_case is not None:return extra_case(dict(setup=setup,connect=connect,read=read,write=write,role=role,company=company,other=other,end=end,start=start,ctx=ctx,parent=parent,acquisition=acquisition,acquired=acquired,improvement=improvement,ready=ready,observed=observed,M=M))
    check('same RRRO cutoff reconciles posted report AP stock and adopted asset against independent1810 equals780 plus1030',int(b['assets_minor'])==1810*M and int(b['liabilities_minor'])==780*M and int(b['equity_accounts_minor'])==1030*M and int(b['result_accounts_minor'])==0 and b['debit_minor']==b['credit_minor']and before['invalid_journal_count']==0 and int(cash['opening_minor'])==1000*M and int(cash['closing_minor'])==910*M and book['cost']==book['book_value']==700*M and book['accumulated']==0 and book['book_verified']is True and len(stock)==1 and stock[0][7]==10 and stock[0][8]==200*M and balances['1300']==200*M and balances['1500']==700*M and balances['2100']==-780*M and ap['total']==780*M and all(x[-1]==0 for x in stock_control+ap['control']))
    check('monthly canonical readiness agrees with period and posted accounts while unknown30 and internal70 retain provenance',monthly==period_preview and monthly['cutoff']==str(end)and monthly['invalid_journal_count']==monthly['total_outstanding']==0 and len(monthly['accounts'])==monthly['total_accounts']and int(accounts['1300']['ending_minor'])==200*M and int(accounts['1500']['ending_minor'])==700*M and group(before,'operating')==-120*M and group(before,'unmapped')==30*M and group(before,'internal')==0 and before['cash']['unmapped_journals']==1)
    with connect('lajur_pilot_b')as c:c.execute('BEGIN ISOLATION LEVEL REPEATABLE READ READ ONLY');foreign=report(c,company);own=report(c,other);c.execute('ROLLBACK')

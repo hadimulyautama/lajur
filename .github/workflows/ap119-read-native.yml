@@ -1,0 +1,34 @@
+name: Lajur — unsealed AP improvement reader prototype only
+on:
+  push:
+    branches: ['diag/ap119-read-native']
+permissions:
+  contents: read
+jobs:
+  official-ap119-read-prototype:
+    if: github.event_name == 'push' && github.ref == 'refs/heads/diag/ap119-read-native' && github.repository == 'hadimulyautama/lajur' && github.event.repository.private
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          ref: ${{ github.sha }}
+          persist-credentials: false
+      - name: Build unchanged revised119 PG18.7 fixture image
+        env:
+          IMAGE: lajur-ap119-qa:${{ github.run_id }}-${{ github.run_attempt }}
+        run: docker build --platform linux/amd64 -f rebuild/Dockerfile.pg-runtime76 -t "$IMAGE" .
+      - name: Only reader defect prototype original and reverse source correction and exact restore
+        env:
+          CANDIDATE_SHA: ${{ github.sha }}
+          PERIOD_QA_IMAGE: lajur-ap119-qa:${{ github.run_id }}-${{ github.run_attempt }}
+        run: python3 -B rebuild/qa/next108/native_ap119_probe.py
+      - name: Verify exact fixture cleanup
+        if: always()
+        run: python3 -B rebuild/qa/next108/native_ap119_probe.py --cleanup
+      - name: Remove only this job-owned image tag
+        if: always()
+        env:
+          IMAGE: lajur-ap119-qa:${{ github.run_id }}-${{ github.run_attempt }}
+        run: |
+          if docker image inspect "$IMAGE" >/dev/null 2>&1; then docker image rm "$IMAGE"; fi
