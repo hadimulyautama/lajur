@@ -11,7 +11,7 @@ HOOKS=(
  'lajur._sumber_jurnal_penyesuaian(uuid,uuid)',
  'lajur._kewajiban_susut_penyesuaian(uuid,date,date,date)',
 )
-ENGINE_CODES=('AJA','SKA')
+ENGINE_CODES=('AT','SUSUT')
 
 def once(source,old,new):
  if source.count(old)!=1:raise ValueError('Stale or ambiguous bridge anchor')
@@ -70,11 +70,11 @@ def selector(source):
  ORDER BY (job->>'last_attempt')::timestamptz ASC NULLS FIRST,(job->>'tanggal')::date,(job->>'akar')::uuid LIMIT p_batas;
 END $$;"""
 
-PRIVATE_ACL="""DO $private_hooks$DECLARE sig text;id oid;BEGIN
- FOREACH sig IN ARRAY ARRAY[__HOOKS__]LOOP
-  id:=to_regprocedure(sig);
+PRIVATE_ACL="""DO $private_hooks$DECLARE item record;id oid;BEGIN
+ FOR item IN SELECT *FROM(VALUES __HOOKS__)x(sig,security_definer)LOOP
+  id:=to_regprocedure(item.sig);
   IF id IS NULL OR NOT EXISTS(SELECT FROM pg_proc p JOIN pg_roles r ON r.oid=p.proowner JOIN pg_language l ON l.oid=p.prolang
-   WHERE p.oid=id AND r.rolname='lajur_pilot_owner'AND NOT p.prosecdef AND l.lanname IN('sql','plpgsql')
+   WHERE p.oid=id AND r.rolname='lajur_pilot_owner'AND p.prosecdef=item.security_definer AND p.proconfig=ARRAY['search_path=pg_catalog']::text[] AND l.lanname IN('sql','plpgsql')
    AND NOT EXISTS(SELECT FROM aclexplode(coalesce(p.proacl,acldefault('f',p.proowner)))a WHERE a.privilege_type='EXECUTE'AND a.grantee<>p.proowner))THEN
    RAISE EXCEPTION USING ERRCODE='42501',MESSAGE='Hook aset native belum lengkap atau bukan privat';END IF;
  END LOOP;
@@ -98,7 +98,7 @@ DECLARE old record;fresh record;n integer;BEGIN
  END LOOP;
  IF n=0 THEN RETURN QUERY SELECT old.mesin,old.peristiwa_id,old.kaki,old.asal_jurnal;RETURN;END IF;
  IF n<>1 OR old.mesin<>'LAMA'THEN RAISE EXCEPTION USING ERRCODE='23514',MESSAGE='Jurnal mempunyai sumber ganda';END IF;
- IF fresh.mesin IS NULL OR fresh.mesin NOT IN('AJA','SKA')OR fresh.peristiwa_id IS NULL OR fresh.peristiwa_id='00000000-0000-0000-0000-000000000000'::uuid OR fresh.kaki IS NULL OR fresh.kaki NOT IN('catat','balik')
+ IF fresh.mesin IS NULL OR fresh.mesin NOT IN('AT','SUSUT')OR fresh.peristiwa_id IS NULL OR fresh.peristiwa_id='00000000-0000-0000-0000-000000000000'::uuid OR fresh.kaki IS NULL OR fresh.kaki NOT IN('catat','balik')
  OR(fresh.kaki='balik')IS DISTINCT FROM(fresh.asal_jurnal IS NOT NULL)OR fresh.asal_jurnal=p_jurnal OR NOT EXISTS(SELECT FROM lajur.jurnal WHERE(perusahaan_id,id)=(p_perusahaan,p_jurnal))
  OR(fresh.asal_jurnal IS NOT NULL AND NOT EXISTS(SELECT FROM lajur.jurnal WHERE(perusahaan_id,id)=(p_perusahaan,fresh.asal_jurnal)))THEN
   RAISE EXCEPTION USING ERRCODE='23514',MESSAGE='Identitas sumber penyesuaian aset tidak sah';END IF;
@@ -148,13 +148,9 @@ def prepare(metadata,*,expected_metadata_sha256):
   definition=item.get('definition','')
   if hashlib.sha256(definition.encode()).hexdigest()!=item.get('sha256'):raise ValueError('Stale definition pin')
   values[sig]=normalized_definition(definition)
- private=PRIVATE_ACL.replace('__HOOKS__',','.join(literal(s)for s in HOOKS))
- no_collision="""DO $number_scope$BEGIN
- IF EXISTS(SELECT FROM lajur.nomor_jurnal37 WHERE mesin IN('AJA','SKA'))THEN
-  RAISE EXCEPTION USING ERRCODE='P0003',MESSAGE='Kode mesin calon sudah dipakai; tinjau ulang reservasi';END IF;
-END $number_scope$;"""
+ private=PRIVATE_ACL.replace('__HOOKS__',','.join('('+literal(sig)+','+('false'if sig in(HOOKS[2],HOOKS[3])else'true')+')'for sig in HOOKS))
  return {'status':'PRIVATE_UNSEALED_BRIDGE_SOURCE',
   'worker_sql':source_guard({k:entries[k]for k in(DISPATCH,SELECTOR)})+'\n'+private+'\n'+dispatch(values[DISPATCH])+'\n'+selector(values[SELECTOR]),
-  'source37_sql':source_guard({NUMBER:entries[NUMBER]})+'\n'+no_collision+'\n'+number(values[NUMBER]),
+  'source37_sql':source_guard({NUMBER:entries[NUMBER]})+'\n'+number(values[NUMBER]),
   'engine_codes':ENGINE_CODES,
   'limits':['Requires native Tim Dua hooks; no helper stubs are release evidence','Not a registry, grant, installer or deploy artifact']}
