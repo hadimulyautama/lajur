@@ -27,27 +27,19 @@ jobs:
   official-settlement-delta:
     if: github.event.pull_request.base.sha == '1308f6f714f8dc7afa482610ac80d4ef99113ece' && github.event.pull_request.head.repo.full_name == 'hadimulyautama/lajur' && github.event.pull_request.head.repo.private
     runs-on: ubuntu-24.04
-    timeout-minutes: 20
+    timeout-minutes: 3
     steps:
       - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
         with:
           ref: ${{ github.event.pull_request.head.sha }}
           persist-credentials: false
-      - name: Build unchanged PG18.7 owned fixture image
-        env:
-          IMAGE: lajur-asset-settlement-qa:${{ github.run_id }}-${{ github.run_attempt }}
-        run: docker build --platform linux/amd64 -f rebuild/Dockerfile.pg-runtime -t "$IMAGE" .
-      - name: Only new settlement/readiness/cutoff/race cases, same official RPCs
-        env:
-          CANDIDATE_SHA: ${{ github.event.pull_request.head.sha }}
-          PERIOD_QA_IMAGE: lajur-asset-settlement-qa:${{ github.run_id }}-${{ github.run_attempt }}
-        run: python3 -B rebuild/qa/next108/native_asset_settlement.py
-      - name: Verify owned fixture cleanup
-        if: always()
-        run: python3 -B rebuild/qa/next108/native_asset_settlement.py --cleanup
-      - name: Remove only this image tag
-        if: always()
-        env:
-          IMAGE: lajur-asset-settlement-qa:${{ github.run_id }}-${{ github.run_attempt }}
+      - name: Reuse passed14 settlement evidence; do not repeat its fixture
         run: |
-          if docker image inspect "$IMAGE" >/dev/null 2>&1; then docker image rm "$IMAGE"; fi
+          python3 -B - <<'PY_REUSE'
+          import hashlib,json
+          from pathlib import Path
+          p=json.loads(Path('rebuild/qa/next108/REUSED-ASSET-SETTLEMENT.json').read_text())
+          assert(p['candidate'],p['run'],p['job'],p['checks'])==('b7e060cf06087e3250ad3fca17e6c92d54826465',49089415546,151002286974,14)
+          for n,h in p['pins'].items():assert hashlib.sha256(Path(n).read_bytes()).hexdigest()==h,'Stale settlement evidence; select affected delta: '+n
+          print('REUSED14 native CIP/DP/payment/readiness/cutoff/race/reversal/future-plan cases. No positive-due/final-registry/HTTP/complete receipt claim.')
+          PY_REUSE

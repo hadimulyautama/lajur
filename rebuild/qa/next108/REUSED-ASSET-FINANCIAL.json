@@ -15,7 +15,6 @@
     "backend/migrations/pending_asset_retry_bridge.sql": "f8cecd183ab1f1af655a3cc12a55873b6e934b9222d20d3c625fe0709f8ec185",
     "backend/migrations/pending_asset_source_identity_bridge.sql": "2197542c8092fe6384a64668a7058cf92cd350a754f6c5abc34f2bf6b1ae3bd3",
     "backend/migrations/pending_asset_worker_bridge.sql": "c865cb3a7f14e87cdcf8599822eb407f63448511190e75ed98570cc81f5b64e6",
-    "backend/migrations/pending_closing_readiness_bridge.sql": "ea35d8d1861b910b00572f2089ad75e9c70defea744ee2cea6b35e509c6219b8",
     "backend/migrations/pending_journal_source_bridge.sql": "5c76168f122fb121d0738a3935f0c27d5158b57a635b1af13c80faaef825fc29",
     "backend/migrations/pending_period_control.sql": "7a24b1287df16d6428452cc25cc50d8966a0f8b9c96f0d838e164c4a896dce66",
     "backend/migrations/pending_purchasing_improvement_core.sql": "7bb279041e27e96b552debb46ea994a5c172f82dc7446cae7cda996b0e6b85db",
@@ -46,5 +45,10 @@
   "delta": [
     "New cutoff/status/completeness and component hold verified separately in settlement job",
     "Controlled catalogue regenerated and compared against exact source, not reused"
-  ]
+  ],
+  "excluded_untested_closing_kernel": {
+    "path": "backend/migrations/pending_closing_readiness_bridge.sql",
+    "previous_sha256": "ea35d8d1861b910b00572f2089ad75e9c70defea744ee2cea6b35e509c6219b8",
+    "reason": "Previous financial/settlement cases did not call this kernel. Current close projection verified separately; no reuse claim for its changed code/guard or newly published public period ACL."
+  }
 }

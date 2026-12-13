@@ -72,7 +72,7 @@ def inside(extra_case=None):
   supplier=uuid4();write(role,'SELECT lajur.simpan_kontak(%s,0,%s,%s,%s,%s,%s,%s,%s,%s,true)',(supplier,['pemasok'],'Pemasok Perbaikan Uji','','','','',Jsonb({}),''))
   write(role,"SELECT lajur.buat_rekening('1420','Uang Muka Pemasok Uji','aset','debit','1000')")
   write(role,"SELECT lajur.buat_rekening('1510','Aset Dalam Pengerjaan Uji','aset','debit','1000')")
-  def purchase(amount,parent=None,kind='kapitalisasi_sumber',ready=True,units=1,doc_kind='pembelian',before_recognition=None,book_day=None):
+  def purchase(amount,parent=None,kind='kapitalisasi_sumber',ready=True,units=1,doc_kind='pembelian',before_recognition=None,book_day=None,revise_receipt=False):
    doc,item,unit,version,receipt,event,key=[uuid4()for _ in range(7)]
    day=book_day or today
    assert units in(1,2)and amount%units==0
@@ -82,6 +82,9 @@ def inside(extra_case=None):
    write(role,"SELECT lajur.simpan_dokumen_pembelian65(%s,%s,%s,0,'buat',%s,%s,NULL,'')",(doc,version,uuid4(),doc_kind,Jsonb(raw)))
    received=dict(tanggal=str(day),tanggal_penguasaan=str(day),nomor_bukti='QA-'+str(doc),referensi='Bukti uji',penguasaan='terverifikasi',unit=[dict(id=str(u),item=str(item),jumlah='1',serial='',lokasi='Lokasi uji')for u in [unit]+[uuid4()for _ in range(units-1)]])
    write(role,"SELECT lajur.simpan_penerimaan_pembelian65(%s,%s,%s,1,0,'catat',%s)",(doc,receipt,uuid4(),Jsonb(received)))
+   if revise_receipt:
+    receipt=uuid4();received['referensi']='Versi penerimaan kedua sintetis'
+    write(role,"SELECT lajur.simpan_penerimaan_pembelian65(%s,%s,%s,1,1,'catat',%s)",(doc,receipt,uuid4(),Jsonb(received)))
    before=before_recognition(doc)if before_recognition is not None else None
    data=dict(tanggal=str(day),tanggal_tagihan=str(day),nomor_tagihan='INV-'+str(doc),penerimaan=str(receipt),scope_pajak='tanpa_ppn_biaya_bunga',biaya='0',bunga='0',akun_utang='2100',akun_dp='1420',item=[dict(id=str(item),harga=f'{unit_price//100}.{unit_price%100:02d}',akun_aset='1510'if kind=='reklas_dari_pengerjaan'else'1500')],bukti='Pengakuan uji '+str(event))
    snap=read(role,"SELECT s,encode(sha256(convert_to(s::text,'UTF8')),'hex')FROM(SELECT lajur.pratinjau_keuangan_pembelian65(%s,%s,'akui',%s,NULL)s)x",(doc,event,Jsonb(data)))

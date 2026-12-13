@@ -79,7 +79,8 @@ WITH p AS(SELECT p_company company,p_start s,p_end e,p_today today,1::int page,1
  SELECT o.* FROM bounds p CROSS JOIN LATERAL lajur._kewajiban_susut_penyesuaian(p.company,p.s,p.e,p.today)o
  ), source_due AS MATERIALIZED(
  SELECT x,u.urutan FROM bounds p CROSS JOIN LATERAL lajur._kewajiban_sumber_perbaikan(p.company,p.s,p.e,p.today)x
- JOIN lajur.unit_penerimaan_pembelian65 u ON(u.perusahaan_id,u.dokumen_id,u.id)=(p.company,(x->'source_identity'->>'document_id')::uuid,(x->'source_identity'->>'receipt_row_id')::uuid)
+ JOIN lajur.alokasi_perbaikan_pembelian src ON(src.perusahaan_id,src.id)=(p.company,(x->'source_identity'->>'allocation_id')::uuid)
+ JOIN lajur.unit_penerimaan_pembelian65 u ON(u.perusahaan_id,u.dokumen_id,u.revisi,u.id)=(p.company,src.dokumen_id,src.revisi_penerimaan,src.baris_penerimaan)
  WHERE x->'requires_review'='true'::jsonb
  ), all_pending AS MATERIALIZED(
  SELECT d.module,d.document_id,d.version,d.ordinal,d.book_date,d.document_id sort_id,
