@@ -15,7 +15,9 @@ def inside():
  import tempfile,hashlib
  from uuid import uuid4
  from concurrent.futures import ThreadPoolExecutor
- import native_startup75 as setup,next110_successor_bundle as bundle
+ # Bind the original substantive operator checks to the reviewed source120
+ # artifact. Keep every owner/lock/replay/tamper/fact/cleanup assertion intact.
+ import native_startup75 as setup,next110_ap_bundle as bundle
  from app import startup75 as old,startup76 as candidate,migration_ownership_core as core,next110_startup as readiness
  checks=[]
  def check(name,value):

@@ -16,7 +16,9 @@ def inside():
  from uuid import uuid4
  import psycopg
  from psycopg import sql
- import native_startup75 as setup,next110_successor_source as source
+ # The five-principal checks must compile the same source120 as the app pins;
+ # an older renderer is not evidence for current readiness or System metadata.
+ import native_startup75 as setup,ap_improvement_successor110 as source
  from app import startup75 as driver,migration_ownership_core as core,next110_startup as candidate,pajak_pasangan_startup as old
  checks=[]
  def check(name,value):

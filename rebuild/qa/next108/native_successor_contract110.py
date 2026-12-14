@@ -15,7 +15,7 @@ def inside():
  import tempfile,hashlib,re
  from uuid import uuid4
  from psycopg.types.json import Jsonb
- import native_startup75 as setup,next110_successor_source as source
+ import native_startup75 as setup,next110_ap_bundle as bundle
  from app import startup75 as driver,migration_ownership_core as core,pajak_pasangan_startup as prior
  checks=[]
  def check(name,value):
@@ -30,7 +30,9 @@ def inside():
   private=Path(tmp);private.chmod(0o700);core.GLOBAL_OWNER=private/'owner.json'
   try:
    setup.seed();driver.execute75(core,Path('/app/approved75'),private/'receipt',str(uuid4()),os.environ['CANDIDATE_SHA'])
-   plan=source.compose();source.verify(plan)
+   # Verify the exact immutable source120 contract, not an older descriptor.
+   # bundle.plan checks source/reference hashes; activation claims remain false.
+   plan=bundle.plan();assert not plan.promotable and not plan.native_verified
    with setup.admin()as c:
     before=metadata(c);rows=c.execute('SELECT versi,sha256 FROM lajur.migrasi_modul ORDER BY versi').fetchall()
     facts=driver.facts(core,c,time.monotonic()+90)
@@ -60,10 +62,12 @@ def inside():
      assert value==old_expected or(type(value)is str and re.fullmatch('[0-9a-f]{64}',value))
      observed.append(dict(query_sha256=hashlib.sha256(query.encode()).hexdigest(),params=params,baseline_expected=old_expected,successor_expected=value))
     check('all static predecessor queries have explicit successor expectations with no NULL or failed boolean',len(observed)==71)
-    controlled=source.reference()['controlled_names']
+    controlled=bundle.after.reference()['controlled_names']
     controlled=sorted(set(controlled+['function:lajur.registri_inti_keuangan74()','function:lajur.registri_ppn_pasangan75()']))
     final_objects={k:expected[k]for k in controlled}
     catalogue=c.execute("SELECT encode(sha256(convert_to(%s::jsonb::text,'UTF8')),'hex')",(Jsonb(final_objects),)).fetchone()[0]
+    assert catalogue==bundle.after.reference()['catalogue_sha256']
+    assert json.loads(json.dumps(observed))==bundle.after.reference()['old75_query_expectations']
     print('NEXT110_SUCCESSOR_CONTRACT_RESULT='+json.dumps(dict(status='VERIFIED_SOURCE76_REGISTRY_DELTA_NOT_FINAL_RUNTIME_RELEASE',checks=checks,module=plan.module,registry_sha256=plan.registry_sha256,rendered_sha256=plan.rendered_sha256,descriptor=plan.descriptor,controlled_names=controlled,catalogue_sha256=catalogue,old75_query_expectations=observed,public_registry_definitions={k:expected[k]for k in controlled if'registri_'in k},beta_changed=False,full_ci=False,release_ready=False,limits=['Not final pinned production startup, RustHTTP, recovery image or complete Reports oracle','No replacement for immutable install operator and activation approval']),sort_keys=True,default=str),flush=True)
   except BaseException as e:
    print('NEXT110_SUCCESSOR_CONTRACT_FAILURE='+json.dumps(dict(type=type(e).__name__,sqlstate=getattr(e,'sqlstate',None),message=str(e)[:1600],passed=checks)),flush=True);raise

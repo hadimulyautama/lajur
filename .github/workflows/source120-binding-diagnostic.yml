@@ -1,0 +1,36 @@
+name: Lajur — source120 scoped binding diagnostic
+on:
+  push:
+    branches: ['diag/source120-bindings']
+permissions:
+  contents: read
+jobs:
+  source120-binding-diagnostic:
+    if: github.event_name == 'push' && github.ref == 'refs/heads/diag/source120-bindings' && github.repository == 'hadimulyautama/lajur' && github.event.repository.private
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          ref: ${{ github.sha }}
+          persist-credentials: false
+      - name: Build exact source120 owned PG18.7 fixture image
+        env:
+          IMAGE: lajur-binding120-qa:${{ github.run_id }}-${{ github.run_attempt }}
+        run: docker build --platform linux/amd64 -f rebuild/Dockerfile.pg-runtime76 -t "$IMAGE" .
+      - name: Verify only rebound original source readiness and immutable image assertions
+        env:
+          CANDIDATE_SHA: ${{ github.sha }}
+          PERIOD_QA_IMAGE: lajur-binding120-qa:${{ github.run_id }}-${{ github.run_attempt }}
+        run: python3 -B rebuild/qa/next108/native_binding120_diagnostic.py
+      - name: Verify exact owned fixtures removed
+        if: always()
+        env:
+          CANDIDATE_SHA: ${{ github.sha }}
+        run: python3 -B rebuild/qa/next108/native_binding120_diagnostic.py --cleanup
+      - name: Remove only this job-owned image tag
+        if: always()
+        env:
+          IMAGE: lajur-binding120-qa:${{ github.run_id }}-${{ github.run_attempt }}
+        run: |
+          if docker image inspect "$IMAGE" >/dev/null 2>&1; then docker image rm "$IMAGE"; fi
