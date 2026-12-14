@@ -1,0 +1,13 @@
+# Non-deployed diagnostic image. Production recipes never copy this QA binary.
+ARG FIXTURE_IMAGE
+FROM docker.io/library/rust@sha256:b36c246742b4d323472588f789601be34eb4af053255e2af53969078ee8dcec7 AS rust
+WORKDIR /build/backend
+COPY backend/Cargo.toml backend/Cargo.lock ./
+COPY backend/src ./src
+# Compile the default production profile before the explicit owned QA feature.
+RUN CARGO_BUILD_JOBS=1 cargo build --release --locked --features runtime --bin lajur-api && \
+    cp target/release/lajur-api /tmp/normal-lajur-api && \
+    CARGO_BUILD_JOBS=1 cargo build --release --locked --features runtime,owned-native-qa --bin lajur-owned-native-qa
+FROM ${FIXTURE_IMAGE}
+COPY --from=rust /build/backend/target/release/lajur-owned-native-qa /usr/local/bin/lajur-owned-native-qa
+COPY --from=rust /tmp/normal-lajur-api /usr/local/bin/lajur-normal-build-control

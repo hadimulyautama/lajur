@@ -12,6 +12,7 @@ name = "app"
 default = []
 channel = ["dep:serde", "dep:serde_json", "dep:base64", "dep:hmac", "dep:sha2"]
 runtime = ["channel", "dep:laravel-rust", "dep:tokio", "dep:axum", "dep:time", "dep:url"]
+owned-native-qa = ["runtime"]
 
 [dependencies]
 laravel-rust = { version = "=0.2.0", default-features = false, features = ["database-postgres"], optional = true }
@@ -30,6 +31,11 @@ url = { version = "2", optional = true }
 name = "lajur-api"
 path = "src/main.rs"
 required-features = ["runtime"]
+
+[[bin]]
+name = "lajur-owned-native-qa"
+path = "src/bin/owned_native_qa.rs"
+required-features = ["runtime", "owned-native-qa"]
 
 [profile.dev]
 debug = "line-tables-only"
