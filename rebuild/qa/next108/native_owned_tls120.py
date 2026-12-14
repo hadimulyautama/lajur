@@ -35,8 +35,19 @@ def cleanup(rid,attempt):
  run(['docker','rm','-f','-v',name]);assert not run(['docker','ps','-aq','--filter','name=^/'+name+'$']).strip()
  print('OWNED_TLS120_FIXTURE_VOLUME_AND_EPHEMERAL_SECRETS_REMOVED',flush=True)
 
+def prefix_binding(root):
+ proof=json.loads((root/'rebuild/qa/next108/owned_tls120_prefix7.json').read_text())
+ assert proof['run']==49204628557 and proof['job']==151369910384 and proof['workflow_conclusion']=='failure'
+ assert len(proof['checks'])==7 and all(x['status']=='PASS'for x in proof['checks'])
+ for path,expected in proof['unchanged_git_blobs'].items():
+  p=root/path
+  assert p.is_file(),'Bound source missing: '+path
+  raw=p.read_bytes();assert hashlib.sha1(b'blob '+str(len(raw)).encode()+b'\0'+raw).hexdigest()==expected,'Bound source changed: '+path
+ return {k:proof[k]for k in('run','job','candidate','workflow_conclusion','checks')}
+
 def host():
  rid,attempt=identity();name='lajur-tls120-'+rid+'-'+attempt;image='lajur-tls120-qa:'+rid+'-'+attempt
+ prefix_binding(ROOT)
  try:
   run(['docker','run','-d','--name',name,'--label','lajur.qa.run='+rid,'--label','lajur.qa.scope=owned-tls120',
    '--network','none','--cpus','.5','--memory','500000000','-e','POSTGRES_PASSWORD='+secrets.token_urlsafe(36),
@@ -49,7 +60,9 @@ def host():
   i=json.loads(run(['docker','inspect',name]))[0]
   assert i['HostConfig']['NetworkMode']=='none'and not i['HostConfig']['PortBindings']and i['HostConfig']['NanoCpus']==500000000 and i['HostConfig']['Memory']==500000000
   run(['docker','exec',name,'mkdir','-p','/qa108/src'])
-  for p in('rebuild','backend','docs'):run(['docker','cp',str(ROOT/p),name+':/qa108/src/'+p])
+  # Include every CODE root in the closed proof manifest; no .git, environment,
+  # credentials, business data or artifact downloads are copied.
+  for p in('rebuild','backend','docs','.github','frontend','contracts'):run(['docker','cp',str(ROOT/p),name+':/qa108/src/'+p])
   env=[]
   for k in ENV_KEYS:env+=['-e',k+'='+os.environ[k]]
   out=run(['docker','exec','--user','postgres',*env,'-e','LAJUR_NATIVE_SCOPE=OWNED_ACTIONS_SOCKET_ONLY',name,'/usr/local/bin/python','-B',
@@ -186,16 +199,14 @@ def callback(ctx,*,reused_prefix=None):
 
 if __name__=='__main__':
  if sys.argv[1:]==['--cleanup']:cleanup(*identity())
+ elif sys.argv[1:]==['--preflight']:
+  identity();prefix_binding(ROOT);print('OWNED_TLS120_SOURCE_BINDING279_PASS',flush=True)
  elif sys.argv[1:]==['--inside']:
   sys.path[:0]=['/qa108/src/rebuild/qa/next108']
   import native_combined119
-  proof=json.loads(Path(__file__).with_name('owned_tls120_prefix7.json').read_text())
-  assert proof['run']==49204628557 and proof['job']==151369910384 and proof['workflow_conclusion']=='failure'
-  assert len(proof['checks'])==7 and all(x['status']=='PASS'for x in proof['checks'])
-  for path,expected in proof['unchanged_git_blobs'].items():
-   raw=(ROOT/path).read_bytes();assert hashlib.sha1(b'blob '+str(len(raw)).encode()+b'\0'+raw).hexdigest()==expected,path
-  reuse={k:proof[k]for k in('run','job','candidate','workflow_conclusion','checks')}
-  try:native_combined119.inside(lambda ctx:callback(ctx,reused_prefix=reuse))
+  try:
+   reuse=prefix_binding(ROOT)
+   native_combined119.inside(lambda ctx:callback(ctx,reused_prefix=reuse))
   except BaseException as e:
    print('OWNED_TLS120_FAILURE='+json.dumps(dict(error_type=type(e).__name__)),flush=True);raise
  else:assert not sys.argv[1:];host()
