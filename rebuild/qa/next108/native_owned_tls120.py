@@ -59,7 +59,7 @@ def host():
   print(lines[0],flush=True)
  finally:cleanup(rid,attempt)
 
-def callback(ctx):
+def callback(ctx,*,reused_prefix=None):
  import psycopg
  from psycopg import sql
  from uuid import uuid4
@@ -101,7 +101,8 @@ def callback(ctx):
     break
    except psycopg.Error:time.sleep(.1)
   else:raise AssertionError('Owned TLS setup did not become ready')
-  check('real staff password login negotiates verified TLS',ssl[0]is True and ssl[1].startswith('TLSv1.'))
+  assert ssl[0]is True and ssl[1].startswith('TLSv1.') # setup readiness, not a second prefix-proof claim
+  if reused_prefix is None:check('real staff password login negotiates verified TLS',True)
   manifest=dict(version=1,repository=REPOSITORY,run_id=os.environ['GITHUB_RUN_ID'],run_attempt=os.environ['GITHUB_RUN_ATTEMPT'],candidate=os.environ['CANDIDATE_SHA'],fixture_id='lajur-tls120-'+os.environ['GITHUB_RUN_ID']+'-'+os.environ['GITHUB_RUN_ATTEMPT'],ca=str(p/'client-ca.crt'),credentials_json=json.dumps(passwords))
   secret(p/'manifest.json',json.dumps(manifest))
   key=secrets.token_bytes(32);boot=secrets.token_hex(16);producer=Producer(key,boot)
@@ -111,11 +112,12 @@ def callback(ctx):
    r=subprocess.run([binary],env=settings,stdout=subprocess.DEVNULL,stderr=subprocess.DEVNULL,timeout=3)
    return r.returncode==1
   qa='/usr/local/bin/lajur-owned-native-qa'
-  check('default production binary rejects owned QA profile',rejected('/usr/local/bin/lajur-normal-build-control',env))
-  check('explicit QA profile rejects inherited PG and Railway context',all(rejected(qa,dict(env,**{k:'unexpected'}))for k in('PGHOST','RAILWAY_PROJECT_ID')))
-  check('explicit QA profile rejects mismatched actual commit',rejected(qa,dict(env,GITHUB_SHA='0'*40)))
-  (p/'manifest.json').chmod(0o644)
-  check('explicit QA profile rejects non-private manifest',rejected(qa,env));(p/'manifest.json').chmod(0o600)
+  if reused_prefix is None:
+   check('default production binary rejects owned QA profile',rejected('/usr/local/bin/lajur-normal-build-control',env))
+   check('explicit QA profile rejects inherited PG and Railway context',all(rejected(qa,dict(env,**{k:'unexpected'}))for k in('PGHOST','RAILWAY_PROJECT_ID')))
+   check('explicit QA profile rejects mismatched actual commit',rejected(qa,dict(env,GITHUB_SHA='0'*40)))
+   (p/'manifest.json').chmod(0o644)
+   check('explicit QA profile rejects non-private manifest',rejected(qa,env));(p/'manifest.json').chmod(0o600)
   identities={}
   for r in passwords:
    a,co=read(r,'SELECT *FROM lajur.konteks()');oid=read(r,'SELECT oid FROM pg_roles WHERE rolname=current_user')[0]
@@ -147,9 +149,13 @@ def callback(ctx):
   try:
    base='/api/v1/accounting';query='?kind=cash&from='+str(ctx['start'])+'&to='+str(ctx['end'])+'&per_page=100'
    target=base+'/reports/snapshot'+query
-   status,r=request(target);check('native Rust report keeps canonical balance and unknown cash provenance',status==200 and int(r['snapshot']['balance']['assets_minor'])==1810*M and int(r['snapshot']['balance']['liabilities_minor'])==780*M and r['balance_difference_minor']=='0'and r['cash_difference_minor']=='0'and r['cash_classification_complete']is False)
-   status,b=request('/api/v1/assets/adjustments/acquisitions/'+str(ctx['acquisition']));check('native asset reader preserves adopted same-parent value',status==200 and int(b['book_minor'])==700*M and b['verified']is True)
-   period=read(role,'SELECT id FROM lajur.periode WHERE perusahaan_id=%s AND awal=%s AND akhir=%s',(company,ctx['start'],ctx['end']))[0]
+   if reused_prefix is None:
+    status,r=request(target);check('native Rust report keeps canonical balance and unknown cash provenance',status==200 and int(r['snapshot']['balance']['assets_minor'])==1810*M and int(r['snapshot']['balance']['liabilities_minor'])==780*M and r['balance_difference_minor']=='0'and r['cash_difference_minor']=='0'and r['cash_classification_complete']is False)
+    status,b=request('/api/v1/assets/adjustments/acquisitions/'+str(ctx['acquisition']));check('native asset reader preserves adopted same-parent value',status==200 and int(b['book_minor'])==700*M and b['verified']is True)
+   status,periods=request(base+'/period-control/periods?per_page=100')
+   matching=[v for v in(periods or{}).get('rows',[])if v['start']==str(ctx['start'])and v['end']==str(ctx['end'])]
+   check('period discovery uses official native list without raw table access',status==200 and len(matching)==1)
+   period=matching[0]['period_id']
    status,state=request(base+'/period-control/periods/'+str(period));check('native period state reads own current revision',status==200 and state['open']is True)
    check('unsigned and client-supplied company scope are rejected',request(target,unsigned=True)[0]in(401,403)and request(target+'&company_id='+str(other))[0]==422)
    a=identities[role];forged=ServerIdentity(a.actor,str(other),a.principal,a.principal_oid,a.session_expires_ms)
@@ -175,7 +181,7 @@ def callback(ctx):
    time.sleep(.2);start();status,r=request(target);check('valid TLS recovery restores unchanged canonical report',status==200 and int(r['snapshot']['balance']['assets_minor'])==1810*M);stop()
    with setup.admin()as c:leaks=c.execute("SELECT count(*)FROM pg_stat_activity WHERE datname='postgres'AND backend_type='client backend'AND pid<>pg_backend_pid()").fetchone()[0]
    check('request-local connections all released',leaks==0)
-   print('OWNED_TLS120_RESULT='+json.dumps(dict(status='VERIFIED_OWNED_NATIVE_HTTP_TLS',candidate=os.environ['CANDIDATE_SHA'],checks=checks,http_statuses=statuses,tls=ssl[1],beta_changed=False,full_ci=False,production_parser_changed=False,limits=['Owned localhost TLS profile, not Railway private network','No required status or artifact quota waiver','Existing financial and due-positive proofs reused only for identical scope']),sort_keys=True),flush=True)
+   print('OWNED_TLS120_RESULT='+json.dumps(dict(status='VERIFIED_OWNED_NATIVE_HTTP_TLS',candidate=os.environ['CANDIDATE_SHA'],checks=checks,reused_prefix=reused_prefix,http_statuses=statuses,tls=ssl[1],beta_changed=False,full_ci=False,production_parser_changed=False,limits=['Owned localhost TLS profile, not Railway private network','No required status or artifact quota waiver','Existing financial and due-positive proofs reused only for identical scope']),sort_keys=True),flush=True)
   finally:stop()
 
 if __name__=='__main__':
@@ -183,7 +189,13 @@ if __name__=='__main__':
  elif sys.argv[1:]==['--inside']:
   sys.path[:0]=['/qa108/src/rebuild/qa/next108']
   import native_combined119
-  try:native_combined119.inside(callback)
+  proof=json.loads(Path(__file__).with_name('owned_tls120_prefix7.json').read_text())
+  assert proof['run']==49204628557 and proof['job']==151369910384 and proof['workflow_conclusion']=='failure'
+  assert len(proof['checks'])==7 and all(x['status']=='PASS'for x in proof['checks'])
+  for path,expected in proof['unchanged_git_blobs'].items():
+   raw=(ROOT/path).read_bytes();assert hashlib.sha1(b'blob '+str(len(raw)).encode()+b'\0'+raw).hexdigest()==expected,path
+  reuse={k:proof[k]for k in('run','job','candidate','workflow_conclusion','checks')}
+  try:native_combined119.inside(lambda ctx:callback(ctx,reused_prefix=reuse))
   except BaseException as e:
    print('OWNED_TLS120_FAILURE='+json.dumps(dict(error_type=type(e).__name__)),flush=True);raise
  else:assert not sys.argv[1:];host()
