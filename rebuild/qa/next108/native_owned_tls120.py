@@ -40,8 +40,8 @@ def host():
  try:
   run(['docker','run','-d','--name',name,'--label','lajur.qa.run='+rid,'--label','lajur.qa.scope=owned-tls120',
    '--network','none','--cpus','.5','--memory','500000000','-e','POSTGRES_PASSWORD='+secrets.token_urlsafe(36),
-   '-e','POSTGRES_INITDB_ARGS=--auth-local=peer --auth-host=scram-sha-256','--entrypoint','/usr/local/bin/docker-entrypoint.sh',image,
-   'postgres','-c','listen_addresses=localhost','-c','unix_socket_permissions=0770'])
+   '-e','POSTGRES_INITDB_ARGS=--auth-local=peer --auth-host=scram-sha-256','--entrypoint','/bin/bash',image,
+   '/usr/local/bin/lajur-owned-tls120-entrypoint'])
   for _ in range(150):
    if subprocess.run(['docker','exec','--user','postgres',name,'pg_isready','-h','/var/run/postgresql','-U','postgres'],capture_output=True).returncode==0:break
    time.sleep(.1)
@@ -87,7 +87,13 @@ def callback(ctx):
    c.execute(sql.SQL('ALTER SYSTEM SET ssl_cert_file={}').format(sql.Literal(str(p/'server.crt'))))
    c.execute(sql.SQL('ALTER SYSTEM SET ssl_key_file={}').format(sql.Literal(str(p/'server.key'))))
    c.execute(sql.SQL('ALTER SYSTEM SET hba_file={}').format(sql.Literal(str(p/'pg_hba.conf'))))
-   c.execute('ALTER SYSTEM SET ssl=on');c.execute('SELECT pg_reload_conf()')
+   c.execute('ALTER SYSTEM SET ssl=on')
+  # The unchanged physical installer requires NO listener. Its genuine source,
+  # owner/nonce and immutable installation have already finished before this
+  # explicit, approved QA-only transport phase. Restart only this disposable
+  # postmaster to enable its own loopback; never alter the physical guard.
+  assert os.environ['PGDATA'].startswith('/var/lib/postgresql/')
+  run(['pg_ctl','-D',os.environ['PGDATA'],'-w','restart','-o','-c listen_addresses=localhost -c unix_socket_permissions=0770'],60)
   for _ in range(50):
    try:
     with psycopg.connect(host='localhost',dbname='postgres',user=role,password=passwords[role],sslmode='verify-full',sslrootcert=str(p/'ca.crt'),connect_timeout=2)as c:
@@ -99,7 +105,7 @@ def callback(ctx):
   manifest=dict(version=1,repository=REPOSITORY,run_id=os.environ['GITHUB_RUN_ID'],run_attempt=os.environ['GITHUB_RUN_ATTEMPT'],candidate=os.environ['CANDIDATE_SHA'],fixture_id='lajur-tls120-'+os.environ['GITHUB_RUN_ID']+'-'+os.environ['GITHUB_RUN_ATTEMPT'],ca=str(p/'client-ca.crt'),credentials_json=json.dumps(passwords))
   secret(p/'manifest.json',json.dumps(manifest))
   key=secrets.token_bytes(32);boot=secrets.token_hex(16);producer=Producer(key,boot)
-  env={k:v for k,v in os.environ.items()if not k.startswith(('PG','RAILWAY_','LAJUR_'))}
+  env={k:v for k,v in os.environ.items()if not k.startswith(('PG','POSTGRES_','RAILWAY_','LAJUR_'))}
   env.update(LAJUR_NATIVE_SCOPE='OWNED_ACTIONS_TLS_ONLY',LAJUR_OWNED_TLS_MANIFEST=str(p/'manifest.json'),LAJUR_INTERNAL_KEY=encode(key),LAJUR_INTERNAL_BOOT=boot)
   def rejected(binary,settings):
    r=subprocess.run([binary],env=settings,stdout=subprocess.DEVNULL,stderr=subprocess.DEVNULL,timeout=3)
