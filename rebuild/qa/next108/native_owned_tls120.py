@@ -93,7 +93,7 @@ def callback(ctx):
   # explicit, approved QA-only transport phase. Restart only this disposable
   # postmaster to enable its own loopback; never alter the physical guard.
   assert os.environ['PGDATA'].startswith('/var/lib/postgresql/')
-  run(['pg_ctl','-D',os.environ['PGDATA'],'-w','restart','-o','-c listen_addresses=localhost -c unix_socket_permissions=0770'],60)
+  run(['pg_ctl','-D',os.environ['PGDATA'],'-w','restart','-l',str(p/'owned-postmaster.log'),'-o','-c listen_addresses=localhost -c unix_socket_permissions=0770'],60)
   for _ in range(50):
    try:
     with psycopg.connect(host='localhost',dbname='postgres',user=role,password=passwords[role],sslmode='verify-full',sslrootcert=str(p/'ca.crt'),connect_timeout=2)as c:
