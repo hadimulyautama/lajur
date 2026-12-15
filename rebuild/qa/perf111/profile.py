@@ -193,7 +193,11 @@ def inside():
   with setup.admin()as c:
    c.execute('BEGIN ISOLATION LEVEL REPEATABLE READ READ ONLY')
    plan=c.execute('EXPLAIN(ANALYZE,BUFFERS,TIMING FALSE,FORMAT JSON) '+projection.QUERY,params).fetchone()[0][0]
-   projection_plan=dict(planning_ms=plan['Planning Time'],execution_ms=plan['Execution Time'],root_node=plan['Plan']['Node Type'],shared_hits=plan['Plan'].get('Shared Hit Blocks'),shared_reads=plan['Plan'].get('Shared Read Blocks'),scopes=len(selected))
+   projection_plan=dict(planning_ms=plan['Planning Time'],execution_ms=plan['Execution Time'],root_node=plan['Plan']['Node Type'],shared_hits=plan['Plan'].get('Shared Hit Blocks'),shared_reads=plan['Plan'].get('Shared Read Blocks'),scopes=len(selected),estimated_cost=plan['Plan']['Total Cost'],jit=plan.get('JIT'),temp_read_blocks=plan['Plan'].get('Temp Read Blocks'),temp_written_blocks=plan['Plan'].get('Temp Written Blocks'))
+   control=projection.QUERY.replace('AS s(key text,relations jsonb,functions jsonb) LIMIT 32),','AS s(key text,relations jsonb,functions jsonb)),')
+   oldplan=c.execute('EXPLAIN(ANALYZE,BUFFERS,TIMING FALSE,FORMAT JSON) '+control,params).fetchone()[0][0]
+   projection_plan['unbounded_control']=dict(query_sha256=digest(control),execution_ms=oldplan['Execution Time'],planning_ms=oldplan['Planning Time'],estimated_cost=oldplan['Plan']['Total Cost'],jit=oldplan.get('JIT'))
+   check('Bounded projection is identical to unbounded31-scope control',c.execute(projection.QUERY,params).fetchall()==c.execute(control,params).fetchall())
    c.execute('ROLLBACK')
   # Source seed only: ordinary current local business date, canonical manual writer.
   roots={};tokens={};csrf=secrets.token_urlsafe(36)
@@ -315,7 +319,7 @@ def host():
   prior='a7d20a7e1f8e24dd8b33428a8600c138cc06ea01'
   same=not run(['git','diff','--name-only',prior,head,'--','rebuild/app/metadata_catalogue.py','rebuild/app/read_snapshot95.py','rebuild/app/jadwal_runner.py','rebuild/app/main.py','rebuild/tests/test_metadata_catalogue111.py']).strip()
   if not same:run(['docker','exec','--user','postgres',name,'/usr/local/bin/python','-B','/qa108/src/rebuild/tests/test_metadata_catalogue111.py'],timeout=60)
-  (out/'unit.json').write_text(json.dumps(dict(status='REUSED_PASS'if same else'PASS',tests=7,proof_run=49600874983 if same else os.environ['GITHUB_RUN_ID'],scope='current76 metadata keys and unchanged lifetime boundaries')))
+  (out/'unit.json').write_text(json.dumps(dict(status='REUSED_PASS'if same else'PASS',tests=8,proof_run=49600874983 if same else os.environ['GITHUB_RUN_ID'],scope='current76 metadata keys and unchanged lifetime boundaries')))
   raw=run(['docker','exec','--user','postgres','-e','LAJUR_NATIVE_SCOPE=OWNED_ACTIONS_SOCKET_ONLY','-e','GITHUB_RUN_ID='+os.environ['GITHUB_RUN_ID'],'-e','CANDIDATE_SHA='+head,name,'/usr/local/bin/python','-B','/qa108/src/rebuild/qa/perf111/profile.py','--inside'],timeout=900)
   lines=[s for s in raw.splitlines()if s.startswith(('PERF111_RESULT=','PERF111_PROGRESS='))]
   result=[s for s in lines if s.startswith('PERF111_RESULT=')];assert len(result)==1

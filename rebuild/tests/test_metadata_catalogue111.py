@@ -54,6 +54,11 @@ class Delta(unittest.TestCase):
   catalogue.rows[_key(v76.FOOTPRINT,None)]=(True,)
   self.assertIsNotNone(p.request(catalogue,key))
   self.assertIsNone(p._scope(key[0]+' '))
+ def test_input_bound_never_discards_a_supported_scope(self):
+  from app import catalogue_projection111 as p
+  keys=tuple((p.SHAPE.replace('__RELATIONS__',"'synthetic_"+str(i)+"'").replace('__FUNCTIONS__',"'f'"),'null')for i in range(33))
+  self.assertIsNone(p.spec(keys))
+  self.assertIn(' LIMIT 32)',p.QUERY)
  def test_projection_partial_duplicate_and_invalid_hash_fail_closed(self):
   from app import catalogue_projection111 as p
   selected={'a':('query-a','null'),'b':('query-b','null')}

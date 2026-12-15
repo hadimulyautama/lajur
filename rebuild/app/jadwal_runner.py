@@ -45,7 +45,12 @@ async def _one(c,query,params=()):
     return await (await c.execute(query,params)).fetchone()
 def catalogue_checks():
     # Exact SQL allowlist only; every validator still compares its own contract.
-    from .metadata_catalogue import checks
+    try:
+        from .metadata_catalogue import checks
+    except ImportError:
+        # Optional reuse unavailable (for example an isolated transport adapter):
+        # validators still run, with their original SQL and no result reuse.
+        return ()
     return checks()
 async def metadata_ready(validator,connect):
     return await worker_metadata.ready(validator,connect,catalogue_checks())
