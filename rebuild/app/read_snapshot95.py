@@ -6,14 +6,11 @@ reuse. Unlisted reads pass through; transaction/session/cursor escape disables r
 import re
 from psycopg.pq import TransactionStatus
 from .health_catalogue import HealthCatalogue
-from . import financial_startup74,aset_gate62
+from .metadata_catalogue import checks
 
 
 def _checks():
-    return (*financial_startup74.catalogue_checks(),
-            (financial_startup74.FOOTPRINT,None,None),
-            (financial_startup74.AVAILABLE,None,None),
-            (aset_gate62.FOOTPRINT,None,None))
+    return checks()
 
 
 class ReadSnapshot(HealthCatalogue):

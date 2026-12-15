@@ -234,6 +234,10 @@ def health():
             from . import aset_gate62
             from .health_catalogue import HealthCatalogue
             connection.execute('SET TRANSACTION ISOLATION LEVEL REPEATABLE READ READ ONLY')
+            from .metadata_catalogue import checks as metadata_checks
+            # The selector itself validates metadata. Reuse those exact reads in
+            # this same RR/read-only transaction, retaining the selected contract.
+            connection=HealthCatalogue(connection,metadata_checks())
             connection=HealthCatalogue(connection,aset_gate62.contract(connection).catalogue_checks())
             from . import nomor_jurnal_gate as numbering
             if (numbering.configured() or numbering.installed(connection)) and not numbering.ready(connection):

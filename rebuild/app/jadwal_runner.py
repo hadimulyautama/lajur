@@ -44,15 +44,9 @@ async def connection(role=None,*,system=False):
 async def _one(c,query,params=()):
     return await (await c.execute(query,params)).fetchone()
 def catalogue_checks():
-    # This is a query allowlist, never a ready verdict or a pre-executed check.
-    # Legacy validators still execute/compare their own exact contracts. Unknown
-    # catalogue queries pass through, so absence of a newer manifest is safe.
-    try:
-        from . import financial_startup74 as metadata
-    except ImportError:
-        return ()
-    factory=getattr(metadata,'catalogue_checks',None)
-    return tuple(factory()) if factory is not None else ()
+    # Exact SQL allowlist only; every validator still compares its own contract.
+    from .metadata_catalogue import checks
+    return checks()
 async def metadata_ready(validator,connect):
     return await worker_metadata.ready(validator,connect,catalogue_checks())
 async def tick(state,stop,spec,*,connect=connection,budget_seconds=BUDGET_SECONDS,max_events=MAX_EVENTS,min_dispatch_seconds=MIN_DISPATCH_SECONDS):
