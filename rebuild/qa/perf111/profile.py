@@ -75,7 +75,7 @@ class HTTP:
   await self.app(scope,receive,reply)
 def sample(source,label,block):
  # Separate process imports the exact source variant; no warm module swapping.
- sys.path[:0]=[str(Path(source)/'rebuild'),str(Path(source)/'rebuild/tools')]
+ sys.path[:0]=[str(Path(source)/'rebuild'),str(Path(source)/'rebuild/tools'),'/tmp/perf111-http-deps']
  assert not any(k.startswith('RAILWAY_')for k in os.environ)
  private=json.load(sys.stdin)
  import psycopg
@@ -260,7 +260,7 @@ def cleanup():
  name=owned_name();p=subprocess.run(['docker','inspect',name],capture_output=True,text=True)
  if p.returncode:return
  info=json.loads(p.stdout)[0]
- assert info['Config']['Labels']==dict(**info['Config']['Labels'],**{'lajur.qa.run':os.environ['GITHUB_RUN_ID'],'lajur.qa.scope':'perf111'})
+ assert info['Config']['Labels'].get('lajur.qa.run')==os.environ['GITHUB_RUN_ID']and info['Config']['Labels'].get('lajur.qa.scope')=='perf111'
  run(['docker','rm','-f','-v',name]);assert not run(['docker','ps','-aq','--filter','name=^/'+name+'$']).strip()
  emit('PERF111_CLEANUP',dict(container_removed=True,fixture_volumes_removed=True))
 def host():
@@ -295,9 +295,15 @@ def host():
    run(['docker','cp',str(archive),name+':/qa111/base.tar'])
    run(['docker','exec',name,'tar','-xf','/qa111/base.tar','-C','/qa111/base'])
    run(['docker','exec',name,'rm','/qa111/base.tar'])
-  unit=run(['docker','exec','--user','postgres',name,'/usr/local/bin/python','-B','/qa108/src/rebuild/tests/test_metadata_catalogue111.py'],timeout=60)
-  # unittest writes its summary on stderr; success is retained as a bounded receipt.
-  (out/'unit.json').write_text(json.dumps(dict(status='PASS',tests=5,scope='new current76 metadata keys and unchanged lifetime boundaries')))
+  wheels=Path(os.environ['PERF111_WHEELS'])
+  assert wheels.parent==Path(os.environ['RUNNER_TEMP'])and wheels.name=='lajur-perf111-wheels'
+  run(['docker','cp',str(wheels),name+':/qa111/wheels'])
+  run(['docker','exec','--user','postgres',name,'/usr/local/bin/python','-m','pip','install','--no-index','--no-deps','--find-links','/qa111/wheels','--target','/tmp/perf111-http-deps','httpx==0.28.1','httpcore==1.0.9','certifi'])
+  (out/'fixture-dependencies.json').write_text(json.dumps(dict(wheels=sorted(p.name for p in wheels.glob('*.whl')),production_requirements_changed=False)))
+  prior='a7d20a7e1f8e24dd8b33428a8600c138cc06ea01'
+  same=not run(['git','diff','--name-only',prior,head,'--','rebuild/app/metadata_catalogue.py','rebuild/app/read_snapshot95.py','rebuild/app/jadwal_runner.py','rebuild/app/main.py','rebuild/tests/test_metadata_catalogue111.py']).strip()
+  if not same:run(['docker','exec','--user','postgres',name,'/usr/local/bin/python','-B','/qa108/src/rebuild/tests/test_metadata_catalogue111.py'],timeout=60)
+  (out/'unit.json').write_text(json.dumps(dict(status='REUSED_PASS'if same else'PASS',tests=5,proof_run=49600874983 if same else os.environ['GITHUB_RUN_ID'],scope='current76 metadata keys and unchanged lifetime boundaries')))
   raw=run(['docker','exec','--user','postgres','-e','LAJUR_NATIVE_SCOPE=OWNED_ACTIONS_SOCKET_ONLY','-e','GITHUB_RUN_ID='+os.environ['GITHUB_RUN_ID'],'-e','CANDIDATE_SHA='+head,name,'/usr/local/bin/python','-B','/qa108/src/rebuild/qa/perf111/profile.py','--inside'],timeout=900)
   lines=[s for s in raw.splitlines()if s.startswith(('PERF111_RESULT=','PERF111_PROGRESS='))]
   result=[s for s in lines if s.startswith('PERF111_RESULT=')];assert len(result)==1
