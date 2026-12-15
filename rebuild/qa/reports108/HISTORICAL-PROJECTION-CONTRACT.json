@@ -1,0 +1,52 @@
+{
+  "status": "DRAFT_REQUIRES_INTEGRATOR_REVIEW_NOT_IMPLEMENTED",
+  "base": "1308f6f714f8dc7afa482610ac80d4ef99113ece",
+  "name": "unassigned read-only historical cash provenance projection",
+  "migration_or_registry_number": null,
+  "storage_changes": false,
+  "raw_select_grants": false,
+  "writer_changes": false,
+  "purpose": "Expose only existing immutable source allocations for the owner version of each posted cash journal; no new inferred accounting policy",
+  "request": {
+    "tenant": "derive from lajur.konteks, never trust a client company parameter",
+    "journal_ids": "server report snapshot IDs, bounded page max500 proposed",
+    "date_range": "same canonical journal DATE cutoff; same RR/RO transaction across pages"
+  },
+  "response": [
+    "company_id",
+    "journal_id",
+    "journal_on",
+    "source_module",
+    "event_id",
+    "source_version_or_revision",
+    "cash_leg_id",
+    "leg_kind",
+    "original_leg_id",
+    "cash_account",
+    "actual_cash_debit_minor",
+    "actual_cash_credit_minor",
+    "allocations:[allocation_id,document_id,registry_kind,economic_scope,amount_minor,origin_snapshot_fingerprint]"
+  ],
+  "invariants": [
+    "Use version/leg that owns journal; never latest document state",
+    "Same-tenant FK across every link; return no foreign IDs",
+    "Return all posted catat/balik/ganti in range; preserve sign and original lineage",
+    "sum allocations exactly matches the actual cash leg; no fee field fabrication",
+    "Do not return a derived payment71 alias and underlying leg71 as separate claims",
+    "Unknown/missing/ambiguous source explicit; never coerce from label/account/memo/amount",
+    "No ledger/receipt mutation, no replay action, no synthetic seed receipt accepted",
+    "Reuse existing role/context guards and SECURITY DEFINER conventions if needed; no raw SELECT or owner role to app",
+    "New function changes catalogue/seal: integrator must choose registry/migration slot and prove startup75 successor + legacy reader/rollback before integration"
+  ],
+  "owner": "TimSatu via Jimmy; notify functional reader prerequisite before building",
+  "acceptance": [
+    "same December posted fixture IDs, not reseed",
+    "mixed stock+asset batch allocations CFO/CFI exact",
+    "refund goods vs asset, DP65/70 economic source discrimination",
+    "original/balik/ganti at historical date, inactive document still historical",
+    "duplicate/overlap/amount mismatch fail closed for classification",
+    "two tenants/role revocation/partial reader unavailable",
+    "no writer/audit/ledger row change; strict registry/readiness unchanged"
+  ],
+  "outside_projection_scope": "Manual owner funding/loans lack economic-purpose metadata; exposing history cannot create absent evidence. Notify Jimmy before a new purpose/classification foundation; do not build it in this patch."
+}

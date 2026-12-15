@@ -1,0 +1,27 @@
+{
+  "status": "CONTRACT_ACCEPTED_NOT_RERUN",
+  "case_id": "RECON-NEXT108-DEC",
+  "reported_draft": "5367064 / #110 (private; GitHub lookup404, not retried)",
+  "local_tim1_head_readback": "7c51a74547cad78024c3bd2130b204cc734ee6de",
+  "verified_oracle_receipt": "VERIFIED_ORACLE_ONLY",
+  "checks_reused": 26,
+  "native_business_postings_available": false,
+  "opening_balance_is_brought_forward": true,
+  "period": "2026-12",
+  "timezone": "Asia/Jakarta",
+  "artifacts": {
+    "SHARED-ORACLE-DEC.json": {
+      "sha256": "28a211771e0b8fec083123d4645ee592a1b172a0ed9ff2c267f7f2fdd88b07dd",
+      "bytes": 3302
+    },
+    "SHARED-ORACLE-RESULT.json": {
+      "sha256": "66ff49e5efcb186cc1d71c58f8a951a5783c3666e5f052b493d9067394c996fe",
+      "bytes": 3383
+    },
+    "NATIVE-RANGE-RESULT.json": {
+      "sha256": "d2831bf024f9250bbd43b3a9b7267a7e558c792e56480deaa29e5536cea62f36",
+      "bytes": 21025
+    }
+  },
+  "remaining": "Bind same canonical posted journal IDs and before-start opening receipt via TimSatu; do not treat QA cash_flow array as production classifier"
+}

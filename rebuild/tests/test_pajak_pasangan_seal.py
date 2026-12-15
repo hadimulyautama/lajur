@@ -6,7 +6,7 @@ import sys
 import unittest
 from unittest.mock import patch
 sys.path.insert(0,str(Path(__file__).resolve().parents[1]))
-from app import pajak_pasangan_startup as pair,financial_startup74 as financial
+from app import pajak_pasangan_startup as pair,financial_startup74 as financial,next110_startup as next110
 from app import aset_gate62 as asset,rekonsiliasi_bank_gate as bank
 from app import lot_startup72 as lot,payment_correction_startup73 as correction
 from app import role_login_gate as login
@@ -19,7 +19,7 @@ class Row:
 class Connection:
     def __init__(self,overrides=None):
         self.rows={q:(e,)for q,_,e in pair.catalogue_checks()}
-        self.rows.update({pair.FOOTPRINT:(True,),financial.FOOTPRINT:(True,),asset.FOOTPRINT:(True,),
+        self.rows.update({next110.FOOTPRINT:(False,),pair.FOOTPRINT:(True,),financial.FOOTPRINT:(True,),asset.FOOTPRINT:(True,),
                           bank.FOOTPRINT:(True,),bank.STARTUP_FOOTPRINT:(True,),correction.FOOTPRINT:(True,),
                           login.REGISTRY_EXISTS:(True,),login.REGISTRY:(login.contract.MIGRATION_SHA,),
                           QUERY.replace(login.TOKEN,login.STRICT):(True,True,False),

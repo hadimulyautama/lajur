@@ -5,6 +5,10 @@ use serde::{
 };
 use std::{collections::BTreeMap, env, path::PathBuf, sync::Arc};
 
+// Explicit, non-default owned-fixture contract. Deployment never enables it.
+#[cfg(feature = "owned-native-qa")]
+pub mod owned_fixture;
+
 pub struct Database {
     #[cfg(test)]
     pub(crate) block_connections_in_unit_tests: bool,

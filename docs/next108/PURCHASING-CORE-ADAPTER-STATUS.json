@@ -1,0 +1,36 @@
+{
+  "status": "VERIFIED_NATIVE_CORE_BINDING_COMPILE_ONLY_NOT_BUSINESS_OR_RELEASE_PROOF",
+  "patches": [
+    {
+      "signature": "lajur.simpan_dokumen_pembelian65(uuid,uuid,uuid,integer,text,text,jsonb,uuid,text)",
+      "before_sha256": "eebab3ebb548dba29a0718997adb3e9ca05ae609a4b68fb68bb25417f92b9a03",
+      "after_sha256": "0c6421a0df503c83025ef55b5124fa2d518186ef84753dd955e680a75408c973"
+    },
+    {
+      "signature": "lajur.simpan_keuangan_pembelian65(uuid,uuid,uuid,text,jsonb,uuid,text)",
+      "before_sha256": "4c11126333e842486626d56cf3da5b9c5008c7a0d995d235a644d86c09d6a8f2",
+      "after_sha256": "bd452cfc2640876eab663785f39a5349dff322fea06f4d107003322b32348317"
+    },
+    {
+      "signature": "lajur._snapshot_keuangan_pembelian65(uuid,uuid,text,jsonb,uuid)",
+      "before_sha256": "aa5bb2b6a038ef2dcb0c88035187ef306f4513e1c0d8b503ad46a55a49f13304",
+      "after_sha256": "13eef28e42dc882d8e2eaee6911bd29aaad983d2aaafe863430ed1046e89840a"
+    },
+    {
+      "signature": "lajur._sumber_tagihan_inti68_69(uuid,uuid)",
+      "before_sha256": "9daa77bdcd6190719bdd6da1c99c87049e80ca416dc2da3fa524ecf7b753b5e2",
+      "after_sha256": "14bd713d6417a934a2e5ff362d617063178da93058b8c84ce771bb1ff5066228"
+    }
+  ],
+  "remaining": [
+    "Native75 source binding and positive financial writer/isolation/retry/race/rollback",
+    "Native typed source reversal/dependency proof and return-route fence",
+    "Readiness action and closing pending-source wiring",
+    "Combined registry/worker fence and compatible rollback"
+  ],
+  "native_compile": {
+    "candidate": "313a450b097930b5baba4980c1df28f76e5060c2",
+    "run": 49082000699,
+    "job": 150978908741
+  }
+}

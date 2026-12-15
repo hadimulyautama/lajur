@@ -9,7 +9,7 @@ from uuid import uuid4
 import os,sys
 from starlette.datastructures import FormData
 sys.path.insert(0,str(Path(__file__).resolve().parents[1]))
-from app import aset_adapter62 as release,aset_register as register,aset_pengaturan62 as profile
+from app import aset_adapter62 as release,aset_register as register,aset_pengaturan62 as profile,period_control_startup as successor
 from app import aset_penerimaan as evidence,aset_susut as book,aset_susut_posting as posting,aset_susut_koreksi as correction
 from app import aset_register_gate,aset_nonstok_gate,aset_penawaran_gate,aset_penerimaan_gate,aset_request_gate,aset_susut_gate,aset_susut_posting_gate,aset_susut_koreksi_gate
 
@@ -138,7 +138,7 @@ class BoundedBookList(TestCase):
     def test_summary_receives_only_rendered_window_and_holds_unverified_value(self):
         a,b,c=uuid4(),uuid4(),uuid4();items=[dict(id=a),dict(id=b),dict(id=c)]
         connection=Connection([(a,uuid4(),1,Decimal(10000),Decimal(3000),True),(b,uuid4(),1,Decimal(20000),Decimal(100),False)])
-        with patch.object(release,'formal',return_value=True),patch.object(register,'_return_projection_available',return_value=False):register._book_summaries(connection,items)
+        with patch.object(successor,'MODULE',None),patch.object(release,'formal',return_value=True),patch.object(register,'_return_projection_available',return_value=False):register._book_summaries(connection,items)
         self.assertEqual(len(connection.calls),1);self.assertEqual(connection.calls[0][1],([a,b,c],[a,b,c],[a,b,c]))
         self.assertEqual(items[0]['book_value'],7000);self.assertIs(type(items[0]['book_value']),int);self.assertTrue(items[0]['book_verified'])
         self.assertIsNone(items[1]['book_value']);self.assertFalse(items[1]['book_verified']);self.assertFalse(items[2]['capitalized'])
@@ -146,7 +146,7 @@ class BoundedBookList(TestCase):
     def test_missing_or_multiple_recognition_never_reports_verified_book_value(self):
         a,b=uuid4(),uuid4();items=[dict(id=a),dict(id=b)]
         c=Connection([(a,uuid4(),0,None,0,False),(b,uuid4(),2,30000,0,True)])
-        with patch.object(release,'formal',return_value=True),patch.object(register,'_return_projection_available',return_value=False):register._book_summaries(c,items)
+        with patch.object(successor,'MODULE',None),patch.object(release,'formal',return_value=True),patch.object(register,'_return_projection_available',return_value=False):register._book_summaries(c,items)
         self.assertFalse(items[0]['capitalized']);self.assertIsNone(items[1]['capitalized'])
         self.assertTrue(all(i['book_value']is None and not i['book_verified']for i in items))
 

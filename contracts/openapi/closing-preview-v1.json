@@ -174,7 +174,9 @@
             "enum": [
               "prepaid41",
               "biaya58",
-              "aset62"
+              "aset62",
+              "aset_penyesuaian",
+              "sumber_perbaikan"
             ]
           },
           "document_id": {
@@ -189,7 +191,8 @@
             "minimum": 1
           },
           "book_date": {
-            "type": "string"
+            "type": "string",
+            "description": "Actual canonical date; an unresolved recognized improvement source may precede the selected period. It must not be hidden or shifted."
           },
           "label": {
             "type": "string"

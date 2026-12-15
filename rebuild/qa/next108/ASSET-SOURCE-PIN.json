@@ -1,0 +1,43 @@
+{
+  "status": "IMPORTED_HANDOFF_WITH_EXPLICIT_INTEGRATOR_SYNTAX_DELTA_NOT_NATIVE_ADOPTED",
+  "source_commit": "8cd3664dd20e387bf71b02b117eef4ac574f2e63",
+  "parent": "c9df0a7b84c298fe63e7d30506208cd9177a790a",
+  "pins": {
+    "rebuild/qa/aset_tetap/adjustment108/native/00_store.sql": "3dc1885db6eebfbc6d7d8ca3e34274198d2de79976040df49c6a88dbc4503c69",
+    "rebuild/qa/aset_tetap/adjustment108/native/01_helpers.sql": "e13e09a16c1cf2699c69403ae90022688f0d78df811349ff44a4514063633dec",
+    "rebuild/qa/aset_tetap/adjustment108/native/02_book.sql": "f1ecc74347707dd4de9ab64e8feb619057624dff5cf5480eb1c54839446d0405",
+    "rebuild/qa/aset_tetap/adjustment108/native/03_compute.sql": "00c56368c2b8025ffd7bfca3db4f42ff6f718d8ed904317a500295cf988bdd3d",
+    "rebuild/qa/aset_tetap/adjustment108/native/04_operations.sql": "2f8d67d5f2f1d9da356caaaca515455c1e379b986000d3ee4be5eb70ff6492bc",
+    "rebuild/qa/aset_tetap/adjustment108/native/05_component_posting.sql": "41a05200924bb794e89adef5b60e62b7b2445104033367f45910794c658c2159",
+    "rebuild/qa/aset_tetap/adjustment108/native/06_register_projection.sql": "9ebae7bebd8bdab23353e5578d67524c8762d556fc79aa3ff6acb07d06b346ef",
+    "rebuild/qa/aset_tetap/adjustment108/native/07_closing_inputs.sql": "117914fb0f4d567039bf67a1e81d29125259fef9f4ac70e72f685c35726d3793",
+    "rebuild/qa/aset_tetap/adjustment108/native/08_legacy_book_input.sql": "2904f4dfa0a307e7cbc302853fadeeb25b984950944ca52806fddbff8fc7152f",
+    "rebuild/qa/aset_tetap/adjustment108/native/09_integrator_hooks.sql": "4927168a50f440ea9ec3fffaffa0577b074caa785fbc090d114b006c6f7f9ed8",
+    "rebuild/qa/aset_tetap/adjustment108/native/10_journal_events.sql": "3ea93dc3b757316fce2ee489a3414d2c1b12ce417c586c35f6b7c6e223a468b4"
+  },
+  "limits": [
+    "Only11 native fragments imported; no Inventory replay, app mount, registry or grant",
+    "Canonical ports and same-parent source allocation are incomplete; no posting proof"
+  ],
+  "handoff_pins": {
+    "rebuild/qa/aset_tetap/adjustment108/native/00_store.sql": "3dc1885db6eebfbc6d7d8ca3e34274198d2de79976040df49c6a88dbc4503c69",
+    "rebuild/qa/aset_tetap/adjustment108/native/01_helpers.sql": "312884efd18430dc0ad9b51385496a6ccf1e8b36764ac1e425a90c8460780905",
+    "rebuild/qa/aset_tetap/adjustment108/native/02_book.sql": "f1ecc74347707dd4de9ab64e8feb619057624dff5cf5480eb1c54839446d0405",
+    "rebuild/qa/aset_tetap/adjustment108/native/03_compute.sql": "00c56368c2b8025ffd7bfca3db4f42ff6f718d8ed904317a500295cf988bdd3d",
+    "rebuild/qa/aset_tetap/adjustment108/native/04_operations.sql": "2f8d67d5f2f1d9da356caaaca515455c1e379b986000d3ee4be5eb70ff6492bc",
+    "rebuild/qa/aset_tetap/adjustment108/native/05_component_posting.sql": "41a05200924bb794e89adef5b60e62b7b2445104033367f45910794c658c2159",
+    "rebuild/qa/aset_tetap/adjustment108/native/06_register_projection.sql": "9ebae7bebd8bdab23353e5578d67524c8762d556fc79aa3ff6acb07d06b346ef",
+    "rebuild/qa/aset_tetap/adjustment108/native/07_closing_inputs.sql": "117914fb0f4d567039bf67a1e81d29125259fef9f4ac70e72f685c35726d3793",
+    "rebuild/qa/aset_tetap/adjustment108/native/08_legacy_book_input.sql": "2904f4dfa0a307e7cbc302853fadeeb25b984950944ca52806fddbff8fc7152f",
+    "rebuild/qa/aset_tetap/adjustment108/native/09_integrator_hooks.sql": "4927168a50f440ea9ec3fffaffa0577b074caa785fbc090d114b006c6f7f9ed8",
+    "rebuild/qa/aset_tetap/adjustment108/native/10_journal_events.sql": "3ea93dc3b757316fce2ee489a3414d2c1b12ce417c586c35f6b7c6e223a468b4"
+  },
+  "integration_deltas": {
+    "rebuild/qa/aset_tetap/adjustment108/native/01_helpers.sql": {
+      "before": "312884efd18430dc0ad9b51385496a6ccf1e8b36764ac1e425a90c8460780905",
+      "after": "e13e09a16c1cf2699c69403ae90022688f0d78df811349ff44a4514063633dec",
+      "reason": "Native42601: parenthesize CASE expression in PL/pgSQL IF; preserve exact scope choices and deny conditions",
+      "run": 49073068453
+    }
+  }
+}

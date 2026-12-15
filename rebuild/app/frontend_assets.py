@@ -26,7 +26,7 @@ def configured_root():
 
 @lru_cache(maxsize=8)
 def artifact(entry_name="src/picker-entry.tsx"):
-    if entry_name not in ("src/picker-entry.tsx","index.html","src/purchasing/main.tsx","src/lot-conversion/main.tsx","src/sales-returns/main.tsx","src/closing-preview/main.tsx"):return None
+    if entry_name not in ("src/picker-entry.tsx","index.html","src/purchasing/main.tsx","src/lot-conversion/main.tsx","src/sales-returns/main.tsx","src/closing-preview/main.tsx","src/report-catalog/main.tsx","src/asset-adjustment/main.tsx","src/canonical-reports/main.tsx"):return None
     root=configured_root()
     try:
         manifest=json.loads((root/'.vite'/'manifest.json').read_text())
@@ -92,10 +92,30 @@ def closing_preview_markup():
     script,styles,_=assets
     return ''.join('<link rel="stylesheet" href="'+escape(PREFIX+name,quote=True)+'">'for name in styles)+'<script type="module" src="'+escape(PREFIX+script,quote=True)+'"></script>'
 
+def report_catalog_markup():
+    assets=artifact('src/report-catalog/main.tsx')
+    if assets is None:return ''
+    script,styles,_=assets
+    return ''.join('<link rel="stylesheet" href="'+escape(PREFIX+name,quote=True)+'">'for name in styles)+'<script type="module" src="'+escape(PREFIX+script,quote=True)+'"></script>'
+
+def asset_adjustment_markup():
+    if os.getenv('LAJUR_ASSET_ADJUSTMENT76_ENABLED')!='1':return ''
+    assets=artifact('src/asset-adjustment/main.tsx')
+    if assets is None:return ''
+    script,styles,_=assets
+    return ''.join('<link rel="stylesheet" href="'+escape(PREFIX+name,quote=True)+'">'for name in styles)+'<script type="module" src="'+escape(PREFIX+script,quote=True)+'"></script>'
+
+def canonical_reports_markup():
+    if os.getenv('LAJUR_REPORTS76_ENABLED')!='1':return ''
+    assets=artifact('src/canonical-reports/main.tsx')
+    if assets is None:return ''
+    script,styles,_=assets
+    return ''.join('<link rel="stylesheet" href="'+escape(PREFIX+name,quote=True)+'">'for name in styles)+'<script type="module" src="'+escape(PREFIX+script,quote=True)+'"></script>'
+
 @router.get(PREFIX+'{name:path}')
 def asset(name:str):
     paths={}
-    for entry_name in ('src/picker-entry.tsx','index.html','src/purchasing/main.tsx','src/lot-conversion/main.tsx','src/sales-returns/main.tsx','src/closing-preview/main.tsx'):
+    for entry_name in ('src/picker-entry.tsx','index.html','src/purchasing/main.tsx','src/lot-conversion/main.tsx','src/sales-returns/main.tsx','src/closing-preview/main.tsx','src/report-catalog/main.tsx','src/asset-adjustment/main.tsx','src/canonical-reports/main.tsx'):
         assets=artifact(entry_name)
         if assets:paths.update(assets[2])
     path=paths.get(name)

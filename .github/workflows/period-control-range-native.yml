@@ -1,0 +1,33 @@
+name: Lajur — period range source proof reuse
+on:
+  pull_request:
+    types: [opened, synchronize, reopened]
+    paths:
+      - '.github/workflows/period-control-range-native.yml'
+      - 'rebuild/qa/period-control-next108/**'
+      - 'backend/src/persistence/dao/closing_preview.sql'
+permissions:
+  contents: read
+jobs:
+  range-source-reuse:
+    if: github.event.pull_request.base.sha == '1308f6f714f8dc7afa482610ac80d4ef99113ece' && github.event.pull_request.head.repo.full_name == 'hadimulyautama/lajur' && github.event.pull_request.head.repo.private
+    runs-on: ubuntu-24.04
+    timeout-minutes: 3
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          ref: ${{ github.event.pull_request.head.sha }}
+          persist-credentials: false
+      - name: Verify exact reused source, not repeat eleven native checks
+        run: |
+          python3 -B - <<'PY'
+          import ast,hashlib,json
+          from pathlib import Path
+          root=Path('rebuild/qa/period-control-next108');p=json.loads((root/'REUSED-RANGE.json').read_text())
+          assert(p['run'],p['head'],p['checks'])==(49060878324,'536706438672fa05eff4d303fc5573b81d5cf29f',11)
+          for name,sha in p['file_sha256'].items():assert hashlib.sha256(Path(name).read_bytes()).hexdigest()==sha
+          tree=ast.parse((root/'native_range.py').read_text())
+          inside=next(n for n in tree.body if isinstance(n,ast.FunctionDef)and n.name=='inside')
+          assert hashlib.sha256(ast.dump(inside,include_attributes=False).encode()).hexdigest()==p['native_inside_ast_sha256']
+          print('EXACT_NATIVE_RANGE_11_REUSED_NOT_RERUN')
+          PY

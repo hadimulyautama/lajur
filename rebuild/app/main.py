@@ -46,6 +46,8 @@ from .laba_rugi_web import router as laba_rugi_router
 app.include_router(laba_rugi_router)
 from .neraca_saldo_web import router as neraca_saldo_router
 app.include_router(neraca_saldo_router)
+from .report_catalog_web import router as report_catalog_router
+app.include_router(report_catalog_router)
 app.include_router(kontak_router)
 app.include_router(produk_router)
 # Upgrade only the conversion workspace; old document/form URLs remain valid.
@@ -406,3 +408,9 @@ def health():
 # Private read-only preview; no /laporan host, sidebar or closing writer.
 from .closing_preview_web import router as closing_preview_router
 app.include_router(closing_preview_router)
+from .period_control_web import router as period_control_router
+from .asset_adjustment_web import router as asset_adjustment_router
+app.include_router(period_control_router)
+app.include_router(asset_adjustment_router)
+from .canonical_reports_web import router as canonical_reports_router
+app.include_router(canonical_reports_router)

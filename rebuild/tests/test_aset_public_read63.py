@@ -41,6 +41,12 @@ class ReadConnection:
 
 
 class PublicSourceReads(unittest.TestCase):
+    def setUp(self):
+        # This suite is the unchanged schema63 public-proof contract. The new
+        # schema76 projection has separate native coverage and must not be
+        # accidentally simulated by its old cursors.
+        from app import period_control_startup
+        guard=patch.object(period_control_startup,'MODULE',None);guard.start();self.addCleanup(guard.stop)
     def reconcile(self,c,asset,state,*,formal=True,amount=3333):
         with patch.object(register,'_return_projection_available',return_value=False),patch.object(posting.release62,'formal',return_value=formal),patch.object(posting.book,'facts',return_value=state),patch.object(posting.book,'preview',return_value={'baris':[{'periode':'2026-02','jumlah':amount}]}):
             return posting.reconciliation(c,asset)

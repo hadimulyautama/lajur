@@ -1,0 +1,49 @@
+{
+  "status": "REVIEW_RECEIVED_DESIGN_DISPOSITION_NOT_FINANCIAL_IMPLEMENTATION",
+  "review_candidate": "a03566825771c0b451059c1d0c55618393199a08",
+  "review_sha256": "b0524e75fda6c368ba351b41ae838061fe5884334e94eb73a6b92f6180e2c262",
+  "review_cases": "31 NOT_RUN_PLAN_ONLY; not executed/assertion evidence",
+  "review_library": "libfile_fde3_f-ebcf46fd757481918ff77f22e4fcc4af_97f143682cdc8191895645f28a6c24f3",
+  "contract_handoff_sha256": "decc55bcd9cd24ea38f6ed46a43f891568c5bd99ae4be2a7da3a431bae730829",
+  "contract_committed_path": "docs/next108/PURCHASING-ASSET-ALLOCATION-CONTRACT.md",
+  "decisions": {
+    "G01": {
+      "design": "Explicit target_kind. new_asset carries real65 unit_id. existing_asset_improvement has unit_id=null and immutable real owner document/version/event/line plus allocation_id/parent. No invented UUID, borrowed register unit or new unit65. Helper implementation must change before acceptance.",
+      "implementation": "NOT_STARTED"
+    },
+    "G02": {
+      "design": "Owner allocation has immutable ceiling_minor capital basis; it is not net available. Consumer subtracts own claims ONCE for the SAME allocation and parent, not all claims on journal/line. Owner serializes allocation sums against real source basis; DP/cash/AP never enter ceiling.300->claim100->claim150 =>50.",
+      "implementation": "NOT_STARTED"
+    },
+    "G03": {
+      "design": "No claim of cross-commit atomicity. Source already committed is retained on failed adoption; source-owner pending capitalized allocation must be visible/requires_review and block parent readiness/close until adopted. Properly evidenced unfinished WIP remains distinct. Adoption transaction atomically includes claim/revision/plan/reclass if any/receipt, not an earlier Purchasing commit.",
+      "implementation": "NOT_STARTED"
+    },
+    "G04_G06": {
+      "design": "Purchasing owns recognition/version, capital basis vs gross/AP/tax, DP/order/invoice allocations/payment/refund. Derive C/G from existing pinned tax producer and policy facts; absent/ambiguous fact held. Payment revision separate from recognition source binding.",
+      "implementation": "NOT_STARTED"
+    },
+    "G05_G09": {
+      "design": "Source allocations/correction/return share canonical request/acquisition/parent/source locks. Used source held until lawful linked correction. Capitalized source adoption0GL; WIP reclass one canonical journal only; no cash/AP/tax duplicate.",
+      "implementation": "IN_PROGRESS; lock/post/finalize private bodies implemented, correction/return/fences pending"
+    },
+    "G07": {
+      "design": "PARTIAL normal910 or reversed1030 includes unknown30; cashout100 gives810/930, not1080. Full oracle needs source-owned prefix/suffix reconciliation. No artificial financing classification.",
+      "implementation": "EXISTING_RECEIPT_PRESERVED"
+    },
+    "G08": {
+      "design": "Reuse official historical factory/provenance if exact and compatible. No clock/as_of/guard change or second seed. Positive40 historical remains unverified until that source is established.",
+      "implementation": "NOT_VERIFIED"
+    },
+    "G10": {
+      "design": "Reviewed narrative is now a committed source artifact alongside this disposition, not falsely described as present on earlier a035668.",
+      "implementation": "COMMITTED_IN_THIS_DELTA"
+    }
+  },
+  "owners": {
+    "shared": "Tim Satu",
+    "domain_review": "Tim Dua",
+    "reports": "Tim Tiga"
+  },
+  "release": "One combined Beta release only; no final registry/adoption seal"
+}

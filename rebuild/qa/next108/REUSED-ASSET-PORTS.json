@@ -1,0 +1,27 @@
+{
+  "status": "VERIFIED_CANONICAL_PORTS_COMPILE_PRIVATE_HELD_ROLLBACK_REUSE",
+  "candidate": "9072e5b040b68e12dd33e0420bb2b49ed2433cf0",
+  "run": 49074638448,
+  "job": 150955698348,
+  "checks": 7,
+  "pins": {
+    "rebuild/qa/aset_tetap/adjustment108/native/00_store.sql": "3dc1885db6eebfbc6d7d8ca3e34274198d2de79976040df49c6a88dbc4503c69",
+    "rebuild/qa/aset_tetap/adjustment108/native/01_helpers.sql": "e13e09a16c1cf2699c69403ae90022688f0d78df811349ff44a4514063633dec",
+    "rebuild/qa/aset_tetap/adjustment108/native/02_book.sql": "f1ecc74347707dd4de9ab64e8feb619057624dff5cf5480eb1c54839446d0405",
+    "rebuild/qa/aset_tetap/adjustment108/native/03_compute.sql": "00c56368c2b8025ffd7bfca3db4f42ff6f718d8ed904317a500295cf988bdd3d",
+    "rebuild/qa/aset_tetap/adjustment108/native/04_operations.sql": "2f8d67d5f2f1d9da356caaaca515455c1e379b986000d3ee4be5eb70ff6492bc",
+    "rebuild/qa/aset_tetap/adjustment108/native/05_component_posting.sql": "41a05200924bb794e89adef5b60e62b7b2445104033367f45910794c658c2159",
+    "rebuild/qa/aset_tetap/adjustment108/native/06_register_projection.sql": "9ebae7bebd8bdab23353e5578d67524c8762d556fc79aa3ff6acb07d06b346ef",
+    "rebuild/qa/aset_tetap/adjustment108/native/07_closing_inputs.sql": "117914fb0f4d567039bf67a1e81d29125259fef9f4ac70e72f685c35726d3793",
+    "rebuild/qa/aset_tetap/adjustment108/native/08_legacy_book_input.sql": "2904f4dfa0a307e7cbc302853fadeeb25b984950944ca52806fddbff8fc7152f",
+    "rebuild/qa/aset_tetap/adjustment108/native/09_integrator_hooks.sql": "4927168a50f440ea9ec3fffaffa0577b074caa785fbc090d114b006c6f7f9ed8",
+    "rebuild/qa/aset_tetap/adjustment108/native/10_journal_events.sql": "3ea93dc3b757316fce2ee489a3414d2c1b12ce417c586c35f6b7c6e223a468b4",
+    "backend/migrations/pending_asset_event_adapter.sql": "5182b560ab62ea9e0fcfa4c6eb9ab44f2679e300f577cfce19cb637ce9bd2c0f",
+    "backend/migrations/pending_asset_due_adapter.sql": "8424db8384a064a29d132c5d09873d02e3124a7678b60ead60cbe3b9fa11796a",
+    "backend/migrations/pending_asset_worker_bridge.sql": "c865cb3a7f14e87cdcf8599822eb407f63448511190e75ed98570cc81f5b64e6",
+    "backend/migrations/pending_journal_source_bridge.sql": "5c76168f122fb121d0738a3935f0c27d5158b57a635b1af13c80faaef825fc29",
+    "backend/migrations/pending_asset_request_ports.sql": "8a9979eb63c47af7d4e3548329c1ad90cfa8a1fac6178dc187a81feb2cab747c"
+  },
+  "limits": "Not positive financial/actor/retry/race/source-allocation proof",
+  "cleanup": "owned container/volume/image removed"
+}

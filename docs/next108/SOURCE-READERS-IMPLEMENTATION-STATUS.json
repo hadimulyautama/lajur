@@ -1,0 +1,62 @@
+{
+  "status": "VERIFIED_PRIVATE_SOURCE_CORE_COMPILE_ACL_ROLLBACK_ONLY_NOT_RELEASE_READY",
+  "base_candidate": "cc7c34e73c98cf1c12f22d67199e2ebdbf0758e1",
+  "pins": {
+    "backend/migrations/pending_purchasing_improvement_source.sql": "bab0e036358d6f4f88c4a8695c4612228fd42b59562e99ed8e265c3dbc4ef894",
+    "backend/migrations/pending_asset_source_identity_bridge.sql": "2197542c8092fe6384a64668a7058cf92cd350a754f6c5abc34f2bf6b1ae3bd3",
+    "backend/migrations/pending_purchasing_improvement_owner.sql": "326bd7c80c1c98afb8bc7984559fb46f9de3cd823ab28b8cc160843c33b69e0c",
+    "backend/migrations/pending_purchasing_improvement_source37.sql": "2ef7926c22dfa986bfc80633f55776bd8b897b499545bac1d9f6bbbdcc9bf9cc",
+    "backend/migrations/pending_purchasing_improvement_target.sql": "cd753a761daa021c6c4e5ef382332280b996a02384ba9ef9311d2de21dd8f6b1",
+    "backend/migrations/pending_purchasing_improvement_core.sql": "7bb279041e27e96b552debb46ea994a5c172f82dc7446cae7cda996b0e6b85db",
+    "rebuild/tools/purchasing_improvement_source.py": "7105f44865f0b65ceca85bbffd09ea1ada0906e0c2c1671e5ecdcd657f9af1cb",
+    "backend/migrations/pending_purchasing_improvement_reversal.sql": "8697f4f9ff3b9f1a5e426fd38c781e9abb2d6e5d24d923ce51f0f7d071ba1ef0"
+  },
+  "implemented": [
+    "Purchasing-owned immutable target/allocation/readiness stores with real document/version/event/line/receipt/ledger foreign keys and tenant RLS",
+    "Curated source/options/validation plus pending-source reconciliation/close facts; no creator-active dependency",
+    "Explicit improvement unit_id=null with real owner version/line/allocation; original domain inputs preserved",
+    "Immutable allocation ceiling; own claims deducted exactly once per allocation+parent, overclaims independently held",
+    "Adoption date cannot precede real source/readiness, even with no depreciation selected",
+    "Private producer body reuses Purchasing PPN snapshot/canonical draft+poster/generic request finalizer; creates no register/acquisition/stock",
+    "Canonical finalizer extension/deferrable source integrity and same source37 AT provenance prepared",
+    "Purchasing source finalizer is bound to the exact7-port schema75 definition; existing OID/ACL retained, no private GRANT",
+    "Deferred invoice-level source queue checks exact old/new receipt coverage and actual GL/AP against one invoice total once per owner event; queue is removed on success/rollback",
+    "Source-number-independent witness lets the SAME canonical source37 assign AT without circular proof; no generic manual-journal inference",
+    "Validator bounds source fact lookup to actual allocation IDs from at most50 bindings, using existing integrity PK; no all-history fetch or new unmeasured index",
+    "Exact67+68+71 source-bound document/recognition/original supplier-balance core patches prepared; all later payment/DP/return wrappers retained with same OID/ACL",
+    "Canonical raw nonce payload includes typed targets; only original fields reach old parser; document versions and quote-to-order carry targets nonposting",
+    "Recognition dispatches improvement before new-register loop and shares pre-reserved child nonce, canonical poster, one gross invoice/AP engine",
+    "Supplier source reader validates improvement financial facts as one materialized event query rather than one query per row",
+    "Private unused-source reversal returns exact original GL at original date through same Purchasing parent event/global nonce/finalizer; adopted sources and existing settlement dependency rules hold",
+    "Typed AT/balik links original immutable source and retains original/reversal journals; deferred proof checks owner event, audit, GL and actual numbering"
+  ],
+  "not_implemented": [
+    "Native75 proof of new core source binding, target carry and positive financial posting; generated patches are NOT installed or native-tested",
+    "Native source reversal/return dependency proof and return-route fence still required; new source code is unverified",
+    "Standalone readiness action wiring and correction/return producer behavior",
+    "Cooldown/fence/readiness kernel integration",
+    "Combined signed registry/adoption proof and compatible old-reader/worker rollback",
+    "Full native financial writer/tenant/retry/race and source-owned receipt; no clock/guard bypass for historical40",
+    "Host Reports review/API/browser gates"
+  ],
+  "verification": {
+    "old_native13": "REUSED only exact prior scope; not a claim about these new fragments",
+    "new_native": {
+      "candidate": "313a450b097930b5baba4980c1df28f76e5060c2",
+      "run": 49082000699,
+      "job": 150978908741,
+      "checks": 6,
+      "scope": "SOURCE_COMPILE_ACL_DDL_ROLLBACK_ONLY_NOT_FINANCIAL_POSTING",
+      "cleanup_verified": true
+    },
+    "new_fixture_created": "One owned temporary native fixture, now removed with volume and image",
+    "full_ci": false,
+    "beta_changed": false,
+    "static_review": "Native75 compiled all new source/reversal/core patches and preserved existing OIDs/ACL; financial branch proof remains required"
+  },
+  "notes": [
+    "Private core connection source emitted with exact predecessor guards; no registry/adoption, runtime installation or source recording feature is claimed active",
+    "Unknown30 and normal/reversed910/1030 actual receipt remain unchanged",
+    "One combined targeted financial fixture is intended after source/writer/seal integration; no standalone assertion-only job added"
+  ]
+}

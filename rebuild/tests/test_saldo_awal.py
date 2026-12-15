@@ -166,9 +166,10 @@ class StreamingContract(unittest.IsolatedAsyncioTestCase):
     async def test_filtered_card_shell_does_not_claim_all_warehouses_while_loading(self):
         with patch.object(ui,'session_for',return_value=SESSION),patch.object(web,'_page',return_value=HTMLResponse('<main>LAJUR_PRIVATE_STREAM_CONTENT_7fb92</main>')),patch.object(web,'_session',return_value=SESSION),patch.object(web,'_principal') as principal:
             req=SimpleNamespace(url=SimpleNamespace(path='/persediaan/kartu-stok',query=''))
-            response=ui.card(req,gudang=str(A),tanggal='26-11-2026');first=await anext(response.body_iterator)
-            principal.assert_not_called();self.assertIn('Memuat pilihan gudang',first)
-            self.assertIn(str(A),first);self.assertNotIn('Semua gudang',first)
+            response=ui.card(req,gudang=str(A),barang=str(P),tanggal='26-11-2026');first=await anext(response.body_iterator)
+            principal.assert_not_called();self.assertIn('Gudang terpilih',first);self.assertIn('Barang terpilih',first)
+            self.assertIn(str(A),first);self.assertIn(str(P),first)
+            self.assertNotIn('Semua gudang',first);self.assertNotIn('Semua barang',first)
 
 
 if __name__=='__main__':unittest.main()

@@ -1,0 +1,35 @@
+name: Lajur — explicit owned native HTTP TLS diagnostic
+on:
+  push:
+    branches: ['diag/source120-owned-tls']
+permissions:
+  contents: read
+jobs:
+  owned-http-tls:
+    if: github.event_name == 'push' && github.ref == 'refs/heads/diag/source120-owned-tls' && github.repository == 'hadimulyautama/lajur' && github.event.repository.private
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          ref: ${{ github.sha }}
+          persist-credentials: false
+      - name: Build existing source120 owned PG18.7 fixture
+        run: docker build --platform linux/amd64 -f rebuild/Dockerfile.pg-runtime76 -t "lajur-tls120-base:${GITHUB_RUN_ID}-${GITHUB_RUN_ATTEMPT}" .
+      - name: Compile unchanged default production controls and separate QA binary
+        run: docker build --platform linux/amd64 --build-arg "FIXTURE_IMAGE=lajur-tls120-base:${GITHUB_RUN_ID}-${GITHUB_RUN_ATTEMPT}" -f rebuild/qa/next108/Dockerfile.owned-tls120 -t "lajur-tls120-qa:${GITHUB_RUN_ID}-${GITHUB_RUN_ATTEMPT}" .
+      - name: Genuine HTTP Rust VerifyFull and two-tenant canonical fixture
+        env:
+          CANDIDATE_SHA: ${{ github.sha }}
+        run: python3 -B rebuild/qa/next108/native_owned_tls120.py
+      - name: Verify owned fixture and volume cleanup
+        if: always()
+        env:
+          CANDIDATE_SHA: ${{ github.sha }}
+        run: python3 -B rebuild/qa/next108/native_owned_tls120.py --cleanup
+      - name: Remove only this job-owned image tags
+        if: always()
+        run: |
+          for image in "lajur-tls120-qa:${GITHUB_RUN_ID}-${GITHUB_RUN_ATTEMPT}" "lajur-tls120-base:${GITHUB_RUN_ID}-${GITHUB_RUN_ATTEMPT}"; do
+            if docker image inspect "$image" >/dev/null 2>&1; then docker image rm "$image"; fi
+          done

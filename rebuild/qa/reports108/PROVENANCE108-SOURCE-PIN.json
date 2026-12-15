@@ -1,0 +1,24 @@
+{
+  "base": "1308f6f714f8dc7afa482610ac80d4ef99113ece",
+  "source_files": {
+    "rebuild/migrations/0012_faktur_jasa.sql": "b240860c1ce5016142cff62d05fd7cad15468d26a41f293b4c03cbe4774e5f59",
+    "rebuild/migrations/0019_koreksi_penerimaan_jasa.sql": "eb04f2c85a21970f38e31c1c88feda3efd14082e8ffbf5c72c293708b31f6b40",
+    "rebuild/migrations/0027_pembayaran_pembelian.sql": "7532e091a8d9d538182e9a7dec02134aa461b39b62885a465d10bc8403cc2988",
+    "rebuild/migrations/0035_jurnal_manual.sql": "710f251e1fccace5c86eb57ec94f16fb2d32ba7ec8f5b241e0a48daf668b386c",
+    "rebuild/migrations/0065_pembelian_aset_berunit.sql": "aeba7ec71962376dd95b37dd13c68182683491e860e54f498ad2a87d77988a01",
+    "rebuild/migrations/0067_pengadaan_barang_komersial.sql": "7cd342ac6a1b841d76ab4f4663e04669e3c94696ca168d943ce047929455e103",
+    "backend/migrations/0069_penyelesaian_pembelian.sql": "5c069c05b978f9f6c63d0de43cc22b3cf26d18b21dea269ad5898123e9194d64",
+    "backend/migrations/0070_uang_muka_pembelian_adaptor.sql": "d904e53e32cda7ebdebe262350a9937d454ddf0ded24c6abc337a8f24b7548b7",
+    "backend/migrations/0071_supplier_money.sql": "472dcd1e7ceb570217afdab6fad0dc244524d87db0409029938aa74362a283e4",
+    "backend/migrations/0071_supplier_money_baca.sql": "cf2e08d3b872d6f6f2768aecf97d0605d380602a3cfac08e7a74def574a97869",
+    "backend/migrations/0073_payment_correction_write.sql": "f97caf0d56cd98c5e93b8bb535ffe04c3bcfdd9aee6090c8fc8a03ef5d09c2d0",
+    "backend/migrations/0074_purchase_return_sources.sql": "d410117e4735b52f0216a7a73e384cc7164d7d5e46876cf73fc3b915efd5ac9c",
+    "backend/migrations/0074_purchase_return_asset_apply.sql": "988f335406d4de73b5ba1e83d50210776ac7ef2f53824a06fbfddf5b15f105fa",
+    "rebuild/app/web.py": "d35ae809bc94c02cf6163573b319bf5d7db23592ddfd11051b5855b22b1f5b3d",
+    "rebuild/app/main.py": "753a58b85550230ccfc334d8693e2c6082ea4deaa2a2c0f6d9bd76a8551e2269",
+    "rebuild/app/frontend_assets.py": "4c671a9ae8a3a5d376424b499fc1b9c47f078ef0a184260d92e75080eb22541c",
+    "rebuild/app/header_navigasi.py": "59cf7d6274a7b5b6c9fc39f1611efb098fa0015f60fda6beae008410f038b13d"
+  },
+  "source_files_unchanged": true,
+  "raw_company_data": false
+}

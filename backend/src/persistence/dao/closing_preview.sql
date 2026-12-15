@@ -31,11 +31,15 @@ WITH p AS (
  FROM lajur.jadwal_susut63 d JOIN lajur.rencana_susut_aset_kandidat r ON(r.perusahaan_id,r.aset_id,r.id)=(d.perusahaan_id,d.aset_id,d.rencana_id)
  JOIN lajur.aset_register a ON(a.perusahaan_id,a.id)=(d.perusahaan_id,d.aset_id)CROSS JOIN bounds p WHERE d.perusahaan_id=p.company
 ), indexed AS(
- SELECT d.*,p.s,p.cutoff,((extract(year FROM p.s)::int-extract(year FROM d.mulai)::int)*12+extract(month FROM p.s)::int-extract(month FROM d.mulai)::int)diff
- FROM plans d CROSS JOIN bounds p
+ -- One canonical projection for both a monthly preview and a whole period.
+ -- Bounds may start mid-month; due filtering below preserves the exact dates.
+ SELECT d.*,p.s,p.cutoff,m.month_start,
+ ((extract(year FROM m.month_start)::int-extract(year FROM d.mulai)::int)*12+extract(month FROM m.month_start)::int-extract(month FROM d.mulai)::int)diff
+ FROM plans d CROSS JOIN bounds p CROSS JOIN LATERAL
+ generate_series(date_trunc('month',p.s::timestamp),date_trunc('month',p.cutoff::timestamp),interval '1 month')m(month_start)
 ), occurrences AS MATERIALIZED(
  SELECT d.*,(d.diff/d.interval_months+1)::int ordinal,
- (d.s+ (least(extract(day FROM d.mulai)::int,extract(day FROM(d.s+interval'1 month -1 day'))::int)-1))::date book_date,
+ (d.month_start+ (least(extract(day FROM d.mulai)::int,extract(day FROM(d.month_start+interval'1 month -1 day'))::int)-1)*interval '1 day')::date book_date,
  CASE WHEN module='prepaid41' THEN CASE WHEN diff+1=months THEN total-trunc(total/months)*(months-1)ELSE trunc(total/months)END
  WHEN module='aset62' THEN round((total-residual)*(diff+1)/months)-round((total-residual)*diff/months)ELSE NULL END expected_amount
  FROM indexed d WHERE d.diff>=0 AND mod(d.diff,d.interval_months)=0 AND d.diff/d.interval_months<d.months

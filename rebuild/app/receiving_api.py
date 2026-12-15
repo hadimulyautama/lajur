@@ -35,9 +35,12 @@ LOT_CONVERSION=EndpointProfile('/api/v1/inventory/lot-conversions','LAJUR_PHYSIC
 SALES_RETURN=EndpointProfile('/api/v1/sales/returns','LAJUR_SALES_RETURN74_ENABLED','LAJUR_SALES_RETURN74_POSTING','Retur Penjualan')
 
 CLOSING_PREVIEW=EndpointProfile('/api/v1/accounting/closing-preview','LAJUR_CLOSING_PREVIEW_ENABLED','LAJUR_POSTING_ENABLED','Pratinjau Tutup Buku')
+PERIOD_CONTROL=EndpointProfile('/api/v1/accounting/period-control','LAJUR_PERIOD_CONTROL_ENABLED','LAJUR_PERIOD_CONTROL_POSTING','Tutup Buku')
+ASSET_ADJUSTMENT=EndpointProfile('/api/v1/assets/adjustments','LAJUR_ASSET_ADJUSTMENT76_ENABLED','LAJUR_ASSET_ADJUSTMENT76_POSTING','Penyesuaian Aset')
+CANONICAL_REPORTS=EndpointProfile('/api/v1/accounting/reports','LAJUR_REPORTS76_ENABLED','LAJUR_POSTING_ENABLED','Laporan Keuangan')
 
 def writable(profile):
-    if profile is CLOSING_PREVIEW:return False
+    if profile in(CLOSING_PREVIEW,CANONICAL_REPORTS):return False
     return os.environ.get('LAJUR_POSTING_ENABLED')=='1'and os.environ.get(profile.posting_env)=='1'
 
 def error(code,message,status,*,field='',request_id=None):
@@ -115,7 +118,7 @@ def _dispatch(request,suffix,body,profile=RECEIVING):
     if not _budget.acquire(blocking=False):return error('unavailable','Penerimaan sedang sibuk. Coba lagi.',503)
     try:
         active=web._session(request)
-        if profile not in(RECEIVING,PURCHASING,ADVANCES,SUPPLIER_MONEY,LOT_CONVERSION,SALES_RETURN,CLOSING_PREVIEW):return error('forbidden','Kanal transaksi tidak tersedia.',403)
+        if profile not in(RECEIVING,PURCHASING,ADVANCES,SUPPLIER_MONEY,LOT_CONVERSION,SALES_RETURN,CLOSING_PREVIEW,PERIOD_CONTROL,ASSET_ADJUSTMENT,CANONICAL_REPORTS):return error('forbidden','Kanal transaksi tidak tersedia.',403)
         if os.environ.get(profile.enabled_env)!='1':
             return error('unavailable',profile.label+' belum diaktifkan.',503)
         if writing and not writable(profile):return error('forbidden','Pencatatan transaksi sedang dinonaktifkan.',403)
@@ -129,7 +132,11 @@ def _dispatch(request,suffix,body,profile=RECEIVING):
             if type(payload)is not dict:return error('validation','Isian penerimaan harus berupa objek.',422,field='body')
             if payload.get('company_id')!=str(active[1]):
                 return error('conflict','Perusahaan pada formulir tidak sesuai sesi.',409,field='company_id')
-            try:request_id=ident(payload.get('request_id'))
+            # This read-only preview DTO intentionally has no command nonce. Bind a
+            # fresh channel correlation ID without injecting it into the body.
+            # Every command and every existing module keeps its original rule.
+            preview_only=profile is ASSET_ADJUSTMENT and suffix=='/preview'
+            try:request_id=str(uuid4())if preview_only else ident(payload.get('request_id'))
             except(ValueError,TypeError):return error('validation','Identitas permintaan tidak sah.',422,field='request_id')
             csrf=request.headers.getlist('x-csrf-token')
             if len(csrf)!=1:return error('forbidden','Permintaan tidak sah.',403,request_id=request_id)
@@ -173,7 +180,7 @@ async def proxy(request,suffix,profile=RECEIVING):
 def _bootstrap(request,profile=RECEIVING):
     try:
         active=web._session(request)
-        if profile not in(RECEIVING,PURCHASING,ADVANCES,SUPPLIER_MONEY,LOT_CONVERSION,SALES_RETURN,CLOSING_PREVIEW):return error('forbidden','Kanal transaksi tidak tersedia.',403)
+        if profile not in(RECEIVING,PURCHASING,ADVANCES,SUPPLIER_MONEY,LOT_CONVERSION,SALES_RETURN,CLOSING_PREVIEW,PERIOD_CONTROL,ASSET_ADJUSTMENT,CANONICAL_REPORTS):return error('forbidden','Kanal transaksi tidak tersedia.',403)
         if os.environ.get(profile.enabled_env)!='1':return error('unavailable',profile.label+' belum diaktifkan.',503)
         if profile is LOT_CONVERSION and request.headers.getlist('x-lajur-company')!=[str(active[1])]:return error('conflict','Perusahaan telah berubah. Buka kembali halaman.',409,field='company_id')
         resolved=resolve(request,active)
@@ -182,7 +189,7 @@ def _bootstrap(request,profile=RECEIVING):
             return error('forbidden','Sesi formulir perlu dibuka kembali.',403)
         _response_context(request,active,resolved)
         return JSONResponse(dict(api_version='1',actor_id=resolved.identity.actor,company_id=resolved.identity.company,
-            company_name=resolved.company_name,csrf_token=csrf,today=resolved.today,capabilities=dict(read=True,write=False if profile is CLOSING_PREVIEW else writable(profile))),headers=HEADERS)
+            company_name=resolved.company_name,csrf_token=csrf,today=resolved.today,capabilities=dict(read=True,write=writable(profile))),headers=HEADERS)
     except web.HTTPException as exc:return error('unauthenticated'if exc.status_code==401 else'conflict'if exc.status_code==409 else'forbidden','Periksa sesi dan perusahaan sebelum melanjutkan.',exc.status_code,field='context'if exc.status_code==409 else'')
     except(psycopg.Error,ValueError,TypeError):return error('unavailable','Akses belum dapat diperiksa.',503)
 

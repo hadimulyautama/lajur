@@ -1,0 +1,43 @@
+name: Lajur — same-parent Purchasing adoption native delta
+on:
+  pull_request:
+    types: [opened, synchronize, reopened]
+    paths:
+      - '.github/workflows/asset-financial-next108-native.yml'
+      - 'backend/migrations/pending_asset_attempt_store.sql'
+      - 'backend/migrations/pending_asset_catalogue_reader.sql'
+      - 'backend/migrations/pending_asset_entry_bridge.sql'
+      - 'backend/migrations/pending_asset_legacy_fence.sql'
+      - 'backend/migrations/pending_asset_retry_bridge.sql'
+      - 'backend/migrations/pending_closing_readiness_bridge.sql'
+      - 'backend/migrations/pending_purchasing_improvement_ready.sql'
+      - 'rebuild/tools/next108_asset_catalogue.py'
+      - 'rebuild/tools/next108_asset_entry_source.py'
+      - 'rebuild/tools/next108_closing_source.py'
+      - 'rebuild/tools/next108_worker_source.py'
+      - 'rebuild/qa/next108/native_asset_financial.py'
+permissions:
+  contents: read
+jobs:
+  official-purchasing-adoption:
+    if: github.event.pull_request.base.sha == '1308f6f714f8dc7afa482610ac80d4ef99113ece' && github.event.pull_request.head.repo.full_name == 'hadimulyautama/lajur' && github.event.pull_request.head.repo.private
+    runs-on: ubuntu-24.04
+    timeout-minutes: 3
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          ref: ${{ github.event.pull_request.head.sha }}
+          persist-credentials: false
+      - name: Reuse only unchanged business-writer evidence; no repeat fixture
+        run: |
+          python3 -B - <<'PY_REUSE'
+          import hashlib,json,sys
+          from pathlib import Path
+          p=json.loads(Path('rebuild/qa/next108/REUSED-ASSET-FINANCIAL.json').read_text())
+          assert(p['candidate'],p['run'],p['job'])==('b7e972f5db0a6b033af7e01650eef374471c14bf',49085743398,150990647361)
+          for n,h in p['pins'].items():assert hashlib.sha256(Path(n).read_bytes()).hexdigest()==h,'Stale financial evidence: '+n
+          sys.path.insert(0,'rebuild/tools');import next108_asset_entry_source as e
+          actual={x['signature']:x['after_sha256']for x in e.patches()if x['signature']in p['entry_function_sha256']}
+          assert actual==p['entry_function_sha256']
+          print('REUSED unchanged writer/replay/AP/tenant/receipt portions of prior9; NOT current reader, guard, completeness or entire9. New native settlement delta is separate.')
+          PY_REUSE

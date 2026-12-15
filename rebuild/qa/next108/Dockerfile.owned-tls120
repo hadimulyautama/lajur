@@ -1,0 +1,17 @@
+# Non-deployed diagnostic image. Production recipes never copy this QA binary.
+ARG FIXTURE_IMAGE
+FROM docker.io/library/rust@sha256:b36c246742b4d323472588f789601be34eb4af053255e2af53969078ee8dcec7 AS rust
+WORKDIR /build/backend
+COPY backend/Cargo.toml backend/Cargo.lock ./
+COPY backend/src ./src
+# Optimized production compilation already passed on identical Rust sources
+# in run49202742756. This non-performance diagnostic builds both real launchers
+# in dev profile to avoid recompiling optimized dependencies just to resequence
+# the owned fixture. No compile/test guard or production profile is changed.
+RUN CARGO_BUILD_JOBS=1 cargo build --locked --features runtime --bin lajur-api && \
+    cp target/debug/lajur-api /tmp/normal-lajur-api && \
+    CARGO_BUILD_JOBS=1 cargo build --locked --features runtime,owned-native-qa --bin lajur-owned-native-qa
+FROM ${FIXTURE_IMAGE}
+COPY --from=rust /build/backend/target/debug/lajur-owned-native-qa /usr/local/bin/lajur-owned-native-qa
+COPY --from=rust /tmp/normal-lajur-api /usr/local/bin/lajur-normal-build-control
+COPY rebuild/qa/next108/owned_tls120_entrypoint.sh /usr/local/bin/lajur-owned-tls120-entrypoint

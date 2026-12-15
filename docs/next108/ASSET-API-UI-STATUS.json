@@ -1,0 +1,56 @@
+{
+  "candidate_parent": "14752d82c818b30ff9a1f85a3e5a4263f730ae49",
+  "scope": "Private React/OpenAPI/Rust public62 asset adjustment entry; no deployment",
+  "implemented": [
+    "Existing RR/RO public book/preview/options; exact flat native intent fields",
+    "RC public62 write with fingerprint-bound asset ID, genuine principal and shared connection budget",
+    "Curated replies omit bindings/principals/raw source identity",
+    "Same-body recovery; no optimistic commit; explicit authoritative rollback reset",
+    "Independent React entry for renovation/replacement/partition/manual start/permanent stop",
+    "Single searchable field per source/account/component; source/account filtered on server, <=20 hints per request; canonical100-limit warning"
+  ],
+  "sql_business_or_acl_changed": false,
+  "workflow_changed": false,
+  "stock_or_reports_host_changed": false,
+  "registry_and_host_mount": "HELD_UNSEALED",
+  "not_verified": [
+    "Rust runtime compilation and new boundary tests pending official existing check",
+    "Native exact DAO public62 roundtrip pending same existing runner",
+    "Browser visual desktop/HP still blocked by prior official CDN403, no retry",
+    "Positive-due new component temporal proof remains separate gate",
+    "Combined final seal/reader/startup/worker, full Reports/return and compatible successor rollback"
+  ],
+  "frontend_initial_delta": {
+    "passed": 8,
+    "failed": 1,
+    "failure": "Test expected uppercase message; implementation returns existing lowercase message; one assertion corrected, retest only that case"
+  },
+  "limits": [
+    "Options existing public62 maximum100 hints; incomplete options explicitly signaled at100",
+    "Canonical native input<=65536 bytes; server rejects large payload atomically, UI retains fields",
+    "Current API is purchased/acquisition-bound read; host context mapping not enabled",
+    "No claim of latency/HTTP/browser/native runtime from jsdom or typecheck"
+  ],
+  "frontend_current_composed_delta": {
+    "checks": 9,
+    "status": "VERIFIED_JSDOM_ONLY",
+    "api": 5,
+    "ui": 4,
+    "reuse": "4 initial API unchanged + 1 corrected assertion; final4 UI after SearchSelect integration",
+    "typecheck": "PASS",
+    "build": "PASS before last SearchSelect delta; final build pending",
+    "not_claimed": [
+      "actual browser",
+      "actual HTTP",
+      "latency"
+    ]
+  },
+  "native_delta_plan": {
+    "runner": "existing native_asset_close_link.py",
+    "cases": 6,
+    "workflows": "UNCHANGED",
+    "old_prefix8": "REUSED exact",
+    "old_tail3": "required existing regression",
+    "status": "NOT_RUN_YET"
+  }
+}

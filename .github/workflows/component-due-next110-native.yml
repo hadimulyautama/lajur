@@ -1,0 +1,39 @@
+name: Lajur — NEW component due worker temporal delta
+on:
+  pull_request:
+    types: [opened, synchronize, reopened]
+    paths:
+      - '.github/workflows/component-due-next110-native.yml'
+      - 'rebuild/qa/next108/native_component_due110.py'
+      - 'rebuild/qa/next108/native_component_due110_case.py'
+      - 'rebuild/qa/next108/fixture_clock110.c'
+permissions:
+  contents: read
+jobs:
+  official-component-due-delta:
+    if: github.event.pull_request.base.sha == '1308f6f714f8dc7afa482610ac80d4ef99113ece' && github.event.pull_request.head.repo.full_name == 'hadimulyautama/lajur' && github.event.pull_request.head.repo.private
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          ref: ${{ github.event.pull_request.head.sha }}
+          persist-credentials: false
+      - name: Build unchanged approved PG18.7 fixture image
+        env:
+          IMAGE: lajur-component110-qa:${{ github.run_id }}-${{ github.run_attempt }}
+        run: docker build --platform linux/amd64 -f rebuild/Dockerfile.pg-runtime -t "$IMAGE" .
+      - name: Only NEW component two-month public writer and actual worker delta
+        env:
+          CANDIDATE_SHA: ${{ github.event.pull_request.head.sha }}
+          PERIOD_QA_IMAGE: lajur-component110-qa:${{ github.run_id }}-${{ github.run_attempt }}
+        run: python3 -B rebuild/qa/next108/native_component_due110.py
+      - name: Remove owned fixture and volume if interrupted
+        if: always()
+        run: python3 -B rebuild/qa/next108/native_component_due110.py --cleanup
+      - name: Remove only this image tag
+        if: always()
+        env:
+          IMAGE: lajur-component110-qa:${{ github.run_id }}-${{ github.run_attempt }}
+        run: |
+          if docker image inspect "$IMAGE" >/dev/null 2>&1; then docker image rm "$IMAGE"; fi

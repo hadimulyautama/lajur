@@ -1,0 +1,48 @@
+name: Lajur — canonical Reports caller native delta
+on:
+  push:
+    branches: ['diag/reports110-native']
+permissions:
+  contents: read
+jobs:
+  official-canonical-reports-delta:
+    if: github.event_name == 'push' && github.ref == 'refs/heads/diag/reports110-native' && github.repository == 'hadimulyautama/lajur' && github.event.repository.private
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          ref: ${{ github.sha }}
+          persist-credentials: false
+      - name: Compile changed runtime and only new Reports contract tests
+        env:
+          RUST_NAME: lajur-reports110-rust-${{ github.run_id }}-${{ github.run_attempt }}
+        run: |
+          docker run --rm --name "$RUST_NAME" --label "lajur.qa.run=$GITHUB_RUN_ID" --cpus 2 --memory 4g \
+            --mount "type=bind,source=$GITHUB_WORKSPACE,target=/src,readonly" -w /src/backend \
+            -e CARGO_BUILD_JOBS=2 -e CARGO_TARGET_DIR=/tmp/lajur-reports-target \
+            docker.io/library/rust@sha256:b36c246742b4d323472588f789601be34eb4af053255e2af53969078ee8dcec7 \
+            cargo test --locked --features runtime canonical_reports:: -- --nocapture
+      - name: Build same pinned PG18.7 source76 fixture image
+        env:
+          IMAGE: lajur-reports110-qa:${{ github.run_id }}-${{ github.run_attempt }}
+        run: docker build --platform linux/amd64 -f rebuild/Dockerfile.pg-runtime76 -t "$IMAGE" .
+      - name: New actual report SQL caller and source reconciliation only
+        env:
+          CANDIDATE_SHA: ${{ github.sha }}
+          PERIOD_QA_IMAGE: lajur-reports110-qa:${{ github.run_id }}-${{ github.run_attempt }}
+        run: python3 -B rebuild/qa/next108/native_reports110.py
+      - name: Verify owned fixture cleanup
+        if: always()
+        run: python3 -B rebuild/qa/next108/native_reports110.py --cleanup
+      - name: Remove only owned build containers and image tag
+        if: always()
+        env:
+          IMAGE: lajur-reports110-qa:${{ github.run_id }}-${{ github.run_attempt }}
+          RUST_NAME: lajur-reports110-rust-${{ github.run_id }}-${{ github.run_attempt }}
+        run: |
+          if docker container inspect "$RUST_NAME" >/dev/null 2>&1; then
+            test "$(docker inspect --format '{{index .Config.Labels "lajur.qa.run"}}' "$RUST_NAME")" = "$GITHUB_RUN_ID"
+            docker rm -f -v "$RUST_NAME"
+          fi
+          if docker image inspect "$IMAGE" >/dev/null 2>&1; then docker image rm "$IMAGE"; fi
