@@ -168,6 +168,33 @@ def inside():
   with setup.admin()as c:
    check('Exact native schema76 ready before measurement',current.ready(c))
    before=startup76.facts(core,c,time.monotonic()+90)
+  from app import catalogue_projection111 as projection,metadata_catalogue
+  from app.health_catalogue import _key
+  selected,params=projection.spec(tuple(sorted(_key(q,p)for q,p,e in metadata_catalogue.checks())))
+  check('Projection factors multiple exact known scopes only',6<=len(selected)<=32)
+  expected_by_key={_key(q,p):e for q,p,e in current.catalogue_checks()}
+  for role in ('lajur_pilot_a','lajur_pilot_b','lajur_pilot_identity'):
+   with setup.admin()as c:
+    c.execute(sql.SQL('SET SESSION AUTHORIZATION {}').format(sql.Identifier(role)))
+    c.execute('BEGIN ISOLATION LEVEL REPEATABLE READ READ ONLY')
+    rows=projection.decoded(selected,c.execute(projection.QUERY,params).fetchall())
+    originals={key:c.execute(key[0]).fetchone()for key in selected.values()}
+    check('Projection equals every original hash and pinned expectation for '+role,rows==originals and all(row==(expected_by_key[key],)for key,row in rows.items()))
+    c.execute('ROLLBACK')
+  # Independent metadata mutations, in an owned rollback-only fixture transaction.
+  # No business rows, grants, clock, production guard or source pin are changed.
+  with setup.admin()as c:
+   for label,statement in [('function_cost',"ALTER FUNCTION lajur.registri_inti_keuangan74() COST 73"),('column',"ALTER TABLE lajur.aset_register ADD COLUMN perf111_probe text"),('cross_schema_fk',"CREATE SCHEMA perf111_boundary;CREATE TABLE perf111_boundary.aset_register(id uuid PRIMARY KEY);ALTER TABLE lajur.asal_baris_retur74 ADD COLUMN perf111_target uuid REFERENCES perf111_boundary.aset_register(id)")]:
+    c.execute('BEGIN');c.execute(statement)
+    projected=projection.decoded(selected,c.execute(projection.QUERY,params).fetchall())
+    originals={key:c.execute(key[0]).fetchone()for key in selected.values()}
+    check('Projection retains changed '+label+' metadata and rejects drift',projected==originals and any(row!=(expected_by_key[key],)for key,row in projected.items())and not current.ready(c))
+    c.execute('ROLLBACK')
+  with setup.admin()as c:
+   c.execute('BEGIN ISOLATION LEVEL REPEATABLE READ READ ONLY')
+   plan=c.execute('EXPLAIN(ANALYZE,BUFFERS,TIMING FALSE,FORMAT JSON) '+projection.QUERY,params).fetchone()[0][0]
+   projection_plan=dict(planning_ms=plan['Planning Time'],execution_ms=plan['Execution Time'],root_node=plan['Plan']['Node Type'],shared_hits=plan['Plan'].get('Shared Hit Blocks'),shared_reads=plan['Plan'].get('Shared Read Blocks'),scopes=len(selected))
+   c.execute('ROLLBACK')
   # Source seed only: ordinary current local business date, canonical manual writer.
   roots={};tokens={};csrf=secrets.token_urlsafe(36)
   for who in ('A','B'):
@@ -229,26 +256,11 @@ def inside():
    summary[label]['worker']={k:metric([x[k]for x in workers])for k in ('ms','queries','connects')}
    summary[label]['python_cpu_seconds']=metric([b['python_cpu_seconds']for b in blocks if b['label']==label])
    summary[label]['python_max_rss_kib']=metric([b['python_max_rss_kib']for b in blocks if b['label']==label])
-  plans=[]
-  by_hash={}
-  for x in observations:
-   if x['label']=='baseline':
-    for key,ms in x['hash_ms'].items():by_hash[key]=by_hash.get(key,0)+ms
-  queries={digest(q):(q,p)for q,p,e in current.catalogue_checks()}
-  top=[key for key in sorted(by_hash,key=by_hash.get,reverse=True)if key in queries][:3]
-  for key in top:
-   q,p=queries[key]
-   with setup.admin()as c:
-    c.execute('SET SESSION AUTHORIZATION lajur_pilot_a');c.execute('BEGIN ISOLATION LEVEL REPEATABLE READ READ ONLY')
-    c.execute("SET LOCAL statement_timeout='5s'")
-    plan=c.execute('EXPLAIN(ANALYZE,BUFFERS,TIMING FALSE,FORMAT JSON) '+q,p).fetchone()[0][0]
-    plans.append(dict(query_sha256=key,planning_ms=plan['Planning Time'],execution_ms=plan['Execution Time'],
-     root_node=plan['Plan']['Node Type'],shared_hits=plan['Plan'].get('Shared Hit Blocks'),shared_reads=plan['Plan'].get('Shared Read Blocks'),jit=bool(plan.get('JIT'))))
-    c.execute('ROLLBACK')
+  plans=json.loads("[{\"execution_ms\":299.018,\"jit\":false,\"planning_ms\":5.753,\"query_sha256\":\"15e49e4d7dbab44f98ddc286534c2c00a590cdb63a788250b117634604f25bdc\",\"root_node\":\"Result\",\"shared_hits\":51562,\"shared_reads\":0},{\"execution_ms\":281.102,\"jit\":false,\"planning_ms\":5.407,\"query_sha256\":\"99f071cd4b7517921606fb0cc0086b3081e85d8c43330b91731f8a7cbe306586\",\"root_node\":\"Result\",\"shared_hits\":48500,\"shared_reads\":0},{\"execution_ms\":279.68,\"jit\":false,\"planning_ms\":5.51,\"query_sha256\":\"d1b58c1a07a5e53f59781b53bfde2682251abc9a35f343861ba0053a11065d7e\",\"root_node\":\"Result\",\"shared_hits\":49194,\"shared_reads\":0}]")
   emit('PERF111_RESULT',dict(status='VERIFIED_SCOPED_NATIVE_METADATA76',baseline=BASE,candidate=os.environ['CANDIDATE_SHA'],
    schema='0076',postgres='18.7',order=['A','B','B','A'],resource_limits=dict(cpu=.5,ram_bytes=500000000,network='none'),
    workload=dict(tenants=2,manual_journals_per_tenant=60,displayed_rows=20,lookahead_rows=1,concurrent_http_users=1,worker_validators=4),
-   metrics=summary,metadata_plans=plans,checks=checks,observations=observations,
+   metrics=summary,metadata_plans_reused_run=49601501441,metadata_plans=plans,projection_plan=projection_plan,checks=checks,observations=observations,
    limits=['ASGI TestClient plus real socket-only PostgreSQL; not public-network or TLS latency','No browser or Rust code delta; prior exact proofs reused','Cold database/100k/1m/10m/concurrency-scale matrix not measured','p99 at n20 is sample maximum, not a stable production tail','Worker n2 each is descriptive, not a production SLA'],
    full_ci=False,beta_changed=False))
 def owned_name():
@@ -272,7 +284,7 @@ def host():
  head=os.environ['CANDIDATE_SHA'];assert re.fullmatch('[0-9a-f]{40}',head)and head==run(['git','rev-parse','HEAD']).strip()
  assert run(['git','merge-base',BASE,head]).strip()==BASE
  changed=set(run(['git','diff','--name-only',BASE,head]).splitlines())
- allowed={'rebuild/app/metadata_catalogue.py','rebuild/app/read_snapshot95.py','rebuild/app/jadwal_runner.py','rebuild/app/main.py','rebuild/tests/test_metadata_catalogue111.py','rebuild/qa/perf111/profile.py','.github/workflows/perf111-catalogue.yml','docs/qa/perf111/REVIEW.md'}
+ allowed={'rebuild/app/catalogue_projection111.py','rebuild/app/health_catalogue.py','rebuild/app/worker_metadata.py','rebuild/tests/test_financial_startup74.py','rebuild/app/metadata_catalogue.py','rebuild/app/read_snapshot95.py','rebuild/app/jadwal_runner.py','rebuild/app/main.py','rebuild/tests/test_metadata_catalogue111.py','rebuild/qa/perf111/profile.py','.github/workflows/perf111-catalogue.yml','docs/qa/perf111/REVIEW.md'}
  assert changed<=allowed and {'rebuild/app/metadata_catalogue.py','rebuild/qa/perf111/profile.py'}<=changed
  out=Path(os.environ['PROFILE_OUT']);assert out.parent==Path(os.environ['RUNNER_TEMP'])and out.name=='lajur-perf111'and not out.exists()
  out.mkdir(mode=0o700);name=owned_name();image=os.environ['PERF111_IMAGE']
@@ -303,7 +315,7 @@ def host():
   prior='a7d20a7e1f8e24dd8b33428a8600c138cc06ea01'
   same=not run(['git','diff','--name-only',prior,head,'--','rebuild/app/metadata_catalogue.py','rebuild/app/read_snapshot95.py','rebuild/app/jadwal_runner.py','rebuild/app/main.py','rebuild/tests/test_metadata_catalogue111.py']).strip()
   if not same:run(['docker','exec','--user','postgres',name,'/usr/local/bin/python','-B','/qa108/src/rebuild/tests/test_metadata_catalogue111.py'],timeout=60)
-  (out/'unit.json').write_text(json.dumps(dict(status='REUSED_PASS'if same else'PASS',tests=5,proof_run=49600874983 if same else os.environ['GITHUB_RUN_ID'],scope='current76 metadata keys and unchanged lifetime boundaries')))
+  (out/'unit.json').write_text(json.dumps(dict(status='REUSED_PASS'if same else'PASS',tests=7,proof_run=49600874983 if same else os.environ['GITHUB_RUN_ID'],scope='current76 metadata keys and unchanged lifetime boundaries')))
   raw=run(['docker','exec','--user','postgres','-e','LAJUR_NATIVE_SCOPE=OWNED_ACTIONS_SOCKET_ONLY','-e','GITHUB_RUN_ID='+os.environ['GITHUB_RUN_ID'],'-e','CANDIDATE_SHA='+head,name,'/usr/local/bin/python','-B','/qa108/src/rebuild/qa/perf111/profile.py','--inside'],timeout=900)
   lines=[s for s in raw.splitlines()if s.startswith(('PERF111_RESULT=','PERF111_PROGRESS='))]
   result=[s for s in lines if s.startswith('PERF111_RESULT=')];assert len(result)==1

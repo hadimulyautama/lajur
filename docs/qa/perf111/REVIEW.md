@@ -34,3 +34,7 @@ Rollback: web-only back to exact ee920125 on unchanged schema76, preserving the
 #110 asset readers and all journal facts. No DB migration, reverse migration,
 volume/secret/flag/resource/topology change. Reconcile current deployment/SHA
 before any eventual rollout. Publish only after actual delta metrics and checks.
+
+Measured on3ccf891/run49601501441: allowlist-only Journal p95 remains~2.3s (no material improvement); worker112→88queries,2.697→2.509s. Do not call this a page-speed fix.
+Next delta factors only byte-for-byte known catalogue shapes in one current76 snapshot: per-object metadata computed once, then each original scope-specific PostgreSQL JSONB hash reconstructed and compared by the original validators. No cross-request/transaction cache. Unknown SQL remains original, older schemas stay original, partial projection fails closed. Original catalogue plans reused; new projection and every old hash require native equality plus independent function-cost/column drift checks. No schema, grant, index or business-writer change.
+The legacy74 mock is repaired to explicitly answer that75/76 discovery probes are absent; it previously raised on an unchanged successor probe. Assertions and production validators stay unchanged.

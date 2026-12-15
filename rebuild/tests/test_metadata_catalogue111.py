@@ -10,6 +10,7 @@ from app.health_catalogue import _key
 class Cursor:
  def __init__(self,row): self.row=row
  def fetchone(self): return self.row
+ def fetchall(self): return self.row
 class Raw:
  def __init__(self,bad=None):
   self.calls=[]; self.bad=bad; self.closed=False
@@ -18,6 +19,9 @@ class Raw:
   for q in (v74.FOOTPRINT,v74.AVAILABLE,v75.FOOTPRINT,v76.FOOTPRINT,aset_gate62.FOOTPRINT):self.values[_key(q,None)]=(True,)
  def execute(self,q,p=None,**kw):
   self.calls.append(_key(q,p))
+  from app import catalogue_projection111 as projection
+  if q==projection.QUERY:
+   return Cursor([(s['key'],next(value[0]for key,value in self.values.items()if projection.hashlib.sha256(key[0].encode()).hexdigest()==s['key']))for s in projection.json.loads(p[0])])
   if q==self.bad:return Cursor(('changed',))
   return Cursor(self.values.get(_key(q,p),(123,)))
  def __enter__(self):return self
@@ -40,6 +44,22 @@ class Delta(unittest.TestCase):
  def test_new_catalogue_drift_is_rejected_in_fresh_request(self):
   for q in (v75.CATALOG,v76.REGISTRY_SQL):
    with ReadSnapshot(Raw(bad=q))as c:self.assertFalse(v76.ready(c))
+ def test_projection_is_only_for_exact_shape_and_current_discovered_schema(self):
+  from app import catalogue_projection111 as p
+  keys=tuple(sorted(_key(q,params)for q,params,e in m.checks()))
+  spec=p.spec(keys)
+  self.assertIsNotNone(spec);self.assertGreaterEqual(len(spec[0]),6)
+  key=next(iter(spec[0].values()));raw=Raw();catalogue=ReadSnapshot(raw)
+  self.assertIsNone(p.request(catalogue,key))
+  catalogue.rows[_key(v76.FOOTPRINT,None)]=(True,)
+  self.assertIsNotNone(p.request(catalogue,key))
+  self.assertIsNone(p._scope(key[0]+' '))
+ def test_projection_partial_duplicate_and_invalid_hash_fail_closed(self):
+  from app import catalogue_projection111 as p
+  selected={'a':('query-a','null'),'b':('query-b','null')}
+  for rows in [[],[('a','0'*64),('a','0'*64)],[('a','0'*64),('b','wrong')]]:
+   with self.assertRaises(ValueError):p.decoded(selected,rows)
+  self.assertEqual(p.decoded(selected,[('a','0'*64),('b','1'*64)]),{('query-a','null'):('0'*64,),('query-b','null'):('1'*64,)})
  def test_unknown_sql_and_parameters_are_never_added_to_cache(self):
   raw=Raw()
   with ReadSnapshot(raw)as c:
