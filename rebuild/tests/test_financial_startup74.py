@@ -12,6 +12,11 @@ class Connection:
  def execute(self,q,p=None):
   self.calls.append((q,p))
   if q in self.overrides:return Cursor(self.overrides[q])
+  # This mock models legacy73/74. Newer discovery probes are explicitly absent;
+  # unknown non-discovery SQL still raises rather than silently passing.
+  from app import pajak_pasangan_startup as successor75,next110_startup as successor76
+  if q==successor75.FOOTPRINT:return Cursor((self.schema>=75,))
+  if q==successor76.FOOTPRINT:return Cursor((self.schema>=76,))
   if q in(gate.FOOTPRINT,gate.AVAILABLE):return Cursor((self.schema>=74,))
   if q in(prior.FOOTPRINT,prior.AVAILABLE):return Cursor((self.schema>=73,))
   if q in(lot.FOOTPRINT,lot.AVAILABLE,assets.FOOTPRINT):return Cursor((True,))

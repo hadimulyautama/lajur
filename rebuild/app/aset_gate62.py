@@ -45,6 +45,11 @@ def health_readiness(c):
     return True,valid,valid and selected in AUTOMATION_CONTRACTS
 
 def system_catalogue(c):
+    # The System getter already validates the full selected successor. Probe
+    # presence first so contract() does not perform that same validation twice.
+    # Partial/drifted74/75/76 still raises in the original strict getter.
+    if financial.present(c):
+        return financial.expected_system_catalogue(c)
     selected=contract(c)
     # Never read the legacy74 constant after a verified additive successor.
     # The getter validates that same successor before returning its System seal.
