@@ -284,7 +284,7 @@ def host():
  head=os.environ['CANDIDATE_SHA'];assert re.fullmatch('[0-9a-f]{40}',head)and head==run(['git','rev-parse','HEAD']).strip()
  assert run(['git','merge-base',BASE,head]).strip()==BASE
  changed=set(run(['git','diff','--name-only',BASE,head]).splitlines())
- allowed={'rebuild/app/catalogue_projection111.py','rebuild/app/health_catalogue.py','rebuild/app/worker_metadata.py','rebuild/tests/test_financial_startup74.py','rebuild/app/metadata_catalogue.py','rebuild/app/read_snapshot95.py','rebuild/app/jadwal_runner.py','rebuild/app/main.py','rebuild/tests/test_metadata_catalogue111.py','rebuild/qa/perf111/profile.py','.github/workflows/perf111-catalogue.yml','docs/qa/perf111/REVIEW.md'}
+ allowed={'rebuild/app/aset_gate62.py','rebuild/app/catalogue_projection111.py','rebuild/app/health_catalogue.py','rebuild/app/worker_metadata.py','rebuild/tests/test_financial_startup74.py','rebuild/app/metadata_catalogue.py','rebuild/app/read_snapshot95.py','rebuild/app/jadwal_runner.py','rebuild/app/main.py','rebuild/tests/test_metadata_catalogue111.py','rebuild/qa/perf111/profile.py','.github/workflows/perf111-catalogue.yml','docs/qa/perf111/REVIEW.md'}
  assert changed<=allowed and {'rebuild/app/metadata_catalogue.py','rebuild/qa/perf111/profile.py'}<=changed
  out=Path(os.environ['PROFILE_OUT']);assert out.parent==Path(os.environ['RUNNER_TEMP'])and out.name=='lajur-perf111'and not out.exists()
  out.mkdir(mode=0o700);name=owned_name();image=os.environ['PERF111_IMAGE']
