@@ -1,0 +1,25 @@
+{
+  "status": "QA_VERIFIED_WAITING_NATIVE_ACTIVATION",
+  "release_pr": 112,
+  "merged_commit": "cc901fe8c3be80bcdf0e41001c2deb31b136afe4",
+  "tested_release_commit": "d23c0ddfcab034a9093a3646083707779c6c0ec2",
+  "native_commit": "09b95c4a8d443f890e18bfeac4921b4310a56063",
+  "application_tree": "1cf831fdd865df82b821d3eeb13b2c5cf75b92bc",
+  "merged_tree": "d1e6ac72b898d8dd09b2a44c6084c9422100010e",
+  "native_run": 49608177346,
+  "targeted_ci_run": 49609075891,
+  "targeted_units": 479,
+  "passed_native_checks": 21,
+  "schema": "0076_UNCHANGED",
+  "beta_business_qa": false,
+  "full_ci": false,
+  "rollback_web": "ee920125fa415c0d97dcd164acd1294c1148791e",
+  "activation_patch": "f24ab14d-fc77-4bf0-b64f-7c0e84c9bcd9",
+  "limits": [
+    "ASGI TestClient plus real socket-only PostgreSQL; not public-network or TLS latency",
+    "No browser or Rust code delta; prior exact proofs reused",
+    "Cold database/100k/1m/10m/concurrency-scale matrix not measured",
+    "p99 at n20 is sample maximum, not a stable production tail",
+    "Worker n2 each is descriptive, not a production SLA"
+  ]
+}
