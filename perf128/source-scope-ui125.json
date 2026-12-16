@@ -1,0 +1,39 @@
+{
+  "head": "3bebcf0e8dcf377ff473f05e5f270755b184caca",
+  "tree": "a26dd32abca1fc02679f256286229978bfe0c502",
+  "changed_files": [
+    "frontend/src/canonical-reports/App.tsx",
+    "frontend/src/canonical-reports/reports.scss",
+    "frontend/src/components/ReportLocation.tsx",
+    "frontend/src/purchasing/usePurchaseNavigation.ts",
+    "frontend/src/receiving/receiving.scss",
+    "rebuild/app/catalogue_reads118.py",
+    "rebuild/app/header_navigasi.py",
+    "rebuild/app/navigasi_halaman.py",
+    "rebuild/app/pembelian_aset65_ui.py",
+    "rebuild/app/pembelian_navigasi67.py",
+    "rebuild/qa/penjualan_ux/compiled_delta.py",
+    "rebuild/qa/penjualan_ux/run.py",
+    "rebuild/tests/test_catalogue_scalar128.py",
+    "rebuild/tests/test_header_navigasi.py",
+    "rebuild/tests/test_navigasi_halaman.py",
+    "rebuild/tests/test_pajak_pasangan.py",
+    "rebuild/tests/test_pajak_stream.py"
+  ],
+  "web_py_unchanged": true,
+  "backend_admission_absent": true,
+  "workflow_changes": [],
+  "schema_changes": [],
+  "native_writer_changes": [],
+  "ui_runtime_files": [
+    "rebuild/app/header_navigasi.py",
+    "rebuild/app/navigasi_halaman.py",
+    "rebuild/app/pembelian_navigasi67.py",
+    "rebuild/app/pembelian_aset65_ui.py",
+    "frontend/src/purchasing/usePurchaseNavigation.ts",
+    "frontend/src/receiving/receiving.scss",
+    "frontend/src/components/ReportLocation.tsx",
+    "frontend/src/canonical-reports/App.tsx",
+    "frontend/src/canonical-reports/reports.scss"
+  ]
+}
