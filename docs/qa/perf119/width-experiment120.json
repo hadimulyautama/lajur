@@ -1,0 +1,304 @@
+{
+  "run": 49779806075,
+  "source": "833efded715f93f98d49ea3c025d6d88a89d1dc0",
+  "decision": "NOT_PROMOTED_NO_CONSISTENT_P95_GAIN",
+  "result": {
+    "beta_changed": false,
+    "canonical_facts_unchanged": true,
+    "canonical_hashes": 31,
+    "full_ci": false,
+    "limits": [
+      "Same owned PG18.7 .5CPU/500MB RRRO, two principals, normal execute ABBA5 prepare=False",
+      "SQL only; no HTTP/Rust/TLS/browser latency assertion",
+      "No production/source/config/DDL/view/index changes; implement only after measured benefit"
+    ],
+    "plans": [
+      {
+        "execution_ms": 473.855,
+        "jit": null,
+        "label": "baseline",
+        "planning_ms": 1.929,
+        "role": "lajur_pilot_a",
+        "shared_hits": 44558,
+        "shared_reads": 0,
+        "temp_reads": 0,
+        "temp_writes": 0
+      },
+      {
+        "execution_ms": 423.074,
+        "jit": null,
+        "label": "candidate",
+        "planning_ms": 1.935,
+        "role": "lajur_pilot_a",
+        "shared_hits": 44558,
+        "shared_reads": 0,
+        "temp_reads": 0,
+        "temp_writes": 0
+      },
+      {
+        "execution_ms": 472.048,
+        "jit": null,
+        "label": "baseline",
+        "planning_ms": 1.934,
+        "role": "lajur_pilot_b",
+        "shared_hits": 44558,
+        "shared_reads": 0,
+        "temp_reads": 0,
+        "temp_writes": 0
+      },
+      {
+        "execution_ms": 422.52,
+        "jit": null,
+        "label": "candidate",
+        "planning_ms": 1.928,
+        "role": "lajur_pilot_b",
+        "shared_hits": 44558,
+        "shared_reads": 0,
+        "temp_reads": 0,
+        "temp_writes": 0
+      }
+    ],
+    "raw_samples": [
+      {
+        "label": "baseline",
+        "ms": 1583.723,
+        "role": "lajur_pilot_a"
+      },
+      {
+        "label": "baseline",
+        "ms": 1525.872,
+        "role": "lajur_pilot_a"
+      },
+      {
+        "label": "baseline",
+        "ms": 1582.465,
+        "role": "lajur_pilot_a"
+      },
+      {
+        "label": "baseline",
+        "ms": 1582.091,
+        "role": "lajur_pilot_a"
+      },
+      {
+        "label": "baseline",
+        "ms": 1526.362,
+        "role": "lajur_pilot_a"
+      },
+      {
+        "label": "candidate",
+        "ms": 1587.433,
+        "role": "lajur_pilot_a"
+      },
+      {
+        "label": "candidate",
+        "ms": 1527.253,
+        "role": "lajur_pilot_a"
+      },
+      {
+        "label": "candidate",
+        "ms": 1575.913,
+        "role": "lajur_pilot_a"
+      },
+      {
+        "label": "candidate",
+        "ms": 1986.618,
+        "role": "lajur_pilot_a"
+      },
+      {
+        "label": "candidate",
+        "ms": 416.986,
+        "role": "lajur_pilot_a"
+      },
+      {
+        "label": "candidate",
+        "ms": 415.142,
+        "role": "lajur_pilot_a"
+      },
+      {
+        "label": "candidate",
+        "ms": 465.089,
+        "role": "lajur_pilot_a"
+      },
+      {
+        "label": "candidate",
+        "ms": 411.844,
+        "role": "lajur_pilot_a"
+      },
+      {
+        "label": "candidate",
+        "ms": 413.113,
+        "role": "lajur_pilot_a"
+      },
+      {
+        "label": "candidate",
+        "ms": 413.328,
+        "role": "lajur_pilot_a"
+      },
+      {
+        "label": "baseline",
+        "ms": 465.767,
+        "role": "lajur_pilot_a"
+      },
+      {
+        "label": "baseline",
+        "ms": 415.743,
+        "role": "lajur_pilot_a"
+      },
+      {
+        "label": "baseline",
+        "ms": 415.465,
+        "role": "lajur_pilot_a"
+      },
+      {
+        "label": "baseline",
+        "ms": 465.102,
+        "role": "lajur_pilot_a"
+      },
+      {
+        "label": "baseline",
+        "ms": 416.2,
+        "role": "lajur_pilot_a"
+      },
+      {
+        "label": "baseline",
+        "ms": 415.06,
+        "role": "lajur_pilot_b"
+      },
+      {
+        "label": "baseline",
+        "ms": 415.727,
+        "role": "lajur_pilot_b"
+      },
+      {
+        "label": "baseline",
+        "ms": 466.347,
+        "role": "lajur_pilot_b"
+      },
+      {
+        "label": "baseline",
+        "ms": 413.785,
+        "role": "lajur_pilot_b"
+      },
+      {
+        "label": "baseline",
+        "ms": 415.285,
+        "role": "lajur_pilot_b"
+      },
+      {
+        "label": "candidate",
+        "ms": 412.5,
+        "role": "lajur_pilot_b"
+      },
+      {
+        "label": "candidate",
+        "ms": 463.311,
+        "role": "lajur_pilot_b"
+      },
+      {
+        "label": "candidate",
+        "ms": 413.308,
+        "role": "lajur_pilot_b"
+      },
+      {
+        "label": "candidate",
+        "ms": 410.434,
+        "role": "lajur_pilot_b"
+      },
+      {
+        "label": "candidate",
+        "ms": 467.504,
+        "role": "lajur_pilot_b"
+      },
+      {
+        "label": "candidate",
+        "ms": 412.084,
+        "role": "lajur_pilot_b"
+      },
+      {
+        "label": "candidate",
+        "ms": 414.38,
+        "role": "lajur_pilot_b"
+      },
+      {
+        "label": "candidate",
+        "ms": 410.724,
+        "role": "lajur_pilot_b"
+      },
+      {
+        "label": "candidate",
+        "ms": 411.499,
+        "role": "lajur_pilot_b"
+      },
+      {
+        "label": "candidate",
+        "ms": 463.269,
+        "role": "lajur_pilot_b"
+      },
+      {
+        "label": "baseline",
+        "ms": 414.173,
+        "role": "lajur_pilot_b"
+      },
+      {
+        "label": "baseline",
+        "ms": 414.531,
+        "role": "lajur_pilot_b"
+      },
+      {
+        "label": "baseline",
+        "ms": 465.106,
+        "role": "lajur_pilot_b"
+      },
+      {
+        "label": "baseline",
+        "ms": 414.526,
+        "role": "lajur_pilot_b"
+      },
+      {
+        "label": "baseline",
+        "ms": 414.107,
+        "role": "lajur_pilot_b"
+      }
+    ],
+    "status": "VERIFIED_SQL_WIDTH_EXPERIMENT_NOT_PRODUCT",
+    "summaries": [
+      {
+        "label": "baseline",
+        "max_ms": 1583.723,
+        "n": 10,
+        "p50_ms": 465.767,
+        "p95_ms": 1583.723,
+        "p99_ms": 1583.723,
+        "role": "lajur_pilot_a"
+      },
+      {
+        "label": "candidate",
+        "max_ms": 1986.618,
+        "n": 10,
+        "p50_ms": 416.986,
+        "p95_ms": 1986.618,
+        "p99_ms": 1986.618,
+        "role": "lajur_pilot_a"
+      },
+      {
+        "label": "baseline",
+        "max_ms": 466.347,
+        "n": 10,
+        "p50_ms": 414.531,
+        "p95_ms": 466.347,
+        "p99_ms": 466.347,
+        "role": "lajur_pilot_b"
+      },
+      {
+        "label": "candidate",
+        "max_ms": 467.504,
+        "n": 10,
+        "p50_ms": 412.5,
+        "p95_ms": 467.504,
+        "p99_ms": 467.504,
+        "role": "lajur_pilot_b"
+      }
+    ]
+  },
+  "cleanup_verified": true
+}
