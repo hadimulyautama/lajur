@@ -63,6 +63,11 @@ class Checks(unittest.TestCase):
   for i in range(40):
    c=self.cat([row(**{'5':f'0/{i:X}'})]);s,_=m.lookup(c,[K]);m.publish(c,s,{K:V})
   self.assertLessEqual(len(m._ENTRIES),16)
+ def test_writable_preview_never_probes_global_change_marker(self):
+  from app.penjualan47_preview import _Preview
+  raw=Raw();preview=_Preview(raw)
+  self.assertEqual(m.lookup(preview._catalogue,[K]),(None,None))
+  self.assertEqual(raw.calls,0)
  def test_fork_never_reuses_parent_entries(self):
   self.prime()
   with patch.object(m.os,'getpid',return_value=m._PID+1):self.assertEqual(m.lookup(self.cat(),[K]),(None,None))
