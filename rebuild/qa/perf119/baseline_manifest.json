@@ -4,7 +4,8 @@
   "originals": {
     "rebuild/app/penjualan47_preview.py": "cd1022a0f7d75c86f9df34c69d6b36b075c80ca9",
     "rebuild/app/aset_susut_posting.py": "bda0e91b81d63f4e712ca37e8843f504952a72fd",
-    "rebuild/app/aset_susut_koreksi.py": "97758a4d2e2a487a53e3f0a48916c42057ad5a65"
+    "rebuild/app/aset_susut_koreksi.py": "97758a4d2e2a487a53e3f0a48916c42057ad5a65",
+    "rebuild/app/pembelian_aset65_web.py": "d3f2521d78a55be238a1e6dd99b95e1d26eb5d05"
   },
   "unchanged_app": {
     "rebuild/app/__init__.py": "e69de29bb2d1d6434b8b29ae775ad8c2e48c5391",
@@ -211,7 +212,6 @@
     "rebuild/app/payment_correction_startup73.py": "c5e0b2014b25ee46ebf56a79e3b4f02ac59e7acb",
     "rebuild/app/pembelian_aset65.py": "08277a6dedcc1d74b0932c4e365ea44757946331",
     "rebuild/app/pembelian_aset65_ui.py": "bf9e9be541eed7e08c18d6dde0414bc5ee71f1a9",
-    "rebuild/app/pembelian_aset65_web.py": "d3f2521d78a55be238a1e6dd99b95e1d26eb5d05",
     "rebuild/app/pembelian_barang.py": "6e5dd891ea46fe210c8305bf54e3767635a09289",
     "rebuild/app/pembelian_bayar.py": "3fcb412e1b71bc1105f297d41ba49b66f883e0e5",
     "rebuild/app/pembelian_bayar_gate.py": "d306e7d67d29f3307526c66ea199314e600cbfc5",

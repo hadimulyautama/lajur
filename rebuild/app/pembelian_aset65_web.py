@@ -69,12 +69,13 @@ def response(body,active,code=200):
 def redirected(ident,stage='tagihan'):return RedirectResponse(domain.DETAIL+str(ident)+'?tab='+stage,303)
 
 
-def commercial_form(request,active,ident,values,record,*,error='',field='',uncertain=False,code=200,notice=''):
-    suppliers=dict(items=[],more=False)
-    if not uncertain:
+def commercial_form(request,active,ident,values,record,*,error='',field='',uncertain=False,code=200,notice='',suppliers=None):
+    if suppliers is None and not uncertain:
         with web._principal(active,read_snapshot=True)as c:
             verify(c);suppliers=ui.lookup_choices(c,'pemasok',selected=values['raw']['pemasok'])
-    elif values['raw']['pemasok']:suppliers['items']=[dict(value=values['raw']['pemasok'],label='Pemasok semula — periksa hasil permintaan')]
+    elif suppliers is None:
+        suppliers=dict(items=[],more=False)
+        if values['raw']['pemasok']:suppliers['items']=[dict(value=values['raw']['pemasok'],label='Pemasok semula — periksa hasil permintaan')]
     stage='penawaran'if values['jenis']=='penawaran'else'pemesanan'
     return response(view.nav(stage,ident if record else None)+('<p class="asset-note">'+view.h(notice)+'</p>'if notice else'')+editor.editor(ident,values,suppliers,record,error=error,field=field,uncertain=uncertain),active,code)
 
@@ -120,10 +121,10 @@ def detail(request:Request,ident:UUID,tab:str='tagihan'):
     with web._principal(active,read_snapshot=True)as c:
         verify(c)
         source=c.execute('SELECT d.jenis,s.pesanan_id FROM lajur.dokumen_pembelian65 d LEFT JOIN lajur.asal_pesanan_pembelian65 s ON(s.perusahaan_id,s.penawaran_id)=(d.perusahaan_id,d.id)WHERE d.id=%s AND '+documents.ASSET_PURPOSE,(ident,)).fetchone()
-    if source is None:raise HTTPException(404,'Dokumen Pembelian Aset tidak ditemukan.')
-    if tab!='penawaran'and source[1]:return redirected(source[1],tab)
+        if source is None:raise HTTPException(404,'Dokumen Pembelian Aset tidak ditemukan.')
+        if tab!='penawaran'and source[1]:return redirected(source[1],tab)
+        record=read_record(c,ident);ppn_ready=domain.tax_ready(c)
     def load():
-        with web._principal(active,read_snapshot=True)as c:verify(c);record=read_record(c,ident);ppn_ready=domain.tax_ready(c)
         return '<div class="purchase-workflow">'+view.detail(record,tab,writable=gate.writable(),ppn_ready=ppn_ready,include_nav=False)+'</div>'
     fixed=view.STYLE+'<div class="purchase-workflow">'+view.nav(tab,ident)+'</div>'
     return web._stream_page('Pembelian Aset',active,request,load,'<p role="status">Memuat dokumen…</p>',fixed=fixed)
@@ -132,17 +133,21 @@ def detail(request:Request,ident:UUID,tab:str='tagihan'):
 @router.get(domain.DETAIL+'{ident}/ubah')
 def edit(request:Request,ident:UUID):
     active=active_session(request)
-    with web._principal(active,read_snapshot=True)as c:verify(c);record=read_record(c,ident)
-    values=form.initial(active[1],request.cookies.get('lajur_csrf',''),record['jenis'],record=record)
-    return commercial_form(request,active,ident,values,record)
+    with web._principal(active,read_snapshot=True)as c:
+        verify(c);record=read_record(c,ident)
+        values=form.initial(active[1],request.cookies.get('lajur_csrf',''),record['jenis'],record=record)
+        suppliers=ui.lookup_choices(c,'pemasok',selected=values['raw']['pemasok'])
+    return commercial_form(request,active,ident,values,record,suppliers=suppliers)
 
 
 @router.get(domain.DETAIL+'{ident}/duplikat')
 def duplicate(request:Request,ident:UUID):
     active=active_session(request)
-    with web._principal(active,read_snapshot=True)as c:verify(c);record=read_record(c,ident)
-    values=form.initial(active[1],request.cookies.get('lajur_csrf',''),record['jenis']);values['raw']=domain.duplicate_values(record)
-    return commercial_form(request,active,uuid4(),values,None,notice='Dokumen baru dari '+record['nomor']+'. Nomor baru diberikan saat Simpan; pembayaran dan jurnal sumber tidak disalin. Dokumen asal tetap utuh.')
+    with web._principal(active,read_snapshot=True)as c:
+        verify(c);record=read_record(c,ident)
+        values=form.initial(active[1],request.cookies.get('lajur_csrf',''),record['jenis']);values['raw']=domain.duplicate_values(record)
+        suppliers=ui.lookup_choices(c,'pemasok',selected=values['raw']['pemasok'])
+    return commercial_form(request,active,uuid4(),values,None,suppliers=suppliers,notice='Dokumen baru dari '+record['nomor']+'. Nomor baru diberikan saat Simpan; pembayaran dan jurnal sumber tidak disalin. Dokumen asal tetap utuh.')
 
 
 @router.post(domain.BASE+'/{ident}/simpan')
@@ -175,25 +180,33 @@ def financial_values(request,active,record,action,source=''):
     return values
 
 
-def finance_form(request,active,record,action,values,*,error='',snapshot=None,uncertain=False,code=200):
+def finance_options(c,record,action,values):
+    """Read form options on the same verified snapshot as its source document."""
+    options=domain.accounts(c);options['ppn_ready']=domain.tax_ready(c);options['taxes']=domain.tax_choices(c)if options['ppn_ready']else dict(items=[],more=False)
+    options['dp_sumber']=domain.dp_choices(c,record['id'],selected=values.get('dp_sumber',''))if action=='alokasi'else dict(items=[],more=False,page=1)
+    if action=='balik'and values.get('asal'):
+        try:record['reversal_source']=domain.reversal_source(c,record['id'],UUID(values['asal']))
+        except(documents.Invalid,ValueError):pass
+    return options
+
+
+def finance_form(request,active,record,action,values,*,error='',snapshot=None,uncertain=False,code=200,options=None):
     if uncertain:
         options={key:[]for key in('aset','dp','utang','kas')};options['ppn_ready']=any(x.get('mode_pajak','tanpa_pajak')!='tanpa_pajak'for x in values.get('items',[]));options['taxes']=dict(items=[],more=False);options['dp_sumber']=dict(items=[dict(value=values['dp_sumber'],label='Sumber DP semula')]if values.get('dp_sumber')else[],more=False,page=1)
-    else:
+    elif options is None:
         with web._principal(active,read_snapshot=True)as c:
-            verify(c);options=domain.accounts(c);options['ppn_ready']=domain.tax_ready(c);options['taxes']=domain.tax_choices(c)if options['ppn_ready']else dict(items=[],more=False)
-            options['dp_sumber']=domain.dp_choices(c,record['id'],selected=values.get('dp_sumber',''))if action=='alokasi'else dict(items=[],more=False,page=1)
-            if action=='balik'and values.get('asal'):
-                try:record['reversal_source']=domain.reversal_source(c,record['id'],UUID(values['asal']))
-                except(documents.Invalid,ValueError):pass
+            verify(c);options=finance_options(c,record,action,values)
     return response(view.finance_form(record,action,values,options,error=error,snapshot=snapshot,uncertain=uncertain),active,code)
-
 
 @router.get(domain.DETAIL+'{ident}/keuangan/{action}')
 def financial_form(request:Request,ident:UUID,action:str,asal:str=''):
     active=active_session(request)
     if action not in domain.FINANCE_FIELDS:raise HTTPException(404,'Tindakan tidak tersedia.')
-    with web._principal(active,read_snapshot=True)as c:verify(c);record=read_record(c,ident)
-    return finance_form(request,active,record,action,financial_values(request,active,record,action,asal))
+    with web._principal(active,read_snapshot=True)as c:
+        verify(c);record=read_record(c,ident)
+        values=financial_values(request,active,record,action,asal)
+        options=finance_options(c,record,action,values)
+    return finance_form(request,active,record,action,values,options=options)
 
 
 @router.post(domain.DETAIL+'{ident}/keuangan/{action}')
