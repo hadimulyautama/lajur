@@ -19,10 +19,8 @@ jobs:
           persist-credentials: false
       - name: Build unchanged owned PostgreSQL image; no Rust rebuild
         run: docker build --platform linux/amd64 -f rebuild/Dockerfile.pg-runtime76 -t "$PERF119_QA_IMAGE" .
-      - name: Add pinned HTTP client to this owned test image only
-        run: docker build --build-arg "FIXTURE_IMAGE=$PERF119_QA_IMAGE" -f rebuild/qa/perf119/Dockerfile.period-delta -t "$PERF119_QA_IMAGE" .
-      - name: Verify only prepaid period batch and HTTP delta
-        run: python3 -B rebuild/qa/perf119/seed_preflight.py --periods
+      - name: Measure only unfinished metadata normal/TIMING-OFF delta
+        run: python3 -B rebuild/qa/perf119/seed_preflight.py --metadata
       - name: Verify owned fixture cleanup
         if: always()
         run: python3 -B rebuild/qa/perf119/seed_preflight.py --cleanup
