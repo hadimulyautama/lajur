@@ -14,6 +14,18 @@ class Raw:
     def close(self):self.closed=True
 
 class Delta(unittest.TestCase):
+    def setUp(self):
+        # Scope behavior remains isolated from the separately tested bounded pool.
+        @contextmanager
+        def fixture_lease():
+            raw=identity.db.identitas()
+            try:
+                raw.autocommit=True
+                yield raw
+            finally:raw.close()
+        item=patch.object(identity,'lease',side_effect=fixture_lease)
+        item.start();self.addCleanup(item.stop)
+
     def test_reuse_is_one_scope_with_fresh_allowlisted_sql_and_autocommit(self):
         raw=Raw()
         with patch.object(identity.db,'identitas',return_value=raw)as factory:
