@@ -1,0 +1,11 @@
+{
+  "status": "VERIFIED_REJECTED_PERFORMANCE_PROTOTYPE",
+  "baseline": "927145f498f58c2645e2097fecde0388646ab49e",
+  "candidate": "dbe12d3e6e80b7ff18ff879cb48886e98120b5d1",
+  "run": 49735754009,
+  "job": 153212299904,
+  "reason": "Fewer queries/connections, but higher p95, CPU and RSS. Text-transfer implementation excluded from release.",
+  "fixture_cleaned": true,
+  "beta_changed": false,
+  "full_ci": false
+}
