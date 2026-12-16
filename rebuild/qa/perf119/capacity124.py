@@ -86,25 +86,7 @@ def read_phase(ctx,seeded,seeds,seed_seconds):
    check('canonical seed balanced '+role,(count,int(debit),int(credit))==(len(seeded[role]),len(seeded[role]),len(seeded[role])))
    other='lajur_pilot_b'if role.endswith('_a')else'lajur_pilot_a'
    if seeded.get(other):check('RLS seed isolation '+role,c.execute('SELECT count(*)FROM lajur.jurnal WHERE id=ANY(%s::uuid[])',(seeded[other],)).fetchone()[0]==0)
- # Read-only authorized-role query plans on the real RLS relation.
- from app.list_paging import sql as limit_sql
- plans={}
- with ctx['connect']('lajur_pilot_a')as c:
-  c.execute('BEGIN ISOLATION LEVEL REPEATABLE READ READ ONLY');c.execute('SET LOCAL statement_timeout=15000')
-  for label,query,args in [('journal_first',limit_sql(jurnal_umum.GENERAL_SQL),(0,)),('journal_deep',limit_sql(jurnal_umum.GENERAL_SQL),(max(0,len(seeded['lajur_pilot_a'])-100),)),('manual_first',limit_sql(jurnal_umum.LIST_SQL),(0,))]:
-   plan=c.execute('EXPLAIN(ANALYZE,BUFFERS,FORMAT JSON,TIMING OFF)'+query,args).fetchone()[0]
-   plans[label]=plan
-  c.execute('ROLLBACK')
- emit('SCALE_PLANS',dict(plans=plans,scope='actual tenant RLS; unchanged SQL; no added indexes'))
- query=Path('/qa108/src/backend/src/persistence/dao/canonical_reports.sql').read_text().replace('$1','%(payload)s')
- for kind in('balance','cash'):
-  began=time.monotonic();result=None;error=None
-  try:
-   with ctx['connect']('lajur_pilot_a')as c:
-    c.execute('BEGIN ISOLATION LEVEL REPEATABLE READ READ ONLY');c.execute('SET LOCAL statement_timeout=15000')
-    result=c.execute(query,dict(payload=Jsonb(dict(company_id=str(ctx['company']),kind=kind,**{'from':str(ctx['start']),'to':str(ctx['end'])},page=1,per_page=20,q='')))).fetchone()[0];c.execute('ROLLBACK')
-  except psycopg.errors.QueryCanceled:error='statement timeout15s'
-  emit('SCALE_REPORT_SQL',dict(kind=kind,ms=round(1000*(time.monotonic()-began),3),valid=result is not None,error=error,scope='exact Rust DAO SQL as tenant on native PG; not HTTP/Rust ingress latency'))
+ emit('PERF126_REUSED',dict(large_parity_run=49815287873,independent_oracle_run=49812620373,unchanged_query_plans_run=49815287873,reason='Only newly untraced10-concurrency failure and matched1vs5 control; no repeated balances/plans/reports'))
 
  flags=set(re.findall(r"['\"]"+"(LAJUR_[A-Z0-9_]+)"+"['\"]",'\n'.join(p.read_text()for p in Path('/app/app').glob('*.py'))))
  for k in flags:
@@ -140,79 +122,36 @@ def read_phase(ctx,seeded,seeds,seed_seconds):
   return dict(n=len(rows),p50_ms=p('ms',.5),p95_ms=p('ms',.95),p99_ms=p('ms',.99),max_ms=p('ms',1),seconds=round(elapsed,3),requests_per_second=round(len(rows)/elapsed,3),errors=sum(not x['valid']for x in rows),over_1s=sum(x['ms']>1000 for x in rows),median_sql_ms=p('sql_ms',.5),median_connect_ms=p('connect_ms',.5),sql_calls=sorted(set(x['sql_calls']for x in rows)),connects=sorted(set(x['connects']for x in rows)),payload_max=max(x['bytes']for x in rows),statuses={str(s):sum(r['status']==s for r in rows)for s in set(r['status']for r in rows)})
  async def http_cases():
   from app import buku_besar as ledger,catalogue_epoch120 as epoch
-  import ledger125
-  candidate=ledger.DETAIL_SQL
-  assert candidate!=ledger125.BASELINE_SQL
-  assert hashlib.sha256(candidate.encode()).hexdigest()=='d07bafbfb66ef9ceabd3316637d887fa7b8c2ff2b7e81d93cebf16bdcb4886a0'
-  proofs=ledger125.parity(ctx,candidate,skip_oracle=True)
-  emit('LEDGER125_SQL_PARITY',dict(status='VERIFIED_LARGE_DATASET_PARITY',cases=proofs,reused_independent_oracle_run=49812620373,default_candidate_sha256=hashlib.sha256(candidate.encode()).hexdigest(),original_sha256=hashlib.sha256(ledger125.BASELINE_SQL.encode()).hexdigest()))
+  assert hashlib.sha256(ledger.DETAIL_SQL.encode()).hexdigest()=='d07bafbfb66ef9ceabd3316637d887fa7b8c2ff2b7e81d93cebf16bdcb4886a0'
   async with httpx.AsyncClient(transport=httpx.ASGITransport(app=native_pages.Observe(main.app)),base_url='https://fixture.invalid',follow_redirects=False)as client:
    deep=max(1,min(10000,len(seeded['lajur_pilot_a'])//20))
    urls=dict(manual_first='/jurnal-manual?per_page=20',journal_first='/jurnal-umum?per_page=20',journal_deep='/jurnal-umum?per_page=20&page='+str(deep),ledger='/buku-besar?awal='+str(ctx['start'])+'&akhir='+str(ctx['end'])+'&akun=1110&mode=expanded&per_page=20&baris_per_page=20')
-   mixed=list(urls.values());case_of={v:k for k,v in urls.items()};phase_records=[];all_rows=[];cold_done=set()
-   for order,label in enumerate(('baseline','candidate','candidate','baseline')):
-    ledger.DETAIL_SQL=ledger125.BASELINE_SQL if label=='baseline'else candidate
-    epoch.clear();identity_pool118.close_idle()
-    # Matched cold burst per variant, then matched role/account warmup.
-    if label not in cold_done:
-     cold_rows=await asyncio.gather(*(request(client,mixed[i%4],i)for i in range(5)))
-     emit('LEDGER125_COLD_BURST',dict(label=label,rows=cold_rows,**summary(cold_rows,sum(r['ms']for r in cold_rows)/1000)))
-     if label=='candidate':assert all(r['valid']for r in cold_rows),'Candidate cold burst still held'
-     cold_done.add(label)
-    for who in(1,0):
-     warm=await request(client,urls['ledger'],who)
-     emit('LEDGER125_WARMUP',dict(label=label,order=order,**warm))
-     assert warm['valid'],'Warmup cannot treat incomplete content as success'
-    semaphore=asyncio.Semaphore(5)
+   mixed=list(urls.values());case_of={v:k for k,v in urls.items()}
+   epoch.clear();identity_pool118.close_idle()
+   # Warm the same four paths under both existing principals once.
+   for who in(1,0):
+    for url in mixed:
+     row=await request(client,url,who)
+     emit('PERF126_WARMUP',row)
+     assert row['valid'],'Warmup held: retain fault instead of misleading measurement'
+   phases=[]
+   for order,concurrency in enumerate((1,5,10,10,10)):
+    semaphore=asyncio.Semaphore(concurrency)
     async def item(i):
      async with semaphore:return await request(client,mixed[i%4],i)
     before_pg=stats();before=cgroup();began=time.monotonic()
     rows=await asyncio.gather(*(item(i)for i in range(20)))
     elapsed=time.monotonic()-began;after=cgroup();after_pg=stats()
-    per_case={}
-    for name,url in urls.items():
-     chosen=[r for r in rows if r['url']==url]
-     per_case[name]=summary(chosen,elapsed)
-    for row in rows:emit('LEDGER125_REQUEST',dict(label=label,order=order,case=case_of[row['url']],**row))
-    record=dict(label=label,order=order,concurrency=5,resources_before=before,resources_after=after,pg_before=before_pg,pg_after=after_pg,per_case=per_case,**summary(rows,elapsed))
-    emit('LEDGER125_BURST',record);phase_records.append(record);all_rows.extend(dict(r,label=label)for r in rows)
-   ledger.DETAIL_SQL=candidate
-   # Verify the actual full-page and progressive-panel entry points and pager.
-   meta=seeds['lajur_pilot_a'];headers={'cookie':'lajur_session='+meta['token']+'; lajur_csrf='+meta['csrf'],'x-lajur-company':str(meta['company'])}
-   from html.parser import HTMLParser
-   class Pager(HTMLParser):
-    def __init__(self,body):super().__init__();self.next=None;self.feed(body)
-    def handle_starttag(self,tag,attrs):
-     a=dict(attrs)
-     if tag=='a'and'data-ledger-page'in a and a.get('data-page')=='2':self.next=a.get('href')
-   first=await client.get(urls['ledger'],headers=headers)
-   assert first.status_code==200 and'Data belum dapat ditampilkan.'not in first.text and'data-ledger-detail'in first.text
-   page2=Pager(first.text).next;assert page2
-   second=await client.get(page2,headers=headers)
-   assert second.status_code==200 and'Data belum dapat ditampilkan.'not in second.text and'data-first="21"'in second.text and'Saldo dibawa dari halaman sebelumnya'in second.text
-   panel='/buku-besar/rincian?awal='+str(ctx['start'])+'&akhir='+str(ctx['end'])+'&akun=1110&filter_akun=1110&mode=expanded&per_page=20&baris_per_page=20&company='+str(meta['company'])
-   response=await client.get(panel,headers=headers)
-   assert response.status_code==200 and'data-ledger-detail'in response.text and'data-first="1"'in response.text
-   emit('LEDGER125_HTTP_FLOW',dict(full_page=True,followed_real_pager=True,second_page_carry=True,progressive_panel=True,synthetic=True,hosted_browser=False))
-   combined={}
-   for label in('baseline','candidate'):
-    chosen=[r for r in all_rows if r['label']==label];seconds=sum(r['seconds']for r in phase_records if r['label']==label)
-    combined[label]=summary(chosen,seconds)
-   emit('LEDGER125_MATCHED',dict(order='ABBA',samples_per_variant=40,summaries=combined))
-   assert combined['candidate']['errors']==0,'Candidate still has held content'
-   assert combined['candidate']['p95_ms']<combined['baseline']['p95_ms'],'No burst p95 improvement observed'
-   for concurrency in(10,25,50,100):
-    if time.monotonic()-started>185:
-     emit('LEDGER125_RAMP_STOP',dict(reason='bounded300s reader budget, keep time for cleanup',not_tested_from=concurrency));break
-    semaphore=asyncio.Semaphore(concurrency)
-    async def ramp(i):
-     async with semaphore:return await request(client,mixed[i%4],i)
-    began=time.monotonic();before=cgroup()
-    rows=await asyncio.gather(*(ramp(i)for i in range(max(20,concurrency))))
-    result=summary(rows,time.monotonic()-began)
-    emit('LEDGER125_RAMP',dict(concurrency=concurrency,virtual_clients=True,principals=2,resources_before=before,resources_after=cgroup(),**result))
-    if result['errors']or result['p95_ms']>15000:
-     emit('LEDGER125_RAMP_STOP',dict(reason='content error or p95 over15s; not production capacity',tested=concurrency));break
+    for row in rows:emit('PERF126_REQUEST',dict(order=order,concurrency=concurrency,case=case_of[row['url']],**row))
+    per_case={name:summary([r for r in rows if r['url']==url],elapsed)for name,url in urls.items()}
+    phase=dict(order=order,concurrency=concurrency,per_case=per_case,resources_before=before,resources_after=after,pg_before=before_pg,pg_after=after_pg,**summary(rows,elapsed))
+    emit('PERF126_PHASE',phase);phases.append(phase)
+    if concurrency==10 and phase['errors']:
+     emit('PERF126_REPRODUCED',dict(order=order,errors=phase['errors'],causes=[dict(case=case_of[r['url']],faults=r['faults'],error=r['error'])for r in rows if not r['valid']]));break
+    if time.monotonic()-started>180:
+     emit('PERF126_STOP',dict(reason='Bounded read time leaves cleanup; no higher load or capacity claim'));break
+   emit('PERF126_RESULT',dict(product='08bf2e82b819fc3f7b305ff5b1e8cee1946b8b1e',runtime_blob_bound_to='caf24a6151c78ae37e35379f39349aa81ac3c67c',phases=phases,claims='Diagnostic observations only, not load acceptance or distinct people'))
+
  def fault(exc,phase):
   trace=native_pages.TRACE.get()
   if trace is not None:
@@ -255,7 +194,7 @@ def read_phase(ctx,seeded,seeds,seed_seconds):
   finally:stop.set();thread.join(3);identity_pool118.close_idle()
  after_db=stats()
  with ctx['setup'].admin()as c:c.execute('DELETE FROM lajur.sesi WHERE id_hash=ANY(%s)',(owned_sessions,))
- emit('FOCUSED_RESULT',dict(status='VERIFIED_REPRO125_OBSERVATIONS_NOT_LOAD_ACCEPTANCE',seeded={k:len(v)for k,v in seeded.items()},seed_seconds=seed_seconds,checks=checks,pg_before=before_db,pg_after=after_db,peak_connections=max((x['connections']for x in resource_samples),default=0),peak_active=max((x['active']for x in resource_samples),default=0),peak_memory_bytes=max((x['memory']for x in resource_samples),default=0),peak_lock_waits=max((x['lock_waits']for x in resource_samples),default=0),peak_idle_transaction=max((x['idle_tx']for x in resource_samples),default=0),beta_changed=False,full_ci=False,limits=['Owned .5CPU/500MB combines application, PostgreSQL and test client unlike separate hosted services','Two existing human principals, concurrent virtual clients; not100 distinct people/tenants','Canonical legacy journal growth; commercial documents/assets/stock remain the original small fixture, not a mixed million-row workload','Cold means process/metadata first access, not OS cache eviction','Warm5 and burst20-100 observations are exploratory, not stable p99/SLA proof','No interactive browser, network RTT, real TLS or Rust report proxy claimed','1million/10million and heavy full-module scales remain unmeasured']))
+ emit('FOCUSED_RESULT',dict(status='VERIFIED126_DIAGNOSTIC_NOT_LOAD_ACCEPTANCE',seeded={k:len(v)for k,v in seeded.items()},seed_seconds=seed_seconds,checks=checks,pg_before=before_db,pg_after=after_db,peak_connections=max((x['connections']for x in resource_samples),default=0),peak_active=max((x['active']for x in resource_samples),default=0),peak_memory_bytes=max((x['memory']for x in resource_samples),default=0),peak_lock_waits=max((x['lock_waits']for x in resource_samples),default=0),peak_idle_transaction=max((x['idle_tx']for x in resource_samples),default=0),beta_changed=False,full_ci=False,limits=['Owned .5CPU/500MB combines application, PostgreSQL and test client unlike separate hosted services','Two existing human principals, concurrent virtual clients; not100 distinct people/tenants','Canonical legacy journal growth; commercial documents/assets/stock remain the original small fixture, not a mixed million-row workload','Cold means process/metadata first access, not OS cache eviction','Warm5 and burst20-100 observations are exploratory, not stable p99/SLA proof','No interactive browser, network RTT, real TLS or Rust report proxy claimed','1million/10million and heavy full-module scales remain unmeasured']))
 
 def inside_read():
  from datetime import date
