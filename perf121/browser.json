@@ -1,0 +1,32 @@
+{
+  "status": "VERIFIED_SYNTHETIC_BROWSER_COMPONENT",
+  "checks": [
+    "desktop long navigation scrolls to last item with scrollbar hidden",
+    "desktop1366 drag and reload retain320px width",
+    "focusable separator supports ArrowRight Home End and default reset",
+    "desktop1024 range clamps and keeps main content usable",
+    "mobile390 retains drawer scrollbar scrolling and close without desktop divider",
+    "drag works when browser storage reads and writes fail"
+  ],
+  "product_blob": "6aa4072bf2ff2ab3f03c905d7d9d3f3dfb18539b",
+  "screenshots": [
+    {
+      "name": "desktop1366",
+      "sha256": "7ac03ae17eff3285089ca79f5341efcb6b9044426fb42b37a0766723989cf086"
+    },
+    {
+      "name": "desktop1024",
+      "sha256": "3d7fab3b6c6dc5619c4090584ac715808168a9c0967a479ace34aed07eed0738"
+    },
+    {
+      "name": "mobile390-drawer",
+      "sha256": "a31d65294eddd1ce93f6ee905dff55899c9fd1c526f7f6fadb02313d6532c9e8"
+    }
+  ],
+  "limits": [
+    "Actual sidebar source with synthetic page shell and fake menu data",
+    "Chromium only, not hosted authenticated Safari or financial/backend QA"
+  ],
+  "database_writes": false,
+  "full_ci": false
+}
