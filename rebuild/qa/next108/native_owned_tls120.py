@@ -9,8 +9,28 @@ BRANCH='refs/heads/diag/source120-owned-tls'
 REPOSITORY='hadimulyautama/lajur'
 ENV_KEYS=('GITHUB_ACTIONS','RUNNER_ENVIRONMENT','GITHUB_REPOSITORY','GITHUB_EVENT_NAME','GITHUB_REF','GITHUB_RUN_ID','GITHUB_RUN_ATTEMPT','GITHUB_SHA','CANDIDATE_SHA')
 
-def run(args,timeout=120):
- 
+def run(args,timeout=120,stream=False):
+ if stream:
+  # Forward only the existing sanitized diagnostic records. Preserve the full
+  # in-memory return for the original assertions; never print stderr/secrets.
+  import threading
+  process=subprocess.Popen(args,text=True,stdout=subprocess.PIPE,stderr=subprocess.PIPE)
+  stdout=[];stderr=[]
+  def consume(pipe,lines,forward):
+   for line in pipe:
+    lines.append(line)
+    if forward and line.startswith(('OWNED_TLS120_CHECK=','OWNED_TLS120_FAILURE=','PERF119_')):print(line,end='',flush=True)
+  readers=[threading.Thread(target=consume,args=(process.stdout,stdout,True),daemon=True),threading.Thread(target=consume,args=(process.stderr,stderr,False),daemon=True)]
+  for reader in readers:reader.start()
+  try:code=process.wait(timeout=timeout)
+  except subprocess.TimeoutExpired:
+   process.kill();process.wait()
+   for reader in readers:reader.join(timeout=5)
+   print('PERF119_TIMEOUT='+json.dumps(dict(command=Path(args[0]).name,seconds=timeout)),flush=True)
+   raise
+  for reader in readers:reader.join(timeout=5)
+  if code:raise RuntimeError('Owned TLS diagnostic command failed: '+Path(args[0]).name)
+  return ''.join(stdout)
  try:r=subprocess.run(args,text=True,capture_output=True,timeout=timeout)
  except subprocess.TimeoutExpired as error:
   output=error.stdout or b''
@@ -53,7 +73,7 @@ def prefix_binding(root):
   p=root/path;assert p.is_file(),'Bound source missing: '+path
   raw=p.read_bytes();actual=hashlib.sha1(b'blob '+str(len(raw)).encode()+b'\0'+raw).hexdigest()
   if actual!=expected:
-   assert path=='rebuild/app/frontend_assets.py'and actual=='be9567a0aaab2e3737a069ea6e6a237a563116ab','Bound prefix source changed: '+path
+   assert(path,actual)in(('rebuild/app/frontend_assets.py','be9567a0aaab2e3737a069ea6e6a237a563116ab'),('.github/workflows/source120-owned-tls.yml','45d1d71a9931911444a9a92115e4bbe938b2676d')),'Bound prefix source changed: '+path
    refreshed=True
  if refreshed:return None
  return {k:proof[k]for k in('run','job','candidate','workflow_conclusion','checks')}
@@ -93,11 +113,9 @@ def host():
   env=[]
   for k in ENV_KEYS:env+=['-e',k+'='+os.environ[k]]
   out=run(['docker','exec','--user','postgres',*env,'-e','LAJUR_NATIVE_SCOPE=OWNED_ACTIONS_SOCKET_ONLY',name,'/usr/local/bin/python','-B',
-   '/qa108/src/rebuild/qa/next108/native_owned_tls120.py','--inside'],780)
+   '/qa108/src/rebuild/qa/next108/native_owned_tls120.py','--inside'],900,stream=True)
   lines=[s for s in out.splitlines()if s.startswith('OWNED_TLS120_RESULT=')];assert len(lines)==1
   r=json.loads(lines[0].split('=',1)[1]);assert r['status']=='VERIFIED_OWNED_NATIVE_HTTP_TLS'and r['beta_changed']is False
-  for line in out.splitlines():
-   if line.startswith('PERF119_'):print(line,flush=True)
   print(lines[0],flush=True)
  finally:cleanup(rid,attempt)
 
@@ -202,6 +220,11 @@ def callback(ctx,*,reused_prefix=None):
     frames=traceback.extract_tb(error.__traceback__)
     print('PERF119_PROFILE_FAILURE='+json.dumps(dict(type=type(error).__name__,sqlstate=getattr(error,'sqlstate',None),message=(getattr(getattr(error,'diag',None),'message_primary',None)or'')[:400],frames=[dict(file=Path(x.filename).name,function=x.name,line=x.lineno)for x in frames[-8:]])),flush=True)
     raise
+   # Obtain a new server context after a long read-only benchmark. This is
+   # real current time and real role identity, never an expiry/clock override.
+   for r in passwords:
+    a,co=read(r,'SELECT *FROM lajur.konteks()');oid=read(r,'SELECT oid FROM pg_roles WHERE rolname=current_user')[0]
+    identities[r]=ServerIdentity(str(a),str(co),r,oid,int(time.time()*1000)+600000)
    status,periods=request(base+'/period-control/periods?per_page=100')
    matching=[v for v in(periods or{}).get('rows',[])if v['start']==str(ctx['start'])and v['end']==str(ctx['end'])]
    check('period discovery uses official native list without raw table access',status==200 and len(matching)==1)

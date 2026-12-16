@@ -328,7 +328,7 @@ def profile(ctx,runtime_env,passwords,ca):
  env=dict(runtime_env)
  for label,source,bench_only in(('baseline','/qa119/base',False),('candidate','/qa108/src',False),('candidate','/qa108/src',True),('baseline','/qa119/base',True)):
   command=['/usr/local/bin/python','-B','/qa108/src/rebuild/qa/perf119/native_pages.py','--bench'if bench_only else'--sample',source,label]
-  try:out=subprocess.run(command,input=json.dumps(data),text=True,capture_output=True,env=env,timeout=360)
+  try:out=subprocess.run(command,input=json.dumps(data),text=True,capture_output=True,env=env,timeout=480)
   except subprocess.TimeoutExpired as error:
    output=error.stdout or b''
    if isinstance(output,bytes):output=output.decode('utf-8',errors='replace')

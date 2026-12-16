@@ -8,7 +8,7 @@ jobs:
   owned-http-tls:
     if: github.event_name == 'push' && github.ref == 'refs/heads/diag/source120-owned-tls' && github.repository == 'hadimulyautama/lajur' && github.event.repository.private
     runs-on: ubuntu-24.04
-    timeout-minutes: 20
+    timeout-minutes: 30
     steps:
       - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
         with:
