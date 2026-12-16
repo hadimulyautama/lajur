@@ -1,0 +1,324 @@
+{
+  "status": "RELEASED_UI_ONLY",
+  "pr": 125,
+  "pr_url": "https://github.com/hadimulyautama/lajur/pull/125",
+  "candidate": "85b492abbe398ceea692fc329a06b015ec64a5c0",
+  "merge": "71b940365d61776763bc762806493c626e94290d",
+  "tree": "8135c9405333cacc6d78bfaf3ccd40a1b90a9e1d",
+  "deployment": "1e3d375d-d464-4ff0-8896-1462e82b5823",
+  "railway_status": "SUCCESS",
+  "patch": "e156be46-c0b7-4cae-b7dc-3cbc449ab474",
+  "schema": "0076 unchanged, no migration or database deployment",
+  "runtime_scope": {
+    "head": "85b492abbe398ceea692fc329a06b015ec64a5c0",
+    "tree": "8135c9405333cacc6d78bfaf3ccd40a1b90a9e1d",
+    "changed": [
+      "frontend/src/canonical-reports/App.tsx",
+      "frontend/src/canonical-reports/reports.scss",
+      "frontend/src/components/ReportLocation.tsx",
+      "frontend/src/purchasing/usePurchaseNavigation.ts",
+      "frontend/src/receiving/receiving.scss",
+      "rebuild/app/header_navigasi.py",
+      "rebuild/app/navigasi_halaman.py",
+      "rebuild/app/pembelian_aset65_ui.py",
+      "rebuild/app/pembelian_navigasi67.py",
+      "rebuild/qa/penjualan_ux/compiled_delta.py",
+      "rebuild/qa/penjualan_ux/run.py",
+      "rebuild/tests/test_header_navigasi.py",
+      "rebuild/tests/test_navigasi_halaman.py",
+      "rebuild/tests/test_pajak_pasangan.py",
+      "rebuild/tests/test_pajak_stream.py",
+      "rebuild/tests/test_pengadaan_startup67.py"
+    ],
+    "removed": [],
+    "runtime_changes": [
+      "frontend/src/canonical-reports/App.tsx",
+      "frontend/src/canonical-reports/reports.scss",
+      "frontend/src/components/ReportLocation.tsx",
+      "frontend/src/purchasing/usePurchaseNavigation.ts",
+      "frontend/src/receiving/receiving.scss",
+      "rebuild/app/header_navigasi.py",
+      "rebuild/app/navigasi_halaman.py",
+      "rebuild/app/pembelian_aset65_ui.py",
+      "rebuild/app/pembelian_navigasi67.py"
+    ],
+    "unexpected_runtime": [],
+    "web_unchanged": true,
+    "metadata_unchanged": true,
+    "schema_changes": [],
+    "workflow_changes": []
+  },
+  "required_checks": {
+    "run": 49862968361,
+    "units": {
+      "files": 57,
+      "tests": 685
+    },
+    "browser_presentation": 96,
+    "compiled_delta": 42,
+    "recovery_run": 49862968378
+  },
+  "browser_build": {
+    "status": "PASS_COMPILED_UI_DELTA",
+    "checks": 42,
+    "build": {
+      "image": "docker.io/library/node@sha256:43aeff40f4afc22e83f7589a2f37e111cff5ca84529571f1c8415bcc5fcc21b2",
+      "source_commit": "85b492abbe398ceea692fc329a06b015ec64a5c0",
+      "workflow_event_sha": "e100b53841d0e5768689a311db6ac3d132bdc1d9",
+      "frontend_lock_sha256": "625298ffffe37aa3ac3222869b2742e3947cbff8b60ed4cd1431f368fed7a263",
+      "assets": {
+        "/static/lajur/assets/reportCatalog-2--37_gn.css": "3744fbca8cf774f0b7d3f9a2f2383996da264a2c8d07c58faa7183fa4d72ea87",
+        "/static/lajur/assets/closingPreview-CnNnlRuX.js": "f0fb9d22c4d74376477bb6a5b5db4e5119e186872a48183a2c23de39d6fad029",
+        "/static/lajur/assets/SearchSelect-pC1gkfzt.css": "efcdfece8794097c6e2049d4b426144d4795645a184e29ea6443dc4475b4a4be",
+        "/static/lajur/assets/canonicalReports-C4yHYGOP.js": "162f100ef1e23edb6af17790bce580f3636b1d7827749cf22f9f26112c0d5a29",
+        "/static/lajur/assets/assetAdjustment-WjEVVDOP.css": "e752452f001f3c83621d49f5d31b36a6b3854feef47be5c57d9e6d01832a83bd",
+        "/static/lajur/assets/picker-CS6EHWK3.js": "f1bff818aedb9071cc792ea9c776cfe3fecaf030527aafd510004928c1d205f7",
+        "/static/lajur/assets/receiving-Dj7dlvvN.css": "e7743f5e7dfdea531b6a975114205dd853909e61e12ab1931bcda205ba68f9e2",
+        "/static/lajur/assets/PagedTransactions-14cYscgb.css": "727ad46aa3cc2ee19e5bc7adf4dadd90f2781f58e2dfe1dcbf8077842d72d677",
+        "/static/lajur/assets/useDocumentGuard-DHENo__d.js": "aee81cc4c66c9081a9ec66b0aa30b148c3d476db05009c6776982afc2ffaef1f",
+        "/static/lajur/assets/api-Bimoapl0.js": "4e20c7e172875d1c475ebedb035fa669cce8df6187e7c28f2c77c5f565acf498",
+        "/static/lajur/assets/purchasing-Cl0SzCse.js": "95515b35dd77c3cff01e0f03249de013753c1d866d9ad2f447b1d3d04dd1622a",
+        "/static/lajur/assets/salesReturns-D5fi9yyO.js": "46bd94df618f907f65d42175fd82be8ceab9f62db8841218c3dcb219a0cec896",
+        "/static/lajur/assets/PagedTransactions-DBtkJJke.js": "5083b66f6768ef42f3af420f204cc36b712e51e0251ba706454caaff4165025e",
+        "/static/lajur/assets/reportCatalog-DEKEJ5xw.js": "ccf6346a957c867d2538ec98bce24721b8cc6319868666ec563da25a1f3c5209",
+        "/static/lajur/assets/index.esm-BuRHe5Fi.js": "9f6e4dc71071f686d96d76caae88a5e309888580c497fdb68e4784dc9c039ef7",
+        "/static/lajur/assets/lotConversion-CNsQs1ag.css": "c9b5af25627b38c959d9b73d9b36653f473e665a70f9c02f28c74e6c25975d1c",
+        "/static/lajur/assets/Table-YHAfL1n_.js": "2b9b77238eb635f0b4fd49e1c4d1e08e75e00d3f39d063ffc4d76ccd6519328d",
+        "/static/lajur/assets/lotConversion-BJt1Iotq.js": "29ea44e47f31d421639d53503885e68056df0929d4decdf55128eaf7234cf4f5",
+        "/static/lajur/assets/RecoveryHold-1MDajI-b.js": "8dff265898b7def171492807c589469e444a9df9bf969af5d303f3377c94fccf",
+        "/static/lajur/assets/assetAdjustment-Cfx5VjBW.js": "a5d14136c333becaeb006a61e9158a6ca00fdb35e90dcb1bc283f195fb4b3b80",
+        "/static/lajur/assets/Alert-7PFJaHdU.js": "6343725a2a0f5ba9321ddd3c5c29cb345b7a2fd2193eb694b0494462d217a640",
+        "/static/lajur/assets/salesReturns-SfCoE8CD.css": "293d66da86a7469cc7a111c05820fc0db638ebe9da65db0c5b5d275fb6866c4d",
+        "/static/lajur/assets/receiving-CS0Facyr.js": "61b8c6474673e21e4b6a8cb165f6c35eb3b382f71a1966b9e6f30568c1557b96",
+        "/static/lajur/assets/SearchSelect-BWKdgw3K.js": "5723f73d92c4709aeb9e41090b1ae66e8a8b2a35141b8df994b1e519423a7699",
+        "/static/lajur/assets/receiving-B7uEyHZS.js": "ab0ff49c80d5334a634c85e4ced3c58d472d45aea5db6171a23286c1d2db5e20",
+        "/static/lajur/assets/jsx-runtime-D0412f8S.js": "892ddc5435fcba0a8ca618f5f79a486ca2647959f9c98e01c2738a1128689a79",
+        "/static/lajur/assets/closingPreview-C3aJNzm0.css": "ceaa592ff09e7e465dcfed7e6a4ef9d46bfd60ffdf360b0103d1f0cdefe1f1d2",
+        "/static/lajur/assets/Button-ClL7kQy4.js": "88090ed2989af0e01a43350a3851b0ed553298cec50d563c7b49095b1003783b",
+        "/static/lajur/assets/canonicalReports-X_GZqpju.css": "43f393ebf03d0c74c075927ff98ea0222f6a1e1a5f64926762b8c22066104ce8"
+      }
+    }
+  },
+  "verifiers": {
+    "login": {
+      "id": "7838ad96-5e4f-4b13-891e-1f1a0ea8d7f5",
+      "state": "VERIFIED",
+      "official_followup": {
+        "content": [
+          {
+            "type": "text",
+            "text": "Verifier is verified"
+          }
+        ],
+        "structuredContent": {
+          "error_code": "INVALID_ARGUMENT"
+        },
+        "isError": true
+      }
+    },
+    "assets": {
+      "id": "18f504ae-a9fe-4938-9e83-6ebddf04fc66",
+      "state": "VERIFIED",
+      "official_followup": {
+        "content": [
+          {
+            "type": "text",
+            "text": "Verifier is verified"
+          }
+        ],
+        "structuredContent": {
+          "error_code": "INVALID_ARGUMENT"
+        },
+        "isError": true
+      }
+    }
+  },
+  "telemetry": {
+    "environment": {
+      "id": "d88245f4-e0cc-4040-83ea-4ea6406ff50b",
+      "name": "accounting"
+    },
+    "range": {
+      "start": "2026-12-16T17:49:36.000Z",
+      "end": "2026-12-16T17:52:10.428Z"
+    },
+    "resultType": "rows",
+    "warnings": [],
+    "rows": {
+      "columns": [
+        {
+          "name": "timestamp",
+          "type": "text"
+        },
+        {
+          "name": "method",
+          "type": "text"
+        },
+        {
+          "name": "path",
+          "type": "text"
+        },
+        {
+          "name": "http_status",
+          "type": "text"
+        },
+        {
+          "name": "total_duration",
+          "type": "number"
+        }
+      ],
+      "rows": [
+        [
+          "2026-12-16 17:51:03.127",
+          "GET",
+          "/static/lajur/assets/receiving-Dj7dlvvN.css",
+          "200",
+          29
+        ],
+        [
+          "2026-12-16 17:51:03.073",
+          "GET",
+          "/static/lajur/assets/canonicalReports-X_GZqpju.css",
+          "200",
+          3
+        ],
+        [
+          "2026-12-16 17:51:03.038",
+          "GET",
+          "/static/lajur/assets/canonicalReports-C4yHYGOP.js",
+          "200",
+          38
+        ],
+        [
+          "2026-12-16 17:51:02.965",
+          "GET",
+          "/health",
+          "200",
+          4115
+        ],
+        [
+          "2026-12-16 17:50:30.652",
+          "GET",
+          "/login",
+          "200",
+          28
+        ]
+      ],
+      "olderCursor": "eyJ2IjoxLCJzIjoiaHR0cCIsImUiOiJkODgyNDVmNC1lMGNjLTQwNDAtODNlYS00ZWE2NDA2ZmY1MGIiLCJ0IjoiMjAyNi0xMi0xNiAxNzo1MDozMC42NTIiLCJrIjoiWFlKYUtpVzRRcXlkWmF0RjZXSGtEZyJ9",
+      "newerCursor": "eyJ2IjoxLCJzIjoiaHR0cCIsImUiOiJkODgyNDVmNC1lMGNjLTQwNDAtODNlYS00ZWE2NDA2ZmY1MGIiLCJ0IjoiMjAyNi0xMi0xNiAxNzo1MTowMy4xMjciLCJrIjoiNHVuWENxelBSRHlvd3E0dTBfVEp2QSJ9",
+      "hasMore": {
+        "older": false,
+        "newer": false
+      }
+    }
+  },
+  "runtime_logs": {
+    "environment": {
+      "id": "d88245f4-e0cc-4040-83ea-4ea6406ff50b",
+      "name": "accounting"
+    },
+    "range": {
+      "start": "2026-12-16T17:49:36.000Z",
+      "end": "2026-12-16T17:50:57.869Z"
+    },
+    "resultType": "rows",
+    "warnings": [],
+    "rows": {
+      "columns": [
+        {
+          "name": "timestamp",
+          "type": "text"
+        },
+        {
+          "name": "level",
+          "type": "text"
+        },
+        {
+          "name": "message",
+          "type": "text"
+        }
+      ],
+      "rows": [
+        [
+          "2026-12-16 17:50:44.032",
+          "info",
+          "INFO:     100.64.0.1:57815 - \"GET /health HTTP/1.1\" 200 OK"
+        ],
+        [
+          "2026-12-16 17:50:36.840",
+          "info",
+          "INFO:     100.64.0.2:61002 - \"GET /login HTTP/1.1\" 200 OK"
+        ],
+        [
+          "2026-12-16 17:50:17.058",
+          "info",
+          "INFO:     100.64.0.1:44265 - \"GET /health HTTP/1.1\" 200 OK"
+        ],
+        [
+          "2026-12-16 17:50:08.903",
+          "error",
+          "INFO:     aset62_tick_completed {'selected': 0, 'committed': 0, 'failed': 0, 'conflicts': 0, 'errors': 0, 'timed_out': False, 'phase': 'complete', 'metadata_ms': 1850.869, 'eligible_roles': 2, 'scanned_roles': 2, 'health_updates': 2, 'health_errors': 0}"
+        ],
+        [
+          "2026-12-16 17:50:08.903",
+          "error",
+          "INFO:     biaya58_tick_completed {'selected': 0, 'committed': 0, 'failed': 0, 'conflicts': 0, 'errors': 0, 'timed_out': False, 'phase': 'complete', 'metadata_ms': 1816.146, 'eligible_roles': 2, 'scanned_roles': 2, 'health_updates': 2, 'health_errors': 0}"
+        ],
+        [
+          "2026-12-16 17:50:08.903",
+          "error",
+          "INFO:     recurring41_tick_completed {'selected': 0, 'committed': 0, 'failed': 0, 'conflicts': 0, 'errors': 0, 'timed_out': False, 'phase': 'complete', 'metadata_ms': 1804.387, 'eligible_roles': 2, 'scanned_roles': 2, 'health_updates': 2, 'health_errors': 0}"
+        ],
+        [
+          "2026-12-16 17:50:08.903",
+          "error",
+          "INFO:     prepaid41_tick_completed {'selected': 0, 'committed': 0, 'failed': 0, 'conflicts': 0, 'errors': 0, 'timed_out': False, 'phase': 'complete', 'metadata_ms': 1792.711, 'eligible_roles': 2, 'scanned_roles': 2, 'health_updates': 2, 'health_errors': 0}"
+        ],
+        [
+          "2026-12-16 17:50:05.698",
+          "error",
+          "INFO:     Uvicorn running on http://0.0.0.0:8080 (Press CTRL+C to quit)"
+        ],
+        [
+          "2026-12-16 17:50:05.698",
+          "error",
+          "INFO:     Application startup complete."
+        ],
+        [
+          "2026-12-16 17:50:05.698",
+          "error",
+          "INFO:     Waiting for application startup."
+        ],
+        [
+          "2026-12-16 17:50:05.698",
+          "error",
+          "INFO:     Started server process [3]"
+        ],
+        [
+          "2026-12-16 17:50:01.682",
+          "error",
+          "Server running at `http://127.0.0.1:36539`. Press Ctrl+C to stop."
+        ],
+        [
+          "2026-12-16 17:49:59.394",
+          "info",
+          "Starting Container"
+        ]
+      ],
+      "olderCursor": "eyJ2IjoxLCJzIjoibG9ncyIsImUiOiJkODgyNDVmNC1lMGNjLTQwNDAtODNlYS00ZWE2NDA2ZmY1MGIiLCJ0IjoiMjAyNi0xMi0xNiAxNzo0OTo1OS4zOTQiLCJrIjoiNDgyNTg3NCJ9",
+      "newerCursor": "eyJ2IjoxLCJzIjoibG9ncyIsImUiOiJkODgyNDVmNC1lMGNjLTQwNDAtODNlYS00ZWE2NDA2ZmY1MGIiLCJ0IjoiMjAyNi0xMi0xNiAxNzo1MDo0NC4wMzIiLCJrIjoiMjE5MDkzNCJ9",
+      "hasMore": {
+        "older": false,
+        "newer": false
+      }
+    }
+  },
+  "health_limit": "One observed HTTPS health200 took4115ms, login28ms, assets3–38ms. These are individual smoke samples, not p95 or a matched benchmark; no performance improvement claim.",
+  "limits": [
+    "Synthetic Chromium1366/360/390 and actual compiled UI; no physical Safari/iPhone proof",
+    "Hosted post-login changed routes not tested because authenticated browser unavailable; no new login requested",
+    "No full CI, financial writes, Beta fixture, metadata optimization or rejected admission",
+    "25-read failure remains unresolved and evidence retained"
+  ],
+  "cleanup": "No local runtime fixture created this turn. Official scoped jobs terminated synthetic HTTP servers/build containers and retained evidence; prior native PG load fixture cleanup already passed."
+}
