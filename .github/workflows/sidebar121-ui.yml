@@ -1,0 +1,39 @@
+name: Lajur — sidebar121 scoped browser
+on:
+  push:
+    branches: ['diag/sidebar121-qa']
+permissions:
+  contents: read
+jobs:
+  sidebar-only:
+    if: github.repository == 'hadimulyautama/lajur' && github.event.repository.private && github.ref == 'refs/heads/diag/sidebar121-qa'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          ref: ${{ github.sha }}
+          persist-credentials: false
+      - name: Install pinned browser driver; use existing runner Chrome
+        run: |
+          python3 -m venv "$RUNNER_TEMP/lajur-sidebar121-browser"
+          "$RUNNER_TEMP/lajur-sidebar121-browser/bin/pip" install playwright==1.56.0 greenlet==3.5.6 pyee==13.0.1 typing_extensions==4.16.0
+          test -x "$(command -v google-chrome)"
+      - name: Synthetic desktop and mobile sidebar only; no DB or deploy
+        env:
+          CANDIDATE_SHA: ${{ github.sha }}
+        run: |
+          export CHROME_BIN="$(command -v google-chrome)"
+          "$RUNNER_TEMP/lajur-sidebar121-browser/bin/python" -B rebuild/qa/sidebar121/browser.py
+      - name: Remove this job browser environment
+        if: always()
+        run: |
+          python3 - <<'PY_CLEAN'
+          import os,shutil
+          from pathlib import Path
+          root=Path(os.environ['RUNNER_TEMP']).resolve()
+          p=root/'lajur-sidebar121-browser'
+          assert not p.is_symlink() and p.parent==root
+          if p.is_dir():shutil.rmtree(p)
+          print('OWNED_SIDEBAR121_BROWSER_ENV_REMOVED')
+          PY_CLEAN
