@@ -30,7 +30,7 @@ class Reports(unittest.TestCase):
    if not any(getattr(r,'path','')==target for r in main.app.routes):main.app.include_router(router)
 
  def test_invoice_types_and_operational_stages_remain_without_report_shortcut(self):
-  flags={'LAJUR_PENAWARAN_ENABLED':'1','LAJUR_PEMESANAN_ENABLED':'1','LAJUR_PENGIRIMAN_ENABLED':'1','LAJUR_FAKTUR_JASA_ENABLED':'1'}
+  flags={'LAJUR_POSTING_ENABLED':'1','LAJUR_KONTAK_ENABLED':'1','LAJUR_PRODUK_ENABLED':'1','LAJUR_PENAWARAN_ENABLED':'1','LAJUR_PEMESANAN_ENABLED':'1','LAJUR_PENGIRIMAN_ENABLED':'1','LAJUR_FAKTUR_JASA_ENABLED':'1'}
   with patch.dict(os.environ,flags):
    for current in ('jasa','barang','penawaran','pemesanan','pengiriman'):
     links=Links(sales.header(current)).links
@@ -43,7 +43,7 @@ class Reports(unittest.TestCase):
    self.assertNotIn('/persediaan/kartu-stok',Links(inventory.header(current)).links)
   self.assertFalse(Links(inventory.header('kartu-stok')).links)
  def test_catalogue_http_preserves_existing_targets_and_filters(self):
-  flags={name:'1'for name in ('LAJUR_POSTING_ENABLED','LAJUR_JURNAL_MANUAL_ENABLED','LAJUR_FAKTUR_JASA_ENABLED','LAJUR_PERSEDIAAN_ENABLED','LAJUR_DOKUMEN_BIAYA_ENABLED','LAJUR_BIAYA_TERUTANG_ENABLED','LAJUR_REPORTS76_ENABLED')}
+  flags={name:'1'for name in ('LAJUR_POSTING_ENABLED','LAJUR_KONTAK_ENABLED','LAJUR_PRODUK_ENABLED','LAJUR_JURNAL_MANUAL_ENABLED','LAJUR_FAKTUR_JASA_ENABLED','LAJUR_PERSEDIAAN_ENABLED','LAJUR_DOKUMEN_BIAYA_ENABLED','LAJUR_BIAYA_TERUTANG_ENABLED','LAJUR_REPORTS76_ENABLED')}
   flags.update(ENV)
   # Authentication and company-header fixture only; report/financial SQL is not run.
   with patch.dict(os.environ,flags),patch.object(web,'_session',return_value=SESSION),patch.object(web,'_page',side_effect=lambda title,body,active:HTMLResponse(body)):
