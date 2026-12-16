@@ -1,0 +1,73 @@
+{
+  "run": 49760890684,
+  "job": 153295230378,
+  "source": "feec67c31126e308375ea8093749064627ce1453",
+  "records": [
+    {
+      "kind": "PERIOD_BATCH",
+      "data": {
+        "batch_queries": 1,
+        "distinct_dates": 121,
+        "parity": true,
+        "positive_dates": 2,
+        "principal": "lajur_pilot_a",
+        "scalar_queries": 121
+      }
+    },
+    {
+      "kind": "PERIOD_BATCH",
+      "data": {
+        "batch_queries": 1,
+        "distinct_dates": 121,
+        "parity": true,
+        "positive_dates": 2,
+        "principal": "lajur_pilot_b",
+        "scalar_queries": 121
+      }
+    },
+    {
+      "kind": "PERIOD_HTTP",
+      "data": {
+        "days": 1,
+        "frontend_browser_tested": false,
+        "native_fallback": true,
+        "period_queries": 1,
+        "status": 200,
+        "suffix": "detail"
+      }
+    },
+    {
+      "kind": "PERIOD_HTTP",
+      "data": {
+        "days": 1,
+        "frontend_browser_tested": false,
+        "native_fallback": true,
+        "period_queries": 1,
+        "status": 200,
+        "suffix": "/ubah"
+      }
+    },
+    {
+      "kind": "PERIOD_HTTP",
+      "data": {
+        "days": 1,
+        "frontend_browser_tested": false,
+        "native_fallback": true,
+        "period_queries": 1,
+        "status": 200,
+        "suffix": "/hapus"
+      }
+    },
+    {
+      "kind": "PERIOD_RESULT",
+      "data": {
+        "beta_changed": false,
+        "canonical_facts_unchanged_after_reads": true,
+        "full_ci": false,
+        "status": "VERIFIED_OWNED_PERIOD_BATCH_AND_HTTP",
+        "tls_tested": false
+      }
+    }
+  ],
+  "cleanup_verified": true
+}

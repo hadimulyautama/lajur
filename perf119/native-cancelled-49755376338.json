@@ -1,0 +1,11 @@
+{
+  "run": 49755376338,
+  "job": 153276761224,
+  "source": "d2db0f92f61110c1938b2f32484e6f78cfb9b3ee",
+  "status": "CANCELLED_JOB_TIMEOUT20M",
+  "build": "SUCCESS",
+  "runtime_result": "NOT_AVAILABLE",
+  "cleanup": "SUCCESS",
+  "beta_changed": false,
+  "followup": 49759532055
+}
