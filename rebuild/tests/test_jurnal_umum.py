@@ -41,7 +41,7 @@ class Contract(unittest.TestCase):
   class Identity:
    def __init__(self):self.n=0
    def execute(self,*args):self.n+=1;return self
-   def fetchone(self):return ('Perusahaan',) if self.n==1 else (1,)
+   def fetchone(self):return ('Perusahaan','qa@example.invalid',1)
   with patch.dict(os.environ,{'LAJUR_JURNAL_MANUAL_ENABLED':'1'}),patch.object(web.db,'identitas',return_value=nullcontext(Identity())):
    body=web._page('Jurnal','Isi',('a','b','c')).body.decode()
   self.assertIn('href="/jurnal-umum"',body);self.assertNotIn('>Draf Jurnal</a>',body)
