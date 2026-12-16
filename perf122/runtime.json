@@ -1,0 +1,146 @@
+{
+  "runtime": {
+    "environment": {
+      "id": "d88245f4-e0cc-4040-83ea-4ea6406ff50b",
+      "name": "accounting"
+    },
+    "range": {
+      "start": "2026-12-16T12:37:56.000Z",
+      "end": "2026-12-16T12:39:59.973Z"
+    },
+    "resultType": "rows",
+    "warnings": [],
+    "rows": {
+      "columns": [
+        {
+          "name": "timestamp",
+          "type": "text"
+        },
+        {
+          "name": "message",
+          "type": "text"
+        }
+      ],
+      "rows": [
+        [
+          "2026-12-16 12:38:29.771",
+          "INFO:     100.64.0.1:44241 - \"GET /health HTTP/1.1\" 200 OK"
+        ],
+        [
+          "2026-12-16 12:38:22.119",
+          "INFO:     aset62_tick_completed {'selected': 0, 'committed': 0, 'failed': 0, 'conflicts': 0, 'errors': 0, 'timed_out': False, 'phase': 'complete', 'metadata_ms': 1965.903, 'eligible_roles': 2, 'scanned_roles': 2, 'health_updates': 2, 'health_errors': 0}"
+        ],
+        [
+          "2026-12-16 12:38:22.119",
+          "INFO:     biaya58_tick_completed {'selected': 0, 'committed': 0, 'failed': 0, 'conflicts': 0, 'errors': 0, 'timed_out': False, 'phase': 'complete', 'metadata_ms': 1953.068, 'eligible_roles': 2, 'scanned_roles': 2, 'health_updates': 2, 'health_errors': 0}"
+        ],
+        [
+          "2026-12-16 12:38:22.119",
+          "INFO:     recurring41_tick_completed {'selected': 0, 'committed': 0, 'failed': 0, 'conflicts': 0, 'errors': 0, 'timed_out': False, 'phase': 'complete', 'metadata_ms': 1942.327, 'eligible_roles': 2, 'scanned_roles': 2, 'health_updates': 2, 'health_errors': 0}"
+        ],
+        [
+          "2026-12-16 12:38:22.119",
+          "INFO:     prepaid41_tick_completed {'selected': 0, 'committed': 0, 'failed': 0, 'conflicts': 0, 'errors': 0, 'timed_out': False, 'phase': 'complete', 'metadata_ms': 1899.408, 'eligible_roles': 2, 'scanned_roles': 2, 'health_updates': 2, 'health_errors': 0}"
+        ],
+        [
+          "2026-12-16 12:38:19.521",
+          "INFO:     Application startup complete."
+        ],
+        [
+          "2026-12-16 12:38:19.521",
+          "INFO:     Waiting for application startup."
+        ]
+      ],
+      "olderCursor": "eyJ2IjoxLCJzIjoibG9ncyIsImUiOiJkODgyNDVmNC1lMGNjLTQwNDAtODNlYS00ZWE2NDA2ZmY1MGIiLCJ0IjoiMjAyNi0xMi0xNiAxMjozODoxOS41MjEiLCJrIjoiODAzNzY4OTMzNiJ9",
+      "newerCursor": "eyJ2IjoxLCJzIjoibG9ncyIsImUiOiJkODgyNDVmNC1lMGNjLTQwNDAtODNlYS00ZWE2NDA2ZmY1MGIiLCJ0IjoiMjAyNi0xMi0xNiAxMjozODoyOS43NzEiLCJrIjoiODAzOTQ0NzQ2NyJ9",
+      "hasMore": {
+        "older": false,
+        "newer": false
+      }
+    }
+  },
+  "environment": {
+    "environment": {
+      "id": "d88245f4-e0cc-4040-83ea-4ea6406ff50b",
+      "name": "accounting"
+    },
+    "services": [
+      {
+        "serviceId": "f5691230-a590-4b31-aa3a-374a4d10633c",
+        "serviceName": "lajur-beta",
+        "state": "online",
+        "statusText": "Online",
+        "activeDeployments": [
+          {
+            "id": "6a5b5e3f-1f3b-43b3-bac5-3a5a59329857",
+            "status": "SUCCESS",
+            "createdAt": "2026-12-16T12:37:56.030Z",
+            "statusUpdatedAt": "2026-12-16T12:38:32.154Z"
+          }
+        ],
+        "replicaStatus": {
+          "running": 1,
+          "crashed": 0,
+          "total": 1
+        },
+        "cronJob": null,
+        "issues": {
+          "warningCount": 0,
+          "criticalCount": 0
+        },
+        "recentFailures": 0,
+        "recentFailedDeployments": [],
+        "hasIssues": false,
+        "isCronJob": false,
+        "hasVolume": false
+      },
+      {
+        "serviceId": "83038144-9a2f-47f7-9644-7346cea62ea6",
+        "serviceName": "lajur-postgres-beta",
+        "state": "online",
+        "statusText": "Online",
+        "activeDeployments": [
+          {
+            "id": "298feac5-9b95-44aa-b6f1-5d906c089365",
+            "status": "SUCCESS",
+            "createdAt": "2026-12-15T16:34:26.026Z",
+            "statusUpdatedAt": "2026-12-15T16:34:43.404Z"
+          }
+        ],
+        "replicaStatus": {
+          "running": 1,
+          "crashed": 0,
+          "total": 1
+        },
+        "cronJob": null,
+        "issues": {
+          "warningCount": 0,
+          "criticalCount": 0
+        },
+        "recentFailures": 0,
+        "recentFailedDeployments": [],
+        "hasIssues": false,
+        "isCronJob": false,
+        "hasVolume": true
+      }
+    ],
+    "pendingWork": [],
+    "summary": {
+      "totalServices": 2,
+      "servicesWithIssues": 0,
+      "totalFailures": 0
+    }
+  },
+  "checks": [
+    {
+      "name": "sales-ui (terarah, fixture tampilan)",
+      "conclusion": "success",
+      "url": "https://github.com/hadimulyautama/lajur/actions/runs/49797326803/job/153420083349"
+    },
+    {
+      "name": "targeted-units (bukan CI penuh)",
+      "conclusion": "success",
+      "url": "https://github.com/hadimulyautama/lajur/actions/runs/49797326803/job/153420082788"
+    }
+  ]
+}
