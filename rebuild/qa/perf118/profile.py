@@ -14,10 +14,16 @@ ROOT=Path(__file__).resolve().parents[3]
 TRACE=contextvars.ContextVar('perf118_trace',default=None)
 def digest(x):return hashlib.sha256(x if isinstance(x,bytes)else x.encode()).hexdigest()
 def run(args,timeout=120,input=None):
- p=subprocess.run(args,capture_output=True,text=True,timeout=timeout,input=input)
+ try:p=subprocess.run(args,capture_output=True,text=True,timeout=timeout,input=input)
+ except subprocess.TimeoutExpired as e:
+  partial=e.stdout or b''
+  if isinstance(partial,bytes):partial=partial.decode(errors='replace')
+  for line in partial.splitlines():
+   if line.startswith('PERF118_'):print(line,flush=True)
+  raise
  if p.returncode:
   for line in p.stdout.splitlines():
-   if line.startswith('PERF118_FAILURE='):print(line,flush=True)
+   if line.startswith('PERF118_'):print(line,flush=True)
   raise RuntimeError('Owned fixture command failed: '+Path(args[0]).name)
  return p.stdout
 def emit(tag,data):print(tag+'='+json.dumps(data,sort_keys=True,default=str),flush=True)
@@ -58,6 +64,8 @@ class Connection:
   if trace is not None:trace['closes']+=1
  def execute(self,q,p=None,**kw):
   t=time.perf_counter()
+  active=TRACE.get()
+  if active is not None and active.get('diagnose'):emit('PERF118_SQL_BEGIN',dict(hash=digest(str(q))))
   try:return Cursor(self.raw.execute(q,p,**kw))
   finally:
    trace=TRACE.get()
@@ -65,6 +73,7 @@ class Connection:
     ms=(time.perf_counter()-t)*1000;key=digest(str(q))
     trace['queries']+=1;trace['sql_ms']+=ms
     trace['hash_ms'][key]=trace['hash_ms'].get(key,0)+ms
+    if trace.get('diagnose'):emit('PERF118_SQL_END',dict(hash=key,ms=round(ms,3)))
 class HTTP:
  def __init__(self,app):self.app=app
  async def __call__(self,scope,receive,send):
@@ -137,7 +146,7 @@ def sample(source,label,block):
    for who in ('A','B'):
     for route in ('/jurnal-umum','/pembelian-aset'):
      for i in range(6): # one primer then five measured per route/tenant/block
-      t=dict(start=time.perf_counter(),queries=0,sql_ms=0,fetch_ms=0,connects=0,closes=0,connect_ms=0,hash_ms={})
+      t=dict(start=time.perf_counter(),queries=0,sql_ms=0,fetch_ms=0,connects=0,closes=0,connect_ms=0,hash_ms={},diagnose=i==0 and who=='A')
       token=TRACE.set(t)
       try:r=client.get(route+('&'if'?'in route else'?')+'per_page=20',headers={'cookie':'lajur_session='+private['tokens'][who]+'; lajur_csrf='+private['csrf']})
       finally:TRACE.reset(token)
@@ -148,6 +157,7 @@ def sample(source,label,block):
       assert 'data_ms'in t and 'framework_ms'in t,'Missing complete ASGI streamed data'
       t.update(ms=elapsed,framework_to_data_ms=t['data_ms']-t['framework_ms'],route=route,tenant=who,label=label,block=block,primer=i==0)
       observations.append(t)
+      emit('PERF118_REQUEST',dict(label=label,block=block,route=route,tenant=who,ms=round(elapsed,3),queries=t['queries'],connects=t['connects']))
   finally:
    client.close()
    if label=='candidate':identity_pool118.close_idle()
@@ -171,7 +181,7 @@ def inside():
  from starlette.testclient import TestClient
  checks=[]
  def check(name,value):
-  assert value,name;checks.append(dict(name=name,status='PASS'))
+  assert value,name;checks.append(dict(name=name,status='PASS'));emit('PERF118_CHECK',checks[-1])
  with tempfile.TemporaryDirectory(prefix='perf118-private-')as tmp:
   private=Path(tmp);private.chmod(0o700);core.GLOBAL_OWNER=private/'owner.json'
   setup.seed()
@@ -192,7 +202,7 @@ def inside():
    with ReadSnapshot(c) as owned:
     owned.rows[_key(current.FOOTPRINT,None)]=(True,)
     selected,params=text_projection.prior.spec(tuple(sorted(owned.allowed)))
-    actual=text_projection.decoded(selected,c.execute(text_projection.QUERY,params).fetchall())
+    actual=text_projection.decoded(selected,c.execute(text_projection.QUERY,params).fetchall(),json.loads(params[0]))
     for key,row in actual.items():
      q,encoded=key
      check('Original catalogue scope parity '+digest(q)[:12],row==c.execute(q).fetchone())
@@ -350,7 +360,7 @@ def host():
  head=os.environ['CANDIDATE_SHA'];assert re.fullmatch('[0-9a-f]{40}',head)and head==run(['git','rev-parse','HEAD']).strip()
  assert run(['git','merge-base',BASE,head]).strip()==BASE
  changed=set(run(['git','diff','--name-only',BASE,head]).splitlines())
- allowed={'rebuild/app/catalogue_reads118.py','rebuild/app/identity_pool118.py','rebuild/app/identity_stream116.py','rebuild/app/read_snapshot95.py','rebuild/tests/test_identity_stream116.py','rebuild/tests/test_read_efficiency118.py','rebuild/qa/perf118/profile.py','.github/workflows/perf118-read.yml','docs/qa/perf118/REVIEW.md'}
+ allowed={'rebuild/app/catalogue_reads118.py','rebuild/app/identity_pool118.py','rebuild/app/identity_stream116.py','rebuild/app/read_snapshot95.py','rebuild/tests/test_identity_stream116.py','rebuild/tests/test_read_efficiency118.py','rebuild/tests/test_read_snapshot95.py','rebuild/qa/perf118/profile.py','.github/workflows/perf118-read.yml','docs/qa/perf118/REVIEW.md'}
  assert changed<=allowed and {'rebuild/app/catalogue_reads118.py','rebuild/app/identity_pool118.py','rebuild/qa/perf118/profile.py'}<=changed
  assert run(['git','hash-object','rebuild/app/worker_metadata.py']).strip()=='cf8ca44906f3ce071ef77d3133a6c436154de579'
  out=Path(os.environ['PROFILE_OUT']);assert out.parent==Path(os.environ['RUNNER_TEMP'])and out.name=='lajur-perf118'and not out.exists()

@@ -28,10 +28,11 @@ class Raw:
 class Projection(TestCase):
     def test_canonical_element_text_hash(self):
         selected = {'abc': ('query', 'null'), 'empty': ('other', 'null')}
+        inputs = [{'key': 'abc', 'relations': ['r'], 'functions': []}, {'key': 'empty', 'relations': [], 'functions': []}]
         rows = [('__layout__', 0, ['abc', 'empty'], 'true'),
-                ('columns', 1, ['abc'], '["x", 1]'),
-                ('relations', 1, ['abc'], '{"a": true}')]
-        result = projection.decoded(selected, rows)
+                ('columns', 1, ['r'], '["x", 1]'),
+                ('relations', 1, ['r'], '{"a": true}')]
+        result = projection.decoded(selected, rows, inputs)
         body = '{"columns": [["x", 1]], "indexes": null, "policies": null, "triggers": null, "functions": null, "relations": [{"a": true}], "constraints": null}'
         self.assertEqual(result[('query', 'null')], (hashlib.sha256(body.encode()).hexdigest(),))
         self.assertNotEqual(result[('query', 'null')], result[('other', 'null')])
@@ -41,7 +42,7 @@ class Projection(TestCase):
                      [('__layout__', 0, ['a'], 'true'), ('columns', 1, ['a'], '"bad"')],
                      [('__layout__', 0, ['a'], 'true'), ('columns', 1, ['a'], '[]'), ('columns', 1, ['a'], '[]')]):
             with self.assertRaises(ValueError):
-                projection.decoded({'a': ('q', 'null')}, rows)
+                projection.decoded({'a': ('q', 'null')}, rows, [{'key':'a','relations':['a'],'functions':[]}])
     def test_projection_reuses_exact_metadata_prefix(self):
         self.assertIn(projection.prior.QUERY.split(',\n metadata AS(', 1)[0], projection.QUERY)
         self.assertNotIn('lajur.', projection.QUERY)

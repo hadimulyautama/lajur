@@ -23,25 +23,38 @@ def _sql():
     ):
         member = 'functions' if kind == 'functions' else 'relations'
         branches.append("SELECT '" + kind + "'::text AS kind,row_number()OVER(ORDER BY " + order + ") AS ordinal,"
-            "ARRAY(SELECT key FROM scope_inputs WHERE t.name=ANY(" + member + ")ORDER BY key) AS keys,txt FROM " + kind + "_text t")
-    branches.append("SELECT 'triggers'::text,ordinal,ARRAY(SELECT key FROM scope_inputs s WHERE "
-        "t.relid IN(SELECT oid FROM rels WHERE relname=ANY(s.relations))OR "
-        "t.tgconstraint IN(SELECT oid FROM fk_members WHERE name=ANY(s.relations))ORDER BY key),txt FROM triggers_text t")
+            "ARRAY[t.name]::text[] AS members,txt FROM " + kind + "_text t")
+    branches.append("SELECT 'triggers'::text,ordinal,ARRAY(SELECT relname::text FROM rels WHERE oid=t.relid "
+        "UNION SELECT name::text FROM fk_members WHERE oid=t.tgconstraint),txt FROM triggers_text t")
     return (prefix + ",\n elements AS(" + " UNION ALL ".join(branches) + ")\n SELECT * FROM(SELECT '__layout__'::text AS kind,0::bigint AS ordinal,"
          "ARRAY(SELECT key FROM scope_inputs ORDER BY key)AS keys,(SELECT matches::text FROM format_layout)AS txt "
-        "UNION ALL SELECT kind,ordinal,keys,txt FROM elements)out_rows ORDER BY CASE WHEN kind='__layout__'THEN 0 ELSE 1 END,kind,ordinal")
+        "UNION ALL SELECT kind,ordinal,members,txt FROM elements)out_rows ORDER BY CASE WHEN kind='__layout__'THEN 0 ELSE 1 END,kind,ordinal")
 
 QUERY = _sql()
 
-def decoded(selected, rows):
+def decoded(selected, rows, inputs):
     if not rows or rows[0] != ('__layout__', 0, sorted(selected), 'true'):
         raise ValueError('Canonical catalogue layout unavailable')
     parts = {key: {kind: [] for kind in KINDS} for key in selected}
+    mapping = {'relations': {}, 'functions': {}}
+    for scope in inputs:
+        if scope['key'] not in selected:
+            raise ValueError('Unknown catalogue scope')
+        for category in mapping:
+            for name in scope[category]:
+                mapping[category].setdefault(name, set()).add(scope['key'])
     previous = {}
-    for kind, ordinal, keys, txt in rows[1:]:
+    for kind, ordinal, members, txt in rows[1:]:
+        category = 'functions' if kind == 'functions' else 'relations'
+        keys = set()
+        if type(members) is not list or any(type(name) is not str for name in members):
+            raise ValueError('Invalid catalogue membership')
+        for name in members:
+            keys.update(mapping[category].get(name, ()))
+        if not keys:
+            raise ValueError('Missing catalogue membership')
         if (kind not in KINDS or type(ordinal) is not int or ordinal <= previous.get(kind, 0)
-                or type(keys) is not list or len(keys) != len(set(keys))
-                or any(key not in selected for key in keys) or type(txt) is not str):
+                or type(txt) is not str):
             raise ValueError('Invalid canonical catalogue elements')
         previous[kind] = ordinal
         if not isinstance(json.loads(txt), (list, dict)):
@@ -67,7 +80,7 @@ def fill(catalogue, key):
     if rows and rows[0][0] == '__layout__' and rows[0][3] == 'false':
         prior.fill(catalogue, key)
         return
-    catalogue.rows.update(decoded(selected, rows))
+    catalogue.rows.update(decoded(selected, rows, json.loads(params[0])))
 
 def registries(catalogue, key):
     """Batch only pinned read-only registry expressions after full scope parity."""

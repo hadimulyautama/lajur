@@ -1,9 +1,7 @@
-"""One identity connection for the non-yielding private stream load step.
+"""Fresh allowlisted authorization statements on short identity-only leases.
 
-Bounded identity-only read leases, no cached session/role verdict, tenant
-connection reuse or write connection reuse. Each authorization query runs in autocommit with a fresh
-statement timestamp. The context is entered/exited between two stream yields:
-it never moves a connection or ContextVar token across thread-pool steps.
+The connection is returned before tenant loading starts and before streamed
+yields. No session, role verdict or tenant connection is cached or pooled.
 """
 from contextlib import contextmanager
 from contextvars import ContextVar
@@ -16,61 +14,31 @@ _ALLOWED = frozenset((SESSION, PRINCIPAL))
 _CURRENT = ContextVar('identity_stream_read116', default=None)
 _LOGIN = " AND EXISTS(SELECT FROM pg_roles r WHERE r.rolname=current_user AND r.rolcanlogin AND (r.rolvaliduntil IS NULL OR r.rolvaliduntil>statement_timestamp()))"
 
+class _Row:
+    def __init__(self, row):
+        self.row = row
+    def fetchone(self):
+        row, self.row = self.row, None
+        return row
 
 class _Reader:
-    def __init__(self, connection):
-        self._connection = connection
-
     def execute(self, query, params=None):
         if query not in _ALLOWED:
             raise ValueError('Identity stream reads must use the pinned queries')
-        # A reused connection must still reject a disabled/expired database
-        # identity. Human/session/company/membership predicates run unchanged.
-        return self._connection.execute(query + _LOGIN, params)
-
-
-class _Lease:
-    def __init__(self):
-        self.connection = None
-        self.scope = None
-
-    def reader(self):
-        if self.connection is None:
-            scope = lease()
-            connection = scope.__enter__()
-            self.scope = scope
-            try:
-                connection.autocommit = True
-            except BaseException:
-                scope.__exit__(*__import__('sys').exc_info())
-                self.scope = None
-                raise
-            self.connection = connection
-        return _Reader(self.connection)
-
-    def close(self):
-        if self.connection is not None:
-            self.scope.__exit__(None, None, None)
-
+        with lease() as connection:
+            row = connection.execute(query + _LOGIN, params).fetchone()
+        return _Row(row)
 
 @contextmanager
 def reader():
-    current = _CURRENT.get()
-    if current is not None:
-        yield current.reader()
-    else:
-        with lease() as connection:
-            yield _Reader(connection)
-
+    yield _Reader()
 
 @contextmanager
 def stream_reads():
     if _CURRENT.get() is not None:
         raise RuntimeError('Identity stream scope cannot be nested')
-    lease = _Lease()
-    token = _CURRENT.set(lease)
+    token = _CURRENT.set(True)
     try:
         yield
     finally:
         _CURRENT.reset(token)
-        lease.close()
