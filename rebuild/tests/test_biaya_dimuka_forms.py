@@ -53,6 +53,7 @@ class Cursor:
 class PreviewConnection:
  def execute(self,q,p=()):
   if 'SELECT kode,nama FROM lajur.rekening'in q:return Cursor([(code,code+' sumber')for code in p[0]])
+  if 'FROM unnest(%s::date[])'in q:return Cursor([(day,True)for day in p[0]])
   if 'periode_jurnal_manual35'in q:return Cursor((True,))
   if 'clock_timestamp'in q:return Cursor((date(2026,12,5),))
   raise AssertionError(q)

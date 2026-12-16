@@ -22,6 +22,7 @@ def initial(active,request):
 def options(conn,active,values):
     result={k:domain.choices(conn,active[1],k,selected=values.get(n,''))for k,n in(('aset','akun_aset'),('beban','akun_beban'),('kas','rekening_bayar'))}
     return result
+_PERIODS_SQL='SELECT d.tanggal,lajur.periode_jurnal_manual35(d.tanggal)FROM unnest(%s::date[])AS d(tanggal)'
 def hold(conn,row,state):
     if row['aksi']=='hapus':return 'Pencatatan ini sudah dihapus; jurnal asal dan jejak pembalik tetap tercatat.'
     started=state['jumlah_berhasil']or state.get('penugasan')or state.get('pernah_dialihkan')
@@ -34,8 +35,9 @@ def hold(conn,row,state):
     dates=[('pembayaran',row['tanggal'])]
     if correction.configured():dates += [('pengakuan',e['tanggal'])for e in domain.current_success(conn,row['id'])]
     from .tampilan_tanggal import tanggal_tampil
+    open_dates=dict(conn.execute(_PERIODS_SQL,(list(dict.fromkeys(day for _,day in dates)),)).fetchall())
     for label,day in dates:
-        if conn.execute('SELECT lajur.periode_jurnal_manual35(%s)',(day,)).fetchone()!=(True,):return 'Tidak dapat diubah atau dihapus: '+label+' '+tanggal_tampil(day)+' berada pada periode terkunci atau belum tersedia.'
+        if(open_dates.get(day),)!=(True,):return 'Tidak dapat diubah atau dihapus: '+label+' '+tanggal_tampil(day)+' berada pada periode terkunci atau belum tersedia.'
     return ''
 
 def restore_locked_calendar(values,before,state):
