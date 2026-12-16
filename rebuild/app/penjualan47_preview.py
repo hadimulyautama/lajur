@@ -19,6 +19,7 @@ class _Preview:
     def __init__(self, connection):
         self._connection = connection
         self._catalogue = HealthCatalogue(connection,checks()+public_checks())
+        self._catalogue._global_catalogue_reuse_disabled = True
         self._reusable = True
 
     def execute(self, query, params=None, **kwargs):

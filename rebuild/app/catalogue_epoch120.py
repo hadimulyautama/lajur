@@ -40,6 +40,7 @@ def clear():
     with _LOCK:_ENTRIES.clear()
 
 def _active(catalogue):
+    if getattr(catalogue,'_global_catalogue_reuse_disabled',False):return False
     c=catalogue.connection
     info=getattr(c,'info',None)
     return (info is not None and os.getpid()==_PID and getattr(catalogue,'_reusable',True)
