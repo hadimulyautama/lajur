@@ -1,0 +1,527 @@
+{
+  "status": "SOURCE_ONLY_NOT_BROWSER_TIMING",
+  "base": "1be3841dfd593ca3749d64b344afa81ea44a1a2e",
+  "sources": [
+    {
+      "path": "frontend/src/advances/AdvanceForm.tsx",
+      "bytes": 15072,
+      "polling": false,
+      "abort": true,
+      "debounce": true,
+      "focus_true": false,
+      "focus_false": false
+    },
+    {
+      "path": "frontend/src/advances/App.tsx",
+      "bytes": 19179,
+      "polling": false,
+      "abort": true,
+      "debounce": false,
+      "focus_true": false,
+      "focus_false": false
+    },
+    {
+      "path": "frontend/src/advances/api.ts",
+      "bytes": 3602,
+      "polling": false,
+      "abort": false,
+      "debounce": false,
+      "focus_true": false,
+      "focus_false": false
+    },
+    {
+      "path": "frontend/src/api/generated.ts",
+      "bytes": 47354,
+      "polling": false,
+      "abort": false,
+      "debounce": false,
+      "focus_true": false,
+      "focus_false": false
+    },
+    {
+      "path": "frontend/src/asset-adjustment/App.tsx",
+      "bytes": 12595,
+      "polling": false,
+      "abort": false,
+      "debounce": false,
+      "focus_true": false,
+      "focus_false": false
+    },
+    {
+      "path": "frontend/src/asset-adjustment/api.ts",
+      "bytes": 2643,
+      "polling": false,
+      "abort": false,
+      "debounce": false,
+      "focus_true": false,
+      "focus_false": false
+    },
+    {
+      "path": "frontend/src/asset-adjustment/main.tsx",
+      "bytes": 831,
+      "polling": false,
+      "abort": false,
+      "debounce": false,
+      "focus_true": false,
+      "focus_false": false
+    },
+    {
+      "path": "frontend/src/canonical-reports/App.tsx",
+      "bytes": 10680,
+      "polling": false,
+      "abort": false,
+      "debounce": false,
+      "focus_true": false,
+      "focus_false": false
+    },
+    {
+      "path": "frontend/src/canonical-reports/main.tsx",
+      "bytes": 889,
+      "polling": false,
+      "abort": false,
+      "debounce": false,
+      "focus_true": false,
+      "focus_false": true
+    },
+    {
+      "path": "frontend/src/closing-preview/App.tsx",
+      "bytes": 11490,
+      "polling": false,
+      "abort": false,
+      "debounce": false,
+      "focus_true": false,
+      "focus_false": false
+    },
+    {
+      "path": "frontend/src/closing-preview/main.tsx",
+      "bytes": 623,
+      "polling": false,
+      "abort": false,
+      "debounce": false,
+      "focus_true": false,
+      "focus_false": true
+    },
+    {
+      "path": "frontend/src/components/LoadingStatus.tsx",
+      "bytes": 313,
+      "polling": false,
+      "abort": false,
+      "debounce": false,
+      "focus_true": false,
+      "focus_false": false
+    },
+    {
+      "path": "frontend/src/components/PagedTransactions.tsx",
+      "bytes": 10794,
+      "polling": false,
+      "abort": false,
+      "debounce": false,
+      "focus_true": false,
+      "focus_false": false
+    },
+    {
+      "path": "frontend/src/components/RecoveryHold.tsx",
+      "bytes": 704,
+      "polling": false,
+      "abort": false,
+      "debounce": false,
+      "focus_true": false,
+      "focus_false": false
+    },
+    {
+      "path": "frontend/src/components/SearchSelect.tsx",
+      "bytes": 8856,
+      "polling": false,
+      "abort": false,
+      "debounce": true,
+      "focus_true": false,
+      "focus_false": false
+    },
+    {
+      "path": "frontend/src/components/exactRecovery.ts",
+      "bytes": 1703,
+      "polling": false,
+      "abort": false,
+      "debounce": false,
+      "focus_true": false,
+      "focus_false": false
+    },
+    {
+      "path": "frontend/src/components/money.ts",
+      "bytes": 319,
+      "polling": false,
+      "abort": false,
+      "debounce": false,
+      "focus_true": false,
+      "focus_false": false
+    },
+    {
+      "path": "frontend/src/components/useDocumentGuard.ts",
+      "bytes": 1218,
+      "polling": false,
+      "abort": false,
+      "debounce": false,
+      "focus_true": false,
+      "focus_false": false
+    },
+    {
+      "path": "frontend/src/legacy/bridge.tsx",
+      "bytes": 7422,
+      "polling": false,
+      "abort": false,
+      "debounce": false,
+      "focus_true": false,
+      "focus_false": false
+    },
+    {
+      "path": "frontend/src/legacy/ports.ts",
+      "bytes": 1625,
+      "polling": false,
+      "abort": false,
+      "debounce": false,
+      "focus_true": false,
+      "focus_false": false
+    },
+    {
+      "path": "frontend/src/lot-conversion/App.tsx",
+      "bytes": 60871,
+      "polling": false,
+      "abort": true,
+      "debounce": true,
+      "focus_true": false,
+      "focus_false": true
+    },
+    {
+      "path": "frontend/src/lot-conversion/CostImpact.tsx",
+      "bytes": 2777,
+      "polling": false,
+      "abort": false,
+      "debounce": false,
+      "focus_true": false,
+      "focus_false": false
+    },
+    {
+      "path": "frontend/src/lot-conversion/LotAllocationEditor.tsx",
+      "bytes": 17916,
+      "polling": false,
+      "abort": false,
+      "debounce": false,
+      "focus_true": false,
+      "focus_false": false
+    },
+    {
+      "path": "frontend/src/lot-conversion/StockReadiness.tsx",
+      "bytes": 2081,
+      "polling": false,
+      "abort": false,
+      "debounce": false,
+      "focus_true": false,
+      "focus_false": false
+    },
+    {
+      "path": "frontend/src/lot-conversion/api.ts",
+      "bytes": 14307,
+      "polling": false,
+      "abort": false,
+      "debounce": false,
+      "focus_true": false,
+      "focus_false": false
+    },
+    {
+      "path": "frontend/src/lot-conversion/availability.ts",
+      "bytes": 4632,
+      "polling": false,
+      "abort": false,
+      "debounce": false,
+      "focus_true": false,
+      "focus_false": false
+    },
+    {
+      "path": "frontend/src/lot-conversion/index.ts",
+      "bytes": 440,
+      "polling": false,
+      "abort": false,
+      "debounce": false,
+      "focus_true": false,
+      "focus_false": false
+    },
+    {
+      "path": "frontend/src/lot-conversion/main.tsx",
+      "bytes": 799,
+      "polling": false,
+      "abort": false,
+      "debounce": false,
+      "focus_true": false,
+      "focus_false": true
+    },
+    {
+      "path": "frontend/src/lot-conversion/quantity.ts",
+      "bytes": 642,
+      "polling": false,
+      "abort": false,
+      "debounce": false,
+      "focus_true": false,
+      "focus_false": false
+    },
+    {
+      "path": "frontend/src/period-control/App.tsx",
+      "bytes": 13673,
+      "polling": false,
+      "abort": false,
+      "debounce": false,
+      "focus_true": false,
+      "focus_false": false
+    },
+    {
+      "path": "frontend/src/period-control/api.ts",
+      "bytes": 2541,
+      "polling": false,
+      "abort": false,
+      "debounce": false,
+      "focus_true": false,
+      "focus_false": false
+    },
+    {
+      "path": "frontend/src/picker-entry.tsx",
+      "bytes": 208,
+      "polling": false,
+      "abort": false,
+      "debounce": false,
+      "focus_true": false,
+      "focus_false": false
+    },
+    {
+      "path": "frontend/src/purchasing/App.tsx",
+      "bytes": 26543,
+      "polling": false,
+      "abort": false,
+      "debounce": false,
+      "focus_true": true,
+      "focus_false": true
+    },
+    {
+      "path": "frontend/src/purchasing/DocumentForm.tsx",
+      "bytes": 18593,
+      "polling": false,
+      "abort": true,
+      "debounce": true,
+      "focus_true": false,
+      "focus_false": false
+    },
+    {
+      "path": "frontend/src/purchasing/api.ts",
+      "bytes": 1320,
+      "polling": false,
+      "abort": false,
+      "debounce": false,
+      "focus_true": false,
+      "focus_false": false
+    },
+    {
+      "path": "frontend/src/purchasing/main.tsx",
+      "bytes": 191,
+      "polling": false,
+      "abort": false,
+      "debounce": false,
+      "focus_true": false,
+      "focus_false": false
+    },
+    {
+      "path": "frontend/src/purchasing/purchase-stage.ts",
+      "bytes": 4283,
+      "polling": false,
+      "abort": false,
+      "debounce": false,
+      "focus_true": false,
+      "focus_false": false
+    },
+    {
+      "path": "frontend/src/purchasing/usePurchaseDocumentEvidence.ts",
+      "bytes": 1825,
+      "polling": false,
+      "abort": false,
+      "debounce": false,
+      "focus_true": false,
+      "focus_false": false
+    },
+    {
+      "path": "frontend/src/purchasing/usePurchaseNavigation.ts",
+      "bytes": 2959,
+      "polling": false,
+      "abort": false,
+      "debounce": false,
+      "focus_true": false,
+      "focus_false": false
+    },
+    {
+      "path": "frontend/src/purchasing/usePurchaseShellGuard.ts",
+      "bytes": 1159,
+      "polling": false,
+      "abort": false,
+      "debounce": false,
+      "focus_true": false,
+      "focus_false": false
+    },
+    {
+      "path": "frontend/src/receiving/App.tsx",
+      "bytes": 20244,
+      "polling": false,
+      "abort": false,
+      "debounce": false,
+      "focus_true": true,
+      "focus_false": false
+    },
+    {
+      "path": "frontend/src/receiving/ReceiptForm.tsx",
+      "bytes": 15862,
+      "polling": false,
+      "abort": true,
+      "debounce": true,
+      "focus_true": false,
+      "focus_false": false
+    },
+    {
+      "path": "frontend/src/receiving/api.ts",
+      "bytes": 4502,
+      "polling": false,
+      "abort": false,
+      "debounce": false,
+      "focus_true": false,
+      "focus_false": false
+    },
+    {
+      "path": "frontend/src/receiving/main.tsx",
+      "bytes": 188,
+      "polling": false,
+      "abort": false,
+      "debounce": false,
+      "focus_true": false,
+      "focus_false": false
+    },
+    {
+      "path": "frontend/src/report-catalog/App.tsx",
+      "bytes": 4231,
+      "polling": false,
+      "abort": false,
+      "debounce": false,
+      "focus_true": false,
+      "focus_false": false
+    },
+    {
+      "path": "frontend/src/report-catalog/main.tsx",
+      "bytes": 1612,
+      "polling": false,
+      "abort": false,
+      "debounce": false,
+      "focus_true": false,
+      "focus_false": false
+    },
+    {
+      "path": "frontend/src/sales-returns/App.tsx",
+      "bytes": 11533,
+      "polling": false,
+      "abort": false,
+      "debounce": false,
+      "focus_true": false,
+      "focus_false": false
+    },
+    {
+      "path": "frontend/src/sales-returns/Impact.tsx",
+      "bytes": 1577,
+      "polling": false,
+      "abort": false,
+      "debounce": false,
+      "focus_true": false,
+      "focus_false": false
+    },
+    {
+      "path": "frontend/src/sales-returns/Recovery.tsx",
+      "bytes": 2605,
+      "polling": false,
+      "abort": true,
+      "debounce": false,
+      "focus_true": false,
+      "focus_false": false
+    },
+    {
+      "path": "frontend/src/sales-returns/ReturnForm.tsx",
+      "bytes": 10566,
+      "polling": false,
+      "abort": true,
+      "debounce": true,
+      "focus_true": false,
+      "focus_false": false
+    },
+    {
+      "path": "frontend/src/sales-returns/api.ts",
+      "bytes": 5255,
+      "polling": false,
+      "abort": false,
+      "debounce": false,
+      "focus_true": false,
+      "focus_false": false
+    },
+    {
+      "path": "frontend/src/sales-returns/main.tsx",
+      "bytes": 2625,
+      "polling": false,
+      "abort": false,
+      "debounce": false,
+      "focus_true": false,
+      "focus_false": true
+    },
+    {
+      "path": "frontend/src/supplier-money/App.tsx",
+      "bytes": 15881,
+      "polling": false,
+      "abort": true,
+      "debounce": false,
+      "focus_true": false,
+      "focus_false": false
+    },
+    {
+      "path": "frontend/src/supplier-money/Impact.tsx",
+      "bytes": 2228,
+      "polling": false,
+      "abort": false,
+      "debounce": false,
+      "focus_true": false,
+      "focus_false": false
+    },
+    {
+      "path": "frontend/src/supplier-money/SupplierMoneyForm.tsx",
+      "bytes": 19906,
+      "polling": false,
+      "abort": true,
+      "debounce": true,
+      "focus_true": false,
+      "focus_false": false
+    },
+    {
+      "path": "frontend/src/supplier-money/api.ts",
+      "bytes": 3993,
+      "polling": false,
+      "abort": false,
+      "debounce": false,
+      "focus_true": false,
+      "focus_false": false
+    },
+    {
+      "path": "frontend/src/supplier-money/navigation.ts",
+      "bytes": 1845,
+      "polling": false,
+      "abort": false,
+      "debounce": false,
+      "focus_true": false,
+      "focus_false": false
+    }
+  ],
+  "notes": [
+    "No setInterval/refetchInterval found in selected non-test source files",
+    "Search/preview debounce and abort paths retained",
+    "Purchasing/receiving intentionally refetch on window focus; no repeated-request incident proven",
+    "Rust shared DAO cap2 and connection/transaction deadlines already present; unchanged",
+    "No new across-tenant DB result cache, no blanket removal of access/revalidation"
+  ],
+  "full_ci": false
+}
