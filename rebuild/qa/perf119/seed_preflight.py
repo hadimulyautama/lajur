@@ -47,14 +47,15 @@ def inside():
  import native_combined119,native_pages
  def callback(ctx):
   import ast
-  from app import catalogue_reads118 as catalogue,catalogue_grouped119 as product
+  import hashlib
+  from app import catalogue_reads118 as catalogue
   import grouped_catalogue as experiment
   def function(path,name):
    return next(n for n in ast.parse(Path(path).read_text()).body if isinstance(n,ast.FunctionDef)and n.name==name)
-  assert ast.dump(function('/qa108/src/rebuild/app/catalogue_grouped119.py','grouped'),include_attributes=False)==ast.dump(function('/qa108/src/rebuild/qa/perf119/grouped_catalogue.py','grouped'),include_attributes=False)
   assert ast.dump(function('/qa108/src/rebuild/app/catalogue_reads118.py','_query'),include_attributes=False)==ast.dump(function('/qa108/src/rebuild/qa/perf119/baseline/catalogue_reads118.py','_query'),include_attributes=False)
-  assert catalogue.QUERY==experiment.grouped(catalogue.UNGROUPED_QUERY)
-  print('PERF119_GROUPED_SQL_EXACT_PROTOTYPE_BINDING_PASS',flush=True)
+  assert hashlib.sha256(catalogue.QUERY.encode()).hexdigest()=='51582d2b3839cb5648207c88cde481782160a0d69f1f995673479cd5e85b15df'
+  assert not Path('/qa108/src/rebuild/app/catalogue_grouped119.py').exists()
+  print('PERF119_RESTORED_SQL_EXACT118_BINDING_PASS',flush=True)
   data=native_pages.seed_documents(ctx)
   print('PERF119_SEED_RESULT='+json.dumps(dict(status='VERIFIED_SYNTHETIC_PUBLIC_WRITER_SEED_ONLY',manual_journals=len(data['proof_ids']),bank_evidence=len(data['banks']),bank_pairs=len(data['bank_review']['allocations']),future_schedules_not_processed=True,beta_changed=False,full_ci=False,http_tls_tested=False)),flush=True)
  try:native_combined119.inside(callback)
