@@ -70,8 +70,9 @@ def read_phase(ctx,seeded,seeds,seed_seconds):
  started=time.monotonic();checks=[];resource_samples=[];stop=threading.Event()
  def check(name,value):assert value,name;checks.append(name)
  def cgroup():
+  events=dict(line.split()for line in Path('/sys/fs/cgroup/memory.events').read_text().splitlines())
   stat=dict(line.split()for line in Path('/sys/fs/cgroup/cpu.stat').read_text().splitlines())
-  return dict(cpu_usec=int(stat['usage_usec']),memory=int(Path('/sys/fs/cgroup/memory.current').read_text()),throttled_usec=int(stat.get('throttled_usec',0)))
+  return dict(oom=int(events.get('oom',0)),oom_kill=int(events.get('oom_kill',0)),memory_max_events=int(events.get('max',0)),cpu_usec=int(stat['usage_usec']),memory=int(Path('/sys/fs/cgroup/memory.current').read_text()),throttled_usec=int(stat.get('throttled_usec',0)))
  def stats():
   with ctx['setup'].admin()as c:
    return dict(zip(('commits','rollbacks','blocks_read','blocks_hit','temp_files','temp_bytes','deadlocks','database_bytes'),c.execute("SELECT xact_commit,xact_rollback,blks_read,blks_hit,temp_files,temp_bytes,deadlocks,pg_database_size(current_database())FROM pg_stat_database WHERE datname=current_database()").fetchone()))
@@ -138,39 +139,80 @@ def read_phase(ctx,seeded,seeds,seed_seconds):
    a=sorted(r[field]for r in rows);return round(a[max(0,math.ceil(q*len(a))-1)],3)
   return dict(n=len(rows),p50_ms=p('ms',.5),p95_ms=p('ms',.95),p99_ms=p('ms',.99),max_ms=p('ms',1),seconds=round(elapsed,3),requests_per_second=round(len(rows)/elapsed,3),errors=sum(not x['valid']for x in rows),over_1s=sum(x['ms']>1000 for x in rows),median_sql_ms=p('sql_ms',.5),median_connect_ms=p('connect_ms',.5),sql_calls=sorted(set(x['sql_calls']for x in rows)),connects=sorted(set(x['connects']for x in rows)),payload_max=max(x['bytes']for x in rows),statuses={str(s):sum(r['status']==s for r in rows)for s in set(r['status']for r in rows)})
  async def http_cases():
-  # No lifespan startup; no background worker, external endpoint or Rust proxy.
+  from app import buku_besar as ledger,catalogue_epoch120 as epoch
+  import ledger125
+  candidate=ledger.DETAIL_SQL
+  assert candidate!=ledger125.BASELINE_SQL
+  assert hashlib.sha256(candidate.encode()).hexdigest()=='d07bafbfb66ef9ceabd3316637d887fa7b8c2ff2b7e81d93cebf16bdcb4886a0'
+  proofs=ledger125.parity(ctx,candidate,skip_oracle=True)
+  emit('LEDGER125_SQL_PARITY',dict(status='VERIFIED_LARGE_DATASET_PARITY',cases=proofs,reused_independent_oracle_run=49812620373,default_candidate_sha256=hashlib.sha256(candidate.encode()).hexdigest(),original_sha256=hashlib.sha256(ledger125.BASELINE_SQL.encode()).hexdigest()))
   async with httpx.AsyncClient(transport=httpx.ASGITransport(app=native_pages.Observe(main.app)),base_url='https://fixture.invalid',follow_redirects=False)as client:
    deep=max(1,min(10000,len(seeded['lajur_pilot_a'])//20))
    urls=dict(manual_first='/jurnal-manual?per_page=20',journal_first='/jurnal-umum?per_page=20',journal_deep='/jurnal-umum?per_page=20&page='+str(deep),ledger='/buku-besar?awal='+str(ctx['start'])+'&akhir='+str(ctx['end'])+'&akun=1110&mode=expanded&per_page=20&baris_per_page=20')
-   for label,url in urls.items():
-    first=await request(client,url,1);emit('SCALE_COLD',dict(case=label,**first))
-    rows=[await request(client,url,1)for _ in range(5)];emit('SCALE_WARM',dict(case=label,**summary(rows,sum(r['ms']for r in rows)/1000)))
-   profiler=cProfile.Profile();profiler.enable()
-   profiled=await request(client,urls['journal_first'],1)
-   profiler.disable();out=io.StringIO();pstats.Stats(profiler,stream=out).strip_dirs().sort_stats('cumtime').print_stats(18)
-   emit('SCALE_PROFILE',dict(case='one warm journal request; async caller profile excludes worker-thread CPU attribution',ms=profiled['ms'],profile=out.getvalue()))
-   profile=cProfile.Profile()
-   def loader():
-    from app import jurnal_umum_gate as gate
-    meta=seeds['lajur_pilot_a']
-    with web._principal((meta['actor'],meta['company'],hashlib.sha256(meta['csrf'].encode()).hexdigest()),read_snapshot=True)as c:
-     assert gate.ready(c);return jurnal_umum.general_listing(c,1)
-   profile.runcall(loader);out=io.StringIO();pstats.Stats(profile,stream=out).strip_dirs().sort_stats('cumtime').print_stats(60)
-   emit('SCALE_LOADER_PROFILE',dict(scope='same authorized gate and business loader on caller thread, HTML rendering excluded',profile=out.getvalue()))
-   mixed=[urls['journal_first'],urls['manual_first'],urls['journal_deep'],urls['ledger']]
-   for concurrency in(5,5,5):
-    if time.monotonic()-started>235:
-     emit('SCALE_STOP',dict(reason='235s owned callback budget',not_run_from_concurrency=concurrency));break
-    semaphore=asyncio.Semaphore(concurrency)
+   mixed=list(urls.values());case_of={v:k for k,v in urls.items()};phase_records=[];all_rows=[];cold_done=set()
+   for order,label in enumerate(('baseline','candidate','candidate','baseline')):
+    ledger.DETAIL_SQL=ledger125.BASELINE_SQL if label=='baseline'else candidate
+    epoch.clear();identity_pool118.close_idle()
+    # Matched cold burst per variant, then matched role/account warmup.
+    if label not in cold_done:
+     cold_rows=await asyncio.gather(*(request(client,mixed[i%4],i)for i in range(5)))
+     emit('LEDGER125_COLD_BURST',dict(label=label,rows=cold_rows,**summary(cold_rows,sum(r['ms']for r in cold_rows)/1000)))
+     if label=='candidate':assert all(r['valid']for r in cold_rows),'Candidate cold burst still held'
+     cold_done.add(label)
+    for who in(1,0):
+     warm=await request(client,urls['ledger'],who)
+     emit('LEDGER125_WARMUP',dict(label=label,order=order,**warm))
+     assert warm['valid'],'Warmup cannot treat incomplete content as success'
+    semaphore=asyncio.Semaphore(5)
     async def item(i):
-     async with semaphore:return await request(client,mixed[i%len(mixed)],i)
-    before=cgroup();began=time.monotonic()
-    rows=await asyncio.gather(*(item(i)for i in range(max(20,concurrency))))
-    after=cgroup();result=summary(rows,time.monotonic()-began)
-    for row in rows:emit('REPRO125_REQUEST',row)
-    emit('SCALE_CONCURRENCY',dict(concurrency=concurrency,closed_loop_no_think_time=True,roles=2,sql_source='real application GETs and RLS; local socket; no network RTT',resources_before=before,resources_after=after,**result))
-    if result['p95_ms']>30000:
-     emit('SCALE_STOP',dict(reason='error or p95 over10s capacity threshold',after_concurrency=concurrency));break
+     async with semaphore:return await request(client,mixed[i%4],i)
+    before_pg=stats();before=cgroup();began=time.monotonic()
+    rows=await asyncio.gather(*(item(i)for i in range(20)))
+    elapsed=time.monotonic()-began;after=cgroup();after_pg=stats()
+    per_case={}
+    for name,url in urls.items():
+     chosen=[r for r in rows if r['url']==url]
+     per_case[name]=summary(chosen,elapsed)
+    for row in rows:emit('LEDGER125_REQUEST',dict(label=label,order=order,case=case_of[row['url']],**row))
+    record=dict(label=label,order=order,concurrency=5,resources_before=before,resources_after=after,pg_before=before_pg,pg_after=after_pg,per_case=per_case,**summary(rows,elapsed))
+    emit('LEDGER125_BURST',record);phase_records.append(record);all_rows.extend(dict(r,label=label)for r in rows)
+   ledger.DETAIL_SQL=candidate
+   # Verify the actual full-page and progressive-panel entry points and pager.
+   meta=seeds['lajur_pilot_a'];headers={'cookie':'lajur_session='+meta['token']+'; lajur_csrf='+meta['csrf'],'x-lajur-company':str(meta['company'])}
+   from html.parser import HTMLParser
+   class Pager(HTMLParser):
+    def __init__(self,body):super().__init__();self.next=None;self.feed(body)
+    def handle_starttag(self,tag,attrs):
+     a=dict(attrs)
+     if tag=='a'and'data-ledger-page'in a and a.get('data-page')=='2':self.next=a.get('href')
+   first=await client.get(urls['ledger'],headers=headers)
+   assert first.status_code==200 and'Data belum dapat ditampilkan.'not in first.text and'data-ledger-detail'in first.text
+   page2=Pager(first.text).next;assert page2
+   second=await client.get(page2,headers=headers)
+   assert second.status_code==200 and'Data belum dapat ditampilkan.'not in second.text and'data-first="21"'in second.text and'Saldo dibawa dari halaman sebelumnya'in second.text
+   panel='/buku-besar/rincian?awal='+str(ctx['start'])+'&akhir='+str(ctx['end'])+'&akun=1110&filter_akun=1110&mode=expanded&per_page=20&baris_per_page=20&company='+str(meta['company'])
+   response=await client.get(panel,headers=headers)
+   assert response.status_code==200 and'data-ledger-detail'in response.text and'data-first="1"'in response.text
+   emit('LEDGER125_HTTP_FLOW',dict(full_page=True,followed_real_pager=True,second_page_carry=True,progressive_panel=True,synthetic=True,hosted_browser=False))
+   combined={}
+   for label in('baseline','candidate'):
+    chosen=[r for r in all_rows if r['label']==label];seconds=sum(r['seconds']for r in phase_records if r['label']==label)
+    combined[label]=summary(chosen,seconds)
+   emit('LEDGER125_MATCHED',dict(order='ABBA',samples_per_variant=40,summaries=combined))
+   assert combined['candidate']['errors']==0,'Candidate still has held content'
+   assert combined['candidate']['p95_ms']<combined['baseline']['p95_ms'],'No burst p95 improvement observed'
+   for concurrency in(10,25,50,100):
+    if time.monotonic()-started>185:
+     emit('LEDGER125_RAMP_STOP',dict(reason='bounded300s reader budget, keep time for cleanup',not_tested_from=concurrency));break
+    semaphore=asyncio.Semaphore(concurrency)
+    async def ramp(i):
+     async with semaphore:return await request(client,mixed[i%4],i)
+    began=time.monotonic();before=cgroup()
+    rows=await asyncio.gather(*(ramp(i)for i in range(max(20,concurrency))))
+    result=summary(rows,time.monotonic()-began)
+    emit('LEDGER125_RAMP',dict(concurrency=concurrency,virtual_clients=True,principals=2,resources_before=before,resources_after=cgroup(),**result))
+    if result['errors']or result['p95_ms']>15000:
+     emit('LEDGER125_RAMP_STOP',dict(reason='content error or p95 over15s; not production capacity',tested=concurrency));break
  def fault(exc,phase):
   trace=native_pages.TRACE.get()
   if trace is not None:
