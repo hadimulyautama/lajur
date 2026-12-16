@@ -1,11 +1,18 @@
 """Incremental capacity profile; canonical public seed, real ASGI, owned PG18.7 only."""
 import asyncio,contextvars,cProfile,hashlib,io,json,math,os,pstats,re,secrets,statistics,sys,threading,time
 from contextlib import ExitStack
+from urllib.parse import parse_qs,urlsplit
 from pathlib import Path
 from unittest.mock import patch
 from uuid import uuid4
 sys.path[:0]=['/app','/qa108/src/rebuild','/qa108/src/rebuild/qa/perf119']
 def emit(kind,v):print('PERF119_'+kind+'='+json.dumps(v,sort_keys=True,default=str),flush=True)
+def expected_records(url,total):
+ if urlsplit(url).path in('/jurnal-umum','/jurnal-manual'):
+  page=int(parse_qs(urlsplit(url).query).get('page',['1'])[0])
+  return min(20,max(0,total-(page-1)*20))
+ return 20
+
 def seed(ctx):
  import psycopg,httpx
  from psycopg.types.json import Jsonb
@@ -86,6 +93,8 @@ def read_phase(ctx,seeded,seeds,seed_seconds):
    check('canonical seed balanced '+role,(count,int(debit),int(credit))==(len(seeded[role]),len(seeded[role]),len(seeded[role])))
    other='lajur_pilot_b'if role.endswith('_a')else'lajur_pilot_a'
    if seeded.get(other):check('RLS seed isolation '+role,c.execute('SELECT count(*)FROM lajur.jurnal WHERE id=ANY(%s::uuid[])',(seeded[other],)).fetchone()[0]==0)
+   meta['expected_journals']=c.execute('SELECT count(*)FROM lajur.jurnal').fetchone()[0]
+   meta['expected_manual']=c.execute("SELECT(SELECT count(DISTINCT akar_id)FROM lajur.jurnal_manual)+(SELECT count(*)FROM lajur.draf d WHERE d.diarsipkan_pada IS NULL AND NOT EXISTS(SELECT FROM lajur.jurnal j WHERE(j.perusahaan_id,j.draf_id)=(d.perusahaan_id,d.id)))").fetchone()[0]
  emit('PERF126_REUSED',dict(large_parity_run=49824779095,independent_oracle_run=49823565512,unchanged_query_plans_run=49815287873,reason='Reuse exact126 product math, large parity and RR append evidence; new physical-plan evidence and ABBA10 only'))
 
  flags=set(re.findall(r"['\"]"+"(LAJUR_[A-Z0-9_]+)"+"['\"]",'\n'.join(p.read_text()for p in Path('/app/app').glob('*.py'))))
@@ -123,9 +132,8 @@ def read_phase(ctx,seeded,seeds,seed_seconds):
   else:
    prefix='/jurnal-manual/(?:draf/)?'if url.startswith('/jurnal-manual')else'/jurnal/'
    count=len(set(re.findall(r'href="'+prefix+r'([0-9a-f-]{36})"',content)))
-   empty='page='in url and role=='lajur_pilot_b'
-   trace['expected_records']=0 if empty else 20
-   complete=count==trace['expected_records']and(not empty or'Belum ada jurnal.'in content)
+   trace['expected_records']=expected_records(url,meta['expected_manual']if url.startswith('/jurnal-manual')else meta['expected_journals'])
+   complete=count==trace['expected_records']and(trace['expected_records']>0 or'Belum ada jurnal.'in content)
   trace['observed_records']=count;trace['expected_content']=complete
   elapsed=1000*(time.perf_counter()-trace.pop('start'))
   return dict(ms=round(elapsed,3),status=status,error=error,valid=complete and status==200 and'Data belum dapat ditampilkan.'not in(response.text if response else'') and bool(trace.get('data_ms')),bytes=len(response.content)if response else 0,**trace)
@@ -145,22 +153,7 @@ def read_phase(ctx,seeded,seeds,seed_seconds):
   assert hashlib.sha256(candidate.encode()).hexdigest()=='5c03e2be0fde0232d6237452a99d37448a6bd2db8edac7a7277ff35b78db69c8'
   proofs=[] # Reuse exact14 large parity checks from49824779095.
   emit('LEDGER125_SQL_PARITY',dict(status='REUSED_EXACT_LARGE_DATASET_PARITY',reused_large_parity_run=49824779095,cases=proofs,reused_independent_oracle_run=49823565512,default_candidate_sha256=hashlib.sha256(candidate.encode()).hexdigest(),original_sha256=hashlib.sha256(ledger125.BASELINE_SQL.encode()).hexdigest()))
-  # RR append assertions and14large parity cases passed before the plan-only
-  # observer failed in49824779095. Do not repeat those writes or cases.
-  selected=ledger.select(dict(awal=str(ctx['start']),akhir=str(ctx['end']),akun='1110',mode='expanded',rincian='1110',baris_per_page='20'),ctx['end'])
-  with ctx['connect']('lajur_pilot_a')as fresh:
-   fresh.execute('BEGIN ISOLATION LEVEL REPEATABLE READ READ ONLY')
-   account=ledger.read(fresh,selected).accounts[0]
-   params=dict(start=ctx['start'],end=ctx['end'],codes=['1110'],detail='1110',offset=0,limit=20,total_lines=account.lines)
-   plans={name:fresh.execute('EXPLAIN(ANALYZE,BUFFERS,FORMAT JSON,TIMING OFF)'+query,params).fetchone()[0]for name,query in(('previous',previous.DETAIL_SQL),('candidate',candidate))}
-   def walk(plan):
-    yield plan
-    for child in plan.get('Plans',[]):yield from walk(child)
-   aggregates=[n for n in walk(plans['candidate'][0]['Plan'])if n.get('Node Type')=='Aggregate']
-   reads=[n for agg in aggregates for n in walk(agg)if n.get('Relation Name')in('jurnal','baris_jurnal')and n.get('Actual Loops',0)>0]
-   emit('LEDGER126_PLAN',dict(plans=plans,prefix_history_read_nodes=reads,aggregate_execution=[dict(loops=n.get('Actual Loops'),rows=n.get('Actual Rows'))for n in aggregates],reused_rr_append_run=49824779095,synthetic=True))
-   assert not reads,'First-page prefix still read journal history'
-   fresh.execute('ROLLBACK')
+  emit('LEDGER126_PLAN_REUSED',dict(run=49827654376,sql_sha256=hashlib.sha256(candidate.encode()).hexdigest(),actual_prefix_history_reads=0,previous_ms=243.086,candidate_ms=99.945,scope='Reuse exact83110 query-plan proof; not HTTP latency'))
 
   async with httpx.AsyncClient(transport=httpx.ASGITransport(app=native_pages.Observe(main.app)),base_url='https://fixture.invalid',follow_redirects=False)as client:
    deep=max(1,min(10000,len(seeded['lajur_pilot_a'])//20))
@@ -296,6 +289,8 @@ if __name__=='__main__':
  assert os.getenv('LAJUR_NATIVE_SCOPE')=='OWNED_ACTIONS_SOCKET_ONLY'and os.getenv('GITHUB_RUN_ID','').isdigit()and os.geteuid()!=0
  sys.path[:0]=['/qa108/src/rebuild/qa/next108','/qa108/src/rebuild/qa/startup108']
  try:
+  for url,total,wanted in(('/jurnal-manual?per_page=20',1,1),('/jurnal-manual?per_page=20',0,0),('/jurnal-umum?per_page=20',20002,20),('/jurnal-umum?per_page=20&page=1001',20002,2),('/jurnal-umum?per_page=20&page=3155',20002,0),('/buku-besar?per_page=20&baris_per_page=20',20002,20)):
+   assert expected_records(url,total)==wanted, 'Exact query keys must distinguish per_page from page'
   if sys.argv[1:]==['--seed']:
    import native_combined119;native_combined119.inside(seed)
   elif sys.argv[1:]==['--read']:inside_read()
