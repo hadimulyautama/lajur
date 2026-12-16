@@ -26,7 +26,7 @@ jobs:
         env:
           WHEELS: ${{ runner.temp }}/lajur-perf114-wheels
         run: |
-          mkdir -m 700 "$WHEELS"
+          mkdir -m 755 "$WHEELS"
           python3 -m pip download --only-binary=:all: --no-deps -d "$WHEELS" httpx==0.28.1 httpcore==1.0.9 certifi
       - name: Changed SQL oracle, ABBA native HTTP; reuse unchanged worker/UI proofs
         env:
