@@ -25,6 +25,19 @@ class Raw:
     def close(self):
         self.closed = True
 
+class Projection(TestCase):
+    def test_set_membership_retains_original_serialization(self):
+        self.assertNotIn('=ANY(s.', projection.QUERY)
+        self.assertIn('SELECT DISTINCT key,unnest(functions)', projection.QUERY)
+        self.assertIn('format_layout', projection.QUERY)
+        self.assertIn("encode(sha256(convert_to(body::text,'UTF8')),'hex')", projection.QUERY)
+    def test_unknown_registry_never_compiles_or_executes(self):
+        from unittest.mock import Mock
+        catalogue=SimpleNamespace(rows={},allowed=(),connection=Mock())
+        with patch.object(projection,'registry_spec',side_effect=AssertionError('No extra work')):
+            projection.registries(catalogue,('SELECT 1','null'))
+        catalogue.connection.execute.assert_not_called()
+
 class Pool(TestCase):
     def setUp(self):
         pool.close_idle()

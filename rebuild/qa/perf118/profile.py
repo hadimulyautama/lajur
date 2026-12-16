@@ -196,13 +196,16 @@ def inside():
     all(hashlib.sha1(b'blob '+str(len(raw)).encode()+b'\0'+raw).hexdigest()==expected for raw,expected in [(Path('/qa108/src/rebuild/app/public_probes116.py').read_bytes(),'c03e33d260f1adbf70852a59d5b11359bf183df3')]))
   # Source seed only: ordinary current local business date, canonical manual writer.
   roots={};tokens={};csrf=secrets.token_urlsafe(36)
-  # Exact PG hashing projection is the released117 implementation. Reject the
+  # Original serialization stays in PostgreSQL; scope membership uses joins. Reject the
   # text-transfer prototype: run49735754009 proved correct but slower/RSS higher.
-  from app import catalogue_projection111 as pg_projection
+  from app import catalogue_projection111 as pg_projection,catalogue_reads118 as new_projection
   with setup.admin() as c:
    c.execute('SET TRANSACTION ISOLATION LEVEL REPEATABLE READ READ ONLY')
    with ReadSnapshot(c) as owned:
     selected,params=pg_projection.spec(tuple(sorted(owned.allowed)))
+    baseline_hashes=dict(c.execute(pg_projection.QUERY,params).fetchall())
+    final_hashes=dict(c.execute(new_projection.QUERY,params).fetchall())
+    check('Every original catalogue scope matches set-based SQL',baseline_hashes==final_hashes and len(final_hashes)==31)
     plan=c.execute('EXPLAIN(ANALYZE,BUFFERS,FORMAT JSON)'+pg_projection.QUERY,params).fetchone()[0][0]
     nodes=[]
     def walk(node):
@@ -210,7 +213,8 @@ def inside():
      for child in node.get('Plans',[]):walk(child)
     walk(plan['Plan'])
     nodes.sort(key=lambda x:x.get('Actual Total Time',0)*x.get('Actual Loops',0),reverse=True)
-    emit('PERF118_PG_PLAN',dict(execution_ms=plan['Execution Time'],planning_ms=plan['Planning Time'],jit=plan.get('JIT'),top_nodes=nodes[:25]))
+    pg_plan=dict(execution_ms=plan['Execution Time'],planning_ms=plan['Planning Time'],jit=plan.get('JIT'),top_nodes=nodes[:25])
+    emit('PERF118_PG_PLAN',pg_plan)
     check('Reuse original PostgreSQL hash proof116; text-transfer prototype rejected',True)
   for who in ('A','B'):
    role='lajur_pilot_'+who.lower();roots[who]=[]
@@ -331,7 +335,7 @@ def inside():
   emit('PERF118_RESULT',dict(status='VERIFIED_SCOPED_READ_QUERY_CONNECTIONS',baseline=BASE,candidate=os.environ['CANDIDATE_SHA'],
    schema='0076',postgres='18.7',order=['baseline','candidate','candidate','baseline'],resource_limits=dict(cpu=.5,ram_bytes=500000000,network='none'),
    workload=dict(tenants=2,manual_journals_per_tenant=60,displayed_rows=20,lookahead_rows=1,concurrent_http_users=1),
-   metrics=summary,checks=checks,observations=observations,index_audit=index_audit,
+   metrics=summary,checks=checks,observations=observations,index_audit=index_audit,metadata_plan=pg_plan,
    limits=['ASGI TestClient plus real socket-only PostgreSQL; not public TLS or browser latency',
     'Identity-only pool max2/process, fresh authorization SQL; tenant/System/write connections never pooled',
     'Identity lease can overlap one tenant connection; request cancellation must finish/close its synchronous load step',
@@ -390,7 +394,7 @@ def host():
   (out/'fixture-dependencies.json').write_text(json.dumps(dict(wheels=sorted(p.name for p in wheels.glob('*.whl')),production_requirements_changed=False)))
   (out/'reused.json').write_text(json.dumps(dict(metadata_hashes_and_drift=49710184838,worker_overlap_and_lifetime=49711474971,read_trace=49715211111,business_rust_frontend='unchanged115',full_ci=False)))
   raw=run(['docker','exec','--user','postgres','-e','LAJUR_NATIVE_SCOPE=OWNED_ACTIONS_SOCKET_ONLY','-e','GITHUB_RUN_ID='+os.environ['GITHUB_RUN_ID'],'-e','CANDIDATE_SHA='+head,name,'/usr/local/bin/python','-B','/qa108/src/rebuild/qa/perf118/profile.py','--inside'],timeout=900)
-  lines=[s for s in raw.splitlines()if s.startswith(('PERF118_RESULT=','PERF118_PROGRESS='))]
+  lines=[s for s in raw.splitlines()if s.startswith(('PERF118_RESULT=','PERF118_PROGRESS=','PERF118_PG_PLAN='))]
   result=[s for s in lines if s.startswith('PERF118_RESULT=')];assert len(result)==1
   (out/'result.json').write_text(result[0].split('=',1)[1])
   for line in lines:print(line,flush=True)
