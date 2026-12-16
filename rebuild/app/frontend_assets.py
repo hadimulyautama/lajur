@@ -24,7 +24,9 @@ def configured_root():
     candidates=[base.parents[1]/'frontend'/'dist',base.parents[2]/'frontend'/'dist']
     return next((p for p in candidates if (p/'.vite'/'manifest.json').is_file()),candidates[0])
 
-@lru_cache(maxsize=8)
+# Nine explicit entries plus the default picker alias must fit together.
+# Cache immutable compiled-file metadata only; no tenant/business result.
+@lru_cache(maxsize=16)
 def artifact(entry_name="src/picker-entry.tsx"):
     if entry_name not in ("src/picker-entry.tsx","index.html","src/purchasing/main.tsx","src/lot-conversion/main.tsx","src/sales-returns/main.tsx","src/closing-preview/main.tsx","src/report-catalog/main.tsx","src/asset-adjustment/main.tsx","src/canonical-reports/main.tsx"):return None
     root=configured_root()

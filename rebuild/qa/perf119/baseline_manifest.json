@@ -6,7 +6,8 @@
     "rebuild/app/aset_susut_posting.py": "bda0e91b81d63f4e712ca37e8843f504952a72fd",
     "rebuild/app/aset_susut_koreksi.py": "97758a4d2e2a487a53e3f0a48916c42057ad5a65",
     "rebuild/app/pembelian_aset65_web.py": "d3f2521d78a55be238a1e6dd99b95e1d26eb5d05",
-    "rebuild/app/rekonsiliasi_bank_api.py": "b4b7d9a633ea81db9ba9b7432a11f5d4d34a9e34"
+    "rebuild/app/rekonsiliasi_bank_api.py": "b4b7d9a633ea81db9ba9b7432a11f5d4d34a9e34",
+    "rebuild/app/frontend_assets.py": "bf2fab8edb5761e0b0093af70b5d1562c91cc7eb"
   },
   "unchanged_app": {
     "rebuild/app/__init__.py": "e69de29bb2d1d6434b8b29ae775ad8c2e48c5391",
@@ -136,7 +137,6 @@
     "rebuild/app/faktur_koreksi_web.py": "2628d6417d4f1e0a55353d11751b28ab54a1e35f",
     "rebuild/app/financial_startup74.py": "cac2799210de6a999506f25f01ca72960e829316",
     "rebuild/app/formula_opsional_gate.py": "d651b00ab1de8453de4fb0c474aaf03c05e2ed41",
-    "rebuild/app/frontend_assets.py": "bf2fab8edb5761e0b0093af70b5d1562c91cc7eb",
     "rebuild/app/header_navigasi.py": "7417282ad6d37aadaee04663160920447e55d392",
     "rebuild/app/health_catalogue.py": "8ee169ce1863227443d8c7d267319f881b48b4a6",
     "rebuild/app/identity_pool118.py": "5c865ccfc65f4c412a97d79092009f6e83ca2ee8",
