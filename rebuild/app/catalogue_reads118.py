@@ -48,8 +48,15 @@ def fill(catalogue, key):
     if item is None:
         return
     selected, params = item
+    from . import catalogue_epoch120 as reuse
+    stamp, cached = reuse.lookup(catalogue, selected.values())
+    if cached is not None:
+        catalogue.rows.update(cached)
+        return
     rows = catalogue.connection.execute(QUERY, params).fetchall()
-    catalogue.rows.update(prior.decoded(selected, rows))
+    result = prior.decoded(selected, rows)
+    reuse.publish(catalogue, stamp, result)
+    catalogue.rows.update(result)
 
 @lru_cache(maxsize=4)
 def registry_spec(keys):
@@ -88,6 +95,11 @@ def registries(catalogue, key):
     expected, selected, sql = item
     if key not in {k for k, q in selected} or any(catalogue.rows.get(k) != (e,) for k, e in expected.items()):
         return
+    from . import catalogue_epoch120 as reuse
+    stamp, cached = reuse.lookup(catalogue, (k for k, q in selected))
+    if cached is not None:
+        catalogue.rows.update(cached)
+        return
     rows = catalogue.connection.execute(sql).fetchall()
     if len(rows) != len(selected) or {i for i, v in rows} != set(range(len(selected))):
         raise ValueError('Incomplete registry projection')
@@ -96,4 +108,5 @@ def registries(catalogue, key):
         if type(i) is not int or type(value) is not str or not re.fullmatch('[0-9a-f]{64}', value):
             raise ValueError('Invalid registry projection')
         result[selected[i][0]] = (value,)
+    reuse.publish(catalogue, stamp, result)
     catalogue.rows.update(result)
