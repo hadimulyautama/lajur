@@ -23,6 +23,8 @@ from . import db, sandi, identity_stream116
 from .jurnal import JurnalTidakValid, validasi_baris
 
 router = APIRouter()
+# New personal-device logins: one lifetime for the server row and both cookies.
+SESSION_SECONDS = 30 * 24 * 60 * 60
 TABLE_SCRIPT = """<script>(()=>{
   const update=()=>document.querySelectorAll('.table-wrap').forEach(wrap=>{
     if(!wrap.hasAttribute('tabindex'))wrap.setAttribute('tabindex','0');
@@ -232,8 +234,19 @@ def _principal(session, *, read_snapshot=False, preview_snapshot=False):
 
 
 @router.get('/login', response_class=HTMLResponse)
-def login_form():
-    return _login_page()
+def login_form(request: Request):
+    try:
+        session = _session(request)
+    except HTTPException as error:
+        if error.status_code != 401:
+            raise
+        return _login_page()
+    available = False
+    if session[1] is not None:
+        with identity_stream116.reader() as connection:
+            available = connection.execute(identity_stream116.PRINCIPAL, (session[0], session[1])).fetchone() is not None
+    return RedirectResponse('/draf' if available else '/perusahaan', status_code=303,
+                            headers={'Cache-Control':'no-store'})
 
 
 def _login_page(error='', *, email='', status=200):
@@ -333,7 +346,7 @@ def login(request: Request, email: str, password: str, csrf: str):
                 eligible = connection.execute("SELECT c.id FROM lajur.perusahaan c JOIN lajur.keanggotaan m ON m.perusahaan_id=c.id JOIN lajur.prinsipal p ON (p.pengguna_id,p.perusahaan_id)=(m.pengguna_id,m.perusahaan_id) WHERE m.pengguna_id=%s AND m.aktif AND c.aktif AND m.peran='admin' ORDER BY c.id LIMIT 2", (row[0],)).fetchall()
                 selected_company = eligible[0][0] if len(eligible) == 1 else None
                 connection.execute('INSERT INTO lajur.sesi(id_hash,pengguna_id,perusahaan_id,csrf_hash,berakhir_pada) VALUES (%s,%s,%s,%s,%s)',
-                                   (_hash(token),row[0],selected_company,_hash(csrf_token),datetime.now(timezone.utc)+timedelta(hours=8)))
+                                   (_hash(token),row[0],selected_company,_hash(csrf_token),datetime.now(timezone.utc)+timedelta(seconds=SESSION_SECONDS)))
                 connection.execute('DELETE FROM lajur.percobaan_login WHERE email_hash=%s', (email_hash,))
     if not accepted:
         from .pemulihan_web import wants_html
@@ -341,8 +354,8 @@ def login(request: Request, email: str, password: str, csrf: str):
             return _login_page('Email atau kata sandi tidak cocok. Periksa isian dan coba lagi.', email=normalized, status=401)
         raise HTTPException(401, 'Email atau kata sandi tidak cocok.')
     response = RedirectResponse('/draf' if selected_company is not None else '/perusahaan', status_code=303)
-    response.set_cookie('lajur_session',token,secure=True,httponly=True,samesite='strict',max_age=28800)
-    response.set_cookie('lajur_csrf',csrf_token,secure=True,httponly=True,samesite='strict',max_age=28800)
+    response.set_cookie('lajur_session',token,secure=True,httponly=True,samesite='strict',max_age=SESSION_SECONDS)
+    response.set_cookie('lajur_csrf',csrf_token,secure=True,httponly=True,samesite='strict',max_age=SESSION_SECONDS)
     response.delete_cookie('lajur_login_csrf',secure=True,httponly=True,samesite='strict')
     return response
 
