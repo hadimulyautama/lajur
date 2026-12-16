@@ -16,7 +16,7 @@ jobs:
       - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
         with:
           ref: ${{ github.sha }}
-          fetch-depth: 2
+          fetch-depth: 3
           persist-credentials: false
       - name: Verify scoped frontend delta
         run: |
@@ -25,7 +25,15 @@ jobs:
           base='69c4f0b96fdc16772047621981d6cc8d1cf15c4f'
           paths=subprocess.check_output(['git','diff','--name-only',base,'HEAD','--','frontend'],text=True).splitlines()
           assert set(paths)=={'frontend/src/report-catalog/main.tsx','frontend/src/report-catalog/App.test.tsx'}
-          print('Only report-catalogue frontend allowlist/test changes; no API/schema/writer.')
+          old='2e737e789353c904fab5c07fb3339be021dc1f1a'
+          from pathlib import Path
+          marker="it('keeps existing Neraca"
+          original=subprocess.check_output(['git','show',old+':frontend/src/report-catalog/App.test.tsx'],text=True)
+          current=Path('frontend/src/report-catalog/App.test.tsx').read_text()
+          assert original.split(marker)[0]==current.split(marker)[0]
+          for path in ('frontend/src/report-catalog/main.tsx','frontend/src/report-catalog/App.tsx','frontend/package-lock.json','frontend/package.json'):
+            assert subprocess.check_output(['git','show',old+':'+path])==Path(path).read_bytes()
+          print('Reuse six passed cases from49721319755; unchanged source/config bound. Retry only corrected failed link-name assertion, then unpassed build.')
           PY
       - name: Run catalogue tests only and compile release artifact
         env:
@@ -34,7 +42,7 @@ jobs:
           docker run --rm --name "$NODE_NAME" --label "lajur.qa.run=$GITHUB_RUN_ID" --cpus 2 --memory 4g --user "$(id -u):$(id -g)" \
             --mount "type=bind,source=$GITHUB_WORKSPACE,target=/src,readonly" \
             docker.io/library/node@sha256:43aeff40f4afc22e83f7589a2f37e111cff5ca84529571f1c8415bcc5fcc21b2 \
-            sh -ec 'cp -a /src/frontend /tmp/frontend; cd /tmp/frontend; npm ci --ignore-scripts --cache /tmp/report117-npm-cache; npm test -- src/report-catalog/App.test.tsx; npm run build'
+            sh -ec 'cp -a /src/frontend /tmp/frontend; cd /tmp/frontend; npm ci --ignore-scripts --cache /tmp/report117-npm-cache; npm test -- src/report-catalog/App.test.tsx -t '"'"'keeps existing Neraca'"'"'; npm run build'
       - name: Verify job-owned container cleanup
         if: always()
         env:

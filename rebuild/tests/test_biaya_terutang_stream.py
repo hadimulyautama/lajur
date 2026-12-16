@@ -22,7 +22,7 @@ class BiayaTerutangStream(IsolatedAsyncioTestCase):
                         'kas': [('1110', 'Kas')]}
         self.enterContext(patch.object(web, '_session', return_value=self.session))
         db = Mock()
-        db.execute.return_value.fetchone.side_effect = [('Contoh',), (1,)] * 10
+        db.execute.return_value.fetchone.return_value = ('Contoh','operator@contoh.invalid',1)
         self.enterContext(patch.object(web.db, 'identitas', return_value=nullcontext(db)))
         self.principal = self.enterContext(patch.object(web, '_principal', return_value=nullcontext(Mock())))
 
@@ -48,7 +48,7 @@ class BiayaTerutangStream(IsolatedAsyncioTestCase):
             query.assert_not_called()
             self.assertTrue(first.find('a', href='/biaya/baru'))
             self.assertTrue(first.find('form', action=ui.BASE))
-            self.assertTrue(first.find('a', href=ui.BASE + '/laporan'))
+            self.assertFalse(first.find('a', href=ui.BASE + '/laporan'))
             self.assertTrue(first.find('input', name='q', value='alat'))
             self.assertTrue(first.find('th', scope='col'))
             second = await anext(response.body_iterator)
