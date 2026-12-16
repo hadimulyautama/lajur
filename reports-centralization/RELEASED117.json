@@ -1,0 +1,325 @@
+{
+  "status": "RELEASED",
+  "release": 117,
+  "commit": "927145f498f58c2645e2097fecde0388646ab49e",
+  "tree": "a7dadce74d288a3586ff5146ca52c72a5fbe06c3",
+  "candidate": "f201248095983976dc9ee1aea8cc041f156b6c18",
+  "pr": "https://github.com/hadimulyautama/lajur/pull/117",
+  "base_release": 116,
+  "base_sha": "69c4f0b96fdc16772047621981d6cc8d1cf15c4f",
+  "deployment": {
+    "id": "9e6fe819-0a92-4f0a-8737-f603dc5acd6c",
+    "status": "SUCCESS",
+    "service": "lajur-beta",
+    "environment": "accounting",
+    "patch": "8f583ed3-9a73-42f6-9599-b3c251a4a46d",
+    "scope": "One web source.commitSha field only"
+  },
+  "audit": {
+    "server_presentation_sources": 94,
+    "production_frontend_sources": 57,
+    "browser_coverage": "Not151screens;64 presentation/flow cases plus4 compiled-React viewport/theme profiles",
+    "findings": [
+      "Sales hardcoded general report navigation",
+      "Expense reports mixed with operational/deletion history",
+      "Legacy expense report mislabeled as general supplier debt",
+      "Generic stock-history tab and conversion shortcut",
+      "Buku Besar sidebar duplicate",
+      "React catalogue allowlist omitted Neraca/Arus Kas"
+    ],
+    "unchanged": "All12 catalogue descriptors/URLs/handlers/filters/exports/permissions/SQL; operational pages and filtered item/account trails retained"
+  },
+  "checks": {
+    "required_run": 49723961409,
+    "selected_unit_cases": 475,
+    "chromium_presentation_flow_cases": 64,
+    "compiled_react_run": 49723952117,
+    "compiled_react_mount_cases": 4,
+    "compiled_react_native_fallback_anchors": 0,
+    "vitest": "6 exact passes49721319755 +1 corrected pass49721936877 reused with source/config binding",
+    "typecheck_build": "PASS",
+    "sql_execute_lines_unchanged": [
+      {
+        "path": "rebuild/app/penjualan_navigasi.py",
+        "changed_functions": [
+          "header"
+        ],
+        "sql_execute_lines_unchanged": true,
+        "source_hash_before": "c1790cfb9b004aa077e7f204aa86745dfd8c1075"
+      },
+      {
+        "path": "rebuild/app/web.py",
+        "changed_functions": [
+          "_page"
+        ],
+        "sql_execute_lines_unchanged": true,
+        "source_hash_before": "767ada2af8934dc458206b5a2b13fd6418850d27"
+      },
+      {
+        "path": "rebuild/app/biaya_terutang_web.py",
+        "changed_functions": [
+          "_daftar"
+        ],
+        "sql_execute_lines_unchanged": true,
+        "source_hash_before": "da2e03beb50d46b0336085bdaa48d40db5611f4e"
+      },
+      {
+        "path": "rebuild/app/dokumen_biaya_draf_web.py",
+        "changed_functions": [
+          "daftar_dokumen",
+          "_posted"
+        ],
+        "sql_execute_lines_unchanged": true,
+        "source_hash_before": "d3f56df23180cb1a26e4cb445112c7559449698b"
+      },
+      {
+        "path": "rebuild/app/persediaan_web.py",
+        "changed_functions": [
+          "header"
+        ],
+        "sql_execute_lines_unchanged": true,
+        "source_hash_before": "473afd9994a4cc913d0b84fdb7c11995e751c1a1"
+      },
+      {
+        "path": "rebuild/app/konversi_tampilan.py",
+        "changed_functions": [
+          "detail"
+        ],
+        "sql_execute_lines_unchanged": true,
+        "source_hash_before": "65f0c9ec858911551592a63a3517ff6bdbb6e53a"
+      }
+    ]
+  },
+  "runtime": {
+    "state": {
+      "environment": {
+        "id": "d88245f4-e0cc-4040-83ea-4ea6406ff50b",
+        "name": "accounting"
+      },
+      "services": [
+        {
+          "serviceId": "f5691230-a590-4b31-aa3a-374a4d10633c",
+          "serviceName": "lajur-beta",
+          "state": "online",
+          "statusText": "Online",
+          "activeDeployments": [
+            {
+              "id": "9e6fe819-0a92-4f0a-8737-f603dc5acd6c",
+              "status": "SUCCESS",
+              "createdAt": "2026-12-16T05:12:36.715Z",
+              "statusUpdatedAt": "2026-12-16T05:13:12.636Z"
+            }
+          ],
+          "replicaStatus": {
+            "running": 1,
+            "crashed": 0,
+            "total": 1
+          },
+          "cronJob": null,
+          "issues": {
+            "warningCount": 0,
+            "criticalCount": 0
+          },
+          "recentFailures": 0,
+          "recentFailedDeployments": [],
+          "hasIssues": false,
+          "isCronJob": false,
+          "hasVolume": false
+        },
+        {
+          "serviceId": "83038144-9a2f-47f7-9644-7346cea62ea6",
+          "serviceName": "lajur-postgres-beta",
+          "state": "online",
+          "statusText": "Online",
+          "activeDeployments": [
+            {
+              "id": "298feac5-9b95-44aa-b6f1-5d906c089365",
+              "status": "SUCCESS",
+              "createdAt": "2026-12-15T16:34:26.026Z",
+              "statusUpdatedAt": "2026-12-15T16:34:43.404Z"
+            }
+          ],
+          "replicaStatus": {
+            "running": 1,
+            "crashed": 0,
+            "total": 1
+          },
+          "cronJob": null,
+          "issues": {
+            "warningCount": 0,
+            "criticalCount": 0
+          },
+          "recentFailures": 0,
+          "recentFailedDeployments": [],
+          "hasIssues": false,
+          "isCronJob": false,
+          "hasVolume": true
+        }
+      ],
+      "pendingWork": [],
+      "summary": {
+        "totalServices": 2,
+        "servicesWithIssues": 0,
+        "totalFailures": 0
+      }
+    },
+    "service_source": {
+      "repo": "hadimulyautama/lajur",
+      "branch": "diag/worker-metadata100",
+      "commitSha": "927145f498f58c2645e2097fecde0388646ab49e"
+    },
+    "http": [
+      {
+        "path": "/health",
+        "status": 200,
+        "bytes": 2
+      },
+      {
+        "path": "/laporan",
+        "status": 401
+      },
+      {
+        "path": "/static/lajur/assets/jsx-runtime-D0412f8S.js",
+        "status": 200,
+        "bytes": 218748,
+        "sha256": "892ddc5435fcba0a8ca618f5f79a486ca2647959f9c98e01c2738a1128689a79",
+        "matches_tested_artifact": true
+      },
+      {
+        "path": "/static/lajur/assets/reportCatalog-2--37_gn.css",
+        "status": 200,
+        "bytes": 2123,
+        "sha256": "3744fbca8cf774f0b7d3f9a2f2383996da264a2c8d07c58faa7183fa4d72ea87",
+        "matches_tested_artifact": true
+      },
+      {
+        "path": "/static/lajur/assets/reportCatalog-DEKEJ5xw.js",
+        "status": 200,
+        "bytes": 5128,
+        "sha256": "ccf6346a957c867d2538ec98bce24721b8cc6319868666ec563da25a1f3c5209",
+        "matches_tested_artifact": true
+      }
+    ],
+    "worker_scan_logs": {
+      "environment": {
+        "id": "d88245f4-e0cc-4040-83ea-4ea6406ff50b",
+        "name": "accounting"
+      },
+      "range": {
+        "start": "2026-12-16T05:12:36.000Z",
+        "end": "2026-12-16T05:14:10.419Z"
+      },
+      "resultType": "rows",
+      "warnings": [],
+      "rows": {
+        "columns": [
+          {
+            "name": "timestamp",
+            "type": "text"
+          },
+          {
+            "name": "message",
+            "type": "text"
+          }
+        ],
+        "rows": [
+          [
+            "2026-12-16 05:13:10.541",
+            "INFO:     100.64.0.1:34115 - \"GET /health HTTP/1.1\" 200 OK"
+          ],
+          [
+            "2026-12-16 05:13:08.433",
+            "INFO:     aset62_tick_completed {'selected': 0, 'committed': 0, 'failed': 0, 'conflicts': 0, 'errors': 0, 'timed_out': False, 'phase': 'complete', 'metadata_ms': 1820.534, 'eligible_roles': 2, 'scanned_roles': 2, 'health_updates': 2, 'health_errors': 0}"
+          ],
+          [
+            "2026-12-16 05:13:08.433",
+            "INFO:     prepaid41_tick_completed {'selected': 0, 'committed': 0, 'failed': 0, 'conflicts': 0, 'errors': 0, 'timed_out': False, 'phase': 'complete', 'metadata_ms': 1751.919, 'eligible_roles': 2, 'scanned_roles': 2, 'health_updates': 2, 'health_errors': 0}"
+          ],
+          [
+            "2026-12-16 05:13:08.433",
+            "INFO:     biaya58_tick_completed {'selected': 0, 'committed': 0, 'failed': 0, 'conflicts': 0, 'errors': 0, 'timed_out': False, 'phase': 'complete', 'metadata_ms': 1804.977, 'eligible_roles': 2, 'scanned_roles': 2, 'health_updates': 2, 'health_errors': 0}"
+          ],
+          [
+            "2026-12-16 05:13:08.433",
+            "INFO:     recurring41_tick_completed {'selected': 0, 'committed': 0, 'failed': 0, 'conflicts': 0, 'errors': 0, 'timed_out': False, 'phase': 'complete', 'metadata_ms': 1797.18, 'eligible_roles': 2, 'scanned_roles': 2, 'health_updates': 2, 'health_errors': 0}"
+          ],
+          [
+            "2026-12-16 05:13:05.541",
+            "INFO:     Uvicorn running on http://0.0.0.0:8080 (Press CTRL+C to quit)"
+          ],
+          [
+            "2026-12-16 05:13:05.538",
+            "INFO:     Application startup complete."
+          ],
+          [
+            "2026-12-16 05:13:05.449",
+            "INFO:     Waiting for application startup."
+          ],
+          [
+            "2026-12-16 05:13:05.449",
+            "INFO:     Started server process [3]"
+          ],
+          [
+            "2026-12-16 05:13:02.237",
+            "Server running at `http://127.0.0.1:34887`. Press Ctrl+C to stop."
+          ],
+          [
+            "2026-12-16 05:13:01.442",
+            "Starting Container"
+          ]
+        ],
+        "olderCursor": "eyJ2IjoxLCJzIjoibG9ncyIsImUiOiJkODgyNDVmNC1lMGNjLTQwNDAtODNlYS00ZWE2NDA2ZmY1MGIiLCJ0IjoiMjAyNi0xMi0xNiAwNToxMzowMS40NDIiLCJrIjoiODk1MzQyMzM1In0",
+        "newerCursor": "eyJ2IjoxLCJzIjoibG9ncyIsImUiOiJkODgyNDVmNC1lMGNjLTQwNDAtODNlYS00ZWE2NDA2ZmY1MGIiLCJ0IjoiMjAyNi0xMi0xNiAwNToxMzoxMC41NDEiLCJrIjoiNDA5NDE5Njk2MyJ9",
+        "hasMore": {
+          "older": false,
+          "newer": false
+        }
+      }
+    },
+    "database_unchanged": {
+      "source": {
+        "repo": "hadimulyautama/lajur",
+        "branch": "rilis/lajur110-db-native",
+        "commitSha": "c2caf7a1ed629ed4a01a68b6fac0d66f62214787"
+      },
+      "deployment": {
+        "id": "298feac5-9b95-44aa-b6f1-5d906c089365",
+        "status": "SUCCESS",
+        "createdAt": "2026-12-15T16:34:26.026Z",
+        "url": null
+      },
+      "volumes": [
+        {
+          "id": "47a0f73c-dd74-48fa-ad5c-c04c4a37b5a3",
+          "name": "lajur-postgres-beta-volume",
+          "mountPath": "/var/lib/postgresql",
+          "sizeMB": 5000,
+          "region": "sfo",
+          "state": "live"
+        }
+      ],
+      "schema": "0076 unchanged"
+    }
+  },
+  "performance_inherited": {
+    "release": 116,
+    "proof": "perf116/RELEASED116.json",
+    "query_jurnal_umum": "62→42",
+    "connections_per_page": "8→5",
+    "fixture_p95_ms": "981.948→904.912; not hosted latency",
+    "target250ms": "NOT_MET"
+  },
+  "cleanup_verified": true,
+  "full_ci": false,
+  "rollback": {
+    "deployment": "5c2eb902-ea50-4a44-bb40-8226776592e0",
+    "commit": "69c4f0b96fdc16772047621981d6cc8d1cf15c4f",
+    "method": "Official known previous116 web image, no DB overwrite"
+  },
+  "limits": [
+    "Hosted postlogin visual smoke NOT_VERIFIED; no existing session used and no new access requested",
+    "Public compiled JS/CSS exactly match tested artifact hashes; authenticated catalogue route rejects anonymous401",
+    "Initial four worker scans complete with0selected/committed/errors/timeouts; not proof of actual monthly posting",
+    "No full CI, production fixtures, schema/role/data migration or new service"
+  ]
+}

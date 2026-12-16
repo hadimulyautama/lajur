@@ -1,0 +1,82 @@
+{
+  "assets": {
+    "assets/jsx-runtime-D0412f8S.js": "892ddc5435fcba0a8ca618f5f79a486ca2647959f9c98e01c2738a1128689a79",
+    "assets/reportCatalog-2--37_gn.css": "3744fbca8cf774f0b7d3f9a2f2383996da264a2c8d07c58faa7183fa4d72ea87",
+    "assets/reportCatalog-DEKEJ5xw.js": "ccf6346a957c867d2538ec98bce24721b8cc6319868666ec563da25a1f3c5209"
+  },
+  "blocked": [],
+  "browser_errors": [],
+  "checks": [
+    {
+      "cards": [
+        "neraca",
+        "arus-kas"
+      ],
+      "native_anchors": 0,
+      "react_cards": 2,
+      "status": "PASS_COMPILED_REACT_MOUNT",
+      "theme": "light",
+      "width": 1366
+    },
+    {
+      "cards": [
+        "neraca",
+        "arus-kas"
+      ],
+      "native_anchors": 0,
+      "react_cards": 2,
+      "status": "PASS_COMPILED_REACT_MOUNT",
+      "theme": "dark",
+      "width": 1366
+    },
+    {
+      "cards": [
+        "neraca",
+        "arus-kas"
+      ],
+      "native_anchors": 0,
+      "react_cards": 2,
+      "status": "PASS_COMPILED_REACT_MOUNT",
+      "theme": "light",
+      "width": 390
+    },
+    {
+      "cards": [
+        "neraca",
+        "arus-kas"
+      ],
+      "native_anchors": 0,
+      "react_cards": 2,
+      "status": "PASS_COMPILED_REACT_MOUNT",
+      "theme": "dark",
+      "width": 390
+    }
+  ],
+  "commit": "f201248095983976dc9ee1aea8cc041f156b6c18",
+  "entry": "assets/reportCatalog-DEKEJ5xw.js",
+  "full_ci": false,
+  "limits": [
+    "Synthetic catalogue DTO from production descriptors; no operational data or DB",
+    "Initial fallback anchors removed to prove React mount",
+    "Not hosted/authentication/financial-reader evidence"
+  ],
+  "requests": [
+    "/laporan",
+    "/static/lajur/assets/reportCatalog-2--37_gn.css",
+    "/static/lajur/assets/reportCatalog-DEKEJ5xw.js",
+    "/static/lajur/assets/jsx-runtime-D0412f8S.js",
+    "/laporan",
+    "/static/lajur/assets/reportCatalog-2--37_gn.css",
+    "/static/lajur/assets/reportCatalog-DEKEJ5xw.js",
+    "/static/lajur/assets/jsx-runtime-D0412f8S.js",
+    "/laporan",
+    "/static/lajur/assets/reportCatalog-2--37_gn.css",
+    "/static/lajur/assets/reportCatalog-DEKEJ5xw.js",
+    "/static/lajur/assets/jsx-runtime-D0412f8S.js",
+    "/laporan",
+    "/static/lajur/assets/reportCatalog-2--37_gn.css",
+    "/static/lajur/assets/reportCatalog-DEKEJ5xw.js",
+    "/static/lajur/assets/jsx-runtime-D0412f8S.js"
+  ],
+  "status": "VERIFIED_COMPILED_CATALOGUE_REACT"
+}

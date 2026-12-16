@@ -1,0 +1,515 @@
+﻿2026-12-16T05:09:00.0815009Z Current runner version: '2.338.2'
+2026-12-16T05:09:00.0844095Z ##[group]Runner Image Provisioner
+2026-12-16T05:09:00.0845343Z Hosted Compute Agent
+2026-12-16T05:09:00.0846096Z Version: 20261111.635
+2026-12-16T05:09:00.0847043Z Commit: b8a594ea514ff44cadb5342986c68b1eac6e22ed
+2026-12-16T05:09:00.0847954Z Build Date: 2026-11-11T01:49:01Z
+2026-12-16T05:09:00.0869349Z Worker ID: {4bb6f697-94b1-446e-9e65-0ec002f870f2}
+2026-12-16T05:09:00.0870328Z Region: southcentralus
+2026-12-16T05:09:00.0871074Z Cloud: Azure
+2026-12-16T05:09:00.0871902Z ##[endgroup]
+2026-12-16T05:09:00.0873674Z ##[group]Operating System
+2026-12-16T05:09:00.0874455Z Ubuntu
+2026-12-16T05:09:00.0875235Z 24.04.5
+2026-12-16T05:09:00.0875887Z LTS
+2026-12-16T05:09:00.0876693Z ##[endgroup]
+2026-12-16T05:09:00.0877395Z ##[group]Runner Image
+2026-12-16T05:09:00.0878332Z Image: ubuntu-24.04
+2026-12-16T05:09:00.0879169Z Version: 20261129.29.1
+2026-12-16T05:09:00.0880814Z Included Software: https://github.com/actions/runner-images/blob/ubuntu24/20261129.29/images/ubuntu/Ubuntu2404-Readme.md
+2026-12-16T05:09:00.0882920Z Image Release: https://github.com/actions/runner-images/releases/tag/ubuntu24%2F20261129.29
+2026-12-16T05:09:00.0884095Z ##[endgroup]
+2026-12-16T05:09:00.0885556Z ##[group]GITHUB_TOKEN Permissions
+2026-12-16T05:09:00.0887955Z Contents: read
+2026-12-16T05:09:00.0909155Z Metadata: read
+2026-12-16T05:09:00.0909881Z ##[endgroup]
+2026-12-16T05:09:00.0912357Z Secret source: Actions
+2026-12-16T05:09:00.0913622Z Cache mode: write
+2026-12-16T05:09:00.0914887Z Prepare workflow directory
+2026-12-16T05:09:00.1389690Z Prepare all required actions
+2026-12-16T05:09:00.1443674Z Getting action download info
+2026-12-16T05:09:00.6099527Z Download action repository 'actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683' (SHA:11bd71901bbe5b1630ceea73d27597364c9af683)
+2026-12-16T05:09:00.8098751Z Download action repository 'actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02' (SHA:ea165f8d65b6e75b540449e92b4886f43607fa02)
+2026-12-16T05:09:01.1430762Z Complete job name: sales-ui (terarah, fixture tampilan)
+2026-12-16T05:09:01.2155514Z ##[group]Run actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+2026-12-16T05:09:01.2156437Z with:
+2026-12-16T05:09:01.2156847Z   ref: f201248095983976dc9ee1aea8cc041f156b6c18
+2026-12-16T05:09:01.2157346Z   fetch-depth: 0
+2026-12-16T05:09:01.2157749Z   persist-credentials: false
+2026-12-16T05:09:01.2158357Z   repository: hadimulyautama/lajur
+2026-12-16T05:09:01.2161871Z   token: ***
+2026-12-16T05:09:01.2162260Z   ssh-strict: true
+2026-12-16T05:09:01.2162649Z   ssh-user: git
+2026-12-16T05:09:01.2163020Z   clean: true
+2026-12-16T05:09:01.2163416Z   sparse-checkout-cone-mode: true
+2026-12-16T05:09:01.2163884Z   fetch-tags: false
+2026-12-16T05:09:01.2164271Z   show-progress: true
+2026-12-16T05:09:01.2164669Z   lfs: false
+2026-12-16T05:09:01.2165033Z   submodules: false
+2026-12-16T05:09:01.2165421Z   set-safe-directory: true
+2026-12-16T05:09:01.2166078Z ##[endgroup]
+2026-12-16T05:09:01.4799101Z Syncing repository: hadimulyautama/lajur
+2026-12-16T05:09:01.4801824Z ##[group]Getting Git version info
+2026-12-16T05:09:01.4802966Z Working directory is '/home/runner/work/lajur/lajur'
+2026-12-16T05:09:01.4829156Z [command]/usr/bin/git version
+2026-12-16T05:09:01.4865503Z git version 2.56.1
+2026-12-16T05:09:01.4869523Z ##[endgroup]
+2026-12-16T05:09:01.4906638Z Temporarily overriding HOME='/home/runner/work/_temp/2a2864ee-4b90-445f-a77b-5b319f5caf7e' before making global git config changes
+2026-12-16T05:09:01.4912585Z Adding repository directory to the temporary git global config as a safe directory
+2026-12-16T05:09:01.4915710Z [command]/usr/bin/git config --global --add safe.directory /home/runner/work/lajur/lajur
+2026-12-16T05:09:01.5123435Z Deleting the contents of '/home/runner/work/lajur/lajur'
+2026-12-16T05:09:01.5132779Z ##[group]Initializing the repository
+2026-12-16T05:09:01.5142174Z [command]/usr/bin/git init /home/runner/work/lajur/lajur
+2026-12-16T05:09:01.5162793Z hint: Using 'master' as the name for the initial branch. This default branch name
+2026-12-16T05:09:01.5166727Z hint: will change to "main" in Git 3.0. To configure the initial branch name
+2026-12-16T05:09:01.5185160Z hint: to use in all of your new repositories, which will suppress this warning,
+2026-12-16T05:09:01.5189927Z hint: call:
+2026-12-16T05:09:01.5191124Z hint:
+2026-12-16T05:09:01.5192580Z hint: 	git config --global init.defaultBranch <name>
+2026-12-16T05:09:01.5194369Z hint:
+2026-12-16T05:09:01.5196034Z hint: Names commonly chosen instead of 'master' are 'main', 'trunk' and
+2026-12-16T05:09:01.5198907Z hint: 'development'. The just-created branch can be renamed via this command:
+2026-12-16T05:09:01.5201079Z hint:
+2026-12-16T05:09:01.5202214Z hint: 	git branch -m <name>
+2026-12-16T05:09:01.5203531Z hint:
+2026-12-16T05:09:01.5205239Z hint: Disable this message with "git config set advice.defaultBranchName false"
+2026-12-16T05:09:01.5208174Z Initialized empty Git repository in /home/runner/work/lajur/lajur/.git/
+2026-12-16T05:09:01.5230230Z [command]/usr/bin/git remote add origin https://github.com/hadimulyautama/lajur
+2026-12-16T05:09:01.5276718Z ##[endgroup]
+2026-12-16T05:09:01.5283097Z ##[group]Disabling automatic garbage collection
+2026-12-16T05:09:01.5335981Z [command]/usr/bin/git config --local gc.auto 0
+2026-12-16T05:09:01.5399909Z ##[endgroup]
+2026-12-16T05:09:01.5418525Z ##[group]Setting up auth
+2026-12-16T05:09:01.5420887Z [command]/usr/bin/git config --local --name-only --get-regexp core\.sshCommand
+2026-12-16T05:09:01.5428723Z [command]/usr/bin/git submodule foreach --recursive sh -c "git config --local --name-only --get-regexp 'core\.sshCommand' && git config --local --unset-all 'core.sshCommand' || :"
+2026-12-16T05:09:01.5875042Z [command]/usr/bin/git config --local --name-only --get-regexp http\.https\:\/\/github\.com\/\.extraheader
+2026-12-16T05:09:01.5886691Z [command]/usr/bin/git submodule foreach --recursive sh -c "git config --local --name-only --get-regexp 'http\.https\:\/\/github\.com\/\.extraheader' && git config --local --unset-all 'http.https://github.com/.extraheader' || :"
+2026-12-16T05:09:01.6103596Z [command]/usr/bin/git config --local http.https://github.com/.extraheader AUTHORIZATION: basic ***
+2026-12-16T05:09:01.6149832Z ##[endgroup]
+2026-12-16T05:09:01.6152106Z ##[group]Fetching the repository
+2026-12-16T05:09:01.6161250Z [command]/usr/bin/git -c protocol.version=2 fetch --prune --no-recurse-submodules origin +refs/heads/*:refs/remotes/origin/* +refs/tags/*:refs/tags/*
+2026-12-16T05:09:03.4680430Z From https://github.com/hadimulyautama/lajur
+2026-12-16T05:09:03.4697513Z  * [new branch]      audit/performa-kas-bank-des1 -> origin/audit/performa-kas-bank-des1
+2026-12-16T05:09:03.4700507Z  * [new branch]      catatan/paket88-live-des10 -> origin/catatan/paket88-live-des10
+2026-12-16T05:09:03.4701658Z  * [new branch]      catatan/pembelian85-live-des9 -> origin/catatan/pembelian85-live-des9
+2026-12-16T05:09:03.4702570Z  * [new branch]      catatan/rilis-dp86-des9 -> origin/catatan/rilis-dp86-des9
+2026-12-16T05:09:03.4703435Z  * [new branch]      catatan/rilis-paket71-des7 -> origin/catatan/rilis-paket71-des7
+2026-12-16T05:09:03.4704222Z  * [new branch]      diag/ap119-read-native  -> origin/diag/ap119-read-native
+2026-12-16T05:09:03.4704971Z  * [new branch]      diag/ap120-seal-native  -> origin/diag/ap120-seal-native
+2026-12-16T05:09:03.4705684Z  * [new branch]      diag/combined119-native -> origin/diag/combined119-native
+2026-12-16T05:09:03.4706434Z  * [new branch]      diag/config-selection108 -> origin/diag/config-selection108
+2026-12-16T05:09:03.4707313Z  * [new branch]      diag/month-preview110-native -> origin/diag/month-preview110-native
+2026-12-16T05:09:03.4708162Z  * [new branch]      diag/month-runtime110-native -> origin/diag/month-runtime110-native
+2026-12-16T05:09:03.4709205Z  * [new branch]      diag/month-seal110-native -> origin/diag/month-seal110-native
+2026-12-16T05:09:03.4709975Z  * [new branch]      diag/perf111-catalogue  -> origin/diag/perf111-catalogue
+2026-12-16T05:09:03.4710753Z  * [new branch]      diag/perf113-worker     -> origin/diag/perf113-worker
+2026-12-16T05:09:03.4711877Z  * [new branch]      diag/perf114-catalogue  -> origin/diag/perf114-catalogue
+2026-12-16T05:09:03.4712577Z  * [new branch]      diag/perf115-catalogue  -> origin/diag/perf115-catalogue
+2026-12-16T05:09:03.4713291Z  * [new branch]      diag/perf116-read       -> origin/diag/perf116-read
+2026-12-16T05:09:03.4716599Z  * [new branch]      diag/period-control-next108-native -> origin/diag/period-control-next108-native
+2026-12-16T05:09:03.4717531Z  * [new branch]      diag/recovery110-native -> origin/diag/recovery110-native
+2026-12-16T05:09:03.4718518Z  * [new branch]      diag/reports110-native  -> origin/diag/reports110-native
+2026-12-16T05:09:03.4719459Z  * [new branch]      diag/reports119-browser-native -> origin/diag/reports119-browser-native
+2026-12-16T05:09:03.4720350Z  * [new branch]      diag/source120-bindings -> origin/diag/source120-bindings
+2026-12-16T05:09:03.4721159Z  * [new branch]      diag/source120-owned-tls -> origin/diag/source120-owned-tls
+2026-12-16T05:09:03.4721983Z  * [new branch]      diag/source120-ready    -> origin/diag/source120-ready
+2026-12-16T05:09:03.4722866Z  * [new branch]      diag/startup108-ownership-native -> origin/diag/startup108-ownership-native
+2026-12-16T05:09:03.4723774Z  * [new branch]      diag/worker-metadata100 -> origin/diag/worker-metadata100
+2026-12-16T05:09:03.4724611Z  * [new branch]      diagnosis/perf98-read-tim2 -> origin/diagnosis/perf98-read-tim2
+2026-12-16T05:09:03.4725628Z  * [new branch]      diagnosis/perf99-metadata-tim2 -> origin/diagnosis/perf99-metadata-tim2
+2026-12-16T05:09:03.4727105Z  * [new branch]      docs/audit-koneksi-baca-des2 -> origin/docs/audit-koneksi-baca-des2
+2026-12-16T05:09:03.4728352Z  * [new branch]      docs/biaya69-rilis-des7 -> origin/docs/biaya69-rilis-des7
+2026-12-16T05:09:03.4731042Z  * [new branch]      docs/biaya70-rilis-des7 -> origin/docs/biaya70-rilis-des7
+2026-12-16T05:09:03.4731976Z  * [new branch]      docs/checkpoint-kas-bank-des1 -> origin/docs/checkpoint-kas-bank-des1
+2026-12-16T05:09:03.4733197Z  * [new branch]      docs/checkpoint-telusur-biaya-des2 -> origin/docs/checkpoint-telusur-biaya-des2
+2026-12-16T05:09:03.4734341Z  * [new branch]      docs/checkpoint-ubah-hapus-konversi43-des2 -> origin/docs/checkpoint-ubah-hapus-konversi43-des2
+2026-12-16T05:09:03.4735544Z  * [new branch]      docs/rilis-buku-besar39-des1 -> origin/docs/rilis-buku-besar39-des1
+2026-12-16T05:09:03.4736511Z  * [new branch]      docs/rilis-fondasi-recovery92-des10 -> origin/docs/rilis-fondasi-recovery92-des10
+2026-12-16T05:09:03.4737584Z  * [new branch]      docs/rilis-koreksi-pembayaran73-des10 -> origin/docs/rilis-koreksi-pembayaran73-des10
+2026-12-16T05:09:03.4738736Z  * [new branch]      docs/rilis-simulasi37-nov30 -> origin/docs/rilis-simulasi37-nov30
+2026-12-16T05:09:03.4739550Z  * [new branch]      docs/rilis64-des6       -> origin/docs/rilis64-des6
+2026-12-16T05:09:03.4740264Z  * [new branch]      docs/rilis65-des6       -> origin/docs/rilis65-des6
+2026-12-16T05:09:03.4741057Z  * [new branch]      docs/rilis66-des6       -> origin/docs/rilis66-des6
+2026-12-16T05:09:03.4741927Z  * [new branch]      evidence/performance112-20261215 -> origin/evidence/performance112-20261215
+2026-12-16T05:09:03.4742876Z  * [new branch]      fitur/aksi-faktur-jasa-nov26 -> origin/fitur/aksi-faktur-jasa-nov26
+2026-12-16T05:09:03.4743825Z  * [new branch]      fitur/average-loading-des11 -> origin/fitur/average-loading-des11
+2026-12-16T05:09:03.4744794Z  * [new branch]      fitur/biaya-dibayar-di-muka-des5 -> origin/fitur/biaya-dibayar-di-muka-des5
+2026-12-16T05:09:03.4745674Z  * [new branch]      fitur/biaya-terutang    -> origin/fitur/biaya-terutang
+2026-12-16T05:09:03.4746516Z  * [new branch]      fitur/biaya-ux-des7     -> origin/fitur/biaya-ux-des7
+2026-12-16T05:09:03.4747585Z  * [new branch]      fitur/buku-besar-compact-expanded-des4 -> origin/fitur/buku-besar-compact-expanded-des4
+2026-12-16T05:09:03.4748989Z  * [new branch]      fitur/dokumen-biaya     -> origin/fitur/dokumen-biaya
+2026-12-16T05:09:03.4750210Z  * [new branch]      fitur/dp-pembelian-des9 -> origin/fitur/dp-pembelian-des9
+2026-12-16T05:09:03.4751145Z  * [new branch]      fitur/dp-pemesanan-des6 -> origin/fitur/dp-pemesanan-des6
+2026-12-16T05:09:03.4752306Z  * [new branch]      fitur/formula-aktual-tanpa-acuan-des3 -> origin/fitur/formula-aktual-tanpa-acuan-des3
+2026-12-16T05:09:03.4753538Z  * [new branch]      fitur/gudang-profil-persediaan-nov26 -> origin/fitur/gudang-profil-persediaan-nov26
+2026-12-16T05:09:03.4754657Z  * [new branch]      fitur/hapus-faktur-jasa-nov26 -> origin/fitur/hapus-faktur-jasa-nov26
+2026-12-16T05:09:03.4756027Z  * [new branch]      fitur/header-navigasi-des5 -> origin/fitur/header-navigasi-des5
+2026-12-16T05:09:03.4757245Z  * [new branch]      fitur/inti-keuangan-retur-ppn-des10 -> origin/fitur/inti-keuangan-retur-ppn-des10
+2026-12-16T05:09:03.4758619Z  * [new branch]      fitur/jurnal-list-terpadu-des4 -> origin/fitur/jurnal-list-terpadu-des4
+2026-12-16T05:09:03.4759600Z  * [new branch]      fitur/jurnal-umum-des4  -> origin/fitur/jurnal-umum-des4
+2026-12-16T05:09:03.4760476Z  * [new branch]      fitur/kas-bank-biaya-tunai -> origin/fitur/kas-bank-biaya-tunai
+2026-12-16T05:09:03.4761281Z  * [new branch]      fitur/katalog-ppn       -> origin/fitur/katalog-ppn
+2026-12-16T05:09:03.4762119Z  * [new branch]      fitur/kontak-pelanggan-pemasok -> origin/fitur/kontak-pelanggan-pemasok
+2026-12-16T05:09:03.4763126Z  * [new branch]      fitur/konversi-hasil-samping-nov30 -> origin/fitur/konversi-hasil-samping-nov30
+2026-12-16T05:09:03.4764173Z  * [new branch]      fitur/konversi-produk-standar-nov30 -> origin/fitur/konversi-produk-standar-nov30
+2026-12-16T05:09:03.4765120Z  * [new branch]      fitur/koreksi-bayar-item -> origin/fitur/koreksi-bayar-item
+2026-12-16T05:09:03.4766082Z  * [new branch]      fitur/koreksi-biaya-dimuka-des5 -> origin/fitur/koreksi-biaya-dimuka-des5
+2026-12-16T05:09:03.4767166Z  * [new branch]      fitur/koreksi-biaya-langsung-nov25 -> origin/fitur/koreksi-biaya-langsung-nov25
+2026-12-16T05:09:03.4768733Z  * [new branch]      fitur/koreksi-biaya-parsial-nov25 -> origin/fitur/koreksi-biaya-parsial-nov25
+2026-12-16T05:09:03.4769888Z  * [new branch]      fitur/koreksi-faktur-jasa-nov26 -> origin/fitur/koreksi-faktur-jasa-nov26
+2026-12-16T05:09:03.4770927Z  * [new branch]      fitur/koreksi-pembayaran-tunggal-des10 -> origin/fitur/koreksi-pembayaran-tunggal-des10
+2026-12-16T05:09:03.4771996Z  * [new branch]      fitur/koreksi-penerimaan-jasa-nov25 -> origin/fitur/koreksi-penerimaan-jasa-nov25
+2026-12-16T05:09:03.4772975Z  * [new branch]      fitur/laba-rugi-kanonis-des3 -> origin/fitur/laba-rugi-kanonis-des3
+2026-12-16T05:09:03.4773862Z  * [new branch]      fitur/list-pagination-des4 -> origin/fitur/list-pagination-des4
+2026-12-16T05:09:03.4774768Z  * [new branch]      fitur/manufaktur-standar-nov29 -> origin/fitur/manufaktur-standar-nov29
+2026-12-16T05:09:03.4775720Z  * [new branch]      fitur/menu-biaya        -> origin/fitur/menu-biaya
+2026-12-16T05:09:03.4776529Z  * [new branch]      fitur/navigasi-sidebar-des4 -> origin/fitur/navigasi-sidebar-des4
+2026-12-16T05:09:03.4777433Z  * [new branch]      fitur/nomor-jurnal-event-des4 -> origin/fitur/nomor-jurnal-event-des4
+2026-12-16T05:09:03.4778497Z  * [new branch]      fitur/nomor-sumber-jurnal-des4 -> origin/fitur/nomor-sumber-jurnal-des4
+2026-12-16T05:09:03.4779649Z  * [new branch]      fitur/otomasi-berulang-perusahaan-des5 -> origin/fitur/otomasi-berulang-perusahaan-des5
+2026-12-16T05:09:03.4780661Z  * [new branch]      fitur/otomasi-perusahaan-des5 -> origin/fitur/otomasi-perusahaan-des5
+2026-12-16T05:09:03.4781676Z  * [new branch]      fitur/paket-pemasok-lot-des9 -> origin/fitur/paket-pemasok-lot-des9
+2026-12-16T05:09:03.4782620Z  * [new branch]      fitur/pembayaran-pembelian-nov29 -> origin/fitur/pembayaran-pembelian-nov29
+2026-12-16T05:09:03.4783561Z  * [new branch]      fitur/pembelian-barang-nov29 -> origin/fitur/pembelian-barang-nov29
+2026-12-16T05:09:03.4784444Z  * [new branch]      fitur/pembelian-paket85-des9 -> origin/fitur/pembelian-paket85-des9
+2026-12-16T05:09:03.4785539Z  * [new branch]      fitur/pembelian-pemesanan-des8 -> origin/fitur/pembelian-pemesanan-des8
+2026-12-16T05:09:03.4786476Z  * [new branch]      fitur/pemesanan-pengiriman-des6 -> origin/fitur/pemesanan-pengiriman-des6
+2026-12-16T05:09:03.4787527Z  * [new branch]      fitur/penanggung-jawab-biaya-dimuka-des5 -> origin/fitur/penanggung-jawab-biaya-dimuka-des5
+2026-12-16T05:09:03.4788739Z  * [new branch]      fitur/penawaran-barang-baru-des8 -> origin/fitur/penawaran-barang-baru-des8
+2026-12-16T05:09:03.4789910Z  * [new branch]      fitur/penawaran-pemesanan-barang-des8 -> origin/fitur/penawaran-pemesanan-barang-des8
+2026-12-16T05:09:03.4790974Z  * [new branch]      fitur/penawaran-penjualan-des5 -> origin/fitur/penawaran-penjualan-des5
+2026-12-16T05:09:03.4791911Z  * [new branch]      fitur/penerimaan-pemesanan-des8 -> origin/fitur/penerimaan-pemesanan-des8
+2026-12-16T05:09:03.4792840Z  * [new branch]      fitur/pengiriman-penjualan-des6 -> origin/fitur/pengiriman-penjualan-des6
+2026-12-16T05:09:03.4793481Z  * [new branch]      fitur/penjualan-barang-nov29 -> origin/fitur/penjualan-barang-nov29
+2026-12-16T05:09:03.4794035Z  * [new branch]      fitur/penjualan-jasa    -> origin/fitur/penjualan-jasa
+2026-12-16T05:09:03.4794573Z  * [new branch]      fitur/penjualan-utuh-des6 -> origin/fitur/penjualan-utuh-des6
+2026-12-16T05:09:03.4795349Z  * [new branch]      fitur/performa-buku-besar-nov30 -> origin/fitur/performa-buku-besar-nov30
+2026-12-16T05:09:03.4796330Z  * [new branch]      fitur/performa-pratinjau-konversi-nov30 -> origin/fitur/performa-pratinjau-konversi-nov30
+2026-12-16T05:09:03.4796949Z  * [new branch]      fitur/persediaan-dasar-nov26 -> origin/fitur/persediaan-dasar-nov26
+2026-12-16T05:09:03.4797752Z  * [new branch]      fitur/ppn-biaya-berulang-des7 -> origin/fitur/ppn-biaya-berulang-des7
+2026-12-16T05:09:03.4798702Z  * [new branch]      fitur/ppn-pembelian-aset-des8 -> origin/fitur/ppn-pembelian-aset-des8
+2026-12-16T05:09:03.4799969Z  * [new branch]      fitur/ppn-penjualan     -> origin/fitur/ppn-penjualan
+2026-12-16T05:09:03.4801007Z  * [new branch]      fitur/produk-persediaan-terpadu-des3 -> origin/fitur/produk-persediaan-terpadu-des3
+2026-12-16T05:09:03.4801896Z  * [new branch]      fitur/produk-satuan     -> origin/fitur/produk-satuan
+2026-12-16T05:09:03.4802719Z  * [new branch]      fitur/riwayat-biaya-lanjutan-nov25 -> origin/fitur/riwayat-biaya-lanjutan-nov25
+2026-12-16T05:09:03.4803698Z  * [new branch]      fitur/saldo-awal-kartu-stok-nov26 -> origin/fitur/saldo-awal-kartu-stok-nov26
+2026-12-16T05:09:03.4804529Z  * [new branch]      fitur/sidebar-terpisah-nov27 -> origin/fitur/sidebar-terpisah-nov27
+2026-12-16T05:09:03.4805653Z  * [new branch]      fitur/simulasi-keuntungan-konversi-nov30 -> origin/fitur/simulasi-keuntungan-konversi-nov30
+2026-12-16T05:09:03.4807740Z  * [new branch]      fitur/telusur-biaya-bahan-des2 -> origin/fitur/telusur-biaya-bahan-des2
+2026-12-16T05:09:03.4808756Z  * [new branch]      fitur/transaksi-berulang-des4 -> origin/fitur/transaksi-berulang-des4
+2026-12-16T05:09:03.4809606Z  * [new branch]      fitur/transfer-gudang-nov27 -> origin/fitur/transfer-gudang-nov27
+2026-12-16T05:09:03.4810429Z  * [new branch]      fitur/transfer-sebagian-nov29 -> origin/fitur/transfer-sebagian-nov29
+2026-12-16T05:09:03.4814897Z  * [new branch]      fitur/ubah-hapus-konversi-des2 -> origin/fitur/ubah-hapus-konversi-des2
+2026-12-16T05:09:03.4816362Z  * [new branch]      fitur/ux-penjualan-des5 -> origin/fitur/ux-penjualan-des5
+2026-12-16T05:09:03.4817176Z  * [new branch]      fix/navigasi-jenis-faktur-des5 -> origin/fix/navigasi-jenis-faktur-des5
+2026-12-16T05:09:03.4825827Z  * [new branch]      fix/pemulihan-sesi-navigasi-nov25 -> origin/fix/pemulihan-sesi-navigasi-nov25
+2026-12-16T05:09:03.4826803Z  * [new branch]      fix/pratinjau-faktur-jasa-nov25 -> origin/fix/pratinjau-faktur-jasa-nov25
+2026-12-16T05:09:03.4827590Z  * [new branch]      fix/reports-central117  -> origin/fix/reports-central117
+2026-12-16T05:09:03.4828486Z  * [new branch]      fix/tabel-utang-hp-nov25 -> origin/fix/tabel-utang-hp-nov25
+2026-12-16T05:09:03.4829628Z  * [new branch]      fix/tinjau-biaya-audit-nov25 -> origin/fix/tinjau-biaya-audit-nov25
+2026-12-16T05:09:03.4839242Z  * [new branch]      fix/validasi-recovery-bersama-des10 -> origin/fix/validasi-recovery-bersama-des10
+2026-12-16T05:09:03.4840239Z  * [new branch]      integrasi/closing-ppn101 -> origin/integrasi/closing-ppn101
+2026-12-16T05:09:03.4841009Z  * [new branch]      integrasi/paket72-des7  -> origin/integrasi/paket72-des7
+2026-12-16T05:09:03.4841750Z  * [new branch]      lajur-marker-build-qa   -> origin/lajur-marker-build-qa
+2026-12-16T05:09:03.4842495Z  * [new branch]      lajur-railway-preview   -> origin/lajur-railway-preview
+2026-12-16T05:09:03.4843167Z  * [new branch]      main                    -> origin/main
+2026-12-16T05:09:03.4844029Z  * [new branch]      perbaikan/dependensi-pengakuan-aset-des8 -> origin/perbaikan/dependensi-pengakuan-aset-des8
+2026-12-16T05:09:03.4845194Z  * [new branch]      perbaikan/kembali-kanan-desktop-des6 -> origin/perbaikan/kembali-kanan-desktop-des6
+2026-12-16T05:09:03.4846231Z  * [new branch]      perbaikan/konteks-tab-pembelian-des8 -> origin/perbaikan/konteks-tab-pembelian-des8
+2026-12-16T05:09:03.4847222Z  * [new branch]      perbaikan/label-formulir-aset-des8 -> origin/perbaikan/label-formulir-aset-des8
+2026-12-16T05:09:03.4848387Z  * [new branch]      perbaikan/pembelian-katalog-nojs-des8 -> origin/perbaikan/pembelian-katalog-nojs-des8
+2026-12-16T05:09:03.4849332Z  * [new branch]      perf/audit-p0-p1-des11  -> origin/perf/audit-p0-p1-des11
+2026-12-16T05:09:03.4850109Z  * [new branch]      perf/katalog-sql-des11  -> origin/perf/katalog-sql-des11
+2026-12-16T05:09:03.4850923Z  * [new branch]      preview/closing-canonical101 -> origin/preview/closing-canonical101
+2026-12-16T05:09:03.4852336Z  * [new branch]      qa/asset105-positive-due -> origin/qa/asset105-positive-due
+2026-12-16T05:09:03.4853482Z  * [new branch]      qa/closing-browser104   -> origin/qa/closing-browser104
+2026-12-16T05:09:03.4854967Z  * [new branch]      qa/closing-reversal107  -> origin/qa/closing-reversal107
+2026-12-16T05:09:03.4855977Z  * [new branch]      qa/period-automation101 -> origin/qa/period-automation101
+2026-12-16T05:09:03.4857298Z  * [new branch]      railway/lajur-026-closed-source-qa -> origin/railway/lajur-026-closed-source-qa
+2026-12-16T05:09:03.4950699Z  * [new branch]      railway/lajur-027-closed-source-qa -> origin/railway/lajur-027-closed-source-qa
+2026-12-16T05:09:03.4951676Z  * [new branch]      railway/lajur-027-draft-report-e2e-qa -> origin/railway/lajur-027-draft-report-e2e-qa
+2026-12-16T05:09:03.4952747Z  * [new branch]      railway/lajur-027-draft-report-reader-acl-qa -> origin/railway/lajur-027-draft-report-reader-acl-qa
+2026-12-16T05:09:03.4953764Z  * [new branch]      railway/lajur-027-identity-tls-fix-qa -> origin/railway/lajur-027-identity-tls-fix-qa
+2026-12-16T05:09:03.4954691Z  * [new branch]      railway/lajur-027-independent-pg-qa -> origin/railway/lajur-027-independent-pg-qa
+2026-12-16T05:09:03.4955690Z  * [new branch]      railway/lajur-027-product-refund-pg-qa -> origin/railway/lajur-027-product-refund-pg-qa
+2026-12-16T05:09:03.4956611Z  * [new branch]      railway/lajur-027-readonly-beta -> origin/railway/lajur-027-readonly-beta
+2026-12-16T05:09:03.4957551Z  * [new branch]      railway/lajur-027-route403-diagnostic-qa -> origin/railway/lajur-027-route403-diagnostic-qa
+2026-12-16T05:09:03.4958751Z  * [new branch]      railway/lajur-anchor-fixture-import-qa -> origin/railway/lajur-anchor-fixture-import-qa
+2026-12-16T05:09:03.4959752Z  * [new branch]      railway/lajur-beta-baseline-restore-qa -> origin/railway/lajur-beta-baseline-restore-qa
+2026-12-16T05:09:03.4960798Z  * [new branch]      railway/lajur-beta-db-socket-release-review -> origin/railway/lajur-beta-db-socket-release-review
+2026-12-16T05:09:03.4961876Z  * [new branch]      railway/lajur-beta-staff-web-release-review -> origin/railway/lajur-beta-staff-web-release-review
+2026-12-16T05:09:03.4962897Z  * [new branch]      railway/lajur-beta-synthetic-connect-qa -> origin/railway/lajur-beta-synthetic-connect-qa
+2026-12-16T05:09:03.4963935Z  * [new branch]      railway/lajur-build-smoke -> origin/railway/lajur-build-smoke
+2026-12-16T05:09:03.4964813Z  * [new branch]      railway/lajur-canonical-post-authority-qa -> origin/railway/lajur-canonical-post-authority-qa
+2026-12-16T05:09:03.4965796Z  * [new branch]      railway/lajur-canonical-post-oid-qa -> origin/railway/lajur-canonical-post-oid-qa
+2026-12-16T05:09:03.4966750Z  * [new branch]      railway/lajur-canonical-post-uuid-qa -> origin/railway/lajur-canonical-post-uuid-qa
+2026-12-16T05:09:03.4967639Z  * [new branch]      railway/lajur-db-socket-dryrun-qa -> origin/railway/lajur-db-socket-dryrun-qa
+2026-12-16T05:09:03.4982579Z  * [new branch]      railway/lajur-dedicated-bootstrap-lifecycle-qa -> origin/railway/lajur-dedicated-bootstrap-lifecycle-qa
+2026-12-16T05:09:03.4983716Z  * [new branch]      railway/lajur-dedicated-hold-review -> origin/railway/lajur-dedicated-hold-review
+2026-12-16T05:09:03.4984787Z  * [new branch]      railway/lajur-dedicated-private-runtime-review -> origin/railway/lajur-dedicated-private-runtime-review
+2026-12-16T05:09:03.4985949Z  * [new branch]      railway/lajur-dedicated-tls-material-review -> origin/railway/lajur-dedicated-tls-material-review
+2026-12-16T05:09:03.4986964Z  * [new branch]      railway/lajur-default-db-observer-qa -> origin/railway/lajur-default-db-observer-qa
+2026-12-16T05:09:03.4988030Z  * [new branch]      railway/lajur-default-db-observer-runtime-qa -> origin/railway/lajur-default-db-observer-runtime-qa
+2026-12-16T05:09:03.4989296Z  * [new branch]      railway/lajur-disposable-gunicorn-e2e-qa -> origin/railway/lajur-disposable-gunicorn-e2e-qa
+2026-12-16T05:09:03.4990282Z  * [new branch]      railway/lajur-disposable-http-tls-qa -> origin/railway/lajur-disposable-http-tls-qa
+2026-12-16T05:09:03.4991266Z  * [new branch]      railway/lajur-disposable-installer-phases-qa -> origin/railway/lajur-disposable-installer-phases-qa
+2026-12-16T05:09:03.4992602Z  * [new branch]      railway/lajur-disposable-owner-read-fix-qa -> origin/railway/lajur-disposable-owner-read-fix-qa
+2026-12-16T05:09:03.4993797Z  * [new branch]      railway/lajur-disposable-staff-startup-review-qa -> origin/railway/lajur-disposable-staff-startup-review-qa
+2026-12-16T05:09:03.4994902Z  * [new branch]      railway/lajur-draft-audit-pg-build-qa -> origin/railway/lajur-draft-audit-pg-build-qa
+2026-12-16T05:09:03.4995831Z  * [new branch]      railway/lajur-draft-fence-pg-build-qa -> origin/railway/lajur-draft-fence-pg-build-qa
+2026-12-16T05:09:03.4996789Z  * [new branch]      railway/lajur-draft-install-restore-qa -> origin/railway/lajur-draft-install-restore-qa
+2026-12-16T05:09:03.4997721Z  * [new branch]      railway/lajur-draft-pg-build-qa -> origin/railway/lajur-draft-pg-build-qa
+2026-12-16T05:09:03.4998855Z  * [new branch]      railway/lajur-draft-pg-recoverable-build-qa -> origin/railway/lajur-draft-pg-recoverable-build-qa
+2026-12-16T05:09:03.4999885Z  * [new branch]      railway/lajur-draft-real-route-qa -> origin/railway/lajur-draft-real-route-qa
+2026-12-16T05:09:03.5000752Z  * [new branch]      railway/lajur-draft-web-runtime-qa -> origin/railway/lajur-draft-web-runtime-qa
+2026-12-16T05:09:03.5001562Z  * [new branch]      railway/lajur-full-ui-beta -> origin/railway/lajur-full-ui-beta
+2026-12-16T05:09:03.5002349Z  * [new branch]      railway/lajur-full-ui-seed-beta -> origin/railway/lajur-full-ui-seed-beta
+2026-12-16T05:09:03.5003172Z  * [new branch]      railway/lajur-hosted-login-qa -> origin/railway/lajur-hosted-login-qa
+2026-12-16T05:09:03.5004025Z  * [new branch]      railway/lajur-observer-stage-codes-qa -> origin/railway/lajur-observer-stage-codes-qa
+2026-12-16T05:09:03.5004871Z  * [new branch]      railway/lajur-postgres-qa -> origin/railway/lajur-postgres-qa
+2026-12-16T05:09:03.5005814Z  * [new branch]      railway/lajur-private-bind-preflight-review -> origin/railway/lajur-private-bind-preflight-review
+2026-12-16T05:09:03.5006850Z  * [new branch]      railway/lajur-private-tls-fixture-qa -> origin/railway/lajur-private-tls-fixture-qa
+2026-12-16T05:09:03.5007836Z  * [new branch]      railway/lajur-pwa-beta  -> origin/railway/lajur-pwa-beta
+2026-12-16T05:09:03.5008827Z  * [new branch]      railway/lajur-qa-authority-install-build -> origin/railway/lajur-qa-authority-install-build
+2026-12-16T05:09:03.5009859Z  * [new branch]      railway/lajur-qa-migration-step-review -> origin/railway/lajur-qa-migration-step-review
+2026-12-16T05:09:03.5010893Z  * [new branch]      railway/lajur-qa-readonly-observer-build -> origin/railway/lajur-qa-readonly-observer-build
+2026-12-16T05:09:03.5011922Z  * [new branch]      railway/lajur-qa-readonly-observer-runtime -> origin/railway/lajur-qa-readonly-observer-runtime
+2026-12-16T05:09:03.5012907Z  * [new branch]      railway/lajur-qa-two-phase-build -> origin/railway/lajur-qa-two-phase-build
+2026-12-16T05:09:03.5013747Z  * [new branch]      railway/lajur-rebuild-cloud-qa -> origin/railway/lajur-rebuild-cloud-qa
+2026-12-16T05:09:03.5014577Z  * [new branch]      railway/lajur-rebuild-pilot-db -> origin/railway/lajur-rebuild-pilot-db
+2026-12-16T05:09:03.5015400Z  * [new branch]      railway/lajur-rebuild-pilot-web -> origin/railway/lajur-rebuild-pilot-web
+2026-12-16T05:09:03.5016241Z  * [new branch]      railway/lajur-session-demo-qa -> origin/railway/lajur-session-demo-qa
+2026-12-16T05:09:03.5017021Z  * [new branch]      railway/lajur-staff-candidate-qa -> origin/railway/lajur-staff-candidate-qa
+2026-12-16T05:09:03.5017974Z  * [new branch]      railway/lajur-staff-draft-runtime-review-qa -> origin/railway/lajur-staff-draft-runtime-review-qa
+2026-12-16T05:09:03.5019247Z  * [new branch]      railway/lajur-staff-runtime-release-review -> origin/railway/lajur-staff-runtime-release-review
+2026-12-16T05:09:03.5020227Z  * [new branch]      railway/lajur-tls-fixture-import-qa -> origin/railway/lajur-tls-fixture-import-qa
+2026-12-16T05:09:03.5021071Z  * [new branch]      railway/pg187-build-review -> origin/railway/pg187-build-review
+2026-12-16T05:09:03.5021940Z  * [new branch]      rebuild/jurnal-inti     -> origin/rebuild/jurnal-inti
+2026-12-16T05:09:03.5022694Z  * [new branch]      release/lajur-postgres-runtime -> origin/release/lajur-postgres-runtime
+2026-12-16T05:09:03.5023512Z  * [new branch]      release/postgres-bridge41-des5 -> origin/release/postgres-bridge41-des5
+2026-12-16T05:09:03.5024297Z  * [new branch]      release/postgres-dp45-des6 -> origin/release/postgres-dp45-des6
+2026-12-16T05:09:03.5025052Z  * [new branch]      release/postgres-order44-des6 -> origin/release/postgres-order44-des6
+2026-12-16T05:09:03.5025816Z  * [new branch]      release/postgres-quote43-des6 -> origin/release/postgres-quote43-des6
+2026-12-16T05:09:03.5026573Z  * [new branch]      review/lajur-company-chooser -> origin/review/lajur-company-chooser
+2026-12-16T05:09:03.5027332Z  * [new branch]      review/lajur-login-refresh -> origin/review/lajur-login-refresh
+2026-12-16T05:09:03.5028082Z  * [new branch]      review/lajur-workspace-shell -> origin/review/lajur-workspace-shell
+2026-12-16T05:09:03.5029059Z  * [new branch]      rilis/aset-dependensi64-db-des8 -> origin/rilis/aset-dependensi64-db-des8
+2026-12-16T05:09:03.5029873Z  * [new branch]      rilis/batch-pembelian-cloud98 -> origin/rilis/batch-pembelian-cloud98
+2026-12-16T05:09:03.5030605Z  * [new branch]      rilis/biaya58-db-des7   -> origin/rilis/biaya58-db-des7
+2026-12-16T05:09:03.5031255Z  * [new branch]      rilis/biaya59-db-des7   -> origin/rilis/biaya59-db-des7
+2026-12-16T05:09:03.5031958Z  * [new branch]      rilis/dp-pembelian70-db-des9 -> origin/rilis/dp-pembelian70-db-des9
+2026-12-16T05:09:03.5032737Z  * [new branch]      rilis/inti-keuangan74-db-des11 -> origin/rilis/inti-keuangan74-db-des11
+2026-12-16T05:09:03.5033609Z  * [new branch]      rilis/koreksi-pembayaran73-db-des10 -> origin/rilis/koreksi-pembayaran73-db-des10
+2026-12-16T05:09:03.5034409Z  * [new branch]      rilis/lajur108-db-native -> origin/rilis/lajur108-db-native
+2026-12-16T05:09:03.5035076Z  * [new branch]      rilis/lajur110-db-native -> origin/rilis/lajur110-db-native
+2026-12-16T05:09:03.5035934Z  * [new branch]      rilis/lajur111-performance -> origin/rilis/lajur111-performance
+2026-12-16T05:09:03.5036794Z  * [new branch]      rilis/paket-laporan-cetak-ppn71-des7 -> origin/rilis/paket-laporan-cetak-ppn71-des7
+2026-12-16T05:09:03.5037749Z  * [new branch]      rilis/paket-pemasok-lot72-db-des10 -> origin/rilis/paket-pemasok-lot72-db-des10
+2026-12-16T05:09:03.5038712Z  * [new branch]      rilis/paket72-db-reader-des7 -> origin/rilis/paket72-db-reader-des7
+2026-12-16T05:09:03.5039523Z  * [new branch]      rilis/pembelian-aset65-db-des8 -> origin/rilis/pembelian-aset65-db-des8
+2026-12-16T05:09:03.5040275Z  * [new branch]      rilis/pembelian60-db-des7 -> origin/rilis/pembelian60-db-des7
+2026-12-16T05:09:03.5040986Z  * [new branch]      rilis/pembelian69-db-des9 -> origin/rilis/pembelian69-db-des9
+2026-12-16T05:09:03.5041687Z  * [new branch]      rilis/penerimaan68-db-des9 -> origin/rilis/penerimaan68-db-des9
+2026-12-16T05:09:03.5042425Z  * [new branch]      rilis/pengadaan67-db-des8 -> origin/rilis/pengadaan67-db-des8
+2026-12-16T05:09:03.5043152Z  * [new branch]      rilis/pengiriman46-db-des6 -> origin/rilis/pengiriman46-db-des6
+2026-12-16T05:09:03.5043858Z  * [new branch]      rilis/penjualan56-db-des6 -> origin/rilis/penjualan56-db-des6
+2026-12-16T05:09:03.5044551Z  * [new branch]      rilis/ppn-aset66-db-des8 -> origin/rilis/ppn-aset66-db-des8
+2026-12-16T05:09:03.5045327Z  * [new branch]      rilis/stok-ppn-persediaan-des11 -> origin/rilis/stok-ppn-persediaan-des11
+2026-12-16T05:09:03.5046062Z  * [new branch]      rilis/tampilan-ui99     -> origin/rilis/tampilan-ui99
+2026-12-16T05:09:03.5046820Z  * [new branch]      support/lajur-readonly-diagnostic -> origin/support/lajur-readonly-diagnostic
+2026-12-16T05:09:03.5048685Z [command]/usr/bin/git rev-parse --verify --quiet f201248095983976dc9ee1aea8cc041f156b6c18^{object}
+2026-12-16T05:09:03.5049368Z f201248095983976dc9ee1aea8cc041f156b6c18
+2026-12-16T05:09:03.5050396Z ##[endgroup]
+2026-12-16T05:09:03.5051104Z ##[group]Determining the checkout info
+2026-12-16T05:09:03.5051693Z ##[endgroup]
+2026-12-16T05:09:03.5052041Z [command]/usr/bin/git sparse-checkout disable
+2026-12-16T05:09:03.5053005Z [command]/usr/bin/git config --local --unset-all extensions.worktreeConfig
+2026-12-16T05:09:03.5054178Z ##[group]Checking out the ref
+2026-12-16T05:09:03.5054730Z [command]/usr/bin/git checkout --progress --force f201248095983976dc9ee1aea8cc041f156b6c18
+2026-12-16T05:09:03.7308987Z Note: switching to 'f201248095983976dc9ee1aea8cc041f156b6c18'.
+2026-12-16T05:09:03.7312722Z 
+2026-12-16T05:09:03.7314776Z You are in 'detached HEAD' state. You can look around, make experimental
+2026-12-16T05:09:03.7315402Z changes and commit them, and you can discard any commits you make in this
+2026-12-16T05:09:03.7316009Z state without impacting any branches by switching back to a branch.
+2026-12-16T05:09:03.7316354Z 
+2026-12-16T05:09:03.7316592Z If you want to create a new branch to retain commits you create, you may
+2026-12-16T05:09:03.7317208Z do so (now or later) by using -c with the switch command. Example:
+2026-12-16T05:09:03.7317523Z 
+2026-12-16T05:09:03.7317661Z   git switch -c <new-branch-name>
+2026-12-16T05:09:03.7317881Z 
+2026-12-16T05:09:03.7317999Z Or undo this operation with:
+2026-12-16T05:09:03.7318591Z 
+2026-12-16T05:09:03.7318692Z   git switch -
+2026-12-16T05:09:03.7318845Z 
+2026-12-16T05:09:03.7319100Z Turn off this advice by setting config variable advice.detachedHead to false
+2026-12-16T05:09:03.7319473Z 
+2026-12-16T05:09:03.7319857Z HEAD is now at f201248 test: complete expense prerequisites and prove compiled React report cards in browser
+2026-12-16T05:09:03.7343972Z ##[endgroup]
+2026-12-16T05:09:03.7391274Z [command]/usr/bin/git log -1 --format=%H
+2026-12-16T05:09:03.7423424Z f201248095983976dc9ee1aea8cc041f156b6c18
+2026-12-16T05:09:03.7432111Z ##[group]Removing auth
+2026-12-16T05:09:03.7435761Z [command]/usr/bin/git config --local --name-only --get-regexp core\.sshCommand
+2026-12-16T05:09:03.7471834Z [command]/usr/bin/git submodule foreach --recursive sh -c "git config --local --name-only --get-regexp 'core\.sshCommand' && git config --local --unset-all 'core.sshCommand' || :"
+2026-12-16T05:09:03.7695032Z [command]/usr/bin/git config --local --name-only --get-regexp http\.https\:\/\/github\.com\/\.extraheader
+2026-12-16T05:09:03.7728742Z http.https://github.com/.extraheader
+2026-12-16T05:09:03.7734278Z [command]/usr/bin/git config --local --unset-all http.https://github.com/.extraheader
+2026-12-16T05:09:03.7771742Z [command]/usr/bin/git submodule foreach --recursive sh -c "git config --local --name-only --get-regexp 'http\.https\:\/\/github\.com\/\.extraheader' && git config --local --unset-all 'http.https://github.com/.extraheader' || :"
+2026-12-16T05:09:03.7983391Z ##[endgroup]
+2026-12-16T05:09:03.8249122Z ##[group]Run python3 - <<'PY_SCOPE'
+2026-12-16T05:09:03.8249433Z [36;1mpython3 - <<'PY_SCOPE'[0m
+2026-12-16T05:09:03.8249655Z [36;1mfrom pathlib import Path[0m
+2026-12-16T05:09:03.8249878Z [36;1mimport os,re,subprocess[0m
+2026-12-16T05:09:03.8250178Z [36;1mbase,head=os.environ['BASE_SHA'],os.environ['HEAD_SHA'][0m
+2026-12-16T05:09:03.8250534Z [36;1massert all(re.fullmatch('[0-9a-f]{40}',x) for x in (base,head))[0m
+2026-12-16T05:09:03.8250940Z [36;1massert subprocess.check_output(['git','rev-parse','HEAD'],text=True).strip()==head[0m
+2026-12-16T05:09:03.8251454Z [36;1mchanged=set(filter(None,subprocess.check_output(['git','diff','--name-only','-z',base,head]).decode().split('\0')))[0m
+2026-12-16T05:09:03.8252603Z [36;1mpaths={'rebuild/app/penjualan_navigasi.py','rebuild/app/faktur_jasa_web.py','rebuild/app/faktur_hapus_web.py','rebuild/app/penjualan_barang_web.py','rebuild/app/penjualan_barang_tampilan.py','rebuild/app/header_navigasi.py','rebuild/app/navigasi_halaman.py','rebuild/app/web.py','.github/workflows/lajur-targeted.yml'}[0m
+2026-12-16T05:09:03.8253673Z [36;1mneeded=bool(changed & paths) or any(x.startswith('rebuild/qa/penjualan_ux/') for x in changed)[0m
+2026-12-16T05:09:03.8254155Z [36;1mwith open(os.environ['GITHUB_OUTPUT'],'a') as out:out.write('run='+str(needed).lower()+'\n')[0m
+2026-12-16T05:09:03.8254487Z [36;1mPY_SCOPE[0m
+2026-12-16T05:09:03.8295949Z shell: /usr/bin/bash -e {0}
+2026-12-16T05:09:03.8296159Z env:
+2026-12-16T05:09:03.8296368Z   BASE_SHA: 69c4f0b96fdc16772047621981d6cc8d1cf15c4f
+2026-12-16T05:09:03.8296633Z   HEAD_SHA: f201248095983976dc9ee1aea8cc041f156b6c18
+2026-12-16T05:09:03.8296848Z ##[endgroup]
+2026-12-16T05:09:03.8712959Z ##[group]Run python3 -m venv "$RUNNER_TEMP/lajur-sales-ui"
+2026-12-16T05:09:03.8713299Z [36;1mpython3 -m venv "$RUNNER_TEMP/lajur-sales-ui"[0m
+2026-12-16T05:09:03.8713710Z [36;1m"$RUNNER_TEMP/lajur-sales-ui/bin/pip" install -r rebuild/requirements.txt playwright==1.56.0[0m
+2026-12-16T05:09:03.8714128Z [36;1mexport CHROME_BIN="$(command -v google-chrome)"[0m
+2026-12-16T05:09:03.8714383Z [36;1mtest -x "$CHROME_BIN"[0m
+2026-12-16T05:09:03.8751258Z shell: /usr/bin/bash -e {0}
+2026-12-16T05:09:03.8751463Z ##[endgroup]
+2026-12-16T05:09:06.7650134Z Collecting playwright==1.56.0
+2026-12-16T05:09:06.8228967Z   Downloading playwright-1.56.0-py3-none-manylinux1_x86_64.whl.metadata (3.5 kB)
+2026-12-16T05:09:06.9023756Z Collecting fastapi==0.115.6 (from -r rebuild/requirements.txt (line 1))
+2026-12-16T05:09:06.9164544Z   Downloading fastapi-0.115.6-py3-none-any.whl.metadata (27 kB)
+2026-12-16T05:09:06.9691653Z Collecting uvicorn==0.34.0 (from -r rebuild/requirements.txt (line 2))
+2026-12-16T05:09:06.9829204Z   Downloading uvicorn-0.34.0-py3-none-any.whl.metadata (6.5 kB)
+2026-12-16T05:09:07.2941208Z Collecting sqlalchemy==2.0.36 (from -r rebuild/requirements.txt (line 3))
+2026-12-16T05:09:07.3079723Z   Downloading SQLAlchemy-2.0.36-cp312-cp312-manylinux_2_17_x86_64.manylinux2014_x86_64.whl.metadata (9.7 kB)
+2026-12-16T05:09:07.3486258Z Collecting alembic==1.14.0 (from -r rebuild/requirements.txt (line 4))
+2026-12-16T05:09:07.3662136Z   Downloading alembic-1.14.0-py3-none-any.whl.metadata (7.4 kB)
+2026-12-16T05:09:07.3962215Z Collecting psycopg==3.3.6 (from psycopg[binary]==3.3.6->-r rebuild/requirements.txt (line 5))
+2026-12-16T05:09:07.4110885Z   Downloading psycopg-3.3.6-py3-none-any.whl.metadata (4.4 kB)
+2026-12-16T05:09:07.4454151Z Collecting jinja2==3.1.6 (from -r rebuild/requirements.txt (line 6))
+2026-12-16T05:09:07.4589955Z   Downloading jinja2-3.1.6-py3-none-any.whl.metadata (2.9 kB)
+2026-12-16T05:09:07.4842145Z Collecting python-multipart==0.0.32 (from -r rebuild/requirements.txt (line 7))
+2026-12-16T05:09:07.4988008Z   Downloading python_multipart-0.0.32-py3-none-any.whl.metadata (2.1 kB)
+2026-12-16T05:09:07.5256080Z Collecting pyee<14,>=13 (from playwright==1.56.0)
+2026-12-16T05:09:07.5396073Z   Downloading pyee-13.0.1-py3-none-any.whl.metadata (3.0 kB)
+2026-12-16T05:09:07.7182396Z Collecting greenlet<4.0.0,>=3.1.1 (from playwright==1.56.0)
+2026-12-16T05:09:07.7354763Z   Downloading greenlet-3.5.6-cp312-cp312-manylinux_2_24_x86_64.manylinux_2_28_x86_64.whl.metadata (3.8 kB)
+2026-12-16T05:09:07.7897182Z Collecting starlette<0.42.0,>=0.40.0 (from fastapi==0.115.6->-r rebuild/requirements.txt (line 1))
+2026-12-16T05:09:07.8035588Z   Downloading starlette-0.41.3-py3-none-any.whl.metadata (6.0 kB)
+2026-12-16T05:09:07.9432249Z Collecting pydantic!=1.8,!=1.8.1,!=2.0.0,!=2.0.1,!=2.1.0,<3.0.0,>=1.7.4 (from fastapi==0.115.6->-r rebuild/requirements.txt (line 1))
+2026-12-16T05:09:07.9577923Z   Downloading pydantic-2.14.4-py3-none-any.whl.metadata (143 kB)
+2026-12-16T05:09:07.9784595Z      ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ 144.0/144.0 kB 7.2 MB/s eta 0:00:00
+2026-12-16T05:09:08.0072451Z Collecting typing-extensions>=4.8.0 (from fastapi==0.115.6->-r rebuild/requirements.txt (line 1))
+2026-12-16T05:09:08.0210601Z   Downloading typing_extensions-4.16.0-py3-none-any.whl.metadata (3.3 kB)
+2026-12-16T05:09:08.0558128Z Collecting click>=7.0 (from uvicorn==0.34.0->-r rebuild/requirements.txt (line 2))
+2026-12-16T05:09:08.0695658Z   Downloading click-8.5.1-py3-none-any.whl.metadata (2.6 kB)
+2026-12-16T05:09:08.0908436Z Collecting h11>=0.8 (from uvicorn==0.34.0->-r rebuild/requirements.txt (line 2))
+2026-12-16T05:09:08.1071453Z   Downloading h11-0.16.0-py3-none-any.whl.metadata (8.3 kB)
+2026-12-16T05:09:08.1805721Z Collecting Mako (from alembic==1.14.0->-r rebuild/requirements.txt (line 4))
+2026-12-16T05:09:08.1943036Z   Downloading mako-1.4.3-py3-none-any.whl.metadata (2.9 kB)
+2026-12-16T05:09:08.2961731Z Collecting MarkupSafe>=2.0 (from jinja2==3.1.6->-r rebuild/requirements.txt (line 6))
+2026-12-16T05:09:08.3107576Z   Downloading markupsafe-3.0.4-cp312-cp312-manylinux2014_x86_64.manylinux_2_17_x86_64.manylinux_2_28_x86_64.whl.metadata (2.7 kB)
+2026-12-16T05:09:08.4717427Z Collecting psycopg-binary==3.3.6 (from psycopg[binary]==3.3.6->-r rebuild/requirements.txt (line 5))
+2026-12-16T05:09:08.4856255Z   Downloading psycopg_binary-3.3.6-cp312-cp312-manylinux2014_x86_64.manylinux_2_17_x86_64.whl.metadata (2.7 kB)
+2026-12-16T05:09:08.5183606Z Collecting annotated-types>=0.6.0 (from pydantic!=1.8,!=1.8.1,!=2.0.0,!=2.0.1,!=2.1.0,<3.0.0,>=1.7.4->fastapi==0.115.6->-r rebuild/requirements.txt (line 1))
+2026-12-16T05:09:08.5318449Z   Downloading annotated_types-0.8.0-py3-none-any.whl.metadata (15 kB)
+2026-12-16T05:09:09.1674289Z Collecting pydantic-core==2.50.5 (from pydantic!=1.8,!=1.8.1,!=2.0.0,!=2.0.1,!=2.1.0,<3.0.0,>=1.7.4->fastapi==0.115.6->-r rebuild/requirements.txt (line 1))
+2026-12-16T05:09:09.1814928Z   Downloading pydantic_core-2.50.5-cp312-cp312-manylinux2014_x86_64.manylinux_2_17_x86_64.whl.metadata (6.6 kB)
+2026-12-16T05:09:09.2081357Z Collecting typing-inspection>=0.4.4 (from pydantic!=1.8,!=1.8.1,!=2.0.0,!=2.0.1,!=2.1.0,<3.0.0,>=1.7.4->fastapi==0.115.6->-r rebuild/requirements.txt (line 1))
+2026-12-16T05:09:09.2230295Z   Downloading typing_inspection-0.4.5-py3-none-any.whl.metadata (2.6 kB)
+2026-12-16T05:09:09.3288668Z Collecting anyio<5,>=3.4.0 (from starlette<0.42.0,>=0.40.0->fastapi==0.115.6->-r rebuild/requirements.txt (line 1))
+2026-12-16T05:09:09.3428068Z   Downloading anyio-4.16.0-py3-none-any.whl.metadata (4.7 kB)
+2026-12-16T05:09:09.3795830Z Collecting idna>=2.8 (from anyio<5,>=3.4.0->starlette<0.42.0,>=0.40.0->fastapi==0.115.6->-r rebuild/requirements.txt (line 1))
+2026-12-16T05:09:09.3935092Z   Downloading idna-3.22-py3-none-any.whl.metadata (7.2 kB)
+2026-12-16T05:09:09.4220858Z Downloading playwright-1.56.0-py3-none-manylinux1_x86_64.whl (46.3 MB)
+2026-12-16T05:09:10.1436782Z    ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ 46.3/46.3 MB 19.7 MB/s eta 0:00:00
+2026-12-16T05:09:10.1592865Z Downloading fastapi-0.115.6-py3-none-any.whl (94 kB)
+2026-12-16T05:09:10.1646770Z    ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ 94.8/94.8 kB 21.5 MB/s eta 0:00:00
+2026-12-16T05:09:10.1785687Z Downloading uvicorn-0.34.0-py3-none-any.whl (62 kB)
+2026-12-16T05:09:10.1817744Z    ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ 62.3/62.3 kB 28.8 MB/s eta 0:00:00
+2026-12-16T05:09:10.1954855Z Downloading SQLAlchemy-2.0.36-cp312-cp312-manylinux_2_17_x86_64.manylinux2014_x86_64.whl (3.2 MB)
+2026-12-16T05:09:10.2390526Z    ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ 3.2/3.2 MB 77.2 MB/s eta 0:00:00
+2026-12-16T05:09:10.2526116Z Downloading alembic-1.14.0-py3-none-any.whl (233 kB)
+2026-12-16T05:09:10.2581238Z    ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ 233.5/233.5 kB 54.7 MB/s eta 0:00:00
+2026-12-16T05:09:10.2730329Z Downloading psycopg-3.3.6-py3-none-any.whl (215 kB)
+2026-12-16T05:09:10.2786627Z    ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ 215.5/215.5 kB 55.5 MB/s eta 0:00:00
+2026-12-16T05:09:10.2916314Z Downloading jinja2-3.1.6-py3-none-any.whl (134 kB)
+2026-12-16T05:09:10.2960823Z    ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ 134.9/134.9 kB 40.9 MB/s eta 0:00:00
+2026-12-16T05:09:10.3099403Z Downloading python_multipart-0.0.32-py3-none-any.whl (30 kB)
+2026-12-16T05:09:10.3268115Z Downloading psycopg_binary-3.3.6-cp312-cp312-manylinux2014_x86_64.manylinux_2_17_x86_64.whl (5.2 MB)
+2026-12-16T05:09:10.3934684Z    ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ 5.2/5.2 MB 80.4 MB/s eta 0:00:00
+2026-12-16T05:09:10.4075576Z Downloading click-8.5.1-py3-none-any.whl (126 kB)
+2026-12-16T05:09:10.4120484Z    ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ 126.2/126.2 kB 34.7 MB/s eta 0:00:00
+2026-12-16T05:09:10.4260449Z Downloading greenlet-3.5.6-cp312-cp312-manylinux_2_24_x86_64.manylinux_2_28_x86_64.whl (621 kB)
+2026-12-16T05:09:10.4368693Z    ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ 621.4/621.4 kB 69.3 MB/s eta 0:00:00
+2026-12-16T05:09:10.4502184Z Downloading h11-0.16.0-py3-none-any.whl (37 kB)
+2026-12-16T05:09:10.4656354Z Downloading markupsafe-3.0.4-cp312-cp312-manylinux2014_x86_64.manylinux_2_17_x86_64.manylinux_2_28_x86_64.whl (22 kB)
+2026-12-16T05:09:10.4826601Z Downloading pydantic-2.14.4-py3-none-any.whl (494 kB)
+2026-12-16T05:09:10.4904258Z    ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ 494.9/494.9 kB 81.0 MB/s eta 0:00:00
+2026-12-16T05:09:10.5042701Z Downloading pydantic_core-2.50.5-cp312-cp312-manylinux2014_x86_64.manylinux_2_17_x86_64.whl (2.3 MB)
+2026-12-16T05:09:10.5353080Z    ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ 2.3/2.3 MB 76.6 MB/s eta 0:00:00
+2026-12-16T05:09:10.5490297Z Downloading pyee-13.0.1-py3-none-any.whl (15 kB)
+2026-12-16T05:09:10.5644001Z Downloading starlette-0.41.3-py3-none-any.whl (73 kB)
+2026-12-16T05:09:10.5680652Z    ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ 73.2/73.2 kB 27.8 MB/s eta 0:00:00
+2026-12-16T05:09:10.5821067Z Downloading typing_extensions-4.16.0-py3-none-any.whl (45 kB)
+2026-12-16T05:09:10.5855767Z    ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ 45.6/45.6 kB 22.3 MB/s eta 0:00:00
+2026-12-16T05:09:10.5988601Z Downloading mako-1.4.3-py3-none-any.whl (80 kB)
+2026-12-16T05:09:10.6027758Z    ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ 80.2/80.2 kB 37.9 MB/s eta 0:00:00
+2026-12-16T05:09:10.6157815Z Downloading annotated_types-0.8.0-py3-none-any.whl (13 kB)
+2026-12-16T05:09:10.6306373Z Downloading anyio-4.16.0-py3-none-any.whl (134 kB)
+2026-12-16T05:09:10.6340377Z    ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ 134.5/134.5 kB 61.1 MB/s eta 0:00:00
+2026-12-16T05:09:10.6525116Z Downloading typing_inspection-0.4.5-py3-none-any.whl (14 kB)
+2026-12-16T05:09:10.6679120Z Downloading idna-3.22-py3-none-any.whl (70 kB)
+2026-12-16T05:09:10.6751169Z    ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ 70.7/70.7 kB 20.4 MB/s eta 0:00:00
+2026-12-16T05:09:10.8205590Z Installing collected packages: typing-extensions, python-multipart, psycopg-binary, MarkupSafe, idna, h11, greenlet, click, annotated-types, uvicorn, typing-inspection, sqlalchemy, pyee, pydantic-core, psycopg, Mako, jinja2, anyio, starlette, pydantic, playwright, alembic, fastapi
+2026-12-16T05:09:13.4070120Z Successfully installed Mako-1.4.3 MarkupSafe-3.0.4 alembic-1.14.0 annotated-types-0.8.0 anyio-4.16.0 click-8.5.1 fastapi-0.115.6 greenlet-3.5.6 h11-0.16.0 idna-3.22 jinja2-3.1.6 playwright-1.56.0 psycopg-3.3.6 psycopg-binary-3.3.6 pydantic-2.14.4 pydantic-core-2.50.5 pyee-13.0.1 python-multipart-0.0.32 sqlalchemy-2.0.36 starlette-0.41.3 typing-extensions-4.16.0 typing-inspection-0.4.5 uvicorn-0.34.0
+2026-12-16T05:09:13.9181208Z ##[group]Run export CHROME_BIN="$(command -v google-chrome)"
+2026-12-16T05:09:13.9181572Z [36;1mexport CHROME_BIN="$(command -v google-chrome)"[0m
+2026-12-16T05:09:13.9182136Z [36;1m"$RUNNER_TEMP/lajur-sales-ui/bin/python" -B rebuild/qa/penjualan_ux/run.py --repo "$GITHUB_WORKSPACE" --out "$RUNNER_TEMP/lajur-sales-ui-evidence"[0m
+2026-12-16T05:09:13.9219422Z shell: /usr/bin/bash -e {0}
+2026-12-16T05:09:13.9219646Z ##[endgroup]
+2026-12-16T05:09:13.9367770Z /home/runner/work/lajur/lajur/rebuild/qa/penjualan_ux/run.py:114: SyntaxWarning: invalid escape sequence '\s'
+2026-12-16T05:09:13.9369012Z   money_layout=await page.evaluate("""()=>{
+2026-12-16T05:09:31.9026376Z {"status": "PASS_SCOPED_SYNTHETIC_PRESENTATION", "checks": 64, "browser": "158.0.8127.88"}
+2026-12-16T05:09:31.9652880Z ##[group]Run actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+2026-12-16T05:09:31.9653212Z with:
+2026-12-16T05:09:31.9653418Z   name: sales-ui-f201248095983976dc9ee1aea8cc041f156b6c18
+2026-12-16T05:09:31.9653718Z   path: /home/runner/work/_temp/lajur-sales-ui-evidence
+2026-12-16T05:09:31.9653969Z   retention-days: 3
+2026-12-16T05:09:31.9654146Z   if-no-files-found: ignore
+2026-12-16T05:09:31.9654348Z   compression-level: 6
+2026-12-16T05:09:31.9654528Z   overwrite: false
+2026-12-16T05:09:31.9654699Z   include-hidden-files: false
+2026-12-16T05:09:31.9654887Z ##[endgroup]
+2026-12-16T05:09:32.1095150Z (node:2472) [DEP0040] DeprecationWarning: The `punycode` module is deprecated. Please use a userland alternative instead.
+2026-12-16T05:09:32.1096250Z (Use `node --trace-deprecation ...` to show where the warning was created)
+2026-12-16T05:09:32.1543559Z With the provided path, there will be 148 files uploaded
+2026-12-16T05:09:32.1544207Z Artifact name is valid!
+2026-12-16T05:09:32.1544622Z Root directory input is valid!
+2026-12-16T05:09:32.4594377Z Beginning upload of artifact content to blob storage
+2026-12-16T05:09:32.7952369Z (node:2472) [DEP0169] DeprecationWarning: `url.parse()` behavior is not standardized and prone to errors that have security implications. Use the WHATWG URL API instead. CVEs are not issued for `url.parse()` vulnerabilities.
+2026-12-16T05:09:33.3068763Z Uploaded bytes 8388608
+2026-12-16T05:09:33.3569528Z Uploaded bytes 9283059
+2026-12-16T05:09:33.3979579Z Finished uploading artifact content to blob storage!
+2026-12-16T05:09:33.3980569Z SHA256 digest of uploaded artifact zip is 1fe754e2e62e22a668122f9086c78fab8a4ae316a5df34e735834894fbd58831
+2026-12-16T05:09:33.3982665Z Finalizing artifact upload
+2026-12-16T05:09:33.7729757Z Artifact sales-ui-f201248095983976dc9ee1aea8cc041f156b6c18.zip successfully finalized. Artifact ID 16964099840
+2026-12-16T05:09:33.7749330Z Artifact sales-ui-f201248095983976dc9ee1aea8cc041f156b6c18 has been successfully uploaded! Final size is 9283059 bytes. Artifact ID is 16964099840
+2026-12-16T05:09:33.7758949Z Artifact download URL: https://github.com/hadimulyautama/lajur/actions/runs/49723961409/artifacts/16964099840
+2026-12-16T05:09:33.7963300Z Post job cleanup.
+2026-12-16T05:09:33.8748777Z [command]/usr/bin/git version
+2026-12-16T05:09:33.8799791Z git version 2.56.1
+2026-12-16T05:09:33.8850595Z Temporarily overriding HOME='/home/runner/work/_temp/48957584-a8c6-48a4-9b50-9a8bb49919eb' before making global git config changes
+2026-12-16T05:09:33.8851775Z Adding repository directory to the temporary git global config as a safe directory
+2026-12-16T05:09:33.8852735Z [command]/usr/bin/git config --global --add safe.directory /home/runner/work/lajur/lajur
+2026-12-16T05:09:33.8900421Z [command]/usr/bin/git config --local --name-only --get-regexp core\.sshCommand
+2026-12-16T05:09:33.8956502Z [command]/usr/bin/git submodule foreach --recursive sh -c "git config --local --name-only --get-regexp 'core\.sshCommand' && git config --local --unset-all 'core.sshCommand' || :"
+2026-12-16T05:09:33.9341257Z [command]/usr/bin/git config --local --name-only --get-regexp http\.https\:\/\/github\.com\/\.extraheader
+2026-12-16T05:09:33.9419572Z [command]/usr/bin/git submodule foreach --recursive sh -c "git config --local --name-only --get-regexp 'http\.https\:\/\/github\.com\/\.extraheader' && git config --local --unset-all 'http.https://github.com/.extraheader' || :"
+2026-12-16T05:09:33.9938948Z Cleaning up orphan processes
+2026-12-16T05:09:34.0247234Z ##[warning]Node.js 20 is deprecated. The following actions target Node.js 20 but are being forced to run on Node.js 24: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683, actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02. For more information see: https://github.blog/changelog/2025-09-19-deprecation-of-node-20-on-github-actions-runners/
