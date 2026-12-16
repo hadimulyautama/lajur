@@ -46,7 +46,7 @@ cp -R dist /result/dist
  for f in(dist/'assets').iterdir():
   if f.is_file()and not f.is_symlink()and f.suffix in('.js','.css'):assets['/static/lajur/assets/'+f.name]=f
  markup=''.join('<link rel="stylesheet"href="/static/lajur/'+s+'">'for s in sorted(styles))+'<script type="module"src="/static/lajur/'+entry['file']+'"></script>'
- metadata=dict(image=NODE,source_commit=os.environ['GITHUB_SHA'],frontend_lock_sha256=hashlib.sha256((repo/'frontend/package-lock.json').read_bytes()).hexdigest(),assets={k:hashlib.sha256(v.read_bytes()).hexdigest()for k,v in assets.items()})
+ metadata=dict(image=NODE,source_commit=subprocess.check_output(['git','rev-parse','HEAD'],cwd=repo,text=True).strip(),workflow_event_sha=os.environ['GITHUB_SHA'],frontend_lock_sha256=hashlib.sha256((repo/'frontend/package-lock.json').read_bytes()).hexdigest(),assets={k:hashlib.sha256(v.read_bytes()).hexdigest()for k,v in assets.items()})
  return root,assets,markup,metadata
 async def verify(repo,out):
  repo=pathlib.Path(repo).resolve();out=pathlib.Path(out).resolve()
