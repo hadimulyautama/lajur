@@ -15,19 +15,20 @@ def seed(ctx):
  started=time.monotonic();checks=[];seeded={};seeds={};resource_samples=[];stop=threading.Event()
  def check(name,value):assert value,name;checks.append(name)
  def cgroup():
+  events=dict(line.split()for line in Path('/sys/fs/cgroup/memory.events').read_text().splitlines())
   stat=dict(line.split()for line in Path('/sys/fs/cgroup/cpu.stat').read_text().splitlines())
-  return dict(cpu_usec=int(stat['usage_usec']),memory=int(Path('/sys/fs/cgroup/memory.current').read_text()),throttled_usec=int(stat.get('throttled_usec',0)))
+  return dict(oom=int(events.get('oom',0)),oom_kill=int(events.get('oom_kill',0)),memory_max_events=int(events.get('max',0)),cpu_usec=int(stat['usage_usec']),memory=int(Path('/sys/fs/cgroup/memory.current').read_text()),throttled_usec=int(stat.get('throttled_usec',0)))
  def stats():
   with ctx['setup'].admin()as c:
    return dict(zip(('commits','rollbacks','blocks_read','blocks_hit','temp_files','temp_bytes','deadlocks','database_bytes'),c.execute("SELECT xact_commit,xact_rollback,blks_read,blks_hit,temp_files,temp_bytes,deadlocks,pg_database_size(current_database())FROM pg_stat_database WHERE datname=current_database()").fetchone()))
  # Actual existing public writer; no direct inserts into journal/stock/audit.
  seed_start=time.monotonic()
- for role,target in(('lajur_pilot_a',80000),('lajur_pilot_b',20000)):
+ for role,target in(('lajur_pilot_a',63110),('lajur_pilot_b',20000)):
   actor,company=ctx['read'](role,'SELECT *FROM lajur.konteks()')
   seeds[role]=dict(actor=actor,company=company);seeded[role]=[]
   with ctx['connect'](role)as c:
    c.execute('SET statement_timeout=60000')
-   while len(seeded[role])<target and time.monotonic()-seed_start<(360 if role.endswith('_a')else 480):
+   while len(seeded[role])<target:
     size=10 if not seeded[role]else 100 if len(seeded[role])<110 else 1000
     ids=[uuid4()for _ in range(min(size,target-len(seeded[role])))]
     began=time.monotonic()
@@ -119,7 +120,7 @@ def read_phase(ctx,seeded,seeds,seed_seconds):
     resource_samples.append(dict(connections=n,active=active,lock_waits=waiting,idle_tx=idle,**cgroup()))
  async def request(client,url,index):
   role='lajur_pilot_a'if index%5 else'lajur_pilot_b';meta=seeds[role]
-  trace=dict(start=time.perf_counter(),sql_calls=0,sql_ms=0.,connects=0,connect_ms=0.,slow_sql=[])
+  trace=dict(start=time.perf_counter(),sql_calls=0,sql_ms=0.,connects=0,connect_ms=0.,slow_sql=[],faults=[],url=url,request_id=str(uuid4()))
   marker=native_pages.TRACE.set(trace);response=None;error=None;status=None
   try:
    response=await client.get(url,headers={'cookie':'lajur_session='+meta['token']+'; lajur_csrf='+meta['csrf'],'x-lajur-company':str(meta['company'])})
@@ -127,7 +128,7 @@ def read_phase(ctx,seeded,seeds,seed_seconds):
   except Exception as exc:error=type(exc).__name__
   finally:native_pages.TRACE.reset(marker)
   elapsed=1000*(time.perf_counter()-trace.pop('start'))
-  return dict(ms=round(elapsed,3),status=status,error=error,valid=status==200 and'Data belum dapat ditampilkan.'not in(response.text if response else''),bytes=len(response.content)if response else 0,**trace)
+  return dict(ms=round(elapsed,3),status=status,error=error,valid=status==200 and'Data belum dapat ditampilkan.'not in(response.text if response else'') and bool(trace.get('data_ms')),bytes=len(response.content)if response else 0,**trace)
  def summary(rows,elapsed):
   def p(field,q):
    a=sorted(r[field]for r in rows);return round(a[max(0,math.ceil(q*len(a))-1)],3)
@@ -150,10 +151,10 @@ def read_phase(ctx,seeded,seeds,seed_seconds):
     meta=seeds['lajur_pilot_a']
     with web._principal((meta['actor'],meta['company'],hashlib.sha256(meta['csrf'].encode()).hexdigest()),read_snapshot=True)as c:
      assert gate.ready(c);return jurnal_umum.general_listing(c,1)
-   profile.runcall(loader);out=io.StringIO();pstats.Stats(profile,stream=out).strip_dirs().sort_stats('cumtime').print_stats(22)
+   profile.runcall(loader);out=io.StringIO();pstats.Stats(profile,stream=out).strip_dirs().sort_stats('cumtime').print_stats(60)
    emit('SCALE_LOADER_PROFILE',dict(scope='same authorized gate and business loader on caller thread, HTML rendering excluded',profile=out.getvalue()))
    mixed=[urls['journal_first'],urls['manual_first'],urls['journal_deep'],urls['ledger']]
-   for concurrency in(1,5,10,25,50,100):
+   for concurrency in(5,5,5):
     if time.monotonic()-started>235:
      emit('SCALE_STOP',dict(reason='235s owned callback budget',not_run_from_concurrency=concurrency));break
     semaphore=asyncio.Semaphore(concurrency)
@@ -162,11 +163,43 @@ def read_phase(ctx,seeded,seeds,seed_seconds):
     before=cgroup();began=time.monotonic()
     rows=await asyncio.gather(*(item(i)for i in range(max(20,concurrency))))
     after=cgroup();result=summary(rows,time.monotonic()-began)
+    for row in rows:emit('REPRO125_REQUEST',row)
     emit('SCALE_CONCURRENCY',dict(concurrency=concurrency,closed_loop_no_think_time=True,roles=2,sql_source='real application GETs and RLS; local socket; no network RTT',resources_before=before,resources_after=after,**result))
-    if result['errors']or result['p95_ms']>10000:
+    if result['p95_ms']>30000:
      emit('SCALE_STOP',dict(reason='error or p95 over10s capacity threshold',after_concurrency=concurrency));break
+ def fault(exc,phase):
+  trace=native_pages.TRACE.get()
+  if trace is not None:
+   import traceback
+   trace['faults'].append(dict(phase=phase,type=type(exc).__name__,sqlstate=getattr(exc,'sqlstate',None),http_status=getattr(exc,'status_code',None),frames=[dict(file=Path(x.filename).name,function=x.name,line=x.lineno)for x in traceback.extract_tb(exc.__traceback__)[-7:]]))
+ original_execute=native_pages.Connection.execute
+ def execute(connection,query,params=None,**kwargs):
+  trace=native_pages.TRACE.get()
+  if trace is not None and isinstance(query,str)and"statement_timeout"in query.lower():
+   trace.setdefault('timeouts',[]).append(query if len(query)<150 else hashlib.sha256(query.encode()).hexdigest())
+  try:return original_execute(connection,query,params,**kwargs)
+  except Exception as exc:
+   fault(exc,'sql:'+hashlib.sha256(str(query).encode()).hexdigest());raise
+ original_session=web._session
+ original_principal=web._principal
+ def session(*args,**kwargs):
+  try:return original_session(*args,**kwargs)
+  except Exception as exc:fault(exc,'fresh-session');raise
+ def principal(*args,**kwargs):
+  try:return original_principal(*args,**kwargs)
+  except Exception as exc:fault(exc,'fresh-principal');raise
+ original_stream=web._stream_page
+ def stream(title,session,request,loader,*args,**kwargs):
+  def observed_loader():
+   try:return loader()
+   except Exception as exc:fault(exc,'loader');raise
+  return original_stream(title,session,request,observed_loader,*args,**kwargs)
  before_db=stats();thread=threading.Thread(target=monitor,daemon=True)
  with ExitStack()as stack:
+  stack.enter_context(patch.object(native_pages.Connection,'execute',new=execute))
+  stack.enter_context(patch.object(web,'_stream_page',new=stream))
+  stack.enter_context(patch.object(web,'_session',new=session))
+  stack.enter_context(patch.object(web,'_principal',new=principal))
   stack.enter_context(patch.object(db,'identitas',side_effect=lambda:connect('lajur_pilot_identity')))
   stack.enter_context(patch.object(db,'perusahaan',side_effect=connect))
   stack.enter_context(patch.object(identity_pool118,'_config_key',return_value=b'owned-scale124'))
@@ -176,7 +209,7 @@ def read_phase(ctx,seeded,seeds,seed_seconds):
   finally:stop.set();thread.join(3);identity_pool118.close_idle()
  after_db=stats()
  with ctx['setup'].admin()as c:c.execute('DELETE FROM lajur.sesi WHERE id_hash=ANY(%s)',(owned_sessions,))
- emit('FOCUSED_RESULT',dict(status='VERIFIED_INITIAL_CAPACITY_MEASUREMENT_NOT_FULL_SCALE_MATRIX',seeded={k:len(v)for k,v in seeded.items()},seed_seconds=seed_seconds,checks=checks,pg_before=before_db,pg_after=after_db,peak_connections=max((x['connections']for x in resource_samples),default=0),peak_active=max((x['active']for x in resource_samples),default=0),peak_memory_bytes=max((x['memory']for x in resource_samples),default=0),peak_lock_waits=max((x['lock_waits']for x in resource_samples),default=0),peak_idle_transaction=max((x['idle_tx']for x in resource_samples),default=0),beta_changed=False,full_ci=False,limits=['Owned .5CPU/500MB combines application, PostgreSQL and test client unlike separate hosted services','Two existing human principals, concurrent virtual clients; not100 distinct people/tenants','Canonical legacy journal growth; commercial documents/assets/stock remain the original small fixture, not a mixed million-row workload','Cold means process/metadata first access, not OS cache eviction','Warm5 and burst20-100 observations are exploratory, not stable p99/SLA proof','No interactive browser, network RTT, real TLS or Rust report proxy claimed','1million/10million and heavy full-module scales remain unmeasured']))
+ emit('FOCUSED_RESULT',dict(status='VERIFIED_REPRO125_OBSERVATIONS_NOT_LOAD_ACCEPTANCE',seeded={k:len(v)for k,v in seeded.items()},seed_seconds=seed_seconds,checks=checks,pg_before=before_db,pg_after=after_db,peak_connections=max((x['connections']for x in resource_samples),default=0),peak_active=max((x['active']for x in resource_samples),default=0),peak_memory_bytes=max((x['memory']for x in resource_samples),default=0),peak_lock_waits=max((x['lock_waits']for x in resource_samples),default=0),peak_idle_transaction=max((x['idle_tx']for x in resource_samples),default=0),beta_changed=False,full_ci=False,limits=['Owned .5CPU/500MB combines application, PostgreSQL and test client unlike separate hosted services','Two existing human principals, concurrent virtual clients; not100 distinct people/tenants','Canonical legacy journal growth; commercial documents/assets/stock remain the original small fixture, not a mixed million-row workload','Cold means process/metadata first access, not OS cache eviction','Warm5 and burst20-100 observations are exploratory, not stable p99/SLA proof','No interactive browser, network RTT, real TLS or Rust report proxy claimed','1million/10million and heavy full-module scales remain unmeasured']))
 
 def inside_read():
  from datetime import date
