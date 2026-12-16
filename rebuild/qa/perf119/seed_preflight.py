@@ -42,7 +42,7 @@ def host(cleanup_only=False,period_only=False,metadata_only=False,focused_only=F
   assert any(x.startswith('PERF119_FOCUSED_RESULT='if focused_only else'PERF119_METADATA_RESULT='if metadata_only else'PERF119_PERIOD_RESULT='if period_only else'PERF119_SEED_RESULT=')for x in lines)
   for line in lines:print(line,flush=True)
  finally:cleanup()
-def inside(period_only=False,metadata_only=False):
+def inside(period_only=False,metadata_only=False,focused_only=False):
  sys.path[:0]=['/qa108/src/rebuild/qa/next108','/qa108/src/rebuild/qa/perf119']
  import native_combined119,native_pages
  def callback(ctx):
@@ -72,12 +72,17 @@ def inside(period_only=False,metadata_only=False):
   frames=traceback.extract_tb(error.__traceback__)
   print('PERF119_SEED_FAILURE='+json.dumps(dict(type=type(error).__name__,sqlstate=getattr(error,'sqlstate',None),message=(getattr(getattr(error,'diag',None),'message_primary',None)or str(error))[:400],frames=[dict(file=Path(x.filename).name,function=x.name,line=x.lineno)for x in frames[-8:]])),flush=True);raise
 if __name__=='__main__':
- if sys.argv[1:]==['--inside-focused']:inside(focused_only=True)
- elif sys.argv[1:]==['--focused']:host(focused_only=True)
- elif sys.argv[1:]==['--inside-metadata']:inside(metadata_only=True)
- elif sys.argv[1:]==['--metadata']:host(metadata_only=True)
- elif sys.argv[1:]==['--inside-periods']:inside(True)
- elif sys.argv[1:]==['--periods']:host(period_only=True)
- elif sys.argv[1:]==['--inside']:inside()
- elif sys.argv[1:]==['--cleanup']:host(True)
- else:assert not sys.argv[1:];host()
+ try:
+  if sys.argv[1:]==['--inside-focused']:inside(focused_only=True)
+  elif sys.argv[1:]==['--focused']:host(focused_only=True)
+  elif sys.argv[1:]==['--inside-metadata']:inside(metadata_only=True)
+  elif sys.argv[1:]==['--metadata']:host(metadata_only=True)
+  elif sys.argv[1:]==['--inside-periods']:inside(True)
+  elif sys.argv[1:]==['--periods']:host(period_only=True)
+  elif sys.argv[1:]==['--inside']:inside()
+  elif sys.argv[1:]==['--cleanup']:host(True)
+  else:assert not sys.argv[1:];host()
+ except BaseException as error:
+  import traceback
+  print('PERF119_SOURCE_RUNNER_FAILURE='+json.dumps(dict(type=type(error).__name__,frames=[dict(file=Path(f.filename).name,function=f.name,line=f.lineno)for f in traceback.extract_tb(error.__traceback__)[-6:]])),flush=True)
+  raise
