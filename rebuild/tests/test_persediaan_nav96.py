@@ -19,11 +19,11 @@ class Navigation(unittest.TestCase):
    self.assertEqual(destinations,{'/persediaan/'+slug for slug in ('gudang','barang','saldo-awal','transfer','stok') if slug!=current})
   report=Markup(inventory.header('kartu-stok'))
   self.assertFalse(any(t=='nav'for t,a in report.tags))
- def test_archived_profile_keeps_history_shortcut_outside_mobile_detail_anchor(self):
+ def test_archived_profile_keeps_stock_shortcut_outside_mobile_detail_anchor(self):
   html=inventory.listing('barang','','semua',1,[(P,'QA','Beras <QA>','kg','1300','Persediaan','5100','HPP',False,False,False)])
   dom=Markup(html);links=[a for t,a in dom.tags if t=='button'and a.get('class')=='stock-shortcut']
   self.assertEqual(len(links),1);self.assertEqual(links[0]['aria-label'],'Lihat Stok: Beras <QA>')
-  self.assertTrue(any(t=='form'and a.get('method')=='get'and a.get('action')=='/persediaan/kartu-stok'for t,a in dom.tags))
+  self.assertTrue(any(t=='form'and a.get('method')=='get'and a.get('action')=='/persediaan/stok'for t,a in dom.tags))
   self.assertTrue(any(t=='input'and a.get('type')=='hidden'and a.get('name')=='barang'and a.get('value')==str(P)for t,a in dom.tags))
   self.assertEqual(dom.nested_controls,[])
   self.assertIn('data-mobile-actions="1"',html);self.assertIn('&lt;QA&gt;',html)
