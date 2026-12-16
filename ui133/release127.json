@@ -1,0 +1,94 @@
+{
+  "status": "RELEASED",
+  "pr": 127,
+  "candidate": "646c1504ec458744694491b9ae3598808a577cfb",
+  "commit": "de47b740961d0a3d24329bf6a5f2ce073f7ec408",
+  "deployment": "f10e0d4f-ba0a-461c-96e3-4fd2af2a19f1",
+  "tree": "d4f2dd2e0a467caf2455bfdf2529342a029882c8",
+  "scope": {
+    "head": "646c1504ec458744694491b9ae3598808a577cfb",
+    "tree": "d4f2dd2e0a467caf2455bfdf2529342a029882c8",
+    "runtime_changes": [
+      "rebuild/app/pembelian_navigasi67.py"
+    ],
+    "changes": [
+      "rebuild/app/pembelian_navigasi67.py",
+      "rebuild/qa/penjualan_ux/baseline/pembelian_navigasi67_125.py",
+      "rebuild/qa/penjualan_ux/render_fixtures.py",
+      "rebuild/qa/penjualan_ux/run.py",
+      "rebuild/tests/test_navigasi_halaman.py",
+      "rebuild/tests/test_pengadaan67_p2.py",
+      "rebuild/tests/test_pengadaan67_ui.py",
+      "rebuild/tests/test_purchase_report_nav133.py"
+    ],
+    "web_same": true,
+    "book_same": true
+  },
+  "checks": {
+    "run": 49871868579,
+    "units": {
+      "files": 52,
+      "tests": 636
+    },
+    "presentation": 120,
+    "compiled_react": 42,
+    "gate_combinations": 16
+  },
+  "verifiers": {
+    "login": {
+      "content": [
+        {
+          "type": "text",
+          "text": "Verifier is verified"
+        }
+      ],
+      "structuredContent": {
+        "error_code": "INVALID_ARGUMENT"
+      },
+      "isError": true
+    },
+    "assets": {
+      "content": [
+        {
+          "type": "text",
+          "text": "Verifier is verified"
+        }
+      ],
+      "structuredContent": {
+        "error_code": "INVALID_ARGUMENT"
+      },
+      "isError": true
+    }
+  },
+  "worker_scans": [
+    [
+      "2026-12-16 18:37:08.328",
+      "INFO:     aset62_tick_completed {'selected': 0, 'committed': 0, 'failed': 0, 'conflicts': 0, 'errors': 0, 'timed_out': False, 'phase': 'complete', 'metadata_ms': 3610.474, 'eligible_roles': 2, 'scanned_roles': 2, 'health_updates': 2, 'health_errors': 0}"
+    ],
+    [
+      "2026-12-16 18:37:08.231",
+      "INFO:     prepaid41_tick_completed {'selected': 0, 'committed': 0, 'failed': 0, 'conflicts': 0, 'errors': 0, 'timed_out': False, 'phase': 'complete', 'metadata_ms': 3589.979, 'eligible_roles': 2, 'scanned_roles': 2, 'health_updates': 2, 'health_errors': 0}"
+    ],
+    [
+      "2026-12-16 18:37:08.231",
+      "INFO:     biaya58_tick_completed {'selected': 0, 'committed': 0, 'failed': 0, 'conflicts': 0, 'errors': 0, 'timed_out': False, 'phase': 'complete', 'metadata_ms': 3603.128, 'eligible_roles': 2, 'scanned_roles': 2, 'health_updates': 2, 'health_errors': 0}"
+    ],
+    [
+      "2026-12-16 18:37:08.115",
+      "INFO:     recurring41_tick_completed {'selected': 0, 'committed': 0, 'failed': 0, 'conflicts': 0, 'errors': 0, 'timed_out': False, 'phase': 'complete', 'metadata_ms': 3598.346, 'eligible_roles': 2, 'scanned_roles': 2, 'health_updates': 2, 'health_errors': 0}"
+    ]
+  ],
+  "source_pin": {
+    "repo": "hadimulyautama/lajur",
+    "branch": "diag/worker-metadata100",
+    "commitSha": "de47b740961d0a3d24329bf6a5f2ce073f7ec408"
+  },
+  "staged": null,
+  "pending": [],
+  "limits": [
+    "Hosted post-login UI and physical Safari/iPhone unverified",
+    "Jurnal Umum sidebar host denial not bypassed; no standalone non-executing native review tool",
+    "Performance126 unresolved/not deployed",
+    "No full CI, schema change or hosted test writes"
+  ]
+}
