@@ -20,3 +20,6 @@ No claim about100real users,1M/10M scale, Rust reports or general production cap
 ## Recovery / cleanup
 App-only rollback to127 with unchanged schema76. No database restoration or migration.
 Existing run-labelled host finally and always cleanup must remove this run container/volume/image, including on failure. Save exact proof; source fixture definitions/evidence retained. No Beta test writes/load,quota/access/cost changes, Jurnal sidebar or denied path.
+
+## Fixture correction after first attempt
+Run49887484771/job153739217693 failed before SQL parity/plans/timing because synthetic Ubah sent a blank number (22023). Canonical0035 auto-assigns only on Buat; Ubah requires retaining a nonempty existing number. No validator/control/product changed. The fixture now copies first.nomor for edit. It also refreshes the existing exact canonical expected-row census after public-writer edge fixtures, avoiding stale expectations. Initial preflight/seed evidence retained; no candidate performance result from the failed attempt. Both cleanup steps and exact container-volume removal receipt passed. Runtime candidate/helper SQL hashes remain unchanged. A new owned fixture is necessary after cleanup; no previously passed business/UI suite is repeated.

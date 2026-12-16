@@ -38,7 +38,9 @@ def make_manual(ctx):
                            dict(akun='3100',deskripsi='Owned page oracle credit',debit='0',kredit='1.23')])
             domain.store(c,root,values(0,'Owned journal page oracle — ü'),'buat');c.commit()
             first=domain.source(c,root);c.commit()
-            domain.store(c,root,values(1,'Owned journal revised oracle — ü'),'ubah');c.commit()
+            revised=values(1,'Owned journal revised oracle — ü');revised['nomor']=first['nomor']
+            assert revised['nomor'],'Edit fixture must retain its canonical assigned number'
+            domain.store(c,root,revised,'ubah');c.commit()
             latest=domain.source(c,root);c.commit()
             expected.append(dict(role=role,original=first['jurnal_id'],replacement=latest['jurnal_id'],
                 reversal=latest['pembalik_id'],number=first['nomor'],replacement_number=latest['nomor'],day=day))

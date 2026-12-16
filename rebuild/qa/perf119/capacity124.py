@@ -147,6 +147,13 @@ def read_phase(ctx,seeded,seeds,seed_seconds):
  async def http_cases():
   from app import catalogue_epoch120 as epoch,jurnal_umum as domain
   old,new=journal136.verify_and_measure(ctx,connect,seeded,emit,cgroup)
+  # Public-writer edge fixtures above add documents after the initial census.
+  # Refresh the same exact canonical oracle; never loosen content validation.
+  for role,meta in seeds.items():
+   with connect(role)as census:
+    meta['expected_journals']=census.execute('SELECT count(*)FROM lajur.jurnal').fetchone()[0]
+    meta['expected_manual']=census.execute("SELECT(SELECT count(DISTINCT akar_id)FROM lajur.jurnal_manual)+(SELECT count(*)FROM lajur.draf d WHERE d.diarsipkan_pada IS NULL AND NOT EXISTS(SELECT FROM lajur.jurnal j WHERE(j.perusahaan_id,j.draf_id)=(d.perusahaan_id,d.id)))").fetchone()[0]
+    census.rollback()
   phases=[]
   async with httpx.AsyncClient(transport=httpx.ASGITransport(app=native_pages.Observe(main.app)),base_url='https://fixture.invalid',follow_redirects=False)as client:
    deep=max(1,min(10000,len(seeded['lajur_pilot_a'])//20))
