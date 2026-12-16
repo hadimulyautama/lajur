@@ -19,7 +19,11 @@ NOT pg_is_in_recovery(),pg_my_temp_schema()=0,
 current_setting('search_path'),current_setting('quote_all_identifiers'),
 current_setting('standard_conforming_strings'),current_setting('client_encoding'),
 current_setting('DateStyle'),current_setting('extra_float_digits'),
-current_schemas(true)::text,pg_conf_load_time()::text,current_setting('server_version_num')"""
+current_schemas(true)::text,pg_conf_load_time()::text,current_setting('server_version_num'),
+NOT EXISTS(SELECT FROM pg_locks WHERE locktype='transactionid' AND mode='ExclusiveLock'
+AND granted AND pid IS DISTINCT FROM pg_backend_pid()),
+current_setting('TimeZone'),current_setting('IntervalStyle'),current_setting('bytea_output'),
+current_setting('lc_numeric'),current_setting('lc_monetary')"""
 _LIMIT=16
 _AGE=60.0
 _LOCK=threading.Lock()
@@ -42,8 +46,8 @@ def _active(catalogue):
             and getattr(info,'transaction_status',None)==TransactionStatus.INTRANS)
 
 def _stamp(catalogue,row):
-    if type(row)is not tuple or len(row)!=20:return None
-    bools=(6,8,9,10)
+    if type(row)is not tuple or len(row)!=26:return None
+    bools=(6,8,9,10,20)
     if any(row[i]is not True for i in bools):return None
     if any(type(v)is not str for i,v in enumerate(row)if i not in bools):return None
     if row[7]!='repeatable read':return None

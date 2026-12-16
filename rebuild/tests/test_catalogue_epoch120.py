@@ -6,7 +6,7 @@ from app import catalogue_epoch120 as m
 from psycopg.pq import TransactionStatus
 K=('catalogue_hash','null');V=('a'*64,)
 def row(**changes):
- r=['postgres','role_a','role_a','boot','10:10:','0/ABC',True,'repeatable read',True,True,True,'public','off','on','UTF8','ISO, MDY','1','{pg_catalog,public}','config','180007']
+ r=['postgres','role_a','role_a','boot','10:10:','0/ABC',True,'repeatable read',True,True,True,'public','off','on','UTF8','ISO, MDY','1','{pg_catalog,public}','config','180007',True,'UTC','postgres','hex','C','C']
  for k,v in changes.items():r[int(k)]=v
  return tuple(r)
 class Raw:
@@ -38,11 +38,11 @@ class Checks(unittest.TestCase):
   self.prime();self.assertEqual(m.lookup(self.cat([row(**{'4':'9:11:9'})]),[K]),(None,None))
  def test_mutable_recovery_temp_or_assigned_xid_disables_reuse(self):
   self.prime()
-  for i,v in((6,False),(7,'read committed'),(8,False),(9,False),(10,False)):
+  for i,v in((6,False),(7,'read committed'),(8,False),(9,False),(10,False),(20,False)):
    self.assertEqual(m.lookup(self.cat([row(**{str(i):v})]),[K]),(None,None))
  def test_session_role_searchpath_and_server_are_separate(self):
   self.prime()
-  for i in(0,1,2,3,11,12,13,14,15,16,17,18,19):
+  for i in(0,1,2,3,11,12,13,14,15,16,17,18,19,21,22,23,24,25):
    self.assertIsNone(m.lookup(self.cat([row(**{str(i):'different'})]),[K])[1])
  def test_missing_shape_or_marker_disables_reuse(self):
   for r in((1,),None,row(**{'5':'bad'}),row(**{'4':'invalid'})):

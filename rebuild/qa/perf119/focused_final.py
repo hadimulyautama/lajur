@@ -23,7 +23,7 @@ def run(ctx):
  def ready(role):
   stats.clear()
   with ctx['connect'](role)as raw:
-   raw.execute('SET TRANSACTION ISOLATION LEVEL REPEATABLE READ, READ ONLY')
+   raw.execute('BEGIN ISOLATION LEVEL REPEATABLE READ READ ONLY')
    with read_snapshot95.ReadSnapshot(Meter(raw))as c:
     valid=next110_startup.ready(c)
     bound=c.execute('SELECT pengguna_id,perusahaan_id FROM lajur.konteks()').fetchone()
@@ -37,7 +37,7 @@ def run(ctx):
  first,one,actor=ready(ctx['role'])
  second,two,actor2=ready(ctx['role'])
  third,three,_=ready(ctx['role'])
- print('PERF119_CACHE_NATIVE_COUNTS='+json.dumps(dict(first=one.get(catalogue_reads118.QUERY,0),second=two.get(catalogue_reads118.QUERY,0),third=three.get(catalogue_reads118.QUERY,0),stamp=len(reuse._ENTRIES))),flush=True)
+ print('PERF119_CACHE_NATIVE_COUNTS='+json.dumps(dict(first=one.get(catalogue_reads118.QUERY,0),second=two.get(catalogue_reads118.QUERY,0),third=three.get(catalogue_reads118.QUERY,0),stamp=len(reuse._ENTRIES),verdicts=[first,second,third],raw_first_calls=len(one))),flush=True)
  check('full initial validation then repeat request metadata hash reuse with fresh context',first and second and third and actor==actor2 and one.get(catalogue_reads118.QUERY,0)>0 and two.get(catalogue_reads118.QUERY,0)==three.get(catalogue_reads118.QUERY,0)==0)
  other,other_stats,other_actor=ready('lajur_pilot_b')
  check('second tenant keeps its own context and performs separate first validation',other and other_actor!=actor and other_stats.get(catalogue_reads118.QUERY,0)>0)
