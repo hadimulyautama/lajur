@@ -21,3 +21,15 @@ Separatefindingforlater:
 SlowSQL51582d2b3839cb5648207c88cde481782160a0d69f1f995673479cd5e85b15df iscatalogue_reads118.QUERY(9675chars), hashconfirmedfromexactsourceAST. Inroot126five-concurrentphase5/20requestsrecordthatquery4.598–6.389s;1concurrent2/20~0.7s;10phase0recordedmisses. Cache-missherd, notproofalllatencyisDBorOOM. Considerboundedcoalescingofsamepinnedmetadatahashfill withfreshstampafterwait, noauth/data/readycache; NOTIMPLEMENTED. Reportsalsoalwayscomputebothbalance+cashbecauseDTOvalidationcoupled; NOTIMPLEMENTED.
 
 Currentcloudread-onlyfilesystem; noGitcheckout/ghauth. UseofficialGitHub/Railwayconnectors, noMac/Flowworkspace, noactivebrowseractivity. BrowserreadonlybookattemptsawSilakanmasuk/tabclosed;authenticatedsmokenotclaimed.
+
+
+## Latest 15:17UTC
+Run49827654376/source0631e568 overallFAILED beforeABBA on an incorrect QA expected-content predicate. Full83110 queryplan PASSED: candidateprefixreadnodes[],emptyAggregate1loop/0rows; candidate99.945ms versusprevious243.086ms, oneEXPLAINobservationonly/notHTTP. No product change. Correctedplanproof is reused, not rerun.
+
+The resultreader mistook substring page= inside per_page; also erroneously expected20manualrows after seeding canonicaljournals. Actualfixture manualA1/B0, generalfirst20, Bgeneraldeep0. Canonicalposted publicdrafts are intentionally not the Manual list. Newexpectationscountmanualdistinctroots+unposted/unarchivedlegacydrafts andcountcanonicaljournals via eachRLSrole; parsequerykeysexactly. SixsmallURL/countpreflightcases+fullASTsyntaxpass before expensive seed. Product0a173666 remainsunchanged; CI49824260658 stillvalid. Oldbaselinecold10also had two REALSUMMARY_SQL57014 failures (c89c2700...), distinct from erroneouscontentflags. Don'tclaim those areharnessbugs; newcandidatecold/warmstillmustpass.
+
+Activefinalmeasurementrun_id pendinglookup: diagnosticHEAD94e5d480c899a28f6f7b765c2e54af787c99576f, treeload126:compareFinalTree. Checkactualrun_id viafetch_commit_workflow_runs. Thisisoneexisting18minjob ondiag/perf-scale124; no otherheavyjobsactive. Reusesallpassedmath/largeparity/RR/planproofs. Only pendingactualABBA10/fullpager/panel andboundedramp remain.
+
+Parentnote: deepscenarioharnessisJurnalUmum, notBukuBesar. At nextscheduledfixturepagerstep recordtimeto completepage2 andmatchpage1end/page2carry; doNOTmakethisnewgateforfirstpageslice124 orrepeatseries. Existingnumericcarryindependentoraclepassed, currentpagerflowonlybools. No claim ofmeasureddeepBooklatencyyet.
+
+Separateprototype127(notproductcommit/PR/nativevalidated) bounded8sbest-effortsyncmetadatafillcohort prepared. Mirrors existingasyncqueue; unchangedSQL/live-stamp/pinnedhash checks, noauth/business/readycache. FiveNEWnonDBconcurrency/failure/role+WAL/timeout/forkunits pass0.256s locallyusingexplicitfakePGstatus; NOTPGproof. Filesinperf127/prototype areevidenceonly; don'tmergeinto124unlessrelevantnativefailureprovesneededanddeltaQApasses. No deployofprototype.
