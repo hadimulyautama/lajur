@@ -1,0 +1,903 @@
+{
+  "status": "BLOCKED_RELEASE_MEASUREMENT_GATE",
+  "candidate": "IMPLEMENTED_PRIVATE",
+  "observations": "VERIFIED",
+  "released": false,
+  "run": 49890707944,
+  "job": 153750635203,
+  "head": "b9d2eef576e003dd5dca54ea09c33a4b8a2ec638",
+  "runtime_blob": "71175440bdb38c62b10a843c4ca5fa9ec5a0a498",
+  "hashes": {
+    "baseline": "9f95d431f272bd6d9d78fb864cf99c87c1ad9fe11854f6f9e0d533e6ccd02ee1",
+    "candidate": "754d78e37a2ee72adb82a1fc0b5cfa936705fb18cc002ede6101beb6826f5ba3"
+  },
+  "native": {
+    "first": {
+      "baseline": {
+        "case": "first",
+        "cpu_usec": 180733,
+        "label": "baseline",
+        "max_ms": 59.659502999977576,
+        "n": 20,
+        "p50_ms": 9.050431999980901,
+        "p95_ms": 59.46820899998784
+      },
+      "candidate": {
+        "case": "first",
+        "cpu_usec": 160126,
+        "label": "candidate",
+        "max_ms": 59.29805400000987,
+        "n": 20,
+        "p50_ms": 7.750874000009844,
+        "p95_ms": 58.419053000022814
+      },
+      "changes_pct": {
+        "p50": -14.35907147828744,
+        "p95": -1.7642300274508655,
+        "cpu": -11.401902253600616
+      }
+    },
+    "deep": {
+      "baseline": {
+        "case": "deep",
+        "cpu_usec": 522194,
+        "label": "baseline",
+        "max_ms": 78.17089900004248,
+        "n": 20,
+        "p50_ms": 73.1013980000057,
+        "p95_ms": 77.79425900002934
+      },
+      "candidate": {
+        "case": "deep",
+        "cpu_usec": 494872,
+        "label": "candidate",
+        "max_ms": 81.90591199996788,
+        "n": 20,
+        "p50_ms": 24.978265000015654,
+        "p95_ms": 75.92903500000148
+      },
+      "changes_pct": {
+        "p50": -65.83066031101936,
+        "p95": -2.397637080169581,
+        "cpu": -5.2321550994458
+      }
+    }
+  },
+  "plans": [
+    {
+      "label": "baseline",
+      "case": "first",
+      "order": 0,
+      "execution_ms": 8.693,
+      "planning_ms": 0.34,
+      "temp_read": 0,
+      "temp_write": 0,
+      "shared_hits": 1651,
+      "shared_read": 0,
+      "journal_sorts": [
+        {
+          "width": 66,
+          "method": "top-N heapsort",
+          "space_type": "Memory",
+          "space_kb": 30,
+          "rows": 21
+        }
+      ],
+      "journal_scans": [
+        {
+          "type": "Seq Scan",
+          "alias": "jurnal",
+          "rows": 63122,
+          "loops": 1
+        }
+      ]
+    },
+    {
+      "label": "baseline",
+      "case": "deep",
+      "order": 0,
+      "execution_ms": 26.969,
+      "planning_ms": 0.358,
+      "temp_read": 634,
+      "temp_write": 636,
+      "shared_hits": 1767,
+      "shared_read": 0,
+      "journal_sorts": [
+        {
+          "width": 66,
+          "method": "external merge",
+          "space_type": "Disk",
+          "space_kb": 5072,
+          "rows": 63101
+        }
+      ],
+      "journal_scans": [
+        {
+          "type": "Seq Scan",
+          "alias": "jurnal",
+          "rows": 63122,
+          "loops": 1
+        }
+      ]
+    },
+    {
+      "label": "candidate",
+      "case": "first",
+      "order": 1,
+      "execution_ms": 7.256,
+      "planning_ms": 0.467,
+      "temp_read": 0,
+      "temp_write": 0,
+      "shared_hits": 1782,
+      "shared_read": 0,
+      "journal_sorts": [
+        {
+          "width": 204,
+          "method": "quicksort",
+          "space_type": "Memory",
+          "space_kb": 30,
+          "rows": 21
+        },
+        {
+          "width": 40,
+          "method": "top-N heapsort",
+          "space_type": "Memory",
+          "space_kb": 27,
+          "rows": 21
+        }
+      ],
+      "journal_scans": [
+        {
+          "type": "Seq Scan",
+          "alias": "jurnal",
+          "rows": 63122,
+          "loops": 1
+        },
+        {
+          "type": "Index Scan",
+          "alias": "j",
+          "rows": 1,
+          "loops": 21,
+          "index": "jurnal_id_perusahaan_id_key"
+        }
+      ]
+    },
+    {
+      "label": "candidate",
+      "case": "deep",
+      "order": 1,
+      "execution_ms": 73.943,
+      "planning_ms": 0.46,
+      "temp_read": 387,
+      "temp_write": 388,
+      "shared_hits": 1818,
+      "shared_read": 0,
+      "journal_sorts": [
+        {
+          "width": 204,
+          "method": "quicksort",
+          "space_type": "Memory",
+          "space_kb": 30,
+          "rows": 21
+        },
+        {
+          "width": 40,
+          "method": "external merge",
+          "space_type": "Disk",
+          "space_kb": 3096,
+          "rows": 63101
+        }
+      ],
+      "journal_scans": [
+        {
+          "type": "Seq Scan",
+          "alias": "jurnal",
+          "rows": 63122,
+          "loops": 1
+        },
+        {
+          "type": "Index Scan",
+          "alias": "j",
+          "rows": 1,
+          "loops": 21,
+          "index": "jurnal_id_perusahaan_id_key"
+        }
+      ]
+    },
+    {
+      "label": "candidate",
+      "case": "first",
+      "order": 2,
+      "execution_ms": 7.661,
+      "planning_ms": 0.441,
+      "temp_read": 0,
+      "temp_write": 0,
+      "shared_hits": 1782,
+      "shared_read": 0,
+      "journal_sorts": [
+        {
+          "width": 204,
+          "method": "quicksort",
+          "space_type": "Memory",
+          "space_kb": 30,
+          "rows": 21
+        },
+        {
+          "width": 40,
+          "method": "top-N heapsort",
+          "space_type": "Memory",
+          "space_kb": 27,
+          "rows": 21
+        }
+      ],
+      "journal_scans": [
+        {
+          "type": "Seq Scan",
+          "alias": "jurnal",
+          "rows": 63122,
+          "loops": 1
+        },
+        {
+          "type": "Index Scan",
+          "alias": "j",
+          "rows": 1,
+          "loops": 21,
+          "index": "jurnal_id_perusahaan_id_key"
+        }
+      ]
+    },
+    {
+      "label": "candidate",
+      "case": "deep",
+      "order": 2,
+      "execution_ms": 74.032,
+      "planning_ms": 0.459,
+      "temp_read": 387,
+      "temp_write": 388,
+      "shared_hits": 1818,
+      "shared_read": 0,
+      "journal_sorts": [
+        {
+          "width": 204,
+          "method": "quicksort",
+          "space_type": "Memory",
+          "space_kb": 30,
+          "rows": 21
+        },
+        {
+          "width": 40,
+          "method": "external merge",
+          "space_type": "Disk",
+          "space_kb": 3096,
+          "rows": 63101
+        }
+      ],
+      "journal_scans": [
+        {
+          "type": "Seq Scan",
+          "alias": "jurnal",
+          "rows": 63122,
+          "loops": 1
+        },
+        {
+          "type": "Index Scan",
+          "alias": "j",
+          "rows": 1,
+          "loops": 21,
+          "index": "jurnal_id_perusahaan_id_key"
+        }
+      ]
+    },
+    {
+      "label": "baseline",
+      "case": "first",
+      "order": 3,
+      "execution_ms": 59.49,
+      "planning_ms": 0.338,
+      "temp_read": 0,
+      "temp_write": 0,
+      "shared_hits": 1651,
+      "shared_read": 0,
+      "journal_sorts": [
+        {
+          "width": 66,
+          "method": "top-N heapsort",
+          "space_type": "Memory",
+          "space_kb": 30,
+          "rows": 21
+        }
+      ],
+      "journal_scans": [
+        {
+          "type": "Seq Scan",
+          "alias": "jurnal",
+          "rows": 63122,
+          "loops": 1
+        }
+      ]
+    },
+    {
+      "label": "baseline",
+      "case": "deep",
+      "order": 3,
+      "execution_ms": 27.169,
+      "planning_ms": 0.369,
+      "temp_read": 634,
+      "temp_write": 636,
+      "shared_hits": 1767,
+      "shared_read": 0,
+      "journal_sorts": [
+        {
+          "width": 66,
+          "method": "external merge",
+          "space_type": "Disk",
+          "space_kb": 5072,
+          "rows": 63101
+        }
+      ],
+      "journal_scans": [
+        {
+          "type": "Seq Scan",
+          "alias": "jurnal",
+          "rows": 63122,
+          "loops": 1
+        }
+      ]
+    }
+  ],
+  "http": {
+    "baseline": {
+      "n": 40,
+      "errors": 0,
+      "p50_ms": 2195.682,
+      "p95_ms": 3188.828,
+      "max_ms": 3404.289,
+      "cpu_s": 9.656734,
+      "seconds": 19.392,
+      "cases": {
+        "journal_first": {
+          "n": 10,
+          "errors": 0,
+          "p50_ms": 2087.849,
+          "p95_ms": 2686.632,
+          "calls": [
+            33,
+            34
+          ]
+        },
+        "journal_deep": {
+          "n": 10,
+          "errors": 0,
+          "p50_ms": 1998.816,
+          "p95_ms": 2974.23,
+          "calls": [
+            34,
+            31
+          ]
+        },
+        "manual_first": {
+          "n": 10,
+          "errors": 0,
+          "p50_ms": 2101.455,
+          "p95_ms": 2598.235,
+          "calls": [
+            31
+          ]
+        },
+        "ledger": {
+          "n": 10,
+          "errors": 0,
+          "p50_ms": 2701.369,
+          "p95_ms": 3404.289,
+          "calls": [
+            41
+          ]
+        }
+      }
+    },
+    "candidate": {
+      "n": 40,
+      "errors": 0,
+      "p50_ms": 2599.559,
+      "p95_ms": 4597.443,
+      "max_ms": 5212.219,
+      "cpu_s": 11.58801,
+      "seconds": 23.186999999999998,
+      "cases": {
+        "journal_first": {
+          "n": 10,
+          "errors": 0,
+          "p50_ms": 2397.996,
+          "p95_ms": 4316.391,
+          "calls": [
+            34,
+            36,
+            37,
+            33
+          ]
+        },
+        "journal_deep": {
+          "n": 10,
+          "errors": 0,
+          "p50_ms": 2689.68,
+          "p95_ms": 4597.443,
+          "calls": [
+            34,
+            35,
+            38,
+            36,
+            31
+          ]
+        },
+        "manual_first": {
+          "n": 10,
+          "errors": 0,
+          "p50_ms": 2588.468,
+          "p95_ms": 4980.375,
+          "calls": [
+            31,
+            35,
+            34
+          ]
+        },
+        "ledger": {
+          "n": 10,
+          "errors": 0,
+          "p50_ms": 2698.949,
+          "p95_ms": 5212.219,
+          "calls": [
+            40,
+            41,
+            45,
+            43
+          ]
+        }
+      }
+    }
+  },
+  "cost_review": {
+    "groups": {
+      "baseline": {
+        "n": 40,
+        "calls": 1392,
+        "connects": 122,
+        "metadata": {
+          "hit": 80,
+          "stamp_eligible": 160
+        },
+        "sql_ms": 52050.86420699928,
+        "slow": {
+          "6ad8071a16464e61bdd78b20fe9af287c939b2d707c36d4cace720de522d857d": {
+            "n": 36,
+            "ms": 7027.601,
+            "max": 377.509
+          },
+          "1a6fdbb5b84aba51e4a6a311d560a4142b35756fb81c3f130f6a6c4a41bb06f3": {
+            "n": 40,
+            "ms": 13499.196000000002,
+            "max": 584.095
+          },
+          "c1390b74c51795c16c9e9c6eef099eabd1c730bf650b42e9da801c1870889bcd": {
+            "n": 9,
+            "ms": 1929.756,
+            "max": 395.643
+          },
+          "9f95d431f272bd6d9d78fb864cf99c87c1ad9fe11854f6f9e0d533e6ccd02ee1": {
+            "n": 18,
+            "ms": 4580.053000000001,
+            "max": 497.967
+          },
+          "9a868ede4e135415e691e79f9b43e2a6c33369628a441aaf97b6becbab1aac31": {
+            "n": 16,
+            "ms": 2387.8900000000003,
+            "max": 277.58
+          },
+          "c89c2700b1619fa1619f7f385aeace0b6c56a2c8fd8d41774e31e5a07e86f513": {
+            "n": 9,
+            "ms": 3210.136,
+            "max": 693.085
+          },
+          "5c03e2be0fde0232d6237452a99d37448a6bd2db8edac7a7277ff35b78db69c8": {
+            "n": 10,
+            "ms": 3400.668,
+            "max": 596.307
+          }
+        },
+        "rank": [
+          {
+            "sha": "1a6fdbb5b84aba51e4a6a311d560a4142b35756fb81c3f130f6a6c4a41bb06f3",
+            "n": 40,
+            "ms": 13499.196000000002,
+            "max": 584.095
+          },
+          {
+            "sha": "6ad8071a16464e61bdd78b20fe9af287c939b2d707c36d4cace720de522d857d",
+            "n": 36,
+            "ms": 7027.601,
+            "max": 377.509
+          },
+          {
+            "sha": "9f95d431f272bd6d9d78fb864cf99c87c1ad9fe11854f6f9e0d533e6ccd02ee1",
+            "n": 18,
+            "ms": 4580.053000000001,
+            "max": 497.967
+          },
+          {
+            "sha": "5c03e2be0fde0232d6237452a99d37448a6bd2db8edac7a7277ff35b78db69c8",
+            "n": 10,
+            "ms": 3400.668,
+            "max": 596.307
+          },
+          {
+            "sha": "c89c2700b1619fa1619f7f385aeace0b6c56a2c8fd8d41774e31e5a07e86f513",
+            "n": 9,
+            "ms": 3210.136,
+            "max": 693.085
+          },
+          {
+            "sha": "9a868ede4e135415e691e79f9b43e2a6c33369628a441aaf97b6becbab1aac31",
+            "n": 16,
+            "ms": 2387.8900000000003,
+            "max": 277.58
+          },
+          {
+            "sha": "c1390b74c51795c16c9e9c6eef099eabd1c730bf650b42e9da801c1870889bcd",
+            "n": 9,
+            "ms": 1929.756,
+            "max": 395.643
+          }
+        ]
+      },
+      "candidate": {
+        "n": 40,
+        "calls": 1430,
+        "connects": 122,
+        "metadata": {
+          "hit": 66,
+          "stamp_eligible": 184,
+          "miss_eligible": 38
+        },
+        "sql_ms": 63583.09717900061,
+        "slow": {
+          "6ad8071a16464e61bdd78b20fe9af287c939b2d707c36d4cace720de522d857d": {
+            "n": 38,
+            "ms": 8290.216999999999,
+            "max": 395.049
+          },
+          "1a6fdbb5b84aba51e4a6a311d560a4142b35756fb81c3f130f6a6c4a41bb06f3": {
+            "n": 40,
+            "ms": 13807.957,
+            "max": 509.689
+          },
+          "c1390b74c51795c16c9e9c6eef099eabd1c730bf650b42e9da801c1870889bcd": {
+            "n": 10,
+            "ms": 3600.67,
+            "max": 501.87
+          },
+          "754d78e37a2ee72adb82a1fc0b5cfa936705fb18cc002ede6101beb6826f5ba3": {
+            "n": 17,
+            "ms": 4924.025000000001,
+            "max": 486.835
+          },
+          "9a868ede4e135415e691e79f9b43e2a6c33369628a441aaf97b6becbab1aac31": {
+            "n": 20,
+            "ms": 3113.5420000000013,
+            "max": 277.217
+          },
+          "c89c2700b1619fa1619f7f385aeace0b6c56a2c8fd8d41774e31e5a07e86f513": {
+            "n": 10,
+            "ms": 3454.4729999999995,
+            "max": 495.149
+          },
+          "5c03e2be0fde0232d6237452a99d37448a6bd2db8edac7a7277ff35b78db69c8": {
+            "n": 10,
+            "ms": 3837.703,
+            "max": 617.064
+          },
+          "51582d2b3839cb5648207c88cde481782160a0d69f1f995673479cd5e85b15df": {
+            "n": 7,
+            "ms": 7435.997000000001,
+            "max": 2379.57
+          },
+          "327a878fc87508e04aac5376bad862caf7e34bc9104cd92f237d3b29e35f7f1c": {
+            "n": 3,
+            "ms": 480.852,
+            "max": 193.545
+          }
+        },
+        "rank": [
+          {
+            "sha": "1a6fdbb5b84aba51e4a6a311d560a4142b35756fb81c3f130f6a6c4a41bb06f3",
+            "n": 40,
+            "ms": 13807.957,
+            "max": 509.689
+          },
+          {
+            "sha": "6ad8071a16464e61bdd78b20fe9af287c939b2d707c36d4cace720de522d857d",
+            "n": 38,
+            "ms": 8290.216999999999,
+            "max": 395.049
+          },
+          {
+            "sha": "51582d2b3839cb5648207c88cde481782160a0d69f1f995673479cd5e85b15df",
+            "n": 7,
+            "ms": 7435.997000000001,
+            "max": 2379.57
+          },
+          {
+            "sha": "754d78e37a2ee72adb82a1fc0b5cfa936705fb18cc002ede6101beb6826f5ba3",
+            "n": 17,
+            "ms": 4924.025000000001,
+            "max": 486.835
+          },
+          {
+            "sha": "5c03e2be0fde0232d6237452a99d37448a6bd2db8edac7a7277ff35b78db69c8",
+            "n": 10,
+            "ms": 3837.703,
+            "max": 617.064
+          },
+          {
+            "sha": "c1390b74c51795c16c9e9c6eef099eabd1c730bf650b42e9da801c1870889bcd",
+            "n": 10,
+            "ms": 3600.67,
+            "max": 501.87
+          },
+          {
+            "sha": "c89c2700b1619fa1619f7f385aeace0b6c56a2c8fd8d41774e31e5a07e86f513",
+            "n": 10,
+            "ms": 3454.4729999999995,
+            "max": 495.149
+          },
+          {
+            "sha": "9a868ede4e135415e691e79f9b43e2a6c33369628a441aaf97b6becbab1aac31",
+            "n": 20,
+            "ms": 3113.5420000000013,
+            "max": 277.217
+          }
+        ]
+      }
+    },
+    "phases": [
+      {
+        "order": 0,
+        "label": "baseline",
+        "p50": 2195.682,
+        "p95": 3188.828,
+        "seconds": 9.795,
+        "cpu_s": 4.881554,
+        "oom_delta": 0,
+        "oomkill_delta": 0
+      },
+      {
+        "order": 1,
+        "label": "candidate",
+        "p50": 2719.363,
+        "p95": 4597.443,
+        "seconds": 13.001,
+        "cpu_s": 6.50254,
+        "oom_delta": 0,
+        "oomkill_delta": 0
+      },
+      {
+        "order": 2,
+        "label": "candidate",
+        "p50": 2304.596,
+        "p95": 3291.312,
+        "seconds": 10.186,
+        "cpu_s": 5.08547,
+        "oom_delta": 0,
+        "oomkill_delta": 0
+      },
+      {
+        "order": 3,
+        "label": "baseline",
+        "p50": 2195.65,
+        "p95": 3012.766,
+        "seconds": 9.597,
+        "cpu_s": 4.77518,
+        "oom_delta": 0,
+        "oomkill_delta": 0
+      }
+    ],
+    "changes": {
+      "http_p50_pct": 18.394148150779596,
+      "http_p95_pct": 44.173439269850874,
+      "http_cpu_pct": 19.99926683286503,
+      "sort_disk_pct": -38.958990536277604,
+      "query_calls_baseline": 1392,
+      "query_calls_candidate": 1430
+    }
+  },
+  "integrity": {
+    "cases": [
+      {
+        "equal": true,
+        "page": 1,
+        "role": "lajur_pilot_a",
+        "rows": 11,
+        "size": 10
+      },
+      {
+        "equal": true,
+        "page": 2,
+        "role": "lajur_pilot_a",
+        "rows": 11,
+        "size": 10
+      },
+      {
+        "equal": true,
+        "page": 1,
+        "role": "lajur_pilot_a",
+        "rows": 21,
+        "size": 20
+      },
+      {
+        "equal": true,
+        "page": 2,
+        "role": "lajur_pilot_a",
+        "rows": 21,
+        "size": 20
+      },
+      {
+        "equal": true,
+        "page": 1,
+        "role": "lajur_pilot_a",
+        "rows": 51,
+        "size": 50
+      },
+      {
+        "equal": true,
+        "page": 2,
+        "role": "lajur_pilot_a",
+        "rows": 51,
+        "size": 50
+      },
+      {
+        "equal": true,
+        "page": 1,
+        "role": "lajur_pilot_a",
+        "rows": 101,
+        "size": 100
+      },
+      {
+        "equal": true,
+        "page": 2,
+        "role": "lajur_pilot_a",
+        "rows": 101,
+        "size": 100
+      },
+      {
+        "equal": true,
+        "page": 3155,
+        "role": "lajur_pilot_a",
+        "rows": 21,
+        "size": 20
+      },
+      {
+        "equal": true,
+        "page": 3157,
+        "role": "lajur_pilot_a",
+        "rows": 1,
+        "size": 20
+      },
+      {
+        "equal": true,
+        "page": 10000,
+        "role": "lajur_pilot_a",
+        "rows": 0,
+        "size": 20
+      },
+      {
+        "equal": true,
+        "page": 1,
+        "role": "lajur_pilot_b",
+        "rows": 11,
+        "size": 10
+      },
+      {
+        "equal": true,
+        "page": 2,
+        "role": "lajur_pilot_b",
+        "rows": 11,
+        "size": 10
+      },
+      {
+        "equal": true,
+        "page": 1,
+        "role": "lajur_pilot_b",
+        "rows": 21,
+        "size": 20
+      },
+      {
+        "equal": true,
+        "page": 2,
+        "role": "lajur_pilot_b",
+        "rows": 21,
+        "size": 20
+      },
+      {
+        "equal": true,
+        "page": 1,
+        "role": "lajur_pilot_b",
+        "rows": 51,
+        "size": 50
+      },
+      {
+        "equal": true,
+        "page": 2,
+        "role": "lajur_pilot_b",
+        "rows": 51,
+        "size": 50
+      },
+      {
+        "equal": true,
+        "page": 1,
+        "role": "lajur_pilot_b",
+        "rows": 101,
+        "size": 100
+      },
+      {
+        "equal": true,
+        "page": 2,
+        "role": "lajur_pilot_b",
+        "rows": 101,
+        "size": 100
+      },
+      {
+        "equal": true,
+        "page": 1000,
+        "role": "lajur_pilot_b",
+        "rows": 21,
+        "size": 20
+      },
+      {
+        "equal": true,
+        "page": 1001,
+        "role": "lajur_pilot_b",
+        "rows": 5,
+        "size": 20
+      },
+      {
+        "equal": true,
+        "page": 10000,
+        "role": "lajur_pilot_b",
+        "rows": 0,
+        "size": 20
+      }
+    ],
+    "manual_payload_oracles": 6,
+    "next_snapshot": true,
+    "no_duplicates": true,
+    "rr_append": true,
+    "tenant_isolation": true
+  },
+  "cleanup": {
+    "receipt": true,
+    "steps": [
+      {
+        "name": "Remove only this run fixture and volume",
+        "conclusion": "success"
+      },
+      {
+        "name": "Remove only this run image tag",
+        "conclusion": "success"
+      }
+    ]
+  },
+  "scope": {
+    "runtime_diff": [
+      "rebuild/app/jurnal_umum.py"
+    ],
+    "outside_general_sql_unchanged": true,
+    "tree": "2160fcf4cd620fa74cc76419b1713f0118dc20d2",
+    "runtime_blob": "71175440bdb38c62b10a843c4ca5fa9ec5a0a498",
+    "base": "de47b740961d0a3d24329bf6a5f2ce073f7ec408",
+    "workflow_same": true,
+    "host_same": true,
+    "initial_scope_tree": "feea66431c3d3a83ccbf720d7d10d740cea910e5",
+    "qa_correction_only": true
+  },
+  "base": "de47b740961d0a3d24329bf6a5f2ce073f7ec408",
+  "product_pr": null,
+  "deployment": null
+}

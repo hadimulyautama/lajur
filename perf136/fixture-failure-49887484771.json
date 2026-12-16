@@ -1,0 +1,893 @@
+{
+  "head": "c9ba509f91a50b6910a35c500385a80b88d529c1",
+  "tree": "feea66431c3d3a83ccbf720d7d10d740cea910e5",
+  "run": 49887484771,
+  "job": 153739217693,
+  "result": "FAIL_FIXTURE_EDIT_NUMBER_22023_BEFORE_QUERY_MEASUREMENT",
+  "cleanup": true,
+  "records": [
+    {
+      "kind": "JOURNAL136_PREFLIGHT",
+      "data": {
+        "baseline_pinned": true,
+        "candidate_pinned": true,
+        "compound_tenant_join": true,
+        "only_general_sql": true
+      }
+    },
+    {
+      "kind": "SCALE_SEED_BATCH",
+      "data": {
+        "batch": 10,
+        "committed": 10,
+        "ms": 355.185,
+        "role": "lajur_pilot_b"
+      }
+    },
+    {
+      "kind": "SCALE_SEED_BATCH",
+      "data": {
+        "batch": 10,
+        "committed": 10,
+        "ms": 357.078,
+        "role": "lajur_pilot_a"
+      }
+    },
+    {
+      "kind": "SCALE_SEED_BATCH",
+      "data": {
+        "batch": 100,
+        "committed": 110,
+        "ms": 1304.068,
+        "role": "lajur_pilot_a"
+      }
+    },
+    {
+      "kind": "SCALE_SEED_BATCH",
+      "data": {
+        "batch": 100,
+        "committed": 110,
+        "ms": 1308.219,
+        "role": "lajur_pilot_b"
+      }
+    },
+    {
+      "kind": "SCALE_SEED_BATCH",
+      "data": {
+        "batch": 1000,
+        "committed": 1110,
+        "ms": 14927.094,
+        "role": "lajur_pilot_a"
+      }
+    },
+    {
+      "kind": "SCALE_SEED_BATCH",
+      "data": {
+        "batch": 1000,
+        "committed": 1110,
+        "ms": 15082.382,
+        "role": "lajur_pilot_b"
+      }
+    },
+    {
+      "kind": "SCALE_SEED_BATCH",
+      "data": {
+        "batch": 1000,
+        "committed": 2110,
+        "ms": 14458.522,
+        "role": "lajur_pilot_a"
+      }
+    },
+    {
+      "kind": "SCALE_SEED_BATCH",
+      "data": {
+        "batch": 1000,
+        "committed": 2110,
+        "ms": 14816.195,
+        "role": "lajur_pilot_b"
+      }
+    },
+    {
+      "kind": "SCALE_SEED_BATCH",
+      "data": {
+        "batch": 1000,
+        "committed": 3110,
+        "ms": 14899.839,
+        "role": "lajur_pilot_a"
+      }
+    },
+    {
+      "kind": "SCALE_SEED_BATCH",
+      "data": {
+        "batch": 1000,
+        "committed": 3110,
+        "ms": 15147.318,
+        "role": "lajur_pilot_b"
+      }
+    },
+    {
+      "kind": "SCALE_SEED_BATCH",
+      "data": {
+        "batch": 1000,
+        "committed": 4110,
+        "ms": 14431.438,
+        "role": "lajur_pilot_a"
+      }
+    },
+    {
+      "kind": "SCALE_SEED_BATCH",
+      "data": {
+        "batch": 1000,
+        "committed": 4110,
+        "ms": 14569.339,
+        "role": "lajur_pilot_b"
+      }
+    },
+    {
+      "kind": "SCALE_SEED_BATCH",
+      "data": {
+        "batch": 1000,
+        "committed": 5110,
+        "ms": 14312.758,
+        "role": "lajur_pilot_a"
+      }
+    },
+    {
+      "kind": "SCALE_SEED_BATCH",
+      "data": {
+        "batch": 1000,
+        "committed": 5110,
+        "ms": 14761.298,
+        "role": "lajur_pilot_b"
+      }
+    },
+    {
+      "kind": "SCALE_SEED_BATCH",
+      "data": {
+        "batch": 1000,
+        "committed": 6110,
+        "ms": 14504.12,
+        "role": "lajur_pilot_a"
+      }
+    },
+    {
+      "kind": "SCALE_SEED_BATCH",
+      "data": {
+        "batch": 1000,
+        "committed": 6110,
+        "ms": 15063.842,
+        "role": "lajur_pilot_b"
+      }
+    },
+    {
+      "kind": "SCALE_SEED_BATCH",
+      "data": {
+        "batch": 1000,
+        "committed": 7110,
+        "ms": 15195.908,
+        "role": "lajur_pilot_a"
+      }
+    },
+    {
+      "kind": "SCALE_SEED_BATCH",
+      "data": {
+        "batch": 1000,
+        "committed": 7110,
+        "ms": 15380.253,
+        "role": "lajur_pilot_b"
+      }
+    },
+    {
+      "kind": "SCALE_SEED_BATCH",
+      "data": {
+        "batch": 1000,
+        "committed": 8110,
+        "ms": 14866.673,
+        "role": "lajur_pilot_a"
+      }
+    },
+    {
+      "kind": "SCALE_SEED_BATCH",
+      "data": {
+        "batch": 1000,
+        "committed": 8110,
+        "ms": 15152.869,
+        "role": "lajur_pilot_b"
+      }
+    },
+    {
+      "kind": "SCALE_SEED_BATCH",
+      "data": {
+        "batch": 1000,
+        "committed": 9110,
+        "ms": 14373.644,
+        "role": "lajur_pilot_a"
+      }
+    },
+    {
+      "kind": "SCALE_SEED_BATCH",
+      "data": {
+        "batch": 1000,
+        "committed": 9110,
+        "ms": 14885.567,
+        "role": "lajur_pilot_b"
+      }
+    },
+    {
+      "kind": "SCALE_SEED_BATCH",
+      "data": {
+        "batch": 1000,
+        "committed": 10110,
+        "ms": 14465.254,
+        "role": "lajur_pilot_a"
+      }
+    },
+    {
+      "kind": "SCALE_SEED_BATCH",
+      "data": {
+        "batch": 1000,
+        "committed": 10110,
+        "ms": 15072.329,
+        "role": "lajur_pilot_b"
+      }
+    },
+    {
+      "kind": "SCALE_SEED_BATCH",
+      "data": {
+        "batch": 1000,
+        "committed": 11110,
+        "ms": 15321.761,
+        "role": "lajur_pilot_a"
+      }
+    },
+    {
+      "kind": "SCALE_SEED_BATCH",
+      "data": {
+        "batch": 1000,
+        "committed": 11110,
+        "ms": 15847.952,
+        "role": "lajur_pilot_b"
+      }
+    },
+    {
+      "kind": "SCALE_SEED_BATCH",
+      "data": {
+        "batch": 1000,
+        "committed": 12110,
+        "ms": 14730.021,
+        "role": "lajur_pilot_a"
+      }
+    },
+    {
+      "kind": "SCALE_SEED_BATCH",
+      "data": {
+        "batch": 1000,
+        "committed": 12110,
+        "ms": 15319.184,
+        "role": "lajur_pilot_b"
+      }
+    },
+    {
+      "kind": "SCALE_SEED_BATCH",
+      "data": {
+        "batch": 1000,
+        "committed": 13110,
+        "ms": 14816.882,
+        "role": "lajur_pilot_a"
+      }
+    },
+    {
+      "kind": "SCALE_SEED_BATCH",
+      "data": {
+        "batch": 1000,
+        "committed": 13110,
+        "ms": 15200.396,
+        "role": "lajur_pilot_b"
+      }
+    },
+    {
+      "kind": "SCALE_SEED_BATCH",
+      "data": {
+        "batch": 1000,
+        "committed": 14110,
+        "ms": 14724.456,
+        "role": "lajur_pilot_a"
+      }
+    },
+    {
+      "kind": "SCALE_SEED_BATCH",
+      "data": {
+        "batch": 1000,
+        "committed": 14110,
+        "ms": 15973.247,
+        "role": "lajur_pilot_b"
+      }
+    },
+    {
+      "kind": "SCALE_SEED_BATCH",
+      "data": {
+        "batch": 1000,
+        "committed": 15110,
+        "ms": 15321.89,
+        "role": "lajur_pilot_a"
+      }
+    },
+    {
+      "kind": "SCALE_SEED_BATCH",
+      "data": {
+        "batch": 1000,
+        "committed": 15110,
+        "ms": 15297.91,
+        "role": "lajur_pilot_b"
+      }
+    },
+    {
+      "kind": "SCALE_SEED_BATCH",
+      "data": {
+        "batch": 1000,
+        "committed": 16110,
+        "ms": 15215.458,
+        "role": "lajur_pilot_a"
+      }
+    },
+    {
+      "kind": "SCALE_SEED_BATCH",
+      "data": {
+        "batch": 1000,
+        "committed": 16110,
+        "ms": 15883.657,
+        "role": "lajur_pilot_b"
+      }
+    },
+    {
+      "kind": "SCALE_SEED_BATCH",
+      "data": {
+        "batch": 1000,
+        "committed": 17110,
+        "ms": 15229.065,
+        "role": "lajur_pilot_a"
+      }
+    },
+    {
+      "kind": "SCALE_SEED_BATCH",
+      "data": {
+        "batch": 1000,
+        "committed": 17110,
+        "ms": 15344.648,
+        "role": "lajur_pilot_b"
+      }
+    },
+    {
+      "kind": "SCALE_SEED_BATCH",
+      "data": {
+        "batch": 1000,
+        "committed": 18110,
+        "ms": 15036.946,
+        "role": "lajur_pilot_a"
+      }
+    },
+    {
+      "kind": "SCALE_SEED_BATCH",
+      "data": {
+        "batch": 1000,
+        "committed": 18110,
+        "ms": 15886.475,
+        "role": "lajur_pilot_b"
+      }
+    },
+    {
+      "kind": "SCALE_SEED_BATCH",
+      "data": {
+        "batch": 1000,
+        "committed": 19110,
+        "ms": 15659.165,
+        "role": "lajur_pilot_a"
+      }
+    },
+    {
+      "kind": "SCALE_SEED_BATCH",
+      "data": {
+        "batch": 1000,
+        "committed": 19110,
+        "ms": 15270.401,
+        "role": "lajur_pilot_b"
+      }
+    },
+    {
+      "kind": "SCALE_SEED_BATCH",
+      "data": {
+        "batch": 1000,
+        "committed": 20110,
+        "ms": 15029.723,
+        "role": "lajur_pilot_a"
+      }
+    },
+    {
+      "kind": "SCALE_SEED_BATCH",
+      "data": {
+        "batch": 890,
+        "committed": 20000,
+        "ms": 13437.987,
+        "role": "lajur_pilot_b"
+      }
+    },
+    {
+      "kind": "SCALE_SEED_TENANT",
+      "data": {
+        "requested": 20000,
+        "role": "lajur_pilot_b",
+        "rows": 20000
+      }
+    },
+    {
+      "kind": "SCALE_SEED_BATCH",
+      "data": {
+        "batch": 1000,
+        "committed": 21110,
+        "ms": 10796.082,
+        "role": "lajur_pilot_a"
+      }
+    },
+    {
+      "kind": "SCALE_SEED_BATCH",
+      "data": {
+        "batch": 1000,
+        "committed": 22110,
+        "ms": 7456.755,
+        "role": "lajur_pilot_a"
+      }
+    },
+    {
+      "kind": "SCALE_SEED_BATCH",
+      "data": {
+        "batch": 1000,
+        "committed": 23110,
+        "ms": 7594.626,
+        "role": "lajur_pilot_a"
+      }
+    },
+    {
+      "kind": "SCALE_SEED_BATCH",
+      "data": {
+        "batch": 1000,
+        "committed": 24110,
+        "ms": 7593.319,
+        "role": "lajur_pilot_a"
+      }
+    },
+    {
+      "kind": "SCALE_SEED_BATCH",
+      "data": {
+        "batch": 1000,
+        "committed": 25110,
+        "ms": 7984.609,
+        "role": "lajur_pilot_a"
+      }
+    },
+    {
+      "kind": "SCALE_SEED_BATCH",
+      "data": {
+        "batch": 1000,
+        "committed": 26110,
+        "ms": 7519.318,
+        "role": "lajur_pilot_a"
+      }
+    },
+    {
+      "kind": "SCALE_SEED_BATCH",
+      "data": {
+        "batch": 1000,
+        "committed": 27110,
+        "ms": 7468.546,
+        "role": "lajur_pilot_a"
+      }
+    },
+    {
+      "kind": "SCALE_SEED_BATCH",
+      "data": {
+        "batch": 1000,
+        "committed": 28110,
+        "ms": 7472.593,
+        "role": "lajur_pilot_a"
+      }
+    },
+    {
+      "kind": "SCALE_SEED_BATCH",
+      "data": {
+        "batch": 1000,
+        "committed": 29110,
+        "ms": 7461.782,
+        "role": "lajur_pilot_a"
+      }
+    },
+    {
+      "kind": "SCALE_SEED_BATCH",
+      "data": {
+        "batch": 1000,
+        "committed": 30110,
+        "ms": 7476.657,
+        "role": "lajur_pilot_a"
+      }
+    },
+    {
+      "kind": "SCALE_SEED_BATCH",
+      "data": {
+        "batch": 1000,
+        "committed": 31110,
+        "ms": 7494.414,
+        "role": "lajur_pilot_a"
+      }
+    },
+    {
+      "kind": "SCALE_SEED_BATCH",
+      "data": {
+        "batch": 1000,
+        "committed": 32110,
+        "ms": 7886.872,
+        "role": "lajur_pilot_a"
+      }
+    },
+    {
+      "kind": "SCALE_SEED_BATCH",
+      "data": {
+        "batch": 1000,
+        "committed": 33110,
+        "ms": 7677.244,
+        "role": "lajur_pilot_a"
+      }
+    },
+    {
+      "kind": "SCALE_SEED_BATCH",
+      "data": {
+        "batch": 1000,
+        "committed": 34110,
+        "ms": 7495.599,
+        "role": "lajur_pilot_a"
+      }
+    },
+    {
+      "kind": "SCALE_SEED_BATCH",
+      "data": {
+        "batch": 1000,
+        "committed": 35110,
+        "ms": 7506.249,
+        "role": "lajur_pilot_a"
+      }
+    },
+    {
+      "kind": "SCALE_SEED_BATCH",
+      "data": {
+        "batch": 1000,
+        "committed": 36110,
+        "ms": 7492.857,
+        "role": "lajur_pilot_a"
+      }
+    },
+    {
+      "kind": "SCALE_SEED_BATCH",
+      "data": {
+        "batch": 1000,
+        "committed": 37110,
+        "ms": 7464.082,
+        "role": "lajur_pilot_a"
+      }
+    },
+    {
+      "kind": "SCALE_SEED_BATCH",
+      "data": {
+        "batch": 1000,
+        "committed": 38110,
+        "ms": 7522.715,
+        "role": "lajur_pilot_a"
+      }
+    },
+    {
+      "kind": "SCALE_SEED_BATCH",
+      "data": {
+        "batch": 1000,
+        "committed": 39110,
+        "ms": 7467.639,
+        "role": "lajur_pilot_a"
+      }
+    },
+    {
+      "kind": "SCALE_SEED_BATCH",
+      "data": {
+        "batch": 1000,
+        "committed": 40110,
+        "ms": 8008.514,
+        "role": "lajur_pilot_a"
+      }
+    },
+    {
+      "kind": "SCALE_SEED_BATCH",
+      "data": {
+        "batch": 1000,
+        "committed": 41110,
+        "ms": 7525.22,
+        "role": "lajur_pilot_a"
+      }
+    },
+    {
+      "kind": "SCALE_SEED_BATCH",
+      "data": {
+        "batch": 1000,
+        "committed": 42110,
+        "ms": 7537.63,
+        "role": "lajur_pilot_a"
+      }
+    },
+    {
+      "kind": "SCALE_SEED_BATCH",
+      "data": {
+        "batch": 1000,
+        "committed": 43110,
+        "ms": 7569.999,
+        "role": "lajur_pilot_a"
+      }
+    },
+    {
+      "kind": "SCALE_SEED_BATCH",
+      "data": {
+        "batch": 1000,
+        "committed": 44110,
+        "ms": 7737.135,
+        "role": "lajur_pilot_a"
+      }
+    },
+    {
+      "kind": "SCALE_SEED_BATCH",
+      "data": {
+        "batch": 1000,
+        "committed": 45110,
+        "ms": 7563.433,
+        "role": "lajur_pilot_a"
+      }
+    },
+    {
+      "kind": "SCALE_SEED_BATCH",
+      "data": {
+        "batch": 1000,
+        "committed": 46110,
+        "ms": 7633.899,
+        "role": "lajur_pilot_a"
+      }
+    },
+    {
+      "kind": "SCALE_SEED_BATCH",
+      "data": {
+        "batch": 1000,
+        "committed": 47110,
+        "ms": 7680.024,
+        "role": "lajur_pilot_a"
+      }
+    },
+    {
+      "kind": "SCALE_SEED_BATCH",
+      "data": {
+        "batch": 1000,
+        "committed": 48110,
+        "ms": 7963.38,
+        "role": "lajur_pilot_a"
+      }
+    },
+    {
+      "kind": "SCALE_SEED_BATCH",
+      "data": {
+        "batch": 1000,
+        "committed": 49110,
+        "ms": 7723.82,
+        "role": "lajur_pilot_a"
+      }
+    },
+    {
+      "kind": "SCALE_SEED_BATCH",
+      "data": {
+        "batch": 1000,
+        "committed": 50110,
+        "ms": 7629.642,
+        "role": "lajur_pilot_a"
+      }
+    },
+    {
+      "kind": "SCALE_SEED_BATCH",
+      "data": {
+        "batch": 1000,
+        "committed": 51110,
+        "ms": 7535.899,
+        "role": "lajur_pilot_a"
+      }
+    },
+    {
+      "kind": "SCALE_SEED_BATCH",
+      "data": {
+        "batch": 1000,
+        "committed": 52110,
+        "ms": 7544.632,
+        "role": "lajur_pilot_a"
+      }
+    },
+    {
+      "kind": "SCALE_SEED_BATCH",
+      "data": {
+        "batch": 1000,
+        "committed": 53110,
+        "ms": 7461.447,
+        "role": "lajur_pilot_a"
+      }
+    },
+    {
+      "kind": "SCALE_SEED_BATCH",
+      "data": {
+        "batch": 1000,
+        "committed": 54110,
+        "ms": 7528.572,
+        "role": "lajur_pilot_a"
+      }
+    },
+    {
+      "kind": "SCALE_SEED_BATCH",
+      "data": {
+        "batch": 1000,
+        "committed": 55110,
+        "ms": 7517.895,
+        "role": "lajur_pilot_a"
+      }
+    },
+    {
+      "kind": "SCALE_SEED_BATCH",
+      "data": {
+        "batch": 1000,
+        "committed": 56110,
+        "ms": 8014.937,
+        "role": "lajur_pilot_a"
+      }
+    },
+    {
+      "kind": "SCALE_SEED_BATCH",
+      "data": {
+        "batch": 1000,
+        "committed": 57110,
+        "ms": 7536.05,
+        "role": "lajur_pilot_a"
+      }
+    },
+    {
+      "kind": "SCALE_SEED_BATCH",
+      "data": {
+        "batch": 1000,
+        "committed": 58110,
+        "ms": 7493.832,
+        "role": "lajur_pilot_a"
+      }
+    },
+    {
+      "kind": "SCALE_SEED_BATCH",
+      "data": {
+        "batch": 1000,
+        "committed": 59110,
+        "ms": 7537.139,
+        "role": "lajur_pilot_a"
+      }
+    },
+    {
+      "kind": "SCALE_SEED_BATCH",
+      "data": {
+        "batch": 1000,
+        "committed": 60110,
+        "ms": 7572.074,
+        "role": "lajur_pilot_a"
+      }
+    },
+    {
+      "kind": "SCALE_SEED_BATCH",
+      "data": {
+        "batch": 1000,
+        "committed": 61110,
+        "ms": 7521.848,
+        "role": "lajur_pilot_a"
+      }
+    },
+    {
+      "kind": "SCALE_SEED_BATCH",
+      "data": {
+        "batch": 1000,
+        "committed": 62110,
+        "ms": 7643.721,
+        "role": "lajur_pilot_a"
+      }
+    },
+    {
+      "kind": "SCALE_SEED_BATCH",
+      "data": {
+        "batch": 1000,
+        "committed": 63110,
+        "ms": 7604.58,
+        "role": "lajur_pilot_a"
+      }
+    },
+    {
+      "kind": "SCALE_SEED_TENANT",
+      "data": {
+        "requested": 63110,
+        "role": "lajur_pilot_a",
+        "rows": 63110
+      }
+    },
+    {
+      "kind": "SCALE_SEED_READY",
+      "data": {
+        "counts": {
+          "lajur_pilot_a": 63110,
+          "lajur_pilot_b": 20000
+        },
+        "read_phase_not_started": true,
+        "seconds": 629.303,
+        "seed_only_cpu_limit": 2
+      }
+    },
+    {
+      "kind": "SCALE_READ_LIMIT",
+      "data": {
+        "cpu": 0.5,
+        "memory_bytes": 500000000,
+        "seed_cpu_not_benchmark": true,
+        "network": "none"
+      }
+    },
+    {
+      "kind": "JOURNAL136_REUSED",
+      "data": {
+        "book_oracle_run": 49823565512,
+        "identity_diagnostic_run": 49879854065,
+        "large_book_parity_run": 49824779095,
+        "reason": "Only GENERAL_SQL changes; Book, identity/auth/session/metadata controls and UI stay exact Beta127; no126 query"
+      }
+    },
+    {
+      "kind": "SCALE_FAILURE",
+      "data": {
+        "frames": [
+          {
+            "file": "runners.py",
+            "function": "run",
+            "line": 118
+          },
+          {
+            "file": "base_events.py",
+            "function": "run_until_complete",
+            "line": 654
+          },
+          {
+            "file": "capacity124.py",
+            "function": "http_cases",
+            "line": 149
+          },
+          {
+            "file": "journal136.py",
+            "function": "verify_and_measure",
+            "line": 49
+          },
+          {
+            "file": "journal136.py",
+            "function": "make_manual",
+            "line": 41
+          },
+          {
+            "file": "jurnal_umum.py",
+            "function": "store",
+            "line": 199
+          },
+          {
+            "file": "connection.py",
+            "function": "execute",
+            "line": 304
+          }
+        ],
+        "message": "Nomor jurnal tidak boleh kosong saat Ubah\nCONTEXT:  PL/pgSQL function lajur.simpan_jurnal_manual35(uuid,integer,uuid,text,jsonb) line 41 at RAISE",
+        "sqlstate": "22023",
+        "type": "InvalidParameterValue"
+      }
+    }
+  ]
+}
