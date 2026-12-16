@@ -53,14 +53,16 @@ class NavigationContracts(unittest.TestCase):
     def test_purchase_navigation_keeps_one_canonical_registry(self):
         from app.pembelian_navigasi67 import destinations
         expected=destinations()
-        for active in ('tagihan','utang'):
-            html=pembelian_web.header(active);tree=Tree(html)
-            self.assertEqual(tree.links,[url for _,url,_ in expected])
-            self.assertNotIn('/pembelian',tree.links)
-            self.assertNotIn('/persediaan/kartu-stok',tree.links)
-            self.assertEqual(tree.currents,['a'])
-            self.assertIn('data-purchase-stage="'+active+'" aria-current="page"',html)
-            self.assertNotIn('tab',tree.roles);self.assertNotIn('tablist',tree.roles)
+        html=pembelian_web.header('tagihan');tree=Tree(html)
+        self.assertEqual(tree.links,[url for _,url,_ in expected])
+        self.assertNotIn('/pembelian',tree.links)
+        self.assertNotIn('/pembelian/utang',tree.links)
+        self.assertNotIn('/persediaan/kartu-stok',tree.links)
+        self.assertEqual(tree.currents,['a'])
+        self.assertIn('data-purchase-stage="tagihan" aria-current="page"',html)
+        self.assertNotIn('tab',tree.roles);self.assertNotIn('tablist',tree.roles)
+        report=Tree(pembelian_web.header('utang'))
+        self.assertEqual(report.navs,[]);self.assertEqual(report.links,[])
 
     def test_invoice_types_remain_siblings_and_reports_stay_in_catalogue(self):
         destinations={'jasa':'/penjualan','barang':'/penjualan/barang'}

@@ -56,6 +56,22 @@ async def browser_checks(manifest,out,origin,log):
           if choice['current']:need(choice['tag']=='SPAN'and choice['href']is None,'Active sales destination must be a non-link label '+name)
           else:need(choice['tag']=='A'and choice['href']==href,'Inactive sales destination must link to its actual page '+name+': '+label)
           if name in expected_type:need(choice['current']==(label==expected_current),'Incorrect active sales destination '+name+': '+label)
+       if name=='purchase-operational':
+        nav=page.locator('#main-content [data-purchase-navigation]')
+        need(await nav.count()==1,'Purchasing operational navigation missing')
+        need(not await nav.locator('a[href="/pembelian/utang"]').count(),'Supplier report remains duplicated inside procurement')
+        for stage,href,label in spec['expected_purchase_stages']:
+         a=nav.locator('a[data-purchase-stage="'+stage+'"]')
+         need(await a.count()==1 and await a.is_visible(),'Operational stage missing '+stage)
+         need(await a.get_attribute('href')==href and(await a.inner_text()).strip()==label,'Operational destination changed '+stage)
+         need((await a.get_attribute('aria-current')=='page')==(stage=='tagihan'),'Incorrect current stage')
+         await a.focus();need(await a.evaluate('(e)=>e===document.activeElement'),'Stage keyboard focus lost')
+         need((await a.bounding_box())['height']>=44,'Stage tap target below44px')
+       if name=='supplier-debt-report':
+        need(not await page.locator('#main-content [data-purchase-navigation]').count(),'Report still shows procurement navigation')
+       if name=='report-purchase-filtered':
+        need(await page.locator('#main-content a[href="/pembelian/utang"]').count()==1,'Laporan lost supplier debt destination')
+        need(await page.locator('#main-content input[name=q]').input_value()=='utang','Catalogue filter value changed')
        if name=='service-list':
         th=await page.locator('#main-content th:visible').all_text_contents()
         need('Status pembukuan'in th,'Bookkeeping status label lost')
@@ -183,6 +199,16 @@ async def browser_checks(manifest,out,origin,log):
       need(not await page.locator('#main-content nav[aria-label="Laporan Penjualan"]').count(),'Duplicate report navigation remains')
       await page.locator('#page-back').click();await page.wait_for_url(origin+'/laporan')
       checks.append(dict(case='page-navigation-add-cancel',width=width,theme=theme,status='PASS_PRESENTATION_ONLY',list_to_form_clicks=2,canonical_steps=['Jasa','Barang','Faktur Jasa sibling Enter','Jasa','Barang','Kembali visible','Jasa','Barang','Tambah','Batal','Laporan catalogue','Piutang Pelanggan Enter','Kembali to Laporan']))
+      # Actual catalogue return context, with an unchanged report URL.
+      filtered='/laporan?q=utang&kategori=Pembelian'
+      await page.goto(origin+filtered)
+      link=page.locator('#main-content a[href="/pembelian/utang"]')
+      await link.focus();await page.keyboard.press('Enter');await page.wait_for_url(origin+'/pembelian/utang')
+      need(not await page.locator('#main-content [data-purchase-navigation]').count(),'Supplier report retained operational tabs')
+      await page.locator('#page-back').wait_for(state='visible')
+      await page.locator('#page-back').focus();await page.keyboard.press('Enter');await page.wait_for_url(origin+filtered)
+      need(await page.locator('#main-content input[name=q]').input_value()=='utang','Supplier report Back lost filter')
+      checks.append(dict(case='supplier-report-catalogue-filtered-back',width=width,theme=theme,status='PASS_PRESENTATION_ONLY'))
       # Controlled fixture409 only: verifies native form submission/error presentation, not accounting validation.
       await page.goto(origin+'/penjualan/'+str(SID))
       await page.locator('.sales-payment summary').click()
@@ -220,7 +246,8 @@ def main():
    self.send_response(spec['status']if status is None else status);self.send_header('Content-Type','text/html; charset=utf-8');self.send_header('Cache-Control','no-store');self.send_header('Content-Length',str(len(raw)));self.end_headers();self.wfile.write(raw)
   def do_GET(self):
    path=urlsplit(self.path).path
-   name=next((n for n,s in manifest['cases'].items()if s['path']==path),None)
+   name=next((n for n,s in manifest['cases'].items()if s['path']==self.path),None)
+   if name is None:name=next((n for n,s in manifest['cases'].items()if s['path']==path),None)
    if path.startswith('/cases/'):name=path.split('/')[-1].removesuffix('.html')
    log.append(dict(method='GET',path=path))
    if name not in manifest['cases']:self.send_error(404);return
