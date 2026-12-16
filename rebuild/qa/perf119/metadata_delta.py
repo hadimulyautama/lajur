@@ -7,20 +7,23 @@ def run(ctx):
  spec=scopes.spec(tuple(sorted(_key(q,p)for q,p,e in _checks())))
  assert spec is not None
  selected,params=spec;rows=[];plans=[]
+ from grouped_catalogue import grouped
+ original=getattr(product,'UNGROUPED_QUERY',product.QUERY)
+ candidate=product.QUERY if hasattr(product,'UNGROUPED_QUERY')else grouped(product.QUERY)
  with ctx['setup'].admin()as c:before=startup76.facts(core,c,time.monotonic()+90)
  for role in('lajur_pilot_a','lajur_pilot_b'):
   with ctx['connect'](role)as c:
    c.prepare_threshold=None
    c.execute('BEGIN ISOLATION LEVEL REPEATABLE READ READ ONLY')
-   expected=c.execute(product.UNGROUPED_QUERY,params).fetchall()
+   expected=c.execute(original,params).fetchall()
    assert len(expected)==len(selected)==31
    for label in('baseline','candidate','candidate','baseline'):
-    query=product.UNGROUPED_QUERY if label=='baseline'else product.QUERY
+    query=original if label=='baseline'else candidate
     for _ in range(10):
      started=time.perf_counter();actual=c.execute(query,params).fetchall();elapsed=1000*(time.perf_counter()-started)
      assert actual==expected
      rows.append(dict(role=role,label=label,ms=elapsed))
-   for label,query in(('baseline',product.UNGROUPED_QUERY),('candidate',product.QUERY)):
+   for label,query in(('baseline',original),('candidate',candidate)):
     result=c.execute('EXPLAIN(ANALYZE,TIMING OFF,BUFFERS,FORMAT JSON)'+query,params).fetchone()[0][0]
     plan=result['Plan']
     plans.append(dict(role=role,label=label,execution_ms=result['Execution Time'],planning_ms=result['Planning Time'],shared_hits=plan.get('Shared Hit Blocks'),shared_reads=plan.get('Shared Read Blocks'),temp_reads=plan.get('Temp Read Blocks'),temp_writes=plan.get('Temp Written Blocks')))
