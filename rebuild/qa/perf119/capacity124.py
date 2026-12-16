@@ -6,6 +6,8 @@ from pathlib import Path
 from unittest.mock import patch
 from uuid import uuid4
 sys.path[:0]=['/app','/qa108/src/rebuild','/qa108/src/rebuild/qa/perf119']
+# Fail before fixture bootstrap if the narrow native delta helper cannot parse.
+__import__('ast').parse(Path(__file__).with_name('summary132.py').read_text())
 def emit(kind,v):print('PERF119_'+kind+'='+json.dumps(v,sort_keys=True,default=str),flush=True)
 def expected_records(url,total):
  if urlsplit(url).path in('/jurnal-umum','/jurnal-manual'):
@@ -95,7 +97,7 @@ def read_phase(ctx,seeded,seeds,seed_seconds):
    if seeded.get(other):check('RLS seed isolation '+role,c.execute('SELECT count(*)FROM lajur.jurnal WHERE id=ANY(%s::uuid[])',(seeded[other],)).fetchone()[0]==0)
    meta['expected_journals']=c.execute('SELECT count(*)FROM lajur.jurnal').fetchone()[0]
    meta['expected_manual']=c.execute("SELECT(SELECT count(DISTINCT akar_id)FROM lajur.jurnal_manual)+(SELECT count(*)FROM lajur.draf d WHERE d.diarsipkan_pada IS NULL AND NOT EXISTS(SELECT FROM lajur.jurnal j WHERE(j.perusahaan_id,j.draf_id)=(d.perusahaan_id,d.id)))").fetchone()[0]
- emit('PERF126_REUSED',dict(large_parity_run=49824779095,independent_oracle_run=49823565512,unchanged_query_plans_run=49815287873,reason='Reuse exact126 product math, large parity and RR append evidence; new physical-plan evidence and ABBA10 only'))
+ emit('PERF126_REUSED',dict(large_parity_run=49824779095,independent_oracle_run=49823565512,unchanged_query_plans_run=49815287873,reason='Reuse exact DETAIL/pager proofs; new SUMMARY132 math/plan and ABBA25 only; no scalar/admission'))
 
  flags=set(re.findall(r"['\"]"+"(LAJUR_[A-Z0-9_]+)"+"['\"]",'\n'.join(p.read_text()for p in Path('/app/app').glob('*.py'))))
  for k in flags:
@@ -143,12 +145,8 @@ def read_phase(ctx,seeded,seeds,seed_seconds):
   return dict(n=len(rows),p50_ms=p('ms',.5),p95_ms=p('ms',.95),p99_ms=p('ms',.99),max_ms=p('ms',1),seconds=round(elapsed,3),requests_per_second=round(len(rows)/elapsed,3),errors=sum(not x['valid']for x in rows),over_1s=sum(x['ms']>1000 for x in rows),median_sql_ms=p('sql_ms',.5),median_connect_ms=p('connect_ms',.5),sql_calls=sorted(set(x['sql_calls']for x in rows)),connects=sorted(set(x['connects']for x in rows)),payload_max=max(x['bytes']for x in rows),statuses={str(s):sum(r['status']==s for r in rows)for s in set(r['status']for r in rows)})
  async def http_cases():
   from app import buku_besar as ledger,catalogue_epoch120 as epoch,buku_besar_web as book_web
-  import ledger125,importlib.util
-  from app import catalogue_reads118 as metadata
-  metadata_original=(metadata.fill,metadata.registries)
-  meta_spec=importlib.util.spec_from_file_location('app._perf127_previous_catalogue',Path('/qa108/src/rebuild/qa/perf119/previous_catalogue128.py'))
-  meta_previous=importlib.util.module_from_spec(meta_spec);sys.modules[meta_spec.name]=meta_previous;meta_spec.loader.exec_module(meta_previous)
-  assert metadata.QUERY==meta_previous.QUERY,'Do not change canonical hash SQL'
+  import ledger125,importlib.util,summary132
+  # Both variants keep exact live#125 metadata; only Book SUMMARY_SQL differs.
   previous_path=Path('/qa108/src/rebuild/qa/perf119/previous_buku_besar126.py')
   spec=importlib.util.spec_from_file_location('app._perf126_previous',previous_path)
   previous=importlib.util.module_from_spec(spec);sys.modules[spec.name]=previous;spec.loader.exec_module(previous)
@@ -157,6 +155,7 @@ def read_phase(ctx,seeded,seeds,seed_seconds):
   assert candidate!=ledger125.BASELINE_SQL
   assert hashlib.sha256(candidate.encode()).hexdigest()=='5c03e2be0fde0232d6237452a99d37448a6bd2db8edac7a7277ff35b78db69c8'
   assert previous.DETAIL_SQL==candidate,'Book query must be unchanged against live#124'
+  summary132.verify(ctx,previous,ledger,large=True)
   proofs=[] # Reuse exact14 large parity checks from49824779095.
   emit('LEDGER125_SQL_PARITY',dict(status='REUSED_EXACT_LARGE_DATASET_PARITY',reused_large_parity_run=49824779095,cases=proofs,reused_independent_oracle_run=49823565512,default_candidate_sha256=hashlib.sha256(candidate.encode()).hexdigest(),original_sha256=hashlib.sha256(ledger125.BASELINE_SQL.encode()).hexdigest()))
   emit('LEDGER126_PLAN_REUSED',dict(run=49827654376,sql_sha256=hashlib.sha256(candidate.encode()).hexdigest(),actual_prefix_history_reads=0,previous_ms=243.086,candidate_ms=99.945,scope='Reuse exact83110 query-plan proof; not HTTP latency'))
@@ -167,7 +166,6 @@ def read_phase(ctx,seeded,seeds,seed_seconds):
    mixed=list(urls.values());case_of={v:k for k,v in urls.items()};phase_records=[];all_rows=[];cold_done=set()
    for order,label in enumerate(('baseline','candidate','candidate','baseline')):
     book_web.domain=previous if label=='baseline'else ledger
-    metadata.fill,metadata.registries=(meta_previous.fill,meta_previous.registries)if label=='baseline'else metadata_original
     epoch.clear();identity_pool118.close_idle()
     # Matched cold burst per variant, then matched role/account warmup.
     if label not in cold_done:
@@ -199,7 +197,6 @@ def read_phase(ctx,seeded,seeds,seed_seconds):
     record=dict(label=label,order=order,concurrency=25,resources_before=before,resources_after=after,pg_before=before_pg,pg_after=after_pg,per_case=per_case,**summary(rows,elapsed))
     emit('LEDGER125_BURST',record);phase_records.append(record);all_rows.extend(dict(r,label=label)for r in rows)
    book_web.domain=ledger
-   metadata.fill,metadata.registries=metadata_original
    # Verify the actual full-page and progressive-panel entry points and pager.
    meta=seeds['lajur_pilot_a'];headers={'cookie':'lajur_session='+meta['token']+'; lajur_csrf='+meta['csrf'],'x-lajur-company':str(meta['company'])}
    from html.parser import HTMLParser
@@ -317,7 +314,7 @@ def read_phase(ctx,seeded,seeds,seed_seconds):
   finally:stop.set();thread.join(3);identity_pool118.close_idle()
  after_db=stats()
  with ctx['setup'].admin()as c:c.execute('DELETE FROM lajur.sesi WHERE id_hash=ANY(%s)',(owned_sessions,))
- emit('FOCUSED_RESULT',dict(status='VERIFIED128_MATCHED_SCALAR_25_READ_DELTA_NOT_FULL_CAPACITY_ACCEPTANCE',seeded={k:len(v)for k,v in seeded.items()},seed_seconds=seed_seconds,checks=checks,pg_before=before_db,pg_after=after_db,peak_connections=max((x['connections']for x in resource_samples),default=0),peak_active=max((x['active']for x in resource_samples),default=0),peak_memory_bytes=max((x['memory']for x in resource_samples),default=0),peak_lock_waits=max((x['lock_waits']for x in resource_samples),default=0),peak_idle_transaction=max((x['idle_tx']for x in resource_samples),default=0),beta_changed=False,full_ci=False,limits=['Owned .5CPU/500MB combines application, PostgreSQL and test client unlike separate hosted services','Two existing human principals, concurrent virtual clients; not100 distinct people/tenants','Canonical legacy journal growth; commercial documents/assets/stock remain the original small fixture, not a mixed million-row workload','Cold means process/metadata first access, not OS cache eviction','Warm5 and burst20-100 observations are exploratory, not stable p99/SLA proof','No interactive browser, network RTT, real TLS or Rust report proxy claimed','1million/10million and heavy full-module scales remain unmeasured']))
+ emit('FOCUSED_RESULT',dict(status='VERIFIED132_MATCHED_SUMMARY_25_READ_DELTA_NOT_FULL_CAPACITY_ACCEPTANCE',seeded={k:len(v)for k,v in seeded.items()},seed_seconds=seed_seconds,checks=checks,pg_before=before_db,pg_after=after_db,peak_connections=max((x['connections']for x in resource_samples),default=0),peak_active=max((x['active']for x in resource_samples),default=0),peak_memory_bytes=max((x['memory']for x in resource_samples),default=0),peak_lock_waits=max((x['lock_waits']for x in resource_samples),default=0),peak_idle_transaction=max((x['idle_tx']for x in resource_samples),default=0),beta_changed=False,full_ci=False,limits=['Owned .5CPU/500MB combines application, PostgreSQL and test client unlike separate hosted services','Two existing human principals, concurrent virtual clients; not100 distinct people/tenants','Canonical legacy journal growth; commercial documents/assets/stock remain the original small fixture, not a mixed million-row workload','Cold means process/metadata first access, not OS cache eviction','Warm5 and burst20-100 observations are exploratory, not stable p99/SLA proof','No interactive browser, network RTT, real TLS or Rust report proxy claimed','1million/10million and heavy full-module scales remain unmeasured']))
 
 def inside_read():
  from datetime import date
@@ -337,7 +334,16 @@ if __name__=='__main__':
   for url,total,wanted in(('/jurnal-manual?per_page=20',1,1),('/jurnal-manual?per_page=20',0,0),('/jurnal-umum?per_page=20',20002,20),('/jurnal-umum?per_page=20&page=1001',20002,2),('/jurnal-umum?per_page=20&page=3155',20002,0),('/buku-besar?per_page=20&baris_per_page=20',20002,20)):
    assert expected_records(url,total)==wanted, 'Exact query keys must distinguish per_page from page'
   if sys.argv[1:]==['--seed']:
-   import native_combined119;native_combined119.inside(seed)
+   import native_combined119
+   def preflight_then_seed(ctx):
+    import importlib.util,summary132
+    from app import buku_besar as candidate
+    path=Path('/qa108/src/rebuild/qa/perf119/previous_buku_besar126.py')
+    spec=importlib.util.spec_from_file_location('app._summary132_previous',path)
+    previous=importlib.util.module_from_spec(spec);sys.modules[spec.name]=previous;spec.loader.exec_module(previous)
+    summary132.verify(ctx,previous,candidate,large=False)
+    seed(ctx)
+   native_combined119.inside(preflight_then_seed)
   elif sys.argv[1:]==['--read']:inside_read()
   else:raise ValueError('Owned staged profile only')
  except BaseException as error:
