@@ -1,0 +1,254 @@
+{
+  "status": "RELEASED",
+  "release": 114,
+  "commit": "1c9cb6dcc20d69752cc5424d6e580f48b7825a48",
+  "tree": "608985bb118268e09bad11a92e42749aa42b2662",
+  "candidate": "c7e09233650eff054d2d6f8296b10265c31a6829",
+  "deployment": "a1ab0787-76d5-4257-9ec3-9decd7789472",
+  "deployment_status": "SUCCESS",
+  "schema": "0076",
+  "database_unchanged": "298feac5-9b95-44aa-b6f1-5d906c089365",
+  "worker_observation": {
+    "environment": {
+      "id": "d88245f4-e0cc-4040-83ea-4ea6406ff50b",
+      "name": "accounting"
+    },
+    "range": {
+      "start": "2026-12-16T03:13:30.000Z",
+      "end": "2026-12-16T03:19:29.397Z"
+    },
+    "resultType": "rows",
+    "warnings": [],
+    "rows": {
+      "columns": [
+        {
+          "name": "timestamp",
+          "type": "text"
+        },
+        {
+          "name": "message",
+          "type": "text"
+        }
+      ],
+      "rows": [
+        [
+          "2026-12-16 03:14:07.805",
+          "INFO:     100.64.0.1:45257 - \"GET /health HTTP/1.1\" 200 OK"
+        ],
+        [
+          "2026-12-16 03:14:07.290",
+          "INFO:     aset62_tick_completed {'selected': 0, 'committed': 0, 'failed': 0, 'conflicts': 0, 'errors': 0, 'timed_out': False, 'phase': 'complete', 'metadata_ms': 4693.496, 'eligible_roles': 2, 'scanned_roles': 2, 'health_updates': 2, 'health_errors': 0}"
+        ],
+        [
+          "2026-12-16 03:14:06.956",
+          "INFO:     prepaid41_tick_completed {'selected': 0, 'committed': 0, 'failed': 0, 'conflicts': 0, 'errors': 0, 'timed_out': False, 'phase': 'complete', 'metadata_ms': 4620.819, 'eligible_roles': 2, 'scanned_roles': 2, 'health_updates': 2, 'health_errors': 0}"
+        ],
+        [
+          "2026-12-16 03:14:06.942",
+          "INFO:     biaya58_tick_completed {'selected': 0, 'committed': 0, 'failed': 0, 'conflicts': 0, 'errors': 0, 'timed_out': False, 'phase': 'complete', 'metadata_ms': 4684.219, 'eligible_roles': 2, 'scanned_roles': 2, 'health_updates': 2, 'health_errors': 0}"
+        ],
+        [
+          "2026-12-16 03:14:06.942",
+          "INFO:     recurring41_tick_completed {'selected': 0, 'committed': 0, 'failed': 0, 'conflicts': 0, 'errors': 0, 'timed_out': False, 'phase': 'complete', 'metadata_ms': 4628.951, 'eligible_roles': 2, 'scanned_roles': 2, 'health_updates': 2, 'health_errors': 0}"
+        ]
+      ],
+      "olderCursor": "eyJ2IjoxLCJzIjoibG9ncyIsImUiOiJkODgyNDVmNC1lMGNjLTQwNDAtODNlYS00ZWE2NDA2ZmY1MGIiLCJ0IjoiMjAyNi0xMi0xNiAwMzoxNDowNi45NDIiLCJrIjoiMTcxMzUwMTcwNyJ9",
+      "newerCursor": "eyJ2IjoxLCJzIjoibG9ncyIsImUiOiJkODgyNDVmNC1lMGNjLTQwNDAtODNlYS00ZWE2NDA2ZmY1MGIiLCJ0IjoiMjAyNi0xMi0xNiAwMzoxNDowNy44MDUiLCJrIjoiMTcxMzUwMTk5NCJ9",
+      "hasMore": {
+        "older": false,
+        "newer": false
+      }
+    }
+  },
+  "db_errors": {
+    "environment": {
+      "id": "d88245f4-e0cc-4040-83ea-4ea6406ff50b",
+      "name": "accounting"
+    },
+    "range": {
+      "start": "2026-12-16T03:13:30.000Z",
+      "end": "2026-12-16T03:19:29.454Z"
+    },
+    "resultType": "rows",
+    "warnings": [],
+    "rows": {
+      "columns": [
+        {
+          "name": "timestamp",
+          "type": "text"
+        },
+        {
+          "name": "message",
+          "type": "text"
+        }
+      ],
+      "rows": [],
+      "olderCursor": null,
+      "newerCursor": null,
+      "hasMore": {
+        "older": false,
+        "newer": false
+      }
+    }
+  },
+  "native_run": 49707014962,
+  "native_checks": 24,
+  "metrics": [
+    {
+      "route": "/jurnal-manual",
+      "baseline_ms": {
+        "maximum": 1196.293,
+        "n": 20,
+        "p50": 1096.612,
+        "p95": 1194.295,
+        "p99": 1196.293
+      },
+      "candidate_ms": {
+        "maximum": 1010.593,
+        "n": 20,
+        "p50": 927.969,
+        "p95": 1005.749,
+        "p99": 1010.593
+      },
+      "p95_gain_pct": 15.79,
+      "queries": [
+        62,
+        62
+      ],
+      "connections": [
+        8,
+        8
+      ],
+      "rows": [
+        21
+      ]
+    },
+    {
+      "route": "/jurnal-umum",
+      "baseline_ms": {
+        "maximum": 1197.805,
+        "n": 20,
+        "p50": 1104.571,
+        "p95": 1185.317,
+        "p99": 1197.805
+      },
+      "candidate_ms": {
+        "maximum": 1077.408,
+        "n": 20,
+        "p50": 980.641,
+        "p95": 1025.837,
+        "p99": 1077.408
+      },
+      "p95_gain_pct": 13.45,
+      "queries": [
+        62,
+        62
+      ],
+      "connections": [
+        8,
+        8
+      ],
+      "rows": [
+        21
+      ]
+    },
+    {
+      "route": "/pembelian-aset",
+      "baseline_ms": {
+        "maximum": 1401.55,
+        "n": 20,
+        "p50": 1078.073,
+        "p95": 1182.072,
+        "p99": 1401.55
+      },
+      "candidate_ms": {
+        "maximum": 1065.99,
+        "n": 20,
+        "p50": 965.421,
+        "p95": 1003.386,
+        "p99": 1065.99
+      },
+      "p95_gain_pct": 15.12,
+      "queries": [
+        58,
+        58
+      ],
+      "connections": [
+        8,
+        8
+      ],
+      "rows": [
+        0
+      ]
+    },
+    {
+      "route": "/pembelian/tagihan?native=1",
+      "baseline_ms": {
+        "maximum": 1395.166,
+        "n": 20,
+        "p50": 1198.574,
+        "p95": 1285.458,
+        "p99": 1395.166
+      },
+      "candidate_ms": {
+        "maximum": 1181.299,
+        "n": 20,
+        "p50": 1104.883,
+        "p95": 1178.442,
+        "p99": 1181.299
+      },
+      "p95_gain_pct": 8.33,
+      "queries": [
+        71,
+        71
+      ],
+      "connections": [
+        8,
+        8
+      ],
+      "rows": [
+        0
+      ]
+    }
+  ],
+  "checks": [
+    {
+      "name": "targeted-units (bukan CI penuh)",
+      "status": "completed",
+      "conclusion": "success",
+      "details_url": "https://github.com/hadimulyautama/lajur/actions/runs/49707024384/job/153118044296"
+    },
+    {
+      "name": "sales-ui (terarah, fixture tampilan)",
+      "status": "completed",
+      "conclusion": "success",
+      "details_url": "https://github.com/hadimulyautama/lajur/actions/runs/49707024384/job/153118043894"
+    },
+    {
+      "name": "catalogue-native",
+      "status": "completed",
+      "conclusion": "success",
+      "details_url": "https://github.com/hadimulyautama/lajur/actions/runs/49707014962/job/153118014911"
+    }
+  ],
+  "artifact": [
+    {
+      "id": 16957788649,
+      "digest": "sha256:1306b3eb69828b85a333cbe2a8383eda770b84b00aa32c44863ea5d13b19c331",
+      "size": 121303
+    }
+  ],
+  "cleanup_verified": true,
+  "full_ci": false,
+  "limitations": [
+    "ASGI TestClient plus real socket-only PostgreSQL; not public-network or TLS latency",
+    "No browser or Rust code delta; prior exact proofs reused",
+    "Cold database/100k/1m/10m/concurrency-scale matrix not measured",
+    "p99 at n20 is sample maximum, not a stable production tail",
+    "Worker code unchanged: reuse exact11313 checks, no new worker speed claim",
+    "Purchase lists empty in seed; not large-volume test",
+    "No authenticated hosted visual smoke or public TLS latency proof",
+    "Quiet subsequent worker logs mean absence of errors, not posting or fresh per-poll heartbeat",
+    "No independently sampled PG CPU/RAM reduction; target250ms remains unmet"
+  ]
+}
