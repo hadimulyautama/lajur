@@ -1,14 +1,14 @@
-name: Lajur — canonical-element native delta
+name: Lajur — queued canonical-element worker delta
 on:
   push:
     branches: ['diag/perf115-catalogue']
 permissions:
   contents: read
 concurrency:
-  group: lajur-perf115-worker
+  group: lajur-perf115worker-worker
   cancel-in-progress: false
 jobs:
-  catalogue-native:
+  worker-budget-native:
     if: github.event_name == 'push' && github.ref == 'refs/heads/diag/perf115-catalogue' && github.repository == 'hadimulyautama/lajur' && github.event.repository.private
     runs-on: ubuntu-24.04
     timeout-minutes: 20
@@ -20,35 +20,28 @@ jobs:
           persist-credentials: false
       - name: Build unchanged sealed schema76 fixture, not a deployment
         env:
-          IMAGE: lajur-perf115:${{ github.run_id }}-${{ github.run_attempt }}
+          IMAGE: lajur-perf115worker:${{ github.run_id }}-${{ github.run_attempt }}
         run: docker build --platform linux/amd64 -f rebuild/Dockerfile.pg-runtime76 -t "$IMAGE" .
-      - name: Fixture-only HTTP dependencies
-        env:
-          WHEELS: ${{ runner.temp }}/lajur-perf115-wheels
-        run: |
-          mkdir -m 755 "$WHEELS"
-          python3 -m pip download --only-binary=:all: --no-deps -d "$WHEELS" httpx==0.28.1 httpcore==1.0.9 certifi
-      - name: Changed SQL oracle, ABBA native HTTP; reuse unchanged worker/UI proofs
+      - name: Only new projection queue, layout fallback and cancellation delta; reuse HTTP run49710184838
         env:
           CANDIDATE_SHA: ${{ github.sha }}
-          PERF115_IMAGE: lajur-perf115:${{ github.run_id }}-${{ github.run_attempt }}
-          PERF115_WHEELS: ${{ runner.temp }}/lajur-perf115-wheels
-          PROFILE_OUT: ${{ runner.temp }}/lajur-perf115
-        run: python3 -B rebuild/qa/perf115/catalogue.py
+          PERF115WORKER_IMAGE: lajur-perf115worker:${{ github.run_id }}-${{ github.run_attempt }}
+          PROFILE_OUT: ${{ runner.temp }}/lajur-perf115worker
+        run: python3 -B rebuild/qa/perf115/worker.py
       - name: Verify owned fixture cleanup
         if: always()
-        run: python3 -B rebuild/qa/perf115/catalogue.py --cleanup
+        run: python3 -B rebuild/qa/perf115/worker.py --cleanup
       - name: Retain sanitized new regression evidence
         if: always()
         uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
         with:
-          name: perf115-${{ github.sha }}
-          path: ${{ runner.temp }}/lajur-perf115
+          name: perf115worker-${{ github.sha }}
+          path: ${{ runner.temp }}/lajur-perf115worker
           retention-days: 1
           if-no-files-found: error
       - name: Remove owned image tag
         if: always()
         env:
-          IMAGE: lajur-perf115:${{ github.run_id }}-${{ github.run_attempt }}
+          IMAGE: lajur-perf115worker:${{ github.run_id }}-${{ github.run_attempt }}
         run: |
           if docker image inspect "$IMAGE" >/dev/null 2>&1; then docker image rm "$IMAGE"; fi
