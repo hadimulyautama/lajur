@@ -1,0 +1,273 @@
+{
+  "source": "4827e7433b15fe19e209a0306900391cb1231cf8",
+  "result": {
+    "beta_changed": false,
+    "canonical_facts_unchanged": true,
+    "canonical_hashes": 31,
+    "full_ci": false,
+    "limits": [
+      "Owned PG18.7 .5CPU/500MB, two principals, five separate connections each",
+      "Same production119 SQL, RRRO, prepare=False; first versus subsequent executions",
+      "Local peer test seam, not real TLS connection acquisition or production pooling",
+      "No request validation removed, no product/pool/config/DDL changes"
+    ],
+    "raw_samples": [
+      {
+        "connect_ms": 3.918,
+        "cycle": 0,
+        "position": 1,
+        "role": "lajur_pilot_a",
+        "sql_ms": 1592.592
+      },
+      {
+        "connect_ms": 3.918,
+        "cycle": 0,
+        "position": 2,
+        "role": "lajur_pilot_a",
+        "sql_ms": 1429.982
+      },
+      {
+        "connect_ms": 3.918,
+        "cycle": 0,
+        "position": 3,
+        "role": "lajur_pilot_a",
+        "sql_ms": 1487.974
+      },
+      {
+        "connect_ms": 3.474,
+        "cycle": 1,
+        "position": 1,
+        "role": "lajur_pilot_a",
+        "sql_ms": 1511.299
+      },
+      {
+        "connect_ms": 3.474,
+        "cycle": 1,
+        "position": 2,
+        "role": "lajur_pilot_a",
+        "sql_ms": 1575.828
+      },
+      {
+        "connect_ms": 3.474,
+        "cycle": 1,
+        "position": 3,
+        "role": "lajur_pilot_a",
+        "sql_ms": 1495.694
+      },
+      {
+        "connect_ms": 3.509,
+        "cycle": 2,
+        "position": 1,
+        "role": "lajur_pilot_a",
+        "sql_ms": 1517.995
+      },
+      {
+        "connect_ms": 3.509,
+        "cycle": 2,
+        "position": 2,
+        "role": "lajur_pilot_a",
+        "sql_ms": 1478.071
+      },
+      {
+        "connect_ms": 3.509,
+        "cycle": 2,
+        "position": 3,
+        "role": "lajur_pilot_a",
+        "sql_ms": 1428.017
+      },
+      {
+        "connect_ms": 58.297,
+        "cycle": 3,
+        "position": 1,
+        "role": "lajur_pilot_a",
+        "sql_ms": 1511.548
+      },
+      {
+        "connect_ms": 58.297,
+        "cycle": 3,
+        "position": 2,
+        "role": "lajur_pilot_a",
+        "sql_ms": 1430.727
+      },
+      {
+        "connect_ms": 58.297,
+        "cycle": 3,
+        "position": 3,
+        "role": "lajur_pilot_a",
+        "sql_ms": 1673.553
+      },
+      {
+        "connect_ms": 78.6,
+        "cycle": 4,
+        "position": 1,
+        "role": "lajur_pilot_a",
+        "sql_ms": 1628.804
+      },
+      {
+        "connect_ms": 78.6,
+        "cycle": 4,
+        "position": 2,
+        "role": "lajur_pilot_a",
+        "sql_ms": 404.452
+      },
+      {
+        "connect_ms": 78.6,
+        "cycle": 4,
+        "position": 3,
+        "role": "lajur_pilot_a",
+        "sql_ms": 404.117
+      },
+      {
+        "connect_ms": 5.207,
+        "cycle": 0,
+        "position": 1,
+        "role": "lajur_pilot_b",
+        "sql_ms": 489.921
+      },
+      {
+        "connect_ms": 5.207,
+        "cycle": 0,
+        "position": 2,
+        "role": "lajur_pilot_b",
+        "sql_ms": 400.275
+      },
+      {
+        "connect_ms": 5.207,
+        "cycle": 0,
+        "position": 3,
+        "role": "lajur_pilot_b",
+        "sql_ms": 403.459
+      },
+      {
+        "connect_ms": 3.387,
+        "cycle": 1,
+        "position": 1,
+        "role": "lajur_pilot_b",
+        "sql_ms": 490.064
+      },
+      {
+        "connect_ms": 3.387,
+        "cycle": 1,
+        "position": 2,
+        "role": "lajur_pilot_b",
+        "sql_ms": 405.636
+      },
+      {
+        "connect_ms": 3.387,
+        "cycle": 1,
+        "position": 3,
+        "role": "lajur_pilot_b",
+        "sql_ms": 399.936
+      },
+      {
+        "connect_ms": 3.501,
+        "cycle": 2,
+        "position": 1,
+        "role": "lajur_pilot_b",
+        "sql_ms": 489.734
+      },
+      {
+        "connect_ms": 3.501,
+        "cycle": 2,
+        "position": 2,
+        "role": "lajur_pilot_b",
+        "sql_ms": 404.236
+      },
+      {
+        "connect_ms": 3.501,
+        "cycle": 2,
+        "position": 3,
+        "role": "lajur_pilot_b",
+        "sql_ms": 401.604
+      },
+      {
+        "connect_ms": 3.469,
+        "cycle": 3,
+        "position": 1,
+        "role": "lajur_pilot_b",
+        "sql_ms": 490.26
+      },
+      {
+        "connect_ms": 3.469,
+        "cycle": 3,
+        "position": 2,
+        "role": "lajur_pilot_b",
+        "sql_ms": 405.35
+      },
+      {
+        "connect_ms": 3.469,
+        "cycle": 3,
+        "position": 3,
+        "role": "lajur_pilot_b",
+        "sql_ms": 400.53
+      },
+      {
+        "connect_ms": 3.536,
+        "cycle": 4,
+        "position": 1,
+        "role": "lajur_pilot_b",
+        "sql_ms": 490.603
+      },
+      {
+        "connect_ms": 3.536,
+        "cycle": 4,
+        "position": 2,
+        "role": "lajur_pilot_b",
+        "sql_ms": 403.5
+      },
+      {
+        "connect_ms": 3.536,
+        "cycle": 4,
+        "position": 3,
+        "role": "lajur_pilot_b",
+        "sql_ms": 399.295
+      }
+    ],
+    "status": "VERIFIED_COLD_BACKEND_METADATA_DIAGNOSTIC_ONLY",
+    "summaries": [
+      {
+        "max_ms": 1628.804,
+        "n": 5,
+        "p50_ms": 1517.995,
+        "position": 1,
+        "role": "lajur_pilot_a"
+      },
+      {
+        "max_ms": 1575.828,
+        "n": 5,
+        "p50_ms": 1430.727,
+        "position": 2,
+        "role": "lajur_pilot_a"
+      },
+      {
+        "max_ms": 1673.553,
+        "n": 5,
+        "p50_ms": 1487.974,
+        "position": 3,
+        "role": "lajur_pilot_a"
+      },
+      {
+        "max_ms": 490.603,
+        "n": 5,
+        "p50_ms": 490.064,
+        "position": 1,
+        "role": "lajur_pilot_b"
+      },
+      {
+        "max_ms": 405.636,
+        "n": 5,
+        "p50_ms": 404.236,
+        "position": 2,
+        "role": "lajur_pilot_b"
+      },
+      {
+        "max_ms": 403.459,
+        "n": 5,
+        "p50_ms": 400.53,
+        "position": 3,
+        "role": "lajur_pilot_b"
+      }
+    ]
+  },
+  "cleanup_verified": true
+}
