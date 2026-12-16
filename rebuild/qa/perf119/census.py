@@ -52,7 +52,7 @@ def main():
                     aliases[module][alias.asname or alias.name]=prefix+'.'+alias.name
             elif isinstance(node,ast.Import):
                 for alias in node.names:aliases[module][alias.asname or alias.name]=alias.name
-            elif isinstance(node,(ast.Assign,ast.AnnAssign)):
+            elif isinstance(node,(ast.Assign,ast.AnnAssign)) and parents.get(node)is tree:
                 value=literal(node.value)
                 targets=node.targets if isinstance(node,ast.Assign)else[node.target]
                 if isinstance(value,str):
@@ -85,12 +85,14 @@ def main():
             raw=name(node.func)
             callee=target(module,key,node.func)
             if callee in functions:calls.append(callee)
-            in_loop=False;p=parents.get(node)
+            in_loop=False;child=node;p=parents.get(node)
             while p is not None and p is not fn:
-                if isinstance(p,(ast.For,ast.AsyncFor,ast.While,ast.comprehension,ast.ListComp,ast.SetComp,ast.DictComp,ast.GeneratorExp)):in_loop=True
-                p=parents.get(p)
+                if isinstance(p,(ast.For,ast.AsyncFor))and child is not p.iter:in_loop=True
+                elif isinstance(p,ast.While):in_loop=True
+                elif isinstance(p,(ast.ListComp,ast.SetComp,ast.DictComp,ast.GeneratorExp))and child not in [g.iter for g in p.generators]:in_loop=True
+                child=p;p=parents.get(p)
             if in_loop and callee in functions:loop_calls.append(callee)
-            if raw.endswith('._principal')or raw=='_principal':
+            if raw.rsplit('.',1)[-1]in('_principal','principal'):
                 opts={kw.arg:literal(kw.value)for kw in node.keywords}
                 snapshots.append({'line':node.lineno,'read_snapshot':opts.get('read_snapshot')is True,'preview_snapshot':opts.get('preview_snapshot')is True})
             if raw.endswith('.execute')or raw.endswith('.executemany'):
