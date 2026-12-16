@@ -38,12 +38,14 @@ async def browser_checks(manifest,out,origin,log):
         const extract=label=>{const nav=document.querySelector('#main-content nav[aria-label="'+label+'"]');if(!nav)return null;return[...nav.querySelectorAll(':scope > a,:scope > [aria-current="page"],li > a,li > [aria-current="page"]')].map(e=>({label:[...e.childNodes].filter(n=>n.nodeType===Node.TEXT_NODE).map(n=>n.textContent).join('').trim(),tag:e.tagName,href:e.getAttribute('href'),current:e.getAttribute('aria-current')==='page'}));};
         return{types:extract('Jenis Tagihan'),reports:extract('Laporan Penjualan')};
        }""")
-       expected_type={'service-list':'Faktur Jasa','service-list-empty':'Faktur Jasa','service-list-failed':'Faktur Jasa','goods-list':'Faktur Barang','goods-detail':'Faktur Barang','goods-form':'Faktur Barang','receivables':None,'service-deleted-list':None}
+       expected_type={'service-list':'Faktur Jasa','service-list-empty':'Faktur Jasa','service-list-failed':'Faktur Jasa','goods-list':'Faktur Barang','goods-detail':'Faktur Barang','goods-form':'Faktur Barang','service-deleted-list':None}
        if name in expected_type:
-        need(page_choices['types']is not None and page_choices['reports']is not None,'Invoice-type/report navigation missing '+name)
+        need(page_choices['types']is not None,'Invoice-type navigation missing '+name)
+       need(page_choices['reports']is None,'General report navigation must be centralized '+name)
+       if name in ('receivables','report-catalog'):need(page_choices['types']is None,'Operational invoice tabs must not appear on a report '+name)
        if page_choices['types']is not None or page_choices['reports']is not None:
         metrics['sales_page_choices']=page_choices
-        families=[('types',[('Faktur Jasa','/penjualan'),('Faktur Barang','/penjualan/barang')],expected_type.get(name)),('reports',[('Umur Piutang','/penjualan/piutang')],'Umur Piutang'if name=='receivables'else None)]
+        families=[('types',[('Faktur Jasa','/penjualan'),('Faktur Barang','/penjualan/barang')],expected_type.get(name))]
         for family,destinations,expected_current in families:
          choices=page_choices[family]
          need(choices is not None and len(choices)==len(destinations),'Incorrect semantic navigation grouping '+name+': '+family)
@@ -169,13 +171,15 @@ async def browser_checks(manifest,out,origin,log):
       await page.wait_for_url(origin+'/penjualan/barang')
       await page.get_by_role('link',name='Tambah Faktur Barang',exact=True).click();await page.wait_for_url(origin+'/penjualan/barang/baru')
       await page.locator('#main-content a[data-stock-cancel]:visible').click();await page.wait_for_url(origin+'/penjualan/barang')
-      # Receivables is a report; both invoice types remain actual links there.
-      for destination in ('/penjualan','/penjualan/barang'):
-       await page.goto(origin+'/penjualan/piutang')
-       link=page.locator('#main-content nav[aria-label="Jenis Tagihan"] a[href="'+destination+'"]')
-       await link.focus();await page.keyboard.press('Enter')
-       await page.wait_for_url(origin+destination)
-      checks.append(dict(case='page-navigation-add-cancel',width=width,theme=theme,status='PASS_PRESENTATION_ONLY',list_to_form_clicks=2,canonical_steps=['Jasa','Barang','Faktur Jasa sibling Enter','Jasa','Barang','Kembali visible','Jasa','Barang','Tambah','Batal','Piutang report','Jasa Enter','Piutang report','Barang Enter']))
+      # General reports start in Laporan; report pages have no invoice tabs.
+      await page.goto(origin+'/laporan')
+      link=page.locator('#main-content a[href="/penjualan/piutang"]')
+      await link.focus();await page.keyboard.press('Enter')
+      await page.wait_for_url(origin+'/penjualan/piutang')
+      need(not await page.locator('#main-content nav[aria-label="Jenis Tagihan"]').count(),'Report still renders operational invoice tabs')
+      need(not await page.locator('#main-content nav[aria-label="Laporan Penjualan"]').count(),'Duplicate report navigation remains')
+      await page.locator('#page-back').click();await page.wait_for_url(origin+'/laporan')
+      checks.append(dict(case='page-navigation-add-cancel',width=width,theme=theme,status='PASS_PRESENTATION_ONLY',list_to_form_clicks=2,canonical_steps=['Jasa','Barang','Faktur Jasa sibling Enter','Jasa','Barang','Kembali visible','Jasa','Barang','Tambah','Batal','Laporan catalogue','Piutang Pelanggan Enter','Kembali to Laporan']))
       # Controlled fixture409 only: verifies native form submission/error presentation, not accounting validation.
       await page.goto(origin+'/penjualan/'+str(SID))
       await page.locator('.sales-payment summary').click()

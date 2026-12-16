@@ -52,7 +52,9 @@ def session_for(request):
 
 
 def header(tab,owner=None):
-    primary=(('stok','/persediaan/stok','Stok'),('kartu-stok','/persediaan/kartu-stok','Riwayat Mutasi'),('transfer','/persediaan/transfer','Transfer Gudang'))
+    if tab == 'kartu-stok':
+        return STYLES  # Shared report header/breadcrumb owns this destination.
+    primary=(('stok','/persediaan/stok','Stok'),('transfer','/persediaan/transfer','Transfer Gudang'))
     setup=(('gudang','/persediaan/gudang','Gudang'),('barang','/persediaan/barang','Profil persediaan'),('saldo-awal','/persediaan/saldo-awal','Saldo Awal'))
     tabs=halaman('Persediaan',primary,tab)
     settings='<details'+(' open'if tab in('gudang','barang','saldo-awal')else'')+'><summary>Pengaturan Persediaan</summary>'+halaman('Pengaturan Persediaan',setup,tab)+'</details>'

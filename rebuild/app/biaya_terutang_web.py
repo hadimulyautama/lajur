@@ -177,7 +177,7 @@ def _daftar(request, q, page, *, path, session):
     controls = ('<p class="subtitle">Catat biaya yang dibayar sekarang atau nanti. '
                 'Pembayaran yang sudah diposting terlihat di Kas &amp; Bank.</p>'
                 f'<div class="actions"><a class="action" href="{biaya_nav.NEW}">Tambah biaya</a>'
-                f'<a href="{BASE}/laporan">Laporan utang pemasok</a></div>'
+                '</div>'
                 f'<section class="panel"><form method="get" action="{path}">'
                 + field('q', 'Cari pemasok atau keterangan', {'q': q}, 'type="search" maxlength="100"')
                 + '<button>Cari biaya</button></form></section>')

@@ -75,7 +75,7 @@ def daftar_dokumen(request, session, q='', page=1):
             contacts=conn.execute("SELECT id::text,nama FROM lajur.kontak WHERE aktif OR id::text=%s ORDER BY(id::text=%s)DESC,lower(nama),id LIMIT 80",(person,person)).fetchall()
         return '<div class="biaya-surface">'+notice+filters(contacts)+table(rows)+navigate('/biaya',page,len(rows)>list_size(),query)+'</div>'
     fixed=(ui69.STYLES+ui69.tabs('biaya')+'<div class="biaya-surface"><div class="biaya-page-header"><p>Catat dan pantau pengeluaran perusahaan.</p><a class="action" href="'+URL+'/baru">'+ui69.icon('plus')+'Tambah Biaya</a></div>'
-       '<details class="biaya-history"><summary>Laporan dan riwayat</summary><div class="biaya-toolbar"><a href="'+URL+'/laporan">Saldo utang per item</a><a href="/biaya/riwayat-dihapus">Riwayat dihapus</a><a href="/biaya-terutang">Biaya format sebelumnya</a></div></details></div>')
+       '<details class="biaya-history"><summary>Riwayat</summary><div class="biaya-toolbar"><a href="/biaya/riwayat-dihapus">Riwayat dihapus</a><a href="/biaya-terutang">Biaya format sebelumnya</a></div></details></div>')
     return web._stream_page('Biaya',session,request,load,'<div class="biaya-surface">'+filters(loading=True)+table()+'</div>',fixed=fixed)
 
 
@@ -604,7 +604,7 @@ def _posted(row, ident, items, history, *, version=None, versions=(),numbers=Non
         +ui69.metrics(total,None if superseded else total-remaining,None if superseded else remaining)
         +'<section class="panel expense-review"><h2>Rincian biaya</h2><ol class="biaya-posted-items review-items">'+''.join(entries)+'</ol></section>'
         +timeline+_version_markup(version,versions)
-        +'<details class="panel biaya-history"><summary>Jurnal dan saldo sampai tanggal</summary><p><a href="/jurnal/'+str(row[5])+'">'+escape(numbers.get(row[5],'Lihat jurnal biaya'))+'</a> · <a href="'+URL+'/laporan">Laporan saldo utang</a></p><p>Sisa di atas memakai seluruh pembayaran dan pembatalan yang sudah tercatat. Laporan saldo utang tersedia untuk tanggal tertentu.</p></details></div>'+mobile.SCRIPT)
+        +'<details class="panel biaya-history"><summary>Jurnal dan saldo sampai tanggal</summary><p><a href="/jurnal/'+str(row[5])+'">'+escape(numbers.get(row[5],'Lihat jurnal biaya'))+'</a></p><p>Sisa di atas memakai seluruh pembayaran dan pembatalan yang sudah tercatat. Saldo per tanggal tersedia di halaman Laporan.</p></details></div>'+mobile.SCRIPT)
 
 
 

@@ -53,6 +53,7 @@ def generate(repo,out):
  assert (repo/'rebuild/app/web.py').is_file(),'--repo must be a Lajur checkout'
  sys.path.insert(0,str(repo/'rebuild'))
  from app import web,db,faktur_jasa_web as service,faktur_jasa,penjualan_barang_web as goodsweb,penjualan_barang_tampilan as goodsview,penjualan_barang_read as goodsread,penjualan_barang_gate as goodsgate
+ from app import report_catalog_web
  from app import faktur_koreksi,faktur_koreksi_gate,faktur_hapus_gate,faktur_hapus_web as deleted,penerimaan_koreksi_web as receipts
  import psycopg
  flags={name for f in(repo/'rebuild/app').glob('*.py')for name in __import__('re').findall(r'LAJUR_[A-Z_]+_ENABLED',f.read_text())}
@@ -77,6 +78,10 @@ def generate(repo,out):
   for target,value in [(db.__name__+'.identitas',lambda:conn),(web.__name__+'._principal',lambda *a,**k:conn),(web.__name__+'._session',lambda *a:ACTIVE),(service.__name__+'.session',lambda *a:ACTIVE),(goodsweb.__name__+'.session_for',lambda *a:ACTIVE),(goodsweb.__name__+'.available',lambda *a:True),(goodsgate.__name__+'.installed',lambda *a:True),(goodsgate.__name__+'.ready',lambda *a:True),(faktur_koreksi_gate.__name__+'.relation',lambda *a:'lajur.faktur_jasa'),(faktur_hapus_gate.__name__+'.installed',lambda *a:False),(faktur_koreksi.__name__+'.history',lambda *a:[]),(receipts.__name__+'.history',lambda *a:'<p>Belum ada penerimaan aktif.</p>'),('psycopg.connect',blocked)]:
    stack.enter_context(patch(target,value))
   async def build():
+   request('/laporan')
+   items=[dict(id=i,title=t,category=c,description=d,href=h)for i,t,c,d,h,f in report_catalog_web.DESCRIPTORS if i=='piutang']
+   await put('report-catalog',web._page('Laporan',report_catalog_web.content(ACTIVE,items,'','Semua'),ACTIVE),'/laporan')
+
    await put('service-list',service.daftar(request('/penjualan')),'/penjualan')
    await put('goods-list',goodsweb.listing(request('/penjualan/barang')),'/penjualan/barang')
    with patch.object(faktur_hapus_gate,'installed',return_value=True),patch.object(faktur_hapus_gate,'ready',return_value=True):
