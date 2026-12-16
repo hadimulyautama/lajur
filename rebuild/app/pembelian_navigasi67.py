@@ -48,7 +48,5 @@ def shell(stage,context=None):
     from . import header_navigasi
     with header_navigasi.page_context('/pembelian'):
         heading=header_navigasi.page_header('Pembelian')
-    heading=heading.replace('href="/pembelian" aria-label="Kembali" hidden',
-                            'href="/pembelian" aria-label="Kembali"')
     label=context or next((title for key,_,title in destinations() if key==stage),'Dokumen')
     return '<section data-purchase-shell>'+heading+nav(stage)+'<p data-purchase-context aria-live="polite">'+escape(label)+'</p></section>'
