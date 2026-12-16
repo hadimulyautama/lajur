@@ -50,10 +50,19 @@ _COHORT_PID=os.getpid()
 _COHORT_WAIT=8.0
 
 @contextmanager
-def _cohort():
+def _cohort(catalogue,keys):
+    from . import catalogue_epoch120 as reuse
+    keys=tuple(keys)
+    stamp,cached=reuse.lookup(catalogue,keys)
+    # Normal cache hits and noneligible/writable contexts never queue.
+    if cached is not None or stamp is None:
+        yield stamp,cached
+        return
     acquired=(os.getpid()==_COHORT_PID and _COHORT_LOCK.acquire(timeout=_COHORT_WAIT))
     try:
-        yield
+        # The previous owner may have filled the cache or the live marker may
+        # have changed while this request waited. Read and confirm it afresh.
+        yield reuse.lookup(catalogue,keys)
     finally:
         if acquired:_COHORT_LOCK.release()
 
@@ -66,8 +75,7 @@ def fill(catalogue, key):
         return
     selected, params = item
     from . import catalogue_epoch120 as reuse
-    with _cohort():
-        stamp, cached = reuse.lookup(catalogue, selected.values())
+    with _cohort(catalogue,selected.values()) as (stamp,cached):
         if cached is not None:
             catalogue.rows.update(cached)
             return
@@ -114,8 +122,7 @@ def registries(catalogue, key):
     if key not in {k for k, q in selected} or any(catalogue.rows.get(k) != (e,) for k, e in expected.items()):
         return
     from . import catalogue_epoch120 as reuse
-    with _cohort():
-        stamp, cached = reuse.lookup(catalogue, (k for k, q in selected))
+    with _cohort(catalogue,(k for k,q in selected)) as (stamp,cached):
         if cached is not None:
             catalogue.rows.update(cached)
             return
