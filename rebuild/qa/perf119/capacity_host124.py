@@ -39,12 +39,12 @@ def host(cleanup_only=False):
   run(['docker','exec',name,'install','-d','-o','postgres','-g','postgres','/qa124'])
   for part in('rebuild','backend','docs','.github','frontend','contracts'):run(['docker','cp',str(ROOT/part),name+':/qa108/src/'+part])
   command=['docker','exec','--user','postgres','-e','LAJUR_NATIVE_SCOPE=OWNED_ACTIONS_SOCKET_ONLY','-e','GITHUB_RUN_ID='+rid,'-e','CANDIDATE_SHA='+os.environ['CANDIDATE_SHA'],name,'/usr/local/bin/python','-B','/qa108/src/rebuild/qa/perf119/capacity124.py']
-  output=run([*command,'--seed'],600)
+  output=run([*command,'--seed'],780)
   assert 'PERF119_SCALE_SEED_READY='in output
   run(['docker','update','--cpus','.5',name])
   info=inspect();assert info['HostConfig']['NanoCpus']==500000000 and info['HostConfig']['Memory']==500000000 and info['HostConfig']['NetworkMode']=='none'
   print('PERF119_SCALE_READ_LIMIT='+json.dumps(dict(cpu=.5,memory_bytes=500000000,seed_cpu_not_benchmark=True,network='none')),flush=True)
-  output=run([*command,'--read'],300)
+  output=run([*command,'--read'],240)
   assert 'PERF119_FOCUSED_RESULT='in output
  finally:cleanup()
 if __name__=='__main__':host(sys.argv[1:]==['--cleanup'])

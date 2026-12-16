@@ -23,7 +23,8 @@ def seed(ctx):
    return dict(zip(('commits','rollbacks','blocks_read','blocks_hit','temp_files','temp_bytes','deadlocks','database_bytes'),c.execute("SELECT xact_commit,xact_rollback,blks_read,blks_hit,temp_files,temp_bytes,deadlocks,pg_database_size(current_database())FROM pg_stat_database WHERE datname=current_database()").fetchone()))
  # Actual existing public writer; no direct inserts into journal/stock/audit.
  seed_start=time.monotonic()
- for role,target in(('lajur_pilot_a',63110),('lajur_pilot_b',20000)):
+ def seed_tenant(entry):
+  role,target=entry
   actor,company=ctx['read'](role,'SELECT *FROM lajur.konteks()')
   seeds[role]=dict(actor=actor,company=company);seeded[role]=[]
   with ctx['connect'](role)as c:
@@ -49,6 +50,9 @@ def seed(ctx):
     c.execute('BEGIN');c.execute("INSERT INTO lajur.draf(id,perusahaan_id,dibuat_oleh,keterangan,baris)VALUES(%s,%s,%s,'Owned second tenant capacity sentinel',%s)",(ident,company,actor,Jsonb([dict(akun='1110',debit=1,kredit=0),dict(akun='3100',debit=0,kredit=1)])))
     c.execute('SELECT lajur.posting_draf(%s,1,%s,%s)',(ident,ctx['start'],ident));c.execute('COMMIT')
    seeded[role].append(ident)
+ from concurrent.futures import ThreadPoolExecutor
+ with ThreadPoolExecutor(max_workers=2)as executor:list(executor.map(seed_tenant,(('lajur_pilot_a',63110),('lajur_pilot_b',20000))))
+ assert {k:len(v)for k,v in seeded.items()}=={'lajur_pilot_a':63110,'lajur_pilot_b':20000},'Exact83110 fixture not established'
  seed_seconds=round(time.monotonic()-seed_start,3)
  with ctx['setup'].admin()as c:
   for table in('draf','jurnal','baris_jurnal','audit_posting'):c.execute(sql.SQL('ANALYZE lajur.{}').format(sql.Identifier(table)))
