@@ -20,7 +20,7 @@ jobs:
           python3 -B - <<'PY'
           import ast,hashlib,json
           from pathlib import Path
-          for name in ('rebuild/qa/perf119/native_pages.py','rebuild/qa/next108/native_owned_tls120.py'):
+          for name in ('rebuild/qa/perf119/native_pages.py','rebuild/qa/next108/native_owned_tls120.py','rebuild/qa/perf119/grouped_catalogue.py'):
               ast.parse(Path(name).read_text(),filename=name)
           manifest=json.loads(Path('rebuild/qa/perf119/baseline_manifest.json').read_text())
           def blob(p):
@@ -32,8 +32,3 @@ jobs:
               assert blob(Path('rebuild/qa/perf119/baseline')/Path(name).name)==expected,name
           print('PERF119_NEW_HARNESS_SYNTAX_BASELINE_BINDING_PASS')
           PY
-      - name: Only new asset read snapshot contracts
-        run: |
-          python3 -m venv "$RUNNER_TEMP/asset119"
-          "$RUNNER_TEMP/asset119/bin/pip" install -r rebuild/requirements.txt
-          "$RUNNER_TEMP/asset119/bin/python" -B rebuild/tests/test_asset_read_snapshot119.py

@@ -175,6 +175,8 @@ def profile(ctx,runtime_env,passwords,ca):
  from psycopg import sql
  from app import jurnal_umum as journals,startup76,migration_ownership_core as core
  setup=ctx['setup'];read=ctx['read'];role=ctx['role'];company=ctx['company']
+ from grouped_catalogue import probe
+ emit('CATALOGUE_PLAN',probe(ctx))
  role_actor=read(role,'SELECT *FROM lajur.konteks()')[0]
  day=read(role,"SELECT(clock_timestamp()AT TIME ZONE'Asia/Jakarta')::date")[0]
  roots=[]

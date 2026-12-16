@@ -200,7 +200,12 @@ def callback(ctx,*,reused_prefix=None):
     status,b=request('/api/v1/assets/adjustments/acquisitions/'+str(ctx['acquisition']));check('native asset reader preserves adopted same-parent value',status==200 and int(b['book_minor'])==700*M and b['verified']is True)
    sys.path.insert(0,'/qa108/src/rebuild/qa/perf119')
    import native_pages
-   native_pages.profile(ctx,env,passwords,p/'client-ca.crt')
+   try:native_pages.profile(ctx,env,passwords,p/'client-ca.crt')
+   except BaseException as error:
+    import traceback
+    frames=traceback.extract_tb(error.__traceback__)
+    print('PERF119_PROFILE_FAILURE='+json.dumps(dict(type=type(error).__name__,sqlstate=getattr(error,'sqlstate',None),message=(getattr(getattr(error,'diag',None),'message_primary',None)or'')[:400],frames=[dict(file=Path(x.filename).name,function=x.name,line=x.lineno)for x in frames[-8:]])),flush=True)
+    raise
    status,periods=request(base+'/period-control/periods?per_page=100')
    matching=[v for v in(periods or{}).get('rows',[])if v['start']==str(ctx['start'])and v['end']==str(ctx['end'])]
    check('period discovery uses official native list without raw table access',status==200 and len(matching)==1)
