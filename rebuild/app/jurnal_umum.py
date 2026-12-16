@@ -71,14 +71,15 @@ SELECT * FROM (
 """
 GENERAL_SQL="""
 WITH picked AS (
- SELECT id,perusahaan_id,tanggal,keterangan,diposting_pada FROM lajur.jurnal
+ SELECT id,perusahaan_id,diposting_pada FROM lajur.jurnal
  ORDER BY diposting_pada DESC,id DESC LIMIT 51 OFFSET %s
 )
 SELECT j.id,j.id AS akar_id,COALESCE(m.nomor,prev.nomor) AS nomor,
        COALESCE(m.referensi,prev.referensi,j.keterangan) AS referensi,j.tanggal,l.baris,
        CASE WHEN b.id IS NOT NULL THEN 'balik' ELSE 'buat' END AS aksi,
        'canonical'::text AS jenis,j.diposting_pada AS waktu
-FROM picked j
+FROM picked p
+JOIN lajur.jurnal j ON(j.perusahaan_id,j.id)=(p.perusahaan_id,p.id)
 JOIN LATERAL (SELECT jsonb_agg(jsonb_build_object('akun',x.akun,'debit',x.debit,'kredit',x.kredit) ORDER BY x.urutan) AS baris
  FROM lajur.baris_jurnal x WHERE (x.perusahaan_id,x.jurnal_id)=(j.perusahaan_id,j.id)) l ON true
 LEFT JOIN lajur.jurnal_manual m ON (m.perusahaan_id,m.jurnal_id)=(j.perusahaan_id,j.id)

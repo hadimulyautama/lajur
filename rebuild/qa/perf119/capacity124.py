@@ -1,4 +1,4 @@
-"""One lease timing diagnosis on exact Beta127; owned PG18.7, no candidate runtime."""
+"""One non-auth GENERAL_SQL hypothesis; unchanged official owned capacity factory."""
 import asyncio,contextvars,cProfile,hashlib,io,json,math,os,pstats,re,secrets,statistics,sys,threading,time
 from contextlib import ExitStack
 from urllib.parse import parse_qs,urlsplit
@@ -7,7 +7,7 @@ from unittest.mock import patch
 from uuid import uuid4
 sys.path[:0]=['/app','/qa108/src/rebuild','/qa108/src/rebuild/qa/perf119']
 # Fail before fixture bootstrap if the narrow native delta helper cannot parse.
-__import__('ast').parse(Path(__file__).with_name('lease135.py').read_text())
+__import__('ast').parse(Path(__file__).with_name('journal136.py').read_text())
 def emit(kind,v):print('PERF119_'+kind+'='+json.dumps(v,sort_keys=True,default=str),flush=True)
 def expected_records(url,total):
  if urlsplit(url).path in('/jurnal-umum','/jurnal-manual'):
@@ -97,16 +97,13 @@ def read_phase(ctx,seeded,seeds,seed_seconds):
    if seeded.get(other):check('RLS seed isolation '+role,c.execute('SELECT count(*)FROM lajur.jurnal WHERE id=ANY(%s::uuid[])',(seeded[other],)).fetchone()[0]==0)
    meta['expected_journals']=c.execute('SELECT count(*)FROM lajur.jurnal').fetchone()[0]
    meta['expected_manual']=c.execute("SELECT(SELECT count(DISTINCT akar_id)FROM lajur.jurnal_manual)+(SELECT count(*)FROM lajur.draf d WHERE d.diarsipkan_pada IS NULL AND NOT EXISTS(SELECT FROM lajur.jurnal j WHERE(j.perusahaan_id,j.draf_id)=(d.perusahaan_id,d.id)))").fetchone()[0]
- emit('LEASE135_REUSED',dict(large_parity_run=49824779095,independent_oracle_run=49823565512,previous_diagnostic_run=49866515564,reason='Current runtime is exact Beta127; only lease observation is new, no126 query and no admission/scalar change'))
+ emit('JOURNAL136_REUSED',dict(large_book_parity_run=49824779095,book_oracle_run=49823565512,identity_diagnostic_run=49879854065,reason='Only GENERAL_SQL changes; Book, identity/auth/session/metadata controls and UI stay exact Beta127; no126 query'))
 
  flags=set(re.findall(r"['\"]"+"(LAJUR_[A-Z0-9_]+)"+"['\"]",'\n'.join(p.read_text()for p in Path('/app/app').glob('*.py'))))
  for k in flags:
   if k.endswith(('_ENABLED','_POSTING')):os.environ[k]='0'if any(x in k for x in('RUNNER','ISOLATED','CANDIDATE','FIXTURE'))else'1'
- from app import main,identity_stream116
- import lease135
- from app import buku_besar as live_book
- assert lease135.blob_sha(live_book.__file__)==lease135.BOOK_SHA,'Do not execute Book126'
- observer=lease135.bind(identity_pool118,identity_stream116,native_pages.TRACE.get)
+ from app import main
+ import journal136
  os.environ['LAJUR_FRONTEND_DIST']='/opt/lajur-perf119-frontend'
  def connect(role):
   began=time.perf_counter();raw=ctx['connect'](role);raw.autocommit=False
@@ -119,7 +116,7 @@ def read_phase(ctx,seeded,seeds,seed_seconds):
   with ctx['setup'].admin()as c:
    while not stop.wait(.2):
     n,active,waiting,idle=c.execute("SELECT count(*),count(*)FILTER(WHERE state='active'),count(*)FILTER(WHERE wait_event_type='Lock'),count(*)FILTER(WHERE state LIKE'idle in transaction%')FROM pg_stat_activity WHERE datname=current_database()AND pid<>pg_backend_pid()").fetchone()
-    resource_samples.append(dict(t_ms=observer.at(),connections=n,active=active,lock_waits=waiting,idle_tx=idle,identity_active=identity_pool118._ACTIVE,**cgroup()))
+    resource_samples.append(dict(connections=n,active=active,lock_waits=waiting,idle_tx=idle,**cgroup()))
  async def request(client,url,index,phase='measure'):
   role='lajur_pilot_a'if index%5 else'lajur_pilot_b';meta=seeds[role]
   trace=dict(start=time.perf_counter(),sql_calls=0,sql_ms=0.,connects=0,connect_ms=0.,slow_sql=[],faults=[],url=url,request_id=str(uuid4()),measurement_phase=phase)
@@ -148,30 +145,35 @@ def read_phase(ctx,seeded,seeds,seed_seconds):
    a=sorted(r[field]for r in rows);return round(a[max(0,math.ceil(q*len(a))-1)],3)
   return dict(n=len(rows),p50_ms=p('ms',.5),p95_ms=p('ms',.95),p99_ms=p('ms',.99),max_ms=p('ms',1),seconds=round(elapsed,3),requests_per_second=round(len(rows)/elapsed,3),errors=sum(not x['valid']for x in rows),over_1s=sum(x['ms']>1000 for x in rows),median_sql_ms=p('sql_ms',.5),median_connect_ms=p('connect_ms',.5),sql_calls=sorted(set(x['sql_calls']for x in rows)),connects=sorted(set(x['connects']for x in rows)),payload_max=max(x['bytes']for x in rows),statuses={str(s):sum(r['status']==s for r in rows)for s in set(r['status']for r in rows)})
  async def http_cases():
-  from app import catalogue_epoch120 as epoch
+  from app import catalogue_epoch120 as epoch,jurnal_umum as domain
+  old,new=journal136.verify_and_measure(ctx,connect,seeded,emit,cgroup)
+  phases=[]
   async with httpx.AsyncClient(transport=httpx.ASGITransport(app=native_pages.Observe(main.app)),base_url='https://fixture.invalid',follow_redirects=False)as client:
    deep=max(1,min(10000,len(seeded['lajur_pilot_a'])//20))
    urls=dict(manual_first='/jurnal-manual?per_page=20',journal_first='/jurnal-umum?per_page=20',journal_deep='/jurnal-umum?per_page=20&page='+str(deep),ledger='/buku-besar?awal='+str(ctx['start'])+'&akhir='+str(ctx['end'])+'&akun=1110&mode=expanded&per_page=20&baris_per_page=20')
    mixed=list(urls.values());case_of={v:k for k,v in urls.items()}
-   epoch.clear();identity_pool118.close_idle()
-   # Setup only: warm the existing four cases for each existing principal.
-   # This is not a candidate comparison or a repeated business/visual suite.
-   for who in(0,1):
-    for url in mixed:
-     row=await request(client,url,who,phase='warmup')
-     emit('LEASE135_WARMUP',dict(case=case_of[url],**row))
-     assert row['valid'],'Warmup incomplete; do not start the measured burst'
-   before_pg=stats();before=cgroup();began=time.monotonic();begin_ms=observer.at()
-   rows=await asyncio.gather(*(request(client,mixed[i%4],i)for i in range(50)))
-   elapsed=time.monotonic()-began;end_ms=observer.at();after=cgroup();after_pg=stats()
-   for row in rows:emit('LEASE135_REQUEST',dict(case=case_of[row['url']],**row))
-   result=summary(rows,elapsed)
-   emit('LEASE135_BURST',dict(concurrency=50,virtual_clients=True,principals=2,
-       begin_ms=begin_ms,end_ms=end_ms,resources_before=before,resources_after=after,
-       pg_before=before_pg,pg_after=after_pg,**result))
-   # Observation completion never turns existing failed content into a PASS.
-   emit('LEASE135_ACCEPTANCE',dict(capacity_accepted=False,release_authorized=False,
-       content_failures=result['errors'],scope='One instrumented diagnosis; not before/after and not a product gate'))
+   try:
+    for order,label in enumerate(('baseline','candidate','candidate','baseline')):
+     domain.GENERAL_SQL=old if label=='baseline'else new
+     epoch.clear();identity_pool118.close_idle()
+     for who in(0,1):
+      for url in mixed:
+       row=await request(client,url,who,phase='warmup')
+       emit('JOURNAL136_WARMUP',dict(label=label,order=order,case=case_of[url],**row))
+       assert row['valid'],'Warmup incomplete; keep candidate held'
+     semaphore=asyncio.Semaphore(5)
+     async def item(i):
+      async with semaphore:return await request(client,mixed[i%4],i)
+     before=cgroup();began=time.monotonic()
+     rows=await asyncio.gather(*(item(i)for i in range(20)))
+     elapsed=time.monotonic()-began;after=cgroup()
+     for row in rows:emit('JOURNAL136_REQUEST',dict(label=label,order=order,case=case_of[row['url']],**row))
+     record=dict(label=label,order=order,concurrency=5,resources_before=before,resources_after=after,
+         per_case={k:summary([r for r in rows if r['url']==url],elapsed)for k,url in urls.items()},**summary(rows,elapsed))
+     phases.append(record);emit('JOURNAL136_HTTP_PHASE',record)
+   finally:domain.GENERAL_SQL=new
+  emit('JOURNAL136_ACCEPTANCE',dict(automatic_release=False,phases=phases,
+      reason='Evaluate parity, actual query plans, CPU, first/deep performance and content; does not claim identity timeouts fixed'))
 
  def fault(exc,phase):
   trace=native_pages.TRACE.get()
@@ -183,11 +185,9 @@ def read_phase(ctx,seeded,seeds,seed_seconds):
   trace=native_pages.TRACE.get()
   if trace is not None and isinstance(query,str)and"statement_timeout"in query.lower():
    trace.setdefault('timeouts',[]).append(query if len(query)<150 else hashlib.sha256(query.encode()).hexdigest())
-  observed_query=observer.query_begin(query)
   try:return original_execute(connection,query,params,**kwargs)
   except Exception as exc:
    fault(exc,'sql:'+hashlib.sha256(str(query).encode()).hexdigest());raise
-  finally:observer.query_end(observed_query)
  original_session=web._session
  original_principal=web._principal
  def session(*args,**kwargs):
@@ -235,16 +235,12 @@ def read_phase(ctx,seeded,seeds,seed_seconds):
   stack.enter_context(patch.object(db,'perusahaan',side_effect=connect))
   stack.enter_context(patch.object(identity_pool118,'_config_key',return_value=b'owned-scale124'))
   stack.enter_context(patch.object(web,'_settings',return_value=('fixture.invalid',secrets.token_bytes(40))))
-  observer.start()
   thread.start()
   try:asyncio.run(http_cases())
-  finally:
-   stop.set();thread.join(3);identity_pool118.close_idle();observer.close()
-  emit('LEASE135_TIMELINE',observer.finish())
-  emit('LEASE135_RESOURCE_SAMPLES',resource_samples)
+  finally:stop.set();thread.join(3);identity_pool118.close_idle()
  after_db=stats()
  with ctx['setup'].admin()as c:c.execute('DELETE FROM lajur.sesi WHERE id_hash=ANY(%s)',(owned_sessions,))
- emit('FOCUSED_RESULT',dict(status='DIAGNOSTIC135_COMPLETE_NOT_CAPACITY_ACCEPTANCE',seeded={k:len(v)for k,v in seeded.items()},seed_seconds=seed_seconds,checks=checks,pg_before=before_db,pg_after=after_db,peak_connections=max((x['connections']for x in resource_samples),default=0),peak_active=max((x['active']for x in resource_samples),default=0),peak_memory_bytes=max((x['memory']for x in resource_samples),default=0),peak_lock_waits=max((x['lock_waits']for x in resource_samples),default=0),peak_idle_transaction=max((x['idle_tx']for x in resource_samples),default=0),beta_changed=False,full_ci=False,limits=['Owned .5CPU/500MB combines application, PostgreSQL and test client unlike separate hosted services','Two existing human principals, concurrent virtual clients; not100 distinct people/tenants','Canonical legacy journal growth; commercial documents/assets/stock remain the original small fixture, not a mixed million-row workload','Cold means process/metadata first access, not OS cache eviction','One instrumented50-request observation is diagnostic only, not stable p99/SLA or before/after proof','No interactive browser, network RTT, real TLS or Rust report proxy claimed','1million/10million and heavy full-module scales remain unmeasured']))
+ emit('FOCUSED_RESULT',dict(status='JOURNAL136_DIAGNOSTIC_COMPLETE_REVIEW_METRICS_NOT_AUTOMATIC_RELEASE',seeded={k:len(v)for k,v in seeded.items()},seed_seconds=seed_seconds,checks=checks,pg_before=before_db,pg_after=after_db,peak_connections=max((x['connections']for x in resource_samples),default=0),peak_active=max((x['active']for x in resource_samples),default=0),peak_memory_bytes=max((x['memory']for x in resource_samples),default=0),peak_lock_waits=max((x['lock_waits']for x in resource_samples),default=0),peak_idle_transaction=max((x['idle_tx']for x in resource_samples),default=0),beta_changed=False,full_ci=False,limits=['Owned .5CPU/500MB combines application, PostgreSQL and test client unlike separate hosted services','Two existing human principals, concurrent virtual clients; not100 distinct people/tenants','Canonical legacy journal growth; commercial documents/assets/stock remain the original small fixture, not a mixed million-row workload','Cold means process/metadata first access, not OS cache eviction','Matched ABBA20 reads at5 virtual concurrency only; not production capacity or identity-timeout fix','No interactive browser, network RTT, real TLS or Rust report proxy claimed','1million/10million and heavy full-module scales remain unmeasured']))
 
 def inside_read():
  from datetime import date
@@ -265,8 +261,8 @@ if __name__=='__main__':
    assert expected_records(url,total)==wanted, 'Exact query keys must distinguish per_page from page'
   if sys.argv[1:]==['--seed']:
    import native_combined119
-   import lease135
-   emit('LEASE135_PREFLIGHT',lease135.preflight())
+   import journal136
+   emit('JOURNAL136_PREFLIGHT',journal136.preflight())
    native_combined119.inside(seed)
   elif sys.argv[1:]==['--read']:inside_read()
   else:raise ValueError('Owned staged profile only')
