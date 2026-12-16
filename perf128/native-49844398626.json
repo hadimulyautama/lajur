@@ -1,0 +1,109 @@
+{
+  "records": [
+    {
+      "kind": "METADATA128_SCALAR",
+      "data": {
+        "all_principals_unchanged": true,
+        "cache_entries": 3,
+        "events": {
+          "marker_change_wal": 2,
+          "projection_lajur_pilot_a": 2,
+          "projection_lajur_pilot_b": 1,
+          "scalar_lajur_pilot_a": 1,
+          "scalar_lajur_pilot_b": 1,
+          "stamp_eligible": 45
+        },
+        "projection_per_exact_marker": {
+          "lajur_pilot_a:255d67960c7f781738691db846601a3df9a625478f792b96ad4ddd821a59de08": 1,
+          "lajur_pilot_a:fa48d33885dc9b3814d63454f7b3f46281c9361d1b126e8f3accf56b4761baac": 1,
+          "lajur_pilot_b:18bb082fc2cfd57faade9fca40034e6c8f804ed8743cef04f379a420ca703f58": 1
+        },
+        "raw_hash_parity": [
+          {
+            "pinned_raw_hash": true,
+            "role": "lajur_pilot_a"
+          },
+          {
+            "pinned_raw_hash": true,
+            "role": "lajur_pilot_b"
+          }
+        ],
+        "requests": [
+          {
+            "ms": 6405.242,
+            "owned": 140701786046592,
+            "ready": true,
+            "role": "lajur_pilot_a",
+            "rows": 81
+          },
+          {
+            "ms": 6307.267,
+            "owned": 140701768813696,
+            "ready": true,
+            "role": "lajur_pilot_a",
+            "rows": 81
+          },
+          {
+            "ms": 6400.642,
+            "owned": 140701768891264,
+            "ready": true,
+            "role": "lajur_pilot_a",
+            "rows": 81
+          },
+          {
+            "ms": 6404.189,
+            "owned": 140701786201728,
+            "ready": true,
+            "role": "lajur_pilot_a",
+            "rows": 81
+          },
+          {
+            "ms": 6394.407,
+            "owned": 140701768824640,
+            "ready": true,
+            "role": "lajur_pilot_b",
+            "rows": 81
+          }
+        ],
+        "scalar_per_exact_marker": {
+          "lajur_pilot_a:255d67960c7f781738691db846601a3df9a625478f792b96ad4ddd821a59de08": 1,
+          "lajur_pilot_b:50b20e1cc73578026579d52772758a2800d31759defc12506e004296b21d6868": 1
+        },
+        "scope": "owned socket native metadata only; not HTTP/TLS or scale proof"
+      }
+    },
+    {
+      "kind": "FOCUSED_RESULT",
+      "data": {
+        "status": "VERIFIED128_NATIVE_PINNED_SCALAR_ONLY",
+        "new_units": 7,
+        "native_requests": 5,
+        "full_projection_calls": 3,
+        "scalar_calls": 2,
+        "raw_hash_parity": [
+          {
+            "role": "lajur_pilot_a",
+            "pinned_raw_hash": true
+          },
+          {
+            "role": "lajur_pilot_b",
+            "pinned_raw_hash": true
+          }
+        ],
+        "marker_changes": {
+          "stamp_eligible": 45,
+          "projection_lajur_pilot_a": 2,
+          "projection_lajur_pilot_b": 1,
+          "marker_change_wal": 2,
+          "scalar_lajur_pilot_a": 1,
+          "scalar_lajur_pilot_b": 1
+        },
+        "beta_changed": false,
+        "full_ci": false,
+        "unchanged_epoch_boundary_proofs_reused": true
+      }
+    }
+  ],
+  "product": "3af13d974614fa2d3b8e57310b83f15427b165cf",
+  "source": "14262192807821ee5c96b75916e783b8f032d695"
+}
