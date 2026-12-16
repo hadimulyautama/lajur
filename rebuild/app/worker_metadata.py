@@ -27,9 +27,6 @@ class AsyncCatalogue:
         if kwargs or key not in self.allowed:
             return await self.connection.execute(query, params, **kwargs)
         if key not in self.rows:
-            from .catalogue_projection111 import async_fill
-            await async_fill(self,key)
-        if key not in self.rows:
             cursor = await self.connection.execute(query, params)
             row = await cursor.fetchone()
             if row is None:
