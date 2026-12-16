@@ -146,16 +146,17 @@ def read_phase(ctx,seeded,seeds,seed_seconds):
   import ledger125,importlib.util
   from app import catalogue_reads118 as metadata
   metadata_original=(metadata.fill,metadata.registries)
-  meta_spec=importlib.util.spec_from_file_location('app._perf127_previous_catalogue',Path('/qa108/src/rebuild/qa/perf119/previous_catalogue127.py'))
+  meta_spec=importlib.util.spec_from_file_location('app._perf127_previous_catalogue',Path('/qa108/src/rebuild/qa/perf119/previous_catalogue128.py'))
   meta_previous=importlib.util.module_from_spec(meta_spec);sys.modules[meta_spec.name]=meta_previous;meta_spec.loader.exec_module(meta_previous)
   assert metadata.QUERY==meta_previous.QUERY,'Do not change canonical hash SQL'
   previous_path=Path('/qa108/src/rebuild/qa/perf119/previous_buku_besar126.py')
   spec=importlib.util.spec_from_file_location('app._perf126_previous',previous_path)
   previous=importlib.util.module_from_spec(spec);sys.modules[spec.name]=previous;spec.loader.exec_module(previous)
-  assert hashlib.sha256(previous.DETAIL_SQL.encode()).hexdigest()=='d07bafbfb66ef9ceabd3316637d887fa7b8c2ff2b7e81d93cebf16bdcb4886a0'
+  assert hashlib.sha256(previous.DETAIL_SQL.encode()).hexdigest()=='5c03e2be0fde0232d6237452a99d37448a6bd2db8edac7a7277ff35b78db69c8'
   candidate=ledger.DETAIL_SQL
   assert candidate!=ledger125.BASELINE_SQL
   assert hashlib.sha256(candidate.encode()).hexdigest()=='5c03e2be0fde0232d6237452a99d37448a6bd2db8edac7a7277ff35b78db69c8'
+  assert previous.DETAIL_SQL==candidate,'Book query must be unchanged against live#124'
   proofs=[] # Reuse exact14 large parity checks from49824779095.
   emit('LEDGER125_SQL_PARITY',dict(status='REUSED_EXACT_LARGE_DATASET_PARITY',reused_large_parity_run=49824779095,cases=proofs,reused_independent_oracle_run=49823565512,default_candidate_sha256=hashlib.sha256(candidate.encode()).hexdigest(),original_sha256=hashlib.sha256(ledger125.BASELINE_SQL.encode()).hexdigest()))
   emit('LEDGER126_PLAN_REUSED',dict(run=49827654376,sql_sha256=hashlib.sha256(candidate.encode()).hexdigest(),actual_prefix_history_reads=0,previous_ms=243.086,candidate_ms=99.945,scope='Reuse exact83110 query-plan proof; not HTTP latency'))
@@ -184,18 +185,18 @@ def read_phase(ctx,seeded,seeds,seed_seconds):
      warm=await request(client,urls['ledger'],who)
      emit('LEDGER125_WARMUP',dict(label=label,order=order,**warm))
      assert warm['valid'],'Warmup cannot treat incomplete content as success'
-    semaphore=asyncio.Semaphore(10)
+    semaphore=asyncio.Semaphore(25)
     async def item(i):
      async with semaphore:return await request(client,mixed[i%4],i)
     before_pg=stats();before=cgroup();began=time.monotonic()
-    rows=await asyncio.gather(*(item(i)for i in range(20)))
+    rows=await asyncio.gather(*(item(i)for i in range(25)))
     elapsed=time.monotonic()-began;after=cgroup();after_pg=stats()
     per_case={}
     for name,url in urls.items():
      chosen=[r for r in rows if r['url']==url]
      per_case[name]=summary(chosen,elapsed)
     for row in rows:emit('LEDGER125_REQUEST',dict(label=label,order=order,case=case_of[row['url']],**row))
-    record=dict(label=label,order=order,concurrency=10,resources_before=before,resources_after=after,pg_before=before_pg,pg_after=after_pg,per_case=per_case,**summary(rows,elapsed))
+    record=dict(label=label,order=order,concurrency=25,resources_before=before,resources_after=after,pg_before=before_pg,pg_after=after_pg,per_case=per_case,**summary(rows,elapsed))
     emit('LEDGER125_BURST',record);phase_records.append(record);all_rows.extend(dict(r,label=label)for r in rows)
    book_web.domain=ledger
    metadata.fill,metadata.registries=metadata_original
@@ -234,10 +235,10 @@ def read_phase(ctx,seeded,seeds,seed_seconds):
    for label in('baseline','candidate'):
     chosen=[r for r in all_rows if r['label']==label];seconds=sum(r['seconds']for r in phase_records if r['label']==label)
     combined[label]=summary(chosen,seconds)
-   emit('LEDGER125_MATCHED',dict(order='ABBA',samples_per_variant=40,summaries=combined))
+   emit('LEDGER125_MATCHED',dict(order='ABBA',samples_per_variant=50,summaries=combined))
    assert combined['candidate']['errors']==0,'Candidate still has held content'
    assert combined['candidate']['p95_ms']<combined['baseline']['p95_ms'],'No burst p95 improvement observed'
-   for concurrency in(25,50,100):
+   for concurrency in(50,100):
     if time.monotonic()-started>185:
      emit('LEDGER125_RAMP_STOP',dict(reason='bounded300s reader budget, keep time for cleanup',not_tested_from=concurrency));break
     semaphore=asyncio.Semaphore(concurrency)
@@ -316,7 +317,7 @@ def read_phase(ctx,seeded,seeds,seed_seconds):
   finally:stop.set();thread.join(3);identity_pool118.close_idle()
  after_db=stats()
  with ctx['setup'].admin()as c:c.execute('DELETE FROM lajur.sesi WHERE id_hash=ANY(%s)',(owned_sessions,))
- emit('FOCUSED_RESULT',dict(status='VERIFIED127_MATCHED_METADATA_BOOK_DELTA_NOT_FULL_CAPACITY_ACCEPTANCE',seeded={k:len(v)for k,v in seeded.items()},seed_seconds=seed_seconds,checks=checks,pg_before=before_db,pg_after=after_db,peak_connections=max((x['connections']for x in resource_samples),default=0),peak_active=max((x['active']for x in resource_samples),default=0),peak_memory_bytes=max((x['memory']for x in resource_samples),default=0),peak_lock_waits=max((x['lock_waits']for x in resource_samples),default=0),peak_idle_transaction=max((x['idle_tx']for x in resource_samples),default=0),beta_changed=False,full_ci=False,limits=['Owned .5CPU/500MB combines application, PostgreSQL and test client unlike separate hosted services','Two existing human principals, concurrent virtual clients; not100 distinct people/tenants','Canonical legacy journal growth; commercial documents/assets/stock remain the original small fixture, not a mixed million-row workload','Cold means process/metadata first access, not OS cache eviction','Warm5 and burst20-100 observations are exploratory, not stable p99/SLA proof','No interactive browser, network RTT, real TLS or Rust report proxy claimed','1million/10million and heavy full-module scales remain unmeasured']))
+ emit('FOCUSED_RESULT',dict(status='VERIFIED128_MATCHED_SCALAR_25_READ_DELTA_NOT_FULL_CAPACITY_ACCEPTANCE',seeded={k:len(v)for k,v in seeded.items()},seed_seconds=seed_seconds,checks=checks,pg_before=before_db,pg_after=after_db,peak_connections=max((x['connections']for x in resource_samples),default=0),peak_active=max((x['active']for x in resource_samples),default=0),peak_memory_bytes=max((x['memory']for x in resource_samples),default=0),peak_lock_waits=max((x['lock_waits']for x in resource_samples),default=0),peak_idle_transaction=max((x['idle_tx']for x in resource_samples),default=0),beta_changed=False,full_ci=False,limits=['Owned .5CPU/500MB combines application, PostgreSQL and test client unlike separate hosted services','Two existing human principals, concurrent virtual clients; not100 distinct people/tenants','Canonical legacy journal growth; commercial documents/assets/stock remain the original small fixture, not a mixed million-row workload','Cold means process/metadata first access, not OS cache eviction','Warm5 and burst20-100 observations are exploratory, not stable p99/SLA proof','No interactive browser, network RTT, real TLS or Rust report proxy claimed','1million/10million and heavy full-module scales remain unmeasured']))
 
 def inside_read():
  from datetime import date

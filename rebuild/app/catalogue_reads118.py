@@ -67,11 +67,32 @@ def _cohort(catalogue,keys):
         if acquired:_COHORT_LOCK.release()
 
 
+def _source76_scalar(catalogue,key):
+    """Reuse only the exact pinned schema76 metadata fingerprint."""
+    from . import next110_startup as current,catalogue_epoch120 as reuse
+    expected=current.REGISTRY_SHA
+    if (key!=_key(current.REGISTRY_SQL,None) or key not in catalogue.allowed
+            or reuse._expected().get(key)!=expected):
+        return
+    with _cohort(catalogue,(key,)) as (stamp,cached):
+        if cached is not None:
+            catalogue.rows.update(cached)
+            return
+        row=catalogue.connection.execute(current.REGISTRY_SQL).fetchone()
+        if type(row)is not tuple or len(row)!=1:
+            raise ValueError('Incomplete pinned schema76 fingerprint')
+        # Keep mismatches request-local for the original validator; publish
+        # only the complete successful pinned hash, never a ready verdict.
+        reuse.publish(catalogue,stamp,{key:row})
+        catalogue.rows[key]=row
+
+
 def fill(catalogue, key):
     if key in catalogue.rows:
         return
     item = prior.request(catalogue, key)
     if item is None:
+        _source76_scalar(catalogue,key)
         return
     selected, params = item
     from . import catalogue_epoch120 as reuse
