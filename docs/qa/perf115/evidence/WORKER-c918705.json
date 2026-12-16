@@ -1,0 +1,131 @@
+{
+  "beta_changed": false,
+  "candidate": "c9187052bf2468a24c33e26d1fe91640f247a29d",
+  "checks": [
+    {
+      "name": "exact schema76 and existing posted journals valid",
+      "status": "PASS"
+    },
+    {
+      "name": "staggered round 1 all four actual validators and health complete under unchanged20s",
+      "status": "PASS"
+    },
+    {
+      "name": "staggered round 1 four separate worker connections released",
+      "status": "PASS"
+    },
+    {
+      "name": "staggered round 2 all four actual validators and health complete under unchanged20s",
+      "status": "PASS"
+    },
+    {
+      "name": "staggered round 2 four separate worker connections released",
+      "status": "PASS"
+    },
+    {
+      "name": "staggered round 3 all four actual validators and health complete under unchanged20s",
+      "status": "PASS"
+    },
+    {
+      "name": "staggered round 3 four separate worker connections released",
+      "status": "PASS"
+    },
+    {
+      "name": "all twelve independent worker snapshots use verified115 projection",
+      "status": "PASS"
+    },
+    {
+      "name": "worker projections are queued one at a time",
+      "status": "PASS"
+    },
+    {
+      "name": "projection retains at least1.5s headroom below4s server limit",
+      "status": "PASS"
+    },
+    {
+      "name": "all worker statements respect actual4s server timeout",
+      "status": "PASS"
+    },
+    {
+      "name": "unknown layout keeps all four original validators and small-query fallback",
+      "status": "PASS"
+    },
+    {
+      "name": "canceled queued metadata closes its real identity connection",
+      "status": "PASS"
+    },
+    {
+      "name": "metadata continues after canceled waiter without a held queue",
+      "status": "PASS"
+    },
+    {
+      "name": "fresh asynchronous readers reject changed76 marker without posting",
+      "status": "PASS"
+    },
+    {
+      "name": "restored marker validates with all connections closed",
+      "status": "PASS"
+    },
+    {
+      "name": "posted journals canonical facts tenant and System authority unchanged",
+      "status": "PASS"
+    },
+    {
+      "name": "no leaked clients or idle transactions",
+      "status": "PASS"
+    }
+  ],
+  "closed": 16,
+  "full_ci": false,
+  "limits": [
+    "Socket-only synthetic PG18.7 metadata proof; not public TLS or business posting",
+    "Journal HTTP/hash/field-drift proofs unchanged and reused; worker old1.61s claim superseded",
+    "Hosted verification must cover later polling rounds, not first scan alone"
+  ],
+  "max_projection_statement_ms": 1668.768,
+  "max_worker_statement_ms": 1668.768,
+  "opened": 16,
+  "posting_invoked": false,
+  "projection_peak": 1,
+  "projection_queries_worker": 14,
+  "resource_limits": {
+    "cpu": 0.5,
+    "ram_bytes": 500000000
+  },
+  "reused": {
+    "http_native_commit": "8fd4e256b216eb9d04edf703c87d8c34cb329169",
+    "http_native_run": 49710184838,
+    "synchronous115_run": 49710184838
+  },
+  "round_budget_seconds": 20,
+  "rounds": [
+    {
+      "closed": 4,
+      "opened": 4,
+      "queries": 202,
+      "round": 1,
+      "total_ms": 4778.251,
+      "worker_max_ms": 4110.405
+    },
+    {
+      "closed": 4,
+      "opened": 4,
+      "queries": 202,
+      "round": 2,
+      "total_ms": 4713.09,
+      "worker_max_ms": 4112.698
+    },
+    {
+      "closed": 4,
+      "opened": 4,
+      "queries": 202,
+      "round": 3,
+      "total_ms": 4772.61,
+      "worker_max_ms": 4109.861
+    }
+  ],
+  "schema": "0076",
+  "statement_timeout_ms": 4000,
+  "status": "VERIFIED_STAGGERED_WORKER_STATEMENT_BUDGET",
+  "worker_queries": 817
+}
