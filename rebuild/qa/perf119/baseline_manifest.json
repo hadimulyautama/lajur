@@ -12,7 +12,8 @@
     "rebuild/app/biaya_dimuka_web.py": "1d3f4c66ce0d425fe3680a5d5c33f09732ae7659",
     "rebuild/app/aset_gate62.py": "ee018ca5234537400c6a50ab466a512c0f198ccc",
     "rebuild/app/rekonsiliasi_bank_web.py": "c762ce951bbcc3598082550151c65ccaaa172230",
-    "rebuild/app/catalogue_projection111.py": "0e5bb487001d41f150a0f76258cba80013914724"
+    "rebuild/app/catalogue_projection111.py": "0e5bb487001d41f150a0f76258cba80013914724",
+    "rebuild/app/buku_besar.py": "b25fd3e4b2d6406f7d66e4d7f0bb3860164a5e89"
   },
   "unchanged_app": {
     "rebuild/app/__init__.py": "e69de29bb2d1d6434b8b29ae775ad8c2e48c5391",
@@ -87,7 +88,6 @@
     "rebuild/app/biaya_request_family.py": "c44b4378d69283b8e5588fa201b95c5cf275eadd",
     "rebuild/app/biaya_terutang.py": "b0230cf952a9577b6f2db1df57b82715989d9c45",
     "rebuild/app/biaya_terutang_web.py": "2d80e4c6adf0a6f21f662344dca7984e8069f415",
-    "rebuild/app/buku_besar.py": "b25fd3e4b2d6406f7d66e4d7f0bb3860164a5e89",
     "rebuild/app/buku_besar_tampilan.py": "095f7203f4e9b15207720ed335b8936e5e46b677",
     "rebuild/app/buku_besar_web.py": "c3bf45f621f2b543c59fdc9bfbe699945a934759",
     "rebuild/app/canonical_reports_web.py": "ab60028d5b78f53dd9bcc3d1cc259dfe3b4dd941",

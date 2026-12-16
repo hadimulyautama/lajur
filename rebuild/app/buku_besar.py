@@ -116,25 +116,43 @@ class Detail:
     def has_next(self):return self.page*self.limit<self.account.lines
 
 DETAIL_SQL="""
-WITH activity AS (
- SELECT b.akun,j.id,j.tanggal,j.diposting_pada,b.urutan,b.debit,b.kredit,
- COALESCE(NULLIF(m.baris->(b.urutan-1)->>'deskripsi',''),
-          NULLIF(prev.baris->(b.urutan-1)->>'deskripsi',''),j.keterangan) AS deskripsi,
- row_number() OVER w AS nomor_baris,
- sum(b.debit::numeric-b.kredit::numeric) OVER (w ROWS BETWEEN UNBOUNDED PRECEDING AND CURRENT ROW) AS mutasi_berjalan,
- count(*) OVER(PARTITION BY b.akun) AS jumlah_baris
+WITH codes AS(SELECT unnest(%(codes)s::text[]) AS code),
+picked AS MATERIALIZED(
+ SELECT x.* FROM codes c CROSS JOIN LATERAL(
+  SELECT b.akun,j.perusahaan_id,j.id,j.tanggal,j.diposting_pada,b.urutan,b.debit,b.kredit,j.keterangan
+  FROM lajur.jurnal j JOIN lajur.baris_jurnal b
+   ON(b.perusahaan_id,b.jurnal_id)=(j.perusahaan_id,j.id)
+  WHERE j.tanggal BETWEEN %(start)s AND %(end)s AND b.akun=c.code
+  ORDER BY j.tanggal,j.diposting_pada,j.id,b.urutan
+  LIMIT %(limit)s OFFSET CASE WHEN c.code=%(detail)s THEN %(offset)s ELSE 0 END
+ )x
+),boundary AS(
+ SELECT DISTINCT ON(akun) akun,tanggal,diposting_pada,id,urutan
+ FROM picked ORDER BY akun,tanggal,diposting_pada,id,urutan
+),controls AS(
+ SELECT b.akun,count(*) AS total_rows,
+  count(*) FILTER(WHERE(j.tanggal,j.diposting_pada,j.id,b.urutan)<(p.tanggal,p.diposting_pada,p.id,p.urutan)) AS prior_rows,
+  COALESCE(sum(b.debit::numeric-b.kredit::numeric)
+   FILTER(WHERE(j.tanggal,j.diposting_pada,j.id,b.urutan)<(p.tanggal,p.diposting_pada,p.id,p.urutan)),0) AS prior_delta
  FROM lajur.jurnal j JOIN lajur.baris_jurnal b
- ON (b.perusahaan_id,b.jurnal_id)=(j.perusahaan_id,j.id)
- LEFT JOIN lajur.jurnal_manual m ON (m.perusahaan_id,m.jurnal_id)=(j.perusahaan_id,j.id)
- LEFT JOIN lajur.jurnal_manual rev ON (rev.perusahaan_id,rev.pembalik_id)=(j.perusahaan_id,j.id)
- LEFT JOIN lajur.jurnal_manual prev ON (prev.perusahaan_id,prev.id)=(rev.perusahaan_id,rev.asal_id)
- WHERE j.tanggal BETWEEN %(start)s AND %(end)s AND b.akun=ANY(%(codes)s::text[])
- WINDOW w AS(PARTITION BY b.akun ORDER BY j.tanggal,j.diposting_pada,j.id,b.urutan)
+  ON(b.perusahaan_id,b.jurnal_id)=(j.perusahaan_id,j.id)
+ JOIN boundary p ON p.akun=b.akun
+ WHERE j.tanggal BETWEEN %(start)s AND %(end)s
+ GROUP BY b.akun
 )
-SELECT * FROM activity
-WHERE nomor_baris>(CASE WHEN akun=%(detail)s THEN %(offset)s ELSE 0 END)
- AND nomor_baris<=(CASE WHEN akun=%(detail)s THEN %(offset)s ELSE 0 END)+%(limit)s
-ORDER BY akun,nomor_baris
+SELECT p.akun,p.id,p.tanggal,p.diposting_pada,p.urutan,p.debit,p.kredit,
+ COALESCE(NULLIF(m.baris->(p.urutan-1)->>'deskripsi',''),
+          NULLIF(prev.baris->(p.urutan-1)->>'deskripsi',''),p.keterangan) AS deskripsi,
+ t.prior_rows+row_number() OVER w AS nomor_baris,
+ t.prior_delta+sum(p.debit::numeric-p.kredit::numeric)
+  OVER(w ROWS BETWEEN UNBOUNDED PRECEDING AND CURRENT ROW) AS mutasi_berjalan,
+ t.total_rows AS jumlah_baris
+FROM picked p JOIN controls t ON t.akun=p.akun
+LEFT JOIN lajur.jurnal_manual m ON(m.perusahaan_id,m.jurnal_id)=(p.perusahaan_id,p.id)
+LEFT JOIN lajur.jurnal_manual rev ON(rev.perusahaan_id,rev.pembalik_id)=(p.perusahaan_id,p.id)
+LEFT JOIN lajur.jurnal_manual prev ON(prev.perusahaan_id,prev.id)=(rev.perusahaan_id,rev.asal_id)
+WINDOW w AS(PARTITION BY p.akun ORDER BY p.tanggal,p.diposting_pada,p.id,p.urutan)
+ORDER BY p.akun,nomor_baris
 """
 
 def budget(conn):
