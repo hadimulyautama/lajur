@@ -1,0 +1,433 @@
+{
+  "status": "RELEASED",
+  "release": 115,
+  "commit": "897e7ea310cfed4241196f723a2d527414b32b37",
+  "tree": "ad4bbd16e4db6f308f1722d446735981b08aafe6",
+  "final_candidate": "c9187052bf2468a24c33e26d1fe91640f247a29d",
+  "synchronous_candidate": "8fd4e256b216eb9d04edf703c87d8c34cb329169",
+  "pr": "https://github.com/hadimulyautama/lajur/pull/115",
+  "deployment": {
+    "id": "1e3a6b80-756e-499a-b8ab-55977162a71c",
+    "status": "SUCCESS",
+    "source": {
+      "repo": "hadimulyautama/lajur",
+      "branch": "diag/worker-metadata100",
+      "commitSha": "897e7ea310cfed4241196f723a2d527414b32b37"
+    }
+  },
+  "database": {
+    "schema": "0076",
+    "deployment": "298feac5-9b95-44aa-b6f1-5d906c089365",
+    "source": {
+      "repo": "hadimulyautama/lajur",
+      "branch": "rilis/lajur110-db-native",
+      "commitSha": "c2caf7a1ed629ed4a01a68b6fac0d66f62214787"
+    },
+    "volumes": [
+      "47a0f73c-dd74-48fa-ad5c-c04c4a37b5a3"
+    ],
+    "changed": false
+  },
+  "findings": [
+    {
+      "id": "PERF115-CAT02",
+      "priority": "P1",
+      "file": "rebuild/app/catalogue_projection111.py",
+      "function": "QUERY",
+      "cause": "Repeated JSONB aggregation and serialization of the same public metadata across31 overlapping scopes",
+      "solution": "Materialize canonical element text once per fresh read snapshot; calibrated layout or original JSONB fallback",
+      "baseline": "1c9cb6dcc20d69752cc5424d6e580f48b7825a48",
+      "metrics": [
+        {
+          "route": "/jurnal-umum",
+          "baseline": {
+            "maximum": 1192.705,
+            "n": 20,
+            "p50": 1113.427,
+            "p95": 1188.661,
+            "p99": 1192.705
+          },
+          "candidate": {
+            "maximum": 979.584,
+            "n": 20,
+            "p50": 904.055,
+            "p95": 978.488,
+            "p99": 979.584
+          },
+          "p95_gain_pct": 17.68,
+          "queries": {
+            "maximum": 62,
+            "n": 20,
+            "p50": 62,
+            "p95": 62,
+            "p99": 62
+          },
+          "connections": {
+            "maximum": 8,
+            "n": 20,
+            "p50": 8,
+            "p95": 8,
+            "p99": 8
+          }
+        },
+        {
+          "route": "/pembelian-aset",
+          "baseline": {
+            "maximum": 1524.959,
+            "n": 20,
+            "p50": 1112.195,
+            "p95": 1191.481,
+            "p99": 1524.959
+          },
+          "candidate": {
+            "maximum": 984.571,
+            "n": 20,
+            "p50": 899.551,
+            "p95": 970.962,
+            "p99": 984.571
+          },
+          "p95_gain_pct": 18.51,
+          "queries": {
+            "maximum": 58,
+            "n": 20,
+            "p50": 58,
+            "p95": 58,
+            "p99": 58
+          },
+          "connections": {
+            "maximum": 8,
+            "n": 20,
+            "p50": 8,
+            "p95": 8,
+            "p99": 8
+          }
+        }
+      ],
+      "integrity_checks": 24,
+      "PG_cpu_RAM_delta": "NOT_MEASURED",
+      "python_maxRSS_sync_kib": [
+        {
+          "maximum": 74992,
+          "n": 2,
+          "p50": 74992,
+          "p95": 74992,
+          "p99": 74992
+        },
+        {
+          "maximum": 74992,
+          "n": 2,
+          "p50": 74992,
+          "p95": 74992,
+          "p99": 74992
+        }
+      ]
+    },
+    {
+      "id": "PERF115-WORKER02",
+      "priority": "P1",
+      "files": [
+        "rebuild/app/catalogue_projection111.py",
+        "rebuild/app/worker_metadata.py"
+      ],
+      "functions": [
+        "async_fill",
+        "_async_projection_lock",
+        "AsyncCatalogue.execute"
+      ],
+      "cause": "Independent worker metadata snapshots compete on CPU; original large projection exceeded4s under overlap",
+      "solution": "Faster canonical projection with fresh layout guard; one in-flight projection per loop using weak queue references, original small-query fallback and cancellation cleanup",
+      "worker_result": {
+        "beta_changed": false,
+        "candidate": "c9187052bf2468a24c33e26d1fe91640f247a29d",
+        "checks": [
+          {
+            "name": "exact schema76 and existing posted journals valid",
+            "status": "PASS"
+          },
+          {
+            "name": "staggered round 1 all four actual validators and health complete under unchanged20s",
+            "status": "PASS"
+          },
+          {
+            "name": "staggered round 1 four separate worker connections released",
+            "status": "PASS"
+          },
+          {
+            "name": "staggered round 2 all four actual validators and health complete under unchanged20s",
+            "status": "PASS"
+          },
+          {
+            "name": "staggered round 2 four separate worker connections released",
+            "status": "PASS"
+          },
+          {
+            "name": "staggered round 3 all four actual validators and health complete under unchanged20s",
+            "status": "PASS"
+          },
+          {
+            "name": "staggered round 3 four separate worker connections released",
+            "status": "PASS"
+          },
+          {
+            "name": "all twelve independent worker snapshots use verified115 projection",
+            "status": "PASS"
+          },
+          {
+            "name": "worker projections are queued one at a time",
+            "status": "PASS"
+          },
+          {
+            "name": "projection retains at least1.5s headroom below4s server limit",
+            "status": "PASS"
+          },
+          {
+            "name": "all worker statements respect actual4s server timeout",
+            "status": "PASS"
+          },
+          {
+            "name": "unknown layout keeps all four original validators and small-query fallback",
+            "status": "PASS"
+          },
+          {
+            "name": "canceled queued metadata closes its real identity connection",
+            "status": "PASS"
+          },
+          {
+            "name": "metadata continues after canceled waiter without a held queue",
+            "status": "PASS"
+          },
+          {
+            "name": "fresh asynchronous readers reject changed76 marker without posting",
+            "status": "PASS"
+          },
+          {
+            "name": "restored marker validates with all connections closed",
+            "status": "PASS"
+          },
+          {
+            "name": "posted journals canonical facts tenant and System authority unchanged",
+            "status": "PASS"
+          },
+          {
+            "name": "no leaked clients or idle transactions",
+            "status": "PASS"
+          }
+        ],
+        "closed": 16,
+        "full_ci": false,
+        "limits": [
+          "Socket-only synthetic PG18.7 metadata proof; not public TLS or business posting",
+          "Journal HTTP/hash/field-drift proofs unchanged and reused; worker old1.61s claim superseded",
+          "Hosted verification must cover later polling rounds, not first scan alone"
+        ],
+        "max_projection_statement_ms": 1668.768,
+        "max_worker_statement_ms": 1668.768,
+        "opened": 16,
+        "posting_invoked": false,
+        "projection_peak": 1,
+        "projection_queries_worker": 14,
+        "resource_limits": {
+          "cpu": 0.5,
+          "ram_bytes": 500000000
+        },
+        "reused": {
+          "http_native_commit": "8fd4e256b216eb9d04edf703c87d8c34cb329169",
+          "http_native_run": 49710184838,
+          "synchronous115_run": 49710184838
+        },
+        "round_budget_seconds": 20,
+        "rounds": [
+          {
+            "closed": 4,
+            "opened": 4,
+            "queries": 202,
+            "round": 1,
+            "total_ms": 4778.251,
+            "worker_max_ms": 4110.405
+          },
+          {
+            "closed": 4,
+            "opened": 4,
+            "queries": 202,
+            "round": 2,
+            "total_ms": 4713.09,
+            "worker_max_ms": 4112.698
+          },
+          {
+            "closed": 4,
+            "opened": 4,
+            "queries": 202,
+            "round": 3,
+            "total_ms": 4772.61,
+            "worker_max_ms": 4109.861
+          }
+        ],
+        "schema": "0076",
+        "statement_timeout_ms": 4000,
+        "status": "VERIFIED_STAGGERED_WORKER_STATEMENT_BUDGET",
+        "worker_queries": 817
+      },
+      "baseline_percentage": "NOT_CLAIMED; different historical health query, no worker ABBA",
+      "integrity_checks": 18
+    }
+  ],
+  "binding": {
+    "sync": {
+      "SHAPE": "45795a207ebce8b06763b901baea8b423ac3a9e0610e8087ccfedaa492e85a02",
+      "LAYOUT_MATCH": "01ca0cafe0c8992b593f4f723b31c76dd0a17d23c45cc7991104d6d3e5c652e4",
+      "QUERY": "43c5945fc0142ce9d44815b3f3a2e94777dbd2dedd31035a509acc05faa82e1d"
+    },
+    "final": {
+      "SHAPE": "45795a207ebce8b06763b901baea8b423ac3a9e0610e8087ccfedaa492e85a02",
+      "LAYOUT_MATCH": "01ca0cafe0c8992b593f4f723b31c76dd0a17d23c45cc7991104d6d3e5c652e4",
+      "QUERY": "43c5945fc0142ce9d44815b3f3a2e94777dbd2dedd31035a509acc05faa82e1d"
+    }
+  },
+  "checks": [
+    {
+      "name": "worker-profile",
+      "status": "completed",
+      "conclusion": "skipped",
+      "url": "https://github.com/hadimulyautama/lajur/actions/runs/49711487138/job/153132833029"
+    },
+    {
+      "name": "targeted-units (bukan CI penuh)",
+      "status": "completed",
+      "conclusion": "success",
+      "url": "https://github.com/hadimulyautama/lajur/actions/runs/49711487088/job/153132831582"
+    },
+    {
+      "name": "sales-ui (terarah, fixture tampilan)",
+      "status": "completed",
+      "conclusion": "success",
+      "url": "https://github.com/hadimulyautama/lajur/actions/runs/49711487088/job/153132831245"
+    },
+    {
+      "name": "worker-budget-native",
+      "status": "completed",
+      "conclusion": "success",
+      "url": "https://github.com/hadimulyautama/lajur/actions/runs/49711474971/job/153132791668"
+    }
+  ],
+  "runs": [
+    49710184838,
+    49711474971
+  ],
+  "artifacts": [
+    {
+      "id": 16959920161,
+      "digest": "sha256:f81fface9ead1f0c917b8e14e27249e185e46c4f4ae16b7c2b24b2628b4460ac",
+      "size": 58064,
+      "expires": "2026-12-17T03:31:16Z"
+    },
+    {
+      "id": 16960122368,
+      "digest": "sha256:7d62dc52705e64780c3101ce2f8e9e4b6dab6ce890eba1322d242f1371f989f4",
+      "size": 1214,
+      "expires": "2026-12-17T03:38:12Z"
+    }
+  ],
+  "runtime": {
+    "worker_logs": {
+      "environment": {
+        "id": "d88245f4-e0cc-4040-83ea-4ea6406ff50b",
+        "name": "accounting"
+      },
+      "range": {
+        "start": "2026-12-16T03:44:00.000Z",
+        "end": "2026-12-16T03:49:39.775Z"
+      },
+      "resultType": "rows",
+      "warnings": [],
+      "rows": {
+        "columns": [
+          {
+            "name": "timestamp",
+            "type": "text"
+          },
+          {
+            "name": "message",
+            "type": "text"
+          }
+        ],
+        "rows": [
+          [
+            "2026-12-16 03:44:37.179",
+            "INFO:     100.64.0.1:42497 - \"GET /health HTTP/1.1\" 200 OK"
+          ],
+          [
+            "2026-12-16 03:44:35.037",
+            "INFO:     aset62_tick_completed {'selected': 0, 'committed': 0, 'failed': 0, 'conflicts': 0, 'errors': 0, 'timed_out': False, 'phase': 'complete', 'metadata_ms': 2379.344, 'eligible_roles': 2, 'scanned_roles': 2, 'health_updates': 2, 'health_errors': 0}"
+          ],
+          [
+            "2026-12-16 03:44:34.907",
+            "INFO:     recurring41_tick_completed {'selected': 0, 'committed': 0, 'failed': 0, 'conflicts': 0, 'errors': 0, 'timed_out': False, 'phase': 'complete', 'metadata_ms': 2340.747, 'eligible_roles': 2, 'scanned_roles': 2, 'health_updates': 2, 'health_errors': 0}"
+          ],
+          [
+            "2026-12-16 03:44:34.857",
+            "INFO:     biaya58_tick_completed {'selected': 0, 'committed': 0, 'failed': 0, 'conflicts': 0, 'errors': 0, 'timed_out': False, 'phase': 'complete', 'metadata_ms': 2347.084, 'eligible_roles': 2, 'scanned_roles': 2, 'health_updates': 2, 'health_errors': 0}"
+          ],
+          [
+            "2026-12-16 03:44:34.857",
+            "INFO:     prepaid41_tick_completed {'selected': 0, 'committed': 0, 'failed': 0, 'conflicts': 0, 'errors': 0, 'timed_out': False, 'phase': 'complete', 'metadata_ms': 2334.306, 'eligible_roles': 2, 'scanned_roles': 2, 'health_updates': 2, 'health_errors': 0}"
+          ]
+        ],
+        "olderCursor": "eyJ2IjoxLCJzIjoibG9ncyIsImUiOiJkODgyNDVmNC1lMGNjLTQwNDAtODNlYS00ZWE2NDA2ZmY1MGIiLCJ0IjoiMjAyNi0xMi0xNiAwMzo0NDozNC44NTciLCJrIjoiNjU3MzM1NjQ0In0",
+        "newerCursor": "eyJ2IjoxLCJzIjoibG9ncyIsImUiOiJkODgyNDVmNC1lMGNjLTQwNDAtODNlYS00ZWE2NDA2ZmY1MGIiLCJ0IjoiMjAyNi0xMi0xNiAwMzo0NDozNy4xNzkiLCJrIjoiMzA3MDkxNTAyMiJ9",
+        "hasMore": {
+          "older": false,
+          "newer": false
+        }
+      }
+    },
+    "db_error_logs": {
+      "environment": {
+        "id": "d88245f4-e0cc-4040-83ea-4ea6406ff50b",
+        "name": "accounting"
+      },
+      "range": {
+        "start": "2026-12-16T03:44:00.000Z",
+        "end": "2026-12-16T03:49:39.738Z"
+      },
+      "resultType": "rows",
+      "warnings": [],
+      "rows": {
+        "columns": [
+          {
+            "name": "timestamp",
+            "type": "text"
+          },
+          {
+            "name": "message",
+            "type": "text"
+          }
+        ],
+        "rows": [],
+        "olderCursor": null,
+        "newerCursor": null,
+        "hasMore": {
+          "older": false,
+          "newer": false
+        }
+      }
+    },
+    "health": "200 in exact deployment log",
+    "notes": "Four first scans complete; no later unavailable/warning or PostgreSQL timeout/error for more than4min after startup scans. Success logging only first scan; not a per-poll heartbeat or posting proof."
+  },
+  "cleanup_verified": true,
+  "full_ci": false,
+  "rollback": {
+    "deployment": "a1ab0787-76d5-4257-9ec3-9decd7789472",
+    "sha": "1c9cb6dcc20d69752cc5424d6e580f48b7825a48",
+    "schema": "0076",
+    "method": "Official known previous114 web build; no DB overwrite"
+  },
+  "limits": [
+    "Fresh structure checks remain complete; repeated element processing is reduced, not disabled",
+    "No persistent DB/tenant/ready verdict cache",
+    "Fixture timings are not hosted browser/TLS latency; n20 p99 equals maximum",
+    "Asset list empty in fixture; high-volume matrix not measured",
+    "Target250ms not met;8connections and58–62queries per measured request remain",
+    "Authenticated hosted visual smoke NOT_VERIFIED; UI/Rust/financial writer unchanged"
+  ]
+}
