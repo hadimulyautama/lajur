@@ -1,0 +1,476 @@
+{
+  "run": 49750445748,
+  "overall": "FAILURE_FIXTURE_FRESH_TRANSACTION",
+  "records": [
+    {
+      "kind": "CATALOGUE_PLAN",
+      "data": {
+        "no_cached_verdict": true,
+        "no_schema_change": true,
+        "observations": [
+          {
+            "execution_ms": 1686.954,
+            "hashes": 31,
+            "jit": null,
+            "label": "baseline",
+            "nodes": [
+              {
+                "actual_ms": 1686.546,
+                "loops": 1,
+                "node": "Sort",
+                "rows": 31,
+                "shared_hits": 44558,
+                "shared_reads": 0
+              },
+              {
+                "actual_ms": 1686.454,
+                "loops": 1,
+                "node": "CTE Scan",
+                "rows": 31,
+                "shared_hits": 44558,
+                "shared_reads": 0
+              },
+              {
+                "actual_ms": 44.968,
+                "loops": 31,
+                "node": "Aggregate",
+                "rows": 1,
+                "shared_hits": 12597,
+                "shared_reads": 0
+              },
+              {
+                "actual_ms": 44.886,
+                "loops": 31,
+                "node": "Sort",
+                "rows": 461.84,
+                "shared_hits": 12597,
+                "shared_reads": 0
+              },
+              {
+                "actual_ms": 44.822,
+                "loops": 31,
+                "node": "CTE Scan",
+                "rows": 461.84,
+                "shared_hits": 12597,
+                "shared_reads": 0
+              },
+              {
+                "actual_ms": 38.456,
+                "loops": 31,
+                "node": "Nested Loop",
+                "rows": 85.77,
+                "shared_hits": 0,
+                "shared_reads": 0
+              },
+              {
+                "actual_ms": 0.064,
+                "loops": 18073,
+                "node": "CTE Scan",
+                "rows": 26.81,
+                "shared_hits": 0,
+                "shared_reads": 0
+              },
+              {
+                "actual_ms": 121.514,
+                "loops": 1,
+                "node": "CTE Scan",
+                "rows": 2768,
+                "shared_hits": 12597,
+                "shared_reads": 0
+              },
+              {
+                "actual_ms": 118.714,
+                "loops": 1,
+                "node": "WindowAgg",
+                "rows": 2768,
+                "shared_hits": 12597,
+                "shared_reads": 0
+              },
+              {
+                "actual_ms": 117.88,
+                "loops": 1,
+                "node": "Sort",
+                "rows": 2768,
+                "shared_hits": 12597,
+                "shared_reads": 0
+              },
+              {
+                "actual_ms": 3.006,
+                "loops": 31,
+                "node": "Aggregate",
+                "rows": 1,
+                "shared_hits": 10983,
+                "shared_reads": 0
+              },
+              {
+                "actual_ms": 2.93,
+                "loops": 31,
+                "node": "Sort",
+                "rows": 544.65,
+                "shared_hits": 10983,
+                "shared_reads": 0
+              }
+            ],
+            "planning_ms": 1.853,
+            "role": "lajur_pilot_a"
+          },
+          {
+            "execution_ms": 505.618,
+            "hashes": 31,
+            "jit": null,
+            "label": "prototype",
+            "nodes": [
+              {
+                "actual_ms": 503.715,
+                "loops": 1,
+                "node": "Sort",
+                "rows": 31,
+                "shared_hits": 44558,
+                "shared_reads": 0
+              },
+              {
+                "actual_ms": 503.581,
+                "loops": 1,
+                "node": "CTE Scan",
+                "rows": 31,
+                "shared_hits": 44558,
+                "shared_reads": 0
+              },
+              {
+                "actual_ms": 7.099,
+                "loops": 31,
+                "node": "CTE Scan",
+                "rows": 0.97,
+                "shared_hits": 12597,
+                "shared_reads": 0
+              },
+              {
+                "actual_ms": 203.389,
+                "loops": 1,
+                "node": "Aggregate",
+                "rows": 30,
+                "shared_hits": 12597,
+                "shared_reads": 0
+              },
+              {
+                "actual_ms": 201.233,
+                "loops": 1,
+                "node": "Sort",
+                "rows": 14317,
+                "shared_hits": 12597,
+                "shared_reads": 0
+              },
+              {
+                "actual_ms": 186.308,
+                "loops": 1,
+                "node": "Hash Join",
+                "rows": 14317,
+                "shared_hits": 12597,
+                "shared_reads": 0
+              },
+              {
+                "actual_ms": 169.036,
+                "loops": 1,
+                "node": "CTE Scan",
+                "rows": 2768,
+                "shared_hits": 12597,
+                "shared_reads": 0
+              },
+              {
+                "actual_ms": 117.289,
+                "loops": 1,
+                "node": "WindowAgg",
+                "rows": 2768,
+                "shared_hits": 12597,
+                "shared_reads": 0
+              },
+              {
+                "actual_ms": 116.692,
+                "loops": 1,
+                "node": "CTE Scan",
+                "rows": 2768,
+                "shared_hits": 12597,
+                "shared_reads": 0
+              },
+              {
+                "actual_ms": 116.569,
+                "loops": 1,
+                "node": "Sort",
+                "rows": 2768,
+                "shared_hits": 12597,
+                "shared_reads": 0
+              },
+              {
+                "actual_ms": 3.158,
+                "loops": 31,
+                "node": "CTE Scan",
+                "rows": 0.97,
+                "shared_hits": 10983,
+                "shared_reads": 0
+              },
+              {
+                "actual_ms": 92.863,
+                "loops": 1,
+                "node": "Aggregate",
+                "rows": 30,
+                "shared_hits": 10983,
+                "shared_reads": 0
+              }
+            ],
+            "planning_ms": 1.868,
+            "role": "lajur_pilot_a"
+          },
+          {
+            "execution_ms": 1687.277,
+            "hashes": 31,
+            "jit": null,
+            "label": "baseline",
+            "nodes": [
+              {
+                "actual_ms": 1686.785,
+                "loops": 1,
+                "node": "Sort",
+                "rows": 31,
+                "shared_hits": 44558,
+                "shared_reads": 0
+              },
+              {
+                "actual_ms": 1686.692,
+                "loops": 1,
+                "node": "CTE Scan",
+                "rows": 31,
+                "shared_hits": 44558,
+                "shared_reads": 0
+              },
+              {
+                "actual_ms": 43.323,
+                "loops": 31,
+                "node": "Aggregate",
+                "rows": 1,
+                "shared_hits": 12597,
+                "shared_reads": 0
+              },
+              {
+                "actual_ms": 43.241,
+                "loops": 31,
+                "node": "Sort",
+                "rows": 461.84,
+                "shared_hits": 12597,
+                "shared_reads": 0
+              },
+              {
+                "actual_ms": 43.178,
+                "loops": 31,
+                "node": "CTE Scan",
+                "rows": 461.84,
+                "shared_hits": 12597,
+                "shared_reads": 0
+              },
+              {
+                "actual_ms": 38.382,
+                "loops": 31,
+                "node": "Nested Loop",
+                "rows": 85.77,
+                "shared_hits": 0,
+                "shared_reads": 0
+              },
+              {
+                "actual_ms": 0.059,
+                "loops": 18073,
+                "node": "CTE Scan",
+                "rows": 26.81,
+                "shared_hits": 0,
+                "shared_reads": 0
+              },
+              {
+                "actual_ms": 4.227,
+                "loops": 31,
+                "node": "Aggregate",
+                "rows": 1,
+                "shared_hits": 1492,
+                "shared_reads": 0
+              },
+              {
+                "actual_ms": 4.204,
+                "loops": 31,
+                "node": "Sort",
+                "rows": 80.55,
+                "shared_hits": 1492,
+                "shared_reads": 0
+              },
+              {
+                "actual_ms": 4.172,
+                "loops": 31,
+                "node": "Hash Join",
+                "rows": 80.55,
+                "shared_hits": 1492,
+                "shared_reads": 0
+              },
+              {
+                "actual_ms": 123.161,
+                "loops": 1,
+                "node": "CTE Scan",
+                "rows": 2768,
+                "shared_hits": 12597,
+                "shared_reads": 0
+              },
+              {
+                "actual_ms": 120.53,
+                "loops": 1,
+                "node": "WindowAgg",
+                "rows": 2768,
+                "shared_hits": 12597,
+                "shared_reads": 0
+              }
+            ],
+            "planning_ms": 1.945,
+            "role": "lajur_pilot_b"
+          },
+          {
+            "execution_ms": 510.254,
+            "hashes": 31,
+            "jit": null,
+            "label": "prototype",
+            "nodes": [
+              {
+                "actual_ms": 508.372,
+                "loops": 1,
+                "node": "Sort",
+                "rows": 31,
+                "shared_hits": 44558,
+                "shared_reads": 0
+              },
+              {
+                "actual_ms": 508.229,
+                "loops": 1,
+                "node": "CTE Scan",
+                "rows": 31,
+                "shared_hits": 44558,
+                "shared_reads": 0
+              },
+              {
+                "actual_ms": 7.204,
+                "loops": 31,
+                "node": "CTE Scan",
+                "rows": 0.97,
+                "shared_hits": 12597,
+                "shared_reads": 0
+              },
+              {
+                "actual_ms": 206.163,
+                "loops": 1,
+                "node": "Aggregate",
+                "rows": 30,
+                "shared_hits": 12597,
+                "shared_reads": 0
+              },
+              {
+                "actual_ms": 203.944,
+                "loops": 1,
+                "node": "Sort",
+                "rows": 14317,
+                "shared_hits": 12597,
+                "shared_reads": 0
+              },
+              {
+                "actual_ms": 137.811,
+                "loops": 1,
+                "node": "Hash Join",
+                "rows": 14317,
+                "shared_hits": 12597,
+                "shared_reads": 0
+              },
+              {
+                "actual_ms": 120.529,
+                "loops": 1,
+                "node": "CTE Scan",
+                "rows": 2768,
+                "shared_hits": 12597,
+                "shared_reads": 0
+              },
+              {
+                "actual_ms": 117.981,
+                "loops": 1,
+                "node": "WindowAgg",
+                "rows": 2768,
+                "shared_hits": 12597,
+                "shared_reads": 0
+              },
+              {
+                "actual_ms": 117.348,
+                "loops": 1,
+                "node": "CTE Scan",
+                "rows": 2768,
+                "shared_hits": 12597,
+                "shared_reads": 0
+              },
+              {
+                "actual_ms": 117.245,
+                "loops": 1,
+                "node": "Sort",
+                "rows": 2768,
+                "shared_hits": 12597,
+                "shared_reads": 0
+              },
+              {
+                "actual_ms": 3.172,
+                "loops": 31,
+                "node": "CTE Scan",
+                "rows": 0.97,
+                "shared_hits": 10983,
+                "shared_reads": 0
+              },
+              {
+                "actual_ms": 93.345,
+                "loops": 1,
+                "node": "Aggregate",
+                "rows": 30,
+                "shared_hits": 10983,
+                "shared_reads": 0
+              }
+            ],
+            "planning_ms": 1.842,
+            "role": "lajur_pilot_b"
+          }
+        ],
+        "status": "PROTOTYPE_NATIVE_PARITY_NOT_RELEASED"
+      }
+    },
+    {
+      "kind": "PROFILE_FAILURE",
+      "data": {
+        "type": "RequestFamilyUnavailable",
+        "sqlstate": null,
+        "message": "",
+        "frames": [
+          {
+            "file": "native_owned_tls120.py",
+            "function": "callback",
+            "line": 195
+          },
+          {
+            "file": "native_pages.py",
+            "function": "profile",
+            "line": 252
+          },
+          {
+            "file": "dokumen_biaya_langsung.py",
+            "function": "simpan_dan_posting",
+            "line": 10
+          },
+          {
+            "file": "biaya_request_family.py",
+            "function": "guard_ordinary",
+            "line": 70
+          },
+          {
+            "file": "biaya_request_family.py",
+            "function": "lock_family",
+            "line": 35
+          }
+        ]
+      }
+    }
+  ],
+  "production_changed": false
+}

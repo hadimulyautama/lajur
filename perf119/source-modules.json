@@ -1,0 +1,485 @@
+{
+  "status": "SOURCE_INVENTORY_NOT_RUNTIME_COMPLETENESS",
+  "modules": [
+    {
+      "path": "rebuild/app/frontend_assets.py",
+      "get": 1,
+      "deepest": 3,
+      "querySites": 0,
+      "loopHints": 0
+    },
+    {
+      "path": "rebuild/app/web.py",
+      "get": 10,
+      "deepest": 3,
+      "querySites": 36,
+      "loopHints": 0
+    },
+    {
+      "path": "rebuild/app/kas_bank_web.py",
+      "get": 4,
+      "deepest": 2,
+      "querySites": 4,
+      "loopHints": 0
+    },
+    {
+      "path": "rebuild/app/rekonsiliasi_bank_web.py",
+      "get": 3,
+      "deepest": 5,
+      "querySites": 0,
+      "loopHints": 0
+    },
+    {
+      "path": "rebuild/app/buku_besar_web.py",
+      "get": 2,
+      "deepest": 2,
+      "querySites": 0,
+      "loopHints": 0
+    },
+    {
+      "path": "rebuild/app/jurnal_berulang_web.py",
+      "get": 6,
+      "deepest": 4,
+      "querySites": 5,
+      "loopHints": 1
+    },
+    {
+      "path": "rebuild/app/biaya_dimuka_penanggung_web.py",
+      "get": 3,
+      "deepest": 4,
+      "querySites": 0,
+      "loopHints": 0
+    },
+    {
+      "path": "rebuild/app/biaya_dimuka_web.py",
+      "get": 7,
+      "deepest": 3,
+      "querySites": 5,
+      "loopHints": 1
+    },
+    {
+      "path": "rebuild/app/jurnal_umum_web.py",
+      "get": 14,
+      "deepest": 3,
+      "querySites": 0,
+      "loopHints": 0
+    },
+    {
+      "path": "rebuild/app/laba_rugi_web.py",
+      "get": 1,
+      "deepest": 2,
+      "querySites": 0,
+      "loopHints": 0
+    },
+    {
+      "path": "rebuild/app/neraca_saldo_web.py",
+      "get": 2,
+      "deepest": 2,
+      "querySites": 0,
+      "loopHints": 0
+    },
+    {
+      "path": "rebuild/app/report_catalog_web.py",
+      "get": 1,
+      "deepest": 1,
+      "querySites": 0,
+      "loopHints": 0
+    },
+    {
+      "path": "rebuild/app/kontak_web.py",
+      "get": 7,
+      "deepest": 2,
+      "querySites": 10,
+      "loopHints": 1
+    },
+    {
+      "path": "rebuild/app/produk_web.py",
+      "get": 4,
+      "deepest": 2,
+      "querySites": 9,
+      "loopHints": 0
+    },
+    {
+      "path": "rebuild/app/lot_conversion_web.py",
+      "get": 7,
+      "deepest": 5,
+      "querySites": 1,
+      "loopHints": 0
+    },
+    {
+      "path": "rebuild/app/konversi_koreksi_web.py",
+      "get": 3,
+      "deepest": 5,
+      "querySites": 0,
+      "loopHints": 0
+    },
+    {
+      "path": "rebuild/app/konversi_web.py",
+      "get": 9,
+      "deepest": 5,
+      "querySites": 5,
+      "loopHints": 1
+    },
+    {
+      "path": "rebuild/app/manufaktur_web.py",
+      "get": 6,
+      "deepest": 4,
+      "querySites": 7,
+      "loopHints": 0
+    },
+    {
+      "path": "rebuild/app/persediaan_web.py",
+      "get": 7,
+      "deepest": 3,
+      "querySites": 7,
+      "loopHints": 0
+    },
+    {
+      "path": "rebuild/app/saldo_awal_web.py",
+      "get": 8,
+      "deepest": 4,
+      "querySites": 8,
+      "loopHints": 0
+    },
+    {
+      "path": "rebuild/app/transfer_web.py",
+      "get": 5,
+      "deepest": 4,
+      "querySites": 2,
+      "loopHints": 0
+    },
+    {
+      "path": "rebuild/app/transfer_koreksi_web.py",
+      "get": 1,
+      "deepest": 4,
+      "querySites": 0,
+      "loopHints": 0
+    },
+    {
+      "path": "rebuild/app/receiving_web.py",
+      "get": 2,
+      "deepest": 3,
+      "querySites": 0,
+      "loopHints": 0
+    },
+    {
+      "path": "rebuild/app/receiving_api.py",
+      "get": 8,
+      "deepest": 7,
+      "querySites": 1,
+      "loopHints": 0
+    },
+    {
+      "path": "rebuild/app/purchasing_web.py",
+      "get": 2,
+      "deepest": 3,
+      "querySites": 0,
+      "loopHints": 0
+    },
+    {
+      "path": "rebuild/app/purchasing_api.py",
+      "get": 9,
+      "deepest": 7,
+      "querySites": 0,
+      "loopHints": 0
+    },
+    {
+      "path": "rebuild/app/advances_api.py",
+      "get": 9,
+      "deepest": 7,
+      "querySites": 0,
+      "loopHints": 0
+    },
+    {
+      "path": "rebuild/app/supplier_money_api.py",
+      "get": 9,
+      "deepest": 7,
+      "querySites": 0,
+      "loopHints": 0
+    },
+    {
+      "path": "rebuild/app/lot_conversion_api.py",
+      "get": 14,
+      "deepest": 7,
+      "querySites": 0,
+      "loopHints": 0
+    },
+    {
+      "path": "rebuild/app/sales_returns_api.py",
+      "get": 7,
+      "deepest": 7,
+      "querySites": 0,
+      "loopHints": 0
+    },
+    {
+      "path": "rebuild/app/sales_returns_web.py",
+      "get": 2,
+      "deepest": 3,
+      "querySites": 0,
+      "loopHints": 0
+    },
+    {
+      "path": "rebuild/app/pengadaan67_web.py",
+      "get": 9,
+      "deepest": 5,
+      "querySites": 0,
+      "loopHints": 0
+    },
+    {
+      "path": "rebuild/app/pembelian_web.py",
+      "get": 9,
+      "deepest": 4,
+      "querySites": 3,
+      "loopHints": 0
+    },
+    {
+      "path": "rebuild/app/pembelian_bayar_web.py",
+      "get": 5,
+      "deepest": 4,
+      "querySites": 1,
+      "loopHints": 0
+    },
+    {
+      "path": "rebuild/app/pajak_web.py",
+      "get": 4,
+      "deepest": 2,
+      "querySites": 7,
+      "loopHints": 2
+    },
+    {
+      "path": "rebuild/app/biaya_terutang_web.py",
+      "get": 5,
+      "deepest": 3,
+      "querySites": 0,
+      "loopHints": 0
+    },
+    {
+      "path": "rebuild/app/penawaran_web.py",
+      "get": 7,
+      "deepest": 4,
+      "querySites": 5,
+      "loopHints": 0
+    },
+    {
+      "path": "rebuild/app/pengiriman_web.py",
+      "get": 6,
+      "deepest": 4,
+      "querySites": 2,
+      "loopHints": 0
+    },
+    {
+      "path": "rebuild/app/tagihan47_aksi_web.py",
+      "get": 12,
+      "deepest": 6,
+      "querySites": 2,
+      "loopHints": 0
+    },
+    {
+      "path": "rebuild/app/dp_pemesanan_web.py",
+      "get": 5,
+      "deepest": 6,
+      "querySites": 2,
+      "loopHints": 0
+    },
+    {
+      "path": "rebuild/app/pemesanan_web.py",
+      "get": 7,
+      "deepest": 4,
+      "querySites": 7,
+      "loopHints": 0
+    },
+    {
+      "path": "rebuild/app/tagihan47_web.py",
+      "get": 8,
+      "deepest": 4,
+      "querySites": 1,
+      "loopHints": 0
+    },
+    {
+      "path": "rebuild/app/penjualan_barang_web.py",
+      "get": 5,
+      "deepest": 4,
+      "querySites": 1,
+      "loopHints": 0
+    },
+    {
+      "path": "rebuild/app/dokumen_biaya_draf_web.py",
+      "get": 9,
+      "deepest": 6,
+      "querySites": 20,
+      "loopHints": 1
+    },
+    {
+      "path": "rebuild/app/dokumen_biaya_koreksi_web.py",
+      "get": 1,
+      "deepest": 4,
+      "querySites": 6,
+      "loopHints": 1
+    },
+    {
+      "path": "rebuild/app/dokumen_biaya_hapus_web.py",
+      "get": 3,
+      "deepest": 5,
+      "querySites": 9,
+      "loopHints": 0
+    },
+    {
+      "path": "rebuild/app/faktur_hapus_web.py",
+      "get": 3,
+      "deepest": 4,
+      "querySites": 6,
+      "loopHints": 0
+    },
+    {
+      "path": "rebuild/app/faktur_jasa_web.py",
+      "get": 6,
+      "deepest": 3,
+      "querySites": 18,
+      "loopHints": 1
+    },
+    {
+      "path": "rebuild/app/penerimaan_koreksi_web.py",
+      "get": 1,
+      "deepest": 5,
+      "querySites": 7,
+      "loopHints": 1
+    },
+    {
+      "path": "rebuild/app/faktur_koreksi_web.py",
+      "get": 1,
+      "deepest": 3,
+      "querySites": 6,
+      "loopHints": 0
+    },
+    {
+      "path": "rebuild/app/biaya_berulang58_web.py",
+      "get": 5,
+      "deepest": 5,
+      "querySites": 4,
+      "loopHints": 0
+    },
+    {
+      "path": "rebuild/app/pembelian_aset65_web.py",
+      "get": 14,
+      "deepest": 5,
+      "querySites": 7,
+      "loopHints": 0
+    },
+    {
+      "path": "rebuild/app/aset_pengaturan62_web.py",
+      "get": 2,
+      "deepest": 5,
+      "querySites": 0,
+      "loopHints": 0
+    },
+    {
+      "path": "rebuild/app/aset_penawaran_web.py",
+      "get": 5,
+      "deepest": 4,
+      "querySites": 2,
+      "loopHints": 0
+    },
+    {
+      "path": "rebuild/app/aset_penerimaan_web.py",
+      "get": 5,
+      "deepest": 6,
+      "querySites": 4,
+      "loopHints": 0
+    },
+    {
+      "path": "rebuild/app/aset_susut_koreksi_web.py",
+      "get": 4,
+      "deepest": 5,
+      "querySites": 5,
+      "loopHints": 0
+    },
+    {
+      "path": "rebuild/app/aset_susut_posting_web.py",
+      "get": 5,
+      "deepest": 5,
+      "querySites": 5,
+      "loopHints": 0
+    },
+    {
+      "path": "rebuild/app/aset_susut_web.py",
+      "get": 3,
+      "deepest": 5,
+      "querySites": 6,
+      "loopHints": 1
+    },
+    {
+      "path": "rebuild/app/aset_nonstok_web.py",
+      "get": 7,
+      "deepest": 4,
+      "querySites": 7,
+      "loopHints": 0
+    },
+    {
+      "path": "rebuild/app/aset_register_web.py",
+      "get": 5,
+      "deepest": 4,
+      "querySites": 6,
+      "loopHints": 0
+    },
+    {
+      "path": "rebuild/app/main.py",
+      "get": 2,
+      "deepest": 1,
+      "querySites": 4,
+      "loopHints": 0
+    },
+    {
+      "path": "rebuild/app/closing_preview_web.py",
+      "get": 3,
+      "deepest": 5,
+      "querySites": 0,
+      "loopHints": 0
+    },
+    {
+      "path": "rebuild/app/period_control_web.py",
+      "get": 5,
+      "deepest": 7,
+      "querySites": 0,
+      "loopHints": 0
+    },
+    {
+      "path": "rebuild/app/asset_adjustment_web.py",
+      "get": 4,
+      "deepest": 7,
+      "querySites": 1,
+      "loopHints": 0
+    },
+    {
+      "path": "rebuild/app/canonical_reports_web.py",
+      "get": 4,
+      "deepest": 5,
+      "querySites": 0,
+      "loopHints": 0
+    }
+  ],
+  "census": {
+    "base": "1be3841dfd593ca3749d64b344afa81ea44a1a2e",
+    "candidate": "69a7eea99bc9020fc79bdd9f50da50f3e2eb0e8c",
+    "counts": {
+      "frontend_sources": 111,
+      "functions": 2962,
+      "get_page_routes": 283,
+      "python_modules": 329,
+      "registered_routes": 501,
+      "rust_sources": 99,
+      "source_decorated_routes": 121,
+      "sql_source_sites": 1088
+    },
+    "limits": [
+      "Static call graph and source hints are not executed-query counts or runtime page coverage",
+      "Registered parameterized routes require valid synthetic source documents before deep HTTP tests",
+      "No browser, database, worker, full CI or Beta request executed"
+    ],
+    "runtime_registration": {
+      "feature_flags_count": 77,
+      "routes": 501,
+      "status": "REGISTERED_WITHOUT_DB_OR_STARTUP"
+    },
+    "status": "SOURCE_CENSUS_ONLY"
+  }
+}

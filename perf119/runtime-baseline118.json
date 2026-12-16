@@ -1,0 +1,81 @@
+{
+  "release": "1be3841dfd593ca3749d64b344afa81ea44a1a2e",
+  "deployment": "b4a894c2-fe37-46cf-9c53-b61f8fe97876",
+  "window": "2026-12-15T08:00:00Z/2026-12-16T08:00:00Z",
+  "http": [
+    {
+      "path": "/biaya-dibayar-di-muka",
+      "count": 1,
+      "slow": 1,
+      "slow_pct": 100,
+      "p95_ms": 1651
+    },
+    {
+      "path": "/kas-bank",
+      "count": 1,
+      "slow": 1,
+      "slow_pct": 100,
+      "p95_ms": 1625
+    },
+    {
+      "path": "/biaya",
+      "count": 1,
+      "slow": 1,
+      "slow_pct": 100,
+      "p95_ms": 1210
+    },
+    {
+      "path": "/jurnal-umum",
+      "count": 1,
+      "slow": 1,
+      "slow_pct": 100,
+      "p95_ms": 1082
+    },
+    {
+      "path": "/jurnal-manual",
+      "count": 2,
+      "slow": 1,
+      "slow_pct": 50,
+      "p95_ms": 1081
+    },
+    {
+      "path": "/akun",
+      "count": 1,
+      "slow": 0,
+      "slow_pct": 0,
+      "p95_ms": 337
+    },
+    {
+      "path": "/penjualan",
+      "count": 1,
+      "slow": 0,
+      "slow_pct": 0,
+      "p95_ms": 211
+    },
+    {
+      "path": "/produk",
+      "count": 1,
+      "slow": 0,
+      "slow_pct": 0,
+      "p95_ms": 209
+    },
+    {
+      "path": "/kontak",
+      "count": 1,
+      "slow": 0,
+      "slow_pct": 0,
+      "p95_ms": 169
+    },
+    {
+      "path": "/login",
+      "count": 3,
+      "slow": 0,
+      "slow_pct": 0,
+      "p95_ms": 27
+    }
+  ],
+  "limits": [
+    "Small 13 request sample across different endpoints; not a stable p95/regression comparison",
+    "No business records or credentials read; aggregate ingress monitoring only"
+  ]
+}

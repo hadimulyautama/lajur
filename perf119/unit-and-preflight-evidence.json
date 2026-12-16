@@ -1,0 +1,22 @@
+{
+  "candidate": "d9797bfd2d1e4f4b991afc2e06dd78c1ecadd098",
+  "focused_new_checks": 35,
+  "focused_runs": [
+    49743690973,
+    49747108241,
+    49748361232,
+    49753158034
+  ],
+  "mandatory_targeted_run": 49756633728,
+  "mandatory_targeted_units": 860,
+  "mandatory_targeted_groups": 77,
+  "sales_ui": "UNCHANGED_BROWSER_SUITE_SKIPPED",
+  "native_source": "d2db0f92f61110c1938b2f32484e6f78cfb9b3ee",
+  "test_only_delta": "rebuild/tests/test_aset_public_read63.py fake batch transport; all existing assertions retained",
+  "seed_preflight": {
+    "run": 49754118790,
+    "status": "SUCCESS",
+    "owned_fixture_cleaned": true
+  },
+  "full_ci": false
+}
