@@ -37,7 +37,7 @@ class PajakStream(unittest.IsolatedAsyncioTestCase):
         self.enterContext(patch.dict(os.environ, {'LAJUR_PAJAK_ENABLED': '1'}))
         self.enterContext(patch.object(web, '_session', return_value=self.session))
         identity = Mock()
-        identity.execute.return_value.fetchone.side_effect = [('Perusahaan Contoh A',), (1,)]
+        identity.execute.return_value.fetchone.return_value = ('Perusahaan Contoh A', 'operator@contoh.invalid', 1)
         self.enterContext(patch.object(web.db, 'identitas', return_value=nullcontext(identity)))
         self.catalog = Mock()
         self.catalog.execute.return_value.fetchall.return_value = []
