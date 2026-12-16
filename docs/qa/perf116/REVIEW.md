@@ -14,3 +14,13 @@ Reuse115 native metadata/hash/drift run49710184838 and worker overlap/queue/canc
 
 Release/rollback:
 Web app only. Database image/volume/schema/SQL/reader/Rust/React/workers unchanged. Roll back to known115 deployment1e3a6b80-756e-499a-b8ab-55977162a71c. Required targeted checks and exact runtime readback remain mandatory. Do not combine the separate report-navigation request. No full CI or operational transactions for QA.
+
+## Native result (VERIFIED)
+Run49717467638, job153152606199 on sourcebc0de4ef8a507a04a257f05b77a945bf002f4d50:24 native checks and5 new unit cases passed; owned container/volumes/image cleaned.
+Two tenants,60 canonical manual journals each,20 displayed plus1 lookahead; ABBA with20 measured samples per variant/route:
+- Jurnal Umum:62→42 queries,8→5 physical opens/closes. p95 ASGI1200.924→1192.633ms (0.69%); small difference is not a significant production latency claim.
+- Pembelian Aset (empty list):58→43 queries,8→5 connections. p951209.095→1194.591ms (1.20%).
+- Python max RSS92916KiB in both variants; CPU block2.609–2.613 versus2.521–2.538sec. No isolated PostgreSQL CPU/RAM measurement or scale claim.
+Fresh expiry/logout/company switch/membership revocation/human deactivation/database identity NOLOGIN during load all withheld private content. Canonical fixture facts and System authority unchanged; all connections closed,0 idle transactions.
+
+Only rendering fixtures are adjusted after that native receipt; all four product blobs stay exact. The temporary diagnostic workflow is retained privately in evidence/performance112-20261215 atff5653ca78aeda2314a055055976c1cf9be929c3, rather than shipped as a push-triggered release workflow. Existing required targeted-unit and sales-UI checks are unchanged and must pass on final candidate. The native harness remains in QA source; no passing benchmark is rerun for fixture-only changes.

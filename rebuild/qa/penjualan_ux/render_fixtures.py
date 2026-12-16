@@ -17,7 +17,7 @@ class Reads:
  def execute(self,query,params=None):
   q=str(query)
   if not q.lstrip().upper().startswith(('SELECT','WITH')):raise AssertionError('Fixture permits reads only')
-  if q.startswith('SELECT c.nama,u.email'):return Cursor([('Perusahaan Contoh','operator@contoh.invalid')])
+  if q.startswith('SELECT c.nama,u.email'):return Cursor([('Perusahaan Contoh','operator@contoh.invalid',1)])
   if q.startswith('SELECT count(*) FROM lajur.keanggotaan'):return Cursor([(1,)])
   if 'FROM lajur.faktur_barang_stok ORDER BY'in q:return Cursor(self.goods)
   if 'FROM lajur.penghapusan_faktur_jasa h'in q:return Cursor([(HIST,'FJ-2026-0003',datetime.datetime(2026,12,5,5,tzinfo=datetime.timezone.utc),'Salah pencatatan contoh')])
@@ -74,6 +74,8 @@ def generate(repo,out):
   outputs[name]=dict(path=path,file=str(target),sha256=hashlib.sha256(html.encode()).hexdigest(),status=status,declared_render_context=context,rendered_navigation_path=nav.group(1))
  with contextlib.ExitStack()as stack:
   for flag in flags:stack.enter_context(patch.dict(os.environ,{flag:'1'}))
+  # Presentation fixtures replace auth, so do not open a real stream auth scope.
+  stack.enter_context(patch.object(web.identity_stream116,'stream_reads',side_effect=contextlib.nullcontext))
   for target,value in [(db.__name__+'.identitas',lambda:conn),(web.__name__+'._principal',lambda *a,**k:conn),(web.__name__+'._session',lambda *a:ACTIVE),(service.__name__+'.session',lambda *a:ACTIVE),(goodsweb.__name__+'.session_for',lambda *a:ACTIVE),(goodsweb.__name__+'.available',lambda *a:True),(goodsgate.__name__+'.installed',lambda *a:True),(goodsgate.__name__+'.ready',lambda *a:True),(faktur_koreksi_gate.__name__+'.relation',lambda *a:'lajur.faktur_jasa'),(faktur_hapus_gate.__name__+'.installed',lambda *a:False),(faktur_koreksi.__name__+'.history',lambda *a:[]),(receipts.__name__+'.history',lambda *a:'<p>Belum ada penerimaan aktif.</p>'),('psycopg.connect',blocked)]:
    stack.enter_context(patch(target,value))
   async def build():
