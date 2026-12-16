@@ -1,0 +1,33 @@
+name: Lajur — all-page performance census
+on:
+  push:
+    branches: ['diag/perf119-pages']
+permissions:
+  contents: read
+concurrency:
+  group: lajur-perf119-pages
+  cancel-in-progress: false
+jobs:
+  census:
+    if: github.repository == 'hadimulyautama/lajur' && github.event.repository.private && github.event_name == 'push' && github.ref == 'refs/heads/diag/perf119-pages'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          ref: ${{ github.sha }}
+          fetch-depth: 2
+          persist-credentials: false
+      - name: Install unchanged pinned application import dependencies
+        run: |
+          python3 -m venv "$RUNNER_TEMP/lajur-perf119"
+          "$RUNNER_TEMP/lajur-perf119/bin/pip" install -r rebuild/requirements.txt
+      - name: Inventory every registered route and read source without requests
+        run: '"$RUNNER_TEMP/lajur-perf119/bin/python" -B rebuild/qa/perf119/census.py'
+      - name: Preserve private census and explicit runtime coverage gaps
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        with:
+          name: perf119-census-${{ github.sha }}
+          path: ${{ runner.temp }}/lajur-perf119-census
+          retention-days: 1
+          if-no-files-found: error
