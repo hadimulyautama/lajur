@@ -1,0 +1,28 @@
+{
+  "status": "VERIFIED_UNIT_DELTA_NOT_NATIVE_COMPLETE",
+  "groups": [
+    {
+      "run": 49743690973,
+      "job": 153238112917,
+      "passed": 17,
+      "scope": "batch journal proof readers and rollback-only preview metadata boundaries",
+      "source": "98bcf66e47d8b7463c181aa65d304dcd1d76bce4"
+    },
+    {
+      "run": 49747108241,
+      "job": 153249289818,
+      "passed": 7,
+      "scope": "one verified asset document/form snapshot",
+      "source": "498485154451e4dfc14bfb75402c86c75ebd50da"
+    },
+    {
+      "run": 49748361232,
+      "job": 153253392765,
+      "passed": 9,
+      "scope": "bank preview bounded selected evidence and capacity invariants",
+      "source": "eeffa070ef0bae5cb86a5411b64aa1eb2469d18c"
+    }
+  ],
+  "full_ci": false,
+  "beta_changed": false
+}
