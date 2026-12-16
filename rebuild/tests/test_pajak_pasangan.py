@@ -85,7 +85,7 @@ class PairStream(unittest.IsolatedAsyncioTestCase):
         from starlette.requests import Request
         from app import pajak_web,web
         from test_pajak_stream import Markup
-        active=(uuid4(),uuid4(),'fixture');db=Mock();identity=Mock();identity.execute.return_value.fetchone.side_effect=[('Perusahaan sintetis',),(1,)]
+        active=(uuid4(),uuid4(),'fixture');db=Mock();identity=Mock();identity.execute.return_value.fetchone.return_value=('Perusahaan sintetis','operator@contoh.invalid',1)
         request=Request(dict(type='http',method='GET',scheme='https',server=('ppn-fixture.up.railway.app',443),path='/pajak/baru',query_string=b'',headers=[]))
         with patch.dict(__import__('os').environ,{'LAJUR_PAJAK_ENABLED':'1','LAJUR_PPN_PASANGAN_FIXTURE':'1'}),patch.object(web,'_session',return_value=active),patch.object(web.db,'identitas',return_value=nullcontext(identity)),patch.object(web,'_principal',return_value=nullcontext(db)),patch.object(pair,'ready',return_value=True),patch.object(pair,'family',return_value=None),patch.object(pair,'account_choices',return_value=dict(beli=[],jual=[]))as choices:
             response=pajak_web.baru(request);first=await anext(response.body_iterator);choices.assert_not_called();db.execute.assert_not_called()
