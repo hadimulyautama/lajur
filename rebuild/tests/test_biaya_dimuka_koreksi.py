@@ -43,6 +43,7 @@ class Connection:
  def __init__(self,who,closed=()):self.who=who;self.closed=set(closed)
  def execute(self,q,p=()):
   if 'session_user::name'in q:return Cursor([self.who])
+  if 'FROM unnest(%s::date[])'in q:return Cursor([(day,day not in self.closed)for day in p[0]])
   if 'periode_jurnal_manual35'in q:return Cursor([(p[0]not in self.closed,)])
   if 'clock_timestamp'in q:return Cursor([(date(2026,12,5),)])
   if 'SELECT kode,nama FROM lajur.rekening'in q:return Cursor([(v,'Nama '+v)for v in p[0]])
@@ -152,4 +153,29 @@ class PreviewAcceptance(unittest.TestCase):
    if changed=='version':x[3]['versi']=2
    else:x[5]['pernah_dicoba']=False
    status,result=self.failed_json_preview(x);self.assertEqual(status,422);self.assertNotIn('locked_calendar',result)
+class BatchPeriodsAcceptance(unittest.TestCase):
+ def hold(self,closed=(),duplicate=False):
+  periods=[];old_plan=plan(1200000000,120)
+  events=[dict(tanggal=old_plan.recognition(i).day)for i in range(1,121)]
+  if duplicate:events.append(events[0])
+  class C:
+   def execute(self,q,p=()):
+    periods.append(p[0])
+    return Cursor([(d,d not in closed)for d in p[0]])
+  row=dict(aksi='buat',id=uuid4(),tanggal=old_plan.payment_date)
+  state=dict(jumlah_berhasil=120,pelaksana='sistem')
+  with patch.object(routes.correction,'configured',return_value=True),patch.object(domain,'current_success',return_value=events):
+   result=routes.hold(C(),row,state)
+  return result,periods,old_plan
+ def test_long_completed_plan_has_one_period_read_and_same_first_error(self):
+  result,queries,p=self.hold(closed={date(2026,3,31),date(2026,4,30)})
+  self.assertEqual(len(queries),1);self.assertEqual(len(queries[0]),121)
+  self.assertEqual(result,'Tidak dapat diubah atau dihapus: pengakuan 31-03-2026 berada pada periode terkunci atau belum tersedia.')
+ def test_payment_error_stays_first_and_duplicate_dates_are_not_reread(self):
+  result,queries,p=self.hold(closed={date(2026,1,1),date(2026,1,31)},duplicate=True)
+  self.assertEqual(len(queries),1);self.assertEqual(len(queries[0]),121)
+  self.assertIn('pembayaran 01-01-2026',result)
+ def test_open_long_plan_retains_no_hold(self):
+  result,queries,p=self.hold()
+  self.assertEqual(result,'');self.assertEqual(len(queries),1)
 if __name__=='__main__':unittest.main()

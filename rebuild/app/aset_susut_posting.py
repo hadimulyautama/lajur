@@ -47,6 +47,29 @@ def _read_header_proof(c,ident,formal):
     return header if header else(None,None)
 
 
+
+def journal_proofs(c,idents,formal):
+    """Read the same per-journal proof in two bounded round trips, not2×entries.
+
+    The scalar proof subquery deliberately retains its original zero/multiple-row
+    behavior. No balance is cached; RLS and each exact-leg check still apply.
+    """
+    ids=list(dict.fromkeys(UUID(str(ident))for ident in idents))
+    if not ids:return {},{}
+    if formal:
+        query="SELECT j.id,to_jsonb(j),(SELECT to_jsonb(n)FROM lajur.nomor_jurnal37 n WHERE(n.perusahaan_id,n.jurnal_id)=(j.perusahaan_id,j.id))FROM lajur.jurnal j WHERE j.id=ANY(%s::uuid[])"
+    else:
+        query="SELECT j.id,to_jsonb(j),(SELECT to_jsonb(ap)FROM lajur.audit_posting ap WHERE(ap.perusahaan_id,ap.jurnal_id)=(j.perusahaan_id,j.id))FROM lajur.jurnal j WHERE j.id=ANY(%s::uuid[])"
+    headers={}
+    for ident,header,proof in c.execute(query,(ids,)).fetchall():
+        if ident in headers:raise Invalid('Bukti jurnal tidak tunggal.')
+        headers[ident]=(header,proof)
+    lines={}
+    for ident,account,debit,credit in c.execute('SELECT jurnal_id,akun,debit,kredit FROM lajur.baris_jurnal WHERE jurnal_id=ANY(%s::uuid[])ORDER BY jurnal_id,urutan',(ids,)).fetchall():
+        lines.setdefault(ident,[]).append((account,debit,credit))
+    return headers,lines
+
+
 def _same_header(header,entry):
     try:
         return bool(header and header['perusahaan_id']==entry['perusahaan_id']and header['id']==entry['jurnal_id']==entry['id']and header['tanggal']==entry['tanggal']and header['permintaan_id']==entry['permintaan_id']and header['diposting_oleh']==entry['pengguna_id']and header['draf_id']==entry['id']and header['revisi_draf']==1)
@@ -76,10 +99,11 @@ def reconciliation(c,asset):
     except Invalid as exc:estimate=None;held=str(exc)
     actuals=actual(c,asset);expected={r['periode']:r['jumlah']for r in estimate['baris']}if estimate else{}
     formal=release62.formal(c);journals=[];gl_total=0
+    headers,all_lines=journal_proofs(c,[e['id']for e in actuals['rows']],formal)
     for e in actuals['rows']:
         ident=UUID(e['id']);amount=e['jumlah'];profile=e['snapshot']['binding']['profil']
-        lines=c.execute('SELECT akun,debit,kredit FROM lajur.baris_jurnal WHERE jurnal_id=%s ORDER BY urutan',(ident,)).fetchall()
-        j,proof=_read_header_proof(c,ident,formal)
+        lines=all_lines.get(ident,[])
+        j,proof=headers.get(ident,(None,None))
         same_header=_same_header(j,e)and(_number_matches(proof,e,'SUSUT','catat')if formal else _audit_matches(proof,e))
         exact_lines=len(lines)==2 and sorted(lines)==sorted([(profile['akun_beban'],amount,0),(profile['akun_akumulasi'],0,amount)])
         debit=sum(r[1]for r in lines);credit=sum(r[2]for r in lines);matched=expected.get(e['periode'][:7])==amount

@@ -1,0 +1,30 @@
+name: Lajur — owned seed-only delta preflight
+on:
+  push:
+    branches: ['diag/perf119-fixture']
+permissions:
+  contents: read
+jobs:
+  seed-only:
+    if: github.repository == 'hadimulyautama/lajur' && github.event.repository.private && github.ref == 'refs/heads/diag/perf119-fixture'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    env:
+      CANDIDATE_SHA: ${{ github.sha }}
+      PERF119_QA_IMAGE: lajur-perf119-seed:${{ github.run_id }}-${{ github.run_attempt }}
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          ref: ${{ github.sha }}
+          persist-credentials: false
+      - name: Build unchanged owned PostgreSQL image; no Rust rebuild
+        run: docker build --platform linux/amd64 -f rebuild/Dockerfile.pg-runtime76 -t "$PERF119_QA_IMAGE" .
+      - name: Validate only new public-writer fixture setup
+        run: python3 -B rebuild/qa/perf119/seed_preflight.py
+      - name: Verify owned fixture cleanup
+        if: always()
+        run: python3 -B rebuild/qa/perf119/seed_preflight.py --cleanup
+      - name: Remove only this job image tag
+        if: always()
+        run: |
+          if docker image inspect "$PERF119_QA_IMAGE" >/dev/null 2>&1; then docker image rm "$PERF119_QA_IMAGE"; fi

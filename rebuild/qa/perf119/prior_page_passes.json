@@ -1,0 +1,772 @@
+{
+  "run": 49746697050,
+  "job": 153247933639,
+  "source": "bc642830fa772c354d5bd5d53521ce11a5ef5ace",
+  "rows": [
+    {
+      "route": "/perusahaan",
+      "url": "/perusahaan",
+      "status": 200
+    },
+    {
+      "route": "/draf",
+      "url": "/draf",
+      "status": 303
+    },
+    {
+      "route": "/buku-besar",
+      "url": "/buku-besar",
+      "status": 200
+    },
+    {
+      "route": "/akun",
+      "url": "/akun",
+      "status": 200
+    },
+    {
+      "route": "/akun/baru",
+      "url": "/akun/baru",
+      "status": 200
+    },
+    {
+      "route": "/kas-bank",
+      "url": "/kas-bank",
+      "status": 200
+    },
+    {
+      "route": "/biaya",
+      "url": "/biaya",
+      "status": 200
+    },
+    {
+      "route": "/kas-bank/biaya",
+      "url": "/kas-bank/biaya",
+      "status": 200
+    },
+    {
+      "route": "/biaya/baru",
+      "url": "/biaya/baru",
+      "status": 303
+    },
+    {
+      "route": "/buku-besar/pilihan",
+      "url": "/buku-besar/pilihan",
+      "status": 200
+    },
+    {
+      "route": "/jurnal-umum/berulang",
+      "url": "/jurnal-umum/berulang",
+      "status": 200
+    },
+    {
+      "route": "/jurnal-umum/berulang/baru",
+      "url": "/jurnal-umum/berulang/baru",
+      "status": 200
+    },
+    {
+      "route": "/biaya-dibayar-di-muka",
+      "url": "/biaya-dibayar-di-muka",
+      "status": 200
+    },
+    {
+      "route": "/biaya-dibayar-di-muka/baru",
+      "url": "/biaya-dibayar-di-muka/baru",
+      "status": 200
+    },
+    {
+      "route": "/jurnal-manual",
+      "url": "/jurnal-manual",
+      "status": 200
+    },
+    {
+      "route": "/jurnal-umum",
+      "url": "/jurnal-umum",
+      "status": 200
+    },
+    {
+      "route": "/jurnal-manual/baru",
+      "url": "/jurnal-manual/baru",
+      "status": 200
+    },
+    {
+      "route": "/jurnal-umum/baru",
+      "url": "/jurnal-umum/baru",
+      "status": 303
+    },
+    {
+      "route": "/laporan/laba-rugi",
+      "url": "/laporan/laba-rugi",
+      "status": 200
+    },
+    {
+      "route": "/laporan/neraca-saldo",
+      "url": "/laporan/neraca-saldo",
+      "status": 200
+    },
+    {
+      "route": "/laporan/neraca-saldo.csv",
+      "url": "/laporan/neraca-saldo.csv",
+      "status": 200
+    },
+    {
+      "route": "/laporan",
+      "url": "/laporan",
+      "status": 200
+    },
+    {
+      "route": "/kontak",
+      "url": "/kontak",
+      "status": 200
+    },
+    {
+      "route": "/kontak/baru",
+      "url": "/kontak/baru",
+      "status": 200
+    },
+    {
+      "route": "/kontak/grup",
+      "url": "/kontak/grup",
+      "status": 200
+    },
+    {
+      "route": "/kontak/ekspor",
+      "url": "/kontak/ekspor",
+      "status": 200
+    },
+    {
+      "route": "/kontak/templat",
+      "url": "/kontak/templat",
+      "status": 200
+    },
+    {
+      "route": "/kontak/impor",
+      "url": "/kontak/impor",
+      "status": 200
+    },
+    {
+      "route": "/produk",
+      "url": "/produk",
+      "status": 200
+    },
+    {
+      "route": "/produk/baru",
+      "url": "/produk/baru",
+      "status": 200
+    },
+    {
+      "route": "/produk/satuan",
+      "url": "/produk/satuan",
+      "status": 200
+    },
+    {
+      "route": "/manufaktur/konversi",
+      "url": "/manufaktur/konversi",
+      "status": 200
+    },
+    {
+      "route": "/manufaktur/konversi/baru",
+      "url": "/manufaktur/konversi/baru",
+      "status": 200
+    },
+    {
+      "route": "/manufaktur/konversi/pengaturan",
+      "url": "/manufaktur/konversi/pengaturan",
+      "status": 200
+    },
+    {
+      "route": "/manufaktur",
+      "url": "/manufaktur",
+      "status": 200
+    },
+    {
+      "route": "/manufaktur/baru",
+      "url": "/manufaktur/baru",
+      "status": 200
+    },
+    {
+      "route": "/persediaan",
+      "url": "/persediaan",
+      "status": 303
+    },
+    {
+      "route": "/persediaan/gudang",
+      "url": "/persediaan/gudang",
+      "status": 200
+    },
+    {
+      "route": "/persediaan/barang",
+      "url": "/persediaan/barang",
+      "status": 200
+    },
+    {
+      "route": "/persediaan/gudang/baru",
+      "url": "/persediaan/gudang/baru",
+      "status": 200
+    },
+    {
+      "route": "/persediaan/barang/baru",
+      "url": "/persediaan/barang/baru",
+      "status": 200
+    },
+    {
+      "route": "/persediaan/saldo-awal",
+      "url": "/persediaan/saldo-awal",
+      "status": 200
+    },
+    {
+      "route": "/persediaan/saldo-awal/baru",
+      "url": "/persediaan/saldo-awal/baru",
+      "status": 200
+    },
+    {
+      "route": "/persediaan/transfer/baru",
+      "url": "/persediaan/transfer/baru",
+      "status": 200
+    },
+    {
+      "route": "/pembelian/penerimaan",
+      "url": "/pembelian/penerimaan",
+      "status": 200
+    },
+    {
+      "route": "/api/v1/purchasing/receiving/bootstrap",
+      "url": "/api/v1/purchasing/receiving/bootstrap",
+      "status": 200
+    },
+    {
+      "route": "/api/v1/purchasing/receiving/orders",
+      "url": "/api/v1/purchasing/receiving/orders",
+      "status": 200
+    },
+    {
+      "route": "/api/v1/purchasing/receiving/receipts",
+      "url": "/api/v1/purchasing/receiving/receipts",
+      "status": 200
+    },
+    {
+      "route": "/pembelian/penyelesaian",
+      "url": "/pembelian/penyelesaian",
+      "status": 200
+    },
+    {
+      "route": "/api/v1/purchasing/settlements/bootstrap",
+      "url": "/api/v1/purchasing/settlements/bootstrap",
+      "status": 200
+    },
+    {
+      "route": "/api/v1/purchasing/advances/bootstrap",
+      "url": "/api/v1/purchasing/advances/bootstrap",
+      "status": 200
+    },
+    {
+      "route": "/api/v1/purchasing/supplier-money/bootstrap",
+      "url": "/api/v1/purchasing/supplier-money/bootstrap",
+      "status": 200
+    },
+    {
+      "route": "/api/v1/purchasing/supplier-money/advances",
+      "url": "/api/v1/purchasing/supplier-money/advances",
+      "status": 200
+    },
+    {
+      "route": "/api/v1/purchasing/supplier-money/suppliers",
+      "url": "/api/v1/purchasing/supplier-money/suppliers",
+      "status": 200
+    },
+    {
+      "route": "/api/v1/purchasing/supplier-money/accounts",
+      "url": "/api/v1/purchasing/supplier-money/accounts",
+      "status": 200
+    },
+    {
+      "route": "/api/v1/purchasing/supplier-money/documents",
+      "url": "/api/v1/purchasing/supplier-money/documents",
+      "status": 200
+    },
+    {
+      "route": "/api/v1/inventory/lot-conversions/bootstrap",
+      "url": "/api/v1/inventory/lot-conversions/bootstrap",
+      "status": 200
+    },
+    {
+      "route": "/api/v1/inventory/lot-conversions/warehouses",
+      "url": "/api/v1/inventory/lot-conversions/warehouses",
+      "status": 200
+    },
+    {
+      "route": "/api/v1/inventory/lot-conversions/products",
+      "url": "/api/v1/inventory/lot-conversions/products",
+      "status": 200
+    },
+    {
+      "route": "/api/v1/inventory/lot-conversions/accounts",
+      "url": "/api/v1/inventory/lot-conversions/accounts",
+      "status": 200
+    },
+    {
+      "route": "/api/v1/inventory/lot-conversions/formulas",
+      "url": "/api/v1/inventory/lot-conversions/formulas",
+      "status": 200
+    },
+    {
+      "route": "/api/v1/inventory/lot-conversions/documents",
+      "url": "/api/v1/inventory/lot-conversions/documents",
+      "status": 200
+    },
+    {
+      "route": "/api/v1/sales/returns/bootstrap",
+      "url": "/api/v1/sales/returns/bootstrap",
+      "status": 200
+    },
+    {
+      "route": "/api/v1/sales/returns/documents",
+      "url": "/api/v1/sales/returns/documents",
+      "status": 200
+    },
+    {
+      "route": "/api/v1/sales/returns/sources",
+      "url": "/api/v1/sales/returns/sources",
+      "status": 200
+    },
+    {
+      "route": "/api/v1/sales/returns/choices",
+      "url": "/api/v1/sales/returns/choices",
+      "status": 200
+    },
+    {
+      "route": "/penjualan/retur",
+      "url": "/penjualan/retur",
+      "status": 200
+    },
+    {
+      "route": "/pembelian",
+      "url": "/pembelian",
+      "status": 200
+    },
+    {
+      "route": "/pembelian/baru",
+      "url": "/pembelian/baru",
+      "status": 200
+    },
+    {
+      "route": "/pembelian/tagihan",
+      "url": "/pembelian/tagihan",
+      "status": 303
+    },
+    {
+      "route": "/pembelian/tagihan/baru",
+      "url": "/pembelian/tagihan/baru",
+      "status": 200
+    },
+    {
+      "route": "/pajak",
+      "url": "/pajak",
+      "status": 200
+    },
+    {
+      "route": "/pajak/standar",
+      "url": "/pajak/standar",
+      "status": 200
+    },
+    {
+      "route": "/pajak/baru",
+      "url": "/pajak/baru",
+      "status": 200
+    },
+    {
+      "route": "/biaya-terutang",
+      "url": "/biaya-terutang",
+      "status": 200
+    },
+    {
+      "route": "/biaya-terutang/baru",
+      "url": "/biaya-terutang/baru",
+      "status": 200
+    },
+    {
+      "route": "/biaya-terutang/laporan",
+      "url": "/biaya-terutang/laporan",
+      "status": 200
+    },
+    {
+      "route": "/penjualan/penawaran",
+      "url": "/penjualan/penawaran",
+      "status": 200
+    },
+    {
+      "route": "/penjualan/penawaran/baru",
+      "url": "/penjualan/penawaran/baru",
+      "status": 200
+    },
+    {
+      "route": "/penjualan/pengiriman",
+      "url": "/penjualan/pengiriman",
+      "status": 200
+    },
+    {
+      "route": "/penjualan/pemesanan",
+      "url": "/penjualan/pemesanan",
+      "status": 200
+    },
+    {
+      "route": "/penjualan/pemesanan/baru",
+      "url": "/penjualan/pemesanan/baru",
+      "status": 200
+    },
+    {
+      "route": "/penjualan/barang",
+      "url": "/penjualan/barang",
+      "status": 200
+    },
+    {
+      "route": "/penjualan/barang/baru",
+      "url": "/penjualan/barang/baru",
+      "status": 200
+    },
+    {
+      "route": "/biaya/dokumen/baru",
+      "url": "/biaya/dokumen/baru",
+      "status": 303
+    },
+    {
+      "route": "/biaya/dokumen/laporan",
+      "url": "/biaya/dokumen/laporan?sampai=2026-11-30",
+      "status": 200
+    },
+    {
+      "route": "/biaya/riwayat-dihapus",
+      "url": "/biaya/riwayat-dihapus",
+      "status": 200
+    },
+    {
+      "route": "/penjualan/riwayat-dihapus",
+      "url": "/penjualan/riwayat-dihapus",
+      "status": 200
+    },
+    {
+      "route": "/penjualan",
+      "url": "/penjualan",
+      "status": 200
+    },
+    {
+      "route": "/penjualan/baru",
+      "url": "/penjualan/baru",
+      "status": 303
+    },
+    {
+      "route": "/penjualan/piutang",
+      "url": "/penjualan/piutang?sampai=2026-11-30",
+      "status": 200
+    },
+    {
+      "route": "/biaya/berulang",
+      "url": "/biaya/berulang",
+      "status": 200
+    },
+    {
+      "route": "/biaya/berulang/baru",
+      "url": "/biaya/berulang/baru",
+      "status": 303
+    },
+    {
+      "route": "/pembelian-aset",
+      "url": "/pembelian-aset",
+      "status": 200
+    },
+    {
+      "route": "/pembelian-aset/riwayat",
+      "url": "/pembelian-aset/riwayat",
+      "status": 200
+    },
+    {
+      "route": "/pembelian-aset/baru",
+      "url": "/pembelian-aset/baru",
+      "status": 200
+    },
+    {
+      "route": "/penawaran-aset/baru",
+      "url": "/penawaran-aset/baru",
+      "status": 303
+    },
+    {
+      "route": "/penawaran-aset",
+      "url": "/penawaran-aset",
+      "status": 200
+    },
+    {
+      "route": "/aset-tetap",
+      "url": "/aset-tetap",
+      "status": 200
+    },
+    {
+      "route": "/aset-tetap/baru",
+      "url": "/aset-tetap/baru",
+      "status": 200
+    },
+    {
+      "route": "/tutup-buku/pratinjau",
+      "url": "/tutup-buku/pratinjau",
+      "status": 200
+    },
+    {
+      "route": "/api/v1/accounting/closing-preview/bootstrap",
+      "url": "/api/v1/accounting/closing-preview/bootstrap",
+      "status": 200
+    },
+    {
+      "route": "/api/v1/accounting/period-control/bootstrap",
+      "url": "/api/v1/accounting/period-control/bootstrap",
+      "status": 200
+    },
+    {
+      "route": "/api/v1/accounting/period-control/periods",
+      "url": "/api/v1/accounting/period-control/periods",
+      "status": 200
+    },
+    {
+      "route": "/api/v1/assets/adjustments/bootstrap",
+      "url": "/api/v1/assets/adjustments/bootstrap",
+      "status": 200
+    },
+    {
+      "route": "/api/v1/accounting/reports/bootstrap",
+      "url": "/api/v1/accounting/reports/bootstrap",
+      "status": 200
+    },
+    {
+      "route": "/laporan/neraca",
+      "url": "/laporan/neraca",
+      "status": 200
+    },
+    {
+      "route": "/laporan/arus-kas",
+      "url": "/laporan/arus-kas",
+      "status": 200
+    },
+    {
+      "route": "/penjualan/penawaran/{ident}",
+      "url": "/penjualan/penawaran/f70c774b-fb9b-41b4-851a-3bfd7953eab1",
+      "status": 200
+    },
+    {
+      "route": "/penjualan/pemesanan/{ident}",
+      "url": "/penjualan/pemesanan/f20a8df2-f8c3-43ab-8c47-44640c77e556",
+      "status": 200
+    },
+    {
+      "route": "/penjualan/pengiriman/{ident}",
+      "url": "/penjualan/pengiriman/47591aee-52af-4888-b715-66fde1bdfc03",
+      "status": 200
+    },
+    {
+      "route": "/penjualan/pengiriman/{ident}/ubah",
+      "url": "/penjualan/pengiriman/47591aee-52af-4888-b715-66fde1bdfc03/ubah",
+      "status": 200
+    },
+    {
+      "route": "/penjualan/pengiriman/{ident}/hapus",
+      "url": "/penjualan/pengiriman/47591aee-52af-4888-b715-66fde1bdfc03/hapus",
+      "status": 200
+    },
+    {
+      "route": "/jurnal-manual/{root}",
+      "url": "/jurnal-manual/8aa90f9c-1e6c-457e-9dd7-de8156e470de",
+      "status": 200
+    },
+    {
+      "route": "/jurnal-manual/{root}/ubah",
+      "url": "/jurnal-manual/8aa90f9c-1e6c-457e-9dd7-de8156e470de/ubah",
+      "status": 200
+    },
+    {
+      "route": "/jurnal-manual/{root}/hapus",
+      "url": "/jurnal-manual/8aa90f9c-1e6c-457e-9dd7-de8156e470de/hapus",
+      "status": 200
+    },
+    {
+      "route": "/jurnal/{journal_id}",
+      "url": "/jurnal/006d99bd-9865-445b-a55e-968102025f8d",
+      "status": 200
+    },
+    {
+      "route": "/kas-bank/{account}/rekonsiliasi",
+      "url": "/kas-bank/1110/rekonsiliasi?account=1110&per_page=20",
+      "status": 200
+    },
+    {
+      "route": "/aset-tetap/{ident}",
+      "url": "/aset-tetap/f6537fd9-c002-772e-9560-98f50d23bfe0",
+      "status": 200
+    },
+    {
+      "route": "/aset-tetap/{asset}/penyusutan-buku",
+      "url": "/aset-tetap/f6537fd9-c002-772e-9560-98f50d23bfe0/penyusutan-buku",
+      "status": 200
+    },
+    {
+      "route": "/aset-tetap/{asset}/posting-buku",
+      "url": "/aset-tetap/f6537fd9-c002-772e-9560-98f50d23bfe0/posting-buku",
+      "status": 200
+    },
+    {
+      "route": "/aset-tetap/{asset}/koreksi-buku",
+      "url": "/aset-tetap/f6537fd9-c002-772e-9560-98f50d23bfe0/koreksi-buku",
+      "status": 200
+    },
+    {
+      "route": "/aset-tetap/{asset_id}/penyesuaian",
+      "url": "/aset-tetap/f6537fd9-c002-772e-9560-98f50d23bfe0/penyesuaian",
+      "status": 200
+    },
+    {
+      "route": "/pembelian-aset/dokumen/{ident}",
+      "url": "/pembelian-aset/dokumen/4f8cb94e-5885-4449-acd4-d9a651aa6ff4",
+      "status": 200
+    },
+    {
+      "route": "/api/v1/assets/adjustments/acquisitions/{acquisition_id}",
+      "url": "/api/v1/assets/adjustments/acquisitions/910101e8-7440-7f03-3172-4baa3e220134",
+      "status": 200
+    },
+    {
+      "route": "/produk/{ident}",
+      "url": "/produk/1c2e8215-c02b-4e4c-a46b-44926054d5a6",
+      "status": 200
+    },
+    {
+      "route": "/kontak/{ident}",
+      "url": "/kontak/00f08124-a243-42a7-99ec-400ccf3ef3da",
+      "status": 200
+    },
+    {
+      "route": "/persediaan/gudang/{ident}",
+      "url": "/persediaan/gudang/63d2a8b1-54fe-4965-b21e-6dc428031477",
+      "status": 200
+    },
+    {
+      "route": "/persediaan/barang/{ident}",
+      "url": "/persediaan/barang/1c2e8215-c02b-4e4c-a46b-44926054d5a6",
+      "status": 200
+    },
+    {
+      "route": "/draf/{draft_id}",
+      "url": "/draf/006d99bd-9865-445b-a55e-968102025f8d",
+      "status": 303
+    },
+    {
+      "route": "/pembelian/tagihan/{ident}",
+      "url": "/pembelian/tagihan/67ad7690-1911-4191-bb19-942cef5c5e9e",
+      "status": 200
+    },
+    {
+      "route": "/keluar",
+      "url": "/keluar",
+      "status": 200
+    },
+    {
+      "route": "/akun/{kode}/ubah",
+      "url": "/akun/1000/ubah",
+      "status": 200
+    },
+    {
+      "route": "/pembelian/penyelesaian/{rest:path}",
+      "url": "/pembelian/penyelesaian/tagihan",
+      "status": 200
+    },
+    {
+      "route": "/pembelian/penyelesaian/{rest:path}",
+      "url": "/pembelian/penyelesaian/uangsupplier",
+      "status": 200
+    },
+    {
+      "route": "/pembelian/penyelesaian/{rest:path}",
+      "url": "/pembelian/penyelesaian/retur",
+      "status": 200
+    },
+    {
+      "route": "/biaya/dokumen/{ident}",
+      "url": "/biaya/dokumen/ef17faa5-0f73-41ef-a9ac-47bad5c18352?baru=1",
+      "status": 200
+    },
+    {
+      "route": "/penjualan/{ident}",
+      "url": "/penjualan/edb0a9ae-2eae-418a-8a4b-5bd899a78af3?baru=1",
+      "status": 200
+    },
+    {
+      "route": "/biaya/berulang/{root}",
+      "url": "/biaya/berulang/14c2feb2-7cc5-4228-ab31-0d9910b0cec6?baru=1",
+      "status": 200
+    },
+    {
+      "route": "/penjualan/penawaran/{ident}/ubah",
+      "url": "/penjualan/penawaran/f70c774b-fb9b-41b4-851a-3bfd7953eab1/ubah",
+      "status": 200
+    },
+    {
+      "route": "/penjualan/penawaran/{ident}/hapus",
+      "url": "/penjualan/penawaran/f70c774b-fb9b-41b4-851a-3bfd7953eab1/hapus",
+      "status": 200
+    },
+    {
+      "route": "/penjualan/pemesanan/{order}/dp/baru",
+      "url": "/penjualan/pemesanan/f20a8df2-f8c3-43ab-8c47-44640c77e556/dp/baru",
+      "status": 200
+    },
+    {
+      "route": "/aset-tetap/{ident}/form/{action}",
+      "url": "/aset-tetap/f6537fd9-c002-772e-9560-98f50d23bfe0/form/ubah_info",
+      "status": 200
+    },
+    {
+      "route": "/aset-tetap/{asset}/akun",
+      "url": "/aset-tetap/f6537fd9-c002-772e-9560-98f50d23bfe0/akun",
+      "status": 200
+    },
+    {
+      "route": "/pembelian-aset/dokumen/{ident}/duplikat",
+      "url": "/pembelian-aset/dokumen/4f8cb94e-5885-4449-acd4-d9a651aa6ff4/duplikat",
+      "status": 200
+    },
+    {
+      "route": "/pembelian-aset/dokumen/{ident}/keuangan/{action}",
+      "url": "/pembelian-aset/dokumen/4f8cb94e-5885-4449-acd4-d9a651aa6ff4/keuangan/dp",
+      "status": 200
+    },
+    {
+      "route": "/pembelian-aset/dokumen/{ident}/keuangan/{action}",
+      "url": "/pembelian-aset/dokumen/4f8cb94e-5885-4449-acd4-d9a651aa6ff4/keuangan/bayar",
+      "status": 200
+    },
+    {
+      "route": "/pembelian-aset/dokumen/{ident}/keuangan/{action}",
+      "url": "/pembelian-aset/dokumen/4f8cb94e-5885-4449-acd4-d9a651aa6ff4/keuangan/balik?asal=4366e669-93d2-4d68-a083-d67fc164c913",
+      "status": 200
+    },
+    {
+      "route": "/jurnal-manual/draf/{ident}",
+      "url": "/jurnal-manual/draf/006d99bd-9865-445b-a55e-968102025f8d",
+      "status": 303
+    },
+    {
+      "route": "/pembelian/tagihan/{source_id}/duplikat",
+      "url": "/pembelian/tagihan/67ad7690-1911-4191-bb19-942cef5c5e9e/duplikat",
+      "status": 200
+    },
+    {
+      "route": "/pembelian/tagihan/{invoice_id}/bayar",
+      "url": "/pembelian/tagihan/67ad7690-1911-4191-bb19-942cef5c5e9e/bayar",
+      "status": 200
+    },
+    {
+      "route": "/pembelian/penyelesaian/{rest:path}",
+      "url": "/pembelian/penyelesaian/uangsupplier/dokumen/b6f4e1fb-2bdf-49d8-99ef-f9884a745725",
+      "status": 200
+    },
+    {
+      "route": "/pembelian/pembayaran/tagihan/{invoice_id}",
+      "url": "/pembelian/pembayaran/tagihan/67ad7690-1911-4191-bb19-942cef5c5e9e",
+      "status": 303
+    }
+  ]
+}
