@@ -1,0 +1,100 @@
+{
+  "run": 49763981704,
+  "job": 153305633064,
+  "source": "dbd073eab148ae426b25e9b5c070080e4fdf6969",
+  "result": {
+    "beta_changed": false,
+    "canonical_facts_unchanged": true,
+    "canonical_hashes": 31,
+    "full_ci": false,
+    "limits": [
+      "Same RR/RO snapshot, ownedPG18.7 .5CPU/500MB",
+      "Normal execute includes fetchall; automatic prepare disabled equally to match fresh request connections",
+      "SQL-only, not HTTP/browser or hosted latency"
+    ],
+    "order": "ABBA10",
+    "plans": [
+      {
+        "execution_ms": 494.909,
+        "label": "baseline",
+        "planning_ms": 1.953,
+        "role": "lajur_pilot_a",
+        "shared_hits": 44558,
+        "shared_reads": 0,
+        "temp_reads": 0,
+        "temp_writes": 0
+      },
+      {
+        "execution_ms": 493.88,
+        "label": "candidate",
+        "planning_ms": 1.995,
+        "role": "lajur_pilot_a",
+        "shared_hits": 44558,
+        "shared_reads": 0,
+        "temp_reads": 17728,
+        "temp_writes": 1983
+      },
+      {
+        "execution_ms": 493.988,
+        "label": "baseline",
+        "planning_ms": 1.967,
+        "role": "lajur_pilot_b",
+        "shared_hits": 44558,
+        "shared_reads": 0,
+        "temp_reads": 0,
+        "temp_writes": 0
+      },
+      {
+        "execution_ms": 500.764,
+        "label": "candidate",
+        "planning_ms": 1.991,
+        "role": "lajur_pilot_b",
+        "shared_hits": 44558,
+        "shared_reads": 0,
+        "temp_reads": 17728,
+        "temp_writes": 1983
+      }
+    ],
+    "status": "VERIFIED_METADATA_NORMAL_TIMING_OFF",
+    "summaries": [
+      {
+        "label": "baseline",
+        "max_ms": 2199.902,
+        "n": 20,
+        "p50_ms": 482.2,
+        "p95_ms": 2177.553,
+        "p99_ms": 2199.902,
+        "role": "lajur_pilot_a"
+      },
+      {
+        "label": "candidate",
+        "max_ms": 508.29,
+        "n": 20,
+        "p50_ms": 491.201,
+        "p95_ms": 501.334,
+        "p99_ms": 508.29,
+        "role": "lajur_pilot_a"
+      },
+      {
+        "label": "baseline",
+        "max_ms": 505.242,
+        "n": 20,
+        "p50_ms": 484.033,
+        "p95_ms": 495.713,
+        "p99_ms": 505.242,
+        "role": "lajur_pilot_b"
+      },
+      {
+        "label": "candidate",
+        "max_ms": 559.036,
+        "n": 20,
+        "p50_ms": 493.955,
+        "p95_ms": 508.442,
+        "p99_ms": 559.036,
+        "role": "lajur_pilot_b"
+      }
+    ]
+  },
+  "decision": "REJECT_GROUPED_PRODUCT_QUERY",
+  "cleanup_verified": true
+}

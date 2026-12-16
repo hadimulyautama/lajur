@@ -1,0 +1,25 @@
+{
+  "pr": 119,
+  "sha": "4da76f26f287cc11c334dceb1fb74ee809a25a78",
+  "deployment": "55065a97-f042-42ee-8300-41cd5f0d601a",
+  "status": "SUCCESS",
+  "online": true,
+  "pending": 0,
+  "health200": "2026-12-16T10:10:48.244Z",
+  "schema_changed": false,
+  "schema": "0076",
+  "database_deployment_unchanged": "298feac5-9b95-44aa-b6f1-5d906c089365",
+  "four_worker_scans": {
+    "errors": 0,
+    "timed_out": false,
+    "selected": 0,
+    "committed": 0,
+    "each_scanned_roles": 2
+  },
+  "authenticated_hosted_smoke": "NOT_VERIFIED_BROWSER_UNAVAILABLE",
+  "asset_get": "NOT_OBSERVED",
+  "public_web_reader": "unavailable; no retry alternate path",
+  "hosted_latency": "INSUFFICIENT_SAMPLE",
+  "rollback_application": "1be3841dfd593ca3749d64b344afa81ea44a1a2e",
+  "fixture_cleanup": true
+}

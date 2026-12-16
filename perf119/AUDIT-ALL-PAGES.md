@@ -1,36 +1,66 @@
-# Performance audit119 — source coverage and evidence boundary
-Candidate c1a00b30f66e3f899f121b67ce51565709de80d2; base118 1be3841dfd593ca3749d64b344afa81ea44a1a2e. Private repo only. Schema0076 unchanged.
+# Audit performa seluruh jalur halaman Lajur — PR119
+Status implementasi: RELEASED. Audit sumber lintas modul selesai; verifikasi runtime berlapis, bukan klaim seluruh layar/status telah diuji browser.
 
-## Coverage
-The census inventories all329 Python modules,2962 functions,1088 static SQL source sites,111 frontend and99 Rust sources. It registers501 routes under the audit feature configuration. There are283 non-API GET paths; aliases, status and choice endpoints are included, so this is not283 unique screens. The module inventory has352 GET registrations in65 direct handler files including API/aliases; deepest UI path6/API7. Runtime fixture registration/coverage is reported separately in each matrix; source registration is not browser or runtime verification.
+## Identitas dan batas
+PR https://github.com/hadimulyautama/lajur/pull/119
+Baseline118: 1be3841dfd593ca3749d64b344afa81ea44a1a2e.
+Head yang diuji: 8dcbc143d3c0daefd97c64a62e272de29e1ffc99.
+Merge/runtime: 4da76f26f287cc11c334dceb1fb74ee809a25a78.
+Tree produk keduanya: 403dae13e0ae4103b951b199a2899be9cb9c20cb.
+Railway web: 55065a97-f042-42ee-8300-41cd5f0d601a, SUCCESS 2026-12-16T10:10:50.840Z, satu replica Online, nol pending work.
+Patch2cd8f5c8-137b-4022-b42e-fc2903a3d106 hanya mengubah source SHA web. Tidak ada DDL, view, indeks, flag, kredensial, volume atau migrasi. Skema tetap0076.
+DB deployment298feac5-9b95-44aa-b6f1-5d906c089365 dan volume47a0f73c-dd74-48fa-ad5c-c04c4a37b5a3 tidak berubah.
+Rollback aplikasi118 tetap kompatibel; tidak mengembalikan database atau menimpa transaksi.
 
-Lists, detail, edit/delete confirmation, print, status, choice/filter endpoints and their shared read dependencies are in scope. The native matrix follows internal read links and tabs only; it never submits a financial confirmation or mutates hosted data. Cases without a genuine source document, required input, status or role remain explicitly unverified. No claim of every historical state, browser, production data volume or all-page SLA is made.
+## Cakupan
+Sensus sumber: 329modul Python,2962fungsi,1088situs SQL statis,111sumber frontend dan99Rust. Ada501registrasi,283jalur GET non-API termasuk alias/selector/status; ini bukan283layar unik. Penelusuran dependensi mencakup daftar, tambah, detail, edit, duplikat, koreksi, pembayaran, retur, laporan, administrasi dan nested routes; kedalaman jalur UI6/API7. File source-census.json, source-modules.json, frontend-source-review.json memuat rincian.
+Native census kandidat pada fixture:216observasi route/mode,201diukur,15memerlukan input/fixture sah,0runtime failure;149varian belum dieksekusi dalam census itu. Bukti tersebut mencakup varian metadata yang kemudian ditolak, sehingga dipakai untuk cakupan/fungsi identik, bukan latency versi final. Tidak menganggap source audit sebagai browser QA.
+57file frontend non-test ditinjau terarah; tidak menemukan setInterval/refetchInterval. Debounce/AbortController dipertahankan. Refetch fokus operasional yang memang dirancang tidak dihapus tanpa bukti.
+Rust DAO sudah memiliki semaphore2 dan deadline acquisition/connect/statement/idle/whole-call/close; tidak ditambah pool tanpa batas.
+Tidak ada benchmark100ribu/1juta/10juta atau100pengguna. Tidak ada pengukuran rendering browser final maupun smoke setelah login hosted karena browser resmi tidak tersedia.
 
-## Confirmed findings and implementation
-|ID|Source/function|Cause|Change|Evidence/status|
-|--|--|--|--|--|
-|119-META|catalogue_reads118._query/fill; catalogue_grouped119.grouped|Repeated correlated aggregation/CTE scans for31 metadata scopes|Materialize per-scope serialized aggregates once; deduplicate trigger membership with UNION; retain JSONB fallback and exact hash/order|Two-tenant31-hash parity and EXPLAIN ANALYZE probe49750445748:1686.954/1687.277ms→505.618/510.254ms. Partial probe passes; that overall run failed later at a fixture transaction precondition. Final HTTP benchmark pending.|
-|119-PREVIEW|penjualan47_preview._Preview|Repeated metadata reads within one rollback-only RR preview|Exact allowlist reuse only within owned transaction; clear/disable on unlisted operations/savepoint boundaries; rollback and close always|12 algorithm checks+5 existing boundaries. Run49746697050 single shipping edit6098.270→2116.878ms,274→67 external SQL calls; not p95.|
-|119-ASSET-PROOF|aset_susut_posting.journal_proofs; aset_susut_koreksi.apply_reversals|Header/number and leg reads for each journal|Two bounded ANY-array reads, unchanged scalar proof cardinality failure and exact header/leg/source checks|120 real canonical journal proofs240→2 reads with identical hashes; tenantB sees zero. This is proof-reader parity, not fabricated positive depreciation posting.|
-|119-ASSET-GET|pembelian_aset65_web.detail/edit/duplicate/finance_get|Document existence/options reloaded through different snapshots|One RR/RO document+supporting choices snapshot before rendering; final fresh session guard retained|7 targeted contracts; final populated native HTTP matrix pending.|
-|119-BANK|rekonsiliasi_bank_api.review|Evidence, period and remaining allocation queries per pair, up to50|Validate shape, batch evidence/journal/date/used-capacity queries; same RLS, active/cancel predicates and error ordering|9 targeted invariants. Existing company/bank and company/journal/ordinal indexes already available. Native50-pair HTTP/parity gate pending.|
-|119-ASSETS|frontend_assets.artifact|8-slot LRU smaller than9 explicit entry names plus default alias, causing repeated immutable manifest/file hashing|16-slot immutable-artifact metadata cache; unchanged paths/content/headers|2 complete sweep/traversal checks. No tenant/balance cache.|
-|119-PREPAID|biaya_dimuka_web.hold|One period RPC per actual recognition date, up to121 including payment|One date-array period read with duplicate dates removed; original payment/recognition order and first closed/unavailable error kept|3 new independent long-plan/error-order checks. Native49760890684121-date parity on two principals; real detail/edit/delete HTTP200, one period read; canonical facts unchanged; fixture removed.|
+## Temuan dan tindakan
+|ID|Modul/prioritas|Akar/file/fungsi|Solusi dan bukti|Status|
+|---|---|---|---|---|
+|P119-01|Pengiriman/P1|rebuild/app/penjualan47_preview.py:_Preview, probe metadata identik berulang dalam satu preview|Cache whitelist query metadata dalam preview milik request; read tak dikenal membersihkan cache, perintah/escape menonaktifkan; preview selalu rollback dan koneksi tutup; Save tetap transaksi baru. Final ABBA10:273–274→66–67SQL; p955895.850→2098.725ms, turun64.4%.|RELEASED|
+|P119-02|Aset/P1|aset_susut_posting.py:journal_proofs dan aset_susut_koreksi.py, bukti header/nomor/kaki jurnal per item|Batch UUID unik, header/nomor+legs2query, kosong0; original cardinality dan source/date/actor/number/leg validation utuh. Native120journalproof240→2query, hash header/legs identik, tenantB0baris.|RELEASED|
+|P119-03|Pembelian Aset/P1|pembelian_aset65_web.py, doc/detail/tax/options di snapshot terpisah|Satu snapshot RR/RO untuk context yang terkait, tetap pemeriksaan identitas baru sebelum respons. Edit/duplikat/finance GET tidak mengubah POST/writer/error flow.|RELEASED|
+|P119-04|Bank/P1|rekonsiliasi_bank_api.py, preview sampai50pasangan membaca bukti/kapasitas per pasangan|Batch5read setelah context; kumulasi kapasitas, predicate active/reversal, tenant dan urutan error tetap. Reuse native parity; inner review185→14SQL dalam kasus50pasangan; bukan finalHTTPp95.|RELEASED|
+|P119-05|Bank/P1+P0guard|rekonsiliasi_bank_web.py:response_context, guard baru RW membuat hash metadata berulang|Guard tetap BARU dan pemeriksaan sesi setelahnya; snapshot baru RR/RO memungkinkan batch metadata existing, tanpa reuse keputusan akses lama. Native finalA108→46SQL/2.710→1.428detik; B109→46SQL/2.703→1.476detik. Dua observasi/tenant/varian, jangan disebutp95. JSONhash sama; A20baris,B0.|RELEASED|
+|P119-06|Prepaid/P1|biaya_dimuka_web.py:hold, validasi periode satu query per tanggal|UNNEST batch tanggal pengakuan+pembayaran; tanggal dedup, urutan error asli dipertahankan; writer recheck tak berubah.121tanggal→1query; parity dua principal dan detail/edit/delete200/1query,3tes delta first-error/dedup.|RELEASED|
+|P119-07|Aset frontend/P1|frontend_assets.py, LRU8 untuk9entry+default menyebabkan eviction bolak-balik|LRU16 hanya metadata/file hasil build immutable, bukan data tenant, akun, saldo atau otorisasi. Konten,URL,header tetap. Tidak ada klaim percepatan rendering browser.|RELEASED|
+|P119-08|Katalog/P1|catalogue_reads118.QUERY biaya hash/sort; hipotesis groupedquery|DITOLAK. EXPLAIN timing1687→506ms menyesatkan untuk latency biasa. Normalmedian482→491ms, TIMINGOFF495→494–501ms, tempread17728/tempwrite1983blok vs0. Kode kembali byte-identik118. Earlyprime juga ditolak: bank109→110query tanpa manfaat.|VERIFIED_REJECTED|
 
-## Other source review dispositions
-Most static loop hints are cursor/list/dict comprehensions with one execute, constant metadata capability loops, bounded account categories, or intentional paged historical evidence batches, rather than a query per rendered row. Reviewed examples: conversion listing, DP/shipping listing/history, expense print version and journal-number resolution, bank history/source links, recurring-tax choices, prepaid/recurring status batches. Import and financial writer loops retain their business checks; they were not rewritten as read optimizations.
+## Hasil final yang sah
+Fixture milik run, PostgreSQL18.7,.5CPU/500MB, satu pengguna sequential, ABBA10/20observasi pervarian, dataset/config sama. Jalur ASGIHTTP dengan socket principal seam untuk benchmark final; bukan latency internet/TLS/Rust/browser.
+|Ubah Pengiriman|Baseline|Final|
+|---|---:|---:|
+|p50ms|5830.432|2077.531|
+|p95ms|5895.850|2098.725|
+|p99/maxms|5896.391|2100.621|
+|SQL/request|273–274|66–67|
+|medianCPUcontainer/requestms|2924.825|1031.103|
+|medianCPU Python/requestms|167.153|151.929|
+|physicalconnections|3–4|3–4|
+|medianRAMcontainer sesudahbyte|340451328|341155840|
 
-The Rust DAO/repository path retains the public versioned facades, bounded transport, tenant identity and server-owned transaction orchestration. Canonical report SQL retains posted ledger/cutoff, complete totals, unmatched cash provenance and same-snapshot pagination. A financial report may intentionally aggregate the entire authorized history; it is not equivalent to a routine20-row list.
+CPUcontainer turun64.7% pada workload itu. RAM hampir sama, sedikit lebih tinggi; tidak mengklaim hematRAM. Angka container mencakup beban fixture, bukan atribusi CPUPostgreSQL hosted terpisah. Kontrol Biaya37SQL,Produk15,Kontak15 tidak berubah; variasi waktu kecil bukan perbaikan universal.
+Target250ms belum tercapai untuk semua operasi. Query metadata katalog yang tersisa dan beberapa jalur agregasi/list memerlukan profil volume representatif; tidak ditutup dengan cache saldo kedaluwarsa atau indeks spekulatif.
 
-## View/index decisions
-No persistent view, materialized balance, summary table or index is added in this candidate. The measured metadata bottleneck is repeated processing of materialized catalogue data, not a missing index on a business table. A normal view does not materialize this work.
-Bank allocation composite indexes already cover the predicates, so adding duplicates is not justified.
-The earlier200k-row temporary journal-order probe is not accepted as a canonical/RLS index benchmark.
-Large-ledger ordering/deep OFFSET, asset-list status/balance LATERAL before LIMIT, and report-source correlated classification remain scale-plan questions. They are recorded for representative canonical/RLS profiling; no improvement or index necessity is asserted without that evidence. No stale accounting cache/invalidation shortcut is introduced.
+## View dan indeks
+Tidak ada view/index baru dalam119 karena belum ada bukti plan representatif yang mendukung tambahan tersebut. Indeks bank company/evidence dan company/journal/ordinal sudah ada. Probe indeks temp200riburow bukan bukti untuk tabel kanonis/RLS. Review selanjutnya: sort/offset ledger besar, agregasiLATERAL daftaraset sebelumLIMIT, skala klasifikasi laporan dan query metadata katalog. Jangan menganggap ini regresi terkonfirmasi tanpa workload setara. View biasa tidak mengurangi banyaknya perjalanan database dengan sendirinya.
+Jurnal tetap sumber kanonis; tidak ada materialisasi saldo/readmodel/cache data lintas request yang perlu invalidasi baru.
 
-## Gates, reuse and limits
-Mandatory targeted CI49761072652 passed951 tests in83 selected groups; unchanged sales UI browser suite skipped. No full CI.
-Prepaid delta source feec67c3 matches c1a00b30 product; its extra files are QA only. Broader native source bcc49a1f matches all product changes except the separately verified prepaid delta. Test-fake transport changes preserve old closed-period/source/number/actor assertions.
-Native49755376338 compiled but hit its20-minute job limit before a complete runtime result. Cleanup succeeded. Its nonexistent partial results are not treated as passes. Diagnostic timing/log streaming changes are private on diag/source120-owned-tls, not deployed product changes. Native49759532055 is the pending bounded rerun for unfinished measurements; no previous successful suite is intentionally rerun except mandatory current-artifact gates.
+## Integritas, QA dan binding
+- Final native49769941665/job153325894437/source7779a9e3d8f04e3bfa1c315cc8b02c1f17c66414:canonical facts unchanged, fresh guard3cases,2tenant JSONparity,41delta focused total yang dipakai ulang sesuai scope.
+- Native TLS/Rust18control49759532055:verifiedTLS1.3 login,Rust report/assets canonical,forged/scope denial,tenantBsentinel,close/reopen withoutfinancialjournal,wrongCA/SAN503,recovery,connectionsreleased. Reuse implementasi transport tak berubah; jangan memakai latency varian grouped yang dibuang sebagai final.
+- Journalproof49746697050 dan prepaid49760890684 dipakai ulang hanya scope identik.
+- Blobmap687file produk nativefinal vs head8dcbc:0perbedaan. Merge tree sama.
+- Mandatory targeted954tests/84groups lulus pada8dcbc,run49770186658/job153326674465. Readpathunit49770166189 lulus termasuk frozen baseline/QUERYhash dan freshguard. sales-uijobSUCCESS tetapi langkahbrowserSKIPPED unchanged; shared-native SKIPPED unchanged. Tidak fullCI.
+- Semua fixture selesai dibersihkan; receipt memastikan container,volume,credential sementara dan imageowned hilang. Tidak ada transaksi Beta untuk QA.
 
-Rollback application to118 is schema-compatible; no data restore/migration is needed. Before rollout check current live SHA, pending operations and exact one-service non-destructive source diff. Verify terminal Railway SUCCESS plus runtime SHA/health/assets/worker scans. Hosted write fixtures and full CI are prohibited. Monitoring sample is sparse and not a regression/SLA proof.
+## Pascarilis
+Railway runtime exact4da76f26, deployment55065a97SUCCESS/Online, satu replica, nolpending.
+Log healthGET200 pada10:10:48.244UTC. Empat runner recurring41,prepaid41,biaya58,aset62 selesai, eligible2/scanned2,healthupdates2,error0,timed_outfalse,selected0/committed0 masing-masing. Ini bukti scan, bukan bukti seluruh jatuh tempo terposting.
+Public webreader tidak dapat mengakseshealth/login; tidak dicoba lewat jalur pengganti. Belum ada bukti assetGET atau alur setelah login pada deployment ini. Bundle asset unchanged+build/gatepassed, jangan diklaim browserhosted telah diuji.
+HTTP proxylogs masih kosong pada jendela awal; tidak ada p95hosted bermakna. Ukur trafik sah dengan rasio>1detik perendpoint+totalrequest setelah sampel cukup; jangan membuat beban produksi hanya untuk angka.

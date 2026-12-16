@@ -1,59 +1,40 @@
 {
-  "candidate": "c1a00b30f66e3f899f121b67ce51565709de80d2",
-  "base": "1be3841dfd593ca3749d64b344afa81ea44a1a2e",
-  "bindings": [
+  "head": "8dcbc143d3c0daefd97c64a62e272de29e1ffc99",
+  "merge": "4da76f26f287cc11c334dceb1fb74ee809a25a78",
+  "tree": "403dae13e0ae4103b951b199a2899be9cb9c20cb",
+  "targeted_units": 954,
+  "groups": 84,
+  "full_ci": false,
+  "checkruns": [
     {
-      "path": "rebuild/app/aset_susut_posting.py",
-      "blob": "61e0d86a4fce5cd68881790b2e33ca85e0fb4eac",
-      "native_source": "bcc49a1febe2571b1c3cbfcba3ad30865c440c04"
+      "name": "shared-native-callers",
+      "conclusion": "skipped",
+      "head_sha": "8dcbc143d3c0daefd97c64a62e272de29e1ffc99",
+      "html_url": "https://github.com/hadimulyautama/lajur/actions/runs/49770186438/job/153326677071"
     },
     {
-      "path": "rebuild/app/aset_susut_koreksi.py",
-      "blob": "cc4285e05f5ebbb6755d6fb0ed2e95a0f1f15cb9",
-      "native_source": "bcc49a1febe2571b1c3cbfcba3ad30865c440c04"
+      "name": "sales-ui (terarah, fixture tampilan)",
+      "conclusion": "success",
+      "head_sha": "8dcbc143d3c0daefd97c64a62e272de29e1ffc99",
+      "html_url": "https://github.com/hadimulyautama/lajur/actions/runs/49770186658/job/153326675061"
     },
     {
-      "path": "rebuild/app/penjualan47_preview.py",
-      "blob": "bc15095bd1a05f0f36ed8d09c122c1efa5781022",
-      "native_source": "bcc49a1febe2571b1c3cbfcba3ad30865c440c04"
+      "name": "targeted-units (bukan CI penuh)",
+      "conclusion": "success",
+      "head_sha": "8dcbc143d3c0daefd97c64a62e272de29e1ffc99",
+      "html_url": "https://github.com/hadimulyautama/lajur/actions/runs/49770186658/job/153326674465"
     },
     {
-      "path": "rebuild/app/pembelian_aset65_web.py",
-      "blob": "93fdbb1023f2786efdd002afef0b67fff042d280",
-      "native_source": "bcc49a1febe2571b1c3cbfcba3ad30865c440c04"
-    },
-    {
-      "path": "rebuild/app/rekonsiliasi_bank_api.py",
-      "blob": "22aef4bb744f625e55901f007f1501211daaf9da",
-      "native_source": "bcc49a1febe2571b1c3cbfcba3ad30865c440c04"
-    },
-    {
-      "path": "rebuild/app/frontend_assets.py",
-      "blob": "be9567a0aaab2e3737a069ea6e6a237a563116ab",
-      "native_source": "bcc49a1febe2571b1c3cbfcba3ad30865c440c04"
-    },
-    {
-      "path": "rebuild/app/catalogue_reads118.py",
-      "blob": "b319e927f6f70bfc61f66c5151ea5b15d0c70e77",
-      "native_source": "bcc49a1febe2571b1c3cbfcba3ad30865c440c04"
-    },
-    {
-      "path": "rebuild/app/catalogue_grouped119.py",
-      "blob": "d841e53a96f71a5473019001e0e05a4e8ceb7395",
-      "native_source": "bcc49a1febe2571b1c3cbfcba3ad30865c440c04"
-    },
-    {
-      "path": "rebuild/app/biaya_dimuka_web.py",
-      "blob": "d32e8282ad6f6301d1c422380a05db586d4e9ac0",
-      "native_source": "feec67c31126e308375ea8093749064627ce1453"
+      "name": "read-path-units",
+      "conclusion": "success",
+      "head_sha": "8dcbc143d3c0daefd97c64a62e272de29e1ffc99",
+      "html_url": "https://github.com/hadimulyautama/lajur/actions/runs/49770166189/job/153326608587"
     }
   ],
-  "mandatory_targeted": {
-    "run": 49761072652,
-    "units": 951,
-    "groups": 83,
-    "status": "SUCCESS",
-    "sales_browser": "UNCHANGED_SKIPPED"
-  },
-  "full_ci": false
+  "production_binding": {
+    "native": "7779a9e3d8f04e3bfa1c315cc8b02c1f17c66414",
+    "candidate": "8dcbc143d3c0daefd97c64a62e272de29e1ffc99",
+    "files": 687,
+    "production_differences": []
+  }
 }
