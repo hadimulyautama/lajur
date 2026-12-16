@@ -10,7 +10,7 @@ def run(args,timeout=90):
    if line.startswith(('PERF119_','NEXT110_COMBINED119_FAILURE=')):print(line,flush=True)
   raise RuntimeError('Owned seed preflight failed: '+Path(args[0]).name)
  return r.stdout
-def host(cleanup_only=False):
+def host(cleanup_only=False,period_only=False):
  assert os.getenv('GITHUB_ACTIONS')=='true'and os.getenv('RUNNER_ENVIRONMENT')=='github-hosted'
  assert os.getenv('GITHUB_REPOSITORY')=='hadimulyautama/lajur'and os.getenv('GITHUB_EVENT_NAME')=='push'and os.getenv('GITHUB_REF')==BRANCH
  assert not any(k.startswith(('PG','RAILWAY_','LAJUR_'))for k in os.environ)
@@ -37,12 +37,12 @@ def host(cleanup_only=False):
   assert info['HostConfig']['NetworkMode']=='none'and not info['HostConfig']['PortBindings']and info['HostConfig']['NanoCpus']==500000000 and info['HostConfig']['Memory']==500000000
   run(['docker','exec',name,'mkdir','-p','/qa108/src'])
   for part in('rebuild','backend','docs','.github','frontend','contracts'):run(['docker','cp',str(ROOT/part),name+':/qa108/src/'+part])
-  out=run(['docker','exec','--user','postgres','-e','LAJUR_NATIVE_SCOPE=OWNED_ACTIONS_SOCKET_ONLY','-e','GITHUB_RUN_ID='+rid,'-e','CANDIDATE_SHA='+os.environ['CANDIDATE_SHA'],name,'/usr/local/bin/python','-B','/qa108/src/rebuild/qa/perf119/seed_preflight.py','--inside'],180)
+  out=run(['docker','exec','--user','postgres','-e','LAJUR_NATIVE_SCOPE=OWNED_ACTIONS_SOCKET_ONLY','-e','GITHUB_RUN_ID='+rid,'-e','CANDIDATE_SHA='+os.environ['CANDIDATE_SHA'],name,'/usr/local/bin/python','-B','/qa108/src/rebuild/qa/perf119/seed_preflight.py','--inside-periods'if period_only else'--inside'],180)
   lines=[x for x in out.splitlines()if x.startswith('PERF119_')]
-  assert any(x.startswith('PERF119_SEED_RESULT=')for x in lines)
+  assert any(x.startswith('PERF119_PERIOD_RESULT='if period_only else'PERF119_SEED_RESULT=')for x in lines)
   for line in lines:print(line,flush=True)
  finally:cleanup()
-def inside():
+def inside(period_only=False):
  sys.path[:0]=['/qa108/src/rebuild/qa/next108','/qa108/src/rebuild/qa/perf119']
  import native_combined119,native_pages
  def callback(ctx):
@@ -57,12 +57,17 @@ def inside():
   print('PERF119_GROUPED_SQL_EXACT_PROTOTYPE_BINDING_PASS',flush=True)
   data=native_pages.seed_documents(ctx)
   print('PERF119_SEED_RESULT='+json.dumps(dict(status='VERIFIED_SYNTHETIC_PUBLIC_WRITER_SEED_ONLY',manual_journals=len(data['proof_ids']),bank_evidence=len(data['banks']),bank_pairs=len(data['bank_review']['allocations']),future_schedules_not_processed=True,beta_changed=False,full_ci=False,http_tls_tested=False)),flush=True)
+ if period_only:
+  import period_delta
+  callback=period_delta.run
  try:native_combined119.inside(callback)
  except BaseException as error:
   import traceback
   frames=traceback.extract_tb(error.__traceback__)
   print('PERF119_SEED_FAILURE='+json.dumps(dict(type=type(error).__name__,sqlstate=getattr(error,'sqlstate',None),message=(getattr(getattr(error,'diag',None),'message_primary',None)or str(error))[:400],frames=[dict(file=Path(x.filename).name,function=x.name,line=x.lineno)for x in frames[-8:]])),flush=True);raise
 if __name__=='__main__':
- if sys.argv[1:]==['--inside']:inside()
+ if sys.argv[1:]==['--inside-periods']:inside(True)
+ elif sys.argv[1:]==['--periods']:host(period_only=True)
+ elif sys.argv[1:]==['--inside']:inside()
  elif sys.argv[1:]==['--cleanup']:host(True)
  else:assert not sys.argv[1:];host()
