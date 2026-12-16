@@ -235,6 +235,9 @@ def main():
  server=ThreadingHTTPServer(('127.0.0.1',0),Handler);thread=threading.Thread(target=server.serve_forever,daemon=True);thread.start()
  try:
   report=asyncio.run(browser_checks(manifest,out,'http://127.0.0.1:'+str(server.server_port),log))
+  from compiled_delta import verify as verify_compiled_ui
+  compiled=asyncio.run(verify_compiled_ui(a.repo,out))
+  report['compiled_ui_delta']=dict(status=compiled['status'],checks=len(compiled['checks']),evidence='compiled-ui/REPORT.json')
   report['fixture_manifest_sha']=hashlib.sha256((out/'FIXTURES.json').read_bytes()).hexdigest()
   (out/'REPORT.json').write_text(json.dumps(report,indent=2));print(json.dumps(dict(status=report['status'],checks=len(report['checks']),browser=report['browser_version'])))
  except BaseException:
