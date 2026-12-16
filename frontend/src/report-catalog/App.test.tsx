@@ -27,5 +27,11 @@ it('preserves a semantic empty catalogue and keyboard search/filter controls',as
  render(<ReportCatalog {...base} reports={[]}/>);expect(screen.getByRole('heading',{name:'Belum ada laporan yang tersedia'})).toBeInTheDocument();const user=userEvent.setup();await user.tab();expect(screen.getByRole('searchbox',{name:'Cari laporan'})).toHaveFocus();await user.tab();expect(screen.getByRole('combobox',{name:'Kategori'})).toHaveFocus();expect(fetch).not.toHaveBeenCalled();
 });
 it('rejects unsafe, duplicate, input and unready destinations from the frontend configuration',()=>{
- const reports=[...base.reports,base.reports[0],...['https://outside.invalid/buku-besar','//outside.invalid/buku-besar','/jurnal-manual','/laporan/neraca','/api/v1/reports','javascript:alert(1)'].map((href,i)=>({...base.reports[0],id:'bad-'+String.fromCharCode(97+i),href}))];const parsed=parseConfig(JSON.stringify({...base,reports}));expect(parsed.reports).toEqual(base.reports);
+ const reports=[...base.reports,base.reports[0],...['https://outside.invalid/buku-besar','//outside.invalid/buku-besar','/jurnal-manual','/laporan/tidak-tersedia','/api/v1/reports','javascript:alert(1)'].map((href,i)=>({...base.reports[0],id:'bad-'+String.fromCharCode(97+i),href}))];const parsed=parseConfig(JSON.stringify({...base,reports}));expect(parsed.reports).toEqual(base.reports);
+});
+
+it('keeps existing Neraca and Arus Kas destinations only when supplied by the authenticated catalogue',()=>{
+ const reports=[{id:'neraca',title:'Neraca',category:'Keuangan',description:'Posisi keuangan.',href:'/laporan/neraca'},{id:'arus-kas',title:'Arus Kas',category:'Keuangan',description:'Arus kas.',href:'/laporan/arus-kas'}];
+ const parsed=parseConfig(JSON.stringify({...base,reports}));expect(parsed.reports).toEqual(reports);
+ render(<ReportCatalog {...parsed}/>);expect(screen.getByRole('link',{name:'Neraca'})).toHaveAttribute('href','/laporan/neraca');expect(screen.getByRole('link',{name:'Arus Kas'})).toHaveAttribute('href','/laporan/arus-kas');expect(fetch).not.toHaveBeenCalled();
 });

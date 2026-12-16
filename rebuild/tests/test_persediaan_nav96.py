@@ -11,12 +11,14 @@ from app import persediaan_web as inventory,saldo_awal_web as stock,web
 from test_master_cards70 import Markup
 P=UUID(int=3);SESSION=(UUID(int=1),UUID(int=2),'synthetic')
 class Navigation(unittest.TestCase):
- def test_five_destinations_stay_available_with_one_current_page(self):
-  for current in ('gudang','barang','saldo-awal','transfer','kartu-stok'):
+ def test_operational_destinations_keep_one_current_and_reports_use_catalogue(self):
+  for current in ('gudang','barang','saldo-awal','transfer','stok'):
    dom=Markup(inventory.header(current))
    self.assertEqual(sum(t=='span'and a.get('aria-current')=='page'for t,a in dom.tags),1)
    destinations={a['href'] for t,a in dom.tags if t=='a'and a.get('href','').startswith('/persediaan/')}
-   self.assertEqual(destinations,{'/persediaan/'+slug for slug in ('gudang','barang','saldo-awal','transfer','kartu-stok') if slug!=current})
+   self.assertEqual(destinations,{'/persediaan/'+slug for slug in ('gudang','barang','saldo-awal','transfer','stok') if slug!=current})
+  report=Markup(inventory.header('kartu-stok'))
+  self.assertFalse(any(t=='nav'for t,a in report.tags))
  def test_archived_profile_keeps_history_shortcut_outside_mobile_detail_anchor(self):
   html=inventory.listing('barang','','semua',1,[(P,'QA','Beras <QA>','kg','1300','Persediaan','5100','HPP',False,False,False)])
   dom=Markup(html);links=[a for t,a in dom.tags if t=='button'and a.get('class')=='stock-shortcut']

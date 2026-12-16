@@ -22,6 +22,8 @@ def txt(value):
 
 
 def header(current, *, action=None, deleted=False):
+    if current == 'piutang':
+        return STYLE  # Report navigation belongs to the shared Laporan catalogue.
     from . import penawaran,pemesanan,pengiriman
     from .faktur_jasa_web import enabled as invoices_enabled
     groups=[]
@@ -37,8 +39,7 @@ def header(current, *, action=None, deleted=False):
     # Invoice types remain visible as sibling page choices in either collection.
     links=[('jasa','/penjualan','Faktur Jasa'),('barang','/penjualan/barang','Faktur Barang')]
     types=halaman('Jenis Tagihan',links,current)
-    report=('<span aria-current="page">Umur Piutang</span>' if current=='piutang' else '<a href="/penjualan/piutang">Umur Piutang<span aria-hidden="true">→</span></a>')
-    nav='<div class="sales-type-report">'+types+'<nav class="sales-reports" aria-label="Laporan Penjualan"><p>Laporan</p>'+report+'</nav></div>'
+    nav='<div class="sales-type-report">'+types+'</div>'
     controls=''
     if action:controls='<a class="action" href="'+txt(action[0])+'">'+PLUS+txt(action[1])+'</a>'
     if deleted:controls+='<a class="sales-secondary-link" href="/penjualan/riwayat-dihapus">Riwayat faktur jasa dihapus</a>'
