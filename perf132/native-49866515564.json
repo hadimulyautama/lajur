@@ -1,0 +1,3677 @@
+{
+  "status": "VERIFIED_NATIVE_INTEGRITY_BUT_HOLD_FOR_PERFORMANCE",
+  "run": 49866515564,
+  "job": 153665039009,
+  "diagnostic": "215cd564dccacfa54dcfb361b223c432aa09e384",
+  "product": "8aa2210d4aa3f9eeeb039561dcb59778bb577f7a",
+  "pr": 126,
+  "native_success": true,
+  "cleanup": true,
+  "matched": {
+    "baseline": {
+      "connects": [
+        3,
+        4
+      ],
+      "errors": 0,
+      "max_ms": 18199.106,
+      "median_connect_ms": 403.211,
+      "median_sql_ms": 4449.257,
+      "n": 50,
+      "over_1s": 50,
+      "p50_ms": 15794.555,
+      "p95_ms": 17902.672,
+      "p99_ms": 18199.106,
+      "payload_max": 136607,
+      "requests_per_second": 1.39,
+      "seconds": 35.984,
+      "sql_calls": [
+        32,
+        33,
+        34,
+        35,
+        36,
+        37,
+        41,
+        42,
+        43
+      ],
+      "statuses": {
+        "200": 50
+      }
+    },
+    "candidate": {
+      "connects": [
+        3,
+        4
+      ],
+      "errors": 0,
+      "max_ms": 17685.677,
+      "median_connect_ms": 497.08,
+      "median_sql_ms": 5840.513,
+      "n": 50,
+      "over_1s": 50,
+      "p50_ms": 16115.53,
+      "p95_ms": 17596.299,
+      "p99_ms": 17685.677,
+      "payload_max": 136607,
+      "requests_per_second": 1.459,
+      "seconds": 34.268,
+      "sql_calls": [
+        31,
+        33,
+        34,
+        41
+      ],
+      "statuses": {
+        "200": 50
+      }
+    }
+  },
+  "changes_pct": {
+    "p50": 2.03,
+    "p95": -1.71,
+    "cpu": -4.97
+  },
+  "cpu_seconds": {
+    "baseline": 17.931276,
+    "candidate": 17.040346
+  },
+  "records": [
+    {
+      "kind": "SUMMARY132_PREFLIGHT",
+      "data": {
+        "checks": [
+          "current public column types are bigint",
+          "independent arithmetic beyond signed64",
+          "independent opening/debit/credit/count/closing lajur_pilot_a",
+          "canonical public-writer exact SQL parity lajur_pilot_a",
+          "independent credit-normal negative opening/closing lajur_pilot_a",
+          "zero hidden before first journal lajur_pilot_a",
+          "explicit zero shown exactly lajur_pilot_a",
+          "archived posting history retained lajur_pilot_a",
+          "oracle transaction removed lajur_pilot_a",
+          "independent opening/debit/credit/count/closing lajur_pilot_b",
+          "canonical public-writer exact SQL parity lajur_pilot_b",
+          "independent credit-normal negative opening/closing lajur_pilot_b",
+          "zero hidden before first journal lajur_pilot_b",
+          "explicit zero shown exactly lajur_pilot_b",
+          "archived posting history retained lajur_pilot_b",
+          "oracle transaction removed lajur_pilot_b"
+        ],
+        "mutation_scope": "Public writer oracle rolled back; no journal/table bypass",
+        "status": "VERIFIED"
+      }
+    },
+    {
+      "kind": "SCALE_SEED_READY",
+      "data": {
+        "counts": {
+          "lajur_pilot_a": 63110,
+          "lajur_pilot_b": 20000
+        },
+        "read_phase_not_started": true,
+        "seconds": 361.486,
+        "seed_only_cpu_limit": 2
+      }
+    },
+    {
+      "kind": "SCALE_READ_LIMIT",
+      "data": {
+        "cpu": 0.5,
+        "memory_bytes": 500000000,
+        "seed_cpu_not_benchmark": true,
+        "network": "none"
+      }
+    },
+    {
+      "kind": "SUMMARY132_NATIVE",
+      "data": {
+        "baseline_sha": "c89c2700b1619fa1619f7f385aeace0b6c56a2c8fd8d41774e31e5a07e86f513",
+        "candidate_sha": "8f955bca3989bfd53cec8726e0de77d7a546bb8f168edeb07a29b73fde815bdc",
+        "checks": [
+          "current public column types are bigint",
+          "independent arithmetic beyond signed64",
+          "large summary rows/totals parity lajur_pilot_a 2026-10-31 1110 False",
+          "large summary rows/totals parity lajur_pilot_a 2026-10-31  False",
+          "large summary rows/totals parity lajur_pilot_a 2026-10-31  True",
+          "large summary rows/totals parity lajur_pilot_a 2026-10-31 3100 True",
+          "large summary rows/totals parity lajur_pilot_a 2026-11-01 1110 False",
+          "large summary rows/totals parity lajur_pilot_a 2026-11-01  False",
+          "large summary rows/totals parity lajur_pilot_a 2026-11-01  True",
+          "large summary rows/totals parity lajur_pilot_a 2026-11-01 3100 True",
+          "large summary rows/totals parity lajur_pilot_a 2026-11-02 1110 False",
+          "large summary rows/totals parity lajur_pilot_a 2026-11-02  False",
+          "large summary rows/totals parity lajur_pilot_a 2026-11-02  True",
+          "large summary rows/totals parity lajur_pilot_a 2026-11-02 3100 True",
+          "large summary rows/totals parity lajur_pilot_b 2026-10-31 1110 False",
+          "large summary rows/totals parity lajur_pilot_b 2026-10-31  False",
+          "large summary rows/totals parity lajur_pilot_b 2026-10-31  True",
+          "large summary rows/totals parity lajur_pilot_b 2026-10-31 3100 True",
+          "large summary rows/totals parity lajur_pilot_b 2026-11-01 1110 False",
+          "large summary rows/totals parity lajur_pilot_b 2026-11-01  False",
+          "large summary rows/totals parity lajur_pilot_b 2026-11-01  True",
+          "large summary rows/totals parity lajur_pilot_b 2026-11-01 3100 True",
+          "large summary rows/totals parity lajur_pilot_b 2026-11-02 1110 False",
+          "large summary rows/totals parity lajur_pilot_b 2026-11-02  False",
+          "large summary rows/totals parity lajur_pilot_b 2026-11-02  True",
+          "large summary rows/totals parity lajur_pilot_b 2026-11-02 3100 True"
+        ],
+        "plans": [
+          {
+            "execution_ms": 83.883,
+            "jit": null,
+            "label": "baseline",
+            "order": 0,
+            "plan": [
+              {
+                "Actual Loops": 1,
+                "Actual Rows": 1,
+                "Node Type": "Limit",
+                "Output": [
+                  "r.kode",
+                  "r.nama",
+                  "r.aktif",
+                  "r.saldo_normal",
+                  "(COALESCE((COALESCE(sum(((b.debit)::numeric - (b.kredit)::numeric)) FILTER (WHERE (j.tanggal < '2026-11-01'::date)), '0'::numeric)), '0'::numeric))",
+                  "(COALESCE((COALESCE(sum((b.debit)::numeric) FILTER (WHERE (j.tanggal >= '2026-11-01'::date)), '0'::numeric)), '0'::numeric))",
+                  "(COALESCE((COALESCE(sum((b.kredit)::numeric) FILTER (WHERE (j.tanggal >= '2026-11-01'::date)), '0'::numeric)), '0'::numeric))",
+                  "(COALESCE((count(*) FILTER (WHERE (j.tanggal >= '2026-11-01'::date))), '0'::bigint))",
+                  "(count(*) OVER w1)",
+                  "(sum(COALESCE((COALESCE(sum((b.debit)::numeric) FILTER (WHERE (j.tanggal >= '2026-11-01'::date)), '0'::numeric)), '0'::numeric)) OVER w1)",
+                  "(sum(COALESCE((COALESCE(sum((b.kredit)::numeric) FILTER (WHERE (j.tanggal >= '2026-11-01'::date)), '0'::numeric)), '0'::numeric)) OVER w1)"
+                ],
+                "Shared Hit Blocks": 3406,
+                "Shared Read Blocks": 0,
+                "Temp Read Blocks": 0,
+                "Temp Written Blocks": 0
+              },
+              {
+                "Actual Loops": 1,
+                "Actual Rows": 1,
+                "Node Type": "Function Scan",
+                "Output": [
+                  "konteks.perusahaan_id"
+                ],
+                "Shared Hit Blocks": 9,
+                "Shared Read Blocks": 0,
+                "Temp Read Blocks": 0,
+                "Temp Written Blocks": 0
+              },
+              {
+                "Actual Loops": 1,
+                "Actual Rows": 1,
+                "Node Type": "WindowAgg",
+                "Output": [
+                  "r.kode",
+                  "r.nama",
+                  "r.aktif",
+                  "r.saldo_normal",
+                  "COALESCE((COALESCE(sum(((b.debit)::numeric - (b.kredit)::numeric)) FILTER (WHERE (j.tanggal < '2026-11-01'::date)), '0'::numeric)), '0'::numeric)",
+                  "COALESCE((COALESCE(sum((b.debit)::numeric) FILTER (WHERE (j.tanggal >= '2026-11-01'::date)), '0'::numeric)), '0'::numeric)",
+                  "COALESCE((COALESCE(sum((b.kredit)::numeric) FILTER (WHERE (j.tanggal >= '2026-11-01'::date)), '0'::numeric)), '0'::numeric)",
+                  "COALESCE((count(*) FILTER (WHERE (j.tanggal >= '2026-11-01'::date))), '0'::bigint)",
+                  "count(*) OVER w1",
+                  "sum(COALESCE((COALESCE(sum((b.debit)::numeric) FILTER (WHERE (j.tanggal >= '2026-11-01'::date)), '0'::numeric)), '0'::numeric)) OVER w1",
+                  "sum(COALESCE((COALESCE(sum((b.kredit)::numeric) FILTER (WHERE (j.tanggal >= '2026-11-01'::date)), '0'::numeric)), '0'::numeric)) OVER w1"
+                ],
+                "Shared Hit Blocks": 3406,
+                "Shared Read Blocks": 0,
+                "Temp Read Blocks": 0,
+                "Temp Written Blocks": 0
+              },
+              {
+                "Actual Loops": 1,
+                "Actual Rows": 1,
+                "Node Type": "Nested Loop",
+                "Output": [
+                  "r.kode",
+                  "r.nama",
+                  "r.aktif",
+                  "r.saldo_normal",
+                  "(COALESCE(sum(((b.debit)::numeric - (b.kredit)::numeric)) FILTER (WHERE (j.tanggal < '2026-11-01'::date)), '0'::numeric))",
+                  "(COALESCE(sum((b.debit)::numeric) FILTER (WHERE (j.tanggal >= '2026-11-01'::date)), '0'::numeric))",
+                  "(COALESCE(sum((b.kredit)::numeric) FILTER (WHERE (j.tanggal >= '2026-11-01'::date)), '0'::numeric))",
+                  "(count(*) FILTER (WHERE (j.tanggal >= '2026-11-01'::date)))"
+                ],
+                "Rows Removed by Filter": 0,
+                "Shared Hit Blocks": 3406,
+                "Shared Read Blocks": 0,
+                "Temp Read Blocks": 0,
+                "Temp Written Blocks": 0
+              },
+              {
+                "Actual Loops": 1,
+                "Actual Rows": 1,
+                "Node Type": "Seq Scan",
+                "Output": [
+                  "r.perusahaan_id",
+                  "r.kode",
+                  "r.nama",
+                  "r.kategori",
+                  "r.saldo_normal",
+                  "r.induk_kode",
+                  "r.aktif"
+                ],
+                "Relation Name": "rekening",
+                "Rows Removed by Filter": 50,
+                "Shared Hit Blocks": 10,
+                "Shared Read Blocks": 0,
+                "Temp Read Blocks": 0,
+                "Temp Written Blocks": 0
+              },
+              {
+                "Actual Loops": 1,
+                "Actual Rows": 1,
+                "Node Type": "Aggregate",
+                "Output": [
+                  "b.akun",
+                  "COALESCE(sum(((b.debit)::numeric - (b.kredit)::numeric)) FILTER (WHERE (j.tanggal < '2026-11-01'::date)), '0'::numeric)",
+                  "COALESCE(sum((b.debit)::numeric) FILTER (WHERE (j.tanggal >= '2026-11-01'::date)), '0'::numeric)",
+                  "COALESCE(sum((b.kredit)::numeric) FILTER (WHERE (j.tanggal >= '2026-11-01'::date)), '0'::numeric)",
+                  "count(*) FILTER (WHERE (j.tanggal >= '2026-11-01'::date))"
+                ],
+                "Shared Hit Blocks": 3387,
+                "Shared Read Blocks": 0,
+                "Temp Read Blocks": 0,
+                "Temp Written Blocks": 0
+              },
+              {
+                "Actual Loops": 1,
+                "Actual Rows": 1,
+                "Node Type": "Function Scan",
+                "Output": [
+                  "konteks_1.perusahaan_id"
+                ],
+                "Shared Hit Blocks": 9,
+                "Shared Read Blocks": 0,
+                "Temp Read Blocks": 0,
+                "Temp Written Blocks": 0
+              },
+              {
+                "Actual Loops": 1,
+                "Actual Rows": 1,
+                "Node Type": "Function Scan",
+                "Output": [
+                  "konteks_2.perusahaan_id"
+                ],
+                "Shared Hit Blocks": 9,
+                "Shared Read Blocks": 0,
+                "Temp Read Blocks": 0,
+                "Temp Written Blocks": 0
+              },
+              {
+                "Actual Loops": 1,
+                "Actual Rows": 63114,
+                "Node Type": "Result",
+                "Output": [
+                  "b.akun",
+                  "b.debit",
+                  "b.kredit",
+                  "j.tanggal"
+                ],
+                "Shared Hit Blocks": 3387,
+                "Shared Read Blocks": 0,
+                "Temp Read Blocks": 0,
+                "Temp Written Blocks": 0
+              },
+              {
+                "Actual Loops": 1,
+                "Actual Rows": 63114,
+                "Node Type": "Hash Join",
+                "Output": [
+                  "j.tanggal",
+                  "b.akun",
+                  "b.debit",
+                  "b.kredit"
+                ],
+                "Shared Hit Blocks": 3378,
+                "Shared Read Blocks": 0,
+                "Temp Read Blocks": 0,
+                "Temp Written Blocks": 0
+              },
+              {
+                "Actual Loops": 1,
+                "Actual Rows": 63115,
+                "Node Type": "Bitmap Heap Scan",
+                "Output": [
+                  "b.jurnal_id",
+                  "b.perusahaan_id",
+                  "b.urutan",
+                  "b.akun",
+                  "b.debit",
+                  "b.kredit"
+                ],
+                "Relation Name": "baris_jurnal",
+                "Shared Hit Blocks": 1866,
+                "Shared Read Blocks": 0,
+                "Temp Read Blocks": 0,
+                "Temp Written Blocks": 0
+              },
+              {
+                "Actual Loops": 1,
+                "Actual Rows": 63115,
+                "Index Name": "baris_jurnal_perusahaan_akun_nilai_idx",
+                "Node Type": "Bitmap Index Scan",
+                "Shared Hit Blocks": 428,
+                "Shared Read Blocks": 0,
+                "Temp Read Blocks": 0,
+                "Temp Written Blocks": 0
+              },
+              {
+                "Actual Loops": 1,
+                "Actual Rows": 63117,
+                "Node Type": "Hash",
+                "Output": [
+                  "j.tanggal",
+                  "j.perusahaan_id",
+                  "j.id"
+                ],
+                "Shared Hit Blocks": 1512,
+                "Shared Read Blocks": 0,
+                "Temp Read Blocks": 0,
+                "Temp Written Blocks": 0
+              },
+              {
+                "Actual Loops": 1,
+                "Actual Rows": 63117,
+                "Node Type": "Seq Scan",
+                "Output": [
+                  "j.tanggal",
+                  "j.perusahaan_id",
+                  "j.id"
+                ],
+                "Relation Name": "jurnal",
+                "Rows Removed by Filter": 20003,
+                "Shared Hit Blocks": 1512,
+                "Shared Read Blocks": 0,
+                "Temp Read Blocks": 0,
+                "Temp Written Blocks": 0
+              }
+            ],
+            "planning_ms": 0.383,
+            "role": "lajur_pilot_a"
+          },
+          {
+            "execution_ms": 25.997,
+            "jit": null,
+            "label": "candidate",
+            "order": 1,
+            "plan": [
+              {
+                "Actual Loops": 1,
+                "Actual Rows": 1,
+                "Node Type": "Limit",
+                "Output": [
+                  "r.kode",
+                  "r.nama",
+                  "r.aktif",
+                  "r.saldo_normal",
+                  "(COALESCE(((COALESCE(sum(b.debit) FILTER (WHERE (j.tanggal < '2026-11-01'::date)), '0'::numeric) - COALESCE(sum(b.kredit) FILTER (WHERE (j.tanggal < '2026-11-01'::date)), '0'::numeric))), '0'::numeric))",
+                  "(COALESCE((COALESCE(sum(b.debit) FILTER (WHERE (j.tanggal >= '2026-11-01'::date)), '0'::numeric)), '0'::numeric))",
+                  "(COALESCE((COALESCE(sum(b.kredit) FILTER (WHERE (j.tanggal >= '2026-11-01'::date)), '0'::numeric)), '0'::numeric))",
+                  "(COALESCE((count(*) FILTER (WHERE (j.tanggal >= '2026-11-01'::date))), '0'::bigint))",
+                  "(count(*) OVER w1)",
+                  "(sum(COALESCE((COALESCE(sum(b.debit) FILTER (WHERE (j.tanggal >= '2026-11-01'::date)), '0'::numeric)), '0'::numeric)) OVER w1)",
+                  "(sum(COALESCE((COALESCE(sum(b.kredit) FILTER (WHERE (j.tanggal >= '2026-11-01'::date)), '0'::numeric)), '0'::numeric)) OVER w1)"
+                ],
+                "Shared Hit Blocks": 3406,
+                "Shared Read Blocks": 0,
+                "Temp Read Blocks": 0,
+                "Temp Written Blocks": 0
+              },
+              {
+                "Actual Loops": 1,
+                "Actual Rows": 1,
+                "Node Type": "Function Scan",
+                "Output": [
+                  "konteks.perusahaan_id"
+                ],
+                "Shared Hit Blocks": 9,
+                "Shared Read Blocks": 0,
+                "Temp Read Blocks": 0,
+                "Temp Written Blocks": 0
+              },
+              {
+                "Actual Loops": 1,
+                "Actual Rows": 1,
+                "Node Type": "WindowAgg",
+                "Output": [
+                  "r.kode",
+                  "r.nama",
+                  "r.aktif",
+                  "r.saldo_normal",
+                  "COALESCE(((COALESCE(sum(b.debit) FILTER (WHERE (j.tanggal < '2026-11-01'::date)), '0'::numeric) - COALESCE(sum(b.kredit) FILTER (WHERE (j.tanggal < '2026-11-01'::date)), '0'::numeric))), '0'::numeric)",
+                  "COALESCE((COALESCE(sum(b.debit) FILTER (WHERE (j.tanggal >= '2026-11-01'::date)), '0'::numeric)), '0'::numeric)",
+                  "COALESCE((COALESCE(sum(b.kredit) FILTER (WHERE (j.tanggal >= '2026-11-01'::date)), '0'::numeric)), '0'::numeric)",
+                  "COALESCE((count(*) FILTER (WHERE (j.tanggal >= '2026-11-01'::date))), '0'::bigint)",
+                  "count(*) OVER w1",
+                  "sum(COALESCE((COALESCE(sum(b.debit) FILTER (WHERE (j.tanggal >= '2026-11-01'::date)), '0'::numeric)), '0'::numeric)) OVER w1",
+                  "sum(COALESCE((COALESCE(sum(b.kredit) FILTER (WHERE (j.tanggal >= '2026-11-01'::date)), '0'::numeric)), '0'::numeric)) OVER w1"
+                ],
+                "Shared Hit Blocks": 3406,
+                "Shared Read Blocks": 0,
+                "Temp Read Blocks": 0,
+                "Temp Written Blocks": 0
+              },
+              {
+                "Actual Loops": 1,
+                "Actual Rows": 1,
+                "Node Type": "Nested Loop",
+                "Output": [
+                  "r.kode",
+                  "r.nama",
+                  "r.aktif",
+                  "r.saldo_normal",
+                  "((COALESCE(sum(b.debit) FILTER (WHERE (j.tanggal < '2026-11-01'::date)), '0'::numeric) - COALESCE(sum(b.kredit) FILTER (WHERE (j.tanggal < '2026-11-01'::date)), '0'::numeric)))",
+                  "(COALESCE(sum(b.debit) FILTER (WHERE (j.tanggal >= '2026-11-01'::date)), '0'::numeric))",
+                  "(COALESCE(sum(b.kredit) FILTER (WHERE (j.tanggal >= '2026-11-01'::date)), '0'::numeric))",
+                  "(count(*) FILTER (WHERE (j.tanggal >= '2026-11-01'::date)))"
+                ],
+                "Rows Removed by Filter": 0,
+                "Shared Hit Blocks": 3406,
+                "Shared Read Blocks": 0,
+                "Temp Read Blocks": 0,
+                "Temp Written Blocks": 0
+              },
+              {
+                "Actual Loops": 1,
+                "Actual Rows": 1,
+                "Node Type": "Seq Scan",
+                "Output": [
+                  "r.perusahaan_id",
+                  "r.kode",
+                  "r.nama",
+                  "r.kategori",
+                  "r.saldo_normal",
+                  "r.induk_kode",
+                  "r.aktif"
+                ],
+                "Relation Name": "rekening",
+                "Rows Removed by Filter": 50,
+                "Shared Hit Blocks": 10,
+                "Shared Read Blocks": 0,
+                "Temp Read Blocks": 0,
+                "Temp Written Blocks": 0
+              },
+              {
+                "Actual Loops": 1,
+                "Actual Rows": 1,
+                "Node Type": "Aggregate",
+                "Output": [
+                  "b.akun",
+                  "(COALESCE(sum(b.debit) FILTER (WHERE (j.tanggal < '2026-11-01'::date)), '0'::numeric) - COALESCE(sum(b.kredit) FILTER (WHERE (j.tanggal < '2026-11-01'::date)), '0'::numeric))",
+                  "COALESCE(sum(b.debit) FILTER (WHERE (j.tanggal >= '2026-11-01'::date)), '0'::numeric)",
+                  "COALESCE(sum(b.kredit) FILTER (WHERE (j.tanggal >= '2026-11-01'::date)), '0'::numeric)",
+                  "count(*) FILTER (WHERE (j.tanggal >= '2026-11-01'::date))"
+                ],
+                "Shared Hit Blocks": 3387,
+                "Shared Read Blocks": 0,
+                "Temp Read Blocks": 0,
+                "Temp Written Blocks": 0
+              },
+              {
+                "Actual Loops": 1,
+                "Actual Rows": 1,
+                "Node Type": "Function Scan",
+                "Output": [
+                  "konteks_1.perusahaan_id"
+                ],
+                "Shared Hit Blocks": 9,
+                "Shared Read Blocks": 0,
+                "Temp Read Blocks": 0,
+                "Temp Written Blocks": 0
+              },
+              {
+                "Actual Loops": 1,
+                "Actual Rows": 1,
+                "Node Type": "Function Scan",
+                "Output": [
+                  "konteks_2.perusahaan_id"
+                ],
+                "Shared Hit Blocks": 9,
+                "Shared Read Blocks": 0,
+                "Temp Read Blocks": 0,
+                "Temp Written Blocks": 0
+              },
+              {
+                "Actual Loops": 1,
+                "Actual Rows": 63114,
+                "Node Type": "Result",
+                "Output": [
+                  "b.akun",
+                  "b.debit",
+                  "j.tanggal",
+                  "b.kredit"
+                ],
+                "Shared Hit Blocks": 3387,
+                "Shared Read Blocks": 0,
+                "Temp Read Blocks": 0,
+                "Temp Written Blocks": 0
+              },
+              {
+                "Actual Loops": 1,
+                "Actual Rows": 63114,
+                "Node Type": "Hash Join",
+                "Output": [
+                  "j.tanggal",
+                  "b.akun",
+                  "b.debit",
+                  "b.kredit"
+                ],
+                "Shared Hit Blocks": 3378,
+                "Shared Read Blocks": 0,
+                "Temp Read Blocks": 0,
+                "Temp Written Blocks": 0
+              },
+              {
+                "Actual Loops": 1,
+                "Actual Rows": 63115,
+                "Node Type": "Bitmap Heap Scan",
+                "Output": [
+                  "b.jurnal_id",
+                  "b.perusahaan_id",
+                  "b.urutan",
+                  "b.akun",
+                  "b.debit",
+                  "b.kredit"
+                ],
+                "Relation Name": "baris_jurnal",
+                "Shared Hit Blocks": 1866,
+                "Shared Read Blocks": 0,
+                "Temp Read Blocks": 0,
+                "Temp Written Blocks": 0
+              },
+              {
+                "Actual Loops": 1,
+                "Actual Rows": 63115,
+                "Index Name": "baris_jurnal_perusahaan_akun_nilai_idx",
+                "Node Type": "Bitmap Index Scan",
+                "Shared Hit Blocks": 428,
+                "Shared Read Blocks": 0,
+                "Temp Read Blocks": 0,
+                "Temp Written Blocks": 0
+              },
+              {
+                "Actual Loops": 1,
+                "Actual Rows": 63117,
+                "Node Type": "Hash",
+                "Output": [
+                  "j.tanggal",
+                  "j.perusahaan_id",
+                  "j.id"
+                ],
+                "Shared Hit Blocks": 1512,
+                "Shared Read Blocks": 0,
+                "Temp Read Blocks": 0,
+                "Temp Written Blocks": 0
+              },
+              {
+                "Actual Loops": 1,
+                "Actual Rows": 63117,
+                "Node Type": "Seq Scan",
+                "Output": [
+                  "j.tanggal",
+                  "j.perusahaan_id",
+                  "j.id"
+                ],
+                "Relation Name": "jurnal",
+                "Rows Removed by Filter": 20003,
+                "Shared Hit Blocks": 1512,
+                "Shared Read Blocks": 0,
+                "Temp Read Blocks": 0,
+                "Temp Written Blocks": 0
+              }
+            ],
+            "planning_ms": 0.368,
+            "role": "lajur_pilot_a"
+          },
+          {
+            "execution_ms": 77.91,
+            "jit": null,
+            "label": "candidate",
+            "order": 2,
+            "plan": [
+              {
+                "Actual Loops": 1,
+                "Actual Rows": 1,
+                "Node Type": "Limit",
+                "Output": [
+                  "r.kode",
+                  "r.nama",
+                  "r.aktif",
+                  "r.saldo_normal",
+                  "(COALESCE(((COALESCE(sum(b.debit) FILTER (WHERE (j.tanggal < '2026-11-01'::date)), '0'::numeric) - COALESCE(sum(b.kredit) FILTER (WHERE (j.tanggal < '2026-11-01'::date)), '0'::numeric))), '0'::numeric))",
+                  "(COALESCE((COALESCE(sum(b.debit) FILTER (WHERE (j.tanggal >= '2026-11-01'::date)), '0'::numeric)), '0'::numeric))",
+                  "(COALESCE((COALESCE(sum(b.kredit) FILTER (WHERE (j.tanggal >= '2026-11-01'::date)), '0'::numeric)), '0'::numeric))",
+                  "(COALESCE((count(*) FILTER (WHERE (j.tanggal >= '2026-11-01'::date))), '0'::bigint))",
+                  "(count(*) OVER w1)",
+                  "(sum(COALESCE((COALESCE(sum(b.debit) FILTER (WHERE (j.tanggal >= '2026-11-01'::date)), '0'::numeric)), '0'::numeric)) OVER w1)",
+                  "(sum(COALESCE((COALESCE(sum(b.kredit) FILTER (WHERE (j.tanggal >= '2026-11-01'::date)), '0'::numeric)), '0'::numeric)) OVER w1)"
+                ],
+                "Shared Hit Blocks": 3406,
+                "Shared Read Blocks": 0,
+                "Temp Read Blocks": 0,
+                "Temp Written Blocks": 0
+              },
+              {
+                "Actual Loops": 1,
+                "Actual Rows": 1,
+                "Node Type": "Function Scan",
+                "Output": [
+                  "konteks.perusahaan_id"
+                ],
+                "Shared Hit Blocks": 9,
+                "Shared Read Blocks": 0,
+                "Temp Read Blocks": 0,
+                "Temp Written Blocks": 0
+              },
+              {
+                "Actual Loops": 1,
+                "Actual Rows": 1,
+                "Node Type": "WindowAgg",
+                "Output": [
+                  "r.kode",
+                  "r.nama",
+                  "r.aktif",
+                  "r.saldo_normal",
+                  "COALESCE(((COALESCE(sum(b.debit) FILTER (WHERE (j.tanggal < '2026-11-01'::date)), '0'::numeric) - COALESCE(sum(b.kredit) FILTER (WHERE (j.tanggal < '2026-11-01'::date)), '0'::numeric))), '0'::numeric)",
+                  "COALESCE((COALESCE(sum(b.debit) FILTER (WHERE (j.tanggal >= '2026-11-01'::date)), '0'::numeric)), '0'::numeric)",
+                  "COALESCE((COALESCE(sum(b.kredit) FILTER (WHERE (j.tanggal >= '2026-11-01'::date)), '0'::numeric)), '0'::numeric)",
+                  "COALESCE((count(*) FILTER (WHERE (j.tanggal >= '2026-11-01'::date))), '0'::bigint)",
+                  "count(*) OVER w1",
+                  "sum(COALESCE((COALESCE(sum(b.debit) FILTER (WHERE (j.tanggal >= '2026-11-01'::date)), '0'::numeric)), '0'::numeric)) OVER w1",
+                  "sum(COALESCE((COALESCE(sum(b.kredit) FILTER (WHERE (j.tanggal >= '2026-11-01'::date)), '0'::numeric)), '0'::numeric)) OVER w1"
+                ],
+                "Shared Hit Blocks": 3406,
+                "Shared Read Blocks": 0,
+                "Temp Read Blocks": 0,
+                "Temp Written Blocks": 0
+              },
+              {
+                "Actual Loops": 1,
+                "Actual Rows": 1,
+                "Node Type": "Nested Loop",
+                "Output": [
+                  "r.kode",
+                  "r.nama",
+                  "r.aktif",
+                  "r.saldo_normal",
+                  "((COALESCE(sum(b.debit) FILTER (WHERE (j.tanggal < '2026-11-01'::date)), '0'::numeric) - COALESCE(sum(b.kredit) FILTER (WHERE (j.tanggal < '2026-11-01'::date)), '0'::numeric)))",
+                  "(COALESCE(sum(b.debit) FILTER (WHERE (j.tanggal >= '2026-11-01'::date)), '0'::numeric))",
+                  "(COALESCE(sum(b.kredit) FILTER (WHERE (j.tanggal >= '2026-11-01'::date)), '0'::numeric))",
+                  "(count(*) FILTER (WHERE (j.tanggal >= '2026-11-01'::date)))"
+                ],
+                "Rows Removed by Filter": 0,
+                "Shared Hit Blocks": 3406,
+                "Shared Read Blocks": 0,
+                "Temp Read Blocks": 0,
+                "Temp Written Blocks": 0
+              },
+              {
+                "Actual Loops": 1,
+                "Actual Rows": 1,
+                "Node Type": "Seq Scan",
+                "Output": [
+                  "r.perusahaan_id",
+                  "r.kode",
+                  "r.nama",
+                  "r.kategori",
+                  "r.saldo_normal",
+                  "r.induk_kode",
+                  "r.aktif"
+                ],
+                "Relation Name": "rekening",
+                "Rows Removed by Filter": 50,
+                "Shared Hit Blocks": 10,
+                "Shared Read Blocks": 0,
+                "Temp Read Blocks": 0,
+                "Temp Written Blocks": 0
+              },
+              {
+                "Actual Loops": 1,
+                "Actual Rows": 1,
+                "Node Type": "Aggregate",
+                "Output": [
+                  "b.akun",
+                  "(COALESCE(sum(b.debit) FILTER (WHERE (j.tanggal < '2026-11-01'::date)), '0'::numeric) - COALESCE(sum(b.kredit) FILTER (WHERE (j.tanggal < '2026-11-01'::date)), '0'::numeric))",
+                  "COALESCE(sum(b.debit) FILTER (WHERE (j.tanggal >= '2026-11-01'::date)), '0'::numeric)",
+                  "COALESCE(sum(b.kredit) FILTER (WHERE (j.tanggal >= '2026-11-01'::date)), '0'::numeric)",
+                  "count(*) FILTER (WHERE (j.tanggal >= '2026-11-01'::date))"
+                ],
+                "Shared Hit Blocks": 3387,
+                "Shared Read Blocks": 0,
+                "Temp Read Blocks": 0,
+                "Temp Written Blocks": 0
+              },
+              {
+                "Actual Loops": 1,
+                "Actual Rows": 1,
+                "Node Type": "Function Scan",
+                "Output": [
+                  "konteks_1.perusahaan_id"
+                ],
+                "Shared Hit Blocks": 9,
+                "Shared Read Blocks": 0,
+                "Temp Read Blocks": 0,
+                "Temp Written Blocks": 0
+              },
+              {
+                "Actual Loops": 1,
+                "Actual Rows": 1,
+                "Node Type": "Function Scan",
+                "Output": [
+                  "konteks_2.perusahaan_id"
+                ],
+                "Shared Hit Blocks": 9,
+                "Shared Read Blocks": 0,
+                "Temp Read Blocks": 0,
+                "Temp Written Blocks": 0
+              },
+              {
+                "Actual Loops": 1,
+                "Actual Rows": 63114,
+                "Node Type": "Result",
+                "Output": [
+                  "b.akun",
+                  "b.debit",
+                  "j.tanggal",
+                  "b.kredit"
+                ],
+                "Shared Hit Blocks": 3387,
+                "Shared Read Blocks": 0,
+                "Temp Read Blocks": 0,
+                "Temp Written Blocks": 0
+              },
+              {
+                "Actual Loops": 1,
+                "Actual Rows": 63114,
+                "Node Type": "Hash Join",
+                "Output": [
+                  "j.tanggal",
+                  "b.akun",
+                  "b.debit",
+                  "b.kredit"
+                ],
+                "Shared Hit Blocks": 3378,
+                "Shared Read Blocks": 0,
+                "Temp Read Blocks": 0,
+                "Temp Written Blocks": 0
+              },
+              {
+                "Actual Loops": 1,
+                "Actual Rows": 63115,
+                "Node Type": "Bitmap Heap Scan",
+                "Output": [
+                  "b.jurnal_id",
+                  "b.perusahaan_id",
+                  "b.urutan",
+                  "b.akun",
+                  "b.debit",
+                  "b.kredit"
+                ],
+                "Relation Name": "baris_jurnal",
+                "Shared Hit Blocks": 1866,
+                "Shared Read Blocks": 0,
+                "Temp Read Blocks": 0,
+                "Temp Written Blocks": 0
+              },
+              {
+                "Actual Loops": 1,
+                "Actual Rows": 63115,
+                "Index Name": "baris_jurnal_perusahaan_akun_nilai_idx",
+                "Node Type": "Bitmap Index Scan",
+                "Shared Hit Blocks": 428,
+                "Shared Read Blocks": 0,
+                "Temp Read Blocks": 0,
+                "Temp Written Blocks": 0
+              },
+              {
+                "Actual Loops": 1,
+                "Actual Rows": 63117,
+                "Node Type": "Hash",
+                "Output": [
+                  "j.tanggal",
+                  "j.perusahaan_id",
+                  "j.id"
+                ],
+                "Shared Hit Blocks": 1512,
+                "Shared Read Blocks": 0,
+                "Temp Read Blocks": 0,
+                "Temp Written Blocks": 0
+              },
+              {
+                "Actual Loops": 1,
+                "Actual Rows": 63117,
+                "Node Type": "Seq Scan",
+                "Output": [
+                  "j.tanggal",
+                  "j.perusahaan_id",
+                  "j.id"
+                ],
+                "Relation Name": "jurnal",
+                "Rows Removed by Filter": 20003,
+                "Shared Hit Blocks": 1512,
+                "Shared Read Blocks": 0,
+                "Temp Read Blocks": 0,
+                "Temp Written Blocks": 0
+              }
+            ],
+            "planning_ms": 0.396,
+            "role": "lajur_pilot_a"
+          },
+          {
+            "execution_ms": 26.766,
+            "jit": null,
+            "label": "baseline",
+            "order": 3,
+            "plan": [
+              {
+                "Actual Loops": 1,
+                "Actual Rows": 1,
+                "Node Type": "Limit",
+                "Output": [
+                  "r.kode",
+                  "r.nama",
+                  "r.aktif",
+                  "r.saldo_normal",
+                  "(COALESCE((COALESCE(sum(((b.debit)::numeric - (b.kredit)::numeric)) FILTER (WHERE (j.tanggal < '2026-11-01'::date)), '0'::numeric)), '0'::numeric))",
+                  "(COALESCE((COALESCE(sum((b.debit)::numeric) FILTER (WHERE (j.tanggal >= '2026-11-01'::date)), '0'::numeric)), '0'::numeric))",
+                  "(COALESCE((COALESCE(sum((b.kredit)::numeric) FILTER (WHERE (j.tanggal >= '2026-11-01'::date)), '0'::numeric)), '0'::numeric))",
+                  "(COALESCE((count(*) FILTER (WHERE (j.tanggal >= '2026-11-01'::date))), '0'::bigint))",
+                  "(count(*) OVER w1)",
+                  "(sum(COALESCE((COALESCE(sum((b.debit)::numeric) FILTER (WHERE (j.tanggal >= '2026-11-01'::date)), '0'::numeric)), '0'::numeric)) OVER w1)",
+                  "(sum(COALESCE((COALESCE(sum((b.kredit)::numeric) FILTER (WHERE (j.tanggal >= '2026-11-01'::date)), '0'::numeric)), '0'::numeric)) OVER w1)"
+                ],
+                "Shared Hit Blocks": 3406,
+                "Shared Read Blocks": 0,
+                "Temp Read Blocks": 0,
+                "Temp Written Blocks": 0
+              },
+              {
+                "Actual Loops": 1,
+                "Actual Rows": 1,
+                "Node Type": "Function Scan",
+                "Output": [
+                  "konteks.perusahaan_id"
+                ],
+                "Shared Hit Blocks": 9,
+                "Shared Read Blocks": 0,
+                "Temp Read Blocks": 0,
+                "Temp Written Blocks": 0
+              },
+              {
+                "Actual Loops": 1,
+                "Actual Rows": 1,
+                "Node Type": "WindowAgg",
+                "Output": [
+                  "r.kode",
+                  "r.nama",
+                  "r.aktif",
+                  "r.saldo_normal",
+                  "COALESCE((COALESCE(sum(((b.debit)::numeric - (b.kredit)::numeric)) FILTER (WHERE (j.tanggal < '2026-11-01'::date)), '0'::numeric)), '0'::numeric)",
+                  "COALESCE((COALESCE(sum((b.debit)::numeric) FILTER (WHERE (j.tanggal >= '2026-11-01'::date)), '0'::numeric)), '0'::numeric)",
+                  "COALESCE((COALESCE(sum((b.kredit)::numeric) FILTER (WHERE (j.tanggal >= '2026-11-01'::date)), '0'::numeric)), '0'::numeric)",
+                  "COALESCE((count(*) FILTER (WHERE (j.tanggal >= '2026-11-01'::date))), '0'::bigint)",
+                  "count(*) OVER w1",
+                  "sum(COALESCE((COALESCE(sum((b.debit)::numeric) FILTER (WHERE (j.tanggal >= '2026-11-01'::date)), '0'::numeric)), '0'::numeric)) OVER w1",
+                  "sum(COALESCE((COALESCE(sum((b.kredit)::numeric) FILTER (WHERE (j.tanggal >= '2026-11-01'::date)), '0'::numeric)), '0'::numeric)) OVER w1"
+                ],
+                "Shared Hit Blocks": 3406,
+                "Shared Read Blocks": 0,
+                "Temp Read Blocks": 0,
+                "Temp Written Blocks": 0
+              },
+              {
+                "Actual Loops": 1,
+                "Actual Rows": 1,
+                "Node Type": "Nested Loop",
+                "Output": [
+                  "r.kode",
+                  "r.nama",
+                  "r.aktif",
+                  "r.saldo_normal",
+                  "(COALESCE(sum(((b.debit)::numeric - (b.kredit)::numeric)) FILTER (WHERE (j.tanggal < '2026-11-01'::date)), '0'::numeric))",
+                  "(COALESCE(sum((b.debit)::numeric) FILTER (WHERE (j.tanggal >= '2026-11-01'::date)), '0'::numeric))",
+                  "(COALESCE(sum((b.kredit)::numeric) FILTER (WHERE (j.tanggal >= '2026-11-01'::date)), '0'::numeric))",
+                  "(count(*) FILTER (WHERE (j.tanggal >= '2026-11-01'::date)))"
+                ],
+                "Rows Removed by Filter": 0,
+                "Shared Hit Blocks": 3406,
+                "Shared Read Blocks": 0,
+                "Temp Read Blocks": 0,
+                "Temp Written Blocks": 0
+              },
+              {
+                "Actual Loops": 1,
+                "Actual Rows": 1,
+                "Node Type": "Seq Scan",
+                "Output": [
+                  "r.perusahaan_id",
+                  "r.kode",
+                  "r.nama",
+                  "r.kategori",
+                  "r.saldo_normal",
+                  "r.induk_kode",
+                  "r.aktif"
+                ],
+                "Relation Name": "rekening",
+                "Rows Removed by Filter": 50,
+                "Shared Hit Blocks": 10,
+                "Shared Read Blocks": 0,
+                "Temp Read Blocks": 0,
+                "Temp Written Blocks": 0
+              },
+              {
+                "Actual Loops": 1,
+                "Actual Rows": 1,
+                "Node Type": "Aggregate",
+                "Output": [
+                  "b.akun",
+                  "COALESCE(sum(((b.debit)::numeric - (b.kredit)::numeric)) FILTER (WHERE (j.tanggal < '2026-11-01'::date)), '0'::numeric)",
+                  "COALESCE(sum((b.debit)::numeric) FILTER (WHERE (j.tanggal >= '2026-11-01'::date)), '0'::numeric)",
+                  "COALESCE(sum((b.kredit)::numeric) FILTER (WHERE (j.tanggal >= '2026-11-01'::date)), '0'::numeric)",
+                  "count(*) FILTER (WHERE (j.tanggal >= '2026-11-01'::date))"
+                ],
+                "Shared Hit Blocks": 3387,
+                "Shared Read Blocks": 0,
+                "Temp Read Blocks": 0,
+                "Temp Written Blocks": 0
+              },
+              {
+                "Actual Loops": 1,
+                "Actual Rows": 1,
+                "Node Type": "Function Scan",
+                "Output": [
+                  "konteks_1.perusahaan_id"
+                ],
+                "Shared Hit Blocks": 9,
+                "Shared Read Blocks": 0,
+                "Temp Read Blocks": 0,
+                "Temp Written Blocks": 0
+              },
+              {
+                "Actual Loops": 1,
+                "Actual Rows": 1,
+                "Node Type": "Function Scan",
+                "Output": [
+                  "konteks_2.perusahaan_id"
+                ],
+                "Shared Hit Blocks": 9,
+                "Shared Read Blocks": 0,
+                "Temp Read Blocks": 0,
+                "Temp Written Blocks": 0
+              },
+              {
+                "Actual Loops": 1,
+                "Actual Rows": 63114,
+                "Node Type": "Result",
+                "Output": [
+                  "b.akun",
+                  "b.debit",
+                  "b.kredit",
+                  "j.tanggal"
+                ],
+                "Shared Hit Blocks": 3387,
+                "Shared Read Blocks": 0,
+                "Temp Read Blocks": 0,
+                "Temp Written Blocks": 0
+              },
+              {
+                "Actual Loops": 1,
+                "Actual Rows": 63114,
+                "Node Type": "Hash Join",
+                "Output": [
+                  "j.tanggal",
+                  "b.akun",
+                  "b.debit",
+                  "b.kredit"
+                ],
+                "Shared Hit Blocks": 3378,
+                "Shared Read Blocks": 0,
+                "Temp Read Blocks": 0,
+                "Temp Written Blocks": 0
+              },
+              {
+                "Actual Loops": 1,
+                "Actual Rows": 63115,
+                "Node Type": "Bitmap Heap Scan",
+                "Output": [
+                  "b.jurnal_id",
+                  "b.perusahaan_id",
+                  "b.urutan",
+                  "b.akun",
+                  "b.debit",
+                  "b.kredit"
+                ],
+                "Relation Name": "baris_jurnal",
+                "Shared Hit Blocks": 1866,
+                "Shared Read Blocks": 0,
+                "Temp Read Blocks": 0,
+                "Temp Written Blocks": 0
+              },
+              {
+                "Actual Loops": 1,
+                "Actual Rows": 63115,
+                "Index Name": "baris_jurnal_perusahaan_akun_nilai_idx",
+                "Node Type": "Bitmap Index Scan",
+                "Shared Hit Blocks": 428,
+                "Shared Read Blocks": 0,
+                "Temp Read Blocks": 0,
+                "Temp Written Blocks": 0
+              },
+              {
+                "Actual Loops": 1,
+                "Actual Rows": 63117,
+                "Node Type": "Hash",
+                "Output": [
+                  "j.tanggal",
+                  "j.perusahaan_id",
+                  "j.id"
+                ],
+                "Shared Hit Blocks": 1512,
+                "Shared Read Blocks": 0,
+                "Temp Read Blocks": 0,
+                "Temp Written Blocks": 0
+              },
+              {
+                "Actual Loops": 1,
+                "Actual Rows": 63117,
+                "Node Type": "Seq Scan",
+                "Output": [
+                  "j.tanggal",
+                  "j.perusahaan_id",
+                  "j.id"
+                ],
+                "Relation Name": "jurnal",
+                "Rows Removed by Filter": 20003,
+                "Shared Hit Blocks": 1512,
+                "Shared Read Blocks": 0,
+                "Temp Read Blocks": 0,
+                "Temp Written Blocks": 0
+              }
+            ],
+            "planning_ms": 0.401,
+            "role": "lajur_pilot_a"
+          },
+          {
+            "execution_ms": 10.972,
+            "jit": null,
+            "label": "baseline",
+            "order": 0,
+            "plan": [
+              {
+                "Actual Loops": 1,
+                "Actual Rows": 1,
+                "Node Type": "Limit",
+                "Output": [
+                  "r.kode",
+                  "r.nama",
+                  "r.aktif",
+                  "r.saldo_normal",
+                  "(COALESCE((COALESCE(sum(((b.debit)::numeric - (b.kredit)::numeric)) FILTER (WHERE (j.tanggal < '2026-11-01'::date)), '0'::numeric)), '0'::numeric))",
+                  "(COALESCE((COALESCE(sum((b.debit)::numeric) FILTER (WHERE (j.tanggal >= '2026-11-01'::date)), '0'::numeric)), '0'::numeric))",
+                  "(COALESCE((COALESCE(sum((b.kredit)::numeric) FILTER (WHERE (j.tanggal >= '2026-11-01'::date)), '0'::numeric)), '0'::numeric))",
+                  "(COALESCE((count(*) FILTER (WHERE (j.tanggal >= '2026-11-01'::date))), '0'::bigint))",
+                  "(count(*) OVER w1)",
+                  "(sum(COALESCE((COALESCE(sum((b.debit)::numeric) FILTER (WHERE (j.tanggal >= '2026-11-01'::date)), '0'::numeric)), '0'::numeric)) OVER w1)",
+                  "(sum(COALESCE((COALESCE(sum((b.kredit)::numeric) FILTER (WHERE (j.tanggal >= '2026-11-01'::date)), '0'::numeric)), '0'::numeric)) OVER w1)"
+                ],
+                "Shared Hit Blocks": 2136,
+                "Shared Read Blocks": 0,
+                "Temp Read Blocks": 0,
+                "Temp Written Blocks": 0
+              },
+              {
+                "Actual Loops": 1,
+                "Actual Rows": 1,
+                "Node Type": "Function Scan",
+                "Output": [
+                  "konteks.perusahaan_id"
+                ],
+                "Shared Hit Blocks": 9,
+                "Shared Read Blocks": 0,
+                "Temp Read Blocks": 0,
+                "Temp Written Blocks": 0
+              },
+              {
+                "Actual Loops": 1,
+                "Actual Rows": 1,
+                "Node Type": "WindowAgg",
+                "Output": [
+                  "r.kode",
+                  "r.nama",
+                  "r.aktif",
+                  "r.saldo_normal",
+                  "COALESCE((COALESCE(sum(((b.debit)::numeric - (b.kredit)::numeric)) FILTER (WHERE (j.tanggal < '2026-11-01'::date)), '0'::numeric)), '0'::numeric)",
+                  "COALESCE((COALESCE(sum((b.debit)::numeric) FILTER (WHERE (j.tanggal >= '2026-11-01'::date)), '0'::numeric)), '0'::numeric)",
+                  "COALESCE((COALESCE(sum((b.kredit)::numeric) FILTER (WHERE (j.tanggal >= '2026-11-01'::date)), '0'::numeric)), '0'::numeric)",
+                  "COALESCE((count(*) FILTER (WHERE (j.tanggal >= '2026-11-01'::date))), '0'::bigint)",
+                  "count(*) OVER w1",
+                  "sum(COALESCE((COALESCE(sum((b.debit)::numeric) FILTER (WHERE (j.tanggal >= '2026-11-01'::date)), '0'::numeric)), '0'::numeric)) OVER w1",
+                  "sum(COALESCE((COALESCE(sum((b.kredit)::numeric) FILTER (WHERE (j.tanggal >= '2026-11-01'::date)), '0'::numeric)), '0'::numeric)) OVER w1"
+                ],
+                "Shared Hit Blocks": 2136,
+                "Shared Read Blocks": 0,
+                "Temp Read Blocks": 0,
+                "Temp Written Blocks": 0
+              },
+              {
+                "Actual Loops": 1,
+                "Actual Rows": 1,
+                "Node Type": "Nested Loop",
+                "Output": [
+                  "r.kode",
+                  "r.nama",
+                  "r.aktif",
+                  "r.saldo_normal",
+                  "(COALESCE(sum(((b.debit)::numeric - (b.kredit)::numeric)) FILTER (WHERE (j.tanggal < '2026-11-01'::date)), '0'::numeric))",
+                  "(COALESCE(sum((b.debit)::numeric) FILTER (WHERE (j.tanggal >= '2026-11-01'::date)), '0'::numeric))",
+                  "(COALESCE(sum((b.kredit)::numeric) FILTER (WHERE (j.tanggal >= '2026-11-01'::date)), '0'::numeric))",
+                  "(count(*) FILTER (WHERE (j.tanggal >= '2026-11-01'::date)))"
+                ],
+                "Rows Removed by Filter": 0,
+                "Shared Hit Blocks": 2136,
+                "Shared Read Blocks": 0,
+                "Temp Read Blocks": 0,
+                "Temp Written Blocks": 0
+              },
+              {
+                "Actual Loops": 1,
+                "Actual Rows": 1,
+                "Node Type": "Seq Scan",
+                "Output": [
+                  "r.perusahaan_id",
+                  "r.kode",
+                  "r.nama",
+                  "r.kategori",
+                  "r.saldo_normal",
+                  "r.induk_kode",
+                  "r.aktif"
+                ],
+                "Relation Name": "rekening",
+                "Rows Removed by Filter": 50,
+                "Shared Hit Blocks": 10,
+                "Shared Read Blocks": 0,
+                "Temp Read Blocks": 0,
+                "Temp Written Blocks": 0
+              },
+              {
+                "Actual Loops": 1,
+                "Actual Rows": 1,
+                "Node Type": "Aggregate",
+                "Output": [
+                  "b.akun",
+                  "COALESCE(sum(((b.debit)::numeric - (b.kredit)::numeric)) FILTER (WHERE (j.tanggal < '2026-11-01'::date)), '0'::numeric)",
+                  "COALESCE(sum((b.debit)::numeric) FILTER (WHERE (j.tanggal >= '2026-11-01'::date)), '0'::numeric)",
+                  "COALESCE(sum((b.kredit)::numeric) FILTER (WHERE (j.tanggal >= '2026-11-01'::date)), '0'::numeric)",
+                  "count(*) FILTER (WHERE (j.tanggal >= '2026-11-01'::date))"
+                ],
+                "Shared Hit Blocks": 2117,
+                "Shared Read Blocks": 0,
+                "Temp Read Blocks": 0,
+                "Temp Written Blocks": 0
+              },
+              {
+                "Actual Loops": 1,
+                "Actual Rows": 1,
+                "Node Type": "Function Scan",
+                "Output": [
+                  "konteks_1.perusahaan_id"
+                ],
+                "Shared Hit Blocks": 9,
+                "Shared Read Blocks": 0,
+                "Temp Read Blocks": 0,
+                "Temp Written Blocks": 0
+              },
+              {
+                "Actual Loops": 1,
+                "Actual Rows": 1,
+                "Node Type": "Function Scan",
+                "Output": [
+                  "konteks_2.perusahaan_id"
+                ],
+                "Shared Hit Blocks": 9,
+                "Shared Read Blocks": 0,
+                "Temp Read Blocks": 0,
+                "Temp Written Blocks": 0
+              },
+              {
+                "Actual Loops": 1,
+                "Actual Rows": 20001,
+                "Node Type": "Result",
+                "Output": [
+                  "b.akun",
+                  "b.debit",
+                  "b.kredit",
+                  "j.tanggal"
+                ],
+                "Shared Hit Blocks": 2117,
+                "Shared Read Blocks": 0,
+                "Temp Read Blocks": 0,
+                "Temp Written Blocks": 0
+              },
+              {
+                "Actual Loops": 1,
+                "Actual Rows": 20001,
+                "Node Type": "Hash Join",
+                "Output": [
+                  "j.tanggal",
+                  "b.akun",
+                  "b.debit",
+                  "b.kredit"
+                ],
+                "Shared Hit Blocks": 2108,
+                "Shared Read Blocks": 0,
+                "Temp Read Blocks": 0,
+                "Temp Written Blocks": 0
+              },
+              {
+                "Actual Loops": 1,
+                "Actual Rows": 20002,
+                "Node Type": "Bitmap Heap Scan",
+                "Output": [
+                  "b.jurnal_id",
+                  "b.perusahaan_id",
+                  "b.urutan",
+                  "b.akun",
+                  "b.debit",
+                  "b.kredit"
+                ],
+                "Relation Name": "baris_jurnal",
+                "Shared Hit Blocks": 596,
+                "Shared Read Blocks": 0,
+                "Temp Read Blocks": 0,
+                "Temp Written Blocks": 0
+              },
+              {
+                "Actual Loops": 1,
+                "Actual Rows": 20002,
+                "Index Name": "baris_jurnal_perusahaan_akun_nilai_idx",
+                "Node Type": "Bitmap Index Scan",
+                "Shared Hit Blocks": 137,
+                "Shared Read Blocks": 0,
+                "Temp Read Blocks": 0,
+                "Temp Written Blocks": 0
+              },
+              {
+                "Actual Loops": 1,
+                "Actual Rows": 20001,
+                "Node Type": "Hash",
+                "Output": [
+                  "j.tanggal",
+                  "j.perusahaan_id",
+                  "j.id"
+                ],
+                "Shared Hit Blocks": 1512,
+                "Shared Read Blocks": 0,
+                "Temp Read Blocks": 0,
+                "Temp Written Blocks": 0
+              },
+              {
+                "Actual Loops": 1,
+                "Actual Rows": 20001,
+                "Node Type": "Seq Scan",
+                "Output": [
+                  "j.tanggal",
+                  "j.perusahaan_id",
+                  "j.id"
+                ],
+                "Relation Name": "jurnal",
+                "Rows Removed by Filter": 63119,
+                "Shared Hit Blocks": 1512,
+                "Shared Read Blocks": 0,
+                "Temp Read Blocks": 0,
+                "Temp Written Blocks": 0
+              }
+            ],
+            "planning_ms": 0.369,
+            "role": "lajur_pilot_b"
+          },
+          {
+            "execution_ms": 9.569,
+            "jit": null,
+            "label": "candidate",
+            "order": 1,
+            "plan": [
+              {
+                "Actual Loops": 1,
+                "Actual Rows": 1,
+                "Node Type": "Limit",
+                "Output": [
+                  "r.kode",
+                  "r.nama",
+                  "r.aktif",
+                  "r.saldo_normal",
+                  "(COALESCE(((COALESCE(sum(b.debit) FILTER (WHERE (j.tanggal < '2026-11-01'::date)), '0'::numeric) - COALESCE(sum(b.kredit) FILTER (WHERE (j.tanggal < '2026-11-01'::date)), '0'::numeric))), '0'::numeric))",
+                  "(COALESCE((COALESCE(sum(b.debit) FILTER (WHERE (j.tanggal >= '2026-11-01'::date)), '0'::numeric)), '0'::numeric))",
+                  "(COALESCE((COALESCE(sum(b.kredit) FILTER (WHERE (j.tanggal >= '2026-11-01'::date)), '0'::numeric)), '0'::numeric))",
+                  "(COALESCE((count(*) FILTER (WHERE (j.tanggal >= '2026-11-01'::date))), '0'::bigint))",
+                  "(count(*) OVER w1)",
+                  "(sum(COALESCE((COALESCE(sum(b.debit) FILTER (WHERE (j.tanggal >= '2026-11-01'::date)), '0'::numeric)), '0'::numeric)) OVER w1)",
+                  "(sum(COALESCE((COALESCE(sum(b.kredit) FILTER (WHERE (j.tanggal >= '2026-11-01'::date)), '0'::numeric)), '0'::numeric)) OVER w1)"
+                ],
+                "Shared Hit Blocks": 2136,
+                "Shared Read Blocks": 0,
+                "Temp Read Blocks": 0,
+                "Temp Written Blocks": 0
+              },
+              {
+                "Actual Loops": 1,
+                "Actual Rows": 1,
+                "Node Type": "Function Scan",
+                "Output": [
+                  "konteks.perusahaan_id"
+                ],
+                "Shared Hit Blocks": 9,
+                "Shared Read Blocks": 0,
+                "Temp Read Blocks": 0,
+                "Temp Written Blocks": 0
+              },
+              {
+                "Actual Loops": 1,
+                "Actual Rows": 1,
+                "Node Type": "WindowAgg",
+                "Output": [
+                  "r.kode",
+                  "r.nama",
+                  "r.aktif",
+                  "r.saldo_normal",
+                  "COALESCE(((COALESCE(sum(b.debit) FILTER (WHERE (j.tanggal < '2026-11-01'::date)), '0'::numeric) - COALESCE(sum(b.kredit) FILTER (WHERE (j.tanggal < '2026-11-01'::date)), '0'::numeric))), '0'::numeric)",
+                  "COALESCE((COALESCE(sum(b.debit) FILTER (WHERE (j.tanggal >= '2026-11-01'::date)), '0'::numeric)), '0'::numeric)",
+                  "COALESCE((COALESCE(sum(b.kredit) FILTER (WHERE (j.tanggal >= '2026-11-01'::date)), '0'::numeric)), '0'::numeric)",
+                  "COALESCE((count(*) FILTER (WHERE (j.tanggal >= '2026-11-01'::date))), '0'::bigint)",
+                  "count(*) OVER w1",
+                  "sum(COALESCE((COALESCE(sum(b.debit) FILTER (WHERE (j.tanggal >= '2026-11-01'::date)), '0'::numeric)), '0'::numeric)) OVER w1",
+                  "sum(COALESCE((COALESCE(sum(b.kredit) FILTER (WHERE (j.tanggal >= '2026-11-01'::date)), '0'::numeric)), '0'::numeric)) OVER w1"
+                ],
+                "Shared Hit Blocks": 2136,
+                "Shared Read Blocks": 0,
+                "Temp Read Blocks": 0,
+                "Temp Written Blocks": 0
+              },
+              {
+                "Actual Loops": 1,
+                "Actual Rows": 1,
+                "Node Type": "Nested Loop",
+                "Output": [
+                  "r.kode",
+                  "r.nama",
+                  "r.aktif",
+                  "r.saldo_normal",
+                  "((COALESCE(sum(b.debit) FILTER (WHERE (j.tanggal < '2026-11-01'::date)), '0'::numeric) - COALESCE(sum(b.kredit) FILTER (WHERE (j.tanggal < '2026-11-01'::date)), '0'::numeric)))",
+                  "(COALESCE(sum(b.debit) FILTER (WHERE (j.tanggal >= '2026-11-01'::date)), '0'::numeric))",
+                  "(COALESCE(sum(b.kredit) FILTER (WHERE (j.tanggal >= '2026-11-01'::date)), '0'::numeric))",
+                  "(count(*) FILTER (WHERE (j.tanggal >= '2026-11-01'::date)))"
+                ],
+                "Rows Removed by Filter": 0,
+                "Shared Hit Blocks": 2136,
+                "Shared Read Blocks": 0,
+                "Temp Read Blocks": 0,
+                "Temp Written Blocks": 0
+              },
+              {
+                "Actual Loops": 1,
+                "Actual Rows": 1,
+                "Node Type": "Seq Scan",
+                "Output": [
+                  "r.perusahaan_id",
+                  "r.kode",
+                  "r.nama",
+                  "r.kategori",
+                  "r.saldo_normal",
+                  "r.induk_kode",
+                  "r.aktif"
+                ],
+                "Relation Name": "rekening",
+                "Rows Removed by Filter": 50,
+                "Shared Hit Blocks": 10,
+                "Shared Read Blocks": 0,
+                "Temp Read Blocks": 0,
+                "Temp Written Blocks": 0
+              },
+              {
+                "Actual Loops": 1,
+                "Actual Rows": 1,
+                "Node Type": "Aggregate",
+                "Output": [
+                  "b.akun",
+                  "(COALESCE(sum(b.debit) FILTER (WHERE (j.tanggal < '2026-11-01'::date)), '0'::numeric) - COALESCE(sum(b.kredit) FILTER (WHERE (j.tanggal < '2026-11-01'::date)), '0'::numeric))",
+                  "COALESCE(sum(b.debit) FILTER (WHERE (j.tanggal >= '2026-11-01'::date)), '0'::numeric)",
+                  "COALESCE(sum(b.kredit) FILTER (WHERE (j.tanggal >= '2026-11-01'::date)), '0'::numeric)",
+                  "count(*) FILTER (WHERE (j.tanggal >= '2026-11-01'::date))"
+                ],
+                "Shared Hit Blocks": 2117,
+                "Shared Read Blocks": 0,
+                "Temp Read Blocks": 0,
+                "Temp Written Blocks": 0
+              },
+              {
+                "Actual Loops": 1,
+                "Actual Rows": 1,
+                "Node Type": "Function Scan",
+                "Output": [
+                  "konteks_1.perusahaan_id"
+                ],
+                "Shared Hit Blocks": 9,
+                "Shared Read Blocks": 0,
+                "Temp Read Blocks": 0,
+                "Temp Written Blocks": 0
+              },
+              {
+                "Actual Loops": 1,
+                "Actual Rows": 1,
+                "Node Type": "Function Scan",
+                "Output": [
+                  "konteks_2.perusahaan_id"
+                ],
+                "Shared Hit Blocks": 9,
+                "Shared Read Blocks": 0,
+                "Temp Read Blocks": 0,
+                "Temp Written Blocks": 0
+              },
+              {
+                "Actual Loops": 1,
+                "Actual Rows": 20001,
+                "Node Type": "Result",
+                "Output": [
+                  "b.akun",
+                  "b.debit",
+                  "j.tanggal",
+                  "b.kredit"
+                ],
+                "Shared Hit Blocks": 2117,
+                "Shared Read Blocks": 0,
+                "Temp Read Blocks": 0,
+                "Temp Written Blocks": 0
+              },
+              {
+                "Actual Loops": 1,
+                "Actual Rows": 20001,
+                "Node Type": "Hash Join",
+                "Output": [
+                  "j.tanggal",
+                  "b.akun",
+                  "b.debit",
+                  "b.kredit"
+                ],
+                "Shared Hit Blocks": 2108,
+                "Shared Read Blocks": 0,
+                "Temp Read Blocks": 0,
+                "Temp Written Blocks": 0
+              },
+              {
+                "Actual Loops": 1,
+                "Actual Rows": 20002,
+                "Node Type": "Bitmap Heap Scan",
+                "Output": [
+                  "b.jurnal_id",
+                  "b.perusahaan_id",
+                  "b.urutan",
+                  "b.akun",
+                  "b.debit",
+                  "b.kredit"
+                ],
+                "Relation Name": "baris_jurnal",
+                "Shared Hit Blocks": 596,
+                "Shared Read Blocks": 0,
+                "Temp Read Blocks": 0,
+                "Temp Written Blocks": 0
+              },
+              {
+                "Actual Loops": 1,
+                "Actual Rows": 20002,
+                "Index Name": "baris_jurnal_perusahaan_akun_nilai_idx",
+                "Node Type": "Bitmap Index Scan",
+                "Shared Hit Blocks": 137,
+                "Shared Read Blocks": 0,
+                "Temp Read Blocks": 0,
+                "Temp Written Blocks": 0
+              },
+              {
+                "Actual Loops": 1,
+                "Actual Rows": 20001,
+                "Node Type": "Hash",
+                "Output": [
+                  "j.tanggal",
+                  "j.perusahaan_id",
+                  "j.id"
+                ],
+                "Shared Hit Blocks": 1512,
+                "Shared Read Blocks": 0,
+                "Temp Read Blocks": 0,
+                "Temp Written Blocks": 0
+              },
+              {
+                "Actual Loops": 1,
+                "Actual Rows": 20001,
+                "Node Type": "Seq Scan",
+                "Output": [
+                  "j.tanggal",
+                  "j.perusahaan_id",
+                  "j.id"
+                ],
+                "Relation Name": "jurnal",
+                "Rows Removed by Filter": 63119,
+                "Shared Hit Blocks": 1512,
+                "Shared Read Blocks": 0,
+                "Temp Read Blocks": 0,
+                "Temp Written Blocks": 0
+              }
+            ],
+            "planning_ms": 0.365,
+            "role": "lajur_pilot_b"
+          },
+          {
+            "execution_ms": 60.917,
+            "jit": null,
+            "label": "candidate",
+            "order": 2,
+            "plan": [
+              {
+                "Actual Loops": 1,
+                "Actual Rows": 1,
+                "Node Type": "Limit",
+                "Output": [
+                  "r.kode",
+                  "r.nama",
+                  "r.aktif",
+                  "r.saldo_normal",
+                  "(COALESCE(((COALESCE(sum(b.debit) FILTER (WHERE (j.tanggal < '2026-11-01'::date)), '0'::numeric) - COALESCE(sum(b.kredit) FILTER (WHERE (j.tanggal < '2026-11-01'::date)), '0'::numeric))), '0'::numeric))",
+                  "(COALESCE((COALESCE(sum(b.debit) FILTER (WHERE (j.tanggal >= '2026-11-01'::date)), '0'::numeric)), '0'::numeric))",
+                  "(COALESCE((COALESCE(sum(b.kredit) FILTER (WHERE (j.tanggal >= '2026-11-01'::date)), '0'::numeric)), '0'::numeric))",
+                  "(COALESCE((count(*) FILTER (WHERE (j.tanggal >= '2026-11-01'::date))), '0'::bigint))",
+                  "(count(*) OVER w1)",
+                  "(sum(COALESCE((COALESCE(sum(b.debit) FILTER (WHERE (j.tanggal >= '2026-11-01'::date)), '0'::numeric)), '0'::numeric)) OVER w1)",
+                  "(sum(COALESCE((COALESCE(sum(b.kredit) FILTER (WHERE (j.tanggal >= '2026-11-01'::date)), '0'::numeric)), '0'::numeric)) OVER w1)"
+                ],
+                "Shared Hit Blocks": 2136,
+                "Shared Read Blocks": 0,
+                "Temp Read Blocks": 0,
+                "Temp Written Blocks": 0
+              },
+              {
+                "Actual Loops": 1,
+                "Actual Rows": 1,
+                "Node Type": "Function Scan",
+                "Output": [
+                  "konteks.perusahaan_id"
+                ],
+                "Shared Hit Blocks": 9,
+                "Shared Read Blocks": 0,
+                "Temp Read Blocks": 0,
+                "Temp Written Blocks": 0
+              },
+              {
+                "Actual Loops": 1,
+                "Actual Rows": 1,
+                "Node Type": "WindowAgg",
+                "Output": [
+                  "r.kode",
+                  "r.nama",
+                  "r.aktif",
+                  "r.saldo_normal",
+                  "COALESCE(((COALESCE(sum(b.debit) FILTER (WHERE (j.tanggal < '2026-11-01'::date)), '0'::numeric) - COALESCE(sum(b.kredit) FILTER (WHERE (j.tanggal < '2026-11-01'::date)), '0'::numeric))), '0'::numeric)",
+                  "COALESCE((COALESCE(sum(b.debit) FILTER (WHERE (j.tanggal >= '2026-11-01'::date)), '0'::numeric)), '0'::numeric)",
+                  "COALESCE((COALESCE(sum(b.kredit) FILTER (WHERE (j.tanggal >= '2026-11-01'::date)), '0'::numeric)), '0'::numeric)",
+                  "COALESCE((count(*) FILTER (WHERE (j.tanggal >= '2026-11-01'::date))), '0'::bigint)",
+                  "count(*) OVER w1",
+                  "sum(COALESCE((COALESCE(sum(b.debit) FILTER (WHERE (j.tanggal >= '2026-11-01'::date)), '0'::numeric)), '0'::numeric)) OVER w1",
+                  "sum(COALESCE((COALESCE(sum(b.kredit) FILTER (WHERE (j.tanggal >= '2026-11-01'::date)), '0'::numeric)), '0'::numeric)) OVER w1"
+                ],
+                "Shared Hit Blocks": 2136,
+                "Shared Read Blocks": 0,
+                "Temp Read Blocks": 0,
+                "Temp Written Blocks": 0
+              },
+              {
+                "Actual Loops": 1,
+                "Actual Rows": 1,
+                "Node Type": "Nested Loop",
+                "Output": [
+                  "r.kode",
+                  "r.nama",
+                  "r.aktif",
+                  "r.saldo_normal",
+                  "((COALESCE(sum(b.debit) FILTER (WHERE (j.tanggal < '2026-11-01'::date)), '0'::numeric) - COALESCE(sum(b.kredit) FILTER (WHERE (j.tanggal < '2026-11-01'::date)), '0'::numeric)))",
+                  "(COALESCE(sum(b.debit) FILTER (WHERE (j.tanggal >= '2026-11-01'::date)), '0'::numeric))",
+                  "(COALESCE(sum(b.kredit) FILTER (WHERE (j.tanggal >= '2026-11-01'::date)), '0'::numeric))",
+                  "(count(*) FILTER (WHERE (j.tanggal >= '2026-11-01'::date)))"
+                ],
+                "Rows Removed by Filter": 0,
+                "Shared Hit Blocks": 2136,
+                "Shared Read Blocks": 0,
+                "Temp Read Blocks": 0,
+                "Temp Written Blocks": 0
+              },
+              {
+                "Actual Loops": 1,
+                "Actual Rows": 1,
+                "Node Type": "Seq Scan",
+                "Output": [
+                  "r.perusahaan_id",
+                  "r.kode",
+                  "r.nama",
+                  "r.kategori",
+                  "r.saldo_normal",
+                  "r.induk_kode",
+                  "r.aktif"
+                ],
+                "Relation Name": "rekening",
+                "Rows Removed by Filter": 50,
+                "Shared Hit Blocks": 10,
+                "Shared Read Blocks": 0,
+                "Temp Read Blocks": 0,
+                "Temp Written Blocks": 0
+              },
+              {
+                "Actual Loops": 1,
+                "Actual Rows": 1,
+                "Node Type": "Aggregate",
+                "Output": [
+                  "b.akun",
+                  "(COALESCE(sum(b.debit) FILTER (WHERE (j.tanggal < '2026-11-01'::date)), '0'::numeric) - COALESCE(sum(b.kredit) FILTER (WHERE (j.tanggal < '2026-11-01'::date)), '0'::numeric))",
+                  "COALESCE(sum(b.debit) FILTER (WHERE (j.tanggal >= '2026-11-01'::date)), '0'::numeric)",
+                  "COALESCE(sum(b.kredit) FILTER (WHERE (j.tanggal >= '2026-11-01'::date)), '0'::numeric)",
+                  "count(*) FILTER (WHERE (j.tanggal >= '2026-11-01'::date))"
+                ],
+                "Shared Hit Blocks": 2117,
+                "Shared Read Blocks": 0,
+                "Temp Read Blocks": 0,
+                "Temp Written Blocks": 0
+              },
+              {
+                "Actual Loops": 1,
+                "Actual Rows": 1,
+                "Node Type": "Function Scan",
+                "Output": [
+                  "konteks_1.perusahaan_id"
+                ],
+                "Shared Hit Blocks": 9,
+                "Shared Read Blocks": 0,
+                "Temp Read Blocks": 0,
+                "Temp Written Blocks": 0
+              },
+              {
+                "Actual Loops": 1,
+                "Actual Rows": 1,
+                "Node Type": "Function Scan",
+                "Output": [
+                  "konteks_2.perusahaan_id"
+                ],
+                "Shared Hit Blocks": 9,
+                "Shared Read Blocks": 0,
+                "Temp Read Blocks": 0,
+                "Temp Written Blocks": 0
+              },
+              {
+                "Actual Loops": 1,
+                "Actual Rows": 20001,
+                "Node Type": "Result",
+                "Output": [
+                  "b.akun",
+                  "b.debit",
+                  "j.tanggal",
+                  "b.kredit"
+                ],
+                "Shared Hit Blocks": 2117,
+                "Shared Read Blocks": 0,
+                "Temp Read Blocks": 0,
+                "Temp Written Blocks": 0
+              },
+              {
+                "Actual Loops": 1,
+                "Actual Rows": 20001,
+                "Node Type": "Hash Join",
+                "Output": [
+                  "j.tanggal",
+                  "b.akun",
+                  "b.debit",
+                  "b.kredit"
+                ],
+                "Shared Hit Blocks": 2108,
+                "Shared Read Blocks": 0,
+                "Temp Read Blocks": 0,
+                "Temp Written Blocks": 0
+              },
+              {
+                "Actual Loops": 1,
+                "Actual Rows": 20002,
+                "Node Type": "Bitmap Heap Scan",
+                "Output": [
+                  "b.jurnal_id",
+                  "b.perusahaan_id",
+                  "b.urutan",
+                  "b.akun",
+                  "b.debit",
+                  "b.kredit"
+                ],
+                "Relation Name": "baris_jurnal",
+                "Shared Hit Blocks": 596,
+                "Shared Read Blocks": 0,
+                "Temp Read Blocks": 0,
+                "Temp Written Blocks": 0
+              },
+              {
+                "Actual Loops": 1,
+                "Actual Rows": 20002,
+                "Index Name": "baris_jurnal_perusahaan_akun_nilai_idx",
+                "Node Type": "Bitmap Index Scan",
+                "Shared Hit Blocks": 137,
+                "Shared Read Blocks": 0,
+                "Temp Read Blocks": 0,
+                "Temp Written Blocks": 0
+              },
+              {
+                "Actual Loops": 1,
+                "Actual Rows": 20001,
+                "Node Type": "Hash",
+                "Output": [
+                  "j.tanggal",
+                  "j.perusahaan_id",
+                  "j.id"
+                ],
+                "Shared Hit Blocks": 1512,
+                "Shared Read Blocks": 0,
+                "Temp Read Blocks": 0,
+                "Temp Written Blocks": 0
+              },
+              {
+                "Actual Loops": 1,
+                "Actual Rows": 20001,
+                "Node Type": "Seq Scan",
+                "Output": [
+                  "j.tanggal",
+                  "j.perusahaan_id",
+                  "j.id"
+                ],
+                "Relation Name": "jurnal",
+                "Rows Removed by Filter": 63119,
+                "Shared Hit Blocks": 1512,
+                "Shared Read Blocks": 0,
+                "Temp Read Blocks": 0,
+                "Temp Written Blocks": 0
+              }
+            ],
+            "planning_ms": 0.347,
+            "role": "lajur_pilot_b"
+          },
+          {
+            "execution_ms": 10.848,
+            "jit": null,
+            "label": "baseline",
+            "order": 3,
+            "plan": [
+              {
+                "Actual Loops": 1,
+                "Actual Rows": 1,
+                "Node Type": "Limit",
+                "Output": [
+                  "r.kode",
+                  "r.nama",
+                  "r.aktif",
+                  "r.saldo_normal",
+                  "(COALESCE((COALESCE(sum(((b.debit)::numeric - (b.kredit)::numeric)) FILTER (WHERE (j.tanggal < '2026-11-01'::date)), '0'::numeric)), '0'::numeric))",
+                  "(COALESCE((COALESCE(sum((b.debit)::numeric) FILTER (WHERE (j.tanggal >= '2026-11-01'::date)), '0'::numeric)), '0'::numeric))",
+                  "(COALESCE((COALESCE(sum((b.kredit)::numeric) FILTER (WHERE (j.tanggal >= '2026-11-01'::date)), '0'::numeric)), '0'::numeric))",
+                  "(COALESCE((count(*) FILTER (WHERE (j.tanggal >= '2026-11-01'::date))), '0'::bigint))",
+                  "(count(*) OVER w1)",
+                  "(sum(COALESCE((COALESCE(sum((b.debit)::numeric) FILTER (WHERE (j.tanggal >= '2026-11-01'::date)), '0'::numeric)), '0'::numeric)) OVER w1)",
+                  "(sum(COALESCE((COALESCE(sum((b.kredit)::numeric) FILTER (WHERE (j.tanggal >= '2026-11-01'::date)), '0'::numeric)), '0'::numeric)) OVER w1)"
+                ],
+                "Shared Hit Blocks": 2136,
+                "Shared Read Blocks": 0,
+                "Temp Read Blocks": 0,
+                "Temp Written Blocks": 0
+              },
+              {
+                "Actual Loops": 1,
+                "Actual Rows": 1,
+                "Node Type": "Function Scan",
+                "Output": [
+                  "konteks.perusahaan_id"
+                ],
+                "Shared Hit Blocks": 9,
+                "Shared Read Blocks": 0,
+                "Temp Read Blocks": 0,
+                "Temp Written Blocks": 0
+              },
+              {
+                "Actual Loops": 1,
+                "Actual Rows": 1,
+                "Node Type": "WindowAgg",
+                "Output": [
+                  "r.kode",
+                  "r.nama",
+                  "r.aktif",
+                  "r.saldo_normal",
+                  "COALESCE((COALESCE(sum(((b.debit)::numeric - (b.kredit)::numeric)) FILTER (WHERE (j.tanggal < '2026-11-01'::date)), '0'::numeric)), '0'::numeric)",
+                  "COALESCE((COALESCE(sum((b.debit)::numeric) FILTER (WHERE (j.tanggal >= '2026-11-01'::date)), '0'::numeric)), '0'::numeric)",
+                  "COALESCE((COALESCE(sum((b.kredit)::numeric) FILTER (WHERE (j.tanggal >= '2026-11-01'::date)), '0'::numeric)), '0'::numeric)",
+                  "COALESCE((count(*) FILTER (WHERE (j.tanggal >= '2026-11-01'::date))), '0'::bigint)",
+                  "count(*) OVER w1",
+                  "sum(COALESCE((COALESCE(sum((b.debit)::numeric) FILTER (WHERE (j.tanggal >= '2026-11-01'::date)), '0'::numeric)), '0'::numeric)) OVER w1",
+                  "sum(COALESCE((COALESCE(sum((b.kredit)::numeric) FILTER (WHERE (j.tanggal >= '2026-11-01'::date)), '0'::numeric)), '0'::numeric)) OVER w1"
+                ],
+                "Shared Hit Blocks": 2136,
+                "Shared Read Blocks": 0,
+                "Temp Read Blocks": 0,
+                "Temp Written Blocks": 0
+              },
+              {
+                "Actual Loops": 1,
+                "Actual Rows": 1,
+                "Node Type": "Nested Loop",
+                "Output": [
+                  "r.kode",
+                  "r.nama",
+                  "r.aktif",
+                  "r.saldo_normal",
+                  "(COALESCE(sum(((b.debit)::numeric - (b.kredit)::numeric)) FILTER (WHERE (j.tanggal < '2026-11-01'::date)), '0'::numeric))",
+                  "(COALESCE(sum((b.debit)::numeric) FILTER (WHERE (j.tanggal >= '2026-11-01'::date)), '0'::numeric))",
+                  "(COALESCE(sum((b.kredit)::numeric) FILTER (WHERE (j.tanggal >= '2026-11-01'::date)), '0'::numeric))",
+                  "(count(*) FILTER (WHERE (j.tanggal >= '2026-11-01'::date)))"
+                ],
+                "Rows Removed by Filter": 0,
+                "Shared Hit Blocks": 2136,
+                "Shared Read Blocks": 0,
+                "Temp Read Blocks": 0,
+                "Temp Written Blocks": 0
+              },
+              {
+                "Actual Loops": 1,
+                "Actual Rows": 1,
+                "Node Type": "Seq Scan",
+                "Output": [
+                  "r.perusahaan_id",
+                  "r.kode",
+                  "r.nama",
+                  "r.kategori",
+                  "r.saldo_normal",
+                  "r.induk_kode",
+                  "r.aktif"
+                ],
+                "Relation Name": "rekening",
+                "Rows Removed by Filter": 50,
+                "Shared Hit Blocks": 10,
+                "Shared Read Blocks": 0,
+                "Temp Read Blocks": 0,
+                "Temp Written Blocks": 0
+              },
+              {
+                "Actual Loops": 1,
+                "Actual Rows": 1,
+                "Node Type": "Aggregate",
+                "Output": [
+                  "b.akun",
+                  "COALESCE(sum(((b.debit)::numeric - (b.kredit)::numeric)) FILTER (WHERE (j.tanggal < '2026-11-01'::date)), '0'::numeric)",
+                  "COALESCE(sum((b.debit)::numeric) FILTER (WHERE (j.tanggal >= '2026-11-01'::date)), '0'::numeric)",
+                  "COALESCE(sum((b.kredit)::numeric) FILTER (WHERE (j.tanggal >= '2026-11-01'::date)), '0'::numeric)",
+                  "count(*) FILTER (WHERE (j.tanggal >= '2026-11-01'::date))"
+                ],
+                "Shared Hit Blocks": 2117,
+                "Shared Read Blocks": 0,
+                "Temp Read Blocks": 0,
+                "Temp Written Blocks": 0
+              },
+              {
+                "Actual Loops": 1,
+                "Actual Rows": 1,
+                "Node Type": "Function Scan",
+                "Output": [
+                  "konteks_1.perusahaan_id"
+                ],
+                "Shared Hit Blocks": 9,
+                "Shared Read Blocks": 0,
+                "Temp Read Blocks": 0,
+                "Temp Written Blocks": 0
+              },
+              {
+                "Actual Loops": 1,
+                "Actual Rows": 1,
+                "Node Type": "Function Scan",
+                "Output": [
+                  "konteks_2.perusahaan_id"
+                ],
+                "Shared Hit Blocks": 9,
+                "Shared Read Blocks": 0,
+                "Temp Read Blocks": 0,
+                "Temp Written Blocks": 0
+              },
+              {
+                "Actual Loops": 1,
+                "Actual Rows": 20001,
+                "Node Type": "Result",
+                "Output": [
+                  "b.akun",
+                  "b.debit",
+                  "b.kredit",
+                  "j.tanggal"
+                ],
+                "Shared Hit Blocks": 2117,
+                "Shared Read Blocks": 0,
+                "Temp Read Blocks": 0,
+                "Temp Written Blocks": 0
+              },
+              {
+                "Actual Loops": 1,
+                "Actual Rows": 20001,
+                "Node Type": "Hash Join",
+                "Output": [
+                  "j.tanggal",
+                  "b.akun",
+                  "b.debit",
+                  "b.kredit"
+                ],
+                "Shared Hit Blocks": 2108,
+                "Shared Read Blocks": 0,
+                "Temp Read Blocks": 0,
+                "Temp Written Blocks": 0
+              },
+              {
+                "Actual Loops": 1,
+                "Actual Rows": 20002,
+                "Node Type": "Bitmap Heap Scan",
+                "Output": [
+                  "b.jurnal_id",
+                  "b.perusahaan_id",
+                  "b.urutan",
+                  "b.akun",
+                  "b.debit",
+                  "b.kredit"
+                ],
+                "Relation Name": "baris_jurnal",
+                "Shared Hit Blocks": 596,
+                "Shared Read Blocks": 0,
+                "Temp Read Blocks": 0,
+                "Temp Written Blocks": 0
+              },
+              {
+                "Actual Loops": 1,
+                "Actual Rows": 20002,
+                "Index Name": "baris_jurnal_perusahaan_akun_nilai_idx",
+                "Node Type": "Bitmap Index Scan",
+                "Shared Hit Blocks": 137,
+                "Shared Read Blocks": 0,
+                "Temp Read Blocks": 0,
+                "Temp Written Blocks": 0
+              },
+              {
+                "Actual Loops": 1,
+                "Actual Rows": 20001,
+                "Node Type": "Hash",
+                "Output": [
+                  "j.tanggal",
+                  "j.perusahaan_id",
+                  "j.id"
+                ],
+                "Shared Hit Blocks": 1512,
+                "Shared Read Blocks": 0,
+                "Temp Read Blocks": 0,
+                "Temp Written Blocks": 0
+              },
+              {
+                "Actual Loops": 1,
+                "Actual Rows": 20001,
+                "Node Type": "Seq Scan",
+                "Output": [
+                  "j.tanggal",
+                  "j.perusahaan_id",
+                  "j.id"
+                ],
+                "Relation Name": "jurnal",
+                "Rows Removed by Filter": 63119,
+                "Shared Hit Blocks": 1512,
+                "Shared Read Blocks": 0,
+                "Temp Read Blocks": 0,
+                "Temp Written Blocks": 0
+              }
+            ],
+            "planning_ms": 0.381,
+            "role": "lajur_pilot_b"
+          }
+        ],
+        "scope": "Exact83110 fixture, serial native plan timing; not HTTP/network latency",
+        "status": "VERIFIED",
+        "timings_ms": {
+          "baseline": [
+            83.883,
+            26.766,
+            10.972,
+            10.848
+          ],
+          "candidate": [
+            25.997,
+            77.91,
+            9.569,
+            60.917
+          ]
+        }
+      }
+    },
+    {
+      "kind": "LEDGER125_BURST",
+      "data": {
+        "concurrency": 25,
+        "connects": [
+          3
+        ],
+        "errors": 0,
+        "label": "baseline",
+        "max_ms": 17711.113,
+        "median_connect_ms": 436.424,
+        "median_sql_ms": 4808.512,
+        "n": 25,
+        "order": 0,
+        "over_1s": 25,
+        "p50_ms": 17630.701,
+        "p95_ms": 17710.65,
+        "p99_ms": 17711.113,
+        "payload_max": 136607,
+        "per_case": {
+          "journal_deep": {
+            "connects": [
+              3
+            ],
+            "errors": 0,
+            "max_ms": 17650.342,
+            "median_connect_ms": 406.104,
+            "median_sql_ms": 4334.872,
+            "n": 6,
+            "over_1s": 6,
+            "p50_ms": 17630.701,
+            "p95_ms": 17650.342,
+            "p99_ms": 17650.342,
+            "payload_max": 100068,
+            "requests_per_second": 0.337,
+            "seconds": 17.779,
+            "sql_calls": [
+              32,
+              34,
+              36,
+              37
+            ],
+            "statuses": {
+              "200": 6
+            }
+          },
+          "journal_first": {
+            "connects": [
+              3
+            ],
+            "errors": 0,
+            "max_ms": 17648.476,
+            "median_connect_ms": 506.374,
+            "median_sql_ms": 2288.31,
+            "n": 6,
+            "over_1s": 6,
+            "p50_ms": 12510.837,
+            "p95_ms": 17648.476,
+            "p99_ms": 17648.476,
+            "payload_max": 100012,
+            "requests_per_second": 0.337,
+            "seconds": 17.779,
+            "sql_calls": [
+              34,
+              36,
+              37
+            ],
+            "statuses": {
+              "200": 6
+            }
+          },
+          "ledger": {
+            "connects": [
+              3
+            ],
+            "errors": 0,
+            "max_ms": 17711.113,
+            "median_connect_ms": 276.658,
+            "median_sql_ms": 5557.113,
+            "n": 6,
+            "over_1s": 6,
+            "p50_ms": 17662.513,
+            "p95_ms": 17711.113,
+            "p99_ms": 17711.113,
+            "payload_max": 136607,
+            "requests_per_second": 0.337,
+            "seconds": 17.779,
+            "sql_calls": [
+              41,
+              43
+            ],
+            "statuses": {
+              "200": 6
+            }
+          },
+          "manual_first": {
+            "connects": [
+              3
+            ],
+            "errors": 0,
+            "max_ms": 17667.988,
+            "median_connect_ms": 774.537,
+            "median_sql_ms": 4771.509,
+            "n": 7,
+            "over_1s": 7,
+            "p50_ms": 17626.506,
+            "p95_ms": 17667.988,
+            "p99_ms": 17667.988,
+            "payload_max": 82323,
+            "requests_per_second": 0.394,
+            "seconds": 17.779,
+            "sql_calls": [
+              32,
+              33
+            ],
+            "statuses": {
+              "200": 7
+            }
+          }
+        },
+        "pg_after": {
+          "blocks_hit": 150752483,
+          "blocks_read": 3927,
+          "commits": 2421,
+          "database_bytes": 178542271,
+          "deadlocks": 0,
+          "rollbacks": 24,
+          "temp_bytes": 62464000,
+          "temp_files": 12
+        },
+        "pg_before": {
+          "blocks_hit": 149940943,
+          "blocks_read": 3865,
+          "commits": 1793,
+          "database_bytes": 179451583,
+          "deadlocks": 0,
+          "rollbacks": 24,
+          "temp_bytes": 36495360,
+          "temp_files": 7
+        },
+        "requests_per_second": 1.406,
+        "resources_after": {
+          "cpu_usec": 565780837,
+          "memory": 202047488,
+          "memory_max_events": 1756,
+          "oom": 0,
+          "oom_kill": 0,
+          "throttled_usec": 38215095
+        },
+        "resources_before": {
+          "cpu_usec": 556935673,
+          "memory": 219590656,
+          "memory_max_events": 1525,
+          "oom": 0,
+          "oom_kill": 0,
+          "throttled_usec": 16744190
+        },
+        "seconds": 17.779,
+        "sql_calls": [
+          32,
+          33,
+          34,
+          36,
+          37,
+          41,
+          43
+        ],
+        "statuses": {
+          "200": 25
+        }
+      }
+    },
+    {
+      "kind": "LEDGER125_BURST",
+      "data": {
+        "concurrency": 25,
+        "connects": [
+          3
+        ],
+        "errors": 0,
+        "label": "candidate",
+        "max_ms": 16506.977,
+        "median_connect_ms": 424.908,
+        "median_sql_ms": 5374.262,
+        "n": 25,
+        "order": 1,
+        "over_1s": 25,
+        "p50_ms": 15596.794,
+        "p95_ms": 16505.423,
+        "p99_ms": 16506.977,
+        "payload_max": 136607,
+        "per_case": {
+          "journal_deep": {
+            "connects": [
+              3
+            ],
+            "errors": 0,
+            "max_ms": 15896.07,
+            "median_connect_ms": 496.582,
+            "median_sql_ms": 4351.323,
+            "n": 6,
+            "over_1s": 6,
+            "p50_ms": 15201.073,
+            "p95_ms": 15896.07,
+            "p99_ms": 15896.07,
+            "payload_max": 100068,
+            "requests_per_second": 0.362,
+            "seconds": 16.578,
+            "sql_calls": [
+              31,
+              34
+            ],
+            "statuses": {
+              "200": 6
+            }
+          },
+          "journal_first": {
+            "connects": [
+              3
+            ],
+            "errors": 0,
+            "max_ms": 16009.816,
+            "median_connect_ms": 402.527,
+            "median_sql_ms": 5109.448,
+            "n": 6,
+            "over_1s": 6,
+            "p50_ms": 15507.588,
+            "p95_ms": 16009.816,
+            "p99_ms": 16009.816,
+            "payload_max": 100012,
+            "requests_per_second": 0.362,
+            "seconds": 16.578,
+            "sql_calls": [
+              34
+            ],
+            "statuses": {
+              "200": 6
+            }
+          },
+          "ledger": {
+            "connects": [
+              3
+            ],
+            "errors": 0,
+            "max_ms": 16506.977,
+            "median_connect_ms": 292.492,
+            "median_sql_ms": 6888.429,
+            "n": 6,
+            "over_1s": 6,
+            "p50_ms": 16115.53,
+            "p95_ms": 16506.977,
+            "p99_ms": 16506.977,
+            "payload_max": 136607,
+            "requests_per_second": 0.362,
+            "seconds": 16.578,
+            "sql_calls": [
+              41
+            ],
+            "statuses": {
+              "200": 6
+            }
+          },
+          "manual_first": {
+            "connects": [
+              3
+            ],
+            "errors": 0,
+            "max_ms": 15596.794,
+            "median_connect_ms": 496.174,
+            "median_sql_ms": 4916.654,
+            "n": 7,
+            "over_1s": 7,
+            "p50_ms": 15119.362,
+            "p95_ms": 15596.794,
+            "p99_ms": 15596.794,
+            "payload_max": 82323,
+            "requests_per_second": 0.422,
+            "seconds": 16.578,
+            "sql_calls": [
+              31
+            ],
+            "statuses": {
+              "200": 7
+            }
+          }
+        },
+        "pg_after": {
+          "blocks_hit": 152548366,
+          "blocks_read": 3927,
+          "commits": 3824,
+          "database_bytes": 178542271,
+          "deadlocks": 0,
+          "rollbacks": 24,
+          "temp_bytes": 119595008,
+          "temp_files": 23
+        },
+        "pg_before": {
+          "blocks_hit": 151877706,
+          "blocks_read": 3927,
+          "commits": 3222,
+          "database_bytes": 178542271,
+          "deadlocks": 0,
+          "rollbacks": 24,
+          "temp_bytes": 93626368,
+          "temp_files": 18
+        },
+        "requests_per_second": 1.508,
+        "resources_after": {
+          "cpu_usec": 582299705,
+          "memory": 211169280,
+          "memory_max_events": 1829,
+          "oom": 0,
+          "oom_kill": 0,
+          "throttled_usec": 71968525
+        },
+        "resources_before": {
+          "cpu_usec": 574046958,
+          "memory": 211750912,
+          "memory_max_events": 1756,
+          "oom": 0,
+          "oom_kill": 0,
+          "throttled_usec": 51362811
+        },
+        "seconds": 16.578,
+        "sql_calls": [
+          31,
+          34,
+          41
+        ],
+        "statuses": {
+          "200": 25
+        }
+      }
+    },
+    {
+      "kind": "LEDGER125_BURST",
+      "data": {
+        "concurrency": 25,
+        "connects": [
+          3,
+          4
+        ],
+        "errors": 0,
+        "label": "candidate",
+        "max_ms": 17685.677,
+        "median_connect_ms": 565.272,
+        "median_sql_ms": 6217.067,
+        "n": 25,
+        "order": 2,
+        "over_1s": 25,
+        "p50_ms": 17379.253,
+        "p95_ms": 17682.545,
+        "p99_ms": 17685.677,
+        "payload_max": 136607,
+        "per_case": {
+          "journal_deep": {
+            "connects": [
+              3,
+              4
+            ],
+            "errors": 0,
+            "max_ms": 17492.651,
+            "median_connect_ms": 563.742,
+            "median_sql_ms": 6413.848,
+            "n": 6,
+            "over_1s": 6,
+            "p50_ms": 17296.619,
+            "p95_ms": 17492.651,
+            "p99_ms": 17492.651,
+            "payload_max": 100068,
+            "requests_per_second": 0.339,
+            "seconds": 17.69,
+            "sql_calls": [
+              31,
+              33,
+              34
+            ],
+            "statuses": {
+              "200": 6
+            }
+          },
+          "journal_first": {
+            "connects": [
+              3
+            ],
+            "errors": 0,
+            "max_ms": 17489.634,
+            "median_connect_ms": 700.32,
+            "median_sql_ms": 5738.748,
+            "n": 6,
+            "over_1s": 6,
+            "p50_ms": 17281.051,
+            "p95_ms": 17489.634,
+            "p99_ms": 17489.634,
+            "payload_max": 100012,
+            "requests_per_second": 0.339,
+            "seconds": 17.69,
+            "sql_calls": [
+              34
+            ],
+            "statuses": {
+              "200": 6
+            }
+          },
+          "ledger": {
+            "connects": [
+              3
+            ],
+            "errors": 0,
+            "max_ms": 17685.677,
+            "median_connect_ms": 243.578,
+            "median_sql_ms": 7178.066,
+            "n": 6,
+            "over_1s": 6,
+            "p50_ms": 17596.027,
+            "p95_ms": 17685.677,
+            "p99_ms": 17685.677,
+            "payload_max": 136607,
+            "requests_per_second": 0.339,
+            "seconds": 17.69,
+            "sql_calls": [
+              41
+            ],
+            "statuses": {
+              "200": 6
+            }
+          },
+          "manual_first": {
+            "connects": [
+              3
+            ],
+            "errors": 0,
+            "max_ms": 17384.771,
+            "median_connect_ms": 608.62,
+            "median_sql_ms": 5261.64,
+            "n": 7,
+            "over_1s": 7,
+            "p50_ms": 17192.772,
+            "p95_ms": 17384.771,
+            "p99_ms": 17384.771,
+            "payload_max": 82323,
+            "requests_per_second": 0.396,
+            "seconds": 17.69,
+            "sql_calls": [
+              31
+            ],
+            "statuses": {
+              "200": 7
+            }
+          }
+        },
+        "pg_after": {
+          "blocks_hit": 153410579,
+          "blocks_read": 3927,
+          "commits": 4509,
+          "database_bytes": 178542271,
+          "deadlocks": 0,
+          "rollbacks": 24,
+          "temp_bytes": 145563648,
+          "temp_files": 28
+        },
+        "pg_before": {
+          "blocks_hit": 152738908,
+          "blocks_read": 3927,
+          "commits": 3888,
+          "database_bytes": 178542271,
+          "deadlocks": 0,
+          "rollbacks": 24,
+          "temp_bytes": 119595008,
+          "temp_files": 23
+        },
+        "requests_per_second": 1.413,
+        "resources_after": {
+          "cpu_usec": 592057660,
+          "memory": 211046400,
+          "memory_max_events": 1995,
+          "oom": 0,
+          "oom_kill": 0,
+          "throttled_usec": 94011125
+        },
+        "resources_before": {
+          "cpu_usec": 583270061,
+          "memory": 265920512,
+          "memory_max_events": 1829,
+          "oom": 0,
+          "oom_kill": 0,
+          "throttled_usec": 72941190
+        },
+        "seconds": 17.69,
+        "sql_calls": [
+          31,
+          33,
+          34,
+          41
+        ],
+        "statuses": {
+          "200": 25
+        }
+      }
+    },
+    {
+      "kind": "LEDGER125_BURST",
+      "data": {
+        "concurrency": 25,
+        "connects": [
+          3,
+          4
+        ],
+        "errors": 0,
+        "label": "baseline",
+        "max_ms": 18199.106,
+        "median_connect_ms": 390.247,
+        "median_sql_ms": 3783.806,
+        "n": 25,
+        "order": 3,
+        "over_1s": 25,
+        "p50_ms": 15104.539,
+        "p95_ms": 18197.09,
+        "p99_ms": 18199.106,
+        "payload_max": 136607,
+        "per_case": {
+          "journal_deep": {
+            "connects": [
+              3
+            ],
+            "errors": 0,
+            "max_ms": 17794.141,
+            "median_connect_ms": 395.439,
+            "median_sql_ms": 4449.257,
+            "n": 6,
+            "over_1s": 6,
+            "p50_ms": 14990.532,
+            "p95_ms": 17794.141,
+            "p99_ms": 17794.141,
+            "payload_max": 100068,
+            "requests_per_second": 0.33,
+            "seconds": 18.205,
+            "sql_calls": [
+              35,
+              36
+            ],
+            "statuses": {
+              "200": 6
+            }
+          },
+          "journal_first": {
+            "connects": [
+              3,
+              4
+            ],
+            "errors": 0,
+            "max_ms": 17902.672,
+            "median_connect_ms": 361.634,
+            "median_sql_ms": 3541.1,
+            "n": 6,
+            "over_1s": 6,
+            "p50_ms": 14606.695,
+            "p95_ms": 17902.672,
+            "p99_ms": 17902.672,
+            "payload_max": 100012,
+            "requests_per_second": 0.33,
+            "seconds": 18.205,
+            "sql_calls": [
+              34,
+              35,
+              36
+            ],
+            "statuses": {
+              "200": 6
+            }
+          },
+          "ledger": {
+            "connects": [
+              3
+            ],
+            "errors": 0,
+            "max_ms": 18199.106,
+            "median_connect_ms": 390.247,
+            "median_sql_ms": 5460.737,
+            "n": 6,
+            "over_1s": 6,
+            "p50_ms": 15201.235,
+            "p95_ms": 18199.106,
+            "p99_ms": 18199.106,
+            "payload_max": 136607,
+            "requests_per_second": 0.33,
+            "seconds": 18.205,
+            "sql_calls": [
+              42,
+              43
+            ],
+            "statuses": {
+              "200": 6
+            }
+          },
+          "manual_first": {
+            "connects": [
+              3
+            ],
+            "errors": 0,
+            "max_ms": 17591.284,
+            "median_connect_ms": 308.166,
+            "median_sql_ms": 3783.271,
+            "n": 7,
+            "over_1s": 7,
+            "p50_ms": 15794.555,
+            "p95_ms": 17591.284,
+            "p99_ms": 17591.284,
+            "payload_max": 82323,
+            "requests_per_second": 0.385,
+            "seconds": 18.205,
+            "sql_calls": [
+              32,
+              33,
+              35
+            ],
+            "statuses": {
+              "200": 7
+            }
+          }
+        },
+        "pg_after": {
+          "blocks_hit": 154403824,
+          "blocks_read": 3928,
+          "commits": 5183,
+          "database_bytes": 178542271,
+          "deadlocks": 0,
+          "rollbacks": 24,
+          "temp_bytes": 171532288,
+          "temp_files": 33
+        },
+        "pg_before": {
+          "blocks_hit": 153601097,
+          "blocks_read": 3927,
+          "commits": 4571,
+          "database_bytes": 178542271,
+          "deadlocks": 0,
+          "rollbacks": 24,
+          "temp_bytes": 145563648,
+          "temp_files": 28
+        },
+        "requests_per_second": 1.373,
+        "resources_after": {
+          "cpu_usec": 601947953,
+          "memory": 200908800,
+          "memory_max_events": 2230,
+          "oom": 0,
+          "oom_kill": 0,
+          "throttled_usec": 117552067
+        },
+        "resources_before": {
+          "cpu_usec": 592861841,
+          "memory": 214106112,
+          "memory_max_events": 1995,
+          "oom": 0,
+          "oom_kill": 0,
+          "throttled_usec": 94813977
+        },
+        "seconds": 18.205,
+        "sql_calls": [
+          32,
+          33,
+          34,
+          35,
+          36,
+          42,
+          43
+        ],
+        "statuses": {
+          "200": 25
+        }
+      }
+    },
+    {
+      "kind": "LEDGER127_PAGER",
+      "data": {
+        "carry_equal": true,
+        "first": {
+          "actual_route": "/buku-besar",
+          "connect_ms": 8.14084199998888,
+          "connects": 3,
+          "data_ms": 406.50597400008337,
+          "elapsed_ms": 408.877,
+          "faults": [],
+          "ledger_numeric": {
+            "carry": 100000000,
+            "last": 100000020
+          },
+          "metadata": {
+            "hit": 2,
+            "stamp_eligible": 4
+          },
+          "shell_ms": 43.90537000006134,
+          "slow_sql": [],
+          "sql_calls": 41,
+          "sql_ms": 234.97197199935727,
+          "timeouts": [
+            "SET LOCAL statement_timeout='3s'",
+            "SET LOCAL statement_timeout='3s'"
+          ]
+        },
+        "next": {
+          "actual_route": "/buku-besar",
+          "connect_ms": 8.070717999999033,
+          "connects": 3,
+          "data_ms": 417.61733300006654,
+          "elapsed_ms": 418.447,
+          "faults": [],
+          "ledger_numeric": {
+            "carry": 100000020,
+            "last": 100000040
+          },
+          "metadata": {
+            "hit": 2,
+            "stamp_eligible": 4
+          },
+          "shell_ms": 8.263369000019338,
+          "slow_sql": [
+            {
+              "ms": 103.417,
+              "sha256": "5c03e2be0fde0232d6237452a99d37448a6bd2db8edac7a7277ff35b78db69c8"
+            }
+          ],
+          "sql_calls": 41,
+          "sql_ms": 306.1944610001319,
+          "timeouts": [
+            "SET LOCAL statement_timeout='3s'",
+            "SET LOCAL statement_timeout='3s'"
+          ]
+        },
+        "scope": "actual ASGI pager content-ready, not browser rendering"
+      }
+    },
+    {
+      "kind": "LEDGER125_MATCHED",
+      "data": {
+        "order": "ABBA",
+        "samples_per_variant": 50,
+        "summaries": {
+          "baseline": {
+            "connects": [
+              3,
+              4
+            ],
+            "errors": 0,
+            "max_ms": 18199.106,
+            "median_connect_ms": 403.211,
+            "median_sql_ms": 4449.257,
+            "n": 50,
+            "over_1s": 50,
+            "p50_ms": 15794.555,
+            "p95_ms": 17902.672,
+            "p99_ms": 18199.106,
+            "payload_max": 136607,
+            "requests_per_second": 1.39,
+            "seconds": 35.984,
+            "sql_calls": [
+              32,
+              33,
+              34,
+              35,
+              36,
+              37,
+              41,
+              42,
+              43
+            ],
+            "statuses": {
+              "200": 50
+            }
+          },
+          "candidate": {
+            "connects": [
+              3,
+              4
+            ],
+            "errors": 0,
+            "max_ms": 17685.677,
+            "median_connect_ms": 497.08,
+            "median_sql_ms": 5840.513,
+            "n": 50,
+            "over_1s": 50,
+            "p50_ms": 16115.53,
+            "p95_ms": 17596.299,
+            "p99_ms": 17685.677,
+            "payload_max": 136607,
+            "requests_per_second": 1.459,
+            "seconds": 34.268,
+            "sql_calls": [
+              31,
+              33,
+              34,
+              41
+            ],
+            "statuses": {
+              "200": 50
+            }
+          }
+        }
+      }
+    },
+    {
+      "kind": "LEDGER125_RAMP",
+      "data": {
+        "concurrency": 50,
+        "connects": [
+          0,
+          1,
+          2,
+          3,
+          4
+        ],
+        "errors": 11,
+        "max_ms": 39978.948,
+        "median_connect_ms": 502.968,
+        "median_sql_ms": 14052.237,
+        "n": 50,
+        "over_1s": 50,
+        "p50_ms": 36494.816,
+        "p95_ms": 39571.82,
+        "p99_ms": 39978.948,
+        "payload_max": 136607,
+        "principals": 2,
+        "requests_per_second": 1.25,
+        "resources_after": {
+          "cpu_usec": 621824619,
+          "memory": 219095040,
+          "memory_max_events": 3863,
+          "oom": 0,
+          "oom_kill": 0,
+          "throttled_usec": 162920042
+        },
+        "resources_before": {
+          "cpu_usec": 602619723,
+          "memory": 203640832,
+          "memory_max_events": 2230,
+          "oom": 0,
+          "oom_kill": 0,
+          "throttled_usec": 118181446
+        },
+        "seconds": 39.987,
+        "sql_calls": [
+          0,
+          3,
+          26,
+          29,
+          31,
+          32,
+          33,
+          34,
+          35,
+          36,
+          37,
+          38,
+          39,
+          41,
+          42
+        ],
+        "statuses": {
+          "200": 49,
+          "None": 1
+        },
+        "virtual_clients": true
+      }
+    },
+    {
+      "kind": "LEDGER125_RAMP_STOP",
+      "data": {
+        "reason": "content error or p95 over15s; not production capacity",
+        "tested": 50
+      }
+    },
+    {
+      "kind": "FOCUSED_RESULT",
+      "data": {
+        "beta_changed": false,
+        "checks": [
+          "canonical seed balanced lajur_pilot_a",
+          "RLS seed isolation lajur_pilot_a",
+          "canonical seed balanced lajur_pilot_b",
+          "RLS seed isolation lajur_pilot_b"
+        ],
+        "full_ci": false,
+        "limits": [
+          "Owned .5CPU/500MB combines application, PostgreSQL and test client unlike separate hosted services",
+          "Two existing human principals, concurrent virtual clients; not100 distinct people/tenants",
+          "Canonical legacy journal growth; commercial documents/assets/stock remain the original small fixture, not a mixed million-row workload",
+          "Cold means process/metadata first access, not OS cache eviction",
+          "Warm5 and burst20-100 observations are exploratory, not stable p99/SLA proof",
+          "No interactive browser, network RTT, real TLS or Rust report proxy claimed",
+          "1million/10million and heavy full-module scales remain unmeasured"
+        ],
+        "peak_active": 29,
+        "peak_connections": 42,
+        "peak_idle_transaction": 40,
+        "peak_lock_waits": 0,
+        "peak_memory_bytes": 499998720,
+        "pg_after": {
+          "blocks_hit": 155869702,
+          "blocks_read": 3928,
+          "commits": 6362,
+          "database_bytes": 178542271,
+          "deadlocks": 0,
+          "rollbacks": 25,
+          "temp_bytes": 218275840,
+          "temp_files": 42
+        },
+        "pg_before": {
+          "blocks_hit": 148640673,
+          "blocks_read": 1745,
+          "commits": 995,
+          "database_bytes": 179451583,
+          "deadlocks": 0,
+          "rollbacks": 22,
+          "temp_bytes": 5332992,
+          "temp_files": 1
+        },
+        "seed_seconds": 361.486,
+        "seeded": {
+          "lajur_pilot_a": 63110,
+          "lajur_pilot_b": 20000
+        },
+        "status": "VERIFIED132_MATCHED_SUMMARY_25_READ_DELTA_NOT_FULL_CAPACITY_ACCEPTANCE"
+      }
+    }
+  ],
+  "cost_review": {
+    "slow_sql_rank": {
+      "baseline": [
+        {
+          "label": "baseline",
+          "sha": "1a6fdbb5b84aba51e4a6a311d560a4142b35756fb81c3f130f6a6c4a41bb06f3",
+          "n": 50,
+          "sum_ms": 53250,
+          "max_ms": 2289.872,
+          "mean_ms": 1065
+        },
+        {
+          "label": "baseline",
+          "sha": "9f95d431f272bd6d9d78fb864cf99c87c1ad9fe11854f6f9e0d533e6ccd02ee1",
+          "n": 24,
+          "sum_ms": 20343,
+          "max_ms": 2603.68,
+          "mean_ms": 848
+        },
+        {
+          "label": "baseline",
+          "sha": "c1390b74c51795c16c9e9c6eef099eabd1c730bf650b42e9da801c1870889bcd",
+          "n": 14,
+          "sum_ms": 13709,
+          "max_ms": 1904.085,
+          "mean_ms": 979
+        },
+        {
+          "label": "baseline",
+          "sha": "c89c2700b1619fa1619f7f385aeace0b6c56a2c8fd8d41774e31e5a07e86f513",
+          "n": 12,
+          "sum_ms": 13055,
+          "max_ms": 2000.372,
+          "mean_ms": 1088
+        },
+        {
+          "label": "baseline",
+          "sha": "9a868ede4e135415e691e79f9b43e2a6c33369628a441aaf97b6becbab1aac31",
+          "n": 29,
+          "sum_ms": 12315,
+          "max_ms": 1279.83,
+          "mean_ms": 425
+        },
+        {
+          "label": "baseline",
+          "sha": "6ad8071a16464e61bdd78b20fe9af287c939b2d707c36d4cace720de522d857d",
+          "n": 41,
+          "sum_ms": 10281,
+          "max_ms": 583.7,
+          "mean_ms": 251
+        },
+        {
+          "label": "baseline",
+          "sha": "5c03e2be0fde0232d6237452a99d37448a6bd2db8edac7a7277ff35b78db69c8",
+          "n": 12,
+          "sum_ms": 8483,
+          "max_ms": 1507.383,
+          "mean_ms": 707
+        },
+        {
+          "label": "baseline",
+          "sha": "cae3a0c0c596afd976b5fb2153eb4fa0b4b5e78dc7eb24483da4ef8475ec700c",
+          "n": 27,
+          "sum_ms": 7422,
+          "max_ms": 795.83,
+          "mean_ms": 275
+        }
+      ],
+      "candidate": [
+        {
+          "label": "candidate",
+          "sha": "1a6fdbb5b84aba51e4a6a311d560a4142b35756fb81c3f130f6a6c4a41bb06f3",
+          "n": 50,
+          "sum_ms": 70790,
+          "max_ms": 2703.156,
+          "mean_ms": 1416
+        },
+        {
+          "label": "candidate",
+          "sha": "9f95d431f272bd6d9d78fb864cf99c87c1ad9fe11854f6f9e0d533e6ccd02ee1",
+          "n": 24,
+          "sum_ms": 21536,
+          "max_ms": 2208.657,
+          "mean_ms": 897
+        },
+        {
+          "label": "candidate",
+          "sha": "8f955bca3989bfd53cec8726e0de77d7a546bb8f168edeb07a29b73fde815bdc",
+          "n": 12,
+          "sum_ms": 18175,
+          "max_ms": 2194.686,
+          "mean_ms": 1515
+        },
+        {
+          "label": "candidate",
+          "sha": "9a868ede4e135415e691e79f9b43e2a6c33369628a441aaf97b6becbab1aac31",
+          "n": 29,
+          "sum_ms": 17692,
+          "max_ms": 1792.131,
+          "mean_ms": 610
+        },
+        {
+          "label": "candidate",
+          "sha": "c1390b74c51795c16c9e9c6eef099eabd1c730bf650b42e9da801c1870889bcd",
+          "n": 14,
+          "sum_ms": 14294,
+          "max_ms": 2204.566,
+          "mean_ms": 1021
+        },
+        {
+          "label": "candidate",
+          "sha": "5c03e2be0fde0232d6237452a99d37448a6bd2db8edac7a7277ff35b78db69c8",
+          "n": 12,
+          "sum_ms": 12128,
+          "max_ms": 2497.508,
+          "mean_ms": 1011
+        },
+        {
+          "label": "candidate",
+          "sha": "b3e8c0fc82695af314221297e97738ac31b26303b2e71550bd97cb4d716cad42",
+          "n": 41,
+          "sum_ms": 10128,
+          "max_ms": 1208.459,
+          "mean_ms": 247
+        },
+        {
+          "label": "candidate",
+          "sha": "6ad8071a16464e61bdd78b20fe9af287c939b2d707c36d4cace720de522d857d",
+          "n": 45,
+          "sum_ms": 8275,
+          "max_ms": 306.726,
+          "mean_ms": 184
+        }
+      ]
+    },
+    "ramp_failures": [
+      {
+        "case": "ledger",
+        "error": null,
+        "status": 200,
+        "ms": 35473.912,
+        "faults": [
+          {
+            "frames": [
+              {
+                "file": "capacity124.py",
+                "function": "execute",
+                "line": 262
+              },
+              {
+                "file": "native_pages.py",
+                "function": "execute",
+                "line": 26
+              },
+              {
+                "file": "connection.py",
+                "function": "execute",
+                "line": 304
+              }
+            ],
+            "http_status": null,
+            "phase": "sql:9a868ede4e135415e691e79f9b43e2a6c33369628a441aaf97b6becbab1aac31",
+            "sqlstate": "57014",
+            "type": "QueryCanceled"
+          },
+          {
+            "frames": [
+              {
+                "file": "buku_besar_web.py",
+                "function": "load",
+                "line": 53
+              },
+              {
+                "file": "buku_besar.py",
+                "function": "details",
+                "line": 194
+              },
+              {
+                "file": "sumber_nomor_jurnal.py",
+                "function": "resolve",
+                "line": 97
+              },
+              {
+                "file": "read_snapshot95.py",
+                "function": "execute",
+                "line": 45
+              },
+              {
+                "file": "capacity124.py",
+                "function": "execute",
+                "line": 262
+              },
+              {
+                "file": "native_pages.py",
+                "function": "execute",
+                "line": 26
+              },
+              {
+                "file": "connection.py",
+                "function": "execute",
+                "line": 304
+              }
+            ],
+            "http_status": null,
+            "phase": "loader",
+            "sqlstate": "57014",
+            "type": "QueryCanceled"
+          }
+        ],
+        "counts": 38,
+        "metadata": {
+          "hit": 1,
+          "miss_eligible": 3,
+          "stamp_eligible": 6
+        }
+      },
+      {
+        "case": "journal_deep",
+        "error": null,
+        "status": 200,
+        "ms": 36075.641,
+        "faults": [
+          {
+            "frames": [
+              {
+                "file": "capacity124.py",
+                "function": "principal",
+                "line": 271
+              },
+              {
+                "file": "web.py",
+                "function": "_principal",
+                "line": 217
+              },
+              {
+                "file": "identity_stream116.py",
+                "function": "execute",
+                "line": 28
+              },
+              {
+                "file": "contextlib.py",
+                "function": "__enter__",
+                "line": 137
+              },
+              {
+                "file": "identity_pool118.py",
+                "function": "lease",
+                "line": 70
+              }
+            ],
+            "http_status": null,
+            "phase": "fresh-principal",
+            "sqlstate": null,
+            "type": "TimeoutError"
+          }
+        ],
+        "counts": 29,
+        "metadata": {
+          "hit": 2,
+          "stamp_eligible": 4
+        }
+      },
+      {
+        "case": "manual_first",
+        "error": null,
+        "status": 200,
+        "ms": 35978.792,
+        "faults": [
+          {
+            "frames": [
+              {
+                "file": "capacity124.py",
+                "function": "principal",
+                "line": 271
+              },
+              {
+                "file": "web.py",
+                "function": "_principal",
+                "line": 217
+              },
+              {
+                "file": "identity_stream116.py",
+                "function": "execute",
+                "line": 28
+              },
+              {
+                "file": "contextlib.py",
+                "function": "__enter__",
+                "line": 137
+              },
+              {
+                "file": "identity_pool118.py",
+                "function": "lease",
+                "line": 70
+              }
+            ],
+            "http_status": null,
+            "phase": "fresh-principal",
+            "sqlstate": null,
+            "type": "TimeoutError"
+          }
+        ],
+        "counts": 26,
+        "metadata": {
+          "hit": 2,
+          "stamp_eligible": 4
+        }
+      },
+      {
+        "case": "ledger",
+        "error": null,
+        "status": 200,
+        "ms": 35871.235,
+        "faults": [
+          {
+            "frames": [
+              {
+                "file": "capacity124.py",
+                "function": "session",
+                "line": 268
+              },
+              {
+                "file": "web.py",
+                "function": "_session",
+                "line": 199
+              },
+              {
+                "file": "identity_stream116.py",
+                "function": "execute",
+                "line": 28
+              },
+              {
+                "file": "contextlib.py",
+                "function": "__enter__",
+                "line": 137
+              },
+              {
+                "file": "identity_pool118.py",
+                "function": "lease",
+                "line": 70
+              }
+            ],
+            "http_status": null,
+            "phase": "fresh-session",
+            "sqlstate": null,
+            "type": "TimeoutError"
+          }
+        ],
+        "counts": 39,
+        "metadata": {
+          "hit": 2,
+          "stamp_eligible": 4
+        }
+      },
+      {
+        "case": "manual_first",
+        "error": null,
+        "status": 200,
+        "ms": 35663.918,
+        "faults": [
+          {
+            "frames": [
+              {
+                "file": "capacity124.py",
+                "function": "session",
+                "line": 268
+              },
+              {
+                "file": "web.py",
+                "function": "_session",
+                "line": 199
+              },
+              {
+                "file": "identity_stream116.py",
+                "function": "execute",
+                "line": 28
+              },
+              {
+                "file": "contextlib.py",
+                "function": "__enter__",
+                "line": 137
+              },
+              {
+                "file": "identity_pool118.py",
+                "function": "lease",
+                "line": 70
+              }
+            ],
+            "http_status": null,
+            "phase": "fresh-session",
+            "sqlstate": null,
+            "type": "TimeoutError"
+          }
+        ],
+        "counts": 3
+      },
+      {
+        "case": "journal_deep",
+        "error": null,
+        "status": 200,
+        "ms": 35907.469,
+        "faults": [
+          {
+            "frames": [
+              {
+                "file": "capacity124.py",
+                "function": "session",
+                "line": 268
+              },
+              {
+                "file": "web.py",
+                "function": "_session",
+                "line": 199
+              },
+              {
+                "file": "identity_stream116.py",
+                "function": "execute",
+                "line": 28
+              },
+              {
+                "file": "contextlib.py",
+                "function": "__enter__",
+                "line": 137
+              },
+              {
+                "file": "identity_pool118.py",
+                "function": "lease",
+                "line": 70
+              }
+            ],
+            "http_status": null,
+            "phase": "fresh-session",
+            "sqlstate": null,
+            "type": "TimeoutError"
+          }
+        ],
+        "counts": 33,
+        "metadata": {
+          "hit": 2,
+          "miss_eligible": 1,
+          "stamp_eligible": 5
+        }
+      },
+      {
+        "case": "journal_first",
+        "error": null,
+        "status": 200,
+        "ms": 36020.996,
+        "faults": [
+          {
+            "frames": [
+              {
+                "file": "capacity124.py",
+                "function": "principal",
+                "line": 271
+              },
+              {
+                "file": "web.py",
+                "function": "_principal",
+                "line": 217
+              },
+              {
+                "file": "identity_stream116.py",
+                "function": "execute",
+                "line": 28
+              },
+              {
+                "file": "contextlib.py",
+                "function": "__enter__",
+                "line": 137
+              },
+              {
+                "file": "identity_pool118.py",
+                "function": "lease",
+                "line": 70
+              }
+            ],
+            "http_status": null,
+            "phase": "fresh-principal",
+            "sqlstate": null,
+            "type": "TimeoutError"
+          }
+        ],
+        "counts": 29,
+        "metadata": {
+          "hit": 2,
+          "stamp_eligible": 4
+        }
+      },
+      {
+        "case": "journal_first",
+        "error": "TimeoutError",
+        "status": null,
+        "ms": 3306.988,
+        "faults": [
+          {
+            "frames": [
+              {
+                "file": "capacity124.py",
+                "function": "session",
+                "line": 268
+              },
+              {
+                "file": "web.py",
+                "function": "_session",
+                "line": 199
+              },
+              {
+                "file": "identity_stream116.py",
+                "function": "execute",
+                "line": 28
+              },
+              {
+                "file": "contextlib.py",
+                "function": "__enter__",
+                "line": 137
+              },
+              {
+                "file": "identity_pool118.py",
+                "function": "lease",
+                "line": 70
+              }
+            ],
+            "http_status": null,
+            "phase": "fresh-session",
+            "sqlstate": null,
+            "type": "TimeoutError"
+          }
+        ],
+        "counts": 0
+      },
+      {
+        "case": "journal_deep",
+        "error": null,
+        "status": 200,
+        "ms": 35617.201,
+        "faults": [
+          {
+            "frames": [
+              {
+                "file": "capacity124.py",
+                "function": "session",
+                "line": 268
+              },
+              {
+                "file": "web.py",
+                "function": "_session",
+                "line": 199
+              },
+              {
+                "file": "identity_stream116.py",
+                "function": "execute",
+                "line": 28
+              },
+              {
+                "file": "contextlib.py",
+                "function": "__enter__",
+                "line": 137
+              },
+              {
+                "file": "identity_pool118.py",
+                "function": "lease",
+                "line": 70
+              }
+            ],
+            "http_status": null,
+            "phase": "fresh-session",
+            "sqlstate": null,
+            "type": "TimeoutError"
+          }
+        ],
+        "counts": 3
+      },
+      {
+        "case": "journal_first",
+        "error": null,
+        "status": 200,
+        "ms": 35613.698,
+        "faults": [
+          {
+            "frames": [
+              {
+                "file": "capacity124.py",
+                "function": "principal",
+                "line": 271
+              },
+              {
+                "file": "web.py",
+                "function": "_principal",
+                "line": 217
+              },
+              {
+                "file": "identity_stream116.py",
+                "function": "execute",
+                "line": 28
+              },
+              {
+                "file": "contextlib.py",
+                "function": "__enter__",
+                "line": 137
+              },
+              {
+                "file": "identity_pool118.py",
+                "function": "lease",
+                "line": 70
+              }
+            ],
+            "http_status": null,
+            "phase": "fresh-principal",
+            "sqlstate": null,
+            "type": "TimeoutError"
+          }
+        ],
+        "counts": 31,
+        "metadata": {
+          "hit": 2,
+          "miss_eligible": 2,
+          "stamp_eligible": 6
+        }
+      },
+      {
+        "case": "journal_first",
+        "error": null,
+        "status": 200,
+        "ms": 35713.651,
+        "faults": [
+          {
+            "frames": [
+              {
+                "file": "capacity124.py",
+                "function": "session",
+                "line": 268
+              },
+              {
+                "file": "web.py",
+                "function": "_session",
+                "line": 199
+              },
+              {
+                "file": "identity_stream116.py",
+                "function": "execute",
+                "line": 28
+              },
+              {
+                "file": "contextlib.py",
+                "function": "__enter__",
+                "line": 137
+              },
+              {
+                "file": "identity_pool118.py",
+                "function": "lease",
+                "line": 70
+              }
+            ],
+            "http_status": null,
+            "phase": "fresh-session",
+            "sqlstate": null,
+            "type": "TimeoutError"
+          }
+        ],
+        "counts": 3
+      }
+    ],
+    "phase_resources": [
+      {
+        "label": "baseline",
+        "seconds": 17.779,
+        "cpu_s": 8.845164,
+        "throttle_s": 21.470905,
+        "memory_max_event_delta": 231,
+        "temp_delta": 25968640
+      },
+      {
+        "label": "candidate",
+        "seconds": 16.578,
+        "cpu_s": 8.252747,
+        "throttle_s": 20.605714,
+        "memory_max_event_delta": 73,
+        "temp_delta": 25968640
+      },
+      {
+        "label": "candidate",
+        "seconds": 17.69,
+        "cpu_s": 8.787599,
+        "throttle_s": 21.069935,
+        "memory_max_event_delta": 166,
+        "temp_delta": 25968640
+      },
+      {
+        "label": "baseline",
+        "seconds": 18.205,
+        "cpu_s": 9.086112,
+        "throttle_s": 22.73809,
+        "memory_max_event_delta": 235,
+        "temp_delta": 25968640
+      }
+    ]
+  },
+  "decision": "Do not claim timeout fixed or deploy based on1.7% p95. Both baseline/candidate0/50 at25; p50worsened2%, serial plans quota-jittery, candidate aggregate slow samples worse;50ramp11/50 failures includes identity leases and source-number SQL. Preserve #125 live. Need broader read-only root-cause evidence under allowed scope; no denied admission/scalar retry."
+}
