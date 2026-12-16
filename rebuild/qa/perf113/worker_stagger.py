@@ -105,7 +105,7 @@ def inside():
    schema='0076',resource_limits=dict(cpu=.5,ram_bytes=500000000),statement_timeout_ms=4000,round_budget_seconds=engine.BUDGET_SECONDS,
    beta_changed=False,posting_invoked=False,full_ci=False,
    reused=dict(http_native_run=49608177346,http_native_commit='09b95c4a8d443f890e18bfeac4921b4310a56063',async_catalogue_blob='116cae5ed07a22f91438372f8a5f7959f036edd5'),
-   limits=['Socket-only synthetic PG18.7 metadata proof; not public TLS or business posting','Journal HTTP/hash/field-drift proofs unchanged and reused; worker old1.61s claim superseded','Hosted verification must cover later polling rounds, not first scan alone'])))
+   limits=['Socket-only synthetic PG18.7 metadata proof; not public TLS or business posting','Journal HTTP/hash/field-drift proofs unchanged and reused; worker old1.61s claim superseded','Hosted verification must cover later polling rounds, not first scan alone']))
 def name():
  r=os.environ['GITHUB_RUN_ID'];a=os.environ['GITHUB_RUN_ATTEMPT'];assert r.isdigit()and a.isdigit()
  return 'lajur-perf113-'+r+'-'+a
