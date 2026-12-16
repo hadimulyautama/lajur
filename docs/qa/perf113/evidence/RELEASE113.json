@@ -1,0 +1,276 @@
+{
+  "status": "RELEASED",
+  "release": 113,
+  "commit": "557df0b64f2bf86c77964eaf50509385a53952f9",
+  "tree": "7f35632f2afbb48df3087ff522d5af68df073627",
+  "candidate": "b7ef460d1ec732c61998c649b637e5423081841c",
+  "pr": "https://github.com/hadimulyautama/lajur/pull/113",
+  "deployment": {
+    "id": "32e61903-5b4a-456e-a004-b219a2c8dadc",
+    "status": "SUCCESS",
+    "source": {
+      "repo": "hadimulyautama/lajur",
+      "branch": "diag/worker-metadata100",
+      "commitSha": "557df0b64f2bf86c77964eaf50509385a53952f9"
+    }
+  },
+  "database": {
+    "deployment": "298feac5-9b95-44aa-b6f1-5d906c089365",
+    "source": {
+      "repo": "hadimulyautama/lajur",
+      "branch": "rilis/lajur110-db-native",
+      "commitSha": "c2caf7a1ed629ed4a01a68b6fac0d66f62214787"
+    },
+    "schema": "0076",
+    "volume_ids": [
+      "47a0f73c-dd74-48fa-ad5c-c04c4a37b5a3"
+    ],
+    "changed": false
+  },
+  "native": {
+    "beta_changed": false,
+    "candidate": "b7ef460d1ec732c61998c649b637e5423081841c",
+    "checks": [
+      {
+        "name": "exact schema76 and existing posted journals valid",
+        "status": "PASS"
+      },
+      {
+        "name": "staggered round 1 all four actual validators and health complete under unchanged20s",
+        "status": "PASS"
+      },
+      {
+        "name": "staggered round 1 four separate worker connections released",
+        "status": "PASS"
+      },
+      {
+        "name": "staggered round 2 all four actual validators and health complete under unchanged20s",
+        "status": "PASS"
+      },
+      {
+        "name": "staggered round 2 four separate worker connections released",
+        "status": "PASS"
+      },
+      {
+        "name": "staggered round 3 all four actual validators and health complete under unchanged20s",
+        "status": "PASS"
+      },
+      {
+        "name": "staggered round 3 four separate worker connections released",
+        "status": "PASS"
+      },
+      {
+        "name": "worker never sends the large synchronous projection query",
+        "status": "PASS"
+      },
+      {
+        "name": "all worker statements respect actual4s server timeout",
+        "status": "PASS"
+      },
+      {
+        "name": "fresh asynchronous readers reject changed76 marker without posting",
+        "status": "PASS"
+      },
+      {
+        "name": "restored marker validates with all connections closed",
+        "status": "PASS"
+      },
+      {
+        "name": "posted journals canonical facts tenant and System authority unchanged",
+        "status": "PASS"
+      },
+      {
+        "name": "no leaked clients or idle transactions",
+        "status": "PASS"
+      }
+    ],
+    "closed": 13,
+    "full_ci": false,
+    "limits": [
+      "Socket-only synthetic PG18.7 metadata proof; not public TLS or business posting",
+      "Journal HTTP/hash/field-drift proofs unchanged and reused; worker old1.61s claim superseded",
+      "Hosted verification must cover later polling rounds, not first scan alone"
+    ],
+    "max_worker_statement_ms": 1996.363,
+    "opened": 13,
+    "posting_invoked": false,
+    "projection_queries_worker": 0,
+    "resource_limits": {
+      "cpu": 0.5,
+      "ram_bytes": 500000000
+    },
+    "reused": {
+      "async_catalogue_blob": "116cae5ed07a22f91438372f8a5f7959f036edd5",
+      "http_native_commit": "09b95c4a8d443f890e18bfeac4921b4310a56063",
+      "http_native_run": 49608177346
+    },
+    "round_budget_seconds": 20,
+    "rounds": [
+      {
+        "closed": 4,
+        "opened": 4,
+        "queries": 318,
+        "round": 1,
+        "total_ms": 15406.818,
+        "worker_max_ms": 15181.055
+      },
+      {
+        "closed": 4,
+        "opened": 4,
+        "queries": 318,
+        "round": 2,
+        "total_ms": 15380.893,
+        "worker_max_ms": 15164.035
+      },
+      {
+        "closed": 4,
+        "opened": 4,
+        "queries": 318,
+        "round": 3,
+        "total_ms": 15695.809,
+        "worker_max_ms": 15198.57
+      }
+    ],
+    "schema": "0076",
+    "statement_timeout_ms": 4000,
+    "status": "VERIFIED_STAGGERED_WORKER_STATEMENT_BUDGET",
+    "worker_queries": 1022
+  },
+  "checks": [
+    {
+      "name": "worker-profile",
+      "status": "completed",
+      "conclusion": "skipped",
+      "details_url": "https://github.com/hadimulyautama/lajur/actions/runs/49702549107/job/153103169660"
+    },
+    {
+      "name": "sales-ui (terarah, fixture tampilan)",
+      "status": "completed",
+      "conclusion": "success",
+      "details_url": "https://github.com/hadimulyautama/lajur/actions/runs/49702549087/job/153103167901"
+    },
+    {
+      "name": "targeted-units (bukan CI penuh)",
+      "status": "completed",
+      "conclusion": "success",
+      "details_url": "https://github.com/hadimulyautama/lajur/actions/runs/49702549087/job/153103167652"
+    },
+    {
+      "name": "worker-budget-native",
+      "status": "completed",
+      "conclusion": "success",
+      "details_url": "https://github.com/hadimulyautama/lajur/actions/runs/49702542575/job/153103147159"
+    }
+  ],
+  "artifact": [
+    {
+      "id": 16955846687,
+      "digest": "sha256:80f63c53c6c8ef12d76da784f7a8ea01180e6415c938e64bc6d95245da53b498",
+      "size": 1091,
+      "expires": "2026-12-17T02:35:14Z"
+    }
+  ],
+  "postrelease": {
+    "worker_logs": {
+      "environment": {
+        "id": "d88245f4-e0cc-4040-83ea-4ea6406ff50b",
+        "name": "accounting"
+      },
+      "range": {
+        "start": "2026-12-16T02:37:00.000Z",
+        "end": "2026-12-16T02:42:07.030Z"
+      },
+      "resultType": "rows",
+      "warnings": [],
+      "rows": {
+        "columns": [
+          {
+            "name": "timestamp",
+            "type": "text"
+          },
+          {
+            "name": "message",
+            "type": "text"
+          }
+        ],
+        "rows": [
+          [
+            "2026-12-16 02:37:49.306",
+            "INFO:     100.64.0.1:47553 - \"GET /health HTTP/1.1\" 200 OK"
+          ],
+          [
+            "2026-12-16 02:37:43.650",
+            "INFO:     aset62_tick_completed {'selected': 0, 'committed': 0, 'failed': 0, 'conflicts': 0, 'errors': 0, 'timed_out': False, 'phase': 'complete', 'metadata_ms': 5468.323, 'eligible_roles': 2, 'scanned_roles': 2, 'health_updates': 2, 'health_errors': 0}"
+          ],
+          [
+            "2026-12-16 02:37:43.627",
+            "INFO:     biaya58_tick_completed {'selected': 0, 'committed': 0, 'failed': 0, 'conflicts': 0, 'errors': 0, 'timed_out': False, 'phase': 'complete', 'metadata_ms': 5415.684, 'eligible_roles': 2, 'scanned_roles': 2, 'health_updates': 2, 'health_errors': 0}"
+          ],
+          [
+            "2026-12-16 02:37:43.537",
+            "INFO:     prepaid41_tick_completed {'selected': 0, 'committed': 0, 'failed': 0, 'conflicts': 0, 'errors': 0, 'timed_out': False, 'phase': 'complete', 'metadata_ms': 5394.847, 'eligible_roles': 2, 'scanned_roles': 2, 'health_updates': 2, 'health_errors': 0}"
+          ],
+          [
+            "2026-12-16 02:37:43.537",
+            "INFO:     recurring41_tick_completed {'selected': 0, 'committed': 0, 'failed': 0, 'conflicts': 0, 'errors': 0, 'timed_out': False, 'phase': 'complete', 'metadata_ms': 5408.938, 'eligible_roles': 2, 'scanned_roles': 2, 'health_updates': 2, 'health_errors': 0}"
+          ]
+        ],
+        "olderCursor": "eyJ2IjoxLCJzIjoibG9ncyIsImUiOiJkODgyNDVmNC1lMGNjLTQwNDAtODNlYS00ZWE2NDA2ZmY1MGIiLCJ0IjoiMjAyNi0xMi0xNiAwMjozNzo0My41MzciLCJrIjoiMjMwOTIyNzMxNiJ9",
+        "newerCursor": "eyJ2IjoxLCJzIjoibG9ncyIsImUiOiJkODgyNDVmNC1lMGNjLTQwNDAtODNlYS00ZWE2NDA2ZmY1MGIiLCJ0IjoiMjAyNi0xMi0xNiAwMjozNzo0OS4zMDYiLCJrIjoiMTU1ODkxMzQ0NyJ9",
+        "hasMore": {
+          "older": false,
+          "newer": false
+        }
+      }
+    },
+    "db_error_logs": {
+      "environment": {
+        "id": "d88245f4-e0cc-4040-83ea-4ea6406ff50b",
+        "name": "accounting"
+      },
+      "range": {
+        "start": "2026-12-16T02:37:00.000Z",
+        "end": "2026-12-16T02:42:06.968Z"
+      },
+      "resultType": "rows",
+      "warnings": [],
+      "rows": {
+        "columns": [
+          {
+            "name": "timestamp",
+            "type": "text"
+          },
+          {
+            "name": "message",
+            "type": "text"
+          }
+        ],
+        "rows": [],
+        "olderCursor": null,
+        "newerCursor": null,
+        "hasMore": {
+          "older": false,
+          "newer": false
+        }
+      }
+    },
+    "observation": "Four initial scans complete; no worker unavailable, warning or database timeout/error through02:42:07UTC, more than four minutes after initial scans. Successful serve loops log only first success; this is absence of later failure, not fresh per-poll heartbeat or posting proof.",
+    "health": "200 in exact deployment runtime log",
+    "selected": 0,
+    "committed": 0
+  },
+  "limits": [
+    "No existing authorized hosted browser session: signed-in visual smoke NOT VERIFIED",
+    "Public HTTPS probe unavailable in web tool; health200 is deployment runtime evidence",
+    "Journal fixture p95~2.38s→1.40s(41.09%) reused because synchronous inputs unchanged; not production/browser latency and not250ms",
+    "No high-volume/concurrency capacity or universal endpoint SLA claim",
+    "Worker old1.61s single-cohort result superseded; restored small queries stress~15s/round under20s",
+    "No full CI, data transactions or DB migration; completed owned synthetic fixture removed"
+  ],
+  "rollback": {
+    "sha": "ee920125fa415c0d97dcd164acd1294c1148791e",
+    "deployment": "074e4b03-1d4f-443a-ad92-c2b8a994418e",
+    "schema": "0076",
+    "method": "Official previous known110 web build; do not rely on source-pin-only rollback metadata"
+  }
+}
