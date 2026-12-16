@@ -1,9 +1,9 @@
 """Metadata-only normal-execution and TIMING OFF measurements; no new product SQL."""
 import json,time,math
-from app import catalogue_reads118 as product,catalogue_projection111 as scopes,startup76,migration_ownership_core as core
-from app.read_snapshot95 import _checks
-from app.health_catalogue import _key
 def run(ctx):
+ from app import catalogue_reads118 as product,catalogue_projection111 as scopes,startup76,migration_ownership_core as core
+ from app.read_snapshot95 import _checks
+ from app.health_catalogue import _key
  spec=scopes.spec(tuple(sorted(_key(q,p)for q,p,e in _checks())))
  assert spec is not None
  selected,params=spec;rows=[];plans=[]
