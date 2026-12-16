@@ -5,7 +5,8 @@ JSONB serialization, SHA256 scopes and all validators remain authoritative.
 """
 import json
 from functools import lru_cache
-import re
+import re,os,threading
+from contextlib import contextmanager
 from . import catalogue_projection111 as prior
 from .health_catalogue import _key
 
@@ -41,6 +42,31 @@ def _query():
     return sql
 QUERY = _query()
 
+# The existing async worker projection already serializes cache fills. Queue
+# synchronous read cohorts too, then perform the unchanged fresh lookup inside.
+# No DB result, authorization or ready verdict is added to this process lock.
+_COHORT_LOCK=threading.Lock()
+_COHORT_PID=os.getpid()
+_COHORT_WAIT=8.0
+
+@contextmanager
+def _cohort(catalogue,keys):
+    from . import catalogue_epoch120 as reuse
+    keys=tuple(keys)
+    stamp,cached=reuse.lookup(catalogue,keys)
+    # Normal cache hits and noneligible/writable contexts never queue.
+    if cached is not None or stamp is None:
+        yield stamp,cached
+        return
+    acquired=(os.getpid()==_COHORT_PID and _COHORT_LOCK.acquire(timeout=_COHORT_WAIT))
+    try:
+        # The previous owner may have filled the cache or the live marker may
+        # have changed while this request waited. Read and confirm it afresh.
+        yield reuse.lookup(catalogue,keys)
+    finally:
+        if acquired:_COHORT_LOCK.release()
+
+
 def fill(catalogue, key):
     if key in catalogue.rows:
         return
@@ -49,14 +75,14 @@ def fill(catalogue, key):
         return
     selected, params = item
     from . import catalogue_epoch120 as reuse
-    stamp, cached = reuse.lookup(catalogue, selected.values())
-    if cached is not None:
-        catalogue.rows.update(cached)
-        return
-    rows = catalogue.connection.execute(QUERY, params).fetchall()
-    result = prior.decoded(selected, rows)
-    reuse.publish(catalogue, stamp, result)
-    catalogue.rows.update(result)
+    with _cohort(catalogue,selected.values()) as (stamp,cached):
+        if cached is not None:
+            catalogue.rows.update(cached)
+            return
+        rows = catalogue.connection.execute(QUERY, params).fetchall()
+        result = prior.decoded(selected, rows)
+        reuse.publish(catalogue, stamp, result)
+        catalogue.rows.update(result)
 
 @lru_cache(maxsize=4)
 def registry_spec(keys):
@@ -96,17 +122,17 @@ def registries(catalogue, key):
     if key not in {k for k, q in selected} or any(catalogue.rows.get(k) != (e,) for k, e in expected.items()):
         return
     from . import catalogue_epoch120 as reuse
-    stamp, cached = reuse.lookup(catalogue, (k for k, q in selected))
-    if cached is not None:
-        catalogue.rows.update(cached)
-        return
-    rows = catalogue.connection.execute(sql).fetchall()
-    if len(rows) != len(selected) or {i for i, v in rows} != set(range(len(selected))):
-        raise ValueError('Incomplete registry projection')
-    result = {}
-    for i, value in rows:
-        if type(i) is not int or type(value) is not str or not re.fullmatch('[0-9a-f]{64}', value):
-            raise ValueError('Invalid registry projection')
-        result[selected[i][0]] = (value,)
-    reuse.publish(catalogue, stamp, result)
-    catalogue.rows.update(result)
+    with _cohort(catalogue,(k for k,q in selected)) as (stamp,cached):
+        if cached is not None:
+            catalogue.rows.update(cached)
+            return
+        rows = catalogue.connection.execute(sql).fetchall()
+        if len(rows) != len(selected) or {i for i, v in rows} != set(range(len(selected))):
+            raise ValueError('Incomplete registry projection')
+        result = {}
+        for i, value in rows:
+            if type(i) is not int or type(value) is not str or not re.fullmatch('[0-9a-f]{64}', value):
+                raise ValueError('Invalid registry projection')
+            result[selected[i][0]] = (value,)
+        reuse.publish(catalogue, stamp, result)
+        catalogue.rows.update(result)

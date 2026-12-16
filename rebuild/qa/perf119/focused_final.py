@@ -1,19 +1,66 @@
-"""Correct physical-plan evidence only. Product source and passed math unchanged."""
-import json
-PREVIOUS_SQL="\nWITH codes AS(SELECT unnest(%(codes)s::text[]) AS code),\npicked AS MATERIALIZED(\n SELECT x.* FROM codes c CROSS JOIN LATERAL(\n  SELECT b.akun,j.perusahaan_id,j.id,j.tanggal,j.diposting_pada,b.urutan,b.debit,b.kredit,j.keterangan\n  FROM lajur.jurnal j JOIN lajur.baris_jurnal b\n   ON(b.perusahaan_id,b.jurnal_id)=(j.perusahaan_id,j.id)\n  WHERE j.tanggal BETWEEN %(start)s AND %(end)s AND b.akun=c.code\n  ORDER BY j.tanggal,j.diposting_pada,j.id,b.urutan\n  LIMIT %(limit)s OFFSET CASE WHEN c.code=%(detail)s THEN %(offset)s ELSE 0 END\n )x\n),boundary AS(\n SELECT DISTINCT ON(akun) akun,tanggal,diposting_pada,id,urutan\n FROM picked ORDER BY akun,tanggal,diposting_pada,id,urutan\n),controls AS(\n SELECT b.akun,count(*) AS total_rows,\n  count(*) FILTER(WHERE(j.tanggal,j.diposting_pada,j.id,b.urutan)<(p.tanggal,p.diposting_pada,p.id,p.urutan)) AS prior_rows,\n  COALESCE(sum(b.debit::numeric-b.kredit::numeric)\n   FILTER(WHERE(j.tanggal,j.diposting_pada,j.id,b.urutan)<(p.tanggal,p.diposting_pada,p.id,p.urutan)),0) AS prior_delta\n FROM lajur.jurnal j JOIN lajur.baris_jurnal b\n  ON(b.perusahaan_id,b.jurnal_id)=(j.perusahaan_id,j.id)\n JOIN boundary p ON p.akun=b.akun\n WHERE j.tanggal BETWEEN %(start)s AND %(end)s\n GROUP BY b.akun\n)\nSELECT p.akun,p.id,p.tanggal,p.diposting_pada,p.urutan,p.debit,p.kredit,\n COALESCE(NULLIF(m.baris->(p.urutan-1)->>'deskripsi',''),\n          NULLIF(prev.baris->(p.urutan-1)->>'deskripsi',''),p.keterangan) AS deskripsi,\n t.prior_rows+row_number() OVER w AS nomor_baris,\n t.prior_delta+sum(p.debit::numeric-p.kredit::numeric)\n  OVER(w ROWS BETWEEN UNBOUNDED PRECEDING AND CURRENT ROW) AS mutasi_berjalan,\n t.total_rows AS jumlah_baris\nFROM picked p JOIN controls t ON t.akun=p.akun\nLEFT JOIN lajur.jurnal_manual m ON(m.perusahaan_id,m.jurnal_id)=(p.perusahaan_id,p.id)\nLEFT JOIN lajur.jurnal_manual rev ON(rev.perusahaan_id,rev.pembalik_id)=(p.perusahaan_id,p.id)\nLEFT JOIN lajur.jurnal_manual prev ON(prev.perusahaan_id,prev.id)=(rev.perusahaan_id,rev.asal_id)\nWINDOW w AS(PARTITION BY p.akun ORDER BY p.tanggal,p.diposting_pada,p.id,p.urutan)\nORDER BY p.akun,nomor_baris\n"
-def walk(plan):
- yield plan
- for child in plan.get('Plans',[]):yield from walk(child)
+"""New synchronous metadata cohort delta, owned PG18.7/schema76 only.
+No journal math, browser or unchanged epoch120 boundary suite is repeated.
+"""
+import json,os,re,sys,threading,time
+from collections import Counter
+from concurrent.futures import ThreadPoolExecutor
+from pathlib import Path
+from unittest.mock import patch
 def run(ctx):
- from app import buku_besar as d
- with ctx['connect']('lajur_pilot_a')as c:
-  c.execute('BEGIN ISOLATION LEVEL REPEATABLE READ READ ONLY')
-  total=c.execute("SELECT count(*)FROM lajur.baris_jurnal b JOIN lajur.jurnal j ON(b.perusahaan_id,b.jurnal_id)=(j.perusahaan_id,j.id)WHERE j.tanggal BETWEEN %s AND %s AND b.akun='1110'",(ctx['start'],ctx['end'])).fetchone()[0]
-  args=dict(start=ctx['start'],end=ctx['end'],codes=['1110'],detail='1110',offset=0,limit=20,total_lines=total)
-  plans={name:c.execute('EXPLAIN(ANALYZE,BUFFERS,FORMAT JSON,TIMING OFF)'+query,args).fetchone()[0]for name,query in(('previous',PREVIOUS_SQL),('candidate',d.DETAIL_SQL))}
-  aggregates=[n for n in walk(plans['candidate'][0]['Plan'])if n.get('Node Type')=='Aggregate']
-  reads=[n for agg in aggregates for n in walk(agg)if n.get('Relation Name')in('jurnal','baris_jurnal')and n.get('Actual Loops',0)>0]
-  print('PERF119_PLAN126_OBSERVED='+json.dumps(dict(plans=plans,prefix_history_read_nodes=reads,aggregate_execution=[dict(loops=n.get('Actual Loops'),rows=n.get('Actual Rows'))for n in aggregates]),sort_keys=True),flush=True)
-  assert not reads,'First-page prefix still read journal history'
-  c.execute('ROLLBACK')
- print('PERF119_FOCUSED_RESULT='+json.dumps(dict(status='VERIFIED126_PHYSICAL_PLAN_ONLY',no_product_change=True,reused_math_run=49823565512,reused_large_parity_and_rr_assertions_run=49824779095,beta_changed=False,full_ci=False)),flush=True)
+ from app import catalogue_reads118 as m,catalogue_epoch120 as reuse,jurnal_umum_gate as gate
+ from app.read_snapshot95 import ReadSnapshot
+ from app.health_catalogue import _key
+ # Same enabled existing modules, all background jobs and fixture flags off.
+ text='\n'.join(p.read_text()for p in Path('/qa108/src/rebuild/app').glob('*.py'))
+ for key in set(re.findall(r"""['"](LAJUR_[A-Z0-9_]+)['"]""",text)):
+  if key.endswith(('_ENABLED','_POSTING')):os.environ[key]='0'if any(v in key for v in('RUNNER','ISOLATED','CANDIDATE','FIXTURE'))else'1'
+ guard=threading.Lock();events=Counter();real_stamp=reuse._stamp
+ def observe_stamp(cat,row):
+  result=real_stamp(cat,row)
+  with guard:
+   events['stamp_eligible'if result is not None else'stamp_ineligible']+=1
+   if result is None and type(row)is tuple and len(row)==26:
+    for i,label in((6,'not_readonly'),(8,'assigned_xid'),(9,'recovery'),(10,'temporary_schema'),(20,'active_writer')):
+     if row[i]is not True:events[label]+=1
+    parts=row[4].split(':')if isinstance(row[4],str)else[]
+    if len(parts)!=3 or parts[0]!=parts[1]or parts[2]:events['nonempty_snapshot']+=1
+  return result
+ class Conn:
+  def __init__(self,raw,role):self.raw,self.role=raw,role
+  def __getattr__(self,k):return getattr(self.raw,k)
+  def __enter__(self):self.raw.__enter__();return self
+  def __exit__(self,*a):return self.raw.__exit__(*a)
+  def execute(self,q,p=None,**kw):
+   if q==m.QUERY:
+    with guard:events['projection_'+self.role]+=1
+   return self.raw.execute(q,p,**kw)
+ def cohort():
+  barrier=threading.Barrier(5)
+  def one(role):
+   start=time.perf_counter()
+   with ctx['connect'](role)as raw:
+    raw.execute('BEGIN ISOLATION LEVEL REPEATABLE READ READ ONLY')
+    before=raw.execute('SELECT *FROM lajur.konteks()').fetchone()
+    barrier.wait(timeout=20)
+    with ReadSnapshot(Conn(raw,role))as cat:
+     result=gate.ready(cat);owned=id(cat.rows);size=len(cat.rows)
+     after=raw.execute('SELECT *FROM lajur.konteks()').fetchone()
+     assert before==after and result is True
+     return dict(role=role,ready=result,owned=owned,rows=size,ms=round(1000*(time.perf_counter()-start),3))
+  with ThreadPoolExecutor(max_workers=5)as pool:return list(pool.map(one,['lajur_pilot_a']*4+['lajur_pilot_b']))
+ reuse.clear()
+ with patch.object(reuse,'_stamp',side_effect=observe_stamp):results=cohort()
+ assert all(r['ready']and r['rows']>0 for r in results)
+ assert len(reuse._ENTRIES)<=reuse._LIMIT
+ summary=dict(events=events,requests=results,cache_entries=len(reuse._ENTRIES),all_principals_unchanged=True,scope='owned socket native metadata only; not HTTP/TLS or scale proof')
+ print('PERF119_METADATA127_COHORT='+json.dumps(summary,sort_keys=True),flush=True)
+ # Real role contexts and successful live markers decide whether synchronization
+ # can help. Never weaken ineligible stamp guards to make a test pass.
+ assert events['stamp_eligible']>0,'No eligible real markers; investigate reason counters'
+ assert events['projection_lajur_pilot_a']==1 and events['projection_lajur_pilot_b']==1,'Real cold cohort did not coalesce to one full projection per role'
+ reuse.clear()
+ # Only the five new delta units; unchanged epoch120 proofs reused.
+ import subprocess
+ result=subprocess.run([sys.executable,'-B','/qa108/src/rebuild/tests/test_catalogue_cohort127.py'],text=True,capture_output=True)
+ assert result.returncode==0,'New cohort unit delta failed'
+ print('PERF119_FOCUSED_RESULT='+json.dumps(dict(status='VERIFIED127_NATIVE_METADATA_COHORT_ONLY',new_units=5,native_requests=5,full_projection_calls=2,beta_changed=False,full_ci=False,unchanged_epoch_boundary_proofs_reused=True)),flush=True)
