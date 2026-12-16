@@ -1,0 +1,3045 @@
+[
+  {
+    "kind": "REPRO125_REQUEST",
+    "data": {
+      "actual_route": "/jurnal-umum",
+      "bytes": 97946,
+      "connect_ms": 115.02386699999079,
+      "connects": 3,
+      "data_ms": 9509.797211999967,
+      "error": null,
+      "faults": [],
+      "ms": 9517.173,
+      "request_id": "00716032-a2f7-4327-9814-8a3daaa9361c",
+      "shell_ms": 101.24292599994078,
+      "slow_sql": [
+        {
+          "ms": 301.826,
+          "sha256": "6ad8071a16464e61bdd78b20fe9af287c939b2d707c36d4cace720de522d857d"
+        },
+        {
+          "ms": 5782.894,
+          "sha256": "51582d2b3839cb5648207c88cde481782160a0d69f1f995673479cd5e85b15df"
+        },
+        {
+          "ms": 283.112,
+          "sha256": "327a878fc87508e04aac5376bad862caf7e34bc9104cd92f237d3b29e35f7f1c"
+        },
+        {
+          "ms": 295.082,
+          "sha256": "1a6fdbb5b84aba51e4a6a311d560a4142b35756fb81c3f130f6a6c4a41bb06f3"
+        },
+        {
+          "ms": 194.233,
+          "sha256": "9f95d431f272bd6d9d78fb864cf99c87c1ad9fe11854f6f9e0d533e6ccd02ee1"
+        }
+      ],
+      "sql_calls": 36,
+      "sql_ms": 7432.443070999739,
+      "status": 200,
+      "url": "/jurnal-umum?per_page=20",
+      "valid": true
+    }
+  },
+  {
+    "kind": "REPRO125_REQUEST",
+    "data": {
+      "actual_route": "/jurnal-manual",
+      "bytes": 80257,
+      "connect_ms": 129.69585799999095,
+      "connects": 3,
+      "data_ms": 9006.034905999968,
+      "error": null,
+      "faults": [],
+      "ms": 9297.424,
+      "request_id": "d4418f86-d6af-41e3-904e-dcdd61e23be1",
+      "shell_ms": 96.04421599999569,
+      "slow_sql": [
+        {
+          "ms": 202.319,
+          "sha256": "6ad8071a16464e61bdd78b20fe9af287c939b2d707c36d4cace720de522d857d"
+        },
+        {
+          "ms": 4795.476,
+          "sha256": "51582d2b3839cb5648207c88cde481782160a0d69f1f995673479cd5e85b15df"
+        },
+        {
+          "ms": 189.639,
+          "sha256": "327a878fc87508e04aac5376bad862caf7e34bc9104cd92f237d3b29e35f7f1c"
+        },
+        {
+          "ms": 697.662,
+          "sha256": "1a6fdbb5b84aba51e4a6a311d560a4142b35756fb81c3f130f6a6c4a41bb06f3"
+        },
+        {
+          "ms": 489.964,
+          "sha256": "c1390b74c51795c16c9e9c6eef099eabd1c730bf650b42e9da801c1870889bcd"
+        }
+      ],
+      "sql_calls": 33,
+      "sql_ms": 6926.195587000052,
+      "status": 200,
+      "url": "/jurnal-manual?per_page=20",
+      "valid": true
+    }
+  },
+  {
+    "kind": "REPRO125_REQUEST",
+    "data": {
+      "actual_route": "/jurnal-umum",
+      "bytes": 98002,
+      "connect_ms": 192.83600900007514,
+      "connects": 4,
+      "data_ms": 9508.056507999981,
+      "error": null,
+      "faults": [],
+      "ms": 9512.457,
+      "request_id": "de8acff3-f065-4774-bdb1-72aa6364fbe9",
+      "shell_ms": 107.05279700005121,
+      "slow_sql": [
+        {
+          "ms": 193.981,
+          "sha256": "6ad8071a16464e61bdd78b20fe9af287c939b2d707c36d4cace720de522d857d"
+        },
+        {
+          "ms": 5196.424,
+          "sha256": "51582d2b3839cb5648207c88cde481782160a0d69f1f995673479cd5e85b15df"
+        },
+        {
+          "ms": 100.194,
+          "sha256": "b3e8c0fc82695af314221297e97738ac31b26303b2e71550bd97cb4d716cad42"
+        },
+        {
+          "ms": 401.146,
+          "sha256": "1a6fdbb5b84aba51e4a6a311d560a4142b35756fb81c3f130f6a6c4a41bb06f3"
+        },
+        {
+          "ms": 601.64,
+          "sha256": "9f95d431f272bd6d9d78fb864cf99c87c1ad9fe11854f6f9e0d533e6ccd02ee1"
+        },
+        {
+          "ms": 280.106,
+          "sha256": "9a868ede4e135415e691e79f9b43e2a6c33369628a441aaf97b6becbab1aac31"
+        }
+      ],
+      "sql_calls": 34,
+      "sql_ms": 7276.8617369998765,
+      "status": 200,
+      "url": "/jurnal-umum?per_page=20&page=3155",
+      "valid": true
+    }
+  },
+  {
+    "kind": "REPRO125_REQUEST",
+    "data": {
+      "actual_route": "/buku-besar",
+      "bytes": 134541,
+      "connect_ms": 103.68538799991711,
+      "connects": 3,
+      "data_ms": 10714.52421899994,
+      "error": null,
+      "faults": [],
+      "ms": 10717.051,
+      "request_id": "3783a191-3d64-4002-9548-3666d8ac3adb",
+      "shell_ms": 106.7860959999507,
+      "slow_sql": [
+        {
+          "ms": 301.861,
+          "sha256": "6ad8071a16464e61bdd78b20fe9af287c939b2d707c36d4cace720de522d857d"
+        },
+        {
+          "ms": 3988.59,
+          "sha256": "51582d2b3839cb5648207c88cde481782160a0d69f1f995673479cd5e85b15df"
+        },
+        {
+          "ms": 116.763,
+          "sha256": "7fc90f27cfec62609322c9fbee21b98b951a30577138a73afa643e2448118470"
+        },
+        {
+          "ms": 868.802,
+          "sha256": "327a878fc87508e04aac5376bad862caf7e34bc9104cd92f237d3b29e35f7f1c"
+        },
+        {
+          "ms": 498.721,
+          "sha256": "1a6fdbb5b84aba51e4a6a311d560a4142b35756fb81c3f130f6a6c4a41bb06f3"
+        },
+        {
+          "ms": 504.423,
+          "sha256": "c89c2700b1619fa1619f7f385aeace0b6c56a2c8fd8d41774e31e5a07e86f513"
+        },
+        {
+          "ms": 1808.207,
+          "sha256": "d9e4358f0df4c3fe2c99899106e72ff2c139dd896d9ee44d49033210dfdb8fca"
+        }
+      ],
+      "sql_calls": 43,
+      "sql_ms": 8788.69329699955,
+      "status": 200,
+      "timeouts": [
+        "SET LOCAL statement_timeout='3s'",
+        "SET LOCAL statement_timeout='3s'"
+      ],
+      "url": "/buku-besar?awal=2026-11-01&akhir=2026-11-30&akun=1110&mode=expanded&per_page=20&baris_per_page=20",
+      "valid": true
+    }
+  },
+  {
+    "kind": "REPRO125_REQUEST",
+    "data": {
+      "actual_route": "/jurnal-umum",
+      "bytes": 97946,
+      "connect_ms": 358.2334110000147,
+      "connects": 3,
+      "data_ms": 9002.788625999983,
+      "error": null,
+      "faults": [],
+      "ms": 9418.561,
+      "request_id": "9fed4840-d806-4654-a800-f611168203c2",
+      "shell_ms": 109.69927700000426,
+      "slow_sql": [
+        {
+          "ms": 220.381,
+          "sha256": "6ad8071a16464e61bdd78b20fe9af287c939b2d707c36d4cace720de522d857d"
+        },
+        {
+          "ms": 3991.807,
+          "sha256": "51582d2b3839cb5648207c88cde481782160a0d69f1f995673479cd5e85b15df"
+        },
+        {
+          "ms": 861.83,
+          "sha256": "327a878fc87508e04aac5376bad862caf7e34bc9104cd92f237d3b29e35f7f1c"
+        },
+        {
+          "ms": 280.145,
+          "sha256": "1a6fdbb5b84aba51e4a6a311d560a4142b35756fb81c3f130f6a6c4a41bb06f3"
+        },
+        {
+          "ms": 404.1,
+          "sha256": "9f95d431f272bd6d9d78fb864cf99c87c1ad9fe11854f6f9e0d533e6ccd02ee1"
+        },
+        {
+          "ms": 280.03,
+          "sha256": "9a868ede4e135415e691e79f9b43e2a6c33369628a441aaf97b6becbab1aac31"
+        }
+      ],
+      "sql_calls": 36,
+      "sql_ms": 6458.892924999645,
+      "status": 200,
+      "url": "/jurnal-umum?per_page=20",
+      "valid": true
+    }
+  },
+  {
+    "kind": "REPRO125_REQUEST",
+    "data": {
+      "actual_route": "/jurnal-manual",
+      "bytes": 79376,
+      "connect_ms": 270.21851299991795,
+      "connects": 3,
+      "data_ms": 9385.66291899997,
+      "error": null,
+      "faults": [],
+      "ms": 9388.909,
+      "request_id": "7d16aa34-598d-4a1b-8fed-7b68bff5dc36",
+      "shell_ms": 395.54803700002594,
+      "slow_sql": [
+        {
+          "ms": 296.15,
+          "sha256": "6ad8071a16464e61bdd78b20fe9af287c939b2d707c36d4cace720de522d857d"
+        },
+        {
+          "ms": 5689.948,
+          "sha256": "51582d2b3839cb5648207c88cde481782160a0d69f1f995673479cd5e85b15df"
+        },
+        {
+          "ms": 286.29,
+          "sha256": "327a878fc87508e04aac5376bad862caf7e34bc9104cd92f237d3b29e35f7f1c"
+        },
+        {
+          "ms": 384.765,
+          "sha256": "1a6fdbb5b84aba51e4a6a311d560a4142b35756fb81c3f130f6a6c4a41bb06f3"
+        },
+        {
+          "ms": 401.885,
+          "sha256": "c1390b74c51795c16c9e9c6eef099eabd1c730bf650b42e9da801c1870889bcd"
+        }
+      ],
+      "sql_calls": 33,
+      "sql_ms": 7244.653000000085,
+      "status": 200,
+      "url": "/jurnal-manual?per_page=20",
+      "valid": true
+    }
+  },
+  {
+    "kind": "REPRO125_REQUEST",
+    "data": {
+      "actual_route": "/jurnal-umum",
+      "bytes": 98002,
+      "connect_ms": 170.79516299986608,
+      "connects": 3,
+      "data_ms": 7612.448413000038,
+      "error": null,
+      "faults": [],
+      "ms": 7691.088,
+      "request_id": "f38e0ae3-fcb2-47d4-a3e8-b9d3eb8de7fe",
+      "shell_ms": 200.89293800003816,
+      "slow_sql": [
+        {
+          "ms": 284.032,
+          "sha256": "6ad8071a16464e61bdd78b20fe9af287c939b2d707c36d4cace720de522d857d"
+        },
+        {
+          "ms": 3808.573,
+          "sha256": "51582d2b3839cb5648207c88cde481782160a0d69f1f995673479cd5e85b15df"
+        },
+        {
+          "ms": 183.803,
+          "sha256": "327a878fc87508e04aac5376bad862caf7e34bc9104cd92f237d3b29e35f7f1c"
+        },
+        {
+          "ms": 413.748,
+          "sha256": "1a6fdbb5b84aba51e4a6a311d560a4142b35756fb81c3f130f6a6c4a41bb06f3"
+        },
+        {
+          "ms": 590.998,
+          "sha256": "9f95d431f272bd6d9d78fb864cf99c87c1ad9fe11854f6f9e0d533e6ccd02ee1"
+        },
+        {
+          "ms": 290.742,
+          "sha256": "9a868ede4e135415e691e79f9b43e2a6c33369628a441aaf97b6becbab1aac31"
+        }
+      ],
+      "sql_calls": 36,
+      "sql_ms": 5972.039925999638,
+      "status": 200,
+      "url": "/jurnal-umum?per_page=20&page=3155",
+      "valid": true
+    }
+  },
+  {
+    "kind": "REPRO125_REQUEST",
+    "data": {
+      "actual_route": "/buku-besar",
+      "bytes": 78191,
+      "connect_ms": 105.61418199995387,
+      "connects": 2,
+      "data_ms": 10306.299614999944,
+      "error": null,
+      "faults": [
+        {
+          "frames": [
+            {
+              "file": "capacity124.py",
+              "function": "execute",
+              "line": 184
+            },
+            {
+              "file": "native_pages.py",
+              "function": "execute",
+              "line": 26
+            },
+            {
+              "file": "connection.py",
+              "function": "execute",
+              "line": 304
+            }
+          ],
+          "http_status": null,
+          "phase": "sql:d9e4358f0df4c3fe2c99899106e72ff2c139dd896d9ee44d49033210dfdb8fca",
+          "sqlstate": "57014",
+          "type": "QueryCanceled"
+        },
+        {
+          "frames": [
+            {
+              "file": "capacity124.py",
+              "function": "observed_loader",
+              "line": 198
+            },
+            {
+              "file": "buku_besar_web.py",
+              "function": "load",
+              "line": 53
+            },
+            {
+              "file": "buku_besar.py",
+              "function": "details",
+              "line": 168
+            },
+            {
+              "file": "read_snapshot95.py",
+              "function": "execute",
+              "line": 45
+            },
+            {
+              "file": "capacity124.py",
+              "function": "execute",
+              "line": 184
+            },
+            {
+              "file": "native_pages.py",
+              "function": "execute",
+              "line": 26
+            },
+            {
+              "file": "connection.py",
+              "function": "execute",
+              "line": 304
+            }
+          ],
+          "http_status": null,
+          "phase": "loader",
+          "sqlstate": "57014",
+          "type": "QueryCanceled"
+        }
+      ],
+      "held": true,
+      "ms": 10307.749,
+      "request_id": "94dda57b-0088-45bb-90d0-d16d07f78872",
+      "shell_ms": 193.5410259999344,
+      "slow_sql": [
+        {
+          "ms": 288.714,
+          "sha256": "6ad8071a16464e61bdd78b20fe9af287c939b2d707c36d4cace720de522d857d"
+        },
+        {
+          "ms": 3992.08,
+          "sha256": "51582d2b3839cb5648207c88cde481782160a0d69f1f995673479cd5e85b15df"
+        },
+        {
+          "ms": 402.767,
+          "sha256": "1a6fdbb5b84aba51e4a6a311d560a4142b35756fb81c3f130f6a6c4a41bb06f3"
+        },
+        {
+          "ms": 492.036,
+          "sha256": "c89c2700b1619fa1619f7f385aeace0b6c56a2c8fd8d41774e31e5a07e86f513"
+        },
+        {
+          "ms": 3010.761,
+          "sha256": "d9e4358f0df4c3fe2c99899106e72ff2c139dd896d9ee44d49033210dfdb8fca"
+        }
+      ],
+      "sql_calls": 34,
+      "sql_ms": 8490.635586000168,
+      "status": 200,
+      "timeouts": [
+        "SET LOCAL statement_timeout='3s'",
+        "SET LOCAL statement_timeout='3s'"
+      ],
+      "url": "/buku-besar?awal=2026-11-01&akhir=2026-11-30&akun=1110&mode=expanded&per_page=20&baris_per_page=20",
+      "valid": false
+    }
+  },
+  {
+    "kind": "REPRO125_REQUEST",
+    "data": {
+      "actual_route": "/jurnal-umum",
+      "bytes": 97946,
+      "connect_ms": 30.917699000042376,
+      "connects": 3,
+      "data_ms": 9283.10628700001,
+      "error": null,
+      "faults": [],
+      "ms": 9291.498,
+      "request_id": "f90e3f6d-70d9-45aa-ae3b-0fc43bef1b18",
+      "shell_ms": 191.615256000091,
+      "slow_sql": [
+        {
+          "ms": 285.225,
+          "sha256": "6ad8071a16464e61bdd78b20fe9af287c939b2d707c36d4cace720de522d857d"
+        },
+        {
+          "ms": 5699.875,
+          "sha256": "51582d2b3839cb5648207c88cde481782160a0d69f1f995673479cd5e85b15df"
+        },
+        {
+          "ms": 599.368,
+          "sha256": "1a6fdbb5b84aba51e4a6a311d560a4142b35756fb81c3f130f6a6c4a41bb06f3"
+        },
+        {
+          "ms": 295.633,
+          "sha256": "9f95d431f272bd6d9d78fb864cf99c87c1ad9fe11854f6f9e0d533e6ccd02ee1"
+        },
+        {
+          "ms": 292.413,
+          "sha256": "9a868ede4e135415e691e79f9b43e2a6c33369628a441aaf97b6becbab1aac31"
+        }
+      ],
+      "sql_calls": 35,
+      "sql_ms": 7733.282819999431,
+      "status": 200,
+      "url": "/jurnal-umum?per_page=20",
+      "valid": true
+    }
+  },
+  {
+    "kind": "REPRO125_REQUEST",
+    "data": {
+      "actual_route": "/jurnal-manual",
+      "bytes": 80257,
+      "connect_ms": 89.27999699994871,
+      "connects": 3,
+      "data_ms": 8686.968187999923,
+      "error": null,
+      "faults": [],
+      "ms": 8691.68,
+      "request_id": "39d1d9c6-6f49-48c6-b2ed-9fef101a06f9",
+      "shell_ms": 89.13984399998753,
+      "slow_sql": [
+        {
+          "ms": 100.466,
+          "sha256": "6ad8071a16464e61bdd78b20fe9af287c939b2d707c36d4cace720de522d857d"
+        },
+        {
+          "ms": 5601.365,
+          "sha256": "51582d2b3839cb5648207c88cde481782160a0d69f1f995673479cd5e85b15df"
+        },
+        {
+          "ms": 495.85,
+          "sha256": "1a6fdbb5b84aba51e4a6a311d560a4142b35756fb81c3f130f6a6c4a41bb06f3"
+        },
+        {
+          "ms": 596.554,
+          "sha256": "c1390b74c51795c16c9e9c6eef099eabd1c730bf650b42e9da801c1870889bcd"
+        }
+      ],
+      "sql_calls": 32,
+      "sql_ms": 7275.4164239999,
+      "status": 200,
+      "url": "/jurnal-manual?per_page=20",
+      "valid": true
+    }
+  },
+  {
+    "kind": "REPRO125_REQUEST",
+    "data": {
+      "actual_route": "/jurnal-umum",
+      "bytes": 79208,
+      "connect_ms": 196.86981299992112,
+      "connects": 3,
+      "data_ms": 2707.704892000038,
+      "error": null,
+      "faults": [],
+      "ms": 2708.694,
+      "request_id": "31b7bf96-cc72-48ef-a98a-dbbbf3cc364a",
+      "shell_ms": 112.83668999999463,
+      "slow_sql": [
+        {
+          "ms": 292.127,
+          "sha256": "6ad8071a16464e61bdd78b20fe9af287c939b2d707c36d4cace720de522d857d"
+        },
+        {
+          "ms": 598.792,
+          "sha256": "1a6fdbb5b84aba51e4a6a311d560a4142b35756fb81c3f130f6a6c4a41bb06f3"
+        },
+        {
+          "ms": 188.107,
+          "sha256": "9f95d431f272bd6d9d78fb864cf99c87c1ad9fe11854f6f9e0d533e6ccd02ee1"
+        }
+      ],
+      "sql_calls": 31,
+      "sql_ms": 1584.0561999999636,
+      "status": 200,
+      "url": "/jurnal-umum?per_page=20&page=3155",
+      "valid": true
+    }
+  },
+  {
+    "kind": "REPRO125_REQUEST",
+    "data": {
+      "actual_route": "/buku-besar",
+      "bytes": 78191,
+      "connect_ms": 182.410324999978,
+      "connects": 2,
+      "data_ms": 6008.062367999969,
+      "error": null,
+      "faults": [
+        {
+          "frames": [
+            {
+              "file": "capacity124.py",
+              "function": "execute",
+              "line": 184
+            },
+            {
+              "file": "native_pages.py",
+              "function": "execute",
+              "line": 26
+            },
+            {
+              "file": "connection.py",
+              "function": "execute",
+              "line": 304
+            }
+          ],
+          "http_status": null,
+          "phase": "sql:d9e4358f0df4c3fe2c99899106e72ff2c139dd896d9ee44d49033210dfdb8fca",
+          "sqlstate": "57014",
+          "type": "QueryCanceled"
+        },
+        {
+          "frames": [
+            {
+              "file": "capacity124.py",
+              "function": "observed_loader",
+              "line": 198
+            },
+            {
+              "file": "buku_besar_web.py",
+              "function": "load",
+              "line": 53
+            },
+            {
+              "file": "buku_besar.py",
+              "function": "details",
+              "line": 168
+            },
+            {
+              "file": "read_snapshot95.py",
+              "function": "execute",
+              "line": 45
+            },
+            {
+              "file": "capacity124.py",
+              "function": "execute",
+              "line": 184
+            },
+            {
+              "file": "native_pages.py",
+              "function": "execute",
+              "line": 26
+            },
+            {
+              "file": "connection.py",
+              "function": "execute",
+              "line": 304
+            }
+          ],
+          "http_status": null,
+          "phase": "loader",
+          "sqlstate": "57014",
+          "type": "QueryCanceled"
+        }
+      ],
+      "held": true,
+      "ms": 6009.09,
+      "request_id": "6673b011-3258-43ec-88f1-6914efa7c44e",
+      "shell_ms": 108.54336500005957,
+      "slow_sql": [
+        {
+          "ms": 313.53,
+          "sha256": "6ad8071a16464e61bdd78b20fe9af287c939b2d707c36d4cace720de522d857d"
+        },
+        {
+          "ms": 210.078,
+          "sha256": "1a6fdbb5b84aba51e4a6a311d560a4142b35756fb81c3f130f6a6c4a41bb06f3"
+        },
+        {
+          "ms": 600.938,
+          "sha256": "c89c2700b1619fa1619f7f385aeace0b6c56a2c8fd8d41774e31e5a07e86f513"
+        },
+        {
+          "ms": 3003.71,
+          "sha256": "d9e4358f0df4c3fe2c99899106e72ff2c139dd896d9ee44d49033210dfdb8fca"
+        }
+      ],
+      "sql_calls": 33,
+      "sql_ms": 4568.057816000305,
+      "status": 200,
+      "timeouts": [
+        "SET LOCAL statement_timeout='3s'",
+        "SET LOCAL statement_timeout='3s'"
+      ],
+      "url": "/buku-besar?awal=2026-11-01&akhir=2026-11-30&akun=1110&mode=expanded&per_page=20&baris_per_page=20",
+      "valid": false
+    }
+  },
+  {
+    "kind": "REPRO125_REQUEST",
+    "data": {
+      "actual_route": "/jurnal-umum",
+      "bytes": 97946,
+      "connect_ms": 271.68324399997346,
+      "connects": 3,
+      "data_ms": 3310.3529520000166,
+      "error": null,
+      "faults": [],
+      "ms": 3391.101,
+      "request_id": "13842f80-c531-47a0-8466-6c8a1ff21132",
+      "shell_ms": 192.512527999952,
+      "slow_sql": [
+        {
+          "ms": 389.5,
+          "sha256": "6ad8071a16464e61bdd78b20fe9af287c939b2d707c36d4cace720de522d857d"
+        },
+        {
+          "ms": 578.742,
+          "sha256": "1a6fdbb5b84aba51e4a6a311d560a4142b35756fb81c3f130f6a6c4a41bb06f3"
+        },
+        {
+          "ms": 211.105,
+          "sha256": "9f95d431f272bd6d9d78fb864cf99c87c1ad9fe11854f6f9e0d533e6ccd02ee1"
+        },
+        {
+          "ms": 194.661,
+          "sha256": "9a868ede4e135415e691e79f9b43e2a6c33369628a441aaf97b6becbab1aac31"
+        }
+      ],
+      "sql_calls": 34,
+      "sql_ms": 1705.519596000272,
+      "status": 200,
+      "url": "/jurnal-umum?per_page=20",
+      "valid": true
+    }
+  },
+  {
+    "kind": "REPRO125_REQUEST",
+    "data": {
+      "actual_route": "/jurnal-manual",
+      "bytes": 80257,
+      "connect_ms": 279.62609599990174,
+      "connects": 3,
+      "data_ms": 3493.9883819999977,
+      "error": null,
+      "faults": [],
+      "ms": 3494.915,
+      "request_id": "8424216a-8e4a-4ad7-8b28-53e1c208aaa0",
+      "shell_ms": 201.81212700003925,
+      "slow_sql": [
+        {
+          "ms": 188.843,
+          "sha256": "6ad8071a16464e61bdd78b20fe9af287c939b2d707c36d4cace720de522d857d"
+        },
+        {
+          "ms": 782.204,
+          "sha256": "1a6fdbb5b84aba51e4a6a311d560a4142b35756fb81c3f130f6a6c4a41bb06f3"
+        },
+        {
+          "ms": 401.568,
+          "sha256": "c1390b74c51795c16c9e9c6eef099eabd1c730bf650b42e9da801c1870889bcd"
+        }
+      ],
+      "sql_calls": 31,
+      "sql_ms": 1731.6914799998813,
+      "status": 200,
+      "url": "/jurnal-manual?per_page=20",
+      "valid": true
+    }
+  },
+  {
+    "kind": "REPRO125_REQUEST",
+    "data": {
+      "actual_route": "/jurnal-umum",
+      "bytes": 98002,
+      "connect_ms": 179.00879399996938,
+      "connects": 3,
+      "data_ms": 3669.6564190000345,
+      "error": null,
+      "faults": [],
+      "ms": 3670.691,
+      "request_id": "8a7ea0c7-b269-49dd-91b8-f29c3a3daa6e",
+      "shell_ms": 168.94976300000053,
+      "slow_sql": [
+        {
+          "ms": 114.949,
+          "sha256": "6ad8071a16464e61bdd78b20fe9af287c939b2d707c36d4cace720de522d857d"
+        },
+        {
+          "ms": 704.482,
+          "sha256": "1a6fdbb5b84aba51e4a6a311d560a4142b35756fb81c3f130f6a6c4a41bb06f3"
+        },
+        {
+          "ms": 686.568,
+          "sha256": "9f95d431f272bd6d9d78fb864cf99c87c1ad9fe11854f6f9e0d533e6ccd02ee1"
+        },
+        {
+          "ms": 197.484,
+          "sha256": "9a868ede4e135415e691e79f9b43e2a6c33369628a441aaf97b6becbab1aac31"
+        }
+      ],
+      "sql_calls": 34,
+      "sql_ms": 2214.8745910000116,
+      "status": 200,
+      "url": "/jurnal-umum?per_page=20&page=3155",
+      "valid": true
+    }
+  },
+  {
+    "kind": "REPRO125_REQUEST",
+    "data": {
+      "actual_route": "/buku-besar",
+      "bytes": 134518,
+      "connect_ms": 183.73529099994812,
+      "connects": 3,
+      "data_ms": 4509.531788000004,
+      "error": null,
+      "faults": [],
+      "ms": 4510.928,
+      "request_id": "eba585ca-af5b-4251-abec-31c71a49ae01",
+      "shell_ms": 101.70020700002169,
+      "slow_sql": [
+        {
+          "ms": 186.53,
+          "sha256": "6ad8071a16464e61bdd78b20fe9af287c939b2d707c36d4cace720de522d857d"
+        },
+        {
+          "ms": 404.332,
+          "sha256": "1a6fdbb5b84aba51e4a6a311d560a4142b35756fb81c3f130f6a6c4a41bb06f3"
+        },
+        {
+          "ms": 585.107,
+          "sha256": "c89c2700b1619fa1619f7f385aeace0b6c56a2c8fd8d41774e31e5a07e86f513"
+        },
+        {
+          "ms": 1310.045,
+          "sha256": "d9e4358f0df4c3fe2c99899106e72ff2c139dd896d9ee44d49033210dfdb8fca"
+        },
+        {
+          "ms": 183.946,
+          "sha256": "9a868ede4e135415e691e79f9b43e2a6c33369628a441aaf97b6becbab1aac31"
+        }
+      ],
+      "sql_calls": 41,
+      "sql_ms": 3079.5131289994515,
+      "status": 200,
+      "timeouts": [
+        "SET LOCAL statement_timeout='3s'",
+        "SET LOCAL statement_timeout='3s'"
+      ],
+      "url": "/buku-besar?awal=2026-11-01&akhir=2026-11-30&akun=1110&mode=expanded&per_page=20&baris_per_page=20",
+      "valid": true
+    }
+  },
+  {
+    "kind": "REPRO125_REQUEST",
+    "data": {
+      "actual_route": "/jurnal-umum",
+      "bytes": 97946,
+      "connect_ms": 105.89366800002153,
+      "connects": 3,
+      "data_ms": 2516.00854600008,
+      "error": null,
+      "faults": [],
+      "ms": 2517.649,
+      "request_id": "73dfdf76-c768-48e9-910c-0f388bc5042c",
+      "shell_ms": 106.66111700004421,
+      "slow_sql": [
+        {
+          "ms": 200.921,
+          "sha256": "6ad8071a16464e61bdd78b20fe9af287c939b2d707c36d4cace720de522d857d"
+        },
+        {
+          "ms": 407.6,
+          "sha256": "1a6fdbb5b84aba51e4a6a311d560a4142b35756fb81c3f130f6a6c4a41bb06f3"
+        },
+        {
+          "ms": 380.731,
+          "sha256": "9f95d431f272bd6d9d78fb864cf99c87c1ad9fe11854f6f9e0d533e6ccd02ee1"
+        },
+        {
+          "ms": 209.775,
+          "sha256": "9a868ede4e135415e691e79f9b43e2a6c33369628a441aaf97b6becbab1aac31"
+        }
+      ],
+      "sql_calls": 34,
+      "sql_ms": 1613.079065999841,
+      "status": 200,
+      "url": "/jurnal-umum?per_page=20",
+      "valid": true
+    }
+  },
+  {
+    "kind": "REPRO125_REQUEST",
+    "data": {
+      "actual_route": "/jurnal-manual",
+      "bytes": 80257,
+      "connect_ms": 107.90102899989051,
+      "connects": 3,
+      "data_ms": 2611.2524359999725,
+      "error": null,
+      "faults": [],
+      "ms": 2613.247,
+      "request_id": "98822a3f-8ba0-42d2-a9fd-18a456c594a7",
+      "shell_ms": 115.11596499997268,
+      "slow_sql": [
+        {
+          "ms": 302.319,
+          "sha256": "6ad8071a16464e61bdd78b20fe9af287c939b2d707c36d4cace720de522d857d"
+        },
+        {
+          "ms": 176.913,
+          "sha256": "b3e8c0fc82695af314221297e97738ac31b26303b2e71550bd97cb4d716cad42"
+        },
+        {
+          "ms": 314.477,
+          "sha256": "1a6fdbb5b84aba51e4a6a311d560a4142b35756fb81c3f130f6a6c4a41bb06f3"
+        },
+        {
+          "ms": 480.204,
+          "sha256": "c1390b74c51795c16c9e9c6eef099eabd1c730bf650b42e9da801c1870889bcd"
+        }
+      ],
+      "sql_calls": 31,
+      "sql_ms": 1666.786097000113,
+      "status": 200,
+      "url": "/jurnal-manual?per_page=20",
+      "valid": true
+    }
+  },
+  {
+    "kind": "REPRO125_REQUEST",
+    "data": {
+      "actual_route": "/jurnal-umum",
+      "bytes": 98002,
+      "connect_ms": 104.38944299994546,
+      "connects": 3,
+      "data_ms": 2414.231749999999,
+      "error": null,
+      "faults": [],
+      "ms": 2417.099,
+      "request_id": "d0bf4a71-7d72-4cea-8631-176244bc2705",
+      "shell_ms": 109.20632900001692,
+      "slow_sql": [
+        {
+          "ms": 374.665,
+          "sha256": "6ad8071a16464e61bdd78b20fe9af287c939b2d707c36d4cace720de522d857d"
+        },
+        {
+          "ms": 414.852,
+          "sha256": "1a6fdbb5b84aba51e4a6a311d560a4142b35756fb81c3f130f6a6c4a41bb06f3"
+        },
+        {
+          "ms": 283.69,
+          "sha256": "9f95d431f272bd6d9d78fb864cf99c87c1ad9fe11854f6f9e0d533e6ccd02ee1"
+        }
+      ],
+      "sql_calls": 34,
+      "sql_ms": 1478.6368380002841,
+      "status": 200,
+      "url": "/jurnal-umum?per_page=20&page=3155",
+      "valid": true
+    }
+  },
+  {
+    "kind": "REPRO125_REQUEST",
+    "data": {
+      "actual_route": "/buku-besar",
+      "bytes": 134541,
+      "connect_ms": 34.14313400003266,
+      "connects": 3,
+      "data_ms": 2095.4159230000187,
+      "error": null,
+      "faults": [],
+      "ms": 2096.449,
+      "request_id": "3a0155e7-7051-440a-8a76-a057e8ad4138",
+      "shell_ms": 192.19279100002495,
+      "slow_sql": [
+        {
+          "ms": 103.057,
+          "sha256": "6ad8071a16464e61bdd78b20fe9af287c939b2d707c36d4cace720de522d857d"
+        },
+        {
+          "ms": 299.606,
+          "sha256": "1a6fdbb5b84aba51e4a6a311d560a4142b35756fb81c3f130f6a6c4a41bb06f3"
+        },
+        {
+          "ms": 216.013,
+          "sha256": "c89c2700b1619fa1619f7f385aeace0b6c56a2c8fd8d41774e31e5a07e86f513"
+        },
+        {
+          "ms": 515.228,
+          "sha256": "d9e4358f0df4c3fe2c99899106e72ff2c139dd896d9ee44d49033210dfdb8fca"
+        }
+      ],
+      "sql_calls": 41,
+      "sql_ms": 1635.613742999908,
+      "status": 200,
+      "timeouts": [
+        "SET LOCAL statement_timeout='3s'",
+        "SET LOCAL statement_timeout='3s'"
+      ],
+      "url": "/buku-besar?awal=2026-11-01&akhir=2026-11-30&akun=1110&mode=expanded&per_page=20&baris_per_page=20",
+      "valid": true
+    }
+  },
+  {
+    "kind": "SCALE_CONCURRENCY",
+    "data": {
+      "closed_loop_no_think_time": true,
+      "concurrency": 5,
+      "connects": [
+        2,
+        3,
+        4
+      ],
+      "errors": 2,
+      "max_ms": 10717.051,
+      "median_connect_ms": 129.696,
+      "median_sql_ms": 4568.058,
+      "n": 20,
+      "over_1s": 20,
+      "p50_ms": 6009.09,
+      "p95_ms": 10307.749,
+      "p99_ms": 10717.051,
+      "payload_max": 134541,
+      "requests_per_second": 0.754,
+      "resources_after": {
+        "cpu_usec": 844256081,
+        "memory": 249131008,
+        "throttled_usec": 49211926
+      },
+      "resources_before": {
+        "cpu_usec": 831025146,
+        "memory": 417386496,
+        "throttled_usec": 12774072
+      },
+      "roles": 2,
+      "seconds": 26.516,
+      "sql_calls": [
+        31,
+        32,
+        33,
+        34,
+        35,
+        36,
+        41,
+        43
+      ],
+      "sql_source": "real application GETs and RLS; local socket; no network RTT",
+      "statuses": {
+        "200": 20
+      }
+    }
+  },
+  {
+    "kind": "REPRO125_REQUEST",
+    "data": {
+      "actual_route": "/jurnal-umum",
+      "bytes": 97946,
+      "connect_ms": 245.57607500003087,
+      "connects": 3,
+      "data_ms": 3278.073383999981,
+      "error": null,
+      "faults": [],
+      "ms": 3279.002,
+      "request_id": "cdde3ccb-3e61-475f-a5bc-868c67efa051",
+      "shell_ms": 93.81935999999769,
+      "slow_sql": [
+        {
+          "ms": 214.091,
+          "sha256": "6ad8071a16464e61bdd78b20fe9af287c939b2d707c36d4cace720de522d857d"
+        },
+        {
+          "ms": 207.621,
+          "sha256": "1a6fdbb5b84aba51e4a6a311d560a4142b35756fb81c3f130f6a6c4a41bb06f3"
+        },
+        {
+          "ms": 105.787,
+          "sha256": "9a868ede4e135415e691e79f9b43e2a6c33369628a441aaf97b6becbab1aac31"
+        }
+      ],
+      "sql_calls": 34,
+      "sql_ms": 1016.7363059999843,
+      "status": 200,
+      "url": "/jurnal-umum?per_page=20",
+      "valid": true
+    }
+  },
+  {
+    "kind": "REPRO125_REQUEST",
+    "data": {
+      "actual_route": "/jurnal-manual",
+      "bytes": 80257,
+      "connect_ms": 94.23794700012422,
+      "connects": 3,
+      "data_ms": 4290.985280000086,
+      "error": null,
+      "faults": [],
+      "ms": 4291.861,
+      "request_id": "79100b6b-78f7-4be3-9532-3ee02ff8156d",
+      "shell_ms": 83.94692299998496,
+      "slow_sql": [
+        {
+          "ms": 196.857,
+          "sha256": "6ad8071a16464e61bdd78b20fe9af287c939b2d707c36d4cace720de522d857d"
+        },
+        {
+          "ms": 103.811,
+          "sha256": "b3e8c0fc82695af314221297e97738ac31b26303b2e71550bd97cb4d716cad42"
+        },
+        {
+          "ms": 715.766,
+          "sha256": "1a6fdbb5b84aba51e4a6a311d560a4142b35756fb81c3f130f6a6c4a41bb06f3"
+        },
+        {
+          "ms": 685.831,
+          "sha256": "c1390b74c51795c16c9e9c6eef099eabd1c730bf650b42e9da801c1870889bcd"
+        }
+      ],
+      "sql_calls": 31,
+      "sql_ms": 2172.9576949996954,
+      "status": 200,
+      "url": "/jurnal-manual?per_page=20",
+      "valid": true
+    }
+  },
+  {
+    "kind": "REPRO125_REQUEST",
+    "data": {
+      "actual_route": "/jurnal-umum",
+      "bytes": 98002,
+      "connect_ms": 102.46203199994852,
+      "connects": 3,
+      "data_ms": 3782.2633939999832,
+      "error": null,
+      "faults": [],
+      "ms": 3785.64,
+      "request_id": "7cc0146c-c4ed-4c23-bca7-3b4f54c7e632",
+      "shell_ms": 96.44809899998563,
+      "slow_sql": [
+        {
+          "ms": 279.525,
+          "sha256": "6ad8071a16464e61bdd78b20fe9af287c939b2d707c36d4cace720de522d857d"
+        },
+        {
+          "ms": 693.491,
+          "sha256": "1a6fdbb5b84aba51e4a6a311d560a4142b35756fb81c3f130f6a6c4a41bb06f3"
+        },
+        {
+          "ms": 310.675,
+          "sha256": "9f95d431f272bd6d9d78fb864cf99c87c1ad9fe11854f6f9e0d533e6ccd02ee1"
+        },
+        {
+          "ms": 101.681,
+          "sha256": "9a868ede4e135415e691e79f9b43e2a6c33369628a441aaf97b6becbab1aac31"
+        }
+      ],
+      "sql_calls": 34,
+      "sql_ms": 1914.3814760000168,
+      "status": 200,
+      "url": "/jurnal-umum?per_page=20&page=3155",
+      "valid": true
+    }
+  },
+  {
+    "kind": "REPRO125_REQUEST",
+    "data": {
+      "actual_route": "/buku-besar",
+      "bytes": 78191,
+      "connect_ms": 149.81166500001564,
+      "connects": 2,
+      "data_ms": 7283.6632969999755,
+      "error": null,
+      "faults": [
+        {
+          "frames": [
+            {
+              "file": "capacity124.py",
+              "function": "execute",
+              "line": 184
+            },
+            {
+              "file": "native_pages.py",
+              "function": "execute",
+              "line": 26
+            },
+            {
+              "file": "connection.py",
+              "function": "execute",
+              "line": 304
+            }
+          ],
+          "http_status": null,
+          "phase": "sql:d9e4358f0df4c3fe2c99899106e72ff2c139dd896d9ee44d49033210dfdb8fca",
+          "sqlstate": "57014",
+          "type": "QueryCanceled"
+        },
+        {
+          "frames": [
+            {
+              "file": "capacity124.py",
+              "function": "observed_loader",
+              "line": 198
+            },
+            {
+              "file": "buku_besar_web.py",
+              "function": "load",
+              "line": 53
+            },
+            {
+              "file": "buku_besar.py",
+              "function": "details",
+              "line": 168
+            },
+            {
+              "file": "read_snapshot95.py",
+              "function": "execute",
+              "line": 45
+            },
+            {
+              "file": "capacity124.py",
+              "function": "execute",
+              "line": 184
+            },
+            {
+              "file": "native_pages.py",
+              "function": "execute",
+              "line": 26
+            },
+            {
+              "file": "connection.py",
+              "function": "execute",
+              "line": 304
+            }
+          ],
+          "http_status": null,
+          "phase": "loader",
+          "sqlstate": "57014",
+          "type": "QueryCanceled"
+        }
+      ],
+      "held": true,
+      "ms": 7284.628,
+      "request_id": "75e462e8-091c-4eb6-a72b-c0f6b72ae65f",
+      "shell_ms": 89.76572000005945,
+      "slow_sql": [
+        {
+          "ms": 272.238,
+          "sha256": "6ad8071a16464e61bdd78b20fe9af287c939b2d707c36d4cace720de522d857d"
+        },
+        {
+          "ms": 881.911,
+          "sha256": "1a6fdbb5b84aba51e4a6a311d560a4142b35756fb81c3f130f6a6c4a41bb06f3"
+        },
+        {
+          "ms": 798.205,
+          "sha256": "c89c2700b1619fa1619f7f385aeace0b6c56a2c8fd8d41774e31e5a07e86f513"
+        },
+        {
+          "ms": 3088.426,
+          "sha256": "d9e4358f0df4c3fe2c99899106e72ff2c139dd896d9ee44d49033210dfdb8fca"
+        }
+      ],
+      "sql_calls": 33,
+      "sql_ms": 5281.4132310004425,
+      "status": 200,
+      "timeouts": [
+        "SET LOCAL statement_timeout='3s'",
+        "SET LOCAL statement_timeout='3s'"
+      ],
+      "url": "/buku-besar?awal=2026-11-01&akhir=2026-11-30&akun=1110&mode=expanded&per_page=20&baris_per_page=20",
+      "valid": false
+    }
+  },
+  {
+    "kind": "REPRO125_REQUEST",
+    "data": {
+      "actual_route": "/jurnal-umum",
+      "bytes": 97946,
+      "connect_ms": 161.1205340000197,
+      "connects": 3,
+      "data_ms": 4088.3148050000955,
+      "error": null,
+      "faults": [],
+      "ms": 4089.22,
+      "request_id": "ea5fbdbb-222d-48dd-ac88-9019be7f9f7b",
+      "shell_ms": 91.42986900008054,
+      "slow_sql": [
+        {
+          "ms": 300.981,
+          "sha256": "6ad8071a16464e61bdd78b20fe9af287c939b2d707c36d4cace720de522d857d"
+        },
+        {
+          "ms": 794.075,
+          "sha256": "1a6fdbb5b84aba51e4a6a311d560a4142b35756fb81c3f130f6a6c4a41bb06f3"
+        },
+        {
+          "ms": 394.702,
+          "sha256": "9f95d431f272bd6d9d78fb864cf99c87c1ad9fe11854f6f9e0d533e6ccd02ee1"
+        },
+        {
+          "ms": 100.672,
+          "sha256": "9a868ede4e135415e691e79f9b43e2a6c33369628a441aaf97b6becbab1aac31"
+        }
+      ],
+      "sql_calls": 34,
+      "sql_ms": 2020.1940119997062,
+      "status": 200,
+      "url": "/jurnal-umum?per_page=20",
+      "valid": true
+    }
+  },
+  {
+    "kind": "REPRO125_REQUEST",
+    "data": {
+      "actual_route": "/jurnal-manual",
+      "bytes": 79376,
+      "connect_ms": 111.80135900008281,
+      "connects": 3,
+      "data_ms": 3313.72271500004,
+      "error": null,
+      "faults": [],
+      "ms": 3317.309,
+      "request_id": "0753b8a1-11bc-467a-a684-c3290b5b5064",
+      "shell_ms": 103.60214900003939,
+      "slow_sql": [
+        {
+          "ms": 480.491,
+          "sha256": "6ad8071a16464e61bdd78b20fe9af287c939b2d707c36d4cace720de522d857d"
+        },
+        {
+          "ms": 103.718,
+          "sha256": "b3e8c0fc82695af314221297e97738ac31b26303b2e71550bd97cb4d716cad42"
+        },
+        {
+          "ms": 812.026,
+          "sha256": "1a6fdbb5b84aba51e4a6a311d560a4142b35756fb81c3f130f6a6c4a41bb06f3"
+        },
+        {
+          "ms": 219.114,
+          "sha256": "c1390b74c51795c16c9e9c6eef099eabd1c730bf650b42e9da801c1870889bcd"
+        }
+      ],
+      "sql_calls": 31,
+      "sql_ms": 2272.9600650000066,
+      "status": 200,
+      "url": "/jurnal-manual?per_page=20",
+      "valid": true
+    }
+  },
+  {
+    "kind": "REPRO125_REQUEST",
+    "data": {
+      "actual_route": "/jurnal-umum",
+      "bytes": 98002,
+      "connect_ms": 269.73239200015087,
+      "connects": 3,
+      "data_ms": 3202.911257999972,
+      "error": null,
+      "faults": [],
+      "ms": 3203.896,
+      "request_id": "2e9f372a-b478-457f-afe3-ea9d6f1caba4",
+      "shell_ms": 102.58242700001574,
+      "slow_sql": [
+        {
+          "ms": 204.817,
+          "sha256": "6ad8071a16464e61bdd78b20fe9af287c939b2d707c36d4cace720de522d857d"
+        },
+        {
+          "ms": 103.017,
+          "sha256": "b3e8c0fc82695af314221297e97738ac31b26303b2e71550bd97cb4d716cad42"
+        },
+        {
+          "ms": 407.643,
+          "sha256": "1a6fdbb5b84aba51e4a6a311d560a4142b35756fb81c3f130f6a6c4a41bb06f3"
+        },
+        {
+          "ms": 597.337,
+          "sha256": "9f95d431f272bd6d9d78fb864cf99c87c1ad9fe11854f6f9e0d533e6ccd02ee1"
+        },
+        {
+          "ms": 291.057,
+          "sha256": "9a868ede4e135415e691e79f9b43e2a6c33369628a441aaf97b6becbab1aac31"
+        }
+      ],
+      "sql_calls": 34,
+      "sql_ms": 2104.698791999567,
+      "status": 200,
+      "url": "/jurnal-umum?per_page=20&page=3155",
+      "valid": true
+    }
+  },
+  {
+    "kind": "REPRO125_REQUEST",
+    "data": {
+      "actual_route": "/buku-besar",
+      "bytes": 134541,
+      "connect_ms": 130.99572800001624,
+      "connects": 3,
+      "data_ms": 6592.0237620000535,
+      "error": null,
+      "faults": [],
+      "ms": 6598.915,
+      "request_id": "286f2b15-c05f-4138-82f2-5f69e3120f87",
+      "shell_ms": 189.76775999999518,
+      "slow_sql": [
+        {
+          "ms": 301.095,
+          "sha256": "6ad8071a16464e61bdd78b20fe9af287c939b2d707c36d4cace720de522d857d"
+        },
+        {
+          "ms": 709.433,
+          "sha256": "1a6fdbb5b84aba51e4a6a311d560a4142b35756fb81c3f130f6a6c4a41bb06f3"
+        },
+        {
+          "ms": 687.848,
+          "sha256": "c89c2700b1619fa1619f7f385aeace0b6c56a2c8fd8d41774e31e5a07e86f513"
+        },
+        {
+          "ms": 2994.452,
+          "sha256": "d9e4358f0df4c3fe2c99899106e72ff2c139dd896d9ee44d49033210dfdb8fca"
+        },
+        {
+          "ms": 294.243,
+          "sha256": "9a868ede4e135415e691e79f9b43e2a6c33369628a441aaf97b6becbab1aac31"
+        }
+      ],
+      "sql_calls": 41,
+      "sql_ms": 5930.754793999313,
+      "status": 200,
+      "timeouts": [
+        "SET LOCAL statement_timeout='3s'",
+        "SET LOCAL statement_timeout='3s'"
+      ],
+      "url": "/buku-besar?awal=2026-11-01&akhir=2026-11-30&akun=1110&mode=expanded&per_page=20&baris_per_page=20",
+      "valid": true
+    }
+  },
+  {
+    "kind": "REPRO125_REQUEST",
+    "data": {
+      "actual_route": "/jurnal-umum",
+      "bytes": 97946,
+      "connect_ms": 197.86624999994729,
+      "connects": 3,
+      "data_ms": 2590.9014220000017,
+      "error": null,
+      "faults": [],
+      "ms": 2594.591,
+      "request_id": "2d66b387-3b27-42f7-aeb0-8aa726cfb05d",
+      "shell_ms": 202.90238399991267,
+      "slow_sql": [
+        {
+          "ms": 315.369,
+          "sha256": "6ad8071a16464e61bdd78b20fe9af287c939b2d707c36d4cace720de522d857d"
+        },
+        {
+          "ms": 400.006,
+          "sha256": "1a6fdbb5b84aba51e4a6a311d560a4142b35756fb81c3f130f6a6c4a41bb06f3"
+        },
+        {
+          "ms": 289.949,
+          "sha256": "9f95d431f272bd6d9d78fb864cf99c87c1ad9fe11854f6f9e0d533e6ccd02ee1"
+        },
+        {
+          "ms": 297.863,
+          "sha256": "9a868ede4e135415e691e79f9b43e2a6c33369628a441aaf97b6becbab1aac31"
+        }
+      ],
+      "sql_calls": 34,
+      "sql_ms": 1787.547467999957,
+      "status": 200,
+      "url": "/jurnal-umum?per_page=20",
+      "valid": true
+    }
+  },
+  {
+    "kind": "REPRO125_REQUEST",
+    "data": {
+      "actual_route": "/jurnal-manual",
+      "bytes": 80257,
+      "connect_ms": 189.01027699996575,
+      "connects": 3,
+      "data_ms": 3099.9062580000327,
+      "error": null,
+      "faults": [],
+      "ms": 3102.469,
+      "request_id": "58d4fd33-2eaf-4fe9-8094-1248ced90cea",
+      "shell_ms": 189.80561900002613,
+      "slow_sql": [
+        {
+          "ms": 297.442,
+          "sha256": "6ad8071a16464e61bdd78b20fe9af287c939b2d707c36d4cace720de522d857d"
+        },
+        {
+          "ms": 520.518,
+          "sha256": "1a6fdbb5b84aba51e4a6a311d560a4142b35756fb81c3f130f6a6c4a41bb06f3"
+        },
+        {
+          "ms": 493.455,
+          "sha256": "c1390b74c51795c16c9e9c6eef099eabd1c730bf650b42e9da801c1870889bcd"
+        }
+      ],
+      "sql_calls": 31,
+      "sql_ms": 1722.943652000481,
+      "status": 200,
+      "url": "/jurnal-manual?per_page=20",
+      "valid": true
+    }
+  },
+  {
+    "kind": "REPRO125_REQUEST",
+    "data": {
+      "actual_route": "/jurnal-umum",
+      "bytes": 79208,
+      "connect_ms": 121.58087600005274,
+      "connects": 3,
+      "data_ms": 3194.599562999997,
+      "error": null,
+      "faults": [],
+      "ms": 3196.7,
+      "request_id": "604f6300-d8f9-46e2-a122-286e0ffcbe33",
+      "shell_ms": 193.4990839999955,
+      "slow_sql": [
+        {
+          "ms": 310.283,
+          "sha256": "6ad8071a16464e61bdd78b20fe9af287c939b2d707c36d4cace720de522d857d"
+        },
+        {
+          "ms": 605.851,
+          "sha256": "1a6fdbb5b84aba51e4a6a311d560a4142b35756fb81c3f130f6a6c4a41bb06f3"
+        },
+        {
+          "ms": 387.396,
+          "sha256": "9f95d431f272bd6d9d78fb864cf99c87c1ad9fe11854f6f9e0d533e6ccd02ee1"
+        }
+      ],
+      "sql_calls": 31,
+      "sql_ms": 1937.9637529997353,
+      "status": 200,
+      "url": "/jurnal-umum?per_page=20&page=3155",
+      "valid": true
+    }
+  },
+  {
+    "kind": "REPRO125_REQUEST",
+    "data": {
+      "actual_route": "/buku-besar",
+      "bytes": 78191,
+      "connect_ms": 170.06299899992428,
+      "connects": 2,
+      "data_ms": 6006.284809000022,
+      "error": null,
+      "faults": [
+        {
+          "frames": [
+            {
+              "file": "capacity124.py",
+              "function": "execute",
+              "line": 184
+            },
+            {
+              "file": "native_pages.py",
+              "function": "execute",
+              "line": 26
+            },
+            {
+              "file": "connection.py",
+              "function": "execute",
+              "line": 304
+            }
+          ],
+          "http_status": null,
+          "phase": "sql:d9e4358f0df4c3fe2c99899106e72ff2c139dd896d9ee44d49033210dfdb8fca",
+          "sqlstate": "57014",
+          "type": "QueryCanceled"
+        },
+        {
+          "frames": [
+            {
+              "file": "capacity124.py",
+              "function": "observed_loader",
+              "line": 198
+            },
+            {
+              "file": "buku_besar_web.py",
+              "function": "load",
+              "line": 53
+            },
+            {
+              "file": "buku_besar.py",
+              "function": "details",
+              "line": 168
+            },
+            {
+              "file": "read_snapshot95.py",
+              "function": "execute",
+              "line": 45
+            },
+            {
+              "file": "capacity124.py",
+              "function": "execute",
+              "line": 184
+            },
+            {
+              "file": "native_pages.py",
+              "function": "execute",
+              "line": 26
+            },
+            {
+              "file": "connection.py",
+              "function": "execute",
+              "line": 304
+            }
+          ],
+          "http_status": null,
+          "phase": "loader",
+          "sqlstate": "57014",
+          "type": "QueryCanceled"
+        }
+      ],
+      "held": true,
+      "ms": 6009.959,
+      "request_id": "bc4320f2-0352-4ec2-830b-7719f6ebdf7d",
+      "shell_ms": 103.01021600002969,
+      "slow_sql": [
+        {
+          "ms": 290.687,
+          "sha256": "6ad8071a16464e61bdd78b20fe9af287c939b2d707c36d4cace720de522d857d"
+        },
+        {
+          "ms": 103.188,
+          "sha256": "b3e8c0fc82695af314221297e97738ac31b26303b2e71550bd97cb4d716cad42"
+        },
+        {
+          "ms": 510.504,
+          "sha256": "1a6fdbb5b84aba51e4a6a311d560a4142b35756fb81c3f130f6a6c4a41bb06f3"
+        },
+        {
+          "ms": 489.411,
+          "sha256": "c89c2700b1619fa1619f7f385aeace0b6c56a2c8fd8d41774e31e5a07e86f513"
+        },
+        {
+          "ms": 3008.982,
+          "sha256": "d9e4358f0df4c3fe2c99899106e72ff2c139dd896d9ee44d49033210dfdb8fca"
+        }
+      ],
+      "sql_calls": 33,
+      "sql_ms": 4795.085201000347,
+      "status": 200,
+      "timeouts": [
+        "SET LOCAL statement_timeout='3s'",
+        "SET LOCAL statement_timeout='3s'"
+      ],
+      "url": "/buku-besar?awal=2026-11-01&akhir=2026-11-30&akun=1110&mode=expanded&per_page=20&baris_per_page=20",
+      "valid": false
+    }
+  },
+  {
+    "kind": "REPRO125_REQUEST",
+    "data": {
+      "actual_route": "/jurnal-umum",
+      "bytes": 97946,
+      "connect_ms": 266.4644999999837,
+      "connects": 3,
+      "data_ms": 3394.312862999982,
+      "error": null,
+      "faults": [],
+      "ms": 3399.425,
+      "request_id": "af58c0c5-89b3-4e9a-8ec6-09449885b3c8",
+      "shell_ms": 191.94856799992976,
+      "slow_sql": [
+        {
+          "ms": 309.823,
+          "sha256": "6ad8071a16464e61bdd78b20fe9af287c939b2d707c36d4cace720de522d857d"
+        },
+        {
+          "ms": 786.977,
+          "sha256": "1a6fdbb5b84aba51e4a6a311d560a4142b35756fb81c3f130f6a6c4a41bb06f3"
+        },
+        {
+          "ms": 116.535,
+          "sha256": "9f95d431f272bd6d9d78fb864cf99c87c1ad9fe11854f6f9e0d533e6ccd02ee1"
+        },
+        {
+          "ms": 282.092,
+          "sha256": "9a868ede4e135415e691e79f9b43e2a6c33369628a441aaf97b6becbab1aac31"
+        }
+      ],
+      "sql_calls": 34,
+      "sql_ms": 1849.7109889999592,
+      "status": 200,
+      "url": "/jurnal-umum?per_page=20",
+      "valid": true
+    }
+  },
+  {
+    "kind": "REPRO125_REQUEST",
+    "data": {
+      "actual_route": "/jurnal-manual",
+      "bytes": 80257,
+      "connect_ms": 115.90066600001592,
+      "connects": 3,
+      "data_ms": 3680.155420999995,
+      "error": null,
+      "faults": [],
+      "ms": 3682.729,
+      "request_id": "ca5807d7-a7ab-425f-889c-45f73a935f50",
+      "shell_ms": 179.26715900000545,
+      "slow_sql": [
+        {
+          "ms": 384.069,
+          "sha256": "6ad8071a16464e61bdd78b20fe9af287c939b2d707c36d4cace720de522d857d"
+        },
+        {
+          "ms": 520.918,
+          "sha256": "1a6fdbb5b84aba51e4a6a311d560a4142b35756fb81c3f130f6a6c4a41bb06f3"
+        },
+        {
+          "ms": 884.921,
+          "sha256": "c1390b74c51795c16c9e9c6eef099eabd1c730bf650b42e9da801c1870889bcd"
+        }
+      ],
+      "sql_calls": 31,
+      "sql_ms": 2442.90094400003,
+      "status": 200,
+      "url": "/jurnal-manual?per_page=20",
+      "valid": true
+    }
+  },
+  {
+    "kind": "REPRO125_REQUEST",
+    "data": {
+      "actual_route": "/jurnal-umum",
+      "bytes": 98002,
+      "connect_ms": 196.6655119998677,
+      "connects": 3,
+      "data_ms": 3195.697987000017,
+      "error": null,
+      "faults": [],
+      "ms": 3196.925,
+      "request_id": "f3033d72-7aab-4035-b7d5-a1e9c4129e3b",
+      "shell_ms": 196.7854179999904,
+      "slow_sql": [
+        {
+          "ms": 209.267,
+          "sha256": "6ad8071a16464e61bdd78b20fe9af287c939b2d707c36d4cace720de522d857d"
+        },
+        {
+          "ms": 393.094,
+          "sha256": "1a6fdbb5b84aba51e4a6a311d560a4142b35756fb81c3f130f6a6c4a41bb06f3"
+        },
+        {
+          "ms": 212.352,
+          "sha256": "9f95d431f272bd6d9d78fb864cf99c87c1ad9fe11854f6f9e0d533e6ccd02ee1"
+        },
+        {
+          "ms": 387.696,
+          "sha256": "9a868ede4e135415e691e79f9b43e2a6c33369628a441aaf97b6becbab1aac31"
+        }
+      ],
+      "sql_calls": 34,
+      "sql_ms": 1891.3272019997294,
+      "status": 200,
+      "url": "/jurnal-umum?per_page=20&page=3155",
+      "valid": true
+    }
+  },
+  {
+    "kind": "REPRO125_REQUEST",
+    "data": {
+      "actual_route": "/buku-besar",
+      "bytes": 134518,
+      "connect_ms": 188.8276830001132,
+      "connects": 3,
+      "data_ms": 3689.8524179999868,
+      "error": null,
+      "faults": [],
+      "ms": 3691.935,
+      "request_id": "1bd8bbec-3da3-4736-8989-ecd1f6b57c75",
+      "shell_ms": 112.80985099995178,
+      "slow_sql": [
+        {
+          "ms": 201.102,
+          "sha256": "6ad8071a16464e61bdd78b20fe9af287c939b2d707c36d4cace720de522d857d"
+        },
+        {
+          "ms": 103.03,
+          "sha256": "b3e8c0fc82695af314221297e97738ac31b26303b2e71550bd97cb4d716cad42"
+        },
+        {
+          "ms": 303.964,
+          "sha256": "1a6fdbb5b84aba51e4a6a311d560a4142b35756fb81c3f130f6a6c4a41bb06f3"
+        },
+        {
+          "ms": 194.434,
+          "sha256": "c89c2700b1619fa1619f7f385aeace0b6c56a2c8fd8d41774e31e5a07e86f513"
+        },
+        {
+          "ms": 908.939,
+          "sha256": "d9e4358f0df4c3fe2c99899106e72ff2c139dd896d9ee44d49033210dfdb8fca"
+        },
+        {
+          "ms": 107.225,
+          "sha256": "9a868ede4e135415e691e79f9b43e2a6c33369628a441aaf97b6becbab1aac31"
+        }
+      ],
+      "sql_calls": 41,
+      "sql_ms": 2548.6982870002066,
+      "status": 200,
+      "timeouts": [
+        "SET LOCAL statement_timeout='3s'",
+        "SET LOCAL statement_timeout='3s'"
+      ],
+      "url": "/buku-besar?awal=2026-11-01&akhir=2026-11-30&akun=1110&mode=expanded&per_page=20&baris_per_page=20",
+      "valid": true
+    }
+  },
+  {
+    "kind": "REPRO125_REQUEST",
+    "data": {
+      "actual_route": "/jurnal-umum",
+      "bytes": 97946,
+      "connect_ms": 197.22357900013776,
+      "connects": 3,
+      "data_ms": 3611.9985830000587,
+      "error": null,
+      "faults": [],
+      "ms": 3685.481,
+      "request_id": "d9b28cf2-c78b-40cb-bc61-abdb1f05b912",
+      "shell_ms": 193.5124070000711,
+      "slow_sql": [
+        {
+          "ms": 308.24,
+          "sha256": "6ad8071a16464e61bdd78b20fe9af287c939b2d707c36d4cace720de522d857d"
+        },
+        {
+          "ms": 102.954,
+          "sha256": "b3e8c0fc82695af314221297e97738ac31b26303b2e71550bd97cb4d716cad42"
+        },
+        {
+          "ms": 802.061,
+          "sha256": "1a6fdbb5b84aba51e4a6a311d560a4142b35756fb81c3f130f6a6c4a41bb06f3"
+        },
+        {
+          "ms": 312.008,
+          "sha256": "9f95d431f272bd6d9d78fb864cf99c87c1ad9fe11854f6f9e0d533e6ccd02ee1"
+        },
+        {
+          "ms": 200.311,
+          "sha256": "9a868ede4e135415e691e79f9b43e2a6c33369628a441aaf97b6becbab1aac31"
+        }
+      ],
+      "sql_calls": 34,
+      "sql_ms": 2252.4186529999497,
+      "status": 200,
+      "url": "/jurnal-umum?per_page=20",
+      "valid": true
+    }
+  },
+  {
+    "kind": "REPRO125_REQUEST",
+    "data": {
+      "actual_route": "/jurnal-manual",
+      "bytes": 80257,
+      "connect_ms": 97.79728399996657,
+      "connects": 3,
+      "data_ms": 2893.3440160000146,
+      "error": null,
+      "faults": [],
+      "ms": 2896.17,
+      "request_id": "6ec894f0-0c5a-4770-b7d4-d50a14a4bf44",
+      "shell_ms": 98.30923200001962,
+      "slow_sql": [
+        {
+          "ms": 393.326,
+          "sha256": "6ad8071a16464e61bdd78b20fe9af287c939b2d707c36d4cace720de522d857d"
+        },
+        {
+          "ms": 479.645,
+          "sha256": "1a6fdbb5b84aba51e4a6a311d560a4142b35756fb81c3f130f6a6c4a41bb06f3"
+        },
+        {
+          "ms": 412.289,
+          "sha256": "c1390b74c51795c16c9e9c6eef099eabd1c730bf650b42e9da801c1870889bcd"
+        }
+      ],
+      "sql_calls": 31,
+      "sql_ms": 1506.6933250005832,
+      "status": 200,
+      "url": "/jurnal-manual?per_page=20",
+      "valid": true
+    }
+  },
+  {
+    "kind": "REPRO125_REQUEST",
+    "data": {
+      "actual_route": "/jurnal-umum",
+      "bytes": 98002,
+      "connect_ms": 109.96356499992999,
+      "connects": 3,
+      "data_ms": 2811.745512000016,
+      "error": null,
+      "faults": [],
+      "ms": 2812.635,
+      "request_id": "af7c60e3-2340-4384-858a-93e434274c99",
+      "shell_ms": 196.11622699994768,
+      "slow_sql": [
+        {
+          "ms": 299.278,
+          "sha256": "6ad8071a16464e61bdd78b20fe9af287c939b2d707c36d4cace720de522d857d"
+        },
+        {
+          "ms": 404.649,
+          "sha256": "1a6fdbb5b84aba51e4a6a311d560a4142b35756fb81c3f130f6a6c4a41bb06f3"
+        },
+        {
+          "ms": 493.472,
+          "sha256": "9f95d431f272bd6d9d78fb864cf99c87c1ad9fe11854f6f9e0d533e6ccd02ee1"
+        }
+      ],
+      "sql_calls": 34,
+      "sql_ms": 1433.5416950001445,
+      "status": 200,
+      "url": "/jurnal-umum?per_page=20&page=3155",
+      "valid": true
+    }
+  },
+  {
+    "kind": "REPRO125_REQUEST",
+    "data": {
+      "actual_route": "/buku-besar",
+      "bytes": 134541,
+      "connect_ms": 110.18724699988525,
+      "connects": 3,
+      "data_ms": 3129.2889389999345,
+      "error": null,
+      "faults": [],
+      "ms": 3130.117,
+      "request_id": "d46aad05-6bb7-45db-a6ca-18e5c6885925",
+      "shell_ms": 197.2263909999583,
+      "slow_sql": [
+        {
+          "ms": 211.243,
+          "sha256": "6ad8071a16464e61bdd78b20fe9af287c939b2d707c36d4cace720de522d857d"
+        },
+        {
+          "ms": 207.98,
+          "sha256": "1a6fdbb5b84aba51e4a6a311d560a4142b35756fb81c3f130f6a6c4a41bb06f3"
+        },
+        {
+          "ms": 290.989,
+          "sha256": "c89c2700b1619fa1619f7f385aeace0b6c56a2c8fd8d41774e31e5a07e86f513"
+        },
+        {
+          "ms": 905.034,
+          "sha256": "d9e4358f0df4c3fe2c99899106e72ff2c139dd896d9ee44d49033210dfdb8fca"
+        }
+      ],
+      "sql_calls": 41,
+      "sql_ms": 1907.2605729996894,
+      "status": 200,
+      "timeouts": [
+        "SET LOCAL statement_timeout='3s'",
+        "SET LOCAL statement_timeout='3s'"
+      ],
+      "url": "/buku-besar?awal=2026-11-01&akhir=2026-11-30&akun=1110&mode=expanded&per_page=20&baris_per_page=20",
+      "valid": true
+    }
+  },
+  {
+    "kind": "SCALE_CONCURRENCY",
+    "data": {
+      "closed_loop_no_think_time": true,
+      "concurrency": 5,
+      "connects": [
+        2,
+        3
+      ],
+      "errors": 2,
+      "max_ms": 7284.628,
+      "median_connect_ms": 149.812,
+      "median_sql_ms": 1937.964,
+      "n": 20,
+      "over_1s": 20,
+      "p50_ms": 3317.309,
+      "p95_ms": 6598.915,
+      "p99_ms": 7284.628,
+      "payload_max": 134541,
+      "requests_per_second": 1.211,
+      "resources_after": {
+        "cpu_usec": 852518389,
+        "memory": 255533056,
+        "throttled_usec": 71357971
+      },
+      "resources_before": {
+        "cpu_usec": 844257239,
+        "memory": 248864768,
+        "throttled_usec": 49211926
+      },
+      "roles": 2,
+      "seconds": 16.515,
+      "sql_calls": [
+        31,
+        33,
+        34,
+        41
+      ],
+      "sql_source": "real application GETs and RLS; local socket; no network RTT",
+      "statuses": {
+        "200": 20
+      }
+    }
+  },
+  {
+    "kind": "REPRO125_REQUEST",
+    "data": {
+      "actual_route": "/jurnal-umum",
+      "bytes": 97946,
+      "connect_ms": 95.58516300000974,
+      "connects": 3,
+      "data_ms": 2874.998603999984,
+      "error": null,
+      "faults": [],
+      "ms": 2879.269,
+      "request_id": "9a065502-b37f-4e6c-90f5-a5a05d66d123",
+      "shell_ms": 72.65927499997815,
+      "slow_sql": [
+        {
+          "ms": 186.524,
+          "sha256": "6ad8071a16464e61bdd78b20fe9af287c939b2d707c36d4cace720de522d857d"
+        },
+        {
+          "ms": 304.26,
+          "sha256": "1a6fdbb5b84aba51e4a6a311d560a4142b35756fb81c3f130f6a6c4a41bb06f3"
+        },
+        {
+          "ms": 195.406,
+          "sha256": "9f95d431f272bd6d9d78fb864cf99c87c1ad9fe11854f6f9e0d533e6ccd02ee1"
+        },
+        {
+          "ms": 118.334,
+          "sha256": "9a868ede4e135415e691e79f9b43e2a6c33369628a441aaf97b6becbab1aac31"
+        }
+      ],
+      "sql_calls": 34,
+      "sql_ms": 1218.6686480000617,
+      "status": 200,
+      "url": "/jurnal-umum?per_page=20",
+      "valid": true
+    }
+  },
+  {
+    "kind": "REPRO125_REQUEST",
+    "data": {
+      "actual_route": "/jurnal-manual",
+      "bytes": 80257,
+      "connect_ms": 111.03660699995999,
+      "connects": 3,
+      "data_ms": 4063.927622999927,
+      "error": null,
+      "faults": [],
+      "ms": 4066.606,
+      "request_id": "b6826808-6c66-4703-9671-ccde5d18b779",
+      "shell_ms": 162.70176399996217,
+      "slow_sql": [
+        {
+          "ms": 285.764,
+          "sha256": "6ad8071a16464e61bdd78b20fe9af287c939b2d707c36d4cace720de522d857d"
+        },
+        {
+          "ms": 688.274,
+          "sha256": "1a6fdbb5b84aba51e4a6a311d560a4142b35756fb81c3f130f6a6c4a41bb06f3"
+        },
+        {
+          "ms": 609.538,
+          "sha256": "c1390b74c51795c16c9e9c6eef099eabd1c730bf650b42e9da801c1870889bcd"
+        }
+      ],
+      "sql_calls": 31,
+      "sql_ms": 2161.7682570000625,
+      "status": 200,
+      "url": "/jurnal-manual?per_page=20",
+      "valid": true
+    }
+  },
+  {
+    "kind": "REPRO125_REQUEST",
+    "data": {
+      "actual_route": "/jurnal-umum",
+      "bytes": 98002,
+      "connect_ms": 108.93609899994772,
+      "connects": 3,
+      "data_ms": 4160.035315999949,
+      "error": null,
+      "faults": [],
+      "ms": 4162.278,
+      "request_id": "aa2a221b-e8b2-4d77-84dc-706983cf7d44",
+      "shell_ms": 171.36894800000846,
+      "slow_sql": [
+        {
+          "ms": 297.463,
+          "sha256": "6ad8071a16464e61bdd78b20fe9af287c939b2d707c36d4cace720de522d857d"
+        },
+        {
+          "ms": 690.393,
+          "sha256": "1a6fdbb5b84aba51e4a6a311d560a4142b35756fb81c3f130f6a6c4a41bb06f3"
+        },
+        {
+          "ms": 408.589,
+          "sha256": "9f95d431f272bd6d9d78fb864cf99c87c1ad9fe11854f6f9e0d533e6ccd02ee1"
+        },
+        {
+          "ms": 286.018,
+          "sha256": "9a868ede4e135415e691e79f9b43e2a6c33369628a441aaf97b6becbab1aac31"
+        }
+      ],
+      "sql_calls": 34,
+      "sql_ms": 2192.993156999478,
+      "status": 200,
+      "url": "/jurnal-umum?per_page=20&page=3155",
+      "valid": true
+    }
+  },
+  {
+    "kind": "REPRO125_REQUEST",
+    "data": {
+      "actual_route": "/buku-besar",
+      "bytes": 78191,
+      "connect_ms": 18.995654999912404,
+      "connects": 2,
+      "data_ms": 7084.092460999955,
+      "error": null,
+      "faults": [
+        {
+          "frames": [
+            {
+              "file": "capacity124.py",
+              "function": "execute",
+              "line": 184
+            },
+            {
+              "file": "native_pages.py",
+              "function": "execute",
+              "line": 26
+            },
+            {
+              "file": "connection.py",
+              "function": "execute",
+              "line": 304
+            }
+          ],
+          "http_status": null,
+          "phase": "sql:d9e4358f0df4c3fe2c99899106e72ff2c139dd896d9ee44d49033210dfdb8fca",
+          "sqlstate": "57014",
+          "type": "QueryCanceled"
+        },
+        {
+          "frames": [
+            {
+              "file": "capacity124.py",
+              "function": "observed_loader",
+              "line": 198
+            },
+            {
+              "file": "buku_besar_web.py",
+              "function": "load",
+              "line": 53
+            },
+            {
+              "file": "buku_besar.py",
+              "function": "details",
+              "line": 168
+            },
+            {
+              "file": "read_snapshot95.py",
+              "function": "execute",
+              "line": 45
+            },
+            {
+              "file": "capacity124.py",
+              "function": "execute",
+              "line": 184
+            },
+            {
+              "file": "native_pages.py",
+              "function": "execute",
+              "line": 26
+            },
+            {
+              "file": "connection.py",
+              "function": "execute",
+              "line": 304
+            }
+          ],
+          "http_status": null,
+          "phase": "loader",
+          "sqlstate": "57014",
+          "type": "QueryCanceled"
+        }
+      ],
+      "held": true,
+      "ms": 7160.816,
+      "request_id": "92e7c27b-6ce4-4a3e-aa5c-06d516cf2c6d",
+      "shell_ms": 163.24941300001683,
+      "slow_sql": [
+        {
+          "ms": 212.278,
+          "sha256": "6ad8071a16464e61bdd78b20fe9af287c939b2d707c36d4cace720de522d857d"
+        },
+        {
+          "ms": 778.48,
+          "sha256": "1a6fdbb5b84aba51e4a6a311d560a4142b35756fb81c3f130f6a6c4a41bb06f3"
+        },
+        {
+          "ms": 802.48,
+          "sha256": "c89c2700b1619fa1619f7f385aeace0b6c56a2c8fd8d41774e31e5a07e86f513"
+        },
+        {
+          "ms": 3005.594,
+          "sha256": "d9e4358f0df4c3fe2c99899106e72ff2c139dd896d9ee44d49033210dfdb8fca"
+        }
+      ],
+      "sql_calls": 33,
+      "sql_ms": 5133.494268999925,
+      "status": 200,
+      "timeouts": [
+        "SET LOCAL statement_timeout='3s'",
+        "SET LOCAL statement_timeout='3s'"
+      ],
+      "url": "/buku-besar?awal=2026-11-01&akhir=2026-11-30&akun=1110&mode=expanded&per_page=20&baris_per_page=20",
+      "valid": false
+    }
+  },
+  {
+    "kind": "REPRO125_REQUEST",
+    "data": {
+      "actual_route": "/jurnal-umum",
+      "bytes": 97946,
+      "connect_ms": 119.70686900008332,
+      "connects": 3,
+      "data_ms": 3681.7648759999884,
+      "error": null,
+      "faults": [],
+      "ms": 3682.969,
+      "request_id": "eec68a8b-505f-4dc6-b226-b0ab904b1f36",
+      "shell_ms": 170.50756699995873,
+      "slow_sql": [
+        {
+          "ms": 305.822,
+          "sha256": "6ad8071a16464e61bdd78b20fe9af287c939b2d707c36d4cace720de522d857d"
+        },
+        {
+          "ms": 505.996,
+          "sha256": "1a6fdbb5b84aba51e4a6a311d560a4142b35756fb81c3f130f6a6c4a41bb06f3"
+        },
+        {
+          "ms": 289.573,
+          "sha256": "9f95d431f272bd6d9d78fb864cf99c87c1ad9fe11854f6f9e0d533e6ccd02ee1"
+        },
+        {
+          "ms": 195.108,
+          "sha256": "9a868ede4e135415e691e79f9b43e2a6c33369628a441aaf97b6becbab1aac31"
+        }
+      ],
+      "sql_calls": 34,
+      "sql_ms": 1772.5916289998622,
+      "status": 200,
+      "url": "/jurnal-umum?per_page=20",
+      "valid": true
+    }
+  },
+  {
+    "kind": "REPRO125_REQUEST",
+    "data": {
+      "actual_route": "/jurnal-manual",
+      "bytes": 79376,
+      "connect_ms": 187.42922899991754,
+      "connects": 3,
+      "data_ms": 2493.6931700000287,
+      "error": null,
+      "faults": [],
+      "ms": 2495.454,
+      "request_id": "31f06faf-9e5f-4f9c-a973-4a7fe4b3234a",
+      "shell_ms": 100.23705100002189,
+      "slow_sql": [
+        {
+          "ms": 203.074,
+          "sha256": "6ad8071a16464e61bdd78b20fe9af287c939b2d707c36d4cace720de522d857d"
+        },
+        {
+          "ms": 101.718,
+          "sha256": "b3e8c0fc82695af314221297e97738ac31b26303b2e71550bd97cb4d716cad42"
+        },
+        {
+          "ms": 495.94,
+          "sha256": "1a6fdbb5b84aba51e4a6a311d560a4142b35756fb81c3f130f6a6c4a41bb06f3"
+        },
+        {
+          "ms": 105.673,
+          "sha256": "c1390b74c51795c16c9e9c6eef099eabd1c730bf650b42e9da801c1870889bcd"
+        }
+      ],
+      "sql_calls": 31,
+      "sql_ms": 1381.160594999642,
+      "status": 200,
+      "url": "/jurnal-manual?per_page=20",
+      "valid": true
+    }
+  },
+  {
+    "kind": "REPRO125_REQUEST",
+    "data": {
+      "actual_route": "/jurnal-umum",
+      "bytes": 98002,
+      "connect_ms": 277.6223079999909,
+      "connects": 4,
+      "data_ms": 3178.6693809999633,
+      "error": null,
+      "faults": [],
+      "ms": 3182.302,
+      "request_id": "64751354-bdea-450e-889f-8b166e5b7877",
+      "shell_ms": 188.2657390000304,
+      "slow_sql": [
+        {
+          "ms": 196.476,
+          "sha256": "6ad8071a16464e61bdd78b20fe9af287c939b2d707c36d4cace720de522d857d"
+        },
+        {
+          "ms": 407.7,
+          "sha256": "1a6fdbb5b84aba51e4a6a311d560a4142b35756fb81c3f130f6a6c4a41bb06f3"
+        },
+        {
+          "ms": 498.223,
+          "sha256": "9f95d431f272bd6d9d78fb864cf99c87c1ad9fe11854f6f9e0d533e6ccd02ee1"
+        },
+        {
+          "ms": 191.541,
+          "sha256": "9a868ede4e135415e691e79f9b43e2a6c33369628a441aaf97b6becbab1aac31"
+        }
+      ],
+      "sql_calls": 33,
+      "sql_ms": 1994.7648810002647,
+      "status": 200,
+      "url": "/jurnal-umum?per_page=20&page=3155",
+      "valid": true
+    }
+  },
+  {
+    "kind": "REPRO125_REQUEST",
+    "data": {
+      "actual_route": "/buku-besar",
+      "bytes": 78191,
+      "connect_ms": 170.71027599990884,
+      "connects": 2,
+      "data_ms": 6303.373135000015,
+      "error": null,
+      "faults": [
+        {
+          "frames": [
+            {
+              "file": "capacity124.py",
+              "function": "execute",
+              "line": 184
+            },
+            {
+              "file": "native_pages.py",
+              "function": "execute",
+              "line": 26
+            },
+            {
+              "file": "connection.py",
+              "function": "execute",
+              "line": 304
+            }
+          ],
+          "http_status": null,
+          "phase": "sql:d9e4358f0df4c3fe2c99899106e72ff2c139dd896d9ee44d49033210dfdb8fca",
+          "sqlstate": "57014",
+          "type": "QueryCanceled"
+        },
+        {
+          "frames": [
+            {
+              "file": "capacity124.py",
+              "function": "observed_loader",
+              "line": 198
+            },
+            {
+              "file": "buku_besar_web.py",
+              "function": "load",
+              "line": 53
+            },
+            {
+              "file": "buku_besar.py",
+              "function": "details",
+              "line": 168
+            },
+            {
+              "file": "read_snapshot95.py",
+              "function": "execute",
+              "line": 45
+            },
+            {
+              "file": "capacity124.py",
+              "function": "execute",
+              "line": 184
+            },
+            {
+              "file": "native_pages.py",
+              "function": "execute",
+              "line": 26
+            },
+            {
+              "file": "connection.py",
+              "function": "execute",
+              "line": 304
+            }
+          ],
+          "http_status": null,
+          "phase": "loader",
+          "sqlstate": "57014",
+          "type": "QueryCanceled"
+        }
+      ],
+      "held": true,
+      "ms": 6305.76,
+      "request_id": "acaadfb5-d9c7-4bbe-9924-7366a43c0864",
+      "shell_ms": 103.43602099999316,
+      "slow_sql": [
+        {
+          "ms": 297.384,
+          "sha256": "6ad8071a16464e61bdd78b20fe9af287c939b2d707c36d4cace720de522d857d"
+        },
+        {
+          "ms": 617.639,
+          "sha256": "1a6fdbb5b84aba51e4a6a311d560a4142b35756fb81c3f130f6a6c4a41bb06f3"
+        },
+        {
+          "ms": 789.156,
+          "sha256": "c89c2700b1619fa1619f7f385aeace0b6c56a2c8fd8d41774e31e5a07e86f513"
+        },
+        {
+          "ms": 3083.969,
+          "sha256": "d9e4358f0df4c3fe2c99899106e72ff2c139dd896d9ee44d49033210dfdb8fca"
+        }
+      ],
+      "sql_calls": 33,
+      "sql_ms": 5206.123199999524,
+      "status": 200,
+      "timeouts": [
+        "SET LOCAL statement_timeout='3s'",
+        "SET LOCAL statement_timeout='3s'"
+      ],
+      "url": "/buku-besar?awal=2026-11-01&akhir=2026-11-30&akun=1110&mode=expanded&per_page=20&baris_per_page=20",
+      "valid": false
+    }
+  },
+  {
+    "kind": "REPRO125_REQUEST",
+    "data": {
+      "actual_route": "/jurnal-umum",
+      "bytes": 97946,
+      "connect_ms": 109.59845100001075,
+      "connects": 3,
+      "data_ms": 2899.4500960000096,
+      "error": null,
+      "faults": [],
+      "ms": 2903.936,
+      "request_id": "6d8f8595-6043-48d9-8976-56b98d1e66f7",
+      "shell_ms": 108.60519000004842,
+      "slow_sql": [
+        {
+          "ms": 304.448,
+          "sha256": "6ad8071a16464e61bdd78b20fe9af287c939b2d707c36d4cace720de522d857d"
+        },
+        {
+          "ms": 100.476,
+          "sha256": "b3e8c0fc82695af314221297e97738ac31b26303b2e71550bd97cb4d716cad42"
+        },
+        {
+          "ms": 487.074,
+          "sha256": "1a6fdbb5b84aba51e4a6a311d560a4142b35756fb81c3f130f6a6c4a41bb06f3"
+        },
+        {
+          "ms": 204.778,
+          "sha256": "9f95d431f272bd6d9d78fb864cf99c87c1ad9fe11854f6f9e0d533e6ccd02ee1"
+        },
+        {
+          "ms": 208.763,
+          "sha256": "9a868ede4e135415e691e79f9b43e2a6c33369628a441aaf97b6becbab1aac31"
+        }
+      ],
+      "sql_calls": 34,
+      "sql_ms": 1713.8622499998064,
+      "status": 200,
+      "url": "/jurnal-umum?per_page=20",
+      "valid": true
+    }
+  },
+  {
+    "kind": "REPRO125_REQUEST",
+    "data": {
+      "actual_route": "/jurnal-manual",
+      "bytes": 80257,
+      "connect_ms": 268.6781050000491,
+      "connects": 3,
+      "data_ms": 3287.4645929999815,
+      "error": null,
+      "faults": [],
+      "ms": 3290.072,
+      "request_id": "2550ff5d-ba66-4434-ad3a-cdd5d6e297fd",
+      "shell_ms": 98.61709199992674,
+      "slow_sql": [
+        {
+          "ms": 304.419,
+          "sha256": "6ad8071a16464e61bdd78b20fe9af287c939b2d707c36d4cace720de522d857d"
+        },
+        {
+          "ms": 696.171,
+          "sha256": "1a6fdbb5b84aba51e4a6a311d560a4142b35756fb81c3f130f6a6c4a41bb06f3"
+        },
+        {
+          "ms": 499.809,
+          "sha256": "c1390b74c51795c16c9e9c6eef099eabd1c730bf650b42e9da801c1870889bcd"
+        }
+      ],
+      "sql_calls": 31,
+      "sql_ms": 1833.611086999781,
+      "status": 200,
+      "url": "/jurnal-manual?per_page=20",
+      "valid": true
+    }
+  },
+  {
+    "kind": "REPRO125_REQUEST",
+    "data": {
+      "actual_route": "/jurnal-umum",
+      "bytes": 79208,
+      "connect_ms": 281.4308179999898,
+      "connects": 3,
+      "data_ms": 3197.1962380000605,
+      "error": null,
+      "faults": [],
+      "ms": 3198.096,
+      "request_id": "a64e7811-5fda-4384-b42b-545c619196f6",
+      "shell_ms": 199.3461090000892,
+      "slow_sql": [
+        {
+          "ms": 479.591,
+          "sha256": "6ad8071a16464e61bdd78b20fe9af287c939b2d707c36d4cace720de522d857d"
+        },
+        {
+          "ms": 701.835,
+          "sha256": "1a6fdbb5b84aba51e4a6a311d560a4142b35756fb81c3f130f6a6c4a41bb06f3"
+        },
+        {
+          "ms": 294.917,
+          "sha256": "9f95d431f272bd6d9d78fb864cf99c87c1ad9fe11854f6f9e0d533e6ccd02ee1"
+        }
+      ],
+      "sql_calls": 31,
+      "sql_ms": 1894.97403400037,
+      "status": 200,
+      "url": "/jurnal-umum?per_page=20&page=3155",
+      "valid": true
+    }
+  },
+  {
+    "kind": "REPRO125_REQUEST",
+    "data": {
+      "actual_route": "/buku-besar",
+      "bytes": 78191,
+      "connect_ms": 103.62969100003738,
+      "connects": 2,
+      "data_ms": 6316.239738000036,
+      "error": null,
+      "faults": [
+        {
+          "frames": [
+            {
+              "file": "capacity124.py",
+              "function": "execute",
+              "line": 184
+            },
+            {
+              "file": "native_pages.py",
+              "function": "execute",
+              "line": 26
+            },
+            {
+              "file": "connection.py",
+              "function": "execute",
+              "line": 304
+            }
+          ],
+          "http_status": null,
+          "phase": "sql:d9e4358f0df4c3fe2c99899106e72ff2c139dd896d9ee44d49033210dfdb8fca",
+          "sqlstate": "57014",
+          "type": "QueryCanceled"
+        },
+        {
+          "frames": [
+            {
+              "file": "capacity124.py",
+              "function": "observed_loader",
+              "line": 198
+            },
+            {
+              "file": "buku_besar_web.py",
+              "function": "load",
+              "line": 53
+            },
+            {
+              "file": "buku_besar.py",
+              "function": "details",
+              "line": 168
+            },
+            {
+              "file": "read_snapshot95.py",
+              "function": "execute",
+              "line": 45
+            },
+            {
+              "file": "capacity124.py",
+              "function": "execute",
+              "line": 184
+            },
+            {
+              "file": "native_pages.py",
+              "function": "execute",
+              "line": 26
+            },
+            {
+              "file": "connection.py",
+              "function": "execute",
+              "line": 304
+            }
+          ],
+          "http_status": null,
+          "phase": "loader",
+          "sqlstate": "57014",
+          "type": "QueryCanceled"
+        }
+      ],
+      "held": true,
+      "ms": 6400.675,
+      "request_id": "fe47a775-cc2a-4b5b-9e76-b76322b2b9d0",
+      "shell_ms": 108.74282400004631,
+      "slow_sql": [
+        {
+          "ms": 321.626,
+          "sha256": "6ad8071a16464e61bdd78b20fe9af287c939b2d707c36d4cace720de522d857d"
+        },
+        {
+          "ms": 697.829,
+          "sha256": "1a6fdbb5b84aba51e4a6a311d560a4142b35756fb81c3f130f6a6c4a41bb06f3"
+        },
+        {
+          "ms": 695.534,
+          "sha256": "c89c2700b1619fa1619f7f385aeace0b6c56a2c8fd8d41774e31e5a07e86f513"
+        },
+        {
+          "ms": 3014.287,
+          "sha256": "d9e4358f0df4c3fe2c99899106e72ff2c139dd896d9ee44d49033210dfdb8fca"
+        }
+      ],
+      "sql_calls": 33,
+      "sql_ms": 5305.918255000051,
+      "status": 200,
+      "timeouts": [
+        "SET LOCAL statement_timeout='3s'",
+        "SET LOCAL statement_timeout='3s'"
+      ],
+      "url": "/buku-besar?awal=2026-11-01&akhir=2026-11-30&akun=1110&mode=expanded&per_page=20&baris_per_page=20",
+      "valid": false
+    }
+  },
+  {
+    "kind": "REPRO125_REQUEST",
+    "data": {
+      "actual_route": "/jurnal-umum",
+      "bytes": 97946,
+      "connect_ms": 177.3150459999897,
+      "connects": 3,
+      "data_ms": 3107.5626509999665,
+      "error": null,
+      "faults": [],
+      "ms": 3108.653,
+      "request_id": "cafa4d6b-6640-4e96-aa45-2236391d22f9",
+      "shell_ms": 117.25240999999187,
+      "slow_sql": [
+        {
+          "ms": 105.822,
+          "sha256": "6ad8071a16464e61bdd78b20fe9af287c939b2d707c36d4cace720de522d857d"
+        },
+        {
+          "ms": 103.315,
+          "sha256": "cae3a0c0c596afd976b5fb2153eb4fa0b4b5e78dc7eb24483da4ef8475ec700c"
+        },
+        {
+          "ms": 103.796,
+          "sha256": "b3e8c0fc82695af314221297e97738ac31b26303b2e71550bd97cb4d716cad42"
+        },
+        {
+          "ms": 689.857,
+          "sha256": "1a6fdbb5b84aba51e4a6a311d560a4142b35756fb81c3f130f6a6c4a41bb06f3"
+        },
+        {
+          "ms": 396.023,
+          "sha256": "9f95d431f272bd6d9d78fb864cf99c87c1ad9fe11854f6f9e0d533e6ccd02ee1"
+        },
+        {
+          "ms": 297.987,
+          "sha256": "9a868ede4e135415e691e79f9b43e2a6c33369628a441aaf97b6becbab1aac31"
+        }
+      ],
+      "sql_calls": 34,
+      "sql_ms": 2358.0289789996414,
+      "status": 200,
+      "url": "/jurnal-umum?per_page=20",
+      "valid": true
+    }
+  },
+  {
+    "kind": "REPRO125_REQUEST",
+    "data": {
+      "actual_route": "/jurnal-manual",
+      "bytes": 80257,
+      "connect_ms": 201.16805299994667,
+      "connects": 3,
+      "data_ms": 2913.1149180000193,
+      "error": null,
+      "faults": [],
+      "ms": 2914.018,
+      "request_id": "42f4628f-36e5-466a-b215-dae5f7e86a01",
+      "shell_ms": 116.11554499995691,
+      "slow_sql": [
+        {
+          "ms": 290.881,
+          "sha256": "6ad8071a16464e61bdd78b20fe9af287c939b2d707c36d4cace720de522d857d"
+        },
+        {
+          "ms": 515.235,
+          "sha256": "1a6fdbb5b84aba51e4a6a311d560a4142b35756fb81c3f130f6a6c4a41bb06f3"
+        },
+        {
+          "ms": 491.85,
+          "sha256": "c1390b74c51795c16c9e9c6eef099eabd1c730bf650b42e9da801c1870889bcd"
+        }
+      ],
+      "sql_calls": 31,
+      "sql_ms": 1967.3978889998125,
+      "status": 200,
+      "url": "/jurnal-manual?per_page=20",
+      "valid": true
+    }
+  },
+  {
+    "kind": "REPRO125_REQUEST",
+    "data": {
+      "actual_route": "/jurnal-umum",
+      "bytes": 98002,
+      "connect_ms": 106.10498899995946,
+      "connects": 3,
+      "data_ms": 3098.6483689999886,
+      "error": null,
+      "faults": [],
+      "ms": 3101.406,
+      "request_id": "faeb193f-8a02-4f7d-9500-83e0845f1a32",
+      "shell_ms": 108.34024600001158,
+      "slow_sql": [
+        {
+          "ms": 310.784,
+          "sha256": "6ad8071a16464e61bdd78b20fe9af287c939b2d707c36d4cace720de522d857d"
+        },
+        {
+          "ms": 588.526,
+          "sha256": "1a6fdbb5b84aba51e4a6a311d560a4142b35756fb81c3f130f6a6c4a41bb06f3"
+        },
+        {
+          "ms": 303.945,
+          "sha256": "9f95d431f272bd6d9d78fb864cf99c87c1ad9fe11854f6f9e0d533e6ccd02ee1"
+        }
+      ],
+      "sql_calls": 34,
+      "sql_ms": 1873.678267999594,
+      "status": 200,
+      "url": "/jurnal-umum?per_page=20&page=3155",
+      "valid": true
+    }
+  },
+  {
+    "kind": "REPRO125_REQUEST",
+    "data": {
+      "actual_route": "/buku-besar",
+      "bytes": 134518,
+      "connect_ms": 191.93665999989662,
+      "connects": 3,
+      "data_ms": 4309.403636999946,
+      "error": null,
+      "faults": [],
+      "ms": 4311.486,
+      "request_id": "e17ebefb-1e15-4861-bfbb-4fa69b42a504",
+      "shell_ms": 201.7280730000266,
+      "slow_sql": [
+        {
+          "ms": 309.176,
+          "sha256": "6ad8071a16464e61bdd78b20fe9af287c939b2d707c36d4cace720de522d857d"
+        },
+        {
+          "ms": 808.93,
+          "sha256": "1a6fdbb5b84aba51e4a6a311d560a4142b35756fb81c3f130f6a6c4a41bb06f3"
+        },
+        {
+          "ms": 397.963,
+          "sha256": "c89c2700b1619fa1619f7f385aeace0b6c56a2c8fd8d41774e31e5a07e86f513"
+        },
+        {
+          "ms": 709.199,
+          "sha256": "d9e4358f0df4c3fe2c99899106e72ff2c139dd896d9ee44d49033210dfdb8fca"
+        }
+      ],
+      "sql_calls": 41,
+      "sql_ms": 2982.0262829993,
+      "status": 200,
+      "timeouts": [
+        "SET LOCAL statement_timeout='3s'",
+        "SET LOCAL statement_timeout='3s'"
+      ],
+      "url": "/buku-besar?awal=2026-11-01&akhir=2026-11-30&akun=1110&mode=expanded&per_page=20&baris_per_page=20",
+      "valid": true
+    }
+  },
+  {
+    "kind": "REPRO125_REQUEST",
+    "data": {
+      "actual_route": "/jurnal-umum",
+      "bytes": 97946,
+      "connect_ms": 296.99033500003225,
+      "connects": 3,
+      "data_ms": 3596.141536999994,
+      "error": null,
+      "faults": [],
+      "ms": 3597.078,
+      "request_id": "b5dfe110-233c-43fa-a929-97f07f8e85ac",
+      "shell_ms": 198.1659440000385,
+      "slow_sql": [
+        {
+          "ms": 216.194,
+          "sha256": "6ad8071a16464e61bdd78b20fe9af287c939b2d707c36d4cace720de522d857d"
+        },
+        {
+          "ms": 799.001,
+          "sha256": "1a6fdbb5b84aba51e4a6a311d560a4142b35756fb81c3f130f6a6c4a41bb06f3"
+        },
+        {
+          "ms": 187.273,
+          "sha256": "9f95d431f272bd6d9d78fb864cf99c87c1ad9fe11854f6f9e0d533e6ccd02ee1"
+        },
+        {
+          "ms": 299.203,
+          "sha256": "9a868ede4e135415e691e79f9b43e2a6c33369628a441aaf97b6becbab1aac31"
+        }
+      ],
+      "sql_calls": 34,
+      "sql_ms": 2007.003554000221,
+      "status": 200,
+      "url": "/jurnal-umum?per_page=20",
+      "valid": true
+    }
+  },
+  {
+    "kind": "REPRO125_REQUEST",
+    "data": {
+      "actual_route": "/jurnal-manual",
+      "bytes": 80257,
+      "connect_ms": 171.9270810000353,
+      "connects": 3,
+      "data_ms": 2702.563042999941,
+      "error": null,
+      "faults": [],
+      "ms": 2703.489,
+      "request_id": "383fcdd6-c312-40c3-b922-a74f060732a3",
+      "shell_ms": 105.90752099994916,
+      "slow_sql": [
+        {
+          "ms": 278.677,
+          "sha256": "6ad8071a16464e61bdd78b20fe9af287c939b2d707c36d4cace720de522d857d"
+        },
+        {
+          "ms": 101.997,
+          "sha256": "b3e8c0fc82695af314221297e97738ac31b26303b2e71550bd97cb4d716cad42"
+        },
+        {
+          "ms": 505.71,
+          "sha256": "1a6fdbb5b84aba51e4a6a311d560a4142b35756fb81c3f130f6a6c4a41bb06f3"
+        },
+        {
+          "ms": 506.92,
+          "sha256": "c1390b74c51795c16c9e9c6eef099eabd1c730bf650b42e9da801c1870889bcd"
+        }
+      ],
+      "sql_calls": 31,
+      "sql_ms": 1723.2042800000045,
+      "status": 200,
+      "url": "/jurnal-manual?per_page=20",
+      "valid": true
+    }
+  },
+  {
+    "kind": "REPRO125_REQUEST",
+    "data": {
+      "actual_route": "/jurnal-umum",
+      "bytes": 98002,
+      "connect_ms": 21.978845000035108,
+      "connects": 3,
+      "data_ms": 2110.016286000018,
+      "error": null,
+      "faults": [],
+      "ms": 2110.889,
+      "request_id": "c7b2f28b-8096-4225-a0af-b32fc37eff05",
+      "shell_ms": 99.15726200006247,
+      "slow_sql": [
+        {
+          "ms": 389.575,
+          "sha256": "6ad8071a16464e61bdd78b20fe9af287c939b2d707c36d4cace720de522d857d"
+        },
+        {
+          "ms": 209.308,
+          "sha256": "1a6fdbb5b84aba51e4a6a311d560a4142b35756fb81c3f130f6a6c4a41bb06f3"
+        },
+        {
+          "ms": 288.799,
+          "sha256": "9f95d431f272bd6d9d78fb864cf99c87c1ad9fe11854f6f9e0d533e6ccd02ee1"
+        }
+      ],
+      "sql_calls": 34,
+      "sql_ms": 1264.3756190002478,
+      "status": 200,
+      "url": "/jurnal-umum?per_page=20&page=3155",
+      "valid": true
+    }
+  },
+  {
+    "kind": "REPRO125_REQUEST",
+    "data": {
+      "actual_route": "/buku-besar",
+      "bytes": 134541,
+      "connect_ms": 104.61032799992154,
+      "connects": 3,
+      "data_ms": 2399.2245110000567,
+      "error": null,
+      "faults": [],
+      "ms": 2400.172,
+      "request_id": "e94330fc-969d-4ade-bb61-cd9532481071",
+      "shell_ms": 106.39248400002543,
+      "slow_sql": [
+        {
+          "ms": 203.147,
+          "sha256": "6ad8071a16464e61bdd78b20fe9af287c939b2d707c36d4cace720de522d857d"
+        },
+        {
+          "ms": 194.967,
+          "sha256": "1a6fdbb5b84aba51e4a6a311d560a4142b35756fb81c3f130f6a6c4a41bb06f3"
+        },
+        {
+          "ms": 294.2,
+          "sha256": "c89c2700b1619fa1619f7f385aeace0b6c56a2c8fd8d41774e31e5a07e86f513"
+        },
+        {
+          "ms": 520.426,
+          "sha256": "d9e4358f0df4c3fe2c99899106e72ff2c139dd896d9ee44d49033210dfdb8fca"
+        }
+      ],
+      "sql_calls": 41,
+      "sql_ms": 1521.3091570005872,
+      "status": 200,
+      "timeouts": [
+        "SET LOCAL statement_timeout='3s'",
+        "SET LOCAL statement_timeout='3s'"
+      ],
+      "url": "/buku-besar?awal=2026-11-01&akhir=2026-11-30&akun=1110&mode=expanded&per_page=20&baris_per_page=20",
+      "valid": true
+    }
+  },
+  {
+    "kind": "SCALE_CONCURRENCY",
+    "data": {
+      "closed_loop_no_think_time": true,
+      "concurrency": 5,
+      "connects": [
+        2,
+        3,
+        4
+      ],
+      "errors": 3,
+      "max_ms": 7160.816,
+      "median_connect_ms": 119.707,
+      "median_sql_ms": 1894.974,
+      "n": 20,
+      "over_1s": 20,
+      "p50_ms": 3182.302,
+      "p95_ms": 6400.675,
+      "p99_ms": 7160.816,
+      "payload_max": 134541,
+      "requests_per_second": 1.26,
+      "resources_after": {
+        "cpu_usec": 860435864,
+        "memory": 260796416,
+        "throttled_usec": 92916167
+      },
+      "resources_before": {
+        "cpu_usec": 852519390,
+        "memory": 255533056,
+        "throttled_usec": 71357971
+      },
+      "roles": 2,
+      "seconds": 15.871,
+      "sql_calls": [
+        31,
+        33,
+        34,
+        41
+      ],
+      "sql_source": "real application GETs and RLS; local socket; no network RTT",
+      "statuses": {
+        "200": 20
+      }
+    }
+  },
+  {
+    "kind": "FOCUSED_RESULT",
+    "data": {
+      "beta_changed": false,
+      "checks": [
+        "canonical seed balanced lajur_pilot_a",
+        "RLS seed isolation lajur_pilot_a",
+        "canonical seed balanced lajur_pilot_b",
+        "RLS seed isolation lajur_pilot_b"
+      ],
+      "full_ci": false,
+      "limits": [
+        "Owned .5CPU/500MB combines application, PostgreSQL and test client unlike separate hosted services",
+        "Two existing human principals, concurrent virtual clients; not100 distinct people/tenants",
+        "Canonical legacy journal growth; commercial documents/assets/stock remain the original small fixture, not a mixed million-row workload",
+        "Cold means process/metadata first access, not OS cache eviction",
+        "Warm5 and burst20-100 observations are exploratory, not stable p99/SLA proof",
+        "No interactive browser, network RTT, real TLS or Rust report proxy claimed",
+        "1million/10million and heavy full-module scales remain unmeasured"
+      ],
+      "peak_active": 5,
+      "peak_connections": 7,
+      "peak_idle_transaction": 5,
+      "peak_lock_waits": 0,
+      "peak_memory_bytes": 499978240,
+      "pg_after": {
+        "blocks_hit": 151673413,
+        "blocks_read": 3474,
+        "commits": 3252,
+        "database_bytes": 173569727,
+        "deadlocks": 0,
+        "rollbacks": 30,
+        "temp_bytes": 438401198,
+        "temp_files": 71
+      },
+      "pg_before": {
+        "blocks_hit": 148496683,
+        "blocks_read": 1765,
+        "commits": 1059,
+        "database_bytes": 174421695,
+        "deadlocks": 0,
+        "rollbacks": 23,
+        "temp_bytes": 113968542,
+        "temp_files": 20
+      },
+      "seed_seconds": 546.847,
+      "seeded": {
+        "lajur_pilot_a": 63110,
+        "lajur_pilot_b": 20000
+      },
+      "status": "VERIFIED_REPRO125_OBSERVATIONS_NOT_LOAD_ACCEPTANCE"
+    }
+  }
+]

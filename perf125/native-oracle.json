@@ -1,0 +1,57 @@
+[
+  {
+    "kind": "LEDGER125_ORACLE_OBSERVED",
+    "data": {
+      "columns": 11,
+      "ordinals": [
+        1,
+        2,
+        3,
+        4,
+        5,
+        6,
+        7,
+        8,
+        9,
+        10,
+        11,
+        12
+      ],
+      "deltas": [
+        20,
+        50,
+        45,
+        38,
+        39,
+        41,
+        44,
+        48,
+        53,
+        59,
+        66,
+        74
+      ],
+      "totals": [
+        12
+      ]
+    }
+  },
+  {
+    "kind": "FOCUSED_RESULT",
+    "data": {
+      "beta_changed": false,
+      "default_candidate_sql_sha256": "d07bafbfb66ef9ceabd3316637d887fa7b8c2ff2b7e81d93cebf16bdcb4886a0",
+      "full_ci": false,
+      "native_cases": [
+        "12 rows preserve repeated legs and exact ordinals",
+        "independent running balance includes both same-account legs",
+        "period total retains all rows and excludes later posting",
+        "opening and whole-period summary exact",
+        "second-page carry and final running balances exact"
+      ],
+      "reused_prefix_status": "assertion reached after successful units and two-tenant seven-case loop; overall run failed on QA column index",
+      "reused_unit_and_14_parity_prefix_run": 49812016377,
+      "status": "VERIFIED_LEDGER125_INDEPENDENT_ORACLE"
+    }
+  }
+]
