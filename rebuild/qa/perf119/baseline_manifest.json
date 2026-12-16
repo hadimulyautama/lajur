@@ -7,7 +7,8 @@
     "rebuild/app/aset_susut_koreksi.py": "97758a4d2e2a487a53e3f0a48916c42057ad5a65",
     "rebuild/app/pembelian_aset65_web.py": "d3f2521d78a55be238a1e6dd99b95e1d26eb5d05",
     "rebuild/app/rekonsiliasi_bank_api.py": "b4b7d9a633ea81db9ba9b7432a11f5d4d34a9e34",
-    "rebuild/app/frontend_assets.py": "bf2fab8edb5761e0b0093af70b5d1562c91cc7eb"
+    "rebuild/app/frontend_assets.py": "bf2fab8edb5761e0b0093af70b5d1562c91cc7eb",
+    "rebuild/app/catalogue_reads118.py": "9ae44d25354035de8a6ec721a7bd693da9271375"
   },
   "unchanged_app": {
     "rebuild/app/__init__.py": "e69de29bb2d1d6434b8b29ae775ad8c2e48c5391",
@@ -90,7 +91,6 @@
     "rebuild/app/canonical_reports_web.py": "ab60028d5b78f53dd9bcc3d1cc259dfe3b4dd941",
     "rebuild/app/cash_historical_projection.py": "fcfadb7633b8c704738a82df13fb61ad4b1aa081",
     "rebuild/app/catalogue_projection111.py": "0e5bb487001d41f150a0f76258cba80013914724",
-    "rebuild/app/catalogue_reads118.py": "9ae44d25354035de8a6ec721a7bd693da9271375",
     "rebuild/app/choice_paging.py": "60b34414ec90fc24778c7c5f80dfb016697527c8",
     "rebuild/app/closing_preview_web.py": "2ef0368600c3f0b5640683effeaf4d7d9a4a8801",
     "rebuild/app/daftar_transaksi_mobile.py": "27b7aab2bb91804f836b3aaf17c261207f6127f0",

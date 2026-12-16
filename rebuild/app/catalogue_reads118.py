@@ -39,7 +39,9 @@ def _query():
             raise RuntimeError('Exact trigger membership required')
         sql = sql.replace(old, new)
     return sql
-QUERY = _query()
+UNGROUPED_QUERY = _query()
+from .catalogue_grouped119 import grouped
+QUERY = grouped(UNGROUPED_QUERY)
 
 def fill(catalogue, key):
     if key in catalogue.rows:

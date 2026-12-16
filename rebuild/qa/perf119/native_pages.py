@@ -121,7 +121,7 @@ def sample(source,label,payload):
     case=page_case(url)
     if case in seen_cases:continue
     seen_cases.add(case)
-    if case in prior_cases and not changed_or_populated(parts.path):
+    if label=='baseline'and case in prior_cases and not changed_or_populated(parts.path):
      reused.append(dict(route=route.path,url=url,reason='49746697050 exact read/source scope unchanged; only new fixture and read-path deltas execute'));continue
     # Optional date inputs retain their real UI defaults. Do not invent ISO
     # transport for older DD-MM-YYYY fields or omit required company scope.
@@ -186,15 +186,13 @@ def sample(source,label,payload):
  missing=[r for r in registered if not any(x['route']==r['path']for x in results)and not any(x['route']==r['path']for x in reused)]
  emit('MATRIX',dict(label=label,results=results,reused=reused,missing=missing,cpu_seconds=usage.ru_utime+usage.ru_stime,max_rss_kib=usage.ru_maxrss,limits=['One observation per distinct route/mode, not p95/p99','TestClient HTTP to real optimized Rust/TLS/PG where dispatched; Python identity uses owned socket seam','No browser rendering or real users; missing valid fixture rows remain NOT_TESTED']))
 
-def profile(ctx,runtime_env,passwords,ca):
+def seed_documents(ctx):
  from uuid import uuid4
  import secrets
  import psycopg
  from psycopg import sql
  from app import jurnal_umum as journals,startup76,migration_ownership_core as core
  setup=ctx['setup'];read=ctx['read'];role=ctx['role'];company=ctx['company']
- from grouped_catalogue import probe
- emit('CATALOGUE_PLAN',probe(ctx))
  role_actor=read(role,'SELECT *FROM lajur.konteks()')[0]
  day=read(role,"SELECT(clock_timestamp()AT TIME ZONE'Asia/Jakarta')::date")[0]
  roots=[]
@@ -245,13 +243,22 @@ def profile(ctx,runtime_env,passwords,ca):
  tomorrow=day+__import__('datetime').timedelta(days=1)
  prepaid_root=uuid4();recurring_root=uuid4();expense_root=uuid4();draft_expense=uuid4()
  with ctx['connect'](role)as c:
-  c.execute('BEGIN')
+  c.autocommit=False
   prepaid.store(c,prepaid_root,dict(permintaan=str(uuid4()),revisi='0',tanggal=day.isoformat(),mulai=tomorrow.isoformat(),jumlah_bulan='12',nilai='0.12',akun_aset='1420',akun_beban='5600',rekening_bayar='1110',referensi='Owned prepaid read audit',basis_pengakuan='[]',basis_penugasan=''),'buat')
+  c.commit()
+ with ctx['connect'](role)as c:
+  c.autocommit=False
   recurring.store(c,recurring_root,dict(permintaan=str(uuid4()),revisi='0',mulai=tomorrow.isoformat(),interval_bulan='1',selesai=tomorrow.isoformat(),tanpa_akhir='',nomor='',referensi='Owned recurring read audit',baris=[dict(akun='5600',deskripsi='Owned scheduled debit',debit='0.01',kredit='0'),dict(akun='1110',deskripsi='Owned scheduled credit',debit='0',kredit='0.01')]),'buat')
-  values=dict(nomor='',tanggal=day.isoformat(),referensi='Owned expense read audit',items=[dict(penerima=str(ctx['ctx']['supplier']),uraian='Owned expense line',akun_beban='5600',mode_bayar='langsung',akun_kas='1110',jatuh_tempo='',jumlah='0.01',tag=[],mode_pajak='tanpa_pajak',versi_pajak='',kredit_ppn='')])
+  c.commit()
+ values=dict(nomor='',tanggal=day.isoformat(),referensi='Owned expense read audit',items=[dict(penerima=str(ctx['ctx']['supplier']),uraian='Owned expense line',akun_beban='5600',mode_bayar='langsung',akun_kas='1110',jatuh_tempo='',jumlah='0.01',tag=[],mode_pajak='tanpa_pajak',versi_pajak='',kredit_ppn='')])
+ with ctx['connect'](role)as c:
+  c.autocommit=False
   expense.simpan_dan_posting(c,company,expense_root,0,uuid4(),values,day)
+  c.commit()
+ with ctx['connect'](role)as c:
+  c.autocommit=False
   c.execute('SELECT lajur.simpan_draf_dokumen_biaya(%s,0,%s,%s,%s,%s,%s)',(draft_expense,uuid4(),'',day,'Owned draft read audit',Jsonb(values['items'])))
-  c.execute('COMMIT')
+  c.commit()
 
  # Manual statement evidence via its existing public writer. It is evidence
  # only: no matching/save or financial posting is performed by the audit.
@@ -266,6 +273,17 @@ def profile(ctx,runtime_env,passwords,ca):
  with ctx['connect'](role)as c:bank_revision=c.execute("SELECT revisi FROM lajur.kas_bank_revisi WHERE akun='1110'").fetchone()[0]
  allocations=[dict(baris_bank=banks[i//2],jurnal=proof_ids[i],urutan=1,jumlah_minor=1)for i in range(50)]
  bank_review=dict(revision=bank_revision,allocations=allocations)
+
+ return dict(roots=roots,proof_ids=proof_ids,prepaid_root=prepaid_root,recurring_root=recurring_root,expense_root=expense_root,draft_expense=draft_expense,banks=banks,bank_review=bank_review,quote=quote,order=order,shipment=shipment,role_actor=role_actor)
+
+def profile(ctx,runtime_env,passwords,ca):
+ import secrets
+ from psycopg import sql
+ from app import startup76,migration_ownership_core as core
+ setup=ctx['setup'];read=ctx['read'];role=ctx['role'];company=ctx['company']
+ state=seed_documents(ctx)
+ roots=state['roots'];proof_ids=state['proof_ids'];prepaid_root=state['prepaid_root'];recurring_root=state['recurring_root'];expense_root=state['expense_root'];draft_expense=state['draft_expense'];banks=state['banks'];bank_review=state['bank_review'];quote=state['quote'];order=state['order'];shipment=state['shipment'];role_actor=state['role_actor']
+ emit('REUSED_CATALOGUE_PLAN',dict(run=49750445748,job=153260294826,partial_probe_passed=True,workflow_conclusion='failure',scope='31 identical canonical hashes in two tenants; grouped execution plan only',fixture_failure='expense composer was not given a fresh non-autocommit transaction'))
 
  token=secrets.token_urlsafe(40);csrf=secrets.token_urlsafe(40)
  with setup.admin()as c:
