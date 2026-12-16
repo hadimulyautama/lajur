@@ -55,7 +55,7 @@ class BiayaTerutangStream(IsolatedAsyncioTestCase):
             self.assertIn('Coba lagi', second)
             self.assertIn('href="/biaya-terutang?q=alat"', second)
             self.assertNotIn('do-not-show', second)
-            self.assertNotIn('#page-scaffold{display:none}', second)
+            self.assertIn('#loading-state,#page-scaffold{display:none}', second)
 
     async def test_empty_company_and_empty_filter_have_distinct_messages(self):
         with patch.object(utang, 'daftar', return_value=[]):
