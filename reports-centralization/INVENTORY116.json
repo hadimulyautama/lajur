@@ -1,0 +1,599 @@
+[
+  {
+    "path": "rebuild/app/arus_kas_provenance_tampilan.py",
+    "sha": "f4de2c767c59e21541449c08eb467ab8f0cc3193",
+    "lines": [
+      {
+        "n": 19,
+        "line": "    if type(report)is not Report:raise ValueError('Laporan sumber tidak sah.')"
+      }
+    ]
+  },
+  {
+    "path": "rebuild/app/arus_kas_tampilan.py",
+    "sha": "bb2fddaa6ca9908ed0eb70bfbd02d46427172f20",
+    "lines": [
+      {
+        "n": 7,
+        "line": "    if type(report)is not Report:raise ValueError('Laporan tidak sah.')"
+      }
+    ]
+  },
+  {
+    "path": "rebuild/app/aset_bukti_web.py",
+    "sha": "2ad80f6b26d1339e8d1fedf6d7a940649ba424a6",
+    "lines": []
+  },
+  {
+    "path": "rebuild/app/aset_nonstok_web.py",
+    "sha": "93e61f2556fe0638a1a37e48f9f47b99baf9cc30",
+    "lines": []
+  },
+  {
+    "path": "rebuild/app/aset_penawaran_web.py",
+    "sha": "9c44a5eb9fe2d3c6e7225b9913e8233815d17a10",
+    "lines": []
+  },
+  {
+    "path": "rebuild/app/aset_penerimaan_web.py",
+    "sha": "442163610660c75df915144d35e37cd333e7c13f",
+    "lines": []
+  },
+  {
+    "path": "rebuild/app/aset_pengaturan62_web.py",
+    "sha": "85dff0572b43ed23595b0c2c2bd5b4ad3e6be9a5",
+    "lines": []
+  },
+  {
+    "path": "rebuild/app/aset_register_web.py",
+    "sha": "6e71689e27b3f22406a3d41dd4eac84517376525",
+    "lines": []
+  },
+  {
+    "path": "rebuild/app/aset_susut_koreksi_web.py",
+    "sha": "67ba28850ea8e20179f4a5d6aef92e95b8e43e3f",
+    "lines": []
+  },
+  {
+    "path": "rebuild/app/aset_susut_posting_web.py",
+    "sha": "9a3cf21941ae3c1ce2b3b1fd030d83dfea2a4e93",
+    "lines": []
+  },
+  {
+    "path": "rebuild/app/aset_susut_web.py",
+    "sha": "4e3b277194aa6cff850ea3715b0e2ae5e4b8ba35",
+    "lines": []
+  },
+  {
+    "path": "rebuild/app/aset_ui_web.py",
+    "sha": "e4c0f583db98d43a8af884385485bbe33f8b8dcc",
+    "lines": [
+      {
+        "n": 158,
+        "line": "    body+='<details><summary>Pelaksanaan Sistem</summary><p>'+escape(worker.get('label','Laporan Sistem belum tersedia'))+'</p>'"
+      },
+      {
+        "n": 159,
+        "line": "    if worker.get('diperiksa_pada'):body+='<p>Dicatat '+escape(day(worker['diperiksa_pada']))+'. Laporan terakhir ini tidak memastikan Sistem masih sehat saat ini.</p>'"
+      }
+    ]
+  },
+  {
+    "path": "rebuild/app/asset_adjustment_web.py",
+    "sha": "38e1df829b07778d08b6e19d39a9b55c069af6f8",
+    "lines": []
+  },
+  {
+    "path": "rebuild/app/biaya69_tampilan.py",
+    "sha": "34c6fb833a6e29460be6e85a7e53b45b5959138c",
+    "lines": []
+  },
+  {
+    "path": "rebuild/app/biaya_berulang58_tampilan.py",
+    "sha": "475f9f16ea5d131ee125e86ec9a721279c055008",
+    "lines": []
+  },
+  {
+    "path": "rebuild/app/biaya_berulang58_web.py",
+    "sha": "812da5aeb9e41997ae9bba3bdf855268dfad70a7",
+    "lines": []
+  },
+  {
+    "path": "rebuild/app/biaya_dimuka_penanggung_tampilan.py",
+    "sha": "6622e84250c7bb09337f7711a7b217ca4f561d27",
+    "lines": []
+  },
+  {
+    "path": "rebuild/app/biaya_dimuka_penanggung_web.py",
+    "sha": "92764dbac9dc430a72eb57fd18dde470c3d4c7c1",
+    "lines": []
+  },
+  {
+    "path": "rebuild/app/biaya_dimuka_tampilan.py",
+    "sha": "56875b5884add83deea511d1ce833dd604237eeb",
+    "lines": []
+  },
+  {
+    "path": "rebuild/app/biaya_dimuka_web.py",
+    "sha": "1d3f4c66ce0d425fe3680a5d5c33f09732ae7659",
+    "lines": []
+  },
+  {
+    "path": "rebuild/app/biaya_nav.py",
+    "sha": "e6da17a99aba60652408966317ad6a92bee4ac4b",
+    "lines": []
+  },
+  {
+    "path": "rebuild/app/biaya_terutang_web.py",
+    "sha": "da2e03beb50d46b0336085bdaa48d40db5611f4e",
+    "lines": [
+      {
+        "n": 180,
+        "line": "                f'<a href=\"{BASE}/laporan\">Laporan utang pemasok</a></div>'"
+      },
+      {
+        "n": 355,
+        "line": "    scope='<p class=\"hint\">Laporan ini hanya mencakup Biaya terutang lama, belum termasuk Biaya multibaris dan Pembelian Barang.</p>'"
+      }
+    ]
+  },
+  {
+    "path": "rebuild/app/buku_besar_tampilan.py",
+    "sha": "095f7203f4e9b15207720ed335b8936e5e46b677",
+    "lines": []
+  },
+  {
+    "path": "rebuild/app/buku_besar_web.py",
+    "sha": "c3bf45f621f2b543c59fdc9bfbe699945a934759",
+    "lines": []
+  },
+  {
+    "path": "rebuild/app/canonical_reports_web.py",
+    "sha": "ab60028d5b78f53dd9bcc3d1cc259dfe3b4dd941",
+    "lines": [
+      {
+        "n": 9,
+        "line": "def held():return api.error('unavailable','Laporan belum terhubung ke kontrak terverifikasi.',503)"
+      }
+    ]
+  },
+  {
+    "path": "rebuild/app/closing_preview_web.py",
+    "sha": "2ef0368600c3f0b5640683effeaf4d7d9a4a8801",
+    "lines": []
+  },
+  {
+    "path": "rebuild/app/dokumen_biaya_cetak_tampilan.py",
+    "sha": "afd9a25c15755e51d11cc497a3ed7658ac4b11ca",
+    "lines": []
+  },
+  {
+    "path": "rebuild/app/dokumen_biaya_draf_web.py",
+    "sha": "d3f56df23180cb1a26e4cb445112c7559449698b",
+    "lines": [
+      {
+        "n": 78,
+        "line": "       '<details class=\"biaya-history\"><summary>Laporan dan riwayat</summary><div class=\"biaya-toolbar\"><a href=\"'+URL+'/laporan\">Saldo utang per item</a><a href=\"/biaya/riwayat-dihapus\">Riwayat dihapus</a><a href=\"/biaya-terutang\">Biaya format sebelumnya</a></div></details></div>')"
+      },
+      {
+        "n": 607,
+        "line": "        +'<details class=\"panel biaya-history\"><summary>Jurnal dan saldo sampai tanggal</summary><p><a href=\"/jurnal/'+str(row[5])+'\">'+escape(numbers.get(row[5],'Lihat jurnal biaya'))+'</a> · <a href=\"'+URL+'/laporan\">Laporan saldo utang</a></p><p>Sisa di atas memakai seluruh pembayaran dan pembatalan yang sudah tercatat. Laporan saldo utang tersedia untuk tanggal tertentu.</p></details></div>'+mobile.SCRIPT)"
+      }
+    ]
+  },
+  {
+    "path": "rebuild/app/dokumen_biaya_hapus_web.py",
+    "sha": "3821b346d692aeddf757731e1bcbf0cddc4814f1",
+    "lines": []
+  },
+  {
+    "path": "rebuild/app/dokumen_biaya_koreksi_web.py",
+    "sha": "1edad521c98cc1ca5b74130c2ce74cc915d390d0",
+    "lines": []
+  },
+  {
+    "path": "rebuild/app/dp_pemesanan_tampilan.py",
+    "sha": "40f5954d7ce76c3c7b86f6f18392dc6bd7a43bb5",
+    "lines": []
+  },
+  {
+    "path": "rebuild/app/dp_pemesanan_web.py",
+    "sha": "dc852a38901379823caa8c14c084fb7f90c22ccd",
+    "lines": []
+  },
+  {
+    "path": "rebuild/app/faktur_hapus_web.py",
+    "sha": "7c1b718beb10e55d8bbb595235a08d4a30e5ee4e",
+    "lines": []
+  },
+  {
+    "path": "rebuild/app/faktur_jasa_web.py",
+    "sha": "6929152908632bff6a56781ee6eba7db3780c1da",
+    "lines": []
+  },
+  {
+    "path": "rebuild/app/faktur_koreksi_web.py",
+    "sha": "2628d6417d4f1e0a55353d11751b28ab54a1e35f",
+    "lines": []
+  },
+  {
+    "path": "rebuild/app/header_navigasi.py",
+    "sha": "7417282ad6d37aadaee04663160920447e55d392",
+    "lines": [
+      {
+        "n": 112,
+        "line": "    if path=='/laporan':return '/laporan',[('', 'Laporan')]"
+      },
+      {
+        "n": 114,
+        "line": "    if path in report_labels:return path,[('/laporan','Laporan'),('',report_labels[path])]"
+      },
+      {
+        "n": 244,
+        "line": "                 'impor': 'Impor', 'laporan': 'Laporan', 'pengaturan': 'Pengaturan',"
+      }
+    ]
+  },
+  {
+    "path": "rebuild/app/jurnal_berulang_tampilan.py",
+    "sha": "82578d7870804cacca8955fdf24c8606bfe59d2a",
+    "lines": []
+  },
+  {
+    "path": "rebuild/app/jurnal_berulang_web.py",
+    "sha": "6df9b96f7185b375fd1aff1ebea98c0173dfd275",
+    "lines": []
+  },
+  {
+    "path": "rebuild/app/jurnal_umum_tampilan.py",
+    "sha": "48f16846a4a8269f4c08874f0de37ec52d696752",
+    "lines": []
+  },
+  {
+    "path": "rebuild/app/jurnal_umum_web.py",
+    "sha": "a51476e02f0720a2bd75785aba6b684c597b49c4",
+    "lines": []
+  },
+  {
+    "path": "rebuild/app/kas_bank_web.py",
+    "sha": "3bc47424e8b6712be48d2488922952c28b60d9e1",
+    "lines": [
+      {
+        "n": 41,
+        "line": "        ledger='<a href=\"/buku-besar?'+escape(query,quote=True)+'\">'+('Buku Besar'if reconciliation else label)+'</a>'"
+      }
+    ]
+  },
+  {
+    "path": "rebuild/app/komersial_tampilan.py",
+    "sha": "f89e1e7d27ad3c3f1452fa3d6af1d6de8574493c",
+    "lines": []
+  },
+  {
+    "path": "rebuild/app/kontak_web.py",
+    "sha": "9ed2f18582de88e774960d725e345458c62dbe39",
+    "lines": []
+  },
+  {
+    "path": "rebuild/app/konversi_koreksi_tampilan.py",
+    "sha": "cbed1e240ec4d6f2242ebedce2d3a4a89da8ed5d",
+    "lines": []
+  },
+  {
+    "path": "rebuild/app/konversi_koreksi_web.py",
+    "sha": "b85afeb7266dcd3923f024f88ec3cbd1dbbc55dc",
+    "lines": []
+  },
+  {
+    "path": "rebuild/app/konversi_samping_tampilan.py",
+    "sha": "c46d0030034d41552200720ab95455dbdb2728de",
+    "lines": []
+  },
+  {
+    "path": "rebuild/app/konversi_tampilan.py",
+    "sha": "65f0c9ec858911551592a63a3517ff6bdbb6e53a",
+    "lines": [
+      {
+        "n": 150,
+        "line": "    return '<div class=\"inventory conversion\"><section class=\"panel\"><h2>'+text(row['nomor'])+'</h2><dl><dt>Tanggal</dt><dd>'+text(tanggal_tampil(row['tanggal']))+'</dd><dt>Formula</dt><dd>'+text(s['formula']['sku'])+' · '+text(s['formula']['nama'])+' · versi '+text(s['formula']['revisi'])+'</dd><dt>Gudang</dt><dd>'+text(s['gudang']['kode'])+' · '+text(s['gudang']['nama'])+'</dd><dt>Referensi</dt><dd>'+text(row['referensi'] or '—')+'</dd></dl><p><a href=\"'+BASE+'/'+text(row['id'])+'/sumber\">Telusuri biaya bahan</a></p>'+impact(s,posted=True,conversion_id=row['id'])+('<p><a href=\"/jurnal/'+str(journal)+'\">Buka jurnal</a></p>' if journal else '<p>Tidak ada jurnal karena nilai bersih antar akun nol.</p>')+'<p><a href=\"/persediaan/kartu-stok\">Buka Kartu Stok</a></p><p>Dicatat '+text(waktu_tampil(row['waktu']))+'. Sumber biaya dan versi formula dipertahankan. Ubah/Hapus konversi belum tersedia pada tahap ini.</p></section></div>'"
+      }
+    ]
+  },
+  {
+    "path": "rebuild/app/konversi_web.py",
+    "sha": "d6620844b7c9163784bfd3a1e343eda1a0b8c801",
+    "lines": []
+  },
+  {
+    "path": "rebuild/app/laba_rugi_web.py",
+    "sha": "1dc0278849b842835a468ce8f26c4b9f9484a9f8",
+    "lines": []
+  },
+  {
+    "path": "rebuild/app/lot_conversion_web.py",
+    "sha": "c470c8264795e488a289ef67072b31ba3603f31c",
+    "lines": []
+  },
+  {
+    "path": "rebuild/app/manufaktur_tampilan.py",
+    "sha": "88d10a13ac4364aaa54a85cd1562bd3f4b5a0b2b",
+    "lines": []
+  },
+  {
+    "path": "rebuild/app/manufaktur_web.py",
+    "sha": "3582e7e06755a3323ff99c67cf3e4748b2947cea",
+    "lines": []
+  },
+  {
+    "path": "rebuild/app/navigasi_halaman.py",
+    "sha": "1465b817d9cc04d1ad5c6b631dde919b2328b7fb",
+    "lines": []
+  },
+  {
+    "path": "rebuild/app/neraca_saldo_web.py",
+    "sha": "18cd69a71911d61c0a588e3b44cb7d3914a59a7c",
+    "lines": []
+  },
+  {
+    "path": "rebuild/app/neraca_tampilan.py",
+    "sha": "88ad48410b3730ca68304a62a103a557239f8ef9",
+    "lines": [
+      {
+        "n": 12,
+        "line": "    if type(report)is not Report:raise ValueError('Laporan tidak sah.')"
+      }
+    ]
+  },
+  {
+    "path": "rebuild/app/pajak_pasangan_tampilan.py",
+    "sha": "50f7590c5c80f8e94d0edfb2e90144c63e872eec",
+    "lines": []
+  },
+  {
+    "path": "rebuild/app/pajak_tampilan.py",
+    "sha": "b85e96159a4c2480e54b4d6e48b93a411db66897",
+    "lines": []
+  },
+  {
+    "path": "rebuild/app/pajak_web.py",
+    "sha": "258251cf5d931fcf1abb8a214cfa9d2a90b009bc",
+    "lines": []
+  },
+  {
+    "path": "rebuild/app/pembelian_aset65_web.py",
+    "sha": "d3f2521d78a55be238a1e6dd99b95e1d26eb5d05",
+    "lines": []
+  },
+  {
+    "path": "rebuild/app/pembelian_bayar_tampilan.py",
+    "sha": "14f770b3459ad7be70ad51b03ad2dba4c205a28a",
+    "lines": []
+  },
+  {
+    "path": "rebuild/app/pembelian_bayar_web.py",
+    "sha": "6b0265b2c3688b018206b3e0d41e3549c5e4ea05",
+    "lines": []
+  },
+  {
+    "path": "rebuild/app/pembelian_navigasi67.py",
+    "sha": "9589c13a9bd066e2b43822b80be3cdaa00963492",
+    "lines": []
+  },
+  {
+    "path": "rebuild/app/pembelian_ppn60_web.py",
+    "sha": "89b45f561fd16b39c2ce10cbfa6d8c00c01182b8",
+    "lines": []
+  },
+  {
+    "path": "rebuild/app/pembelian_ppn_aset66_tampilan.py",
+    "sha": "56195e3661f2a61b12197128fa8caf57f4be7825",
+    "lines": []
+  },
+  {
+    "path": "rebuild/app/pembelian_web.py",
+    "sha": "018022e983e44f4b7140c12bbe2a5c3c68042cd7",
+    "lines": []
+  },
+  {
+    "path": "rebuild/app/pemesanan_tampilan.py",
+    "sha": "f3ba4b75d5962e161ab8341c009292dc816a6be5",
+    "lines": []
+  },
+  {
+    "path": "rebuild/app/pemesanan_web.py",
+    "sha": "3feb4eb53e104f497b56d14f81a28003205c52a0",
+    "lines": []
+  },
+  {
+    "path": "rebuild/app/pemulihan_web.py",
+    "sha": "6cf87a9a72c085bfec33c33682a2046d02d75b17",
+    "lines": []
+  },
+  {
+    "path": "rebuild/app/penawaran_tampilan.py",
+    "sha": "e890f97ba0219a710cdba0559dbac39e1a9a952d",
+    "lines": []
+  },
+  {
+    "path": "rebuild/app/penawaran_web.py",
+    "sha": "0e6b112ad88296f50c73b638ac0cfd685f71b1d0",
+    "lines": []
+  },
+  {
+    "path": "rebuild/app/penerimaan_koreksi_web.py",
+    "sha": "5e011b7aaf52399bd3543396fc9ad31def4d5e13",
+    "lines": []
+  },
+  {
+    "path": "rebuild/app/pengadaan67_web.py",
+    "sha": "2882217ed96eca73b2388521401f2f8950bcdaf1",
+    "lines": []
+  },
+  {
+    "path": "rebuild/app/pengiriman_tampilan.py",
+    "sha": "beb38ba8bd7fdb350e17c00109f2396426f310a5",
+    "lines": []
+  },
+  {
+    "path": "rebuild/app/pengiriman_web.py",
+    "sha": "787824b837999756e82de92ab5d2a95bc0691969",
+    "lines": []
+  },
+  {
+    "path": "rebuild/app/penjualan_barang_tampilan.py",
+    "sha": "b4cc75a7bbd3730b5208518f12345aba2248e202",
+    "lines": []
+  },
+  {
+    "path": "rebuild/app/penjualan_barang_web.py",
+    "sha": "999ebe13c85840ccf8607a51fe15814edbaa791d",
+    "lines": []
+  },
+  {
+    "path": "rebuild/app/penjualan_navigasi.py",
+    "sha": "c1790cfb9b004aa077e7f204aa86745dfd8c1075",
+    "lines": [
+      {
+        "n": 40,
+        "line": "    report=('<span aria-current=\"page\">Umur Piutang</span>' if current=='piutang' else '<a href=\"/penjualan/piutang\">Umur Piutang<span aria-hidden=\"true\">→</span></a>')"
+      },
+      {
+        "n": 41,
+        "line": "    nav='<div class=\"sales-type-report\">'+types+'<nav class=\"sales-reports\" aria-label=\"Laporan Penjualan\"><p>Laporan</p>'+report+'</nav></div>'"
+      }
+    ]
+  },
+  {
+    "path": "rebuild/app/period_control_web.py",
+    "sha": "51aeacb7e6edc90e5595f02bd0c6d28474288e62",
+    "lines": []
+  },
+  {
+    "path": "rebuild/app/persediaan_web.py",
+    "sha": "473afd9994a4cc913d0b84fdb7c11995e751c1a1",
+    "lines": []
+  },
+  {
+    "path": "rebuild/app/produk_web.py",
+    "sha": "62e7e56591f57ea5e08db8172d356c75048dd436",
+    "lines": []
+  },
+  {
+    "path": "rebuild/app/purchasing_web.py",
+    "sha": "d46e2e720ada8f18e5dfa1440409b52f8e0582d9",
+    "lines": []
+  },
+  {
+    "path": "rebuild/app/receiving_web.py",
+    "sha": "a22f4460f30fadd961c2a5d3c93923dc8b6e8acd",
+    "lines": []
+  },
+  {
+    "path": "rebuild/app/rekonsiliasi_bank_tampilan.py",
+    "sha": "8ec028c1be45bb6aa61ad678b032d9ba7409e88a",
+    "lines": []
+  },
+  {
+    "path": "rebuild/app/rekonsiliasi_bank_web.py",
+    "sha": "c762ce951bbcc3598082550151c65ccaaa172230",
+    "lines": []
+  },
+  {
+    "path": "rebuild/app/report_catalog_web.py",
+    "sha": "4969d304743c5f55159c5104b6f9972e06c41555",
+    "lines": [
+      {
+        "n": 23,
+        "line": " ('utang-biaya-lama','Saldo Biaya Terdahulu','Biaya','Laporan biaya dari format sebelumnya.','/biaya-terutang/laporan','legacy_expense'),"
+      },
+      {
+        "n": 41,
+        "line": "  if not match:raise HTTPException(409,'Perusahaan berubah. Buka kembali Laporan.')"
+      },
+      {
+        "n": 66,
+        "line": " response=web._page('Laporan',content(active,reports(request),q,category),active)"
+      },
+      {
+        "n": 67,
+        "line": " if web._session(request)!=active:raise HTTPException(409,'Perusahaan atau sesi berubah. Buka kembali Laporan.')"
+      }
+    ]
+  },
+  {
+    "path": "rebuild/app/saldo_awal_web.py",
+    "sha": "478260ba18c7d3bbaea634b348333932217a4064",
+    "lines": [
+      {
+        "n": 315,
+        "line": "        intro+='<a href=\"/persediaan/kartu-stok?gudang='+str(row['gudang'])+'&tanggal='+tanggal_tampil(row['tanggal'])+'\">Kartu Stok</a></div>'"
+      },
+      {
+        "n": 387,
+        "line": "        href='/persediaan/kartu-stok?'+urlencode(dict(gudang=warehouse_id,barang=product_id,tanggal=display_date))"
+      },
+      {
+        "n": 422,
+        "line": "        body+='<p>Rincian pergerakan, sumber dokumen, jurnal dan rekonsiliasi tetap tersedia di <a href=\"/persediaan/kartu-stok?'+text(urlencode(dict(gudang=gudang,barang=barang,tanggal=display_date)))+'\">Riwayat Mutasi</a>.</p></section></div>'"
+      }
+    ]
+  },
+  {
+    "path": "rebuild/app/sales_returns_web.py",
+    "sha": "9fa0107f3ba4ed2a7b4077611bd526c86b9a9a4d",
+    "lines": []
+  },
+  {
+    "path": "rebuild/app/tagihan47_aksi_web.py",
+    "sha": "8786b3ab100835a39cee7deb208bb094a2dc64cb",
+    "lines": []
+  },
+  {
+    "path": "rebuild/app/tagihan47_tampilan.py",
+    "sha": "91c713b139d202e08119af446c095922ea95b20e",
+    "lines": []
+  },
+  {
+    "path": "rebuild/app/tagihan47_web.py",
+    "sha": "5effff667af459bf645dd9a248b392616d48bfde",
+    "lines": []
+  },
+  {
+    "path": "rebuild/app/tampilan_tanggal.py",
+    "sha": "ba3125a692e833681f1f12a32d116273ab0b3d6f",
+    "lines": []
+  },
+  {
+    "path": "rebuild/app/transfer_koreksi_web.py",
+    "sha": "1c2212c47db1b3553d3ca0c53260c8e7ea2d83e6",
+    "lines": []
+  },
+  {
+    "path": "rebuild/app/transfer_web.py",
+    "sha": "c8d1e3c4e04860666ea5e3f61c2d5cae9a49274f",
+    "lines": [
+      {
+        "n": 364,
+        "line": "        body+='<div class=\"transfer-actions\"><a href=\"/persediaan/kartu-stok?gudang='+str(row['gudang_asal'])+'&amp;barang='+str(row['produk'])+'&amp;tanggal='+tanggal_tampil(row['tanggal'])+'\">Kartu Stok asal pada tanggal transfer</a><a href=\"/persediaan/kartu-stok?gudang='+str(row['gudang_tujuan'])+'&amp;barang='+str(row['produk'])+'&amp;tanggal='+tanggal_tampil(row['tanggal'])+'\">Kartu Stok tujuan pada tanggal transfer</a><a href=\"'+BASE+'\">Daftar transfer</a></div>'"
+      }
+    ]
+  },
+  {
+    "path": "rebuild/app/web.py",
+    "sha": "767ada2af8934dc458206b5a2b13fd6418850d27",
+    "lines": [
+      {
+        "n": 108,
+        "line": "    ledger_nav = '<a href=\"/akun\">Daftar Akun</a><a href=\"/buku-besar\">Buku Besar</a><a href=\"/kas-bank\">Kas &amp; Bank</a>' if _posting_enabled() else '<span class=\"unavailable\">Daftar Akun · belum aktif</span><span class=\"unavailable\">Buku Besar · belum aktif</span>'"
+      },
+      {
+        "n": 109,
+        "line": "    report_nav = '<span class=\"nav-title\">Laporan</span><a href=\"/laporan\">Semua Laporan</a>' if _posting_enabled() else ''"
+      },
+      {
+        "n": 618,
+        "line": "            actions='<a href=\"/akun/'+escape(r[0],quote=True)+'/ubah\">Ubah</a>'+('<br><a href=\"/buku-besar?'+escape(urlencode(dict(akun=r[0],mode='expanded')),quote=True)+'\">Buku Besar</a>'if os.environ.get('LAJUR_BUKU_BESAR_ENABLED')=='1'else'')"
+      }
+    ]
+  }
+]

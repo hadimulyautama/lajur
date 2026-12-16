@@ -1,0 +1,91 @@
+{
+  "status": "READ_ONLY_AUDIT_COMPLETE_IMPLEMENTATION_PENDING_SEPARATE_PATCH",
+  "base": "69c4f0b96fdc16772047621981d6cc8d1cf15c4f",
+  "pages_reviewed": 94,
+  "findings": [
+    {
+      "path": "rebuild/app/biaya_terutang_web.py",
+      "sha": "da2e03beb50d46b0336085bdaa48d40db5611f4e",
+      "lines": [
+        {
+          "n": 180,
+          "line": "                f'<a href=\"{BASE}/laporan\">Laporan utang pemasok</a></div>'"
+        },
+        {
+          "n": 355,
+          "line": "    scope='<p class=\"hint\">Laporan ini hanya mencakup Biaya terutang lama, belum termasuk Biaya multibaris dan Pembelian Barang.</p>'"
+        }
+      ]
+    },
+    {
+      "path": "rebuild/app/dokumen_biaya_draf_web.py",
+      "sha": "d3f56df23180cb1a26e4cb445112c7559449698b",
+      "lines": [
+        {
+          "n": 78,
+          "line": "       '<details class=\"biaya-history\"><summary>Laporan dan riwayat</summary><div class=\"biaya-toolbar\"><a href=\"'+URL+'/laporan\">Saldo utang per item</a><a href=\"/biaya/riwayat-dihapus\">Riwayat dihapus</a><a href=\"/biaya-terutang\">Biaya format sebelumnya</a></div></details></div>')"
+        },
+        {
+          "n": 607,
+          "line": "        +'<details class=\"panel biaya-history\"><summary>Jurnal dan saldo sampai tanggal</summary><p><a href=\"/jurnal/'+str(row[5])+'\">'+escape(numbers.get(row[5],'Lihat jurnal biaya'))+'</a> · <a href=\"'+URL+'/laporan\">Laporan saldo utang</a></p><p>Sisa di atas memakai seluruh pembayaran dan pembatalan yang sudah tercatat. Laporan saldo utang tersedia untuk tanggal tertentu.</p></details></div>'+mobile.SCRIPT)"
+        }
+      ]
+    },
+    {
+      "path": "rebuild/app/penjualan_navigasi.py",
+      "sha": "c1790cfb9b004aa077e7f204aa86745dfd8c1075",
+      "lines": [
+        {
+          "n": 40,
+          "line": "    report=('<span aria-current=\"page\">Umur Piutang</span>' if current=='piutang' else '<a href=\"/penjualan/piutang\">Umur Piutang<span aria-hidden=\"true\">→</span></a>')"
+        },
+        {
+          "n": 41,
+          "line": "    nav='<div class=\"sales-type-report\">'+types+'<nav class=\"sales-reports\" aria-label=\"Laporan Penjualan\"><p>Laporan</p>'+report+'</nav></div>'"
+        }
+      ]
+    },
+    {
+      "path": "rebuild/app/saldo_awal_web.py",
+      "sha": "478260ba18c7d3bbaea634b348333932217a4064",
+      "lines": [
+        {
+          "n": 315,
+          "line": "        intro+='<a href=\"/persediaan/kartu-stok?gudang='+str(row['gudang'])+'&tanggal='+tanggal_tampil(row['tanggal'])+'\">Kartu Stok</a></div>'"
+        },
+        {
+          "n": 387,
+          "line": "        href='/persediaan/kartu-stok?'+urlencode(dict(gudang=warehouse_id,barang=product_id,tanggal=display_date))"
+        },
+        {
+          "n": 422,
+          "line": "        body+='<p>Rincian pergerakan, sumber dokumen, jurnal dan rekonsiliasi tetap tersedia di <a href=\"/persediaan/kartu-stok?'+text(urlencode(dict(gudang=gudang,barang=barang,tanggal=display_date)))+'\">Riwayat Mutasi</a>.</p></section></div>'"
+        }
+      ]
+    },
+    {
+      "path": "rebuild/app/web.py",
+      "sha": "767ada2af8934dc458206b5a2b13fd6418850d27",
+      "lines": [
+        {
+          "n": 108,
+          "line": "    ledger_nav = '<a href=\"/akun\">Daftar Akun</a><a href=\"/buku-besar\">Buku Besar</a><a href=\"/kas-bank\">Kas &amp; Bank</a>' if _posting_enabled() else '<span class=\"unavailable\">Daftar Akun · belum aktif</span><span class=\"unavailable\">Buku Besar · belum aktif</span>'"
+        },
+        {
+          "n": 109,
+          "line": "    report_nav = '<span class=\"nav-title\">Laporan</span><a href=\"/laporan\">Semua Laporan</a>' if _posting_enabled() else ''"
+        },
+        {
+          "n": 618,
+          "line": "            actions='<a href=\"/akun/'+escape(r[0],quote=True)+'/ubah\">Ubah</a>'+('<br><a href=\"/buku-besar?'+escape(urlencode(dict(akun=r[0],mode='expanded')),quote=True)+'\">Buku Besar</a>'if os.environ.get('LAJUR_BUKU_BESAR_ENABLED')=='1'else'')"
+        }
+      ]
+    }
+  ],
+  "note": "Remove duplicate general report entry points only after counterpart/permissions confirmed; preserve filtered per-item/account trails. Do not mix with116.",
+  "source_hints": [
+    "Sales invoice header Laporan→Umur Piutang vs Reports catalog Piutang Pelanggan same route; verify",
+    "Biaya legacy report links mixed with deletion history; preserve audit/history",
+    "Inventory Kartu Stok link labelled Riwayat Mutasi; distinguish per-item operational history from global report"
+  ]
+}

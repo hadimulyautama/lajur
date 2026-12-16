@@ -1,0 +1,529 @@
+{
+  "status": "RELEASED",
+  "release": 116,
+  "commit": "69c4f0b96fdc16772047621981d6cc8d1cf15c4f",
+  "tree": "dd9e8d992a44edb41bd79dd6bc582e752b80e8e5",
+  "candidate": "3e9b082317c6df40b23ed67c23b3e0fda99233ea",
+  "native_candidate": "9e23168d8c8c58f5bd4858271cd7da1986b51d79",
+  "pr": "https://github.com/hadimulyautama/lajur/pull/116",
+  "deployment": {
+    "id": "5c2eb902-ea50-4a44-bb40-8226776592e0",
+    "status": "SUCCESS",
+    "service": "lajur-beta",
+    "environment": "accounting",
+    "staged_patch": "72e04526-da90-4f7d-ad8c-ea5b328c0f66",
+    "changes": "web.source.commitSha only"
+  },
+  "database": {
+    "schema": "0076 unchanged",
+    "deployment": "298feac5-9b95-44aa-b6f1-5d906c089365",
+    "source": {
+      "repo": "hadimulyautama/lajur",
+      "branch": "rilis/lajur110-db-native",
+      "commitSha": "c2caf7a1ed629ed4a01a68b6fac0d66f62214787"
+    },
+    "volumes": [
+      {
+        "id": "47a0f73c-dd74-48fa-ad5c-c04c4a37b5a3",
+        "name": "lajur-postgres-beta-volume",
+        "mountPath": "/var/lib/postgresql",
+        "sizeMB": 5000,
+        "region": "sfo",
+        "state": "live"
+      }
+    ]
+  },
+  "metrics": {
+    "baseline": {
+      "/jurnal-umum": {
+        "connect_ms": {
+          "maximum": 151.534,
+          "n": 20,
+          "p50": 86.91,
+          "p95": 147.363,
+          "p99": 151.534
+        },
+        "connects": {
+          "maximum": 8,
+          "n": 20,
+          "p50": 8,
+          "p95": 8,
+          "p99": 8
+        },
+        "fetch_ms": {
+          "maximum": 0.387,
+          "n": 20,
+          "p50": 0.334,
+          "p95": 0.372,
+          "p99": 0.387
+        },
+        "framework_to_data_ms": {
+          "maximum": 971.213,
+          "n": 20,
+          "p50": 897.894,
+          "p95": 907.408,
+          "p99": 971.213
+        },
+        "ms": {
+          "maximum": 984.926,
+          "n": 20,
+          "p50": 911.993,
+          "p95": 981.948,
+          "p99": 984.926
+        },
+        "queries": {
+          "maximum": 62,
+          "n": 20,
+          "p50": 62,
+          "p95": 62,
+          "p99": 62
+        },
+        "sql_ms": {
+          "maximum": 775.799,
+          "n": 20,
+          "p50": 706.866,
+          "p95": 766.797,
+          "p99": 775.799
+        }
+      },
+      "/pembelian-aset": {
+        "connect_ms": {
+          "maximum": 156.104,
+          "n": 20,
+          "p50": 83.426,
+          "p95": 141.726,
+          "p99": 156.104
+        },
+        "connects": {
+          "maximum": 8,
+          "n": 20,
+          "p50": 8,
+          "p95": 8,
+          "p99": 8
+        },
+        "fetch_ms": {
+          "maximum": 0.508,
+          "n": 20,
+          "p50": 0.181,
+          "p95": 0.506,
+          "p99": 0.508
+        },
+        "framework_to_data_ms": {
+          "maximum": 904.374,
+          "n": 20,
+          "p50": 892.418,
+          "p95": 902.218,
+          "p99": 904.374
+        },
+        "ms": {
+          "maximum": 981.794,
+          "n": 20,
+          "p50": 906.141,
+          "p95": 978.338,
+          "p99": 981.794
+        },
+        "queries": {
+          "maximum": 58,
+          "n": 20,
+          "p50": 58,
+          "p95": 58,
+          "p99": 58
+        },
+        "sql_ms": {
+          "maximum": 763.504,
+          "n": 20,
+          "p50": 703.878,
+          "p95": 761.268,
+          "p99": 763.504
+        }
+      },
+      "python_cpu_seconds": {
+        "maximum": 2.155,
+        "n": 2,
+        "p50": 2.113,
+        "p95": 2.155,
+        "p99": 2.155
+      },
+      "python_max_rss_kib": {
+        "maximum": 93068,
+        "n": 2,
+        "p50": 93068,
+        "p95": 93068,
+        "p99": 93068
+      }
+    },
+    "candidate": {
+      "/jurnal-umum": {
+        "connect_ms": {
+          "maximum": 129.496,
+          "n": 20,
+          "p50": 14.226,
+          "p95": 81.183,
+          "p99": 129.496
+        },
+        "connects": {
+          "maximum": 5,
+          "n": 20,
+          "p50": 5,
+          "p95": 5,
+          "p99": 5
+        },
+        "fetch_ms": {
+          "maximum": 1.427,
+          "n": 20,
+          "p50": 0.495,
+          "p95": 1.236,
+          "p99": 1.427
+        },
+        "framework_to_data_ms": {
+          "maximum": 897.888,
+          "n": 20,
+          "p50": 879.805,
+          "p95": 889.231,
+          "p99": 897.888
+        },
+        "ms": {
+          "maximum": 973.072,
+          "n": 20,
+          "p50": 898.426,
+          "p95": 904.912,
+          "p99": 973.072
+        },
+        "queries": {
+          "maximum": 42,
+          "n": 20,
+          "p50": 42,
+          "p95": 42,
+          "p99": 42
+        },
+        "sql_ms": {
+          "maximum": 833.81,
+          "n": 20,
+          "p50": 757.993,
+          "p95": 822.346,
+          "p99": 833.81
+        }
+      },
+      "/pembelian-aset": {
+        "connect_ms": {
+          "maximum": 130.997,
+          "n": 20,
+          "p50": 74.484,
+          "p95": 83.721,
+          "p99": 130.997
+        },
+        "connects": {
+          "maximum": 5,
+          "n": 20,
+          "p50": 5,
+          "p95": 5,
+          "p99": 5
+        },
+        "fetch_ms": {
+          "maximum": 0.246,
+          "n": 20,
+          "p50": 0.15,
+          "p95": 0.174,
+          "p99": 0.246
+        },
+        "framework_to_data_ms": {
+          "maximum": 903.531,
+          "n": 20,
+          "p50": 820.289,
+          "p95": 894.467,
+          "p99": 903.531
+        },
+        "ms": {
+          "maximum": 978.626,
+          "n": 20,
+          "p50": 895.761,
+          "p95": 910.311,
+          "p99": 978.626
+        },
+        "queries": {
+          "maximum": 43,
+          "n": 20,
+          "p50": 43,
+          "p95": 43,
+          "p99": 43
+        },
+        "sql_ms": {
+          "maximum": 770.585,
+          "n": 20,
+          "p50": 710.174,
+          "p95": 763.388,
+          "p99": 770.585
+        }
+      },
+      "python_cpu_seconds": {
+        "maximum": 2.069,
+        "n": 2,
+        "p50": 2.059,
+        "p95": 2.069,
+        "p99": 2.069
+      },
+      "python_max_rss_kib": {
+        "maximum": 93068,
+        "n": 2,
+        "p50": 93068,
+        "p95": 93068,
+        "p99": 93068
+      }
+    }
+  },
+  "native_run": 49718597271,
+  "reused_public_probe_run": 49717467638,
+  "reused_worker_run": 49711474971,
+  "reused_metadata_hashes_run": 49710184838,
+  "required_checks": {
+    "run": 49719216520,
+    "units": 122,
+    "chromium_presentation_cases": 60,
+    "status": "SUCCESS"
+  },
+  "binding": {
+    "product_blobs": {
+      "perf116WebCandidate": "767ada2af8934dc458206b5a2b13fd6418850d27",
+      "perf116AuthModule": "acfd1e2665af6a285326564ec12541733fec042b",
+      "perf116ProbeModule": "c03e33d260f1adbf70852a59d5b11359bf183df3",
+      "perf116SnapshotCandidate": "5f118a19dd6fd7b6d7ac4aa26b7a3c8189d6aaee"
+    },
+    "merge_tree_matches_candidate": true
+  },
+  "runtime": {
+    "state": {
+      "environment": {
+        "id": "d88245f4-e0cc-4040-83ea-4ea6406ff50b",
+        "name": "accounting"
+      },
+      "services": [
+        {
+          "serviceId": "f5691230-a590-4b31-aa3a-374a4d10633c",
+          "serviceName": "lajur-beta",
+          "state": "online",
+          "statusText": "Online",
+          "activeDeployments": [
+            {
+              "id": "5c2eb902-ea50-4a44-bb40-8226776592e0",
+              "status": "SUCCESS",
+              "createdAt": "2026-12-16T04:37:02.209Z",
+              "statusUpdatedAt": "2026-12-16T04:37:35.903Z"
+            }
+          ],
+          "replicaStatus": {
+            "running": 1,
+            "crashed": 0,
+            "total": 1
+          },
+          "cronJob": null,
+          "issues": {
+            "warningCount": 0,
+            "criticalCount": 0
+          },
+          "recentFailures": 0,
+          "recentFailedDeployments": [],
+          "hasIssues": false,
+          "isCronJob": false,
+          "hasVolume": false
+        },
+        {
+          "serviceId": "83038144-9a2f-47f7-9644-7346cea62ea6",
+          "serviceName": "lajur-postgres-beta",
+          "state": "online",
+          "statusText": "Online",
+          "activeDeployments": [
+            {
+              "id": "298feac5-9b95-44aa-b6f1-5d906c089365",
+              "status": "SUCCESS",
+              "createdAt": "2026-12-15T16:34:26.026Z",
+              "statusUpdatedAt": "2026-12-15T16:34:43.404Z"
+            }
+          ],
+          "replicaStatus": {
+            "running": 1,
+            "crashed": 0,
+            "total": 1
+          },
+          "cronJob": null,
+          "issues": {
+            "warningCount": 0,
+            "criticalCount": 0
+          },
+          "recentFailures": 0,
+          "recentFailedDeployments": [],
+          "hasIssues": false,
+          "isCronJob": false,
+          "hasVolume": true
+        }
+      ],
+      "pendingWork": [],
+      "summary": {
+        "totalServices": 2,
+        "servicesWithIssues": 0,
+        "totalFailures": 0
+      }
+    },
+    "logs": {
+      "environment": {
+        "id": "d88245f4-e0cc-4040-83ea-4ea6406ff50b",
+        "name": "accounting"
+      },
+      "range": {
+        "start": "2026-12-16T04:37:02.000Z",
+        "end": "2026-12-16T04:42:38.649Z"
+      },
+      "resultType": "rows",
+      "warnings": [],
+      "rows": {
+        "columns": [
+          {
+            "name": "timestamp",
+            "type": "text"
+          },
+          {
+            "name": "message",
+            "type": "text"
+          }
+        ],
+        "rows": [
+          [
+            "2026-12-16 04:38:58.882",
+            "INFO:     100.64.0.6:58546 - \"GET /pembelian-aset?per_page=20 HTTP/1.1\" 401 Unauthorized"
+          ],
+          [
+            "2026-12-16 04:38:52.940",
+            "INFO:     100.64.0.5:58790 - \"GET /jurnal-umum?per_page=20 HTTP/1.1\" 401 Unauthorized"
+          ],
+          [
+            "2026-12-16 04:38:47.847",
+            "INFO:     100.64.0.4:58110 - \"GET /login HTTP/1.1\" 200 OK"
+          ],
+          [
+            "2026-12-16 04:38:44.643",
+            "INFO:     100.64.0.3:20384 - \"GET /health HTTP/1.1\" 200 OK"
+          ],
+          [
+            "2026-12-16 04:38:14.403",
+            "INFO:     100.64.0.2:27940 - \"GET /health HTTP/1.1\" 200 OK"
+          ],
+          [
+            "2026-12-16 04:37:34.317",
+            "INFO:     100.64.0.1:54243 - \"GET /health HTTP/1.1\" 200 OK"
+          ],
+          [
+            "2026-12-16 04:37:26.144",
+            "INFO:     aset62_tick_completed {'selected': 0, 'committed': 0, 'failed': 0, 'conflicts': 0, 'errors': 0, 'timed_out': False, 'phase': 'complete', 'metadata_ms': 1706.295, 'eligible_roles': 2, 'scanned_roles': 2, 'health_updates': 2, 'health_errors': 0}"
+          ],
+          [
+            "2026-12-16 04:37:26.144",
+            "INFO:     prepaid41_tick_completed {'selected': 0, 'committed': 0, 'failed': 0, 'conflicts': 0, 'errors': 0, 'timed_out': False, 'phase': 'complete', 'metadata_ms': 1623.16, 'eligible_roles': 2, 'scanned_roles': 2, 'health_updates': 2, 'health_errors': 0}"
+          ],
+          [
+            "2026-12-16 04:37:26.144",
+            "INFO:     biaya58_tick_completed {'selected': 0, 'committed': 0, 'failed': 0, 'conflicts': 0, 'errors': 0, 'timed_out': False, 'phase': 'complete', 'metadata_ms': 1693.4, 'eligible_roles': 2, 'scanned_roles': 2, 'health_updates': 2, 'health_errors': 0}"
+          ],
+          [
+            "2026-12-16 04:37:26.144",
+            "INFO:     recurring41_tick_completed {'selected': 0, 'committed': 0, 'failed': 0, 'conflicts': 0, 'errors': 0, 'timed_out': False, 'phase': 'complete', 'metadata_ms': 1632.619, 'eligible_roles': 2, 'scanned_roles': 2, 'health_updates': 2, 'health_errors': 0}"
+          ],
+          [
+            "2026-12-16 04:37:23.042",
+            "INFO:     Uvicorn running on http://0.0.0.0:8080 (Press CTRL+C to quit)"
+          ],
+          [
+            "2026-12-16 04:37:23.028",
+            "INFO:     Application startup complete."
+          ],
+          [
+            "2026-12-16 04:37:22.932",
+            "INFO:     Waiting for application startup."
+          ],
+          [
+            "2026-12-16 04:37:22.932",
+            "INFO:     Started server process [3]"
+          ],
+          [
+            "2026-12-16 04:37:19.781",
+            "Server running at `http://127.0.0.1:37421`. Press Ctrl+C to stop."
+          ],
+          [
+            "2026-12-16 04:37:18.159",
+            "Starting Container"
+          ]
+        ],
+        "olderCursor": "eyJ2IjoxLCJzIjoibG9ncyIsImUiOiJkODgyNDVmNC1lMGNjLTQwNDAtODNlYS00ZWE2NDA2ZmY1MGIiLCJ0IjoiMjAyNi0xMi0xNiAwNDozNzoxOC4xNTkiLCJrIjoiNzk5OTk3Nzk4In0",
+        "newerCursor": "eyJ2IjoxLCJzIjoibG9ncyIsImUiOiJkODgyNDVmNC1lMGNjLTQwNDAtODNlYS00ZWE2NDA2ZmY1MGIiLCJ0IjoiMjAyNi0xMi0xNiAwNDozODo1OC44ODIiLCJrIjoiMTk2Njc5OTUzNyJ9",
+        "hasMore": {
+          "older": false,
+          "newer": false
+        }
+      }
+    },
+    "db_errors": {
+      "environment": {
+        "id": "d88245f4-e0cc-4040-83ea-4ea6406ff50b",
+        "name": "accounting"
+      },
+      "range": {
+        "start": "2026-12-16T04:37:02.000Z",
+        "end": "2026-12-16T04:42:38.619Z"
+      },
+      "resultType": "rows",
+      "warnings": [],
+      "rows": {
+        "columns": [
+          {
+            "name": "timestamp",
+            "type": "text"
+          },
+          {
+            "name": "message",
+            "type": "text"
+          }
+        ],
+        "rows": [],
+        "olderCursor": null,
+        "newerCursor": null,
+        "hasMore": {
+          "older": false,
+          "newer": false
+        }
+      }
+    },
+    "http_smoke": [
+      {
+        "path": "/health",
+        "status": 200
+      },
+      {
+        "path": "/login",
+        "status": 200
+      },
+      {
+        "path": "/jurnal-umum?per_page=20",
+        "status": 401,
+        "session": "none"
+      },
+      {
+        "path": "/pembelian-aset?per_page=20",
+        "status": 401,
+        "session": "none"
+      }
+    ],
+    "notes": "Four initial scans complete,2roles/2health updates each,0selected/committed/errors/timeouts. No subsequent errors over more than5minutes; quiet logging does not prove posting or fresh success each poll."
+  },
+  "rollback": {
+    "deployment": "1e3a6b80-756e-499a-b8ab-55977162a71c",
+    "commit": "897e7ea310cfed4241196f723a2d527414b32b37",
+    "method": "Official previous known web deployment, schema76 no DB overwrite"
+  },
+  "cleanup_verified": true,
+  "full_ci": false,
+  "limits": [
+    "250ms target unmet; ASGI/socket fixture p95~905–910ms is not public-network latency",
+    "No standalone PostgreSQL CPU/RAM improvement claim; Python RSS unchanged",
+    "Identity connection can overlap tenant connection during private load, no cross-request pool",
+    "Hosted authenticated visual/asset smoke not available without a valid user session; no login/access requested",
+    "Reports centralization remains a separate patch;94 presentation sources audited read-only, no UI changes included"
+  ]
+}
