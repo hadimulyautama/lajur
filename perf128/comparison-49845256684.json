@@ -1,0 +1,2244 @@
+{
+  "status": "HOLD_NOT_RELEASED",
+  "product_component": "3af13d974614fa2d3b8e57310b83f15427b165cf",
+  "diagnostic_commit": "a6a9afeb358ecdfd02c5cefc5271d9cd4dadb620",
+  "run": "https://github.com/hadimulyautama/lajur/actions/runs/49845256684",
+  "job": 153589379612,
+  "conditions": {
+    "canonical_journals": 83110,
+    "tenants": 2,
+    "concurrent_reads": 25,
+    "comparison": "ABBA 50 reads per variant; identical fixture and 0.5 CPU/500MB combined synthetic PG/app container; not hosted topology; ASGI content-ready not browser/TLS"
+  },
+  "records": [
+    {
+      "kind": "SCALE_READ_LIMIT",
+      "data": {
+        "cpu": 0.5,
+        "memory_bytes": 500000000,
+        "seed_cpu_not_benchmark": true,
+        "network": "none"
+      }
+    },
+    {
+      "kind": "LEDGER125_BURST",
+      "data": {
+        "concurrency": 25,
+        "connects": [
+          2,
+          3,
+          4
+        ],
+        "errors": 1,
+        "label": "baseline",
+        "max_ms": 26685.636,
+        "median_connect_ms": 634.612,
+        "median_sql_ms": 9259.022,
+        "n": 25,
+        "order": 0,
+        "over_1s": 25,
+        "p50_ms": 24577.65,
+        "p95_ms": 26672.933,
+        "p99_ms": 26685.636,
+        "payload_max": 134541,
+        "per_case": {
+          "journal_deep": {
+            "connects": [
+              3,
+              4
+            ],
+            "errors": 0,
+            "max_ms": 26281.425,
+            "median_connect_ms": 693.848,
+            "median_sql_ms": 8997.107,
+            "n": 6,
+            "over_1s": 6,
+            "p50_ms": 24867.698,
+            "p95_ms": 26281.425,
+            "p99_ms": 26281.425,
+            "payload_max": 98002,
+            "requests_per_second": 0.225,
+            "seconds": 26.693,
+            "sql_calls": [
+              30,
+              34
+            ],
+            "statuses": {
+              "200": 6
+            }
+          },
+          "journal_first": {
+            "connects": [
+              3
+            ],
+            "errors": 0,
+            "max_ms": 25982.261,
+            "median_connect_ms": 661.202,
+            "median_sql_ms": 7126.284,
+            "n": 6,
+            "over_1s": 6,
+            "p50_ms": 22281.92,
+            "p95_ms": 25982.261,
+            "p99_ms": 25982.261,
+            "payload_max": 97946,
+            "requests_per_second": 0.225,
+            "seconds": 26.693,
+            "sql_calls": [
+              34
+            ],
+            "statuses": {
+              "200": 6
+            }
+          },
+          "ledger": {
+            "connects": [
+              2,
+              3
+            ],
+            "errors": 1,
+            "max_ms": 26685.636,
+            "median_connect_ms": 297.712,
+            "median_sql_ms": 10741.859,
+            "n": 6,
+            "over_1s": 6,
+            "p50_ms": 25972.744,
+            "p95_ms": 26685.636,
+            "p99_ms": 26685.636,
+            "payload_max": 134541,
+            "requests_per_second": 0.225,
+            "seconds": 26.693,
+            "sql_calls": [
+              29,
+              41
+            ],
+            "statuses": {
+              "200": 6
+            }
+          },
+          "manual_first": {
+            "connects": [
+              3
+            ],
+            "errors": 0,
+            "max_ms": 25674.061,
+            "median_connect_ms": 578.06,
+            "median_sql_ms": 9259.022,
+            "n": 7,
+            "over_1s": 7,
+            "p50_ms": 23886.889,
+            "p95_ms": 25674.061,
+            "p99_ms": 25674.061,
+            "payload_max": 80257,
+            "requests_per_second": 0.262,
+            "seconds": 26.693,
+            "sql_calls": [
+              31
+            ],
+            "statuses": {
+              "200": 7
+            }
+          }
+        },
+        "pg_after": {
+          "blocks_hit": 150471000,
+          "blocks_read": 3349,
+          "commits": 2579,
+          "database_bytes": 173160127,
+          "deadlocks": 0,
+          "rollbacks": 21,
+          "temp_bytes": 62464000,
+          "temp_files": 12
+        },
+        "pg_before": {
+          "blocks_hit": 149809860,
+          "blocks_read": 3349,
+          "commits": 1944,
+          "database_bytes": 173160127,
+          "deadlocks": 0,
+          "rollbacks": 20,
+          "temp_bytes": 36495360,
+          "temp_files": 7
+        },
+        "requests_per_second": 0.937,
+        "resources_after": {
+          "cpu_usec": 1053354357,
+          "memory": 227135488,
+          "memory_max_events": 1789,
+          "oom": 0,
+          "oom_kill": 0,
+          "throttled_usec": 59755647
+        },
+        "resources_before": {
+          "cpu_usec": 1040020152,
+          "memory": 219578368,
+          "memory_max_events": 1736,
+          "oom": 0,
+          "oom_kill": 0,
+          "throttled_usec": 27301414
+        },
+        "seconds": 26.693,
+        "sql_calls": [
+          29,
+          30,
+          31,
+          34,
+          41
+        ],
+        "statuses": {
+          "200": 25
+        }
+      }
+    },
+    {
+      "kind": "LEDGER125_BURST",
+      "data": {
+        "concurrency": 25,
+        "connects": [
+          2,
+          3
+        ],
+        "errors": 4,
+        "label": "candidate",
+        "max_ms": 23077.918,
+        "median_connect_ms": 400.697,
+        "median_sql_ms": 5396.804,
+        "n": 25,
+        "order": 1,
+        "over_1s": 25,
+        "p50_ms": 21707.766,
+        "p95_ms": 23005.776,
+        "p99_ms": 23077.918,
+        "payload_max": 134541,
+        "per_case": {
+          "journal_deep": {
+            "connects": [
+              3
+            ],
+            "errors": 0,
+            "max_ms": 23077.918,
+            "median_connect_ms": 377.108,
+            "median_sql_ms": 5968.906,
+            "n": 6,
+            "over_1s": 6,
+            "p50_ms": 21508.658,
+            "p95_ms": 23077.918,
+            "p99_ms": 23077.918,
+            "payload_max": 98002,
+            "requests_per_second": 0.26,
+            "seconds": 23.084,
+            "sql_calls": [
+              32,
+              35
+            ],
+            "statuses": {
+              "200": 6
+            }
+          },
+          "journal_first": {
+            "connects": [
+              3
+            ],
+            "errors": 0,
+            "max_ms": 22614.085,
+            "median_connect_ms": 570.004,
+            "median_sql_ms": 4505.514,
+            "n": 6,
+            "over_1s": 6,
+            "p50_ms": 21486.192,
+            "p95_ms": 22614.085,
+            "p99_ms": 22614.085,
+            "payload_max": 97946,
+            "requests_per_second": 0.26,
+            "seconds": 23.084,
+            "sql_calls": [
+              35
+            ],
+            "statuses": {
+              "200": 6
+            }
+          },
+          "ledger": {
+            "connects": [
+              2,
+              3
+            ],
+            "errors": 4,
+            "max_ms": 23005.776,
+            "median_connect_ms": 279.427,
+            "median_sql_ms": 5396.804,
+            "n": 6,
+            "over_1s": 6,
+            "p50_ms": 21707.766,
+            "p95_ms": 23005.776,
+            "p99_ms": 23005.776,
+            "payload_max": 134541,
+            "requests_per_second": 0.26,
+            "seconds": 23.084,
+            "sql_calls": [
+              30,
+              34,
+              42
+            ],
+            "statuses": {
+              "200": 6
+            }
+          },
+          "manual_first": {
+            "connects": [
+              3
+            ],
+            "errors": 0,
+            "max_ms": 22703.121,
+            "median_connect_ms": 500.37,
+            "median_sql_ms": 4821.782,
+            "n": 7,
+            "over_1s": 7,
+            "p50_ms": 21506.923,
+            "p95_ms": 22703.121,
+            "p99_ms": 22703.121,
+            "payload_max": 80257,
+            "requests_per_second": 0.303,
+            "seconds": 23.084,
+            "sql_calls": [
+              32
+            ],
+            "statuses": {
+              "200": 7
+            }
+          }
+        },
+        "pg_after": {
+          "blocks_hit": 151463084,
+          "blocks_read": 3349,
+          "commits": 3994,
+          "database_bytes": 173160127,
+          "deadlocks": 0,
+          "rollbacks": 25,
+          "temp_bytes": 119595008,
+          "temp_files": 23
+        },
+        "pg_before": {
+          "blocks_hit": 151124405,
+          "blocks_read": 3349,
+          "commits": 3411,
+          "database_bytes": 173160127,
+          "deadlocks": 0,
+          "rollbacks": 21,
+          "temp_bytes": 93626368,
+          "temp_files": 18
+        },
+        "requests_per_second": 1.083,
+        "resources_after": {
+          "cpu_usec": 1075133049,
+          "memory": 237555712,
+          "memory_max_events": 1789,
+          "oom": 0,
+          "oom_kill": 0,
+          "throttled_usec": 103477802
+        },
+        "resources_before": {
+          "cpu_usec": 1063689072,
+          "memory": 230522880,
+          "memory_max_events": 1789,
+          "oom": 0,
+          "oom_kill": 0,
+          "throttled_usec": 77058313
+        },
+        "seconds": 23.084,
+        "sql_calls": [
+          30,
+          32,
+          34,
+          35,
+          42
+        ],
+        "statuses": {
+          "200": 25
+        }
+      }
+    },
+    {
+      "kind": "LEDGER125_BURST",
+      "data": {
+        "concurrency": 25,
+        "connects": [
+          2,
+          3,
+          4
+        ],
+        "errors": 3,
+        "label": "candidate",
+        "max_ms": 23812.657,
+        "median_connect_ms": 498.134,
+        "median_sql_ms": 5999.625,
+        "n": 25,
+        "order": 2,
+        "over_1s": 25,
+        "p50_ms": 23089.694,
+        "p95_ms": 23699.756,
+        "p99_ms": 23812.657,
+        "payload_max": 134541,
+        "per_case": {
+          "journal_deep": {
+            "connects": [
+              3
+            ],
+            "errors": 0,
+            "max_ms": 23696.863,
+            "median_connect_ms": 514.361,
+            "median_sql_ms": 6509.34,
+            "n": 6,
+            "over_1s": 6,
+            "p50_ms": 23292.93,
+            "p95_ms": 23696.863,
+            "p99_ms": 23696.863,
+            "payload_max": 98002,
+            "requests_per_second": 0.252,
+            "seconds": 23.819,
+            "sql_calls": [
+              32,
+              35
+            ],
+            "statuses": {
+              "200": 6
+            }
+          },
+          "journal_first": {
+            "connects": [
+              3,
+              4
+            ],
+            "errors": 0,
+            "max_ms": 23481.164,
+            "median_connect_ms": 593.373,
+            "median_sql_ms": 4180.441,
+            "n": 6,
+            "over_1s": 6,
+            "p50_ms": 20308.887,
+            "p95_ms": 23481.164,
+            "p99_ms": 23481.164,
+            "payload_max": 97946,
+            "requests_per_second": 0.252,
+            "seconds": 23.819,
+            "sql_calls": [
+              34,
+              35
+            ],
+            "statuses": {
+              "200": 6
+            }
+          },
+          "ledger": {
+            "connects": [
+              2,
+              3
+            ],
+            "errors": 3,
+            "max_ms": 23812.657,
+            "median_connect_ms": 372.253,
+            "median_sql_ms": 6528.502,
+            "n": 6,
+            "over_1s": 6,
+            "p50_ms": 23297.452,
+            "p95_ms": 23812.657,
+            "p99_ms": 23812.657,
+            "payload_max": 134541,
+            "requests_per_second": 0.252,
+            "seconds": 23.819,
+            "sql_calls": [
+              30,
+              42
+            ],
+            "statuses": {
+              "200": 6
+            }
+          },
+          "manual_first": {
+            "connects": [
+              3,
+              4
+            ],
+            "errors": 0,
+            "max_ms": 23477.204,
+            "median_connect_ms": 511.075,
+            "median_sql_ms": 5257.486,
+            "n": 7,
+            "over_1s": 7,
+            "p50_ms": 22104.852,
+            "p95_ms": 23477.204,
+            "p99_ms": 23477.204,
+            "payload_max": 80257,
+            "requests_per_second": 0.294,
+            "seconds": 23.819,
+            "sql_calls": [
+              31,
+              32
+            ],
+            "statuses": {
+              "200": 7
+            }
+          }
+        },
+        "pg_after": {
+          "blocks_hit": 152002762,
+          "blocks_read": 3349,
+          "commits": 4664,
+          "database_bytes": 173160127,
+          "deadlocks": 0,
+          "rollbacks": 28,
+          "temp_bytes": 145563648,
+          "temp_files": 28
+        },
+        "pg_before": {
+          "blocks_hit": 151653649,
+          "blocks_read": 3349,
+          "commits": 4075,
+          "database_bytes": 173160127,
+          "deadlocks": 0,
+          "rollbacks": 25,
+          "temp_bytes": 119595008,
+          "temp_files": 23
+        },
+        "requests_per_second": 1.05,
+        "resources_after": {
+          "cpu_usec": 1088006809,
+          "memory": 288591872,
+          "memory_max_events": 1795,
+          "oom": 0,
+          "oom_kill": 0,
+          "throttled_usec": 131237487
+        },
+        "resources_before": {
+          "cpu_usec": 1076486218,
+          "memory": 238198784,
+          "memory_max_events": 1789,
+          "oom": 0,
+          "oom_kill": 0,
+          "throttled_usec": 104876207
+        },
+        "seconds": 23.819,
+        "sql_calls": [
+          30,
+          31,
+          32,
+          34,
+          35,
+          42
+        ],
+        "statuses": {
+          "200": 25
+        }
+      }
+    },
+    {
+      "kind": "LEDGER125_BURST",
+      "data": {
+        "concurrency": 25,
+        "connects": [
+          2,
+          3,
+          4
+        ],
+        "errors": 2,
+        "label": "baseline",
+        "max_ms": 27024.77,
+        "median_connect_ms": 608.096,
+        "median_sql_ms": 8932.111,
+        "n": 25,
+        "order": 3,
+        "over_1s": 25,
+        "p50_ms": 26922.603,
+        "p95_ms": 27024.143,
+        "p99_ms": 27024.77,
+        "payload_max": 134541,
+        "per_case": {
+          "journal_deep": {
+            "connects": [
+              3
+            ],
+            "errors": 0,
+            "max_ms": 26936.154,
+            "median_connect_ms": 631.923,
+            "median_sql_ms": 9036.213,
+            "n": 6,
+            "over_1s": 6,
+            "p50_ms": 26890.497,
+            "p95_ms": 26936.154,
+            "p99_ms": 26936.154,
+            "payload_max": 98002,
+            "requests_per_second": 0.222,
+            "seconds": 27.038,
+            "sql_calls": [
+              31,
+              34
+            ],
+            "statuses": {
+              "200": 6
+            }
+          },
+          "journal_first": {
+            "connects": [
+              3,
+              4
+            ],
+            "errors": 0,
+            "max_ms": 26999.985,
+            "median_connect_ms": 507.884,
+            "median_sql_ms": 8932.111,
+            "n": 6,
+            "over_1s": 6,
+            "p50_ms": 26922.603,
+            "p95_ms": 26999.985,
+            "p99_ms": 26999.985,
+            "payload_max": 97946,
+            "requests_per_second": 0.222,
+            "seconds": 27.038,
+            "sql_calls": [
+              33,
+              34
+            ],
+            "statuses": {
+              "200": 6
+            }
+          },
+          "ledger": {
+            "connects": [
+              2,
+              3
+            ],
+            "errors": 2,
+            "max_ms": 27024.143,
+            "median_connect_ms": 303.646,
+            "median_sql_ms": 9944.184,
+            "n": 6,
+            "over_1s": 6,
+            "p50_ms": 26882.305,
+            "p95_ms": 27024.143,
+            "p99_ms": 27024.143,
+            "payload_max": 134541,
+            "requests_per_second": 0.222,
+            "seconds": 27.038,
+            "sql_calls": [
+              29,
+              41
+            ],
+            "statuses": {
+              "200": 6
+            }
+          },
+          "manual_first": {
+            "connects": [
+              3,
+              4
+            ],
+            "errors": 0,
+            "max_ms": 27024.77,
+            "median_connect_ms": 815.308,
+            "median_sql_ms": 7192.736,
+            "n": 7,
+            "over_1s": 7,
+            "p50_ms": 26981.959,
+            "p95_ms": 27024.77,
+            "p99_ms": 27024.77,
+            "payload_max": 80257,
+            "requests_per_second": 0.259,
+            "seconds": 27.038,
+            "sql_calls": [
+              30,
+              31
+            ],
+            "statuses": {
+              "200": 7
+            }
+          }
+        },
+        "pg_after": {
+          "blocks_hit": 152844549,
+          "blocks_read": 3349,
+          "commits": 5348,
+          "database_bytes": 173160127,
+          "deadlocks": 0,
+          "rollbacks": 30,
+          "temp_bytes": 171532288,
+          "temp_files": 33
+        },
+        "pg_before": {
+          "blocks_hit": 152193349,
+          "blocks_read": 3349,
+          "commits": 4758,
+          "database_bytes": 173160127,
+          "deadlocks": 0,
+          "rollbacks": 28,
+          "temp_bytes": 145563648,
+          "temp_files": 28
+        },
+        "requests_per_second": 0.925,
+        "resources_after": {
+          "cpu_usec": 1102864003,
+          "memory": 213929984,
+          "memory_max_events": 2201,
+          "oom": 0,
+          "oom_kill": 0,
+          "throttled_usec": 166044028
+        },
+        "resources_before": {
+          "cpu_usec": 1089376493,
+          "memory": 288202752,
+          "memory_max_events": 1795,
+          "oom": 0,
+          "oom_kill": 0,
+          "throttled_usec": 132773695
+        },
+        "seconds": 27.038,
+        "sql_calls": [
+          29,
+          30,
+          31,
+          33,
+          34,
+          41
+        ],
+        "statuses": {
+          "200": 25
+        }
+      }
+    },
+    {
+      "kind": "LEDGER125_MATCHED",
+      "data": {
+        "order": "ABBA",
+        "samples_per_variant": 50,
+        "summaries": {
+          "baseline": {
+            "connects": [
+              2,
+              3,
+              4
+            ],
+            "errors": 3,
+            "max_ms": 27024.77,
+            "median_connect_ms": 608.096,
+            "median_sql_ms": 8997.107,
+            "n": 50,
+            "over_1s": 50,
+            "p50_ms": 26281.425,
+            "p95_ms": 27009.989,
+            "p99_ms": 27024.77,
+            "payload_max": 134541,
+            "requests_per_second": 0.931,
+            "seconds": 53.731,
+            "sql_calls": [
+              29,
+              30,
+              31,
+              33,
+              34,
+              41
+            ],
+            "statuses": {
+              "200": 50
+            }
+          },
+          "candidate": {
+            "connects": [
+              2,
+              3,
+              4
+            ],
+            "errors": 7,
+            "max_ms": 23812.657,
+            "median_connect_ms": 428.388,
+            "median_sql_ms": 5628.914,
+            "n": 50,
+            "over_1s": 50,
+            "p50_ms": 22104.852,
+            "p95_ms": 23696.863,
+            "p99_ms": 23812.657,
+            "payload_max": 134541,
+            "requests_per_second": 1.066,
+            "seconds": 46.903,
+            "sql_calls": [
+              30,
+              31,
+              32,
+              34,
+              35,
+              42
+            ],
+            "statuses": {
+              "200": 50
+            }
+          }
+        }
+      }
+    },
+    {
+      "kind": "SCALE_FAILURE",
+      "data": {
+        "frames": [
+          {
+            "file": "capacity124.py",
+            "function": "<module>",
+            "line": 341
+          },
+          {
+            "file": "capacity124.py",
+            "function": "inside_read",
+            "line": 332
+          },
+          {
+            "file": "capacity124.py",
+            "function": "read_phase",
+            "line": 316
+          },
+          {
+            "file": "runners.py",
+            "function": "run",
+            "line": 190
+          },
+          {
+            "file": "runners.py",
+            "function": "run",
+            "line": 118
+          },
+          {
+            "file": "base_events.py",
+            "function": "run_until_complete",
+            "line": 654
+          },
+          {
+            "file": "capacity124.py",
+            "function": "http_cases",
+            "line": 239
+          }
+        ],
+        "message": "Candidate still has held content",
+        "sqlstate": null,
+        "type": "AssertionError"
+      }
+    }
+  ],
+  "held_requests": [
+    {
+      "kind": "LEDGER125_REQUEST",
+      "data": {
+        "actual_route": "/buku-besar",
+        "bytes": 78191,
+        "case": "ledger",
+        "connect_ms": 410.5169350000324,
+        "connects": 2,
+        "data_ms": 25871.91967300009,
+        "error": null,
+        "expected_content": false,
+        "expected_records": 20,
+        "faults": [
+          {
+            "frames": [
+              {
+                "file": "capacity124.py",
+                "function": "execute",
+                "line": 265
+              },
+              {
+                "file": "native_pages.py",
+                "function": "execute",
+                "line": 26
+              },
+              {
+                "file": "connection.py",
+                "function": "execute",
+                "line": 304
+              }
+            ],
+            "http_status": null,
+            "phase": "sql:c89c2700b1619fa1619f7f385aeace0b6c56a2c8fd8d41774e31e5a07e86f513",
+            "sqlstate": "57014",
+            "type": "QueryCanceled"
+          },
+          {
+            "frames": [
+              {
+                "file": "capacity124.py",
+                "function": "observed_loader",
+                "line": 279
+              },
+              {
+                "file": "buku_besar_web.py",
+                "function": "load",
+                "line": 47
+              },
+              {
+                "file": "previous_buku_besar126.py",
+                "function": "read",
+                "line": 171
+              },
+              {
+                "file": "read_snapshot95.py",
+                "function": "execute",
+                "line": 45
+              },
+              {
+                "file": "capacity124.py",
+                "function": "execute",
+                "line": 265
+              },
+              {
+                "file": "native_pages.py",
+                "function": "execute",
+                "line": 26
+              },
+              {
+                "file": "connection.py",
+                "function": "execute",
+                "line": 304
+              }
+            ],
+            "http_status": null,
+            "phase": "loader",
+            "sqlstate": "57014",
+            "type": "QueryCanceled"
+          }
+        ],
+        "held": true,
+        "label": "baseline",
+        "metadata": {
+          "hit": 2,
+          "stamp_eligible": 4
+        },
+        "ms": 25873.658,
+        "observed_records": 0,
+        "order": 0,
+        "request_id": "d9d351a6-f197-4c0f-b6dc-06531f35b639",
+        "shell_ms": 498.4828039999911,
+        "slow_sql": [
+          {
+            "ms": 181.869,
+            "sha256": "2c3b2d48950650a514ec825bf3e611ee4a6760d89338bfe87559c1f007c0b6d6"
+          },
+          {
+            "ms": 287.255,
+            "sha256": "6554d7f8d0dd395656aa4b36d614bc2432644764f84963d6a3f91fcafd75b224"
+          },
+          {
+            "ms": 302.227,
+            "sha256": "6ad8071a16464e61bdd78b20fe9af287c939b2d707c36d4cace720de522d857d"
+          },
+          {
+            "ms": 275.864,
+            "sha256": "7f162bb1b9decc8328676631b292fcc0205809829836a1b0ac42e9cedde6ead1"
+          },
+          {
+            "ms": 200.065,
+            "sha256": "7fc90f27cfec62609322c9fbee21b98b951a30577138a73afa643e2448118470"
+          },
+          {
+            "ms": 191.248,
+            "sha256": "7fc90f27cfec62609322c9fbee21b98b951a30577138a73afa643e2448118470"
+          },
+          {
+            "ms": 309.189,
+            "sha256": "cae3a0c0c596afd976b5fb2153eb4fa0b4b5e78dc7eb24483da4ef8475ec700c"
+          },
+          {
+            "ms": 189.013,
+            "sha256": "6649b9954d12c83dbe9eae3f600d7c883a43f3832de4ef23d625e2f856d43453"
+          },
+          {
+            "ms": 105.875,
+            "sha256": "897b58075722e18bb584707f1a9743b0651762cbbb719855c6155cc6c8d4d201"
+          },
+          {
+            "ms": 481.62,
+            "sha256": "cf73e6484725ff3ad479acce3d27ce0d71ed147eaca2db570d450d013be5815a"
+          },
+          {
+            "ms": 200.696,
+            "sha256": "c7ae8bf7be62c6d93201a23a9b92a1cd622a4469123f72aa14b22f245cf41090"
+          },
+          {
+            "ms": 104.568,
+            "sha256": "eb28d68b99bba3a82b6e01ee546ef42ab9e9e7287d58236aee4029ee6c84e490"
+          },
+          {
+            "ms": 580.54,
+            "sha256": "b3e8c0fc82695af314221297e97738ac31b26303b2e71550bd97cb4d716cad42"
+          },
+          {
+            "ms": 307.845,
+            "sha256": "e5c7bc718d126eacf7f81874a298761c31d2fe21b5a7de93424203e8ad5c9df6"
+          },
+          {
+            "ms": 3390.525,
+            "sha256": "1a6fdbb5b84aba51e4a6a311d560a4142b35756fb81c3f130f6a6c4a41bb06f3"
+          },
+          {
+            "ms": 3202.23,
+            "sha256": "c89c2700b1619fa1619f7f385aeace0b6c56a2c8fd8d41774e31e5a07e86f513"
+          }
+        ],
+        "sql_calls": 29,
+        "sql_ms": 10440.71481699973,
+        "status": 200,
+        "timeouts": [
+          "SET LOCAL statement_timeout='3s'"
+        ],
+        "url": "/buku-besar?awal=2026-11-01&akhir=2026-11-30&akun=1110&mode=expanded&per_page=20&baris_per_page=20",
+        "valid": false
+      }
+    },
+    {
+      "kind": "LEDGER125_REQUEST",
+      "data": {
+        "actual_route": "/buku-besar",
+        "bytes": 78191,
+        "case": "ledger",
+        "connect_ms": 111.68809000002966,
+        "connects": 2,
+        "data_ms": 20679.78243999994,
+        "error": null,
+        "expected_content": false,
+        "expected_records": 20,
+        "faults": [
+          {
+            "frames": [
+              {
+                "file": "capacity124.py",
+                "function": "execute",
+                "line": 265
+              },
+              {
+                "file": "native_pages.py",
+                "function": "execute",
+                "line": 26
+              },
+              {
+                "file": "connection.py",
+                "function": "execute",
+                "line": 304
+              }
+            ],
+            "http_status": null,
+            "phase": "sql:5c03e2be0fde0232d6237452a99d37448a6bd2db8edac7a7277ff35b78db69c8",
+            "sqlstate": "57014",
+            "type": "QueryCanceled"
+          },
+          {
+            "frames": [
+              {
+                "file": "capacity124.py",
+                "function": "observed_loader",
+                "line": 279
+              },
+              {
+                "file": "buku_besar_web.py",
+                "function": "load",
+                "line": 53
+              },
+              {
+                "file": "buku_besar.py",
+                "function": "details",
+                "line": 191
+              },
+              {
+                "file": "read_snapshot95.py",
+                "function": "execute",
+                "line": 45
+              },
+              {
+                "file": "capacity124.py",
+                "function": "execute",
+                "line": 265
+              },
+              {
+                "file": "native_pages.py",
+                "function": "execute",
+                "line": 26
+              },
+              {
+                "file": "connection.py",
+                "function": "execute",
+                "line": 304
+              }
+            ],
+            "http_status": null,
+            "phase": "loader",
+            "sqlstate": "57014",
+            "type": "QueryCanceled"
+          }
+        ],
+        "held": true,
+        "label": "candidate",
+        "metadata": {
+          "hit": 3,
+          "stamp_eligible": 6
+        },
+        "ms": 20683.718,
+        "observed_records": 0,
+        "order": 1,
+        "request_id": "01762390-d166-4c22-958a-31999873a0b8",
+        "shell_ms": 680.3853269999536,
+        "slow_sql": [
+          {
+            "ms": 182.45,
+            "sha256": "6554d7f8d0dd395656aa4b36d614bc2432644764f84963d6a3f91fcafd75b224"
+          },
+          {
+            "ms": 182.579,
+            "sha256": "6ad8071a16464e61bdd78b20fe9af287c939b2d707c36d4cace720de522d857d"
+          },
+          {
+            "ms": 113.963,
+            "sha256": "b3e8c0fc82695af314221297e97738ac31b26303b2e71550bd97cb4d716cad42"
+          },
+          {
+            "ms": 100.284,
+            "sha256": "7fc90f27cfec62609322c9fbee21b98b951a30577138a73afa643e2448118470"
+          },
+          {
+            "ms": 197.409,
+            "sha256": "21710a42e5514042e34d5212e957cded44fbca3a012fcbb1438f9cfb9c515311"
+          },
+          {
+            "ms": 797.037,
+            "sha256": "c89c2700b1619fa1619f7f385aeace0b6c56a2c8fd8d41774e31e5a07e86f513"
+          },
+          {
+            "ms": 100.282,
+            "sha256": "da409929dd4c89c59f026e7182b99ce1a05060ee55415552d5ce6753cb5dacfa"
+          },
+          {
+            "ms": 3007.838,
+            "sha256": "5c03e2be0fde0232d6237452a99d37448a6bd2db8edac7a7277ff35b78db69c8"
+          }
+        ],
+        "sql_calls": 34,
+        "sql_ms": 5376.397048000058,
+        "status": 200,
+        "timeouts": [
+          "SET LOCAL statement_timeout='3s'",
+          "SET LOCAL statement_timeout='3s'"
+        ],
+        "url": "/buku-besar?awal=2026-11-01&akhir=2026-11-30&akun=1110&mode=expanded&per_page=20&baris_per_page=20",
+        "valid": false
+      }
+    },
+    {
+      "kind": "LEDGER125_REQUEST",
+      "data": {
+        "actual_route": "/buku-besar",
+        "bytes": 78191,
+        "case": "ledger",
+        "connect_ms": 272.4506869999459,
+        "connects": 2,
+        "data_ms": 22073.878200999956,
+        "error": null,
+        "expected_content": false,
+        "expected_records": 20,
+        "faults": [
+          {
+            "frames": [
+              {
+                "file": "capacity124.py",
+                "function": "execute",
+                "line": 265
+              },
+              {
+                "file": "native_pages.py",
+                "function": "execute",
+                "line": 26
+              },
+              {
+                "file": "connection.py",
+                "function": "execute",
+                "line": 304
+              }
+            ],
+            "http_status": null,
+            "phase": "sql:c89c2700b1619fa1619f7f385aeace0b6c56a2c8fd8d41774e31e5a07e86f513",
+            "sqlstate": "57014",
+            "type": "QueryCanceled"
+          },
+          {
+            "frames": [
+              {
+                "file": "capacity124.py",
+                "function": "observed_loader",
+                "line": 279
+              },
+              {
+                "file": "buku_besar_web.py",
+                "function": "load",
+                "line": 47
+              },
+              {
+                "file": "buku_besar.py",
+                "function": "read",
+                "line": 171
+              },
+              {
+                "file": "read_snapshot95.py",
+                "function": "execute",
+                "line": 45
+              },
+              {
+                "file": "capacity124.py",
+                "function": "execute",
+                "line": 265
+              },
+              {
+                "file": "native_pages.py",
+                "function": "execute",
+                "line": 26
+              },
+              {
+                "file": "connection.py",
+                "function": "execute",
+                "line": 304
+              }
+            ],
+            "http_status": null,
+            "phase": "loader",
+            "sqlstate": "57014",
+            "type": "QueryCanceled"
+          }
+        ],
+        "held": true,
+        "label": "candidate",
+        "metadata": {
+          "hit": 3,
+          "stamp_eligible": 6
+        },
+        "ms": 22075.642,
+        "observed_records": 0,
+        "order": 1,
+        "request_id": "be3b9a2a-ecda-4aca-a459-c715dca04ba6",
+        "shell_ms": 676.6384669999752,
+        "slow_sql": [
+          {
+            "ms": 116.709,
+            "sha256": "2c3b2d48950650a514ec825bf3e611ee4a6760d89338bfe87559c1f007c0b6d6"
+          },
+          {
+            "ms": 102.92,
+            "sha256": "6554d7f8d0dd395656aa4b36d614bc2432644764f84963d6a3f91fcafd75b224"
+          },
+          {
+            "ms": 195.108,
+            "sha256": "6ad8071a16464e61bdd78b20fe9af287c939b2d707c36d4cace720de522d857d"
+          },
+          {
+            "ms": 300.158,
+            "sha256": "7f162bb1b9decc8328676631b292fcc0205809829836a1b0ac42e9cedde6ead1"
+          },
+          {
+            "ms": 106.21,
+            "sha256": "7fc90f27cfec62609322c9fbee21b98b951a30577138a73afa643e2448118470"
+          },
+          {
+            "ms": 286.057,
+            "sha256": "b7fcf47e19e1828c071dd9c968315547d56934f5a1c395944a28f537f403f03b"
+          },
+          {
+            "ms": 100.335,
+            "sha256": "7fc90f27cfec62609322c9fbee21b98b951a30577138a73afa643e2448118470"
+          },
+          {
+            "ms": 113.297,
+            "sha256": "7fc90f27cfec62609322c9fbee21b98b951a30577138a73afa643e2448118470"
+          },
+          {
+            "ms": 180.425,
+            "sha256": "cae3a0c0c596afd976b5fb2153eb4fa0b4b5e78dc7eb24483da4ef8475ec700c"
+          },
+          {
+            "ms": 195.789,
+            "sha256": "b3e8c0fc82695af314221297e97738ac31b26303b2e71550bd97cb4d716cad42"
+          },
+          {
+            "ms": 192.637,
+            "sha256": "7fc90f27cfec62609322c9fbee21b98b951a30577138a73afa643e2448118470"
+          },
+          {
+            "ms": 3183.692,
+            "sha256": "c89c2700b1619fa1619f7f385aeace0b6c56a2c8fd8d41774e31e5a07e86f513"
+          }
+        ],
+        "sql_calls": 30,
+        "sql_ms": 5396.803911999996,
+        "status": 200,
+        "timeouts": [
+          "SET LOCAL statement_timeout='3s'"
+        ],
+        "url": "/buku-besar?awal=2026-11-01&akhir=2026-11-30&akun=1110&mode=expanded&per_page=20&baris_per_page=20",
+        "valid": false
+      }
+    },
+    {
+      "kind": "LEDGER125_REQUEST",
+      "data": {
+        "actual_route": "/buku-besar",
+        "bytes": 78191,
+        "case": "ledger",
+        "connect_ms": 360.2000920000137,
+        "connects": 2,
+        "data_ms": 21694.689519999996,
+        "error": null,
+        "expected_content": false,
+        "expected_records": 20,
+        "faults": [
+          {
+            "frames": [
+              {
+                "file": "capacity124.py",
+                "function": "execute",
+                "line": 265
+              },
+              {
+                "file": "native_pages.py",
+                "function": "execute",
+                "line": 26
+              },
+              {
+                "file": "connection.py",
+                "function": "execute",
+                "line": 304
+              }
+            ],
+            "http_status": null,
+            "phase": "sql:c89c2700b1619fa1619f7f385aeace0b6c56a2c8fd8d41774e31e5a07e86f513",
+            "sqlstate": "57014",
+            "type": "QueryCanceled"
+          },
+          {
+            "frames": [
+              {
+                "file": "capacity124.py",
+                "function": "observed_loader",
+                "line": 279
+              },
+              {
+                "file": "buku_besar_web.py",
+                "function": "load",
+                "line": 47
+              },
+              {
+                "file": "buku_besar.py",
+                "function": "read",
+                "line": 171
+              },
+              {
+                "file": "read_snapshot95.py",
+                "function": "execute",
+                "line": 45
+              },
+              {
+                "file": "capacity124.py",
+                "function": "execute",
+                "line": 265
+              },
+              {
+                "file": "native_pages.py",
+                "function": "execute",
+                "line": 26
+              },
+              {
+                "file": "connection.py",
+                "function": "execute",
+                "line": 304
+              }
+            ],
+            "http_status": null,
+            "phase": "loader",
+            "sqlstate": "57014",
+            "type": "QueryCanceled"
+          }
+        ],
+        "held": true,
+        "label": "candidate",
+        "metadata": {
+          "hit": 3,
+          "stamp_eligible": 6
+        },
+        "ms": 21707.766,
+        "observed_records": 0,
+        "order": 1,
+        "request_id": "26b814eb-9a23-4289-a45c-23c42e0ef66d",
+        "shell_ms": 616.433063000045,
+        "slow_sql": [
+          {
+            "ms": 295.509,
+            "sha256": "6ad8071a16464e61bdd78b20fe9af287c939b2d707c36d4cace720de522d857d"
+          },
+          {
+            "ms": 109.541,
+            "sha256": "7fc90f27cfec62609322c9fbee21b98b951a30577138a73afa643e2448118470"
+          },
+          {
+            "ms": 105.47,
+            "sha256": "cae3a0c0c596afd976b5fb2153eb4fa0b4b5e78dc7eb24483da4ef8475ec700c"
+          },
+          {
+            "ms": 104.382,
+            "sha256": "6649b9954d12c83dbe9eae3f600d7c883a43f3832de4ef23d625e2f856d43453"
+          },
+          {
+            "ms": 101.205,
+            "sha256": "eb28d68b99bba3a82b6e01ee546ef42ab9e9e7287d58236aee4029ee6c84e490"
+          },
+          {
+            "ms": 491.966,
+            "sha256": "b3e8c0fc82695af314221297e97738ac31b26303b2e71550bd97cb4d716cad42"
+          },
+          {
+            "ms": 188.584,
+            "sha256": "e5c7bc718d126eacf7f81874a298761c31d2fe21b5a7de93424203e8ad5c9df6"
+          },
+          {
+            "ms": 103.318,
+            "sha256": "7fc90f27cfec62609322c9fbee21b98b951a30577138a73afa643e2448118470"
+          },
+          {
+            "ms": 103.009,
+            "sha256": "7fc90f27cfec62609322c9fbee21b98b951a30577138a73afa643e2448118470"
+          },
+          {
+            "ms": 3103.209,
+            "sha256": "c89c2700b1619fa1619f7f385aeace0b6c56a2c8fd8d41774e31e5a07e86f513"
+          }
+        ],
+        "sql_calls": 30,
+        "sql_ms": 5577.6836019998655,
+        "status": 200,
+        "timeouts": [
+          "SET LOCAL statement_timeout='3s'"
+        ],
+        "url": "/buku-besar?awal=2026-11-01&akhir=2026-11-30&akun=1110&mode=expanded&per_page=20&baris_per_page=20",
+        "valid": false
+      }
+    },
+    {
+      "kind": "LEDGER125_REQUEST",
+      "data": {
+        "actual_route": "/buku-besar",
+        "bytes": 78191,
+        "case": "ledger",
+        "connect_ms": 279.42667399997845,
+        "connects": 2,
+        "data_ms": 20911.567573999946,
+        "error": null,
+        "expected_content": false,
+        "expected_records": 20,
+        "faults": [
+          {
+            "frames": [
+              {
+                "file": "capacity124.py",
+                "function": "execute",
+                "line": 265
+              },
+              {
+                "file": "native_pages.py",
+                "function": "execute",
+                "line": 26
+              },
+              {
+                "file": "connection.py",
+                "function": "execute",
+                "line": 304
+              }
+            ],
+            "http_status": null,
+            "phase": "sql:c89c2700b1619fa1619f7f385aeace0b6c56a2c8fd8d41774e31e5a07e86f513",
+            "sqlstate": "57014",
+            "type": "QueryCanceled"
+          },
+          {
+            "frames": [
+              {
+                "file": "capacity124.py",
+                "function": "observed_loader",
+                "line": 279
+              },
+              {
+                "file": "buku_besar_web.py",
+                "function": "load",
+                "line": 47
+              },
+              {
+                "file": "buku_besar.py",
+                "function": "read",
+                "line": 171
+              },
+              {
+                "file": "read_snapshot95.py",
+                "function": "execute",
+                "line": 45
+              },
+              {
+                "file": "capacity124.py",
+                "function": "execute",
+                "line": 265
+              },
+              {
+                "file": "native_pages.py",
+                "function": "execute",
+                "line": 26
+              },
+              {
+                "file": "connection.py",
+                "function": "execute",
+                "line": 304
+              }
+            ],
+            "http_status": null,
+            "phase": "loader",
+            "sqlstate": "57014",
+            "type": "QueryCanceled"
+          }
+        ],
+        "held": true,
+        "label": "candidate",
+        "metadata": {
+          "hit": 3,
+          "stamp_eligible": 6
+        },
+        "ms": 20912.824,
+        "observed_records": 0,
+        "order": 1,
+        "request_id": "f6f3e356-fe99-4efe-b0f2-5bd4e0220fcd",
+        "shell_ms": 614.4711919999963,
+        "slow_sql": [
+          {
+            "ms": 489.679,
+            "sha256": "6ad8071a16464e61bdd78b20fe9af287c939b2d707c36d4cace720de522d857d"
+          },
+          {
+            "ms": 189.108,
+            "sha256": "6649b9954d12c83dbe9eae3f600d7c883a43f3832de4ef23d625e2f856d43453"
+          },
+          {
+            "ms": 192.468,
+            "sha256": "eb28d68b99bba3a82b6e01ee546ef42ab9e9e7287d58236aee4029ee6c84e490"
+          },
+          {
+            "ms": 192.321,
+            "sha256": "b3e8c0fc82695af314221297e97738ac31b26303b2e71550bd97cb4d716cad42"
+          },
+          {
+            "ms": 109.691,
+            "sha256": "7fc90f27cfec62609322c9fbee21b98b951a30577138a73afa643e2448118470"
+          },
+          {
+            "ms": 386.633,
+            "sha256": "4f00687cf3571a9551f18dd73d03472ca0909f6a078943e175b04969168eaf04"
+          },
+          {
+            "ms": 3101.635,
+            "sha256": "c89c2700b1619fa1619f7f385aeace0b6c56a2c8fd8d41774e31e5a07e86f513"
+          }
+        ],
+        "sql_calls": 30,
+        "sql_ms": 5129.642556999784,
+        "status": 200,
+        "timeouts": [
+          "SET LOCAL statement_timeout='3s'"
+        ],
+        "url": "/buku-besar?awal=2026-11-01&akhir=2026-11-30&akun=1110&mode=expanded&per_page=20&baris_per_page=20",
+        "valid": false
+      }
+    },
+    {
+      "kind": "LEDGER125_REQUEST",
+      "data": {
+        "actual_route": "/buku-besar",
+        "bytes": 78191,
+        "case": "ledger",
+        "connect_ms": 263.2818499999985,
+        "connects": 2,
+        "data_ms": 22002.855857999974,
+        "error": null,
+        "expected_content": false,
+        "expected_records": 20,
+        "faults": [
+          {
+            "frames": [
+              {
+                "file": "capacity124.py",
+                "function": "execute",
+                "line": 265
+              },
+              {
+                "file": "native_pages.py",
+                "function": "execute",
+                "line": 26
+              },
+              {
+                "file": "connection.py",
+                "function": "execute",
+                "line": 304
+              }
+            ],
+            "http_status": null,
+            "phase": "sql:c89c2700b1619fa1619f7f385aeace0b6c56a2c8fd8d41774e31e5a07e86f513",
+            "sqlstate": "57014",
+            "type": "QueryCanceled"
+          },
+          {
+            "frames": [
+              {
+                "file": "capacity124.py",
+                "function": "observed_loader",
+                "line": 279
+              },
+              {
+                "file": "buku_besar_web.py",
+                "function": "load",
+                "line": 47
+              },
+              {
+                "file": "buku_besar.py",
+                "function": "read",
+                "line": 171
+              },
+              {
+                "file": "read_snapshot95.py",
+                "function": "execute",
+                "line": 45
+              },
+              {
+                "file": "capacity124.py",
+                "function": "execute",
+                "line": 265
+              },
+              {
+                "file": "native_pages.py",
+                "function": "execute",
+                "line": 26
+              },
+              {
+                "file": "connection.py",
+                "function": "execute",
+                "line": 304
+              }
+            ],
+            "http_status": null,
+            "phase": "loader",
+            "sqlstate": "57014",
+            "type": "QueryCanceled"
+          }
+        ],
+        "held": true,
+        "label": "candidate",
+        "metadata": {
+          "hit": 3,
+          "stamp_eligible": 6
+        },
+        "ms": 22006.315,
+        "observed_records": 0,
+        "order": 2,
+        "request_id": "a380bce7-1386-4493-946b-fbbca4f62290",
+        "shell_ms": 1400.1610609999489,
+        "slow_sql": [
+          {
+            "ms": 1062.585,
+            "sha256": "e004ebd5b5532a4b85984a62f8ad48a81aa3460c1ca07701f386135d72cdecf5"
+          },
+          {
+            "ms": 407.009,
+            "sha256": "6ad8071a16464e61bdd78b20fe9af287c939b2d707c36d4cace720de522d857d"
+          },
+          {
+            "ms": 190.034,
+            "sha256": "cae3a0c0c596afd976b5fb2153eb4fa0b4b5e78dc7eb24483da4ef8475ec700c"
+          },
+          {
+            "ms": 102.176,
+            "sha256": "c7ae8bf7be62c6d93201a23a9b92a1cd622a4469123f72aa14b22f245cf41090"
+          },
+          {
+            "ms": 301.657,
+            "sha256": "b3e8c0fc82695af314221297e97738ac31b26303b2e71550bd97cb4d716cad42"
+          },
+          {
+            "ms": 104.408,
+            "sha256": "e5c7bc718d126eacf7f81874a298761c31d2fe21b5a7de93424203e8ad5c9df6"
+          },
+          {
+            "ms": 110.564,
+            "sha256": "7fc90f27cfec62609322c9fbee21b98b951a30577138a73afa643e2448118470"
+          },
+          {
+            "ms": 3199.387,
+            "sha256": "c89c2700b1619fa1619f7f385aeace0b6c56a2c8fd8d41774e31e5a07e86f513"
+          }
+        ],
+        "sql_calls": 30,
+        "sql_ms": 6528.50163499977,
+        "status": 200,
+        "timeouts": [
+          "SET LOCAL statement_timeout='3s'"
+        ],
+        "url": "/buku-besar?awal=2026-11-01&akhir=2026-11-30&akun=1110&mode=expanded&per_page=20&baris_per_page=20",
+        "valid": false
+      }
+    },
+    {
+      "kind": "LEDGER125_REQUEST",
+      "data": {
+        "actual_route": "/buku-besar",
+        "bytes": 78191,
+        "case": "ledger",
+        "connect_ms": 397.00261600000886,
+        "connects": 2,
+        "data_ms": 23284.51756000004,
+        "error": null,
+        "expected_content": false,
+        "expected_records": 20,
+        "faults": [
+          {
+            "frames": [
+              {
+                "file": "capacity124.py",
+                "function": "execute",
+                "line": 265
+              },
+              {
+                "file": "native_pages.py",
+                "function": "execute",
+                "line": 26
+              },
+              {
+                "file": "connection.py",
+                "function": "execute",
+                "line": 304
+              }
+            ],
+            "http_status": null,
+            "phase": "sql:c89c2700b1619fa1619f7f385aeace0b6c56a2c8fd8d41774e31e5a07e86f513",
+            "sqlstate": "57014",
+            "type": "QueryCanceled"
+          },
+          {
+            "frames": [
+              {
+                "file": "capacity124.py",
+                "function": "observed_loader",
+                "line": 279
+              },
+              {
+                "file": "buku_besar_web.py",
+                "function": "load",
+                "line": 47
+              },
+              {
+                "file": "buku_besar.py",
+                "function": "read",
+                "line": 171
+              },
+              {
+                "file": "read_snapshot95.py",
+                "function": "execute",
+                "line": 45
+              },
+              {
+                "file": "capacity124.py",
+                "function": "execute",
+                "line": 265
+              },
+              {
+                "file": "native_pages.py",
+                "function": "execute",
+                "line": 26
+              },
+              {
+                "file": "connection.py",
+                "function": "execute",
+                "line": 304
+              }
+            ],
+            "http_status": null,
+            "phase": "loader",
+            "sqlstate": "57014",
+            "type": "QueryCanceled"
+          }
+        ],
+        "held": true,
+        "label": "candidate",
+        "metadata": {
+          "hit": 3,
+          "stamp_eligible": 6
+        },
+        "ms": 23297.452,
+        "observed_records": 0,
+        "order": 2,
+        "request_id": "b98ef957-6b42-4fc4-b7e0-a6dea7394eb6",
+        "shell_ms": 1406.1580890000869,
+        "slow_sql": [
+          {
+            "ms": 387.559,
+            "sha256": "6ad8071a16464e61bdd78b20fe9af287c939b2d707c36d4cace720de522d857d"
+          },
+          {
+            "ms": 277.622,
+            "sha256": "7f162bb1b9decc8328676631b292fcc0205809829836a1b0ac42e9cedde6ead1"
+          },
+          {
+            "ms": 217.548,
+            "sha256": "7fc90f27cfec62609322c9fbee21b98b951a30577138a73afa643e2448118470"
+          },
+          {
+            "ms": 186.906,
+            "sha256": "7fc90f27cfec62609322c9fbee21b98b951a30577138a73afa643e2448118470"
+          },
+          {
+            "ms": 305.538,
+            "sha256": "cae3a0c0c596afd976b5fb2153eb4fa0b4b5e78dc7eb24483da4ef8475ec700c"
+          },
+          {
+            "ms": 187.203,
+            "sha256": "6649b9954d12c83dbe9eae3f600d7c883a43f3832de4ef23d625e2f856d43453"
+          },
+          {
+            "ms": 398.28,
+            "sha256": "b3e8c0fc82695af314221297e97738ac31b26303b2e71550bd97cb4d716cad42"
+          },
+          {
+            "ms": 205.427,
+            "sha256": "e5c7bc718d126eacf7f81874a298761c31d2fe21b5a7de93424203e8ad5c9df6"
+          },
+          {
+            "ms": 186.07,
+            "sha256": "7fc90f27cfec62609322c9fbee21b98b951a30577138a73afa643e2448118470"
+          },
+          {
+            "ms": 3014.901,
+            "sha256": "c89c2700b1619fa1619f7f385aeace0b6c56a2c8fd8d41774e31e5a07e86f513"
+          }
+        ],
+        "sql_calls": 30,
+        "sql_ms": 6106.203594000249,
+        "status": 200,
+        "timeouts": [
+          "SET LOCAL statement_timeout='3s'"
+        ],
+        "url": "/buku-besar?awal=2026-11-01&akhir=2026-11-30&akun=1110&mode=expanded&per_page=20&baris_per_page=20",
+        "valid": false
+      }
+    },
+    {
+      "kind": "LEDGER125_REQUEST",
+      "data": {
+        "actual_route": "/buku-besar",
+        "bytes": 78191,
+        "case": "ledger",
+        "connect_ms": 393.4566420000465,
+        "connects": 2,
+        "data_ms": 23086.056386999986,
+        "error": null,
+        "expected_content": false,
+        "expected_records": 20,
+        "faults": [
+          {
+            "frames": [
+              {
+                "file": "capacity124.py",
+                "function": "execute",
+                "line": 265
+              },
+              {
+                "file": "native_pages.py",
+                "function": "execute",
+                "line": 26
+              },
+              {
+                "file": "connection.py",
+                "function": "execute",
+                "line": 304
+              }
+            ],
+            "http_status": null,
+            "phase": "sql:c89c2700b1619fa1619f7f385aeace0b6c56a2c8fd8d41774e31e5a07e86f513",
+            "sqlstate": "57014",
+            "type": "QueryCanceled"
+          },
+          {
+            "frames": [
+              {
+                "file": "capacity124.py",
+                "function": "observed_loader",
+                "line": 279
+              },
+              {
+                "file": "buku_besar_web.py",
+                "function": "load",
+                "line": 47
+              },
+              {
+                "file": "buku_besar.py",
+                "function": "read",
+                "line": 171
+              },
+              {
+                "file": "read_snapshot95.py",
+                "function": "execute",
+                "line": 45
+              },
+              {
+                "file": "capacity124.py",
+                "function": "execute",
+                "line": 265
+              },
+              {
+                "file": "native_pages.py",
+                "function": "execute",
+                "line": 26
+              },
+              {
+                "file": "connection.py",
+                "function": "execute",
+                "line": 304
+              }
+            ],
+            "http_status": null,
+            "phase": "loader",
+            "sqlstate": "57014",
+            "type": "QueryCanceled"
+          }
+        ],
+        "held": true,
+        "label": "candidate",
+        "metadata": {
+          "hit": 3,
+          "stamp_eligible": 6
+        },
+        "ms": 23089.694,
+        "observed_records": 0,
+        "order": 2,
+        "request_id": "005ad8de-3b51-4dc8-a7bf-f1a58d5a709d",
+        "shell_ms": 2105.062658999941,
+        "slow_sql": [
+          {
+            "ms": 219.211,
+            "sha256": "536900a16f8e0e3b41ae2b5e50b32be256a56180d59389694215738d971b0d56"
+          },
+          {
+            "ms": 173.761,
+            "sha256": "6ad8071a16464e61bdd78b20fe9af287c939b2d707c36d4cace720de522d857d"
+          },
+          {
+            "ms": 103.63,
+            "sha256": "7fc90f27cfec62609322c9fbee21b98b951a30577138a73afa643e2448118470"
+          },
+          {
+            "ms": 385.36,
+            "sha256": "cae3a0c0c596afd976b5fb2153eb4fa0b4b5e78dc7eb24483da4ef8475ec700c"
+          },
+          {
+            "ms": 103.798,
+            "sha256": "6649b9954d12c83dbe9eae3f600d7c883a43f3832de4ef23d625e2f856d43453"
+          },
+          {
+            "ms": 296.112,
+            "sha256": "b3e8c0fc82695af314221297e97738ac31b26303b2e71550bd97cb4d716cad42"
+          },
+          {
+            "ms": 112.068,
+            "sha256": "e5c7bc718d126eacf7f81874a298761c31d2fe21b5a7de93424203e8ad5c9df6"
+          },
+          {
+            "ms": 3009.703,
+            "sha256": "c89c2700b1619fa1619f7f385aeace0b6c56a2c8fd8d41774e31e5a07e86f513"
+          }
+        ],
+        "sql_calls": 30,
+        "sql_ms": 5628.913645000239,
+        "status": 200,
+        "timeouts": [
+          "SET LOCAL statement_timeout='3s'"
+        ],
+        "url": "/buku-besar?awal=2026-11-01&akhir=2026-11-30&akun=1110&mode=expanded&per_page=20&baris_per_page=20",
+        "valid": false
+      }
+    },
+    {
+      "kind": "LEDGER125_REQUEST",
+      "data": {
+        "actual_route": "/buku-besar",
+        "bytes": 78191,
+        "case": "ledger",
+        "connect_ms": 286.0525329999746,
+        "connects": 2,
+        "data_ms": 25501.55504999998,
+        "error": null,
+        "expected_content": false,
+        "expected_records": 20,
+        "faults": [
+          {
+            "frames": [
+              {
+                "file": "capacity124.py",
+                "function": "execute",
+                "line": 265
+              },
+              {
+                "file": "native_pages.py",
+                "function": "execute",
+                "line": 26
+              },
+              {
+                "file": "connection.py",
+                "function": "execute",
+                "line": 304
+              }
+            ],
+            "http_status": null,
+            "phase": "sql:c89c2700b1619fa1619f7f385aeace0b6c56a2c8fd8d41774e31e5a07e86f513",
+            "sqlstate": "57014",
+            "type": "QueryCanceled"
+          },
+          {
+            "frames": [
+              {
+                "file": "capacity124.py",
+                "function": "observed_loader",
+                "line": 279
+              },
+              {
+                "file": "buku_besar_web.py",
+                "function": "load",
+                "line": 47
+              },
+              {
+                "file": "previous_buku_besar126.py",
+                "function": "read",
+                "line": 171
+              },
+              {
+                "file": "read_snapshot95.py",
+                "function": "execute",
+                "line": 45
+              },
+              {
+                "file": "capacity124.py",
+                "function": "execute",
+                "line": 265
+              },
+              {
+                "file": "native_pages.py",
+                "function": "execute",
+                "line": 26
+              },
+              {
+                "file": "connection.py",
+                "function": "execute",
+                "line": 304
+              }
+            ],
+            "http_status": null,
+            "phase": "loader",
+            "sqlstate": "57014",
+            "type": "QueryCanceled"
+          }
+        ],
+        "held": true,
+        "label": "baseline",
+        "metadata": {
+          "hit": 2,
+          "stamp_eligible": 4
+        },
+        "ms": 26704.223,
+        "observed_records": 0,
+        "order": 3,
+        "request_id": "8c74a645-c333-4fb7-a5eb-8678d97df310",
+        "shell_ms": 489.5271820000744,
+        "slow_sql": [
+          {
+            "ms": 704.158,
+            "sha256": "6ad8071a16464e61bdd78b20fe9af287c939b2d707c36d4cace720de522d857d"
+          },
+          {
+            "ms": 197.34,
+            "sha256": "cae3a0c0c596afd976b5fb2153eb4fa0b4b5e78dc7eb24483da4ef8475ec700c"
+          },
+          {
+            "ms": 198.884,
+            "sha256": "6649b9954d12c83dbe9eae3f600d7c883a43f3832de4ef23d625e2f856d43453"
+          },
+          {
+            "ms": 181.651,
+            "sha256": "897b58075722e18bb584707f1a9743b0651762cbbb719855c6155cc6c8d4d201"
+          },
+          {
+            "ms": 190.078,
+            "sha256": "c7ae8bf7be62c6d93201a23a9b92a1cd622a4469123f72aa14b22f245cf41090"
+          },
+          {
+            "ms": 189.259,
+            "sha256": "e5c7bc718d126eacf7f81874a298761c31d2fe21b5a7de93424203e8ad5c9df6"
+          },
+          {
+            "ms": 1206.815,
+            "sha256": "1a6fdbb5b84aba51e4a6a311d560a4142b35756fb81c3f130f6a6c4a41bb06f3"
+          },
+          {
+            "ms": 114.623,
+            "sha256": "21710a42e5514042e34d5212e957cded44fbca3a012fcbb1438f9cfb9c515311"
+          },
+          {
+            "ms": 5382.97,
+            "sha256": "c89c2700b1619fa1619f7f385aeace0b6c56a2c8fd8d41774e31e5a07e86f513"
+          }
+        ],
+        "sql_calls": 29,
+        "sql_ms": 8978.026363999674,
+        "status": 200,
+        "timeouts": [
+          "SET LOCAL statement_timeout='3s'"
+        ],
+        "url": "/buku-besar?awal=2026-11-01&akhir=2026-11-30&akun=1110&mode=expanded&per_page=20&baris_per_page=20",
+        "valid": false
+      }
+    },
+    {
+      "kind": "LEDGER125_REQUEST",
+      "data": {
+        "actual_route": "/buku-besar",
+        "bytes": 78191,
+        "case": "ledger",
+        "connect_ms": 303.6455090000345,
+        "connects": 2,
+        "data_ms": 25087.728638000044,
+        "error": null,
+        "expected_content": false,
+        "expected_records": 20,
+        "faults": [
+          {
+            "frames": [
+              {
+                "file": "capacity124.py",
+                "function": "execute",
+                "line": 265
+              },
+              {
+                "file": "native_pages.py",
+                "function": "execute",
+                "line": 26
+              },
+              {
+                "file": "connection.py",
+                "function": "execute",
+                "line": 304
+              }
+            ],
+            "http_status": null,
+            "phase": "sql:c89c2700b1619fa1619f7f385aeace0b6c56a2c8fd8d41774e31e5a07e86f513",
+            "sqlstate": "57014",
+            "type": "QueryCanceled"
+          },
+          {
+            "frames": [
+              {
+                "file": "capacity124.py",
+                "function": "observed_loader",
+                "line": 279
+              },
+              {
+                "file": "buku_besar_web.py",
+                "function": "load",
+                "line": 47
+              },
+              {
+                "file": "previous_buku_besar126.py",
+                "function": "read",
+                "line": 171
+              },
+              {
+                "file": "read_snapshot95.py",
+                "function": "execute",
+                "line": 45
+              },
+              {
+                "file": "capacity124.py",
+                "function": "execute",
+                "line": 265
+              },
+              {
+                "file": "native_pages.py",
+                "function": "execute",
+                "line": 26
+              },
+              {
+                "file": "connection.py",
+                "function": "execute",
+                "line": 304
+              }
+            ],
+            "http_status": null,
+            "phase": "loader",
+            "sqlstate": "57014",
+            "type": "QueryCanceled"
+          }
+        ],
+        "held": true,
+        "label": "baseline",
+        "metadata": {
+          "hit": 2,
+          "stamp_eligible": 4
+        },
+        "ms": 26690.651,
+        "observed_records": 0,
+        "order": 3,
+        "request_id": "9e2af55d-148c-4f10-b420-7b8101cc94de",
+        "shell_ms": 506.86376900000596,
+        "slow_sql": [
+          {
+            "ms": 105.231,
+            "sha256": "2c3b2d48950650a514ec825bf3e611ee4a6760d89338bfe87559c1f007c0b6d6"
+          },
+          {
+            "ms": 182.602,
+            "sha256": "536900a16f8e0e3b41ae2b5e50b32be256a56180d59389694215738d971b0d56"
+          },
+          {
+            "ms": 103.232,
+            "sha256": "6554d7f8d0dd395656aa4b36d614bc2432644764f84963d6a3f91fcafd75b224"
+          },
+          {
+            "ms": 213.281,
+            "sha256": "6ad8071a16464e61bdd78b20fe9af287c939b2d707c36d4cace720de522d857d"
+          },
+          {
+            "ms": 114.656,
+            "sha256": "6649b9954d12c83dbe9eae3f600d7c883a43f3832de4ef23d625e2f856d43453"
+          },
+          {
+            "ms": 295.725,
+            "sha256": "b3e8c0fc82695af314221297e97738ac31b26303b2e71550bd97cb4d716cad42"
+          },
+          {
+            "ms": 108.272,
+            "sha256": "e5c7bc718d126eacf7f81874a298761c31d2fe21b5a7de93424203e8ad5c9df6"
+          },
+          {
+            "ms": 1519.752,
+            "sha256": "1a6fdbb5b84aba51e4a6a311d560a4142b35756fb81c3f130f6a6c4a41bb06f3"
+          },
+          {
+            "ms": 3881.643,
+            "sha256": "c89c2700b1619fa1619f7f385aeace0b6c56a2c8fd8d41774e31e5a07e86f513"
+          }
+        ],
+        "sql_calls": 29,
+        "sql_ms": 7008.9449199995215,
+        "status": 200,
+        "timeouts": [
+          "SET LOCAL statement_timeout='3s'"
+        ],
+        "url": "/buku-besar?awal=2026-11-01&akhir=2026-11-30&akun=1110&mode=expanded&per_page=20&baris_per_page=20",
+        "valid": false
+      }
+    }
+  ],
+  "cleanup": "Official job cleanup completed successfully; no Beta fixture or data writes.",
+  "interpretation": "p95 improved but content failures increased from 3/50 to 7/50 (6 Book SUMMARY, 1 DETAIL candidate). No metadata mismatch/session faults; SQLSTATE57014 remains. This candidate is not releasable. No OOM/kill reported in measured phase deltas; no overall peak exported after failed assertion."
+}
