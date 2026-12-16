@@ -5,8 +5,7 @@ from .navigasi_halaman import halaman
 
 LINKS=(('penawaran','/pembelian?tab=penawaran','Penawaran'),
        ('pemesanan','/pembelian?tab=pemesanan','Pemesanan'),
-       ('tagihan','/pembelian/tagihan','Tagihan'),
-       ('utang','/pembelian/utang','Utang Pemasok'))
+       ('tagihan','/pembelian/tagihan','Tagihan'))
 
 
 def destinations():
@@ -27,6 +26,7 @@ def destinations():
 
 
 def nav(stage):
+    if stage=='utang':return ''  # General reports belong to the Laporan catalogue.
     links=destinations()
     # Current destinations remain native links so the same SSR nodes can receive
     # an active-state update on an internal React navigation, without a second registry.

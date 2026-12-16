@@ -51,11 +51,9 @@ def select(values,today):
 SUMMARY_SQL="""
 WITH amounts AS (
  SELECT b.akun,
-   -- bigint sums use PostgreSQL's exact numeric result without per-row numeric casts.
-   (COALESCE(sum(b.debit) FILTER(WHERE j.tanggal<%(start)s),0)
-    -COALESCE(sum(b.kredit) FILTER(WHERE j.tanggal<%(start)s),0)) AS awal,
-   COALESCE(sum(b.debit) FILTER(WHERE j.tanggal>=%(start)s),0) AS debit,
-   COALESCE(sum(b.kredit) FILTER(WHERE j.tanggal>=%(start)s),0) AS kredit,
+   COALESCE(sum(b.debit::numeric-b.kredit::numeric) FILTER(WHERE j.tanggal<%(start)s),0) AS awal,
+   COALESCE(sum(b.debit::numeric) FILTER(WHERE j.tanggal>=%(start)s),0) AS debit,
+   COALESCE(sum(b.kredit::numeric) FILTER(WHERE j.tanggal>=%(start)s),0) AS kredit,
    count(*) FILTER(WHERE j.tanggal>=%(start)s) AS jumlah
  FROM lajur.jurnal j JOIN lajur.baris_jurnal b
  ON (b.perusahaan_id,b.jurnal_id)=(j.perusahaan_id,j.id)
