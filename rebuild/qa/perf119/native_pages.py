@@ -87,7 +87,7 @@ def sample(source,label,payload):
    if match==Match.FULL:return route,child.get('path_params',{})
   return None,{}
  def affected(path):
-  return path.startswith(('/penjualan/pengiriman','/penjualan/barang','/penjualan/pemesanan','/aset-tetap','/pembelian-aset'))
+  return path.startswith(('/penjualan/pengiriman','/penjualan/barang','/penjualan/pemesanan','/aset-tetap','/pembelian-aset','/kas-bank'))
  queue=[];seen_urls=set();seen_cases=set();results=[];reused=[]
  # Literal GETs plus real documents and approved native source identifiers.
  for route in routes:
@@ -141,6 +141,29 @@ def sample(source,label,payload):
     if response is not None and status in(303,307):
      href=response.headers.get('location','');new=urlsplit(urljoin('https://fixture.invalid'+url,href))
      if new.netloc=='fixture.invalid':queue.append(new.path+('?' + new.query if new.query else''))
+   # Exercise the exact browser form's POST preview, never confirmation/save.
+   bank=payload['bank_review']
+   form=dict(company=payload['company'],csrf=payload['csrf'],key=str(uuid4()),revision=str(bank['revision']),bank=[p['baris_bank']for p in bank['allocations']],journal=[p['jurnal']+':'+str(p['urutan'])for p in bank['allocations']],amount=['0.01']*len(bank['allocations']),catatan='Owned batch read audit')
+   trace=dict(start=time.perf_counter(),sql_calls=0,sql_ms=0.0,connects=0,connect_ms=0.0,slow_sql=[])
+   token=TRACE.set(trace)
+   try:preview=client.post('/kas-bank/1110/rekonsiliasi/periksa',data=form,headers=dict(headers,origin='https://fixture.invalid'))
+   finally:TRACE.reset(token)
+   emit('BANK_HTTP',dict(label=label,status=preview.status_code,ms=round(1000*(time.perf_counter()-trace.pop('start')),3),pairs=len(bank['allocations']),valid=preview.status_code==200 and 'Konfirmasi pasangan'in preview.text,**trace))
+   assert preview.status_code==200 and'Konfirmasi pasangan'in preview.text
+   from app import rekonsiliasi_bank_api as bank_api
+   for role in('lajur_pilot_a','lajur_pilot_b'):
+    trace=dict(start=time.perf_counter(),sql_calls=0,sql_ms=0.0,connects=0,connect_ms=0.0,slow_sql=[])
+    token=TRACE.set(trace);rejected=False;rows=[]
+    try:
+     with connect(role)as c:
+      c.execute('BEGIN ISOLATION LEVEL REPEATABLE READ READ ONLY')
+      try:rows=bank_api.review(c,'1110',bank['revision']if role.endswith('_a')else 0,bank['allocations'])
+      except ValueError:rejected=True
+      c.execute('ROLLBACK')
+    finally:TRACE.reset(token)
+    if role.endswith('_a'):assert not rejected and len(rows)==50 and all(r['bank_sisa_sesudah']==r['jurnal_sisa_sesudah']==0 for r in rows)
+    else:assert rejected
+    emit('BANK_BATCH',dict(label=label,role=role,rejected=rejected,rows=len(rows),sha256=digest(json.dumps(rows,sort_keys=True,default=str)),ms=round(1000*(time.perf_counter()-trace.pop('start')),3),**trace))
    # Real shared proof reader: canonical manual journals, not a fabricated
    # positive depreciation posting. Validate SQL/RLS parity independently.
    from app import aset_susut_posting as posting
@@ -221,6 +244,20 @@ def profile(ctx,runtime_env,passwords,ca):
  shipped=preview("SELECT lajur.pratinjau_pengiriman46(%s,1,%s,0,'buat',%s)",(order,shipment,Jsonb(ship_input)))
  write("SELECT lajur.simpan_pengiriman46(%s,1,%s,0,%s,'buat',%s,%s)",(order,shipment,uuid4(),Jsonb(ship_input),shipped['fingerprint']))
 
+ # Manual statement evidence via its existing public writer. It is evidence
+ # only: no matching/save or financial posting is performed by the audit.
+ banks=[]
+ for i in range(25):
+  with ctx['connect'](role)as c:row=c.execute("SELECT revisi FROM lajur.kas_bank_revisi WHERE akun='1110'").fetchone()
+  revision=row[0]if row else 0
+  ref='Owned read audit '+str(uuid4())
+  statement=dict(akun='1110',tanggal=day.isoformat(),jumlah_minor=2,referensi=ref,deskripsi='Owned synthetic statement',konfirmasi_sumber='rekening_koran_bank')
+  write('SELECT lajur.kas_bank_manual7(%s,%s,%s)',(uuid4(),revision,Jsonb(statement)))
+  with ctx['connect'](role)as c:banks.append(str(c.execute("SELECT id FROM lajur.kas_bank_baris_bank WHERE referensi=%s",(ref,)).fetchone()[0]))
+ with ctx['connect'](role)as c:bank_revision=c.execute("SELECT revisi FROM lajur.kas_bank_revisi WHERE akun='1110'").fetchone()[0]
+ allocations=[dict(baris_bank=banks[i//2],jurnal=proof_ids[i],urutan=1,jumlah_minor=1)for i in range(50)]
+ bank_review=dict(revision=bank_revision,allocations=allocations)
+
  token=secrets.token_urlsafe(40);csrf=secrets.token_urlsafe(40)
  with setup.admin()as c:
   c.execute("INSERT INTO lajur.sesi(id_hash,pengguna_id,perusahaan_id,csrf_hash,berakhir_pada)VALUES(%s,%s,%s,%s,now()+interval'2 hours')",(digest(token),role_actor,company,digest(csrf)))
@@ -235,8 +272,8 @@ def profile(ctx,runtime_env,passwords,ca):
   for table,prefix,column in(('produk','/produk/','id'),('kontak','/kontak/','id'),('gudang','/persediaan/gudang/','id'),('profil_persediaan','/persediaan/barang/','produk_id'),('draf','/draf/','id'),('pembelian_barang_stok','/pembelian/tagihan/','id')):
    row=c.execute(sql.SQL('SELECT {} FROM lajur.{} ORDER BY {} LIMIT1'.replace('LIMIT1','LIMIT 1')).format(sql.Identifier(column),sql.Identifier(table),sql.Identifier(column))).fetchone()
    if row:urls.append(prefix+str(row[0]))
- data=dict(passwords=passwords,ca=str(ca),token=token,csrf=csrf,company=str(company),urls=urls,proof_ids=proof_ids,**{'from':str(ctx['start']),'to':str(ctx['end'])})
- result=[];batches=[]
+ data=dict(passwords=passwords,ca=str(ca),token=token,csrf=csrf,company=str(company),urls=urls,proof_ids=proof_ids,bank_review=bank_review,**{'from':str(ctx['start']),'to':str(ctx['end'])})
+ result=[];batches=[];bank_batches=[];bank_http=[]
  env=dict(runtime_env)
  for label,source in(('baseline','/qa119/base'),('candidate','/qa108/src')):
   command=['/usr/local/bin/python','-B','/qa108/src/rebuild/qa/perf119/native_pages.py','--sample',source,label]
@@ -252,8 +289,14 @@ def profile(ctx,runtime_env,passwords,ca):
     print(line,flush=True)
     if line.startswith('PERF119_MATRIX='):result.append(json.loads(line.split('=',1)[1]))
     if line.startswith('PERF119_BATCH='):batches.append(json.loads(line.split('=',1)[1]))
+    if line.startswith('PERF119_BANK_BATCH='):bank_batches.append(json.loads(line.split('=',1)[1]))
+    if line.startswith('PERF119_BANK_HTTP='):bank_http.append(json.loads(line.split('=',1)[1]))
   if out.returncode:raise AssertionError('Owned page reader subprocess failed: '+label)
- assert len(result)==2 and len(batches)==4
+ assert len(result)==2 and len(batches)==4 and len(bank_batches)==4 and len(bank_http)==2
+ assert all(v['valid']for v in bank_http)
+ for role in('lajur_pilot_a','lajur_pilot_b'):
+  pair=[v for v in bank_batches if v['role']==role]
+  assert pair[0]['sha256']==pair[1]['sha256']and pair[0]['rejected']==pair[1]['rejected']
  for who in('lajur_pilot_a','lajur_pilot_b'):
   rows=[v for v in batches if v['role']==who]
   assert rows[0]['sha256']==rows[1]['sha256']
