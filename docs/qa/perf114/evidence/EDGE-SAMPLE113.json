@@ -1,0 +1,324 @@
+{
+  "scope": "Read-only edge aggregate,16Dec2026 from02:38UTC; sample sizes1–2 per endpoint, NOT an engineering baseline or causal comparison",
+  "counts": {
+    "environment": {
+      "id": "d88245f4-e0cc-4040-83ea-4ea6406ff50b",
+      "name": "accounting"
+    },
+    "range": {
+      "start": "2026-12-16T02:38:00.000Z",
+      "end": "2026-12-16T03:09:11.055Z"
+    },
+    "resultType": "series",
+    "warnings": [],
+    "series": {
+      "kind": "Counter",
+      "unit": "{requests}",
+      "stepSeconds": 1871,
+      "windowSeconds": null,
+      "timestamps": [
+        1797388680
+      ],
+      "series": [
+        {
+          "labels": {
+            "path": "/akun"
+          },
+          "names": {},
+          "values": [
+            1
+          ]
+        },
+        {
+          "labels": {
+            "path": "/biaya"
+          },
+          "names": {},
+          "values": [
+            1
+          ]
+        },
+        {
+          "labels": {
+            "path": "/biaya-dibayar-di-muka"
+          },
+          "names": {},
+          "values": [
+            2
+          ]
+        },
+        {
+          "labels": {
+            "path": "/buku-besar"
+          },
+          "names": {},
+          "values": [
+            2
+          ]
+        },
+        {
+          "labels": {
+            "path": "/jurnal-manual"
+          },
+          "names": {},
+          "values": [
+            2
+          ]
+        },
+        {
+          "labels": {
+            "path": "/jurnal-umum"
+          },
+          "names": {},
+          "values": [
+            1
+          ]
+        },
+        {
+          "labels": {
+            "path": "/kas-bank"
+          },
+          "names": {},
+          "values": [
+            2
+          ]
+        },
+        {
+          "labels": {
+            "path": "/kontak"
+          },
+          "names": {},
+          "values": [
+            2
+          ]
+        },
+        {
+          "labels": {
+            "path": "/login"
+          },
+          "names": {},
+          "values": [
+            1
+          ]
+        },
+        {
+          "labels": {
+            "path": "/manufaktur"
+          },
+          "names": {},
+          "values": [
+            1
+          ]
+        },
+        {
+          "labels": {
+            "path": "/penjualan"
+          },
+          "names": {},
+          "values": [
+            1
+          ]
+        }
+      ]
+    }
+  },
+  "slow": {
+    "environment": {
+      "id": "d88245f4-e0cc-4040-83ea-4ea6406ff50b",
+      "name": "accounting"
+    },
+    "range": {
+      "start": "2026-12-16T02:38:00.000Z",
+      "end": "2026-12-16T03:09:11.039Z"
+    },
+    "resultType": "series",
+    "warnings": [],
+    "series": {
+      "kind": "Counter",
+      "unit": "{requests}",
+      "stepSeconds": 1871,
+      "windowSeconds": null,
+      "timestamps": [
+        1797388680
+      ],
+      "series": [
+        {
+          "labels": {
+            "path": "/biaya"
+          },
+          "names": {},
+          "values": [
+            1
+          ]
+        },
+        {
+          "labels": {
+            "path": "/biaya-dibayar-di-muka"
+          },
+          "names": {},
+          "values": [
+            2
+          ]
+        },
+        {
+          "labels": {
+            "path": "/buku-besar"
+          },
+          "names": {},
+          "values": [
+            2
+          ]
+        },
+        {
+          "labels": {
+            "path": "/jurnal-manual"
+          },
+          "names": {},
+          "values": [
+            2
+          ]
+        },
+        {
+          "labels": {
+            "path": "/jurnal-umum"
+          },
+          "names": {},
+          "values": [
+            1
+          ]
+        },
+        {
+          "labels": {
+            "path": "/kas-bank"
+          },
+          "names": {},
+          "values": [
+            2
+          ]
+        }
+      ]
+    }
+  },
+  "p95": {
+    "environment": {
+      "id": "d88245f4-e0cc-4040-83ea-4ea6406ff50b",
+      "name": "accounting"
+    },
+    "range": {
+      "start": "2026-12-16T02:38:00.000Z",
+      "end": "2026-12-16T03:09:11.011Z"
+    },
+    "resultType": "series",
+    "warnings": [],
+    "series": {
+      "kind": "Gauge",
+      "unit": "ms",
+      "stepSeconds": 1871,
+      "windowSeconds": null,
+      "timestamps": [
+        1797388680
+      ],
+      "series": [
+        {
+          "labels": {
+            "path": "/akun"
+          },
+          "names": {},
+          "values": [
+            292
+          ]
+        },
+        {
+          "labels": {
+            "path": "/biaya"
+          },
+          "names": {},
+          "values": [
+            1627
+          ]
+        },
+        {
+          "labels": {
+            "path": "/biaya-dibayar-di-muka"
+          },
+          "names": {},
+          "values": [
+            1740
+          ]
+        },
+        {
+          "labels": {
+            "path": "/buku-besar"
+          },
+          "names": {},
+          "values": [
+            1759.8661612774176
+          ]
+        },
+        {
+          "labels": {
+            "path": "/jurnal-manual"
+          },
+          "names": {},
+          "values": [
+            2282.2640488363877
+          ]
+        },
+        {
+          "labels": {
+            "path": "/jurnal-umum"
+          },
+          "names": {},
+          "values": [
+            2351
+          ]
+        },
+        {
+          "labels": {
+            "path": "/kas-bank"
+          },
+          "names": {},
+          "values": [
+            1759.8661612774176
+          ]
+        },
+        {
+          "labels": {
+            "path": "/kontak"
+          },
+          "names": {},
+          "values": [
+            546.3758851465337
+          ]
+        },
+        {
+          "labels": {
+            "path": "/login"
+          },
+          "names": {},
+          "values": [
+            26
+          ]
+        },
+        {
+          "labels": {
+            "path": "/manufaktur"
+          },
+          "names": {},
+          "values": [
+            306
+          ]
+        },
+        {
+          "labels": {
+            "path": "/penjualan"
+          },
+          "names": {},
+          "values": [
+            813
+          ]
+        }
+      ]
+    }
+  }
+}
