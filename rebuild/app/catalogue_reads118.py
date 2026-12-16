@@ -41,45 +41,6 @@ def _query():
     return sql
 QUERY = _query()
 
-
-def prime_current(catalogue):
-    """Read current-source metadata before a full successor selector replays it.
-
-    This primes rows, never a ready verdict. Original pinned validators still
-    run. Only a live owned RR/RO ReadSnapshot is eligible; writes, previews,
-    workers, older schemas and unknown scopes retain their original path.
-    """
-    from .read_snapshot95 import ReadSnapshot
-    from psycopg.pq import TransactionStatus
-    if(not isinstance(catalogue,ReadSnapshot)or not catalogue._entered
-            or not catalogue._reusable
-            or catalogue.connection.info.transaction_status!=TransactionStatus.INTRANS):
-        return False
-    from . import next110_startup as current
-    footprint=_key(current.FOOTPRINT,None)
-    if footprint not in catalogue.allowed:return False
-    item=prior.spec(tuple(sorted(catalogue.allowed)))
-    if item is None:return False
-    selected,params=item
-    if(catalogue.rows.get(footprint)==(True,)
-            and all(key in catalogue.rows for key in selected.values())):
-        return True
-    try:
-        if catalogue.execute("SELECT current_setting('transaction_isolation')='repeatable read'AND current_setting('transaction_read_only')='on'").fetchone()!=(True,):
-            raise ValueError('Metadata memerlukan snapshot RR/RO milik request.')
-        present=catalogue.execute(current.FOOTPRINT).fetchone()
-        if(type(present)is not tuple or len(present)!=1
-                or type(present[0])is not bool):
-            raise ValueError('Footprint metadata belum terverifikasi.')
-        if present==(False,):return False
-        key=next(iter(selected.values()))
-        if key[1]!='null':return False
-        catalogue.execute(key[0]).fetchone()
-        return True
-    except BaseException:
-        catalogue._invalidate(permanent=True)
-        raise
-
 def fill(catalogue, key):
     if key in catalogue.rows:
         return
