@@ -144,6 +144,11 @@ def read_phase(ctx,seeded,seeds,seed_seconds):
  async def http_cases():
   from app import buku_besar as ledger,catalogue_epoch120 as epoch,buku_besar_web as book_web
   import ledger125,importlib.util
+  from app import catalogue_reads118 as metadata
+  metadata_original=(metadata.fill,metadata.registries)
+  meta_spec=importlib.util.spec_from_file_location('app._perf127_previous_catalogue',Path('/qa108/src/rebuild/qa/perf119/previous_catalogue127.py'))
+  meta_previous=importlib.util.module_from_spec(meta_spec);sys.modules[meta_spec.name]=meta_previous;meta_spec.loader.exec_module(meta_previous)
+  assert metadata.QUERY==meta_previous.QUERY,'Do not change canonical hash SQL'
   previous_path=Path('/qa108/src/rebuild/qa/perf119/previous_buku_besar126.py')
   spec=importlib.util.spec_from_file_location('app._perf126_previous',previous_path)
   previous=importlib.util.module_from_spec(spec);sys.modules[spec.name]=previous;spec.loader.exec_module(previous)
@@ -161,6 +166,7 @@ def read_phase(ctx,seeded,seeds,seed_seconds):
    mixed=list(urls.values());case_of={v:k for k,v in urls.items()};phase_records=[];all_rows=[];cold_done=set()
    for order,label in enumerate(('baseline','candidate','candidate','baseline')):
     book_web.domain=previous if label=='baseline'else ledger
+    metadata.fill,metadata.registries=(meta_previous.fill,meta_previous.registries)if label=='baseline'else metadata_original
     epoch.clear();identity_pool118.close_idle()
     # Matched cold burst per variant, then matched role/account warmup.
     if label not in cold_done:
@@ -192,6 +198,7 @@ def read_phase(ctx,seeded,seeds,seed_seconds):
     record=dict(label=label,order=order,concurrency=10,resources_before=before,resources_after=after,pg_before=before_pg,pg_after=after_pg,per_case=per_case,**summary(rows,elapsed))
     emit('LEDGER125_BURST',record);phase_records.append(record);all_rows.extend(dict(r,label=label)for r in rows)
    book_web.domain=ledger
+   metadata.fill,metadata.registries=metadata_original
    # Verify the actual full-page and progressive-panel entry points and pager.
    meta=seeds['lajur_pilot_a'];headers={'cookie':'lajur_session='+meta['token']+'; lajur_csrf='+meta['csrf'],'x-lajur-company':str(meta['company'])}
    from html.parser import HTMLParser
@@ -200,10 +207,24 @@ def read_phase(ctx,seeded,seeds,seed_seconds):
     def handle_starttag(self,tag,attrs):
      a=dict(attrs)
      if tag=='a'and'data-ledger-page'in a and a.get('data-page')=='2':self.next=a.get('href')
-   first=await client.get(urls['ledger'],headers=headers)
+   async def pager_read(url):
+    trace=dict(start=time.perf_counter(),sql_calls=0,sql_ms=0.,connects=0,connect_ms=0.,slow_sql=[],faults=[])
+    token=native_pages.TRACE.set(trace)
+    original_detail=book_web.view.detail
+    def detail(value,*args,**kwargs):
+     trace['ledger_numeric']=dict(carry=value.carry,last=value.account.opening+value.rows[-1].delta)
+     return original_detail(value,*args,**kwargs)
+    try:
+     with patch.object(book_web.view,'detail',new=detail):response=await client.get(url,headers=headers)
+     trace['elapsed_ms']=round(1000*(time.perf_counter()-trace.pop('start')),3)
+     return response,trace
+    finally:native_pages.TRACE.reset(token)
+   first,first_trace=await pager_read(urls['ledger'])
    assert first.status_code==200 and'Data belum dapat ditampilkan.'not in first.text and'data-ledger-detail'in first.text
    page2=Pager(first.text).next;assert page2
-   second=await client.get(page2,headers=headers)
+   second,second_trace=await pager_read(page2)
+   assert first_trace['ledger_numeric']['last']==second_trace['ledger_numeric']['carry'],'Pager carry must equal previous page running balance'
+   emit('LEDGER127_PAGER',dict(first=first_trace,next=second_trace,carry_equal=True,scope='actual ASGI pager content-ready, not browser rendering'))
    assert second.status_code==200 and'Data belum dapat ditampilkan.'not in second.text and'data-first="21"'in second.text and'Saldo dibawa dari halaman sebelumnya'in second.text
    panel='/buku-besar/rincian?awal='+str(ctx['start'])+'&akhir='+str(ctx['end'])+'&akun=1110&filter_akun=1110&mode=expanded&per_page=20&baris_per_page=20&company='+str(meta['company'])
    response=await client.get(panel,headers=headers)
@@ -257,8 +278,31 @@ def read_phase(ctx,seeded,seeds,seed_seconds):
    try:return loader()
    except Exception as exc:fault(exc,'loader');raise
   return original_stream(title,session,request,observed_loader,*args,**kwargs)
+ from app import catalogue_epoch120 as epoch
+ real_stamp=epoch._stamp;real_lookup=epoch.lookup
+ def stamp(cat,row):
+  value=real_stamp(cat,row);trace=native_pages.TRACE.get()
+  if trace is not None:
+   counters=trace.setdefault('metadata',{})
+   def mark(k):counters[k]=counters.get(k,0)+1
+   mark('stamp_eligible'if value is not None else'stamp_ineligible')
+   if value is None and type(row)is tuple and len(row)==26:
+    for i,label in((6,'not_readonly'),(8,'assigned_xid'),(9,'recovery'),(10,'temporary_schema'),(20,'active_writer')):
+     if row[i]is not True:mark(label)
+    parts=row[4].split(':')if isinstance(row[4],str)else[]
+    if len(parts)!=3 or parts[0]!=parts[1]or parts[2]:mark('nonempty_snapshot')
+  return value
+ def lookup(cat,keys):
+  result=real_lookup(cat,keys);trace=native_pages.TRACE.get()
+  if trace is not None:
+   counters=trace.setdefault('metadata',{})
+   k='hit'if result[1]is not None else'miss_eligible'if result[0]is not None else'miss_ineligible'
+   counters[k]=counters.get(k,0)+1
+  return result
  before_db=stats();thread=threading.Thread(target=monitor,daemon=True)
  with ExitStack()as stack:
+  stack.enter_context(patch.object(epoch,'_stamp',new=stamp))
+  stack.enter_context(patch.object(epoch,'lookup',new=lookup))
   stack.enter_context(patch.object(native_pages.Connection,'execute',new=execute))
   stack.enter_context(patch.object(web,'_stream_page',new=stream))
   stack.enter_context(patch.object(web,'_session',new=session))
@@ -272,7 +316,7 @@ def read_phase(ctx,seeded,seeds,seed_seconds):
   finally:stop.set();thread.join(3);identity_pool118.close_idle()
  after_db=stats()
  with ctx['setup'].admin()as c:c.execute('DELETE FROM lajur.sesi WHERE id_hash=ANY(%s)',(owned_sessions,))
- emit('FOCUSED_RESULT',dict(status='VERIFIED126_COMPARISON_NOT_FULL_CAPACITY_ACCEPTANCE',seeded={k:len(v)for k,v in seeded.items()},seed_seconds=seed_seconds,checks=checks,pg_before=before_db,pg_after=after_db,peak_connections=max((x['connections']for x in resource_samples),default=0),peak_active=max((x['active']for x in resource_samples),default=0),peak_memory_bytes=max((x['memory']for x in resource_samples),default=0),peak_lock_waits=max((x['lock_waits']for x in resource_samples),default=0),peak_idle_transaction=max((x['idle_tx']for x in resource_samples),default=0),beta_changed=False,full_ci=False,limits=['Owned .5CPU/500MB combines application, PostgreSQL and test client unlike separate hosted services','Two existing human principals, concurrent virtual clients; not100 distinct people/tenants','Canonical legacy journal growth; commercial documents/assets/stock remain the original small fixture, not a mixed million-row workload','Cold means process/metadata first access, not OS cache eviction','Warm5 and burst20-100 observations are exploratory, not stable p99/SLA proof','No interactive browser, network RTT, real TLS or Rust report proxy claimed','1million/10million and heavy full-module scales remain unmeasured']))
+ emit('FOCUSED_RESULT',dict(status='VERIFIED127_MATCHED_METADATA_BOOK_DELTA_NOT_FULL_CAPACITY_ACCEPTANCE',seeded={k:len(v)for k,v in seeded.items()},seed_seconds=seed_seconds,checks=checks,pg_before=before_db,pg_after=after_db,peak_connections=max((x['connections']for x in resource_samples),default=0),peak_active=max((x['active']for x in resource_samples),default=0),peak_memory_bytes=max((x['memory']for x in resource_samples),default=0),peak_lock_waits=max((x['lock_waits']for x in resource_samples),default=0),peak_idle_transaction=max((x['idle_tx']for x in resource_samples),default=0),beta_changed=False,full_ci=False,limits=['Owned .5CPU/500MB combines application, PostgreSQL and test client unlike separate hosted services','Two existing human principals, concurrent virtual clients; not100 distinct people/tenants','Canonical legacy journal growth; commercial documents/assets/stock remain the original small fixture, not a mixed million-row workload','Cold means process/metadata first access, not OS cache eviction','Warm5 and burst20-100 observations are exploratory, not stable p99/SLA proof','No interactive browser, network RTT, real TLS or Rust report proxy claimed','1million/10million and heavy full-module scales remain unmeasured']))
 
 def inside_read():
  from datetime import date
