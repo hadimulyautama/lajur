@@ -1,0 +1,2874 @@
+{
+  "run": 49786635015,
+  "job": 153383273893,
+  "records": [
+    {
+      "kind": "BENCH",
+      "data": {
+        "actual_route": "/jurnal-umum",
+        "benchmark_only": true,
+        "case": "journal_list",
+        "connect_ms": 9.467497000002822,
+        "connects": 4,
+        "container_cpu_ms": 418.29,
+        "data_ms": 812.1682109999995,
+        "label": "baseline",
+        "memory_after_bytes": 328314880,
+        "memory_before_bytes": 322629632,
+        "ms": 813.792,
+        "python_cpu_ms": 83.602,
+        "sample": 1,
+        "shell_ms": 75.96996300000569,
+        "slow_sql": [
+          {
+            "ms": 488.52,
+            "sha256": "51582d2b3839cb5648207c88cde481782160a0d69f1f995673479cd5e85b15df"
+          }
+        ],
+        "sql_calls": 31,
+        "sql_ms": 623.7830470000176,
+        "status": 200,
+        "valid": true
+      }
+    },
+    {
+      "kind": "BENCH",
+      "data": {
+        "actual_route": "/jurnal-umum",
+        "benchmark_only": true,
+        "case": "journal_list",
+        "connect_ms": 62.93344000002321,
+        "connects": 3,
+        "container_cpu_ms": 393.577,
+        "data_ms": 790.4730650000147,
+        "label": "baseline",
+        "memory_after_bytes": 328220672,
+        "memory_before_bytes": 328314880,
+        "ms": 791.729,
+        "python_cpu_ms": 64.407,
+        "sample": 2,
+        "shell_ms": 63.44626099999573,
+        "slow_sql": [
+          {
+            "ms": 486.888,
+            "sha256": "51582d2b3839cb5648207c88cde481782160a0d69f1f995673479cd5e85b15df"
+          }
+        ],
+        "sql_calls": 32,
+        "sql_ms": 617.6701820000687,
+        "status": 200,
+        "valid": true
+      }
+    },
+    {
+      "kind": "BENCH",
+      "data": {
+        "actual_route": "/jurnal-umum",
+        "benchmark_only": true,
+        "case": "journal_list",
+        "connect_ms": 6.856548999962797,
+        "connects": 3,
+        "container_cpu_ms": 392.296,
+        "data_ms": 794.1947760000119,
+        "label": "baseline",
+        "memory_after_bytes": 328548352,
+        "memory_before_bytes": 328220672,
+        "ms": 795.248,
+        "python_cpu_ms": 63.678,
+        "sample": 3,
+        "shell_ms": 6.353469000003997,
+        "slow_sql": [
+          {
+            "ms": 485.981,
+            "sha256": "51582d2b3839cb5648207c88cde481782160a0d69f1f995673479cd5e85b15df"
+          }
+        ],
+        "sql_calls": 32,
+        "sql_ms": 680.0379459999988,
+        "status": 200,
+        "valid": true
+      }
+    },
+    {
+      "kind": "BENCH",
+      "data": {
+        "actual_route": "/jurnal-umum",
+        "benchmark_only": true,
+        "case": "journal_list",
+        "connect_ms": 6.402009999987968,
+        "connects": 3,
+        "container_cpu_ms": 386.627,
+        "data_ms": 786.1251270000196,
+        "label": "baseline",
+        "memory_after_bytes": 328663040,
+        "memory_before_bytes": 328790016,
+        "ms": 787.234,
+        "python_cpu_ms": 62.838,
+        "sample": 4,
+        "shell_ms": 6.486226000021134,
+        "slow_sql": [
+          {
+            "ms": 433.238,
+            "sha256": "51582d2b3839cb5648207c88cde481782160a0d69f1f995673479cd5e85b15df"
+          }
+        ],
+        "sql_calls": 32,
+        "sql_ms": 616.450929999985,
+        "status": 200,
+        "valid": true
+      }
+    },
+    {
+      "kind": "BENCH",
+      "data": {
+        "actual_route": "/jurnal-umum",
+        "benchmark_only": true,
+        "case": "journal_list",
+        "connect_ms": 5.637367999980825,
+        "connects": 3,
+        "container_cpu_ms": 384.656,
+        "data_ms": 785.7754090000242,
+        "label": "baseline",
+        "memory_after_bytes": 328757248,
+        "memory_before_bytes": 328888320,
+        "ms": 787.212,
+        "python_cpu_ms": 61.883,
+        "sample": 5,
+        "shell_ms": 6.2359490000005735,
+        "slow_sql": [
+          {
+            "ms": 484.663,
+            "sha256": "51582d2b3839cb5648207c88cde481782160a0d69f1f995673479cd5e85b15df"
+          }
+        ],
+        "sql_calls": 32,
+        "sql_ms": 724.9202290000767,
+        "status": 200,
+        "valid": true
+      }
+    },
+    {
+      "kind": "BENCH",
+      "data": {
+        "actual_route": "/jurnal-umum",
+        "benchmark_only": true,
+        "case": "journal_list",
+        "connect_ms": 6.701283000012381,
+        "connects": 3,
+        "container_cpu_ms": 387.913,
+        "data_ms": 732.7107959999921,
+        "label": "baseline",
+        "memory_after_bytes": 329129984,
+        "memory_before_bytes": 329015296,
+        "ms": 733.758,
+        "python_cpu_ms": 62.038,
+        "sample": 6,
+        "shell_ms": 6.430770000008579,
+        "slow_sql": [
+          {
+            "ms": 484.883,
+            "sha256": "51582d2b3839cb5648207c88cde481782160a0d69f1f995673479cd5e85b15df"
+          }
+        ],
+        "sql_calls": 32,
+        "sql_ms": 616.9140830000117,
+        "status": 200,
+        "valid": true
+      }
+    },
+    {
+      "kind": "BENCH",
+      "data": {
+        "actual_route": "/jurnal-umum",
+        "benchmark_only": true,
+        "case": "journal_list",
+        "connect_ms": 6.916220000022122,
+        "connects": 3,
+        "container_cpu_ms": 389.01,
+        "data_ms": 787.2832920000121,
+        "label": "baseline",
+        "memory_after_bytes": 329625600,
+        "memory_before_bytes": 329392128,
+        "ms": 788.536,
+        "python_cpu_ms": 62.225,
+        "sample": 7,
+        "shell_ms": 62.57464600000162,
+        "slow_sql": [
+          {
+            "ms": 486.926,
+            "sha256": "51582d2b3839cb5648207c88cde481782160a0d69f1f995673479cd5e85b15df"
+          }
+        ],
+        "sql_calls": 32,
+        "sql_ms": 618.0023460000257,
+        "status": 200,
+        "valid": true
+      }
+    },
+    {
+      "kind": "BENCH",
+      "data": {
+        "actual_route": "/jurnal-umum",
+        "benchmark_only": true,
+        "case": "journal_list",
+        "connect_ms": 6.396291000015708,
+        "connects": 3,
+        "container_cpu_ms": 390.983,
+        "data_ms": 789.3620509999835,
+        "label": "baseline",
+        "memory_after_bytes": 329760768,
+        "memory_before_bytes": 329801728,
+        "ms": 790.637,
+        "python_cpu_ms": 63.238,
+        "sample": 8,
+        "shell_ms": 6.26323000000184,
+        "slow_sql": [
+          {
+            "ms": 434.863,
+            "sha256": "51582d2b3839cb5648207c88cde481782160a0d69f1f995673479cd5e85b15df"
+          }
+        ],
+        "sql_calls": 32,
+        "sql_ms": 617.7907150000976,
+        "status": 200,
+        "valid": true
+      }
+    },
+    {
+      "kind": "BENCH",
+      "data": {
+        "actual_route": "/jurnal-umum",
+        "benchmark_only": true,
+        "case": "journal_list",
+        "connect_ms": 56.352380000021185,
+        "connects": 3,
+        "container_cpu_ms": 389.237,
+        "data_ms": 787.0070440000063,
+        "label": "baseline",
+        "memory_after_bytes": 329834496,
+        "memory_before_bytes": 329928704,
+        "ms": 788.203,
+        "python_cpu_ms": 62.329,
+        "sample": 9,
+        "shell_ms": 6.5950370000109615,
+        "slow_sql": [
+          {
+            "ms": 485.271,
+            "sha256": "51582d2b3839cb5648207c88cde481782160a0d69f1f995673479cd5e85b15df"
+          }
+        ],
+        "sql_calls": 32,
+        "sql_ms": 624.501425999938,
+        "status": 200,
+        "valid": true
+      }
+    },
+    {
+      "kind": "BENCH",
+      "data": {
+        "actual_route": "/jurnal-umum",
+        "benchmark_only": true,
+        "case": "journal_list",
+        "connect_ms": 62.293617999955586,
+        "connects": 3,
+        "container_cpu_ms": 392.672,
+        "data_ms": 799.3699579999998,
+        "label": "baseline",
+        "memory_after_bytes": 330133504,
+        "memory_before_bytes": 330076160,
+        "ms": 800.511,
+        "python_cpu_ms": 62.438,
+        "sample": 10,
+        "shell_ms": 6.502384000015127,
+        "slow_sql": [
+          {
+            "ms": 490.776,
+            "sha256": "51582d2b3839cb5648207c88cde481782160a0d69f1f995673479cd5e85b15df"
+          }
+        ],
+        "sql_calls": 32,
+        "sql_ms": 623.1092079999883,
+        "status": 200,
+        "valid": true
+      }
+    },
+    {
+      "kind": "BENCH",
+      "data": {
+        "actual_route": "/penjualan/pengiriman/{ident}/ubah",
+        "benchmark_only": true,
+        "case": "shipping_edit",
+        "connect_ms": 7.127860000025521,
+        "connects": 3,
+        "container_cpu_ms": 1036.069,
+        "data_ms": 2026.6785399999776,
+        "label": "baseline",
+        "memory_after_bytes": 331317248,
+        "memory_before_bytes": 330383360,
+        "ms": 2027.945,
+        "python_cpu_ms": 152.884,
+        "sample": 1,
+        "shell_ms": 7.135521999998673,
+        "slow_sql": [
+          {
+            "ms": 487.941,
+            "sha256": "51582d2b3839cb5648207c88cde481782160a0d69f1f995673479cd5e85b15df"
+          },
+          {
+            "ms": 408.658,
+            "sha256": "51582d2b3839cb5648207c88cde481782160a0d69f1f995673479cd5e85b15df"
+          },
+          {
+            "ms": 406.991,
+            "sha256": "51582d2b3839cb5648207c88cde481782160a0d69f1f995673479cd5e85b15df"
+          }
+        ],
+        "sql_calls": 67,
+        "sql_ms": 1724.3236119999494,
+        "status": 200,
+        "valid": true
+      }
+    },
+    {
+      "kind": "BENCH",
+      "data": {
+        "actual_route": "/penjualan/pengiriman/{ident}/ubah",
+        "benchmark_only": true,
+        "case": "shipping_edit",
+        "connect_ms": 6.869195999996691,
+        "connects": 3,
+        "container_cpu_ms": 1038.905,
+        "data_ms": 2087.575255000019,
+        "label": "baseline",
+        "memory_after_bytes": 331358208,
+        "memory_before_bytes": 331472896,
+        "ms": 2088.814,
+        "python_cpu_ms": 152.982,
+        "sample": 2,
+        "shell_ms": 65.74349300001359,
+        "slow_sql": [
+          {
+            "ms": 487.114,
+            "sha256": "51582d2b3839cb5648207c88cde481782160a0d69f1f995673479cd5e85b15df"
+          },
+          {
+            "ms": 461.544,
+            "sha256": "51582d2b3839cb5648207c88cde481782160a0d69f1f995673479cd5e85b15df"
+          },
+          {
+            "ms": 407.59,
+            "sha256": "51582d2b3839cb5648207c88cde481782160a0d69f1f995673479cd5e85b15df"
+          }
+        ],
+        "sql_calls": 67,
+        "sql_ms": 1726.6927369999507,
+        "status": 200,
+        "valid": true
+      }
+    },
+    {
+      "kind": "BENCH",
+      "data": {
+        "actual_route": "/penjualan/pengiriman/{ident}/ubah",
+        "benchmark_only": true,
+        "case": "shipping_edit",
+        "connect_ms": 6.566865000024791,
+        "connects": 3,
+        "container_cpu_ms": 1034.028,
+        "data_ms": 2083.313495999988,
+        "label": "baseline",
+        "memory_after_bytes": 331898880,
+        "memory_before_bytes": 331550720,
+        "ms": 2084.973,
+        "python_cpu_ms": 152.358,
+        "sample": 3,
+        "shell_ms": 6.595983000011074,
+        "slow_sql": [
+          {
+            "ms": 438.264,
+            "sha256": "51582d2b3839cb5648207c88cde481782160a0d69f1f995673479cd5e85b15df"
+          },
+          {
+            "ms": 411.296,
+            "sha256": "51582d2b3839cb5648207c88cde481782160a0d69f1f995673479cd5e85b15df"
+          },
+          {
+            "ms": 406.364,
+            "sha256": "51582d2b3839cb5648207c88cde481782160a0d69f1f995673479cd5e85b15df"
+          }
+        ],
+        "sql_calls": 67,
+        "sql_ms": 1722.6566140002149,
+        "status": 200,
+        "valid": true
+      }
+    },
+    {
+      "kind": "BENCH",
+      "data": {
+        "actual_route": "/penjualan/pengiriman/{ident}/ubah",
+        "benchmark_only": true,
+        "case": "shipping_edit",
+        "connect_ms": 6.381056999998691,
+        "connects": 3,
+        "container_cpu_ms": 1029.698,
+        "data_ms": 2025.8703099999877,
+        "label": "baseline",
+        "memory_after_bytes": 332095488,
+        "memory_before_bytes": 331825152,
+        "ms": 2027.079,
+        "python_cpu_ms": 152.219,
+        "sample": 4,
+        "shell_ms": 6.434541999993826,
+        "slow_sql": [
+          {
+            "ms": 485.021,
+            "sha256": "51582d2b3839cb5648207c88cde481782160a0d69f1f995673479cd5e85b15df"
+          },
+          {
+            "ms": 409.291,
+            "sha256": "51582d2b3839cb5648207c88cde481782160a0d69f1f995673479cd5e85b15df"
+          },
+          {
+            "ms": 404.212,
+            "sha256": "51582d2b3839cb5648207c88cde481782160a0d69f1f995673479cd5e85b15df"
+          }
+        ],
+        "sql_calls": 67,
+        "sql_ms": 1776.0126039998738,
+        "status": 200,
+        "valid": true
+      }
+    },
+    {
+      "kind": "BENCH",
+      "data": {
+        "actual_route": "/penjualan/pengiriman/{ident}/ubah",
+        "benchmark_only": true,
+        "case": "shipping_edit",
+        "connect_ms": 7.540603000052215,
+        "connects": 3,
+        "container_cpu_ms": 1038.434,
+        "data_ms": 2087.430597999997,
+        "label": "baseline",
+        "memory_after_bytes": 332316672,
+        "memory_before_bytes": 332095488,
+        "ms": 2088.873,
+        "python_cpu_ms": 153.124,
+        "sample": 5,
+        "shell_ms": 68.45103599999902,
+        "slow_sql": [
+          {
+            "ms": 488.617,
+            "sha256": "51582d2b3839cb5648207c88cde481782160a0d69f1f995673479cd5e85b15df"
+          },
+          {
+            "ms": 409.481,
+            "sha256": "51582d2b3839cb5648207c88cde481782160a0d69f1f995673479cd5e85b15df"
+          },
+          {
+            "ms": 405.674,
+            "sha256": "51582d2b3839cb5648207c88cde481782160a0d69f1f995673479cd5e85b15df"
+          }
+        ],
+        "sql_calls": 67,
+        "sql_ms": 1784.3852749998632,
+        "status": 200,
+        "valid": true
+      }
+    },
+    {
+      "kind": "BENCH",
+      "data": {
+        "actual_route": "/penjualan/pengiriman/{ident}/ubah",
+        "benchmark_only": true,
+        "case": "shipping_edit",
+        "connect_ms": 57.164342000021406,
+        "connects": 3,
+        "container_cpu_ms": 1027.151,
+        "data_ms": 2077.923592000019,
+        "label": "baseline",
+        "memory_after_bytes": 331894784,
+        "memory_before_bytes": 332316672,
+        "ms": 2079.191,
+        "python_cpu_ms": 152.362,
+        "sample": 6,
+        "shell_ms": 6.506792000010364,
+        "slow_sql": [
+          {
+            "ms": 436.381,
+            "sha256": "51582d2b3839cb5648207c88cde481782160a0d69f1f995673479cd5e85b15df"
+          },
+          {
+            "ms": 408.713,
+            "sha256": "51582d2b3839cb5648207c88cde481782160a0d69f1f995673479cd5e85b15df"
+          },
+          {
+            "ms": 405.417,
+            "sha256": "51582d2b3839cb5648207c88cde481782160a0d69f1f995673479cd5e85b15df"
+          }
+        ],
+        "sql_calls": 67,
+        "sql_ms": 1716.3986950000378,
+        "status": 200,
+        "valid": true
+      }
+    },
+    {
+      "kind": "BENCH",
+      "data": {
+        "actual_route": "/penjualan/pengiriman/{ident}/ubah",
+        "benchmark_only": true,
+        "case": "shipping_edit",
+        "connect_ms": 6.472862000038049,
+        "connects": 3,
+        "container_cpu_ms": 1032.507,
+        "data_ms": 2030.89984799999,
+        "label": "baseline",
+        "memory_after_bytes": 331960320,
+        "memory_before_bytes": 331894784,
+        "ms": 2032.073,
+        "python_cpu_ms": 155.187,
+        "sample": 7,
+        "shell_ms": 6.6582940000046165,
+        "slow_sql": [
+          {
+            "ms": 484.798,
+            "sha256": "51582d2b3839cb5648207c88cde481782160a0d69f1f995673479cd5e85b15df"
+          },
+          {
+            "ms": 410.9,
+            "sha256": "51582d2b3839cb5648207c88cde481782160a0d69f1f995673479cd5e85b15df"
+          },
+          {
+            "ms": 405.888,
+            "sha256": "51582d2b3839cb5648207c88cde481782160a0d69f1f995673479cd5e85b15df"
+          }
+        ],
+        "sql_calls": 67,
+        "sql_ms": 1719.651652999886,
+        "status": 200,
+        "valid": true
+      }
+    },
+    {
+      "kind": "BENCH",
+      "data": {
+        "actual_route": "/penjualan/pengiriman/{ident}/ubah",
+        "benchmark_only": true,
+        "case": "shipping_edit",
+        "connect_ms": 7.781335000004219,
+        "connects": 3,
+        "container_cpu_ms": 1040.361,
+        "data_ms": 2086.80456099998,
+        "label": "baseline",
+        "memory_after_bytes": 332627968,
+        "memory_before_bytes": 331960320,
+        "ms": 2087.994,
+        "python_cpu_ms": 151.659,
+        "sample": 8,
+        "shell_ms": 62.795287000000144,
+        "slow_sql": [
+          {
+            "ms": 485.013,
+            "sha256": "51582d2b3839cb5648207c88cde481782160a0d69f1f995673479cd5e85b15df"
+          },
+          {
+            "ms": 468.433,
+            "sha256": "51582d2b3839cb5648207c88cde481782160a0d69f1f995673479cd5e85b15df"
+          },
+          {
+            "ms": 405.573,
+            "sha256": "51582d2b3839cb5648207c88cde481782160a0d69f1f995673479cd5e85b15df"
+          }
+        ],
+        "sql_calls": 67,
+        "sql_ms": 1833.1917229997998,
+        "status": 200,
+        "valid": true
+      }
+    },
+    {
+      "kind": "BENCH",
+      "data": {
+        "actual_route": "/penjualan/pengiriman/{ident}/ubah",
+        "benchmark_only": true,
+        "case": "shipping_edit",
+        "connect_ms": 57.72860199999741,
+        "connects": 3,
+        "container_cpu_ms": 1027.157,
+        "data_ms": 2078.3338669999976,
+        "label": "baseline",
+        "memory_after_bytes": 331968512,
+        "memory_before_bytes": 332627968,
+        "ms": 2079.557,
+        "python_cpu_ms": 151.729,
+        "sample": 9,
+        "shell_ms": 6.51091700001416,
+        "slow_sql": [
+          {
+            "ms": 437.368,
+            "sha256": "51582d2b3839cb5648207c88cde481782160a0d69f1f995673479cd5e85b15df"
+          },
+          {
+            "ms": 408.717,
+            "sha256": "51582d2b3839cb5648207c88cde481782160a0d69f1f995673479cd5e85b15df"
+          },
+          {
+            "ms": 404.544,
+            "sha256": "51582d2b3839cb5648207c88cde481782160a0d69f1f995673479cd5e85b15df"
+          }
+        ],
+        "sql_calls": 67,
+        "sql_ms": 1717.843437000056,
+        "status": 200,
+        "valid": true
+      }
+    },
+    {
+      "kind": "BENCH",
+      "data": {
+        "actual_route": "/penjualan/pengiriman/{ident}/ubah",
+        "benchmark_only": true,
+        "case": "shipping_edit",
+        "connect_ms": 6.710405000006858,
+        "connects": 3,
+        "container_cpu_ms": 1031.253,
+        "data_ms": 2026.7342330000133,
+        "label": "baseline",
+        "memory_after_bytes": 332476416,
+        "memory_before_bytes": 331968512,
+        "ms": 2027.958,
+        "python_cpu_ms": 151.584,
+        "sample": 10,
+        "shell_ms": 6.729924000012488,
+        "slow_sql": [
+          {
+            "ms": 486.241,
+            "sha256": "51582d2b3839cb5648207c88cde481782160a0d69f1f995673479cd5e85b15df"
+          },
+          {
+            "ms": 409.524,
+            "sha256": "51582d2b3839cb5648207c88cde481782160a0d69f1f995673479cd5e85b15df"
+          },
+          {
+            "ms": 404.735,
+            "sha256": "51582d2b3839cb5648207c88cde481782160a0d69f1f995673479cd5e85b15df"
+          }
+        ],
+        "sql_calls": 67,
+        "sql_ms": 1719.5180239999672,
+        "status": 200,
+        "valid": true
+      }
+    },
+    {
+      "kind": "PRIME_HTTP",
+      "data": {
+        "actual_route": "/kas-bank/{account}/rekonsiliasi/pilihan",
+        "connect_ms": 4.966194999980189,
+        "connects": 2,
+        "json_rows": 20,
+        "json_sha256": "e440d4e02fea9fcb3069377865dca6493906686f27ce785a8876019566e94b69",
+        "label": "baseline",
+        "ms": 1481.037,
+        "scope": "a",
+        "slow_sql": [
+          {
+            "ms": 435.235,
+            "sha256": "51582d2b3839cb5648207c88cde481782160a0d69f1f995673479cd5e85b15df"
+          },
+          {
+            "ms": 487.594,
+            "sha256": "51582d2b3839cb5648207c88cde481782160a0d69f1f995673479cd5e85b15df"
+          }
+        ],
+        "sql_calls": 46,
+        "sql_ms": 1267.1597170000268,
+        "status": 200,
+        "url": "/kas-bank/1110/rekonsiliasi/pilihan?sisi=bank",
+        "valid": true
+      }
+    },
+    {
+      "kind": "PRIME_HTTP",
+      "data": {
+        "actual_route": "/kas-bank/{account}/rekonsiliasi/pilihan",
+        "connect_ms": 4.896430999991708,
+        "connects": 2,
+        "json_rows": 0,
+        "json_sha256": "404d8a55e0a069cc69dfa5d2fd5736683b91def1788ad122fdc2d96d47d28260",
+        "label": "baseline",
+        "ms": 1420.788,
+        "scope": "b",
+        "slow_sql": [
+          {
+            "ms": 485.902,
+            "sha256": "51582d2b3839cb5648207c88cde481782160a0d69f1f995673479cd5e85b15df"
+          },
+          {
+            "ms": 434.158,
+            "sha256": "51582d2b3839cb5648207c88cde481782160a0d69f1f995673479cd5e85b15df"
+          }
+        ],
+        "sql_calls": 46,
+        "sql_ms": 1262.3110819999113,
+        "status": 200,
+        "url": "/kas-bank/1110/rekonsiliasi/pilihan?sisi=bank",
+        "valid": true
+      }
+    },
+    {
+      "kind": "BENCH",
+      "data": {
+        "actual_route": "/jurnal-umum",
+        "benchmark_only": true,
+        "case": "journal_list",
+        "connect_ms": 9.82542700003819,
+        "connects": 4,
+        "container_cpu_ms": 426.376,
+        "data_ms": 871.8242669999938,
+        "label": "candidate",
+        "memory_after_bytes": 328200192,
+        "memory_before_bytes": 322424832,
+        "ms": 873.452,
+        "python_cpu_ms": 88.588,
+        "sample": 1,
+        "shell_ms": 71.94970699998748,
+        "slow_sql": [
+          {
+            "ms": 487.725,
+            "sha256": "51582d2b3839cb5648207c88cde481782160a0d69f1f995673479cd5e85b15df"
+          }
+        ],
+        "sql_calls": 35,
+        "sql_ms": 680.9621270000434,
+        "status": 200,
+        "valid": true
+      }
+    },
+    {
+      "kind": "BENCH",
+      "data": {
+        "actual_route": "/jurnal-umum",
+        "benchmark_only": true,
+        "case": "journal_list",
+        "connect_ms": 6.4005929999950695,
+        "connects": 3,
+        "container_cpu_ms": 154.128,
+        "data_ms": 303.51403799997456,
+        "label": "candidate",
+        "memory_after_bytes": 328294400,
+        "memory_before_bytes": 328200192,
+        "ms": 305.521,
+        "python_cpu_ms": 63.533,
+        "sample": 2,
+        "shell_ms": 7.086759999992864,
+        "slow_sql": [],
+        "sql_calls": 34,
+        "sql_ms": 131.05065899995338,
+        "status": 200,
+        "valid": true
+      }
+    },
+    {
+      "kind": "BENCH",
+      "data": {
+        "actual_route": "/jurnal-umum",
+        "benchmark_only": true,
+        "case": "journal_list",
+        "connect_ms": 6.358022999961577,
+        "connects": 3,
+        "container_cpu_ms": 153.376,
+        "data_ms": 300.11782500000095,
+        "label": "candidate",
+        "memory_after_bytes": 328331264,
+        "memory_before_bytes": 328294400,
+        "ms": 301.312,
+        "python_cpu_ms": 63.378,
+        "sample": 3,
+        "shell_ms": 6.737702999998874,
+        "slow_sql": [],
+        "sql_calls": 34,
+        "sql_ms": 133.4903949999955,
+        "status": 200,
+        "valid": true
+      }
+    },
+    {
+      "kind": "BENCH",
+      "data": {
+        "actual_route": "/jurnal-umum",
+        "benchmark_only": true,
+        "case": "journal_list",
+        "connect_ms": 6.369203000019752,
+        "connects": 3,
+        "container_cpu_ms": 152.32,
+        "data_ms": 300.60452300000406,
+        "label": "candidate",
+        "memory_after_bytes": 328642560,
+        "memory_before_bytes": 328286208,
+        "ms": 301.904,
+        "python_cpu_ms": 62.153,
+        "sample": 4,
+        "shell_ms": 6.926700000008168,
+        "slow_sql": [],
+        "sql_calls": 34,
+        "sql_ms": 239.21302600001582,
+        "status": 200,
+        "valid": true
+      }
+    },
+    {
+      "kind": "BENCH",
+      "data": {
+        "actual_route": "/jurnal-umum",
+        "benchmark_only": true,
+        "case": "journal_list",
+        "connect_ms": 6.446693000015102,
+        "connects": 3,
+        "container_cpu_ms": 152.74,
+        "data_ms": 298.7319629999945,
+        "label": "candidate",
+        "memory_after_bytes": 328933376,
+        "memory_before_bytes": 328876032,
+        "ms": 299.993,
+        "python_cpu_ms": 61.989,
+        "sample": 5,
+        "shell_ms": 6.435286999987966,
+        "slow_sql": [],
+        "sql_calls": 34,
+        "sql_ms": 237.38281800007144,
+        "status": 200,
+        "valid": true
+      }
+    },
+    {
+      "kind": "BENCH",
+      "data": {
+        "actual_route": "/jurnal-umum",
+        "benchmark_only": true,
+        "case": "journal_list",
+        "connect_ms": 6.270665000016606,
+        "connects": 3,
+        "container_cpu_ms": 151.755,
+        "data_ms": 299.5564530000081,
+        "label": "candidate",
+        "memory_after_bytes": 329310208,
+        "memory_before_bytes": 329125888,
+        "ms": 300.764,
+        "python_cpu_ms": 61.646,
+        "sample": 6,
+        "shell_ms": 6.101034000010941,
+        "slow_sql": [],
+        "sql_calls": 34,
+        "sql_ms": 188.89635299993301,
+        "status": 200,
+        "valid": true
+      }
+    },
+    {
+      "kind": "BENCH",
+      "data": {
+        "actual_route": "/jurnal-umum",
+        "benchmark_only": true,
+        "case": "journal_list",
+        "connect_ms": 5.839265000020077,
+        "connects": 3,
+        "container_cpu_ms": 151.035,
+        "data_ms": 302.2220080000011,
+        "label": "candidate",
+        "memory_after_bytes": 330039296,
+        "memory_before_bytes": 329457664,
+        "ms": 304.358,
+        "python_cpu_ms": 62.125,
+        "sample": 7,
+        "shell_ms": 6.339071000013519,
+        "slow_sql": [],
+        "sql_calls": 34,
+        "sql_ms": 241.30424199989875,
+        "status": 200,
+        "valid": true
+      }
+    },
+    {
+      "kind": "BENCH",
+      "data": {
+        "actual_route": "/jurnal-umum",
+        "benchmark_only": true,
+        "case": "journal_list",
+        "connect_ms": 6.57972900003756,
+        "connects": 3,
+        "container_cpu_ms": 152.383,
+        "data_ms": 297.08598999999936,
+        "label": "candidate",
+        "memory_after_bytes": 330141696,
+        "memory_before_bytes": 330182656,
+        "ms": 298.327,
+        "python_cpu_ms": 61.634,
+        "sample": 8,
+        "shell_ms": 6.45779799998536,
+        "slow_sql": [],
+        "sql_calls": 34,
+        "sql_ms": 235.79757500002074,
+        "status": 200,
+        "valid": true
+      }
+    },
+    {
+      "kind": "BENCH",
+      "data": {
+        "actual_route": "/jurnal-umum",
+        "benchmark_only": true,
+        "case": "journal_list",
+        "connect_ms": 5.91983299997878,
+        "connects": 3,
+        "container_cpu_ms": 149.443,
+        "data_ms": 300.2404779999779,
+        "label": "candidate",
+        "memory_after_bytes": 330321920,
+        "memory_before_bytes": 330338304,
+        "ms": 302.247,
+        "python_cpu_ms": 61.182,
+        "sample": 9,
+        "shell_ms": 6.149773000004188,
+        "slow_sql": [],
+        "sql_calls": 34,
+        "sql_ms": 239.94471999998268,
+        "status": 200,
+        "valid": true
+      }
+    },
+    {
+      "kind": "BENCH",
+      "data": {
+        "actual_route": "/jurnal-umum",
+        "benchmark_only": true,
+        "case": "journal_list",
+        "connect_ms": 6.4293300000031195,
+        "connects": 3,
+        "container_cpu_ms": 151.731,
+        "data_ms": 295.9631459999912,
+        "label": "candidate",
+        "memory_after_bytes": 330637312,
+        "memory_before_bytes": 330584064,
+        "ms": 297.193,
+        "python_cpu_ms": 61.482,
+        "sample": 10,
+        "shell_ms": 6.195553999987169,
+        "slow_sql": [],
+        "sql_calls": 34,
+        "sql_ms": 235.07842100005405,
+        "status": 200,
+        "valid": true
+      }
+    },
+    {
+      "kind": "BENCH",
+      "data": {
+        "actual_route": "/penjualan/pengiriman/{ident}/ubah",
+        "benchmark_only": true,
+        "case": "shipping_edit",
+        "connect_ms": 6.5880619999916235,
+        "connects": 3,
+        "container_cpu_ms": 1028.466,
+        "data_ms": 2081.4361390000045,
+        "label": "candidate",
+        "memory_after_bytes": 331022336,
+        "memory_before_bytes": 330899456,
+        "ms": 2083.238,
+        "python_cpu_ms": 153.475,
+        "sample": 1,
+        "shell_ms": 6.860426000002917,
+        "slow_sql": [
+          {
+            "ms": 432.839,
+            "sha256": "51582d2b3839cb5648207c88cde481782160a0d69f1f995673479cd5e85b15df"
+          },
+          {
+            "ms": 406.817,
+            "sha256": "51582d2b3839cb5648207c88cde481782160a0d69f1f995673479cd5e85b15df"
+          },
+          {
+            "ms": 403.706,
+            "sha256": "51582d2b3839cb5648207c88cde481782160a0d69f1f995673479cd5e85b15df"
+          }
+        ],
+        "sql_calls": 73,
+        "sql_ms": 1781.0996460000297,
+        "status": 200,
+        "valid": true
+      }
+    },
+    {
+      "kind": "BENCH",
+      "data": {
+        "actual_route": "/penjualan/pengiriman/{ident}/ubah",
+        "benchmark_only": true,
+        "case": "shipping_edit",
+        "connect_ms": 7.064845999991576,
+        "connects": 3,
+        "container_cpu_ms": 1027.31,
+        "data_ms": 2020.391754000002,
+        "label": "candidate",
+        "memory_after_bytes": 334446592,
+        "memory_before_bytes": 331177984,
+        "ms": 2021.476,
+        "python_cpu_ms": 150.669,
+        "sample": 2,
+        "shell_ms": 7.133796999994502,
+        "slow_sql": [
+          {
+            "ms": 486.44,
+            "sha256": "51582d2b3839cb5648207c88cde481782160a0d69f1f995673479cd5e85b15df"
+          },
+          {
+            "ms": 407.879,
+            "sha256": "51582d2b3839cb5648207c88cde481782160a0d69f1f995673479cd5e85b15df"
+          },
+          {
+            "ms": 404.708,
+            "sha256": "51582d2b3839cb5648207c88cde481782160a0d69f1f995673479cd5e85b15df"
+          }
+        ],
+        "sql_calls": 73,
+        "sql_ms": 1717.514142999903,
+        "status": 200,
+        "valid": true
+      }
+    },
+    {
+      "kind": "BENCH",
+      "data": {
+        "actual_route": "/penjualan/pengiriman/{ident}/ubah",
+        "benchmark_only": true,
+        "case": "shipping_edit",
+        "connect_ms": 57.090998999996145,
+        "connects": 3,
+        "container_cpu_ms": 1028.742,
+        "data_ms": 2078.2160349999967,
+        "label": "candidate",
+        "memory_after_bytes": 331726848,
+        "memory_before_bytes": 332591104,
+        "ms": 2079.471,
+        "python_cpu_ms": 152.133,
+        "sample": 3,
+        "shell_ms": 6.61597300000949,
+        "slow_sql": [
+          {
+            "ms": 436.08,
+            "sha256": "51582d2b3839cb5648207c88cde481782160a0d69f1f995673479cd5e85b15df"
+          },
+          {
+            "ms": 407.523,
+            "sha256": "51582d2b3839cb5648207c88cde481782160a0d69f1f995673479cd5e85b15df"
+          },
+          {
+            "ms": 407.036,
+            "sha256": "51582d2b3839cb5648207c88cde481782160a0d69f1f995673479cd5e85b15df"
+          }
+        ],
+        "sql_calls": 73,
+        "sql_ms": 1668.7385970000435,
+        "status": 200,
+        "valid": true
+      }
+    },
+    {
+      "kind": "BENCH",
+      "data": {
+        "actual_route": "/penjualan/pengiriman/{ident}/ubah",
+        "benchmark_only": true,
+        "case": "shipping_edit",
+        "connect_ms": 6.732071000016049,
+        "connects": 3,
+        "container_cpu_ms": 1029.021,
+        "data_ms": 2026.2572919999968,
+        "label": "candidate",
+        "memory_after_bytes": 332304384,
+        "memory_before_bytes": 331907072,
+        "ms": 2027.528,
+        "python_cpu_ms": 151.999,
+        "sample": 4,
+        "shell_ms": 6.900491999999758,
+        "slow_sql": [
+          {
+            "ms": 486.101,
+            "sha256": "51582d2b3839cb5648207c88cde481782160a0d69f1f995673479cd5e85b15df"
+          },
+          {
+            "ms": 408.051,
+            "sha256": "51582d2b3839cb5648207c88cde481782160a0d69f1f995673479cd5e85b15df"
+          },
+          {
+            "ms": 403.789,
+            "sha256": "51582d2b3839cb5648207c88cde481782160a0d69f1f995673479cd5e85b15df"
+          }
+        ],
+        "sql_calls": 73,
+        "sql_ms": 1717.4591970000677,
+        "status": 200,
+        "valid": true
+      }
+    },
+    {
+      "kind": "BENCH",
+      "data": {
+        "actual_route": "/penjualan/pengiriman/{ident}/ubah",
+        "benchmark_only": true,
+        "case": "shipping_edit",
+        "connect_ms": 7.017502000024933,
+        "connects": 3,
+        "container_cpu_ms": 1027.321,
+        "data_ms": 2076.179955000015,
+        "label": "candidate",
+        "memory_after_bytes": 332587008,
+        "memory_before_bytes": 332296192,
+        "ms": 2077.379,
+        "python_cpu_ms": 151.9,
+        "sample": 5,
+        "shell_ms": 66.93080600001622,
+        "slow_sql": [
+          {
+            "ms": 486.772,
+            "sha256": "51582d2b3839cb5648207c88cde481782160a0d69f1f995673479cd5e85b15df"
+          },
+          {
+            "ms": 457.878,
+            "sha256": "51582d2b3839cb5648207c88cde481782160a0d69f1f995673479cd5e85b15df"
+          },
+          {
+            "ms": 454.347,
+            "sha256": "51582d2b3839cb5648207c88cde481782160a0d69f1f995673479cd5e85b15df"
+          }
+        ],
+        "sql_calls": 73,
+        "sql_ms": 1816.1265189999938,
+        "status": 200,
+        "valid": true
+      }
+    },
+    {
+      "kind": "BENCH",
+      "data": {
+        "actual_route": "/penjualan/pengiriman/{ident}/ubah",
+        "benchmark_only": true,
+        "case": "shipping_edit",
+        "connect_ms": 6.412659999995185,
+        "connects": 3,
+        "container_cpu_ms": 1024.674,
+        "data_ms": 2023.8827830000048,
+        "label": "candidate",
+        "memory_after_bytes": 332607488,
+        "memory_before_bytes": 332587008,
+        "ms": 2025.096,
+        "python_cpu_ms": 151.763,
+        "sample": 6,
+        "shell_ms": 6.475398000020505,
+        "slow_sql": [
+          {
+            "ms": 484.638,
+            "sha256": "51582d2b3839cb5648207c88cde481782160a0d69f1f995673479cd5e85b15df"
+          },
+          {
+            "ms": 406.321,
+            "sha256": "51582d2b3839cb5648207c88cde481782160a0d69f1f995673479cd5e85b15df"
+          },
+          {
+            "ms": 402.83,
+            "sha256": "51582d2b3839cb5648207c88cde481782160a0d69f1f995673479cd5e85b15df"
+          }
+        ],
+        "sql_calls": 73,
+        "sql_ms": 1774.549175000061,
+        "status": 200,
+        "valid": true
+      }
+    },
+    {
+      "kind": "BENCH",
+      "data": {
+        "actual_route": "/penjualan/pengiriman/{ident}/ubah",
+        "benchmark_only": true,
+        "case": "shipping_edit",
+        "connect_ms": 6.533058999991681,
+        "connects": 3,
+        "container_cpu_ms": 1026.912,
+        "data_ms": 2075.6874479999965,
+        "label": "candidate",
+        "memory_after_bytes": 332374016,
+        "memory_before_bytes": 332607488,
+        "ms": 2077.291,
+        "python_cpu_ms": 150.581,
+        "sample": 7,
+        "shell_ms": 65.42010800001208,
+        "slow_sql": [
+          {
+            "ms": 485.571,
+            "sha256": "51582d2b3839cb5648207c88cde481782160a0d69f1f995673479cd5e85b15df"
+          },
+          {
+            "ms": 458.41,
+            "sha256": "51582d2b3839cb5648207c88cde481782160a0d69f1f995673479cd5e85b15df"
+          },
+          {
+            "ms": 455.457,
+            "sha256": "51582d2b3839cb5648207c88cde481782160a0d69f1f995673479cd5e85b15df"
+          }
+        ],
+        "sql_calls": 73,
+        "sql_ms": 1875.816885000063,
+        "status": 200,
+        "valid": true
+      }
+    },
+    {
+      "kind": "BENCH",
+      "data": {
+        "actual_route": "/penjualan/pengiriman/{ident}/ubah",
+        "benchmark_only": true,
+        "case": "shipping_edit",
+        "connect_ms": 63.34212999999522,
+        "connects": 3,
+        "container_cpu_ms": 1042.045,
+        "data_ms": 2091.7658449999976,
+        "label": "candidate",
+        "memory_after_bytes": 331849728,
+        "memory_before_bytes": 332374016,
+        "ms": 2093.994,
+        "python_cpu_ms": 153.135,
+        "sample": 8,
+        "shell_ms": 6.2399290000030305,
+        "slow_sql": [
+          {
+            "ms": 492.204,
+            "sha256": "51582d2b3839cb5648207c88cde481782160a0d69f1f995673479cd5e85b15df"
+          },
+          {
+            "ms": 408.851,
+            "sha256": "51582d2b3839cb5648207c88cde481782160a0d69f1f995673479cd5e85b15df"
+          },
+          {
+            "ms": 404.831,
+            "sha256": "51582d2b3839cb5648207c88cde481782160a0d69f1f995673479cd5e85b15df"
+          }
+        ],
+        "sql_calls": 73,
+        "sql_ms": 1783.7435400000174,
+        "status": 200,
+        "valid": true
+      }
+    },
+    {
+      "kind": "BENCH",
+      "data": {
+        "actual_route": "/penjualan/pengiriman/{ident}/ubah",
+        "benchmark_only": true,
+        "case": "shipping_edit",
+        "connect_ms": 6.4659359999552635,
+        "connects": 3,
+        "container_cpu_ms": 1044.665,
+        "data_ms": 2094.1974510000136,
+        "label": "candidate",
+        "memory_after_bytes": 332075008,
+        "memory_before_bytes": 331849728,
+        "ms": 2095.249,
+        "python_cpu_ms": 152.726,
+        "sample": 9,
+        "shell_ms": 6.59012799999914,
+        "slow_sql": [
+          {
+            "ms": 487.471,
+            "sha256": "51582d2b3839cb5648207c88cde481782160a0d69f1f995673479cd5e85b15df"
+          },
+          {
+            "ms": 409.927,
+            "sha256": "51582d2b3839cb5648207c88cde481782160a0d69f1f995673479cd5e85b15df"
+          },
+          {
+            "ms": 409.41,
+            "sha256": "51582d2b3839cb5648207c88cde481782160a0d69f1f995673479cd5e85b15df"
+          }
+        ],
+        "sql_calls": 73,
+        "sql_ms": 1788.0445340000222,
+        "status": 200,
+        "valid": true
+      }
+    },
+    {
+      "kind": "BENCH",
+      "data": {
+        "actual_route": "/penjualan/pengiriman/{ident}/ubah",
+        "benchmark_only": true,
+        "case": "shipping_edit",
+        "connect_ms": 6.94496099998787,
+        "connects": 3,
+        "container_cpu_ms": 1037.456,
+        "data_ms": 2031.8540329999735,
+        "label": "candidate",
+        "memory_after_bytes": 332812288,
+        "memory_before_bytes": 332075008,
+        "ms": 2033.022,
+        "python_cpu_ms": 153.088,
+        "sample": 10,
+        "shell_ms": 7.1291529999939485,
+        "slow_sql": [
+          {
+            "ms": 488.965,
+            "sha256": "51582d2b3839cb5648207c88cde481782160a0d69f1f995673479cd5e85b15df"
+          },
+          {
+            "ms": 408.625,
+            "sha256": "51582d2b3839cb5648207c88cde481782160a0d69f1f995673479cd5e85b15df"
+          },
+          {
+            "ms": 405.871,
+            "sha256": "51582d2b3839cb5648207c88cde481782160a0d69f1f995673479cd5e85b15df"
+          }
+        ],
+        "sql_calls": 73,
+        "sql_ms": 1724.053311000091,
+        "status": 200,
+        "valid": true
+      }
+    },
+    {
+      "kind": "PRIME_HTTP",
+      "data": {
+        "actual_route": "/kas-bank/{account}/rekonsiliasi/pilihan",
+        "connect_ms": 5.5467450000321605,
+        "connects": 2,
+        "json_rows": 20,
+        "json_sha256": "e440d4e02fea9fcb3069377865dca6493906686f27ce785a8876019566e94b69",
+        "label": "candidate",
+        "ms": 997.938,
+        "scope": "a",
+        "slow_sql": [
+          {
+            "ms": 487.816,
+            "sha256": "51582d2b3839cb5648207c88cde481782160a0d69f1f995673479cd5e85b15df"
+          }
+        ],
+        "sql_calls": 52,
+        "sql_ms": 720.1258090000238,
+        "status": 200,
+        "url": "/kas-bank/1110/rekonsiliasi/pilihan?sisi=bank",
+        "valid": true
+      }
+    },
+    {
+      "kind": "PRIME_HTTP",
+      "data": {
+        "actual_route": "/kas-bank/{account}/rekonsiliasi/pilihan",
+        "connect_ms": 5.174543000009635,
+        "connects": 2,
+        "json_rows": 0,
+        "json_sha256": "404d8a55e0a069cc69dfa5d2fd5736683b91def1788ad122fdc2d96d47d28260",
+        "label": "candidate",
+        "ms": 988.957,
+        "scope": "b",
+        "slow_sql": [
+          {
+            "ms": 436.031,
+            "sha256": "51582d2b3839cb5648207c88cde481782160a0d69f1f995673479cd5e85b15df"
+          }
+        ],
+        "sql_calls": 52,
+        "sql_ms": 720.6378929999744,
+        "status": 200,
+        "url": "/kas-bank/1110/rekonsiliasi/pilihan?sisi=bank",
+        "valid": true
+      }
+    },
+    {
+      "kind": "BENCH",
+      "data": {
+        "actual_route": "/jurnal-umum",
+        "benchmark_only": true,
+        "case": "journal_list",
+        "connect_ms": 61.903281999974524,
+        "connects": 4,
+        "container_cpu_ms": 428.307,
+        "data_ms": 816.6190750000055,
+        "label": "candidate",
+        "memory_after_bytes": 328073216,
+        "memory_before_bytes": 322379776,
+        "ms": 878.223,
+        "python_cpu_ms": 89.73,
+        "sample": 1,
+        "shell_ms": 21.347942999994984,
+        "slow_sql": [
+          {
+            "ms": 486.135,
+            "sha256": "51582d2b3839cb5648207c88cde481782160a0d69f1f995673479cd5e85b15df"
+          }
+        ],
+        "sql_calls": 35,
+        "sql_ms": 624.8089429999197,
+        "status": 200,
+        "valid": true
+      }
+    },
+    {
+      "kind": "BENCH",
+      "data": {
+        "actual_route": "/jurnal-umum",
+        "benchmark_only": true,
+        "case": "journal_list",
+        "connect_ms": 62.750792000002775,
+        "connects": 3,
+        "container_cpu_ms": 155.338,
+        "data_ms": 303.7338590000047,
+        "label": "candidate",
+        "memory_after_bytes": 328400896,
+        "memory_before_bytes": 328073216,
+        "ms": 304.998,
+        "python_cpu_ms": 63.948,
+        "sample": 2,
+        "shell_ms": 8.005603000015071,
+        "slow_sql": [],
+        "sql_calls": 34,
+        "sql_ms": 131.25635299991245,
+        "status": 200,
+        "valid": true
+      }
+    },
+    {
+      "kind": "BENCH",
+      "data": {
+        "actual_route": "/jurnal-umum",
+        "benchmark_only": true,
+        "case": "journal_list",
+        "connect_ms": 57.45539400001576,
+        "connects": 3,
+        "container_cpu_ms": 152.171,
+        "data_ms": 297.08796700001017,
+        "label": "candidate",
+        "memory_after_bytes": 328622080,
+        "memory_before_bytes": 328564736,
+        "ms": 299.27,
+        "python_cpu_ms": 62.322,
+        "sample": 3,
+        "shell_ms": 6.597311000007267,
+        "slow_sql": [],
+        "sql_calls": 34,
+        "sql_ms": 130.73979399987934,
+        "status": 200,
+        "valid": true
+      }
+    },
+    {
+      "kind": "BENCH",
+      "data": {
+        "actual_route": "/jurnal-umum",
+        "benchmark_only": true,
+        "case": "journal_list",
+        "connect_ms": 56.46307399999273,
+        "connects": 3,
+        "container_cpu_ms": 152.586,
+        "data_ms": 299.27579000002424,
+        "label": "candidate",
+        "memory_after_bytes": 328638464,
+        "memory_before_bytes": 328871936,
+        "ms": 300.596,
+        "python_cpu_ms": 62.423,
+        "sample": 4,
+        "shell_ms": 6.647026000024425,
+        "slow_sql": [],
+        "sql_calls": 34,
+        "sql_ms": 130.89504600006308,
+        "status": 200,
+        "valid": true
+      }
+    },
+    {
+      "kind": "BENCH",
+      "data": {
+        "actual_route": "/jurnal-umum",
+        "benchmark_only": true,
+        "case": "journal_list",
+        "connect_ms": 6.703607000019929,
+        "connects": 3,
+        "container_cpu_ms": 152.128,
+        "data_ms": 300.2475680000032,
+        "label": "candidate",
+        "memory_after_bytes": 329482240,
+        "memory_before_bytes": 328900608,
+        "ms": 301.516,
+        "python_cpu_ms": 62.291,
+        "sample": 5,
+        "shell_ms": 6.6751280000119095,
+        "slow_sql": [],
+        "sql_calls": 34,
+        "sql_ms": 80.68778600008386,
+        "status": 200,
+        "valid": true
+      }
+    },
+    {
+      "kind": "BENCH",
+      "data": {
+        "actual_route": "/jurnal-umum",
+        "benchmark_only": true,
+        "case": "journal_list",
+        "connect_ms": 6.352427999985366,
+        "connects": 3,
+        "container_cpu_ms": 151.528,
+        "data_ms": 300.53648099999464,
+        "label": "candidate",
+        "memory_after_bytes": 329523200,
+        "memory_before_bytes": 329744384,
+        "ms": 302.709,
+        "python_cpu_ms": 62.239,
+        "sample": 6,
+        "shell_ms": 6.206376999983831,
+        "slow_sql": [],
+        "sql_calls": 34,
+        "sql_ms": 239.08982699990133,
+        "status": 200,
+        "valid": true
+      }
+    },
+    {
+      "kind": "BENCH",
+      "data": {
+        "actual_route": "/jurnal-umum",
+        "benchmark_only": true,
+        "case": "journal_list",
+        "connect_ms": 6.3210449999644425,
+        "connects": 3,
+        "container_cpu_ms": 151.952,
+        "data_ms": 299.253804999978,
+        "label": "candidate",
+        "memory_after_bytes": 330178560,
+        "memory_before_bytes": 329965568,
+        "ms": 300.547,
+        "python_cpu_ms": 61.819,
+        "sample": 7,
+        "shell_ms": 6.084659999999076,
+        "slow_sql": [],
+        "sql_calls": 34,
+        "sql_ms": 237.84824999998477,
+        "status": 200,
+        "valid": true
+      }
+    },
+    {
+      "kind": "BENCH",
+      "data": {
+        "actual_route": "/jurnal-umum",
+        "benchmark_only": true,
+        "case": "journal_list",
+        "connect_ms": 6.437195000017937,
+        "connects": 3,
+        "container_cpu_ms": 152.851,
+        "data_ms": 300.4189479999866,
+        "label": "candidate",
+        "memory_after_bytes": 330371072,
+        "memory_before_bytes": 330326016,
+        "ms": 301.911,
+        "python_cpu_ms": 62.603,
+        "sample": 8,
+        "shell_ms": 6.669364000003952,
+        "slow_sql": [],
+        "sql_calls": 34,
+        "sql_ms": 189.86328200008984,
+        "status": 200,
+        "valid": true
+      }
+    },
+    {
+      "kind": "BENCH",
+      "data": {
+        "actual_route": "/jurnal-umum",
+        "benchmark_only": true,
+        "case": "journal_list",
+        "connect_ms": 6.397985000035078,
+        "connects": 3,
+        "container_cpu_ms": 152.234,
+        "data_ms": 302.8206129999944,
+        "label": "candidate",
+        "memory_after_bytes": 330735616,
+        "memory_before_bytes": 330362880,
+        "ms": 303.823,
+        "python_cpu_ms": 62.815,
+        "sample": 9,
+        "shell_ms": 6.253611999994746,
+        "slow_sql": [],
+        "sql_calls": 34,
+        "sql_ms": 240.54810300000895,
+        "status": 200,
+        "valid": true
+      }
+    },
+    {
+      "kind": "BENCH",
+      "data": {
+        "actual_route": "/jurnal-umum",
+        "benchmark_only": true,
+        "case": "journal_list",
+        "connect_ms": 6.420548999983566,
+        "connects": 3,
+        "container_cpu_ms": 151.732,
+        "data_ms": 297.8725979999979,
+        "label": "candidate",
+        "memory_after_bytes": 330985472,
+        "memory_before_bytes": 330887168,
+        "ms": 299.008,
+        "python_cpu_ms": 61.31,
+        "sample": 10,
+        "shell_ms": 6.206802000008338,
+        "slow_sql": [],
+        "sql_calls": 34,
+        "sql_ms": 236.8986319999351,
+        "status": 200,
+        "valid": true
+      }
+    },
+    {
+      "kind": "BENCH",
+      "data": {
+        "actual_route": "/penjualan/pengiriman/{ident}/ubah",
+        "benchmark_only": true,
+        "case": "shipping_edit",
+        "connect_ms": 6.519678000017848,
+        "connects": 3,
+        "container_cpu_ms": 1036.073,
+        "data_ms": 2082.646858999993,
+        "label": "candidate",
+        "memory_after_bytes": 331407360,
+        "memory_before_bytes": 330981376,
+        "ms": 2083.936,
+        "python_cpu_ms": 153.169,
+        "sample": 1,
+        "shell_ms": 6.742045000009966,
+        "slow_sql": [
+          {
+            "ms": 437.291,
+            "sha256": "51582d2b3839cb5648207c88cde481782160a0d69f1f995673479cd5e85b15df"
+          },
+          {
+            "ms": 410.205,
+            "sha256": "51582d2b3839cb5648207c88cde481782160a0d69f1f995673479cd5e85b15df"
+          },
+          {
+            "ms": 406.551,
+            "sha256": "51582d2b3839cb5648207c88cde481782160a0d69f1f995673479cd5e85b15df"
+          }
+        ],
+        "sql_calls": 73,
+        "sql_ms": 1782.5426019999213,
+        "status": 200,
+        "valid": true
+      }
+    },
+    {
+      "kind": "BENCH",
+      "data": {
+        "actual_route": "/penjualan/pengiriman/{ident}/ubah",
+        "benchmark_only": true,
+        "case": "shipping_edit",
+        "connect_ms": 6.852389000016501,
+        "connects": 3,
+        "container_cpu_ms": 1035.269,
+        "data_ms": 2032.7950130000545,
+        "label": "candidate",
+        "memory_after_bytes": 331657216,
+        "memory_before_bytes": 331292672,
+        "ms": 2034.017,
+        "python_cpu_ms": 152.598,
+        "sample": 2,
+        "shell_ms": 7.214318000023923,
+        "slow_sql": [
+          {
+            "ms": 486.825,
+            "sha256": "51582d2b3839cb5648207c88cde481782160a0d69f1f995673479cd5e85b15df"
+          },
+          {
+            "ms": 409.415,
+            "sha256": "51582d2b3839cb5648207c88cde481782160a0d69f1f995673479cd5e85b15df"
+          },
+          {
+            "ms": 403.721,
+            "sha256": "51582d2b3839cb5648207c88cde481782160a0d69f1f995673479cd5e85b15df"
+          }
+        ],
+        "sql_calls": 73,
+        "sql_ms": 1781.20683100002,
+        "status": 200,
+        "valid": true
+      }
+    },
+    {
+      "kind": "BENCH",
+      "data": {
+        "actual_route": "/penjualan/pengiriman/{ident}/ubah",
+        "benchmark_only": true,
+        "case": "shipping_edit",
+        "connect_ms": 7.014077999940582,
+        "connects": 3,
+        "container_cpu_ms": 1035.339,
+        "data_ms": 2086.6608099999553,
+        "label": "candidate",
+        "memory_after_bytes": 332275712,
+        "memory_before_bytes": 331907072,
+        "ms": 2087.809,
+        "python_cpu_ms": 153.236,
+        "sample": 3,
+        "shell_ms": 68.3367139999973,
+        "slow_sql": [
+          {
+            "ms": 487.182,
+            "sha256": "51582d2b3839cb5648207c88cde481782160a0d69f1f995673479cd5e85b15df"
+          },
+          {
+            "ms": 409.546,
+            "sha256": "51582d2b3839cb5648207c88cde481782160a0d69f1f995673479cd5e85b15df"
+          },
+          {
+            "ms": 404.348,
+            "sha256": "51582d2b3839cb5648207c88cde481782160a0d69f1f995673479cd5e85b15df"
+          }
+        ],
+        "sql_calls": 73,
+        "sql_ms": 1723.0124400000477,
+        "status": 200,
+        "valid": true
+      }
+    },
+    {
+      "kind": "BENCH",
+      "data": {
+        "actual_route": "/penjualan/pengiriman/{ident}/ubah",
+        "benchmark_only": true,
+        "case": "shipping_edit",
+        "connect_ms": 56.96574500001361,
+        "connects": 3,
+        "container_cpu_ms": 1030.673,
+        "data_ms": 2078.277607000018,
+        "label": "candidate",
+        "memory_after_bytes": 332197888,
+        "memory_before_bytes": 332242944,
+        "ms": 2079.787,
+        "python_cpu_ms": 152.793,
+        "sample": 4,
+        "shell_ms": 6.559310000000096,
+        "slow_sql": [
+          {
+            "ms": 434.513,
+            "sha256": "51582d2b3839cb5648207c88cde481782160a0d69f1f995673479cd5e85b15df"
+          },
+          {
+            "ms": 409.564,
+            "sha256": "51582d2b3839cb5648207c88cde481782160a0d69f1f995673479cd5e85b15df"
+          },
+          {
+            "ms": 405.51,
+            "sha256": "51582d2b3839cb5648207c88cde481782160a0d69f1f995673479cd5e85b15df"
+          }
+        ],
+        "sql_calls": 73,
+        "sql_ms": 1719.1837009998494,
+        "status": 200,
+        "valid": true
+      }
+    },
+    {
+      "kind": "BENCH",
+      "data": {
+        "actual_route": "/penjualan/pengiriman/{ident}/ubah",
+        "benchmark_only": true,
+        "case": "shipping_edit",
+        "connect_ms": 6.834269000023596,
+        "connects": 3,
+        "container_cpu_ms": 1039.98,
+        "data_ms": 2093.5870369999634,
+        "label": "candidate",
+        "memory_after_bytes": 332177408,
+        "memory_before_bytes": 332197888,
+        "ms": 2094.839,
+        "python_cpu_ms": 153.384,
+        "sample": 5,
+        "shell_ms": 7.12751099996467,
+        "slow_sql": [
+          {
+            "ms": 486.275,
+            "sha256": "51582d2b3839cb5648207c88cde481782160a0d69f1f995673479cd5e85b15df"
+          },
+          {
+            "ms": 411.177,
+            "sha256": "51582d2b3839cb5648207c88cde481782160a0d69f1f995673479cd5e85b15df"
+          },
+          {
+            "ms": 406.519,
+            "sha256": "51582d2b3839cb5648207c88cde481782160a0d69f1f995673479cd5e85b15df"
+          }
+        ],
+        "sql_calls": 73,
+        "sql_ms": 1843.8149639998755,
+        "status": 200,
+        "valid": true
+      }
+    },
+    {
+      "kind": "BENCH",
+      "data": {
+        "actual_route": "/penjualan/pengiriman/{ident}/ubah",
+        "benchmark_only": true,
+        "case": "shipping_edit",
+        "connect_ms": 7.028902000058679,
+        "connects": 3,
+        "container_cpu_ms": 1044.574,
+        "data_ms": 2097.2146359999897,
+        "label": "candidate",
+        "memory_after_bytes": 331984896,
+        "memory_before_bytes": 332177408,
+        "ms": 2098.431,
+        "python_cpu_ms": 153.364,
+        "sample": 6,
+        "shell_ms": 7.363822999991498,
+        "slow_sql": [
+          {
+            "ms": 489.725,
+            "sha256": "51582d2b3839cb5648207c88cde481782160a0d69f1f995673479cd5e85b15df"
+          },
+          {
+            "ms": 410.852,
+            "sha256": "51582d2b3839cb5648207c88cde481782160a0d69f1f995673479cd5e85b15df"
+          },
+          {
+            "ms": 407.781,
+            "sha256": "51582d2b3839cb5648207c88cde481782160a0d69f1f995673479cd5e85b15df"
+          }
+        ],
+        "sql_calls": 73,
+        "sql_ms": 1730.8809949998931,
+        "status": 200,
+        "valid": true
+      }
+    },
+    {
+      "kind": "BENCH",
+      "data": {
+        "actual_route": "/penjualan/pengiriman/{ident}/ubah",
+        "benchmark_only": true,
+        "case": "shipping_edit",
+        "connect_ms": 6.933637000088311,
+        "connects": 3,
+        "container_cpu_ms": 1039.24,
+        "data_ms": 2029.7063019999655,
+        "label": "candidate",
+        "memory_after_bytes": 332709888,
+        "memory_before_bytes": 331984896,
+        "ms": 2030.92,
+        "python_cpu_ms": 152.929,
+        "sample": 7,
+        "shell_ms": 7.368730999985473,
+        "slow_sql": [
+          {
+            "ms": 488.431,
+            "sha256": "51582d2b3839cb5648207c88cde481782160a0d69f1f995673479cd5e85b15df"
+          },
+          {
+            "ms": 410.926,
+            "sha256": "51582d2b3839cb5648207c88cde481782160a0d69f1f995673479cd5e85b15df"
+          },
+          {
+            "ms": 406.221,
+            "sha256": "51582d2b3839cb5648207c88cde481782160a0d69f1f995673479cd5e85b15df"
+          }
+        ],
+        "sql_calls": 73,
+        "sql_ms": 1727.208400999757,
+        "status": 200,
+        "valid": true
+      }
+    },
+    {
+      "kind": "BENCH",
+      "data": {
+        "actual_route": "/penjualan/pengiriman/{ident}/ubah",
+        "benchmark_only": true,
+        "case": "shipping_edit",
+        "connect_ms": 7.1174119999568575,
+        "connects": 3,
+        "container_cpu_ms": 1042.491,
+        "data_ms": 2091.22936,
+        "label": "candidate",
+        "memory_after_bytes": 332455936,
+        "memory_before_bytes": 332435456,
+        "ms": 2092.388,
+        "python_cpu_ms": 152.905,
+        "sample": 8,
+        "shell_ms": 6.577526000000944,
+        "slow_sql": [
+          {
+            "ms": 486.03,
+            "sha256": "51582d2b3839cb5648207c88cde481782160a0d69f1f995673479cd5e85b15df"
+          },
+          {
+            "ms": 459.895,
+            "sha256": "51582d2b3839cb5648207c88cde481782160a0d69f1f995673479cd5e85b15df"
+          },
+          {
+            "ms": 409.974,
+            "sha256": "51582d2b3839cb5648207c88cde481782160a0d69f1f995673479cd5e85b15df"
+          }
+        ],
+        "sql_calls": 73,
+        "sql_ms": 1841.1224569999831,
+        "status": 200,
+        "valid": true
+      }
+    },
+    {
+      "kind": "BENCH",
+      "data": {
+        "actual_route": "/penjualan/pengiriman/{ident}/ubah",
+        "benchmark_only": true,
+        "case": "shipping_edit",
+        "connect_ms": 6.445258999974612,
+        "connects": 3,
+        "container_cpu_ms": 1054.848,
+        "data_ms": 2103.2317130000138,
+        "label": "candidate",
+        "memory_after_bytes": 332550144,
+        "memory_before_bytes": 332455936,
+        "ms": 2104.467,
+        "python_cpu_ms": 153.97,
+        "sample": 9,
+        "shell_ms": 6.552048999992621,
+        "slow_sql": [
+          {
+            "ms": 488.336,
+            "sha256": "51582d2b3839cb5648207c88cde481782160a0d69f1f995673479cd5e85b15df"
+          },
+          {
+            "ms": 462.076,
+            "sha256": "51582d2b3839cb5648207c88cde481782160a0d69f1f995673479cd5e85b15df"
+          },
+          {
+            "ms": 414.225,
+            "sha256": "51582d2b3839cb5648207c88cde481782160a0d69f1f995673479cd5e85b15df"
+          }
+        ],
+        "sql_calls": 73,
+        "sql_ms": 1742.2911669999621,
+        "status": 200,
+        "valid": true
+      }
+    },
+    {
+      "kind": "BENCH",
+      "data": {
+        "actual_route": "/penjualan/pengiriman/{ident}/ubah",
+        "benchmark_only": true,
+        "case": "shipping_edit",
+        "connect_ms": 7.1622980000256575,
+        "connects": 3,
+        "container_cpu_ms": 1039.64,
+        "data_ms": 2089.503662000027,
+        "label": "candidate",
+        "memory_after_bytes": 332242944,
+        "memory_before_bytes": 332550144,
+        "ms": 2091.35,
+        "python_cpu_ms": 153.774,
+        "sample": 10,
+        "shell_ms": 6.753113000002031,
+        "slow_sql": [
+          {
+            "ms": 486.551,
+            "sha256": "51582d2b3839cb5648207c88cde481782160a0d69f1f995673479cd5e85b15df"
+          },
+          {
+            "ms": 461.761,
+            "sha256": "51582d2b3839cb5648207c88cde481782160a0d69f1f995673479cd5e85b15df"
+          },
+          {
+            "ms": 407.353,
+            "sha256": "51582d2b3839cb5648207c88cde481782160a0d69f1f995673479cd5e85b15df"
+          }
+        ],
+        "sql_calls": 73,
+        "sql_ms": 1788.8748999999962,
+        "status": 200,
+        "valid": true
+      }
+    },
+    {
+      "kind": "PRIME_HTTP",
+      "data": {
+        "actual_route": "/kas-bank/{account}/rekonsiliasi/pilihan",
+        "connect_ms": 61.14542300002768,
+        "connects": 2,
+        "json_rows": 20,
+        "json_sha256": "e440d4e02fea9fcb3069377865dca6493906686f27ce785a8876019566e94b69",
+        "label": "candidate",
+        "ms": 993.768,
+        "scope": "a",
+        "slow_sql": [
+          {
+            "ms": 485.055,
+            "sha256": "51582d2b3839cb5648207c88cde481782160a0d69f1f995673479cd5e85b15df"
+          }
+        ],
+        "sql_calls": 52,
+        "sql_ms": 727.8633149998655,
+        "status": 200,
+        "url": "/kas-bank/1110/rekonsiliasi/pilihan?sisi=bank",
+        "valid": true
+      }
+    },
+    {
+      "kind": "PRIME_HTTP",
+      "data": {
+        "actual_route": "/kas-bank/{account}/rekonsiliasi/pilihan",
+        "connect_ms": 4.53896800001985,
+        "connects": 2,
+        "json_rows": 0,
+        "json_sha256": "404d8a55e0a069cc69dfa5d2fd5736683b91def1788ad122fdc2d96d47d28260",
+        "label": "candidate",
+        "ms": 931.311,
+        "scope": "b",
+        "slow_sql": [
+          {
+            "ms": 487.432,
+            "sha256": "51582d2b3839cb5648207c88cde481782160a0d69f1f995673479cd5e85b15df"
+          }
+        ],
+        "sql_calls": 52,
+        "sql_ms": 771.968285000014,
+        "status": 200,
+        "url": "/kas-bank/1110/rekonsiliasi/pilihan?sisi=bank",
+        "valid": true
+      }
+    },
+    {
+      "kind": "BENCH",
+      "data": {
+        "actual_route": "/jurnal-umum",
+        "benchmark_only": true,
+        "case": "journal_list",
+        "connect_ms": 114.86151500002961,
+        "connects": 4,
+        "container_cpu_ms": 418.784,
+        "data_ms": 864.7693389999631,
+        "label": "baseline",
+        "memory_after_bytes": 328331264,
+        "memory_before_bytes": 322600960,
+        "ms": 866.243,
+        "python_cpu_ms": 83.848,
+        "sample": 1,
+        "shell_ms": 71.3384249999649,
+        "slow_sql": [
+          {
+            "ms": 486.929,
+            "sha256": "51582d2b3839cb5648207c88cde481782160a0d69f1f995673479cd5e85b15df"
+          }
+        ],
+        "sql_calls": 31,
+        "sql_ms": 622.8594210001006,
+        "status": 200,
+        "valid": true
+      }
+    },
+    {
+      "kind": "BENCH",
+      "data": {
+        "actual_route": "/jurnal-umum",
+        "benchmark_only": true,
+        "case": "journal_list",
+        "connect_ms": 6.83507000002237,
+        "connects": 3,
+        "container_cpu_ms": 398.322,
+        "data_ms": 796.1277950000181,
+        "label": "baseline",
+        "memory_after_bytes": 328495104,
+        "memory_before_bytes": 328331264,
+        "ms": 797.304,
+        "python_cpu_ms": 64.291,
+        "sample": 2,
+        "shell_ms": 7.106179000004431,
+        "slow_sql": [
+          {
+            "ms": 489.172,
+            "sha256": "51582d2b3839cb5648207c88cde481782160a0d69f1f995673479cd5e85b15df"
+          }
+        ],
+        "sql_calls": 32,
+        "sql_ms": 677.6852469998857,
+        "status": 200,
+        "valid": true
+      }
+    },
+    {
+      "kind": "BENCH",
+      "data": {
+        "actual_route": "/jurnal-umum",
+        "benchmark_only": true,
+        "case": "journal_list",
+        "connect_ms": 6.918273999986013,
+        "connects": 3,
+        "container_cpu_ms": 398.082,
+        "data_ms": 796.4487389999704,
+        "label": "baseline",
+        "memory_after_bytes": 328855552,
+        "memory_before_bytes": 328491008,
+        "ms": 797.828,
+        "python_cpu_ms": 63.577,
+        "sample": 3,
+        "shell_ms": 8.035155000015948,
+        "slow_sql": [
+          {
+            "ms": 489.821,
+            "sha256": "51582d2b3839cb5648207c88cde481782160a0d69f1f995673479cd5e85b15df"
+          }
+        ],
+        "sql_calls": 32,
+        "sql_ms": 623.0366930000741,
+        "status": 200,
+        "valid": true
+      }
+    },
+    {
+      "kind": "BENCH",
+      "data": {
+        "actual_route": "/jurnal-umum",
+        "benchmark_only": true,
+        "case": "journal_list",
+        "connect_ms": 6.871565000039936,
+        "connects": 3,
+        "container_cpu_ms": 396.206,
+        "data_ms": 740.3258410000149,
+        "label": "baseline",
+        "memory_after_bytes": 329129984,
+        "memory_before_bytes": 328830976,
+        "ms": 797.748,
+        "python_cpu_ms": 63.599,
+        "sample": 4,
+        "shell_ms": 7.243652999989081,
+        "slow_sql": [
+          {
+            "ms": 488.91,
+            "sha256": "51582d2b3839cb5648207c88cde481782160a0d69f1f995673479cd5e85b15df"
+          }
+        ],
+        "sql_calls": 32,
+        "sql_ms": 621.7608700001165,
+        "status": 200,
+        "valid": true
+      }
+    },
+    {
+      "kind": "BENCH",
+      "data": {
+        "actual_route": "/jurnal-umum",
+        "benchmark_only": true,
+        "case": "journal_list",
+        "connect_ms": 6.929818999992676,
+        "connects": 3,
+        "container_cpu_ms": 394.542,
+        "data_ms": 738.5802109999986,
+        "label": "baseline",
+        "memory_after_bytes": 329646080,
+        "memory_before_bytes": 329392128,
+        "ms": 739.632,
+        "python_cpu_ms": 63.247,
+        "sample": 5,
+        "shell_ms": 7.416690000013659,
+        "slow_sql": [
+          {
+            "ms": 488.339,
+            "sha256": "51582d2b3839cb5648207c88cde481782160a0d69f1f995673479cd5e85b15df"
+          }
+        ],
+        "sql_calls": 32,
+        "sql_ms": 621.8385259998627,
+        "status": 200,
+        "valid": true
+      }
+    },
+    {
+      "kind": "BENCH",
+      "data": {
+        "actual_route": "/jurnal-umum",
+        "benchmark_only": true,
+        "case": "journal_list",
+        "connect_ms": 62.646032999907675,
+        "connects": 3,
+        "container_cpu_ms": 392.568,
+        "data_ms": 791.5737769999964,
+        "label": "baseline",
+        "memory_after_bytes": 329977856,
+        "memory_before_bytes": 329850880,
+        "ms": 792.909,
+        "python_cpu_ms": 63.024,
+        "sample": 6,
+        "shell_ms": 62.935935000041354,
+        "slow_sql": [
+          {
+            "ms": 487.445,
+            "sha256": "51582d2b3839cb5648207c88cde481782160a0d69f1f995673479cd5e85b15df"
+          }
+        ],
+        "sql_calls": 32,
+        "sql_ms": 620.238233000066,
+        "status": 200,
+        "valid": true
+      }
+    },
+    {
+      "kind": "BENCH",
+      "data": {
+        "actual_route": "/jurnal-umum",
+        "benchmark_only": true,
+        "case": "journal_list",
+        "connect_ms": 7.206859999939752,
+        "connects": 3,
+        "container_cpu_ms": 393.596,
+        "data_ms": 789.3846520000238,
+        "label": "baseline",
+        "memory_after_bytes": 330690560,
+        "memory_before_bytes": 330223616,
+        "ms": 790.607,
+        "python_cpu_ms": 62.787,
+        "sample": 7,
+        "shell_ms": 7.146173000023737,
+        "slow_sql": [
+          {
+            "ms": 487.635,
+            "sha256": "51582d2b3839cb5648207c88cde481782160a0d69f1f995673479cd5e85b15df"
+          }
+        ],
+        "sql_calls": 32,
+        "sql_ms": 676.7737399999874,
+        "status": 200,
+        "valid": true
+      }
+    },
+    {
+      "kind": "BENCH",
+      "data": {
+        "actual_route": "/jurnal-umum",
+        "benchmark_only": true,
+        "case": "journal_list",
+        "connect_ms": 8.360116000005746,
+        "connects": 3,
+        "container_cpu_ms": 392.268,
+        "data_ms": 792.8208789999758,
+        "label": "baseline",
+        "memory_after_bytes": 330579968,
+        "memory_before_bytes": 330899456,
+        "ms": 795.127,
+        "python_cpu_ms": 63.248,
+        "sample": 8,
+        "shell_ms": 6.293911000000207,
+        "slow_sql": [
+          {
+            "ms": 436.44,
+            "sha256": "51582d2b3839cb5648207c88cde481782160a0d69f1f995673479cd5e85b15df"
+          }
+        ],
+        "sql_calls": 32,
+        "sql_ms": 617.9187710000633,
+        "status": 200,
+        "valid": true
+      }
+    },
+    {
+      "kind": "BENCH",
+      "data": {
+        "actual_route": "/jurnal-umum",
+        "benchmark_only": true,
+        "case": "journal_list",
+        "connect_ms": 6.45493800004715,
+        "connects": 3,
+        "container_cpu_ms": 392.702,
+        "data_ms": 786.6183639999917,
+        "label": "baseline",
+        "memory_after_bytes": 330571776,
+        "memory_before_bytes": 330776576,
+        "ms": 787.777,
+        "python_cpu_ms": 62.383,
+        "sample": 9,
+        "shell_ms": 6.098801999996795,
+        "slow_sql": [
+          {
+            "ms": 435.994,
+            "sha256": "51582d2b3839cb5648207c88cde481782160a0d69f1f995673479cd5e85b15df"
+          }
+        ],
+        "sql_calls": 32,
+        "sql_ms": 674.0292139999156,
+        "status": 200,
+        "valid": true
+      }
+    },
+    {
+      "kind": "BENCH",
+      "data": {
+        "actual_route": "/jurnal-umum",
+        "benchmark_only": true,
+        "case": "journal_list",
+        "connect_ms": 57.32140200001368,
+        "connects": 3,
+        "container_cpu_ms": 394.085,
+        "data_ms": 794.09429399999,
+        "label": "baseline",
+        "memory_after_bytes": 331268096,
+        "memory_before_bytes": 331091968,
+        "ms": 795.362,
+        "python_cpu_ms": 62.524,
+        "sample": 10,
+        "shell_ms": 6.199669000011454,
+        "slow_sql": [
+          {
+            "ms": 488.881,
+            "sha256": "51582d2b3839cb5648207c88cde481782160a0d69f1f995673479cd5e85b15df"
+          }
+        ],
+        "sql_calls": 32,
+        "sql_ms": 681.4145380001264,
+        "status": 200,
+        "valid": true
+      }
+    },
+    {
+      "kind": "BENCH",
+      "data": {
+        "actual_route": "/penjualan/pengiriman/{ident}/ubah",
+        "benchmark_only": true,
+        "case": "shipping_edit",
+        "connect_ms": 6.928576000063913,
+        "connects": 3,
+        "container_cpu_ms": 1032.334,
+        "data_ms": 2030.282246000013,
+        "label": "baseline",
+        "memory_after_bytes": 331739136,
+        "memory_before_bytes": 331501568,
+        "ms": 2031.426,
+        "python_cpu_ms": 152.516,
+        "sample": 1,
+        "shell_ms": 7.098673000029976,
+        "slow_sql": [
+          {
+            "ms": 488.756,
+            "sha256": "51582d2b3839cb5648207c88cde481782160a0d69f1f995673479cd5e85b15df"
+          },
+          {
+            "ms": 411.076,
+            "sha256": "51582d2b3839cb5648207c88cde481782160a0d69f1f995673479cd5e85b15df"
+          },
+          {
+            "ms": 404.861,
+            "sha256": "51582d2b3839cb5648207c88cde481782160a0d69f1f995673479cd5e85b15df"
+          }
+        ],
+        "sql_calls": 67,
+        "sql_ms": 1722.287164000079,
+        "status": 200,
+        "valid": true
+      }
+    },
+    {
+      "kind": "BENCH",
+      "data": {
+        "actual_route": "/penjualan/pengiriman/{ident}/ubah",
+        "benchmark_only": true,
+        "case": "shipping_edit",
+        "connect_ms": 6.433113000014146,
+        "connects": 3,
+        "container_cpu_ms": 1029.416,
+        "data_ms": 2080.2751790000116,
+        "label": "baseline",
+        "memory_after_bytes": 331677696,
+        "memory_before_bytes": 331948032,
+        "ms": 2081.519,
+        "python_cpu_ms": 150.534,
+        "sample": 2,
+        "shell_ms": 64.38556799997741,
+        "slow_sql": [
+          {
+            "ms": 486.244,
+            "sha256": "51582d2b3839cb5648207c88cde481782160a0d69f1f995673479cd5e85b15df"
+          },
+          {
+            "ms": 459.006,
+            "sha256": "51582d2b3839cb5648207c88cde481782160a0d69f1f995673479cd5e85b15df"
+          },
+          {
+            "ms": 458.107,
+            "sha256": "51582d2b3839cb5648207c88cde481782160a0d69f1f995673479cd5e85b15df"
+          }
+        ],
+        "sql_calls": 67,
+        "sql_ms": 1878.999768999904,
+        "status": 200,
+        "valid": true
+      }
+    },
+    {
+      "kind": "BENCH",
+      "data": {
+        "actual_route": "/penjualan/pengiriman/{ident}/ubah",
+        "benchmark_only": true,
+        "case": "shipping_edit",
+        "connect_ms": 6.322058999955971,
+        "connects": 3,
+        "container_cpu_ms": 1026.629,
+        "data_ms": 2021.6979960000003,
+        "label": "baseline",
+        "memory_after_bytes": 331866112,
+        "memory_before_bytes": 331862016,
+        "ms": 2081.327,
+        "python_cpu_ms": 151.58,
+        "sample": 3,
+        "shell_ms": 6.442234000019198,
+        "slow_sql": [
+          {
+            "ms": 485.099,
+            "sha256": "51582d2b3839cb5648207c88cde481782160a0d69f1f995673479cd5e85b15df"
+          },
+          {
+            "ms": 407.75,
+            "sha256": "51582d2b3839cb5648207c88cde481782160a0d69f1f995673479cd5e85b15df"
+          },
+          {
+            "ms": 405.524,
+            "sha256": "51582d2b3839cb5648207c88cde481782160a0d69f1f995673479cd5e85b15df"
+          }
+        ],
+        "sql_calls": 67,
+        "sql_ms": 1721.5552130003289,
+        "status": 200,
+        "valid": true
+      }
+    },
+    {
+      "kind": "BENCH",
+      "data": {
+        "actual_route": "/penjualan/pengiriman/{ident}/ubah",
+        "benchmark_only": true,
+        "case": "shipping_edit",
+        "connect_ms": 6.968403999962902,
+        "connects": 3,
+        "container_cpu_ms": 1031.133,
+        "data_ms": 2021.3467439999704,
+        "label": "baseline",
+        "memory_after_bytes": 333193216,
+        "memory_before_bytes": 332091392,
+        "ms": 2022.737,
+        "python_cpu_ms": 151.845,
+        "sample": 4,
+        "shell_ms": 7.3116339999614866,
+        "slow_sql": [
+          {
+            "ms": 488.167,
+            "sha256": "51582d2b3839cb5648207c88cde481782160a0d69f1f995673479cd5e85b15df"
+          },
+          {
+            "ms": 408.531,
+            "sha256": "51582d2b3839cb5648207c88cde481782160a0d69f1f995673479cd5e85b15df"
+          },
+          {
+            "ms": 404.875,
+            "sha256": "51582d2b3839cb5648207c88cde481782160a0d69f1f995673479cd5e85b15df"
+          }
+        ],
+        "sql_calls": 67,
+        "sql_ms": 1718.414549999693,
+        "status": 200,
+        "valid": true
+      }
+    },
+    {
+      "kind": "BENCH",
+      "data": {
+        "actual_route": "/penjualan/pengiriman/{ident}/ubah",
+        "benchmark_only": true,
+        "case": "shipping_edit",
+        "connect_ms": 6.440650999934405,
+        "connects": 3,
+        "container_cpu_ms": 1026.73,
+        "data_ms": 2076.238025000009,
+        "label": "baseline",
+        "memory_after_bytes": 332533760,
+        "memory_before_bytes": 332550144,
+        "ms": 2077.479,
+        "python_cpu_ms": 151.001,
+        "sample": 5,
+        "shell_ms": 6.6705250000040905,
+        "slow_sql": [
+          {
+            "ms": 435.883,
+            "sha256": "51582d2b3839cb5648207c88cde481782160a0d69f1f995673479cd5e85b15df"
+          },
+          {
+            "ms": 409.956,
+            "sha256": "51582d2b3839cb5648207c88cde481782160a0d69f1f995673479cd5e85b15df"
+          },
+          {
+            "ms": 404.396,
+            "sha256": "51582d2b3839cb5648207c88cde481782160a0d69f1f995673479cd5e85b15df"
+          }
+        ],
+        "sql_calls": 67,
+        "sql_ms": 1716.7502180000724,
+        "status": 200,
+        "valid": true
+      }
+    },
+    {
+      "kind": "BENCH",
+      "data": {
+        "actual_route": "/penjualan/pengiriman/{ident}/ubah",
+        "benchmark_only": true,
+        "case": "shipping_edit",
+        "connect_ms": 6.585841999992681,
+        "connects": 3,
+        "container_cpu_ms": 1029.551,
+        "data_ms": 2028.6550440000042,
+        "label": "baseline",
+        "memory_after_bytes": 332861440,
+        "memory_before_bytes": 332533760,
+        "ms": 2029.901,
+        "python_cpu_ms": 150.836,
+        "sample": 6,
+        "shell_ms": 7.932648999997127,
+        "slow_sql": [
+          {
+            "ms": 485.508,
+            "sha256": "51582d2b3839cb5648207c88cde481782160a0d69f1f995673479cd5e85b15df"
+          },
+          {
+            "ms": 408.823,
+            "sha256": "51582d2b3839cb5648207c88cde481782160a0d69f1f995673479cd5e85b15df"
+          },
+          {
+            "ms": 406.254,
+            "sha256": "51582d2b3839cb5648207c88cde481782160a0d69f1f995673479cd5e85b15df"
+          }
+        ],
+        "sql_calls": 67,
+        "sql_ms": 1719.8295790005318,
+        "status": 200,
+        "valid": true
+      }
+    },
+    {
+      "kind": "BENCH",
+      "data": {
+        "actual_route": "/penjualan/pengiriman/{ident}/ubah",
+        "benchmark_only": true,
+        "case": "shipping_edit",
+        "connect_ms": 67.0224479999888,
+        "connects": 3,
+        "container_cpu_ms": 1040.187,
+        "data_ms": 2088.5951079999927,
+        "label": "baseline",
+        "memory_after_bytes": 332611584,
+        "memory_before_bytes": 332861440,
+        "ms": 2089.792,
+        "python_cpu_ms": 151.16,
+        "sample": 7,
+        "shell_ms": 6.427724999980455,
+        "slow_sql": [
+          {
+            "ms": 488.102,
+            "sha256": "51582d2b3839cb5648207c88cde481782160a0d69f1f995673479cd5e85b15df"
+          },
+          {
+            "ms": 467.013,
+            "sha256": "51582d2b3839cb5648207c88cde481782160a0d69f1f995673479cd5e85b15df"
+          },
+          {
+            "ms": 405.516,
+            "sha256": "51582d2b3839cb5648207c88cde481782160a0d69f1f995673479cd5e85b15df"
+          }
+        ],
+        "sql_calls": 67,
+        "sql_ms": 1780.0805770002626,
+        "status": 200,
+        "valid": true
+      }
+    },
+    {
+      "kind": "BENCH",
+      "data": {
+        "actual_route": "/penjualan/pengiriman/{ident}/ubah",
+        "benchmark_only": true,
+        "case": "shipping_edit",
+        "connect_ms": 5.903952999972262,
+        "connects": 3,
+        "container_cpu_ms": 1034.777,
+        "data_ms": 2086.369839999975,
+        "label": "baseline",
+        "memory_after_bytes": 332021760,
+        "memory_before_bytes": 332611584,
+        "ms": 2087.626,
+        "python_cpu_ms": 151.615,
+        "sample": 8,
+        "shell_ms": 6.623037999986536,
+        "slow_sql": [
+          {
+            "ms": 435.831,
+            "sha256": "51582d2b3839cb5648207c88cde481782160a0d69f1f995673479cd5e85b15df"
+          },
+          {
+            "ms": 415.158,
+            "sha256": "51582d2b3839cb5648207c88cde481782160a0d69f1f995673479cd5e85b15df"
+          },
+          {
+            "ms": 406.25,
+            "sha256": "51582d2b3839cb5648207c88cde481782160a0d69f1f995673479cd5e85b15df"
+          }
+        ],
+        "sql_calls": 67,
+        "sql_ms": 1776.1937719999992,
+        "status": 200,
+        "valid": true
+      }
+    },
+    {
+      "kind": "BENCH",
+      "data": {
+        "actual_route": "/penjualan/pengiriman/{ident}/ubah",
+        "benchmark_only": true,
+        "case": "shipping_edit",
+        "connect_ms": 8.174013000029845,
+        "connects": 3,
+        "container_cpu_ms": 1038.489,
+        "data_ms": 2089.759782000044,
+        "label": "baseline",
+        "memory_after_bytes": 332345344,
+        "memory_before_bytes": 332021760,
+        "ms": 2091.008,
+        "python_cpu_ms": 153.563,
+        "sample": 9,
+        "shell_ms": 10.2453480000122,
+        "slow_sql": [
+          {
+            "ms": 488.786,
+            "sha256": "51582d2b3839cb5648207c88cde481782160a0d69f1f995673479cd5e85b15df"
+          },
+          {
+            "ms": 410.41,
+            "sha256": "51582d2b3839cb5648207c88cde481782160a0d69f1f995673479cd5e85b15df"
+          },
+          {
+            "ms": 405.103,
+            "sha256": "51582d2b3839cb5648207c88cde481782160a0d69f1f995673479cd5e85b15df"
+          }
+        ],
+        "sql_calls": 67,
+        "sql_ms": 1731.1485270000162,
+        "status": 200,
+        "valid": true
+      }
+    },
+    {
+      "kind": "BENCH",
+      "data": {
+        "actual_route": "/penjualan/pengiriman/{ident}/ubah",
+        "benchmark_only": true,
+        "case": "shipping_edit",
+        "connect_ms": 6.932800000015504,
+        "connects": 3,
+        "container_cpu_ms": 1037.414,
+        "data_ms": 2029.162930000041,
+        "label": "baseline",
+        "memory_after_bytes": 333025280,
+        "memory_before_bytes": 332345344,
+        "ms": 2030.659,
+        "python_cpu_ms": 152.097,
+        "sample": 10,
+        "shell_ms": 7.185934000006,
+        "slow_sql": [
+          {
+            "ms": 487.688,
+            "sha256": "51582d2b3839cb5648207c88cde481782160a0d69f1f995673479cd5e85b15df"
+          },
+          {
+            "ms": 411.259,
+            "sha256": "51582d2b3839cb5648207c88cde481782160a0d69f1f995673479cd5e85b15df"
+          },
+          {
+            "ms": 405.768,
+            "sha256": "51582d2b3839cb5648207c88cde481782160a0d69f1f995673479cd5e85b15df"
+          }
+        ],
+        "sql_calls": 67,
+        "sql_ms": 1724.2291660002707,
+        "status": 200,
+        "valid": true
+      }
+    },
+    {
+      "kind": "PRIME_HTTP",
+      "data": {
+        "actual_route": "/kas-bank/{account}/rekonsiliasi/pilihan",
+        "connect_ms": 4.92919200007691,
+        "connects": 2,
+        "json_rows": 20,
+        "json_sha256": "e440d4e02fea9fcb3069377865dca6493906686f27ce785a8876019566e94b69",
+        "label": "baseline",
+        "ms": 1484.939,
+        "scope": "a",
+        "slow_sql": [
+          {
+            "ms": 437.548,
+            "sha256": "51582d2b3839cb5648207c88cde481782160a0d69f1f995673479cd5e85b15df"
+          },
+          {
+            "ms": 487.982,
+            "sha256": "51582d2b3839cb5648207c88cde481782160a0d69f1f995673479cd5e85b15df"
+          }
+        ],
+        "sql_calls": 46,
+        "sql_ms": 1209.1198420000637,
+        "status": 200,
+        "url": "/kas-bank/1110/rekonsiliasi/pilihan?sisi=bank",
+        "valid": true
+      }
+    },
+    {
+      "kind": "PRIME_HTTP",
+      "data": {
+        "actual_route": "/kas-bank/{account}/rekonsiliasi/pilihan",
+        "connect_ms": 5.466719999958514,
+        "connects": 2,
+        "json_rows": 0,
+        "json_sha256": "404d8a55e0a069cc69dfa5d2fd5736683b91def1788ad122fdc2d96d47d28260",
+        "label": "baseline",
+        "ms": 1482.496,
+        "scope": "b",
+        "slow_sql": [
+          {
+            "ms": 487.825,
+            "sha256": "51582d2b3839cb5648207c88cde481782160a0d69f1f995673479cd5e85b15df"
+          },
+          {
+            "ms": 487.296,
+            "sha256": "51582d2b3839cb5648207c88cde481782160a0d69f1f995673479cd5e85b15df"
+          }
+        ],
+        "sql_calls": 46,
+        "sql_ms": 1272.839556999827,
+        "status": 200,
+        "url": "/kas-bank/1110/rekonsiliasi/pilihan?sisi=bank",
+        "valid": true
+      }
+    },
+    {
+      "kind": "FOCUSED_RESULT",
+      "data": {
+        "async_proof": [
+          {
+            "full_projection": 1,
+            "ready": true
+          },
+          {
+            "full_projection": 0,
+            "ready": true
+          }
+        ],
+        "beta_changed": false,
+        "canonical_facts_unchanged": true,
+        "checks": [
+          "HTTP bank JSON output remains identical for tenant a",
+          "HTTP bank JSON output remains identical for tenant b"
+        ],
+        "full_ci": false,
+        "limits": [
+          "Owned PG18.7 .5CPU/500MB, native canonical validators; HTTP ASGI/socket principal seam",
+          "ABBA10; cold first requests included; no hosted/TLS/browser latency claim",
+          "Cache invalidates conservatively on every write, including business/background writes"
+        ],
+        "native_run_overall": "failure_AFTER_successful_boundary_receipt_due_to_QA_path_allowlist_mismatch",
+        "reused_native_cases": 4,
+        "reused_native_job": 153380862439,
+        "reused_native_run": 49785934107,
+        "reused_native_source": "1d856a1a11d05b8e47913fddf03d9416680323fd",
+        "reused_unit_cases": 16,
+        "reused_unit_run": 49785967756,
+        "status": "VERIFIED_CHANGE_STAMP_DDL_ASYNC_AND_AFFECTED_HTTP",
+        "summaries": [
+          {
+            "case": "journal_list",
+            "connects": [
+              3,
+              4
+            ],
+            "label": "baseline",
+            "max_ms": 866.243,
+            "median_container_cpu_ms": 392.672,
+            "median_python_cpu_ms": 63.024,
+            "n": 20,
+            "p50_ms": 791.729,
+            "p95_ms": 813.792,
+            "p99_ms": 866.243,
+            "sql_calls": [
+              31,
+              32
+            ]
+          },
+          {
+            "case": "journal_list",
+            "connects": [
+              3,
+              4
+            ],
+            "label": "candidate",
+            "max_ms": 878.223,
+            "median_container_cpu_ms": 152.234,
+            "median_python_cpu_ms": 62.239,
+            "n": 20,
+            "p50_ms": 301.516,
+            "p95_ms": 873.452,
+            "p99_ms": 878.223,
+            "sql_calls": [
+              34,
+              35
+            ]
+          },
+          {
+            "case": "shipping_edit",
+            "connects": [
+              3
+            ],
+            "label": "baseline",
+            "max_ms": 2091.008,
+            "median_container_cpu_ms": 1032.334,
+            "median_python_cpu_ms": 151.845,
+            "n": 20,
+            "p50_ms": 2079.191,
+            "p95_ms": 2089.792,
+            "p99_ms": 2091.008,
+            "sql_calls": [
+              67
+            ]
+          },
+          {
+            "case": "shipping_edit",
+            "connects": [
+              3
+            ],
+            "label": "candidate",
+            "max_ms": 2104.467,
+            "median_container_cpu_ms": 1035.339,
+            "median_python_cpu_ms": 152.905,
+            "n": 20,
+            "p50_ms": 2079.787,
+            "p95_ms": 2098.431,
+            "p99_ms": 2104.467,
+            "sql_calls": [
+              73
+            ]
+          }
+        ]
+      }
+    }
+  ],
+  "cleanup": true
+}

@@ -1,0 +1,26 @@
+{
+  "run": 49785934107,
+  "job": 153380862439,
+  "source": "1d856a1a11d05b8e47913fddf03d9416680323fd",
+  "receipt": {
+    "checks": [
+      "prime actual current76 validation before DDL regression",
+      "DDL drift invalidates prior success and current canonical validator rejects it",
+      "compatible rollback revalidates completely before reuse",
+      "actual async validator retains success and avoids repeat catalogue assembly"
+    ],
+    "async_proof": [
+      {
+        "ready": true,
+        "full_projection": 1
+      },
+      {
+        "ready": true,
+        "full_projection": 0
+      }
+    ],
+    "canonical_facts_unchanged": true
+  },
+  "overall": "FAILURE_AFTER_BOUNDARY_RECEIPT_QA_PATH_ASSERTION",
+  "cleanup": true
+}

@@ -1,0 +1,27 @@
+{
+  "checks": [
+    {
+      "name": "targeted-units (bukan CI penuh)",
+      "conclusion": "success",
+      "head_sha": "b81156baab74d7fac06f8538425679e0ab58695c",
+      "html_url": "https://github.com/hadimulyautama/lajur/actions/runs/49788279463/job/153388945776"
+    },
+    {
+      "name": "sales-ui (terarah, fixture tampilan)",
+      "conclusion": "success",
+      "head_sha": "b81156baab74d7fac06f8538425679e0ab58695c",
+      "html_url": "https://github.com/hadimulyautama/lajur/actions/runs/49788279463/job/153388945110"
+    },
+    {
+      "name": "read-path-units",
+      "conclusion": "success",
+      "head_sha": "b81156baab74d7fac06f8538425679e0ab58695c",
+      "html_url": "https://github.com/hadimulyautama/lajur/actions/runs/49788269534/job/153388911730"
+    }
+  ],
+  "units": {
+    "tests": 261,
+    "groups": 19,
+    "full_ci": false
+  }
+}

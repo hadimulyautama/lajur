@@ -1,0 +1,34 @@
+{
+  "pr": 120,
+  "sha": "8b58e8ec09ecfc8017968732e38a42d999f64e39",
+  "head": "b81156baab74d7fac06f8538425679e0ab58695c",
+  "tree": "c7dec3ae68f826f6a290d064c29f879fecb27194",
+  "deployment": "920835b5-29d8-4efd-b68d-2a33c471c142",
+  "status": "SUCCESS",
+  "active": true,
+  "health200": "2026-12-16T11:47:53.883Z",
+  "workers": {
+    "four_scans_complete": true,
+    "eligible_roles": 2,
+    "scanned_roles": 2,
+    "errors": 0,
+    "timed_out": false,
+    "selected": 0,
+    "committed": 0,
+    "limits": "scan proof, not due-posting proof; startup metadata approximately2.13–2.15seconds, not a latency improvement claim"
+  },
+  "schema": "0076",
+  "schema_changed": false,
+  "db_deployment_unchanged": "298feac5-9b95-44aa-b6f1-5d906c089365",
+  "rollback": "4da76f26f287cc11c334dceb1fb74ee809a25a78",
+  "authenticated_hosted_smoke": "NOT_VERIFIED",
+  "hosted_latency": "INSUFFICIENT_SAMPLE",
+  "full_ci": false,
+  "owned_fixtures_cleaned": true,
+  "binding": {
+    "native": "5c1683c54de9baae4c81533ddde5580210ced474",
+    "product": "b81156baab74d7fac06f8538425679e0ab58695c",
+    "files": 646,
+    "differences": []
+  }
+}

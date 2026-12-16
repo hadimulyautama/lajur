@@ -1,0 +1,399 @@
+{
+  "run": 49788286495,
+  "job": 153388966904,
+  "records": [
+    {
+      "kind": "BENCH",
+      "data": {
+        "actual_route": "/penjualan/pengiriman/{ident}/ubah",
+        "benchmark_only": true,
+        "case": "shipping_edit",
+        "connect_ms": 10.476766999971687,
+        "connects": 4,
+        "container_cpu_ms": 1087.016,
+        "data_ms": 2183.3620510000173,
+        "label": "candidate",
+        "memory_after_bytes": 285958144,
+        "memory_before_bytes": 280502272,
+        "ms": 2185.11,
+        "python_cpu_ms": 179.246,
+        "sample": 1,
+        "shell_ms": 22.797601000007717,
+        "slow_sql": [
+          {
+            "ms": 492.348,
+            "sha256": "51582d2b3839cb5648207c88cde481782160a0d69f1f995673479cd5e85b15df"
+          },
+          {
+            "ms": 415.534,
+            "sha256": "51582d2b3839cb5648207c88cde481782160a0d69f1f995673479cd5e85b15df"
+          },
+          {
+            "ms": 410.251,
+            "sha256": "51582d2b3839cb5648207c88cde481782160a0d69f1f995673479cd5e85b15df"
+          }
+        ],
+        "sql_calls": 66,
+        "sql_ms": 1801.7107940000017,
+        "status": 200,
+        "valid": true
+      }
+    },
+    {
+      "kind": "BENCH",
+      "data": {
+        "actual_route": "/penjualan/pengiriman/{ident}/ubah",
+        "benchmark_only": true,
+        "case": "shipping_edit",
+        "connect_ms": 7.914749000008214,
+        "connects": 3,
+        "container_cpu_ms": 1053.132,
+        "data_ms": 2098.5571100000016,
+        "label": "candidate",
+        "memory_after_bytes": 289087488,
+        "memory_before_bytes": 285958144,
+        "ms": 2099.87,
+        "python_cpu_ms": 155.732,
+        "sample": 2,
+        "shell_ms": 8.800468000004003,
+        "slow_sql": [
+          {
+            "ms": 491.116,
+            "sha256": "51582d2b3839cb5648207c88cde481782160a0d69f1f995673479cd5e85b15df"
+          },
+          {
+            "ms": 410.871,
+            "sha256": "51582d2b3839cb5648207c88cde481782160a0d69f1f995673479cd5e85b15df"
+          },
+          {
+            "ms": 409.194,
+            "sha256": "51582d2b3839cb5648207c88cde481782160a0d69f1f995673479cd5e85b15df"
+          }
+        ],
+        "sql_calls": 67,
+        "sql_ms": 1790.6909529998813,
+        "status": 200,
+        "valid": true
+      }
+    },
+    {
+      "kind": "BENCH",
+      "data": {
+        "actual_route": "/penjualan/pengiriman/{ident}/ubah",
+        "benchmark_only": true,
+        "case": "shipping_edit",
+        "connect_ms": 9.008064000028071,
+        "connects": 3,
+        "container_cpu_ms": 1055.975,
+        "data_ms": 2106.434020999984,
+        "label": "candidate",
+        "memory_after_bytes": 286629888,
+        "memory_before_bytes": 286973952,
+        "ms": 2107.631,
+        "python_cpu_ms": 157.114,
+        "sample": 3,
+        "shell_ms": 8.377311000003829,
+        "slow_sql": [
+          {
+            "ms": 493.746,
+            "sha256": "51582d2b3839cb5648207c88cde481782160a0d69f1f995673479cd5e85b15df"
+          },
+          {
+            "ms": 412.423,
+            "sha256": "51582d2b3839cb5648207c88cde481782160a0d69f1f995673479cd5e85b15df"
+          },
+          {
+            "ms": 410.491,
+            "sha256": "51582d2b3839cb5648207c88cde481782160a0d69f1f995673479cd5e85b15df"
+          }
+        ],
+        "sql_calls": 67,
+        "sql_ms": 1790.6549849998612,
+        "status": 200,
+        "valid": true
+      }
+    },
+    {
+      "kind": "BENCH",
+      "data": {
+        "actual_route": "/penjualan/pengiriman/{ident}/ubah",
+        "benchmark_only": true,
+        "case": "shipping_edit",
+        "connect_ms": 6.967431000020952,
+        "connects": 3,
+        "container_cpu_ms": 1053.888,
+        "data_ms": 2098.8374659999918,
+        "label": "candidate",
+        "memory_after_bytes": 286543872,
+        "memory_before_bytes": 286629888,
+        "ms": 2100.158,
+        "python_cpu_ms": 154.485,
+        "sample": 4,
+        "shell_ms": 7.359837999985075,
+        "slow_sql": [
+          {
+            "ms": 491.764,
+            "sha256": "51582d2b3839cb5648207c88cde481782160a0d69f1f995673479cd5e85b15df"
+          },
+          {
+            "ms": 413.002,
+            "sha256": "51582d2b3839cb5648207c88cde481782160a0d69f1f995673479cd5e85b15df"
+          },
+          {
+            "ms": 459.179,
+            "sha256": "51582d2b3839cb5648207c88cde481782160a0d69f1f995673479cd5e85b15df"
+          }
+        ],
+        "sql_calls": 67,
+        "sql_ms": 1898.1611510000107,
+        "status": 200,
+        "valid": true
+      }
+    },
+    {
+      "kind": "BENCH",
+      "data": {
+        "actual_route": "/penjualan/pengiriman/{ident}/ubah",
+        "benchmark_only": true,
+        "case": "shipping_edit",
+        "connect_ms": 7.905639999989944,
+        "connects": 3,
+        "container_cpu_ms": 1052.574,
+        "data_ms": 2101.977352999995,
+        "label": "candidate",
+        "memory_after_bytes": 286887936,
+        "memory_before_bytes": 286801920,
+        "ms": 2103.134,
+        "python_cpu_ms": 154.654,
+        "sample": 5,
+        "shell_ms": 7.054159999995591,
+        "slow_sql": [
+          {
+            "ms": 492.012,
+            "sha256": "51582d2b3839cb5648207c88cde481782160a0d69f1f995673479cd5e85b15df"
+          },
+          {
+            "ms": 413.3,
+            "sha256": "51582d2b3839cb5648207c88cde481782160a0d69f1f995673479cd5e85b15df"
+          },
+          {
+            "ms": 459.453,
+            "sha256": "51582d2b3839cb5648207c88cde481782160a0d69f1f995673479cd5e85b15df"
+          }
+        ],
+        "sql_calls": 67,
+        "sql_ms": 1897.534194000201,
+        "status": 200,
+        "valid": true
+      }
+    },
+    {
+      "kind": "BENCH",
+      "data": {
+        "actual_route": "/penjualan/pengiriman/{ident}/ubah",
+        "benchmark_only": true,
+        "case": "shipping_edit",
+        "connect_ms": 7.615106999992349,
+        "connects": 3,
+        "container_cpu_ms": 1058.134,
+        "data_ms": 2103.706176000003,
+        "label": "candidate",
+        "memory_after_bytes": 287096832,
+        "memory_before_bytes": 286818304,
+        "ms": 2105.652,
+        "python_cpu_ms": 155.461,
+        "sample": 6,
+        "shell_ms": 7.459998999991058,
+        "slow_sql": [
+          {
+            "ms": 441.855,
+            "sha256": "51582d2b3839cb5648207c88cde481782160a0d69f1f995673479cd5e85b15df"
+          },
+          {
+            "ms": 414.632,
+            "sha256": "51582d2b3839cb5648207c88cde481782160a0d69f1f995673479cd5e85b15df"
+          },
+          {
+            "ms": 462.14,
+            "sha256": "51582d2b3839cb5648207c88cde481782160a0d69f1f995673479cd5e85b15df"
+          }
+        ],
+        "sql_calls": 67,
+        "sql_ms": 1902.5184840000406,
+        "status": 200,
+        "valid": true
+      }
+    },
+    {
+      "kind": "BENCH",
+      "data": {
+        "actual_route": "/penjualan/pengiriman/{ident}/ubah",
+        "benchmark_only": true,
+        "case": "shipping_edit",
+        "connect_ms": 6.963598999959686,
+        "connects": 3,
+        "container_cpu_ms": 1049.823,
+        "data_ms": 2099.260074,
+        "label": "candidate",
+        "memory_after_bytes": 287559680,
+        "memory_before_bytes": 287313920,
+        "ms": 2100.619,
+        "python_cpu_ms": 155.73,
+        "sample": 7,
+        "shell_ms": 7.271263000006911,
+        "slow_sql": [
+          {
+            "ms": 440.739,
+            "sha256": "51582d2b3839cb5648207c88cde481782160a0d69f1f995673479cd5e85b15df"
+          },
+          {
+            "ms": 463.551,
+            "sha256": "51582d2b3839cb5648207c88cde481782160a0d69f1f995673479cd5e85b15df"
+          },
+          {
+            "ms": 408.566,
+            "sha256": "51582d2b3839cb5648207c88cde481782160a0d69f1f995673479cd5e85b15df"
+          }
+        ],
+        "sql_calls": 67,
+        "sql_ms": 1786.500504999907,
+        "status": 200,
+        "valid": true
+      }
+    },
+    {
+      "kind": "BENCH",
+      "data": {
+        "actual_route": "/penjualan/pengiriman/{ident}/ubah",
+        "benchmark_only": true,
+        "case": "shipping_edit",
+        "connect_ms": 6.973903000016435,
+        "connects": 3,
+        "container_cpu_ms": 1053.071,
+        "data_ms": 2100.082278000002,
+        "label": "candidate",
+        "memory_after_bytes": 288358400,
+        "memory_before_bytes": 287764480,
+        "ms": 2101.461,
+        "python_cpu_ms": 155.031,
+        "sample": 8,
+        "shell_ms": 7.122292999980573,
+        "slow_sql": [
+          {
+            "ms": 439.733,
+            "sha256": "51582d2b3839cb5648207c88cde481782160a0d69f1f995673479cd5e85b15df"
+          },
+          {
+            "ms": 463.512,
+            "sha256": "51582d2b3839cb5648207c88cde481782160a0d69f1f995673479cd5e85b15df"
+          },
+          {
+            "ms": 410.087,
+            "sha256": "51582d2b3839cb5648207c88cde481782160a0d69f1f995673479cd5e85b15df"
+          }
+        ],
+        "sql_calls": 67,
+        "sql_ms": 1789.0919689999976,
+        "status": 200,
+        "valid": true
+      }
+    },
+    {
+      "kind": "BENCH",
+      "data": {
+        "actual_route": "/penjualan/pengiriman/{ident}/ubah",
+        "benchmark_only": true,
+        "case": "shipping_edit",
+        "connect_ms": 6.897711999982903,
+        "connects": 3,
+        "container_cpu_ms": 1048.321,
+        "data_ms": 2097.482659999997,
+        "label": "candidate",
+        "memory_after_bytes": 288391168,
+        "memory_before_bytes": 288522240,
+        "ms": 2098.7,
+        "python_cpu_ms": 154.117,
+        "sample": 9,
+        "shell_ms": 7.749273000001722,
+        "slow_sql": [
+          {
+            "ms": 438.298,
+            "sha256": "51582d2b3839cb5648207c88cde481782160a0d69f1f995673479cd5e85b15df"
+          },
+          {
+            "ms": 464.418,
+            "sha256": "51582d2b3839cb5648207c88cde481782160a0d69f1f995673479cd5e85b15df"
+          },
+          {
+            "ms": 409.303,
+            "sha256": "51582d2b3839cb5648207c88cde481782160a0d69f1f995673479cd5e85b15df"
+          }
+        ],
+        "sql_calls": 67,
+        "sql_ms": 1786.1909390000221,
+        "status": 200,
+        "valid": true
+      }
+    },
+    {
+      "kind": "BENCH",
+      "data": {
+        "actual_route": "/penjualan/pengiriman/{ident}/ubah",
+        "benchmark_only": true,
+        "case": "shipping_edit",
+        "connect_ms": 6.963351999985434,
+        "connects": 3,
+        "container_cpu_ms": 1049.963,
+        "data_ms": 2099.207101000019,
+        "label": "candidate",
+        "memory_after_bytes": 288899072,
+        "memory_before_bytes": 288350208,
+        "ms": 2100.456,
+        "python_cpu_ms": 153.81,
+        "sample": 10,
+        "shell_ms": 6.924208000015142,
+        "slow_sql": [
+          {
+            "ms": 492.405,
+            "sha256": "51582d2b3839cb5648207c88cde481782160a0d69f1f995673479cd5e85b15df"
+          },
+          {
+            "ms": 464.193,
+            "sha256": "51582d2b3839cb5648207c88cde481782160a0d69f1f995673479cd5e85b15df"
+          },
+          {
+            "ms": 409.122,
+            "sha256": "51582d2b3839cb5648207c88cde481782160a0d69f1f995673479cd5e85b15df"
+          }
+        ],
+        "sql_calls": 67,
+        "sql_ms": 1789.532477000023,
+        "status": 200,
+        "valid": true
+      }
+    },
+    {
+      "kind": "FOCUSED_RESULT",
+      "data": {
+        "beta_changed": false,
+        "canonical_facts_unchanged": true,
+        "delta_unit": 1,
+        "full_ci": false,
+        "http_requests": 10,
+        "limits": [
+          "Final changed writable-preview path only, no new p95 or before/after claim",
+          "Prior eligible readonly metadata token/cache semantics unchanged; exact matching scope reuses proof"
+        ],
+        "reused_benchmark_run": 49786635015,
+        "reused_native_run": 49785934107,
+        "reused_unit_run": 49785967756,
+        "sql_calls": [
+          66,
+          67
+        ],
+        "status": "VERIFIED_FINAL_MUTABLE_PREVIEW_OPTOUT"
+      }
+    }
+  ],
+  "cleanup": true
+}
