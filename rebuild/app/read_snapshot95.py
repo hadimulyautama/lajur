@@ -59,8 +59,7 @@ class ReadSnapshot(HealthCatalogue):
         try:
             from .public_probes116 import fill
             fill(self,key)
-            from .catalogue_reads118 import fill as catalogue_fill, registries
-            catalogue_fill(self,key)
+            from .catalogue_reads118 import registries
             registries(self,key)
             return super().execute(query,params,**kwargs)
         except BaseException:

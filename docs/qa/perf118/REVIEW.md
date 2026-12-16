@@ -4,11 +4,12 @@ Baseline: 927145f498f58c2645e2097fecde0388646ab49e (Beta117/schema76).
 One complete next release. No changes to writers, posted journal truth, tenant
 grants, business rules, System worker, Rust/React or operational data.
 
-- Request-owned canonical metadata element projection: preserve original JSONB
-text/order and SHA256 for each scope; Python assembles each hash from text.
+- Retain the original request-owned PostgreSQL hash projection. Rejected prototype
+97173b3 timed out; revised text-transfer prototype dbe12d3 verified parity but
+increased p95 694→788ms and RSS95,820→120,848KiB in run49735754009. Do not ship it.
 - Batch only constant pinned registry reads after every scope matches successor76.
 No application function is prefetched on drift or partial schemas.
-- Identity-only reader pool: maximum2/process, finite3s acquisition, idle15s and
+- Short identity-only reader leases, released before tenant loading; pool: maximum2/process, finite3s acquisition, idle15s and
 lifetime60s checked on borrow/return, TLS verify-full unchanged. Session, human,
 membership, company, LOGIN and role expiry checked on fresh statements. Tenant,
 System and write connections remain fresh. Idle leases close at process exit.

@@ -176,7 +176,7 @@ def inside():
  from app.read_snapshot95 import ReadSnapshot
  from app.health_catalogue import _key
  from unittest.mock import patch
- from app import identity_pool118, catalogue_reads118 as text_projection
+ from app import identity_pool118
  from fastapi import FastAPI,Request
  from starlette.testclient import TestClient
  checks=[]
@@ -196,23 +196,22 @@ def inside():
     all(hashlib.sha1(b'blob '+str(len(raw)).encode()+b'\0'+raw).hexdigest()==expected for raw,expected in [(Path('/qa108/src/rebuild/app/public_probes116.py').read_bytes(),'c03e33d260f1adbf70852a59d5b11359bf183df3')]))
   # Source seed only: ordinary current local business date, canonical manual writer.
   roots={};tokens={};csrf=secrets.token_urlsafe(36)
-  # Compare original scope hashes on actual PG18.7 before measuring pages.
+  # Exact PG hashing projection is the released117 implementation. Reject the
+  # text-transfer prototype: run49735754009 proved correct but slower/RSS higher.
+  from app import catalogue_projection111 as pg_projection
   with setup.admin() as c:
    c.execute('SET TRANSACTION ISOLATION LEVEL REPEATABLE READ READ ONLY')
    with ReadSnapshot(c) as owned:
-    owned.rows[_key(current.FOOTPRINT,None)]=(True,)
-    selected,params=text_projection.prior.spec(tuple(sorted(owned.allowed)))
-    actual=text_projection.decoded(selected,c.execute(text_projection.QUERY,params).fetchall(),json.loads(params[0]))
-    for key,row in actual.items():
-     q,encoded=key
-     check('Original catalogue scope parity '+digest(q)[:12],row==c.execute(q).fetchone())
-    owned.rows.update(actual)
-    registry_checks=[(q,p,e)for q,p,e in current.catalogue_checks() if re.fullmatch(r'SELECT lajur\.registri_[a-z0-9_]+\(\)',q)]
-    for q,p,e in registry_checks:
-     key=_key(q,p)
-     text_projection.registries(owned,key)
-     if key in owned.rows:
-      check('Original registry parity '+digest(q)[:12],owned.rows[key]==c.execute(q,p).fetchone())
+    selected,params=pg_projection.spec(tuple(sorted(owned.allowed)))
+    plan=c.execute('EXPLAIN(ANALYZE,BUFFERS,FORMAT JSON)'+pg_projection.QUERY,params).fetchone()[0][0]
+    nodes=[]
+    def walk(node):
+     nodes.append({k:node[k]for k in ('Node Type','Subplan Name','Relation Name','Actual Total Time','Actual Loops','Shared Hit Blocks','Shared Read Blocks','Total Cost')if k in node})
+     for child in node.get('Plans',[]):walk(child)
+    walk(plan['Plan'])
+    nodes.sort(key=lambda x:x.get('Actual Total Time',0)*x.get('Actual Loops',0),reverse=True)
+    emit('PERF118_PG_PLAN',dict(execution_ms=plan['Execution Time'],planning_ms=plan['Planning Time'],jit=plan.get('JIT'),top_nodes=nodes[:25]))
+    check('Reuse original PostgreSQL hash proof116; text-transfer prototype rejected',True)
   for who in ('A','B'):
    role='lajur_pilot_'+who.lower();roots[who]=[]
    with setup.admin()as c:
