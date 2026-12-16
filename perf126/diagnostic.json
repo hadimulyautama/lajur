@@ -1,0 +1,4656 @@
+[
+  {
+    "kind": "SCALE_SEED_BATCH",
+    "data": {
+      "batch": 10,
+      "committed": 10,
+      "ms": 364.064,
+      "role": "lajur_pilot_b"
+    }
+  },
+  {
+    "kind": "SCALE_SEED_BATCH",
+    "data": {
+      "batch": 10,
+      "committed": 10,
+      "ms": 369.364,
+      "role": "lajur_pilot_a"
+    }
+  },
+  {
+    "kind": "SCALE_SEED_BATCH",
+    "data": {
+      "batch": 100,
+      "committed": 110,
+      "ms": 1307.622,
+      "role": "lajur_pilot_b"
+    }
+  },
+  {
+    "kind": "SCALE_SEED_BATCH",
+    "data": {
+      "batch": 100,
+      "committed": 110,
+      "ms": 1317.175,
+      "role": "lajur_pilot_a"
+    }
+  },
+  {
+    "kind": "SCALE_SEED_BATCH",
+    "data": {
+      "batch": 1000,
+      "committed": 1110,
+      "ms": 14931.896,
+      "role": "lajur_pilot_a"
+    }
+  },
+  {
+    "kind": "SCALE_SEED_BATCH",
+    "data": {
+      "batch": 1000,
+      "committed": 1110,
+      "ms": 14968.712,
+      "role": "lajur_pilot_b"
+    }
+  },
+  {
+    "kind": "SCALE_SEED_BATCH",
+    "data": {
+      "batch": 1000,
+      "committed": 2110,
+      "ms": 14909.15,
+      "role": "lajur_pilot_a"
+    }
+  },
+  {
+    "kind": "SCALE_SEED_BATCH",
+    "data": {
+      "batch": 1000,
+      "committed": 2110,
+      "ms": 15084.769,
+      "role": "lajur_pilot_b"
+    }
+  },
+  {
+    "kind": "SCALE_SEED_BATCH",
+    "data": {
+      "batch": 1000,
+      "committed": 3110,
+      "ms": 14926.873,
+      "role": "lajur_pilot_a"
+    }
+  },
+  {
+    "kind": "SCALE_SEED_BATCH",
+    "data": {
+      "batch": 1000,
+      "committed": 3110,
+      "ms": 15216.266,
+      "role": "lajur_pilot_b"
+    }
+  },
+  {
+    "kind": "SCALE_SEED_BATCH",
+    "data": {
+      "batch": 1000,
+      "committed": 4110,
+      "ms": 14693.694,
+      "role": "lajur_pilot_a"
+    }
+  },
+  {
+    "kind": "SCALE_SEED_BATCH",
+    "data": {
+      "batch": 1000,
+      "committed": 4110,
+      "ms": 14976.299,
+      "role": "lajur_pilot_b"
+    }
+  },
+  {
+    "kind": "SCALE_SEED_BATCH",
+    "data": {
+      "batch": 1000,
+      "committed": 5110,
+      "ms": 14664.674,
+      "role": "lajur_pilot_a"
+    }
+  },
+  {
+    "kind": "SCALE_SEED_BATCH",
+    "data": {
+      "batch": 1000,
+      "committed": 5110,
+      "ms": 14928.453,
+      "role": "lajur_pilot_b"
+    }
+  },
+  {
+    "kind": "SCALE_SEED_BATCH",
+    "data": {
+      "batch": 1000,
+      "committed": 6110,
+      "ms": 14929.632,
+      "role": "lajur_pilot_a"
+    }
+  },
+  {
+    "kind": "SCALE_SEED_BATCH",
+    "data": {
+      "batch": 1000,
+      "committed": 6110,
+      "ms": 15199.418,
+      "role": "lajur_pilot_b"
+    }
+  },
+  {
+    "kind": "SCALE_SEED_BATCH",
+    "data": {
+      "batch": 1000,
+      "committed": 7110,
+      "ms": 14676.082,
+      "role": "lajur_pilot_a"
+    }
+  },
+  {
+    "kind": "SCALE_SEED_BATCH",
+    "data": {
+      "batch": 1000,
+      "committed": 7110,
+      "ms": 15003.117,
+      "role": "lajur_pilot_b"
+    }
+  },
+  {
+    "kind": "SCALE_SEED_BATCH",
+    "data": {
+      "batch": 1000,
+      "committed": 8110,
+      "ms": 14718.822,
+      "role": "lajur_pilot_a"
+    }
+  },
+  {
+    "kind": "SCALE_SEED_BATCH",
+    "data": {
+      "batch": 1000,
+      "committed": 8110,
+      "ms": 14965.179,
+      "role": "lajur_pilot_b"
+    }
+  },
+  {
+    "kind": "SCALE_SEED_BATCH",
+    "data": {
+      "batch": 1000,
+      "committed": 9110,
+      "ms": 14732.337,
+      "role": "lajur_pilot_a"
+    }
+  },
+  {
+    "kind": "SCALE_SEED_BATCH",
+    "data": {
+      "batch": 1000,
+      "committed": 9110,
+      "ms": 14987.364,
+      "role": "lajur_pilot_b"
+    }
+  },
+  {
+    "kind": "SCALE_SEED_BATCH",
+    "data": {
+      "batch": 1000,
+      "committed": 10110,
+      "ms": 14562.468,
+      "role": "lajur_pilot_a"
+    }
+  },
+  {
+    "kind": "SCALE_SEED_BATCH",
+    "data": {
+      "batch": 1000,
+      "committed": 10110,
+      "ms": 15720.192,
+      "role": "lajur_pilot_b"
+    }
+  },
+  {
+    "kind": "SCALE_SEED_BATCH",
+    "data": {
+      "batch": 1000,
+      "committed": 11110,
+      "ms": 15270.223,
+      "role": "lajur_pilot_a"
+    }
+  },
+  {
+    "kind": "SCALE_SEED_BATCH",
+    "data": {
+      "batch": 1000,
+      "committed": 11110,
+      "ms": 15290.014,
+      "role": "lajur_pilot_b"
+    }
+  },
+  {
+    "kind": "SCALE_SEED_BATCH",
+    "data": {
+      "batch": 1000,
+      "committed": 12110,
+      "ms": 14739.641,
+      "role": "lajur_pilot_a"
+    }
+  },
+  {
+    "kind": "SCALE_SEED_BATCH",
+    "data": {
+      "batch": 1000,
+      "committed": 12110,
+      "ms": 15280.021,
+      "role": "lajur_pilot_b"
+    }
+  },
+  {
+    "kind": "SCALE_SEED_BATCH",
+    "data": {
+      "batch": 1000,
+      "committed": 13110,
+      "ms": 14952.81,
+      "role": "lajur_pilot_a"
+    }
+  },
+  {
+    "kind": "SCALE_SEED_BATCH",
+    "data": {
+      "batch": 1000,
+      "committed": 13110,
+      "ms": 15422.591,
+      "role": "lajur_pilot_b"
+    }
+  },
+  {
+    "kind": "SCALE_SEED_BATCH",
+    "data": {
+      "batch": 1000,
+      "committed": 14110,
+      "ms": 14968.504,
+      "role": "lajur_pilot_a"
+    }
+  },
+  {
+    "kind": "SCALE_SEED_BATCH",
+    "data": {
+      "batch": 1000,
+      "committed": 14110,
+      "ms": 15983.059,
+      "role": "lajur_pilot_b"
+    }
+  },
+  {
+    "kind": "SCALE_SEED_BATCH",
+    "data": {
+      "batch": 1000,
+      "committed": 15110,
+      "ms": 15772.64,
+      "role": "lajur_pilot_a"
+    }
+  },
+  {
+    "kind": "SCALE_SEED_BATCH",
+    "data": {
+      "batch": 1000,
+      "committed": 15110,
+      "ms": 15827.597,
+      "role": "lajur_pilot_b"
+    }
+  },
+  {
+    "kind": "SCALE_SEED_BATCH",
+    "data": {
+      "batch": 1000,
+      "committed": 16110,
+      "ms": 15402.157,
+      "role": "lajur_pilot_a"
+    }
+  },
+  {
+    "kind": "SCALE_SEED_BATCH",
+    "data": {
+      "batch": 1000,
+      "committed": 16110,
+      "ms": 16301.073,
+      "role": "lajur_pilot_b"
+    }
+  },
+  {
+    "kind": "SCALE_SEED_BATCH",
+    "data": {
+      "batch": 1000,
+      "committed": 17110,
+      "ms": 15237.274,
+      "role": "lajur_pilot_a"
+    }
+  },
+  {
+    "kind": "SCALE_SEED_BATCH",
+    "data": {
+      "batch": 1000,
+      "committed": 17110,
+      "ms": 15534.221,
+      "role": "lajur_pilot_b"
+    }
+  },
+  {
+    "kind": "SCALE_SEED_BATCH",
+    "data": {
+      "batch": 1000,
+      "committed": 18110,
+      "ms": 15888.463,
+      "role": "lajur_pilot_a"
+    }
+  },
+  {
+    "kind": "SCALE_SEED_BATCH",
+    "data": {
+      "batch": 1000,
+      "committed": 18110,
+      "ms": 16249.532,
+      "role": "lajur_pilot_b"
+    }
+  },
+  {
+    "kind": "SCALE_SEED_BATCH",
+    "data": {
+      "batch": 1000,
+      "committed": 19110,
+      "ms": 15559.022,
+      "role": "lajur_pilot_a"
+    }
+  },
+  {
+    "kind": "SCALE_SEED_BATCH",
+    "data": {
+      "batch": 1000,
+      "committed": 19110,
+      "ms": 15545.162,
+      "role": "lajur_pilot_b"
+    }
+  },
+  {
+    "kind": "SCALE_SEED_BATCH",
+    "data": {
+      "batch": 1000,
+      "committed": 20110,
+      "ms": 15347.381,
+      "role": "lajur_pilot_a"
+    }
+  },
+  {
+    "kind": "SCALE_SEED_BATCH",
+    "data": {
+      "batch": 890,
+      "committed": 20000,
+      "ms": 13905.843,
+      "role": "lajur_pilot_b"
+    }
+  },
+  {
+    "kind": "SCALE_SEED_TENANT",
+    "data": {
+      "requested": 20000,
+      "role": "lajur_pilot_b",
+      "rows": 20000
+    }
+  },
+  {
+    "kind": "SCALE_SEED_BATCH",
+    "data": {
+      "batch": 1000,
+      "committed": 21110,
+      "ms": 11146.262,
+      "role": "lajur_pilot_a"
+    }
+  },
+  {
+    "kind": "SCALE_SEED_BATCH",
+    "data": {
+      "batch": 1000,
+      "committed": 22110,
+      "ms": 8327.19,
+      "role": "lajur_pilot_a"
+    }
+  },
+  {
+    "kind": "SCALE_SEED_BATCH",
+    "data": {
+      "batch": 1000,
+      "committed": 23110,
+      "ms": 8709.637,
+      "role": "lajur_pilot_a"
+    }
+  },
+  {
+    "kind": "SCALE_SEED_BATCH",
+    "data": {
+      "batch": 1000,
+      "committed": 24110,
+      "ms": 8527.616,
+      "role": "lajur_pilot_a"
+    }
+  },
+  {
+    "kind": "SCALE_SEED_BATCH",
+    "data": {
+      "batch": 1000,
+      "committed": 25110,
+      "ms": 8354.173,
+      "role": "lajur_pilot_a"
+    }
+  },
+  {
+    "kind": "SCALE_SEED_BATCH",
+    "data": {
+      "batch": 1000,
+      "committed": 26110,
+      "ms": 8328.718,
+      "role": "lajur_pilot_a"
+    }
+  },
+  {
+    "kind": "SCALE_SEED_BATCH",
+    "data": {
+      "batch": 1000,
+      "committed": 27110,
+      "ms": 8332.461,
+      "role": "lajur_pilot_a"
+    }
+  },
+  {
+    "kind": "SCALE_SEED_BATCH",
+    "data": {
+      "batch": 1000,
+      "committed": 28110,
+      "ms": 8319.066,
+      "role": "lajur_pilot_a"
+    }
+  },
+  {
+    "kind": "SCALE_SEED_BATCH",
+    "data": {
+      "batch": 1000,
+      "committed": 29110,
+      "ms": 8308.449,
+      "role": "lajur_pilot_a"
+    }
+  },
+  {
+    "kind": "SCALE_SEED_BATCH",
+    "data": {
+      "batch": 1000,
+      "committed": 30110,
+      "ms": 8376.537,
+      "role": "lajur_pilot_a"
+    }
+  },
+  {
+    "kind": "SCALE_SEED_BATCH",
+    "data": {
+      "batch": 1000,
+      "committed": 31110,
+      "ms": 8836.361,
+      "role": "lajur_pilot_a"
+    }
+  },
+  {
+    "kind": "SCALE_SEED_BATCH",
+    "data": {
+      "batch": 1000,
+      "committed": 32110,
+      "ms": 8325.877,
+      "role": "lajur_pilot_a"
+    }
+  },
+  {
+    "kind": "SCALE_SEED_BATCH",
+    "data": {
+      "batch": 1000,
+      "committed": 33110,
+      "ms": 8333.602,
+      "role": "lajur_pilot_a"
+    }
+  },
+  {
+    "kind": "SCALE_SEED_BATCH",
+    "data": {
+      "batch": 1000,
+      "committed": 34110,
+      "ms": 8327.321,
+      "role": "lajur_pilot_a"
+    }
+  },
+  {
+    "kind": "SCALE_SEED_BATCH",
+    "data": {
+      "batch": 1000,
+      "committed": 35110,
+      "ms": 8313.156,
+      "role": "lajur_pilot_a"
+    }
+  },
+  {
+    "kind": "SCALE_SEED_BATCH",
+    "data": {
+      "batch": 1000,
+      "committed": 36110,
+      "ms": 8300.915,
+      "role": "lajur_pilot_a"
+    }
+  },
+  {
+    "kind": "SCALE_SEED_BATCH",
+    "data": {
+      "batch": 1000,
+      "committed": 37110,
+      "ms": 8320.355,
+      "role": "lajur_pilot_a"
+    }
+  },
+  {
+    "kind": "SCALE_SEED_BATCH",
+    "data": {
+      "batch": 1000,
+      "committed": 38110,
+      "ms": 8849.886,
+      "role": "lajur_pilot_a"
+    }
+  },
+  {
+    "kind": "SCALE_SEED_BATCH",
+    "data": {
+      "batch": 1000,
+      "committed": 39110,
+      "ms": 8325.988,
+      "role": "lajur_pilot_a"
+    }
+  },
+  {
+    "kind": "SCALE_SEED_BATCH",
+    "data": {
+      "batch": 1000,
+      "committed": 40110,
+      "ms": 8292.932,
+      "role": "lajur_pilot_a"
+    }
+  },
+  {
+    "kind": "SCALE_SEED_BATCH",
+    "data": {
+      "batch": 1000,
+      "committed": 41110,
+      "ms": 8357.637,
+      "role": "lajur_pilot_a"
+    }
+  },
+  {
+    "kind": "SCALE_SEED_BATCH",
+    "data": {
+      "batch": 1000,
+      "committed": 42110,
+      "ms": 8309.216,
+      "role": "lajur_pilot_a"
+    }
+  },
+  {
+    "kind": "SCALE_SEED_BATCH",
+    "data": {
+      "batch": 1000,
+      "committed": 43110,
+      "ms": 8321.206,
+      "role": "lajur_pilot_a"
+    }
+  },
+  {
+    "kind": "SCALE_SEED_BATCH",
+    "data": {
+      "batch": 1000,
+      "committed": 44110,
+      "ms": 8320.019,
+      "role": "lajur_pilot_a"
+    }
+  },
+  {
+    "kind": "SCALE_SEED_BATCH",
+    "data": {
+      "batch": 1000,
+      "committed": 45110,
+      "ms": 8697.381,
+      "role": "lajur_pilot_a"
+    }
+  },
+  {
+    "kind": "SCALE_SEED_BATCH",
+    "data": {
+      "batch": 1000,
+      "committed": 46110,
+      "ms": 8446.877,
+      "role": "lajur_pilot_a"
+    }
+  },
+  {
+    "kind": "SCALE_SEED_BATCH",
+    "data": {
+      "batch": 1000,
+      "committed": 47110,
+      "ms": 8326.891,
+      "role": "lajur_pilot_a"
+    }
+  },
+  {
+    "kind": "SCALE_SEED_BATCH",
+    "data": {
+      "batch": 1000,
+      "committed": 48110,
+      "ms": 8519.801,
+      "role": "lajur_pilot_a"
+    }
+  },
+  {
+    "kind": "SCALE_SEED_BATCH",
+    "data": {
+      "batch": 1000,
+      "committed": 49110,
+      "ms": 8377.663,
+      "role": "lajur_pilot_a"
+    }
+  },
+  {
+    "kind": "SCALE_SEED_BATCH",
+    "data": {
+      "batch": 1000,
+      "committed": 50110,
+      "ms": 8325.682,
+      "role": "lajur_pilot_a"
+    }
+  },
+  {
+    "kind": "SCALE_SEED_BATCH",
+    "data": {
+      "batch": 1000,
+      "committed": 51110,
+      "ms": 8443.752,
+      "role": "lajur_pilot_a"
+    }
+  },
+  {
+    "kind": "SCALE_SEED_BATCH",
+    "data": {
+      "batch": 1000,
+      "committed": 52110,
+      "ms": 8726.982,
+      "role": "lajur_pilot_a"
+    }
+  },
+  {
+    "kind": "SCALE_SEED_BATCH",
+    "data": {
+      "batch": 1000,
+      "committed": 53110,
+      "ms": 8368.654,
+      "role": "lajur_pilot_a"
+    }
+  },
+  {
+    "kind": "SCALE_SEED_BATCH",
+    "data": {
+      "batch": 1000,
+      "committed": 54110,
+      "ms": 8392.741,
+      "role": "lajur_pilot_a"
+    }
+  },
+  {
+    "kind": "SCALE_SEED_BATCH",
+    "data": {
+      "batch": 1000,
+      "committed": 55110,
+      "ms": 8440.4,
+      "role": "lajur_pilot_a"
+    }
+  },
+  {
+    "kind": "SCALE_SEED_BATCH",
+    "data": {
+      "batch": 1000,
+      "committed": 56110,
+      "ms": 8452.412,
+      "role": "lajur_pilot_a"
+    }
+  },
+  {
+    "kind": "SCALE_SEED_BATCH",
+    "data": {
+      "batch": 1000,
+      "committed": 57110,
+      "ms": 8456.223,
+      "role": "lajur_pilot_a"
+    }
+  },
+  {
+    "kind": "SCALE_SEED_BATCH",
+    "data": {
+      "batch": 1000,
+      "committed": 58110,
+      "ms": 8454.429,
+      "role": "lajur_pilot_a"
+    }
+  },
+  {
+    "kind": "SCALE_SEED_BATCH",
+    "data": {
+      "batch": 1000,
+      "committed": 59110,
+      "ms": 8586.739,
+      "role": "lajur_pilot_a"
+    }
+  },
+  {
+    "kind": "SCALE_SEED_BATCH",
+    "data": {
+      "batch": 1000,
+      "committed": 60110,
+      "ms": 8489.284,
+      "role": "lajur_pilot_a"
+    }
+  },
+  {
+    "kind": "SCALE_SEED_BATCH",
+    "data": {
+      "batch": 1000,
+      "committed": 61110,
+      "ms": 8470.056,
+      "role": "lajur_pilot_a"
+    }
+  },
+  {
+    "kind": "SCALE_SEED_BATCH",
+    "data": {
+      "batch": 1000,
+      "committed": 62110,
+      "ms": 8451.517,
+      "role": "lajur_pilot_a"
+    }
+  },
+  {
+    "kind": "SCALE_SEED_BATCH",
+    "data": {
+      "batch": 1000,
+      "committed": 63110,
+      "ms": 8411.159,
+      "role": "lajur_pilot_a"
+    }
+  },
+  {
+    "kind": "SCALE_SEED_TENANT",
+    "data": {
+      "requested": 63110,
+      "role": "lajur_pilot_a",
+      "rows": 63110
+    }
+  },
+  {
+    "kind": "SCALE_SEED_READY",
+    "data": {
+      "counts": {
+        "lajur_pilot_a": 63110,
+        "lajur_pilot_b": 20000
+      },
+      "read_phase_not_started": true,
+      "seconds": 667.911,
+      "seed_only_cpu_limit": 2
+    }
+  },
+  {
+    "kind": "SCALE_READ_LIMIT",
+    "data": {
+      "cpu": 0.5,
+      "memory_bytes": 500000000,
+      "seed_cpu_not_benchmark": true,
+      "network": "none"
+    }
+  },
+  {
+    "kind": "PERF126_REUSED",
+    "data": {
+      "independent_oracle_run": 49812620373,
+      "large_parity_run": 49815287873,
+      "reason": "Only newly untraced10-concurrency failure and matched1vs5 control; no repeated balances/plans/reports",
+      "unchanged_query_plans_run": 49815287873
+    }
+  },
+  {
+    "kind": "PERF126_WARMUP",
+    "data": {
+      "actual_route": "/jurnal-manual",
+      "bytes": 80257,
+      "connect_ms": 65.94543500000327,
+      "connects": 4,
+      "data_ms": 1377.3866889999908,
+      "error": null,
+      "faults": [],
+      "ms": 1378.812,
+      "request_id": "0f99045e-41f3-40b4-a468-6fd88f7bada8",
+      "shell_ms": 85.47367000005579,
+      "slow_sql": [
+        {
+          "ms": 797.487,
+          "sha256": "51582d2b3839cb5648207c88cde481782160a0d69f1f995673479cd5e85b15df"
+        }
+      ],
+      "sql_calls": 32,
+      "sql_ms": 1160.1664970003185,
+      "status": 200,
+      "url": "/jurnal-manual?per_page=20",
+      "valid": true
+    }
+  },
+  {
+    "kind": "PERF126_WARMUP",
+    "data": {
+      "actual_route": "/jurnal-umum",
+      "bytes": 97946,
+      "connect_ms": 52.515219000042634,
+      "connects": 3,
+      "data_ms": 1198.514380000006,
+      "error": null,
+      "faults": [],
+      "ms": 1199.569,
+      "request_id": "10d9ec5c-7a0a-4a8a-a35f-9cdf78f92b6d",
+      "shell_ms": 11.515517000020736,
+      "slow_sql": [
+        {
+          "ms": 707.382,
+          "sha256": "51582d2b3839cb5648207c88cde481782160a0d69f1f995673479cd5e85b15df"
+        }
+      ],
+      "sql_calls": 35,
+      "sql_ms": 952.1739909999951,
+      "status": 200,
+      "url": "/jurnal-umum?per_page=20",
+      "valid": true
+    }
+  },
+  {
+    "kind": "PERF126_WARMUP",
+    "data": {
+      "actual_route": "/jurnal-umum",
+      "bytes": 98002,
+      "connect_ms": 9.276135999925827,
+      "connects": 3,
+      "data_ms": 1215.997778999963,
+      "error": null,
+      "faults": [],
+      "ms": 1216.856,
+      "request_id": "623da44c-47ed-4877-8831-af5196d61298",
+      "shell_ms": 8.970677999968757,
+      "slow_sql": [
+        {
+          "ms": 703.177,
+          "sha256": "51582d2b3839cb5648207c88cde481782160a0d69f1f995673479cd5e85b15df"
+        }
+      ],
+      "sql_calls": 36,
+      "sql_ms": 1032.2477589998016,
+      "status": 200,
+      "url": "/jurnal-umum?per_page=20&page=3155",
+      "valid": true
+    }
+  },
+  {
+    "kind": "PERF126_WARMUP",
+    "data": {
+      "actual_route": "/buku-besar",
+      "bytes": 134541,
+      "connect_ms": 9.885115999964,
+      "connects": 3,
+      "data_ms": 793.9511769999399,
+      "error": null,
+      "faults": [],
+      "ms": 795.384,
+      "request_id": "1ceb4e2c-8926-488d-8e6b-657cfccdb584",
+      "shell_ms": 8.870158000036099,
+      "slow_sql": [
+        {
+          "ms": 101.788,
+          "sha256": "c89c2700b1619fa1619f7f385aeace0b6c56a2c8fd8d41774e31e5a07e86f513"
+        },
+        {
+          "ms": 223.399,
+          "sha256": "d07bafbfb66ef9ceabd3316637d887fa7b8c2ff2b7e81d93cebf16bdcb4886a0"
+        }
+      ],
+      "sql_calls": 41,
+      "sql_ms": 658.8817330001575,
+      "status": 200,
+      "timeouts": [
+        "SET LOCAL statement_timeout='3s'",
+        "SET LOCAL statement_timeout='3s'"
+      ],
+      "url": "/buku-besar?awal=2026-11-01&akhir=2026-11-30&akun=1110&mode=expanded&per_page=20&baris_per_page=20",
+      "valid": true
+    }
+  },
+  {
+    "kind": "PERF126_WARMUP",
+    "data": {
+      "actual_route": "/jurnal-manual",
+      "bytes": 79376,
+      "connect_ms": 11.168895999958295,
+      "connects": 3,
+      "data_ms": 1183.1641969999964,
+      "error": null,
+      "faults": [],
+      "ms": 1184.174,
+      "request_id": "87b897c0-8dbc-4d74-a33b-380c995df130",
+      "shell_ms": 9.06645899999603,
+      "slow_sql": [
+        {
+          "ms": 704.269,
+          "sha256": "51582d2b3839cb5648207c88cde481782160a0d69f1f995673479cd5e85b15df"
+        }
+      ],
+      "sql_calls": 33,
+      "sql_ms": 1050.165983999932,
+      "status": 200,
+      "url": "/jurnal-manual?per_page=20",
+      "valid": true
+    }
+  },
+  {
+    "kind": "PERF126_WARMUP",
+    "data": {
+      "actual_route": "/jurnal-umum",
+      "bytes": 97946,
+      "connect_ms": 9.395663000077548,
+      "connects": 3,
+      "data_ms": 420.40201600002547,
+      "error": null,
+      "faults": [],
+      "ms": 421.365,
+      "request_id": "cf69a87e-cb85-48cb-a158-a691e7ae8cb2",
+      "shell_ms": 8.416026000077181,
+      "slow_sql": [],
+      "sql_calls": 34,
+      "sql_ms": 289.37222999991263,
+      "status": 200,
+      "url": "/jurnal-umum?per_page=20",
+      "valid": true
+    }
+  },
+  {
+    "kind": "PERF126_WARMUP",
+    "data": {
+      "actual_route": "/jurnal-umum",
+      "bytes": 79208,
+      "connect_ms": 9.22150300004887,
+      "connects": 3,
+      "data_ms": 410.3051409999807,
+      "error": null,
+      "faults": [],
+      "ms": 411.307,
+      "request_id": "8294c3fb-158a-423c-b161-d81b463bf081",
+      "shell_ms": 72.83541300000707,
+      "slow_sql": [],
+      "sql_calls": 31,
+      "sql_ms": 165.88045500031967,
+      "status": 200,
+      "url": "/jurnal-umum?per_page=20&page=3155",
+      "valid": true
+    }
+  },
+  {
+    "kind": "PERF126_WARMUP",
+    "data": {
+      "actual_route": "/buku-besar",
+      "bytes": 134518,
+      "connect_ms": 10.214904000008573,
+      "connects": 3,
+      "data_ms": 595.7736680001062,
+      "error": null,
+      "faults": [],
+      "ms": 596.848,
+      "request_id": "78718f0b-654f-4a5d-93d8-25e4f86e23a0",
+      "shell_ms": 69.36506500005635,
+      "slow_sql": [
+        {
+          "ms": 139.933,
+          "sha256": "d07bafbfb66ef9ceabd3316637d887fa7b8c2ff2b7e81d93cebf16bdcb4886a0"
+        }
+      ],
+      "sql_calls": 41,
+      "sql_ms": 401.7183499998964,
+      "status": 200,
+      "timeouts": [
+        "SET LOCAL statement_timeout='3s'",
+        "SET LOCAL statement_timeout='3s'"
+      ],
+      "url": "/buku-besar?awal=2026-11-01&akhir=2026-11-30&akun=1110&mode=expanded&per_page=20&baris_per_page=20",
+      "valid": true
+    }
+  },
+  {
+    "kind": "PERF126_REQUEST",
+    "data": {
+      "actual_route": "/jurnal-manual",
+      "bytes": 79376,
+      "case": "manual_first",
+      "concurrency": 1,
+      "connect_ms": 9.509105999882195,
+      "connects": 3,
+      "data_ms": 407.02112199994644,
+      "error": null,
+      "faults": [],
+      "ms": 408.516,
+      "order": 0,
+      "request_id": "a2b0d15b-c78c-4e25-8c22-38fe43e074ba",
+      "shell_ms": 9.04847099991457,
+      "slow_sql": [],
+      "sql_calls": 31,
+      "sql_ms": 276.14936000043144,
+      "status": 200,
+      "url": "/jurnal-manual?per_page=20",
+      "valid": true
+    }
+  },
+  {
+    "kind": "PERF126_REQUEST",
+    "data": {
+      "actual_route": "/jurnal-umum",
+      "bytes": 97946,
+      "case": "journal_first",
+      "concurrency": 1,
+      "connect_ms": 8.821959000101742,
+      "connects": 3,
+      "data_ms": 489.84149099999286,
+      "error": null,
+      "faults": [],
+      "ms": 490.849,
+      "order": 0,
+      "request_id": "f89c8de7-281f-4557-9f4d-60b1e34af14b",
+      "shell_ms": 8.127523999974073,
+      "slow_sql": [],
+      "sql_calls": 34,
+      "sql_ms": 301.6099500001701,
+      "status": 200,
+      "url": "/jurnal-umum?per_page=20",
+      "valid": true
+    }
+  },
+  {
+    "kind": "PERF126_REQUEST",
+    "data": {
+      "actual_route": "/jurnal-umum",
+      "bytes": 98002,
+      "case": "journal_deep",
+      "concurrency": 1,
+      "connect_ms": 10.614025000108995,
+      "connects": 3,
+      "data_ms": 502.30121799995686,
+      "error": null,
+      "faults": [],
+      "ms": 503.262,
+      "order": 0,
+      "request_id": "9c14f7fc-452b-436b-9b99-f3912ee2665b",
+      "shell_ms": 9.524628000008306,
+      "slow_sql": [],
+      "sql_calls": 34,
+      "sql_ms": 317.4751309996964,
+      "status": 200,
+      "url": "/jurnal-umum?per_page=20&page=3155",
+      "valid": true
+    }
+  },
+  {
+    "kind": "PERF126_REQUEST",
+    "data": {
+      "actual_route": "/buku-besar",
+      "bytes": 134541,
+      "case": "ledger",
+      "concurrency": 1,
+      "connect_ms": 9.603202999869609,
+      "connects": 3,
+      "data_ms": 788.1624949999377,
+      "error": null,
+      "faults": [],
+      "ms": 789.293,
+      "order": 0,
+      "request_id": "710cd51d-7d36-470a-acf7-7eb5ce94c37d",
+      "shell_ms": 8.218243999976949,
+      "slow_sql": [
+        {
+          "ms": 272.478,
+          "sha256": "d07bafbfb66ef9ceabd3316637d887fa7b8c2ff2b7e81d93cebf16bdcb4886a0"
+        }
+      ],
+      "sql_calls": 41,
+      "sql_ms": 589.9153379999689,
+      "status": 200,
+      "timeouts": [
+        "SET LOCAL statement_timeout='3s'",
+        "SET LOCAL statement_timeout='3s'"
+      ],
+      "url": "/buku-besar?awal=2026-11-01&akhir=2026-11-30&akun=1110&mode=expanded&per_page=20&baris_per_page=20",
+      "valid": true
+    }
+  },
+  {
+    "kind": "PERF126_REQUEST",
+    "data": {
+      "actual_route": "/jurnal-manual",
+      "bytes": 80257,
+      "case": "manual_first",
+      "concurrency": 1,
+      "connect_ms": 11.197327000104451,
+      "connects": 3,
+      "data_ms": 424.328920999983,
+      "error": null,
+      "faults": [],
+      "ms": 425.439,
+      "order": 0,
+      "request_id": "53821e75-0fe7-4242-940d-8312eeba1cf5",
+      "shell_ms": 8.483922999971583,
+      "slow_sql": [],
+      "sql_calls": 31,
+      "sql_ms": 290.97300500006895,
+      "status": 200,
+      "url": "/jurnal-manual?per_page=20",
+      "valid": true
+    }
+  },
+  {
+    "kind": "PERF126_REQUEST",
+    "data": {
+      "actual_route": "/jurnal-umum",
+      "bytes": 97946,
+      "case": "journal_first",
+      "concurrency": 1,
+      "connect_ms": 9.669647000009718,
+      "connects": 3,
+      "data_ms": 480.4179530000283,
+      "error": null,
+      "faults": [],
+      "ms": 481.358,
+      "order": 0,
+      "request_id": "91668cfb-68d2-46ed-9b0f-0ea5ebabd729",
+      "shell_ms": 72.25055499998234,
+      "slow_sql": [],
+      "sql_calls": 34,
+      "sql_ms": 227.0898320006154,
+      "status": 200,
+      "url": "/jurnal-umum?per_page=20",
+      "valid": true
+    }
+  },
+  {
+    "kind": "PERF126_REQUEST",
+    "data": {
+      "actual_route": "/jurnal-umum",
+      "bytes": 98002,
+      "case": "journal_deep",
+      "concurrency": 1,
+      "connect_ms": 9.152272000051198,
+      "connects": 3,
+      "data_ms": 504.69740200003343,
+      "error": null,
+      "faults": [],
+      "ms": 506.539,
+      "order": 0,
+      "request_id": "d5c89238-8270-4e5a-a59d-153fabd5d171",
+      "shell_ms": 7.93249800005924,
+      "slow_sql": [],
+      "sql_calls": 34,
+      "sql_ms": 373.24989299997924,
+      "status": 200,
+      "url": "/jurnal-umum?per_page=20&page=3155",
+      "valid": true
+    }
+  },
+  {
+    "kind": "PERF126_REQUEST",
+    "data": {
+      "actual_route": "/buku-besar",
+      "bytes": 134541,
+      "case": "ledger",
+      "concurrency": 1,
+      "connect_ms": 9.358233000057226,
+      "connects": 3,
+      "data_ms": 786.4940850000721,
+      "error": null,
+      "faults": [],
+      "ms": 787.499,
+      "order": 0,
+      "request_id": "ca54db40-53e7-4336-a138-d2a3aa7688d7",
+      "shell_ms": 8.195933000024525,
+      "slow_sql": [
+        {
+          "ms": 271.29,
+          "sha256": "d07bafbfb66ef9ceabd3316637d887fa7b8c2ff2b7e81d93cebf16bdcb4886a0"
+        }
+      ],
+      "sql_calls": 41,
+      "sql_ms": 590.1230119998218,
+      "status": 200,
+      "timeouts": [
+        "SET LOCAL statement_timeout='3s'",
+        "SET LOCAL statement_timeout='3s'"
+      ],
+      "url": "/buku-besar?awal=2026-11-01&akhir=2026-11-30&akun=1110&mode=expanded&per_page=20&baris_per_page=20",
+      "valid": true
+    }
+  },
+  {
+    "kind": "PERF126_REQUEST",
+    "data": {
+      "actual_route": "/jurnal-manual",
+      "bytes": 80257,
+      "case": "manual_first",
+      "concurrency": 1,
+      "connect_ms": 9.628562000102647,
+      "connects": 3,
+      "data_ms": 423.02259799998865,
+      "error": null,
+      "faults": [],
+      "ms": 423.97,
+      "order": 0,
+      "request_id": "13210c4f-e46d-4078-8b5d-5c2167d3e980",
+      "shell_ms": 9.401586999956635,
+      "slow_sql": [],
+      "sql_calls": 31,
+      "sql_ms": 292.74737799994455,
+      "status": 200,
+      "url": "/jurnal-manual?per_page=20",
+      "valid": true
+    }
+  },
+  {
+    "kind": "PERF126_REQUEST",
+    "data": {
+      "actual_route": "/jurnal-umum",
+      "bytes": 97946,
+      "case": "journal_first",
+      "concurrency": 1,
+      "connect_ms": 10.071492999941256,
+      "connects": 3,
+      "data_ms": 490.0370780000003,
+      "error": null,
+      "faults": [],
+      "ms": 490.844,
+      "order": 0,
+      "request_id": "7069c8e1-f9c1-487d-9b78-5db236f10ee6",
+      "shell_ms": 72.66165800001545,
+      "slow_sql": [],
+      "sql_calls": 34,
+      "sql_ms": 285.7305390006104,
+      "status": 200,
+      "url": "/jurnal-umum?per_page=20",
+      "valid": true
+    }
+  },
+  {
+    "kind": "PERF126_REQUEST",
+    "data": {
+      "actual_route": "/jurnal-umum",
+      "bytes": 79208,
+      "case": "journal_deep",
+      "concurrency": 1,
+      "connect_ms": 10.131697000019813,
+      "connects": 3,
+      "data_ms": 412.0585470000151,
+      "error": null,
+      "faults": [],
+      "ms": 413.315,
+      "order": 0,
+      "request_id": "f4887f25-cffb-4b48-979f-36d033ce0dc9",
+      "shell_ms": 8.636440000032053,
+      "slow_sql": [],
+      "sql_calls": 31,
+      "sql_ms": 279.4771200002515,
+      "status": 200,
+      "url": "/jurnal-umum?per_page=20&page=3155",
+      "valid": true
+    }
+  },
+  {
+    "kind": "PERF126_REQUEST",
+    "data": {
+      "actual_route": "/buku-besar",
+      "bytes": 134541,
+      "case": "ledger",
+      "concurrency": 1,
+      "connect_ms": 10.609989000045061,
+      "connects": 3,
+      "data_ms": 791.4142280000078,
+      "error": null,
+      "faults": [],
+      "ms": 792.26,
+      "order": 0,
+      "request_id": "f7530b8f-8b4d-4986-bac0-df2983b3d7ac",
+      "shell_ms": 77.50902200007204,
+      "slow_sql": [
+        {
+          "ms": 223.322,
+          "sha256": "d07bafbfb66ef9ceabd3316637d887fa7b8c2ff2b7e81d93cebf16bdcb4886a0"
+        }
+      ],
+      "sql_calls": 41,
+      "sql_ms": 591.2128670000811,
+      "status": 200,
+      "timeouts": [
+        "SET LOCAL statement_timeout='3s'",
+        "SET LOCAL statement_timeout='3s'"
+      ],
+      "url": "/buku-besar?awal=2026-11-01&akhir=2026-11-30&akun=1110&mode=expanded&per_page=20&baris_per_page=20",
+      "valid": true
+    }
+  },
+  {
+    "kind": "PERF126_REQUEST",
+    "data": {
+      "actual_route": "/jurnal-manual",
+      "bytes": 80257,
+      "case": "manual_first",
+      "concurrency": 1,
+      "connect_ms": 9.832351999989442,
+      "connects": 3,
+      "data_ms": 479.42365400001563,
+      "error": null,
+      "faults": [],
+      "ms": 480.305,
+      "order": 0,
+      "request_id": "b67176c0-cd51-4e78-ad28-ac4060cc1fcd",
+      "shell_ms": 74.6161069999971,
+      "slow_sql": [],
+      "sql_calls": 31,
+      "sql_ms": 278.59140000020943,
+      "status": 200,
+      "url": "/jurnal-manual?per_page=20",
+      "valid": true
+    }
+  },
+  {
+    "kind": "PERF126_REQUEST",
+    "data": {
+      "actual_route": "/jurnal-umum",
+      "bytes": 97946,
+      "case": "journal_first",
+      "concurrency": 1,
+      "connect_ms": 9.583545999817034,
+      "connects": 3,
+      "data_ms": 495.22772700004225,
+      "error": null,
+      "faults": [],
+      "ms": 496.395,
+      "order": 0,
+      "request_id": "4d9f7696-c268-4da6-ac48-ce1dcdfbdd9e",
+      "shell_ms": 8.34713599999759,
+      "slow_sql": [],
+      "sql_calls": 34,
+      "sql_ms": 364.75987500023166,
+      "status": 200,
+      "url": "/jurnal-umum?per_page=20",
+      "valid": true
+    }
+  },
+  {
+    "kind": "PERF126_REQUEST",
+    "data": {
+      "actual_route": "/jurnal-umum",
+      "bytes": 98002,
+      "case": "journal_deep",
+      "concurrency": 1,
+      "connect_ms": 9.473442999933468,
+      "connects": 3,
+      "data_ms": 503.3572259999346,
+      "error": null,
+      "faults": [],
+      "ms": 504.183,
+      "order": 0,
+      "request_id": "53c43c54-0f87-468c-a602-ef4c619b2aa1",
+      "shell_ms": 8.872495999980856,
+      "slow_sql": [],
+      "sql_calls": 34,
+      "sql_ms": 371.4184689999911,
+      "status": 200,
+      "url": "/jurnal-umum?per_page=20&page=3155",
+      "valid": true
+    }
+  },
+  {
+    "kind": "PERF126_REQUEST",
+    "data": {
+      "actual_route": "/buku-besar",
+      "bytes": 134518,
+      "case": "ledger",
+      "concurrency": 1,
+      "connect_ms": 10.322664999989684,
+      "connects": 3,
+      "data_ms": 594.2870310000217,
+      "error": null,
+      "faults": [],
+      "ms": 595.532,
+      "order": 0,
+      "request_id": "71f4d3ae-9b98-4044-8f6e-e876fe83474a",
+      "shell_ms": 8.163201000002118,
+      "slow_sql": [
+        {
+          "ms": 103.692,
+          "sha256": "d07bafbfb66ef9ceabd3316637d887fa7b8c2ff2b7e81d93cebf16bdcb4886a0"
+        }
+      ],
+      "sql_calls": 41,
+      "sql_ms": 462.1974490002003,
+      "status": 200,
+      "timeouts": [
+        "SET LOCAL statement_timeout='3s'",
+        "SET LOCAL statement_timeout='3s'"
+      ],
+      "url": "/buku-besar?awal=2026-11-01&akhir=2026-11-30&akun=1110&mode=expanded&per_page=20&baris_per_page=20",
+      "valid": true
+    }
+  },
+  {
+    "kind": "PERF126_REQUEST",
+    "data": {
+      "actual_route": "/jurnal-manual",
+      "bytes": 80257,
+      "case": "manual_first",
+      "concurrency": 1,
+      "connect_ms": 9.542300999896725,
+      "connects": 3,
+      "data_ms": 416.1802879999641,
+      "error": null,
+      "faults": [],
+      "ms": 417.707,
+      "order": 0,
+      "request_id": "09bc3b83-667b-4135-b793-4d2a5d35d64b",
+      "shell_ms": 10.15649399994345,
+      "slow_sql": [],
+      "sql_calls": 31,
+      "sql_ms": 284.86001999976907,
+      "status": 200,
+      "url": "/jurnal-manual?per_page=20",
+      "valid": true
+    }
+  },
+  {
+    "kind": "PERF126_REQUEST",
+    "data": {
+      "actual_route": "/jurnal-umum",
+      "bytes": 97946,
+      "case": "journal_first",
+      "concurrency": 1,
+      "connect_ms": 9.675373999925796,
+      "connects": 3,
+      "data_ms": 489.07486200005224,
+      "error": null,
+      "faults": [],
+      "ms": 490.353,
+      "order": 0,
+      "request_id": "9f8f531b-3cf8-4b62-a1e9-3057281c6d87",
+      "shell_ms": 7.870802000070398,
+      "slow_sql": [],
+      "sql_calls": 34,
+      "sql_ms": 305.97114600016084,
+      "status": 200,
+      "url": "/jurnal-umum?per_page=20",
+      "valid": true
+    }
+  },
+  {
+    "kind": "PERF126_REQUEST",
+    "data": {
+      "actual_route": "/jurnal-umum",
+      "bytes": 98002,
+      "case": "journal_deep",
+      "concurrency": 1,
+      "connect_ms": 9.271161000015127,
+      "connects": 3,
+      "data_ms": 1491.028439000047,
+      "error": null,
+      "faults": [],
+      "ms": 1492.352,
+      "order": 0,
+      "request_id": "9a7d7153-2a96-4b0f-a277-d612bd1eb389",
+      "shell_ms": 8.314142000017455,
+      "slow_sql": [
+        {
+          "ms": 734.046,
+          "sha256": "51582d2b3839cb5648207c88cde481782160a0d69f1f995673479cd5e85b15df"
+        }
+      ],
+      "sql_calls": 36,
+      "sql_ms": 1114.4148299997596,
+      "status": 200,
+      "url": "/jurnal-umum?per_page=20&page=3155",
+      "valid": true
+    }
+  },
+  {
+    "kind": "PERF126_REQUEST",
+    "data": {
+      "actual_route": "/buku-besar",
+      "bytes": 134541,
+      "case": "ledger",
+      "concurrency": 1,
+      "connect_ms": 10.446779000062634,
+      "connects": 3,
+      "data_ms": 1506.9482960000187,
+      "error": null,
+      "faults": [],
+      "ms": 1509.027,
+      "order": 0,
+      "request_id": "37c679d5-0606-4208-b28e-3eca1a93d2da",
+      "shell_ms": 10.60748199995487,
+      "slow_sql": [
+        {
+          "ms": 703.355,
+          "sha256": "51582d2b3839cb5648207c88cde481782160a0d69f1f995673479cd5e85b15df"
+        },
+        {
+          "ms": 289.748,
+          "sha256": "d07bafbfb66ef9ceabd3316637d887fa7b8c2ff2b7e81d93cebf16bdcb4886a0"
+        }
+      ],
+      "sql_calls": 43,
+      "sql_ms": 1371.690241999545,
+      "status": 200,
+      "timeouts": [
+        "SET LOCAL statement_timeout='3s'",
+        "SET LOCAL statement_timeout='3s'"
+      ],
+      "url": "/buku-besar?awal=2026-11-01&akhir=2026-11-30&akun=1110&mode=expanded&per_page=20&baris_per_page=20",
+      "valid": true
+    }
+  },
+  {
+    "kind": "PERF126_PHASE",
+    "data": {
+      "concurrency": 1,
+      "connects": [
+        3
+      ],
+      "errors": 0,
+      "max_ms": 1509.027,
+      "median_connect_ms": 9.629,
+      "median_sql_ms": 305.971,
+      "n": 20,
+      "order": 0,
+      "over_1s": 2,
+      "p50_ms": 490.849,
+      "p95_ms": 1492.352,
+      "p99_ms": 1509.027,
+      "payload_max": 134541,
+      "per_case": {
+        "journal_deep": {
+          "connects": [
+            3
+          ],
+          "errors": 0,
+          "max_ms": 1492.352,
+          "median_connect_ms": 9.473,
+          "median_sql_ms": 371.418,
+          "n": 5,
+          "over_1s": 1,
+          "p50_ms": 504.183,
+          "p95_ms": 1492.352,
+          "p99_ms": 1492.352,
+          "payload_max": 98002,
+          "requests_per_second": 0.4,
+          "seconds": 12.503,
+          "sql_calls": [
+            31,
+            34,
+            36
+          ],
+          "statuses": {
+            "200": 5
+          }
+        },
+        "journal_first": {
+          "connects": [
+            3
+          ],
+          "errors": 0,
+          "max_ms": 496.395,
+          "median_connect_ms": 9.67,
+          "median_sql_ms": 301.61,
+          "n": 5,
+          "over_1s": 0,
+          "p50_ms": 490.844,
+          "p95_ms": 496.395,
+          "p99_ms": 496.395,
+          "payload_max": 97946,
+          "requests_per_second": 0.4,
+          "seconds": 12.503,
+          "sql_calls": [
+            34
+          ],
+          "statuses": {
+            "200": 5
+          }
+        },
+        "ledger": {
+          "connects": [
+            3
+          ],
+          "errors": 0,
+          "max_ms": 1509.027,
+          "median_connect_ms": 10.323,
+          "median_sql_ms": 590.123,
+          "n": 5,
+          "over_1s": 1,
+          "p50_ms": 789.293,
+          "p95_ms": 1509.027,
+          "p99_ms": 1509.027,
+          "payload_max": 134541,
+          "requests_per_second": 0.4,
+          "seconds": 12.503,
+          "sql_calls": [
+            41,
+            43
+          ],
+          "statuses": {
+            "200": 5
+          }
+        },
+        "manual_first": {
+          "connects": [
+            3
+          ],
+          "errors": 0,
+          "max_ms": 480.305,
+          "median_connect_ms": 9.629,
+          "median_sql_ms": 284.86,
+          "n": 5,
+          "over_1s": 0,
+          "p50_ms": 423.97,
+          "p95_ms": 480.305,
+          "p99_ms": 480.305,
+          "payload_max": 80257,
+          "requests_per_second": 0.4,
+          "seconds": 12.503,
+          "sql_calls": [
+            31
+          ],
+          "statuses": {
+            "200": 5
+          }
+        }
+      },
+      "pg_after": {
+        "blocks_hit": 149706843,
+        "blocks_read": 4144,
+        "commits": 1817,
+        "database_bytes": 177075903,
+        "deadlocks": 0,
+        "rollbacks": 20,
+        "temp_bytes": 31301632,
+        "temp_files": 6
+      },
+      "pg_before": {
+        "blocks_hit": 149020959,
+        "blocks_read": 3404,
+        "commits": 1303,
+        "database_bytes": 177747647,
+        "deadlocks": 0,
+        "rollbacks": 20,
+        "temp_bytes": 10526720,
+        "temp_files": 2
+      },
+      "requests_per_second": 1.6,
+      "resources_after": {
+        "cpu_usec": 1018243151,
+        "memory": 449519616,
+        "memory_max_events": 880,
+        "oom": 0,
+        "oom_kill": 0,
+        "throttled_usec": 13322690
+      },
+      "resources_before": {
+        "cpu_usec": 1011986889,
+        "memory": 448528384,
+        "memory_max_events": 862,
+        "oom": 0,
+        "oom_kill": 0,
+        "throttled_usec": 6233614
+      },
+      "seconds": 12.503,
+      "sql_calls": [
+        31,
+        34,
+        36,
+        41,
+        43
+      ],
+      "statuses": {
+        "200": 20
+      }
+    }
+  },
+  {
+    "kind": "PERF126_REQUEST",
+    "data": {
+      "actual_route": "/jurnal-manual",
+      "bytes": 79376,
+      "case": "manual_first",
+      "concurrency": 5,
+      "connect_ms": 106.74611400008871,
+      "connects": 3,
+      "data_ms": 10114.339776999941,
+      "error": null,
+      "faults": [],
+      "ms": 10198.421,
+      "order": 1,
+      "request_id": "63be507a-bd97-4968-bfd5-5d839f212d52",
+      "shell_ms": 99.17703099995379,
+      "slow_sql": [
+        {
+          "ms": 396.166,
+          "sha256": "6ad8071a16464e61bdd78b20fe9af287c939b2d707c36d4cace720de522d857d"
+        },
+        {
+          "ms": 5482.277,
+          "sha256": "51582d2b3839cb5648207c88cde481782160a0d69f1f995673479cd5e85b15df"
+        },
+        {
+          "ms": 294.182,
+          "sha256": "327a878fc87508e04aac5376bad862caf7e34bc9104cd92f237d3b29e35f7f1c"
+        },
+        {
+          "ms": 707.803,
+          "sha256": "1a6fdbb5b84aba51e4a6a311d560a4142b35756fb81c3f130f6a6c4a41bb06f3"
+        },
+        {
+          "ms": 387.819,
+          "sha256": "c1390b74c51795c16c9e9c6eef099eabd1c730bf650b42e9da801c1870889bcd"
+        }
+      ],
+      "sql_calls": 33,
+      "sql_ms": 7699.966975000052,
+      "status": 200,
+      "url": "/jurnal-manual?per_page=20",
+      "valid": true
+    }
+  },
+  {
+    "kind": "PERF126_REQUEST",
+    "data": {
+      "actual_route": "/jurnal-umum",
+      "bytes": 97946,
+      "case": "journal_first",
+      "concurrency": 5,
+      "connect_ms": 105.3056010000546,
+      "connects": 3,
+      "data_ms": 4498.420443999976,
+      "error": null,
+      "faults": [],
+      "ms": 4502.947,
+      "order": 1,
+      "request_id": "38e9c166-df37-424e-8cbd-100c80058fef",
+      "shell_ms": 108.01617100003114,
+      "slow_sql": [
+        {
+          "ms": 297.879,
+          "sha256": "6ad8071a16464e61bdd78b20fe9af287c939b2d707c36d4cace720de522d857d"
+        },
+        {
+          "ms": 510.513,
+          "sha256": "1a6fdbb5b84aba51e4a6a311d560a4142b35756fb81c3f130f6a6c4a41bb06f3"
+        },
+        {
+          "ms": 301.55,
+          "sha256": "9f95d431f272bd6d9d78fb864cf99c87c1ad9fe11854f6f9e0d533e6ccd02ee1"
+        },
+        {
+          "ms": 207.846,
+          "sha256": "9a868ede4e135415e691e79f9b43e2a6c33369628a441aaf97b6becbab1aac31"
+        }
+      ],
+      "sql_calls": 34,
+      "sql_ms": 2050.5904899999905,
+      "status": 200,
+      "url": "/jurnal-umum?per_page=20",
+      "valid": true
+    }
+  },
+  {
+    "kind": "PERF126_REQUEST",
+    "data": {
+      "actual_route": "/jurnal-umum",
+      "bytes": 98002,
+      "case": "journal_deep",
+      "concurrency": 5,
+      "connect_ms": 206.80347799998344,
+      "connects": 4,
+      "data_ms": 5214.712843000029,
+      "error": null,
+      "faults": [],
+      "ms": 5217.282,
+      "order": 1,
+      "request_id": "c1b766c5-7109-4842-88e7-e855c897667d",
+      "shell_ms": 196.22151400005805,
+      "slow_sql": [
+        {
+          "ms": 298.883,
+          "sha256": "6ad8071a16464e61bdd78b20fe9af287c939b2d707c36d4cace720de522d857d"
+        },
+        {
+          "ms": 798.519,
+          "sha256": "1a6fdbb5b84aba51e4a6a311d560a4142b35756fb81c3f130f6a6c4a41bb06f3"
+        },
+        {
+          "ms": 904.802,
+          "sha256": "9f95d431f272bd6d9d78fb864cf99c87c1ad9fe11854f6f9e0d533e6ccd02ee1"
+        },
+        {
+          "ms": 296.771,
+          "sha256": "9a868ede4e135415e691e79f9b43e2a6c33369628a441aaf97b6becbab1aac31"
+        }
+      ],
+      "sql_calls": 33,
+      "sql_ms": 2788.9329029999317,
+      "status": 200,
+      "url": "/jurnal-umum?per_page=20&page=3155",
+      "valid": true
+    }
+  },
+  {
+    "kind": "PERF126_REQUEST",
+    "data": {
+      "actual_route": "/buku-besar",
+      "bytes": 134541,
+      "case": "ledger",
+      "concurrency": 5,
+      "connect_ms": 274.67820200001825,
+      "connects": 3,
+      "data_ms": 6900.1358519999485,
+      "error": null,
+      "faults": [],
+      "ms": 6905.732,
+      "order": 1,
+      "request_id": "18b4e6b4-b164-4622-b271-8c4e019a95c1",
+      "shell_ms": 112.54994599994461,
+      "slow_sql": [
+        {
+          "ms": 300.723,
+          "sha256": "6ad8071a16464e61bdd78b20fe9af287c939b2d707c36d4cace720de522d857d"
+        },
+        {
+          "ms": 701.958,
+          "sha256": "1a6fdbb5b84aba51e4a6a311d560a4142b35756fb81c3f130f6a6c4a41bb06f3"
+        },
+        {
+          "ms": 1000.762,
+          "sha256": "c89c2700b1619fa1619f7f385aeace0b6c56a2c8fd8d41774e31e5a07e86f513"
+        },
+        {
+          "ms": 1695.215,
+          "sha256": "d07bafbfb66ef9ceabd3316637d887fa7b8c2ff2b7e81d93cebf16bdcb4886a0"
+        },
+        {
+          "ms": 193.739,
+          "sha256": "9a868ede4e135415e691e79f9b43e2a6c33369628a441aaf97b6becbab1aac31"
+        }
+      ],
+      "sql_calls": 41,
+      "sql_ms": 4475.04025999956,
+      "status": 200,
+      "timeouts": [
+        "SET LOCAL statement_timeout='3s'",
+        "SET LOCAL statement_timeout='3s'"
+      ],
+      "url": "/buku-besar?awal=2026-11-01&akhir=2026-11-30&akun=1110&mode=expanded&per_page=20&baris_per_page=20",
+      "valid": true
+    }
+  },
+  {
+    "kind": "PERF126_REQUEST",
+    "data": {
+      "actual_route": "/jurnal-manual",
+      "bytes": 80257,
+      "case": "manual_first",
+      "concurrency": 5,
+      "connect_ms": 193.83851000009145,
+      "connects": 3,
+      "data_ms": 5094.337420999977,
+      "error": null,
+      "faults": [],
+      "ms": 5106.916,
+      "order": 1,
+      "request_id": "0caac096-a2a5-4793-8c45-264a911da4c6",
+      "shell_ms": 104.76553799992416,
+      "slow_sql": [
+        {
+          "ms": 387.518,
+          "sha256": "6ad8071a16464e61bdd78b20fe9af287c939b2d707c36d4cace720de522d857d"
+        },
+        {
+          "ms": 894.625,
+          "sha256": "1a6fdbb5b84aba51e4a6a311d560a4142b35756fb81c3f130f6a6c4a41bb06f3"
+        },
+        {
+          "ms": 791.673,
+          "sha256": "c1390b74c51795c16c9e9c6eef099eabd1c730bf650b42e9da801c1870889bcd"
+        }
+      ],
+      "sql_calls": 31,
+      "sql_ms": 2571.241069999701,
+      "status": 200,
+      "url": "/jurnal-manual?per_page=20",
+      "valid": true
+    }
+  },
+  {
+    "kind": "PERF126_REQUEST",
+    "data": {
+      "actual_route": "/jurnal-umum",
+      "bytes": 97946,
+      "case": "journal_first",
+      "concurrency": 5,
+      "connect_ms": 120.152219999909,
+      "connects": 3,
+      "data_ms": 8293.29313599999,
+      "error": null,
+      "faults": [],
+      "ms": 8294.349,
+      "order": 1,
+      "request_id": "fdc3801d-788d-419a-934d-3a58abbc09aa",
+      "shell_ms": 115.14577100001588,
+      "slow_sql": [
+        {
+          "ms": 501.072,
+          "sha256": "6ad8071a16464e61bdd78b20fe9af287c939b2d707c36d4cace720de522d857d"
+        },
+        {
+          "ms": 4608.635,
+          "sha256": "51582d2b3839cb5648207c88cde481782160a0d69f1f995673479cd5e85b15df"
+        },
+        {
+          "ms": 601.747,
+          "sha256": "1a6fdbb5b84aba51e4a6a311d560a4142b35756fb81c3f130f6a6c4a41bb06f3"
+        },
+        {
+          "ms": 196.441,
+          "sha256": "9f95d431f272bd6d9d78fb864cf99c87c1ad9fe11854f6f9e0d533e6ccd02ee1"
+        },
+        {
+          "ms": 297.431,
+          "sha256": "9a868ede4e135415e691e79f9b43e2a6c33369628a441aaf97b6becbab1aac31"
+        },
+        {
+          "ms": 104.938,
+          "sha256": "6554d7f8d0dd395656aa4b36d614bc2432644764f84963d6a3f91fcafd75b224"
+        }
+      ],
+      "sql_calls": 35,
+      "sql_ms": 7134.819429000231,
+      "status": 200,
+      "url": "/jurnal-umum?per_page=20",
+      "valid": true
+    }
+  },
+  {
+    "kind": "PERF126_REQUEST",
+    "data": {
+      "actual_route": "/jurnal-umum",
+      "bytes": 98002,
+      "case": "journal_deep",
+      "concurrency": 5,
+      "connect_ms": 109.62241800007178,
+      "connects": 3,
+      "data_ms": 4804.148286999975,
+      "error": null,
+      "faults": [],
+      "ms": 4805.713,
+      "order": 1,
+      "request_id": "5e9c5aae-8040-4a3f-b554-5ded024fb008",
+      "shell_ms": 105.96988800000418,
+      "slow_sql": [
+        {
+          "ms": 393.518,
+          "sha256": "6ad8071a16464e61bdd78b20fe9af287c939b2d707c36d4cace720de522d857d"
+        },
+        {
+          "ms": 995.636,
+          "sha256": "1a6fdbb5b84aba51e4a6a311d560a4142b35756fb81c3f130f6a6c4a41bb06f3"
+        },
+        {
+          "ms": 993.69,
+          "sha256": "9f95d431f272bd6d9d78fb864cf99c87c1ad9fe11854f6f9e0d533e6ccd02ee1"
+        },
+        {
+          "ms": 305.819,
+          "sha256": "9a868ede4e135415e691e79f9b43e2a6c33369628a441aaf97b6becbab1aac31"
+        }
+      ],
+      "sql_calls": 34,
+      "sql_ms": 3475.7293249996337,
+      "status": 200,
+      "url": "/jurnal-umum?per_page=20&page=3155",
+      "valid": true
+    }
+  },
+  {
+    "kind": "PERF126_REQUEST",
+    "data": {
+      "actual_route": "/buku-besar",
+      "bytes": 134541,
+      "case": "ledger",
+      "concurrency": 5,
+      "connect_ms": 187.1501599999874,
+      "connects": 3,
+      "data_ms": 6378.804276999972,
+      "error": null,
+      "faults": [],
+      "ms": 6383.232,
+      "order": 1,
+      "request_id": "d026d7fb-be37-4768-91a0-6937353530d3",
+      "shell_ms": 190.21758999997473,
+      "slow_sql": [
+        {
+          "ms": 306.811,
+          "sha256": "6ad8071a16464e61bdd78b20fe9af287c939b2d707c36d4cace720de522d857d"
+        },
+        {
+          "ms": 104.409,
+          "sha256": "cae3a0c0c596afd976b5fb2153eb4fa0b4b5e78dc7eb24483da4ef8475ec700c"
+        },
+        {
+          "ms": 1001.535,
+          "sha256": "1a6fdbb5b84aba51e4a6a311d560a4142b35756fb81c3f130f6a6c4a41bb06f3"
+        },
+        {
+          "ms": 914.996,
+          "sha256": "c89c2700b1619fa1619f7f385aeace0b6c56a2c8fd8d41774e31e5a07e86f513"
+        },
+        {
+          "ms": 1495.565,
+          "sha256": "d07bafbfb66ef9ceabd3316637d887fa7b8c2ff2b7e81d93cebf16bdcb4886a0"
+        },
+        {
+          "ms": 182.829,
+          "sha256": "9a868ede4e135415e691e79f9b43e2a6c33369628a441aaf97b6becbab1aac31"
+        }
+      ],
+      "sql_calls": 41,
+      "sql_ms": 4709.482475000186,
+      "status": 200,
+      "timeouts": [
+        "SET LOCAL statement_timeout='3s'",
+        "SET LOCAL statement_timeout='3s'"
+      ],
+      "url": "/buku-besar?awal=2026-11-01&akhir=2026-11-30&akun=1110&mode=expanded&per_page=20&baris_per_page=20",
+      "valid": true
+    }
+  },
+  {
+    "kind": "PERF126_REQUEST",
+    "data": {
+      "actual_route": "/jurnal-manual",
+      "bytes": 80257,
+      "case": "manual_first",
+      "concurrency": 5,
+      "connect_ms": 200.0466710001092,
+      "connects": 3,
+      "data_ms": 8607.385266999927,
+      "error": null,
+      "faults": [],
+      "ms": 8610.708,
+      "order": 1,
+      "request_id": "33754ab6-b7b3-40cc-93df-59519cfd3543",
+      "shell_ms": 192.15426999994634,
+      "slow_sql": [
+        {
+          "ms": 298.838,
+          "sha256": "6ad8071a16464e61bdd78b20fe9af287c939b2d707c36d4cace720de522d857d"
+        },
+        {
+          "ms": 4891.566,
+          "sha256": "51582d2b3839cb5648207c88cde481782160a0d69f1f995673479cd5e85b15df"
+        },
+        {
+          "ms": 193.065,
+          "sha256": "327a878fc87508e04aac5376bad862caf7e34bc9104cd92f237d3b29e35f7f1c"
+        },
+        {
+          "ms": 693.476,
+          "sha256": "1a6fdbb5b84aba51e4a6a311d560a4142b35756fb81c3f130f6a6c4a41bb06f3"
+        },
+        {
+          "ms": 816.028,
+          "sha256": "c1390b74c51795c16c9e9c6eef099eabd1c730bf650b42e9da801c1870889bcd"
+        }
+      ],
+      "sql_calls": 33,
+      "sql_ms": 7314.09147699992,
+      "status": 200,
+      "url": "/jurnal-manual?per_page=20",
+      "valid": true
+    }
+  },
+  {
+    "kind": "PERF126_REQUEST",
+    "data": {
+      "actual_route": "/jurnal-umum",
+      "bytes": 97946,
+      "case": "journal_first",
+      "concurrency": 5,
+      "connect_ms": 205.4078760000948,
+      "connects": 3,
+      "data_ms": 10085.044433000006,
+      "error": null,
+      "faults": [],
+      "ms": 10087.652,
+      "order": 1,
+      "request_id": "5bc940d3-9b39-4f33-9a3b-f7eed5671a1c",
+      "shell_ms": 193.2771589999902,
+      "slow_sql": [
+        {
+          "ms": 399.673,
+          "sha256": "6ad8071a16464e61bdd78b20fe9af287c939b2d707c36d4cace720de522d857d"
+        },
+        {
+          "ms": 6389.444,
+          "sha256": "51582d2b3839cb5648207c88cde481782160a0d69f1f995673479cd5e85b15df"
+        },
+        {
+          "ms": 103.911,
+          "sha256": "b3e8c0fc82695af314221297e97738ac31b26303b2e71550bd97cb4d716cad42"
+        },
+        {
+          "ms": 507.683,
+          "sha256": "1a6fdbb5b84aba51e4a6a311d560a4142b35756fb81c3f130f6a6c4a41bb06f3"
+        },
+        {
+          "ms": 307.976,
+          "sha256": "9f95d431f272bd6d9d78fb864cf99c87c1ad9fe11854f6f9e0d533e6ccd02ee1"
+        },
+        {
+          "ms": 198.976,
+          "sha256": "9a868ede4e135415e691e79f9b43e2a6c33369628a441aaf97b6becbab1aac31"
+        }
+      ],
+      "sql_calls": 35,
+      "sql_ms": 8556.040766999899,
+      "status": 200,
+      "url": "/jurnal-umum?per_page=20",
+      "valid": true
+    }
+  },
+  {
+    "kind": "PERF126_REQUEST",
+    "data": {
+      "actual_route": "/jurnal-umum",
+      "bytes": 79208,
+      "case": "journal_deep",
+      "concurrency": 5,
+      "connect_ms": 284.0048520000664,
+      "connects": 3,
+      "data_ms": 8108.960455999977,
+      "error": null,
+      "faults": [],
+      "ms": 8110.066,
+      "order": 1,
+      "request_id": "faa18956-3d00-4701-9e34-1229bc592fbd",
+      "shell_ms": 119.4065419999788,
+      "slow_sql": [
+        {
+          "ms": 314.803,
+          "sha256": "6ad8071a16464e61bdd78b20fe9af287c939b2d707c36d4cace720de522d857d"
+        },
+        {
+          "ms": 4597.692,
+          "sha256": "51582d2b3839cb5648207c88cde481782160a0d69f1f995673479cd5e85b15df"
+        },
+        {
+          "ms": 599.803,
+          "sha256": "1a6fdbb5b84aba51e4a6a311d560a4142b35756fb81c3f130f6a6c4a41bb06f3"
+        },
+        {
+          "ms": 298.859,
+          "sha256": "9f95d431f272bd6d9d78fb864cf99c87c1ad9fe11854f6f9e0d533e6ccd02ee1"
+        }
+      ],
+      "sql_calls": 32,
+      "sql_ms": 6348.590012000045,
+      "status": 200,
+      "url": "/jurnal-umum?per_page=20&page=3155",
+      "valid": true
+    }
+  },
+  {
+    "kind": "PERF126_REQUEST",
+    "data": {
+      "actual_route": "/buku-besar",
+      "bytes": 134541,
+      "case": "ledger",
+      "concurrency": 5,
+      "connect_ms": 203.14903700011655,
+      "connects": 3,
+      "data_ms": 6598.2236239999565,
+      "error": null,
+      "faults": [],
+      "ms": 6603.296,
+      "order": 1,
+      "request_id": "d1d0a39d-a919-48b0-b5cc-8ca3c603695b",
+      "shell_ms": 197.35666999997648,
+      "slow_sql": [
+        {
+          "ms": 413.575,
+          "sha256": "6ad8071a16464e61bdd78b20fe9af287c939b2d707c36d4cace720de522d857d"
+        },
+        {
+          "ms": 1003.664,
+          "sha256": "1a6fdbb5b84aba51e4a6a311d560a4142b35756fb81c3f130f6a6c4a41bb06f3"
+        },
+        {
+          "ms": 791.805,
+          "sha256": "c89c2700b1619fa1619f7f385aeace0b6c56a2c8fd8d41774e31e5a07e86f513"
+        },
+        {
+          "ms": 1903.022,
+          "sha256": "d07bafbfb66ef9ceabd3316637d887fa7b8c2ff2b7e81d93cebf16bdcb4886a0"
+        },
+        {
+          "ms": 204.321,
+          "sha256": "9a868ede4e135415e691e79f9b43e2a6c33369628a441aaf97b6becbab1aac31"
+        }
+      ],
+      "sql_calls": 41,
+      "sql_ms": 5009.571576999974,
+      "status": 200,
+      "timeouts": [
+        "SET LOCAL statement_timeout='3s'",
+        "SET LOCAL statement_timeout='3s'"
+      ],
+      "url": "/buku-besar?awal=2026-11-01&akhir=2026-11-30&akun=1110&mode=expanded&per_page=20&baris_per_page=20",
+      "valid": true
+    }
+  },
+  {
+    "kind": "PERF126_REQUEST",
+    "data": {
+      "actual_route": "/jurnal-manual",
+      "bytes": 80257,
+      "case": "manual_first",
+      "concurrency": 5,
+      "connect_ms": 187.82807500008403,
+      "connects": 3,
+      "data_ms": 3619.8396870000806,
+      "error": null,
+      "faults": [],
+      "ms": 3620.801,
+      "order": 1,
+      "request_id": "7076c059-6e1c-470d-a0ff-e16d2cd3b537",
+      "shell_ms": 109.71433100007744,
+      "slow_sql": [
+        {
+          "ms": 293.688,
+          "sha256": "6ad8071a16464e61bdd78b20fe9af287c939b2d707c36d4cace720de522d857d"
+        },
+        {
+          "ms": 104.107,
+          "sha256": "b3e8c0fc82695af314221297e97738ac31b26303b2e71550bd97cb4d716cad42"
+        },
+        {
+          "ms": 991.902,
+          "sha256": "1a6fdbb5b84aba51e4a6a311d560a4142b35756fb81c3f130f6a6c4a41bb06f3"
+        },
+        {
+          "ms": 602.476,
+          "sha256": "c1390b74c51795c16c9e9c6eef099eabd1c730bf650b42e9da801c1870889bcd"
+        }
+      ],
+      "sql_calls": 31,
+      "sql_ms": 2591.182723999509,
+      "status": 200,
+      "url": "/jurnal-manual?per_page=20",
+      "valid": true
+    }
+  },
+  {
+    "kind": "PERF126_REQUEST",
+    "data": {
+      "actual_route": "/jurnal-umum",
+      "bytes": 97946,
+      "case": "journal_first",
+      "concurrency": 5,
+      "connect_ms": 205.36193099997035,
+      "connects": 3,
+      "data_ms": 3393.223746999979,
+      "error": null,
+      "faults": [],
+      "ms": 3394.314,
+      "order": 1,
+      "request_id": "15c9fa34-61a9-49ac-9702-3de716bb501b",
+      "shell_ms": 195.1974319999863,
+      "slow_sql": [
+        {
+          "ms": 385.02,
+          "sha256": "6ad8071a16464e61bdd78b20fe9af287c939b2d707c36d4cace720de522d857d"
+        },
+        {
+          "ms": 707.967,
+          "sha256": "1a6fdbb5b84aba51e4a6a311d560a4142b35756fb81c3f130f6a6c4a41bb06f3"
+        },
+        {
+          "ms": 307.693,
+          "sha256": "9f95d431f272bd6d9d78fb864cf99c87c1ad9fe11854f6f9e0d533e6ccd02ee1"
+        },
+        {
+          "ms": 101.592,
+          "sha256": "9a868ede4e135415e691e79f9b43e2a6c33369628a441aaf97b6becbab1aac31"
+        }
+      ],
+      "sql_calls": 34,
+      "sql_ms": 2246.60954400008,
+      "status": 200,
+      "url": "/jurnal-umum?per_page=20",
+      "valid": true
+    }
+  },
+  {
+    "kind": "PERF126_REQUEST",
+    "data": {
+      "actual_route": "/jurnal-umum",
+      "bytes": 98002,
+      "case": "journal_deep",
+      "concurrency": 5,
+      "connect_ms": 119.59726099996715,
+      "connects": 3,
+      "data_ms": 3683.7469880000526,
+      "error": null,
+      "faults": [],
+      "ms": 3684.982,
+      "order": 1,
+      "request_id": "3f112cea-b02c-4cda-9194-d2c5bc33827c",
+      "shell_ms": 277.7988020000066,
+      "slow_sql": [
+        {
+          "ms": 399.37,
+          "sha256": "6ad8071a16464e61bdd78b20fe9af287c939b2d707c36d4cace720de522d857d"
+        },
+        {
+          "ms": 101.151,
+          "sha256": "b3e8c0fc82695af314221297e97738ac31b26303b2e71550bd97cb4d716cad42"
+        },
+        {
+          "ms": 685.473,
+          "sha256": "1a6fdbb5b84aba51e4a6a311d560a4142b35756fb81c3f130f6a6c4a41bb06f3"
+        },
+        {
+          "ms": 499.758,
+          "sha256": "9f95d431f272bd6d9d78fb864cf99c87c1ad9fe11854f6f9e0d533e6ccd02ee1"
+        },
+        {
+          "ms": 110.948,
+          "sha256": "9a868ede4e135415e691e79f9b43e2a6c33369628a441aaf97b6becbab1aac31"
+        }
+      ],
+      "sql_calls": 34,
+      "sql_ms": 2289.5297930000424,
+      "status": 200,
+      "url": "/jurnal-umum?per_page=20&page=3155",
+      "valid": true
+    }
+  },
+  {
+    "kind": "PERF126_REQUEST",
+    "data": {
+      "actual_route": "/buku-besar",
+      "bytes": 134518,
+      "case": "ledger",
+      "concurrency": 5,
+      "connect_ms": 201.9451520000075,
+      "connects": 3,
+      "data_ms": 4698.2271800000035,
+      "error": null,
+      "faults": [],
+      "ms": 4699.335,
+      "order": 1,
+      "request_id": "b3e0c981-91ba-4fa7-a6d9-12ce0e82cdf1",
+      "shell_ms": 198.64785400000073,
+      "slow_sql": [
+        {
+          "ms": 310.284,
+          "sha256": "6ad8071a16464e61bdd78b20fe9af287c939b2d707c36d4cace720de522d857d"
+        },
+        {
+          "ms": 589.618,
+          "sha256": "1a6fdbb5b84aba51e4a6a311d560a4142b35756fb81c3f130f6a6c4a41bb06f3"
+        },
+        {
+          "ms": 390.033,
+          "sha256": "c89c2700b1619fa1619f7f385aeace0b6c56a2c8fd8d41774e31e5a07e86f513"
+        },
+        {
+          "ms": 1092.605,
+          "sha256": "d07bafbfb66ef9ceabd3316637d887fa7b8c2ff2b7e81d93cebf16bdcb4886a0"
+        },
+        {
+          "ms": 199.283,
+          "sha256": "9a868ede4e135415e691e79f9b43e2a6c33369628a441aaf97b6becbab1aac31"
+        }
+      ],
+      "sql_calls": 41,
+      "sql_ms": 2950.1137910000352,
+      "status": 200,
+      "timeouts": [
+        "SET LOCAL statement_timeout='3s'",
+        "SET LOCAL statement_timeout='3s'"
+      ],
+      "url": "/buku-besar?awal=2026-11-01&akhir=2026-11-30&akun=1110&mode=expanded&per_page=20&baris_per_page=20",
+      "valid": true
+    }
+  },
+  {
+    "kind": "PERF126_REQUEST",
+    "data": {
+      "actual_route": "/jurnal-manual",
+      "bytes": 80257,
+      "case": "manual_first",
+      "concurrency": 5,
+      "connect_ms": 195.62018599992825,
+      "connects": 3,
+      "data_ms": 3997.497169999974,
+      "error": null,
+      "faults": [],
+      "ms": 3998.564,
+      "order": 1,
+      "request_id": "a1637ef7-8869-4aa3-9446-a622861a6640",
+      "shell_ms": 106.0633140000391,
+      "slow_sql": [
+        {
+          "ms": 390.441,
+          "sha256": "6ad8071a16464e61bdd78b20fe9af287c939b2d707c36d4cace720de522d857d"
+        },
+        {
+          "ms": 611.826,
+          "sha256": "1a6fdbb5b84aba51e4a6a311d560a4142b35756fb81c3f130f6a6c4a41bb06f3"
+        },
+        {
+          "ms": 409.026,
+          "sha256": "c1390b74c51795c16c9e9c6eef099eabd1c730bf650b42e9da801c1870889bcd"
+        }
+      ],
+      "sql_calls": 31,
+      "sql_ms": 2164.472819999901,
+      "status": 200,
+      "url": "/jurnal-manual?per_page=20",
+      "valid": true
+    }
+  },
+  {
+    "kind": "PERF126_REQUEST",
+    "data": {
+      "actual_route": "/jurnal-umum",
+      "bytes": 97946,
+      "case": "journal_first",
+      "concurrency": 5,
+      "connect_ms": 118.06524100006754,
+      "connects": 3,
+      "data_ms": 4187.4355659999765,
+      "error": null,
+      "faults": [],
+      "ms": 4189.111,
+      "order": 1,
+      "request_id": "5a378106-3d20-419d-975f-dd168046097d",
+      "shell_ms": 190.72225000002163,
+      "slow_sql": [
+        {
+          "ms": 292.724,
+          "sha256": "6ad8071a16464e61bdd78b20fe9af287c939b2d707c36d4cace720de522d857d"
+        },
+        {
+          "ms": 799.823,
+          "sha256": "1a6fdbb5b84aba51e4a6a311d560a4142b35756fb81c3f130f6a6c4a41bb06f3"
+        },
+        {
+          "ms": 386.824,
+          "sha256": "9f95d431f272bd6d9d78fb864cf99c87c1ad9fe11854f6f9e0d533e6ccd02ee1"
+        },
+        {
+          "ms": 207.796,
+          "sha256": "9a868ede4e135415e691e79f9b43e2a6c33369628a441aaf97b6becbab1aac31"
+        }
+      ],
+      "sql_calls": 34,
+      "sql_ms": 2352.5238310004397,
+      "status": 200,
+      "url": "/jurnal-umum?per_page=20",
+      "valid": true
+    }
+  },
+  {
+    "kind": "PERF126_REQUEST",
+    "data": {
+      "actual_route": "/jurnal-umum",
+      "bytes": 98002,
+      "case": "journal_deep",
+      "concurrency": 5,
+      "connect_ms": 178.7740610000128,
+      "connects": 3,
+      "data_ms": 3017.5007340000093,
+      "error": null,
+      "faults": [],
+      "ms": 3094.142,
+      "order": 1,
+      "request_id": "d29f8459-d820-4404-ba07-3a02026ae208",
+      "shell_ms": 111.29957600007856,
+      "slow_sql": [
+        {
+          "ms": 191.419,
+          "sha256": "6ad8071a16464e61bdd78b20fe9af287c939b2d707c36d4cace720de522d857d"
+        },
+        {
+          "ms": 505.776,
+          "sha256": "1a6fdbb5b84aba51e4a6a311d560a4142b35756fb81c3f130f6a6c4a41bb06f3"
+        },
+        {
+          "ms": 395.017,
+          "sha256": "9f95d431f272bd6d9d78fb864cf99c87c1ad9fe11854f6f9e0d533e6ccd02ee1"
+        },
+        {
+          "ms": 200.608,
+          "sha256": "9a868ede4e135415e691e79f9b43e2a6c33369628a441aaf97b6becbab1aac31"
+        }
+      ],
+      "sql_calls": 34,
+      "sql_ms": 1705.607719999648,
+      "status": 200,
+      "url": "/jurnal-umum?per_page=20&page=3155",
+      "valid": true
+    }
+  },
+  {
+    "kind": "PERF126_REQUEST",
+    "data": {
+      "actual_route": "/buku-besar",
+      "bytes": 134541,
+      "case": "ledger",
+      "concurrency": 5,
+      "connect_ms": 20.433083000057195,
+      "connects": 3,
+      "data_ms": 3395.270914999969,
+      "error": null,
+      "faults": [],
+      "ms": 3396.448,
+      "order": 1,
+      "request_id": "c703c15f-1710-4d4f-a723-507d4ef16940",
+      "shell_ms": 100.00193899998067,
+      "slow_sql": [
+        {
+          "ms": 220.625,
+          "sha256": "6ad8071a16464e61bdd78b20fe9af287c939b2d707c36d4cace720de522d857d"
+        },
+        {
+          "ms": 803.188,
+          "sha256": "1a6fdbb5b84aba51e4a6a311d560a4142b35756fb81c3f130f6a6c4a41bb06f3"
+        },
+        {
+          "ms": 329.546,
+          "sha256": "c89c2700b1619fa1619f7f385aeace0b6c56a2c8fd8d41774e31e5a07e86f513"
+        },
+        {
+          "ms": 279.855,
+          "sha256": "d07bafbfb66ef9ceabd3316637d887fa7b8c2ff2b7e81d93cebf16bdcb4886a0"
+        }
+      ],
+      "sql_calls": 41,
+      "sql_ms": 2346.5721810001696,
+      "status": 200,
+      "timeouts": [
+        "SET LOCAL statement_timeout='3s'",
+        "SET LOCAL statement_timeout='3s'"
+      ],
+      "url": "/buku-besar?awal=2026-11-01&akhir=2026-11-30&akun=1110&mode=expanded&per_page=20&baris_per_page=20",
+      "valid": true
+    }
+  },
+  {
+    "kind": "PERF126_PHASE",
+    "data": {
+      "concurrency": 5,
+      "connects": [
+        3,
+        4
+      ],
+      "errors": 0,
+      "max_ms": 10198.421,
+      "median_connect_ms": 187.828,
+      "median_sql_ms": 2788.933,
+      "n": 20,
+      "order": 1,
+      "over_1s": 20,
+      "p50_ms": 4805.713,
+      "p95_ms": 10087.652,
+      "p99_ms": 10198.421,
+      "payload_max": 134541,
+      "per_case": {
+        "journal_deep": {
+          "connects": [
+            3,
+            4
+          ],
+          "errors": 0,
+          "max_ms": 8110.066,
+          "median_connect_ms": 178.774,
+          "median_sql_ms": 2788.933,
+          "n": 5,
+          "over_1s": 5,
+          "p50_ms": 4805.713,
+          "p95_ms": 8110.066,
+          "p99_ms": 8110.066,
+          "payload_max": 98002,
+          "requests_per_second": 0.213,
+          "seconds": 23.502,
+          "sql_calls": [
+            32,
+            33,
+            34
+          ],
+          "statuses": {
+            "200": 5
+          }
+        },
+        "journal_first": {
+          "connects": [
+            3
+          ],
+          "errors": 0,
+          "max_ms": 10087.652,
+          "median_connect_ms": 120.152,
+          "median_sql_ms": 2352.524,
+          "n": 5,
+          "over_1s": 5,
+          "p50_ms": 4502.947,
+          "p95_ms": 10087.652,
+          "p99_ms": 10087.652,
+          "payload_max": 97946,
+          "requests_per_second": 0.213,
+          "seconds": 23.502,
+          "sql_calls": [
+            34,
+            35
+          ],
+          "statuses": {
+            "200": 5
+          }
+        },
+        "ledger": {
+          "connects": [
+            3
+          ],
+          "errors": 0,
+          "max_ms": 6905.732,
+          "median_connect_ms": 201.945,
+          "median_sql_ms": 4475.04,
+          "n": 5,
+          "over_1s": 5,
+          "p50_ms": 6383.232,
+          "p95_ms": 6905.732,
+          "p99_ms": 6905.732,
+          "payload_max": 134541,
+          "requests_per_second": 0.213,
+          "seconds": 23.502,
+          "sql_calls": [
+            41
+          ],
+          "statuses": {
+            "200": 5
+          }
+        },
+        "manual_first": {
+          "connects": [
+            3
+          ],
+          "errors": 0,
+          "max_ms": 10198.421,
+          "median_connect_ms": 193.839,
+          "median_sql_ms": 2591.183,
+          "n": 5,
+          "over_1s": 5,
+          "p50_ms": 5106.916,
+          "p95_ms": 10198.421,
+          "p99_ms": 10198.421,
+          "payload_max": 80257,
+          "requests_per_second": 0.213,
+          "seconds": 23.502,
+          "sql_calls": [
+            31,
+            33
+          ],
+          "statuses": {
+            "200": 5
+          }
+        }
+      },
+      "pg_after": {
+        "blocks_hit": 150581514,
+        "blocks_read": 4144,
+        "commits": 2361,
+        "database_bytes": 177075903,
+        "deadlocks": 0,
+        "rollbacks": 20,
+        "temp_bytes": 52076544,
+        "temp_files": 10
+      },
+      "pg_before": {
+        "blocks_hit": 149707113,
+        "blocks_read": 4144,
+        "commits": 1819,
+        "database_bytes": 177075903,
+        "deadlocks": 0,
+        "rollbacks": 20,
+        "temp_bytes": 31301632,
+        "temp_files": 6
+      },
+      "requests_per_second": 0.851,
+      "resources_after": {
+        "cpu_usec": 1030015172,
+        "memory": 344662016,
+        "memory_max_events": 1213,
+        "oom": 0,
+        "oom_kill": 0,
+        "throttled_usec": 46303940
+      },
+      "resources_before": {
+        "cpu_usec": 1018270052,
+        "memory": 447635456,
+        "memory_max_events": 880,
+        "oom": 0,
+        "oom_kill": 0,
+        "throttled_usec": 13388519
+      },
+      "seconds": 23.502,
+      "sql_calls": [
+        31,
+        32,
+        33,
+        34,
+        35,
+        41
+      ],
+      "statuses": {
+        "200": 20
+      }
+    }
+  },
+  {
+    "kind": "PERF126_REQUEST",
+    "data": {
+      "actual_route": "/jurnal-manual",
+      "bytes": 79376,
+      "case": "manual_first",
+      "concurrency": 10,
+      "connect_ms": 125.09410200004822,
+      "connects": 3,
+      "data_ms": 7995.528565000086,
+      "error": null,
+      "faults": [],
+      "ms": 8082.307,
+      "order": 2,
+      "request_id": "5a98d48b-353a-4d84-9eb0-635b6b60d125",
+      "shell_ms": 191.62031500002286,
+      "slow_sql": [
+        {
+          "ms": 702.033,
+          "sha256": "6ad8071a16464e61bdd78b20fe9af287c939b2d707c36d4cace720de522d857d"
+        },
+        {
+          "ms": 185.067,
+          "sha256": "cae3a0c0c596afd976b5fb2153eb4fa0b4b5e78dc7eb24483da4ef8475ec700c"
+        },
+        {
+          "ms": 198.2,
+          "sha256": "b3e8c0fc82695af314221297e97738ac31b26303b2e71550bd97cb4d716cad42"
+        },
+        {
+          "ms": 1702.886,
+          "sha256": "1a6fdbb5b84aba51e4a6a311d560a4142b35756fb81c3f130f6a6c4a41bb06f3"
+        },
+        {
+          "ms": 596.795,
+          "sha256": "c1390b74c51795c16c9e9c6eef099eabd1c730bf650b42e9da801c1870889bcd"
+        },
+        {
+          "ms": 101.909,
+          "sha256": "6554d7f8d0dd395656aa4b36d614bc2432644764f84963d6a3f91fcafd75b224"
+        }
+      ],
+      "sql_calls": 31,
+      "sql_ms": 4151.557278999576,
+      "status": 200,
+      "url": "/jurnal-manual?per_page=20",
+      "valid": true
+    }
+  },
+  {
+    "kind": "PERF126_REQUEST",
+    "data": {
+      "actual_route": "/jurnal-umum",
+      "bytes": 97946,
+      "case": "journal_first",
+      "concurrency": 10,
+      "connect_ms": 289.8651410001776,
+      "connects": 3,
+      "data_ms": 9396.122408999985,
+      "error": null,
+      "faults": [],
+      "ms": 9483.218,
+      "order": 2,
+      "request_id": "5a9c75b4-0238-49b8-b02c-92d889a4f5c0",
+      "shell_ms": 186.40084300000126,
+      "slow_sql": [
+        {
+          "ms": 178.264,
+          "sha256": "6554d7f8d0dd395656aa4b36d614bc2432644764f84963d6a3f91fcafd75b224"
+        },
+        {
+          "ms": 803.556,
+          "sha256": "6ad8071a16464e61bdd78b20fe9af287c939b2d707c36d4cace720de522d857d"
+        },
+        {
+          "ms": 291.82,
+          "sha256": "cae3a0c0c596afd976b5fb2153eb4fa0b4b5e78dc7eb24483da4ef8475ec700c"
+        },
+        {
+          "ms": 199.135,
+          "sha256": "b3e8c0fc82695af314221297e97738ac31b26303b2e71550bd97cb4d716cad42"
+        },
+        {
+          "ms": 2003.256,
+          "sha256": "1a6fdbb5b84aba51e4a6a311d560a4142b35756fb81c3f130f6a6c4a41bb06f3"
+        },
+        {
+          "ms": 798.838,
+          "sha256": "9f95d431f272bd6d9d78fb864cf99c87c1ad9fe11854f6f9e0d533e6ccd02ee1"
+        },
+        {
+          "ms": 115.313,
+          "sha256": "f8f01448aca97c6aa309f485aa0e78dd597ddef8651cb2debdb11125e19bdb93"
+        },
+        {
+          "ms": 476.568,
+          "sha256": "9a868ede4e135415e691e79f9b43e2a6c33369628a441aaf97b6becbab1aac31"
+        }
+      ],
+      "sql_calls": 34,
+      "sql_ms": 5770.624818999863,
+      "status": 200,
+      "url": "/jurnal-umum?per_page=20",
+      "valid": true
+    }
+  },
+  {
+    "kind": "PERF126_REQUEST",
+    "data": {
+      "actual_route": "/jurnal-umum",
+      "bytes": 98002,
+      "case": "journal_deep",
+      "concurrency": 10,
+      "connect_ms": 362.5319020000006,
+      "connects": 3,
+      "data_ms": 7596.134479999932,
+      "error": null,
+      "faults": [],
+      "ms": 7597.743,
+      "order": 2,
+      "request_id": "5706e3de-5d5c-4cd5-b4c5-a0fb65ae3842",
+      "shell_ms": 185.88028499993925,
+      "slow_sql": [
+        {
+          "ms": 700.705,
+          "sha256": "6ad8071a16464e61bdd78b20fe9af287c939b2d707c36d4cace720de522d857d"
+        },
+        {
+          "ms": 997.704,
+          "sha256": "1a6fdbb5b84aba51e4a6a311d560a4142b35756fb81c3f130f6a6c4a41bb06f3"
+        },
+        {
+          "ms": 903.762,
+          "sha256": "9f95d431f272bd6d9d78fb864cf99c87c1ad9fe11854f6f9e0d533e6ccd02ee1"
+        },
+        {
+          "ms": 308.41,
+          "sha256": "9a868ede4e135415e691e79f9b43e2a6c33369628a441aaf97b6becbab1aac31"
+        }
+      ],
+      "sql_calls": 34,
+      "sql_ms": 3604.450808000138,
+      "status": 200,
+      "url": "/jurnal-umum?per_page=20&page=3155",
+      "valid": true
+    }
+  },
+  {
+    "kind": "PERF126_REQUEST",
+    "data": {
+      "actual_route": "/buku-besar",
+      "bytes": 134541,
+      "case": "ledger",
+      "concurrency": 10,
+      "connect_ms": 299.16470200009826,
+      "connects": 3,
+      "data_ms": 5484.627656999919,
+      "error": null,
+      "faults": [],
+      "ms": 5489.518,
+      "order": 2,
+      "request_id": "313d5c65-8063-4116-8d4d-e4eb69d88e29",
+      "shell_ms": 185.09587199991984,
+      "slow_sql": [
+        {
+          "ms": 188.257,
+          "sha256": "6ad8071a16464e61bdd78b20fe9af287c939b2d707c36d4cace720de522d857d"
+        },
+        {
+          "ms": 297.861,
+          "sha256": "1a6fdbb5b84aba51e4a6a311d560a4142b35756fb81c3f130f6a6c4a41bb06f3"
+        },
+        {
+          "ms": 297.554,
+          "sha256": "c89c2700b1619fa1619f7f385aeace0b6c56a2c8fd8d41774e31e5a07e86f513"
+        },
+        {
+          "ms": 987.282,
+          "sha256": "d07bafbfb66ef9ceabd3316637d887fa7b8c2ff2b7e81d93cebf16bdcb4886a0"
+        },
+        {
+          "ms": 695.325,
+          "sha256": "9a868ede4e135415e691e79f9b43e2a6c33369628a441aaf97b6becbab1aac31"
+        }
+      ],
+      "sql_calls": 41,
+      "sql_ms": 3100.3623199998174,
+      "status": 200,
+      "timeouts": [
+        "SET LOCAL statement_timeout='3s'",
+        "SET LOCAL statement_timeout='3s'"
+      ],
+      "url": "/buku-besar?awal=2026-11-01&akhir=2026-11-30&akun=1110&mode=expanded&per_page=20&baris_per_page=20",
+      "valid": true
+    }
+  },
+  {
+    "kind": "PERF126_REQUEST",
+    "data": {
+      "actual_route": "/jurnal-manual",
+      "bytes": 80257,
+      "case": "manual_first",
+      "concurrency": 10,
+      "connect_ms": 512.2170249999272,
+      "connects": 3,
+      "data_ms": 9280.06782,
+      "error": null,
+      "faults": [],
+      "ms": 9286.258,
+      "order": 2,
+      "request_id": "bf87f8d5-563d-4aa0-801c-03434f127796",
+      "shell_ms": 276.4828969999371,
+      "slow_sql": [
+        {
+          "ms": 806.3,
+          "sha256": "6ad8071a16464e61bdd78b20fe9af287c939b2d707c36d4cace720de522d857d"
+        },
+        {
+          "ms": 197.842,
+          "sha256": "cae3a0c0c596afd976b5fb2153eb4fa0b4b5e78dc7eb24483da4ef8475ec700c"
+        },
+        {
+          "ms": 194.717,
+          "sha256": "b3e8c0fc82695af314221297e97738ac31b26303b2e71550bd97cb4d716cad42"
+        },
+        {
+          "ms": 100.07,
+          "sha256": "e5c7bc718d126eacf7f81874a298761c31d2fe21b5a7de93424203e8ad5c9df6"
+        },
+        {
+          "ms": 1808.741,
+          "sha256": "1a6fdbb5b84aba51e4a6a311d560a4142b35756fb81c3f130f6a6c4a41bb06f3"
+        },
+        {
+          "ms": 1096.978,
+          "sha256": "c1390b74c51795c16c9e9c6eef099eabd1c730bf650b42e9da801c1870889bcd"
+        },
+        {
+          "ms": 183.208,
+          "sha256": "6554d7f8d0dd395656aa4b36d614bc2432644764f84963d6a3f91fcafd75b224"
+        }
+      ],
+      "sql_calls": 31,
+      "sql_ms": 5062.973212000202,
+      "status": 200,
+      "url": "/jurnal-manual?per_page=20",
+      "valid": true
+    }
+  },
+  {
+    "kind": "PERF126_REQUEST",
+    "data": {
+      "actual_route": "/jurnal-umum",
+      "bytes": 97946,
+      "case": "journal_first",
+      "concurrency": 10,
+      "connect_ms": 506.9179749999648,
+      "connects": 3,
+      "data_ms": 9083.140877999995,
+      "error": null,
+      "faults": [],
+      "ms": 9085.146,
+      "order": 2,
+      "request_id": "8da6aeb8-6b3e-427e-9ed3-0c9637b6ff46",
+      "shell_ms": 282.63242299999547,
+      "slow_sql": [
+        {
+          "ms": 712.123,
+          "sha256": "6ad8071a16464e61bdd78b20fe9af287c939b2d707c36d4cace720de522d857d"
+        },
+        {
+          "ms": 107.868,
+          "sha256": "cae3a0c0c596afd976b5fb2153eb4fa0b4b5e78dc7eb24483da4ef8475ec700c"
+        },
+        {
+          "ms": 194.779,
+          "sha256": "b3e8c0fc82695af314221297e97738ac31b26303b2e71550bd97cb4d716cad42"
+        },
+        {
+          "ms": 1900.84,
+          "sha256": "1a6fdbb5b84aba51e4a6a311d560a4142b35756fb81c3f130f6a6c4a41bb06f3"
+        },
+        {
+          "ms": 500.827,
+          "sha256": "9f95d431f272bd6d9d78fb864cf99c87c1ad9fe11854f6f9e0d533e6ccd02ee1"
+        },
+        {
+          "ms": 408.755,
+          "sha256": "9a868ede4e135415e691e79f9b43e2a6c33369628a441aaf97b6becbab1aac31"
+        },
+        {
+          "ms": 212.262,
+          "sha256": "6554d7f8d0dd395656aa4b36d614bc2432644764f84963d6a3f91fcafd75b224"
+        }
+      ],
+      "sql_calls": 34,
+      "sql_ms": 4983.271028000104,
+      "status": 200,
+      "url": "/jurnal-umum?per_page=20",
+      "valid": true
+    }
+  },
+  {
+    "kind": "PERF126_REQUEST",
+    "data": {
+      "actual_route": "/jurnal-umum",
+      "bytes": 98002,
+      "case": "journal_deep",
+      "concurrency": 10,
+      "connect_ms": 314.34305699997367,
+      "connects": 3,
+      "data_ms": 7882.793882999977,
+      "error": null,
+      "faults": [],
+      "ms": 7972.295,
+      "order": 2,
+      "request_id": "068e5664-45cc-4074-8752-0df1cf324fe3",
+      "shell_ms": 290.4998679999835,
+      "slow_sql": [
+        {
+          "ms": 100.956,
+          "sha256": "6554d7f8d0dd395656aa4b36d614bc2432644764f84963d6a3f91fcafd75b224"
+        },
+        {
+          "ms": 380.03,
+          "sha256": "6ad8071a16464e61bdd78b20fe9af287c939b2d707c36d4cace720de522d857d"
+        },
+        {
+          "ms": 109.072,
+          "sha256": "7f162bb1b9decc8328676631b292fcc0205809829836a1b0ac42e9cedde6ead1"
+        },
+        {
+          "ms": 100.796,
+          "sha256": "7fc90f27cfec62609322c9fbee21b98b951a30577138a73afa643e2448118470"
+        },
+        {
+          "ms": 505.786,
+          "sha256": "1a6fdbb5b84aba51e4a6a311d560a4142b35756fb81c3f130f6a6c4a41bb06f3"
+        },
+        {
+          "ms": 1993.884,
+          "sha256": "9f95d431f272bd6d9d78fb864cf99c87c1ad9fe11854f6f9e0d533e6ccd02ee1"
+        },
+        {
+          "ms": 788.152,
+          "sha256": "9a868ede4e135415e691e79f9b43e2a6c33369628a441aaf97b6becbab1aac31"
+        }
+      ],
+      "sql_calls": 34,
+      "sql_ms": 4855.144335999853,
+      "status": 200,
+      "url": "/jurnal-umum?per_page=20&page=3155",
+      "valid": true
+    }
+  },
+  {
+    "kind": "PERF126_REQUEST",
+    "data": {
+      "actual_route": "/buku-besar",
+      "bytes": 134541,
+      "case": "ledger",
+      "concurrency": 10,
+      "connect_ms": 283.189747999927,
+      "connects": 3,
+      "data_ms": 10294.341838000037,
+      "error": null,
+      "faults": [],
+      "ms": 10394.629,
+      "order": 2,
+      "request_id": "c2c25e28-dc94-4c4c-ab0c-4ceed1143e25",
+      "shell_ms": 279.10834700003306,
+      "slow_sql": [
+        {
+          "ms": 508.746,
+          "sha256": "6ad8071a16464e61bdd78b20fe9af287c939b2d707c36d4cace720de522d857d"
+        },
+        {
+          "ms": 110.286,
+          "sha256": "b3e8c0fc82695af314221297e97738ac31b26303b2e71550bd97cb4d716cad42"
+        },
+        {
+          "ms": 1008.999,
+          "sha256": "1a6fdbb5b84aba51e4a6a311d560a4142b35756fb81c3f130f6a6c4a41bb06f3"
+        },
+        {
+          "ms": 993.962,
+          "sha256": "c89c2700b1619fa1619f7f385aeace0b6c56a2c8fd8d41774e31e5a07e86f513"
+        },
+        {
+          "ms": 2693.917,
+          "sha256": "d07bafbfb66ef9ceabd3316637d887fa7b8c2ff2b7e81d93cebf16bdcb4886a0"
+        },
+        {
+          "ms": 104.848,
+          "sha256": "9a868ede4e135415e691e79f9b43e2a6c33369628a441aaf97b6becbab1aac31"
+        }
+      ],
+      "sql_calls": 41,
+      "sql_ms": 6392.8890999993655,
+      "status": 200,
+      "timeouts": [
+        "SET LOCAL statement_timeout='3s'",
+        "SET LOCAL statement_timeout='3s'"
+      ],
+      "url": "/buku-besar?awal=2026-11-01&akhir=2026-11-30&akun=1110&mode=expanded&per_page=20&baris_per_page=20",
+      "valid": true
+    }
+  },
+  {
+    "kind": "PERF126_REQUEST",
+    "data": {
+      "actual_route": "/jurnal-manual",
+      "bytes": 80257,
+      "case": "manual_first",
+      "concurrency": 10,
+      "connect_ms": 213.1086580000101,
+      "connects": 3,
+      "data_ms": 7276.808213999971,
+      "error": null,
+      "faults": [],
+      "ms": 7277.963,
+      "order": 2,
+      "request_id": "2092d23a-1f1a-4270-b51c-009efecec311",
+      "shell_ms": 289.4698129999824,
+      "slow_sql": [
+        {
+          "ms": 176.431,
+          "sha256": "6554d7f8d0dd395656aa4b36d614bc2432644764f84963d6a3f91fcafd75b224"
+        },
+        {
+          "ms": 892.821,
+          "sha256": "6ad8071a16464e61bdd78b20fe9af287c939b2d707c36d4cace720de522d857d"
+        },
+        {
+          "ms": 100.21,
+          "sha256": "6649b9954d12c83dbe9eae3f600d7c883a43f3832de4ef23d625e2f856d43453"
+        },
+        {
+          "ms": 184.496,
+          "sha256": "b3e8c0fc82695af314221297e97738ac31b26303b2e71550bd97cb4d716cad42"
+        },
+        {
+          "ms": 901.202,
+          "sha256": "1a6fdbb5b84aba51e4a6a311d560a4142b35756fb81c3f130f6a6c4a41bb06f3"
+        },
+        {
+          "ms": 694.342,
+          "sha256": "c1390b74c51795c16c9e9c6eef099eabd1c730bf650b42e9da801c1870889bcd"
+        }
+      ],
+      "sql_calls": 31,
+      "sql_ms": 3463.970496999991,
+      "status": 200,
+      "url": "/jurnal-manual?per_page=20",
+      "valid": true
+    }
+  },
+  {
+    "kind": "PERF126_REQUEST",
+    "data": {
+      "actual_route": "/jurnal-umum",
+      "bytes": 97946,
+      "case": "journal_first",
+      "concurrency": 10,
+      "connect_ms": 396.0799160000761,
+      "connects": 3,
+      "data_ms": 9384.419611999987,
+      "error": null,
+      "faults": [],
+      "ms": 9471.844,
+      "order": 2,
+      "request_id": "db4de1ad-8d60-4895-8024-7c0dbba045d2",
+      "shell_ms": 182.08519900008469,
+      "slow_sql": [
+        {
+          "ms": 100.251,
+          "sha256": "6554d7f8d0dd395656aa4b36d614bc2432644764f84963d6a3f91fcafd75b224"
+        },
+        {
+          "ms": 691.894,
+          "sha256": "6ad8071a16464e61bdd78b20fe9af287c939b2d707c36d4cace720de522d857d"
+        },
+        {
+          "ms": 116.362,
+          "sha256": "cae3a0c0c596afd976b5fb2153eb4fa0b4b5e78dc7eb24483da4ef8475ec700c"
+        },
+        {
+          "ms": 200.835,
+          "sha256": "b3e8c0fc82695af314221297e97738ac31b26303b2e71550bd97cb4d716cad42"
+        },
+        {
+          "ms": 1986.082,
+          "sha256": "1a6fdbb5b84aba51e4a6a311d560a4142b35756fb81c3f130f6a6c4a41bb06f3"
+        },
+        {
+          "ms": 595.207,
+          "sha256": "9f95d431f272bd6d9d78fb864cf99c87c1ad9fe11854f6f9e0d533e6ccd02ee1"
+        },
+        {
+          "ms": 590.278,
+          "sha256": "9a868ede4e135415e691e79f9b43e2a6c33369628a441aaf97b6becbab1aac31"
+        },
+        {
+          "ms": 199.577,
+          "sha256": "e004ebd5b5532a4b85984a62f8ad48a81aa3460c1ca07701f386135d72cdecf5"
+        }
+      ],
+      "sql_calls": 34,
+      "sql_ms": 5203.406211000242,
+      "status": 200,
+      "url": "/jurnal-umum?per_page=20",
+      "valid": true
+    }
+  },
+  {
+    "kind": "PERF126_REQUEST",
+    "data": {
+      "actual_route": "/jurnal-umum",
+      "bytes": 79208,
+      "case": "journal_deep",
+      "concurrency": 10,
+      "connect_ms": 392.0170339999913,
+      "connects": 3,
+      "data_ms": 5687.926096999945,
+      "error": null,
+      "faults": [],
+      "ms": 5691.465,
+      "order": 2,
+      "request_id": "490f2658-5e57-4902-8a57-48f8414b1d5b",
+      "shell_ms": 393.7713509999412,
+      "slow_sql": [
+        {
+          "ms": 184.064,
+          "sha256": "2c3b2d48950650a514ec825bf3e611ee4a6760d89338bfe87559c1f007c0b6d6"
+        },
+        {
+          "ms": 100.474,
+          "sha256": "6554d7f8d0dd395656aa4b36d614bc2432644764f84963d6a3f91fcafd75b224"
+        },
+        {
+          "ms": 1000.37,
+          "sha256": "6ad8071a16464e61bdd78b20fe9af287c939b2d707c36d4cace720de522d857d"
+        },
+        {
+          "ms": 104.315,
+          "sha256": "7f162bb1b9decc8328676631b292fcc0205809829836a1b0ac42e9cedde6ead1"
+        },
+        {
+          "ms": 104.876,
+          "sha256": "cae3a0c0c596afd976b5fb2153eb4fa0b4b5e78dc7eb24483da4ef8475ec700c"
+        },
+        {
+          "ms": 602.502,
+          "sha256": "1a6fdbb5b84aba51e4a6a311d560a4142b35756fb81c3f130f6a6c4a41bb06f3"
+        },
+        {
+          "ms": 189.941,
+          "sha256": "9f95d431f272bd6d9d78fb864cf99c87c1ad9fe11854f6f9e0d533e6ccd02ee1"
+        }
+      ],
+      "sql_calls": 31,
+      "sql_ms": 2853.990967000186,
+      "status": 200,
+      "url": "/jurnal-umum?per_page=20&page=3155",
+      "valid": true
+    }
+  },
+  {
+    "kind": "PERF126_REQUEST",
+    "data": {
+      "actual_route": "/buku-besar",
+      "bytes": 78191,
+      "case": "ledger",
+      "concurrency": 10,
+      "connect_ms": 182.4624449999419,
+      "connects": 2,
+      "data_ms": 9396.109857000056,
+      "error": null,
+      "faults": [
+        {
+          "frames": [
+            {
+              "file": "capacity124.py",
+              "function": "execute",
+              "line": 165
+            },
+            {
+              "file": "native_pages.py",
+              "function": "execute",
+              "line": 26
+            },
+            {
+              "file": "connection.py",
+              "function": "execute",
+              "line": 304
+            }
+          ],
+          "http_status": null,
+          "phase": "sql:d07bafbfb66ef9ceabd3316637d887fa7b8c2ff2b7e81d93cebf16bdcb4886a0",
+          "sqlstate": "57014",
+          "type": "QueryCanceled"
+        },
+        {
+          "frames": [
+            {
+              "file": "capacity124.py",
+              "function": "observed_loader",
+              "line": 179
+            },
+            {
+              "file": "buku_besar_web.py",
+              "function": "load",
+              "line": 53
+            },
+            {
+              "file": "buku_besar.py",
+              "function": "details",
+              "line": 186
+            },
+            {
+              "file": "read_snapshot95.py",
+              "function": "execute",
+              "line": 45
+            },
+            {
+              "file": "capacity124.py",
+              "function": "execute",
+              "line": 165
+            },
+            {
+              "file": "native_pages.py",
+              "function": "execute",
+              "line": 26
+            },
+            {
+              "file": "connection.py",
+              "function": "execute",
+              "line": 304
+            }
+          ],
+          "http_status": null,
+          "phase": "loader",
+          "sqlstate": "57014",
+          "type": "QueryCanceled"
+        }
+      ],
+      "held": true,
+      "ms": 9400.721,
+      "order": 2,
+      "request_id": "1f14d8e7-211c-43e1-be87-57052969c1ce",
+      "shell_ms": 298.06871200003116,
+      "slow_sql": [
+        {
+          "ms": 102.809,
+          "sha256": "2c3b2d48950650a514ec825bf3e611ee4a6760d89338bfe87559c1f007c0b6d6"
+        },
+        {
+          "ms": 675.9,
+          "sha256": "6ad8071a16464e61bdd78b20fe9af287c939b2d707c36d4cace720de522d857d"
+        },
+        {
+          "ms": 103.979,
+          "sha256": "e5c7bc718d126eacf7f81874a298761c31d2fe21b5a7de93424203e8ad5c9df6"
+        },
+        {
+          "ms": 403.817,
+          "sha256": "1a6fdbb5b84aba51e4a6a311d560a4142b35756fb81c3f130f6a6c4a41bb06f3"
+        },
+        {
+          "ms": 687.298,
+          "sha256": "c89c2700b1619fa1619f7f385aeace0b6c56a2c8fd8d41774e31e5a07e86f513"
+        },
+        {
+          "ms": 3000.742,
+          "sha256": "d07bafbfb66ef9ceabd3316637d887fa7b8c2ff2b7e81d93cebf16bdcb4886a0"
+        }
+      ],
+      "sql_calls": 33,
+      "sql_ms": 5539.234165999574,
+      "status": 200,
+      "timeouts": [
+        "SET LOCAL statement_timeout='3s'",
+        "SET LOCAL statement_timeout='3s'"
+      ],
+      "url": "/buku-besar?awal=2026-11-01&akhir=2026-11-30&akun=1110&mode=expanded&per_page=20&baris_per_page=20",
+      "valid": false
+    }
+  },
+  {
+    "kind": "PERF126_REQUEST",
+    "data": {
+      "actual_route": "/jurnal-manual",
+      "bytes": 80257,
+      "case": "manual_first",
+      "concurrency": 10,
+      "connect_ms": 403.2661490000464,
+      "connects": 3,
+      "data_ms": 5277.937384000097,
+      "error": null,
+      "faults": [],
+      "ms": 5285.704,
+      "order": 2,
+      "request_id": "7578a7bd-7572-4ce4-8af4-2ce42125a7a7",
+      "shell_ms": 287.22606700000597,
+      "slow_sql": [
+        {
+          "ms": 415.042,
+          "sha256": "6ad8071a16464e61bdd78b20fe9af287c939b2d707c36d4cace720de522d857d"
+        },
+        {
+          "ms": 298.063,
+          "sha256": "1a6fdbb5b84aba51e4a6a311d560a4142b35756fb81c3f130f6a6c4a41bb06f3"
+        },
+        {
+          "ms": 291.736,
+          "sha256": "c1390b74c51795c16c9e9c6eef099eabd1c730bf650b42e9da801c1870889bcd"
+        }
+      ],
+      "sql_calls": 31,
+      "sql_ms": 1484.6388939999997,
+      "status": 200,
+      "url": "/jurnal-manual?per_page=20",
+      "valid": true
+    }
+  },
+  {
+    "kind": "PERF126_REQUEST",
+    "data": {
+      "actual_route": "/jurnal-umum",
+      "bytes": 97946,
+      "case": "journal_first",
+      "concurrency": 10,
+      "connect_ms": 494.0084999999499,
+      "connects": 3,
+      "data_ms": 7902.115575000039,
+      "error": null,
+      "faults": [],
+      "ms": 7903.504,
+      "order": 2,
+      "request_id": "d055db04-fe47-4f01-bb8d-c742809c0032",
+      "shell_ms": 412.32658399997035,
+      "slow_sql": [
+        {
+          "ms": 499.733,
+          "sha256": "6ad8071a16464e61bdd78b20fe9af287c939b2d707c36d4cace720de522d857d"
+        },
+        {
+          "ms": 101.877,
+          "sha256": "cae3a0c0c596afd976b5fb2153eb4fa0b4b5e78dc7eb24483da4ef8475ec700c"
+        },
+        {
+          "ms": 101.898,
+          "sha256": "b3e8c0fc82695af314221297e97738ac31b26303b2e71550bd97cb4d716cad42"
+        },
+        {
+          "ms": 994.106,
+          "sha256": "1a6fdbb5b84aba51e4a6a311d560a4142b35756fb81c3f130f6a6c4a41bb06f3"
+        },
+        {
+          "ms": 893.725,
+          "sha256": "9f95d431f272bd6d9d78fb864cf99c87c1ad9fe11854f6f9e0d533e6ccd02ee1"
+        },
+        {
+          "ms": 600.049,
+          "sha256": "9a868ede4e135415e691e79f9b43e2a6c33369628a441aaf97b6becbab1aac31"
+        }
+      ],
+      "sql_calls": 34,
+      "sql_ms": 4157.32092699966,
+      "status": 200,
+      "url": "/jurnal-umum?per_page=20",
+      "valid": true
+    }
+  },
+  {
+    "kind": "PERF126_REQUEST",
+    "data": {
+      "actual_route": "/jurnal-umum",
+      "bytes": 98002,
+      "case": "journal_deep",
+      "concurrency": 10,
+      "connect_ms": 382.8423009998687,
+      "connects": 3,
+      "data_ms": 7102.158832999976,
+      "error": null,
+      "faults": [],
+      "ms": 7104.74,
+      "order": 2,
+      "request_id": "777f8cc7-c442-44b7-91a3-8820d41ed79c",
+      "shell_ms": 400.2376700000241,
+      "slow_sql": [
+        {
+          "ms": 506.041,
+          "sha256": "6ad8071a16464e61bdd78b20fe9af287c939b2d707c36d4cace720de522d857d"
+        },
+        {
+          "ms": 101.722,
+          "sha256": "b3e8c0fc82695af314221297e97738ac31b26303b2e71550bd97cb4d716cad42"
+        },
+        {
+          "ms": 883.071,
+          "sha256": "1a6fdbb5b84aba51e4a6a311d560a4142b35756fb81c3f130f6a6c4a41bb06f3"
+        },
+        {
+          "ms": 611.155,
+          "sha256": "9f95d431f272bd6d9d78fb864cf99c87c1ad9fe11854f6f9e0d533e6ccd02ee1"
+        },
+        {
+          "ms": 284.052,
+          "sha256": "9a868ede4e135415e691e79f9b43e2a6c33369628a441aaf97b6becbab1aac31"
+        }
+      ],
+      "sql_calls": 34,
+      "sql_ms": 3117.584779999788,
+      "status": 200,
+      "url": "/jurnal-umum?per_page=20&page=3155",
+      "valid": true
+    }
+  },
+  {
+    "kind": "PERF126_REQUEST",
+    "data": {
+      "actual_route": "/buku-besar",
+      "bytes": 134518,
+      "case": "ledger",
+      "concurrency": 10,
+      "connect_ms": 208.58291599995482,
+      "connects": 3,
+      "data_ms": 7993.6040469999625,
+      "error": null,
+      "faults": [],
+      "ms": 7994.677,
+      "order": 2,
+      "request_id": "2fd9a227-58a9-4bfb-a0e0-bf528970ec26",
+      "shell_ms": 405.09546699991006,
+      "slow_sql": [
+        {
+          "ms": 486.858,
+          "sha256": "6ad8071a16464e61bdd78b20fe9af287c939b2d707c36d4cace720de522d857d"
+        },
+        {
+          "ms": 107.311,
+          "sha256": "cae3a0c0c596afd976b5fb2153eb4fa0b4b5e78dc7eb24483da4ef8475ec700c"
+        },
+        {
+          "ms": 188.087,
+          "sha256": "b3e8c0fc82695af314221297e97738ac31b26303b2e71550bd97cb4d716cad42"
+        },
+        {
+          "ms": 1594.981,
+          "sha256": "1a6fdbb5b84aba51e4a6a311d560a4142b35756fb81c3f130f6a6c4a41bb06f3"
+        },
+        {
+          "ms": 509.493,
+          "sha256": "c89c2700b1619fa1619f7f385aeace0b6c56a2c8fd8d41774e31e5a07e86f513"
+        },
+        {
+          "ms": 795.079,
+          "sha256": "d07bafbfb66ef9ceabd3316637d887fa7b8c2ff2b7e81d93cebf16bdcb4886a0"
+        }
+      ],
+      "sql_calls": 41,
+      "sql_ms": 4470.9436549998145,
+      "status": 200,
+      "timeouts": [
+        "SET LOCAL statement_timeout='3s'",
+        "SET LOCAL statement_timeout='3s'"
+      ],
+      "url": "/buku-besar?awal=2026-11-01&akhir=2026-11-30&akun=1110&mode=expanded&per_page=20&baris_per_page=20",
+      "valid": true
+    }
+  },
+  {
+    "kind": "PERF126_REQUEST",
+    "data": {
+      "actual_route": "/jurnal-manual",
+      "bytes": 80257,
+      "case": "manual_first",
+      "concurrency": 10,
+      "connect_ms": 307.9601279999906,
+      "connects": 3,
+      "data_ms": 7299.628214999984,
+      "error": null,
+      "faults": [],
+      "ms": 7302.266,
+      "order": 2,
+      "request_id": "4a35f887-7a84-4a85-859f-4cb8fb0cd457",
+      "shell_ms": 291.86298699994495,
+      "slow_sql": [
+        {
+          "ms": 408.362,
+          "sha256": "6ad8071a16464e61bdd78b20fe9af287c939b2d707c36d4cace720de522d857d"
+        },
+        {
+          "ms": 106.34,
+          "sha256": "cae3a0c0c596afd976b5fb2153eb4fa0b4b5e78dc7eb24483da4ef8475ec700c"
+        },
+        {
+          "ms": 203.319,
+          "sha256": "b3e8c0fc82695af314221297e97738ac31b26303b2e71550bd97cb4d716cad42"
+        },
+        {
+          "ms": 1595.746,
+          "sha256": "1a6fdbb5b84aba51e4a6a311d560a4142b35756fb81c3f130f6a6c4a41bb06f3"
+        },
+        {
+          "ms": 622.49,
+          "sha256": "c1390b74c51795c16c9e9c6eef099eabd1c730bf650b42e9da801c1870889bcd"
+        }
+      ],
+      "sql_calls": 31,
+      "sql_ms": 3703.2296310002266,
+      "status": 200,
+      "url": "/jurnal-manual?per_page=20",
+      "valid": true
+    }
+  },
+  {
+    "kind": "PERF126_REQUEST",
+    "data": {
+      "actual_route": "/jurnal-umum",
+      "bytes": 97946,
+      "case": "journal_first",
+      "concurrency": 10,
+      "connect_ms": 205.44569600008344,
+      "connects": 3,
+      "data_ms": 5799.136452000084,
+      "error": null,
+      "faults": [],
+      "ms": 5801.709,
+      "order": 2,
+      "request_id": "6ea37cde-aafa-4c58-9851-96119d97c233",
+      "shell_ms": 293.738406999978,
+      "slow_sql": [
+        {
+          "ms": 507.725,
+          "sha256": "6ad8071a16464e61bdd78b20fe9af287c939b2d707c36d4cace720de522d857d"
+        },
+        {
+          "ms": 100.002,
+          "sha256": "cae3a0c0c596afd976b5fb2153eb4fa0b4b5e78dc7eb24483da4ef8475ec700c"
+        },
+        {
+          "ms": 593.279,
+          "sha256": "1a6fdbb5b84aba51e4a6a311d560a4142b35756fb81c3f130f6a6c4a41bb06f3"
+        },
+        {
+          "ms": 302.651,
+          "sha256": "9f95d431f272bd6d9d78fb864cf99c87c1ad9fe11854f6f9e0d533e6ccd02ee1"
+        },
+        {
+          "ms": 290.946,
+          "sha256": "9a868ede4e135415e691e79f9b43e2a6c33369628a441aaf97b6becbab1aac31"
+        }
+      ],
+      "sql_calls": 34,
+      "sql_ms": 2415.213488999939,
+      "status": 200,
+      "url": "/jurnal-umum?per_page=20",
+      "valid": true
+    }
+  },
+  {
+    "kind": "PERF126_REQUEST",
+    "data": {
+      "actual_route": "/jurnal-umum",
+      "bytes": 98002,
+      "case": "journal_deep",
+      "concurrency": 10,
+      "connect_ms": 293.5642199998938,
+      "connects": 3,
+      "data_ms": 7412.381590999985,
+      "error": null,
+      "faults": [],
+      "ms": 7494.025,
+      "order": 2,
+      "request_id": "93997813-881d-4811-9b26-8b773c072bbe",
+      "shell_ms": 303.7718699999914,
+      "slow_sql": [
+        {
+          "ms": 414.077,
+          "sha256": "6ad8071a16464e61bdd78b20fe9af287c939b2d707c36d4cace720de522d857d"
+        },
+        {
+          "ms": 102.258,
+          "sha256": "cae3a0c0c596afd976b5fb2153eb4fa0b4b5e78dc7eb24483da4ef8475ec700c"
+        },
+        {
+          "ms": 184.978,
+          "sha256": "b3e8c0fc82695af314221297e97738ac31b26303b2e71550bd97cb4d716cad42"
+        },
+        {
+          "ms": 1515.482,
+          "sha256": "1a6fdbb5b84aba51e4a6a311d560a4142b35756fb81c3f130f6a6c4a41bb06f3"
+        },
+        {
+          "ms": 690.294,
+          "sha256": "9f95d431f272bd6d9d78fb864cf99c87c1ad9fe11854f6f9e0d533e6ccd02ee1"
+        },
+        {
+          "ms": 291.481,
+          "sha256": "9a868ede4e135415e691e79f9b43e2a6c33369628a441aaf97b6becbab1aac31"
+        }
+      ],
+      "sql_calls": 34,
+      "sql_ms": 3816.860998999914,
+      "status": 200,
+      "url": "/jurnal-umum?per_page=20&page=3155",
+      "valid": true
+    }
+  },
+  {
+    "kind": "PERF126_REQUEST",
+    "data": {
+      "actual_route": "/buku-besar",
+      "bytes": 134541,
+      "case": "ledger",
+      "concurrency": 10,
+      "connect_ms": 383.6457889999565,
+      "connects": 3,
+      "data_ms": 6797.911204999991,
+      "error": null,
+      "faults": [],
+      "ms": 6799,
+      "order": 2,
+      "request_id": "bb98ad47-c675-45b7-a9f0-559b00d3c61a",
+      "shell_ms": 396.43793400000504,
+      "slow_sql": [
+        {
+          "ms": 101.996,
+          "sha256": "2c3b2d48950650a514ec825bf3e611ee4a6760d89338bfe87559c1f007c0b6d6"
+        },
+        {
+          "ms": 183.891,
+          "sha256": "6ad8071a16464e61bdd78b20fe9af287c939b2d707c36d4cace720de522d857d"
+        },
+        {
+          "ms": 191.541,
+          "sha256": "cae3a0c0c596afd976b5fb2153eb4fa0b4b5e78dc7eb24483da4ef8475ec700c"
+        },
+        {
+          "ms": 116.608,
+          "sha256": "b3e8c0fc82695af314221297e97738ac31b26303b2e71550bd97cb4d716cad42"
+        },
+        {
+          "ms": 889.875,
+          "sha256": "1a6fdbb5b84aba51e4a6a311d560a4142b35756fb81c3f130f6a6c4a41bb06f3"
+        },
+        {
+          "ms": 295.084,
+          "sha256": "c89c2700b1619fa1619f7f385aeace0b6c56a2c8fd8d41774e31e5a07e86f513"
+        },
+        {
+          "ms": 1419.277,
+          "sha256": "d07bafbfb66ef9ceabd3316637d887fa7b8c2ff2b7e81d93cebf16bdcb4886a0"
+        }
+      ],
+      "sql_calls": 41,
+      "sql_ms": 3796.269274999986,
+      "status": 200,
+      "timeouts": [
+        "SET LOCAL statement_timeout='3s'",
+        "SET LOCAL statement_timeout='3s'"
+      ],
+      "url": "/buku-besar?awal=2026-11-01&akhir=2026-11-30&akun=1110&mode=expanded&per_page=20&baris_per_page=20",
+      "valid": true
+    }
+  },
+  {
+    "kind": "PERF126_PHASE",
+    "data": {
+      "concurrency": 10,
+      "connects": [
+        2,
+        3
+      ],
+      "errors": 1,
+      "max_ms": 10394.629,
+      "median_connect_ms": 307.96,
+      "median_sql_ms": 3816.861,
+      "n": 20,
+      "order": 2,
+      "over_1s": 20,
+      "p50_ms": 7597.743,
+      "p95_ms": 9483.218,
+      "p99_ms": 10394.629,
+      "payload_max": 134541,
+      "per_case": {
+        "journal_deep": {
+          "connects": [
+            3
+          ],
+          "errors": 0,
+          "max_ms": 7972.295,
+          "median_connect_ms": 362.532,
+          "median_sql_ms": 3604.451,
+          "n": 5,
+          "over_1s": 5,
+          "p50_ms": 7494.025,
+          "p95_ms": 7972.295,
+          "p99_ms": 7972.295,
+          "payload_max": 98002,
+          "requests_per_second": 0.291,
+          "seconds": 17.199,
+          "sql_calls": [
+            31,
+            34
+          ],
+          "statuses": {
+            "200": 5
+          }
+        },
+        "journal_first": {
+          "connects": [
+            3
+          ],
+          "errors": 0,
+          "max_ms": 9483.218,
+          "median_connect_ms": 396.08,
+          "median_sql_ms": 4983.271,
+          "n": 5,
+          "over_1s": 5,
+          "p50_ms": 9085.146,
+          "p95_ms": 9483.218,
+          "p99_ms": 9483.218,
+          "payload_max": 97946,
+          "requests_per_second": 0.291,
+          "seconds": 17.199,
+          "sql_calls": [
+            34
+          ],
+          "statuses": {
+            "200": 5
+          }
+        },
+        "ledger": {
+          "connects": [
+            2,
+            3
+          ],
+          "errors": 1,
+          "max_ms": 10394.629,
+          "median_connect_ms": 283.19,
+          "median_sql_ms": 4470.944,
+          "n": 5,
+          "over_1s": 5,
+          "p50_ms": 7994.677,
+          "p95_ms": 10394.629,
+          "p99_ms": 10394.629,
+          "payload_max": 134541,
+          "requests_per_second": 0.291,
+          "seconds": 17.199,
+          "sql_calls": [
+            33,
+            41
+          ],
+          "statuses": {
+            "200": 5
+          }
+        },
+        "manual_first": {
+          "connects": [
+            3
+          ],
+          "errors": 0,
+          "max_ms": 9286.258,
+          "median_connect_ms": 307.96,
+          "median_sql_ms": 3703.23,
+          "n": 5,
+          "over_1s": 5,
+          "p50_ms": 7302.266,
+          "p95_ms": 9286.258,
+          "p99_ms": 9286.258,
+          "payload_max": 80257,
+          "requests_per_second": 0.291,
+          "seconds": 17.199,
+          "sql_calls": [
+            31
+          ],
+          "statuses": {
+            "200": 5
+          }
+        }
+      },
+      "pg_after": {
+        "blocks_hit": 151129798,
+        "blocks_read": 4144,
+        "commits": 2873,
+        "database_bytes": 177075903,
+        "deadlocks": 0,
+        "rollbacks": 21,
+        "temp_bytes": 72851456,
+        "temp_files": 14
+      },
+      "pg_before": {
+        "blocks_hit": 150581784,
+        "blocks_read": 4144,
+        "commits": 2363,
+        "database_bytes": 177075903,
+        "deadlocks": 0,
+        "rollbacks": 20,
+        "temp_bytes": 52076544,
+        "temp_files": 10
+      },
+      "requests_per_second": 1.163,
+      "resources_after": {
+        "cpu_usec": 1038631106,
+        "memory": 352325632,
+        "memory_max_events": 1213,
+        "oom": 0,
+        "oom_kill": 0,
+        "throttled_usec": 70405383
+      },
+      "resources_before": {
+        "cpu_usec": 1030039615,
+        "memory": 346034176,
+        "memory_max_events": 1213,
+        "oom": 0,
+        "oom_kill": 0,
+        "throttled_usec": 46303940
+      },
+      "seconds": 17.199,
+      "sql_calls": [
+        31,
+        33,
+        34,
+        41
+      ],
+      "statuses": {
+        "200": 20
+      }
+    }
+  },
+  {
+    "kind": "PERF126_REPRODUCED",
+    "data": {
+      "causes": [
+        {
+          "case": "ledger",
+          "error": null,
+          "faults": [
+            {
+              "frames": [
+                {
+                  "file": "capacity124.py",
+                  "function": "execute",
+                  "line": 165
+                },
+                {
+                  "file": "native_pages.py",
+                  "function": "execute",
+                  "line": 26
+                },
+                {
+                  "file": "connection.py",
+                  "function": "execute",
+                  "line": 304
+                }
+              ],
+              "http_status": null,
+              "phase": "sql:d07bafbfb66ef9ceabd3316637d887fa7b8c2ff2b7e81d93cebf16bdcb4886a0",
+              "sqlstate": "57014",
+              "type": "QueryCanceled"
+            },
+            {
+              "frames": [
+                {
+                  "file": "capacity124.py",
+                  "function": "observed_loader",
+                  "line": 179
+                },
+                {
+                  "file": "buku_besar_web.py",
+                  "function": "load",
+                  "line": 53
+                },
+                {
+                  "file": "buku_besar.py",
+                  "function": "details",
+                  "line": 186
+                },
+                {
+                  "file": "read_snapshot95.py",
+                  "function": "execute",
+                  "line": 45
+                },
+                {
+                  "file": "capacity124.py",
+                  "function": "execute",
+                  "line": 165
+                },
+                {
+                  "file": "native_pages.py",
+                  "function": "execute",
+                  "line": 26
+                },
+                {
+                  "file": "connection.py",
+                  "function": "execute",
+                  "line": 304
+                }
+              ],
+              "http_status": null,
+              "phase": "loader",
+              "sqlstate": "57014",
+              "type": "QueryCanceled"
+            }
+          ]
+        }
+      ],
+      "errors": 1,
+      "order": 2
+    }
+  },
+  {
+    "kind": "PERF126_RESULT",
+    "data": {
+      "claims": "Diagnostic observations only, not load acceptance or distinct people",
+      "phases": [
+        {
+          "concurrency": 1,
+          "connects": [
+            3
+          ],
+          "errors": 0,
+          "max_ms": 1509.027,
+          "median_connect_ms": 9.629,
+          "median_sql_ms": 305.971,
+          "n": 20,
+          "order": 0,
+          "over_1s": 2,
+          "p50_ms": 490.849,
+          "p95_ms": 1492.352,
+          "p99_ms": 1509.027,
+          "payload_max": 134541,
+          "per_case": {
+            "journal_deep": {
+              "connects": [
+                3
+              ],
+              "errors": 0,
+              "max_ms": 1492.352,
+              "median_connect_ms": 9.473,
+              "median_sql_ms": 371.418,
+              "n": 5,
+              "over_1s": 1,
+              "p50_ms": 504.183,
+              "p95_ms": 1492.352,
+              "p99_ms": 1492.352,
+              "payload_max": 98002,
+              "requests_per_second": 0.4,
+              "seconds": 12.503,
+              "sql_calls": [
+                31,
+                34,
+                36
+              ],
+              "statuses": {
+                "200": 5
+              }
+            },
+            "journal_first": {
+              "connects": [
+                3
+              ],
+              "errors": 0,
+              "max_ms": 496.395,
+              "median_connect_ms": 9.67,
+              "median_sql_ms": 301.61,
+              "n": 5,
+              "over_1s": 0,
+              "p50_ms": 490.844,
+              "p95_ms": 496.395,
+              "p99_ms": 496.395,
+              "payload_max": 97946,
+              "requests_per_second": 0.4,
+              "seconds": 12.503,
+              "sql_calls": [
+                34
+              ],
+              "statuses": {
+                "200": 5
+              }
+            },
+            "ledger": {
+              "connects": [
+                3
+              ],
+              "errors": 0,
+              "max_ms": 1509.027,
+              "median_connect_ms": 10.323,
+              "median_sql_ms": 590.123,
+              "n": 5,
+              "over_1s": 1,
+              "p50_ms": 789.293,
+              "p95_ms": 1509.027,
+              "p99_ms": 1509.027,
+              "payload_max": 134541,
+              "requests_per_second": 0.4,
+              "seconds": 12.503,
+              "sql_calls": [
+                41,
+                43
+              ],
+              "statuses": {
+                "200": 5
+              }
+            },
+            "manual_first": {
+              "connects": [
+                3
+              ],
+              "errors": 0,
+              "max_ms": 480.305,
+              "median_connect_ms": 9.629,
+              "median_sql_ms": 284.86,
+              "n": 5,
+              "over_1s": 0,
+              "p50_ms": 423.97,
+              "p95_ms": 480.305,
+              "p99_ms": 480.305,
+              "payload_max": 80257,
+              "requests_per_second": 0.4,
+              "seconds": 12.503,
+              "sql_calls": [
+                31
+              ],
+              "statuses": {
+                "200": 5
+              }
+            }
+          },
+          "pg_after": {
+            "blocks_hit": 149706843,
+            "blocks_read": 4144,
+            "commits": 1817,
+            "database_bytes": 177075903,
+            "deadlocks": 0,
+            "rollbacks": 20,
+            "temp_bytes": 31301632,
+            "temp_files": 6
+          },
+          "pg_before": {
+            "blocks_hit": 149020959,
+            "blocks_read": 3404,
+            "commits": 1303,
+            "database_bytes": 177747647,
+            "deadlocks": 0,
+            "rollbacks": 20,
+            "temp_bytes": 10526720,
+            "temp_files": 2
+          },
+          "requests_per_second": 1.6,
+          "resources_after": {
+            "cpu_usec": 1018243151,
+            "memory": 449519616,
+            "memory_max_events": 880,
+            "oom": 0,
+            "oom_kill": 0,
+            "throttled_usec": 13322690
+          },
+          "resources_before": {
+            "cpu_usec": 1011986889,
+            "memory": 448528384,
+            "memory_max_events": 862,
+            "oom": 0,
+            "oom_kill": 0,
+            "throttled_usec": 6233614
+          },
+          "seconds": 12.503,
+          "sql_calls": [
+            31,
+            34,
+            36,
+            41,
+            43
+          ],
+          "statuses": {
+            "200": 20
+          }
+        },
+        {
+          "concurrency": 5,
+          "connects": [
+            3,
+            4
+          ],
+          "errors": 0,
+          "max_ms": 10198.421,
+          "median_connect_ms": 187.828,
+          "median_sql_ms": 2788.933,
+          "n": 20,
+          "order": 1,
+          "over_1s": 20,
+          "p50_ms": 4805.713,
+          "p95_ms": 10087.652,
+          "p99_ms": 10198.421,
+          "payload_max": 134541,
+          "per_case": {
+            "journal_deep": {
+              "connects": [
+                3,
+                4
+              ],
+              "errors": 0,
+              "max_ms": 8110.066,
+              "median_connect_ms": 178.774,
+              "median_sql_ms": 2788.933,
+              "n": 5,
+              "over_1s": 5,
+              "p50_ms": 4805.713,
+              "p95_ms": 8110.066,
+              "p99_ms": 8110.066,
+              "payload_max": 98002,
+              "requests_per_second": 0.213,
+              "seconds": 23.502,
+              "sql_calls": [
+                32,
+                33,
+                34
+              ],
+              "statuses": {
+                "200": 5
+              }
+            },
+            "journal_first": {
+              "connects": [
+                3
+              ],
+              "errors": 0,
+              "max_ms": 10087.652,
+              "median_connect_ms": 120.152,
+              "median_sql_ms": 2352.524,
+              "n": 5,
+              "over_1s": 5,
+              "p50_ms": 4502.947,
+              "p95_ms": 10087.652,
+              "p99_ms": 10087.652,
+              "payload_max": 97946,
+              "requests_per_second": 0.213,
+              "seconds": 23.502,
+              "sql_calls": [
+                34,
+                35
+              ],
+              "statuses": {
+                "200": 5
+              }
+            },
+            "ledger": {
+              "connects": [
+                3
+              ],
+              "errors": 0,
+              "max_ms": 6905.732,
+              "median_connect_ms": 201.945,
+              "median_sql_ms": 4475.04,
+              "n": 5,
+              "over_1s": 5,
+              "p50_ms": 6383.232,
+              "p95_ms": 6905.732,
+              "p99_ms": 6905.732,
+              "payload_max": 134541,
+              "requests_per_second": 0.213,
+              "seconds": 23.502,
+              "sql_calls": [
+                41
+              ],
+              "statuses": {
+                "200": 5
+              }
+            },
+            "manual_first": {
+              "connects": [
+                3
+              ],
+              "errors": 0,
+              "max_ms": 10198.421,
+              "median_connect_ms": 193.839,
+              "median_sql_ms": 2591.183,
+              "n": 5,
+              "over_1s": 5,
+              "p50_ms": 5106.916,
+              "p95_ms": 10198.421,
+              "p99_ms": 10198.421,
+              "payload_max": 80257,
+              "requests_per_second": 0.213,
+              "seconds": 23.502,
+              "sql_calls": [
+                31,
+                33
+              ],
+              "statuses": {
+                "200": 5
+              }
+            }
+          },
+          "pg_after": {
+            "blocks_hit": 150581514,
+            "blocks_read": 4144,
+            "commits": 2361,
+            "database_bytes": 177075903,
+            "deadlocks": 0,
+            "rollbacks": 20,
+            "temp_bytes": 52076544,
+            "temp_files": 10
+          },
+          "pg_before": {
+            "blocks_hit": 149707113,
+            "blocks_read": 4144,
+            "commits": 1819,
+            "database_bytes": 177075903,
+            "deadlocks": 0,
+            "rollbacks": 20,
+            "temp_bytes": 31301632,
+            "temp_files": 6
+          },
+          "requests_per_second": 0.851,
+          "resources_after": {
+            "cpu_usec": 1030015172,
+            "memory": 344662016,
+            "memory_max_events": 1213,
+            "oom": 0,
+            "oom_kill": 0,
+            "throttled_usec": 46303940
+          },
+          "resources_before": {
+            "cpu_usec": 1018270052,
+            "memory": 447635456,
+            "memory_max_events": 880,
+            "oom": 0,
+            "oom_kill": 0,
+            "throttled_usec": 13388519
+          },
+          "seconds": 23.502,
+          "sql_calls": [
+            31,
+            32,
+            33,
+            34,
+            35,
+            41
+          ],
+          "statuses": {
+            "200": 20
+          }
+        },
+        {
+          "concurrency": 10,
+          "connects": [
+            2,
+            3
+          ],
+          "errors": 1,
+          "max_ms": 10394.629,
+          "median_connect_ms": 307.96,
+          "median_sql_ms": 3816.861,
+          "n": 20,
+          "order": 2,
+          "over_1s": 20,
+          "p50_ms": 7597.743,
+          "p95_ms": 9483.218,
+          "p99_ms": 10394.629,
+          "payload_max": 134541,
+          "per_case": {
+            "journal_deep": {
+              "connects": [
+                3
+              ],
+              "errors": 0,
+              "max_ms": 7972.295,
+              "median_connect_ms": 362.532,
+              "median_sql_ms": 3604.451,
+              "n": 5,
+              "over_1s": 5,
+              "p50_ms": 7494.025,
+              "p95_ms": 7972.295,
+              "p99_ms": 7972.295,
+              "payload_max": 98002,
+              "requests_per_second": 0.291,
+              "seconds": 17.199,
+              "sql_calls": [
+                31,
+                34
+              ],
+              "statuses": {
+                "200": 5
+              }
+            },
+            "journal_first": {
+              "connects": [
+                3
+              ],
+              "errors": 0,
+              "max_ms": 9483.218,
+              "median_connect_ms": 396.08,
+              "median_sql_ms": 4983.271,
+              "n": 5,
+              "over_1s": 5,
+              "p50_ms": 9085.146,
+              "p95_ms": 9483.218,
+              "p99_ms": 9483.218,
+              "payload_max": 97946,
+              "requests_per_second": 0.291,
+              "seconds": 17.199,
+              "sql_calls": [
+                34
+              ],
+              "statuses": {
+                "200": 5
+              }
+            },
+            "ledger": {
+              "connects": [
+                2,
+                3
+              ],
+              "errors": 1,
+              "max_ms": 10394.629,
+              "median_connect_ms": 283.19,
+              "median_sql_ms": 4470.944,
+              "n": 5,
+              "over_1s": 5,
+              "p50_ms": 7994.677,
+              "p95_ms": 10394.629,
+              "p99_ms": 10394.629,
+              "payload_max": 134541,
+              "requests_per_second": 0.291,
+              "seconds": 17.199,
+              "sql_calls": [
+                33,
+                41
+              ],
+              "statuses": {
+                "200": 5
+              }
+            },
+            "manual_first": {
+              "connects": [
+                3
+              ],
+              "errors": 0,
+              "max_ms": 9286.258,
+              "median_connect_ms": 307.96,
+              "median_sql_ms": 3703.23,
+              "n": 5,
+              "over_1s": 5,
+              "p50_ms": 7302.266,
+              "p95_ms": 9286.258,
+              "p99_ms": 9286.258,
+              "payload_max": 80257,
+              "requests_per_second": 0.291,
+              "seconds": 17.199,
+              "sql_calls": [
+                31
+              ],
+              "statuses": {
+                "200": 5
+              }
+            }
+          },
+          "pg_after": {
+            "blocks_hit": 151129798,
+            "blocks_read": 4144,
+            "commits": 2873,
+            "database_bytes": 177075903,
+            "deadlocks": 0,
+            "rollbacks": 21,
+            "temp_bytes": 72851456,
+            "temp_files": 14
+          },
+          "pg_before": {
+            "blocks_hit": 150581784,
+            "blocks_read": 4144,
+            "commits": 2363,
+            "database_bytes": 177075903,
+            "deadlocks": 0,
+            "rollbacks": 20,
+            "temp_bytes": 52076544,
+            "temp_files": 10
+          },
+          "requests_per_second": 1.163,
+          "resources_after": {
+            "cpu_usec": 1038631106,
+            "memory": 352325632,
+            "memory_max_events": 1213,
+            "oom": 0,
+            "oom_kill": 0,
+            "throttled_usec": 70405383
+          },
+          "resources_before": {
+            "cpu_usec": 1030039615,
+            "memory": 346034176,
+            "memory_max_events": 1213,
+            "oom": 0,
+            "oom_kill": 0,
+            "throttled_usec": 46303940
+          },
+          "seconds": 17.199,
+          "sql_calls": [
+            31,
+            33,
+            34,
+            41
+          ],
+          "statuses": {
+            "200": 20
+          }
+        }
+      ],
+      "product": "08bf2e82b819fc3f7b305ff5b1e8cee1946b8b1e",
+      "runtime_blob_bound_to": "caf24a6151c78ae37e35379f39349aa81ac3c67c"
+    }
+  },
+  {
+    "kind": "FOCUSED_RESULT",
+    "data": {
+      "beta_changed": false,
+      "checks": [
+        "canonical seed balanced lajur_pilot_a",
+        "RLS seed isolation lajur_pilot_a",
+        "canonical seed balanced lajur_pilot_b",
+        "RLS seed isolation lajur_pilot_b"
+      ],
+      "full_ci": false,
+      "limits": [
+        "Owned .5CPU/500MB combines application, PostgreSQL and test client unlike separate hosted services",
+        "Two existing human principals, concurrent virtual clients; not100 distinct people/tenants",
+        "Canonical legacy journal growth; commercial documents/assets/stock remain the original small fixture, not a mixed million-row workload",
+        "Cold means process/metadata first access, not OS cache eviction",
+        "Warm5 and burst20-100 observations are exploratory, not stable p99/SLA proof",
+        "No interactive browser, network RTT, real TLS or Rust report proxy claimed",
+        "1million/10million and heavy full-module scales remain unmeasured"
+      ],
+      "peak_active": 10,
+      "peak_connections": 12,
+      "peak_idle_transaction": 10,
+      "peak_lock_waits": 0,
+      "peak_memory_bytes": 499998720,
+      "pg_after": {
+        "blocks_hit": 151130092,
+        "blocks_read": 4144,
+        "commits": 2890,
+        "database_bytes": 177075903,
+        "deadlocks": 0,
+        "rollbacks": 21,
+        "temp_bytes": 72851456,
+        "temp_files": 14
+      },
+      "pg_before": {
+        "blocks_hit": 148547392,
+        "blocks_read": 1664,
+        "commits": 1086,
+        "database_bytes": 177747647,
+        "deadlocks": 0,
+        "rollbacks": 20,
+        "temp_bytes": 5332992,
+        "temp_files": 1
+      },
+      "seed_seconds": 667.911,
+      "seeded": {
+        "lajur_pilot_a": 63110,
+        "lajur_pilot_b": 20000
+      },
+      "status": "VERIFIED126_DIAGNOSTIC_NOT_LOAD_ACCEPTANCE"
+    }
+  }
+]
