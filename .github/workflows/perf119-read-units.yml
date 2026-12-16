@@ -1,0 +1,25 @@
+name: Lajur — scoped read-path unit checks
+on:
+  push:
+    branches: ['diag/perf119-fixes']
+permissions:
+  contents: read
+jobs:
+  read-path-units:
+    if: github.repository == 'hadimulyautama/lajur' && github.event.repository.private && github.event_name == 'push' && github.ref == 'refs/heads/diag/perf119-fixes'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          ref: ${{ github.sha }}
+          fetch-depth: 2
+          persist-credentials: false
+      - name: Install unchanged tools
+        run: |
+          python3 -m venv "$RUNNER_TEMP/read119"
+          "$RUNNER_TEMP/read119/bin/pip" install -r rebuild/requirements.txt httpx==0.28.1
+      - name: Delta read algorithms and existing preview boundary
+        run: |
+          "$RUNNER_TEMP/read119/bin/python" -B rebuild/tests/test_read_paths119.py
+          "$RUNNER_TEMP/read119/bin/python" -B rebuild/tests/test_penjualan47_preview.py

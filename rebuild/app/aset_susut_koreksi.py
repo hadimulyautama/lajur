@@ -20,10 +20,11 @@ def apply_reversals(c,asset,result):
  rows=[r[0]for r in c.execute('SELECT to_jsonb(r)FROM lajur.koreksi_susut_kandidat r WHERE perusahaan_id=(SELECT perusahaan_id FROM lajur.konteks())AND aset_id=%s ORDER BY waktu,id',(asset,))]
  originals={x['id']:x for x in result['actual']['rows']}
  formal=release62.formal(c);reversed_total=0;valid=True
+ headers,all_lines=posting.journal_proofs(c,[r['id']for r in rows],formal)
  for r in rows:
   e=r['snapshot']['entry'];profile=e['snapshot']['binding']['profil'];ident=UUID(r['id'])
-  j,proof=posting._read_header_proof(c,ident,formal)
-  lines=c.execute('SELECT akun,debit,kredit FROM lajur.baris_jurnal WHERE jurnal_id=%s ORDER BY urutan',(ident,)).fetchall()
+  j,proof=headers.get(ident,(None,None))
+  lines=all_lines.get(ident,[])
   source_ok=posting._same_header(j,r)and(posting._number_matches(proof,r,'SUSUT','balik',e['jurnal_id'])if formal else posting._audit_matches(proof,r))
   ok=bool(source_ok and originals.get(r['asal_id'])==e and r['perusahaan_id']==e['perusahaan_id']and r['aset_id']==str(asset)and r['asal_id']==e['id']and r['jumlah']==e['jumlah']and r['tanggal']==e['tanggal']and len(lines)==2 and sorted(lines)==sorted([(profile['akun_beban'],0,r['jumlah']),(profile['akun_akumulasi'],r['jumlah'],0)]))
   if formal:r['header_sumber_sesuai']=source_ok
