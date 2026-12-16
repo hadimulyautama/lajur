@@ -1,0 +1,109 @@
+{
+  "beta_changed": false,
+  "candidate": "b7ef460d1ec732c61998c649b637e5423081841c",
+  "checks": [
+    {
+      "name": "exact schema76 and existing posted journals valid",
+      "status": "PASS"
+    },
+    {
+      "name": "staggered round 1 all four actual validators and health complete under unchanged20s",
+      "status": "PASS"
+    },
+    {
+      "name": "staggered round 1 four separate worker connections released",
+      "status": "PASS"
+    },
+    {
+      "name": "staggered round 2 all four actual validators and health complete under unchanged20s",
+      "status": "PASS"
+    },
+    {
+      "name": "staggered round 2 four separate worker connections released",
+      "status": "PASS"
+    },
+    {
+      "name": "staggered round 3 all four actual validators and health complete under unchanged20s",
+      "status": "PASS"
+    },
+    {
+      "name": "staggered round 3 four separate worker connections released",
+      "status": "PASS"
+    },
+    {
+      "name": "worker never sends the large synchronous projection query",
+      "status": "PASS"
+    },
+    {
+      "name": "all worker statements respect actual4s server timeout",
+      "status": "PASS"
+    },
+    {
+      "name": "fresh asynchronous readers reject changed76 marker without posting",
+      "status": "PASS"
+    },
+    {
+      "name": "restored marker validates with all connections closed",
+      "status": "PASS"
+    },
+    {
+      "name": "posted journals canonical facts tenant and System authority unchanged",
+      "status": "PASS"
+    },
+    {
+      "name": "no leaked clients or idle transactions",
+      "status": "PASS"
+    }
+  ],
+  "closed": 13,
+  "full_ci": false,
+  "limits": [
+    "Socket-only synthetic PG18.7 metadata proof; not public TLS or business posting",
+    "Journal HTTP/hash/field-drift proofs unchanged and reused; worker old1.61s claim superseded",
+    "Hosted verification must cover later polling rounds, not first scan alone"
+  ],
+  "max_worker_statement_ms": 1996.363,
+  "opened": 13,
+  "posting_invoked": false,
+  "projection_queries_worker": 0,
+  "resource_limits": {
+    "cpu": 0.5,
+    "ram_bytes": 500000000
+  },
+  "reused": {
+    "async_catalogue_blob": "116cae5ed07a22f91438372f8a5f7959f036edd5",
+    "http_native_commit": "09b95c4a8d443f890e18bfeac4921b4310a56063",
+    "http_native_run": 49608177346
+  },
+  "round_budget_seconds": 20,
+  "rounds": [
+    {
+      "closed": 4,
+      "opened": 4,
+      "queries": 318,
+      "round": 1,
+      "total_ms": 15406.818,
+      "worker_max_ms": 15181.055
+    },
+    {
+      "closed": 4,
+      "opened": 4,
+      "queries": 318,
+      "round": 2,
+      "total_ms": 15380.893,
+      "worker_max_ms": 15164.035
+    },
+    {
+      "closed": 4,
+      "opened": 4,
+      "queries": 318,
+      "round": 3,
+      "total_ms": 15695.809,
+      "worker_max_ms": 15198.57
+    }
+  ],
+  "schema": "0076",
+  "statement_timeout_ms": 4000,
+  "status": "VERIFIED_STAGGERED_WORKER_STATEMENT_BUDGET",
+  "worker_queries": 1022
+}

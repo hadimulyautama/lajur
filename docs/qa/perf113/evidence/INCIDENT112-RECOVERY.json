@@ -1,0 +1,132 @@
+{
+  "status": "ROLLED_BACK_RUNTIME_REGRESSION",
+  "source": "cc901fe8c3be80bcdf0e41001c2deb31b136afe4",
+  "deployment": "04019d54-942b-4322-b70d-be3ec4766dec",
+  "database_timeout_logs": [
+    [
+      "2026-12-16 02:20:33.848",
+      "2026-12-16 02:20:33.224 UTC [13871] ERROR:  canceling statement due to statement timeout"
+    ],
+    [
+      "2026-12-16 02:20:33.033",
+      "2026-12-16 02:20:33.030 UTC [13872] ERROR:  canceling statement due to statement timeout"
+    ],
+    [
+      "2026-12-16 02:20:32.845",
+      "2026-12-16 02:20:32.628 UTC [13870] ERROR:  canceling statement due to statement timeout"
+    ],
+    [
+      "2026-12-16 02:20:32.837",
+      "2026-12-16 02:20:32.521 UTC [13869] ERROR:  canceling statement due to statement timeout"
+    ],
+    [
+      "2026-12-16 02:19:34.789",
+      "2026-12-16 02:19:28.721 UTC [13867] ERROR:  canceling statement due to statement timeout"
+    ],
+    [
+      "2026-12-16 02:19:34.774",
+      "2026-12-16 02:19:28.644 UTC [13866] ERROR:  canceling statement due to statement timeout"
+    ],
+    [
+      "2026-12-16 02:19:34.764",
+      "2026-12-16 02:19:28.330 UTC [13865] ERROR:  canceling statement due to statement timeout"
+    ],
+    [
+      "2026-12-16 02:19:34.753",
+      "2026-12-16 02:19:28.224 UTC [13864] ERROR:  canceling statement due to statement timeout"
+    ]
+  ],
+  "worker_unavailable_logs": [
+    [
+      "2026-12-16 02:20:34.206",
+      "biaya58_tick unavailable"
+    ],
+    [
+      "2026-12-16 02:20:34.206",
+      "aset62_tick unavailable"
+    ],
+    [
+      "2026-12-16 02:20:34.206",
+      "prepaid41_tick unavailable"
+    ],
+    [
+      "2026-12-16 02:20:34.206",
+      "recurring41_tick unavailable"
+    ],
+    [
+      "2026-12-16 02:19:34.514",
+      "aset62_tick unavailable"
+    ],
+    [
+      "2026-12-16 02:19:34.514",
+      "biaya58_tick unavailable"
+    ],
+    [
+      "2026-12-16 02:19:34.514",
+      "prepaid41_tick unavailable"
+    ],
+    [
+      "2026-12-16 02:19:34.514",
+      "recurring41_tick unavailable"
+    ]
+  ],
+  "preceding_baseline_zero_unavailable": {
+    "environment": {
+      "id": "d88245f4-e0cc-4040-83ea-4ea6406ff50b",
+      "name": "accounting"
+    },
+    "range": {
+      "start": "2026-12-16T01:30:00.000Z",
+      "end": "2026-12-16T02:17:00.000Z"
+    },
+    "resultType": "series",
+    "warnings": [],
+    "series": {
+      "kind": "Counter",
+      "unit": "{logs}",
+      "stepSeconds": 2820,
+      "windowSeconds": null,
+      "timestamps": [
+        1797384600
+      ],
+      "series": [
+        {
+          "labels": {},
+          "names": {},
+          "values": [
+            0
+          ]
+        }
+      ]
+    }
+  },
+  "recovery": {
+    "sha": "ee920125fa415c0d97dcd164acd1294c1148791e",
+    "deployment": "074e4b03-1d4f-443a-ad92-c2b8a994418e",
+    "status": "SUCCESS",
+    "initial_scans": [
+      [
+        "2026-12-16 02:26:44.717",
+        "INFO:     100.64.0.1:50053 - \"GET /health HTTP/1.1\" 200 OK"
+      ],
+      [
+        "2026-12-16 02:25:54.104",
+        "INFO:     aset62_tick_completed {'selected': 0, 'committed': 0, 'failed': 0, 'conflicts': 0, 'errors': 0, 'timed_out': False, 'phase': 'complete', 'metadata_ms': 8415.602, 'eligible_roles': 2, 'scanned_roles': 2, 'health_updates': 2, 'health_errors': 0}"
+      ],
+      [
+        "2026-12-16 02:25:53.196",
+        "INFO:     biaya58_tick_completed {'selected': 0, 'committed': 0, 'failed': 0, 'conflicts': 0, 'errors': 0, 'timed_out': False, 'phase': 'complete', 'metadata_ms': 8412.56, 'eligible_roles': 2, 'scanned_roles': 2, 'health_updates': 2, 'health_errors': 0}"
+      ],
+      [
+        "2026-12-16 02:25:53.179",
+        "INFO:     recurring41_tick_completed {'selected': 0, 'committed': 0, 'failed': 0, 'conflicts': 0, 'errors': 0, 'timed_out': False, 'phase': 'complete', 'metadata_ms': 8410.096, 'eligible_roles': 2, 'scanned_roles': 2, 'health_updates': 2, 'health_errors': 0}"
+      ],
+      [
+        "2026-12-16 02:25:53.179",
+        "INFO:     prepaid41_tick_completed {'selected': 0, 'committed': 0, 'failed': 0, 'conflicts': 0, 'errors': 0, 'timed_out': False, 'phase': 'complete', 'metadata_ms': 8370.318, 'eligible_roles': 2, 'scanned_roles': 2, 'health_updates': 2, 'health_errors': 0}"
+      ]
+    ]
+  },
+  "cause": "The large metadata projection passed initial shared-cohort scans but separate later cohorts ran concurrently and exceeded unchanged4s statements. Restore original small worker queries; preserve HTTP projection.",
+  "database_changed": false
+}
