@@ -1,0 +1,92 @@
+{
+  "status": "INITIAL_MEASUREMENTS_VERIFIED_LARGE_MATRIX_IN_PROGRESS",
+  "runtime": "dbcda8ede36e9d6091329b7be7a7d79f0c96097d",
+  "nativeInitial": {
+    "source": "47595ee2fd93ca2c6f540e42b2576f2f5e8a1a97",
+    "run": 49798723249,
+    "job": 153424974749,
+    "fixtureRows": 3111,
+    "people": 2,
+    "concurrencyTested": [
+      1,
+      5,
+      10
+    ],
+    "concurrencyNotTested": [
+      25,
+      50,
+      100
+    ],
+    "cpu": 0.5,
+    "memory": 500000000
+  },
+  "findings": [
+    {
+      "id": "P124-01",
+      "priority": "P1",
+      "status": "VERIFIED",
+      "module": "Jurnal/shared metadata readiness",
+      "cause": "Readiness chain costs384ms inside432ms loader on this sample; exact source and metadata/probes remain expensive even when business rows are small.",
+      "files": [
+        "rebuild/app/jurnal_umum_gate.py:ready",
+        "rebuild/app/financial_startup74.py:ready",
+        "rebuild/app/read_snapshot95.py:_checks",
+        "rebuild/app/metadata_catalogue.py:checks"
+      ],
+      "limits": "Cumulative nested calls overlap and must not be added together; query/source compilation split needs deeper profiling. One profiled sample, not SLA."
+    },
+    {
+      "id": "P124-02",
+      "priority": "P1",
+      "status": "VERIFIED",
+      "module": "Concurrent interactive reads",
+      "cause": "At .5CPU combined fixture, CPU throttling and pending work rise with concurrent clients; p95=485.506ms at1,4714.017ms at5,10609.802ms at10.",
+      "files": [
+        "rebuild/app/web.py:_principal",
+        "rebuild/app/identity_pool118.py:lease"
+      ],
+      "limits": "Two principals/virtual clients, no-think-time burst; PostgreSQL/app/client share .5CPU unlike separate Beta services. Not100 distinct users or a production capacity prediction. Pool causality not independently proved."
+    },
+    {
+      "id": "P124-03",
+      "priority": "P1",
+      "status": "VERIFIED",
+      "module": "Read connections/transactions",
+      "cause": "3-4 physical connects/request and peak12 concurrent PG clients in this burst. Peak10 idle-in-transaction snapshots; no lock waits/deadlocks/temp files observed.",
+      "files": [
+        "rebuild/app/web.py:_page",
+        "rebuild/app/web.py:_principal",
+        "rebuild/app/identity_pool118.py:lease"
+      ],
+      "limits": "Active RR snapshots can appear idle while Python works; peak idle state is not evidence of a persistent connection leak. Leak-after-load not separately counted."
+    },
+    {
+      "id": "P124-04",
+      "priority": "P1",
+      "status": "NOT STARTED",
+      "module": "Large journal sort/legacy manual list",
+      "cause": "Small actual-RLS plans use sequential sort;4.508ms first and2.512ms deep on3110+rows. Larger scale and legacy-manual anti-join need plans before an index/query rewrite.",
+      "files": [
+        "rebuild/app/jurnal_umum.py:GENERAL_SQL",
+        "rebuild/app/jurnal_umum.py:LIST_SQL"
+      ],
+      "limits": "Seq scan on a small table is not itself a defect. No speculative index/view added."
+    }
+  ],
+  "safety": {
+    "fullCI": false,
+    "betaWrites": false,
+    "canonicalBalanced": true,
+    "tenantIsolation": true,
+    "fixtureCleaned": true,
+    "oldPassedBusinessEvidenceReused": true
+  },
+  "largeRun": {
+    "source": "f9f39f4c21d3813df25c3f648a4539c681b021dc",
+    "run": 49800174220,
+    "job": 153429965188,
+    "phase": "owned canonical seed then .5CPU measured reads; bounded18min job; no app changes or deployment",
+    "targetJournals": 100000,
+    "notClaimedYet": true
+  }
+}

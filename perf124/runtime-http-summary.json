@@ -1,0 +1,267 @@
+{
+  "scope": "Observed authorized GET200 only; small uneven samples across deployments, not controlled before/after",
+  "range": {
+    "start": "2026-12-16T11:40:00.000Z",
+    "end": "2026-12-16T12:40:37.222Z"
+  },
+  "more": {
+    "older": false,
+    "newer": false
+  },
+  "count": 62,
+  "rows": [
+    {
+      "path": "/jurnal-manual",
+      "n": 6,
+      "slow": 3,
+      "slow_pct": 50,
+      "p50": 908,
+      "p95": 1333,
+      "p99": 1333,
+      "max": 1333,
+      "upstream_p50": 908
+    },
+    {
+      "path": "/pembelian-aset",
+      "n": 3,
+      "slow": 1,
+      "slow_pct": 33.333333333333336,
+      "p50": 303,
+      "p95": 1069,
+      "p99": 1069,
+      "max": 1069,
+      "upstream_p50": 303
+    },
+    {
+      "path": "/biaya-dibayar-di-muka",
+      "n": 3,
+      "slow": 1,
+      "slow_pct": 33.333333333333336,
+      "p50": 302,
+      "p95": 1049,
+      "p99": 1049,
+      "max": 1049,
+      "upstream_p50": 302
+    },
+    {
+      "path": "/jurnal-umum",
+      "n": 6,
+      "slow": 2,
+      "slow_pct": 33.333333333333336,
+      "p50": 334,
+      "p95": 1018,
+      "p99": 1018,
+      "max": 1018,
+      "upstream_p50": 333
+    },
+    {
+      "path": "/biaya",
+      "n": 3,
+      "slow": 0,
+      "slow_pct": 0,
+      "p50": 453,
+      "p95": 790,
+      "p99": 790,
+      "max": 790,
+      "upstream_p50": 453
+    },
+    {
+      "path": "/aset-tetap",
+      "n": 2,
+      "slow": 0,
+      "slow_pct": 0,
+      "p50": 504,
+      "p95": 525,
+      "p99": 525,
+      "max": 525,
+      "upstream_p50": 504
+    },
+    {
+      "path": "/api/v1/accounting/reports/snapshot",
+      "n": 2,
+      "slow": 0,
+      "slow_pct": 0,
+      "p50": 220,
+      "p95": 361,
+      "p99": 361,
+      "max": 361,
+      "upstream_p50": 220
+    },
+    {
+      "path": "/persediaan/stok",
+      "n": 2,
+      "slow": 0,
+      "slow_pct": 0,
+      "p50": 286,
+      "p95": 360,
+      "p99": 360,
+      "max": 360,
+      "upstream_p50": 286
+    },
+    {
+      "path": "/pembelian",
+      "n": 3,
+      "slow": 0,
+      "slow_pct": 0,
+      "p50": 334,
+      "p95": 351,
+      "p99": 351,
+      "max": 351,
+      "upstream_p50": 334
+    },
+    {
+      "path": "/kas-bank",
+      "n": 2,
+      "slow": 0,
+      "slow_pct": 0,
+      "p50": 305,
+      "p95": 336,
+      "p99": 336,
+      "max": 336,
+      "upstream_p50": 305
+    },
+    {
+      "path": "/pajak",
+      "n": 2,
+      "slow": 0,
+      "slow_pct": 0,
+      "p50": 229,
+      "p95": 257,
+      "p99": 257,
+      "max": 257,
+      "upstream_p50": 228
+    },
+    {
+      "path": "/api/v1/inventory/lot-conversions/documents",
+      "n": 3,
+      "slow": 0,
+      "slow_pct": 0,
+      "p50": 153,
+      "p95": 175,
+      "p99": 175,
+      "max": 175,
+      "upstream_p50": 153
+    },
+    {
+      "path": "/kontak",
+      "n": 2,
+      "slow": 0,
+      "slow_pct": 0,
+      "p50": 116,
+      "p95": 135,
+      "p99": 135,
+      "max": 135,
+      "upstream_p50": 113
+    },
+    {
+      "path": "/manufaktur",
+      "n": 2,
+      "slow": 0,
+      "slow_pct": 0,
+      "p50": 110,
+      "p95": 123,
+      "p99": 123,
+      "max": 123,
+      "upstream_p50": 110
+    },
+    {
+      "path": "/akun",
+      "n": 2,
+      "slow": 0,
+      "slow_pct": 0,
+      "p50": 104,
+      "p95": 120,
+      "p99": 120,
+      "max": 120,
+      "upstream_p50": 104
+    },
+    {
+      "path": "/laporan/neraca",
+      "n": 2,
+      "slow": 0,
+      "slow_pct": 0,
+      "p50": 70,
+      "p95": 102,
+      "p99": 102,
+      "max": 102,
+      "upstream_p50": 70
+    },
+    {
+      "path": "/penjualan",
+      "n": 1,
+      "slow": 0,
+      "slow_pct": 0,
+      "p50": 99,
+      "p95": 99,
+      "p99": 99,
+      "max": 99,
+      "upstream_p50": 99
+    },
+    {
+      "path": "/api/v1/accounting/reports/bootstrap",
+      "n": 2,
+      "slow": 0,
+      "slow_pct": 0,
+      "p50": 96,
+      "p95": 97,
+      "p99": 97,
+      "max": 97,
+      "upstream_p50": 96
+    },
+    {
+      "path": "/produk",
+      "n": 2,
+      "slow": 0,
+      "slow_pct": 0,
+      "p50": 82,
+      "p95": 90,
+      "p99": 90,
+      "max": 90,
+      "upstream_p50": 82
+    },
+    {
+      "path": "/api/v1/inventory/lot-conversions/bootstrap",
+      "n": 6,
+      "slow": 0,
+      "slow_pct": 0,
+      "p50": 56,
+      "p95": 85,
+      "p99": 85,
+      "max": 85,
+      "upstream_p50": 56
+    },
+    {
+      "path": "/laporan",
+      "n": 2,
+      "slow": 0,
+      "slow_pct": 0,
+      "p50": 78,
+      "p95": 82,
+      "p99": 82,
+      "max": 82,
+      "upstream_p50": 78
+    },
+    {
+      "path": "/manufaktur/konversi",
+      "n": 3,
+      "slow": 0,
+      "slow_pct": 0,
+      "p50": 29,
+      "p95": 32,
+      "p99": 32,
+      "max": 32,
+      "upstream_p50": 29
+    },
+    {
+      "path": "/login",
+      "n": 1,
+      "slow": 0,
+      "slow_pct": 0,
+      "p50": 2,
+      "p95": 2,
+      "p99": 2,
+      "max": 2,
+      "upstream_p50": 2
+    }
+  ]
+}
