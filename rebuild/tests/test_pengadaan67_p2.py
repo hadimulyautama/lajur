@@ -113,10 +113,12 @@ class ActualFeatureGate(unittest.TestCase):
   with patch.dict(os.environ,flags),patch.object(route.web,'_session')as session:
    with self.assertRaises(HTTPException)as error:route.listing(Mock())
    self.assertEqual(error.exception.status_code,404);session.assert_not_called()
- def test_assets_off_hides_unavailable_commercial_links_but_keeps_legacy_tabs(self):
+ def test_assets_off_hides_commercial_and_report_links_but_keeps_invoice(self):
   with patch.dict(os.environ,{'LAJUR_ASET_TETAP_ENABLED':'0','LAJUR_POSTING_ENABLED':'1'}):
    body=route.view.nav('tagihan')
-  self.assertNotIn('tab=penawaran',body);self.assertNotIn('tab=pemesanan',body);self.assertIn('/pembelian/utang',body);self.assertIn('Tagihan',body)
+  self.assertNotIn('tab=penawaran',body);self.assertNotIn('tab=pemesanan',body);self.assertNotIn('/pembelian/utang',body);self.assertIn('Tagihan',body)
+  from app.report_catalog_web import DESCRIPTORS
+  self.assertEqual(next(row[4]for row in DESCRIPTORS if row[0]=='utang'),'/pembelian/utang')
  def test_assets_off_keeps_commercial_forms_and_writes_unavailable(self):
   with patch.dict(os.environ,{'LAJUR_ASET_TETAP_ENABLED':'0','LAJUR_POSTING_ENABLED':'1'}),patch.object(route.web,'_session')as session:
    with self.assertRaises(HTTPException)as error:route.active_session(Mock())

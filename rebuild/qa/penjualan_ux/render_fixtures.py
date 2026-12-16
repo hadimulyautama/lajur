@@ -53,7 +53,7 @@ def generate(repo,out):
  assert (repo/'rebuild/app/web.py').is_file(),'--repo must be a Lajur checkout'
  sys.path.insert(0,str(repo/'rebuild'))
  from app import web,db,faktur_jasa_web as service,faktur_jasa,penjualan_barang_web as goodsweb,penjualan_barang_tampilan as goodsview,penjualan_barang_read as goodsread,penjualan_barang_gate as goodsgate
- from app import report_catalog_web
+ from app import report_catalog_web,pembelian_navigasi67 as purchase_nav
  from app import faktur_koreksi,faktur_koreksi_gate,faktur_hapus_gate,faktur_hapus_web as deleted,penerimaan_koreksi_web as receipts
  import psycopg
  flags={name for f in(repo/'rebuild/app').glob('*.py')for name in __import__('re').findall(r'LAJUR_[A-Z_]+_ENABLED',f.read_text())}
@@ -81,6 +81,18 @@ def generate(repo,out):
    request('/laporan')
    items=[dict(id=i,title=t,category=c,description=d,href=h)for i,t,c,d,h,f in report_catalog_web.DESCRIPTORS if i=='piutang']
    await put('report-catalog',web._page('Laporan',report_catalog_web.content(ACTIVE,items,'','Semua'),ACTIVE),'/laporan')
+
+   # Presentation-only purchasing delta; actual registry, no data reader/writer.
+   with patch.dict(os.environ,{'LAJUR_ASET_TETAP_ENABLED':'1','LAJUR_POSTING_ENABLED':'1','LAJUR_RECEIVING_ENABLED':'1','LAJUR_PURCHASING69_ENABLED':'1','LAJUR_SUPPLIER_MONEY71_ENABLED':'1'}):
+    request('/pembelian/penyelesaian/tagihan')
+    await put('purchase-operational',web._page('Pembelian',purchase_nav.nav('tagihan')+'<section class="panel"><h2>Tagihan sintetis</h2></section>',ACTIVE),'/pembelian/penyelesaian/tagihan')
+    outputs['purchase-operational']['expected_purchase_stages']=list(purchase_nav.destinations())
+    request('/pembelian/utang')
+    await put('supplier-debt-report',web._page('Utang Pemasok',purchase_nav.nav('utang')+'<section class="panel"><p>Ringkasan sintetis; bukan bukti perhitungan laporan.</p></section>',ACTIVE),'/pembelian/utang')
+    request('/laporan?q=utang&kategori=Pembelian')
+    supplier_items=[dict(id=i,title=t,category=c,description=d,href=h)for i,t,c,d,h,f in report_catalog_web.DESCRIPTORS if i=='utang']
+    assert len(supplier_items)==1 and supplier_items[0]['href']=='/pembelian/utang'
+    await put('report-purchase-filtered',web._page('Laporan',report_catalog_web.content(ACTIVE,supplier_items,'utang','Pembelian'),ACTIVE),'/laporan?q=utang&kategori=Pembelian')
 
    await put('service-list',service.daftar(request('/penjualan')),'/penjualan')
    await put('goods-list',goodsweb.listing(request('/penjualan/barang')),'/penjualan/barang')

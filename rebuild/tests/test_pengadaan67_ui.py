@@ -135,9 +135,9 @@ class ProcurementUI(unittest.TestCase):
     def test_order_link_replaces_conversion_when_source_is_used(self):
         values,options=fixture();r=record(values);r.update(status='disetujui',pesanan=uuid4());body=ui.detail(r)
         self.assertIn('Buka Pemesanan',body);self.assertNotIn('Buat Pemesanan',body);self.assertNotIn('>Ubah<',body);self.assertNotIn('>Hapus<',body)
-    def test_shared_navigation_keeps_existing_invoice_and_payables_pages(self):
+    def test_shared_navigation_keeps_invoice_and_moves_payables_to_catalogue(self):
         flags={'LAJUR_RECEIVING_ENABLED':'0','LAJUR_PURCHASING69_ENABLED':'0','LAJUR_SUPPLIER_MONEY71_ENABLED':'0'}
-        targets={'penawaran':'/pembelian?tab=penawaran','pemesanan':'/pembelian?tab=pemesanan','tagihan':'/pembelian/tagihan','utang':'/pembelian/utang'}
+        targets={'penawaran':'/pembelian?tab=penawaran','pemesanan':'/pembelian?tab=pemesanan','tagihan':'/pembelian/tagihan'}
         with patch('app.aset_gate62.enabled',return_value=True),patch.dict(navigation.os.environ,flags):
             for stage,target in targets.items():
                 with self.subTest(stage=stage):
@@ -148,8 +148,11 @@ class ProcurementUI(unittest.TestCase):
                     self.assertEqual(len(purchase),1)
                     tag,current=purchase[0]['current'][0]
                     self.assertEqual(tag,'a');self.assertEqual(current['data-purchase-stage'],stage);self.assertEqual(current['href'],target)
-                    self.assertIn('Penawaran',body);self.assertIn('Pemesanan',body);self.assertIn('Tagihan',body);self.assertIn('Utang Pemasok',body)
-            self.assertIn('href="/pembelian/tagihan"',navigation.nav('penawaran'));self.assertIn('href="/pembelian/utang"',navigation.nav('penawaran'))
+                    self.assertIn('Penawaran',body);self.assertIn('Pemesanan',body);self.assertIn('Tagihan',body);self.assertNotIn('Utang Pemasok',body)
+            self.assertIn('href="/pembelian/tagihan"',navigation.nav('penawaran'));self.assertNotIn('href="/pembelian/utang"',navigation.nav('penawaran'))
+            self.assertEqual(navigation.nav('utang'),'')
+        from app.report_catalog_web import DESCRIPTORS
+        self.assertEqual(next(row[4]for row in DESCRIPTORS if row[0]=='utang'),'/pembelian/utang')
 
 
 if __name__=='__main__':unittest.main()
