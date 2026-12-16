@@ -10,10 +10,18 @@ REPOSITORY='hadimulyautama/lajur'
 ENV_KEYS=('GITHUB_ACTIONS','RUNNER_ENVIRONMENT','GITHUB_REPOSITORY','GITHUB_EVENT_NAME','GITHUB_REF','GITHUB_RUN_ID','GITHUB_RUN_ATTEMPT','GITHUB_SHA','CANDIDATE_SHA')
 
 def run(args,timeout=120):
- r=subprocess.run(args,text=True,capture_output=True,timeout=timeout)
+ 
+ try:r=subprocess.run(args,text=True,capture_output=True,timeout=timeout)
+ except subprocess.TimeoutExpired as error:
+  output=error.stdout or b''
+  if isinstance(output,bytes):output=output.decode('utf-8',errors='replace')
+  for line in output.splitlines():
+   if line.startswith(('OWNED_TLS120_CHECK=','OWNED_TLS120_FAILURE=','PERF119_')):print(line,flush=True)
+  print('PERF119_TIMEOUT='+json.dumps(dict(command=Path(args[0]).name,seconds=timeout)),flush=True)
+  raise
  if r.returncode:
   for line in r.stdout.splitlines():
-   if line.startswith(('OWNED_TLS120_CHECK=','OWNED_TLS120_FAILURE=')):print(line,flush=True)
+   if line.startswith(('OWNED_TLS120_CHECK=','OWNED_TLS120_FAILURE=','PERF119_')):print(line,flush=True)
   raise RuntimeError('Owned TLS diagnostic command failed: '+Path(args[0]).name)
  return r.stdout
 
@@ -39,10 +47,19 @@ def prefix_binding(root):
  proof=json.loads((root/'rebuild/qa/next108/owned_tls120_prefix7.json').read_text())
  assert proof['run']==49204628557 and proof['job']==151369910384 and proof['workflow_conclusion']=='failure'
  assert len(proof['checks'])==7 and all(x['status']=='PASS'for x in proof['checks'])
+ changed=[]
+ # Only these exact, reviewed118/performance-profile inputs invalidate reuse.
+ # They do not waive a test: callback(None) reruns every original prefix case.
+ refresh={'rebuild/app/main.py':'917bbb4c053e9c63fbda41514e8502e69af524d0',
+          'rebuild/qa/next108/Dockerfile.owned-tls120':'c048592b119815a97ecd0377fa9ddfc2d27a07fd'}
  for path,expected in proof['unchanged_git_blobs'].items():
   p=root/path
   assert p.is_file(),'Bound source missing: '+path
-  raw=p.read_bytes();assert hashlib.sha1(b'blob '+str(len(raw)).encode()+b'\0'+raw).hexdigest()==expected,'Bound source changed: '+path
+  raw=p.read_bytes();actual=hashlib.sha1(b'blob '+str(len(raw)).encode()+b'\0'+raw).hexdigest()
+  if actual!=expected:
+   assert refresh.get(path)==actual,'Bound source changed outside reviewed refresh: '+path
+   changed.append(path)
+ if changed:return None
  return {k:proof[k]for k in('run','job','candidate','workflow_conclusion','checks')}
 
 def host():
@@ -63,12 +80,28 @@ def host():
   # Include every CODE root in the closed proof manifest; no .git, environment,
   # credentials, business data or artifact downloads are copied.
   for p in('rebuild','backend','docs','.github','frontend','contracts'):run(['docker','cp',str(ROOT/p),name+':/qa108/src/'+p])
+  # Assemble exact118 application source from checked code-only files. No git
+  # history, DB, credentials, platform env or auth receipt enters the baseline.
+  manifest=json.loads((ROOT/'rebuild/qa/perf119/baseline_manifest.json').read_text())
+  assert manifest['base']=='1be3841dfd593ca3749d64b344afa81ea44a1a2e'
+  def git_blob(path):
+   raw=path.read_bytes()
+   return hashlib.sha1(b'blob '+str(len(raw)).encode()+b'\0'+raw).hexdigest()
+  for path,expected in manifest['unchanged_app'].items():assert git_blob(ROOT/path)==expected,path
+  run(['docker','exec',name,'mkdir','-p','/qa119'])
+  run(['docker','exec',name,'cp','-a','/qa108/src','/qa119/base'])
+  for path,expected in manifest['originals'].items():
+   original=ROOT/'rebuild/qa/perf119/baseline'/Path(path).name
+   assert git_blob(original)==expected,path
+   run(['docker','cp',str(original),name+':/qa119/base/'+path])
   env=[]
   for k in ENV_KEYS:env+=['-e',k+'='+os.environ[k]]
   out=run(['docker','exec','--user','postgres',*env,'-e','LAJUR_NATIVE_SCOPE=OWNED_ACTIONS_SOCKET_ONLY',name,'/usr/local/bin/python','-B',
-   '/qa108/src/rebuild/qa/next108/native_owned_tls120.py','--inside'],600)
+   '/qa108/src/rebuild/qa/next108/native_owned_tls120.py','--inside'],780)
   lines=[s for s in out.splitlines()if s.startswith('OWNED_TLS120_RESULT=')];assert len(lines)==1
   r=json.loads(lines[0].split('=',1)[1]);assert r['status']=='VERIFIED_OWNED_NATIVE_HTTP_TLS'and r['beta_changed']is False
+  for line in out.splitlines():
+   if line.startswith('PERF119_'):print(line,flush=True)
   print(lines[0],flush=True)
  finally:cleanup(rid,attempt)
 
@@ -165,6 +198,9 @@ def callback(ctx,*,reused_prefix=None):
    if reused_prefix is None:
     status,r=request(target);check('native Rust report keeps canonical balance and unknown cash provenance',status==200 and int(r['snapshot']['balance']['assets_minor'])==1810*M and int(r['snapshot']['balance']['liabilities_minor'])==780*M and r['balance_difference_minor']=='0'and r['cash_difference_minor']=='0'and r['cash_classification_complete']is False)
     status,b=request('/api/v1/assets/adjustments/acquisitions/'+str(ctx['acquisition']));check('native asset reader preserves adopted same-parent value',status==200 and int(b['book_minor'])==700*M and b['verified']is True)
+   sys.path.insert(0,'/qa108/src/rebuild/qa/perf119')
+   import native_pages
+   native_pages.profile(ctx,env,passwords,p/'client-ca.crt')
    status,periods=request(base+'/period-control/periods?per_page=100')
    matching=[v for v in(periods or{}).get('rows',[])if v['start']==str(ctx['start'])and v['end']==str(ctx['end'])]
    check('period discovery uses official native list without raw table access',status==200 and len(matching)==1)
