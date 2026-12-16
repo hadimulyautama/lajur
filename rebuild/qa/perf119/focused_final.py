@@ -74,10 +74,11 @@ def run(ctx):
   return observations
  async_proof=asyncio.run(asynchronous())
  check('actual async validator retains success and avoids repeat catalogue assembly',all(x['ready']for x in async_proof)and async_proof[-1]['full_projection']==0)
+ print('PERF119_CACHE_BOUNDARY_RESULT='+json.dumps(dict(checks=checks,async_proof=async_proof,canonical_facts_unchanged=True)),flush=True)
  # Only the affected real HTTP paths are benchmarked against frozen119.
  import native_pages
  state=native_pages.seed_documents(ctx)
- root=Path('/qa108/src');base=Path('/qa120/base');base.parent.mkdir(exist_ok=True);shutil.copytree(root,base)
+ root=Path('/qa108/src');base=Path(__import__('tempfile').mkdtemp(prefix='catalogue120-owned-'))/'base';shutil.copytree(root,base)
  for filename in('catalogue_reads118.py','catalogue_projection111.py'):
   shutil.copyfile(root/'rebuild/qa/perf120/baseline119'/filename,base/'rebuild/app'/filename)
  token=secrets.token_urlsafe(40);csrf=secrets.token_urlsafe(40);other_token=secrets.token_urlsafe(40);other_csrf=secrets.token_urlsafe(40)
@@ -89,7 +90,7 @@ def run(ctx):
   c.commit();before_http=startup76.facts(core,c,time.monotonic()+90)
  data=dict(passwords={},ca='',token=token,csrf=csrf,company=str(ctx['company']),urls=[],other_session=dict(token=other_token,csrf=other_csrf,company=str(ctx['other'])),extra_probe_urls=['/kas-bank/1110/rekonsiliasi/pilihan?sisi=bank'],benchmark_urls=dict(journal_list='/jurnal-umum',shipping_edit='/penjualan/pengiriman/'+str(state['shipment'])+'/ubah'))
  samples=[];probes=[]
- for label,source in(('baseline','/qa120/base'),('candidate','/qa108/src'),('candidate','/qa108/src'),('baseline','/qa120/base')):
+ for label,source in(('baseline',str(base)),('candidate','/qa108/src'),('candidate','/qa108/src'),('baseline',str(base))):
   p=subprocess.run(['/usr/local/bin/python','-B','/qa108/src/rebuild/qa/perf119/native_pages.py','--bench',source,label],input=json.dumps(data),text=True,capture_output=True,timeout=100)
   for line in p.stdout.splitlines():
    if line.startswith('PERF119_BENCH='):
@@ -110,4 +111,5 @@ def run(ctx):
   rows=[x for x in probes if x['scope']==who]
   check('HTTP bank JSON output remains identical for tenant '+who,len(rows)==4 and all(x['valid']for x in rows)and len({x['json_sha256']for x in rows})==1)
  with ctx['setup'].admin()as c:startup76.same_facts(before_http,startup76.facts(core,c,time.monotonic()+90))
+ shutil.rmtree(base.parent)
  print('PERF119_FOCUSED_RESULT='+json.dumps(dict(status='VERIFIED_CHANGE_STAMP_DDL_ASYNC_AND_AFFECTED_HTTP',reused_run=49784300589,reused_unit_cases=16,reused_native_cases=4,checks=checks,async_proof=async_proof,summaries=summaries,canonical_facts_unchanged=True,beta_changed=False,full_ci=False,limits=['Owned PG18.7 .5CPU/500MB, native canonical validators; HTTP ASGI/socket principal seam','ABBA10; cold first requests included; no hosted/TLS/browser latency claim','Cache invalidates conservatively on every write, including business/background writes']),sort_keys=True),flush=True)
