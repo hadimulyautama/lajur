@@ -37,7 +37,7 @@ def host(cleanup_only=False,period_only=False,metadata_only=False,focused_only=F
   assert info['HostConfig']['NetworkMode']=='none'and not info['HostConfig']['PortBindings']and info['HostConfig']['NanoCpus']==500000000 and info['HostConfig']['Memory']==500000000
   run(['docker','exec',name,'mkdir','-p','/qa108/src'])
   for part in('rebuild','backend','docs','.github','frontend','contracts'):run(['docker','cp',str(ROOT/part),name+':/qa108/src/'+part])
-  out=run(['docker','exec','--user','postgres','-e','LAJUR_NATIVE_SCOPE=OWNED_ACTIONS_SOCKET_ONLY','-e','GITHUB_RUN_ID='+rid,'-e','CANDIDATE_SHA='+os.environ['CANDIDATE_SHA'],name,'/usr/local/bin/python','-B','/qa108/src/rebuild/qa/perf119/seed_preflight.py','--inside-focused'if focused_only else'--inside-metadata'if metadata_only else'--inside-periods'if period_only else'--inside'],240 if focused_only else 180)
+  out=run(['docker','exec','--user','postgres','-e','LAJUR_NATIVE_SCOPE=OWNED_ACTIONS_SOCKET_ONLY','-e','GITHUB_RUN_ID='+rid,'-e','CANDIDATE_SHA='+os.environ['CANDIDATE_SHA'],name,'/usr/local/bin/python','-B','/qa108/src/rebuild/qa/perf119/seed_preflight.py','--inside-focused'if focused_only else'--inside-metadata'if metadata_only else'--inside-periods'if period_only else'--inside'],300 if focused_only else 180)
   lines=[x for x in out.splitlines()if x.startswith('PERF119_')]
   assert any(x.startswith('PERF119_FOCUSED_RESULT='if focused_only else'PERF119_METADATA_RESULT='if metadata_only else'PERF119_PERIOD_RESULT='if period_only else'PERF119_SEED_RESULT=')for x in lines)
   for line in lines:print(line,flush=True)

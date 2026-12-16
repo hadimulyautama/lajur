@@ -15,7 +15,10 @@ def writable():return enabled()and os.getenv('LAJUR_ASET_TETAP_WRITE_ENABLED')==
 
 def installed(c):return c.execute(FOOTPRINT).fetchone()==(True,)
 
-def contract(c):return financial if financial.installed(c)else correction if correction.installed(c)else lot if lot.installed(c)else settlements if settlements.installed(c)else receiving if receiving.installed(c)else goods_purchasing if goods_purchasing.installed(c)else tax_purchasing if tax_purchasing.installed(c)else purchasing if purchasing.installed(c)else dependency if dependency.installed(c)else automation if automation.installed(c)else spec
+def contract(c):
+    from .catalogue_reads118 import prime_current
+    prime_current(c)
+    return financial if financial.installed(c)else correction if correction.installed(c)else lot if lot.installed(c)else settlements if settlements.installed(c)else receiving if receiving.installed(c)else goods_purchasing if goods_purchasing.installed(c)else tax_purchasing if tax_purchasing.installed(c)else purchasing if purchasing.installed(c)else dependency if dependency.installed(c)else automation if automation.installed(c)else spec
 
 def _ready_after_selection(c,selected):
     # financial.installed() already performs all strict pinned74 checks and

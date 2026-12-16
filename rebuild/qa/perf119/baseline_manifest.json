@@ -9,7 +9,8 @@
     "rebuild/app/rekonsiliasi_bank_api.py": "b4b7d9a633ea81db9ba9b7432a11f5d4d34a9e34",
     "rebuild/app/frontend_assets.py": "bf2fab8edb5761e0b0093af70b5d1562c91cc7eb",
     "rebuild/app/catalogue_reads118.py": "9ae44d25354035de8a6ec721a7bd693da9271375",
-    "rebuild/app/biaya_dimuka_web.py": "1d3f4c66ce0d425fe3680a5d5c33f09732ae7659"
+    "rebuild/app/biaya_dimuka_web.py": "1d3f4c66ce0d425fe3680a5d5c33f09732ae7659",
+    "rebuild/app/aset_gate62.py": "ee018ca5234537400c6a50ab466a512c0f198ccc"
   },
   "unchanged_app": {
     "rebuild/app/__init__.py": "e69de29bb2d1d6434b8b29ae775ad8c2e48c5391",
@@ -23,7 +24,6 @@
     "rebuild/app/aset_adapter62.py": "d9262816dad3ebd54f386d479bd0bb779ee22745",
     "rebuild/app/aset_bukti.py": "5752e24b1af6a35d0099f99ef870db6b5b257eb3",
     "rebuild/app/aset_bukti_web.py": "2ad80f6b26d1339e8d1fedf6d7a940649ba424a6",
-    "rebuild/app/aset_gate62.py": "ee018ca5234537400c6a50ab466a512c0f198ccc",
     "rebuild/app/aset_nonstok.py": "eb1e884e625f7034f66d9c6e9f2d0c5df291aad9",
     "rebuild/app/aset_nonstok_gate.py": "0f32107d1679eda749bc761d7a3fc70c7777639b",
     "rebuild/app/aset_nonstok_web.py": "93e61f2556fe0638a1a37e48f9f47b99baf9cc30",
