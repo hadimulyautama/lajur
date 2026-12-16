@@ -74,8 +74,6 @@ def generate(repo,out):
   outputs[name]=dict(path=path,file=str(target),sha256=hashlib.sha256(html.encode()).hexdigest(),status=status,declared_render_context=context,rendered_navigation_path=nav.group(1))
  with contextlib.ExitStack()as stack:
   for flag in flags:stack.enter_context(patch.dict(os.environ,{flag:'1'}))
-  # Presentation fixtures replace auth, so do not open a real stream auth scope.
-  stack.enter_context(patch.object(web.identity_stream116,'stream_reads',side_effect=contextlib.nullcontext))
   for target,value in [(db.__name__+'.identitas',lambda:conn),(web.__name__+'._principal',lambda *a,**k:conn),(web.__name__+'._session',lambda *a:ACTIVE),(service.__name__+'.session',lambda *a:ACTIVE),(goodsweb.__name__+'.session_for',lambda *a:ACTIVE),(goodsweb.__name__+'.available',lambda *a:True),(goodsgate.__name__+'.installed',lambda *a:True),(goodsgate.__name__+'.ready',lambda *a:True),(faktur_koreksi_gate.__name__+'.relation',lambda *a:'lajur.faktur_jasa'),(faktur_hapus_gate.__name__+'.installed',lambda *a:False),(faktur_koreksi.__name__+'.history',lambda *a:[]),(receipts.__name__+'.history',lambda *a:'<p>Belum ada penerimaan aktif.</p>'),('psycopg.connect',blocked)]:
    stack.enter_context(patch(target,value))
   async def build():

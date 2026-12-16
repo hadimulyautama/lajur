@@ -177,13 +177,6 @@ class Presentation(TestCase):
         self.assertIn('Belum diaktifkan',html);self.assertNotIn('Jadwal aktif',html);self.assertIn('Belum ada laporan',html)
 
 class ReadWindows(TestCase):
-    def setUp(self):
-        # This fixture stubs _session/_principal; real auth is covered by native116.
-        from contextlib import nullcontext
-        from app import web
-        scope=patch.object(web.identity_stream116,'stream_reads',side_effect=nullcontext)
-        scope.start();self.addCleanup(scope.stop)
-
     def test_lookup_is_twenty_plus_sentinel_and_keeps_selected_outside_window(self):
         ids=[uuid4()for _ in range(21)];selected=uuid4();calls=[]
         class C:
@@ -217,13 +210,6 @@ class ReadWindows(TestCase):
 
 
 class StreamContext(TestCase):
-    def setUp(self):
-        # This fixture stubs _session/_principal; real auth is covered by native116.
-        from contextlib import nullcontext
-        from app import web
-        scope=patch.object(web.identity_stream116,'stream_reads',side_effect=nullcontext)
-        scope.start();self.addCleanup(scope.stop)
-
     def test_loader_rebinds_after_sync_thread_context_does_not_propagate(self):
         from starlette.concurrency import run_in_threadpool
         from app import aset_otomasi63

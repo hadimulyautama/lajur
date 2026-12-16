@@ -12,11 +12,6 @@ from app import web
 
 
 class StreamTests(unittest.IsolatedAsyncioTestCase):
-    def setUp(self):
-        # These rendering-only tests deliberately stub the authorization boundary.
-        scope=patch.object(web.identity_stream116,'stream_reads',side_effect=nullcontext)
-        scope.start();self.addCleanup(scope.stop)
-
     async def test_shell_arrives_before_data_query(self):
         calls = []
         request = SimpleNamespace(url=SimpleNamespace(path='/draf'))

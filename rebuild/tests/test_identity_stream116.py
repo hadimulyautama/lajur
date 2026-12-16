@@ -43,8 +43,13 @@ class Delta(unittest.TestCase):
                 raw=Broken()
             with patch.object(identity.db,'identitas',return_value=raw):
                 with self.assertRaises(RuntimeError):
-                    with identity.stream_reads():raise RuntimeError('load')
+                    with identity.stream_reads():
+                        with identity.reader():raise RuntimeError('load')
             self.assertTrue(raw.closed);self.assertIsNone(identity._CURRENT.get())
+
+    def test_scope_without_authorization_read_opens_no_connection(self):
+        with patch.object(identity.db,'identitas',side_effect=AssertionError('No unused connection')):
+            with identity.stream_reads():pass
 
     def test_independent_context_has_no_identity_connection(self):
         raw=Raw()

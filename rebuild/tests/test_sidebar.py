@@ -73,7 +73,7 @@ class ShellContract(unittest.TestCase):
 class StreamMenuContract(unittest.IsolatedAsyncioTestCase):
     async def test_first_chunk_contains_working_menu_before_loader(self):
         calls=[];identity=Identity();request=SimpleNamespace(url=SimpleNamespace(path='/draf',query=''))
-        with patch.dict(os.environ,{name:'1' for name in FLAGS}),patch.object(web.db,'identitas',return_value=nullcontext(identity)),patch.object(web,'_session',return_value=SESSION),patch.object(web,'_principal',return_value=nullcontext()),patch.object(web.identity_stream116,'stream_reads',side_effect=nullcontext):
+        with patch.dict(os.environ,{name:'1' for name in FLAGS}),patch.object(web.db,'identitas',return_value=nullcontext(identity)),patch.object(web,'_session',return_value=SESSION),patch.object(web,'_principal',return_value=nullcontext()):
             response=web._stream_page('QA',SESSION,request,lambda:calls.append('data') or '<p>Data</p>')
             first=await anext(response.body_iterator)
             self.assertEqual(calls,[]);self.assertIn('id="menu-toggle"',first);self.assertIn(sidebar.NAVIGATION_SCRIPT,first)

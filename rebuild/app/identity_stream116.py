@@ -28,11 +28,31 @@ class _Reader:
         return self._connection.execute(query + _LOGIN, params)
 
 
+class _Lease:
+    def __init__(self):
+        self.connection = None
+
+    def reader(self):
+        if self.connection is None:
+            connection = db.identitas()
+            try:
+                connection.autocommit = True
+            except BaseException:
+                connection.close()
+                raise
+            self.connection = connection
+        return _Reader(self.connection)
+
+    def close(self):
+        if self.connection is not None:
+            self.connection.close()
+
+
 @contextmanager
 def reader():
     current = _CURRENT.get()
     if current is not None:
-        yield current
+        yield current.reader()
     else:
         with db.identitas() as connection:
             yield connection
@@ -42,13 +62,10 @@ def reader():
 def stream_reads():
     if _CURRENT.get() is not None:
         raise RuntimeError('Identity stream scope cannot be nested')
-    connection = db.identitas()
-    token = None
+    lease = _Lease()
+    token = _CURRENT.set(lease)
     try:
-        connection.autocommit = True
-        token = _CURRENT.set(_Reader(connection))
         yield
     finally:
-        if token is not None:
-            _CURRENT.reset(token)
-        connection.close()
+        _CURRENT.reset(token)
+        lease.close()
