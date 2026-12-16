@@ -15,7 +15,7 @@ async def browser_checks(manifest,out,origin,log):
   browser=await pw.chromium.launch(**options)
   browser_version=browser.version
   try:
-   for width in (1366,390):
+   for width in (1366,360,390):
     for theme in ('light','dark'):
      context=await browser.new_context(viewport=dict(width=width,height=900),service_workers='block')
      await context.add_init_script('localStorage.setItem("lajur.theme.v1",'+json.dumps(theme)+')')
@@ -165,10 +165,13 @@ async def browser_checks(manifest,out,origin,log):
       await page.wait_for_url(origin+'/penjualan')
       await page.locator('#main-content nav[aria-label="Jenis Tagihan"] a[href="/penjualan/barang"]').click()
       await page.wait_for_url(origin+'/penjualan/barang')
-      need(await page.locator('#page-back').is_visible(),'Canonical Goods navigation did not expose Back')
-      await page.locator('#page-back').click();await page.wait_for_url(origin+'/penjualan')
+      need(not await page.locator('#page-back').is_visible(),'A root invoice list must not invent a Back destination')
+      await page.locator('#main-content nav[aria-label="Jenis Tagihan"] a[href="/penjualan"]').click();await page.wait_for_url(origin+'/penjualan')
       await page.locator('#main-content nav[aria-label="Jenis Tagihan"] a[href="/penjualan/barang"]').click()
       await page.wait_for_url(origin+'/penjualan/barang')
+      await page.get_by_role('link',name='Tambah Faktur Barang',exact=True).click();await page.wait_for_url(origin+'/penjualan/barang/baru')
+      need(await page.locator('#page-back').is_visible(),'Nested Goods form must expose its real parent Back')
+      await page.locator('#page-back').focus();await page.keyboard.press('Enter');await page.wait_for_url(origin+'/penjualan/barang')
       await page.get_by_role('link',name='Tambah Faktur Barang',exact=True).click();await page.wait_for_url(origin+'/penjualan/barang/baru')
       await page.locator('#main-content a[data-stock-cancel]:visible').click();await page.wait_for_url(origin+'/penjualan/barang')
       # General reports start in Laporan; report pages have no invoice tabs.
