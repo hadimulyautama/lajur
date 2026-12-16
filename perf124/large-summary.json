@@ -1,0 +1,183 @@
+{
+  "runtime": "dbcda8ede36e9d6091329b7be7a7d79f0c96097d",
+  "schema": "0076",
+  "diagnostic": "f9f39f4c21d3813df25c3f648a4539c681b021dc",
+  "run": 49800174220,
+  "job": 153429965188,
+  "status": "VERIFIED_AUDIT_MEASUREMENTS_NOT_LOAD_ACCEPTANCE_OR_NEW_PRODUCT_RELEASE",
+  "journalsAdded": 83110,
+  "journalLegsAdded": 166220,
+  "companies": 2,
+  "seed": {
+    "seconds": 475.23,
+    "cpu": 2,
+    "target": 100000,
+    "actualByRole": {
+      "lajur_pilot_a": 63110,
+      "lajur_pilot_b": 20000
+    },
+    "limit": "seeding budget;100000 not fully reached"
+  },
+  "reads": {
+    "cpu": 0.5,
+    "memory": 500000000,
+    "combinedAppPostgresClient": true,
+    "tls": false,
+    "transport": "real ASGI and owned PG18.7 socket"
+  },
+  "burst": [
+    {
+      "closed_loop_no_think_time": true,
+      "concurrency": 1,
+      "connects": [
+        3
+      ],
+      "errors": 0,
+      "max_ms": 913.169,
+      "median_connect_ms": 8.546,
+      "median_sql_ms": 292.756,
+      "n": 20,
+      "over_1s": 0,
+      "p50_ms": 408.617,
+      "p95_ms": 910.573,
+      "p99_ms": 913.169,
+      "payload_max": 134541,
+      "requests_per_second": 1.818,
+      "resources_after": {
+        "cpu_usec": 522637444,
+        "memory": 419803136,
+        "throttled_usec": 16963349
+      },
+      "resources_before": {
+        "cpu_usec": 517139627,
+        "memory": 420257792,
+        "throttled_usec": 11167342
+      },
+      "roles": 2,
+      "seconds": 11,
+      "sql_calls": [
+        31,
+        34,
+        36,
+        41
+      ],
+      "sql_source": "real application GETs and RLS; local socket; no network RTT",
+      "statuses": {
+        "200": 20
+      }
+    },
+    {
+      "closed_loop_no_think_time": true,
+      "concurrency": 5,
+      "connects": [
+        2,
+        3,
+        4
+      ],
+      "errors": 1,
+      "max_ms": 10795.696,
+      "median_connect_ms": 182.052,
+      "median_sql_ms": 4693.784,
+      "n": 20,
+      "over_1s": 20,
+      "p50_ms": 6406.749,
+      "p95_ms": 9703.73,
+      "p99_ms": 10795.696,
+      "payload_max": 134541,
+      "requests_per_second": 0.816,
+      "resources_after": {
+        "cpu_usec": 534880602,
+        "memory": 244748288,
+        "throttled_usec": 50888370
+      },
+      "resources_before": {
+        "cpu_usec": 522637778,
+        "memory": 419803136,
+        "throttled_usec": 16963349
+      },
+      "roles": 2,
+      "seconds": 24.495,
+      "sql_calls": [
+        30,
+        31,
+        32,
+        33,
+        34,
+        35,
+        36,
+        41,
+        42
+      ],
+      "sql_source": "real application GETs and RLS; local socket; no network RTT",
+      "statuses": {
+        "200": 20
+      }
+    }
+  ],
+  "sqlPlans": {
+    "journal_deep": {
+      "execution_ms": 82.577,
+      "planning_ms": 0.492,
+      "tempReadBlocks": 634,
+      "tempWrittenBlocks": 636
+    },
+    "journal_first": {
+      "execution_ms": 20.749,
+      "planning_ms": 18.333,
+      "tempReadBlocks": 0,
+      "tempWrittenBlocks": 0
+    },
+    "manual_first": {
+      "execution_ms": 80.165,
+      "planning_ms": 0.489,
+      "tempReadBlocks": 0,
+      "tempWrittenBlocks": 0
+    }
+  },
+  "reportSql": [
+    {
+      "error": null,
+      "kind": "balance",
+      "ms": 4102.986,
+      "scope": "exact Rust DAO SQL as tenant on native PG; not HTTP/Rust ingress latency",
+      "valid": true
+    },
+    {
+      "error": null,
+      "kind": "cash",
+      "ms": 3860.761,
+      "scope": "exact Rust DAO SQL as tenant on native PG; not HTTP/Rust ingress latency",
+      "valid": true
+    }
+  ],
+  "resources": {
+    "peakMemory": 499998720,
+    "limit": 500000000,
+    "peakConnections": 8,
+    "peakIdleTransactions": 5,
+    "lockWaits": 0,
+    "tempDeltaBytes": 270777079,
+    "tempDeltaMiB": 258.23314571380615,
+    "additionalTempFiles": 42,
+    "deadlocksDelta": 0
+  },
+  "integrityChecks": [
+    "canonical seed balanced lajur_pilot_a",
+    "RLS seed isolation lajur_pilot_a",
+    "canonical seed balanced lajur_pilot_b",
+    "RLS seed isolation lajur_pilot_b"
+  ],
+  "cleanupVerified": true,
+  "notMeasured": [
+    "100000 complete",
+    "1million",
+    "10million",
+    "25/50/100 concurrent clients",
+    "100 distinct accounts",
+    "mixed100k commercial documents/assets/stock",
+    "concurrent HTTP Save",
+    "full frontend render or hosted network TLS/Rust ingress",
+    "persistent pool leak or cause of held HTTP200"
+  ],
+  "limits": "1/5client bursts of20requests; .5CPU combined fixture differs from separate .5CPU Beta services; reported percentiles exploratory"
+}

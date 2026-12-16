@@ -1,0 +1,2937 @@
+[
+  {
+    "kind": "SCALE_SEED_BATCH",
+    "data": {
+      "batch": 10,
+      "committed": 10,
+      "ms": 178.164,
+      "role": "lajur_pilot_a"
+    }
+  },
+  {
+    "kind": "SCALE_SEED_BATCH",
+    "data": {
+      "batch": 100,
+      "committed": 110,
+      "ms": 527.128,
+      "role": "lajur_pilot_a"
+    }
+  },
+  {
+    "kind": "SCALE_SEED_BATCH",
+    "data": {
+      "batch": 1000,
+      "committed": 1110,
+      "ms": 5602.575,
+      "role": "lajur_pilot_a"
+    }
+  },
+  {
+    "kind": "SCALE_SEED_BATCH",
+    "data": {
+      "batch": 1000,
+      "committed": 2110,
+      "ms": 5677.161,
+      "role": "lajur_pilot_a"
+    }
+  },
+  {
+    "kind": "SCALE_SEED_BATCH",
+    "data": {
+      "batch": 1000,
+      "committed": 3110,
+      "ms": 5622.057,
+      "role": "lajur_pilot_a"
+    }
+  },
+  {
+    "kind": "SCALE_SEED_BATCH",
+    "data": {
+      "batch": 1000,
+      "committed": 4110,
+      "ms": 5630.845,
+      "role": "lajur_pilot_a"
+    }
+  },
+  {
+    "kind": "SCALE_SEED_BATCH",
+    "data": {
+      "batch": 1000,
+      "committed": 5110,
+      "ms": 5592.392,
+      "role": "lajur_pilot_a"
+    }
+  },
+  {
+    "kind": "SCALE_SEED_BATCH",
+    "data": {
+      "batch": 1000,
+      "committed": 6110,
+      "ms": 5608.209,
+      "role": "lajur_pilot_a"
+    }
+  },
+  {
+    "kind": "SCALE_SEED_BATCH",
+    "data": {
+      "batch": 1000,
+      "committed": 7110,
+      "ms": 5733.679,
+      "role": "lajur_pilot_a"
+    }
+  },
+  {
+    "kind": "SCALE_SEED_BATCH",
+    "data": {
+      "batch": 1000,
+      "committed": 8110,
+      "ms": 5696.01,
+      "role": "lajur_pilot_a"
+    }
+  },
+  {
+    "kind": "SCALE_SEED_BATCH",
+    "data": {
+      "batch": 1000,
+      "committed": 9110,
+      "ms": 5734.371,
+      "role": "lajur_pilot_a"
+    }
+  },
+  {
+    "kind": "SCALE_SEED_BATCH",
+    "data": {
+      "batch": 1000,
+      "committed": 10110,
+      "ms": 5662.133,
+      "role": "lajur_pilot_a"
+    }
+  },
+  {
+    "kind": "SCALE_SEED_BATCH",
+    "data": {
+      "batch": 1000,
+      "committed": 11110,
+      "ms": 5663.484,
+      "role": "lajur_pilot_a"
+    }
+  },
+  {
+    "kind": "SCALE_SEED_BATCH",
+    "data": {
+      "batch": 1000,
+      "committed": 12110,
+      "ms": 5643.454,
+      "role": "lajur_pilot_a"
+    }
+  },
+  {
+    "kind": "SCALE_SEED_BATCH",
+    "data": {
+      "batch": 1000,
+      "committed": 13110,
+      "ms": 5691.822,
+      "role": "lajur_pilot_a"
+    }
+  },
+  {
+    "kind": "SCALE_SEED_BATCH",
+    "data": {
+      "batch": 1000,
+      "committed": 14110,
+      "ms": 5641.478,
+      "role": "lajur_pilot_a"
+    }
+  },
+  {
+    "kind": "SCALE_SEED_BATCH",
+    "data": {
+      "batch": 1000,
+      "committed": 15110,
+      "ms": 5592.05,
+      "role": "lajur_pilot_a"
+    }
+  },
+  {
+    "kind": "SCALE_SEED_BATCH",
+    "data": {
+      "batch": 1000,
+      "committed": 16110,
+      "ms": 5631.301,
+      "role": "lajur_pilot_a"
+    }
+  },
+  {
+    "kind": "SCALE_SEED_BATCH",
+    "data": {
+      "batch": 1000,
+      "committed": 17110,
+      "ms": 5884.058,
+      "role": "lajur_pilot_a"
+    }
+  },
+  {
+    "kind": "SCALE_SEED_BATCH",
+    "data": {
+      "batch": 1000,
+      "committed": 18110,
+      "ms": 5616.248,
+      "role": "lajur_pilot_a"
+    }
+  },
+  {
+    "kind": "SCALE_SEED_BATCH",
+    "data": {
+      "batch": 1000,
+      "committed": 19110,
+      "ms": 5656.28,
+      "role": "lajur_pilot_a"
+    }
+  },
+  {
+    "kind": "SCALE_SEED_BATCH",
+    "data": {
+      "batch": 1000,
+      "committed": 20110,
+      "ms": 5625.232,
+      "role": "lajur_pilot_a"
+    }
+  },
+  {
+    "kind": "SCALE_SEED_BATCH",
+    "data": {
+      "batch": 1000,
+      "committed": 21110,
+      "ms": 5618.995,
+      "role": "lajur_pilot_a"
+    }
+  },
+  {
+    "kind": "SCALE_SEED_BATCH",
+    "data": {
+      "batch": 1000,
+      "committed": 22110,
+      "ms": 5652.527,
+      "role": "lajur_pilot_a"
+    }
+  },
+  {
+    "kind": "SCALE_SEED_BATCH",
+    "data": {
+      "batch": 1000,
+      "committed": 23110,
+      "ms": 5709.127,
+      "role": "lajur_pilot_a"
+    }
+  },
+  {
+    "kind": "SCALE_SEED_BATCH",
+    "data": {
+      "batch": 1000,
+      "committed": 24110,
+      "ms": 5620.069,
+      "role": "lajur_pilot_a"
+    }
+  },
+  {
+    "kind": "SCALE_SEED_BATCH",
+    "data": {
+      "batch": 1000,
+      "committed": 25110,
+      "ms": 5681.775,
+      "role": "lajur_pilot_a"
+    }
+  },
+  {
+    "kind": "SCALE_SEED_BATCH",
+    "data": {
+      "batch": 1000,
+      "committed": 26110,
+      "ms": 5757.55,
+      "role": "lajur_pilot_a"
+    }
+  },
+  {
+    "kind": "SCALE_SEED_BATCH",
+    "data": {
+      "batch": 1000,
+      "committed": 27110,
+      "ms": 5744.615,
+      "role": "lajur_pilot_a"
+    }
+  },
+  {
+    "kind": "SCALE_SEED_BATCH",
+    "data": {
+      "batch": 1000,
+      "committed": 28110,
+      "ms": 5989.792,
+      "role": "lajur_pilot_a"
+    }
+  },
+  {
+    "kind": "SCALE_SEED_BATCH",
+    "data": {
+      "batch": 1000,
+      "committed": 29110,
+      "ms": 5769.501,
+      "role": "lajur_pilot_a"
+    }
+  },
+  {
+    "kind": "SCALE_SEED_BATCH",
+    "data": {
+      "batch": 1000,
+      "committed": 30110,
+      "ms": 5664.464,
+      "role": "lajur_pilot_a"
+    }
+  },
+  {
+    "kind": "SCALE_SEED_BATCH",
+    "data": {
+      "batch": 1000,
+      "committed": 31110,
+      "ms": 5674.545,
+      "role": "lajur_pilot_a"
+    }
+  },
+  {
+    "kind": "SCALE_SEED_BATCH",
+    "data": {
+      "batch": 1000,
+      "committed": 32110,
+      "ms": 5656.044,
+      "role": "lajur_pilot_a"
+    }
+  },
+  {
+    "kind": "SCALE_SEED_BATCH",
+    "data": {
+      "batch": 1000,
+      "committed": 33110,
+      "ms": 5654.429,
+      "role": "lajur_pilot_a"
+    }
+  },
+  {
+    "kind": "SCALE_SEED_BATCH",
+    "data": {
+      "batch": 1000,
+      "committed": 34110,
+      "ms": 5678.759,
+      "role": "lajur_pilot_a"
+    }
+  },
+  {
+    "kind": "SCALE_SEED_BATCH",
+    "data": {
+      "batch": 1000,
+      "committed": 35110,
+      "ms": 5637.177,
+      "role": "lajur_pilot_a"
+    }
+  },
+  {
+    "kind": "SCALE_SEED_BATCH",
+    "data": {
+      "batch": 1000,
+      "committed": 36110,
+      "ms": 5661.253,
+      "role": "lajur_pilot_a"
+    }
+  },
+  {
+    "kind": "SCALE_SEED_BATCH",
+    "data": {
+      "batch": 1000,
+      "committed": 37110,
+      "ms": 5645.699,
+      "role": "lajur_pilot_a"
+    }
+  },
+  {
+    "kind": "SCALE_SEED_BATCH",
+    "data": {
+      "batch": 1000,
+      "committed": 38110,
+      "ms": 5882.852,
+      "role": "lajur_pilot_a"
+    }
+  },
+  {
+    "kind": "SCALE_SEED_BATCH",
+    "data": {
+      "batch": 1000,
+      "committed": 39110,
+      "ms": 5853.949,
+      "role": "lajur_pilot_a"
+    }
+  },
+  {
+    "kind": "SCALE_SEED_BATCH",
+    "data": {
+      "batch": 1000,
+      "committed": 40110,
+      "ms": 5634.587,
+      "role": "lajur_pilot_a"
+    }
+  },
+  {
+    "kind": "SCALE_SEED_BATCH",
+    "data": {
+      "batch": 1000,
+      "committed": 41110,
+      "ms": 5722.812,
+      "role": "lajur_pilot_a"
+    }
+  },
+  {
+    "kind": "SCALE_SEED_BATCH",
+    "data": {
+      "batch": 1000,
+      "committed": 42110,
+      "ms": 5839.079,
+      "role": "lajur_pilot_a"
+    }
+  },
+  {
+    "kind": "SCALE_SEED_BATCH",
+    "data": {
+      "batch": 1000,
+      "committed": 43110,
+      "ms": 5792.24,
+      "role": "lajur_pilot_a"
+    }
+  },
+  {
+    "kind": "SCALE_SEED_BATCH",
+    "data": {
+      "batch": 1000,
+      "committed": 44110,
+      "ms": 5658.499,
+      "role": "lajur_pilot_a"
+    }
+  },
+  {
+    "kind": "SCALE_SEED_BATCH",
+    "data": {
+      "batch": 1000,
+      "committed": 45110,
+      "ms": 5750.988,
+      "role": "lajur_pilot_a"
+    }
+  },
+  {
+    "kind": "SCALE_SEED_BATCH",
+    "data": {
+      "batch": 1000,
+      "committed": 46110,
+      "ms": 5973.331,
+      "role": "lajur_pilot_a"
+    }
+  },
+  {
+    "kind": "SCALE_SEED_BATCH",
+    "data": {
+      "batch": 1000,
+      "committed": 47110,
+      "ms": 5727.99,
+      "role": "lajur_pilot_a"
+    }
+  },
+  {
+    "kind": "SCALE_SEED_BATCH",
+    "data": {
+      "batch": 1000,
+      "committed": 48110,
+      "ms": 5646.932,
+      "role": "lajur_pilot_a"
+    }
+  },
+  {
+    "kind": "SCALE_SEED_BATCH",
+    "data": {
+      "batch": 1000,
+      "committed": 49110,
+      "ms": 6252.548,
+      "role": "lajur_pilot_a"
+    }
+  },
+  {
+    "kind": "SCALE_SEED_BATCH",
+    "data": {
+      "batch": 1000,
+      "committed": 50110,
+      "ms": 5857.562,
+      "role": "lajur_pilot_a"
+    }
+  },
+  {
+    "kind": "SCALE_SEED_BATCH",
+    "data": {
+      "batch": 1000,
+      "committed": 51110,
+      "ms": 5670.214,
+      "role": "lajur_pilot_a"
+    }
+  },
+  {
+    "kind": "SCALE_SEED_BATCH",
+    "data": {
+      "batch": 1000,
+      "committed": 52110,
+      "ms": 5653.828,
+      "role": "lajur_pilot_a"
+    }
+  },
+  {
+    "kind": "SCALE_SEED_BATCH",
+    "data": {
+      "batch": 1000,
+      "committed": 53110,
+      "ms": 5701.229,
+      "role": "lajur_pilot_a"
+    }
+  },
+  {
+    "kind": "SCALE_SEED_BATCH",
+    "data": {
+      "batch": 1000,
+      "committed": 54110,
+      "ms": 5734.819,
+      "role": "lajur_pilot_a"
+    }
+  },
+  {
+    "kind": "SCALE_SEED_BATCH",
+    "data": {
+      "batch": 1000,
+      "committed": 55110,
+      "ms": 5664.244,
+      "role": "lajur_pilot_a"
+    }
+  },
+  {
+    "kind": "SCALE_SEED_BATCH",
+    "data": {
+      "batch": 1000,
+      "committed": 56110,
+      "ms": 5666.515,
+      "role": "lajur_pilot_a"
+    }
+  },
+  {
+    "kind": "SCALE_SEED_BATCH",
+    "data": {
+      "batch": 1000,
+      "committed": 57110,
+      "ms": 5693.547,
+      "role": "lajur_pilot_a"
+    }
+  },
+  {
+    "kind": "SCALE_SEED_BATCH",
+    "data": {
+      "batch": 1000,
+      "committed": 58110,
+      "ms": 5826.124,
+      "role": "lajur_pilot_a"
+    }
+  },
+  {
+    "kind": "SCALE_SEED_BATCH",
+    "data": {
+      "batch": 1000,
+      "committed": 59110,
+      "ms": 6072.306,
+      "role": "lajur_pilot_a"
+    }
+  },
+  {
+    "kind": "SCALE_SEED_BATCH",
+    "data": {
+      "batch": 1000,
+      "committed": 60110,
+      "ms": 5829.14,
+      "role": "lajur_pilot_a"
+    }
+  },
+  {
+    "kind": "SCALE_SEED_BATCH",
+    "data": {
+      "batch": 1000,
+      "committed": 61110,
+      "ms": 5848.724,
+      "role": "lajur_pilot_a"
+    }
+  },
+  {
+    "kind": "SCALE_SEED_BATCH",
+    "data": {
+      "batch": 1000,
+      "committed": 62110,
+      "ms": 5721.23,
+      "role": "lajur_pilot_a"
+    }
+  },
+  {
+    "kind": "SCALE_SEED_BATCH",
+    "data": {
+      "batch": 1000,
+      "committed": 63110,
+      "ms": 5668.383,
+      "role": "lajur_pilot_a"
+    }
+  },
+  {
+    "kind": "SCALE_SEED_TENANT",
+    "data": {
+      "requested": 80000,
+      "role": "lajur_pilot_a",
+      "rows": 63110
+    }
+  },
+  {
+    "kind": "SCALE_SEED_BATCH",
+    "data": {
+      "batch": 10,
+      "committed": 10,
+      "ms": 257.557,
+      "role": "lajur_pilot_b"
+    }
+  },
+  {
+    "kind": "SCALE_SEED_BATCH",
+    "data": {
+      "batch": 100,
+      "committed": 110,
+      "ms": 529.871,
+      "role": "lajur_pilot_b"
+    }
+  },
+  {
+    "kind": "SCALE_SEED_BATCH",
+    "data": {
+      "batch": 1000,
+      "committed": 1110,
+      "ms": 5690.588,
+      "role": "lajur_pilot_b"
+    }
+  },
+  {
+    "kind": "SCALE_SEED_BATCH",
+    "data": {
+      "batch": 1000,
+      "committed": 2110,
+      "ms": 5658.989,
+      "role": "lajur_pilot_b"
+    }
+  },
+  {
+    "kind": "SCALE_SEED_BATCH",
+    "data": {
+      "batch": 1000,
+      "committed": 3110,
+      "ms": 5686.561,
+      "role": "lajur_pilot_b"
+    }
+  },
+  {
+    "kind": "SCALE_SEED_BATCH",
+    "data": {
+      "batch": 1000,
+      "committed": 4110,
+      "ms": 5625.265,
+      "role": "lajur_pilot_b"
+    }
+  },
+  {
+    "kind": "SCALE_SEED_BATCH",
+    "data": {
+      "batch": 1000,
+      "committed": 5110,
+      "ms": 5646.89,
+      "role": "lajur_pilot_b"
+    }
+  },
+  {
+    "kind": "SCALE_SEED_BATCH",
+    "data": {
+      "batch": 1000,
+      "committed": 6110,
+      "ms": 5624.467,
+      "role": "lajur_pilot_b"
+    }
+  },
+  {
+    "kind": "SCALE_SEED_BATCH",
+    "data": {
+      "batch": 1000,
+      "committed": 7110,
+      "ms": 5966.403,
+      "role": "lajur_pilot_b"
+    }
+  },
+  {
+    "kind": "SCALE_SEED_BATCH",
+    "data": {
+      "batch": 1000,
+      "committed": 8110,
+      "ms": 5676.297,
+      "role": "lajur_pilot_b"
+    }
+  },
+  {
+    "kind": "SCALE_SEED_BATCH",
+    "data": {
+      "batch": 1000,
+      "committed": 9110,
+      "ms": 5660.474,
+      "role": "lajur_pilot_b"
+    }
+  },
+  {
+    "kind": "SCALE_SEED_BATCH",
+    "data": {
+      "batch": 1000,
+      "committed": 10110,
+      "ms": 5674.542,
+      "role": "lajur_pilot_b"
+    }
+  },
+  {
+    "kind": "SCALE_SEED_BATCH",
+    "data": {
+      "batch": 1000,
+      "committed": 11110,
+      "ms": 5650.916,
+      "role": "lajur_pilot_b"
+    }
+  },
+  {
+    "kind": "SCALE_SEED_BATCH",
+    "data": {
+      "batch": 1000,
+      "committed": 12110,
+      "ms": 5638.686,
+      "role": "lajur_pilot_b"
+    }
+  },
+  {
+    "kind": "SCALE_SEED_BATCH",
+    "data": {
+      "batch": 1000,
+      "committed": 13110,
+      "ms": 5637.227,
+      "role": "lajur_pilot_b"
+    }
+  },
+  {
+    "kind": "SCALE_SEED_BATCH",
+    "data": {
+      "batch": 1000,
+      "committed": 14110,
+      "ms": 5660.996,
+      "role": "lajur_pilot_b"
+    }
+  },
+  {
+    "kind": "SCALE_SEED_BATCH",
+    "data": {
+      "batch": 1000,
+      "committed": 15110,
+      "ms": 5670.581,
+      "role": "lajur_pilot_b"
+    }
+  },
+  {
+    "kind": "SCALE_SEED_BATCH",
+    "data": {
+      "batch": 1000,
+      "committed": 16110,
+      "ms": 5636.461,
+      "role": "lajur_pilot_b"
+    }
+  },
+  {
+    "kind": "SCALE_SEED_BATCH",
+    "data": {
+      "batch": 1000,
+      "committed": 17110,
+      "ms": 6033.498,
+      "role": "lajur_pilot_b"
+    }
+  },
+  {
+    "kind": "SCALE_SEED_BATCH",
+    "data": {
+      "batch": 1000,
+      "committed": 18110,
+      "ms": 5721.682,
+      "role": "lajur_pilot_b"
+    }
+  },
+  {
+    "kind": "SCALE_SEED_BATCH",
+    "data": {
+      "batch": 1000,
+      "committed": 19110,
+      "ms": 5631.5,
+      "role": "lajur_pilot_b"
+    }
+  },
+  {
+    "kind": "SCALE_SEED_BATCH",
+    "data": {
+      "batch": 890,
+      "committed": 20000,
+      "ms": 4980.149,
+      "role": "lajur_pilot_b"
+    }
+  },
+  {
+    "kind": "SCALE_SEED_TENANT",
+    "data": {
+      "requested": 20000,
+      "role": "lajur_pilot_b",
+      "rows": 20000
+    }
+  },
+  {
+    "kind": "SCALE_SEED_READY",
+    "data": {
+      "counts": {
+        "lajur_pilot_a": 63110,
+        "lajur_pilot_b": 20000
+      },
+      "read_phase_not_started": true,
+      "seconds": 475.23,
+      "seed_only_cpu_limit": 2
+    }
+  },
+  {
+    "kind": "SCALE_READ_LIMIT",
+    "data": {
+      "cpu": 0.5,
+      "memory_bytes": 500000000,
+      "seed_cpu_not_benchmark": true,
+      "network": "none"
+    }
+  },
+  {
+    "kind": "SCALE_PLANS",
+    "data": {
+      "plans": {
+        "journal_deep": [
+          {
+            "Execution Time": 82.577,
+            "Plan": {
+              "Actual Loops": 1,
+              "Actual Rows": 21,
+              "Async Capable": false,
+              "Disabled": false,
+              "Inner Unique": true,
+              "Join Filter": "((prev.perusahaan_id = b.perusahaan_id) AND (prev.id = b.asal_id))",
+              "Join Type": "Left",
+              "Local Dirtied Blocks": 0,
+              "Local Hit Blocks": 0,
+              "Local Read Blocks": 0,
+              "Local Written Blocks": 0,
+              "Node Type": "Nested Loop",
+              "Parallel Aware": false,
+              "Plan Rows": 1,
+              "Plan Width": 204,
+              "Plans": [
+                {
+                  "Actual Loops": 1,
+                  "Actual Rows": 1,
+                  "Alias": "konteks",
+                  "Async Capable": false,
+                  "Disabled": false,
+                  "Function Name": "konteks",
+                  "Local Dirtied Blocks": 0,
+                  "Local Hit Blocks": 0,
+                  "Local Read Blocks": 0,
+                  "Local Written Blocks": 0,
+                  "Node Type": "Function Scan",
+                  "Parallel Aware": false,
+                  "Parent Relationship": "InitPlan",
+                  "Plan Rows": 1000,
+                  "Plan Width": 16,
+                  "Shared Dirtied Blocks": 0,
+                  "Shared Hit Blocks": 9,
+                  "Shared Read Blocks": 0,
+                  "Shared Written Blocks": 0,
+                  "Startup Cost": 0.25,
+                  "Subplan Name": "InitPlan 1",
+                  "Temp Read Blocks": 0,
+                  "Temp Written Blocks": 0,
+                  "Total Cost": 10.25
+                },
+                {
+                  "Actual Loops": 1,
+                  "Actual Rows": 1,
+                  "Alias": "konteks_1",
+                  "Async Capable": false,
+                  "Disabled": false,
+                  "Function Name": "konteks",
+                  "Local Dirtied Blocks": 0,
+                  "Local Hit Blocks": 0,
+                  "Local Read Blocks": 0,
+                  "Local Written Blocks": 0,
+                  "Node Type": "Function Scan",
+                  "Parallel Aware": false,
+                  "Parent Relationship": "InitPlan",
+                  "Plan Rows": 1000,
+                  "Plan Width": 16,
+                  "Shared Dirtied Blocks": 0,
+                  "Shared Hit Blocks": 9,
+                  "Shared Read Blocks": 0,
+                  "Shared Written Blocks": 0,
+                  "Startup Cost": 0.25,
+                  "Subplan Name": "InitPlan 2",
+                  "Temp Read Blocks": 0,
+                  "Temp Written Blocks": 0,
+                  "Total Cost": 10.25
+                },
+                {
+                  "Actual Loops": 1,
+                  "Actual Rows": 1,
+                  "Alias": "konteks_2",
+                  "Async Capable": false,
+                  "Disabled": false,
+                  "Function Name": "konteks",
+                  "Local Dirtied Blocks": 0,
+                  "Local Hit Blocks": 0,
+                  "Local Read Blocks": 0,
+                  "Local Written Blocks": 0,
+                  "Node Type": "Function Scan",
+                  "Parallel Aware": false,
+                  "Parent Relationship": "InitPlan",
+                  "Plan Rows": 1000,
+                  "Plan Width": 16,
+                  "Shared Dirtied Blocks": 0,
+                  "Shared Hit Blocks": 9,
+                  "Shared Read Blocks": 0,
+                  "Shared Written Blocks": 0,
+                  "Startup Cost": 0.25,
+                  "Subplan Name": "InitPlan 3",
+                  "Temp Read Blocks": 0,
+                  "Temp Written Blocks": 0,
+                  "Total Cost": 10.25
+                },
+                {
+                  "Actual Loops": 1,
+                  "Actual Rows": 21,
+                  "Async Capable": false,
+                  "Disabled": false,
+                  "Inner Unique": true,
+                  "Join Filter": "((b.perusahaan_id = jurnal.perusahaan_id) AND (b.pembalik_id = jurnal.id))",
+                  "Join Type": "Left",
+                  "Local Dirtied Blocks": 0,
+                  "Local Hit Blocks": 0,
+                  "Local Read Blocks": 0,
+                  "Local Written Blocks": 0,
+                  "Node Type": "Nested Loop",
+                  "Parallel Aware": false,
+                  "Parent Relationship": "Outer",
+                  "Plan Rows": 1,
+                  "Plan Width": 194,
+                  "Plans": [
+                    {
+                      "Actual Loops": 1,
+                      "Actual Rows": 21,
+                      "Async Capable": false,
+                      "Disabled": false,
+                      "Inner Unique": true,
+                      "Join Filter": "((m.perusahaan_id = jurnal.perusahaan_id) AND (m.jurnal_id = jurnal.id))",
+                      "Join Type": "Left",
+                      "Local Dirtied Blocks": 0,
+                      "Local Hit Blocks": 0,
+                      "Local Read Blocks": 0,
+                      "Local Written Blocks": 0,
+                      "Node Type": "Nested Loop",
+                      "Parallel Aware": false,
+                      "Parent Relationship": "Outer",
+                      "Plan Rows": 1,
+                      "Plan Width": 162,
+                      "Plans": [
+                        {
+                          "Actual Loops": 1,
+                          "Actual Rows": 21,
+                          "Async Capable": false,
+                          "Disabled": false,
+                          "Inner Unique": false,
+                          "Join Type": "Inner",
+                          "Local Dirtied Blocks": 0,
+                          "Local Hit Blocks": 0,
+                          "Local Read Blocks": 0,
+                          "Local Written Blocks": 0,
+                          "Node Type": "Nested Loop",
+                          "Parallel Aware": false,
+                          "Parent Relationship": "Outer",
+                          "Plan Rows": 1,
+                          "Plan Width": 98,
+                          "Plans": [
+                            {
+                              "Actual Loops": 1,
+                              "Actual Rows": 21,
+                              "Async Capable": false,
+                              "Disabled": false,
+                              "Local Dirtied Blocks": 0,
+                              "Local Hit Blocks": 0,
+                              "Local Read Blocks": 0,
+                              "Local Written Blocks": 0,
+                              "Node Type": "Limit",
+                              "Parallel Aware": false,
+                              "Parent Relationship": "Outer",
+                              "Plan Rows": 1,
+                              "Plan Width": 66,
+                              "Plans": [
+                                {
+                                  "Actual Loops": 1,
+                                  "Actual Rows": 1,
+                                  "Alias": "konteks_3",
+                                  "Async Capable": false,
+                                  "Disabled": false,
+                                  "Function Name": "konteks",
+                                  "Local Dirtied Blocks": 0,
+                                  "Local Hit Blocks": 0,
+                                  "Local Read Blocks": 0,
+                                  "Local Written Blocks": 0,
+                                  "Node Type": "Function Scan",
+                                  "Parallel Aware": false,
+                                  "Parent Relationship": "InitPlan",
+                                  "Plan Rows": 1000,
+                                  "Plan Width": 16,
+                                  "Shared Dirtied Blocks": 0,
+                                  "Shared Hit Blocks": 9,
+                                  "Shared Read Blocks": 0,
+                                  "Shared Written Blocks": 0,
+                                  "Startup Cost": 0.25,
+                                  "Subplan Name": "InitPlan 4",
+                                  "Temp Read Blocks": 0,
+                                  "Temp Written Blocks": 0,
+                                  "Total Cost": 10.25
+                                },
+                                {
+                                  "Actual Loops": 1,
+                                  "Actual Rows": 63031,
+                                  "Async Capable": false,
+                                  "Disabled": false,
+                                  "Local Dirtied Blocks": 0,
+                                  "Local Hit Blocks": 0,
+                                  "Local Read Blocks": 0,
+                                  "Local Written Blocks": 0,
+                                  "Node Type": "Sort",
+                                  "Parallel Aware": false,
+                                  "Parent Relationship": "Outer",
+                                  "Plan Rows": 41560,
+                                  "Plan Width": 66,
+                                  "Plans": [
+                                    {
+                                      "Actual Loops": 1,
+                                      "Actual Rows": 63118,
+                                      "Alias": "jurnal",
+                                      "Async Capable": false,
+                                      "Disabled": false,
+                                      "Filter": "(perusahaan_id = (InitPlan 4).col1)",
+                                      "Local Dirtied Blocks": 0,
+                                      "Local Hit Blocks": 0,
+                                      "Local Read Blocks": 0,
+                                      "Local Written Blocks": 0,
+                                      "Node Type": "Seq Scan",
+                                      "Parallel Aware": false,
+                                      "Parent Relationship": "Outer",
+                                      "Plan Rows": 41560,
+                                      "Plan Width": 66,
+                                      "Relation Name": "jurnal",
+                                      "Rows Removed by Filter": 20002,
+                                      "Shared Dirtied Blocks": 0,
+                                      "Shared Hit Blocks": 1521,
+                                      "Shared Read Blocks": 0,
+                                      "Shared Written Blocks": 0,
+                                      "Startup Cost": 0,
+                                      "Temp Read Blocks": 0,
+                                      "Temp Written Blocks": 0,
+                                      "Total Cost": 2551
+                                    }
+                                  ],
+                                  "Shared Dirtied Blocks": 0,
+                                  "Shared Hit Blocks": 1521,
+                                  "Shared Read Blocks": 0,
+                                  "Shared Written Blocks": 0,
+                                  "Sort Key": [
+                                    "jurnal.diposting_pada DESC",
+                                    "jurnal.id DESC"
+                                  ],
+                                  "Sort Method": "external merge",
+                                  "Sort Space Type": "Disk",
+                                  "Sort Space Used": 5072,
+                                  "Startup Cost": 5739.26,
+                                  "Temp Read Blocks": 634,
+                                  "Temp Written Blocks": 636,
+                                  "Total Cost": 5843.16
+                                }
+                              ],
+                              "Shared Dirtied Blocks": 0,
+                              "Shared Hit Blocks": 1521,
+                              "Shared Read Blocks": 0,
+                              "Shared Written Blocks": 0,
+                              "Startup Cost": 5853.41,
+                              "Temp Read Blocks": 634,
+                              "Temp Written Blocks": 636,
+                              "Total Cost": 5853.41
+                            },
+                            {
+                              "Actual Loops": 21,
+                              "Actual Rows": 1,
+                              "Async Capable": false,
+                              "Disabled": false,
+                              "Local Dirtied Blocks": 0,
+                              "Local Hit Blocks": 0,
+                              "Local Read Blocks": 0,
+                              "Local Written Blocks": 0,
+                              "Node Type": "Aggregate",
+                              "Parallel Aware": false,
+                              "Parent Relationship": "Inner",
+                              "Partial Mode": "Simple",
+                              "Plan Rows": 1,
+                              "Plan Width": 32,
+                              "Plans": [
+                                {
+                                  "Actual Loops": 1,
+                                  "Actual Rows": 1,
+                                  "Alias": "konteks_4",
+                                  "Async Capable": false,
+                                  "Disabled": false,
+                                  "Function Name": "konteks",
+                                  "Local Dirtied Blocks": 0,
+                                  "Local Hit Blocks": 0,
+                                  "Local Read Blocks": 0,
+                                  "Local Written Blocks": 0,
+                                  "Node Type": "Function Scan",
+                                  "Parallel Aware": false,
+                                  "Parent Relationship": "InitPlan",
+                                  "Plan Rows": 1000,
+                                  "Plan Width": 16,
+                                  "Shared Dirtied Blocks": 0,
+                                  "Shared Hit Blocks": 9,
+                                  "Shared Read Blocks": 0,
+                                  "Shared Written Blocks": 0,
+                                  "Startup Cost": 0.25,
+                                  "Subplan Name": "InitPlan 5",
+                                  "Temp Read Blocks": 0,
+                                  "Temp Written Blocks": 0,
+                                  "Total Cost": 10.25
+                                },
+                                {
+                                  "Actual Loops": 21,
+                                  "Actual Rows": 2,
+                                  "Async Capable": false,
+                                  "Disabled": false,
+                                  "Local Dirtied Blocks": 0,
+                                  "Local Hit Blocks": 0,
+                                  "Local Read Blocks": 0,
+                                  "Local Written Blocks": 0,
+                                  "Node Type": "Sort",
+                                  "Parallel Aware": false,
+                                  "Parent Relationship": "Outer",
+                                  "Plan Rows": 1,
+                                  "Plan Width": 25,
+                                  "Plans": [
+                                    {
+                                      "Actual Loops": 21,
+                                      "Actual Rows": 2,
+                                      "Async Capable": false,
+                                      "Disabled": false,
+                                      "Local Dirtied Blocks": 0,
+                                      "Local Hit Blocks": 0,
+                                      "Local Read Blocks": 0,
+                                      "Local Written Blocks": 0,
+                                      "Node Type": "Result",
+                                      "One-Time Filter": "((InitPlan 5).col1 = jurnal.perusahaan_id)",
+                                      "Parallel Aware": false,
+                                      "Parent Relationship": "Outer",
+                                      "Plan Rows": 1,
+                                      "Plan Width": 25,
+                                      "Plans": [
+                                        {
+                                          "Actual Loops": 21,
+                                          "Actual Rows": 2,
+                                          "Alias": "x",
+                                          "Async Capable": false,
+                                          "Disabled": false,
+                                          "Exact Heap Blocks": 21,
+                                          "Filter": "(perusahaan_id = jurnal.perusahaan_id)",
+                                          "Local Dirtied Blocks": 0,
+                                          "Local Hit Blocks": 0,
+                                          "Local Read Blocks": 0,
+                                          "Local Written Blocks": 0,
+                                          "Lossy Heap Blocks": 0,
+                                          "Node Type": "Bitmap Heap Scan",
+                                          "Parallel Aware": false,
+                                          "Parent Relationship": "Outer",
+                                          "Plan Rows": 1,
+                                          "Plan Width": 25,
+                                          "Plans": [
+                                            {
+                                              "Actual Loops": 21,
+                                              "Actual Rows": 2,
+                                              "Async Capable": false,
+                                              "Disabled": false,
+                                              "Index Cond": "(jurnal_id = jurnal.id)",
+                                              "Index Name": "baris_jurnal_pkey",
+                                              "Index Searches": 21,
+                                              "Local Dirtied Blocks": 0,
+                                              "Local Hit Blocks": 0,
+                                              "Local Read Blocks": 0,
+                                              "Local Written Blocks": 0,
+                                              "Node Type": "Bitmap Index Scan",
+                                              "Parallel Aware": false,
+                                              "Parent Relationship": "Outer",
+                                              "Plan Rows": 2,
+                                              "Plan Width": 0,
+                                              "Shared Dirtied Blocks": 0,
+                                              "Shared Hit Blocks": 63,
+                                              "Shared Read Blocks": 0,
+                                              "Shared Written Blocks": 0,
+                                              "Startup Cost": 0,
+                                              "Temp Read Blocks": 0,
+                                              "Temp Written Blocks": 0,
+                                              "Total Cost": 4.43
+                                            }
+                                          ],
+                                          "Recheck Cond": "(jurnal_id = jurnal.id)",
+                                          "Relation Name": "baris_jurnal",
+                                          "Rows Removed by Filter": 0,
+                                          "Rows Removed by Index Recheck": 0,
+                                          "Shared Dirtied Blocks": 0,
+                                          "Shared Hit Blocks": 84,
+                                          "Shared Read Blocks": 0,
+                                          "Shared Written Blocks": 0,
+                                          "Startup Cost": 4.44,
+                                          "Temp Read Blocks": 0,
+                                          "Temp Written Blocks": 0,
+                                          "Total Cost": 12.27
+                                        }
+                                      ],
+                                      "Shared Dirtied Blocks": 0,
+                                      "Shared Hit Blocks": 93,
+                                      "Shared Read Blocks": 0,
+                                      "Shared Written Blocks": 0,
+                                      "Startup Cost": 4.44,
+                                      "Temp Read Blocks": 0,
+                                      "Temp Written Blocks": 0,
+                                      "Total Cost": 12.27
+                                    }
+                                  ],
+                                  "Shared Dirtied Blocks": 0,
+                                  "Shared Hit Blocks": 93,
+                                  "Shared Read Blocks": 0,
+                                  "Shared Written Blocks": 0,
+                                  "Sort Key": [
+                                    "x.urutan"
+                                  ],
+                                  "Sort Method": "quicksort",
+                                  "Sort Space Type": "Memory",
+                                  "Sort Space Used": 25,
+                                  "Startup Cost": 12.28,
+                                  "Temp Read Blocks": 0,
+                                  "Temp Written Blocks": 0,
+                                  "Total Cost": 12.29
+                                }
+                              ],
+                              "Shared Dirtied Blocks": 0,
+                              "Shared Hit Blocks": 93,
+                              "Shared Read Blocks": 0,
+                              "Shared Written Blocks": 0,
+                              "Startup Cost": 22.55,
+                              "Strategy": "Plain",
+                              "Temp Read Blocks": 0,
+                              "Temp Written Blocks": 0,
+                              "Total Cost": 22.56
+                            }
+                          ],
+                          "Shared Dirtied Blocks": 0,
+                          "Shared Hit Blocks": 1614,
+                          "Shared Read Blocks": 0,
+                          "Shared Written Blocks": 0,
+                          "Startup Cost": 5875.95,
+                          "Temp Read Blocks": 634,
+                          "Temp Written Blocks": 636,
+                          "Total Cost": 5875.98
+                        },
+                        {
+                          "Actual Loops": 21,
+                          "Actual Rows": 0,
+                          "Alias": "m",
+                          "Async Capable": false,
+                          "Disabled": false,
+                          "Index Cond": "(perusahaan_id = (InitPlan 1).col1)",
+                          "Index Name": "jurnal_manual_perusahaan_id_jurnal_id_key",
+                          "Index Searches": 21,
+                          "Local Dirtied Blocks": 0,
+                          "Local Hit Blocks": 0,
+                          "Local Read Blocks": 0,
+                          "Local Written Blocks": 0,
+                          "Node Type": "Index Scan",
+                          "Parallel Aware": false,
+                          "Parent Relationship": "Inner",
+                          "Plan Rows": 1,
+                          "Plan Width": 96,
+                          "Relation Name": "jurnal_manual",
+                          "Rows Removed by Index Recheck": 0,
+                          "Scan Direction": "Forward",
+                          "Shared Dirtied Blocks": 0,
+                          "Shared Hit Blocks": 42,
+                          "Shared Read Blocks": 0,
+                          "Shared Written Blocks": 0,
+                          "Startup Cost": 0.14,
+                          "Temp Read Blocks": 0,
+                          "Temp Written Blocks": 0,
+                          "Total Cost": 8.16
+                        }
+                      ],
+                      "Rows Removed by Join Filter": 0,
+                      "Shared Dirtied Blocks": 0,
+                      "Shared Hit Blocks": 1665,
+                      "Shared Read Blocks": 0,
+                      "Shared Written Blocks": 0,
+                      "Startup Cost": 5876.1,
+                      "Temp Read Blocks": 634,
+                      "Temp Written Blocks": 636,
+                      "Total Cost": 5884.16
+                    },
+                    {
+                      "Actual Loops": 21,
+                      "Actual Rows": 0,
+                      "Alias": "b",
+                      "Async Capable": false,
+                      "Disabled": false,
+                      "Index Cond": "(perusahaan_id = (InitPlan 2).col1)",
+                      "Index Name": "jurnal_manual_perusahaan_id_pembalik_id_key",
+                      "Index Searches": 21,
+                      "Local Dirtied Blocks": 0,
+                      "Local Hit Blocks": 0,
+                      "Local Read Blocks": 0,
+                      "Local Written Blocks": 0,
+                      "Node Type": "Index Scan",
+                      "Parallel Aware": false,
+                      "Parent Relationship": "Inner",
+                      "Plan Rows": 1,
+                      "Plan Width": 64,
+                      "Relation Name": "jurnal_manual",
+                      "Rows Removed by Index Recheck": 0,
+                      "Scan Direction": "Forward",
+                      "Shared Dirtied Blocks": 0,
+                      "Shared Hit Blocks": 42,
+                      "Shared Read Blocks": 0,
+                      "Shared Written Blocks": 0,
+                      "Startup Cost": 0.14,
+                      "Temp Read Blocks": 0,
+                      "Temp Written Blocks": 0,
+                      "Total Cost": 8.16
+                    }
+                  ],
+                  "Rows Removed by Join Filter": 0,
+                  "Shared Dirtied Blocks": 0,
+                  "Shared Hit Blocks": 1716,
+                  "Shared Read Blocks": 0,
+                  "Shared Written Blocks": 0,
+                  "Startup Cost": 5876.24,
+                  "Temp Read Blocks": 634,
+                  "Temp Written Blocks": 636,
+                  "Total Cost": 5892.34
+                },
+                {
+                  "Actual Loops": 21,
+                  "Actual Rows": 0,
+                  "Async Capable": false,
+                  "Disabled": false,
+                  "Local Dirtied Blocks": 0,
+                  "Local Hit Blocks": 0,
+                  "Local Read Blocks": 0,
+                  "Local Written Blocks": 0,
+                  "Node Type": "Result",
+                  "One-Time Filter": "((InitPlan 3).col1 = (InitPlan 2).col1)",
+                  "Parallel Aware": false,
+                  "Parent Relationship": "Inner",
+                  "Plan Rows": 1,
+                  "Plan Width": 96,
+                  "Plans": [
+                    {
+                      "Actual Loops": 21,
+                      "Actual Rows": 0,
+                      "Alias": "prev",
+                      "Async Capable": false,
+                      "Disabled": false,
+                      "Index Cond": "(perusahaan_id = (InitPlan 2).col1)",
+                      "Index Name": "jurnal_manual_pkey",
+                      "Index Searches": 21,
+                      "Local Dirtied Blocks": 0,
+                      "Local Hit Blocks": 0,
+                      "Local Read Blocks": 0,
+                      "Local Written Blocks": 0,
+                      "Node Type": "Index Scan",
+                      "Parallel Aware": false,
+                      "Parent Relationship": "Outer",
+                      "Plan Rows": 1,
+                      "Plan Width": 96,
+                      "Relation Name": "jurnal_manual",
+                      "Rows Removed by Index Recheck": 0,
+                      "Scan Direction": "Forward",
+                      "Shared Dirtied Blocks": 0,
+                      "Shared Hit Blocks": 42,
+                      "Shared Read Blocks": 0,
+                      "Shared Written Blocks": 0,
+                      "Startup Cost": 0.14,
+                      "Temp Read Blocks": 0,
+                      "Temp Written Blocks": 0,
+                      "Total Cost": 8.16
+                    }
+                  ],
+                  "Shared Dirtied Blocks": 0,
+                  "Shared Hit Blocks": 51,
+                  "Shared Read Blocks": 0,
+                  "Shared Written Blocks": 0,
+                  "Startup Cost": 0.14,
+                  "Temp Read Blocks": 0,
+                  "Temp Written Blocks": 0,
+                  "Total Cost": 8.16
+                }
+              ],
+              "Rows Removed by Join Filter": 0,
+              "Shared Dirtied Blocks": 0,
+              "Shared Hit Blocks": 1767,
+              "Shared Read Blocks": 0,
+              "Shared Written Blocks": 0,
+              "Startup Cost": 5907.14,
+              "Temp Read Blocks": 634,
+              "Temp Written Blocks": 636,
+              "Total Cost": 5931.27
+            },
+            "Planning": {
+              "Local Dirtied Blocks": 0,
+              "Local Hit Blocks": 0,
+              "Local Read Blocks": 0,
+              "Local Written Blocks": 0,
+              "Shared Dirtied Blocks": 0,
+              "Shared Hit Blocks": 24,
+              "Shared Read Blocks": 0,
+              "Shared Written Blocks": 0,
+              "Temp Read Blocks": 0,
+              "Temp Written Blocks": 0
+            },
+            "Planning Time": 0.492,
+            "Triggers": []
+          }
+        ],
+        "journal_first": [
+          {
+            "Execution Time": 20.749,
+            "Plan": {
+              "Actual Loops": 1,
+              "Actual Rows": 21,
+              "Async Capable": false,
+              "Disabled": false,
+              "Inner Unique": true,
+              "Join Filter": "((m.perusahaan_id = jurnal.perusahaan_id) AND (m.jurnal_id = jurnal.id))",
+              "Join Type": "Left",
+              "Local Dirtied Blocks": 0,
+              "Local Hit Blocks": 0,
+              "Local Read Blocks": 0,
+              "Local Written Blocks": 0,
+              "Node Type": "Nested Loop",
+              "Parallel Aware": false,
+              "Plan Rows": 21,
+              "Plan Width": 204,
+              "Plans": [
+                {
+                  "Actual Loops": 1,
+                  "Actual Rows": 1,
+                  "Alias": "konteks",
+                  "Async Capable": false,
+                  "Disabled": false,
+                  "Function Name": "konteks",
+                  "Local Dirtied Blocks": 0,
+                  "Local Hit Blocks": 0,
+                  "Local Read Blocks": 0,
+                  "Local Written Blocks": 0,
+                  "Node Type": "Function Scan",
+                  "Parallel Aware": false,
+                  "Parent Relationship": "InitPlan",
+                  "Plan Rows": 1000,
+                  "Plan Width": 16,
+                  "Shared Dirtied Blocks": 0,
+                  "Shared Hit Blocks": 9,
+                  "Shared Read Blocks": 0,
+                  "Shared Written Blocks": 0,
+                  "Startup Cost": 0.25,
+                  "Subplan Name": "InitPlan 1",
+                  "Temp Read Blocks": 0,
+                  "Temp Written Blocks": 0,
+                  "Total Cost": 10.25
+                },
+                {
+                  "Actual Loops": 1,
+                  "Actual Rows": 1,
+                  "Alias": "konteks_1",
+                  "Async Capable": false,
+                  "Disabled": false,
+                  "Function Name": "konteks",
+                  "Local Dirtied Blocks": 0,
+                  "Local Hit Blocks": 0,
+                  "Local Read Blocks": 0,
+                  "Local Written Blocks": 0,
+                  "Node Type": "Function Scan",
+                  "Parallel Aware": false,
+                  "Parent Relationship": "InitPlan",
+                  "Plan Rows": 1000,
+                  "Plan Width": 16,
+                  "Shared Dirtied Blocks": 0,
+                  "Shared Hit Blocks": 9,
+                  "Shared Read Blocks": 0,
+                  "Shared Written Blocks": 0,
+                  "Startup Cost": 0.25,
+                  "Subplan Name": "InitPlan 2",
+                  "Temp Read Blocks": 0,
+                  "Temp Written Blocks": 0,
+                  "Total Cost": 10.25
+                },
+                {
+                  "Actual Loops": 0,
+                  "Actual Rows": 0,
+                  "Alias": "konteks_2",
+                  "Async Capable": false,
+                  "Disabled": false,
+                  "Function Name": "konteks",
+                  "Local Dirtied Blocks": 0,
+                  "Local Hit Blocks": 0,
+                  "Local Read Blocks": 0,
+                  "Local Written Blocks": 0,
+                  "Node Type": "Function Scan",
+                  "Parallel Aware": false,
+                  "Parent Relationship": "InitPlan",
+                  "Plan Rows": 1000,
+                  "Plan Width": 16,
+                  "Shared Dirtied Blocks": 0,
+                  "Shared Hit Blocks": 0,
+                  "Shared Read Blocks": 0,
+                  "Shared Written Blocks": 0,
+                  "Startup Cost": 0.25,
+                  "Subplan Name": "InitPlan 3",
+                  "Temp Read Blocks": 0,
+                  "Temp Written Blocks": 0,
+                  "Total Cost": 10.25
+                },
+                {
+                  "Actual Loops": 1,
+                  "Actual Rows": 21,
+                  "Async Capable": false,
+                  "Disabled": false,
+                  "Inner Unique": false,
+                  "Join Type": "Inner",
+                  "Local Dirtied Blocks": 0,
+                  "Local Hit Blocks": 0,
+                  "Local Read Blocks": 0,
+                  "Local Written Blocks": 0,
+                  "Node Type": "Nested Loop",
+                  "Parallel Aware": false,
+                  "Parent Relationship": "Outer",
+                  "Plan Rows": 21,
+                  "Plan Width": 178,
+                  "Plans": [
+                    {
+                      "Actual Loops": 1,
+                      "Actual Rows": 21,
+                      "Async Capable": false,
+                      "Disabled": false,
+                      "Inner Unique": false,
+                      "Join Filter": "((b.perusahaan_id = jurnal.perusahaan_id) AND (b.pembalik_id = jurnal.id))",
+                      "Join Type": "Left",
+                      "Local Dirtied Blocks": 0,
+                      "Local Hit Blocks": 0,
+                      "Local Read Blocks": 0,
+                      "Local Written Blocks": 0,
+                      "Node Type": "Nested Loop",
+                      "Parallel Aware": false,
+                      "Parent Relationship": "Outer",
+                      "Plan Rows": 21,
+                      "Plan Width": 146,
+                      "Plans": [
+                        {
+                          "Actual Loops": 1,
+                          "Actual Rows": 21,
+                          "Async Capable": false,
+                          "Disabled": false,
+                          "Local Dirtied Blocks": 0,
+                          "Local Hit Blocks": 0,
+                          "Local Read Blocks": 0,
+                          "Local Written Blocks": 0,
+                          "Node Type": "Limit",
+                          "Parallel Aware": false,
+                          "Parent Relationship": "Outer",
+                          "Plan Rows": 21,
+                          "Plan Width": 66,
+                          "Plans": [
+                            {
+                              "Actual Loops": 1,
+                              "Actual Rows": 1,
+                              "Alias": "konteks_3",
+                              "Async Capable": false,
+                              "Disabled": false,
+                              "Function Name": "konteks",
+                              "Local Dirtied Blocks": 0,
+                              "Local Hit Blocks": 0,
+                              "Local Read Blocks": 0,
+                              "Local Written Blocks": 0,
+                              "Node Type": "Function Scan",
+                              "Parallel Aware": false,
+                              "Parent Relationship": "InitPlan",
+                              "Plan Rows": 1000,
+                              "Plan Width": 16,
+                              "Shared Dirtied Blocks": 0,
+                              "Shared Hit Blocks": 718,
+                              "Shared Read Blocks": 0,
+                              "Shared Written Blocks": 0,
+                              "Startup Cost": 0.25,
+                              "Subplan Name": "InitPlan 4",
+                              "Temp Read Blocks": 0,
+                              "Temp Written Blocks": 0,
+                              "Total Cost": 10.25
+                            },
+                            {
+                              "Actual Loops": 1,
+                              "Actual Rows": 21,
+                              "Async Capable": false,
+                              "Disabled": false,
+                              "Local Dirtied Blocks": 0,
+                              "Local Hit Blocks": 0,
+                              "Local Read Blocks": 0,
+                              "Local Written Blocks": 0,
+                              "Node Type": "Sort",
+                              "Parallel Aware": false,
+                              "Parent Relationship": "Outer",
+                              "Plan Rows": 41560,
+                              "Plan Width": 66,
+                              "Plans": [
+                                {
+                                  "Actual Loops": 1,
+                                  "Actual Rows": 63118,
+                                  "Alias": "jurnal",
+                                  "Async Capable": false,
+                                  "Disabled": false,
+                                  "Filter": "(perusahaan_id = (InitPlan 4).col1)",
+                                  "Local Dirtied Blocks": 0,
+                                  "Local Hit Blocks": 0,
+                                  "Local Read Blocks": 0,
+                                  "Local Written Blocks": 0,
+                                  "Node Type": "Seq Scan",
+                                  "Parallel Aware": false,
+                                  "Parent Relationship": "Outer",
+                                  "Plan Rows": 41560,
+                                  "Plan Width": 66,
+                                  "Relation Name": "jurnal",
+                                  "Rows Removed by Filter": 20002,
+                                  "Shared Dirtied Blocks": 0,
+                                  "Shared Hit Blocks": 2230,
+                                  "Shared Read Blocks": 0,
+                                  "Shared Written Blocks": 0,
+                                  "Startup Cost": 0,
+                                  "Temp Read Blocks": 0,
+                                  "Temp Written Blocks": 0,
+                                  "Total Cost": 2551
+                                }
+                              ],
+                              "Shared Dirtied Blocks": 0,
+                              "Shared Hit Blocks": 2236,
+                              "Shared Read Blocks": 0,
+                              "Shared Written Blocks": 0,
+                              "Sort Key": [
+                                "jurnal.diposting_pada DESC",
+                                "jurnal.id DESC"
+                              ],
+                              "Sort Method": "top-N heapsort",
+                              "Sort Space Type": "Memory",
+                              "Sort Space Used": 30,
+                              "Startup Cost": 3671.52,
+                              "Temp Read Blocks": 0,
+                              "Temp Written Blocks": 0,
+                              "Total Cost": 3775.42
+                            }
+                          ],
+                          "Shared Dirtied Blocks": 0,
+                          "Shared Hit Blocks": 2236,
+                          "Shared Read Blocks": 0,
+                          "Shared Written Blocks": 0,
+                          "Startup Cost": 3681.77,
+                          "Temp Read Blocks": 0,
+                          "Temp Written Blocks": 0,
+                          "Total Cost": 3681.83
+                        },
+                        {
+                          "Actual Loops": 21,
+                          "Actual Rows": 0,
+                          "Async Capable": false,
+                          "Disabled": false,
+                          "Local Dirtied Blocks": 0,
+                          "Local Hit Blocks": 0,
+                          "Local Read Blocks": 0,
+                          "Local Written Blocks": 0,
+                          "Maximum Storage": 17,
+                          "Node Type": "Materialize",
+                          "Parallel Aware": false,
+                          "Parent Relationship": "Inner",
+                          "Plan Rows": 1,
+                          "Plan Width": 112,
+                          "Plans": [
+                            {
+                              "Actual Loops": 1,
+                              "Actual Rows": 0,
+                              "Async Capable": false,
+                              "Disabled": false,
+                              "Inner Unique": true,
+                              "Join Filter": "((prev.perusahaan_id = b.perusahaan_id) AND (prev.id = b.asal_id))",
+                              "Join Type": "Left",
+                              "Local Dirtied Blocks": 0,
+                              "Local Hit Blocks": 0,
+                              "Local Read Blocks": 0,
+                              "Local Written Blocks": 0,
+                              "Node Type": "Nested Loop",
+                              "Parallel Aware": false,
+                              "Parent Relationship": "Outer",
+                              "Plan Rows": 1,
+                              "Plan Width": 112,
+                              "Plans": [
+                                {
+                                  "Actual Loops": 1,
+                                  "Actual Rows": 0,
+                                  "Alias": "b",
+                                  "Async Capable": false,
+                                  "Disabled": false,
+                                  "Index Cond": "(perusahaan_id = (InitPlan 2).col1)",
+                                  "Index Name": "jurnal_manual_perusahaan_id_pembalik_id_key",
+                                  "Index Searches": 1,
+                                  "Local Dirtied Blocks": 0,
+                                  "Local Hit Blocks": 0,
+                                  "Local Read Blocks": 0,
+                                  "Local Written Blocks": 0,
+                                  "Node Type": "Index Scan",
+                                  "Parallel Aware": false,
+                                  "Parent Relationship": "Outer",
+                                  "Plan Rows": 1,
+                                  "Plan Width": 64,
+                                  "Relation Name": "jurnal_manual",
+                                  "Rows Removed by Index Recheck": 0,
+                                  "Scan Direction": "Forward",
+                                  "Shared Dirtied Blocks": 0,
+                                  "Shared Hit Blocks": 11,
+                                  "Shared Read Blocks": 0,
+                                  "Shared Written Blocks": 0,
+                                  "Startup Cost": 0.14,
+                                  "Temp Read Blocks": 0,
+                                  "Temp Written Blocks": 0,
+                                  "Total Cost": 8.16
+                                },
+                                {
+                                  "Actual Loops": 0,
+                                  "Actual Rows": 0,
+                                  "Async Capable": false,
+                                  "Disabled": false,
+                                  "Local Dirtied Blocks": 0,
+                                  "Local Hit Blocks": 0,
+                                  "Local Read Blocks": 0,
+                                  "Local Written Blocks": 0,
+                                  "Node Type": "Result",
+                                  "One-Time Filter": "((InitPlan 3).col1 = (InitPlan 2).col1)",
+                                  "Parallel Aware": false,
+                                  "Parent Relationship": "Inner",
+                                  "Plan Rows": 1,
+                                  "Plan Width": 96,
+                                  "Plans": [
+                                    {
+                                      "Actual Loops": 0,
+                                      "Actual Rows": 0,
+                                      "Alias": "prev",
+                                      "Async Capable": false,
+                                      "Disabled": false,
+                                      "Index Cond": "(perusahaan_id = (InitPlan 2).col1)",
+                                      "Index Name": "jurnal_manual_pkey",
+                                      "Index Searches": 0,
+                                      "Local Dirtied Blocks": 0,
+                                      "Local Hit Blocks": 0,
+                                      "Local Read Blocks": 0,
+                                      "Local Written Blocks": 0,
+                                      "Node Type": "Index Scan",
+                                      "Parallel Aware": false,
+                                      "Parent Relationship": "Outer",
+                                      "Plan Rows": 1,
+                                      "Plan Width": 96,
+                                      "Relation Name": "jurnal_manual",
+                                      "Rows Removed by Index Recheck": 0,
+                                      "Scan Direction": "Forward",
+                                      "Shared Dirtied Blocks": 0,
+                                      "Shared Hit Blocks": 0,
+                                      "Shared Read Blocks": 0,
+                                      "Shared Written Blocks": 0,
+                                      "Startup Cost": 0.14,
+                                      "Temp Read Blocks": 0,
+                                      "Temp Written Blocks": 0,
+                                      "Total Cost": 8.16
+                                    }
+                                  ],
+                                  "Shared Dirtied Blocks": 0,
+                                  "Shared Hit Blocks": 0,
+                                  "Shared Read Blocks": 0,
+                                  "Shared Written Blocks": 0,
+                                  "Startup Cost": 0.14,
+                                  "Temp Read Blocks": 0,
+                                  "Temp Written Blocks": 0,
+                                  "Total Cost": 8.16
+                                }
+                              ],
+                              "Rows Removed by Join Filter": 0,
+                              "Shared Dirtied Blocks": 0,
+                              "Shared Hit Blocks": 11,
+                              "Shared Read Blocks": 0,
+                              "Shared Written Blocks": 0,
+                              "Startup Cost": 0.29,
+                              "Temp Read Blocks": 0,
+                              "Temp Written Blocks": 0,
+                              "Total Cost": 16.34
+                            }
+                          ],
+                          "Shared Dirtied Blocks": 0,
+                          "Shared Hit Blocks": 11,
+                          "Shared Read Blocks": 0,
+                          "Shared Written Blocks": 0,
+                          "Startup Cost": 0.29,
+                          "Storage": "Memory",
+                          "Temp Read Blocks": 0,
+                          "Temp Written Blocks": 0,
+                          "Total Cost": 16.34
+                        }
+                      ],
+                      "Rows Removed by Join Filter": 0,
+                      "Shared Dirtied Blocks": 0,
+                      "Shared Hit Blocks": 2247,
+                      "Shared Read Blocks": 0,
+                      "Shared Written Blocks": 0,
+                      "Startup Cost": 3682.06,
+                      "Temp Read Blocks": 0,
+                      "Temp Written Blocks": 0,
+                      "Total Cost": 3698.75
+                    },
+                    {
+                      "Actual Loops": 21,
+                      "Actual Rows": 1,
+                      "Async Capable": false,
+                      "Disabled": false,
+                      "Local Dirtied Blocks": 0,
+                      "Local Hit Blocks": 0,
+                      "Local Read Blocks": 0,
+                      "Local Written Blocks": 0,
+                      "Node Type": "Aggregate",
+                      "Parallel Aware": false,
+                      "Parent Relationship": "Inner",
+                      "Partial Mode": "Simple",
+                      "Plan Rows": 1,
+                      "Plan Width": 32,
+                      "Plans": [
+                        {
+                          "Actual Loops": 1,
+                          "Actual Rows": 1,
+                          "Alias": "konteks_4",
+                          "Async Capable": false,
+                          "Disabled": false,
+                          "Function Name": "konteks",
+                          "Local Dirtied Blocks": 0,
+                          "Local Hit Blocks": 0,
+                          "Local Read Blocks": 0,
+                          "Local Written Blocks": 0,
+                          "Node Type": "Function Scan",
+                          "Parallel Aware": false,
+                          "Parent Relationship": "InitPlan",
+                          "Plan Rows": 1000,
+                          "Plan Width": 16,
+                          "Shared Dirtied Blocks": 0,
+                          "Shared Hit Blocks": 9,
+                          "Shared Read Blocks": 0,
+                          "Shared Written Blocks": 0,
+                          "Startup Cost": 0.25,
+                          "Subplan Name": "InitPlan 5",
+                          "Temp Read Blocks": 0,
+                          "Temp Written Blocks": 0,
+                          "Total Cost": 10.25
+                        },
+                        {
+                          "Actual Loops": 21,
+                          "Actual Rows": 2,
+                          "Async Capable": false,
+                          "Disabled": false,
+                          "Local Dirtied Blocks": 0,
+                          "Local Hit Blocks": 0,
+                          "Local Read Blocks": 0,
+                          "Local Written Blocks": 0,
+                          "Node Type": "Sort",
+                          "Parallel Aware": false,
+                          "Parent Relationship": "Outer",
+                          "Plan Rows": 1,
+                          "Plan Width": 25,
+                          "Plans": [
+                            {
+                              "Actual Loops": 21,
+                              "Actual Rows": 2,
+                              "Async Capable": false,
+                              "Disabled": false,
+                              "Local Dirtied Blocks": 0,
+                              "Local Hit Blocks": 0,
+                              "Local Read Blocks": 0,
+                              "Local Written Blocks": 0,
+                              "Node Type": "Result",
+                              "One-Time Filter": "((InitPlan 5).col1 = jurnal.perusahaan_id)",
+                              "Parallel Aware": false,
+                              "Parent Relationship": "Outer",
+                              "Plan Rows": 1,
+                              "Plan Width": 25,
+                              "Plans": [
+                                {
+                                  "Actual Loops": 21,
+                                  "Actual Rows": 2,
+                                  "Alias": "x",
+                                  "Async Capable": false,
+                                  "Disabled": false,
+                                  "Exact Heap Blocks": 21,
+                                  "Filter": "(perusahaan_id = jurnal.perusahaan_id)",
+                                  "Local Dirtied Blocks": 0,
+                                  "Local Hit Blocks": 0,
+                                  "Local Read Blocks": 0,
+                                  "Local Written Blocks": 0,
+                                  "Lossy Heap Blocks": 0,
+                                  "Node Type": "Bitmap Heap Scan",
+                                  "Parallel Aware": false,
+                                  "Parent Relationship": "Outer",
+                                  "Plan Rows": 1,
+                                  "Plan Width": 25,
+                                  "Plans": [
+                                    {
+                                      "Actual Loops": 21,
+                                      "Actual Rows": 2,
+                                      "Async Capable": false,
+                                      "Disabled": false,
+                                      "Index Cond": "(jurnal_id = jurnal.id)",
+                                      "Index Name": "baris_jurnal_pkey",
+                                      "Index Searches": 21,
+                                      "Local Dirtied Blocks": 0,
+                                      "Local Hit Blocks": 0,
+                                      "Local Read Blocks": 0,
+                                      "Local Written Blocks": 0,
+                                      "Node Type": "Bitmap Index Scan",
+                                      "Parallel Aware": false,
+                                      "Parent Relationship": "Outer",
+                                      "Plan Rows": 2,
+                                      "Plan Width": 0,
+                                      "Shared Dirtied Blocks": 0,
+                                      "Shared Hit Blocks": 63,
+                                      "Shared Read Blocks": 0,
+                                      "Shared Written Blocks": 0,
+                                      "Startup Cost": 0,
+                                      "Temp Read Blocks": 0,
+                                      "Temp Written Blocks": 0,
+                                      "Total Cost": 4.43
+                                    }
+                                  ],
+                                  "Recheck Cond": "(jurnal_id = jurnal.id)",
+                                  "Relation Name": "baris_jurnal",
+                                  "Rows Removed by Filter": 0,
+                                  "Rows Removed by Index Recheck": 0,
+                                  "Shared Dirtied Blocks": 0,
+                                  "Shared Hit Blocks": 84,
+                                  "Shared Read Blocks": 0,
+                                  "Shared Written Blocks": 0,
+                                  "Startup Cost": 4.44,
+                                  "Temp Read Blocks": 0,
+                                  "Temp Written Blocks": 0,
+                                  "Total Cost": 12.27
+                                }
+                              ],
+                              "Shared Dirtied Blocks": 0,
+                              "Shared Hit Blocks": 93,
+                              "Shared Read Blocks": 0,
+                              "Shared Written Blocks": 0,
+                              "Startup Cost": 4.44,
+                              "Temp Read Blocks": 0,
+                              "Temp Written Blocks": 0,
+                              "Total Cost": 12.27
+                            }
+                          ],
+                          "Shared Dirtied Blocks": 0,
+                          "Shared Hit Blocks": 96,
+                          "Shared Read Blocks": 0,
+                          "Shared Written Blocks": 0,
+                          "Sort Key": [
+                            "x.urutan"
+                          ],
+                          "Sort Method": "quicksort",
+                          "Sort Space Type": "Memory",
+                          "Sort Space Used": 25,
+                          "Startup Cost": 12.28,
+                          "Temp Read Blocks": 0,
+                          "Temp Written Blocks": 0,
+                          "Total Cost": 12.29
+                        }
+                      ],
+                      "Shared Dirtied Blocks": 0,
+                      "Shared Hit Blocks": 96,
+                      "Shared Read Blocks": 0,
+                      "Shared Written Blocks": 0,
+                      "Startup Cost": 22.55,
+                      "Strategy": "Plain",
+                      "Temp Read Blocks": 0,
+                      "Temp Written Blocks": 0,
+                      "Total Cost": 22.56
+                    }
+                  ],
+                  "Shared Dirtied Blocks": 0,
+                  "Shared Hit Blocks": 2343,
+                  "Shared Read Blocks": 0,
+                  "Shared Written Blocks": 0,
+                  "Startup Cost": 3704.61,
+                  "Temp Read Blocks": 0,
+                  "Temp Written Blocks": 0,
+                  "Total Cost": 4172.61
+                },
+                {
+                  "Actual Loops": 21,
+                  "Actual Rows": 0,
+                  "Async Capable": false,
+                  "Disabled": false,
+                  "Local Dirtied Blocks": 0,
+                  "Local Hit Blocks": 0,
+                  "Local Read Blocks": 0,
+                  "Local Written Blocks": 0,
+                  "Maximum Storage": 17,
+                  "Node Type": "Materialize",
+                  "Parallel Aware": false,
+                  "Parent Relationship": "Inner",
+                  "Plan Rows": 1,
+                  "Plan Width": 96,
+                  "Plans": [
+                    {
+                      "Actual Loops": 1,
+                      "Actual Rows": 0,
+                      "Alias": "m",
+                      "Async Capable": false,
+                      "Disabled": false,
+                      "Index Cond": "(perusahaan_id = (InitPlan 1).col1)",
+                      "Index Name": "jurnal_manual_perusahaan_id_jurnal_id_key",
+                      "Index Searches": 1,
+                      "Local Dirtied Blocks": 0,
+                      "Local Hit Blocks": 0,
+                      "Local Read Blocks": 0,
+                      "Local Written Blocks": 0,
+                      "Node Type": "Index Scan",
+                      "Parallel Aware": false,
+                      "Parent Relationship": "Outer",
+                      "Plan Rows": 1,
+                      "Plan Width": 96,
+                      "Relation Name": "jurnal_manual",
+                      "Rows Removed by Index Recheck": 0,
+                      "Scan Direction": "Forward",
+                      "Shared Dirtied Blocks": 0,
+                      "Shared Hit Blocks": 11,
+                      "Shared Read Blocks": 0,
+                      "Shared Written Blocks": 0,
+                      "Startup Cost": 0.14,
+                      "Temp Read Blocks": 0,
+                      "Temp Written Blocks": 0,
+                      "Total Cost": 8.16
+                    }
+                  ],
+                  "Shared Dirtied Blocks": 0,
+                  "Shared Hit Blocks": 11,
+                  "Shared Read Blocks": 0,
+                  "Shared Written Blocks": 0,
+                  "Startup Cost": 0.14,
+                  "Storage": "Memory",
+                  "Temp Read Blocks": 0,
+                  "Temp Written Blocks": 0,
+                  "Total Cost": 8.17
+                }
+              ],
+              "Rows Removed by Join Filter": 0,
+              "Shared Dirtied Blocks": 0,
+              "Shared Hit Blocks": 2354,
+              "Shared Read Blocks": 0,
+              "Shared Written Blocks": 0,
+              "Startup Cost": 3735.5,
+              "Temp Read Blocks": 0,
+              "Temp Written Blocks": 0,
+              "Total Cost": 4211.9
+            },
+            "Planning": {
+              "Local Dirtied Blocks": 0,
+              "Local Hit Blocks": 0,
+              "Local Read Blocks": 0,
+              "Local Written Blocks": 0,
+              "Shared Dirtied Blocks": 0,
+              "Shared Hit Blocks": 462,
+              "Shared Read Blocks": 1,
+              "Shared Written Blocks": 0,
+              "Temp Read Blocks": 0,
+              "Temp Written Blocks": 0
+            },
+            "Planning Time": 18.333,
+            "Triggers": []
+          }
+        ],
+        "manual_first": [
+          {
+            "Execution Time": 80.165,
+            "Plan": {
+              "Actual Loops": 1,
+              "Actual Rows": 1,
+              "Async Capable": false,
+              "Disabled": false,
+              "Local Dirtied Blocks": 0,
+              "Local Hit Blocks": 0,
+              "Local Read Blocks": 0,
+              "Local Written Blocks": 0,
+              "Node Type": "Limit",
+              "Parallel Aware": false,
+              "Plan Rows": 21,
+              "Plan Width": 306,
+              "Plans": [
+                {
+                  "Actual Loops": 1,
+                  "Actual Rows": 1,
+                  "Async Capable": false,
+                  "Disabled": false,
+                  "Local Dirtied Blocks": 0,
+                  "Local Hit Blocks": 0,
+                  "Local Read Blocks": 0,
+                  "Local Written Blocks": 0,
+                  "Node Type": "Sort",
+                  "Parallel Aware": false,
+                  "Parent Relationship": "Outer",
+                  "Plan Rows": 20781,
+                  "Plan Width": 306,
+                  "Plans": [
+                    {
+                      "Actual Loops": 1,
+                      "Actual Rows": 1,
+                      "Async Capable": false,
+                      "Disabled": false,
+                      "Local Dirtied Blocks": 0,
+                      "Local Hit Blocks": 0,
+                      "Local Read Blocks": 0,
+                      "Local Written Blocks": 0,
+                      "Node Type": "Append",
+                      "Parallel Aware": false,
+                      "Parent Relationship": "Outer",
+                      "Plan Rows": 20781,
+                      "Plan Width": 306,
+                      "Plans": [
+                        {
+                          "Actual Loops": 1,
+                          "Actual Rows": 0,
+                          "Async Capable": false,
+                          "Disabled": false,
+                          "Inner Unique": false,
+                          "Join Filter": "((n.versi > m.versi) AND (n.akar_id = m.akar_id))",
+                          "Join Type": "Anti",
+                          "Local Dirtied Blocks": 0,
+                          "Local Hit Blocks": 0,
+                          "Local Read Blocks": 0,
+                          "Local Written Blocks": 0,
+                          "Node Type": "Nested Loop",
+                          "Parallel Aware": false,
+                          "Parent Relationship": "Member",
+                          "Plan Rows": 1,
+                          "Plan Width": 204,
+                          "Plans": [
+                            {
+                              "Actual Loops": 1,
+                              "Actual Rows": 1,
+                              "Alias": "konteks",
+                              "Async Capable": false,
+                              "Disabled": false,
+                              "Function Name": "konteks",
+                              "Local Dirtied Blocks": 0,
+                              "Local Hit Blocks": 0,
+                              "Local Read Blocks": 0,
+                              "Local Written Blocks": 0,
+                              "Node Type": "Function Scan",
+                              "Parallel Aware": false,
+                              "Parent Relationship": "InitPlan",
+                              "Plan Rows": 1000,
+                              "Plan Width": 16,
+                              "Shared Dirtied Blocks": 0,
+                              "Shared Hit Blocks": 9,
+                              "Shared Read Blocks": 0,
+                              "Shared Written Blocks": 0,
+                              "Startup Cost": 0.25,
+                              "Subplan Name": "InitPlan 1",
+                              "Temp Read Blocks": 0,
+                              "Temp Written Blocks": 0,
+                              "Total Cost": 10.25
+                            },
+                            {
+                              "Actual Loops": 0,
+                              "Actual Rows": 0,
+                              "Alias": "konteks_1",
+                              "Async Capable": false,
+                              "Disabled": false,
+                              "Function Name": "konteks",
+                              "Local Dirtied Blocks": 0,
+                              "Local Hit Blocks": 0,
+                              "Local Read Blocks": 0,
+                              "Local Written Blocks": 0,
+                              "Node Type": "Function Scan",
+                              "Parallel Aware": false,
+                              "Parent Relationship": "InitPlan",
+                              "Plan Rows": 1000,
+                              "Plan Width": 16,
+                              "Shared Dirtied Blocks": 0,
+                              "Shared Hit Blocks": 0,
+                              "Shared Read Blocks": 0,
+                              "Shared Written Blocks": 0,
+                              "Startup Cost": 0.25,
+                              "Subplan Name": "InitPlan 2",
+                              "Temp Read Blocks": 0,
+                              "Temp Written Blocks": 0,
+                              "Total Cost": 10.25
+                            },
+                            {
+                              "Actual Loops": 1,
+                              "Actual Rows": 0,
+                              "Alias": "m",
+                              "Async Capable": false,
+                              "Disabled": false,
+                              "Index Cond": "(perusahaan_id = (InitPlan 1).col1)",
+                              "Index Name": "jurnal_manual_perusahaan_id_akar_id_versi_key",
+                              "Index Searches": 1,
+                              "Local Dirtied Blocks": 0,
+                              "Local Hit Blocks": 0,
+                              "Local Read Blocks": 0,
+                              "Local Written Blocks": 0,
+                              "Node Type": "Index Scan",
+                              "Parallel Aware": false,
+                              "Parent Relationship": "Outer",
+                              "Plan Rows": 1,
+                              "Plan Width": 192,
+                              "Relation Name": "jurnal_manual",
+                              "Rows Removed by Index Recheck": 0,
+                              "Scan Direction": "Forward",
+                              "Shared Dirtied Blocks": 0,
+                              "Shared Hit Blocks": 11,
+                              "Shared Read Blocks": 0,
+                              "Shared Written Blocks": 0,
+                              "Startup Cost": 0.14,
+                              "Temp Read Blocks": 0,
+                              "Temp Written Blocks": 0,
+                              "Total Cost": 8.16
+                            },
+                            {
+                              "Actual Loops": 0,
+                              "Actual Rows": 0,
+                              "Async Capable": false,
+                              "Disabled": false,
+                              "Local Dirtied Blocks": 0,
+                              "Local Hit Blocks": 0,
+                              "Local Read Blocks": 0,
+                              "Local Written Blocks": 0,
+                              "Node Type": "Result",
+                              "One-Time Filter": "((InitPlan 2).col1 = (InitPlan 1).col1)",
+                              "Parallel Aware": false,
+                              "Parent Relationship": "Inner",
+                              "Plan Rows": 1,
+                              "Plan Width": 36,
+                              "Plans": [
+                                {
+                                  "Actual Loops": 0,
+                                  "Actual Rows": 0,
+                                  "Alias": "n",
+                                  "Async Capable": false,
+                                  "Disabled": false,
+                                  "Heap Fetches": 0,
+                                  "Index Cond": "(perusahaan_id = (InitPlan 1).col1)",
+                                  "Index Name": "jurnal_manual_perusahaan_id_akar_id_versi_key",
+                                  "Index Searches": 0,
+                                  "Local Dirtied Blocks": 0,
+                                  "Local Hit Blocks": 0,
+                                  "Local Read Blocks": 0,
+                                  "Local Written Blocks": 0,
+                                  "Node Type": "Index Only Scan",
+                                  "Parallel Aware": false,
+                                  "Parent Relationship": "Outer",
+                                  "Plan Rows": 1,
+                                  "Plan Width": 36,
+                                  "Relation Name": "jurnal_manual",
+                                  "Rows Removed by Index Recheck": 0,
+                                  "Scan Direction": "Forward",
+                                  "Shared Dirtied Blocks": 0,
+                                  "Shared Hit Blocks": 0,
+                                  "Shared Read Blocks": 0,
+                                  "Shared Written Blocks": 0,
+                                  "Startup Cost": 0.14,
+                                  "Temp Read Blocks": 0,
+                                  "Temp Written Blocks": 0,
+                                  "Total Cost": 8.16
+                                }
+                              ],
+                              "Shared Dirtied Blocks": 0,
+                              "Shared Hit Blocks": 0,
+                              "Shared Read Blocks": 0,
+                              "Shared Written Blocks": 0,
+                              "Startup Cost": 0.14,
+                              "Temp Read Blocks": 0,
+                              "Temp Written Blocks": 0,
+                              "Total Cost": 8.16
+                            }
+                          ],
+                          "Rows Removed by Join Filter": 0,
+                          "Shared Dirtied Blocks": 0,
+                          "Shared Hit Blocks": 11,
+                          "Shared Read Blocks": 0,
+                          "Shared Written Blocks": 0,
+                          "Startup Cost": 20.79,
+                          "Temp Read Blocks": 0,
+                          "Temp Written Blocks": 0,
+                          "Total Cost": 36.84
+                        },
+                        {
+                          "Actual Loops": 1,
+                          "Actual Rows": 1,
+                          "Async Capable": false,
+                          "Disabled": false,
+                          "Hash Cond": "(d.id = j.draf_id)",
+                          "Inner Unique": false,
+                          "Join Type": "Anti",
+                          "Local Dirtied Blocks": 0,
+                          "Local Hit Blocks": 0,
+                          "Local Read Blocks": 0,
+                          "Local Written Blocks": 0,
+                          "Node Type": "Hash Join",
+                          "Parallel Aware": false,
+                          "Parent Relationship": "Member",
+                          "Plan Rows": 20780,
+                          "Plan Width": 306,
+                          "Plans": [
+                            {
+                              "Actual Loops": 1,
+                              "Actual Rows": 1,
+                              "Alias": "konteks_2",
+                              "Async Capable": false,
+                              "Disabled": false,
+                              "Function Name": "konteks",
+                              "Local Dirtied Blocks": 0,
+                              "Local Hit Blocks": 0,
+                              "Local Read Blocks": 0,
+                              "Local Written Blocks": 0,
+                              "Node Type": "Function Scan",
+                              "Parallel Aware": false,
+                              "Parent Relationship": "InitPlan",
+                              "Plan Rows": 1000,
+                              "Plan Width": 16,
+                              "Shared Dirtied Blocks": 0,
+                              "Shared Hit Blocks": 9,
+                              "Shared Read Blocks": 0,
+                              "Shared Written Blocks": 0,
+                              "Startup Cost": 0.25,
+                              "Subplan Name": "InitPlan 3",
+                              "Temp Read Blocks": 0,
+                              "Temp Written Blocks": 0,
+                              "Total Cost": 10.25
+                            },
+                            {
+                              "Actual Loops": 1,
+                              "Actual Rows": 1,
+                              "Alias": "konteks_3",
+                              "Async Capable": false,
+                              "Disabled": false,
+                              "Function Name": "konteks",
+                              "Local Dirtied Blocks": 0,
+                              "Local Hit Blocks": 0,
+                              "Local Read Blocks": 0,
+                              "Local Written Blocks": 0,
+                              "Node Type": "Function Scan",
+                              "Parallel Aware": false,
+                              "Parent Relationship": "InitPlan",
+                              "Plan Rows": 1000,
+                              "Plan Width": 16,
+                              "Shared Dirtied Blocks": 0,
+                              "Shared Hit Blocks": 9,
+                              "Shared Read Blocks": 0,
+                              "Shared Written Blocks": 0,
+                              "Startup Cost": 0.25,
+                              "Subplan Name": "InitPlan 4",
+                              "Temp Read Blocks": 0,
+                              "Temp Written Blocks": 0,
+                              "Total Cost": 10.25
+                            },
+                            {
+                              "Actual Loops": 1,
+                              "Actual Rows": 63119,
+                              "Alias": "d",
+                              "Async Capable": false,
+                              "Disabled": false,
+                              "Filter": "((diarsipkan_pada IS NULL) AND (perusahaan_id = (InitPlan 3).col1))",
+                              "Local Dirtied Blocks": 0,
+                              "Local Hit Blocks": 0,
+                              "Local Read Blocks": 0,
+                              "Local Written Blocks": 0,
+                              "Node Type": "Seq Scan",
+                              "Parallel Aware": false,
+                              "Parent Relationship": "Outer",
+                              "Plan Rows": 41560,
+                              "Plan Width": 206,
+                              "Relation Name": "draf",
+                              "Rows Removed by Filter": 20002,
+                              "Shared Dirtied Blocks": 0,
+                              "Shared Hit Blocks": 2691,
+                              "Shared Read Blocks": 0,
+                              "Shared Written Blocks": 0,
+                              "Startup Cost": 0,
+                              "Temp Read Blocks": 0,
+                              "Temp Written Blocks": 0,
+                              "Total Cost": 3721.01
+                            },
+                            {
+                              "Actual Loops": 1,
+                              "Actual Rows": 63118,
+                              "Async Capable": false,
+                              "Disabled": false,
+                              "Hash Batches": 1,
+                              "Hash Buckets": 65536,
+                              "Local Dirtied Blocks": 0,
+                              "Local Hit Blocks": 0,
+                              "Local Read Blocks": 0,
+                              "Local Written Blocks": 0,
+                              "Node Type": "Hash",
+                              "Original Hash Batches": 1,
+                              "Original Hash Buckets": 65536,
+                              "Parallel Aware": false,
+                              "Parent Relationship": "Inner",
+                              "Peak Memory Usage": 4457,
+                              "Plan Rows": 41560,
+                              "Plan Width": 32,
+                              "Plans": [
+                                {
+                                  "Actual Loops": 1,
+                                  "Actual Rows": 63118,
+                                  "Async Capable": false,
+                                  "Disabled": false,
+                                  "Local Dirtied Blocks": 0,
+                                  "Local Hit Blocks": 0,
+                                  "Local Read Blocks": 0,
+                                  "Local Written Blocks": 0,
+                                  "Node Type": "Result",
+                                  "One-Time Filter": "((InitPlan 4).col1 = (InitPlan 3).col1)",
+                                  "Parallel Aware": false,
+                                  "Parent Relationship": "Outer",
+                                  "Plan Rows": 41560,
+                                  "Plan Width": 32,
+                                  "Plans": [
+                                    {
+                                      "Actual Loops": 1,
+                                      "Actual Rows": 63118,
+                                      "Alias": "j",
+                                      "Async Capable": false,
+                                      "Disabled": false,
+                                      "Filter": "(perusahaan_id = (InitPlan 3).col1)",
+                                      "Local Dirtied Blocks": 0,
+                                      "Local Hit Blocks": 0,
+                                      "Local Read Blocks": 0,
+                                      "Local Written Blocks": 0,
+                                      "Node Type": "Seq Scan",
+                                      "Parallel Aware": false,
+                                      "Parent Relationship": "Outer",
+                                      "Plan Rows": 41560,
+                                      "Plan Width": 32,
+                                      "Relation Name": "jurnal",
+                                      "Rows Removed by Filter": 20002,
+                                      "Shared Dirtied Blocks": 0,
+                                      "Shared Hit Blocks": 1512,
+                                      "Shared Read Blocks": 0,
+                                      "Shared Written Blocks": 0,
+                                      "Startup Cost": 0,
+                                      "Temp Read Blocks": 0,
+                                      "Temp Written Blocks": 0,
+                                      "Total Cost": 2551
+                                    }
+                                  ],
+                                  "Shared Dirtied Blocks": 0,
+                                  "Shared Hit Blocks": 1521,
+                                  "Shared Read Blocks": 0,
+                                  "Shared Written Blocks": 0,
+                                  "Startup Cost": 0,
+                                  "Temp Read Blocks": 0,
+                                  "Temp Written Blocks": 0,
+                                  "Total Cost": 2551
+                                }
+                              ],
+                              "Shared Dirtied Blocks": 0,
+                              "Shared Hit Blocks": 1521,
+                              "Shared Read Blocks": 0,
+                              "Shared Written Blocks": 0,
+                              "Startup Cost": 2551,
+                              "Temp Read Blocks": 0,
+                              "Temp Written Blocks": 0,
+                              "Total Cost": 2551
+                            }
+                          ],
+                          "Shared Dirtied Blocks": 0,
+                          "Shared Hit Blocks": 4212,
+                          "Shared Read Blocks": 0,
+                          "Shared Written Blocks": 0,
+                          "Startup Cost": 3091,
+                          "Temp Read Blocks": 0,
+                          "Temp Written Blocks": 0,
+                          "Total Cost": 7152.29
+                        }
+                      ],
+                      "Shared Dirtied Blocks": 0,
+                      "Shared Hit Blocks": 4223,
+                      "Shared Read Blocks": 0,
+                      "Shared Written Blocks": 0,
+                      "Startup Cost": 20.79,
+                      "Subplans Removed": 0,
+                      "Temp Read Blocks": 0,
+                      "Temp Written Blocks": 0,
+                      "Total Cost": 7293.03
+                    }
+                  ],
+                  "Shared Dirtied Blocks": 0,
+                  "Shared Hit Blocks": 4226,
+                  "Shared Read Blocks": 0,
+                  "Shared Written Blocks": 0,
+                  "Sort Key": [
+                    "m.waktu DESC",
+                    "m.id DESC",
+                    "('manual'::text)"
+                  ],
+                  "Sort Method": "quicksort",
+                  "Sort Space Type": "Memory",
+                  "Sort Space Used": 25,
+                  "Startup Cost": 7853.32,
+                  "Temp Read Blocks": 0,
+                  "Temp Written Blocks": 0,
+                  "Total Cost": 7905.27
+                }
+              ],
+              "Shared Dirtied Blocks": 0,
+              "Shared Hit Blocks": 4226,
+              "Shared Read Blocks": 0,
+              "Shared Written Blocks": 0,
+              "Startup Cost": 7853.32,
+              "Temp Read Blocks": 0,
+              "Temp Written Blocks": 0,
+              "Total Cost": 7853.37
+            },
+            "Planning": {
+              "Local Dirtied Blocks": 0,
+              "Local Hit Blocks": 0,
+              "Local Read Blocks": 0,
+              "Local Written Blocks": 0,
+              "Shared Dirtied Blocks": 0,
+              "Shared Hit Blocks": 100,
+              "Shared Read Blocks": 0,
+              "Shared Written Blocks": 0,
+              "Temp Read Blocks": 0,
+              "Temp Written Blocks": 0
+            },
+            "Planning Time": 0.489,
+            "Triggers": []
+          }
+        ]
+      },
+      "scope": "actual tenant RLS; unchanged SQL; no added indexes"
+    }
+  },
+  {
+    "kind": "SCALE_REPORT_SQL",
+    "data": {
+      "error": null,
+      "kind": "balance",
+      "ms": 4102.986,
+      "scope": "exact Rust DAO SQL as tenant on native PG; not HTTP/Rust ingress latency",
+      "valid": true
+    }
+  },
+  {
+    "kind": "SCALE_REPORT_SQL",
+    "data": {
+      "error": null,
+      "kind": "cash",
+      "ms": 3860.761,
+      "scope": "exact Rust DAO SQL as tenant on native PG; not HTTP/Rust ingress latency",
+      "valid": true
+    }
+  },
+  {
+    "kind": "SCALE_COLD",
+    "data": {
+      "actual_route": "/jurnal-manual",
+      "bytes": 80257,
+      "case": "manual_first",
+      "connect_ms": 19.490250000103515,
+      "connects": 4,
+      "data_ms": 1050.6132980000302,
+      "error": null,
+      "ms": 1052.111,
+      "shell_ms": 31.90350900001704,
+      "slow_sql": [
+        {
+          "ms": 594.511,
+          "sha256": "51582d2b3839cb5648207c88cde481782160a0d69f1f995673479cd5e85b15df"
+        }
+      ],
+      "sql_calls": 32,
+      "sql_ms": 940.9100230001286,
+      "status": 200,
+      "valid": true
+    }
+  },
+  {
+    "kind": "SCALE_WARM",
+    "data": {
+      "case": "manual_first",
+      "connects": [
+        3
+      ],
+      "errors": 0,
+      "max_ms": 976.797,
+      "median_connect_ms": 9.641,
+      "median_sql_ms": 207.005,
+      "n": 5,
+      "over_1s": 0,
+      "p50_ms": 388.764,
+      "p95_ms": 976.797,
+      "p99_ms": 976.797,
+      "payload_max": 80257,
+      "requests_per_second": 2.014,
+      "seconds": 2.483,
+      "sql_calls": [
+        31,
+        32
+      ],
+      "statuses": {
+        "200": 5
+      }
+    }
+  },
+  {
+    "kind": "SCALE_COLD",
+    "data": {
+      "actual_route": "/jurnal-umum",
+      "bytes": 97946,
+      "case": "journal_first",
+      "connect_ms": 44.710896999959004,
+      "connects": 3,
+      "data_ms": 395.14384399990377,
+      "error": null,
+      "ms": 396.894,
+      "shell_ms": 7.444845999998506,
+      "slow_sql": [],
+      "sql_calls": 34,
+      "sql_ms": 240.42551299999104,
+      "status": 200,
+      "valid": true
+    }
+  },
+  {
+    "kind": "SCALE_WARM",
+    "data": {
+      "case": "journal_first",
+      "connects": [
+        3
+      ],
+      "errors": 0,
+      "max_ms": 472.366,
+      "median_connect_ms": 8.804,
+      "median_sql_ms": 324.756,
+      "n": 5,
+      "over_1s": 0,
+      "p50_ms": 394.646,
+      "p95_ms": 472.366,
+      "p99_ms": 472.366,
+      "payload_max": 97946,
+      "requests_per_second": 2.507,
+      "seconds": 1.994,
+      "sql_calls": [
+        34
+      ],
+      "statuses": {
+        "200": 5
+      }
+    }
+  },
+  {
+    "kind": "SCALE_COLD",
+    "data": {
+      "actual_route": "/jurnal-umum",
+      "bytes": 98002,
+      "case": "journal_deep",
+      "connect_ms": 8.237845000053312,
+      "connects": 3,
+      "data_ms": 404.63668899997174,
+      "error": null,
+      "ms": 405.462,
+      "shell_ms": 7.79830999999831,
+      "slow_sql": [],
+      "sql_calls": 34,
+      "sql_ms": 229.60442200030684,
+      "status": 200,
+      "valid": true
+    }
+  },
+  {
+    "kind": "SCALE_WARM",
+    "data": {
+      "case": "journal_deep",
+      "connects": [
+        3
+      ],
+      "errors": 0,
+      "max_ms": 469.151,
+      "median_connect_ms": 8.883,
+      "median_sql_ms": 293.882,
+      "n": 5,
+      "over_1s": 0,
+      "p50_ms": 414.501,
+      "p95_ms": 469.151,
+      "p99_ms": 469.151,
+      "payload_max": 98002,
+      "requests_per_second": 2.354,
+      "seconds": 2.124,
+      "sql_calls": [
+        34
+      ],
+      "statuses": {
+        "200": 5
+      }
+    }
+  },
+  {
+    "kind": "SCALE_COLD",
+    "data": {
+      "actual_route": "/buku-besar",
+      "bytes": 134541,
+      "case": "ledger",
+      "connect_ms": 10.56846099993436,
+      "connects": 3,
+      "data_ms": 900.2183879999848,
+      "error": null,
+      "ms": 901.121,
+      "shell_ms": 67.84820899997612,
+      "slow_sql": [
+        {
+          "ms": 475.284,
+          "sha256": "d9e4358f0df4c3fe2c99899106e72ff2c139dd896d9ee44d49033210dfdb8fca"
+        }
+      ],
+      "sql_calls": 41,
+      "sql_ms": 775.6793059999154,
+      "status": 200,
+      "valid": true
+    }
+  },
+  {
+    "kind": "SCALE_WARM",
+    "data": {
+      "case": "ledger",
+      "connects": [
+        3
+      ],
+      "errors": 0,
+      "max_ms": 901.536,
+      "median_connect_ms": 9.111,
+      "median_sql_ms": 774.334,
+      "n": 5,
+      "over_1s": 0,
+      "p50_ms": 899.116,
+      "p95_ms": 901.536,
+      "p99_ms": 901.536,
+      "payload_max": 134541,
+      "requests_per_second": 1.112,
+      "seconds": 4.496,
+      "sql_calls": [
+        41
+      ],
+      "statuses": {
+        "200": 5
+      }
+    }
+  },
+  {
+    "kind": "SCALE_PROFILE",
+    "data": {
+      "case": "one warm journal request; async caller profile excludes worker-thread CPU attribution",
+      "ms": 403.572,
+      "profile": "         6249 function calls (6194 primitive calls) in 0.404 seconds\n\n   Ordered by: cumulative time\n   List reduced from 655 to 18 due to restriction <18>\n\n   ncalls  tottime  percall  cumtime  percall filename:lineno(function)\n       28    0.000    0.000    0.402    0.014 base_events.py:1859(_run_once)\n       28    0.000    0.000    0.397    0.014 selectors.py:451(select)\n       28    0.397    0.014    0.397    0.014 {method 'poll' of 'select.epoll' objects}\n       62    0.000    0.000    0.005    0.000 events.py:82(_run)\n    66/62    0.000    0.000    0.005    0.000 {method 'run' of '_contextvars.Context' objects}\n       10    0.000    0.000    0.003    0.000 capacity124.py:120(request)\n       10    0.000    0.000    0.003    0.000 _client.py:1751(get)\n       10    0.000    0.000    0.003    0.000 _client.py:1485(request)\n       25    0.000    0.000    0.003    0.000 _tasks.py:322(_run_coro)\n       10    0.000    0.000    0.002    0.000 _client.py:1594(send)\n       10    0.000    0.000    0.002    0.000 _client.py:1645(_send_handling_auth)\n       10    0.000    0.000    0.002    0.000 _client.py:1679(_send_handling_redirects)\n       10    0.000    0.000    0.002    0.000 _client.py:1717(_send_single_request)\n       10    0.000    0.000    0.002    0.000 asgi.py:99(handle_async_request)\n        6    0.000    0.000    0.002    0.000 base.py:144(coro)\n        6    0.000    0.000    0.001    0.000 header_navigasi.py:23(__call__)\n        6    0.000    0.000    0.001    0.000 list_paging.py:72(__call__)\n        9    0.000    0.000    0.001    0.000 capacity124.py:135(http_cases)\n\n\n"
+    }
+  },
+  {
+    "kind": "SCALE_LOADER_PROFILE",
+    "data": {
+      "profile": "         152715 function calls (152680 primitive calls) in 0.399 seconds\n\n   Ordered by: cumulative time\n   List reduced from 565 to 22 due to restriction <22>\n\n   ncalls  tottime  percall  cumtime  percall filename:lineno(function)\n        1    0.000    0.000    0.399    0.399 capacity124.py:148(loader)\n        1    0.000    0.000    0.292    0.292 jurnal_umum_gate.py:13(ready)\n        1    0.000    0.000    0.273    0.273 jurnal_berulang_gate.py:15(ready)\n        1    0.000    0.000    0.273    0.273 nomor_jurnal_gate.py:25(ready)\n        1    0.000    0.000    0.273    0.273 biaya_dimuka_gate.py:17(ready)\n        1    0.000    0.000    0.273    0.273 biaya_dimuka_koreksi_gate.py:17(ready)\n        1    0.000    0.000    0.273    0.273 biaya_dimuka_penanggung_gate.py:17(ready)\n        1    0.000    0.000    0.273    0.273 otomasi_perusahaan_gate.py:19(ready)\n        1    0.000    0.000    0.273    0.273 berulang_perusahaan_gate.py:16(ready)\n        1    0.000    0.000    0.273    0.273 penawaran_gate.py:20(ready)\n        1    0.000    0.000    0.273    0.273 pemesanan_gate.py:21(ready)\n        1    0.000    0.000    0.273    0.273 dp_pemesanan_gate.py:22(ready)\n        1    0.000    0.000    0.273    0.273 pengiriman_gate.py:31(ready)\n        1    0.000    0.000    0.273    0.273 penjualan47_gate.py:20(ready)\n        1    0.000    0.000    0.273    0.273 biaya_berulang58_gate.py:14(ready)\n        1    0.000    0.000    0.273    0.273 biaya_berulang59_gate.py:12(ready)\n        1    0.000    0.000    0.273    0.273 pembelian_ppn60_gate.py:11(ready)\n        1    0.000    0.000    0.273    0.273 rekonsiliasi_bank_gate.py:33(ready)\n        1    0.000    0.000    0.273    0.273 aset_gate62.py:27(ready)\n        1    0.000    0.000    0.273    0.273 aset_gate62.py:18(contract)\n        1    0.000    0.000    0.273    0.273 financial_startup74.py:65(installed)\n        1    0.000    0.000    0.273    0.273 financial_startup74.py:58(ready)\n\n\n",
+      "scope": "same authorized gate and business loader on caller thread, HTML rendering excluded"
+    }
+  },
+  {
+    "kind": "SCALE_CONCURRENCY",
+    "data": {
+      "closed_loop_no_think_time": true,
+      "concurrency": 1,
+      "connects": [
+        3
+      ],
+      "errors": 0,
+      "max_ms": 913.169,
+      "median_connect_ms": 8.546,
+      "median_sql_ms": 292.756,
+      "n": 20,
+      "over_1s": 0,
+      "p50_ms": 408.617,
+      "p95_ms": 910.573,
+      "p99_ms": 913.169,
+      "payload_max": 134541,
+      "requests_per_second": 1.818,
+      "resources_after": {
+        "cpu_usec": 522637444,
+        "memory": 419803136,
+        "throttled_usec": 16963349
+      },
+      "resources_before": {
+        "cpu_usec": 517139627,
+        "memory": 420257792,
+        "throttled_usec": 11167342
+      },
+      "roles": 2,
+      "seconds": 11,
+      "sql_calls": [
+        31,
+        34,
+        36,
+        41
+      ],
+      "sql_source": "real application GETs and RLS; local socket; no network RTT",
+      "statuses": {
+        "200": 20
+      }
+    }
+  },
+  {
+    "kind": "SCALE_CONCURRENCY",
+    "data": {
+      "closed_loop_no_think_time": true,
+      "concurrency": 5,
+      "connects": [
+        2,
+        3,
+        4
+      ],
+      "errors": 1,
+      "max_ms": 10795.696,
+      "median_connect_ms": 182.052,
+      "median_sql_ms": 4693.784,
+      "n": 20,
+      "over_1s": 20,
+      "p50_ms": 6406.749,
+      "p95_ms": 9703.73,
+      "p99_ms": 10795.696,
+      "payload_max": 134541,
+      "requests_per_second": 0.816,
+      "resources_after": {
+        "cpu_usec": 534880602,
+        "memory": 244748288,
+        "throttled_usec": 50888370
+      },
+      "resources_before": {
+        "cpu_usec": 522637778,
+        "memory": 419803136,
+        "throttled_usec": 16963349
+      },
+      "roles": 2,
+      "seconds": 24.495,
+      "sql_calls": [
+        30,
+        31,
+        32,
+        33,
+        34,
+        35,
+        36,
+        41,
+        42
+      ],
+      "sql_source": "real application GETs and RLS; local socket; no network RTT",
+      "statuses": {
+        "200": 20
+      }
+    }
+  },
+  {
+    "kind": "SCALE_STOP",
+    "data": {
+      "after_concurrency": 5,
+      "reason": "error or p95 over10s capacity threshold"
+    }
+  },
+  {
+    "kind": "FOCUSED_RESULT",
+    "data": {
+      "beta_changed": false,
+      "checks": [
+        "canonical seed balanced lajur_pilot_a",
+        "RLS seed isolation lajur_pilot_a",
+        "canonical seed balanced lajur_pilot_b",
+        "RLS seed isolation lajur_pilot_b"
+      ],
+      "full_ci": false,
+      "limits": [
+        "Owned .5CPU/500MB combines application, PostgreSQL and test client unlike separate hosted services",
+        "Two existing human principals, concurrent virtual clients; not100 distinct people/tenants",
+        "Canonical legacy journal growth; commercial documents/assets/stock remain the original small fixture, not a mixed million-row workload",
+        "Cold means process/metadata first access, not OS cache eviction",
+        "Warm5 and burst20-100 observations are exploratory, not stable p99/SLA proof",
+        "No interactive browser, network RTT, real TLS or Rust report proxy claimed",
+        "1million/10million and heavy full-module scales remain unmeasured"
+      ],
+      "peak_active": 6,
+      "peak_connections": 8,
+      "peak_idle_transaction": 5,
+      "peak_lock_waits": 0,
+      "peak_memory_bytes": 499998720,
+      "pg_after": {
+        "blocks_hit": 151215546,
+        "blocks_read": 3504,
+        "commits": 2719,
+        "database_bytes": 174143167,
+        "deadlocks": 0,
+        "rollbacks": 24,
+        "temp_bytes": 384729237,
+        "temp_files": 62
+      },
+      "pg_before": {
+        "blocks_hit": 148480499,
+        "blocks_read": 2288,
+        "commits": 1033,
+        "database_bytes": 175273663,
+        "deadlocks": 0,
+        "rollbacks": 23,
+        "temp_bytes": 113952158,
+        "temp_files": 20
+      },
+      "seed_seconds": 475.23,
+      "seeded": {
+        "lajur_pilot_a": 63110,
+        "lajur_pilot_b": 20000
+      },
+      "status": "VERIFIED_INITIAL_CAPACITY_MEASUREMENT_NOT_FULL_SCALE_MATRIX"
+    }
+  }
+]

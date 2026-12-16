@@ -1,0 +1,11 @@
+{
+  "runtime": "dbcda8ede36e9d6091329b7be7a7d79f0c96097d",
+  "runtime_tree": "9e1376804bc8515177a72725188d23b12e6fac24",
+  "diagnostic": "f9f39f4c21d3813df25c3f648a4539c681b021dc",
+  "diagnostic_tree": "c2ef7902524b2428b2835b2c1445a2dc9d1d5f7f",
+  "matched": 648,
+  "differences": [],
+  "extra_core_files": [],
+  "scope": "Application/backend/frontend/contracts/migrations plus PGimage/requirements, not QA scripts or GitHub workflows",
+  "beta_written": false
+}
