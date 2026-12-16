@@ -27,8 +27,8 @@ def run(ctx):
   seeds[role]=dict(actor=actor,company=company);seeded[role]=[]
   with ctx['connect'](role)as c:
    c.execute('SET statement_timeout=12000')
-   while len(seeded[role])<target and time.monotonic()-seed_start<(40 if role.endswith('_a')else55):
-    size=10 if not seeded[role]else100 if len(seeded[role])<110 else1000
+   while len(seeded[role])<target and time.monotonic()-seed_start<(40 if role.endswith('_a')else 55):
+    size=10 if not seeded[role]else 100 if len(seeded[role])<110 else 1000
     ids=[uuid4()for _ in range(min(size,target-len(seeded[role])))]
     began=time.monotonic()
     try:
@@ -157,4 +157,4 @@ def run(ctx):
   finally:stop.set();thread.join(3);identity_pool118.close_idle()
  after_db=stats()
  with ctx['setup'].admin()as c:c.execute('DELETE FROM lajur.sesi WHERE id_hash=ANY(%s)',(owned_sessions,))
- emit('FOCUSED_RESULT',dict(status='VERIFIED_INITIAL_CAPACITY_MEASUREMENT_NOT_FULL_SCALE_MATRIX',seeded={k:len(v)for k,v in seeded.items()},seed_seconds=seed_seconds,checks=checks,pg_before=before_db,pg_after=after_db,peak_connections=max((x['connections']for x in resource_samples),default=0),peak_active=max((x['active']for x in resource_samples),default=0),peak_memory_bytes=max((x['memory']for x in resource_samples),default=0),peak_lock_waits=max((x['lock_waits']for x in resource_samples),default=0),peak_idle_transaction=max((x['idle_tx']for x in resource_samples),default=0),beta_changed=False,full_ci=False,limits=['Owned .5CPU/500MB combines application, PostgreSQL and test client unlike separate hosted services','Two existing human principals, concurrent virtual clients; not100 distinct people/tenants','Generated posted legacy manual journals only; not a full mixed million-row business workload','Cold means process/metadata first access, not OS cache eviction','Warm5 and burst20-100 observations are exploratory, not stable p99/SLA proof','No interactive browser, network RTT, real TLS or Rust report proxy claimed','1million/10million and heavy full-module scales remain unmeasured']),flush=True)
+ emit('FOCUSED_RESULT',dict(status='VERIFIED_INITIAL_CAPACITY_MEASUREMENT_NOT_FULL_SCALE_MATRIX',seeded={k:len(v)for k,v in seeded.items()},seed_seconds=seed_seconds,checks=checks,pg_before=before_db,pg_after=after_db,peak_connections=max((x['connections']for x in resource_samples),default=0),peak_active=max((x['active']for x in resource_samples),default=0),peak_memory_bytes=max((x['memory']for x in resource_samples),default=0),peak_lock_waits=max((x['lock_waits']for x in resource_samples),default=0),peak_idle_transaction=max((x['idle_tx']for x in resource_samples),default=0),beta_changed=False,full_ci=False,limits=['Owned .5CPU/500MB combines application, PostgreSQL and test client unlike separate hosted services','Two existing human principals, concurrent virtual clients; not100 distinct people/tenants','Generated posted legacy manual journals only; not a full mixed million-row business workload','Cold means process/metadata first access, not OS cache eviction','Warm5 and burst20-100 observations are exploratory, not stable p99/SLA proof','No interactive browser, network RTT, real TLS or Rust report proxy claimed','1million/10million and heavy full-module scales remain unmeasured']))
