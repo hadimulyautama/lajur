@@ -1,0 +1,61 @@
+{
+  "status": "RELEASED",
+  "pr": 124,
+  "commit": "43119d33678985820b2dbaa59d133231d139ffae",
+  "tree": "38fa40f7d9688787bf6480895767a6975a5b6a15",
+  "deployment": "eb52f532-d57a-4433-b39e-8b64935967d6",
+  "railway": "SUCCESS/online 1/1, no warnings/critical",
+  "source": {
+    "repo": "hadimulyautama/lajur",
+    "branch": "diag/worker-metadata100",
+    "commitSha": "43119d33678985820b2dbaa59d133231d139ffae"
+  },
+  "staged": null,
+  "workflow": "commitChanges/d88245f4-e0cc-4040-83ea-4ea6406ff50b/12c294e6-51f3-45a8-836b-5957ec3d2cd8",
+  "https": [
+    {
+      "path": "/health",
+      "status": 200,
+      "sha256": "2689367b205c16ce32ed4200942b8b8b1e262dfc70d9bc9fbc77c49699a4f1df",
+      "bytes": 2,
+      "body": "ok"
+    },
+    {
+      "path": "/login",
+      "status": 200,
+      "sha256": "8626b0046e4f73c342444048e9a7611e798a482ace0ca322ab1874b8e3f7e77f",
+      "bytes": 4144,
+      "password_field": true
+    }
+  ],
+  "workers": [
+    {
+      "at": "2026-12-16 16:10:37.268",
+      "message": "INFO:     aset62_tick_completed {'selected': 0, 'committed': 0, 'failed': 0, 'conflicts': 0, 'errors': 0, 'timed_out': False, 'phase': 'complete', 'metadata_ms': 1390.272, 'eligible_roles': 2, 'scanned_roles': 2, 'health_updates': 2, 'health_errors': 0}"
+    },
+    {
+      "at": "2026-12-16 16:10:37.131",
+      "message": "INFO:     recurring41_tick_completed {'selected': 0, 'committed': 0, 'failed': 0, 'conflicts': 0, 'errors': 0, 'timed_out': False, 'phase': 'complete', 'metadata_ms': 1379.78, 'eligible_roles': 2, 'scanned_roles': 2, 'health_updates': 2, 'health_errors': 0}"
+    },
+    {
+      "at": "2026-12-16 16:10:37.130",
+      "message": "INFO:     biaya58_tick_completed {'selected': 0, 'committed': 0, 'failed': 0, 'conflicts': 0, 'errors': 0, 'timed_out': False, 'phase': 'complete', 'metadata_ms': 1383.71, 'eligible_roles': 2, 'scanned_roles': 2, 'health_updates': 2, 'health_errors': 0}"
+    },
+    {
+      "at": "2026-12-16 16:10:37.129",
+      "message": "INFO:     prepaid41_tick_completed {'selected': 0, 'committed': 0, 'failed': 0, 'conflicts': 0, 'errors': 0, 'timed_out': False, 'phase': 'complete', 'metadata_ms': 1373.352, 'eligible_roles': 2, 'scanned_roles': 2, 'health_updates': 2, 'health_errors': 0}"
+    }
+  ],
+  "metrics": {
+    "p95_reduction_percent": 35.97179254675428,
+    "p50_reduction_percent": 18.741255658294143,
+    "baseline_cpu_seconds": 19.025327,
+    "candidate_cpu_seconds": 14.527456,
+    "cpu_reduction_percent": 23.64149115544768
+  },
+  "schema": "0076 unchanged; app-only source patch; no DB rollout",
+  "hosted_authenticated_ui": "NOT VERIFIED; no authenticated official browser session. Actual application ASGI entry/pager/panel proof is synthetic, not hosted browser.",
+  "cleanup": "49838454847 and native owned fixture/volume/image cleanup successful; heavy test slot free",
+  "full_ci": false,
+  "next": "25-read Book SUMMARY_SQL57014 remains; no new data/permissions/infra authorized"
+}
