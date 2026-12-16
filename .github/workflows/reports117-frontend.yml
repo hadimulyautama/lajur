@@ -16,7 +16,7 @@ jobs:
       - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
         with:
           ref: ${{ github.sha }}
-          fetch-depth: 8
+          fetch-depth: 12
           persist-credentials: false
       - name: Verify scoped frontend delta
         run: |
@@ -33,16 +33,34 @@ jobs:
           assert original.split(marker)[0]==current.split(marker)[0]
           for path in ('frontend/src/report-catalog/main.tsx','frontend/src/report-catalog/App.tsx','frontend/package-lock.json','frontend/package.json'):
             assert subprocess.check_output(['git','show',old+':'+path])==Path(path).read_bytes()
-          print('Reuse six passed cases from49721319755; unchanged source/config bound. Retry only corrected failed link-name assertion, then unpassed build.')
+          assert subprocess.check_output(['git','show','b79c6bc0a31a6328f0af83f849795df79dc831ed:frontend/src/report-catalog/App.test.tsx'])==Path('frontend/src/report-catalog/App.test.tsx').read_bytes()
+          print('Reuse six passed cases49721319755 and corrected positive case/build49721936877; exact frontend source/config unchanged. Compile the artifact needed for NEW real-browser React-mount delta only.')
           PY
-      - name: Run catalogue tests only and compile release artifact
+      - name: Build identical catalogue artifact for the new browser delta
         env:
           NODE_NAME: lajur-report117-node-${{ github.run_id }}-${{ github.run_attempt }}
         run: |
+          mkdir -m 755 "$RUNNER_TEMP/report117-dist"
           docker run --rm --name "$NODE_NAME" --label "lajur.qa.run=$GITHUB_RUN_ID" --cpus 2 --memory 4g --user "$(id -u):$(id -g)" \
             --mount "type=bind,source=$GITHUB_WORKSPACE,target=/src,readonly" \
+            --mount "type=bind,source=$RUNNER_TEMP/report117-dist,target=/out" \
             docker.io/library/node@sha256:43aeff40f4afc22e83f7589a2f37e111cff5ca84529571f1c8415bcc5fcc21b2 \
-            sh -ec 'cp -a /src/frontend /tmp/frontend; cd /tmp/frontend; npm ci --ignore-scripts --cache /tmp/report117-npm-cache; npm test -- src/report-catalog/App.test.tsx -t '"'"'keeps existing Neraca'"'"'; npm run build'
+            sh -ec 'cp -a /src/frontend /tmp/frontend; cd /tmp/frontend; npm ci --ignore-scripts --cache /tmp/report117-npm-cache; npm run build; cp -a dist/. /out/'
+      - name: Verify compiled React cards after mount using official runner Chrome
+        run: |
+          python3 -m venv "$RUNNER_TEMP/report117-browser"
+          "$RUNNER_TEMP/report117-browser/bin/pip" install -r rebuild/requirements.txt playwright==1.56.0
+          export CHROME_BIN="$(command -v google-chrome)"
+          test -x "$CHROME_BIN"
+          "$RUNNER_TEMP/report117-browser/bin/python" -B rebuild/qa/reports117/browser.py --dist "$RUNNER_TEMP/report117-dist" --out "$RUNNER_TEMP/report117-browser-evidence"
+      - name: Retain synthetic compiled React evidence
+        if: always()
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        with:
+          name: report117-react-${{ github.sha }}
+          path: ${{ runner.temp }}/report117-browser-evidence
+          retention-days: 1
+          if-no-files-found: ignore
       - name: Verify job-owned container cleanup
         if: always()
         env:
@@ -53,4 +71,13 @@ jobs:
             docker rm -f -v "$NODE_NAME"
           fi
           test -z "$(docker ps -aq --filter "name=^/$NODE_NAME$")"
-          echo 'OWNED_REPORT117_CONTAINER_AND_TEMP_BUILD_REMOVED'
+          python3 - <<'PY'
+          import os,shutil
+          from pathlib import Path
+          root=Path(os.environ['RUNNER_TEMP']).resolve()
+          for name in ('report117-dist','report117-browser'):
+            p=root/name
+            assert not p.is_symlink() and p.parent==root
+            if p.is_dir():shutil.rmtree(p)
+          print('OWNED_REPORT117_CONTAINER_AND_TEMP_BUILD_REMOVED')
+          PY

@@ -43,7 +43,7 @@ class Reports(unittest.TestCase):
    self.assertNotIn('/persediaan/kartu-stok',Links(inventory.header(current)).links)
   self.assertFalse(Links(inventory.header('kartu-stok')).links)
  def test_catalogue_http_preserves_existing_targets_and_filters(self):
-  flags={name:'1'for name in ('LAJUR_POSTING_ENABLED','LAJUR_KONTAK_ENABLED','LAJUR_PRODUK_ENABLED','LAJUR_JURNAL_MANUAL_ENABLED','LAJUR_FAKTUR_JASA_ENABLED','LAJUR_PERSEDIAAN_ENABLED','LAJUR_DOKUMEN_BIAYA_ENABLED','LAJUR_BIAYA_TERUTANG_ENABLED','LAJUR_REPORTS76_ENABLED')}
+  flags={name:'1'for name in ('LAJUR_POSTING_ENABLED','LAJUR_KONTAK_ENABLED','LAJUR_PRODUK_ENABLED','LAJUR_PAJAK_ENABLED','LAJUR_JURNAL_MANUAL_ENABLED','LAJUR_FAKTUR_JASA_ENABLED','LAJUR_PERSEDIAAN_ENABLED','LAJUR_DOKUMEN_BIAYA_ENABLED','LAJUR_BIAYA_TERUTANG_ENABLED','LAJUR_REPORTS76_ENABLED')}
   flags.update(ENV)
   # Authentication and company-header fixture only; report/financial SQL is not run.
   with patch.dict(os.environ,flags),patch.object(web,'_session',return_value=SESSION),patch.object(web,'_page',side_effect=lambda title,body,active:HTMLResponse(body)):
@@ -54,7 +54,7 @@ class Reports(unittest.TestCase):
    response=client.get('/laporan')
    self.assertEqual(response.status_code,200)
    links=Links(response.text).links
-   for path in ('/buku-besar','/biaya/dokumen/laporan','/biaya-terutang/laporan','/persediaan/kartu-stok'):
+   for path in ('/laporan/neraca','/laporan/arus-kas','/buku-besar','/biaya/dokumen/laporan','/biaya-terutang/laporan','/persediaan/kartu-stok'):
     self.assertIn(path,links)
    self.assertEqual(client.get('/laporan?company='+str(UUID(int=3))).status_code,409)
    with patch.object(web,'_session',side_effect=[SESSION,(SESSION[0],UUID(int=3),'synthetic')]):
