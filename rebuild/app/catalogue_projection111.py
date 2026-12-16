@@ -60,8 +60,14 @@ def fill(catalogue,key):
  item=request(catalogue,key)
  if item is None:return
  selected,params=item
+ from . import catalogue_epoch120 as reuse
+ stamp,cached=reuse.lookup(catalogue,selected.values())
+ if cached is not None:
+  catalogue.rows.update(cached);return
  rows=catalogue.connection.execute(QUERY,params).fetchall()
- catalogue.rows.update(decoded(selected,rows))
+ result=decoded(selected,rows)
+ reuse.publish(catalogue,stamp,result)
+ catalogue.rows.update(result)
 # Only in-flight worker projections are queued; no metadata verdict is retained.
 _ASYNC_LOCKS=WeakKeyDictionary()
 def _async_projection_lock():
@@ -81,5 +87,11 @@ async def async_fill(catalogue,key):
  if not layout:return
  selected,params=item
  async with _async_projection_lock():
+  from . import catalogue_epoch120 as reuse
+  stamp,cached=await reuse.async_lookup(catalogue,selected.values())
+  if cached is not None:
+   catalogue.rows.update(cached);return
   rows=await(await catalogue.connection.execute(QUERY,params)).fetchall()
- catalogue.rows.update(decoded(selected,rows))
+  result=decoded(selected,rows)
+  await reuse.async_publish(catalogue,stamp,result)
+ catalogue.rows.update(result)
