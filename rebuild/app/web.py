@@ -19,7 +19,7 @@ from fastapi import APIRouter, Form, HTTPException, Request
 from fastapi.responses import HTMLResponse, RedirectResponse, StreamingResponse
 import psycopg
 from psycopg.types.json import Jsonb
-from . import db, sandi
+from . import db, sandi, identity_stream116
 from .jurnal import JurnalTidakValid, validasi_baris
 
 router = APIRouter()
@@ -81,8 +81,8 @@ def _login_csrf(request, value):
 
 def _page(title, content, session, *, frontend_header=False):
     with db.identitas() as connection:
-        active = connection.execute("SELECT c.nama,u.email FROM lajur.perusahaan c JOIN lajur.keanggotaan m ON m.perusahaan_id=c.id JOIN lajur.prinsipal p ON (p.pengguna_id,p.perusahaan_id)=(m.pengguna_id,m.perusahaan_id) JOIN lajur.pengguna u ON u.id=m.pengguna_id WHERE m.pengguna_id=%s AND c.id=%s AND m.aktif AND c.aktif AND u.aktif AND m.peran='admin'", (session[0],session[1])).fetchone()
-        eligible = connection.execute("SELECT count(*) FROM lajur.keanggotaan m JOIN lajur.perusahaan c ON c.id=m.perusahaan_id JOIN lajur.prinsipal p ON (p.pengguna_id,p.perusahaan_id)=(m.pengguna_id,m.perusahaan_id) WHERE m.pengguna_id=%s AND m.aktif AND c.aktif AND m.peran='admin'", (session[0],)).fetchone()
+        active = connection.execute("SELECT c.nama,u.email,(SELECT count(*) FROM lajur.keanggotaan m JOIN lajur.perusahaan c ON c.id=m.perusahaan_id JOIN lajur.prinsipal p ON (p.pengguna_id,p.perusahaan_id)=(m.pengguna_id,m.perusahaan_id) WHERE m.pengguna_id=%s AND m.aktif AND c.aktif AND m.peran='admin') FROM lajur.perusahaan c JOIN lajur.keanggotaan m ON m.perusahaan_id=c.id JOIN lajur.prinsipal p ON (p.pengguna_id,p.perusahaan_id)=(m.pengguna_id,m.perusahaan_id) JOIN lajur.pengguna u ON u.id=m.pengguna_id WHERE m.pengguna_id=%s AND c.id=%s AND m.aktif AND c.aktif AND u.aktif AND m.peran='admin'", (session[0],session[0],session[1])).fetchone()
+        eligible = (active[2],) if active is not None else None
     if active is None: raise HTTPException(403, 'Perusahaan tidak tersedia.')
     company_name = active[0]
     account_email = active[1] if len(active) > 1 else ""
@@ -158,11 +158,14 @@ def _stream_page(title, session, request, loader, scaffold='', *, fixed='', retr
     def generate():
         yield prefix + fixed + frontend_assets.loading_status('loading-state')+'<div id="page-scaffold">'+scaffold+'</div>'
         try:
-            if _session(request)[:2] != session[:2]: raise ValueError('company changed')
-            content = loader()
-            with _principal(session):
-                pass
-            if _session(request)[:2] != session[:2]: raise ValueError('company changed')
+            # This scope ends before the next yield: no connection/context token
+            # crosses a Starlette thread-pool step. Every check still reads DB.
+            with identity_stream116.stream_reads():
+                if _session(request)[:2] != session[:2]: raise ValueError('company changed')
+                content = loader()
+                with _principal(session):
+                    pass
+                if _session(request)[:2] != session[:2]: raise ValueError('company changed')
         except Exception:
             error_style = '#loading-state{display:none}' if keep_scaffold_on_error else '#loading-state,#page-scaffold{display:none}'
             yield '<style>'+error_style+'</style><section class="panel state" role="alert"><p>Data belum dapat ditampilkan. Periksa perusahaan dan coba lagi.</p><a href="'+escape(retry_path,quote=True)+'">Coba lagi</a></section>'+suffix
@@ -190,8 +193,8 @@ def _check_company(session, company):
 def _session(request):
     token = request.cookies.get('lajur_session', '')
     if not re.fullmatch(r'[A-Za-z0-9_-]{40,100}', token): raise HTTPException(401, 'Silakan masuk.')
-    with db.identitas() as connection:
-        row = connection.execute("SELECT s.pengguna_id,s.perusahaan_id,s.csrf_hash FROM lajur.sesi s JOIN lajur.pengguna u ON u.id=s.pengguna_id WHERE s.id_hash=%s AND s.berakhir_pada>now() AND u.aktif AND coalesce(to_jsonb(u)->>'jenis_subjek','manusia')='manusia'", (_hash(token),)).fetchone()
+    with identity_stream116.reader() as connection:
+        row = connection.execute(identity_stream116.SESSION, (_hash(token),)).fetchone()
     if row is None: raise HTTPException(401, 'Silakan masuk.')
     return row
 
@@ -208,8 +211,8 @@ def _principal(session, *, read_snapshot=False, preview_snapshot=False):
         raise ValueError('Pilih satu batas transaksi baca.')
     actor, company, _ = session
     if company is None: raise HTTPException(403, 'Pilih perusahaan terlebih dahulu.')
-    with db.identitas() as connection:
-        row = connection.execute("SELECT p.role_name FROM lajur.prinsipal p JOIN lajur.keanggotaan m ON (m.pengguna_id,m.perusahaan_id)=(p.pengguna_id,p.perusahaan_id) JOIN lajur.perusahaan c ON c.id=m.perusahaan_id WHERE p.pengguna_id=%s AND p.perusahaan_id=%s AND m.aktif AND c.aktif AND m.peran='admin'", (actor,company)).fetchone()
+    with identity_stream116.reader() as connection:
+        row = connection.execute(identity_stream116.PRINCIPAL, (actor,company)).fetchone()
     if row is None: raise HTTPException(403, 'Akses draf tidak tersedia.')
     connection = db.perusahaan(row[0])
     try:

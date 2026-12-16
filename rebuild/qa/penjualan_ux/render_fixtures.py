@@ -17,7 +17,7 @@ class Reads:
  def execute(self,query,params=None):
   q=str(query)
   if not q.lstrip().upper().startswith(('SELECT','WITH')):raise AssertionError('Fixture permits reads only')
-  if q.startswith('SELECT c.nama,u.email'):return Cursor([('Perusahaan Contoh','operator@contoh.invalid')])
+  if q.startswith('SELECT c.nama,u.email'):return Cursor([('Perusahaan Contoh','operator@contoh.invalid',1)])
   if q.startswith('SELECT count(*) FROM lajur.keanggotaan'):return Cursor([(1,)])
   if 'FROM lajur.faktur_barang_stok ORDER BY'in q:return Cursor(self.goods)
   if 'FROM lajur.penghapusan_faktur_jasa h'in q:return Cursor([(HIST,'FJ-2026-0003',datetime.datetime(2026,12,5,5,tzinfo=datetime.timezone.utc),'Salah pencatatan contoh')])

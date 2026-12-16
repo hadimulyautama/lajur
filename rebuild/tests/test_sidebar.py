@@ -15,7 +15,7 @@ FLAGS=('LAJUR_POSTING_ENABLED','LAJUR_KONTAK_ENABLED','LAJUR_PRODUK_ENABLED','LA
 class Identity:
     def __init__(self,company='Perusahaan QA',eligible=2):self.company=company;self.eligible=eligible;self.calls=[]
     def execute(self,query,args):self.calls.append((query,args));return self
-    def fetchone(self):return (self.company,) if len(self.calls)==1 else (self.eligible,)
+    def fetchone(self):return (self.company,'qa@example.invalid',self.eligible)
 
 
 def page(content='BODY_MARKER',company='Perusahaan QA',eligible=2,enabled=True):
@@ -42,7 +42,7 @@ class ShellContract(unittest.TestCase):
         response,conn=page();body=response.body.decode();tree=Structure();tree.feed(body)
         self.assertEqual(tree.links,['/draf','/penjualan','/biaya','/akun','/buku-besar','/kas-bank','/kontak','/produk','/pembelian','/persediaan','/pajak','/laporan'])
         self.assertTrue(all(tree.ids.get(name)==1 for name in ('sidebar-host','main-navigation','navigation-dialog','drawer-navigation','menu-toggle','menu-close','main-content')))
-        self.assertEqual(len(conn.calls),2);self.assertTrue(all(q.lstrip().startswith('SELECT') for q,_ in conn.calls))
+        self.assertEqual(len(conn.calls),1);self.assertTrue(all(q.lstrip().startswith('SELECT') for q,_ in conn.calls))
         self.assertEqual(response.headers['cache-control'],'no-store')
 
     def test_disabled_modules_are_not_exposed_in_mobile_copy(self):
