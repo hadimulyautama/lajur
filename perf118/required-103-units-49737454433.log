@@ -1,0 +1,33 @@
+2026-12-16T06:44:35.6696315Z     "rebuild/tests/test_identity_stream116.py",
+2026-12-16T06:44:35.6696853Z     "rebuild/tests/test_read_efficiency118.py",
+2026-12-16T06:44:35.6697389Z     "rebuild/tests/test_read_snapshot95.py"
+2026-12-16T06:44:35.6701153Z     "rebuild/tests/test_identity_stream116.py",
+2026-12-16T06:44:35.6701739Z     "rebuild/tests/test_read_efficiency118.py",
+2026-12-16T06:44:35.6702379Z     "rebuild/tests/test_read_snapshot95.py"
+2026-12-16T06:44:35.6703622Z     "rebuild/tests/test_aset_ui62.py",
+2026-12-16T06:44:35.6704105Z     "rebuild/tests/test_ci_targeted.py",
+2026-12-16T06:44:35.6704651Z     "rebuild/tests/test_financial_startup74.py",
+2026-12-16T06:44:35.6705518Z     "rebuild/tests/test_health_catalogue.py",
+2026-12-16T06:44:35.6706069Z     "rebuild/tests/test_identity_stream116.py",
+2026-12-16T06:44:35.6706593Z     "rebuild/tests/test_read_efficiency118.py",
+2026-12-16T06:44:35.6707191Z     "rebuild/tests/test_read_snapshot95.py",
+2026-12-16T06:44:35.6707849Z     "rebuild/tests/test_readiness_dedup94.py"
+2026-12-16T06:44:35.6708743Z   "full_ci": "NOT RUN",
+2026-12-16T06:44:35.6709811Z   "excluded": [
+2026-12-16T06:44:36.2376120Z Ran 27 tests in 0.121s
+2026-12-16T06:44:36.2377287Z OK
+2026-12-16T06:44:36.5308603Z Ran 24 tests in 0.166s
+2026-12-16T06:44:36.5309545Z OK
+2026-12-16T06:44:37.1569048Z ..Executing <Task finished name='Task-12' coro=<AsyncContract.test_same74_contract_for_async_consumers() done, defined at /home/runner/work/lajur/lajur/rebuild/tests/test_financial_startup74.py:77> result=None created at /usr/lib/python3.12/asyncio/runners.py:100> took 0.395 seconds
+2026-12-16T06:44:41.6770602Z Ran 12 tests in 5.047s
+2026-12-16T06:44:41.6771120Z OK
+2026-12-16T06:44:41.7838156Z Ran 7 tests in 0.040s
+2026-12-16T06:44:41.7838591Z OK
+2026-12-16T06:44:41.9078979Z Ran 7 tests in 0.002s
+2026-12-16T06:44:41.9079445Z OK
+2026-12-16T06:44:42.0455536Z Ran 8 tests in 0.003s
+2026-12-16T06:44:42.0456946Z OK
+2026-12-16T06:44:48.9976528Z Ran 13 tests in 6.788s
+2026-12-16T06:44:48.9977045Z OK
+2026-12-16T06:44:52.8284647Z Ran 5 tests in 3.695s
+2026-12-16T06:44:52.8285500Z OK

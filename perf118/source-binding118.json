@@ -1,0 +1,60 @@
+{
+  "base": "927145f498f58c2645e2097fecde0388646ab49e",
+  "candidate": "cde521a901c78cc0b8b0af86df003eb117e3a767",
+  "merged": "1be3841dfd593ca3749d64b344afa81ea44a1a2e",
+  "tree": "825309cac04e312d402a3bb65104051abaf9924b",
+  "changed": [
+    {
+      "path": ".github/workflows/perf118-read.yml",
+      "before": null,
+      "after": "446b465a548fd191993d509a33f97db5044f9e69"
+    },
+    {
+      "path": "docs/qa/perf118/REVIEW.md",
+      "before": null,
+      "after": "f17de0a3c54da2cd254a039226df544c7a6bef95"
+    },
+    {
+      "path": "rebuild/app/catalogue_reads118.py",
+      "before": null,
+      "after": "9ae44d25354035de8a6ec721a7bd693da9271375"
+    },
+    {
+      "path": "rebuild/app/identity_pool118.py",
+      "before": null,
+      "after": "5c865ccfc65f4c412a97d79092009f6e83ca2ee8"
+    },
+    {
+      "path": "rebuild/app/identity_stream116.py",
+      "before": "acfd1e2665af6a285326564ec12541733fec042b",
+      "after": "5ea176b295d5abe5975a05a106c7234e88080ee3"
+    },
+    {
+      "path": "rebuild/app/read_snapshot95.py",
+      "before": "5f118a19dd6fd7b6d7ac4aa26b7a3c8189d6aaee",
+      "after": "9613ce51996b17b5537cd64d8953b50ba83f4cd2"
+    },
+    {
+      "path": "rebuild/qa/perf118/profile.py",
+      "before": null,
+      "after": "1ee42f7780ac0abcd268b0128e0600bff1d64c6b"
+    },
+    {
+      "path": "rebuild/tests/test_identity_stream116.py",
+      "before": "231a15e1ff93e97dd1e4d4805f8346d832df8707",
+      "after": "bf917c87bf2cd03dac63ecbc3e3af8324f31c5a5"
+    },
+    {
+      "path": "rebuild/tests/test_read_efficiency118.py",
+      "before": null,
+      "after": "ddb48912cb827adefdeecd0628781563b3630003"
+    },
+    {
+      "path": "rebuild/tests/test_read_snapshot95.py",
+      "before": "41db8a1c86124e60fa801162d5128cafca452118",
+      "after": "fdcb9053f94918fa157f19a1f5cc17b6e6291599"
+    }
+  ],
+  "schemaChanged": false,
+  "frontendRustWorkersWritersUnchanged": true
+}

@@ -1,0 +1,443 @@
+{
+  "status": "RELEASED",
+  "release": 118,
+  "commit": "1be3841dfd593ca3749d64b344afa81ea44a1a2e",
+  "candidate": "cde521a901c78cc0b8b0af86df003eb117e3a767",
+  "tree": "825309cac04e312d402a3bb65104051abaf9924b",
+  "pr": "https://github.com/hadimulyautama/lajur/pull/118",
+  "schema": "0076 unchanged",
+  "base_release": 117,
+  "base_sha": "927145f498f58c2645e2097fecde0388646ab49e",
+  "deployment": {
+    "id": "b4a894c2-fe37-46cf-9c53-b61f8fe97876",
+    "status": "SUCCESS",
+    "patch": "97b5d6ec-3b5d-4d23-b68f-6f4045a0fecb",
+    "service": "lajur-beta",
+    "environment": "accounting",
+    "scope": "Exactly one web source.commitSha field; no database/volume/variable changes"
+  },
+  "changes": [
+    "Set-based public catalogue memberships preserve every original JSONB/SHA256 scope and validator",
+    "Batch pinned registry reads after fresh full-scope parity; compile source SQL only",
+    "Identity-only pool max2/process, finite3s acquisition, short autocommit leases; fresh session/company/role authorization per statement",
+    "Index inventory and200k temp probe reviewed; no canonical index selected without native canonical workload proof; no materialized balances"
+  ],
+  "checks": {
+    "native_run": 49737446014,
+    "native_job": 153217842297,
+    "native_checks": 19,
+    "required_run": 49737454433,
+    "required_job": 153217869953,
+    "selected_units": 103,
+    "catalogue_scopes_compared": 31,
+    "full_ci": false,
+    "ui_worker_business_proof_reused": "Exact unchanged117/116 source binding; no browser suite rerun"
+  },
+  "performance": {
+    "profile": {
+      "cpu": 0.5,
+      "network": "none",
+      "ram_bytes": 500000000
+    },
+    "workload": {
+      "concurrent_http_users": 1,
+      "displayed_rows": 20,
+      "lookahead_rows": 1,
+      "manual_journals_per_tenant": 60,
+      "tenants": 2
+    },
+    "metrics": {
+      "baseline": {
+        "/jurnal-umum": {
+          "connect_ms": {
+            "maximum": 138.413,
+            "n": 20,
+            "p50": 15.403,
+            "p95": 84.911,
+            "p99": 138.413
+          },
+          "connects": {
+            "maximum": 5,
+            "n": 20,
+            "p50": 5,
+            "p95": 5,
+            "p99": 5
+          },
+          "fetch_ms": {
+            "maximum": 51.179,
+            "n": 20,
+            "p50": 0.368,
+            "p95": 1.469,
+            "p99": 51.179
+          },
+          "framework_to_data_ms": {
+            "maximum": 1175.631,
+            "n": 20,
+            "p50": 1102.209,
+            "p95": 1114.59,
+            "p99": 1175.631
+          },
+          "ms": {
+            "maximum": 1190.104,
+            "n": 20,
+            "p50": 1178.978,
+            "p95": 1189.647,
+            "p99": 1190.104
+          },
+          "queries": {
+            "maximum": 42,
+            "n": 20,
+            "p50": 42,
+            "p95": 42,
+            "p99": 42
+          },
+          "sql_ms": {
+            "maximum": 989.733,
+            "n": 20,
+            "p50": 920.868,
+            "p95": 988.116,
+            "p99": 989.733
+          }
+        },
+        "/pembelian-aset": {
+          "connect_ms": {
+            "maximum": 86.443,
+            "n": 20,
+            "p50": 16.112,
+            "p95": 83.338,
+            "p99": 86.443
+          },
+          "connects": {
+            "maximum": 5,
+            "n": 20,
+            "p50": 5,
+            "p95": 5,
+            "p99": 5
+          },
+          "fetch_ms": {
+            "maximum": 0.498,
+            "n": 20,
+            "p50": 0.181,
+            "p95": 0.24,
+            "p99": 0.498
+          },
+          "framework_to_data_ms": {
+            "maximum": 1171.879,
+            "n": 20,
+            "p50": 1101.667,
+            "p95": 1171.721,
+            "p99": 1171.879
+          },
+          "ms": {
+            "maximum": 1189.155,
+            "n": 20,
+            "p50": 1130.399,
+            "p95": 1187.309,
+            "p99": 1189.155
+          },
+          "queries": {
+            "maximum": 43,
+            "n": 20,
+            "p50": 43,
+            "p95": 43,
+            "p99": 43
+          },
+          "sql_ms": {
+            "maximum": 1036.965,
+            "n": 20,
+            "p50": 972.61,
+            "p95": 990.94,
+            "p99": 1036.965
+          }
+        },
+        "python_cpu_seconds": {
+          "maximum": 2.538,
+          "n": 2,
+          "p50": 2.529,
+          "p95": 2.538,
+          "p99": 2.538
+        },
+        "python_max_rss_kib": {
+          "maximum": 94316,
+          "n": 2,
+          "p50": 94316,
+          "p95": 94316,
+          "p99": 94316
+        }
+      },
+      "candidate": {
+        "/jurnal-umum": {
+          "connect_ms": {
+            "maximum": 72.509,
+            "n": 20,
+            "p50": 9.147,
+            "p95": 70.683,
+            "p99": 72.509
+          },
+          "connects": {
+            "maximum": 3,
+            "n": 20,
+            "p50": 3,
+            "p95": 3,
+            "p99": 3
+          },
+          "fetch_ms": {
+            "maximum": 0.391,
+            "n": 20,
+            "p50": 0.305,
+            "p95": 0.356,
+            "p99": 0.391
+          },
+          "framework_to_data_ms": {
+            "maximum": 1107.544,
+            "n": 20,
+            "p50": 1087.929,
+            "p95": 1097.148,
+            "p99": 1107.544
+          },
+          "ms": {
+            "maximum": 1166.4,
+            "n": 20,
+            "p50": 1100.09,
+            "p95": 1162.351,
+            "p99": 1166.4
+          },
+          "queries": {
+            "maximum": 29,
+            "n": 20,
+            "p50": 29,
+            "p95": 29,
+            "p99": 29
+          },
+          "sql_ms": {
+            "maximum": 975.412,
+            "n": 20,
+            "p50": 903.336,
+            "p95": 966.661,
+            "p99": 975.412
+          }
+        },
+        "/pembelian-aset": {
+          "connect_ms": {
+            "maximum": 64.05,
+            "n": 20,
+            "p50": 9.226,
+            "p95": 60.706,
+            "p99": 64.05
+          },
+          "connects": {
+            "maximum": 3,
+            "n": 20,
+            "p50": 3,
+            "p95": 3,
+            "p99": 3
+          },
+          "fetch_ms": {
+            "maximum": 0.172,
+            "n": 20,
+            "p50": 0.151,
+            "p95": 0.168,
+            "p99": 0.172
+          },
+          "framework_to_data_ms": {
+            "maximum": 1095.177,
+            "n": 20,
+            "p50": 1079.24,
+            "p95": 1090.294,
+            "p99": 1095.177
+          },
+          "ms": {
+            "maximum": 1168.583,
+            "n": 20,
+            "p50": 1092.697,
+            "p95": 1100.595,
+            "p99": 1168.583
+          },
+          "queries": {
+            "maximum": 30,
+            "n": 20,
+            "p50": 30,
+            "p95": 30,
+            "p99": 30
+          },
+          "sql_ms": {
+            "maximum": 975.376,
+            "n": 20,
+            "p50": 905.422,
+            "p95": 969.823,
+            "p99": 975.376
+          }
+        },
+        "python_cpu_seconds": {
+          "maximum": 2.547,
+          "n": 2,
+          "p50": 2.473,
+          "p95": 2.547,
+          "p99": 2.547
+        },
+        "python_max_rss_kib": {
+          "maximum": 94316,
+          "n": 2,
+          "p50": 94316,
+          "p95": 94316,
+          "p99": 94316
+        }
+      }
+    },
+    "jurnal_p95_gain_percent": 2.2944621387688824,
+    "pembelian_aset_p95_gain_percent": 7.303406274188095,
+    "target250ms": "NOT_MET; aspirational per user, not release blocker",
+    "cpu": "Python CPU effectively unchanged; isolated PostgreSQL CPU not measured",
+    "ram": "94316KiB maxRSS both variants"
+  },
+  "runtime": {
+    "source": {
+      "repo": "hadimulyautama/lajur",
+      "branch": "diag/worker-metadata100",
+      "commitSha": "1be3841dfd593ca3749d64b344afa81ea44a1a2e"
+    },
+    "state": {
+      "environment": {
+        "id": "d88245f4-e0cc-4040-83ea-4ea6406ff50b",
+        "name": "accounting"
+      },
+      "services": [
+        {
+          "serviceId": "f5691230-a590-4b31-aa3a-374a4d10633c",
+          "serviceName": "lajur-beta",
+          "state": "online",
+          "statusText": "Online",
+          "activeDeployments": [
+            {
+              "id": "b4a894c2-fe37-46cf-9c53-b61f8fe97876",
+              "status": "SUCCESS",
+              "createdAt": "2026-12-16T06:52:18.628Z",
+              "statusUpdatedAt": "2026-12-16T06:52:56.893Z"
+            }
+          ],
+          "replicaStatus": {
+            "running": 1,
+            "crashed": 0,
+            "total": 1
+          },
+          "cronJob": null,
+          "issues": {
+            "warningCount": 0,
+            "criticalCount": 0
+          },
+          "recentFailures": 0,
+          "recentFailedDeployments": [],
+          "hasIssues": false,
+          "isCronJob": false,
+          "hasVolume": false
+        },
+        {
+          "serviceId": "83038144-9a2f-47f7-9644-7346cea62ea6",
+          "serviceName": "lajur-postgres-beta",
+          "state": "online",
+          "statusText": "Online",
+          "activeDeployments": [
+            {
+              "id": "298feac5-9b95-44aa-b6f1-5d906c089365",
+              "status": "SUCCESS",
+              "createdAt": "2026-12-15T16:34:26.026Z",
+              "statusUpdatedAt": "2026-12-15T16:34:43.404Z"
+            }
+          ],
+          "replicaStatus": {
+            "running": 1,
+            "crashed": 0,
+            "total": 1
+          },
+          "cronJob": null,
+          "issues": {
+            "warningCount": 0,
+            "criticalCount": 0
+          },
+          "recentFailures": 0,
+          "recentFailedDeployments": [],
+          "hasIssues": false,
+          "isCronJob": false,
+          "hasVolume": true
+        }
+      ],
+      "pendingWork": [],
+      "summary": {
+        "totalServices": 2,
+        "servicesWithIssues": 0,
+        "totalFailures": 0
+      }
+    },
+    "http": [
+      {
+        "path": "/health",
+        "status": 200,
+        "bytes": 2
+      },
+      {
+        "path": "/laporan",
+        "status": 401,
+        "bytes": 27
+      },
+      {
+        "path": "/static/lajur/assets/jsx-runtime-D0412f8S.js",
+        "status": 200,
+        "bytes": 218748,
+        "sha256": "892ddc5435fcba0a8ca618f5f79a486ca2647959f9c98e01c2738a1128689a79",
+        "matches_117_tested_artifact": true
+      },
+      {
+        "path": "/static/lajur/assets/reportCatalog-2--37_gn.css",
+        "status": 200,
+        "bytes": 2123,
+        "sha256": "3744fbca8cf774f0b7d3f9a2f2383996da264a2c8d07c58faa7183fa4d72ea87",
+        "matches_117_tested_artifact": true
+      },
+      {
+        "path": "/static/lajur/assets/reportCatalog-DEKEJ5xw.js",
+        "status": 200,
+        "bytes": 5128,
+        "sha256": "ccf6346a957c867d2538ec98bce24721b8cc6319868666ec563da25a1f3c5209",
+        "matches_117_tested_artifact": true
+      }
+    ],
+    "worker_scans": [
+      {
+        "timestamp": "2026-12-16 06:52:46.244",
+        "message": "INFO:     aset62_tick_completed {'selected': 0, 'committed': 0, 'failed': 0, 'conflicts': 0, 'errors': 0, 'timed_out': False, 'phase': 'complete', 'metadata_ms': 1553.771, 'eligible_roles': 2, 'scanned_roles': 2, 'health_updates': 2, 'health_errors': 0}"
+      },
+      {
+        "timestamp": "2026-12-16 06:52:46.244",
+        "message": "INFO:     biaya58_tick_completed {'selected': 0, 'committed': 0, 'failed': 0, 'conflicts': 0, 'errors': 0, 'timed_out': False, 'phase': 'complete', 'metadata_ms': 1495.487, 'eligible_roles': 2, 'scanned_roles': 2, 'health_updates': 2, 'health_errors': 0}"
+      },
+      {
+        "timestamp": "2026-12-16 06:52:46.244",
+        "message": "INFO:     recurring41_tick_completed {'selected': 0, 'committed': 0, 'failed': 0, 'conflicts': 0, 'errors': 0, 'timed_out': False, 'phase': 'complete', 'metadata_ms': 1483.856, 'eligible_roles': 2, 'scanned_roles': 2, 'health_updates': 2, 'health_errors': 0}"
+      },
+      {
+        "timestamp": "2026-12-16 06:52:46.244",
+        "message": "INFO:     prepaid41_tick_completed {'selected': 0, 'committed': 0, 'failed': 0, 'conflicts': 0, 'errors': 0, 'timed_out': False, 'phase': 'complete', 'metadata_ms': 1463.981, 'eligible_roles': 2, 'scanned_roles': 2, 'health_updates': 2, 'health_errors': 0}"
+      }
+    ],
+    "database": "Existing298feac5/schema76 unchanged"
+  },
+  "cleanup": {
+    "runtime_fixture_container_and_volumes_removed": true,
+    "owned_image_removed": true,
+    "local_http_smoke_process_completed": true,
+    "source_fixtures_preserved": true
+  },
+  "rollback": {
+    "deployment": "9e6fe819-0a92-4f0a-8737-f603dc5acd6c",
+    "commit": "927145f498f58c2645e2097fecde0388646ab49e",
+    "method": "Official previous117 image; schema76 unchanged, no database overwrite"
+  },
+  "limits": [
+    "ASGI plus real socket-only PG18.7, not public authenticated latency or TLS/React render benchmark",
+    "Pembelian Aset list fixture empty; journals60pertenant; not100k/1m/10m business matrix",
+    "Hosted postlogin UI smoke NOT_VERIFIED; no existing session used or new access requested",
+    "Initial four worker scans with0selected/committed/errors/timeouts prove scan/health only, not monthly posting",
+    "Index probe uses200k temporary order rows, not canonical ledger/RLS; no unproven index DDL released",
+    "Rejected prototypes and passing exact evidence preserved privately; full CI not run"
+  ]
+}
