@@ -4,7 +4,7 @@ from uuid import uuid4
 from datetime import timedelta
 from psycopg.types.json import Jsonb
 BASELINE_SQL="\nWITH activity AS (\n SELECT b.akun,j.id,j.tanggal,j.diposting_pada,b.urutan,b.debit,b.kredit,\n COALESCE(NULLIF(m.baris->(b.urutan-1)->>'deskripsi',''),\n          NULLIF(prev.baris->(b.urutan-1)->>'deskripsi',''),j.keterangan) AS deskripsi,\n row_number() OVER w AS nomor_baris,\n sum(b.debit::numeric-b.kredit::numeric) OVER (w ROWS BETWEEN UNBOUNDED PRECEDING AND CURRENT ROW) AS mutasi_berjalan,\n count(*) OVER(PARTITION BY b.akun) AS jumlah_baris\n FROM lajur.jurnal j JOIN lajur.baris_jurnal b\n ON (b.perusahaan_id,b.jurnal_id)=(j.perusahaan_id,j.id)\n LEFT JOIN lajur.jurnal_manual m ON (m.perusahaan_id,m.jurnal_id)=(j.perusahaan_id,j.id)\n LEFT JOIN lajur.jurnal_manual rev ON (rev.perusahaan_id,rev.pembalik_id)=(j.perusahaan_id,j.id)\n LEFT JOIN lajur.jurnal_manual prev ON (prev.perusahaan_id,prev.id)=(rev.perusahaan_id,rev.asal_id)\n WHERE j.tanggal BETWEEN %(start)s AND %(end)s AND b.akun=ANY(%(codes)s::text[])\n WINDOW w AS(PARTITION BY b.akun ORDER BY j.tanggal,j.diposting_pada,j.id,b.urutan)\n)\nSELECT * FROM activity\nWHERE nomor_baris>(CASE WHEN akun=%(detail)s THEN %(offset)s ELSE 0 END)\n AND nomor_baris<=(CASE WHEN akun=%(detail)s THEN %(offset)s ELSE 0 END)+%(limit)s\nORDER BY akun,nomor_baris\n"
-def parity(ctx,candidate,*,skip_parity=False):
+def parity(ctx,candidate,*,skip_parity=False,skip_oracle=False):
  assert candidate!=BASELINE_SQL,'Default image did not load candidate SQL'
  from app import buku_besar as d
  assert hashlib.sha256(BASELINE_SQL.encode()).hexdigest()=='d9e4358f0df4c3fe2c99899106e72ff2c139dd896d9ee44d49033210dfdb8fca'
@@ -14,10 +14,11 @@ def parity(ctx,candidate,*,skip_parity=False):
    c.execute('BEGIN ISOLATION LEVEL REPEATABLE READ READ ONLY')
    total=c.execute("SELECT count(*)FROM lajur.baris_jurnal b JOIN lajur.jurnal j ON(b.perusahaan_id,b.jurnal_id)=(j.perusahaan_id,j.id)WHERE j.tanggal BETWEEN %s AND %s AND b.akun='1110'",(ctx['start'],ctx['end'])).fetchone()[0]
    for limit,offset in((10,0),(20,0),(50,0),(100,0),(20,20),(20,max(0,total-20)),(20,total+20)):
-    args=dict(start=ctx['start'],end=ctx['end'],codes=['1110'],detail='1110',offset=offset,limit=limit)
+    args=dict(start=ctx['start'],end=ctx['end'],codes=['1110'],detail='1110',offset=offset,limit=limit,total_lines=total)
     a=c.execute(BASELINE_SQL,args).fetchall();b=c.execute(candidate,args).fetchall()
     check('exact canonical rows '+role+' '+str(limit)+' '+str(offset),a==b)
    c.execute('ROLLBACK')
+ if skip_oracle:return cases
  # Independent expected balances on real posted lines with repeated account legs.
  with ctx['connect']('lajur_pilot_a')as c:
   c.execute('BEGIN')
@@ -37,7 +38,7 @@ def parity(ctx,candidate,*,skip_parity=False):
    for i in range(1,9):post(start+timedelta(days=2+i),[line('1199',i),line('3100',credit=i)])
    post(end+timedelta(days=1),[line('1199',99),line('3100',credit=99)])
    c.execute('SET CONSTRAINTS ALL IMMEDIATE')
-   params=dict(start=start,end=end,codes=['1199'],detail='1199',offset=0,limit=10)
+   params=dict(start=start,end=end,codes=['1199'],detail='1199',offset=0,limit=10,total_lines=12)
    first=c.execute(candidate,params).fetchall()
    second=c.execute(candidate,dict(params,offset=10)).fetchall()
    print('PERF119_LEDGER125_ORACLE_OBSERVED='+json.dumps(dict(columns=len(first[0])if first else 0,ordinals=[int(r[8])for r in first+second],deltas=[int(r[9])for r in first+second],totals=sorted(set(int(r[10])for r in first+second)))),flush=True)

@@ -62,11 +62,18 @@ class Contract(unittest.TestCase):
   with patch.object(d,'resolve',return_value={}):result=d.details(c,s,(a,))['1110']
   self.assertEqual([r.ordinal for r in result.rows],[1,2]);self.assertEqual([a.opening+r.delta for r in result.rows],[130,125]);self.assertEqual(result.carry,100)
  def test_second_page_carry_is_server_derived(self):
-  j=uuid4();a=account(opening=100,debit=32,credit=0,lines=30)
-  c=Conn(details=[('1110',j,TODAY,datetime.now(timezone.utc),1,1,0,'x',21,21,30)])
+  j=uuid4();a=account(opening=100,debit=21,credit=0,lines=21)
+  c=Conn(details=[('1110',j,TODAY,datetime.now(timezone.utc),1,1,0,'x',21,21,21)])
   s=d.select(dict(rincian='1110',baris='2',baris_per_page='20'),TODAY)
   with patch.object(d,'resolve',return_value={}):value=d.details(c,s,(a,))['1110']
   self.assertEqual(value.carry,120);self.assertFalse(value.has_next);self.assertEqual(c.calls[-1][1]['offset'],20)
+ def test_truncated_or_gapped_page_is_rejected(self):
+  j=uuid4();now=datetime.now(timezone.utc);s=d.select(dict(rincian='1110'),TODAY)
+  for rows in [
+   [('1110',j,TODAY,now,1,30,0,'x',1,30,2)],
+   [('1110',j,TODAY,now,1,30,0,'x',1,30,2),('1110',j,TODAY,now,2,0,5,'x',3,25,2)]
+  ]:
+   with patch.object(d,'resolve',return_value={}):self.assertRaises(ValueError,d.details,Conn(details=rows),s,(account(lines=2),))
  def test_account_fanout_rejected_and_one_account_bound(self):
   s=d.select({},TODAY)
   self.assertRaises(ValueError,d.details,Conn(),s,(account(),account(code='1120')))
