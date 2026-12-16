@@ -1,0 +1,494 @@
+﻿2026-12-16T04:49:27.9953779Z Current runner version: '2.338.2'
+2026-12-16T04:49:28.0021086Z ##[group]Runner Image Provisioner
+2026-12-16T04:49:28.0021965Z Hosted Compute Agent
+2026-12-16T04:49:28.0022529Z Version: 20261111.635
+2026-12-16T04:49:28.0023062Z Commit: b8a594ea514ff44cadb5342986c68b1eac6e22ed
+2026-12-16T04:49:28.0023742Z Build Date: 2026-11-11T01:49:01Z
+2026-12-16T04:49:28.0024332Z Worker ID: {41c6de08-eaf9-422d-95b6-10502433f884}
+2026-12-16T04:49:28.0024907Z Region: eastus2
+2026-12-16T04:49:28.0025500Z Cloud: Azure
+2026-12-16T04:49:28.0026085Z ##[endgroup]
+2026-12-16T04:49:28.0027625Z ##[group]Operating System
+2026-12-16T04:49:28.0028176Z Ubuntu
+2026-12-16T04:49:28.0028601Z 24.04.5
+2026-12-16T04:49:28.0029169Z LTS
+2026-12-16T04:49:28.0029601Z ##[endgroup]
+2026-12-16T04:49:28.0030105Z ##[group]Runner Image
+2026-12-16T04:49:28.0030641Z Image: ubuntu-24.04
+2026-12-16T04:49:28.0031122Z Version: 20261129.29.1
+2026-12-16T04:49:28.0032818Z Included Software: https://github.com/actions/runner-images/blob/ubuntu24/20261129.29/images/ubuntu/Ubuntu2404-Readme.md
+2026-12-16T04:49:28.0034222Z Image Release: https://github.com/actions/runner-images/releases/tag/ubuntu24%2F20261129.29
+2026-12-16T04:49:28.0035069Z ##[endgroup]
+2026-12-16T04:49:28.0036141Z ##[group]GITHUB_TOKEN Permissions
+2026-12-16T04:49:28.0058856Z Contents: read
+2026-12-16T04:49:28.0059503Z Metadata: read
+2026-12-16T04:49:28.0060013Z ##[endgroup]
+2026-12-16T04:49:28.0062431Z Secret source: Actions
+2026-12-16T04:49:28.0063256Z Cache mode: write
+2026-12-16T04:49:28.0063879Z Prepare workflow directory
+2026-12-16T04:49:28.0633322Z Prepare all required actions
+2026-12-16T04:49:28.0678900Z Getting action download info
+2026-12-16T04:49:28.3680481Z Download action repository 'actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683' (SHA:11bd71901bbe5b1630ceea73d27597364c9af683)
+2026-12-16T04:49:28.5695592Z Complete job name: catalogue-frontend
+2026-12-16T04:49:28.6366087Z ##[group]Run actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+2026-12-16T04:49:28.6366843Z with:
+2026-12-16T04:49:28.6367168Z   ref: 2e737e789353c904fab5c07fb3339be021dc1f1a
+2026-12-16T04:49:28.6367511Z   fetch-depth: 2
+2026-12-16T04:49:28.6367787Z   persist-credentials: false
+2026-12-16T04:49:28.6368094Z   repository: hadimulyautama/lajur
+2026-12-16T04:49:28.6371298Z   token: ***
+2026-12-16T04:49:28.6371720Z   ssh-strict: true
+2026-12-16T04:49:28.6372091Z   ssh-user: git
+2026-12-16T04:49:28.6372466Z   clean: true
+2026-12-16T04:49:28.6372867Z   sparse-checkout-cone-mode: true
+2026-12-16T04:49:28.6373377Z   fetch-tags: false
+2026-12-16T04:49:28.6373796Z   show-progress: true
+2026-12-16T04:49:28.6374219Z   lfs: false
+2026-12-16T04:49:28.6374598Z   submodules: false
+2026-12-16T04:49:28.6375023Z   set-safe-directory: true
+2026-12-16T04:49:28.6375734Z ##[endgroup]
+2026-12-16T04:49:28.9044487Z Syncing repository: hadimulyautama/lajur
+2026-12-16T04:49:28.9057607Z ##[group]Getting Git version info
+2026-12-16T04:49:28.9058848Z Working directory is '/home/runner/work/lajur/lajur'
+2026-12-16T04:49:28.9077585Z [command]/usr/bin/git version
+2026-12-16T04:49:28.9104081Z git version 2.56.1
+2026-12-16T04:49:28.9119884Z ##[endgroup]
+2026-12-16T04:49:28.9215269Z Temporarily overriding HOME='/home/runner/work/_temp/4d2a7882-7eea-4ec3-9955-a56b439a049b' before making global git config changes
+2026-12-16T04:49:28.9230004Z Adding repository directory to the temporary git global config as a safe directory
+2026-12-16T04:49:28.9258294Z [command]/usr/bin/git config --global --add safe.directory /home/runner/work/lajur/lajur
+2026-12-16T04:49:28.9286271Z Deleting the contents of '/home/runner/work/lajur/lajur'
+2026-12-16T04:49:28.9289672Z ##[group]Initializing the repository
+2026-12-16T04:49:28.9291849Z [command]/usr/bin/git init /home/runner/work/lajur/lajur
+2026-12-16T04:49:28.9348078Z hint: Using 'master' as the name for the initial branch. This default branch name
+2026-12-16T04:49:28.9351133Z hint: will change to "main" in Git 3.0. To configure the initial branch name
+2026-12-16T04:49:28.9388766Z hint: to use in all of your new repositories, which will suppress this warning,
+2026-12-16T04:49:28.9530348Z hint: call:
+2026-12-16T04:49:28.9532020Z hint:
+2026-12-16T04:49:28.9533440Z hint: 	git config --global init.defaultBranch <name>
+2026-12-16T04:49:28.9534976Z hint:
+2026-12-16T04:49:28.9536458Z hint: Names commonly chosen instead of 'master' are 'main', 'trunk' and
+2026-12-16T04:49:28.9540864Z hint: 'development'. The just-created branch can be renamed via this command:
+2026-12-16T04:49:28.9542584Z hint:
+2026-12-16T04:49:28.9543546Z hint: 	git branch -m <name>
+2026-12-16T04:49:28.9544634Z hint:
+2026-12-16T04:49:28.9546006Z hint: Disable this message with "git config set advice.defaultBranchName false"
+2026-12-16T04:49:28.9548440Z Initialized empty Git repository in /home/runner/work/lajur/lajur/.git/
+2026-12-16T04:49:28.9587095Z [command]/usr/bin/git remote add origin https://github.com/hadimulyautama/lajur
+2026-12-16T04:49:28.9590929Z ##[endgroup]
+2026-12-16T04:49:28.9592609Z ##[group]Disabling automatic garbage collection
+2026-12-16T04:49:28.9594114Z [command]/usr/bin/git config --local gc.auto 0
+2026-12-16T04:49:28.9637468Z ##[endgroup]
+2026-12-16T04:49:28.9639051Z ##[group]Setting up auth
+2026-12-16T04:49:28.9640576Z [command]/usr/bin/git config --local --name-only --get-regexp core\.sshCommand
+2026-12-16T04:49:29.0444062Z [command]/usr/bin/git submodule foreach --recursive sh -c "git config --local --name-only --get-regexp 'core\.sshCommand' && git config --local --unset-all 'core.sshCommand' || :"
+2026-12-16T04:49:29.0449580Z [command]/usr/bin/git config --local --name-only --get-regexp http\.https\:\/\/github\.com\/\.extraheader
+2026-12-16T04:49:29.0455088Z [command]/usr/bin/git submodule foreach --recursive sh -c "git config --local --name-only --get-regexp 'http\.https\:\/\/github\.com\/\.extraheader' && git config --local --unset-all 'http.https://github.com/.extraheader' || :"
+2026-12-16T04:49:29.0658138Z [command]/usr/bin/git config --local http.https://github.com/.extraheader AUTHORIZATION: basic ***
+2026-12-16T04:49:29.0662171Z ##[endgroup]
+2026-12-16T04:49:29.0663794Z ##[group]Fetching the repository
+2026-12-16T04:49:29.0668080Z [command]/usr/bin/git -c protocol.version=2 fetch --no-tags --prune --no-recurse-submodules --depth=2 origin 2e737e789353c904fab5c07fb3339be021dc1f1a
+2026-12-16T04:49:30.2353571Z From https://github.com/hadimulyautama/lajur
+2026-12-16T04:49:30.2357413Z  * branch            2e737e789353c904fab5c07fb3339be021dc1f1a -> FETCH_HEAD
+2026-12-16T04:49:30.2370186Z ##[endgroup]
+2026-12-16T04:49:30.2370699Z ##[group]Determining the checkout info
+2026-12-16T04:49:30.2371261Z ##[endgroup]
+2026-12-16T04:49:30.2371692Z [command]/usr/bin/git sparse-checkout disable
+2026-12-16T04:49:30.2431142Z [command]/usr/bin/git config --local --unset-all extensions.worktreeConfig
+2026-12-16T04:49:30.2462059Z ##[group]Checking out the ref
+2026-12-16T04:49:30.2463478Z [command]/usr/bin/git checkout --progress --force 2e737e789353c904fab5c07fb3339be021dc1f1a
+2026-12-16T04:49:30.4246968Z Note: switching to '2e737e789353c904fab5c07fb3339be021dc1f1a'.
+2026-12-16T04:49:30.4257424Z 
+2026-12-16T04:49:30.4258008Z You are in 'detached HEAD' state. You can look around, make experimental
+2026-12-16T04:49:30.4258684Z changes and commit them, and you can discard any commits you make in this
+2026-12-16T04:49:30.4259402Z state without impacting any branches by switching back to a branch.
+2026-12-16T04:49:30.4267665Z 
+2026-12-16T04:49:30.4268283Z If you want to create a new branch to retain commits you create, you may
+2026-12-16T04:49:30.4269169Z do so (now or later) by using -c with the switch command. Example:
+2026-12-16T04:49:30.4269585Z 
+2026-12-16T04:49:30.4269826Z   git switch -c <new-branch-name>
+2026-12-16T04:49:30.4270255Z 
+2026-12-16T04:49:30.4270493Z Or undo this operation with:
+2026-12-16T04:49:30.4270829Z 
+2026-12-16T04:49:30.4271113Z   git switch -
+2026-12-16T04:49:30.4271677Z 
+2026-12-16T04:49:30.4272206Z Turn off this advice by setting config variable advice.detachedHead to false
+2026-12-16T04:49:30.4272817Z 
+2026-12-16T04:49:30.4273275Z HEAD is now at 2e737e7 fix: centralize general reports and keep existing catalogue links after React mount
+2026-12-16T04:49:30.4275511Z ##[endgroup]
+2026-12-16T04:49:30.4322528Z [command]/usr/bin/git log -1 --format=%H
+2026-12-16T04:49:30.4368423Z 2e737e789353c904fab5c07fb3339be021dc1f1a
+2026-12-16T04:49:30.4376280Z ##[group]Removing auth
+2026-12-16T04:49:30.4379825Z [command]/usr/bin/git config --local --name-only --get-regexp core\.sshCommand
+2026-12-16T04:49:30.4424119Z [command]/usr/bin/git submodule foreach --recursive sh -c "git config --local --name-only --get-regexp 'core\.sshCommand' && git config --local --unset-all 'core.sshCommand' || :"
+2026-12-16T04:49:30.4641543Z [command]/usr/bin/git config --local --name-only --get-regexp http\.https\:\/\/github\.com\/\.extraheader
+2026-12-16T04:49:30.4677842Z http.https://github.com/.extraheader
+2026-12-16T04:49:30.4698046Z [command]/usr/bin/git config --local --unset-all http.https://github.com/.extraheader
+2026-12-16T04:49:30.4728219Z [command]/usr/bin/git submodule foreach --recursive sh -c "git config --local --name-only --get-regexp 'http\.https\:\/\/github\.com\/\.extraheader' && git config --local --unset-all 'http.https://github.com/.extraheader' || :"
+2026-12-16T04:49:30.4935430Z ##[endgroup]
+2026-12-16T04:49:30.5144347Z ##[group]Run python3 - <<'PY'
+2026-12-16T04:49:30.5144656Z [36;1mpython3 - <<'PY'[0m
+2026-12-16T04:49:30.5144841Z [36;1mimport subprocess[0m
+2026-12-16T04:49:30.5145060Z [36;1mbase='69c4f0b96fdc16772047621981d6cc8d1cf15c4f'[0m
+2026-12-16T04:49:30.5145433Z [36;1mpaths=subprocess.check_output(['git','diff','--name-only',base,'HEAD','--','frontend'],text=True).splitlines()[0m
+2026-12-16T04:49:30.5145899Z [36;1massert set(paths)=={'frontend/src/report-catalog/main.tsx','frontend/src/report-catalog/App.test.tsx'}[0m
+2026-12-16T04:49:30.5146329Z [36;1mprint('Only report-catalogue frontend allowlist/test changes; no API/schema/writer.')[0m
+2026-12-16T04:49:30.5146858Z [36;1mPY[0m
+2026-12-16T04:49:30.5186736Z shell: /usr/bin/bash -e {0}
+2026-12-16T04:49:30.5186963Z ##[endgroup]
+2026-12-16T04:49:30.5448447Z Only report-catalogue frontend allowlist/test changes; no API/schema/writer.
+2026-12-16T04:49:30.5536148Z ##[group]Run docker run --rm --name "$NODE_NAME" --label "lajur.qa.run=$GITHUB_RUN_ID" --cpus 2 --memory 4g --user "$(id -u):$(id -g)" \
+2026-12-16T04:49:30.5536974Z [36;1mdocker run --rm --name "$NODE_NAME" --label "lajur.qa.run=$GITHUB_RUN_ID" --cpus 2 --memory 4g --user "$(id -u):$(id -g)" \[0m
+2026-12-16T04:49:30.5537386Z [36;1m  --mount "type=bind,source=$GITHUB_WORKSPACE,target=/src,readonly" \[0m
+2026-12-16T04:49:30.5537771Z [36;1m  docker.io/library/node@sha256:43aeff40f4afc22e83f7589a2f37e111cff5ca84529571f1c8415bcc5fcc21b2 \[0m
+2026-12-16T04:49:30.5538344Z [36;1m  sh -ec 'cp -a /src/frontend /tmp/frontend; cd /tmp/frontend; npm ci --ignore-scripts --cache /tmp/report117-npm-cache; npm test -- src/report-catalog/App.test.tsx; npm run build'[0m
+2026-12-16T04:49:30.5576060Z shell: /usr/bin/bash -e {0}
+2026-12-16T04:49:30.5576273Z env:
+2026-12-16T04:49:30.5576445Z   NODE_NAME: lajur-report117-node-49721319755-1
+2026-12-16T04:49:30.5576791Z ##[endgroup]
+2026-12-16T04:49:30.6318325Z Unable to find image 'node@sha256:43aeff40f4afc22e83f7589a2f37e111cff5ca84529571f1c8415bcc5fcc21b2' locally
+2026-12-16T04:49:30.8608864Z docker.io/library/node@sha256:43aeff40f4afc22e83f7589a2f37e111cff5ca84529571f1c8415bcc5fcc21b2: Pulling from library/node
+2026-12-16T04:49:30.8614836Z 774043ccc8cc: Pulling fs layer
+2026-12-16T04:49:30.8616409Z d456d1aa143e: Pulling fs layer
+2026-12-16T04:49:30.8618021Z 60f37e2c93ec: Pulling fs layer
+2026-12-16T04:49:30.8619349Z e53f92c42dd6: Pulling fs layer
+2026-12-16T04:49:30.8621821Z b571db164614: Pulling fs layer
+2026-12-16T04:49:30.8622277Z e53f92c42dd6: Waiting
+2026-12-16T04:49:30.8627757Z b571db164614: Waiting
+2026-12-16T04:49:30.9192379Z d456d1aa143e: Verifying Checksum
+2026-12-16T04:49:30.9200568Z d456d1aa143e: Download complete
+2026-12-16T04:49:31.0112915Z e53f92c42dd6: Verifying Checksum
+2026-12-16T04:49:31.0117566Z e53f92c42dd6: Download complete
+2026-12-16T04:49:31.0242719Z 774043ccc8cc: Verifying Checksum
+2026-12-16T04:49:31.0244787Z 774043ccc8cc: Download complete
+2026-12-16T04:49:31.0841587Z b571db164614: Verifying Checksum
+2026-12-16T04:49:31.0843408Z b571db164614: Download complete
+2026-12-16T04:49:31.2175296Z 60f37e2c93ec: Verifying Checksum
+2026-12-16T04:49:31.2175740Z 60f37e2c93ec: Download complete
+2026-12-16T04:49:31.9359335Z 774043ccc8cc: Pull complete
+2026-12-16T04:49:32.6230703Z d456d1aa143e: Pull complete
+2026-12-16T04:49:35.7263304Z 60f37e2c93ec: Pull complete
+2026-12-16T04:49:35.8559745Z e53f92c42dd6: Pull complete
+2026-12-16T04:49:35.8732771Z b571db164614: Pull complete
+2026-12-16T04:49:35.8763998Z Digest: sha256:43aeff40f4afc22e83f7589a2f37e111cff5ca84529571f1c8415bcc5fcc21b2
+2026-12-16T04:49:35.8770903Z Status: Downloaded newer image for node@sha256:43aeff40f4afc22e83f7589a2f37e111cff5ca84529571f1c8415bcc5fcc21b2
+2026-12-16T04:49:41.0134203Z 
+2026-12-16T04:49:41.0134987Z added 179 packages, and audited 180 packages in 5s
+2026-12-16T04:49:41.0135444Z 
+2026-12-16T04:49:41.0136005Z 39 packages are looking for funding
+2026-12-16T04:49:41.0158065Z   run `npm fund` for details
+2026-12-16T04:49:41.0158880Z npm notice
+2026-12-16T04:49:41.0158987Z 
+2026-12-16T04:49:41.0166522Z npm notice New major version of npm available! 10.9.8 -> 12.2.3
+2026-12-16T04:49:41.0166987Z found 0 vulnerabilities
+2026-12-16T04:49:41.0187534Z npm notice Changelog: https://github.com/npm/cli/releases/tag/v12.2.3
+2026-12-16T04:49:41.0207243Z npm notice To update run: npm install -g npm@12.2.3
+2026-12-16T04:49:41.0208152Z npm notice
+2026-12-16T04:49:41.2486990Z 
+2026-12-16T04:49:41.2491881Z > @hmu/lajur@0.1.0 test
+2026-12-16T04:49:41.2492629Z > vitest run --maxWorkers=1 src/report-catalog/App.test.tsx
+2026-12-16T04:49:41.2493025Z 
+2026-12-16T04:49:41.6853372Z 
+2026-12-16T04:49:41.6882210Z [1m[30m[46m RUN [49m[39m[22m [36mv5.1.2 [39m[90m/tmp/frontend[39m
+2026-12-16T04:49:41.6883065Z 
+2026-12-16T04:49:43.0139200Z  [31m❯[39m src/report-catalog/App.test.tsx [2m([22m[2m7 tests[22m[2m | [22m[31m1 failed[39m[2m)[22m[33m 345[2mms[22m[39m
+2026-12-16T04:49:43.0158524Z    [32m✓[39m shows provided categories and exact existing destinations without fetching reports or input links[32m 98[2mms[22m[39m
+2026-12-16T04:49:43.0159981Z    [32m✓[39m filters locally, keeps the query in the URL, and resets the empty state without a request[32m 124[2mms[22m[39m
+2026-12-16T04:49:43.0208310Z    [32m✓[39m restores filter, the selected link focus and its position on return for the same actor and company[32m 24[2mms[22m[39m
+2026-12-16T04:49:43.0237189Z 
+2026-12-16T04:49:43.0239504Z [31m⎯⎯⎯⎯⎯⎯⎯[39m[1m[41m Failed Tests 1 [49m[22m[31m⎯⎯⎯⎯⎯⎯⎯[39m
+2026-12-16T04:49:43.0240200Z    [32m✓[39m does not restore another company context or display destinations absent from current availability[32m 5[2mms[22m[39m
+2026-12-16T04:49:43.0241744Z 
+2026-12-16T04:49:43.0242997Z [41m[1m FAIL [22m[49m src/report-catalog/App.test.tsx[2m > [22mkeeps existing Neraca and Arus Kas destinations only when supplied by the authenticated catalogue
+2026-12-16T04:49:43.0257624Z    [32m✓[39m preserves a semantic empty catalogue and keyboard search/filter controls[32m 25[2mms[22m[39m
+2026-12-16T04:49:43.0268746Z [31m[1mTestingLibraryElementError[22m[39m: Unable to find an accessible element with the role "link" and name "Neraca"
+2026-12-16T04:49:43.0269392Z 
+2026-12-16T04:49:43.0269617Z Here are the accessible roles:
+2026-12-16T04:49:43.0269884Z 
+2026-12-16T04:49:43.0270082Z   heading:
+2026-12-16T04:49:43.0270301Z 
+2026-12-16T04:49:43.0270502Z   Name "Laporan":
+2026-12-16T04:49:43.0270866Z   [36m<h1[39m
+2026-12-16T04:49:43.0271235Z     [33mclass[39m=[32m"catalog-sr-only"[39m
+2026-12-16T04:49:43.0271625Z   [36m/>[39m
+2026-12-16T04:49:43.0271851Z 
+2026-12-16T04:49:43.0272051Z   Name "Keuangan":
+2026-12-16T04:49:43.0272366Z   [36m<h2[39m
+2026-12-16T04:49:43.0272721Z     [33mid[39m=[32m"catalog-group-0"[39m
+2026-12-16T04:49:43.0273481Z   [36m/>[39m
+2026-12-16T04:49:43.0273701Z 
+2026-12-16T04:49:43.0273930Z   --------------------------------------------------
+2026-12-16T04:49:43.0274319Z   search:
+2026-12-16T04:49:43.0274596Z 
+2026-12-16T04:49:43.0274797Z   Name "Cari laporan":
+2026-12-16T04:49:43.0275121Z   [36m<form[39m
+2026-12-16T04:49:43.0275481Z     [33maria-label[39m=[32m"Cari laporan"[39m
+2026-12-16T04:49:43.0275906Z     [33mclass[39m=[32m"catalog-filter"[39m
+2026-12-16T04:49:43.0276317Z     [33mrole[39m=[32m"search"[39m
+2026-12-16T04:49:43.0276844Z   [36m/>[39m
+2026-12-16T04:49:43.0277142Z 
+2026-12-16T04:49:43.0277362Z   --------------------------------------------------
+2026-12-16T04:49:43.0278260Z   searchbox:
+2026-12-16T04:49:43.0278493Z 
+2026-12-16T04:49:43.0278701Z   Name "Cari laporan":
+2026-12-16T04:49:43.0279168Z   [36m<input[39m
+2026-12-16T04:49:43.0279549Z     [33mid[39m=[32m"report-search"[39m
+2026-12-16T04:49:43.0279986Z     [33mmaxlength[39m=[32m"160"[39m
+2026-12-16T04:49:43.0280492Z     [33mplaceholder[39m=[32m"Nama laporan"[39m
+2026-12-16T04:49:43.0280941Z     [33mtype[39m=[32m"search"[39m
+2026-12-16T04:49:43.0281366Z     [33mvalue[39m=[32m""[39m
+2026-12-16T04:49:43.0281739Z   [36m/>[39m
+2026-12-16T04:49:43.0282591Z 
+2026-12-16T04:49:43.0282842Z   --------------------------------------------------
+2026-12-16T04:49:43.0284725Z   combobox:
+2026-12-16T04:49:43.0289005Z 
+2026-12-16T04:49:43.0289277Z   Name "Kategori":
+2026-12-16T04:49:43.0289673Z   [36m<select[39m
+2026-12-16T04:49:43.0379600Z     [33mid[39m=[32m"report-category"[39m
+2026-12-16T04:49:43.0397300Z   [36m/>[39m
+2026-12-16T04:49:43.0397868Z 
+2026-12-16T04:49:43.0398144Z   --------------------------------------------------
+2026-12-16T04:49:43.0398554Z   option:
+2026-12-16T04:49:43.0398788Z 
+2026-12-16T04:49:43.0398996Z   Name "Semua":
+2026-12-16T04:49:43.0399342Z   [36m<option />[39m
+2026-12-16T04:49:43.0399592Z 
+2026-12-16T04:49:43.0399808Z   Name "Keuangan":
+2026-12-16T04:49:43.0400145Z   [36m<option />[39m
+2026-12-16T04:49:43.0400480Z 
+2026-12-16T04:49:43.0400715Z   --------------------------------------------------
+2026-12-16T04:49:43.0401551Z   button:
+2026-12-16T04:49:43.0401785Z 
+2026-12-16T04:49:43.0401990Z   Name "Reset":
+2026-12-16T04:49:43.0402330Z   [36m<button[39m
+2026-12-16T04:49:43.0402764Z     [33mclass[39m=[32m"catalog-reset"[39m
+2026-12-16T04:49:43.0403199Z     [33mdisabled[39m=[32m""[39m
+2026-12-16T04:49:43.0403602Z     [33mtype[39m=[32m"button"[39m
+2026-12-16T04:49:43.0403980Z   [36m/>[39m
+2026-12-16T04:49:43.0404216Z 
+2026-12-16T04:49:43.0404454Z   --------------------------------------------------
+2026-12-16T04:49:43.0404846Z   status:
+2026-12-16T04:49:43.0405076Z 
+2026-12-16T04:49:43.0405287Z   Name "":
+2026-12-16T04:49:43.0405616Z   [36m<p[39m
+2026-12-16T04:49:43.0405982Z     [33maria-live[39m=[32m"polite"[39m
+2026-12-16T04:49:43.0406415Z     [33mclass[39m=[32m"catalog-count"[39m
+2026-12-16T04:49:43.0406976Z     [33mrole[39m=[32m"status"[39m
+2026-12-16T04:49:43.0407680Z    [32m✓[39m rejects unsafe, duplicate, input and unready destinations from the frontend configuration[32m 2[2mms[22m[39m
+2026-12-16T04:49:43.0408404Z   [36m/>[39m
+2026-12-16T04:49:43.0408703Z 
+2026-12-16T04:49:43.0408956Z   --------------------------------------------------
+2026-12-16T04:49:43.0409359Z   region:
+2026-12-16T04:49:43.0409592Z 
+2026-12-16T04:49:43.0409806Z   Name "Keuangan":
+2026-12-16T04:49:43.0410162Z   [36m<section[39m
+2026-12-16T04:49:43.0410600Z     [33maria-labelledby[39m=[32m"catalog-group-0"[39m
+2026-12-16T04:49:43.0411092Z     [33mclass[39m=[32m"catalog-group"[39m
+2026-12-16T04:49:43.0411505Z   [36m/>[39m
+2026-12-16T04:49:43.0411751Z 
+2026-12-16T04:49:43.0411996Z   --------------------------------------------------
+2026-12-16T04:49:43.0412405Z   list:
+2026-12-16T04:49:43.0412641Z 
+2026-12-16T04:49:43.0412855Z   Name "":
+2026-12-16T04:49:43.0413190Z   [36m<ul[39m
+2026-12-16T04:49:43.0413569Z     [33mclass[39m=[32m"catalog-list"[39m
+2026-12-16T04:49:43.0414181Z   [36m/>[39m
+2026-12-16T04:49:43.0414423Z 
+2026-12-16T04:49:43.0414673Z   --------------------------------------------------
+2026-12-16T04:49:43.0415079Z   listitem:
+2026-12-16T04:49:43.0415318Z 
+2026-12-16T04:49:43.0415526Z   Name "":
+2026-12-16T04:49:43.0415853Z   [36m<li />[39m
+2026-12-16T04:49:43.0416104Z 
+2026-12-16T04:49:43.0416317Z   Name "":
+2026-12-16T04:49:43.0416758Z   [36m<li />[39m
+2026-12-16T04:49:43.0417361Z [31m   [31m×[31m keeps existing Neraca and Arus Kas destinations only when supplied by the authenticated catalogue[39m[32m 67[2mms[22m[39m
+2026-12-16T04:49:43.0418030Z 
+2026-12-16T04:49:43.0418275Z   --------------------------------------------------
+2026-12-16T04:49:43.0418666Z   link:
+2026-12-16T04:49:43.0418904Z 
+2026-12-16T04:49:43.0419143Z   Name "NeracaPosisi keuangan.":
+2026-12-16T04:49:43.0419532Z   [36m<a[39m
+2026-12-16T04:49:43.0419914Z     [33mclass[39m=[32m"catalog-card"[39m
+2026-12-16T04:49:43.0420390Z     [33mdata-report-id[39m=[32m"neraca"[39m
+2026-12-16T04:49:43.0420938Z     [33mhref[39m=[32m"/laporan/neraca"[39m
+2026-12-16T04:49:43.0421387Z   [36m/>[39m
+2026-12-16T04:49:43.0421577Z 
+2026-12-16T04:49:43.0421740Z   Name "Arus KasArus kas.":
+2026-12-16T04:49:43.0422051Z   [36m<a[39m
+2026-12-16T04:49:43.0422555Z     [33mclass[39m=[32m"catalog-card"[39m
+2026-12-16T04:49:43.0422954Z     [33mdata-report-id[39m=[32m"arus-kas"[39m
+2026-12-16T04:49:43.0423366Z     [33mhref[39m=[32m"/laporan/arus-kas"[39m
+2026-12-16T04:49:43.0423714Z   [36m/>[39m
+2026-12-16T04:49:43.0423893Z 
+2026-12-16T04:49:43.0424071Z   --------------------------------------------------
+2026-12-16T04:49:43.0424333Z 
+2026-12-16T04:49:43.0424507Z Ignored nodes: comments, script, style
+2026-12-16T04:49:43.0424849Z [36m<body>[39m
+2026-12-16T04:49:43.0425127Z   [36m<div>[39m
+2026-12-16T04:49:43.0425413Z     [36m<div[39m
+2026-12-16T04:49:43.0425734Z       [33maria-label[39m=[32m"Laporan"[39m
+2026-12-16T04:49:43.0426122Z       [33mclass[39m=[32m"report-catalog"[39m
+2026-12-16T04:49:43.0426485Z     [36m>[39m
+2026-12-16T04:49:43.0426860Z       [36m<h1[39m
+2026-12-16T04:49:43.0427359Z         [33mclass[39m=[32m"catalog-sr-only"[39m
+2026-12-16T04:49:43.0427705Z       [36m>[39m
+2026-12-16T04:49:43.0427985Z         [0mLaporan[0m
+2026-12-16T04:49:43.0428273Z       [36m</h1>[39m
+2026-12-16T04:49:43.0428619Z       [36m<form[39m
+2026-12-16T04:49:43.0428945Z         [33maria-label[39m=[32m"Cari laporan"[39m
+2026-12-16T04:49:43.0429334Z         [33mclass[39m=[32m"catalog-filter"[39m
+2026-12-16T04:49:43.0429699Z         [33mrole[39m=[32m"search"[39m
+2026-12-16T04:49:43.0430023Z       [36m>[39m
+2026-12-16T04:49:43.0430297Z         [36m<label[39m
+2026-12-16T04:49:43.0430626Z           [33mfor[39m=[32m"report-search"[39m
+2026-12-16T04:49:43.0430962Z         [36m>[39m
+2026-12-16T04:49:43.0431254Z           [0mCari laporan[0m
+2026-12-16T04:49:43.0431568Z           [36m<input[39m
+2026-12-16T04:49:43.0431901Z             [33mid[39m=[32m"report-search"[39m
+2026-12-16T04:49:43.0432280Z             [33mmaxlength[39m=[32m"160"[39m
+2026-12-16T04:49:43.0432681Z             [33mplaceholder[39m=[32m"Nama laporan"[39m
+2026-12-16T04:49:43.0433066Z             [33mtype[39m=[32m"search"[39m
+2026-12-16T04:49:43.0433405Z             [33mvalue[39m=[32m""[39m
+2026-12-16T04:49:43.0433721Z           [36m/>[39m
+2026-12-16T04:49:43.0434004Z         [36m</label>[39m
+2026-12-16T04:49:43.0434294Z         [36m<label[39m
+2026-12-16T04:49:43.0434619Z           [33mfor[39m=[32m"report-category"[39m
+2026-12-16T04:49:43.0434947Z         [36m>[39m
+2026-12-16T04:49:43.0435329Z           [0mKategori[0m
+2026-12-16T04:49:43.0435623Z           [36m<select[39m
+2026-12-16T04:49:43.0439770Z             [33mid[39m=[32m"report-category"[39m
+2026-12-16T04:49:43.0439997Z 
+2026-12-16T04:49:43.0440193Z           [36m>[39m
+2026-12-16T04:49:43.0440514Z             [36m<option>[39m
+2026-12-16T04:49:43.0440855Z               [0mSemua[0m
+2026-12-16T04:49:43.0441415Z             [36m</option>[39m
+2026-12-16T04:49:43.0441754Z             [36m<option>[39m
+2026-12-16T04:49:43.0442092Z               [0mKeuangan[0m
+2026-12-16T04:49:43.0442413Z             [36m</option>[39m
+2026-12-16T04:49:43.0457274Z           [36m</select>[39m
+2026-12-16T04:49:43.0457654Z [2m Test Files [22m [1m[31m1 failed[39m[22m[90m (1)[39m
+2026-12-16T04:49:43.0458105Z         [36m</label>[39m
+2026-12-16T04:49:43.0458432Z         [36m<button[39m
+2026-12-16T04:49:43.0458800Z           [33mclass[39m=[32m"catalog-reset"[39m
+2026-12-16T04:49:43.0459215Z           [33mdisabled[39m=[32m""[39m
+2026-12-16T04:49:43.0459599Z           [33mtype[39m=[32m"button"[39m
+2026-12-16T04:49:43.0459945Z         [36m>[39m
+2026-12-16T04:49:43.0460234Z           [0mReset[0m
+2026-12-16T04:49:43.0460539Z         [36m</button>[39m
+2026-12-16T04:49:43.0460854Z       [36m</form>[39m
+2026-12-16T04:49:43.0461151Z       [36m<p[39m
+2026-12-16T04:49:43.0461497Z         [33maria-live[39m=[32m"polite"[39m
+2026-12-16T04:49:43.0461904Z         [33mclass[39m=[32m"catalog-count"[39m
+2026-12-16T04:49:43.0462298Z         [33mrole[39m=[32m"status"[39m
+2026-12-16T04:49:43.0462638Z       [36m>[39m
+2026-12-16T04:49:43.0462920Z         [0m2[0m
+2026-12-16T04:49:43.0463211Z         [0m laporan[0m
+2026-12-16T04:49:43.0463521Z       [36m</p>[39m
+2026-12-16T04:49:43.0463820Z       [36m<section[39m
+2026-12-16T04:49:43.0464217Z         [33maria-labelledby[39m=[32m"catalog-group-0"[39m
+2026-12-16T04:49:43.0464651Z         [33mclass[39m=[32m"catalog-group"[39m
+2026-12-16T04:49:43.0465007Z       [36m>[39m
+2026-12-16T04:49:43.0465285Z         [36m<h2[39m
+2026-12-16T04:49:43.0465616Z           [33mid[39m=[32m"catalog-group-0"[39m
+2026-12-16T04:49:43.0465975Z         [36m>[39m
+2026-12-16T04:49:43.0466272Z           [0mKeuangan[0m
+2026-12-16T04:49:43.0466691Z         [36m</h2>[39m
+2026-12-16T04:49:43.0466986Z         [36m<ul[39m
+2026-12-16T04:49:43.0467330Z           [33mclass[39m=[32m"catalog-list"[39m
+2026-12-16T04:49:43.0467687Z         [36m>[39m
+2026-12-16T04:49:43.0468231Z           [36m<li>[39m
+2026-12-16T04:49:43.0468541Z             [36m<a[39m
+2026-12-16T04:49:43.0468891Z               [33mclass[39m=[32m"catalog-card"[39m
+2026-12-16T04:49:43.0469318Z               [33mdata-report-id[39m=[32m"neraca"[39m
+2026-12-16T04:49:43.0469739Z               [33mhref[39m=[32m"/laporan/neraca"[39m
+2026-12-16T04:49:43.0470109Z             [36m>[39m
+2026-12-16T04:49:43.0470416Z               [36m<span[39m
+2026-12-16T04:49:43.0477291Z                 [33mclass[39m=[32m"catalog-card-name"[39m
+2026-12-16T04:49:43.0477815Z [2m      Tests [22m [1m[31m1 failed[39m[22m[2m | [22m[1m[32m6 passed[39m[22m[90m (7)[39m
+2026-12-16T04:49:43.0478338Z               [36m>[39m
+2026-12-16T04:49:43.0478664Z                 [0mNeraca[0m
+2026-12-16T04:49:43.0478990Z               [36m</span>[39m
+2026-12-16T04:49:43.0479314Z               [36m<span[39m
+2026-12-16T04:49:43.0479740Z                 [33mclass[39m=[32m"catalog-card-description"[39m
+2026-12-16T04:49:43.0480144Z               [36m>[39m
+2026-12-16T04:49:43.0480475Z                 [0mPosisi keuangan.[0m
+2026-12-16T04:49:43.0480842Z               [36m</span>[39m
+2026-12-16T04:49:43.0481172Z               [36m<span[39m
+2026-12-16T04:49:43.0481549Z                 [33maria-hidden[39m=[32m"true"[39m
+2026-12-16T04:49:43.0485015Z                 [33mclass[39m=[32m"catalog-arrow"[39m
+2026-12-16T04:49:43.0485409Z               [36m>[39m
+2026-12-16T04:49:43.0485749Z                 [0m→[0m
+2026-12-16T04:49:43.0486078Z               [36m</span>[39m
+2026-12-16T04:49:43.0486401Z             [36m</a>[39m
+2026-12-16T04:49:43.0490467Z           [36m</li>[39m
+2026-12-16T04:49:43.0490806Z           [36m<li>[39m
+2026-12-16T04:49:43.0491109Z             [36m<a[39m
+2026-12-16T04:49:43.0491492Z               [33mclass[39m=[32m"catalog-card"[39m
+2026-12-16T04:49:43.0492210Z               [33mdata-report-id[39m=[32m"arus-kas"[39m
+2026-12-16T04:49:43.0492645Z               [33mhref[39m=[32m"/laporan/arus-kas"[39m
+2026-12-16T04:49:43.0492999Z             [36m>[39m
+2026-12-16T04:49:43.0493896Z               [36m<span[39m
+2026-12-16T04:49:43.0497311Z                 [33mclass[39m=[32m"catalog-card-name"[39m
+2026-12-16T04:49:43.0497810Z               [36m>[39m
+2026-12-16T04:49:43.0498214Z                 [0mArus Kas[0m
+2026-12-16T04:49:43.0498631Z               [36m</span>[39m
+2026-12-16T04:49:43.0499041Z               [36m<span[39m
+2026-12-16T04:49:43.0506403Z                 [33mclass[39m=[32m"catalog-card-description"[39m
+2026-12-16T04:49:43.0506942Z [2m   Start at [22m 04:49:41
+2026-12-16T04:49:43.0507299Z               [36m>[39m
+2026-12-16T04:49:43.0507615Z                 [0mArus kas.[0m
+2026-12-16T04:49:43.0507948Z               [36m</span>[39m
+2026-12-16T04:49:43.0508267Z               [36m<span[39m
+2026-12-16T04:49:43.0508645Z                 [33maria-hidden[39m=[32m"true"[39m
+2026-12-16T04:49:43.0509037Z                 [33mclass[39m=[32m"catalog-arrow"[39m
+2026-12-16T04:49:43.0509386Z               [36m>[39m
+2026-12-16T04:49:43.0509701Z                 [0m→[0m
+2026-12-16T04:49:43.0510004Z               [36m</span>[39m
+2026-12-16T04:49:43.0510311Z             [36m</a>[39m
+2026-12-16T04:49:43.0510606Z           [36m</li>[39m
+2026-12-16T04:49:43.0510896Z         [36m</ul>[39m
+2026-12-16T04:49:43.0511190Z       [36m</section>[39m
+2026-12-16T04:49:43.0511486Z     [36m</div>[39m
+2026-12-16T04:49:43.0514891Z   [36m</div>[39m
+2026-12-16T04:49:43.0515196Z [36m</body>[39m
+2026-12-16T04:49:43.0515752Z [90m [2m❯[22m Object.getElementError node_modules/@testing-library/dom/dist/config.js:[2m37:19[22m[39m
+2026-12-16T04:49:43.0516443Z [2m   Duration [22m 1.33s[2m (environment 31%, tests 28%, transform 23%, setup 11%, import 6%)[22m
+2026-12-16T04:49:43.0522490Z [90m [2m❯[22m node_modules/@testing-library/dom/dist/query-helpers.js:[2m76:38[22m[39m
+2026-12-16T04:49:43.0523744Z [90m [2m❯[22m node_modules/@testing-library/dom/dist/query-helpers.js:[2m52:17[22m[39m
+2026-12-16T04:49:43.0524426Z [90m [2m❯[22m node_modules/@testing-library/dom/dist/query-helpers.js:[2m95:19[22m[39m
+2026-12-16T04:49:43.0525019Z [36m [2m❯[22m src/report-catalog/App.test.tsx:[2m36:53[22m[39m
+2026-12-16T04:49:43.0525343Z 
+2026-12-16T04:49:43.0525499Z 
+2026-12-16T04:49:43.0527044Z [31m[2m⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/1]⎯[22m[39m
+2026-12-16T04:49:43.0527316Z 
+2026-12-16T04:49:43.0541501Z 
+2026-12-16T04:49:43.0726781Z npm notice
+2026-12-16T04:49:43.0727198Z npm notice New major version of npm available! 10.9.8 -> 12.2.3
+2026-12-16T04:49:43.0727650Z npm notice Changelog: https://github.com/npm/cli/releases/tag/v12.2.3
+2026-12-16T04:49:43.0728047Z npm notice To update run: npm install -g npm@12.2.3
+2026-12-16T04:49:43.0728348Z npm notice
+2026-12-16T04:49:49.2524409Z ##[error]Process completed with exit code 1.
+2026-12-16T04:49:49.2564850Z ##[group]Run if docker container inspect "$NODE_NAME" >/dev/null 2>&1; then
+2026-12-16T04:49:49.2565158Z [36;1mif docker container inspect "$NODE_NAME" >/dev/null 2>&1; then[0m
+2026-12-16T04:49:49.2565479Z [36;1m  test "$(docker inspect --format '{{index .Config.Labels "lajur.qa.run"}}' "$NODE_NAME")" = "$GITHUB_RUN_ID"[0m
+2026-12-16T04:49:49.2565759Z [36;1m  docker rm -f -v "$NODE_NAME"[0m
+2026-12-16T04:49:49.2565900Z [36;1mfi[0m
+2026-12-16T04:49:49.2566057Z [36;1mtest -z "$(docker ps -aq --filter "name=^/$NODE_NAME$")"[0m
+2026-12-16T04:49:49.2566294Z [36;1mecho 'OWNED_REPORT117_CONTAINER_AND_TEMP_BUILD_REMOVED'[0m
+2026-12-16T04:49:49.2600193Z shell: /usr/bin/bash -e {0}
+2026-12-16T04:49:49.2600346Z env:
+2026-12-16T04:49:49.2600488Z   NODE_NAME: lajur-report117-node-49721319755-1
+2026-12-16T04:49:49.2600656Z ##[endgroup]
+2026-12-16T04:49:49.2915883Z OWNED_REPORT117_CONTAINER_AND_TEMP_BUILD_REMOVED
+2026-12-16T04:49:49.2995458Z Post job cleanup.
+2026-12-16T04:49:49.3747353Z [command]/usr/bin/git version
+2026-12-16T04:49:49.3768583Z git version 2.56.1
+2026-12-16T04:49:49.3852830Z Temporarily overriding HOME='/home/runner/work/_temp/399a7957-b9d1-48a4-bcd9-0b9d7e3d57de' before making global git config changes
+2026-12-16T04:49:49.3859046Z Adding repository directory to the temporary git global config as a safe directory
+2026-12-16T04:49:49.3873259Z [command]/usr/bin/git config --global --add safe.directory /home/runner/work/lajur/lajur
+2026-12-16T04:49:49.3959480Z [command]/usr/bin/git config --local --name-only --get-regexp core\.sshCommand
+2026-12-16T04:49:49.4007454Z [command]/usr/bin/git submodule foreach --recursive sh -c "git config --local --name-only --get-regexp 'core\.sshCommand' && git config --local --unset-all 'core.sshCommand' || :"
+2026-12-16T04:49:49.4404145Z [command]/usr/bin/git config --local --name-only --get-regexp http\.https\:\/\/github\.com\/\.extraheader
+2026-12-16T04:49:49.4468954Z [command]/usr/bin/git submodule foreach --recursive sh -c "git config --local --name-only --get-regexp 'http\.https\:\/\/github\.com\/\.extraheader' && git config --local --unset-all 'http.https://github.com/.extraheader' || :"
+2026-12-16T04:49:49.4911520Z Cleaning up orphan processes
+2026-12-16T04:49:49.5143329Z ##[warning]Node.js 20 is deprecated. The following actions target Node.js 20 but are being forced to run on Node.js 24: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683. For more information see: https://github.blog/changelog/2025-09-19-deprecation-of-node-20-on-github-actions-runners/

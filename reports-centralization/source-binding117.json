@@ -1,0 +1,51 @@
+[
+  {
+    "path": "rebuild/app/penjualan_navigasi.py",
+    "changed_functions": [
+      "header"
+    ],
+    "sql_execute_lines_unchanged": true,
+    "source_hash_before": "c1790cfb9b004aa077e7f204aa86745dfd8c1075"
+  },
+  {
+    "path": "rebuild/app/web.py",
+    "changed_functions": [
+      "_page"
+    ],
+    "sql_execute_lines_unchanged": true,
+    "source_hash_before": "767ada2af8934dc458206b5a2b13fd6418850d27"
+  },
+  {
+    "path": "rebuild/app/biaya_terutang_web.py",
+    "changed_functions": [
+      "_daftar"
+    ],
+    "sql_execute_lines_unchanged": true,
+    "source_hash_before": "da2e03beb50d46b0336085bdaa48d40db5611f4e"
+  },
+  {
+    "path": "rebuild/app/dokumen_biaya_draf_web.py",
+    "changed_functions": [
+      "daftar_dokumen",
+      "_posted"
+    ],
+    "sql_execute_lines_unchanged": true,
+    "source_hash_before": "d3f56df23180cb1a26e4cb445112c7559449698b"
+  },
+  {
+    "path": "rebuild/app/persediaan_web.py",
+    "changed_functions": [
+      "header"
+    ],
+    "sql_execute_lines_unchanged": true,
+    "source_hash_before": "473afd9994a4cc913d0b84fdb7c11995e751c1a1"
+  },
+  {
+    "path": "rebuild/app/konversi_tampilan.py",
+    "changed_functions": [
+      "detail"
+    ],
+    "sql_execute_lines_unchanged": true,
+    "source_hash_before": "65f0c9ec858911551592a63a3517ff6bdbb6e53a"
+  }
+]

@@ -1,0 +1,306 @@
+[
+  {
+    "path": "frontend/src/advances/AdvanceForm.tsx",
+    "sha": "6bf2df1600e65644b3f3c125d3e1d78ea19fdb07",
+    "lines": []
+  },
+  {
+    "path": "frontend/src/advances/App.tsx",
+    "sha": "b90d3d1210cc30f3eb80c7029b6b36c043e247cb",
+    "lines": []
+  },
+  {
+    "path": "frontend/src/advances/api.ts",
+    "sha": "d87d72aeaba138c2255315da62314337b900762d",
+    "lines": []
+  },
+  {
+    "path": "frontend/src/api/generated.ts",
+    "sha": "ae1065e04819721f850418683103f9dcf1a65090",
+    "lines": []
+  },
+  {
+    "path": "frontend/src/asset-adjustment/App.tsx",
+    "sha": "13be5b614cab15a9b79fc0ff6a91cab9ea60065f",
+    "lines": []
+  },
+  {
+    "path": "frontend/src/asset-adjustment/api.ts",
+    "sha": "1044a85333739c5b7b1e747772a425a0800d2a39",
+    "lines": []
+  },
+  {
+    "path": "frontend/src/asset-adjustment/main.tsx",
+    "sha": "98c83eaf64596cbbb9a1319afbb5b4960482937d",
+    "lines": []
+  },
+  {
+    "path": "frontend/src/canonical-reports/App.tsx",
+    "sha": "93727b2c9db6b61dae050bfae5b1720a1409ed8f",
+    "lines": []
+  },
+  {
+    "path": "frontend/src/canonical-reports/main.tsx",
+    "sha": "0367c53c7c3728e04a8c21c2af7cd8b0c42eea53",
+    "lines": [
+      {
+        "n": 2,
+        "line": "const node=document.getElementById('lajur-canonical-reports');if(node){const company=node.dataset.companyId,kind=node.dataset.kind;if(uuid(company)&&(kind==='balance'||kind==='cash')){const router=createBrowserRouter([{path:'*',element:<ReportsApp expectedCompany={company} kind={kind}/>}],{basename:kind==='balance'?'/laporan/neraca':'/laporan/arus-kas'});const client=new QueryClient({defaultOptions:{queries:{retry:false,refetchOnWindowFocus:false}}});createRoot(node).render(<QueryClientProvider client={client}><RouterProvider router={router}/></QueryClientProvider>);}else node.textContent='Konteks laporan belum dapat diperiksa.';}"
+      }
+    ]
+  },
+  {
+    "path": "frontend/src/closing-preview/App.tsx",
+    "sha": "a784e571bc3ca2095ebe9cff0eb64b906f28e469",
+    "lines": []
+  },
+  {
+    "path": "frontend/src/closing-preview/main.tsx",
+    "sha": "d70189758c9f7bfc752670e3d4b9df3cca33d87d",
+    "lines": []
+  },
+  {
+    "path": "frontend/src/components/LoadingStatus.tsx",
+    "sha": "1ea79299ca6f3f6355ff24d44ec1ccce365a1d57",
+    "lines": []
+  },
+  {
+    "path": "frontend/src/components/PagedTransactions.tsx",
+    "sha": "211054786803a73c9e68f1ff20299e2a545b036e",
+    "lines": []
+  },
+  {
+    "path": "frontend/src/components/RecoveryHold.tsx",
+    "sha": "444e90ddb72e07f31890fb2fc2518fe744566811",
+    "lines": []
+  },
+  {
+    "path": "frontend/src/components/SearchSelect.tsx",
+    "sha": "5daf2c8524583b3ccfe800e5910cde56f0c89126",
+    "lines": []
+  },
+  {
+    "path": "frontend/src/components/exactRecovery.ts",
+    "sha": "e804a9e4acecc4d8824ba6f5d122564b6d53ca2b",
+    "lines": []
+  },
+  {
+    "path": "frontend/src/components/money.ts",
+    "sha": "48293ac2b254bb4a7814d548c8bbe0a3d91e7a02",
+    "lines": []
+  },
+  {
+    "path": "frontend/src/components/useDocumentGuard.ts",
+    "sha": "078594c814879be11086643d9882fed463502ba9",
+    "lines": []
+  },
+  {
+    "path": "frontend/src/legacy/bridge.tsx",
+    "sha": "8d272479c4d1a67a8ca53d737f42ac6d8ee6145e",
+    "lines": []
+  },
+  {
+    "path": "frontend/src/legacy/ports.ts",
+    "sha": "7a68e9992767d4d4de80b0c2a5bc88e49bf0e320",
+    "lines": []
+  },
+  {
+    "path": "frontend/src/lot-conversion/App.tsx",
+    "sha": "e606f6d6ba550226da5a3952fbe2b21a52a040b2",
+    "lines": []
+  },
+  {
+    "path": "frontend/src/lot-conversion/CostImpact.tsx",
+    "sha": "9a9785990db0f29629636d6492799d87e167079c",
+    "lines": []
+  },
+  {
+    "path": "frontend/src/lot-conversion/LotAllocationEditor.tsx",
+    "sha": "399c2d33157465fbc69b99d14a4a11569a0a586e",
+    "lines": []
+  },
+  {
+    "path": "frontend/src/lot-conversion/StockReadiness.tsx",
+    "sha": "7ee40aa9a3f0ba68e90800f85bdeb6e9c0bf8f3b",
+    "lines": []
+  },
+  {
+    "path": "frontend/src/lot-conversion/api.ts",
+    "sha": "e5cffcb76dfd021b8ea3281b2528512b77505622",
+    "lines": []
+  },
+  {
+    "path": "frontend/src/lot-conversion/availability.ts",
+    "sha": "4a72aa07024282c8fd6025a701f9afd780026f3d",
+    "lines": []
+  },
+  {
+    "path": "frontend/src/lot-conversion/index.ts",
+    "sha": "f721198df5963286204714d4b484e00975268115",
+    "lines": []
+  },
+  {
+    "path": "frontend/src/lot-conversion/main.tsx",
+    "sha": "b96d0fb08bdfbaeb40c3a29aa7d0a36baf03e016",
+    "lines": []
+  },
+  {
+    "path": "frontend/src/lot-conversion/quantity.ts",
+    "sha": "4a436a0a450b257e1a0642902aa7dc5e02402846",
+    "lines": []
+  },
+  {
+    "path": "frontend/src/period-control/App.tsx",
+    "sha": "a7211e3be13f8b42cbabc233467d2be3104f03ff",
+    "lines": []
+  },
+  {
+    "path": "frontend/src/period-control/api.ts",
+    "sha": "39f2e7b1c0340c2309d1d95691d8eae8770e7a93",
+    "lines": []
+  },
+  {
+    "path": "frontend/src/picker-entry.tsx",
+    "sha": "c4ad95d6f174ab6f330ce7df4ea6132a408abb08",
+    "lines": []
+  },
+  {
+    "path": "frontend/src/purchasing/App.tsx",
+    "sha": "d5da91648e422721627199c270e5e67eb51a0cec",
+    "lines": []
+  },
+  {
+    "path": "frontend/src/purchasing/DocumentForm.tsx",
+    "sha": "3cfa95e01e51a8950e54f0cb3aa055436b114ba6",
+    "lines": []
+  },
+  {
+    "path": "frontend/src/purchasing/api.ts",
+    "sha": "d5101420bc8bf69c9ff132ba59bb2f727fbb93da",
+    "lines": []
+  },
+  {
+    "path": "frontend/src/purchasing/main.tsx",
+    "sha": "38b653ee5c6689874cfc65cfe30370cb74a5d42a",
+    "lines": []
+  },
+  {
+    "path": "frontend/src/purchasing/purchase-stage.ts",
+    "sha": "4dc24a8bbb763ccc56b9605fe7de554e2e80a163",
+    "lines": []
+  },
+  {
+    "path": "frontend/src/purchasing/usePurchaseDocumentEvidence.ts",
+    "sha": "6683a1e306139684e48dfce97a3bf96ce8be81b6",
+    "lines": []
+  },
+  {
+    "path": "frontend/src/purchasing/usePurchaseNavigation.ts",
+    "sha": "7199ce6711f73b35f6a4d087baabdd0715f560d3",
+    "lines": []
+  },
+  {
+    "path": "frontend/src/purchasing/usePurchaseShellGuard.ts",
+    "sha": "4e97cf9b46fb743cbe240068b40d9ae1ee02e8e3",
+    "lines": []
+  },
+  {
+    "path": "frontend/src/receiving/App.tsx",
+    "sha": "46e8ba176d0d2551e16536e86ff132c56db687a8",
+    "lines": []
+  },
+  {
+    "path": "frontend/src/receiving/ReceiptForm.tsx",
+    "sha": "3109c65b936ff1b4b4293adee7c7379d01511db3",
+    "lines": []
+  },
+  {
+    "path": "frontend/src/receiving/api.ts",
+    "sha": "e32df734d0d8466e9f40c9fd600d30158faede6f",
+    "lines": []
+  },
+  {
+    "path": "frontend/src/receiving/main.tsx",
+    "sha": "1aa4c08be710760267541008557f9e8da56ebe44",
+    "lines": []
+  },
+  {
+    "path": "frontend/src/report-catalog/App.tsx",
+    "sha": "903adad17b3b8ac6b4dab89fb1d5e0ed76ffc28f",
+    "lines": [
+      {
+        "n": 15,
+        "line": " return <div className=\"report-catalog\" ref={root} aria-label=\"Laporan\"><h1 className=\"catalog-sr-only\">Laporan</h1>"
+      },
+      {
+        "n": 22,
+        "line": "  {!reports.length?<section className=\"catalog-empty\"><h2>Belum ada laporan yang tersedia</h2><p>Laporan akan muncul sesuai fitur dan akses perusahaan aktif.</p></section>:!selected.length?<section className=\"catalog-empty\"><h2>Tidak ada laporan yang cocok</h2><p>Ubah nama atau kategori untuk melihat laporan lain.</p><button type=\"button\" onClick={()=>filter('','Semua')}>Tampilkan semua laporan</button></section>:categories.filter(c=>selected.some(r=>r.category===c)).map((c,i)=><section className=\"catalog-group\" key={c} aria-labelledby={'catalog-group-'+i}>"
+      }
+    ]
+  },
+  {
+    "path": "frontend/src/report-catalog/main.tsx",
+    "sha": "831da2328bcd45b5e74d541876e16bd466634500",
+    "lines": [
+      {
+        "n": 3,
+        "line": "const paths=new Set(['/laporan/laba-rugi','/laporan/neraca-saldo','/buku-besar','/jurnal-umum','/kas-bank','/penjualan/piutang','/pembelian/utang','/biaya/dokumen/laporan','/biaya-terutang/laporan','/persediaan/kartu-stok']);"
+      }
+    ]
+  },
+  {
+    "path": "frontend/src/sales-returns/App.tsx",
+    "sha": "c98fc9a33ca332fe31b698b82961df7a82768fb8",
+    "lines": []
+  },
+  {
+    "path": "frontend/src/sales-returns/Impact.tsx",
+    "sha": "1fe71d72533bb3f6f1bb8d551f6699a2fb2a0a20",
+    "lines": []
+  },
+  {
+    "path": "frontend/src/sales-returns/Recovery.tsx",
+    "sha": "d38155f7683e11c70a45a3ad38a68a7cdd903129",
+    "lines": []
+  },
+  {
+    "path": "frontend/src/sales-returns/ReturnForm.tsx",
+    "sha": "d70f696d1210d1ee08884c748f375c8a94cfaff8",
+    "lines": []
+  },
+  {
+    "path": "frontend/src/sales-returns/api.ts",
+    "sha": "1143a02a662fedc6a98fa3075748da10e8e899bc",
+    "lines": []
+  },
+  {
+    "path": "frontend/src/sales-returns/main.tsx",
+    "sha": "a785bc3655509689734138c6dad5f59a8e5e1dca",
+    "lines": []
+  },
+  {
+    "path": "frontend/src/supplier-money/App.tsx",
+    "sha": "2af7cde74f3e8eebffc9ac5109e5941134cff86a",
+    "lines": []
+  },
+  {
+    "path": "frontend/src/supplier-money/Impact.tsx",
+    "sha": "7ba4d591227e5ccba56f654a05f53c8385df7fd2",
+    "lines": []
+  },
+  {
+    "path": "frontend/src/supplier-money/SupplierMoneyForm.tsx",
+    "sha": "afa30f281242faab01daca124e4d7f6a6890cb9e",
+    "lines": []
+  },
+  {
+    "path": "frontend/src/supplier-money/api.ts",
+    "sha": "b578a164a8e739798267f10f048b6dda143e7087",
+    "lines": []
+  },
+  {
+    "path": "frontend/src/supplier-money/navigation.ts",
+    "sha": "a10c91dec1305f747d55b37abb9363b343b035b0",
+    "lines": []
+  }
+]
