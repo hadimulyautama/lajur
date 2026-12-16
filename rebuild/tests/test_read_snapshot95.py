@@ -13,6 +13,19 @@ from test_financial_startup74 import Connection
 class Raw(Connection):
  def __init__(self,*a,**kw):
   super().__init__(*a,**kw);self.info=SimpleNamespace(transaction_status=TransactionStatus.INTRANS);self.closed=False
+ def execute(self,q,p=None):
+  from app import public_probes116 as probes
+  if q==probes._SQL:
+   self.calls.append((q,p));rows=[]
+   for index,query in enumerate(probes.QUERIES):
+    if query in self.overrides:row=self.overrides[query]
+    else:
+     try:row=Connection.execute(self,query,None).fetchone()
+     except AssertionError:row=(False,) # Explicitly absent legacy discovery only.
+    if row is None:continue
+    rows.append((index,row[0]))
+   return SimpleNamespace(fetchall=lambda:rows)
+  return super().execute(q,p)
  def __enter__(self):return self
  def __exit__(self,*args):self.closed=True
  def close(self):self.closed=True

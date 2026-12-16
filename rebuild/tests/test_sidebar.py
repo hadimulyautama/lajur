@@ -15,7 +15,7 @@ FLAGS=('LAJUR_POSTING_ENABLED','LAJUR_KONTAK_ENABLED','LAJUR_PRODUK_ENABLED','LA
 class Identity:
     def __init__(self,company='Perusahaan QA',eligible=2):self.company=company;self.eligible=eligible;self.calls=[]
     def execute(self,query,args):self.calls.append((query,args));return self
-    def fetchone(self):return (self.company,) if len(self.calls)==1 else (self.eligible,)
+    def fetchone(self):return (self.company,'qa@example.invalid',self.eligible)
 
 
 def page(content='BODY_MARKER',company='Perusahaan QA',eligible=2,enabled=True):
@@ -42,7 +42,7 @@ class ShellContract(unittest.TestCase):
         response,conn=page();body=response.body.decode();tree=Structure();tree.feed(body)
         self.assertEqual(tree.links,['/draf','/penjualan','/biaya','/akun','/buku-besar','/kas-bank','/kontak','/produk','/pembelian','/persediaan','/pajak','/laporan'])
         self.assertTrue(all(tree.ids.get(name)==1 for name in ('sidebar-host','main-navigation','navigation-dialog','drawer-navigation','menu-toggle','menu-close','main-content')))
-        self.assertEqual(len(conn.calls),2);self.assertTrue(all(q.lstrip().startswith('SELECT') for q,_ in conn.calls))
+        self.assertEqual(len(conn.calls),1);self.assertTrue(all(q.lstrip().startswith('SELECT') for q,_ in conn.calls))
         self.assertEqual(response.headers['cache-control'],'no-store')
 
     def test_disabled_modules_are_not_exposed_in_mobile_copy(self):
@@ -73,7 +73,7 @@ class ShellContract(unittest.TestCase):
 class StreamMenuContract(unittest.IsolatedAsyncioTestCase):
     async def test_first_chunk_contains_working_menu_before_loader(self):
         calls=[];identity=Identity();request=SimpleNamespace(url=SimpleNamespace(path='/draf',query=''))
-        with patch.dict(os.environ,{name:'1' for name in FLAGS}),patch.object(web.db,'identitas',return_value=nullcontext(identity)),patch.object(web,'_session',return_value=SESSION),patch.object(web,'_principal',return_value=nullcontext()):
+        with patch.dict(os.environ,{name:'1' for name in FLAGS}),patch.object(web.db,'identitas',return_value=nullcontext(identity)),patch.object(web,'_session',return_value=SESSION),patch.object(web,'_principal',return_value=nullcontext()),patch.object(web.identity_stream116,'stream_reads',side_effect=nullcontext):
             response=web._stream_page('QA',SESSION,request,lambda:calls.append('data') or '<p>Data</p>')
             first=await anext(response.body_iterator)
             self.assertEqual(calls,[]);self.assertIn('id="menu-toggle"',first);self.assertIn(sidebar.NAVIGATION_SCRIPT,first)

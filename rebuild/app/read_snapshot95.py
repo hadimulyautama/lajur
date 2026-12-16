@@ -10,7 +10,8 @@ from .metadata_catalogue import checks
 
 
 def _checks():
-    return checks()
+    from .public_probes116 import checks as public_checks
+    return checks() + public_checks()
 
 
 class ReadSnapshot(HealthCatalogue):
@@ -55,7 +56,13 @@ class ReadSnapshot(HealthCatalogue):
             except BaseException:
                 self._invalidate(permanent=True)
                 raise
-        return super().execute(query,params,**kwargs)
+        try:
+            from .public_probes116 import fill
+            fill(self,key)
+            return super().execute(query,params,**kwargs)
+        except BaseException:
+            self._invalidate(permanent=True)
+            raise
 
     def cursor(self,*args,**kwargs):
         self._invalidate(permanent=True)
