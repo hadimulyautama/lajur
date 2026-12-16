@@ -1,0 +1,217 @@
+{
+  "deployment": {
+    "deployments": [
+      {
+        "id": "b16b0597-3aee-4b32-ad46-ace6494c90f5",
+        "status": "SUCCESS",
+        "createdAt": "2026-12-16T14:24:46.462Z",
+        "updatedAt": "2026-12-16T14:25:21.909Z",
+        "serviceId": "f5691230-a590-4b31-aa3a-374a4d10633c",
+        "environmentId": "d88245f4-e0cc-4040-83ea-4ea6406ff50b",
+        "url": null,
+        "snapshotId": "c1f14ecb-0f73-4a71-9985-629dd82de407",
+        "creator": {
+          "id": "26ab1c71-71cf-47cd-aafb-847c908be5ba",
+          "name": "PT. Hadi Mulya Utama",
+          "email": "wahidnurhani20@gmail.com"
+        },
+        "canRollback": true,
+        "canRedeploy": true,
+        "regions": [
+          "sfo"
+        ],
+        "meta": {
+          "reason": "deploy",
+          "commitMessage": "Release123: reduce Expanded ledger work before selecting page\n\nVerified native parity, independent balances and ABBA5 reliability. Unchanged3s timeout, schema0076, sidebar and personal sessions.10-concurrent failure remains separate active work. No full CI.",
+          "commitHash": "08bf2e82b819fc3f7b305ff5b1e8cee1946b8b1e",
+          "branch": "diag/worker-metadata100"
+        },
+        "failure": null
+      }
+    ]
+  },
+  "runtime": {
+    "environment": {
+      "id": "d88245f4-e0cc-4040-83ea-4ea6406ff50b",
+      "name": "accounting"
+    },
+    "services": [
+      {
+        "serviceId": "f5691230-a590-4b31-aa3a-374a4d10633c",
+        "serviceName": "lajur-beta",
+        "state": "online",
+        "statusText": "Online",
+        "activeDeployments": [
+          {
+            "id": "b16b0597-3aee-4b32-ad46-ace6494c90f5",
+            "status": "SUCCESS",
+            "createdAt": "2026-12-16T14:24:46.462Z",
+            "statusUpdatedAt": "2026-12-16T14:25:21.908Z"
+          }
+        ],
+        "replicaStatus": {
+          "running": 1,
+          "crashed": 0,
+          "total": 1
+        },
+        "cronJob": null,
+        "issues": {
+          "warningCount": 0,
+          "criticalCount": 0
+        },
+        "recentFailures": 0,
+        "recentFailedDeployments": [],
+        "hasIssues": false,
+        "isCronJob": false,
+        "hasVolume": false
+      }
+    ],
+    "pendingWork": [],
+    "summary": {
+      "totalServices": 1,
+      "servicesWithIssues": 0,
+      "totalFailures": 0
+    }
+  },
+  "logs": {
+    "environment": {
+      "id": "d88245f4-e0cc-4040-83ea-4ea6406ff50b",
+      "name": "accounting"
+    },
+    "range": {
+      "start": "2026-12-16T14:24:40.000Z",
+      "end": "2026-12-16T14:25:57.045Z"
+    },
+    "resultType": "rows",
+    "warnings": [],
+    "rows": {
+      "columns": [
+        {
+          "name": "timestamp",
+          "type": "text"
+        },
+        {
+          "name": "level",
+          "type": "text"
+        },
+        {
+          "name": "message",
+          "type": "text"
+        }
+      ],
+      "rows": [
+        [
+          "2026-12-16 14:25:40.939",
+          "info",
+          "INFO:     100.64.0.3:33196 - \"GET /version HTTP/1.1\" 404 Not Found"
+        ],
+        [
+          "2026-12-16 14:25:39.159",
+          "info",
+          "INFO:     100.64.0.2:47246 - \"GET /health HTTP/1.1\" 200 OK"
+        ],
+        [
+          "2026-12-16 14:25:19.154",
+          "info",
+          "INFO:     100.64.0.1:52009 - \"GET /health HTTP/1.1\" 200 OK"
+        ],
+        [
+          "2026-12-16 14:25:17.801",
+          "error",
+          "INFO:     aset62_tick_completed {'selected': 0, 'committed': 0, 'failed': 0, 'conflicts': 0, 'errors': 0, 'timed_out': False, 'phase': 'complete', 'metadata_ms': 1521.264, 'eligible_roles': 2, 'scanned_roles': 2, 'health_updates': 2, 'health_errors': 0}"
+        ],
+        [
+          "2026-12-16 14:25:17.396",
+          "error",
+          "INFO:     biaya58_tick_completed {'selected': 0, 'committed': 0, 'failed': 0, 'conflicts': 0, 'errors': 0, 'timed_out': False, 'phase': 'complete', 'metadata_ms': 1514.504, 'eligible_roles': 2, 'scanned_roles': 2, 'health_updates': 2, 'health_errors': 0}"
+        ],
+        [
+          "2026-12-16 14:25:17.302",
+          "error",
+          "INFO:     recurring41_tick_completed {'selected': 0, 'committed': 0, 'failed': 0, 'conflicts': 0, 'errors': 0, 'timed_out': False, 'phase': 'complete', 'metadata_ms': 1508.172, 'eligible_roles': 2, 'scanned_roles': 2, 'health_updates': 2, 'health_errors': 0}"
+        ],
+        [
+          "2026-12-16 14:25:17.299",
+          "error",
+          "INFO:     prepaid41_tick_completed {'selected': 0, 'committed': 0, 'failed': 0, 'conflicts': 0, 'errors': 0, 'timed_out': False, 'phase': 'complete', 'metadata_ms': 1451.397, 'eligible_roles': 2, 'scanned_roles': 2, 'health_updates': 2, 'health_errors': 0}"
+        ],
+        [
+          "2026-12-16 14:25:14.795",
+          "error",
+          "INFO:     Uvicorn running on http://0.0.0.0:8080 (Press CTRL+C to quit)"
+        ],
+        [
+          "2026-12-16 14:25:14.795",
+          "error",
+          "INFO:     Application startup complete."
+        ],
+        [
+          "2026-12-16 14:25:14.795",
+          "error",
+          "INFO:     Waiting for application startup."
+        ],
+        [
+          "2026-12-16 14:25:14.795",
+          "error",
+          "INFO:     Started server process [3]"
+        ],
+        [
+          "2026-12-16 14:25:12.828",
+          "info",
+          "Starting Container"
+        ],
+        [
+          "2026-12-16 14:25:12.796",
+          "error",
+          "Server running at `http://127.0.0.1:37527`. Press Ctrl+C to stop."
+        ]
+      ],
+      "olderCursor": "eyJ2IjoxLCJzIjoibG9ncyIsImUiOiJkODgyNDVmNC1lMGNjLTQwNDAtODNlYS00ZWE2NDA2ZmY1MGIiLCJ0IjoiMjAyNi0xMi0xNiAxNDoyNToxMi43OTYiLCJrIjoiMTkxMzExNzY4In0",
+      "newerCursor": "eyJ2IjoxLCJzIjoibG9ncyIsImUiOiJkODgyNDVmNC1lMGNjLTQwNDAtODNlYS00ZWE2NDA2ZmY1MGIiLCJ0IjoiMjAyNi0xMi0xNiAxNDoyNTo0MC45MzkiLCJrIjoiMzYwMjA4Mzg5In0",
+      "hasMore": {
+        "older": false,
+        "newer": false
+      }
+    }
+  },
+  "scope": {
+    "project": {
+      "id": "5518c07b-e1c9-4876-ae5c-89ac304ca476",
+      "name": "penggilingan-beras"
+    },
+    "environment": {
+      "id": "d88245f4-e0cc-4040-83ea-4ea6406ff50b",
+      "name": "accounting"
+    },
+    "staged": {
+      "patchId": "636d8b0d-5b74-4d51-9a64-7045d49adccf",
+      "status": "STAGED",
+      "changeCount": 1,
+      "message": null,
+      "createdAt": "2026-12-16T14:24:23.915Z",
+      "updatedAt": "2026-12-16T14:24:23.915Z"
+    },
+    "destructive": false,
+    "resources": [
+      {
+        "kind": "service",
+        "id": "f5691230-a590-4b31-aa3a-374a4d10633c",
+        "name": "lajur-beta",
+        "action": "update",
+        "changes": [
+          {
+            "path": "services.f5691230-a590-4b31-aa3a-374a4d10633c.source.commitSha",
+            "displayName": "Commit Sha",
+            "type": "updated",
+            "from": "dbcda8ede36e9d6091329b7be7a7d79f0c96097d",
+            "to": "08bf2e82b819fc3f7b305ff5b1e8cee1946b8b1e",
+            "destructive": false
+          }
+        ]
+      }
+    ],
+    "sharedVariables": [],
+    "privateNetworkDisabled": null,
+    "managedDatabaseEdits": []
+  }
+}
