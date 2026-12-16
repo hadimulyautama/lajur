@@ -1,0 +1,14 @@
+{
+  "native_run": 49717467638,
+  "native_job": 153152606199,
+  "source_commit": "bc0de4ef8a507a04a257f05b77a945bf002f4d50",
+  "product_blobs": {
+    "perf116WebCandidate": "767ada2af8934dc458206b5a2b13fd6418850d27",
+    "perf116AuthModule": "359c41790bbd84fb250343103d7aa0f14d7ff2b4",
+    "perf116ProbeModule": "c03e33d260f1adbf70852a59d5b11359bf183df3",
+    "perf116SnapshotCandidate": "5f118a19dd6fd7b6d7ac4aa26b7a3c8189d6aaee"
+  },
+  "reuse": "After native pass only in-memory rendering fixtures and evidence documentation change; production source bytes remain identical.",
+  "required_checks": "targeted-units and sales-ui remain mandatory; not overridden",
+  "full_ci": false
+}
