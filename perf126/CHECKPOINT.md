@@ -1,0 +1,23 @@
+# PERF126 / PR124 checkpoint (2026-12-16 15:04UTC)
+
+Product #123 is RELEASED:08bf2e82b819fc3f7b305ff5b1e8cee1946b8b1e, Railwayb16b0597 SUCCESS/online,health200,fourworker scans withouttimeout. Evidence perf125/RELEASE.md. Do not redeploy123.
+
+Draft [PR124](https://github.com/hadimulyautama/lajur/pull/124):0a1736668488dfe2ca9393888f95ac017f61daa9, treefa373bed2fcce906f6f59ea08d28dd76a00f3d6f, base123, branchfix/ledger-prefix126. OnlybookSQL/domainpaging+onecompletefixture/negativecases. SQL5c03e2be0fde0232d6237452a99d37448a6bd2db8edac7a7277ff35b78db69c8, unchanged3stimeout/schema0076/UI/auth/sidebar/30daysessions.
+
+Passed:
+* Native33792f67, run49823565512/job153512294503:5affectedunits+14two-tenant SQL parity+5independent12rowbalance/carry/cutoffcases.
+* TargetedPRCI49824260658 SUCCESS onexact0a173666; fullCInotrun.
+* Large253d8f2b, run49824779095/job153516637695:83,110publicseed423.883s,14large SQLparitycasespass. RRsummary→independentpublicwriterappend→details onoriginalRR andfreshreader+1assertspassedbeforeaQAplanassertionfailed. OverallrunFAILED, ABBA/HTTPflowNOTRUN. Ownedfixture/volume/imagecleaned.
+* Planonlye9c4f34c, run49827069948/job153524791009: confirmscandidateemptyAggregateexecutes1time/0rows withZEROactualprefixjournal/line relation scans. EarlierQAcountedtheemptyAggregateasahistoryread; observercorrectedtoactualrelationreadnodesandemitplanbeforeassert. Productunchanged. Smallfixtureplan0.419v1.003msisNOTlargeperformanceproof. Cleanupverified.
+
+Active pendingmeasurement:
+Diagnostic0631e5688399889c5e9648d555249c8e724327a8 ondiag/perf-scale124, run49827654376. Oneunchanged18minworkflow/.5CPU500MBreadbudget,83,110publicseed. Reusespassed14largeparity+RRappendandindependentoracle; doesn'trepeatwrites/math. Properphysicalplancheckandfullplanemission. Baselineactual#123bookmodulebytecopy(previous_buku_besar126.py)versuscandidatefullmodulethroughbook_web.domain; ABBA10,40requests/variant pluscold10/once-per-variantsequentialcontrol. Fullpageactualpager/carry/panel. Explicitexpected20recordchecks(orlegitBdeepempty),recordperrequestroute/fault/SQLSTATE,stopramp25/50/100onfailureorover15sp95. Noacceptanceclaimyet; HOLDmerge/deployuntilresultandgates.
+
+Ifpassed: sourcebindruntimeblobtree→0a173666(useproofruntime_deltas[]from253d;0631changesQAonly), normalPRreview/mergeexpectedhead, mergertreeequaltestedtree, stageONEwebsourcecommit onexistingaccountingenv, acceptofficialdeployonce, verifySUCCESS/online/health/currentSHA/fourworkers/read-onlysmoke. Nochatrepermission;nativeapprovalhonored. Rollbackapp-only#123,schema76nodatarestore. NoBetaQAwrites/fullCI/newcost/access.
+
+Ifmeasurementfails, inspectexactlogsandpreservepassedscopes; fixrealproductorharnessissuehonestly, don'thideheldcontent, extendtimeouts, orremovevalidgates. Saveproofbeforecleanownedfixtures.
+
+Separatefindingforlater:
+SlowSQL51582d2b3839cb5648207c88cde481782160a0d69f1f995673479cd5e85b15df iscatalogue_reads118.QUERY(9675chars), hashconfirmedfromexactsourceAST. Inroot126five-concurrentphase5/20requestsrecordthatquery4.598–6.389s;1concurrent2/20~0.7s;10phase0recordedmisses. Cache-missherd, notproofalllatencyisDBorOOM. Considerboundedcoalescingofsamepinnedmetadatahashfill withfreshstampafterwait, noauth/data/readycache; NOTIMPLEMENTED. Reportsalsoalwayscomputebothbalance+cashbecauseDTOvalidationcoupled; NOTIMPLEMENTED.
+
+Currentcloudread-onlyfilesystem; noGitcheckout/ghauth. UseofficialGitHub/Railwayconnectors, noMac/Flowworkspace, noactivebrowseractivity. BrowserreadonlybookattemptsawSilakanmasuk/tabclosed;authenticatedsmokenotclaimed.
