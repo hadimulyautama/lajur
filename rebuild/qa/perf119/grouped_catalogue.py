@@ -45,6 +45,6 @@ def probe(ctx):
                     nodes.append(dict(node=node['Node Type'],actual_ms=node.get('Actual Total Time'),rows=node.get('Actual Rows'),loops=node.get('Actual Loops'),shared_hits=node.get('Shared Hit Blocks',0),shared_reads=node.get('Shared Read Blocks',0)))
                     for child in node.get('Plans',[]):walk(child)
                 walk(plan['Plan'])
-                observations.append(dict(role=role,label=label,execution_ms=plan['Execution Time'],planning_ms=plan['Planning Time'],hashes=len(actual),nodes=sorted(nodes,key=lambda x:(x['actual_ms']or 0)*(x['loops']or 1),reverse=True)[:12]))
+                observations.append(dict(role=role,label=label,execution_ms=plan['Execution Time'],planning_ms=plan['Planning Time'],hashes=len(actual),jit=plan.get('JIT'),nodes=sorted(nodes,key=lambda x:(x['actual_ms']or 0)*(x['loops']or 1),reverse=True)[:12]))
             c.execute('ROLLBACK')
     return dict(status='PROTOTYPE_NATIVE_PARITY_NOT_RELEASED',observations=observations,no_schema_change=True,no_cached_verdict=True)

@@ -2,7 +2,7 @@
 import ast,contextvars,hashlib,inspect,json,os,re,resource,subprocess,sys,time
 from html.parser import HTMLParser
 from pathlib import Path
-from urllib.parse import urljoin,urlsplit,urlencode
+from urllib.parse import urljoin,urlsplit,urlencode,parse_qs
 from uuid import UUID,uuid4
 BASE='1be3841dfd593ca3749d64b344afa81ea44a1a2e'
 TRACE=contextvars.ContextVar('perf119_trace',default=None)
@@ -86,14 +86,24 @@ def sample(source,label,payload):
    match,child=route.matches(scope)
    if match==Match.FULL:return route,child.get('path_params',{})
   return None,{}
+ def page_case(url):
+  route,params=resolved(url)
+  if route is None:return None
+  modes={k:v for k,v in parse_qs(urlsplit(url).query).items()if k in('tab','jenis','kind','side','status','mode')}
+  return route.path+'|'+str({k:v for k,v in params.items()if k in('slug','action','kind','rest')})+'|'+json.dumps(modes,sort_keys=True)
+ previous=json.loads(Path('/qa108/src/rebuild/qa/perf119/prior_page_passes.json').read_text())
+ assert previous['run']==49746697050 and previous['source']=='bc642830fa772c354d5bd5d53521ce11a5ef5ace'
+ prior_cases={page_case(x['url'])for x in previous['rows']}
+ def changed_or_populated(path):
+  return path.startswith(('/biaya','/jurnal-umum/berulang','/kas-bank','/pembelian-aset/dokumen'))
  def affected(path):
   return path.startswith(('/penjualan/pengiriman','/penjualan/barang','/penjualan/pemesanan','/aset-tetap','/pembelian-aset','/kas-bank'))
- queue=[];seen_urls=set();seen_cases=set();results=[];reused=[]
+ queue=list(payload['urls']);seen_urls=set();seen_cases=set();results=[];reused=[]
  # Literal GETs plus real documents and approved native source identifiers.
  for route in routes:
   if'{'not in route.path and route.path not in('/health','/keluar','/login','/'):
    queue.append(route.path)
- queue.extend(payload['urls'])
+
  with ExitStack()as stack:
   stack.enter_context(patch.object(db,'identitas',side_effect=lambda:connect('lajur_pilot_identity')))
   stack.enter_context(patch.object(db,'perusahaan',side_effect=connect))
@@ -108,20 +118,25 @@ def sample(source,label,payload):
     if url in seen_urls or parts.path.startswith('/static/'):continue
     seen_urls.add(url);route,params=resolved(url)
     if route is None:continue
-    case=route.path+'|'+str({k:v for k,v in params.items()if k in('slug','action','kind','rest')})
+    case=page_case(url)
     if case in seen_cases:continue
     seen_cases.add(case)
-    if label=='candidate'and not affected(parts.path):
-     reused.append(dict(route=route.path,url=url,reason='unchanged renderer/domain/API source; baseline read retained'));continue
+    if case in prior_cases and not changed_or_populated(parts.path):
+     reused.append(dict(route=route.path,url=url,reason='49746697050 exact read/source scope unchanged; only new fixture and read-path deltas execute'));continue
+    # Optional date inputs retain their real UI defaults. Do not invent ISO
+    # transport for older DD-MM-YYYY fields or omit required company scope.
     signature=inspect.signature(route.endpoint)
     query={}
     if not parts.query:
-     for key in signature.parameters:
-      if key in('mulai','awal','from_date'):query[key]=payload['from']
-      elif key in('sampai','akhir','to_date'):query[key]=payload['to']
-      elif key in('tanggal','cutoff'):query[key]=payload['to']
-      elif key=='per_page':query[key]='20'
-      elif key=='account':query[key]='1110'
+     if 'company'in signature.parameters:query['company']=payload['company']
+     known={
+      '/biaya-dibayar-di-muka/pilihan':'aset','/manufaktur/konversi/pilihan':'gudang',
+      '/manufaktur/pilihan':'barang','/persediaan/saldo-awal/pilihan':'barang',
+      '/persediaan/transfer/pilihan':'gudang','/pembelian/pilihan':'gudang',
+      '/pembelian/tagihan/pilihan':'gudang','/penjualan/penawaran/pilihan':'pelanggan',
+      '/penjualan/pemesanan/pilihan':'pelanggan','/penjualan/barang/pilihan':'pelanggan',
+      '/pembelian-aset/pilihan':'pemasok'}
+     if 'jenis'in signature.parameters and route.path in known:query['jenis']=known[route.path]
      if query:url+='?'+urlencode(query)
     headers={'cookie':'lajur_session='+payload['token']+'; lajur_csrf='+payload['csrf'],'x-lajur-company':payload['company']}
     trace=dict(start=time.perf_counter(),sql_calls=0,sql_ms=0.0,connects=0,connect_ms=0.0,slow_sql=[])
@@ -137,7 +152,7 @@ def sample(source,label,payload):
     if response is not None and status==200 and'text/html'in response.headers.get('content-type',''):
      for href in Links(response.text).hrefs:
       new=urlsplit(urljoin('https://fixture.invalid'+url,href))
-      if new.netloc=='fixture.invalid'and new.path!=parts.path:queue.append(new.path+('?' + new.query if new.query else''))
+      if new.netloc=='fixture.invalid'and(new.path!=parts.path or set(parse_qs(new.query))&{'tab','jenis','side','mode'}):queue.append(new.path+('?' + new.query if new.query else''))
     if response is not None and status in(303,307):
      href=response.headers.get('location','');new=urlsplit(urljoin('https://fixture.invalid'+url,href))
      if new.netloc=='fixture.invalid':queue.append(new.path+('?' + new.query if new.query else''))
@@ -164,26 +179,6 @@ def sample(source,label,payload):
     if role.endswith('_a'):assert not rejected and len(rows)==50 and all(r['bank_sisa_sesudah']==r['jurnal_sisa_sesudah']==0 for r in rows)
     else:assert rejected
     emit('BANK_BATCH',dict(label=label,role=role,rejected=rejected,rows=len(rows),sha256=digest(json.dumps(rows,sort_keys=True,default=str)),ms=round(1000*(time.perf_counter()-trace.pop('start')),3),**trace))
-   # Real shared proof reader: canonical manual journals, not a fabricated
-   # positive depreciation posting. Validate SQL/RLS parity independently.
-   from app import aset_susut_posting as posting
-   for role in('lajur_pilot_a','lajur_pilot_b'):
-    trace=dict(start=time.perf_counter(),sql_calls=0,sql_ms=0.0,connects=0,connect_ms=0.0,slow_sql=[])
-    token=TRACE.set(trace)
-    try:
-     with connect(role)as connection:
-      ids=[UUID(v)for v in payload['proof_ids']]
-      if label=='baseline':
-       heads={};legs={}
-       for ident in ids:
-        header,proof=posting._read_header_proof(connection,ident,True)
-        if header is not None:heads[ident]=(header,proof)
-        values=connection.execute('SELECT akun,debit,kredit FROM lajur.baris_jurnal WHERE jurnal_id=%s ORDER BY urutan',(ident,)).fetchall()
-        if values:legs[ident]=values
-      else:heads,legs=posting.journal_proofs(connection,ids,True)
-    finally:TRACE.reset(token)
-    serial=dict(headers={str(k):v for k,v in heads.items()},lines={str(k):v for k,v in legs.items()})
-    emit('BATCH',dict(label=label,role=role,requested=len(payload['proof_ids']),visible=len(heads),sha256=digest(json.dumps(serial,sort_keys=True,default=str)),ms=round(1000*(time.perf_counter()-trace.pop('start')),3),**trace))
   finally:
    client.close();identity_pool118.close_idle()
  usage=resource.getrusage(resource.RUSAGE_SELF)
@@ -244,6 +239,20 @@ def profile(ctx,runtime_env,passwords,ca):
  shipped=preview("SELECT lajur.pratinjau_pengiriman46(%s,1,%s,0,'buat',%s)",(order,shipment,Jsonb(ship_input)))
  write("SELECT lajur.simpan_pengiriman46(%s,1,%s,0,%s,'buat',%s,%s)",(order,shipment,uuid4(),Jsonb(ship_input),shipped['fingerprint']))
 
+ # Populate otherwise empty deepest expense/prepaid/recurring screens through
+ # their existing public canonical writers; future schedules stay unprocessed.
+ from app import biaya_dimuka as prepaid,jurnal_berulang as recurring,dokumen_biaya_langsung as expense
+ tomorrow=day+__import__('datetime').timedelta(days=1)
+ prepaid_root=uuid4();recurring_root=uuid4();expense_root=uuid4();draft_expense=uuid4()
+ with ctx['connect'](role)as c:
+  c.execute('BEGIN')
+  prepaid.store(c,prepaid_root,dict(permintaan=str(uuid4()),revisi='0',tanggal=day.isoformat(),mulai=tomorrow.isoformat(),jumlah_bulan='12',nilai='0.12',akun_aset='1420',akun_beban='5600',rekening_bayar='1110',referensi='Owned prepaid read audit',basis_pengakuan='[]',basis_penugasan=''),'buat')
+  recurring.store(c,recurring_root,dict(permintaan=str(uuid4()),revisi='0',mulai=tomorrow.isoformat(),interval_bulan='1',selesai=tomorrow.isoformat(),tanpa_akhir='',nomor='',referensi='Owned recurring read audit',baris=[dict(akun='5600',deskripsi='Owned scheduled debit',debit='0.01',kredit='0'),dict(akun='1110',deskripsi='Owned scheduled credit',debit='0',kredit='0.01')]),'buat')
+  values=dict(nomor='',tanggal=day.isoformat(),referensi='Owned expense read audit',items=[dict(penerima=str(ctx['ctx']['supplier']),uraian='Owned expense line',akun_beban='5600',mode_bayar='langsung',akun_kas='1110',jatuh_tempo='',jumlah='0.01',tag=[],mode_pajak='tanpa_pajak',versi_pajak='',kredit_ppn='')])
+  expense.simpan_dan_posting(c,company,expense_root,0,uuid4(),values,day)
+  c.execute('SELECT lajur.simpan_draf_dokumen_biaya(%s,0,%s,%s,%s,%s,%s)',(draft_expense,uuid4(),'',day,'Owned draft read audit',Jsonb(values['items'])))
+  c.execute('COMMIT')
+
  # Manual statement evidence via its existing public writer. It is evidence
  # only: no matching/save or financial posting is performed by the audit.
  banks=[]
@@ -262,7 +271,11 @@ def profile(ctx,runtime_env,passwords,ca):
  with setup.admin()as c:
   c.execute("INSERT INTO lajur.sesi(id_hash,pengguna_id,perusahaan_id,csrf_hash,berakhir_pada)VALUES(%s,%s,%s,%s,now()+interval'2 hours')",(digest(token),role_actor,company,digest(csrf)))
   before=startup76.facts(core,c,time.monotonic()+90)
- urls=['/penjualan/penawaran/'+str(quote),'/penjualan/pemesanan/'+str(order),'/penjualan/pengiriman/'+str(shipment),'/penjualan/pengiriman/'+str(shipment)+'/ubah','/penjualan/pengiriman/'+str(shipment)+'/hapus','/penjualan/pengiriman/baru?pesanan='+str(order),'/jurnal-manual/'+str(roots[0]),'/jurnal-manual/'+str(roots[0])+'/ubah','/jurnal-manual/'+str(roots[0])+'/hapus','/jurnal/'+proof_ids[0],'/kas-bank/1110/rekonsiliasi',
+ urls=['/biaya-dibayar-di-muka/'+str(prepaid_root),'/jurnal-umum/berulang/'+str(recurring_root),'/biaya/dokumen/'+str(expense_root),'/biaya/dokumen/'+str(draft_expense),'/kas-bank/1110/rekonsiliasi/bukti/'+banks[0],'/kas-bank/1110/rekonsiliasi/pilihan?side=bank',
+       '/pembelian-aset/dokumen/'+str(ctx['acquired']['doc'])+'/ubah','/pembelian-aset/dokumen/'+str(ctx['acquired']['doc'])+'/duplikat',
+       '/pembelian-aset/dokumen/'+str(ctx['acquired']['doc'])+'/penerimaan','/pembelian-aset/dokumen/'+str(ctx['acquired']['doc'])+'/keuangan/bayar',
+       '/pembelian-aset/dokumen/'+str(ctx['acquired']['doc'])+'/keuangan/dp',
+       '/penjualan/penawaran/'+str(quote),'/penjualan/pemesanan/'+str(order),'/penjualan/pengiriman/'+str(shipment),'/penjualan/pengiriman/'+str(shipment)+'/ubah','/penjualan/pengiriman/'+str(shipment)+'/hapus','/penjualan/pengiriman/baru?pesanan='+str(order),'/jurnal-manual/'+str(roots[0]),'/jurnal-manual/'+str(roots[0])+'/ubah','/jurnal-manual/'+str(roots[0])+'/hapus','/jurnal/'+proof_ids[0],'/kas-bank/1110/rekonsiliasi',
        '/aset-tetap/'+str(ctx['parent']),'/aset-tetap/'+str(ctx['parent'])+'/penyusutan-buku','/aset-tetap/'+str(ctx['parent'])+'/posting-buku','/aset-tetap/'+str(ctx['parent'])+'/koreksi-buku',
        '/aset-tetap/'+str(ctx['parent'])+'/penyesuaian','/pembelian-aset/dokumen/'+str(ctx['acquired']['doc']),'/pembelian-aset/dokumen/'+str(ctx['improvement']['doc']),
        '/api/v1/accounting/reports/snapshot?'+urlencode(dict(kind='cash',**{'from':str(ctx['start']),'to':str(ctx['end'])},per_page=20)),
@@ -292,19 +305,14 @@ def profile(ctx,runtime_env,passwords,ca):
     if line.startswith('PERF119_BANK_BATCH='):bank_batches.append(json.loads(line.split('=',1)[1]))
     if line.startswith('PERF119_BANK_HTTP='):bank_http.append(json.loads(line.split('=',1)[1]))
   if out.returncode:raise AssertionError('Owned page reader subprocess failed: '+label)
- assert len(result)==2 and len(batches)==4 and len(bank_batches)==4 and len(bank_http)==2
+ assert len(result)==2 and len(batches)==0 and len(bank_batches)==4 and len(bank_http)==2
  assert all(v['valid']for v in bank_http)
  for role in('lajur_pilot_a','lajur_pilot_b'):
   pair=[v for v in bank_batches if v['role']==role]
   assert pair[0]['sha256']==pair[1]['sha256']and pair[0]['rejected']==pair[1]['rejected']
- for who in('lajur_pilot_a','lajur_pilot_b'):
-  rows=[v for v in batches if v['role']==who]
-  assert rows[0]['sha256']==rows[1]['sha256']
-  assert rows[1]['sql_calls']==2 and rows[0]['sql_calls']==240
-  assert rows[1]['visible']==(120 if who.endswith('_a')else 0)
  with setup.admin()as c:
   startup76.same_facts(before,startup76.facts(core,c,time.monotonic()+90))
- emit('INTEGRITY',dict(batch_read_parity=True,source_tenant_isolation=True,all_canonical_facts_unchanged=True,full_ci=False,beta_changed=False))
+ emit('INTEGRITY',dict(reused_journal_batch_run=49746697050,bank_read_parity=True,source_tenant_isolation=True,all_canonical_facts_unchanged=True,full_ci=False,beta_changed=False))
 
 if __name__=='__main__':
  if len(sys.argv)==4 and sys.argv[1]=='--sample':

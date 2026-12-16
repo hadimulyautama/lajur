@@ -1,5 +1,5 @@
 {
-  "candidate": "52ff4856746eabbcab8c5c94888e7a71971df1ad",
+  "candidate": "bc642830fa772c354d5bd5d53521ce11a5ef5ace",
   "checks": [
     {
       "name": "real staff password login negotiates verified TLS",
@@ -30,10 +30,10 @@
       "status": "PASS"
     }
   ],
-  "compiled_profile": "dev_non_performance",
-  "job": 151369910384,
-  "reason": "Seven explicit native prefix passes retained; following QA raw-period query correctly refused. No required status substituted.",
-  "run": 49204628557,
+  "compiled_profile": "release_same_pinned_rust_and_dependencies",
+  "job": 153247933639,
+  "reason": "Exact seven prefix passes from completed owned release-build HTTP/TLS run. Reuse is limited to these cases and 279 closed source bindings; page, bank and grouped-query deltas are not covered.",
+  "run": 49746697050,
   "unchanged_git_blobs": {
     ".github/workflows/ap119-read-native.yml": "708bef31fedd77f67c4afd90684360209aa1fe83",
     ".github/workflows/ap120-seal-native.yml": "9c5b8ce513666d8a57cca7ca25cf74969192bc5b",
@@ -276,7 +276,7 @@
     "rebuild/app/closing_preview_web.py": "2ef0368600c3f0b5640683effeaf4d7d9a4a8801",
     "rebuild/app/frontend_assets.py": "bf2fab8edb5761e0b0093af70b5d1562c91cc7eb",
     "rebuild/app/internal_channel.py": "dd782b5d70c35f5579e8a7feda533ad231d1c831",
-    "rebuild/app/main.py": "9d40621a14d2b9edee625cad26a98505b5d31cce",
+    "rebuild/app/main.py": "917bbb4c053e9c63fbda41514e8502e69af524d0",
     "rebuild/app/next110_registry.sql": "3033abdd292bd8362e4e2ea198079a51d36c20f8",
     "rebuild/app/next110_startup.py": "90178ef39bd6bcc0af1f19edad8a3dc62322f425",
     "rebuild/app/next110_startup_reference.json": "1230707f109e741ab3fe1a19e6f6987f86e74e67",
@@ -285,7 +285,7 @@
     "rebuild/app/report_catalog_web.py": "4969d304743c5f55159c5104b6f9972e06c41555",
     "rebuild/app/startup76.py": "3f9c9883e54d794579020b708a8248c33f1dee9b",
     "rebuild/pg-start76.sh": "aa09eeaff278b745505bbdda565c2b082442d1e3",
-    "rebuild/qa/next108/Dockerfile.owned-tls120": "1571ccbeadd5f588bdcee9968fbca59bbcd413fd",
+    "rebuild/qa/next108/Dockerfile.owned-tls120": "c048592b119815a97ecd0377fa9ddfc2d27a07fd",
     "rebuild/qa/next108/browser_reports119.py": "0b784dd07afaacee938d92f6166e30eeb09a1e73",
     "rebuild/qa/next108/month_preview_fixture110.py": "c474db199f95f577b03de9c800d0a2ddb0b3387a",
     "rebuild/qa/next108/native_ap119_probe.py": "2474226d2ae23b26b00b5b2782922e8e98176384",
@@ -315,5 +315,5 @@
     "rebuild/tools/next110_ap_bundle.py": "c866ff7fff4f6df35b5d4db67995344e8ae2388b",
     "rebuild/tools/next110_month_bundle.py": "f9fc42f3e182e71e3855359ecc6cc269f2194759"
   },
-  "workflow_conclusion": "failure"
+  "workflow_conclusion": "success"
 }

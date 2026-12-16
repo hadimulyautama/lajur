@@ -45,21 +45,13 @@ def cleanup(rid,attempt):
 
 def prefix_binding(root):
  proof=json.loads((root/'rebuild/qa/next108/owned_tls120_prefix7.json').read_text())
- assert proof['run']==49204628557 and proof['job']==151369910384 and proof['workflow_conclusion']=='failure'
+ assert proof['run']==49746697050 and proof['job']==153247933639 and proof['workflow_conclusion']=='success'
+ assert proof['compiled_profile']=='release_same_pinned_rust_and_dependencies'
  assert len(proof['checks'])==7 and all(x['status']=='PASS'for x in proof['checks'])
- changed=[]
- # Only these exact, reviewed118/performance-profile inputs invalidate reuse.
- # They do not waive a test: callback(None) reruns every original prefix case.
- refresh={'rebuild/app/main.py':'917bbb4c053e9c63fbda41514e8502e69af524d0',
-          'rebuild/qa/next108/Dockerfile.owned-tls120':'c048592b119815a97ecd0377fa9ddfc2d27a07fd'}
  for path,expected in proof['unchanged_git_blobs'].items():
-  p=root/path
-  assert p.is_file(),'Bound source missing: '+path
+  p=root/path;assert p.is_file(),'Bound source missing: '+path
   raw=p.read_bytes();actual=hashlib.sha1(b'blob '+str(len(raw)).encode()+b'\0'+raw).hexdigest()
-  if actual!=expected:
-   assert refresh.get(path)==actual,'Bound source changed outside reviewed refresh: '+path
-   changed.append(path)
- if changed:return None
+  assert actual==expected,'Bound prefix source changed: '+path
  return {k:proof[k]for k in('run','job','candidate','workflow_conclusion','checks')}
 
 def host():
