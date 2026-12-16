@@ -33,6 +33,14 @@ class ReadConnection:
         if self.formal and 'lajur.audit_posting'in query:raise AssertionError('A/B must not query private posting audit')
         if query.startswith('SELECT to_jsonb(e)FROM lajur.entry_susut_kandidat'):return Cursor([(self.entry,)])if self.entry else Cursor([])
         if query.startswith('SELECT to_jsonb(r)FROM lajur.koreksi_susut_kandidat'):return Cursor([(self.mirror,)])if self.mirror else Cursor([])
+        # Batch transport returns the same immutable header/proof and exact
+        # legs. Preserve every existing missing/wrong-source assertion below.
+        if query.startswith('SELECT j.id,to_jsonb(j)'):
+            ids=args[0];assert len(ids)==1
+            return Cursor([(UUID(str(ids[0])),self.header,self.proof)])if self.header else Cursor([])
+        if query.startswith('SELECT jurnal_id,akun,debit,kredit'):
+            ids=args[0];assert len(ids)==1
+            return Cursor([(UUID(str(ids[0])),*line)for line in self.lines])
         if query.startswith('SELECT akun,debit,kredit'):return Cursor(self.lines)
         if query.startswith('SELECT to_jsonb(j)'):return Cursor([(self.header,self.proof)])if self.header else Cursor([])
         if query.startswith("SELECT to_regclass('lajur.koreksi_susut_kandidat')"):return Cursor([(self.corrections,)])
