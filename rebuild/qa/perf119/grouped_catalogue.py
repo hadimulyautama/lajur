@@ -3,6 +3,8 @@ def grouped(query):
     anchor='\n metadata AS(SELECT s.key,CASE WHEN'
     assert query.count(anchor)==1
     prefix,rest=query.split(anchor,1)
+    assert prefix.endswith(',')
+    prefix=prefix[:-1]
     left,right=rest.split('ELSE jsonb_build_object(',1)
     # Retain the byte-exact JSONB fallback for unsupported text layouts.
     assert right.endswith("FROM metadata ORDER BY key")
