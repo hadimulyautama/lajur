@@ -4,11 +4,12 @@ from uuid import uuid4
 from datetime import timedelta
 from psycopg.types.json import Jsonb
 BASELINE_SQL="\nWITH activity AS (\n SELECT b.akun,j.id,j.tanggal,j.diposting_pada,b.urutan,b.debit,b.kredit,\n COALESCE(NULLIF(m.baris->(b.urutan-1)->>'deskripsi',''),\n          NULLIF(prev.baris->(b.urutan-1)->>'deskripsi',''),j.keterangan) AS deskripsi,\n row_number() OVER w AS nomor_baris,\n sum(b.debit::numeric-b.kredit::numeric) OVER (w ROWS BETWEEN UNBOUNDED PRECEDING AND CURRENT ROW) AS mutasi_berjalan,\n count(*) OVER(PARTITION BY b.akun) AS jumlah_baris\n FROM lajur.jurnal j JOIN lajur.baris_jurnal b\n ON (b.perusahaan_id,b.jurnal_id)=(j.perusahaan_id,j.id)\n LEFT JOIN lajur.jurnal_manual m ON (m.perusahaan_id,m.jurnal_id)=(j.perusahaan_id,j.id)\n LEFT JOIN lajur.jurnal_manual rev ON (rev.perusahaan_id,rev.pembalik_id)=(j.perusahaan_id,j.id)\n LEFT JOIN lajur.jurnal_manual prev ON (prev.perusahaan_id,prev.id)=(rev.perusahaan_id,rev.asal_id)\n WHERE j.tanggal BETWEEN %(start)s AND %(end)s AND b.akun=ANY(%(codes)s::text[])\n WINDOW w AS(PARTITION BY b.akun ORDER BY j.tanggal,j.diposting_pada,j.id,b.urutan)\n)\nSELECT * FROM activity\nWHERE nomor_baris>(CASE WHEN akun=%(detail)s THEN %(offset)s ELSE 0 END)\n AND nomor_baris<=(CASE WHEN akun=%(detail)s THEN %(offset)s ELSE 0 END)+%(limit)s\nORDER BY akun,nomor_baris\n"
-def parity(ctx,candidate):
+def parity(ctx,candidate,*,skip_parity=False):
+ assert candidate!=BASELINE_SQL,'Default image did not load candidate SQL'
  from app import buku_besar as d
  assert hashlib.sha256(BASELINE_SQL.encode()).hexdigest()=='d9e4358f0df4c3fe2c99899106e72ff2c139dd896d9ee44d49033210dfdb8fca'
  cases=[];check=lambda name,ok:cases.append(name)if ok else(_ for _ in()).throw(AssertionError(name))
- for role in('lajur_pilot_a','lajur_pilot_b'):
+ for role in(() if skip_parity else('lajur_pilot_a','lajur_pilot_b')):
   with ctx['connect'](role)as c:
    c.execute('BEGIN ISOLATION LEVEL REPEATABLE READ READ ONLY')
    total=c.execute("SELECT count(*)FROM lajur.baris_jurnal b JOIN lajur.jurnal j ON(b.perusahaan_id,b.jurnal_id)=(j.perusahaan_id,j.id)WHERE j.tanggal BETWEEN %s AND %s AND b.akun='1110'",(ctx['start'],ctx['end'])).fetchone()[0]
@@ -39,9 +40,10 @@ def parity(ctx,candidate):
    params=dict(start=start,end=end,codes=['1199'],detail='1199',offset=0,limit=10)
    first=c.execute(candidate,params).fetchall()
    second=c.execute(candidate,dict(params,offset=10)).fetchall()
-   check('12 rows preserve repeated legs and exact ordinals',[int(r[9])for r in first+second]==list(range(1,13)))
-   check('independent running balance includes both same-account legs',[int(r[10])for r in first+second]==[20,50,45,38,39,41,44,48,53,59,66,74])
-   check('period total retains all rows and excludes later posting',all(int(r[11])==12 for r in first+second))
+   print('PERF119_LEDGER125_ORACLE_OBSERVED='+json.dumps(dict(columns=len(first[0])if first else 0,ordinals=[int(r[8])for r in first+second],deltas=[int(r[9])for r in first+second],totals=sorted(set(int(r[10])for r in first+second)))),flush=True)
+   check('12 rows preserve repeated legs and exact ordinals',[int(r[8])for r in first+second]==list(range(1,13)))
+   check('independent running balance includes both same-account legs',[int(r[9])for r in first+second]==[20,50,45,38,39,41,44,48,53,59,66,74])
+   check('period total retains all rows and excludes later posting',all(int(r[10])==12 for r in first+second))
    selected=d.select(dict(awal=str(start),akhir=str(end),akun='1199',mode='expanded',per_page='20',baris_per_page='10',rincian='1199',baris='2'),end)
    report=d.read(c,selected);a=report.accounts[0]
    check('opening and whole-period summary exact',(a.opening,a.debit,a.credit,a.lines,a.closing)==(100,86,12,12,174))
