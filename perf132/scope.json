@@ -1,0 +1,34 @@
+{
+  "product": {
+    "tree": "5f39d16c19afdd3e101487d79132f19f7af53fa0",
+    "head": "8aa2210d4aa3f9eeeb039561dcb59778bb577f7a",
+    "base": "71b940365d61776763bc762806493c626e94290d",
+    "only_changed_file": [
+      "rebuild/app/buku_besar.py"
+    ],
+    "book_blob": "ded470342180747aed9a172cd342d15e2a0443e0",
+    "diagnostic_same_book": true
+  },
+  "diagnostic": {
+    "runtime_changes": [
+      "rebuild/app/buku_besar.py"
+    ],
+    "missing_runtime": [],
+    "workflow_unchanged": true,
+    "base_live": "71b940365d61776763bc762806493c626e94290d",
+    "diag_tree": "7119eeacd5e42b9b6b592bd01e9061553c64464e"
+  },
+  "sql": {
+    "outside_summary_same": true,
+    "original_module_blob": "87123357a393be619aacd55132eb1ad7ace7b63b",
+    "baseline_live": "71b940365d61776763bc762806493c626e94290d",
+    "diagnostic": "215cd564dccacfa54dcfb361b223c432aa09e384",
+    "diagnostic_runtime_changes": [
+      "rebuild/app/buku_besar.py"
+    ],
+    "no_schema": true,
+    "no_workflow": true,
+    "no_admission": true,
+    "no_scalar": true
+  }
+}
