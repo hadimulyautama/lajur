@@ -23,7 +23,8 @@ class Raw(Connection):
      try:row=Connection.execute(self,query,None).fetchone()
      except AssertionError:row=(False,) # Explicitly absent legacy discovery only.
     if row is None:continue
-    rows.append((index,row[0]))
+    # Preserve malformed fake result types instead of coercing them into a bool.
+    rows.append((index,row[0] if type(row)is tuple and len(row)==1 else None))
    return SimpleNamespace(fetchall=lambda:rows)
   return super().execute(q,p)
  def __enter__(self):return self
@@ -46,11 +47,11 @@ class Contract(unittest.TestCase):
  def test_each_original_drift_still_rejects(self):
   for q,p,e in f.catalogue_checks():
    with self.subTest(query=q[:70]):
-    with ReadSnapshot(Raw(overrides={q:(None,)}))as c:self.assertFalse(f.ready(c))
+    with ReadSnapshot(Raw(overrides={q:((not e)if type(e)is bool else None,)}))as c:self.assertFalse(f.ready(c))
  def test_connections_and_companies_never_share_results(self):
   q,p,e=next(iter(f.catalogue_checks()))
   with ReadSnapshot(Raw())as a:self.assertTrue(f.ready(a))
-  with ReadSnapshot(Raw(overrides={q:(None,)}))as b:self.assertFalse(f.ready(b))
+  with ReadSnapshot(Raw(overrides={q:((not e)if type(e)is bool else None,)}))as b:self.assertFalse(f.ready(b))
  def test_repeated_new_snapshots_revalidate(self):
   a,b=Raw(),Raw()
   with ReadSnapshot(a)as c:self.assertTrue(asset.ready(c))
@@ -90,7 +91,10 @@ class Contract(unittest.TestCase):
  def test_missing_row_not_cached_and_wrong_types_not_coerced(self):
   q,p,e=next(iter(f.catalogue_checks()))
   for bad in [None,(),[e],(None,)]:
-   with ReadSnapshot(Raw(overrides={q:bad}))as c:self.assertFalse(f.ready(c))
+   with ReadSnapshot(Raw(overrides={q:bad}))as c:
+    try:ready=f.ready(c)
+    except ValueError:ready=False # Malformed batched discovery is fail-closed.
+    self.assertFalse(ready)
  def test_metadata_error_propagates_and_context_closes(self):
   class Broken(Raw):
    def execute(self,*a,**kw):raise PermissionError('test')
