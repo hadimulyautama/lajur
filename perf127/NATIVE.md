@@ -1,0 +1,11 @@
+# Metadata cohort native delta
+
+Product candidate 02061171b7f6f5337885a5156c9fe21cff26c42c (PR #124, draft); matched source 19c90b2be1fee9bbf817d1e9e3c88b705a2d0747, all runtime source blobs identical, no schema change. Existing numeric/role/WAL/expiry/fork/readiness boundaries retained; unchanged proofs reused. Targeted CI [49838273051](https://github.com/hadimulyautama/lajur/actions/runs/49838273051) passed; no full CI.
+
+[Native run 49837668337](https://github.com/hadimulyautama/lajur/actions/runs/49837668337), source 168502ad913d99a07150ebebae0eef9d8d33066a: five requests, real role A (four) and B (one), owned PostgreSQL18.7/schema76 socket factory, each actual ReadSnapshot + Jurnal Umum readiness. All five ready, actor/company unchanged. Two complete projections, one per exact eligible marker/role; no sharing of per-request row dictionaries. Five new cohort units passed. All owned fixtures/volumes/image tags removed by the existing cleanup. This is not HTTP/TLS, hosted, load/SLA or posting proof.
+
+Earlier run49836862815 had all five ready but A required two projections/B one, with three successful cache entries. Its initial one-projection-per-role assertion failed; the cause of marker change was not recorded, so no cause is invented. The follow-up observers count projections by exact live marker and name changes without logging marker contents. Live invalidation remains mandatory. The later sample had no marker changes; this does not erase the earlier failed observation. Broader matched test observes eligibility/changes across each request, and retains the failed p95 gate until improvement is measured.
+
+The change only queues eligible synchronous cold fills with an 8-second bound and PID guard, then repeats the unchanged lookup while holding the queue. Cache hits/ineligible contexts bypass; timeout/failure uses complete existing validation. No auth/business/ready cache or new privileges. Query-builder and registry-spec ASTs identical; only fill/registries and the new context helper change. Workers retain their existing async implementation.
+
+HOLD release until exact matched content-ready comparison passes, with real pager carry/timing. Prior failed comparison remains in perf126/BURST-HOLD.md. Rollback app-only #123; schema76, data, sidebar and sessions unchanged.
