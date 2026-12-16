@@ -118,7 +118,7 @@ class Wiring(unittest.TestCase):
     return super().execute(q,p)
   for options,wrapped in [({},False),({'preview_snapshot':True},False),({'read_snapshot':True},True)]:
    raw=Bound()
-   with patch.object(web.db,'identitas',return_value=Identity()),patch.object(web.db,'perusahaan',return_value=raw):
+   with patch.object(web.identity_stream116,'lease',return_value=Identity()),patch.object(web.db,'perusahaan',return_value=raw):
     result=web._principal((actor,company,'unused'),**options)
     self.assertEqual(isinstance(result,ReadSnapshot),wrapped)
     result.close()

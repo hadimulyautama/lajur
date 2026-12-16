@@ -14,7 +14,19 @@ class Raw:
     def close(self):self.closed=True
 
 class Delta(unittest.TestCase):
-    def test_reuse_is_one_scope_with_fresh_allowlisted_sql_and_autocommit(self):
+    def setUp(self):
+        # Scope behavior remains isolated from the separately tested bounded pool.
+        @contextmanager
+        def fixture_lease():
+            raw=identity.db.identitas()
+            try:
+                raw.autocommit=True
+                yield raw
+            finally:raw.close()
+        item=patch.object(identity,'lease',side_effect=fixture_lease)
+        item.start();self.addCleanup(item.stop)
+
+    def test_short_leases_run_fresh_allowlisted_sql_and_autocommit(self):
         raw=Raw()
         with patch.object(identity.db,'identitas',return_value=raw)as factory:
             with identity.stream_reads():
@@ -27,7 +39,7 @@ class Delta(unittest.TestCase):
                     self.assertTrue(all('rolcanlogin' in q and 'statement_timestamp()' in q for q,p in raw.calls))
                 with self.assertRaises(RuntimeError):
                     with identity.stream_reads():pass
-            self.assertTrue(raw.closed);factory.assert_called_once()
+            self.assertTrue(raw.closed);self.assertEqual(factory.call_count,2)
             self.assertIsNone(identity._CURRENT.get())
 
     def test_exception_and_autocommit_setup_failure_release_connection(self):
@@ -44,7 +56,9 @@ class Delta(unittest.TestCase):
             with patch.object(identity.db,'identitas',return_value=raw):
                 with self.assertRaises(RuntimeError):
                     with identity.stream_reads():
-                        with identity.reader():raise RuntimeError('load')
+                        with identity.reader()as c:
+                            c.execute(identity.SESSION,('token',))
+                            raise RuntimeError('load')
             self.assertTrue(raw.closed);self.assertIsNone(identity._CURRENT.get())
 
     def test_scope_without_authorization_read_opens_no_connection(self):
@@ -56,6 +70,20 @@ class Delta(unittest.TestCase):
         with patch.object(identity.db,'identitas',return_value=raw):
             with identity.stream_reads():
                 self.assertIsNone(Context().run(identity._CURRENT.get))
+
+    def test_identity_connection_is_returned_before_result_is_consumed(self):
+        active=[]
+        @contextmanager
+        def short():
+            active.append(True)
+            try:yield Raw()
+            finally:active.pop()
+        with patch.object(identity,'lease',side_effect=short):
+            with identity.reader()as c:
+                row=c.execute(identity.SESSION,('token',))
+                self.assertFalse(active)
+                self.assertIsNotNone(row.fetchone())
+                self.assertIsNone(row.fetchone())
 
     def test_bad_or_partial_batch_never_leaves_partial_results(self):
         for rows in ([],[(0,True)]*len(probes.KEYS),[(i,1)for i in range(len(probes.KEYS))]):
