@@ -1,98 +1,160 @@
-"""New personal session lifetime on owned PG18.7; no hosted cookies or network."""
-import hashlib,json,secrets,time,sys
-sys.path[:0]=["/app","/qa108/src/rebuild"]
-from datetime import datetime,timedelta,timezone
-from unittest.mock import patch
+"""Incremental capacity profile; canonical public seed, real ASGI, owned PG18.7 only."""
+import asyncio,contextvars,cProfile,hashlib,io,json,math,os,pstats,re,secrets,statistics,sys,threading,time
 from contextlib import ExitStack
-from fastapi import FastAPI,Request
-from starlette.testclient import TestClient
-from app import web,db,sandi,identity_pool118,startup76,migration_ownership_core as core
+from pathlib import Path
+from unittest.mock import patch
+from uuid import uuid4
+sys.path[:0]=['/app','/qa108/src/rebuild','/qa108/src/rebuild/qa/perf119']
+def emit(kind,v):print('PERF119_'+kind+'='+json.dumps(v,sort_keys=True,default=str),flush=True)
 def run(ctx):
- checks=[]
- def check(name,condition):
-  assert condition,name
-  checks.append(name)
- def connect(role):
-  c=ctx['connect'](role);c.autocommit=False;return c
- app=FastAPI();app.include_router(web.router)
- @app.get('/__qa_session')
- def protected(request:Request):
-  session=web._session(request)
-  with web._principal(session,read_snapshot=True)as c:
-   actor,company=c.execute('SELECT *FROM lajur.konteks()').fetchone()
-  return dict(actor=str(actor),company=str(company))
- digest=lambda v:hashlib.sha256(v.encode()).hexdigest()
- user=ctx['read'](ctx['role'],'SELECT pengguna_id FROM lajur.konteks()')[0]
+ import psycopg,httpx
+ from psycopg.types.json import Jsonb
+ from psycopg import sql
+ import native_pages
+ from app import db,web,identity_pool118,jurnal_umum
+ started=time.monotonic();checks=[];seeded={};seeds={};resource_samples=[];stop=threading.Event()
+ def check(name,value):assert value,name;checks.append(name)
+ def cgroup():
+  stat=dict(line.split()for line in Path('/sys/fs/cgroup/cpu.stat').read_text().splitlines())
+  return dict(cpu_usec=int(stat['usage_usec']),memory=int(Path('/sys/fs/cgroup/memory.current').read_text()),throttled_usec=int(stat.get('throttled_usec',0)))
+ def stats():
+  with ctx['setup'].admin()as c:
+   return dict(zip(('commits','rollbacks','blocks_read','blocks_hit','temp_files','temp_bytes','deadlocks','database_bytes'),c.execute("SELECT xact_commit,xact_rollback,blks_read,blks_hit,temp_files,temp_bytes,deadlocks,pg_database_size(current_database())FROM pg_stat_database WHERE datname=current_database()").fetchone()))
+ # Actual existing public writer; no direct inserts into journal/stock/audit.
+ seed_start=time.monotonic()
+ for role,target in(('lajur_pilot_a',80000),('lajur_pilot_b',20000)):
+  actor,company=ctx['read'](role,'SELECT *FROM lajur.konteks()')
+  seeds[role]=dict(actor=actor,company=company);seeded[role]=[]
+  with ctx['connect'](role)as c:
+   c.execute('SET statement_timeout=12000')
+   while len(seeded[role])<target and time.monotonic()-seed_start<(40 if role.endswith('_a')else55):
+    size=10 if not seeded[role]else100 if len(seeded[role])<110 else1000
+    ids=[uuid4()for _ in range(min(size,target-len(seeded[role])))]
+    began=time.monotonic()
+    try:
+     c.execute('BEGIN')
+     c.execute("INSERT INTO lajur.draf(id,perusahaan_id,dibuat_oleh,keterangan,baris)SELECT d,%s,%s,'Owned capacity ledger',%s FROM unnest(%s::uuid[])d",(company,actor,Jsonb([dict(akun='1110',debit=1,kredit=0),dict(akun='3100',debit=0,kredit=1)]),ids))
+     rows=c.execute('SELECT lajur.posting_draf(d,1,%s,d)FROM unnest(%s::uuid[])d',(ctx['start'],ids)).fetchall()
+     check('public seed count '+role+' '+str(len(seeded[role])),len(rows)==len(ids))
+     c.execute('COMMIT');seeded[role].extend(ids)
+    except psycopg.errors.QueryCanceled:
+     c.execute('ROLLBACK');emit('SCALE_SEED_LIMIT',dict(role=role,reason='12s public writer batch timeout; rollback retained',committed=len(seeded[role])));break
+    emit('SCALE_SEED_BATCH',dict(role=role,committed=len(seeded[role]),batch=len(ids),ms=round(1000*(time.monotonic()-began),3)))
+  emit('SCALE_SEED_TENANT',dict(role=role,rows=len(seeded[role]),requested=target))
+  # Keep time for a second company sentinel, even if the large seed budget ends.
+  if not seeded[role]:
+   ident=uuid4()
+   with ctx['connect'](role)as c:
+    c.execute('BEGIN');c.execute("INSERT INTO lajur.draf(id,perusahaan_id,dibuat_oleh,keterangan,baris)VALUES(%s,%s,%s,'Owned second tenant capacity sentinel',%s)",(ident,company,actor,Jsonb([dict(akun='1110',debit=1,kredit=0),dict(akun='3100',debit=0,kredit=1)])))
+    c.execute('SELECT lajur.posting_draf(%s,1,%s,%s)',(ident,ctx['start'],ident));c.execute('COMMIT')
+   seeded[role].append(ident)
+ seed_seconds=round(time.monotonic()-seed_start,3)
  with ctx['setup'].admin()as c:
-  email,old_hash,old_active=c.execute('SELECT email,sandi_hash,aktif FROM lajur.pengguna WHERE id=%s',(user,)).fetchone()
-  before=startup76.facts(core,c,time.monotonic()+90)
-  anchor=c.execute('SELECT clock_timestamp()').fetchone()[0].replace(microsecond=0)
- password=secrets.token_urlsafe(30);owned=[]
- class Clock(datetime):
-  @classmethod
-  def now(cls,tz=None):return anchor if tz else anchor.replace(tzinfo=None)
- def row(token):
-  with ctx['setup'].admin()as c:return c.execute('SELECT berakhir_pada,perusahaan_id FROM lajur.sesi WHERE id_hash=%s',(digest(token),)).fetchone()
- def login(client,password_value):
-  form=client.get('/login')
-  csrf=client.cookies.get('lajur_login_csrf')
-  assert form.status_code==200 and csrf
-  return client.post('/login',data=dict(email=email,password=password_value,csrf=csrf),headers={'origin':'https://fixture.invalid'})
- def clone(app,client):
-  out=TestClient(app,base_url='https://fixture.invalid',follow_redirects=False)
-  out.cookies.update(client.cookies)
-  return out
+  for table in('draf','jurnal','baris_jurnal','audit_posting'):c.execute(sql.SQL('ANALYZE lajur.{}').format(sql.Identifier(table)))
+ owned_sessions=[]
+ for role,meta in seeds.items():
+  token,csrf=secrets.token_urlsafe(40),secrets.token_urlsafe(40)
+  meta.update(token=token,csrf=csrf);owned_sessions.append(hashlib.sha256(token.encode()).hexdigest())
+  with ctx['setup'].admin()as c:c.execute("INSERT INTO lajur.sesi(id_hash,pengguna_id,perusahaan_id,csrf_hash,berakhir_pada)VALUES(%s,%s,%s,%s,now()+interval'2 hours')",(owned_sessions[-1],meta['actor'],meta['company'],hashlib.sha256(csrf.encode()).hexdigest()))
+  with ctx['connect'](role)as c:
+   count,debit,credit=c.execute("SELECT count(DISTINCT j.id),sum(b.debit),sum(b.kredit)FROM lajur.jurnal j JOIN lajur.baris_jurnal b ON(b.perusahaan_id,b.jurnal_id)=(j.perusahaan_id,j.id)WHERE j.id=ANY(%s::uuid[])",(seeded[role],)).fetchone()
+   check('canonical seed balanced '+role,(count,int(debit),int(credit))==(len(seeded[role]),len(seeded[role]),len(seeded[role])))
+   other='lajur_pilot_b'if role.endswith('_a')else'lajur_pilot_a'
+   if seeded.get(other):check('RLS seed isolation '+role,c.execute('SELECT count(*)FROM lajur.jurnal WHERE id=ANY(%s::uuid[])',(seeded[other],)).fetchone()[0]==0)
+ # Read-only authorized-role query plans on the real RLS relation.
+ from app.list_paging import sql as limit_sql
+ plans={}
+ with ctx['connect']('lajur_pilot_a')as c:
+  c.execute('BEGIN ISOLATION LEVEL REPEATABLE READ READ ONLY');c.execute('SET LOCAL statement_timeout=15000')
+  for label,query,args in [('journal_first',limit_sql(jurnal_umum.GENERAL_SQL),(0,)),('journal_deep',limit_sql(jurnal_umum.GENERAL_SQL),(max(0,len(seeded['lajur_pilot_a'])-100),))]:
+   plan=c.execute('EXPLAIN(ANALYZE,BUFFERS,FORMAT JSON,TIMING OFF)'+query,args).fetchone()[0]
+   plans[label]=plan
+  c.execute('ROLLBACK')
+ emit('SCALE_PLANS',dict(plans=plans,scope='actual tenant RLS; unchanged SQL; no added indexes'))
+ query=Path('/qa108/src/backend/src/persistence/dao/canonical_reports.sql').read_text().replace('$1','%(payload)s')
+ for kind in('balance','cash'):
+  began=time.monotonic();result=None;error=None
+  try:
+   with ctx['connect']('lajur_pilot_a')as c:
+    c.execute('BEGIN ISOLATION LEVEL REPEATABLE READ READ ONLY');c.execute('SET LOCAL statement_timeout=15000')
+    result=c.execute(query,dict(payload=Jsonb(dict(company_id=str(ctx['company']),kind=kind,**{'from':str(ctx['start']),'to':str(ctx['end'])},page=1,per_page=20,q='')))).fetchone()[0];c.execute('ROLLBACK')
+  except psycopg.errors.QueryCanceled:error='statement timeout15s'
+  emit('SCALE_REPORT_SQL',dict(kind=kind,ms=round(1000*(time.monotonic()-began),3),valid=result is not None,error=error,scope='exact Rust DAO SQL as tenant on native PG; not HTTP/Rust ingress latency'))
+
+ flags=set(re.findall(r"['\"]"+"(LAJUR_[A-Z0-9_]+)"+"['\"]",'\n'.join(p.read_text()for p in Path('/app/app').glob('*.py'))))
+ for k in flags:
+  if k.endswith(('_ENABLED','_POSTING')):os.environ[k]='0'if any(x in k for x in('RUNNER','ISOLATED','CANDIDATE','FIXTURE'))else'1'
+ from app import main
+ os.environ['LAJUR_FRONTEND_DIST']='/opt/lajur-perf119-frontend'
+ def connect(role):
+  began=time.perf_counter();raw=ctx['connect'](role);raw.autocommit=False
+  # Bound each actual request's SQL, without changing product code.
+  raw.execute("SET statement_timeout=15000");raw.commit()
+  trace=native_pages.TRACE.get()
+  if trace is not None:trace['connects']+=1;trace['connect_ms']+=1000*(time.perf_counter()-began)
+  return native_pages.Connection(raw)
+ def monitor():
+  with ctx['setup'].admin()as c:
+   while not stop.wait(.2):
+    n,active,waiting,idle=c.execute("SELECT count(*),count(*)FILTER(WHERE state='active'),count(*)FILTER(WHERE wait_event_type='Lock'),count(*)FILTER(WHERE state LIKE'idle in transaction%')FROM pg_stat_activity WHERE datname=current_database()AND pid<>pg_backend_pid()").fetchone()
+    resource_samples.append(dict(connections=n,active=active,lock_waits=waiting,idle_tx=idle,**cgroup()))
+ async def request(client,url,index):
+  role='lajur_pilot_a'if index%5 else'lajur_pilot_b';meta=seeds[role]
+  trace=dict(start=time.perf_counter(),sql_calls=0,sql_ms=0.,connects=0,connect_ms=0.,slow_sql=[])
+  marker=native_pages.TRACE.set(trace);response=None;error=None;status=None
+  try:
+   response=await client.get(url,headers={'cookie':'lajur_session='+meta['token']+'; lajur_csrf='+meta['csrf'],'x-lajur-company':str(meta['company'])})
+   status=response.status_code
+  except Exception as exc:error=type(exc).__name__
+  finally:native_pages.TRACE.reset(marker)
+  elapsed=1000*(time.perf_counter()-trace.pop('start'))
+  return dict(ms=round(elapsed,3),status=status,error=error,valid=status==200 and'Data belum dapat ditampilkan.'not in(response.text if response else''),bytes=len(response.content)if response else 0,**trace)
+ def summary(rows,elapsed):
+  def p(field,q):
+   a=sorted(r[field]for r in rows);return round(a[max(0,math.ceil(q*len(a))-1)],3)
+  return dict(n=len(rows),p50_ms=p('ms',.5),p95_ms=p('ms',.95),p99_ms=p('ms',.99),max_ms=p('ms',1),seconds=round(elapsed,3),requests_per_second=round(len(rows)/elapsed,3),errors=sum(not x['valid']for x in rows),over_1s=sum(x['ms']>1000 for x in rows),median_sql_ms=p('sql_ms',.5),median_connect_ms=p('connect_ms',.5),sql_calls=sorted(set(x['sql_calls']for x in rows)),connects=sorted(set(x['connects']for x in rows)),payload_max=max(x['bytes']for x in rows),statuses={str(s):sum(r['status']==s for r in rows)for s in set(r['status']for r in rows)})
+ async def http_cases():
+  # No lifespan startup; no background worker, external endpoint or Rust proxy.
+  async with httpx.AsyncClient(transport=httpx.ASGITransport(app=native_pages.Observe(main.app)),base_url='https://fixture.invalid',follow_redirects=False)as client:
+   deep=max(1,min(10000,len(seeded['lajur_pilot_a'])//20))
+   urls=dict(journal_first='/jurnal-umum?per_page=20',journal_deep='/jurnal-umum?per_page=20&page='+str(deep),ledger='/buku-besar?awal='+str(ctx['start'])+'&akhir='+str(ctx['end'])+'&akun=1110&mode=expanded&per_page=20&baris_per_page=20')
+   for label,url in urls.items():
+    first=await request(client,url,1);emit('SCALE_COLD',dict(case=label,**first))
+    rows=[await request(client,url,1)for _ in range(5)];emit('SCALE_WARM',dict(case=label,**summary(rows,sum(r['ms']for r in rows)/1000)))
+   profiler=cProfile.Profile();profiler.enable()
+   profiled=await request(client,urls['journal_first'],1)
+   profiler.disable();out=io.StringIO();pstats.Stats(profiler,stream=out).strip_dirs().sort_stats('cumtime').print_stats(18)
+   emit('SCALE_PROFILE',dict(case='one warm journal request; async caller profile excludes worker-thread CPU attribution',ms=profiled['ms'],profile=out.getvalue()))
+   profile=cProfile.Profile()
+   def loader():
+    from app import jurnal_umum_gate as gate
+    meta=seeds['lajur_pilot_a']
+    with web._principal((meta['actor'],meta['company'],hashlib.sha256(meta['csrf'].encode()).hexdigest()),read_snapshot=True)as c:
+     assert gate.ready(c);return jurnal_umum.general_listing(c,1)
+   profile.runcall(loader);out=io.StringIO();pstats.Stats(profile,stream=out).strip_dirs().sort_stats('cumtime').print_stats(22)
+   emit('SCALE_LOADER_PROFILE',dict(scope='same authorized gate and business loader on caller thread, HTML rendering excluded',profile=out.getvalue()))
+   mixed=[urls['journal_first']]*3+[urls['journal_deep'],urls['ledger']]
+   for concurrency in(1,5,10,25,50,100):
+    if time.monotonic()-started>235:
+     emit('SCALE_STOP',dict(reason='235s owned callback budget',not_run_from_concurrency=concurrency));break
+    semaphore=asyncio.Semaphore(concurrency)
+    async def item(i):
+     async with semaphore:return await request(client,mixed[i%len(mixed)],i)
+    before=cgroup();began=time.monotonic()
+    rows=await asyncio.gather(*(item(i)for i in range(max(20,concurrency))))
+    after=cgroup();result=summary(rows,time.monotonic()-began)
+    emit('SCALE_CONCURRENCY',dict(concurrency=concurrency,closed_loop_no_think_time=True,roles=2,sql_source='real application GETs and RLS; local socket; no network RTT',resources_before=before,resources_after=after,**result))
+    if result['errors']or result['p95_ms']>10000:
+     emit('SCALE_STOP',dict(reason='error or p95 over10s capacity threshold',after_concurrency=concurrency));break
+ before_db=stats();thread=threading.Thread(target=monitor,daemon=True)
  with ExitStack()as stack:
   stack.enter_context(patch.object(db,'identitas',side_effect=lambda:connect('lajur_pilot_identity')))
   stack.enter_context(patch.object(db,'perusahaan',side_effect=connect))
-  stack.enter_context(patch.object(identity_pool118,'_config_key',return_value=b'owned-session122-identity'))
+  stack.enter_context(patch.object(identity_pool118,'_config_key',return_value=b'owned-scale124'))
   stack.enter_context(patch.object(web,'_settings',return_value=('fixture.invalid',secrets.token_bytes(40))))
-  stack.enter_context(patch.object(web,'datetime',Clock))
-  try:
-   with ctx['setup'].admin()as c:c.execute('UPDATE lajur.pengguna SET sandi_hash=%s WHERE id=%s',(sandi.buat(password),user))
-   client=TestClient(app,base_url='https://fixture.invalid',follow_redirects=False)
-   bad=login(client,password+'wrong')
-   check('wrong password remains rejected',bad.status_code==401 and not client.cookies.get('lajur_session'))
-   r=login(client,password);token=client.cookies.get('lajur_session');csrf=client.cookies.get('lajur_csrf');owned.append(token)
-   check('new login server expiry exactly 30 days',r.status_code==303 and row(token)[0]==anchor+timedelta(days=30))
-   cookies=r.headers.get_list('set-cookie')
-   check('both persistent cookies retain security flags',sum('Max-Age=2592000'in s and'Secure'in s and'HttpOnly'in s and'SameSite=strict'in s for s in cookies)==2)
-   check('authenticated request reads actual tenant principal',client.get('/__qa_session').json()==dict(actor=str(user),company=str(ctx['company'])))
-   r=client.get('/login');check('valid login page redirects without extending expiry',r.status_code==303 and r.headers['location']=='/draf'and not r.headers.get_list('set-cookie')and row(token)[0]==anchor+timedelta(days=30))
-   reopened=clone(app,client)
-   check('browser reopen and replacement ASGI client retain DB session',reopened.get('/__qa_session').status_code==200)
-   old_token=secrets.token_urlsafe(32);owned.append(old_token)
-   with ctx['setup'].admin()as c:c.execute("INSERT INTO lajur.sesi(id_hash,pengguna_id,perusahaan_id,csrf_hash,berakhir_pada)VALUES(%s,%s,%s,%s,%s)",(digest(old_token),user,ctx['company'],digest(csrf),anchor+timedelta(hours=8)))
-   old_client=TestClient(app,base_url='https://fixture.invalid',follow_redirects=False)
-   old_client.cookies.set('lajur_session',old_token)
-   check('existing 8 hour session is not upgraded',old_client.get('/login').status_code==303 and row(old_token)[0]==anchor+timedelta(hours=8))
-   bad_company=client.post('/perusahaan',data=dict(company=str(ctx['other']),csrf=csrf),headers={'origin':'https://fixture.invalid'})
-   check('forged company remains rejected',bad_company.status_code==403 and row(token)[1]==ctx['company'])
-   check('bad origin remains rejected',client.post('/perusahaan',data=dict(company=str(ctx['company']),csrf=csrf),headers={'origin':'https://other.invalid'}).status_code==403)
-   check('bad CSRF remains rejected',client.post('/perusahaan',data=dict(company=str(ctx['company']),csrf='x'*43),headers={'origin':'https://fixture.invalid'}).status_code==403)
-   with ctx['setup'].admin()as c:c.execute('UPDATE lajur.keanggotaan SET aktif=false WHERE pengguna_id=%s AND perusahaan_id=%s',(user,ctx['company']))
-   check('revoked membership is checked fresh',client.get('/__qa_session').status_code==403 and client.get('/login').headers['location']=='/perusahaan')
-   with ctx['setup'].admin()as c:c.execute('UPDATE lajur.keanggotaan SET aktif=true WHERE pengguna_id=%s AND perusahaan_id=%s',(user,ctx['company']));c.execute('UPDATE lajur.pengguna SET aktif=false WHERE id=%s',(user,))
-   check('deactivated account is checked fresh',client.get('/__qa_session').status_code==401)
-   with ctx['setup'].admin()as c:c.execute('UPDATE lajur.pengguna SET aktif=%s WHERE id=%s',(old_active,user));c.execute("UPDATE lajur.sesi SET berakhir_pada=clock_timestamp()-interval'1 second'WHERE id_hash=%s",(digest(token),))
-   check('expired server session rejected even with cookie',client.get('/__qa_session').status_code==401 and client.get('/login').status_code==200)
-   expired=row(token)[0];r=login(client,password);new_token=client.cookies.get('lajur_session');owned.append(new_token)
-   check('relogin creates new session without renewing expired row',r.status_code==303 and new_token!=token and row(new_token)[0]==anchor+timedelta(days=30)and row(token)[0]==expired)
-   csrf=client.cookies.get('lajur_csrf');replay=clone(app,client)
-   r=client.post('/logout',data=dict(csrf=csrf),headers={'origin':'https://fixture.invalid'})
-   check('logout deletes session and clears cookies',r.status_code==303 and row(new_token)is None and sum('Max-Age=0'in s for s in r.headers.get_list('set-cookie'))==2 and replay.get('/__qa_session').status_code==401)
-   revoked=secrets.token_urlsafe(32);owned.append(revoked)
-   with ctx['setup'].admin()as c:c.execute("INSERT INTO lajur.sesi(id_hash,pengguna_id,perusahaan_id,csrf_hash,berakhir_pada)VALUES(%s,%s,%s,%s,%s)",(digest(revoked),user,ctx['company'],digest(csrf),anchor+timedelta(days=30)))
-   replay.cookies.clear();replay.cookies.set('lajur_session',revoked)
-   assert replay.get('/__qa_session').status_code==200
-   with ctx['setup'].admin()as c:c.execute('DELETE FROM lajur.sesi WHERE id_hash=%s',(digest(revoked),))
-   check('explicit server revocation rejects remaining cookie',replay.get('/__qa_session').status_code==401)
-  finally:
-   identity_pool118.close_idle()
-   with ctx['setup'].admin()as c:
-    c.execute('DELETE FROM lajur.sesi WHERE id_hash=ANY(%s)',([digest(t)for t in owned if t],))
-    c.execute('DELETE FROM lajur.percobaan_login WHERE email_hash=%s',(digest(email.lower()),))
-    c.execute('UPDATE lajur.keanggotaan SET aktif=true WHERE pengguna_id=%s AND perusahaan_id=%s',(user,ctx['company']))
-    c.execute('UPDATE lajur.pengguna SET sandi_hash=%s,aktif=%s WHERE id=%s',(old_hash,old_active,user))
-    startup76.same_facts(before,startup76.facts(core,c,time.monotonic()+90))
- print('PERF119_FOCUSED_RESULT='+json.dumps(dict(status='VERIFIED_SESSION_30_DAYS_NATIVE',checks=checks,seconds=web.SESSION_SECONDS,canonical_facts_unchanged=True,full_ci=False,beta_changed=False,limits=['ASGI and owned local PG18.7 socket, not a hosted browser or deployment test','Controlled app timestamp only; database and system clock unchanged','No shared-computer short mode exists in current active form; no mode introduced','Password-change route not present; no new reset/revocation policy claimed']),sort_keys=True),flush=True)
+  thread.start()
+  try:asyncio.run(http_cases())
+  finally:stop.set();thread.join(3);identity_pool118.close_idle()
+ after_db=stats()
+ with ctx['setup'].admin()as c:c.execute('DELETE FROM lajur.sesi WHERE id_hash=ANY(%s)',(owned_sessions,))
+ emit('FOCUSED_RESULT',dict(status='VERIFIED_INITIAL_CAPACITY_MEASUREMENT_NOT_FULL_SCALE_MATRIX',seeded={k:len(v)for k,v in seeded.items()},seed_seconds=seed_seconds,checks=checks,pg_before=before_db,pg_after=after_db,peak_connections=max((x['connections']for x in resource_samples),default=0),peak_active=max((x['active']for x in resource_samples),default=0),peak_memory_bytes=max((x['memory']for x in resource_samples),default=0),peak_lock_waits=max((x['lock_waits']for x in resource_samples),default=0),peak_idle_transaction=max((x['idle_tx']for x in resource_samples),default=0),beta_changed=False,full_ci=False,limits=['Owned .5CPU/500MB combines application, PostgreSQL and test client unlike separate hosted services','Two existing human principals, concurrent virtual clients; not100 distinct people/tenants','Generated posted legacy manual journals only; not a full mixed million-row business workload','Cold means process/metadata first access, not OS cache eviction','Warm5 and burst20-100 observations are exploratory, not stable p99/SLA proof','No interactive browser, network RTT, real TLS or Rust report proxy claimed','1million/10million and heavy full-module scales remain unmeasured']),flush=True)
