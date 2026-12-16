@@ -32,3 +32,8 @@ jobs:
               assert blob(Path('rebuild/qa/perf119/baseline')/Path(name).name)==expected,name
           print('PERF119_NEW_HARNESS_SYNTAX_BASELINE_BINDING_PASS')
           PY
+      - name: Only new bank read selection invariants
+        run: |
+          python3 -m venv "$RUNNER_TEMP/bank119"
+          "$RUNNER_TEMP/bank119/bin/pip" install -r rebuild/requirements.txt
+          "$RUNNER_TEMP/bank119/bin/python" -B rebuild/tests/test_bank_read_batch119.py
