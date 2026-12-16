@@ -1,5 +1,6 @@
 """New personal session lifetime on owned PG18.7; no hosted cookies or network."""
-import hashlib,json,secrets,time
+import hashlib,json,secrets,time,sys
+sys.path[:0]=["/app","/qa108/src/rebuild"]
 from datetime import datetime,timedelta,timezone
 from unittest.mock import patch
 from contextlib import ExitStack
