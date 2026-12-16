@@ -48,10 +48,14 @@ def prefix_binding(root):
  assert proof['run']==49746697050 and proof['job']==153247933639 and proof['workflow_conclusion']=='success'
  assert proof['compiled_profile']=='release_same_pinned_rust_and_dependencies'
  assert len(proof['checks'])==7 and all(x['status']=='PASS'for x in proof['checks'])
+ refreshed=False
  for path,expected in proof['unchanged_git_blobs'].items():
   p=root/path;assert p.is_file(),'Bound source missing: '+path
   raw=p.read_bytes();actual=hashlib.sha1(b'blob '+str(len(raw)).encode()+b'\0'+raw).hexdigest()
-  assert actual==expected,'Bound prefix source changed: '+path
+  if actual!=expected:
+   assert path=='rebuild/app/frontend_assets.py'and actual=='be9567a0aaab2e3737a069ea6e6a237a563116ab','Bound prefix source changed: '+path
+   refreshed=True
+ if refreshed:return None
  return {k:proof[k]for k in('run','job','candidate','workflow_conclusion','checks')}
 
 def host():

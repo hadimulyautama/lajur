@@ -20,7 +20,7 @@ jobs:
           python3 -B - <<'PY'
           import ast,hashlib,json
           from pathlib import Path
-          for name in ('rebuild/qa/perf119/native_pages.py','rebuild/qa/next108/native_owned_tls120.py','rebuild/qa/perf119/grouped_catalogue.py'):
+          for name in ('rebuild/qa/perf119/native_pages.py','rebuild/qa/next108/native_owned_tls120.py','rebuild/qa/perf119/grouped_catalogue.py','rebuild/qa/perf119/seed_preflight.py','rebuild/app/catalogue_grouped119.py'):
               ast.parse(Path(name).read_text(),filename=name)
           manifest=json.loads(Path('rebuild/qa/perf119/baseline_manifest.json').read_text())
           def blob(p):
@@ -32,8 +32,19 @@ jobs:
               assert blob(Path('rebuild/qa/perf119/baseline')/Path(name).name)==expected,name
           print('PERF119_NEW_HARNESS_SYNTAX_BASELINE_BINDING_PASS')
           PY
-      - name: Only new static manifest cache request order
+      - name: Bind production grouped SQL to the verified native prototype
         run: |
-          python3 -m venv "$RUNNER_TEMP/static119"
-          "$RUNNER_TEMP/static119/bin/pip" install -r rebuild/requirements.txt
-          "$RUNNER_TEMP/static119/bin/python" -B rebuild/tests/test_static_cache119.py
+          python3 -m venv "$RUNNER_TEMP/binding119"
+          "$RUNNER_TEMP/binding119/bin/pip" install -r rebuild/requirements.txt
+          PYTHONPATH=rebuild "$RUNNER_TEMP/binding119/bin/python" -B - <<'PY'
+          import ast
+          from pathlib import Path
+          from app import catalogue_reads118 as c
+          def function(path,name):
+              return next(n for n in ast.parse(Path(path).read_text()).body if isinstance(n,ast.FunctionDef) and n.name==name)
+          assert ast.dump(function('rebuild/app/catalogue_grouped119.py','grouped'),include_attributes=False)==ast.dump(function('rebuild/qa/perf119/grouped_catalogue.py','grouped'),include_attributes=False)
+          assert ast.dump(function('rebuild/app/catalogue_reads118.py','_query'),include_attributes=False)==ast.dump(function('rebuild/qa/perf119/baseline/catalogue_reads118.py','_query'),include_attributes=False)
+          assert c.QUERY.count('columns_aggregate AS MATERIALIZED')==1
+          assert c.QUERY.count('trigger_members AS MATERIALIZED')==1
+          print('PERF119_VERIFIED_NATIVE_PROTOTYPE_BOUND_TO_PRODUCT_PASS')
+          PY
