@@ -1,0 +1,325 @@
+{
+  "status": "VERIFIED_DIAGNOSIS_NOT_CAPACITY_ACCEPTED",
+  "scope": {
+    "tree": "f531b345fadf5ef5ea538239e55947ffc797704e",
+    "runtime_reference": "de47b740961d0a3d24329bf6a5f2ce073f7ec408",
+    "runtime_diff": [],
+    "changed": [
+      "docs/qa/perf135/PLAN.md",
+      "rebuild/app/buku_besar.py",
+      "rebuild/app/pembelian_navigasi67.py",
+      "rebuild/qa/perf119/capacity124.py",
+      "rebuild/qa/perf119/lease135.py"
+    ],
+    "workflow_same": true,
+    "host_same": true
+  },
+  "run": 49879854065,
+  "job": 153712219380,
+  "burst": {
+    "begin_ms": 10202.506792999997,
+    "concurrency": 50,
+    "connects": [
+      0,
+      1,
+      3,
+      4
+    ],
+    "end_ms": 69497.35864299999,
+    "errors": 11,
+    "max_ms": 59285.529,
+    "median_connect_ms": 979.235,
+    "median_sql_ms": 8179.118,
+    "n": 50,
+    "over_1s": 50,
+    "p50_ms": 52810.464,
+    "p95_ms": 58980.985,
+    "p99_ms": 59285.529,
+    "payload_max": 136607,
+    "pg_after": {
+      "blocks_hit": 150066461,
+      "blocks_read": 3350,
+      "commits": 2335,
+      "database_bytes": 176879295,
+      "deadlocks": 0,
+      "rollbacks": 20,
+      "temp_bytes": 41689088,
+      "temp_files": 8
+    },
+    "pg_before": {
+      "blocks_hit": 149007440,
+      "blocks_read": 3350,
+      "commits": 1326,
+      "database_bytes": 176879295,
+      "deadlocks": 0,
+      "rollbacks": 20,
+      "temp_bytes": 10526720,
+      "temp_files": 2
+    },
+    "principals": 2,
+    "requests_per_second": 0.843,
+    "resources_after": {
+      "cpu_usec": 1068002794,
+      "memory": 236097536,
+      "memory_max_events": 1569,
+      "oom": 0,
+      "oom_kill": 0,
+      "throttled_usec": 78219578
+    },
+    "resources_before": {
+      "cpu_usec": 1038424175,
+      "memory": 450793472,
+      "memory_max_events": 807,
+      "oom": 0,
+      "oom_kill": 0,
+      "throttled_usec": 7899603
+    },
+    "seconds": 59.295,
+    "sql_calls": [
+      0,
+      3,
+      30,
+      31,
+      33,
+      34,
+      41
+    ],
+    "statuses": {
+      "200": 46,
+      "None": 4
+    },
+    "virtual_clients": true
+  },
+  "timings": {
+    "condition_wait": {
+      "n": 213,
+      "min": 0,
+      "p50": 0,
+      "p95": 2988.970218999837,
+      "max": 3008.797350999881,
+      "sum": 134873.28666999927
+    },
+    "acquisition": {
+      "n": 213,
+      "min": 0.4045599999935803,
+      "p50": 389.6605629998958,
+      "p95": 3000.297883999905,
+      "max": 3101.574758999959,
+      "sum": 155925.74928700054
+    },
+    "slot_held": {
+      "n": 202,
+      "min": 1.0367790000600507,
+      "p50": 102.29723799989188,
+      "p95": 797.3701869999568,
+      "max": 1499.286956999982,
+      "sum": 38835.23321899909
+    },
+    "ready_use": {
+      "n": 202,
+      "min": 0.4150469999294728,
+      "p50": 73.69110299998647,
+      "p95": 397.99719299992285,
+      "max": 1009.9874629999031,
+      "sum": 18989.662941999857
+    },
+    "post_reserve_before_ready": {
+      "n": 202,
+      "min": 0.2902389999235311,
+      "p50": 30.383563999976104,
+      "p95": 389.4861049999454,
+      "max": 1113.2672459999667,
+      "sum": 19201.36332199969
+    },
+    "condition_lock": {
+      "n": 213,
+      "min": 0.0048800000058690784,
+      "p50": 0.025758000105270185,
+      "p95": 85.39883200012446,
+      "max": 189.75121999994735,
+      "sum": 1956.702785001131
+    }
+  },
+  "ready": {
+    "n": 202,
+    "not_ready": 11,
+    "with_wait": 106
+  },
+  "resources": {
+    "cpu_s": 29.578619,
+    "avg_cpu": 0.498838333754954,
+    "cpu_quota_fraction": 0.997676667509908,
+    "throttled_s": 70.319975,
+    "oom_delta": 0,
+    "oomkill_delta": 0,
+    "sample_count": 91,
+    "peak_connections": 41,
+    "peak_active": 9,
+    "peak_identity_active_sample": 2,
+    "peak_idle_tx": 39,
+    "peak_lock_wait": 0
+  },
+  "derived": {
+    "acquisition_wait_fraction": 0.864984053543,
+    "served_wait": {
+      "n": 202,
+      "p50": 0,
+      "p95": 2098.37028200002,
+      "max": 2982.4966629998944,
+      "sum": 101863.95918199971
+    },
+    "timed_out_wait": {
+      "n": 11,
+      "p50": 3000.194866000016,
+      "p95": 3008.797350999881,
+      "max": 3008.797350999881,
+      "sum": 33009.327487999595
+    },
+    "max_simultaneous_ready_use": 2,
+    "max_simultaneous_reserve_to_counter_release": 4,
+    "observed_counter_max": 4,
+    "counter_final": 0,
+    "ready_reservation_count": 202,
+    "ready_release_count": 202,
+    "timed_out_have_no_slot_or_queries": true,
+    "successful_request_lease_counts": [
+      5
+    ],
+    "successful_request_identity_query_counts": [
+      10,
+      9
+    ],
+    "later_success_during_timeout": [
+      {
+        "lease": 49,
+        "wait_ms": 3000.042490000169,
+        "later_successes": 69,
+        "first_later": 2.049259999919741
+      },
+      {
+        "lease": 51,
+        "wait_ms": 3003.4687109998686,
+        "later_successes": 69,
+        "first_later": 3.7459119999984978
+      },
+      {
+        "lease": 68,
+        "wait_ms": 2988.970218999837,
+        "later_successes": 56,
+        "first_later": 3.967930000044362
+      },
+      {
+        "lease": 84,
+        "wait_ms": 2996.32211000005,
+        "later_successes": 44,
+        "first_later": 0.3056069999729516
+      },
+      {
+        "lease": 94,
+        "wait_ms": 3000.128420999885,
+        "later_successes": 38,
+        "first_later": 4.1894549999597075
+      },
+      {
+        "lease": 104,
+        "wait_ms": 3000.0893559999895,
+        "later_successes": 32,
+        "first_later": 13.799875000016982
+      },
+      {
+        "lease": 114,
+        "wait_ms": 3001.9871929999917,
+        "later_successes": 29,
+        "first_later": 3.7061570000114443
+      },
+      {
+        "lease": 113,
+        "wait_ms": 3008.797350999881,
+        "later_successes": 29,
+        "first_later": 6.630312999961461
+      },
+      {
+        "lease": 122,
+        "wait_ms": 3002.4829599998375,
+        "later_successes": 30,
+        "first_later": 94.000764000044
+      },
+      {
+        "lease": 138,
+        "wait_ms": 3000.194866000016,
+        "later_successes": 26,
+        "first_later": 1.0842739999352489
+      },
+      {
+        "lease": 144,
+        "wait_ms": 3006.843811000068,
+        "later_successes": 25,
+        "first_later": 6.497139000088282
+      }
+    ],
+    "query_share_of_slot_held": 0.9326722285596859,
+    "post_reserve_total": 19201.36332199969,
+    "use_total": 18989.662941999857,
+    "residual_after_resume": 644.2069549995467
+  },
+  "identity_query_timings": {
+    "e004ebd5b5532a4b85984a62f8ad48a81aa3460c1ca07701f386135d72cdecf5": {
+      "n": 199,
+      "min": 0.21527499995863764,
+      "p50": 30.265904999963823,
+      "p95": 309.3717310000575,
+      "max": 712.2671299999856,
+      "sum": 17246.40580699894
+    },
+    "0335f09b996618e89b5d7f99cabeab36b2d1b27dc7bc6a1583d26c1c92b74cfa": {
+      "n": 124,
+      "min": 0.314397000012832,
+      "p50": 13.418248999983916,
+      "p95": 278.03987499999494,
+      "max": 987.8370370000775,
+      "sum": 9772.21758400097
+    },
+    "3c637405c74c190207bbc3fef553afc03537693c0fd53f3c999f9e6aa63e7a58": {
+      "n": 78,
+      "min": 0.3573589999577962,
+      "p50": 85.44783499996629,
+      "p95": 497.8364519999959,
+      "max": 1009.9038060000094,
+      "sum": 9201.920121999117
+    }
+  },
+  "observer": {
+    "leases": 213,
+    "requests": 50,
+    "warmup_leases": 40,
+    "profile_events": 15797819,
+    "observed_events": 13446,
+    "observed_body_ms": 30.748663,
+    "observer_limits": [
+      "Profiler overhead is included; no before/after performance claim",
+      "Condition wait includes rescheduling/reacquiring its lock",
+      "slot_held covers reservation through ACTIVE decrement; ready_use covers yielded connection read",
+      "No credentials, session tokens, user IDs, connection objects or query parameters captured",
+      "Unobserved profiler dispatch overhead is not included in callback_body_ms"
+    ]
+  },
+  "acceptance": {
+    "capacity_accepted": false,
+    "content_failures": 11,
+    "release_authorized": false,
+    "scope": "One instrumented diagnosis; not before/after and not a product gate"
+  },
+  "cleanup": {
+    "receipt": true,
+    "steps": [
+      {
+        "name": "Remove only this run fixture and volume",
+        "conclusion": "success"
+      },
+      {
+        "name": "Remove only this run image tag",
+        "conclusion": "success"
+      }
+    ]
+  }
+}
