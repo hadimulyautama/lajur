@@ -17,13 +17,23 @@ class Raw:
   self.info=SimpleNamespace(transaction_status=TransactionStatus.INTRANS)
   self.values={_key(q,p):(e,)for q,p,e in v76.catalogue_checks()}
   for q in (v74.FOOTPRINT,v74.AVAILABLE,v75.FOOTPRINT,v76.FOOTPRINT,aset_gate62.FOOTPRINT):self.values[_key(q,None)]=(True,)
+  from app import public_probes116 as public
+  # Synthetic fully installed successor; never a real database verdict.
+  for key in public.KEYS:self.values.setdefault(key,(True,))
  def execute(self,q,p=None,**kw):
   self.calls.append(_key(q,p))
-  from app import catalogue_projection111 as projection
-  if q==projection.QUERY:
-   return Cursor([(s['key'],next(value[0]for key,value in self.values.items()if projection.hashlib.sha256(key[0].encode()).hexdigest()==s['key']))for s in projection.json.loads(p[0])])
-  if q==self.bad:return Cursor(('changed',))
-  return Cursor(self.values.get(_key(q,p),(123,)))
+  from app import catalogue_projection111 as projection, catalogue_reads118 as reads, public_probes116 as public
+  def value(key):
+   if key[0]==self.bad:return(False,)if type(self.values.get(key,(None,))[0])is bool else('changed',)
+   return self.values.get(key,(123,))
+  if q==public._SQL:
+   return Cursor([(index,value(key)[0])for index,key in enumerate(public.KEYS)])
+  if q in(projection.QUERY,reads.QUERY):
+   return Cursor([(s['key'],next(value(key)[0]for key in self.values if projection.hashlib.sha256(key[0].encode()).hexdigest()==s['key']))for s in projection.json.loads(p[0])])
+  registry=reads.registry_spec(tuple(sorted(_key(query,params)for query,params,_ in m.checks()+public.checks())))
+  if registry is not None and q==registry[2]:
+   return Cursor([(index,value(key)[0])for index,(key,query)in enumerate(registry[1])])
+  return Cursor(value(_key(q,p)))
  def __enter__(self):return self
  def __exit__(self,*a):self.close()
  def close(self):self.closed=True
