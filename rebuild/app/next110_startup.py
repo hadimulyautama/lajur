@@ -8,7 +8,7 @@ from . import pajak_pasangan_startup as prior
 MODULE='0076_laporan_periode_aset'
 REGISTRY_SHA='7819e3f47cb87bbea4f5ff5c17376f0b49ab243682d81d961afc5becedaf1a4a'
 REFERENCE_SHA='df9217cf857ab3ae3970e74f3f1e49259154861b71641a9ce9783ed926bb001a'
-REGISTRY_SQL_SHA='82442ff9cf44c5c7bfa272754d6c4e66b9842f1ce9324e4bc14dbafa824c92e5'
+REGISTRY_SQL_SHA='a04c6e0a0f9615561d63bf5a17e81b0d792933717e87a334c45191d5baa1246b'
 REF_PATH=Path(__file__).with_name('next110_startup_reference.json')
 SQL_PATH=Path(__file__).with_name('next110_registry.sql')
 REGISTRY_SQL=SQL_PATH.read_text()

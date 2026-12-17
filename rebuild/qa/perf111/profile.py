@@ -162,7 +162,7 @@ def inside():
  def check(name,value):
   assert value,name;checks.append(dict(name=name,status='PASS'))
  check('Exact source127 baseline registry SQL',digest(baseline)=='1a6fdbb5b84aba51e4a6a311d560a4142b35756fb81c3f130f6a6c4a41bb06f3')
- check('Exact reviewed candidate SQL and startup pin',digest(candidate)==current.REGISTRY_SQL_SHA=='82442ff9cf44c5c7bfa272754d6c4e66b9842f1ce9324e4bc14dbafa824c92e5')
+ check('Exact reviewed candidate SQL and startup pin',digest(candidate)==current.REGISTRY_SQL_SHA=='a04c6e0a0f9615561d63bf5a17e81b0d792933717e87a334c45191d5baa1246b')
  check('Current canonical120 identity/hash contract remains pinned',current.pinned()and current.REGISTRY_SHA=='7819e3f47cb87bbea4f5ff5c17376f0b49ab243682d81d961afc5becedaf1a4a')
  with tempfile.TemporaryDirectory(prefix='perf137-private-')as tmp:
   private=Path(tmp);private.chmod(0o700);core.GLOBAL_OWNER=private/'owner.json'
@@ -180,27 +180,16 @@ def inside():
     c.execute('ROLLBACK')
   # Independent controlled metadata drift, confined to rollback-only owner fixture transactions.
   with setup.admin()as c:
-   old=c.execute("SELECT provolatile FROM pg_proc WHERE oid='lajur._angka_penyesuaian_aset(text,integer,integer)'::regprocedure").fetchone()[0]
-   volatility='IMMUTABLE'if old!='i'else'VOLATILE'
-   probes=[('function volatility',"ALTER FUNCTION lajur._angka_penyesuaian_aset(text,integer,integer) "+volatility),
-    ('controlled relation column',"ALTER TABLE lajur.aset_register ADD COLUMN perf137_probe text"),
-    ('current module marker',"UPDATE lajur.migrasi_modul SET sha256=repeat('0',64)WHERE versi='0076_laporan_periode_aset'")]
-   for label,statement in probes:
-    c.execute('BEGIN')
-    try:
-     c.execute(statement)
-     left=c.execute(baseline).fetchone();right=c.execute(candidate).fetchone()
-     check('Same fail-closed drift result '+label,left==right and not current.ready(c))
-     if label!='current module marker':check('Registry hash rejects controlled '+label,left==(None,))
-    finally:c.execute('ROLLBACK')
+   # Only the index projection changed since18 passed native137 checks.
+   # Reuse unchanged function/relation/marker/unrelated-name cases; exercise
+   # new per-statement materialization against a real controlled index change.
    for label,statement in [
-    ('unrelated relation',"CREATE TABLE lajur.perf137_unrelated(id integer)"),
-    ('unrelated function',"CREATE FUNCTION lajur.perf137_unrelated()RETURNS integer LANGUAGE sql AS 'SELECT 1'"),
-    ('noncontrolled overload',"CREATE FUNCTION lajur._angka_penyesuaian_aset(boolean)RETURNS integer LANGUAGE sql AS 'SELECT 1'")]:
+    ('new controlled index',"CREATE INDEX perf137_index_probe ON lajur.aset_register((1))"),
+    ('renamed controlled index',"CREATE INDEX perf137_index_probe ON lajur.aset_register((1));ALTER INDEX lajur.perf137_index_probe RENAME TO perf137_renamed")]:
     c.execute('BEGIN')
     try:
      c.execute(statement)
-     check('Unchanged exact scope ignores '+label,c.execute(baseline).fetchone()==c.execute(candidate).fetchone()==(current.REGISTRY_SHA,)and current.ready(c))
+     check('Fresh index metadata unchanged and fail-closed '+label,c.execute(baseline).fetchone()==c.execute(candidate).fetchone()==(None,)and not current.ready(c))
     finally:c.execute('ROLLBACK')
    check('Every probe rolled back and exact ready again',current.ready(c))
   observations=[];plans=[]
@@ -225,10 +214,10 @@ def inside():
    check('Canonical facts unchanged after metadata-only test',True)
    check('No leaked clients/idle transactions',c.execute("SELECT count(*)FROM pg_stat_activity WHERE datname='postgres'AND backend_type='client backend'AND pid<>pg_backend_pid()").fetchone()==(0,))
   summary={label:dict(latency_ms=metric([x for b in observations if b['label']==label for x in b['latency_ms']]),cgroup_cpu_seconds=sum(b['cgroup_cpu_seconds']for b in observations if b['label']==label))for label in ('baseline','candidate')}
-  emit('PERF111_RESULT',dict(status='VERIFIED_COMPONENT_ONLY_NOT_RELEASE_ACCEPTANCE',experiment='perf137-registry-pushdown',baseline=BASE,candidate=os.environ['CANDIDATE_SHA'],schema='0076',postgres='18.7',
+  emit('PERF111_RESULT',dict(status='VERIFIED_COMPONENT_ONLY_NOT_RELEASE_ACCEPTANCE',experiment='perf137B-registry-single-index-definition',baseline=BASE,candidate=os.environ['CANDIDATE_SHA'],schema='0076',postgres='18.7',
    resources=dict(cpu=.5,ram_bytes=500000000,network='none'),checks=checks,observations=observations,metrics=summary,plans=plans,
-   reused_proofs=['No unchanged UI/paging/accounting/identity or lease tests repeated; source127 baseline facts compared directly'],
-   limits=['Native component query only, not HTTP or TLS latency','No production data, no business posting or new grants','New startup hash/delta tested, old scalar cache not used','Mixed application load delta still required if this hypothesis merits further work'],
+   reused_proofs=['18 native137 cases from49950780867 and192 actual app reads from49951634883 reused for unchanged fields/controls; only index-expression delta and new source pin checked here'],
+   limits=['Native component query only, not HTTP or TLS latency','No production data, no business posting or new grants','Only B index expression/materialization delta tested;18 prior137 cases reused where unchanged; no scalar cache','Mixed application load delta still required if this hypothesis merits further work'],
    full_ci=False,beta_changed=False))
 def owned_name():
  run_id=os.environ['GITHUB_RUN_ID'];attempt=os.environ['GITHUB_RUN_ATTEMPT']
@@ -270,7 +259,7 @@ def host():
   'rebuild/app/catalogue_projection111.py':'12b94aa25d89acaa564e392526739ad9ee2d0f01',
   'rebuild/app/jurnal_umum.py':'ea378112a13e6fdf73006f0c149de73f3ae9f433'}
  assert all(blob(path)==value for path,value in frozen.items())
- assert digest((ROOT/'rebuild/app/next110_registry.sql').read_bytes())=='82442ff9cf44c5c7bfa272754d6c4e66b9842f1ce9324e4bc14dbafa824c92e5'
+ assert digest((ROOT/'rebuild/app/next110_registry.sql').read_bytes())=='a04c6e0a0f9615561d63bf5a17e81b0d792933717e87a334c45191d5baa1246b'
  out=Path(os.environ['PROFILE_OUT']);assert out.parent==Path(os.environ['RUNNER_TEMP'])and out.name=='lajur-perf111'and not out.exists()
  out.mkdir(mode=0o700);name=owned_name();image=os.environ['PERF111_IMAGE']
  assert image=='lajur-perf111:'+os.environ['GITHUB_RUN_ID']+'-'+os.environ['GITHUB_RUN_ATTEMPT']

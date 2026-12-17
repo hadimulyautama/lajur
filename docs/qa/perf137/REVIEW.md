@@ -51,3 +51,23 @@ Successor harness allowlist is exactly these4product+profile+thisdoc (6files);
 all runtime/control files outside those remain equal to127. The initial failed
 build is retained and not relabeled as pass. This compatibility correction is
 necessary to keep the approved installer unchanged, not a change in DB policy.
+
+## B exact index-expression delta
+Application49951634883 completed192 measured reads on83110 synthetic journals,
+both fixtures and image removed. Candidate0/96; baseline1/96 with Book DETAIL57014,
+not an identity timeout. At5, p954004.277→3591.293ms, CPU flat−0.31%, Book tail
+4004.277→4503.877ms. At25 p9517908.140→17094.713ms,CPU−5.86%, but baseline
+had41 eligible cache misses vs candidate0; do NOT attribute this whole gain to SQL.
+The A filter alone is not a persuasive uniform latency/CPU solution.
+
+EXPLAIN shows index projection3140 sharedhits, and original SQL computes
+pg_get_indexdef twice (JSON value and ORDER key). B materializes each selected
+relation's index definitions once in this statement, then preserves the exact
+JSON array field order and ORDER BY definition. No cross-request cache; fresh
+catalog read and canonical expected digest remain unchanged. Fixed name scope
+and all other metadata clauses unchanged. New SQL hasha04c6e0a0f9615561d63bf5a17e81b0d792933717e87a334c45191d5baa1246b.
+Same4product files and6file native-contract boundary, no factory/workflow/control
+changes. Reuse the18 prior native cases on unchanged branches; new delta checks
+exercise positive full-digest equality and a new/renamed real controlled index
+in rollback-only fixture transactions. New ABBA/plan/CPU pair is required because
+the index computation changed. This is not a repeat of passed unchanged tests.
