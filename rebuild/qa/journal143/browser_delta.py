@@ -80,7 +80,7 @@ async def run(origin):
  async with async_playwright() as p:
   browser=await p.chromium.launch(headless=True,executable_path=os.environ["CHROME_BIN"])
   try:
-   for width in (1366,360,390):
+   for width in (360,390):
     for theme in ("light","dark"):
      context=await browser.new_context(viewport=dict(width=width,height=900),service_workers="block")
      await context.add_init_script('localStorage.setItem("lajur.theme.v1",'+json.dumps(theme)+')')
@@ -110,7 +110,8 @@ async def run(origin):
        assert await card.is_visible()
        assert await card.locator(".transaction-party").inner_text()=="JU-QA-001"
        assert (await card.locator(".transaction-number").inner_text()).startswith("Referensi:")
-       assert await card.evaluate("(e)=>getComputedStyle(e).gridTemplateColumns.split(' ').length")==1
+       columns=await card.evaluate("(e)=>getComputedStyle(e).gridTemplateColumns")
+       assert len(columns.split())==1,repr(columns)
        assert await page.locator(".transaction-desktop").first.is_hidden()
       target='/jurnal/'+str(rows[0]["id"])
       link=page.locator('.journal-report a[href="'+target+'"]:visible').first
@@ -157,9 +158,13 @@ async def run(origin):
       assert await page.locator("caption").is_visible()
       assert await page.locator(".transaction-desktop").first.is_visible()
       checks.append(dict(width=width,theme=theme,case="print-media-existing-table",status="PASS"))
+     except BaseException:
+      await page.screenshot(path=str(OUT/(str(width)+"-"+theme+"-failure.png")),full_page=True)
+      (OUT/"partial-checks.json").write_text(json.dumps(checks))
+      raise
      finally:await context.close()
    assert not errors and not blocked_requests
-   result=dict(status="PASS_JOURNAL143_VISUAL_DELTA",source=subprocess.check_output(["git","rev-parse","HEAD"],text=True,cwd=ROOT).strip(),candidate_sha256=hashlib.sha256((ROOT/"rebuild/app/jurnal_umum_tampilan.py").read_bytes()).hexdigest(),checks=checks,errors=errors,blocked=blocked_requests,compiled_catalogue=build_metadata,limits=["Actual source renderers and header scripts; declared in-memory read records only","Presentation detail uses unchanged legacy_detail, not protected generic handler/RLS proof","Loading/error fixtures exercise unchanged visual markup, not actual streaming failure timing","Unchanged frontend artifact rebuilt for compiled-catalogue focus only; no frontend suite, full CI, DB/hosted writes or load","Print media CSS, not physical print or Safari/iPhone proof"])
+   result=dict(status="PASS_JOURNAL143_VISUAL_DELTA",source=subprocess.check_output(["git","rev-parse","HEAD"],text=True,cwd=ROOT).strip(),reused_desktop=dict(run=49975088081,head="40721d36c35950a5fb6edfc1b8eb3f85959e0a07",width=1366,themes=["light","dark"],cases=12,evidence="Both desktop profiles completed before first mobile assertion; two desktop screenshots retained in artifact17079942585; final delta only strengthens selectors inside max-width760 media"),candidate_sha256=hashlib.sha256((ROOT/"rebuild/app/jurnal_umum_tampilan.py").read_bytes()).hexdigest(),checks=checks,errors=errors,blocked=blocked_requests,compiled_catalogue=build_metadata,limits=["Actual source renderers and header scripts; declared in-memory read records only","Presentation detail uses unchanged legacy_detail, not protected generic handler/RLS proof","Loading/error fixtures exercise unchanged visual markup, not actual streaming failure timing","Unchanged frontend artifact rebuilt for compiled-catalogue focus only; no frontend suite, full CI, DB/hosted writes or load","Print media CSS, not physical print or Safari/iPhone proof"])
    (OUT/"RESULT.json").write_text(json.dumps(result,indent=2))
    print("JOURNAL143_RESULT="+json.dumps(result),flush=True)
   finally:await browser.close()

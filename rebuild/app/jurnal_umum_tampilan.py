@@ -103,8 +103,8 @@ REPORT_STYLE="""<style>
  .journal-report{padding:14px}
  .journal-report-note{margin-bottom:14px}
  .journal-report .table-wrap{overflow:visible}
- .journal-report .transaction-mobile-card{grid-template-columns:minmax(0,1fr);gap:8px;padding:14px;min-height:0}
- .journal-report .transaction-mobile-card>span{grid-column:1/-1;text-align:left}
+ .journal-report table[data-transaction-list] .transaction-mobile-card{grid-template-columns:minmax(0,1fr);gap:8px;padding:14px;min-height:0}
+ .journal-report table[data-transaction-list] .transaction-mobile-card>span{grid-column:1/-1;text-align:left}
  .journal-report .transaction-party{font-size:14px;font-weight:700}
  .journal-report .transaction-amount{font-size:18px}
  .journal-report .transaction-number,.journal-report .transaction-balance{white-space:normal;overflow-wrap:anywhere;word-break:normal}
