@@ -1,0 +1,23 @@
+{
+  "pr": 129,
+  "head": "197c91804711d40a8eb1d94101b5c5e41fd8ad2a",
+  "trigger": "ready_for_review",
+  "result": {
+    "reactions": [
+      {
+        "id": 757734435,
+        "node_id": "REA_lAHOVwWY788AAAABpUe5iM4tKhwj",
+        "user": {
+          "login": "chatgpt-codex-connector[bot]",
+          "name": null,
+          "email": null,
+          "avatar_url": "https://avatars.githubusercontent.com/in/1144995?v=4",
+          "id": 199175422
+        },
+        "content": "+1",
+        "created_at": "2026-12-17T02:43:51Z"
+      }
+    ]
+  },
+  "interpretation": "Installed official reviewer +1/no suggestions; no human approval claimed"
+}

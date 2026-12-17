@@ -1,0 +1,17 @@
+{
+  "failed_runs": [
+    49959597237,
+    49960386369,
+    49960836145
+  ],
+  "sanitized_failure": {
+    "exception": "SyntaxError",
+    "file": "capacity124.py",
+    "line": 99,
+    "reason": "Duplicate identity_diagnostic_run metadata keyword, fixed without product change"
+  },
+  "cleanup_all_verified": true,
+  "scope": "No completed83110fixture/acceptance from these attempts; original image builds passed, no workflow/control changes",
+  "current_run": 49961192479,
+  "current_status": "IN_PROGRESS"
+}
