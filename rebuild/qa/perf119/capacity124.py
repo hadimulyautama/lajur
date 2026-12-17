@@ -96,7 +96,7 @@ def read_phase(ctx,seeded,seeds,seed_seconds):
    if seeded.get(other):check('RLS seed isolation '+role,c.execute('SELECT count(*)FROM lajur.jurnal WHERE id=ANY(%s::uuid[])',(seeded[other],)).fetchone()[0]==0)
    meta['expected_journals']=c.execute('SELECT count(*)FROM lajur.jurnal').fetchone()[0]
    meta['expected_manual']=c.execute("SELECT(SELECT count(DISTINCT akar_id)FROM lajur.jurnal_manual)+(SELECT count(*)FROM lajur.draf d WHERE d.diarsipkan_pada IS NULL AND NOT EXISTS(SELECT FROM lajur.jurnal j WHERE(j.perusahaan_id,j.draf_id)=(d.perusahaan_id,d.id)))").fetchone()[0]
- emit('QUEUE139_REUSED',dict(identity_diagnostic_run=49879854065,large_book_parity_run=49824779095,book_oracle_run=49823565512,identity_diagnostic_run=49879854065,reason='Only reviewed FIFO acquisition changes from exact127; all fresh query/control/registry/Book/UI code unchanged'))
+ emit('QUEUE139_REUSED',dict(unit_delta_run=49959340047,large_book_parity_run=49824779095,book_oracle_run=49823565512,identity_diagnostic_run=49879854065,reason='Only reviewed FIFO acquisition changes from exact127; all fresh query/control/registry/Book/UI code unchanged'))
 
  flags=set(re.findall(r"['\"]"+"(LAJUR_[A-Z0-9_]+)"+"['\"]",'\n'.join(p.read_text()for p in Path('/app/app').glob('*.py'))))
  for k in flags:

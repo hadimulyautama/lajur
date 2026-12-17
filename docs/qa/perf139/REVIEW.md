@@ -78,3 +78,13 @@ This is an explicit new QA observability delta submitted to the same reviewer,
 not a permission/control/runner workaround. Original factory operation order,
 GitHub/private/branch/UID checks,720/300s deadlines,network/resource limits,
 scope labels/ownership,cleanup and workflow are unchanged. Product/8unit proof unchanged.
+
+## Verified pre-seed cause49960836145
+Sanitized diagnostic proves SyntaxError in capacity124.py line99: repeated
+identity_diagnostic_run keyword in metadata emit, introduced while composing QA.
+ast.parse accepted it but Python compilation rejected it BEFORE main/seed.
+Correct only the duplicate metadata key (unit_delta_run now references49959340047).
+Add compile(...,'exec') without execution/bytecode as prefixture host preflight
+after existing exact GH/branch/private checks. It catches duplicate keywords.
+No production change or unit repeat; passed8 unit/runtime hash remain exact.
+All previous failed attempts/cleanup retained; no data/load acceptance claimed.

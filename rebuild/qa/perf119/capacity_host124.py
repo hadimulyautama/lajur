@@ -28,6 +28,11 @@ def host(cleanup_only=False):
  assert not any(k.startswith(('PG','RAILWAY_','LAJUR_'))for k in os.environ)
  event=json.loads(Path(os.environ['GITHUB_EVENT_PATH']).read_text());assert event['repository']['private']and event['ref']==BRANCH and event['after']==os.environ['GITHUB_SHA']==os.environ['CANDIDATE_SHA']==run(['git','rev-parse','HEAD']).strip()
  rid,attempt=os.environ['GITHUB_RUN_ID'],os.environ['GITHUB_RUN_ATTEMPT'];assert rid.isdigit()and attempt.isdigit()
+ # ast.parse alone accepts repeated keyword arguments; compile catches them
+ # without executing the diagnostic or creating a fixture/bytecode file.
+ for part in('capacity124.py','capacity_host124.py'):
+  path=ROOT/'rebuild/qa/perf119'/part
+  compile(path.read_text(),str(path),'exec')
  name='lajur-scale124-'+rid+'-'+attempt
  def inspect():return json.loads(run(['docker','inspect',name]))[0]
  def cleanup():
