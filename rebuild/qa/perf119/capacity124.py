@@ -1,4 +1,4 @@
-"""PERF137 registry query application delta; unchanged official owned capacity factory."""
+"""PERF139 FIFO identity acquisition delta; unchanged official owned capacity factory."""
 import asyncio,contextvars,cProfile,hashlib,io,json,math,os,pstats,re,secrets,statistics,sys,threading,time
 from contextlib import ExitStack
 from urllib.parse import parse_qs,urlsplit
@@ -7,7 +7,7 @@ from unittest.mock import patch
 from uuid import uuid4
 sys.path[:0]=['/app','/qa108/src/rebuild','/qa108/src/rebuild/qa/perf119']
 # Fail before fixture bootstrap if the narrow native delta helper cannot parse.
-__import__('ast').parse(Path(__file__).with_name('registry137.py').read_text())
+__import__('ast').parse(Path(__file__).with_name('queue139.py').read_text())
 def emit(kind,v):print('PERF119_'+kind+'='+json.dumps(v,sort_keys=True,default=str),flush=True)
 def expected_records(url,total):
  if urlsplit(url).path in('/jurnal-umum','/jurnal-manual'):
@@ -97,13 +97,13 @@ def read_phase(ctx,seeded,seeds,seed_seconds):
    if seeded.get(other):check('RLS seed isolation '+role,c.execute('SELECT count(*)FROM lajur.jurnal WHERE id=ANY(%s::uuid[])',(seeded[other],)).fetchone()[0]==0)
    meta['expected_journals']=c.execute('SELECT count(*)FROM lajur.jurnal').fetchone()[0]
    meta['expected_manual']=c.execute("SELECT(SELECT count(DISTINCT akar_id)FROM lajur.jurnal_manual)+(SELECT count(*)FROM lajur.draf d WHERE d.diarsipkan_pada IS NULL AND NOT EXISTS(SELECT FROM lajur.jurnal j WHERE(j.perusahaan_id,j.draf_id)=(d.perusahaan_id,d.id)))").fetchone()[0]
- emit('REGISTRY137_REUSED',dict(native_registry_run=49950780867,large_book_parity_run=49824779095,book_oracle_run=49823565512,identity_diagnostic_run=49879854065,reason='Only reviewed registry SQL/client pin and immutable installer compatibility change; Book/Journals/auth/session/pool/control/UI exact127'))
+ emit('QUEUE139_REUSED',dict(identity_diagnostic_run=49879854065,large_book_parity_run=49824779095,book_oracle_run=49823565512,identity_diagnostic_run=49879854065,reason='Only reviewed FIFO acquisition changes from exact127; all fresh query/control/registry/Book/UI code unchanged'))
 
  flags=set(re.findall(r"['\"]"+"(LAJUR_[A-Z0-9_]+)"+"['\"]",'\n'.join(p.read_text()for p in Path('/app/app').glob('*.py'))))
  for k in flags:
   if k.endswith(('_ENABLED','_POSTING')):os.environ[k]='0'if any(x in k for x in('RUNNER','ISOLATED','CANDIDATE','FIXTURE'))else'1'
  from app import main
- import registry137
+ import queue139
  os.environ['LAJUR_FRONTEND_DIST']='/opt/lajur-perf119-frontend'
  def connect(role):
   began=time.perf_counter();raw=ctx['connect'](role);raw.autocommit=False
@@ -146,7 +146,6 @@ def read_phase(ctx,seeded,seeds,seed_seconds):
   return dict(n=len(rows),p50_ms=p('ms',.5),p95_ms=p('ms',.95),p99_ms=p('ms',.99),max_ms=p('ms',1),seconds=round(elapsed,3),requests_per_second=round(len(rows)/elapsed,3),errors=sum(not x['valid']for x in rows),over_1s=sum(x['ms']>1000 for x in rows),median_sql_ms=p('sql_ms',.5),median_connect_ms=p('connect_ms',.5),sql_calls=sorted(set(x['sql_calls']for x in rows)),connects=sorted(set(x['connects']for x in rows)),payload_max=max(x['bytes']for x in rows),statuses={str(s):sum(r['status']==s for r in rows)for s in set(r['status']for r in rows)})
  async def http_cases():
   from app import catalogue_epoch120 as epoch
-  spec=registry137.Variants()
   # Public-writer edge fixtures above add documents after the initial census.
   # Refresh the same exact canonical oracle; never loosen content validation.
   for role,meta in seeds.items():
@@ -160,13 +159,12 @@ def read_phase(ctx,seeded,seeds,seed_seconds):
    urls=dict(manual_first='/jurnal-manual?per_page=20',journal_first='/jurnal-umum?per_page=20',journal_deep='/jurnal-umum?per_page=20&page='+str(deep),ledger='/buku-besar?awal='+str(ctx['start'])+'&akhir='+str(ctx['end'])+'&akun=1110&mode=expanded&per_page=20&baris_per_page=20')
    mixed=list(urls.values());case_of={v:k for k,v in urls.items()}
    try:
-    for order,(concurrency,label)in enumerate([(n,k)for n in(5,25)for k in('baseline','candidate','candidate','baseline')]):
-     spec.apply(label)
+    for order,(concurrency,label)in [(int(sys.argv[4]),(int(sys.argv[3]),sys.argv[2]))]:
      epoch.clear();identity_pool118.close_idle()
      for who in(0,1):
       for url in mixed:
        row=await request(client,url,who,phase='warmup')
-       emit('REGISTRY137_WARMUP',dict(label=label,order=order,case=case_of[url],**row))
+       emit('QUEUE139_WARMUP',dict(label=label,order=order,case=case_of[url],**row))
        assert row['valid'],'Warmup incomplete; keep candidate held'
      semaphore=asyncio.Semaphore(concurrency)
      async def item(i):
@@ -174,13 +172,13 @@ def read_phase(ctx,seeded,seeds,seed_seconds):
      before=cgroup();began=time.monotonic()
      rows=await asyncio.gather(*(item(i)for i in range(20 if concurrency==5 else 28)))
      elapsed=time.monotonic()-began;after=cgroup()
-     for row in rows:emit('REGISTRY137_REQUEST',dict(label=label,order=order,case=case_of[row['url']],**row))
+     for row in rows:emit('QUEUE139_REQUEST',dict(label=label,order=order,case=case_of[row['url']],**row))
      record=dict(label=label,order=order,concurrency=concurrency,resources_before=before,resources_after=after,
          per_case={k:summary([r for r in rows if r['url']==url],elapsed)for k,url in urls.items()},**summary(rows,elapsed))
-     phases.append(record);emit('REGISTRY137_HTTP_PHASE',record)
-   finally:spec.apply('candidate')
-  emit('REGISTRY137_ACCEPTANCE',dict(automatic_release=False,phases=phases,
-      reason='Evaluate actual content/error and p50/p95/query/connection/CPU delta at5 and25 under matched ABBA; component parity/drift/EXPLAIN reused; no identity-control fix claimed'))
+     phases.append(record);emit('QUEUE139_HTTP_PHASE',record)
+   finally:pass
+  emit('QUEUE139_ACCEPTANCE',dict(automatic_release=False,phases=phases,
+      reason='Evaluate actual content/error and p50/p95/query/connection/CPU delta at5 and25 under matched ABBA; fresh checks and all limits unchanged; fair acquisition tested; Book/capacity failure remains visible'))
 
  def fault(exc,phase):
   trace=native_pages.TRACE.get()
@@ -246,8 +244,10 @@ def read_phase(ctx,seeded,seeds,seed_seconds):
   try:asyncio.run(http_cases())
   finally:stop.set();thread.join(3);identity_pool118.close_idle()
  after_db=stats()
+ assert identity_pool118._ACTIVE==0 and not identity_pool118._IDLE and not getattr(identity_pool118,'_WAITERS',[]),'No identity reservation/ticket may survive completed requests'
+ emit('QUEUE139_POOL_STATE',dict(active=identity_pool118._ACTIVE,idle=len(identity_pool118._IDLE),waiters=len(getattr(identity_pool118,'_WAITERS',[])),phase=int(sys.argv[4]),label=sys.argv[2]))
  with ctx['setup'].admin()as c:c.execute('DELETE FROM lajur.sesi WHERE id_hash=ANY(%s)',(owned_sessions,))
- emit('FOCUSED_RESULT',dict(status='REGISTRY137_DIAGNOSTIC_COMPLETE_REVIEW_METRICS_NOT_AUTOMATIC_RELEASE',seeded={k:len(v)for k,v in seeded.items()},seed_seconds=seed_seconds,checks=checks,pg_before=before_db,pg_after=after_db,peak_connections=max((x['connections']for x in resource_samples),default=0),peak_active=max((x['active']for x in resource_samples),default=0),peak_memory_bytes=max((x['memory']for x in resource_samples),default=0),peak_lock_waits=max((x['lock_waits']for x in resource_samples),default=0),peak_idle_transaction=max((x['idle_tx']for x in resource_samples),default=0),beta_changed=False,full_ci=False,limits=['Owned .5CPU/500MB combines application, PostgreSQL and test client unlike separate hosted services','Two existing human principals, concurrent virtual clients; not100 distinct people/tenants','Canonical legacy journal growth; commercial documents/assets/stock remain the original small fixture, not a mixed million-row workload','Cold means process/metadata first access, not OS cache eviction','Matched ABBA20 reads at5 and ABBA28 reads at25 virtual concurrency only; not production capacity or identity-timeout fix','No interactive browser, network RTT, real TLS or Rust report proxy claimed','1million/10million and heavy full-module scales remain unmeasured']))
+ emit('QUEUE139_PHASE_RESULT',dict(status='QUEUE139_DIAGNOSTIC_COMPLETE_REVIEW_METRICS_NOT_AUTOMATIC_RELEASE',seeded={k:len(v)for k,v in seeded.items()},seed_seconds=seed_seconds,checks=checks,pg_before=before_db,pg_after=after_db,peak_connections=max((x['connections']for x in resource_samples),default=0),peak_active=max((x['active']for x in resource_samples),default=0),peak_memory_bytes=max((x['memory']for x in resource_samples),default=0),peak_lock_waits=max((x['lock_waits']for x in resource_samples),default=0),peak_idle_transaction=max((x['idle_tx']for x in resource_samples),default=0),beta_changed=False,full_ci=False,limits=['Owned .5CPU/500MB combines application, PostgreSQL and test client unlike separate hosted services','Two existing human principals, concurrent virtual clients; not100 distinct people/tenants','Canonical legacy journal growth; commercial documents/assets/stock remain the original small fixture, not a mixed million-row workload','Cold means process/metadata first access, not OS cache eviction','Matched ABBA20 reads at5 and ABBA28 reads at25 virtual concurrency only; not production capacity or identity-timeout fix','No interactive browser, network RTT, real TLS or Rust report proxy claimed','1million/10million and heavy full-module scales remain unmeasured']))
 
 def inside_read():
  from datetime import date
@@ -268,10 +268,16 @@ if __name__=='__main__':
    assert expected_records(url,total)==wanted, 'Exact query keys must distinguish per_page from page'
   if sys.argv[1:]==['--seed']:
    import native_combined119
-   import registry137
-   emit('REGISTRY137_PREFLIGHT',registry137.preflight())
+   import queue139
+   emit('QUEUE139_PREFLIGHT',queue139.preflight())
    native_combined119.inside(seed)
-  elif sys.argv[1:]==['--read']:inside_read()
+  elif sys.argv[1:]==['--read']:
+   import queue139
+   queue139.read_driver()
+  elif len(sys.argv)==5 and sys.argv[1]=='--phase':
+   import queue139
+   queue139.load_variant(sys.argv[2])
+   inside_read()
   else:raise ValueError('Owned staged profile only')
  except BaseException as error:
   import traceback

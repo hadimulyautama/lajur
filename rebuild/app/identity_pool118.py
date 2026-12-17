@@ -18,6 +18,7 @@ _MAX_AGE = 60.0
 _IDLE_SECONDS = 15.0
 _CONDITION = threading.Condition()
 _IDLE = []
+_WAITERS = []
 _ACTIVE = 0
 _PID = os.getpid()
 
@@ -39,6 +40,12 @@ def close_idle():
     for connection, key, born, returned in items:
         connection.close()
 
+def _wake_waiter():
+    # Called under _CONDITION. Wake only the oldest registered borrower.
+    # Per-waiter events avoid an all-thread wakeup on every short identity read.
+    if _WAITERS:
+        _WAITERS[0].set()
+
 @contextmanager
 def lease():
     global _ACTIVE
@@ -52,24 +59,35 @@ def lease():
     deadline = time.monotonic() + _WAIT_SECONDS
     connection = None
     born = None
-    with _CONDITION:
-        while True:
-            now = time.monotonic()
-            while _IDLE:
-                item = _IDLE.pop()
-                candidate, old_key, created, returned = item
-                if old_key == key and now - created < _MAX_AGE and now - returned < _IDLE_SECONDS and _usable(candidate):
-                    connection, born = candidate, created
-                    break
-                candidate.close()
-            if connection is not None or _ACTIVE < _LIMIT:
-                _ACTIVE += 1
-                break
-            remaining = deadline - now
-            if remaining <= 0:
-                raise TimeoutError('Pembacaan identitas sedang sibuk.')
-            _CONDITION.wait(remaining)
+    waiter = threading.Event()
+    claimed = False
     try:
+        with _CONDITION:
+            _WAITERS.append(waiter)
+        while True:
+            with _CONDITION:
+                now = time.monotonic()
+                remaining = deadline - now
+                if remaining <= 0:
+                    raise TimeoutError('Pembacaan identitas sedang sibuk.')
+                if _WAITERS[0] is waiter:
+                    while _IDLE:
+                        item = _IDLE.pop()
+                        candidate, old_key, created, returned = item
+                        if old_key == key and now - created < _MAX_AGE and now - returned < _IDLE_SECONDS and _usable(candidate):
+                            connection, born = candidate, created
+                            break
+                        candidate.close()
+                    if connection is not None or _ACTIVE < _LIMIT:
+                        _ACTIVE += 1
+                        claimed = True
+                        _WAITERS.pop(0)
+                        _wake_waiter()
+                        break
+                # Clear while holding the same lock as the notifier so a
+                # return between unlocking and wait() cannot lose the wakeup.
+                waiter.clear()
+            waiter.wait(remaining)
         if connection is not None:
             try:
                 if connection.execute('SELECT 1').fetchone() != (1,):
@@ -101,6 +119,9 @@ def lease():
             connection.close()
     finally:
         with _CONDITION:
-            _ACTIVE -= 1
-            _CONDITION.notify()
+            if waiter in _WAITERS:
+                _WAITERS.remove(waiter)
+            if claimed:
+                _ACTIVE -= 1
+            _wake_waiter()
 atexit.register(close_idle)

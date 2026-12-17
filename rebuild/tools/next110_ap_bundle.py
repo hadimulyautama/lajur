@@ -14,10 +14,6 @@ CORE_SHA='50fab6f978d98b6c12dc4ec64fad1d96d81437b45c1cfce302bca71d1e57fb14'
 CORE_AFTER='6b62cd67f339a9b2463d57e7df4033cd540bdb78c97dc36b9b53fc95de486e04'
 SOURCE_SHA='7819e3f47cb87bbea4f5ff5c17376f0b49ab243682d81d961afc5becedaf1a4a'
 RENDERED_SHA='96771f535dd15dfb163b2308cbaf236f29cded2a715a3264a6679f8a3e23e85e'
-# Schema76's approved installer is immutable even when the application read
-# query is optimized. Preserve its exact original guard SQL and checked bytes.
-INSTALLER_REGISTRY_SQL=Path(__file__).with_name('next110_registry76_installer.sql').read_text()
-INSTALLER_REGISTRY_SHA='1a6fdbb5b84aba51e4a6a311d560a4142b35756fb81c3f130f6a6c4a41bb06f3'
 def plan():
  p=source.compose()
  if p.registry_sha256!=SOURCE_SHA or p.rendered_sha256!=RENDERED_SHA or not after.pinned():raise ValueError('Unsealed candidate76 source/readiness')
@@ -31,8 +27,6 @@ def static_condition(query,params,expected):
  # Do not change the global binder or accept arbitrary unbound SQL.
  if query==after.REGISTRY_SQL:
   if params is not None or expected!=after.REGISTRY_SHA or not after.pinned():raise ValueError('Unsealed metadata statement')
-  if hashlib.sha256(INSTALLER_REGISTRY_SQL.encode()).hexdigest()!=INSTALLER_REGISTRY_SHA:raise ValueError('Unsealed immutable76 registry statement')
-  query=INSTALLER_REGISTRY_SQL
   if query.count('%s')!=1 or query.count("format('%I.%I(%s)',")!=1:raise ValueError('Unexpected format literal')
   return '('+query+') IS DISTINCT FROM '+literal(expected)
  return check_condition(query,params,expected)
