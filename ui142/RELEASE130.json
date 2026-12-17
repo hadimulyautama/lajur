@@ -1,0 +1,123 @@
+{
+  "status": "RELEASED",
+  "release": 130,
+  "pr": "https://github.com/hadimulyautama/lajur/pull/130",
+  "commit": "ac34b96153e8168e0cb57c0c4d8d7ed950608db5",
+  "tested_head": "3d5d88e4cdcef869ad97e34f2a7a496e6b14399b",
+  "tree": "015d04e3e2c1518b5d187c382e2d9a3e55821d27",
+  "merge_tree_equals_tested": true,
+  "scope": {
+    "runtime_files": [
+      "rebuild/app/web.py",
+      "rebuild/app/sidebar.py"
+    ],
+    "changes": [
+      "Remove generic Jurnal Umum sidebar anchor; retain Jurnal Manual/draft fallback",
+      "Select Laporan on existing report roots/journal detail"
+    ],
+    "catalogue": "12 descriptors and existing report handlers unchanged",
+    "operational_exceptions": [
+      "Kas & Bank workspace",
+      "Manual journal input",
+      "Per-document journal/stock/account drill-down and audit history"
+    ],
+    "database": "unchanged",
+    "schema": "0076 unchanged",
+    "identity_fifo129": "unchanged",
+    "full_ci": "NOT RUN"
+  },
+  "review": {
+    "permission_path": "Latest user requested completion/release after prior denial explained; resubmitted exact GitHub read and tree mutation accepted by official tools, no alternate owner/hidden UI path",
+    "codex": {
+      "reaction": "+1",
+      "id": 757868478,
+      "at": "2026-12-17T03:50:04Z",
+      "github_formal_review": false
+    }
+  },
+  "qa": {
+    "run": 49970725709,
+    "head": "3d5d88e4cdcef869ad97e34f2a7a496e6b14399b",
+    "status": "SUCCESS",
+    "units": 52,
+    "presentation_browser_checks": 120,
+    "compiled_ui_checks": 42,
+    "widths": [
+      1366,
+      360,
+      390
+    ],
+    "themes": [
+      "light",
+      "dark"
+    ],
+    "artifact": {
+      "id": 17078336557,
+      "size": 15317418,
+      "sha256": "8ae746f8f6dd103bd65caf9ed7bb8d7badafedf4ef5f4410335a9b50fa103d90"
+    },
+    "proof_scope": "Synthetic actual source renderers + declared in-memory reads and compiled UI; not hosted-auth/PG/financial proof.",
+    "reuse": "136/151 source inventory blobs identical;15 changed files plus sidebar/ReportLocation reviewed. Unchanged financial, access, native PG and performance evidence reused.",
+    "cleanup": "No database fixture created. Runner closes HTTP servers/browser contexts in finally, removes build container, and job completed orphan-process cleanup; temporary evidence retained by required artifact, not operational data."
+  },
+  "railway": {
+    "project": "5518c07b-e1c9-4876-ae5c-89ac304ca476",
+    "environment": "d88245f4-e0cc-4040-83ea-4ea6406ff50b",
+    "service": "f5691230-a590-4b31-aa3a-374a4d10633c",
+    "patch": "d2ccbe74-55fa-4077-afdc-38a0bfec3aa0",
+    "deployment": "7dd29522-a06b-4823-be88-578f9181334f",
+    "status": "SUCCESS",
+    "online": true,
+    "replicas": {
+      "running": 1,
+      "crashed": 0,
+      "total": 1
+    },
+    "pending_work": [],
+    "staged": null
+  },
+  "smoke": {
+    "health": {
+      "status": 200,
+      "application_log_at": "2026-12-17T03:53:08.391Z",
+      "edge_at": "2026-12-17T03:53:51.905Z",
+      "edge_duration_ms": 2603
+    },
+    "login": {
+      "status": 200,
+      "edge_at": "2026-12-17T03:53:57.360Z",
+      "edge_duration_ms": 28
+    },
+    "worker_startup_scans": {
+      "names": [
+        "recurring41",
+        "prepaid41",
+        "biaya58",
+        "aset62"
+      ],
+      "phase": "complete",
+      "timed_out": false,
+      "errors": 0,
+      "selected": 0,
+      "committed": 0,
+      "limit": "Scan only, not posting proof"
+    },
+    "verifiers": {
+      "health": "e95bb9a8-0d46-4e80-aeb2-8a52feb2b137",
+      "login": "7319b692-2c62-4a43-9537-b40c6e6244ec",
+      "verdict": "ACTIVE on creation; get-verifier is not exposed in tool catalog. Public status200 corroborated separately by exact-deployment edge logs, no final verifier verdict asserted."
+    },
+    "limits": [
+      "Protected postlogin visual smoke unavailable without existing authorized session",
+      "No separate hosted asset hash check",
+      "No hosted write/load test",
+      "Individual smoke durations are not performance benchmark or SLA"
+    ]
+  },
+  "rollback": {
+    "application_commit": "1aa786df4a9736868bdf520b08010e4b92676171",
+    "schema_compatible": true,
+    "database_restore": false,
+    "performed": false
+  }
+}

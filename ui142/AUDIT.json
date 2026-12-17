@@ -1,0 +1,681 @@
+{
+  "base": "1aa786df4a9736868bdf520b08010e4b92676171",
+  "candidate": "3d5d88e4cdcef869ad97e34f2a7a496e6b14399b",
+  "previous_inventory_files": 151,
+  "reused_exact_blobs": 136,
+  "changed": [
+    {
+      "sha": "d32e8282ad6f6301d1c422380a05db586d4e9ac0",
+      "lines": []
+    },
+    {
+      "sha": "2d80e4c6adf0a6f21f662344dca7984e8069f415",
+      "lines": [
+        {
+          "n": 152,
+          "line": "        cells=['<a href=\"'+BASE+'/'+text(row['id'])+'\">'+text(row['keterangan'])+'</a>',text(row['nama_pemasok']),text(tanggal_tampil(day)),"
+        },
+        {
+          "n": 179,
+          "line": "                f'<div class=\"actions\"><a class=\"action\" href=\"{biaya_nav.NEW}\">Tambah biaya</a>'"
+        },
+        {
+          "n": 219,
+          "line": "                '</fieldset><a href=\"'+(BASE+'/'+str(ident) if revision else biaya_nav.HOME)+'\">Batal</a></form></section>')"
+        },
+        {
+          "n": 304,
+          "line": "        sections.append(f'<p><a href=\"/jurnal/{text(row[\"jurnal_id\"])}\">Lihat jurnal biaya</a></p>')"
+        },
+        {
+          "n": 306,
+          "line": "        sections.append(f'<p><a href=\"/jurnal/{text(row[\"jurnal_balik_id\"])}\">Lihat jurnal pembalikan</a>'"
+        },
+        {
+          "n": 310,
+          "line": "                      + f'<td><a href=\"/jurnal/{text(p[\"jurnal_id\"])}\">Lihat jurnal pembayaran</a></td></tr>'"
+        },
+        {
+          "n": 318,
+          "line": "        edit = f'<p><a href=\"{BASE}/{ident}/ubah\">Ubah draf</a></p>' if draft else ''"
+        },
+        {
+          "n": 339,
+          "line": "    docs=''.join(mobile.record_row([f'<a href=\"{BASE}/{text(d[\"id\"])}\">{text(d[\"keterangan\"])}</a>',text(d['nama_pemasok']),"
+        },
+        {
+          "n": 355,
+          "line": "    scope='<p class=\"hint\">Laporan ini hanya mencakup Biaya terutang lama, belum termasuk Biaya multibaris dan Pembelian Barang.</p>'"
+        },
+        {
+          "n": 356,
+          "line": "    if inventory_enabled():scope+='<p><a href=\"/pembelian/utang\">Buka Utang Pemasok gabungan seluruh sumber</a></p>'"
+        },
+        {
+          "n": 463,
+          "line": "        link = '' if action == 'baru' else f'<p><a href=\"{BASE}/{ident}\">Lihat status dokumen terbaru</a></p>'"
+        }
+      ]
+    },
+    {
+      "sha": "966e9fbea11096215b201ea595f765a05ad0008c",
+      "lines": [
+        {
+          "n": 61,
+          "line": "            +'<input type=\"hidden\" name=\"per_page\" value=\"'+str(list_size())+'\"><div class=\"biaya-filter-actions\"><button type=\"submit\">Terapkan</button><a class=\"biaya-secondary\" href=\"/biaya\">Reset filter</a></div></form>')"
+        },
+        {
+          "n": 77,
+          "line": "    fixed=(ui69.STYLES+ui69.tabs('biaya')+'<div class=\"biaya-surface\"><div class=\"biaya-page-header\"><p>Catat dan pantau pengeluaran perusahaan.</p><a class=\"action\" href=\"'+URL+'/baru\">'+ui69.icon('plus')+'Tambah Biaya</a></div>'"
+        },
+        {
+          "n": 78,
+          "line": "       '<details class=\"biaya-history\"><summary>Riwayat</summary><div class=\"biaya-toolbar\"><a href=\"/biaya/riwayat-dihapus\">Riwayat dihapus</a><a href=\"/biaya-terutang\">Biaya format sebelumnya</a></div></details></div>')"
+        },
+        {
+          "n": 162,
+          "line": "              '<a class=\"cancel\" href=\"/biaya\">Batal</a>'"
+        },
+        {
+          "n": 166,
+          "line": "            + (f'<p><a href=\"{URL}/{ident}/posting\">Periksa dan posting draf tersimpan</a></p>' if enabled and revision else '') + FORM_BEHAVIOR+ui69.STYLES+'</div>')"
+        },
+        {
+          "n": 248,
+          "line": "            delete_link=('<p><a href=\"'+URL+'/'+str(ident)+'/hapus\">Hapus</a></p>' if row and removal.enabled() and removal.ready(conn) else '')"
+        },
+        {
+          "n": 444,
+          "line": "                return JSONResponse(dict(company=str(company),state='blocked',message='Biaya sudah dihapus.',href=URL+'/'+str(ident)),status_code=409,"
+        },
+        {
+          "n": 517,
+          "line": "    return REMOVAL_STYLES+'<div class=\"hapus-audit\"><p role=\"status\"><strong>Biaya sudah dihapus.</strong> Tidak menjadi biaya atau utang aktif.</p><p>'+escape(waktu_tampil(receipt[1]))+'</p><p>Catatan: '+escape(receipt[2] or '—')+'</p><p><a href=\"'+URL+'/'+str(ident)+'/hapus/riwayat\">Lihat riwayat penghapusan</a></p></div>'"
+        },
+        {
+          "n": 524,
+          "line": "    elif meta['pengganti']:html+='<p>Versi ini sudah diganti. <a href=\"'+URL+'/'+str(meta['terbaru'])+'\">Buka versi terbaru</a>.</p>'"
+        },
+        {
+          "n": 526,
+          "line": "        html+='<p><a href=\"'+URL+'/'+str(meta['akar'])+'\">Buka versi pertama</a></p><ol data-record-items data-list-items>'"
+        },
+        {
+          "n": 528,
+          "line": "            html+='<li data-record-row data-row-key=\"biaya-versi:'+str(target)+'\"><a href=\"'+URL+'/'+str(target)+'\">Versi '+str(version)+'</a> · '+escape(reason)+'<br><time datetime=\"'+escape(when.isoformat(),quote=True)+'\">'+when.astimezone(ZoneInfo('Asia/Jakarta')).strftime('%d-%m-%Y %H:%M')+' WIB</time> · tanggal transaksi '+tanggal_tampil(day)+'<details><summary>Jurnal perubahan</summary><a href=\"/jurnal/'+str(reverse)+'\">Jurnal pembalik</a> · <a href=\"/jurnal/'+str(journal)+'\">Jurnal pengganti</a></details></li>'"
+        },
+        {
+          "n": 545,
+          "line": "        if link:origin='<p class=\"panel\">'+ui69.badge('Berulang','info')+' Dibentuk oleh Sistem · kejadian '+str(link[1])+'. <a href=\"/biaya/berulang/'+str(link[0])+'\">Buka jadwal asal</a></p>'"
+        },
+        {
+          "n": 556,
+          "line": "        action = (f' · <a href=\"{URL}/{ident}/item/{no}/bayar\">Catat pembayaran item {no}</a>'"
+        },
+        {
+          "n": 580,
+          "line": "            operation = f' · <a href=\"/jurnal/{reverse}\">Dibalik {tanggal_tampil(rev_day)}'+(' · '+escape(numbers[reverse]) if reverse in numbers else '')+f'</a>: {escape(reason)}'"
+        },
+        {
+          "n": 582,
+          "line": "            operation = f' · <a href=\"{URL}/{ident}/pembayaran/{payment}/koreksi\">Batalkan catatan pembayaran item {no}</a>'"
+        },
+        {
+          "n": 584,
+          "line": "            operation+=' · <a href=\"'+URL+'/'+str(intent[0])+'\">Versi saat pembayaran dicatat</a>'"
+        },
+        {
+          "n": 585,
+          "line": "            if len(intent)>1 and intent[1]:operation+=' · <a href=\"'+URL+'/'+str(intent[1])+'\">Versi saat pembalik dicatat</a>'"
+        },
+        {
+          "n": 587,
+          "line": "                        f'<a href=\"/jurnal/{payment}\">'+escape(numbers.get(payment,'Jurnal pembayaran'))+f'</a>{operation}</li>')"
+        },
+        {
+          "n": 595,
+          "line": "        if version['boleh_ubah']:actions+='<a class=\"biaya-secondary\" href=\"'+URL+'/'+str(ident)+'/ubah\">'+ui69.icon('edit')+'Ubah</a>'"
+        },
+        {
+          "n": 597,
+          "line": "    actions+='<a class=\"biaya-secondary\" href=\"'+URL+'/'+str(ident)+'/duplikat\">'+ui69.icon('copy')+'Duplikat</a>'"
+        },
+        {
+          "n": 598,
+          "line": "    actions+='<a class=\"biaya-secondary\" href=\"'+URL+'/'+str(ident)+'/cetak\">Cetak</a>'"
+        },
+        {
+          "n": 599,
+          "line": "    if not superseded and removal.enabled():actions+='<a class=\"biaya-danger\" href=\"'+URL+'/'+str(ident)+'/hapus\">'+ui69.icon('trash')+'Hapus</a>'"
+        },
+        {
+          "n": 600,
+          "line": "    notice=_removed_markup(ident,version['dihapus'])if deleted else ('<p role=\"status\">Ini versi sebelumnya. <a href=\"'+URL+'/'+str(version['terbaru'])+'\">Buka versi terbaru</a>.</p>'if superseded else '')"
+        },
+        {
+          "n": 607,
+          "line": "        +'<details class=\"panel biaya-history\"><summary>Jurnal dan saldo sampai tanggal</summary><p><a href=\"/jurnal/'+str(row[5])+'\">'+escape(numbers.get(row[5],'Lihat jurnal biaya'))+'</a></p><p>Sisa di atas memakai seluruh pembayaran dan pembatalan yang sudah tercatat. Saldo per tanggal tersedia di halaman Laporan.</p></details></div>'+mobile.SCRIPT)"
+        },
+        {
+          "n": 614,
+          "line": "    back = f'<p><a href=\"{URL}/{ident}\">Kembali untuk mengubah draf</a> · <a href=\"/biaya\">Batal</a></p>'"
+        },
+        {
+          "n": 678,
+          "line": "            f'<p><a href=\"{URL}/{ident}\">Buka draf tersimpan</a></p>',session)"
+        },
+        {
+          "n": 730,
+          "line": "    history = f'<a href=\"{URL}/{ident}\">Kembali ke dokumen</a>'"
+        },
+        {
+          "n": 749,
+          "line": "        +'<div class=\"biaya-toolbar\"><button type=\"submit\">Simpan pembayaran</button><a class=\"biaya-secondary\" href=\"'+URL+'/'+str(ident)+'\">Batal</a></div></form></section></div>'"
+        },
+        {
+          "n": 833,
+          "line": "    back=_payment_context_markup(meta,no)+f'<p><a href=\"{URL}/{ident}\">Kembali ke dokumen</a></p>'"
+        },
+        {
+          "n": 836,
+          "line": "                         back+f'<p><a href=\"/jurnal/{reversal}\">Lihat jurnal balik</a></p>',session)"
+        },
+        {
+          "n": 842,
+          "line": "         f'<p><a href=\"/jurnal/{payment}\">Lihat jurnal pembayaran asli</a></p>'"
+        },
+        {
+          "n": 849,
+          "line": "         +'<div class=\"biaya-toolbar\"><button class=\"biaya-danger\" type=\"submit\">Batalkan pembayaran</button><a class=\"biaya-secondary\" href=\"'+URL+'/'+str(ident)+'\">Batal</a></div></form></section></div>')"
+        }
+      ]
+    },
+    {
+      "sha": "c278684f3e6f2afe1ac139bcaab05b9c2c2e0dfc",
+      "lines": [
+        {
+          "n": 84,
+          "line": "    ('/persediaan/kartu-stok', 'Kartu Stok'),"
+        },
+        {
+          "n": 95,
+          "line": "    ('/jurnal-umum/berulang', 'Transaksi Berulang'),"
+        },
+        {
+          "n": 97,
+          "line": "    ('/jurnal-umum', 'Jurnal Umum'),"
+        },
+        {
+          "n": 99,
+          "line": "    ('/buku-besar', 'Buku Besar'), ('/kas-bank', 'Kas & Bank'),"
+        },
+        {
+          "n": 112,
+          "line": "    if path=='/laporan':return '/laporan',[('', 'Laporan')]"
+        },
+        {
+          "n": 114,
+          "line": "    if path in report_labels:return path,[('/laporan','Laporan'),('',report_labels[path])]"
+        },
+        {
+          "n": 168,
+          "line": "        return '/jurnal-umum', [('/jurnal-umum', 'Jurnal Umum'), ('', 'Detail Jurnal')]"
+        },
+        {
+          "n": 244,
+          "line": "                 'impor': 'Impor', 'laporan': 'Laporan', 'pengaturan': 'Pengaturan',"
+        },
+        {
+          "n": 279,
+          "line": "    parent = next((href for href, _ in reversed(crumbs) if href), '')"
+        },
+        {
+          "n": 281,
+          "line": "    for href, label in crumbs:"
+        },
+        {
+          "n": 282,
+          "line": "        items.append('<li>' + ('<a href=\"' + escape(href, quote=True) + '\">' + escape(label) + '</a>' if href and href != parent else '<span' + (' aria-current=\"page\"' if not href else '') + '>' + escape(label) + '</span>') + '</li>')"
+        },
+        {
+          "n": 283,
+          "line": "    back = '<a id=\"page-back\" class=\"page-back\" data-nav-back href=\"' + escape(parent or root or '#main-content', quote=True) + '\" aria-label=\"Kembali\"' + ('' if parent else ' hidden') + '>' + icon('back') + '<span class=\"page-back-label\">Kembali</span></a>'"
+        },
+        {
+          "n": 305,
+          "line": "    for label, href in quick:"
+        },
+        {
+          "n": 306,
+          "line": "        if isinstance(href, tuple):"
+        },
+        {
+          "n": 307,
+          "line": "            actions += '<details class=\"sales-quick\"><summary>' + icon('jual') + 'Jual ' + icon('chevron') + '</summary><div class=\"sales-options\">' + ''.join('<a href=\"' + escape(url, quote=True) + '\">' + escape(name) + '</a>' for name, url in href) + '</div></details>'"
+        },
+        {
+          "n": 309,
+          "line": "            actions += '<a href=\"' + escape(href, quote=True) + '\">' + icon({'Biaya':'biaya','Jual':'jual','Beli':'beli','Kas & Bank':'kas'}[label]) + escape(label) + '</a>'"
+        },
+        {
+          "n": 314,
+          "line": "        + '<details class=\"account-menu\"><summary aria-label=\"Menu akun\"><span class=\"avatar\" aria-hidden=\"true\">' + icon('user') + '</span><span class=\"account-label\">Akun</span>' + icon('chevron') + '</summary><div class=\"account-popover\"><p class=\"mobile-language\">Bahasa Indonesia</p><p class=\"account-email\">' + escape(email or 'Akun aktif') + '</p><p class=\"account-company\">' + escape(company) + '</p>' + switch + '<a href=\"/keluar\">Keluar</a></div></details></div></header>')"
+        },
+        {
+          "n": 396,
+          "line": " const roots=['/aset-tetap','/pembelian-aset','/penawaran-aset','/biaya-dibayar-di-muka','/jurnal-umum','/jurnal-manual','/draf','/jurnal','/akun','/buku-besar','/kas-bank','/kontak','/produk','/pajak','/manufaktur','/persediaan','/pembelian','/penjualan','/biaya','/biaya-terutang','/laporan/laba-rugi','/laporan/neraca-saldo'];"
+        },
+        {
+          "n": 402,
+          "line": "   const context=u.pathname==='/laporan'&&k==='kategori'||u.pathname==='/persediaan/kartu-stok'&&(k==='barang'&&contextUUID.test(v)||['qg','qb'].includes(k)&&v.length<=160&&!/[\\x00-\\x1f\\x7f]/.test(v))||k==='asal'&&reversalContext.test(u.pathname)&&contextUUID.test(v)||u.pathname==='/laporan/neraca-saldo'&&k==='nol'&&['','1'].includes(v);"
+        },
+        {
+          "n": 413,
+          "line": " const back=document.getElementById('page-back'),fallback=back?.getAttribute('href'),initiallyHidden=back?.hidden;"
+        },
+        {
+          "n": 419,
+          "line": " function backPresentation(target,parent){const catalog=!!target&&new URL(target,location.origin).pathname==='/laporan';if(initiallyHidden&&!parent&&!catalog)return{href:fallback,hidden:true,catalog:false};return target&&new URL(target,location.origin).pathname!==current?{href:target,hidden:false,catalog}:{href:parent||fallback,hidden:parent?false:initiallyHidden,catalog:false};}"
+        },
+        {
+          "n": 420,
+          "line": " function applyBack(){if(!back)return;const plan=backPresentation(entryURL(state.links[current]),resolvedParent());back.href=plan.href;back.hidden=plan.hidden;"
+        },
+        {
+          "n": 422,
+          "line": "  if(plan.catalog&&initiallyHidden&&!marker&&crumbs){const li=document.createElement('li'),label=document.createElement('span');li.dataset.catalogParent='1';label.textContent='Laporan';li.append(label);crumbs.prepend(li);}else if(!plan.catalog&&marker)marker.remove();"
+        },
+        {
+          "n": 425,
+          "line": " function checkLink(){return main.querySelector('[data-journal-transport-check] a[href], [data-engine-recovery] a[href]')}"
+        },
+        {
+          "n": 426,
+          "line": " function warn(){if(document.getElementById('navigation-dialog')?.open)document.getElementById('menu-close')?.click();const alert=document.getElementById('navigation-pending');alert.replaceChildren(document.createTextNode('Simpan sedang diproses atau hasilnya belum diketahui. Periksa hasil sebelum meninggalkan halaman; kembali tidak membatalkan transaksi. '));const check=checkLink();if(check&&safe(check.href)){const link=check.cloneNode(true);link.textContent='Periksa hasil';link.dataset.navOutcome='1';alert.append(link);}alert.hidden=false;alert.tabIndex=-1;alert.focus();}"
+        },
+        {
+          "n": 429,
+          "line": "  const a=e.target.closest('a[href]');if(!a||e.button!==0||e.metaKey||e.ctrlKey||e.shiftKey||e.altKey||a.target==='_blank'||a.hasAttribute('download'))return;"
+        },
+        {
+          "n": 431,
+          "line": "  const target=safe(a.href);const outcome=a.hasAttribute('data-nav-outcome')||a.closest('[data-journal-transport-check],[data-engine-recovery]');"
+        },
+        {
+          "n": 432,
+          "line": "  if(pending()&&!outcome&&!(a.getAttribute('href')||'').startsWith('#')){e.preventDefault();e.stopImmediatePropagation();warn();return;}"
+        },
+        {
+          "n": 433,
+          "line": "  if(!target||!safe(location.href)||a.closest('.account-menu'))return;"
+        },
+        {
+          "n": 442,
+          "line": "   if(backControl&&sameParent&&!new URL(target,location.origin).search)a.href=returnURL;"
+        },
+        {
+          "n": 443,
+          "line": "   const actual=safe(a.href);state.restore=sameParent&&actual===returnURL?{...entry,path:dest}:null;"
+        },
+        {
+          "n": 446,
+          "line": "  let url=safe(current===location.pathname?location.href:current),y=scrollY,anchor='';"
+        },
+        {
+          "n": 448,
+          "line": "  if(row){const u=new URL(url,location.origin);u.searchParams.set(row.dataset.navigationListKey||'page',row.dataset.navigationListPage);url=safe(u.href);anchor=target;if(u.search!==location.search)y=0;}"
+        },
+        {
+          "n": 453,
+          "line": "   state.restore=null;save();let anchor=null;if(r.anchor)anchor=[...main.querySelectorAll('a[href]')].find(a=>safe(a.href)===r.anchor&&!a.closest('#page-scaffold')&&a.getClientRects().length);"
+        }
+      ]
+    },
+    {
+      "sha": "35b9c13aa70d35288384aa18116e85d5e5369236",
+      "lines": [
+        {
+          "n": 61,
+          "line": "            body+='<p><a href=\"'+BASE+'/'+text(conversion_id)+'/sumber?bahan='+str(material_index)+'\">Telusuri biaya bahan '+text(r['sku'])+'</a></p>'"
+        },
+        {
+          "n": 77,
+          "line": "    return body+'<div class=\"recovery-summary\"><h2>Periksa hasil penyimpanan</h2><p role=\"status\">Penyimpanan sudah dikirim dan hasilnya belum pasti. Isian dikunci. Periksa hasil sebelum mengirim isian yang sama; jangan membuat transaksi baru.</p><p>'+text(values.get('tanggal',''))+' · '+text(values.get('label_produk') or values.get('produk',values.get('metode','')))+' · '+text(values.get('jumlah_hasil',''))+' '+text(values.get('satuan_hasil',''))+'</p>'+('' if policy else '<p>Gudang: '+text(values.get('label_gudang') or values.get('gudang',''))+'</p><p>Bahan '+str(len(values.get('bahan',[])))+' baris; hasil samping '+str(len(values.get('samping',[])))+' baris; biaya aktual '+str(len(values.get('biaya',[])))+' baris. Referensi: '+text(values.get('referensi','') or '—')+'</p>')+'<div class=\"actions\"><a href=\"'+url+'/status/'+text(values['permintaan'])+'\" target=\"_blank\" rel=\"noopener\">Periksa hasil (tab baru)</a><button type=\"submit\" data-retry>Coba simpan isian yang sama</button></div></div>'"
+        },
+        {
+          "n": 85,
+          "line": "    if page>1:paging+='<a href=\"'+BASE+'/baru?'+text(urlencode(dict(company=str(company),q=q,page=page-1)))+'\">Sebelumnya</a>'"
+        },
+        {
+          "n": 86,
+          "line": "    if options.get('more'):paging+='<a href=\"'+BASE+'/baru?'+text(urlencode(dict(company=str(company),q=q,page=page+1)))+'\">Berikutnya</a>'"
+        },
+        {
+          "n": 97,
+          "line": "    summary='<div class=\"formula-summary\"><h2>'+text(main.get('sku','Produk manufaktur'))+' · '+text(main.get('nama',''))+'</h2><p>Formula versi '+text(values.get('revisi_formula',''))+' · Satuan hasil '+text(out.get('satuan',''))+'</p><a href=\"'+BASE+'/baru\">Ganti formula — mulai formulir baru</a></div>'"
+        },
+        {
+          "n": 98,
+          "line": "    if recipe.get('metode'):summary=summary.replace('</div>','<p>Metode biaya aktif: '+text(method_label(recipe['metode']))+' · per barang–gudang. <a href=\"'+domain.SETTINGS+'\">Lihat pengaturan</a></p></div>')"
+        },
+        {
+          "n": 101,
+          "line": "        summary='<h2>Ubah Konversi '+text(correction['nomor'])+'</h2><p>Gudang, tanggal, produk utama dan versi formula asal tetap. Sesuaikan aktual yang salah; semua dampak diperiksa sebelum satu Simpan.</p>'+summary.replace('<a href=\"'+BASE+'/baru\">Ganti formula — mulai formulir baru</a>','')"
+        },
+        {
+          "n": 108,
+          "line": "    controls='<p>Siapkan pemetaan akun bahan dan hasil pada <a href=\"/persediaan/barang\">Barang Persediaan</a>. Bahan nol tidak menghabiskan sumber biaya.</p><div class=\"form-grid\">'+picker('gudang','Gudang bahan dan hasil','gudang',options.get('gudang',{}),values.get('gudang',''))+field('tanggal','Tanggal konversi (DD-MM-YYYY)',values,'inputmode=\"numeric\" maxlength=\"10\" required placeholder=\"DD-MM-YYYY\"')+field('jumlah_hasil','Jumlah aktual hasil utama',values,'inputmode=\"decimal\" maxlength=\"18\" required')+select('satuan_hasil','Satuan hasil utama',[(u['code'],u['label']) for u in units],values.get('satuan_hasil',''),'required')+'</div>'+field('referensi','Referensi (opsional)',values,'maxlength=\"240\"')"
+        },
+        {
+          "n": 128,
+          "line": "        form=form.replace('>Simpan Konversi</button>','>Simpan Perubahan</button>').replace('href=\"'+BASE+'\" data-stock-cancel','href=\"'+BASE+'/'+text(values['sumber'])+'\" data-stock-cancel')"
+        },
+        {
+          "n": 129,
+          "line": "        form=form.replace('href=\"'+BASE+'\">Batal','href=\"'+BASE+'/'+text(values['sumber'])+'\">Batal')"
+        },
+        {
+          "n": 138,
+          "line": "    if current:return STYLE+'<div class=\"inventory conversion\"><section class=\"panel\"><h2>Metode biaya aktif: '+text(method_label(current['metode']))+'</h2><p>'+POLICY_LIMITS+'</p><p>'+POLICY_CONSEQUENCE+'</p><p>Aktif sejak '+text(tanggal_tampil(current['tanggal']))+'. Perubahan metode belum tersedia.</p><a href=\"'+BASE+'/baru\">Tambah Konversi</a></section></div>'"
+        },
+        {
+          "n": 150,
+          "line": "    return '<div class=\"inventory conversion\"><section class=\"panel\"><h2>'+text(row['nomor'])+'</h2><dl><dt>Tanggal</dt><dd>'+text(tanggal_tampil(row['tanggal']))+'</dd><dt>Formula</dt><dd>'+text(s['formula']['sku'])+' · '+text(s['formula']['nama'])+' · versi '+text(s['formula']['revisi'])+'</dd><dt>Gudang</dt><dd>'+text(s['gudang']['kode'])+' · '+text(s['gudang']['nama'])+'</dd><dt>Referensi</dt><dd>'+text(row['referensi'] or '—')+'</dd></dl><p><a href=\"'+BASE+'/'+text(row['id'])+'/sumber\">Telusuri biaya bahan</a></p>'+impact(s,posted=True,conversion_id=row['id'])+('<p><a href=\"/jurnal/'+str(journal)+'\">Buka jurnal</a></p>' if journal else '<p>Tidak ada jurnal karena nilai bersih antar akun nol.</p>')+'<p>Dicatat '+text(waktu_tampil(row['waktu']))+'. Sumber biaya dan versi formula dipertahankan. Ubah/Hapus konversi belum tersedia pada tahap ini.</p></section></div>'"
+        },
+        {
+          "n": 160,
+          "line": "    return STYLE+'<div class=\"inventory conversion stock-form\"><section class=\"panel\">'+alert(error)+'<h2>Isian belum tersimpan tetap tersedia</h2><p role=\"alert\">'+text(recipe['reason'])+'</p><p>Formula berubah setelah formulir dibuka. Isian di bawah dipertahankan untuk dibaca atau disalin; tidak ada perubahan stok atau jurnal.</p><dl><dt>Produk / gudang</dt><dd>'+text(values.get('label_produk') or values.get('produk',''))+' · '+text(values.get('label_gudang') or values.get('gudang',''))+'</dd><dt>Tanggal</dt><dd>'+text(values.get('tanggal',''))+'</dd><dt>Referensi</dt><dd>'+text(values.get('referensi','') or '—')+'</dd><dt>Hasil aktual</dt><dd>'+text(values.get('jumlah_hasil',''))+' '+text(values.get('satuan_hasil',''))+'</dd></dl>'+table('Bahan aktual yang belum tersimpan',('Barang','Jumlah','Satuan'),materials)+table('Biaya aktual yang belum tersimpan',('Akun','Nilai total (Rp)'),costs)+extra+'<div class=\"actions\"><a href=\"'+BASE+'/baru?produk='+text(values.get('produk',''))+'\">Periksa formula terbaru — mulai formulir baru</a></div></section></div>'"
+        }
+      ]
+    },
+    {
+      "sha": "6f004bc74ea8ff437f3baf19657681d204fec2ad",
+      "lines": [
+        {
+          "n": 24,
+          "line": "        else:content='<a href=\"'+e(url)+'\">'+content+'</a>'"
+        }
+      ]
+    },
+    {
+      "sha": "93fdbb1023f2786efdd002afef0b67fff042d280",
+      "lines": [
+        {
+          "n": 97,
+          "line": "            cells=['<a href=\"'+view.h(url)+'\">'+view.h(row['nomor'])+'</a>',view.h(party),ui.day(row['tanggal']),amount,view.h(state)]"
+        }
+      ]
+    },
+    {
+      "sha": "059bbb5ef9081c5c11ec550571831afb48a2a7d9",
+      "lines": [
+        {
+          "n": 29,
+          "line": "    if stage=='utang':return ''  # General reports belong to the Laporan catalogue."
+        },
+        {
+          "n": 36,
+          "line": "        anchor='<a href=\"'+escape(url,quote=True)+'\"'"
+        }
+      ]
+    },
+    {
+      "sha": "2f2bb57f1dad988cf273609c476b0aed54d3db47",
+      "lines": [
+        {
+          "n": 26,
+          "line": "        return STYLE  # Report navigation belongs to the shared Laporan catalogue."
+        },
+        {
+          "n": 37,
+          "line": "        controls='<a class=\"action\" href=\"'+txt(action[0])+'\">'+PLUS+txt(action[1])+'</a>' if action else ''"
+        },
+        {
+          "n": 44,
+          "line": "    if action:controls='<a class=\"action\" href=\"'+txt(action[0])+'\">'+PLUS+txt(action[1])+'</a>'"
+        },
+        {
+          "n": 45,
+          "line": "    if deleted:controls+='<a class=\"sales-secondary-link\" href=\"/penjualan/riwayat-dihapus\">Riwayat faktur jasa dihapus</a>'"
+        }
+      ]
+    },
+    {
+      "sha": "c815b35bb3df20869587c918dc5e79eb047242c1",
+      "lines": [
+        {
+          "n": 55,
+          "line": "    if tab == 'kartu-stok':"
+        },
+        {
+          "n": 63,
+          "line": "        +tabs+settings+'<p><a href=\"/pembelian/tagihan/baru\">Catat pembelian barang</a></p><p class=\"notice\">Persediaan hanya untuk barang milik perusahaan aktif. Lokasi fisik tidak menentukan kepemilikan; barang pelanggan jasa giling tidak termasuk.</p></div>')"
+        },
+        {
+          "n": 70,
+          "line": "    return ('<div class=\"inventory\"><div class=\"actions\"><a class=\"action\" href=\"/persediaan/'+tab+'/baru\">Tambah '+label+'</a></div>'"
+        },
+        {
+          "n": 82,
+          "line": "            cells=[f'<a href=\"/persediaan/gudang/{ident}\">{text(name)}</a><small>{text(code)}</small>',text(site),badge(active)]"
+        },
+        {
+          "n": 87,
+          "line": "            identity=f'<a href=\"/persediaan/barang/{ident}\">{text(name)}</a><small>{text(sku)} · {text(unit)}</small>'+('' if product_active else '<small>Produk katalog diarsipkan</small>')"
+        },
+        {
+          "n": 192,
+          "line": "        +'</fieldset><div class=\"actions\"><button'+(' disabled' if loading or uncertain else '')+'>'+('Simpan gudang' if is_warehouse else 'Simpan profil')+'</button><a href=\"/persediaan/'+tab+'\">Batal</a></div></form>'+('' if is_warehouse else ACCOUNT_SCRIPT)+audit_html+'</section></div>')"
+        },
+        {
+          "n": 220,
+          "line": "                if not result:return '<section class=\"panel\"><p>Data tidak tersedia di perusahaan ini.</p><a href=\"/persediaan/'+tab+'\">Kembali ke daftar</a></section>'"
+        },
+        {
+          "n": 299,
+          "line": "            body+='<div class=\"inventory\"><a href=\"/persediaan/'+tab+'/'+text(check_id)+'\">Periksa hasil pada detail</a></div>'"
+        },
+        {
+          "n": 301,
+          "line": "        if status==409 and compare_id:body+='<div class=\"inventory\"><a href=\"/persediaan/'+tab+'/'+text(compare_id)+'\" target=\"_blank\" rel=\"noopener\">Bandingkan dengan versi terbaru (tab baru)</a></div>'"
+        }
+      ]
+    },
+    {
+      "sha": "3208ce9562b256be4eb3d83c0098d3e60261e957",
+      "lines": [
+        {
+          "n": 58,
+          "line": "            return shell(account,'Kunci permintaan sudah digunakan. Periksa bukti dan jejak sebelum memulai perubahan lain.','<p><a href=\"'+path(account)+'\">Periksa hasil pada rekening</a></p>',s,409)"
+        },
+        {
+          "n": 62,
+          "line": "    body='<p>Isian dan kunci permintaan yang sama dipertahankan. Jika koneksi terputus, periksa daftar bukti atau ulangi permintaan yang sama; jangan membuat kunci baru untuk hasil yang belum pasti.</p><p data-engine-recovery><a data-nav-outcome href=\"'+path(account)+'\">Periksa hasil pada bukti dan jejak rekening</a></p><form data-uncertain=\"1\" method=\"post\" action=\"'+E(request.url.path)+'\">'"
+        },
+        {
+          "n": 126,
+          "line": "    else:body='<p><a href=\"'+base+'\">Periksa kembali pasangan dari rekening</a>. Belum ada penyimpanan baru yang terkonfirmasi dari isian ini.</p>'"
+        },
+        {
+          "n": 155,
+          "line": "            if enabled:audit_pager+='<a href=\"'+path(account)+'?'+urlencode(dict(sisi=sisi,status=status,page=page,per_page=per_page,history_page=target))+'\">'+label+'</a> '"
+        },
+        {
+          "n": 236,
+          "line": "        body+='<p><a href=\"/jurnal/'+E(relation['asal'])+'\">Jurnal asal</a> → <a href=\"/jurnal/'+E(relation['pembalik'])+'\">Pembalik</a>'+(' → <a href=\"/jurnal/'+E(relation['pengganti'])+'\">Pengganti</a>'if relation.get('pengganti')else'')+'</p>'"
+        },
+        {
+          "n": 238,
+          "line": "        if trace.get(key):body+='<p><a href=\"'+path(account)+'/bukti/'+E(trace[key])+'\">'+label+'</a></p>'"
+        }
+      ]
+    },
+    {
+      "sha": "56e128a1c3bc1715f4daeb5b6958cf431d7ad621",
+      "lines": [
+        {
+          "n": 91,
+          "line": "    switch = '<a class=\"switch\" href=\"/perusahaan\">Ganti perusahaan</a>' if eligible and eligible[0] > 1 else ''"
+        },
+        {
+          "n": 93,
+          "line": "    contact_nav = '<a href=\"/kontak\">Kontak</a>' if kontak_enabled() else ''"
+        },
+        {
+          "n": 95,
+          "line": "    product_nav = '<a href=\"/produk\">Produk dan Satuan</a>' if produk_enabled() else ''"
+        },
+        {
+          "n": 97,
+          "line": "    if manufaktur_gate.enabled(): product_nav += '<a href=\"/manufaktur\">Manufaktur</a><a href=\"/manufaktur/konversi\">Konversi Produk</a>'"
+        },
+        {
+          "n": 99,
+          "line": "    inventory_nav = '<a href=\"/pembelian\">Pembelian</a><a href=\"/persediaan\">Persediaan</a>' if persediaan_enabled() else ''"
+        },
+        {
+          "n": 101,
+          "line": "    if aset_gate62.enabled():inventory_nav+='<a href=\"/aset-tetap\">Aset Tetap</a><a href=\"/pembelian-aset\">Pembelian Aset</a>'"
+        },
+        {
+          "n": 103,
+          "line": "    tax_nav = '<a href=\"/pajak\">Katalog PPN</a>' if pajak_enabled() else ''"
+        },
+        {
+          "n": 105,
+          "line": "    expense_nav = '<a href=\"/biaya\">Biaya</a>' if _posting_enabled() else ''"
+        },
+        {
+          "n": 107,
+          "line": "        expense_nav += '<a href=\"/biaya-dibayar-di-muka\">Biaya Dibayar di Muka</a>'"
+        },
+        {
+          "n": 109,
+          "line": "    sales_nav = '<a href=\"'+('/penjualan' if faktur_jasa_web.enabled() else penawaran.BASE)+'\">Penjualan</a>' if faktur_jasa_web.enabled() or penawaran.enabled() else ''"
+        },
+        {
+          "n": 110,
+          "line": "    ledger_nav = '<a href=\"/akun\">Daftar Akun</a><a href=\"/kas-bank\">Kas &amp; Bank</a>' if _posting_enabled() else '<span class=\"unavailable\">Daftar Akun · belum aktif</span>'"
+        },
+        {
+          "n": 111,
+          "line": "    report_nav = '<span class=\"nav-title\">Laporan</span><a href=\"/laporan\">Semua Laporan</a>' if _posting_enabled() else ''"
+        },
+        {
+          "n": 141,
+          "line": "        +SIDEBAR_STYLE+'</style>'+LIST_STYLE+header_navigasi.STYLE+'</head><body><a class=\"skip-link\" href=\"#main-content\">Lewati menu, ke halaman</a><div class=\"app\"><aside class=\"sidebar\" id=\"sidebar-host\"><div class=\"brand\">Lajur</div><nav id=\"main-navigation\" aria-label=\"Navigasi utama\"><span class=\"nav-title\">Pembukuan</span>'"
+        },
+        {
+          "n": 142,
+          "line": "        +('<a href=\"/jurnal-umum\">Jurnal Umum</a><a href=\"/jurnal-manual\">Jurnal Manual</a>' if os.environ.get('LAJUR_JURNAL_MANUAL_ENABLED')=='1' else '<a href=\"/draf\">Draf Jurnal</a>')+sales_nav+expense_nav+ledger_nav+contact_nav+product_nav+inventory_nav+tax_nav+report_nav+'</nav></aside><dialog class=\"navigation-dialog\" id=\"navigation-dialog\" aria-modal=\"true\" aria-labelledby=\"navigation-title\"><header class=\"drawer-header\"><h2 id=\"navigation-title\">Menu Lajur</h2><button type=\"button\" id=\"menu-close\">Tutup menu</button></header><div class=\"drawer-navigation\" id=\"drawer-navigation\"></div></dialog><div class=\"workspace\">'+toolbar+NAVIGATION_SCRIPT+'<main id=\"main-content\" data-company=\"'+escape(str(session[1]),quote=True)+'\" data-actor=\"'+escape(str(session[0]),quote=True)+'\" tabindex=\"-1\">'+(''if frontend_header else header_navigasi.page_header(title)+header_navigasi.SCRIPT)+content+'</main></div></div>'+(''if frontend_header else TABLE_SCRIPT+LIST_SCRIPT+frontend_assets.markup())+'</body></html>',"
+        },
+        {
+          "n": 173,
+          "line": "            yield '<style>'+error_style+'</style><section class=\"panel state\" role=\"alert\"><p>Data belum dapat ditampilkan. Periksa perusahaan dan coba lagi.</p><a href=\"'+escape(retry_path,quote=True)+'\">Coba lagi</a></section>'+suffix"
+        },
+        {
+          "n": 429,
+          "line": "             +f'<button type=\"submit\">Keluar</button></form><a href=\"{back}\">Tetap di Lajur</a>')"
+        },
+        {
+          "n": 459,
+          "line": "        listing = ''.join('<tr><td><a href=\"/draf/'+str(row[0])+'\">'+escape(row[1] or 'Tanpa keterangan')+'</a></td><td>'+str(row[2])+'</td><td>'+('Sudah diposting' if row[3] else 'Belum diposting')+'</td></tr>' for row in rows)"
+        },
+        {
+          "n": 518,
+          "line": "        action = '<p>Sudah diposting.</p><a href=\"/jurnal/'+str(posted[0])+'\">Lihat jurnal</a>'"
+        },
+        {
+          "n": 526,
+          "line": "                  '<button>Posting jurnal</button> <a href=\"/draf\">Batal</a></form>')"
+        },
+        {
+          "n": 584,
+          "line": "@router.get('/buku-besar', response_class=HTMLResponse)"
+        },
+        {
+          "n": 595,
+          "line": "        return '<p class=\"subtitle\">Ringkasan dari jurnal yang sudah diposting.</p><section class=\"panel\"><h2>Saldo per akun</h2>'+table+list_controls('/buku-besar',list_page(),len(rows)>list_size(),count=len(rows))+'</section>'"
+        },
+        {
+          "n": 616,
+          "line": "        + '<button>Simpan</button><a href=\"/akun\">Batal</a></form>')"
+        },
+        {
+          "n": 631,
+          "line": "            actions='<a href=\"/akun/'+escape(r[0],quote=True)+'/ubah\">Ubah</a>'+('<br><a href=\"/buku-besar?'+escape(urlencode(dict(akun=r[0],mode='expanded')),quote=True)+'\">Buku Besar</a>'if os.environ.get('LAJUR_BUKU_BESAR_ENABLED')=='1'else'')"
+        },
+        {
+          "n": 635,
+          "line": "        return '<p class=\"subtitle\">Kelola akun dan subakun perusahaan.</p><p><a class=\"action\" href=\"/akun/baru\">Tambah akun</a></p><section class=\"panel\"><h2>Daftar akun</h2>'+table+list_controls('/akun',list_page(),len(rows)>list_size(),count=len(rows))+awal+'</section>'"
+        }
+      ]
+    },
+    {
+      "sha": "b0d591f71617ea1951d3e8d0f6cbf6c91d55f69a",
+      "lines": [
+        {
+          "n": 1,
+          "line": "import{ReportLocation}from'../components/ReportLocation';"
+        },
+        {
+          "n": 6,
+          "line": "export function ReportsApp({expectedCompany,kind}:{expectedCompany:string;kind:Kind}){const boot=useQuery({queryKey:['canonical-reports-bootstrap',expectedCompany],queryFn:({signal})=>request<Session>('/bootstrap',null,signal,undefined,false,PREFIX),retry:false});const label=kind==='balance'?'Neraca':'Arus Kas';if(boot.error)return <><ReportLocation label={label}/><Alert variant=\"warning\" role=\"alert\">{boot.error.message}<Button onClick={()=>void boot.refetch()}>Coba lagi</Button></Alert></>;if(!boot.data)return <><ReportLocation label={label}/><LoadingStatus/></>;if(boot.data.company_id!==expectedCompany)return <><ReportLocation label={label}/><Alert variant=\"warning\">Perusahaan berubah. Buka kembali halaman.</Alert></>;return <><ReportLocation label={label} actor={boot.data.actor_id} company={boot.data.company_id}/><Workspace key={boot.data.actor_id+'/'+boot.data.company_id+'/'+kind} session={boot.data} kind={kind}/></>;}"
+        }
+      ]
+    },
+    {
+      "sha": "87fbdf3c3c5393cffe9f9706e547482a47c5012e",
+      "lines": [
+        {
+          "n": 35,
+          "line": "        if(label instanceof HTMLAnchorElement)label.href='/pembelian';"
+        },
+        {
+          "n": 42,
+          "line": "    if(backLink){backLink.setAttribute('href',target);backLink.hidden=!nested;}"
+        },
+        {
+          "n": 50,
+          "line": "        if(anchor.href!==backLink.href||anchor.hidden&&!hidden.has(anchor))continue;"
+        }
+      ]
+    },
+    {
+      "sha": "5c5d215b7ea188cba7576a06fe9c8477b99fe920",
+      "lines": [
+        {
+          "n": 3,
+          "line": "const paths=new Set(['/laporan/neraca','/laporan/arus-kas','/laporan/laba-rugi','/laporan/neraca-saldo','/buku-besar','/jurnal-umum','/kas-bank','/penjualan/piutang','/pembelian/utang','/biaya/dokumen/laporan','/biaya-terutang/laporan','/persediaan/kartu-stok']);"
+        },
+        {
+          "n": 6,
+          "line": " const seen=new Set<string>();const reports=x.reports.filter((r:ReportLink)=>{if(!r||typeof r.id!=='string'||!/^[a-z-]{1,40}$/.test(r.id)||seen.has(r.id)||![r.title,r.category,r.description,r.href].every(v=>typeof v==='string'))return false;const url=new URL(r.href,location.origin);if(!r.href.startsWith('/')||url.origin!==location.origin||!paths.has(url.pathname)||url.username||url.password||r.href.startsWith('//')||/[\\\\\\x00-\\x1f]/.test(r.href))return false;seen.add(r.id);return true;});return{actor:x.actor,company:x.company,reports};"
+        }
+      ]
+    }
+  ],
+  "additional": [
+    {
+      "sha": "455ff0ad9b596b376be244e952187aeb8aad8be4",
+      "lines": [
+        {
+          "n": 17,
+          "line": "export function ReportLocation({label,actor,company}:{label:string;actor?:string;company?:string}){"
+        },
+        {
+          "n": 18,
+          "line": " return <div className=\"page-location report-location\"><nav aria-label=\"Breadcrumb\"><ol id=\"page-breadcrumb\"><li><span>Laporan</span></li><li><span aria-current=\"page\">{label}</span></li></ol></nav><h1 className=\"report-route-label\">{label}</h1><a className=\"page-back\" href={catalogReturn(actor,company)} aria-label=\"Kembali ke Laporan\"><span aria-hidden=\"true\">←</span> Kembali</a></div>;"
+        }
+      ]
+    },
+    {
+      "path": "rebuild/app/sidebar.py",
+      "before_blob": "6aa4072bf2ff2ab3f03c905d7d9d3f3dfb18539b",
+      "review": "Existing navigation only; update active menu for reports, no links concealed by CSS/JS"
+    }
+  ],
+  "catalogue_descriptor_count": 12,
+  "unresolved_generic_menu_duplicates_found": 0,
+  "limit": "Source audit of known live presentation/menu surfaces; does not assert all possible feature/status screens were browsed."
+}
