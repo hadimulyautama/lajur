@@ -130,8 +130,7 @@ async def run(origin):
        assert await page.locator("tr[data-transaction-row]").count()==1
       else:
        await page.locator(".list-paging").scroll_into_view_if_needed()
-       more=page.locator(".list-more")
-       if await more.count() and await more.is_visible() and await more.is_enabled():await more.click()
+       # Scrolling is the user action. Auto-append may finish before a redundant click.
        await page.wait_for_function("document.querySelectorAll('tr[data-transaction-row]').length===21")
        keys=await page.locator("tr[data-transaction-row]").evaluate_all("(rs)=>rs.map(r=>r.dataset.rowKey)")
        assert len(keys)==len(set(keys))==21
