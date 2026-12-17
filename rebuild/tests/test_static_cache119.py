@@ -9,7 +9,7 @@ class AssetCache(unittest.TestCase):
  def setUp(self):
   self.tmp=tempfile.TemporaryDirectory(prefix='lajur-perf119-static-');self.addCleanup(self.tmp.cleanup)
   self.root=Path(self.tmp.name);(self.root/'.vite').mkdir();(self.root/'assets').mkdir()
-  self.entries=('src/picker-entry.tsx','index.html','src/purchasing/main.tsx','src/lot-conversion/main.tsx','src/sales-returns/main.tsx','src/closing-preview/main.tsx','src/report-catalog/main.tsx','src/asset-adjustment/main.tsx','src/canonical-reports/main.tsx')
+  self.entries=('src/picker-entry.tsx','index.html','src/purchasing/main.tsx','src/lot-conversion/main.tsx','src/sales-returns/main.tsx','src/closing-preview/main.tsx','src/report-catalog/main.tsx','src/asset-adjustment/main.tsx','src/canonical-reports/main.tsx','src/settings/main.tsx','src/dashboard/main.tsx')
   rows={}
   for i,name in enumerate(self.entries):
    rows[name]={'file':'assets/entry'+str(i)+'.js','imports':[],'css':[]}
@@ -28,8 +28,8 @@ class AssetCache(unittest.TestCase):
    result=assets.asset('assets/entry'+str(i)+'.js')
    self.assertEqual(result.status_code,200);self.assertIn('immutable',result.headers['cache-control'])
    self.assertTrue(str(result.path).startswith(str(self.root/'assets')))
-  self.assertEqual(self.reads,10)
-  self.assertGreaterEqual(assets.artifact.cache_info().hits,18)
+  self.assertEqual(self.reads,len(self.entries)+1)
+  self.assertGreaterEqual(assets.artifact.cache_info().hits,2*len(self.entries))
  def test_missing_or_traversal_filename_still_cannot_leave_public_manifest(self):
   for name in('../private.env','assets/missing.js'):
    with self.assertRaises(HTTPException)as result:assets.asset(name)
