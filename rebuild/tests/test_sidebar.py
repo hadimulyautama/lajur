@@ -40,14 +40,14 @@ class Structure(HTMLParser):
 class ShellContract(unittest.TestCase):
     def test_one_navigation_preserves_existing_menu_and_permissions(self):
         response,conn=page();body=response.body.decode();tree=Structure();tree.feed(body)
-        self.assertEqual(tree.links,['/draf','/penjualan','/biaya','/akun','/kas-bank','/kontak','/produk','/pembelian','/persediaan','/pajak','/laporan'])
+        self.assertEqual(tree.links,['/beranda','/draf','/penjualan','/biaya','/akun','/kas-bank','/kontak','/produk','/pembelian','/persediaan','/pajak','/laporan','/pengaturan'])
         self.assertTrue(all(tree.ids.get(name)==1 for name in ('sidebar-host','main-navigation','navigation-dialog','drawer-navigation','menu-toggle','menu-close','main-content')))
         self.assertEqual(len(conn.calls),1);self.assertTrue(all(q.lstrip().startswith('SELECT') for q,_ in conn.calls))
         self.assertEqual(response.headers['cache-control'],'no-store')
 
     def test_disabled_modules_are_not_exposed_in_mobile_copy(self):
         response,_=page(enabled=False);tree=Structure();tree.feed(response.body.decode())
-        self.assertEqual(tree.links,['/draf'])
+        self.assertEqual(tree.links,['/beranda','/draf','/pengaturan'])
         self.assertEqual(tree.ids['main-navigation'],1)
         self.assertIn('Daftar Akun · belum aktif',response.body.decode())
 
