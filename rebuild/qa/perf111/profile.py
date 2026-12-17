@@ -9,7 +9,7 @@ between ABBA variants. No cached verdict and no production config impersonation.
 import asyncio, contextvars, hashlib, json, math, os, re, secrets, subprocess, sys, tempfile, time
 from pathlib import Path
 from uuid import uuid4,uuid5,NAMESPACE_URL
-BASE='ee920125fa415c0d97dcd164acd1294c1148791e'
+BASE='de47b740961d0a3d24329bf6a5f2ce073f7ec408'
 ROOT=Path(__file__).resolve().parents[3]
 TRACE=contextvars.ContextVar('perf111_trace',default=None)
 def digest(x):return hashlib.sha256(x if isinstance(x,bytes)else x.encode()).hexdigest()
@@ -153,119 +153,82 @@ def inside():
  assert os.geteuid()!=0 and os.getenv('LAJUR_NATIVE_SCOPE')=='OWNED_ACTIONS_SOCKET_ONLY'and os.getenv('GITHUB_RUN_ID','').isdigit()
  assert not any(k.startswith('RAILWAY_')for k in os.environ)
  sys.path[:0]=['/app','/qa108/src/rebuild/tools','/qa108/src/rebuild','/qa108/src/rebuild/qa/startup108']
- import psycopg
  from psycopg import sql
  import native_startup75 as setup
- from app import startup75,startup76,migration_ownership_core as core,next110_startup as current,jurnal_umum
+ from app import startup75,startup76,migration_ownership_core as core,next110_startup as current
+ baseline=Path('/qa111/base/rebuild/app/next110_registry.sql').read_text()
+ candidate=current.REGISTRY_SQL
  checks=[]
  def check(name,value):
   assert value,name;checks.append(dict(name=name,status='PASS'))
- with tempfile.TemporaryDirectory(prefix='perf111-private-')as tmp:
+ check('Exact source127 baseline registry SQL',digest(baseline)=='1a6fdbb5b84aba51e4a6a311d560a4142b35756fb81c3f130f6a6c4a41bb06f3')
+ check('Exact reviewed candidate SQL and startup pin',digest(candidate)==current.REGISTRY_SQL_SHA=='82442ff9cf44c5c7bfa272754d6c4e66b9842f1ce9324e4bc14dbafa824c92e5')
+ check('Current canonical120 identity/hash contract remains pinned',current.pinned()and current.REGISTRY_SHA=='7819e3f47cb87bbea4f5ff5c17376f0b49ab243682d81d961afc5becedaf1a4a')
+ with tempfile.TemporaryDirectory(prefix='perf137-private-')as tmp:
   private=Path(tmp);private.chmod(0o700);core.GLOBAL_OWNER=private/'owner.json'
   setup.seed()
   startup75.execute75(core,Path('/app/approved75'),private/'75',str(uuid4()),os.environ['CANDIDATE_SHA'])
   startup76.execute76(core,Path('/app/approved76'),private/'76',str(uuid4()),os.environ['CANDIDATE_SHA'])
   with setup.admin()as c:
-   check('Exact native schema76 ready before measurement',current.ready(c))
-   before=startup76.facts(core,c,time.monotonic()+90)
-  from app import catalogue_projection111 as projection,metadata_catalogue
-  from app.health_catalogue import _key
-  selected,params=projection.spec(tuple(sorted(_key(q,p)for q,p,e in metadata_catalogue.checks())))
-  check('Projection factors multiple exact known scopes only',6<=len(selected)<=32)
-  expected_by_key={_key(q,p):e for q,p,e in current.catalogue_checks()}
+   check('Exact native schema76 ready',current.ready(c))
+   snapshot=startup76.facts(core,c,time.monotonic()+90)
   for role in ('lajur_pilot_a','lajur_pilot_b','lajur_pilot_identity'):
    with setup.admin()as c:
     c.execute(sql.SQL('SET SESSION AUTHORIZATION {}').format(sql.Identifier(role)))
     c.execute('BEGIN ISOLATION LEVEL REPEATABLE READ READ ONLY')
-    rows=projection.decoded(selected,c.execute(projection.QUERY,params).fetchall())
-    originals={key:c.execute(key[0]).fetchone()for key in selected.values()}
-    check('Projection equals every original hash and pinned expectation for '+role,rows==originals and all(row==(expected_by_key[key],)for key,row in rows.items()))
+    check('Exact unchanged positive hash and startup ready '+role,c.execute(baseline).fetchone()==c.execute(candidate).fetchone()==(current.REGISTRY_SHA,)and current.ready(c))
     c.execute('ROLLBACK')
-  # Independent metadata mutations, in an owned rollback-only fixture transaction.
-  # No business rows, grants, clock, production guard or source pin are changed.
+  # Independent controlled metadata drift, confined to rollback-only owner fixture transactions.
   with setup.admin()as c:
-   for label,statement in [('function_cost',"ALTER FUNCTION lajur.registri_inti_keuangan74() COST 73"),('column',"ALTER TABLE lajur.aset_register ADD COLUMN perf111_probe text"),('cross_schema_fk',"CREATE SCHEMA perf111_boundary;CREATE TABLE perf111_boundary.aset_register(id uuid PRIMARY KEY);ALTER TABLE lajur.asal_baris_retur74 ADD COLUMN perf111_target uuid REFERENCES perf111_boundary.aset_register(id)")]:
-    c.execute('BEGIN');c.execute(statement)
-    projected=projection.decoded(selected,c.execute(projection.QUERY,params).fetchall())
-    originals={key:c.execute(key[0]).fetchone()for key in selected.values()}
-    check('Projection retains changed '+label+' metadata and rejects drift',projected==originals and any(row!=(expected_by_key[key],)for key,row in projected.items())and not current.ready(c))
-    c.execute('ROLLBACK')
+   old=c.execute("SELECT provolatile FROM pg_proc WHERE oid='lajur._angka_penyesuaian_aset(text,integer,integer)'::regprocedure").fetchone()[0]
+   volatility='IMMUTABLE'if old!='i'else'VOLATILE'
+   probes=[('function volatility',"ALTER FUNCTION lajur._angka_penyesuaian_aset(text,integer,integer) "+volatility),
+    ('controlled relation column',"ALTER TABLE lajur.aset_register ADD COLUMN perf137_probe text"),
+    ('current module marker',"UPDATE lajur.migrasi_modul SET sha256=repeat('0',64)WHERE versi='0076_laporan_periode_aset'")]
+   for label,statement in probes:
+    c.execute('BEGIN')
+    try:
+     c.execute(statement)
+     left=c.execute(baseline).fetchone();right=c.execute(candidate).fetchone()
+     check('Same fail-closed drift result '+label,left==right and not current.ready(c))
+     if label!='current module marker':check('Registry hash rejects controlled '+label,left==(None,))
+    finally:c.execute('ROLLBACK')
+   for label,statement in [
+    ('unrelated relation',"CREATE TABLE lajur.perf137_unrelated(id integer)"),
+    ('unrelated function',"CREATE FUNCTION lajur.perf137_unrelated()RETURNS integer LANGUAGE sql AS 'SELECT 1'"),
+    ('noncontrolled overload',"CREATE FUNCTION lajur._angka_penyesuaian_aset(boolean)RETURNS integer LANGUAGE sql AS 'SELECT 1'")]:
+    c.execute('BEGIN')
+    try:
+     c.execute(statement)
+     check('Unchanged exact scope ignores '+label,c.execute(baseline).fetchone()==c.execute(candidate).fetchone()==(current.REGISTRY_SHA,)and current.ready(c))
+    finally:c.execute('ROLLBACK')
+   check('Every probe rolled back and exact ready again',current.ready(c))
+  observations=[];plans=[]
+  def cpu():
+   return sum(float(Path('/sys/fs/cgroup/cpu.stat').read_text().splitlines()[i].split()[1])for i in range(1)if Path('/sys/fs/cgroup/cpu.stat').read_text().splitlines()[i].split()[0]=='usage_usec')/1000000
   with setup.admin()as c:
    c.execute('BEGIN ISOLATION LEVEL REPEATABLE READ READ ONLY')
-   plan=c.execute('EXPLAIN(ANALYZE,BUFFERS,TIMING FALSE,FORMAT JSON) '+projection.QUERY,params).fetchone()[0][0]
-   projection_plan=dict(planning_ms=plan['Planning Time'],execution_ms=plan['Execution Time'],root_node=plan['Plan']['Node Type'],shared_hits=plan['Plan'].get('Shared Hit Blocks'),shared_reads=plan['Plan'].get('Shared Read Blocks'),scopes=len(selected),estimated_cost=plan['Plan']['Total Cost'],jit=plan.get('JIT'),temp_read_blocks=plan['Plan'].get('Temp Read Blocks'),temp_written_blocks=plan['Plan'].get('Temp Written Blocks'))
-   control=projection.QUERY.replace('AS s(key text,relations jsonb,functions jsonb) LIMIT 32),','AS s(key text,relations jsonb,functions jsonb)),')
-   oldplan=c.execute('EXPLAIN(ANALYZE,BUFFERS,TIMING FALSE,FORMAT JSON) '+control,params).fetchone()[0][0]
-   projection_plan['unbounded_control']=dict(query_sha256=digest(control),execution_ms=oldplan['Execution Time'],planning_ms=oldplan['Planning Time'],estimated_cost=oldplan['Plan']['Total Cost'],jit=oldplan.get('JIT'))
-   check('Bounded projection is identical to unbounded31-scope control',c.execute(projection.QUERY,params).fetchall()==c.execute(control,params).fetchall())
+   for block,label in enumerate(('baseline','candidate','candidate','baseline')):
+    query=baseline if label=='baseline'else candidate
+    c.execute(query).fetchone()
+    before_cpu=cpu();started=time.perf_counter()
+    samples=[]
+    for i in range(8):
+     t=time.perf_counter();value=c.execute(query).fetchone();ms=(time.perf_counter()-t)*1000
+     assert value==(current.REGISTRY_SHA,);samples.append(ms)
+    observations.append(dict(block=block,label=label,latency_ms=samples,wall_ms=(time.perf_counter()-started)*1000,cgroup_cpu_seconds=cpu()-before_cpu))
+   for label,query in [('baseline',baseline),('candidate',candidate)]:
+    plan=c.execute('EXPLAIN(ANALYZE,BUFFERS,TIMING FALSE,FORMAT JSON) '+query).fetchone()[0][0]
+    plans.append(dict(label=label,query_sha256=digest(query),plan=plan))
    c.execute('ROLLBACK')
-  # Source seed only: ordinary current local business date, canonical manual writer.
-  roots={};tokens={};csrf=secrets.token_urlsafe(36)
-  for who in ('A','B'):
-   role='lajur_pilot_'+who.lower();roots[who]=[]
-   with setup.admin()as c:
-    c.execute(sql.SQL('SET SESSION AUTHORIZATION {}').format(sql.Identifier(role)))
-    actor,company=c.execute('SELECT *FROM lajur.konteks()').fetchone()
-    day=c.execute("SELECT(clock_timestamp()AT TIME ZONE'Asia/Jakarta')::date").fetchone()[0]
-    choices=c.execute("SELECT r.kode FROM lajur.rekening r WHERE r.aktif AND NOT EXISTS(SELECT FROM lajur.rekening child WHERE child.induk_kode=r.kode AND child.aktif)ORDER BY r.kode LIMIT 2").fetchall()
-    assert len(choices)==2
-    for i in range(60):
-     root=uuid5(NAMESPACE_URL,'lajur-perf111-'+os.environ['GITHUB_RUN_ID']+who+str(i));roots[who].append(root)
-     values=dict(tanggal=day.strftime('%d-%m-%Y'),nomor='',referensi='Synthetic performance '+who+' '+str(i),permintaan=str(uuid5(root,'request')),revisi='0',
-      baris=[dict(akun=choices[0][0],deskripsi='Synthetic debit',debit='100.00',kredit='0'),dict(akun=choices[1][0],deskripsi='Synthetic credit',debit='0',kredit='100.00')])
-     jurnal_umum.store(c,root,values,'buat')
-   token=secrets.token_urlsafe(36);tokens[who]=token
-   with setup.admin()as c:c.execute("INSERT INTO lajur.sesi(id_hash,pengguna_id,perusahaan_id,csrf_hash,berakhir_pada)VALUES(%s,%s,%s,%s,now()+interval'1 hour')",(digest(token),actor,company,digest(csrf)))
-  for who in ('A','B'):
-   with setup.admin()as c:
-    c.execute(sql.SQL('SET SESSION AUTHORIZATION {}').format(sql.Identifier('lajur_pilot_'+who.lower())))
-    check('Tenant '+who+' sees its60 manual journals only',c.execute('SELECT count(*)FROM lajur.jurnal_manual').fetchone()==(60,)and c.execute('SELECT count(*)FROM lajur.jurnal_manual WHERE akar_id=%s',(roots['B'if who=='A'else'A'][0],)).fetchone()==(0,))
-  with setup.admin()as c:
-   check('Canonical debit equals credit after canonical fixture seeding',c.execute('SELECT coalesce(sum(debit-kredit),0)FROM lajur.baris_jurnal').fetchone()==(0,))
-   snapshot=startup76.facts(core,c,time.monotonic()+90)
-  blocks=[]
-  for block,label in enumerate(('baseline','candidate','candidate','baseline')):
-   source='/qa111/base'if label=='baseline'else'/qa108/src'
-   out=run(['/usr/local/bin/python','-B',__file__,'--sample',source,label,str(block)],timeout=150,input=json.dumps(dict(tokens=tokens,csrf=csrf)))
-   lines=[s for s in out.splitlines()if s.startswith('PERF111_SAMPLE=')];assert len(lines)==1
-   blocks.append(json.loads(lines[0].split('=',1)[1]))
-   emit('PERF111_PROGRESS',dict(block=block,label=label,requests=len(blocks[-1]['observations'])))
-  # Only the owned fixture registry is perturbed; next real RR/RO request must
-  # reject it. Restore in finally, and compare every canonical table afterwards.
-  from app.read_snapshot95 import ReadSnapshot
-  try:
-   with setup.admin()as c:c.execute("UPDATE lajur.migrasi_modul SET sha256=repeat('0',64)WHERE versi=%s",(current.MODULE,))
-   for role in ('lajur_pilot_a','lajur_pilot_identity'):
-    c=setup.admin();c.execute(sql.SQL('SET SESSION AUTHORIZATION {}').format(sql.Identifier(role)))
-    c.execute('BEGIN ISOLATION LEVEL REPEATABLE READ READ ONLY')
-    with ReadSnapshot(c)as snap:check('Fresh '+role+' snapshot rejects changed76 marker after positive requests',not current.ready(snap))
-  finally:
-   with setup.admin()as c:c.execute('UPDATE lajur.migrasi_modul SET sha256=%s WHERE versi=%s',(current.REGISTRY_SHA,current.MODULE))
-  with setup.admin()as c:
-   check('Restored exact marker revalidates without verdict cache',current.ready(c))
    startup76.same_facts(snapshot,startup76.facts(core,c,time.monotonic()+90))
-   check('All measured reads preserve canonical facts and System authority',True)
-   check('No leaked application connections or idle transactions',c.execute("SELECT count(*)FROM pg_stat_activity WHERE datname='postgres'AND backend_type='client backend'AND pid<>pg_backend_pid()").fetchone()==(0,))
-  observations=[x for b in blocks for x in b['observations']if not x['primer']]
-  for who in ('A','B'):
-   for route in ('/jurnal-manual','/jurnal-umum'):
-    check('Identical complete page data for '+who+route,len({x['identities']for x in observations if x['tenant']==who and x['route']==route})==1)
-  summary={}
-  for label in ('baseline','candidate'):
-   summary[label]={}
-   for route in ('/jurnal-manual','/jurnal-umum'):
-    rows=[x for x in observations if x['label']==label and x['route']==route]
-    summary[label][route]={k:metric([x[k]for x in rows])for k in ('ms','framework_to_data_ms','queries','sql_ms','fetch_ms','connect_ms','connects')}
-   workers=[b['worker']for b in blocks if b['label']==label]
-   summary[label]['worker']={k:metric([x[k]for x in workers])for k in ('ms','queries','connects')}
-   summary[label]['python_cpu_seconds']=metric([b['python_cpu_seconds']for b in blocks if b['label']==label])
-   summary[label]['python_max_rss_kib']=metric([b['python_max_rss_kib']for b in blocks if b['label']==label])
-  plans=json.loads("[{\"execution_ms\":299.018,\"jit\":false,\"planning_ms\":5.753,\"query_sha256\":\"15e49e4d7dbab44f98ddc286534c2c00a590cdb63a788250b117634604f25bdc\",\"root_node\":\"Result\",\"shared_hits\":51562,\"shared_reads\":0},{\"execution_ms\":281.102,\"jit\":false,\"planning_ms\":5.407,\"query_sha256\":\"99f071cd4b7517921606fb0cc0086b3081e85d8c43330b91731f8a7cbe306586\",\"root_node\":\"Result\",\"shared_hits\":48500,\"shared_reads\":0},{\"execution_ms\":279.68,\"jit\":false,\"planning_ms\":5.51,\"query_sha256\":\"d1b58c1a07a5e53f59781b53bfde2682251abc9a35f343861ba0053a11065d7e\",\"root_node\":\"Result\",\"shared_hits\":49194,\"shared_reads\":0}]")
-  emit('PERF111_RESULT',dict(status='VERIFIED_SCOPED_NATIVE_METADATA76',baseline=BASE,candidate=os.environ['CANDIDATE_SHA'],
-   schema='0076',postgres='18.7',order=['A','B','B','A'],resource_limits=dict(cpu=.5,ram_bytes=500000000,network='none'),
-   workload=dict(tenants=2,manual_journals_per_tenant=60,displayed_rows=20,lookahead_rows=1,concurrent_http_users=1,worker_validators=4),
-   metrics=summary,metadata_plans_reused_run=49601501441,metadata_plans=plans,projection_plan=projection_plan,checks=checks,observations=observations,
-   limits=['ASGI TestClient plus real socket-only PostgreSQL; not public-network or TLS latency','No browser or Rust code delta; prior exact proofs reused','Cold database/100k/1m/10m/concurrency-scale matrix not measured','p99 at n20 is sample maximum, not a stable production tail','Worker n2 each is descriptive, not a production SLA'],
+   check('Canonical facts unchanged after metadata-only test',True)
+   check('No leaked clients/idle transactions',c.execute("SELECT count(*)FROM pg_stat_activity WHERE datname='postgres'AND backend_type='client backend'AND pid<>pg_backend_pid()").fetchone()==(0,))
+  summary={label:dict(latency_ms=metric([x for b in observations if b['label']==label for x in b['latency_ms']]),cgroup_cpu_seconds=sum(b['cgroup_cpu_seconds']for b in observations if b['label']==label))for label in ('baseline','candidate')}
+  emit('PERF111_RESULT',dict(status='VERIFIED_COMPONENT_ONLY_NOT_RELEASE_ACCEPTANCE',experiment='perf137-registry-pushdown',baseline=BASE,candidate=os.environ['CANDIDATE_SHA'],schema='0076',postgres='18.7',
+   resources=dict(cpu=.5,ram_bytes=500000000,network='none'),checks=checks,observations=observations,metrics=summary,plans=plans,
+   reused_proofs=['No unchanged UI/paging/accounting/identity or lease tests repeated; source127 baseline facts compared directly'],
+   limits=['Native component query only, not HTTP or TLS latency','No production data, no business posting or new grants','New startup hash/delta tested, old scalar cache not used','Mixed application load delta still required if this hypothesis merits further work'],
    full_ci=False,beta_changed=False))
 def owned_name():
  run_id=os.environ['GITHUB_RUN_ID'];attempt=os.environ['GITHUB_RUN_ATTEMPT']
@@ -288,8 +251,25 @@ def host():
  head=os.environ['CANDIDATE_SHA'];assert re.fullmatch('[0-9a-f]{40}',head)and head==run(['git','rev-parse','HEAD']).strip()
  assert run(['git','merge-base',BASE,head]).strip()==BASE
  changed=set(run(['git','diff','--name-only',BASE,head]).splitlines())
- allowed={'rebuild/app/aset_gate62.py','rebuild/app/catalogue_projection111.py','rebuild/app/health_catalogue.py','rebuild/app/worker_metadata.py','rebuild/tests/test_financial_startup74.py','rebuild/app/metadata_catalogue.py','rebuild/app/read_snapshot95.py','rebuild/app/jadwal_runner.py','rebuild/app/main.py','rebuild/tests/test_metadata_catalogue111.py','rebuild/qa/perf111/profile.py','.github/workflows/perf111-catalogue.yml','docs/qa/perf111/REVIEW.md'}
- assert changed<=allowed and {'rebuild/app/metadata_catalogue.py','rebuild/qa/perf111/profile.py'}<=changed
+ # PERF137 successor scope explicitly requested for official review on 17 Dec2026.
+ # The old PERF111 BASE110 allowlist is preserved in its immutable commit09b95c4.
+ # This is a new exact source127 experiment, not an allowlist relaxation for arbitrary code.
+ allowed={'rebuild/app/next110_registry.sql','rebuild/app/next110_startup.py','rebuild/qa/perf111/profile.py','docs/qa/perf137/REVIEW.md'}
+ assert changed==allowed
+ for path in ('rebuild/qa/perf111/profile.py','rebuild/app/next110_startup.py'):
+  import ast
+  ast.parse((ROOT/path).read_text(),filename=path)
+ from hashlib import sha1
+ def blob(path):
+  data=(ROOT/path).read_bytes()
+  return sha1(b'blob '+str(len(data)).encode()+b'\0'+data).hexdigest()
+ frozen={'.github/workflows/perf111-catalogue.yml':'4c2f0478085dc040ebbc8ee7a16d8b1e89d1a075',
+  'rebuild/app/catalogue_epoch120.py':'8593d72167142ff49466489c349476199fd95f05',
+  'rebuild/app/catalogue_reads118.py':'b7af816cbe805bbaa198f0392008306a4213e5f6',
+  'rebuild/app/catalogue_projection111.py':'12b94aa25d89acaa564e392526739ad9ee2d0f01',
+  'rebuild/app/jurnal_umum.py':'ea378112a13e6fdf73006f0c149de73f3ae9f433'}
+ assert all(blob(path)==value for path,value in frozen.items())
+ assert digest((ROOT/'rebuild/app/next110_registry.sql').read_bytes())=='82442ff9cf44c5c7bfa272754d6c4e66b9842f1ce9324e4bc14dbafa824c92e5'
  out=Path(os.environ['PROFILE_OUT']);assert out.parent==Path(os.environ['RUNNER_TEMP'])and out.name=='lajur-perf111'and not out.exists()
  out.mkdir(mode=0o700);name=owned_name();image=os.environ['PERF111_IMAGE']
  assert image=='lajur-perf111:'+os.environ['GITHUB_RUN_ID']+'-'+os.environ['GITHUB_RUN_ATTEMPT']
@@ -316,10 +296,7 @@ def host():
   run(['docker','cp',str(wheels),name+':/qa111/wheels'])
   run(['docker','exec','--user','postgres',name,'/usr/local/bin/python','-m','pip','install','--no-index','--no-deps','--find-links','/qa111/wheels','--target','/tmp/perf111-http-deps','httpx==0.28.1','httpcore==1.0.9','certifi'])
   (out/'fixture-dependencies.json').write_text(json.dumps(dict(wheels=sorted(p.name for p in wheels.glob('*.whl')),production_requirements_changed=False)))
-  prior='a7d20a7e1f8e24dd8b33428a8600c138cc06ea01'
-  same=not run(['git','diff','--name-only',prior,head,'--','rebuild/app/metadata_catalogue.py','rebuild/app/read_snapshot95.py','rebuild/app/jadwal_runner.py','rebuild/app/main.py','rebuild/tests/test_metadata_catalogue111.py']).strip()
-  if not same:run(['docker','exec','--user','postgres',name,'/usr/local/bin/python','-B','/qa108/src/rebuild/tests/test_metadata_catalogue111.py'],timeout=60)
-  (out/'unit.json').write_text(json.dumps(dict(status='REUSED_PASS'if same else'PASS',tests=8,proof_run=49600874983 if same else os.environ['GITHUB_RUN_ID'],scope='current76 metadata keys and unchanged lifetime boundaries')))
+  (out/'unit.json').write_text(json.dumps(dict(status='NOT_REPEATED_UNCHANGED_SCOPE',scope='Old PERF111 units are not claimed as new registry proof; new native checks below')))
   raw=run(['docker','exec','--user','postgres','-e','LAJUR_NATIVE_SCOPE=OWNED_ACTIONS_SOCKET_ONLY','-e','GITHUB_RUN_ID='+os.environ['GITHUB_RUN_ID'],'-e','CANDIDATE_SHA='+head,name,'/usr/local/bin/python','-B','/qa108/src/rebuild/qa/perf111/profile.py','--inside'],timeout=900)
   lines=[s for s in raw.splitlines()if s.startswith(('PERF111_RESULT=','PERF111_PROGRESS='))]
   result=[s for s in lines if s.startswith('PERF111_RESULT=')];assert len(result)==1
