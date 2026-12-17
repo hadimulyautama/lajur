@@ -38,12 +38,7 @@ jobs:
           BASE: ${{ github.event.pull_request.base.sha }}
           HEAD: ${{ github.event.pull_request.head.sha }}
         run: |
-          python3 - <<'PY'
-          import os,subprocess
-          names=subprocess.check_output(['git','diff','--name-only',os.environ['BASE'],os.environ['HEAD']],text=True).splitlines()
-          assert set(names)=={'.github/workflows/worker-profile100.yml','rebuild/qa/worker100/profile_worker.py','rebuild/app/jadwal_runner.py','rebuild/app/worker_metadata.py','rebuild/tests/test_worker_preflight.py'}
-          assert subprocess.check_output(['git','rev-parse','HEAD'],text=True).strip()==os.environ['HEAD']
-          PY
+          python3 -B rebuild/qa/worker100/source_binding164.py
       - name: Install pinned existing application driver
         run: |
           python3 -m venv "$RUNNER_TEMP/worker100-python"

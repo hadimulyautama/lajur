@@ -224,6 +224,40 @@ def reconcile_requests(report):
  report['request_reconciliation']=dict(browser_events=len(report['browser_requests']),origin_http_events=len(report['http']),completed_response_statuses_matched=matched_statuses,response_status_mismatches=status_errors,correlation='fixture-only response ID; actual status/Location/Set-Cookie unchanged',cancelled_previews_before_http=len(cancelled),unmatched_browser=len(missing),unmatched_business_http=len(extra),unobserved_browser_internal_favicon=sum(count for ident,count in served.items()if count>0 and favicon(by_key[ident])))
  need(not missing and not extra and not status_errors,'Browser request/response chain escaped or disagreed with strict origin proxy')
 
+def connection_observation162(connections):
+ """QA-only state observation; no SQL, credentials, ownership or lease inference."""
+ states=[]
+ for ordinal,connection in enumerate(connections,1):
+  try:
+   closed=connection.closed
+   states.append(dict(ordinal=ordinal,closed=closed if type(closed)is bool else None))
+  except Exception as error:
+   states.append(dict(ordinal=ordinal,closed=None,state_error_type=type(error).__name__))
+ return dict(created=len(states),closed=sum(row['closed']is True for row in states),
+             open_ordinals=[row['ordinal']for row in states if row['closed']is False],
+             unknown_ordinals=[row['ordinal']for row in states if row['closed']is None],
+             states=states)
+
+def close_fixture_identity_idle164(pool,connections,report):
+ """Use the existing process-exit idle-pool hook, only for owned QA connections.
+ Never close active/unowned connections to satisfy the leak assertion.
+ """
+ with pool._CONDITION:
+  need(pool._PID==os.getpid(),'Fixture pool belongs to another process')
+  need(pool._ACTIVE==0 and not pool._WAITERS,'Fixture identity leases still active')
+  idle=[item[0]for item in pool._IDLE]
+  tracked={id(connection)for connection in connections}
+  open_app={id(connection)for connection in connections if not connection.closed}
+  idle_ids={id(connection)for connection in idle}
+  need(len(idle)==len(idle_ids)and idle_ids<=tracked,'Fixture pool owns an untracked connection')
+  need(open_app==idle_ids,'Unclosed application connection is not an owned idle lease')
+ report.setdefault('db_connection_observations',{})['before_identity_teardown']=connection_observation162(connections)
+ # This is the same public hook registered with atexit by the unchanged pool.
+ pool.close_idle()
+ report['db_connection_observations']['after_identity_teardown']=connection_observation162(connections)
+ with pool._CONDITION:
+  need(not pool._IDLE and pool._ACTIVE==0 and not pool._WAITERS,'Identity teardown incomplete')
+
 def run(base,passwords,companies,products,customers,out,*,module='penawaran',flow=None):
  """Use only initialized quote43 fixture; never seed or reset it."""
  need(module in('penawaran','pemesanan'),'Fixed commercial module required')
@@ -280,6 +314,8 @@ def run(base,passwords,companies,products,customers,out,*,module='penawaran',flo
     return measured
    for name in('listing','options','source'):stack.enter_context(patch.object(reads,name,diagnostic_read(name)))
    app=importlib.import_module('app.main').app
+   from app import identity_pool118
+   stack.callback(close_fixture_identity_idle164,identity_pool118,connections,report)
    # No TestClient context manager: unrelated startup workers stay stopped.
    client=TestClient(app,base_url=ORIGIN,follow_redirects=False,raise_server_exceptions=False);stack.callback(client.close)
    proxy=stack.enter_context(StrictOriginProxy(client,report,module=module))
@@ -328,6 +364,7 @@ def run(base,passwords,companies,products,customers,out,*,module='penawaran',flo
   report['blocked_browser_service_classification']=classify_blocked_browser_attempts(report['external_requests'])
   need(not report['blocked_browser_service_classification']['unknown_or_application_event_indices']and not report['websockets']and not report['page_errors']and not report['loader_errors']and not report['proxy_errors'],'Unknown/application external request, unexpected WebSocket, or uncaught browser/loader/proxy error')
   need(not any(e['status']>=500 for e in report['http']),'App server error during browser QA')
+  report['db_connection_observations']=dict(after_client_close=connection_observation162(connections))
   need(all(c.closed for c in connections),'App leaked database connections')
   report.update(status='PASS_BROWSER_ACTUAL_ASGI_AUTH_AND_POSTGRES_FIXTURE',application_connections=len(connections),connections_closed=True)
  except Exception as error:
@@ -336,8 +373,11 @@ def run(base,passwords,companies,products,customers,out,*,module='penawaran',flo
   report.update(status='FAIL_BROWSER_FIXTURE',failure_type=type(error).__name__,failure=message[:2000])
  finally:
   report['blocked_browser_service_classification']=classify_blocked_browser_attempts(report['external_requests'])
+  observations=report.setdefault('db_connection_observations',{})
+  observations['before_fixture_cleanup']=connection_observation162(connections)
   for connection in connections:
    if not connection.closed:connection.close()
+  observations['after_fixture_cleanup']=connection_observation162(connections)
   try:reconcile_requests(report)
   except Exception as reconciliation_error:
    if failure is None:
