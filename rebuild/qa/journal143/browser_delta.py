@@ -14,13 +14,22 @@ assert platform.system()=="Linux" and os.environ.get("GITHUB_ACTIONS")=="true"
 assert os.environ.get("GITHUB_REPOSITORY")=="hadimulyautama/lajur"
 assert not OUT.exists() and not OUT.is_symlink()
 OUT.mkdir(mode=0o700)
-allowed={"rebuild/app/jurnal_umum_tampilan.py","rebuild/qa/journal143/browser_delta.py",".github/workflows/journal143-visual.yml","docs/qa/journal143/REVIEW.md"}
+allowed={"rebuild/app/jurnal_umum_tampilan.py","rebuild/qa/journal143/browser_delta.py",".github/workflows/journal143-visual.yml","docs/qa/journal143/REVIEW.md","rebuild/tests/test_jurnal_umum.py"}
 changed=set(subprocess.check_output(["git","diff","--name-only",BASE,"HEAD"],text=True,cwd=ROOT).splitlines())
 assert changed<=allowed and "rebuild/app/jurnal_umum_tampilan.py" in changed
 subprocess.run(["git","diff","--exit-code",BASE,"HEAD","--","rebuild/app/web.py","rebuild/app/sidebar.py","rebuild/app/jurnal_umum_web.py","rebuild/app/list_paging.py","rebuild/app/list_paging_client.py","rebuild/app/daftar_transaksi_mobile.py","rebuild/app/report_catalog_web.py","frontend"],cwd=ROOT,check=True)
 sys.path.insert(0,str(ROOT/"rebuild"))
-from app import web,db,header_navigasi as header,report_catalog_web as catalog
+from app import web,db,header_navigasi as header,report_catalog_web as catalog,frontend_assets
 from app import jurnal_umum_tampilan as view,list_paging as paging
+# Build only the unchanged artifact needed to exercise real catalogue focus.
+# The helper's original Linux/private-repo/path controls remain intact.
+sys.path.insert(0,str(ROOT/"rebuild/qa/penjualan_ux"))
+from compiled_delta import build_frontend
+BUILD_OUT=Path(os.environ["RUNNER_TEMP"]).resolve()/"lajur-sales-ui-evidence"
+assert not BUILD_OUT.exists() and not BUILD_OUT.is_symlink()
+BUILD_OUT.mkdir()
+compiled_root,compiled_assets,unused_markup,build_metadata=build_frontend(ROOT,BUILD_OUT)
+DIST=compiled_root/"dist"
 ACTOR=UUID(int=1);COMPANY=UUID(int=2);SESSION=(ACTOR,COMPANY,"synthetic-only")
 rows=[dict(id=UUID(int=100+i),akar_id=UUID(int=200+i),tanggal=date(2026,12,17),nomor="JU-QA-"+str(i+1).zfill(3),referensi=("Referensi sintetis <script>nonaktif</script> "+"長い参照 "*40 if i==0 else "Referensi sintetis "+str(i+1)),aksi="balik" if i==1 else "buat",baris=[dict(akun="1100",debit=1234567890123+i,kredit=0),dict(akun="3000",debit=0,kredit=1234567890123+i)],nomor_jurnal="JU-QA-"+str(i+1).zfill(3),nomor_versi="Versi QA" if i==1 else "") for i in range(21)]
 class Identity:
@@ -38,7 +47,7 @@ def render(url):
  logical="/jurnal-umum" if path.startswith("/__qa__/") else path
  token=paging._current.set(paging.Preferences(size,logical,pairs))
  try:
-  with patch.dict(os.environ,{"LAJUR_POSTING_ENABLED":"1","LAJUR_JURNAL_MANUAL_ENABLED":"1","LAJUR_FRONTEND_DIST":str(OUT/"no-compiled-bundle")}),patch.object(db,"identitas",return_value=contextlib.nullcontext(Identity())),patch.object(db,"perusahaan",side_effect=blocked),header.page_context(logical):
+  with patch.dict(os.environ,{"LAJUR_POSTING_ENABLED":"1","LAJUR_JURNAL_MANUAL_ENABLED":"1","LAJUR_FRONTEND_DIST":str(DIST)}),patch.object(db,"identitas",return_value=contextlib.nullcontext(Identity())),patch.object(db,"perusahaan",side_effect=blocked),header.page_context(logical):
    if path=="/laporan":title="Laporan";content=catalog.content(SESSION,items,"","Semua")
    elif path=="/jurnal-umum":title="Jurnal Umum";content=view.listing(rows[(page-1)*size:(page-1)*size+size+1],page,general=True)
    elif path=="/jurnal-manual":title="Jurnal Manual";content=view.listing(rows[:size+1],page)
@@ -57,6 +66,9 @@ class Handler(BaseHTTPRequestHandler):
  def do_POST(self):self.send_error(405)
  def do_GET(self):
   requests.append(self.path)
+  file=compiled_assets.get(urlsplit(self.path).path)
+  if file is not None:
+   body=file.read_bytes();self.send_response(200);self.send_header("Content-Type","text/javascript" if file.suffix==".js" else "text/css");self.send_header("Content-Length",str(len(body)));self.end_headers();self.wfile.write(body);return
   try:body=render(self.path)
   except Exception as exc:
    self.send_error(500,type(exc).__name__);return
@@ -79,6 +91,7 @@ async def run(origin):
      try:
       page=await context.new_page();page.set_default_timeout(5000);page.set_default_navigation_timeout(15000);page.on("pageerror",lambda e:errors.append(str(e)))
       response=await page.goto(origin+"/laporan");assert response.status==200
+      await page.locator("#report-catalog .report-catalog").wait_for()
       await page.locator('#main-content a[href="/jurnal-umum"]').click();await page.wait_for_url(origin+"/jurnal-umum")
       panel=page.locator(".journal-report");await panel.wait_for()
       assert not await page.locator('#main-navigation a[href="/jurnal-umum"]').count()
@@ -108,6 +121,7 @@ async def run(origin):
       await back.focus();await page.keyboard.press("Enter");await page.wait_for_url("**/jurnal-umum*")
       await page.wait_for_function("(p)=>document.activeElement?.getAttribute('href')===p",arg=target,timeout=3000)
       await page.locator('#page-back').click();await page.wait_for_url("**/laporan*")
+      await page.locator("#report-catalog .report-catalog").wait_for()
       await page.wait_for_function("document.activeElement?.getAttribute('href')==='/jurnal-umum'",timeout=3000)
       await page.locator('#main-content a[href="/jurnal-umum"]').click()
       if width>760:
@@ -145,12 +159,15 @@ async def run(origin):
       checks.append(dict(width=width,theme=theme,case="print-media-existing-table",status="PASS"))
      finally:await context.close()
    assert not errors and not blocked_requests
-   result=dict(status="PASS_JOURNAL143_VISUAL_DELTA",source=subprocess.check_output(["git","rev-parse","HEAD"],text=True,cwd=ROOT).strip(),candidate_sha256=hashlib.sha256((ROOT/"rebuild/app/jurnal_umum_tampilan.py").read_bytes()).hexdigest(),checks=checks,errors=errors,blocked=blocked_requests,limits=["Actual source renderers and header scripts; declared in-memory read records only","Presentation detail uses unchanged legacy_detail, not protected generic handler/RLS proof","Loading/error fixtures exercise unchanged visual markup, not actual streaming failure timing","No frontend rebuild, full CI, DB/hosted writes or load","Print media CSS, not physical print or Safari/iPhone proof"])
+   result=dict(status="PASS_JOURNAL143_VISUAL_DELTA",source=subprocess.check_output(["git","rev-parse","HEAD"],text=True,cwd=ROOT).strip(),candidate_sha256=hashlib.sha256((ROOT/"rebuild/app/jurnal_umum_tampilan.py").read_bytes()).hexdigest(),checks=checks,errors=errors,blocked=blocked_requests,compiled_catalogue=build_metadata,limits=["Actual source renderers and header scripts; declared in-memory read records only","Presentation detail uses unchanged legacy_detail, not protected generic handler/RLS proof","Loading/error fixtures exercise unchanged visual markup, not actual streaming failure timing","Unchanged frontend artifact rebuilt for compiled-catalogue focus only; no frontend suite, full CI, DB/hosted writes or load","Print media CSS, not physical print or Safari/iPhone proof"])
    (OUT/"RESULT.json").write_text(json.dumps(result,indent=2))
    print("JOURNAL143_RESULT="+json.dumps(result),flush=True)
   finally:await browser.close()
 server=ThreadingHTTPServer(("127.0.0.1",0),Handler);thread=threading.Thread(target=server.serve_forever,daemon=True);thread.start()
 try:asyncio.run(run("http://127.0.0.1:"+str(server.server_port)))
+except BaseException as exc:
+ (OUT/"FAILURE.json").write_text(json.dumps(dict(type=type(exc).__name__,message=str(exc)[:1200],requests=requests)))
+ raise
 finally:
  server.shutdown();server.server_close();thread.join(timeout=5);assert not thread.is_alive()
  print("JOURNAL143_OWNED_SERVER_CLOSED_NO_DB_CREATED",flush=True)

@@ -44,7 +44,7 @@ jobs:
           import os,shutil
           from pathlib import Path
           root=Path(os.environ['RUNNER_TEMP']).resolve()
-          for name in ('journal143-browser',):
+          for name in ('journal143-browser','lajur-sales-ui-evidence'):
               p=root/name
               assert p.parent==root and not p.is_symlink()
               if p.is_dir():shutil.rmtree(p)
