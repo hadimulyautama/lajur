@@ -19,8 +19,11 @@ changed=set(subprocess.check_output(['git','diff','--name-only',BASE,'HEAD'],cwd
 assert changed<=allowed,sorted(changed-allowed)
 assert subprocess.check_output(['git','hash-object','rebuild/app/web.py'],cwd=ROOT,text=True).strip()=='ca35a59282eba8d979e0ec0a88296d3f53259bba'
 assert subprocess.check_output(['git','hash-object','rebuild/app/header_navigasi.py'],cwd=ROOT,text=True).strip()=='c1055ce592f90692c52f53b00a3ff63912a4166d'
-subprocess.run(['git','diff','--exit-code','1cea7760831655d0cbb5aaf341faafdad8a45f8d','HEAD','--','frontend'],cwd=ROOT,check=True)
+subprocess.run(['git','diff','--exit-code','1cea7760831655d0cbb5aaf341faafdad8a45f8d','HEAD','--','frontend',':(exclude)frontend/src/dashboard/dashboard.css'],cwd=ROOT,check=True)
 subprocess.run(['git','diff','--exit-code','2a4c3adb3407a8021d0ee89ce6d91fb42799f9e0','HEAD','--','rebuild/app'],cwd=ROOT,check=True)
+for evidence_commit in('1cea7760831655d0cbb5aaf341faafdad8a45f8d','2a4c3adb3407a8021d0ee89ce6d91fb42799f9e0'):
+ subprocess.run(['git','cat-file','-e',evidence_commit+'^{commit}'],cwd=ROOT,check=True)
+ subprocess.run(['git','merge-base','--is-ancestor',evidence_commit,'HEAD'],cwd=ROOT,check=True)
 OUT.mkdir(mode=0o700);BUILD.mkdir()
 producer='lajur-ui147-'+uuid.uuid4().hex
 shell="""set -eu
@@ -93,84 +96,47 @@ async def verify(origin):
  async with async_playwright()as pw:
   browser=await pw.chromium.launch(headless=True,executable_path=os.environ['CHROME_BIN'])
   try:
-   for width in(360,390):
+   for width in(1366,768,360,390):
     for theme in('light','dark'):
      context=await browser.new_context(viewport=dict(width=width,height=900),service_workers='block')
      await context.add_init_script('localStorage.setItem("lajur.theme.v1",'+json.dumps(theme)+')')
-     api_calls=[]
+     calls=[]
      async def route_request(route,request):
       u=urlsplit(request.url)
       if u.scheme+'://'+u.netloc!=origin or request.method!='GET':
        blocked_requests.append(request.method+' '+u.path);await route.abort();return
       if u.path=='/api/v1/accounting/reports/bootstrap':
-       api_calls.append(u.path)
-       await route.fulfill(status=200,json=dict(api_version='1',actor_id=str(ACTOR),company_id=str(COMPANY),company_name='Perusahaan Uji Sintetis',csrf_token='synthetic',today='2026-12-17',capabilities=dict(read=True,write=False)));return
+       calls.append(u.path);await route.fulfill(status=200,json=dict(api_version='1',actor_id=str(ACTOR),company_id=str(COMPANY),company_name='Perusahaan Uji Sintetis',csrf_token='synthetic',today='2026-12-17',capabilities=dict(read=True,write=False)));return
       if u.path=='/api/v1/accounting/reports/snapshot':
-       api_calls.append(u.path);await route.fulfill(status=200,json=snapshot(u.query));return
+       calls.append(u.path);await route.fulfill(status=200,json=snapshot(u.query));return
       await route.continue_()
      await context.route('**/*',route_request)
      page=await context.new_page();page.set_default_timeout(6000);page.on('pageerror',lambda e:errors.append(str(e)))
-     async def menu_link(path):
-      toggle=page.locator('#menu-toggle')
-      if await toggle.is_visible():
-       await toggle.click();await page.locator('#navigation-dialog[open]').wait_for()
-       link=page.locator('#drawer-navigation a[href="'+path+'"]')
-      else:link=page.locator('#main-navigation a[href="'+path+'"]')
-      await link.focus();await page.keyboard.press('Enter');await page.wait_for_url(origin+path)
      try:
-      r=await page.goto(origin+'/beranda');assert r.status==200
+      response=await page.goto(origin+'/beranda');assert response.status==200
       await page.get_by_text('Rp175,00',exact=True).first.wait_for()
-      toggle=page.locator('#theme-toggle')
-      assert await toggle.get_attribute('aria-checked')==str(theme=='dark').lower()
       assert await page.evaluate('document.documentElement.dataset.theme')==theme
-      await toggle.click()
-      other='light'if theme=='dark'else'dark'
-      assert await page.evaluate('document.documentElement.dataset.theme')==other
-      assert await toggle.get_attribute('aria-checked')==str(other=='dark').lower()
-      assert await page.evaluate('localStorage.getItem("lajur.theme.v1")')==other
-      await toggle.click()
-      assert await toggle.get_attribute('aria-checked')==str(theme=='dark').lower()
-      account=page.locator('.account-menu');summary=account.locator('summary')
-      await summary.click();assert await account.get_attribute('open')is not None
-      await page.keyboard.press('Escape')
-      assert await account.get_attribute('open')is None
-      assert await summary.evaluate('(e)=>e===document.activeElement')
-      await summary.click();await page.locator('.dashboard-cash-footer>span').click()
-      assert await account.get_attribute('open')is None
-      quick=page.locator('#quick-menu')
-      if await quick.count():
-       if width<=760:
-        assert not await quick.is_visible(),'Mobile toolbar quick menu must remain hidden'
-       elif width<=1100:
-        assert await quick.is_visible()
-        assert await quick.get_attribute('open')is None
-        await quick.locator('summary').first.click()
-        assert await quick.get_attribute('open')is not None
-        await page.keyboard.press('Escape')
-        assert await quick.get_attribute('open')is None
-        assert await quick.locator('summary').first.evaluate('(e)=>e===document.activeElement')
-       else:assert await quick.get_attribute('open')is not None
-      assert len(api_calls)==2,api_calls
+      assert await page.locator('#theme-toggle').get_attribute('aria-checked')==str(theme=='dark').lower()
+      assert len(calls)==2
+      selector='.dashboard-heading p:not(.dashboard-eyebrow),.dashboard-note,.dashboard-section-head>span,.dashboard-priority p,.dashboard-period,.dashboard-movement dt,.dashboard-invoice .dashboard-eyebrow,.dashboard-missing,.dashboard-marker'
+      ratios=await page.locator(selector).evaluate_all("""es=>{
+       const rgb=s=>{const n=s.match(/[0-9.]+/g)?.map(Number);if(!n||n.length<3)throw Error('Unparsed color '+s);return n};
+       const lum=rgb=>rgb.slice(0,3).map(v=>v/255).map(v=>v<=0.04045?v/12.92:Math.pow((v+0.055)/1.055,2.4)).reduce((s,v,i)=>s+v*[0.2126,0.7152,0.0722][i],0);
+       return es.map(e=>{let parent=e,bg;while(parent){const c=rgb(getComputedStyle(parent).backgroundColor);if(c.length<4||c[3]>=0.999){bg=c;break;}parent=parent.parentElement;}if(!bg)throw Error('No opaque background');const color=rgb(getComputedStyle(e).color),a=lum(color),b=lum(bg);return {class:e.className||e.tagName,foreground:color,background:bg,ratio:(Math.max(a,b)+0.05)/(Math.min(a,b)+0.05)}});
+      }""")
+      assert len(ratios)>=12
+      assert min(x['ratio']for x in ratios)>=4.5,ratios
       assert await page.locator('h1').count()==1
       assert await page.evaluate('document.documentElement.scrollWidth<=innerWidth+1')
-      await page.screenshot(path=str(OUT/(str(width)+'-'+theme+'-toolbar.png')),full_page=True)
-      checks.append(dict(width=width,theme=theme,case='toolbar-theme-persist-account-Escape-outside-quick',status='PASS'))
-      await menu_link('/pengaturan')
-      await page.get_by_text('Belum ada pengaturan yang tersedia.',exact=True).wait_for()
-      assert await page.locator('#theme-toggle').get_attribute('aria-checked')==str(theme=='dark').lower()
-      await menu_link('/beranda')
-      await page.get_by_text('Rp175,00',exact=True).first.wait_for()
-      assert await page.locator('#theme-toggle').get_attribute('aria-checked')==str(theme=='dark').lower()
-      assert len(api_calls)==4,api_calls
-      assert await page.locator('h1').count()==1
-      checks.append(dict(width=width,theme=theme,case='settings-Beranda-keyboard-menu-after-toolbar-init',status='PASS'))
+      await page.screenshot(path=str(OUT/(str(width)+'-'+theme+'-palette.png')),full_page=True)
+      checks.append(dict(width=width,theme=theme,case='theme-aware-notes-labels-and-unavailable-text',status='PASS',minimum_contrast=min(x['ratio']for x in ratios),measurements=ratios))
      except BaseException:
       await page.screenshot(path=str(OUT/(str(width)+'-'+theme+'-failure.png')),full_page=True)
-      (OUT/'partial.json').write_text(json.dumps(dict(checks=checks,api_calls=api_calls,errors=errors)))
+      (OUT/'partial.json').write_text(json.dumps(dict(checks=checks,errors=errors)))
       raise
      finally:await context.close()
    assert not errors and not blocked_requests
-   return dict(status='PASS_TOOLBAR_UI147_DELTA',checks=checks,build=metadata,component_tests_run=0,reused=dict(source='1cea7760831655d0cbb5aaf341faafdad8a45f8d',combined_run=49984135285,visual_cases=40,component_cases=6,frontend_identical_verified=True,toolbar_partial_run=49985509245,toolbar_partial_artifact=17085126843,toolbar_partial_source='2a4c3adb3407a8021d0ee89ce6d91fb42799f9e0',toolbar_cases=8,toolbar_profiles=['1366/light','1366/dark','768/light','768/dark'],application_identical_verified=True),requests=seen,errors=errors,blocked_requests=blocked_requests,limits=['Synthetic identity and API DTOs; no PostgreSQL financial/authentication proof','Only changed toolbar behavior and affected menu navigation rechecked; prior content-state and financial-summary presentation proofs reused','No real service latency/capacity measurement'])
+   return dict(status='PASS_PALETTE_UI147_DELTA',checks=checks,build=metadata,component_tests_run=0,reused=dict(combined_source='1cea7760831655d0cbb5aaf341faafdad8a45f8d',combined_run=49984135285,content_and_layout_cases=40,component_cases=6,frontend_except_palette_identical_verified=True,toolbar_desktop_tablet_run=49985509245,toolbar_desktop_tablet_artifact=17085126843,toolbar_desktop_tablet_cases=8,toolbar_mobile_run=49986012473,toolbar_mobile_artifact=17084808702,toolbar_mobile_cases=8,application_identical_verified=True),errors=errors,blocked_requests=blocked_requests,limits=['Synthetic identity and GET DTOs, not financial/authentication proof','Palette contrast only newly tested; content/layout/toolbar behavior reused under exact source binding','Computed text contrast on flat surfaces; no claim of exhaustive accessibility or service latency'])
   finally:await browser.close()
 server=None;thread=None;result=None
 try:
