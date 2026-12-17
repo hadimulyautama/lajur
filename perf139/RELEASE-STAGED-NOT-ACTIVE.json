@@ -1,0 +1,44 @@
+{
+  "status": "MERGED_STAGED_NOT_RELEASED",
+  "pr": 129,
+  "commit": "1aa786df4a9736868bdf520b08010e4b92676171",
+  "tested_tree": "14967bcfe3184fde6261a005e86f1f1b46a95a30",
+  "qa": {
+    "targeted": 49959340047,
+    "native": 49961192479,
+    "official_review": "+1/no suggestions on exact source",
+    "measured_content_complete": 192,
+    "warmups_complete": 64,
+    "baseline_errors": 0,
+    "candidate_errors": 0,
+    "fixtures_removed": true
+  },
+  "patch": {
+    "id": "2d0a7fb3-efa7-4647-bd8d-dea6d838824a",
+    "status": "STAGED",
+    "change_count": 1,
+    "destructive": false,
+    "service": "f5691230-a590-4b31-aa3a-374a4d10633c",
+    "field": "source.commitSha",
+    "from": "de47b740961d0a3d24329bf6a5f2ce073f7ec408",
+    "to": "1aa786df4a9736868bdf520b08010e4b92676171"
+  },
+  "accept": {
+    "result": "tool aborted by user before a returned apply receipt",
+    "receipt": null,
+    "retried": false
+  },
+  "railway_readback": {
+    "active_deployment": "f10e0d4f-ba0a-461c-96e3-4fd2af2a19f1",
+    "active_commit": "de47b740961d0a3d24329bf6a5f2ce073f7ec408",
+    "status": "SUCCESS",
+    "inflight_new_deployment": false
+  },
+  "limits": [
+    "No runtime129 success/health claimed until actual deploy",
+    "No staging/migration/test/merge repeated",
+    "No full CI or hosted load/write",
+    "Overall busy-capacity audit open"
+  ],
+  "next": "Clarify continuation of official platform approval after aborted accept; retain exact original patch. No new patch or alternate approval route."
+}
