@@ -1,0 +1,274 @@
+{
+  "status": "RELEASED",
+  "release": 131,
+  "verified_at": "2026-12-17 06:06:21 UTC",
+  "repository": "hadimulyautama/lajur",
+  "pr": "https://github.com/hadimulyautama/lajur/pull/131",
+  "candidate": "e0e415dbb9d0d6d8ae9f01e17997821a6796dd99",
+  "commit": "49eda03414f1db2ba9365f86513ead0f6b2eef83",
+  "tree": "2d9f30b3a3ef1acdbfaff0363cf13582e872b5e0",
+  "merge_tree_equals_tested_tree": true,
+  "railway": {
+    "project": "5518c07b-e1c9-4876-ae5c-89ac304ca476",
+    "environment": "d88245f4-e0cc-4040-83ea-4ea6406ff50b",
+    "service": "f5691230-a590-4b31-aa3a-374a4d10633c",
+    "deployment": "8c9adc4d-e52c-4ac6-bebc-aa9440cbbaff",
+    "status": "SUCCESS",
+    "replicas": "1/1 online",
+    "pending_work": [],
+    "staged": null,
+    "warnings": 0,
+    "criticals": 0,
+    "patch": "6959e276-c491-4fc6-adfe-4e006ce31e70",
+    "changes": "one web commit pin only; no DB/env/service/resource changes"
+  },
+  "url": "https://lajur-beta-lajur-pg187-build-qa.up.railway.app/beranda",
+  "schema": "0076 unchanged by this UI-only release; no migration/data restore performed",
+  "qa": {
+    "required_run": 49987345429,
+    "selected_units": 125,
+    "required_sales_ui": "PASS",
+    "palette_run": 49987338472,
+    "palette_cases": 8,
+    "light_minimum_contrast": 5.700721900900066,
+    "dark_minimum_contrast": 7.613376410752426,
+    "reused_combined_cases": 40,
+    "reused_component_cases": 6,
+    "reused_model_entry_cases": 37,
+    "reused_toolbar_cases": 16,
+    "old_failed_whole_runs_relabelled": false,
+    "full_ci": "NOT RUN",
+    "review": {
+      "state": {
+        "code_review": {
+          "commit_sha": "e0e415dbb9d0d6d8ae9f01e17997821a6796dd99",
+          "has_any_findings": false,
+          "has_unresolved_findings": false,
+          "status": "completed"
+        },
+        "security_review": {
+          "commit_sha": null,
+          "has_any_findings": null,
+          "has_unresolved_findings": null,
+          "status": null
+        }
+      },
+      "summary_url": "https://github.com/hadimulyautama/lajur/pull/131#issuecomment-7794925480",
+      "receipt_url": "https://github.com/hadimulyautama/lajur/pull/131#issuecomment-7796722303",
+      "receipt_body": "<!-- codex-review-receipt:v1 -->\n\nCodex Review: Didn't find any major issues. Nice work!\n\n**Reviewed commit:** `e0e415dbb9`\n\n<details> <summary>ℹ️ About Codex in GitHub</summary>\n<br/>\n\n[Your team has set up Codex to rev"
+    }
+  },
+  "live_smoke": {
+    "https_health": "ok, HTTP200",
+    "authenticated_session_reused": true,
+    "new_login_requested": false,
+    "dashboard": "mounted, cash source ready, one H1, two invoice unavailable states, no overflow, theme state synchronized",
+    "settings": "single informative empty state, one H1, no input/forms",
+    "journal": "Laporan→Jurnal Umum→detail→Back observed; new columns; one visible streamed report; no duplicate sidebar; Manual retained",
+    "browser": "cloud desktop Chrome; mobile Chromium native fixture, not live Safari",
+    "business_data_saved": false,
+    "business_values_in_evidence": false,
+    "asset_names": [
+      "dashboard-DxFxpnHd.css",
+      "dashboard-C94ONDlC.js"
+    ],
+    "asset_delta": {
+      "removed": [
+        "/static/lajur/assets/dashboard-BHvKbyhm.css",
+        "/static/lajur/assets/dashboard-VT3oWC2v.js"
+      ],
+      "added": [
+        "/static/lajur/assets/dashboard-C94ONDlC.js",
+        "/static/lajur/assets/dashboard-DxFxpnHd.css"
+      ],
+      "changed": [],
+      "same": 31
+    },
+    "http_statuses": [
+      [
+        "2026-12-17 06:03:48.828",
+        "GET",
+        "/api/v1/accounting/reports/snapshot",
+        "200"
+      ],
+      [
+        "2026-12-17 06:03:48.223",
+        "GET",
+        "/api/v1/accounting/reports/bootstrap",
+        "200"
+      ],
+      [
+        "2026-12-17 06:03:46.386",
+        "GET",
+        "/beranda",
+        "200"
+      ],
+      [
+        "2026-12-17 06:03:44.997",
+        "GET",
+        "/jurnal-umum",
+        "200"
+      ],
+      [
+        "2026-12-17 06:03:32.346",
+        "GET",
+        "/api/v1/accounting/reports/snapshot",
+        "200"
+      ],
+      [
+        "2026-12-17 06:03:31.876",
+        "GET",
+        "/api/v1/accounting/reports/bootstrap",
+        "200"
+      ],
+      [
+        "2026-12-17 06:03:30.858",
+        "GET",
+        "/beranda",
+        "200"
+      ],
+      [
+        "2026-12-17 06:02:57.960",
+        "GET",
+        "/jurnal-umum",
+        "200"
+      ],
+      [
+        "2026-12-17 06:02:56.177",
+        "GET",
+        "/laporan",
+        "200"
+      ],
+      [
+        "2026-12-17 06:02:21.282",
+        "GET",
+        "/pengaturan",
+        "200"
+      ],
+      [
+        "2026-12-17 06:01:58.690",
+        "GET",
+        "/api/v1/accounting/reports/snapshot",
+        "200"
+      ],
+      [
+        "2026-12-17 06:01:57.053",
+        "GET",
+        "/api/v1/accounting/reports/bootstrap",
+        "200"
+      ],
+      [
+        "2026-12-17 06:01:54.370",
+        "GET",
+        "/beranda",
+        "200"
+      ],
+      [
+        "2026-12-17 06:01:43.667",
+        "GET",
+        "/health",
+        "200"
+      ]
+    ]
+  },
+  "workers": {
+    "startup_scans": [
+      {
+        "name": "aset62",
+        "selected_zero": true,
+        "committed_zero": true,
+        "failed_zero": true,
+        "timed_out": false,
+        "complete": true
+      },
+      {
+        "name": "prepaid41",
+        "selected_zero": true,
+        "committed_zero": true,
+        "failed_zero": true,
+        "timed_out": false,
+        "complete": true
+      },
+      {
+        "name": "biaya58",
+        "selected_zero": true,
+        "committed_zero": true,
+        "failed_zero": true,
+        "timed_out": false,
+        "complete": true
+      },
+      {
+        "name": "recurring41",
+        "selected_zero": true,
+        "committed_zero": true,
+        "failed_zero": true,
+        "timed_out": false,
+        "complete": true
+      }
+    ],
+    "limit": "Four completed scans with zero selected/committed, not proof of positive due posting"
+  },
+  "cleanup": {
+    "native_server_compiled_dist_containers_and_venv": "PASS",
+    "new_database_fixtures": 0,
+    "local_runtime_fixtures": 0,
+    "preserved": "Two private synthetic QA evidence archives, not active fixtures",
+    "heavy_test_slot": "FREE; Actions runs completed"
+  },
+  "evidence": [
+    {
+      "id": "libfile_fde3_f-131af65ad954819191469e35d4f6acf0_97f143682cdc8191895645f28a6c24f3",
+      "sha256": "18b273aa7a746f44f0b58dfdcda6dd3ffed0b89ff3eb60c61330a421c1ed6e41",
+      "bytes": 2888136
+    },
+    {
+      "id": "libfile_fde3_f-b2f1bdc78ac081919cfc44a7f61ea4c0_97f143682cdc8191895645f28a6c24f3",
+      "sha256": "e48eeac85e5fc8168f6503d3d509ba343291ded538ac74daa94993738d46ad19",
+      "bytes": 1277588
+    }
+  ],
+  "limits": [
+    "Invoice/due/draft aggregates without a verified source remain unavailable",
+    "Synthetic GET/identity fixtures do not certify financial posting/PostgreSQL authentication",
+    "No hosted write/load test or new capacity/latency claim",
+    "Scope is this combined UI release; remaining performance work is separate"
+  ],
+  "rollback": {
+    "application": "ac34b96153e8168e0cb57c0c4d8d7ed950608db5",
+    "plan": "Restore previous web source pin and compiled assets via official Railway stage/approval; no DB restore",
+    "executed": false
+  },
+  "merge_push_workflows": {
+    "source": "automatic synchronize of existing umbrella PR#101 (release branch→old main), not PR#131 delta",
+    "base": "4a68bf6886c7cce4097dd91e615b50ed23d32c46",
+    "total": 25,
+    "counts": {
+      "skipped": 21,
+      "failure": 3,
+      "success": 1
+    },
+    "active": 0,
+    "failed": [
+      {
+        "run": 49988051105,
+        "name": "worker metadata profile100",
+        "cause": "Exact five-path guard compares the old umbrella base with the whole accumulated release branch; guard rejects the larger diff. No profile output created, secondary upload failure.",
+        "status": "DIAGNOSED_GUARD_SCOPE"
+      },
+      {
+        "run": 49988051107,
+        "name": "umbrella targeted-units",
+        "cause": "test_metadata_catalogue111 has3 errors: Incomplete public catalogue probe set. Not a failing PR#131 package unit; old fixture/validator source untouched by UI delta.",
+        "status": "NEEDS_SCOPED_FIXTURE_FOLLOWUP; no baseline rerun"
+      },
+      {
+        "run": 49988051066,
+        "name": "Penawaran native core browser",
+        "cause": "20 completed login/create/edit/history/cancel/delete UI cases recorded. Final assertion App leaked database connections checks all physical connections closed before its finally cleanup; pool/fixture lifecycle compatibility needs review. Not evidence of a Beta leak.",
+        "status": "NEEDS_SCOPED_LIFECYCLE_FOLLOWUP; no rerun",
+        "artifact": 17085498145
+      }
+    ],
+    "limits": "These runs remain failed. They were not bypassed, relabelled, rerun, disabled or used to claim global CI success. PR#131's exact delta gates and independent review passed; runtime source outside UI is unchanged from#130. No CI full suite manually invoked."
+  }
+}

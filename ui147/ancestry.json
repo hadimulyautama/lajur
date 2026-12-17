@@ -1,0 +1,52 @@
+[
+  {
+    "base": "1cea7760831655d0cbb5aaf341faafdad8a45f8d",
+    "merge_base": "1cea7760831655d0cbb5aaf341faafdad8a45f8d",
+    "status": "ahead",
+    "ahead_by": 4,
+    "behind_by": 0,
+    "total_commits": 4,
+    "commits": [
+      {
+        "sha": "6a323fb7f63c26eef4c68b47a1bef8940d7beb8c",
+        "parents": [
+          "1cea7760831655d0cbb5aaf341faafdad8a45f8d"
+        ]
+      },
+      {
+        "sha": "1af0e463b6f3880b207e4a809319b369d8c91820",
+        "parents": [
+          "6a323fb7f63c26eef4c68b47a1bef8940d7beb8c"
+        ]
+      },
+      {
+        "sha": "2a4c3adb3407a8021d0ee89ce6d91fb42799f9e0",
+        "parents": [
+          "1af0e463b6f3880b207e4a809319b369d8c91820"
+        ]
+      },
+      {
+        "sha": "5b44c16a79ea194ba4c6408e55194c1b204ed810",
+        "parents": [
+          "2a4c3adb3407a8021d0ee89ce6d91fb42799f9e0"
+        ]
+      }
+    ]
+  },
+  {
+    "base": "2a4c3adb3407a8021d0ee89ce6d91fb42799f9e0",
+    "merge_base": "2a4c3adb3407a8021d0ee89ce6d91fb42799f9e0",
+    "status": "ahead",
+    "ahead_by": 1,
+    "behind_by": 0,
+    "total_commits": 1,
+    "commits": [
+      {
+        "sha": "5b44c16a79ea194ba4c6408e55194c1b204ed810",
+        "parents": [
+          "2a4c3adb3407a8021d0ee89ce6d91fb42799f9e0"
+        ]
+      }
+    ]
+  }
+]
