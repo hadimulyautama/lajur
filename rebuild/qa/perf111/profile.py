@@ -254,11 +254,12 @@ def host():
  # PERF137 successor scope explicitly requested for official review on 17 Dec2026.
  # The old PERF111 BASE110 allowlist is preserved in its immutable commit09b95c4.
  # This is a new exact source127 experiment, not an allowlist relaxation for arbitrary code.
- allowed={'rebuild/app/next110_registry.sql','rebuild/app/next110_startup.py','rebuild/qa/perf111/profile.py','docs/qa/perf137/REVIEW.md'}
+ allowed={'rebuild/app/next110_registry.sql','rebuild/app/next110_startup.py','rebuild/tools/next110_ap_bundle.py','rebuild/tools/next110_registry76_installer.sql','rebuild/qa/perf111/profile.py','docs/qa/perf137/REVIEW.md'}
  assert changed==allowed
- for path in ('rebuild/qa/perf111/profile.py','rebuild/app/next110_startup.py'):
+ for path in ('rebuild/qa/perf111/profile.py','rebuild/app/next110_startup.py','rebuild/tools/next110_ap_bundle.py'):
   import ast
   ast.parse((ROOT/path).read_text(),filename=path)
+ assert digest((ROOT/'rebuild/tools/next110_registry76_installer.sql').read_bytes())=='1a6fdbb5b84aba51e4a6a311d560a4142b35756fb81c3f130f6a6c4a41bb06f3'
  from hashlib import sha1
  def blob(path):
   data=(ROOT/path).read_bytes()

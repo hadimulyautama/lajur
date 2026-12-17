@@ -32,3 +32,22 @@ No full CI, no production fixtures or timeout/control changes.
 Rollback is application-only to verified127 with schema76 unchanged.
 Native authorization and independent code review remain separate gates.
 No deployment in this diagnostic push. No auto-merge.
+
+## Exact compatibility delta after first build gate
+Run49950409185 stopped before fixture creation: the optimized client guard also
+changed renderer output and correctly failed the original immutable76 checksums.
+Nothing was tested or installed. Cleanup passed; no data fixture existed.
+Do NOT change Dockerfile pins, startup76, approved DDL or checksum checks.
+
+Two additional product files are now submitted for official review:
+- next110_registry76_installer.sql: verbatim original source127 registry query;
+- next110_ap_bundle.py: for the exact already-sealed after.REGISTRY_SQL condition
+only, substitute the byte-pinned original installer query during immutable76
+rendering. Keep expected hash, parameters, all source76 conditions and all other
+queries exactly unchanged. Verify both original manifest/SQL checksums through
+the unchanged actual Docker build. Application startup uses optimized query.
+
+Successor harness allowlist is exactly these4product+profile+thisdoc (6files);
+all runtime/control files outside those remain equal to127. The initial failed
+build is retained and not relabeled as pass. This compatibility correction is
+necessary to keep the approved installer unchanged, not a change in DB policy.
