@@ -82,6 +82,40 @@ def editor(root,values,accounts,*,kind='buat',error='',uncertain=False,before=No
         body+='</tbody></table></div></details>'
     body+='<section class="journal-impact"><h3>Dampak sebelum Simpan</h3><p data-journal-total aria-live="polite">Debit dan kredit harus seimbang. Seluruh baris dibukukan sekaligus setelah Simpan berhasil.</p><noscript><p>Keseimbangan diperiksa saat Simpan; jika tidak valid, isian tetap dan tidak ada jurnal sebagian.</p></noscript></section><div class="journal-actions"><button name="aksi" value="simpan" data-journal-save>Simpan'+(' Perubahan' if kind=='ubah' else '')+'</button><a href="'+(BASE+'/'+str(root) if kind=='ubah' else BASE)+'">Batal</a></div></form></section>'
     return head+body+isian_tanggal.SCRIPT+CLIENT+(ERROR_FOCUS if error else '')
+REPORT_STYLE="""<style>
+.journal-report{min-width:0;max-width:100%;box-sizing:border-box}
+.journal-report[aria-busy="true"] .list-paging [role="status"]{position:absolute;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap;border:0}
+.journal-report-note{margin:0 0 18px;max-width:84ch;color:var(--muted,#53665b);font-size:13px;line-height:1.6}
+.journal-report .table-wrap{max-width:100%;overflow-x:auto}
+.journal-report .journal-list{width:100%;min-width:620px;border-collapse:collapse}
+.journal-report .journal-list th{font-size:12px;color:var(--muted,#53665b);font-weight:650;text-align:left;background:var(--soft,#edf3ee);padding:12px 14px;border-bottom:1px solid var(--line,#d4dfd7)}
+.journal-report .journal-list td{padding:14px;border-bottom:1px solid var(--line,#d4dfd7);vertical-align:top;line-height:1.5}
+.journal-report .journal-list th:last-child,.journal-report .journal-list td:last-child{text-align:right}
+.journal-report .journal-list td:nth-child(3){white-space:nowrap;font-variant-numeric:tabular-nums}
+.journal-report .transaction-desktop>a{display:inline-flex;align-items:center;min-height:44px;font-weight:650;overflow-wrap:anywhere;text-underline-offset:4px}
+.journal-report .transaction-desktop>a:focus-visible{outline:3px solid var(--focus,#28754e);outline-offset:3px}
+.journal-report .journal-status{font-size:12px;line-height:1.5;color:var(--ink,#1b3027);background:var(--soft,#edf3ee);border-color:var(--line,#d4dfd7)}
+.journal-report .journal-report-caption{position:absolute!important;width:1px!important;height:1px;padding:0;margin:-1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap;border:0}
+.journal-report-state{min-height:144px;display:flex;flex-direction:column;justify-content:center;gap:8px;text-align:center;color:var(--muted,#53665b);padding:18px;box-sizing:border-box;line-height:1.6}
+.journal-report-state strong{font-size:14px;color:var(--ink,#1b3027);font-weight:650}
+.journal-report .list-paging{border-top:1px solid var(--line,#d4dfd7);padding-top:16px;margin:18px 0 0}
+@media screen and (max-width:760px){
+ .journal-report{padding:14px}
+ .journal-report-note{margin-bottom:14px}
+ .journal-report .table-wrap{overflow:visible}
+ .journal-report .transaction-mobile-card{grid-template-columns:minmax(0,1fr);gap:8px;padding:14px;min-height:0}
+ .journal-report .transaction-mobile-card>span{grid-column:1/-1;text-align:left}
+ .journal-report .transaction-party{font-size:14px;font-weight:700}
+ .journal-report .transaction-amount{font-size:18px}
+ .journal-report .transaction-number,.journal-report .transaction-balance{white-space:normal;overflow-wrap:anywhere;word-break:normal}
+ .journal-report .transaction-meta{gap:8px}
+ .journal-report .journal-report-state-row,.journal-report .journal-report-state-row>td{display:block;padding:0;border:0}
+ .journal-report .list-paging form{align-items:end}
+}
+@media print{
+ .journal-report .journal-report-caption{position:static!important;width:auto!important;height:auto;clip-path:none;margin:0 0 12px;white-space:normal}
+}
+</style>"""
 LIST_HEAD='<thead><tr><th scope="col">Nomor</th><th scope="col">Referensi</th><th scope="col">Tanggal</th><th scope="col">Jumlah</th></tr></thead>'
 def list_actions():
     from .jurnal_berulang_gate import configured as recurring_enabled
@@ -91,7 +125,11 @@ def list_actions():
 def listing(rows,page,*,loading=False,general=False):
     listing_base='/jurnal-umum' if general else BASE
     note='Seluruh jurnal yang sudah dibukukan, termasuk jurnal manual, transaksi modul dan pembalik. Ubah/Hapus dilakukan dari transaksi asal.' if general else 'Jurnal yang diinput sendiri serta draf lama yang belum diposting. Draf tidak mengubah saldo.'
-    body=STYLE+mobile.STYLE+'<section class="panel">'+('' if general else list_actions())+'<p>'+note+' Jumlah adalah total debit jurnal, bukan nominal faktur atau saldo bersih.</p><div class="table-wrap"><table class="journal-table journal-list" data-transaction-list data-list-primary><caption>'+('Jurnal Umum' if general else 'Jurnal Manual')+'</caption>'+LIST_HEAD+'<tbody>'
+    panel=('<section class="panel journal-report" aria-label="Daftar Jurnal Umum"'+(' aria-busy="true"' if loading else '')+'>') if general else '<section class="panel">'
+    caption='<caption class="journal-report-caption">Jurnal Umum</caption>' if general else '<caption>Jurnal Manual</caption>'
+    headings=LIST_HEAD.replace('>Nomor<','>Nomor jurnal<').replace('>Jumlah<','>Total debit<') if general else LIST_HEAD
+    note_html='<p'+(' class="journal-report-note"'if general else'')+'>'+note+' Jumlah adalah total debit jurnal, bukan nominal faktur atau saldo bersih.</p>'
+    body=STYLE+mobile.STYLE+(REPORT_STYLE if general else '')+panel+('' if general else list_actions())+note_html+'<div class="table-wrap"><table class="journal-table journal-list" data-transaction-list data-list-primary>'+caption+headings+'<tbody>'
     for r in rows[:list_size()]:
         legacy=r.get('jenis')=='lama';draft=r['aksi']=='draf'
         path=('/jurnal/'+str(r['id'])) if general else BASE+('/draf/' if legacy else '/')+str(r['akar_id'])
@@ -102,8 +140,12 @@ def listing(rows,page,*,loading=False,general=False):
         first='<a href="'+path+'">'+e(label)+'</a>'+identity+'<span class="journal-status">'+status+'</span>'+('<small class="journal-status">Versi '+e(r['nomor_versi'])+'</small>' if r.get('nomor_versi') and r['nomor_versi']!=r['nomor'] else '')
         cells=[first,e(r['referensi'] or '—'),e(tanggal_tampil(r['tanggal']) if r['tanggal'] else 'Belum ditentukan'),(money(total) if total is not None else 'Periksa isian',{'class':'number'})]
         extra=('Jurnal '+str(r['nomor_jurnal'])if r.get('nomor_jurnal')and r['nomor_jurnal']!=r.get('nomor')else'')
-        body+=mobile.row(cells,day=r['tanggal'],url=path,number=label,party=r['referensi']or'Jurnal tanpa referensi',amount=money(total)if total is not None else'Periksa isian',status=status,status_kind='warning'if draft else'danger'if r['aksi']=='hapus'else'neutral',marker='Total debit jurnal',balance=extra)
-    if not rows and not loading:body+='<tr><td colspan="4">Belum ada jurnal.</td></tr>'
+        if general and r.get('nomor_versi') and r['nomor_versi']!=r.get('nomor'):extra+=(' · 'if extra else'')+'Versi '+str(r['nomor_versi'])
+        body+=mobile.row(cells,day=r['tanggal'],url=path,number=('Referensi: '+r['referensi']if r['referensi']else'Tanpa referensi')if general else label,party=label if general else r['referensi']or'Jurnal tanpa referensi',amount=money(total)if total is not None else'Periksa isian',status=status,status_kind='warning'if draft else'danger'if r['aksi']=='hapus'else'neutral',marker='Total debit jurnal',balance=extra)
+    if general and not rows and not loading:
+        state='<strong>Belum ada jurnal terposting.</strong><span>Jurnal yang sudah dibukukan akan tampil di sini.</span>'
+        body+='<tr class="journal-report-state-row" data-list-decoration="state"><td colspan="4"><div class="journal-report-state" role="status">'+state+'</div></td></tr>'
+    elif not rows and not loading:body+='<tr><td colspan="4">Belum ada jurnal.</td></tr>'
     return body+'</tbody></table></div>'+mobile.SCRIPT+list_controls(listing_base,page,len(rows)>list_size(),count=len(rows),loading=loading)+'</section>'
 
 
