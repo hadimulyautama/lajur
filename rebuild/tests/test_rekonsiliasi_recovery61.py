@@ -6,6 +6,8 @@ from contextlib import nullcontext
 from uuid import uuid4
 from unittest.mock import patch
 import unittest
+from html.parser import HTMLParser
+from urllib.parse import urlsplit,parse_qs
 import psycopg
 from app import rekonsiliasi_bank_web as r,rekonsiliasi_bank_tampilan as view,header_navigasi
 
@@ -59,7 +61,28 @@ class Recovery(unittest.TestCase):
   self.assertNotIn('belum tersedia di Beta',html)
   self.assertIn('Memuat bukti',html)
   self.assertNotIn(' · Nonaktif',html)
-  self.assertIn('aria-current="page" href="/kas-bank/1130/rekonsiliasi?sisi=jurnal"',html)
+  self.assertIn('aria-current="page" href="/kas-bank/1130/rekonsiliasi?sisi=jurnal&status=semua&per_page=20&history_page=1"',html)
   self.assertIn('status|sisi|akun',header_navigasi.SCRIPT)
+
+ def test_side_tabs_preserve_filters_and_reset_results_page(self):
+  class Tabs(HTMLParser):
+   def __init__(self):super().__init__();self.inside=False;self.links=[]
+   def handle_starttag(self,tag,attrs):
+    attrs=dict(attrs)
+    if tag=='nav' and attrs.get('aria-label')=='Bukti rekonsiliasi':self.inside=True
+    if self.inside and tag=='a':self.links.append(attrs)
+   def handle_endtag(self,tag):
+    if tag=='nav':self.inside=False
+  for active in ('bank','jurnal'):
+   for status,size,history_page,page in (('semua',20,1,1),('cocok',50,3,4)):
+    with self.subTest(active=active,status=status,size=size,history_page=history_page):
+     data=dict(akun='1130',nama='Rekening',aktif=True,revisi=0,side=active,status=status,page=page,size=size,more=False,rows=None)
+     parser=Tabs();parser.feed(view.render(data,prototype=False,history_page=history_page))
+     self.assertEqual(len(parser.links),2)
+     for side,link in zip(('bank','jurnal'),parser.links):
+      target=urlsplit(link['href'])
+      self.assertEqual((target.scheme,target.netloc,target.path),('','','/kas-bank/1130/rekonsiliasi'))
+      self.assertEqual(parse_qs(target.query),{'sisi':[side],'status':[status],'per_page':[str(size)],'history_page':[str(history_page)]})
+      self.assertEqual(link.get('aria-current'), 'page' if side==active else None)
 
 if __name__=='__main__':unittest.main()
