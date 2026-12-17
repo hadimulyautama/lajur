@@ -38,3 +38,17 @@ No automatic release; hold if reliability or performance regresses or remains
 unproven. Keep failures visible, no timeout/budget change. Official factory
 finally removes exactowned container/volume and workflow removes image tag.
 No artifact upload/retention or workflow modification. No hosted fixtures/fullCI.
+
+## B current candidate
+Headf72a411118b5f0c90419c703e1792f59338d4b68, registry SQLa04c6e0a0f9615561d63bf5a17e81b0d792933717e87a334c45191d5baa1246b.
+A actual app192 measured reads completed with owned fixture/image cleanup;
+all positive integrity proofs retained. A had mixed/possibly confounded latency
+results:5parallel CPU flat and Book tail worse;25baseline had41 eligible cache
+misses while candidate had none. No overall timeout fix claimed and A not released.
+B keeps all fixed name predicates and changes only repeated index-definition
+computation to once per selected index inside the current statement, without any
+cross-request reuse. The already-checked original installer still renders unchanged.
+Use the same exact capacity script, observers, factory, workload and controls.
+Only helper expected NEW pin/product SHA and runtime2SQL/pin files update.
+Do not run application benchmark unless new B native delta establishes a real
+query/resource improvement; no unchanged business/browser/oracle suite repetition.
