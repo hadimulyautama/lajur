@@ -1,0 +1,9 @@
+# UI147 combined candidate — verified QA, not released
+
+Candidate `5b44c16a79ea194ba4c6408e55194c1b204ed810`, PR #131. Required run49986020298 and final mobile delta49986012473 are SUCCESS. Selected125 units passed; required sales presentation and compiled checks passed. Native mobile toolbar eight cases passed with cleanup. Reuse40 combined content/visual cases, six Dashboard component cases, and eight completed desktop/tablet toolbar cases using the explicitly verified source/artifact bindings. Old failed whole runs remain failed. No full CI.
+
+All33 compiled frontend assets hash-identical to the verified combined build. Metadata comparison finds no backend, SQL/migrations, dependencies, canonical writer, identity pool or database config change. The Beranda host insertion is precisely30 UTF-8 bytes against the accepted parent; no login/company redirects changed. Optional shared-header Beranda root edit was rejected and omitted. Dashboard uses the existing header script once from its new module, fixing independent review findings without retrying that rejected edit.
+
+Permanent private synthetic evidence bundle: Library libfile_fde3_f-131af65ad954819191469e35d4f6acf0_97f143682cdc8191895645f28a6c24f3, SHA256 18b273aa7a746f44f0b58dfdcda6dd3ffed0b89ff3eb60c61330a421c1ed6e41. No production data, cookie, auth receipt or environment secret copied. Runtime compiled dist/server/containers and job venv cleanup passed. Local retained file is QA evidence, not an active fixture.
+
+Independent final code review is still running at this checkpoint. No merge or deploy has happened. Rollback remains #130 application plus compiled assets, schema76 unchanged, no database restore. Browser/Synthetic DTO proofs do not certify native authentication/posting; live smoke pending and unsupported invoice/due/draft aggregates remain unavailable.

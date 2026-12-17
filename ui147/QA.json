@@ -1,0 +1,76 @@
+{
+  "status": "VERIFIED_CANDIDATE_QA_NOT_RELEASED",
+  "candidate": "5b44c16a79ea194ba4c6408e55194c1b204ed810",
+  "tree": "fdc422d85f43b713b182eecad086f7e0a7ffda72",
+  "pr": "https://github.com/hadimulyautama/lajur/pull/131",
+  "required_run": 49986020298,
+  "required_jobs": {
+    "units": 154078170851,
+    "sales_ui": 154078171210
+  },
+  "unit_count": 125,
+  "required_status": "SUCCESS",
+  "mobile_delta_run": 49986012473,
+  "mobile_delta_job": 154078146175,
+  "mobile_delta_status": "SUCCESS",
+  "new_mobile_cases": 8,
+  "reused_toolbar_desktop_tablet_cases": 8,
+  "reused_combined_cases": 40,
+  "reused_dashboard_component_tests": 6,
+  "reused_dashboard_model_entry_tests": 37,
+  "full_ci": "NOT RUN",
+  "scope": {
+    "changed": [
+      "frontend/vite.config.ts",
+      "rebuild/app/frontend_assets.py",
+      "rebuild/app/header_navigasi.py",
+      "rebuild/app/jurnal_umum_tampilan.py",
+      "rebuild/app/main.py",
+      "rebuild/app/web.py",
+      "rebuild/tests/test_jurnal_umum.py",
+      "rebuild/tests/test_sidebar.py",
+      ".github/workflows/journal143-visual.yml",
+      "docs/qa/dashboard146/COMBINED-GATE147.md",
+      "docs/qa/dashboard146/NAVIGATION-REVIEW147.md",
+      "docs/qa/dashboard146/REVIEW.md",
+      "docs/qa/journal143/REVIEW.md",
+      "docs/qa/settings145/REVIEW.md",
+      "frontend/src/components/SettingsEmpty.tsx",
+      "frontend/src/dashboard/App.test.tsx",
+      "frontend/src/dashboard/App.tsx",
+      "frontend/src/dashboard/dashboard.css",
+      "frontend/src/dashboard/fixtures.ts",
+      "frontend/src/dashboard/main.test.tsx",
+      "frontend/src/dashboard/main.tsx",
+      "frontend/src/dashboard/model.test.ts",
+      "frontend/src/dashboard/model.ts",
+      "frontend/src/settings/main.tsx",
+      "rebuild/app/dashboard_web.py",
+      "rebuild/app/settings_web.py",
+      "rebuild/qa/journal143/browser_delta.py",
+      "rebuild/qa/ui147/combined_delta.py",
+      "rebuild/tests/test_dashboard146.py",
+      "rebuild/tests/test_settings145.py"
+    ],
+    "forbidden": [],
+    "asset_hashes_equal": true,
+    "asset_count": 33
+  },
+  "library_evidence": {
+    "id": "libfile_fde3_f-131af65ad954819191469e35d4f6acf0_97f143682cdc8191895645f28a6c24f3",
+    "bytes": 2888136,
+    "sha256": "18b273aa7a746f44f0b58dfdcda6dd3ffed0b89ff3eb60c61330a421c1ed6e41"
+  },
+  "review": "RUNNING_FINAL_COMMIT; previously raised findings addressed and verified, not independent approval yet",
+  "runtime_cleanup": "PASS; no local runtime/server/DB fixture created; unique QA evidence retained",
+  "rollback": {
+    "application": "ac34b96153e8168e0cb57c0c4d8d7ed950608db5",
+    "schema": "0076 unchanged; no database restore"
+  },
+  "limits": [
+    "Synthetic identity and GET DTOs; not financial posting/PostgreSQL authentication proof",
+    "No hosted writes or load test, no Safari claim",
+    "Invoice/due/draft aggregates without verified sources remain unavailable",
+    "Actual live deploy/smoke still pending"
+  ]
+}

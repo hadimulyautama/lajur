@@ -1,0 +1,457 @@
+{
+  "status": "PASS_COMBINED_UI147",
+  "checks": [
+    {
+      "width": 1366,
+      "theme": "light",
+      "case": "loading-accessible-no-visible-block",
+      "status": "PASS"
+    },
+    {
+      "width": 1366,
+      "theme": "light",
+      "case": "full-snapshot-two-existing-GETs-invoice-unavailable",
+      "status": "PASS"
+    },
+    {
+      "width": 1366,
+      "theme": "light",
+      "case": "error-retry-real-zero-revoked-clears-values",
+      "status": "PASS"
+    },
+    {
+      "width": 1366,
+      "theme": "light",
+      "case": "actual-menu-settings-catalog-journal-detail-back",
+      "status": "PASS"
+    },
+    {
+      "width": 1366,
+      "theme": "light",
+      "case": "disabled-source-no-GET-no-fabricated-zero",
+      "status": "PASS"
+    },
+    {
+      "width": 1366,
+      "theme": "dark",
+      "case": "loading-accessible-no-visible-block",
+      "status": "PASS"
+    },
+    {
+      "width": 1366,
+      "theme": "dark",
+      "case": "full-snapshot-two-existing-GETs-invoice-unavailable",
+      "status": "PASS"
+    },
+    {
+      "width": 1366,
+      "theme": "dark",
+      "case": "error-retry-real-zero-revoked-clears-values",
+      "status": "PASS"
+    },
+    {
+      "width": 1366,
+      "theme": "dark",
+      "case": "actual-menu-settings-catalog-journal-detail-back",
+      "status": "PASS"
+    },
+    {
+      "width": 1366,
+      "theme": "dark",
+      "case": "disabled-source-no-GET-no-fabricated-zero",
+      "status": "PASS"
+    },
+    {
+      "width": 768,
+      "theme": "light",
+      "case": "loading-accessible-no-visible-block",
+      "status": "PASS"
+    },
+    {
+      "width": 768,
+      "theme": "light",
+      "case": "full-snapshot-two-existing-GETs-invoice-unavailable",
+      "status": "PASS"
+    },
+    {
+      "width": 768,
+      "theme": "light",
+      "case": "error-retry-real-zero-revoked-clears-values",
+      "status": "PASS"
+    },
+    {
+      "width": 768,
+      "theme": "light",
+      "case": "actual-menu-settings-catalog-journal-detail-back",
+      "status": "PASS"
+    },
+    {
+      "width": 768,
+      "theme": "light",
+      "case": "disabled-source-no-GET-no-fabricated-zero",
+      "status": "PASS"
+    },
+    {
+      "width": 768,
+      "theme": "dark",
+      "case": "loading-accessible-no-visible-block",
+      "status": "PASS"
+    },
+    {
+      "width": 768,
+      "theme": "dark",
+      "case": "full-snapshot-two-existing-GETs-invoice-unavailable",
+      "status": "PASS"
+    },
+    {
+      "width": 768,
+      "theme": "dark",
+      "case": "error-retry-real-zero-revoked-clears-values",
+      "status": "PASS"
+    },
+    {
+      "width": 768,
+      "theme": "dark",
+      "case": "actual-menu-settings-catalog-journal-detail-back",
+      "status": "PASS"
+    },
+    {
+      "width": 768,
+      "theme": "dark",
+      "case": "disabled-source-no-GET-no-fabricated-zero",
+      "status": "PASS"
+    },
+    {
+      "width": 360,
+      "theme": "light",
+      "case": "loading-accessible-no-visible-block",
+      "status": "PASS"
+    },
+    {
+      "width": 360,
+      "theme": "light",
+      "case": "full-snapshot-two-existing-GETs-invoice-unavailable",
+      "status": "PASS"
+    },
+    {
+      "width": 360,
+      "theme": "light",
+      "case": "error-retry-real-zero-revoked-clears-values",
+      "status": "PASS"
+    },
+    {
+      "width": 360,
+      "theme": "light",
+      "case": "actual-menu-settings-catalog-journal-detail-back",
+      "status": "PASS"
+    },
+    {
+      "width": 360,
+      "theme": "light",
+      "case": "disabled-source-no-GET-no-fabricated-zero",
+      "status": "PASS"
+    },
+    {
+      "width": 360,
+      "theme": "dark",
+      "case": "loading-accessible-no-visible-block",
+      "status": "PASS"
+    },
+    {
+      "width": 360,
+      "theme": "dark",
+      "case": "full-snapshot-two-existing-GETs-invoice-unavailable",
+      "status": "PASS"
+    },
+    {
+      "width": 360,
+      "theme": "dark",
+      "case": "error-retry-real-zero-revoked-clears-values",
+      "status": "PASS"
+    },
+    {
+      "width": 360,
+      "theme": "dark",
+      "case": "actual-menu-settings-catalog-journal-detail-back",
+      "status": "PASS"
+    },
+    {
+      "width": 360,
+      "theme": "dark",
+      "case": "disabled-source-no-GET-no-fabricated-zero",
+      "status": "PASS"
+    },
+    {
+      "width": 390,
+      "theme": "light",
+      "case": "loading-accessible-no-visible-block",
+      "status": "PASS"
+    },
+    {
+      "width": 390,
+      "theme": "light",
+      "case": "full-snapshot-two-existing-GETs-invoice-unavailable",
+      "status": "PASS"
+    },
+    {
+      "width": 390,
+      "theme": "light",
+      "case": "error-retry-real-zero-revoked-clears-values",
+      "status": "PASS"
+    },
+    {
+      "width": 390,
+      "theme": "light",
+      "case": "actual-menu-settings-catalog-journal-detail-back",
+      "status": "PASS"
+    },
+    {
+      "width": 390,
+      "theme": "light",
+      "case": "disabled-source-no-GET-no-fabricated-zero",
+      "status": "PASS"
+    },
+    {
+      "width": 390,
+      "theme": "dark",
+      "case": "loading-accessible-no-visible-block",
+      "status": "PASS"
+    },
+    {
+      "width": 390,
+      "theme": "dark",
+      "case": "full-snapshot-two-existing-GETs-invoice-unavailable",
+      "status": "PASS"
+    },
+    {
+      "width": 390,
+      "theme": "dark",
+      "case": "error-retry-real-zero-revoked-clears-values",
+      "status": "PASS"
+    },
+    {
+      "width": 390,
+      "theme": "dark",
+      "case": "actual-menu-settings-catalog-journal-detail-back",
+      "status": "PASS"
+    },
+    {
+      "width": 390,
+      "theme": "dark",
+      "case": "disabled-source-no-GET-no-fabricated-zero",
+      "status": "PASS"
+    }
+  ],
+  "build": {
+    "image": "docker.io/library/node@sha256:43aeff40f4afc22e83f7589a2f37e111cff5ca84529571f1c8415bcc5fcc21b2",
+    "source": "1cea7760831655d0cbb5aaf341faafdad8a45f8d",
+    "frontend_lock_sha256": "625298ffffe37aa3ac3222869b2742e3947cbff8b60ed4cd1431f368fed7a263",
+    "assets": {
+      "/static/lajur/assets/dashboard-BHvKbyhm.css": "7c2c12b1081a91cdf12cb41ae405b59ab984f8a0e629c64ccc807082f278c5b7",
+      "/static/lajur/assets/reportCatalog-2--37_gn.css": "3744fbca8cf774f0b7d3f9a2f2383996da264a2c8d07c58faa7183fa4d72ea87",
+      "/static/lajur/assets/salesReturns-DObKYkUn.js": "7c16a72682f726dbe1a18f42268484615ac5c608be2fabde9713f6ccb068861e",
+      "/static/lajur/assets/assetAdjustment-BXcG7ifb.js": "76821c8bc8b9c00b4b2f0291fb02e8d4308981ee263a7392f56035e00e4e3fa3",
+      "/static/lajur/assets/SearchSelect-pC1gkfzt.css": "efcdfece8794097c6e2049d4b426144d4795645a184e29ea6443dc4475b4a4be",
+      "/static/lajur/assets/assetAdjustment-WjEVVDOP.css": "e752452f001f3c83621d49f5d31b36a6b3854feef47be5c57d9e6d01832a83bd",
+      "/static/lajur/assets/PagedTransactions-CKk0pMZw.js": "7f77c0f69fb072eaa14f390df081e5d926fe9624d6e36733bb1ba78e9ea3c1bb",
+      "/static/lajur/assets/picker-CS6EHWK3.js": "f1bff818aedb9071cc792ea9c776cfe3fecaf030527aafd510004928c1d205f7",
+      "/static/lajur/assets/api-C2modnXk.js": "fdd6f4fd69865940038b5a0bada3d839d377c80fb84031de00e4e0ba3ea11146",
+      "/static/lajur/assets/settings-SqCdTwAA.js": "8d877f5f3f5394a8835f7f63dbfa653110467805a635e8ccf6657ab6e80bb160",
+      "/static/lajur/assets/receiving-Dj7dlvvN.css": "e7743f5e7dfdea531b6a975114205dd853909e61e12ab1931bcda205ba68f9e2",
+      "/static/lajur/assets/PagedTransactions-14cYscgb.css": "727ad46aa3cc2ee19e5bc7adf4dadd90f2781f58e2dfe1dcbf8077842d72d677",
+      "/static/lajur/assets/lotConversion-DETQSTqm.js": "9f3cca82c9690f4ce9a703bf14e281386b2c0893775ec1b74e805c36fff1ed62",
+      "/static/lajur/assets/useDocumentGuard-DHENo__d.js": "aee81cc4c66c9081a9ec66b0aa30b148c3d476db05009c6776982afc2ffaef1f",
+      "/static/lajur/assets/reportCatalog-DEKEJ5xw.js": "ccf6346a957c867d2538ec98bce24721b8cc6319868666ec563da25a1f3c5209",
+      "/static/lajur/assets/lotConversion-CNsQs1ag.css": "c9b5af25627b38c959d9b73d9b36653f473e665a70f9c02f28c74e6c25975d1c",
+      "/static/lajur/assets/Table-YHAfL1n_.js": "2b9b77238eb635f0b4fd49e1c4d1e08e75e00d3f39d063ffc4d76ccd6519328d",
+      "/static/lajur/assets/RecoveryHold-1MDajI-b.js": "8dff265898b7def171492807c589469e444a9df9bf969af5d303f3377c94fccf",
+      "/static/lajur/assets/closingPreview-DUqZ6GWz.js": "edf7f13560076197273b22e44f8928f6c9f75a9f6eb923216ccbc4843e5005cd",
+      "/static/lajur/assets/Alert-7PFJaHdU.js": "6343725a2a0f5ba9321ddd3c5c29cb345b7a2fd2193eb694b0494462d217a640",
+      "/static/lajur/assets/receiving-YCVRV2Ct.js": "966c614bfff88532ab309c7d97e4d2dcbc01f4d3621cf23beb813623ee6e7dc4",
+      "/static/lajur/assets/purchasing-btab94Ia.js": "cb9c7417aa51b6313add51d99beb67f5c87f355fa8ad2f84676dd90946ae73a5",
+      "/static/lajur/assets/salesReturns-SfCoE8CD.css": "293d66da86a7469cc7a111c05820fc0db638ebe9da65db0c5b5d275fb6866c4d",
+      "/static/lajur/assets/canonicalReports-BliWmrTJ.js": "d3ecb290eaa9af4064bfadfcb3e066e693419a0451cb10b8bfa7793bae0b7837",
+      "/static/lajur/assets/SearchSelect-BWKdgw3K.js": "5723f73d92c4709aeb9e41090b1ae66e8a8b2a35141b8df994b1e519423a7699",
+      "/static/lajur/assets/api-Lacu9Ztg.js": "c9a1ccba3531d3fe84940e15a076e05ce1ace769fe1d018a35ed1071f5504c43",
+      "/static/lajur/assets/receiving-B7uEyHZS.js": "ab0ff49c80d5334a634c85e4ced3c58d472d45aea5db6171a23286c1d2db5e20",
+      "/static/lajur/assets/jsx-runtime-D0412f8S.js": "892ddc5435fcba0a8ca618f5f79a486ca2647959f9c98e01c2738a1128689a79",
+      "/static/lajur/assets/closingPreview-C3aJNzm0.css": "ceaa592ff09e7e465dcfed7e6a4ef9d46bfd60ffdf360b0103d1f0cdefe1f1d2",
+      "/static/lajur/assets/Button-ClL7kQy4.js": "88090ed2989af0e01a43350a3851b0ed553298cec50d563c7b49095b1003783b",
+      "/static/lajur/assets/dashboard-VT3oWC2v.js": "ec373c6877bb95ee629e2628cea43203024f385735bebc2fb80018bc96aeeffb",
+      "/static/lajur/assets/index.esm-C36ab0QH.js": "ffecc2c3c6e553876f2d7ab26ff5cbdf74ecf92cef36dbe6b22d545e30cb546a",
+      "/static/lajur/assets/canonicalReports-X_GZqpju.css": "43f393ebf03d0c74c075927ff98ea0222f6a1e1a5f64926762b8c22066104ce8"
+    },
+    "producer_uid": 1001
+  },
+  "component_tests": 6,
+  "requests": [
+    "/beranda",
+    "/static/lajur/assets/dashboard-BHvKbyhm.css",
+    "/static/lajur/assets/dashboard-VT3oWC2v.js",
+    "/static/lajur/assets/jsx-runtime-D0412f8S.js",
+    "/static/lajur/assets/api-C2modnXk.js",
+    "/pengaturan",
+    "/static/lajur/assets/settings-SqCdTwAA.js",
+    "/static/lajur/assets/jsx-runtime-D0412f8S.js",
+    "/laporan",
+    "/static/lajur/assets/reportCatalog-2--37_gn.css",
+    "/static/lajur/assets/reportCatalog-DEKEJ5xw.js",
+    "/static/lajur/assets/jsx-runtime-D0412f8S.js",
+    "/jurnal-umum",
+    "/jurnal/00000000-0000-0000-0000-000000000065",
+    "/jurnal-umum",
+    "/__qa__/source-disabled",
+    "/static/lajur/assets/dashboard-BHvKbyhm.css",
+    "/static/lajur/assets/dashboard-VT3oWC2v.js",
+    "/static/lajur/assets/jsx-runtime-D0412f8S.js",
+    "/static/lajur/assets/api-C2modnXk.js",
+    "/beranda",
+    "/static/lajur/assets/dashboard-BHvKbyhm.css",
+    "/static/lajur/assets/dashboard-VT3oWC2v.js",
+    "/static/lajur/assets/jsx-runtime-D0412f8S.js",
+    "/static/lajur/assets/api-C2modnXk.js",
+    "/pengaturan",
+    "/static/lajur/assets/settings-SqCdTwAA.js",
+    "/static/lajur/assets/jsx-runtime-D0412f8S.js",
+    "/laporan",
+    "/static/lajur/assets/reportCatalog-2--37_gn.css",
+    "/static/lajur/assets/reportCatalog-DEKEJ5xw.js",
+    "/static/lajur/assets/jsx-runtime-D0412f8S.js",
+    "/jurnal-umum",
+    "/jurnal/00000000-0000-0000-0000-000000000065",
+    "/jurnal-umum",
+    "/__qa__/source-disabled",
+    "/static/lajur/assets/dashboard-BHvKbyhm.css",
+    "/static/lajur/assets/dashboard-VT3oWC2v.js",
+    "/static/lajur/assets/jsx-runtime-D0412f8S.js",
+    "/static/lajur/assets/api-C2modnXk.js",
+    "/beranda",
+    "/static/lajur/assets/dashboard-BHvKbyhm.css",
+    "/static/lajur/assets/dashboard-VT3oWC2v.js",
+    "/static/lajur/assets/jsx-runtime-D0412f8S.js",
+    "/static/lajur/assets/api-C2modnXk.js",
+    "/pengaturan",
+    "/static/lajur/assets/settings-SqCdTwAA.js",
+    "/static/lajur/assets/jsx-runtime-D0412f8S.js",
+    "/laporan",
+    "/static/lajur/assets/reportCatalog-2--37_gn.css",
+    "/static/lajur/assets/reportCatalog-DEKEJ5xw.js",
+    "/static/lajur/assets/jsx-runtime-D0412f8S.js",
+    "/jurnal-umum",
+    "/jurnal/00000000-0000-0000-0000-000000000065",
+    "/jurnal-umum",
+    "/__qa__/source-disabled",
+    "/static/lajur/assets/dashboard-BHvKbyhm.css",
+    "/static/lajur/assets/dashboard-VT3oWC2v.js",
+    "/static/lajur/assets/jsx-runtime-D0412f8S.js",
+    "/static/lajur/assets/api-C2modnXk.js",
+    "/beranda",
+    "/static/lajur/assets/dashboard-BHvKbyhm.css",
+    "/static/lajur/assets/dashboard-VT3oWC2v.js",
+    "/static/lajur/assets/api-C2modnXk.js",
+    "/static/lajur/assets/jsx-runtime-D0412f8S.js",
+    "/pengaturan",
+    "/static/lajur/assets/settings-SqCdTwAA.js",
+    "/static/lajur/assets/jsx-runtime-D0412f8S.js",
+    "/laporan",
+    "/static/lajur/assets/reportCatalog-2--37_gn.css",
+    "/static/lajur/assets/reportCatalog-DEKEJ5xw.js",
+    "/static/lajur/assets/jsx-runtime-D0412f8S.js",
+    "/jurnal-umum",
+    "/jurnal/00000000-0000-0000-0000-000000000065",
+    "/jurnal-umum",
+    "/__qa__/source-disabled",
+    "/static/lajur/assets/dashboard-BHvKbyhm.css",
+    "/static/lajur/assets/dashboard-VT3oWC2v.js",
+    "/static/lajur/assets/jsx-runtime-D0412f8S.js",
+    "/static/lajur/assets/api-C2modnXk.js",
+    "/beranda",
+    "/static/lajur/assets/dashboard-BHvKbyhm.css",
+    "/static/lajur/assets/dashboard-VT3oWC2v.js",
+    "/static/lajur/assets/jsx-runtime-D0412f8S.js",
+    "/static/lajur/assets/api-C2modnXk.js",
+    "/pengaturan",
+    "/static/lajur/assets/settings-SqCdTwAA.js",
+    "/static/lajur/assets/jsx-runtime-D0412f8S.js",
+    "/laporan",
+    "/static/lajur/assets/reportCatalog-2--37_gn.css",
+    "/static/lajur/assets/reportCatalog-DEKEJ5xw.js",
+    "/static/lajur/assets/jsx-runtime-D0412f8S.js",
+    "/jurnal-umum",
+    "/jurnal/00000000-0000-0000-0000-000000000065",
+    "/jurnal-umum",
+    "/__qa__/source-disabled",
+    "/static/lajur/assets/dashboard-BHvKbyhm.css",
+    "/static/lajur/assets/dashboard-VT3oWC2v.js",
+    "/static/lajur/assets/jsx-runtime-D0412f8S.js",
+    "/static/lajur/assets/api-C2modnXk.js",
+    "/beranda",
+    "/static/lajur/assets/dashboard-BHvKbyhm.css",
+    "/static/lajur/assets/dashboard-VT3oWC2v.js",
+    "/static/lajur/assets/jsx-runtime-D0412f8S.js",
+    "/static/lajur/assets/api-C2modnXk.js",
+    "/pengaturan",
+    "/static/lajur/assets/settings-SqCdTwAA.js",
+    "/static/lajur/assets/jsx-runtime-D0412f8S.js",
+    "/laporan",
+    "/static/lajur/assets/reportCatalog-2--37_gn.css",
+    "/static/lajur/assets/reportCatalog-DEKEJ5xw.js",
+    "/static/lajur/assets/jsx-runtime-D0412f8S.js",
+    "/jurnal-umum",
+    "/jurnal/00000000-0000-0000-0000-000000000065",
+    "/jurnal-umum",
+    "/__qa__/source-disabled",
+    "/static/lajur/assets/dashboard-BHvKbyhm.css",
+    "/static/lajur/assets/dashboard-VT3oWC2v.js",
+    "/static/lajur/assets/jsx-runtime-D0412f8S.js",
+    "/static/lajur/assets/api-C2modnXk.js",
+    "/beranda",
+    "/static/lajur/assets/dashboard-BHvKbyhm.css",
+    "/static/lajur/assets/dashboard-VT3oWC2v.js",
+    "/static/lajur/assets/jsx-runtime-D0412f8S.js",
+    "/static/lajur/assets/api-C2modnXk.js",
+    "/pengaturan",
+    "/static/lajur/assets/settings-SqCdTwAA.js",
+    "/static/lajur/assets/jsx-runtime-D0412f8S.js",
+    "/laporan",
+    "/static/lajur/assets/reportCatalog-2--37_gn.css",
+    "/static/lajur/assets/reportCatalog-DEKEJ5xw.js",
+    "/static/lajur/assets/jsx-runtime-D0412f8S.js",
+    "/jurnal-umum",
+    "/jurnal/00000000-0000-0000-0000-000000000065",
+    "/jurnal-umum",
+    "/__qa__/source-disabled",
+    "/static/lajur/assets/dashboard-BHvKbyhm.css",
+    "/static/lajur/assets/dashboard-VT3oWC2v.js",
+    "/static/lajur/assets/jsx-runtime-D0412f8S.js",
+    "/static/lajur/assets/api-C2modnXk.js",
+    "/beranda",
+    "/static/lajur/assets/dashboard-BHvKbyhm.css",
+    "/static/lajur/assets/dashboard-VT3oWC2v.js",
+    "/static/lajur/assets/jsx-runtime-D0412f8S.js",
+    "/static/lajur/assets/api-C2modnXk.js",
+    "/pengaturan",
+    "/static/lajur/assets/settings-SqCdTwAA.js",
+    "/static/lajur/assets/jsx-runtime-D0412f8S.js",
+    "/laporan",
+    "/static/lajur/assets/reportCatalog-2--37_gn.css",
+    "/static/lajur/assets/reportCatalog-DEKEJ5xw.js",
+    "/static/lajur/assets/jsx-runtime-D0412f8S.js",
+    "/jurnal-umum",
+    "/jurnal/00000000-0000-0000-0000-000000000065",
+    "/jurnal-umum",
+    "/__qa__/source-disabled",
+    "/static/lajur/assets/dashboard-VT3oWC2v.js",
+    "/static/lajur/assets/dashboard-BHvKbyhm.css",
+    "/static/lajur/assets/jsx-runtime-D0412f8S.js",
+    "/static/lajur/assets/api-C2modnXk.js"
+  ],
+  "errors": [],
+  "blocked_requests": [],
+  "limits": [
+    "Synthetic identity and API DTOs, not PostgreSQL authentication/RBAC or financial posting proof",
+    "Two existing GETs observed in each initial browser load; not live API latency or capacity benchmark",
+    "Reuses unchanged Journal empty/error/print/pagination and Dashboard model31/entry6 results"
+  ],
+  "runtime_cleanup": "PASS"
+}

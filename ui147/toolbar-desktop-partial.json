@@ -1,0 +1,67 @@
+{
+  "checks": [
+    {
+      "width": 1366,
+      "theme": "light",
+      "case": "toolbar-theme-persist-account-Escape-outside-quick",
+      "status": "PASS"
+    },
+    {
+      "width": 1366,
+      "theme": "light",
+      "case": "settings-Beranda-keyboard-menu-after-toolbar-init",
+      "status": "PASS"
+    },
+    {
+      "width": 1366,
+      "theme": "dark",
+      "case": "toolbar-theme-persist-account-Escape-outside-quick",
+      "status": "PASS"
+    },
+    {
+      "width": 1366,
+      "theme": "dark",
+      "case": "settings-Beranda-keyboard-menu-after-toolbar-init",
+      "status": "PASS"
+    },
+    {
+      "width": 768,
+      "theme": "light",
+      "case": "toolbar-theme-persist-account-Escape-outside-quick",
+      "status": "PASS"
+    },
+    {
+      "width": 768,
+      "theme": "light",
+      "case": "settings-Beranda-keyboard-menu-after-toolbar-init",
+      "status": "PASS"
+    },
+    {
+      "width": 768,
+      "theme": "dark",
+      "case": "toolbar-theme-persist-account-Escape-outside-quick",
+      "status": "PASS"
+    },
+    {
+      "width": 768,
+      "theme": "dark",
+      "case": "settings-Beranda-keyboard-menu-after-toolbar-init",
+      "status": "PASS"
+    }
+  ],
+  "api_calls": [
+    "/api/v1/accounting/reports/bootstrap",
+    "/api/v1/accounting/reports/snapshot"
+  ],
+  "errors": [],
+  "names": [
+    "1366-dark-toolbar.png",
+    "1366-light-toolbar.png",
+    "360-light-failure.png",
+    "768-dark-toolbar.png",
+    "768-light-toolbar.png",
+    "compiled-ui/build.log",
+    "partial.json",
+    "runtime-cleanup.json"
+  ]
+}
