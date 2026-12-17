@@ -66,3 +66,15 @@ AST check covers them before any fixture build. Remove unused helper module/impo
 Same native-scope/UID assertions remain first guarded actions; sanitizing try still
 rethrows, no fail-open. Safe BOOT stage/mode only, no environment/secret values.
 No workflow/runner/owner/network/resource/deadline/cleanup/control changes.
+
+## Host error metadata only
+Second run49960386369 also failed before BOOT despite passing syntax/image build.
+No real large-fixture result. Cleanup confirmed. Raw stderr is intentionally
+suppressed by the existing host; source/module/preflight causes cannot yet be
+distinguished. Add ONLY sanitized command returncode/exception class/last5source
+basenames+line/missing-module name to host run() failure handling. No stderr text,
+credentials/env/SQL or connection args. Exception still rethrows unchanged.
+This is an explicit new QA observability delta submitted to the same reviewer,
+not a permission/control/runner workaround. Original factory operation order,
+GitHub/private/branch/UID checks,720/300s deadlines,network/resource limits,
+scope labels/ownership,cleanup and workflow are unchanged. Product/8unit proof unchanged.

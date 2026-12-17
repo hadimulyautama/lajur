@@ -1,5 +1,5 @@
 """One owned synthetic capacity job; never connects to Railway or hosted DB."""
-import json,os,secrets,subprocess,sys,time
+import json,os,re,secrets,subprocess,sys,time
 from pathlib import Path
 ROOT=Path(__file__).resolve().parents[3]
 BRANCH='refs/heads/diag/perf-scale124'
@@ -13,7 +13,15 @@ def run(args,timeout=90):
   raise TimeoutError('Owned capacity stage deadline')from None
  for line in r.stdout.splitlines():
   if line.startswith('PERF119_'):print(line,flush=True)
- if r.returncode:raise RuntimeError('Owned capacity command failed: '+Path(args[0]).name)
+ if r.returncode:
+  # Only error category and source basename/line; never raw stderr, SQL,
+  # connection arguments, environment values or credentials.
+  classes=re.findall(r'(?m)^([A-Za-z][A-Za-z0-9_]*(?:Error|Exception)):',r.stderr)
+  frames=[dict(file=Path(name).name,line=int(number))for name,number in re.findall(r'File "([^"]+)", line ([0-9]+)',r.stderr)[-5:]]
+  missing=re.search(r"No module named '([A-Za-z0-9_.]+)'",r.stderr)
+  reason='python-input-unreadable'if"can't open file"in r.stderr else'python-import-or-preflight'if classes else'command-exit'
+  print('PERF119_HOST_COMMAND_FAILURE='+json.dumps(dict(command=Path(args[0]).name,returncode=r.returncode,reason=reason,exception=classes[-1]if classes else None,missing_module=missing[1]if missing else None,frames=frames)),flush=True)
+  raise RuntimeError('Owned capacity command failed: '+Path(args[0]).name)
  return r.stdout
 def host(cleanup_only=False):
  assert os.getenv('GITHUB_ACTIONS')=='true'and os.getenv('RUNNER_ENVIRONMENT')=='github-hosted'and os.getenv('GITHUB_REPOSITORY')=='hadimulyautama/lajur'and os.getenv('GITHUB_EVENT_NAME')=='push'and os.getenv('GITHUB_REF')==BRANCH
