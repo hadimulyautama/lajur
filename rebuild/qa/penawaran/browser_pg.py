@@ -364,7 +364,7 @@ def run(base,passwords,companies,products,customers,out,*,module='penawaran',flo
   report['blocked_browser_service_classification']=classify_blocked_browser_attempts(report['external_requests'])
   need(not report['blocked_browser_service_classification']['unknown_or_application_event_indices']and not report['websockets']and not report['page_errors']and not report['loader_errors']and not report['proxy_errors'],'Unknown/application external request, unexpected WebSocket, or uncaught browser/loader/proxy error')
   need(not any(e['status']>=500 for e in report['http']),'App server error during browser QA')
-  report['db_connection_observations']=dict(after_client_close=connection_observation162(connections))
+  report.setdefault('db_connection_observations',{})['after_client_close']=connection_observation162(connections)
   need(all(c.closed for c in connections),'App leaked database connections')
   report.update(status='PASS_BROWSER_ACTUAL_ASGI_AUTH_AND_POSTGRES_FIXTURE',application_connections=len(connections),connections_closed=True)
  except Exception as error:
