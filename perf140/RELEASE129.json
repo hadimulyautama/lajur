@@ -1,0 +1,113 @@
+{
+  "release": 129,
+  "status": "RELEASED",
+  "verified_at_utc": "2026-12-17T03:38:18Z",
+  "pull_request": "https://github.com/hadimulyautama/lajur/pull/129",
+  "commit": "1aa786df4a9736868bdf520b08010e4b92676171",
+  "tested_head": "197c91804711d40a8eb1d94101b5c5e41fd8ad2a",
+  "tree": "14967bcfe3184fde6261a005e86f1f1b46a95a30",
+  "railway": {
+    "project": "5518c07b-e1c9-4876-ae5c-89ac304ca476",
+    "environment": "d88245f4-e0cc-4040-83ea-4ea6406ff50b",
+    "service": "f5691230-a590-4b31-aa3a-374a4d10633c",
+    "patch": "2d0a7fb3-efa7-4647-bd8d-dea6d838824a",
+    "deployment": "e86c0c4d-7eab-4d21-aa8a-6636e8ae9027",
+    "deployment_status": "SUCCESS",
+    "live_state": "online",
+    "running_replicas": 1,
+    "total_replicas": 1,
+    "pending_work": [],
+    "staged": null,
+    "source_commit": "1aa786df4a9736868bdf520b08010e4b92676171"
+  },
+  "runtime": {
+    "health": {
+      "status": 200,
+      "evidence": "Deployment-scoped application logs: 03:35:03,03:35:44,03:36:05,03:36:35,03:37:05 UTC"
+    },
+    "login": {
+      "status": 200,
+      "duration_ms": 29,
+      "timestamp_utc": "2026-12-17T03:38:00.928Z",
+      "evidence": "Railway edge HTTP record for exact deployment"
+    },
+    "workers": [
+      {
+        "name": "recurring41",
+        "phase": "complete",
+        "timed_out": false,
+        "selected": 0,
+        "committed": 0,
+        "failed": 0,
+        "errors": 0,
+        "scanned_roles": 2,
+        "health_updates": 2,
+        "health_errors": 0
+      },
+      {
+        "name": "prepaid41",
+        "phase": "complete",
+        "timed_out": false,
+        "selected": 0,
+        "committed": 0,
+        "failed": 0,
+        "errors": 0,
+        "scanned_roles": 2,
+        "health_updates": 2,
+        "health_errors": 0
+      },
+      {
+        "name": "biaya58",
+        "phase": "complete",
+        "timed_out": false,
+        "selected": 0,
+        "committed": 0,
+        "failed": 0,
+        "errors": 0,
+        "scanned_roles": 2,
+        "health_updates": 2,
+        "health_errors": 0
+      },
+      {
+        "name": "aset62",
+        "phase": "complete",
+        "timed_out": false,
+        "selected": 0,
+        "committed": 0,
+        "failed": 0,
+        "errors": 0,
+        "scanned_roles": 2,
+        "health_updates": 2,
+        "health_errors": 0
+      }
+    ],
+    "worker_limit": "Scan/heartbeat only; no actual posting claim."
+  },
+  "qa": {
+    "reused_not_rerun": [
+      "49959340047 targeted FIFO and facade tests",
+      "Official Codex +1 at exact head",
+      "49961192479 native PG18.7 schema76 application comparison; full-content and tenant checks; all fixture cleanup"
+    ],
+    "full_ci": "NOT RUN",
+    "native_result": "192 measured full-content reads and64 warmups complete;0 errors both baseline and candidate. Historical failure not reproduced, so no universal timeout/capacity guarantee."
+  },
+  "boundaries": {
+    "database": "unchanged; no migration/restore/data testing",
+    "schema_contract": "0076 unchanged",
+    "protected_after_login_smoke": "NOT VERIFIED; no authorized live session attached",
+    "assets": "NOT VERIFIED separately",
+    "public_web_fetch": "web tool inaccessible; Railway edge evidence recorded separately",
+    "verifiers": {
+      "health": "913ab9b6-b47e-4df0-8a16-33d6f853060a",
+      "login": "885a318d-616b-4d13-a86c-8622e2de97d7",
+      "verdict": "ACTIVE at creation; get-verifier tool not exposed in current callable catalog. No VERIFIED verdict asserted."
+    },
+    "busy_capacity_audit": "OPEN"
+  },
+  "rollback": {
+    "commit": "de47b740961d0a3d24329bf6a5f2ce073f7ec408",
+    "schema_compatibility": "same schema76; no data rollback required",
+    "performed": false
+  }
+}
