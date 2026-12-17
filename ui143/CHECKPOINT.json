@@ -1,0 +1,125 @@
+{
+  "status": "HOLD_COMBINED_SCOPE",
+  "base_live": {
+    "release": 130,
+    "commit": "ac34b96153e8168e0cb57c0c4d8d7ed950608db5",
+    "deployment": "7dd29522-a06b-4823-be88-578f9181334f"
+  },
+  "candidate": {
+    "pr": 131,
+    "url": "https://github.com/hadimulyautama/lajur/pull/131",
+    "draft": true,
+    "head": "c60c6ecfd61b3dd77e4561bb725212d5716878f2",
+    "tree": "c67801d5a549cecf318fc8dd0a31285a0a319e2f",
+    "product_file": "rebuild/app/jurnal_umum_tampilan.py",
+    "sha256": "1c2043c90609b29393f0a97257e3469eacd12fc5237954c9502821a18a687b5a",
+    "runtime_same_as_reviewed_head": "0999cb6d3402683ba39cd6037da4c45c5eeea8b8"
+  },
+  "review": {
+    "bot": "chatgpt-codex-connector[bot]",
+    "head": "0999cb6d3402683ba39cd6037da4c45c5eeea8b8",
+    "status": "completed",
+    "has_any_findings": false,
+    "has_unresolved_findings": false,
+    "previous_P2": "4957202982 addressed by mobile selector specificity"
+  },
+  "qa": {
+    "required_run": 49975902547,
+    "required_status": "SUCCESS",
+    "selected_units": 70,
+    "visual_run": 49975894760,
+    "visual_job": 154045131293,
+    "workflow_conclusion": "FAILURE",
+    "visual_step": "SUCCESS",
+    "artifact_upload": "SUCCESS",
+    "cleanup_step": "FAILURE",
+    "passed_mobile_checks": 24,
+    "desktop_reuse": {
+      "run": 49975088081,
+      "head": "40721d36c35950a5fb6edfc1b8eb3f85959e0a07",
+      "completed_cases": 12,
+      "artifact": 17079942585,
+      "scope": "1366 light/dark completed before first mobile failure; final product CSS-only delta restricted to max-width760"
+    },
+    "artifact": {
+      "id": 17080446885,
+      "size": 917566
+    },
+    "full_ci": "NOT RUN",
+    "initial_failures": [
+      {
+        "run": 49974600711,
+        "cause": "Native fallback fixture incorrectly expected React card focus"
+      },
+      {
+        "run": 49974648138,
+        "cause": "Stale pre130 sidebar test expected duplicate general-journal link"
+      },
+      {
+        "run": 49975088081,
+        "cause": "Real product mobile selector specificity lost to shared style; fixed in0999cb6"
+      },
+      {
+        "run": 49975542481,
+        "cause": "Redundant QA click raced with successful automatic21-row append; corrected without loosening unique-row check"
+      }
+    ]
+  },
+  "cleanup": {
+    "database_fixture_created": false,
+    "owned_http_server": "closed and verified thread not alive",
+    "browser_contexts": "closed by runner finally",
+    "remaining_gate": "Cleanup of root-owned compiled dist; job failed and is not relabeled passed",
+    "proposal": "cleanup-proposal.yml, NOT APPLIED/NOT RUN; same pinned producer image, network none, read-only image and only exact job-owned dist bind; no host chown/chmod/system/production paths"
+  },
+  "release_hold": {
+    "new_scope": [
+      "Journal content",
+      "Dashboard revision02 from Tim Dua",
+      "Informative empty Settings shell from Tim Tiga"
+    ],
+    "handoffs_missing": [
+      "Dashboard exact commit/files/QA",
+      "Settings exact commit/files/routes/QA"
+    ],
+    "excluded": [
+      "Small purchasing Back/unit-label candidates",
+      "New backend/API/SQL/schema/permission",
+      "Full CI",
+      "Business writes on Beta"
+    ],
+    "no_merge_or_deploy": true
+  },
+  "budget": {
+    "official_ui": "https://github.com/organizations/hadimulyautama/settings/billing/budgets",
+    "readings": [
+      {
+        "spent": 4.47,
+        "limit": 5
+      },
+      {
+        "spent": 4.49,
+        "limit": 5
+      },
+      {
+        "spent": 4.51,
+        "limit": 5
+      },
+      {
+        "spent": 4.53,
+        "limit": 5
+      }
+    ],
+    "changed": false,
+    "limit": "Last observed UI values, not current bill estimate; verify before any further paid job"
+  },
+  "coordination": {
+    "notify_parent": "Not delivered: tool returned404 Action not found before invocation; no retry via alternate messaging"
+  },
+  "limits": [
+    "Synthetic actual renderers/header scripts; no protected handler/RLS or financial-native proof",
+    "Physical phone/Safari and actual paper not tested",
+    "Runtime still130; do not claim candidate live",
+    "Audit of all modules not completed by this slice"
+  ]
+}

@@ -1,0 +1,64 @@
+name: Lajur — journal143 presentation delta
+on:
+  push:
+    branches: ['fix/journal-report143']
+permissions:
+  contents: read
+concurrency:
+  group: lajur-journal143-visual
+  cancel-in-progress: false
+jobs:
+  journal-visual:
+    if: github.repository == 'hadimulyautama/lajur' && github.event.repository.private
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          ref: ${{ github.sha }}
+          fetch-depth: 8
+          persist-credentials: false
+      - name: Compile only the new diagnostic before fixture setup
+        run: python3 -c 'import pathlib; compile(pathlib.Path("rebuild/qa/journal143/browser_delta.py").read_text(),"journal143","exec")'
+      - name: Install pinned browser fixture tools
+        run: |
+          python3 -m venv "$RUNNER_TEMP/journal143-browser"
+          "$RUNNER_TEMP/journal143-browser/bin/pip" install -r rebuild/requirements.txt playwright==1.56.0
+      - name: Verify journal delta with synthetic GET records only
+        run: |
+          export CHROME_BIN="$(command -v google-chrome)"
+          test -x "$CHROME_BIN"
+          "$RUNNER_TEMP/journal143-browser/bin/python" -B rebuild/qa/journal143/browser_delta.py
+      - name: Retain synthetic delta evidence
+        if: always()
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        with:
+          name: journal143-${{ github.sha }}
+          path: ${{ runner.temp }}/journal143-evidence
+          retention-days: 1
+          if-no-files-found: ignore
+      - name: Clean only job-owned runtime
+        if: always()
+        run: |
+          python3 - <<'PY'
+          import os,shutil,subprocess
+          from pathlib import Path
+          root=Path(os.environ['RUNNER_TEMP']).resolve()
+          for name in ('journal143-browser','lajur-sales-ui-evidence'):
+              p=root/name
+              assert p.parent==root and not p.is_symlink()
+              if p.name=='lajur-sales-ui-evidence':
+                  dist=p/'compiled-ui'/'dist'
+                  assert dist.parent==p/'compiled-ui' and not dist.is_symlink()
+                  if dist.is_dir():
+                      # Match the build producer's namespace; only this job-owned bind.
+                      subprocess.run(['docker','run','--rm','--network','none','--read-only',
+                                      '--cpus','0.25','--memory','128m','--mount',
+                                      'type=bind,source='+str(dist)+',target=/owned',
+                                      'docker.io/library/node@sha256:43aeff40f4afc22e83f7589a2f37e111cff5ca84529571f1c8415bcc5fcc21b2',
+                                      'find','/owned','-mindepth','1','-delete'],check=True,timeout=45)
+                      assert not any(dist.iterdir())
+              if p.is_dir():shutil.rmtree(p)
+              assert not p.exists()
+          print('JOURNAL143_RUNTIME_CLEAN')
+          PY
