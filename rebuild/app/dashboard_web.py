@@ -2,7 +2,7 @@
 from html import escape
 import json
 from fastapi import APIRouter,HTTPException,Request
-from . import web,frontend_assets,report_catalog_web
+from . import web,frontend_assets,report_catalog_web,header_navigasi
 router=APIRouter()
 BASE='/beranda'
 
@@ -26,7 +26,7 @@ def dashboard(request:Request):
     payload=json.dumps(config,ensure_ascii=True,separators=(',',':')).replace('<','\\u003c').replace('>','\\u003e').replace('&','\\u0026')
     fallback='<h1>Beranda</h1><p>Ringkasan belum tersedia. Aktifkan JavaScript atau buka halaman terkait.</p>'
     fallback+='<ul>'+''.join('<li><a href="'+escape(path,quote=True)+'">'+escape(label)+'</a></li>'for key,label in(('cash','Kas & Bank'),('sales','Penjualan'),('purchases','Pembelian'))if(path:=config['links'].get(key)))+'</ul>'
-    body='<div id="lajur-dashboard">'+fallback+'</div><script id="lajur-dashboard-config" type="application/json">'+payload+'</script>'+frontend_assets.dashboard_markup()
+    body='<div id="lajur-dashboard">'+fallback+'</div><script id="lajur-dashboard-config" type="application/json">'+payload+'</script>'+frontend_assets.dashboard_markup()+header_navigasi.SCRIPT
     response=web._page('Beranda',body,active,frontend_header=True)
     response.headers['Cache-Control']='no-store'
     if web._session(request)!=active:raise HTTPException(409,'Perusahaan atau sesi berubah. Buka kembali Beranda.')

@@ -4,7 +4,7 @@ from pathlib import Path
 sys.path.insert(0,str(Path(__file__).resolve().parents[1]))
 from unittest.mock import patch
 from fastapi import HTTPException
-from app import report_catalog_web
+from app import report_catalog_web,header_navigasi
 import test_settings145 as settings_fixture
 SESSION,A,C,OTHER=settings_fixture.SESSION,settings_fixture.A,settings_fixture.C,settings_fixture.OTHER
 class Dashboard146(unittest.TestCase):
@@ -23,6 +23,7 @@ class Dashboard146(unittest.TestCase):
     self.assertEqual(r.headers['cache-control'],'no-store')
     self.assertEqual(len(self.sql),1);self.assertEqual(self.session.call_count,2)
     self.assertIn('<h1>Beranda</h1>',r.text);self.assertNotIn('Rp0',r.text)
+    self.assertEqual(r.text.count(header_navigasi.SCRIPT),1)
  def test_disabled_sources_are_unavailable_not_zero(self):
     r=self.client.get('/beranda');p=self.payload(r)
     self.assertFalse(p['cashAvailable'])

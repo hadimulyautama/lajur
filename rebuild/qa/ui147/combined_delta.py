@@ -19,6 +19,7 @@ changed=set(subprocess.check_output(['git','diff','--name-only',BASE,'HEAD'],cwd
 assert changed<=allowed,sorted(changed-allowed)
 assert subprocess.check_output(['git','hash-object','rebuild/app/web.py'],cwd=ROOT,text=True).strip()=='ca35a59282eba8d979e0ec0a88296d3f53259bba'
 assert subprocess.check_output(['git','hash-object','rebuild/app/header_navigasi.py'],cwd=ROOT,text=True).strip()=='c1055ce592f90692c52f53b00a3ff63912a4166d'
+subprocess.run(['git','diff','--exit-code','1cea7760831655d0cbb5aaf341faafdad8a45f8d','HEAD','--','frontend'],cwd=ROOT,check=True)
 OUT.mkdir(mode=0o700);BUILD.mkdir()
 producer='lajur-ui147-'+uuid.uuid4().hex
 shell="""set -eu
@@ -28,7 +29,6 @@ cp -R /source/src /tmp/frontend/src
 cd /tmp/frontend
 node -e 'if(Number(process.versions.node.split(".")[0])!==22)process.exit(1)'
 npm ci --ignore-scripts
-node node_modules/vitest/vitest.mjs run src/dashboard/App.test.tsx --maxWorkers=1 --reporter=json --outputFile=/result/dashboard-component.json
 npm run build
 cp -R dist /result/dist
 """
@@ -43,8 +43,6 @@ assert all(p.stat().st_uid==os.getuid()for p in DIST.rglob('*')),'Producer owner
 assets={}
 for p in (DIST/'assets').iterdir():
  if p.is_file()and not p.is_symlink()and p.suffix in('.js','.css'):assets['/static/lajur/assets/'+p.name]=p
-component=json.loads((BUILD/'dashboard-component.json').read_text())
-assert component['numTotalTests']==6 and component['numPassedTests']==6
 manifest=json.loads((DIST/'.vite/manifest.json').read_text())
 for entry in('src/dashboard/main.tsx','src/settings/main.tsx','src/report-catalog/main.tsx'):assert entry in manifest
 metadata=dict(image=NODE,source=subprocess.check_output(['git','rev-parse','HEAD'],cwd=ROOT,text=True).strip(),frontend_lock_sha256=hashlib.sha256((ROOT/'frontend/package-lock.json').read_bytes()).hexdigest(),assets={k:hashlib.sha256(v.read_bytes()).hexdigest()for k,v in assets.items()},producer_uid=os.getuid())
@@ -98,25 +96,19 @@ async def verify(origin):
     for theme in('light','dark'):
      context=await browser.new_context(viewport=dict(width=width,height=900),service_workers='block')
      await context.add_init_script('localStorage.setItem("lajur.theme.v1",'+json.dumps(theme)+')')
-     release=asyncio.Event();api_calls=[];mode='ready'
+     api_calls=[]
      async def route_request(route,request):
       u=urlsplit(request.url)
       if u.scheme+'://'+u.netloc!=origin or request.method!='GET':
        blocked_requests.append(request.method+' '+u.path);await route.abort();return
       if u.path=='/api/v1/accounting/reports/bootstrap':
-       api_calls.append(u.path);await release.wait()
-       if mode=='denied':await route.fulfill(status=403,json=dict(code='forbidden',message='Akses sintetis dicabut.',fields=[]));return
+       api_calls.append(u.path)
        await route.fulfill(status=200,json=dict(api_version='1',actor_id=str(ACTOR),company_id=str(COMPANY),company_name='Perusahaan Uji Sintetis',csrf_token='synthetic',today='2026-12-17',capabilities=dict(read=True,write=False)));return
       if u.path=='/api/v1/accounting/reports/snapshot':
-       api_calls.append(u.path)
-       if mode=='error':await route.fulfill(status=503,json=dict(code='unavailable',message='Galat sintetis.',fields=[]));return
-       await route.fulfill(status=200,json=snapshot(u.query,mode=='zero'));return
+       api_calls.append(u.path);await route.fulfill(status=200,json=snapshot(u.query));return
       await route.continue_()
      await context.route('**/*',route_request)
      page=await context.new_page();page.set_default_timeout(6000);page.on('pageerror',lambda e:errors.append(str(e)))
-     async def no_overflow():
-      assert await page.evaluate('document.documentElement.scrollWidth<=innerWidth+1')
-      assert await page.locator('h1').count()==1
      async def menu_link(path):
       toggle=page.locator('#menu-toggle')
       if await toggle.is_visible():
@@ -126,58 +118,55 @@ async def verify(origin):
       await link.focus();await page.keyboard.press('Enter');await page.wait_for_url(origin+path)
      try:
       r=await page.goto(origin+'/beranda');assert r.status==200
-      await page.locator('.lajur-dashboard').wait_for()
-      assert await page.locator('#main-navigation a[href="/beranda"]').count()==1
-      assert await page.locator('#main-navigation a[href="/pengaturan"]').count()==1
-      status=page.locator('.dashboard-balance [role="status"]')
-      assert await status.evaluate('(e)=>e.getBoundingClientRect().width<=1&&e.getBoundingClientRect().height<=1')
-      assert not await page.locator('.dashboard-cutoff').count()
-      await no_overflow()
-      checks.append(dict(width=width,theme=theme,case='loading-accessible-no-visible-block',status='PASS'))
-      release.set();await page.get_by_text('Rp175,00',exact=True).first.wait_for()
+      await page.get_by_text('Rp175,00',exact=True).first.wait_for()
+      toggle=page.locator('#theme-toggle')
+      assert await toggle.get_attribute('aria-checked')==str(theme=='dark').lower()
+      assert await page.evaluate('document.documentElement.dataset.theme')==theme
+      await toggle.click()
+      other='light'if theme=='dark'else'dark'
+      assert await page.evaluate('document.documentElement.dataset.theme')==other
+      assert await toggle.get_attribute('aria-checked')==str(other=='dark').lower()
+      assert await page.evaluate('localStorage.getItem("lajur.theme.v1")')==other
+      await toggle.click()
+      assert await toggle.get_attribute('aria-checked')==str(theme=='dark').lower()
+      account=page.locator('.account-menu');summary=account.locator('summary')
+      await summary.click();assert await account.get_attribute('open')is not None
+      await page.keyboard.press('Escape')
+      assert await account.get_attribute('open')is None
+      assert await summary.evaluate('(e)=>e===document.activeElement')
+      await summary.click();await page.locator('#dashboard-title').click()
+      assert await account.get_attribute('open')is None
+      quick=page.locator('#quick-menu')
+      if await quick.count():
+       if width<=1100:
+        assert await quick.get_attribute('open')is None
+        await quick.locator('summary').first.click()
+        assert await quick.get_attribute('open')is not None
+        await page.keyboard.press('Escape')
+        assert await quick.get_attribute('open')is None
+        assert await quick.locator('summary').first.evaluate('(e)=>e===document.activeElement')
+       else:assert await quick.get_attribute('open')is not None
       assert len(api_calls)==2,api_calls
-      assert await page.locator('.dashboard-invoices .dashboard-missing').all_text_contents()==['Belum tersedia','Belum tersedia']
-      await no_overflow()
-      if width<=600:
-       assert await page.locator('.dashboard-priorities').evaluate('(e)=>e.getBoundingClientRect().top')<await page.locator('.dashboard-invoices').evaluate('(e)=>e.getBoundingClientRect().top')
-      await page.screenshot(path=str(OUT/(str(width)+'-'+theme+'-dashboard.png')),full_page=True)
-      checks.append(dict(width=width,theme=theme,case='full-snapshot-two-existing-GETs-invoice-unavailable',status='PASS'))
-      mode='error';await page.get_by_role('button',name='Muat ulang saldo',exact=True).click()
-      await page.get_by_text('Saldo belum dapat dimuat atau diverifikasi. Coba lagi, atau buka Kas & Bank bila tersedia.',exact=True).wait_for()
-      assert not await page.get_by_text('Rp175,00',exact=True).count();assert len(api_calls)==4
-      mode='zero';await page.get_by_role('button',name='Muat ulang saldo',exact=True).click()
-      await page.get_by_text('Rp0,00',exact=True).first.wait_for();assert len(api_calls)==6
-      mode='denied';await page.get_by_role('button',name='Muat ulang saldo',exact=True).click()
-      await page.get_by_text('Saldo belum dapat dimuat atau diverifikasi. Coba lagi, atau buka Kas & Bank bila tersedia.',exact=True).wait_for()
-      assert len(api_calls)==7 and not await page.get_by_text('Rp0,00',exact=True).count()
-      checks.append(dict(width=width,theme=theme,case='error-retry-real-zero-revoked-clears-values',status='PASS'))
-      await menu_link('/pengaturan');await page.locator('#settings-empty>section').wait_for()
-      assert await page.get_by_text('Belum ada pengaturan yang tersedia.',exact=True).count()==1
-      assert not await page.locator('#main-content form,#main-content input,#main-content button').count()
-      await no_overflow();await page.screenshot(path=str(OUT/(str(width)+'-'+theme+'-settings.png')),full_page=True)
-      await menu_link('/laporan');await page.locator('#report-catalog .report-catalog').wait_for()
-      await page.locator('#main-content a[href="/jurnal-umum"]').click();await page.wait_for_url(origin+'/jurnal-umum')
-      assert not await page.locator('#main-navigation a[href="/jurnal-umum"]').count()
-      assert await page.locator('#main-navigation a[href="/jurnal-manual"]').count()==1
-      target='/jurnal/'+str(ROW['id'])
-      link=page.locator('#main-content a[href="'+target+'"]:visible').first
-      await link.focus();await page.keyboard.press('Enter');await page.wait_for_url(origin+target)
-      back=page.locator('#page-back');await back.focus();await page.keyboard.press('Enter');await page.wait_for_url('**/jurnal-umum*')
-      await no_overflow()
-      checks.append(dict(width=width,theme=theme,case='actual-menu-settings-catalog-journal-detail-back',status='PASS'))
-      before=len(api_calls);await page.goto(origin+'/__qa__/source-disabled')
-      await page.get_by_text('Ringkasan saldo belum tersedia untuk akses atau fitur saat ini.',exact=True).wait_for()
-      assert len(api_calls)==before
-      assert not await page.get_by_text('Rp0,00',exact=True).count()
-      await no_overflow()
-      checks.append(dict(width=width,theme=theme,case='disabled-source-no-GET-no-fabricated-zero',status='PASS'))
+      assert await page.locator('h1').count()==1
+      assert await page.evaluate('document.documentElement.scrollWidth<=innerWidth+1')
+      await page.screenshot(path=str(OUT/(str(width)+'-'+theme+'-toolbar.png')),full_page=True)
+      checks.append(dict(width=width,theme=theme,case='toolbar-theme-persist-account-Escape-outside-quick',status='PASS'))
+      await menu_link('/pengaturan')
+      await page.get_by_text('Belum ada pengaturan yang tersedia.',exact=True).wait_for()
+      assert await page.locator('#theme-toggle').get_attribute('aria-checked')==str(theme=='dark').lower()
+      await menu_link('/beranda')
+      await page.get_by_text('Rp175,00',exact=True).first.wait_for()
+      assert await page.locator('#theme-toggle').get_attribute('aria-checked')==str(theme=='dark').lower()
+      assert len(api_calls)==4,api_calls
+      assert await page.locator('h1').count()==1
+      checks.append(dict(width=width,theme=theme,case='settings-Beranda-keyboard-menu-after-toolbar-init',status='PASS'))
      except BaseException:
-      release.set();await page.screenshot(path=str(OUT/(str(width)+'-'+theme+'-failure.png')),full_page=True)
+      await page.screenshot(path=str(OUT/(str(width)+'-'+theme+'-failure.png')),full_page=True)
       (OUT/'partial.json').write_text(json.dumps(dict(checks=checks,api_calls=api_calls,errors=errors)))
       raise
-     finally:release.set();await context.close()
+     finally:await context.close()
    assert not errors and not blocked_requests
-   return dict(status='PASS_COMBINED_UI147',checks=checks,build=metadata,component_tests=6,requests=seen,errors=errors,blocked_requests=blocked_requests,limits=['Synthetic identity and API DTOs, not PostgreSQL authentication/RBAC or financial posting proof','Two existing GETs observed in each initial browser load; not live API latency or capacity benchmark','Reuses unchanged Journal empty/error/print/pagination and Dashboard model31/entry6 results'])
+   return dict(status='PASS_TOOLBAR_UI147_DELTA',checks=checks,build=metadata,component_tests_run=0,reused=dict(source='1cea7760831655d0cbb5aaf341faafdad8a45f8d',combined_run=49984135285,visual_cases=40,component_cases=6,frontend_identical_verified=True),requests=seen,errors=errors,blocked_requests=blocked_requests,limits=['Synthetic identity and API DTOs; no PostgreSQL financial/authentication proof','Only changed toolbar behavior and affected menu navigation rechecked; prior content-state and financial-summary presentation proofs reused','No real service latency/capacity measurement'])
   finally:await browser.close()
 server=None;thread=None;result=None
 try:
