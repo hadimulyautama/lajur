@@ -134,7 +134,7 @@ async def verify(origin):
       await page.keyboard.press('Escape')
       assert await account.get_attribute('open')is None
       assert await summary.evaluate('(e)=>e===document.activeElement')
-      await summary.click();await page.locator('#dashboard-title').click()
+      await summary.click();await page.locator('.dashboard-cash-footer>span').click()
       assert await account.get_attribute('open')is None
       quick=page.locator('#quick-menu')
       if await quick.count():
