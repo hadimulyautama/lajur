@@ -7,7 +7,6 @@ from unittest.mock import patch
 from uuid import uuid4
 sys.path[:0]=['/app','/qa108/src/rebuild','/qa108/src/rebuild/qa/perf119']
 # Fail before fixture bootstrap if the narrow native delta helper cannot parse.
-__import__('ast').parse(Path(__file__).with_name('queue139.py').read_text())
 def emit(kind,v):print('PERF119_'+kind+'='+json.dumps(v,sort_keys=True,default=str),flush=True)
 def expected_records(url,total):
  if urlsplit(url).path in('/jurnal-umum','/jurnal-manual'):
@@ -103,7 +102,6 @@ def read_phase(ctx,seeded,seeds,seed_seconds):
  for k in flags:
   if k.endswith(('_ENABLED','_POSTING')):os.environ[k]='0'if any(x in k for x in('RUNNER','ISOLATED','CANDIDATE','FIXTURE'))else'1'
  from app import main
- import queue139
  os.environ['LAJUR_FRONTEND_DIST']='/opt/lajur-perf119-frontend'
  def connect(role):
   began=time.perf_counter();raw=ctx['connect'](role);raw.autocommit=False
@@ -260,23 +258,81 @@ def inside_read():
  seeded={k:[__import__('uuid').UUID(v)for v in values]for k,values in state['seeded'].items()}
  seeds={k:{f:__import__('uuid').UUID(v)for f,v in values.items()}for k,values in state['seeds'].items()}
  read_phase(ctx,seeded,seeds,state['seed_seconds'])
+"""Exact FIFO139 source pair; genuine module import per isolated QA phase."""
+import hashlib,importlib.util,json,os,subprocess,sys
+from pathlib import Path
+BASE='b4c667f6341bf185325cbe3134070b9b0ca9aa3e8d5aeb01816680a0c16b1a9c'
+NEW='f65be09ea2dc5b47960f428cf2c242145c173851785aa993f0b87b88b57d384a'
+ROOT=Path('/qa108/src')
+def digest(path):return hashlib.sha256(path.read_bytes()).hexdigest()
+def preflight():
+ assert digest(ROOT/'rebuild/app/identity_pool118.py')==NEW
+ assert digest(ROOT/'rebuild/qa/perf119/baseline/identity_pool127.py')==BASE
+ assert digest(ROOT/'rebuild/app/next110_registry.sql')=='1a6fdbb5b84aba51e4a6a311d560a4142b35756fb81c3f130f6a6c4a41bb06f3'
+ assert not(ROOT/'rebuild/tools/next110_registry76_installer.sql').exists()
+ return dict(base='de47b740961d0a3d24329bf6a5f2ce073f7ec408',old=BASE,new=NEW,
+  scope='Only FIFO pool source; held128 query excluded, all limits/auth queries/workflow preserved',
+  unit_proof='Exact private PR129 targeted tests; not repeated in this native job',
+  identity_observation_reused=49879854065)
+
+def load_variant(label):
+ assert label in('baseline','candidate')
+ assert 'app.web'not in sys.modules and'app.identity_pool118'not in sys.modules
+ if label=='baseline':
+  import app
+  path=ROOT/'rebuild/qa/perf119/baseline/identity_pool127.py'
+  assert digest(path)==BASE
+  spec=importlib.util.spec_from_file_location('app.identity_pool118',path)
+  module=importlib.util.module_from_spec(spec)
+  sys.modules['app.identity_pool118']=module;app.identity_pool118=module
+  spec.loader.exec_module(module)
+ from app import identity_pool118 as pool
+ assert digest(Path(pool.__file__))==(BASE if label=='baseline'else NEW)
+ assert(pool._LIMIT,pool._WAIT_SECONDS,pool._MAX_AGE,pool._IDLE_SECONDS)==(2,3.,60.,15.)
+ assert pool._ACTIVE==0 and not pool._IDLE
+ print('PERF119_QUEUE139_VARIANT='+json.dumps(dict(label=label,source_sha256=digest(Path(pool.__file__)),
+  mode='Fresh isolated Python process; exact original127 or reviewed FIFO module before normal app imports',
+  control_limits_unchanged=True)),flush=True)
+
+def read_driver():
+ assert Path('/qa124/state.json').is_file()
+ phases=[]
+ for order,(concurrency,label)in enumerate([(n,k)for n in(5,25)for k in('baseline','candidate','candidate','baseline')]):
+  p=subprocess.run([sys.executable,'-B',str(ROOT/'rebuild/qa/perf119/capacity124.py'),
+      '--phase',label,str(concurrency),str(order)],capture_output=True,text=True,timeout=90)
+  found=[]
+  for line in p.stdout.splitlines():
+   if line.startswith('PERF119_'):
+    print(line,flush=True)
+    if line.startswith('PERF119_QUEUE139_PHASE_RESULT='):
+     found.append(json.loads(line.split('=',1)[1]))
+  if p.returncode or len(found)!=1:raise RuntimeError('Owned queue139 phase failed '+str(order))
+  phases.append(dict(order=order,label=label,concurrency=concurrency,result=found[0]))
+ print('PERF119_FOCUSED_RESULT='+json.dumps(dict(status='QUEUE139_DIAGNOSTIC_COMPLETE_REVIEW_METRICS_NOT_AUTOMATIC_RELEASE',
+  phases=phases,base='de47b740961d0a3d24329bf6a5f2ce073f7ec408',old=BASE,new=NEW,
+  workload='83110 canonical journals/two companies; same4routes and ABBA5/25',
+  resource_limits=dict(cpu=.5,memory_bytes=500000000,network='none'),
+  limits=['Perphase process isolation is identical for bothvariants; do not compare absolute latency with previous137 singleprocess measurements',
+          'ASGI full content only; not physical browser/public TLS/Rustnetwork or production capacity',
+          'Shared fixture CPU includes app, PostgreSQL and client; parallel requests are not people',
+          'FIFO alone is not asserted to fix independent Book SQL57014 or every overload error'],
+  beta_changed=False,full_ci=False),sort_keys=True),flush=True)
+
 if __name__=='__main__':
- assert os.getenv('LAJUR_NATIVE_SCOPE')=='OWNED_ACTIONS_SOCKET_ONLY'and os.getenv('GITHUB_RUN_ID','').isdigit()and os.geteuid()!=0
- sys.path[:0]=['/qa108/src/rebuild/qa/next108','/qa108/src/rebuild/qa/startup108']
  try:
+  assert os.getenv('LAJUR_NATIVE_SCOPE')=='OWNED_ACTIONS_SOCKET_ONLY'and os.getenv('GITHUB_RUN_ID','').isdigit()and os.geteuid()!=0
+  sys.path[:0]=['/qa108/src/rebuild/qa/next108','/qa108/src/rebuild/qa/startup108']
+  emit('QUEUE139_BOOT',dict(stage='guarded_main',mode=sys.argv[1:]))
   for url,total,wanted in(('/jurnal-manual?per_page=20',1,1),('/jurnal-manual?per_page=20',0,0),('/jurnal-umum?per_page=20',20002,20),('/jurnal-umum?per_page=20&page=1001',20002,2),('/jurnal-umum?per_page=20&page=3155',20002,0),('/buku-besar?per_page=20&baris_per_page=20',20002,20)):
    assert expected_records(url,total)==wanted, 'Exact query keys must distinguish per_page from page'
   if sys.argv[1:]==['--seed']:
    import native_combined119
-   import queue139
-   emit('QUEUE139_PREFLIGHT',queue139.preflight())
+   emit('QUEUE139_PREFLIGHT',preflight())
    native_combined119.inside(seed)
   elif sys.argv[1:]==['--read']:
-   import queue139
-   queue139.read_driver()
+   read_driver()
   elif len(sys.argv)==5 and sys.argv[1]=='--phase':
-   import queue139
-   queue139.load_variant(sys.argv[2])
+   load_variant(sys.argv[2])
    inside_read()
   else:raise ValueError('Owned staged profile only')
  except BaseException as error:

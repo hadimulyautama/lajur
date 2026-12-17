@@ -55,3 +55,14 @@ runtime. No Book126/General136/scalar variants. Verify tree parity with product.
 8new unit tests run once via exact targeted PR check, then reuse that result here.
 One existing native job only if unit delta passes. Never deploy on workflow
 SUCCESS alone; review errors/full-content/latency/CPU and keep failure visible.
+
+## Initial native49959597237 stopped before seed
+Unchanged image build/entry script syntax passed. First seed subprocess failed
+within seconds without expected sanitized failure record; owned container/volume
+and image cleanup verified. No data/acceptance proof claimed.
+Production FIFO source and passed8unit tests unchanged.
+Place pure QA helper definitions in capacity124.py so EXISTING mandatory workflow
+AST check covers them before any fixture build. Remove unused helper module/imports.
+Same native-scope/UID assertions remain first guarded actions; sanitizing try still
+rethrows, no fail-open. Safe BOOT stage/mode only, no environment/secret values.
+No workflow/runner/owner/network/resource/deadline/cleanup/control changes.
