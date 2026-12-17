@@ -418,3 +418,10 @@ app.include_router(period_control_router)
 app.include_router(asset_adjustment_router)
 from .canonical_reports_web import router as canonical_reports_router
 app.include_router(canonical_reports_router)
+
+# Read-only settings document; existing host/session/company guards stay in force.
+from .settings_web import router as settings_web_router
+app.include_router(settings_web_router)
+
+from .dashboard_web import router as dashboard_router
+app.include_router(dashboard_router)
