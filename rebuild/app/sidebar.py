@@ -57,7 +57,9 @@ NAVIGATION_SCRIPT=r'''<script>(()=>{
  if(path.startsWith('/biaya-terutang')||path==='/kas-bank/biaya')path='/biaya';
  const links=[...nav.querySelectorAll('a[href]')];
  const hasManual=links.some(a=>a.getAttribute('href')==='/jurnal-manual');
- if(path.startsWith('/jurnal/'))path=hasManual?'/jurnal-umum':'/buku-besar';
+ // General report URLs keep their existing handlers; only the menu selection changes.
+ const reportPaths=['/jurnal-umum','/buku-besar','/penjualan/piutang','/pembelian/utang','/biaya/dokumen/laporan','/biaya-terutang/laporan','/persediaan/kartu-stok'];
+ if(reportPaths.includes(path)||path.startsWith('/jurnal/'))path='/laporan';
  if(hasManual&&(path.startsWith('/jurnal-umum/')||path==='/draf'||path.startsWith('/draf/')))path='/jurnal-manual';
  const active=links.filter(a=>path===a.getAttribute('href')||path.startsWith(a.getAttribute('href')+'/'))
   .sort((a,b)=>b.getAttribute('href').length-a.getAttribute('href').length)[0];
