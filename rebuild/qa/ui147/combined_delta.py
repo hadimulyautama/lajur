@@ -20,6 +20,7 @@ assert changed<=allowed,sorted(changed-allowed)
 assert subprocess.check_output(['git','hash-object','rebuild/app/web.py'],cwd=ROOT,text=True).strip()=='ca35a59282eba8d979e0ec0a88296d3f53259bba'
 assert subprocess.check_output(['git','hash-object','rebuild/app/header_navigasi.py'],cwd=ROOT,text=True).strip()=='c1055ce592f90692c52f53b00a3ff63912a4166d'
 subprocess.run(['git','diff','--exit-code','1cea7760831655d0cbb5aaf341faafdad8a45f8d','HEAD','--','frontend'],cwd=ROOT,check=True)
+subprocess.run(['git','diff','--exit-code','2a4c3adb3407a8021d0ee89ce6d91fb42799f9e0','HEAD','--','rebuild/app'],cwd=ROOT,check=True)
 OUT.mkdir(mode=0o700);BUILD.mkdir()
 producer='lajur-ui147-'+uuid.uuid4().hex
 shell="""set -eu
@@ -92,7 +93,7 @@ async def verify(origin):
  async with async_playwright()as pw:
   browser=await pw.chromium.launch(headless=True,executable_path=os.environ['CHROME_BIN'])
   try:
-   for width in(1366,768,360,390):
+   for width in(360,390):
     for theme in('light','dark'):
      context=await browser.new_context(viewport=dict(width=width,height=900),service_workers='block')
      await context.add_init_script('localStorage.setItem("lajur.theme.v1",'+json.dumps(theme)+')')
@@ -138,7 +139,10 @@ async def verify(origin):
       assert await account.get_attribute('open')is None
       quick=page.locator('#quick-menu')
       if await quick.count():
-       if width<=1100:
+       if width<=760:
+        assert not await quick.is_visible(),'Mobile toolbar quick menu must remain hidden'
+       elif width<=1100:
+        assert await quick.is_visible()
         assert await quick.get_attribute('open')is None
         await quick.locator('summary').first.click()
         assert await quick.get_attribute('open')is not None
@@ -166,7 +170,7 @@ async def verify(origin):
       raise
      finally:await context.close()
    assert not errors and not blocked_requests
-   return dict(status='PASS_TOOLBAR_UI147_DELTA',checks=checks,build=metadata,component_tests_run=0,reused=dict(source='1cea7760831655d0cbb5aaf341faafdad8a45f8d',combined_run=49984135285,visual_cases=40,component_cases=6,frontend_identical_verified=True),requests=seen,errors=errors,blocked_requests=blocked_requests,limits=['Synthetic identity and API DTOs; no PostgreSQL financial/authentication proof','Only changed toolbar behavior and affected menu navigation rechecked; prior content-state and financial-summary presentation proofs reused','No real service latency/capacity measurement'])
+   return dict(status='PASS_TOOLBAR_UI147_DELTA',checks=checks,build=metadata,component_tests_run=0,reused=dict(source='1cea7760831655d0cbb5aaf341faafdad8a45f8d',combined_run=49984135285,visual_cases=40,component_cases=6,frontend_identical_verified=True,toolbar_partial_run=49985509245,toolbar_partial_artifact=17085126843,toolbar_partial_source='2a4c3adb3407a8021d0ee89ce6d91fb42799f9e0',toolbar_cases=8,toolbar_profiles=['1366/light','1366/dark','768/light','768/dark'],application_identical_verified=True),requests=seen,errors=errors,blocked_requests=blocked_requests,limits=['Synthetic identity and API DTOs; no PostgreSQL financial/authentication proof','Only changed toolbar behavior and affected menu navigation rechecked; prior content-state and financial-summary presentation proofs reused','No real service latency/capacity measurement'])
   finally:await browser.close()
 server=None;thread=None;result=None
 try:
