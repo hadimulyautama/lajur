@@ -1,0 +1,51 @@
+{
+  "status": "HOLD_NOT_RELEASED",
+  "private_candidate": "e42ef1f7172cbf46915102bcec8c623368563469",
+  "tree": "6bb1c8ba46b719278bcbf25368a1e26869ecd597",
+  "pr131_head_unchanged": "c60c6ecfd61b3dd77e4561bb725212d5716878f2",
+  "live_base": "ac34b96153e8168e0cb57c0c4d8d7ed950608db5",
+  "review_request": "https://github.com/hadimulyautama/lajur/pull/131#issuecomment-7795659175",
+  "settings": {
+    "route": "/pengaturan",
+    "method": "GET",
+    "navigation": "Settings-only accepted overlay",
+    "runtime_unit_tests": "six prepared, not run",
+    "membership": "existing shell unchanged; pending native exact delta"
+  },
+  "dashboard": {
+    "route": "/beranda",
+    "method": "GET",
+    "sources": "clean frontend-only handoff; all eight original SHA256 matched",
+    "restricted_mixed_patch": "not read/applied",
+    "login_company_redirects": "unchanged",
+    "menu": "no authorized integration seam; not implemented",
+    "cash_source": "existing bootstrap and canonical cash snapshot",
+    "invoice_totals": "Belum tersedia",
+    "loading": "visible text removed; accessible status retained"
+  },
+  "reused": {
+    "journal_mobile": 24,
+    "journal_desktop": 12,
+    "required_units": 70,
+    "dashboard_model": 31,
+    "dashboard_entry": 6
+  },
+  "pending": [
+    "official review bound to supplied integration commit",
+    "Dashboard navigation review/authorized seam",
+    "six affected Dashboard component state assertions",
+    "eleven new ingress cases",
+    "combined frontend artifact and desktop/tablet/360/390 visual delta",
+    "job-owned root-free cleanup proof and required exact checks"
+  ],
+  "compile": "new presentation Python modules compile; not an application/DB/browser pass",
+  "mutations": {
+    "private_git_objects": true,
+    "release_branch": false,
+    "pr_branch": false,
+    "paid_actions": false,
+    "railway": false,
+    "beta_transactions": false
+  },
+  "cleanup": "No new local runtime/source workspace or server/DB fixture created; previous failed cleanup remains failed and is not relabeled."
+}
