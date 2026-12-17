@@ -1,0 +1,9 @@
+# Combined candidate gate
+
+User explicitly authorized official re-review of the single Beranda anchor. The same create_tree path accepted the 30-byte insertion after matching parent blob 70f8a514434b44c9db171aab65c8e69209216548. Dashboard login/session/company redirects are byte-identical. The separate optional Beranda header root was rejected and omitted; no retry or alternate implementation. Existing accepted Settings header root c1055ce592f90692c52f53b00a3ff63912a4166d is retained.
+
+The old Journal-only diagnostic is extended to the combined authorized presentation scope, not relabeled as a passing old run. It retains private-repo/Linux guards and exact web/header Git blob checks, uses the same pinned Node22 image and system Chrome, builds only standalone frontend inputs, and tests six affected Dashboard component cases plus eleven new ingress cases. Real-browser delta covers the touched shell across desktop/tablet/360/390, full snapshot vs paged rows, loading/error/zero/source-disabled, settings and catalogue/journal/detail/Back. Unchanged Journal24+12 and Dashboard31+6 proofs are reused. Existing lajur-targeted.yml required checks are untouched and may select shared-shell regressions.
+
+Producer runs as the runner UID with read-only source/root filesystem and a private /tmp filesystem, so generated dist is job-owned and safely removable. Server/contexts are closed and compiled dist removed before successful result. No host chmod/chown, new access, cost limit or business database. Diagnostic timeout7m bounds the wider three-screen gate and does not change any application timeouts or acceptance assertions.
+
+Official budget observed $4.56/$5.00 before preparing this run. No full CI or load benchmark. Runtime data is synthetic and the API responses are controlled fixtures; this is not native financial posting/authentication proof. Final commit-bound code review, required checks, single Beta rollout and read-only live smoke remain necessary.

@@ -1,4 +1,4 @@
-name: Lajur — journal143 presentation delta
+name: Lajur — combined UI presentation delta
 on:
   push:
     branches: ['fix/journal-report143']
@@ -11,43 +11,42 @@ jobs:
   journal-visual:
     if: github.repository == 'hadimulyautama/lajur' && github.event.repository.private
     runs-on: ubuntu-24.04
-    timeout-minutes: 5
+    timeout-minutes: 7
     steps:
       - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
         with:
           ref: ${{ github.sha }}
-          fetch-depth: 8
+          fetch-depth: 30
           persist-credentials: false
-      - name: Compile only the new diagnostic before fixture setup
-        run: python3 -c 'import pathlib; compile(pathlib.Path("rebuild/qa/journal143/browser_delta.py").read_text(),"journal143","exec")'
-      - name: Install pinned browser fixture tools
+      - name: Compile only the combined delta
+        run: python3 -c 'import pathlib; compile(pathlib.Path("rebuild/qa/ui147/combined_delta.py").read_text(),"ui147","exec")'
+      - name: Install pinned fixture tools
         run: |
-          python3 -m venv "$RUNNER_TEMP/journal143-browser"
-          "$RUNNER_TEMP/journal143-browser/bin/pip" install -r rebuild/requirements.txt playwright==1.56.0
-      - name: Verify journal delta with synthetic GET records only
+          python3 -m venv "$RUNNER_TEMP/ui147-browser"
+          "$RUNNER_TEMP/ui147-browser/bin/pip" install -r rebuild/requirements.txt httpx==0.28.1 playwright==1.56.0
+      - name: Build exact frontend and check affected browser flows
         run: |
           export CHROME_BIN="$(command -v google-chrome)"
           test -x "$CHROME_BIN"
-          "$RUNNER_TEMP/journal143-browser/bin/python" -B rebuild/qa/journal143/browser_delta.py
+          "$RUNNER_TEMP/ui147-browser/bin/python" -B rebuild/qa/ui147/combined_delta.py
       - name: Retain synthetic delta evidence
         if: always()
         uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
         with:
-          name: journal143-${{ github.sha }}
-          path: ${{ runner.temp }}/journal143-evidence
+          name: ui147-${{ github.sha }}
+          path: ${{ runner.temp }}/ui147-evidence
           retention-days: 1
           if-no-files-found: ignore
-      - name: Clean only job-owned runtime
+      - name: Clean only job-owned environment
         if: always()
         run: |
           python3 - <<'PY'
           import os,shutil
           from pathlib import Path
           root=Path(os.environ['RUNNER_TEMP']).resolve()
-          for name in ('journal143-browser','lajur-sales-ui-evidence'):
-              p=root/name
-              assert p.parent==root and not p.is_symlink()
-              if p.is_dir():shutil.rmtree(p)
-              assert not p.exists()
-          print('JOURNAL143_RUNTIME_CLEAN')
+          p=root/'ui147-browser'
+          assert p.parent==root and not p.is_symlink()
+          if p.exists():shutil.rmtree(p)
+          assert not p.exists()
+          print('UI147_ENVIRONMENT_CLEAN')
           PY
