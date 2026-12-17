@@ -194,7 +194,8 @@ class Delta(unittest.TestCase):
                 second=c.execute(identity.SESSION,('synthetic-token',)).fetchone()
                 self.assertNotEqual(first,second)
         calls=[q for raw in self.factory.raws for q,p in raw.calls if q!='SELECT 1']
-        self.assertEqual(len(calls),2);self.assertEqual(calls,[identity.SESSION]*2)
+        self.assertEqual(len(calls),2);self.assertEqual(calls[0],calls[1])
+        self.assertTrue(calls[0].startswith(identity.SESSION+' AND EXISTS('))
         self.assertTrue(all('rolcanlogin'in q and'statement_timestamp()'in q for q in calls))
         self.assertEqual(len(self.factory.raws),1)
 
