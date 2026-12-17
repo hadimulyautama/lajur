@@ -1,0 +1,52 @@
+{
+  "status": "VERIFIED_MAPPING_PROPOSED_NOT_EXECUTED",
+  "base": "de47b740961d0a3d24329bf6a5f2ce073f7ec408",
+  "mapping": {
+    "registry": "1a6fdbb5b84aba51e4a6a311d560a4142b35756fb81c3f130f6a6c4a41bb06f3",
+    "cold_projection": "51582d2b3839cb5648207c88cde481782160a0d69f1f995673479cd5e85b15df",
+    "proposed": "82442ff9cf44c5c7bfa272754d6c4e66b9842f1ce9324e4bc14dbafa824c92e5",
+    "controlled": 120,
+    "functions": 84,
+    "relations": 36
+  },
+  "observations": {
+    "baseline": {
+      "n": 40,
+      "registry_slow_counts": [
+        1
+      ],
+      "cold_projection": {
+        "n": 0,
+        "total_wall_ms": 0,
+        "max_ms": 0
+      },
+      "metadata": {
+        "hit": 80,
+        "stamp_eligible": 160
+      },
+      "sql_calls": 1392
+    },
+    "candidate": {
+      "n": 40,
+      "registry_slow_counts": [
+        1
+      ],
+      "cold_projection": {
+        "n": 7,
+        "total_wall_ms": 7435.997000000001,
+        "max_ms": 2379.57
+      },
+      "metadata": {
+        "hit": 66,
+        "stamp_eligible": 184,
+        "miss_eligible": 38
+      },
+      "sql_calls": 1430
+    }
+  },
+  "scope_lock_file": "rebuild/qa/perf111/profile.py",
+  "scope_lock_line": 292,
+  "product_changed": false,
+  "tests_started": false,
+  "fixtures_created": 0
+}
