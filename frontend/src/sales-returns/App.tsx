@@ -1,5 +1,5 @@
 import {LoadingStatus} from '../components/LoadingStatus';
-import {useEffect,useState} from 'react';
+import {useEffect,useRef,useState} from 'react';
 import {useInfiniteQuery,useQuery,useQueryClient} from '@tanstack/react-query';
 import {Link,Route,Routes,useLocation,useNavigate,useParams} from 'react-router-dom';
 import {PagedTransactions,useMobileList,useAppendObserver} from '../components/PagedTransactions';
@@ -9,8 +9,8 @@ import {SalesReturnRecovery} from './Recovery';
 import {accessChanged,call,date,pending,rupiah,scope,type Pending,type InvalidPending,type Schema,type Session} from './api';
 const key=(s:Session)=>['sales-returns',...scope(s)];
 function State({error,retry}:{error?:unknown;retry?:()=>void}){if(!error)return <LoadingStatus/>;return <section className="receiving-section"><p role={error?'alert':'status'}>{error instanceof Error?error.message:'Data belum dapat dimuat.'}</p>{!!error&&retry&&<button type="button" className="btn btn-outline-secondary" onClick={retry}>Coba lagi</button>}</section>;}
-function Lists({session,access,sources=false}:{session:Session;access:()=>void;sources?:boolean}){
- if(sources)return <PagedTransactions<Schema['SalesReturnSourceSummary']> identity={[...scope(session),'sales-return-sources']} title="Pilih Pengiriman" description="Retur barang yang sudah dikirim dan belum seluruhnya ditagih. Satu retur memakai satu Pengiriman sumber." empty="Tidak ada Pengiriman yang cocok." searchLabel="Cari nomor atau pelanggan" partyLabel="Pelanggan / nomor" onAccessLost={access}
+function Lists({session,access,sources=false,catalogReturnTo='/'}:{session:Session;access:()=>void;sources?:boolean;catalogReturnTo?:string}){
+ if(sources)return <PagedTransactions<Schema['SalesReturnSourceSummary']> identity={[...scope(session),'sales-return-sources']} title="Pilih Pengiriman" action={<Link className="btn btn-outline-secondary" to={catalogReturnTo}>← Kembali ke retur</Link>} description="Retur barang yang sudah dikirim dan belum seluruhnya ditagih. Satu retur memakai satu Pengiriman sumber." empty="Tidak ada Pengiriman yang cocok." searchLabel="Cari nomor atau pelanggan" partyLabel="Pelanggan / nomor" onAccessLost={access}
   load={(q,page,size,signal)=>call<Schema['SalesReturnSourcePage']>('/sources?'+new URLSearchParams({q,page:String(page),per_page:String(size)}),session,signal)}
   row={v=>({id:v.source.document_id,date:v.date,name:v.customer.label,number:v.number,amount:v.available_minor,status:v.can_create?'Dapat diretur':'Tertahan',hint:v.quantity_available+' '+v.unit+' tersedia',to:v.can_create?'/baru/'+v.source.document_id:undefined,disabledReason:v.hold_reason??undefined})}/>;
  return <PagedTransactions<Schema['SalesReturnSummary']> identity={[...scope(session),'sales-return-documents']} titleRole="page" title="Retur Penjualan" description="Retur dari pengiriman dan tagihan, dengan riwayat serta jurnal yang dapat ditelusuri." empty="Belum ada retur yang cocok." searchLabel="Cari nomor atau pelanggan" partyLabel="Pelanggan / nomor" onAccessLost={access} action={session.capabilities.write&&<Link className="btn btn-primary" to="/sumber">＋ Retur Pengiriman</Link>}
@@ -55,10 +55,14 @@ function Editor({session,access,uncertain,applied}:{session:Session;access:()=>v
 export function SalesReturnsApplication({session}:{session:Session}){return <Workspace key={scope(session).join(':')} session={session}/>;}
 function Workspace({session}:{session:Session}){
  const cache=useQueryClient(),navigate=useNavigate(),location=useLocation();const[lost,setLost]=useState(false),[held,setHeld]=useState<Pending|InvalidPending|null>(()=>pending(session));
+ // Keep the document-list URL inside this tenant-scoped workspace. Direct
+ // source links fall back to the catalogue, without relying on browser history.
+ const catalogReturnTo=useRef('/');
+ useEffect(()=>{if(location.pathname==='/')catalogReturnTo.current=listReturn(location.pathname+location.search);},[location.pathname,location.search]);
  const access=()=>setLost(true);
  const applied=(ack:Schema['SalesReturnApplied'])=>{setHeld(null);cache.removeQueries({queryKey:key(session)});navigate('/dokumen/'+ack.document_id,{replace:true,state:location.state});};
  if(lost)return <State error={new Error('Akses atau perusahaan berubah. Buka kembali halaman pada perusahaan yang benar.')}/>;
  if(held)return 'invalid'in held?<RecoveryHold value={held}/>:<SalesReturnRecovery session={session} value={held} resolved={applied}/>;
  const editor=<Editor key={location.pathname} session={session} access={access} uncertain={setHeld} applied={applied}/>;
- return <Routes><Route index element={<Lists session={session} access={access}/>}/><Route path="sumber" element={<Lists sources session={session} access={access}/>}/><Route path="baru/:sourceId" element={editor}/><Route path="dokumen/:id/:mode" element={editor}/><Route path="dokumen/:id" element={<Detail session={session} access={access}/>}/><Route path="*" element={<State error={new Error('Halaman Retur tidak ditemukan.')}/>}/></Routes>;
+ return <Routes><Route index element={<Lists session={session} access={access}/>}/><Route path="sumber" element={<Lists sources session={session} access={access} catalogReturnTo={catalogReturnTo.current}/>}/><Route path="baru/:sourceId" element={editor}/><Route path="dokumen/:id/:mode" element={editor}/><Route path="dokumen/:id" element={<Detail session={session} access={access}/>}/><Route path="*" element={<State error={new Error('Halaman Retur tidak ditemukan.')}/>}/></Routes>;
 }
