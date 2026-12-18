@@ -1,0 +1,268 @@
+{
+  "source": "4d4eb83c09394b300e3c045d4b60ba297a71f395",
+  "workflow_tree": "1fdfb8eb69a6f737eb28b1ead500b4d3b4acb33f",
+  "workflow_blobs_verified": 49,
+  "matched_push": [],
+  "matched_pull_request": [],
+  "branch": "review/purchasing-integration167",
+  "paths": [
+    "docs/reviews/purchasing167/REQUEST.md",
+    "docs/reviews/purchasing167/successor.json",
+    "docs/reviews/purchasing167/host.json",
+    "docs/reviews/purchasing167/evidence.json",
+    "docs/reviews/purchasing167/ui-only.patch",
+    "docs/reviews/purchasing167/g1-prototype.patch",
+    "docs/reviews/purchasing167/native-cases.json",
+    "docs/reviews/purchasing167/preflight.json"
+  ],
+  "controls_modified": false,
+  "scope": "Docs-only design review, not code execution, not a replacement for product required checks",
+  "official_review_integration": "Existing chatgpt-codex-connector bot receipt on PR133 says opening for review triggers configured repo review",
+  "triggers": [
+    {
+      "path": "ap119-read-native.yml",
+      "sha": "708bef31fedd77f67c4afd90684360209aa1fe83",
+      "on": "on:\n  push:\n    branches: ['diag/ap119-read-native']"
+    },
+    {
+      "path": "ap120-seal-native.yml",
+      "sha": "9c5b8ce513666d8a57cca7ca25cf74969192bc5b",
+      "on": "on:\n  push:\n    branches: ['diag/ap120-seal-native']"
+    },
+    {
+      "path": "asset-authority-next108-native.yml",
+      "sha": "829cbb6e55230a27a81baac596d116bf07a6bc82",
+      "on": "on:\n  pull_request:\n    types: [opened, synchronize, reopened]\n    paths:\n      - '.github/workflows/asset-authority-next108-native.yml'\n      - 'backend/migrations/pending_asset_authority_ports.sql'\n      - 'rebuild/qa/next108/native_asset_authority.py'"
+    },
+    {
+      "path": "asset-bridge-next108-native.yml",
+      "sha": "30e55cc7ec51c701178a4238aac1f6c425294e8a",
+      "on": "on:\n  pull_request:\n    types: [opened, synchronize, reopened]\n    paths:\n      - '.github/workflows/asset-bridge-next108-native.yml'\n      - 'rebuild/qa/next108/native_asset_bridge.py'\n      - 'backend/migrations/pending_asset_*'\n      - 'backend/migrations/pending_journal_source_bridge.sql'\n      - 'rebuild/qa/aset_tetap/adjustment108/native/**'"
+    },
+    {
+      "path": "asset-close-link-next108-native.yml",
+      "sha": "1fdd5e3efa58f3ae113d57c40daec44e82184aab",
+      "on": "on:\n  pull_request:\n    types: [opened, synchronize, reopened]\n    paths:\n      - '.github/workflows/asset-close-link-next108-native.yml'\n      - 'backend/migrations/pending_asset_attempt_store.sql'\n      - 'backend/migrations/pending_asset_catalogue_reader.sql'\n      - 'backend/migrations/pending_asset_entry_bridge.sql'\n      - 'backend/migrations/pending_asset_legacy_fence.sql'\n      - 'backend/migrations/pending_asset_retry_bridge.sql'\n      - 'backend/migrations/pending_closing_readiness_bridge.sql'\n      - 'backend/migrations/pending_purchasing_improvement_ready.sql'\n      - 'rebuild/tools/next108_asset_catalogue.py'\n      - 'rebuild/tools/next108_asset_entry_source.py'\n      - 'rebuild/tools/next108_closing_source.py'\n      - 'rebuild/tools/next108_worker_source.py'\n      - 'rebuild/qa/next108/native_asset_financial.py'\n      - 'rebuild/qa/next108/native_asset_close_link.py'\n      - 'backend/migrations/pending_period_public_facades.sql'\n      - 'rebuild/tools/next108_source_readiness.py'\n      - 'rebuild/tools/next108_post_visibility.py'\n      - 'backend/migrations/pending_asset_post_visibility.sql'\n      - 'backend/migrations/pending_asset_source_readiness*.sql'"
+    },
+    {
+      "path": "asset-financial-next108-native.yml",
+      "sha": "3e9670c66de64c8fccfee27b606586c6503527e8",
+      "on": "on:\n  pull_request:\n    types: [opened, synchronize, reopened]\n    paths:\n      - '.github/workflows/asset-financial-next108-native.yml'\n      - 'backend/migrations/pending_asset_attempt_store.sql'\n      - 'backend/migrations/pending_asset_catalogue_reader.sql'\n      - 'backend/migrations/pending_asset_entry_bridge.sql'\n      - 'backend/migrations/pending_asset_legacy_fence.sql'\n      - 'backend/migrations/pending_asset_retry_bridge.sql'\n      - 'backend/migrations/pending_closing_readiness_bridge.sql'\n      - 'backend/migrations/pending_purchasing_improvement_ready.sql'\n      - 'rebuild/tools/next108_asset_catalogue.py'\n      - 'rebuild/tools/next108_asset_entry_source.py'\n      - 'rebuild/tools/next108_closing_source.py'\n      - 'rebuild/tools/next108_worker_source.py'\n      - 'rebuild/qa/next108/native_asset_financial.py'"
+    },
+    {
+      "path": "asset-ports-next108-native.yml",
+      "sha": "31202a5e1d489ace274bceddd3ddc03c1445af21",
+      "on": "on:\n  pull_request:\n    types: [opened, synchronize, reopened]\n    paths:\n      - '.github/workflows/asset-ports-next108-native.yml'\n      - 'backend/migrations/pending_asset_request_ports.sql'\n      - 'rebuild/qa/next108/native_asset_ports.py'"
+    },
+    {
+      "path": "asset-read-compat-next110-native.yml",
+      "sha": "1e87971a0f33be08e0c85ed1b0ddd7b3caf23e18",
+      "on": "on:\n  pull_request:\n    types: [opened, synchronize, reopened]\n    paths:\n      - '.github/workflows/asset-read-compat-next110-native.yml'\n      - 'rebuild/qa/next108/native_asset_read110.py'\n      - 'rebuild/qa/next108/native_asset_read_compat.py'\n      - 'rebuild/app/aset_projection110.py'\n      - 'rebuild/app/aset_register.py'\n      - 'rebuild/app/aset_register_web.py'"
+    },
+    {
+      "path": "asset-settlement-next108-native.yml",
+      "sha": "a738bdffbe3ce980de3074f10fefd49687a83b07",
+      "on": "on:\n  pull_request:\n    types: [opened, synchronize, reopened]\n    paths:\n      - '.github/workflows/asset-settlement-next108-native.yml'\n      - 'backend/migrations/pending_asset_attempt_store.sql'\n      - 'backend/migrations/pending_asset_catalogue_reader.sql'\n      - 'backend/migrations/pending_asset_entry_bridge.sql'\n      - 'backend/migrations/pending_asset_legacy_fence.sql'\n      - 'backend/migrations/pending_asset_retry_bridge.sql'\n      - 'backend/migrations/pending_closing_readiness_bridge.sql'\n      - 'backend/migrations/pending_purchasing_improvement_ready.sql'\n      - 'rebuild/tools/next108_asset_catalogue.py'\n      - 'rebuild/tools/next108_asset_entry_source.py'\n      - 'rebuild/tools/next108_closing_source.py'\n      - 'rebuild/tools/next108_worker_source.py'\n      - 'rebuild/qa/next108/native_asset_financial.py'\n      - 'rebuild/qa/next108/native_asset_settlement.py'\n      - 'rebuild/tools/next108_source_readiness.py'\n      - 'rebuild/tools/next108_post_visibility.py'\n      - 'backend/migrations/pending_asset_post_visibility.sql'\n      - 'backend/migrations/pending_asset_source_readiness*.sql'"
+    },
+    {
+      "path": "canonical-reports-next110-native.yml",
+      "sha": "2878449dd37c55c22f36d423c15c5af286a25687",
+      "on": "on:\n  push:\n    branches: ['diag/reports110-native']"
+    },
+    {
+      "path": "cash-source-next108-native.yml",
+      "sha": "c2134b648cb17b8920a7b8628c580490ef553741",
+      "on": "on:\n  pull_request:\n    types: [opened, synchronize, reopened]\n    paths:\n      - '.github/workflows/cash-source-next108-native.yml'\n      - 'backend/migrations/pending_cash_projection.sql'\n      - 'rebuild/app/cash_historical_projection.py'\n      - 'rebuild/app/arus_kas*.py'\n      - 'rebuild/app/neraca.py'\n      - 'rebuild/qa/period-control-next108/cash_native.py'\n      - 'rebuild/qa/next108/REUSED-CASH.json'"
+    },
+    {
+      "path": "combined119-native.yml",
+      "sha": "7fc074541f0da6445154f938eeffaa302ba7f487",
+      "on": "on:\n  push:\n    branches: ['diag/combined119-native']"
+    },
+    {
+      "path": "component-due-next110-native.yml",
+      "sha": "85435ac6dced7cc7ff62169b8bf2934ac092cc92",
+      "on": "on:\n  pull_request:\n    types: [opened, synchronize, reopened]\n    paths:\n      - '.github/workflows/component-due-next110-native.yml'\n      - 'rebuild/qa/next108/native_component_due110.py'\n      - 'rebuild/qa/next108/native_component_due110_case.py'\n      - 'rebuild/qa/next108/fixture_clock110.c'"
+    },
+    {
+      "path": "journal143-visual.yml",
+      "sha": "c7f7d41883d81e04292a03817dee0a6132236b1a",
+      "on": "on:\n  push:\n    branches: ['fix/journal-report143']"
+    },
+    {
+      "path": "lajur-dp-pemesanan.yml",
+      "sha": "0f1efce6eb0e611369f84726108d0795ad5f4ace",
+      "on": "on:\n  pull_request:\n    types: [opened, synchronize, reopened]\n    paths:\n      - 'rebuild/app/dp_pemesanan*.py'\n      - 'rebuild/migrations/0045_dp_pemesanan.sql'\n      - 'rebuild/qa/dp_pemesanan/**'\n      - 'rebuild/tools/migrasi_dp_pemesanan.py'\n      - 'rebuild/tools/dp_pemesanan_*.py'\n      - '.github/workflows/lajur-dp-pemesanan.yml'"
+    },
+    {
+      "path": "lajur-full.yml",
+      "sha": "edbd8e8338223f9840d3dcd95217db6e4cd5d562",
+      "on": "on:\n  workflow_dispatch:\n    inputs:\n      expected_sha:\n        description: 'SHA40 commit yang diperintahkan Pak Wahid untuk run ini'\n        required: true\n        type: string\n      authorization:\n        description: 'Rujukan perintah pengguna untuk run ini; bukan izin otomatis'\n        required: true\n        type: string"
+    },
+    {
+      "path": "lajur-pemesanan.yml",
+      "sha": "e20937159dd206ddf7e678b727d99177208a4c4a",
+      "on": "on:\n  pull_request:\n    types: [opened, synchronize, reopened]\n    paths:\n      - 'rebuild/app/pemesanan*.py'\n      - 'rebuild/app/komersial_tampilan.py'\n      - 'rebuild/app/penawaran*.py'\n      - 'rebuild/app/verify_pilot.py'\n      - 'rebuild/migrations/0044_pemesanan.sql'\n      - 'rebuild/qa/pemesanan/**'\n      - 'rebuild/tools/migrasi_pemesanan.py'\n      - 'rebuild/tools/pemesanan_*.py'\n      - '.github/workflows/lajur-pemesanan.yml'"
+    },
+    {
+      "path": "lajur-penawaran.yml",
+      "sha": "56231051d5b38da91a6502a97d51b65164706051",
+      "on": "on:\n  pull_request:\n    types: [opened, synchronize, reopened]\n    paths:\n      - 'rebuild/app/penawaran*.py'\n      - 'rebuild/app/komersial_tampilan.py'\n      - 'rebuild/app/verify_pilot.py'\n      - 'rebuild/app/otomasi_perusahaan_startup41.py'\n      - 'rebuild/app/berulang_perusahaan_gate.py'\n      - 'rebuild/migrations/0043_penawaran.sql'\n      - 'rebuild/qa/penawaran/**'\n      - 'rebuild/tests/test_penawaran*.py'\n      - 'rebuild/tools/migrasi_penawaran.py'\n      - 'rebuild/tools/penawaran_bundle.py'\n      - 'rebuild/tools/penawaran_maintenance.py'\n      - 'rebuild/tools/maintenance_core.py'\n      - 'rebuild/Dockerfile.pg-runtime'\n      - 'rebuild/requirements.txt'\n      - '.github/workflows/lajur-penawaran.yml'"
+    },
+    {
+      "path": "lajur-pengiriman.yml",
+      "sha": "cf22387ba82fbd8b07b73c6836e49003fd51a3fd",
+      "on": "on:\n  pull_request:\n    types: [opened, synchronize, reopened]\n    paths:\n      - 'rebuild/app/pengiriman*.py'\n      - 'rebuild/migrations/0046_pengiriman.sql'\n      - 'rebuild/qa/pengiriman/**'\n      - 'rebuild/tools/migrasi_pengiriman.py'\n      - 'rebuild/tools/pengiriman_*.py'\n      - '.github/workflows/lajur-pengiriman.yml'"
+    },
+    {
+      "path": "lajur-targeted.yml",
+      "sha": "140cf660351adda85d4f5dbbb8080ad23850df25",
+      "on": "on:\n  pull_request:\n    types: [opened, synchronize, reopened]\n    paths:\n      - 'rebuild/app/**'\n      - 'rebuild/tests/**'\n      - 'rebuild/qa/laba_rugi/**'\n      - 'rebuild/qa/ppn_aset66/**'\n      - 'rebuild/qa/pengadaan67/**'\n      - 'rebuild/qa/penjualan_ux/**'\n      - 'rebuild/tools/**'\n      - 'rebuild/start.py'\n      - 'rebuild/pg-start.sh'\n      - 'rebuild/migrations/**'\n      - 'rebuild/requirements.txt'\n      - 'rebuild/Dockerfile*'\n      - 'railway*.json'\n      - 'rebuild/railway*.json'\n      - '.github/workflows/lajur-*.yml'"
+    },
+    {
+      "path": "month-preview-next110-native.yml",
+      "sha": "56e23146cd49dc577d5e2bb360a35abdf5123178",
+      "on": "on:\n  push:\n    branches: ['diag/month-preview110-native']"
+    },
+    {
+      "path": "month-runtime-next110-native.yml",
+      "sha": "d4c8c3f7d993e23df33e5c76417fcaf7f4178a83",
+      "on": "on:\n  push:\n    branches: ['diag/month-runtime110-native']"
+    },
+    {
+      "path": "month-seal-next110-native.yml",
+      "sha": "811df4e0b6a6047be41ffb7200bd0eb5f555112e",
+      "on": "on:\n  push:\n    branches: ['diag/month-seal110-native']"
+    },
+    {
+      "path": "perf111-catalogue.yml",
+      "sha": "4c2f0478085dc040ebbc8ee7a16d8b1e89d1a075",
+      "on": "on:\n  push:\n    branches: ['diag/perf111-catalogue']"
+    },
+    {
+      "path": "perf113-worker.yml",
+      "sha": "dcb7b9cf8b8c8b81c2bfb8a31d3128d95c9a839f",
+      "on": "on:\n  push:\n    branches: ['diag/perf113-worker']"
+    },
+    {
+      "path": "perf114-catalogue.yml",
+      "sha": "e654cb40fb2a3d752f002d97181c6e8599650929",
+      "on": "on:\n  push:\n    branches: ['diag/perf114-catalogue']"
+    },
+    {
+      "path": "perf115-catalogue.yml",
+      "sha": "bbfa4939b437d608cbcfc1d405feb3ac6f66e661",
+      "on": "on:\n  push:\n    branches: ['diag/perf115-catalogue']"
+    },
+    {
+      "path": "perf118-read.yml",
+      "sha": "446b465a548fd191993d509a33f97db5044f9e69",
+      "on": "on:\n  push:\n    branches: ['diag/perf118-read']"
+    },
+    {
+      "path": "perf119-read-units.yml",
+      "sha": "c30fe403651be5b90b7e0e937a1af2647402e44f",
+      "on": "on:\n  push:\n    branches: ['diag/perf119-fixes']"
+    },
+    {
+      "path": "perf119-seed.yml",
+      "sha": "015e222aaf62e51b656fb8e831b7f0caffb85ffc",
+      "on": "on:\n  push:\n    branches: ['diag/perf119-fixture']"
+    },
+    {
+      "path": "period-control-command-native.yml",
+      "sha": "33308e08a7b2592182e3491c8137e7191d59fd93",
+      "on": "on:\n  pull_request:\n    types: [opened, synchronize, reopened]\n    paths:\n      - '.github/workflows/period-control-command-native.yml'\n      - 'backend/migrations/pending_period_control.sql'\n      - 'rebuild/tools/period_control_source.py'\n      - 'rebuild/qa/period-control-next108/**'"
+    },
+    {
+      "path": "period-control-range-native.yml",
+      "sha": "039ace9ece491560308098a2e0a50b016bc78842",
+      "on": "on:\n  pull_request:\n    types: [opened, synchronize, reopened]\n    paths:\n      - '.github/workflows/period-control-range-native.yml'\n      - 'rebuild/qa/period-control-next108/**'\n      - 'backend/src/persistence/dao/closing_preview.sql'"
+    },
+    {
+      "path": "period-control-rust-delta.yml",
+      "sha": "b16c4c8b66052ab51a1e1284367337dc3f46a460",
+      "on": "on:\n  pull_request:\n    types: [opened, synchronize, reopened]\n    paths:\n      - '.github/workflows/period-control-rust-delta.yml'\n      - 'backend/src/**/period_control.rs'\n      - 'backend/src/persistence/dao/receiving.rs'\n      - 'backend/src/**/mod.rs'"
+    },
+    {
+      "path": "ppn-bridge-native.yml",
+      "sha": "38bc838081ebbf7dda5b0e118f52ae954ed5e8a4",
+      "on": "on:\n  pull_request:\n    types: [opened, synchronize, reopened]\n    paths:\n      - '.github/workflows/ppn-bridge-native.yml'\n      - '.github/workflows/startup108-native.yml'\n      - 'rebuild/qa/startup108/**'\n      - 'rebuild/qa/pajak_pasangan101/**'\n      - 'rebuild/app/pajak_pasangan_tampilan.py'\n      - 'rebuild/tests/test_pajak_pasangan_retry108.py'"
+    },
+    {
+      "path": "purchasing-source-next108-native.yml",
+      "sha": "91d95a633528067ecce8caa4b67e098d4d52a77a",
+      "on": "on:\n  pull_request:\n    types: [opened, synchronize, reopened]\n    paths:\n      - '.github/workflows/purchasing-source-next108-native.yml'\n      - 'backend/migrations/pending_purchasing_improvement_*.sql'\n      - 'backend/migrations/pending_asset_source_identity_bridge.sql'\n      - 'rebuild/tools/purchasing_improvement_source.py'\n      - 'rebuild/qa/next108/native_purchasing_source.py'"
+    },
+    {
+      "path": "recovery76-next110-native.yml",
+      "sha": "24088daf5fdd91f52950499da757d14a8f8ecb65",
+      "on": "on:\n  push:\n    branches: ['diag/recovery110-native']"
+    },
+    {
+      "path": "reports117-frontend.yml",
+      "sha": "d27034e675b65bee79c14491c18b2e45ca3518eb",
+      "on": "on:\n  push:\n    branches: ['fix/reports-central117']"
+    },
+    {
+      "path": "reports119-browser-delta.yml",
+      "sha": "d81c80032150e06588a009023c27b56dc9725b76",
+      "on": "on:\n  push:\n    branches: ['diag/reports119-browser-native']"
+    },
+    {
+      "path": "runtime76-image-next110-native.yml",
+      "sha": "4cea1e65421b21a68d9a5493f61c26e4f4783ced",
+      "on": "on:\n  pull_request:\n    types: [opened, synchronize, reopened]\n    paths:\n      - '.github/workflows/runtime76-image-next110-native.yml'\n      - 'rebuild/qa/next108/native_runtime76_image110.py'\n      - 'rebuild/tools/next110_successor_source.py'\n      - 'rebuild/tools/next110_ap_bundle.py'\n      - 'rebuild/tools/ap_improvement_successor110.py'\n      - 'rebuild/tools/ap_improvement_read_bridge110.py'\n      - 'rebuild/tools/month_preview_successor110.py'\n      - 'rebuild/tools/month_preview_bridge110.py'\n      - 'rebuild/tools/next110_month_bundle.py'\n      - 'backend/migrations/0071_supplier_money_readers.sql'\n      - 'backend/migrations/pending_month_preview_guard110.sql'\n      - 'rebuild/contracts/next110_source_reference.json'\n      - 'backend/migrations/pending_asset_contract_guard110.sql'\n      - 'rebuild/tools/next110_successor_bundle.py'\n      - 'rebuild/app/startup76.py'\n      - 'rebuild/app/next110_startup.py'\n      - 'rebuild/app/next110_startup_reference.json'\n      - 'rebuild/app/next110_registry.sql'\n      - 'rebuild/Dockerfile.pg-runtime76'\n      - 'rebuild/pg-start76.sh'\n      - 'rebuild/qa/next108/native_successor_installer110.py'"
+    },
+    {
+      "path": "shared-caller-next108-native.yml",
+      "sha": "48a7a06842a624583699cd24ff7d7e3f9786c02f",
+      "on": "on:\n  pull_request:\n    types: [opened, synchronize, reopened]\n    paths:\n      - '.github/workflows/shared-caller-next108-native.yml'\n      - 'rebuild/qa/next108/**'\n      - 'rebuild/qa/reports108/shared_fixture_caller.py'"
+    },
+    {
+      "path": "shared-recovery.yml",
+      "sha": "aba53b9832eededef30c4d6fe28f019baf823052",
+      "on": "on:\n  pull_request:\n    types: [opened, synchronize, reopened]\n    paths:\n      - 'backend/src/business/**'\n      - 'frontend/src/components/exactRecovery.ts'\n      - 'frontend/src/components/RecoveryHold.tsx'\n      - 'frontend/src/components/legacyRecovery.test.tsx'\n      - 'frontend/src/components/money*'\n      - 'frontend/src/receiving/**'\n      - 'frontend/src/purchasing/**'\n      - '.github/workflows/shared-recovery.yml'"
+    },
+    {
+      "path": "source120-binding-diagnostic.yml",
+      "sha": "fbc4db2ac71510d6c92576280353799847dcc51d",
+      "on": "on:\n  push:\n    branches: ['diag/source120-bindings']"
+    },
+    {
+      "path": "source120-owned-tls.yml",
+      "sha": "dfe4f4ac528976bbf162df41e78b5ed4c4a8e1dd",
+      "on": "on:\n  push:\n    branches: ['diag/source120-owned-tls']"
+    },
+    {
+      "path": "startup108-native.yml",
+      "sha": "e10914851611e0963c1ce219b453cdc9a9831f0f",
+      "on": "on:\n  pull_request:\n    types: [opened, synchronize, reopened]\n    paths:\n      - '.github/workflows/ppn-bridge-native.yml'\n      - '.github/workflows/startup108-native.yml'\n      - 'rebuild/qa/startup108/**'\n      - 'rebuild/qa/pajak_pasangan101/**'\n      - 'rebuild/app/pajak_pasangan_tampilan.py'\n      - 'rebuild/tests/test_pajak_pasangan_retry108.py'"
+    },
+    {
+      "path": "successor-catalogue-next110-native.yml",
+      "sha": "e6a3f8b63954ca6ef844dfa26439327c29b8d001",
+      "on": "on:\n  pull_request:\n    types: [opened, synchronize, reopened]\n    paths:\n      - '.github/workflows/successor-catalogue-next110-native.yml'\n      - 'rebuild/qa/next108/native_successor_catalogue110.py'\n      - 'rebuild/qa/next108/native_successor_catalogue110_case.py'"
+    },
+    {
+      "path": "successor-contract-next110-native.yml",
+      "sha": "8c12a4ea43dfcbdd36073caf040a2a7ff57db558",
+      "on": "on:\n  pull_request:\n    types: [opened, synchronize, reopened]\n    paths:\n      - '.github/workflows/successor-contract-next110-native.yml'\n      - 'rebuild/qa/next108/native_successor_contract110.py'\n      - 'rebuild/tools/next110_successor_source.py'\n      - 'rebuild/tools/next110_ap_bundle.py'\n      - 'rebuild/tools/ap_improvement_successor110.py'\n      - 'rebuild/tools/ap_improvement_read_bridge110.py'\n      - 'rebuild/tools/month_preview_successor110.py'\n      - 'rebuild/tools/month_preview_bridge110.py'\n      - 'rebuild/tools/next110_month_bundle.py'\n      - 'backend/migrations/0071_supplier_money_readers.sql'\n      - 'backend/migrations/pending_month_preview_guard110.sql'\n      - 'rebuild/contracts/next110_source_reference.json'\n      - 'backend/migrations/pending_asset_contract_guard110.sql'"
+    },
+    {
+      "path": "successor-installer-next110-native.yml",
+      "sha": "6b73f79ae8b677a395521f2fa4863debe388f2ad",
+      "on": "on:\n  pull_request:\n    types: [opened, synchronize, reopened]\n    paths:\n      - '.github/workflows/successor-installer-next110-native.yml'\n      - 'rebuild/qa/next108/native_successor_installer110.py'\n      - 'rebuild/tools/next110_successor_source.py'\n      - 'rebuild/tools/next110_ap_bundle.py'\n      - 'rebuild/tools/ap_improvement_successor110.py'\n      - 'rebuild/tools/ap_improvement_read_bridge110.py'\n      - 'rebuild/tools/month_preview_successor110.py'\n      - 'rebuild/tools/month_preview_bridge110.py'\n      - 'rebuild/tools/next110_month_bundle.py'\n      - 'backend/migrations/0071_supplier_money_readers.sql'\n      - 'backend/migrations/pending_month_preview_guard110.sql'\n      - 'rebuild/contracts/next110_source_reference.json'\n      - 'backend/migrations/pending_asset_contract_guard110.sql'\n      - 'rebuild/tools/next110_successor_bundle.py'\n      - 'rebuild/app/startup76.py'\n      - 'rebuild/app/next110_startup.py'\n      - 'rebuild/app/next110_startup_reference.json'\n      - 'rebuild/app/next110_registry.sql'"
+    },
+    {
+      "path": "successor-readiness-next110-native.yml",
+      "sha": "7577aecba899b08ea4be3f22bbf83c38592f7669",
+      "on": "on:\n  pull_request:\n    types: [opened, synchronize, reopened]\n    paths:\n      - '.github/workflows/successor-readiness-next110-native.yml'\n      - 'rebuild/qa/next108/native_successor_readiness110.py'\n      - 'rebuild/tools/next110_successor_source.py'\n      - 'rebuild/tools/next110_ap_bundle.py'\n      - 'rebuild/tools/ap_improvement_successor110.py'\n      - 'rebuild/tools/ap_improvement_read_bridge110.py'\n      - 'rebuild/tools/month_preview_successor110.py'\n      - 'rebuild/tools/month_preview_bridge110.py'\n      - 'rebuild/tools/next110_month_bundle.py'\n      - 'backend/migrations/0071_supplier_money_readers.sql'\n      - 'backend/migrations/pending_month_preview_guard110.sql'\n      - 'rebuild/contracts/next110_source_reference.json'\n      - 'backend/migrations/pending_asset_contract_guard110.sql'\n      - 'rebuild/app/next110_startup.py'\n      - 'rebuild/app/next110_startup_reference.json'\n      - 'rebuild/app/next110_registry.sql'"
+    },
+    {
+      "path": "worker-profile100.yml",
+      "sha": "37cdffa2861efa02a0b9aff89dc04f02a5b0cfcc",
+      "on": "on:\n  pull_request:\n    types: [opened, synchronize, reopened]\n    paths:\n      - '.github/workflows/worker-profile100.yml'\n      - 'rebuild/qa/worker100/**'\n      - 'rebuild/app/jadwal_runner.py'\n      - 'rebuild/app/worker_metadata.py'\n      - 'rebuild/tests/test_worker_preflight.py'"
+    }
+  ]
+}

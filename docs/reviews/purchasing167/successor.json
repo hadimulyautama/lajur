@@ -1,0 +1,87 @@
+{
+  "status": "DESIGN_FOR_INDEPENDENT_REVIEW_NOT_IMPLEMENTED",
+  "baseline": "4d4eb83c09394b300e3c045d4b60ba297a71f395",
+  "schema": 76,
+  "minimum_scope": [
+    "Explicit company supplier-advance mapping with append-only revisions; no COA creation/backfill",
+    "Canonical mapping binding in both asset65 and goods70 snapshots/saves",
+    "Source-typed direct-invoice coordinator reusing existing public writers; no new journal/payment core"
+  ],
+  "unchanged": [
+    "Historical migration files",
+    "Existing amounts, dates, period guards, tenant/RBAC and canonical source identities",
+    "Posting65/26/69, allocation65/70, payment71 and return74 ownership",
+    "Exact committed receipt recovery before present-day mapping validation"
+  ],
+  "mapping_contract": {
+    "key": [
+      "company",
+      "purpose=supplier_advance",
+      "revision"
+    ],
+    "fields": [
+      "account",
+      "confirmed_purpose",
+      "actor",
+      "principal_oid",
+      "existing_request_id",
+      "canonical_body",
+      "reason",
+      "recorded_at"
+    ],
+    "account_checks": "active detail noncash/noninventory asset/debit, same company, distinct from source asset/AP/cash",
+    "access": "FORCE RLS and canonical context; no raw application DML; no role impersonation",
+    "setting_writer": "Existing global/nonce order then mapping revision serialization; exact replay wins before expected-revision comparison. No journal, bank, account creation or operational data updates."
+  },
+  "semantic_diff": [
+    {
+      "target": "asset65 public preview/save and shared _snapshot/_simpan_uang_muka_pengadaan65",
+      "before": "Caller chooses advance account; no company-default revision in snapshot",
+      "after": "New DP resolves explicit mapping under canonical locks and includes revision in snapshot/fingerprint outside fixed payload keys; known original receipt is returned first; source dates/amount/account checks remain",
+      "native_gap": "effective schema76 definitions/attributes/roles and all public entry points must be verified before installing a successor"
+    },
+    {
+      "target": "_snapshot_uang70(jsonb)",
+      "before": "advance/create builds its parent snapshot independently of shared65 DP snapshot",
+      "after": "Bind new parent advance to mapping revision/account so changing helper65 alone cannot leave an unbound fingerprint. update/delete continue using original lineage/accounts.",
+      "native_gap": "parent snapshot must be paired with canonical save and deferred proof, not a Rust-only wrapper"
+    },
+    {
+      "target": "simpan_uang_muka_pembelian70(jsonb)",
+      "before": "Canonical parent+two child nonce locks, parent claim, source/COA/period locks, resnapshot, inverse+replacement shared65 child",
+      "after": "Retain lock order and replay checks; add reviewed mapping/binding seam before account locks. Parent provides server-owned source lineage proof to child in the same transaction; correction is never reclassified as a brand-new unrelated DP.",
+      "binding_proposal": "Metadata binding intent created only by trusted canonical code, keyed by existing nonce/event/parent lineage, atomically completed with the real receipt. Not a second nonce engine, client flag, memo or GUC. Deferred proof must reject absent/mismatched parent-child posting. Exact table/procedure shape remains a review decision."
+    },
+    {
+      "target": "G2-A coordinator",
+      "before": "Contract model only; direct asset 'pembelian' root is not a posted invoice",
+      "after": "Actual same root/version + receipt/control + real invoice facts choose public asset65; new unrecorded stock uses direct26; stock already recognized68 uses invoice69. Claim original vendor invoice identity across adapters, dispatch eligible existing DP allocation, and payment via existing facade in one reviewed atomic transaction.",
+      "no_fabrication": [
+        "No fake PO, receipt, invoice or second DP cash draw",
+        "No stock or asset recognition when only quotation/PO/DP exists",
+        "No automatic depreciation activation"
+      ],
+      "holds": [
+        "Direct26+orderless goods DP lacks current70 source contract",
+        "Invoice before control / control before invoice require separate approved value/account contract",
+        "Mixed/multiple invoice source is not silently split"
+      ]
+    }
+  ],
+  "lock_review": {
+    "preserve": "global fence -> existing request/derived-child locks -> canonical source/business/COA/period graph",
+    "mapping": "Must not be acquired late inside shared child after parent already holds account/period locks. Setter, public65 and70 need one compatible order.",
+    "required_native": "two connections, mapping update vs new DP, parent correction/replay, foreign company and locked period"
+  },
+  "rollback": {
+    "historical_rows": "No automatic history/default backfill; no existing COA or journal rewrite",
+    "application": "Prepare recovery-forward reader/writer that understands successor seal and mapping proof before activation; raw132 rollback is not assumed safe after schema/guard changes",
+    "database": "Never overwrite newer operational transactions; retain append-only mappings/receipts and original journals",
+    "registry": "Do not assign migration number or change registry until final definitions/hashes/roles and installer reviewed"
+  },
+  "review_decisions": [
+    "Confirm canonical mapping/binding design and lifecycle, including goods70 correction",
+    "Confirm exact successor public signatures, owner/grants/seals and compatibility before SQL implementation",
+    "Confirm atomic invoice identity and existing-writer composition for G2-A; hold G2-B/C rather than guess accounting"
+  ]
+}
