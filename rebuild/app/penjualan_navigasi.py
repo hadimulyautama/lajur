@@ -32,7 +32,7 @@ def header(current, *, action=None, deleted=False):
     if pengiriman.enabled():groups.append(('pengiriman',pengiriman.BASE,'Pengiriman'))
     if invoices_enabled():groups.append(('tagihan','/penjualan','Tagihan'))
     if os.getenv('LAJUR_SALES_RETURN74_ENABLED')=='1':groups.append(('retur','/penjualan/retur','Retur'))
-    primary=halaman('Penjualan',groups,current if current in ('penawaran','pemesanan','pengiriman','retur') else 'tagihan') if groups else ''
+    primary=halaman('Penjualan',groups,current if current in ('penawaran','pemesanan','pengiriman','retur') else 'tagihan',show_title=False) if groups else ''
     if current in ('penawaran','pemesanan','pengiriman','retur'):
         controls='<a class="action" href="'+txt(action[0])+'">'+PLUS+txt(action[1])+'</a>' if action else ''
         return STYLE+'<div class="sales-tools">'+primary+('<div class="sales-actions">'+controls+'</div>' if controls else '')+'</div>'
