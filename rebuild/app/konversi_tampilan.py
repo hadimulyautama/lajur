@@ -23,7 +23,7 @@ POLICY_CONSEQUENCE='Saldo saat aktivasi menjadi saldo biaya peralihan finansial,
 
 def header(tab='konversi'):
     links=[('pengaturan',domain.SETTINGS,'Pengaturan Metode Biaya')]
-    return STYLE+'<div class="inventory">'+halaman('Halaman Konversi',links,tab)+'</div>'
+    return STYLE+'<div class="inventory">'+halaman('Halaman Konversi',links,tab,show_title=False)+'</div>'
 
 
 def method_label(value):return {'FIFO':'FIFO','AVERAGE':'Rata-rata bergerak'}.get(value,value)

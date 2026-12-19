@@ -12,4 +12,4 @@ def choice(active, later_available):
     return halaman('Halaman biaya format sebelumnya',[
         ('sekarang', NEW, 'Tambah biaya dibayar'),
         ('nanti', PAY_LATER, 'Tambah biaya terutang'),
-    ],active)
+    ],active,show_title=False)

@@ -1,3 +1,4 @@
+import {PageTitle} from '../components/PageTitle';
 import {usePurchaseShellGuard} from '../purchasing/usePurchaseShellGuard';
 import {usePurchaseNavigation} from '../purchasing/usePurchaseNavigation';
 import {LoadingStatus} from '../components/LoadingStatus';
@@ -41,7 +42,7 @@ function List({session,orders=false}:{session:Session;orders?:boolean}){
  useLayoutEffect(()=>{if(!items.length||restored.current)return;restored.current=true;let y=0;try{y=Number(sessionStorage.getItem(positionKey)??0);}catch{/* optional */}requestAnimationFrame(()=>scrollTarget()?.scrollTo({top:y,behavior:'instant'}));},[items.length,positionKey]);
  useEffect(()=>{if(!mobile||!sentinel.current||!('IntersectionObserver'in window))return;const obs=new IntersectionObserver(entries=>{if(entries.some(e=>e.isIntersecting)&&query.hasNextPage&&!query.isFetching&&!query.isError)void query.fetchNextPage();},{rootMargin:'120px'});obs.observe(sentinel.current);return()=>obs.disconnect();},[mobile,query.hasNextPage,query.isFetching,query.isError]);
  const change=(next:Record<string,string>)=>{setParams({...Object.fromEntries(params),...next});restored.current=true;scrollTarget()?.scrollTo({top:0,behavior:'instant'});};
- return <><div className="receiving-heading"><div><h2>{orders?'Pilih Pemesanan':'Riwayat penerimaan'}</h2><p>{orders?'Pilih sumber penerimaan. Barang, satuan dan rasio mengikuti versi Pemesanan.':'Buka transaksi untuk melihat jumlah, nilai, status dan riwayatnya.'}</p></div>{orders?<Back/>:<Link to="/orders" className="btn btn-primary"><span aria-hidden="true">＋</span> Terima barang</Link>}</div>
+ return <><div className="receiving-heading"><div><PageTitle as='h2'>{orders?'Pilih Pemesanan':'Riwayat penerimaan'}</PageTitle><p>{orders?'Pilih sumber penerimaan. Barang, satuan dan rasio mengikuti versi Pemesanan.':'Buka transaksi untuk melihat jumlah, nilai, status dan riwayatnya.'}</p></div>{orders?<Back/>:<Link to="/orders" className="btn btn-primary"><span aria-hidden="true">＋</span> Terima barang</Link>}</div>
   <form className="receiving-filter" onSubmit={e=>{e.preventDefault();change({q:search,page:'1'});}}><label>Cari nomor atau pemasok<input value={search} maxLength={160} onChange={e=>setSearch(e.target.value)}/></label><button type="submit" className="btn btn-outline-secondary">Cari</button></form>
   {!query.data?<State error={query.error} retry={()=>void query.refetch()}/>:<>
    {query.isError&&!query.isFetchNextPageError&&<State error={new Error('Pembaruan gagal. Daftar masih menampilkan hasil terakhir. '+errorText(query.error))} retry={()=>void query.refetch()}/>}
