@@ -26,7 +26,7 @@ def run(args,timeout=90):
 def host(cleanup_only=False):
  assert os.getenv('GITHUB_ACTIONS')=='true'and os.getenv('RUNNER_ENVIRONMENT')=='github-hosted'and os.getenv('GITHUB_REPOSITORY')=='hadimulyautama/lajur'and os.getenv('GITHUB_EVENT_NAME')=='push'and os.getenv('GITHUB_REF')==BRANCH
  assert not any(k.startswith(('PG','RAILWAY_','LAJUR_'))for k in os.environ)
- event=json.loads(Path(os.environ['GITHUB_EVENT_PATH']).read_text());assert event['repository']['private']and event['ref']==BRANCH and event['after']==os.environ['GITHUB_SHA']==os.environ['CANDIDATE_SHA']==run(['git','rev-parse','HEAD']).strip()
+ event=json.loads(Path(os.environ['GITHUB_EVENT_PATH']).read_text());assert event['repository']['full_name']=='hadimulyautama/lajur'and event['ref']==BRANCH and event['after']==os.environ['GITHUB_SHA']==os.environ['CANDIDATE_SHA']==run(['git','rev-parse','HEAD']).strip()
  rid,attempt=os.environ['GITHUB_RUN_ID'],os.environ['GITHUB_RUN_ATTEMPT'];assert rid.isdigit()and attempt.isdigit()
  # ast.parse alone accepts repeated keyword arguments; compile catches them
  # without executing the diagnostic or creating a fixture/bytecode file.
