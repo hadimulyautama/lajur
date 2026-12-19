@@ -43,6 +43,7 @@ CORE=r'''const form=document.currentScript.previousElementSibling;
    page=next;const current=++ticket;abort?.abort();abort=new AbortController();state.textContent='Mencari…';
    const params=new URLSearchParams({jenis:picker.dataset.kind,company:form.elements.namedItem('company').value,q:search?.value||'',page:String(page)});
    if(select.value)params.set('selected',select.value);
+   options.lookupParams?.(params,picker);
    try{
     const response=await fetch(options.lookupURL+'?'+params,{credentials:'same-origin',cache:'no-store',signal:abort.signal});
     const data=await response.json();if(current!==ticket)return;if(!response.ok)throw Object.assign(new Error(failure(data,'Pilihan belum dapat dimuat.')),{status:response.status});

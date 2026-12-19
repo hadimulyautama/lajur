@@ -52,11 +52,15 @@ def session_for(request):
 
 
 def header(tab,owner=None):
-    tabs=halaman('Halaman Persediaan',[(slug,'/persediaan/'+slug,label) for slug,label in (('gudang','Gudang'),('barang','Barang Persediaan'),('saldo-awal','Saldo Awal'),('transfer','Transfer Gudang'),('kartu-stok','Kartu Stok'))],tab)
-    owner_text=text(owner) if owner else 'sesuai perusahaan aktif yang tercantum di atas'
+    if tab == 'kartu-stok':
+        return STYLES  # Shared report header/breadcrumb owns this destination.
+    primary=(('stok','/persediaan/stok','Stok'),('transfer','/persediaan/transfer','Transfer Gudang'))
+    setup=(('gudang','/persediaan/gudang','Gudang'),('barang','/persediaan/barang','Profil persediaan'),('saldo-awal','/persediaan/saldo-awal','Saldo Awal'))
+    tabs=halaman('Persediaan',primary,tab)
+    settings='<details'+(' open'if tab in('gudang','barang','saldo-awal')else'')+'><summary>Pengaturan Persediaan</summary>'+halaman('Pengaturan Persediaan',setup,tab)+'</details>'
+    owner_text=text(owner)if owner else'sesuai perusahaan aktif yang tercantum di atas'
     return (STYLES+'<div class="inventory"><p class="owner">Pemilik persediaan: <strong>'+owner_text+'</strong></p>'
-            +tabs+'<p><a href="/pembelian/tagihan/baru">Catat pembelian barang</a></p><p class="notice">Persediaan hanya untuk barang milik perusahaan aktif. Lokasi fisik tidak menentukan kepemilikan; barang pelanggan jasa giling tidak termasuk.</p></div>')
-
+        +tabs+settings+'<p><a href="/pembelian/tagihan/baru">Catat pembelian barang</a></p><p class="notice">Persediaan hanya untuk barang milik perusahaan aktif. Lokasi fisik tidak menentukan kepemilikan; barang pelanggan jasa giling tidak termasuk.</p></div>')
 
 def badge(active):return '<span class="flag'+('' if active else ' archived')+'">'+('Aktif' if active else 'Diarsipkan')+'</span>'
 
@@ -83,7 +87,7 @@ def listing(tab,q,status,page,records=None):
             identity=f'<a href="/persediaan/barang/{ident}">{text(name)}</a><small>{text(sku)} · {text(unit)}</small>'+('' if product_active else '<small>Produk katalog diarsipkan</small>')
             mapping=f'Aset: {text(asset)} · {text(asset_name)}<small>HPP: {text(hpp)} · {text(hpp_name)}</small>{alert}'
             # A native GET retains the explicit product even when header history restores a prior stock-card link.
-            stock_link=f'<form method="get" action="/persediaan/kartu-stok"><input type="hidden" name="barang" value="{ident}"><button class="stock-shortcut" type="submit" aria-label="Lihat Stok: {text(name)}">Lihat Stok</button></form>'
+            stock_link=f'<form method="get" action="/persediaan/stok"><input type="hidden" name="barang" value="{ident}"><button class="stock-shortcut" type="submit" aria-label="Lihat Stok: {text(name)}">Lihat Stok</button></form>'
             cells=[identity,mapping,badge(active),(stock_link,{'data-mobile-actions':'1'})]
             note='Aset '+str(asset)+' · HPP '+str(hpp)+(' · Pemetaan akun perlu diperiksa' if not valid else '')+(' · Produk katalog diarsipkan' if not product_active else '')
             rows+=mobile.row(cells,day=None,url='/persediaan/barang/'+str(ident),number=sku,party=name,amount='',status='Aktif' if active else 'Diarsipkan',status_kind='warning' if not valid else 'success' if active else 'neutral',marker=unit,balance=note)
@@ -100,7 +104,7 @@ def listing(tab,q,status,page,records=None):
 @router.get('/persediaan')
 def index(request:Request):
     session_for(request)
-    return RedirectResponse('/persediaan/gudang',status_code=303)
+    return RedirectResponse('/persediaan/stok',status_code=303)
 
 
 def list_page(tab,request,q,status,page):

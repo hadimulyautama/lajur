@@ -72,6 +72,7 @@ class ManualGuard(unittest.TestCase):
     if 'session_user'in q:raise AssertionError('Do not require an old employee')
     class Row:
      def fetchone(self):return(opened,)
+     def fetchall(self):return[(day,opened)for day in p[0]]
     return Row()
   return C()
  def test_other_current_admin_can_correct_without_assignment(self):

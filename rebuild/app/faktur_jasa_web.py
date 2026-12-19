@@ -129,6 +129,9 @@ def choices(conn,values,q=''):
         FROM lajur.pajak p JOIN lajur.versi_pajak v ON (p.perusahaan_id,p.id)=(v.perusahaan_id,v.pajak_id)
         WHERE p.aktif AND p.arah='jual' AND v.perlakuan IN ('terutang','nol') AND v.metode IN ('umum','nilai_lain')
         ORDER BY (v.id=ANY(%s::uuid[])) DESC,p.kode,v.mulai DESC LIMIT 100""",(selected,)).fetchall()
+    if ppn_enabled():
+        from . import pajak_pasangan as pair
+        versions=pair.sale_captions(conn,versions,selected,values.get('tanggal',''))
     return customers,services,versions
 
 
@@ -140,7 +143,7 @@ def _item_markup(i,row,services,count,versions):
             + input_(f'item[{i}][harga]','Harga per satuan (Rp)',row.get('harga',''),'text',' inputmode="decimal" maxlength="16"')
             + (selection(f'item[{i}][mode_ppn]','Cara harga PPN',[('tanpa','Tanpa PPN'),('termasuk','Harga termasuk PPN'),
                          ('belum_termasuk','Harga belum termasuk PPN')],row.get('mode_ppn','tanpa'))
-               + selection(f'item[{i}][versi_ppn]','Versi PPN Jual',versions,row.get('versi_ppn','')) if ppn_enabled() else
+               + selection(f'item[{i}][versi_ppn]','PPN Penjualan',versions,row.get('versi_ppn','')) if ppn_enabled() else
                ('<p>PPN Jual sedang dijeda. Pengaturan pajak item ini tetap dipertahankan; simpan menunggu PPN aktif.</p>'
                 +hidden(f'item[{i}][mode_ppn]',row.get('mode_ppn','tanpa'))
                 +hidden(f'item[{i}][versi_ppn]',row.get('versi_ppn',''))

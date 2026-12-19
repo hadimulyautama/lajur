@@ -1,0 +1,267 @@
+{
+  "status": "DRAFT_BOUNDARY_ONLY_NOT_CONNECTED",
+  "contract": "cash-historical-projection108-v1-draft",
+  "parent": "b7ae62ef4046597690b2b11172c10d976dd9b217",
+  "source_basis": "1308f6f714f8dc7afa482610ac80d4ef99113ece",
+  "producer_name": null,
+  "sql_rpc_migration_grant_transport": null,
+  "max_draft_batch": 500,
+  "request": {
+    "source": "current tenant verified baseline Report; not browser input",
+    "selection": "unmapped journal IDs only; known and internal baseline preserved",
+    "shape": [
+      "index",
+      "total",
+      "journal_ids",
+      "fingerprint"
+    ],
+    "binds": [
+      "company",
+      "from",
+      "cutoff",
+      "ledger_fingerprint",
+      "cash_codes_fingerprint",
+      "baseline_fingerprint",
+      "contract"
+    ],
+    "hash_is_not_authentication": true
+  },
+  "response": {
+    "page_closed_keys": [
+      "contract",
+      "company_id",
+      "from",
+      "cutoff",
+      "ledger_fingerprint",
+      "cash_codes_fingerprint",
+      "baseline_fingerprint",
+      "index",
+      "total",
+      "request_fingerprint",
+      "coverage",
+      "items"
+    ],
+    "evidence_closed_keys": [
+      "company_id",
+      "journal_id",
+      "journal_on",
+      "cash_leg_id",
+      "source_module",
+      "source_kind",
+      "owner_document_id",
+      "owner_event_id",
+      "owner_revision",
+      "cash_account",
+      "cash_debit_minor",
+      "cash_credit_minor",
+      "allocations",
+      "snapshot_fingerprint",
+      "state",
+      "leg_kind",
+      "predecessor_event_id",
+      "original_leg_id",
+      "historical_mode",
+      "allocation_coverage",
+      "origin"
+    ],
+    "anchor_closed_keys": [
+      "company_id",
+      "journal_id",
+      "journal_on",
+      "cash_leg_id",
+      "source_module",
+      "source_kind",
+      "owner_document_id",
+      "owner_event_id",
+      "owner_revision",
+      "cash_account",
+      "cash_debit_minor",
+      "cash_credit_minor",
+      "allocations",
+      "snapshot_fingerprint"
+    ],
+    "allocation_closed_keys": [
+      "allocation_id",
+      "source_document_id",
+      "source_event_id",
+      "source_revision",
+      "source_scope",
+      "registry_kind",
+      "economic_type",
+      "amount_minor",
+      "source_fingerprint",
+      "origin_allocation_id"
+    ],
+    "unavailable_closed_keys": [
+      "state",
+      "company_id",
+      "journal_id",
+      "reason"
+    ],
+    "amounts": "canonical decimal strings in minor units; no float/bool/exponent/coercion; max100000000000000 per source leg",
+    "ids": "canonical lowercase UUID",
+    "dates": "canonical journal DATE ISO",
+    "revisions": "positive int, not bool, max1000000",
+    "historical_mode": "owner_version only",
+    "snapshot_fingerprint": "per-leg immutable evidence composite; not assumed identical across legs of one event",
+    "origin": "normal source cash-leg evidence, even outside range; never counted again"
+  },
+  "behavior": {
+    "complete_amounts_unknown_purpose": "classify known slices, preserve explicit unknown slice",
+    "incomplete_or_total_mismatch": "whole journal remains unknown; no fee/residual guessed",
+    "missing_or_duplicate_page": "BoundaryError; no partly promoted projection result",
+    "missing_record": "unknown cash movement, not zero activity",
+    "baseline_conflict": "never overridden by projection",
+    "reverse": "new identities, bound original anchor, opposite cash, preserved original allocation purpose",
+    "replace": "count each posted original/reverse/replacement exactly once",
+    "manual_funding": "unmapped absent explicit economic evidence",
+    "result": "always DRAFT_BOUNDARY_ONLY_NOT_CONNECTED",
+    "unknown_flags": "classification_complete=false; requires_review=true for any unknown. No materiality threshold invented"
+  },
+  "proposed_semantic_tuples": [
+    {
+      "module": "purchase65_70",
+      "kind": "advance_payment",
+      "scope": "asset_purchase",
+      "economic_type": "fixed_asset",
+      "registry_kind": null,
+      "category": "investing"
+    },
+    {
+      "module": "purchase65_70",
+      "kind": "advance_payment",
+      "scope": "goods_order",
+      "economic_type": "goods",
+      "registry_kind": null,
+      "category": "operating"
+    },
+    {
+      "module": "purchase65_70",
+      "kind": "advance_payment",
+      "scope": "legacy_acquisition",
+      "economic_type": "fixed_asset",
+      "registry_kind": null,
+      "category": "investing"
+    },
+    {
+      "module": "purchase69",
+      "kind": "return_refund",
+      "scope": "asset_return",
+      "economic_type": "fixed_asset",
+      "registry_kind": "aset",
+      "category": "investing"
+    },
+    {
+      "module": "purchase69",
+      "kind": "return_refund",
+      "scope": "goods_return",
+      "economic_type": "goods",
+      "registry_kind": "penerimaan",
+      "category": "operating"
+    },
+    {
+      "module": "purchase69",
+      "kind": "return_refund",
+      "scope": "goods_return",
+      "economic_type": "goods",
+      "registry_kind": "stok",
+      "category": "operating"
+    },
+    {
+      "module": "sales47",
+      "kind": "customer_receipt",
+      "scope": "goods_customer",
+      "economic_type": "goods",
+      "registry_kind": null,
+      "category": "operating"
+    },
+    {
+      "module": "sales47",
+      "kind": "customer_refund",
+      "scope": "goods_customer",
+      "economic_type": "goods",
+      "registry_kind": null,
+      "category": "operating"
+    },
+    {
+      "module": "supplier71",
+      "kind": "advance_refund",
+      "scope": "asset_purchase",
+      "economic_type": "fixed_asset",
+      "registry_kind": null,
+      "category": "investing"
+    },
+    {
+      "module": "supplier71",
+      "kind": "advance_refund",
+      "scope": "goods_order",
+      "economic_type": "goods",
+      "registry_kind": null,
+      "category": "operating"
+    },
+    {
+      "module": "supplier71",
+      "kind": "advance_refund",
+      "scope": "legacy_acquisition",
+      "economic_type": "fixed_asset",
+      "registry_kind": null,
+      "category": "investing"
+    },
+    {
+      "module": "supplier71",
+      "kind": "batch_payment",
+      "scope": "asset_purchase",
+      "economic_type": "fixed_asset",
+      "registry_kind": "aset",
+      "category": "investing"
+    },
+    {
+      "module": "supplier71",
+      "kind": "batch_payment",
+      "scope": "direct_goods",
+      "economic_type": "goods",
+      "registry_kind": "stok",
+      "category": "operating"
+    },
+    {
+      "module": "supplier71",
+      "kind": "batch_payment",
+      "scope": "receipt_invoice",
+      "economic_type": "goods",
+      "registry_kind": "penerimaan",
+      "category": "operating"
+    }
+  ],
+  "december_variant": {
+    "basis": "provided December oracle subtotals used as inputs, not reverified/native postings",
+    "unchanged_main_case": true,
+    "opening": 1000,
+    "operating": 80,
+    "investing": -100,
+    "financing": 100,
+    "additional_unattributed_bank_receipt": 30,
+    "unmapped": 30,
+    "net": 110,
+    "ending": 1110,
+    "classification_complete": false,
+    "requires_review": true,
+    "unit": "Rp ribu, DTO model only"
+  },
+  "prerequisites": [
+    "TimSatu ownership/review of historical source projection before SQL/RPC",
+    "same December posted receipt IDs and owner-version evidence, not reseed",
+    "existing session/role/tenant/readiness75+successor and one RR/RO across pages outside this pure module",
+    "never deserialize browser JSON as trusted source evidence",
+    "native projection/pagination/staleness/caller/rollback proof",
+    "registry/seal if future reader RPC approved; no raw private-table SELECT"
+  ],
+  "not_proved": [
+    "actual source extraction",
+    "DB permissions/RLS",
+    "schema75/110 runtime",
+    "HTTP/browser",
+    "same December DB fixture postings",
+    "performance",
+    "purpose of generic manual funding"
+  ]
+}

@@ -36,6 +36,18 @@ html.nav-modal-open{overscroll-behavior:none}
  #main-content{scroll-margin-top:12px}
  .nav-enhanced #main-content{scroll-margin-top:100vh;scroll-margin-top:100dvh}
 }
+.sidebar-resize-handle,.sidebar-resize-handle[hidden]{display:none}
+@media(min-width:761px){
+ .app{grid-template-columns:var(--lajur-sidebar-width,240px) minmax(0,1fr)}
+ .sidebar #main-navigation{scrollbar-width:none;scrollbar-gutter:auto}
+ .sidebar #main-navigation::-webkit-scrollbar{display:none;width:0;height:0}
+ .sidebar-resize-handle{display:block;position:absolute;inset:0 -4px 0 auto;width:8px;cursor:col-resize;touch-action:none;z-index:2}
+ .sidebar-resize-handle::before{content:"";position:absolute;top:calc(50% - 22px);left:2px;width:3px;height:44px;border-radius:3px;background:#91bba8;opacity:.65}
+ .sidebar-resize-handle:hover::before,.sidebar-resize-handle:focus-visible::before{opacity:1;background:#ecf5ee}
+ .sidebar-resize-handle:focus-visible{outline:2px solid #91bba8;outline-offset:1px;border-radius:3px}
+ html.sidebar-resizing,html.sidebar-resizing *{cursor:col-resize!important;user-select:none!important}
+}
+
 '''
 
 NAVIGATION_SCRIPT=r'''<script>(()=>{
@@ -45,7 +57,9 @@ NAVIGATION_SCRIPT=r'''<script>(()=>{
  if(path.startsWith('/biaya-terutang')||path==='/kas-bank/biaya')path='/biaya';
  const links=[...nav.querySelectorAll('a[href]')];
  const hasManual=links.some(a=>a.getAttribute('href')==='/jurnal-manual');
- if(path.startsWith('/jurnal/'))path=hasManual?'/jurnal-umum':'/buku-besar';
+ // General report URLs keep their existing handlers; only the menu selection changes.
+ const reportPaths=['/jurnal-umum','/buku-besar','/penjualan/piutang','/pembelian/utang','/biaya/dokumen/laporan','/biaya-terutang/laporan','/persediaan/kartu-stok'];
+ if(reportPaths.includes(location.pathname)||path.startsWith('/jurnal/'))path='/laporan';
  if(hasManual&&(path.startsWith('/jurnal-umum/')||path==='/draf'||path.startsWith('/draf/')))path='/jurnal-manual';
  const active=links.filter(a=>path===a.getAttribute('href')||path.startsWith(a.getAttribute('href')+'/'))
   .sort((a,b)=>b.getAttribute('href').length-a.getAttribute('href').length)[0];
@@ -132,3 +146,61 @@ NAVIGATION_SCRIPT=r'''<script>(()=>{
  addEventListener('pagehide',()=>close(false));
  addEventListener('pageshow',event=>{if(event.persisted)sync();});
 })();</script>'''
+
+
+# Desktop-only presentation enhancement. Mobile navigation retains its existing owner.
+SIDEBAR_RESIZE_SCRIPT=r'''<script>(()=>{ 
+ const aside=document.getElementById('sidebar-host'),app=aside?.parentElement;
+ if(!aside||!app?.classList.contains('app')||document.getElementById('sidebar-resize-handle'))return;
+ const desktop=matchMedia('(min-width:761px)'),key='lajur.sidebar.width.v1',initial=240,minimum=200;
+ let preferred=initial,drag=null,frame=0,lastX=0,hadFocus=false;
+ try{const v=localStorage.getItem(key);if(v&&/^\d{3}$/.test(v)&&Number(v)>=minimum&&Number(v)<=400)preferred=Number(v);}catch{}
+ const handle=document.createElement('div');
+ handle.id='sidebar-resize-handle';handle.className='sidebar-resize-handle';
+ handle.setAttribute('role','separator');handle.setAttribute('aria-orientation','vertical');
+ handle.setAttribute('aria-label','Lebar menu utama');handle.tabIndex=0;
+ handle.title='Tarik atau gunakan tombol panah untuk mengatur lebar menu. Enter mengembalikan lebar awal.';
+ aside.append(handle);
+ function limit(){const available=Math.min(document.documentElement.clientWidth||innerWidth,app.getBoundingClientRect().width||innerWidth);return Math.max(minimum,Math.min(400,Math.floor(available*.38),available-480));}
+ const clamp=value=>Math.round(Math.max(minimum,Math.min(limit(),value)));
+ function save(){try{localStorage.setItem(key,String(preferred));}catch{}}
+ function render(){
+  const value=clamp(preferred);app.style.setProperty('--lajur-sidebar-width',value+'px');
+  handle.hidden=!desktop.matches;handle.tabIndex=desktop.matches?0:-1;
+  handle.setAttribute('aria-valuemin',String(minimum));handle.setAttribute('aria-valuemax',String(limit()));
+  handle.setAttribute('aria-valuenow',String(value));handle.setAttribute('aria-valuetext',value+' piksel');
+  if(!desktop.matches&&hadFocus){document.getElementById('menu-toggle')?.focus({preventScroll:true});hadFocus=false;}
+ }
+ function moved(){frame=0;if(drag){preferred=clamp(drag.width+lastX-drag.x);render();}}
+ function finish(cancel=false){
+  if(!drag)return;const previous=drag;drag=null;
+  if(frame){cancelAnimationFrame(frame);frame=0;}
+  preferred=cancel?previous.preferred:clamp(previous.width+lastX-previous.x);
+  document.documentElement.classList.remove('sidebar-resizing');render();
+  if(!cancel)save();
+  if(handle.hasPointerCapture(previous.id))handle.releasePointerCapture(previous.id);
+ }
+ handle.addEventListener('pointerdown',event=>{
+  if(!desktop.matches||event.button!==0||!event.isPrimary)return;
+  event.preventDefault();handle.focus({preventScroll:true});lastX=event.clientX;
+  drag={id:event.pointerId,x:event.clientX,width:aside.getBoundingClientRect().width,preferred};
+  handle.setPointerCapture(event.pointerId);document.documentElement.classList.add('sidebar-resizing');
+ });
+ handle.addEventListener('pointermove',event=>{if(drag&&event.pointerId===drag.id){lastX=event.clientX;if(!frame)frame=requestAnimationFrame(moved);}});
+ handle.addEventListener('pointerup',event=>{if(drag&&event.pointerId===drag.id){lastX=event.clientX;finish();}});
+ handle.addEventListener('pointercancel',()=>finish(true));handle.addEventListener('lostpointercapture',()=>finish());
+ handle.addEventListener('dblclick',()=>{if(desktop.matches){preferred=initial;render();save();}});
+ handle.addEventListener('keydown',event=>{
+  if(!desktop.matches)return;
+  if(event.key==='Escape'&&drag){event.preventDefault();finish(true);return;}
+  const step=event.shiftKey?24:8,value=clamp(preferred);
+  let next=event.key==='ArrowLeft'?clamp(value-step):event.key==='ArrowRight'?clamp(value+step):
+    event.key==='Home'?minimum:event.key==='End'?limit():event.key==='Enter'?initial:null;
+  if(next===null)return;event.preventDefault();preferred=next;render();save();
+ });
+ document.addEventListener('focusin',event=>{if(event.target!==document.body)hadFocus=event.target===handle;});
+ addEventListener('resize',()=>{if(drag)finish(true);render();});
+ addEventListener('pageshow',render);
+ render();
+})();</script>'''
+NAVIGATION_SCRIPT+=SIDEBAR_RESIZE_SCRIPT

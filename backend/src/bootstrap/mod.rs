@@ -75,6 +75,22 @@ impl Services {
         let repository=crate::persistence::repositories::sales_returns::Repository::new(Arc::clone(&self.dao),identity,guard);
         (actor,crate::business::use_cases::sales_returns::SalesReturns::new(repository))
     }
+    pub fn scope_closing_preview(&self,context:Arc<VerifiedContext>)->(Actor,crate::business::use_cases::closing_preview::ClosingPreview<crate::persistence::repositories::closing_preview::Repository>){
+        let(actor,identity,guard)=self.context_parts(context);
+        (actor,crate::business::use_cases::closing_preview::ClosingPreview(crate::persistence::repositories::closing_preview::Repository::new(Arc::clone(&self.dao),identity,guard)))
+    }
+    pub fn scope_period_control(&self,context:Arc<VerifiedContext>)->(Actor,crate::business::use_cases::period_control::PeriodControl<crate::persistence::repositories::period_control::Repository>){
+        let(actor,identity,guard)=self.context_parts(context);
+        (actor,crate::business::use_cases::period_control::PeriodControl(crate::persistence::repositories::period_control::Repository::new(Arc::clone(&self.dao),identity,guard)))
+    }
+    pub fn scope_asset_adjustment(&self,context:Arc<VerifiedContext>)->(Actor,crate::business::use_cases::asset_adjustment::AssetAdjustment<crate::persistence::repositories::asset_adjustment::Repository>){
+        let(actor,identity,guard)=self.context_parts(context);
+        (actor,crate::business::use_cases::asset_adjustment::AssetAdjustment(crate::persistence::repositories::asset_adjustment::Repository::new(Arc::clone(&self.dao),identity,guard)))
+    }
+    pub fn scope_canonical_reports(&self,context:Arc<VerifiedContext>)->(Actor,crate::business::use_cases::canonical_reports::CanonicalReports<crate::persistence::repositories::canonical_reports::Repository>){
+        let(actor,identity,guard)=self.context_parts(context);
+        (actor,crate::business::use_cases::canonical_reports::CanonicalReports(crate::persistence::repositories::canonical_reports::Repository::new(Arc::clone(&self.dao),identity,guard)))
+    }
     fn context_parts(&self, context: Arc<VerifiedContext>) -> (Actor, DbIdentity, StartGuard) {
         let actor = Actor {
             id: context.actor().clone(),
@@ -127,6 +143,10 @@ pub fn configure(database: Arc<Database>, verifier: Arc<Verifier>) -> Applicatio
             routes.api(endpoints::supplier_money::register);
             routes.api(endpoints::lot_conversion::register);
             routes.api(endpoints::sales_returns::register);
+            routes.api(endpoints::closing_preview::register);
+            routes.api(endpoints::period_control::register);
+            routes.api(endpoints::asset_adjustment::register);
+            routes.api(endpoints::canonical_reports::register);
             routes.health("/up");
         })
 }

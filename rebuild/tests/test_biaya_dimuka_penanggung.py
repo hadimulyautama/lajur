@@ -73,6 +73,7 @@ class OwnershipLineageHold(unittest.TestCase):
         class Conn:
             def __init__(self,who):self.who=who
             def execute(self,q,args=()):
+                if 'FROM unnest(%s::date[])'in q:return SimpleNamespace(fetchall=lambda:[(day,True)for day in args[0]])
                 value=self.who if 'session_user::name'in q else(True,)
                 return SimpleNamespace(fetchone=lambda:value)
         with patch.object(web.correction,'configured',return_value=True),patch.object(p,'current_success',return_value=[]):
@@ -85,6 +86,7 @@ class OwnershipLineageHold(unittest.TestCase):
         class Conn:
             def execute(self,q,args=()):
                 if 'session_user'in q:raise AssertionError('Legacy n0 must retain its existing policy')
+                if 'FROM unnest(%s::date[])'in q:return SimpleNamespace(fetchall=lambda:[(day,True)for day in args[0]])
                 return SimpleNamespace(fetchone=lambda:(True,))
         with patch.object(web.correction,'configured',return_value=True),patch.object(p,'current_success',return_value=[]):self.assertEqual(web.hold(Conn(),row,state),'')
 

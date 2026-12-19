@@ -22,6 +22,8 @@ def txt(value):
 
 
 def header(current, *, action=None, deleted=False):
+    if current == 'piutang':
+        return STYLE  # Report navigation belongs to the shared Laporan catalogue.
     from . import penawaran,pemesanan,pengiriman
     from .faktur_jasa_web import enabled as invoices_enabled
     groups=[]
@@ -30,15 +32,14 @@ def header(current, *, action=None, deleted=False):
     if pengiriman.enabled():groups.append(('pengiriman',pengiriman.BASE,'Pengiriman'))
     if invoices_enabled():groups.append(('tagihan','/penjualan','Tagihan'))
     if os.getenv('LAJUR_SALES_RETURN74_ENABLED')=='1':groups.append(('retur','/penjualan/retur','Retur'))
-    primary=halaman('Penjualan',groups,current if current in ('penawaran','pemesanan','pengiriman','retur') else 'tagihan') if groups else ''
+    primary=halaman('Penjualan',groups,current if current in ('penawaran','pemesanan','pengiriman','retur') else 'tagihan',show_title=False) if groups else ''
     if current in ('penawaran','pemesanan','pengiriman','retur'):
         controls='<a class="action" href="'+txt(action[0])+'">'+PLUS+txt(action[1])+'</a>' if action else ''
         return STYLE+'<div class="sales-tools">'+primary+('<div class="sales-actions">'+controls+'</div>' if controls else '')+'</div>'
     # Invoice types remain visible as sibling page choices in either collection.
     links=[('jasa','/penjualan','Faktur Jasa'),('barang','/penjualan/barang','Faktur Barang')]
     types=halaman('Jenis Tagihan',links,current)
-    report=('<span aria-current="page">Umur Piutang</span>' if current=='piutang' else '<a href="/penjualan/piutang">Umur Piutang<span aria-hidden="true">→</span></a>')
-    nav='<div class="sales-type-report">'+types+'<nav class="sales-reports" aria-label="Laporan Penjualan"><p>Laporan</p>'+report+'</nav></div>'
+    nav='<div class="sales-type-report">'+types+'</div>'
     controls=''
     if action:controls='<a class="action" href="'+txt(action[0])+'">'+PLUS+txt(action[1])+'</a>'
     if deleted:controls+='<a class="sales-secondary-link" href="/penjualan/riwayat-dihapus">Riwayat faktur jasa dihapus</a>'

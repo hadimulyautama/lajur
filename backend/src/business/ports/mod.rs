@@ -26,3 +26,11 @@ pub mod supplier_money;
 pub mod lot_conversion;
 
 pub mod sales_returns;
+
+pub mod closing_preview;
+
+pub mod period_control;
+
+pub mod asset_adjustment;
+
+pub mod canonical_reports;

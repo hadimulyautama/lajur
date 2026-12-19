@@ -1,0 +1,28 @@
+name: Lajur — startup108 final source proof reuse
+on:
+  pull_request:
+    types: [opened, synchronize, reopened]
+    paths:
+      - '.github/workflows/ppn-bridge-native.yml'
+      - '.github/workflows/startup108-native.yml'
+      - 'rebuild/qa/startup108/**'
+      - 'rebuild/qa/pajak_pasangan101/**'
+      - 'rebuild/app/pajak_pasangan_tampilan.py'
+      - 'rebuild/tests/test_pajak_pasangan_retry108.py'
+permissions:
+  contents: read
+jobs:
+  native-baseline74:
+    if: (github.event.pull_request.base.sha == '482896a9ec8345ca91ff3f3d967c764c474cb334' || github.event.pull_request.base.sha == '7c6724f9d69ab37637db5e92a1d8c8fa7583ba48') && github.event.pull_request.head.repo.full_name == 'hadimulyautama/lajur' && github.event.pull_request.head.repo.private
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          ref: ${{ github.event.pull_request.head.sha }}
+          fetch-depth: 0
+          persist-credentials: false
+      - name: Verify exact source composition and reuse completed native proofs
+        env:
+          EXPECTED: ${{ github.event.pull_request.head.sha }}
+        run: python3 -B rebuild/qa/startup108/final_source.py

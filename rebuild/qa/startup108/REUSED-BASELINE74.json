@@ -1,0 +1,35 @@
+{
+  "beta_changed": false,
+  "checks": [
+    {
+      "name": "canonical74 fixture ready with two balanced journals",
+      "status": "PASS"
+    },
+    {
+      "name": "actual compatible-reader startup accepts74 without invoking migration",
+      "status": "PASS"
+    },
+    {
+      "name": "baseline74 TLS runtime roles and tenant isolation remain valid",
+      "status": "PASS"
+    },
+    {
+      "name": "baseline74 reader leaves two journals and no maintenance claim",
+      "status": "PASS"
+    }
+  ],
+  "cleanup": {
+    "local_namespace_removed": true,
+    "owned_container_and_attached_volumes_removed": true
+  },
+  "elapsed_ms": 20458.78,
+  "full_ci": false,
+  "head": "a222b18483cb21e0e35528bb81eaaa181648dea4",
+  "job_id": 150705325691,
+  "local_cleanup": true,
+  "platform_environment_simulated": true,
+  "proof_limit": "Simulated platform identity on owned fixture; actual provider activation not yet tested.",
+  "run_id": 48997262359,
+  "scope": "actual pg-start socket migration then private-TLS boot; not Railway deployment",
+  "status": "VERIFIED_BASELINE74_READER_STARTUP_DELTA"
+}

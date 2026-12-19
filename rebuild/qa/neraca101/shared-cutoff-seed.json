@@ -1,0 +1,314 @@
+{
+  "schema": "lajur-shared-cutoff-oracle-v1",
+  "source_commit": "4144747401a51265cdb3278f77aafaf88276eff0",
+  "scope": "synthetic arithmetic oracle; not database/runtime proof",
+  "unit": "IDR thousands",
+  "minor_per_seed_unit": 100000,
+  "cutoff": "2026-01-31",
+  "accounts": {
+    "cashA": [
+      "aset",
+      "debit"
+    ],
+    "cashB": [
+      "aset",
+      "debit"
+    ],
+    "inventory": [
+      "aset",
+      "debit"
+    ],
+    "equipment": [
+      "aset",
+      "debit"
+    ],
+    "accumDep": [
+      "aset",
+      "kredit"
+    ],
+    "prepaid": [
+      "aset",
+      "debit"
+    ],
+    "receivable": [
+      "aset",
+      "debit"
+    ],
+    "payable": [
+      "liabilitas",
+      "kredit"
+    ],
+    "capital": [
+      "ekuitas",
+      "kredit"
+    ],
+    "retained": [
+      "ekuitas",
+      "kredit"
+    ],
+    "revenue": [
+      "pendapatan",
+      "kredit"
+    ],
+    "insurance": [
+      "beban",
+      "debit"
+    ],
+    "depreciation": [
+      "beban",
+      "debit"
+    ],
+    "recurring": [
+      "beban",
+      "debit"
+    ],
+    "cogs": [
+      "beban",
+      "debit"
+    ]
+  },
+  "journals": [
+    {
+      "id": "opening",
+      "company": "A",
+      "date": "2026-01-01",
+      "role": "BUSINESS",
+      "lines": [
+        {
+          "account": "cashA",
+          "debit": 1000,
+          "credit": 0
+        },
+        {
+          "account": "inventory",
+          "debit": 400,
+          "credit": 0
+        },
+        {
+          "account": "equipment",
+          "debit": 600,
+          "credit": 0
+        },
+        {
+          "account": "capital",
+          "debit": 0,
+          "credit": 2000
+        }
+      ]
+    },
+    {
+      "id": "prepaid-payment",
+      "company": "A",
+      "date": "2026-01-02",
+      "role": "BUSINESS",
+      "lines": [
+        {
+          "account": "prepaid",
+          "debit": 120,
+          "credit": 0
+        },
+        {
+          "account": "cashA",
+          "debit": 0,
+          "credit": 120
+        }
+      ]
+    },
+    {
+      "id": "prepaid-recognition",
+      "company": "A",
+      "date": "2026-01-20",
+      "role": "BUSINESS",
+      "lines": [
+        {
+          "account": "insurance",
+          "debit": 10,
+          "credit": 0
+        },
+        {
+          "account": "prepaid",
+          "debit": 0,
+          "credit": 10
+        }
+      ]
+    },
+    {
+      "id": "depreciation",
+      "company": "A",
+      "date": "2026-01-20",
+      "role": "BUSINESS",
+      "lines": [
+        {
+          "account": "depreciation",
+          "debit": 20,
+          "credit": 0
+        },
+        {
+          "account": "accumDep",
+          "debit": 0,
+          "credit": 20
+        }
+      ]
+    },
+    {
+      "id": "recurring-expense",
+      "company": "A",
+      "date": "2026-01-21",
+      "role": "BUSINESS",
+      "lines": [
+        {
+          "account": "recurring",
+          "debit": 30,
+          "credit": 0
+        },
+        {
+          "account": "payable",
+          "debit": 0,
+          "credit": 30
+        }
+      ]
+    },
+    {
+      "id": "credit-sale",
+      "company": "A",
+      "date": "2026-01-22",
+      "role": "BUSINESS",
+      "lines": [
+        {
+          "account": "receivable",
+          "debit": 200,
+          "credit": 0
+        },
+        {
+          "account": "revenue",
+          "debit": 0,
+          "credit": 200
+        }
+      ]
+    },
+    {
+      "id": "cost-of-sale",
+      "company": "A",
+      "date": "2026-01-22",
+      "role": "BUSINESS",
+      "lines": [
+        {
+          "account": "cogs",
+          "debit": 80,
+          "credit": 0
+        },
+        {
+          "account": "inventory",
+          "debit": 0,
+          "credit": 80
+        }
+      ]
+    },
+    {
+      "id": "collection",
+      "company": "A",
+      "date": "2026-01-23",
+      "role": "BUSINESS",
+      "lines": [
+        {
+          "account": "cashA",
+          "debit": 50,
+          "credit": 0
+        },
+        {
+          "account": "receivable",
+          "debit": 0,
+          "credit": 50
+        }
+      ]
+    },
+    {
+      "id": "internal-transfer",
+      "company": "A",
+      "date": "2026-01-24",
+      "role": "BUSINESS",
+      "lines": [
+        {
+          "account": "cashB",
+          "debit": 100,
+          "credit": 0
+        },
+        {
+          "account": "cashA",
+          "debit": 0,
+          "credit": 100
+        }
+      ]
+    },
+    {
+      "id": "tenant-B-sentinel",
+      "company": "B",
+      "date": "2026-01-15",
+      "role": "BUSINESS",
+      "lines": [
+        {
+          "account": "cashA",
+          "debit": 9999,
+          "credit": 0
+        },
+        {
+          "account": "capital",
+          "debit": 0,
+          "credit": 9999
+        }
+      ]
+    }
+  ],
+  "illustrative_closing": {
+    "id": "explicit-structural-close",
+    "company": "A",
+    "date": "2026-01-31",
+    "role": "STRUCTURAL_CLOSE",
+    "lines": [
+      {
+        "account": "revenue",
+        "debit": 200,
+        "credit": 0
+      },
+      {
+        "account": "insurance",
+        "debit": 0,
+        "credit": 10
+      },
+      {
+        "account": "depreciation",
+        "debit": 0,
+        "credit": 20
+      },
+      {
+        "account": "recurring",
+        "debit": 0,
+        "credit": 30
+      },
+      {
+        "account": "cogs",
+        "debit": 0,
+        "credit": 80
+      },
+      {
+        "account": "retained",
+        "debit": 0,
+        "credit": 60
+      }
+    ]
+  },
+  "expected": {
+    "cash": 930,
+    "inventory": 320,
+    "prepaid": 110,
+    "netEquipment": 580,
+    "receivable": 150,
+    "assets": 2090,
+    "liabilities": 30,
+    "equity": 2060,
+    "businessProfit": 60,
+    "directCashflow": -70,
+    "ledgerDebit": 2610,
+    "ledgerCredit": 2610
+  }
+}

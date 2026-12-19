@@ -56,6 +56,8 @@ def _matches(row,expected):return type(row)is tuple and len(row)==1 and type(row
 def present(connection):return _presence(connection.execute(FOOTPRINT).fetchone())
 
 def ready(connection):
+    from . import pajak_pasangan_startup as extension
+    if extension.present(connection):return extension.ready(connection)
     if not pinned()or not present(connection):return False
     if not _presence(connection.execute(AVAILABLE).fetchone()):return False
     return all(_matches(connection.execute(q,p).fetchone(),e)for q,p,e in catalogue_checks())
@@ -66,6 +68,8 @@ def installed(connection):
     return True
 
 async def async_ready(connection):
+    from . import pajak_pasangan_startup as extension
+    if await extension.async_present(connection):return await extension.async_ready(connection)
     if not pinned():return False
     if not _presence(await(await connection.execute(FOOTPRINT)).fetchone()):return False
     if not _presence(await(await connection.execute(AVAILABLE)).fetchone()):return False
@@ -75,5 +79,7 @@ async def async_ready(connection):
 
 def expected_system_catalogue(connection):
     if not present(connection):return None
+    from . import pajak_pasangan_startup as extension
+    if extension.present(connection):return extension.expected_system_catalogue(connection)
     if not ready(connection):raise ValueError('Metadata inti keuangan belum terverifikasi lengkap.')
     return SYSTEM_AFTER

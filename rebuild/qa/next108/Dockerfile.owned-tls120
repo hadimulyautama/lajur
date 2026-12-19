@@ -1,0 +1,22 @@
+# Owned diagnostic image only; production recipes and parser are unchanged.
+ARG FIXTURE_IMAGE
+FROM docker.io/library/rust@sha256:b36c246742b4d323472588f789601be34eb4af053255e2af53969078ee8dcec7 AS rust
+WORKDIR /build/backend
+COPY backend/Cargo.toml backend/Cargo.lock ./
+COPY backend/src ./src
+RUN CARGO_BUILD_JOBS=1 cargo build --release --locked --features runtime --bin lajur-api && \
+    cp target/release/lajur-api /tmp/normal-lajur-api && \
+    CARGO_BUILD_JOBS=1 cargo build --release --locked --features runtime,owned-native-qa --bin lajur-owned-native-qa
+FROM docker.io/library/node@sha256:43aeff40f4afc22e83f7589a2f37e111cff5ca84529571f1c8415bcc5fcc21b2 AS frontend
+WORKDIR /build/frontend
+COPY frontend/package.json frontend/package-lock.json ./
+RUN npm ci --ignore-scripts
+COPY frontend/src ./src
+COPY frontend/index.html frontend/tsconfig.json frontend/vite.config.ts ./
+RUN npm run build
+FROM ${FIXTURE_IMAGE}
+COPY --from=rust /build/backend/target/release/lajur-owned-native-qa /usr/local/bin/lajur-owned-native-qa
+COPY --from=rust /tmp/normal-lajur-api /usr/local/bin/lajur-normal-build-control
+COPY --from=frontend /build/frontend/dist/ /opt/lajur-perf119-frontend/
+COPY rebuild/qa/next108/owned_tls120_entrypoint.sh /usr/local/bin/lajur-owned-tls120-entrypoint
+RUN /usr/local/bin/python -m pip install --no-cache-dir httpx==0.28.1

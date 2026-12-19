@@ -1,0 +1,30 @@
+name: Lajur — canonical asset ports native delta
+on:
+  pull_request:
+    types: [opened, synchronize, reopened]
+    paths:
+      - '.github/workflows/asset-ports-next108-native.yml'
+      - 'backend/migrations/pending_asset_request_ports.sql'
+      - 'rebuild/qa/next108/native_asset_ports.py'
+permissions:
+  contents: read
+jobs:
+  canonical-ports-compile:
+    if: github.event.pull_request.base.sha == '1308f6f714f8dc7afa482610ac80d4ef99113ece' && github.event.pull_request.head.repo.full_name == 'hadimulyautama/lajur' && github.event.pull_request.head.repo.private
+    runs-on: ubuntu-24.04
+    timeout-minutes: 3
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          ref: ${{ github.event.pull_request.head.sha }}
+          persist-credentials: false
+      - name: Reuse exact passed7 native canonical-port gates
+        run: |
+          python3 -B - <<'PY_REUSE'
+          import hashlib,json
+          from pathlib import Path
+          p=json.loads(Path('rebuild/qa/next108/REUSED-ASSET-PORTS.json').read_text())
+          assert(p['candidate'],p['run'],p['job'],p['checks'])==('9072e5b040b68e12dd33e0420bb2b49ed2433cf0',49074638448,150955698348,7)
+          for n,h in p['pins'].items():assert hashlib.sha256(Path(n).read_bytes()).hexdigest()==h,'Stale canonical-port proof: select affected delta '+n
+          print('REUSED7 native port compile/private/held/rollback gates; no financial writer or full CI claim.')
+          PY_REUSE

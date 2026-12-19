@@ -9,3 +9,13 @@ pub mod lot_conversion;
 pub mod sales_returns;
 
 pub mod conversion_availability;
+
+pub mod closing_preview;
+
+pub mod period_control;
+
+pub mod asset_adjustment;
+
+pub mod combined76;
+
+pub mod canonical_reports;

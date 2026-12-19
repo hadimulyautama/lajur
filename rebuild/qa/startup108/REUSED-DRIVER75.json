@@ -1,0 +1,72 @@
+{
+  "beta_changed": false,
+  "checks": [
+    {
+      "name": "canonical74 seeded with real posted journals and System identities for two tenants",
+      "status": "PASS"
+    },
+    {
+      "name": "source full closed guard valid before driver",
+      "status": "PASS"
+    },
+    {
+      "name": "actual driver commits immutable75 through local psql",
+      "status": "PASS"
+    },
+    {
+      "name": "target full catalogue valid and one marker only",
+      "status": "PASS"
+    },
+    {
+      "name": "posted journals and balance preserved for both companies",
+      "status": "PASS"
+    },
+    {
+      "name": "repeat verifies target without invoking SQL",
+      "status": "PASS"
+    },
+    {
+      "name": "lost ACK state reconciles without SQL replay or journal duplicate",
+      "status": "PASS"
+    },
+    {
+      "name": "actual adapter holds on foreign durable owner",
+      "status": "PASS"
+    },
+    {
+      "name": "actual adapter leaves readonly override intact",
+      "status": "PASS"
+    },
+    {
+      "name": "real minimum reader accepts75 with editor disabled",
+      "status": "PASS"
+    },
+    {
+      "name": "final state has no lease readonly owner or prepared transaction",
+      "status": "PASS"
+    }
+  ],
+  "elapsed_ms": 21860.36,
+  "full_ci": false,
+  "local_cleanup": true,
+  "scope": "startup75 driver and compatible reader, not yet pg-start activation",
+  "status": "VERIFIED_NATIVE_STARTUP75_DRIVER_DELTA",
+  "head": "13451c82c69dcaee8796ddae4b2dd5416f51ad0d",
+  "run_id": 48995550765,
+  "job_id": 150699756565,
+  "reused_ownership_run": 48993505033,
+  "cleanup": {
+    "local_namespace_removed": true,
+    "owned_container_and_attached_volumes_removed": true
+  },
+  "limits": {
+    "jobs": 1,
+    "max_minutes": 15,
+    "cpu": 0.5,
+    "memory_bytes": 500000000,
+    "network": "none",
+    "auth": "peer",
+    "full_ci": false
+  },
+  "proof_limit": "Lost ACK is owned crash-receipt reconstruction on a real committed database, not a process-kill fault. PostgreSQL entrypoint wiring and hosted deployment not yet tested."
+}

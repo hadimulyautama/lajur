@@ -33,6 +33,14 @@ class ReadConnection:
         if self.formal and 'lajur.audit_posting'in query:raise AssertionError('A/B must not query private posting audit')
         if query.startswith('SELECT to_jsonb(e)FROM lajur.entry_susut_kandidat'):return Cursor([(self.entry,)])if self.entry else Cursor([])
         if query.startswith('SELECT to_jsonb(r)FROM lajur.koreksi_susut_kandidat'):return Cursor([(self.mirror,)])if self.mirror else Cursor([])
+        # Batch transport returns the same immutable header/proof and exact
+        # legs. Preserve every existing missing/wrong-source assertion below.
+        if query.startswith('SELECT j.id,to_jsonb(j)'):
+            ids=args[0];assert len(ids)==1
+            return Cursor([(UUID(str(ids[0])),self.header,self.proof)])if self.header else Cursor([])
+        if query.startswith('SELECT jurnal_id,akun,debit,kredit'):
+            ids=args[0];assert len(ids)==1
+            return Cursor([(UUID(str(ids[0])),*line)for line in self.lines])
         if query.startswith('SELECT akun,debit,kredit'):return Cursor(self.lines)
         if query.startswith('SELECT to_jsonb(j)'):return Cursor([(self.header,self.proof)])if self.header else Cursor([])
         if query.startswith("SELECT to_regclass('lajur.koreksi_susut_kandidat')"):return Cursor([(self.corrections,)])
@@ -41,6 +49,12 @@ class ReadConnection:
 
 
 class PublicSourceReads(unittest.TestCase):
+    def setUp(self):
+        # This suite is the unchanged schema63 public-proof contract. The new
+        # schema76 projection has separate native coverage and must not be
+        # accidentally simulated by its old cursors.
+        from app import period_control_startup
+        guard=patch.object(period_control_startup,'MODULE',None);guard.start();self.addCleanup(guard.stop)
     def reconcile(self,c,asset,state,*,formal=True,amount=3333):
         with patch.object(register,'_return_projection_available',return_value=False),patch.object(posting.release62,'formal',return_value=formal),patch.object(posting.book,'facts',return_value=state),patch.object(posting.book,'preview',return_value={'baris':[{'periode':'2026-02','jumlah':amount}]}):
             return posting.reconciliation(c,asset)

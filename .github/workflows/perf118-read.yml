@@ -1,0 +1,62 @@
+name: Lajur — scoped read query/connection optimization
+on:
+  push:
+    branches: ['diag/perf118-read']
+permissions:
+  contents: read
+concurrency:
+  group: lajur-perf118-worker
+  cancel-in-progress: false
+jobs:
+  catalogue-native:
+    if: github.event_name == 'push' && github.ref == 'refs/heads/diag/perf118-read' && github.repository == 'hadimulyautama/lajur' && github.event.repository.private
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          ref: ${{ github.sha }}
+          fetch-depth: 8
+          persist-credentials: false
+      - name: Check scoped harness syntax
+        run: python3 -m py_compile rebuild/qa/perf118/profile.py
+      - name: Scoped new unit checks only
+        run: |
+          python3 -m venv "$RUNNER_TEMP/perf118-unit"
+          "$RUNNER_TEMP/perf118-unit/bin/pip" install -r rebuild/requirements.txt httpx==0.28.1
+          "$RUNNER_TEMP/perf118-unit/bin/python" -B -m unittest discover -s rebuild/tests -p test_read_efficiency118.py
+          "$RUNNER_TEMP/perf118-unit/bin/python" -B -m unittest discover -s rebuild/tests -p test_identity_stream116.py
+      - name: Build unchanged sealed schema76 fixture, not a deployment
+        env:
+          IMAGE: lajur-perf118:${{ github.run_id }}-${{ github.run_attempt }}
+        run: docker build --platform linux/amd64 -f rebuild/Dockerfile.pg-runtime76 -t "$IMAGE" .
+      - name: Fixture-only HTTP dependencies
+        env:
+          WHEELS: ${{ runner.temp }}/lajur-perf118-wheels
+        run: |
+          mkdir -m 755 "$WHEELS"
+          python3 -m pip download --only-binary=:all: --no-deps -d "$WHEELS" httpx==0.28.1 httpcore==1.0.9 certifi
+      - name: Compare117 versus118 and verify new authorization/read boundaries
+        env:
+          CANDIDATE_SHA: ${{ github.sha }}
+          PERF118_IMAGE: lajur-perf118:${{ github.run_id }}-${{ github.run_attempt }}
+          PERF118_WHEELS: ${{ runner.temp }}/lajur-perf118-wheels
+          PROFILE_OUT: ${{ runner.temp }}/lajur-perf118
+        run: python3 -B rebuild/qa/perf118/profile.py
+      - name: Verify owned fixture cleanup
+        if: always()
+        run: python3 -B rebuild/qa/perf118/profile.py --cleanup
+      - name: Retain sanitized new regression evidence
+        if: always()
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        with:
+          name: perf118-${{ github.sha }}
+          path: ${{ runner.temp }}/lajur-perf118
+          retention-days: 1
+          if-no-files-found: error
+      - name: Remove owned image tag
+        if: always()
+        env:
+          IMAGE: lajur-perf118:${{ github.run_id }}-${{ github.run_attempt }}
+        run: |
+          if docker image inspect "$IMAGE" >/dev/null 2>&1; then docker image rm "$IMAGE"; fi

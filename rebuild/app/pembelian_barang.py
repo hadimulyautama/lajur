@@ -166,9 +166,9 @@ def values_from(row,key,company,csrf,*,correction=False,duplicate=False):
     return values
 
 
-def choices(conn,kind,q='',selected=None,page=1):
+def choices(conn,kind,q='',selected=None,page=1,*,tax_day=None):
     if kind in ('gudang','barang'):return stock.choices(conn,kind,q,selected,page)
-    if kind=='pajak':return tax_choices(conn,q,selected,page)
+    if kind=='pajak':return tax_choices(conn,q,selected,page,day=tax_day)
     if kind not in ('pemasok','utang') or len(q)>160 or not 1<=page<=100000:raise IsianTidakValid('Pencarian tidak valid.')
     if kind=='pemasok':
         rows=conn.execute("""SELECT id,nama,aktif FROM lajur.kontak WHERE aktif AND 'pemasok'=ANY(tipe) AND strpos(lower(nama),lower(%s))>0 ORDER BY lower(nama),id LIMIT 41 OFFSET %s""",(q,(page-1)*40)).fetchall()
@@ -185,13 +185,21 @@ def choices(conn,kind,q='',selected=None,page=1):
     return dict(items=list(chosen.values()),page=page,more=len(rows)>40)
 
 
-def tax_choices(conn,q='',selected=None,page=1):
+def tax_choices(conn,q='',selected=None,page=1,*,day=None):
     if len(q)>160 or not 1<=page<=100000:raise IsianTidakValid('Pencarian pajak tidak valid.')
     ids=list(selected)if isinstance(selected,(list,tuple))else[selected]if selected else[]
     rows=conn.execute("SELECT id,kode,nama,aktif FROM lajur.pajak WHERE arah='beli'AND aktif AND(strpos(lower(kode),lower(%s))>0 OR strpos(lower(nama),lower(%s))>0)ORDER BY kode,id LIMIT 41 OFFSET %s",(q,q,(page-1)*40)).fetchall()
     exact=conn.execute("SELECT id,kode,nama,aktif FROM lajur.pajak WHERE arah='beli'AND id=ANY(%s::uuid[])",(ids,)).fetchall()if ids else[]
     chosen={str(r[0]):r for r in [*rows[:40],*exact]}
-    return dict(items=[dict(value=str(r[0]),label=r[1]+' · '+r[2]+(' · Diarsipkan'if not r[3]else''))for r in chosen.values()],page=page,more=len(rows)>40)
+    from . import pajak_pasangan as pair
+    # One explicit family, no pairing from codes, names or equal amounts.
+    model,valid=pair.consumer_model(conn,day)
+    def caption(r):
+        if model and r[0]==model['beli_id']:
+            from .pajak_pasangan_tampilan import label
+            return model['nama']+' '+(label(valid)if valid else'· periksa tanggal faktur')+(' · Diarsipkan'if not r[3]else'')
+        return r[1]+' · '+r[2]+(' · Diarsipkan'if not r[3]else'')
+    return dict(items=[dict(value=str(r[0]),label=caption(r))for r in chosen.values()],page=page,more=len(rows)>40)
 
 
 def options(conn,values):
@@ -201,5 +209,5 @@ def options(conn,values):
     products=[pid for row in values.get('items',[]) if(pid:=maybe(row.get('produk',''))) is not None]
     from . import pembelian_ppn60_gate as gate
     roots=[pid for row in values.get('items',[])if(pid:=maybe(row.get('pajak_id','')))is not None]
-    return dict(ppn_siap=gate.configured()and gate.ready(conn),pajak=choices(conn,'pajak',selected=roots),gudang=choices(conn,'gudang',selected=maybe(values.get('gudang',''))),pemasok=choices(conn,'pemasok',selected=maybe(values.get('pemasok',''))),
+    return dict(ppn_siap=gate.configured()and gate.ready(conn),pajak=choices(conn,'pajak',selected=roots,tax_day=values.get('tanggal_faktur','')),gudang=choices(conn,'gudang',selected=maybe(values.get('gudang',''))),pemasok=choices(conn,'pemasok',selected=maybe(values.get('pemasok',''))),
         utang=choices(conn,'utang',selected=values.get('akun_utang') or None),barang=choices(conn,'barang',selected=products))

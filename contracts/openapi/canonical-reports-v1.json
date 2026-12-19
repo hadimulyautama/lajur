@@ -1,0 +1,702 @@
+{
+  "openapi": "3.1.0",
+  "info": {
+    "title": "Lajur canonical report snapshots",
+    "version": "1.0.0"
+  },
+  "paths": {
+    "/api/v1/accounting/reports/bootstrap": {
+      "get": {
+        "operationId": "canonicalReportsBootstrap",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": "Snapshot baca-saja",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Bootstrap"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Tidak ada perubahan buku",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Tidak ada perubahan buku",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "Tidak ada perubahan buku",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Tidak ada perubahan buku",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "Tidak ada perubahan buku",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/accounting/reports/snapshot": {
+      "get": {
+        "operationId": "canonicalReportsSnapshot",
+        "parameters": [
+          {
+            "name": "kind",
+            "in": "query",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "enum": [
+                "balance",
+                "cash"
+              ]
+            }
+          },
+          {
+            "name": "from",
+            "in": "query",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "date"
+            }
+          },
+          {
+            "name": "to",
+            "in": "query",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "date"
+            }
+          },
+          {
+            "name": "q",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "string",
+              "maxLength": 160
+            }
+          },
+          {
+            "name": "page",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 1000000,
+              "default": 1
+            }
+          },
+          {
+            "name": "per_page",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "integer",
+              "enum": [
+                10,
+                20,
+                50,
+                100
+              ],
+              "default": 20
+            }
+          },
+          {
+            "name": "X-Lajur-Company",
+            "in": "header",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Snapshot baca-saja",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Report"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Tidak ada perubahan buku",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Tidak ada perubahan buku",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "Tidak ada perubahan buku",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Tidak ada perubahan buku",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "Tidak ada perubahan buku",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          }
+        }
+      }
+    }
+  },
+  "components": {
+    "schemas": {
+      "Account": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "code",
+          "name",
+          "category",
+          "active",
+          "amount_minor"
+        ],
+        "properties": {
+          "code": {
+            "type": "string"
+          },
+          "name": {
+            "type": "string"
+          },
+          "category": {
+            "type": "string"
+          },
+          "active": {
+            "type": "boolean"
+          },
+          "amount_minor": {
+            "type": "string",
+            "pattern": "^-?(0|[1-9][0-9]*)$",
+            "maxLength": 40
+          }
+        }
+      },
+      "Balance": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "assets_minor",
+          "liabilities_minor",
+          "equity_accounts_minor",
+          "result_accounts_minor",
+          "debit_minor",
+          "credit_minor",
+          "line_count",
+          "total",
+          "rows"
+        ],
+        "properties": {
+          "assets_minor": {
+            "type": "string",
+            "pattern": "^-?(0|[1-9][0-9]*)$",
+            "maxLength": 40
+          },
+          "liabilities_minor": {
+            "type": "string",
+            "pattern": "^-?(0|[1-9][0-9]*)$",
+            "maxLength": 40
+          },
+          "equity_accounts_minor": {
+            "type": "string",
+            "pattern": "^-?(0|[1-9][0-9]*)$",
+            "maxLength": 40
+          },
+          "result_accounts_minor": {
+            "type": "string",
+            "pattern": "^-?(0|[1-9][0-9]*)$",
+            "maxLength": 40
+          },
+          "debit_minor": {
+            "type": "string",
+            "pattern": "^-?(0|[1-9][0-9]*)$",
+            "maxLength": 40
+          },
+          "credit_minor": {
+            "type": "string",
+            "pattern": "^-?(0|[1-9][0-9]*)$",
+            "maxLength": 40
+          },
+          "line_count": {
+            "type": "integer",
+            "minimum": 0
+          },
+          "total": {
+            "type": "integer",
+            "minimum": 0
+          },
+          "rows": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/Account"
+            }
+          }
+        }
+      },
+      "Group": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "category",
+          "debit_minor",
+          "credit_minor"
+        ],
+        "properties": {
+          "category": {
+            "type": "string",
+            "enum": [
+              "operating",
+              "investing",
+              "financing",
+              "unmapped",
+              "internal"
+            ]
+          },
+          "debit_minor": {
+            "type": "string",
+            "pattern": "^-?(0|[1-9][0-9]*)$",
+            "maxLength": 40
+          },
+          "credit_minor": {
+            "type": "string",
+            "pattern": "^-?(0|[1-9][0-9]*)$",
+            "maxLength": 40
+          }
+        }
+      },
+      "Movement": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "journal_id",
+          "date",
+          "number",
+          "category",
+          "reason",
+          "debit_minor",
+          "credit_minor"
+        ],
+        "properties": {
+          "journal_id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "date": {
+            "type": "string",
+            "format": "date"
+          },
+          "number": {
+            "type": "string"
+          },
+          "category": {
+            "type": "string",
+            "enum": [
+              "operating",
+              "investing",
+              "financing",
+              "unmapped",
+              "internal"
+            ]
+          },
+          "reason": {
+            "type": "string"
+          },
+          "debit_minor": {
+            "type": "string",
+            "pattern": "^-?(0|[1-9][0-9]*)$",
+            "maxLength": 40
+          },
+          "credit_minor": {
+            "type": "string",
+            "pattern": "^-?(0|[1-9][0-9]*)$",
+            "maxLength": 40
+          }
+        }
+      },
+      "Cash": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "opening_minor",
+          "closing_minor",
+          "observed_debit_minor",
+          "observed_credit_minor",
+          "groups",
+          "total",
+          "unmapped_journals",
+          "rows"
+        ],
+        "properties": {
+          "opening_minor": {
+            "type": "string",
+            "pattern": "^-?(0|[1-9][0-9]*)$",
+            "maxLength": 40
+          },
+          "closing_minor": {
+            "type": "string",
+            "pattern": "^-?(0|[1-9][0-9]*)$",
+            "maxLength": 40
+          },
+          "observed_debit_minor": {
+            "type": "string",
+            "pattern": "^-?(0|[1-9][0-9]*)$",
+            "maxLength": 40
+          },
+          "observed_credit_minor": {
+            "type": "string",
+            "pattern": "^-?(0|[1-9][0-9]*)$",
+            "maxLength": 40
+          },
+          "groups": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/Group"
+            }
+          },
+          "total": {
+            "type": "integer",
+            "minimum": 0
+          },
+          "unmapped_journals": {
+            "type": "integer",
+            "minimum": 0
+          },
+          "rows": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/Movement"
+            }
+          }
+        }
+      },
+      "Snapshot": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "company_id",
+          "from",
+          "requested_to",
+          "cutoff",
+          "server_business_day",
+          "timezone",
+          "kind",
+          "q",
+          "page",
+          "per_page",
+          "journal_count",
+          "invalid_journal_count",
+          "cash_root_present",
+          "balance",
+          "cash",
+          "snapshot_fingerprint"
+        ],
+        "properties": {
+          "company_id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "from": {
+            "type": "string",
+            "format": "date"
+          },
+          "requested_to": {
+            "type": "string",
+            "format": "date"
+          },
+          "cutoff": {
+            "type": "string",
+            "format": "date"
+          },
+          "server_business_day": {
+            "type": "string",
+            "format": "date"
+          },
+          "timezone": {
+            "const": "Asia/Jakarta",
+            "type": "string"
+          },
+          "kind": {
+            "type": "string",
+            "enum": [
+              "balance",
+              "cash"
+            ]
+          },
+          "q": {
+            "type": "string"
+          },
+          "page": {
+            "type": "integer",
+            "minimum": 0
+          },
+          "per_page": {
+            "type": "integer",
+            "minimum": 0
+          },
+          "journal_count": {
+            "type": "integer",
+            "minimum": 0
+          },
+          "invalid_journal_count": {
+            "type": "integer",
+            "minimum": 0
+          },
+          "cash_root_present": {
+            "type": "boolean"
+          },
+          "balance": {
+            "$ref": "#/components/schemas/Balance"
+          },
+          "cash": {
+            "$ref": "#/components/schemas/Cash"
+          },
+          "snapshot_fingerprint": {
+            "type": "string",
+            "pattern": "^[a-f0-9]{64}$"
+          }
+        }
+      },
+      "Report": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "snapshot",
+          "equity_total_minor",
+          "balance_difference_minor",
+          "cash_difference_minor",
+          "cash_classification_complete",
+          "limitations"
+        ],
+        "properties": {
+          "snapshot": {
+            "$ref": "#/components/schemas/Snapshot"
+          },
+          "equity_total_minor": {
+            "type": "string",
+            "pattern": "^-?(0|[1-9][0-9]*)$",
+            "maxLength": 40
+          },
+          "balance_difference_minor": {
+            "type": "string",
+            "pattern": "^-?(0|[1-9][0-9]*)$",
+            "maxLength": 40
+          },
+          "cash_difference_minor": {
+            "type": "string",
+            "pattern": "^-?(0|[1-9][0-9]*)$",
+            "maxLength": 40
+          },
+          "cash_classification_complete": {
+            "type": "boolean"
+          },
+          "limitations": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          }
+        }
+      },
+      "Bootstrap": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "api_version": {
+            "type": "string",
+            "const": "1"
+          },
+          "actor_id": {
+            "type": "string",
+            "format": "uuid",
+            "pattern": "^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$"
+          },
+          "company_id": {
+            "type": "string",
+            "format": "uuid",
+            "pattern": "^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$"
+          },
+          "company_name": {
+            "type": "string"
+          },
+          "csrf_token": {
+            "type": "string",
+            "minLength": 40,
+            "maxLength": 100
+          },
+          "today": {
+            "type": "string",
+            "format": "date"
+          },
+          "capabilities": {
+            "type": "object",
+            "additionalProperties": false,
+            "properties": {
+              "read": {
+                "type": "boolean"
+              },
+              "write": {
+                "type": "boolean"
+              }
+            },
+            "required": [
+              "read",
+              "write"
+            ]
+          }
+        },
+        "required": [
+          "api_version",
+          "actor_id",
+          "company_id",
+          "company_name",
+          "csrf_token",
+          "today",
+          "capabilities"
+        ]
+      },
+      "Error": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "code": {
+            "type": "string",
+            "enum": [
+              "validation",
+              "unauthenticated",
+              "forbidden",
+              "not_found",
+              "conflict",
+              "period_closed",
+              "stock_dependency",
+              "insufficient_source",
+              "duplicate_request",
+              "expired_preview",
+              "unavailable",
+              "write_unknown"
+            ]
+          },
+          "message": {
+            "type": "string"
+          },
+          "fields": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/FieldError"
+            }
+          },
+          "request_id": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "uuid",
+                "pattern": "^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          }
+        },
+        "required": [
+          "code",
+          "message",
+          "fields",
+          "request_id"
+        ]
+      },
+      "FieldError": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "field": {
+            "type": "string"
+          },
+          "message": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "field",
+          "message"
+        ]
+      }
+    }
+  }
+}

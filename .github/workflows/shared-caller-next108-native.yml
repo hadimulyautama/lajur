@@ -1,0 +1,36 @@
+name: Lajur — shared schema75 Reports callback delta
+on:
+  pull_request:
+    types: [opened, synchronize, reopened]
+    paths:
+      - '.github/workflows/shared-caller-next108-native.yml'
+      - 'rebuild/qa/next108/**'
+      - 'rebuild/qa/reports108/shared_fixture_caller.py'
+permissions:
+  contents: read
+jobs:
+  shared-native-callers:
+    if: github.event.pull_request.base.sha == '1308f6f714f8dc7afa482610ac80d4ef99113ece' && github.event.pull_request.head.repo.full_name == 'hadimulyautama/lajur' && github.event.pull_request.head.repo.private
+    runs-on: ubuntu-24.04
+    timeout-minutes: 3
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          ref: ${{ github.event.pull_request.head.sha }}
+          persist-credentials: false
+      - name: Reuse exact passed native15 and cleanup; do not recreate the fixture
+        run: |
+          python3 -B - <<'PY_REUSE'
+          import hashlib,json,sys
+          sys.path.insert(0,"rebuild/qa/next108")
+          from verify_startup_delta110 import verify_startup_delta
+          from pathlib import Path
+          p=json.loads(Path('rebuild/qa/next108/REUSED-SHARED.json').read_text())
+          assert(p['candidate'],p['run'],p['job'],p['checks'])==('a4031ae973f8600cef1d12ec777fef65dacff769',49071263898,150945136199,15)
+          for name,h in p['pins'].items():
+           q=Path(name);assert not q.is_absolute()and '..'not in q.parts
+           assert hashlib.sha256(q.read_bytes()).hexdigest()==h or verify_startup_delta(name,h),'Stale shared proof: select the affected new native cases: '+name
+          print('REUSED 15 genuine schema75/partial projection callback checks. No database fixture or full CI rerun.')
+          print('Asset adapters and combined successor/HTTP remain unverified and cannot inherit this result.')
+          print('Startup selector delta is separately native-verified on intact75 and76; old business assertions retain historical scope. No current whole-file reuse or full release claim.')
+          PY_REUSE

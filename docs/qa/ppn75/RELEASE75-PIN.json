@@ -1,0 +1,39 @@
+{
+  "status": "NATIVE_SOURCE_SEALED_FINAL_READER_CHECK_REQUIRED",
+  "base": "7c6724f9d69ab37637db5e92a1d8c8fa7583ba48",
+  "module": "0075_ppn_pasangan",
+  "convention": "ppn-template-sha256-v1",
+  "contract_sha256": "8c13fc2bf552e9daf54c79d2bd7653fe604ea1a73db35cfcd1c03f3043686442",
+  "rendered_sql_sha256": "eaefa3bd623b76640e86bd5dce574635cb5e62817e27f77897b63a99bd780871",
+  "atomic_installer_sha256": "04fafe45b12b86edf57c9c4f08219d1daa4aa21e3b587b3e126eb93428a68141",
+  "native": {
+    "run": 48981545473,
+    "head": "38d1e4d0feecee63dbe7c964af490475e4bc6c61",
+    "assertions": 21,
+    "receipt_sha256": "a1db59e804c2e53937baab89a2f541d3ad4fbb87e5bf4181e15144a93d56828b",
+    "artifact_zip_sha256": "dd8c54ab03e52e35f55c7a602855b347c9d79e4f9087bab4b06639150ef5ef3b",
+    "cleanup": true
+  },
+  "closing_product": "224224736f42fa77d57d51c61f6622e4428017e0",
+  "closing_browser_run": 48952291341,
+  "closing_reversal_run": 48962478146,
+  "qa_tooling_not_promoted": [
+    102,
+    103,
+    106
+  ],
+  "rollback": {
+    "source": "same sealed successor-capable code; never raw101 after75",
+    "disable_new_catalogue_writer": true,
+    "disable_tax_configuration_edits_during_rollback": true,
+    "preserve_canonical_transactions": true,
+    "preserve_pair_versions": true,
+    "database_restore_on_beta": false
+  },
+  "limits": [
+    "cross-cluster OID rebind not proven",
+    "native UI browser relay formerly denied: not retried",
+    "hosted post-login smoke pending deployment",
+    "read-only closing preview, no Close/Reopen or closing journals"
+  ]
+}

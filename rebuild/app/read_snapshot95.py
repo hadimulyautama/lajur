@@ -6,14 +6,12 @@ reuse. Unlisted reads pass through; transaction/session/cursor escape disables r
 import re
 from psycopg.pq import TransactionStatus
 from .health_catalogue import HealthCatalogue
-from . import financial_startup74,aset_gate62
+from .metadata_catalogue import checks
 
 
 def _checks():
-    return (*financial_startup74.catalogue_checks(),
-            (financial_startup74.FOOTPRINT,None,None),
-            (financial_startup74.AVAILABLE,None,None),
-            (aset_gate62.FOOTPRINT,None,None))
+    from .public_probes116 import checks as public_checks
+    return checks() + public_checks()
 
 
 class ReadSnapshot(HealthCatalogue):
@@ -58,7 +56,16 @@ class ReadSnapshot(HealthCatalogue):
             except BaseException:
                 self._invalidate(permanent=True)
                 raise
-        return super().execute(query,params,**kwargs)
+        try:
+            from .public_probes116 import fill
+            fill(self,key)
+            from .catalogue_reads118 import fill as catalogue_fill, registries
+            catalogue_fill(self,key)
+            registries(self,key)
+            return super().execute(query,params,**kwargs)
+        except BaseException:
+            self._invalidate(permanent=True)
+            raise
 
     def cursor(self,*args,**kwargs):
         self._invalidate(permanent=True)

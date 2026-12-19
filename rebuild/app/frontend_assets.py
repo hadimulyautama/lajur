@@ -24,9 +24,11 @@ def configured_root():
     candidates=[base.parents[1]/'frontend'/'dist',base.parents[2]/'frontend'/'dist']
     return next((p for p in candidates if (p/'.vite'/'manifest.json').is_file()),candidates[0])
 
-@lru_cache(maxsize=3)
+# Nine explicit entries plus the default picker alias must fit together.
+# Cache immutable compiled-file metadata only; no tenant/business result.
+@lru_cache(maxsize=16)
 def artifact(entry_name="src/picker-entry.tsx"):
-    if entry_name not in ("src/picker-entry.tsx","index.html","src/purchasing/main.tsx","src/lot-conversion/main.tsx","src/sales-returns/main.tsx"):return None
+    if entry_name not in ("src/picker-entry.tsx","index.html","src/purchasing/main.tsx","src/lot-conversion/main.tsx","src/sales-returns/main.tsx","src/closing-preview/main.tsx","src/report-catalog/main.tsx","src/asset-adjustment/main.tsx","src/canonical-reports/main.tsx","src/settings/main.tsx","src/dashboard/main.tsx"):return None
     root=configured_root()
     try:
         manifest=json.loads((root/'.vite'/'manifest.json').read_text())
@@ -85,12 +87,52 @@ def sales_returns_markup():
     script,styles,_=assets
     return ''.join('<link rel="stylesheet" href="'+escape(PREFIX+name,quote=True)+'">'for name in styles)+'<script type="module" src="'+escape(PREFIX+script,quote=True)+'"></script>'
 
+def closing_preview_markup():
+    if os.getenv('LAJUR_CLOSING_PREVIEW_ENABLED')!='1':return ''
+    assets=artifact('src/closing-preview/main.tsx')
+    if assets is None:return ''
+    script,styles,_=assets
+    return ''.join('<link rel="stylesheet" href="'+escape(PREFIX+name,quote=True)+'">'for name in styles)+'<script type="module" src="'+escape(PREFIX+script,quote=True)+'"></script>'
+
+def report_catalog_markup():
+    assets=artifact('src/report-catalog/main.tsx')
+    if assets is None:return ''
+    script,styles,_=assets
+    return ''.join('<link rel="stylesheet" href="'+escape(PREFIX+name,quote=True)+'">'for name in styles)+'<script type="module" src="'+escape(PREFIX+script,quote=True)+'"></script>'
+
+def asset_adjustment_markup():
+    if os.getenv('LAJUR_ASSET_ADJUSTMENT76_ENABLED')!='1':return ''
+    assets=artifact('src/asset-adjustment/main.tsx')
+    if assets is None:return ''
+    script,styles,_=assets
+    return ''.join('<link rel="stylesheet" href="'+escape(PREFIX+name,quote=True)+'">'for name in styles)+'<script type="module" src="'+escape(PREFIX+script,quote=True)+'"></script>'
+
+def canonical_reports_markup():
+    if os.getenv('LAJUR_REPORTS76_ENABLED')!='1':return ''
+    assets=artifact('src/canonical-reports/main.tsx')
+    if assets is None:return ''
+    script,styles,_=assets
+    return ''.join('<link rel="stylesheet" href="'+escape(PREFIX+name,quote=True)+'">'for name in styles)+'<script type="module" src="'+escape(PREFIX+script,quote=True)+'"></script>'
+
+
+def settings_markup():
+    value=artifact('src/settings/main.tsx')
+    if value is None:return ''
+    script,styles,_=value
+    return ''.join('<link rel="stylesheet" href="'+escape(PREFIX+name,quote=True)+'">'for name in styles)+'<script type="module" src="'+escape(PREFIX+script,quote=True)+'"></script>'
+
 @router.get(PREFIX+'{name:path}')
 def asset(name:str):
     paths={}
-    for entry_name in ('src/picker-entry.tsx','index.html','src/purchasing/main.tsx','src/lot-conversion/main.tsx','src/sales-returns/main.tsx'):
+    for entry_name in ('src/picker-entry.tsx','index.html','src/purchasing/main.tsx','src/lot-conversion/main.tsx','src/sales-returns/main.tsx','src/closing-preview/main.tsx','src/report-catalog/main.tsx','src/asset-adjustment/main.tsx','src/canonical-reports/main.tsx','src/settings/main.tsx','src/dashboard/main.tsx'):
         assets=artifact(entry_name)
         if assets:paths.update(assets[2])
     path=paths.get(name)
     if path is None:raise HTTPException(404,'Berkas tidak tersedia.')
     return FileResponse(path,media_type=SAFE_SUFFIXES[path.suffix],headers={'Cache-Control':'public,max-age=31536000,immutable','X-Content-Type-Options':'nosniff'})
+
+def dashboard_markup():
+    value=artifact('src/dashboard/main.tsx')
+    if value is None:return ''
+    script,styles,_=value
+    return ''.join('<link rel="stylesheet" href="'+escape(PREFIX+name,quote=True)+'">'for name in styles)+'<script type="module" src="'+escape(PREFIX+script,quote=True)+'"></script>'

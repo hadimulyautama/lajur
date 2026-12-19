@@ -32,49 +32,54 @@ class Tree(HTMLParser):
         if tag=='nav':self._nav=None
 
 class NavigationContracts(unittest.TestCase):
-    def test_each_inventory_section_is_a_full_page_with_current_label(self):
-        for active in ('gudang','barang','saldo-awal','transfer','kartu-stok'):
+    def test_inventory_navigation_separates_stock_settings_and_report(self):
+        primary={'stok':'/persediaan/stok','transfer':'/persediaan/transfer'}
+        setup={'gudang':'/persediaan/gudang','barang':'/persediaan/barang','saldo-awal':'/persediaan/saldo-awal'}
+        for active in (*primary,*setup):
             with self.subTest(active=active):
                 html=persediaan_web.header(active);tree=Tree(html)
-                self.assertIn('Halaman Persediaan',html)
-                self.assertNotIn('/persediaan/'+active,tree.links)
-                self.assertNotIn('/persediaan/gudang',tree.links) # Sidebar /persediaan redirects here.
-                expected={'/persediaan/'+k for k in ('barang','saldo-awal','transfer','kartu-stok') if k!=active}
-                self.assertTrue(expected.issubset(set(tree.links)))
+                self.assertEqual({n['label']for n in tree.navs},{'Persediaan','Pengaturan Persediaan'})
+                main=next(n for n in tree.navs if n['label']=='Persediaan')
+                settings=next(n for n in tree.navs if n['label']=='Pengaturan Persediaan')
+                self.assertEqual(set(main['links']),{v for k,v in primary.items()if k!=active})
+                self.assertEqual(set(settings['links']),{v for k,v in setup.items()if k!=active})
+                self.assertEqual(tree.currents,['span'])
                 self.assertNotIn('tab',tree.roles);self.assertNotIn('tablist',tree.roles)
+                self.assertNotIn('/persediaan/kartu-stok',tree.links)
                 self.assertNotIn('inventory-tabs',html)
-                self.assertTrue(all(tag=='span'for tag in tree.currents))
+        # General stock reports retain their own Laporan shell, not operational tabs.
+        self.assertEqual(Tree(persediaan_web.header('kartu-stok')).navs,[])
 
-    def test_purchase_root_alias_is_not_repeated_from_supplier_report(self):
-        for active in ('tagihan','utang'):
-            html=pembelian_web.header(active);tree=Tree(html)
-            self.assertNotIn('/pembelian',tree.links);self.assertNotIn('/pembelian/tagihan',tree.links)
-            self.assertNotIn('/persediaan/kartu-stok',tree.links)
-            if active=='tagihan':self.assertIn('/pembelian/utang',tree.links)
+    def test_purchase_navigation_keeps_one_canonical_registry(self):
+        from app.pembelian_navigasi67 import destinations
+        expected=destinations()
+        html=pembelian_web.header('tagihan');tree=Tree(html)
+        self.assertEqual(tree.links,[url for _,url,_ in expected])
+        self.assertNotIn('/pembelian',tree.links)
+        self.assertNotIn('/pembelian/utang',tree.links)
+        self.assertNotIn('/persediaan/kartu-stok',tree.links)
+        self.assertEqual(tree.currents,['a'])
+        self.assertIn('data-purchase-stage="tagihan" aria-current="page"',html)
+        self.assertNotIn('tab',tree.roles);self.assertNotIn('tablist',tree.roles)
+        report=Tree(pembelian_web.header('utang'))
+        self.assertEqual(report.navs,[]);self.assertEqual(report.links,[])
 
-    def test_sales_invoice_types_and_reports_are_separate_page_navigation(self):
-        destinations={'jasa':'/penjualan','barang':'/penjualan/barang','piutang':'/penjualan/piutang'}
-        labels={'jasa':'Faktur Jasa','barang':'Faktur Barang','piutang':'Umur Piutang'}
+    def test_invoice_types_remain_siblings_and_reports_stay_in_catalogue(self):
+        destinations={'jasa':'/penjualan','barang':'/penjualan/barang'}
+        labels={'jasa':'Faktur Jasa','barang':'Faktur Barang'}
         for renderer in (sales.header,penjualan_barang_tampilan.header):
             for active in destinations:
                 with self.subTest(renderer=renderer.__module__,active=active):
                     html=renderer(active);tree=Tree(html)
-                    self.assertEqual({n['label']for n in tree.navs},{'Jenis Tagihan','Laporan Penjualan'})
+                    self.assertNotIn('Laporan Penjualan',{n['label']for n in tree.navs})
                     types=next(n for n in tree.navs if n['label']=='Jenis Tagihan')
-                    reports=next(n for n in tree.navs if n['label']=='Laporan Penjualan')
-                    self.assertEqual(set(types['links']),{destinations[k]for k in ('jasa','barang')if k!=active})
-                    self.assertEqual(reports['links'],[]if active=='piutang'else[destinations['piutang']])
-                    self.assertEqual(types['currents'],['span']if active in('jasa','barang')else[])
-                    self.assertEqual(reports['currents'],['span']if active=='piutang'else[])
-                    self.assertEqual(tree.currents,['span'])
+                    self.assertEqual(set(types['links']),{v for k,v in destinations.items()if k!=active})
+                    self.assertEqual(types['currents'],['span'])
                     self.assertIn('<span aria-current="page">'+labels[active]+'</span>',html)
-                    for label in ('Faktur Jasa','Faktur Barang'):self.assertIn(label,''.join(types['text']))
-                    self.assertNotIn('Umur Piutang',''.join(types['text']))
-                    self.assertIn('Umur Piutang',''.join(reports['text']))
-                    self.assertNotIn('Faktur Jasa',''.join(reports['text']))
-                    self.assertNotIn('Faktur Barang',''.join(reports['text']))
+                    for label in labels.values():self.assertIn(label,''.join(types['text']))
+                    self.assertNotIn('/penjualan/piutang',tree.links)
                     self.assertNotIn('tab',tree.roles);self.assertNotIn('tablist',tree.roles)
-                    self.assertNotIn('/persediaan/kartu-stok',tree.links)
+            self.assertEqual(Tree(renderer('piutang')).navs,[])
 
     def test_conversion_header_only_navigates_to_settings(self):
         html=konversi_tampilan.header();tree=Tree(html)
@@ -127,6 +132,7 @@ class NavigationContracts(unittest.TestCase):
         html=ui.halaman('Halaman <uji>',[('a','/path?q="&x=1','Ke <halaman>')])
         self.assertIn('Halaman &lt;uji&gt;',html);self.assertIn('/path?q=&quot;&amp;x=1',html)
         self.assertNotIn('<script',html);self.assertNotIn('onclick',html)
-        self.assertIn('aria-hidden="true">→',html)
+        self.assertEqual(Tree(html).links,['/path?q="&x=1'])
+        self.assertNotIn('→',html)
 
 if __name__=='__main__':unittest.main()

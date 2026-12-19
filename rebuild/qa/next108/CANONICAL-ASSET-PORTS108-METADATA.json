@@ -1,0 +1,97 @@
+{
+  "base_sha": "1308f6f714f8dc7afa482610ac80d4ef99113ece",
+  "functions": {
+    "lajur._konteks_susut63(text)": {
+      "acl": "{lajur_pilot_owner=X/lajur_pilot_owner}",
+      "definition": "CREATE OR REPLACE FUNCTION lajur._konteks_susut63(p_asal text DEFAULT NULL::text)\n RETURNS TABLE(pengguna_id uuid, perusahaan_id uuid, prinsipal_oid oid)\n LANGUAGE plpgsql\n STABLE SECURITY DEFINER\n SET search_path TO 'pg_catalog'\nAS $function$\nBEGIN\n IF(p_asal IS NOT NULL AND p_asal NOT IN('manusia','sistem'))OR(p_asal IS NOT NULL AND lajur.asal_aktor41()IS DISTINCT FROM p_asal)THEN\n RAISE EXCEPTION USING ERRCODE='42501',MESSAGE='Pelaksana penyusutan tidak sesuai';END IF;\n SELECT k.pengguna_id,k.perusahaan_id,r.oid INTO pengguna_id,perusahaan_id,prinsipal_oid\n FROM lajur.konteks()k JOIN pg_roles r ON(r.rolname,r.oid)=(session_user,lajur.oid_aktor41())\n WHERE r.rolcanlogin AND NOT r.rolsuper AND NOT r.rolbypassrls AND NOT r.rolcreatedb AND NOT r.rolcreaterole;\n IF NOT FOUND THEN RAISE EXCEPTION USING ERRCODE='42501',MESSAGE='Pelaksana aset tidak lagi sah';END IF;\n RETURN NEXT;\nEND $function$\n",
+      "owner": "lajur_pilot_owner",
+      "sha256": "feaf4f3d616f0d7452af44fb90d7a5dc5e4320b2afcf1d421e6747e003008277"
+    },
+    "lajur._kunci_request_aset62(uuid,uuid[])": {
+      "acl": "{lajur_pilot_owner=X/lajur_pilot_owner}",
+      "definition": "CREATE OR REPLACE FUNCTION lajur._kunci_request_aset62(p_t uuid, p_keys uuid[])\n RETURNS void\n LANGUAGE plpgsql\n SET search_path TO 'pg_catalog'\nAS $function$\nDECLARE h integer;\nBEGIN\n IF p_t IS NULL OR p_keys IS NULL OR coalesce(array_length(p_keys,1),0)=0 OR array_position(p_keys,NULL)IS NOT NULL THEN\n RAISE EXCEPTION USING ERRCODE='22023',MESSAGE='Identitas permintaan aset tidak sah';END IF;\n FOR h IN SELECT DISTINCT hashtext(p_t::text||'/'||x::text)n FROM unnest(p_keys)x ORDER BY n LOOP\n  IF EXISTS(SELECT FROM pg_locks WHERE pid=pg_backend_pid()AND locktype='advisory'AND granted AND objsubid=2 AND classid IN(7146072,7146081,7146095,7146097))AND NOT EXISTS(\n   SELECT FROM pg_locks WHERE pid=pg_backend_pid()AND locktype='advisory'AND granted AND objsubid=2 AND classid=7146071 AND objid=((h::bigint+4294967296)%4294967296)::oid AND mode='ExclusiveLock')THEN\n  RAISE EXCEPTION USING ERRCODE='22023',MESSAGE='Kunci seluruh permintaan harus mendahului dokumen aset';END IF;\n END LOOP;\n FOR h IN SELECT DISTINCT hashtext(p_t::text||'/'||x::text)n FROM unnest(p_keys)x ORDER BY n LOOP\n  PERFORM pg_advisory_xact_lock(7146071,h);\n END LOOP;\nEND $function$\n",
+      "owner": "lajur_pilot_owner",
+      "sha256": "832ef137ea708acc27983b7a379a288896c2071a4c73e6cfdc03df1e51afa1d5"
+    },
+    "lajur._mulai_request_keuangan_aset62(uuid,text,jsonb,uuid)": {
+      "acl": "{lajur_pilot_owner=X/lajur_pilot_owner}",
+      "definition": "CREATE OR REPLACE FUNCTION lajur._mulai_request_keuangan_aset62(p_key uuid, p_jalur text, p_payload jsonb, p_hasil uuid)\n RETURNS boolean\n LANGUAGE plpgsql\n SECURITY DEFINER\n SET search_path TO 'pg_catalog'\nAS $function$\nDECLARE t uuid;a uuid;r lajur.request_aset_kandidat%ROWTYPE;\nBEGIN\n PERFORM pg_advisory_xact_lock_shared(714602983771::bigint);\n SELECT perusahaan_id,pengguna_id INTO STRICT t,a FROM lajur._konteks_susut63(CASE WHEN p_jalur='posting_susut'THEN NULL ELSE'manusia'END);\n IF p_key IS NULL OR p_hasil IS NULL OR p_jalur IS NULL OR p_jalur NOT IN('register','penawaran','perolehan','nonstok','penerimaan','penyusutan','posting_susut','koreksi_susut','profil_akun','penyelesaian69','uang_muka70','uang_muka70_cancel','supplier_money71','supplier_money71_cancel','conversion_lot72','conversion_lot72_cancel')OR jsonb_typeof(p_payload)IS DISTINCT FROM'object'THEN\n RAISE EXCEPTION USING ERRCODE='22023',MESSAGE='Identitas permintaan aset tidak sah';END IF;\n PERFORM lajur._kunci_request_aset62(t,ARRAY[p_key]);\n SELECT * INTO r FROM lajur.request_aset_kandidat WHERE(perusahaan_id,permintaan_id)=(t,p_key);\n IF FOUND THEN\n  IF(r.pengguna_id,r.jalur,r.payload,r.hasil_id)IS DISTINCT FROM(a,p_jalur,p_payload,p_hasil)THEN\n   RAISE EXCEPTION USING ERRCODE='P0003',MESSAGE='Permintaan sudah digunakan dengan tindakan, pengguna atau isi berbeda';END IF;\n  RETURN false;\n END IF;\n PERFORM lajur.kunci_request_biaya(t,ARRAY[p_key]);\n PERFORM lajur.cek_request_baru_biaya(t,p_key);\n RETURN true;\nEND $function$\n",
+      "owner": "lajur_pilot_owner",
+      "sha256": "88ff13efca4d4fa6e5901d7cfff715338d53ce41603fa65f515988cb065c13b5"
+    },
+    "lajur._selesai_request_keuangan_aset62(uuid,text,jsonb,uuid)": {
+      "acl": "{lajur_pilot_owner=X/lajur_pilot_owner}",
+      "definition": "CREATE OR REPLACE FUNCTION lajur._selesai_request_keuangan_aset62(p_key uuid, p_jalur text, p_payload jsonb, p_hasil uuid)\n RETURNS void\n LANGUAGE plpgsql\n SECURITY DEFINER\n SET search_path TO 'pg_catalog'\nAS $function$\nDECLARE t uuid;a uuid;h integer;valid boolean;\nBEGIN\n SELECT perusahaan_id,pengguna_id INTO STRICT t,a FROM lajur._konteks_susut63(CASE WHEN p_jalur='posting_susut'THEN NULL ELSE'manusia'END);h:=hashtext(t::text||'/'||p_key::text);\n IF NOT EXISTS(SELECT FROM pg_locks WHERE pid=pg_backend_pid()AND locktype='advisory'AND granted AND objsubid=2 AND classid=7146071\n  AND objid=((h::bigint+4294967296)%4294967296)::oid AND mode='ExclusiveLock')THEN\n RAISE EXCEPTION USING ERRCODE='P0003',MESSAGE='Kunci permintaan finansial tidak dimiliki';END IF;\n SELECT EXISTS(SELECT FROM lajur.jurnal j JOIN lajur.audit_posting ap ON(ap.perusahaan_id,ap.jurnal_id)=(j.perusahaan_id,j.id)\n WHERE(j.perusahaan_id,j.id,j.permintaan_id,j.diposting_oleh,j.draf_id,j.revisi_draf,ap.pengguna_id)=(t,p_hasil,p_key,a,p_hasil,1,a))INTO valid;\n IF valid IS DISTINCT FROM true THEN RAISE EXCEPTION USING ERRCODE='P0003',MESSAGE='Jurnal kanonis dan audit hasil aset tidak sesuai';END IF;\n IF p_jalur='nonstok'THEN\n  SELECT EXISTS(SELECT FROM lajur.event_nonstok_kandidat WHERE(perusahaan_id,id,permintaan_id,pengguna_id,jurnal_id,payload)=(t,p_hasil,p_key,a,p_hasil,p_payload))\n  OR EXISTS(SELECT FROM lajur.peristiwa_pembelian_aset65 WHERE(perusahaan_id,id,permintaan_id,pengguna_id,jurnal_id,payload)=(t,p_hasil,p_key,a,p_hasil,p_payload)\n   AND jenis IN('dp','alokasi','balik'))INTO valid;\n ELSIF p_jalur='posting_susut'THEN\n  SELECT EXISTS(SELECT FROM lajur.entry_susut_kandidat WHERE(perusahaan_id,id,permintaan_id,pengguna_id,jurnal_id,payload)=(t,p_hasil,p_key,a,p_hasil,p_payload))INTO valid;\n ELSIF p_jalur='koreksi_susut'THEN\n  SELECT EXISTS(SELECT FROM lajur.koreksi_susut_kandidat WHERE(perusahaan_id,id,permintaan_id,pengguna_id,jurnal_id,payload)=(t,p_hasil,p_key,a,p_hasil,p_payload))INTO valid;\n ELSE valid:=false;END IF;\n IF valid IS DISTINCT FROM true THEN RAISE EXCEPTION USING ERRCODE='P0003',MESSAGE='Sumber bertipe finansial aset tidak sesuai';END IF;\n INSERT INTO lajur.request_aset_kandidat(perusahaan_id,permintaan_id,pengguna_id,jalur,payload,hasil_id)VALUES(t,p_key,a,p_jalur,p_payload,p_hasil);\nEND $function$\n",
+      "owner": "lajur_pilot_owner",
+      "sha256": "a99880fd3aaefb3b05b089cccb87e750d2272b3300bd0f0f6c30cc14a69b2cc2"
+    },
+    "lajur.cek_request_baru_biaya(uuid,uuid)": {
+      "acl": "{lajur_pilot_owner=X/lajur_pilot_owner}",
+      "definition": "CREATE OR REPLACE FUNCTION lajur.cek_request_baru_biaya(p_tenant uuid, p_key uuid)\n RETURNS void\n LANGUAGE plpgsql\n SET search_path TO 'pg_catalog'\nAS $function$\nBEGIN\n IF EXISTS(SELECT FROM lajur.audit_draf_dokumen_biaya WHERE (perusahaan_id,permintaan_id)=(p_tenant,p_key))\n OR EXISTS(SELECT FROM lajur.posting_dokumen_biaya WHERE (perusahaan_id,permintaan_id)=(p_tenant,p_key))\n OR EXISTS(SELECT FROM lajur.pembayaran_item_biaya WHERE (perusahaan_id,permintaan_id)=(p_tenant,p_key))\n OR EXISTS(SELECT FROM lajur.koreksi_pembayaran_item WHERE (perusahaan_id,permintaan_id)=(p_tenant,p_key))\n OR EXISTS(SELECT FROM lajur.reservasi_koreksi_dokumen_biaya WHERE (perusahaan_id,permintaan_id)=(p_tenant,p_key))\n OR EXISTS(SELECT FROM lajur.jurnal WHERE (perusahaan_id,permintaan_id)=(p_tenant,p_key))\n THEN RAISE EXCEPTION USING ERRCODE='P0003',MESSAGE='Kunci sudah digunakan untuk tindakan lain'; END IF;\nEND $function$\n",
+      "owner": "lajur_pilot_owner",
+      "sha256": "765bbac4f7d9634940dea4716b59a0b92b5ffd61c5ee990bc4965866fa3a1a54"
+    },
+    "lajur.kunci_request_biaya(uuid,uuid[])": {
+      "acl": "{lajur_pilot_owner=X/lajur_pilot_owner}",
+      "definition": "CREATE OR REPLACE FUNCTION lajur.kunci_request_biaya(p_tenant uuid, p_keys uuid[])\n RETURNS void\n LANGUAGE plpgsql\n SET search_path TO 'pg_catalog'\nAS $function$\nDECLARE h integer;\nBEGIN\n IF current_setting('transaction_isolation')<>'read committed' OR current_setting('transaction_read_only')<>'off'\n THEN RAISE EXCEPTION USING ERRCODE='22023',MESSAGE='Perubahan memerlukan READ COMMITTED yang dapat menulis';END IF;\n IF p_tenant IS NULL OR p_keys IS NULL OR array_length(p_keys,1) IS NULL OR array_position(p_keys,NULL) IS NOT NULL\n THEN RAISE EXCEPTION USING ERRCODE='22023',MESSAGE='Identitas permintaan tidak tersedia';END IF;\n FOR h IN SELECT DISTINCT hashtext(p_tenant::text||'/'||x::text) n FROM unnest(p_keys) x ORDER BY n LOOP\n  IF EXISTS(SELECT FROM pg_locks WHERE pid=pg_backend_pid() AND locktype='advisory' AND granted AND objsubid=2 AND classid IN(7146072,7146081,7146095,7146097))\n  AND NOT EXISTS(SELECT FROM pg_locks WHERE pid=pg_backend_pid() AND locktype='advisory' AND granted AND objsubid=2 AND classid=7146071\n   AND objid=((h::bigint+4294967296)%4294967296)::oid AND mode='ExclusiveLock')\n  THEN RAISE EXCEPTION USING ERRCODE='22023',MESSAGE='Kunci seluruh permintaan harus diambil sebelum dokumen';END IF;\n END LOOP;\n FOR h IN SELECT DISTINCT hashtext(p_tenant::text||'/'||x::text) n FROM unnest(p_keys) x ORDER BY n LOOP\n  PERFORM pg_advisory_xact_lock(7146071,h);\n END LOOP;\n PERFORM lajur.cek_kunci_hapus_biaya(p_tenant,p_keys);\n PERFORM lajur.cek_kunci_koreksi_penerimaan(p_tenant,p_keys);\n PERFORM lajur.cek_kunci_koreksi_faktur(p_tenant,p_keys);\n PERFORM lajur.cek_kunci_hapus_faktur(p_tenant,p_keys);\n PERFORM lajur.cek_kunci_saldo_awal(p_tenant,p_keys);\n PERFORM lajur.cek_kunci_transfer(p_tenant,p_keys);\n IF lajur._parent_biaya_berulang58(p_tenant,p_keys)THEN\n  RAISE EXCEPTION USING ERRCODE='P0003',MESSAGE='Kunci sudah digunakan oleh Biaya Berulang';END IF;\n IF EXISTS(SELECT FROM lajur.reservasi_dp_pemesanan45 WHERE perusahaan_id=p_tenant AND permintaan_id=ANY(p_keys))THEN\n  RAISE EXCEPTION USING ERRCODE='P0003',MESSAGE='Kunci sudah digunakan oleh DP Pemesanan';END IF;\n IF EXISTS(SELECT FROM lajur.reservasi_pengiriman46 WHERE perusahaan_id=p_tenant AND permintaan_id=ANY(p_keys))THEN\n  RAISE EXCEPTION USING ERRCODE='P0003',MESSAGE='Kunci sudah digunakan oleh Pengiriman';END IF;\n IF EXISTS(SELECT FROM lajur.reservasi_penjualan47 WHERE perusahaan_id=p_tenant AND permintaan_id=ANY(p_keys))\n OR EXISTS(SELECT FROM lajur.peristiwa_penjualan47 WHERE perusahaan_id=p_tenant AND permintaan_id=ANY(p_keys))\n OR EXISTS(SELECT FROM lajur.kaki_jurnal_penjualan47 WHERE perusahaan_id=p_tenant AND permintaan_id=ANY(p_keys))THEN\n  RAISE EXCEPTION USING ERRCODE='P0003',MESSAGE='Kunci sudah digunakan oleh Penjualan';END IF;\n IF EXISTS(SELECT FROM lajur.request_aset_kandidat WHERE perusahaan_id=p_tenant AND permintaan_id=ANY(p_keys))THEN\n  RAISE EXCEPTION USING ERRCODE='P0003',MESSAGE='Kunci sudah digunakan oleh Aset Tetap';END IF;\n IF EXISTS(SELECT FROM lajur.kas_bank_permintaan WHERE perusahaan_id=p_tenant AND kunci=ANY(p_keys))THEN\n  RAISE EXCEPTION USING ERRCODE='P0003',MESSAGE='Kunci sudah digunakan oleh Rekonsiliasi Bank';END IF;\nEND $function$\n",
+      "owner": "lajur_pilot_owner",
+      "sha256": "abfce6006b6762eb3398d501c02ee094d59308b34fd9ca3183c444fae2772f12"
+    },
+    "lajur.posting_draf(uuid,integer,date,uuid)": {
+      "acl": "{lajur_pilot_owner=X/lajur_pilot_owner,lajur_pilot_a=X/lajur_pilot_owner,lajur_pilot_b=X/lajur_pilot_owner}",
+      "definition": "CREATE OR REPLACE FUNCTION lajur.posting_draf(p_draf uuid, p_revisi integer, p_tanggal date, p_kunci uuid)\n RETURNS uuid\n LANGUAGE plpgsql\n SECURITY DEFINER\n SET search_path TO 'pg_catalog'\nAS $function$\nDECLARE j uuid;t uuid;has_journal boolean;reserved boolean;\nBEGIN\n SELECT perusahaan_id INTO STRICT t FROM lajur.konteks();\n SELECT EXISTS(SELECT FROM lajur.jurnal WHERE perusahaan_id=t AND permintaan_id=p_kunci),\n (EXISTS(SELECT FROM lajur.reservasi_dp_pemesanan45 WHERE perusahaan_id=t AND permintaan_id=p_kunci) OR (EXISTS(SELECT FROM lajur.reservasi_pengiriman46 WHERE perusahaan_id=t AND permintaan_id=p_kunci) OR EXISTS(SELECT FROM lajur.reservasi_penjualan47 WHERE perusahaan_id=t AND permintaan_id=p_kunci)))INTO has_journal,reserved;\n IF lajur._parent_biaya_berulang58(t,ARRAY[p_kunci])THEN\n  RAISE EXCEPTION USING ERRCODE='P0003',MESSAGE='Kunci sudah digunakan oleh Biaya Berulang';END IF;\n IF reserved THEN RAISE EXCEPTION USING ERRCODE='P0003',MESSAGE='Kunci sudah digunakan oleh DP Pemesanan';END IF;\n IF NOT has_journal THEN\n  PERFORM lajur.kunci_request_biaya(t,ARRAY[p_kunci]);\n END IF;\n j:=lajur._posting_draf_inti16_37(p_draf,p_revisi,p_tanggal,p_kunci);\n PERFORM lajur._antre_nomor_jurnal37(j);\n RETURN j;\nEND $function$\n",
+      "owner": "lajur_pilot_owner",
+      "sha256": "a765b47a0f878abb9cb4e264972b84d98dfe265fd79baf8fb12924e9eb36a4cb"
+    }
+  },
+  "request_constraints": [
+    [
+      "request_aset_kandidat_hasil_id_not_null",
+      "NOT NULL hasil_id"
+    ],
+    [
+      "request_aset_kandidat_jalur_check",
+      "CHECK (((jalur = ANY (ARRAY['register'::text, 'penawaran'::text, 'perolehan'::text, 'nonstok'::text, 'penerimaan'::text, 'penyusutan'::text, 'posting_susut'::text, 'koreksi_susut'::text, 'profil_akun'::text])) OR (jalur = 'penyelesaian69'::text) OR (jalur = ANY (ARRAY['uang_muka70'::text, 'uang_muka70_cancel'::text])) OR (jalur = ANY (ARRAY['supplier_money71'::text, 'supplier_money71_cancel'::text])) OR (jalur = ANY (ARRAY['conversion_lot72'::text, 'conversion_lot72_cancel'::text]))))"
+    ],
+    [
+      "request_aset_kandidat_jalur_not_null",
+      "NOT NULL jalur"
+    ],
+    [
+      "request_aset_kandidat_payload_check",
+      "CHECK ((jsonb_typeof(payload) = 'object'::text))"
+    ],
+    [
+      "request_aset_kandidat_payload_not_null",
+      "NOT NULL payload"
+    ],
+    [
+      "request_aset_kandidat_pengguna_id_fkey",
+      "FOREIGN KEY (pengguna_id) REFERENCES lajur.pengguna(id)"
+    ],
+    [
+      "request_aset_kandidat_pengguna_id_not_null",
+      "NOT NULL pengguna_id"
+    ],
+    [
+      "request_aset_kandidat_permintaan_id_not_null",
+      "NOT NULL permintaan_id"
+    ],
+    [
+      "request_aset_kandidat_perusahaan_id_fkey",
+      "FOREIGN KEY (perusahaan_id) REFERENCES lajur.perusahaan(id)"
+    ],
+    [
+      "request_aset_kandidat_perusahaan_id_not_null",
+      "NOT NULL perusahaan_id"
+    ],
+    [
+      "request_aset_kandidat_pkey",
+      "PRIMARY KEY (perusahaan_id, permintaan_id)"
+    ],
+    [
+      "request_aset_kandidat_waktu_not_null",
+      "NOT NULL waktu"
+    ]
+  ]
+}

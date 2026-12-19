@@ -1,5 +1,6 @@
 """Header route/stream context contracts, no database writes."""
 import asyncio,sys,unittest,re
+from html.parser import HTMLParser
 from types import SimpleNamespace
 from pathlib import Path
 from uuid import uuid4
@@ -25,8 +26,19 @@ class Routes(unittest.TestCase):
         token=h._request.set(('/biaya/dokumen/baru','GET',''))
         try:
             html=h.page_header('<script>title</script> & biaya')
-            self.assertEqual(html.count('<h1>'),1)
-            self.assertIn('<h1>&lt;script&gt;title&lt;/script&gt; &amp; biaya</h1>',html)
+            class Headings(HTMLParser):
+                def __init__(self):
+                    super().__init__();self.headings=[];self.current=None
+                def handle_starttag(self,tag,attrs):
+                    if tag=='h1':self.current=[]
+                def handle_data(self,data):
+                    if self.current is not None:self.current.append(data)
+                def handle_endtag(self,tag):
+                    if tag=='h1'and self.current is not None:
+                        self.headings.append(''.join(self.current));self.current=None
+            parsed=Headings();parsed.feed(html)
+            self.assertEqual(parsed.headings,['<script>title</script> & biaya'])
+            self.assertIn('&lt;script&gt;title&lt;/script&gt; &amp; biaya</h1>',html)
             self.assertNotIn('<script>title</script>',html)
             self.assertIn('aria-label="Kembali"',html)
             self.assertIn('data-nav-back href="/biaya"',html)

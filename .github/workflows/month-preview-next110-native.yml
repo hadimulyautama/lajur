@@ -1,0 +1,34 @@
+name: Lajur — canonical monthly bridge reference delta
+on:
+  push:
+    branches: ['diag/month-preview110-native']
+permissions:
+  contents: read
+jobs:
+  official-monthly-read-bridge-reference:
+    if: github.event_name == 'push' && github.ref == 'refs/heads/diag/month-preview110-native' && github.repository == 'hadimulyautama/lajur' && github.event.repository.private
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          ref: ${{ github.sha }}
+          persist-credentials: false
+      - name: Build unchanged pinned PG18.7 source76 owned fixture
+        env:
+          IMAGE: lajur-month110-qa:${{ github.run_id }}-${{ github.run_attempt }}
+        run: docker build --platform linux/amd64 -f rebuild/Dockerfile.pg-runtime76 -t "$IMAGE" .
+      - name: New canonical monthly bridge and rollback reference only
+        env:
+          CANDIDATE_SHA: ${{ github.sha }}
+          PERIOD_QA_IMAGE: lajur-month110-qa:${{ github.run_id }}-${{ github.run_attempt }}
+        run: python3 -B rebuild/qa/next108/native_month_preview110.py
+      - name: Verify owned fixture cleanup
+        if: always()
+        run: python3 -B rebuild/qa/next108/native_month_preview110.py --cleanup
+      - name: Remove only this job-owned image tag
+        if: always()
+        env:
+          IMAGE: lajur-month110-qa:${{ github.run_id }}-${{ github.run_attempt }}
+        run: |
+          if docker image inspect "$IMAGE" >/dev/null 2>&1; then docker image rm "$IMAGE"; fi

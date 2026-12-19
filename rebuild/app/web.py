@@ -19,10 +19,12 @@ from fastapi import APIRouter, Form, HTTPException, Request
 from fastapi.responses import HTMLResponse, RedirectResponse, StreamingResponse
 import psycopg
 from psycopg.types.json import Jsonb
-from . import db, sandi
+from . import db, sandi, identity_stream116
 from .jurnal import JurnalTidakValid, validasi_baris
 
 router = APIRouter()
+# New personal-device logins: one lifetime for the server row and both cookies.
+SESSION_SECONDS = 30 * 24 * 60 * 60
 TABLE_SCRIPT = """<script>(()=>{
   const update=()=>document.querySelectorAll('.table-wrap').forEach(wrap=>{
     if(!wrap.hasAttribute('tabindex'))wrap.setAttribute('tabindex','0');
@@ -81,8 +83,8 @@ def _login_csrf(request, value):
 
 def _page(title, content, session, *, frontend_header=False):
     with db.identitas() as connection:
-        active = connection.execute("SELECT c.nama,u.email FROM lajur.perusahaan c JOIN lajur.keanggotaan m ON m.perusahaan_id=c.id JOIN lajur.prinsipal p ON (p.pengguna_id,p.perusahaan_id)=(m.pengguna_id,m.perusahaan_id) JOIN lajur.pengguna u ON u.id=m.pengguna_id WHERE m.pengguna_id=%s AND c.id=%s AND m.aktif AND c.aktif AND u.aktif AND m.peran='admin'", (session[0],session[1])).fetchone()
-        eligible = connection.execute("SELECT count(*) FROM lajur.keanggotaan m JOIN lajur.perusahaan c ON c.id=m.perusahaan_id JOIN lajur.prinsipal p ON (p.pengguna_id,p.perusahaan_id)=(m.pengguna_id,m.perusahaan_id) WHERE m.pengguna_id=%s AND m.aktif AND c.aktif AND m.peran='admin'", (session[0],)).fetchone()
+        active = connection.execute("SELECT c.nama,u.email,(SELECT count(*) FROM lajur.keanggotaan m JOIN lajur.perusahaan c ON c.id=m.perusahaan_id JOIN lajur.prinsipal p ON (p.pengguna_id,p.perusahaan_id)=(m.pengguna_id,m.perusahaan_id) WHERE m.pengguna_id=%s AND m.aktif AND c.aktif AND m.peran='admin') FROM lajur.perusahaan c JOIN lajur.keanggotaan m ON m.perusahaan_id=c.id JOIN lajur.prinsipal p ON (p.pengguna_id,p.perusahaan_id)=(m.pengguna_id,m.perusahaan_id) JOIN lajur.pengguna u ON u.id=m.pengguna_id WHERE m.pengguna_id=%s AND c.id=%s AND m.aktif AND c.aktif AND u.aktif AND m.peran='admin'", (session[0],session[0],session[1])).fetchone()
+        eligible = (active[2],) if active is not None else None
     if active is None: raise HTTPException(403, 'Perusahaan tidak tersedia.')
     company_name = active[0]
     account_email = active[1] if len(active) > 1 else ""
@@ -105,8 +107,9 @@ def _page(title, content, session, *, frontend_header=False):
         expense_nav += '<a href="/biaya-dibayar-di-muka">Biaya Dibayar di Muka</a>'
     from . import penawaran
     sales_nav = '<a href="'+('/penjualan' if faktur_jasa_web.enabled() else penawaran.BASE)+'">Penjualan</a>' if faktur_jasa_web.enabled() or penawaran.enabled() else ''
-    ledger_nav = '<a href="/akun">Daftar Akun</a><a href="/buku-besar">Buku Besar</a><a href="/kas-bank">Kas &amp; Bank</a>' if _posting_enabled() else '<span class="unavailable">Daftar Akun · belum aktif</span><span class="unavailable">Buku Besar · belum aktif</span>'
-    report_nav = '<span class="nav-title">Laporan</span><a href="/laporan/laba-rugi">Laba Rugi</a><a href="/laporan/neraca-saldo">Neraca Saldo</a>' if _posting_enabled() else ''
+    ledger_nav = '<a href="/akun">Daftar Akun</a><a href="/kas-bank">Kas &amp; Bank</a>' if _posting_enabled() else '<span class="unavailable">Daftar Akun · belum aktif</span>'
+    report_nav = '<span class="nav-title">Laporan</span><a href="/laporan">Semua Laporan</a>' if _posting_enabled() else ''
+    settings_nav = '<span class="nav-title">Administrasi</span><a href="/pengaturan">Pengaturan</a>'
     from . import pembelian_gate, penjualan_barang_gate, dokumen_biaya_gate
     quick = []
     if _posting_enabled():
@@ -136,12 +139,12 @@ def _page(title, content, session, *, frontend_header=False):
         '.muted,.empty{color:#53665b}.state{padding:22px 0}.form-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:0 18px}.wide{grid-column:1/-1}'
         '@media(max-width:760px){.app{display:block}'
         '.topbar{padding:15px 20px}.badge{margin-left:0}main{padding:28px 18px 50px}.panel{padding:19px}.form-grid{display:block}h1{font-size:26px}}'
-        +SIDEBAR_STYLE+'</style>'+LIST_STYLE+header_navigasi.STYLE+'</head><body><a class="skip-link" href="#main-content">Lewati menu, ke halaman</a><div class="app"><aside class="sidebar" id="sidebar-host"><div class="brand">Lajur</div><nav id="main-navigation" aria-label="Navigasi utama"><span class="nav-title">Pembukuan</span>'
-        +('<a href="/jurnal-umum">Jurnal Umum</a><a href="/jurnal-manual">Jurnal Manual</a>' if os.environ.get('LAJUR_JURNAL_MANUAL_ENABLED')=='1' else '<a href="/draf">Draf Jurnal</a>')+sales_nav+expense_nav+ledger_nav+contact_nav+product_nav+inventory_nav+tax_nav+report_nav+'</nav></aside><dialog class="navigation-dialog" id="navigation-dialog" aria-modal="true" aria-labelledby="navigation-title"><header class="drawer-header"><h2 id="navigation-title">Menu Lajur</h2><button type="button" id="menu-close">Tutup menu</button></header><div class="drawer-navigation" id="drawer-navigation"></div></dialog><div class="workspace">'+toolbar+NAVIGATION_SCRIPT+'<main id="main-content" data-company="'+escape(str(session[1]),quote=True)+'" data-actor="'+escape(str(session[0]),quote=True)+'" tabindex="-1">'+(''if frontend_header else header_navigasi.page_header(title)+header_navigasi.SCRIPT)+content+'</main></div></div>'+(''if frontend_header else TABLE_SCRIPT+LIST_SCRIPT+frontend_assets.markup())+'</body></html>',
+        +SIDEBAR_STYLE+'</style>'+LIST_STYLE+header_navigasi.STYLE+'</head><body><a class="skip-link" href="#main-content">Lewati menu, ke halaman</a><div class="app"><aside class="sidebar" id="sidebar-host"><div class="brand">Lajur</div><nav id="main-navigation" aria-label="Navigasi utama"><a href="/beranda">Beranda</a><span class="nav-title">Pembukuan</span>'
+        +('<a href="/jurnal-manual">Jurnal Manual</a>' if os.environ.get('LAJUR_JURNAL_MANUAL_ENABLED')=='1' else '<a href="/draf">Draf Jurnal</a>')+sales_nav+expense_nav+ledger_nav+contact_nav+product_nav+inventory_nav+tax_nav+report_nav+settings_nav+'</nav></aside><dialog class="navigation-dialog" id="navigation-dialog" aria-modal="true" aria-labelledby="navigation-title"><header class="drawer-header"><h2 id="navigation-title">Menu Lajur</h2><button type="button" id="menu-close">Tutup menu</button></header><div class="drawer-navigation" id="drawer-navigation"></div></dialog><div class="workspace">'+toolbar+NAVIGATION_SCRIPT+'<main id="main-content" data-company="'+escape(str(session[1]),quote=True)+'" data-actor="'+escape(str(session[0]),quote=True)+'" tabindex="-1">'+(''if frontend_header else header_navigasi.page_header(title)+header_navigasi.SCRIPT)+content+'</main></div></div>'+(''if frontend_header else TABLE_SCRIPT+LIST_SCRIPT+frontend_assets.markup())+'</body></html>',
         headers={'Cache-Control':'no-store','X-Content-Type-Options':'nosniff','Referrer-Policy':'same-origin'})
 
 
-def _stream_page(title, session, request, loader, scaffold='', *, fixed='', retry_query=None):
+def _stream_page(title, session, request, loader, scaffold='', *, fixed='', retry_query=None, keep_scaffold_on_error=False):
     # A plain progress paragraph is not a page framework; the clipped live
     # status below already announces loading without adding a visible block.
     progress = r'(?:<p(?: role="status")?>\s*Memuat[^<]*</p>|<section class="panel"(?: aria-busy="true")?>\s*(?:<h2>[^<]*</h2>\s*)?(?:<p(?: role="status")?>\s*Memuat[^<]*</p>|Memuat[^<]*)\s*</section>)'
@@ -158,13 +161,17 @@ def _stream_page(title, session, request, loader, scaffold='', *, fixed='', retr
     def generate():
         yield prefix + fixed + frontend_assets.loading_status('loading-state')+'<div id="page-scaffold">'+scaffold+'</div>'
         try:
-            if _session(request)[:2] != session[:2]: raise ValueError('company changed')
-            content = loader()
-            with _principal(session):
-                pass
-            if _session(request)[:2] != session[:2]: raise ValueError('company changed')
+            # This scope ends before the next yield: no connection/context token
+            # crosses a Starlette thread-pool step. Every check still reads DB.
+            with identity_stream116.stream_reads():
+                if _session(request)[:2] != session[:2]: raise ValueError('company changed')
+                content = loader()
+                with _principal(session):
+                    pass
+                if _session(request)[:2] != session[:2]: raise ValueError('company changed')
         except Exception:
-            yield '<style>#loading-state,#page-scaffold{display:none}</style><section class="panel state" role="alert"><p>Data belum dapat ditampilkan. Periksa perusahaan dan coba lagi.</p><a href="'+escape(retry_path,quote=True)+'">Coba lagi</a></section>'+suffix
+            error_style = '#loading-state{display:none}' if keep_scaffold_on_error else '#loading-state,#page-scaffold{display:none}'
+            yield '<style>'+error_style+'</style><section class="panel state" role="alert"><p>Data belum dapat ditampilkan. Periksa perusahaan dan coba lagi.</p><a href="'+escape(retry_path,quote=True)+'">Coba lagi</a></section>'+suffix
             return
         yield '<style>#loading-state,#page-scaffold{display:none}</style>'+content+suffix
     return StreamingResponse(generate(), media_type='text/html; charset=utf-8',
@@ -189,8 +196,8 @@ def _check_company(session, company):
 def _session(request):
     token = request.cookies.get('lajur_session', '')
     if not re.fullmatch(r'[A-Za-z0-9_-]{40,100}', token): raise HTTPException(401, 'Silakan masuk.')
-    with db.identitas() as connection:
-        row = connection.execute("SELECT s.pengguna_id,s.perusahaan_id,s.csrf_hash FROM lajur.sesi s JOIN lajur.pengguna u ON u.id=s.pengguna_id WHERE s.id_hash=%s AND s.berakhir_pada>now() AND u.aktif AND coalesce(to_jsonb(u)->>'jenis_subjek','manusia')='manusia'", (_hash(token),)).fetchone()
+    with identity_stream116.reader() as connection:
+        row = connection.execute(identity_stream116.SESSION, (_hash(token),)).fetchone()
     if row is None: raise HTTPException(401, 'Silakan masuk.')
     return row
 
@@ -207,8 +214,8 @@ def _principal(session, *, read_snapshot=False, preview_snapshot=False):
         raise ValueError('Pilih satu batas transaksi baca.')
     actor, company, _ = session
     if company is None: raise HTTPException(403, 'Pilih perusahaan terlebih dahulu.')
-    with db.identitas() as connection:
-        row = connection.execute("SELECT p.role_name FROM lajur.prinsipal p JOIN lajur.keanggotaan m ON (m.pengguna_id,m.perusahaan_id)=(p.pengguna_id,p.perusahaan_id) JOIN lajur.perusahaan c ON c.id=m.perusahaan_id WHERE p.pengguna_id=%s AND p.perusahaan_id=%s AND m.aktif AND c.aktif AND m.peran='admin'", (actor,company)).fetchone()
+    with identity_stream116.reader() as connection:
+        row = connection.execute(identity_stream116.PRINCIPAL, (actor,company)).fetchone()
     if row is None: raise HTTPException(403, 'Akses draf tidak tersedia.')
     connection = db.perusahaan(row[0])
     try:
@@ -228,8 +235,19 @@ def _principal(session, *, read_snapshot=False, preview_snapshot=False):
 
 
 @router.get('/login', response_class=HTMLResponse)
-def login_form():
-    return _login_page()
+def login_form(request: Request):
+    try:
+        session = _session(request)
+    except HTTPException as error:
+        if error.status_code != 401:
+            raise
+        return _login_page()
+    available = False
+    if session[1] is not None:
+        with identity_stream116.reader() as connection:
+            available = connection.execute(identity_stream116.PRINCIPAL, (session[0], session[1])).fetchone() is not None
+    return RedirectResponse('/draf' if available else '/perusahaan', status_code=303,
+                            headers={'Cache-Control':'no-store'})
 
 
 def _login_page(error='', *, email='', status=200):
@@ -329,7 +347,7 @@ def login(request: Request, email: str, password: str, csrf: str):
                 eligible = connection.execute("SELECT c.id FROM lajur.perusahaan c JOIN lajur.keanggotaan m ON m.perusahaan_id=c.id JOIN lajur.prinsipal p ON (p.pengguna_id,p.perusahaan_id)=(m.pengguna_id,m.perusahaan_id) WHERE m.pengguna_id=%s AND m.aktif AND c.aktif AND m.peran='admin' ORDER BY c.id LIMIT 2", (row[0],)).fetchall()
                 selected_company = eligible[0][0] if len(eligible) == 1 else None
                 connection.execute('INSERT INTO lajur.sesi(id_hash,pengguna_id,perusahaan_id,csrf_hash,berakhir_pada) VALUES (%s,%s,%s,%s,%s)',
-                                   (_hash(token),row[0],selected_company,_hash(csrf_token),datetime.now(timezone.utc)+timedelta(hours=8)))
+                                   (_hash(token),row[0],selected_company,_hash(csrf_token),datetime.now(timezone.utc)+timedelta(seconds=SESSION_SECONDS)))
                 connection.execute('DELETE FROM lajur.percobaan_login WHERE email_hash=%s', (email_hash,))
     if not accepted:
         from .pemulihan_web import wants_html
@@ -337,8 +355,8 @@ def login(request: Request, email: str, password: str, csrf: str):
             return _login_page('Email atau kata sandi tidak cocok. Periksa isian dan coba lagi.', email=normalized, status=401)
         raise HTTPException(401, 'Email atau kata sandi tidak cocok.')
     response = RedirectResponse('/draf' if selected_company is not None else '/perusahaan', status_code=303)
-    response.set_cookie('lajur_session',token,secure=True,httponly=True,samesite='strict',max_age=28800)
-    response.set_cookie('lajur_csrf',csrf_token,secure=True,httponly=True,samesite='strict',max_age=28800)
+    response.set_cookie('lajur_session',token,secure=True,httponly=True,samesite='strict',max_age=SESSION_SECONDS)
+    response.set_cookie('lajur_csrf',csrf_token,secure=True,httponly=True,samesite='strict',max_age=SESSION_SECONDS)
     response.delete_cookie('lajur_login_csrf',secure=True,httponly=True,samesite='strict')
     return response
 
