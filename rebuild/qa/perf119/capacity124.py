@@ -15,6 +15,11 @@ def expected_records(url,total):
   return min(20,max(0,total-(page-1)*20))
  return 20
 
+def journal_content_complete(url,expected,observed,content):
+ path=urlsplit(url).path
+ empty={'/jurnal-umum':'Belum ada jurnal terposting.','/jurnal-manual':'Belum ada jurnal.'}.get(path)
+ return empty is not None and observed==expected and (expected>0 or empty in content)
+
 def seed(ctx):
  import psycopg,httpx
  from psycopg.types.json import Jsonb
@@ -140,7 +145,7 @@ def read_phase(ctx,seeded,seeds,seed_seconds):
    prefix='/jurnal-manual/(?:draf/)?'if url.startswith('/jurnal-manual')else'/jurnal/'
    count=len(set(re.findall(r'href="'+prefix+r'([0-9a-f-]{36})"',content)))
    trace['expected_records']=expected_records(url,meta['expected_manual']if url.startswith('/jurnal-manual')else meta['expected_journals'])
-   complete=count==trace['expected_records']and(trace['expected_records']>0 or'Belum ada jurnal.'in content)
+   complete=journal_content_complete(url,trace['expected_records'],count,content)
   trace['observed_records']=count;trace['expected_content']=complete
   elapsed=1000*(time.perf_counter()-trace.pop('start'))
   return dict(ms=round(elapsed,3),status=status,error=error,valid=complete and status==200 and'Data belum dapat ditampilkan.'not in(response.text if response else'') and bool(trace.get('data_ms')),bytes=len(response.content)if response else 0,**trace)

@@ -17,6 +17,9 @@ jobs:
         with:
           ref: ${{ github.sha }}
           persist-credentials: false
+          fetch-depth: 16
+          fetch-tags: false
+          filter: blob:none
       - name: Parse the two diagnostic scripts before any fixture is started
         run: python3 -B -c "import ast,pathlib; [ast.parse(pathlib.Path(p).read_text()) for p in ('rebuild/qa/perf119/capacity124.py','rebuild/qa/perf119/capacity_host124.py')]"
       - name: Build the unchanged PostgreSQL76 image and pinned HTTP client

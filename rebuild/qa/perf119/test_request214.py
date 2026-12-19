@@ -1,5 +1,7 @@
 """Only the six new adapter contracts; observer149's 29+2 proofs are reused."""
+import ast
 import asyncio
+from urllib.parse import parse_qs, urlsplit
 from contextvars import ContextVar
 import hashlib
 import json
@@ -126,6 +128,27 @@ class AdapterContracts(unittest.TestCase):
         with self.assertRaisesRegex(ValueError, "source mismatch"):
             with self.adapter("0"*64): pass
         self.assertIs(self.native.Connection.execute, self.original)
+
+
+    def test_general_journal_deep_empty_keeps_exact_count_and_route_state(self):
+        path = Path(__file__).with_name("capacity124.py")
+        names = {"expected_records", "journal_content_complete"}
+        definitions = [n for n in ast.parse(path.read_text()).body
+                       if isinstance(n, ast.FunctionDef) and n.name in names]
+        self.assertEqual({n.name for n in definitions}, names)
+        scope = {"urlsplit": urlsplit, "parse_qs": parse_qs}
+        exec(compile(ast.Module(body=definitions, type_ignores=[]), str(path), "exec"), scope)
+        url = "/jurnal-umum?per_page=20&page=3155"
+        expected = scope["expected_records"](url, 20002)
+        self.assertEqual(expected, 0)
+        valid = scope["journal_content_complete"]
+        self.assertTrue(valid(url, expected, 0, "<strong>Belum ada jurnal terposting.</strong>"))
+        self.assertFalse(valid(url, expected, 0, "<td>Belum ada jurnal.</td>"))
+        self.assertFalse(valid(url, 20, 0, "<strong>Belum ada jurnal terposting.</strong>"))
+        self.assertFalse(valid(url, 20, 19, "nineteen real rows"))
+        self.assertTrue(valid(url, 20, 20, "twenty real rows"))
+        self.assertTrue(valid("/jurnal-manual", 0, 0, "<td>Belum ada jurnal.</td>"))
+        self.assertFalse(valid("/jurnal-manual", 0, 0, "<strong>Belum ada jurnal terposting.</strong>"))
 
 if __name__ == "__main__":
     result = unittest.TextTestRunner(verbosity=2).run(unittest.defaultTestLoader.loadTestsFromTestCase(AdapterContracts))
