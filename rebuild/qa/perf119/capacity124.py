@@ -1,5 +1,6 @@
-"""PERF139 FIFO identity acquisition delta; unchanged official owned capacity factory."""
-import asyncio,contextvars,cProfile,hashlib,io,json,math,os,pstats,re,secrets,statistics,sys,threading,time
+"""PROFILE214 current140 QA observer; no product or FIFO variant change."""
+import asyncio,contextvars,hashlib,json,math,os,re,secrets,sys,threading,time
+from contextlib import nullcontext
 from contextlib import ExitStack
 from urllib.parse import parse_qs,urlsplit
 from pathlib import Path
@@ -96,7 +97,7 @@ def read_phase(ctx,seeded,seeds,seed_seconds):
    if seeded.get(other):check('RLS seed isolation '+role,c.execute('SELECT count(*)FROM lajur.jurnal WHERE id=ANY(%s::uuid[])',(seeded[other],)).fetchone()[0]==0)
    meta['expected_journals']=c.execute('SELECT count(*)FROM lajur.jurnal').fetchone()[0]
    meta['expected_manual']=c.execute("SELECT(SELECT count(DISTINCT akar_id)FROM lajur.jurnal_manual)+(SELECT count(*)FROM lajur.draf d WHERE d.diarsipkan_pada IS NULL AND NOT EXISTS(SELECT FROM lajur.jurnal j WHERE(j.perusahaan_id,j.draf_id)=(d.perusahaan_id,d.id)))").fetchone()[0]
- emit('QUEUE139_REUSED',dict(unit_delta_run=49959340047,large_book_parity_run=49824779095,book_oracle_run=49823565512,identity_diagnostic_run=49879854065,reason='Only reviewed FIFO acquisition changes from exact127; all fresh query/control/registry/Book/UI code unchanged'))
+ emit('PROFILE214_REUSED',dict(runtime='cadd16f42f113be3881f2ac7022847c59b96c3c6',observer149='29+2',adapter214=6,reason='No product delta; current140 observer-off/on measurement only. Prior FIFO proof is historical and not rerun.'))
 
  flags=set(re.findall(r"['\"]"+"(LAJUR_[A-Z0-9_]+)"+"['\"]",'\n'.join(p.read_text()for p in Path('/app/app').glob('*.py'))))
  for k in flags:
@@ -104,7 +105,12 @@ def read_phase(ctx,seeded,seeds,seed_seconds):
  from app import main
  os.environ['LAJUR_FRONTEND_DIST']='/opt/lajur-perf119-frontend'
  def connect(role):
-  began=time.perf_counter();raw=ctx['connect'](role);raw.autocommit=False
+  began=time.perf_counter()
+  from request214 import CURRENT
+  observer=CURRENT.get()
+  with observer.span('connection.setup') if observer is not None else nullcontext():
+   raw=ctx['connect'](role)
+  raw.autocommit=False
   # Bound each actual request's SQL, without changing product code.
   raw.execute("SET statement_timeout=15000");raw.commit()
   trace=native_pages.TRACE.get()
@@ -152,7 +158,9 @@ def read_phase(ctx,seeded,seeds,seed_seconds):
     meta['expected_manual']=census.execute("SELECT(SELECT count(DISTINCT akar_id)FROM lajur.jurnal_manual)+(SELECT count(*)FROM lajur.draf d WHERE d.diarsipkan_pada IS NULL AND NOT EXISTS(SELECT FROM lajur.jurnal j WHERE(j.perusahaan_id,j.draf_id)=(d.perusahaan_id,d.id)))").fetchone()[0]
     census.rollback()
   phases=[]
-  async with httpx.AsyncClient(transport=httpx.ASGITransport(app=native_pages.Observe(main.app)),base_url='https://fixture.invalid',follow_redirects=False)as client:
+  from request214 import ObservedApp
+  observed_app=ObservedApp(main.app,native_pages.TRACE.get) if sys.argv[2]=='observed' else main.app
+  async with httpx.AsyncClient(transport=httpx.ASGITransport(app=native_pages.Observe(observed_app)),base_url='https://fixture.invalid',follow_redirects=False)as client:
    deep=max(1,min(10000,len(seeded['lajur_pilot_a'])//20))
    urls=dict(manual_first='/jurnal-manual?per_page=20',journal_first='/jurnal-umum?per_page=20',journal_deep='/jurnal-umum?per_page=20&page='+str(deep),ledger='/buku-besar?awal='+str(ctx['start'])+'&akhir='+str(ctx['end'])+'&akun=1110&mode=expanded&per_page=20&baris_per_page=20')
    mixed=list(urls.values());case_of={v:k for k,v in urls.items()}
@@ -162,21 +170,23 @@ def read_phase(ctx,seeded,seeds,seed_seconds):
      for who in(0,1):
       for url in mixed:
        row=await request(client,url,who,phase='warmup')
-       emit('QUEUE139_WARMUP',dict(label=label,order=order,case=case_of[url],**row))
+       emit('PROFILE214_WARMUP',dict(label=label,order=order,case=case_of[url],**row))
        assert row['valid'],'Warmup incomplete; keep candidate held'
      semaphore=asyncio.Semaphore(concurrency)
      async def item(i):
       async with semaphore:return await request(client,mixed[i%4],i)
      before=cgroup();began=time.monotonic()
-     rows=await asyncio.gather(*(item(i)for i in range(20 if concurrency==5 else 28)))
+     from request214 import phase_cpu
+     with phase_cpu() as qa214_cpu:
+      rows=await asyncio.gather(*(item(i)for i in range(20 if concurrency==5 else 28)))
      elapsed=time.monotonic()-began;after=cgroup()
-     for row in rows:emit('QUEUE139_REQUEST',dict(label=label,order=order,case=case_of[row['url']],**row))
-     record=dict(label=label,order=order,concurrency=concurrency,resources_before=before,resources_after=after,
+     for row in rows:emit('PROFILE214_REQUEST',dict(label=label,order=order,case=case_of[row['url']],**row))
+     record=dict(label=label,order=order,concurrency=concurrency,resources_before=before,resources_after=after,qa214_cpu=qa214_cpu,
          per_case={k:summary([r for r in rows if r['url']==url],elapsed)for k,url in urls.items()},**summary(rows,elapsed))
-     phases.append(record);emit('QUEUE139_HTTP_PHASE',record)
+     phases.append(record);emit('PROFILE214_HTTP_PHASE',record)
    finally:pass
-  emit('QUEUE139_ACCEPTANCE',dict(automatic_release=False,phases=phases,
-      reason='Evaluate actual content/error and p50/p95/query/connection/CPU delta at5 and25 under matched ABBA; fresh checks and all limits unchanged; fair acquisition tested; Book/capacity failure remains visible'))
+  emit('PROFILE214_ACCEPTANCE',dict(automatic_release=False,phases=phases,
+      reason='Current140 observer diagnostic at5/25; report content/error, exclusive spans and explicit missing lease/PG CPU. No product improvement claimed.'))
 
  def fault(exc,phase):
   trace=native_pages.TRACE.get()
@@ -238,14 +248,17 @@ def read_phase(ctx,seeded,seeds,seed_seconds):
   stack.enter_context(patch.object(db,'perusahaan',side_effect=connect))
   stack.enter_context(patch.object(identity_pool118,'_config_key',return_value=b'owned-scale124'))
   stack.enter_context(patch.object(web,'_settings',return_value=('fixture.invalid',secrets.token_bytes(40))))
+  if sys.argv[2]=='observed':
+   from request214 import fetch_adapter
+   stack.enter_context(fetch_adapter(native_pages,owned_root='/qa108/src',expected_sha256='ac6944948057b5b1fcf9f1b02eb991c8ebe75d41ae766aaf4403996a31aafc19'))
   thread.start()
   try:asyncio.run(http_cases())
   finally:stop.set();thread.join(3);identity_pool118.close_idle()
  after_db=stats()
  assert identity_pool118._ACTIVE==0 and not identity_pool118._IDLE and not getattr(identity_pool118,'_WAITERS',[]),'No identity reservation/ticket may survive completed requests'
- emit('QUEUE139_POOL_STATE',dict(active=identity_pool118._ACTIVE,idle=len(identity_pool118._IDLE),waiters=len(getattr(identity_pool118,'_WAITERS',[])),phase=int(sys.argv[4]),label=sys.argv[2]))
+ emit('PROFILE214_POOL_STATE',dict(active=identity_pool118._ACTIVE,idle=len(identity_pool118._IDLE),waiters=len(getattr(identity_pool118,'_WAITERS',[])),phase=int(sys.argv[4]),label=sys.argv[2]))
  with ctx['setup'].admin()as c:c.execute('DELETE FROM lajur.sesi WHERE id_hash=ANY(%s)',(owned_sessions,))
- emit('QUEUE139_PHASE_RESULT',dict(status='QUEUE139_DIAGNOSTIC_COMPLETE_REVIEW_METRICS_NOT_AUTOMATIC_RELEASE',seeded={k:len(v)for k,v in seeded.items()},seed_seconds=seed_seconds,checks=checks,pg_before=before_db,pg_after=after_db,peak_connections=max((x['connections']for x in resource_samples),default=0),peak_active=max((x['active']for x in resource_samples),default=0),peak_memory_bytes=max((x['memory']for x in resource_samples),default=0),peak_lock_waits=max((x['lock_waits']for x in resource_samples),default=0),peak_idle_transaction=max((x['idle_tx']for x in resource_samples),default=0),beta_changed=False,full_ci=False,limits=['Owned .5CPU/500MB combines application, PostgreSQL and test client unlike separate hosted services','Two existing human principals, concurrent virtual clients; not100 distinct people/tenants','Canonical legacy journal growth; commercial documents/assets/stock remain the original small fixture, not a mixed million-row workload','Cold means process/metadata first access, not OS cache eviction','Matched ABBA20 reads at5 and ABBA28 reads at25 virtual concurrency only; not production capacity or identity-timeout fix','No interactive browser, network RTT, real TLS or Rust report proxy claimed','1million/10million and heavy full-module scales remain unmeasured']))
+ emit('PROFILE214_PHASE_RESULT',dict(status='PROFILE214_DIAGNOSTIC_COMPLETE_REVIEW_METRICS_NOT_AUTOMATIC_RELEASE',seeded={k:len(v)for k,v in seeded.items()},seed_seconds=seed_seconds,checks=checks,pg_before=before_db,pg_after=after_db,peak_connections=max((x['connections']for x in resource_samples),default=0),peak_active=max((x['active']for x in resource_samples),default=0),peak_memory_bytes=max((x['memory']for x in resource_samples),default=0),peak_lock_waits=max((x['lock_waits']for x in resource_samples),default=0),peak_idle_transaction=max((x['idle_tx']for x in resource_samples),default=0),beta_changed=False,full_ci=False,limits=['Owned .5CPU/500MB combines application, PostgreSQL and test client unlike separate hosted services','Two existing human principals, concurrent virtual clients; not100 distinct people/tenants','Canonical legacy journal growth; commercial documents/assets/stock remain the original small fixture, not a mixed million-row workload','Cold means process/metadata first access, not OS cache eviction','Matched One plain+observed20 reads at5 and28 reads at25 virtual concurrency only; not production capacity or identity-timeout fix','No interactive browser, network RTT, real TLS or Rust report proxy claimed','1million/10million and heavy full-module scales remain unmeasured']))
 
 def inside_read():
  from datetime import date
@@ -258,59 +271,47 @@ def inside_read():
  seeded={k:[__import__('uuid').UUID(v)for v in values]for k,values in state['seeded'].items()}
  seeds={k:{f:__import__('uuid').UUID(v)for f,v in values.items()}for k,values in state['seeds'].items()}
  read_phase(ctx,seeded,seeds,state['seed_seconds'])
-"""Exact FIFO139 source pair; genuine module import per isolated QA phase."""
-import hashlib,importlib.util,json,os,subprocess,sys
+
+"""Current140 runtime only; observer on/off changes no product source."""
+import hashlib,json,os,subprocess,sys
 from pathlib import Path
-BASE='b4c667f6341bf185325cbe3134070b9b0ca9aa3e8d5aeb01816680a0c16b1a9c'
-NEW='f65be09ea2dc5b47960f428cf2c242145c173851785aa993f0b87b88b57d384a'
 ROOT=Path('/qa108/src')
+RUNTIME='cadd16f42f113be3881f2ac7022847c59b96c3c6'
+CURRENT_POOL='f65be09ea2dc5b47960f428cf2c242145c173851785aa993f0b87b88b57d384a'
 def digest(path):return hashlib.sha256(path.read_bytes()).hexdigest()
 def preflight():
- assert digest(ROOT/'rebuild/app/identity_pool118.py')==NEW
- assert digest(ROOT/'rebuild/qa/perf119/baseline/identity_pool127.py')==BASE
+ assert digest(ROOT/'rebuild/app/identity_pool118.py')==CURRENT_POOL
+ assert digest(ROOT/'rebuild/qa/perf119/native_pages.py')=='ac6944948057b5b1fcf9f1b02eb991c8ebe75d41ae766aaf4403996a31aafc19'
  assert digest(ROOT/'rebuild/app/next110_registry.sql')=='1a6fdbb5b84aba51e4a6a311d560a4142b35756fb81c3f130f6a6c4a41bb06f3'
  assert not(ROOT/'rebuild/tools/next110_registry76_installer.sql').exists()
- return dict(base='de47b740961d0a3d24329bf6a5f2ce073f7ec408',old=BASE,new=NEW,
-  scope='Only FIFO pool source; held128 query excluded, all limits/auth queries/workflow preserved',
-  unit_proof='Exact private PR129 targeted tests; not repeated in this native job',
-  identity_observation_reused=49879854065)
-
+ return dict(runtime=RUNTIME,scope='Exact140 product; QA-only observer on/off. No historical pool/SQL variant.',observer149_proofs='reuse29+2',adapter214_proofs='reuse6')
 def load_variant(label):
- assert label in('baseline','candidate')
- assert 'app.web'not in sys.modules and'app.identity_pool118'not in sys.modules
- if label=='baseline':
-  import app
-  path=ROOT/'rebuild/qa/perf119/baseline/identity_pool127.py'
-  assert digest(path)==BASE
-  spec=importlib.util.spec_from_file_location('app.identity_pool118',path)
-  module=importlib.util.module_from_spec(spec)
-  sys.modules['app.identity_pool118']=module;app.identity_pool118=module
-  spec.loader.exec_module(module)
+ assert label in('plain','observed')
+ assert 'app.web'not in sys.modules and 'app.identity_pool118'not in sys.modules
+ # Normal import only. Never replace the identity module or change its limits.
  from app import identity_pool118 as pool
- assert digest(Path(pool.__file__))==(BASE if label=='baseline'else NEW)
+ assert digest(Path(pool.__file__))==CURRENT_POOL
  assert(pool._LIMIT,pool._WAIT_SECONDS,pool._MAX_AGE,pool._IDLE_SECONDS)==(2,3.,60.,15.)
  assert pool._ACTIVE==0 and not pool._IDLE
- print('PERF119_QUEUE139_VARIANT='+json.dumps(dict(label=label,source_sha256=digest(Path(pool.__file__)),
-  mode='Fresh isolated Python process; exact original127 or reviewed FIFO module before normal app imports',
-  control_limits_unchanged=True)),flush=True)
+ print('PERF119_PROFILE214_VARIANT='+json.dumps(dict(label=label,runtime=RUNTIME,control_limits_unchanged=True,source_variant=False)),flush=True)
 
 def read_driver():
  assert Path('/qa124/state.json').is_file()
  phases=[]
- for order,(concurrency,label)in enumerate([(n,k)for n in(5,25)for k in('baseline','candidate','candidate','baseline')]):
+ for order,(concurrency,label)in enumerate([(n,k)for n in(5,25)for k in('plain','observed')]):
   p=subprocess.run([sys.executable,'-B',str(ROOT/'rebuild/qa/perf119/capacity124.py'),
       '--phase',label,str(concurrency),str(order)],capture_output=True,text=True,timeout=90)
   found=[]
   for line in p.stdout.splitlines():
    if line.startswith('PERF119_'):
     print(line,flush=True)
-    if line.startswith('PERF119_QUEUE139_PHASE_RESULT='):
+    if line.startswith('PERF119_PROFILE214_PHASE_RESULT='):
      found.append(json.loads(line.split('=',1)[1]))
-  if p.returncode or len(found)!=1:raise RuntimeError('Owned queue139 phase failed '+str(order))
+  if p.returncode or len(found)!=1:raise RuntimeError('Owned profile214 phase failed '+str(order))
   phases.append(dict(order=order,label=label,concurrency=concurrency,result=found[0]))
- print('PERF119_FOCUSED_RESULT='+json.dumps(dict(status='QUEUE139_DIAGNOSTIC_COMPLETE_REVIEW_METRICS_NOT_AUTOMATIC_RELEASE',
-  phases=phases,base='de47b740961d0a3d24329bf6a5f2ce073f7ec408',old=BASE,new=NEW,
-  workload='83110 canonical journals/two companies; same4routes and ABBA5/25',
+ print('PERF119_FOCUSED_RESULT='+json.dumps(dict(status='PROFILE214_DIAGNOSTIC_COMPLETE_REVIEW_METRICS_NOT_AUTOMATIC_RELEASE',
+  phases=phases,runtime=RUNTIME,product_source_identical=True,
+  workload='83110 canonical journals/two companies; same4routes, current140 plain/observed at5/25',
   resource_limits=dict(cpu=.5,memory_bytes=500000000,network='none'),
   limits=['Perphase process isolation is identical for bothvariants; do not compare absolute latency with previous137 singleprocess measurements',
           'ASGI full content only; not physical browser/public TLS/Rustnetwork or production capacity',
@@ -321,13 +322,13 @@ def read_driver():
 if __name__=='__main__':
  try:
   assert os.getenv('LAJUR_NATIVE_SCOPE')=='OWNED_ACTIONS_SOCKET_ONLY'and os.getenv('GITHUB_RUN_ID','').isdigit()and os.geteuid()!=0
-  sys.path[:0]=['/qa108/src/rebuild/qa/next108','/qa108/src/rebuild/qa/startup108']
-  emit('QUEUE139_BOOT',dict(stage='guarded_main',mode=sys.argv[1:]))
+  sys.path[:0]=['/qa108/src/rebuild/qa/next108','/qa108/src/rebuild/qa/startup108','/qa108/src/rebuild/qa/perf119']
+  emit('PROFILE214_BOOT',dict(stage='guarded_main',mode=sys.argv[1:]))
   for url,total,wanted in(('/jurnal-manual?per_page=20',1,1),('/jurnal-manual?per_page=20',0,0),('/jurnal-umum?per_page=20',20002,20),('/jurnal-umum?per_page=20&page=1001',20002,2),('/jurnal-umum?per_page=20&page=3155',20002,0),('/buku-besar?per_page=20&baris_per_page=20',20002,20)):
    assert expected_records(url,total)==wanted, 'Exact query keys must distinguish per_page from page'
   if sys.argv[1:]==['--seed']:
    import native_combined119
-   emit('QUEUE139_PREFLIGHT',preflight())
+   emit('PROFILE214_PREFLIGHT',preflight())
    native_combined119.inside(seed)
   elif sys.argv[1:]==['--read']:
    read_driver()

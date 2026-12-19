@@ -30,9 +30,15 @@ def host(cleanup_only=False):
  rid,attempt=os.environ['GITHUB_RUN_ID'],os.environ['GITHUB_RUN_ATTEMPT'];assert rid.isdigit()and attempt.isdigit()
  # ast.parse alone accepts repeated keyword arguments; compile catches them
  # without executing the diagnostic or creating a fixture/bytecode file.
- for part in('capacity124.py','capacity_host124.py'):
+ for part in('capacity124.py','capacity_host124.py','observer.py','request214.py'):
   path=ROOT/'rebuild/qa/perf119'/part
   compile(path.read_text(),str(path),'exec')
+ runtime='cadd16f42f113be3881f2ac7022847c59b96c3c6'
+ allowed=set([".github/workflows/scale124.yml","rebuild/qa/perf119/capacity124.py","rebuild/qa/perf119/capacity_host124.py","rebuild/qa/perf119/Dockerfile.period-delta","rebuild/qa/perf119/observer.py","rebuild/qa/perf119/request214.py","rebuild/qa/perf119/manifest214.json","rebuild/qa/perf119/test_request214.py","rebuild/qa/perf119/FACTORY214-REVIEW.md"])
+ # Git object metadata only: reject any product/host/auth/SQL/role change.
+ run(['git','merge-base','--is-ancestor',runtime,'HEAD'])
+ changed=set(run(['git','diff','--name-only',runtime,'HEAD']).splitlines())
+ assert changed and changed<=allowed, 'Current140 QA-only source binding failed'
  name='lajur-scale124-'+rid+'-'+attempt
  def inspect():return json.loads(run(['docker','inspect',name]))[0]
  def cleanup():

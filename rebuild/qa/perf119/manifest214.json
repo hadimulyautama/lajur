@@ -1,0 +1,12 @@
+{
+  "runtime_sha": "cadd16f42f113be3881f2ac7022847c59b96c3c6",
+  "native_pages_sha256": "ac6944948057b5b1fcf9f1b02eb991c8ebe75d41ae766aaf4403996a31aafc19",
+  "observer149_sha256": "28cb8fa0d516ad171b756f1f066325958c80e6ca7e82b3ac598c9b2236226615",
+  "status": "REVIEW_ONLY_NOT_NATIVE_MEASURED",
+  "lease_wait": "UNAVAILABLE_NO_APPROVED_CALLER_SEAM",
+  "postgresql_cpu": "UNAVAILABLE_UNTIL_ATTESTED_OWNED_BACKEND_PID_COVERAGE",
+  "no_runtime_change": true,
+  "no_workflow_run": true,
+  "adapter_sha256": "c2d998efdef0e06ed61853ff49593b62b4353bec6f28f79f216632c4e9c1078a",
+  "adapter_tests_sha256": "5a19c9369d4e82d0b3373691a6218109fef818681d505ca3deb71b9e42d1d2c8"
+}
