@@ -36,15 +36,17 @@ class Contract(unittest.TestCase):
  def test_duplicate_control_fields_and_uneven_arrays_rejected(self):
   p=FormData([('company','a'),('company','b'),('akun','A'),('akun','B')]);self.assertRaises(d.Invalid,d.form_values,p)
   p=FormData([('akun','A'),('akun','B'),('debit','1')]);self.assertRaises(d.Invalid,d.form_values,p)
- def test_sidebar_switch_preserves_legacy_route(self):
+ def test_sidebar_switch_keeps_manual_input_and_catalogue(self):
   import os
   class Identity:
    def __init__(self):self.n=0
    def execute(self,*args):self.n+=1;return self
-   def fetchone(self):return ('Perusahaan',) if self.n==1 else (1,)
-  with patch.dict(os.environ,{'LAJUR_JURNAL_MANUAL_ENABLED':'1'}),patch.object(web.db,'identitas',return_value=nullcontext(Identity())):
+   def fetchone(self):return ('Perusahaan','qa@example.invalid',1)
+  with patch.dict(os.environ,{'LAJUR_JURNAL_MANUAL_ENABLED':'1','LAJUR_POSTING_ENABLED':'1'}),patch.object(web.db,'identitas',return_value=nullcontext(Identity())):
    body=web._page('Jurnal','Isi',('a','b','c')).body.decode()
-  self.assertIn('href="/jurnal-umum"',body);self.assertNotIn('>Draf Jurnal</a>',body)
+  self.assertNotIn('href="/jurnal-umum"',body);self.assertIn('href="/jurnal-manual"',body);self.assertIn('href="/laporan"',body);self.assertNotIn('>Draf Jurnal</a>',body)
+  from app import report_catalog_web
+  self.assertEqual(next(row[4] for row in report_catalog_web.DESCRIPTORS if row[0]=='jurnal-umum'),'/jurnal-umum')
  def test_new_form_single_save_and_escaped_input(self):
   p=values();p['referensi']='<script>bad()</script>';body=v.editor(uuid4(),p,[('A','Akun A',True)])
   self.assertIn('Tambah baris',body);self.assertIn('Simpan',body);self.assertNotIn('Simpan draf',body);self.assertNotIn('<script>bad()',body);self.assertIn('&lt;script&gt;',body);self.assertIn('Tanggal Transaksi',body)

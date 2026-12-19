@@ -13,7 +13,7 @@ STYLE='''<style>
 </style>'''
 
 
-def halaman(label,links,current=''):
+def halaman(label,links,current='',*,show_title=True):
     """Links open a page. Current page is a label, never an interactive tab."""
     e=lambda value:escape(str(value),quote=True)
     links=tuple(links)
@@ -24,4 +24,5 @@ def halaman(label,links,current=''):
         else:content='<a href="'+e(url)+'">'+content+'</a>'
         items.append('<li>'+content+'</li>')
     if not items or all(key==current for key,_,_ in links):return ''
-    return STYLE+'<nav class="page-sections" aria-label="'+e(label)+'"><p class="page-sections-title">'+e(label)+'</p><ul>'+''.join(items)+'</ul></nav>'
+    title='<p class="page-sections-title">'+e(label)+'</p>' if show_title else ''
+    return STYLE+'<nav class="page-sections" aria-label="'+e(label)+'">'+title+'<ul>'+''.join(items)+'</ul></nav>'

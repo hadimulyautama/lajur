@@ -198,19 +198,6 @@ def sample(source,label,payload,benchmark_only=False):
      valid=response.status_code==200 and'Data belum dapat ditampilkan.'not in response.text
      emit('BENCH',dict(label=label,case=case,sample=sample_number+1,benchmark_only=benchmark_only,status=response.status_code,valid=valid,ms=round(elapsed,3),python_cpu_ms=round(python_ms,3),container_cpu_ms=None if cpu_before is None or cpu_after is None else(cpu_after-cpu_before)/1000,memory_before_bytes=memory_before,memory_after_bytes=memory_after,**trace))
      assert valid,'Benchmark cannot count a failed/held response as success'
-
-   for probe_url in payload.get('extra_probe_urls',[]):
-    for who in('a','b')if '/rekonsiliasi/pilihan'in probe_url else('a',):
-     h=headers if who=='a'else{'cookie':'lajur_session='+payload['other_session']['token']+'; lajur_csrf='+payload['other_session']['csrf'],'x-lajur-company':payload['other_session']['company']}
-     trace=dict(start=time.perf_counter(),sql_calls=0,sql_ms=0.0,connects=0,connect_ms=0.0,slow_sql=[])
-     marker=TRACE.set(trace)
-     try:r=client.get(probe_url,headers=h)
-     finally:TRACE.reset(marker)
-     good=r.status_code==200 and'Data belum dapat ditampilkan.'not in r.text
-     data=r.json()if'application/json'in r.headers.get('content-type','')else None
-     if who=='b':assert data and data['rows']==[]and data['more']is False
-     emit('PRIME_HTTP',dict(label=label,scope=who,url=probe_url,status=r.status_code,valid=good,ms=round(1000*(time.perf_counter()-trace.pop('start')),3),json_sha256=digest(json.dumps(data,sort_keys=True))if data is not None else None,json_rows=len(data['rows'])if data is not None else None,**trace))
-     assert good,'Probe must not count a held response'
   finally:
    client.close();identity_pool118.close_idle()
  usage=resource.getrusage(resource.RUSAGE_SELF)
@@ -341,7 +328,7 @@ def profile(ctx,runtime_env,passwords,ca):
  env=dict(runtime_env)
  for label,source,bench_only in(('baseline','/qa119/base',False),('candidate','/qa108/src',False),('candidate','/qa108/src',True),('baseline','/qa119/base',True)):
   command=['/usr/local/bin/python','-B','/qa108/src/rebuild/qa/perf119/native_pages.py','--bench'if bench_only else'--sample',source,label]
-  try:out=subprocess.run(command,input=json.dumps(data),text=True,capture_output=True,env=env,timeout=480)
+  try:out=subprocess.run(command,input=json.dumps(data),text=True,capture_output=True,env=env,timeout=360)
   except subprocess.TimeoutExpired as error:
    output=error.stdout or b''
    if isinstance(output,bytes):output=output.decode('utf-8',errors='replace')

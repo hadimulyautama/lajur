@@ -28,7 +28,7 @@ class Host110(unittest.TestCase):
   class Connection:
    def execute(self,sql,args):
     outer.sql.append((sql,args))
-    if sql.startswith('SELECT c.nama,u.email'):return Cursor(('Perusahaan Sintetis','staf@example.invalid')if outer.active else None)
+    if sql.startswith('SELECT c.nama,u.email'):return Cursor(('Perusahaan Sintetis','staf@example.invalid',1)if outer.active else None)
     if sql.startswith('SELECT count(*) FROM lajur.keanggotaan'):return Cursor((1,))
     raise AssertionError('Unexpected business/ledger query')
   @contextlib.contextmanager
@@ -47,7 +47,7 @@ class Host110(unittest.TestCase):
   self.assertEqual(payload['actor'],str(ACTOR));self.assertEqual(payload['company'],str(COMPANY))
   mounted={route.path for route in app.routes if 'GET'in getattr(route,'methods',())}
   self.assertTrue(all(item['href']in mounted for item in payload['reports']))
-  self.assertEqual(len(self.sql),2);self.assertTrue(all('lajur.jurnal'not in q for q,_ in self.sql))
+  self.assertEqual(len(self.sql),1);self.assertTrue(all('lajur.jurnal'not in q for q,_ in self.sql))
   self.assertEqual(r.headers['cache-control'],'no-store')
  def test_native_filter_empty_and_escaped_search(self):
   r=self.get('/laporan?kategori=Akuntansi&q=neraca');self.assertEqual(r.status_code,200)

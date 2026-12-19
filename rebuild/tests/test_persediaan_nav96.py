@@ -44,7 +44,7 @@ class Navigation(unittest.TestCase):
  def test_existing_admin_gate_denies_before_company_connection(self):
   identity=Mock();identity.__enter__=Mock(return_value=identity);identity.__exit__=Mock()
   identity.execute.return_value.fetchone.return_value=None
-  with patch.object(web.db,'identitas',return_value=identity),patch.object(web.db,'perusahaan')as connect:
+  with patch.object(web.identity_stream116,'lease',return_value=nullcontext(identity)),patch.object(web.db,'perusahaan')as connect:
    with self.assertRaises(HTTPException)as denied:web._principal(SESSION,read_snapshot=True)
    self.assertEqual(denied.exception.status_code,403);connect.assert_not_called()
    self.assertIn("m.peran='admin'",identity.execute.call_args.args[0])

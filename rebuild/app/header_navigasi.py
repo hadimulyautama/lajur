@@ -101,7 +101,7 @@ ROOTS = (
     ('/biaya', 'Biaya'), ('/penjualan', 'Penjualan'),
     ('/manufaktur', 'Manufaktur'), ('/produk', 'Produk dan Satuan'),
     ('/kontak', 'Kontak'), ('/pajak', 'Katalog PPN'), ('/akun', 'Daftar Akun'),
-    ('/draf', 'Draf Jurnal'),
+    ('/draf', 'Draf Jurnal'), ('/pengaturan', 'Pengaturan'),
 )
 _UUID = r'[0-9a-fA-F]{8}(?:-[0-9a-fA-F]{4}){3}-[0-9a-fA-F]{12}'
 
@@ -393,7 +393,7 @@ SCRIPT = r'''<script>(()=>{
  for(const d of menus){d.addEventListener('toggle',()=>{if(!d.open){for(const child of d.querySelectorAll('details[open]'))child.open=false;}if(d.open)for(const other of menus)if(other!==d&&!other.contains(d)&&(other!==quick||narrow.matches))other.open=false;});}
  document.addEventListener('click',e=>{for(const d of menus)if(!d.contains(e.target)&&(d!==quick||narrow.matches))d.open=false;});
  document.addEventListener('keydown',e=>{if(e.key==='Escape'){const opened=menus.filter(d=>d.open&&(d!==quick||narrow.matches)&&d.getClientRects().length);const open=opened.find(d=>!opened.some(other=>other!==d&&d.contains(other)));if(open){e.preventDefault();open.open=false;open.querySelector('summary').focus({preventScroll:true});}}});
- const roots=['/aset-tetap','/pembelian-aset','/penawaran-aset','/biaya-dibayar-di-muka','/jurnal-umum','/jurnal-manual','/draf','/jurnal','/akun','/buku-besar','/kas-bank','/kontak','/produk','/pajak','/manufaktur','/persediaan','/pembelian','/penjualan','/biaya','/biaya-terutang','/laporan/laba-rugi','/laporan/neraca-saldo'];
+ const roots=['/pengaturan','/aset-tetap','/pembelian-aset','/penawaran-aset','/biaya-dibayar-di-muka','/jurnal-umum','/jurnal-manual','/draf','/jurnal','/akun','/buku-besar','/kas-bank','/kontak','/produk','/pajak','/manufaktur','/persediaan','/pembelian','/penjualan','/biaya','/biaya-terutang','/laporan/laba-rugi','/laporan/neraca-saldo'];
  const contextId='[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}',contextUUID=new RegExp('^'+contextId+'$');
  const reversalContext=new RegExp('^/pembelian-aset/(?:'+contextId+'/form/balik|dokumen/'+contextId+'/keuangan/balik)$');
  function safe(value){try{const u=new URL(value,location.origin);if(u.origin!==location.origin||u.username||u.password||/%2f|%5c|\\|[\x00-\x1f]/i.test(u.pathname)||!(u.pathname==='/laporan'||roots.some(r=>u.pathname===r||u.pathname.startsWith(r+'/')))||/\/(?:api|cari|pratinjau|export|ekspor|unduh)(?:\/|$)/.test(u.pathname))return null;

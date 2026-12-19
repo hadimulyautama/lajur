@@ -1,3 +1,4 @@
+import {PageTitle} from '../components/PageTitle';
 import {useEffect,useRef,useState} from 'react';
 import {useQuery,useInfiniteQuery,useMutation,useQueryClient} from '@tanstack/react-query';
 import {useSearchParams} from 'react-router-dom';
@@ -32,7 +33,7 @@ export function PeriodWorkspace({session}:{session:Session}){
  const change=(values:Record<string,string>)=>{const p=new URLSearchParams(params);for(const[k,v]of Object.entries(values))p.set(k,v);setParams(p);};
  if(lost)return <Alert variant="warning" role="alert">Sesi atau perusahaan berubah. Buka kembali halaman.</Alert>;
  return <section className="closing-preview period-control">
-  <header><h1>Tutup Buku</h1><p>Kunci atau buka kembali periode dengan alasan dan riwayat. Tindakan ini tidak membuat jurnal penutup atau memindahkan laba.</p></header>
+  <header><PageTitle>Tutup Buku</PageTitle><p>Kunci atau buka kembali periode dengan alasan dan riwayat. Tindakan ini tidak membuat jurnal penutup atau memindahkan laba.</p></header>
   {saved&&!('invalid'in saved)&&selected!==saved.period_id&&<Alert variant="warning" role="alert">Ada permintaan periode yang belum selesai diperiksa. <Button onClick={()=>change({period_id:saved.period_id})}>Buka periode permintaan</Button></Alert>}
   <Form.Group className="closing-filters"><Form.Label htmlFor="period-list-size">Tampilkan</Form.Label><Form.Select id="period-list-size" value={size} onChange={e=>change({control_size:e.target.value,control_page:'1'})}>{[10,20,50,100].map(n=><option key={n} value={n}>{n}</option>)}</Form.Select></Form.Group>
   {list.error&&<Alert variant="warning" role="alert">{list.error.message}<Button onClick={()=>setEpoch(x=>x+1)}>Coba lagi</Button></Alert>}
