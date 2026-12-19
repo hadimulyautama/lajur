@@ -1,0 +1,381 @@
+--- /dev/null
++++ b/backend/src/business/models/supplier_advance_default.rs
+@@ -0,0 +1,89 @@
++//! PRIVATE G1 PROTOTYPE. Not registered, compiled, installed or exposed.
++use crate::business::models::Id;
++
++#[derive(Clone, Debug, PartialEq, Eq)]
++pub struct MappingRef {
++    pub company: Id,
++    pub revision: u32,
++    pub account: String,
++}
++#[derive(Clone, Debug)]
++pub struct Mapping {
++    pub reference: MappingRef,
++    /// Explicit administrator declaration; never inferred from name/code.
++    pub supplier_advance_purpose: bool,
++    pub active: bool,
++}
++#[derive(Clone, Debug)]
++pub struct AccountFacts {
++    pub company: Id,
++    pub account: String,
++    pub active: bool,
++    pub asset_category: bool,
++    pub debit_normal: bool,
++    pub detail: bool,
++    pub canonical_cash: bool,
++    pub inventory_linked: bool,
++}
++#[derive(Clone, Debug, PartialEq, Eq)]
++pub enum CanonicalAdapter { AssetDocument65, GoodsAdvance70 }
++#[derive(Clone, Debug)]
++pub struct SourceFacts {
++    pub company: Id,
++    pub document: Id,
++    pub adapter: CanonicalAdapter,
++    /// Canonical source facts only, never frontend claims.
++    pub asset_accounts: Vec<String>,
++    pub payable_account: Option<String>,
++}
++#[derive(Clone, Debug)]
++pub struct Context {
++    pub source: SourceFacts,
++    pub mapping: Option<Mapping>,
++    pub account: Option<AccountFacts>,
++}
++/// Normalized DP facts, NOT a new serialized writer payload. Existing adapters
++/// retain their exact native envelope. Mapping metadata stays outside it.
++/// String values remain unchanged for uncertain-result replay.
++#[derive(Clone, Debug, PartialEq, Eq)]
++pub struct CanonicalDp {
++    pub company: Id,
++    pub actor: Id,
++    pub adapter: CanonicalAdapter,
++    pub document: Id,
++    pub event: Id,
++    pub request: Id,
++    pub date: String,
++    pub amount_minor: String,
++    pub cash_account: String,
++    pub advance_account: String,
++    pub reference: String,
++    pub fingerprint: String,
++}
++#[derive(Clone, Debug, PartialEq, Eq)]
++pub enum DraftOrigin {
++    Fresh,
++    /// Pre-default draft with an explicitly entered account; must be reviewed.
++    Legacy,
++    Bound(MappingRef),
++}
++#[derive(Clone, Debug, PartialEq, Eq)]
++pub struct Draft {
++    pub origin: DraftOrigin,
++    pub command: CanonicalDp,
++}
++/// Loaded by persistence from the committed writer receipt, not accepted as DTO.
++#[derive(Clone, Debug)]
++pub struct Receipt {
++    pub command: CanonicalDp,
++    pub mapping_at_commit: Option<MappingRef>,
++}
++#[derive(Clone, Debug)]
++pub struct SettingInput {
++    pub company: Id,
++    pub request: Id,
++    pub expected_revision: u32,
++    pub selected_account: String,
++    pub supplier_advance_purpose_confirmed: bool,
++    pub reason: String,
++}
+--- /dev/null
++++ b/backend/src/business/ports/supplier_advance_default.rs
+@@ -0,0 +1,29 @@
++//! PRIVATE PROPOSED PORT. No implementation, mount, grants or registry change.
++use crate::business::models::{Actor, Failure};
++use crate::business::models::supplier_advance_default::{CanonicalDp, Draft, SettingInput, MappingRef};
++use crate::business::ports::Operation;
++
++/// Every method below must be one canonical DB transaction, NOT a read followed
++/// by a separately committed writer call. No controller accepts Context,
++/// AccountFacts, SourceFacts or Receipt as user supplied facts.
++pub trait SupplierAdvanceDefaultRepository: Send + Sync {
++    /// Existing tenant/role checks; read-only. Mapping+account+source read from
++    /// the same snapshot, no generic-account or first-row fallback.
++    fn preview<'a>(&'a self, actor: &'a Actor, draft: &'a Draft)
++        -> Operation<'a, Draft>;
++
++    /// Order: native identity+nonce locks -> exact known receipt recovery ->
++    /// fresh mapping/source/account validation under canonical locks ->
++    /// EXISTING source-typed writer65 or writer70 -> append mapping-binding audit ->
++    /// commit once. Return original result for exact replay, never repost.
++    fn apply<'a>(&'a self, actor: &'a Actor, draft: &'a Draft)
++        -> Operation<'a, CanonicalDp>;
++
++    /// Append an audited revision for the current company only. Same nonce and
++    /// exact body returns same revision; changed actor/body is a conflict.
++    /// No call to create account, seed COA, journal or historical DP update.
++    fn set_explicit<'a>(&'a self, actor: &'a Actor, input: &'a SettingInput)
++        -> Operation<'a, MappingRef>;
++}
++/// Retains the existing result type/error contract; no new privilege is implied.
++pub type SetupFailure = Failure;
+--- /dev/null
++++ b/backend/src/business/services/supplier_advance_default.rs
+@@ -0,0 +1,130 @@
++//! Pure rules only. Persistence MUST repeat them under canonical locks.
++use crate::business::models::{Actor, Failure, Id};
++use crate::business::models::supplier_advance_default::*;
++use crate::business::services::authority::require_company_admin;
++
++fn invalid(message: &'static str) -> Failure {
++    Failure::invalid("advance_default", message)
++}
++fn scope(actor: &Actor, company: &Id) -> Result<(), Failure> {
++    require_company_admin(actor, company)
++}
++pub fn account_is_eligible(
++    company: &Id, account: &AccountFacts, selected: &str,
++) -> Result<(), Failure> {
++    if &account.company != company { return Err(Failure::forbidden()); }
++    let valid_code = !selected.is_empty() && selected.len() <= 40
++        && selected.as_bytes()[0].is_ascii_alphanumeric()
++        && selected.bytes().all(|b| b.is_ascii_alphanumeric() || b"._-".contains(&b));
++    if !valid_code { return Err(invalid("Identitas akun DP tidak sah.")); }
++    if account.account != selected || !account.active || !account.asset_category
++        || !account.debit_normal || !account.detail || account.canonical_cash
++        || account.inventory_linked {
++        return Err(invalid("Akun DP harus aktif, detail, aset/debit, nonkas dan nonpersediaan."));
++    }
++    Ok(())
++}
++pub fn resolve(actor: &Actor, ctx: &Context) -> Result<MappingRef, Failure> {
++    scope(actor, &ctx.source.company)?;
++    let mapping = ctx.mapping.as_ref().ok_or_else(||
++        invalid("Akun DP perusahaan belum diatur. Administrator perlu memetakannya terlebih dahulu."))?;
++    if mapping.reference.company != ctx.source.company {
++        return Err(Failure::forbidden());
++    }
++    if mapping.reference.revision == 0 || !mapping.active || !mapping.supplier_advance_purpose {
++        return Err(invalid("Pemetaan DP tidak aktif atau tujuan akun belum dikonfirmasi."));
++    }
++    let account = ctx.account.as_ref().ok_or_else(||
++        invalid("Akun pada pemetaan DP tidak tersedia."))?;
++    account_is_eligible(&ctx.source.company, account, &mapping.reference.account)?;
++    if ctx.source.asset_accounts.contains(&mapping.reference.account)
++        || ctx.source.payable_account.as_ref() == Some(&mapping.reference.account) {
++        return Err(invalid("Akun DP harus berbeda dari akun aset sumber dan akun utang."));
++    }
++    Ok(mapping.reference.clone())
++}
++fn command_scope(actor: &Actor, source: &SourceFacts, p: &CanonicalDp) -> Result<(), Failure> {
++    scope(actor, &p.company)?;
++    if p.actor != actor.id || p.company != source.company || p.document != source.document || p.adapter != source.adapter {
++        return Err(Failure::forbidden());
++    }
++    if p.request == p.event || p.request == p.document || p.event == p.document {
++        return Err(invalid("Identitas permintaan, kejadian dan dokumen harus berbeda."));
++    }
++    Ok(())
++}
++/// Returns a NEW preview draft; does not mutate the caller's draft or DB.
++pub fn bind_preview(actor: &Actor, ctx: &Context, draft: &Draft) -> Result<Draft, Failure> {
++    command_scope(actor, &ctx.source, &draft.command)?;
++    let mapping = resolve(actor, ctx)?;
++    match &draft.origin {
++        DraftOrigin::Fresh if !draft.command.advance_account.is_empty() =>
++            return Err(invalid("Draf baru tidak boleh membawa akun DP pengganti.")),
++        DraftOrigin::Legacy if draft.command.advance_account != mapping.account =>
++            return Err(invalid("Akun pada draf lama berbeda. Tinjau isian tanpa menggantinya diam-diam.")),
++        DraftOrigin::Bound(prior) if prior != &mapping =>
++            return Err(invalid("Pemetaan DP berubah. Isian dipertahankan; buat pratinjau baru.")),
++        DraftOrigin::Bound(_) if draft.command.advance_account != mapping.account =>
++            return Err(invalid("Akun DP tidak cocok dengan pratinjau yang terikat.")),
++        _ => {}
++    }
++    if draft.command.cash_account == mapping.account {
++        return Err(invalid("Akun kas dan akun DP harus berbeda."));
++    }
++    let mut bound = draft.clone();
++    bound.origin = DraftOrigin::Bound(mapping.clone());
++    bound.command.advance_account = mapping.account;
++    // The existing canonical preview MUST generate a fresh fingerprint after
++    // this call. An input fingerprint is not proof of current balances.
++    bound.command.fingerprint.clear();
++    Ok(bound)
++}
++/// Use only for NEW, uncommitted commands in the same DB transaction as the source-typed writer65/70.
++/// Known committed requests are recovered first with recover_known.
++pub fn validate_new_save(actor: &Actor, ctx: &Context, draft: &Draft) -> Result<(), Failure> {
++    if !matches!(&draft.origin, DraftOrigin::Bound(_)) {
++        return Err(invalid("Draf belum terikat pemetaan; buat pratinjau tanpa mengubah isian asli."));
++    }
++    let fp = &draft.command.fingerprint;
++    if fp.len() != 64 || !fp.bytes().all(|b| b.is_ascii_digit() || (b'a'..=b'f').contains(&b)) {
++        return Err(invalid("Pratinjau kanonis wajib sebelum Simpan."));
++    }
++    bind_preview(actor, ctx, draft)?;
++    // Date, amount, source approval, open period, balances and canonical
++    // fingerprint remain independently enforced by the EXISTING DP writer.
++    Ok(())
++}
++/// A replay must match a committed canonical receipt before consulting defaults.
++/// Rechecking present-day account/default eligibility would corrupt recovery.
++pub fn recover_known(actor: &Actor, submitted: &Draft, receipt: &Receipt)
++    -> Result<CanonicalDp, Failure> {
++    scope(actor, &submitted.command.company)?;
++    if submitted.command.actor != actor.id || receipt.command != submitted.command {
++        return Err(invalid("Permintaan tersimpan berbeda; pertahankan hasil asli."));
++    }
++    if let Some(original) = &receipt.mapping_at_commit {
++        if submitted.origin != DraftOrigin::Bound(original.clone()) {
++            return Err(invalid("Identitas pemetaan permintaan tersimpan berbeda."));
++        }
++    }
++    Ok(receipt.command.clone())
++}
++/// Validates a proposed explicit setting. It creates neither COA nor mapping.
++/// Repository must handle exact nonce replay before revision comparison.
++pub fn validate_setting(actor: &Actor, input: &SettingInput, current_revision: u32,
++    account: &AccountFacts) -> Result<MappingRef, Failure> {
++    scope(actor, &input.company)?;
++    if input.expected_revision != current_revision {
++        return Err(invalid("Revisi pengaturan berubah; muat ulang tanpa menimpa."));
++    }
++    if !input.supplier_advance_purpose_confirmed
++        || input.reason.trim().is_empty() || input.reason.chars().count() > 500
++        || input.reason.chars().any(char::is_control) {
++        return Err(invalid("Konfirmasikan tujuan akun DP dan isi alasan yang sah."));
++    }
++    account_is_eligible(&input.company, account, &input.selected_account)?;
++    let revision = current_revision.checked_add(1).filter(|r| *r <= 1_000_000)
++        .ok_or_else(|| invalid("Batas revisi pengaturan tercapai."))?;
++    Ok(MappingRef {company: input.company.clone(), revision,
++        account: input.selected_account.clone()})
++}
+--- /dev/null
++++ b/backend/src/business/use_cases/supplier_advance_default.rs
+@@ -0,0 +1,22 @@
++//! PRIVATE G1 USE-CASE PROTOTYPE. Not exported in mod.rs or routed.
++use crate::business::models::{Actor, Failure};
++use crate::business::models::supplier_advance_default::{CanonicalDp, Draft, SettingInput, MappingRef};
++use crate::business::ports::supplier_advance_default::SupplierAdvanceDefaultRepository;
++use crate::business::services::authority::require_company_admin;
++
++pub struct SupplierAdvanceDefault<R> { repository: R }
++impl<R: SupplierAdvanceDefaultRepository> SupplierAdvanceDefault<R> {
++    pub fn new(repository: R) -> Self { Self { repository } }
++    pub async fn preview(&self, actor: &Actor, draft: Draft) -> Result<Draft, Failure> {
++        require_company_admin(actor, &draft.command.company)?;
++        self.repository.preview(actor, &draft).await
++    }
++    pub async fn apply(&self, actor: &Actor, draft: Draft) -> Result<CanonicalDp, Failure> {
++        require_company_admin(actor, &draft.command.company)?;
++        self.repository.apply(actor, &draft).await
++    }
++    pub async fn set_explicit(&self, actor: &Actor, input: SettingInput) -> Result<MappingRef, Failure> {
++        require_company_admin(actor, &input.company)?;
++        self.repository.set_explicit(actor, &input).await
++    }
++}
+--- /dev/null
++++ b/backend/tests/supplier_advance_default154.rs
+@@ -0,0 +1,96 @@
++//! NOT RUN: no Rust/Cargo/native PG toolchain available in selected cloud.
++/// To integrate: expose the four private modules in an isolated test tree first,
++/// then cargo test --test supplier_advance_default154 --offline. Do not run full CI.
++#[cfg(test)]
++mod tests {
++    use app::business::models::{Actor, Id};
++    use app::business::models::supplier_advance_default::*;
++    use app::business::services::supplier_advance_default::*;
++
++    fn id(n:u32)->Id {Id::parse(&format!("{n:08x}-1111-4111-8111-111111111111"),"id").unwrap()}
++    fn actor()->Actor {Actor{id:id(1),company:id(2),company_admin:true}}
++    fn context()->Context {
++        Context {
++            source:SourceFacts{company:id(2),document:id(3),adapter:CanonicalAdapter::AssetDocument65,asset_accounts:vec!["SYN_ASSET".into()],payable_account:Some("SYN_AP".into())},
++            mapping:Some(Mapping{reference:MappingRef{company:id(2),revision:1,account:"SYN_DP".into()},supplier_advance_purpose:true,active:true}),
++            account:Some(AccountFacts{company:id(2),account:"SYN_DP".into(),active:true,asset_category:true,debit_normal:true,detail:true,canonical_cash:false,inventory_linked:false})
++        }
++    }
++    fn fresh()->Draft {
++        Draft{origin:DraftOrigin::Fresh,command:CanonicalDp{company:id(2),actor:id(1),adapter:CanonicalAdapter::AssetDocument65,document:id(3),event:id(4),request:id(5),date:"2026-12-01".into(),amount_minor:"20000000000".into(),cash_account:"SYN_CASH".into(),advance_account:String::new(),reference:"SYN-DP-154".into(),fingerprint:String::new()}}
++    }
++    fn bound()->Draft {let mut d=bind_preview(&actor(),&context(),&fresh()).unwrap();d.command.fingerprint="a".repeat(64);d}
++    #[test] fn explicit_mapping_only_and_original_fresh_draft_retained() {
++        let d=fresh();let b=bind_preview(&actor(),&context(),&d).unwrap();
++        assert_eq!(b.command.advance_account,"SYN_DP");assert!(d.command.advance_account.is_empty());
++        let mut c=context();c.mapping=None;assert!(bind_preview(&actor(),&c,&d).is_err());
++    }
++    #[test] fn wrong_or_missing_or_inactive_account_has_no_fallback() {
++        for variant in 0..8 {let mut c=context();let a=c.account.as_mut().unwrap();
++            match variant {0=>a.active=false,1=>a.asset_category=false,2=>a.debit_normal=false,3=>a.detail=false,4=>a.canonical_cash=true,5=>a.inventory_linked=true,6=>a.account="OTHER".into(),_=>{c.account=None;}}
++            assert!(bind_preview(&actor(),&c,&fresh()).is_err(),"variant={variant}");
++        }
++    }
++    #[test] fn cross_tenant_at_every_fact_boundary_is_rejected() {
++        for variant in 0..4 {let mut c=context();let mut d=fresh();
++            match variant {0=>c.source.company=id(99),1=>c.mapping.as_mut().unwrap().reference.company=id(99),2=>c.account.as_mut().unwrap().company=id(99),_=>d.command.company=id(99)}
++            assert!(bind_preview(&actor(),&c,&d).is_err());
++        }
++    }
++    #[test] fn existing_admin_policy_and_actor_document_boundaries_remain() {
++        let mut a=actor();a.company_admin=false;assert!(bind_preview(&a,&context(),&fresh()).is_err());
++        let mut d=fresh();d.command.actor=id(99);assert!(bind_preview(&actor(),&context(),&d).is_err());
++        let mut d=fresh();d.command.document=id(99);assert!(bind_preview(&actor(),&context(),&d).is_err());
++    }
++    #[test] fn explicit_purpose_and_account_separation_are_required() {
++        let mut c=context();c.mapping.as_mut().unwrap().supplier_advance_purpose=false;
++        assert!(bind_preview(&actor(),&c,&fresh()).is_err());
++        for target in ["SYN_ASSET","SYN_AP","SYN_CASH"] {
++            let mut c=context();c.mapping.as_mut().unwrap().reference.account=target.into();c.account.as_mut().unwrap().account=target.into();
++            assert!(bind_preview(&actor(),&c,&fresh()).is_err());
++        }
++    }
++    #[test] fn mapping_change_between_preview_and_save_cannot_change_payload() {
++        let d=bound();let original=d.clone();let mut c=context();c.mapping.as_mut().unwrap().reference.revision=2;
++        assert!(validate_new_save(&actor(),&c,&d).is_err());assert_eq!(d,original);
++    }
++    #[test] fn legacy_draft_must_be_reviewed_without_silent_replacement() {
++        let mut d=fresh();d.origin=DraftOrigin::Legacy;d.command.advance_account="OLD".into();
++        let original=d.clone();assert!(bind_preview(&actor(),&context(),&d).is_err());assert_eq!(d,original);
++        d.command.advance_account="SYN_DP".into();assert!(validate_new_save(&actor(),&context(),&d).is_err());
++        assert!(bind_preview(&actor(),&context(),&d).is_ok());
++    }
++    #[test] fn canonical_fingerprint_is_required_and_preview_discards_stale_fp() {
++        let mut d=bound();assert!(validate_new_save(&actor(),&context(),&d).is_ok());
++        assert!(bind_preview(&actor(),&context(),&d).unwrap().command.fingerprint.is_empty());
++        d.command.fingerprint.clear();assert!(validate_new_save(&actor(),&context(),&d).is_err());
++    }
++    #[test] fn exact_replay_uses_original_receipt_without_current_mapping() {
++        let d=bound();let receipt=Receipt{command:d.command.clone(),mapping_at_commit:match &d.origin{DraftOrigin::Bound(m)=>Some(m.clone()),_=>None}};
++        assert_eq!(recover_known(&actor(),&d,&receipt).unwrap(),d.command);
++        let mut altered=d.clone();altered.command.amount_minor="1".into();
++        assert!(recover_known(&actor(),&altered,&receipt).is_err());
++        let mut altered=d.clone();altered.origin=DraftOrigin::Fresh;
++        assert!(recover_known(&actor(),&altered,&receipt).is_err());
++    }
++    #[test] fn pre_default_committed_receipt_remains_recoverable_exactly() {
++        let mut d=bound();d.origin=DraftOrigin::Legacy;d.command.advance_account="OLD_LEGACY_ACCOUNT".into();
++        let receipt=Receipt{command:d.command.clone(),mapping_at_commit:None};
++        assert_eq!(recover_known(&actor(),&d,&receipt).unwrap(),d.command);
++    }
++    #[test] fn source_adapter_cannot_be_swapped_or_inferred() {
++        let mut d=fresh();d.command.adapter=CanonicalAdapter::GoodsAdvance70;
++        assert!(bind_preview(&actor(),&context(),&d).is_err());
++        let mut c=context();c.source.adapter=CanonicalAdapter::GoodsAdvance70;
++        assert!(bind_preview(&actor(),&c,&d).is_ok());
++    }
++    #[test] fn configuration_requires_explicit_consent_company_and_current_revision() {
++        let input=SettingInput{company:id(2),request:id(6),expected_revision:0,selected_account:"SYN_DP".into(),supplier_advance_purpose_confirmed:true,reason:"Pemetaan eksplisit fixture".into()};
++        assert_eq!(validate_setting(&actor(),&input,0,context().account.as_ref().unwrap()).unwrap().revision,1);
++        assert!(validate_setting(&actor(),&input,1,context().account.as_ref().unwrap()).is_err());
++        let mut changed=input.clone();changed.supplier_advance_purpose_confirmed=false;
++        assert!(validate_setting(&actor(),&changed,0,context().account.as_ref().unwrap()).is_err());
++        let mut changed=input.clone();changed.company=id(99);
++        assert!(validate_setting(&actor(),&changed,0,context().account.as_ref().unwrap()).is_err());
++    }
++}

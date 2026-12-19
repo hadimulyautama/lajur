@@ -1,0 +1,27 @@
+{
+  "status": "DESIGN_REVIEW_NOT_RELEASE_GATE_PASS",
+  "baseline": "4d4eb83c09394b300e3c045d4b60ba297a71f395",
+  "ui_composition": "PRIVATE_COMPOSITION_VERIFIED_NOT_APPLICATION_QA",
+  "ui_files": [
+    "rebuild/app/pembelian_aset65_ui.py",
+    "rebuild/app/pembelian_aset65_web.py",
+    "rebuild/app/pembelian_navigasi67.py"
+  ],
+  "reuse": {
+    "ui157": "9 installer/hash/rollback,55 presenter,98 navigation checks",
+    "ui158": "12 CSS profiles1366/375/390; identical candidates; not reexecuted",
+    "G1": "12 pure/business155 on same five-file content; not SQL/RLS/race",
+    "G2": "9 contract-model156; not implementation/native posting",
+    "oracle": "12-case154 expected results retained; not a native receipt"
+  },
+  "not_run": [
+    "Full application flows on132+candidate",
+    "PostgreSQL18.7/schema76 mapping/persistence/writer integration",
+    "All 12 purchase journeys for both assets and goods",
+    "Native direct26 paid-DP contract, cross-adapter invoice uniqueness and correction races",
+    "Combined rollback and active host/browser smoke"
+  ],
+  "workflow": "All49 current workflow blobs compared to cached official event headers; only changed worker header reread. Review branch/doc paths match neither push nor PR workflow triggers. No workflow/gate/budget changes.",
+  "review_boundary": "Opening this design review does not approve restricted host or SQL execution; no independent APPROVE submitted by its author.",
+  "user_budget_update": "Ahmad reports Actions budget10. No budget change requested or made here; live value/headroom will be verified before any paid gate."
+}
