@@ -17,7 +17,7 @@ export function useAppendObserver(enabled:boolean,more:boolean,busy:boolean,fail
  useEffect(()=>{if(!enabled||!sentinel.current||!('IntersectionObserver'in window))return;const observer=new IntersectionObserver(entries=>{if(entries.some(e=>e.isIntersecting)&&more&&!busy&&!failed)load();},{rootMargin:'120px'});observer.observe(sentinel.current);return()=>observer.disconnect();},[enabled,more,busy,failed,load]);
  return sentinel;
 }
-export function PagedTransactions<T>({identity,title,description,titleRole='page',action,filters,empty,load,row,onAccessLost,searchLabel='Cari nomor atau pemasok',partyLabel='Pemasok / nomor'}:Props<T>){
+export function PagedTransactions<T>({identity,title,description,titleRole='section',action,filters,empty,load,row,onAccessLost,searchLabel='Cari nomor atau pemasok',partyLabel='Pemasok / nomor'}:Props<T>){
  const headingId=useId();
  const location=useLocation();
  const[params,setParams]=useSearchParams();const q=params.get('q')??'';const requestedSize=Number(params.get('per_page')??20);const size=[10,20,50,100].includes(requestedSize)?requestedSize:20;

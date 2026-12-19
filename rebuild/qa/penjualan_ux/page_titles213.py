@@ -46,7 +46,7 @@ async def verify(browser,root,origin,pages,checks,errors,blocked,header):
        await release.wait();await route.fulfill(status=200,json=session);return
       if u.path==spec['api']+'/documents':
        if mode=='error':
-        await route.fulfill(status=503,json=dict(code='unavailable',message='Galat QA judul halaman.',fields={},request_id=None));return
+        await route.fulfill(status=503,json=dict(code='unavailable',message='Galat QA judul halaman.',fields=[],request_id=None));return
        if spec['kind']=='returns':
         item=dict(document_id=document,date='2026-12-19',customer=dict(id=actor,label='Pelanggan QA'),number='RET-QA-1',total_minor='100',status='active',source_number='SJ-QA-1',origin='shipment')
        else:
