@@ -30,7 +30,7 @@ def nav(stage):
     links=destinations()
     # Current destinations remain native links so the same SSR nodes can receive
     # an active-state update on an internal React navigation, without a second registry.
-    html=halaman('Halaman Pembelian',links,'')
+    html=halaman('Halaman Pembelian',links,'',show_title=False)
     html=html.replace('<nav ','<nav data-purchase-navigation ',1)
     for key,url,_ in links:
         anchor='<a href="'+escape(url,quote=True)+'"'

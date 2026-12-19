@@ -1,3 +1,4 @@
+import {PageTitle} from '../components/PageTitle';
 import {useEffect,useState} from 'react';
 import {rupiah} from '../components/money';
 import {readCash,type Config,type CashSummary} from './model';
@@ -24,7 +25,7 @@ function Workspace({config}:{config:Config}) {
  },[config.company,config.actor,config.cashAvailable,epoch]);
  const cash=state.kind==='ready'?state.cash:null;
  return <article className="lajur-dashboard" aria-labelledby="dashboard-title">
-  <header className="dashboard-heading"><div><p className="dashboard-eyebrow">RINGKASAN PERUSAHAAN</p><h1 id="dashboard-title">Beranda</h1><p>Posisi kas dan hal yang perlu diperhatikan.</p></div><button type="button" className="dashboard-refresh" onClick={()=>{setState({kind:'loading'});setEpoch(e=>e+1);}} disabled={state.kind==='loading'||!config.cashAvailable}>Muat ulang saldo</button></header>
+  <header className="dashboard-heading"><div><p className="dashboard-eyebrow">RINGKASAN PERUSAHAAN</p><PageTitle id="dashboard-title">Beranda</PageTitle><p>Posisi kas dan hal yang perlu diperhatikan.</p></div><button type="button" className="dashboard-refresh" onClick={()=>{setState({kind:'loading'});setEpoch(e=>e+1);}} disabled={state.kind==='loading'||!config.cashAvailable}>Muat ulang saldo</button></header>
   <section className="dashboard-cash" aria-labelledby="dashboard-cash-title" aria-busy={state.kind==='loading'}>
    <div className="dashboard-cash-top"><div><p className="dashboard-eyebrow">KAS & BANK</p><h2 id="dashboard-cash-title">Saldo menurut pembukuan</h2></div><span className="dashboard-book-label">Buku perusahaan</span></div>
    <div className="dashboard-balance" aria-live="polite">{state.kind==='loading'?<span className="dashboard-sr-only" role="status">Saldo sedang dibaca.</span>:cash?rupiah(cash.closing):<span>Belum tersedia</span>}</div>

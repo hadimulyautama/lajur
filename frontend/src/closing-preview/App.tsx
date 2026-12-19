@@ -1,3 +1,4 @@
+import {PageTitle} from '../components/PageTitle';
 import {useEffect,useState} from 'react';
 import {useInfiniteQuery,useQuery,useQueryClient} from '@tanstack/react-query';
 import {useSearchParams} from 'react-router-dom';
@@ -27,7 +28,7 @@ export function ClosingApp(){
  const [modeParams,setModeParams]=useSearchParams();
  const bootstrap=useQuery({queryKey:['closing-preview-bootstrap'],queryFn:({signal})=>read<Bootstrap>('/bootstrap',signal),retry:false});
  if(bootstrap.isError)return <Alert variant="warning" role="alert">{bootstrap.error.message}<Button onClick={()=>void bootstrap.refetch()}>Coba lagi</Button></Alert>;
- if(!bootstrap.data)return <><h1>Pratinjau Tutup Buku</h1><LoadingStatus/></>;
+ if(!bootstrap.data)return <><PageTitle>Pratinjau Tutup Buku</PageTitle><LoadingStatus/></>;
  const control=modeParams.get('mode')==='periods';
  return <><Nav variant="tabs" role="tablist" aria-label="Tutup Buku" activeKey={control?'periods':'preview'} onSelect={mode=>{const p=new URLSearchParams(modeParams);p.set('mode',mode==='periods'?'periods':'preview');setModeParams(p);}}><Nav.Item><Nav.Link id="closing-mode-preview" eventKey="preview" role="tab" aria-selected={!control} aria-controls="closing-mode-panel">Pratinjau</Nav.Link></Nav.Item><Nav.Item><Nav.Link id="closing-mode-periods" eventKey="periods" role="tab" aria-selected={control} aria-controls="closing-mode-panel">Kunci dan buka periode</Nav.Link></Nav.Item></Nav><section id="closing-mode-panel" role="tabpanel" aria-labelledby={control?'closing-mode-periods':'closing-mode-preview'}>{control?<PeriodControlApp expectedCompany={bootstrap.data.company_id}/>:<Workspace key={bootstrap.data.company_id} session={bootstrap.data}/>}</section></>;
 }
@@ -56,7 +57,7 @@ export function Workspace({session}:{session:Bootstrap}){
  const retry=()=>{setEpoch(e=>e+1);};
  if(lost)return <Alert variant="warning" role="alert">Sesi atau perusahaan berubah. Buka kembali halaman sebelum membaca data.</Alert>;
  return <article className="receiving-app closing-preview" aria-busy={query.isFetching}>
-  <header><h1>Pratinjau Tutup Buku</h1><p>Periksa jurnal dan kewajiban otomatis. Halaman ini tidak mengubah atau mengunci buku.</p><small>{session.company_name}</small></header>
+  <header><PageTitle>Pratinjau Tutup Buku</PageTitle><p>Periksa jurnal dan kewajiban otomatis. Halaman ini tidak mengubah atau mengunci buku.</p><small>{session.company_name}</small></header>
   <Form className="closing-filters" onSubmit={form.handleSubmit(v=>update({period:v.period}))}>
    <Form.Group><Form.Label htmlFor="closing-period">Periode</Form.Label><Form.Control id="closing-period" type="month" {...form.register('period',{required:true,pattern:/^\d{4}-\d{2}$/})}/></Form.Group>
    <Button type="submit">Lihat pratinjau</Button>
