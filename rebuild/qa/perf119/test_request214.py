@@ -150,6 +150,38 @@ class AdapterContracts(unittest.TestCase):
         self.assertTrue(valid("/jurnal-manual", 0, 0, "<td>Belum ada jurnal.</td>"))
         self.assertFalse(valid("/jurnal-manual", 0, 0, "<strong>Belum ada jurnal terposting.</strong>"))
 
+
+    def test_timed_metadata_helper_preserves_call_result_exception_and_cache_api(self):
+        from functools import lru_cache
+        from request214 import timed_callable
+        calls = []
+        @lru_cache(maxsize=4)
+        def function(value, *, factor=2):
+            calls.append((value, factor))
+            if value < 0:
+                raise LookupError("SENSITIVE_METADATA_SENTINEL")
+            return value * factor
+        wrapped = timed_callable(function, "metadata.test")
+        self.assertEqual(wrapped(3, factor=4), 12)
+        observer = Observer(Clock(), Clock())
+        marker = CURRENT.set(observer)
+        try:
+            with observer.span("request") as root:
+                self.assertEqual(wrapped(3, factor=4), 12)
+                self.assertEqual(wrapped(5), 10)
+                with self.assertRaisesRegex(LookupError, "SENSITIVE_METADATA_SENTINEL"):
+                    wrapped(-1)
+        finally:
+            CURRENT.reset(marker)
+        report = observer.report(root)
+        self.assertEqual(report["partition_ns"], report["wall_ns"])
+        self.assertEqual(report["invalid"], [])
+        self.assertEqual(calls, [(3, 4), (5, 2), (-1, 2)])
+        self.assertEqual(wrapped.cache_info(), function.cache_info())
+        self.assertEqual(wrapped.cache_parameters(), function.cache_parameters())
+        self.assertNotIn("SENSITIVE_METADATA_SENTINEL", json.dumps(report))
+        self.assertEqual(len([s for s in report["spans"] if s["kind"]=="metadata.test"]), 3)
+
 if __name__ == "__main__":
     result = unittest.TextTestRunner(verbosity=2).run(unittest.defaultTestLoader.loadTestsFromTestCase(AdapterContracts))
     if not result.wasSuccessful(): raise SystemExit(1)

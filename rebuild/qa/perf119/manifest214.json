@@ -7,7 +7,15 @@
   "postgresql_cpu": "UNAVAILABLE_UNTIL_ATTESTED_OWNED_BACKEND_PID_COVERAGE",
   "no_runtime_change": true,
   "no_workflow_run": true,
-  "adapter_sha256": "c2d998efdef0e06ed61853ff49593b62b4353bec6f28f79f216632c4e9c1078a",
-  "adapter_tests_sha256": "32858c0752322917b824435c33719b3b39889175153ffc05bd23c12d8f293986",
-  "review_delta": "Checkout16/filterblob:none and exact route-specific journal empty-state; existing six adapter methods identical."
+  "adapter_sha256": "25a7d798c3b0e47685d5c3484eca86692a6446e8156d76cc193a4e5af37455b4",
+  "adapter_tests_sha256": "9b27f088082295a9f0053da8819070b2fa4fa990efaa1ed9d9a4300b83aaa56e",
+  "review_delta": "Profile217: public metadata helper timers only; prior96 full-content checks and eight adapter contracts reused where identical; new pass-through helper test passed.",
+  "native216_proof": {
+    "run": 50498614453,
+    "job": 155816708203,
+    "contentComplete": 96,
+    "total": 96,
+    "cleanup": true
+  },
+  "workload": "Only25 concurrency,28 measured requests; reuse native216 plain/observed5/25."
 }

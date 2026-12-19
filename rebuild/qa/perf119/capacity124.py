@@ -256,6 +256,14 @@ def read_phase(ctx,seeded,seeds,seed_seconds):
   if sys.argv[2]=='observed':
    from request214 import fetch_adapter
    stack.enter_context(fetch_adapter(native_pages,owned_root='/qa108/src',expected_sha256='ac6944948057b5b1fcf9f1b02eb991c8ebe75d41ae766aaf4403996a31aafc19'))
+   from request214 import timed_callable
+   from app import next110_startup as artifact, catalogue_projection111 as projection, health_catalogue as health
+   # Public metadata helpers only. No web/auth/pool hooks or private frame reads.
+   for owner,name,kind in ((artifact,'pinned','artifact.pinned'),
+                           (health.HealthCatalogue,'__init__','metadata.descriptor_construction'),
+                           (projection,'spec','metadata.projection_spec')):
+    stack.enter_context(patch.object(owner,name,timed_callable(getattr(owner,name),kind)))
+
   thread.start()
   try:asyncio.run(http_cases())
   finally:stop.set();thread.join(3);identity_pool118.close_idle()
@@ -263,7 +271,7 @@ def read_phase(ctx,seeded,seeds,seed_seconds):
  assert identity_pool118._ACTIVE==0 and not identity_pool118._IDLE and not getattr(identity_pool118,'_WAITERS',[]),'No identity reservation/ticket may survive completed requests'
  emit('PROFILE214_POOL_STATE',dict(active=identity_pool118._ACTIVE,idle=len(identity_pool118._IDLE),waiters=len(getattr(identity_pool118,'_WAITERS',[])),phase=int(sys.argv[4]),label=sys.argv[2]))
  with ctx['setup'].admin()as c:c.execute('DELETE FROM lajur.sesi WHERE id_hash=ANY(%s)',(owned_sessions,))
- emit('PROFILE214_PHASE_RESULT',dict(status='PROFILE214_DIAGNOSTIC_COMPLETE_REVIEW_METRICS_NOT_AUTOMATIC_RELEASE',seeded={k:len(v)for k,v in seeded.items()},seed_seconds=seed_seconds,checks=checks,pg_before=before_db,pg_after=after_db,peak_connections=max((x['connections']for x in resource_samples),default=0),peak_active=max((x['active']for x in resource_samples),default=0),peak_memory_bytes=max((x['memory']for x in resource_samples),default=0),peak_lock_waits=max((x['lock_waits']for x in resource_samples),default=0),peak_idle_transaction=max((x['idle_tx']for x in resource_samples),default=0),beta_changed=False,full_ci=False,limits=['Owned .5CPU/500MB combines application, PostgreSQL and test client unlike separate hosted services','Two existing human principals, concurrent virtual clients; not100 distinct people/tenants','Canonical legacy journal growth; commercial documents/assets/stock remain the original small fixture, not a mixed million-row workload','Cold means process/metadata first access, not OS cache eviction','Matched One plain+observed20 reads at5 and28 reads at25 virtual concurrency only; not production capacity or identity-timeout fix','No interactive browser, network RTT, real TLS or Rust report proxy claimed','1million/10million and heavy full-module scales remain unmeasured']))
+ emit('PROFILE214_PHASE_RESULT',dict(status='PROFILE214_DIAGNOSTIC_COMPLETE_REVIEW_METRICS_NOT_AUTOMATIC_RELEASE',seeded={k:len(v)for k,v in seeded.items()},seed_seconds=seed_seconds,checks=checks,pg_before=before_db,pg_after=after_db,peak_connections=max((x['connections']for x in resource_samples),default=0),peak_active=max((x['active']for x in resource_samples),default=0),peak_memory_bytes=max((x['memory']for x in resource_samples),default=0),peak_lock_waits=max((x['lock_waits']for x in resource_samples),default=0),peak_idle_transaction=max((x['idle_tx']for x in resource_samples),default=0),beta_changed=False,full_ci=False,limits=['Owned .5CPU/500MB combines application, PostgreSQL and test client unlike separate hosted services','Two existing human principals, concurrent virtual clients; not100 distinct people/tenants','Canonical legacy journal growth; commercial documents/assets/stock remain the original small fixture, not a mixed million-row workload','Cold means process/metadata first access, not OS cache eviction','Matched Only28 observed reads at25; prior96 full-content cases reused; not production capacity or identity-timeout fix','No interactive browser, network RTT, real TLS or Rust report proxy claimed','1million/10million and heavy full-module scales remain unmeasured']))
 
 def inside_read():
  from datetime import date
@@ -303,7 +311,7 @@ def load_variant(label):
 def read_driver():
  assert Path('/qa124/state.json').is_file()
  phases=[]
- for order,(concurrency,label)in enumerate([(n,k)for n in(5,25)for k in('plain','observed')]):
+ for order,(concurrency,label)in enumerate([(25,'observed')]):
   p=subprocess.run([sys.executable,'-B',str(ROOT/'rebuild/qa/perf119/capacity124.py'),
       '--phase',label,str(concurrency),str(order)],capture_output=True,text=True,timeout=90)
   found=[]
@@ -316,7 +324,7 @@ def read_driver():
   phases.append(dict(order=order,label=label,concurrency=concurrency,result=found[0]))
  print('PERF119_FOCUSED_RESULT='+json.dumps(dict(status='PROFILE214_DIAGNOSTIC_COMPLETE_REVIEW_METRICS_NOT_AUTOMATIC_RELEASE',
   phases=phases,runtime=RUNTIME,product_source_identical=True,
-  workload='83110 canonical journals/two companies; same4routes, current140 plain/observed at5/25',
+  workload='83110 canonical journals/two companies; same4routes, current140 observed25 only; earlier96 full-content proofs reused',
   resource_limits=dict(cpu=.5,memory_bytes=500000000,network='none'),
   limits=['Perphase process isolation is identical for bothvariants; do not compare absolute latency with previous137 singleprocess measurements',
           'ASGI full content only; not physical browser/public TLS/Rustnetwork or production capacity',

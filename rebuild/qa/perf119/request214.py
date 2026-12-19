@@ -76,3 +76,19 @@ def phase_cpu(*, owned_manifest=()):
             measured = cpu_delta(before, sample_owned(manifest))
             result["owned_process_cpu"] = {"status": "PARTIAL" if measured["incomplete"] else "MEASURED", **measured}
         result["note"] = "Phase CPU is separate from wall spans; Python includes colocated QA client. Not PostgreSQL CPU unless owned backend coverage is established."
+
+
+def timed_callable(function, kind):
+    """Time only an explicitly selected metadata helper; no argument inspection."""
+    from functools import wraps
+    @wraps(function)
+    def wrapped(*args, **kwargs):
+        observer = CURRENT.get()
+        if observer is None:
+            return function(*args, **kwargs)
+        with observer.span(kind):
+            return function(*args, **kwargs)
+    for name in ("cache_info", "cache_clear", "cache_parameters"):
+        if hasattr(function, name):
+            setattr(wrapped, name, getattr(function, name))
+    return wrapped
