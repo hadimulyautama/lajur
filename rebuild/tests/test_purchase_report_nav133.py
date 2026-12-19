@@ -1,4 +1,4 @@
-"""Exact125 purchasing renderer baseline for sixteen presentation gate combinations."""
+"""Exact125 destinations with explicit report/title deltas across sixteen gate combinations."""
 import importlib.util,os,sys,unittest
 from itertools import product
 from pathlib import Path
@@ -19,6 +19,10 @@ class ReportSeparation(unittest.TestCase):
     for stage,_,_ in expected:
      html,n=re.subn(r'<li><a href="/pembelian/utang"[^>]*>Utang Pemasok</a></li>','',baseline.nav(stage))
      self.assertEqual(n,1)
+     html,titles=re.subn(r'<p class="page-sections-title">Halaman Pembelian</p>','',html)
+     self.assertEqual(titles,1)
+     self.assertIn('aria-label="Halaman Pembelian"',current.nav(stage))
+     self.assertNotIn('<p class="page-sections-title">',current.nav(stage))
      self.assertEqual(current.nav(stage),html)
  def test_catalogue_keeps_supplier_debt_and_general_journal_urls(self):
   descriptors={row[0]:row[4]for row in report_catalog_web.DESCRIPTORS}
