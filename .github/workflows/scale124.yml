@@ -6,7 +6,7 @@ permissions:
   contents: read
 jobs:
   capacity-only:
-    if: github.repository == 'hadimulyautama/lajur' && github.event.repository.private && github.ref == 'refs/heads/diag/perf-scale124'
+    if: github.repository == 'hadimulyautama/lajur' && github.event_name == 'push' && github.ref == 'refs/heads/diag/perf-scale124'
     runs-on: ubuntu-24.04
     timeout-minutes: 18
     env:
