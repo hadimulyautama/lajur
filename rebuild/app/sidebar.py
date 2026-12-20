@@ -55,6 +55,7 @@ NAVIGATION_SCRIPT=r'''<script>(()=>{
  if(!nav)return;
  let path=location.pathname;
  if(path.startsWith('/biaya-terutang')||path==='/kas-bank/biaya')path='/biaya';
+ if(path==='/pembelian-aset'||path.startsWith('/pembelian-aset/')||path==='/penawaran-aset'||path.startsWith('/penawaran-aset/'))path='/pembelian';
  const links=[...nav.querySelectorAll('a[href]')];
  const hasManual=links.some(a=>a.getAttribute('href')==='/jurnal-manual');
  // General report URLs keep their existing handlers; only the menu selection changes.

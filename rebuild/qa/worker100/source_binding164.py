@@ -30,6 +30,31 @@ def verify_binding_artifact(head,review_base):
  assert git("rev-parse",artifact+"^")==review_base
  assert paths(review_base,artifact)=={BINDING_PATH}
  assert git("rev-parse",head+":"+BINDING_PATH)==git("rev-parse",artifact+":"+BINDING_PATH)
+RELEASE140="cadd16f42f113be3881f2ac7022847c59b96c3c6"
+RELEASE140_TREE="449b6c1954587b4a0cbc380ce4f3d803c1b8f959"
+PURCHASING222_BLOBS={'frontend/src/purchasing-entry/Mount222.test.tsx': '64bf770f779d36984926bc849934d6b619367bfe', 'frontend/src/purchasing-entry/PurchaseEntry.tsx': 'ac0f0196266b27e1fe21623c9fe553518c9ae067', 'frontend/src/purchasing-entry/main.tsx': 'ecd032908ad92ad721452537ed888d52b0c6a31c', 'frontend/src/purchasing-entry/model.ts': '295e08293342cb2ea86e387797ae1d80da71923b', 'frontend/src/purchasing-entry/purchase-entry.css': '726d8ee3ed747795adbcd896229f572b09d20f62', 'frontend/vite.config.ts': 'b49b3abfa68e0a25e7a9ff052cc8f3ace80be3f1', 'rebuild/app/frontend_assets.py': '16f05f935e5c845cd1f4faaeb869184cd0974da1', 'rebuild/app/pengadaan67_web.py': '7e0f71f1b720f6a7f8db98bbf4850f89b80e5e95', 'rebuild/app/purchase_entry221.py': 'b5f374e91015ac9a1af2d0cd8e957d02f4f6994f', 'rebuild/app/sidebar.py': 'd53153c9b2706026627c43668696a977a611977d', 'rebuild/app/web.py': 'f65001093b6bf68476882fa10c910679456bb87d', 'rebuild/qa/penjualan_ux/compiled_delta.py': '1afec940e9e3b23f5391896bb9f95fd4baaa6de0', 'rebuild/qa/penjualan_ux/purchasing_entry222.py': '27479bf510c42e52c529f6c3ca577325f50fa321'}
+def verify_ui213(head):
+ assert paths(RELEASE138,head)==set(UI_BLOBS)|{BINDING_PATH}
+ for path,blob in UI_BLOBS.items():
+  assert git("rev-parse",head+":"+path)==blob
+ verify_binding_artifact(head,UI_REVIEW_BASE)
+def verify_purchasing222(head):
+ assert git("rev-parse",RELEASE140+"^{tree}")==RELEASE140_TREE
+ verify_ui213(RELEASE140)
+ assert paths(RELEASE140,head)==set(PURCHASING222_BLOBS)|{BINDING_PATH}
+ for path,blob in PURCHASING222_BLOBS.items():
+  assert git("rev-parse",head+":"+path)==blob
+ verify_binding_artifact(head,RELEASE140)
+PURCHASING222_REVIEWED="2d8e1fbd73af33d8418431498e675ef13ffdb766"
+PURCHASING222_FIXTURE_BLOBS={'rebuild/tests/test_pengadaan67_web.py': '3bfd124375168e34c56ffdaa7f32cf93272e2b25', 'rebuild/app/purchase_entry221.py': 'b154b0b065d009557d191dd2a7619af4b3de4717'}
+def verify_purchasing222_fixture(head):
+ # Preserve the original exact product proof, then accept only the reviewed
+ # filtered-request fixture and missing-company response fixes with an immutable seal.
+ verify_purchasing222(PURCHASING222_REVIEWED)
+ assert paths(PURCHASING222_REVIEWED,head)==set(PURCHASING222_FIXTURE_BLOBS)|{BINDING_PATH}
+ for path,blob in PURCHASING222_FIXTURE_BLOBS.items():
+  assert git("rev-parse",head+":"+path)==blob
+ verify_binding_artifact(head,PURCHASING222_REVIEWED)
 def verify():
  head=os.environ["HEAD"]
  assert os.environ["BASE"]==BASE
@@ -47,9 +72,12 @@ def verify():
   assert git("rev-parse",RELEASE138+":"+path)==blob
  verify_binding_artifact(RELEASE138,SALES_BINDING_REVIEW_BASE)
  subprocess.run(["git","merge-base","--is-ancestor",RELEASE138,head],check=True)
- assert paths(RELEASE138,head)==set(UI_BLOBS)|{BINDING_PATH}
- for path,blob in UI_BLOBS.items():
-  assert git("rev-parse",head+":"+path)==blob
- verify_binding_artifact(head,UI_REVIEW_BASE)
+ if head!=RELEASE140 and subprocess.run(["git","merge-base","--is-ancestor",RELEASE140,head],stdout=subprocess.DEVNULL,stderr=subprocess.DEVNULL).returncode==0:
+  if head!=PURCHASING222_REVIEWED and subprocess.run(["git","merge-base","--is-ancestor",PURCHASING222_REVIEWED,head],stdout=subprocess.DEVNULL,stderr=subprocess.DEVNULL).returncode==0:
+   verify_purchasing222_fixture(head)
+  else:
+   verify_purchasing222(head)
+ else:
+  verify_ui213(head)
  # The existing native worker, catalogue and browser checks still run afterward.
 if __name__=="__main__":verify()
