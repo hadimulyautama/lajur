@@ -1,0 +1,39 @@
+name: Lajur — public base143 canonical purchase metadata only
+on:
+  pull_request:
+    types: [opened, synchronize, reopened]
+    paths:
+      - '.github/workflows/purchasing227-native.yml'
+      - 'rebuild/qa/purchasing227/**'
+permissions:
+  contents: read
+concurrency:
+  group: purchasing227-${{ github.event.pull_request.number }}
+  cancel-in-progress: false
+jobs:
+  base143-canonical-metadata:
+    if: >-
+      github.repository == 'hadimulyautama/lajur' &&
+      github.event.repository.private == false &&
+      github.event.pull_request.base.sha == '61987679d5485f014bedbe7dcd69594394bddddf' &&
+      github.event.pull_request.base.ref == 'diag/worker-metadata100' &&
+      github.event.pull_request.head.repo.full_name == 'hadimulyautama/lajur' &&
+      github.event.pull_request.head.repo.private == false &&
+      github.event.pull_request.head.ref == 'qa/purchasing227-native'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          ref: ${{ github.event.pull_request.head.sha }}
+          fetch-depth: 2
+          persist-credentials: false
+      - name: Only new harness boundary checks
+        run: python3 -B rebuild/qa/purchasing227/test_boundary.py
+      - name: Genuine owned PG18.7 and baseline76 source metadata
+        env:
+          CANDIDATE_SHA: ${{ github.event.pull_request.head.sha }}
+        run: python3 -B rebuild/qa/purchasing227/native.py
+      - name: Verify exact owned resource cleanup
+        if: always()
+        run: python3 -B rebuild/qa/purchasing227/native.py --cleanup
