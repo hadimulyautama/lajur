@@ -18,6 +18,53 @@ class OwnedBinding:
     ca:str
     sslmode:str="verify-full"
 
+def _owned_directory(path):
+    """Open each directory from / without following symlinks or unsafe owners."""
+    if not path.is_absolute() or ".." in path.parts:
+        raise FixtureHeld("Absolute unaliased fixture directory required")
+    flags=os.O_RDONLY|os.O_DIRECTORY|os.O_NOFOLLOW|os.O_CLOEXEC
+    fd=None
+    try:
+        fd=os.open("/",flags)
+        for part in ("",)+path.parts[1:]:
+            if part:
+                child=os.open(part,flags,dir_fd=fd)
+                os.close(fd);fd=child
+            info=os.fstat(fd);mode=stat.S_IMODE(info.st_mode)
+            if info.st_uid not in (0,os.getuid()):
+                raise FixtureHeld("Foreign fixture directory ancestor")
+            if mode&0o022 and not mode&stat.S_ISVTX:
+                raise FixtureHeld("Mutable fixture directory ancestor")
+        info=os.fstat(fd)
+        if info.st_uid!=os.getuid() or stat.S_IMODE(info.st_mode)!=0o700:
+            raise FixtureHeld("Private owned fixture directory required")
+        result=fd;fd=None
+        return result
+    except OSError:
+        raise FixtureHeld("Unsafe or unavailable fixture directory") from None
+    finally:
+        if fd is not None:os.close(fd)
+
+def _owned_bytes(directory,name,limit,*,receipt=False):
+    """Use the trusted directory FD for bounded receipt and CA reads."""
+    fd=None
+    try:
+        fd=os.open(name,os.O_RDONLY|os.O_NOFOLLOW|os.O_CLOEXEC|os.O_NONBLOCK,dir_fd=directory)
+        info=os.fstat(fd);mode=stat.S_IMODE(info.st_mode)
+        if not stat.S_ISREG(info.st_mode) or info.st_uid!=os.getuid():
+            raise FixtureHeld("Owned regular fixture file required")
+        if (receipt and mode!=0o600) or (not receipt and mode&0o022):
+            raise FixtureHeld("Exposed or mutable fixture file")
+        if info.st_size>limit:raise FixtureHeld("Unexpected fixture file size")
+        with os.fdopen(fd,"rb")as stream:
+            fd=None;raw=stream.read(limit+1)
+        if len(raw)>limit:raise FixtureHeld("Unexpected fixture file size")
+        return raw
+    except OSError:
+        raise FixtureHeld("Unsafe or unavailable fixture file") from None
+    finally:
+        if fd is not None:os.close(fd)
+
 def validate(values, receipt_path, *, approved_workflow_ref, candidate_sha):
     def need(ok, message):
         if not ok: raise FixtureHeld(message)
@@ -29,31 +76,30 @@ def validate(values, receipt_path, *, approved_workflow_ref, candidate_sha):
     run=values.get("GITHUB_RUN_ID",""); attempt=values.get("GITHUB_RUN_ATTEMPT","")
     need(run.isdigit() and attempt.isdigit(),"Missing run identity")
     path=Path(receipt_path)
-    need(path.is_absolute() and not path.is_symlink() and path.is_file(),"Owned receipt required")
+    need(path.is_absolute() and ".." not in path.parts,"Absolute unaliased receipt required")
     parent=path.parent
-    need(not parent.is_symlink() and parent.is_dir(),"Unsafe fixture root")
-    for target,mode in ((parent,0o700),(path,0o600)):
-        s=target.stat()
-        need(s.st_uid==os.getuid() and stat.S_IMODE(s.st_mode)==mode,"Foreign or exposed fixture receipt")
-    need(path.stat().st_size<=16384,"Unexpected receipt size")
     def unique(pairs):
         result={}
         for k,v in pairs:
             need(k not in result,"Duplicate receipt key")
             result[k]=v
         return result
-    data=json.loads(path.read_text(),object_pairs_hook=unique)
-    keys={"kind","run_id","attempt","candidate","fixture","host","database","identity_role","ca","ca_sha256","sslmode"}
-    need(type(data)is dict and set(data)==keys,"Wrong receipt contract")
-    need(data["kind"]=="owned_fullapp_fixture256_proposal","Wrong receipt kind")
-    need((data["run_id"],data["attempt"],data["candidate"])==(run,attempt,candidate_sha),"Stale/foreign fixture")
-    need(data["fixture"]=="lajur-app256-"+run+"-"+attempt,"Wrong owned fixture name")
-    need(data["host"]=="localhost" and data["database"]=="postgres" and data["identity_role"]=="lajur_pilot_identity","Wrong loopback identity target")
-    need(data["sslmode"]=="verify-full","TLS verification required")
-    ca=Path(data["ca"])
-    need(ca.is_absolute() and not ca.is_symlink() and ca.is_file() and ca.parent.resolve()==parent.resolve(),"CA must belong to owned fixture")
-    need(ca.stat().st_size<=65536 and hashlib.sha256(ca.read_bytes()).hexdigest()==data["ca_sha256"],"CA mismatch")
-    need(values.get("LAJUR_DB_HOST")==data["host"] and values.get("LAJUR_DB_NAME")==data["database"] and values.get("LAJUR_DB_USER")==data["identity_role"] and values.get("LAJUR_DB_CA")==str(ca),"Caller/receipt mismatch")
+    directory=_owned_directory(parent)
+    try:
+        data=json.loads(_owned_bytes(directory,path.name,16384,receipt=True),object_pairs_hook=unique)
+        keys={"kind","run_id","attempt","candidate","fixture","host","database","identity_role","ca","ca_sha256","sslmode"}
+        need(type(data)is dict and set(data)==keys,"Wrong receipt contract")
+        need(data["kind"]=="owned_fullapp_fixture256_proposal","Wrong receipt kind")
+        need((data["run_id"],data["attempt"],data["candidate"])==(run,attempt,candidate_sha),"Stale/foreign fixture")
+        need(data["fixture"]=="lajur-app256-"+run+"-"+attempt,"Wrong owned fixture name")
+        need(data["host"]=="localhost" and data["database"]=="postgres" and data["identity_role"]=="lajur_pilot_identity","Wrong loopback identity target")
+        need(data["sslmode"]=="verify-full","TLS verification required")
+        ca=Path(data["ca"])
+        need(ca.is_absolute() and ".." not in ca.parts and ca.parent==parent,"CA must belong to owned fixture")
+        need(hashlib.sha256(_owned_bytes(directory,ca.name,65536)).hexdigest()==data["ca_sha256"],"CA mismatch")
+        need(values.get("LAJUR_DB_HOST")==data["host"] and values.get("LAJUR_DB_NAME")==data["database"] and values.get("LAJUR_DB_USER")==data["identity_role"] and values.get("LAJUR_DB_CA")==str(ca),"Caller/receipt mismatch")
+    finally:
+        os.close(directory)
     password=values.get("LAJUR_DB_PASSWORD","")
     need(type(password)is str and 16<=len(password)<=256 and not any(c in password for c in "\x00\r\n"),"Missing synthetic role credential")
     return OwnedBinding(data["host"],data["database"],data["identity_role"],password,str(ca))
