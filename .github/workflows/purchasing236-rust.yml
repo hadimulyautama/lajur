@@ -1,0 +1,59 @@
+name: Lajur — changed purchase-default Rust DTO only
+on:
+  pull_request:
+    types: [opened, synchronize, reopened]
+    paths:
+      - '.github/workflows/purchasing236-rust.yml'
+      - 'backend/tests/purchase_defaults236.rs'
+      - 'rebuild/qa/purchasing236/**'
+permissions:
+  contents: read
+concurrency:
+  group: purchasing236-${{ github.event.pull_request.number }}
+  cancel-in-progress: false
+jobs:
+  defaults-contract:
+    if: >-
+      github.repository == 'hadimulyautama/lajur' &&
+      github.event.repository.private == false &&
+      github.event.pull_request.base.sha == '4465c118b621b91039902b960084e8f17edb652b' &&
+      github.event.pull_request.base.ref == 'review/purchasing236-product' &&
+      github.event.pull_request.head.repo.full_name == 'hadimulyautama/lajur' &&
+      github.event.pull_request.head.repo.private == false &&
+      github.event.pull_request.head.ref == 'qa/purchasing236-rust'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          ref: ${{ github.event.pull_request.head.sha }}
+          fetch-depth: 2
+          persist-credentials: false
+      - name: Validate exact candidate and new QA scope
+        env:
+          CANDIDATE_SHA: ${{ github.event.pull_request.head.sha }}
+        run: python3 -B rebuild/qa/purchasing236/check_source.py
+      - name: Compile changed DTO and run only its new integration contracts
+        run: |
+          name="lajur-p236-$GITHUB_RUN_ID-$GITHUB_RUN_ATTEMPT"
+          docker run --rm --name "$name" --label "lajur.qa.owner=$name" --cpus 2 --memory 4g \
+            --mount "type=bind,source=$GITHUB_WORKSPACE,target=/src,readonly" -w /src/backend \
+            -e CARGO_BUILD_JOBS=2 -e CARGO_TARGET_DIR=/tmp/lajur-p236-target \
+            docker.io/library/rust@sha256:b36c246742b4d323472588f789601be34eb4af053255e2af53969078ee8dcec7 \
+            sh -c 'rustc --version && cargo test --locked --features channel --test purchase_defaults236 -- --nocapture'
+      - name: Verify owned Rust fixture cleanup
+        if: always()
+        run: |
+          python3 - <<'PY_CLEAN'
+          import os,re,subprocess,json
+          a,b=os.environ["GITHUB_RUN_ID"],os.environ["GITHUB_RUN_ATTEMPT"]
+          assert a.isdigit() and b.isdigit()
+          name="lajur-p236-"+a+"-"+b
+          r=subprocess.run(["docker","container","inspect",name],capture_output=True,text=True)
+          if r.returncode==0:
+              item=json.loads(r.stdout)[0]
+              assert item["Config"]["Labels"]["lajur.qa.owner"]==name
+              subprocess.run(["docker","rm","-f","-v",name],check=True,capture_output=True)
+          assert subprocess.run(["docker","container","inspect",name],capture_output=True).returncode!=0
+          print("PURCHASING236_CLEANUP=VERIFIED_NO_OWNED_CONTAINER_OR_VOLUMES")
+          PY_CLEAN

@@ -1,0 +1,6 @@
+# Changed Rust read DTO only; not full runtime/release QA
+Exact parent4465c118b621b91039902b960084e8f17edb652b is the newly owner-approved27-file non-host product snapshot. Four new QA paths only. Cargo/model/lock Git blobs are pinned.
+The actual public Order/PurchaseDefaults types are compiled and deserialized, with legacy optional fields, explicit setup-required state, roundtrip and malformed/undeclared shape rejection. These are3 new integration contracts, not a replacement DTO. No database/auth/tenant authorization claim is made by JSON typing.
+Reuse source-identical frontend/typegen/model evidence and native15+financial7; no old suite is selected. cargo test --test selects only this new integration target, featurechannel; runtime SQL/HTTP/TLS are still pending.
+The pinned official Rust image and2CPU/4GB limits are reused from the repository's existing Rust QA profile. One standard public ubuntu job,10m bound, no cache/artifact upload, no volume, no extra budget/service. Source checkout mounted readonly, only backend is compiled. No protected host is opened/copied/mounted as an app or changed; no file://, alternate auth, registry bypass or fake runner context.
+No runtime/source77/24-route/browser/recovery or complete Beranda claim. Do not deploy this draft. No Beta data or branch release change.
