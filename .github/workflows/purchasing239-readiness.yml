@@ -1,0 +1,44 @@
+name: Lajur — registered77 metadata dispatch and paid-DP delta
+on:
+  pull_request:
+    types: [opened, synchronize, reopened]
+    paths:
+      - '.github/workflows/purchasing239-readiness.yml'
+      - 'rebuild/qa/purchasing239/**'
+      - 'backend/migrations/pending_purchase_default_guards77.sql'
+      - 'rebuild/tools/purchasing77_source.py'
+      - 'rebuild/contracts/purchasing237_catalogue.json'
+      - 'rebuild/app/purchasing77*'
+      - 'rebuild/app/next110_startup.py'
+permissions:
+  contents: read
+concurrency:
+  group: purchasing239-${{ github.event.pull_request.number }}
+  cancel-in-progress: false
+jobs:
+  source-bridge:
+    if: >-
+      github.repository == 'hadimulyautama/lajur' &&
+      github.event.repository.private == false &&
+      github.event.pull_request.base.sha == '4465c118b621b91039902b960084e8f17edb652b' &&
+      github.event.pull_request.base.ref == 'review/purchasing236-product' &&
+      github.event.pull_request.head.repo.full_name == 'hadimulyautama/lajur' &&
+      github.event.pull_request.head.repo.private == false &&
+      github.event.pull_request.head.ref == 'qa/purchasing239-readiness'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          ref: ${{ github.event.pull_request.head.sha }}
+          fetch-depth: 3
+          persist-credentials: false
+      - name: New catalogue boundary only
+        run: python3 -B rebuild/qa/purchasing239/test_boundary.py
+      - name: Verify registered77 metadata dispatch and one canonical paid DP
+        env:
+          CANDIDATE_SHA: ${{ github.event.pull_request.head.sha }}
+        run: python3 -B rebuild/qa/purchasing239/native.py
+      - name: Verify exact owned fixture cleanup
+        if: always()
+        run: python3 -B rebuild/qa/purchasing239/native.py --cleanup
