@@ -1,0 +1,1 @@
+Genuine scoped Actions factory only. New native asset-before-invoice delta; not an application release. Never run locally or against hosted data. The immutable76 factory and cleanup labels are unchanged. Keep DP Goods153 proof frozen; no full CI or partial release.
