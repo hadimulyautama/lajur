@@ -1,0 +1,39 @@
+name: Lajur — one new paid-DP financial delta on public base143
+on:
+  pull_request:
+    types: [opened, synchronize, reopened]
+    paths:
+      - '.github/workflows/purchasing233-financial.yml'
+      - 'rebuild/qa/purchasing233/**'
+permissions:
+  contents: read
+concurrency:
+  group: purchasing233-${{ github.event.pull_request.number }}
+  cancel-in-progress: false
+jobs:
+  paid-dp-native:
+    if: >-
+      github.repository == 'hadimulyautama/lajur' &&
+      github.event.repository.private == false &&
+      github.event.pull_request.base.sha == '9ea44c8ea5f72fce00c42836fe018bc34e250e91' &&
+      github.event.pull_request.base.ref == 'qa/purchasing228-defaults' &&
+      github.event.pull_request.head.repo.full_name == 'hadimulyautama/lajur' &&
+      github.event.pull_request.head.repo.private == false &&
+      github.event.pull_request.head.ref == 'qa/purchasing233-financial'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          ref: ${{ github.event.pull_request.head.sha }}
+          fetch-depth: 4
+          persist-credentials: false
+      - name: Validate new isolated financial scope
+        run: python3 -B rebuild/qa/purchasing233/test_boundary.py
+      - name: New paid DP and known financial nonce only
+        env:
+          CANDIDATE_SHA: ${{ github.event.pull_request.head.sha }}
+        run: python3 -B rebuild/qa/purchasing233/native.py
+      - name: Verify exact owned cleanup
+        if: always()
+        run: python3 -B rebuild/qa/purchasing233/native.py --cleanup
