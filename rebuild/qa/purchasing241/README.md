@@ -1,0 +1,3 @@
+# Native Purchasing policy core only
+
+Six-file candidate on4465. One public standard ubuntu20m job and immutable76 PG18.7 socket-only .5CPU500MB owned factory. No old G1 or UI suite runs; new source binding is mandatory. Typed metadata RPC, actual canonical source/finance paths, replay, audit, tenant, lock wait and stale RR are the only scope. Source77 is unregistered and no application/host/browser/installer/release claim is made. New UI has separate private Node22 TSC/DOM evidence, not a mounted Settings API. No new role/raw grant, no app/login/writer body edit, no budget/service/cache/artifact upload/fullCI or Beta data. Cleanup exact labeled container/volume/image in finally and a second always step.
