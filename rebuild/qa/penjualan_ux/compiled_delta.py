@@ -141,6 +141,8 @@ async def verify(repo,out):
       finally:await context.close()
     from page_titles213 import verify as verify_page_titles
     await verify_page_titles(browser,root,origin,pages,checks,errors,blocked,header)
+    from purchasing_entry222 import verify as verify_purchasing_entry222
+    await verify_purchasing_entry222(browser,root,origin,pages,checks,errors,blocked)
    finally:await browser.close()
  finally:server.shutdown();server.server_close();thread.join(timeout=5)
  need(not errors and not blocked,'Browser errors or unapproved requests')

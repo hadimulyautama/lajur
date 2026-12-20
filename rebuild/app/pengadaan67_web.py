@@ -73,6 +73,12 @@ def _render_form(request,active,ident,values,record=None,*,source=None,**kwargs)
 
 @router.get(domain.BASE)
 def listing(request:Request,tab:str='penawaran',q:str='',status:str='semua'):
+    if not request.query_params:
+        from . import purchase_entry221 as entry
+        active=web._session(request)
+        rows=entry.options()
+        if not rows:raise HTTPException(404,'Pembelian tidak tersedia.')
+        return response(entry.render(active,rows),active)
     if not gate.enabled():
         from .pembelian_web import session_for
         session_for(request)
