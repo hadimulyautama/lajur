@@ -1,0 +1,40 @@
+name: Lajur — candidate77 catalogue and DDL rollback only
+on:
+  pull_request:
+    types: [opened, synchronize, reopened]
+    paths:
+      - '.github/workflows/purchasing237-catalogue.yml'
+      - 'rebuild/qa/purchasing237/**'
+      - 'backend/migrations/pending_purchase_default_guards77.sql'
+permissions:
+  contents: read
+concurrency:
+  group: purchasing237-${{ github.event.pull_request.number }}
+  cancel-in-progress: false
+jobs:
+  defaults-catalogue:
+    if: >-
+      github.repository == 'hadimulyautama/lajur' &&
+      github.event.repository.private == false &&
+      github.event.pull_request.base.sha == '4465c118b621b91039902b960084e8f17edb652b' &&
+      github.event.pull_request.base.ref == 'review/purchasing236-product' &&
+      github.event.pull_request.head.repo.full_name == 'hadimulyautama/lajur' &&
+      github.event.pull_request.head.repo.private == false &&
+      github.event.pull_request.head.ref == 'qa/purchasing237-catalogue'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          ref: ${{ github.event.pull_request.head.sha }}
+          fetch-depth: 3
+          persist-credentials: false
+      - name: New catalogue boundary only
+        run: python3 -B rebuild/qa/purchasing237/test_boundary.py
+      - name: Capture closed source and candidate metadata and rollback
+        env:
+          CANDIDATE_SHA: ${{ github.event.pull_request.head.sha }}
+        run: python3 -B rebuild/qa/purchasing237/native.py
+      - name: Verify exact owned fixture cleanup
+        if: always()
+        run: python3 -B rebuild/qa/purchasing237/native.py --cleanup
