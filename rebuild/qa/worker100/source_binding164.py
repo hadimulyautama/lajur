@@ -45,6 +45,16 @@ def verify_purchasing222(head):
  for path,blob in PURCHASING222_BLOBS.items():
   assert git("rev-parse",head+":"+path)==blob
  verify_binding_artifact(head,RELEASE140)
+PURCHASING222_REVIEWED="2d8e1fbd73af33d8418431498e675ef13ffdb766"
+PURCHASING222_FIXTURE_BLOBS={'rebuild/tests/test_pengadaan67_web.py': '3bfd124375168e34c56ffdaa7f32cf93272e2b25', 'rebuild/app/purchase_entry221.py': 'b154b0b065d009557d191dd2a7619af4b3de4717'}
+def verify_purchasing222_fixture(head):
+ # Preserve the original exact product proof, then accept only the reviewed
+ # filtered-request fixture and missing-company response fixes with an immutable seal.
+ verify_purchasing222(PURCHASING222_REVIEWED)
+ assert paths(PURCHASING222_REVIEWED,head)==set(PURCHASING222_FIXTURE_BLOBS)|{BINDING_PATH}
+ for path,blob in PURCHASING222_FIXTURE_BLOBS.items():
+  assert git("rev-parse",head+":"+path)==blob
+ verify_binding_artifact(head,PURCHASING222_REVIEWED)
 def verify():
  head=os.environ["HEAD"]
  assert os.environ["BASE"]==BASE
@@ -63,7 +73,10 @@ def verify():
  verify_binding_artifact(RELEASE138,SALES_BINDING_REVIEW_BASE)
  subprocess.run(["git","merge-base","--is-ancestor",RELEASE138,head],check=True)
  if head!=RELEASE140 and subprocess.run(["git","merge-base","--is-ancestor",RELEASE140,head],stdout=subprocess.DEVNULL,stderr=subprocess.DEVNULL).returncode==0:
-  verify_purchasing222(head)
+  if head!=PURCHASING222_REVIEWED and subprocess.run(["git","merge-base","--is-ancestor",PURCHASING222_REVIEWED,head],stdout=subprocess.DEVNULL,stderr=subprocess.DEVNULL).returncode==0:
+   verify_purchasing222_fixture(head)
+  else:
+   verify_purchasing222(head)
  else:
   verify_ui213(head)
  # The existing native worker, catalogue and browser checks still run afterward.
