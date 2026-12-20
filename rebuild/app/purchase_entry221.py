@@ -2,6 +2,7 @@
 from html import escape
 import json
 from uuid import UUID
+from fastapi import HTTPException
 from . import frontend_assets
 
 def options():
@@ -20,6 +21,7 @@ def options():
     return rows
 
 def config(active, rows):
+    if active[1] is None:raise HTTPException(403, 'Perusahaan tidak tersedia.')
     return dict(actor_id=str(UUID(str(active[0]))),company_id=str(UUID(str(active[1]))),
                 choices=[dict(id=x['id'],read=x['read'],href=x['href'])for x in rows])
 
