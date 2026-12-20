@@ -1,4 +1,5 @@
 """Received-and-invoiced purchases through the same authenticated staff entry points."""
+from . import purchasing_lifecycle226 as lifecycle
 from .navigasi_halaman import halaman
 from . import daftar_transaksi_mobile as mobile
 from .list_paging import size as list_size,offset as list_offset,page as list_page,history_sql,history_controls,window as list_window
@@ -328,7 +329,7 @@ def detail(request:Request,ident:UUID,bayar_page:int=1):
             text(i['akun_persediaan'])+' · '+text(i['nama_aset']),domain.money(i['nilai'])+tax_ui.item_snapshot(i)],labels=('Barang','Jumlah input / dasar','Akun persediaan','Nilai persediaan / PPN'),
             row_key='purchase-item:'+str(ident)+':'+str(i['produk']))for i in s['item'])
         history=''.join('<p>'+waktu_tampil(at)+' · <a href="'+BASE+'/'+str(old)+'">Sumber</a> → <a href="'+BASE+'/'+str(inv)+'">Pembalik</a> → <a href="'+BASE+'/'+str(rep)+'">Pengganti</a></p>' for old,inv,rep,at in lineage)
-        return mobile.STYLE+'<div class="inventory purchase-detail"><section class="panel"><h2>'+text(row['nomor'])+' · versi '+str(row['versi'])+'</h2><nav class="purchase-actions" aria-label="Tindakan pembelian">'+actions+'</nav>'+('<p class="notice">'+text(reason)+'</p>' if reason else '')+links+payment_html+source_summary(row)+tax_ui.summary(s)+'<p>Referensi: '+text(row['referensi'] or '—')+'</p>'+table('Barang saat dicatat',('Barang','Jumlah input / dasar','Akun persediaan','Nilai persediaan / PPN'),rows).replace('<table>','<table data-record-list>',1)+'<p><a href="/jurnal/'+str(row['jurnal'])+'">Buka jurnal</a></p><h2>Riwayat</h2>'+history+('<p><a href="'+BASE+'/'+str(row['pembalik'])+'">Buka pembalik</a></p>' if row['pembalik'] else '')+'<p>Dicatat '+waktu_tampil(row['waktu'])+'. Identitas dan nilai saat pencatatan dipertahankan.</p></section></div>'+mobile.SCRIPT
+        return mobile.STYLE+'<div class="inventory purchase-detail"><section class="panel"><h2>'+text(row['nomor'])+' · versi '+str(row['versi'])+'</h2><nav class="purchase-actions" aria-label="Tindakan pembelian">'+actions+'</nav>'+('<p class="notice">'+text(reason)+'</p>' if reason else '')+links+payment_html+lifecycle.direct_invoice_notice()+source_summary(row)+tax_ui.summary(s)+'<p>Referensi: '+text(row['referensi'] or '—')+'</p>'+table('Barang saat dicatat',('Barang','Jumlah input / dasar','Akun persediaan','Nilai persediaan / PPN'),rows).replace('<table>','<table data-record-list>',1)+'<p><a href="/jurnal/'+str(row['jurnal'])+'">Buka jurnal</a></p><h2>Riwayat</h2>'+history+('<p><a href="'+BASE+'/'+str(row['pembalik'])+'">Buka pembalik</a></p>' if row['pembalik'] else '')+'<p>Dicatat '+waktu_tampil(row['waktu'])+'. Identitas dan nilai saat pencatatan dipertahankan.</p></section></div>'+mobile.SCRIPT
     return web._stream_page('Detail pembelian',active,request,load,'<section class="panel"><h2>Informasi pembelian</h2><p>Menyiapkan dokumen, tindakan dan riwayat…</p></section>',fixed=header())
 
 

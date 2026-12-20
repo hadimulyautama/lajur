@@ -86,7 +86,7 @@ def listing(request:Request,tab:str='penawaran',q:str='',status:str='semua'):
     active=active_session(request)
     if tab not in('penawaran','pemesanan')or len(q)>160 or status not in('semua',*domain.STATES):raise HTTPException(422,'Filter Pembelian tidak sah.')
     kind='penawaran'if tab=='penawaran'else'pesanan';number=list_page();count=size();headers=('Nomor','Pemasok','Tanggal','Nilai komersial','Status')
-    fixed=view.STYLE+view.nav(tab)+'<div class="actions">'+view.link(domain.BASE+'/baru?jenis='+kind,'Tambah '+view.title(kind))+'</div><form method="get">'+view.hidden('tab',tab)+'<label>Cari nomor, pemasok atau barang<input name="q" maxlength="160" value="'+view.h(q)+'"></label><label>Status<select name="status">'+''.join('<option value="'+view.h(key)+'"'+(' selected'if key==status else'')+'>'+view.h(label)+'</option>'for key,label in(('semua','Semua status'),*domain.STATES.items()))+'</select></label><button>Tampilkan</button></form>'
+    fixed=view.STYLE+view.nav(tab)+view.listing_actions(kind)+'<form method="get">'+view.hidden('tab',tab)+'<label>Cari nomor, pemasok atau barang<input name="q" maxlength="160" value="'+view.h(q)+'"></label><label>Status<select name="status">'+''.join('<option value="'+view.h(key)+'"'+(' selected'if key==status else'')+'>'+view.h(label)+'</option>'for key,label in(('semua','Semua status'),*domain.STATES.items()))+'</select></label><button>Tampilkan</button></form>'
     def load():
         with web._principal(active,read_snapshot=True)as conn:
             verify(conn);data=domain.listing(conn,kind,q=q,status=status,page=number,size=count)

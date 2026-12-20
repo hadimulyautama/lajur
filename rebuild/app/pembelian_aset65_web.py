@@ -8,6 +8,8 @@ from fastapi import APIRouter,Depends,HTTPException,Request
 from fastapi.responses import RedirectResponse,JSONResponse
 from . import web,aset_gate62 as gate,aset_startup65 as spec,aset_startup66 as tax_spec,aset_ui_web as ui
 from . import pembelian_aset65 as domain,pembelian_aset65_ui as view
+from . import purchase_form_defaults225 as account_defaults,purchase_defaults224 as default_errors
+from . import purchasing_lifecycle226 as lifecycle
 from . import pembelian_dokumen as documents,pembelian_dokumen_form as form,pembelian_dokumen_ui as editor
 from urllib.parse import parse_qsl
 from starlette.datastructures import FormData
@@ -76,8 +78,9 @@ def commercial_form(request,active,ident,values,record,*,error='',field='',uncer
     elif suppliers is None:
         suppliers=dict(items=[],more=False)
         if values['raw']['pemasok']:suppliers['items']=[dict(value=values['raw']['pemasok'],label='Pemasok semula — periksa hasil permintaan')]
-    stage='penawaran'if values['jenis']=='penawaran'else'pemesanan'
-    return response(view.nav(stage,ident if record else None)+('<p class="asset-note">'+view.h(notice)+'</p>'if notice else'')+editor.editor(ident,values,suppliers,record,error=error,field=field,uncertain=uncertain),active,code)
+    stage=lifecycle.commercial_stage(values['jenis'])
+    pending=lifecycle.direct_asset_pending_notice()if values['jenis']=='pembelian'and record is None else''
+    return response(view.nav(stage,ident if record else None)+pending+('<p class="asset-note">'+view.h(notice)+'</p>'if notice else'')+editor.editor(ident,values,suppliers,record,error=error,field=field,uncertain=uncertain),active,code)
 
 
 @router.get(domain.BASE)
@@ -167,7 +170,7 @@ def save_document(request:Request,ident:UUID,data=Depends(submitted_form)):
     except psycopg.Error as exc:
         uncertain=isinstance(exc,psycopg.OperationalError)
         return commercial_form(request,active,ident,values,record,error='Hasil belum pasti; periksa permintaan yang sama.'if uncertain else'Dokumen ditahan; periksa versi, pemasok dan isian. Tidak ada perubahan sebagian.',uncertain=uncertain,code=503 if uncertain else 409)
-    return redirected(ident,'penawaran'if values['jenis']=='penawaran'else'pemesanan')
+    return redirected(ident,lifecycle.commercial_stage(values['jenis']))
 
 
 def financial_values(request,active,record,action,source=''):
@@ -180,14 +183,14 @@ def financial_values(request,active,record,action,source=''):
     return values
 
 
-def finance_options(c,record,action,values):
+def finance_options(c,record,action,values,*,initial=False):
     """Read form options on the same verified snapshot as its source document."""
     options=domain.accounts(c);options['ppn_ready']=domain.tax_ready(c);options['taxes']=domain.tax_choices(c)if options['ppn_ready']else dict(items=[],more=False)
     options['dp_sumber']=domain.dp_choices(c,record['id'],selected=values.get('dp_sumber',''))if action=='alokasi'else dict(items=[],more=False,page=1)
     if action=='balik'and values.get('asal'):
         try:record['reversal_source']=domain.reversal_source(c,record['id'],UUID(values['asal']))
         except(documents.Invalid,ValueError):pass
-    return options
+    return account_defaults.asset_options(c,action,values,options,initial=initial)
 
 
 def finance_form(request,active,record,action,values,*,error='',snapshot=None,uncertain=False,code=200,options=None):
@@ -196,6 +199,9 @@ def finance_form(request,active,record,action,values,*,error='',snapshot=None,un
     elif options is None:
         with web._principal(active,read_snapshot=True)as c:
             verify(c);options=finance_options(c,record,action,values)
+    if options.get('defaults_error')and not uncertain:
+        if not error:error=options['defaults_error']
+        if code==200:code=options['defaults_status']
     return response(view.finance_form(record,action,values,options,error=error,snapshot=snapshot,uncertain=uncertain),active,code)
 
 @router.get(domain.DETAIL+'{ident}/keuangan/{action}')
@@ -205,7 +211,7 @@ def financial_form(request:Request,ident:UUID,action:str,asal:str=''):
     with web._principal(active,read_snapshot=True)as c:
         verify(c);record=read_record(c,ident)
         values=financial_values(request,active,record,action,asal)
-        options=finance_options(c,record,action,values)
+        options=finance_options(c,record,action,values,initial=True)
     return finance_form(request,active,record,action,values,options=options)
 
 
@@ -235,6 +241,7 @@ def save_finance(request:Request,ident:UUID,action:str,data=Depends(submitted_fo
                 return finance_form(request,active,record,action,values,snapshot=snap)
             snap,values['fingerprint']=domain.resolve_fingerprint(c,ident,active[0],values,action,payload)
             domain.store(c,ident,values,action,payload)
+    except default_errors.DefaultAccountError as exc:return finance_form(request,active,record,action,values,error=str(exc),snapshot=snap,code=exc.status)
     except(documents.Invalid,ValueError,JurnalTidakValid)as exc:return finance_form(request,active,record,action,values,error=str(exc),snapshot=snap,code=422)
     except psycopg.Error as exc:
         uncertain=isinstance(exc,psycopg.OperationalError)
@@ -440,8 +447,10 @@ def preview_finance(request:Request,ident:UUID,action:str,data=Depends(submitted
     try:
         values=domain.finance_envelope(data,action)
         payload=domain.finance_data(values,action)
-        with web._principal(active,read_snapshot=True)as c:verify(c);snapshot,fp=domain.preview(c,ident,values,action,payload)
+        with web._principal(active,read_snapshot=True)as c:verify(c);snapshot,fp=domain.resolve_fingerprint(c,ident,active[0],values,action,payload,refresh=True)
+        if snapshot is None:return JSONResponse(dict(error='Permintaan ini sudah tercatat. Periksa detail Pembelian; tidak ada pencatatan baru.'),409,headers={'Cache-Control':'no-store'})
         return JSONResponse(dict(snapshot=snapshot,fingerprint=fp),headers={'Cache-Control':'no-store'})
+    except default_errors.DefaultAccountError as exc:return JSONResponse(dict(error=str(exc),code=exc.code),exc.status,headers={'Cache-Control':'no-store'})
     except(documents.Invalid,ValueError,JurnalTidakValid):return JSONResponse(dict(error='Periksa tanggal, nominal dan kelengkapan isian.'),422,headers={'Cache-Control':'no-store'})
     except psycopg.Error:return JSONResponse(dict(error='Dampak belum tersedia. Periksa sumber, saldo, akun dan periode.'),409,headers={'Cache-Control':'no-store'})
 

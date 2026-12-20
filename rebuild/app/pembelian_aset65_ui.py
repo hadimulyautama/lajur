@@ -1,4 +1,5 @@
 """One procurement workspace; presentation only, with no financial policy."""
+from . import purchasing_lifecycle226 as lifecycle
 from html import escape
 from urllib.parse import urlencode
 from . import pembelian_aset65 as domain,pembelian_dokumen as documents,aset_ui_web as ui
@@ -90,9 +91,13 @@ def detail(record,stage,*,writable,ppn_ready=False,include_nav=True):
             if writable and not balance['akui_aktif']:
                 body+=link(root+'/penerimaan','Ubah Penerimaan'if receipt['status']=='diterima'else'Catat Penerimaan kembali',secondary=True)
                 if receipt['status']=='diterima':body+=link(root+'/penerimaan/hapus','Hapus Penerimaan',secondary=True)
+            recognition=lifecycle.asset_recognition_path(record,writable=writable)
+            if recognition:body+=link(recognition,'Catat Tagihan & Akui Aset')
             body+=link(root+'?tab=tagihan','Lanjut ke Tagihan')+'</div>'
+            if recognition:body+=lifecycle.asset_recognition_notice()
         body+='</section>'
     else:
+        if kind=='pembelian'and not balance['akui_aktif']:body+=lifecycle.direct_asset_pending_notice()
         body+='<dl class="purchase-summary">'+''.join('<div><dt>'+h(label)+'</dt><dd>'+ui.money(int(balance[key]))+'</dd></div>'for key,label in(('gross','Nilai Tagihan'),('dp','DP belum dialokasikan'),('utang','Sisa Utang')))+'</dl><section class="panel"><h2>Tagihan &amp; Pembayaran</h2>'
         body+=tax_ui.STYLE+'<p class="muted">'+('PPN dapat diatur per barang saat Catat Tagihan. Bunga dan biaya tambahan belum didukung.'if ppn_ready else'Pokok rupiah tanpa komponen PPN, bunga atau biaya tambahan. Komponen tersebut belum didukung di jalur ini.')+' Pencatatan Tagihan tidak mengaktifkan penyusutan.</p><div class="purchase-actions">'
         if writable and kind!='penawaran'and record['status']=='disetujui':
@@ -160,6 +165,7 @@ def detail(record,stage,*,writable,ppn_ready=False,include_nav=True):
 
 
 def finance_form(record,action,values,options,*,error='',snapshot=None,uncertain=False):
+    blocked=bool(options.get('defaults_error'))and not uncertain
     root=path(record);labels=dict(dp='Catat DP',akui='Catat Tagihan',alokasi='Alokasikan DP',bayar='Catat Pembayaran',balik='Balik kejadian')
     body=nav('tagihan',record['id'])+'<section class="panel purchase-workflow"><h2>'+labels[action]+' · '+h(record['nomor'])+'</h2>'
     if error:body+='<p role="alert">'+h(error)+'</p>'
@@ -167,15 +173,20 @@ def finance_form(record,action,values,options,*,error='',snapshot=None,uncertain
     if action=='balik'and record.get('reversal_source'):
         source=record['reversal_source']
         body+='<div class="asset-readonly"><strong>Koreksi pencatatan: '+h(source['label'])+'</strong><p>'+h(source['reference'])+' · '+h(ui.day(source['date']))+' · '+ui.money(int(source['amount']))+'</p><p>Jurnal sumber tetap tercatat; pembalik memakai tanggal asal. Ini bukan pencatatan refund uang yang benar-benar terjadi pada tanggal lain.</p></div>'
-    body+=DATE_STYLE+tax_ui.STYLE+ui.form_open(root+'/keuangan/'+action,uncertain).replace('<form ', '<form data-purchase-finance data-action="'+h(action)+'" ',1)
+    body+=DATE_STYLE+tax_ui.STYLE+ui.form_open(root+'/keuangan/'+action,uncertain).replace('<form ', '<form data-purchase-finance data-default-blocked="'+('1'if blocked else'0')+'" data-action="'+h(action)+'" ',1)
     for key in domain.CONTROL:body+=hidden(key,values.get(key,''))
-    body+='<fieldset'+(' disabled'if uncertain else'')+'><div class="purchase-fields">'
+    body+='<fieldset'+(' disabled'if uncertain or blocked else'')+'><div class="purchase-fields">'
     names=dict(tanggal='Tanggal kejadian',tanggal_tagihan='Tanggal faktur pemasok',nomor_tagihan='Nomor faktur pemasok',jumlah='Jumlah (Rp)',bukti='Referensi / bukti')
     for key in domain.FINANCE_FIELDS[action]:
         if key=='konfirmasi_ppn':continue
         value=values.get(key,'')
         if key in('tanggal','tanggal_tagihan'):body+=date_field(key,names[key],value,prefix='purchase-'+key,help_id='purchase-date-help')
         elif key=='penerimaan':body+=hidden(key,value)
+        elif key in('akun_dp','akun_utang'):
+            label={'akun_dp':'Akun uang muka pemasok','akun_utang':'Akun utang pemasok'}[key]
+            choices=options.get('dp'if key=='akun_dp'else'utang',[])
+            description=next((x['label']for x in choices if x['value']==value),value or'Belum ditetapkan')
+            body+=hidden(key,value)+'<div class="purchase-default"><span>'+h(label)+'</span><p>'+h(description)+'</p><small>Default perusahaan · tidak diubah pada transaksi ini</small></div>'
         elif key.startswith('akun_'):body+=select(key,{'akun_dp':'Akun uang muka pemasok','akun_utang':'Akun utang pemasok','akun_kas':'Rekening pembayaran'}[key],options[key.removeprefix('akun_')if key!='akun_utang'else'utang'],value)
         elif key=='dp_sumber':
             picker=ui.lookup(key,'Sumber DP',options[key]['items'],value).replace('data-kind="dp_sumber"','data-kind="dp_sumber" data-document="'+h(record['id'])+'"')
@@ -203,8 +214,8 @@ def finance_form(record,action,values,options,*,error='',snapshot=None,uncertain
         else:body+='<p>Membalik pengakuan dan jurnal unit terkait; jurnal asal tetap tercatat. Tidak mengubah kas.</p>'
     else:body+='<p>Lengkapi isian untuk menampilkan dampak. Simpan memvalidasi saldo, tanggal dan akun sebelum membukukan satu kali.</p>'
     body+='</section>'
-    if not uncertain:body+='<noscript><button class="secondary"type="submit"name="tindakan"value="pratinjau">Periksa dampak tanpa menyimpan</button></noscript>'
-    body+='<div class="purchase-actions"><button type="submit"name="tindakan"value="simpan">'+('Kirim ulang permintaan yang sama'if uncertain else'Simpan')+'</button>'+link(root+'?tab=tagihan','Batal',secondary=True)+'</div>'
+    if not uncertain:body+='<noscript><button class="secondary"type="submit"name="tindakan"value="pratinjau"'+(' disabled'if blocked else'')+'>Periksa dampak tanpa menyimpan</button></noscript>'
+    body+='<div class="purchase-actions"><button type="submit"name="tindakan"value="simpan"'+(' disabled'if blocked else'')+'>'+('Kirim ulang permintaan yang sama'if uncertain else'Simpan')+'</button>'+link(root+'?tab=tagihan','Batal',secondary=True)+'</div>'
     if uncertain:
         keys=tuple(dict.fromkeys((*domain.FINANCE_FIELDS[action],'konfirmasi_ppn')))if action=='akui'else domain.FINANCE_FIELDS[action]
         for key in keys:body+=hidden(key,values.get(key,''))
@@ -240,7 +251,7 @@ def receipt_form(record,values,*,error='',uncertain=False):
 
 
 FINANCE_SCRIPT=r'''<script>(()=>{for(const form of document.querySelectorAll('[data-purchase-finance]')){
- if(form.dataset.ready||form.dataset.uncertain==='1')continue;form.dataset.ready='1';
+ if(form.dataset.ready||form.dataset.uncertain==='1'||form.dataset.defaultBlocked==='1')continue;form.dataset.ready='1';
  const target=form.querySelector('.impact'),fingerprint=form.elements.fingerprint;let timer,controller,version=0;
  function text(tag,value){const e=document.createElement(tag);e.textContent=value;return e;}
  function money(v){const n=BigInt(String(v)),a=n<0n?-n:n;return(n<0n?'−':'')+'Rp'+new Intl.NumberFormat('id-ID').format(a/100n)+(a%100n?','+String(a%100n).padStart(2,'0'):'');}

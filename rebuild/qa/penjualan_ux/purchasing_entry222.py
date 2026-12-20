@@ -81,5 +81,52 @@ async def verify(browser,root,origin,pages,checks,errors,blocked):
                 assert await page.locator('#lajur-purchase-entry h1,#lajur-purchase-entry h2').count()==0
                 checks.append(dict(case='entry222-actual-nojs-fallback',asset_enabled=asset,status='PASS_SYNTHETIC_UI_ONLY'))
             finally:await context.close()
+        await verify_direct_entry223(browser,root,origin,pages,checks,errors,blocked)
     finally:
         pages.clear();pages.update(previous);frontend_assets.artifact.cache_clear()
+
+
+async def verify_direct_entry223(browser,root,origin,pages,checks,errors,blocked):
+    """Existing invoice URL only; no financial form or DB-posting proof."""
+    assert os.environ.get('GITHUB_ACTIONS')=='true'and os.environ.get('GITHUB_REPOSITORY')=='hadimulyautama/lajur'
+    from app import web,pengadaan67_ui as view,pembelian_gate,persediaan_gate,aset_gate62,header_navigasi as header
+    from urllib.parse import parse_qs
+    cases=[(tab,width,True)for tab in('penawaran','pemesanan')for width in(1366,375,390)]
+    cases.extend([('penawaran',1366,False),('penawaran',375,False)])
+    for tab,width,writable in cases:
+        kind='penawaran'if tab=='penawaran'else'pesanan'
+        source='/pembelian?tab='+tab
+        with patch.object(pembelian_gate,'writable',return_value=writable),patch.object(persediaan_gate,'enabled',return_value=True),patch.object(aset_gate62,'enabled',return_value=True),patch.object(web,'_posting_enabled',return_value=True),patch.object(web.db,'identitas',identity_fixture):
+            with header.page_context('/pembelian'):
+                body=web._page('Pembelian',view.STYLE+view.nav(tab)+view.listing_actions(kind),(ACTOR,COMPANY)).body
+                destination=web._page('Tagihan Pembelian','<p data-direct-example>DATA CONTOH — tujuan URL Tagihan existing, bukan bukti penyimpanan transaksi.</p><a href="'+source+'" data-direct-back>Kembali</a>',(ACTOR,COMPANY)).body
+        context=await browser.new_context(viewport=dict(width=width,height=920),is_mobile=width<500,has_touch=width<500,service_workers='block')
+        async def guard(route,request):
+            u=urlsplit(request.url)
+            if u.scheme+'://'+u.netloc!=origin or request.method!='GET':
+                blocked.append('direct223 '+request.method+' '+u.path);await route.abort();return
+            if u.path=='/pembelian'and parse_qs(u.query)=={'tab':[tab]}:
+                await route.fulfill(status=200,body=body,content_type='text/html; charset=utf-8');return
+            if u.path=='/pembelian/tagihan/baru'and not u.query:
+                await route.fulfill(status=200,body=destination,content_type='text/html; charset=utf-8');return
+            await route.continue_()
+        await context.route('**/*',guard)
+        page=await context.new_page();page.on('pageerror',lambda e:errors.append('direct223 '+str(e)))
+        try:
+            await page.goto(origin+source,wait_until='domcontentloaded')
+            action=page.locator('.actions a[href="/pembelian/tagihan/baru"]')
+            assert await action.count()==int(writable)
+            assert await page.locator('.actions a[href="/pembelian/baru?jenis='+kind+'"]').count()==1
+            assert await page.evaluate('document.documentElement.scrollWidth<=innerWidth+1')
+            if writable:
+                assert(await action.inner_text()).strip()=='Pembelian Langsung'
+                if width<500:await action.tap()
+                else:await action.focus();await page.keyboard.press('Enter')
+                await page.locator('[data-direct-example]').wait_for(state='visible')
+                assert urlsplit(page.url).path=='/pembelian/tagihan/baru'and not urlsplit(page.url).query
+                await page.locator('[data-direct-back]').click()
+                await page.locator('.actions a[href="/pembelian/tagihan/baru"]').wait_for(state='visible')
+                assert parse_qs(urlsplit(page.url).query)=={'tab':[tab]}
+            await page.screenshot(path=str(root/('direct223-'+tab+'-'+str(width)+'-'+str(int(writable))+'.png')),full_page=True)
+            checks.append(dict(case='direct223-existing-invoice-route',tab=tab,width=width,writable=writable,status='PASS_SYNTHETIC_LINK_ONLY'))
+        finally:await context.close()

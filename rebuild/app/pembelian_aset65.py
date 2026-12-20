@@ -9,6 +9,7 @@ from uuid import UUID,uuid4
 import re
 from psycopg.types.json import Jsonb
 from . import pembelian_dokumen as documents
+from . import purchase_form_defaults225 as account_defaults,purchase_defaults224 as default_errors
 from .isian_tanggal import parse as parse_day
 from .jurnal import nilai_minor
 
@@ -173,6 +174,7 @@ def finance_data(values,action):
 
 
 def preview(conn,ident,values,action,payload):
+    account_defaults.validate_asset_preview(conn,values['company'],action,payload)
     check_tax_gate(conn,payload)
     return conn.execute("SELECT s,encode(sha256(convert_to(s::text,'UTF8')),'hex')FROM(SELECT lajur.pratinjau_keuangan_pembelian65(%s,%s,%s,%s,%s)s)x",(ident,UUID(values['event']),action,Jsonb(payload),UUID(values['asal'])if values['asal']else None)).fetchone()
 
@@ -228,7 +230,7 @@ def resolve_fingerprint(conn,ident,actor,values,action,payload,*,refresh=False):
     try:
         # The savepoint must roll back a failed SQL preview before reading a receipt.
         with conn.transaction():snapshot,fingerprint=preview(conn,ident,values,action,payload)
-    except psycopg.Error:
+    except(psycopg.Error,default_errors.DefaultAccountError):
         known=known_fingerprint(conn,ident,actor,values,action,payload)
         if known is None:raise
         return None,known
