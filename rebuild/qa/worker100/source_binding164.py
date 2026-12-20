@@ -55,6 +55,16 @@ def verify_purchasing222_fixture(head):
  for path,blob in PURCHASING222_FIXTURE_BLOBS.items():
   assert git("rev-parse",head+":"+path)==blob
  verify_binding_artifact(head,PURCHASING222_REVIEWED)
+PURCHASING222_MERGED="fab1a7307708f4a3c5cebb55701f145289a8a252"
+PURCHASING222_CACHE_BLOBS={"rebuild/tests/test_static_cache119.py":"6d383b2f6581984a183f8d1b51254caf5fd3f615"}
+def verify_purchasing222_cache(head):
+ # Keep the already verified product/fix seals, then accept only the complete
+ # manifest-fixture entry list with its separately anchored exact seal.
+ verify_purchasing222_fixture(PURCHASING222_MERGED)
+ assert paths(PURCHASING222_MERGED,head)==set(PURCHASING222_CACHE_BLOBS)|{BINDING_PATH}
+ for path,blob in PURCHASING222_CACHE_BLOBS.items():
+  assert git("rev-parse",head+":"+path)==blob
+ verify_binding_artifact(head,PURCHASING222_MERGED)
 def verify():
  head=os.environ["HEAD"]
  assert os.environ["BASE"]==BASE
@@ -74,7 +84,10 @@ def verify():
  subprocess.run(["git","merge-base","--is-ancestor",RELEASE138,head],check=True)
  if head!=RELEASE140 and subprocess.run(["git","merge-base","--is-ancestor",RELEASE140,head],stdout=subprocess.DEVNULL,stderr=subprocess.DEVNULL).returncode==0:
   if head!=PURCHASING222_REVIEWED and subprocess.run(["git","merge-base","--is-ancestor",PURCHASING222_REVIEWED,head],stdout=subprocess.DEVNULL,stderr=subprocess.DEVNULL).returncode==0:
-   verify_purchasing222_fixture(head)
+   if head!=PURCHASING222_MERGED and subprocess.run(["git","merge-base","--is-ancestor",PURCHASING222_MERGED,head],stdout=subprocess.DEVNULL,stderr=subprocess.DEVNULL).returncode==0:
+    verify_purchasing222_cache(head)
+   else:
+    verify_purchasing222_fixture(head)
   else:
    verify_purchasing222(head)
  else:
