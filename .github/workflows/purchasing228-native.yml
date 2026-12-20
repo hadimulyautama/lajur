@@ -1,0 +1,42 @@
+name: Lajur — public base143 G1 metadata compile and locks only
+on:
+  pull_request:
+    types: [opened, synchronize, reopened]
+    paths:
+      - '.github/workflows/purchasing228-native.yml'
+      - 'rebuild/qa/purchasing228/**'
+      - 'rebuild/migrations/0077_supplier_default_accounts.sql'
+      - 'backend/migrations/pending_purchase_default_guards77.sql'
+      - 'backend/migrations/pending_purchase_defaults_reader77.sql'
+permissions:
+  contents: read
+concurrency:
+  group: purchasing228-${{ github.event.pull_request.number }}
+  cancel-in-progress: false
+jobs:
+  g1-metadata-native:
+    if: >-
+      github.repository == 'hadimulyautama/lajur' &&
+      github.event.repository.private == false &&
+      github.event.pull_request.base.sha == '49ea9a520152126a4d88fe16194dfccf8deafcd5' &&
+      github.event.pull_request.base.ref == 'qa/purchasing227-native' &&
+      github.event.pull_request.head.repo.full_name == 'hadimulyautama/lajur' &&
+      github.event.pull_request.head.repo.private == false &&
+      github.event.pull_request.head.ref == 'qa/purchasing228-defaults'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          ref: ${{ github.event.pull_request.head.sha }}
+          fetch-depth: 3
+          persist-credentials: false
+      - name: Only new G1 scope boundary checks
+        run: python3 -B rebuild/qa/purchasing228/test_boundary.py
+      - name: G1 compile metadata and locking delta in owned PG18.7
+        env:
+          CANDIDATE_SHA: ${{ github.event.pull_request.head.sha }}
+        run: python3 -B rebuild/qa/purchasing228/native.py
+      - name: Verify exact owned fixture cleanup
+        if: always()
+        run: python3 -B rebuild/qa/purchasing228/native.py --cleanup
