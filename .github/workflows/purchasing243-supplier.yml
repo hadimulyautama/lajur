@@ -1,0 +1,42 @@
+name: Lajur — direct supplier advance and invoice26 only
+on:
+  pull_request:
+    types: [opened, synchronize, reopened]
+    paths:
+      - '.github/workflows/purchasing243-supplier.yml'
+      - 'rebuild/qa/purchasing243/**'
+      - 'backend/migrations/pending_purchasing_workflow_policy77.sql'
+      - 'backend/migrations/pending_supplier_advance77*.sql'
+      - 'docs/reviews/purchasing243/**'
+permissions:
+  contents: read
+concurrency:
+  group: purchasing243-${{ github.event.pull_request.number }}
+  cancel-in-progress: false
+jobs:
+  supplier-advance:
+    if: >-
+      github.repository == 'hadimulyautama/lajur' &&
+      github.event.repository.private == false &&
+      github.event.pull_request.base.sha == '4465c118b621b91039902b960084e8f17edb652b' &&
+      github.event.pull_request.base.ref == 'review/purchasing236-product' &&
+      github.event.pull_request.head.repo.full_name == 'hadimulyautama/lajur' &&
+      github.event.pull_request.head.repo.private == false &&
+      github.event.pull_request.head.ref == 'qa/purchasing243-supplier'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          ref: ${{ github.event.pull_request.head.sha }}
+          fetch-depth: 3
+          persist-credentials: false
+      - name: New catalogue boundary only
+        run: python3 -B rebuild/qa/purchasing243/test_boundary.py
+      - name: Verify actual paid supplier advance, typed invoice26 allocation and canonical37/62/27
+        env:
+          CANDIDATE_SHA: ${{ github.event.pull_request.head.sha }}
+        run: python3 -B rebuild/qa/purchasing243/native.py
+      - name: Verify exact owned fixture cleanup
+        if: always()
+        run: python3 -B rebuild/qa/purchasing243/native.py --cleanup
