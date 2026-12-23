@@ -3,11 +3,11 @@ import {useForm} from 'react-hook-form';
 import {SearchSelect,ChoiceAccessChanged,type Choice,type LoadChoices} from '../components/SearchSelect';
 import {useDocumentGuard} from '../components/useDocumentGuard';
 import {SupplierMoneyImpact} from './Impact';
-import {ApiError,accessChanged,call,forget,pending,priceInput,priceMinor,remember,rupiah,scope,type Schema,type Session,type Command,type WriteCommand,type Pending} from './api';
+import {ApiError,accessChanged,call,forget,pending,priceInput,priceMinor,remember,rupiah,scope,type Schema,type Session,type Command,type WriteCommand,type Pending,type LegacyPending} from './api';
 
 type Values={date:string;amount:string;reference:string;reason:string};
 type Allocation={source:Schema['InvoiceSource'];number:string;amount:string;availableMinor?:string};
-type Props={session:Session;kind:Schema['MoneyKind'];draft?:Pending;stored?:Schema['SupplierMoneyDetail'];action?:'update'|'delete';onApplied:(ack:Schema['PurchaseApplied'])=>void;onUncertain:(pending:Pending)=>void;onAccessLost:()=>void;onCancel:()=>void};
+type Props={session:Session;kind:Schema['MoneyKind'];draft?:LegacyPending;stored?:Schema['LegacySupplierMoneyDetail'];action?:'update'|'delete';onApplied:(ack:Schema['PurchaseApplied'])=>void;onUncertain:(pending:Pending)=>void;onAccessLost:()=>void;onCancel:()=>void};
 const maximum=100000000000000n;
 function minor(raw:string){const n=priceMinor(raw);return n&&BigInt(n)<=maximum?n:null;}
 function inputRefund(input:Schema['MoneyInput']|undefined):Schema['RefundInput']|undefined {return input&&'source'in input?input:undefined;}

@@ -147,15 +147,25 @@ dto!(Invoice {
     payable_account: Choice,
     source_path: String
 });
+
+#[derive(Clone,Copy,Debug,PartialEq,Eq)]
+#[cfg_attr(feature="channel",derive(serde::Serialize,serde::Deserialize))]
+#[cfg_attr(feature="channel",serde(rename_all="snake_case"))]
+pub enum SummaryKind {
+    AdvanceRefund, BatchPayment, SinglePayment,
+    DirectGoodsAdvance, DirectGoodsAllocation,
+}
+
 dto!(Summary {
     document_id: Id,
     event_id: Id,
     revision: u32,
     number: String,
-    kind: Kind,
+    kind: SummaryKind,
     status: Status,
     date: String,
     supplier: Choice,
+    supplier_label_origin: Option<super::direct_goods_money::LabelOrigin>,
     amount_minor: String,
     reference: String,
     detail_path: String
@@ -174,6 +184,15 @@ dto!(Detail {
     input: Input,
     actions: Actions
 });
+
+#[derive(Clone,Debug)]
+#[cfg_attr(feature="channel",derive(serde::Serialize,serde::Deserialize))]
+#[cfg_attr(feature="channel",serde(untagged))]
+pub enum MoneyDetail {
+    Legacy(Detail),
+    Direct(super::direct_goods_money::Detail),
+}
+
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub enum ReadKind {
     Advances,
@@ -226,7 +245,7 @@ pub enum ReadReply {
     Suppliers(Page<Choice>),
     Accounts(Page<Choice>),
     Documents(Page<Summary>),
-    Detail(Detail),
+    Detail(MoneyDetail),
     History(Page<HistoryEntry>),
     Request(super::advances::Outcome),
 }
