@@ -80,7 +80,7 @@ CREATE FUNCTION lajur._apply_dp_barang_langsung77(p_t uuid,p_actor uuid,p_raw js
 LANGUAGE plpgsql VOLATILE SET search_path=pg_catalog AS $dp338$
 DECLARE p jsonb:=lajur._perintah_dp_barang_langsung77(p_raw);t uuid;a uuid;role_id oid;
  key uuid:=(p->>'request_id')::uuid;event uuid:=(p->>'event_id')::uuid;doc uuid:=(p->>'document_id')::uuid;
- post_id uuid;inverse_id uuid;post_key uuid;inverse_key uuid;keys uuid[];known jsonb;
+ post_id uuid;inverse_id uuid;post_key uuid;inverse_key uuid;keys uuid[];new_ids uuid[];known jsonb;
  i jsonb:=p->'input';profile jsonb;plan jsonb;lines jsonb;day date;yr integer;seq bigint;number text;
 BEGIN
  IF current_setting('transaction_isolation')<>'read committed'OR current_setting('transaction_read_only')<>'off'THEN
@@ -106,6 +106,11 @@ BEGIN
  IF NOT lajur.klaim_request_aset_kandidat(key,'supplier_money71',p,event)THEN
   RAISE EXCEPTION USING ERRCODE='P0003',MESSAGE='Permintaan dipakai jalur lain';END IF;
  PERFORM pg_advisory_xact_lock(hashtextextended('lajur/uang-pemasok71/'||t::text||'/'||doc::text,0));
+ -- Canonical supplier71 namespace fence: after genuine replay, before masters.
+ new_ids:=ARRAY[event,post_id,inverse_id,doc];
+ IF(SELECT count(DISTINCT x)FROM unnest(new_ids)x)<>cardinality(new_ids)THEN
+  RAISE EXCEPTION USING ERRCODE='23514',MESSAGE='Identitas DP lintas modul bertabrakan';END IF;
+ PERFORM lajur.kunci_dokumen_stok26(t,new_ids,ARRAY[]::uuid[]);
  profile:=lajur.kunci_akun_pembelian_default77((i->>'default_revision')::integer);
  PERFORM 1 FROM lajur.rekening WHERE perusahaan_id=t ORDER BY kode FOR SHARE;
  PERFORM 1 FROM lajur.periode WHERE perusahaan_id=t ORDER BY id FOR SHARE;
@@ -333,7 +338,7 @@ CREATE FUNCTION lajur._apply_alokasi_dp_barang_langsung77(p_t uuid,p_actor uuid,
 LANGUAGE plpgsql VOLATILE SET search_path=pg_catalog AS $alloc339$
 DECLARE p jsonb:=lajur._perintah_alokasi_dp_barang_langsung77(p_raw);t uuid;a uuid;role_id oid;i jsonb:=p->'input';
  key uuid:=(p->>'request_id')::uuid;event uuid:=(p->>'event_id')::uuid;doc uuid:=(p->>'document_id')::uuid;
- post_id uuid;inverse_id uuid;post_key uuid;inverse_key uuid;keys uuid[];known jsonb;root uuid;
+ post_id uuid;inverse_id uuid;post_key uuid;inverse_key uuid;keys uuid[];new_ids uuid[];known jsonb;root uuid;
  dp jsonb;plan jsonb;lines jsonb;day date;yr integer;seq bigint;number text;
 BEGIN
  IF current_setting('transaction_isolation')<>'read committed'OR current_setting('transaction_read_only')<>'off'THEN
@@ -361,6 +366,15 @@ BEGIN
   PERFORM pg_advisory_xact_lock(hashtextextended('lajur/uang-pemasok71/'||t::text||'/'||root::text,0));
  END LOOP;
  PERFORM lajur._kunci_sumber_tagihan_pembelian65(t,(i->'invoice'->>'document_id')::uuid);
+ -- Match canonical supplier71 locking for ALL owned parent/child ids.
+ -- Source-document locks above retain their canonical order; master locks follow.
+ new_ids:=ARRAY[event,post_id,inverse_id,doc,
+  lajur._kunci_anak_pembelian65(post_id,(i->'invoice'->>'document_id')::uuid,'invoice71'),
+  lajur._kunci_anak_pembelian65(inverse_id,(i->'invoice'->>'document_id')::uuid,'invoice71')];
+ IF(SELECT count(DISTINCT x)FROM unnest(new_ids)x)<>cardinality(new_ids)THEN
+  RAISE EXCEPTION USING ERRCODE='23514',MESSAGE='Identitas alokasi lintas modul bertabrakan';END IF;
+ PERFORM lajur.kunci_dokumen_stok26(t,new_ids,
+  ARRAY[(i->'invoice'->>'document_id')::uuid,(i->'advance'->>'document_id')::uuid]);
  PERFORM 1 FROM lajur.rekening WHERE perusahaan_id=t ORDER BY kode FOR SHARE;
  PERFORM 1 FROM lajur.periode WHERE perusahaan_id=t ORDER BY id FOR SHARE;
  dp:=lajur._sumber_dp_barang_langsung77(t,i->'advance');
