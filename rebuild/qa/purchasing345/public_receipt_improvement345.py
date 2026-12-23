@@ -105,13 +105,17 @@ def run_receipt_improvement345(factory, case, operation, progress):
     need(str(factory.write("create_PO", query,
         (ids["document"], ids["created"], ids["create_key"], 0, "buat", Jsonb(raw))))
         == ids["document"], "new order identity")
-    need(str(factory.write("approve_PO", query,
-        (ids["document"], ids["approved"], ids["approve_key"], 1, "setujui", Jsonb(raw))))
-        == ids["document"], "approved order identity")
+    actual_version = factory.actor_read(lambda c: c.execute(
+        "SELECT id,revisi,status FROM lajur.versi_dokumen_pembelian65 "
+        "WHERE(perusahaan_id,dokumen_id)=(%s,%s)ORDER BY revisi DESC LIMIT 1",
+        (company, ids["document"])).fetchone())
+    need(actual_version is not None and str(actual_version[0]) == ids["created"]
+         and actual_version[1:] == (1, "disetujui"),
+         "canonical create of PO must already be approved revision1")
     mapping = factory.observe(lambda c: c.execute(
         "SELECT item_id,aset_id FROM lajur.tujuan_perbaikan_pembelian "
-        "WHERE(perusahaan_id,dokumen_id,revisi_dokumen,versi_dokumen)=(%s,%s,2,%s)",
-        (company, ids["document"], ids["approved"])).fetchall())
+        "WHERE(perusahaan_id,dokumen_id,revisi_dokumen,versi_dokumen)=(%s,%s,1,%s)",
+        (company, ids["document"], ids["created"])).fetchall())
     need([(str(x), str(y)) for x, y in mapping] == [(ids["mapped_line"], parent)],
          "genuine current-version canonical mapping missing")
     hand = {
@@ -126,7 +130,7 @@ def run_receipt_improvement345(factory, case, operation, progress):
     }
     progress.append("new_real_physical_receipt_without_recognition")
     factory.write("physical_receipt", "SELECT lajur.simpan_penerimaan_pembelian65"
-        "(%s,%s,%s,2,0,'catat',%s)",
+        "(%s,%s,%s,1,0,'catat',%s)",
         (ids["document"], ids["receipt"], ids["receipt_key"], Jsonb(hand)))
     receipt_state = factory.observe(lambda c: c.execute(
         "SELECT id,revisi,status,versi_dokumen,revisi_dokumen "
@@ -134,7 +138,7 @@ def run_receipt_improvement345(factory, case, operation, progress):
         (company, ids["document"], ids["receipt"])).fetchone())
     need(receipt_state is not None and str(receipt_state[0]) == ids["receipt"]
          and receipt_state[1:3] == (1, "diterima")
-         and str(receipt_state[3]) == ids["approved"] and receipt_state[4] == 2,
+         and str(receipt_state[3]) == ids["created"] and receipt_state[4] == 1,
          "real current-version physical receipt missing")
     need(factory.observe(lambda c: one(c,
         "SELECT count(*) FROM lajur.unit_penerimaan_pembelian65 "
@@ -143,7 +147,7 @@ def run_receipt_improvement345(factory, case, operation, progress):
     need(factory.observe(lambda c: effect_digest(c, False)) == old_financial,
          "commercial setup created financial or asset effects")
     before_refusal = factory.observe(lambda c: effect_digest(c, True))
-    args = (ids["document"], ids["receipt"], 2, 1, today, "tanpa_ppn_biaya_bunga",
+    args = (ids["document"], ids["receipt"], 1, 1, today, "tanpa_ppn_biaya_bunga",
             accounts["grni"], Jsonb([
                 {"line_id": ids["mapped_line"], "asset_account": accounts["asset"]},
                 {"line_id": ids["new_line"], "asset_account": accounts["asset"]},

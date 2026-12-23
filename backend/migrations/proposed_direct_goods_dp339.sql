@@ -130,7 +130,11 @@ BEGIN
  INSERT INTO lajur.leg_uang_pemasok71(perusahaan_id,id,dokumen_id,versi_id,jenis,tanggal,jumlah,akun_kas,akun_dp,jurnal_id,permintaan_id,pengguna_id)
  VALUES(t,post_id,doc,event,'direct_goods_advance',day,(i->>'amount_minor')::bigint,i->>'cash_account',
  profile->>'advance_account',post_id,post_key,a);
- PERFORM lajur._selesai_request_keuangan_aset62(key,'supplier_money71',p,event);
+ -- Supplier-money has a parent VERSION event and a separate child journal.
+ -- Preserve its canonical typed journal/audit guard and parent nonce binding.
+ PERFORM lajur._jaga_leg_supplier_money71(t,post_id);
+ IF lajur._status_supplier_money71(t,a,role_id,key,p)IS NULL THEN
+  RAISE EXCEPTION USING ERRCODE='23514',MESSAGE='Versi dan nonce induk uang pemasok belum terikat';END IF;
  RETURN jsonb_build_object('document_id',doc,'event_id',event,'revision',1,'number',number,'replayed',false);
 END $dp338$;
 
@@ -384,7 +388,11 @@ BEGIN
  INSERT INTO lajur.alokasi_bayar_pemasok71 VALUES(t,post_id,
  lajur._kunci_anak_pembelian65(post_id,(i->'invoice'->>'document_id')::uuid,'invoice71'),NULL,
  (i->'invoice'->>'document_id')::uuid,i->'invoice',plan->'invoice_snapshot'->>'account',(i->>'amount_minor')::bigint);
- PERFORM lajur._selesai_request_keuangan_aset62(key,'supplier_money71',p,event);
+ -- Supplier-money has a parent VERSION event and a separate child journal.
+ -- Preserve its canonical typed journal/audit guard and parent nonce binding.
+ PERFORM lajur._jaga_leg_supplier_money71(t,post_id);
+ IF lajur._status_supplier_money71(t,a,role_id,key,p)IS NULL THEN
+  RAISE EXCEPTION USING ERRCODE='23514',MESSAGE='Versi dan nonce induk uang pemasok belum terikat';END IF;
  RETURN jsonb_build_object('document_id',doc,'event_id',event,'revision',1,'number',number,'replayed',false);
 END $alloc339$;
 
