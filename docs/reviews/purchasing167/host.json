@@ -1,0 +1,38 @@
+{
+  "status": "NONEXECUTABLE_HOST_REVIEW_REQUEST_NO_PROTECTED_SOURCE_READ",
+  "baseline": "4d4eb83c09394b300e3c045d4b60ba297a71f395",
+  "intent": "One sidebar Pembelian entry; Aset Tetap is a purchasing category within the workspace; existing asset register remains separate.",
+  "minimum_changes": [
+    {
+      "surface": "Global purchasing navigation",
+      "change": "Replace duplicate purchase entry only after the combined workspace is feature-equivalent. Preserve Aset Tetap register and other menu entries."
+    },
+    {
+      "surface": "Existing /pembelian entry",
+      "change": "Dispatch validated category barang/aset to existing source adapters without a second financial writer. Preserve existing default and enabled-feature behavior; stock purchasing must work with asset feature off."
+    },
+    {
+      "surface": "Legacy asset list/details",
+      "change": "Retain existing /pembelian-aset and detail/finance/receipt paths as authorized compatibility links; preserve source IDs, filters, paging, role and draft/recovery context. Any list alias uses a strict known query allowlist, never arbitrary redirect URLs."
+    }
+  ],
+  "proposed_category_contract": {
+    "query": "kategori=barang|aset",
+    "default": "Preserve current goods default when enabled; any asset-only default must be reviewed against existing feature gates.",
+    "server_owned": [
+      "active company and actor from existing session/context",
+      "source adapter capability and writable role",
+      "document/version/line identity"
+    ],
+    "reject": "invalid or disabled category fails closed; category selection cannot grant access"
+  },
+  "boundaries": [
+    "No reading/editing/copying protected shared web.py until a new exact official review permits it",
+    "No alternative host, CSS/JS hiding, login/session redirect changes or added permission",
+    "No removal of the old working path before full replacement parity",
+    "Existing print/history/Back and transaction detail links remain valid"
+  ],
+  "supplied_diff": "ui-only.patch contains exactly the already-authorized three presentation files, byte-identical to UI158 rebased against132. It is not the protected host patch.",
+  "not_included": "No invented executable host hunk. The actual handler/sidebar edit can only be prepared after the exact protected seam is admitted through official review.",
+  "activation_gate": "12 journeys per source category, canonical journal/AP/DP/stock/assets, permissions, retry/race/return and real UI entry-point QA before one rollout."
+}
