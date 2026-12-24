@@ -196,6 +196,70 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/purchasing/supplier-money/direct-goods-advances": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["supplierMoneyDirectGoodsAdvances"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/purchasing/supplier-money/purchase-defaults": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["supplierMoneyPurchaseDefaults"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/purchasing/supplier-money/purchase-policy": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["purchasingPolicyRead"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/purchasing/supplier-money/purchase-policy/requests/{id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["purchasingPolicyRequestStatus"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
 }
 export type webhooks = Record<string, never>;
 export interface components {
@@ -337,7 +401,7 @@ export interface components {
             action: "delete";
             input?: null;
         };
-        SupplierMoneyCommand: components["schemas"]["RefundCommand"] | components["schemas"]["PaymentCommand"] | components["schemas"]["DeleteMoneyCommand"] | components["schemas"]["SinglePaymentCommand"];
+        SupplierMoneyCommand: components["schemas"]["RefundCommand"] | components["schemas"]["PaymentCommand"] | components["schemas"]["DeleteMoneyCommand"] | components["schemas"]["SinglePaymentCommand"] | components["schemas"]["DirectGoodsAdvanceCommand"] | components["schemas"]["DirectGoodsAllocationCommand"];
         WriteSupplierMoneyCommand: components["schemas"]["SupplierMoneyCommand"] & {
             fingerprint: components["schemas"]["Fingerprint"];
         };
@@ -417,7 +481,7 @@ export interface components {
             event_id: components["schemas"]["Id"];
             revision: number;
             number: string;
-            kind: components["schemas"]["MoneyKind"];
+            kind: components["schemas"]["MoneySummaryKind"];
             /** @enum {string} */
             status: "active" | "deleted" | "replaced";
             /** Format: date */
@@ -426,20 +490,11 @@ export interface components {
             amount_minor: components["schemas"]["Minor"];
             reference: string;
             detail_path: string;
+            supplier_label_origin?: components["schemas"]["LabelOrigin"] | null;
         };
         Availability: {
             allowed: boolean;
             reason: string | null;
-        };
-        SupplierMoneyDetail: {
-            summary: components["schemas"]["SupplierMoneySummary"];
-            input: components["schemas"]["MoneyInput"];
-            actions: {
-                update: components["schemas"]["Availability"];
-                delete: components["schemas"]["Availability"];
-            };
-            cash_account: components["schemas"]["Choice"];
-            sources: components["schemas"]["SourceReference"][];
         };
         SupplierMoneyHistory: {
             event_id: components["schemas"]["Id"];
@@ -502,6 +557,211 @@ export interface components {
             /** @constant */
             action: "update";
             input: components["schemas"]["SinglePaymentInput"];
+        };
+        /** @enum {string} */
+        DirectGoodsMoneyKind: "direct_goods_advance" | "direct_goods_allocation";
+        PaidDirectGoodsAdvanceVersion: {
+            document_id: components["schemas"]["Id"];
+            version_id: components["schemas"]["Id"];
+            revision: number;
+        };
+        DirectGoodsInvoiceVersion: {
+            /** @constant */
+            scope: "direct_goods";
+            document_id: components["schemas"]["Id"];
+            version_id: components["schemas"]["Id"];
+            revision: number;
+        };
+        DirectGoodsAdvanceInput: {
+            supplier_id: components["schemas"]["Id"];
+            /** Format: date */
+            date: string;
+            amount_minor: components["schemas"]["PositiveMoney"];
+            cash_account: string;
+            reference: string;
+            default_revision: number;
+        };
+        DirectGoodsAllocationInput: {
+            advance: components["schemas"]["PaidDirectGoodsAdvanceVersion"];
+            invoice: components["schemas"]["DirectGoodsInvoiceVersion"];
+            /** Format: date */
+            date: string;
+            amount_minor: components["schemas"]["PositiveMoney"];
+            reference: string;
+        };
+        DirectGoodsAdvanceCommand: {
+            company_id: components["schemas"]["Id"];
+            request_id: components["schemas"]["Id"];
+            event_id: components["schemas"]["Id"];
+            document_id: components["schemas"]["Id"];
+            /** @constant */
+            revision: 0;
+            /** @constant */
+            kind: "direct_goods_advance";
+            /** @constant */
+            action: "create";
+            reason: string;
+            input: components["schemas"]["DirectGoodsAdvanceInput"];
+            fingerprint?: components["schemas"]["Fingerprint"] | null;
+        };
+        DirectGoodsAllocationCommand: {
+            company_id: components["schemas"]["Id"];
+            request_id: components["schemas"]["Id"];
+            event_id: components["schemas"]["Id"];
+            document_id: components["schemas"]["Id"];
+            /** @constant */
+            revision: 0;
+            /** @constant */
+            kind: "direct_goods_allocation";
+            /** @constant */
+            action: "create";
+            reason: string;
+            input: components["schemas"]["DirectGoodsAllocationInput"];
+            fingerprint?: components["schemas"]["Fingerprint"] | null;
+        };
+        DirectGoodsAdvanceEffectSource: {
+            /** @constant */
+            scope: "direct_goods_advance";
+            document_id: components["schemas"]["Id"];
+            version_id: components["schemas"]["Id"];
+            revision: number;
+        };
+        DirectGoodsAdvanceEffect: {
+            source: components["schemas"]["DirectGoodsAdvanceEffectSource"];
+            number: string;
+            before_minor: components["schemas"]["Minor"];
+            after_minor: components["schemas"]["Minor"];
+        };
+        /** @description Canonical source375 preview. Advance pays a real supplier DP without PO; allocation consumes a paid source and never withdraws cash again. Labels, source identities, money and fingerprint are supplied by the server. */
+        DirectGoodsMoneyPreview: {
+            fingerprint: components["schemas"]["Fingerprint"];
+            kind: components["schemas"]["DirectGoodsMoneyKind"];
+            /** Format: date */
+            date: string;
+            supplier: components["schemas"]["Choice"];
+            /** @description New amount on create/update; the last amount being reversed on delete. Not zero merely because the document is deleted. */
+            amount_minor: components["schemas"]["Minor"];
+            /** @description Net signed change across all cash accounts, including old reversal and replacement. Zero does not imply no changes per account. */
+            cash_change_minor: components["schemas"]["SignedMoney"];
+            cash_effects: components["schemas"]["CashEffect"][];
+            advance_effects: components["schemas"]["DirectGoodsAdvanceEffect"][];
+            invoice_effects: components["schemas"]["InvoiceEffect"][];
+            journal: components["schemas"]["JournalLine"][];
+            reversal_journal: components["schemas"]["JournalLine"][];
+            message: string;
+            /** @constant */
+            action: "create";
+        };
+        /** @enum {string} */
+        MoneySummaryKind: "advance_refund" | "batch_payment" | "single_payment" | "direct_goods_advance" | "direct_goods_allocation";
+        /** @enum {string} */
+        LabelOrigin: "source_snapshot" | "current_company_master";
+        LegacySupplierMoneyDetail: {
+            summary: components["schemas"]["SupplierMoneySummary"];
+            input: components["schemas"]["MoneyInput"];
+            actions: {
+                update: components["schemas"]["Availability"];
+                delete: components["schemas"]["Availability"];
+            };
+            cash_account: components["schemas"]["Choice"];
+            sources: components["schemas"]["SourceReference"][];
+        };
+        DirectGoodsSourceReference: {
+            /** @constant */
+            kind: "paid_advance";
+            source: components["schemas"]["DirectGoodsAdvanceEffectSource"];
+            number: string;
+            source_path: string;
+            amount_minor: components["schemas"]["Minor"];
+        } | {
+            /** @constant */
+            kind: "invoice";
+            source: components["schemas"]["DirectGoodsInvoiceVersion"];
+            number: string;
+            source_path: string;
+            amount_minor: components["schemas"]["Minor"];
+        };
+        DirectGoodsMoneyDetail: {
+            summary: components["schemas"]["SupplierMoneySummary"] & {
+                kind?: components["schemas"]["DirectGoodsMoneyKind"];
+            };
+            input: components["schemas"]["DirectGoodsAdvanceInput"] | components["schemas"]["DirectGoodsAllocationInput"];
+            actions: {
+                update: components["schemas"]["Availability"];
+                delete: components["schemas"]["Availability"];
+            };
+            cash_account: components["schemas"]["Choice"] | null;
+            cash_label_origin: components["schemas"]["LabelOrigin"] | null;
+            sources: components["schemas"]["DirectGoodsSourceReference"][];
+        };
+        SupplierMoneyDetail: components["schemas"]["LegacySupplierMoneyDetail"] | components["schemas"]["DirectGoodsMoneyDetail"];
+        DirectGoodsPaidAdvance: {
+            source: components["schemas"]["DirectGoodsAdvanceEffectSource"];
+            number: string;
+            /** Format: date */
+            date: string;
+            supplier: components["schemas"]["Choice"];
+            amount_minor: components["schemas"]["Minor"];
+            allocated_minor: components["schemas"]["Minor"];
+            remaining_minor: components["schemas"]["Minor"];
+            advance_account: components["schemas"]["Choice"];
+            source_path: string;
+            label_origin: components["schemas"]["LabelOrigin"];
+        };
+        DirectGoodsPaidAdvancePage: {
+            items: components["schemas"]["DirectGoodsPaidAdvance"][];
+            pagination: components["schemas"]["PageInfo"];
+        };
+        PurchaseDefaults: {
+            company_id: components["schemas"]["Id"];
+            revision: number;
+            advance_account: components["schemas"]["Choice"];
+            payable_account: components["schemas"]["Choice"];
+        };
+        PurchaseDefaultsReply: {
+            purchase_defaults: components["schemas"]["PurchaseDefaults"];
+            purchase_defaults_issue: null;
+        } | {
+            purchase_defaults: null;
+            /** @enum {string} */
+            purchase_defaults_issue: "setup_required" | "invalid";
+        };
+        PurchasingPolicy: {
+            company_id: components["schemas"]["Id"];
+            revision: number;
+            order_required: boolean;
+            can_edit: boolean;
+            /** @constant */
+            applies_to: "new_purchases_and_postings";
+        };
+        PurchasingPolicyCommand: {
+            company_id: components["schemas"]["Id"];
+            request_id: components["schemas"]["Id"];
+            /** @constant */
+            kind: "purchase_policy";
+            base_revision: number;
+            order_required: boolean;
+            reason: string;
+        };
+        PurchasingPolicyReceipt: {
+            company_id: components["schemas"]["Id"];
+            revision: number;
+            order_required: boolean;
+            can_edit: boolean;
+            /** @constant */
+            applies_to: "new_purchases_and_postings";
+            request_id: components["schemas"]["Id"];
+            committed_revision: number;
+            replayed: boolean;
+        };
+        PurchasingPolicyStatus: {
+            /** @constant */
+            status: "not_found";
+            policy: components["schemas"]["PurchasingPolicy"];
+        } | {
+            /** @constant */
+            status: "committed";
+            receipt: components["schemas"]["PurchasingPolicyReceipt"];
         };
     };
     responses: never;
@@ -1495,7 +1755,7 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
-                    "application/json": components["schemas"]["SupplierMoneyPreview"];
+                    "application/json": components["schemas"]["SupplierMoneyPreview"] | components["schemas"]["DirectGoodsMoneyPreview"];
                 };
             };
             /** @description Rejected or unavailable; no private diagnostics. */
@@ -1592,7 +1852,7 @@ export interface operations {
         };
         requestBody: {
             content: {
-                "application/json": components["schemas"]["WriteSupplierMoneyCommand"];
+                "application/json": components["schemas"]["WriteSupplierMoneyCommand"] | components["schemas"]["PurchasingPolicyCommand"];
             };
         };
         responses: {
@@ -1603,7 +1863,7 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
-                    "application/json": components["schemas"]["PurchaseApplied"];
+                    "application/json": components["schemas"]["PurchaseApplied"] | components["schemas"]["PurchasingPolicyReceipt"];
                 };
             };
             /** @description Committed new event */
@@ -1613,7 +1873,7 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
-                    "application/json": components["schemas"]["PurchaseApplied"];
+                    "application/json": components["schemas"]["PurchaseApplied"] | components["schemas"]["PurchasingPolicyReceipt"];
                 };
             };
             /** @description Rejected or unavailable; no private diagnostics. */
@@ -1722,6 +1982,425 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["SupplierMoneyOutcome"];
+                };
+            };
+            /** @description Rejected or unavailable; no private diagnostics. */
+            401: {
+                headers: {
+                    "Cache-Control"?: "no-store";
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Error"];
+                };
+            };
+            /** @description Rejected or unavailable; no private diagnostics. */
+            403: {
+                headers: {
+                    "Cache-Control"?: "no-store";
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Error"];
+                };
+            };
+            /** @description Rejected or unavailable; no private diagnostics. */
+            404: {
+                headers: {
+                    "Cache-Control"?: "no-store";
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Error"];
+                };
+            };
+            /** @description Rejected or unavailable; no private diagnostics. */
+            409: {
+                headers: {
+                    "Cache-Control"?: "no-store";
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Error"];
+                };
+            };
+            /** @description Rejected or unavailable; no private diagnostics. */
+            413: {
+                headers: {
+                    "Cache-Control"?: "no-store";
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Error"];
+                };
+            };
+            /** @description Rejected or unavailable; no private diagnostics. */
+            415: {
+                headers: {
+                    "Cache-Control"?: "no-store";
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Error"];
+                };
+            };
+            /** @description Rejected or unavailable; no private diagnostics. */
+            422: {
+                headers: {
+                    "Cache-Control"?: "no-store";
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Error"];
+                };
+            };
+            /** @description Rejected or unavailable; no private diagnostics. */
+            503: {
+                headers: {
+                    "Cache-Control"?: "no-store";
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Error"];
+                };
+            };
+        };
+    };
+    supplierMoneyDirectGoodsAdvances: {
+        parameters: {
+            query: {
+                q?: string;
+                page?: number;
+                per_page?: 10 | 20 | 50 | 100;
+                supplier_id: components["schemas"]["Id"];
+            };
+            header: {
+                "X-Lajur-Company": components["schemas"]["Id"];
+            };
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    "Cache-Control"?: "no-store";
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["DirectGoodsPaidAdvancePage"];
+                };
+            };
+            /** @description Rejected or unavailable; no private diagnostics. */
+            401: {
+                headers: {
+                    "Cache-Control"?: "no-store";
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Error"];
+                };
+            };
+            /** @description Rejected or unavailable; no private diagnostics. */
+            403: {
+                headers: {
+                    "Cache-Control"?: "no-store";
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Error"];
+                };
+            };
+            /** @description Rejected or unavailable; no private diagnostics. */
+            404: {
+                headers: {
+                    "Cache-Control"?: "no-store";
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Error"];
+                };
+            };
+            /** @description Rejected or unavailable; no private diagnostics. */
+            409: {
+                headers: {
+                    "Cache-Control"?: "no-store";
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Error"];
+                };
+            };
+            /** @description Rejected or unavailable; no private diagnostics. */
+            413: {
+                headers: {
+                    "Cache-Control"?: "no-store";
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Error"];
+                };
+            };
+            /** @description Rejected or unavailable; no private diagnostics. */
+            415: {
+                headers: {
+                    "Cache-Control"?: "no-store";
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Error"];
+                };
+            };
+            /** @description Rejected or unavailable; no private diagnostics. */
+            422: {
+                headers: {
+                    "Cache-Control"?: "no-store";
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Error"];
+                };
+            };
+            /** @description Rejected or unavailable; no private diagnostics. */
+            503: {
+                headers: {
+                    "Cache-Control"?: "no-store";
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Error"];
+                };
+            };
+        };
+    };
+    supplierMoneyPurchaseDefaults: {
+        parameters: {
+            query?: never;
+            header: {
+                "X-Lajur-Company": components["schemas"]["Id"];
+            };
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    "Cache-Control"?: "no-store";
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["PurchaseDefaultsReply"];
+                };
+            };
+            /** @description Rejected or unavailable; no private diagnostics. */
+            401: {
+                headers: {
+                    "Cache-Control"?: "no-store";
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Error"];
+                };
+            };
+            /** @description Rejected or unavailable; no private diagnostics. */
+            403: {
+                headers: {
+                    "Cache-Control"?: "no-store";
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Error"];
+                };
+            };
+            /** @description Rejected or unavailable; no private diagnostics. */
+            404: {
+                headers: {
+                    "Cache-Control"?: "no-store";
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Error"];
+                };
+            };
+            /** @description Rejected or unavailable; no private diagnostics. */
+            409: {
+                headers: {
+                    "Cache-Control"?: "no-store";
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Error"];
+                };
+            };
+            /** @description Rejected or unavailable; no private diagnostics. */
+            413: {
+                headers: {
+                    "Cache-Control"?: "no-store";
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Error"];
+                };
+            };
+            /** @description Rejected or unavailable; no private diagnostics. */
+            415: {
+                headers: {
+                    "Cache-Control"?: "no-store";
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Error"];
+                };
+            };
+            /** @description Rejected or unavailable; no private diagnostics. */
+            422: {
+                headers: {
+                    "Cache-Control"?: "no-store";
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Error"];
+                };
+            };
+            /** @description Rejected or unavailable; no private diagnostics. */
+            503: {
+                headers: {
+                    "Cache-Control"?: "no-store";
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Error"];
+                };
+            };
+        };
+    };
+    purchasingPolicyRead: {
+        parameters: {
+            query?: never;
+            header: {
+                "X-Lajur-Company": components["schemas"]["Id"];
+            };
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    "Cache-Control"?: "no-store";
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["PurchasingPolicy"];
+                };
+            };
+            /** @description Rejected or unavailable; no private diagnostics. */
+            401: {
+                headers: {
+                    "Cache-Control"?: "no-store";
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Error"];
+                };
+            };
+            /** @description Rejected or unavailable; no private diagnostics. */
+            403: {
+                headers: {
+                    "Cache-Control"?: "no-store";
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Error"];
+                };
+            };
+            /** @description Rejected or unavailable; no private diagnostics. */
+            404: {
+                headers: {
+                    "Cache-Control"?: "no-store";
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Error"];
+                };
+            };
+            /** @description Rejected or unavailable; no private diagnostics. */
+            409: {
+                headers: {
+                    "Cache-Control"?: "no-store";
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Error"];
+                };
+            };
+            /** @description Rejected or unavailable; no private diagnostics. */
+            413: {
+                headers: {
+                    "Cache-Control"?: "no-store";
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Error"];
+                };
+            };
+            /** @description Rejected or unavailable; no private diagnostics. */
+            415: {
+                headers: {
+                    "Cache-Control"?: "no-store";
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Error"];
+                };
+            };
+            /** @description Rejected or unavailable; no private diagnostics. */
+            422: {
+                headers: {
+                    "Cache-Control"?: "no-store";
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Error"];
+                };
+            };
+            /** @description Rejected or unavailable; no private diagnostics. */
+            503: {
+                headers: {
+                    "Cache-Control"?: "no-store";
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Error"];
+                };
+            };
+        };
+    };
+    purchasingPolicyRequestStatus: {
+        parameters: {
+            query?: never;
+            header: {
+                "X-Lajur-Company": components["schemas"]["Id"];
+            };
+            path: {
+                id: components["schemas"]["Id"];
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    "Cache-Control"?: "no-store";
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["PurchasingPolicyStatus"];
                 };
             };
             /** @description Rejected or unavailable; no private diagnostics. */

@@ -31,6 +31,15 @@ def link(url,label):return '<a class="action secondary" href="'+h(url)+'">'+h(la
 def path(record):return DETAIL+str(record['id'])
 def stage(kind):return 'penawaran'if kind=='penawaran'else'pemesanan'
 def title(kind):return 'Penawaran'if kind=='penawaran'else'Pemesanan'
+
+
+def listing_actions(kind):
+    if kind not in ('penawaran','pesanan'):raise ValueError('Jenis daftar tidak tersedia.')
+    from . import pembelian_gate
+    body=link(BASE+'/baru?jenis='+kind,'Tambah '+title(kind))
+    if pembelian_gate.writable():
+        body+=link('/pembelian/tagihan/baru','Pembelian Langsung')
+    return '<div class="actions">'+body+'</div>'
 def serial(value):return json.dumps(value,ensure_ascii=False,separators=(',',':')).replace('<','\\u003c').replace('>','\\u003e').replace('&','\\u0026')
 def money(value):return ui.money(int(value))
 

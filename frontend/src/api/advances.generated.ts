@@ -352,6 +352,8 @@ export interface components {
             advance_remaining_minor: components["schemas"]["Minor"];
             payable_remaining_minor: components["schemas"]["Minor"];
             detail_path: string;
+            purchase_defaults?: components["schemas"]["MoneyPurchaseDefaults"] | null;
+            purchase_defaults_issue?: ("setup_required" | "invalid") | null;
         };
         MoneyHistoryEntry: {
             event_id: components["schemas"]["Id"];
@@ -405,6 +407,12 @@ export interface components {
             request_id: components["schemas"]["Id"];
         };
         MoneyOutcome: components["schemas"]["PurchaseApplied"] | components["schemas"]["MoneyCancelled"];
+        MoneyPurchaseDefaults: {
+            company_id: components["schemas"]["Id"];
+            revision: number;
+            advance_account: components["schemas"]["Choice"];
+            payable_account: components["schemas"]["Choice"];
+        };
     };
     responses: never;
     parameters: never;

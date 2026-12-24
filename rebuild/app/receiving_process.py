@@ -2,6 +2,7 @@
 import base64,http.client,os,signal,socket,subprocess,sys,threading,time
 from pathlib import Path
 from uuid import uuid4
+from .recovery_boundary434 import server_target
 
 BINARY='/app/bin/lajur-api'
 KEEP=('PATH','LANG','LC_ALL','LAJUR_DB_HOST','LAJUR_DB_NAME','LAJUR_DB_CA',
@@ -62,7 +63,7 @@ def serve(web_port):
         children.append(api)
         if not wait_api(api,port,stop):
             raise SystemExit('Runtime Penerimaan Barang belum siap.')
-        web=subprocess.Popen([sys.executable,'-B','-m','uvicorn','app.main:app',
+        web=subprocess.Popen([sys.executable,'-B','-m','uvicorn',*server_target(),
                               '--host','0.0.0.0','--port',str(web_port)],start_new_session=True)
         children.append(web)
         while not stop.wait(.2):

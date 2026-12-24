@@ -12,6 +12,6 @@ impl SupplierMoneyRepository for Repository {
  fn read<'a>(&'a self,actor:&'a Actor,q:&'a ValidatedRead)->Operation<'a,ReadReply> {Box::pin(async move {
   let q=q.query();let payload=json!({"company_id":q.company,"id":q.id,"supplier_id":q.supplier,"document_kind":q.document_kind,"q":q.q,"page":q.page,"per_page":q.per_page});
   macro_rules! read {($ty:ty,$variant:ident)=>{ReadReply::$variant(self.dao.call::<$ty>(&self.identity,&self.guard,actor,Rpc::SupplierMoneyRead,Some(q.kind.as_str()),payload).await?)}}
-  Ok(match q.kind {ReadKind::Advances=>read!(Page<Advance>,Advances),ReadKind::Invoices=>read!(Page<Invoice>,Invoices),ReadKind::Suppliers=>read!(Page<Choice>,Suppliers),ReadKind::Accounts=>read!(Page<Choice>,Accounts),ReadKind::Documents=>read!(Page<Summary>,Documents),ReadKind::Detail=>read!(Detail,Detail),ReadKind::History=>read!(Page<HistoryEntry>,History),ReadKind::Request=>read!(Outcome,Request)})
+  Ok(match q.kind {ReadKind::Advances=>read!(Page<Advance>,Advances),ReadKind::Invoices=>read!(Page<Invoice>,Invoices),ReadKind::Suppliers=>read!(Page<Choice>,Suppliers),ReadKind::Accounts=>read!(Page<Choice>,Accounts),ReadKind::Documents=>read!(Page<Summary>,Documents),ReadKind::Detail=>read!(MoneyDetail,Detail),ReadKind::History=>read!(Page<HistoryEntry>,History),ReadKind::Request=>read!(Outcome,Request)})
  })}
 }
