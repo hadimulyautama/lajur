@@ -2,9 +2,9 @@
   "canonical_catalogue390_sha256": "b4264ed52839f25d096e1dd608419df367402ce167a21a56cd154deaf0e9bac6",
   "contract_sha256": "050444962c1e3253558ad7aceef24e227840eed0fbd78433f215387a20a6b8d8",
   "module": "0077_pembelian_terpadu",
-  "native_observation_sha256": "3e27bda648cb7efd2f43b86bf6743c8b0fc4e7411d38fbfaad7771f728a58330",
+  "native_observation_sha256": "2ea07e39ad21251a5c5666d7e09020483aac567822362a0adf19d724e216d400",
   "predecessor_reference_sha256": "df9217cf857ab3ae3970e74f3f1e49259154861b71641a9ce9783ed926bb001a",
-  "proof_scope": "Native readonly schema metadata; not HTTP, actor execution or release approval",
+  "proof_scope": "Native461 delta of two exact function bodies AP449+pin460, six affected catalogue checks and registry72 with rollback/OID/ACL preservation. Unchanged catalogue checks reuse native456/452. Canonical390 field remains named historical baseline, not a new complete catalogue checksum.",
   "query_expectations": [
     {
       "baseline_expected": true,
@@ -492,21 +492,21 @@
       "params": null,
       "predecessor_expected": "e73c87b432769f9801702b4770d7ebccdf1ae39bbf678654d5f7444c10183ed6",
       "query_sha256": "51701f0bc8b95d0405a6a6a3f4d6188bf4ed94afedd85de237304c7555243477",
-      "successor_expected": "d8c693b93c23242dd7b78f1b55fcd3c343391223467f7aa9fe8f3ca0c2fc9652"
+      "successor_expected": "e03dd60b63cc5368e7ee4049f8ba5f80382354ed2a7513bc325ad95d8258c30f"
     },
     {
       "baseline_expected": "52dd49d7b7a6dc2877b6ac6acfa7922c4816a2b9bb122728825fa1aee73efa6d",
       "params": null,
       "predecessor_expected": "f6bd33dfe121ecd640318b07f51ae9314a9b6ff41f2429545ea356b97e9dcbc7",
       "query_sha256": "7bc91294e3be9d771efd3434d7a588958bafd031fed2721aa37a4d17f2bc025a",
-      "successor_expected": "ef876ba837f08a9be775056819462b54fd077cc191e7d7d4e788d24a0fb79641"
+      "successor_expected": "366c412a8dfb48c685192ca71254ed3f16183c1441ac7b4b15b9251752c30696"
     },
     {
       "baseline_expected": "312bd3be8c1af8e0a42a0bfd36efeee2d05c80a64153d4a0fd21588b0211751d",
       "params": null,
       "predecessor_expected": "a0f660eae21c2b3abd1262c6d7a3002b53ab367bbc30772bd9ffdb21a8dc2fb5",
       "query_sha256": "4f34011ebbf2298e91ef175945c24b9f13066b9d7df88dfa92701360eccf389e",
-      "successor_expected": "9700f3d8f512a8d4f2d5168ffd79ed5ff439c86d5c6ac3c86f44e2f27603fc5c"
+      "successor_expected": "3a4ae5726cca1d6fc68697de9a80c021a67e46ccdb3c772a67c9cefa4098db56"
     },
     {
       "baseline_expected": "e0730539108175fe710e7637b6ec7f7b1f762c85bd356f5cfe0540bd1c8c38a6",
@@ -520,7 +520,7 @@
       "params": null,
       "predecessor_expected": "c67f6023219e610802cdb69a0924027c9df58215877af1fedbad33ec9452035c",
       "query_sha256": "99f071cd4b7517921606fb0cc0086b3081e85d8c43330b91731f8a7cbe306586",
-      "successor_expected": "007b0bc1c7a8d0baff2aa30cf6118eebd1e12f344e200e5b56a70b2df095a317"
+      "successor_expected": "cc778f69121a779866100970208dbb3fd1d4972a869d48009914abee9629f203"
     },
     {
       "baseline_expected": "12cb15cffbc9618109742d7a35491b84011f7e48bbb08a735bb84839a73aa0fc",
@@ -534,7 +534,7 @@
       "params": null,
       "predecessor_expected": "7766e3d7efe307bed089be3641da9243ad4edbc0f3ade9f0868c263c0fdfe72d",
       "query_sha256": "d1b58c1a07a5e53f59781b53bfde2682251abc9a35f343861ba0053a11065d7e",
-      "successor_expected": "957bf5a3150fa2ab15632ca6b981938ac24f85b81470487f42a364701f826851"
+      "successor_expected": "8154da111dd941ca1fd7090a8cd52a1ee368c3143de4d58df30611fbc85d9310"
     },
     {
       "baseline_expected": "b2e300d9ed14e26147b02bff8231fc5073c444a301b02aa7a46699b31c6b04cf",
@@ -548,7 +548,7 @@
       "params": null,
       "predecessor_expected": "dc8b7febd4ac38367c0231257bf0db18d90f73854eff85db6832420c9f656639",
       "query_sha256": "15e49e4d7dbab44f98ddc286534c2c00a590cdb63a788250b117634604f25bdc",
-      "successor_expected": "a982228e246be98f78d4c2c4258aabe1eea6656471e69b83015fe958e8d2dcf7"
+      "successor_expected": "02f3d3f065e9b51982d665b04d9dc0d373da6371fc98ee5530bf4651e903e3b4"
     },
     {
       "baseline_expected": true,
