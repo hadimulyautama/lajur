@@ -22,13 +22,15 @@ class Delta(unittest.TestCase):
    'LAJUR_ROLE_PASSWORDS_JSON':'opaque-unit-only','LAJUR_PUBLIC_HOST':'existing-origin'}
   child=e.recovery_environment(original)
   self.assertEqual(original['LAJUR_POSTING_ENABLED'],'1')
-  for key in ('LAJUR_POSTING_ENABLED','LAJUR_PURCHASING69_POSTING','LAJUR_BIAYA_BERULANG_RUNNER_ENABLED'):self.assertEqual(child[key],'0')
+  self.assertEqual(child['LAJUR_BIAYA_BERULANG_RUNNER_ENABLED'],'0')
+  for key in ('LAJUR_POSTING_ENABLED','LAJUR_PURCHASING69_POSTING'):self.assertEqual(child[key],original[key])
+  self.assertEqual(child['LAJUR_RECOVERY_MODE'],'readonly-v1')
   for key in ('LAJUR_CSRF_SECRET','LAJUR_ROLE_PASSWORDS_JSON','LAJUR_PUBLIC_HOST'):self.assertEqual(child[key],original[key])
  def test_build_manifest_rejects_absent_candidate_before_file_reads(self):
-  with self.assertRaises(ValueError):b.build('', '/missing','/missing','/missing')
+  with self.assertRaises(ValueError):b.build('', '/missing','/missing','/missing','/missing')
  def test_application_boot_cannot_install(self):
   with self.assertRaises(ValueError):boot.command('install',{},b'{}',pathlib.Path('/app/release/beta77_entry432.py'))
  def test_recover_refuses_before_platform_or_launcher(self):
   with self.assertRaisesRegex(e.EntryHold,'recovery mutation boundary'):
-   e.application_start('recover','/never-read','not-a-digest')
+   e.require_recovery_manifest({})
 if __name__=='__main__':unittest.main()

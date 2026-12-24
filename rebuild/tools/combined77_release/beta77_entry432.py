@@ -55,12 +55,19 @@ def target_environment(environ, mode):
 
 def recovery_environment(environ):
     child = dict(environ)
-    child['LAJUR_POSTING_ENABLED'] = '0'
+    # Keep normal posting/feature prerequisites intact for canonical /health.
+    # A separate enforced ASGI boundary blocks business mutations.
+    child['LAJUR_RECOVERY_MODE'] = 'readonly-v1'
     for key in child:
-        if key.startswith('LAJUR_') and (
-                key.endswith('_POSTING') or key.endswith('_RUNNER_ENABLED')):
+        if key.startswith('LAJUR_') and key.endswith('_RUNNER_ENABLED'):
             child[key] = '0'
     return child
+
+def require_recovery_manifest(manifest):
+    value = manifest.get('recovery_boundary_sha256')
+    need(type(value) is str and re.fullmatch('[0-9a-f]{64}', value),
+         'recovery mutation boundary manifest missing')
+    return value
 
 def private_file(path, digest):
     p = pathlib.Path(path)
@@ -228,20 +235,18 @@ class BetaOperatorFactory:
     def verify_exclusive_lifecycle(self, c):
         need(c is self.connection, 'owned connection')
         self.canonical_core.require_mutex(c)
+        self.require_purchasing_fence(c)
         self.quiet(c)
         need(self.archive is not None and self.archive.is_file(), 'current backup missing')
 
 def application_start(mode, manifest_path, manifest_sha):
-    """Proposed normal/recovery wiring; calls the existing launcher unchanged.
+    """Proposed normal/recovery wiring; uses the reviewed canonical launcher.
 
     The normal Railway build supplies the manifest. This wrapper does not assert
     that protected host/startup code is admitted, nor replace its readiness.
     Actual HTTP health and reviewer admission remain required.
     """
-    # Recovery is not yet a supported runtime mode. Posting flags alone do not
-    # fence master-data writes and violate an existing prepaid health condition.
-    # Fail BEFORE imports/exec/target probes until a genuine boundary is reviewed.
-    need(mode == 'startup', 'recovery mutation boundary is not implemented; no launch')
+    need(mode in ('startup', 'recover'), 'application mode')
     target_environment(os.environ, mode)
     need(platform.system() == 'Linux' and os.getuid() == 65532, 'existing app actor')
     manifest = json.loads(private_file(manifest_path, manifest_sha))
@@ -252,9 +257,13 @@ def application_start(mode, manifest_path, manifest_sha):
          '3cd816f7bbc575b9fee25f2b560d543222108125148b0b4728e5346c4ac6b42c',
          'schema77 compatible backend source')
     private_file('/app/bin/lajur-api', manifest['backend_binary_sha256'])
-    # Launcher is the unchanged official service entry, never read or copied here.
+    # Launcher remains the canonical service entry; recovery adds only a reviewed ASGI boundary.
     need(pathlib.Path('/app/start.py').is_file(), 'existing canonical launcher')
     child = dict(os.environ)
+    child.pop('LAJUR_RECOVERY_MODE', None)
+    if mode == 'recover':
+        private_file('/app/app/recovery_boundary434.py', require_recovery_manifest(manifest))
+        child = recovery_environment(child)
     os.execve(sys.executable, [sys.executable, '-B', '/app/start.py'], child)
 
 def main():

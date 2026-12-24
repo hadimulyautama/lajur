@@ -35,7 +35,8 @@ def main():
     if os.environ.get('LAJUR_RECEIVING_ENABLED')=='1':
         from app.receiving_process import serve
         return serve(port)
-    os.execvp('uvicorn', ('uvicorn', 'app.main:app', '--host', '0.0.0.0', '--port', port))
+    from app.recovery_boundary434 import server_target
+    os.execvp('uvicorn', ('uvicorn', *server_target(), '--host', '0.0.0.0', '--port', port))
 
 
 if __name__ == '__main__':
