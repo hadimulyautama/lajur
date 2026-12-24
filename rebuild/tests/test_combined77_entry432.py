@@ -28,4 +28,7 @@ class Delta(unittest.TestCase):
   with self.assertRaises(ValueError):b.build('', '/missing','/missing','/missing')
  def test_application_boot_cannot_install(self):
   with self.assertRaises(ValueError):boot.command('install',{},b'{}',pathlib.Path('/app/release/beta77_entry432.py'))
+ def test_recover_refuses_before_platform_or_launcher(self):
+  with self.assertRaisesRegex(e.EntryHold,'recovery mutation boundary'):
+   e.application_start('recover','/never-read','not-a-digest')
 if __name__=='__main__':unittest.main()

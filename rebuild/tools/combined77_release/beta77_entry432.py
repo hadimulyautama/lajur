@@ -21,6 +21,7 @@ CORE = '50fab6f978d98b6c12dc4ec64fad1d96d81437b45c1cfce302bca71d1e57fb14'
 PGDATA = '/var/lib/postgresql/18/docker'
 SCOPE = 'CANONICAL76_TO77_PRESERVE_EXISTING_NO_NEW_DB'
 MAX_ARCHIVE = 64 * 1024 * 1024
+PURCHASING_FENCE = 714602983771
 
 class EntryHold(RuntimeError):
     pass
@@ -109,8 +110,12 @@ class BetaOperatorFactory:
     """Concrete host/peer/lease adapter, not a platform-admission issuer.
 
     Caller must obtain native execution approval and stop WEB using its official
-    service control. Zero other database clients is checked repeatedly. If that
-    stopped-service precondition cannot be established, do not invoke install.
+    service control. The held purchasing fence serializes future canonical
+    purchasing writers; the held core mutex excludes canonical maintenance.
+    Instantaneous client counts are additional observations, never the fence.
+    Unrelated tables remain protected by the installer's locked-snapshot checks.
+    This does not exclude a privileged administrator ignoring canonical leases;
+    such concurrent operations remain outside the admitted scope.
     """
     def __init__(self, core, bundle, operation, out):
         self.canonical_core = core
@@ -120,6 +125,15 @@ class BetaOperatorFactory:
         self.out = pathlib.Path(out)
         self.connection = None
         self.archive = None
+
+    def require_purchasing_fence(self, c):
+        # Same key used SHARED by canonical purchasing writers. Session-level
+        # EXCLUSIVE ownership survives backup transactions and installer COMMIT.
+        key = PURCHASING_FENCE
+        need(c.execute("""SELECT EXISTS(SELECT FROM pg_locks WHERE pid=pg_backend_pid()
+          AND locktype='advisory' AND mode='ExclusiveLock' AND granted
+          AND classid=%s::oid AND objid=%s::oid AND objsubid=1)""",
+          (key >> 32, key & 0xffffffff)).fetchone() == (True,), 'held purchasing writer fence')
 
     def quiet(self, c):
         # No termination, SET ROLE, SESSION AUTHORIZATION or credential fallback.
@@ -149,7 +163,10 @@ class BetaOperatorFactory:
         self.connection = c
         try:
             self.canonical_core.physical(c)
-            self.canonical_core.acquire_mutex(c)  # fail immediately on a foreign lease
+            self.canonical_core.acquire_mutex(c)  # excludes other canonical maintenance
+            need(c.execute('SELECT pg_try_advisory_lock(%s)', (PURCHASING_FENCE,)).fetchone() == (True,),
+                 'purchasing writer active; no wait or retry')
+            self.require_purchasing_fence(c)
             self.quiet(c)
             yield self
         finally:
@@ -163,6 +180,7 @@ class BetaOperatorFactory:
              no_role_or_access_change=True, recovery='FORWARD_ONLY_KEEP77'), 'preservation scope')
         c = self.connection
         self.canonical_core.require_mutex(c)
+        self.require_purchasing_fence(c)
         self.quiet(c)
         # Current bounded backup stays private in the DB service's /tmp.
         # No Railway paid-backup API, restore, new database or shared volume write.
@@ -220,6 +238,10 @@ def application_start(mode, manifest_path, manifest_sha):
     that protected host/startup code is admitted, nor replace its readiness.
     Actual HTTP health and reviewer admission remain required.
     """
+    # Recovery is not yet a supported runtime mode. Posting flags alone do not
+    # fence master-data writes and violate an existing prepaid health condition.
+    # Fail BEFORE imports/exec/target probes until a genuine boundary is reviewed.
+    need(mode == 'startup', 'recovery mutation boundary is not implemented; no launch')
     target_environment(os.environ, mode)
     need(platform.system() == 'Linux' and os.getuid() == 65532, 'existing app actor')
     manifest = json.loads(private_file(manifest_path, manifest_sha))
@@ -232,7 +254,7 @@ def application_start(mode, manifest_path, manifest_sha):
     private_file('/app/bin/lajur-api', manifest['backend_binary_sha256'])
     # Launcher is the unchanged official service entry, never read or copied here.
     need(pathlib.Path('/app/start.py').is_file(), 'existing canonical launcher')
-    child = recovery_environment(os.environ) if mode == 'recover' else dict(os.environ)
+    child = dict(os.environ)
     os.execve(sys.executable, [sys.executable, '-B', '/app/start.py'], child)
 
 def main():
