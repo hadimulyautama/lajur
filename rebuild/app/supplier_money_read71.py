@@ -24,7 +24,16 @@ _POSITION_PREFIX="""SELECT x.document_id,x.paid_minor::numeric paid,x.history_co
 _POSITION_SUFFIX=""",'document_kind',NULL,'account_kind',NULL,'selected',NULL,'q','',
  'page',1,'per_page',20,'as_of',"""
 _POSITION_END="""))->'items')AS x(document_id uuid,paid_minor text,history_count bigint,original_count bigint)"""
-REPORT_POSITION_SQL=_POSITION_PREFIX+'NULL'+_POSITION_SUFFIX+'%s::date'+_POSITION_END
+# AP settlement includes allocated DP; cash/history readers below stay cash-only.
+# Missing allocated_minor preserves the pre77 facade contract on old schemas.
+REPORT_POSITION_SQL="""SELECT x.document_id,
+ (x.paid_minor::numeric+coalesce(x.allocated_minor::numeric,0)) paid,
+ x.history_count,x.original_count
+ FROM jsonb_to_recordset(lajur.baca_penyelesaian_pembelian69('payment_position71',
+ jsonb_build_object('company_id',(SELECT perusahaan_id::text FROM lajur.konteks()),
+ 'id',NULL,'document_kind',NULL,'account_kind',NULL,'selected',NULL,'q','',
+ 'page',1,'per_page',20,'as_of',%s::date))->'items')
+ AS x(document_id uuid,paid_minor text,allocated_minor text,history_count bigint,original_count bigint)"""
 INVOICE_PAID_SQL="coalesce((SELECT x.paid FROM("+_POSITION_PREFIX+'h.id'+_POSITION_SUFFIX+"(CURRENT_TIMESTAMP AT TIME ZONE 'Asia/Jakarta')::date"+_POSITION_END+")x WHERE x.document_id=h.id),0)"
 
 def _minor(value):
