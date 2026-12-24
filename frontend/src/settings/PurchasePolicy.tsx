@@ -1,3 +1,4 @@
+import {DefaultAccountsWorkspace} from './DefaultAccounts';
 import {useEffect,useRef,useState} from 'react';
 import {QueryClient,QueryClientProvider,useQuery,useQueryClient} from '@tanstack/react-query';
 import {call,accessChanged,type Session} from '../supplier-money/api';
@@ -71,6 +72,6 @@ function Application(){
  if(q.error)return <ErrorState error={q.error} retry={()=>void q.refetch()}/>;
  if(!q.data)return <section className="panel purchase-settings"><p role="status">Memeriksa sesi…</p></section>;
  if(first.current&&(q.data.actor_id!==first.current.actor_id||q.data.company_id!==first.current.company_id))return <ErrorState error={new Error('Sesi atau perusahaan berubah. Muat ulang halaman untuk melanjutkan.')}/>;
- return <PurchasePolicyWorkspace key={q.data.actor_id+':'+q.data.company_id} session={q.data} checking={q.isFetching}/>;
+ return <><PurchasePolicyWorkspace key={q.data.actor_id+':'+q.data.company_id} session={q.data} checking={q.isFetching}/><DefaultAccountsWorkspace key={'defaults:'+q.data.actor_id+':'+q.data.company_id} session={q.data} checking={q.isFetching}/></>;
 }
 export function PurchasePolicyRoot(){return <QueryClientProvider client={client}><Application/></QueryClientProvider>;}

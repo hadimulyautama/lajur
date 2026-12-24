@@ -763,6 +763,21 @@ export interface components {
             status: "committed";
             receipt: components["schemas"]["PurchasingPolicyReceipt"];
         };
+        PurchasingDefaultsCommand: {
+            company_id: components["schemas"]["Id"];
+            request_id: components["schemas"]["Id"];
+            /** @constant */
+            kind: "purchase_defaults";
+            base_revision: number;
+            advance_account: string;
+            payable_account: string;
+            reason: string;
+        };
+        PurchasingDefaultsReceipt: {
+            company_id: components["schemas"]["Id"];
+            request_id: components["schemas"]["Id"];
+            revision: number;
+        };
     };
     responses: never;
     parameters: never;
@@ -1852,7 +1867,7 @@ export interface operations {
         };
         requestBody: {
             content: {
-                "application/json": components["schemas"]["WriteSupplierMoneyCommand"] | components["schemas"]["PurchasingPolicyCommand"];
+                "application/json": components["schemas"]["WriteSupplierMoneyCommand"] | components["schemas"]["PurchasingPolicyCommand"] | components["schemas"]["PurchasingDefaultsCommand"];
             };
         };
         responses: {
@@ -1863,7 +1878,7 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
-                    "application/json": components["schemas"]["PurchaseApplied"] | components["schemas"]["PurchasingPolicyReceipt"];
+                    "application/json": components["schemas"]["PurchaseApplied"] | components["schemas"]["PurchasingPolicyReceipt"] | components["schemas"]["PurchasingDefaultsReceipt"];
                 };
             };
             /** @description Committed new event */

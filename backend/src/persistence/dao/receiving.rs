@@ -72,12 +72,13 @@ pub enum Rpc {
     AssetAdjustmentRead,
     AssetAdjustmentApply,
     CanonicalReportsRead,
+    PurchaseDefaultsApply,
     PurchasePolicyRead,
     PurchasePolicyApply,
     PurchasePolicyStatus,
 }
 impl Rpc {
-    fn writing(self)->bool {matches!(self,Self::PurchasePolicyApply|Self::Apply|Self::PurchaseApply|Self::AdvanceApply|Self::AdvanceCancel|Self::SupplierMoneyApply|Self::SupplierMoneyCancel|Self::LotConversionApply|Self::LotConversionCancel|Self::SalesReturnApply|Self::PeriodControlApply|Self::AssetAdjustmentApply)}
+    fn writing(self)->bool {matches!(self,Self::PurchaseDefaultsApply|Self::PurchasePolicyApply|Self::Apply|Self::PurchaseApply|Self::AdvanceApply|Self::AdvanceCancel|Self::SupplierMoneyApply|Self::SupplierMoneyCancel|Self::LotConversionApply|Self::LotConversionCancel|Self::SalesReturnApply|Self::PeriodControlApply|Self::AssetAdjustmentApply)}
 }
 pub fn unavailable() -> Failure {
     Failure {
@@ -88,7 +89,7 @@ pub fn unavailable() -> Failure {
 }
 fn unavailable_for(rpc: Rpc) -> Failure {
     match rpc {
-        Rpc::PurchasePolicyRead|Rpc::PurchasePolicyApply|Rpc::PurchasePolicyStatus=>Failure{code:"unavailable",field:String::new(),message:"Pengaturan Pembelian belum tersedia; hasil Simpan belum dikonfirmasi."},
+        Rpc::PurchaseDefaultsApply|Rpc::PurchasePolicyRead|Rpc::PurchasePolicyApply|Rpc::PurchasePolicyStatus=>Failure{code:"unavailable",field:String::new(),message:"Pengaturan Pembelian belum tersedia; hasil Simpan belum dikonfirmasi."},
         Rpc::AssetAdjustmentRead|Rpc::AssetAdjustmentApply=>Failure{code:"unavailable",field:String::new(),message:"Penyesuaian aset belum tersedia. Tidak ada perubahan dikonfirmasi."},
         Rpc::PeriodControlRead|Rpc::PeriodControlApply => Failure{code:"unavailable",field:String::new(),message:"Kontrol periode belum tersedia. Tidak ada perubahan dikonfirmasi."},
         Rpc::CanonicalReportsRead=>Failure{code:"unavailable",field:String::new(),message:"Laporan belum tersedia. Tidak ada perubahan buku."},
@@ -102,6 +103,10 @@ fn unavailable_for(rpc: Rpc) -> Failure {
 }
 fn known_business_message(message: &str) -> Option<Failure> {
     let (code,field,text) = match message {
+        "Pemetaan sudah berubah; periksa versi terbaru" => ("conflict","base_revision","Pemetaan sudah berubah. Muat pemetaan terbaru sebelum menyimpan."),
+        "Akun DP harus aktif terinci, bukan Kas, Piutang, atau kontrol Persediaan" => ("validation","advance_account","Pilih akun aset terinci yang aktif untuk uang muka pemasok; bukan Kas, Piutang, atau Persediaan."),
+        "Default Pembelian harus memakai akun aktif terinci milik perusahaan ini" => ("validation","payable_account","Pilih akun DP aset debit dan akun utang liabilitas kredit yang aktif, terinci, dan milik perusahaan ini."),
+        "Pemetaan akun Pembelian tidak sah" => ("validation","advance_account","Pemetaan akun Pembelian tidak sah."),
         "Refund melebihi sisa DP sumber" => ("insufficient_source","input.amount_minor","Refund melebihi sisa DP sumber."),
         "Alokasi melebihi sisa salah satu tagihan" => ("insufficient_source","input.allocations","Salah satu alokasi melebihi sisa tagihan; periksa rincian tagihan."),
         "Koreksi refund tetap memakai DP asal" => ("conflict","input.source","Koreksi refund tetap memakai DP asal."),
@@ -150,7 +155,7 @@ fn known_business_message(message: &str) -> Option<Failure> {
 }
 fn failure(error: &sqlx::Error, writing: bool) -> Failure {
     if let Some(db) = error.as_database_error() {
-        if matches!(db.code().as_deref(),Some("22023"|"P0003")) {if let Some(known)=known_business_message(db.message()){return known;}}
+        if matches!(db.code().as_deref(),Some("22023"|"P0003"|"40001")) {if let Some(known)=known_business_message(db.message()){return known;}}
         return match db.code().as_deref() {
             Some("42501") => Failure::forbidden(),
             Some("P0002") => Failure {code:"not_found",field:String::new(),message:"Dokumen atau status permintaan belum ditemukan."},
@@ -201,7 +206,7 @@ impl Dao {
         let closing=matches!(rpc,Rpc::ClosingPreviewRead);
         let purchasing=matches!(rpc,Rpc::PurchaseRead|Rpc::PurchasePreview|Rpc::PurchaseApply);
         let advances=matches!(rpc,Rpc::AdvanceRead|Rpc::AdvancePreview|Rpc::AdvanceApply|Rpc::AdvanceCancel);
-        let supplier_money=matches!(rpc,Rpc::PurchasePolicyRead|Rpc::PurchasePolicyApply|Rpc::PurchasePolicyStatus|Rpc::SupplierMoneyRead|Rpc::SupplierMoneyPreview|Rpc::SupplierMoneyApply|Rpc::SupplierMoneyCancel);
+        let supplier_money=matches!(rpc,Rpc::PurchaseDefaultsApply|Rpc::PurchasePolicyRead|Rpc::PurchasePolicyApply|Rpc::PurchasePolicyStatus|Rpc::SupplierMoneyRead|Rpc::SupplierMoneyPreview|Rpc::SupplierMoneyApply|Rpc::SupplierMoneyCancel);
         let lot_conversion=matches!(rpc,Rpc::LotConversionRead|Rpc::LotConversionPreview|Rpc::LotConversionApply|Rpc::LotConversionCancel);
         let conversion_availability=matches!(rpc,Rpc::ConversionAvailabilityRead);
         let sales_return=matches!(rpc,Rpc::SalesReturnRead|Rpc::SalesReturnPreview|Rpc::SalesReturnApply|Rpc::SalesReturnStatus);
@@ -266,6 +271,7 @@ impl Dao {
             if observed!=expected{return Err(unavailable());}
             guard()?;
             let result:Json<Value>=match rpc {
+                Rpc::PurchaseDefaultsApply=>sqlx::query_scalar("SELECT lajur.simpan_akun_pembelian_default77(($1::jsonb->>'request_id')::uuid,($1::jsonb->>'base_revision')::integer,$1::jsonb->>'advance_account',$1::jsonb->>'payable_account',$1::jsonb->>'reason')").bind(Json(payload)).fetch_one(&mut *tx).await,
                 Rpc::PurchasePolicyRead=>sqlx::query_scalar("SELECT lajur.baca_kebijakan_pembelian77()").fetch_one(&mut *tx).await,
                 Rpc::PurchasePolicyApply=>sqlx::query_scalar("SELECT lajur.simpan_kebijakan_pembelian77(($1::jsonb->>'request_id')::uuid,($1::jsonb->>'base_revision')::integer,($1::jsonb->>'order_required')::boolean,$1::jsonb->>'reason')").bind(Json(payload)).fetch_one(&mut *tx).await,
                 Rpc::PurchasePolicyStatus=>sqlx::query_scalar("WITH result AS MATERIALIZED (SELECT lajur.baca_permintaan_kebijakan_pembelian77(($1::jsonb->>'request_id')::uuid) s) SELECT CASE WHEN s->>'status'='not_found' THEN s||jsonb_build_object('policy',lajur.baca_kebijakan_pembelian77()) ELSE s END FROM result").bind(Json(payload)).fetch_one(&mut *tx).await,
