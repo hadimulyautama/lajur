@@ -1,12 +1,13 @@
 """First-party recovery mutation boundary around the unchanged canonical app.
 
-No authentication/session/CSRF/tenant implementation lives here. /login is the
-observed canonical POST form; /keluar remains a canonical GET. All other unsafe
+No authentication/session/CSRF/tenant implementation lives here. /login, /perusahaan and /logout are the canonical POST session actions;
+/keluar remains the canonical confirmation GET. All other unsafe
 methods fail before dispatch, including contacts, product status and private-hop
 proxy commands. Actual normal/recovery runtime approval and smoke are required.
 """
 import json,os
 MODE='readonly-v1'
+SESSION_ACTIONS=frozenset(('/login','/perusahaan','/logout'))
 def server_target():
     value=os.environ.get('LAJUR_RECOVERY_MODE')
     if value is None:return ['app.main:app']
@@ -21,9 +22,9 @@ class MutationBoundary:
         if kind!='http':
             await self.app(scope,receive,send);return
         method=scope.get('method','').upper()
-        login=(method=='POST' and scope.get('path')=='/login'
-               and scope.get('raw_path')==b'/login')
-        if method in ('GET','HEAD','OPTIONS') or login:
+        session_action=(method=='POST' and scope.get('path') in SESSION_ACTIONS
+                        and scope.get('raw_path')==scope['path'].encode('ascii'))
+        if method in ('GET','HEAD','OPTIONS') or session_action:
             await self.app(scope,receive,send);return
         body=json.dumps({'error':{'code':'recovery_readonly',
              'message':'Mode pemulihan hanya mengizinkan pembacaan. Perubahan belum dikirim.'}},

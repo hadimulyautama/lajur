@@ -24,6 +24,10 @@ class BoundaryTests(unittest.IsolatedAsyncioTestCase):
    scope,calls,sent=await self.dispatch('GET',p);self.assertEqual(calls,[scope]);self.assertFalse(sent)
  async def test_canonical_login_delegated_without_auth_implementation(self):
   scope,calls,sent=await self.dispatch('POST','/login');self.assertEqual(calls,[scope]);self.assertFalse(sent)
+ async def test_company_selection_and_logout_remain_canonical(self):
+  for path in ('/perusahaan','/logout'):
+   scope,calls,sent=await self.dispatch('POST',path);self.assertEqual(calls,[scope]);self.assertFalse(sent)
+   _,calls,sent=await self.dispatch('POST',path,b'/%'+path[1:].encode());self.assertFalse(calls);self.assertEqual(sent[0]['status'],503)
  async def test_login_alias_does_not_bypass(self):
   _,calls,sent=await self.dispatch('POST','/login',b'/%6cogin');self.assertFalse(calls);self.assertEqual(sent[0]['status'],503)
  async def test_websocket_denied(self):
