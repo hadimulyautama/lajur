@@ -69,6 +69,7 @@ pub async fn purchase_policy_status(s:Inject<Services>,Params(id):Params<String>
 #[derive(serde::Deserialize)]
 #[serde(untagged)]
 enum MoneyCommand {
+ Defaults(crate::business::models::purchase_policy::DefaultCommand),
  Policy(crate::business::models::purchase_policy::Command),
  Legacy(Command),
  Direct(crate::business::models::direct_goods_money::Command),
@@ -77,6 +78,12 @@ async fn command(s:Inject<Services>,r:Request,operation:u8)->Response {
  let ctx=match context(&r){Ok(v)=>v,Err(e)=>return error_response(e,None)};
  let p=match r.extension::<VerifiedBody>().and_then(|v|serde_json::from_slice::<MoneyCommand>(&v.0).ok()) {Some(v)=>v,None=>return error_response(Failure::invalid("body","Format transaksi pemasok tidak sesuai."),None)};
  match p {
+  MoneyCommand::Defaults(p)=>{
+   let key=p.request_id.clone();
+   if operation!=1{return error_response(Failure::invalid("kind","Pemetaan akun hanya memakai Simpan."),Some(&key))}
+   let(actor,case)=s.scope_purchase_policy(ctx);
+   match case.apply_defaults(&actor,p).await{Ok(v)=>success(v,200),Err(e)=>error_response(e,Some(&key))}
+  }
   MoneyCommand::Policy(p)=>{
    let key=p.request_id.clone();
    if operation!=1{return error_response(Failure::invalid("kind","Pengaturan hanya memakai Simpan dan pemeriksaan status."),Some(&key))}

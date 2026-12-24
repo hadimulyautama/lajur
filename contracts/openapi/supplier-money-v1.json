@@ -2170,6 +2170,9 @@
                     },
                     {
                       "$ref": "#/components/schemas/PurchasingPolicyReceipt"
+                    },
+                    {
+                      "$ref": "#/components/schemas/PurchasingDefaultsReceipt"
                     }
                   ]
                 }
@@ -2357,6 +2360,9 @@
                   },
                   {
                     "$ref": "#/components/schemas/PurchasingPolicyCommand"
+                  },
+                  {
+                    "$ref": "#/components/schemas/PurchasingDefaultsCommand"
                   }
                 ]
               }
@@ -5688,6 +5694,73 @@
             }
           }
         ]
+      },
+      "PurchasingDefaultsCommand": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "company_id",
+          "request_id",
+          "kind",
+          "base_revision",
+          "advance_account",
+          "payable_account",
+          "reason"
+        ],
+        "properties": {
+          "company_id": {
+            "$ref": "#/components/schemas/Id"
+          },
+          "request_id": {
+            "$ref": "#/components/schemas/Id"
+          },
+          "kind": {
+            "type": "string",
+            "const": "purchase_defaults"
+          },
+          "base_revision": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 999999
+          },
+          "advance_account": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 80
+          },
+          "payable_account": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 80
+          },
+          "reason": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 240
+          }
+        }
+      },
+      "PurchasingDefaultsReceipt": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "company_id",
+          "request_id",
+          "revision"
+        ],
+        "properties": {
+          "company_id": {
+            "$ref": "#/components/schemas/Id"
+          },
+          "request_id": {
+            "$ref": "#/components/schemas/Id"
+          },
+          "revision": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 1000000
+          }
+        }
       }
     }
   },

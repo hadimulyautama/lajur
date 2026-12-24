@@ -21,3 +21,11 @@ dto!(Receipt {company_id:Id,request_id:Id,committed_revision:u32,replayed:bool,r
 pub enum Status { NotFound {policy:State}, Committed {receipt:Receipt} }
 pub struct Validated(pub(crate) Command);
 impl Validated {pub fn command(&self)->&Command{&self.0}}
+
+#[derive(Clone,Copy,Debug,PartialEq,Eq)]
+#[cfg_attr(feature="channel",derive(serde::Serialize,serde::Deserialize))]
+pub enum DefaultKind { #[cfg_attr(feature="channel",serde(rename="purchase_defaults"))] PurchaseDefaults }
+dto!(DefaultCommand {company_id:Id,request_id:Id,kind:DefaultKind,base_revision:u32,advance_account:String,payable_account:String,reason:String});
+dto!(DefaultReceipt {company_id:Id,request_id:Id,revision:u32});
+pub struct ValidatedDefaults(pub(crate) DefaultCommand);
+impl ValidatedDefaults {pub fn command(&self)->&DefaultCommand{&self.0}}

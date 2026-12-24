@@ -11,3 +11,14 @@ impl PurchasePolicyRepository for Repository{
  fn apply<'a>(&'a self,a:&'a Actor,p:&'a Validated)->Operation<'a,Receipt>{Box::pin(async move{let r=self.dao.call(&self.identity,&self.guard,a,Rpc::PurchasePolicyApply,None,serde_json::to_value(p.command()).map_err(|_|unavailable())?).await?;receipt(a,&p.command().request_id,&r)?;Ok(r)})}
  fn status<'a>(&'a self,a:&'a Actor,k:&'a Id)->Operation<'a,Status>{Box::pin(async move{let r=self.dao.call(&self.identity,&self.guard,a,Rpc::PurchasePolicyStatus,None,serde_json::json!({"request_id":k})).await?;match &r{Status::Committed{receipt:r}=>receipt(a,k,r)?,Status::NotFound{policy:p}=>state(a,p)?};Ok(r)})}
 }
+
+impl crate::business::ports::purchase_policy::PurchaseDefaultsRepository for Repository{
+ fn apply_defaults<'a>(&'a self,a:&'a Actor,p:&'a ValidatedDefaults)->Operation<'a,DefaultReceipt>{
+  Box::pin(async move{
+   let command=p.command();
+   let r:DefaultReceipt=self.dao.call(&self.identity,&self.guard,a,Rpc::PurchaseDefaultsApply,None,serde_json::to_value(command).map_err(|_|unavailable())?).await?;
+   if r.company_id!=a.company||r.request_id!=command.request_id||r.revision!=command.base_revision+1{return Err(unavailable())}
+   Ok(r)
+  })
+ }
+}

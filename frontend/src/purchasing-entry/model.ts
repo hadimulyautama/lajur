@@ -24,5 +24,5 @@ export function entryModel(raw:unknown):EntryModel {
  }
  // Detect duplicate denied choices too; a later entry cannot replace the prior grant.
  if(new Set(raw.choices.map(x=>(x as Record<string,unknown>).id)).size!==raw.choices.length)return{ok:false};
- return{ok:true,actor:raw.actor_id,company:raw.company_id,choices:order.flatMap(id=>choices.has(id)?[choices.get(id)!]:[])};
+ return{ok:true,actor:raw.actor_id,company:raw.company_id,choices:order.flatMap(id=>choices.has(id)?[choices.get(id)!]:[]).filter(choice=>choice.id!=='expense')};
 }
