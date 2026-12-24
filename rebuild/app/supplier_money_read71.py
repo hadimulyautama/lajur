@@ -17,13 +17,14 @@ def installed(conn):
 
 # Trusted SQL fragments only. No field/operation/identifier comes from an HTTP
 # query. The existing authorized69 reader checks current principal and company.
-_POSITION_PREFIX="""SELECT x.document_id,x.paid_minor::numeric paid,x.history_count,x.original_count
+_POSITION_PREFIX="""SELECT x.document_id,
+ (x.paid_minor::numeric+coalesce(x.allocated_minor::numeric,0)) paid,x.history_count,x.original_count
  FROM jsonb_to_recordset(lajur.baca_penyelesaian_pembelian69('payment_position71',
  jsonb_build_object('company_id',(SELECT perusahaan_id::text FROM lajur.konteks()),
  'id',"""
 _POSITION_SUFFIX=""",'document_kind',NULL,'account_kind',NULL,'selected',NULL,'q','',
  'page',1,'per_page',20,'as_of',"""
-_POSITION_END="""))->'items')AS x(document_id uuid,paid_minor text,history_count bigint,original_count bigint)"""
+_POSITION_END="""))->'items')AS x(document_id uuid,paid_minor text,allocated_minor text,history_count bigint,original_count bigint)"""
 # AP settlement includes allocated DP; cash/history readers below stay cash-only.
 # Missing allocated_minor preserves the pre77 facade contract on old schemas.
 REPORT_POSITION_SQL="""SELECT x.document_id,
@@ -63,10 +64,12 @@ def position(conn,ident,*,cutoff):
     data=conn.execute('SELECT lajur.baca_penyelesaian_pembelian69(%s,%s)',('payment_position71',Jsonb(query))).fetchone()[0]
     if not isinstance(data,dict)or data.get('as_of')!=cutoff.isoformat()or not isinstance(data.get('items'),list)or len(data['items'])>1:
         raise ValueError('Posisi pembayaran belum dapat diverifikasi.')
-    if not data['items']:return dict(paid=0,history_count=0,original_count=0)
+    if not data['items']:return dict(paid=0,allocated=0,settled=0,history_count=0,original_count=0)
     row=data['items'][0]
     if str(UUID(str(row.get('document_id'))))!=str(UUID(str(ident))):raise ValueError('Sumber posisi pembayaran berubah.')
-    return dict(paid=_minor(row['paid_minor']),history_count=_count(row['history_count']),original_count=_count(row['original_count']))
+    paid=_minor(row['paid_minor']);allocated=_minor(row.get('allocated_minor','0'))
+    return dict(paid=paid,allocated=allocated,settled=paid+allocated,
+      history_count=_count(row['history_count']),original_count=_count(row['original_count']))
 
 def _parent(value):
     if value is None:return None
@@ -129,9 +132,9 @@ def state(conn,invoice,*,page=1,size=20,include_history=True):
     from . import pembelian_barang as purchase
     paid=position(conn,invoice['id'],cutoff=purchase.today())
     history_data=history(conn,invoice['id'],page=page,size=size)if include_history and paid['history_count']else dict(rows=[],groups={},actions={},more=paid['original_count']>page*size,total=paid['original_count'])
-    remaining=invoice.get('remaining_at_read',invoice['total']-paid['paid'])
+    remaining=invoice.get('remaining_at_read',invoice['total']-paid['settled'])
     settled=invoice['total']-remaining
-    if remaining<0 or settled<paid['paid']or settled>invoice['total']:
+    if remaining<0 or settled<paid['settled']or settled>invoice['total']:
         raise ValueError('Saldo pembayaran dan alokasi DP tidak dapat direkonsiliasi.')
     return dict(paid=paid['paid'],settled=settled,allocated=settled-paid['paid'],remaining=remaining,
       history=history_data['rows'],groups=history_data['groups'],payment_actions=history_data['actions'],singles=history_data.get('singles',{}),
