@@ -34,16 +34,24 @@ def catalogue_checks():
  for(q,p,_),x in zip(prior.catalogue_checks(),ref['old75_query_expectations']):yield q,p,x['successor_expected']
  yield REGISTRY_SQL,None,REGISTRY_SHA
 def ready(c):
+ from . import combined77_startup435 as successor
+ if successor.present(c):return successor.ready(c)
  return pinned()and present(c)and all(prior.prior._matches(c.execute(q,p).fetchone(),e)for q,p,e in catalogue_checks())
 def feature_ready(c):
+ from . import combined77_startup435 as successor
+ if successor.present(c):return successor.feature_ready(c)
  return pinned()and present(c)and c.execute(REGISTRY_SQL).fetchone()==(REGISTRY_SHA,)
 def expected_system_catalogue(c):
+ from . import combined77_startup435 as successor
+ if successor.present(c):return successor.expected_system_catalogue(c)
  if not ready(c):raise ValueError('Metadata skema gabungan belum terverifikasi.')
  ref=reference()
  item=next(x for x in ref['old75_query_expectations']if x['query_sha256']==prior.SYSTEM_QUERY_SHA)
  return item['successor_expected']
 async def async_present(c):return prior.prior._presence(await(await c.execute(FOOTPRINT)).fetchone())
 async def async_ready(c):
+ from . import combined77_startup435 as successor
+ if await successor.async_present(c):return await successor.async_ready(c)
  if not pinned()or not await async_present(c):return False
  for q,p,e in catalogue_checks():
   if not prior.prior._matches(await(await c.execute(q,p)).fetchone(),e):return False
