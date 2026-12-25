@@ -33,6 +33,10 @@ impl Services {
         let today = business_day_at(time::OffsetDateTime::now_utc());
         (actor, Receiving::new(repository), today)
     }
+    pub fn scope_asset_receipt(&self,context:Arc<VerifiedContext>)->(Actor,crate::business::use_cases::asset_receipt::AssetReceipt<crate::persistence::repositories::asset_receipt::Repository>,Day){
+        let(actor,identity,guard)=self.context_parts(context);
+        (actor,crate::business::use_cases::asset_receipt::AssetReceipt(crate::persistence::repositories::asset_receipt::Repository::new(Arc::clone(&self.dao),identity,guard)),business_day_at(time::OffsetDateTime::now_utc()))
+    }
     pub fn scope_purchasing(
         &self,
         context: Arc<VerifiedContext>,

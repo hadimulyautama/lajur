@@ -90,6 +90,7 @@ async fn read(s: Inject<Services>, r: Request, kind: ReadKind, id: Option<String
         Ok(v) => v,
         Err(e) => return error_response(e, None),
     };
+    if super::asset_receipt::is_read(r.uri().query().unwrap_or("")) {return super::asset_receipt::read(s,r,ctx,kind,id).await;}
     let q = match query(
         r.uri().query().unwrap_or(""),
         kind,
@@ -138,6 +139,7 @@ async fn command(s: Inject<Services>, r: Request, writing: bool) -> Response {
         Ok(v) => v,
         Err(e) => return error_response(e, None),
     };
+    if super::asset_receipt::is_command(&r){return super::asset_receipt::command(s,r,ctx,writing).await;}
     let cmd = match r
         .extension::<VerifiedBody>()
         .and_then(|b| serde_json::from_slice::<Command>(&b.0).ok())

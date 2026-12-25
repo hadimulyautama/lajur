@@ -21,6 +21,7 @@ export function documentStage(kind: unknown): PurchaseStage | null {
 export function purchaseStage(family: 'receiving' | 'purchasing', pathname: string, identity?: NavigationIdentity, document?: DocumentEvidence): PurchaseStage | null {
   if (family === 'receiving') return receiptPath.test(pathname) ? 'penerimaan' : null;
   if (family !== 'purchasing') return null;
+  if (new RegExp('^/baru/asset_receipt/'+uuid+'$').test(pathname)) return 'penerimaan';
   if (pathname === '/' || pathname === '/tagihan') return 'tagihan';
   if (pathname === '/retur' || pathname === '/refund') return 'retur';
   if (advancePath.test(pathname) || moneyPath.test(pathname)) return 'pembayaran';
@@ -48,6 +49,7 @@ export function visiblePurchaseStage(family: 'receiving' | 'purchasing', pathnam
  */
 export function purchaseParent(pathname:string,kind?:unknown):string{
   const base='/pembelian/penyelesaian';
+  if(new RegExp('^/baru/asset_receipt/'+uuid+'$').test(pathname))return '/pembelian-aset';
   const list=(value:unknown)=>value==='return'?'/retur':value==='refund'?'/refund':'/tagihan';
   if(['/', '/tagihan','/retur','/refund','/uangsupplier'].includes(pathname))return '/pembelian';
   const document=documentPath.exec(pathname);

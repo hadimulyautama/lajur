@@ -319,7 +319,7 @@ def save_receipt(request:Request,ident:UUID,data=Depends(submitted_form)):
     except psycopg.Error as exc:
         uncertain=isinstance(exc,psycopg.OperationalError)
         return response(view.receipt_form(record,values,error='Hasil belum pasti; periksa permintaan yang sama.'if uncertain else'Penerimaan ditahan. Periksa versi dokumen, tanggal, bukti dan jumlah unit. Isian tetap.',uncertain=uncertain),active,503 if uncertain else 409)
-    return redirected(ident,'penerimaan')
+    return RedirectResponse('/pembelian/penyelesaian/baru/asset_receipt/'+str(ident),303)
 
 
 
