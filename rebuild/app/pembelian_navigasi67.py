@@ -49,4 +49,4 @@ def shell(stage,context=None):
     with header_navigasi.page_context('/pembelian'):
         heading=header_navigasi.page_header('Pembelian')
     label=context or next((title for key,_,title in destinations() if key==stage),'Dokumen')
-    return '<section data-purchase-shell>'+heading+nav(stage)+'<p data-purchase-context aria-live="polite">'+escape(label)+'</p></section>'
+    return '<section data-purchase-shell>'+heading+header_navigasi.purchase_sections()+nav(stage)+'<p data-purchase-context aria-live="polite">'+escape(label)+'</p></section>'

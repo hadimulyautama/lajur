@@ -281,7 +281,7 @@ def _purchase_crumbs(path, crumbs, query):
     tab = values.get('tab', '')
     root = [('/pembelian', 'Pembelian')]
     if path == '/pembelian':
-        # The unqualified URL is the chooser, not a stock list.
+        # The unqualified URL only opens the first category tab.
         if tab not in ('penawaran', 'pemesanan'):
             return crumbs, False
         return [*root, ('', 'Persediaan')], True
@@ -317,6 +317,21 @@ def manufacturing_sections(conversion):
         '<a href="' + href + '"' + (' aria-current="page"' if href == current else '') + '>' + label + '</a>'
         for href, label in (('/manufaktur', 'Produk &amp; Formula'), (base, 'Konversi Produk'))) + '</nav>'
 
+def purchase_sections():
+    """Category tabs for Pembelian; only destinations whose own gates are open."""
+    path = logical_path()
+    asset = any(path == root or path.startswith(root + '/') for root in ('/pembelian-aset', '/penawaran-aset'))
+    if path == '/pembelian/utang' or not (asset or path == '/pembelian' or path.startswith('/pembelian/')):
+        return ''  # General reports belong to the Laporan catalogue.
+    from .purchase_entry221 import options
+    rows = options()
+    if len(rows) < 2:
+        return ''
+    current = 'fixed_asset' if asset or '/baru/asset_receipt/' in path else 'inventory'
+    return '<nav class="manufacturing-sections purchase-sections" aria-label="Jenis Pembelian">' + ''.join(
+        '<a href="' + escape(row['href'], quote=True) + '"' + (' aria-current="page"' if row['id'] == current else '') + '>' + escape(row['label']) + '</a>'
+        for row in rows) + '</nav>'
+
 def page_header(title):
     path, method, referer = _request.get()
     if method != 'GET' and referer:
@@ -333,7 +348,7 @@ def page_header(title):
     items = []
     for href, label in crumbs:
         category = (' data-purchase-chooser' if label == 'Pembelian' else ' data-purchase-inventory' if label == 'Persediaan' else '') if purchase else ''
-        items.append('<li>' + ('<a href="' + escape(href, quote=True) + '"' + category + '>' + escape(label) + '</a>' if href and (href != parent or purchase) else '<span' + (' aria-current="page"' if not href else '') + '>' + escape(label) + '</span>') + '</li>')
+        items.append('<li>' + ('<a href="' + escape(href, quote=True) + '"' + category + '>' + escape(label) + '</a>' if href and (href != parent or purchase and not category_index) else '<span' + (' aria-current="page"' if not href else '') + '>' + escape(label) + '</span>') + '</li>')
     back = '<a id="page-back" class="page-back" data-nav-back href="' + escape(parent or root or '#main-content', quote=True) + '" aria-label="Kembali"' + (' data-purchase-category-back' if category_index else '') + ('' if parent and not category_index and path not in TAB_LISTS else ' hidden') + '>' + icon('back') + '<span class="page-back-label">Kembali</span></a>'
     return '<div class="page-location" data-navigation-path="' + escape(logical_path(), quote=True) + '"><nav aria-label="Breadcrumb"><ol id="page-breadcrumb">' + ''.join(items) + '</ol></nav><div class="page-heading-row"><h1 class="page-route-label">' + escape(title) + '</h1>' + back + '</div></div><p id="navigation-pending" class="navigation-pending" role="alert" hidden></p>'
 
@@ -404,6 +419,7 @@ main .page-back[hidden],.navigation-pending[hidden]{display:none}.navigation-pen
 #main-content :is(.nav-tabs .nav-link,.biaya-module-nav a,.manufacturing-sections a){display:inline-flex;align-items:center;min-height:44px;padding:9px 12px;box-sizing:border-box;line-height:1.4;white-space:normal;overflow-wrap:anywhere;border:0;border-bottom:2px solid transparent;border-radius:0;background:transparent;color:var(--link);text-decoration:none}
 #main-content :is(.nav-tabs .nav-link.active,.nav-tabs [aria-selected=true],.biaya-module-nav [aria-current=page],.manufacturing-sections [aria-current=page]){border-bottom-color:var(--link);font-weight:700;color:var(--ink);background:transparent;box-shadow:none}
 #main-content :is(.nav-tabs .nav-link,.biaya-module-nav a,.manufacturing-sections a):focus-visible{outline:3px solid var(--focus);outline-offset:-3px}
+#main-content .purchase-sections{margin-bottom:0}
 html[data-theme=dark] main{color:var(--ink)}
 html[data-theme=dark] main :is(h1,h2,h3,h4,label,legend,strong,th,td){color:var(--ink)}
 html[data-theme=dark] main :is(.subtitle,.muted,.empty,.table-hint,.hint,.help,.note,.lr-note,.lr-summary dt,.lr-code,caption,small,.list-paging [aria-disabled=true]){color:var(--muted)!important}

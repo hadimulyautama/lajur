@@ -103,11 +103,16 @@ def _page(title, content, session, *, frontend_header=False):
     sections = header_navigasi.manufacturing_sections(manufaktur_gate.enabled() and persediaan_enabled())
     # Tabs always sit below the same heading row; a React page updates that row itself.
     heading = header_navigasi.page_header(title) if sections or not frontend_header else ''
-    if not frontend_header: heading += header_navigasi.SCRIPT
+    if not frontend_header:
+        heading += header_navigasi.SCRIPT
+        # React purchase pages place these tabs inside their own guarded shell.
+        sections += header_navigasi.purchase_sections()
     purchasing_visible = persediaan_enabled() or aset_gate62.enabled() or _posting_enabled()
-    inventory_nav = '<a href="/pembelian">Pembelian</a>' if purchasing_visible else ''
+    purchase_nav = '<a href="/pembelian">Pembelian</a>' if purchasing_visible else ''
+    inventory_nav = ''
     if persediaan_enabled():inventory_nav+='<a href="/persediaan">Persediaan</a>'
     if aset_gate62.enabled():inventory_nav+='<a href="/aset-tetap">Aset Tetap</a>'
+    journal_nav = '<a href="/jurnal-manual">Jurnal Manual</a>' if os.environ.get('LAJUR_JURNAL_MANUAL_ENABLED')=='1' else '<a href="/draf">Draf Jurnal</a>'
     from .pajak import enabled as pajak_enabled
     tax_nav = '<a href="/pajak">Katalog PPN</a>' if pajak_enabled() else ''
     from . import faktur_jasa_web
@@ -147,7 +152,7 @@ def _page(title, content, session, *, frontend_header=False):
         '@media(max-width:760px){.app{display:block}'
         '.topbar{padding:15px 20px}.badge{margin-left:0}main{padding:28px 18px 50px}.panel{padding:19px}.form-grid{display:block}h1{font-size:26px}}'
         +SIDEBAR_STYLE+'</style>'+LIST_STYLE+header_navigasi.STYLE+'</head><body><a class="skip-link" href="#main-content">Lewati menu, ke halaman</a><div class="app"><aside class="sidebar" id="sidebar-host"><div class="brand">Lajur</div><nav id="main-navigation" aria-label="Navigasi utama"><a href="/beranda">Beranda</a><span class="nav-title">Pembukuan</span>'
-        +('<a href="/jurnal-manual">Jurnal Manual</a>' if os.environ.get('LAJUR_JURNAL_MANUAL_ENABLED')=='1' else '<a href="/draf">Draf Jurnal</a>')+sales_nav+expense_nav+ledger_nav+contact_nav+product_nav+inventory_nav+tax_nav+report_nav+settings_nav+'</nav></aside><dialog class="navigation-dialog" id="navigation-dialog" aria-modal="true" aria-labelledby="navigation-title"><header class="drawer-header"><h2 id="navigation-title">Menu Lajur</h2><button type="button" id="menu-close">Tutup menu</button></header><div class="drawer-navigation" id="drawer-navigation"></div></dialog><div class="workspace">'+toolbar+NAVIGATION_SCRIPT+'<main id="main-content" data-company="'+escape(str(session[1]),quote=True)+'" data-actor="'+escape(str(session[0]),quote=True)+'" tabindex="-1">'+heading+sections+content+'</main></div></div>'+(''if frontend_header else TABLE_SCRIPT+LIST_SCRIPT+frontend_assets.markup())+'</body></html>',
+        +sales_nav+purchase_nav+expense_nav+ledger_nav+contact_nav+product_nav+inventory_nav+journal_nav+tax_nav+report_nav+settings_nav+'</nav></aside><dialog class="navigation-dialog" id="navigation-dialog" aria-modal="true" aria-labelledby="navigation-title"><header class="drawer-header"><h2 id="navigation-title">Menu Lajur</h2><button type="button" id="menu-close">Tutup menu</button></header><div class="drawer-navigation" id="drawer-navigation"></div></dialog><div class="workspace">'+toolbar+NAVIGATION_SCRIPT+'<main id="main-content" data-company="'+escape(str(session[1]),quote=True)+'" data-actor="'+escape(str(session[0]),quote=True)+'" tabindex="-1">'+heading+sections+content+'</main></div></div>'+(''if frontend_header else TABLE_SCRIPT+LIST_SCRIPT+frontend_assets.markup())+'</body></html>',
         headers={'Cache-Control':'no-store','X-Content-Type-Options':'nosniff','Referrer-Policy':'same-origin'})
 
 

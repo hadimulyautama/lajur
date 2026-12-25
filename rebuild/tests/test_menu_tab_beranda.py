@@ -65,6 +65,24 @@ class MenuTests(unittest.TestCase):
         for path in('/pembelian/baru','/pembelian-aset/baru','/manufaktur/konversi/baru','/manufaktur/konversi/pengaturan','/manufaktur/baru'):
             with self.subTest(path=path):self.assertFalse(self.back_hidden(path))
         self.assertIn('if(categoryBack){back.href=fallback;return;}',header_navigasi.SCRIPT)
+    def test_purchase_categories_are_tabs_only_when_both_are_available(self):
+        rows=[dict(id='inventory',href='/pembelian?tab=penawaran',label='Barang Persediaan'),dict(id='fixed_asset',href='/pembelian-aset',label='Aset Tetap')]
+        def tabs(path,rows=rows):
+            with header_navigasi.page_context(path),patch('app.purchase_entry221.options',return_value=rows):return header_navigasi.purchase_sections()
+        for path,active in(('/pembelian','/pembelian?tab=penawaran'),('/pembelian/tagihan','/pembelian?tab=penawaran'),('/pembelian/penyelesaian/tagihan','/pembelian?tab=penawaran'),('/pembelian/penyelesaian/baru/asset_receipt/x','/pembelian-aset'),('/pembelian-aset','/pembelian-aset'),('/pembelian-aset/baru','/pembelian-aset'),('/penawaran-aset','/pembelian-aset')):
+            with self.subTest(path=path):
+                html=tabs(path);self.assertEqual(html.count('aria-current'),1);self.assertIn('href="'+active+'" aria-current="page"',html)
+        for path in('/pembelian/utang','/penjualan','/persediaan','/aset-tetap'):self.assertEqual(tabs(path),'')
+        self.assertEqual(tabs('/pembelian',rows[:1]),'')
+        with patch('app.purchase_entry221.options',return_value=rows):
+            self.assertEqual(page('/pembelian-aset').count('aria-label="Jenis Pembelian"'),1)
+            self.assertEqual(page('/pembelian/tagihan',frontend=True).count('aria-label="Jenis Pembelian"'),0)
+            from app import pembelian_navigasi67
+            with header_navigasi.page_context('/pembelian/penyelesaian/tagihan'):shell=pembelian_navigasi67.shell('tagihan')
+        self.assertLess(shell.index('class="page-location"'),shell.index('aria-label="Jenis Pembelian"'));self.assertLess(shell.index('aria-label="Jenis Pembelian"'),shell.index('data-purchase-navigation'))
+    def test_sidebar_places_purchasing_after_sales_and_journal_after_assets(self):
+        source=(Path(web.__file__)).read_text()
+        self.assertIn('+sales_nav+purchase_nav+expense_nav+ledger_nav+contact_nav+product_nav+inventory_nav+journal_nav+tax_nav',source)
     def test_heading_row_keeps_one_height_with_or_without_back(self):
         self.assertIn('min-width:0;min-height:44px}.page-location nav',header_navigasi.STYLE)
     def test_manufacturing_heading_is_always_above_its_tabs(self):

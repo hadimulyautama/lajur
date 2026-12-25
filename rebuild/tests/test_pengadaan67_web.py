@@ -113,6 +113,10 @@ class ProcurementRoutes(unittest.TestCase):
             with self.assertRaises(HTTPException)as exc:route.listing(self.request)
         self.assertEqual(exc.exception.status_code,403);self.assertEqual(exc.exception.detail,'Perusahaan tidak tersedia.')
         self.store.assert_not_called();self.assertEqual(self.contexts,[])
+    def test_root_opens_first_available_category_instead_of_cards(self):
+        for choices in([dict(id='inventory',read=True,href='/pembelian?tab=penawaran'),dict(id='fixed_asset',read=True,href='/pembelian-aset')],[dict(id='fixed_asset',read=True,href='/pembelian-aset')]):
+            with patch.object(route.web,'_session',return_value=(uuid4(),uuid4())),patch('app.purchase_entry221.options',return_value=choices):response=route.listing(self.request)
+            self.assertEqual(response.status_code,303);self.assertEqual(response.headers['location'],choices[0]['href'])
     def test_goods_scoped_missing_document_returns404(self):
         self.get.return_value=None
         with self.assertRaises(HTTPException)as exc:route.detail(self.request,self.ident)

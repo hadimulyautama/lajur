@@ -78,7 +78,9 @@ def listing(request:Request,tab:str='penawaran',q:str='',status:str='semua'):
         active=web._session(request)
         rows=entry.options()
         if not rows:raise HTTPException(404,'Pembelian tidak tersedia.')
-        return response(entry.render(active,rows),active)
+        entry.config(active,rows)
+        # Categories are tabs, so the menu opens the first available one directly.
+        return RedirectResponse(rows[0]['href'],303)
     if not gate.enabled():
         from .pembelian_web import session_for
         session_for(request)
