@@ -23,7 +23,7 @@ BEGIN
   IS DISTINCT FROM ARRAY['lajur_pilot_a','lajur_pilot_b']::text[] THEN
   RAISE EXCEPTION USING ERRCODE='55000',MESSAGE='Canonical AP reader attributes/ACL changed';
  END IF;
- IF observed='340b3369d490c6bb62fb92a661e869f07a4c106c499713d568cd89963e0e95df' THEN
+ IF observed IN('340b3369d490c6bb62fb92a661e869f07a4c106c499713d568cd89963e0e95df','23d7c995fc6a0141bded2209f22aaf82a01053e31d5e298852a2f14918b831f6') THEN
   IF(length(definition)-length(replace(definition,body,'')))/length(body)<>1 THEN
    RAISE EXCEPTION USING ERRCODE='55000',MESSAGE='AP definition body anchor changed';
   END IF;
@@ -31,7 +31,7 @@ BEGIN
 DECLARE t uuid;a uuid;field text;kind text;account_kind text;day date;doc uuid;page_no integer;size_no integer;q text;selected text;
  v lajur.versi_penyelesaian69%ROWTYPE;h lajur.dokumen_penyelesaian69%ROWTYPE;
  ids uuid[];candidate uuid;rows jsonb:='[]';n bigint;summary jsonb;source jsonb;history jsonb;actions jsonb;probe jsonb;ignored jsonb;
- allowed boolean;reason text;action text;result jsonb;choice jsonb;selected_extra jsonb;total numeric;
+ allowed boolean;reason text;action text;result jsonb;choice jsonb;selected_extra jsonb;total numeric;direct_allocations jsonb:='{}';direct_allocated numeric;
 BEGIN
  SELECT perusahaan_id,pengguna_id INTO STRICT t,a FROM lajur._konteks_nonstok_kandidat();
  IF p_kind IS NULL OR p_kind NOT IN('sources','source','choices','documents','document','history','payments','payments_compat71','request','payable_position','credit_position','payment_position71')
@@ -291,19 +291,43 @@ BEGIN
  SELECT array_agg(paged.candidate_id ORDER BY paged.sort_day DESC,paged.doc_number,paged.candidate_id)INTO ids FROM(SELECT *FROM candidates ORDER BY sort_day DESC,doc_number,candidate_id LIMIT size_no OFFSET(page_no-1)*size_no)paged;
   END IF;
  END IF;
+ -- Aggregate typed direct-goods allocations once for this authorized page.
+ -- The detail and payment-position reader already use this source/journal spine.
+ -- This is settlement, never a second cash payment or a write.
+ IF p_kind='documents'AND kind='invoice'AND coalesce(cardinality(ids),0)>0 THEN
+  SELECT coalesce(jsonb_object_agg(x.tagihan_id::text,x.allocated),'{}')INTO direct_allocations
+  FROM(
+   SELECT a.tagihan_id,sum(a.jumlah::numeric)allocated
+   FROM lajur.alokasi_bayar_pemasok71 a
+   JOIN lajur.leg_uang_pemasok71 l ON(l.perusahaan_id,l.id)=(a.perusahaan_id,a.leg_id)
+   JOIN lajur.referensi_dp_barang_langsung77 r ON(r.perusahaan_id,r.leg_id)=(l.perusahaan_id,l.id)
+   JOIN lajur.jurnal j ON(j.perusahaan_id,j.id)=(l.perusahaan_id,l.jurnal_id)
+   WHERE a.perusahaan_id=t AND a.tagihan_id=ANY(ids)
+    AND l.jenis='direct_goods_allocation'AND l.asal_id IS NULL
+   GROUP BY a.tagihan_id
+  )x;
+ END IF;
  FOREACH candidate IN ARRAY coalesce(ids,'{}'::uuid[])LOOP
-  IF p_kind='documents'THEN result:=lajur._ringkasan_penyelesaian69(t,candidate);
+  IF p_kind='documents'THEN
+   result:=lajur._ringkasan_penyelesaian69(t,candidate);
+   IF result->>'kind'='invoice'AND result->>'origin'='direct'AND result->>'status'='active'THEN
+    direct_allocated:=coalesce((direct_allocations->>candidate::text)::numeric,0);
+    IF direct_allocated<0 OR direct_allocated>(result->>'remaining_minor')::numeric THEN
+     RAISE EXCEPTION USING ERRCODE='23514',MESSAGE='Sisa tagihan dan alokasi DP langsung tidak dapat direkonsiliasi';
+    END IF;
+    result:=jsonb_set(result,'{remaining_minor}',to_jsonb(((result->>'remaining_minor')::numeric-direct_allocated)::bigint::text));
+   END IF;
   ELSE result:=lajur._baca_sumber_penyelesaian69(t,kind,candidate)-ARRAY['warehouse','received_on','recognized_on','items']::text[];END IF;
   rows:=rows||jsonb_build_array(result);
  END LOOP;
  RETURN jsonb_build_object('items',rows,'pagination',jsonb_build_object('page',page_no,'per_page',size_no,'total',n,'more',page_no::bigint*size_no<n));
 END $body449$);
- ELSIF observed<>'23d7c995fc6a0141bded2209f22aaf82a01053e31d5e298852a2f14918b831f6' THEN
+ ELSIF observed<>'c89b8f9518ea1410761eb0841b991448b192682cbc144864eefc67f075c5ba69' THEN
   RAISE EXCEPTION USING ERRCODE='55000',MESSAGE='Unreviewed AP reader predecessor';
  END IF;
  SELECT to_jsonb(p)-'prosrc' INTO STRICT after_attrs FROM pg_proc p WHERE p.oid=f;
  IF after_attrs IS DISTINCT FROM attrs
- OR(SELECT encode(sha256(convert_to(prosrc,'UTF8')),'hex') FROM pg_proc WHERE oid=f)<>'23d7c995fc6a0141bded2209f22aaf82a01053e31d5e298852a2f14918b831f6' THEN
+ OR(SELECT encode(sha256(convert_to(prosrc,'UTF8')),'hex') FROM pg_proc WHERE oid=f)<>'c89b8f9518ea1410761eb0841b991448b192682cbc144864eefc67f075c5ba69' THEN
   RAISE EXCEPTION USING ERRCODE='55000',MESSAGE='AP reader ABI/ACL or body changed unexpectedly';
  END IF;
 END $ap449$;
