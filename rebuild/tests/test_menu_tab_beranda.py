@@ -90,6 +90,9 @@ class MenuTests(unittest.TestCase):
         ident=uuid4();row=('BY-QA',date(2026,12,20),'QA',None,None,uuid4())
         html=screen._posted(row,ident,[],[],origin='<p class="panel">ASAL-QA</p>')
         self.assertLess(html.index('<nav class="biaya-module-nav"'),html.index('ASAL-QA'));self.assertLess(html.index('<h2>BY-QA'),html.index('ASAL-QA'))
+    def test_purchase_list_buttons_are_spaced(self):
+        from app import pengadaan67_ui as ui
+        self.assertIn('.procurement-actions{display:flex;flex-wrap:wrap;gap:12px}',ui.STYLE);self.assertIn('class="actions procurement-actions"',ui.listing_actions('penawaran'))
     def test_heading_row_keeps_one_height_with_or_without_back(self):
         self.assertIn('min-width:0;min-height:44px}.page-location nav',header_navigasi.STYLE)
     def test_manufacturing_heading_is_always_above_its_tabs(self):
