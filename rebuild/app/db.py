@@ -6,10 +6,16 @@ import psycopg
 from .konfigurasi import database
 
 
+# Every query here reads few rows. Row policies make their estimates large, and
+# compiling them then takes seconds longer than running them.
+OPTIONS = '-c jit=off'
+
+
 def _connect(user, password):
     config = database(dict(os.environ))
     connection = psycopg.connect(host=config.host, dbname=config.nama, user=user, password=password,
-                                 sslmode='verify-full', sslrootcert=config.ca, connect_timeout=3)
+                                 sslmode='verify-full', sslrootcert=config.ca, connect_timeout=3,
+                                 options=OPTIONS)
     if not connection.pgconn.ssl_in_use:
         connection.close()
         raise ValueError('Koneksi privat tidak tersedia.')

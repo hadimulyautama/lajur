@@ -37,7 +37,7 @@ async def connection(role=None,*,system=False):
     cfg=database(dict(os.environ))
     c=await psycopg.AsyncConnection.connect(host=cfg.host,dbname=cfg.nama,user=role or cfg.pengguna,
         password=(db.system_password(role)if system else db.role_password(role)) if role else cfg.sandi,sslmode='verify-full',sslrootcert=cfg.ca,connect_timeout=3,
-        options='-c statement_timeout=4000 -c lock_timeout=1000 -c idle_in_transaction_session_timeout=5000')
+        options=db.OPTIONS+' -c statement_timeout=4000 -c lock_timeout=1000 -c idle_in_transaction_session_timeout=5000')
     if not c.pgconn.ssl_in_use:
         await c.close();raise ValueError('Koneksi privat tidak tersedia.')
     return c

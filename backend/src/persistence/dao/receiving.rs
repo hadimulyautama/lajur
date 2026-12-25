@@ -247,7 +247,10 @@ impl Dao {
             .username(&identity.principal)
             .password(self.config.password(&identity.principal)?)
             .ssl_mode(PgSslMode::VerifyFull)
-            .ssl_root_cert(&self.config.ca);
+            .ssl_root_cert(&self.config.ca)
+            // Queries read few rows, but row policies inflate their estimates:
+            // compiling them takes seconds longer than running them.
+            .options([("jit", "off")]);
         let mut connection = timeout(Duration::from_secs(3), PgConnection::connect_with(&options))
             .await
             .map_err(|_| unavailable())?
