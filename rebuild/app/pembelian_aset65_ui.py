@@ -39,7 +39,7 @@ def goods(record):
     return '<h3>Rincian barang pada dokumen komersial</h3><div class="table-wrap"><table data-record-list><thead><tr><th>Barang</th><th>Jumlah</th><th>Jumlah harga</th></tr></thead><tbody>'+''.join(rows)+'</tbody></table></div>'+ui.mobile.SCRIPT
 
 
-def detail(record,stage,*,writable,ppn_ready=False,include_nav=True):
+def detail(record,stage,*,writable,ppn_ready=False,include_nav=True,receipt77_ready=False):
     root=path(record);kind=record['jenis'];balance=record['balance'];body=nav(stage,record['id'])if include_nav else''
     receipt_registered=any(x[6]for x in record['units'])
     receipt_recognition='/pembelian/penyelesaian/baru/asset_receipt/'+str(record['id'])
@@ -95,10 +95,11 @@ def detail(record,stage,*,writable,ppn_ready=False,include_nav=True):
                 if receipt['status']=='diterima':body+=link(root+'/penerimaan/hapus','Hapus Penerimaan',secondary=True)
             recognition=lifecycle.asset_recognition_path(record,writable=writable)
             if recognition:
-                if not receipt_registered:body+=link(receipt_recognition,'Akui aset saat serah terima')
+                if receipt77_ready and not receipt_registered:body+=link(receipt_recognition,'Akui aset saat serah terima')
                 body+=link(recognition,'Catat Tagihan'if receipt_registered else'Catat Tagihan & Akui Aset',secondary=not receipt_registered)
             body+=link(root+'?tab=tagihan','Lanjut ke Tagihan')+'</div>'
-            if recognition:body+='<p class="asset-note">Serah terima dapat diakui sebelum faktur melalui verifikasi dasar biaya dan akun. Aset yang sudah terdaftar dipakai kembali pada Tagihan; kas tidak berubah saat pengakuan. Penyusutan memerlukan aktivasi tersendiri.</p>'
+            if recognition and receipt77_ready:body+='<p class="asset-note">Serah terima dapat diakui sebelum faktur melalui verifikasi dasar biaya dan akun. Aset yang sudah terdaftar dipakai kembali pada Tagihan; kas tidak berubah saat pengakuan. Penyusutan memerlukan aktivasi tersendiri.</p>'
+            elif recognition and not receipt_registered:body+='<p class="asset-note">Penerimaan tersimpan. Pengakuan saat serah terima belum tersedia di workspace ini; detail penerimaan dan pencatatan Tagihan tetap dapat dibuka.</p>'
         body+='</section>'
     else:
         if kind=='pembelian'and not balance['akui_aktif']:body+=lifecycle.direct_asset_pending_notice()

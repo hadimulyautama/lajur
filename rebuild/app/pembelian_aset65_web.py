@@ -9,7 +9,8 @@ from fastapi.responses import RedirectResponse,JSONResponse
 from . import web,aset_gate62 as gate,aset_startup65 as spec,aset_startup66 as tax_spec,aset_ui_web as ui
 from . import pembelian_aset65 as domain,pembelian_aset65_ui as view
 from . import purchase_form_defaults225 as account_defaults,purchase_defaults224 as default_errors
-from . import purchasing_lifecycle226 as lifecycle
+from . import purchasing_lifecycle226 as lifecycle,frontend_assets
+import os
 from . import pembelian_dokumen as documents,pembelian_dokumen_form as form,pembelian_dokumen_ui as editor
 from urllib.parse import parse_qsl
 from starlette.datastructures import FormData
@@ -70,6 +71,16 @@ def response(body,active,code=200):
 
 def redirected(ident,stage='tagihan'):return RedirectResponse(domain.DETAIL+str(ident)+'?tab='+stage,303)
 
+def receipt77_available():
+    # Both gates matter: the legacy asset feature can outlive the React bundle.
+    return os.environ.get('LAJUR_PURCHASING69_ENABLED')=='1'and bool(frontend_assets.purchasing_markup())
+
+
+def receipt_success_path(ident):
+    if receipt77_available():return '/pembelian/penyelesaian/baru/asset_receipt/'+str(ident)
+    return domain.DETAIL+str(ident)+'?tab=penerimaan'
+
+
 
 def commercial_form(request,active,ident,values,record,*,error='',field='',uncertain=False,code=200,notice='',suppliers=None):
     if suppliers is None and not uncertain:
@@ -128,7 +139,7 @@ def detail(request:Request,ident:UUID,tab:str='tagihan'):
         if tab!='penawaran'and source[1]:return redirected(source[1],tab)
         record=read_record(c,ident);ppn_ready=domain.tax_ready(c)
     def load():
-        return '<div class="purchase-workflow">'+view.detail(record,tab,writable=gate.writable(),ppn_ready=ppn_ready,include_nav=False)+'</div>'
+        return '<div class="purchase-workflow">'+view.detail(record,tab,writable=gate.writable(),ppn_ready=ppn_ready,include_nav=False,receipt77_ready=receipt77_available())+'</div>'
     fixed=view.STYLE+'<div class="purchase-workflow">'+view.nav(tab,ident)+'</div>'
     return web._stream_page('Pembelian Aset',active,request,load,'<p role="status">Memuat dokumen…</p>',fixed=fixed)
 
@@ -190,7 +201,7 @@ def finance_options(c,record,action,values,*,initial=False):
     if action=='balik'and values.get('asal'):
         try:record['reversal_source']=domain.reversal_source(c,record['id'],UUID(values['asal']))
         except(documents.Invalid,ValueError):pass
-    return account_defaults.asset_options(c,action,values,options,initial=initial)
+    return account_defaults.asset_options(c,action,values,options,initial=initial,document=record['id'])
 
 
 def finance_form(request,active,record,action,values,*,error='',snapshot=None,uncertain=False,code=200,options=None):
@@ -319,7 +330,7 @@ def save_receipt(request:Request,ident:UUID,data=Depends(submitted_form)):
     except psycopg.Error as exc:
         uncertain=isinstance(exc,psycopg.OperationalError)
         return response(view.receipt_form(record,values,error='Hasil belum pasti; periksa permintaan yang sama.'if uncertain else'Penerimaan ditahan. Periksa versi dokumen, tanggal, bukti dan jumlah unit. Isian tetap.',uncertain=uncertain),active,503 if uncertain else 409)
-    return RedirectResponse('/pembelian/penyelesaian/baru/asset_receipt/'+str(ident),303)
+    return RedirectResponse(receipt_success_path(ident),303)
 
 
 

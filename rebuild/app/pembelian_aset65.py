@@ -174,7 +174,7 @@ def finance_data(values,action):
 
 
 def preview(conn,ident,values,action,payload):
-    account_defaults.validate_asset_preview(conn,values['company'],action,payload)
+    account_defaults.validate_asset_preview(conn,values['company'],action,payload,document=ident)
     check_tax_gate(conn,payload)
     return conn.execute("SELECT s,encode(sha256(convert_to(s::text,'UTF8')),'hex')FROM(SELECT lajur.pratinjau_keuangan_pembelian65(%s,%s,%s,%s,%s)s)x",(ident,UUID(values['event']),action,Jsonb(payload),UUID(values['asal'])if values['asal']else None)).fetchone()
 
