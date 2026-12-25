@@ -10,7 +10,7 @@ KIND='(?:invoice|return|refund)'
 @router.get(BASE+'/{rest:path}')
 def page(request:Request,rest:str=''):
     if os.getenv('LAJUR_PURCHASING69_ENABLED')!='1':raise HTTPException(404,'Tidak tersedia.')
-    if not re.fullmatch('(?:|tagihan|retur|refund|sumber/'+KIND+'|baru/'+KIND+'/'+ID+'|dokumen/'+ID+'(?:/(?:ubah|hapus|duplikat))?|dp/pesanan/'+ID+'(?:/baru/(?:advance|allocation))?|dp/dokumen/'+ID+'(?:/(?:ubah|hapus))?|uangsupplier(?:/baru/(?:advance_refund|batch_payment)|/dokumen/'+ID+'(?:/(?:ubah|hapus))?)?)',rest):raise HTTPException(404,'Halaman tidak ditemukan.')
+    if not re.fullmatch('(?:|tagihan|retur|refund|sumber/'+KIND+'|baru/'+KIND+'/'+ID+'|dokumen/'+ID+'(?:/(?:ubah|hapus|duplikat))?|dp/pesanan/'+ID+'(?:/baru/(?:advance|allocation))?|dp/dokumen/'+ID+'(?:/(?:ubah|hapus))?|uangsupplier(?:/baru/(?:advance_refund|batch_payment|direct_goods_advance|direct_goods_allocation)|/dokumen/'+ID+'(?:/(?:ubah|hapus))?)?)',rest):raise HTTPException(404,'Halaman tidak ditemukan.')
     if rest.startswith('dp/')and os.getenv('LAJUR_PURCHASING70_ENABLED')!='1':raise HTTPException(404,'Tidak tersedia.')
     if rest.startswith('uangsupplier')and os.getenv('LAJUR_SUPPLIER_MONEY71_ENABLED')!='1':raise HTTPException(404,'Tidak tersedia.')
     active=web._session(request)
