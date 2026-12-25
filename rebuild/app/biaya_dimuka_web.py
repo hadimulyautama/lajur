@@ -120,6 +120,9 @@ SCAFFOLD='<section class="panel"><p role="status">Menyiapkan pembayaran, jadwal,
 @router.get(BASE)
 def listing(request:Request,page:int=1,q:str=''):
     active=session(request)
+    from .expenses_web import shell
+    workspace=shell(request,active,'dimuka')
+    if workspace is not None:return workspace
     if not 1<=page<=10000 or len(q)>160:raise HTTPException(422,'Filter atau halaman tidak valid.')
     def load():
         from .list_paging import size

@@ -17,5 +17,7 @@ pub mod asset_adjustment;
 pub mod canonical_reports;
 
 pub mod purchase_documents;
+pub mod expenses;
+mod filters;
 
 pub mod asset_receipt;

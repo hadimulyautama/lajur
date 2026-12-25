@@ -414,6 +414,8 @@ def health():
 # Private read-only preview; no /laporan host, sidebar or closing writer.
 from .purchase_documents_web import router as purchase_documents_router
 app.include_router(purchase_documents_router)
+from .expenses_web import router as expenses_router
+app.include_router(expenses_router)
 from .closing_preview_web import router as closing_preview_router
 app.include_router(closing_preview_router)
 from .period_control_web import router as period_control_router

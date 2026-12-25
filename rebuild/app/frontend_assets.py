@@ -28,7 +28,7 @@ def configured_root():
 # Cache immutable compiled-file metadata only; no tenant/business result.
 @lru_cache(maxsize=16)
 def artifact(entry_name="src/picker-entry.tsx"):
-    if entry_name not in ("src/picker-entry.tsx","index.html","src/purchasing/main.tsx","src/lot-conversion/main.tsx","src/sales-returns/main.tsx","src/closing-preview/main.tsx","src/report-catalog/main.tsx","src/asset-adjustment/main.tsx","src/canonical-reports/main.tsx","src/settings/main.tsx","src/dashboard/main.tsx","src/purchasing-entry/main.tsx"):return None
+    if entry_name not in ("src/picker-entry.tsx","index.html","src/purchasing/main.tsx","src/lot-conversion/main.tsx","src/sales-returns/main.tsx","src/closing-preview/main.tsx","src/report-catalog/main.tsx","src/asset-adjustment/main.tsx","src/canonical-reports/main.tsx","src/settings/main.tsx","src/dashboard/main.tsx","src/purchasing-entry/main.tsx","src/expenses/main.tsx"):return None
     root=configured_root()
     try:
         manifest=json.loads((root/'.vite'/'manifest.json').read_text())
@@ -124,7 +124,7 @@ def settings_markup():
 @router.get(PREFIX+'{name:path}')
 def asset(name:str):
     paths={}
-    for entry_name in ('src/picker-entry.tsx','index.html','src/purchasing/main.tsx','src/lot-conversion/main.tsx','src/sales-returns/main.tsx','src/closing-preview/main.tsx','src/report-catalog/main.tsx','src/asset-adjustment/main.tsx','src/canonical-reports/main.tsx','src/settings/main.tsx','src/dashboard/main.tsx','src/purchasing-entry/main.tsx'):
+    for entry_name in ('src/picker-entry.tsx','index.html','src/purchasing/main.tsx','src/lot-conversion/main.tsx','src/sales-returns/main.tsx','src/closing-preview/main.tsx','src/report-catalog/main.tsx','src/asset-adjustment/main.tsx','src/canonical-reports/main.tsx','src/settings/main.tsx','src/dashboard/main.tsx','src/purchasing-entry/main.tsx','src/expenses/main.tsx'):
         assets=artifact(entry_name)
         if assets:paths.update(assets[2])
     path=paths.get(name)
@@ -140,6 +140,13 @@ def dashboard_markup():
 def purchase_documents_markup():
     # Every goods-purchasing tab shares one workspace bundle.
     value=artifact('src/purchasing/main.tsx')
+    if value is None:return ''
+    script,styles,_=value
+    return ''.join('<link rel="stylesheet" href="'+escape(PREFIX+name,quote=True)+'">'for name in styles)+'<script type="module" src="'+escape(PREFIX+script,quote=True)+'"></script>'
+
+def expenses_markup():
+    # The three expense tabs share one workspace bundle.
+    value=artifact('src/expenses/main.tsx')
     if value is None:return ''
     script,styles,_=value
     return ''.join('<link rel="stylesheet" href="'+escape(PREFIX+name,quote=True)+'">'for name in styles)+'<script type="module" src="'+escape(PREFIX+script,quote=True)+'"></script>'

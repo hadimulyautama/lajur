@@ -39,7 +39,22 @@ def _ref(request):
 
 
 
+def _pemberitahuan_hapus(conn,session,value):
+    try:deleted=UUID(value)
+    except(ValueError,AttributeError):return ''
+    if not removal.installed(conn):return ''
+    if not removal.ready(conn):raise RuntimeError('Metadata Hapus biaya tidak lengkap.')
+    found=conn.execute('SELECT 1 FROM lajur.penghapusan_biaya WHERE id=%s AND pengguna_id=%s',(deleted,session[0])).fetchone()
+    return '<p role="status" data-expense-notice>Biaya berhasil dihapus.</p>'if found else ''
+
+
 def daftar_dokumen(request, session, q='', page=1):
+    from .expenses_web import shell
+    notice=''
+    if request.query_params.get('dihapus'):
+        with web._principal(session,read_snapshot=True)as conn:notice=_pemberitahuan_hapus(conn,session,request.query_params['dihapus'])
+    workspace=shell(request,session,'biaya',notice=notice)
+    if workspace is not None:return workspace
     params=request.query_params
     status=params.get('status','semua');mulai=params.get('mulai','');sampai=params.get('sampai','')
     person=params.get('penerima','');order=params.get('urut','tanggal_desc');jenis=params.get('jenis','semua')
@@ -65,12 +80,7 @@ def daftar_dokumen(request, session, q='', page=1):
     def load():
         from .produk_web import navigate
         with web._principal(session,read_snapshot=True)as conn:
-            notice=''
-            try:deleted_id=UUID(params.get('dihapus',''))
-            except(ValueError,AttributeError):deleted_id=None
-            if deleted_id and removal.installed(conn):
-                if not removal.ready(conn):raise RuntimeError('Metadata Hapus biaya tidak lengkap.')
-                if conn.execute('SELECT 1 FROM lajur.penghapusan_biaya WHERE id=%s AND pengguna_id=%s',(deleted_id,session[0])).fetchone():notice='<p role="status">Biaya berhasil dihapus.</p>'
+            notice=_pemberitahuan_hapus(conn,session,params.get('dihapus',''))
             rows=daftar69.load(conn,q,status,page,mulai=mulai,sampai=sampai,penerima=person,urut=order,jenis=jenis)
             contacts=conn.execute("SELECT id::text,nama FROM lajur.kontak WHERE aktif OR id::text=%s ORDER BY(id::text=%s)DESC,lower(nama),id LIMIT 80",(person,person)).fetchall()
         return '<div class="biaya-surface">'+notice+filters(contacts)+table(rows)+navigate('/biaya',page,len(rows)>list_size(),query)+'</div>'

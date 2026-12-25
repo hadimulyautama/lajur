@@ -1,62 +1,13 @@
 //! Read-only list of commercial purchase documents for one verified company.
 use crate::business::{
     models::{
-        Actor, Failure, Id,
-        purchase_documents::{AssetDocument, AssetQuery, Document, Query, Snapshot},
+        Actor, Failure,
+        purchase_documents::{AssetDocument, AssetQuery, Document, Query},
         reads::Page,
     },
     ports::purchase_documents::PurchaseDocumentsRepository,
-    services::input::Day,
+    services::listing::{amount, day, search, verify},
 };
-use std::collections::BTreeSet;
-
-fn inconsistent() -> Failure {
-    Failure {
-        code: "unavailable",
-        field: String::new(),
-        message: "Daftar Pembelian belum dapat dipastikan. Coba lagi.",
-    }
-}
-fn search(q: &str, page: u32, per_page: u32) -> Result<(), Failure> {
-    if q.chars().count() > 160 || q.chars().any(char::is_control) {
-        return Err(Failure::invalid("q", "Pencarian maksimal 160 karakter."));
-    }
-    if !(1..=10_000).contains(&page) || ![10, 20, 50, 100].contains(&per_page) {
-        return Err(Failure::invalid("page", "Halaman atau jumlah per halaman tidak sah."));
-    }
-    Ok(())
-}
-fn verify<'a, T: 'a>(
-    actor: &Actor,
-    (number, per_page): (u32, u32),
-    snapshot: &'a Snapshot<T>,
-    row: impl Fn(&'a T) -> (&'a Id, &'a str, &'a str, bool),
-) -> Result<(), Failure> {
-    if snapshot.company_id != actor.company {
-        return Err(Failure::forbidden());
-    }
-    let page = &snapshot.documents;
-    let info = &page.pagination;
-    let shown = u64::from(number - 1) * u64::from(per_page) + page.items.len() as u64;
-    if info.page != number
-        || info.per_page != per_page
-        || page.items.len() > per_page as usize
-        || !page.items.is_empty() && (shown > info.total || info.more != (shown < info.total))
-        || page.items.is_empty() && info.more
-    {
-        return Err(inconsistent());
-    }
-    let mut seen = BTreeSet::new();
-    for item in &page.items {
-        let (id, date, minor, matches) = row(item);
-        Day::parse(date, "date").map_err(|_| inconsistent())?;
-        let amount = minor.parse::<i64>().map_err(|_| inconsistent())?;
-        if amount < 0 || amount.to_string() != minor || !matches || !seen.insert(id) {
-            return Err(inconsistent());
-        }
-    }
-    Ok(())
-}
 pub struct PurchaseDocuments<R>(pub R);
 impl<R: PurchaseDocumentsRepository> PurchaseDocuments<R> {
     pub async fn list(&self, actor: &Actor, query: Query) -> Result<Page<Document>, Failure> {
@@ -67,7 +18,7 @@ impl<R: PurchaseDocumentsRepository> PurchaseDocuments<R> {
         let snapshot = self.0.list(actor, &query).await?;
         verify(actor, (query.page, query.per_page), &snapshot, |row| {
             let matches = row.kind == query.kind.as_str() && query.status.accepts(&row.status);
-            (&row.id, &row.date, &row.total_minor, matches)
+            (&row.id, matches && day(&row.date) && amount(&row.total_minor))
         })?;
         Ok(snapshot.documents)
     }
@@ -83,7 +34,7 @@ impl<R: PurchaseDocumentsRepository> PurchaseDocuments<R> {
         let snapshot = self.0.assets(actor, &query).await?;
         verify(actor, (query.page, query.per_page), &snapshot, |row| {
             let matches = query.stage.holds(&row.kind) && query.status.accepts(&row.status);
-            (&row.id, &row.date, &row.amount_minor, matches)
+            (&row.id, matches && day(&row.date) && amount(&row.amount_minor))
         })?;
         Ok(snapshot.documents)
     }
@@ -94,7 +45,8 @@ mod tests {
     use super::*;
     use crate::business::{
         models::{
-            purchase_documents::{AssetStage, Kind, StatusFilter},
+            Id,
+            purchase_documents::{AssetStage, Kind, Snapshot, StatusFilter},
             reads::{Choice, PageInfo},
         },
         ports::Operation,

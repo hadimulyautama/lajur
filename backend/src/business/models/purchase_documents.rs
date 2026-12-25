@@ -1,8 +1,5 @@
 //! Commercial quotes and orders. These documents never post to the books.
-use super::{
-    Failure, Id,
-    reads::{Choice, Page},
-};
+use super::{Failure, Id, reads::Choice};
 
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub enum Kind {
@@ -75,13 +72,7 @@ pub struct Document {
     pub tax_undetermined: bool,
     pub status: String,
 }
-#[derive(Clone, Debug)]
-#[cfg_attr(feature = "channel", derive(serde::Serialize, serde::Deserialize))]
-#[cfg_attr(feature = "channel", serde(deny_unknown_fields))]
-pub struct Snapshot<T = Document> {
-    pub company_id: Id,
-    pub documents: Page<T>,
-}
+pub type Snapshot<T = Document> = super::reads::Snapshot<T>;
 
 /// One asset purchase appears in every stage it has reached.
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]

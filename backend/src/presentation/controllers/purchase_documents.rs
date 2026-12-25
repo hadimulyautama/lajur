@@ -1,5 +1,8 @@
 //! Closed HTTP query mapping; the authenticated company is never browser-supplied.
-use super::receiving::{error_response, success};
+use super::{
+    filters::Fields,
+    receiving::{error_response, success},
+};
 use crate::{
     bootstrap::Services,
     business::models::{
@@ -9,34 +12,10 @@ use crate::{
     presentation::middleware::internal::VerifiedContext,
 };
 use laravel::prelude::*;
-use std::{collections::BTreeMap, sync::Arc};
+use std::sync::Arc;
 
-struct Fields(BTreeMap<String, String>);
-impl Fields {
-    fn parse(raw: &str, subject: &str) -> Result<Self, Failure> {
-        let mut fields = BTreeMap::new();
-        for (key, value) in url::form_urlencoded::parse(raw.as_bytes()) {
-            if ![subject, "q", "status", "page", "per_page"].contains(&key.as_ref())
-                || fields.insert(key.into_owned(), value.into_owned()).is_some()
-            {
-                return Err(Failure::invalid("filter", "Filter berulang atau tidak tersedia."));
-            }
-        }
-        Ok(Self(fields))
-    }
-    fn text<'a>(&'a self, name: &str, default: &'a str) -> &'a str {
-        self.0.get(name).map_or(default, String::as_str)
-    }
-    fn number(&self, name: &str, default: u32) -> Result<u32, Failure> {
-        self.0.get(name).map_or(Ok(default), |value| {
-            value
-                .parse()
-                .map_err(|_| Failure::invalid(name, "Halaman tidak sah."))
-        })
-    }
-}
 pub fn query(raw: &str, company: Id) -> Result<Query, Failure> {
-    let fields = Fields::parse(raw, "kind")?;
+    let fields = Fields::parse(raw, &["kind", "status"])?;
     Ok(Query {
         company,
         kind: Kind::parse(fields.text("kind", ""))?,
@@ -47,7 +26,7 @@ pub fn query(raw: &str, company: Id) -> Result<Query, Failure> {
     })
 }
 pub fn asset_query(raw: &str, company: Id) -> Result<AssetQuery, Failure> {
-    let fields = Fields::parse(raw, "stage")?;
+    let fields = Fields::parse(raw, &["stage", "status"])?;
     let stage = AssetStage::parse(fields.text("stage", ""))?;
     Ok(AssetQuery {
         company,

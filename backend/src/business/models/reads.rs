@@ -25,6 +25,13 @@ pub struct Page<T> {
 #[derive(Clone, Debug)]
 #[cfg_attr(feature = "channel", derive(serde::Serialize, serde::Deserialize))]
 #[cfg_attr(feature = "channel", serde(deny_unknown_fields))]
+pub struct Snapshot<T> {
+    pub company_id: Id,
+    pub documents: Page<T>,
+}
+#[derive(Clone, Debug)]
+#[cfg_attr(feature = "channel", derive(serde::Serialize, serde::Deserialize))]
+#[cfg_attr(feature = "channel", serde(deny_unknown_fields))]
 pub struct OrderSummary {
     pub id: Id,
     pub revision: u32,
